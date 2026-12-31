@@ -43,6 +43,7 @@ try {
     let hit = -1, v0 = 0, v1 = 0, d0 = 0, d1 = 0, amts = 0, blow = 0, slept = -1, drawn = 0, worst = 0;
     Core.HITS.log = (c, amt) => { if (c === P) amts += amt; };   // (amts, blow: the knocks as a whole car's, before its durability)
     for (let s = 0; s < 120 * 7; s++) {
+      sd = 777 + s;   // (each step from its own seed: three.js takes numbers from the same Math.random for its ids, and how many depends on what was drawn before; 777: turned over, as 5 of 7 seeds tried on 31. 12. 2026; 4242 leaves it leaning, a corner 0.34 m in the ground)
       P.inThr = 0.4; P.inBrk = 0; P.inSteer = 0;
       const vb = P.speed, db = P.dmg; amts = 0; R.step(DT);
       if (hit < 0 && !b.sleep) { hit = s; v0 = vb; v1 = P.speed; d0 = db; d1 = P.dmg; blow = amts; }
@@ -64,11 +65,13 @@ try {
     const drawnG = [], rc = new THREE.Raycaster(), org = new THREE.Vector3(), dn = new THREE.Vector3(0, -1, 0), near = new THREE.Vector3(B.x, Tr.hy[i0], B.z); W.root.updateMatrixWorld(true);
     W.root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === L.mesh || !o.visible || !o.geometry.attributes.position) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const s = o.geometry.boundingSphere; if (o.localToWorld(s.center.clone()).distanceTo(near) < s.radius + 45) drawnG.push(o); });
+    const cut = drawnG.map(o => ({ ...o.geometry.drawRange })); for (const o of drawnG) o.geometry.setDrawRange(0, Infinity);   // (the whole ground, not only what the last camera drew of it)
     const gH = (x, zz) => { org.set(x, Tr.hy[b.qi] + 1.5, zz); rc.set(org, dn); rc.far = 6; const f = rc.intersectObjects(drawnG, false).find(q => q.face && q.face.normal.y > 0.7 && q.point.y < Tr.hy[b.qi] + 0.4); return f ? f.point.y : W.groundH(x, zz); };
     const [a, z] = L.v[k]; let top = -1e9, low = 1e9, mid = 0, inner = 1e9, moved = 0, top0 = -1e9, mid0 = 0; const Q = {};
     for (let n = a; n < z; n++) { const x = PA[n * 3], y = PA[n * 3 + 1], zz = PA[n * 3 + 2], q = Tr.query(x, zz, b.qi, Q), gy = gH(x, zz);
       top = Math.max(top, y - gy); low = Math.min(low, y - gy); if (n < a + 12) mid += (y - gy) / 12; inner = Math.min(inner, Math.abs(q.d) - (Tr.wAt(q.i) + (Tr.curb[q.i] ? Tr.curbW : 0))); moved = Math.max(moved, Math.hypot(x - L.P0[n * 3], y - L.P0[n * 3 + 1], zz - L.P0[n * 3 + 2]));
       const y0 = L.P0[n * 3 + 1] - gH(L.P0[n * 3], L.P0[n * 3 + 2]); top0 = Math.max(top0, y0); if (n < a + 12) mid0 += y0 / 12; }   // (mid: its two plates' middle, their 12 vertices first)
+    drawnG.forEach((o, j) => o.geometry.setDrawRange(cut[j].start, cut[j].count));
     const others = bbs.filter((o, j) => j !== k && (!o.sleep || o.x !== o.home[0] || o.y !== o.home[1] || o.z !== o.home[2] || o.qx || o.qz || o.qy !== o.home[3] || o.qw !== o.home[4])).length;
     const othersDrawn = L.v.filter((v, j) => j !== k && !same(v[0], v[1])).length;
     // the wiring: the props of the boards on the verge (Track.brakeBoards kind 0) and their homes, World's boards as drawn (the plates' lower edges)

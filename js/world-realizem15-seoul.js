@@ -83,12 +83,12 @@
   }
   function cut(a, b, max, to) { if (len(a, b) <= max) { to.push(a); return; } const p = mid(a, b); cut(a, p, max, to); cut(p, b, max, to); }
 
-  // the paths' surface, a multiplier over their colours: the left half small concrete blocks in running bond between two edge stones, the
-  // right half trodden earth with pebbles; u across the path, v along it (POT_M metres). (The blocks' pattern is assumed: OSM maps no more
+  // the paths' surface, a multiplier over their colours: the first quarter small concrete blocks in running bond between two edge stones, the
+  // second one trodden earth with pebbles, the right half (from DESKE on) the boardwalk's boards; u across the path, v along it (POT_M metres). (The blocks' pattern is assumed: OSM maps no more
   // than "paved" here.)
-  const POT_M = 4;
+  const POT_M = 4, DESKE = 0.5;
   function potTex() {
-    const S = 512, h = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(15883), g = (v, w = 0) => 'rgb(' + [v + w, v, v - w * 1.5].map(n => Math.max(0, Math.min(255, Math.round(n)))).join(',') + ')';
+    const S = 512, h = S / 2, c = document.createElement('canvas'); c.width = 2 * S; c.height = S; const x = c.getContext('2d'), r = rng(15883), g = (v, w = 0) => 'rgb(' + [v + w, v, v - w * 1.5].map(n => Math.max(0, Math.min(255, Math.round(n)))).join(',') + ')';
     x.fillStyle = g(118, 3); x.fillRect(0, 0, h, S);
     const E = 14, n = 9, bw = (h - 2 * E) / n, bh = S / 40, blok = (x0, y, w, v) => { x.fillStyle = v; x.fillRect(x0 + 0.7, y + 0.7, w - 1.4, bh - 1.4); };
     for (let j = 0; j < 40; j++) for (let k = j & 1 ? -0.5 : 0; k < n; k++) { const a = Math.max(0, k), b = Math.min(n, k + 1), band = j % 20 < 2, t = r(); blok(E + a * bw, j * bh, (b - a) * bw, g((band ? 172 : 214) + (t - 0.5) * 34 + (r() < 0.04 ? 26 : 0), 2 + r() * 5)); }
@@ -98,6 +98,11 @@
     for (let k = 0; k < 260; k++) { const px = h + 6 + r() * (h - 12), py = 4 + r() * (S - 8), q = 1 + r() * 2.4; x.fillStyle = g(120, 4); x.fillRect(px + 0.8, py + 1, q * 1.6, q * 1.2); x.fillStyle = g(214 + r() * 34, 3); x.fillRect(px, py, q * 1.6, q * 1.2); }
     for (const [x0, w, a] of [[E, 26, 0.34], [h, 44, 0.42]]) for (const m of [0, 1]) { const e0 = m ? (x0 < h ? h - E : S) : x0, e1 = m ? e0 - w : e0 + w, f = x.createLinearGradient(e0, 0, e1, 0); f.addColorStop(0, 'rgba(70,74,44,' + a + ')'); f.addColorStop(1, 'rgba(70,74,44,0)'); x.fillStyle = f; x.fillRect(Math.min(e0, e1), 0, w, S); }   // damp and moss along the edges
     for (let k = 0; k < 230; k++) { const m = r() < 0.5, o = r() * r() * h * 0.45, px = (r() < 0.6 ? 0 : h) + (m ? 6 + o : h - 6 - o), py = 6 + r() * (S - 12); x.save(); x.translate(px, py); x.rotate(r() * TAU); x.fillStyle = r() < 0.6 ? 'rgba(122,92,54,0.8)' : 'rgba(206,164,92,0.85)'; x.beginPath(); x.ellipse(0, 0, 3 + r() * 2, 1.8 + r(), 0, 0, TAU); x.fill(); x.restore(); }   // fallen leaves, thicker at the edges
+    // the boardwalk: boards across the path, each a little lighter or darker, with a dark gap, the grain along it and two screws at each end (28 boards on 4 m: 14 cm, assumed)
+    for (let j = 0; j < 28; j++) { const y0 = Math.round(j * S / 28), y1 = Math.round((j + 1) * S / 28), b = 206 + (r() - 0.5) * 52 - (r() < 0.08 ? 34 : 0), w = 1 + r() * 5;
+      x.fillStyle = g(58, 3); x.fillRect(S, y0, S, y1 - y0); x.fillStyle = g(b, w); x.fillRect(S, y0 + 1, S, y1 - y0 - 3); x.fillStyle = g(b + 22, w); x.fillRect(S, y0 + 1, S, 1);
+      for (let k = 0; k < 16; k++) { const l = 60 + r() * 260; x.fillStyle = 'rgba(' + (r() < 0.6 ? '84,72,56' : '252,248,238') + ',' + (0.1 + r() * 0.2) + ')'; x.fillRect(S + r() * (S - l), y0 + 2 + Math.floor(r() * (y1 - y0 - 5)), l, 1); }
+      x.fillStyle = g(74, 2); for (const e of [22, 30, S - 32, S - 24]) x.fillRect(S + e, y0 + 8, 3, 3); }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
 
@@ -157,6 +162,7 @@
         const w = (parseFloat(wd) || (hw === 'service' ? 4 : hw === 'residential' ? 5.5 : hw === 'unclassified' ? 6 : 9)) / 2 + 0.4, q = p2(fl); for (let k = 0; k + 1 < q.length; k++) streets.push([q[k], q[k + 1], w]); }
       const onStreet = (x, z) => streets.some(([a, b, w]) => { const vx = b[0] - a[0], vz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1))); return (x - a[0] - vx * t) ** 2 + (z - a[1] - vz * t) ** 2 < w * w; });
       const sled = (c) => (p) => { const n = API.NR.n4(p[0] * 1.9 + 7, p[2] * 1.9), k = 0.7 + 0.32 * API.NR.n3(p[0], p[2]) + 0.24 * n, z = Math.max(0, n - 0.5) * 0.14; return [c[0] * k * (1 - z), c[1] * k, c[2] * k * (1 - z)]; };   // (worn, damp and a little mossy in places, by the ground's own noise: not one even band along the road)
+      const steze = out.seSteze = [];   // (each drawn piece: its two ends and half its width; js/world-seoul.js keeps the trunks off them)
       const taken = new Map(); let way = 0; st.paths = 0; st.decks = 0; st.steps = 0; st.moved = 0; const pot = new API.Chunks(640, true);   // (taken: the places right behind the barrier that have a path already, and whose)
       for (const [hw, , wd, br, fl] of SE_DATA.roads) {
         way++; if (!isPath(hw) || br === 2 || br === '2') continue;
@@ -187,9 +193,10 @@
               g.quadUp(e0, e1, e2, e3, [cc, cc, cc, cc]); if (h - h0 > 0.02) { const [p, s] = up ? [e0, e1] : [e3, e2]; g.quadO(p, s, low(s, h0 - 0.05), low(p, h0 - 0.05), r, [mx, h - 0.5, mz]); } }
             st.steps += l;
           } else if (deck) {
-            const n = Math.max(1, Math.round(l / 1.25)); for (let q = 0; q < n; q++) { const cc = vary(PLANK, R, 0.16); g.quadUp(at(A, D, q / n), at(B, C, q / n), at(B, C, (q + 1) / n), at(A, D, (q + 1) / n), [cc, cc, cc, cc]); }
+            const n = Math.max(1, Math.round(l / 1.25)); let cc = null; for (let q = 0; q < n; q++) { const c = vary(PLANK, R, 0.16); cc = cc ? cc.map((v, j) => v + c[j] / n) : c.map(v => v / n); }   // (the boards are in the texture; as many numbers drawn as before, so that what follows stays)
+            pot.get(mx, mz).quadUp(A, B, C, D, [A, B, C, D].map(sled(cc.map(v => v * 1.3))), [[DESKE + 0.002, v0], [0.998, v0], [0.998, v1], [DESKE + 0.002, v1]]);
             st.decks += l;
-          } else { const tl = hw === 'footway' || a.m, cc = vary(tl ? PAVE : EARTH, R, 0.07).map(v => v * 1.12), u0 = tl ? 0.002 : 0.504, u1 = u0 + 0.494; pot.get(mx, mz).quadUp(A, B, C, D, [A, B, C, D].map(sled(cc)), [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); st.paths += l; }
+          } else { const tl = hw === 'footway' || a.m, cc = vary(tl ? PAVE : EARTH, R, 0.07).map(v => v * 1.12), u0 = tl ? 0.001 : 0.252, u1 = u0 + 0.247; pot.get(mx, mz).quadUp(A, B, C, D, [A, B, C, D].map(sled(cc)), [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); st.paths += l; }
           // the sides: down to the ground on the side that hangs over it; the boardwalk's beam, its posts and its railing on the valley's side
           const edge = deck || wood ? BEAM : KERB, va = a.ga + b.ga <= a.gb + b.gb;
           for (const [p, q, gp, gq, valley] of [[A, D, a.ga, b.ga, va], [B, C, a.gb, b.gb, !va]]) {
@@ -200,6 +207,7 @@
               if (o) g.quadO(f, e, [q[0], q[1] + h, q[2]], [p[0], p[1] + h, p[2]], WOODD, mid3); else { const w = 0.05 / W2, ix = (p[0] - (p === A ? B : A)[0]) / 2 * w, iz = (p[2] - (p === A ? B : A)[2]) / 2 * w; g.quadUp([f[0] - ix, f[1], f[2] - iz], [f[0] + ix, f[1], f[2] + iz], [e[0] + ix, e[1], e[2] + iz], [e[0] - ix, e[1], e[2] - iz], [WOOD, WOOD, WOOD, WOOD]); } }
           }
           exclPush(mx, mz, W2 + 0.35);
+          steze.push([a.x, a.z, b.x, b.z, W2]);
         }
       }
       const pMat = new THREE.MeshLambertMaterial({ map: ownTex(potTex()), vertexColors: true }); mokro.push(pMat); for (const g of pot.map.values()) addM(g, pMat);

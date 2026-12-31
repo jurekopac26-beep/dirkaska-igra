@@ -1831,7 +1831,8 @@ const Render = (function () {
     K.mainDecal = () => { if (!kx.mainS) kitFail('mainDecal: before the main loft'); return kx.mainD || (kx.mainD = kitDecal(kx, kx.mainS, kx.mainR)); };   // (the main loft's decals, as its own L.decal: the garage's stripes and decals, js/deli/barve.js)
     K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
       if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
-      if (!ok) stock();
+      if (!ok) { const n0 = kx.order.map(t => t.g.P.length); stock();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
+        kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); }
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
     K.hinge = (part, a, b) => { kx.partOk(part); if (![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) kitFail('hinge: two points [x, y, z]'); kx.hinges[part] = [[a[0] * sx, a[1], a[2] * sz], [b[0] * sx, b[1], b[2] * sz]]; };
@@ -2031,7 +2032,7 @@ const Render = (function () {
   function kitRun(g) { let q = g.next(); while (!q.done) q = g.next(); return q.value; }
   function* kitFinishG(kx) {
     // (a trailer's parts, tl: its look's (tlGeo, B.spare), not the tractor's kit: no range, partOk refuses them, kitLod and the fallback skip them)
-    const order = ['body'].concat(kx.ghost ? [] : Object.keys(kx.PT).filter(k => kx.PT[k].wh == null && !kx.PT[k].tl)), P = [], N = [], Cl = [], ranges = {}, pI = [], pK = [], sI = [], sK = [], lamps = {}, noCrush = [], noDent = [], deli = {};
+    const order = ['body'].concat(kx.ghost ? [] : Object.keys(kx.PT).filter(k => kx.PT[k].wh == null && !kx.PT[k].tl)), P = [], N = [], Cl = [], ranges = {}, pI = [], pK = [], sI = [], sK = [], lamps = {}, noCrush = [], noDent = [], deli = {}, stock = {};
     for (const name of order) ranges[name] = { o: [0, 0], i: [0, 0], subs: [] };
     for (const t of kx.order) if (order.indexOf(t.part) < 0) kitFail('part "' + t.part + '" not in the part table');
     // the inner block's front: what lies ahead of the windscreen's foot (the main loft's first section past its 'gf' run, metres) comes first,
@@ -2067,6 +2068,7 @@ const Render = (function () {
           if (t.num) for (const q of t.num) kx.nums[q[2]].slots[q[3]][q[4]] = [s0 + q[0], s0 + q[1]];   // (K.number's segments: where they ended up)
           const s1 = P.length / 3; if (t.bay) engN = s1 - outerN;
           if (t.dl && s1 > s0) (deli[t.dl] || (deli[t.dl] = [])).push([s0, s1]);   // (a garage part's own triangles: where they ended up)
+          if (t.st) for (const [id, a, e] of t.st) (stock[id] || (stock[id] = [])).push([s0 + a, s0 + e]);   // (a factory part's)
           if ((t.sub || t.nc || t.nd) && s1 > s0) { R.subs.push({ name: t.sub || '', o: inner ? null : [s0, s1], i: inner ? [s0, s1] : null, noCrush: t.nc, noDent: t.nd });
             if (/^lampF[LR]$/.test(t.sub) && !inner) lamps[t.sub.slice(4)] = (lamps[t.sub.slice(4)] || []).concat([[s0, s1, name]]);   // ([first, end, host part])
             if (t.nc) noCrush.push([s0, s1]); if (t.nd) noDent.push([s0, s1]); }
@@ -2098,7 +2100,7 @@ const Render = (function () {
     const twin = new Int32Array(total - outerN).fill(-1), kM = (x, y, z) => Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
     if (kx.twins.size && total > outerN) { const idx = new Map(); for (let i = 0; i < outerN; i++) { const k = kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (!idx.has(k)) idx.set(k, i); }
       for (let i = outerN; i < total; i++) { const o = kx.twins.get(kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); if (o) { const j = idx.get(kM(o[0], o[1], o[2])); if (j != null) twin[i - outerN] = j; } } }
-    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, ownBay: !!kx.ownBay };
+    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, stock, ownBay: !!kx.ownBay };
     yield;
     // the tail lamps: their own mesh (lit when braking), the left ones then the right ones
     const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
@@ -2817,7 +2819,7 @@ const Render = (function () {
   }
 
   /* ---------------- materials (shared) ---------------- */
-  let matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matScOn, matScOff, matCrack, matHull, crackWarm = null;   // (matCrack: every pane's crack decal, one
+  let matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matScOn, matScOff, matCrack, matRim, matHull, crackWarm = null;   // (matCrack: every pane's crack decal, one
   // material for all; crackWarm: one degenerate triangle of it drawn in a race's first frame, so its shader compiles at the start, not at the
   // first broken window: attachRace, frame)
   // scratches: thin bright streaks through the paint, mostly lengthwise, patchy; strongest on the roof/upper body (never inside a kit body:
@@ -3060,11 +3062,17 @@ const Render = (function () {
   function breakWindow(v, k, c, x, y, z, h) {
     const tris = v.glassTris[k]; if (!tris.length) return;
     const geo = v.body.geometry, col = geo.attributes.color.array, rnd = v.kit ? rRnd : Math.random;   // (the kit's shards: the renderer's own random numbers)
-    for (const t of tris) for (let q = 0; q < 3; q++) { const i = t * 9 + q * 3; col[i] = col[i] * 0.55 + 0.42 * 0.45; col[i + 1] = col[i + 1] * 0.55 + 0.46 * 0.45; col[i + 2] = col[i + 2] * 0.55 + 0.5 * 0.45; }
+    // (K1627: a side pane is tempered glass: any knock that breaks it leaves the whole of it in crumbs, so its opening is dark and matte (aIn
+    // 192: no sky, no glint), only a few pieces left along its frame (crackDecal, matRim); the windscreen and the rear window: the frost)
+    const side = k > 1; if (side) { let A = geo.attributes.aIn; if (!A) geo.setAttribute('aIn', A = new THREE.BufferAttribute(new Uint8Array(geo.attributes.position.count), 1, true));
+      const Y = geo.attributes.position.array; let y0 = 9, y1 = -9; for (const t of tris) for (let q = 0; q < 3; q++) { const h1 = Y[t * 9 + q * 3 + 1]; y0 = Math.min(y0, h1); y1 = Math.max(y1, h1); }
+      for (const t of tris) for (let q = 0; q < 3; q++) { const i = t * 3 + q, g = 0.07 + 0.15 * (y1 - Y[i * 3 + 1]) / Math.max(0.01, y1 - y0); A.array[i] = 192; col[i * 3] = g; col[i * 3 + 1] = g * 0.98; col[i * 3 + 2] = g * 0.96; } A.needsUpdate = true; }   // (these bodies have no cabin: a dim one's grey, lighter to the sill, not a black hole)
+    else for (const t of tris) for (let q = 0; q < 3; q++) { const i = t * 9 + q * 3; col[i] = col[i] * 0.55 + 0.42 * 0.45; col[i + 1] = col[i + 1] * 0.55 + 0.46 * 0.45; col[i + 2] = col[i + 2] * 0.55 + 0.5 * 0.45; }
     geo.attributes.color.needsUpdate = true;
     const S = v.kit ? ownRnd(() => crackDecal(v, k)) : crackDecal(v, k), sx = S[0], sy = S[1], sz = S[2];   // (a kit car's decal named without Math.random: ownRnd)
     const ch = Math.cos(h), sh = Math.sin(h), wx = x + sx * ch - sz * sh, wz = z + sx * sh + sz * ch;
     for (let n = 0; n < 18; n++) particles.emit(wx, y + sy, wz, c.vx * 0.5 + (rnd() - 0.5) * 5, 1 + rnd() * 3, c.vz * 0.5 + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.6, 0.16, 0.1, 0.84, 0.9, 0.97, 0.95, 9, 0.6, y);
+    if (side) { const e = k === 2 ? -1 : 1, out = [-sh * e, ch * e]; xShards(36, wx + out[0] * 0.5, y, wz + out[1] * 0.5, out, c.vx, c.vz, null); }   // (the crumbs on the road, as a kit car's: xtGlass)
   }
   // pane k's crack decal (v.crack[k]) laid on its triangles as they are now: (re)built when it breaks, when a part takes some of its glass
   // with it or turns it loose (none left: no decal). Returns the pane's middle (car frame)
@@ -3084,6 +3092,14 @@ const Render = (function () {
         for (const t of r.t) for (let q = 0; q < 3; q++) { const i = t * 9 + q * 3, uu = side ? p[i] : p[i + 2]; u0 = Math.min(u0, uu); u1 = Math.max(u1, uu); w0 = Math.min(w0, p[i + 1]); w1 = Math.max(w1, p[i + 1]); }
         const B = [u0, u1, w0, w1, pane % 2]; for (const t of r.t) out.set(t, B); pane++; } }
     return out;
+  }
+  // what stays of a tempered pane: crumbs along its frame, most along the bottom, the rest see-through (its own random numbers)
+  function rimTex() {
+    const W = 256, H = 128, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); let s = 71; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const bit = (px, py, r) => { const g = 150 + Math.floor(rnd() * 90), a0 = rnd() * 6.3, n = 4 + Math.floor(rnd() * 2); x.fillStyle = `rgba(${g - 12},${g},${g + 4},${0.55 + rnd() * 0.4})`; x.beginPath(); for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, q = r * (0.7 + rnd() * 0.5); x.lineTo(px + Math.cos(a) * q * 0.8, py + Math.sin(a) * q); } x.closePath(); x.fill(); };
+    for (let i = 0; i < W; i += 2) { const d = 7 + 6 * Math.sin(i * 0.06) + 4 * Math.sin(i * 0.17 + 1); for (let j = 0; j < 3; j++) bit(i, H - rnd() * Math.max(3, d), 1.6 + rnd() * 1.8); if (rnd() < 0.45) bit(i, rnd() * 4, 1.4 + rnd() * 1.4); }
+    for (let i = 0; i < H; i += 2) { if (rnd() < 0.6) bit(rnd() * 5, i, 1.4 + rnd() * 1.4); if (rnd() < 0.6) bit(W - rnd() * 5, i, 1.4 + rnd() * 1.4); }
+    const t = new THREE.CanvasTexture(cv); t.encoding = tex.cracks.encoding; t.anisotropy = tex.cracks.anisotropy; return t;
   }
   function crackDecal(v, k) {
     const old = v.crack[k]; if (old) { v.bodyG.remove(old); old.geometry.dispose(); v.crack[k] = null; }   // (its material: the shared matCrack)
@@ -3105,7 +3121,7 @@ const Render = (function () {
     // ever: three.js names every object with Math.random, which the browser tests seed and share with the race (the AI, the knocks), so
     // a race in the browser runs as it always did (perf.test.mjs's samples the same as perf.json's); a kit car's decal: ownRnd, none)
     if (!v.kit) THREE.MathUtils.generateUUID();
-    const m = new THREE.Mesh(g, matCrack);
+    const m = new THREE.Mesh(g, side ? matRim : matCrack);
     v.bodyG.add(m); v.crack[k] = m;
     return [sx, sy, sz];
   }
@@ -3984,6 +4000,7 @@ const Render = (function () {
     matBlobS = new THREE.MeshBasicMaterial({ map: carShadowTex(), transparent: true, depthWrite: false, opacity: 0.9 });   // (no shadow maps: the car's own shadow, see updateCars)
     matMarker = new THREE.MeshBasicMaterial({ color: 0xffd23f });
     matScOn = new THREE.MeshBasicMaterial({ color: 0xffa21a }); matScOff = new THREE.MeshLambertMaterial({ color: 0x4a3312 });   // (the safety car's lamps)
+    matRim = ownRnd(() => new THREE.MeshBasicMaterial({ map: rimTex(), transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
     matCrack = new THREE.MeshBasicMaterial({ map: tex.cracks, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
     matHull = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });   // (a kit car's hull and the player's wheels' stand-ins on the lowest tier: only their shadow is drawn, kitShadows)
     { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2));
@@ -4023,6 +4040,7 @@ const Render = (function () {
   function* buildWorldSteps(track, density, tier) {
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
       scene.remove(world.root); warmOff();
+      THREE.InstancedMesh.prototype.raycast.call({});   // (three.js keeps the geometry and material of the last instanced mesh a ray was tried on (tvSees, World's people), and the material the whole old world: let go)
       const pics = new Set();
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
@@ -5929,7 +5947,7 @@ const Render = (function () {
     for (const C of [oldRearCache, oldBodyCache, oldTailCache]) for (const q of C.values()) g.add(q);   // (the old bodies' with the garage's parts, oldBody)
     for (const w of oldRimsCache.values()) for (const q of [w.f, w.r]) { g.add(q); if (q.userData.still) g.add(q.userData.still); }
     for (const q of kitShowLRU) g.add(q.geo);
-    const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matScOn, matScOff, matCrack, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
+    const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matScOn, matScOff, matCrack, matRim, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
     for (const R of tlLooks.values()) if (R) { g.add(R.geo); g.add(R.lgeo); g.add(R.lo); g.add(R.sh); g.add(R.blob); m.add(R.mat); if (R.cut) for (const q of R.cut) if (q) { g.add(q.no); if (q.sp) g.add(q.sp); } }   // (a semi-trailer's look: the model's, a preview's trailer in its tractor's group, tlShow)
     return { g, m };
   }
@@ -9630,6 +9648,7 @@ const Render = (function () {
     const C = v.body.geometry.attributes.color, P = R.P && R.P.c;
     for (let k = 0; k < 4; k++) { const q = v.crack[k]; if (q) { v.bodyG.remove(q); q.geometry.dispose(); v.crack[k] = null; }   // (its material: the shared matCrack)
       if (!v.winBroken[k]) continue; v.winBroken[k] = 0;
+      const I = k > 1 && !v.kit && v.body.geometry.attributes.aIn; if (I) { for (const t of v.glassTris[k]) I.array.fill(0, t * 3, t * 3 + 3); I.needsUpdate = true; }   // (a side pane's opening: glass again)
       if (C && P) for (const t of v.glassTris[k]) { const o = t * 9, s = P.subarray(o, o + 9); C.array.set(s, o); R.D.c.set(s, o); } }   // (clear at once, not through the frost)
     if (v.xtO) v.xtO.mesh.visible = false;   // (the damage table's broken glass (Razbijanje · nov način): the panes back in the body at once)
     if (v.xtCut && C && P) { for (let i = 0; i < v.xtCut.length; i++) if (v.xtCut[i]) for (let q = 0; q < 3; q++) { C.array[i * 3 + q] = P[i * 3 + q]; R.D.c[i * 3 + q] = P[i * 3 + q]; } v.xtCut = null; }
@@ -9745,7 +9764,7 @@ const Render = (function () {
      Its cost: the broken glass mesh (one draw call, one 256/512 px picture) a car with broken glass. */
   const XP_WIN = [0.55, 0.55, 0.42, 0.42], XP_KEYS = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']];   // (the core's WIN: a side's damage that breaks its glass)
   const xPane = (c) => !!XC.pane && !!c && !!c.m && !!c.m.kit;
-  const xpShare = (c, k) => { const d = c.dz ? c.dz[k] - XP_WIN[k] : 0; return c.dmg >= 0.92 || XC.pane === 3 ? 1 : XC.pane === 2 ? 0.75 : d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
+  const xpShare = (c, k) => { const d = c.dz ? c.dz[k] - XP_WIN[k] : 0; return c.dmg >= 0.92 || XC.pane === 3 || XC.pane === 1 && k > 1 ? 1 : XC.pane === 2 ? 0.75 : d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
   function setCrash(o) {
     const wasB = XC.body, wasD = XC.detail, wasP = XC.pane;
     XC.body = o && +o.body ? 1 : 0; XC.paint = o && +o.paint ? 1 : 0; XC.parts = o && +o.parts ? 1 : 0; XC.drag = o && +o.drag ? 1 : 0; XC.dust = o && +o.dust ? 1 : 0; XC.detail = o && o.detail === 'full' ? 'full' : 'lite'; XC.pane = o && o.pane != null ? clamp(Math.round(+o.pane) || 0, 0, 3) : 1;

@@ -30,8 +30,9 @@ const num = (k) => String(k).padStart(5, '0');
 // what it looks at (from 1.35 fogD to 5.5 fogD: about 0.9 to 3.9 km), the planted land drawn to plantR m round the camera. The point's
 // speed the same on every track too (speed, m/s: the average of those first flyovers' speeds, 400, 280, 380, 200, 230, 250 and 540 m/s),
 // so every flyover moves at the same pace: a longer track's runs longer (the menu's map runs its point at this pace as well, js/menu.js
-// RUN). A row of flyovers.json can still set its own (the test tracks keep theirs).
-const CAMERA = { up: 263, back: 411, ahead: 206, fogD: 700, plantR: 3400, cull: 3400, speed: 326 };
+// RUN). A row of flyovers.json can still set its own (the test tracks keep theirs). A flyover lasts at least minS seconds: on a track so
+// short that it would be over sooner at that speed the point goes slower (the run's length / minS), with the same camera along the same path.
+const CAMERA = { up: 263, back: 411, ahead: 206, fogD: 700, plantR: 3400, cull: 3400, speed: 326, minS: 15 };
 
 if (process.env.FLY_PART || process.env.PREVIEW) {
   // a worker: draws the frames k with k % P == w of the one track it is given (PREVIEW: only the frames AT)
@@ -60,6 +61,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   const raw = JSON.stringify({ sound: 0, comm: 0, codrv: 0, camera: 'chase', zoom: 1.2, quality: 'high', shadows: 1, carV: 2, name: 'Player', track, car: 0, color: 0,
     weather: 'dry', tod: 'day', season: opt.season || J.season || 'summer', mode: 'race', quali: 0, damage: 0 });   // (opt.season: Vršič in its October colours, as the menu's map shows it)
   await page.addInitScript((raw) => {
+    localStorage.setItem('tdgp-nosever', '1');   // (the season of raw on every track: a track of the north, def.defSeason, else opens in winter, js/game.js; the menu's pictures are the summer's)
     localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-noadapt', '1'); localStorage.setItem('tdgp-pikes-w7', '1'); localStorage.setItem('tdgp-settings', raw);
     let vt = 0, q = [];
     performance.now = () => vt;
@@ -83,7 +85,7 @@ if (process.env.FLY_PART || process.env.PREVIEW) {
   const lcF = 'raw/geo/' + track + '-far-lc.png', lc = fs.existsSync(path.join(HERE, lcF)) ? lcF : null;
   const land = await page.evaluate((o) => window.DR.setup(Object.assign(o, { theme: window.__game.demo.track.def.theme })), { mode: 'demo', fps, extra: 0, far, lc,
     edgeTint: Hc.edgeTint ? Object.assign({ margin: 300 }, Hc.edgeTint === true ? {} : Hc.edgeTint) : null, feather: Hc.feather || 0 });
-  const info = await page.evaluate((o) => window.DR.flyInit(o), Object.assign({ W, H, fps }, opt));
+  const info = await page.evaluate((o) => window.DR.flyInit(o), Object.assign({ W, H, fps }, opt, Hc.show ? { show: Hc.show } : {}));
   let planted = null;
   if (lc && Hc.plant !== false) {
     const tiles = await page.evaluate((r) => window.DR.flyTiles(r), opt.plantR);

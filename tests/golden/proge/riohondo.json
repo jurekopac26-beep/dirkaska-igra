@@ -154,15 +154,15 @@
  "world": {
   "riohondo": {
    "meshes": 784,
-   "verts": 1260850,
+   "verts": 1267480,
    "instances": 4016,
    "props": 76,
    "crowd": 186,
-   "world": "1c602af6",
+   "world": "5acc98a4",
    "propsHash": "4a19f9d2",
    "floor": "32c58a94/9632",
    "groups": {
-    "-:MeshLambertMaterial": "36902330",
+    "-:MeshLambertMaterial": "efae029a",
     "roadside-streets:MeshLambertMaterial": "9988c7ce",
     "riohondo service roads:MeshLambertMaterial": "4244fd28",
     "riohondo lake:MeshPhongMaterial": "630a19ec",

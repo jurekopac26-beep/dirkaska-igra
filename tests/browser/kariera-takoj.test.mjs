@@ -82,7 +82,7 @@ async function races() {
   const { page, ctx, errors, map, st, click, career, pic } = await karieraVoznika({ width: 844, height: 390 }, 2);
   const cup = async () => {   // OPEN ROADS on the map, the first cup, its cars, START
     await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="openroads"]').click()); await page.waitForTimeout(400);
-    await click('[data-act="kkgo:o-europe"]'); await page.waitForTimeout(400);
+    await click('[data-act="kkgo:o-start"]'); await page.waitForTimeout(400);
     for (let i = 0; i < 4; i++) { await page.evaluate((k) => { const L = document.getElementById('menu-host').shadowRoot.querySelectorAll('.kav-c'); if (L[k]) L[k].click(); }, i); await page.waitForTimeout(100); }
     await click('[data-act="kav-go"]');
     await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track && g.race.cars.length > 1 && ['grid', 'intro', 'lights', 'racing'].includes(g.phase) && document.getElementById('loading').classList.contains('off'); }, null, { timeout: 90000 }).catch(() => {});

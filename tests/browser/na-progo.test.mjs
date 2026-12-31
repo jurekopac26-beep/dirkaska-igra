@@ -1,6 +1,6 @@
 // Na progo (the button that puts a stuck car back on the road): at the bottom between the driving buttons, in the lowest fifth of the
-// screen, clear of the car in the middle; upright, where there is no room between them, just over them and the wheel; in the police mode
-// (the radio and the damage strip at the bottom) in its old place over them. A tap on it puts the car back.
+// screen, clear of the car in the middle; upright, where there is no room between them, just over them and the wheel. A tap on it
+// puts the car back.
 //   node tests/browser/na-progo.test.mjs
 import { serve, launch, openGame, startTrack, simulate, checker } from './lib.mjs';
 
@@ -24,8 +24,6 @@ try {
       !a.hit.length && !b.hit.length && Math.abs(a.mid) <= 1 && a.bottom >= 8 && (up ? a.top > 0.55 : a.top > 0.8), JSON.stringify({ a, b }));
   }
   await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(200);
-  const pol = await page.evaluate(() => { const h = document.getElementById('hud'); h.classList.add('pol'); const r = document.getElementById('btn-rescue').getBoundingClientRect(); h.classList.remove('pol'); return +(r.top / innerHeight).toFixed(3); });
-  T.check('the police mode: over the radio and the damage strip, where it was (58 %)', Math.abs(pol - 0.58) < 0.01, String(pol));
   const put = await page.evaluate(() => { clearInterval(window.__hold); const P = window.__game.race.player; P.stuckT = 5; const b = document.getElementById('btn-rescue'); b.classList.remove('off'); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     e.click(); return { on: e === b, stuck: P.stuckT, off: b.classList.contains('off') }; });
   T.check('a tap on it: the car back on the road, the button gone', put.on && put.off && put.stuck < 1, JSON.stringify(put));

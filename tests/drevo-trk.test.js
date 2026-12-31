@@ -4,7 +4,7 @@
 // preskoči. Vožnja brez dotika, druge različice trkov in proge brez vnosa ostanejo do bita enake.
 //   node tests/drevo-trk.test.js
 // @run 30 s
-// @run with ^js/(core\.js|data/ovire\.js)$|^tools/trki/ovire\.js$|^js/(tracks|world-)[^.]*(killar|harju|katu)
+// @run with ^js/(core\.js|data/ovire\.js)$|^tools/trki/ovire\.js$|^js/(tracks|world-)[^.]*(killar|harju|katu|tapini)
 'use strict';
 const { coreSource } = require('./lib/core.js');
 const SIM = require('./lib/sim.js');

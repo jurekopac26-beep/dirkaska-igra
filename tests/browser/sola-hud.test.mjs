@@ -38,7 +38,7 @@ try {
   });
 
   // 3. the school's drive: the HUD with the task, the chips, the race bar and the map
-  // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 32« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
+  // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 19« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
   // it to its end. The full HUD of the 8 tasks is still there for a school with tasks: this test turns it on)
   const simple = await page.evaluate(() => { const v = Sola.preprosto; Sola.preprosto = false; return v; });
   T.check('the school starts in the simple look (Sola.preprosto)', simple === true, String(simple));
@@ -78,7 +78,7 @@ try {
   const race = async (k) => { await page.evaluate((k) => { window.__mk = k; }, k); await simulate(page, 0.2); await page.waitForTimeout(80);
     return page.evaluate(() => ({ t: (document.querySelector('#sola-hud .sola-rname') || {}).textContent, p: (document.querySelector('#sola-hud .sola-place') || {}).textContent })); };
   const r6 = await race({ naloga: 6, id: 'tekmeci-steza-sprint' }), r7 = await race({ naloga: 7, id: 'tekmeci-steza-dirka500' }), r8 = await race({ naloga: 8, id: 'ulicna' });
-  T.check('T13: the race title follows the race: ŠPRINT, DIRKA 500 m, ULIČNA DIRKA', r6.t === 'ŠPRINT' && r7.t === 'DIRKA 500 m' && r8.t === 'ULIČNA DIRKA', JSON.stringify([r6, r7, r8]));
+  T.check('T13: the race title follows the race: ŠPRINT, DIRKA 250 m, ULIČNA DIRKA', r6.t === 'ŠPRINT' && r7.t === 'DIRKA 250 m' && r8.t === 'ULIČNA DIRKA', JSON.stringify([r6, r7, r8]));
   const rc = await race({ naloga: 8, id: 'ulicna', mesto: 5, vseh: 4 });
   T.check('T13: the place never over the count (mesto 5 of 4 → Mesto 4/4)', /4\s*\/\s*4/.test(rc.p) && !/5\s*\//.test(rc.p), JSON.stringify(rc));
   await page.evaluate(() => { Lang.set('en'); });

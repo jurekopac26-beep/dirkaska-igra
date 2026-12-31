@@ -9,6 +9,7 @@
 // two decimals), its checkpoints, its corners and its crossings on two levels, as the game's road.
 // The flyovers (camera 2; js/routes.js fly, maketa-menija/orodja/routes.py --fly): a track with a flyover has its video and its first
 // picture (assets/maps/fly-<id>.webm, .webp), and no flyover's file is left there without its flyover (a track need not have one).
+// Their camera is the same on every track that is not frozen (263 m over the road): no track sets its own in maketa-menija/orodja/flyovers.json.
 // After a new track or a changed road: node tools/menu-lens.js
 //   node tests/menu-lens.test.js
 'use strict';
@@ -90,5 +91,17 @@ for (const id of flown) {
 }
 for (const f of maps) { const m = /^fly-(.+)\.(?:webm|webp)$/.exec(f); if (m && !flown.includes(m[1])) foff.push(f + ' without a flyover in js/routes.js'); }
 check(`every flyover of js/routes.js (${flown.length} tracks) has its video and its first picture in assets/maps/, none there without its flyover`, flown.length > 0 && !foff.length, foff.join(', '));
+
+// the flyovers' camera is one for every track (the user, 30. 12. 2026: the same height everywhere): CAMERA of maketa-menija/orodja/flyover.mjs;
+// a row of flyovers.json may set no height, distance, aim, clearance, lens or nearer beginning of its own (over a steep land the tool raises the
+// camera there by itself). START: the one track whose camera comes from nearer in its first seconds (its own steep rim behind the start would
+// fill the first pictures; maketa-menija/README.md). The rows only: a recording made before a change of its row is not seen here.
+const ORO = path.join(ROOT, 'maketa-menija', 'orodja'), CAM = /const CAMERA = \{ up: (\d+), back: (\d+), ahead: (\d+)/.exec(fs.readFileSync(path.join(ORO, 'flyover.mjs'), 'utf8')) || [];
+check('the flyovers\' camera: 263 m over the road, 411 m behind the point, looking 206 m ahead of it', CAM.slice(1).join() === '263,411,206', CAM.slice(1).join());
+const START = { caracoles: 4 };
+const live = new Set(C.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));   // (the frozen test tracks and the deleted ones keep their old rows)
+const own = JSON.parse(fs.readFileSync(path.join(ORO, 'flyovers.json'), 'utf8')).filter(r => live.has(r[0]))
+  .flatMap(([id, o]) => ['up', 'back', 'ahead', 'clear', 'fov', 'start', 'startK'].filter(k => o && k in o && !(k === 'start' && o[k] === START[id])).map(k => `${id}: ${k} ${o[k]}`));
+check(`no track of the game (${live.size}, without the frozen ones) has a flyover camera of its own, but for the first ${START.caracoles} s of Los Caracoles (maketa-menija/orodja/flyovers.json)`, !own.length, own.join(', '));
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);

@@ -166,9 +166,10 @@
     const g = b.geometry(), G = new THREE.BufferGeometry(); G.setAttribute('position', g.attributes.position); G.setIndex(g.index); return G;
   }
   function tzSence(out) {   // (World hands the list of the stand-ins out only after this builder, finish() in js/world.js: ours are added the moment it does)
-    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined,
-      set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(out.root, L); } });
+    Object.defineProperty(out, 'shadowLo', TZ_SENCE);
   }
+  const TZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 51)
+    set(L) { Object.defineProperty(this, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(this.root, L); } };
   function tzSenceV(root, L) {
     const has = new Set(L.map(e => e[1])), at = new Map(tzBliz.map((e) => [e[0].attributes.position, e])), all = []; tzBliz.length = 0; const T = tzPot || API.T; tzPot = null;
     root.traverse(o => { if (o.isInstancedMesh && o.castShadow && !has.has(o) && at.has(o.geometry.attributes.position)) all.push(o); });
@@ -723,10 +724,24 @@
     };
   }
 
+  // K1593: the crews' watchers at the pit wall sit on something: by each team's box a table and two chairs on the strip behind the wall, facing the track (where js/render.js seats them:
+  // 1.5 m past the wall's line, 0.62 m to either side). In the scenery's chunks, no draws of their own; only the picture: T.pitStands stays null, the pit lane as it was.
+  function boksMize(scen, boxes) {
+    for (const b of boxes || []) {
+      const g = scen.get(b.ox, b.oz), kos = (a, w, y, sx, sy, sz, col, top) => API.box(g, b.ox + b.tx * a + b.nx * (b.wall + w), b.y + y, b.oz + b.tz * a + b.nz * (b.wall + w), sx, sy, sz, b.hd, col, top, true), leg = [0.24, 0.25, 0.27], seat = [0.2, 0.22, 0.26];
+      kos(0, 0.72, 0.96, 2.3, 0.05, 0.9, [0.42, 0.43, 0.46], [0.62, 0.63, 0.65]);   // the table, as high as the hands of the seated
+      for (const a of [-1.08, 1.08]) for (const w of [0.34, 1.1]) kos(a, w, 0, 0.06, 0.96, 0.06, leg);
+      for (const s of [-0.62, 0.62]) {   // the chairs: a seat, a low back towards the lane, four legs
+        kos(s, 1.5, 0.45, 0.44, 0.05, 0.42, seat, [0.3, 0.32, 0.37]); kos(s, 1.72, 0.45, 0.44, 0.45, 0.04, seat, [0.3, 0.32, 0.37]);
+        for (const a of [-0.19, 0.19]) for (const w of [1.32, 1.69]) kos(s + a, w, 0, 0.04, 0.45, 0.04, leg);
+      }
+    }
+  }
   // LK.extra: the service roads, the link, the drift course, the buildings by the circuit and 60-200 m off (OSM outlines: white or cream
   // render, grey cladding on the big halls; their roofs grey and flat or of terracotta tiles: tzBld), the horizon; before the crowds and the
   // trees (the buildings kept clear in tzKeep)
   function tzExtra(o) {
+    boksMize(o.scen, o.out.pitBoxes);
     const { scen, root, out } = o, sk = API.T.def.sk || {}, R = rng(9037), st = { road: 0, track: 0, link: 0, drift: 0, buildings: 0, runoff: 0, far: 0, park: 0, cars: 0 };
     tzRunoff(o, st);   // (before the service roads: of the meshes under the root so far)
     out.paveFine = 2.5;   // (the paving in front of the stands in cells of 2.5 m on the ground: at 4,570-4,610 m and 5,035-5,055 m the lawn came through it, js/world-ljudje.js)

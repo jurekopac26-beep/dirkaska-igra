@@ -49,15 +49,15 @@ DESC_EN = ('A short, twisty circuit on the sandy heath by Silkeborg in Jutland: 
            'the long left along the pine woods, the corner by the prehistoric burial mound and the fast last corner. Sand, heather and pines '
            'by the track, the pits along the finish straight (drive in and the mechanics fix your car).')
 
-# ---- the pits (Core.Track.pitAt): the lane on the right of the finish straight, 14 m from the centre line, from the exit of the last corner to
+# ---- the pits (Core.Track.pitAt): the lane on the right of the finish straight, 15 m from the centre line, from the exit of the last corner to
 # before the double left (the real lane leaves before the last corner and joins in the double left: here it runs along the straight only);
 # the 13 crews' boxes and the garages where the real pit building is (s -20 .. 82); the pit wall 2.5 m past the road's edge ----
-PIT = [14, -200, 165, 25]
+PIT = [15, -200, 165, 25]
 PIT_ROW = [-40, 80]
 PIT_BOX = [-40, 90, 1]   # (the garages: World's RB_LOOK.silkeborg.pitBox)
 WALLS = [[-200, 165, 1, 2.5]]
 # the barrier's shift [from, to, side, metres, ease]: on the left it comes in before the building by the back section (its corner 17 m from the centre line at 1156 m)
-WIDE = [[1156, 1160, -1, -12.5, 36]]
+WIDE = [[1156, 1160, -1, -13.5, 37]]
 # grandstands [from, to, side, rows, roof, sections, orange, name, front, line]: OSM's six, two by the double left and four along the run to the grandstand corner (line: the front
 # edge in the world, from J['bld']: 11.9 x 7.5 m each; from..to only keeps the roadside and the barriers)
 STANDS = [[195, 217, 1, 7, 0, 1, 0, '', 0, [-198.2, -124.5, -209.0, -119.5]], [217, 240, 1, 7, 0, 1, 0, '', 0, [-211.0, -118.4, -221.8, -113.3]], [535, 551, 1, 7, 0, 1, 0, '', 0, [-110.8, 158.0, -105.2, 168.5]], [551, 567, 1, 7, 0, 1, 0, 'HÅRUP', 0, [-103.7, 171.4, -98.1, 181.9]], [567, 583, 1, 7, 0, 1, 0, '', 0, [-96.3, 184.2, -90.7, 194.7]], [583, 600, 1, 7, 0, 1, 0, '', 0, [-84.4, 207.3, -76.8, 216.5]]]
@@ -182,7 +182,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     say: 'Silkeborg',
     grassNat: 0.5, lawn: [0.98, 1.0, 0.9],
     zivali: { a: ['roe', 'hare', 'fox'], t: ['huntStand', 'logPile', 'fallenTree'], open: true },
-    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', laps: 6, halfWidth: 5.5,
+    id: 'silkeborg', name: 'Silkeborg, Danska', theme: 'silkeborg', laps: 6, halfWidth: 6.5,
     desc: %(desc)s,
     en: { name: 'Silkeborg, Denmark', desc: %(desc_en)s },
     start: [0, 0], runoff: 1.1, inner: 4, side: 7, gradeForce: true, elevSmooth: 10, realKm: %(real)s,
@@ -200,7 +200,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     pit: %(pit)s,   // pit lane on the right of the finish straight: [centre offset to the right, from, to, the player's box] (metres from the start line)
     pitRow: %(row)s,   // the first and the last of the 13 crews' boxes (the garages: RB_LOOK.silkeborg.pitBox)
     walls: %(walls)s,   // the pit wall 2.5 m past the road's edge along the lane
-    wide: %(wide)s,   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 36 m (1120-1196 m): the run-off narrower there
+    wide: %(wide)s,   // the barrier on the left comes in before the building by the back section (OSM: its corner 17 m from the centre line at 1156 m), eased over 37 m (1119-1197 m): the run-off narrower there
     // grandstands [from, to, side (-1 left, 1 right), rows, roof, sections, orange, name, front, line]: OSM's six small ones (11.9 x 7.5 m each; the user's choice, 25. 12. 2026), two by the double left and
     // four along the run to the grandstand corner; line: the front edge [x, z, x, z] in the world; from..to only keeps the roadside and the barriers as with the two long ones before
     stands: %(stands)s,

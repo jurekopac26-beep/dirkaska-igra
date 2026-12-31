@@ -154,15 +154,15 @@
  "world": {
   "kildare": {
    "meshes": 224,
-   "verts": 342276,
+   "verts": 348906,
    "instances": 43754,
    "props": 65,
    "crowd": 19,
-   "world": "d9b4dfc3",
+   "world": "124447f9",
    "propsHash": "815988ec",
    "floor": "53f545ff/2296",
    "groups": {
-    "-:MeshLambertMaterial": "6c1c0c0e",
+    "-:MeshLambertMaterial": "1ea291df",
     "-:MeshPhongMaterial": "7d49099",
     "kildare shingle:MeshLambertMaterial": "19093f3e",
     "kildare grandstand crowd:MeshLambertMaterial": "f528f891",

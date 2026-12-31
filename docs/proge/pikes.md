@@ -506,3 +506,195 @@ Izhodišče je enajsti krog po neodvisnem pregledu. Spremenjena je samo `js/worl
 - Svetel mnogokotnik z ostrim robom desno pri 5630 m (pregib mreže tal), svetel breg na makadamu pri 5900 m, vzorec valov na zbiralniku pri 200 m, rahlo vijolična brežina pri 5300 m na NIZKI.
 - Poševne lise na bankini (5300–5630 m): skupni relief `js/vzmetenje.js`, izven datotek proge.
 - Prostih fotografij v tem krogu nismo mogli odpreti.
+
+## Trinajsti krog videza: smreke, makadam, snežišča, trava in granit (30. 12. 2026, veja `proge/pikes-videz13-k1438-3012`)
+
+Izhodišče je dvanajsti krog po neodvisnem pregledu. Spremenjena je samo `js/world-pikes.js`; os, širina, višine, ograje, trki in vožnja so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| zgornji gozd, obe cesti | široke zelene smreke, med njimi okrogli temni bori | Engelmannova smreka (*Picea engelmannii*) ožja in modrozelena; v zgornjem pasu je je več, upogljivih borov manj (samo dlje kot 14 m od ceste) | splošno znana oblika in višinski pas vrste; delež je ocena |
+| makadam, vsa proga | lososovo oranžen, ob robu izrazita svetla črta | bolj peščen, še vedno rožnat grus; črta ob robu je blažja | granit Pikes Peak (USGS); odtenek je ocena |
+| snežišča nad 330 m višine v igri | velike okrogle bele ploskve | podolgovati zameti, tri- do štirikrat daljši kot široki; količina snega je po zasnovi enaka (isti šum, ni merjeno) | ocena |
+| šopi trave nad gozdno mejo | veliki, rumeni, podobni listju | okoli 40 % ožji in 30 % nižji, bliže barvi tal | ocena |
+| granitni bloki in razbitine | rjavi, s temnimi stranicami | svetlejši, rožnato sivi | granit Pikes Peak (USGS); odtenek je ocena |
+
+Ograje so ostale enake: OpenStreetMap na vrhnjem delu (38,835–38,86° S, 105,06–105,035° Z) ob cesti nima vrisanih zaščitnih ograj (`barrier=guard_rail`).
+
+**Meritve v gneči** (22 avtov, 844 × 390, najtežji del 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 186 → 185 | 769 → 769 |
+| asfalt, VISOKA | 208 → 208 | 759 → 764 |
+| makadam, NIZKA | 191 → 191 | 786 → 781 |
+| makadam, VISOKA | 191 → 191 | 767 → 776 |
+
+Številke niso neposredno primerljive s tabelo dvanajstega kroga (drug potek dirke); primerjaj samo prej in zdaj. Časa slike na telefonu nismo merili.
+
+**Neodvisen pregled** (30. 12. 2026, veja `pregled/pikes-k1452-3012`): osem mest (600–5900 m) v suhem na VISOKI in štiri mesta v dežju in na NIZKI, obe cesti, pred krogom in po njem: nič črnega, nič ne manjka. Meritev v gneči na končni kodi (22 avtov, drug potek dirke kot zgoraj; največ, prej → zdaj): asfalt NIZKA 192 → 191 klicev in 782 → 777 tisoč oglišč, VISOKA 210 → 208 in 754 → 753; makadam NIZKA 187 → 187 in 731 → 726, VISOKA 204 → 204 in 721 → 718. Enajsti krog je med pregledom prišel na `main` (#2472); spor z njim je rešen z vsebino te veje, ki ga že vsebuje. Odtis sveta obeh prog je na `main` zdaj zelen, zato po združitvi potrebuje osvežen golden.
+
+**Hribi za črto ograje** (`def.hills`, mehka meja vožnje) so ostali enaki. Orodje `tools/pikes-hribi.mjs` listje prepozna po tem, da je zelena močnejša od modre, zato mora barva smreke ostati pod to mejo, drevesa ob cesti pa na istih mestih.
+
+**Referenca sveta** (`tests/browser/world.test.mjs`): odtis videza obeh cest se namerno spremeni; rdeč je bil že na izhodišču. Golden osveži Združevanje po paketu.
+
+**Ostaja**:
+
+- Prostih fotografij tudi v tem krogu nismo mogli odpreti (omrežje jih zavrne), zato so odtenki ocena.
+- Snežišča so na drugih mestih kot prej, ker so drugače usmerjena.
+- Iz dvanajstega kroga: bloki brez trka, svetel mnogokotnik pri 5630 m, vzorec valov na zbiralniku pri 200 m, poševne lise na bankini (skupni relief, izven datotek proge).
+
+## Štirinajsti krog videza: trije pasovi vzpona in več snega pri vrhu (30. 12. 2026, veja `proge/pikes-videz14-k1463-3012`)
+
+Izhodišče je trinajsti krog po neodvisnem pregledu; ta je bil na slikah komaj viden. Spremenjena je samo `js/world-pikes.js` (barva tal in sneg); os, širina, višine, drevesa, ograje, trki in vožnja so enaki. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| gozdna tla (600–2700 m), obe cesti | sivo zelena, povsod enaka | rjast iglični opad z zelenimi blazinami mahu in vednozelenega gornika | splošno znana podrast montanskega gozda; odtenek in delež sta ocena |
+| nad gozdno mejo (okoli 3300 m) | siv grušč s posameznimi šopi | sklenjena zlato zelena alpska trata, ki jo prekinja kamenje; proti 320 m višine v igri se redči | splošno znan pas alpske tundre; meja in odtenek sta ocena |
+| vrhnji del (4500 m in više) | siv, rahlo vijoličast | rožnat granit in grus | granit Pikes Peak (USGS); odtenek je ocena |
+| sneg nad 330 m višine v igri | posamezna snežišča | snežišča proti vrhu širša, nad 350 m še prekinjeni zameti 1–11 m od roba ceste; podnevi za odtenek toplejša | ocena |
+
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 183 → 183 | 732 → 732 |
+| asfalt, VISOKA | 190 → 190 | 724 → 724 |
+| makadam, NIZKA | 171 → 171 | 757 → 757 |
+| makadam, VISOKA | 187 → 187 | 751 → 751 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
+
+Ves svet ima okoli 23 tisoč oglišč manj (asfalt 3453 → 3430 tisoč, makadam 3432 → 3409): šopi trave, drobno kamenje in tanke krpe snega se na snežišču po obstoječem pravilu ne rišejo, snežišč pa je več. Drevesa in ograje so enaki.
+
+**Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine.
+
+**Neodvisen pregled (30. 12. 2026, veja `pregled/pikes-k1471-3012`):** rjasta tla so bila preveč oranžna, blazine in trata pa preveč travniško zelene za suha tla na granitnem grusu. Iglični opad je zdaj svetlo rjav, blazine olivne, trata slamnato zelena; pasovi, granit in sneg so enaki. Vednozeleni gornik je naveden kot pogosta podrast borovih in duglazijevih gozdov ob vznožju (Colorado Parks and Wildlife, Mueller State Park), tla na granitu Pikes Peak pa so prodnata, groba peščena ilovica (USDA Forest Service). Barvnih vrednosti viri ne navajajo, zato so odtenki še vedno ocena.
+
+## Petnajsti krog videza: talne črte vidne v vsakem vremenu, travne stopnje nad gozdom (30. 12. 2026, veja `proge/pikes-videz15-k1493-3012`)
+
+Izhodišče je pregledani štirinajsti krog. Spremenjena je samo `js/world-pikes.js`: obraba barve na črtah in senčilnika asfalta in tal. Os, širina, višine, drevesa, ograje, trki in vožnja so enaki; nobene nove mreže. **Videz čaka na potrditev uporabnika.**
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| talne črte, asfaltna cesta (naloga »vse ceste naj imajo črte«) | dvojna rumena sredinska in beli robni po vsej cesti, a obrabljeni do 80 odstotkov, pri vrhu zasuti z gruščem, v dežju robnih skoraj ni bilo videti | iste črte, obrabljene največ do 45 odstotkov; grušč jih komaj še prekriva; mokra cesta potemni, barva na njej ne | naloga uporabnika; dvojna rumena in beli robni kot do zdaj; stopnja obrabe je ocena |
+| pobočja nad gozdno mejo (okoli 3500–4200 m), obe cesti | enakomerna trata s kamenjem | nizke stopnje po plastnicah: gost travnat rob, nad njim gola rožnata polica | s travo utrjene terase (*turf-banked terraces*) v alpskem pasu gorovja Front Range opisuje Benedict (1970, Niwot Ridge); da so tudi tu, kako goste so in kako gole so police, je ocena |
+
+Makadamska cesta ostane brez črt.
+
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 215 → 215 | 797 → 797 |
+| asfalt, VISOKA | 246 → 246 | 793 → 793 |
+| makadam, NIZKA | 183 → 183 | 730 → 730 |
+| makadam, VISOKA | 200 → 200 | 717 → 717 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili; senčilnik tal ima nekaj računov več, nobenega novega branja teksture.
+
+**Ostaja:** snežišča so v senci še modrikasta; zameti ob cesti so samo barva tal, brez svoje višine; pri 3300 m se terase še ne začnejo.
+
+## Šestnajsti krog videza: tundra po satelitski karti, ožji robni črti, manj snega (30. 12. 2026, veja `proge/pikes-videz16-k1518-3012`)
+
+Naloga K1518, izhodišče krog 15. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| travne stopnje nad gozdno mejo, obe cesti | terase po plastnicah (krog 15, vir za Niwot Ridge) | teras ni več; tundra v krpah s temnejšimi okroglimi pegami višjega rastja | vira za terase na tej gori nismo našli; pege (*freckles*) tundre na Pikes Peaku obravnava delo Colorado Collega (znano samo iz povzetka v iskalniku, celotnega besedila nismo mogli odpreti); velikost in barva peg sta ocena |
+| koliko je tundre po višini | največ tik nad gozdom, proti vrhu vse manj | okoli polovice pri gozdni meji, malo pri 3700–3800 m, največ pri 3900–4080 m, na vrhu nič | ESA WorldCover ob resnični cesti (delež trave, lastna meritev), višine iz javnega modela |
+| barva tundre in drobirja | zlato zelena trata, lososov drobir | rjavkasto zelena, sivo rožnat drobir | Sentinel-2, barvna razmerja ob cesti (lastna meritev) |
+| beli robni črti, asfalt | 0,22 m | 0,15 m; dvojna rumena 2 × 0,15 m ostane | OSM: `lanes=2`, `lane_markings=yes`, brez `divider`, barv ne pove; barve in širina 0,10–0,15 m po zveznem standardu ZDA (MUTCD) |
+| sneg nad 4000 m, obe cesti | strnjena polja, 25 odstotkov tal 8–60 m od ceste | krpe v kotanjah, 12 odstotkov; manj zametov ob cesti, toplejši odtenek | Sentinel-2: pri 4400–5600 m v igri svetlih okoli 3–8 odstotkov površine (lastna meritev enega posnetka) |
+
+Makadamska cesta ostane brez črt.
+
+**Meritve v gneči** (22 avtov, 844 × 390, 50–112 s, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč):
+
+| Cesta, raven | Klici | Tisoč oglišč |
+|---|---|---|
+| asfalt, NIZKA | 182 → 182 | 733 → 733 |
+| asfalt, VISOKA | 197 → 197 | 707 → 706 |
+| makadam, NIZKA | 178 → 178 | 721 → 721 |
+| makadam, VISOKA | 192 → 192 | 720 → 720 |
+
+Številke niso neposredno primerljive s prejšnjimi tabelami (drug potek dirke). Časa slike na telefonu nismo merili.
+
+**Ostaja:** snega je še vedno več kot na satelitskem posnetku, pri 5900 m je levo ob cesti še večja ploskev; fotografije ceste s prosto licenco nismo mogli odpreti, zato obraba in razpored črt nista preverjena na sliki.
+
+**Neodvisen pregled (K1527, 30. 12. 2026): DA.** Koda ni spremenjena, popravljen je samo podatek o snegu.
+
+- Fizika: 22 avtov prevozi 50–112 s v krogih 15 in 16 povsem enako (obe cesti, NIZKA in VISOKA).
+- Gneča po meritvi pregleda (strožja postavitev, prej → zdaj): asfalt NIZKA 226 → 226 klicev in 777 → 778 tisoč oglišč, VISOKA 244 → 244 in 793 → 793; makadam NIZKA 209 → 209 in 734 → 738, VISOKA 223 → 223 in 743 → 743.
+- Ožja robna črta (asfalt, 900 in 5600 m, premik 0,37 m na sliko): v daljavi svetlost niha nekoliko bolj (900 m, NIZKA 0,18 → 0,26, VISOKA 0,21 → 0,28), črta se na slikah ne trga.
+- Sneg v igri, asfalt, 8–60 m od ceste: 12 odstotkov velja za vse nad približno 3910 m; **samo nad 4000 m ga je 17 odstotkov (prej 47)**, nad 4200 m 20.
+- Sneg v resnici, Sentinel-2, 10–60 m od ceste nad 4000 m: konec junija navadno 0–3 odstotke (2018, 2019, 2020, 2024, 2026), v snežnih letih 20–75 (2023, 2025), sredi julija 0. Slikovna točka meri 10–20 m, zato manjše zaplate niso zajete. Za navadno leto je snega v igri torej preveč, za snežno ne; koliko ga naj bo, odloči uporabnik.
+
+## Sedemnajsti krog videza: junijsko listje, trava, skala in grušč (30. 12. 2026, veja `proge/pikes-videz17-k1537-3012`)
+
+Naloga K1537, izhodišče krog 16. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| trepetlike pod gozdno mejo, obe cesti | zlato rumene kot jeseni | svetlo zelene; proga je postavljena v konec junija, listje porumeni šele jeseni | letni čas proge; odtenek je ocena |
+| krošnje borov in bližnjih trepetlik | gladke krogle | neenakomerne, z režami, enako število ploskev | ocena |
+| travni šopi, vsa proga | svetleče rumeni ali skoraj črni trikraki listi | tanke bilke v pahljači, slamnato olivne, brez bleščanja; mere šopov kot prej, da `def.hills` ostane enak | barva tal in rastja po Sentinel-2 kot do zdaj; oblika je ocena |
+| gola skala in balvani | mreža celic kot tlak | dolge, skoraj vzporedne razpoke v treh smereh, vmes sklenjena skala | granit s tremi družinami razpok (navadna razpokanost granita); razmiki in smeri so ocena |
+| grušč na pobočjih in ob bankini | kamni v tlakovani mreži, preveliki | drobnejši in podolgovati, veliki redki; razpored tundre je enak kot v krogu 16 | ocena |
+| sneg nad 4000 m, obe cesti (ločen commit `53afe43a`) | 15,6 % tal | 4,1 % tal: krpe v kotanjah in ob vznožju sten | odločitev uporabnika 30. 12. (stran Odločitve, 3–5 %), sporočila jo je koordinacija |
+
+Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 16.
+
+**Kako je merjen sneg:** delež točk mreže tal 8–60 m od ceste, kjer sneg pokriva več kot polovico barve (izračun po istih enačbah kot v igri, asfaltna cesta). 4000–4200 m: 12,0 → 4,1 %; nad 4200 m: 19,0 → 4,0 %. Pregled kroga 16 je z drugačnim štetjem dobil 17 % nad 4000 m. Sneg na skalah in odrinjeni sneg tik ob cesti v delež nista všteta. Sneg se vrne s preklicem samo tega commita.
+
+**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; največ, prej → zdaj; meja 300 klicev in 900 tisoč oglišč, s snegom vred):
+
+| | Asfalt: klici | Asfalt: tisoč oglišč | Makadam: klici | Makadam: tisoč oglišč |
+|---|---|---|---|---|
+| VISOKA, suho | 238 → 238 | 771 → 771 | 241 → 241 | 841 → 841 |
+| VISOKA, dež | 237 → 237 | 752 → 752 | 247 → 247 | 773 → 786 |
+| VISOKA, noč | 262 → 262 | 750 → 764 | 243 → 243 | 768 → 768 |
+| NIZKA, suho | 216 → 216 | 802 → 802 | 206 → 206 | 838 → 838 |
+
+Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
+
+**Ostaja:** pri 900 m so nizki poganjki ob cesti še zelo svetlo zeleni; bori vrste *Pinus flexilis* imajo še gladko krošnjo; ograje, bankina, noč in dež so bili pregledani na slikah in niso spremenjeni. Časa slike na telefonu nismo merili.
+
+## Osemnajsti krog videza: rjavkasto zelena podrast, odprte krošnje in kolesnice (30. 12. 2026, veja `proge/pikes-videz18-k1582-3012`)
+
+Naloga K1582, izhodišče krog 17. Os, širina, trki, ograje in vožnja so enaki. Videz čaka na potrditev uporabnika.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| blazine, grmi, poganjki in trepetlike ob obeh cestah | živo svetlo zeleni | zamolklo olivno zeleni; v podrasti borov *Pinus flexilis* rasteta gornik in navadni brin | USGS/NatureServe, združba bora *Pinus flexilis* z gornikom (podrast *Arctostaphylos uva-ursi* in *Juniperus communis*, Kolorado); da raste prav ob tej cesti, vir ne potrjuje; odtenki so ocena |
+| krošnje borov *Pinus flexilis* | tri gladke krogle | odprte, neenakomerne, z režami; enako število ploskev | Forest Service, FEIS: »irregular or multi-stem growth form«; gostota je ocena |
+| makadam: kolesnice in pasovi med njimi | kolesnice temnejše, komaj vidne | kolesnice svetlejše in zbite, vmes in ob robu temnejši nasuti drobir | priročniki za makadamske ceste (EPA, FHWA): promet drobir odriva med kolesnice in k bankini; odtenki so ocena |
+
+Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 17. Model dreves se spremeni samo pri krošnjah borov *Pinus flexilis* blizu ceste.
+
+**Meritve v gneči** (22 avtov, 844 × 390, vsa proga, vsaki 2 s, isti stroj; prej → zdaj; meja 300 klicev in 900 tisoč oglišč; največ klicev je povsod v startni postavitvi, preden avti speljejo):
+
+| | Asfalt: klici | Asfalt: tisoč oglišč | Makadam: klici | Makadam: tisoč oglišč |
+|---|---|---|---|---|
+| VISOKA, suho | 278 → 278 | 741 → 741 | 275 → 275 | 744 → 744 |
+| VISOKA, dež | 276 → 276 | 752 → 752 | 275 → 275 | 759 → 759 |
+| VISOKA, noč | **305 → 305** | 723 → 723 | **304 → 304** | 745 → 745 |
+| NIZKA, suho | 250 → 250 | 767 → 767 | 247 → 247 | 746 → 746 |
+
+Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
+
+**Ostalo po krogu (rešeno v pregledu K1612, spodaj):** ponoči na VISOKI startna postavitev za 4–5 klicev presega mejo 300, enako že v krogu 17 (tam mirujoča postavitev ni bila izmerjena). Ko avti speljejo, pade na približno 140; razliko naredijo avti (skupna koda). Poskus z večjimi kosi tekstur, skal in senc je prihranil le 1–3 klice in dvignil oglišča do 919 tisoč, zato ni vključen. Zeleni odtenki ob cesti so se spremenili blago. Časa slike na telefonu nismo merili.
+
+**Neodvisen pregled (K1612, 31. 12. 2026, veja `pregled/pikes-k1612-3012`): DA, z enim popravkom (manj klicev).** Nočni presežek je tudi na `main` (306 klicev na asfaltu; 215 od tega avti s sencami). Znižala ga je proga sama: table, sence na tleh in rastje so v koščkih, zamaknjenih za pol koščka, ker startna vrsta stoji ravno na stiku štirih; mreže, lege in barve so iste.
+
+| Največ klicev (vse na startu), 22 avtov | Asfalt: `main` → zdaj | Makadam: `main` → zdaj |
+|---|---|---|
+| VISOKA, suho | 278 → 271 | 275 → 269 |
+| VISOKA, dež | 276 → 269 | 275 → 270 |
+| VISOKA, noč | 306 → **298** | 304 → **298** |
+| NIZKA, suho | 250 → 247 | 247 → 245 |
+
+Po vsej progi (suho, VISOKA in NIZKA, 260 s) največ 740 tisoč oglišč. Pot vseh 22 avtov je v prvih 60 s enaka kot na `main`. Slike kroga s popravkom in brez njega so enake (8 mest, 0 % razlike), utripanja ni (premik kamere po 1 cm). Številke `main` → zdaj vsebujejo tudi kroge 16–18. `world.test.mjs` je na veji rdeč samo pri referenci sveta (na `main` zelen): po združitvi jo posodobi `golden.yml`.
+
+Oblika krošenj: nepravilna, pogosto večdebelna krošnja je potrjena še pri kanadskem gozdnem uradu (»crown irregular«) in v popisu vrst Britanske Kolumbije (»wide and irregular«); gostota ostaja ocena.

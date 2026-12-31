@@ -38,7 +38,7 @@ try {
     razredi: v.razredi.map(r => r.id + ':' + r.stanje + ':' + r.best).join(), mali: (cupIn(v, 'r-mali') || {}).cilji });
 
   // 1. no career
-  const v1 = await page.evaluate(() => window.__game.kariera()), s1 = await start('s1-cesta', 'levs');
+  const v1 = await page.evaluate(() => window.__game.kariera()), s1 = await start('z-cesta', 'levs');
   T.check('no career: no view of the path (null), no cup started (no championship)', v1 === null && s1.ok === false && !s1.champ, JSON.stringify({ v1, s1 }));
 
   // 2. a career of before 1.0
@@ -46,7 +46,7 @@ try {
   await reload(old);
   const a = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a career of before 1.0 (v 1, no path): the path added in stage 1, nothing won; still v 1 in memory, the save on the disk as it was',
-    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [] }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
+    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [], zac: 1 }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
   const va = a.view;
   const ev1 = (v, n) => v.stopnje[n - 1].pokali.filter(c => c.kind !== 'razred');
   T.check('its view: stage 1 open (its events open, none won; 9★ open the next), stage 2 locked (its class cup Športni avti too, the kaze owned); stage 1\'s class cups by the cars owned (Mali avti: the LEV S; no racing car), Superavti locked; the money; no first win',
@@ -55,7 +55,7 @@ try {
     && cupIn(va, 'r-mali').stanje === 'odprt' && cupIn(va, 'r-dirkalni').stanje === 'zaklenjen' && cupIn(va, 'r-sportni').stanje === 'zaklenjen' && cupIn(va, 'r-super').stanje === 'zaklenjen' && va.money === 5000 && va.prve === 0, views(va));
 
   // 3. the refusals
-  const r1 = await start('ni-pokala', 'levs'), r2 = await start('r-super', 'levs'), r3 = await start('s1-cesta', 'merjasec'), r4 = await start('r-mali', 'kaze');
+  const r1 = await start('ni-pokala', 'levs'), r2 = await start('r-super', 'levs'), r3 = await start('z-cesta', 'merjasec'), r4 = await start('r-mali', 'kaze');
   T.check('the bridge refuses an unknown cup (no toast, no championship)', r1.ok === false && r1.toast === '' && !r1.champ, JSON.stringify(r1));
   T.check('… a locked cup (Superavti: no supercar owned), with its toast', r2.ok === false && r2.toast === 'Ta dogodek je še zaklenjen.' && !r2.champ, JSON.stringify(r2));
   T.check('… a car not owned (the merjasec), with its toast', r3.ok === false && /^Ta avto še ni tvoj/.test(r3.toast) && !r3.champ, JSON.stringify(r3));
@@ -63,16 +63,16 @@ try {
 
   // 4. a save of v 2 with a damaged path (the class km 0.1 short of its goal: the race of 5 passes it)
   const dmg = { v: 2, on: true, money: 1000, earned: 2000, races: 3, wins: 1, cars: ['levs'], upg: { levs: U(0, 0, 0, 0) },
-    pot: { stopnja: 2, pokali: { 's1-krog': 2, 's1-cesta': 0, 'r-mali': 2.7, 's2-krog-1': -1 }, cilji: { 'mali-zmaga': 1, 'mali-medalja': 0 }, prve: ['hiva', 'hiva', 7, null], km: { mali: 99.9, sportni: -5, super: 'x' }, smeti: 1 } };
+    pot: { stopnja: 2, pokali: { 's1-krog': 2, 'z-cesta': 0, 'r-mali': 2.7, 's2-krog-1': -1 }, cilji: { 'mali-zmaga': 1, 'mali-medalja': 0 }, prve: ['hiva', 'hiva', 7, null], km: { mali: 99.9, sportni: -5, super: 'x' }, smeti: 1 } };
   await reload(dmg);
   const b = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a save of v 2 with a damaged path: cleaned (the places whole from 1, the goals true, the first wins strings once, the km over 0, the junk gone); v 1 in memory, the save on the disk as it was',
-    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 }, sola: [] }) && b.disk === JSON.stringify(dmg),
+    b.v === 1 && canon(b.pot) === canon({ stopnja: 2, pokali: { 's1-krog': 2, 'r-mali': 2 }, cilji: { 'mali-zmaga': true }, prve: ['hiva'], km: { mali: 99.9 }, sola: [], staro: true, zac: 1 }) && b.disk === JSON.stringify(dmg),
     JSON.stringify({ v: b.v, pot: b.pot, disk: b.disk }));
   const vb = b.view, gm = (id) => ((cupIn(vb, 'r-mali') || {}).cilji || []).find(x => x.id === id) || {};
   T.check('its view: stage 2 open (kept, though only 4★ of the 9), its events open, stage 3 locked (20★, Matej 9. 12.: 9/20/33/46, not scaled, at most the stars of the stages before); the cups won (2nd); Športni avti locked (no sports car now); the class goals (the win done, the km 99 of 100); one first win',
-    !!vb && vb.stopnja === 2 && vb.stopnje[1].odprta && ev1(vb, 2).every(c => c.stanje === 'odprt') && !vb.stopnje[2].odprta && vb.napredek.done === 4 && vb.napredek.need === vb.atlas.pragovi[2] && vb.napredek.need === 20
-    && cupIn(vb, 's1-krog').stanje === 'osvojen' && cupIn(vb, 's1-krog').best === 2 && cupIn(vb, 's1-cesta').stanje === 'odprt' && cupIn(vb, 'r-mali').stanje === 'osvojen' && cupIn(vb, 'r-mali').best === 2
+    !!vb && vb.stopnja === 2 && vb.stopnje[1].odprta && ev1(vb, 2).every(c => c.stanje === (c.id === 's1-krog' ? 'osvojen' : 'odprt')) && !vb.stopnje[2].odprta && vb.napredek.done === 4 && vb.napredek.need === vb.atlas.pragovi[2] && vb.napredek.need === 20
+    && cupIn(vb, 's1-krog').stanje === 'osvojen' && cupIn(vb, 's1-krog').best === 2 && cupIn(vb, 'z-cesta').stanje === 'odprt' && cupIn(vb, 'r-mali').stanje === 'osvojen' && cupIn(vb, 'r-mali').best === 2
     && cupIn(vb, 'r-sportni').stanje === 'zaklenjen' && gm('mali-zmaga').done === true && gm('mali-medalja').done === false && gm('mali-km').done === false && gm('mali-km').progress === 99 && vb.prve === 1 && vb.money === 1000, views(vb));
 
   // 5. the class cup from the bridge: its first round driven to the finish
@@ -106,9 +106,9 @@ try {
     JSON.stringify({ v: r.v, disk: r.disk, champ: r.champ && { id: r.champ.id, rounds: r.champ.rounds.map(x => x.track) } }));
 
   // 6. another cup while that one runs: it starts at once, the first one set aside and taken up again as it was (31. 12. 2026)
-  const r6 = await start('s1-cesta', 'levs'), as = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ-caka') || 'null'));
+  const r6 = await start('z-cesta', 'levs'), as = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-champ-caka') || 'null'));
   T.check('another cup (Pokal cest · Začetnik) while the class cup runs: it starts at once; the class cup waits with its round',
-    r6.ok === true && !!r6.champ && JSON.parse(r6.champ).id === 's1-cesta' && JSON.parse(r6.champ).rounds.length === 0 && !!as && canon(as['r-mali']) === canon(r.champ), JSON.stringify({ r6, as }));
+    r6.ok === true && !!r6.champ && JSON.parse(r6.champ).id === 'z-cesta' && JSON.parse(r6.champ).rounds.length === 0 && !!as && canon(as['r-mali']) === canon(r.champ), JSON.stringify({ r6, as }));
   const r7 = await start('r-mali', 'levs'), a7 = await page.evaluate(() => localStorage.getItem('tdgp-champ-caka'));
   T.check('… and the class cup chosen again goes on with its round driven, nothing left waiting',
     r7.ok === true && !!r7.champ && canon(JSON.parse(r7.champ)) === canon(r.champ) && a7 === null, JSON.stringify({ r7, a7 }));
