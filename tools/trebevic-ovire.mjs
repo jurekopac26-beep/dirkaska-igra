@@ -35,6 +35,13 @@ for (const k of [0, 1]) for (let j = 0; j < n; j++) {
   if ((kind[k] && kind[k][i] === 0) || (T.def.walls || []).some(w => (w[2] > 0 ? 1 : 0) === k && m >= w[0] && m <= w[1])) R[k][j] = bar(k, s);
 }
 ease(R, 3.5);
+// the rail of another leg of the road, reached from behind (the first hairpin: the upper leg, left, down the slope to the lower leg's rail): where this
+// leg has no rail of its own, the distance to that one, up to ACROSS (a fast car is through it before Race._offRoad puts it back)
+const ACROSS = REACH + 7, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
+  for (let i = 0; i < T.N - 1; i++) if (kind[k] && kind[k][i] === 0 && kind[k][i + 1] === 0) o.push([i * T.ds, ...P(i), ...P(i + 1)]); return o; });
+for (const k of [0, 1]) for (let j = 0; j < n; j++) if (R[k][j] === INF) { const s = j * STEP, x = lin(T.px, s), z = lin(T.pz, s), dx = lin(T.nx, s) * (k ? 1 : -1), dz = lin(T.nz, s) * (k ? 1 : -1);
+  for (const [q, ax, az, bx, bz] of RS) { if (Math.abs(q - s) < 40) continue; const ex = bx - ax, ez = bz - az, D = dx * ez - dz * ex; if (!D) continue;
+    const w = ((ax - x) * ez - (az - z) * ex) / D, f = ((ax - x) * dz - (az - z) * dx) / D; if (w > 0 && w <= ACROSS && f >= 0 && f <= 1) X[k][j] = Math.min(X[k][j], w); } }
 // the first place outwards from the barrier's line that lies in(x, z), for every step and side
 const scan = (A, hit) => { for (let j = 0; j < n; j++) { const s = j * STEP; for (const k of [0, 1]) for (let o = bar(k, s), sd = k ? 1 : -1; o <= REACH + 1; o += 0.25) if (hit(lin(T.px, s) + lin(T.nx, s) * sd * o, lin(T.pz, s) + lin(T.nz, s) * sd * o)) { A[k][j] = o; break; } } };
 const seg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(ax + dx * t - x, az + dz * t - z); };
@@ -62,13 +69,13 @@ for (const b of tight) {
 const HU = [...O.HOUSES, ...O.RUINS], BD = blds.filter(b => !HU.some(H => inside(H, b.x, b.z))), H = lines();
 const wall = (x, z) => HU.some(L => { for (let k = 0; k + 3 < L.length; k += 2) if (seg(x, z, L[k], L[k + 1], L[k + 2], L[k + 3]) < 0.3) return clear(x, z) > 1.2; return false; });
 scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z));
-if (process.argv.includes('--list')) for (const [name, A] of [['rail', R], ['trough / footbridge', B], ['house', H]]) for (const k of [0, 1]) for (let j = 0, a = -1; j <= n; j++) { const on = j < n && A[k][j] <= REACH; if (on && a < 0) a = j; if (!on && a >= 0) { console.log(name, k ? 'right' : 'left', (a * STEP - S0).toFixed(0), 'to', ((j - 1) * STEP - S0).toFixed(0), 'nearest', Math.min(...A[k].slice(a, j)).toFixed(1)); a = -1; } }
+if (process.argv.includes('--list')) for (const [name, A] of [['rail', R], ['trough / footbridge', B], ['house', H], ['another leg\'s rail', X]]) for (const k of [0, 1]) for (let j = 0, a = -1; j <= n; j++) { const on = j < n && A[k][j] <= REACH; if (on && a < 0) a = j; if (!on && a >= 0) { console.log(name, k ? 'right' : 'left', (a * STEP - S0).toFixed(0), 'to', ((j - 1) * STEP - S0).toFixed(0), 'nearest', Math.min(...A[k].slice(a, j)).toFixed(1)); a = -1; } }
 ease(H, INF / 2);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
-const runs = [];
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], B[k][j], H[k][j]);
-  if (w <= REACH + 1.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > REACH * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
+const runs = [], rails = new Set();
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], B[k][j], H[k][j], X[k][j]);
+  if (w <= REACH + 1.5 || X[k][j] === w && w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); if (R[k][j] === w || X[k][j] === w) rails.add(cur); } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > REACH * 10 && !rails.has(runs[j]))) runs.splice(j, 1);   // (a house or the trough no nearer than 10 m past the edge: the car is put back anyway; a rail at 15 m holds it: its nose would be through the rail before that)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/trebevic.js: the rock line differs'); process.exit(ok ? 0 : 1); }

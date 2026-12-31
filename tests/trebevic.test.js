@@ -167,10 +167,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   };
   const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
   const say = (a, f) => a.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x[f].toFixed(1)} m${x.wall ? ' wall' : ''}`).join(', ');
-  const free = [[60, 1], [200, -1], [990, -1], [1550, 1], [1880, -1], [2400, -1], [2700, 1], [2850, 1], [3480, 1], [4050, -1], [4100, 1]].map(([m, sd]) => go(m, sd));
+  const free = [[60, 1], [200, -1], [1550, 1], [1880, -1], [2400, -1], [2700, 1], [2850, 1], [3480, 1], [4050, -1], [4100, 1]].map(([m, sd]) => go(m, sd));
   check('no invisible fence: off the road where nothing is drawn, no wall and no fall; put back on the road, along it, undamaged', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), say(free, 'out'));
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [2700, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
-  const held = [[550, -1], [1070, -1], [1230, -1], [1600, -1], [3130, -1], [3660, -1], [730, 1], [1360, 1], [1770, 1], [1985, 1]].map(([m, sd]) => go(m, sd, 0.5));
+  const held = [[60, -1], [285, -1], [550, -1], [990, -1], [1070, -1], [1230, -1], [1600, -1], [3130, -1], [3660, -1], [730, 1], [1360, 1], [1770, 1], [1985, 1]].map(([m, sd]) => go(m, sd, 0.5));
   check("what is drawn holds a car: the guard rails, the bob track's trough", held.every(x => x.wall > 0 && x.past < 1), say(held, 'past'));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/trebevic-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the trough and the houses (tools/trebevic-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
