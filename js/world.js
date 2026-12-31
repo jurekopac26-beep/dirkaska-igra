@@ -4983,9 +4983,10 @@ const World = (function () {
     return null;
   }
   // a parked vehicle (its middle, r its half-size across the road) within a car's reach is parked farther out from the road, on level ground free of
-  // the others put so far (put: [x, z] of each, filled here) and of the road; null where there is no such place (none is parked there)
+  // the others put so far (put: [x, z] of each, filled here) and of the road; null where there is no such place (none is parked there).
+  // Not where the parked cars stop a car (def.pillars)
   function offCar(gH, put, x, z, r, free) {
-    if (!T.unf || !KEEP_OFF.has(T.def.id)) return [x, z];
+    if (!T.unf || T.def.pillars || !KEEP_OFF.has(T.def.id)) return [x, z];
     for (let n = 0, x0 = x, z0 = z; n < 24; n++) {
       const q = T.query(x, z, -1, OFFQ), side = q.d > 0 ? 1 : -1, a = Math.abs(q.d), bar = side > 0 ? q.br : q.bl, k = offReach(q.i, side), by = bar + k + r - a;
       const near = by <= 0.01 && put.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < 3.1 ** 2);
@@ -5060,13 +5061,15 @@ const World = (function () {
     const rows = o.rows || 3, dens = o.dens == null ? 0.7 : o.dens, gap = o.gap || 0.95, step = o.step || 1.0, clump = o.clump == null ? 0.5 : o.clump;
     const fv = o.first == null ? 1.2 : o.first, fr = typeof fv === 'function' ? fv : () => fv, first = (i, sd) => Math.max(fr(i, sd), offReach(i, sd));
     const below = o.below == null ? 1.5 : o.below, above = o.above == null ? 6 : o.above, maxS = o.maxSlope == null ? C.maxSlope : o.maxSlope, look = o.look == null ? 0.3 : o.look;
-    const gH = o.gH || C.gH, near = o.near || C.near, exc = o.excluded || C.excluded, seed = ++C.runs * 13.37, segs = new Map();
+    const gH = o.gH || C.gH, near = o.near || C.near, exc = o.excluded || C.excluded, seed = ++C.runs * 13.37, segs = new Map(), was = new Set();
     let n = 0; C.busy = true; CRD++;
     for (let s = sa; s < sb; s += step) for (let row = 0; row < rows; row++) {
       const keep = dens * (1 - clump + 2 * clump * crNoise(s / 7 + seed + side * 5.3)) - row * (o.rowFall == null ? 0.06 : o.rowFall);
       if (crH(s, row * 7 + side, seed) >= keep) continue;
       const sj = s + (crH(s, row, seed + 1) - 0.5) * step * 0.7, q = crAt(sj); if (!q) continue;
       const f0 = crFirstQ(first, q, side), off = (side > 0 ? q.br : q.bl) + f0 + row * gap + (crH(sj, row, seed + 2) - 0.5) * 0.36;
+      if (o.excl !== false && f0 > crFirstQ(fr, q, side) + 0.01) {   // (moved out of a car's reach: the place they leave stays free, nothing else is put there)
+        const b = off - f0 + crFirstQ(fr, q, side), u = q.px + q.nx * side * b, v = q.pz + q.nz * side * b; if (near(u, v) > 0 && !(exc && exc(u, v))) was.add(Math.floor(sj / 2)); }
       const x = q.px + q.nx * side * off, z = q.pz + q.nz * side * off, ry = q.hy, tx = q.tx, tz = q.tz, nx = q.nx, nz = q.nz;
       if (near(x, z) < (o.minClear == null ? f0 - 0.6 : o.minClear) || !crFree(C, x, z)) continue;   // another part of the road (or its verge) too close; taken
       if (o.minClear == null && crInBand(q.i0, side, x, z, first)) continue;   // in front of a neighbouring segment's barrier / catch fence (bend insides)
@@ -5079,10 +5082,10 @@ const World = (function () {
     }
     C.busy = false; CRD--;
     if (n && (o.strip != null ? o.strip : dens >= 0.3)) crStrip(C, segs, side, first, gap, gH, near, o.dark == null ? 0.58 : o.dark);   // (none under thin, scattered crowds)
-    if (n && o.excl !== false) {   // tree exclusion circles along the run, overlapping (keepBar: how far they stay off the barrier line)
-      const depth = (rows - 1) * gap;
-      for (const k of segs.keys()) { const q = crAt(k * 2 + 1); if (!q) continue; const f0 = crFirstQ(first, q, side), oc = f0 + depth / 2, r = Math.max(1.2, Math.min(depth / 2 + 2, oc - (o.keepBar == null ? 0.3 : o.keepBar)));
-        if (k % Math.max(1, Math.floor(r / 2)) && segs.has(k - 1)) continue;
+    if (o.excl !== false) for (const [L, fi] of [[n ? [...segs.keys()] : [], first], [[...was], fr]]) {   // tree exclusion circles along the run, overlapping (keepBar: how far they stay off the barrier line)
+      const depth = (rows - 1) * gap, has = new Set(L);
+      for (const k of L) { const q = crAt(k * 2 + 1); if (!q) continue; const f0 = crFirstQ(fi, q, side), oc = f0 + depth / 2, r = Math.max(1.2, Math.min(depth / 2 + 2, oc - (o.keepBar == null ? 0.3 : o.keepBar)));
+        if (k % Math.max(1, Math.floor(r / 2)) && has.has(k - 1)) continue;
         const off = (side > 0 ? q.br : q.bl) + oc; C.exclAdd(q.px + q.nx * side * off, q.pz + q.nz * side * off, r); }
     }
     C.log.push((o.label || 'run') + ':' + n);

@@ -643,7 +643,6 @@
         const lg = new THREE.BufferGeometry(); [['position', pos, 3], ['normal', nor, 3], ['color', col, 4]].forEach(([k, a, m]) => lg.setAttribute(k, new THREE.Float32BufferAttribute(a.slice(n0 * m), m)));
         lg.computeBoundingSphere(); const lm = new THREE.Mesh(lg, lineMat); lm.receiveShadow = true; lm.matrixAutoUpdate = false; lm.renderOrder = 1; root.add(lm);
       }
-      const out_ = bays.filter(([x, z]) => { const q = T.query(x, z, -1, {}); return Math.abs(q.d) >= (q.d > 0 ? q.br : q.bl) + API.offReach(q.i, q.d > 0 ? 1 : -1) + 2.2; }); bays.length = 0; bays.push(...out_);   // (the bays within a car's reach stay empty)
       cars.forEach((_, k) => { if (!bays.length) return; const [x, z, a] = bays.splice(Math.min(bays.length - 1, Math.floor(bays.length * (0.08 + 0.84 * R()))), 1)[0];
         parkedCar(scen.get(x, z), x, G(x, z) + 0.08, z, a + (R() < 0.5 ? Math.PI : 0), PARK_CARS[(k + q * 2) % PARK_CARS.length], [1, 3, 0, 5][(k + q) % 4]); st.parkCars++; });
       st.parks++;
@@ -1409,14 +1408,14 @@
     const CARS = [[0.92, 0.92, 0.9], [0.74, 0.76, 0.78], [0.82, 0.8, 0.7], [0.62, 0.74, 0.86]];   // (light paint only)
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const n = { closures: 0, marshals: 0, pieces: 0, fans: 0 };
-    // a point 'ex' beyond the barrier (or beyond a car's reach there: API.offReach; raw: the barrier line itself) on 'side' at s (metres along the road): position, ground, the road's direction (rot), the outward unit vector
+    // a point 'ex' beyond the barrier (or beyond a car's reach there: API.offReach; raw: the barrier line itself, for what stops a car, def.pillars) on 'side' at s (metres along the road): position, ground, the road's direction (rot), the outward unit vector
     const pt = (s, side, ex, raw) => { const q = crAt(clamp(s, 4, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex + (raw || ex <= 0.5 ? 0 : API.offReach(q.i, side))), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: G(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s }; };
     const off = (p, own) => vrNear(p.x, p.z).dd >= 0.3 && (own || !excluded(p.x, p.z, 1));   // beyond every leg's barrier, on no landmark (own: on the race day's own ground, the controls' and the viewpoint's)
     const lowY = (p, r) => Math.min(p.y, G(p.x + r, p.z), G(p.x - r, p.z), G(p.x, p.z + r), G(p.x, p.z - r));
     const dq = (g, a, b, c, d, col, nn) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
       g.quadO(a, b, c, d, col, [m[0] - nn[0], m[1], m[2] - nn[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + nn[0], m[1], m[2] + nn[1]]); n.pieces++; };
-    const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) for (const d of [-1, 1]) { const p = pt(s, d, ex), r = Math.abs(G(p.x + 2, p.z) - G(p.x - 2, p.z)) + Math.abs(G(p.x, p.z + 2) - G(p.x, p.z - 2)) + (off(p) ? 0 : 5); if (d > 0) a += r; else b += r; } return a <= b ? 1 : -1; };
+    const calmer = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) for (const d of [-1, 1]) { const p = pt(s, d, ex, 1), r = Math.abs(G(p.x + 2, p.z) - G(p.x - 2, p.z)) + Math.abs(G(p.x, p.z + 2) - G(p.x, p.z - 2)) + (off(p) ? 0 : 5); if (d > 0) a += r; else b += r; } return a <= b ? 1 : -1; };
 
     /* the pieces */
     const man = (p, col, pose, face) => { const f = face || [-p.ox, -p.oz]; if (vrNear(p.x, p.z).dd < 0.4) return false;
@@ -1445,7 +1444,7 @@
     const control = (s, side, col) => {   // a control: the canopy with its table and two marshals, a board on the road's edge
       const p = pt(s, side, 4.2); if (!off(p, 1)) return; canopy(p, col); table(pt(s, side, 3.4)); man(pt(s - 0.7, side, 3.9), HIO); man(pt(s + 0.8, side, 4.1), HIY, 0); man(pt(s + 3, side, 1.4), HIO, 5);
     };
-    const vehicle = (s, side, ex, col, kind) => { const p = pt(s, side, ex); if (!off(p) || vrNear(p.x, p.z).dd < 2.2) return false; parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot, col, kind); n.pieces++; return p; };
+    const vehicle = (s, side, ex, col, kind) => { const p = pt(s, side, ex, 1); if (!off(p) || vrNear(p.x, p.z).dd < 2.2) return false; parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot, col, kind); n.pieces++; return p; };
     const ambulance = (s, side, ex) => { const p = vehicle(s, side, ex, WHITE, 4); if (!p) return; const g = scen.get(p.x, p.z), y = lowY(p, 1.2) + 0.02;
       box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, p.rot, RED, null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); };
     const rescue = (s, side, ex) => { const p = vehicle(s, side, ex, RED, 5); if (!p) return; box(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 1.6, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.95, 0.6, 0.1], true); };
@@ -1460,11 +1459,11 @@
       const ax = (q[k + 2] - q[k]) / d, az = (q[k + 3] - q[k + 1]) / d;
       return (s, sd, ex) => { const o = s - sm, x = q[k] + ax * (l + ex) - az * o, z = q[k + 1] + az * (l + ex) + ax * o; return { x, z, y: G(x, z), rot: Math.atan2(ax, -az), tx: -az, tz: ax, ox: ax, oz: az, s }; }; };
     for (const u of out.cestaRob || []) {
-      const [s0, s1, side] = u, sm = (s0 + s1) / 2, F = s1 - s0 > 20 ? fork(sm, side) : null, at = F || pt, w = F ? 9.5 : Math.max(4, s1 - s0); if (sm < sS - 40 || sm > sMax - 10) continue;
+      const [s0, s1, side] = u, sm = (s0 + s1) / 2, F = s1 - s0 > 20 ? fork(sm, side) : null, at = F || ((s, d, ex) => pt(s, d, ex, 1)), who = F || pt, w = F ? 9.5 : Math.max(4, s1 - s0); if (sm < sS - 40 || sm > sMax - 10) continue;
       for (let k = 0, m = Math.max(2, Math.round(w / 2)); k < m; k++) plastic(at(sm - (m - 1) + k * 2, side, 4.2), k);
       for (let k = -1; k <= 1; k++) tcone(at(sm + k * 1.8, side, 1.6));
-      tape(sm - w / 2 - 3, sm + w / 2 + 3, side, 5.6, 0, at); noEntry(at(sm + w / 2 + 1.5, side, 3.8)); man(at(sm - w / 2 - 1.2, side, 2.4), HIO);
-      if (w > 9) man(at(sm + w / 2 + 2.6, side, 2.6), POLICE);
+      tape(sm - w / 2 - 3, sm + w / 2 + 3, side, 5.6, 0, at); noEntry(at(sm + w / 2 + 1.5, side, 3.8)); man(who(sm - w / 2 - 1.2, side, 2.4), HIO);
+      if (w > 9) man(who(sm + w / 2 + 2.6, side, 2.6), POLICE);
       n.closures++;
     }
     for (let s = sS + 900; s < T.finishS - 300; s += 1000) { const sd = calmer(s - 10, s + 10, 2); radioSign(pt(s, sd, 1.1)); man(pt(s + 2, sd, 1.8), HIO); man(pt(s + 3.2, sd, 2.4), HIY); }
