@@ -63,13 +63,13 @@ try {
       T.check('the pools are cheap: under 30 thousand vertices drawn', r.idx < 30000, det);
     }
   }
-  for (const [id, m] of [['hafit', 1800], ['ouninpohja', 8800], ['vrsic', 8840], ['monaco', 1981], ['rio', 2908]]) {
+  for (const [id, m] of [['hafit', 1800], ['ouninpohja', 8800], ['vrsic', 8840], ['monaco', 1981], ['rio', 2908], ['suzuka', 4850]]) {
     await start(page, id); const r = await measure(page, m), det = JSON.stringify(r); console.log('  ' + id + ' ' + m + ' m ' + det);
     T.check(`${id} ${m} m (being brought up to date): the beam lies on the road, no more than 1 % of it under the asphalt`, r.beam && r.beam.wide === 12 && r.beam.cut <= 1, det);
     T.check(`${id}: the pools, if it has any there, laid on the road, no more than 3 % of their light under the asphalt`, !r.inst && !(r.pool && r.pool.cut > 3), det);
     T.check(`${id}: the far light on an open road, none on a circuit`, r.far === r.open, det);
   }
-  for (const id of ['suzuka', 'dades', 'kudowa', 'sogeri', SKRITA, 'toskana']) {
+  for (const id of ['dades', 'kudowa', 'sogeri', SKRITA, 'toskana']) {
     await start(page, id); const r = await measure(page, 300), det = JSON.stringify(r); console.log('  ' + id + ' ' + det);
     T.check(`${id} (frozen) keeps its night: flat pools, the stiff 9 m beam, no far light`, (r.inst || !r.pools) && (!r.beam || (r.beam.wide === 9 && r.beam.flat)) && !r.far, det);
   }
