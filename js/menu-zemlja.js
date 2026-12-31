@@ -10,6 +10,8 @@
    pins and names (place, length), none over another. A tap on a country or its name colours it and turns the Earth to it, closer; a tap on a
    place's name or pin goes straight to the track step with that track shown, no card on the Earth (the user's of 30. 12. 2026); a tap on the
    sea: no country chosen. Back (the phone's: the history, one with the quick list's; Esc; the pad's B): no country chosen, then the Earth closed.
+   Four buttons at the top right, one per colour (GUMBI), choose which tracks are shown: all at first (each opening), one always stays on; a
+   country without a track shown is neither coloured nor named nor tapped, the line under WORLD counts what is shown.
    The battery: it draws only while something moves (a flight, a drag, the glide, the zoom easing, a name fading), the
    screen under it rests while it covers it (o.rest, o.wake); a weak phone (navigator.deviceMemory <= 4 or a texture limit under 4096)
    gets the half-size picture (assets/geo/earth2k.webp); at most 2 pixels per point.
@@ -35,6 +37,9 @@ window.MenuZemlja = (function () {
   const vrsta = (id) => VR[id] || 'trava', VC = { dirkalisce: '30, 150, 255', sneg: '255, 255, 255', trava: '40, 200, 80', mivka: '255, 205, 40', nevarne: '8, 8, 8' };
   // a country's kind: most of its tracks' (a tie: dangerous, snow, sand, circuit, grass)
   const ORD = ['nevarne', 'sneg', 'mivka', 'dirkalisce', 'trava'];
+  // the buttons at the top right (the user's of 31. 12. 2026): one per colour, which tracks the Earth shows; the dark (dangerous) roads,
+  // without a button of their own, go with the green ones (both open roads)
+  const GUMBI = [['dirkalisce', 'Circuits', ['dirkalisce']], ['trava', 'Grass', ['trava', 'nevarne']], ['mivka', 'Sand', ['mivka']], ['sneg', 'Snow', ['sneg']]];
   function vrstaC(ids) { const n = {}; for (const id of ids) n[vrsta(id)] = (n[vrsta(id)] || 0) + 1; return ORD.reduce((a, k) => (n[k] || 0) > (n[a] || 0) ? k : a, ORD[0]); }
   const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);   // (asked each time: the setting may change)
   const I = {
@@ -42,6 +47,10 @@ window.MenuZemlja = (function () {
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
     minus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
     night: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+    dirkalisce: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4 4 0 0 1-4-4V9a4 4 0 0 1 8 0v2a2.5 2.5 0 0 0 5 0V8.5a2.5 2.5 0 0 1 5 0V15a4 4 0 0 1-4 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+    trava: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 21C12 14 8.5 9.5 3.5 8.5 3.5 15 6.5 20 12 21ZM12 21c0-8 3.5-13.5 8.5-15C21 13.5 18 19.5 12 21Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    mivka: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="6.5" r="2.6" fill="currentColor"/><path d="M2.5 19.5C6 12 9.5 10.5 12 13.5s5 3.5 9.5 6ZM12 13.5c-2 2-2 4-1 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    sneg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25l-16.4 9.5M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2" fill="#ffc629"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -83,13 +92,30 @@ window.MenuZemlja = (function () {
     for (const t of o.list) {
       if (!onEarth(t)) continue;
       const k = t.country || t.name;
-      if (!by.has(k)) by.set(k, { name: k, flag: t.flag, ids: [], rings: [].concat(G.outlines[k] || [], M.outlines[k] || []).map(unwrap) });
-      by.get(k).ids.push(t.id);
+      if (!by.has(k)) by.set(k, { name: k, flag: t.flag, ids: [], all: [], rings: [].concat(G.outlines[k] || [], M.outlines[k] || []).map(unwrap) });
+      by.get(k).ids.push(t.id); by.get(k).all.push(t.id);   // (all: its tracks; ids: those shown now, toggle())
     }
     // a country's name: on its middle (the largest outline's centroid, the user's of 26. 11. 2026)
     for (const c of by.values()) { let ba = 0; for (const r of c.rings) { let a = 0, x = 0, y = 0; for (let i = 0, n = r.length; i < n; i += 2) { const j = (i + 2) % n, f = r[i] * r[j + 1] - r[j] * r[i + 1]; a += f; x += (r[i] + r[j]) * f; y += (r[i + 1] + r[j + 1]) * f; } if (Math.abs(a) > ba) { ba = Math.abs(a); c.mid = [y / (3 * a), x / (3 * a)]; } } }
     for (const c of by.values()) { const v = new THREE.Vector3(); c.ids.forEach(id => { const t = byId(id); v.add(vec(t.lat, t.lon)); }); v.normalize(); c.at = v; [c.lat, c.lon] = ll(v); }
     return by;
+  }
+  // the kinds shown (R.on: the buttons on): each country's tracks of them; one with none of them is not there (no colour, no name, no tap)
+  const isOn = (id) => GUMBI.some(g => R.on.has(g[0]) && g[2].includes(vrsta(id)));
+  const shownC = () => [...R.C.values()].filter(c => c.ids.length);
+  function count() { const C = shownC(); return K.tracks(C.reduce((n, c) => n + c.ids.length, 0)) + ' · ' + C.length + (C.length === 1 ? ' country' : ' countries'); }
+  function toggle(k) {
+    if (R.on.has(k)) { if (R.on.size === 1) return; R.on.delete(k); } else R.on.add(k);   // (the last one stays on)
+    for (const c of R.C.values()) {
+      c.ids = c.all.filter(isOn);
+      if (!c.ids.length) continue;
+      const v = new THREE.Vector3(); for (const id of c.ids) { const t = byId(id); v.add(vec(t.lat, t.lon)); } [c.lat, c.lon] = ll(v.normalize());
+    }
+    for (const m of R.els) if (m.c && R.C.get(m.c).ids.length) m.e.setAttribute('aria-label', m.c + ': ' + K.tracks(R.C.get(m.c).ids.length));
+    for (const b of el.querySelectorAll('.zem-kind')) { const on = R.on.has(b.dataset.kind); b.setAttribute('aria-pressed', on); b.setAttribute('aria-disabled', on && R.on.size === 1); }
+    el.querySelector('.zem-title small').textContent = count();
+    if (R.sel && !R.C.get(R.sel).ids.length) select(null);
+    paint(); kick();
   }
   // a ring of (lon, lat) with its longitudes made continuous (one across the 180th meridian goes on past it: Russia's east)
   function unwrap(ring) {
@@ -109,7 +135,7 @@ window.MenuZemlja = (function () {
       }
     };
     g.lineJoin = 'round';
-    for (const k of R.C.values()) {
+    for (const k of shownC()) {
       if (!k.rings.length) continue;
       const on = k.name === R.sel;
       path(k.rings);
@@ -120,13 +146,13 @@ window.MenuZemlja = (function () {
     R.map.needsUpdate = true;
   }
 
-  // the screen's size (each opening and each turn of the phone): lying, the buttons at the left
+  // the screen's size (each opening and each turn of the phone): lying (.side) the head and the columns are smaller
   function measure() {
     W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight); SIDE = W > H; FOV = SIDE ? FOV_SIDE : FOV_UP; PX = (H / 2) / Math.tan(FOV / 2 * D);
     el.classList.toggle('side', SIDE);
     const b = el.querySelector('.zem-back'), rb = b ? b.getBoundingClientRect() : null, re = el.getBoundingClientRect();
     TOP = rb && rb.height ? rb.bottom - re.top + 12 : 80;
-    UI = [...el.querySelectorAll('.zem-zoom')].map(z => { const r = z.getBoundingClientRect(); return [r.left - re.left, r.top - re.top, r.right - re.left, r.bottom - re.top]; });   // (no name under the zoom)
+    UI = [...el.querySelectorAll('.zem-zoom, .zem-kind')].map(z => { const r = z.getBoundingClientRect(); return [r.left - re.left, r.top - re.top, r.right - re.left, r.bottom - re.top]; });   // (no name under the zoom or the kinds)
   }
   function build() {
     const T3 = THREE, cv = el.querySelector('canvas');
@@ -167,7 +193,7 @@ window.MenuZemlja = (function () {
     const light = new T3.DirectionalLight(0xffffff, 0.6); light.position.set(-1.2, 1.1, 1.6); scene.add(light);
     const h = home();
     R = { r, scene, cam, group, earth, map, U, cv: tc, C: null, sel: null, lat: h[0], lon: h[1], d: 7.5, dT: DFAR, ntT: U.nt.value, weak,
-      vlat: 0, vlon: 0, fly: null, drag: null, pts: new Map(), last: performance.now(), hint: true, raf: 0, n: 0, step: false, els: [], tex: '' };
+      vlat: 0, vlon: 0, fly: null, drag: null, pts: new Map(), last: performance.now(), hint: true, on: new Set(GUMBI.map(g => g[0])), raf: 0, n: 0, step: false, els: [], tex: '' };
     R.C = countries();
   }
   // the track shown: its place (a test track too, if it has one), else the middle of Europe (most of the tracks)
@@ -193,7 +219,7 @@ window.MenuZemlja = (function () {
   }
   const tmp = () => new THREE.Vector3();
   function place(dt) {
-    const w = tmp(), cz = R.d, boxes = UI.slice(), mine = (m) => !!R.sel && countryOf(m.id) === R.sel; let fading = false;   // (mine: a track of the chosen country)
+    const w = tmp(), cz = R.d, boxes = UI.slice(), mine = (m) => !!R.sel && countryOf(m.id) === R.sel && isOn(m.id); let fading = false;   // (mine: a track of the chosen country, of a kind shown)
     // the names in order: the chosen country's tracks, the shown track's country, then the rest; one that would cover a name already placed waits
     const L = R.els.filter(m => !m.pin), P = R.els.filter(m => m.pin);
     const rank = (m) => (m.cur ? 0 : 1) + (m.id && mine(m) ? 0 : 2);
@@ -212,7 +238,7 @@ window.MenuZemlja = (function () {
       if (q.a > 0.3) boxes.push([q.x - 7, q.y - 7, q.x + 7, q.y + 7, 1]);   // (no name over a pin: it stays to be tapped; the track shown's own aside)
     }
     for (const m of L) {
-      const want = m.id ? mine(m) : m.c !== R.sel;   // (the chosen country's tracks; every other country by its name, from afar and close in)
+      const want = m.id ? mine(m) : m.c !== R.sel && R.C.get(m.c).ids.length > 0;   // (the chosen country's tracks; every other country by its name, from afar and close in)
       const q = at(m);
       if (!m.w) { m.w = m.e.offsetWidth; m.h = m.e.offsetHeight; }
       const x = clamp(q.x - m.w / 2, 4, W - m.w - 4), y = m.c ? q.y - m.h / 2 : q.y - m.h - 12, r = [x, y, x + m.w, y + m.h];   // (a name at the screen's edge stays whole)
@@ -293,7 +319,7 @@ window.MenuZemlja = (function () {
     const hit = ray.intersectObject(R.earth)[0]; let at = null;
     if (hit) {
       const p = R.group.worldToLocal(hit.point.clone()).normalize(), [lat, lon] = ll(p);
-      for (const c of R.C.values()) if (inside(c.rings, lat, lon)) { at = c.name; if (at !== R.sel) return select(at); break; }
+      for (const c of shownC()) if (inside(c.rings, lat, lon)) { at = c.name; if (at !== R.sel) return select(at); break; }
     }
     let best = null, bd = 26;
     for (const m of R.els) if (m.pin && m.q && m.q.a > 0.3) { const d = Math.hypot(m.q.x - x, m.q.y - y); if (d < bd) { bd = d; best = m; } }
@@ -318,7 +344,7 @@ window.MenuZemlja = (function () {
   function turn(dlat, dlon) { R.vlat = R.vlon = 0; R.fly = { from: [R.lat, R.lon, R.d], to: [clamp(R.lat + dlat, -72, 72), R.lon + dlon, R.d], t0: performance.now(), dur: calm() ? 1 : 320 }; hideHint(); kick(); }
   function goHome() {   // the target: the track shown (its country chosen), a test track's place
     const t = byId(o.cur);
-    if (onEarth(t) && R.C.has(t.country || t.name)) return select(t.country || t.name, t.id);
+    if (onEarth(t) && R.C.has(countryOf(t.id)) && isOn(t.id)) return select(countryOf(t.id), t.id);   // (its kind not shown: only its place)
     if (R.sel) select(null);
     const h = home(); R.fly = { from: [R.lat, R.lon, R.d], to: [h[0], h[1], DFAR], t0: performance.now(), dur: calm() ? 1 : 750 }; hideHint(); kick();
   }
@@ -397,6 +423,7 @@ window.MenuZemlja = (function () {
       '<button class="zem-sq zem-zoom zem-out" data-zoom="1" aria-label="Farther">' + I.minus + '</button>' +
       '<button class="zem-sq zem-zoom zem-home" data-home aria-label="The track shown">' + I.home + '</button>' +
       '<button class="zem-sq zem-zoom zem-night" data-night aria-pressed="' + night() + '" aria-label="Night: where it is night now" title="Night">' + I.night + '</button>' +
+      GUMBI.map(([k, name]) => '<button class="zem-sq zem-kind zem-k-' + k + '" data-kind="' + k + '" style="--vc: ' + VC[k] + '" aria-pressed="true" aria-label="' + name + '" title="' + name + '">' + I[k] + '</button>').join('') +
       '<div class="zem-hint" aria-hidden="true">' + (coarse ? 'Drag to turn · pinch to zoom · tap a country' : 'Drag to turn · scroll to zoom · click a country') + '</div></div>' +
       '<div class="zem-pins"></div><div class="zem-load" aria-hidden="true">Loading the Earth…</div>';
     aim(el, o); o.root.appendChild(el);
@@ -418,7 +445,7 @@ window.MenuZemlja = (function () {
     if (!img) R.tex = ''; else if (img.naturalWidth < 2048) R.tex = 'assets/geo/earth-s.webp';
     el.querySelector('.zem-load').remove();
     paint(); marks(); input();
-    el.querySelector('.zem-title small').textContent = K.tracks(n) + ' · ' + R.C.size + (R.C.size === 1 ? ' country' : ' countries');
+    el.querySelector('.zem-title small').textContent = count();
     el.addEventListener('click', onClick);
     addEventListener('resize', R.onSize = () => { clearTimeout(R.sizeT); R.sizeT = setTimeout(resize, 120); });
     start();
@@ -428,6 +455,7 @@ window.MenuZemlja = (function () {
     if (b.hasAttribute('data-close')) { o.click(); return close(); }
     if (b.dataset.zoom) { o.click(); return zoom(+b.dataset.zoom); }
     if (b.hasAttribute('data-home')) { o.click(); return goHome(); }
+    if (b.dataset.kind) { o.click(); return toggle(b.dataset.kind); }
     if (b.hasAttribute('data-night')) { o.click(); setNight(!night()); b.setAttribute('aria-pressed', night()); R.ntT = night() ? 1 : 0; return kick(); }
     if (b.classList.contains('zl') && !e.detail) { o.click(); pickMark(b); }   // (a key's or the pad's press; a finger's tap: input())
   }
@@ -460,6 +488,6 @@ window.MenuZemlja = (function () {
   return {
     open, close, back, sun, night, vrsta, isOpen: () => !!el, root: () => el, depth: () => window.MenuIzbor ? NZ().depth('zemlja') : 0,
     _R: () => R && { n: R.n, lat: R.lat, lon: R.lon, d: R.d, sel: R.sel, weak: R.weak, tex: R.tex, size: [R.cv.width, R.cv.height], moving: !!R.raf,
-      countries: [...R.C.keys()], pins: R.els.filter(m => m.pin).length, sun: R.U.sunL.value.toArray(), night: night(), nt: R.U.nt.value, W, H, SIDE, TOP },   // (for the tests)
+      countries: shownC().map(c => c.name), pins: R.els.filter(m => m.pin && isOn(m.id)).length, on: [...R.on], sun: R.U.sunL.value.toArray(), night: night(), nt: R.U.nt.value, W, H, SIDE, TOP },   // (for the tests)
   };
 })();
