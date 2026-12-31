@@ -12,6 +12,9 @@
   const DEPO_N = 6;                          // the depot's races (26. 11.)
   const DEPO_STOPNJE = [1, 1, 2, 2, 3, 3];   // a race's stage: its money (Kariera's posamezna) and its rivals' pace
   const DEPO_KROGI = (km) => km < 2 ? 3 : km < 5.5 ? 2 : 1;   // a race's laps: about 2 minutes in a truck for the first race, each next one longer, the last about 5½ (the user's decision of 31. 12. 2026)
+  // the first races on the free tracks (Kariera.ZACETNE; uporabnik 31. 12. 2026, #2406): in place of the three shortest, whose stars count at them
+  // (prej: the old race's id); Monaco one lap, about 2 minutes
+  const DEPO_ZACETEK = [['monaco', 1], ['spa', 1], ['zurich', 1]];
   const DEPO_CAT = 'tovornjaki';             // the depot lends its truck: no truck of the player's needed
   const KADER = [45, 65, 85];                // filming: the % in frame for 1, 2, 3 ★ (the marks on the IN FRAME bar)
   const SNEMANJE_S = 60;                     // a filming's length in seconds
@@ -38,14 +41,21 @@
       return { id: 'td-' + (k + 1) + '-' + id, laps: n, kind: 'dirka', vrsta: 'krog', cat: DEPO_CAT, tracks: [id],
         km: Math.round(L.get(id) * n * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } };
     }).sort((a, b) => a.km - b.km).map((x, k) => { const s = DEPO_STOPNJE[k], st = K.STOPNJE[s - 1]; return Object.assign(x, { n: k + 1, stopnja: s, diff: st ? st.diff : 1 }); });   // (the id as it was: the places kept)
+    const Z = new Map((tracks || []).filter(K.prava).map(d => [d.id, d]));
+    if (dirke.length === DEPO_N && K.ZACETNE.every(id => Z.has(id))) DEPO_ZACETEK.forEach(([id, n], k) => {
+      const d = Z.get(id), x = dirke[k];
+      dirke[k] = Object.assign({}, x, { id: x.id.replace(/[^-]+$/, id), prej: x.id, laps: n, tracks: [id], km: Math.round(K.km(d) * n * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } });
+    });
     return { id: 'depo', name: 'TRUCK DEPOT', dirke, max: dirke.length * 3 };
   }
+  // a race's best place: its own, or the better one of the race it took the place of
+  const mesto = (p, x) => { const a = num(p[x.id]), b = x.prej ? num(p[x.prej]) : 0; return a && b ? Math.min(a, b) : a || b; };
   // a race opens when the one before has a star (the first always)
   function depoView(car, D, P) {
     const p = (isObj(car) && isObj(car.pot) && isObj(car.pot.pokali)) ? car.pot.pokali : {};
     let prej = true, z = 0;
     const dirke = D.dirke.map(x => {
-      const best = num(p[x.id]), zv = K.zvezdice(x, best); z += zv;
+      const best = mesto(p, x), zv = K.zvezdice(x, best); z += zv;
       const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: zv ? 'osvojen' : !prej ? 'zaklenjen' : 'odprt' });
       prej = zv >= 1; return o;
     });
@@ -59,10 +69,10 @@
   function poDepoju(car, id, place, D, P) {
     const c = Object.assign({}, car), pot = Object.assign({ pokali: {} }, c.pot), x = D.dirke.find(e => e.id === id);
     pot.pokali = Object.assign({}, pot.pokali); c.pot = pot;
-    const before = num(pot.pokali[id]), zPrej = x ? K.zvezdice(x, before) : 0;
+    const before = x ? mesto(pot.pokali, x) : 0, zPrej = x ? K.zvezdice(x, before) : 0;
     if (!x || !(Number.isInteger(place) && place >= 1)) return { career: c, nagrade: [], zvezdice: { prej: zPrej, zdaj: zPrej } };
     if (!before || place < before) pot.pokali[id] = place;
-    const zZdaj = K.zvezdice(x, pot.pokali[id]);
+    const zZdaj = K.zvezdice(x, mesto(pot.pokali, x));
     return { career: c, nagrade: placaj(c, 'depo:' + id, x, zPrej, zZdaj, P, 'Tovorni depo · ' + x.name + ' · ' + place + '. mesto', 'Truck depot · ' + x.en.name + ' · P' + place), zvezdice: { prej: zPrej, zdaj: zZdaj } };
   }
 
