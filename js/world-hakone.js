@@ -900,7 +900,7 @@
     let nRail = 0;
     yield;
     {
-      const need = [new Uint8Array(N), new Uint8Array(N)];
+      const need = [new Uint8Array(N), new Uint8Array(N)], blok = new Uint8Array(N);
       for (const c of T.corners) if (c.sev >= 2) { const sd = -c.dir > 0 ? 1 : 0; for (let n = -8; n <= (c.i1 - c.i0 + N) % N + 8; n++) need[sd][W(c.i0 + n)] = 1; }
       for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) { const bar = side > 0 ? T.br[i] : T.bl[i], si = side > 0 ? 1 : 0, gA = (d) => { const o = side * (bar + d); return vrGroundRail(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]; };
         for (const d of [4, 8, 13, 19, 26]) if (gA(d) < -(d <= 8 ? 2.4 : 2.4 + (d - 8) * 0.35)) { need[si][i] = 1; need[si][W(i + 1)] = 1; break; } }
@@ -915,6 +915,10 @@
           for (let i = 0; i < N; i++) if (hOn(i, si)) nd[i] = 0;
           for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6 && ((i > 0 && hOn(i - 1, si)) || (j < N && hOn(j, si)))) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         }
+        // the user's decision of 31. 12. 2026 (882 A), metres after the start line: plain concrete blocks on the left, the rail longer on the right
+        const free = (i) => !onBr[i] && !(open && open[i] & 1) && !hOn(i, si);
+        if (si) { for (let i = T.idx(T.startS + 25806); i <= T.idx(T.startS + 25820); i++) if (free(i)) nd[i] = 1; }
+        else for (let i = T.idx(T.startS + 42); i <= T.idx(T.startS + 68); i++) if (free(i) && !nd[i]) blok[i] = 1;
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N; i++) {
@@ -928,13 +932,18 @@
             for (let k = 0; k < 4; k++) g.quadO(Q(i, F[k][1], F[k][0]), Q(j, F[k][1], F[k][0]), Q(j, F[k + 1][1], F[k + 1][0]), Q(i, F[k + 1][1], F[k + 1][0]), k % 2 ? whiteD : white, ins);
             g.quadO(Q(i, 0.45), Q(j, 0.45), Q(j, 0.8), Q(i, 0.8), whiteB, ino);
             if (i % 2 === 0) { const p = Q(i, -0.35, 0.14); cyl(g, p[0], p[1], p[2], 0.057, 1.13, 6, postC); }
+          } else if (!si && blok[i]) {   // the concrete blocks: one a sample, each its own shade, a gap between two
+            if (blok[j]) { const c0 = 0.6 + 0.07 * rpHash(i, 1877), col = [c0, c0 * 0.985, c0 * 0.95], sideC = col.map(v => v * 0.86), V = (f, y, e) => { const p = Q(i, y, e), q = Q(j, y, e); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; };
+              const mid = V(0.5, 0.3, 0.2); for (const e of [-0.05, 0.45]) g.quadO(V(0.03, -0.15, e), V(0.97, -0.15, e), V(0.97, 0.8, e), V(0.03, 0.8, e), e < 0 ? col : sideC, mid);
+              g.quadO(V(0.03, 0.8, -0.05), V(0.97, 0.8, -0.05), V(0.97, 0.8, 0.45), V(0.03, 0.8, 0.45), col.map(v => v * 1.08), mid);
+              for (const f of [0.03, 0.97]) g.quadO(V(f, -0.15, -0.05), V(f, -0.15, 0.45), V(f, 0.8, 0.45), V(f, 0.8, -0.05), sideC, mid); }
           } else if (!onBr[i] && i % 25 === 0 && !(open && open[i] & 1) && !hOn(i, si)) {   // a delineator post (none in a mouth, none on a hill)
             const o = side * (bar[i] + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], gp = scen.get(p[0], p[2]);
             box(gp, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(gp, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.9, 0.5, 0.1], null, true);
           }
         }
       }
-      out.barKind = (i, side) => (onBr[i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 a bridge's concrete parapet, 0 the white W-beam, -1 nothing)
+      out.barKind = (i, side) => (onBr[i] || (side < 0 && blok[i]) ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1);   // (Render: what stands on the barrier line at sample i: 1 a bridge's concrete parapet or the concrete blocks, 0 the white W-beam, -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     }
 

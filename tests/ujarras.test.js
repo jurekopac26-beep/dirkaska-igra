@@ -29,6 +29,9 @@ const G = goreTrack('ujarras', { km: [3.3, 3.7], grade: 0.15, dice: 45000 });
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [750, 2400].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[-20, -1], [30, -1], [270, -1], [300, 1], [400, 1], [1848, -1], [3440, -1]].map(([m, sd]) => go(m, sd, 0.9));
   check('what is drawn holds a car: the crowd fences at the start and the finish, the guard rail, the bank on the right, the lookout', held.every(x => x.wall > 0 && !x.put), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}${x.put ? ' put back' : ''}`).join(', '));
+  // the cemetery's wall, 16-17 m from the road's middle, past the 14.5 m where a car is put back after 0.3 s: a fast one drove up to 4 m through it first (K1877)
+  const cem = [2835, 2845, 2855].map(m => go(m, -1, m === 2835 ? 0.35 : 0.9));
+  check('the cemetery\'s wall holds a fast car before it is put back', cem.every(x => x.wall > 0 && x.out + T.w < 16.5), cem.map(x => `${x.m}L ${(x.out + T.w).toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/ujarras-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the fences, the lookout, the houses and the bank (tools/ujarras-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
