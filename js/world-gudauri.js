@@ -671,7 +671,7 @@
 
   function zima(o, w) {   // the season as seasonWorld() (js/render.js) has it, for groundShader(): 1 under snow, -1 in the autumn, 0 in summer; true under snow
     return () => { const k = o.out.seasonKey; w.value = k === 'winter' ? 1 : k === 'autumn' ? -1 : 0;
-      const R = o.out.prehod; if (R && !R.gudauri) { const b = R.barve; R.gudauri = true; R.sea = null; R.barve = () => { b(); if (o.out.seasonKey === 'winter') for (let q = 0; q < R.G.length; q++) R.G[q] = [0.31, 0.34, 0.34][q % 3]; }; }   // (the asphalt's own rim likewise: js/world-prehod.js reads the land's summer colour, kept in every season)
+      const R = o.out.prehod; if (R && !R.gudauri) { const b = R.barve; R.gudauri = true; World.prehod.zimski(o.root, w); R.sea = null; R.barve = () => { b(); if (o.out.seasonKey === 'winter') for (let q = 0; q < R.G.length; q++) R.G[q] = [0.31, 0.34, 0.34][q % 3]; }; }   // (the asphalt's own rim likewise: js/world-prehod.js reads the land's summer colour, kept in every season)
       return w.value > 0; };
   }
 

@@ -79,6 +79,21 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
     m.customProgramCacheKey = function () { return oznaka + '|' + (lastna ? kf.call(this) : k0); };
     m.userData.prehod = true; m.needsUpdate = true;
   }
+  /* a track whose verge is ploughed snow (Gudauri, Kotor): prPrah() warms the land's colour to dry earth, so under snow a rusty band with green
+     blotches lay along the asphalt. Where W is over 0.5 the bare part is grey grit and slush of the same lightness, on the ground and on the
+     road's rim alike. Only the materials in this world's root, only the tracks that call it. tla: a line of the ground's vertex shader after its
+     colour, on NIZKA (no transition there) too: the land is the mesh with the attribute steep */
+  function zimski(root, W, tla) {
+    const L = new Set(); root.traverse((m) => { const a = m.material; if (a && !Array.isArray(a) && !a.userData.prZima && (a.userData.prehod || (a.userData.ceU && a.userData.ceU.uPrN) || (tla && m.geometry.attributes.steep))) L.add(a); });
+    L.forEach((m) => { const t = m.userData.ceU ? '' : tla; m.userData.prZima = true; zavij(m, 'prZ' + (t ? 'T' : ''), senciloZime(W, t)); });
+    return L.size;
+  }
+  const senciloZime = (W, tla) => (s) => {
+    s.uniforms.uPrZi = W;
+    s.fragmentShader = s.fragmentShader.replace('vec3 prPrah(vec3 c) {', 'uniform float uPrZi;\n  vec3 prPrah(vec3 c) { if (uPrZi > .5) { float s = dot(c, vec3(.3, .59, .11)); return s * vec3(.95, 1., 1.05) * mix(1., .78, smoothstep(.5, .85, s)); }')
+      .replace('vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {', 'vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) { if (uPrZi > .5) C = dot(C, vec3(.3, .59, .11)) * vec3(.96, 1., 1.04);');
+    if (tla) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPrZi;').replace('#include <color_vertex>', '#include <color_vertex>\n' + tla);
+  };
   const mokro = () => (typeof Render !== 'undefined' && Render.ext && Render.ext.cesta && Render.ext.cesta.U ? Render.ext.cesta.U.P : { value: new THREE.Vector4() });
 
   // a picture's mean colour (vertex colours are multiplied by it); a ground that packs its layers into the picture (pkGround ...) has none
@@ -250,5 +265,5 @@ vec3 prBarva(vec3 c0, vec3 C, vec3 go, vec3 D) {   // (D: prPrah(C), worked out 
   const R0 = World.rob;
   World.rob = (o, T) => { const r = R0 ? R0(o, T) : null; if (TX) sence(o, T, TX); TX = null; return r; };
   Object.assign(World.rob, R0 || {});
-  World.prehod = { stopnja, barve, sumTex, srednja, KNJ, BARVA, PC, DOSEG, SIR, PRIVZETO };
+  World.prehod = { stopnja, barve, zimski, sumTex, srednja, KNJ, BARVA, PC, DOSEG, SIR, PRIVZETO };
 })();

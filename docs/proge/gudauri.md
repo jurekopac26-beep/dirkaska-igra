@@ -330,6 +330,7 @@ Vse v datotekah te proge; trasa, višine, fizika in trava so nespremenjene.
 8. **Grmi pozimi:** zasneženi, prej zelenkasto rumeni.
 9. **Galerija pri 5100 m:** čez streho nasip s podlago terena in skalnima čelnima stenama (`nasip()`), prej enobarvna plošča.
 10. **Rob ob cesti pozimi (VISOKA):** umazan posip v snegu namesto zeleno-rumenega pasu; brez sivih ploščic senc ob skalah.
+    Dopolnitev (31. 12. 2026, K1868): pri 4600 m in cilju je bil del pasu še rjast z zelenimi lisami, ker prehod asfalta v tla (`js/world-prehod.js`) barvo tal ogreje v suho zemljo. Pozimi je zdaj siva brozga (`World.prehod.zimski`), drugi letni časi so enaki. Temna ploskev za parkiriščem pri cilju je podporni zid, enaka je poleti.
 
 Nasip ima svoj material z varčnim senčilom tal (različica za NIZKO) in se nariše pred terenom, ki ga zakriva: s senčilom terena je bil pribitek pri 5050 m na VISOKI 10–15 %, zdaj 4–7 %, na videz enako.
 

@@ -74,5 +74,14 @@ try {
     T.check('HIGH: the scrub of the slopes stands', r.grm > 500, `${r.grm} bushes`);
     T.check('HIGH, winter: the merged meshes have the colours of their originals', r.J > 0 && r.del > 10 && r.raz === 0, `${r.J} merged of ${r.del} (${r.brez} not found), ${r.raz} values differ ${JSON.stringify(r.naj)}`);
     T.check('HIGH: no errors on the page', !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close(); }
+  // the slopes under snow (K1868): on LOW and on HIGH the land's own program has the snow by the slope, and it is on in winter only
+  for (const detail of ['low', 'high']) { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail, shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'winter', rivals: 0 }, { width: 640, height: 360 }, { seed: 12345 });
+    await startTrack(page, 'kotor');
+    const r = await page.evaluate(() => { const P = window.__game.race.player, L = new Set(), o = { n: 0, brez: 0 }; window.__game.pause(); const frames = () => { for (let k = 0; k < 3; k++) Render.frame(1 / 60, 1, P, 'chase', {}); }; frames();
+      Render.world.root.traverse(m => { if (m.isMesh && m.geometry.attributes.steep && m.visible && m.layers.mask) L.add(m.material); });
+      const U = []; for (const m of L) { const s = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader }; m.onBeforeCompile(s, null); o.n++; if (s.uniforms.uPrZi && /uPrZi > 0\.5/.test(s.vertexShader)) U.push(s.uniforms.uPrZi); else o.brez++; }
+      o.zima = U.map(u => u.value); Render.setAtmos({ season: 'summer', tod: 'day' }); frames(); o.poletje = U.map(u => u.value); return o; });
+    T.check(`${detail}: snow on the slopes in winter, none in summer`, r.n > 0 && r.brez === 0 && r.zima.every(v => v === 1) && r.poletje.every(v => v === 0), JSON.stringify(r));
+    T.check(`${detail}, winter: no errors on the page`, !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close(); }
 } finally { await browser.close(); await srv.close(); }
 T.done();
