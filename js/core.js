@@ -5630,9 +5630,9 @@ const Core = (function () {
           const Fn = trk.fence, FS = rc && rc.fence, kf = Fn && FS && pen > 0 && pen < 1.2 && !(q.k >= 0) && (q.d > 0 ? 1 : -1) === Fn.side ? Math.floor((q.s - Fn.s0) / Fn.P) : -1;
           if (!(kf >= 0 && kf < Fn.n && Fn.on[kf] && !FS.brk[kf])) pen = 0;
           else if (canFall) { const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz); if (Fn.v <= 0 || vo > Fn.v || (vo > 1.5 && c.fenceT != null && rc.time - c.fenceT < 0.5)) { fenceBreak(Fn, FS, rc.time, kf, q.s, c, rx, rz, vo); pen = 0; } }   // (through it: for 0.5 s after it broke one, the car ploughs through the next ones it hits too)
-          if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in)
+          if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in; def.unfenced's third number instead: a thin rail, a car behind it stays there)
             const sg = q.d > 0 ? 1 : -1, A = trk.rock[sg > 0 ? 1 : 0], f = q.s / trk.ds, i = Math.max(0, Math.min(trk.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
-            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)); if (e > 0 && e < 3) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)); if (e > 0 && e < (trk.unf[2] || 3)) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
@@ -5662,11 +5662,12 @@ const Core = (function () {
           const ps = trk.stubPen(q, 0, _wn);
           if (ps > 0 && pen > 0 && !q.deep && trk.hill) { const si = q.d > 0 ? 1 : 0;   // (out of it past the road's barrier line on the road's hill, between the two: the road's soft limit, hillSoft)
             if (roadHill(trk, q) >= 0 && hillSoft(c, trk, q, si, wx, wz, dt || 1 / 120, HILL_OUT)) continue; }
-          if (ps <= 0) pen = 0; else if (q.deep || ps < pen) { pen = ps; nx = _wn[0]; nz = _wn[1]; } }   // a side road: inside it no barrier; out of it its own limit (Track.stubPen)
+          if (ps <= 0 || (trk.unf && ps > 1)) pen = 0; else if (q.deep || ps < pen) { pen = ps; nx = _wn[0]; nz = _wn[1]; } }   // (def.unfenced: a car come over the open ground beside it is not thrown into it, Race._offRoad puts it back) a side road: inside it no barrier; out of it its own limit (Track.stubPen)
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
         // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
         sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
         if (pen <= 0) continue;
+        if (trk.unf && q.k >= 0 && pen > 0.5) continue;   // (def.unfenced, a car across a side road's edge from the open ground: two corners past its limit would push it over 1.5 m in one step)
         if (canFall && trk.dropAt && !trk.unf && !(q.k >= 0) && trk.dropAt[q.d > 0 ? 1 : 0][q.i] && (q.d > 0 ? q.d > br : q.d < -q.bl)) {   // the edge of a drop: out over it at more than 2.5 m/s, the car goes over (slower, the shoulder's edge holds it)
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
@@ -10297,7 +10298,7 @@ const Core = (function () {
     // it has been out there; c.offN: how many times it was put back (game.js: the player's message)
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
-      if (!(q.i >= 0) || q.k >= 0) return;
+      if (!(q.i >= 0) || (q.k >= 0 && !(T.stubPen(q, 0, _wn) > 0.5))) return;   // (in a side road: not off the road; past its limit, come from the open ground: off it)
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
       if (Math.abs(q.d) - T.w > T.unf[0]) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
