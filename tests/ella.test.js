@@ -237,5 +237,46 @@ check('track: an open road with three ways to drive it (time trial, race, traffi
   const lf = out.lifeStats || {}; check('world: animals by the road (15 or more, macaques and egrets among them)', lf.animals >= 15 && lf.kinds.macaque > 0 && lf.kinds.egret > 0, JSON.stringify([lf.animals, lf.kinds]));
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Isuna and Killar); what is drawn still holds a car: the parapets, the bridges', the steep banks, the houses (def.rock, tools/ella-ovire.mjs)
+{
+  const { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v, car = C.MODELS[4]) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: car, assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, n = 480, v = 18, a = 0.35) => {   // off the road for up to n steps: how far out, the hit, put back or not and how it stands then, a fall
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * a, v); let out = -1e9, wall = 0, past = -1e9, fell = 0;
+    for (let k = 0; k < n && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.fall) fell = 1; wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, fell, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const nm = (x) => x.m + (x.side > 0 ? 'R' : 'L'), stand = (m, side, off) => { const { r, P } = race(T.startS + m, side * (T.w + off), 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[250, -1], [650, -1], [2300, -1], [2200, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${nm(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [250, 2300].every(m => stand(m, -1, 9) === 0 && stand(m, -1, 11) >= 1));
+  // the retaining walls between the hairpins' legs (the ground up to 30 m lower; the independent review of 31. 12. 2026, K1752): no car stands in the air past their top (def.ledge)
+  const walls = [[3264, -1], [3288, -1], [3310, -1], [3385, -1], [3640, 1], [3660, 1], [3675, 1]], edge = (m, sd) => T.ledge[sd > 0 ? 1 : 0][T.idx(T.startS + m)] - T.w, over = walls.map(([m, sd]) => go(m, sd));
+  check('the retaining walls between the hairpins\' legs: over the top a car is put back at once, on the road, undamaged (0.3 s: at most 6 m further at 18 m/s)', over.every((x, k) => edge(...walls[k]) > 1 && !x.wall && !x.fell && x.put === 1 && x.on && !x.dmg && x.out < edge(...walls[k]) + 6), over.map((x, k) => `${nm(x)} edge ${edge(...walls[k]).toFixed(1)} m, out ${x.out.toFixed(1)} m`).join(', '));
+  check('the same standing: a wheel past the wall\'s top put back, all four on the verge before it left alone', walls.every(([m, sd]) => stand(m, sd, edge(m, sd) + 0.3) >= 1 && stand(m, sd, edge(m, sd) - 0.4) >= 1 && stand(m, sd, edge(m, sd) - 1.2) === 0));
+  // the ends of those walls, where the coping is past 10 m from the road's edge (the independent review of 31. 12. 2026, K1806): a long car straight across the road stood there with its nose in the air
+  const long = ['slonmt', 'pescenjak', 'postri', 'jezek'].map(id => C.MODELS.find(x => x.id === id)), hang = [];
+  for (const [m, sd] of [[3420, -1], [3422, -1], [3424, -1], [3706, 1], [3708, 1], [3710, 1]]) for (const M of long) { const i = T.idx(T.startS + m), b = (sd > 0 ? T.br : T.bl)[i] + 0.42, { r, P } = race(T.startS + m, sd * (b + 1 - M.len * 0.3), sd * Math.PI / 2, 0, M);
+    for (let k = 0; k < 120 && !P.offN; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; if (!P.offN) hang.push(`${M.id} ${m}${sd > 0 ? 'R' : 'L'}`); }
+  check('the same at the walls\' ends (3424 m left, 3712 m right): a long car with its front wheels past the coping is put back', long.every(Boolean) && !hang.length, hang.slice(0, 8).join(', '));
+  // beside the parapet that begins there (K1820): the car's middle beside it, its nose past the coping before its end
+  const nose = []; for (const id of ['pico', 'slonmt', 'jezek']) for (const m of [3426, 3427]) for (const deg of [140, 120, 100]) { const M = C.MODELS.find(x => x.id === id), t = deg * Math.PI / 180, d = T.bl[T.idx(T.startS + m)] + 0.72 - 0.3 * M.len * Math.sin(t) - 0.45 * M.wid * Math.abs(Math.cos(t)), { r, P } = race(T.startS + m, -d, -t, 0, M);
+    for (let k = 0; k < 120 && !P.offN; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; if (!P.offN) nose.push(`${id} ${m}L ${deg}`); }
+  check('the same beside the end of the parapet (3426 m left)', !nose.length, nose.slice(0, 8).join(', '));
+  const held = [[200, 1], [3435, -1], [1322, 1], [1317, -1], [2000, 1], [3085, -1], [3450, -1]].map(([m, sd]) => go(m, sd, 200));
+  check('what is drawn holds a car: the parapets on both sides, the first bridge\'s', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${nm(x)} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
+  let fell = 0, runs = 0; for (const [a, b] of T.def.bridges) for (let m = a - 80; m < b; m += 8) for (const sd of [-1, 1]) { runs++; fell += go(m, sd).fell; }
+  check('nobody falls off a bridge, nor past the end of its parapet (only Killar has falls)', runs > 40 && !fell, `${runs} runs, ${fell} falls`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/ella-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the parapets, the bridges, the banks and the houses, def.ledge the retaining walls\' tops (tools/ella-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

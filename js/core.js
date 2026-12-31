@@ -486,6 +486,14 @@ const Core = (function () {
       }
       // (a run of def.rock with a 4th value 1, Rio do Rastro's rails: a car that came behind it through the open part beside it stays there, Race._offRoad: c.zaO; no such run: null)
       this.rockO = this.rock && def.rock.some(r => r[3]) ? [-1, 1].map(sd => def.rock.filter(r => r[3] && r[0] === sd).map(r => [this.startS + r[1], this.startS + r[1] + (r[2].length - 1) * 2.5])) : null;
+      // where the ground falls sheer beside an unfenced road and nobody falls (def.ledge: Ella's retaining walls between the hairpins' legs,
+      // tools/ella-ovire.mjs): runs as def.rock's, the line of the wall's top. A car with its wheels past it is put back on the road at once
+      // (Race._offRoad), not 10 m out in the air. ledge: [left, right], per sample the line's distance from the road's middle, 0 none
+      this.ledge = null;
+      if (def.ledge && this.unf) {
+        const L = this.ledge = [new Float32Array(N), new Float32Array(N)];
+        for (const [sd, a, v] of def.ledge) for (let i = Math.max(0, Math.ceil((this.startS + a) / ds - 1e-9)); i < N; i++) { const f = (i * ds - this.startS - a) / 2.5, j = Math.floor(f); if (j > v.length - 2) break; L[sd > 0 ? 1 : 0][i] = (v[j] + (v[j + 1] - v[j]) * (f - j)) / 10; }
+      }
       // the ground beyond the edge where a car goes over (def.floor: Killar, tools/killar-skala.mjs from the terrain the world draws, js/world-killar.js
       // unGround; the user's report of 9. 11. 2026 at ~23.48: the car fell into the slope and was gone): the terrain grid's vertices in the band a falling
       // car can reach, { x0, z0, c: the cell (m), v: rows [j, i0, base, heights] }: the grid's row j from column i0 on, each height over base
@@ -10372,6 +10380,7 @@ const Core = (function () {
     // the player's own button puts it back (↺). A fence (Track.fence) holds it on its side (wallCollide) until it breaks. c.offT: how long
     // it has been out there; c.offN: how many times it was put back (game.js: the player's message). Up a hill beside the road (Track.hill)
     // its soft limit holds the car, it comes back by itself: never put back from there
+    // (beside a sheer wall down, Track.ledge, a wheel past the wall's top is too far already)
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
@@ -10382,7 +10391,8 @@ const Core = (function () {
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
       if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
-      if (Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
+      const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
+      if ((Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
