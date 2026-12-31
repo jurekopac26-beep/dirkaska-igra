@@ -18,12 +18,12 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/medeu.js'), STEP = 2.5, INF = 1e9;
 const { loadCore } = createRequire(import.meta.url)('../tests/lib/core.js');
-const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'medeu')), S0 = T.startS, REACH = T.w + 10, FAR = REACH + 2.5;   // (the car's middle is put back past REACH; its corners reach some 2.5 m farther, to the barrier's line where it is widest)
+const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'medeu')), S0 = T.startS, REACH = T.w + 10, FAR = REACH + 8;   // (a car is put back 0.3 s after its middle is past REACH: at 20 m/s sideways that is 6 m farther, and its nose 2 m more; what is drawn that far must hold it, K1770)
 const world = fs.readFileSync(path.join(ROOT, 'js/world-medeu.js'), 'utf8');
 const read = (re, what) => { const m = re.exec(world); if (!m) throw new Error(`js/world-medeu.js: ${what} is not where it was`); return JSON.parse(m[1]); };
 const BRIDGES = read(/mostovi: (\[\[[\d, ]+\]\]),/, 'the bridge'), DAM = read(/const DAM_N = (\[[^\]]+\]);/, "the dam's edge");
 // [side, from, to] in metres after the start line, as measured in the world built (tests/lib/svet.js, 31. 12. 2026)
-const WALLED = [[-1, 2074, 2086], [-1, 2136, 2176], [-1, 2188, 2232], [-1, 2392, 2416], [-1, 2948, 2976], [-1, 3074, 3084], [-1, 3104, 3332], [1, 3058, 3234]];
+const WALLED = [[-1, 2074, 2086], [-1, 2136, 2176], [-1, 2188, 2232], [-1, 2392, 2416], [-1, 2948, 2976], [-1, 3074, 3084], [-1, 3104, 3332], [1, 3058, 3306]];
 const PARAPET = [[2520, 2658], [2676, 2742], [2768, 2832]];
 // the hotel by the start, which stands within the barrier's line on the map: where the world draws it, [x, z, length, width, angle]
 const MOVED = [[-8.8, -40.4, 37.6, 23.3, 2.81]];

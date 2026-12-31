@@ -147,8 +147,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
     return { r, P };
   };
-  const go = (m, side, sec = 4) => {   // off the road at 18 m/s for up to sec seconds: how far out, the hit, put back or not and how it stands then
-    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9;
+  const go = (m, side, sec = 4, turn = 0.35, v = 18) => {   // off the road at v m/s for up to sec seconds: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9;
     for (let k = 0; k < sec * 120 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
     Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
     return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
@@ -162,6 +162,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the steel guard rails and both railings of the bridge hold a car', held.every(x => x.wall > 0 && x.past < 1), held.map(x => show(x, x.past)).join(', '));
   const walls = [[2150, -1], [3240, -1], [3070, 1], [2580, 1]].map(([m, sd]) => go(m, sd));
   check('the mapped rail and walls beside the road and the parapet of the dam, drawn before but never solid, hold a car too', walls.every(x => x.wall > 0), walls.map(x => show(x, x.past)).join(', '));
+  // (17-18.4 m from the road's middle, past the 15 m where a car is put back after 0.3 s: a fast one got up to 5 m into the drawn wall first, K1770)
+  const far = [[3226, 1], [3232, 1], [3240, 1]].map(([m, sd]) => go(m, sd, 2, 0.9, 20));
+  check('a wall drawn farther out holds a fast car too, before it is put back', far.every(x => x.wall > 0 && x.out + T.w < 18.6), far.map(x => `${show(x, x.out)}`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/medeu-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows what is drawn (tools/medeu-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
