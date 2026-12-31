@@ -166,6 +166,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the same driven the wrong way, and forward by the gap at the islet (1056 m): with the line opening 1 in 1 a car came in behind the rail's end and went on over the water
   const back = [697, 713, 729, 800, 820, 1214, 1250, 1270, 1540].flatMap(m => [-1, 1].flatMap(sd => [[0.2, 30], [0.35, 22], [0.5, 18], [0.65, 16]].map(([a, v]) => go(m, sd, Math.PI - a, v)))).concat([780, 1040, 1046, 1050].flatMap(m => [[0.35, 22], [0.5, 18], [0.8, 16]].map(([a, v]) => go(m, -1, a, v))));
   check('no car behind a rail over the lagoon driven the wrong way or by the gap at the islet either', back.every(x => !x.fall && !x.behind), back.filter(x => x.fall || x.behind).map(at).join(' ') || `${back.length} ways off the road`);
+  // the same at 40-72 m/s: with the line 1 m deep (def.unfenced) a car got through it in one step and fell off the bridge
+  const fast = [724, 730, 739, 746, 778, 794, 1588, 1606].flatMap(m => [-1, 1].flatMap(sd => [[0.12, 60], [0.12, 72], [0.2, 40], [0.27, 50], [0.35, 60], [0.45, 40]].map(([a, v]) => go(m, sd, Math.PI - a, v))));
+  check('no fall off the bridge driven the wrong way at 40-72 m/s either', fast.every(x => !x.fall && !x.behind), fast.filter(x => x.fall || x.behind).map(at).join(' ') || `${fast.length} ways off the road`);
   // the houses 10-16 m past the edge: a car went up to 4.5 m into them before it was put back
   const homes = [[1740, 1, 0.6, 20], [3440, 1, 0.6, 20], [3468, 1, 1.55, 10], [3576, 1, 0.35, 25], [3596, 1, 1.2, 14], [3600, 1, 1.55, 10], [3652, -1, 0.2, 40], [3684, -1, 0.35, 25]].map(q => go(...q));
   check('the houses up to 16 m past the edge stop a car too', homes.every(x => x.wall), homes.filter(x => !x.wall).map(at).join(' ') || `${homes.length} ways into a house`);
