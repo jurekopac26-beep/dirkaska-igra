@@ -185,7 +185,7 @@
      the shared builder's own centre line goes by the road's 2 m samples, its dashes 2 or 4 m long */
   LK.noCentre = [[-1e9, 1e9]];
   {
-    const def = Core.TRACKS.find(d => d.id === 'izoard'), mid = (a, b, on, gap) => [a, b, 1, def.halfWidth - 0.45, 0.14, on, gap], NEAR = LK.solidNear, C = [];
+    const def = Core.TRACKS.find(d => d.id === 'izoard'), mid = (a, b, on, gap) => [a, b, 1, def.halfWidth - 0.45, 0.2, on, gap], NEAR = LK.solidNear, C = [];
     let from = 20, solid = -1000;   // (metres after the start line; solid over the start and from 10 m before the finish on, as the shared builder has it)
     for (const [d] of def.curves) {
       if (d - NEAR > from) { C.push(mid(solid, from, 1000, 0), mid(from, d - NEAR, LK.dash[0], LK.dash[1])); solid = d - NEAR; }
