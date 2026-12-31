@@ -1,5 +1,5 @@
 // Career map clicks (17. 12.): on a phone (390 × 845) the map's OPEN ROADS opens its sheet (5 cups · 39 tracks · 48 races), CIRCUIT
-// its own; SCHOOL's drive records all 12 tasks; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Balea, one run, no pit)
+// its own; SCHOOL's drive records all 12 tasks; their ‹ opens the map again; a cup's ‹ its list; OPEN ROADS' first cup starts its race (Chapman's Peak, one run, no pit)
 // Run: node tests/browser/atlas-klik.test.mjs
 // (its time: 99 s in a session's container on 25. 12. 2026 with the 12 tasks and the drive; 80 s and 54 s on GitHub before them)
 // @run 150 s
@@ -94,9 +94,9 @@ try {
   // (a cup now first opens the car picker, 4 cars: the first four tapped, START)
   for (let i = 0; i < 4; i++) { await page.evaluate((k) => document.getElementById('menu-host').shadowRoot.querySelectorAll('.kav-c')[k].click(), i); await page.waitForTimeout(150); }
   await menuClick('[data-act="kav-go"]');
-  await page.waitForFunction(() => { const r = window.__game.race; return r && r.track && r.track.def && r.track.def.id === 'balea'; }, null, { timeout: 60000 }).catch(() => {});   // (a busy machine took over 3 s; the check below says what is missing)
+  await page.waitForFunction(() => { const r = window.__game.race; return r && r.track && r.track.def && r.track.def.id === 'chapman'; }, null, { timeout: 60000 }).catch(() => {});   // (a busy machine took over 3 s; the check below says what is missing)
   const race = await page.evaluate(() => { const r = window.__game.race; return { sheet: !!document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog'), track: r && r.track && r.track.def ? r.track.def.id : null, laps: r ? r.laps : null }; });
-  T.check('OPEN ROADS\' first cup START: the sheet gone, its race on (Balea)', !race.sheet && race.track === 'balea' && race.laps === 1, JSON.stringify(race));
+  T.check('OPEN ROADS\' first cup START: the sheet gone, its race on (Chapman\'s Peak)', !race.sheet && race.track === 'chapman' && race.laps === 1, JSON.stringify(race));
   T.check('no error in the console', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();
