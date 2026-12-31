@@ -13,7 +13,7 @@ var VRSTE_DATA = {
     f28v28: 'listavec', f68v52: 'listavec', f10v30: null, f15v45: null, f18v54: null, f200v600: null, f56v168: null
   },
   proge: {
-    batangas: { f108v324: 'banana', f20v12: 'grm' }, lombok: { f348v1044: 'palma', f68v204: 'palma', f732v559: 'listavec', f68v52: 'listavec' },
+    batangas: { f352v1056: null, f20v12: 'grm' }, lombok: { f348v1044: 'palma', f68v204: 'palma', f732v559: 'listavec', f68v52: 'listavec' },
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
     chamarel: { f80v126: null },
     chapman: { f136v132: null },
