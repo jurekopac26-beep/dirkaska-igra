@@ -1,5 +1,5 @@
 // The race screen with the KOLIBRI (the user's, approved on the mocks), on a phone upright (390 x 844) and on its side (640 x 360), and on a
-// computer (1280 x 720): the timing tower at the top (one row of six: the first three, the one ahead, the player, the one behind, ⋯
+// computer (1280 x 720): the timing tower at the top upright, right under the map on its side (31. 12. 2026) (one row of six: the first three, the one ahead, the player, the one behind, ⋯
 // between those not in a row; everything else 32 px lower, nothing over the map or the buttons), the top left (21/22 as big, the
 // total yellow, the speed under it; the line under the clock under that block; nothing under the clock until there is a time; no
 // ZAVETRJE), the driving buttons (LEFT / RIGHT and BRAKE / GAS as pairs 3 px apart, as big as each other, the pedals' icons, a press that
@@ -15,6 +15,7 @@ const URL = srv.base + '/index.html?proga=bathurst&nacin=dirka&avto=kolibri&t=20
 const ov = (a, b) => a && b && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 
 async function screen(name, vp, touch) {
+  const side = vp.width > vp.height;   // (on its side Zgoraj stands under the map: the user, 31. 12. 2026)
   const { page, errors, ctx } = await openGame(browser, URL, { tower: 1, control: 'buttons', quality: 'low', shadows: 0 }, vp, { touch });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
   await page.evaluate(async () => { const g = window.__game; g.resume(); for (let i = 0; i < 3; i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } await new Promise(r => setTimeout(r, 400)); });
@@ -22,23 +23,26 @@ async function screen(name, vp, touch) {
     const $ = (id) => document.getElementById(id), R = (id) => { const e = $(id); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
     const st = $('tw-strip'), cells = [...st.querySelectorAll('.c')], O = window.__game.race.order, P = window.__game.race.player, pi = O.indexOf(P);
     const fs = (id) => parseFloat(getComputedStyle($(id)).fontSize);
-    return { strip: R('tw-strip'), cells: cells.map(c => +c.querySelector('b').textContent), me: cells.findIndex(c => c.classList.contains('me')), seps: st.querySelectorAll('.sep').length, pi,
+    return { strip: R('tw-strip'), under: R('h-tower'), rows: $('h-tower').querySelectorAll('.tw-r').length, cells: cells.map(c => +c.querySelector('b').textContent), me: cells.findIndex(c => c.classList.contains('me')), seps: st.querySelectorAll('.sep').length, pi,
       map: R('h-map'), pause: R('btn-pause'), rank: R('h-main'), pos: R('h-pos'), tot: R('h-tot'), spd: R('h-spd'), row2: R('h-row2'), times: R('h-times'), split: $('h-split') && getComputedStyle($('h-split')).marginTop,
       fPos: fs('h-pos'), fTot: fs('h-tot'), totCol: getComputedStyle($('h-tot')).color, tow: !!$('h-tow'), best: getComputedStyle($('h-best')).visibility,
       btn: ['c-left', 'c-right', 'c-brake', 'c-gas'].map(R), icons: ['c-brake', 'c-gas'].map(id => { const s = $(id).querySelector('svg'); return s ? s.getBoundingClientRect().width : 0; }),
       words: ['c-brake', 'c-gas'].map(id => $(id).textContent.trim()), oldTower: getComputedStyle($('h-tower')).display };
   });
+  if (side) T.check(`${name}: Zgoraj on its side: the tower right under the map, as wide as it, no row at the top`, !L.strip && L.under && L.under.top >= L.map.bottom && L.under.top - L.map.bottom < 60 && Math.abs(L.under.right - L.map.right) < 1 && L.rows > 3, JSON.stringify([L.under, L.map, L.rows]));
+  else {
   T.check(`${name}: the tower at the top, one row at the very top edge`, L.strip && L.strip.top <= 1 && Math.abs(L.strip.height - 32) < 1, JSON.stringify(L.strip));
   const want = new Set([0, 1, 2, L.pi - 1, L.pi, L.pi + 1].filter(i => i >= 0)); const got = new Set(L.cells.map(n => n - 1));
   T.check(`${name}: six drivers: the first three, the one ahead, you (yellow), the one behind; ⋯ between those not in a row`, L.cells.length === 6 && [...want].every(i => got.has(i)) && L.cells[L.me] === L.pi + 1 && L.seps === (L.pi > 4 ? 1 : 0), `${L.cells.join(' ')} you ${L.pi + 1}, ⋯ ${L.seps}`);
-  T.check(`${name}: everything else under it (the top left, the clock, the map, the pause), the old tower not shown`, L.rank.top >= L.strip.bottom - 1 && L.times.top >= L.strip.bottom && L.map.top >= L.strip.bottom && L.pause.top >= L.strip.bottom && L.oldTower === 'none');
+  }
+  T.check(`${name}: everything else under it (the top left, the clock, the map, the pause), the old tower not shown`, (side || L.rank.top >= L.strip.bottom - 1 && L.times.top >= L.strip.bottom) && (side || L.map.top >= L.strip.bottom && L.pause.top >= L.strip.bottom && L.oldTower === 'none'));
   T.check(`${name}: 21/22: the total as big as the place and yellow, the speed under them`, Math.abs(L.fPos - L.fTot) < 0.5 && /255, 210, 63/.test(L.totCol) && L.spd.top >= L.pos.bottom - 2 && Math.abs(L.pos.top - L.tot.top) < 2, `${L.fPos} / ${L.fTot}`);
   T.check(`${name}: no ZAVETRJE label; nothing under the clock before a time`, !L.tow && L.best === 'hidden');
   if (touch) {
     const [l, r, b, g] = L.btn;
     T.check(`${name}: LEFT / RIGHT and BRAKE / GAS: pairs 3 px apart, every button as big as the pedals`, Math.abs(r.left - l.right - 3) < 1 && Math.abs(g.left - b.right - 3) < 1 && [l, r, b].every(x => Math.abs(x.width - g.width) < 1 && Math.abs(x.height - g.height) < 1), L.btn.map(x => Math.round(x.width) + 'x' + Math.round(x.height)).join(' '));
     T.check(`${name}: the pedals' icons (58 px), no words on them`, L.icons.every(w => Math.abs(w - 58) < 1) && L.words.every(w => !w));
-    T.check(`${name}: nothing over the map or the buttons (the tower, the top left)`, ![L.strip, L.rank].some(a => ov(a, L.map) || L.btn.some(x => ov(a, x))));
+    T.check(`${name}: nothing over the map or the buttons (the tower, the top left)`, ![L.strip, L.under, L.rank].some(a => ov(a, L.map) || L.btn.some(x => ov(a, x))));
   }
   return { page, errors, ctx, L };
 }
@@ -81,7 +85,6 @@ async function screen(name, vp, touch) {
 // 3. a computer: the tower in the middle
 for (const vp of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
   const { page, errors, ctx, L } = await screen(`a computer ${vp.width} x ${vp.height}`, vp, false);
-  T.check(`a computer ${vp.width} x ${vp.height}: the tower in the middle of the top`, Math.abs((L.strip.left + L.strip.right) / 2 - vp.width / 2) < 2, `${Math.round(L.strip.left)}-${Math.round(L.strip.right)}`);
   T.check(`a computer ${vp.width} x ${vp.height}: no page errors`, !errors.length, errors.join(' | '));
   await ctx.close();
 }

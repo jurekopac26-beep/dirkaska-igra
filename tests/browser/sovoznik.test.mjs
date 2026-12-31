@@ -17,7 +17,7 @@ const OTHERS = ['h-time', 'h-best', 'h-sec', 'h-split', 'h-gap', 'h-map', 'h-pro
   'btn-pause', 'btn-rescue', 'h-main', 'h-pos', 'h-tot', 'h-speed', 'h-lap', 'h-tyre', 'h-tags', 'h-alt', 'h-turn', 'h-fuel', 'h-flt', 'h-flag', 'c-left', 'c-right', 'c-wheel', 'c-brake', 'c-gas'];
 
 // the run on the autopilot for `sec` seconds of game time, a frame drawn after every 0.2 s (a caption stays 1.5 s at least): what the
-// co-driver showed, frame by frame (o.long: the words of the next two calls for this run, Track.paceNotes' own, as the game reads them;
+// co-driver showed, frame by frame (o.long: the words of the next two calls for this run, the game's own list, Core.cdSimple;
 // o.stop: done once no caption is on after so many shown, so many gone, so many grades on the sign, a caption so long). With his voice heard (the
 // game's cdTalk) the game time kept to the clock, as in the game: a call waits for the one before on the clock (Comm.noteFree), so a run
 // ahead of it held the next one back for more of the road, late or none on a fast machine (docs/nestabilni-testi.md, 6); the race on
@@ -29,7 +29,7 @@ const drive = (page, sec, opt = {}) => page.evaluate(async ([OTHERS, sec, long, 
   const ov = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   await document.fonts.load('italic 700 16px ApexMenu', 'AZ09ČŠŽ›·');
   for (let i = 0; i < 200 && g.phase !== 'racing'; i++) { g.sim(0.2, true); await fr(); }
-  const N = g.race.track.paceNotes(), lang = g.S.lang, el = $('h-codrv'), note = $('h-note'), num = $('h-note-num');
+  const N = g.codrv.list, lang = g.S.lang, el = $('h-codrv'), note = $('h-note'), num = $('h-note-num');
   const o = { calls: g.codrv.calls, voice: g.codrv.voice, shown: [], wrong: [], hits: new Set(), out: [], gone: 0, nums: new Set(), pos: { cap: new Set(), free: new Set() }, lines: 0 };
   const keep = long ? N.slice(g.codrv.k, g.codrv.k + 2).map(c => [c, c.toks]) : [];
   for (const [c] of keep) c.toks = long.slice();
@@ -75,17 +75,17 @@ try {
       T.check('the switch in the settings: Sovoznik off, the captions, the voice and the captions', row === '0:Izklop | 2:Napis | 1:Glas in napis', row);
     }
     await startTrack(page, 'rastro', 'tt');
-    const r = await drive(page, 120, { stop: { shown: 4, nums: 2, gone: 2 } });   // (gone 2: with the voice on the clock the next call can take a caption's place, the calls in a row, docs/nestabilni-testi.md, 6; so until it has happened: 120 s is only the end of waiting)
+    const r = await drive(page, 120, { stop: { shown: 4, gone: 2 } });   // (gone 2: with the voice on the clock the next call can take a caption's place, the calls in a row, docs/nestabilni-testi.md, 6; so until it has happened: 120 s is only the end of waiting)
     // (ahead of the bend: heard, by the call's length, 60-260 m, later only when the call before is still being said; the captions alone,
     // 2.4 s at the speed and 30 m, 55-170 m)
     const heard = lang === 'sl', lead = r.d.slice(1).every(d => heard ? d >= 20 && d <= 262 : d >= 40 && d <= 175), keep = r.pos.cap.every(p => r.pos.free.includes(p));
     T.check(`${tag} Rio do Rastro: the road's calls, captions in the game's language ahead of the bends and gone after them, the voice on`,
-      r.calls > 10 && r.voice && r.shown.length >= 3 && !r.wrong.length && r.gone >= 2 && lead,
+      r.calls > 10 && r.voice && r.shown.length >= 3 && r.shown.every(x => /^(RAHLO|OSTRO|SLIGHT|SHARP) /.test(x) && !/\d/.test(x)) && !r.wrong.length && r.gone >= 2 && lead,
       `${r.calls} calls, voice ${r.voice}, ${r.shown.length} shown to ${r.s} m (${r.shown.slice(0, 4).map(x => '"' + x + '"').join(' ')}), ${r.gone} gone, ahead ${r.d.join(' ')} m${r.wrong.length ? ', wrong: ' + r.wrong.join(', ') : ''}`);
     if (heard) T.check(`${tag} Rio do Rastro: every call said in the recorded voice (the sheet, js/data/sovoznik-en.js), none by the browser's voice`,
       r.rec.length >= 3 && r.rec.every(Boolean) && !r.spk.length, `${r.rec.filter(Boolean).length} of ${r.rec.length} from the sheet${r.spk.length ? ', the browser\'s voice: ' + r.spk.slice(0, 3).map(x => '"' + x + '"').join(' ') : ''}`);
-    T.check(`${tag} Rio do Rastro: the caption over nothing of the HUD, inside the screen; the corner sign where it was, with the bend's grade on it`,
-      !r.hits.length && !r.out.length && keep && r.pos.free.length > 0 && r.nums.length > 0 && r.nums.every(x => /^[1-6]$/.test(x)),
+    T.check(`${tag} Rio do Rastro: the caption over nothing of the HUD, inside the screen; the corner sign where it was, no number on it`,
+      !r.hits.length && !r.out.length && keep && r.pos.free.length > 0 && !r.nums.length,
       `over ${r.hits.join(' ') || 'nothing'}${r.out.length ? ', outside: ' + r.out.join(', ') : ''}; the sign at ${r.pos.free.join(' ')}, with a caption ${r.pos.cap.join(' ') || '-'}; numbers ${r.nums.join(' ')}`);
     // the longest caption a call has (every note of it; Core.codrvCap, tests/sovoznik.test.js: CD_MAX2): the next two calls with its words
     const rl = await drive(page, 30, { long: LONG, stop: { long: 40 } }), big = rl.shown.filter(x => x.length >= 40);
@@ -114,9 +114,9 @@ try {
       const off = await drive(page, 12);
       T.check('Sovoznik off: no calls on a road, no caption, no number on the corner sign',
         v0 === 0 && off.calls === 0 && !off.shown.length && !off.nums.length && off.pos.free.length > 0, `S.codrv ${v0}, ${off.calls} calls, ${off.shown.length} captions, numbers "${off.nums.join(' ')}", the sign shown ${off.pos.free.length}×`);
-      const vm = await seg(page, '2'), mid = await drive(page, 30, { stop: { shown: 1, nums: 1 } });   // (switched on during the race: the settings in the pause)
-      T.check('Sovoznik switched on during the race (Napis): the calls from there on, their captions and the grades on the sign',
-        vm === 2 && mid.calls > 10 && !mid.voice && mid.shown.length >= 1 && !mid.wrong.length && mid.nums.length > 0,
+      const vm = await seg(page, '2'), mid = await drive(page, 30, { stop: { shown: 1 } });   // (switched on during the race: the settings in the pause)
+      T.check('Sovoznik switched on during the race (Napis): the calls from there on, their captions, no number on the sign',
+        vm === 2 && mid.calls > 10 && !mid.voice && mid.shown.length >= 1 && !mid.wrong.length && !mid.nums.length,
         `S.codrv ${vm}, ${mid.calls} calls, voice ${mid.voice}, ${mid.shown.length} shown (${mid.shown.map(x => '"' + x + '"').join(' ')}), numbers ${mid.nums.join(' ') || '-'}${mid.wrong.length ? ', wrong: ' + mid.wrong.join(', ') : ''}`);
       const v2 = await seg(page, '2'); await startTrack(page, 'ouninpohja'); const cap = await now(page);
       const v1 = await seg(page, '1'), r0 = await page.evaluate(() => { const g = window.__game, r = g.race; g.onAction('restart'); return r !== g.race; }), voice = await now(page);
