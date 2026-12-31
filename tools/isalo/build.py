@@ -1,5 +1,6 @@
 # Isalo, Madagascar: the game's files from the track data (tools/isalo/isalo.json and its PNG grids, made by tools/proga-podatki.py).
-#   python3 -I tools/isalo/build.py track   -> js/tracks/isalo.js (centre line, heights, widths, names, the open road's four ways to drive it)
+#   python3 -I tools/isalo/build.py track   -> js/tracks/isalo.js (centre line, heights, widths, names, the open road's four ways to drive it);
+#                                              then node tools/isalo-ovire.mjs (its line rock: the walls that hold a car)
 #   python3 -I tools/isalo/build.py world   -> js/data/isalo.js (the scenery data for js/world-isalo.js)
 # Edit the track's names, widths, medals and description here, not in the generated files. The track: docs/proge/isalo.md.
 import base64, json, math, os, sys
@@ -94,6 +95,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
     realKm: %(km)s, alt: [%(a0)s, %(a1)s],
     start: %(start)s, finish: %(finish)s, cps: %(cps)s,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 20,
+    // no invisible fence (31. 12. 2026): the road has no rail or wall (OpenStreetMap), so a car more than 10 m from its edge for 0.3 s is put back on it,
+    // as on Killar (js/core.js Race._offRoad); only what is drawn holds a car (rock: the white walls at the start and the finish, tools/isalo-ovire.mjs)
+    unfenced: [10, 0.3, 1],
+    rock: [],
     elev: LU_H.map((h, i) => [i / (LU_H.length - 1), h / 10]),
     widths: %(widths)s,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
