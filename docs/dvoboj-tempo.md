@@ -43,3 +43,22 @@ Sekunde v cilju, en krog. Igralec je avtopilot v nadgrajenem avtu (Monako s prom
 - Posamezna dirka v prometu lahko še vedno odstopa (na Mã Pí Lèngu do 14 s), če tekmeca ustavi promet.
 
 Test: `tests/dvoboj-tempo.test.js`; tabela: `node tests/dvoboj-tempo.test.js --tabela`.
+
+## Neodvisen pregled (K1672, 31. 12. 2026)
+
+Druga semena (21 do 28), ista avtopilotova igralca.
+
+- **Fizika**: vožnja brez tekmeca in dirka z 12 tekmeci na obeh progah sta v `cs` in `nova` do bita enaki kot pred spremembo; `golden.test.js` brez `--update` je zelen (518 od 518).
+- **Razlika v cilju s prometom** (mediana petih dirk, lahka / srednja / težka / super težka): Monako 12,2 / 6,2 / 5,7 / 2,5 s prej, 2,7 / 2,3 / 2,2 / 2,5 s zdaj; Mã Pí Lèng 11,1 / 6,1 / 4,9 / −0,5 s prej, 1,4 / 1,5 / 1,0 / −0,5 s zdaj.
+- **Poštenost**: tekmec ne gre čez ograjo in ne skozi vozila; dejanski bočni pospešek brez prometa je največ 2,44 g (super težka 2,39 g), saj vozi isti avto z istimi gumami. Hitrost v ovinku je na težavnostih pod super težko višja kot prej.
+- **Počasen igralec na lahki** (reli brez nadgradenj, promet, osem dirk; zmage igralca od 8):
+
+| Tempo igralca | Monako prej | Monako zdaj | Monako predlog | Mã Pí Lèng prej | Mã Pí Lèng zdaj | Mã Pí Lèng predlog |
+|---|---|---|---|---|---|---|
+| 0,65 | 0 | 0 | 8 | 0 | 0 | 8 |
+| 0,70 | 0 | 0 | 8 | 0 | 0 | 8 |
+| 0,75 | 0 | 0 | 8 | 0 | 0 | 8 |
+| 0,80 | 3 | 2 | 8 | 0 | 1 | 7 |
+| 0,85 | 6 | 8 | 8 | 2 | 8 | 8 |
+
+Predlog (ni vključen, odloči uporabnik), vrstica lahka v `BOJ`: `z: 25, zd: 50, up: 0.48, p: -25, pd: 30, dn: 0.40`. Tekmec čaka okoli 25 m za počasnim igralcem; za hitrim je v cilju 2,8 s (Monako) in 2,4 s (Mã Pí Lèng) namesto 2,7 in 1,4 s.
