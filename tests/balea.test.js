@@ -212,10 +212,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     return { m, side, out, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
   };
   const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
-  const free = [[100, 1], [150, -1], [1240, 1], [1900, 1], [2270, 1], [2450, -1], [3000, -1], [3290, -1], [3850, 1], [4130, 1], [4550, -1], [4800, -1]].map(([m, sd]) => go(m, sd));
+  const free = [[100, 1], [150, -1], [480, 1], [1780, 1], [1920, 1], [2920, -1], [3050, -1], [3270, -1], [3830, 1], [4040, 1], [4550, -1], [4800, -1]].map(([m, sd]) => go(m, sd));
   check('no invisible fence: off the road where nothing is drawn, no wall and no fall; put back on the road, along it, undamaged', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put ? '' : ' NOT PUT BACK'}`).join(', '));
-  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1900, 4130].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
-  const held = [[480, -1], [800, 1], [1200, -1], [1500, 1], [1800, -1], [2436, -1], [3000, 1], [4200, -1], [4450, 1], [2380, 1], [3630, -1]].map(([m, sd]) => go(m, sd, 0.9, 180));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1920, 4040].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[480, -1], [800, 1], [1200, -1], [1500, 1], [1800, -1], [2436, -1], [3000, 1], [4200, -1], [4450, 1], [1250, 1], [2270, 1], [4130, 1], [2380, 1], [3630, -1]].map(([m, sd]) => go(m, sd, 0.9, 180));
   check('what is drawn holds a car: the steel rails, the bridges\' railings, the hill', held.every(x => x.wall > 0 && !x.put && !x.fall), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? '' : ' NO WALL'}${x.put ? ' put back' : ''}`).join(', '));
   const fallN = T.fallAt[0].reduce((a, b) => a + b, 0) + T.fallAt[1].reduce((a, b) => a + b, 0), open = def.bridges.filter(([a, b]) => { for (let m = a; m <= b; m++) { const i = T.idx(T.startS + m); if (!(T.rock[0][i] > 0 && T.rock[1][i] > 0)) return true; } return false; });
   check('the bridges have railings on both sides, nowhere an edge to fall over', !fallN && !open.length, `${def.bridges.length} bridges, ${open.length} open, ${fallN} places to fall`);
