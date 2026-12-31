@@ -470,11 +470,13 @@
     ['mix( 0.56 + uCeA.y *', 'mix( 0.64 + uCeA.y *'],                     // a new repair: an eighth darker than the road, not a fifth
   ];
   LK.mehko = MEHKO;
+  // (an accessor that holds nothing of the world: V8 keeps it in the shape of three.js's shader object, docs/nestabilni-testi.md, 48)
+  const rhMehko = (v) => { for (const [a, b] of MEHKO) v = v.replace(a, b); return v; };
+  const RH_F = new WeakMap(), RH_SENCIL = { configurable: true, enumerable: true, get() { return RH_F.get(this); }, set(v) { RH_F.set(this, rhMehko(v)); } };
   function mehkaCesta(m) {   // (after World.cesta.finish: the wear leaves alone a road whose material has a step of its own)
-    const was = m.onBeforeCompile, key = 'rh|' + m.customProgramCacheKey(), S = (v) => { for (const [a, b] of MEHKO) v = v.replace(a, b); return v; };
+    const was = m.onBeforeCompile, key = 'rh|' + m.customProgramCacheKey();
     m.onBeforeCompile = function (sh, r) {
-      was.call(this, sh, r); let f = S(sh.fragmentShader);
-      Object.defineProperty(sh, 'fragmentShader', { configurable: true, enumerable: true, get: () => f, set: (v) => { f = S(v); } });
+      was.call(this, sh, r); RH_F.set(sh, rhMehko(sh.fragmentShader)); Object.defineProperty(sh, 'fragmentShader', RH_SENCIL);
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
