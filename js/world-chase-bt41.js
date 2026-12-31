@@ -39,6 +39,7 @@
     if (!T || !T.br || !nrGround || !nrNear || !ctx || !ctx.scen) return st;
     const scen = ctx.scen, flat = BT.farScen && ctx.root && ctx.matV && API.Chunks ? BT.farScen(ctx.root, ctx.matV) : scen, ex = ctx.excluded || (() => false), pd = T.def.pit, tla = mehko && ctx.root && BT.fadeSoil ? BT.fadeSoil(ctx.root) : null, ps = pd ? (pd[0] < 0 ? -1 : 1) : 0;
     const pit = (s, sd) => ps && sd === ps && (!!T.pitAt(s) || (T.pitLead ? T.pitLead(s) >= 0 : false));
+    const REACH = 1.15 * 1.25;   // (a soft patch's rim at the most, times its radius: BT.fadeSoil)
     const good = (x, z, r) => { const q = nrNear(x, z); return q.i >= 0 && q.dd > r && ok(x, z) && !ex(x, z) && (!nrSlope || nrSlope(x, z) < 0.6); };
     const at = (i, sd, o, a) => { const d = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d + T.tx[i] * a, T.pz[i] + T.nz[i] * d + T.tz[i] * a]; };
     const R = rng(seed), N = T.px.length, near = Math.max(1, Math.round(3.2 / T.ds)), far = Math.max(1, Math.round(8 / T.ds));
@@ -48,7 +49,7 @@
         const o = 0.6 + Math.pow(r1, 1.25) * 15, [x, z] = at(i, sd, o, (r2 - 0.5) * 3.2), rr = 0.7 + R() * (0.6 + o * 0.06);
         if (!good(x, z, Math.min(o, 0.5 + rr * 0.6))) continue;
         const col = patch(x, z, o, R, false); if (!col) continue;
-        if (tla) tla.add(nrGround, x, z, rr, col, R, 0.04); else soil(flat, nrGround, x, z, rr, col, R, 0.04); st.zaplate++;
+        if (tla) tla.add(nrGround, x, z, Math.min(rr, nrNear(x, z).dd / REACH), col, R, 0.04); else soil(flat, nrGround, x, z, rr, col, R, 0.04); st.zaplate++;
         if (extra) st.sopi += extra(scen, x, z, rr, R, good);
       }
     }
