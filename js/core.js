@@ -5675,7 +5675,7 @@ const Core = (function () {
           if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in; def.unfenced's third number instead: a thin rail, a car behind it stays there)
             const sg = q.d > 0 ? 1 : -1, A = trk.rock[sg > 0 ? 1 : 0], f = q.s / trk.ds, i = Math.max(0, Math.min(trk.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
             if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)), th = trk.unf[2];
-              if (th && Math.abs(e) < th && !(c.q.k >= 0) && sg * c.q.d > a) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail: held on that side, not pulled through it)
+              if (th && Math.abs(e) < th && !(c.q.k >= 0) && sg * c.q.d > (A[c.q.i] || 1e9)) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail: held on that side, not pulled through it)
               else if (e > 0 && e < (th || 3)) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }

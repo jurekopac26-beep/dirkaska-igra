@@ -28,6 +28,9 @@ const n = Math.floor((T.len - 0.5) / STEP) + 1, lin = (A, s) => { const f = s / 
 const kind = [T.ogl, T.ogr], lines = () => [0, 1].map(() => new Float64Array(n).fill(INF));
 const ease = (A, cap) => A.forEach((W, k) => { const W0 = W.slice(); let from = 0;
   for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { if (W0[j - d] < INF) from = W0[j - d]; const v = W[j - d] + STEP; if (v < W[j] && v <= from + cap) W[j] = v; } });
+// (a house's line: 1 in 1 outwards like ease(), but rounded by r metres at its corners. With a sharp one the house's corner digs into the car's side between the
+// two corners that are checked, and the car's middle comes over the line: it is then taken for a car behind the wall and nothing holds it, K1813)
+const round = (A, r) => A.forEach((W, k) => { const W0 = W.slice(); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (W0[i] < INF) { const v = W0[i] + Math.hypot(r, (j - i) * STEP) - r; if (v < W[j]) W[j] = v; } });
 const steel = (k, i) => !!kind[k] && kind[k][i] === 0;
 // the rails and the barrier at the start house
 const R = lines();
@@ -44,7 +47,7 @@ ease(R, 3.5);
 // drawn: where a bend is tighter than its verge is wide the rail's line loops over itself and the loop is not drawn (zanka in js/world-prelaz.js)
 const loop = (k, i, x, z) => { const sd = k ? 1 : -1, B = k ? T.br : T.bl; for (let m = Math.max(0, i - 40); m <= Math.min(T.N - 1, i + 40); m++) { const dx = x - T.px[m], dz = z - T.pz[m], q = (dx * T.nx[m] + dz * T.nz[m]) * sd;
   if (q > 0 && q < B[m] - 0.35 && Math.abs(dx * T.tx[m] + dz * T.tz[m]) < T.ds * 0.6 && T.hy[m] - T.hy[i] > -1.5) return true; } return false; };
-const ACROSS = REACH + 7, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
+const ACROSS = REACH + 7, FAR = REACH + 12, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
   for (let i = 0; i < T.N - 1; i++) if (steel(k, i) && steel(k, i + 1)) { const A = P(i), B = P(i + 1), at = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
     for (let t = 0; t < 8; t++) if (!loop(k, i, ...at((t + 0.5) / 8))) o.push([i * T.ds, ...at(t / 8), ...at((t + 1) / 8)]); } return o; });
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP, x = lin(T.px, s), z = lin(T.pz, s), dx = lin(T.nx, s) * (k ? 1 : -1), dz = lin(T.nz, s) * (k ? 1 : -1), top = Math.min(ACROSS, R[k][j] - 0.25);
@@ -77,13 +80,13 @@ for (const b of tight) {
 }
 const HU = [...O.HOUSES, ...O.RUINS], BD = blds.filter(b => { for (let i = 0; i < T.N; i += 4) if (Math.hypot(b.x - T.px[i], b.z - T.pz[i]) < 50) return true; return false; }).filter(b => !HU.some(H => inside(H, b.x, b.z))), H = lines();
 const wall = (x, z) => HU.some(L => { for (let k = 0; k + 3 < L.length; k += 2) if (seg(x, z, L[k], L[k + 1], L[k + 2], L[k + 3]) < 0.3) return clear(x, z) > 1.2; return false; });
-scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z), ACROSS, 5);   // (a fast car steered at a house a few metres past REACH is in its rooms before Race._offRoad puts it back: K1778)
+scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z), FAR, 5);   // (a fast car steered at a house a few metres past REACH is in its rooms before Race._offRoad puts it back: K1778; up to FAR, K1813)
 if (process.argv.includes('--list')) for (const [name, A] of [['rail', R], ['trough / footbridge', B], ['house', H], ['another leg\'s rail', X]]) for (const k of [0, 1]) for (let j = 0, a = -1; j <= n; j++) { const on = j < n && A[k][j] <= REACH; if (on && a < 0) a = j; if (!on && a >= 0) { console.log(name, k ? 'right' : 'left', (a * STEP - S0).toFixed(0), 'to', ((j - 1) * STEP - S0).toFixed(0), 'nearest', Math.min(...A[k].slice(a, j)).toFixed(1)); a = -1; } }
-ease(H, INF / 2);
+round(H, 1.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [], rails = new Set();
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], B[k][j], H[k][j], X[k][j]);
-  if (w <= REACH + 1.5 || (H[k][j] === w || B[k][j] === w) && w <= ACROSS || (X[k][j] === w || R[k][j] === w) && w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); if (R[k][j] === w || X[k][j] === w || H[k][j] === w || B[k][j] === w) rails.add(cur); } else cur = null; } }
+  if (w <= REACH + 1.5 || (B[k][j] === w && w <= ACROSS || H[k][j] === w && w <= FAR) || (X[k][j] === w || R[k][j] === w) && w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); if (R[k][j] === w || X[k][j] === w || H[k][j] === w || B[k][j] === w) rails.add(cur); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > REACH * 10 && !rails.has(runs[j]))) runs.splice(j, 1);   // (what is drawn a few metres farther than 10 m past the edge holds the car too: its nose would be through it before it is put back)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
