@@ -10,21 +10,22 @@ const browser = await launch();
 // what is drawn moving: the race's cars, and the traffic within 300 m of one of them (the recording keeps 400 m, the renderer draws 250 m)
 const SNAP = `(() => { const r = window.__game.race, f = r.tf, near = (o) => r.cars.some(c => Math.hypot(c.x - o.x, c.z - o.z) < 300);
   return { t: r.time, cars: r.cars.map(c => ({ x: c.x, y: c.y, z: c.z, h: c.h, vl: c.vl, delta: c.delta, w: c.w, axF: c.axF, beta: c.beta, nvR: c.nvR || 0, nvP: c.nvP || 0, slope: c.gradeNow, dy: c.roadY - c.y, gear: c.gear, brk: c.inBrk > 0.08 && c.vl > 0.5 ? 1 : 0 })),
-    veh: f ? f.veh.map((v, k) => ({ k, off: !!v.off || !!v.tram || !near(v), x: v.x, y: v.y, z: v.z, h: v.h, v: v.v, lean: v.lean, st: v.st, brake: !!v.brake, ind: v.ind, dmg: v.dmg || 0, car: !!v.car })) : [],
-    ped: f ? f.ped.filter(p => !p.off && near(p)).map(p => ({ k: p.id, x: p.x, y: p.y, z: p.z, h: p.h, st: p.st, dog: p.dog ? p.dog.x : 0 })) : [],
+    veh: f ? f.veh.map((v, k) => ({ k, off: !!v.off || !!v.tram || !near(v), no: !!v.off && !v.tram, x: v.x, y: v.y, z: v.z, h: v.h, v: v.v, lean: v.lean, st: v.st, brake: !!v.brake, ind: v.ind, dmg: v.dmg || 0, car: !!v.car })) : [],
+    ped: f ? f.ped.filter(p => !p.off).map(p => ({ k: p.id, far: !near(p), x: p.x, y: p.y, z: p.z, h: p.h, st: p.st, dog: p.dog ? p.dog.x : 0 })) : [],
     trams: f && f.trams ? f.trams.trams.map(t => ({ on: t.on, S: t.on ? t.S.map(s => [s.x, s.z, s.h]) : [] })) : [], gates: f && f.trams ? f.trams.gates.map(g => g.o) : [] }; })()`;
 // everything the replay may touch, to the last bit
 const ALL = `(() => { const r = window.__game.race, f = r.tf, pick = (o) => { const q = {}; for (const k of Object.keys(o).sort()) { const v = o[k]; if (v === null || typeof v !== 'object') q[k] = typeof v === 'number' && !isFinite(v) ? String(v) : v; else if (ArrayBuffer.isView(v) || Array.isArray(v) && typeof v[0] === 'number') q[k] = Array.from(v); } return q; };
   return JSON.parse(JSON.stringify({ time: r.time, cars: r.cars.map(c => ({ c: pick(c), q: c.q && pick(c.q), hl: c.hl && pick(c.hl) })), t: f && f.t, veh: f ? f.veh.map(v => ({ v: pick(v), car: v.car ? pick(v.car) : null, rider: !!v.rider })) : [],
     ped: f ? f.ped.map(p => ({ p: pick(p), dog: p.dog && pick(p.dog) })) : [], pm: f ? f.pmCars.length : 0, trams: f && f.trams ? f.trams.trams.map(t => ({ t: pick(t), S: t.S.map(pick) })) : [], gates: f && f.trams ? f.trams.gates.map(pick) : [] })); })()`;
 const turn = (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); };
-// the farthest any of them is from its place, the largest turn, and which are missing, too many or with other lights
+// the farthest any of them is from its place, the largest turn, and which are missing (lost), there though the drive had none there (extra) or with other lights
 function compare(D, R) {
-  const o = { pedOff: 0, cars: 0, carTurn: 0, lean: 0, veh: 0, vehTurn: 0, ped: 0, tram: 0, gate: 0, nVeh: 0, nPed: 0, nTram: 0, lost: 0, lights: 0, flick: 0, num: 0, did: 0, w: [], ax: [], worst: '' };
+  const o = { pedOff: 0, cars: 0, carTurn: 0, lean: 0, veh: 0, vehTurn: 0, ped: 0, tram: 0, gate: 0, nVeh: 0, nPed: 0, nTram: 0, lost: 0, extra: 0, lights: 0, flick: 0, num: 0, did: 0, w: [], ax: [], worst: '' };
   const up = (k, v, w) => { if (v > o[k]) { o[k] = v; if (k === 'veh' || k === 'cars' || k === 'ped') o.worst = k + ' ' + w; } };
   D.cars.forEach((c, k) => { const r = R.cars[k]; up('cars', Math.hypot(c.x - r.x, c.y - r.y, c.z - r.z), k); up('carTurn', turn(c.h, r.h), k); o.num += [r.w, r.axF, r.beta, r.nvR, r.nvP, r.slope, r.dy].every(Number.isFinite) ? 0 : 1; up('lean', Math.max(Math.abs(c.nvR - r.nvR), Math.abs(c.nvP - r.nvP), Math.abs(c.slope - r.slope), Math.abs(c.dy - r.dy)), k); o.w.push(Math.abs(c.w - r.w)); o.ax.push(Math.abs(c.axF - r.axF)); o.did = Math.max(o.did, Math.abs(c.w)); if (c.flick) o.flick++; else if (c.brk !== r.brk) o.lights++; });
-  D.veh.forEach((v, k) => { if (v.off) return; const r = R.veh[k]; o.nVeh++; if (r.off) { o.lost++; return; } up('veh', Math.hypot(v.x - r.x, v.y - r.y, v.z - r.z), k); up('vehTurn', turn(v.h, r.h), k); if (v.flick) o.flick++; else if (v.brake !== r.brake || v.ind !== r.ind || (v.st > 0) !== (r.st > 0) || Math.abs(v.dmg - r.dmg) > 1e-6) o.lights++; });
-  const P = new Map(R.ped.map(p => [p.k, p])); for (const p of D.ped) { const r = P.get(p.k); o.nPed++; if (!r) { o.lost++; continue; } const e = Math.hypot(p.x - r.x, p.z - r.z); up('ped', e, p.k); if (e > 0.1) o.pedOff++; }
+  D.veh.forEach((v, k) => { const r = R.veh[k]; if (v.off) { if (!r.off && (v.no || Math.hypot(v.x - r.x, v.z - r.z) > 0.1)) o.extra++; return; } o.nVeh++; if (r.off) { o.lost++; return; } up('veh', Math.hypot(v.x - r.x, v.y - r.y, v.z - r.z), k); up('vehTurn', turn(v.h, r.h), k); if (v.flick) o.flick++; else if (v.brake !== r.brake || v.ind !== r.ind || (v.st > 0) !== (r.st > 0) || Math.abs(v.dmg - r.dmg) > 1e-6) o.lights++; });
+  const P = new Map(R.ped.filter(p => !p.far).map(p => [p.k, p])), Q = new Map(D.ped.map(p => [p.k, p])); for (const p of P.values()) { const d = Q.get(p.k); if (!d || d.far && Math.hypot(p.x - d.x, p.z - d.z) > 0.5) o.extra++; }
+  for (const p of D.ped) { if (p.far) continue; const r = P.get(p.k); o.nPed++; if (!r) { o.lost++; continue; } const e = Math.hypot(p.x - r.x, p.z - r.z); up('ped', e, p.k); if (e > 0.1) o.pedOff++; }
   D.trams.forEach((t, k) => { const r = R.trams[k]; if (t.on !== r.on) { o.lost++; return; } if (t.on) o.nTram++; t.S.forEach((s, j) => up('tram', Math.hypot(s[0] - r.S[j][0], s[1] - r.S[j][1]), k)); });
   D.gates.forEach((g, k) => up('gate', Math.abs(g - R.gates[k]), k));
   return o;
@@ -66,7 +67,7 @@ async function run(mode, name, sec, sets, ID = 'zurich', cap = 0, every = 5) {
   if (mode === 'traffic') {
     T.check(`${name}: the road's traffic drives in the drive (or this test says nothing)`, D.some((d, k) => k && moved(D[k - 1], d) > 3) && (!foot || S('nPed') > 20), txt({ veh: S('nVeh'), ped: S('nPed'), trams: S('nTram') }));
     T.check(`${name}: and in the replay too, not standing where the race ended`, R.some((d, k) => k && moved(R[k - 1], d) > 3), txt({ moved: R.map((d, k) => k ? moved(R[k - 1], d) : 0) }));
-    T.check(`${name}: every vehicle where the drive had it, within 10 cm and a degree, none missing`, S('nVeh') > 50 && M('veh') < 0.1 && M('vehTurn') < 0.02 && !S('lost'), txt({ n: S('nVeh'), m: M('veh'), rad: M('vehTurn'), lost: S('lost'), worst: C.map(c => c.worst) }));
+    T.check(`${name}: every vehicle where the drive had it, within 10 cm and a degree, none missing and none too many`, S('nVeh') > 50 && M('veh') < 0.1 && M('vehTurn') < 0.02 && !S('lost') && !S('extra'), txt({ n: S('nVeh'), m: M('veh'), rad: M('vehTurn'), lost: S('lost'), extra: S('extra'), worst: C.map(c => c.worst) }));
     // (someone back at the edge of the road is put on their line in one step of the game, up to some 30 cm: between two samples not to be told; 2 in 23,000)
     T.check(`${name}: the people on foot within 10 cm (at most one in fifty within 50 cm), the trams and their gates within 5 cm`, S('pedOff') <= S('nPed') / 50 && M('ped') < 0.5 && M('tram') < 0.05 && M('gate') < 0.05, txt({ ped: M('ped'), tram: M('tram'), gate: M('gate') }));
   }
