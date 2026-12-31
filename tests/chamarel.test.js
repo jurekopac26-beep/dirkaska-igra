@@ -216,6 +216,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3700, 4150].every(m => stand(m, -9) === 0 && stand(m, -11) >= 1));
   const held = [[540, 1], [745, 1], [1020, 1], [2170, -1], [2300, 1], [2690, -1], [3835, 1]].map(([m, sd]) => go(m, sd));
   check('what is drawn holds a car: the guard rails, the rock cuts, a hairpin\'s wall, a house', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${name(x)} ${x.wall ? x.past.toFixed(1) + ' m' : 'no wall'}`).join(', '));
+  // the other way along the road, off it: where the line opens outwards past the last house or cut the car is held too, not let in behind it (K1805)
+  const back = [[1885, -1, 13.6], [2980, -1, 13], [3675, 1, 15.4], [2768, -1, 14.9], [4348, 1, 15.4], [3620, -1, 13]].flatMap(([m, sd, d]) => [18, 45, 80].map(v => {
+    const { r, P } = race(T.startS + m, sd * d, Math.PI, v); let past = -1e9;
+    for (let k = 0; k < 240 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break; const w = T.rock[P.q.d > 0 ? 1 : 0][P.q.i]; if (w > 0 && !(P.q.k >= 0)) past = Math.max(past, Math.abs(P.q.d) - w); }
+    Math.random = orig; return { m, sd, v, past }; }));
+  check('driven the other way past the end of a house or a cut: not into it', back.every(x => x.past < 1.2), back.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}`).join(', '));
   // (without def.pillars the same run goes through: how deep, metres)
   const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
     .map(([what, m, sd, turn]) => ({ what, on: go(m, sd, turn), off: go(m, sd, turn, bare) }));
