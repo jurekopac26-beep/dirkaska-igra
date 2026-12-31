@@ -166,6 +166,12 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [[600, 1], [1960, -1]].every(([m, sd]) => stand(m, 9 * sd) === 0 && stand(m, 11 * sd) >= 1));
   const held = [[320, -1], [2100, -1], [3100, -1], [900, -1], [1040, 1], [2660, 1], [2500, 1], [3100, 1]].map(([m, sd]) => go(m, sd));
   check('what is drawn holds a car: the guardrails on both sides (320L, 2100L, 3100L; over 10 m from the road 900L, 1040R, 2660R), the slope on the right (2500R, 3100R)', held.every(x => x.wall > 5 && x.past > -3 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', '));
+  // (K1753: the drawn things that are no guardrail and no house of the map: the timing hut by the start, the stone wall at the hairpin, the big boulder; [from, to, side, the farthest a car's middle may get])
+  const drawn = [[-4, -6, 6, -1, 8.5], [0, -6, 6, -1, 8.5], [4166, 4180, 4200, -1, 12.6], [4180, 4180, 4200, -1, 12.6], [4186, 4180, 4200, -1, 12.6], [2361, 2362, 2372, 1, 11]].map(([m, a, b, side, max]) => { let far = 0;
+    for (const turn of [0.35, 0.7, 1.2]) { const { r, P } = race(m, side * (T.w - 1.5), side * turn, 18);
+      for (let k = 0; k < 360 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); const s = P.q.s - T.startS; if (!P.offN && s >= a && s <= b) far = Math.max(far, side * P.q.d); } }
+    Math.random = orig; return { m, side, far, max }; });
+  check('the timing hut by the start, the stone wall at the hairpin and the big boulder hold a car', drawn.every(x => x.far <= x.max), drawn.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.far.toFixed(1)} of ${x.max} m`).join(', '));
   let rails = 0, miss = 0; for (const [k, og, b] of [[0, T.ogl, T.bl], [1, T.ogr, T.br]]) for (let i = 2; i < T.N - 2; i++) if (og[i] === 0 && og[i - 1] === 0 && og[i + 1] === 0) { rails++; const a = T.rock[k][i]; if (!(a > 0) || a > b[i] + 0.5) miss++; }
   check('every guardrail drawn (js/data/ograje.js) is in def.rock (else node tools/canaries-ovire.mjs)', rails > 2500 && miss === 0, `${rails} samples, ${miss} without`);
 }
