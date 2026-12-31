@@ -151,8 +151,11 @@
   const poleSpots = () => POWER.map(([x, z, steel, h]) => { const n = near(x, z); if (!n) return [x, z, steel, h]; const d = -(bar(n.i, -1) + 0.9) - n.lat; return [x + T.nx[n.i] * d, z + T.nz[n.i] * d, steel, h]; });
 
   // the ways' points every ~1.5 m: fn(the way's index, the point, the direction, the piece's start)
-  const alongWays = (fn) => WAYS.forEach(([, , Q], q) => { for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], L = Math.hypot(dx, dz), m = Math.max(1, Math.round(L / 1.5));
-    for (let j = 0; j <= m; j++) fn(q, Q[k] + dx * j / m, Q[k + 1] + dz * j / m, dx / L, dz / L, j === 0, k === 0 && j === 0); } });
+  // (last the offset across for one metre: at a corner the two pieces share it, along the angle's middle, so the edges meet without a notch)
+  const alongWays = (fn) => WAYS.forEach(([, , Q], q) => { const dir = (k) => { const x = Q[k + 2] - Q[k], z = Q[k + 3] - Q[k + 1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+    const across = (k, e) => { const a = dir(k), h = e < 0 ? k - 2 : k + 2; if (!e || h < 0 || h + 3 >= Q.length) return [-a[1], a[0]]; const b = dir(h), c = 1 + a[0] * b[0] + a[1] * b[1]; return c < 0.6 ? [-a[1], a[0]] : [-(a[1] + b[1]) / c, (a[0] + b[0]) / c]; };
+    for (let k = 0; k + 3 < Q.length; k += 2) { const dx = Q[k + 2] - Q[k], dz = Q[k + 3] - Q[k + 1], L = Math.hypot(dx, dz), m = Math.max(1, Math.round(L / 1.5));
+    for (let j = 0; j <= m; j++) fn(q, Q[k] + dx * j / m, Q[k + 1] + dz * j / m, dx / L, dz / L, j === 0, k === 0 && j === 0, across(k, j === 0 ? -1 : j === m ? 1 : 0)); } });
   // the small car park's corners: along the road at its place
   const park3 = () => { const [x, z, L, W] = PARK3, n = near(x, z); if (!n) return null; const tx = T.tx[n.i], tz = T.tz[n.i], nx = T.nx[n.i], nz = T.nz[n.i], q = (u, v) => [x + tx * u + nx * v, z + tz * u + nz * v];
     return [...q(-L / 2, -W / 2), ...q(L / 2, -W / 2), ...q(L / 2, W / 2), ...q(-L / 2, W / 2)]; };
@@ -286,9 +289,9 @@
     const onLot = (x, z) => PARKS.some((Q) => inPoly(Q, x, z)), wayTop = (x, z) => (onLot(x, z) ? lotY(x, z) - 0.12 : wayY(x, z));
     // each way in runs without a gap, cut at the road's edge; a run under 4 m left over by the wider road or a wall is not drawn
     { let run = [], len = 0, last = -1; const flush = () => { if (len >= 4) { for (const [V, col] of run) for (let a = 1; a + 1 < V.length; a += 2) quad(V[0], V[a], V[a + 1], V[Math.min(a + 2, V.length - 1)], col); st.ways += len; } run = []; len = 0; };
-      alongWays((q, x, z, dx, dz, corner, first) => { const [kind, w] = WAYS[q], c = WAYC[kind], m = Math.max(1, Math.round(w / 1.6)), row = [];
+      alongWays((q, x, z, dx, dz, corner, first, no) => { const [kind, w] = WAYS[q], c = WAYC[kind], m = Math.max(1, Math.round(w / 1.6)), row = [];
         if (q !== last) { flush(); last = q; pv = null; }
-        for (let a = 0; a <= m; a++) { const o = (a / m - 0.5) * w; row.push([x - dz * o, z + dx * o]); }
+        for (let a = 0; a <= m; a++) { const o = (a / m - 0.5) * w; row.push([x + no[0] * o, z + no[1] * o]); }
         if (!first && pv) { const k = 0.95 + R3() * 0.1, col = [c[0] * k, c[1] * k, c[2] * k], d = Math.hypot(x - pv.x, z - pv.z); let any = d < 0.05, lot = false;
           for (let a = 0; a < m && d + w > 0.05; a++) { let P = [pv[a], pv[a + 1], row[a + 1], row[a]].filter((v, i, L) => { const u = L[(i + 1) % L.length]; return Math.hypot(v[0] - u[0], v[1] - u[1]) > 0.02; });
             if (P.length < 3) continue; P = cut(P, past); if (P.length < 3) continue; if (P.every(([u, v]) => onLot(u, v))) { lot = true; continue; }
@@ -312,8 +315,8 @@
           V.forEach((A, a) => { const B = V[(a + 1) % V.length], ka = key(A), kb = key(B), e = ka < kb ? ka + '|' + kb : kb + '|' + ka; if (ka !== kb) rim.set(e, rim.has(e) ? null : [A, B, V]); }); }
         for (const e of rim.values()) { if (!e) continue; const [A, B, V] = e, ga = topY(A[0], A[2]), gb = topY(B[0], B[2]); if (Math.max(A[1] - ga, B[1] - gb) < 0.12) continue;   // (an edge of one cell only: the outline)
           let cx = 0, cz = 0; for (const p of V) { cx += p[0] / V.length; cz += p[2] / V.length; }
-          // (its foot well under the ground: the terrain's coarser mesh lay up to 0.24 m under a foot 0.6 m down; a paler stone, in the shade it read as black)
-          wall([A[0], Math.min(ga, caGround(A[0], A[2])) - 2.2, A[2]], [B[0], Math.min(gb, caGround(B[0], B[2])) - 2.2, B[2]], B, A, [0.72, 0.7, 0.66], [cx, A[1] - 1, cz]); } }
+          // (its foot well under the ground: the terrain's coarser mesh lay up to 0.24 m under a foot 0.6 m down; a paler stone, in the shade it read as black; along the sidewalk its asphalt, there the pale stone was a ragged line)
+          wall([A[0], Math.min(ga, caGround(A[0], A[2])) - 2.2, A[2]], [B[0], Math.min(gb, caGround(B[0], B[2])) - 2.2, B[2]], B, A, past([(A[0] + B[0]) / 2, (A[2] + B[2]) / 2]) < 0.1 ? asph : [0.72, 0.7, 0.66], [cx, A[1] - 1, cz]); } }
       if (!pg.empty) { const m = new THREE.Mesh(pg.geometry(), new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true })); m.name = 'pmPark'; m.material.userData.vzm = true;
         // (the grit is earth and moss: on the asphalt only its grain, grey, the blots halved)
         m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec3 pmGw = vec3( 0.3, 0.59, 0.11 ); float pmGa = dot( texture2D( map, vUv ).rgb, pmGw ), pmGb = dot( texture2D( map, vUv, 5.0 ).rgb, pmGw ), pmGc = dot( texture2D( map, vUv, 12.0 ).rgb, pmGw );\ndiffuseColor.rgb *= pmGc * clamp( 1.0 + 0.8 * ( pmGa - pmGb ) / pmGb + 0.35 * ( pmGb - pmGc ) / pmGc, 0.55, 1.4 );'); };
