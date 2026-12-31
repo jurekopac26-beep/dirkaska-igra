@@ -8,7 +8,7 @@ const BoksiPogled = (() => {
   const V = { k: 2.15, pitch: 0.90, yaw: 36, tin: 2.8, tout: 5.4 };
   // obrat [leže in na računalniku, pokonci], kjer bi streha boksov z običajnim obratom zakrila avto med postankom (izmerjeno na vseh progah z boksi, z odprtim in zaprtim menijem)
   const YAW = { buriram: [24, 36], lusail: [10, 36], montreal: [10, 10], rbring: [-5, 14], riohondo: [24, 36], sakhir: [20, 30] };
-  let yawT = null;
+  let yawT = null, hs = 0, lag = 0;   // (hs: smer pogleda, sledi smeri avta kot pri kameri za avtom, a počasneje; lag: zaostanek za njo)
   let w = 0, mine = false, on = false, box = null, tags = [], from = null;
   const ss = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -18,7 +18,7 @@ const BoksiPogled = (() => {
   function pose(P, al, u, side, panel, t) {
     const sw = (t || 0) * 0.35;
     const C = Render.cam, up = Render.camera.aspect < 1, L = (a, b) => a + (b - a) * u;
-    const x = P.px + (P.x - P.px) * al, z = P.pz + (P.z - P.pz) * al, h = P.ph + wrap(P.h - P.ph) * al, y = C.gy != null ? C.gy : (P.roadY || 0);
+    const x = P.px + (P.x - P.px) * al, z = P.pz + (P.z - P.pz) * al, h = P.ph + wrap(P.h - P.ph) * al + lag, y = C.gy != null ? C.gy : (P.roadY || 0);
     const D = (up ? 46 * 1.1 / 1.4 : 30) * C.userZoom * L(1, up ? 1 + (V.k - 1) * 0.6 : V.k), p0 = (up ? 0.98 : 0.9) * (1 - C.userTilt), p = L(p0, V.pitch + 0.02 * Math.cos(sw)), yaw = side * u * ((yawT ? yawT[up ? 1 : 0] : V.yaw) + 2.5 * Math.sin(sw)) * Math.PI / 180, fov = up ? 58 : 46;
     const a = h + yaw, f = [Math.cos(a), Math.sin(a)], a0 = up ? 13 : 8.5; let bk = C.userBack || 0;
     // (Položaj avta in polpriklopnik kot v chasePose: rep ostane v sliki)
@@ -38,15 +38,17 @@ const BoksiPogled = (() => {
   function before(race, dt, al, ok) {
     const P = race && race.player;
     const w0 = was; was = P ? { P, x: P.px + (P.x - P.px) * al, z: P.pz + (P.z - P.pz) * al } : null;
-    on = !!P && P.inPit && P.pitApT != null;
+    on = !!P && P.inPit && P.pitApT != null && !P.finished;
     if (!ok || !P || (!on && !(mine && w > 0.02))) { if (mine || w) off(); return; }
-    if (!mine) { const c = Render.camera.position, o = w0 && w0.P === P ? w0 : was; from = { x: c.x - o.x, y: c.y, z: c.z - o.z, t: 0 }; mine = true; w = 0; pan = 1; }
+    if (!mine) { const c = Render.camera.position, o = w0 && w0.P === P ? w0 : was; from = { x: c.x - o.x, y: c.y, z: c.z - o.z, t: 0 }; mine = true; w = 0; pan = 1; hs = Render.cam.hs; }
     // (do vrnitve avta; tudi, ko je avto zapeljal mimo boksa brez postanka, npr. dolg polpriklopnik)
     let left = 99; const bd = race._boxD(P), past = !P.pitDone && P.pitState === 'stop' && bd != null && race.track.boxX(P.q.s, bd) > 2;
     if (P.pitDone || past) { const e = race.pitETA(past ? Object.create(P, { pitDone: { value: true } }) : P); if (e) left = e.out; }
     from.t += dt; w = on ? Math.max(Math.min(1, from.t / V.tin, left / V.tout), w - dt * 1.25 / V.tout) : Math.max(0, w - dt / 1.5);   // (avtopilot končan predčasno, npr. cilj dirke v boksih: hitro nazaj, brez skoka; ocena časa do vrnitve lahko skoči, pogled ne)
     const onP = document.getElementById('h-stop').classList.contains('on') ? 1 : 0; pan += (onP - pan) * (1 - Math.exp(-dt * 2));
     yawT = YAW[race.track.def.id] || null;
+    // (avto, ki ga ob uvozu zasuče ob zid, pogleda ne potegne sunkovito za sabo: največ 0,6 rad/s; do vrnitve avta zaostanek izgine)
+    const h = P.ph + wrap(P.h - P.ph) * al, m = 0.6 * dt; hs += Math.max(-m, Math.min(m, wrap(h - hs) * (1 - Math.exp(-dt * 5)))); lag = wrap(hs - h) * (left < 99 || !on ? ss(w / 0.5) : 1);
     const side = race.track.def.pit[0] < 0 ? 1 : -1, s = pose(P, al, ss(w), side, pan, from.t);
     if (from.t < 1) {   // (brez skoka od tam, kjer je bila kamera; odmik od običajne kamere ob prevzemu, ne glede na klanec in zavoj)
       if (!from.d) { const b = pose(P, al, 0, side, 0); from.d = [from.x + was.x - b.px, from.y - b.py, from.z + was.z - b.pz]; }

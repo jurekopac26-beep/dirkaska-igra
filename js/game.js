@@ -6113,7 +6113,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
 
   function leaveRace() {   // the race (or its results) off the screen, the title demo back
-    Net.fixClock(false); endPodium();
+    Net.fixClock(false); endPodium(); BoksiPogled.off();
     paused = false; phase = 'none'; race = null; karV = null; bg = 'demo'; Comm.stop(); Sfx.setRunning(false); Sfx.silence(); Input.buzzOff();
     demoShow(); Render.resetCam(); setLights(0, false);
   }
@@ -6878,13 +6878,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       updateHUD(dt); hudCol(dt); Comm.update(); Sfx.setDuck(Comm.talking());   // (the commentator over the engines: the rest lowered under the voice)
       Sfx.update(race, race.player, null, inp.thr);
       const pr0 = PH.on ? performance.now() : 0;
-      BoksiPogled.before(race, dt, acc / STEP, phase === 'racing'); ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) }); BoksiPogled.after(race);
+      BoksiPogled.before(race, dt, acc / STEP, phase === 'racing' || phase === 'finish'); ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) }); BoksiPogled.after(race);
       if (PH.on) PH.r += performance.now() - pr0;
       adaptive(spare && vs.k > 1 ? Math.min(dt, vs.ms / 1000) : dt);   // (held back by the cap: as without it, see vs)
     } else {
       if (mp && mp.race) netFrame(true);
       hudCol(0); Sfx.setDuck(Comm.talking());
-      if (mp && mp.race) BoksiPogled.before(race, dt, 1, phase === 'racing');   // (online the race goes on behind the pause: the pit stop's view with it)
+      if (mp && mp.race) BoksiPogled.before(race, dt, 1, phase === 'racing' || phase === 'finish');   // (online the race goes on behind the pause: the pit stop's view with it)
       ghShow(1); Render.frame(0, 1, race.player, S.camera, { noFx: true }); BoksiPogled.after(race);
       if (screen === 'settings') updateTiltLive();
     }

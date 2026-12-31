@@ -44,7 +44,7 @@ const RUN = ([back]) => {
   Render.scene.visible = true; return { end: { phase: g.phase, finished: P.finished, lap: P.lap, s: P.q.s, d: P.q.d, sp: P.speed, inPit: P.inPit, want: P.pitWant, time: g.race.time, tA }, hid, L, tags, menu, bad: bad.slice(0, 6), nbad: bad.length };
 };
 const jobs = [];
-for (const j of [['sakhir', 844, 390], ['sakhir', 1600, 900], ['sakhir', 390, 844], ['spa', 844, 390], ['bathurst', 844, 390], ['buriram', 844, 390], ['rbring', 844, 390], ['montreal', 390, 844], ['sakhir', 844, 390, 'cisterna']]) if (!ONLY || ONLY.includes(j[0])) jobs.push(j);
+for (const j of [['sakhir', 844, 390], ['sakhir', 1600, 900], ['sakhir', 390, 844], ['spa', 844, 390], ['bathurst', 844, 390], ['buriram', 844, 390], ['rbring', 844, 390], ['riohondo', 844, 390], ['riohondo', 390, 844], ['aguascalientes', 844, 390], ['montreal', 390, 844], ['sakhir', 844, 390, 'cisterna']]) if (!ONLY || ONLY.includes(j[0])) jobs.push(j);
 const one = async ([track, w, h, car]) => {
   const nm = `${track} ${w}x${h}${car ? ' ' + car : ''}`, { page, errors, ctx } = await openGame(browser, `${srv.base}/index.html?proga=${track}&t=1&seme=${SEME}${car ? '&avto=' + car : ''}`, { rivals: 21, quality: 'low', fuel: 1, tyres: 1 }, { width: w, height: h }, { touch: w < 1000, seed: SEME });
   try {
@@ -53,12 +53,12 @@ const one = async ([track, w, h, car]) => {
     const r = await page.evaluate(RUN, [w < h ? 10 : 0]), a = r.L.findIndex(o => o.on), z = r.L.findLastIndex(o => o.on), S = r.L.slice(a, z + 1);
     ok(a >= 0 && S.length > 100 && z < r.L.length - 1, `${nm}: a whole stop, from the takeover to the hand-back`, { a, n: S.length, ...(a < 0 ? r.end : {}) }); if (a < 0) return;
     // the camera against the car, frame to frame (relative: the car's own way taken off)
-    let still = 0, jump = 0, jt = 0, turn = 0, tt = 0, tc = 0; const J = [];
+    let still = 0, was = false, jump = 0, jt = 0, turn = 0, tt = 0, tc = 0; const J = [];
     for (let i = Math.max(1, a); i < r.L.length; i++) { const p = r.L[i - 1], q = r.L[i], mv = Math.hypot(...q.p.map((x, k) => x - p.p[k])), rel = Math.hypot(q.p[0] - p.p[0] - q.c[0] + p.c[0], q.p[1] - p.p[1], q.p[2] - p.p[2] - q.c[1] + p.c[1]), an = Math.acos(Math.min(1, q.d[0] * p.d[0] + q.d[1] * p.d[1] + q.d[2] * p.d[2]));
-      if (i <= z && mv + an * 10 < 0.005) still++; J.push(rel); if (rel > jump) { jump = rel; jt = q.t; } if (an > turn) { turn = an; tt = q.t; tc = q.ch - p.ch; } }
+      const st = i <= z && mv + an * 10 < 0.005; if (st && was) still++; was = st; J.push(rel); if (rel > jump) { jump = rel; jt = q.t; } if (an > turn) { turn = an; tt = q.t; tc = q.ch - p.ch; } }
     const f = (x) => +x.toFixed(3);
     ok(Math.min(...S.map(o => o.vd)) >= 0, `${nm}: never looking back`, { min: f(Math.min(...S.map(o => o.vd))) });
-    ok(still === 0, `${nm}: never still`, { still, of: S.length });
+    ok(still === 0, `${nm}: never still (two frames of 0.05 s in a row; one is the sway turning round)`, { still, of: S.length });
     ok(jump < (car ? 4.5 : 2.5) && turn < 0.12, `${nm}: no jump (a frame of 0.05 s: under ${car ? 4.5 : 2.5} m against the car, under 0.12 rad), the hand-back too`, { jump: f(jump), at: f(jt), turn: f(turn), tt: f(tt), car: f(tc), end: f(Math.hypot(...r.L[z + 1].p.map((x, k) => x - r.L[z].p[k]))), hb: f(r.L[z].t) });
     // a hitch: one frame far quicker than both its neighbours (the time to the hand-back is an estimate and may step, the view not)
     // (a truck swings its whole length into the box, the view with it: 4.5 m, and no hitch)
@@ -96,14 +96,38 @@ if (!ONLY || ONLY.includes('sakhir')) {
       ok(m.l >= 0 && m.t >= 0 && m.r <= w && m.b <= h && !m.over && !m.cut.length && !m.low, `the menu at ${w}x${h}: whole in the picture, not over the map, no text cut, buttons 44 px or more`, m);
     }
     await page.setViewportSize({ width: 844, height: 390 });
-    for (const act of ['rp-here', 'restart', 'to-title']) {
-      await page.evaluate((k) => document.querySelector(`#s-pause [data-act="${k}"]`).click(), act); await page.waitForTimeout(300);
+    for (const act of ['rp-here', 'restart', 'to-title', 'to-online']) {   // (to-online: as when a race with a friend is left, leaveRace)
+      if (act === 'to-online') { await startTrack(page, 'sakhir'); const c = await into(); ok(c.on, 'another stop after to-title: the view on', c); }
+      await page.evaluate((k) => document.querySelector(`${k === 'to-online' ? '' : '#s-pause '}[data-act="${k}"]`).click(), act); await page.waitForTimeout(300);
       await page.evaluate(() => { const b = document.querySelector('#nk-vpr button[data-v="ne"]'); if (b) b.click(); }); await page.waitForFunction(() => !window.__shot, null, { timeout: 20000 }).catch(() => {});   // (keep the race's recording? no)
       const b = await left(); ok(!b.on && !b.names, `${act} in the middle of a stop: the view let go, no names left`, b);
       if (act === 'rp-here') await startTrack(page, 'sakhir');
-      if (act !== 'to-title') { const c = await into(); ok(c.on, `another stop after ${act}: the view on`, c); }
+      if (act === 'rp-here' || act === 'restart') { const c = await into(); ok(c.on, `another stop after ${act}: the view on`, c); }
     }
   } catch (e) { ok(false, 'leaving a stop', String(e).slice(0, 400)); } finally { ok(!errors.length, 'leaving a stop: no page errors', errors.slice(0, 3)); await ctx.close(); }
+}
+// the race over in the middle of a stop, in the game's own loop (not stepped: game.js says when the view may be on): eased back behind the car, no
+// jump (it was 56 m in one picture), and the view let go before the results
+if (!ONLY || ONLY.includes('sakhir')) {
+  const { page, errors, ctx } = await openGame(browser, `${srv.base}/index.html?proga=sakhir&t=1&seme=${SEME}`, { rivals: 5, quality: 'low', fuel: 1, tyres: 1 }, { width: 640, height: 360 }, { touch: true, seed: SEME });
+  try {
+    await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
+    const r = await page.evaluate(async () => {
+      const g = window.__game, P = g.race.player, Tk = g.race.track, C = Render.camera; g.pause(); Render.scene.visible = false;
+      for (let k = 0; k < 400 && g.phase !== 'racing'; k++) g.sim(0.1, true);
+      for (let k = 0; k < 40000 && !(P.inPit && P.pitApT != null); k++) { if (!P.inPit && !Tk.pitAt(P.q.s) && !P.pitWant) P.pitWant = true; g.sim(1 / 60, true); }
+      document.querySelector('#s-pause [data-act="resume"]').click();
+      const L = []; let t = 0, tF = null;   // (t: on the race's clock, a slow machine's pictures are far apart on the real one)
+      await new Promise(res => { const f = () => { t++; const p = C.position; L.push({ f: g.phase, t: g.race.time, p: [p.x - P.x, p.y, p.z - P.z], shot: !!Render.cam.shot });
+        if (tF == null && g.race.time - P.pitApT > 5) { tF = g.race.time; P.finished = true; P.finishPos = 3; P.finishTime = g.race.time; }
+        const more = tF == null || g.phase === 'racing' || (g.phase === 'finish' && Render.cam.shot);
+        if (more && t < 20000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+      return L; });
+    const F = r.findIndex(o => o.f === 'finish'); let jump = 0, back = 0;
+    for (let i = Math.max(1, F); F > 0 && i < r.length; i++) { const d = Math.hypot(...r[i].p.map((x, k) => x - r[i - 1].p[k])); if (d > jump) jump = d; back += d; }
+    ok(F > 0 && r[F - 1].shot, 'sakhir, the race over in the middle of a stop: the view on till then', { F, n: r.length });
+    ok(F > 0 && r[r.length - 1].f === 'finish' && !r[r.length - 1].shot && jump < 0.25 * back, 'sakhir, the race over in the middle of a stop: eased back behind the car, no jump, let go before the results', { jump: +jump.toFixed(2), of: +back.toFixed(1), pictures: r.length - F });
+  } catch (e) { ok(false, 'the race over in the middle of a stop', String(e).slice(0, 400)); } finally { await ctx.close(); }
 }
 await browser.close(); await srv.close();
 T.done();
