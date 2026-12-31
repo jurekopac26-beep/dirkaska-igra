@@ -1,7 +1,8 @@
 // Kanaba, Uganda: what still stops a car beside the road without an invisible fence (def.unfenced and def.rock in js/tracks/kanaba.js; Track.rock
 // and Race._offRoad in js/core.js; the user's decision of 31. 12. 2026: no invisible fence where there is none in reality, a car too far off the
 // road is put back on it, as in Isuna: tools/isuna-ovire.mjs). Only what is drawn holds a car:
-//   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br), all of them, however far from the road;
+//   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br), all of them, however far from the road, and
+//     from the other leg under the hairpin the upper leg's rail too;
 //   - the faces of the cuts (js/world-kanaba-obcestje.js cutPlan: bare earth 0.8-2.2 m high), where a face reaches 0.7 m over the road;
 //   - the walls of the houses, the kiosks of the village and the railing at the far edge of the viewpoint.
 // The faces, the houses, the kiosks and the viewpoint exist only in the drawn world: --zmeri reads them from the game into
@@ -55,6 +56,15 @@ const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr]
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP, i = Math.min(T.N - 1, Math.round(s / T.ds)); if (kind[k] && kind[k][i] === 0) R[k][j] = bar(k, s); }
 const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (!cap || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
 ease(R[0], 1, 1); ease(R[1], 1, 2);
+// a rail of another leg of the road, met straight out from this one: under the hairpin a car off the lower leg would come up behind the upper leg's
+// rail from below, as its nearest road is still the lower one (K1782; only as far out as a car gets in def.unfenced's 0.3 s)
+{ const FAR = T.w + 21.5, P = [0, 1].map(k => { const sd = k ? 1 : -1, B = k ? T.br : T.bl; return (i) => [T.px[i] + sd * T.nx[i] * B[i], T.pz[i] + sd * T.nz[i] * B[i]]; }), seg = [];
+  for (const k of [0, 1]) for (let i = 0; i < T.N - 1; i++) if (kind[k] && kind[k][i] === 0 && kind[k][i + 1] === 0) seg.push([...P[k](i), ...P[k](i + 1), i * T.ds]);
+  for (const k of [0, 1]) { const X = new Float64Array(n).fill(INF);
+    for (let j = 0; j < n; j++) { const s = j * STEP, sd = k ? 1 : -1, px = at(T.px, s), pz = at(T.pz, s), nx = at(T.nx, s) * sd, nz = at(T.nz, s) * sd;
+      for (const [ax, az, bx, bz, s1] of seg) { if (Math.abs(s1 - s) < 40) continue; const ex = bx - ax, ez = bz - az, D = nx * ez - nz * ex; if (Math.abs(D) < 1e-9) continue;
+        const wx = ax - px, wz = az - pz, o = (wx * ez - wz * ex) / D, u = (wx * nz - wz * nx) / D; if (o > T.w && o < FAR && u >= 0 && u <= 1) X[j] = Math.min(X[j], o); } }
+    for (let j = 0; j < n; j++) R[k][j] = Math.min(R[k][j], X[j]); } }
 // the cuts, the houses, the kiosks and the viewpoint's railing: the nearest of them on the line across the road
 const H = [0, 1].map(() => new Float64Array(n).fill(INF)), box = [];
 for (const [x, z, L, W, ang] of D.hise) box.push([x, z, Math.cos(ang), Math.sin(ang), L / 2 + 0.2, W / 2 + 0.2]);

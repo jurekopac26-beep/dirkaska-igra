@@ -104,7 +104,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
-      bkRun: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45, bkMore: [[4255, 4345, 0.3]], railMore: [[4300, 4322, -1]], railLess: [[4325, 4345, -1]],   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
+      bkRun: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45, bkMore: [[4255, 4345, 0.3]], railMore: [[4300, 4322, -1]], railLess: [[2379, 2396, 1], [4325, 4345, -1]],   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown

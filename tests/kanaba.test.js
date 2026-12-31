@@ -207,6 +207,12 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   const iE = T.idx(T.startS + 4300); let fold = 0, end = iE; for (; T.ogl[end + 1] === 0; end++) { const L = (i) => [T.px[i] - T.nx[i] * T.bl[i], T.pz[i] - T.nz[i] * T.bl[i]], a = L(end), b = L(end + 1); if ((b[0] - a[0]) * T.tx[end] + (b[1] - a[1]) * T.tz[end] <= 0) fold++; }
   const hook = [4285, 4290, 4295, 4300, 4305, 4310].flatMap(m => [[8, 0.1], [14, 0.1], [14, 0.35], [20, 0.35], [28, 0.35], [20, 0.7]].map(([v, a]) => go(m, -1, v, a))), caught = hook.filter(x => x.past > 0.95);
   check('the rail into the hairpin at 4330 m ends without a hook: its line never turns back, no car behind it, the cars held up to its end', !fold && !caught.length && T.ogl[iE] === 0 && end * T.ds - T.startS > 4315 && hook.filter(x => x.wall).length >= 30, `to ${(end * T.ds - T.startS).toFixed(0)} m, ${fold} samples turned back, ${hook.filter(x => x.wall).length} of ${hook.length} held${caught.map(x => `, ${nm(x)} ${x.past.toFixed(1)} m behind`).join('')}`);
+  // the same on the right inside the bend at 2380 m: the rail ends there before its line folds back (K1782)
+  const iR = T.idx(T.startS + 2360); let eR = iR, fR = 0; for (; T.ogr[eR + 1] === 0; eR++) { const R = (i) => [T.px[i] + T.nx[i] * T.br[i], T.pz[i] + T.nz[i] * T.br[i]], a = R(eR), b = R(eR + 1); if ((b[0] - a[0]) * T.tx[eR] + (b[1] - a[1]) * T.tz[eR] <= 0) fR++; }
+  check('the right rail into the bend at 2380 m ends without a hook', T.ogr[iR] === 0 && !fR && eR * T.ds - T.startS > 2370, `to ${(eR * T.ds - T.startS).toFixed(0)} m, ${fR} samples turned back`);
+  // off the lower leg at speed, up between the legs: held under the upper leg's rail, never behind it (K1782)
+  const under = [4440, 4455, 4470, 4540, 4560].flatMap(m => [[26, 1.2], [34, 0.8], [34, 1.2]].map(([v, a]) => go(m, -1, v, a))), over = under.filter(x => x.past > 0.95 || !(x.wall || x.put));
+  check('off the lower leg under the hairpin: never up behind the rail of the upper leg', !over.length && under.every(x => T.rock[0][T.idx(T.startS + x.m)] > 0) && under.some(x => x.wall), `${under.filter(x => x.wall).length} of ${under.length} held by it, ${under.filter(x => x.put).length} put back${over.map(x => `, ${nm(x)} ${x.past.toFixed(1)} m past`).join('')}`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/kanaba-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows what is drawn (tools/kanaba-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
