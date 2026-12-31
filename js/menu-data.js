@@ -715,7 +715,11 @@ window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test ? 'test'
 window.MENU.PROSTE = ['chapman', 'monaco', 'pikes', 'zurich', 'koror', 'tapini', 'spa', 'mapileng'];
 window.MENU.RAZ_KEY = 'rra-razlicica';
 window.MENU.razlicica = () => { try { return localStorage.getItem(MENU.RAZ_KEY) === 'free' ? 'free' : 'full'; } catch (_) { return 'full'; } };
-window.MENU.vRazlicici = (d, r) => (r || MENU.razlicica()) !== 'free' || MENU.PROSTE.includes(d.variantOf || d.id);
+window.MENU.prosta = (d) => MENU.PROSTE.includes(d.variantOf || d.id);
+window.MENU.vRazlicici = (d, r) => (r || MENU.razlicica()) !== 'free' || MENU.prosta(d);
+// the order wherever a track is chosen (the user, 31. 12. 2026): the free tracks first, then the others, in both editions; for a sort of
+// track defs, 0 within a part (each keeps the list's own order)
+window.MENU.prosteNaprej = (a, b) => MENU.prosta(b) - MENU.prosta(a);
 // a track the open edition only shows (the user, 31. 12. 2026: the free one's menu has every track, with its pictures and flyover; those
 // outside its own are locked, not driven); the school's own drive (hidden) is not one
 window.MENU.zaklenjena = (d) => !!d && !d.hidden && !MENU.vRazlicici(d);
