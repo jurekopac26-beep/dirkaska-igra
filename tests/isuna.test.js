@@ -36,8 +36,10 @@ const G = goreTrack('isuna', { km: [3, 4.2], valley: true });
       if (a) P.inSteer = 0; else if (q.k === k) { const c = T.stubPt(k, Math.min(St.Lend, q.st + 7), {}), e = Math.atan2(c.z - P.z, c.x - P.x) - P.h; P.inSteer = Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(e), Math.cos(e)))); }
       r.step(DT); if (!P.offN) { wall = Math.max(wall, P.hitWall || 0); if (P.q.k === k) far = Math.max(far, P.q.st); } }
     Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {}); return { wall, far, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99 }; };
-  const ends = T.stubs.flatMap(St => [6, 15, 25].map(v => side(St, St.L - 22, 0, v)));
-  check('the rail or gate across a side road\'s end holds a car at any speed', ends.length === 12 && ends.every(x => x.wall > 0 && !x.put && x.far < 90), ends.map(x => x.far.toFixed(0)).join(' '));
+  const ends = T.stubs.filter(St => St.end !== 2).flatMap(St => [6, 15, 25].map(v => side(St, St.L - 22, 0, v)));
+  check('the rail or gate across a side road\'s end holds a car at any speed', ends.length === 9 && ends.every(x => x.wall > 0 && !x.put && x.far < 90), ends.map(x => x.far.toFixed(0)).join(' '));
+  const open = T.stubs.filter(St => St.end === 2).flatMap(St => [6, 15, 25].map(v => side(St, St.L - 22, 0, v)));
+  check('no invisible wall where a side road just stops (nothing drawn across it): a car goes on and is put back on the road', open.length === 3 && open.every(x => !x.wall && x.put === 1 && x.on), open.map(x => `${x.wall ? 'WALL' : 'free'} ${x.put}`).join(', '));
   const over = T.stubs.filter(St => St.tF < St.L).flatMap(St => [0.9, -0.9].map(a => side(St, St.tF + 8, a, 12)));
   check('no invisible fence beside a side road: over its edge a car goes on and is put back on the road', over.length === 4 && over.every(x => !x.wall && x.put === 1 && x.on), over.map(x => `${x.wall ? 'WALL' : 'free'} ${x.put}`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/isuna-ovire.mjs'), '--check'], { encoding: 'utf8' });

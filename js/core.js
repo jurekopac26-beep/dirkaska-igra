@@ -914,7 +914,7 @@ const Core = (function () {
     // gate), 0 where nothing holds it: before it, beside it, or over a metre behind it (come there over the open ground). n: the way back
     stubStop(q, n) {
       const S = this.stubs[q.k], pe = q.st - (S.L - 0.5); n[0] = -q.kx; n[1] = -q.kz;
-      return pe > 0 && pe < 1 && Math.abs(q.u) <= S.hw + S.lim ? pe : 0;
+      return S.end !== 2 && pe > 0 && pe < 1 && Math.abs(q.u) <= S.hw + S.lim ? pe : 0;
     }
     // the shared limit (the props, the loose parts, the knocked vehicles, people): how far a point (radius r; negative: that far past) of a
     // query result is past the road's barriers, or out of the side road it is in (inside either: <= 0); n: the way back
