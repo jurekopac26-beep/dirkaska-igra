@@ -193,6 +193,19 @@ const lines = (r) => r.stdout.trim().split('\n').filter(Boolean);
     seznam.sort().join() === want.slice().sort().join() && !slabo.length && /mojDel\(all, \+DEL\)/.test(telo), `${seznam.length} files${slabo.length ? ', not right: ' + slabo.join(', ') : ''}`);
 }
 
+// 5e. the plants' species in parts the same way, in the node suite (tests/lib/vrste-deli.js; vrste.test.js, vrste-2.test.js …: a part each, VRSTE_DEL)
+{
+  const { DELI, mojDel } = require('./lib/vrste-deli.js'), C = require('./lib/core.js').loadCore(), P = (C.Core || C).TRACKS.filter(d => !d.test && !d.hidden).map(d => d.id);
+  const v = Array.from({ length: DELI }, (e, i) => mojDel(P, i + 1)), del = v.flat(), krat = P.filter(id => del.filter(q => q === id).length !== 1);
+  check(`the plants' species in ${DELI} parts: every real track (${P.length}) in exactly one, none empty`, P.length > 50 && !krat.length && del.length === P.length && v.every(l => l.length),
+    krat.length ? 'not in one part: ' + krat.join(', ') : v.map(l => l.length).join(' + '));
+  const want = v.map((l, i) => `vrste${i ? '-' + (i + 1) : ''}.test.js`), beri = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8'), run_ = (f) => (beri(f).match(/^\/\/ @run .*$/gm) || []).join();
+  const seznam = lines(run('node', '--list')).filter(f => /^vrste(-\d+)?\.test\.js$/.test(f)), slabo = want.filter((f, i) => !fs.existsSync(path.join(__dirname, f)) || run_(f) !== run_(want[0])
+    || (i && !new RegExp(`^process\\.env\\.VRSTE_DEL = '${i + 1}';\\nrequire\\('\\./vrste\\.test\\.js'\\);`, 'm').test(beri(f))));
+  check('the plants\' species\' parts: each a file of its own in the node suite that runs its part (VRSTE_DEL), related to the same files, none missing or too many; the test takes its tracks from mojDel',
+    seznam.sort().join() === want.slice().sort().join() && !slabo.length && /mojDel\(vse, \+DEL\)/.test(beri(want[0])), `${seznam.length} files${slabo.length ? ', not right: ' + slabo.join(', ') : ''}`);
+}
+
 // 6. --quiet: a passing test prints only its one progress line (OK [n/N] name (s)), the summary how many passed
 {
   const r = run('--related', '--files', 'tools/stamp.js', '--quiet'), out = r.stdout;

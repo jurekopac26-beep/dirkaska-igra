@@ -41,7 +41,7 @@
      have one to three such chunks, the rest none.
    The uniforms are set for the drawing of the race's scene (box) and 0 again after it (off).
    Render.ext.senca: { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on(def, tier), fit(tier, def), calm(def),
-   plants(world, def, tier), box(sc, def, tier, lite), off(), debug } (js/render.js buildWorldSteps: plants; fitShadow: fit, calm, box; frame: off)
+   plants(world, def, tier), leaves(sh, lf), box(sc, def, tier, lite), off(), debug } (js/render.js buildWorldSteps: plants; fitShadow: fit, calm, box; frame: off)
    ========================================================================= */
 (function () {
   'use strict';
@@ -132,20 +132,24 @@
     const D = new Uint8Array(N * N); Array.from(V.keys()).sort((p, q) => V[p] - V[q]).forEach((p, k) => { D[p] = Math.round(k / (N * N - 1) * 255); });
     const t = new THREE.DataTexture(D, N, N, THREE.LuminanceFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
   }
+  // the picture and its numbers for a depth material's shader, and the holes in its fragment part (the vertex part fills vLf: here, and in js/world-vrste.js for the crown's silhouette; lf: how the fragment part reads it)
+  function leaves(sh, lf) {
+    if (!leaf.value) World.api.ownRnd(() => { leaf.value = leafTex(); });
+    sh.uniforms.uLeaf = leaf; sh.uniforms.uHoles = holes;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf; uniform vec4 uHoles; varying vec4 vLf;').replace('#include <logdepthbuf_fragment>', ['#include <logdepthbuf_fragment>', 'vec4 lf = ' + (lf || 'vLf') + ';',
+      'if ( uHoles.z > 0.0 && lf.z > uHoles.w && texture2D( uLeaf, lf.xy ).r > 1.0 - mix( uHoles.z, uHoles.y, smoothstep( 0.0, 0.65, lf.w ) ) ) discard;'].join('\n'));
+  }
   function leafDepth() {
-    leaf.value = leafTex();
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     m.customProgramCacheKey = () => 'senca-leaf';
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uLeaf = leaf; sh.uniforms.uHoles = holes;
+      leaves(sh);
       // (vLf: the place in the picture, across the light's rays from the plant's foot; the distance from the trunk's middle, m; how squarely the crown's side faces the sun, 0 at its rim)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 uHoles; varying vec4 vLf;').replace('#include <project_vertex>', ['#include <project_vertex>',
         'vLf = vec4( 0.0 );', '#ifdef USE_INSTANCING',
         'vec4 lo = modelViewMatrix * vec4( instanceMatrix[ 3 ].xyz, 1.0 ); vec3 ln = mat3( modelViewMatrix ) * mat3( instanceMatrix ) * normal;',
         'vLf = vec4( ( mvPosition.xy - lo.xy ) * uHoles.x + fract( instanceMatrix[ 3 ].xz * 0.37 ), length( transformed.xz ) * length( instanceMatrix[ 0 ].xyz ), dot( ln, ln ) > 1e-8 ? abs( normalize( ln ).z ) : 1.0 );',
         '#endif'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLeaf; uniform vec4 uHoles; varying vec4 vLf;').replace('#include <logdepthbuf_fragment>',
-        '#include <logdepthbuf_fragment>\nif ( uHoles.z > 0.0 && vLf.z > uHoles.w && texture2D( uLeaf, vLf.xy ).r > 1.0 - mix( uHoles.z, uHoles.y, smoothstep( 0.0, 0.65, vLf.w ) ) ) discard;');
     };
     return m;
   }
@@ -207,5 +211,5 @@
   // the race's scene is drawn: the garage, the showroom and the cars' pictures get their shadows as before
   function off() { soft.value = 0; uniform.value.set(0, 0); gone(); }
 
-  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on, fit, calm, plants, box, off, debug };
+  Render.ext.senca = { ROB, FIT, ROB_M, FIT_M, KEEP, TREE, NEAR, LEAF, uniform, soft, holes, on, fit, calm, plants, leaves, box, off, debug };
 })();

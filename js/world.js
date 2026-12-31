@@ -201,7 +201,7 @@ const World = (function () {
   }
   class Chunks {
     constructor(size, uv) { this.size = size; this.map = new Map(); this.uv = !!uv; }
-    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); this.map.set(k, g); } return g; }
+    get(x, z) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size); let g = this.map.get(k); if (!g) { g = new GB(this.uv); g.tla = true; this.map.set(k, g); } return g; }
     addTo(group, mat, cast, recv) { for (const g of this.map.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.castShadow = cast; m.receiveShadow = recv; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); } }
   }
 
@@ -428,6 +428,7 @@ const World = (function () {
     }
   }
   function cone(g, cx, cy, cz, r, h, sides, col, colTip, rot) {
+    if (g.tla && sides > 4 && sides < 8 && World.vrste && World.vrste.stozec(cx, cy, cz, r, h, sides, col, rot)) return;   // (a low green or straw cone in the ground's chunks = a tuft of grass or a low shrub)
     const apex = [cx, cy + h, cz], inn = [cx, cy + h * 0.3, cz], L = Math.hypot(r, h) || 1, ny = r / L, nh = h / L;
     for (let i = 0; i < sides; i++) {
       const a0 = rot + i / sides * TAU, a1 = rot + (i + 1) / sides * TAU;
@@ -472,6 +473,7 @@ const World = (function () {
   const ICO_F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
   function ico(g, cx, cy, cz, r, sy, col, r_, jit) {
     const vs = ICO_V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; });
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (a green ball in the ground's chunks = a leafy shrub: js/world-vrste.js; the same draws)
     const inn = [cx, cy, cz];
     if (ROCK_SMOOTH) {   // soft, rounded shading (bushes and small stones on the forest circuit)
       const sc = (p) => { const k = 0.82 + 0.3 * ((p[1] - cy) / (r * sy) * 0.5 + 0.5); return [col[0] * k, col[1] * k, col[2] * k]; };
@@ -493,6 +495,7 @@ const World = (function () {
   const ICO0 = { V: ICO_V, F: ICO_F };
   function puff(g, cx, cy, cz, r, sy, col, r_, jit, lo, hi, fine) {   // soft round clump of foliage (icosphere, smooth normals; fine: subdivided once): dark underneath, warm and sunlit on top
     const M = fine ? ICO1 : ICO0, V = M.V.map(v => { const k = 1 + (r_() - 0.5) * jit; return [cx + v[0] * r * k, cy + v[1] * r * sy * k, cz + v[2] * r * k]; }), inn = [cx, cy, cz];
+    if (g.tla && World.vrste && World.vrste.krogla(cx, cy, cz, r, sy, col)) return;   // (as in ico)
     const sc = (p, v) => { const t = v[1] * 0.5 + 0.5, k = lo + (hi - lo) * t * t; return [col[0] * k * (1 + 0.1 * t), col[1] * k, col[2] * k * (1 - 0.18 * t)]; };
     const nn = (v) => { const x = v[0], y = v[1] / sy + 0.25, z = v[2], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };   // (normals tipped up a little: the sun reaches over the top)
     const C = M.V.map((v, k) => sc(V[k], v)), Nn = M.V.map(nn);
@@ -3054,7 +3057,7 @@ const World = (function () {
           else if (bales.some(b => (b[0] - x) ** 2 + (b[1] - z) ** 2 < 2.6 * 2.6)) continue;   // (room for the bales)
           else if (d < w + T.curbW + 2.2) prop('cone', x, z, yaw); else prop('tstack', x, z, yaw, KMP ? 3 : k < 0.5 ? (ITA ? 4 : 1) : ITA ? 2 : 0); } }
       // ---- little ferns and star-shaped plants dotted over the grass near the circuit ----
-      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1);
+      { const fern = (g, x, z, sz) => { const y = gH(x, z) + 0.02, n = 5, a0 = R() * TAU, col = vary([0.27, 0.47, 0.25], R, 0.1); if (World.podrast && World.podrast.sop(0, x, y, z, sz * 0.6, sz * 0.5, col, a0)) return;
           for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, ex = x + Math.cos(a) * sz, ez = z + Math.sin(a) * sz, px2 = -Math.sin(a) * sz * 0.28, pz2 = Math.cos(a) * sz * 0.28;
             g.triO([x + px2, y, z + pz2], [ex, y + sz * 0.45, ez], [x - px2, y, z - pz2], col, [x, y - 1, z]); } };
         for (let k = 0; k < 420; k++) { const i = Math.floor(R() * N), side = R() < 0.5 ? -1 : 1, bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 1.5 + R() * 16), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -3918,7 +3921,8 @@ const World = (function () {
     const m = new THREE.Mesh(g, mat); m.name = 'worn'; m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; o.root.add(m);
   }
   let tuftGeoC = null;
-  function tuftGeo(flower) {   // (1 m wide, 1 m tall, scaled per instance) a clump of longer grass: a low mound with broad blades leaning out round it
+  const tuftGeo = (flower) => { const g = tuftGeo0(flower); return (flower && World.podrast && World.podrast.cvetje(true)) || g; };   // (js/world-podrast.js: small flowers for the big heads)
+  function tuftGeo0(flower) {   // (1 m wide, 1 m tall, scaled per instance) a clump of longer grass: a low mound with broad blades leaning out round it
     // (from above a rosette, not a few lines), its colours shades of the lawn under it (the instance colour: the lawn's own); or a few
     // wild flowers: green stems with white, yellow and violet heads (their own colours)
     if (!tuftGeoC) tuftGeoC = [];
@@ -3946,6 +3950,7 @@ const World = (function () {
     for (let q = 0; q < P.length / 3; q++) N.push(0, 1, 0);   // (lit like the ground under them; the seasons paint them as ground, not leaves)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.computeBoundingSphere();
+    if (!flower) g.sop = 0.5;   // (js/world-podrast.js: on the live tracks a group of small grass clumps grows there instead)
     return (tuftGeoC[+flower] = g);
   }
   function texAvg(t) {   // the average colour of a grass picture, 0..1: as its maker measured it (t.avgCol; reading a canvas back would stall the build)
@@ -4382,7 +4387,7 @@ const World = (function () {
     o.yard = Y.length;
   }
   function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
-     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
+     o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
   function crowdPoints(o, tex) {
@@ -4722,8 +4727,10 @@ const World = (function () {
     return (g.userData.treeH = gg > r * 1.08 && gg > b * 1.08 ? y1 - y0 : 0); };   // (its height if it is green: a tree's crown, a bush; else 0)
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
-      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; }
+      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
     add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
+      if (this.sop && World.podrast && World.podrast.sop(this.sopV, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
+      if (this.listi) World.podrast.sop(0, x, y + 0.03, z, 0.62 * sxz, sy, this.listi, rot);   // (the flowers stand in a clump of grass)
       const f = this.tf, tall = this.th && this.th * sy >= THIN.h;
       if (!keep && (tall || f)) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
         if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
@@ -4736,27 +4743,28 @@ const World = (function () {
       for (let k = 0; k < pa.length; k += 3) { rh = Math.max(rh, Math.hypot(pa[k], pa[k + 2])); by0 = Math.min(by0, pa[k + 1]); by1 = Math.max(by1, pa[k + 1]); }
       const ext = [rh + 0.16 * Math.max(by0 * by0, by1 * by1), by0, by1];
       const force = !!loAll && LOD.tier > 0;   // (made under World's own numbers above NIZKA: a seeded race draws the names it drew without them)
-      const lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
-      const own = !!(lo && (lo.userData.own || force));   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
+      const V = World.vrste ? World.vrste.za(this) : null, B = V ? V.geo : this.base;   // (js/world-vrste.js: the plant's true species, a picture far off and its shape near the camera; its shadow is the crown's silhouette turned to the sun, V.senca)
+      let lo = cast && (LOD.tier === 0 || force) && !this.mat.alphaTest && !this.mat.transparent ? (force ? ownRnd(() => shadowLo(this.base)) : shadowLo(this.base)) : null;
+      let own = !!(lo && (lo.userData.own || force)); const dv = !!V && !!cast && !lo; if (dv) { lo = this.base; own = true; }   // (a tree's shadow copy of its own: its chunks' copies under World's own numbers, treeShadow)
       if (this.gone) for (const k of this.gone) if (!this.map.has(k)) for (let u = 0; u < (lo && !own ? 4 : 2); u++) THREE.MathUtils.generateUUID();   // (a chunk thinned to nothing: its geometry's and mesh's names, NIZKA's shadow copy's)
       for (const L of this.map.values()) {
         const cnt = L.length / 9; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, smax = 0;
         for (let k = 0; k < L.length; k += 9) { cx += L[k]; cz += L[k + 2]; y0 = Math.min(y0, L[k + 1]); y1 = Math.max(y1, L[k + 1]); smax = Math.max(smax, L[k + 4], L[k + 5]); }
         cx /= cnt; cz /= cnt;
-        const g = new THREE.BufferGeometry(); for (const a in this.base.attributes) g.setAttribute(a, this.base.attributes[a]); if (this.base.index) g.setIndex(this.base.index);
+        const g = new THREE.BufferGeometry(); for (const a in B.attributes) g.setAttribute(a, B.attributes[a]); if (B.index) g.setIndex(B.index);
         let r = 0; for (let k = 0; k < L.length; k += 9) r = Math.max(r, Math.hypot(L[k] - cx, L[k + 2] - cz));
         const ym = (y0 + y1) / 2; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, ym + bs.center.y * smax, 0), Math.hypot(r + bs.radius * smax, (y1 - y0) / 2 + bs.radius * smax));
-        const im = new THREE.InstancedMesh(g, this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
+        const im = new THREE.InstancedMesh(g, V ? V.mat : this.mat, cnt); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = !!cast; im.receiveShadow = true;   // (r128 turns culling off for instanced meshes)
         for (let k = 0, t = 0; k < L.length; k += 9, t++) {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
         im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
-        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt;   // vegetation/rocks: distance-cullable on the lower tiers
+        group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
-          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere;
+          const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
           const sm = own ? ownRnd(() => new THREE.InstancedMesh(sg, shloMatOwn(), cnt)) : new THREE.InstancedMesh(sg, shloMat(), cnt); sm.instanceMatrix = im.instanceMatrix; sm.position.copy(im.position); sm.updateMatrix(); sm.matrixAutoUpdate = false;
-          sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; group.add(sm); SHLO.push([sm, im]);
+          sm.frustumCulled = true; sm.castShadow = true; sm.receiveShadow = false; sm.visible = false; im.castShadow = false; if (V) V.senca(sm); group.add(sm); SHLO.push([sm, im]);
         }
         if (this.th) { im.userData.th = this.th; im.userData.tb = this.base; }   // (a green plant: its height and its shape, for its shadow: js/render-senca.js)
       }
