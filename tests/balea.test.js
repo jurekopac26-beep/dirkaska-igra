@@ -195,5 +195,33 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('look: the ground does not read the shared grit under its picture', low.grit === 0 && mid.grit === 0 && high.grit === 0, `meshes that read it: NIZKA ${low.grit}, SREDNJA ${mid.grit}, VISOKA ${high.grit}`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar and
+// Isuna); what is drawn still holds a car: the steel rails, the bridges' railings, the buildings, the hill (def.rock, tools/balea-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, turn = 0.6, steps = 480) => {   // off the road at 18 m/s for up to 4 s (steps of 1/120 s): how far out, the hit, put back or not, over an edge or not, and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, 18); let out = -1e9, wall = 0, fall = false;
+    for (let k = 0; k < steps && !P.offN && !fall; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; fall = !!P.fall; if (!P.offN) out = Math.max(out, side * P.q.d - T.w); }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[100, 1], [150, -1], [480, 1], [1780, 1], [1920, 1], [2920, -1], [3050, -1], [3270, -1], [3830, 1], [4040, 1], [4550, -1], [4800, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall and no fall; put back on the road, along it, undamaged', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put ? '' : ' NOT PUT BACK'}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1920, 4040].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[480, -1], [800, 1], [1200, -1], [1500, 1], [1800, -1], [2436, -1], [3000, 1], [4200, -1], [4450, 1], [1250, 1], [2270, 1], [4130, 1], [2380, 1], [3630, -1]].map(([m, sd]) => go(m, sd, 0.9, 180));
+  check('what is drawn holds a car: the steel rails, the bridges\' railings, the hill', held.every(x => x.wall > 0 && !x.put && !x.fall), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? '' : ' NO WALL'}${x.put ? ' put back' : ''}`).join(', '));
+  const fallN = T.fallAt[0].reduce((a, b) => a + b, 0) + T.fallAt[1].reduce((a, b) => a + b, 0), open = def.bridges.filter(([a, b]) => { for (let m = a; m <= b; m++) { const i = T.idx(T.startS + m); if (!(T.rock[0][i] > 0 && T.rock[1][i] > 0)) return true; } return false; });
+  check('the bridges have railings on both sides, nowhere an edge to fall over', !fallN && !open.length, `${def.bridges.length} bridges, ${open.length} open, ${fallN} places to fall`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/balea-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the rails, the bridges, the buildings and the hill (tools/balea-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
