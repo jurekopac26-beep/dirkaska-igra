@@ -189,7 +189,7 @@ const Garage3D = (function () {
   }
   function aheadTake(spec) { const k = aheadKey(spec), i = AHEAD.L.findIndex(e => e.key === k); if (i < 0) { AHEAD.miss++; return null; } AHEAD.hit++; return AHEAD.L.splice(i, 1)[0].cv; }
   // (the car tapped is just being built beforehand: that work goes on as the tap's own (rank 0), not thrown away and begun anew)
-  function aheadGo(spec) { const j = AHEAD.job; if (!j || AHEAD.key !== aheadKey(spec)) return null; AHEAD.job = null; j.rank = 0; return j; }
+  function aheadGo(spec) { const j = AHEAD.job; if (!j || AHEAD.key !== aheadKey(spec)) return null; AHEAD.job = null; j.rank = 0; if (held()) j.run(); return j; }
   // one show at a time: a change asked for while another plays waits for it
   let queue = Promise.resolve(), busy = 0;
   const showRate = () => Math.max(speed, busy > 1 ? 1.8 : 1) * fast;   // (how much faster than real time the shows run now: a tap, a show waiting, the tests' fast; a sound timed in real seconds is divided by it)
@@ -9981,7 +9981,7 @@ const Garage3D = (function () {
     front(o) { if (o.cars) { FRONT.cars = o.cars.slice(); FRONT.names = o.cars.map(c => c ? c.M.name : ''); } if (o.lit != null) FRONT.lit = o.lit; if (o.lock) FRONT.lock = o.lock.slice(); if (o.price) FRONT.price = o.price.slice(); frontTex(); frontLamps(); },
     set fast(k) { fast = k > 0 ? k : 1; },
     get busy() { return busy > 0; }, get ring() { return { rails: !!(FX.rails && FX.rails.visible), arms: !!(FX.arms && FX.arms.mesh && FX.arms.mesh.visible), glass: !!(CH.glass && CH.glass.visible) }; }, get showTime() { return showT; },   // (the shows' clock, as fast as they run: the page's bar of steps)
-    ahead, warm, get warmLeft() { return OGR.L.length + (OGR.job ? 1 : 0); }, get aheadState() { return { ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
+    ahead, warm, get warmLeft() { return OGR.L.length + (OGR.job ? 1 : 0); }, get aheadState() { return { job: !!AHEAD.job, ready: AHEAD.L.map(e => e.cv.M.id), hit: AHEAD.hit, miss: AHEAD.miss }; },
     partThumb, partThumbG, thumbG, work, texG, get atOnce() { return WK.sync; }, carCanvas: thumbCanvas, carCanvasG: thumbCanvasG, carKey,
     get thumbed() { return THB.at === THB.n; },   // (a car's picture drawn this frame already)
     // (P864, 17. 12.: uporabnik »če na hitro menjam avte, garaža šteka«: a swap waiting or a tap in the last 0.4 s:
