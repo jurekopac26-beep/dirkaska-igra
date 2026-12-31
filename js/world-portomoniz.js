@@ -921,10 +921,25 @@
       for (let a = 0; a < Q.length; a++) {
         if (!Q[a]) continue; let b = a, L = 0;
         while (b + 1 < Q.length && Q[b + 1]) { const A = Q[b], B = Q[b + 1], mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2; if (A.ux * B.ux + A.uz * B.uz < 0.3 || excluded(mx, mz) || excluded((A.px + B.px) / 2, (A.pz + B.pz) / 2)) break; L += Math.hypot(B.x - A.x, B.z - A.z); A.dip = Math.min(0, G(mx, mz) - 0.3 - (A.y0 + B.y0) / 2); b++; }
-        if (L >= 9) terrace(Q.slice(a, b + 1), kit, tread, RW, st, P, seaY, sFin);
+        if (L >= 9) terrace(evened(Q.slice(a, b + 1), G), kit, tread, RW, st, P, seaY, sFin);
         a = b;
       }
     }
+  }
+  // a terrace's wall without folds: set down the slope of its contour, the wall ran back on itself where the slope turns quickly (a zigzag on edge); such
+  // points are drawn between their neighbours, and the ends run back into the slope (a long flat spike closed them). The pieces stay as many (RW).
+  // The walls within a car's reach move too: def.rock is written anew after it (tools/portomoniz-ovire.mjs)
+  function evened(q, G) {
+    const n = q.length;
+    for (const [e, o] of [[q[0], q[1]], [q[n - 1], q[n - 2]]]) { if (e.d <= 1.6 || !o) continue; e.d = 1.6; e.x = e.px - e.ux * 1.6; e.z = e.pz - e.uz * 1.6; }
+    for (let it = 0; it < 12; it++) { let k = 0;
+      for (let i = 1; i < n - 1; i++) { const A = q[i - 1], B = q[i], C = q[i + 1], ax = B.x - A.x, az = B.z - A.z, bx = C.x - B.x, bz = C.z - B.z;
+        if (ax * bx + az * bz >= 0.7 * Math.hypot(ax, az) * Math.hypot(bx, bz)) continue;
+        B.x = (A.x + 2 * B.x + C.x) / 4; B.z = (A.z + 2 * B.z + C.z) / 4; k++; }
+      if (!k) break; }
+    for (const p of q) p.y0 = G(p.x, p.z) - 0.3;
+    for (let i = 0; i + 1 < n; i++) { const A = q[i], B = q[i + 1]; A.dip = Math.min(0, G((A.x + B.x) / 2, (A.z + B.z) / 2) - 0.3 - (A.y0 + B.y0) / 2); }
+    return q;
   }
   function terrace(q, kit, tread, RW, st, P, seaY, sFin) {
     const K = KIT, m = q[q.length >> 1], v = 0.94 + RW() * 0.14, stoneC = [0.78 * v, 0.73 * v, 0.67 * v], topC = [0.74 * v, 0.73 * v, 0.61 * v], foot = [0.46 * v, 0.46 * v, 0.38 * v];
