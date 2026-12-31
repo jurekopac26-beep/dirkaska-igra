@@ -168,5 +168,51 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar); what is drawn still holds a car: the concrete wall, the bridge's parapets, the guard rails, the houses (def.rock, tools/rastro-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (m, d, turn, v, o) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3); const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2, ...o })), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, a = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, how far past the barrier's line where something is drawn on it, the hit, put back or not
+    const { r, P } = race(m, side * (T.w - 1.5), side * a, v); let out = -1e9, past = -1e9, wall = 0, fell = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.fall) fell = 1; if (P.offN) break;
+      wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; const q = P.q, sd = q.d > 0 ? 1 : 0; out = Math.max(out, side * q.d - T.w); if ((sd ? T.ogr : T.ogl)[q.i] !== -1) past = Math.max(past, Math.abs(q.d) - (sd ? T.br : T.bl)[q.i]); }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, fell, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[3000, 1], [3200, 1], [3500, 1], [3600, 1], [3100, -1], [3500, -1], [3600, -1], [3700, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence on the plateau: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3100, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[60, 1], [900, -1], [1525, 1], [1525, -1], [1536, 1], [1536, -1], [2300, 1], [2500, -1], [2740, -1], [3950, 1]].flatMap(([m, sd]) => [[0.35, 18], [0.8, 35], [1.3, 45]].map(([a, v]) => go(m, sd, a, v)));
+  check('what is drawn holds a car, also a fast one square into it: the concrete wall, both parapets of the bridge, the guard rails', held.every(x => x.past < 1) && held.filter(x => x.wall > 0).length > 20, `${held.filter(x => x.wall > 0).length} of ${held.length} hit it, at most ${Math.max(...held.map(x => x.past)).toFixed(1)} m past the line`);
+  // (a car whose nose straddles the wall's tip in a hairpin: with a thin rail, def.unfenced's third number, its middle slid over the line and it was let out behind the wall)
+  const tip = []; for (let m = 200; m < 2560; m += 10) for (const sd of [-1, 1]) tip.push(go(m, sd, 1.55, 25)); const over = tip.filter(x => x.past >= 1);
+  check('no car gets through the concrete wall in the hairpins, square into it', !over.length, over.length ? over.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', ') : `${tip.length} runs, at most ${Math.max(...tip.map(x => x.past)).toFixed(1)} m past the line`);
+  // (a corner crushed deeper than the 0.6 m a wall may move a car in one step used to be let go: the car drove on through the wall)
+  C.setTest({ cv: 6 }); const zmec = []; let nZ = 0; for (const id of ['rally', 'modras', 'pico']) for (let m = 30; m < 2560; m += 45) for (const sd of [-1, 1]) for (const v of [27, 45]) {
+    const { r, P } = race(m, sd * (T.w - 1.5), sd * 1.5, v, { playerModel: C.MODELS.find(x => x.id === id), phys: 'nova' }); let p = -1e9; for (let k = 0; k < 300 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 1; P.inBrk = 0; P.inSteer = 0; r.step(DT); const w = P.q.d > 0 ? 1 : 0; if (!P.offN && (w ? T.ogr : T.ogl)[P.q.i] !== -1) p = Math.max(p, Math.abs(P.q.d) - (w ? T.br : T.bl)[P.q.i]); }
+    nZ++; if (p >= 1) zmec.push(`${id} ${m}${sd > 0 ? 'R' : 'L'} ${p.toFixed(1)} m`); }
+  Math.random = orig; C.setTest(null); check('a car with its nose crushed deep does not drive on through the concrete wall', !zmec.length, `${nZ} runs${zmec.length ? `, ${zmec.length} through it (${zmec.slice(0, 5).join(', ')})` : ''}`);
+  // (the line of a house used to open 1 in 2 from its front corner: up to 27 m past the house a car hit a wall that is not there)
+  const bld = C.TRACKS.find(d => d.id === 'rastro').bld, gap = (x, z) => Math.min(...bld.map(([bx, bz, w, l, a]) => { const c = Math.cos(a), s = Math.sin(a), dx = x - bx, dz = z - bz; return Math.hypot(Math.max(0, Math.abs(dx * c + dz * s) - w / 2), Math.max(0, Math.abs(dz * c - dx * s) - l / 2)); }));
+  let hits = 0; const air = []; for (let m = 3130; m < 3230; m += 2) for (const [a, v] of [[0.35, 28], [0.7, 45], [1.1, 45], [1.55, 25]]) {
+    const { r, P } = race(m, 1.5 - T.w, -a, v); for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; P.hitWall = 0; r.step(DT); if (P.offN || !(P.hitWall > 0.3)) continue; const g = gap(P.x, P.z); hits++; if (g > 4.6) air.push(`${m} ${g.toFixed(1)} m`); break; } }
+  Math.random = orig; check('the houses at 3175-3203 m hold a car, the empty ground beside them does not', hits > 10 && !air.length, `${hits} hits${air.length ? `, ${air.length} in thin air (${air.slice(0, 5).join(', ')})` : ''}`);
+  // (a car that came behind a guard rail through the open part beside it used to be put through it onto the road in one step, up to 4 m, and at a rail's end or a house's corner up to 2 m: Track.rockO, c.zaO in js/core.js)
+  const jumps = []; let behind = 0; for (const [m0, m1, sd] of [[2664, 2690, 1], [2696, 2728, -1], [2776, 2830, 1], [3400, 3450, -1], [3856, 3872, 1], [3140, 3162, -1]]) for (let m = m0; m < m1; m += 2) for (const dir of [1, -1]) for (const [a, v] of [[0.12, 45], [0.6, 28], [0.6, 45], [1, 14], [1, 28], [1, 45]]) {
+    const { r, P } = race(m, sd * (T.w - 2), dir > 0 ? sd * a : Math.PI - sd * a, v); let was = 0; for (let k = 0; k < 480; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; const x = P.x, z = P.z, w = P.q.d > 0 ? 1 : 0, o = Math.abs(P.q.d) - (w ? T.br : T.bl)[P.q.i], sp = Math.hypot(P.vx, P.vz); r.step(DT); if (P.offN) break;
+      if (o > 0 && T.rock[w][P.q.i] > 0) was = 1; const j = Math.hypot(P.x - x, P.z - z) - Math.max(sp, Math.hypot(P.vx, P.vz)) * DT; if (o > -1 && j > 0.9) { jumps.push(`${m}${sd > 0 ? 'R' : 'L'} ${j.toFixed(1)} m`); break; } } behind += was; }
+  Math.random = orig; check('a car behind a guard rail is not put through it onto the road', behind > 40 && !jumps.length, `${behind} behind one${jumps.length ? `, ${jumps.length} put through it (${jumps.slice(0, 5).join(', ')})` : ''}`);
+  const all = []; for (let m = 0; m < 4200; m += 25) for (const sd of [-1, 1]) all.push(go(m, sd, 0.6, 28));
+  check('no car goes over an edge anywhere along the road (that is Killarney\'s alone)', all.concat(free, held).every(x => !x.fell), `${all.length} runs`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/rastro-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the wall, the rails, the bridge and the houses (tools/rastro-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

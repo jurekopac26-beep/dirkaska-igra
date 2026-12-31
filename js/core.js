@@ -484,6 +484,8 @@ const Core = (function () {
           for (let i = Math.max(0, Math.ceil(s0 / ds - 1e-9)); i < N; i++) { const f = (i * ds - s0) / 2.5, j = Math.floor(f); if (j > v.length - 2) { if (j === v.length - 1 && f - j < 1e-6) A[i] = v[j] / 10; break; } A[i] = (v[j] + (v[j + 1] - v[j]) * (f - j)) / 10; }
         }
       }
+      // (a run of def.rock with a 4th value 1, Rio do Rastro's rails: a car that came behind it through the open part beside it stays there, Race._offRoad: c.zaO; no such run: null)
+      this.rockO = this.rock && def.rock.some(r => r[3]) ? [-1, 1].map(sd => def.rock.filter(r => r[3] && r[0] === sd).map(r => [this.startS + r[1], this.startS + r[1] + (r[2].length - 1) * 2.5])) : null;
       // the ground beyond the edge where a car goes over (def.floor: Killar, tools/killar-skala.mjs from the terrain the world draws, js/world-killar.js
       // unGround; the user's report of 9. 11. 2026 at ~23.48: the car fell into the slope and was gone): the terrain grid's vertices in the band a falling
       // car can reach, { x0, z0, c: the cell (m), v: rows [j, i0, base, heights] }: the grid's row j from column i0 on, each height over base
@@ -5597,6 +5599,7 @@ const Core = (function () {
     const dS = dtC > 0 ? dtC : dt || 1 / 120, zM = c.phys === 'nova' && c.corners.length === 4 && krOn(c) && !zNe; let Z = zM && _zP.get(c) || null, zj = 0;   // (Trki M5: the running push of its crushing metal; one put elsewhere in the meantime has none)
     if (Z) { if (c.fall || Math.abs(c.x - Z.px) + Math.abs(c.z - Z.pz) > 1 + 1.5 * (Math.abs(c.vx) + Math.abs(c.vz)) * dS) { _zP.delete(c); Z = null; } else if (c.air || c.rl) { zDaj(c, Z, 1); _zP.delete(c); Z = null; } else zKor(c, Z, dS); }   // (in the air or over on its roof: the rest of it at once)
     let zS = zM && _zS.get(c) || null; if (zS) { const a = zS.a; zS.a = zS.b; zS.b = a; a[0] = a[1] = a[2] = a[3] = 0; if (!Z && !(zS.a[0] + zS.a[1] + zS.a[2] + zS.a[3] > 0)) { _zS.delete(c); zS = null; } }
+    let ven = 1e9;   // (the most a wall may move the car in one step, Track.rockO; a post or a trunk, rnd: no limit)
     const touch = (wx, wz, pen, nx, nz, k, rnd, T) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
       if (zM && !rnd) {   // (Trki M5: the corner being crushed goes in as far as its metal gives way; a crushed one touches only past the metal it has lost)
         let x = nx, z = nz, p = pen; if (T) { x = T[7]; z = T[8]; p = T[9]; }   // (its depth along the line's own normal: a slow corner on a steep line is let out sideways, celo.js)
@@ -5605,11 +5608,12 @@ const Core = (function () {
           const B = zDov(c, Z, zS, k, T[13], T[14], dS); if (T[15] - B < p - A) { nx = T[10]; nz = T[11]; pen = T[12]; x = T[13]; z = T[14]; p = T[15]; A = B; } }
         const r = zRun(Z, k, x, z), e = p - A;
         if (r || A > 0) { if (!zS) zS = zMem(c); zS.x[k] = x; zS.z[k] = z; zS.b[k] = Math.min(p, A); }
-        if (r) { const u = Math.max(0, e); c.x += x * u; c.z += z * u; zPis(c, Z, k, x, z, Math.min(p, Z.o + Z.d + 0.05), ch, sh); c.wallX = c.x + wx + x * (p - u); c.wallZ = c.z + wz + z * (p - u); if (_kN > 0) kWl(c, x, z); if (OGDRS) OGDRS.stik(c); return; }
+        if (r) { const u = rnd ? Math.max(0, e) : Math.min(ven, Math.max(0, e)); c.x += x * u; c.z += z * u; zPis(c, Z, k, x, z, Math.min(p, Z.o + Z.d + 0.05), ch, sh); c.wallX = c.x + wx + x * (p - u); c.wallZ = c.z + wz + z * (p - u); if (_kN > 0) kWl(c, x, z); if (OGDRS) OGDRS.stik(c); return; }
         if (A > 0) { if (e <= 0) return; pen = p === pen ? e : pen * e / p; wx += x * A; wz += z * A; }
       }
       if (!rnd && !krOn(c)) tch |= 1 << k; c.wallX = c.x + wx; c.wallZ = c.z + wz;
       // positional correction
+      if (!rnd && pen > ven) pen = ven;
       c.x += nx * pen; c.z += nz * pen; if (_kN > 0) kWl(c, nx, nz);
       // corner velocity
       let vcx = c.vx - c.w * wz, vcz = c.vz + c.w * wx, vn = vcx * nx + vcz * nz;
@@ -5683,6 +5687,7 @@ const Core = (function () {
               else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }
+        ven = trk.rockO ? c.zaO ? 0.3 : 0.6 : 1e9;   // (Rio do Rastro, Track.rockO: out of the wall over a few steps, not put metres aside in one; the move is held, not the depth: a corner crushed deeper than that would never be pushed out, and the car would drive through the wall)
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
         if (trk.rings.length) for (const R of trk.rings) { const rx2 = px - R.x, rz2 = pz - R.z, d2 = rx2 * rx2 + rz2 * rz2, rr = Math.max(R.zr, R.shut.length ? R.zr + 12 : 0); if (d2 > (rr + 8) * (rr + 8)) continue; const dd = Math.sqrt(d2) || 1e-6;
           if (dd < R.rs) { pen = R.rs - dd; nx = rx2 / dd; nz = rz2 / dd; zone = true; break; }   // (the solid island: a tall one's middle only, R.rs)
@@ -5714,6 +5719,8 @@ const Core = (function () {
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
         // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
         sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
+        if (trk.rockO && c.zaO && !zone && !(q.k >= 0) && q.d * c.q.d > 0) { const k2 = q.d > 0 ? 1 : 0, A = trk.rock[k2], i = Math.min(trk.N - 2, Math.floor(q.s / trk.ds)), a = A[i], b = A[i + 1];   // (its middle behind the rail, come there past the rail's end: held on that side, not put through it onto the road)
+          if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? Math.min(-e, 0.3) : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
         if (pen <= 0) continue;
         if (canFall && trk.dropAt && !trk.unf && !(q.k >= 0) && trk.dropAt[q.d > 0 ? 1 : 0][q.i] && (q.d > 0 ? q.d > br : q.d < -q.bl)) {   // the edge of a drop: out over it at more than 2.5 m/s, the car goes over (slower, the shoulder's edge holds it)
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
@@ -10377,6 +10384,7 @@ const Core = (function () {
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
       if (Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
+      if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)
