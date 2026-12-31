@@ -484,6 +484,13 @@ const Core = (function () {
           for (let i = Math.max(0, Math.ceil(s0 / ds - 1e-9)); i < N; i++) { const f = (i * ds - s0) / 2.5, j = Math.floor(f); if (j > v.length - 2) { if (j === v.length - 1 && f - j < 1e-6) A[i] = v[j] / 10; break; } A[i] = (v[j] + (v[j + 1] - v[j]) * (f - j)) / 10; }
         }
       }
+      // the edge past which the ground falls away beside an unfenced road that has no fall (def.rob: Tatev, tools/tatev-ovire.mjs from the ground the
+      // world draws): runs as in def.rock; a car whose middle is over it is put back at once (Race._offRoad), it would hang in the air there
+      this.rob = null;
+      if (def.rob && this.unf) {
+        const Rb = this.rob = [new Float32Array(N), new Float32Array(N)];
+        for (const [sd, a, v] of def.rob) for (let j = 0, i = Math.max(0, Math.ceil((this.startS + a) / ds - 1e-9)); i < N; i++) { const f = (i * ds - this.startS - a) / 2.5; j = Math.floor(f + 1e-6); if (j > v.length - 1) break; Rb[sd > 0 ? 1 : 0][i] = Math.min(v[j], v[Math.min(j + 1, v.length - 1)]) / 10; }
+      }
       // the ground beyond the edge where a car goes over (def.floor: Killar, tools/killar-skala.mjs from the terrain the world draws, js/world-killar.js
       // unGround; the user's report of 9. 11. 2026 at ~23.48: the car fell into the slope and was gone): the terrain grid's vertices in the band a falling
       // car can reach, { x0, z0, c: the cell (m), v: rows [j, i0, base, heights] }: the grid's row j from column i0 on, each height over base
@@ -5630,9 +5637,11 @@ const Core = (function () {
           const Fn = trk.fence, FS = rc && rc.fence, kf = Fn && FS && pen > 0 && pen < 1.2 && !(q.k >= 0) && (q.d > 0 ? 1 : -1) === Fn.side ? Math.floor((q.s - Fn.s0) / Fn.P) : -1;
           if (!(kf >= 0 && kf < Fn.n && Fn.on[kf] && !FS.brk[kf])) pen = 0;
           else if (canFall) { const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz); if (Fn.v <= 0 || vo > Fn.v || (vo > 1.5 && c.fenceT != null && rc.time - c.fenceT < 0.5)) { fenceBreak(Fn, FS, rc.time, kf, q.s, c, rx, rz, vo); pen = 0; } }   // (through it: for 0.5 s after it broke one, the car ploughs through the next ones it hits too)
-          if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in)
+          if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in; def.unfenced's third number instead: a thin rail, a car behind it stays there)
             const sg = q.d > 0 ? 1 : -1, A = trk.rock[sg > 0 ? 1 : 0], f = q.s / trk.ds, i = Math.max(0, Math.min(trk.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
-            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)); if (e > 0 && e < 3) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)), th = trk.unf[2];
+              if (th && Math.abs(e) < th && !(c.q.k >= 0) && sg * c.q.d > a) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail: held on that side, not pulled through it)
+              else if (e > 0 && e < (th || 3)) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
@@ -10300,6 +10309,7 @@ const Core = (function () {
       if (!(q.i >= 0) || q.k >= 0) return;
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
+      if (T.rob) { const e = T.rob[sd > 0 ? 1 : 0][q.i]; if (e > 0 && Math.abs(q.d) > e) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; } }   // (def.rob: over the edge of a drop that is not a fall)
       if (Math.abs(q.d) - T.w > T.unf[0]) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
     }

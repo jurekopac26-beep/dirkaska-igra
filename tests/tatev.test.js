@@ -157,5 +157,37 @@ check('track: the run-up for the grid behind the start (~200 m) and the room for
     en.includes('Devil\'s Bridge · 1,016 m') && en.includes('Hairpin 3 · 1,042 m') && en.includes('Last Hairpin · 1,379 m') && !still.length && ctx.Lang.place(def.escTo) === 'To Tatev', en.join(' | '));
 }
 
+// 10. no invisible fence (31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Isuna and Killar); what is
+// drawn still holds a car (def.rock); past the edge of a drop it is put back at once (def.rob); both lines: tools/tatev-ovire.mjs
+{
+  const orig = Math.random, race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const kind = [T.ogl, T.ogr];   // (1: a low stone wall drawn)
+  const go = ([m, side], turn = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, v); let out = -1e9, wall = 0, past = -1e9, over = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0;
+      if (!P.offN) { const e = T.rob[side > 0 ? 1 : 0][P.q.i]; out = Math.max(out, side * P.q.d - T.w); if (kind[side > 0 ? 1 : 0][P.q.i] === 1) past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); if (e) over = Math.max(over, side * P.q.d - e); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, over, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg, fell: !!P.fall };
+  };
+  const say = (L, f) => L.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x[f].toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put ? ' back' : ''}`).join(', ');
+  const back = (x) => !x.wall && x.put === 1 && x.on && !x.dmg && !x.fell && x.along > -5;
+  const free = [[850, -1], [1000, -1], [1200, -1], [1550, -1], [1390, 1], [1600, 1], [4820, 1], [5650, 1], [6700, 1]].map(a => go(a));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => back(x) && x.out >= 9.5), say(free, 'out'));
+  const drop = [[440, -1], [2720, -1], [3120, -1], [3640, -1], [5890, -1], [6520, -1], [2860, 1], [3400, 1], [6160, 1]].map(a => go(a));
+  check('at a drop no invisible fence either: a car over the edge is put back at once, it neither falls nor hangs in the air', drop.every(x => back(x) && x.over <= 0.01 && x.over > -1.5), say(drop, 'out'));
+  const stone = [0, 1].flatMap(k => { const L = []; for (let i = 0, a = -1; i <= T.N; i++) { const on = i < T.N && kind[k][i] === 1; if (on && a < 0) a = i; if (!on && a >= 0) { if ((i - a) * T.ds >= 60) L.push([Math.round((a + 4) * T.ds - T.startS), k ? 1 : -1]); a = -1; } } return L; }).filter(([m]) => m > 0 && m < 7200).filter(([m, sd]) => (sd > 0 ? T.br : T.bl)[T.idx(T.startS + m)] < T.w + 9.5);   // (further out the car is put back before it)
+  const held = stone.flatMap(a => [go(a, 0.2, 14), go(a, 0.6, 25)]);
+  check('the low stone walls drawn hold a car, at any speed', stone.length >= 15 && held.every(x => x.past < 1) && held.filter(x => x.wall > 0).length >= held.length * 0.9, `${stone.length} walls, ${held.filter(x => x.wall > 0).length} of ${held.length} cars hit them, at most ${Math.max(...held.map(x => x.past)).toFixed(1)} m past the line`);
+  let near = 1e9, gap = 0; for (const k of [0, 1]) for (let i = 0; i < T.N; i++) { const a = T.rock[k][i], bar = (k ? T.br : T.bl)[i]; if (a) near = Math.min(near, a - bar); if (kind[k][i] === 1 && bar < T.w + 9.5 && !(a && a - bar < 0.6)) gap++; }
+  check('def.rock: every drawn stone wall in it, nothing nearer to the road than the barrier\'s line was', gap === 0 && near > -0.6, `${gap} samples missing, nearest ${near.toFixed(2)} m`);
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1350, 5650].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

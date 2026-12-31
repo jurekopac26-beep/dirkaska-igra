@@ -298,3 +298,14 @@ Do zemljevida še manjka: ob cesti višja drevesa redči skupna koda (`js/world.
 | VISOKA | 546 → 681 → 542 | 904 → 1208 → 840 | 221 → 227 → 213 | 382 → 381 → 355 |
 
 Nad 900 tisoč oglišč ni nobeno mesto. Na VISOKI je na 9 od 287 mest (4475–4550 in 6850–7025 m) klicev za 11–16 več kot na `main`, skupaj tam največ 207; oddaljenega gozda, ki jih povzroči, na `main` tam ni. Slike: `docs/slike/tatev-videz2-k1292/`.
+
+## Brez nevidne ograje (31. 12. 2026, K1714)
+
+Ob cesti ni več nevidne pregrade, po odločitvi uporabnika za Isuno (nevidne ograje ni, kjer je v resnici ni; avto, ki gre predaleč, se vrne na cesto).
+
+- **Vir**: v OpenStreetMap ob H-46 ni nobene odbojne ograje, zidu ali ograje ob cesti (`barrier=guard_rail`, `wall`, `fence`); edina ograja v bližini je na razgledišču nad sotesko (way 1188874370), stran od ceste. Nevidna pregrada je bila na ~4,9 km levo in ~5,1 km desno.
+- **Vrnitev na cesto** (`unfenced: [10, 0.3, 1]`, kot na progah Isuna in Killar): avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje.
+- **Kar je narisano, avto še vedno ustavi** (`rock`): nizki kamniti zidci (videz, potrjen 26. 12. 2026), stebrički pred stranskimi cestami, vkopi in zidovi ceste nad progo, stebri lokov. Kar je več kot 10 m od roba asfalta (npr. za parkiriščem pri 2530 m), ni v seznamu, ker se avto vrne že prej.
+- **Prepadi** (`rob`): pod cesto so navpični oporni zidovi do spodnjega zavoja (8–30 m, skupaj ~1,4 km), tam avto ne pade in ne obvisi v zraku: ko gre njegova sredina čez rob (tla 1,5 m ali več pod cesto), se takoj vrne na cesto. Daljši odseki brez zidca: levo 406–504, 2708–2806, 3054–3270, 3612–3712, 4008–4058, 4364–4418, 5842–5970 in 6508–6584 m; desno 2242–2282, 2640–2672, 2856–2924, 3334–3506, 4604–4654, 5478–5518 in 6148–6220 m.
+- Obe črti zapiše `tools/tatev-ovire.mjs` iz narisanega sveta. Po spremembi terena, zidcev ali hiš ga je treba znova zagnati.
+- **Omejitev**: drevesa, stebri daljnovoda in smerniki ob cesti avta ne ustavijo (smerniki se podrejo), enako kot na Isuni.
