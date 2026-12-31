@@ -33,6 +33,13 @@ try {
     return { ok, atlas: !!(window.MenuAtlas && MenuAtlas.isOpen()), R: window.MenuAtlas && MenuAtlas._R(), blizu: !!window.AtlasBlizu,
       caps: caps.map(b => ({ id: b.dataset.cap, lk: b.classList.contains('lk'), nx: b.classList.contains('nx'), sub: (b.querySelector('small') || {}).textContent || '' })) };
   });
+  // the map opened from the menu's CAREER (the sheets of its places are the menu's: js/menu.js atlasActs)
+  const izMenija = () => page.evaluate(async () => {
+    const r = document.getElementById('menu-host').shadowRoot, wait = async (f) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < 20000) await new Promise(q => setTimeout(q, 100)); };
+    if (MenuAtlas.isOpen()) MenuAtlas.back(); await wait(() => !MenuAtlas.isOpen());
+    const b = [...r.querySelectorAll('[data-act="career"]')].find(e => e.offsetWidth); if (b) b.click(); await wait(() => MenuAtlas.isOpen() && (MenuAtlas._R() || {}).verts > 0);
+    return MenuAtlas.isOpen();
+  });
   // the head, the capsules' boxes and contents (5.)
   const look = () => page.evaluate(() => {
     const el = MenuAtlas.root(), box = (e) => { const r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
@@ -67,13 +74,15 @@ try {
   T.check('the head: CAREER ROOKIE, ★ 0 of them all (17. 12.: CLUB off the map, no »to CLUB«), the bar empty, the coins', L.title === 'CAREER ROOKIE' && /^★ 0\/\d+$/.test(L.z) && !/CLUB/.test(L.z) && L.bar === '0%' && L.barW > 20 && /\d/.test(L.coins), JSON.stringify({ t: L.title, z: L.z, bar: L.bar, barW: L.barW, coins: L.coins }));
   T.check('NEXT: its badge (.atl-nx) on it alone', L.caps.filter(c => c.nx).length === 1 && L.caps.every(c => c.badge === c.nx), L.caps.filter(c => c.badge || c.nx).map(c => c.id).join());
   T.check('the lots (AtlasElementi.lots): 6 or more (30. 12.: 9 capsules), half sizes between 0 and 40 m', Array.isArray(L.lots) && L.lots.length >= 6 && L.lots.every(l => l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40 && Number.isFinite(l.dx) && Number.isFinite(l.dz)), L.lots && L.lots.length + ' ' + JSON.stringify(L.lots && L.lots.find(l => !(l.hw > 0 && l.hw < 40 && l.hd > 0 && l.hd < 40))));
+  T.check('CAREER in the menu: the map', await izMenija());
   const tr = await page.evaluate(async () => {
     const el = MenuAtlas.root(); el.querySelector('.atl-cap[data-cap="school"]').click(); await new Promise(q => setTimeout(q, 300));
-    const o = el.querySelector('.atl-over'), txt = o ? o.textContent : '';
-    const x = o && o.querySelector('[data-x]'); if (x) x.click(); await new Promise(q => setTimeout(q, 300));
-    return { over: !!o, dev: /In development/.test(txt), x: !!x, after: !!el.querySelector('.atl-over'), open: MenuAtlas.isOpen() };
+    const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.krog.kraj'), txt = s ? s.textContent : '', open = MenuAtlas.isOpen(), over = !!el.querySelector('.atl-over');
+    const x = s && s.querySelector('[data-act="kkatlas"]'); if (x) x.click(); const t0 = performance.now(); while (!MenuAtlas.isOpen() && performance.now() - t0 < 20000) await new Promise(q => setTimeout(q, 100));
+    return { sheet: !!s, en: /SCHOOL/.test(txt), dev: /In development/.test(txt), over, open, x: !!x, back: MenuAtlas.isOpen() };
   });
-  T.check('SCHOOL tapped: its window over the map (17. 12.: the school, no »In development«); × closes it, the map stays', tr.over && !tr.dev && tr.x && !tr.after && tr.open, JSON.stringify(tr));
+  T.check('SCHOOL tapped: the same sheet as CIRCUIT (30. 12.), no window over the map; ‹ back to the map', tr.sheet && tr.en && !tr.dev && !tr.over && !tr.open && tr.x && tr.back, JSON.stringify(tr));
+  await page.waitForFunction(() => (MenuAtlas._R() || {}).verts > 0, null, { timeout: 60000 });
   // (on a slow machine (CI, software drawing) the last frame can still be pending: first wait for it, up to 8 s, then 1 s of nothing)
   const still = await page.evaluate(async () => { const t0 = performance.now(); while (MenuAtlas._R().moving && performance.now() - t0 < 8000) await new Promise(q => setTimeout(q, 100));
     const f0 = MenuAtlas._R().frames; await new Promise(q => setTimeout(q, 1000)); const r = MenuAtlas._R(); return { f0, f1: r.frames, moving: r.moving }; });
@@ -85,6 +94,7 @@ try {
 
   // 4. a capsule tapped: its list and the close view (step 3, loaded at the tap), Back
   const tap = await page.evaluate(async () => {
+    MenuAtlas.on('dealer', null);   // (the map alone, without the menu's sheet: tools/atlas-posnetek.mjs --mesto)
     const el = MenuAtlas.root(), b = el.querySelector('.atl-cap[data-cap="dealer"]');
     b.click(); const t0 = performance.now();
     // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
@@ -97,7 +107,7 @@ try {
     MenuAtlas.back(); await new Promise(q => setTimeout(q, 600));
     return { over, txt: txt.slice(0, 80), near, after1, after2: MenuAtlas.isOpen() };
   });
-  T.check('DEALER tapped (POLICE until 30. 12.): its window over the map', tap.over && /In development/.test(tap.txt), JSON.stringify(tap));
+  T.check('DEALER, the map alone: its name over the map', tap.over && /DEALER/.test(tap.txt), JSON.stringify(tap));
   T.check('DEALER tapped: the close view (its file loaded only then, its vertices, at most 4 draw calls)', !a.blizu && tap.near.lazy && tap.near.verts > 500 && tap.near.calls >= 1 && tap.near.calls <= 4 && tap.near.cls, JSON.stringify(Object.assign({ atOpen: a.blizu }, tap.near)));
   T.check('Back: the list and the close view closed, the map still open; Back again: the map closed', tap.after1.open && !tap.after1.over && !tap.after1.near && !tap.after1.cls && tap.after2 === false, JSON.stringify(tap));
 
@@ -109,25 +119,22 @@ try {
   T.check('9 ★: stage 2 open, 3–5 still locked (the stars\' logic as before)', b.atlas && sto[1] && !sto[2] && !sto[3] && !sto[4], sto.join());
   T.check('9 ★: the limits still kept', b.R && b.R.calls <= 25 && b.R.verts <= 250000, JSON.stringify(b.R));
 
-  // 4. TRUCK DEPOT (#1573): the place's window on the right, its close view behind it on the left; ✕ closes both;
-  //    Back closes both (the map still open), Back again the map
-  const win = await page.evaluate(async () => {
-    const el = MenuAtlas.root(), R = () => MenuAtlas._R() || {}, pause = (ms) => new Promise(q => setTimeout(q, ms));
-    // (the close view loaded and its frames drawn: on a slow machine (CI) the map's last frame can still be the one counted)
-    const wait = async () => { const t0 = performance.now(); while (!(R().near > 0 && !R().moving && R().calls <= 4) && performance.now() - t0 < 8000) await pause(100); await pause(300); };
-    const st = () => { const w = el.querySelector('.km-ovoj .km-okno'), r = w && w.getBoundingClientRect();
-      return { win: !!w, left: r ? Math.round(r.left) : null, near: R().near || 0, calls: R().calls, cls: el.classList.contains('near'), open: MenuAtlas.isOpen() }; };
-    el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const truck = st();
-    const x = el.querySelector('.km-ovoj [data-km-x]'); if (x) x.click(); await pause(300); const shut = st();
-    el.querySelector('.atl-cap[data-cap="truck"]').click(); await wait(); const air = st();
-    MenuAtlas.back(); await pause(300); const back1 = st();
-    MenuAtlas.back(); await pause(600);
-    return { W: innerWidth, truck, shut, air, back1, back2: MenuAtlas.isOpen(), noAir: !el.querySelector('.atl-cap[data-cap="airfield"]') };
+  // 4. every place of the map opens the same sheet as CIRCUIT (30. 12.): its hero picture, its cards or »In development«, ‹ back to the map
+  await izMenija();
+  const L4 = await page.evaluate(async () => {
+    const out = [], r = document.getElementById('menu-host').shadowRoot, wait = async (f) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < 30000) await new Promise(q => setTimeout(q, 100)); };
+    const ids = [...MenuAtlas.root().querySelectorAll('.atl-cap')].map(c => c.dataset.cap).filter(id => !['garage'].includes(id));
+    for (const id of ids) {
+      for (const o of r.querySelectorAll('.sheet.krog')) o.dataset.prej = '1';   // (the one before stays under the open map)
+      MenuAtlas.root().querySelector('.atl-cap[data-cap="' + id + '"]').click(); await wait(() => r.querySelector('.sheet.krog.v25:not([data-prej])'));
+      const s = r.querySelector('.sheet.krog.v25:not([data-prej])'), im = s && s.querySelector('.kv-hero .kv-3d'); if (im) await im.decode().catch(() => 0);
+      out.push({ id, sheet: !!s, map: MenuAtlas.isOpen(), hero: im ? im.naturalWidth : 0, cards: s ? s.querySelectorAll('.kv-list .kv-card').length : 0, dev: !!(s && s.querySelector('.kv-dev')) });
+      const b = s && s.querySelector('[data-act="kkatlas"]'); if (b) b.click(); await wait(() => MenuAtlas.isOpen() && MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-cap'));
+    }
+    return out;
   });
-  const both = (s) => s.win && s.near > 500 && s.calls >= 1 && s.calls <= 4 && s.cls && s.left > win.W * .3;
-  T.check('TRUCK DEPOT tapped (twice): the place\'s window on the right, its close view behind it (at most 4 draw calls); no AIRFIELD', both(win.truck) && both(win.air) && win.noAir, JSON.stringify(win));
-  T.check('the window\'s ✕: the window and the close view closed, the map still open', !win.shut.win && !win.shut.near && !win.shut.cls && win.shut.open, JSON.stringify(win.shut));
-  T.check('Back: the window and the close view closed, the map still open; Back again: the map closed', !win.back1.win && !win.back1.near && !win.back1.cls && win.back1.open && win.back2 === false, JSON.stringify({ back1: win.back1, back2: win.back2 }));
+  T.check('every place its sheet with its picture (8 without the garage), the map closed under it', L4.length === 8 && L4.every(x => x.sheet && !x.map && x.hero === 780), JSON.stringify(L4));
+  T.check('RALLY, STREET, SCHOOL, TRUCK DEPOT with cards; RACE WEEKEND and DEALER in development', L4.every(x => (['raceweek', 'dealer'].includes(x.id) ? x.dev && !x.cards : x.cards > 0 && !x.dev)), L4.map(x => x.id + ':' + x.cards).join(' '));
   await page.evaluate(() => MenuAtlas.close(true));
 
   T.check('no error in the console', errors.length === 0, errors.slice(0, 3).join(' | '));

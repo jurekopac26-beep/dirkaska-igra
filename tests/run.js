@@ -237,7 +237,7 @@ const RELATED = [
   [/^js\/lang(\.js$|\/)|^js\/tracks\//, ['lang.test.js', 'lang-proge.test.js', 'imena.test.js', 'viri.test.js', 'zvestoba.test.js']],   // (a track's English name and description)
   [/^index\.html$|^tests\/lang-proge\.test\.js$|^tests\/lib\/lang-vir\.js$/, ['lang-proge.test.js']],   // (js/lang/<id>.js: a file a track, loaded before js/lang.js)
   [/^js\/lang(\.js$|\/)|^js\/tracks\/|^assets\/tracks\//, ['meni-jeziki.test.js']],   // (every real track's menu pictures and its texts in both languages, O-2-22)
-  [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-/, ['menu-lens.test.js']],
+  [/^js\/tracks\/|^js\/core\.js$|^js\/routes\.js$|^tools\/menu-lens\.js$|^assets\/maps\/fly-|^maketa-menija\/orodja\/(flyover\.mjs|flyovers\.json)$/, ['menu-lens.test.js']],
   [/^js\/tracks\/|^js\/core\.js$/, ['kariera.test.js', 'kariera-pot.test.js']],   // (the career's path of 1.0 from the real tracks and the classes: its cups, their km, the rewards; docs/kariera-1-0.md)
   [/^js\/game\.js$/, ['browser/kariera-pot.test.mjs']],   // (the path in the game: the menu's bridge to it, an old or a damaged save loaded, a race's end paid; js/kariera.js: by its name)
   [/^js\/kariera\.js$|^js\/tracks\//, ['kariera-krog.test.js']],   // (CIRCUIT, P862: its 22 circuits (the Nordschleife in OPEN ROADS), 5 cups, laps, pits, stars, buttons, an older save)
@@ -301,6 +301,7 @@ const RELATED = [
   [/^js\/render\.js$/, ['browser/marks.test.mjs', 'browser/sledi.test.mjs']],
   [/^js\/(render|world-pikes|world-ujarras-obcestje)\.js$/, ['browser/sled-zemlje.test.mjs']],   // (the earth carried back onto the road: 30 m, in the colour of the ground the wheels were on)
   [/^js\/render\.js$/, ['browser/ptice.test.mjs']],   // (no birds over a circuit; the kind of bird by the country: Birds, BIRD_KIND; a track's ptice)
+  [/^js\/(core|game)\.js$|^docs\/dvoboj-tempo\.md$/, ['dvoboj-tempo.test.js']],   // (the duel's rival fights to the finish, K1664)
   [/^js\/core\.js$|^js\/data\/voznja\.js$/, ['zgumirana-linija.test.js']],   // (the rubbered-in line by the player's driving: the line itself and the driving not changed, docs/zgumirana-linija.md)
   [/^js\/(render|game)\.js$|^js\/data\/voznja\.js$/, ['browser/zgumirana-linija.test.mjs']],   // (... its layer and marbles in the page, the frozen tracks without it)
   [/^js\/denar\.js$|^js\/garage\.js$|^(index|garaza)\.html$/, ['browser/denar.test.mjs']],   // (the test money in the address, ?denar: read before the career, the garage on Kariera)

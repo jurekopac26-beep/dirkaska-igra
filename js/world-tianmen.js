@@ -1196,7 +1196,7 @@
     '}\n'].join('\n');
   // TM_ZIMA is a #define (three.js keeps it in the program's key), so the other seasons' programs carry none of it and cost what they did; Render sets
   // world.seasonKey when it paints the season: when that turns to winter or from it, the materials are compiled again
-  const TM_S = new WeakMap(), TM_LETNI = { configurable: true, enumerable: true, get() { return TM_S.get(this).get(); }, set(k) { TM_S.get(this).set(k); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
+  const TM_S = new WeakMap(), TM_LETNI = { configurable: true, enumerable: true, get() { return TM_S.get(this).get(); }, set(k) { TM_S.get(this).set(k); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const tmZima = (m, out) => {
     if (!out.tmZima) { let key = out.seasonKey; const list = out.tmZima = [], z = () => key === 'winter' ? '1.0' : '0.0';
       list.of = z; TM_S.set(out, { get: () => key, set: (k) => { const was = z(); key = k; if (z() !== was) for (const q of list) { q.defines.TM_ZIMA = z(); q.needsUpdate = true; } } }); Object.defineProperty(out, 'seasonKey', TM_LETNI); }

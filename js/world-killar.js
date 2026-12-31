@@ -9,7 +9,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const KL_V = new WeakMap(), KL_FAR = { configurable: true, enumerable: true, get() { return undefined; }, set(V) { Object.defineProperty(this, 'irFar', { configurable: true, enumerable: true, writable: true, value: KL_V.get(this)(V) }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
+  const KL_V = new WeakMap(), KL_FAR = { configurable: true, enumerable: true, get() { return undefined; }, set(V) { Object.defineProperty(this, 'irFar', { configurable: true, enumerable: true, writable: true, value: KL_V.get(this)(V) }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, brookMat, caCar, caCondors, caNear, clamp, cone, crowdCtx, crowdFinish, crowdPut,
     crowdRun, cyl, gable, ico, lerp, ouCutMat, ouRod, pkGroundMat, propFloorTable, puff, rng, roadsideProps, rock, rpHash, sstep, starCone,

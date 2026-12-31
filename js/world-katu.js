@@ -860,7 +860,7 @@
   // rain and snowfall: the single trees of the walls beyond the river, behind the rain, the snow and the low cloud, looked for at four heights instead of seven, and less far
   const ktvDez = (g) => { for (const [a, b] of [['fa = smoothstep(420.0, 1150.0, dz)', 'vk = (uVd > 0.5 || uVs > 0.0 && sI < 0.75) ? 3.6 : 2.1, fa = (uVd > 0.5 || uVs > 0.0 && sI < 0.75) ? smoothstep(320.0, 760.0, dz) : smoothstep(420.0, 1150.0, dz)'], ['{ float hh = 14.2 - 2.1 * float(k);', '{ if (k > 3 && (uVd > 0.5 || uVs > 0.0 && sI < 0.75)) break; float hh = ((uVd > 0.5 || uVs > 0.0 && sI < 0.75) ? 12.8 : 14.2) - vk * float(k);'],
     ['st = 2.1 * s1', 'st = vk * s1'], ['hh -= 2.1 * t / st', 'hh -= vk * t / st']]) { if (g.indexOf(a) < 0) throw new Error('ktvDez: ' + a); g = g.replace(a, b); } return g; };
-  const KT_V = new WeakMap(), KT_FAR = { configurable: true, enumerable: true, get() { return KT_V.get(this)[0]; }, set(v) { const q = KT_V.get(this); q[0] = v; q[1](v); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
+  const KT_V = new WeakMap(), KT_FAR = { configurable: true, enumerable: true, get() { return KT_V.get(this)[0]; }, set(v) { const q = KT_V.get(this); q[0] = v; q[1](v); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   function ktDolina(out, Q) {
     KT_V.set(out.dyn, [null, (v) => { if (!v || !v.hz) return; v.bel = [0.4, -90, 40];
       if (typeof document !== 'undefined' && T.def.dolV) ktDaljava(out, v, Q); }]);

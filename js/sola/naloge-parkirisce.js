@@ -3,19 +3,19 @@
    (the ring goes out as the car passes and the next task lights its ring at once); the mock-up has no parking or stopping task, so
    none here. The rings at the mock-up's places, game (x, z) = mock-up (x, z) (js/tracks/sola.js), radius 3.3 m (the mock-up's R):
 
-     st  id    name                  ring (x, z)          on the path s   the mock-up's time (s)
-     1   p1    Prvi krog             (-5.5, 33)            51.9 m         10.3  (from the start, its 2 s at the line in it)
-     2   p2    Levo in desno         (14, 17.1)            82.6 m          5.1
-     3   p3    Med stožci            (99.28, 35.79)       191.0 m         16.1  (the circle of parked cars: its 3rd point)
-     4   p4    Okoli kroga           (84.5, -24.5)        285.7 m         14.9
-     5   p5    Do vrat dirkališča    (84, -64)            325.3 m          4.2  (the gate: the circuit's start line)
+     st  id    name                  ring (x, z)          on the path s   the reference time (s)
+     1   p1    Prvi krog             (12.8, 19)            47.5 m          7.2  (from the start)
+     2   p2    Levo in desno         (47.2, 12.2)          83   m          5.2
+     3   p3    Med stožci            (103.2, 33.3)        149.7 m         10.7
+     4   p4    Okoli kroga           (110, 8.1)           184.4 m          5.7
+     5   p5    Do vrat dirkališča    (84.5, -42.8)        244.5 m          8.9  (the gate: the circuit's start line)
 
-   The mock-up's time: its own speed profile (20–35 km/h by the bend's radius, 2 m/s² up, 3 m/s² down, from a stop 2 s after the start)
+   The reference time: a calm drive (20–35 km/h by the bend's radius, 2 m/s² up, 3 m/s² down)
    replayed on the game's path, from ring to ring.
 
    SCORING (the mock-up shows only the drive's time, its missions and the posts knocked; here per task, of 100):
      the ring reached           50   (missed: driven 15 m past it, the guidance's rule → the task gives 0 and ends)
-     the time to the ring       30   full at the mock-up's time or less, falling evenly to 0 at twice it
+     the time to the ring       30   full at the reference time or less, falling evenly to 0 at twice it
      the posts                  20   less 5 for each post knocked during the task (0 at 4 or more)
    The 5 tasks: 500 at most. Before its ring is reached a running task shows 0 (of 100).
 
@@ -35,18 +35,18 @@
   const TXT = { ok: 'Krog: {0} s · stebrički: {1}', miss: 'Krog zgrešen' };
   const dec = (v) => (g.Lang && g.Lang.dec ? g.Lang.dec(v.toFixed(1)) : v.toFixed(1));
 
-  // the tasks: the ring (the mock-up's place), the mock-up's time, the instructions along the path (s: from where on, m)
+  // the tasks: the ring's place, the reference time, the instructions along the path (s: from where on, m)
   const TASKS = [
-    { st: 1, id: 'p1', ime: 'Prvi krog', x: -5.5, z: 33, s1: 52, ref: 10.3,
+    { st: 1, id: 'p1', ime: 'Prvi krog', x: 12.8, z: 19, s1: 47.5, ref: 7.2,
       navodila: [{ s: 0, txt: 'Zapelji do svetlečega kroga.', ico: 'S' }] },
-    { st: 2, id: 'p2', ime: 'Levo in desno', x: 14, z: 17.1, s1: 83, ref: 5.1,
-      navodila: [{ s: 0, txt: 'Odlično! Zavij levo in zapelji do naslednjega kroga.', ico: 'L' }, { s: 62, txt: 'Zavij desno v širok koridor med stožci.', ico: 'R' }] },
-    { st: 3, id: 'p3', ime: 'Med stožci', x: 99.28, z: 35.79, s1: 191, ref: 16.1,
-      navodila: [{ s: 0, txt: 'Vozi po sredini med stožci do naslednjega kroga.', ico: 'S' }, { s: 168, txt: 'Zapelji okoli avtomobilov, parkiranih v krogu. Ostani med stožci.', ico: 'R' }] },
-    { st: 4, id: 'p4', ime: 'Okoli kroga', x: 84.5, z: -24.5, s1: 286, ref: 14.9,
+    { st: 2, id: 'p2', ime: 'Levo in desno', x: 47.2, z: 12.2, s1: 83, ref: 5.2,
+      navodila: [{ s: 0, txt: 'Odlično! Zavij levo in zapelji do naslednjega kroga.', ico: 'L' }] },
+    { st: 3, id: 'p3', ime: 'Med stožci', x: 103.2, z: 33.3, s1: 149.7, ref: 10.7,
+      navodila: [{ s: 0, txt: 'Zavij desno v širok koridor med stožci.', ico: 'R' }, { s: 122, txt: 'Zapelji okoli avtomobilov, parkiranih v krogu. Ostani med stožci.', ico: 'L' }] },
+    { st: 4, id: 'p4', ime: 'Okoli kroga', x: 110, z: 8.1, s1: 184.4, ref: 5.7,
       navodila: [{ s: 0, txt: 'Še en krog: zapelji okoli njega do izhoda.', ico: 'L' }] },
-    { st: 5, id: 'p5', ime: 'Do vrat dirkališča', x: 84, z: -64, s1: 325, ref: 4.2,
-      navodila: [{ s: 0, txt: 'Med kupoma slame do vrat dirkališča.', ico: 'S' }, { s: 305, txt: 'Skozi vrata na štartno črto dirkališča.', ico: 'F' }] },
+    { st: 5, id: 'p5', ime: 'Do vrat dirkališča', x: 84.5, z: -42.8, s1: 244.5, ref: 8.9,
+      navodila: [{ s: 0, txt: 'Med kupoma slame do vrat dirkališča.', ico: 'S' }, { s: 222, txt: 'Skozi vrata na štartno črto dirkališča.', ico: 'F' }] },
   ];
 
   const run = {};   // st → { ring, ref, base, cas, krog, zbiti }: the running drive's tasks
@@ -95,7 +95,7 @@
 
   const del = {
     id: 'naloge-parkirisce',
-    tasks: TASKS.map((t) => Object.assign({}, t)),   // (the tests: the rings' places and the mock-up's times)
+    tasks: TASKS.map((t) => Object.assign({}, t)),   // (the tests: the rings' places and the reference times)
     made(race, ctx) { if (!run[1]) publish(ctx); },
     stop() { for (const k of Object.keys(run)) delete run[k]; },
     en: {

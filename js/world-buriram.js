@@ -553,7 +553,7 @@
   outgoingLight /= 1.0 - ${BR_OB} * brE * uCqP.x;
 }
 `;
-  const BR_CM = new WeakMap(), BR_CESTA = { configurable: true, enumerable: true, get() { return BR_CM.get(this); }, set(m) { BR_CM.set(this, m); brLuze(m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
+  const BR_CM = new WeakMap(), BR_CESTA = { configurable: true, enumerable: true, get() { return BR_CM.get(this); }, set(m) { BR_CM.set(this, m); brLuze(m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   function brLuze(m) {
     const U = m && m.userData.ceU; if (!U || !U.uCeX || m.userData.brLuze) return; m.userData.brLuze = true;
     const prej = m.onBeforeCompile, kljuc = 'brLuze|' + m.customProgramCacheKey();
