@@ -32,8 +32,8 @@ function world() {
   W.phone = (name) => {
     const ph = { name, busy: 0, line: 0, ev: [], role: null };
     class Conn extends Em {
-      constructor(peer) { super(); this.peer = peer; this.peerConnection = { remoteDescription: null }; this.open = false; this.dead = false; }
-      send(m) { const o = this.other; if (this.open && o) post(o.ph, () => { if (o.open) o.fire('data', JSON.parse(JSON.stringify(m))); }); }
+      constructor(peer) { super(); this.peer = peer; this.peerConnection = { remoteDescription: null, iceConnectionState: 'connected' }; if (W.pcs) W.pcs.push(this.peerConnection); this.open = false; this.dead = false; }
+      send(m) { const o = this.other; if (this.open && o && !W.cut) post(o.ph, () => { if (o.open) o.fire('data', JSON.parse(JSON.stringify(m))); }); }
       close() { if (this.dead) return; this.dead = true; this.open = false; const o = this.other; if (o) post(o.ph, () => { if (!o.dead) { o.dead = true; o.open = false; o.fire('close'); } }); }
     }
     class Peer extends Em {
@@ -144,6 +144,28 @@ for (const s of [0, 12]) {
   const W = fresh(), A = W.phone('A'), B = W.phone('B'); A.tap(); run(2000); B.tap(); run(5000);
   const before = met(A, B); B.busy = Infinity; A.busy = clock + s * 1000; run((s + 14) * 1000);
   check(`the friend gone without a word${s ? `, the host busy for ${s} s then` : ''}: let go within 14 s`, before && A.ev.includes('lost') && !A.net.ids.length, A.is());
+}
+
+// 8b. the line itself goes down without a word (no 'close'): the browser says so (ICE) after a few seconds, and the friend is let go
+// sooner than after the 10 s; an outage that ends in time, a busy phone and the patience before a race (hold) stay as they are
+{
+  const down = (s, back, hold) => {   // -> s until A let B go (null: never)
+    const W = fresh(), A = W.phone('A'), B = W.phone('B'), pcs = []; W.pcs = pcs; A.tap(); run(2000); B.tap(); run(5000);
+    if (!met(A, B)) return 'not met';
+    if (hold) { A.net.hold(hold * 1000); B.net.hold(hold * 1000); }
+    W.cut = true; const t0 = clock; let gone = null;
+    for (let i = 1; i <= s * 4; i++) {
+      run(250);
+      if (i === 16) for (const pc of pcs) pc.iceConnectionState = 'disconnected';
+      if (back && i === back * 4) { W.cut = false; for (const pc of pcs) pc.iceConnectionState = 'connected'; }
+      if (gone == null && A.ev.includes('lost')) gone = (clock - t0) / 1000;
+    }
+    return gone;
+  };
+  const a = down(20), b = down(30, 5), c = down(40, 0, 25);
+  check('the line down, the browser says so: the friend let go within 8 s', a > 5 && a <= 8, a + ' s');
+  check('the line down for 5 s only: the friend is still there', b === null, b + ' s');
+  check('the line down while a long job is announced (hold 25 s): let go only after it', c >= 25 && c < 28, c + ' s');
 }
 
 // 9. one waits on the second place (a leftover on the first), a friend comes and goes, the leftover is gone: the next one, on the first

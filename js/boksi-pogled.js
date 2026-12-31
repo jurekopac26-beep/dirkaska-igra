@@ -1,7 +1,7 @@
 /* Boksi: pogled med postankom in napisi tekmecev (K1592, #2406; uporabnik je 31. 12. 2026 izbral različico C, brez bližnjega pogleda na
    ekipo). Ista kamera za avtom (chase), ki se od prevzema avtopilota počasi oddalji, dvigne in obrne proti progi, da ujame čim več
    tekmecev, do vrnitve avta (VOZIŠ TI!) pa se vrne na svoje mesto. Fizike se ne dotika: pogled gre skozi Render.setShot. Večji meni
-   postanka je v css/style.css (#h-stop). Posnetek dirke ima še svojo kamero boksov (js/render.js pitCine). */
+   postanka je v css/style.css (#h-stop). V posnetku dirke isti pogled (posnetek), tudi čez TV kamere, brez napisov. */
 const BoksiPogled = (() => {
   'use strict';
   // k: razdalja glede na običajno; pitch: naklon (rad); yaw: obrat proti progi (stopinje); tin, tout: s v pogled za bokse in nazaj
@@ -9,6 +9,7 @@ const BoksiPogled = (() => {
   // obrat [leže in na računalniku, pokonci], kjer bi streha boksov z običajnim obratom zakrila avto med postankom (izmerjeno na vseh progah z boksi, z odprtim in zaprtim menijem)
   const YAW = { buriram: [24, 36], lusail: [10, 36], montreal: [10, 10], rbring: [-5, 14], riohondo: [24, 36], sakhir: [20, 30] };
   let yawT = null, hs = 0, lag = 0;   // (hs: smer pogleda, sledi smeri avta kot pri kameri za avtom, a počasneje; lag: zaostanek za njo)
+  let rp = null;   // (posnetek: { h: smer pogleda, d: odmik od običajne kamere ob prevzemu })
   let w = 0, mine = false, on = false, box = null, tags = [], from = null;
   const ss = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -31,7 +32,14 @@ const BoksiPogled = (() => {
   }
 
   // off: konec pogleda (tudi, ko dirka med postankom izgine: nova dirka, meni, posnetek)
-  function off() { if (mine) { Render.setShot(null); mine = false; } w = 0; on = false; from = null; for (const t of tags) t.style.display = 'none'; }
+  function off() { if (mine) { Render.setShot(null); mine = false; } w = 0; on = false; from = null; rp = null; for (const t of tags) t.style.display = 'none'; }
+
+  function show(race, s) {
+    // (megla kot pri kameri za avtom s te razdalje, js/render.js updateCamera; brez fogD je NaN)
+    const look = race.track.def.look, W = Render.world;
+    s.fogD = Math.hypot(s.px - s.tx, s.py - s.ty, s.pz - s.tz) * ((look && look.fogK) || 1) * (W && W.fogAt ? W.fogAt(s.px, s.pz) : 1);
+    Render.setShot(s); mine = true;
+  }
 
   // pred vsakim Render.frame: vrne pogled za bokse, če je avto igralca v njih
   let pan = 1, was = null;   // (was: kje je bil avto ob prejšnji sliki; kamera ob prevzemu je še tam za njim)
@@ -54,10 +62,25 @@ const BoksiPogled = (() => {
       if (!from.d) { const b = pose(P, al, 0, side, 0); from.d = [from.x + was.x - b.px, from.y - b.py, from.z + was.z - b.pz]; }
       const q = 1 - ss(from.t); s.px += from.d[0] * q; s.py += from.d[1] * q; s.pz += from.d[2] * q;
     }
-    // (megla kot pri kameri za avtom s te razdalje, js/render.js updateCamera; brez fogD je NaN)
-    const look = race.track.def.look, W = Render.world;
-    s.fogD = Math.hypot(s.px - s.tx, s.py - s.ty, s.pz - s.tz) * ((look && look.fogK) || 1) * (W && W.fogAt ? W.fogAt(s.px, s.pz) : 1);
-    Render.setShot(s);
+    show(race, s);
+  }
+
+  // posnetek dirke, pred vsakim Render.frame: isti pogled po uri posnetka (P.rpPit iz js/game.js rpPit: prevzem in vrnitev avta), zato je
+  // tudi po skoku po časovnici in nazaj na istem mestu. P: avto, ki ga posnetek gleda; dt: korak posnetka; skok: čas je skočil
+  function posnetek(race, P, dt, skok, tv) {
+    const o = P && P.rpPit, tp = o && o.inPit && o.pitAP && o.pitApT != null ? o.tNow - o.pitApT : -1;
+    if (tp < 0) { if (mine) off(); return; }
+    const u = ss(Math.max(0, Math.min(1, tp / V.tin, o.pitEnd != null ? (o.pitEnd - o.tNow) / V.tout : 1)));
+    w = u;
+    const side = race.track.def.pit[0] < 0 ? 1 : -1, c = Render.camera.position, nov = !rp || skok;
+    yawT = YAW[race.track.def.id] || null;
+    if (nov) rp = { h: P.h, d: null, x: c.x, y: c.y, z: c.z, hs: !tv && !skok && tp < 0.5 };
+    const m = 0.6 * dt; rp.h += Math.max(-m, Math.min(m, wrap(P.h - rp.h) * (1 - Math.exp(-dt * 5))));
+    lag = wrap(rp.h - P.h) * ss(u / 0.5);
+    const s = pose(P, 1, u, side, 0, tp);
+    if (nov && rp.hs) { const b = pose(P, 1, 0, side, 0, 0); rp.d = [rp.x - b.px, rp.y - b.py, rp.z - b.pz]; }   // (kamera za avtom: brez skoka od tam, kjer je bila; TV kamera: rez)
+    if (rp.d && tp < 1) { const q = 1 - ss(tp); s.px += rp.d[0] * q; s.py += rp.d[1] * q; s.pz += rp.d[2] * q; }
+    show(race, s);
   }
 
   // po Render.frame: ime in mesto nad tekmeci, samo med postankom
@@ -85,5 +108,5 @@ const BoksiPogled = (() => {
     }
     for (; n < tags.length; n++) tags[n].style.display = 'none';
   }
-  return { before, after, off };
+  return { before, after, posnetek, off, get w() { return w; } };   // (w: utež pogleda, 0 običajna kamera, za teste)
 })();
