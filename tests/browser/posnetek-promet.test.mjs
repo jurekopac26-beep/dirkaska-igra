@@ -2,7 +2,7 @@
 // the replay where it was in the drive at the same moment, turned and leaning the same way, with the same brake lights and indicators (the
 // samples are 20 a second: between two of them within a few centimetres). After the replay the race and its traffic are exactly as it left them.
 //   node tests/browser/posnetek-promet.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('the replay moves every car as the drive did');
 const srv = await serve();
@@ -32,15 +32,22 @@ function compare(D, R) {
 const moved = (a, b) => a.veh.filter((v, k) => !v.off && !b.veh[k].off && Math.hypot(v.x - b.veh[k].x, v.z - b.veh[k].z) > 2).length;
 const firstDiff = (a, b, p = '') => { if (a === b) return ''; if (a && b && typeof a === 'object' && typeof b === 'object') { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = firstDiff(a[k], b[k], p + '.' + k); if (d) return d; } return ''; } return `${p}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`; };
 
-async function run(mode, name, sec, sets, ID = 'zurich', cap = 0) {
+// The same race every time (the test mode, ?seme=): with the race's seed left to chance and the start left to the clock the traffic near the
+// cars was another on every run, 37 to 79 vehicles compared, and the check that there are more than 50 failed on about one run in three
+// (docs/nestabilni-testi.md, cause 4). every: a picture each so many seconds of the drive
+const SEME = 1836;
+async function run(mode, name, sec, sets, ID = 'zurich', cap = 0, every = 5) {
   const foot = ID !== 'zurich';
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: ID, hlv: 0, ...sets }, { width: 480, height: 270 });
+  const { page, errors } = await openGame(browser, srv.base + `/index.html?proga=${ID}&nacin=${mode}&t=1&seme=${SEME}`, { quality: 'low', shadows: 0, camera: 'chase', track: ID, hlv: 0, ...sets }, { width: 480, height: 270 });
   const frames = (n) => page.evaluate((n) => new Promise(res => { let k = 0; const f = () => ++k >= n ? res() : requestAnimationFrame(f); requestAnimationFrame(f); }), n);
+  // (driven by the game itself to 1 s after the start, step by step, and paused there: no step of it by the clock)
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
+  const st = await page.evaluate(() => { const g = window.__game; return { track: g.race && g.race.track.def.id, phase: g.phase, t: g.race && +g.race.time.toFixed(4), repro: g.repro, traffic: !!(g.race && g.race.tf) }; });
+  T.check(`${name}: the repeatable race, paused 1 s after the start`, st.track === ID && st.phase === 'racing' && st.t >= 1 && st.t < 1.02 && !!st.repro && st.repro.on && st.repro.seed === SEME && st.traffic === (mode === 'traffic'), JSON.stringify(st));
   if (cap) await page.evaluate((v) => { window.__game.recCap = v; }, cap);
-  await startTrack(page, ID, mode);
   // (the drive, on autopilot, on the pause: only these steps move it; pictures at moments between two samples)
   const D = await page.evaluate(`(() => { const g = window.__game, out = []; g.pause(); for (let k = 0; k < 40 && g.phase !== 'racing'; k++) g.sim(0.5, true);
-    for (let k = 0; k < ${sec}; k++) { g.sim(1 + (k % 7) / 120, true); const P = g.race.player; if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P); if (k % 5 === 3) {
+    for (let k = 0; k < ${sec}; k++) { g.sim(1 + (k % 7) / 120, true); const P = g.race.player; if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P); if (k % ${every} === ${every} - 2) {
       // (the lights that change within 50 ms of the picture, a sample's length: left out of the comparison of the lights)
       const lit = () => [...g.race.cars.map(c => c.inBrk > 0.08 && c.vl > 0.5 ? 1 : 0), ...(g.race.tf ? g.race.tf.veh.map(v => [!!v.brake, v.ind, v.st > 0, v.dmg || 0].join()) : [])], L = [];
       for (let j = 0; j < 7; j++) { L.push(lit()); g.sim(1 / 120, true); } const d = ${SNAP}; for (let j = 0; j < 7; j++) { L.push(lit()); g.sim(1 / 120, true); } L.push(lit());
@@ -59,7 +66,7 @@ async function run(mode, name, sec, sets, ID = 'zurich', cap = 0) {
   if (mode === 'traffic') {
     T.check(`${name}: the road's traffic drives in the drive (or this test says nothing)`, D.some((d, k) => k && moved(D[k - 1], d) > 3) && (!foot || S('nPed') > 20), txt({ veh: S('nVeh'), ped: S('nPed'), trams: S('nTram') }));
     T.check(`${name}: and in the replay too, not standing where the race ended`, R.some((d, k) => k && moved(R[k - 1], d) > 3), txt({ moved: R.map((d, k) => k ? moved(R[k - 1], d) : 0) }));
-    T.check(`${name}: every vehicle where the drive had it, within 10 cm and a degree, none missing`, S('nVeh') > 50 && M('veh') < 0.1 && M('vehTurn') < 0.02 && !S('lost'), txt({ m: M('veh'), rad: M('vehTurn'), lost: S('lost'), worst: C.map(c => c.worst) }));
+    T.check(`${name}: every vehicle where the drive had it, within 10 cm and a degree, none missing`, S('nVeh') > 50 && M('veh') < 0.1 && M('vehTurn') < 0.02 && !S('lost'), txt({ n: S('nVeh'), m: M('veh'), rad: M('vehTurn'), lost: S('lost'), worst: C.map(c => c.worst) }));
     // (someone back at the edge of the road is put on their line in one step of the game, up to some 30 cm: between two samples not to be told; 2 in 23,000)
     T.check(`${name}: the people on foot within 10 cm (at most one in fifty within 50 cm), the trams and their gates within 5 cm`, S('pedOff') <= S('nPed') / 50 && M('ped') < 0.5 && M('tram') < 0.05 && M('gate') < 0.05, txt({ ped: M('ped'), tram: M('tram'), gate: M('gate') }));
   }
@@ -73,6 +80,6 @@ async function run(mode, name, sec, sets, ID = 'zurich', cap = 0) {
   await page.close();
 }
 try {
-  await Promise.all([run('traffic', 'in the traffic', 60, {}), run('race', '22 cars', 40, { rivals: 21 }), run('race', '22 cars at the limit of the memory', 40, { rivals: 21 }, 'zurich', 8e5), run('traffic', 'a road with people on foot', 45, {}, 'vrsic')]);
+  await Promise.all([run('traffic', 'in the traffic', 60, {}, 'zurich', 0, 3), run('race', '22 cars', 40, { rivals: 21 }), run('race', '22 cars at the limit of the memory', 40, { rivals: 21 }, 'zurich', 8e5), run('traffic', 'a road with people on foot', 45, {}, 'vrsic', 0, 3)]);
 } catch (e) { T.check('the test ran', false, String(e && e.message || e).slice(0, 400)); } finally { await browser.close(); await srv.close(); }
 T.done();
