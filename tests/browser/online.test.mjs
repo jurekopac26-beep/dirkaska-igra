@@ -272,17 +272,29 @@ try {
   T.check('quick match: the host starts early: the race is for the three in the room, which takes nobody more; the next one waits in a new room', lockC.locked && lockC.grid && lockC.grid.length === 3 && fAlone && fRole === 'host',
     `host ${JSON.stringify(lockC)}, Fani alone ${fAlone} (${fRole})`);
   await Promise.all([C, D, E].map(x => until(x.page, () => { const g = window.__game; return !!(g.race && g.race.state === 'racing' && g.net && g.net.race); }, null, 240000)));   // (three worlds built at once: over 90 s on a slow machine)
-  await wait(7000);
-  const look = () => Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, own: r.player.dist, v: +r.player.speed.toFixed(1), t: Date.now(), cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
-  // (the pages are read one after another: where each car is when the other page is read, from its own speed; then off by at most 40 m and
-  // the network's delay at that speed, 0.4 s: 10 states a second passed on by the host in batches, and drawn a little behind. A page the
-  // test machine keeps busy is read late and may draw the others a second or two behind for that moment: then the three are read again,
-  // a second apart, at most five times)
-  const fine = (views) => {
-    const own = Object.fromEntries(views.map(v => [v.me, v]));
-    const near = (vw, id, d) => { const o = own[id]; if (!o) return false; const at = o.own + o.v * (vw.t - o.t) / 1000; return Math.abs(d - at) < 40 + 0.4 * o.v; };
-    return views.every(v => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 && Object.entries(v.seen).every(([id, d]) => d > 5 && near(v, id, d)));   // (off the grid)
+  // (each page's own way, frame by frame: the shared clock and where its car was then; only read)
+  for (const x of [C, D, E]) await x.page.evaluate(() => { const log = window.__way = [], f = () => { const g = window.__game, n = g.net && g.net.race; if (!n || !g.race) return;
+    if (n.frameT && (!log.length || log[log.length - 1][0] !== n.frameT)) log.push([n.frameT, g.race.player.dist, g.race.player.speed]); if (log.length < 20000) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  // (7 s of the race on every page, by the race's own clock and not the test's: a frame over 0.5 s loses time by design, so on a busy machine 12 s
+  // here were 3 s of the race, and the last on the grid, 16.5 m behind the line, was rightly not yet 5 m over it; docs/nestabilni-testi.md, 48)
+  const drove = Date.now();
+  await Promise.all([C, D, E].map(x => until(x.page, () => { const r = window.__game.race; return !!(r && r.time >= 7); }, null, 120000)));
+  console.log(`     7 s of the race of three on every page: after ${((Date.now() - drove) / 1000).toFixed(1)} s`);
+  // (first what each page shows, then all three ways: they reach past every frame that was looked at)
+  const look = async () => {
+    const vs = await Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, f: g.net.race.frameT, cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
+    const ways = await Promise.all([C, D, E].map(x => x.page.evaluate(() => window.__way)));
+    const at = (me, t) => { const w = ways[vs.findIndex(v => v.me === me)] || []; let k = w.length - 1; while (k >= 0 && w[k][0] > t) k--; return w[k] || null; };   // (its last frame at or before t)
+    for (const v of vs) v.was = Object.fromEntries(Object.keys(v.seen).map(id => {
+      const h = v.me === 'h' || id === 'h' ? [v.f] : at('h', v.f), o = h && at(id, h[0]); return [id, o && { d: +o[1].toFixed(1), v: +o[2].toFixed(1), ago: Math.round(v.f - o[0]) }]; }));
+    return vs;
   };
+  // (a car is sent once a frame of its own page, passed on in a frame of the host's and shown in a frame of the one who looks: compared with where
+  // it was in the last frame that could be there by then, whatever a frame takes; then off by at most 40 m and the network's delay at its speed,
+  // 0.4 s: 10 states a second passed on by the host in batches. By the test's clock and the car's speed, as before, a page that takes 2 s a frame
+  // was off by 60 m and more with nothing wrong. Read again, a second apart, at most five times)
+  const fine = (views) => views.every(v => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 &&
+    Object.entries(v.seen).every(([id, d]) => d > 5 && v.was[id] && Math.abs(d - v.was[id].d) < 40 + 0.4 * v.was[id].v));   // (off the grid)
   let views = await look();
   for (let k = 0; k < 5 && !fine(views); k++) { await wait(1000); views = await look(); }
   T.check('quick match, the race of three (a big grid: 10 states a second, the host passes them on in batches): three cars on every page, each sees the other two move where they are',
