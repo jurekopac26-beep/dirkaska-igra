@@ -183,3 +183,5 @@ Povprečje vseh 120 meritev je +0,6 %. S 40 pari: nizka pri 950 m +4,5 do +8,2 %
 | nizka, »Normalno«, cenejše sence | +2,0 % (+5,9) | +3,4 % (+5,2) |
 
 Edina točka nad mejo je bila srednja stopnja suho pri 250 m (+10,4 %); s 40 pari je +0,1 % in ta vrednost je v tabeli. Na pravem telefonu ni merjeno. Slike: veja `slike/rastro-2712`, mapa `k1131`.
+
+**Hiša pri 3818 m, 31. 12. 2026** (K1865): prijava, da se avto tam zagozdi v hiši, se ne ponovi. Hiša iz zemljevida (17 m levo od ceste) v igri ni narisana in avta nič ne drži: zapelje na travnik in se vrne na cesto. Pri narisanih hišah (3175–3203 m) se v 360 vožnjah ni zagozdil noben avto. Popravka ni, dodan je test (`tests/rastro.test.js`).

@@ -10402,6 +10402,7 @@ const Core = (function () {
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
+      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { this.rescue(c); return; }
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
         if (c.offT) c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
@@ -10418,6 +10419,15 @@ const Core = (function () {
         c.offT = (c.offT || 0) + dt; if (leg || c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
+    }
+    // a car with a trailer jammed in a hairpin between the two legs' rails (def.unfenced's third number; Trebević 587-608 m: a trailer that cut the corner behind the
+    // rail is held there, wallCollide, its car in front of it): 10 s on a pedal within 4 m, a part of it off the road: put back on the road, no damage. No other car jams there
+    _tlStuck(c, dt) {
+      const w = this.track.w, R = c.tl, A = c.tlA, off = Math.abs(c.q.d) > w || Math.abs(R.q.d) > w || (R.next && Math.abs(R.next.q.d) > w);
+      if (!A || !off || c.finished || (c.wreck && c.wreck.dnf) || Math.hypot(c.x - A[0], c.z - A[1]) > 4) { c.tlA = off ? [c.x, c.z, 0] : null; return false; }
+      if (c.inThr > 0.3 || c.inBrk > 0.3) A[2] += dt;
+      if (A[2] < 10) return false;
+      c.tlA = null; return true;
     }
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)
