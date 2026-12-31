@@ -2649,8 +2649,17 @@ Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski ces
 Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
 
 - **Nos zidu boksov**: dokler je središče avta še pred nosom, je dotik čelni udarec (prej je avto do 1 m odrinilo vstran brez udarca). Na progah z boksi, za igralca in avte, ki so v boksih ali vanje namenjeni.
-- **Strm začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,35 (v celoti pri 0,7; OCENA) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej.
-- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova).
+- **Začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,05 (v celoti pri 0,15; OCENA; pred K1862 0,35 in 0,7) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej. Vogal, ki je v 1 m od konca zožitve in za njim ograja spet pada, ostane pri stranskem potisku (`K.vrh`).
+- **K1862, avto poskoči ob začetku ograje:** Zandvoort 1556 m, Monaco 1116 m in Bathurst 2988 m imajo strmino 0,13–0,32, torej pod staro mejo. Ograja je avto brez udarca prestavljala 5–22 cm v stran na korak. Zdaj je to udarec v poševno ograjo. Izmerjeno (cv 6, 1692 voženj ob ograji na progo in fiziko, premiki nad 5 cm na korak):
+
+  | mesto | Klasična prej → zdaj | Nova prej → zdaj | škoda na vožnjo (Klasična) |
+  |---|---|---|---|
+  | Zandvoort 1420–1700 m | 14121 → 148 | 14031 → 319 | 0,66 → 0,88 % |
+  | Monaco 980–1260 m | 1748 → 488 | 2651 → 800 | 2,15 → 2,28 % |
+  | Bathurst 2850–3130 m | 19236 → 127 | 23653 → 440 | 1,17 → 1,98 % |
+
+  Preostali premiki nad 10 cm so pravi udarci pri 28–49 m/s. Odboj ob udarcu pod kotom 15–89° je ostal enak (največ +0,9 km/h). Blažitev strmega udarca (`eC`, `armC`) se zdaj izklaplja postopno, od strmine 0,35 do 0,7 (`K.st0`, `K.st1`), prej skupaj s pravo normalo. Meji 0,03 in 0,1 sta preveč zmanjšali drsenje v ovinku s polmerom 60 m (`drsenje.test.js`).
+- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova, položni začetki Zandvoort, Monaco in Bathurst).
 
 ### Drsenje ob ograji (`js/trki/drsenje.js`)
 
@@ -3777,7 +3786,7 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 
 Pripomba uporabnika: avto se čudno odbija od ograje, pri trku avta v avto se preveč odbija. Meritev: `tools/trki/odboj.js` (samo Realistična; `GAME_ROOT` meri drugo kopijo igre). Fizika vožnje se ne spremeni.
 
-- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`; jeklo ima svoj `eC` v `snovi.js`): do pol krajša ročica sunka, zato se avto manj zavrti, in manj odboja: jeklo do 60 %, beton do 20 %, postopno od 4,5 do 28 m/s v ograjo (popravek K1628, spodaj). Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`) ter tovornjak s prikolico.
+- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`; jeklo ima svoj `eC` v `snovi.js`): do pol krajša ročica sunka, zato se avto manj zavrti, in manj odboja: jeklo do 60 %, beton do 20 %, postopno od 4,5 do 28 m/s v ograjo (popravek K1628, spodaj). Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`; od K1862 postopno, od strmine 0,35 do 0,7) ter tovornjak s prikolico.
 - **Udarec repa po nosu** (`OD.wp`, `h0`–`n1` v `drsenje.js`): pri hitrem avtu brez odboja, vrtenje po njem največ 0,35 rad/s.
 - **Avto v avto** (`KV.real.eH`, `STK.EH`): nad 7 m/s (Nova 5) hitrosti dotika odboj postopno upade, od 13 m/s je del nad `e1` za 50 oziroma 60 % manjši. Počasni dotiki so enaki.
 
