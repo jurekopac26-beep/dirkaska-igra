@@ -6003,6 +6003,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       phase = 'lights'; phaseT = on ? phaseT - NET_INTRO : 0; $('h-lights').classList.add('show');
       holdT = on ? on.hold : 0;   // (online: how long the five lights stay on, the host's)
       if (S.control === 'tilt' && Input.tiltAlive()) Input.calibrate();
+      if (on && phaseT > 0.8 * 5 + holdT) updatePhase(0, inp);   // (online, this phone stood still from the grid to past the planned moment: the start in this very frame, not one frame later)
     } else if (phase === 'lights') {
       const n = on ? Math.min(5, Math.floor(phaseT / 0.8) + 1) : Math.max(1, CD_N - Math.floor(phaseT / CD_S));   // (three lights on, one out at each step; online five, one on at a time)
       if (n !== lightsOn) { lightsOn = n; setLights(n, false); Sfx.beep(520, 0.16, 0.14); }

@@ -89,10 +89,11 @@ try {
   // one frame takes seconds and the host's car is already off; docs/nestabilni-testi.md, 34)
   // (and every frame's own time, the game's, for the seconds the long ones lose: see lag below)
   for (const p of [A.page, B.page]) await p.evaluate(() => { const ts = window.__ts = [], f = (t) => { if (ts.length < 20000) { ts.push(t); requestAnimationFrame(f); } }; requestAnimationFrame(f); });
-  for (const p of [A.page, B.page]) await p.evaluate(() => { const g = window.__game, now0 = Net.now, log = []; let d = -1;
+  const clock = (p) => p.evaluate(() => { const g = window.__game, now0 = Net.now, log = []; let d = -1;
     window.__clk = { log, row: null, off: () => { Net.now = now0; } };
     Net.now = function () { const t = now0.apply(this, arguments), f = g.fr.drawn; if (f !== d && log.length < 5000) { d = f; log.push([f, t]);
       const r = g.race; if (r && r.remote && r.state !== 'racing') window.__clk.row = { d: [r.player.dist, r.remote.dist], side: Math.sign((r.remote.x - r.player.x) * Math.sin(r.player.h) - (r.remote.z - r.player.z) * Math.cos(r.player.h)) }; } return t; }; });
+  for (const p of [A.page, B.page]) await clock(p);
   await A.page.evaluate(() => window.__game.onAction('net-go'));
   const goA = await until(A.page, () => { const n = window.__game.net; return n && n.race ? n.race.goAt : null; }), goB = await until(B.page, () => { const n = window.__game.net; return n && n.race ? n.race.goAt : null; });
   T.check('race: both phones plan the same start moment', goA === goB, `host ${goA}, friend ${goB}`);
@@ -107,8 +108,8 @@ try {
     const cur = L[i], prev = L[i - 1];
     return { ok: !!(prev && cur[0] === prev[0] + 1 && prev[1] <= go && cur[1] > go && st >= cur[1]), late: st - go, before: prev ? prev[1] - go : null, frame: prev ? cur[1] - prev[1] : null }; }, [go, st]);
   const [oA, oB] = await Promise.all([onTime(A.page, goA, sA), onTime(B.page, goB, sB)]);
-  T.check('race: both start on time (in the first frame after the planned moment)', oA.ok && oB.ok,
-    `host +${oA.late.toFixed(0)} ms (the frame before at ${oA.before == null ? '-' : oA.before.toFixed(0)} ms, a frame ${oA.frame == null ? '-' : oA.frame.toFixed(0)} ms), friend +${oB.late.toFixed(0)} ms (${oB.before == null ? '-' : oB.before.toFixed(0)} ms, ${oB.frame == null ? '-' : oB.frame.toFixed(0)} ms)`);
+  const saysOn = (a, b) => `host +${a.late.toFixed(0)} ms (the frame before at ${a.before == null ? '-' : a.before.toFixed(0)} ms, a frame ${a.frame == null ? '-' : a.frame.toFixed(0)} ms), friend +${b.late.toFixed(0)} ms (${b.before == null ? '-' : b.before.toFixed(0)} ms, ${b.frame == null ? '-' : b.frame.toFixed(0)} ms)`;
+  T.check('race: both start on time (in the first frame after the planned moment)', oA.ok && oB.ok, saysOn(oA, oB));
   const cars = (p) => p.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, me: r.player.num, it: r.remote.num, model: r.remote.m.id, grid: [r.player.grid, r.remote.grid] }; });
   const cA = await cars(A.page), cB = await cars(B.page);
   T.check("race: the two of them on the grid, each with the other's car; the same start number is changed for the friend", cA.n === 2 && cB.n === 2 && cA.model === 'levs' && cB.model === 'kaze' && cA.me === 1 && cA.it === 2 && cB.me === 2 && cB.it === 1 && cA.grid.join() === '1,2' && cB.grid.join() === '2,1',
@@ -207,7 +208,16 @@ try {
     const t = document.getElementById('on-track'); t.value = PROGA; t.dispatchEvent(new Event('change')); return { first, off: document.getElementById('zb-bgpol').classList.contains('off'), sel: !!document.querySelector('#zb-mode [data-zbm=""].sel') }; });
   T.check('room again: by turn the host next (Po vrsti (Ana)); back to Dirka, the patrol\'s choice hidden', turn.first === 'Po vrsti (Ana)' && turn.off && turn.sel, JSON.stringify(turn));
   for (const p of [A.page, B.page]) await p.evaluate(() => { window.__game.autoDrive = true; });
+  // (both pages stand still from the grid to 0.8 s past the planned moment, as on a busy machine or a phone busy with something else: the race
+  // begins in the first frame after it there too, not a frame later with the five lights still to come; docs/nestabilni-testi.md, 49)
+  for (const p of [A.page, B.page]) { await clock(p); await p.evaluate(() => { const g = window.__game, now = () => Net.now(); window.__stood = null;
+    const t = setInterval(() => { const n = g.net, r = n && n.race; if (!n) clearInterval(t); if (!r || r.startT != null || g.phase !== 'intro') return;
+      clearInterval(t); const from = now(); while (now() < r.goAt + 800); window.__stood = { from: from - r.goAt }; }, 5); }); }
   await go(A.page, B.page);
+  const st3 = await Promise.all([A.page, B.page].map(p => p.evaluate(() => { const r = window.__game.net.race; return { go: r.goAt, st: r.startT, stood: window.__stood }; })));
+  const [o3A, o3B] = await Promise.all([onTime(A.page, st3[0].go, st3[0].st), onTime(B.page, st3[1].go, st3[1].st)]);
+  T.check('third race: both pages stood still over the start: each starts in its first frame after the planned moment', st3.some(x => x.stood) && o3A.ok && o3B.ok,
+    `${saysOn(o3A, o3B)}; stood still from ${st3.map(x => x.stood ? (x.stood.from / 1000).toFixed(1) + ' s' : 'not at all').join(' and ')}`);
   const plain = await A.page.evaluate(() => ({ mode: window.__game.race.zbMode || '', tf: !!window.__game.race.tf, it: !!window.__game.race.remote.police }));
   T.check('third race: a race again (no pursuit, no traffic, no patrol car)', !plain.mode && !plain.tf && !plain.it, JSON.stringify(plain));
   await wait(3000);
