@@ -470,7 +470,7 @@
       for (const m of root.children) { const g = m.geometry; if (!m.isInstancedMesh || !m.count || !m.userData.vb || m.layers.mask !== 1 || m.material.transparent || !navadna(g)) continue;
         const gr = m.name === 'grmovje', s = kopija.get(m) || (m.castShadow ? m : null), k = [id(g.attributes.position), id(m.material), m.receiveShadow, gr, !!m.instanceColor, s ? id(s.geometry.attributes.position) : 0, s ? id(s.customDepthMaterial) : 0].join();
         let q = K.get(k); if (!q) K.set(k, q = { L: [], n: 0, g, gr, s }); q.L.push(mesta(m)); q.n += m.count; }
-      return [...K.values()].map(q => { const m = q.L[0].m, d = q.gr ? GRM_L : m.material.userData.vrste ? 0 : m.userData.th && q.g.index ? GOZD_D : kamD(q.g), f = d && (q.gr || m.userData.th) ? GOZD_F : Infinity;
+      return [...K.values()].map(q => { const m = q.L[0].m, d = m.material.userData.vrste ? 0 : q.gr ? GRM_L : m.userData.th && q.g.index ? GOZD_D : kamD(q.g), f = d && (q.gr || m.userData.th) ? GOZD_F : Infinity;
         const nova = (g) => { const o = mnozica(g, m.material, q.n, !!m.instanceColor); o.name = 'gozd'; o.receiveShadow = m.receiveShadow; o.userData.noVz = true; root.add(o); return o; }, lahka = (far) => { const g = okta(q.g, far); for (const n in g.attributes) g.attributes[n].noSeason = true; return g; };
         q.d = [d || Infinity, f]; q.barva = q.g.attributes.color; q.v = q.barva && q.barva.version; q.lahka = [lahka, d, f]; q.M = [nova(q.g), d ? nova(lahka(false)) : null, f < Infinity ? nova(lahka(true)) : null];
         if (q.s) { const s = q.s, sm = mnozica(s === m && d ? q.M[1].geometry : s.geometry, s.material, q.n, s === m && !!m.instanceColor); sm.customDepthMaterial = s.customDepthMaterial; senca(sm, B => posadi(q, [sm], SV, B)); }
@@ -612,7 +612,9 @@
   /* ---- the scrub of the slopes (the eighth round, 28. 12. 2026): the shared build plants nothing over 48 degrees, so the steep faces over the road were bare, and
      the coastal scrub (hornbeam, Christ's thorn, evergreen phillyrea and juniper; the land cover's shrubs are over two fifths of the track's cells) was hardly to be seen by the road.
      Low bushes in clumps of the ground's own pattern, all beyond the barriers' line with their whole crown, none on the car park, the viewpoints and by the vans past the start. No tree, no
-     collision, and no ground for a wheel (noVz). A shape of 39 triangles, 15 on NIZKA; there nearer the road and fewer ---- */
+     collision, and no ground for a wheel (noVz). A shape of 39 triangles, 15 on NIZKA; there nearer the road and fewer.
+     By species above NIZKA (K1636, 31. 12. 2026): at 560 to 910 m this is the submediterranean belt, not the evergreen maquis of the shore (docs/proge/kotor.md): the oriental
+     hornbeam and Christ's thorn, bare in winter, have the shape »grm« of js/world-vrste-liki.js, the prickly juniper the needled »rusevje«. The places and widths are the old ones ---- */
   const GRM_R = [48, 48, 20], GRM_P = { 0: 0.3, 1: 0.42, 2: 0.55, 4: 0.3, 7: 0.22 };
   function grmGeo(seed, low) {
     const g = new API.GB(), R = API.rng(seed), ring = (n, r, y, a0) => { const L = []; for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * API.TAU, q = r * (0.8 + 0.4 * R()); L.push([Math.cos(a) * q, y * (0.85 + 0.3 * R()), Math.sin(a) * q]); } return L; };
@@ -634,7 +636,7 @@
     out.root.children.forEach(m => { if (m.isInstancedMesh && m.count > best && m.material.vertexColors && m.geometry.attributes.color && m.castShadow) { best = m.count; mat = m.material; } });   // (the trees' own material: no program more, the same haze and camera cut)
     if (!mat && !low && out.dyn.ouCut) mat = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut);   // (the trees are true species now, js/world-vrste.js: none has that material any more, and the scrub was gone; the same one again)
     if (!mat) return 0;
-    const t = new API.IChunks(grmGeo(8101, low), mat, low ? 96 : 130); t.th = 0;
+    const g0 = grmGeo(8101, low), vrste = !low && !!World.vrste && !World.vrste.IZKLOP, L = (vrste ? ['rusevje', 'grm'] : [null]).map(v => { const t = new API.IChunks(g0, mat, low ? 96 : 130); t.th = 0; if (v) t.vrsta = v; return t; });
     for (let zz = G.z0 + SP; zz < G.z0 + (G.nz - 2) * API.VRC; zz += SP) for (let xx = G.x0 + SP; xx < G.x0 + (G.nx - 2) * API.VRC; xx += SP) {
       const r1 = R(), r2 = R(), r3 = R(), r4 = R(), x = xx + (r2 - 0.5) * SP, z = zz + (r3 - 0.5) * SP;
       if (API.vrDist(x, z) > far + 8) continue;
@@ -645,9 +647,10 @@
       const m = T.query(x, z).s - T.startS; if (nn.dd < 12 && (m < 115 || m > T.raceLen - 40)) continue;
       const sl = API.caSlope(x, z); if (sl > 2.4) continue;
       const u = r1 / p, q = 0.88 + 0.26 * u, C = u < 0.4 ? [0.2, 0.25, 0.135] : u < 0.85 ? [0.25, 0.295, 0.165] : [0.31, 0.325, 0.205];   // (the evergreen, the hornbeam, the thorn: darker to yellower)
-      t.add(x, API.caGround(x, z) - 0.1 - 0.12 * w * Math.min(1.5, sl), z, r2 * API.TAU, w, h, C.map(e => e * q * 1.08)); n++;
+      const br = vrste && u < 0.4;   // (the juniper stands taller for its width than the thorn and the hornbeam; 1.3: the leaves shade one another, the old smooth shape did not)
+      L[vrste && !br ? 1 : 0].add(x, API.caGround(x, z) - 0.1 - 0.12 * w * Math.min(1.5, sl), z, r2 * API.TAU, w, br ? h * 1.3 : h, C.map(e => e * q * (vrste ? 1.3 : 1.08))); n++;
     }
-    const k0 = out.root.children.length; t.addTo(out.root, false);
+    const k0 = out.root.children.length; for (const t of L) t.addTo(out.root, false);
     for (const m of out.root.children.slice(k0)) { m.name = 'grmovje'; m.userData.noVz = true; }
     return n;
   }
