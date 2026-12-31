@@ -181,6 +181,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // a fast car is up to 22 m from the asphalt before it is put back (10 m, then 0.3 s): the houses farther out hold it too
   const fast = [[388, 1], [836, -1], [860, -1], [2356, 1], [3340, 1]].map(([m, side]) => go([m, side], 0.6, 45));
   check('a car off the road at 45 m/s is held by the houses 12 to 22 m out as well, not driven through them', fast.every(x => x.wall > 0 && x.past < 1.5), fast.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
+  // and nothing on the open grass before and after a house: the line opens 2 in 1 there and ends at the house's back wall (K1743)
+  const grass = [[619, -1, 0.35, 18], [224, -1, 0.35, 18], [635, -1, 1, 30], [635, -1, 0.6, 45], [2511, -1, 0.6, 45], [2527, -1, 1, 30], [306, -1, 1, 30]].map(([m, side, turn, v]) => go([m, side], turn, v));
+  check('no invisible wall on the open grass beside a house', grass.every(x => !x.wall && x.put === 1 && x.on), grass.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
   let gone = 0, rails = 0; for (const [k, og, b] of [[0, T.ogl, T.bl], [1, T.ogr, T.br]]) for (let i = 1; i < T.N - 1; i++) if (og && og[i - 1] === 0 && og[i] === 0 && og[i + 1] === 0) { rails++; const a = T.rock[k][i]; if (!(a > 0 && a < b[i] + 0.3)) gone++; }
   check('def.rock: every drawn guard rail is a wall', rails > 100 && gone === 0, `${rails} samples, ${gone} without`);
 }
