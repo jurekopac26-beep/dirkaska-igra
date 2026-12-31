@@ -3012,7 +3012,7 @@ const Core = (function () {
      spun more easily). Mehka: soft contact (little bounce, little turn, hard to spin: rubbing is racing). Kaskaderska: the crash games
      (bouncy, a hard rub, half as much turn again, spins easily, the rivals among themselves too, the grip back late). Realistična (real,
      the sixth choice, cv 6; in the row right after Simulacija): as a real crash (docs/trki-realizem.md, »Zasnova prototipa Realistična«):
-     Simulacija's numbers, but the bounce by the sources (between cars e1 0.03 over eV 10 m/s: 0.15-0.35 at 7-16 km/h, 0.05-0.2 at 25-60, the
+     Simulacija's numbers, but the bounce by the sources (between cars, before K1589's eH, which takes half of what is over e1 from 7 to 13 m/s on: e1 0.03 over eV 10 m/s: 0.15-0.35 at 7-16 km/h, 0.05-0.2 at 25-60, the
      cars part at 3-10 km/h from 100 km/h up; the barrier wall.e0 0.36 over wall.eV 4.5 m/s: the same 0.15-0.35 at 7-16 km/h, from 50 km/h
      up as before; fizika-4, tools/trki/preverjanje/krog-27-11/f4), and four things more, only at a touch (every place asks krOn(c)); also in the police chase (c.ck), for a truck with
      its trailer (c.tl: the tractor and the trailer's body) and in the pit lane (c.inPit), each of the three
@@ -3026,7 +3026,7 @@ const Core = (function () {
          without its grip, slides on at CRASH.slide g; a smaller one the tyres scrub as Simulacija's
        3 the barrier (wallR; a corner closing faster than wall.v0 m/s, slower a car leaning on it: as Simulacija's): a rigid body's push with
          all of its turn, at a point among the corners that bear (those within the crush, wall.face x the closing speed, wall.cr0 to wall.cr1 m,
-         of the deepest), its lever x wall.arm; the bounce wall.e0 down to wall.e1 in a hard knock (falling over wall.eV m/s, none under
+         of the deepest), its lever x wall.arm (K1589: a steep hit, the nose within ~25 deg of the normal, up to armC less of it and, from 4.5 to 28 m/s into the barrier, up to eC less bounce, by the sources a slow one keeps its 0.15-0.35 (K1628), not a truck with a trailer); the bounce wall.e0 down to wall.e1 in a hard knock (falling over wall.eV m/s, none under
          wall.eT), the rub wall.mu at that point; the grip by 1's rule
        4 a light thing (propCarHit, debrisHit): the car gets the push back of what the thing got (kTake: no share of its speed, no twitch), at the
          contact (the car's turn with it), and the two never leave with more energy than they came with (propPush, fizika-5) */
@@ -3035,8 +3035,8 @@ const Core = (function () {
     arc: { pm: 1.7, e0: 0.4, e1: 0.2, eV: 5, eT: 0.5, mu: 0.15, muL: 0, muV: 0.6, yaw: 1, yawP: 0.5, aH: 0.1, aS: 0.06, glP: 0.25, glA: 1.3, glR: 0.5, glT: 0.8, slT: 0.7, wI: 3 },
     soft: { pm: 1, e0: 0.15, e1: 0.06, eV: 4, eT: 0.8, mu: 0.2, muL: 0.2, muV: 0.6, yaw: 0.6, yawP: 1, aH: 0.15, aS: 0.12, glP: 1, glA: 1, glR: 0.5, glT: 0.7, slT: 0.8, wI: 2 },
     stunt: { pm: 1, e0: 0.4, e1: 0.2, eV: 6, eT: 0.5, mu: 0.5, muL: 0.6, muV: 0.3, yaw: 1.5, yawP: 1, aH: 0.06, aS: 0.04, glP: 1, glA: 1, glR: 1, glT: 1.3, slT: 1.2, wI: 4 },
-    real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3, stk: 1,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV); stk: two cars in Nova touch by kSoft (js/trki/stik.js), 0: by the knock of one step;
-      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // the rest is its own)
+    real: { pm: 1, e0: 0.3, e1: 0.03, eV: 10, eT: 0.5, eH: 0.5, mu: 0.35, muL: 0.4, muV: 0.5, yaw: 1, yawP: 1, aH: 0.1, aS: 0.06, glP: 1, glA: 1, glR: 0.5, glT: 0.6, slT: 1, wI: 3, stk: 1,   // (Realistična: Simulacija's numbers but a hard knock's bounce (e1, eV); stk: two cars in Nova touch by kSoft (js/trki/stik.js), 0: by the knock of one step;
+      aH2: 0.22, aS2: 0.1, aHf: 0.3, aSf: 0.15, wMax: 9, glX: 1, sl0: 3, slA: 0.1, nvP: 0.5, wall: { v0: 1.5, e0: 0.36, e1: 0.05, eV: 4.5, eT: 0.5, mu: 0.35, arm: 0.55, armC: 0.5, eC: 0.2, face: 0.06, cr0: 0.03, cr1: 0.5 } }   // the rest is its own)
   };
   // the versions by their number (TX.cv; the settings' crV + 1): new ones go at the end, a number once given stays (the settings keep it, the
   // tests and the renderer ask for Stara as 5). The order of the choices on the page is its own (index.html: Realistična after Simulacija)
@@ -3702,7 +3702,7 @@ const Core = (function () {
       this.dmg = 0; this.dz = [0, 0, 0, 0]; this.dents = []; this.dmgMode = 2;
       this.wet = 1;   // grip left in the rain (Race.setRain): 1 dry
       this.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 };   // the weather's share of it and of the brakes, the water under the car (wxSet; an object: the golden references digest only the plain fields)
-      this.ogd = { t: 0.5, g: 0.5, F: 0.5, w: 0.5, x: 0.5, z: 0.5, k: 0.5, n: 0 }; this.ogd.t = this.ogd.g = this.ogd.F = this.ogd.w = this.ogd.x = this.ogd.z = this.ogd.k = 0;   // (the run after a knock on the barrier, js/trki/drsenje.js »odhod po udarcu«: t the seconds the tyres' own model still drives it, g those until it may open again, F and w its side force and yaw step, x and z the barrier's normal, n the tail's slaps; 0.5: doubles from the start, as dg)
+      this.ogd = { t: 0.5, g: 0.5, F: 0.5, w: 0.5, x: 0.5, z: 0.5, k: 0.5, n: 0, vh: 0.5 }; this.ogd.vh = this.ogd.t = this.ogd.g = this.ogd.F = this.ogd.w = this.ogd.x = this.ogd.z = this.ogd.k = 0;   // (the run after a knock on the barrier, js/trki/drsenje.js »odhod po udarcu«: t the seconds the tyres' own model still drives it, g those until it may open again, F and w its side force and yaw step, x and z the barrier's normal, n the tail's slaps; 0.5: doubles from the start, as dg)
       this.dg = { k: 0.5 }; this.dg.k = 0;   // earth on its tyres after grass or sand (dirtGrip; first written as a fraction: a number field from the start)
       this.nv = { gz: 0.5, sp: 0.5, st: 0.5, sa: 0.5, sc: 0.5, sn: 0.5, sz: [0.5, 0.5, 0.5, 0.5] }; nvZero(this.nv);   // nova's: the load on its tyres over crests and in dips (nvLoad, evened out; an object as dg: the golden references digest only the plain fields)
       this.inPit = false; this.pitState = null; this.pitT = 0; this.pitDur = 0; this.pitDone = false; this.repairN = 0;   // pit lane: in it, stopping / repairing at the box
@@ -5455,6 +5455,7 @@ const Core = (function () {
   };
   // (ovStik found R on the outline: where that side is crushed already it goes on in, as far as the metal has given way)
   const zNot = (c, R, ch, sh) => { const L = kZl(c), f = L ? zSme(c, R, _ov.nx, _ov.nz, ch, sh) : -1; if (f < 0 || !(kZm(c, L, f, R.x, R.z) > 0.03)) return false; _zO.set(c, { R, f, p: 0 }); return true; };
+  let _celT = false;   // (the touch is the start of a wall or a steep barrier line, js/trki/celo.js: wallR's steep-hit damping, K1589, is not for it)
   function wallR(c, wx, wz, nx, nz, k, trk, sn, dt, R) {
     const W = SNOV && sn !== 1 && sn != null ? SNOV.odziv(sn, KC.wall) : KC.wall; let ax = wx, az = wz, mk = 0;
     if (k >= 0) { const vn0 = (c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz, cr = clamp(-W.face * vn0, W.cr0, W.cr1), ch = Math.cos(c.h), sh = Math.sin(c.h), P = c.corners, Y = c.phys === 'nova' && !_ne1.has(c) && kZl(c) ? P.map((p, j) => kZk(c, j, nx, nz)) : null, y = (j) => (Y ? Y[j] : 0), D = wallRoom(c, trk, k, W.cr0 + y(k)); let sw = 0, dm = 0;   // (Y: the metal crushed there before; not where the barrier stays in one step, _ne1)
@@ -5465,12 +5466,13 @@ const Core = (function () {
       ax /= sw; az /= sw; }
     // (od: the first slap of the tail after the nose's knock. The car is nearly along the barrier by then and its flank takes the push, not the
     // corner alone: a shorter lever, a little more bounce, already at a slow touch, and it never swings the nose back in: js/trki/drsenje.js)
-    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, ar = od ? od.rk : W.arm; ax *= ar; az *= ar;
+    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl || _celT ? 0 : sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - W.armC * cel); ax *= ar; az *= ar;   // (armC: K1589, a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
     const vn = (c.vx - c.w * az) * nx + (c.vz + c.w * ax) * nz; if (vn >= 0) return 0;   // (there it no longer closes: nothing)
-    const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
+    if (!od && k >= 0 && c.ogd) c.ogd.vh = k < 2 ? -vn : 0;   // (how hard the nose hit: the tail's slap after it, hit; a knock by the tail forgets it)
+    const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = (1 - W.eC * cel * sstep(4.5, 28, -vn)) * (1 - fast) * ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
     const tx = -nz, tz = nx, rt = ax * tz - az * tx, vx1 = c.vx + J * nx * im, vz1 = c.vz + J * nz * im, w1 = c.w + rn * J / I;
     const vt = (vx1 - w1 * az) * tx + (vz1 + w1 * ax) * tz, Jt = clamp(-vt / (im + rt * rt / I), -W.mu * J, W.mu * J);
-    const Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz, dvx = Px * im, dvz = Pz * im; let dw = (ax * Pz - az * Px) / I; if (od) { const wk = Math.sign(c.w) * Math.min(od.rw * Math.abs(c.w), od.rx); if ((c.w + dw - wk) * c.w < 0) dw = wk - c.w; }
+    const Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz, dvx = Px * im, dvz = Pz * im; let dw = (ax * Pz - az * Px) / I; if (od) { const wk = Math.sign(c.w) * Math.min(od.rw * Math.abs(c.w), od.rx); if ((c.w + dw - wk) * c.w < 0) dw = wk - c.w; if (hit && Math.abs(c.w + dw) > od.wp / hit) dw = Math.sign(c.w + dw) * od.wp / hit - c.w; }
     if (k >= 0 && zNov(c, k, mk, nx, nz, -vn, e, dvx, dvz, dw, dt || 1 / 120)) { if (OGDRS) zOgd(c, nx, nz, k > 1); return 1; }   // (Trki M5: over the time its metal takes to give way)
     if (R && zNovD(c, R, nx, nz, -vn, e, dvx, dvz, dw, dt || 1 / 120)) return 1;   // (a trunk into it, the same)
     const V0 = Math.hypot(c.vx, c.vz);
@@ -5672,7 +5674,7 @@ const Core = (function () {
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
         }
         const zV = zS !== null && (zS.a[k] > 0 || Z !== null && (Z.m >> k & 1) === 1);   // (Trki M5: a corner in it already, in its crushed metal)
-        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) { _celT = true; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = false; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
       }
       touch(wx, wz, pen, nx, nz, k);
     }
@@ -6183,7 +6185,7 @@ const Core = (function () {
     const vrx = (a.vx - a.w * raz) - (b.vx - b.w * rbz), vrz = (a.vz + a.w * rax) - (b.vz + b.w * rbx), vn = -(vrx * nx + vrz * nz);   // (vn: how fast they close)
     if (vn <= 0) { if (t1 > 0) { kOn(a, t1); kOn(b, t1); } return 0; }
     const kx = K.x1 != null && !(krOn(a) && krOn(b)), e1 = kx ? K.x1 : K.e1, eV = kx ? K.xV : K.eV;   // (Realistična, one of the two outside its rule: the pair's bounce is Simulacija's, as the share of the one outside is)
-    const e = vn < K.eT ? 0 : (e1 + (K.e0 - e1) * Math.exp(-(vn - K.eT) / eV)) * sstep(K.eT, K.eT + 0.5, vn);
+    const e = vn < K.eT ? 0 : (e1 + (K.e0 - e1) * Math.exp(-(vn - K.eT) / eV) * (kx || !K.eH ? 1 : 1 - K.eH * sstep(7, 13, vn))) * sstep(K.eT, K.eT + 0.5, vn);
     const rna = rax * nz - raz * nx, rnb = rbx * nz - rbz * nx, J = (1 + e) * vn / (tot + rna * rna / Ia + rnb * rnb / Ib);
     const tx = -nz, tz = nx, vt = vrx * tx + vrz * tz, rta = rax * tz - raz * tx, rtb = rbx * tz - rbz * tx, mu = K.mu * (K.muL + (1 - K.muL) * sstep(K.muV, K.muV + 1, vn));
     const Jt = clamp(-vt / (tot + rta * rta / Ia + rtb * rtb / Ib), -mu * J, mu * J), Px = J * nx + Jt * tx, Pz = J * nz + Jt * tz;
