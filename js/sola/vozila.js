@@ -264,18 +264,25 @@
     const L = crtaOd(t), w = t.len * 0.3; tocka(L, t.s - w, a_); tocka(L, t.s + w, b_); const k = nazaj(t) ? -1 : 1;
     t.x = (a_.x + b_.x) / 2; t.z = (a_.z + b_.z) / 2; t.h = Math.atan2((b_.z - a_.z) * k, (b_.x - a_.x) * k); t.y = S.ground ? S.ground(t.x, t.z) || 0 : 0;
   }
-  // how far along its line it can go: to a car of the race within its width (and a bit), or to the one ahead on the loop
+  // how far along its line it can go: to a car of the race within its width (and a bit), to a parked one knocked into its way
+  // (js/sola/parkirani.js), or to the one ahead on the loop
+  let zadeti = [];
   function prosto(t) {
     const L = crtaOd(t); let free = 99;
     for (const o of race.cars) {
       if (Math.hypot(o.x - t.x, o.z - t.z) > 16) continue;
       for (let d = t.len / 2; d < 10; d += 1) { tocka(L, t.s + d, a_); if (Math.hypot(o.x - a_.x, o.z - a_.z) < 3.4) { free = Math.min(free, d - t.len / 2); break; } }
     }
+    for (const { car: o } of zadeti) {
+      if (Math.hypot(o.x - t.x, o.z - t.z) > 16) continue; const c = Math.cos(o.h), n = Math.sin(o.h);
+      for (let d = t.len / 2; d < 10; d += 0.5) { tocka(L, t.s + d, a_); const x = a_.x - o.x, z = a_.z - o.z; if (Math.hypot(Math.max(0, Math.abs(x * c + z * n) - o.m.len / 2), Math.max(0, Math.abs(z * c - x * n) - o.m.wid / 2)) < t.wid / 2 + 0.35) { free = Math.min(free, d - t.len / 2); break; } }
+    }
     if (L.zaprta) for (const u of PK) if (u !== t && u.on && u.s0 >= 0) free = Math.min(free, (((u.s - t.s) % L.len) + L.len) % L.len - (t.len + u.len) / 2 - 2);
     return free;
   }
   function stepP(dt) {
     const s = race.player.q.s, on = promet && (s < DO || s > T.len - 60);
+    zadeti = on && g.SolaParkirani ? g.SolaParkirani.knocked() : [];
     for (const t of PK) {
       t.on = on; if (!on) continue;
       const L = crtaOd(t); let v = nazaj(t) ? PVZ : PV;

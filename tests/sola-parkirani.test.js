@@ -42,24 +42,34 @@ const free = (x, z, r) => !B.at(x, z, r) && x > LOT.LOT.x0 + 3 && x < LOT.LOT.x1
 const way = (c, side) => { const l = (c.L || c.len) / 2, h = side > 0 ? c.a + Math.PI : c.a, ux = Math.cos(c.a) * side, uz = Math.sin(c.a) * side; for (let d = l + 1.4; d < l + 7; d += 0.7) if (!free(c.x + ux * d, c.z + uz * d, 1.2)) return null; return { x: c.x + ux * (l + 5), z: c.z + uz * (l + 5), h }; };
 const shots = []; L.cars.forEach((c, i) => { for (const s of [1, -1]) { const w = way(c, s); if (w) shots.push(Object.assign({ i, c }, w)); } });
 check('there are cars to be driven into from the aisles', shots.length > 60, shots.length + ' ways');
+const FRONT = 53;   // (the lot's south side has no fence: the pavement, then the building's wall at z 53, svet-parkirisce BLD)
 const res = [];
 for (const v of [3, 8, 16]) for (let k = 0; k < shots.length; k += Math.ceil(shots.length / 24)) {
   const q = shots[k], r = drive(['lev', 'medved', 'vran', 'miska'][k % 4]); put(r, q.x, q.z, q.h, v); let peak = 0, t = 0, br = 0;   // (the brake let go at a standstill: held on it is the reverse gear)
   for (; t < 6 / DT; t++) { if (t * DT * v > (v < 5 ? 4.2 : 5.4)) br = 1; if (br && Math.hypot(r.player.vx, r.player.vz) < 0.5) br = 2; step(r, 0, br === 1 ? 1 : 0); peak = Math.max(peak, r.player.hitCar || 0); if (t * DT > 2.5 && !PA.count().act) break; }
   const H = PA.knocked(), h = H.find(o => o.i === q.i);
   res.push({ v, i: q.i, hit: H.length, peak, far: h ? Math.hypot(h.car.x - h.x0, h.car.z - h.z0) : 0, turn: h ? Math.abs(h.car.h - h.a0) : 0, dmg: h ? h.car.dmg : 0, dents: h ? h.car.dents.length : 0,
-    pdmg: r.player.dmg, out: H.some(o => !isFinite(o.car.x) || o.car.x < LOT.LOT.x0 - 1.5 || o.car.x > LOT.LOT.x1 + 1.5 || o.car.z < LOT.LOT.z0 - 1.5 || o.car.z > LOT.LOT.z1 + 1.5),
+    pdmg: r.player.dmg, out: H.some(o => !isFinite(o.car.x) || o.car.x < LOT.LOT.x0 - 1.5 || o.car.x > LOT.LOT.x1 + 1.5 || o.car.z < LOT.LOT.z0 - 1.5 || o.car.z > FRONT),
     moving: H.some(o => Math.hypot(o.car.vx, o.car.vz) > 0.01), H: H.map(o => ({ x: o.car.x, z: o.car.z, on: o.on })), body: H.every(o => o.on || !!B.at(o.car.x, o.car.z, 0.1)) });
 }
 for (const v of [3, 8, 16]) { const a = res.filter(q => q.v === v), far = a.map(q => q.far).sort((x, y) => x - y), d = a.map(q => q.dmg).sort((x, y) => x - y);
   check(`${v} m/s: every car driven into moves`, a.every(q => q.far > 0.02), `${a.length} shots, moved ${f2(far[0])} to ${f2(far[far.length - 1])} m, median ${f2(far[far.length >> 1])}; damage median ${f2(d[d.length >> 1])}, most ${f2(d[d.length - 1])}; in all ${a.reduce((s, q) => s + q.hit, 0)} cars moved`); 
   if (v >= 8) check(`${v} m/s: dented, the school's own car not (damage: 0, as the game has it)`, a.every(q => q.dents > 0 && q.dmg > 0 && q.pdmg === 0 && q.peak > 0), 'the least damage ' + f2(d[0])); }
 check('a harder knock moves it farther, none flies across the lot (16 m/s: under 12 m)', res.filter(q => q.v === 16).reduce((s, q) => s + q.far, 0) > 2 * res.filter(q => q.v === 3).reduce((s, q) => s + q.far, 0) && res.every(q => q.far < 12));
-check('none left the lot, all stand still after 6 s', !res.some(q => q.out || q.moving), res.filter(q => q.out || q.moving).length + '');
+check('none left the lot (to the south: the pavement up to the building), all stand still after 6 s', !res.some(q => q.out || q.moving), res.filter(q => q.out || q.moving).length + '');
 check('at rest and with nobody near: a solid body where it stands', res.every(q => q.body), res.filter(q => !q.body).length + '');
 
 // chain: the neighbours moved by a moved one at least somewhere
 check('a knocked car pushes others too', res.some(q => q.hit > 1), 'most in one shot ' + Math.max(...res.map(q => q.hit)));
+
+// the lot's traffic (js/sola/vozila.js): a knocked car lying across the aisle is waited for, not driven through
+{ const VZ = S.ctx.parts.vozila; VZ.nastavi({ promet: true });
+  const q = shots.find(o => Math.abs(o.c.z + 13.7) < 2 && o.c.x > 0 && o.z < -13.7) || shots[0], r = drive('medved'); put(r, q.x, q.z, q.h, 6);
+  for (let k = 0; k < 3 / DT; k++) step(r, 0, k * DT > 1 ? 0.4 : 0);
+  const h = PA.knocked()[0], o = h && h.car, box = (a) => { const c = Math.cos(a.h), s = Math.sin(a.h); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([u, v]) => [a.x + c * u * a.l / 2 - s * v * a.w / 2, a.z + s * u * a.l / 2 + c * v * a.w / 2]); };
+  const cross = (a, b) => { const A = box(a), D = box(b); return [a.h, a.h + Math.PI / 2, b.h, b.h + Math.PI / 2].every(k => { const c = Math.cos(k), s = Math.sin(k), p = A.map(w => w[0] * c + w[1] * s), m = D.map(w => w[0] * c + w[1] * s); return Math.max(...p) > Math.min(...m) && Math.max(...m) > Math.min(...p); }); };
+  let thru = 0, still = 0; if (o) { put(r, -30, 16.5, 0, 0); o.x = 10; o.z = -17; o.h = 0.6; o.vx = o.vz = o.w = 0; for (let k = 0; k < 70 / DT; k++) { S.ctx.parts.vozila.step(DT, r.player); if (k % 10 === 0 && VZ.parkirisce().some(t => cross({ x: t.x, z: t.z, h: t.h, l: t.len, w: t.wid }, { x: o.x, z: o.z, h: o.h, l: o.m.len, w: o.m.wid }))) thru++; } still = VZ.parkirisce().filter(t => t.vozi === 'krog' && t.v < 0.05).length; }
+  VZ.nastavi({ promet: false }); check('the lot\'s traffic stops before a knocked car in its way', !!o && !thru && still === 3, still + ' stand, ' + thru + ' steps through it'); }
 
 // the same drive again and a new one: everything back
 { const q = shots[0], r = drive(); put(r, q.x, q.z, q.h, 8); for (let k = 0; k < 480; k++) step(r, 0, 0); const n1 = PA.count().hit, at = B.list().length; { const s = T.N >> 1; put(r, T.px[s], T.pz[s], 0, 0); }
