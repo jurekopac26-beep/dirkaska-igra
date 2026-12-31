@@ -224,3 +224,11 @@ Klici risanja / tisoč oglišč na sliko (suho); klicev je povsod enako, ogliš�
 | 2000 m | 127 / 429 | 127 / 490 | 210 / 597 | 210 / 665 |
 | 2692 m | 110 / 366 | 110 / 427 | 157 / 439 | 157 / 514 |
 | 3205 m | 151 / 487 | 151 / 560 | 223 / 576 | 223 / 662 |
+
+### Brez nevidne ograje (31. 12. 2026, K1729, odločitev uporabnika)
+
+- Ob robu ceste ni več nevidne pregrade. Avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje (`unfenced: [10, 0.3, 1]`, kot Isuna). Prosto je približno 2,9 km leve in 0,6 km desne strani.
+- Vir: OSM na odseku nima nobene ograje (`barrier`), drugega odprtega vira ni; parapeti so ocena (tabela zgoraj) in ostanejo.
+- Avto še vedno ustavi, kar je narisano (`rock`, zapiše ga `tools/ella-ovire.mjs`): parapeti (3,2 km desno, 0,3 km levo), oba mostova po vsej dolžini, strme brežine in vseki (več kot 1 m nad cesto ali več kot 0,5 m in strmo) ter zidovi hiš.
+- Padca ni: na progah s tretjim številom v `unfenced` mostova ne sprožita padca čez rob (`Track.fallAt`), avto igra vrne.
+- Znano: ob opornih zidovih med serpentinami (levo 3263–3347 in 3379–3421 m, desno 3633–3707 m) tla za robom padejo do 30 m, avto pa je do vrnitve v višini ceste, torej za hip v zraku.
