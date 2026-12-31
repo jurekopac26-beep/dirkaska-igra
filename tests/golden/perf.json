@@ -353,8 +353,8 @@
   "calls": 100,
   "maxCalls": 117,
   "kverts": 223,
-  "maxKverts": 300,
-  "jsMs": 1.9
+  "maxKverts": 299,
+  "jsMs": 2.64
  },
  "hiva": {
   "calls": 177,
