@@ -438,6 +438,9 @@
   "top",
   "isle-mapileng",
   {
+   "hide": [
+    "meglica"
+   ],
    "W": 824,
    "H": 620,
    "wet": true,
@@ -920,6 +923,9 @@
   "top",
   "isle-ujarras",
   {
+   "hide": [
+    "ujDolina"
+   ],
    "W": 824,
    "H": 620,
    "wet": true,

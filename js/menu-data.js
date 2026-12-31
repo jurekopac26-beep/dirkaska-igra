@@ -358,7 +358,7 @@ window.MENU = {
    "finish": "Mã Pí Lèng",
    "alt": [
     1184,
-    1245
+    1105
    ]
   },
   "montreal": {
@@ -516,15 +516,15 @@ window.MENU = {
    "finish": "Savusavu",
    "alt": [
     5,
-    12
+    1
    ]
   },
   "ujarras": {
    "start": "Ujarrás",
    "finish": "Orosi Valley",
    "alt": [
-    1215,
-    1255
+    1026,
+    1314
    ]
   },
   "vaoala": {
