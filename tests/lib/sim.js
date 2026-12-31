@@ -167,6 +167,9 @@ function crashDrive(C, race, k) {
   return stuck;   // (true: rescued)
 }
 
+// (Katu-Jaryk without its invisible fence, 31. 12. 2026: at the old 4.5 s every set-up only rolls over open ground; tried 4-16 s, around the pick in quarters and with 12
+// other random sequences of the steps: 14.25 (from 14 to 14.75 s the formula and the prototype lose a panel in all 12), rally 13.25 (12.75 to 13.75 s), ev 13 (12.75 to 13.5 s))
+Object.assign(CRASH_AT, { katu: 14.25, 'katu/rally': 13.25, 'katu/ev': 13 });
 function makeRace(C, tid, opts) {
   const T = new C.Track(C.TRACKS.find(d => d.id === tid));
   const race = new C.Race(T, opts(C, !!T.def.timeTrial, tid));
