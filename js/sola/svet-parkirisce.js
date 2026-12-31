@@ -431,14 +431,22 @@
     // 5. the parked cars and trucks, one mesh per 32 m cell (the frustum culls them; frame() draws the far cells coarse and hides the farthest)
     const cells = new Map(), carMat = VO.mat(), carMeshes = [], kje = new Map();
     for (const c of L.cars.concat(L.trucks)) { const k = Math.floor((c.x - LOT.x0) / CELL) + ':' + Math.floor((c.z - LOT.z0) / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); }
-    for (const [k, list] of cells) { const D = VO.dvojna(list, carMat, 'sola-park-cars-' + k, root); carMeshes.push(D); let n = 0, f = 0; for (const c of list) { const a = VO.geo(c.id).n, b = VO.geo(c.id, true).n; kje.set(c, { D, n, a, f, b }); n += a; f += b; } }
-    // vehicle i (L.cars, then L.trucks) out of the merged meshes, its shadow with it, or back (knocked, js/sola/parkirani.js): its vertices to one point
+    for (const [k, list] of cells) { const D = VO.dvojna(list, carMat, 'sola-park-cars-' + k, root); carMeshes.push(D); D.list = list; for (const c of list) kje.set(c, D); }
+    // vehicle i (L.cars, then L.trucks) out of the merged meshes, its shadow with it, or back (knocked, js/sola/parkirani.js): its triangles out of the
+    // cells' indices (nothing of it is drawn or counted any more), the shadow's vertices to one point
     const vse = L.cars.concat(L.trucks), shranjeno = new Map();
+    const brez = (m, D, far) => {
+      const X = m.geometry.index, all = m.userData.vsi || (m.userData.vsi = X.array.slice()); let from = 0, to = 0;
+      for (const c of D.list) { const n = VO.geo(c.id, far).i.length; if (!shranjeno.has(c)) { X.array.set(all.subarray(from, from + n), to); to += n; } from += n; }
+      X.needsUpdate = true; m.geometry.setDrawRange(0, to);
+    };
     skrijF = (i, on) => {
-      const w = kje.get(vse[i]); if (!w || shranjeno.has(i) === !!on) return;
-      const R = [[w.D.n, w.n, w.a], [w.D.f, w.f, w.b]]; if (marks) R.push([marks, sh0 + i * shN, shN]);
-      if (on) shranjeno.set(i, R.map(([m, v, n]) => { const A = m.geometry.attributes.position, q = A.array.slice(v * 3, (v + n) * 3); for (let k = v; k < v + n; k++) A.setXYZ(k, q[0], q[1], q[2]); A.needsUpdate = true; return q; }));
-      else { shranjeno.get(i).forEach((q, j) => { const A = R[j][0].geometry.attributes.position; A.array.set(q, R[j][1] * 3); A.needsUpdate = true; }); shranjeno.delete(i); }
+      const c = vse[i], D = kje.get(c); if (!D || shranjeno.has(c) === !!on) return;
+      const A = marks && marks.geometry.attributes.position, v = (sh0 + i * shN) * 3, n = shN * 3;
+      if (on) { const q = A ? A.array.slice(v, v + n) : null; shranjeno.set(c, q); if (q) for (let k = 0; k < n; k++) A.array[v + k] = q[k % 3]; }
+      else { const q = shranjeno.get(c); shranjeno.delete(c); if (q) A.array.set(q, v); }
+      if (A) A.needsUpdate = true;
+      brez(D.n, D, false); brez(D.f, D, true);
     };
 
     return {
