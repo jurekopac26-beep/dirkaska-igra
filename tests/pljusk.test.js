@@ -2,7 +2,7 @@
 // browser: the race in the rain is to the bit the race on the same road without its puddles, and the splash asks for no chance.
 //   node tests/pljusk.test.js
 // @run 60 s
-// @run with ^js/(core|pljusk|sledi-tal)\.js$
+// @run with ^js/(core|pljusk|sledi-tal|world-dez)\.js$
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadCore, ROOT } = require('./lib/core.js');
@@ -53,5 +53,38 @@ for (const [phys, tyres] of [['cs', false], ['nova', true]]) {
   sf = 0; t = 1; go(1, 0); check('moved along its timeline: no drop left hanging', live() === 0);
   sf = 6; go(30, 1 / 60); const m = live(); X.frame(1 / 60, 1, c, 'chase', { noFx: true }); const f = live(); X.frame(1 / 60, 1, c, 'chase', {}); check('a photo keeps the drops, the race after the replay starts without them', m > 0 && f === m && live() === 0);
   race.water = 0; const d = J.born; go(30, 1 / 60); check('a dry race: nothing in its replay', J.born === d);
+}
+// ---- 4. the puddles of the wet look (js/world-dez.js, drawn by the road's shader alone: World.dez.lisa): the player and the rivals, the open road's
+// traffic and the replay; that lisa() has them where the graphics chip draws them: tests/browser/lise.test.mjs
+{
+  let drawn = 0; const M = {}; for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = () => { drawn++; return 0.5; };
+  const ctx = { Math: M, THREE: require(path.join(ROOT, 'js/vendor/three.r128.min.js')), console, Render: { ext: { sledi: { car: () => {}, on: () => false } }, camera: null, scene: null, frame: () => 7, attachRace: () => {} } };
+  vm.createContext(ctx); const H = ctx.THREE; ctx.World = { build: () => ({ root: new H.Group(), dyn: {} }), update: () => {} };
+  vm.runInContext(['world-dez', 'pljusk'].map(f => fs.readFileSync(path.join(ROOT, 'js', f + '.js'), 'utf8')).join('\n;') + '\n;globalThis.J = Pljusk;', ctx);
+  const X = ctx.Render, W = ctx.World, D = W.dez, J = ctx.J; X.scene = new H.Scene(); X.camera = new H.PerspectiveCamera(); drawn = 0;
+  const world = (id, season) => W.build(X.scene, { def: { id } }, {}, { season }), share = (w) => { let k = 0; for (let i = 0; i < 40000; i++) if (D.lisa((i % 200) * 1.7, Math.floor(i / 200) * 1.7, w)) k++; return k / 40000; };
+  world('izoard', 'winter'); const snow = share(1); world('cs'); const none = share(1); world('izoard'); const wet = share(1), dry = share(0);
+  check('the puddles of the wet look: some of the road in the rain, none when it is dry, in the snow or on a track without the look', wet > 0.05 && wet < 0.25 && dry === 0 && snow === 0 && none === 0, `${(wet * 100).toFixed(1)} %`);
+  const track = { query: (x, z, i, q) => { q.i = q.a = 0; q.s = x; q.d = z; return q; }, surface: () => 0, hy: [0], yAt: () => 0 }, m = { a: 1.2, b: 1.3, wid: 1.8 };
+  const c = { m, vx: 25, vz: 0, x: 0, y: 0, z: 0, h: 0, ws: [0, 0, 0, 0], q: { i: 0 } }, race = { track, cars: [c], rain: 1, water: 1 }, v = {};
+  // a car straight along x: drops only at the frames with a wheel in a puddle, and at each first touch
+  let inP = 0, wrong = 0, met = 0; const wheels = (o, a, b, w) => [[a, -w], [a, w], [-b, -w], [-b, w]].some(([l, q]) => D.lisa(o.x + l, o.z + q, race.water));
+  for (let k = 0; k < 900; k++) { X.camera.position.x = c.x = k * 0.4; const b = J.born; X.ext.sledi.car(v, c, race, c.x, c.z, 0, 1 / 60, 1); const now = wheels(c, 1.2, 1.3, 1.8 * 0.43); if (now) { inP++; if (J.born > b) met++; } else if (J.born > b) wrong++; }
+  check('the player\'s and the rivals\' wheels splash in them, and nowhere else', inP > 60 && met > inP * 0.6 && wrong === 0, `${met} of ${inP} frames in a puddle with new drops, ${wrong} outside`);
+  const b1 = J.born; race.water = 0.02; for (let k = 0; k < 900; k++) X.ext.sledi.car(v, c, race, X.camera.position.x = c.x = k * 0.4, 0, 0, 1 / 60, 0.02); check('a road dried up: no splash', J.born === b1); race.water = 1;
+  // the traffic: only what moves, on its wheels, near the camera
+  const t = { x: 0, y: 0, z: 0, h: 0, v: 20, st: 0, len: 4.4, wid: 1.8, i: 0 }; race.tf = { veh: [t] }; race.cars = []; X.attachRace(race);
+  const go = (o, opt) => { Object.assign(t, { v: 20, st: 0, off: false }, o); const b = J.born; for (let k = 0; k < 900; k++) { t.x = k * 0.34; X.camera.position.set(t.x - 10, 2, o && o.far ? 200 : 0); X.frame(1 / 60, 1, c, 'chase', opt || {}); } return J.born - b; };
+  const run = go({}), still = [go({ v: 0 }), go({ st: 1 }), go({ off: true }), go({ far: 1 }), go({}, { noFx: true })];
+  check('the open road\'s traffic splashes too; not one that stands, is knocked away, is not there or is far, and none in a pause', run > 100 && still.every(k => k === 0), `${run} drops, ${still.join(' ')}`);
+  // the traffic in the replay: where the recording moves it, as in the drive (drawn with noFx, on the recording's time); one it leaves standing with the race's speed, or a replay that stands: none
+  const rpT = (move, rdt) => { Object.assign(t, { v: 20, st: 0, off: false, x: 0 }); race.cars = []; X.frame(1 / 60, 1, c, 'chase', {}); const b = J.born; for (let k = 0; k < 900; k++) { if (move) t.x = k * 0.34; X.camera.position.set(k * 0.34 - 10, 2, 0); X.frame(1 / 60, 1, c, 'chase', { noFx: true, rdt, rp: { t: 5 + k * rdt } }); } const n = J.born - b; X.frame(1 / 60, 1, c, 'chase', {}); return n; };
+  let wetX = 0; while (!wheels({ x: wetX, z: 0 }, 1.32, 1.32, 1.8 * 0.43)) wetX += 0.1;
+  const rm = rpT(true, 1 / 60), rs = rpT(true, 0); Object.assign(t, { x: wetX }); race.cars = []; X.camera.position.set(wetX - 10, 2, 0); const b2 = J.born; for (let k = 0; k < 60; k++) X.frame(1 / 60, 1, c, 'chase', { noFx: true, rdt: 1 / 60, rp: { t: 5 + k / 60 } }); const rq = J.born - b2; X.frame(1 / 60, 1, c, 'chase', {});
+  check('the traffic splashes in the replay where it drives there, not where it stands in a puddle, nor while the replay stands', rm > 100 && Math.abs(rm - run) < run * 0.2 && rs === 0 && rq === 0, `${rm} drops (the drive ${run}), ${rs} and ${rq}`);
+  // the replay, twice: the same drops
+  race.tf = null; race.cars = [c]; const rec = () => { let q = 0; const b = J.born; for (let k = 0; k < 600; k++) { X.camera.position.set(c.x = k * 0.4, 2, 0); X.frame(1 / 60, 1, c, 'chase', { noFx: true, rdt: 1 / 60, rp: { t: 5 + k / 60 } }); } q = J.born - b; X.frame(1 / 60, 1, c, 'chase', {}); return q; };
+  const r1 = rec(), r2 = rec(); check('the replay splashes in them, as often each time', r1 > 100 && Math.abs(r1 - r2) <= 4, `${r1} and ${r2} drops`);
+  check('and no chance asked for', drawn === 0, `${drawn} calls of Math.random`);
 }
 console.log(bad ? `FAILED: ${bad} of ${n}` : `OK: all ${n} checks`); process.exit(bad ? 1 : 0);
