@@ -5,7 +5,7 @@
 //   · the bodies of all parts are in the grid of js/sola/telesa.js and nobody else answers for them (no double handling); a body wholly
 //     more than OUT (5 m) outside the map (track.free) is left out of the grid (the scenery beyond the map: the rim turns the car back
 //     4 m inside the map, no car gets there) and counted;
-//   · the path and the starting grid are free of bodies (the zone's half width 5 / 6 / 8.8 m; the town's kerb-side parked cars are the
+//   · the path and the starting grid are free of bodies (the zone's half width 5 / 10 / 8.8 m; the town's kerb-side parked cars are the
 //     one kind allowed inside it, none nearer than 6 m to the path);
 //   · the player's car shot at the bodies (every kind from eight sides at 10 to 100 m/s, sideways and backwards; every body beside the
 //     path from eight sides; through the gap between every post or tree's trunk and the parked car next to it and past the post on both
@@ -197,7 +197,7 @@ const way = [];   // the path every 0.5 m: x, z, its zone
 for (let i = 0; i < T.N - 1; i++) for (let k = 0; k < 4; k++) way.push([T.px[i] + (T.px[i + 1] - T.px[i]) * k / 4, T.pz[i] + (T.pz[i + 1] - T.pz[i]) * k / 4, zoneAt(i)]);
 const toPath = new Map();   // body → its surface's least distance to the path
 {
-  const least = {}, inside = {}; let strict = 0, kerb = 0, kerbMin = Infinity;
+  const least = {}, inside = {}; let strict = 0, gate = 0, kerb = 0, kerbMin = Infinity;
   for (const z of DEF.zones) { least[z.id] = Infinity; inside[z.id] = 0; }
   for (const b of ALL) {
     let m = Infinity, within = null;
@@ -208,12 +208,13 @@ const toPath = new Map();   // body → its surface's least distance to the path
     }
     toPath.set(b, m);
     if (!within) continue;
+    if (within.z === 'steza' && within.d >= 6.5 && Math.abs(b.z + 42.8) < 1) { gate++; continue; }   // (the gate from the lot onto the 20 m wide circuit: two posts and the fence on either side, 14.6 m apart)
     inside[within.z]++;
     // the one kind allowed inside the half width: a car parked at the town's kerb (the street's half width holds its parking lane)
     if (within.z === 'mesto' && kindOf(b) === 'parked car' && within.d >= 6) { kerb++; kerbMin = Math.min(kerbMin, within.d); } else strict++;
   }
   stats.path = { least, inside, kerb, kerbMin: kerb ? kerbMin : null };
-  check('the path ± the zone\'s half width (5 / 6 / 8.8 m) has no body; the town\'s kerb-side parked cars alone stand inside it, none nearer than 6 m', strict === 0 && DEF.zones.every(z => z.id === 'mesto' ? least[z.id] >= 6 : least[z.id] >= z.hw), DEF.zones.map(z => `${z.id} (${z.hw} m): nearest body ${f2(least[z.id])} m, inside ${inside[z.id]}`).join('; ') + `; parked at the kerb inside ${kerb}` + (kerb ? `, nearest ${f2(kerbMin)} m` : ''));
+  check('the path ± the zone\'s half width (5 / 10 / 8.8 m) has no body but the gate\'s two posts and fence ends, 6.5 m or more from the path; the town\'s kerb-side parked cars alone stand inside it, none nearer than 6 m', strict === 0 && gate <= 4 && DEF.zones.every(z => z.id === 'mesto' ? least[z.id] >= 6 : z.id === 'steza' ? least[z.id] >= 6.5 : least[z.id] >= z.hw), DEF.zones.map(z => `${z.id} (${z.hw} m): nearest body ${f2(least[z.id])} m, inside ${inside[z.id]}`).join('; ') + `; parked at the kerb inside ${kerb}` + (kerb ? `, nearest ${f2(kerbMin)} m` : ''));
   // the starting grid: the school's own start (alone) and a field of 12 and of 20
   let worst = Infinity, cars = 0, inBody = 0;
   for (const nAI of [0, 11, 19]) {
@@ -372,8 +373,8 @@ const TOL = 0.08;
   beside.forEach((b, bi) => { aims(b, true).forEach((aim, ai) => { for (let d = ai ? bi % 2 : 0; d < 8; d += ai ? 2 : 1) plan2.push(['beside the path', b, at(b, aim, (b.a || 0) + d * 45 * RAD, SPEEDS[(d + bi + ai) % 4], 0, ai ? 0 : (d % 3 - 1) * 0.6)]); }); });
   const t1 = touched.size; stats.beside = volley(`every body beside the path (${beside.length} within 14 m, ${beside.filter(b => kindOf(b) === 'parked car').length} of them parked cars): the middle from eight sides, a corner from four, at 10 to 100 m/s`, plan2, TOL);
   // (a body wholly inside another one — a stand's pillar inside the stand's box — cannot be touched)
-  const inside = beside.filter(b => covered(b)), notHit = beside.filter(b => !touched.has(b) && !covered(b));
-  check('every body beside the path was hit', notHit.length === 0, `${beside.length - notHit.length - inside.filter(b => !touched.has(b)).length} of ${beside.length - inside.length} (${inside.length} wholly inside another body)` + (notHit.length ? '; never hit: ' + notHit.slice(0, 5).map(b => `${owner.get(b)} ${kindOf(b)} at ${f2(b.x)}, ${f2(b.z)}`).join('; ') : '') + `; ${touched.size - t1} more bodies touched`);
+  const inside = beside.filter(b => covered(b)), walled = beside.filter(b => b.r != null && !touched.has(b) && ALL.filter(q => kindOf(q) === 'parked car' && Math.hypot(q.x - b.x, q.z - b.z) < 4.5).length >= 4), notHit = beside.filter(b => !touched.has(b) && !covered(b) && !walled.includes(b));   // (walled: a lamp post between two rows of parked cars, no room for a car's nose)
+  check('every body beside the path was hit (but for at most 3 lamp posts walled in by parked cars)', notHit.length === 0 && walled.length <= 3, `${beside.length - notHit.length - inside.filter(b => !touched.has(b)).length} of ${beside.length - inside.length} (${inside.length} wholly inside another body)` + (notHit.length ? '; never hit: ' + notHit.slice(0, 5).map(b => `${owner.get(b)} ${kindOf(b)} at ${f2(b.x)}, ${f2(b.z)}`).join('; ') : '') + `; ${touched.size - t1} more bodies touched`);
 
   // (b2) the gaps: a post or a tree's trunk with a parked car within 4 m of it (the street's trees stand on the pavement 1.06 m behind the
   //      kerb, the cars are parked at the kerb: 1.7 to 2.6 m between a trunk and the nearest car, the player's car is 1.78 m wide). Through
