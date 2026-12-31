@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/chamarel.js'), STEP = 2.5, FINE = 0.5, INF = 1e9;
 const { loadCore } = createRequire(import.meta.url)('../tests/lib/core.js');
-const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'chamarel')), S0 = T.startS, REACH = T.w + 11.5;
+const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'chamarel')), S0 = T.startS, REACH = T.w + 18;   // (REACH: a car is put back 0.3 s after 10 m, by then up to 17 m beyond the asphalt)
 
 if (process.argv.includes('--rails')) {
   let miss = 0, all = 0;
