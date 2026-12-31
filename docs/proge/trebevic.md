@@ -10,7 +10,7 @@ Ozka cesta z jugovzhodnega roba Sarajeva na goro Trebević v pravem merilu (4,3 
 - **Policija**: beg pred policijo mimo Draguljca; patrulje imajo samo generičen napis POLICIJA.
 - **Imena pod uro**: Dolovi, Bukov gozd, Lasnice · 944 m, Stara bob steza, Vidikovac · 1.108 m, Draguljac · 1.154 m, Pitine stijene. Samo zemljepisna in opisna imena, brez imen lokalov, žičnice in oseb.
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (prek Overture Maps), zglajena. Cesta je v igri široka 9 m (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m), dva pasova. Ob ruševini startne hiše bob steze (desno pri ~2,53 km) stoji ograja bližje cesti kot drugod, da ruševina ostane za njo. Višine iz Copernicus DEM GLO-30, očiščene: do 14 % navzgor v lasnicah in do 14 % navzdol s sedla za Draguljcem.
-- **Brez padca**: ob cesti jeklene ograje (kjer jih ni videti, nevidna stena). Padec čez rob je samo na Killarju.
+- **Brez padca in brez nevidne ograje** (31. 12. 2026): avto ustavi samo, kar je narisano (jeklene ograje, betonsko korito bob steze, hiše). Avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto. Padec čez rob je samo na Killarju. Podrobnosti: »Brez nevidne ograje« na koncu.
 - **Izletna cona**: ovire do ~3 m od asfalta so na manj kot polovici dolžine (pravilo skupine #1090–#1097).
 
 Okolica: skupna okolica prelazov `buildPrelaz` (`js/world-prelaz.js`) z videzom `PL_LOOK.trebevic` in lastnimi deli v `js/world-trebevic.js`.
@@ -105,7 +105,7 @@ Uporabnik je 23. 12. na strani Odločitve izbral (kartice 329–331); narejeno j
 
 **`barKind` levo na vzorcih 806–956 (preverjeno 23. 12., B580)**: 0 je pravilna, koda ostane. 0 pomeni jekleno ograjo, 1 beton ali kamen, −1 nič; tu je narisana jeklena ograja, enaka skupni (`rail: 'steel'`). `fence()` spremeni samo 151 vzorcev, ki so bili prej −1, vse v 0; desna stran in obstoječe vrednosti so enake. Ustje stranske ceste pri vzorcu 825 je na desni, na levi v tem odseku ustja ni. `barKind` je namenjen samo prahu ob zidu (drobci le pri 1); na tej veji ga igra še ne bere, zato na trk, zvok in iskre ne vpliva. Preverja `tests/browser/trebevic-obcestje.test.mjs`.
 
-**Ni narejeno / odprto**: druge vrzeli brez vidne ograje (levo npr. 0–26 m, 100–270 m, 1842–2076 m; desno 1460–1724 m) niso bile vprašane in niso spremenjene. Ruševina ob parkirišču (w750679232) ni dodana.
+**Ni narejeno / odprto**: druge vrzeli brez vidne ograje (levo npr. 0–26 m, 100–270 m, 1842–2076 m; desno 1460–1724 m) niso bile vprašane in niso spremenjene. Ruševina ob parkirišču (w750679232) ni dodana. (31. 12. 2026: nevidne meje v vrzelih ni več, K1725.)
 
 ## Popravek po pregledu v igri (23. 12., K64)
 
@@ -373,3 +373,11 @@ VISOKA, 1280×720, po ena slika na mestu, tekmeci ostanejo na štartu (zato teh 
 | 3062 | 53 → 54 | 340 → 345 |
 
 Golden za `trebevic` je po združitvi treba osvežiti (`golden.yml`); `browser/world.test.mjs` do takrat pri tej progi pade tudi brez tega kroga.
+
+## Brez nevidne ograje (31. 12. 2026, K1725)
+
+- Uporabnik je pri progi Isuna odločil: nevidne ograje ne sme biti, kjer je v resnici ni; če avto zapelje predaleč s ceste, se vrne na progo. Trebević ima zdaj isto: `unfenced: [10, 0.3, 1]` v `js/tracks/trebevic.js` (ista funkcija, razdalja in čas kot na progah Killar in Isuna). Avto se vrne na cesto v smeri vožnje in brez poškodb. Fizika vožnje je enaka.
+- **Vir**: OpenStreetMap (31. 12. 2026) ob tej cesti nima nobene ograje ali zidu (`barrier=guard_rail`, `fence`, `wall`) do 16 m od sredine ceste. Prej je nevidna meja stala na 2554 m levo in 3349 m desno.
+- **Kar je narisano, avto še vedno ustavi** (`rock`, zapiše ga `tools/trebevic-ovire.mjs`, `--check` preveri): jeklene ograje, korito bob steze (desno 1980–2010 m in 2035–2045 m) in hiše, kjer so bližje kot 14,5 m od sredine ceste. Brv pri 1722–1746 m stoji za jekleno ograjo, izven dosega. Drevesa, skale in stebrički avta ne ustavijo.
+- **Teren**: kjer jeklene ograje ni, je teren do 10 m od roba največ ~2,7 m pod cesto (najnižje desno pri 487–525 m), zato avto ne pade in ne obtiči. Vsi globlji bregovi so za narisano ograjo.
+- Jeklena ograja levo na 1454–1754 m ostane, čeprav je bila narisana samo zato, da se je videla nevidna meja; OpenStreetMap je tam nima.
