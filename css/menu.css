@@ -1667,6 +1667,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .sheet.krog.car .kk-list { display: none; }
   .sheet.krog.car .kp-prog { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; margin: 2px 0 0; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
   .sheet.krog.car .kp-prog .bar { display: none; }
+  /* (K1641: the name in a row of its own, whole words; beside the flags and the prize it was broken inside a word: Aguascal-ientes) */
+  .kk-cs .kk-nm { flex-wrap: wrap; row-gap: 3px; }
+  .kk-cs .kk-nm b { flex: 1 0 calc(100% - 54px); max-width: 100%; overflow-wrap: break-word; }
+  .kk-cs .kk-tt { white-space: nowrap; padding: 3px 6px; font-size: 11px; }
+  .kk-cs .kk-sh { height: 28px; }   /* (the card no taller than before: the counter below it stays free) */
+  .kk-cs .zaklenjen .kk-nm { padding-right: 0; }
+  .kk-cs .zaklenjen .kk-nm b { padding-right: 30px; }
+  .kk-cs .kk-pl .kk-plp { height: 62px; }
+  .kk-cs .kk-open .kk-alt { height: 20px; }
   .kk-cs .kk-ch { flex-wrap: wrap; }
   .kk-cs .kk-ch .chip.wx { display: flex; flex-wrap: wrap; max-width: 100%; }
   .sheet.krog.car .row { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 8px; margin: 0; }
