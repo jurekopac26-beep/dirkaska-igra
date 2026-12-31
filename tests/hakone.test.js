@@ -138,6 +138,37 @@ check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 94
   const ai = r.cars.filter(c => !c.isPlayer); console.log(`     (AI damage over 20 %: ${ai.filter(c => c.dmg > 0.2).length} of ${ai.length}, over 50 %: ${ai.filter(c => c.dmg > 0.5).length}; not checked)`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026, first for Isuna): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as
+// on Killar); what is drawn still holds a car: the guard rails, the bridges' parapets, the walls, the banks, the houses (def.rock, tools/hakone-ovire.mjs)
+{
+  const orig = Math.random;
+  // [metres after the start, side]: nothing drawn there; and there a bank, a wall or a house (the first nine), a guard rail (the rest)
+  const FREE = [[45, 1], [3805, -1], [6885, -1], [8765, 1], [10325, 1], [11685, -1], [13125, -1], [14165, -1], [15325, 1], [16165, -1], [17365, -1], [20645, -1], [22485, 1], [25045, 1], [26605, -1]];
+  const HELD = [[2965, -1], [4685, -1], [8205, -1], [13005, 1], [14805, 1], [18965, -1], [23765, 1], [25245, 1], [26045, 1], [405, -1], [2645, -1], [4805, 1], [7365, -1], [11645, -1], [17765, -1], [19805, -1], [22605, -1], [26245, 1]];
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = at(m), { r, P } = race(s, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9, fall = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.fall) fall = 1; wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0;
+      if (!P.offN) { const l = T.rock[side > 0 ? 1 : 0][P.q.i]; out = Math.max(out, side * P.q.d - T.w); if (l > 0) past = Math.max(past, side * P.q.d - l); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const show = (L, k) => L.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x[k].toFixed(1)} m${x.fall ? ' FALL' : x.wall ? '' : ' no wall'}`).join(', ');
+  const free = FREE.map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), show(free, 'out'));
+  const held = HELD.map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guard rails, the walls, the banks, the houses', held.every(x => x.wall > 0 && !x.fall && x.past < 1), show(held, 'past'));
+  const bri = def.bridges.filter(([a, b]) => b - a > 12).flatMap(([a]) => [go(a + 1, -1), go(a + 1, 1)]);
+  check('every longer bridge\'s parapets hold a car on both sides, none goes over the edge', bri.length >= 14 && bri.every(x => !x.fall && x.past < 1), show(bri, 'past'));
+  const t = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, '../tools/hakone-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the drawn rails, bridges, walls, banks and houses (tools/hakone-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 // the hills without a rail (def.hillAt): tests/lib/ograja-hrib.js
 hillTests({ C, T, def, opts: (o) => Object.assign({ numAI: 12, playerGrid: 12, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1 }, o), check, seeded, DT }, [174, 132]);
 
