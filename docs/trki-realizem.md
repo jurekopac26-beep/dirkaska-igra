@@ -2952,7 +2952,9 @@ Klasična tabela ostane po odločitvi enaka. Za zapis: popravka 1 in 6 sta deset
 - **V bok vozečega avta pri 120 km/h** (oba vozita): v klasični fiziki se avto, ki zadene, zasuka za 264°, zadeti pa za 200° (cilj 45–180°).
 - **Škoda raste s hitrostjo udarca premo**, energija pa s kvadratom. Sprememba bi premaknila povprečje ~100 trkov, zato ostane.
 - **Vožnja policije** (`_hitVehP`, namerno po svoje): pri ozkem dotiku je izid še odvisen od mesta v koraku (300 km/h, 25 % širine: 9 od 24 skozi vozilo); ob stavbi se ponavljajoči sunki štejejo kot ločeni trki.
-- **Priklopnik v zraku** (ni posledica trkov): ob skoku višine ceste dobi `tlStep` navpično hitrost skok/korak namesto naklon × hitrost. Na Bathurstu, 300 mest, cisterna pri 100 km/h: klasična fizika največ 0,7 m, stara Nova 3,9 m (4 od 600 mest nad 1 m), nova Nova 1,0 m. Naraven popravek je pravilo iz `tlRide`.
+- **Priklopnik v zraku** (cisterna): ob skoku višine ceste dobi `tlStep` navpično hitrost skok/korak namesto naklon × hitrost. Višina skoči, ko projekcija njegovih osi v ostrem ovinku preskoči na drug krak ceste ali na stransko cesto.
+  - *Ob dotiku popravljeno (K1862, 31. 12. 2026, samo Realistična, `TLK.vyT`):* dokler se vozilo česa dotika (`tlK`), gre priklopnik navzgor največ 0,5 m/s hitreje od naklona ceste. 73 prog, 8176 voženj v ograjo na fiziko (60 in 120 km/h, 15 in 40°): priklopnik nad 1 m visoko 75 → 1 (klasična) in 66 → 1 (nova), največ 32,6 → 1,3 m (tam se cesta zares prelomi navzdol). Vožnje brez dotika in druge izbire trkov so enake do zadnje števke. Preizkus: `tests/cisterna.test.js` (lasnica z naklonom).
+  - *Brez dotika ostane kot prej* (vožnja brez trka se ne spreminja): pri 100 km/h, če zapelje ob rob ostrega ovinka, Chapman 16 m, Tianmen 7–9 m, Ella in Cusco 7 m, Trebević 3 m. Naraven popravek je ista omejitev vedno ali pravilo iz `tlRide`; cestni vlak ga že ima in ne poleti nikjer. Odloči uporabnik.
 
 ### Ostane in testi
 

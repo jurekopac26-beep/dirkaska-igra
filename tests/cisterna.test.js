@@ -109,5 +109,36 @@ for (const phys of ['cs', 'nova']) {
   }
 }
 
+// along the barrier on the inside of a hairpin (K1862, Realistična): there its place along the road jumps, and with it the road's height under the
+// trailer's axles; that step counted as speed, and the trailer flew off the road (on the game's tracks up to 33 m high). While the rig touches
+// something only the road's slope throws it up (js/core.js, tlStep, TLK.vyT). A road of the test's own: two straights and a hairpin 20 m in radius,
+// all uphill at 10 %, barriers 8 m from its middle; the rig 30 and 15 m before the hairpin turned into the inside one, 4 s, no pedals, the wheel
+// straight. Without the rule (vyT out of reach) the same rides do fly: the scene is the one. In Simulacija nothing changes, bit by bit
+{ const pts = [], R = 20, g = Math.PI / 180, W = new Array(500).fill(80), e = {}, K = C.TLK, v0 = K.vyT;
+  for (let x = 0; x <= 300; x += 10) pts.push([x, 0]);
+  for (let a = 1; a < 13; a++) pts.push([300 + Math.sin(a * Math.PI / 13) * R, R - Math.cos(a * Math.PI / 13) * R]);
+  for (let x = 300; x >= 0; x -= 10) pts.push([x, 2 * R]);
+  const T = new C.Track({ id: 'cisterna-lasnica', name: 'Ravnina, Preizkus', halfWidth: 5, points: pts, open: true, start: [30, 0], finish: [40, 2 * R], barrier: { d0: -60, step: 2, L: W, R: W }, elev: [[0, 0], [1, 66]] });
+  const ride = (phys, cv, at, th, kmh, vyT) => {
+    C.setTest({ cv }); K.vyT = vyT;
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: CI, assist: 2, seed: 9, difficulty: 1, damage: 2, phys }), c = r.player, L = c.tl, v = kmh / 3.6, i = T.nearestIdx(at, 0), h = T.hd[i] + th * g, d = T.br[i] - 0.3 - CI.len / 2 * Math.sin(th * g) - CI.wid / 2 * Math.cos(th * g); r.start();
+    c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0;
+    for (const o of [c, L]) { o.vx = Math.cos(h) * v; o.vz = Math.sin(h) * v; }
+    T.query(c.x, c.z, -1, c.q);
+    let up = 0, hit = false, sum = 0;
+    for (let k = 0; k < 480; k++) { c.inSteer = c.inThr = c.inBrk = 0; r.step(1 / 120); hit = hit || c.hitWall > 0 || L.hitWall > 0; if (hit) up = Math.max(up, L.yA - T.elevAt(L.qa.s, e).y); sum += L.yA + L.x * 3 + c.x * 7 + c.z * 11; }
+    return { up, hit, sum };
+  };
+  try { for (const phys of ['cs', 'nova']) {
+    let a = 0, b = 0, hits = 0, all = 0, same = true;
+    for (const at of [270, 285]) for (const th of [15, 40]) for (const kmh of [60, 100]) {
+      const p = ride(phys, 6, at, th, kmh, v0), q = ride(phys, 6, at, th, kmh, 1e9); all++; if (p.hit && q.hit) hits++; a = Math.max(a, p.up); b = Math.max(b, q.up);
+      if (th === 15) same = same && ride(phys, 1, at, th, kmh, v0).sum === ride(phys, 1, at, th, kmh, 1e9).sum;
+    }
+    check(`${phys}: along the barrier inside a hairpin on a slope the trailer stays on the road: its axles never over 0.25 m above it; without the rule over 1 m; Simulacija is the same with it and without`, hits === all && a < 0.25 && b > 1 && same,
+      `${hits} of ${all} rides touched it, at most ${a.toFixed(2)} m, without the rule ${b.toFixed(2)} m; Simulacija ${same ? 'the same' : 'CHANGED'}`);
+  } } finally { K.vyT = v0; C.setTest({ cv: null }); }
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
