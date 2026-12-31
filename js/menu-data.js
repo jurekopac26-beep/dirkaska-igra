@@ -718,6 +718,9 @@ window.MENU.KARIERA_ZACETEK = { free: window.MENU.PROSTE, full: window.MENU.PROS
 window.MENU.RAZ_KEY = 'rra-razlicica';
 window.MENU.razlicica = () => { try { return localStorage.getItem(MENU.RAZ_KEY) === 'free' ? 'free' : 'full'; } catch (_) { return 'full'; } };
 window.MENU.vRazlicici = (d, r) => (r || MENU.razlicica()) !== 'free' || MENU.PROSTE.includes(d.variantOf || d.id);
+// a track the open edition only shows (the user, 31. 12. 2026: the free one's menu has every track, with its pictures and flyover; those
+// outside the seven are locked, not driven); the school's own drive (hidden) is not one
+window.MENU.zaklenjena = (d) => !!d && !d.hidden && !MENU.vRazlicici(d);
 // the menu's picture of a track (its model; wet: in the rain); a track without one (Vršič, frozen before the models were drawn): its
 // isle seen from above, on the same clear ground
 window.MENU.brezModela = ["vrsic"];

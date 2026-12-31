@@ -1,8 +1,9 @@
 // The free and the full edition (#2406 point E): the button in the main menu's top right corner, the free one's tracks in the menu, the quick
-// race and the career, each edition's own career, kept over the change
+// race and the career, each edition's own career, kept over the change; the free one's menu shows every track (the user, 31. 12. 2026), those
+// outside its own are locked: their flyover plays, no way of racing them starts
 // Run: node tests/browser/razlicica.test.mjs
-// @run 120 s
-// @run with ^js\/(game|menu|menu-data|kariera)\.js$|^css\/menu\.css$
+// @run 240 s
+// @run with ^js\/(game|menu|menu-data|menu-izbor|menu-zemlja|kariera)\.js$|^css\/menu\.css$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
 const T = checker('razlicica');
@@ -39,17 +40,52 @@ try {
   await page.evaluate(() => { const g = window.__game; g.S.track = 'silkeborg'; });
   await tap();
   T.check('free: no career of its own yet', await page.evaluate(() => localStorage.getItem('tdgp-career-free') === null && __careerKey() === 'tdgp-career-free' && !__game.career));
+  for (const [w, h] of [[412, 915], [360, 640], [320, 568], [844, 390]]) {   // (no money pill: the name beside the button)
+    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(350); if (process.env.SLIKE) await page.screenshot({ path: process.env.SLIKE + '/nova-' + w + 'x' + h + '.png' }); const s = await see();
+    T.check('without a career the button is free of the others at ' + w + '×' + h, clean(s), JSON.stringify(s));
+  }
+  await page.setViewportSize({ width: 412, height: 915 });
   await save('tdgp-career-free', 1200); await page.reload(); await ready(); o = await see();
   const F = await page.evaluate(() => MENU.PROSTE);
   T.check('free: the button says so', o.ime === 'FREE' && o.n === '7 tracks', JSON.stringify([o.ime, o.n]));
   T.check('free: the career has only the free tracks and begins with the Start Cup', o.first === 'o-start' && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
-  T.check('free: the menu has the seven', (await list()).sort().join() === F.slice().sort().join());
+  T.check('free: the menu has every track, all but the seven locked', (await list()).length === all && await page.evaluate(() => { const L = Menu.debug().tracks, z = L.filter(id => MENU.zaklenjena(Core.TRACKS.find(d => d.id === id))); return z.length === L.length - MENU.PROSTE.length && !z.some(id => MENU.PROSTE.includes(id)); }));
+  // a locked track in the menu: its flyover plays (the film goes on), Race!, the pad's start, the quick list and the game's own ways do not race it
+  const M = (f, a) => page.evaluate(`(${f})(document.getElementById('menu-host').shadowRoot, ${JSON.stringify(a === undefined ? null : a)})`);
+  const cur = () => page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
+  const click = async (sel, ms) => { const ok = await M(`(r, s) => { const e = r.querySelector(s); if (e) e.click(); return !!e; }`, sel); await page.waitForTimeout(ms || 500); return ok; };
+  const still = () => page.evaluate(() => { const g = window.__game; return g.phase === 'none' && !g.race && getComputedStyle(document.getElementById('menu-host')).display !== 'none' && document.getElementById('loading').classList.contains('off'); });
+  const card = async (country, id) => { await click('#s-track [data-act="izbor"]', 900); await click(`.izb [data-c="${country}"]`, 900); if (id) await click(`.izb [data-t="${id}"]`, 900); };
+  await page.evaluate(() => Menu.show('track')); await page.waitForTimeout(700);
+  T.check('free: the menu stands before the tries', await still(), await page.evaluate(() => __game.phase));
+  T.check('a free track: Race! as before', await M(`(r) => { const b = r.querySelector('#s-track .go'); return !b.matches('.lkd') && /Race!/.test(b.textContent); }`), await cur());
+  await card('Denmark');
+  T.check('the quick list: the locked track\'s card has Select and no Race!', await M(`(r) => !!r.querySelector('.izb [data-sel="silkeborg"]') && !r.querySelector('.izb [data-race]') && /Only in the full version/.test(r.querySelector('.izb').textContent)`));
+  await click('.izb [data-sel="silkeborg"]', 1200);
+  T.check('a locked track can be chosen and looked at', await cur() === 'silkeborg');
+  T.check('its button is a locked one', await M(`(r) => { const b = r.querySelector('#s-track .go'); return b.matches('.lkd[aria-disabled="true"]') && !/Race!/.test(b.textContent); }`));
+  await click('#s-track [data-act="cam:2"]', 300);
+  const film = await page.waitForFunction(() => { const v = document.getElementById('menu-host').shadowRoot.querySelector('#track-stage .dio.fly[data-route="silkeborg"] video'); if (!v || v.paused || v.readyState < 2) return false; window.__t0 = window.__t0 || v.currentTime + 1e-6; return v.currentTime > window.__t0 + 0.3; }, null, { timeout: 20000 }).then(() => true, () => false);
+  T.check('its flyover plays', film);
+  await click('#s-track .go', 700);
+  T.check('its button does not race it, and says why', await still() && /full version/.test(await page.evaluate(() => document.getElementById('toast').textContent)), await page.evaluate(() => document.getElementById('toast').textContent));
+  await page.evaluate(() => { Menu.padKey('start'); Menu.padKey('ok'); }); await page.waitForTimeout(700);
+  T.check('nor the pad\'s start', await still());
+  await page.evaluate(() => { const g = window.__game; g.S.track = 'silkeborg'; g.onAction('start'); }); await page.waitForTimeout(700);
+  T.check('nor the game\'s own start', await still());
+  await page.goto(srv.base + '/index.html?proga=silkeborg&quali=0&prvi=0'); await ready(); await page.waitForTimeout(1500);
+  T.check('nor a link to it', await still() && (await see()).ime === 'FREE', await page.evaluate(() => __game.phase));
+  await page.goto(srv.base + '/index.html'); await ready(); o = await see();
   T.check('free: the quick race on a free track', F.includes(o.track), o.track);
   T.check('free: Truck Depot on free tracks', (await page.evaluate(() => [].concat(...__game.kariera().mesta.depo.dirke.map(x => x.tracks)))).every(id => F.includes(id)));
   T.check('free: its own money', await page.evaluate(() => __game.career.money) === 1200);
   await tap(); o = await see();
   T.check('back in the full edition: its career as it was', o.ime === 'FULL' && (await list()).length === all && await page.evaluate(() => __game.career.money) === 5300 && JSON.parse(real).money === 5300);
   T.check('and the free one is kept', await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-career-free')).money) === 1200);
+  // a free track in the free edition is raced
+  await tap(); await page.evaluate(() => Menu.show('track')); await page.waitForTimeout(700);
+  await card('South Africa', 'chapman'); await click('.izb [data-race="chapman"]', 300);
+  T.check('free: a free track is raced', await page.waitForFunction(() => { const g = window.__game; return g.race && !Menu.covers() && g.race.track.def.id === 'chapman' && g.phase !== 'none'; }, null, { timeout: 90000 }).then(() => true, () => false), await page.evaluate(() => __game.phase));
   T.check('no errors on the page', !errors.length, errors.join(' | '));
 } catch (e) { T.check('the test ran to its end', false, e && e.stack); }
 await browser.close(); await srv.close(); T.done();

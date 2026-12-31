@@ -17,6 +17,8 @@ check('every free track is a real one of the menu', F.every(id => def(id) && !de
 check('nothing kept: the full edition; free only when chosen', M.razlicica() === 'full' && ((store[M.RAZ_KEY] = 'x'), M.razlicica() === 'full') && ((store[M.RAZ_KEY] = 'free'), M.razlicica() === 'free'));
 const free = C.TRACKS.filter(d => M.vRazlicici(d, 'free'));
 check('the free list: the seven and their variants', free.filter(d => !d.variantOf).length === 7 && free.every(d => F.includes(d.variantOf || d.id)));
+check('free: every other track of the menu is locked, none of the free ones and none of the hidden', C.TRACKS.every(d => M.zaklenjena(d) === (!d.hidden && !free.includes(d))) && M.zaklenjena(def('pikesg')) === false && !M.zaklenjena(null));
+store[M.RAZ_KEY] = 'full'; check('full: nothing is locked', !C.TRACKS.some(d => M.zaklenjena(d))); store[M.RAZ_KEY] = 'free';
 check('the full list: every track', C.TRACKS.every(d => M.vRazlicici(d, 'full')));
 check('the choice is not in a copy of the saved game', !M.RAZ_KEY.startsWith('tdgp-'));
 

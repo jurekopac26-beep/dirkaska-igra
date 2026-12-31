@@ -93,10 +93,12 @@
   // a test track or one awaiting the user's choice; they open by a link alone (?proga=<id>). The lengths are the menu's table (MENU.lens,
   // tools/menu-lens.js): building every track to measure it would take seconds on a phone
   const lenOf = (d) => (D.lens || {})[d.id] || 0;
-  const razProge = (r) => G.defs().filter(d => !d.variantOf && !d.hidden && !D.stanje(d) && D.vRazlicici(d, r));   // (r: 'free', 'full'; none: the edition open now)
+  const vseProge = () => G.defs().filter(d => !d.variantOf && !d.hidden && !D.stanje(d));   // (the menu's: every one in both editions, the free one's others locked: MENU.zaklenjena)
+  const lockT = (t) => !!t && D.zaklenjena(t.def), LOCKT = 'Only in the full version';
+  const razProge = (r) => vseProge().filter(d => D.vRazlicici(d, r));   // (r: 'free', 'full'; none: the edition open now)
   function buildTracks() {
     const gr = (d) => (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (a descent against the clock alone, Katu-Jaryk: a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro: an open road)
-    TR = razProge().map(d => {
+    TR = vseProge().map(d => {
       const en = d.en || {}, full = en.name || d.name, k = full.lastIndexOf(', ');
       const t = { id: d.id, def: d, name: k > 0 ? full.slice(0, k) : full, country: k > 0 ? full.slice(k + 2) : '', desc: shortDesc(en.desc || d.desc),
         modes: G.modesOf ? G.modesOf(d) : d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : ['race'] };
@@ -1040,9 +1042,9 @@
       }),
       shape: (id) => (D.shapes || {})[id] || null,
       heights: (id) => { const t = trackById(id); return t ? heightsOf(t) : null; },
-      prog: (id) => { const t = trackById(id); return t && G.progress ? G.progress(t.def) : null; },
+      prog: (id) => { const t = trackById(id); const p = t && G.progress ? G.progress(t.def) : null; return lockT(t) ? Object.assign({}, p, { lock: true }) : p; },
       pick: (id) => { izGo(id); },
-      race: (id) => { if (izGo(id)) act('race-single'); },
+      race: (id) => { if (izGo(id)) act('race-single'); },   // (a locked one: its card has no Race!)
       buzz: () => { if (G.buzz) G.buzz(); },
       click: () => G.click(),
     };
@@ -1365,7 +1367,7 @@
     const flagB = IZ() ? '<div class="flag"><button data-act="izbor" aria-haspopup="dialog" aria-label="' + esc((ctry ? 'Flag of ' + ctry + '. ' : '') + 'Choose a track by country') + '">' +
       (fl ? '<img src="' + fl + '" alt="">' : '<span class="nf">' + esc((ctry || t.name).slice(0, 3).toUpperCase()) + '</span>') + '</button></div>' : fl ? '<div class="flag"><img src="' + fl + '" alt="Flag of ' + esc(ctry) + '"></div>' : '';
     // the best: NEW on a track not driven yet, else the time big and slanted; a tap: the leaderboard of the track (bestSheet)
-    const bestV = my ? '<b class="tm">' + esc(my) + '</b>' : '<b><i class="newb">NEW</i></b>';
+    const bestV = my ? '<b class="tm">' + esc(my) + '</b>' : lockT(t) ? '<b class="lkb">' + I.lock('currentColor') + '</b>' : '<b><i class="newb">NEW</i></b>';
     const best = '<div class="best' + twOn('best') + '">' + twB('best', rec[0] + ': ' + (my || 'none yet') + '. Best times', '<small>' + (pg && pg.done && my ? IZ().mark(pg) : '') + esc(rec[0]) + '</small>' + bestV) + '</div>';
     // the difficulty: its name (two words on two lines) over 4 dashes, as many lit as the level, in the level's colour
     const nxt = (act, lbl, inner, off) => '<button data-act="' + act + '"' + (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(lbl) + '">' + inner + '</button>';
@@ -1392,7 +1394,7 @@
         ' aria-label="' + (k < 0 ? 'Previous' : 'Next') + ' track: ' + esc(u.name + (c ? ', ' + c : '')) + '">' + (f && senceOn() ? flagSliver(f) : '') + (f ? '<img src="' + f + '" alt="">' : '<span>' + esc(u.name) + '</span>') + '<i>' + DBL(k) + '</i></button>';
     };
     h += '<div class="nbrs">' + nb(-1) + nb(1) + '</div>';
-    return h + '<div class="foot solo"><button class="go" data-act="race-single">Race!</button></div></div></section>';
+    return h + '<div class="foot solo">' + (lockT(t) ? '<button class="go off lkd" data-act="race-single" aria-disabled="true" aria-label="Locked. ' + LOCKT + '">' + I.lock('currentColor') + '<span>Full version</span></button>' : '<button class="go" data-act="race-single">Race!</button>') + '</div></div></section>';
   }
   // the road sign behind the car in its country's style (js/menu-tabla.js: colours, frame, the name in its middle, its wear; lying it is not
   // shown: drawn when the phone is turned upright)
@@ -2017,6 +2019,7 @@
       case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's)
       case 'race-single': {
         const t = curTrack(); if (!t) break;
+        if (lockT(t)) { G.toast(LOCKT); break; }
         select();
         G.launch((gameStart) => { if (screen === 'track' && app.isConnected) restForRace(); gameStart(); });   // (loaded: straight to the start's lights)
         break;
