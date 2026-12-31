@@ -28,7 +28,7 @@ window.MenuZemlja = (function () {
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
   const VRSTE = {
     dirkalisce: 'aguascalientes batangas bathurst bikernieki buriram kagerod kildare lombok lusail montreal nring pembrey quezaltepeque rbring riohondo rio sakhir sepang silkeborg sosnova spa suzuka tuzla zandvoort jezero toskana monaco london zurich hiva livorno',
-    sneg: 'koli medeu caracoles ouninpohja balea gudauri',
+    sneg: 'koli medeu caracoles ouninpohja balea gudauri envalira',   // (envalira: a ring of ice in every season)
     mivka: 'hafit dades eljem ghoufi isalo',
     nevarne: 'killar mapileng tapini katu tianmen isuna',
     trava: 'vrsic izoard kotor sacalobra santoantao rastro llogara ella canaries portomoniz kanaba ngorongoro krasnahorka ujarras sogeri cusco savusavu chapman vaoala mombasa koror portobelo luanda pikes pikesg hakone seoul',
@@ -68,7 +68,7 @@ window.MenuZemlja = (function () {
     return [dec / D, ((-15 * (h - 12 + eq / 60)) % 360 + 540) % 360 - 180];
   }
 
-  let o = null, el = null, R = null, K = null, img = null, W = 412, H = 892, SIDE = false, FOV = FOV_UP, PX = 0, TOP = 80, UI = [];
+  let o = null, el = null, R = null, K = null, img = null, W = 412, H = 892, SIDE = false, FOV = FOV_UP, PX = 0, TOP = 80, UI = [], HINT = null;
   const IMGS = {};   // (the Earth's pictures, each loaded once a visit: the whole one, the half-size one for a weak phone, the small one if neither comes)
   // the night: off (all of it in daylight) until the moon is switched on; remembered (in memory too: a private window may refuse the storage)
   const NOC = 'tdgp-zemlja-noc'; let nightM = null;
@@ -152,7 +152,8 @@ window.MenuZemlja = (function () {
     el.classList.toggle('side', SIDE);
     const b = el.querySelector('.zem-back'), rb = b ? b.getBoundingClientRect() : null, re = el.getBoundingClientRect();
     TOP = rb && rb.height ? rb.bottom - re.top + 12 : 80;
-    UI = [...el.querySelectorAll('.zem-zoom, .zem-kind')].map(z => { const r = z.getBoundingClientRect(); return [r.left - re.left, r.top - re.top, r.right - re.left, r.bottom - re.top]; });   // (no name under the zoom or the kinds)
+    const box = (z) => { const r = z.getBoundingClientRect(); return [r.left - re.left, r.top - re.top, r.right - re.left, r.bottom - re.top]; };
+    UI = [...el.querySelectorAll('.zem-zoom, .zem-kind')].map(box); HINT = box(el.querySelector('.zem-hint'));   // (no name under the zoom or the kinds, nor under the hint while it shows)
   }
   function build() {
     const T3 = THREE, cv = el.querySelector('canvas');
@@ -219,7 +220,7 @@ window.MenuZemlja = (function () {
   }
   const tmp = () => new THREE.Vector3();
   function place(dt) {
-    const w = tmp(), cz = R.d, boxes = UI.slice(), mine = (m) => !!R.sel && countryOf(m.id) === R.sel && isOn(m.id); let fading = false;   // (mine: a track of the chosen country, of a kind shown)
+    const w = tmp(), cz = R.d, boxes = R.hint && HINT ? [...UI, HINT] : UI.slice(), mine = (m) => !!R.sel && countryOf(m.id) === R.sel && isOn(m.id); let fading = false;   // (mine: a track of the chosen country, of a kind shown)
     // the names in order: the chosen country's tracks, the shown track's country, then the rest; one that would cover a name already placed waits
     const L = R.els.filter(m => !m.pin), P = R.els.filter(m => m.pin);
     const rank = (m) => (m.cur ? 0 : 1) + (m.id && mine(m) ? 0 : 2);
@@ -307,7 +308,7 @@ window.MenuZemlja = (function () {
   }
   // a track chosen: the track step goes to it under the Earth going back into the globe (the user's of 30. 12. 2026: at once, no card)
   function go(id) { const oo = o; oo.buzz(); if (id !== oo.cur) oo.pick(id); close(); }
-  function hideHint() { if (!R.hint) return; R.hint = false; const h = el.querySelector('.zem-hint'); if (h) h.classList.add('gone'); }
+  function hideHint() { if (!R.hint) return; R.hint = false; const h = el.querySelector('.zem-hint'); if (h) h.classList.add('gone'); kick(); }
   // a name or a pin tapped (or a name pressed with a key or the pad): the country chosen, or the track gone to
   function pickMark(e) {
     if (e.dataset.t) go(e.dataset.t); else if (e.dataset.c) select(e.dataset.c);

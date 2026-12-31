@@ -299,9 +299,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const st = () => ev(page, EARTH), kinds = () => ev(page, 'return [...root.querySelectorAll(".zem-kind")].map(b => b.dataset.kind + ":" + b.getAttribute("aria-pressed")).join(" ");');
     const press = async (k) => { await page.click('.zem-kind[data-kind="' + k + '"]'); await zem(page, await page.evaluate(() => MenuZemlja.depth())); };
     const n0 = (v) => v.title.match(/\|(\d+) tracks? · (\d+) countr(y|ies)$/).slice(1, 3).map(Number);
-    const k0 = await kinds(), a0 = await st(), alg = a0.names.find(n => n.c === 'Algeria');
-    T.check('the Earth\'s four kinds of tracks (blue, green, yellow, white), all on; the line under WORLD counts every track and country',
-      k0 === 'dirkalisce:true trava:true mivka:true sneg:true' && n0(a0)[1] === a0.R.countries.length && n0(a0)[0] === a0.R.pins && !!alg, JSON.stringify({ k0, t: a0.title, pins: a0.R.pins }));
+    const k0 = await kinds(), a0 = await st(), ice = await page.evaluate(() => Core.TRACKS.filter(d => d.ice).map(d => d.id + ' ' + MenuZemlja.vrsta(d.id))), alg = a0.names.find(n => n.c === 'Algeria');
+    T.check('the Earth\'s four kinds of tracks (blue, green, yellow, white), all on; the line under WORLD counts every track and country; a track of ice is a white one',
+      k0 === 'dirkalisce:true trava:true mivka:true sneg:true' && ice.length && ice.every(t => / sneg$/.test(t)) && n0(a0)[1] === a0.R.countries.length && n0(a0)[0] === a0.R.pins && !!alg, JSON.stringify({ k0, ice, t: a0.title, pins: a0.R.pins }));
     await press('mivka'); const a1 = await st();
     await page.mouse.click((alg.r[0] + alg.r[2]) / 2, (alg.r[1] + alg.r[3]) / 2); await zem(page, 1); const a2 = await st();
     T.check('the sand off: Algeria neither named nor tapped, fewer tracks and countries counted', !a1.R.countries.includes('Algeria') && !a1.names.some(n => n.c === 'Algeria') && !a2.R.sel && a2.depth === 1 && n0(a1)[0] < n0(a0)[0] && n0(a1)[1] === a1.R.countries.length && clean(a1), JSON.stringify({ t: a1.title, sel: a2.R.sel }));
