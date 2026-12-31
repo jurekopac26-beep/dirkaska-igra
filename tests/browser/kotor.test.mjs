@@ -58,5 +58,21 @@ try {
     T.check('the shoulder in winter: light and without a tint of its own', r.n > 0 && o.winter.b < 1.1 && o.winter.lo > 0.6, `${r.n} meshes, ${f(o.winter)}`);
     T.check('the shoulder in summer, autumn and summer after winter: its own colour', r.n > 0 && [o.summer, o.autumn, o.again].every(q => q.d < 1e-5), [o.summer, o.autumn, o.again].map(f).join('; '));
     T.check('winter: no errors on the page', !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close(); }
+  // HIGH (K1614): the scrub of the slopes stands beside the species' own plants (gone from here once, unseen by the node test), and the merged meshes
+  // carry every colour of their originals after the season's paint (the road's edge has the verge's in aPc: green by a snowy road)
+  { const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'high', detail: 'high', shadows: 1, camera: 'chase', zoom: 1.4, weather: 'dry', tod: 'day', season: 'winter', rivals: 0 }, { width: 1200, height: 675 }, { seed: 12345 });
+    await startTrack(page, 'kotor');
+    const r = await page.evaluate(() => {
+      const g = window.__game, P = g.race.player, J = [], O = []; let grm = 0; g.pause(); for (let k = 0; k < 4; k++) Render.frame(1 / 60, 1, P, 'chase', {});
+      Render.world.root.traverse(m => { if (!m.isMesh) return; if (m.name === 'grmovje') grm += m.count; if (m.isInstancedMesh) return; if (m.name === 'zlozeno') J.push(m); else if (m.layers.mask === 0) O.push(m); });
+      let del = 0, brez = 0, raz = 0; const naj = {};
+      for (const z of J) { const A = z.geometry.attributes, p = A.position.array, kje = new Map(); for (let v = 0; v < p.length; v += 3) { const k = p[v] + ',' + p[v + 1] + ',' + p[v + 2]; if (!kje.has(k)) kje.set(k, []); kje.get(k).push(v / 3); }
+        for (const m of O) { if (m.material !== z.material) continue; const B = m.geometry.attributes, q = B.position.array, n = B.position.count, enak = v0 => { for (let k = 0; k < q.length; k++) if (p[v0 * 3 + k] !== q[k]) return false; return true; };
+          const v0 = (kje.get(q[0] + ',' + q[1] + ',' + q[2]) || []).find(v => v + n <= p.length / 3 && enak(v)); if (v0 === undefined) { brez++; continue; } del++;
+          for (const a in B) { if (!A[a]) { raz++; continue; } const is = B[a].itemSize; for (let k = 0; k < n * is; k++) { const d = Math.abs(B[a].array[k] - A[a].array[v0 * is + k]); if (d > 1e-6) { raz++; naj[a] = Math.max(naj[a] || 0, d); } } } } }
+      return { grm, J: J.length, del, brez, raz, naj }; });
+    T.check('HIGH: the scrub of the slopes stands', r.grm > 500, `${r.grm} bushes`);
+    T.check('HIGH, winter: the merged meshes have the colours of their originals', r.J > 0 && r.del > 10 && r.raz === 0, `${r.J} merged of ${r.del} (${r.brez} not found), ${r.raz} values differ ${JSON.stringify(r.naj)}`);
+    T.check('HIGH: no errors on the page', !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close(); }
 } finally { await browser.close(); await srv.close(); }
 T.done();
