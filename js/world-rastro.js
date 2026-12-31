@@ -547,6 +547,14 @@
     const scen = new Chunks(110), fac = new Chunks(110, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];   // (fac: the walls with windows; ban: the race's boards, ban2: the signs)
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.12, 0.55, 0.3], [0.96, 0.82, 0.12], [0.95, 0.95, 0.95], [0.14, 0.26, 0.62], [0.84, 0.14, 0.12], [0.2, 0.62, 0.38], [0.98, 0.86, 0.2], [0.12, 0.14, 0.2], [0.46, 0.7, 0.92], [1, 0.55, 0.1]];
+    // How far beyond the barrier line the cars get at sample i of a side (m; 0: a barrier holds them there). Measured with the core (96,000 runs off the
+    // road, four cars, 25 to 60 m/s, up to the rescue): 23.7 m where nothing stands, and past the end of a barrier 22.3 to 20 m, 15.2 to 30, 13.5 to 40, 7.3 to 100.
+    // People stand beyond it; the posts, the tape and the cones within it are knocked over.
+    const odDo = [-1, 1].map(side => { const og = side > 0 ? T.ogr : T.ogl, d = new Float32Array(N).fill(1e9); if (!og) return d;
+      for (let i = 0; i < N; i++) d[i] = og[i] === -1 ? 0 : i ? d[i - 1] + T.ds : 1e9; for (let i = N - 2; i >= 0; i--) d[i] = Math.min(d[i], d[i + 1] + T.ds); return d; });
+    const doseg = (i, side) => { const d = odDo[side > 0 ? 1 : 0][clamp(i, 0, N - 1)]; return d <= 20 ? 25 : d <= 30 ? 16.5 : d <= 40 ? 14.5 : d <= 50 ? 8.5 : d <= 100 ? 8 : 0; };
+    const vDosegu = (x, z) => { for (let i = 0; i < N; i++) { const dx = x - T.px[i], dz = z - T.pz[i]; if (dx * dx + dz * dz > 2500 || Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+      const l = dx * T.nx[i] + dz * T.nz[i], r = doseg(i, l < 0 ? -1 : 1); if (r > 0 && Math.abs(l) < (l > 0 ? T.br[i] : T.bl[i]) + r) return true; } return false; };
     const CR = crowdCtx({ gH: caGround, near: (x, z) => vrNear(x, z).dd, excluded, maxSlope: 0.6, water: (x, z) => vrWater(x, z).e > -4, shirts: fans }), crSoft = new Set();
     const bannerQ = (cx, cy, cz, tx, tz, W, H, v0, v1, u0, u1, gb, tilt) => {   // double-sided board (bottom centre cx, cy, cz) readable from +t and -t; atlas cell u0..u1 x v0..v1; tilt leans its top towards +t
       const ux = tz, uz = -tx, ca = Math.cos(tilt || 0), sa = Math.sin(tilt || 0), kx = tx * H * sa, ky = H * ca, kz = tz * H * sa; u0 = u0 || 0; u1 = u1 == null ? 1 : u1;
@@ -634,7 +642,7 @@
       const hh = T.hd[padF.i], c = Math.cos(hh), sn = Math.sin(hh);
       for (let k = 0; k < 10; k++) { const a = -12 + (k % 5) * 6, b = (k < 5 ? -4.5 : 4.5) * sdP, px = padF.x - sn * b + c * a, pz = padF.z + c * b + sn * a; if (vrNear(px, pz).dd < 1.5 || k === 2 || k === 7) continue;
         parkOn(caCar, caGround, 4.4, scen.get(px, pz), px, caGround(px, pz), pz, hh + PI / 2, vary(carCols[k % carCols.length], R, 0.2)); }
-      for (let k = 0; k < 12; k++) { const px = padF.x + (R() - 0.5) * 22, pz = padF.z + (R() - 0.5) * 22; if (vrNear(px, pz).dd < 1) continue; person(px, pz, R() * TAU); }
+      for (let k = 0; k < 12; k++) { const px = padF.x + (R() - 0.5) * 22, pz = padF.z + (R() - 0.5) * 22; if (vrNear(px, pz).dd < 1) continue; if (vDosegu(px, pz)) { R(); R(); continue; } person(px, pz, R() * TAU); }
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;   // the end of the road: concrete blocks across it
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.76, 0.75, 0.72], [0.84, 0.83, 0.8]); }
       if (mir) {   // the plaza: stone paving, a railing round its outer half (the side away from the road, over the cliff), benches, the people at the railing
@@ -646,7 +654,7 @@
         for (let k = -9; k <= 9; k++) { const a = oa + k / 9 * 1.45, a2 = oa + (k + 1) / 9 * 1.45, px = mir.x + Math.cos(a) * rr, pz = mir.z + Math.sin(a) * rr;
           box(g, px, y - 0.3, pz, 0.12, 1.4, 0.12, a, post, null, true);
           if (k < 9) { const qx = mir.x + Math.cos(a2) * rr, qz = mir.z + Math.sin(a2) * rr; for (const hgt of [0.5, 1.08]) ouRod(g, [px, y + hgt, pz], [qx, y + hgt, qz], 0.035, rail, 4); }
-          if (k % 2 === 0 && k > -8 && k < 8) { const d = rr - 0.9 - R() * 0.4, fx = mir.x + Math.cos(a) * d, fz = mir.z + Math.sin(a) * d; crowdPut(CR, fx, y + 0.06, fz, Math.cos(a), Math.sin(a), { col: fans[Math.floor(R() * fans.length)] }, 1); } }
+          if (k % 2 === 0 && k > -8 && k < 8) { const d = rr - 0.9 - R() * 0.4, fx = mir.x + Math.cos(a) * d, fz = mir.z + Math.sin(a) * d, col = fans[Math.floor(R() * fans.length)]; if (!vDosegu(fx, fz)) crowdPut(CR, fx, y + 0.06, fz, Math.cos(a), Math.sin(a), { col }, 1); } }
         for (const k of [-1, 1]) { const a = oa + PI + k * 0.7, bx = mir.x + Math.cos(a) * 6, bz = mir.z + Math.sin(a) * 6; box(g, bx, y + 0.06, bz, 2.0, 0.45, 0.5, a + PI / 2, [0.46, 0.32, 0.2], null, true); }
         { const a = oa + PI * 0.75, bx = mir.x + Math.cos(a) * 8.5, bz = mir.z + Math.sin(a) * 8.5, [v0, v1, u0, u1] = board(4);   // its name board
           box(g, bx, y - 0.2, bz, 0.1, 2.6, 0.1, 0, [0.36, 0.24, 0.14]); bannerQ(bx, y + 1.7, bz, Math.cos(oa), Math.sin(oa), 3.2, 0.8, v0, v1, u0, u1, ban2); }
@@ -736,9 +744,9 @@
       out.barKind = (i, side) => (onBr[i] || wl[side > 0 ? 1 : 0][i] ? 1 : need[side > 0 ? 1 : 0][i] ? 0 : -1); out.zidDo = 2568;   // (Render: what stands on the barrier line at sample i: 1 concrete, the bridge's parapet or the roadside wall, 0 the W-beam, -1 nothing)
       if (SC) { const bk0 = out.barKind, rz = SC.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
       const kp = rrProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
-      for (const sp of mkPosts) { if (kp.has(sp)) continue;
-        const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]);
-        box(g, p[0], p[1] - 0.2, p[2], 0.13, 1.2, 0.13, T.hd[i], [0.94, 0.94, 0.92], null, true); box(g, p[0], p[1] + 0.72, p[2], 0.14, 0.2, 0.14, T.hd[i], [0.1, 0.1, 0.1], null, true);
+      for (const sp of mkPosts) { if (kp.has(sp)) continue;   // (the rest of them: knocked over like the others)
+        const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42);
+        out.props.push({ kind: 'post', x: T.px[i] + T.nx[i] * o, y: T.hy[i], z: T.pz[i] + T.nz[i] * o, yaw: T.hd[i], col: 0, i });
       }
     }
 
@@ -746,7 +754,10 @@
        barrier's line, off the houses, the car park and the side roads (package Realizem E: for the look, nothing to hit) ---- */
     let nStb = 0, nLamp = 0;
     const LP = [];   // ([x, z, yaw]: the map's lamps that stand; the night's street lamps along the road: out.cestneLuci below)
-    if (SC) { nStb = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki; }
+    if (SC) {   // (the posts are props the cars knock over, kind 'ustje' in js/core.js; the scenery gets only their paint on the ground)
+      const nic = () => {}; nStb = SC.predmeti((x, z) => { const g = scen.get(x, z); return { quadO: nic, triO: nic, quadUp: (...a) => g.quadUp(...a), triUp: (...a) => g.triUp(...a) }; }); out.stebricki = SC.stebricki;
+      for (let k = 0; k < SC.stebricki.length; k += 4) { const [x, y, z] = SC.stebricki.slice(k, k + 3), i = vrNear(x, z).i; out.props.push({ kind: 'ustje', x, y, z, yaw: i >= 0 ? T.hd[i] : 0, col: 0, i }); }
+    }
     if (World.cesta && World.cesta.svetilka) {
       for (const [lx, lz] of def.svetilke || []) {
         const n = vrNear(lx, lz), i = n.i, sg = n.lat < 0 ? -1 : 1; if (i < 0) continue;
@@ -902,15 +913,17 @@
     /* ---- spectators: the start and the finish, the checkpoints, the insides and outsides of every third bend, a few groups along the road ---- */
     {
       const hard = (x, z) => { for (let k = 0; k < excl.length; k++) { const e = excl[k]; if (crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
-      const M = { first: 2.6, gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: hard, sit: 0.25, flag: 0.12, keepBar: 1.6 };
-      const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, 8), Math.min(sb, T.len - 8), side, Object.assign({}, M, o));
+      const M = { first: (i, side) => Math.max(2.6, doseg(i, side)), gap: 1.05, below: 1.2, maxSlope: 0.55, excluded: (x, z) => hard(x, z) || vDosegu(x, z), sit: 0.25, flag: 0.12, keepBar: 1.6 };
+      // (no barrier near by: beyond the cars' reach, a little lower or higher than the road if need be, no trodden strip up to them)
+      const run = (sa, sb, side, o) => { sa = Math.max(sa, 8); sb = Math.min(sb, T.len - 8); let far = false; for (let i = T.idx(sa); i <= T.idx(sb); i++) if (doseg(i, side) > 0) far = true;
+        return crowdRun(CR, sa, sb, side, Object.assign({}, M, far ? { below: 4, above: 8, strip: false } : null, o)); };
       for (const sd of [-1, 1]) { run(sStart - 70, sStart + 70, sd, { rows: 3, dens: 0.6, label: 'RR start' }); run(sFin - 70, sFin + 14, sd, { rows: 3, dens: 0.6, label: 'RR finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 24, s0 + 20, side, { rows: 2, dens: 0.55, label: 'RR cp+' }); run(s0 - 20, s0 + 16, -side, { rows: 2, dens: 0.4, label: 'RR cp-' }); });
       (def.curves || []).forEach(([d, , turn], k) => { if (k % 3 !== 1) return; const sm = sStart + d; for (const sd of [-1, 1]) run(sm - 18, sm + 18, sd, { rows: 2, dens: sd === turn ? 0.5 : 0.35, label: 'RR bend ' + (k + 1) }); });
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35, clump: 0.9, label: 'RR group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);
-    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir, zidDo: 2568 }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
+    if (World.ext.rastroDan) World.ext.rastroDan({ scen, CR, excl, crSoft, exclPush, sStart, sFin, padF, mir, zidDo: 2568, props: out.props, doseg, vDosegu }, { gy: caGround, near: vrNear, slope: caSlope });   // the race day beside the road (js/world-rastro-dan.js)
 
     for (const q of mokro) exclPush(q[0], q[1], q[2]).sc = 1;   // (the streams, the culverts and the monument)
 

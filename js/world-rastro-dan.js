@@ -2,8 +2,9 @@
    As on the closed-road climbs the road really has (cycling climbs, a running climb; the finish at the top viewpoint): the road closed at both ends with
    orange-and-white barricades and cones, red-and-white tape in front of the spectators the builder already placed, marshals in orange vests, a solid red
    fire-brigade pick-up and a white ambulance with red and orange bands at the start and at the finish, a few plain white canopies. No lettering, no emblems,
-   no extra spectators. Everything is static scenery in the builder's chunks (no new material) and stands beyond the barrier line on level ground, never on
-   the side where the ground falls away: out of the cars' reach, nothing here collides. Own random stream; the builder's is not drawn from.
+   no extra spectators. Everything stands beyond the barrier line on level ground, never on
+   the side where the ground falls away. Behind a barrier it is static scenery in the builder's chunks (no new material); where the cars can get to it (K.doseg:
+   no barrier near by) the tape, the cones and the barricades are props they knock over (K.props; kinds trak, cone, zapora) and the marshals stand beyond that reach. Own random stream; the builder's is not drawn from.
    Options (docs/vprasanja.md, Odločitve): 'A' as the sources (default), 'B' A with a racing look (steel fences, white bags round the hairpins, flags),
    'C' the least (tape, cones, marshals). The address's rrdan=A|B|C picks one for the pictures (tools/shot.mjs --q). */
 (function () {
@@ -41,9 +42,19 @@
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
 
     /* ---- the pieces ---- */
-    const marshal = (p) => ok(p, 0.5) && crowdPut(CR, p.x, p.y, p.z, -p.ox, -p.oz, { col: VEST, staff: true, pose: 0 }, 1);
+    const reach = (p) => K.doseg(T.idx(p.s), p.side);   // how far beyond the barrier line a car can get there (m; 0: held)
+    const prop = (kind, p, y, pitch) => K.props.push({ kind, x: p.x, y, z: p.z, yaw: p.rot, col: 0, i: T.idx(p.s), pitch: pitch || 0 });
+    // a spot for a person: p itself behind a barrier, else the nearest one along the road the cars cannot reach (null: none within 30 m)
+    const varno = (p) => { if (!reach(p) && !K.vDosegu(p.x, p.z)) return ok(p, 0.5) ? p : null;
+      for (let d = 0; d <= 30; d += 3) for (const e of d ? [-d, d] : [0]) { const q0 = pt(p.s + e, p.side, 1.3), r = reach(q0), q = r ? pt(p.s + e, p.side, r + 0.5) : q0;
+        if (near(q.x, q.z).dd >= 0.5 && Math.abs(q.y - q.ry) < (r ? 4 : 1.2) && !hard(q.x, q.z) && !K.vDosegu(q.x, q.z)) return q; }
+      return null; };
+    const marshal = (p0) => { const p = varno(p0); if (p) crowdPut(CR, p.x, p.y, p.z, -p.ox, -p.oz, { col: VEST, staff: true, pose: 0 }, 1); };
     // red-and-white tape on thin posts at 1 m (in stretches of 0.5 m colour), broken where the ground falls away or something stands
-    const tape = (sa, sb, side, ex) => { let a = null;
+    const tape = (sa, sb, side, ex) => { let a = null, drv = false;
+      for (let s = Math.max(2, sa); s <= Math.min(sMax, sb) + 0.01; s += 2.5) if (reach(pt(s, side, ex)) > 0) drv = true;
+      if (drv) { for (let s = Math.max(2, sa); s <= Math.min(sMax, sb) + 0.01; s += 2.5) { const p = pt(s, side, ex); if (!ok(p, 0.3) || taken(p.x, p.z, 0.2)) continue;
+        const u = pt(s - 1.25, side, ex), v = pt(s + 1.25, side, ex); prop('trak', p, p.y, clamp(Math.atan2(v.y - u.y, Math.hypot(v.x - u.x, v.z - u.z) || 1), -0.2, 0.2)); } return; }
       for (let s = Math.max(2, sa); s <= Math.min(sMax, sb) + 0.01; s += 2.5) { const p = pt(s, side, ex); if (!ok(p, 0.3) || taken(p.x, p.z, 0.2)) { a = null; continue; }
         const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.12, 0.04, p.rot, POLE, null, true);
         if (a && (p.x - a.x) ** 2 + (p.z - a.z) ** 2 < 9) { const n = 5;
@@ -53,10 +64,10 @@
     };
     // (to K.zidDo metres past the start a concrete wall 0.3 m thick stands on the barrier's line, js/world-rastro.js: the cones and the barricades go behind it)
     const zid = (s) => (K.zidDo != null && s <= sStart + K.zidDo ? 0.42 : 0);
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
+    const trafficCone = (p) => { if (reach(p)) return prop('cone', p, p.y); const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
     const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex + zid(sa + k * step)); if (ok(p, 0.25)) trafficCone(p); } };
     const barricade = (p) => {   // a sawhorse barricade: a 1.6 m board in orange and white stripes on two A-legs
-      if (!ok(p, 0.3)) return; const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 0.8) - 0.03;
+      if (!ok(p, 0.3)) return; if (reach(p)) return prop('zapora', p, p.y); const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 0.8) - 0.03;
       for (const d of [-0.68, 0.68]) for (const e of [-0.22, 0.22]) box(g, p.x + c * d - s * e, y, p.z + s * d + c * e, 0.05, 0.98 + p.y - y, 0.05, p.rot, WHITE, null, true);
       for (let k = 0; k < 4; k++) { const d = -0.6 + k * 0.4; box(g, p.x + c * d, p.y + 0.72, p.z + s * d, 0.4, 0.24, 0.04, p.rot, k % 2 ? WHITE : ORANGE, null, true); }
     };
@@ -119,7 +130,7 @@
       for (const side of [-1, 1]) front(s1 - 72, s1 + 16, side, 1.5);
       // (the flag marshal: at the line, back along the road where a side road of the map leaves there, K.excl's sc circles: at least 2.5 m off their rim)
       const offRoad = (p) => !K.excl.some(e => e.sc && (p.x - e.x) ** 2 + (p.z - e.z) ** 2 < (e.r + 2.5) ** 2);
-      const b = [2, -2, -6, -10, -14].map(d => pt(s1 + d, sd, 1.1)).find(p => ok(p, 0.5) && offRoad(p)) || pt(s1 + 2, sd, 1.1); if (ok(b, 0.5)) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
+      const b = varno([2, -2, -6, -10, -14].map(d => pt(s1 + d, sd, 1.1)).find(p => ok(p, 0.5) && offRoad(p)) || pt(s1 + 2, sd, 1.1)); if (b) crowdPut(CR, b.x, b.y, b.z, -b.ox * 0.6 - b.tx * 0.8, -b.oz * 0.6 - b.tz * 0.8, { col: VEST, staff: true, pose: 5 }, 1);
       if (opt !== 'C') { vehicles(Math.min(sMax, s1 + 20), sd, 4.5, [ambulance, fire]);
         const p = spot(s1 - 40, s1 - 10, -sd, [6.5, 8.5, 10.5], 2.3, 3.5, 0.8); if (p) canopy(p); }
       for (let k = 0; k < 4; k++) marshal(pt(Math.min(sMax, s1 + 12 + k * 2), k % 2 ? -sd : sd, 1.3));
