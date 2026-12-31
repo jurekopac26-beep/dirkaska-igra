@@ -6,8 +6,8 @@
 // - on every real track no barrier past the middle between two legs (where the legs are not too close for any run-off at all, and
 //   where the track does not set the barrier itself: def.wide, def.walls; nor in a roundabout's zone, def.rings zr: no barrier of the route's there);
 // - on Tianmen at 190 m the run-off is still there, ~1 m short of the middle;
-// - on Tianmen a car run wide at 190 m to the outside of bend 55 is stopped by the barrier on its own leg: it stays at its own road's
-//   height, short of the middle, and never jumps to the upper leg (before: 2.5 m past the middle, its road 2 m up on the upper leg's).
+// - on Tianmen a car run wide at 190 m to the outside of bend 55 is stopped by the upper leg's bank: it stays at its own road's
+//   height and never jumps to the upper leg (before: its road 2 m up on the upper leg's).
 //   node tests/serpentine.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -67,8 +67,8 @@ check('Tianmen at 190 m: the run-off on the right ends 0.5-2 m short of the midd
   p190 ? `barrier ${T.br[i190].toFixed(2)} m, the middle ${p190[4].toFixed(2)} m (the upper leg at s ${sOf(T, p190[3])}, ${(T.hy[p190[3]] - T.hy[i190]).toFixed(1)} m higher)` : 'no other leg');
 
 // 3. Tianmen: a car run wide at 190 m, straight on at 15 m/s towards the outside of bend 55 (from 178 m, 2 m right of the centre line,
-// 0.2 rad to the right of the road, half throttle, no steering), is stopped by its own leg's barrier: it stays on the lower leg at its
-// road's height, short of the middle, and never jumps to the upper leg (before: 2.5 m past the middle, its road 2 m up on the upper leg's)
+// 0.2 rad to the right of the road, half throttle, no steering), is stopped by the bank of the upper leg (no barrier is drawn there and there is no
+// invisible fence, def.unfenced, K1734): it stays on the lower leg at its road's height, at most 3 m past the middle, and never jumps to the upper leg (before: 2.5 m past the middle, its road 2 m up on the upper leg's)
 {
   const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, phys: 'cs', playerModel: C.MODELS[0], seed: 5 });
   const P = r.player, i0 = T.idx(S0 + 178), h0 = T.hd[i0] + 0.2;   // (11 degrees to the right of the road)
@@ -82,8 +82,8 @@ check('Tianmen at 190 m: the run-off on the right ends 0.5-2 m short of the midd
     const s = P.q.s - S0; sLo = Math.min(sLo, s); sHi = Math.max(sHi, s); dMax = Math.max(dMax, P.q.d); dy = Math.max(dy, Math.abs(P.y - T.elevAt(P.q.s).y));
     const pm = pastMiddle(T, P.q.i); if (pm && pm[2] > 0) past = Math.max(past, P.q.d + P.m.wid * 0.5 - pm[4]);
   }
-  check('Tianmen: a car run wide at 190 m hits its own barrier and stays on its leg, at its height, short of the middle (no jump to the upper leg)',
-    hit > 2 && !jumps && sLo > 150 && sHi < 215 && past < 0 && dy < 0.3,
+  check('Tianmen: a car run wide at 190 m is stopped by the upper leg\'s bank and stays on its leg, at its height (no jump to the upper leg)',
+    hit > 2 && !jumps && sLo > 150 && sHi < 215 && past < 3 && dy < 0.3,
     `impact ${hit.toFixed(1)} m/s, s ${sLo.toFixed(0)}-${sHi.toFixed(0)} m, out to ${dMax.toFixed(2)} m (its side ${past > -1e8 ? (past >= 0 ? past.toFixed(2) + ' m past' : (-past).toFixed(2) + ' m short of') : 'nowhere near'} the middle), ${jumps} height jumps (largest ${maxJ.toFixed(2)} m), off its road's height ${dy.toFixed(2)} m`);
 }
 
