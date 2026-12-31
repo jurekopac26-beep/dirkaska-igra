@@ -2,7 +2,7 @@
 // 4d (the Earth), 4e (a weak phone), 4f (the road sign and the yard's car), 4g (the weather), 5 (a rally stage: Tapini, Pikes Peak),
 // 5a (Race! straight to the race, qualifying in Race options), 5a2 (the row's mode and difficulty) and 5b (the gamepad).
 //   node tests/browser/menu-2.test.mjs
-import { openGame } from './lib.mjs';
+import { openGame, NAV_MS } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
 
 await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
@@ -485,7 +485,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const chg = await look();
     T.check('Changing: the sun out in a light rain (a rainbow, the model or map a little wet), drops on the buttons', chg.i.look === 'change' && chg.wet === 0.6 && chg.ink.st > 0.01 && chg.ink.air > 0 && chg.ink.ui > 0, JSON.stringify(chg));
     await click(page, 'weather:storm');
-    const fl = await page.waitForFunction(() => MenuVreme.info().flash > 0, null, { timeout: 8000 }).then(() => true).catch(() => false);
+    const fl = await page.waitForFunction(() => MenuVreme.info().flash > 0, null, { timeout: NAV_MS }).then(() => true).catch(() => false);
     const stm = await look();
     T.check('Storm: very dark, heavy rain, the lightning (it flashes after it came)', fl && stm.i.look === 'storm' && /^brightness\(0\.500\)/.test(stm.f) && stm.ink.air > rain.ink.air, JSON.stringify({ fl, stm }));
     await click(page, 'weather:snow');

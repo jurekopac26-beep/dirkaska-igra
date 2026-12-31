@@ -107,6 +107,8 @@ Padci po enkrat od 8. do 19. 11. (štetje 19. 11.): `redflag` 4-krat (8., 10., 1
 61. **Prekratke meje čakanja** (`menu-3` hitri seznam 10 s, `sola-nazaj`, `champ` po ponovnem nalaganju 30 s, `lestvica` 60 s, `kariera-takoj`, K1859). Pogoji so bili pravi, meje pa krajše od nalaganja na obremenjenem gonilniku. Zdaj povsod `NAV_MS` (180 s).
 62. **`vrste` brez preverjanj** (`VRSTE_DEL=1` in `PROGE`, K1859). Izbrane proge so padle v drug del, test se je končal z 0. Zdaj `PROGE` z delom 1 preveri vse izbrane, prazen seznam pa je napaka.
 63. **Tablica »4R« na Chamarelu** (`table`, K1859). Kriva je bila proga: vrv stebrička je sekala streho hiše. Popravek: `STAY.chamarel` v `js/world-table.js`. Savusavu na tem `main` ni več rdeč.
+64. **Klik obstane pri zaprtju lista** (`kariera-avto`, »Timeout 30000ms«, »performing click action«, K1859). Klik pride do gumba, nato zemljevid pod listom zasede glavno nit: izmerjeno 1,2 s, pri 12-krat upočasnjenem procesorju 14,5 s v enem kosu. Privzeta meja 30 s je bila prekratka. Klika in čakanja imajo zdaj `NAV_MS`.
+65. **Nevihta brez bliska** (`menu-2`, K1859). Blisk pride 0,7 s po nevihti in nato vsake 3,2 s, viden je približno 0,6 s. Pri manj kot dveh sličicah na sekundo ga posamezna sličica pogosto zgreši, zato 8 s ni bilo dovolj. Test zdaj čaka na blisk do `NAV_MS`; igra je pravilna.
 
 Iz naročila K1859 brez popravka: `newver` je izbrisan (#2473); pri `redflag` (`vMax` 37,2) je meja na `main` že 38; `garaza-skoda-vozila` pri bizonu ni padel ne v izpisih CI ne lokalno.
 
