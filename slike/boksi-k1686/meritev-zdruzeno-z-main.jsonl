@@ -1,0 +1,14 @@
+{"job":"sakhir:L:7","n":879,"ends":true,"jump":1.95,"jt":1.467,"turn":0.021,"tt":0.067,"hi":0.162,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.896,"hid":[0,0,0],"tags":6,"bad":0,"badl":[],"err":[],"sec":110}
+{"job":"sakhir:P:7","n":879,"ends":true,"jump":1.401,"jt":1.417,"turn":0.022,"tt":0.017,"hi":0.132,"fs":0.023,"still":0,"stillRun":0,"st":[],"vd":0.805,"hid":[0,0,0],"tags":5,"bad":0,"badl":[],"err":[],"sec":69}
+{"job":"spa:L:7","n":555,"ends":true,"jump":2.15,"jt":1.5,"turn":0.019,"tt":1.35,"hi":0.056,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.736,"hid":[0,0,0],"tags":9,"bad":0,"badl":[],"err":[],"sec":70}
+{"job":"spa:P:7","n":555,"ends":true,"jump":1.454,"jt":1.45,"turn":0.018,"tt":16.45,"hi":0.09,"fs":0.018,"still":0,"stillRun":0,"st":[],"vd":0.736,"hid":[0,0,0],"tags":10,"bad":0,"badl":[],"err":[],"sec":66}
+{"job":"sepang:L:7","n":827,"ends":true,"jump":2.105,"jt":1.533,"turn":0.024,"tt":0.183,"hi":0.108,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.743,"hid":[0,0,0],"tags":9,"bad":0,"badl":[],"err":[],"sec":67}
+{"job":"sepang:P:7","n":827,"ends":true,"jump":1.426,"jt":1.483,"turn":0.023,"tt":0.183,"hi":0.081,"fs":0.018,"still":0,"stillRun":0,"st":[],"vd":0.743,"hid":[0,0,0],"tags":6,"bad":0,"badl":[],"err":[],"sec":65}
+{"job":"batangas:L:7","n":615,"ends":true,"jump":2.316,"jt":2.5,"turn":0.023,"tt":0.05,"hi":0.076,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.488,"hid":[0,0,0],"tags":14,"bad":0,"badl":[],"err":[],"sec":62}
+{"job":"batangas:P:7","n":615,"ends":true,"jump":1.436,"jt":1.4,"turn":0.022,"tt":0.05,"hi":0.074,"fs":0.018,"still":0,"stillRun":0,"st":[],"vd":0.488,"hid":[0,0,0],"tags":9,"bad":0,"badl":[],"err":[],"sec":70}
+{"job":"lusail:L:7","n":976,"ends":true,"jump":1.837,"jt":1.5,"turn":0.019,"tt":30,"hi":0.081,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.958,"hid":[0,0,0],"tags":8,"bad":0,"badl":[],"err":[],"sec":55}
+{"job":"lusail:P:7","n":976,"ends":true,"jump":1.42,"jt":1.5,"turn":0.019,"tt":30,"hi":0.06,"fs":0.021,"still":0,"stillRun":0,"st":[],"vd":0.736,"hid":[1,1,0],"tags":6,"bad":0,"badl":[],"err":[],"sec":54}
+{"job":"pembrey:L:7","n":503,"ends":true,"jump":1.846,"jt":1.667,"turn":0.022,"tt":0.067,"hi":0.631,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.479,"hid":[0,0],"tags":9,"bad":0,"badl":[],"err":[],"sec":40}
+{"job":"pembrey:P:7","n":503,"ends":true,"jump":1.302,"jt":1.417,"turn":0.022,"tt":0.067,"hi":0.464,"fs":0.018,"still":0,"stillRun":0,"st":[],"vd":0.479,"hid":[0,0],"tags":7,"bad":0,"badl":[],"err":[],"sec":37}
+{"job":"rbring:L:7","n":703,"ends":true,"jump":1.768,"jt":1.483,"turn":0.022,"tt":0.083,"hi":0.077,"fs":0.026,"still":0,"stillRun":0,"st":[],"vd":0.979,"hid":[0,0,0],"tags":7,"bad":0,"badl":[],"err":[],"sec":43}
+{"job":"rbring:P:7","n":703,"ends":true,"jump":1.305,"jt":1.483,"turn":0.022,"tt":0.083,"hi":0.079,"fs":0.018,"still":0,"stillRun":0,"st":[],"vd":0.915,"hid":[0,0,0],"tags":8,"bad":0,"badl":[],"err":[],"sec":43}
