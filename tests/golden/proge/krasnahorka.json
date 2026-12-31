@@ -43,56 +43,56 @@
    }
   },
   "krasnahorka/crash/cs": {
-   "digest": "1547ca6e2baf8d673dcf44ff",
-   "lead": 2040.9,
+   "digest": "9d5cf3d02f9bd44c9e848fd9",
+   "lead": 2032.4,
    "car0": [
-    -632.36,
-    327.81
+    -578.07,
+    338.57
    ],
    "cover": {
-    "dmg": 0.6,
-    "loose": 1,
+    "dmg": 0.41,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/formula/cs": {
-   "digest": "f50f549cd06a06b8ae6b69a4",
-   "lead": 2489.3,
+   "digest": "52914a85ecbbd9e5e30e1452",
+   "lead": 2491.1,
    "car0": [
-    -747.88,
-    592.03
+    -733.75,
+    539.33
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 4,
+    "dmg": 0.96,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/lm/cs": {
-   "digest": "10514fdf9fad911583b1a1c9",
-   "lead": 2453.5,
+   "digest": "8c1a7dff4a5a454ecf1dd9dc",
+   "lead": 2454.3,
    "car0": [
-    -756,
-    623.68
+    -741.29,
+    567.64
    ],
    "cover": {
-    "dmg": 0.46,
-    "loose": 1,
+    "dmg": 0.62,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "krasnahorka/car/cs": {
-   "digest": "801ccac1c2b74cdf2c0706c3",
-   "lead": 2041.4,
+   "digest": "3868f84c303ee93d2380487c",
+   "lead": 2031.3,
    "car0": [
-    -580.75,
-    338.33
+    -516.7,
+    355.09
    ],
    "cover": {
-    "dmg": 0.85,
+    "dmg": 0.49,
     "loose": 2,
     "rescues": 0,
     "repairs": 0
