@@ -669,6 +669,7 @@ window.DR = (function () {
     W.root.updateMatrixWorld(true);
     W.root.traverse(ob => {
       if (!ob.isInstancedMesh || !ob.count) return;
+      if (!ob.visible && ob.material.isMeshBasicMaterial && !ob.geometry.attributes.color) return;   // (not the trees' hidden shadow stand-ins: planted, they would draw as white cones)
       const g = ob.geometry, key = g.attributes.position.count + ':' + (ob.material.uuid || '');
       if (!g.boundingBox) g.computeBoundingBox();
       let K = kinds.get(g.attributes.position.count); if (!K) kinds.set(g.attributes.position.count, K = { geo: g, mat: ob.material, n: 0, sam: [], bbH: g.boundingBox.max.y - g.boundingBox.min.y, near: [] });
