@@ -5,7 +5,7 @@
 // second tap; the last round ends it: the final standings and the record of the series, then out to the title. A championship has 19
 // rivals (20 cars) in every round; one kept before there were 19 (no field size saved) goes on with its 12.
 //   node tests/browser/champ.test.mjs
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, NAV_MS } from './lib.mjs';
 
 const T = checker('championship');
 const srv = await serve();
@@ -13,7 +13,7 @@ const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana' });
   const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
-  const raceOn = (id, round) => page.waitForFunction(([id, round]) => { const g = window.__game; return !!(g.race && g.race.track.def.id === id && g.race.champ && g.race.champ.round === round); }, [id, round], { timeout: 90000 });
+  const raceOn = (id, round) => page.waitForFunction(([id, round]) => { const g = window.__game; return !!(g.race && g.race.track.def.id === id && g.race.champ && g.race.champ.round === round); }, [id, round], { timeout: NAV_MS });
   // drive the race on screen to its results (autopilot; stuck against a wall after the crowd at the start, about 1 race in 40: back on the
   // track as the player's button does, the game itself rescues only the rivals), then read them
   const finish = () => page.evaluate(async () => {
@@ -35,7 +35,7 @@ try {
 
   // 1. a championship just started, as the game keeps it (no round driven yet)
   const load = async (c) => { await page.evaluate((c) => localStorage.setItem('tdgp-champ', JSON.stringify(c)), c);
-    await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
+    await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: NAV_MS }); await page.waitForTimeout(500);
     await act('to-champ'); await page.waitForTimeout(300); };
   await load({ v: 1, id: 'domaci', diff: 1, n: 19, rounds: [] });
   const s0 = await standings();
@@ -56,7 +56,7 @@ try {
     s1.go === naslednja && s1.chips.startsWith('done,next') && s1.saved && s1.saved.rounds.length === 1 && s1.saved.rounds[0].order.length === 20, JSON.stringify(s1));
 
   // 4. a reload of the page: the championship is still there
-  await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
+  await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: NAV_MS }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);
   const s2 = await standings();
   T.check('after a reload: the same standings', s2.me === 'Ana:' + p1 && s2.go === naslednja, JSON.stringify(s2));
@@ -84,7 +84,7 @@ try {
     const K = Core.champKeys(12), old = (n) => Core.DRIVER_OLD[Core.DRIVER_NAMES.indexOf(n)] || n, ord = (p) => { const o = K.slice(1); o.splice(p - 1, 0, Core.PLAYER_KEY); return o; };
     localStorage.setItem('tdgp-champ', JSON.stringify({ v: 1, id: 'domaci', diff: 1, rounds: [{ track: 'sosnova', order: ord(2).map(old) }, { track: 'kildare', order: ord(1).map(old).slice(0, -1), dnf: [old(K[12])] }] }));   // (kept with the drivers' names before the nicknames)
   });
-  await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: 30000 }); await page.waitForTimeout(500);
+  await page.reload(); await page.waitForFunction(() => !!(window.__game && window.__game.screen === 'title'), null, { timeout: NAV_MS }); await page.waitForTimeout(500);
   await act('to-champ'); await page.waitForTimeout(300);
   const s4 = await standings();
   await act('champ-go'); await raceOn('silkeborg', 2);

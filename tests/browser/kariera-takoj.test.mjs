@@ -13,7 +13,7 @@
 // on a phone upright and on its side and on a computer. Run: node tests/browser/kariera-takoj.test.mjs   (SHOTS=<folder>: pictures)
 // @run 400 s
 // @run with ^js/kariera\.js$|^js/kariera-(dolina|atlas-zemljevid)\.js$|^js/menu(-izbor)?\.js$|^css/menu\.css$
-import { serve, launch, openGame, driveToResults, checker } from './lib.mjs';
+import { serve, launch, openGame, driveToResults, checker, NAV_MS } from './lib.mjs';
 
 const T = checker('kariera-takoj');
 const SHOTS = process.env.SHOTS || '', KJE = (process.env.KJE || '').split(',').filter(Boolean);   // (KJE=pokonci,lezece,racunalnik,shranjene,dirka,garaza: only these parts)
@@ -24,15 +24,15 @@ const SOLA = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50];   // (SCHOO
 // (lib.mjs writes the test's settings on every load: after a reload the ones the game saved, as on a player's phone)
 const OSTANE = 'const t9 = sessionStorage.getItem("t-set"); if (t9) localStorage.setItem("tdgp-settings", t9); addEventListener("pagehide", () => sessionStorage.setItem("t-set", localStorage.getItem("tdgp-settings")));';
 const tools = (page) => {
-  const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 120000 });
-  const map = () => page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 90000 }).then(() => true, () => false);
+  const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: NAV_MS });
+  const map = () => page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: NAV_MS }).then(() => true, () => false);
   const st = () => page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.knova'), c = JSON.parse(localStorage.getItem('tdgp-career') || 'null');
     return { map: !!(window.MenuAtlas && MenuAtlas.isOpen()), ask: !!s, opts: s ? [...s.querySelectorAll('[role="radio"]')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')).join(' ') : '',
       sub: Menu.debug().titleSub, scr: Menu.debug().screen, game: window.__game.screen, c, diff: window.__game.S.difficulty }; });
-  const click = (sel) => page.click(sel + ' >> visible=true', { timeout: 120000 });   // (a slow machine in CI: a frame of the title can take seconds)
+  const click = (sel) => page.click(sel + ' >> visible=true', { timeout: NAV_MS });   // (a slow machine in CI: a frame of the title can take seconds)
   const career = async () => { await click('[data-act="career"]'); await page.waitForTimeout(700);
     // (the window slides in: its place is read once it has stopped)
-    await page.waitForFunction(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.knova'); return !s || !s.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity); }, null, { timeout: 60000 }); };
+    await page.waitForFunction(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.knova'); return !s || !s.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity); }, null, { timeout: NAV_MS }); };
   const save = async (c) => { await page.evaluate((j) => { if (j) localStorage.setItem('tdgp-career', JSON.stringify(j)); else localStorage.removeItem('tdgp-career'); }, c); await page.reload(); await ready(); };
   const pic = (n) => (SHOTS ? page.screenshot({ path: SHOTS + '/' + n + '.png' }) : null);
   return { ready, map, st, click, career, save, pic };
@@ -48,7 +48,7 @@ async function first(ime, vp, touch) {
   await career(); const a = await st(); await pic(ime + '-2-nova-kariera');
   T.check(n('the first tap on CAREER asks for a new career, four difficulties, the setting\'s own picked'), !s0.c && a.ask && !a.map && a.opts === ['Easy', 'Medium', 'Hard', 'Super hard'].map((d, i) => d + (i === a.diff ? '*' : '')).join(' '), JSON.stringify([a.opts, a.diff]));
   // (on a slow machine the window may still be sliding in: its place is read once it stands still, on the screen or not)
-  await page.waitForFunction(() => { const b = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.knova [data-act="kzstart"]'); if (!b) return false; const y = b.getBoundingClientRect().top, o = window.__y0; window.__y0 = y; return o === y; }, null, { polling: 250, timeout: 60000 }).catch(() => null);
+  await page.waitForFunction(() => { const b = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.knova [data-act="kzstart"]'); if (!b) return false; const y = b.getBoundingClientRect().top, o = window.__y0; window.__y0 = y; return o === y; }, null, { polling: 250, timeout: NAV_MS }).catch(() => null);
   const box = await page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, B = [...r.querySelectorAll('.sheet.knova button')].map(b => b.getBoundingClientRect()); return { n: B.length, inn: B.every(b => b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight), dno: Math.round(Math.max(...B.map(b => b.bottom))), vis: innerHeight, h: Math.round(Math.min(...B.map(b => b.height))) }; });
   T.check(n('every button of the window is on the screen'), box.n >= 6 && box.inn && box.h >= 28, JSON.stringify(box));
   await click('[data-act="kzdiff:3"]'); await click('.sheet.knova [data-act="close-sheet"]'); await page.waitForTimeout(200); const b = await st();
@@ -85,7 +85,7 @@ async function races() {
     await click('[data-act="kkgo:o-start"]'); await page.waitForTimeout(400);
     for (let i = 0; i < 4; i++) { await page.evaluate((k) => { const L = document.getElementById('menu-host').shadowRoot.querySelectorAll('.kav-c'); if (L[k]) L[k].click(); }, i); await page.waitForTimeout(100); }
     await click('[data-act="kav-go"]');
-    await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track && g.race.cars.length > 1 && ['grid', 'intro', 'lights', 'racing'].includes(g.phase) && document.getElementById('loading').classList.contains('off'); }, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track && g.race.cars.length > 1 && ['grid', 'intro', 'lights', 'racing'].includes(g.phase) && document.getElementById('loading').classList.contains('off'); }, null, { timeout: NAV_MS }).catch(() => {});
     return page.evaluate(() => { const g = window.__game, r = g.race, d = r && r.diff; return { tr: r && r.track && r.track.def.id, diff: d && Array.from(d), champ: JSON.parse(localStorage.getItem('tdgp-champ') || 'null') }; });
   };
   const n0 = (await st()).c.races, h = await cup();
@@ -106,11 +106,11 @@ async function garage() {
   const { page, ctx, errors, map, st } = await karieraVoznika({ width: 390, height: 844 }, 1);
   const open = async () => {
     await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click());
-    const fr = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: 60000 })).contentFrame();
-    await fr.waitForFunction(() => window.__garageEmbed && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: 180000 });
+    const fr = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: NAV_MS })).contentFrame();
+    await fr.waitForFunction(() => window.__garageEmbed && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: NAV_MS });
     return fr;
   };
-  const shut = (ms) => page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: ms || 20000 }).then(() => true, () => false);
+  const shut = (ms) => page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: ms || NAV_MS }).then(() => true, () => false);
   const fr = await open(), g = await st();
   await fr.evaluate(() => { for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); });
   const s1 = await shut(), m1 = await map();
@@ -154,7 +154,7 @@ async function saved() {
     T.check('the deleted screens have no button and no section; the tile says what is there', !s.menu && !s.page && /Races, garage, school/.test(s.car), JSON.stringify(s)); }
   // 7. Single race without a career: every car, nothing counted
   { const a = await page.evaluate(async () => { const g = window.__game; document.getElementById('menu-host').shadowRoot.querySelector('[data-act="single"]'); const owned = g.carOrder.length; return { owned, career: localStorage.getItem('tdgp-career') }; });
-    await page.evaluate(() => window.__game.onAction('start')); await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.cars && g.race.cars.length && ['grid', 'intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: 90000 }).catch(() => {});
+    await page.evaluate(() => window.__game.onAction('start')); await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.cars && g.race.cars.length && ['grid', 'intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: NAV_MS }).catch(() => {});
     const b = await page.evaluate(() => { const g = window.__game; return { race: !!(g.race && g.race.track), phase: g.phase, career: localStorage.getItem('tdgp-career'), diff: g.race && g.race.diff[1] }; });
     T.check('Single race without a career: it starts, no career made', a.owned === one.all && !a.career && b.race && !b.career && b.diff > 0, JSON.stringify([a, b])); }
   // 8. the career on, a car not bought: Single race is free (30. 12. 2026), the garage opened from it as well, the one from the career's map sells
@@ -162,13 +162,13 @@ async function saved() {
   { const c = C({ earned: 5000, races: 12, wins: 3, pot: pot({ sola: SOLA }) }); await save(c);
     const gar = async (zem) => {
       if (zem) await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click()); else { await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-car'); g.onAction('car-garage'); }, tuj); }
-      const f = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: 90000 })).contentFrame(); await f.waitForFunction(() => window.__garage && window.__garageEmbed && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: 180000 });
+      const f = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: NAV_MS })).contentFrame(); await f.waitForFunction(() => window.__garage && window.__garageEmbed && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: NAV_MS });
       return f.evaluate((id) => { const G = window.__garage; G.pickCar(id); G.advance(6); const go = document.getElementById('g-go'), t = document.getElementById('g-track'); return { own: G.S.cars[id].own, act: go.dataset.act, cena: document.getElementById('g-sub').textContent, najem: !document.getElementById('g-rent').hidden, proga: !t.disabled }; }, tuj); };
     const a = await gar(false); await pic('garaza-single'); await page.evaluate(() => document.getElementById('garaza').contentWindow.__garageEmbed.back());
-    await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 });
+    await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: NAV_MS });
     T.check('the garage from Single race: a car not bought is free (Izberi, no price, no rent, the track button)', a.own && a.act === 'go' && !a.cena && !a.najem && a.proga, JSON.stringify(a));
     await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('start'); }, tuj);
-    const v = await page.waitForFunction((id) => { const r = window.__game.race; return r && r.player && r.player.m.id === id; }, tuj, { timeout: 90000 }).then(() => true, () => false), s = await st();
+    const v = await page.waitForFunction((id) => { const r = window.__game.race; return r && r.player && r.player.m.id === id; }, tuj, { timeout: NAV_MS }).then(() => true, () => false), s = await st();
     T.check('Single race with it: it starts, the career as it was', v && kept(s.c, c) && !s.c.cars.includes(tuj), JSON.stringify([v, s.c]));
     await save(c); await career(); const m = await map(); const z = m && await gar(true);
     T.check('the garage from the career\'s map: that car for sale', m && !z.own && z.act === 'buy' && !z.proga, JSON.stringify([m, z])); }
