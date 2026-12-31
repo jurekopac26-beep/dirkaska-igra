@@ -111,7 +111,7 @@
     // conglomerate and red earth in the cuttings and the rock walls along the road; no snow, no sheep, no tunnel portal; white lines (the
     // country's Australian-style markings), a steel rail on the drop; generic signs only (no name of a lodge, a plantation or a builder)
     sogeri: {
-      seed: 6100, board: 'SOGERI', sub: 'CENTRAL', banner: ['SOGERI', 'LALOKI'], trop: 1,
+      seed: 6100, cragDraws: [4894, 5748, 5748], fansOut: 1, bkMin: 16, wlMin: 8, board: 'SOGERI', sub: 'CENTRAL', banner: ['SOGERI', 'LALOKI'], trop: 1,
       grass: [0.44, 0.5, 0.22], grassDry: [0.62, 0.56, 0.3], grassLush: [0.3, 0.46, 0.16], shrub: [0.16, 0.3, 0.1],
       rock: [0.5, 0.44, 0.38], rockWarm: [0.6, 0.42, 0.3], lichen: [0.4, 0.38, 0.3], scree: [0.6, 0.48, 0.36],
       sat: 0.58, satV: 1.25, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
@@ -590,6 +590,7 @@
         if (L.bkCap && H + 0.6 > L.bkCap + (L.bkTol ?? 1.5)) { const cw = L.bkCap, of = Math.max(o0, Math.min(o0 + 0.05 * cw, oL - 0.5)), toe = Math.max(of + 0.6, oL - 0.3);   // (L.bkCap: the wall only so high, a steep bank of rock and scrub from its foot down to the lower leg)
           a[i].p = [[o0, -0.08], [of, -cw]]; a[i].bank = [[of, -cw], [toe, -H - 0.6]]; a[i].oF = oF; a[i].o1 = Math.max(toe + 0.8, oL + 0.4); } }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;   // (no lone slivers)
+      if (L.bkMin) for (let i = 0, m = Math.round(L.bkMin / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m) a.fill(null, i, j); i = j; }   // (L.bkMin, Sogeri's: no wall shorter than so many metres, a scrap of masonry alone in the grass: the slope as beside it)
       if (L.embank || L.bankS) for (let i = 0, m = Math.round(16 / T.ds); i < N;) { if (!a[i]) { i++; continue; } let j = i; while (j < N && a[j]) j++; if (j - i < m && ebAt(i)) a.fill(null, i, j); i = j; }   // (L.embank: nor a bank shorter than 16 m, where the slope is just at the limit: the ground's own slope there)
       if (L.bkEven) {   // (L.bkEven, Sa Calobra's: the bank's toe not in the search's half-metre steps, which folded a steep bank into jagged light and dark
         // triangles, but where the lower leg's barrier begins, evened over the neighbours ~6 m either way, never nearer to that leg than 0.2 m)
@@ -1551,8 +1552,10 @@
       const run = (sa, sb, side, o) => crowdRun(CR, Math.max(sa, 8), Math.min(sb, T.len - 8), side, Object.assign({}, M, o));
       for (const sd of [-1, 1]) { run(sStart - 70, sStart + 70, sd, { rows: 3, dens: 0.6, label: 'PL start' }); run(sFin - 70, sFin + 14, sd, { rows: 3, dens: 0.6, label: 'PL finish' }); }
       T.cpS.forEach((s0) => { const i = T.idx(s0), side = T.br[i] > T.bl[i] ? 1 : -1; run(s0 - 24, s0 + 20, side, { rows: 2, dens: 0.55, label: 'PL cp+' }); run(s0 - 20, s0 + 16, -side, { rows: 2, dens: 0.4, label: 'PL cp-' }); });
-      const fw = L.fansK ?? 1;   // (L.fansK: fewer of them at the hairpins and along the road)
-      (def.curves || []).forEach(([d, , turn], k) => { const sm = sStart + d; for (const sd of [-1, 1]) run(sm - 22, sm + 22, sd, { rows: 3, dens: (sd === turn ? 0.5 : 0.35) * fw, flag: 0.18, label: 'PL hairpin ' + (k + 1) }); });
+      const fw = L.fansK ?? 1;   // (L.fansK: fewer of them at the hairpins and along the road; L.fansOut: at the hairpins only on the outside, Sogeri's: inside there is but a hollow shut in between the two legs)
+      (def.curves || []).forEach(([d, , turn], k) => { const sm = sStart + d; for (const sd of L.fansOut ? [-turn] : [-1, 1]) run(sm - 22, sm + 22, sd, { rows: 3, dens: (sd === turn ? 0.5 : 0.35) * fw, flag: 0.18, label: 'PL hairpin ' + (k + 1) });
+        if (L.fansOut) for (let s = sm - 22; s <= sm + 22; s += 4) { const i = T.idx(s), o = turn * ((turn > 0 ? T.br[i] : T.bl[i]) + 3.7); exclPush(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 3.5); }   // (and no tree in there either, it would hide the other leg)
+      });
       for (let s = sStart + 400; s < sFin - 300; s += 600) { const sd = rpHash(Math.round(s), 7) < 0.5 ? -1 : 1; run(s, s + 24, sd, { rows: 2, dens: 0.35 * fw, clump: 0.9, label: 'PL group' }); }
     }
     for (const e of CR.circ) exclPush(e.x, e.z, e.r);

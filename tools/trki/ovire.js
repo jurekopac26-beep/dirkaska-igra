@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..'), FILE = path.join(ROOT, 'js', 'data', 'ovire.js');
 const { loadCore } = require(path.join(ROOT, 'tests/lib/core.js')), { buildWorld } = require(path.join(ROOT, 'tests/lib/svet.js'));
-const PROGE = ['katu', 'killar'];   // (kjer je pregled vseh prog 25. 12. 2026 našel narisane trdne stvari v dosegu avta; zamrznjenih ni)
+const PROGE = ['katu', 'killar', 'tapini'];   // (kjer je pregled vseh prog 25. 12. 2026 našel narisane trdne stvari v dosegu avta; zamrznjenih ni)
 const OD_ASFALTA = 0.5, CEZ = 5, MIN_V = 2.5;   // m: bliže asfaltu je napaka sveta (izpuščeno); toliko čez doseg še pride nos avta v 0,3 s do vrnitve na cesto; nižje palice in table niso trdne
 const STOPNJE = [['2', 1, 2], ['1', 1, 1], ['0', 1, 0], ['2r', 0.8, 2], ['1r', 0.8, 1], ['0r', 0.8, 0]];
 

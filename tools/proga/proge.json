@@ -1155,7 +1155,8 @@
     ],
     "zalet": 160,
     "po_cilju": 196,
-    "polsirina": 4,
+    "polsirina": 5.5,
+    "razmik": 18,
     "gauss": 2.5,
     "razredi": [
       "tertiary"

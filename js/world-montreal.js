@@ -610,11 +610,15 @@
         out.pitBox = { s: sb, x: oc[0] + nx * (base + 4), z: oc[1] + nz * (base + 4), hd: T.hd[i], tx, tz, nx, nz, lane: lo, wallO: p.wall, apron0: base, garage0: PB[2], stop: atSf(sb, bp.o * sg), stopO: bp.o, stopA: sg * bp.a }; }
       (out.pitBoxes = out.pitBoxes || []).push({ k: nb++, s: s0 + 5, ox: oc[0], oz: oc[1], tx, tz, nx, nz, hd: T.hd[i], base, lane: p.o, wall: p.wall, team: tc, mine, y: 0 });
       out.pitBoxes[out.pitBoxes.length - 1].gar = { band: [PB[2] - 0.14, 3.5, 4.0, 4.7], wall: [PB[2] + 13, 0.05, 4.15, 4.74], jamb: [PB[2], 4.88, 0.24, 3.4], road: 'band wall jamb' };   // (its garage below, for the renderer's team colours: the band, the back wall, the side walls' fronts, all built along the road)
-      // the team's stand on the pit wall strip: a desk with screens under a roof in the team's colour, stools
+      // the team's stand on the pit wall strip: a desk with screens under a roof in the team's colour, chairs
       const g = scen.get(oc[0], oc[1]), wv = p.wall;
       kb(g, s0 + 5, wv + 0.8, 0.96, 2.5, 0.06, 1.0, [0.3, 0.31, 0.34], [0.36, 0.37, 0.4]);
       for (const la of [-1.18, 1.18]) for (const lw of [0.35, 1.2]) kb(g, s0 + 5 + la, wv + lw, 0, 0.07, 0.96, 0.07, [0.22, 0.22, 0.24]);
       kb(g, s0 + 5, wv + 0.4, 1.02, 2.1, 0.42, 0.06, [0.07, 0.07, 0.08]);
+      for (const sa of [-0.62, 0.62]) {   // the two chairs, under those who sit at the desk (js/render.js: 1.5 m past the wall's line): a seat, a low back, four legs
+        kb(g, s0 + 5 + sa, wv + 1.5, 0.45, 0.44, 0.05, 0.42, [0.2, 0.22, 0.26], [0.3, 0.32, 0.37]); kb(g, s0 + 5 + sa, wv + 1.72, 0.45, 0.44, 0.45, 0.04, [0.2, 0.22, 0.26], [0.3, 0.32, 0.37]);
+        for (const la of [-0.19, 0.19]) for (const lw of [1.32, 1.69]) kb(g, s0 + 5 + sa + la, wv + lw, 0, 0.04, 0.45, 0.04, [0.24, 0.25, 0.27]);
+      }
       for (const pa of [-1.2, 1.2]) kb(g, s0 + 5 + pa, wv + 0.25, 0, 0.08, 2.5, 0.08, [0.25, 0.26, 0.28]);
       kb(g, s0 + 5, wv + 0.9, 2.5, 2.7, 0.07, 1.6, [0.22, 0.23, 0.26], tc);
     }

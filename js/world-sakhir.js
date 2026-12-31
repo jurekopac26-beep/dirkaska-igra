@@ -39,6 +39,7 @@
     const T = [0, y + h * k[4], 0], B = [0, y - h * k[5], 0], c = (v) => col.map(x => x * v), n = E.map(e => { const l = Math.hypot(e[0], 0.05, e[2]); return [e[0] / l, 0.05 / l, e[2] / l]; }), inn = [0, y, 0];
     for (let q = 0; q < 4; q++) { const p = (q + 1) % 4; g.triON(T, E[q], E[p], [0, 1, 0], n[q], n[p], inn, c(1.05), c(0.75), c(0.75)); g.triON(B, E[q], E[p], [0, -1, 0], n[q], n[p], inn, c(0.6), c(0.75), c(0.75)); }
   }
+  const SK_VET = [0.834, 0.552];   // (down the wind: the same way as the ground's drifts, skGround)
   function skTreeGeo(kind, far) {
     const g = new GB(), R = rng(7311 + kind * 7 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 0) {
@@ -66,7 +67,7 @@
         const cl = [[0.04, 0.76, 0.02, 0.21, 0.7], [0.25, 0.61, 0.07, 0.17, 0.6], [-0.22, 0.66, -0.1, 0.19, 0.58], [0.05, 0.57, -0.24, 0.15, 0.62], [-0.11, 0.54, 0.23, 0.17, 0.58]];
         cl.forEach(([x, y, z, r, sy], q) => puff(g, x, y, z, r, sy, LF[q % 3], R, 0.46, 0.55, 1.12, q < 3));
       }
-    } else {
+    } else if (World.api.LOD.tier < 2) {   // (in low detail: a lighter one)
       if (!far) sredica(g, 0.34, 0.2, 0.3, [0.43, 0.42, 0.32], R);   // (two twigs in five dry, straw-coloured; the close middle of it; and stiff twigs with small grey-green leaves standing out all round)
       const nv = far ? 9 : 20;
       for (let k = 0; k < nv; k++) {
@@ -78,9 +79,36 @@
       const n = far ? 5 : 9, SA = [0.77, 0.695, 0.585], top = [0.05, 0.42, 0.05], ed = [];
       for (let k = 0; k < n; k++) { const a = k / n * TAU, c = Math.cos(a), s = Math.sin(a), r = (0.68 + 0.3 * Math.max(0, (c + s) * 0.707)) * (0.9 + R() * 0.2); ed.push([[c * r, -0.3, s * r], [c * 0.5, 0.87, s * 0.5]]); }
       for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
+    } else {
+      // the commonest dwarf shrub of Bahrain's desert (Tetraena qatarensis): a low cushion of many short twigs, grey-green, straw-coloured where they
+      // have dried; near, with its small thick leaves
+      const ZE = [0.53, 0.53, 0.4], SU = [0.7, 0.6, 0.43], LE = [0.33, 0.3, 0.22], NG = far ? 5 : 9, inn = [0, -9, 0];
+      for (let q = 0; q < NG; q++) {   // (its bunches of twigs: some green, some dry, sand showing between the outer ones)
+        const a = q * 2.39996 + R() * 0.5, d = (far ? 0.46 : 0.42) * Math.sqrt((q + 0.2) / NG) * (0.85 + R() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d, r = (far ? 0.25 : 0.22) + R() * 0.07, h = (far ? 0.42 : 0.28) + R() * 0.14 + 0.45 * (0.5 - d), y = 0.34 - 0.5 * d, C = q % 4 === 2 ? SU : ZE, v = 0.72 + R() * 0.3, n = far ? 4 : 5;
+        const E = [...Array(n)].map((_, k) => { const b = (k + R() * 0.6) / n * TAU, m = r * (0.8 + R() * 0.4); return [x + Math.cos(b) * m, y - (far ? 0.1 : 0.34), z + Math.sin(b) * m]; }), T = [x * 1.1, y + h, z * 1.1], NO = (P) => { const e = [P[0] - x + x * 0.6, 0.12, P[2] - z + z * 0.6], l = Math.hypot(...e); return e.map(w => w / l); };
+        for (let k = 0; k < n; k++) { const P = E[k], Q = E[(k + 1) % n]; g.triON(T, P, Q, [x, 0.8, z], NO(P), NO(Q), inn, C.map(w => w * v), LE, LE); }
+        if (!far) for (let k = 0; k < 4; k++) {   // (its leaves: short and thick, light and dark ones mixed, the lowest hanging over the bunch's foot)
+          const b = k * 2.4 + R() * 1.2, e = 0.3 + (k + R()) / 4 * 1.3, c = Math.cos(b), t = Math.sin(b), o = Math.sin(e), u = Math.cos(e), l = 0.1 + R() * 0.09, w = 0.05 + R() * 0.034, g0 = [x + c * o * r * 0.75, y - 0.16 + (h + 0.1) * u, z + t * o * r * 0.75], N = [c * o + x, 0.35 + u, t * o + z], vl = 0.78 + R() * 0.4, cl = (R() < 0.2 ? SU : C).map(f => f * vl);
+          g.triON([g0[0] + c * o * l, g0[1] + (u + 0.15) * l * 1.6, g0[2] + t * o * l], [g0[0] - t * w, g0[1], g0[2] + c * w], [g0[0] + t * w, g0[1], g0[2] - c * w], N, N, N, inn, cl, cl.map(f => f * 0.7), cl.map(f => f * 0.7));
+        }
+      }
+      // the sand the wind has heaped up round it (a nabkha): a low mound, its tail drawn out down the wind (SK_VET; skPoVetru turns every one of them so), its foot under the ground
+      const n = far ? 7 : 12, SA = [0.75, 0.665, 0.525], top = [0.1 * SK_VET[0], 0.3, 0.1 * SK_VET[1]], ed = [], a0 = Math.atan2(SK_VET[1], SK_VET[0]);
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU, c = Math.cos(a), s = Math.sin(a), z = Math.pow(Math.max(0, c * SK_VET[0] + s * SK_VET[1]), 4), r = (0.7 + 1.05 * z) * (0.92 + R() * 0.16); ed.push([[c * r, lerp(-0.22, -0.08, z), s * r], [c * 0.4, 0.9, s * 0.4]]); }
+      for (let k = 0; k < n; k++) { const [a, na] = ed[k], [b, nb] = ed[(k + 1) % n]; g.triON(top, a, b, [0, 1, 0], na, nb, [0, -9, 0], SA, SA, SA); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 2 && World.api.LOD.tier > 1) geo.attributes.position.skVet = true; return geo;   // (the mark on the attribute: the builder's chunks share it, not the geometry)
+  }
+  // the shrubs' instances turned so that their mounds' tails lie down the wind, each a little its own way (the builder turns every plant at random)
+  function skPoVetru(root) {
+    const M = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0); let n = 0;
+    root.traverse(m => {
+      if (!m.isInstancedMesh || !m.geometry.attributes.position.skVet) return;
+      for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); M.decompose(p, q, s); const e = Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453; m.setMatrixAt(i, M.compose(p, q.setFromAxisAngle(Y, (e - Math.floor(e) - 0.5) * 0.7), s)); n++; }
+      m.instanceMatrix.needsUpdate = true;
+    });
+    return n;
   }
   // on the land cover (0 the circuit's own sand, 1 the lawns and the gardens, 2 the open desert, 3 the car parks and the buildings): the
   // lawns palms with a few young trees and shrubs; the circuit's sand its young trees and shrubs, a palm here and there; the open desert
@@ -119,8 +147,11 @@
   // the wind and grains near the camera (world-space noise: no texture, no extra draw)
   // (uSkMok: how wet the ground is, 0..1 (race.water, World.ext.sakhir below); skMok: sand in that wet: darker and browner, unevenly, as it soaks and drains)
   const SK_MOK = { value: 0 };
+  // (uSkNoc: the night, 0 till dusk .. 1: the grains and pebbles, about a pixel wide from the camera behind the car, fainter then: the masts light them evenly
+  // from all sides, and in that light they shimmered as the car drove)
+  const SK_NOC = { value: 0 }, skNoc = (brez = 0) => sstep(0.5, 0.9, typeof Render !== 'undefined' && Render.show ? Render.show.todK : brez);
   const SK_GLSL = [
-    'varying vec2 vSkW; varying float vSkD; uniform vec3 uSkAvg; uniform float uSkMok;',
+    'varying vec2 vSkW; varying float vSkD; uniform vec3 uSkAvg; uniform float uSkMok, uSkNoc;',
     'float skHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',   // (no sine: steady on phones' GPUs)
     'float skNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(skHash(i), skHash(i + vec2(1.0, 0.0)), u.x), mix(skHash(i + vec2(0.0, 1.0)), skHash(i + vec2(1.0, 1.0)), u.x), u.y); }',
     'vec3 skMok(vec3 c) { return uSkMok <= 0.0 ? c : c * mix(vec3(1.0), vec3(0.76, 0.71, 0.63) * (0.88 + 0.24 * skNoise(vSkW * 0.12 + 47.0)), uSkMok); }'].join('\n');
@@ -139,7 +170,7 @@
     const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22]; skAvg = avg;
     m.userData.grassLook = true;
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSkAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uSkMok = SK_MOK;
+      sh.uniforms.uSkAvg = { value: new THREE.Vector3(avg[0], avg[1], avg[2]) }; sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;');
       // (skVz: how much of the drawn relief, js/vzmetenje.js's sand waves (its uVzK, on the same place's own light and shade), shows here: next to none on the lawns and the car parks, which are
@@ -149,7 +180,7 @@
           vec3 base = vColor * uSkAvg;   // (the colour the vertex colours mean: over the grass picture's average)
           float utr = 1.0 - smoothstep(1.11, 1.17, vColor.b / max(vColor.r, 0.01));   // (the packed sand between the road and the barriers: LK.verge gives it less blue, SK_UTR, taken back here)
           base.b /= mix(1.0, ${SK_UTR.toFixed(2)}, utr);
-          float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), near = 1.0 - smoothstep(60.0, 150.0, vSkD);
+          float gz = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0), zr = 1.0 - 0.75 * uSkNoc, near = (1.0 - smoothstep(60.0, 150.0, vSkD)) * mix(1.0, zr, 0.5);
           float n1 = skNoise(vSkW * 0.03) * 0.6 + skNoise(vSkW * 0.09 + 11.3) * 0.4, n2 = skNoise(vSkW * 0.6 + 3.7) * 0.6 + skNoise(vSkW * 1.9 + 9.1) * 0.4;
           float par = smoothstep(0.3, 0.7, smoothstep(0.8, 0.93, base.b / max(base.r, 0.01)) + (n2 - 0.5) * 0.7 + (skNoise(vSkW * 0.22 + 63.0) - 0.5) * 0.5) * step(0.78, base.b / max(base.r, 0.01)) * (1.0 - gz);   // (the car parks: a grey of their own among the sands)
           float gg = smoothstep(0.2, 0.8, gz + (n2 - 0.5) * 0.4);   // (a lawn ends on the sand along a ragged line, not in a wide smear of the two colours)
@@ -163,17 +194,28 @@
           gc *= 1.0 - 0.2 * gg * smoothstep(0.5, 0.75, skNoise(vSkW * 0.13 + 87.0)) * (1.0 - suh);   // (straw where the sprinklers do not reach)
           float tl = dot(texelColor.rgb, vec3(0.3, 0.59, 0.11)) / dot(uSkAvg, vec3(0.3, 0.59, 0.11));
           float rip = skNoise(vec2(dot(vSkW, vec2(0.83, 0.55)) * 1.4, dot(vSkW, vec2(-0.55, 0.83)) * 0.22));
-          float near2 = 1.0 - smoothstep(25.0, 80.0, vSkD), near3 = 1.0 - smoothstep(10.0, 32.0, vSkD), pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
+          float near2 = (1.0 - smoothstep(25.0, 80.0, vSkD)) * zr, near3 = (1.0 - smoothstep(10.0, 32.0, vSkD)) * zr, pel = smoothstep(0.68, 0.86, skNoise(vSkW * 4.7 + 17.0));   // (pale grains near the camera)
           vec2 wp = vSkW + (vec2(skNoise(vSkW * 0.9 + 5.0), skNoise(vSkW * 0.9 + 31.0)) - 0.5) * 1.6;   // (the patches' edges ragged)
           float gv = smoothstep(0.5, 0.8, skNoise(wp * 0.16 + 41.0) * 0.6 + skNoise(wp * 0.55 + 7.7) * 0.4), dr = smoothstep(0.55, 0.85, skNoise(wp * 0.11 + 73.0) * 0.7 + skNoise(wp * 0.42 + 23.0) * 0.3) * (1.0 - gv);   // (gravel lying in the sand, paler drifts: soft edges, a few metres across)
           float fg = skNoise(vSkW * 9.3 + 3.1) * near2 * 0.5 + skNoise(vSkW * 21.0 + 13.0) * near3 * 0.5, st = smoothstep(0.7, 0.9, skNoise(vSkW * 7.3 + 29.0)) * near2 * (0.25 + gv) * (1.0 - utr);   // (the grain; single darker pebbles, more in the gravel)
-          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + (rip - 0.5) * 0.08) * near) * (1.0 + pel * 0.05 * near2) * mix(1.0, tl, 0.16);
+          vec3 sc = diffuse * base * (0.93 + 0.14 * n1) * (1.0 + ((n2 - 0.5) * 0.12 + (rip - 0.5) * 0.08) * near) * (1.0 + pel * 0.05 * near2) * mix(1.0, tl, 0.16 * zr);
           float gvd = 1.0 - smoothstep(110.0, 260.0, vSkD);
           sc *= mix(vec3(1.0), vec3(0.87, 0.85, 0.84), gv * gvd) * (1.0 + dr * 0.06 * gvd) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.3) * (1.0 - st * 0.22);
           // the packed sand by the road (bonded against the wind): one even tone, a shade darker, a crust worn through in small spots to the loose, paler sand
           if (utr > 0.0) {
             float kr = smoothstep(0.6, 0.72, skNoise(wp * 0.8 + 57.0) * 0.55 + skNoise(vSkW * 3.1 + 7.0) * 0.45) * near;
             sc = mix(sc, diffuse * base * vec3(0.905, 0.895, 0.885) * (0.95 + 0.1 * n1) * (1.0 + (n2 - 0.5) * 0.07 * near) * (1.0 + (fg - 0.25 * (near2 + near3)) * 0.42) * (1.0 + 0.09 * kr), utr);
+            // (the binder sprayed over it holds the grains in heavier, darker clumps; between them, along the wind, the loose sand lies bare and pale)
+            float ve = skNoise(vec2(dot(wp, vec2(0.83, 0.55)) * 0.34, dot(wp, vec2(-0.55, 0.83)) * 0.09) + 19.0) * 0.55 + skNoise(wp * 0.7 + 83.0) * 0.25 + skNoise(vSkW * 2.6 + 33.0) * 0.2, da = 1.0 - smoothstep(70.0, 190.0, vSkD);
+            sc *= mix(vec3(1.0), mix(vec3(0.88, 0.868, 0.855), vec3(1.06, 1.055, 1.04), smoothstep(0.3, 0.68, ve)), utr * da * (1.0 - 0.6 * uSkMok));
+          }
+          // the shallow washes of the gravel plain: where the rare rain runs off, ribbons of fine pale sand a few metres wide winding through it, gravel left along their banks
+          float su = (1.0 - gg) * (1.0 - par) * (1.0 - utr) * (1.0 - smoothstep(160.0, 380.0, vSkD));
+          if (su > 0.0) {
+            vec2 sp = vSkW * 0.016 + (vec2(skNoise(vSkW * 0.035 + 5.0), skNoise(vSkW * 0.035 + 61.0)) - 0.5) * 0.9;
+            float gr = abs(skNoise(sp + 307.0) - 0.5) + (n2 - 0.5) * 0.035, st2 = smoothstep(0.35, 0.6, skNoise(vSkW * 0.011 + 401.0)) * su;
+            float dno = 1.0 - smoothstep(0.03, 0.045, gr), breg = smoothstep(0.03, 0.05, gr) * (1.0 - smoothstep(0.06, 0.12, gr));
+            sc *= mix(vec3(1.0), vec3(1.1, 1.085, 1.05), dno * st2) * mix(vec3(1.0), vec3(0.87, 0.86, 0.85), breg * st2 * (0.6 + 0.8 * n2));
           }
           // the stones of the limestone plain: single flat ones 5-22 cm across, each in its own cell of the ground, close together in the gravelly patches, lit from the sun's side
           float kam = (1.0 - gg) * (1.0 - par) * (1.0 - utr) * (1.0 - smoothstep(38.0, 75.0, vSkD));
@@ -263,7 +305,7 @@
   // the strip's left and right edge a vertex lies, m (an edge that runs inside another strip or a side road counts as far in: no sand there)
   function skNanos(m) {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uSkMok = SK_MOK;
+      sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRob; attribute vec3 skTl; varying vec2 vSkW; varying float vSkD; varying vec2 vSkR; varying vec3 vSkT;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkR = skRob; vSkT = skTl;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkR; varying vec3 vSkT;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -382,7 +424,7 @@
     for (const o of naj) { const A = o.geometry.attributes.skPas.array, I = o.userData.skI; for (let v = 0; v < I.length; v++) A[v * 4 + 3] = rob[I[v] & 1][I[v] >> 1] - A[v * 4 + 3]; delete o.userData.skI; }
     for (const m of mats) {
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skPas; varying vec2 vSkW; varying float vSkD; varying vec4 vSkP;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkP = skPas;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSkP;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -411,7 +453,7 @@
         o.geometry.setAttribute('skRb', new THREE.BufferAttribute(A, 2));
       }
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skRb; varying vec2 vSkRb; varying vec2 vSkW; varying float vSkD;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z; vSkRb = skRb;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkRb;\n' + SK_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
@@ -460,7 +502,7 @@
     const patch = (m, key, decl, code, vtx = '') => {
       if (!ima(m)) return;
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uSkMok = SK_MOK;
+        sh.uniforms.uSkMok = SK_MOK; sh.uniforms.uSkNoc = SK_NOC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSkW; varying float vSkD;' + (vtx ? 'attribute float skRob1; varying float vSkO;' : ''))
           .replace('#include <project_vertex>', '#include <project_vertex>\nvSkW = (modelMatrix * vec4(transformed, 1.0)).xz; vSkD = -mvPosition.z;' + vtx);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl + SK_GLSL).replace('#include <color_fragment>', '#include <color_fragment>\n{' + code.replace(/SK_PES/g, skPes()) + '}');
@@ -505,6 +547,69 @@
   // The concrete walls: blocks 4 m long, each its own shade, the joints between them, stains run down from the top, rubber where cars have brushed
   // along, the wind's sand up their foot; the steel rails: a lapped joint every 4 m, dust, some rust at the joints. skZid: metres along the lap,
   // metres over the road (told apart by their colour: the concrete a little yellow, the steel a little blue)
+  // the sand the wind has heaped up along the foot of those walls: a solid wall stops the sand mostly on the side the wind comes from (the shamal, from the
+  // north-west: SK_VET), a low ramp up to some 1.1 m there, a lower one in its lee; higher and lower along the wall, none on a lawn, a road or in the run-offs. How
+  // high and where: an estimate. On the ground's own material and vertex colours, so its sand, ripples, rain and night are the ground's; its edge runs in under the ground;
+  // ao: the soft shade at the wall's foot (js/world.js: aoWorld), which lies on the ground under it
+  function skZameti(out, plosce) {
+    let mat = null; out.root.traverse(o => { if (!mat && o.isMesh && !Array.isArray(o.material) && o.material.customProgramCacheKey() === 'skGround') mat = o.material; }); if (!mat) return;
+    const P = API.NR, SV = [2.46, 1.61, 3.14].map((v, k) => v * [1.04, 1.04, 0.98][k]), W = skTrakovi(API.T.def.sk || {}), by = new Map(), PR = [[0, 1], [0.14, 0.9], [0.34, 0.55], [0.6, 0.2], [0.82, 0.05], [1, 0]], np = PR.length, kon = new Map(); let n = 0;
+    const klj = (x, z) => Math.round(x) + ',' + Math.round(z), F = [];
+    for (const [A, v, nx, nz] of plosce) {
+      const tx = -nz, tz = nx; let lo = 1e9, hi = -1e9, d = 0; for (let q = v; q < v + 6; q++) { const t = A.getX(q) * tx + A.getZ(q) * tz; lo = Math.min(lo, t); hi = Math.max(hi, t); d += (A.getX(q) * nx + A.getZ(q) * nz) / 6; }
+      if (hi - lo < 1) continue; let y0 = -1e9, y1 = -1e9; for (let q = v; q < v + 6; q++) { const t = A.getX(q) * tx + A.getZ(q) * tz; if (t < (lo + hi) / 2) y0 = Math.max(y0, A.getY(q)); else y1 = Math.max(y1, A.getY(q)); }
+      F.push([nx, nz, tx, tz, lo, hi, d, y0, y1]); for (const t of [lo, hi]) { const k = klj(tx * t + nx * (d - 0.1), tz * t + nz * (d - 0.1)); kon.set(k, (kon.get(k) || 0) + 1); }
+    }
+    const sam = (x, z) => { let k = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) k += kon.get((Math.round(x) + a) + ',' + (Math.round(z) + b)) || 0; return k < 3; };   // (a wall's end: its two faces only)
+    skZidovi(out, F);
+    for (const [nx, nz, tx, tz, lo, hi, d] of F) {
+      const s0 = sam(tx * lo + nx * d, tz * lo + nz * d), s1 = sam(tx * hi + nx * d, tz * hi + nz * d);
+      const e = -(nx * SK_VET[0] + nz * SK_VET[1]), moc = e > 0 ? 0.4 + 0.6 * e : 0.4 - 0.1 * e, R = [], ns = 3; let naj = 0;
+      for (let k = 0; k <= ns; k++) {
+        const t = lerp(lo, hi, k / ns), x = tx * t + nx * d, z = tz * t + nz * d, s = sstep(0.3, 0.68, P.n1(x * 2.1 + 170, z * 2.1 - 60) * 0.65 + P.n1(x * 7 - 40, z * 7 + 220) * 0.35) * ((k === 0 && s0) || (k === ns && s1) ? 0 : (k === 1 && s0) || (k === ns - 1 && s1) ? 0.6 : 1);
+        let w = moc * (1.2 + 3.8 * s); const h = moc * s * 1.15, xo = x + nx * w, zo = z + nz * w, q = nrNear(xo, zo);
+        if (nrLCf(xo, zo, 0) + nrLCf(xo, zo, 2) < 0.8 || (q.i >= 0 && skLat(xo, zo, q.i) < 0.6)) w = 0; else w = Math.min(w, skDrugi(W, null, x, z) - 0.2);
+        if (w < 0.5) w = 0; R.push([x, z, w, w ? Math.min(h, w * 0.36) : 0]); naj = Math.max(naj, R[k][3]);
+      }
+      if (naj < 0.06) continue;
+      const key = Math.floor(R[0][0] / 256) + ',' + Math.floor(R[0][1] / 256); let g = by.get(key); if (!g) by.set(key, g = { p: [], c: [], u: [], i: [] });
+      const v0 = g.p.length / 3, c = [0, 0, 0];
+      for (const [x, z, w, h] of R) for (const [a, b] of PR) {
+        const X = x + nx * (w * a - (a ? 0 : 0.05)), Z = z + nz * (w * a - (a ? 0 : 0.05)); g.p.push(X, nrGround(X, Z) + h * b + (h ? lerp(0.05, -0.05, a) : -0.25), Z); P.colMod(X, Z, c); for (let k = 0; k < 3; k++) c[k] = lerp(c[k], SV[k], 0.75 * Math.min(1, h * 2.5) * Math.min(1, (1 - a) * 2.2));   // (SV: fine, sorted, freshly blown sand, paler than the gravelly ground: skPesek's drifts)
+        const ao = 1 - 0.32 * Math.pow(Math.max(0, 1 - w * a / 1.6), 1.5); g.c.push(c[0] * ao, c[1] * ao, c[2] * ao); g.u.push(X / 14, -Z / 14);   // (as the ground: nrTileGeo)
+      }
+      for (let k = 0; k < ns; k++) for (let q = 0; q < np - 1; q++) { if (!R[k][3] && !R[k + 1][3]) continue; const a = v0 + k * np + q; g.i.push(a, a + np, a + 1, a + 1, a + np, a + np + 1); }
+      n++;
+    }
+    for (const g of by.values()) {
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setIndex(g.i); G.computeVertexNormals();
+      const m = new THREE.Mesh(G, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.zamet = n; out.root.add(m);
+    }
+  }
+  // those walls as they are put up from precast parts: a concrete post at every joint of the 4 m panels, standing out 9 cm on both sides, and a coping along the top
+  // (the wall itself is OpenStreetMap's, its parts an estimate); F: the panels' faces [normal, tangent, from, to along it, out, the top at both ends], each its own side
+  function skZidovi(out, F) {
+    const by = new Map(), PS = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9), BT = [0.76, 0.76, 0.74];
+    for (const [nx, nz, tx, tz, lo, hi, d, y0, y1] of F) {
+      const cx = tx * lo + nx * d, cz = tz * lo + nz * d, key = Math.floor(cx / 256) + ',' + Math.floor(cz / 256); let g = by.get(key); if (!g) by.set(key, g = { p: [], c: [], n: [], i: [] });
+      const Q = (t, o, y) => [tx * t + nx * (d + o), y, tz * t + nz * (d + o)], kv = (P, N, C) => { const b = g.p.length / 3; for (let k = 0; k < 4; k++) { g.p.push(...P[k]); g.n.push(...N); g.c.push(...C[k < 2 ? 0 : 1]); } g.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+      const e = Math.sin(Math.round(cx) * 12.9898 + Math.round(cz) * 78.233) * 43758.5453, sv = 0.9 + 0.16 * (e - Math.floor(e)), vz = [nx, 0, nz], gor = [0, 1, 0], k = BT.map(v => v * sv), kz = BT.map(v => v * sv * 0.82), ps = PS.map((v, q) => lerp(k[q], v, 0.75));
+      const O = 0.07, V = 0.17, ho = -0.14;   // (the coping: out, its lip's height, in to the wall's middle)
+      kv([Q(hi, O, y1 - V + 0.05), Q(lo, O, y0 - V + 0.05), Q(lo, O, y0 + 0.05), Q(hi, O, y1 + 0.05)], vz, [kz, k.map(v => v * 1.08)]);
+      kv([Q(hi, O, y1 + 0.05), Q(lo, O, y0 + 0.05), Q(lo, ho, y0 + 0.05), Q(hi, ho, y1 + 0.05)], gor, [k.map(v => v * 1.14), k.map(v => v * 1.14)]);
+      for (const [t, y] of [[lo + 0.13, y0], [hi - 0.13, y1]]) {   // (half a post at each end of the panel: with the next one's half it is a whole one)
+        const a = t - 0.13, b = t + 0.13, f = y - 2.15, w = y + 0.11, S = 0.11;
+        kv([Q(b, S, f), Q(a, S, f), Q(a, S, w), Q(b, S, w)], vz, [ps, k]);
+        const l = t < (lo + hi) / 2; if (l) kv([Q(b, -0.02, f), Q(b, S, f), Q(b, S, w), Q(b, -0.02, w)], [tx, 0, tz], [ps, k]); else kv([Q(a, S, f), Q(a, -0.02, f), Q(a, -0.02, w), Q(a, S, w)], [-tx, 0, -tz], [ps, k]);
+        kv([Q(b, S, w), Q(a, S, w), Q(a, ho, w), Q(b, ho, w)], gor, [k.map(v => v * 1.1), k.map(v => v * 1.1)]);
+      }
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    for (const g of by.values()) {
+      const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setIndex(g.i);
+      const m = new THREE.Mesh(G, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.zidovi = F.length; out.root.add(m);
+    }
+  }
   function skOgraje(out) {
     const T = API.T, zid = new Set(), crte = new Set(), pr = THREE.Material.prototype.onBeforeCompile;
     const vzdolz = (o, lat) => {
@@ -532,6 +637,7 @@
     konci(pasovi);
     // the plain concrete walls OpenStreetMap maps behind the barriers (js/world-realizem13.js, in the scenery's own chunks, a panel each 4 m):
     // each panel its own shade, a little darker along the top, the sand's colour up its foot; vertex colours only
+    const plosce = [];
     const BET = [0.76, 0.76, 0.74], P0 = SK_PESEK.map((v, k) => v * skAvg[k] * 0.9);
     out.root.traverse(o => {
       const m = o.isMesh && !o.isInstancedMesh && o.material; if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.map || !m.vertexColors || m.transparent || m.side !== THREE.FrontSide || o.geometry.index) return;
@@ -543,11 +649,13 @@
         let lo = 1e9, hi = -1e9, x = 0, z = 0, k = 0; while (k < 6 && bet(v + k)) { const y = P.getY(v + k); if (y < lo) lo = y; if (y > hi) hi = y; x += P.getX(v + k) / 6; z += P.getZ(v + k) / 6; k++; }
         if (k < 6) continue; if (hi - lo < 1.6 || hi - lo > 4) { v += 3; continue; }   // (a panel's top or bottom: past the whole of it, else the next faces are taken half and half, light and dark triangles)
         const h = Math.sin(Math.round(x) * 12.9898 + Math.round(z) * 78.233) * 43758.5453, sv = 0.8 + 0.2 * (h - Math.floor(h));
+        plosce.push([P, v, N.getX(v), N.getZ(v)]);
         for (let q = v; q < v + 6; q++) { const t = (P.getY(q) - lo) / (hi - lo), f = t < 0.5 ? 0.75 : 0, w = sv * (t < 0.5 ? 1 : 0.94); C.setXYZ(q, ...BET.map((c, i) => lerp(c * w, P0[i], f))); }
         v += 3; n++;
       }
       if (n) C.needsUpdate = true;
     });
+    skZameti(out, plosce);
     const patch = (m, key, code, kon) => {
       m.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 skZid; varying vec2 vSkW; varying float vSkD; varying vec2 vSkZ;' + (kon ? ' attribute float skKon; varying float vSkK;' : ''))
@@ -860,7 +968,21 @@
     const m = new THREE.Mesh(gb.geometry(), new THREE.MeshLambertMaterial({ map: t, vertexColors: true })); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'sakhir prod'; root.add(m);
     if ((T.def.sk || {}).prodVal === 0) m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK (uVzK * 0.0)'); };   // (def.sk.prodVal 0: the pebbles lie level, without the wind's sand waves of js/vzmetenje.js)
   }
+  // K1593: the crews' watchers at the pit wall sit on something: by each team's box a table and two chairs on the strip behind the wall, facing the track (where js/render.js seats them:
+  // 1.5 m past the wall's line, 0.62 m to either side). In the scenery's chunks, no draws of their own; only the picture: T.pitStands stays null, the pit lane as it was.
+  function boksMize(scen, boxes) {
+    for (const b of boxes || []) {
+      const g = scen.get(b.ox, b.oz), kos = (a, w, y, sx, sy, sz, col, top) => API.box(g, b.ox + b.tx * a + b.nx * (b.wall + w), b.y + y, b.oz + b.tz * a + b.nz * (b.wall + w), sx, sy, sz, b.hd, col, top, true), leg = [0.24, 0.25, 0.27], seat = [0.2, 0.22, 0.26];
+      kos(0, 0.72, 0.96, 2.3, 0.05, 0.9, [0.42, 0.43, 0.46], [0.62, 0.63, 0.65]);   // the table, as high as the hands of the seated
+      for (const a of [-1.08, 1.08]) for (const w of [0.34, 1.1]) kos(a, w, 0, 0.06, 0.96, 0.06, leg);
+      for (const s of [-0.62, 0.62]) {   // the chairs: a seat, a low back towards the lane, four legs
+        kos(s, 1.5, 0.45, 0.44, 0.05, 0.42, seat, [0.3, 0.32, 0.37]); kos(s, 1.72, 0.45, 0.44, 0.45, 0.04, seat, [0.3, 0.32, 0.37]);
+        for (const a of [-0.19, 0.19]) for (const w of [1.32, 1.69]) kos(s + a, w, 0, 0.04, 0.45, 0.04, leg);
+      }
+    }
+  }
   function skExtra(o) {
+    boksMize(o.scen, o.out.pitBoxes);
     const { scen, exclPush, CR, root, out, tex } = o, sk = API.T.def.sk || {}, R = rng(7349), st = { road: 0, lakes: 0, reeds: 0, prod: 0, stands: 0, masts: 0, lamps: 0, tower: 0, buildings: 0, palms: 0, far: 0 };
     SK_CROWD.length = 0;
     // the camels only in the open desert past the circuit's own ground (land cover 2) and off every strip of asphalt: none in the infield, the paddock or the car parks
@@ -893,7 +1015,7 @@
     st.tops = []; skMasts(o, st);
     // the night race's light from the circuit's own masts (Render's floodlights: none of the game's 9 m poles here): 126 masts
     // all round light the whole circuit evenly, a white band along the road and its run-offs (band), no separate spots; the rest: def.look.night
-    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], get k() { return 1.05 - 0.85 * sstep(0.5, 0.9, typeof Render !== 'undefined' && Render.show ? Render.show.todK : 1); } }; }   // (k: the band's strength, read again at every change of the time of day: at dusk full, the lit track standing out of the twilight; at night, when the sky's and the ground's light (def.look.night) carries it, faint, so that the sand does not burn out)
+    if (st.tops.length) { out.floodMasts = st.tops; out.floodLook = { col: 0xfff2dc, glow: [1, 0.95, 0.84, 0.6], size: 12, off: 0, band: [110, 64], get k() { return 1.05 - 0.85 * skNoc(1); } }; }   // (k: the band's strength, read again at every change of the time of day: at dusk full, the lit track standing out of the twilight; at night, when the sky's and the ground's light (def.look.night) carries it, faint, so that the sand does not burn out)
     delete st.tops;
     skLamps(o, st);
     const b6 = sk.bld || [], WALL = [[0.94, 0.93, 0.9], [0.9, 0.85, 0.74], [0.86, 0.8, 0.68]], ROOF = [[0.6, 0.61, 0.63], [0.72, 0.7, 0.66]];
@@ -989,7 +1111,7 @@
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
       if (e0) e0(t, car, cam, race); }; }
     // how wet the sand is (SK_MOK): the water on the road, with the rain and for a while after it
-    if (out) { const e0 = out.dyn.ext; SK_MOK.value = 0; out.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); SK_MOK.value = race ? clamp(+(race.water != null ? race.water : race.rain) || 0, 0, 1) : 0; }; }
+    if (out) { const e0 = out.dyn.ext; SK_MOK.value = SK_NOC.value = 0; out.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); SK_NOC.value = race ? skNoc() : 0; SK_MOK.value = race ? clamp(+(race.water != null ? race.water : race.rain) || 0, 0, 1) : 0; }; }
     if (out) { skIzletne(out, tex); skSledi(out, tex); skOgraje(out); }
     // Bahrain at 26° N, by the sea: no snow and no autumn leaves. As built in every season, in winter the rain (js/render.js: snowy()), as js/world-lombok.js; without it the
     // season's colours for grass and leaves fell on the sand: orange in autumn, pink and yellow in winter, and the worn edge of the road was lost in them
@@ -1022,65 +1144,283 @@
   // layers on the ground (the road's lines, the run-offs' green band, the escape ways' asphalt, the shade at the walls' foot) — a few
   // hundred vertices a piece — joined where it pays; and the still scenery and the barriers throw their shadows from copies in small
   // cells (SK_SEN m) drawn into the shadow map alone (o.shadowLo, as NIZKA's plants): the sun's box is 160 m wide, their own cells 512 m
+  // (the meshes of one material within SK_C m, the plants and stones of one shape within SK_BOX m are one; a shadow's triangles thinner than SK_TAN m, less than
+  // a dot of its map, are left out)
   function skManjKlicev(o) {
-    const SK_C = 250, SK_KL = 3000, SK_SEN = 160;
+    const niz = World.api.LOD.tier < 2;   // (the lower details have draws to spare and count their vertices: joined as little as before)
+    const SK_C = niz ? 450 : 700, SK_KL = niz ? 3000 : 6500, SK_NV = 20000, SK_ST = niz ? 3000 : 8000, SK_RA = niz ? 24000 : 40000, SK_RK = niz ? 14000 : 24000, SK_LJ = 25, SK_SEN = 160, SK_BOX = 80, SK_TAN = 0.02, SK_POT = 800, SK_PX = 300, SK_PZ = 100, SK_ROB = 260;
     const root = o.root, st = { spojenih: 0, vMreze: 0, senc: 0 }, drz = new Set((o.cull || []).map(c => c.m).concat(...(o.shadowLo || [])));
     const enota = new THREE.Matrix4(), L0 = [];   // (L0: the meshes of the world's own still groups: unnamed, not moved)
     const zbral = (p) => { for (const c of p.children) { if (c.isMesh) L0.push(c); else if (c.type === 'Group' && !c.name && c.visible) { c.updateMatrix(); if (c.matrix.equals(enota)) zbral(c); } } };
     zbral(root);
     const mir = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !!m.parent && !Array.isArray(m.material) && !m.children.length && !m.matrixAutoUpdate && m.visible && m.frustumCulled && m.layers.mask === 1 && !drz.has(m) && !m.customDepthMaterial && m.onBeforeRender === THREE.Object3D.prototype.onBeforeRender;
     const skupaj = (L) => {   // one mesh of the meshes L (the same material, attributes and flags)
-      const a = L[0], g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ix = !!a.geometry.index;
+      const a = L[0], g = new THREE.BufferGeometry(), nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), ix = L.some(m => !!m.geometry.index);
       for (const k in a.geometry.attributes) { const s = a.geometry.attributes[k].itemSize, A0 = a.geometry.attributes[k], F = new A0.array.constructor(nv * s); let q = 0; for (const m of L) { F.set(m.geometry.attributes[k].array, q); q += m.geometry.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(F, s, A0.normalized)); }
-      if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index.array; for (let k = 0; k < J.length; k++) I.push(J[k] + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
+      if (ix) { const I = []; let q = 0; for (const m of L) { const J = m.geometry.index && m.geometry.index.array, nj = J ? J.length : m.geometry.attributes.position.count; for (let k = 0; k < nj; k++) I.push((J ? J[k] : k) + q); q += m.geometry.attributes.position.count; } g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); }
       g.computeBoundingSphere();
       const n = new THREE.Mesh(g, a.material); n.name = a.name; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; Object.assign(n.userData, a.userData); n.matrixAutoUpdate = false; root.add(n);
-      for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++;
+      for (const m of L) { m.parent.remove(m); m.geometry.dispose(); } st.spojenih += L.length; st.vMreze++; return n;
     };
-    const S = new Map();
-    for (const m of L0) {
-      if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
-      if (nv > 9000 || m.name === 'roadwear' || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name !== 'ao') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
-      m.geometry.computeBoundingSphere();
-      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, !!m.geometry.index, Object.keys(A).map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
-      let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
-    }
     // joined two by two, the best gain first, while the draws spared outweigh the vertices drawn for nothing: a piece is in view about as often as
-    // its radius and SK_C m more are long, a draw is worth SK_KL vertices (the limits' own ratio: 900 thousand to 300)
-    for (const L of S.values()) {
-      const K = L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() }));
-      const cena = (n, r) => (SK_KL + n) * (r + SK_C), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
+    // its radius and c0 m more are long, a draw is worth SK_KL vertices (the crowd of 22 cars is short of draws, not of vertices)
+    const pari = (K, c0, naj, kl) => {   // (K: { L: its pieces, n: vertices, s: the ball round it }; naj: the widest ball's radius; kl: a draw's worth)
+      const cena = (n, r) => ((kl || SK_KL) + n) * (r + c0), zveza = (a, b) => { const d = a.s.center.distanceTo(b.s.center), R = Math.max(a.s.radius, b.s.radius, (d + a.s.radius + b.s.radius) / 2); return R > (naj || 1e9) ? 0 : cena(a.n, a.s.radius) + cena(b.n, b.s.radius) - cena(a.n + b.n, R); };
       for (;;) {
         let g = 0, A = -1, B = -1; for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const q = zveza(K[i], K[j]); if (q > g) { g = q; A = i; B = j; } }
-        if (A < 0) break; const a = K[A], b = K[B], d = a.s.center.distanceTo(b.s.center), R = (d + a.s.radius + b.s.radius) / 2;
+        if (A < 0) return K; const a = K[A], b = K[B], d = a.s.center.distanceTo(b.s.center), R = (d + a.s.radius + b.s.radius) / 2;
         if (R > a.s.radius && R > b.s.radius) { a.s.center.lerp(b.s.center, (R - a.s.radius) / d); a.s.radius = R; } else if (b.s.radius > a.s.radius) a.s.copy(b.s);
         a.L.push(...b.L); a.n += b.n; K.splice(B, 1);
       }
-      for (const k of K) if (k.L.length > 1) skupaj(k.L);
-    }
+    };
+    // the boxes round a mesh's triangles, one for each cell of SK_VC m
+    const SK_VC = 48, SK_VP = 2, celice = (m) => {
+      const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3, K = new Map(); 
+      for (let q = 0; q < n; q += 3) {
+        const a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, k = Math.floor((P[a] + P[b] + P[c]) / 3 / SK_VC) * 4096 + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / SK_VC);
+        let B = K.get(k); if (!B) K.set(k, B = new THREE.Box3()); for (const j of [a, b, c]) { const x = P[j], y = P[j + 1], z = P[j + 2]; if (x < B.min.x) B.min.x = x; if (y < B.min.y) B.min.y = y; if (z < B.min.z) B.min.z = z; if (x > B.max.x) B.max.x = x; if (y > B.max.y) B.max.y = y; if (z > B.max.z) B.max.z = z; }
+      }
+      return [...K.values()].map(b => b.expandByScalar(SK_VP));
+    };
     const C = new Map(), lo = o.shadowLo || (o.shadowLo = []);
     for (const m of L0) {
       if (!mir(m) || !m.castShadow || m.name === 'people' || m.name === 'standSteps' || !m.matrix.equals(enota) || m.material.transparent || m.material.alphaTest > 0 || m.material.shadowSide != null) continue;
       const P = m.geometry.attributes.position.array, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : P.length / 3;
       for (let q = 0; q < n; q += 3) {
         const a = (I ? I[q] : q) * 3, b = (I ? I[q + 1] : q + 1) * 3, c = (I ? I[q + 2] : q + 2) * 3, k = m.material.side + ',' + Math.floor((P[a] + P[b] + P[c]) / 3 / SK_SEN) + ',' + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / SK_SEN);
+        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], n2 = (uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2;
+        if (n2 < SK_TAN * SK_TAN * Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (vx - ux) ** 2 + (vy - uy) ** 2 + (vz - uz) ** 2)) continue;   // (thinner than the shadow map's own dot: only a flicker in it)
         let L = C.get(k); if (!L) C.set(k, L = []); L.push(P[a], P[a + 1], P[a + 2], P[b], P[b + 1], P[b + 2], P[c], P[c + 1], P[c + 2]);
       }
       m.castShadow = false;
     }
-    const sm = {};
-    for (const [k, L] of C) {
-      const side = +k.split(',')[0], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); lo.push([m, { visible: true, userData: { vb: [g.boundingBox], vbw: [g.boundingBox] } }]); st.senc++;   // (vb: only where its box is in the sun's: Render's boxesIn)
+    // (the cells of a side joined as the meshes below, where it pays within the sun's box: SK_BOX, half its width)
+    const sm = {}, Q = new Map();
+    for (const [k, L] of C) { const side = +k.split(',')[0], b = new THREE.Box3().setFromArray(L); let K = Q.get(side); if (!K) Q.set(side, K = []); K.push({ L: [L], n: L.length / 3, s: b.getBoundingSphere(new THREE.Sphere()) }); }
+    for (const [side, K] of Q) for (const e of pari(K, SK_BOX, 0, 40000)) {
+      const F = new Float32Array(e.n * 3); let q = 0; for (const L of e.L) { F.set(L, q); q += L.length; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(F, 3)); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, sm[side] || (sm[side] = new THREE.MeshBasicMaterial({ side }))); m.name = 'senca'; m.userData.noVz = true; m.castShadow = true; m.visible = false; m.matrixAutoUpdate = false; root.add(m); g.computeBoundingBox(); const vb = celice(m); lo.push([m, { visible: true, userData: { vb, vbw: vb } }]); st.senc++;   // (vb: only where one of its cells' boxes is in the sun's: Render's boxesIn)
     }
+    // (after the shadows: the barriers and the still scenery throw none of their own any more, so they are joined too)
+    const S = new Map();
+    for (const m of L0) {
+      if (!mir(m) || m.castShadow || !m.matrix.equals(enota)) continue; const A = m.geometry.attributes, nv = A.position.count;
+      if (nv > SK_NV || (m.name === 'roadwear' && o.cullFog) || m.name === 'people' || m.name === 'standSteps' || (m.material.transparent && m.name && m.name !== 'ao' && m.name !== 'roadwear') || Object.values(A).some(a => !a.isBufferAttribute)) continue;
+      m.geometry.computeBoundingSphere();
+      const k = [m.material.uuid, m.name, m.renderOrder, m.receiveShadow, Object.keys(A).sort().map(a => a + A[a].itemSize + A[a].normalized + A[a].array.constructor.name), Object.entries(m.userData).filter(e => e[0] !== 'src').map(e => e[0] + (typeof e[1] === 'object' ? '' : e[1]))].join();
+      let L = S.get(k); if (!L) S.set(k, L = []); L.push(m);
+    }
+    for (const L of S.values()) for (const k of !niz && L[0].name === 'roadwear' ? [] : pari(L.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_C)) if (k.L.length > 1) skupaj(k.L);   // (the road's wear is left in its pieces: joined it spared one or two draws and cost up to 68 thousand vertices)
+    // the service ways, one mesh of all the circuit's (33 thousand vertices drawn from anywhere): an index for each cell of SK_POT m, the same vertices
+    const W = L0.find(m => m.name === 'sakhir ways' && m.parent && m.geometry.index);
+    if (W) {
+      const P = W.geometry.attributes.position.array, I = W.geometry.index.array, K = new Map(); for (let q = 0; q < I.length; q += 3) { const k = Math.round((P[I[q] * 3] - SK_PX) / SK_POT) + ',' + Math.round((P[I[q] * 3 + 2] - SK_PZ) / SK_POT); let L = K.get(k); if (!L) K.set(k, L = []); L.push(I[q], I[q + 1], I[q + 2]); }
+      for (const L of K.values()) {
+        const g = new THREE.BufferGeometry(); for (const k in W.geometry.attributes) g.setAttribute(k, W.geometry.attributes[k]); g.setIndex(W.geometry.index.array instanceof Uint32Array ? new THREE.Uint32BufferAttribute(L, 1) : new THREE.Uint16BufferAttribute(L, 1));
+        const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of L) b.expandByPoint(v.fromArray(P, i * 3)); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+        const n = new THREE.Mesh(g, W.material); n.name = W.name; n.receiveShadow = W.receiveShadow; n.renderOrder = W.renderOrder; Object.assign(n.userData, W.userData); n.matrixAutoUpdate = false; root.add(n);
+      }
+      W.parent.remove(W);
+    }
+    // the patches of grit and blown sand beside the road (js/world-chase-bt37.js, -bt62.js: 'rob', some two hundred vertices in a cell of 64 m), a
+    // draw each: joined to SK_ROB m, drawn as there only while nearer than 140 m
+    const Z = []; for (const g of root.children) if (g.type === 'Group' && !g.name && g.children.length && g.children.every(m => m.isMesh && m.name === 'rob' && !m.castShadow && !m.geometry.index)) { g.updateMatrix(); if (g.matrix.equals(enota)) Z.push(...g.children.filter(m => m.material === g.children[0].material)); }
+    for (const mat of new Set(Z.map(m => m.material))) for (const k of pari(Z.filter(m => m.material === mat && m.matrix.equals(enota)).map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), 250, SK_ROB)) if (k.L.length > 1) {
+      const n = skupaj(k.L), geo = n.geometry, c = geo.boundingSphere.center.clone(), f2 = (140 + geo.boundingSphere.radius) ** 2; n.onBeforeRender = (r, sc, cam) => { geo.setDrawRange(0, cam.position.distanceToSquared(c) > f2 ? 0 : Infinity); };
+    }
+    // the plants and stones: many cells hold one or two of a kind; those of the same shape, material and shadow joined the same way
+    const R = new Map(), dvoj = new Set([].concat(...lo)), cull = o.cull || [], m4 = new THREE.Matrix4();
+    for (const m of root.children) {
+      const u = m.userData, g = m.geometry; if (!m.isInstancedMesh || m.name || !u.vb || dvoj.has(m) || m.children.length || m.matrixAutoUpdate || !m.visible || m.layers.mask !== 1 || m.material.transparent || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || cull.filter(c => c.m === m).length !== 1 || !g.boundingSphere || Object.values(g.attributes).some(a => a.isInstancedBufferAttribute)) continue;
+      const k = [m.material.uuid, m.customDepthMaterial ? m.customDepthMaterial.uuid : '', m.castShadow, m.receiveShadow, m.renderOrder, !!m.instanceColor, !!m.instanceColor && !!m.instanceColor.noSeason, !!g.index].join(); let L = R.get(g.attributes.position); if (!L) R.set(g.attributes.position, L = []);
+      let e = L.find(q => q.k === k && q.u.tb === u.tb && q.u.th === u.th); if (!e) L.push(e = { k, u, M: [] }); e.M.push(m);
+    }
+    for (const e of [].concat(...R.values())) for (const q of pari(e.M.map(m => ({ L: [m], n: m.count * (m.geometry.index || m.geometry.attributes.position).count, s: m.geometry.boundingSphere.clone().applyMatrix4(m.matrix) })), SK_BOX)) {
+      if (q.L.length < 2) continue;
+      const a = q.L[0], g = new THREE.BufferGeometry(); for (const k in a.geometry.attributes) g.setAttribute(k, a.geometry.attributes[k]); if (a.geometry.index) g.setIndex(a.geometry.index); Object.assign(g.userData, a.geometry.userData);
+      const c = q.s.center, n = new THREE.InstancedMesh(g, a.material, q.L.reduce((v, m) => v + m.count, 0)), C = a.instanceColor && new Float32Array(n.count * 3), vb = [];
+      n.position.set(c.x, 0, c.z); n.updateMatrix(); const nazaj = n.matrix.clone().invert(); let i = 0;
+      for (const m of q.L) {
+        const T = nazaj.clone().multiply(m.matrix); if (C) C.set(m.instanceColor.array.subarray(0, m.count * 3), i * 3);
+        for (let j = 0; j < m.count; j++) n.setMatrixAt(i++, m4.fromArray(m.instanceMatrix.array, j * 16).premultiply(T)); vb.push(...m.userData.vb.map(b => b.clone().applyMatrix4(T)));
+      }
+      if (C) { n.instanceColor = new THREE.InstancedBufferAttribute(C, 3); if (a.instanceColor.noSeason) n.instanceColor.noSeason = true; }
+      g.boundingSphere = q.s.clone().applyMatrix4(nazaj); Object.assign(n.userData, a.userData, { vb }); delete n.userData.vbw; delete n.userData.ov;
+      n.castShadow = a.castShadow; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; n.frustumCulled = a.frustumCulled; n.customDepthMaterial = a.customDepthMaterial; n.matrixAutoUpdate = false; root.add(n);
+      cull[cull.findIndex(v => v.m === a)] = { m: n, x: c.x, z: c.z, r: q.s.radius };
+      for (const m of q.L) { root.remove(m); m.dispose(); const j = cull.findIndex(v => v.m === m); if (j >= 0) cull.splice(j, 1); } st.rastlin = (st.rastlin || 0) + q.L.length;
+    }
+    // the stands' steps (js/world-ljudje.js: a mesh for each cell, all of one material), a stand's cells seen together: joined with a draw worth SK_ST
+    // vertices; in their place on the list of the far ones, with their own ball (the lower details hide them as before, a stand at a time)
+    const stop = root.children.filter(m => m.name === 'standSteps' && m.isMesh && !m.matrixAutoUpdate && m.visible && m.matrix.equals(enota) && cull.filter(c => c.m === m).length === 1);
+    for (const k of pari(stop.map(m => ({ L: [m], n: m.geometry.attributes.position.count, s: m.geometry.boundingSphere.clone() })), SK_BOX, 0, SK_ST)) if (k.L.length > 1) {
+      const st0 = new Set(k.L), n = skupaj(k.L), b = n.geometry.boundingSphere; for (let j = cull.length - 1; j >= 0; j--) if (st0.has(cull[j].m)) cull.splice(j, 1);
+      cull.push({ m: n, x: b.center.x, z: b.center.z, r: b.radius });
+    }
+    // the single plants and stones of a few shapes (a draw each for one to fifty of them): those of one material and shadow within SK_BOX m written out
+    // into one plain mesh, their colours in its vertices
+    const M1 = new Map(), v3 = new THREE.Vector3(), n3 = new THREE.Matrix3();
+    for (const m of root.children) {
+      const g = m.geometry, A = g && g.attributes; if (!m.isInstancedMesh || m.name || !m.userData.vb || m.userData.tb || m.userData.th || dvoj.has(m) || m.customDepthMaterial || m.children.length || m.matrixAutoUpdate || !m.visible || m.layers.mask !== 1 || m.material.transparent || !m.instanceColor || m.instanceColor.noSeason || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || Object.keys(A).sort().join() !== 'color,normal,position' || A.color.itemSize !== 3 || A.color.normalized || cull.filter(c => c.m === m).length !== 1) continue;
+      const nv = m.count * (g.index || A.position).count; if (nv > SK_RA) continue;
+      const k = [m.material.uuid, m.castShadow, m.receiveShadow, m.renderOrder].join(); let L = M1.get(k); if (!L) M1.set(k, L = []); L.push({ L: [m], n: nv, s: g.boundingSphere.clone().applyMatrix4(m.matrix) });
+    }
+    for (const K of M1.values()) for (const e of pari(K, SK_BOX, 0, SK_RK)) {
+      if (e.L.length < 2) continue;
+      const a = e.L[0], F = [0, 1, 2].map(() => new Float32Array(e.n * 3)), vb = []; let q = 0;
+      for (const m of e.L) {
+        const A = m.geometry.attributes, I = m.geometry.index && m.geometry.index.array, n = I ? I.length : A.position.count, C = m.instanceColor.array;
+        for (let j = 0; j < m.count; j++) { m4.fromArray(m.instanceMatrix.array, j * 16).premultiply(m.matrix); n3.getNormalMatrix(m4);
+          for (let i = 0; i < n; i++, q += 3) { const u = I ? I[i] : i; v3.fromBufferAttribute(A.position, u).applyMatrix4(m4).toArray(F[0], q); v3.fromBufferAttribute(A.normal, u).applyMatrix3(n3).normalize().toArray(F[1], q); for (let c = 0; c < 3; c++) F[2][q + c] = A.color.array[u * 3 + c] * C[j * 3 + c]; } }
+        vb.push(...m.userData.vb.map(b => b.clone().applyMatrix4(m.matrix)));
+      }
+      const g = new THREE.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => g.setAttribute(k, new THREE.BufferAttribute(F[i], 3))); g.boundingSphere = e.s.clone();
+      const n = new THREE.Mesh(g, a.material); n.castShadow = a.castShadow; n.receiveShadow = a.receiveShadow; n.renderOrder = a.renderOrder; n.matrixAutoUpdate = false; Object.assign(n.userData, a.userData, { vb }); delete n.userData.vbw; delete n.userData.ov; root.add(n);
+      const st0 = new Set(e.L); for (let j = cull.length - 1; j >= 0; j--) if (st0.has(cull[j].m)) cull.splice(j, 1);
+      cull.push({ m: n, x: e.s.center.x, z: e.s.center.z, r: e.s.radius }); for (const m of e.L) { root.remove(m); m.dispose(); } st.zapisanih = (st.zapisanih || 0) + e.L.length;
+    }
+    // the still meshes that lie in a few places all round the circuit (the marks, the names, the fences, the walls, the stands' steps: a ball of
+    // half the circuit round each, so drawn from anywhere): a box round their triangles in each cell of SK_VC m (userData.vb), on the list of
+    // those that Render draws only where one of their boxes is in the view (world.cull, as the plants' chunks); r: never for their distance.
+    // Not those moved by their shader (the flags) or built anew in the race. SK_VP: spare metres
+    const vCull = new Set(cull.map(c => c.m)), senceV = new Set([].concat(...lo)), okolje = [];
+    root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || senceV.has(m) || m.userData.vb || !m.visible || !m.frustumCulled || m.children.length || m.layers.mask !== 1 || m.matrixAutoUpdate || m.name === 'flags' || m.material.isShaderMaterial || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || !m.matrixWorld.equals(enota)) return;
+      const A = m.geometry.attributes.position; if (!A || !A.isBufferAttribute || A.usage !== THREE.StaticDrawUsage) return; okolje.push(m);
+    });
+    for (const m of okolje) {
+      const vb = celice(m); if (!vb.length) continue;
+      m.userData.vb = m.userData.vbw = vb; st.skatel = (st.skatel || 0) + vb.length;
+      if (!vCull.has(m)) cull.push({ m, x: 0, z: 0, r: Infinity });
+    }
+    if (!o.cull) o.cull = cull;
+    // the fly-past's smoke (js/world-rbring.js: three ribbons built anew every frame, no ball of their own): no draw while none of it is in the view
+    const kF = new THREE.Frustum(), kM = new THREE.Matrix4(), kB = new THREE.Box3(), kV = new THREE.Vector3();
+    root.traverse(m => {
+      if (m.name !== 'jet smoke' || m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return; const g = m.geometry; let n0 = -1;
+      m.onBeforeRender = (rr, sc, cam) => {
+        const n = g.drawRange.count, P = g.attributes.position.array; if (!(n > 0 && n < Infinity)) return;
+        kB.makeEmpty(); for (let k = 0, e = (n / 6 + 1) * 6; k < e; k += 3) kB.expandByPoint(kV.fromArray(P, k));
+        kF.setFromProjectionMatrix(kM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if (!kF.intersectsBox(kB)) { n0 = n; g.setDrawRange(0, 0); }
+      };
+      m.onAfterRender = () => { if (n0 >= 0) { g.setDrawRange(0, n0); n0 = -1; } };
+    });
+    // the people farther than SK_LJ m throw no shadow: the sun's disc (half a degree) blurs a person's on the seats, and it cost a draw a stand
+    const lj = []; root.traverse(m => { if (m.name === 'people' && m.isMesh && m.castShadow && m.geometry.boundingSphere) lj.push(m); });
+    if (lj.length && o.dyn) { const e0 = o.dyn.ext; o.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); const K = cam && cam.position ? cam : Render.camera; if (K && K.position) for (const m of lj) { const b = m.geometry.boundingSphere; m.castShadow = K.position.distanceTo(b.center) < b.radius + SK_LJ; } }; }
     if (o.st) o.st.manjKlicev = st;
     return st;
+  }
+  // the pit crews (js/render.js, setupCrew: 76 men, a mesh for each part of the body, never culled): within ~270 m of the pit lane all of them were drawn
+  // whole, also those behind the camera, and again into the shadow map. For the time of each picture a mesh gets lists of its own with only the parts
+  // that the camera sees and that are at least SK_EPX px across there, and those near enough to throw a shadow into the view; after it the crew's own
+  // lists are back, untouched (as js/world-aguascalientes.js, agEkipe; hung on the scene once, let go when the track's world is taken off it)
+  const SK_EPX = 1.5, SK_ESE = 45, skEF = new THREE.Frustum(), skEM = new THREE.Matrix4(), skEV = new THREE.Vector2(), skEob = new WeakSet(); let skEsvet = null;
+  const skEvidi = (F, x, y, z, r) => { for (const p of F.planes) { const n = p.normal; if (n.x * x + n.y * y + n.z * z + p.constant < -r) return false; } return true; };
+  // the still meshes of one material drawn as one (VISOKA only): the pieces of the stands' steps, the road's wear, the lamps' pools of light ... lie all round
+  // the circuit and several of each are in view: a draw each. Their vertices are kept once, in one set of buffers for all the pieces of a kind; before
+  // each picture of the race's camera the triangles of the pieces in view are listed in the kind's one index (written anew only when other pieces
+  // come into view) and drawn with one draw: the same triangles, none for nothing. Any other camera (the big screen's) draws the pieces themselves.
+  // L: the pieces; oce: what the kind's mesh hangs on
+  // Each piece's list is kept in cells of SK_KOS m (a piece laid over others, see-through, whole: its order counts), each with its box: only the cells in view are listed
+  const SK_KOS = 90, skKosi = (I, P, celo) => {
+    const M = new Map(), O = []; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, k = celo ? 0 : Math.floor(P[a] / SK_KOS) + '/' + Math.floor(P[a + 2] / SK_KOS); let q = M.get(k); if (!q) M.set(k, q = []); q.push(I[t], I[t + 1], I[t + 2]); }
+    for (const q of M.values()) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of q) b.expandByPoint(v.fromArray(P, i * 3)); O.push({ I: new I.constructor(q), b: b.expandByScalar(2), v: false, je: false }); }   // (2 m: the wind's cloth, as in js/render.js, stillList)
+    return O;
+  };
+  function skSkupina(L, oce) {
+    const a = L[0].geometry.attributes, A = {}, nv = L.reduce((n, m) => n + m.geometry.attributes.position.count, 0), K = [], big = nv > 65535 ? Uint32Array : Uint16Array; let v0 = 0, ni = 0;
+    for (const k in a) { const F = new a[k].array.constructor(nv * a[k].itemSize); let q = 0; for (const m of L) { const B = m.geometry.attributes[k].array; F.set(B, q); q += B.length; } A[k] = new THREE.BufferAttribute(F, a[k].itemSize, a[k].normalized); if (a[k].noSeason) A[k].noSeason = true; }
+    for (const m of L) {
+      const g0 = m.geometry, n = g0.attributes.position.count, J = g0.index && g0.index.array, I = new big(J ? J.length : n); for (let i = 0; i < I.length; i++) I[i] = (J ? J[i] : i) + v0;
+      const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(new THREE.BufferAttribute(I, 1));
+      if (!g0.boundingSphere) g0.computeBoundingSphere(); g.boundingSphere = g0.boundingSphere.clone(); if (g0.boundingBox) g.boundingBox = g0.boundingBox.clone(); Object.assign(g.userData, g0.userData);
+      m.geometry = g; g0.dispose(); K.push({ m, C: skKosi(I, A.position.array, m.material.transparent), kaze: false }); v0 += n; ni += I.length;
+    }
+    const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); const ix = new THREE.BufferAttribute(new big(ni), 1); ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    const n = new THREE.Mesh(g, L[0].material); n.name = 'skupina'; n.receiveShadow = L[0].receiveShadow; n.renderOrder = L[0].renderOrder; n.frustumCulled = false; n.matrixAutoUpdate = false; n.visible = false; Object.assign(n.userData, { noAO: true }); oce.add(n);
+    return { n, K, ix };
+  }
+  const skKaze = (p) => { for (; p; p = p.parent) if (!p.visible) return false; return true; };
+  // (the kinds in a world: its still, opaque or laid meshes that throw no shadow and are not moved, coloured or cut by anything of their own)
+  function skSkupine(root) {
+    const by = new Map(), S = [], nic = THREE.Object3D.prototype, E = new THREE.Matrix4(); root.updateMatrixWorld(true);
+    root.traverse(m => {
+      const t = m.material, g = m.geometry; if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(t) || t.isShaderMaterial || m.castShadow || m.children.length || m.name === 'flags' || m.name === 'people' || m.name === 'senca' || !m.frustumCulled || m.matrixAutoUpdate || m.layers.mask !== 1 || m.customDepthMaterial || m.onBeforeRender !== nic.onBeforeRender || m.onAfterRender !== nic.onAfterRender || !m.matrixWorld.equals(E)) return;
+      if (g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || g.drawRange.count !== Infinity || Object.values(g.attributes).some(a => !a.isBufferAttribute || a.isInstancedBufferAttribute || a.usage !== THREE.StaticDrawUsage) || (g.index && g.index.usage !== THREE.StaticDrawUsage)) return;
+      if (t.transparent && m.name !== 'roadwear') return;
+      const k = [t.uuid, m.renderOrder, m.receiveShadow, Object.keys(g.attributes).sort().map(a => a + g.attributes[a].itemSize + g.attributes[a].normalized + g.attributes[a].array.constructor.name)].join(); let L = by.get(k); if (!L) by.set(k, L = []); L.push(m);
+    });
+    for (const L of by.values()) if (L.length > 1 && new Set(L.map(m => m.geometry)).size === L.length && new Set(L.map(m => m.geometry.attributes.position)).size === L.length) S.push(skSkupina(L, root));
+    const w = Render.world, Z = new Set(S.flatMap(s => s.K.map(p => p.m))); if (w && w.still) w.still = w.still.filter(e => !Z.has(e.m));   // (js/render.js, stillList: its entry kept each piece's old points in memory; it passes over a mesh with other points than listed)
+    return S;
+  }
+  function skEkipe(root) {
+    const scene = root.parent; if (!scene || !scene.isScene) return false;
+    skEsvet = root; if (skEob.has(scene)) return true; skEob.add(scene);
+    const R = new WeakMap(), pre = scene.onBeforeRender, post = scene.onAfterRender, nazaj = []; let grp = null, luci = null;   // (luci: the lamps' pools of light, js/render.js, floodPools: a kind too, made with the evening)
+    const vrni = () => { while (nazaj.length) nazaj.pop()(); };
+    const seznami = (im, kam) => {   // (a part's radius round its joint; its own lists, one for the race's camera (kam 0), one for any other: the matrices, the colours, and what its geometry carries for each man, on a
+      // geometry of its own: three.js sends a geometry's lists to the graphics card once in a picture, and the big screen's is drawn in the same one)
+      const g0 = im.geometry, Q = R.get(im) || []; if (!Q.length) R.set(im, Q); let q = Q[kam]; if (q) return q; const g = new THREE.BufferGeometry(), G = g.attributes, p = g0.attributes.position; q = Q[kam] = { r: 0, L: [], g, g0 };
+      for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere;
+      for (let i = 0; i < p.count; i++) q.r = Math.max(q.r, Math.hypot(p.getX(i), p.getY(i), p.getZ(i)));
+      const dodaj = (o, k) => { const a = o[k], n = new THREE.InstancedBufferAttribute(new a.array.constructor(a.array.length), a.itemSize, a.normalized, a.meshPerAttribute); n.setUsage(THREE.DynamicDrawUsage); if (a.noSeason) n.noSeason = true; q.L.push({ o, k, n }); };
+      dodaj(im, 'instanceMatrix'); if (im.instanceColor) dodaj(im, 'instanceColor'); for (const k in G) if (G[k].isInstancedBufferAttribute) { dodaj(G, k); const l = q.L[q.L.length - 1]; l.src = l.o[k]; G[k] = l.n; }
+      const proc = () => { g0.removeEventListener('dispose', proc); q.L.forEach((l, i) => { G['_' + i] = l.n; }); g.dispose(); R.delete(im); }; g0.addEventListener('dispose', proc);   // (the crew is let go, js/render.js: these lists with it, from the graphics card too)
+      return q;
+    };
+    const izberi = (im, fs, c, px, kam) => {
+      const q = seznami(im, kam), A = im.instanceMatrix.array, n = im.count; let k = 0;
+      for (let i = 0; i < n; i++) {
+        const o = i * 16, e = Math.max(Math.hypot(A[o], A[o + 1], A[o + 2]), Math.hypot(A[o + 4], A[o + 5], A[o + 6]), Math.hypot(A[o + 8], A[o + 9], A[o + 10])) * q.r; if (!e) continue;   // (none stands there)
+        const x = A[o + 12], y = A[o + 13], z = A[o + 14], d = Math.hypot(x - c.x, y - c.y, z - c.z);
+        if (!(e * px > d * SK_EPX && skEvidi(skEF, x, y, z, e + 0.2)) && !(fs && im.castShadow && d < SK_ESE && skEvidi(fs, x, y, z, e + 0.2))) continue;
+        for (const l of q.L) { const w = l.n.itemSize, S = (l.src || l.o[l.k]).array, D = l.n.array; for (let t = 0; t < w; t++) D[k * w + t] = S[i * w + t]; } k++;
+      }
+      const old = q.L.map(l => l.o[l.k]), vis = im.visible;
+      for (const l of q.L) { l.o[l.k] = l.n; l.n.updateRange.count = k * l.n.itemSize; if (k) l.n.needsUpdate = true; } im.count = k; im.geometry = q.g; if (!k) im.visible = false;
+      nazaj.push(() => { q.L.forEach((l, i) => { l.o[l.k] = old[i]; }); im.count = n; im.geometry = q.g0; im.visible = vis; });
+    };
+    const skupi = (S) => {
+      let nov = false, n = 0; for (const p of S.K) { const z = skKaze(p.m); if (z !== p.kaze) { p.kaze = z; nov = true; } for (const c of p.C) { c.v = z && skEF.intersectsBox(c.b); if (c.v) { n += c.I.length; if (!c.je) nov = true; } } }
+      const D = S.n.geometry.drawRange; if (nov || D.count > n * 1.12) {   // (written anew when a cell comes into view, or when too many of those listed have gone out of it: not in every picture)
+        let q = 0; for (const p of S.K) for (const c of p.C) { c.je = c.v; if (c.v) { S.ix.array.set(c.I, q); q += c.I.length; } } S.ix.updateRange.count = q; if (q) S.ix.needsUpdate = true; S.n.geometry.setDrawRange(0, q); }
+      const H = S.K.filter(p => p.m.visible); for (const p of H) p.m.visible = false; S.n.visible = n > 0;
+      nazaj.push(() => { for (const p of H) p.m.visible = true; S.n.visible = false; });
+    };
+    const proc = () => { if (luci) { scene.remove(luci.n); luci.n.geometry.dispose(); luci = null; } };
+    scene.onBeforeRender = function (r, sc, cam) {
+      vrni(); if (skEsvet && skEsvet.parent !== scene) { skEsvet = null; grp = null; proc(); }
+      if (skEsvet && skEsvet.userData.skSkupine && cam === Render.camera) {
+        skEF.setFromProjectionMatrix(skEM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        for (const S of skEsvet.userData.skSkupine) skupi(S);
+        if (luci && luci.K[0].m.parent !== scene) proc();
+        if (!luci) { const p = scene.children.find(o => o.name === 'floodPools'); if (p && p.isMesh && !p.isInstancedMesh && p.children.length && p.children.every(c => c.isMesh && c.material === p.material && !c.children.length)) luci = skSkupina([p, ...p.children], scene); }
+        if (luci) skupi(luci);
+      }
+      if (skEsvet) {
+        if (!grp || grp.parent !== scene) grp = scene.children.find(o => o.isGroup && o.children.some(c => c.isInstancedMesh && c.geometry.attributes.crewSkin)) || null;
+        if (grp && grp.visible) {
+          const sm = r.shadowMap, t = r.getRenderTarget(), h = t ? t.height : r.getDrawingBufferSize(skEV).y; let fs = null;
+          skEF.setFromProjectionMatrix(skEM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+          if (sm.enabled && (sm.autoUpdate || sm.needsUpdate)) for (const o of scene.children) if (o.isDirectionalLight && o.castShadow && o.visible) { o.shadow.updateMatrices(o); fs = o.shadow.getFrustum(); }
+          for (const im of grp.children) if (im.isInstancedMesh && im.visible && im.count) izberi(im, fs, cam.position, cam.projectionMatrix.elements[5] * h, cam === Render.camera ? 0 : 1);
+        }
+      }
+      return pre.apply(this, arguments);
+    };
+    scene.onAfterRender = function () { vrni(); return post.apply(this, arguments); };
+    return true;
   }
   if (World.peopleSteps) {   // (as js/world-bikernieki.js does for its stands' roofs)
     const base = World.peopleSteps;
     World.peopleSteps = function* (o) {
       const r = yield* base.call(this, o), T = World.api && World.api.T;
-      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o)); }   // (ownRnd: no seeded draws taken for the new objects' names)
+      if (o && o.root && T && T.def && T.def.id === 'sakhir') { const n = skSedezi(o.root); const g = skPoVetru(o.root); if (o.st) o.st.grmi = g; if (o.st) o.st.sedezi = n; World.api.ownRnd(() => skManjKlicev(o));
+        if (o.dyn) { const e0 = o.dyn.ext; let ob = false; o.dyn.ext = (t, car, cam, race) => { if (e0) e0(t, car, cam, race); if (!ob && (ob = skEkipe(o.root)) && World.api.LOD.tier > 1) o.root.userData.skSkupine = skSkupine(o.root); }; } }   // (ownRnd: no seeded draws taken for the new objects' names)
       return r;
     };
   }

@@ -9,6 +9,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
+  const KL_V = new WeakMap(), KL_FAR = { configurable: true, enumerable: true, get() { return undefined; }, set(V) { Object.defineProperty(this, 'irFar', { configurable: true, enumerable: true, writable: true, value: KL_V.get(this)(V) }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const {
     CAN, Chunks, GB, IChunks, TAU, VRC, VRT, atSf, box, brookMat, caCar, caCondors, caNear, clamp, cone, crowdCtx, crowdFinish, crowdPut,
     crowdRun, cyl, gable, ico, lerp, ouCutMat, ouRod, pkGroundMat, propFloorTable, puff, rng, roadsideProps, rock, rpHash, sstep, starCone,
@@ -1840,7 +1841,7 @@
     if (UNK) AIR.low = { value: AIR.value.clone() };   // (the tufts: in the rain sooner, 70 to 105 m, where they are a few pixels)
     if (UNK) { const own = new Set([aMat, lMat, sMat, gMat, rMat, tMat, rkMat, ...klAirM]); root.traverse(o => { for (const m of [].concat(o.material || [])) { const k = m && m.fog && m.customProgramCacheKey ? m.customProgramCacheKey() : ''; const pl = /^(ouCut|tuftWindCut)$/.test(k); if (pl || own.has(m) || /^(pkGround2-killar|klCreek)/.test(k)) klAir(m, /^tuft/.test(k) ? AIR.low : AIR, pl); } }); }
     if (UNK) out.ownTex.push(klGround(), klCliff(), klPat(), klTurf(), klBlades());   // (kept between the builds, but in the uniforms, where Render does not look: off the GPU with the scenery, up again at the next build)
-    if (UNK) Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, get: () => undefined, set(V) { Object.defineProperty(out.dyn, 'irFar', { configurable: true, enumerable: true, writable: true, value: V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex, out.dyn) : V }); } });   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
+    if (UNK) { KL_V.set(out.dyn, (V) => V && V.mesh && V.P0 && V.rim ? klValley(V, T.def, AIR, out.ownTex, out.dyn) : V); Object.defineProperty(out.dyn, 'irFar', KL_FAR); }   // (js/world-dolina-bt.js hands the view over the edge over after this build: klValley draws it)
     return out;
   }
 

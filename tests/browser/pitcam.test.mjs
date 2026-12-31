@@ -1,4 +1,4 @@
-// The pit stop's camera (js/render.js pitCine) and the driving buttons on a stop (game.js pitBtnVis), the phone upright (390 × 844).
+// The pit stop's camera in the replay (js/render.js pitCine; in the race itself js/boksi-pogled.js, boksi-pogled.test.mjs) and the driving buttons on a stop (game.js pitBtnVis), the phone upright (390 × 844).
 // Bathurst, POTRDI 2.5 s after the takeover:
 // 1. Behind the car until the takeover (nothing of the pit camera).
 // 2. While the custom stop's panel shows the camera pulls back ever more slowly: the view behind the car scaled about the car on the
