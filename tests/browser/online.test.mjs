@@ -220,7 +220,14 @@ try {
   await A.ctx.close();
   // 7. quick match: no code, one button
   const big = 'window.__netBig = 2;';   // (a grid of three is big here: the batches of a big grid)
-  C = await open('Cene', 0, 0, big); D = await open('Dana', 1, 1, big); E = await open('Eva', 2, 2, big); F = await open('Fani', 3, 3, big);
+  // (a page that waits for the others draws nothing meanwhile: four title pages drawn in software on the same processor made one track's build
+  // three times as long, 34 to 42 s instead of 11 s on two cores, and in CI over startTrack's two minutes; docs/nestabilni-testi.md, 43.
+  // Each draws while it opens and builds, and all of them again before the first tap)
+  const draws = (x, on) => x.page.evaluate((on) => {
+    if (!on && !window.__held) { const raf = window.requestAnimationFrame, held = []; window.__held = () => { window.requestAnimationFrame = raf; window.__held = null; for (const f of held) raf(f); }; window.requestAnimationFrame = (f) => held.push(f); }
+    else if (on && window.__held) window.__held(); }, on);
+  C = await open('Cene', 0, 0, big); await draws(C, false); D = await open('Dana', 1, 1, big); await draws(D, false);
+  E = await open('Eva', 2, 2, big); await draws(E, false); F = await open('Fani', 3, 3, big); await draws(F, false);
   const tap = (x) => x.page.evaluate(() => { window.__game.onAction('to-online'); window.__game.onAction('net-wait'); });
   const leave = (x) => x.page.evaluate(() => window.__game.onAction('to-title'));
   // (who waits answers late when the machine is busy; by the game's own clocks one round then takes up to 28 s: 6 s for the place, 12 s more for the
@@ -237,7 +244,10 @@ try {
   const still = (x) => x.page.evaluate(() => { const g = window.__game.net; return !!(g && !g.open && !g.peer); });
   // (the three have the track of their race before the room, one page after another: built by all three at once beside two more pages, on a
   // slow server it is not there within the host's 45 s and the race is called off, rightly; docs/nestabilni-testi.md, 34)
-  for (const x of [C, D, E]) { await startTrack(x.page, 'krasnahorka'); await leave(x); }
+  const built = [];
+  try { for (const x of [C, D, E]) { const t = Date.now(); await draws(x, true); await startTrack(x.page, 'krasnahorka'); built.push(((Date.now() - t) / 1000).toFixed(1)); await leave(x); await draws(x, false); } }
+  finally { console.log('     the three have the track, one after another: ' + (built.join(', ') || 'none') + ' (s)'); }
+  for (const x of [C, D, E, F]) await draws(x, true);
   await tap(C);
   const cw = await until(C.page, () => { const t = document.getElementById('on-status').textContent; return /Čakam, da se kdo pridruži/.test(t) ? { t, back: document.getElementById('on-back').textContent, box: document.getElementById('on-codebox').classList.contains('off') } : null; }, null, 30000);
   T.check('quick match: the first waits with a cancel button and no code', cw.back === 'Prekliči' && cw.box, JSON.stringify(cw));

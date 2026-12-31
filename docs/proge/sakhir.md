@@ -261,7 +261,7 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 9. **Grmi** (2000, 3600, 4400 m): dve od petih vejic suhi, velikosti bolj različne.
 10. **Mlada drevesa** (200, 4800, 5000 m): krošnja iz več neenakih delov, ne krogla.
 
-**Ostaja:** ravni robovi krakov pri 4000 in 4600 m desno; valovi na produ v 4. ovinku (1400 m levo; prod je uporabnikova izbira, zato nespremenjen).
+**Ostaja:** ravni robovi krakov pri 4000 in 4600 m desno (valovi na produ v 4. ovinku so odločeni 30. 12., glej »Pregled kroga 10 in oglišča«).
 
 ## Dan dirke (9. 12. 2026, P988; možnost C v #1625, odločitev 17.45)
 
@@ -271,10 +271,63 @@ Nad mejo ostane visoka kakovost pri 5150–5200 m, kjer veliki zaslon v živo ri
 
 ## Pregled kroga 10 in oglišča (30. 12. 2026)
 
-- **Velik zaslon ob glavni tribuni:** slika v živo je zdaj iz zraka (`zaslon.zrak: [52, 34, 12]`, m pred avtom, nad njim in vstran): vodilni avto je ves čas v kadru. Prej so ga ponekod (vodilni ~200 m za 5150 m) z 330 m stran zakrivali sivi stebri, drugje je bila slika čista; risala je velik del proge. Slika porabi ~70 klicev namesto ~260. Druge proge brez `zrak` ostanejo enake.
+- **Velik zaslon ob glavni tribuni** se riše kot na drugih progah: sliko v živo dajejo kamere posnetka (`js/world-zaslon.js` je enak kot na `main`). Slika iz zraka iz tega pregleda je vzeta ven (K1408), ker je datoteka skupna; o njej odloči partyslo.
 - **Grmi ob cesti:** skrita sredica ima 24 oglišč namesto 60; vejice stojijo, kjer so stale.
-- **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810.
-- **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. Valovi zato ostanejo do uporabnikove odločitve; `prodVal: 0` v `def.sk` jih ugasne.
+- **Meritev** (visoka kakovost, 22 avtov tesno skupaj; klici / tisoč oglišč, prej → zdaj): 5150 m suho 505/1284 → 299/951, 5200 m suho 476/1276 → 290/960, dež 5200 m zdaj 293/964; 2880 m suho 283/934 → 283/909; 1980 m največ klicev, 304. Posadke v boksih v sliki zaslona (~150 tisoč oglišč) odstrani #2468; z njim (preizkus v kopiji) 5150 m 281/801, 5200 m 278/810. Številke pri 5150 in 5200 m so izmerjene s sliko iz zraka; brez nje glej »Brez slike iz zraka«.
+- **Prod v 4. ovinku** (OSM w881756724, `natural=shingle`; past potrjujejo tudi javni opisi kroga): da je to prod in ne pesek, je jasno, o obliki površine viri ne povedo ničesar. **Odločeno 30. 12. 2026 (`d19-sakhir-prod`): prod je brez valov** (`prodVal: 0` v `def.sk`); drugod je pesek nespremenjen. Slika prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
+
+## Krog 11 videza (30. 12. 2026)
+
+Samo videz (`js/world-sakhir.js`); trasa, višine, širina, ograje, trki, oprijem in vožnja so enaki. Dejstva iz javnih opisov: tla otoka so trda, prodnata, z apnencem pod slanim peskom (countrystudies.us, countryreports.org, Wikipedia »Geography of Bahrain«); pesek ob progi utrjujejo z lepilom, da ga veter ne nosi na cesto (Wikipedia »Bahrain International Circuit«). Velikost in gostota kamnov, odtenki mokrega peska in luže so ocena.
+
+1. **Kamnita puščava** (1400, 4200 m): zunaj ograj posamezni ploščati kamni, veliki od 5 do 22 cm, peščenih valov manj.
+2. **Utrjen pesek med cesto in ograjo** (900, 2600, 4600 m): enakomeren, zbit, brez valov in kamnov, z nekaj obrabljenimi mesti.
+3. **Dež** (900, 1700, 3700, 4900 m): pesek potemni in porjavi, prej je ostal svetel kot suh; na odprtem so plitve sive luže, med ograjama jih ni; parkirišča temnejša.
+4. **Izvozi pri vratih v ograji** (1400, 4000, 4200 m): temne ravne črte ob robu nasutega peska ni več.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov tesno skupaj, vsakih 200 m in 1980, 2880, 5150, 5250 m; največ klicev / tisoč oglišč, vse pri 2880 m), prej in potem enako: nizka suho 291/581, dež 291/575; visoka suho 386/973, dež 371/911. Avti stojijo tesneje kot v meritvi kroga 10, zato so številke višje; visoka kakovost je v tej postavitvi nad mejo že v izhodišču. Čas sličice (nizka, programsko risanje, štiri mesta) se v okviru šuma ni spremenil; na telefonu ni izmerjen.
+
+**Ostaja:** ravni robovi krakov pri 2600 in 4000 m ter bled pravokotnik ob trati pri 4600 m desno. Slike prej in potem: veja `slike/sakhir-videz11-k1360-3012`.
+
+## Pregled kroga 11 in klici risanja (30. 12. 2026)
+
+Neodvisen pregled (K1382). Krog 11 spreminja samo videz te proge; trasa, ograje, trki in fizika so enaki.
+
+- **Odtenki (ocena).** Barve tal pri Sakhirju ni v nobenem najdenem javnem viru; javni opisi potrjujejo samo trdo, peščeno in prodnato površino. Moker pesek proti suhemu: v igri 0,40–0,49 svetlosti (izmerjeno na slikah prej in potem pri 3700 in 4900 m), objavljena meritev 0,182 suho in 0,091 mokro (razmerje 0,5; Ångström, povzeto po Lekner in Dorf; prebran samo povzetek iskanja). Odtenek je zato razumen.
+- **Manj klicev in oglišč, slika enaka** (`skManjKlicev` v `js/world-sakhir.js`): tanke plasti na tleh so združene, kjer se to splača; mirna okolica in ograje mečejo sence iz kopij v celicah po 160 m namesto 512 m (sončna škatla je široka 160 m). V suhem se razlikuje največ 0,02 % točk, v dežju samo kaplje (naključne).
+- **Izmerjeno** (gneča 22 avtov, 844 × 390, klici / tisoč oglišč, prej → potem), VISOKA v suhem: 600 m 349/648 → 326/631; 1200 m 319/580 → 303/552; 2880 m 324/939 → 298/895; 3000 m 316/852 → 285/790; 5200 m 320/831 → 319/845; 5250 m 316/810 → 315/823. NIZKA v suhem: 600 m 286/483 → 263/461; 2880 m 267/605 → 241/564; 5200 m 195/289 → 196/294. Klici nihajo za nekaj enot od teka do teka.
+- **Ostaja nad ~300 klici** (VISOKA): 600, 1200, 5200 in 5250 m. Vzrok je skupna koda: avti z moštvi pri 600 m okoli 198 klicev, pri 5200 m okoli 155 in še okoli 50 za sliko velikega zaslona. V datotekah te proge tega ni mogoče znižati brez vidne spremembe.
+
+## Brez slike iz zraka (30. 12. 2026, K1408)
+
+Slika velikega zaslona iz zraka je vzeta ven; drugo iz kroga 11 (videz, lažji grmi, stikalo za valove na produ, moker pesek) ostane. Vključen je `main` z #2468 (zaslon brez moštev v boksih).
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva vštric na 7 m; klici / tisoč oglišč). Postavitev ni ista kot v prejšnjih meritvah, zato primerjaj samo stolpce med sabo.
+
+| Mesto, VISOKA | `main` | s sliko iz zraka | brez nje |
+|---|---|---|---|
+| 600 m suho | 261/437 | 262/457 | 262/457 |
+| 1980 m suho | 298/613 | 289/549 | 289/549 |
+| 2880 m suho | 304/832 | 284/691 | 284/691 |
+| 5150 m suho | 395/930 | 342/721 | 381/787 |
+| 5200 m suho | 375/1012 | 340/765 | 360/840 |
+| 5150 m dež | 387/885 | 346/717 | 376/748 |
+| 5200 m dež | 376/984 | 346/761 | 361/811 |
+
+Razlika je samo pri 5150 in 5200 m in samo na sličicah, ko se slika zaslona nariše (brez nje suho 269/540 in 270/570): 15 do 39 klicev in 31 do 75 tisoč oglišč več. Tam ostane nad ~300 klici, a pod `main`. NIZKA nima slike v živo, zato je enaka (600 m 201/405, 2880 m 234/486, 5200 m 208/343).
+
+## Krog 12 videza (30. 12. 2026)
+
+Dve vidni izboljšavi (K1421), obe samo v senčilu in lučeh te proge; trasa, višine, ograje, trki in fizika so enaki.
+
+1. **Apnenčaste plošče** (900 daleč desno, 1400, 3700, 4200 m, zunaj trat, parkirišč in nabitega peska): kjer veter pesek odnese, se pokažejo nizke, svetlejše plošče apnenca z neenakimi razpokami, deloma zasutimi s peskom. V dežju se zlijejo z mokrim peskom.
+2. **Nočna luč** (vsa proga): ograje, tribune, boksi in streha so ponoči berljivi, prej so bili skoraj črni. Svetloba neba in tal je močnejša, dodatni pas ob cesti pa šibkejši (`floodLook.k` ponoči 1,05 → 0,2), da pesek ne pregori. Neodvisni pregled (K1428) je `k` znižal z 0,5 na 0,2: pri 0,5 je bilo pri 900 m preveč belega peska brez teksture (6,4 % slike nad 235 od 255, zdaj 0,1 %).
+
+**Viri** (prebrani samo povzetki iskanja, strani ne): površje Bahrajna so nizki izdanki apnenca pod slanim peskom različne debeline (countryreports.org; Wikipedija, »Geology of Bahrain«); steza ima od leta 2014 dirke pod lučmi, 4500 svetil na 495 drogovih (bleacherreport.com). **Ocena, brez vira:** velikost in odtenek plošč, barva in jakost luči.
+
+**Meritev** (kamera za avtom, 844 × 390, 22 avtov po dva vštric na 7 m; klici / tisoč oglišč, prej in potem enako): podnevi NIZKA 900 m 192/367, 2880 m 236/468, 5150 m 210/321, 5200 m 209/314; VISOKA 207/381, 290/679, 277/518, 346/733. VISOKA pri 5200 m je nad ~300 klici že v izhodišču. Ponoči enako prej in potem: NIZKA 211/405, 257/512, 235/364, 231/352; VISOKA 237/421, 326/736, 315/579, 403/813–817 (niha tudi v izhodišču).
+
+**Ostaja:** `zaslon.zrak` je v `js/tracks/sakhir.js` prišel z `main` (#2470) in je ostal nedotaknjen, ker veliki zaslon ni del te naloge; krog 11 ga je imel odstranjenega. Večer in noč imata od drugega pregleda (K1437) vsak svojo jakost pasu ob cesti: `floodLook.k` se v `js/world-sakhir.js` bere ob vsaki spremembi ure, zvečer 1,05 kot v krogu 11, do polne noči pade na 0,2. Skupne vrednosti 0,2 zvečer ni bilo videti kot luč reflektorjev.
 
 ## Raziskava kraja (dodelava, 28. 11. in 2. 12. 2026)
 
