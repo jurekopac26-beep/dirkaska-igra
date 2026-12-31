@@ -7,7 +7,9 @@
 //     in the next metre, or over 1 m above it) and the walls of the houses.
 // Where the ground falls away without a parapet nothing holds a car (nor does it fall: it is put back). The line opens outwards at the ends (a parapet
 // 1 in 1 for 3 m, the ground and a house 1 in 2), so that a car behind it slides along and does not jump.
-//   node tools/ella-ovire.mjs            writes the line rock: [...] in js/tracks/ella.js
+// Where the ground beside the road drops more than 2 m below it with nothing before it to hold a car (the retaining walls between the hairpins' legs, up
+// to 30 m), the line of that edge is written too (def.ledge, Track.ledge): a car with a wheel past it is put back at once, not 10 m out in the air.
+//   node tools/ella-ovire.mjs            writes the lines rock: [...] and ledge: [...] in js/tracks/ella.js
 //   node tools/ella-ovire.mjs --check    only compares it (exit 1 if it differs)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,7 +52,18 @@ for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w 
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (T.w + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
 for (const k of [0, 1]) { const f = (W) => { let m = 0; for (let j = 0; j < n; j++) { const d = j * STEP - S0; if (d >= 0 && d <= T.raceLen && W(j)) m += STEP; } return m; };
   console.log(k ? 'right' : 'left ', `parapet ${f(j => R[k][j] < bar(k, j * STEP) + 0.01)} m, bank or house nearer than 10 m past the edge ${f(j => R[k][j] > 1e8 && H[k][j] <= T.w + 10)} m, free ${f(j => R[k][j] > 1e8 && H[k][j] > T.w + 10)} m of ${Math.round(T.raceLen)} m`); }
-const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
-if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/ella.js: the rock line differs'); process.exit(ok ? 0 : 1); }
-if (!old) { console.error('js/tracks/ella.js: no rock line'); process.exit(2); }
-fs.writeFileSync(FILE, src.replace(re, () => line)); console.log(`written js/tracks/ella.js: ${runs.length} runs, ${line.length} characters`);
+// the edges: the first place past the wall's coping (js/world-ella.js draws it to 0.42 m past the barrier's line) where the ground is more than DROP lower, nearest over 2.5 m before and after (a car is longer than a step)
+const DROP = 2, edges = [];
+for (const k of [0, 1]) { const sd = k ? 1 : -1, E = new Float64Array(n).fill(INF);
+  for (let j = 0; j < n; j++) { const s = j * STEP, px = lin(T.px, s), pz = lin(T.pz, s), nx = lin(T.nx, s), nz = lin(T.nz, s), hy = lin(T.hy, s), end = Math.min(T.w + 10, R[k][j], H[k][j]);
+    for (let o = bar(k, s) + 0.42; o <= end; o += 0.1) if (hy - out.groundH(px + nx * sd * o, pz + nz * sd * o) > DROP) { E[j] = o; break; } }
+  let cur = null, m = 0; for (let j = 0; j < n; j++) { const e = Math.min(E[Math.max(0, j - 1)], E[j], E[Math.min(n - 1, j + 1)]);
+    if (e < INF) { if (!cur) edges.push(cur = [sd, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(e * 10)); m += STEP; } else cur = null; }
+  console.log(k ? 'right' : 'left ', `sheer edge ${m} m`); }
+const src = fs.readFileSync(FILE, 'utf8'); let txt = src, same = true;
+for (const [name, v] of [['rock', runs], ['ledge', edges]]) { const line = `    ${name}: ${JSON.stringify(v)},`, old = new RegExp(`^    ${name}: \\[.*\\],$`, 'm').exec(txt);
+  if (!old) { console.error(`js/tracks/ella.js: no ${name} line`); process.exit(2); }
+  if (old[0] !== line) { same = false; if (process.argv.includes('--check')) console.log(`FAIL js/tracks/ella.js: the ${name} line differs`); }
+  txt = txt.replace(old[0], () => line); }
+if (process.argv.includes('--check')) { if (same) console.log('OK'); process.exit(same ? 0 : 1); }
+fs.writeFileSync(FILE, txt); console.log(`written js/tracks/ella.js: rock ${runs.length} runs, ledge ${edges.length} runs`);

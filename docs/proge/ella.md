@@ -231,4 +231,5 @@ Klici risanja / tisoč oglišč na sliko (suho); klicev je povsod enako, ogliš�
 - Vir: OSM na odseku nima nobene ograje (`barrier`), drugega odprtega vira ni; parapeti so ocena (tabela zgoraj) in ostanejo.
 - Avto še vedno ustavi, kar je narisano (`rock`, zapiše ga `tools/ella-ovire.mjs`): parapeti (3,2 km desno, 0,3 km levo), oba mostova po vsej dolžini, strme brežine in vseki (več kot 1 m nad cesto ali več kot 0,5 m in strmo) ter zidovi hiš.
 - Padca ni: na progah s tretjim številom v `unfenced` mostova ne sprožita padca čez rob (`Track.fallAt`), avto igra vrne.
-- Znano: ob opornih zidovih med serpentinami (levo 3263–3347 in 3379–3421 m, desno 3633–3707 m) tla za robom padejo do 30 m, avto pa je do vrnitve v višini ceste, torej za hip v zraku.
+- Oporni zidovi med serpentinami (levo 3255–3352 in 3377–3417 m, desno 3630–3707 m; tla za robom so 2–30 m nižje): popravek po neodvisnem pregledu (K1752, K1797). Avto, ki s kolesom pride čez vrh zidu, se po 0,3 s vrne na cesto (`ledge`, črto zapiše `tools/ella-ovire.mjs`), prej šele 10 m od roba asfalta; kdor je tam ustavil, je obvisel v zraku. Parapeta nismo dodali, ker ga v virih ni. Bankina pred zidom ostane prevozna.
+- Brez spremembe: na travnatih pobočjih so tla ponekod do 2 m nižje od ceste, avto pa vozi v višini ceste.
