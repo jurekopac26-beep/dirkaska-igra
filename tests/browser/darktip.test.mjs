@@ -107,7 +107,8 @@ try {
     await ctx.close();
   }
 
-  // 5. the garage: drawn by js/sence.js only in Samsung Internet in force dark, its coins' emoji in black spans; no errors
+  // 5. the garage: drawn by js/sence.js only in Samsung Internet in force dark, the choice of a part (js/garage-klik.js: shut when the page
+  //    opens, so not seen by its first look) with its dark ground, tiles and buttons on layers of their own, its coins (CSS, no emoji) golden; no errors
   for (const [name, browser, ua, yes] of [['a plain browser', plain, undefined, false], ['forced, not Samsung Internet', forced, undefined, false], ['Samsung Internet, forced', forced, SAMSUNG, true]]) {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, colorScheme: 'light', ...(ua ? { userAgent: ua } : {}) }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -115,16 +116,16 @@ try {
     await page.addInitScript(() => { try { localStorage.setItem('apex-garage', JSON.stringify({ v: 2, mode: 'full', guide: 1, demo: false, flag: 'ZDA' })); } catch (_) {} });
     await page.goto(srv.base + '/garaza.html');
     await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-    await page.evaluate(() => { const b = Garage3D.box('rgl:TURBO'); __garage.onTap(b.x + b.w / 2, b.y + b.h / 2); __garage.advance(1); });   // (the turbo's parts, with prices)
+    await page.evaluate(() => { GarageKlik.open('turbo'); __garage.advance(1); });   // (the turbo's parts, with prices)
     await page.waitForTimeout(500);
     const r = await page.evaluate(() => {
-      const j = [...document.querySelectorAll('[data-sdj]')], c = j.find((e) => /\u{1FA99}/u.test(e.textContent));
+      const j = [...document.querySelectorAll('[data-sdj]')], K = (s) => document.querySelector('#g-klik ' + s), c = K('.gk-moz .gk-kov');
       return { on: !!(window.Sence && Sence.on), attr: document.documentElement.hasAttribute('data-sence'), rules: window.Sence ? Sence.stats.rules : 0, sdj: j.length,
-        coin: c ? getComputedStyle(c).webkitTextFillColor : null, coins: /\u{1FA99}/u.test(document.body.textContent),
+        lay: ['.gk-list', '.gk-moz button', '.gk-gl', '.gk-tog'].filter((s) => K(s) && K(s).hasAttribute('data-sdl')), coin: !!c && c.getClientRects().length > 0, coinLay: !!c && c.hasAttribute('data-sdl'),
         texts: window.Sence ? Sence.stats.texts : 0, tx: document.querySelectorAll('canvas[data-sdtx]').length };   // (dark text: a canvas of its own)
     });
-    T.check(`garaza.html, ${name}: ${yes ? "drawn by js/sence.js, the coins of the turbo parts' prices in black spans, the dark texts in canvases of their own" : 'left as it is'}; no errors`,
-      (yes ? r.on && r.attr && r.rules > 0 && r.coins && r.coin === 'rgb(0, 0, 0)' && r.texts > 0 && r.tx > 0 : !r.on && !r.attr && r.sdj === 0 && r.tx === 0) && !errors.length, JSON.stringify({ r, errors }));
+    T.check(`garaza.html, ${name}: ${yes ? "drawn by js/sence.js, the choice of the turbo's parts with its ground, tiles, buttons and the prices' coins on layers of their own, the dark texts in canvases of their own" : 'left as it is'}; no errors`,
+      r.coin && (yes ? r.on && r.attr && r.rules > 0 && r.lay.length === 4 && r.coinLay && r.texts > 0 && r.tx > 0 : !r.on && !r.attr && r.sdj === 0 && !r.lay.length && !r.coinLay && r.tx === 0) && !errors.length, JSON.stringify({ r, errors }));
     await ctx.close();
   }
 } finally {

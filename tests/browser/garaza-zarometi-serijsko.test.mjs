@@ -8,7 +8,7 @@
 // Three cars: one that draws its own lamps (KOLIBRI), one whose lamps are no parts of their own (KAZE), LISICA with a lamp lit by a tap.
 //   node tests/browser/garaza-zarometi-serijsko.test.mjs
 // @run 240 s
-// @run with ^js/(garage|garage-shop|garage3d)\.js$|^garaza\.html$
+// @run with ^js/(garage|garage-shop|garage-klik|garage3d)\.js$|^garaza\.html$
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('the head lamps back to stock');
