@@ -4,7 +4,8 @@
 // and only while a drop flies: each drop is a quad whose whole flight the vertex shader works out from its start, so a frame without a splash costs
 // nothing. The hook is js/render.js's (updateCars), through js/sledi-tal.js; in a replay, which has no such call, round Render.frame (replay below).
 // Where a puddle is: the stage's own (a surface of the race, 6); the circuits' (the mesh 'rainpuddles', js/render.js); those the road's shader
-// draws (js/render-cesta.js LUZE and WET, with the water's places of js/world-cesta.js): the same sums done here from the same pictures.
+// draws (js/render-cesta.js LUZE and WET, with the water's places of js/world-cesta.js): the same sums done here from the same pictures; and those
+// of the wet look of js/world-dez.js (World.dez.lisa). The open road's traffic throws the water up as well (traffic below).
 const Pljusk = (function () {
   'use strict';
   const MAX = 2400, FAR = 70, VMIN = 2.5, CELL = 8;
@@ -69,7 +70,7 @@ void main() {
     S.traverse((m) => {
       if (m.name === 'rainpuddles') pud = m;
       const a = m.isMesh && m.material && m.material.userData; if (!a) return;
-      if (a.cesta === 'asfalt' && a.ceU) { if (a.ceU.uCeR) road = road || m.material; else plain = plain || m.material; } if (a.ceProd) prod = a.ceProd;
+      if (a.cesta === 'asfalt' && a.ceU) { if (a.ceU.uCeR) road = road || m.material; else if (!a.dez) plain = plain || m.material; } if (a.ceProd) prod = a.ceProd;
     });
     Z.plain = !road && !!plain; Z.prod = prod && ok(prod.uCeN.value) && ok(prod.uCgM.value) ? prod : null; Z.road = null;
     if (road) { const U = road.userData.ceU, k = road.customProgramCacheKey().split('|')[0]; if (ok(U.uCeN.value) && ok(U.uCeP.value) && ok(U.uCeR.value)) Z.road = { U, fast: k.indexOf('H') > 0, rob: !!U.uCeE, rows: U.uCeP.value.image.height }; }
@@ -132,10 +133,10 @@ void main() {
     const v = gravel ? waterGravel(T, q) : waterRoad(q.s, q.d);
     return v * (0.75 + (gravel ? 0.3 : 0.6) * (A[3] - 0.5)) + 0.34 * (N1[0] - 0.5) + (gravel ? 0.1 : 0.18) * (A[3] - 0.5) + 0.05 * (A[0] - 0.5) > (gravel ? 0.375 : 0.345) - 0.14 * w + 0.015;
   }
-  const Q = { i: -1 };
+  const Q = { i: -1 }, lisa = (x, z) => { const D = typeof World !== 'undefined' && World.dez; return !!D && D.lisa(x, z, wetN); }; let wetN = 0;   // (wetN: the water on the road, this car's frame)
   // (x, z) a place on the road, y about its height, w the race's surface there: 0 no puddle, 1 one on hard road, 2 a muddy one
   function at(T, x, y, z, w, i) {
-    if (w === 6) return 2; if (w !== 0 && w !== 1 && w !== 4 && w !== 5) return 0; if (inMesh(x, y, z)) return 1;
+    if (w === 6) return 2; if (w !== 0 && w !== 1 && w !== 4 && w !== 5) return 0; if (inMesh(x, y, z)) return 1; if (lisa(x, z)) return w === 5 ? 2 : 1;
     if (!Z.road && !Z.plain && !Z.prod) return 0; T.query(x, z, i, Q); return drawnAt(T, Q, x, z, w === 5) ? (w === 5 ? 2 : 1) : 0;
   }
 
@@ -159,7 +160,7 @@ void main() {
       frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
     v.pjF = frame;
     if (race !== race0) { race0 = race; seen = -9; if (mesh) clear(); }
-    if (!(wet > 0.1) || T.snowK) return;
+    if (!(wet > 0.1) || T.snowK) return; wetN = wet;
     if (!mesh) own(make); if (mesh.parent !== Render.scene) { Render.scene.add(mesh); seen = -9; }
     if (clock - seen > 4) { seen = clock; look(T); }
     const M = c.m, spd = Math.hypot(c.vx, c.vz), cam = Render.camera; if (c.air || c.rl || spd < VMIN) { v.pjW = 0; return; }
@@ -186,12 +187,23 @@ void main() {
     const wet = r.water != null ? r.water : r.rain || 0;
     for (const c of r.cars) { if (c.fall) continue; let v = VR.get(c); if (!v) VR.set(c, v = {}); car(v, c, r, c.x, c.z, c.h, dt, wet, under); }
   }
-  const api = { car, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
+  // ---- the open road's traffic (race.tf, drawn where it is: js/render.js updateRoad), the vehicles near the camera and on their wheels; not in a
+  // replay, which has no recording of the traffic: it stands there
+  function traffic(dt, opt) {
+    const r = raceR, L = r && r.tf && r.tf.veh, cam = Render.camera; if (!L || !cam || !(dt > 0) || opt && (opt.noFx || opt.rp)) return;
+    const wet = r.water != null ? r.water : r.rain || 0; if (!(wet > 0.1)) return;
+    for (const o of L) {
+      if (o.off || o.hid || o.tram || o.st !== 0 || !(o.v > VMIN) || Math.hypot(o.x - cam.position.x, o.z - cam.position.z) > FAR) continue;
+      let v = VR.get(o); if (!v) VR.set(o, v = { c: { m: { a: o.len * 0.3, b: o.len * 0.3, wid: o.wid }, q: { i: 0 } } });
+      const c = v.c; c.x = o.x; c.y = o.y; c.z = o.z; c.vx = Math.cos(o.h) * o.v; c.vz = Math.sin(o.h) * o.v; c.q.i = o.i; car(v, c, r, o.x, o.z, o.h, dt, wet, under);
+    }
+  }
+  const api = { car, traffic, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
   if (typeof Render !== 'undefined' && Render.ext) {
     const S = Render.ext.sledi, was = S && S.car; Render.ext.pljusk = api;
     if (was) S.car = (v, c, race, x, z, h, dt, wet) => { was(v, c, race, x, z, h, dt, wet); car(v, c, race, x, z, h, dt, wet); };
     const fr0 = Render.frame, at0 = Render.attachRace;
-    if (fr0 && at0) { Render.attachRace = function (r) { raceR = r; return at0.apply(this, arguments); }; Render.frame = function (dt, alpha, target, mode, opt) { replay(opt); return fr0.apply(this, arguments); }; }
+    if (fr0 && at0) { Render.attachRace = function (r) { raceR = r; return at0.apply(this, arguments); }; Render.frame = function (dt, alpha, target, mode, opt) { replay(opt); traffic(dt, opt); return fr0.apply(this, arguments); }; }
   }
   return api;
 })();
