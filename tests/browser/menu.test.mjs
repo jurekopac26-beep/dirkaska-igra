@@ -356,7 +356,8 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('Done: the sheet gone, the row 12', !row1.sheet && row1.txt === 'Opponents12' && row1.set === 12, JSON.stringify(row1));
     // the next tracks: the same choice (12; the Nordschleife too, whose own field is 99)
     let n = 0, at = '';
-    for (; n < 60; n++) { at = await ev(page, 'const d = Menu.debug(); return d.list[d.trackIdx];'); if (at === 'nring') break; await click(page, 'track:1'); }
+    const wayN = await page.evaluate(() => { const d = Menu.debug(), n = d.list.length, f = (d.list.indexOf('nring') - d.trackIdx + n) % n; return f <= n - f ? 'track:1' : 'track:-1'; });   // (the shorter way round the list)
+    for (; n < 60; n++) { at = await ev(page, 'const d = Menu.debug(); return d.list[d.trackIdx];'); if (at === 'nring') break; await click(page, wayN); }
     const row2 = await ev(page, 'return root.querySelector(".trow .opp").textContent;');
     T.check('the choice on another track too: the Nordschleife (its own 99) with 12', at === 'nring' && row2 === 'Opponents12', JSON.stringify({ at, row2, n }));
     await click(page, 'race-single');
