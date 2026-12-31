@@ -187,15 +187,16 @@ void main() {
     const wet = r.water != null ? r.water : r.rain || 0;
     for (const c of r.cars) { if (c.fall) continue; let v = VR.get(c); if (!v) VR.set(c, v = {}); car(v, c, r, c.x, c.z, c.h, dt, wet, under); }
   }
-  // ---- the open road's traffic (race.tf, drawn where it is: js/render.js updateRoad), the vehicles near the camera and on their wheels; not in a
-  // replay, which has no recording of the traffic: it stands there
+  // ---- the open road's traffic (race.tf, drawn where it is: js/render.js updateRoad), the vehicles near the camera and on their wheels; in a
+  // replay on the recording's own time (dt: its step) and only a vehicle the replay drives along: one it leaves standing where the race had it keeps its speed (and one it moved along its timeline jumps)
   function traffic(dt, opt) {
-    const r = raceR, L = r && r.tf && r.tf.veh, cam = Render.camera; if (!L || !cam || !(dt > 0) || opt && (opt.noFx || opt.rp)) return;
+    const r = raceR, L = r && r.tf && r.tf.veh, cam = Render.camera, rp = !!(opt && opt.rp); if (rp) dt = opt.rdt || 0; if (!L || !cam || !(dt > 0) || opt && opt.noFx && !rp) return;
     const wet = r.water != null ? r.water : r.rain || 0; if (!(wet > 0.1)) return;
     for (const o of L) {
       if (o.off || o.hid || o.tram || o.st !== 0 || !(o.v > VMIN) || Math.hypot(o.x - cam.position.x, o.z - cam.position.z) > FAR) continue;
       let v = VR.get(o); if (!v) VR.set(o, v = { c: { m: { a: o.len * 0.3, b: o.len * 0.3, wid: o.wid }, q: { i: 0 } } });
-      const c = v.c; c.x = o.x; c.y = o.y; c.z = o.z; c.vx = Math.cos(o.h) * o.v; c.vz = Math.sin(o.h) * o.v; c.q.i = o.i; car(v, c, r, o.x, o.z, o.h, dt, wet, under);
+      const c = v.c, went = Math.hypot(o.x - c.x, o.z - c.z); c.x = o.x; c.y = o.y; c.z = o.z; if (rp && !(went > 0.3 * o.v * dt && went < 3 * o.v * dt)) { v.pjW = 0; continue; }
+      c.vx = Math.cos(o.h) * o.v; c.vz = Math.sin(o.h) * o.v; c.q.i = o.i; car(v, c, r, o.x, o.z, o.h, dt, wet, under);
     }
   }
   const api = { car, traffic, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
