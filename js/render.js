@@ -1831,7 +1831,8 @@ const Render = (function () {
     K.mainDecal = () => { if (!kx.mainS) kitFail('mainDecal: before the main loft'); return kx.mainD || (kx.mainD = kitDecal(kx, kx.mainS, kx.mainR)); };   // (the main loft's decals, as its own L.decal: the garage's stripes and decals, js/deli/barve.js)
     K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
       if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
-      if (!ok) stock();
+      if (!ok) { const n0 = kx.order.map(t => t.g.P.length); stock();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
+        kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); }
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
     K.hinge = (part, a, b) => { kx.partOk(part); if (![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) kitFail('hinge: two points [x, y, z]'); kx.hinges[part] = [[a[0] * sx, a[1], a[2] * sz], [b[0] * sx, b[1], b[2] * sz]]; };
@@ -2031,7 +2032,7 @@ const Render = (function () {
   function kitRun(g) { let q = g.next(); while (!q.done) q = g.next(); return q.value; }
   function* kitFinishG(kx) {
     // (a trailer's parts, tl: its look's (tlGeo, B.spare), not the tractor's kit: no range, partOk refuses them, kitLod and the fallback skip them)
-    const order = ['body'].concat(kx.ghost ? [] : Object.keys(kx.PT).filter(k => kx.PT[k].wh == null && !kx.PT[k].tl)), P = [], N = [], Cl = [], ranges = {}, pI = [], pK = [], sI = [], sK = [], lamps = {}, noCrush = [], noDent = [], deli = {};
+    const order = ['body'].concat(kx.ghost ? [] : Object.keys(kx.PT).filter(k => kx.PT[k].wh == null && !kx.PT[k].tl)), P = [], N = [], Cl = [], ranges = {}, pI = [], pK = [], sI = [], sK = [], lamps = {}, noCrush = [], noDent = [], deli = {}, stock = {};
     for (const name of order) ranges[name] = { o: [0, 0], i: [0, 0], subs: [] };
     for (const t of kx.order) if (order.indexOf(t.part) < 0) kitFail('part "' + t.part + '" not in the part table');
     // the inner block's front: what lies ahead of the windscreen's foot (the main loft's first section past its 'gf' run, metres) comes first,
@@ -2067,6 +2068,7 @@ const Render = (function () {
           if (t.num) for (const q of t.num) kx.nums[q[2]].slots[q[3]][q[4]] = [s0 + q[0], s0 + q[1]];   // (K.number's segments: where they ended up)
           const s1 = P.length / 3; if (t.bay) engN = s1 - outerN;
           if (t.dl && s1 > s0) (deli[t.dl] || (deli[t.dl] = [])).push([s0, s1]);   // (a garage part's own triangles: where they ended up)
+          if (t.st) for (const [id, a, e] of t.st) (stock[id] || (stock[id] = [])).push([s0 + a, s0 + e]);   // (a factory part's)
           if ((t.sub || t.nc || t.nd) && s1 > s0) { R.subs.push({ name: t.sub || '', o: inner ? null : [s0, s1], i: inner ? [s0, s1] : null, noCrush: t.nc, noDent: t.nd });
             if (/^lampF[LR]$/.test(t.sub) && !inner) lamps[t.sub.slice(4)] = (lamps[t.sub.slice(4)] || []).concat([[s0, s1, name]]);   // ([first, end, host part])
             if (t.nc) noCrush.push([s0, s1]); if (t.nd) noDent.push([s0, s1]); }
@@ -2098,7 +2100,7 @@ const Render = (function () {
     const twin = new Int32Array(total - outerN).fill(-1), kM = (x, y, z) => Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
     if (kx.twins.size && total > outerN) { const idx = new Map(); for (let i = 0; i < outerN; i++) { const k = kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (!idx.has(k)) idx.set(k, i); }
       for (let i = outerN; i < total; i++) { const o = kx.twins.get(kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); if (o) { const j = idx.get(kM(o[0], o[1], o[2])); if (j != null) twin[i - outerN] = j; } } }
-    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, ownBay: !!kx.ownBay };
+    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, stock, ownBay: !!kx.ownBay };
     yield;
     // the tail lamps: their own mesh (lit when braking), the left ones then the right ones
     const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
@@ -4038,6 +4040,7 @@ const Render = (function () {
   function* buildWorldSteps(track, density, tier) {
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
       scene.remove(world.root); warmOff();
+      THREE.InstancedMesh.prototype.raycast.call({});   // (three.js keeps the geometry and material of the last instanced mesh a ray was tried on (tvSees, World's people), and the material the whole old world: let go)
       const pics = new Set();
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)

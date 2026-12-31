@@ -17,7 +17,6 @@
   const VMAX = 60;   // (the fastest glide after a drag: the map's width, 60 units, in a second)
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const enName = (x) => (x && x.en && (x.en.name || (typeof x.en === 'string' ? x.en : ''))) || (x && x.name) || '';
-  const KIND = { pokal: 'Cup', finale: 'Final', razred: 'Class cup', dirka: 'Race', dvoboj: 'Duel', kronometer: 'Time trial' };
 
   /* ---- the icons (white on the capsule's coloured circle) ---- */
   const P = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="#fff"/></svg>';
@@ -55,6 +54,8 @@
   }
   function subOf(cap) {
     if (cap.w === 'st') { const s = stages()[cap.n - 1]; if (!s) return ''; return s.odprta ? '★ ' + (s.zvezdice | 0) + '/' + (s.max | 0) : 'Opens at ' + prag(s) + ' ★'; }
+    const kk = cap.id === 'openroads' ? o.view.cesta : cap.id === 'circuit' ? o.view.krog : null;   // (K1641: the same stars as on the place's own sheet)
+    if (kk && kk.zvezdice && kk.zvezdice.max) return '★ ' + (kk.zvezdice.done | 0) + '/' + kk.zvezdice.max;
     if (cap.w === 'kat') { const ev = evsOf(cap); return '★ ' + ev.reduce((a, e) => a + (e.zvezdice | 0), 0) + '/' + ev.length * 3; }
     const a = o.view.atlas || {};
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }
@@ -93,35 +94,11 @@
     return '<button type="button" class="atl-cap' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + (c.g ? ' gr' : '') + '" style="--c:' + c.c + '" data-cap="' + c.id + '" aria-label="' + esc(c.name + ', ' + subOf(c)) + '"><em style="background:' + (lk ? '#5b6678' : c.c) + '">' + IC[lk ? 'lock' : c.i] + '</em>' +
       '<span><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small></span>' + (nx ? '<i class="atl-nx">NEXT</i>' : '') + '</button>';
   }
-  // SCHOOL (17. 12.): the driving school's road licence, 12 tasks in 4 stages, in the same list; stage 1 opens CIRCUIT, stage 2 OPEN ROADS
-  const SOLA_ODPRE = { 1: 'opens CIRCUIT', 2: 'opens OPEN ROADS', 3: 'optional · stars', 4: 'optional · stars' };
-  const head = (c, sub) => '<header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(sub) + '</small>' +
-    '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>';
   const solaOk = () => !!(o.view.sola && o.view.sola.zvezdice === o.view.sola.max);   // (the drive passed gives all the old tasks: js/game.js solaKonec)
-  function solaHtml(c) {
-    // (25. 12., a trial by the user's wish: the drive on the parking lot, js/sola.js, is the list's only task; the 12 old ones are not shown)
-    if (typeof Sola !== 'undefined') {
-      const ok = solaOk();
-      return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol><li class="st"><small>opens CIRCUIT and OPEN ROADS' + (ok ? ' ✓' : '') + '</small></li>' +
-        '<li class="' + (ok ? 'ok' : '') + '"><div><b>1. Driving school' + (ok ? '\u00a0✓' : '') + '</b><small>Drive through the rings to the finish.</small></div>' +
-        '<button type="button" class="go gold" data-sola="0">' + (ok ? 'AGAIN' : 'START') + '</button></li></ol></div>';
-    }
-    const S = o.view.sola; let rows = '';
-    for (const st of S.stopnje) {
-      rows += '<li class="st"><small>STAGE ' + st.n + ' · ' + SOLA_ODPRE[st.n] + ' · ' + st.done + '/' + st.of + (st.opravljena ? ' ✓' : '') + '</small></li>';
-      rows += S.naloge.filter(t => t.stopnja === st.n).map(t => '<li class="' + (t.done ? 'ok' : '') + '"><div><b>' + (t.i + 1) + '. ' + esc([t.en, t.proga, (t.avto || '').replace(/ /g, '\u00a0')].filter(Boolean).join(' · ')) + (t.done ? '\u00a0✓' : '') + '</b><small>' + esc(t.opis) + '</small></div>' +
-        '<button type="button" class="go gold" data-sola="' + t.i + '">' + (t.done ? 'AGAIN' : 'START') + '</button></li>').join('');
-    }
-    return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
-  }
-  function listHtml(c) {
-    if (c.id === 'school' && o.view.sola) return solaHtml(c);
-    const ev = evsOf(c);
-    const rows = ev.map(e => { const lk = e.stanje === 'zaklenjen'; return '<li class="' + (lk ? 'off' : '') + '"><div><b>' + esc(enName(e)) + '</b><small>' + esc(KIND[e.kind] || '') + ' · Stage ' + (e.stopnja | 0) + ' · ' + (e.zvezdice | 0) + '/3 ★</small></div>' +
-      (lk ? '<em>' + IC.lock + '</em>' : '<button type="button" class="go gold" data-go="' + esc(e.id) + '">RACE</button>') + '</li>'; }).join('');
-    return '<div class="atl-list" role="dialog" aria-label="' + esc(c.name) + '"><header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small>' +
-      '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header>' + (rows ? '<ol>' + rows + '</ol>' : '<p>' + (c.w === 'st' ? 'Opens at ' + prag(stages()[c.n - 1] || {}) + ' ★' : 'In development') + '</p>') + '</div>';
-  }
+  // the map alone, without the menu (tools/atlas-posnetek.mjs --mesto): the place's name beside its close view; in the game every place opens
+  // the menu's sheet with its events and pictures (js/menu.js atlasActs, krogSheet; 30. 12.)
+  const napis = (c) => '<div class="atl-list" role="dialog" aria-label="' + esc(c.name) + '"><header><em style="background:' + c.c + '">' + IC[c.i] + '</em><b>' + esc(c.name) + '</b><small>' + esc(subOf(c)) + '</small>' +
+    '<button type="button" class="atl-x" data-x aria-label="Close">×</button></header></div>';
 
   function build(T3) {
     const e = el = document.createElement('div');
@@ -224,7 +201,6 @@
   }
 
   /* ---- a tap ---- */
-  function go(id) { const oo = o; if (!oo || typeof oo.start !== 'function') return; if (oo.start(id) && el && o === oo) close(true); }
   function shut() {
     if (R && R.mo) { R.mo.disconnect(); R.mo = null; }
     if (R && R.near) { R.near.dispose(); R.near = null; R.r.shadowMap.enabled = false; if (el) el.classList.remove('near'); kick(); }
@@ -232,11 +208,11 @@
     if (R) R.owner = null;
   }
   function tap(c) {
-    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
+    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = napis(c);
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
     return hasNear(c.id) ? near(c.id, d, '.atl-list') : Promise.resolve();
   }
-  // a capsule: its window if a PR hooked one (MenuAtlas.on: TRUCK DEPOT, AIRFIELD, #1573), the close view behind it; else the map's list
+  // a capsule: its action (MenuAtlas.on: the menu's sheet for every place, js/menu.js atlasActs); without the menu the name and the close view
   function openCap(c) {
     if (!acts[c.id]) return tap(c);   // (CIRCUIT and OPEN ROADS before SCHOOL: their sheet, locked, with TO SCHOOL)
     shut(); acts[c.id]({ close: () => close(true), root: el, view: o.view });
@@ -280,10 +256,7 @@
     const t = ev.target, q = (s) => (t && t.closest ? t.closest(s) : null);
     let b;
     if (q('[data-close]')) return close(false);
-    if ((b = q('[data-go]'))) return go(b.dataset.go);
     if (q('[data-x]')) return shut();
-    if ((b = q('[data-sola]'))) { const oo = o; if (oo && typeof oo.sola === 'function' && oo.sola(+b.dataset.sola) && el && o === oo) close(true); return; }
-    if (q('[data-solaopen]')) return openCap(CAPS.find(x => x.id === 'school'));
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;

@@ -102,7 +102,7 @@
   "assets/tracks/vrsic.webp": "bb2d7eb7f03eac98",
   "docs/proge/ouninpohja.md": "f16307d1f649bc3f",
   "docs/proge/rio.md": "7731edd6dc71a6e2",
-  "docs/proge/sogeri.md": "8755862b3392109b",
+  "docs/proge/sogeri.md": "28256b5ba8a356af",
   "docs/proge/suzuka.md": "d93c214397c73eb5",
   "docs/proge/toskana.md": "48f9e7e8dd76e500",
   "docs/proge/vrsic.md": "5b4ab7f5701e2e0a",
@@ -182,7 +182,7 @@
   "js/tracks/jezero.js": "16733742a2d9e030",
   "js/tracks/ouninpohja.js": "ad7067d866061517",
   "js/tracks/rio.js": "c77e45db790ffa2f",
-  "js/tracks/sogeri.js": "f633dd2bcb50b9e9",
+  "js/tracks/sogeri.js": "b0671a0526cab57b",
   "js/tracks/suzuka.js": "623ee0093e1c1878",
   "js/tracks/toskana.js": "b045ae7f1c07312e",
   "js/tracks/vrsic.js": "0f6c56cd951a3c80",
@@ -244,7 +244,7 @@
   "maketa-menija/izbira-proge/orodja/proge/suzuka.json": "c2bd63dbfb363a58",
   "tests/browser/rio.test.mjs": "db97bd6936c23ca3",
   "tests/rio.test.js": "5947f05f9b74a65f",
-  "tests/sogeri.test.js": "59018b74e85bca87",
+  "tests/sogeri.test.js": "44cf2c049c7391fb",
   "tests/vrsic.test.js": "d6fed50c3ea8b498",
   "tools/sogeri/chm.png": "031510f4b4861f50",
   "tools/sogeri/config.json": "3b3a5bdb655d778c",
@@ -594,6 +594,11 @@
    "datum": "2026-12-30",
    "proga": "vrsic",
    "razlog": "uporabnik 30. 12. 2026: Da, popravi preizkus za Vršič (vrsic), samo tests/vrsic.test.js"
+  },
+  {
+   "datum": "2026-12-31",
+   "proga": "sogeri",
+   "razlog": "uporabnik 31. 12. 2026: Sogeri »spremeni na 11m« (kartica d19-sogeri9m-main)"
   }
  ]
 }

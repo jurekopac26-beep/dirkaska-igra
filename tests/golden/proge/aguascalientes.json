@@ -154,15 +154,15 @@
  "world": {
   "aguascalientes": {
    "meshes": 476,
-   "verts": 1243753,
+   "verts": 1250383,
    "instances": 1024,
    "props": 9,
    "crowd": 36,
-   "world": "73070c1",
+   "world": "b6db513",
    "propsHash": "28364756",
    "floor": "bbd1c4c5/2688",
    "groups": {
-    "-:MeshLambertMaterial": "f2d4f45b",
+    "-:MeshLambertMaterial": "19fed1f9",
     "agStik:MeshLambertMaterial": "1839ee52",
     "agPas:MeshLambertMaterial": "7a460db1",
     "agTlak:MeshLambertMaterial": "ffbac3b",

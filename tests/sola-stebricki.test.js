@@ -78,9 +78,9 @@ check('53 of them, the state for the HUD and the tasks: { zbiti: 0, vseh: 53 }',
     check('every object on the circuit stands at least 1.5 m from the rivals\' line (T.rl)', !!T.rl && near.length === 20 && !bad.length,
       bad.length ? 'too near ' + bad.map(n => 's ' + n.s + ' ' + f2(n.d) + ' m').join(', ') : 'nearest s ' + min.s + ' ' + f2(min.d) + ' m'); }
   check('apart from each other (≥ 0.9 m) and off the middle of the path (edge ≥ 1.2 m: a car on the middle has 0.3 m to spare)', close >= 0.9 && mid >= 1.2 && mid - HW >= 0.3, 'closest pair ' + f2(close) + ' m, nearest edge to the path ' + f2(mid) + ' m, the car ' + f2(HW) + ' m to a side');
-  const rings = [[-5.5, 33], [14, 17.1], [99.28, 35.79], [84.5, -24.5], [84, -64]]; let ring = Infinity;   // the parking lot's task rings (T9, radius 3.3 m)
-  for (const o of O) for (const r of rings) ring = Math.min(ring, Math.hypot(o.x - r[0], o.z - r[1]));
-  check('none inside a task\'s ring on the parking lot (radius 3.3 m)', ring > 3.3 + 0.4, 'nearest ' + f2(ring) + ' m'); }
+  const rings = [[12.8, 19, 5.2], [47.2, 12.2, 5.2], [81.1, 14.9, 5.2], [103.2, 33.3, 5.2], [110, 8.1, 5.2], [84.5, -42.8, 6.2]]; let ring = Infinity;   // the parking lot's rings (js/sola/do-cilja.js) and their radii
+  for (const o of O) for (const r of rings) ring = Math.min(ring, Math.hypot(o.x - r[0], o.z - r[1]) - r[2]);
+  check('none inside a ring on the parking lot (≥ 0.4 m outside it)', ring > 0.4, 'nearest ' + f2(ring) + ' m outside'); }
 { // the car moved along the middle of the whole path
   for (let s = 0; s < T.len; s += 0.4) { const i = Math.floor(s / T.ds) % T.N, j = (i + 1) % T.N, k = s / T.ds - Math.floor(s / T.ds);
     put(P, T.px[i] + (T.px[j] - T.px[i]) * k, T.pz[i] + (T.pz[j] - T.pz[i]) * k, Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]), 20); part(P); }
@@ -164,12 +164,12 @@ const at = (s, lat) => { const f = s / T.ds, i = ((Math.floor(f) % T.N) + T.N) %
   check('…and the car keeps its speed through the hit (no stop)', slowest > 0.8, 'slowest ' + f2(slowest) + ' of the speed it came with'); }
 
 // ---- 5b. the start is fair: the player (3.4 m beside the path on the grid) reaches the first ring without touching one ----
-{ let r = drive(0), p = r.player;
+{ let r = drive(0), p = r.player; const gx = p.x, gz = p.z;
   for (let t = 0; t < 6; t += DT) { p.inThr = 1; p.inBrk = 0; p.inSteer = 0; r.step(DT); part(p); }
-  const gas = St.zbiti(), far = Math.hypot(p.x + 56.46, p.z - 29.64);
+  const gas = St.zbiti(), far = Math.hypot(p.x - gx, p.z - gz);
   check('gas only from the grid, no steering, 6 s (' + f2(far) + ' m): none knocked over', gas === 0 && standing() === VSEH && far > 40, gas + ' knocked');
-  r = drive(0); p = r.player; const sx = p.x, sz = p.z, L = Math.hypot(-5.5 - sx, 33 - sz); let least = Infinity;
-  for (let d = 0; d < L; d += 0.4) { put(p, sx + (-5.5 - sx) * d / L, sz + (33 - sz) * d / L, Math.atan2(33 - sz, -5.5 - sx), 15); part(p);
+  r = drive(0); p = r.player; const sx = p.x, sz = p.z, L = Math.hypot(12.8 - sx, 19 - sz); let least = Infinity;
+  for (let d = 0; d < L; d += 0.4) { put(p, sx + (12.8 - sx) * d / L, sz + (19 - sz) * d / L, Math.atan2(19 - sz, 12.8 - sx), 15); part(p);
     for (let k = 0; k < 4; k++) least = Math.min(least, Math.hypot(O[k].x - p.x, O[k].z - p.z) - O[k].r - HW); }
   check('straight from the grid to the first ring (the first task): none touched, a metre to spare on either side', St.zbiti() === 0 && standing() === VSEH && least >= 1, 'nearest ' + f2(least) + ' m from the car\'s side'); }
 
@@ -185,8 +185,8 @@ function run(withPart, script) {
   const free = (r, p, add) => { for (let k = 0; k < 12 * 120; k++) { step(r, k < 500 ? 0.5 : 0.25, k > 1300 ? 0.6 : 0, Math.sin(k / 170) * 0.25); if (k % 60 === 0) add(raceState(r)); } };
   const A = run(true, free), down = VSEH - standing(), Bn = run(false, free);
   check('a car that touches none drives bit for bit as without the part (12 s from the start, the state every 0.5 s)', A.digest === Bn.digest && A.state === Bn.state && A.digest.length > 2000 && down === 0 && A.zbiti === 0, 'knocked ' + down + ', digest ' + A.digest.length);
-  // (b) through two of the row of four on the circuit (s 372.5 and 381.5): put on their line 10 m before the first, driven on
-  const row = (r, p, add) => { const o = O.find(q => q.s === 372.5), o2 = O.find(q => q.s === 381.5), dir = Math.atan2(o2.z - o.z, o2.x - o.x);
+  // (b) through two of the row of four on the circuit (s 366 and 375): put on their line 10 m before the first, driven on
+  const row = (r, p, add) => { const o = O.find(q => q.s === 366), o2 = O.find(q => q.s === 375), dir = Math.atan2(o2.z - o.z, o2.x - o.x);
     p.place(o.x - Math.cos(dir) * 10, o.z - Math.sin(dir) * 10, dir); p.vx = Math.cos(dir) * 22; p.vz = Math.sin(dir) * 22; p.w = 0; p.steer = 0;
     for (let k = 0; k < 360; k++) { step(r, 0.7, 0, 0); if (k % 20 === 0) add(raceState(r)); } };
   const A2 = run(true, row), down2 = VSEH - standing(), B2 = run(false, row);

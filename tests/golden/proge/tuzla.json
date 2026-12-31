@@ -154,15 +154,15 @@
  "world": {
   "tuzla": {
    "meshes": 951,
-   "verts": 1095035,
+   "verts": 1101665,
    "instances": 7085,
    "props": 110,
    "crowd": 52,
-   "world": "8b8cf155",
+   "world": "39ae7ab",
    "propsHash": "9854d0bc",
    "floor": "c42aa074/10696",
    "groups": {
-    "-:MeshLambertMaterial": "d17b24b9",
+    "-:MeshLambertMaterial": "6401646",
     "tuzla tracks:MeshLambertMaterial": "f3d6b7f6",
     "tuzla link lines:MeshLambertMaterial": "68b43784",
     "tuzla service roads:MeshLambertMaterial": "1ed7bffa",

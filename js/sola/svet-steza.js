@@ -1,70 +1,40 @@
-/* Šola vožnje · svet-steza: the circuit's world (zone »steza«, the 844 m lap on s 326–1170): asphalt with rubber on the racing
-   line, red-white kerbs, run-off (paint, grass, gravel), armco, tyre walls, catch fences, marshal huts, the start line and grid
-   boxes, gantries with lights (no text), a small grandstand with very few spectators and nameless pits. Everything after the
-   approved mock-up (maketa-sola: steza.js, detajli.js), placed on the game path (js/tracks/sola.js, unchanged).
-   Height, banking and surfaces through Sola.add (ground, bank, surf); solid bodies are only listed (bodies, T7 uses them). */
+/* Šola vožnje · svet-steza: the circuit's world (zone »steza«, one short flat stretch of 383 m on s 244–628, about 15 s in an
+   ordinary drive): asphalt 20 m wide with rubber on the racing line, red-white kerbs, run-off (paint, grass, gravel), armco, tyre
+   walls, catch fences, marshal huts, the start line and grid boxes, gantries with lights (no text), a small grandstand with very few
+   spectators and nameless pits. Everything lies at height 0, no banking; the road opens from the gate's width and narrows to the town's.
+   Height and surfaces through Sola.add (ground, surf); solid bodies are only listed (bodies, T7 uses them). */
 (function (g) {
   'use strict';
-  const PI = Math.PI, D2R = PI / 180, HW = 6, LEAD = 22, EXTRA = 26;
-  const S0 = 325.45;                                    // u = s - S0 (u = 0: the start line of the mock-up)
-  const SEG = [['R', 36, 30, -4], ['L', 210, 30, 18], ['R', 100, 18, -7], ['L', 50, 22, 5], ['R', 100, 22, -7], ['L', 90, 24, 6], ['R', 85, 30, -4]];
-  const SEG2 = [['L', 140, 24, 9], ['R', 95, 30, -6], ['L', 24, 70, 3], ['L', 190, 22, 9], ['R', 34, 70, -3], ['L', 24, 70, 3], ['R', 110, 26, -6], ['L', 40, 55, 3], ['R', 56, 53, -4], ['L', 50, 61, 3], ['R', 54, 47, -4], ['L', 32, 45, 3]];
+  const PI = Math.PI, HW = 10, LEAD = 22, EXTRA = 26;
+  const S0 = 244.49;                                    // u = s - S0 (u = 0: the gate of the parking lot)
+  // the corners of js/tracks/sola.js on u: [u0, u1, out (the side of the outside: -1 left, 1 right), R]
+  const CN = [[46, 102.5, -1, 36], [112.5, 146.5, 1, 75], [146.5, 207, -1, 62], [207, 259.5, -1, 50], [269.5, 311, 1, 85], [311, 352.5, -1, 85]];
+  const L2 = 383.5, LINE = 30, MID = 107.5, FIN = 356;  // end (the town line), start line, the lights half-way, finish line
   const cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const sstep = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const lerp = (a, b, k) => a + (b - a) * k;
 
-  /* ---- the mock-up's profile on u (1 m steps): banking B, height Y, curvature K; corners CN ---- */
-  const B = [], Y = [], K = [], CN = [];
-  let L = 0, L2 = 0, KAR = null;
-  (function profile() {
-    for (let i = 0; i < LEAD; i++) { B.push(0); K.push(0); }
-    const add = (list, first) => {
-      for (const [d, deg, R, bank] of list) {
-        const len = deg * D2R * R, n = Math.round(len), sg = d === 'L' ? -1 : 1, u0 = L2;
-        if (first && d === 'L' && deg > 180) KAR = { u0: L2, u1: L2 + n, r: R };
-        for (let i = 0; i < n; i++) { B.push(bank * D2R); K.push(sg / R); }
-        L2 += n; if (first) L = L2;
-        CN.push([u0, L2, d === 'L' ? 1 : -1, R]);
-      }
-    };
-    add(SEG, true); add(SEG2, false);
-    for (let i = 0; i <= EXTRA; i++) { B.push(0); K.push(0); }
-    const N = B.length;
-    for (let i = 0; i < N; i++) { const u = i - LEAD; if (u < 4 || (u > L - 14 && u < L + 8) || u > L2 - 34) B[i] = 0; }
-    for (let p = 0; p < 2; p++) { const o = B.slice(); for (let i = 0; i < N; i++) { let s = 0, k = 0; for (let j = Math.max(0, i - 9); j <= Math.min(N - 1, i + 9); j++) { s += o[j]; k++; } B[i] = s / k; } }
-    // the game joins the parking lot inside its plate: the banking starts once the lap has left it (height 0 at the join)
-    for (let i = 0; i < N; i++) B[i] *= sstep(6, 16, i - LEAD);
-    const bump = (u, a0, a1) => (u <= a0 || u >= a1) ? 0 : Math.pow(Math.sin(PI * (u - a0) / (a1 - a0)), 2);
-    for (let i = 0; i < N; i++) { const u = i - LEAD; Y.push(1.5 * bump(u, 24, 128) + 0.8 * bump(u, 150, 214) + 0.5 * bump(u, 232, 282) + 0.9 * bump(u, 318, 432) + 1.1 * bump(u, 446, 600) + 0.6 * bump(u, 640, 786)); }
-  })();
-  const GRID = L - 6, FIN = GRID + 500;
-  const TIGHT = CN.filter((c, i) => i >= 2 && c[3] <= 30);
+  const K = [];   // curvature K on u (1 m steps)
+  for (let i = 0; i <= LEAD + L2 + EXTRA; i++) { const u = i - LEAD, c = CN.find(q => u >= q[0] && u < q[1]); K.push(c ? -c[2] / c[3] : 0); }
+  const TIGHT = CN.filter(c => c[3] <= 50);
   const prof = (A, u) => { const t = cl(u + LEAD, 0, A.length - 1.001), i = Math.floor(t); return lerp(A[i], A[i + 1], t - i); };
-  const bankAt = u => prof(B, u), hAt = u => prof(Y, u), kvAt = u => prof(K, u);
+  const kvAt = u => prof(K, u);
+  // half width of the asphalt: from the gate (6.5 m) to 10 m on the first 24 m, to the town's 8.8 m on the last 20 m
+  const wAt = u => u < 24 ? 6.5 + (HW - 6.5) * sstep(1, 24, u) : HW - 1.2 * sstep(L2 - 20, L2 - 1, u);
 
   // racing line: lateral offset toward the inside of the corners, smoothed
-  const RL = (function () { const o = K.map(k => 2.1 * Math.tanh(k * 45)); let r = o; for (let p = 0; p < 2; p++) { const q = r.slice(); for (let i = 0; i < q.length; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 11); j <= Math.min(q.length - 1, i + 11); j++) { s += r[j]; n++; } q[i] = s / n; } r = q; } return r; })();
+  const RL = (function () { const o = K.map(k => 4.6 * Math.tanh(k * 45)); let r = o; for (let p = 0; p < 2; p++) { const q = r.slice(); for (let i = 0; i < q.length; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 11); j <= Math.min(q.length - 1, i + 11); j++) { s += r[j]; n++; } q[i] = s / n; } r = q; } return r; })();
   const lineAt = u => prof(RL, u);
 
-  /* ---- surface heights (the mock-up's pt(): banked road, flat verge, embankment down to 0) ---- */
-  // (the raised edge swaps sides where the banking changes sign: a smooth |tan b| keeps that valley without a kink)
-  const sabs = t => t * t / Math.sqrt(t * t + 0.0036);
-  const edgeH = (u, sg) => { const tb = Math.tan(bankAt(u)); return hAt(u) + tb * sg * HW + sabs(tb) * HW; };
-  const toeAt = (u, sg) => HW + 3.3 + 2.2 * Math.max(0, edgeH(u, sg));
-  function gy(u, s) {
-    const a = Math.abs(s);
-    if (a <= HW) { const tb = Math.tan(bankAt(u)); return hAt(u) + tb * s + sabs(tb) * HW; }
-    const sg = s < 0 ? -1 : 1, e = edgeH(u, sg);
-    if (a <= HW + 1.8) return e;
-    const t = toeAt(u, sg); return a >= t ? 0 : e * (t - a) / (t - HW - 1.8);
-  }
+  const TOE = HW + 3.3;                                 // the verge ends here, then the field
 
-  /* ---- the chain on the game path: track samples I0..I1, halved (~1 m) ---- */
-  const I0 = 151, I1 = 600, CELL = 8, REACH = 30;
+  /* ---- the chain on the game path: track samples from 24 m before the zone to 30 m after it, halved (~1 m) ---- */
+  const CELL = 8, REACH = 30;
   let C = null;
   function chain(T) {
     if (C && C.T === T) return C;
-    const i1 = Math.min(I1, T.N - 1), n = (i1 - I0) * 2 + 1;
+    const zs = SOLA_DEF_ZONES(T), za = zs.a, zb = zs.b, I0 = Math.max(0, Math.floor(za * (T.N - 1)) - 12);
+    const i1 = Math.min(Math.ceil(zb * (T.N - 1)) + 15, T.N - 1), n = (i1 - I0) * 2 + 1;
     const X = new Float64Array(n), Z = new Float64Array(n), CS = new Float64Array(n), SN = new Float64Array(n), U = new Float64Array(n);
     for (let k = 0; k < n; k++) {
       const i = I0 + (k >> 1), f = (k & 1) ? 0.5 : 0, j = Math.min(i + 1, T.N - 1);
@@ -73,7 +43,6 @@
       U[k] = (I0 + k / 2) * T.ds - S0;
     }
     // zone ends (world-sola: zoneOf(i) = the first zone with i / (N - 1) < to)
-    const zs = (SOLA_DEF_ZONES(T)), za = zs.a, zb = zs.b;
     const grid = new Map();
     for (let k = 0; k < n; k++) {
       const cx0 = Math.floor((X[k] - REACH) / CELL), cx1 = Math.floor((X[k] + REACH) / CELL), cz0 = Math.floor((Z[k] - REACH) / CELL), cz1 = Math.floor((Z[k] + REACH) / CELL);
@@ -90,7 +59,7 @@
   function SOLA_DEF_ZONES(T) {
     const zs = (T.def && T.def.zones) || (g.SOLA_DEF && g.SOLA_DEF.zones) || [];
     const st = zs.find(z => z.id === 'steza');
-    return st ? { a: st.from != null ? st.from : 0.1753, b: st.to } : { a: 0.1753, b: 0.6309 };
+    return st ? { a: st.from != null ? st.from : 0.2478, b: st.to } : { a: 0.2478, b: 0.6365 };
   }
   // u, s of every branch of the lap near (x, z): [{u, s, a: heading cos/sin}]
   const _br = [];
@@ -128,21 +97,19 @@
   const valid = (c, b) => b.u >= c.uA && b.u <= c.uB;
 
   /* ---- the areas beside the lap (shared by surf and the drawing) ---- */
-  const BLUE = [[2, 16, -1], [133, 159, -1], [165, 179, 1], [185, 217, -1], [225, 255, 1], [258, 297, -1], [412, 436, 1], [555, 582, 1]];
-  const GREEN = [[L + 4, L + 60, 1], [L + 62, L + 110, -1], [L + 138, L + 212, 1], [L + 284, L + 334, -1], [L + 372, L + 420, 1], [L + 424, L + 474, -1], [L + 476, L + 520, 1]];
-  const GRAV = [[515, 550, -1, 5.5], [636, 668, 1, 6], [674, 718, -1, 6.5], [726, 771, 1, 6.5], [779, 799, -1, 6]];
+  const BLUE = [[46, 102, -1], [112, 146, 1]];
+  const GREEN = [[270, 311, 1], [311, 352, -1]];
+  const GRAV = [[150, 206, -1, 6.5], [210, 257, -1, 6]];
   const gravW = (gv, k) => 0.9 + gv[3] * cl(Math.min((k - gv[0]) / 7, (gv[1] - k) / 7), 0.12, 1);
   const gravS = gv => k => gv[2] * (HW + gravW(gv, k) + 0.65);
-  const PITS = { u0: 262, u1: 284, s0: HW + 2.4, s1: HW + 8, s2: HW + 14, bays: 5 };
-  const SERVICE = { u0: 562, u1: 567, s: -(HW + 12.5) };
+  const PITS = { u0: 10, u1: 32, s0: HW + 2.4, s1: HW + 8, s2: HW + 14, bays: 5 };
   function surfAt(u, s) {
     const a = Math.abs(s), sg = s < 0 ? -1 : 1;
-    if (a <= HW + 0.05 && a >= HW - 0.8 && u < L2 - 16) return 1;
-    if (a <= HW) return 0;
+    if (a <= HW + 0.05 && a >= HW - 0.8 && u > 24 && u < L2 - 20) return 1;
+    if (a <= wAt(u)) return 0;
     for (const gv of GRAV) if (sg === gv[2] && u >= gv[0] && u <= gv[1]) { if (a <= HW + 0.9) return 0; if (a <= HW + gravW(gv, u)) return 3; }
     if (a <= HW + 0.9) { for (const r of BLUE) if (sg === r[2] && u >= r[0] && u <= r[1]) return 0; for (const r of GREEN) if (sg === r[2] && u >= r[0] && u <= r[1]) return 0; }
     if (sg < 0 && u >= PITS.u0 - 6 && u <= PITS.u1 + 2 && a <= PITS.s1) return 0;                       // pit apron
-    if (sg < 0 && u >= SERVICE.u0 && u <= SERVICE.u1 && a <= -SERVICE.s) return 0;                        // service road
     return 2;
   }
 
@@ -151,22 +118,22 @@
     const t = cl((u - c.U[0]) / c.h, 0, c.n - 1.0001), k = Math.floor(t), f = t - k;
     let cs = lerp(c.CS[k], c.CS[k + 1], f), sn = lerp(c.SN[k], c.SN[k + 1], f); const m = Math.hypot(cs, sn) || 1; cs /= m; sn /= m;
     const x = lerp(c.X[k], c.X[k + 1], f), z = lerp(c.Z[k], c.Z[k + 1], f);
-    return { x: x - sn * s, z: z + cs * s, y: gy(u, s), cs, sn, a: Math.atan2(sn, cs) };
+    return { x: x - sn * s, z: z + cs * s, y: 0, cs, sn, a: Math.atan2(sn, cs) };
   }
   const stepAt = (u, s, st) => st / Math.max(0.3, 1 - s * kvAt(u));
-  const ARMCO = [[258, 298, () => -(HW + 1.15)], [555, 582, () => HW + 1.15], [KAR.u0 - 4, KAR.u1 + 4, () => HW + 1.15], [515, 550, gravS(GRAV[0])], [636, 668, gravS(GRAV[1])], [726, 771, gravS(GRAV[3])]];
-  const CFENCE = [[133, 159, -1], [308, 356, 1], [442, 508, 1], [588, 630, -1]];
-  const PANELS = [[260, 296, -(HW + 1.95)], [188, 215, -(HW + 1.95)], [368, 404, -(HW + 1.95)]];
-  const TECPRO = [[412, 436, HW + 1.35]];
-  const TWALL = [[676, 716, gravS(GRAV[2]), 0], [781, 797, gravS(GRAV[4]), 2]];
-  const UA = Math.round(KAR.u1);
-  const TYRES = [[UA + 4, UA + 30, -1, 0], [UA + 36, UA + 50, 1, 2], [UA + 56, UA + 88, -1, 0], [UA + 96, UA + 126, 1, 2], [2, 16, -1, 2], [L + 8, L + 56, 1, 0], [L + 66, L + 106, -1, 2], [L + 142, L + 208, 1, 0], [L + 288, L + 330, -1, 2]];
-  const HUTS = [[118, -12.2], [200, 12.2], [322, -12.2], [476, -12.2], [571, -13], [606, 12.2], [700, 12.4]];
-  const MASTS = [[74, -16], [330, -17], [474, -16], [298, 19], [607, 16], [797, 11.5]];
-  const TOWERS = [[384, 13.2], [748, -12.6]];
-  const FLAGS = [[294.6, 13.6, 0x35c8ff], [FIN + 3, HW + 2.9, 0xf5f5f0], [286, -(HW + 3.6), 0x3ecf6a]];
-  const GANTRY = [[0, 0, 1], [GRID + 13, 1, -1], [FIN, 0, 1]];   // [u, lights, face]
-  const STAND = { u: 284, s: 15.4, len: 16, z0: -2.4, rows: 6 };
+  const ARMCO = [[104, 150, () => HW + 1.15], [150, 178, gravS(GRAV[0])], [210, 230, gravS(GRAV[1])], [262, 312, () => HW + 1.15]];
+  const CFENCE = [[112, 145, 1], [46, 104, -1], [318, 352, -1]];
+  const PANELS = [[268, 306, -(HW + 1.95)], [66, 86, HW + 1.95]];
+  const TECPRO = [[314, 350, -(HW + 1.35)]];
+  const TWALL = [[179, 205, gravS(GRAV[0]), 0], [231, 256, gravS(GRAV[1]), 2]];
+  const TYRES = [[48, 104, -1, 0], [226, 242, 1, 2], [34, 44, 1, 2]];
+  const HUTS = [[109, -(HW + 6.2)], [208, HW + 6.2], [308, HW + 6.2], [360, -(HW + 9.5)]];
+  const MASTS = [[40, -(HW + 10)], [96, HW + 9], [160, HW + 10], [262, -(HW + 10)], [350, HW + 9]];
+  const TOWERS = [[144, -(HW + 7)], [264, HW + 7]];
+  const FLAGS = [[LINE + 3, HW + 2.9, 0x35c8ff], [FIN + 3, HW + 2.9, 0xf5f5f0], [36, -(HW + 3.6), 0x3ecf6a]];
+  const GANTRY = [[LINE, 1, -1], [MID, 1, -1], [FIN, 0, 1]];   // [u, lights, face]
+  const LOOPS = [LINE + 1.6, MID + 1.6, FIN + 1.6];             // timing loops
+  const STAND = { u: 128, s: HW + 9.4, len: 16, z0: -2.4, rows: 6 };
 
   function bodiesFor(c) {
     const out = [];
@@ -190,7 +157,7 @@
     for (const [u] of GANTRY) for (const sg of [-1, 1]) out.push(Object.assign(pick(posAt(c, u, sg * (HW + 1.3))), { r: 0.35 }));
     box(STAND.u, STAND.s + STAND.z0 + STAND.rows * 0.4, STAND.len / 2 + 0.1, STAND.rows * 0.4 + 0.1);
     for (let i = 0; i < PITS.bays; i++) { const bw = (PITS.u1 - PITS.u0) / PITS.bays, u = PITS.u0 + (i + 0.5) * bw; box(u, -(PITS.s1 + PITS.s2) / 2, bw / 2, (PITS.s2 - PITS.s1) / 2); }
-    for (const u of [1.6, L - 1.6, FIN + 1.6]) box(u, HW + 2.5, 0.3, 0.25);   // timing cabinets
+    for (const u of LOOPS) box(u, HW + 2.5, 0.3, 0.25);   // timing cabinets
     return out;
   }
   const pick = p => ({ x: p.x, z: p.z });
@@ -243,7 +210,7 @@
       const steps = Math.max(1, Math.ceil((u1 - u0) / 1.0));
       for (let k = 0; k < steps; k++) {
         const ua = u0 + (u1 - u0) * k / steps, ub = u0 + (u1 - u0) * (k + 1) / steps;
-        const cut = [s0, s1]; for (const sg of [-1, 1]) for (const v of [HW, HW + 1.8, toeAt(ua, sg)]) { const sv = sg * v; if ((sv - s0) * (sv - s1) < 0) cut.push(sv); }
+        const cut = [s0, s1]; for (const sg of [-1, 1]) for (const v of [HW, HW + 1.8, TOE]) { const sv = sg * v; if ((sv - s0) * (sv - s1) < 0) cut.push(sv); }
         cut.sort((a, b) => (a - b) * (s1 >= s0 ? 1 : -1));
         for (let j = 0; j + 1 < cut.length; j++) {
           const a = P(ua, cut[j], dy), b = P(ua, cut[j + 1], dy), cc = P(ub, cut[j + 1], dy), d = P(ub, cut[j], dy);
@@ -253,52 +220,50 @@
     };
     const paint = (u0, u1, s0, s1, col, dy) => strip('paint', u0, u1, s0, s1, col, dy == null ? 0.03 : dy);
 
-    /* road: the exact ribbon of world-sola (samples ia..ib, ending in its flare to the town's width) on the banked surface */
-    const hwAt = i => { const z = (T.def && T.def.zones) || []; const t = i / (T.N - 1); for (const q of z) if (t < q.to) return q.hw || HW; return z.length ? (z[z.length - 1].hw || HW) : HW; };
+    /* road: the exact ribbon of world-sola (samples ia..ib, ending in its flare to the town's width) on the ground, drawn at wAt */
     for (let i = c.ia; i < c.ib; i++) {
       const sub = 2;
       for (let h = 0; h < sub; h++) {
         const ends = [h / sub, (h + 1) / sub].map(f => {
-          const j = i + 1, x = lerp(T.px[i], T.px[j], f), z = lerp(T.pz[i], T.pz[j], f), nx = lerp(T.nx[i], T.nx[j], f), nz = lerp(T.nz[i], T.nz[j], f), w = lerp(hwAt(i), hwAt(j), f), u = (i + f) * T.ds - S0;
-          return [[x - nx * w, gy(u, -Math.min(w, HW)) + 0.02, z - nz * w], [x + nx * w, gy(u, Math.min(w, HW)) + 0.02, z + nz * w], u];
+          const j = i + 1, x = lerp(T.px[i], T.px[j], f), z = lerp(T.pz[i], T.pz[j], f), nx = lerp(T.nx[i], T.nx[j], f), nz = lerp(T.nz[i], T.nz[j], f), u = (i + f) * T.ds - S0, w = wAt(u);
+          return [[x - nx * w, 0.02, z - nz * w], [x + nx * w, 0.02, z + nz * w], u];
         });
         const [a, b, ua] = ends[0], [d, cc] = ends[1], q = [a, b, cc, d];
         geo('road', ua).quad(a, b, cc, d, 0xe6e6e6, q.map(p => [p[0] / 8, p[2] / 8]));
       }
     }
-    /* verge and embankment (grass, mowing stripes every 5 m) out to the toe, then a short flat apron to the field */
+    /* verge (grass, mowing stripes every 5 m) and a short flat apron to the field */
     const U0 = c.uA, U1 = c.uB;
     for (let u = Math.ceil(U0); u < U1; u++) for (const sg of [-1, 1]) {
       const mow = u2 => Math.floor((u2 + 400) / 5) % 2 ? 0xffffff : 0xdfe9dc;
-      strip('grass', u, Math.min(u + 1, U1), sg * HW, sg * (toeAt(u, sg) + 4), mow, -0.012, 12);
+      strip('grass', u, Math.min(u + 1, U1), sg * (wAt(u + 0.5) - 0.15), sg * (TOE + 4), mow, -0.012, 12);
     }
     /* rubber on the racing line, skid marks, joints and patches (dark overlay) */
-    for (const [w, end] of [[2.0, FIN + 62], [1.3, FIN + 46], [0.7, FIN + 30]]) {
+    for (const [w, end] of [[2.6, L2 - 2], [1.7, L2 - 12], [0.9, L2 - 22]]) {
       for (let u = Math.max(4, Math.ceil(U0)); u < Math.min(end, U1); u++) { const t = Math.min(1, (u - 4) / 20, (end - u) / 20), s = lineAt(u), ww = w * t; strip('dark', u, u + 1, s - ww, s + ww, 0, 0.026); }
     }
-    for (const [u0, , out] of TIGHT) { const n = 2 + Math.floor(rnd() * 2); for (let k = 0; k < n; k++) { const a = u0 - 17 + (rnd() - 0.5) * 12, len = 8 + rnd() * 9, s = lineAt(a) + (rnd() - 0.5) * 2; for (const o of [-0.8, 0.8]) strip('dark', a, a + len, s + o - 0.12, s + o + 0.12, 0, 0.028); } }
-    for (let u = 20; u < L2 - 10; u += 34 + rnd() * 24) strip('dark', u, u + 0.12, -HW + 0.2, HW - 0.2, 0, 0.027);   // transverse joints
+    for (const [u0, , out] of TIGHT) { const n = 2 + Math.floor(rnd() * 2); for (let k = 0; k < n; k++) { const a = u0 - 12 + (rnd() - 0.5) * 12, len = 8 + rnd() * 9, s = lineAt(a) + (rnd() - 0.5) * 2; for (const o of [-0.8, 0.8]) strip('dark', a, a + len, s + o - 0.12, s + o + 0.12, 0, 0.028); } }
+    for (let u = 20; u < L2 - 10; u += 34 + rnd() * 24) strip('dark', u, u + 0.12, 0.2 - wAt(u), wAt(u) - 0.2, 0, 0.027);   // transverse joints
     for (let u = 6; u < L2 - 10; u++) if ((u >> 3) % 3 !== 2) strip('dark', u, u + 1, -0.05, 0.05, 0, 0.027);    // longitudinal joint
-    for (let k = 0; k < 18; k++) { const u = 30 + rnd() * (L2 - 80), s = (rnd() - 0.5) * 7, len = 2.5 + rnd() * 6, w = 0.8 + rnd() * 1.5; strip('dark', u, u + len, s - w, s + w, 0, 0.027); }
-    /* kerbs, edge lines, karusel slabs, checkers, grid boxes and numbers, markings */
-    for (let u = Math.max(Math.ceil(U0), 0); u < L2 - 16; u++) for (const sg of [-1, 1]) {
+    for (let k = 0; k < 12; k++) { const u = 30 + rnd() * (L2 - 80), s = (rnd() - 0.5) * 13, len = 2.5 + rnd() * 6, w = 0.8 + rnd() * 1.5; strip('dark', u, u + len, s - w, s + w, 0, 0.027); }
+    /* kerbs, edge lines, checkers, grid boxes and numbers, markings */
+    for (let u = 24; u < L2 - 20.5; u++) for (const sg of [-1, 1]) {
       paint(u, u + 1, sg * (HW - 0.8), sg * HW, Math.floor((u + 400) / 2) % 2 ? 0xd9342b : 0xf5f5f0, 0.035);
       paint(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);
     }
-    for (let u = KAR.u0 + 3; u < KAR.u1 - 3; u++) { const k = Math.floor(u / 2.4) % 2; paint(u, u + 0.94, -HW + 1.25, -HW + 4.1, k ? 0xcfcbc0 : 0xbfbbb0, 0.03); paint(u + 0.94, u + 1, -HW + 1.25, -HW + 4.1, 0x8e8b84, 0.03); }
-    const checker = u => { for (let j = 0; j < 2; j++) for (let i = 0; i < 20; i++) paint(u + j * 0.5, u + j * 0.5 + 0.5, -5 + i * 0.5, -4.5 + i * 0.5, (i + j) % 2 ? 0xf5f5f0 : 0x24262a, 0.04); };
-    checker(Math.max(U0, -0.5)); checker(FIN - 0.5);
-    paint(GRID + 3.0, GRID + 3.3, -5, 5, 0xf5f5f0);
-    const SLOTS = [[294, -2.6], [294, 2.6], [285, -2.6], [285, 2.6], [276, -2.6], [276, 2.6]];
+    const checker = u => { for (let j = 0; j < 2; j++) for (let i = 0; i < 36; i++) paint(u + j * 0.5, u + j * 0.5 + 0.5, -9 + i * 0.5, -8.5 + i * 0.5, (i + j) % 2 ? 0xf5f5f0 : 0x24262a, 0.04); };
+    checker(LINE - 0.5); checker(FIN - 0.5);
+    paint(MID - 0.15, MID + 0.15, -9, 9, 0xf5f5f0);
+    const SLOTS = [[25, -3.2], [25, 3.2], [17, -3.2], [17, 3.2], [9, -3.2], [9, 3.2]];
     SLOTS.forEach(([u, s], i) => {
       paint(u + 2.6, u + 2.75, s - 1.25, s + 1.25, 0xf5f5f0); paint(u - 0.2, u + 2.6, s - 1.25, s - 1.1, 0xf5f5f0); paint(u - 0.2, u + 2.6, s + 1.1, s + 1.25, 0xf5f5f0);
       digit(u + 1.2, s + Math.sign(s) * 1.78, 1.15, i + 1);
     });
-    for (const d of [100, 200, 300, 400]) { const u = GRID + 3 + d; for (let k = 0; k < d / 100; k++) paint(u + k * 0.7, u + k * 0.7 + 0.35, -HW + 1.3, -HW + 2.5, 0xf2f2ec); }
-    paint(L2 - 3.4, L2 - 2.8, -5.4, 5.4, 0xf5f5f0);
-    for (let u = L2 - 16; u < Math.min(L2, U1); u++) for (const sg of [-1, 1]) paint(u, u + 1, sg * (HW - 1.1), sg * (HW - 0.95), 0xf2f2ec);
-    for (let u = FIN + 14; u < L2 - 8; u += 6) paint(u, u + 3, -0.08, 0.08, 0xf2f2ec);
-    for (const u of [1.6, L - 1.6, FIN + 1.6]) { paint(u - 0.3, u + 0.3, -HW + 0.3, HW - 0.3, 0x3a3d42, 0.03); pb('solid', u, F(u, HW + 2.5), 0, 0.45, 0, 0.5, 0.9, 0.45, 0x9aa0a6); }   // timing loops and cabinets
+    for (const d of [100, 200, 300]) { const u = LINE + d; for (let k = 0; k < d / 100; k++) paint(u + k * 0.7, u + k * 0.7 + 0.35, -HW + 1.3, -HW + 2.5, 0xf2f2ec); }
+    paint(L2 - 3.4, L2 - 2.8, -8.2, 8.2, 0xf5f5f0);
+    for (const [e0, e1] of [[Math.max(U0, 0), 24], [L2 - 20.5, Math.min(L2, U1)]]) for (let u = e0; u < e1; u++) for (const sg of [-1, 1]) paint(u, Math.min(u + 1, e1), sg * (wAt(u) - 0.55), sg * (wAt(u) - 0.4), 0xf2f2ec);
+    for (let u = FIN + 6; u < L2 - 6; u += 6) paint(u, u + 3, -0.08, 0.08, 0xf2f2ec);
+    for (const u of LOOPS) { paint(u - 0.3, u + 0.3, -HW + 0.3, HW - 0.3, 0x3a3d42, 0.03); pb('solid', u, F(u, HW + 2.5), 0, 0.45, 0, 0.5, 0.9, 0.45, 0x9aa0a6); }   // timing loops and cabinets
     // 7-segment numbers painted on the asphalt (grid slots), length along the lap
     function digit(u, s, len, n) {
       const SEGS = { 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc' }, w = len * 0.55, t = len * 0.12, on = SEGS[n] || '';
@@ -309,7 +274,7 @@
     /* run-off: blue paint with white stripes, green paint, grates, gravel traps */
     for (const [u0, u1, sg] of BLUE) for (let u = u0; u < u1; u++) { paint(u, u + 1, sg * HW, sg * (HW + 0.9), Math.floor(u / 3) % 2 ? 0x2f6fc4 : 0x3b82d6, 0.025); if (u % 6 === 0) paint(u, u + 0.5, sg * (HW + 0.02), sg * (HW + 0.9), 0xeceee8, 0.03); }
     const grate = (u, sg) => { paint(u, u + 0.9, sg * (HW + 0.05), sg * (HW + 0.5), 0x4a4f55, 0.02); for (let k = 0; k < 4; k++) paint(u + 0.1 + k * 0.2, u + 0.18 + k * 0.2, sg * (HW + 0.1), sg * (HW + 0.45), 0x24262a, 0.03); };
-    for (const [u0, u1, sg] of [[133, 159, 1], [165, 179, -1], [185, 217, 1], [225, 255, -1], [262, 292, 1]]) for (let u = u0; u < u1; u += 13) grate(u, sg);
+    for (const [u0, u1, sg] of [[46, 102, 1], [112, 146, -1], [150, 256, 1]]) for (let u = u0; u < u1; u += 13) grate(u, sg);
     for (const [u0, u1, sg] of GREEN) { for (let u = u0; u < u1; u++) { paint(u, u + 1, sg * HW, sg * (HW + 0.9), Math.floor(u / 3) % 2 ? 0x3f9a4a : 0x4aa856, 0.025); if (u % 6 === 0) paint(u, u + 0.5, sg * (HW + 0.02), sg * (HW + 0.9), 0xeceee8, 0.03); } for (let u = u0 + 5; u < u1; u += 14) grate(u, -sg); }
     for (const gv of GRAV) { const [u0, u1, sg] = gv; for (let u = u0; u < u1; u++) { paint(u, u + 1, sg * HW, sg * (HW + 0.9), Math.floor(u / 3) % 2 ? 0x3f9a4a : 0x4aa856, 0.025); strip('gravel', u, u + 1, sg * (HW + 0.9), sg * (HW + gravW(gv, u + 0.5)), (u % 2) ? 0xcfbe94 : 0xc4b186, 0.03, 4); } }
     /* safety: armco, tyres, tyre walls, catch fences, plastic blocks, coloured panels */
@@ -329,12 +294,9 @@
     for (const [u0, u1, s] of PANELS) { let i = 0; for (let u = u0; u < u1; u += stepAt(u, s, 3.1)) { const M = F(u, s); pb('solid', u, M, 0, 0.72, 0, 2.95, 0.9, 0.05, PAN[i++ % PAN.length]); for (const x of [-1.2, 1.2]) pb('solid', u, M, x, 0.55, Math.sign(s) * 0.06, 0.07, 1.1, 0.07, 0x8a9096); } }
     // apex kerbs (concrete sausages) inside the tight corners
     for (const [u0, u1, out] of TIGHT) { const um = (u0 + u1) / 2; for (const k of [-1, 1]) pb('solid', um, F(um + k * 1.35, -out * (HW + 0.74)), 0, 0.075, 0, 2.0, 0.15, 0.3, 0xd8d5cb); }
-    /* service road with a barrier, cones */
-    strip('paint', SERVICE.u0, SERVICE.u1, -HW, SERVICE.s, 0x8b9098, 0.022);
-    for (const ue of [SERVICE.u0, SERVICE.u1 - 0.15]) paint(ue, ue + 0.15, -HW - 0.9, SERVICE.s, 0xf2f2ec, 0.03);
-    { const M = F(564.5, -(HW + 2.7)); for (let k = 0; k < 6; k++) pb('solid', 564.5, M, -1.5 + 0.5 * k + 0.25, 0.95, 0, 0.5, 0.12, 0.08, k % 2 ? 0xf5f5f0 : 0xd9342b); for (const x of [-1.7, 1.7]) pb('solid', 564.5, M, x, 0.5, 0, 0.1, 1.0, 0.1, 0x8a9096); }
+    /* cones */
     const cone = (u, s) => { const M = F(u, s); pb('solid', u, M, 0, 0.02, 0, 0.42, 0.04, 0.42, 0x2c2f33); pc('solid', u, M, 0, 0.04, 0, 0.13, 0.6, 0xf36a1c, 6); pc('solid', u, M, 0, 0.32, 0, 0.11, 0.1, 0xf5f5f0, 6, false); };
-    for (const [u, s] of [[561.2, -(HW + 0.9)], [567.8, -(HW + 0.9)], [296.5, HW + 1.3]]) cone(u, s);
+    for (const [u, s] of [[3, -(HW + 1.3)], [34.5, -(HW + 1.5)], [LINE + 1, HW + 1.5]]) cone(u, s);
     /* marshal huts */
     for (const [u, s] of HUTS) {
       const M = F(u, s), tz = -Math.sign(s), W = 2.6, Dp = 2.0, k = (...a) => pb('solid', u, M, ...a);
@@ -349,7 +311,7 @@
       pc('solid', u, M, W / 2 - 0.35, 0.12, tz * (Dp / 2 + 0.28), 0.09, 0.5, 0xd9342b, 6);
       k(0, 1.55, -tz * (Dp / 2 - 0.14), 0.04, 1.5, 0.04, 0xcdb48a); k(0.2, 2.08, -tz * (Dp / 2 - 0.14), 0.38, 0.3, 0.02, 0x35a0ff);
     }
-    /* the small grandstand (inside of the corner by the grid) with very few spectators */
+    /* the small grandstand (outside of the second corner) with very few spectators */
     {
       const { u: uS, s: sS, len: Ls, z0, rows } = STAND, M = F(uS, sS), SCOL = [0x2f8fd8, 0xf2c230, 0x2f8fd8, 0xf2c230], k = (...a) => pb('solid', uS, M, ...a);
       for (let i = 0; i < rows; i++) {
@@ -361,7 +323,7 @@
       for (let x = -Ls / 2; x <= Ls / 2 + 0.01; x += 2) k(x, 0.55, z0 - 0.12, 0.06, 1.1, 0.06, 0x8a9096); for (const y of [0.6, 1.08]) k(0, y, z0 - 0.12, Ls, 0.05, 0.05, 0xaeb4bb);
       for (const [x, i, col] of [[-4.6, 1, 0xf5f5f0], [-3.9, 1, 0x7fb3e0], [2.4, 3, 0xf2c230], [5.8, 2, 0xe8a0a0]]) { const h = 0.45 * (i + 1), z = z0 + 0.4 + i * 0.8; k(x, h + 0.45, z + 0.05, 0.42, 0.6, 0.3, col); k(x, h + 0.9, z + 0.05, 0.22, 0.24, 0.22, 0xe0b48f); }
     }
-    /* pits: five nameless bays with an apron, on the outside of the corner before the grid */
+    /* pits: five nameless bays with an apron, beside the starting grid */
     {
       const bw = (PITS.u1 - PITS.u0) / PITS.bays;
       strip('paint', PITS.u0 - 6, PITS.u1 + 2, -(HW + 1.15), -PITS.s1, 0x8d9299, 0.02);
@@ -391,24 +353,23 @@
       k(0, H + 1.45, tz * 0.3, 0.5, 0.32, 0.3, 0x4a4f55); k(0, H + 1.45, tz * 0.5, 0.16, 0.16, 0.2, 0x2c2f33); k(0, H + 0.95, tz * 0.3, 0.05, 0.9, 0.05, 0x6b7077);
       for (const z of [-0.6, 0.6]) k(1.6, 0.3, z, 1.0, 0.6, 0.55, 0xd9c27a);   // straw bales
     }
-    /* gantries: start/finish (u 0), lights before the race grid, finish of the race (no text: chequered ends, red bars) */
+    /* gantries: lights over the start line and half-way, the finish line (no text: chequered ends, red bars) */
     for (const [u, lights, face] of GANTRY) {
       if (u < U0 - 1) continue;
-      const hgt = 6.4, y0 = Math.max(gy(u, 0), gy(u, -HW), gy(u, HW)), TW = 2 * HW, M = F(u, 0), k = (...q) => pb('solid', u, M, ...q);
-      const dyM = y0 - gy(u, 0);
+      const hgt = 6.4, TW = 2 * HW, M = F(u, 0), k = (...q) => pb('solid', u, M, ...q);
       for (const sg of [-1, 1]) {
-        const ps = sg * (HW + 1.3), Mp = F(u, ps), bh = y0 - gy(u, ps);
+        const ps = sg * (HW + 1.3), Mp = F(u, ps);
         pb('solid', u, Mp, 0, 0.08, 0, 0.9, 0.16, 0.9, 0x9aa0a6);
-        const n = 7, hh = (hgt + bh) / n; for (let i = 0; i < n; i++) pb('solid', u, Mp, 0, 0.16 + hh * (i + 0.5), 0, 0.42, hh, 0.42, i % 2 ? 0xf5f5f0 : 0xd9342b);
+        const n = 7, hh = hgt / n; for (let i = 0; i < n; i++) pb('solid', u, Mp, 0, 0.16 + hh * (i + 0.5), 0, 0.42, hh, 0.42, i % 2 ? 0xf5f5f0 : 0xd9342b);
       }
-      k(0, dyM + hgt + 0.6, 0, 0.5, 1.25, TW + 3.4, 0xe9ecef); k(0, dyM + hgt + 1.28, 0, 0.62, 0.1, TW + 3.6, 0xd9342b);
+      k(0, hgt + 0.6, 0, 0.5, 1.25, TW + 3.4, 0xe9ecef); k(0, hgt + 1.28, 0, 0.62, 0.1, TW + 3.6, 0xd9342b);
       for (const sf of [-1, 1]) {   // both faces: chequered ends and a red band, no lettering
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (const e of [-1, 1]) k(sf * 0.26, dyM + hgt + 0.32 + j * 0.56, e * (TW / 2 + 0.2 + i * 0.4), 0.02, 0.56, 0.4, (i + j) % 2 ? 0xf5f5f0 : 0x24262a);
-        k(sf * 0.26, dyM + hgt + 0.6, 0, 0.02, 0.22, TW - 1.4, 0xd9342b);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (const e of [-1, 1]) k(sf * 0.26, hgt + 0.32 + j * 0.56, e * (TW / 2 + 0.2 + i * 0.4), 0.02, 0.56, 0.4, (i + j) % 2 ? 0xf5f5f0 : 0x24262a);
+        k(sf * 0.26, hgt + 0.6, 0, 0.02, 0.22, TW - 1.4, 0xd9342b);
       }
       if (lights) {
-        k(0.3 * face, dyM + hgt - 1.15 + 0.55, 0, 0.34, 1.1, 7.4, 0x3a3f46);
-        for (let i = 0; i < 5; i++) { const lz = (i - 2) * 1.35; pb('lamp', u, M, 0.52 * face, dyM + hgt - 0.05, lz, 0.1, 0.62, 0.62, 0x4a1512); }
+        k(0.3 * face, hgt - 1.15 + 0.55, 0, 0.34, 1.1, 7.4, 0x3a3f46);
+        for (let i = 0; i < 5; i++) { const lz = (i - 2) * 1.35; pb('lamp', u, M, 0.52 * face, hgt - 0.05, lz, 0.1, 0.62, 0.62, 0x4a1512); }
       }
     }
     /* corner and distance boards (numbers only, 7 segments) */
@@ -463,24 +424,17 @@
     world(root, tex, api, ctx) { const T = (api && api.T) || (ctx && ctx.track); if (!T || !T.px || !g.THREE) return; cur = chain(T); return build(root, tex || {}, T); },
     ground(x, z) {
       const c = cur; if (!c || inPlate(c, x, z)) return null;
-      let h = null;
-      for (const b of near(c, x, z)) { if (!valid(c, b)) continue; const a = Math.abs(b.s); if (a >= toeAt(b.u, b.s < 0 ? -1 : 1)) continue; const y = gy(b.u, b.s); if (h == null || y > h) h = y; }
-      return h;
-    },
-    bank(x, z, out) {
-      const c = cur; if (!c || inPlate(c, x, z)) return false;
-      let best = null; for (const b of near(c, x, z)) if (valid(c, b) && Math.abs(b.s) <= HW && (!best || b.d < best.d)) best = b;
-      if (!best) return false;
-      const bb = bankAt(best.u), sg = bb < 0 ? -1 : 1; out.sl = Math.abs(Math.tan(bb)); out.nx = -best.sn * sg; out.nz = best.cs * sg; return true;
+      for (const b of near(c, x, z)) if (valid(c, b) && Math.abs(b.s) < TOE) return 0;
+      return null;
     },
     surf(x, z) {
       const c = cur; if (!c || inPlate(c, x, z)) return -1;
       let best = null; for (const b of near(c, x, z)) if (valid(c, b) && (!best || Math.abs(b.s) < Math.abs(best.s))) best = b;
-      if (!best || Math.abs(best.s) > toeAt(best.u, best.s < 0 ? -1 : 1) + 25) return -1;
+      if (!best || Math.abs(best.s) > TOE + 25) return -1;
       return surfAt(best.u, best.s);
     },
   };
-  const api = { del, chain, gy, bankAt, hAt, near, posAt, surfAt, bodiesFor, toeAt, groups: () => built, consts: { HW, L, L2, GRID, FIN, KAR, S0, PITS, STAND, CN } };
+  const api = { del, chain, near, posAt, surfAt, wAt, bodiesFor, groups: () => built, consts: { HW, L2, LINE, MID, FIN, S0, PITS, STAND, CN } };
   g.SolaSteza = api;
   if (g.Sola && typeof g.Sola.add === 'function') g.Sola.add(del);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

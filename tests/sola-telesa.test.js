@@ -91,7 +91,7 @@ const SPEEDS = [10, 30, 60, 100], RAD = Math.PI / 180;
 const ANG = [['head on', 0], ['45°', 45], ['glancing', 80]];   // (from the wall's normal)
 
 const race = drive('kaze', 0), T = race.track, P = race.player, out = [0, 0, 0];
-const F = T.free, X0 = Math.round((F[0] + F[1]) / 2), Z0 = Math.round((F[2] + F[3]) / 2);   // (the middle of the world: the scenes stand here; nobody else drives in this race)
+const F = T.free, X0 = 150, Z0 = -30;   // (inside the circuit's long bend, far from the end of the path, where a drive would be over: the scenes stand here; nobody else drives in this race)
 check('the drive: a free map, Sola\'s wall, the car of the test racing', Array.isArray(F) && typeof T.wall2 === 'function' && race.state === 'racing' && race.cars.length === 1, JSON.stringify(F));
 
 // 1. the bodies of the parts are taken over; the questions

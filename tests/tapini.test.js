@@ -66,8 +66,8 @@ check('track: no fall off the edge anywhere (no def.drops, no drop point: the gr
   }
   for (const phys of ['cs', 'nova']) {
     const L = off(phys, 80, -1, 60), R = off(phys, 700, 1, 60);
-    check(`no barrier (${phys}): on the left the hill stops the tanker past the old line, it is not put back`, L.hit > 3 && L.far > 7 && L.far < 11 && !L.n && !L.fall, `${L.far.toFixed(1)} m from the middle, blow ${L.hit.toFixed(1)} m/s`);
-    check(`no barrier (${phys}): on the right nothing holds it, more than 6 m past the edge it is put back on the road, no fall`, R.n >= 1 && !R.hit && R.far > T.w + 6 && R.far < T.w + 11 && R.back < T.w && !R.fall, `${R.far.toFixed(1)} m from the middle, put back ${R.n}x to ${R.back.toFixed(1)} m`);
+    check(`no barrier (${phys}): on the left the hill stops the tanker past the old line; put back, it is on the road`, L.hit > 3 && L.far > 7 && L.far < T.w + 5 && (!L.n || L.back < T.w) && !L.fall, `${L.far.toFixed(1)} m from the middle, blow ${L.hit.toFixed(1)} m/s`);
+    check(`no barrier (${phys}): on the right nothing holds it, more than 4 m past the edge it is put back on the road at once, no fall`, R.n >= 1 && !R.hit && R.far > T.w + 4 && R.far < T.w + 5 && R.back < T.w && !R.fall, `${R.far.toFixed(1)} m from the middle, put back ${R.n}x to ${R.back.toFixed(1)} m`);
   }
 }
 

@@ -44,13 +44,19 @@ try {
     o.cars = R.cars.length;
     set('dmgDet', 0); o.pre0 = meas(); o.i0 = info(); set('dmgDet', 1); o.pre1 = meas(); o.i1 = info();
     { set('dmgDet', 0); fr(3); const q = rv[19]; const lc = []; for (const am of [0.06, 0.08, 0.1]) { Core.applyDamage(q, am, q.m.len / 2, 0); fr(3); const V = Render.viewOf(q); lc.push([am, q.cd.map(x => +x.toFixed(3)), V.lCr && V.lCr.slice(), V.lightBroken.slice()]); } o.lc = lc; set('dmgDet', 1); fr(3); }
+    // (nothing left of the 30 steps may call Math.random while it is counted: the exhaust's pops started before the cars were stopped go on for up to 0.7 s
+    // of frames, so they burn out first; a car's last slip stays with it (no sim step takes it back), so with any speed left it would smoke its tyres)
+    const sc = Render.flagInfo().scCar; for (const c of sc ? R.cars.concat(sc) : R.cars) { c.vx = c.vz = c.latR = c.spin = c.slipF = c.slipR = c.inThr = c.inHand = c.shiftT = 0; c.lock = false; }
+    fr(50);
     let rc = 0; const MR = Math.random, rcS = {}; Math.random = function () { rc++; if (rc <= 400) { const k = (new Error().stack || '').split('\n').slice(2, 4).map(l => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '')).join(' < '); rcS[k] = (rcS[k] || 0) + 1; } return MR(); };
     const H = [[0.15, 1, 0], [0.12, -1, 0.5], [0.12, 0.5, 1], [0.12, -0.5, -1], [0.15, 1, -0.6], [0.1, -1, -0.4]];
     const knocked = rv.slice(0, 19);
     for (const c of knocked) for (const h of H) Core.applyDamage(c, h[0], h[1] * c.m.len / 2, h[2] * c.m.wid / 2);
     fr(40); o.rcKnock = rc; o.rcS = rcS; Math.random = MR;
+    // (the broken panes are drawn a few cars at a time, for more than 40 frames after the blows and again after a rebuild: measured once all are)
+    fr(160);
     o.post1 = meas(); o.ip1 = info(); o.dmg = +(knocked.reduce((s, c) => s + c.dmg, 0) / knocked.length).toFixed(2);
-    set('dmgDet', 0); o.post0 = meas(); set('dmgDet', 1); fr(40); o.post1b = meas();
+    set('dmgDet', 0); o.post0 = meas(); set('dmgDet', 1); fr(200); o.post1b = meas();
     // player's dents across a rebuild
     for (const h of H) Core.applyDamage(P, h[0], h[1] * P.m.len / 2, h[2] * P.m.wid / 2); fr(5);
     const cl = () => JSON.stringify(Render.crashInfo().cars.find(q => q.player).cl);

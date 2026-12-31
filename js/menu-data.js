@@ -358,7 +358,7 @@ window.MENU = {
    "finish": "Mã Pí Lèng",
    "alt": [
     1184,
-    1245
+    1105
    ]
   },
   "montreal": {
@@ -516,15 +516,15 @@ window.MENU = {
    "finish": "Savusavu",
    "alt": [
     5,
-    12
+    1
    ]
   },
   "ujarras": {
    "start": "Ujarrás",
    "finish": "Orosi Valley",
    "alt": [
-    1215,
-    1255
+    1026,
+    1314
    ]
   },
   "vaoala": {
@@ -709,6 +709,16 @@ window.MENU.ncorners = {"pikes":36,"nring":48,"spa":13,"rbring":8,"caracoles":32
 // chosen: the cups, the career and the race go by the track's own flags
 window.MENU.ohranjene = ["suzuka","rio","dades","hafit","kudowa","sogeri","ouninpohja","vrsic"];
 window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test ? 'test' : d.pending ? 'pending' : '';
+// the two editions (the user, #2406, point E): the free one has only these tracks (the first a new player's), the full one all; the button in the
+// main menu's top right corner changes it (js/menu.js), kept on the device, full until the game is out. Not a 'tdgp-' key: a copy of the saved
+// game put back (js/shramba.js) does not change the edition
+window.MENU.PROSTE = ['chapman', 'monaco', 'pikes', 'zurich', 'koror', 'tapini', 'spa', 'mapileng'];
+window.MENU.RAZ_KEY = 'rra-razlicica';
+window.MENU.razlicica = () => { try { return localStorage.getItem(MENU.RAZ_KEY) === 'free' ? 'free' : 'full'; } catch (_) { return 'full'; } };
+window.MENU.vRazlicici = (d, r) => (r || MENU.razlicica()) !== 'free' || MENU.PROSTE.includes(d.variantOf || d.id);
+// a track the open edition only shows (the user, 31. 12. 2026: the free one's menu has every track, with its pictures and flyover; those
+// outside its own are locked, not driven); the school's own drive (hidden) is not one
+window.MENU.zaklenjena = (d) => !!d && !d.hidden && !MENU.vRazlicici(d);
 // the menu's picture of a track (its model; wet: in the rain); a track without one (Vršič, frozen before the models were drawn): its
 // isle seen from above, on the same clear ground
 window.MENU.brezModela = ["vrsic"];

@@ -257,7 +257,7 @@
     };
     if (B) { B.mehka = krpa; B.snop = snop; }
     return { scen: { __proto__: scen, get }, konec() {
-      if (B) B.mehka = B.snop = null;
+      if (B) B.mehka = null, B.snop = null;
       for (const g of [...kup.keys()]) izlij(g);
       this.st = st;
       if (!map.size) return;

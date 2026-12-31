@@ -4,6 +4,7 @@
 //   node tests/browser/menu-3.test.mjs
 import { openGame } from './lib.mjs';
 import { menuTest } from './menu-lib.mjs';
+import { tapsAgain } from './dotik.mjs';
 
 await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, click, done, shown, toMode, real, raceOn, pageState, KF, zem, EARTH, hit, clean, wrap }) => {
   // 6. the layouts: upright (360 x 640 and 412 x 915), on its side (915 x 412 and 640 x 360): the menu, the track step, the quick list, the Earth
@@ -151,35 +152,30 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.waitForFunction(() => !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb'), null, { timeout: 10000 });
     // the Earth (sklop 9): the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the
-    // screen, none over another or the title, the column upright at the right, lying at the left; a country's card (Japan) upright from the
-    // bottom the screen's width, lying at the right the screen's height (the title left of it); a track's card (Hakone): Select and Race!
-    // in sight without scrolling; the names over no button, no card and no other
+    // screen, none over another or the title, the column at the left; at the top right the four kinds of tracks; a country chosen (Japan): no card, only its
+    // places named; one tap on a place (Hakone): the track step on it; the names over no button and no other
     await page.click('.thead .globe');
     const zOpen = await zem(page, 1).then(() => null).catch(async () => page.evaluate(() => { const R = MenuZemlja._R(); return { open: MenuZemlja.isOpen(), depth: MenuZemlja.depth(), quick: MenuIzbor.isOpen(), hist: history.state && history.state.nazaj, R: R && { n: R.n, moving: R.moving, d: R.d, off: R.off, offT: R.offT, nt: R.nt } }; }));
     if (zOpen) T.check(`${w}x${h}: the Earth opens from the head's globe and comes to rest`, false, JSON.stringify(zOpen) + ' ' + real(errors).join(' | '));   // (what was there, not a hang of the whole test)
     else {
       const ZB = `const z = root.querySelector(".zem"), rc = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, q = (s) => rc(z.querySelector(s));
-        const k = z.querySelector(".zem-card.on"), body = k && k.querySelector(".izb-body");
-        return { side: z.classList.contains("side"), back: q(".zem-back"), col: [...z.querySelectorAll(".zem-zoom")].map(rc), tb: q(".zem-title b"), ts: q(".zem-title small"), cv: q("canvas"),
-          x: k && rc(k.querySelector(".izb-head [data-x]")), bk: k && rc(k.querySelector(".izb-head [data-back]")), btns: k ? [...k.querySelectorAll(".izb-btns button")].map(rc) : [], body: body && rc(body), W: innerWidth, H: innerHeight };`;
+        return { side: z.classList.contains("side"), back: q(".zem-back"), col: [...z.querySelectorAll(".zem-zoom")].map(rc), kinds: [...z.querySelectorAll(".zem-kind")].map(rc), tb: q(".zem-title b"), ts: q(".zem-title small"), cv: q("canvas"), hint: z.querySelector(".zem-hint.gone") ? null : q(".zem-hint"),
+          W: innerWidth, H: innerHeight };`;
       const y1 = await ev(page, EARTH), u1 = await ev(page, ZB);
-      const big = (r) => !!r && r[2] - r[0] >= 43.5 && r[3] - r[1] >= 43.5, scr = (r) => !!r && r[0] >= -0.5 && r[1] >= -0.5 && r[2] <= u1.W + 0.5 && r[3] <= u1.H + 0.5, sqs = [u1.back].concat(u1.col);
-      T.check(`${w}x${h}: the Earth over the whole screen; the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the screen, none over another or the title, the column at the ${side ? 'left' : 'right'}; the title inside the screen; the names over no button and no other`,
-        u1.side === side && u1.cv[0] <= 0.5 && u1.cv[1] <= 0.5 && u1.cv[2] >= u1.W - 0.5 && u1.cv[3] >= u1.H - 0.5 && u1.col.length === 4 && sqs.every(r => big(r) && scr(r)) && sqs.every((a, i) => sqs.every((b, j) => i === j || !hit(a, b))) &&
-        u1.col.every(r => r[1] >= u1.back[3] && (side ? r[2] < u1.W / 2 : r[0] > u1.W / 2)) && scr(u1.tb) && scr(u1.ts) && sqs.every(r => !hit(r, u1.tb) && !hit(r, u1.ts)) && y1.names.length >= 1 && clean(y1),
+      const big = (r) => !!r && r[2] - r[0] >= 43.5 && r[3] - r[1] >= 43.5, scr = (r) => !!r && r[0] >= -0.5 && r[1] >= -0.5 && r[2] <= u1.W + 0.5 && r[3] <= u1.H + 0.5, sqs = [u1.back].concat(u1.col, u1.kinds);
+      T.check(`${w}x${h}: the Earth over the whole screen; the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the screen, none over another or the title, the column at the left, the four kinds of tracks one under another at the right; the title inside the screen; the names over no button and no other, none under the hint`,
+        !!u1.hint && y1.names.every(n => !hit(n.r, u1.hint)) && u1.side === side && u1.cv[0] <= 0.5 && u1.cv[1] <= 0.5 && u1.cv[2] >= u1.W - 0.5 && u1.cv[3] >= u1.H - 0.5 && u1.col.length === 4 && u1.kinds.length === 4 && u1.kinds.every((k, i) => k[0] > u1.W - 90 && (!i || k[1] >= u1.kinds[i - 1][3])) && sqs.every(r => big(r) && scr(r)) && sqs.every((a, i) => sqs.every((b, j) => i === j || !hit(a, b))) &&
+        u1.col.every(r => r[1] >= u1.back[3] && r[2] < u1.W / 2) && scr(u1.tb) && scr(u1.ts) && sqs.every(r => !hit(r, u1.tb) && !hit(r, u1.ts)) && y1.names.length >= 1 && clean(y1),
         JSON.stringify({ u1, names: y1.names.map(n => n.c) }));
       await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
       const y2 = await ev(page, EARTH), u2 = await ev(page, ZB);
-      // (a track's card, its picture beside its shape, up to 510 px high upright: the user, 12. 11. 2026)
-      const cardAt = (c, mh = 460) => side ? Math.abs(c[2] - u2.W) < 1 && Math.abs(c[1]) < 1 && Math.abs(c[3] - u2.H) < 1 && Math.abs(c[2] - c[0] - Math.min(412, u2.W * 0.6)) < 2
-        : Math.abs(c[0]) < 1 && Math.abs(c[2] - u2.W) < 1 && Math.abs(c[3] - u2.H) < 1 && c[1] >= Math.max(u2.H - mh, u2.H <= 700 ? 120 : 150) - 0.5;
-      await page.click('.zem-card .izb-t[data-t="hakone"]'); await zem(page, 3);
-      const y3 = await ev(page, EARTH), u3 = await ev(page, ZB);
-      T.check(`${w}x${h}: on the Earth a country's card (Japan) ${side ? 'at the right, the screen\'s height, the title left of it' : 'from the bottom, the screen\'s width'}, its cross 44 px or more, no name over it; a track's card (Hakone): Select and Race! in sight without scrolling, 44 px or more; its back arrow and cross 44 px or more`,
-        !!y2.card && cardAt(y2.card.r) && big(u2.x) && clean(y2) && (!side || (u2.tb[2] <= y2.card.r[0] && u2.ts[2] <= y2.card.r[0])) && !!y3.card && cardAt(y3.card.r, 510) && u3.btns.length === 2 &&
-        u3.btns.every(b => b[1] >= u3.body[1] - 0.5 && b[3] <= u3.body[3] + 0.5 && b[3] <= u3.H + 0.5 && b[3] - b[1] >= 43.5) && big(u3.bk) && big(u3.x) && clean(y3),
-        JSON.stringify({ c2: y2.card && y2.card.r, x2: u2.x, tb: u2.tb, ts: u2.ts, c3: y3.card && y3.card.r, body: u3.body, btns: u3.btns, bk: u3.bk, x3: u3.x }));
-      await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await zem(page, 0);
+      const hk = await ev(page, 'const r = root.querySelector(".zp[data-t=\\"hakone\\"]").getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2];');
+      T.check(`${w}x${h}: on the Earth a country chosen (Japan): no card, the title and the buttons where they were; its places named, all the other names countries, none over a button, a pin or another; Hakone's pin on the screen, not under a button`,
+        y2.R.sel === 'Japan' && !y2.card && JSON.stringify([u2.back, u2.col, u2.tb]) === JSON.stringify([u1.back, u1.col, u1.tb]) && y2.names.some(n => n.t) && y2.names.every(n => n.t ? ['hakone', 'suzuka'].includes(n.t) : n.c && n.c !== 'Japan') && clean(y2) &&
+        hk[0] > 0 && hk[0] < u2.W && hk[1] > 0 && hk[1] < u2.H && y2.ui.every(u => !hit([hk[0] - 7, hk[1] - 7, hk[0] + 7, hk[1] + 7], u)), JSON.stringify({ sel: y2.R.sel, names: y2.names.map(n => n.t || n.c), hk, u2 }));
+      await page.mouse.click(hk[0], hk[1]); await zem(page, 0);
+      const y4 = await ev(page, 'const d = Menu.debug(); return { id: d.list[d.trackIdx], screen: d.screen, izb: MenuIzbor.isOpen(), hist: history.state && history.state.nazaj, covers: Menu.covers(), head: root.querySelector(".where .w2").textContent };');
+      T.check(`${w}x${h}: one tap on the place: the track step on it at once (Hakone)`, y4.id === 'hakone' && y4.screen === 'track' && !y4.izb && !y4.hist && y4.covers && y4.head === 'Hakone', JSON.stringify(y4));
     }
     T.check(`${w}x${h}: no page errors`, !real(errors).length, real(errors).join(' | '));
     await ctx.close();
@@ -404,7 +400,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       T.check(`the yard's car tapped [${w}]: the garage in the page with it (open: car <id>, color <its colour>, drzava <the track's country>; loaded once), its ${w === 'back' ? 'back' : 'Izberi progo'}: the track step again, the same track, on the garage's car, its name on it (the address as it was)`,
         gar && gar.car === car1 && gar.color === car0.hex && (gar.drzava || '') === dz && loads === 1 && g.car === want && g.url === url0 && g.shown === 's-menu' && g.fr === 'off' && back.h1 === was && (back.name || '').includes(wname),
         JSON.stringify({ gar, loads, car0, car1, dz, g, url0, was, back, want, wname }));
-      await page.click('.thead [data-act="back"]');   // (the main menu)
+      await tapsAgain(page); await page.click('.thead [data-act="back"]');   // (the main menu; the garage closed just now: once the game takes taps again)
     }
     T.check('the garage and back: no page errors', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
@@ -525,7 +521,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 's1-krog': 2 }, cilji: {}, prve: [], km: { mali: 37 } } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 'z-krog': 2 }, cilji: {}, prve: [], km: { mali: 37 }, zac: 1 } })));
     await page.reload(); await ready(page);
     await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
     await page.evaluate(() => { window.MenuDolina = undefined; });   // (the path without the valley, e.g. no WebGL)
@@ -571,7 +567,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(300);
     const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card")].map(c => c.dataset.id), go: s.querySelectorAll(".kv-list .kv-card:not(.lkd) [data-act^=kkgo]").length, lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
     const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
-    T.check('CIRCUIT: opened from the map, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
+    T.check('CIRCUIT: opened from the map, a card an event (6 cups, 24 tracks), the locked ones locked', k && k.proge === 24 && k.pokali === 6 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
     const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
     await page.click(`[data-act="kkev:${lk.id}"]`); await page.waitForTimeout(200);
     await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
@@ -602,7 +598,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, zac: 1 } })));
     // (the game's bridge is not on window: caught as the game hands it to Menu.init)
     await page.addInitScript(() => { let M; Object.defineProperty(window, 'Menu', { configurable: true, get: () => M, set(v) { const i = v.init; v.init = (b) => { window.__bridge = b; return i(b); }; M = v; } }); });
     await page.reload(); await ready(page);

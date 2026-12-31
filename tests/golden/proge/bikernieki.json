@@ -154,15 +154,15 @@
  "world": {
   "bikernieki": {
    "meshes": 760,
-   "verts": 979547,
+   "verts": 986177,
    "instances": 17266,
    "props": 62,
    "crowd": 30,
-   "world": "133a77a3",
+   "world": "a23fba65",
    "propsHash": "568e801a",
    "floor": "71243260/7308",
    "groups": {
-    "-:MeshLambertMaterial": "d8d66498",
+    "-:MeshLambertMaterial": "3889f9f7",
     "ograje:MeshLambertMaterial": "205df329",
     "poti:MeshLambertMaterial": "a8c85d34",
     "roadside-asphalt:MeshLambertMaterial": "acbb9533",

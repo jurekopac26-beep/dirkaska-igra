@@ -553,6 +553,7 @@
   outgoingLight /= 1.0 - ${BR_OB} * brE * uCqP.x;
 }
 `;
+  const BR_CM = new WeakMap(), BR_CESTA = { configurable: true, enumerable: true, get() { return BR_CM.get(this); }, set(m) { BR_CM.set(this, m); brLuze(m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   function brLuze(m) {
     const U = m && m.userData.ceU; if (!U || !U.uCeX || m.userData.brLuze) return; m.userData.brLuze = true;
     const prej = m.onBeforeCompile, kljuc = 'brLuze|' + m.customProgramCacheKey();
@@ -582,7 +583,7 @@
     brWays(o, sk.svc || [], 2.5, [0.9, 0.9, 0.92], tex.asphalt, 'buriram service roads', st);
     if (o.vergeAt) brGates(o, API.rbLook.buriram.vrata, st);
     brPesek(o, st); brStebri(o, st); if (o.vergeAt) brObraba(o, st);
-    let cm = out.cestaMat; Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; brLuze(m); } });
+    BR_CM.set(out, out.cestaMat); Object.defineProperty(out, 'cestaMat', BR_CESTA);
     const way = st.way; delete st.way;   // the animals of js/world-zivali.js keep off the service roads (flat on the ground: its cells do not show them)
     out.lifeAvoid = (x, z, r) => { const d2 = (r + 4) * (r + 4); for (let k = 0; k < way.length; k += 2) if ((way[k] - x) ** 2 + (way[k + 1] - z) ** 2 < d2) return true; return false; };
     brWater(o, st);

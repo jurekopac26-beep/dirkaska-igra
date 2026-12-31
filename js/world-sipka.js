@@ -903,6 +903,11 @@
     return { pre, zgradi, reset() { meshi = []; }, zima(out) { const v = out.seasonKey !== 'winter'; for (const q of meshi) q.visible = v; } };
   })();
 
+  // the road and the shadows' plants as they are handed over: accessors that hold nothing of the world (V8 keeps an object's accessors in its shape, and the shape of
+  // `out` with the literal in buildPrelaz, shared by all the tracks: a getter closed over `out` kept the whole old world, 80 MB, through the tracks after it)
+  const CM = new WeakMap(), SM = new WeakMap(), cesta = (m) => VIDEZ.nebo(m, 1.75, 1.5, 1.15);
+  const CESTA = { configurable: true, enumerable: true, get() { return CM.get(this) || null; }, set(m) { CM.set(this, m); cesta(m); cesta(this.asphaltMat); } };
+  const SENCE = { configurable: true, enumerable: true, get() { return SM.get(this) || null; }, set(x) { SM.set(this, x); if (x) VIDEZ.sence(this); } };
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
   LOOK.pre = ({ P, exclPush }) => {
     PP = P; st = { beech: 0, edge: 0, conifer: 0, towers: 0, parks: 0, walls: [] };
@@ -1143,8 +1148,7 @@
     const zMat = VIDEZ.odboj(new THREE.MeshLambertMaterial({ map: zid, vertexColors: true })); for (const b of KAM.values()) { const m = X.addM(b, zMat, true); if (m) VIDEZ.vzorec(m.geometry); }
     // the road takes the sky only over its shared wear (js/world-cesta.js): World.cesta.finish leaves a road with a shader of its own as it is (no cracks, no broken
     // edge, no worn lines), so not here but as finish hands over the worn material (o.cestaMat), before render.js lays its wet road on it; the asphalt it left (side roads) with it
-    let cm = null; const cesta = (m) => VIDEZ.nebo(m, 1.75, 1.5, 1.15);
-    Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; cesta(m); cesta(out.asphaltMat); } });
+    Object.defineProperty(out, 'cestaMat', CESTA);
     VIDEZ.skale(X.matV, out); VIDEZ.nebo(X.matV, 1.8, 1.65, 1.45);   // (the road and what stands by it, in the shade)
     const G = VIDEZ.ground(X); st.grm = VIDEZ.grmicje(X); st.brez = VIDEZ.balvani(X); st.blok = blok; VIDEZ.crowns(X, G.l); trava = VIDEZ.tufts(X, G);
     out.sipka = st;   // (what was planted and built: the tests)
@@ -1162,7 +1166,7 @@
 
   World.ext.sipka = (scene, tex, opts) => {
     const out = API.buildPrelaz(scene, tex, opts, LOOK), F = out.dyn.irFar, G = trava; trava = null;
-    if (API.LOD.tier === 0) { let v = null; Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => v, set(x) { v = x; if (x) VIDEZ.sence(out); } }); }   // (World.finish hands the shadows' plants out only after this file)
+    if (API.LOD.tier === 0) Object.defineProperty(out, 'shadowLo', SENCE);   // (World.finish hands the shadows' plants out only after this file)
     // the seasons of this road's own trees and bushes. Spruces stay green in autumn: render.js's season turns every green leaf yellow and red, here the colours as built come back.
     // Winter paints them all itself: render.js draws the leaves and the bark nearly to white but leaves each plant's own tint, which then alone gives the hue (turquoise crowns,
     // green trunks, pink bushes). Here a dull grey green and a grey bark under a little snow from above, and the tints nearly grey: a plant is lighter or darker, not another colour
