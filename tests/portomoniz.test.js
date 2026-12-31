@@ -159,5 +159,39 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     !['introPassTT', 'goPassTT', 'summitRecord', 'summitEven', 'summit'].some(k => k in cm), Object.keys(cm).join(' '));
 }
 
+// 10. no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Isuna and Killar); what is drawn still holds a car: the guard rails, the houses, the walls and the steep ground (def.rock, tools/portomoniz-ovire.mjs)
+{
+  const orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P, i };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[330, 1], [570, 1], [1020, -1], [1290, 1], [1650, -1], [2670, 1], [3330, -1], [3420, -1], [3720, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [330, 2790].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[240, 1], [1480, 1], [1900, 1], [2520, 1], [3120, 1], [660, -1], [1230, -1], [2370, -1], [2910, -1]].map(([m, sd]) => go(m, sd));
+  check('the guard rails drawn hold a car', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO HIT'}`).join(', '));
+  let nR = 0, badR = 0; for (let i = 0; i < T.N; i++) for (const k of [0, 1]) if ((k ? T.ogr : T.ogl)[i] === 0 && i * T.ds < T.startS + T.raceLen) { nR++; if (!(T.rock[k][i] > 0 && T.rock[k][i] < (k ? T.br : T.bl)[i] + 0.6)) badR++; }
+  check('def.rock runs along every guard rail drawn (js/data/ograje.js; tools/portomoniz-ovire.mjs)', nR > 1500 && !badR, `${nR} samples, ${badR} without it`);
+  const hit = [3894, 3900, 3906, 3912].map(m => {   // the house by the road at 3942 m right (its corner between two rows of def.rock): the car's middle never in it
+    const { r, P } = race(T.startS + m, T.w - 1.5, 0.35, 18), [bx, bz, L, w, a] = T.def.bld.reduce((A, B) => { const i = T.idx(T.startS + 3942), x = T.px[i] + T.nx[i] * 17, z = T.pz[i] + T.nz[i] * 17; return Math.hypot(B[0] - x, B[1] - z) < Math.hypot(A[0] - x, A[1] - z) ? B : A; }), c = Math.cos(a), s = Math.sin(a); let deep = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); const x = P.x - bx, z = P.z - bz; deep = Math.max(deep, Math.min(L / 2 - Math.abs(x * c + z * s), w / 2 - Math.abs(-x * s + z * c))); }
+    Math.random = orig; return deep;
+  });
+  check('the corner of the house at 3942 m right holds a car: its middle stays out of the house', hit.every(d => d < 0), hit.map(d => `${(-d).toFixed(1)} m`).join(', '));
+  const mouths = T.stubs.flatMap(St => [-4, 0, 4].map(o => go(St.s0 - T.startS + o, St.side)));
+  check('no invisible fence across the side roads\' mouths (def.sideLook: only for the look): a car goes in and is put back on the road (a wall only past 10 m: the drawn one 12 m off at 3552 m)', mouths.length === 6 && mouths.every(x => (x.wall ? x.out > 10 : !x.dmg) && x.put === 1 && x.on), mouths.map(x => `${x.m.toFixed(0)}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
