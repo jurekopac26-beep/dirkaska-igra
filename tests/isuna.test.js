@@ -29,6 +29,17 @@ const G = goreTrack('isuna', { km: [3, 4.2], valley: true });
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [600, 2500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[1530, 1], [1625, 1], [1840, 1], [4110, 1], [4120, -1]].map(([m, sd]) => go(m, sd));
   check('what is drawn holds a car: the guard rails on the right, both railings of the bridge', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', '));
+  // the side roads: no invisible limit beside them (over it a car goes on, then it is put back), the rail or gate across the end holds
+  const side = (St, t0, a, v) => { const k = T.stubs.indexOf(St), { r, P } = race(St.s0, 0, 0, 0), p = T.stubPt(k, t0, {}), h = Math.atan2(p.tz, p.tx) + a;
+    P.place(p.x, p.z, h); P.q = T.query(p.x, p.z, T.stubHint(k, t0), P.q); P.y = P.py = T.yAt(P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; let wall = 0, far = 0;
+    for (let n = 0; n < 480 && !P.offN; n++) { Math.random = seeded(100 + n); P.inThr = 0.5; P.inBrk = 0; P.hitWall = 0; const q = P.q;
+      if (a) P.inSteer = 0; else if (q.k === k) { const c = T.stubPt(k, Math.min(St.Lend, q.st + 7), {}), e = Math.atan2(c.z - P.z, c.x - P.x) - P.h; P.inSteer = Math.max(-1, Math.min(1, 3 * Math.atan2(Math.sin(e), Math.cos(e)))); }
+      r.step(DT); if (!P.offN) { wall = Math.max(wall, P.hitWall || 0); if (P.q.k === k) far = Math.max(far, P.q.st); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {}); return { wall, far, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99 }; };
+  const ends = T.stubs.flatMap(St => [6, 15, 25].map(v => side(St, St.L - 22, 0, v)));
+  check('the rail or gate across a side road\'s end holds a car at any speed', ends.length === 12 && ends.every(x => x.wall > 0 && !x.put && x.far < 90), ends.map(x => x.far.toFixed(0)).join(' '));
+  const over = T.stubs.filter(St => St.tF < St.L).flatMap(St => [0.9, -0.9].map(a => side(St, St.tF + 8, a, 12)));
+  check('no invisible fence beside a side road: over its edge a car goes on and is put back on the road', over.length === 4 && over.every(x => !x.wall && x.put === 1 && x.on), over.map(x => `${x.wall ? 'WALL' : 'free'} ${x.put}`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/isuna-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the bridge and the houses (tools/isuna-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
