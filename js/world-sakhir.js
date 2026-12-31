@@ -1076,7 +1076,7 @@
       // without a wall: netS. [from, to (m after the start line), side (1 right)]
       wallS: [[1488, 1634, 1], [1810, 1846, 1], [2122, 2464, 1], [2556, 3266, 1], [3982, 4672, 1], [4886, 4950, 1], [718, 796, -1], [1048, 1344, -1], [1398, 1434, -1], [2038, 2072, -1], [2232, 2418, -1], [2708, 3242, -1], [3446, 3612, -1], [4262, 4732, -1]],
       netS: [[996, 1322, 1]],
-      pitBox: [-210, 180, 1], mow: 0.001, pasGladek: 10, vg: [1.95, 1.36, 2.5],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
+      pitBox: [-210, 180, 1], mow: 0.001, pasGladek: 10, krpaTon: 0.68, vg: [1.95, 1.36, 2.5],   // (the pit garages on the right of the main straight; the verges inside the barriers sand, no mowing stripes)
       woods: SK_WOODS, extra: skExtra, pad: skPad, ground: skGround, stranskaBarva: skStranska, dovoz: SK_SVC, lane: true, fl: { bh: BH }, ck: 2,   // (ck: chunks twice as big: fewer draws where much of the circuit is in view)
       flags: { stand: [{ bh: 0.8, tm: 0.2 }, { bh: 0.7, tm: 0.2, rb: 0.1 }], ga: { bh: 0.8, tm: 0.2 }, camp: { bh: 0.85, tm: 0.15 }, pole: 'bh', podium: 'bh' },
       lotOk: skParcela,   // (no fans' lot across the service roads or against a building)

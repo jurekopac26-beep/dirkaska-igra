@@ -503,7 +503,7 @@
     const hyS = (s) => T.elevAt(wrapS(s)).y;
     const PD = def.pit, PB = def.pitBuilding || [-230, 70];
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
-    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell;   // (wearCell: js/world.js, roadWear)
+    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell; out.krpaTon = LK.krpaTon;   // (wearCell, krpaTon: js/world.js, roadWear)
     // the tyre marks out of the corners (Odločitve, »realizem-gumi«, option 2 since 5. 12.): on by default, ?gumi=0 off, ?gumi=1 the exits alone; off on frozen tracks, on ice and on the 1930s' tracks
     const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '0' ? 0 : g === '1' ? 1 : 2; } catch (_) { return 2; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
@@ -646,7 +646,7 @@
       const uvp = (p) => [p[0] / 8, -p[2] / 8], In = (i) => w + (kb[i] ? T.curbW : 0.05), Out = (i) => Math.max(In(i), lerp(In(i), bar[i] - 0.7, f[i]));
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (f[i] <= 0 && f[j] <= 0) continue;
-        const oi = Out(i), oj = Out(j), a = Pt(i, side * In(i), 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * In(j), 0.028);
+        const q0 = Math.min(In(i), In(j)), oi = Out(i), oj = Out(j), a = Pt(i, side * q0, 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * q0, 0.028);   // (q0: at a kerb's end the asphalt keeps to the white line; slanting out to the kerb's back it left a wedge of sand there)
         rc.get(a[0], a[2]).quadUp(a, b, c, d, LK.roTon ? [ton(i, 0), ton(i, 1), ton(j, 1), ton(j, 0)] : [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
         const g = (k, out) => { const c0 = o[k] + 1.55, h = 0.65 * f[k]; return [Math.min(out, c0 - h), Math.min(out, c0 + h)]; }, [i0, i1] = g(i, oi), [j0, j1] = g(j, oj);
         if (i1 > i0 || j1 > j0) gb.get(a[0], a[2]).quadUp(Pt(i, side * i0, 0.053), Pt(i, side * i1, 0.053), Pt(j, side * j1, 0.053), Pt(j, side * j0, 0.053), [grn, grn, grn, grn]);

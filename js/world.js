@@ -3750,11 +3750,12 @@ const World = (function () {
       if (T._tall && Q.some(q => onTall(q[0]))) return;
       const c = chunk(Q[0][0]), k = Q.map(q => vtx(c, q[0], col, q[1])); face(c, k[0], k[1], k[2]); face(c, k[0], k[2], k[3]); };
     // patches, every 40-100 m, more often in a wheel track than not
+    const KT = o.krpaTon || 1;   // (o.krpaTon: a road darker than the patches' own grey, where even the darker ones read as pale tiles: js/world-rbring.js, LK.krpaTon)
     for (let s = R() * 50; s < len - 6; s += (40 + R() * 60) * sp / Math.sqrt(kw)) {
       const i = at(Math.round(s / ds)); if (deck(i) || bare(s)) continue;
       const li = limAt(i), hl = 0.8 + R() * 1.8, hw = 0.5 + R() * 1.1, lo = clamp((R() < 0.6 ? (T.gl || T.rl)[i] + (R() < 0.5 ? -0.78 : 0.78) : (R() * 2 - 1) * wAt(i)) + (R() - 0.5) * 0.6, -li + hw, li - hw), k = R() < 0.55 ? 0.84 + R() * 0.08 : 1.04 + R() * 0.06;
       const rot = (R() - 0.5) * 0.08; if (bare(s - hl) || bare(s + hl)) continue;
-      decal(s, lo, hl, hw, rot, 0.02, 0.02, 0.48, 0.48, [k, k, k * 1.01, 1]);
+      decal(s, lo, hl, hw, rot, 0.02, 0.02, 0.48, 0.48, [k * KT, k * KT, k * 1.01 * KT, 1]);
     }
     // sealed cracks (the texture's long strips are 8:1): across the road every 25-60 m, along it every 50-110 m, a network of them or one
     // with its branches every 120-260 m
