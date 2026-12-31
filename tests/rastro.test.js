@@ -168,5 +168,33 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('the pointed little bushes stand on the roadside', cones > 1000 && !bad3, `${cones} cones`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar); what is drawn still holds a car: the concrete wall, the bridge's parapets, the guard rails, the houses (def.rock, tools/rastro-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (m, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3); const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, a = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, how far past the barrier's line where something is drawn on it, the hit, put back or not
+    const { r, P } = race(m, side * (T.w - 1.5), side * a, v); let out = -1e9, past = -1e9, wall = 0, fell = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.fall) fell = 1; if (P.offN) break;
+      wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; const q = P.q, sd = q.d > 0 ? 1 : 0; out = Math.max(out, side * q.d - T.w); if ((sd ? T.ogr : T.ogl)[q.i] !== -1) past = Math.max(past, Math.abs(q.d) - (sd ? T.br : T.bl)[q.i]); }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, fell, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const free = [[3000, 1], [3200, 1], [3500, 1], [3600, 1], [3100, -1], [3500, -1], [3600, -1], [3700, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence on the plateau: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3100, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[60, 1], [900, -1], [1525, 1], [1525, -1], [1536, 1], [1536, -1], [2300, 1], [2500, -1], [2740, -1], [3950, 1]].flatMap(([m, sd]) => [[0.35, 18], [0.8, 35], [1.3, 45]].map(([a, v]) => go(m, sd, a, v)));
+  check('what is drawn holds a car, also a fast one square into it: the concrete wall, both parapets of the bridge, the guard rails', held.every(x => x.past < 1) && held.filter(x => x.wall > 0).length > 20, `${held.filter(x => x.wall > 0).length} of ${held.length} hit it, at most ${Math.max(...held.map(x => x.past)).toFixed(1)} m past the line`);
+  const all = []; for (let m = 0; m < 4200; m += 25) for (const sd of [-1, 1]) all.push(go(m, sd, 0.6, 28));
+  check('no car goes over an edge anywhere along the road (that is Killarney\'s alone)', all.concat(free, held).every(x => !x.fell), `${all.length} runs`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/rastro-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the wall, the rails, the bridge and the houses (tools/rastro-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
