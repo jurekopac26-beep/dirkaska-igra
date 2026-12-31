@@ -483,11 +483,11 @@
   "jsMs": 2.06
  },
  "kudowa": {
-  "calls": 129,
-  "maxCalls": 141,
-  "kverts": 424,
-  "maxKverts": 475,
-  "jsMs": 1.87
+  "calls": 128,
+  "maxCalls": 146,
+  "kverts": 437,
+  "maxKverts": 548,
+  "jsMs": 3.44
  },
  "london": {
   "calls": 97,
