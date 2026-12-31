@@ -308,7 +308,20 @@ svg { display: block; }
 .fs-corner .shr, .fs-corner.on svg:first-child { display: none; }
 .fs-corner.on .shr { display: block; }
 #s-title { animation-name: fade; }   /* (the title screen only fades in: .scr's 8 px slide would carry the corner Full screen icon, .fs-corner, below its 8 px margin while it plays) */
-#s-title .t-me { margin-right: 52px; }
+/* the edition's button, left of Full screen (in its corner where the browser has none); the money below them */
+.raz { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: calc(max(8px, env(safe-area-inset-right, 0px)) + 50px); z-index: 6; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, .55); background: linear-gradient(180deg, #ffd95a, #f0a812); color: #1b1400; box-shadow: 0 3px 0 #8d5f00, 0 6px 16px rgba(0, 0, 0, .45); text-align: left; white-space: nowrap; cursor: pointer; }
+.nofs .raz { right: max(8px, env(safe-area-inset-right, 0px)); }
+.raz.free { background: linear-gradient(180deg, #1f9d53, #0f7436); color: #fff; box-shadow: 0 3px 0 #0a5226, 0 6px 16px rgba(0, 0, 0, .45); }
+.raz:active { transform: translateY(2px); }
+.raz b { display: block; font: 900 italic 15px/1 var(--f-ui); }
+.raz small { display: block; font: 700 11px/1 var(--f-ui); margin-top: 3px; }
+.raz svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#s-title .t-me { margin-top: 46px; }
+@media (orientation: portrait) and (max-width: 700px) { #s-title .logo.small { max-width: calc(100vw - 184px); } }   /* (before the career there is no money pill beside the name: it still keeps off the button, REAL ROADS / ATLAS) */
+@media (orientation: portrait) and (max-width: 380px) { #s-title .logo.small .l1 { font-size: 28px; } }
+@media (orientation: portrait) and (max-width: 350px) { #s-title .logo.small { max-width: calc(100vw - 142px); } #s-title .raz { padding: 0 9px; } #s-title .raz svg { display: none; } }
+/* on its side the panel reaches up to them: the money in one row with the buttons, left of the edition's */
+@media (orientation: landscape) { #s-title .t-me { margin: -3px calc(150px + max(0px, env(safe-area-inset-right, 0px) - 8px)) 0 0; } #s-title.nofs .t-me { margin-right: calc(100px + max(0px, env(safe-area-inset-right, 0px) - 8px)); } }
 .t-me small { font: 700 italic 12.5px/1 var(--f-ui); color: #fff; background: rgba(8, 12, 20, .72); padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
 .t-menu { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
 .t-menu.title-panel { left: 12px; right: 12px; bottom: 12px; padding: 12px 12px 12px 22px; }
@@ -953,6 +966,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .pr.bronze { background: radial-gradient(circle at 35% 30%, #ffdcb8, #d98b47 48%, #8d4c1a); color: #2a1404; }
 .pr.done { background: radial-gradient(circle at 35% 30%, #cbffdc, #45d27e 50%, #1b8a46); }
 .pr.done svg { width: 12px; height: 12px; }
+.pr.lock { background: #2b3546; color: #dfe5ee; } .pr.lock svg { width: 12px; height: 12px; }   /* (the free edition: a track it only shows) */
+.go.lkd svg { width: 22px; height: 22px; flex: 0 0 auto; margin-right: 8px; vertical-align: -3px; } .trow .best .lkb svg { width: 18px; height: 18px; vertical-align: -3px; }
 .pr.new { width: auto; height: 16px; padding: 0 5px; border-radius: 4px; background: linear-gradient(180deg, #7fe8ff, #2fa8e6); color: #03202d; font: 900 italic 10px/1 var(--f-ui); letter-spacing: .4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .trow .best small .pr { width: 14px; height: 14px; margin: -2px 4px 0 0; font-size: 9px; }   /* (the screen's row: the mark before Best …, NEW for its time) */
 .trow .best small .pr.done svg { width: 10px; height: 10px; }
@@ -1134,6 +1149,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zp.bronze i { background: #d98b47; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(217, 139, 71, .7); }
 .zp.done i { background: #45d27e; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(69, 210, 126, .7); }
 .zp.new i { background: #1d2a40; border-color: #7fe8ff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(127, 232, 255, .6); }
+.zp.lock i { background: #2b3546; border-color: #aab4c4; }
 .zp.sel i { border-color: #fff6d6; }
 .zp.cur i { left: -8px; top: -8px; width: 16px; height: 16px; background: #fff; border-color: var(--gold); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 14px rgba(255, 255, 255, .9); }
 .zp.cur::after { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: zpPulse 1.6s ease-out 3; }   /* (three pulses, then still: the battery) */

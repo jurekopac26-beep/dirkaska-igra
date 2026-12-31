@@ -56,7 +56,7 @@
       const zak = d.stanje === 'zaklenjen';
       return '<button class="km-dirka' + (zak ? ' zak' : '') + '" data-km-go="' + esc(d.id) + '"' + (zak ? ' disabled' : '') + '>'
         + '<span class="km-st">' + d.n + '</span><span class="km-ime">' + esc(sl(o) ? d.name : d.en.name) + '<small>' + d.km + ' km · ' + t(o, 'stopnja ', 'stage ') + d.stopnja + '</small></span>'
-        + '<span class="km-des">' + (zak ? '<b class="km-zak">🔒 ' + t(o, 'Najprej prejšnja', 'Win the one before') + '</b>' : zv(d.zvezdice, 3)) + '<small>' + denar(d.kovanci[2]) + '</small></span></button>';
+        + '<span class="km-des">' + (zak ? '<b class="km-zak">🔒 ' + (d.polna ? t(o, 'Polna različica', 'Full version') : t(o, 'Najprej prejšnja', 'Win the one before')) + '</b>' : zv(d.zvezdice, 3)) + '<small>' + denar(d.kovanci[2]) + '</small></span></button>';
     }).join('');
     const w = okno(root, 'km-depo', '<div class="km-okno">' + glava(o, t(o, 'DIRKE S TOVORNJAKI', 'TRUCK RACES'), v.name, v.zvezdice, v.max)
       + '<div class="km-dirke">' + kart + '</div><p class="km-op">' + t(o, 'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.', 'The depot lends you a truck. 1st ★★★, 2nd ★★.') + '</p></div>',

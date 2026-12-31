@@ -26,7 +26,7 @@
   const kraj = (s) => String(s || '').split(',')[0].trim();
 
   /* ---- TRUCK DEPOT: 6 races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths; the laps DEPO_KROGI, the shorter race first ---- */
-  function depo(tracks) {
+  function depo(tracks, zaprta) {   // (zaprta(def): a track the open edition does not race, MENU.zaklenjena: its race x.polna, locked)
     const T = (tracks || []).filter(d => K.prava(d) && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(d.id));
     const L = new Map(T.map(d => [d.id, K.km(d)]));
     const pool = T.filter(d => L.get(d.id) < K.DOLGA).sort((a, b) => L.get(a.id) - L.get(b.id) || (a.id < b.id ? -1 : 1));
@@ -46,6 +46,7 @@
       const d = Z.get(id), x = dirke[k];
       dirke[k] = Object.assign({}, x, { id: x.id.replace(/[^-]+$/, id), prej: x.id, laps: n, tracks: [id], km: Math.round(K.km(d) * n * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } });
     });
+    if (zaprta) dirke.forEach(x => { if (zaprta(T.find(d => d.id === x.tracks[0]) || Z.get(x.tracks[0]))) x.polna = true; });
     return { id: 'depo', name: 'TRUCK DEPOT', dirke, max: dirke.length * 3 };
   }
   // a race's best place: its own, or the better one of the race it took the place of
@@ -56,7 +57,7 @@
     let prej = true, z = 0;
     const dirke = D.dirke.map(x => {
       const best = mesto(p, x), zv = K.zvezdice(x, best); z += zv;
-      const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: zv ? 'osvojen' : !prej ? 'zaklenjen' : 'odprt' });
+      const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: x.polna ? 'zaklenjen' : zv ? 'osvojen' : !prej ? 'zaklenjen' : 'odprt' });
       prej = zv >= 1; return o;
     });
     return { id: D.id, name: D.name, dirke, zvezdice: z, max: D.max };

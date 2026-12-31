@@ -1,0 +1,49 @@
+// The two editions, free and full (js/menu-data.js MENU.PROSTE, #2406 point E): the free one's list, the career's path in both
+// Run: node tests/razlicica.test.js
+// @run 2 s
+// @run with ^js/(menu-data|kariera)\.js$
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { loadCore } = require('./lib/core.js');
+const C = loadCore(), K = require('../js/kariera.js');
+let bad = 0; const check = (n, ok, more) => { console.log((ok ? 'ok   ' : 'FAIL ') + n + (ok || more == null ? '' : ' · ' + more)); if (!ok) bad++; };
+
+const store = {}, box = { localStorage: { getItem: (k) => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v); } } }; box.window = box;
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/menu-data.js'), 'utf8'), box);
+const M = box.MENU, F = Array.from(M.PROSTE), def = (id) => C.TRACKS.find(d => d.id === id);
+
+check('eight free tracks, Chapman\'s Peak first', F.length === 8 && new Set(F).size === 8 && F.includes('mapileng') && F[0] === 'chapman', F.join());
+check('every free track is a real one of the menu', F.every(id => def(id) && !def(id).variantOf && !def(id).hidden && !M.stanje(def(id))), F.filter(id => !def(id) || M.stanje(def(id))).join());
+check('nothing kept: the full edition; free only when chosen', M.razlicica() === 'full' && ((store[M.RAZ_KEY] = 'x'), M.razlicica() === 'full') && ((store[M.RAZ_KEY] = 'free'), M.razlicica() === 'free'));
+const free = C.TRACKS.filter(d => M.vRazlicici(d, 'free'));
+check('the free list: the eight and their variants', free.filter(d => !d.variantOf).length === 8 && free.every(d => F.includes(d.variantOf || d.id)));
+check('free: every other track of the menu is locked, none of the free ones and none of the hidden', C.TRACKS.every(d => M.zaklenjena(d) === (!d.hidden && !free.includes(d))) && M.zaklenjena(def('pikesg')) === false && !M.zaklenjena(null));
+store[M.RAZ_KEY] = 'full'; check('full: nothing is locked', !C.TRACKS.some(d => M.zaklenjena(d))); store[M.RAZ_KEY] = 'free';
+check('the full list: every track', C.TRACKS.every(d => M.vRazlicici(d, 'full')));
+check('the choice is not in a copy of the saved game', !M.RAZ_KEY.startsWith('tdgp-'));
+
+// the career: one path in both editions, the free one's events with a paid track locked (x.polna)
+store[M.RAZ_KEY] = 'free';
+const J = JSON.stringify, D = require('../js/kariera-mesta.js'), CATS = C.CATS.map(c => c.id), zap = M.zaklenjena;
+const full = K.pot(C.TRACKS, C.CATS), free1 = K.pot(C.TRACKS, C.CATS, null, { zaprta: zap }), dF = D.depo(C.TRACKS), d1 = D.depo(C.TRACKS, zap);
+const prosta = (x) => x.tracks.every(id => F.includes(((C.TRACKS.find(d => d.id === id) || {}).variantOf) || id));   // (Pikes Peak's gravel goes with it)
+const vse = (P, d) => P.vse.concat(P.krog.vse, P.cesta.vse, d.dirke), brez = (o) => J(o, (k, v) => k === 'polna' ? undefined : v);
+check('the same path in both: events, tracks, order, prizes', brez(free1) === J(full) && brez(d1) === J(dF));
+check('free: locked for the full edition are exactly the events with a paid track', vse(free1, d1).every(x => !!x.polna === !prosta(x)) && !vse(full, dF).some(x => x.polna));
+check('the career\'s own free tracks are the menu\'s, the same first one', J([...K.ZACETNE].sort()) === J([...F].sort()) && K.ZACETNE[0] === F[0], K.ZACETNE.join());
+const odprti = (car, P, d) => vse(P, { dirke: [] }).filter(x => K.stanje(car.pot, x, P, CATS).stanje !== 'zaklenjen').concat(D.depoView(car, d, P).dirke.filter(x => x.stanje !== 'zaklenjen')).map(x => x.id).join();
+const nova = K.novo({ on: true, money: 0, cars: [], upg: {}, earned: 0, races: 0, wins: 0 });
+check('a new career has the same events open in both', odprti(nova, free1, d1) === odprti(nova, full, dF) && odprti(nova, full, dF).length > 0, odprti(nova, free1, d1) + ' | ' + odprti(nova, full, dF));
+{ // the free game played to its end, every event won that opens; then the same save in the full one
+  let car = JSON.parse(J(nova)); const won = [];
+  for (let more = true; more;) { more = false; for (const id of odprti(car, free1, d1).split(',')) if (id && !car.pot.pokali[id]) { car = id.startsWith('td-') ? D.poDepoju(car, id, 1, d1, free1).career : K.poPokalu(car, id, 1, free1).career; won.push(id); more = true; } }
+  const L = vse(free1, d1).filter(prosta), manjka = L.filter(x => !won.includes(x.id));
+  check('free: the free part is stage 1 and all the starts; its events of stages 4 and 5 wait for the stars of the full one', won.length === 15 && L.length === won.length + manjka.length && manjka.every(x => x.stopnja >= 4), 'left ' + manjka.map(x => x.id).join() + '; won ' + won.join());
+  console.log('     the free part: ' + won.length + ' events · ' + won.join(' '));
+  const v = K.view(car, free1, CATS), w = K.view(car, full, CATS), kE = v.krog.dogodki.find(e => e.id === 'k-europe'), kF = w.krog.dogodki.find(e => e.id === 'k-europe');
+  check('free: a cup of paid tracks says why it is locked', kE.stanje === 'zaklenjen' && kE.polna && kE.gumb.en === 'FULL VERSION' && !kE.odklep, J(kE.gumb));
+  check('bought on the way: the same save goes on, its stars kept, more events open', kF.stanje === 'odprt' && kF.gumb.tip === 'start' && v.krog.zvezdice.done === w.krog.zvezdice.done && won.every(id => id.startsWith('td-') || K.stanje(car.pot, vse(full, dF).find(x => x.id === id), full, CATS).best === 1)
+    && odprti(car, full, dF).split(',').length > won.length && J(K.migrate(JSON.parse(J(car))).pot.pokali) === J(car.pot.pokali));
+  check('and back: a paid event\'s place is kept, only locked', (() => { const c = K.poPokalu(car, 'k-europe', 1, full).career, s = K.stanje(c.pot, free1.krog.vse.find(x => x.id === 'k-europe'), free1, CATS); return s.stanje === 'zaklenjen' && s.best === 1; })());
+}
+console.log(bad ? bad + ' failed' : 'razlicica: ok'); process.exit(bad ? 1 : 0);
