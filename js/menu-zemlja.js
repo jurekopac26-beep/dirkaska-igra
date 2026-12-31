@@ -241,10 +241,15 @@ window.MenuZemlja = (function () {
       const want = m.id ? mine(m) : m.c !== R.sel && R.C.get(m.c).ids.length > 0;   // (the chosen country's tracks; every other country by its name, from afar and close in)
       const q = at(m);
       if (!m.w) { m.w = m.e.offsetWidth; m.h = m.e.offsetHeight; }
-      const x = clamp(q.x - m.w / 2, 4, W - m.w - 4), y = m.c ? q.y - m.h / 2 : q.y - m.h - 12, r = [x, y, x + m.w, y + m.h];   // (a name at the screen's edge stays whole)
-      let ok = want && q.a > 0.15 && q.x > 2 && q.x < W - 2 && y > TOP - 6 && y + m.h < H - 4;   // (only a name whose pin is on the screen)
-      if (ok) for (const b of boxes) if (r[0] < b[2] + 4 && r[2] > b[0] - 4 && r[1] < b[3] + 2 && r[3] > b[1] - 2 && !(b[4] && m.id && m.cur)) { ok = false; break; }
-      if (ok) boxes.push(r);
+      const cx = clamp(q.x - m.w / 2, 4, W - m.w - 4), on = want && q.a > 0.15 && q.x > 2 && q.x < W - 2;   // (a name at the screen's edge stays whole; only a name whose pin is on the screen)
+      // a country's name on its middle; a place's over its pin, else under it, right or left of it (two tracks near each other: both named), first where it was
+      const S = m.c ? [[cx, q.y - m.h / 2]] : [[cx, q.y - m.h - 12], [cx, q.y + 12], [q.x + 13, q.y - m.h / 2], [q.x - m.w - 13, q.y - m.h / 2]];
+      const free = ([x, y]) => x >= 4 && x + m.w <= W - 4 && y > TOP - 6 && y + m.h < H - 4 &&
+        !boxes.some(b => x < b[2] + 4 && x + m.w > b[0] - 4 && y < b[3] + 2 && y + m.h > b[1] - 2 && !(b[4] && m.id && m.cur));
+      const was = m.side || 0, side = !on ? -1 : free(S[was]) ? was : S.findIndex(free), ok = side >= 0;
+      if (ok) m.side = side;
+      const [x, y] = S[m.side || 0];
+      if (ok) boxes.push([x, y, x + m.w, y + m.h]);
       m.e.classList.toggle('off', !ok);
       const to = ok ? q.a : 0;   // (a name fades in and out in a sixth of a second)
       m.o = m.o == null ? to : Math.abs(to - m.o) < 0.02 ? to : m.o + (to - m.o) * Math.min(1, dt * 12);
@@ -296,7 +301,7 @@ window.MenuZemlja = (function () {
     const c = R.C.get(R.sel), t = id ? byId(id) : null, to = t ? [t.lat, t.lon] : [c.lat, c.lon];
     // as close as the country's tracks all stay on the screen (round the place it turns to), never farther than now
     const mid = vec(to[0], to[1]); let spread = 0; for (const a of c.ids) { const u = byId(a); spread = Math.max(spread, mid.angleTo(vec(u.lat, u.lon))); }
-    const d = clamp(Math.min(R.d, 1.15 + spread / 0.22), 2.0, DFAR);   // (one track: its country round it, not only the place)
+    const d = clamp(Math.min(R.d, 1.15 + spread / 0.22), c.ids.length > 1 ? DMIN : 2.0, DFAR);   // (one track: its country round it, not only the place; more: closer, their pins apart)
     R.vlat = R.vlon = 0; R.fly = { from: [R.lat, R.lon, R.d], to: [to[0], to[1], d], t0: performance.now(), dur: calm() ? 1 : 750 };
     hideHint(); kick();
   }
@@ -307,10 +312,16 @@ window.MenuZemlja = (function () {
   function pickMark(e) {
     if (e.dataset.t) go(e.dataset.t); else if (e.dataset.c) select(e.dataset.c);
   }
-  // (a finger's tap ends in input()'s pointerup, its click comes after it: with the Earth closing, onto the track step under it. That one is dropped)
+  // (a finger's tap ends in input()'s pointerup, its click comes after it: with the Earth closing, onto the track step under it. That one is dropped; a click elsewhere right after it is a new one)
   function dropClick() {
-    const f = (e) => { e.preventDefault(); e.stopPropagation(); off(); }, off = () => { clearTimeout(t); document.removeEventListener('click', f, true); }, t = setTimeout(off, 350);
+    const [x, y] = R.upAt, f = (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 12) return off(); e.preventDefault(); e.stopPropagation(); off(); }, off = () => { clearTimeout(t); document.removeEventListener('click', f, true); }, t = setTimeout(off, 350);
     document.addEventListener('click', f, true);
+  }
+  // the chosen country's pin nearest to the finger (two pins' targets may lie one over the other)
+  function nearPin(x, y, bd) {
+    let best = null;
+    for (const m of R.els) if (m.pin && m.q && m.q.a > 0.3) { const d = Math.hypot(m.q.x - x, m.q.y - y); if (d < bd) { bd = d; best = m.e; } }
+    return best;
   }
   // a tap on the Earth: another country under it (its outline); else the chosen one's pin nearest to it; the chosen country itself; the sea: none chosen
   function tapAt(x, y) {
@@ -321,9 +332,8 @@ window.MenuZemlja = (function () {
       const p = R.group.worldToLocal(hit.point.clone()).normalize(), [lat, lon] = ll(p);
       for (const c of shownC()) if (inside(c.rings, lat, lon)) { at = c.name; if (at !== R.sel) return select(at); break; }
     }
-    let best = null, bd = 26;
-    for (const m of R.els) if (m.pin && m.q && m.q.a > 0.3) { const d = Math.hypot(m.q.x - x, m.q.y - y); if (d < bd) { bd = d; best = m; } }
-    if (best) { dropClick(); return go(best.id); }
+    const best = nearPin(x, y, 26);
+    if (best) { dropClick(); return go(best.dataset.t); }
     if (hit) select(at);
   }
   function inside(rings, lat, lon) {   // (even-odd over all its rings; the place also a turn east and west: the rings run on past ±180°)
@@ -376,13 +386,13 @@ window.MenuZemlja = (function () {
       R.pts.delete(e.pointerId);
       if (R.pts.size < 2) R.pinch = null;
       if (R.pts.size === 0 && R.drag) {
-        const g = R.drag; R.drag = null;
+        const g = R.drag; R.drag = null; R.upAt = [e.clientX, e.clientY];
         if (performance.now() - g.last > 80) R.vlat = R.vlon = 0;   // (held still before letting go: no glide)
         kick();
         if (e.type === 'pointerup' && g.moved < 8 && performance.now() - g.t < 400) {
           R.vlat = R.vlon = 0;
           const m = g.target.closest && g.target.closest('[data-t], [data-c]');
-          if (m) { o.click(); if (m.dataset.t) dropClick(); pickMark(m); } else tapAt(g.x, g.y);
+          if (m) { o.click(); if (m.dataset.t) dropClick(); pickMark(m.classList.contains('zp') ? nearPin(g.x, g.y, 26) || m : m); } else tapAt(g.x, g.y);
         }
       }
     };
