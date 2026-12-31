@@ -10,8 +10,7 @@ const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: PROGA, line: 0, autoGas: 0 }, { width: 390, height: 844 });
-  await page.evaluate(() => window.__game.onAction('to-school'));
-  await page.evaluate(() => window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')));
+  await page.evaluate(() => window.__game.onAction('sola-go'));
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola'; }, null, { timeout: 90000 });
   const gr = await page.evaluate(() => { const gs = (window.SolaSteza && SolaSteza.groups()) || []; return { n: gs.length, meshes: gs.reduce((a, g) => a + g.children.length, 0) }; });
   T.check('the circuit is drawn: chunk groups with meshes', gr.n >= 5 && gr.meshes >= 20, JSON.stringify(gr));

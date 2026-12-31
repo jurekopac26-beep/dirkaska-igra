@@ -338,6 +338,10 @@ if (pB) {
     check('none of the style in the rain, on a pending track (Bathurst\'s definition with the flag), a test track or for a semi-trailer; on Katu-Jaryk (makadam) its line, none of its pace (wv 0), on Rio do Rastro (asphalt) its pace',
       [wet, bt, tst, tl].every(x => x.AI.every(c => !c.uT)) && tl.AI.every(c => c.tl) && mk.T.def.roadSurface === 'makadam' && !mk.T.def.test && PS.wv.every(x => x === 0) && PS.dd.some(x => Math.abs(x) > 0.5) && PR.wv.some(x => x > 0.5),
       `rain ${wet.AI.filter(c => c.uT).length}, pending ${bt.AI.filter(c => c.uT).length}, test${tst.AI.filter(c => c.uT).length}, semi-trailers ${tl.AI.filter(c => c.uT).length} of 5; Katu-Jaryk wv max ${Math.max(...PS.wv).toFixed(2)}, Rio do Rastro ${Math.max(...PR.wv).toFixed(2)}`);
+    // super težka (difficulty 3): its rivals have a line and a pace of their own (Track.fastLine, DIFF_SUP), as quick as the profile or quicker: the option is left out
+    const s3 = race(spa, { voznja: [S], difficulty: 3 }), p3 = race(tdef, { voznja: [V, S], playerModel: perun, difficulty: 3 }), s2 = race(spa, { voznja: [S], difficulty: 2 }), own = (x) => x.AI.filter(c => !c.uT && x.r.fast && c.uRl === x.r.fast.rl).length;
+    check('super težka: neither the style (Spa) nor the profile (Tianmen, Perun), its rivals drive that level\'s own line; at težka the style as ever',
+      !s3.r.voznja && !p3.r.voznja && own(s3) === 5 && own(p3) === 5 && !!s2.r.voznja && !s2.r.fast && s2.AI.every(c => c.uT && c.uRl), `on their own line ${own(s3)} and ${own(p3)} of 5; at težka by the style ${s2.AI.filter(c => c.uT).length} of 5`);
   }
 }
 

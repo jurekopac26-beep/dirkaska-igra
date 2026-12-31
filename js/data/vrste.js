@@ -26,7 +26,7 @@ var VRSTE_DATA = {
     luanda: { f180v392: 'palma' }, mombasa: { f136v172: 'palma', f120v84: 'tropsko', f26v18: null },
     lusail: { f60v180: null, f132v396: 'datlja', f36v108: 'datlja', f114v106: 'akacija', f26v78: 'akacija', f48v144: null, f20v12: null },
     trebevic: { f126v378: 'bukev', f64v192: null },
-    pembrey: { f20v26: 'bor', f60v143: 'bor', f60v141: 'breza', f18v24: 'bor', f18v22: 'breza' },
+    pembrey: { f20v60: 'bor', f60v180: 'bor', f146v346: 'bor', f92v204: 'breza', f18v24: 'bor', f18v22: 'breza' },
     rastro: { f110v82: 'tropsko', f130v94: 'velikan', f88v176: 'palma', f82v166: 'praprot', f350v920: null },
     riohondo: { f414v280: 'akacija', f48v40: 'akacija', f410v232: 'listavec', f46v38: 'listavec', f20v12: 'grm' },
     sakhir: { f137v411: null, f32v96: null, f288v166: null, f46v38: null, f37v111: null, f14v42: null },   // lastni modeli kroga 10 (blizu, daleč): datljeva palma, mlado drevo na trati, nizek puščavski grm (Tetraena qatarensis) v kupu peska

@@ -40,7 +40,7 @@ try {
     T.check('1. the yard\'s car: the race\'s dent, dust and broken lamp, as the garage draws them', same(a, dmgd) && Math.abs(dmgd.sum - whole.sum) > 0.01 && a.dirt === 0.3 && a.luc === 1, JSON.stringify({ a, dmgd, whole }));
     // 2. the garage: another paint, the part taken off, repaired (the dust stays until it is washed), and left
     const GAR2 = Object.assign({}, GAR, { deli: {}, color: 5 });
-    await page.evaluate((k) => { window.__garDela = () => localStorage.setItem('tdgp-career', k); }, JSON.stringify(career(GAR2, { k: 0.3, blato: 0.1, scr: 0, udarci: [], lost: [], luc: [0, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] })));
+    await page.evaluate((k) => { window.__garDela = () => localStorage.setItem('tdgp-prosto', k); }, JSON.stringify(career(GAR2, { k: 0.3, blato: 0.1, scr: 0, udarci: [], lost: [], luc: [0, 0, 0, 0], okna: [0, 0, 0, 0], wl: 0, roof: 0, dmg: 0, dz: [0, 0, 0, 0], cd: [0, 0, 0, 0] })));
     await page.evaluate(() => document.getElementById('menu-host').shadowRoot.querySelector('.yard .car').click());
     await page.waitForFunction(() => window.__garStub && document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 }).catch(() => null);
     await page.waitForFunction((c) => window.MenuCar && MenuCar.look() && MenuCar.look().key.indexOf('|' + c + '|') > 0 && MenuCar.info().drawn, COLORS[5], { timeout: 30000 }).catch(() => null);

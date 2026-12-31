@@ -39,7 +39,7 @@ WORDS = {
     'jump': ('ʤˈʌmp', 'ʤˈʌmp'), 'bigjump': ('bˈɪɡ ʤˈʌmp', 'bˈɪɡ ʤˈʌmp'), 'onto': ('ˈɑntˌu', 'ˈɒntuː'), 'gravel': ('ɡɹˈævᵊl', 'ɡɹˈavᵊl'),
     'tarmac': ('tˈɑɹmˌæk', 'tˈɑːmak'), 'cobbles': ('kˈɑbᵊlz', 'kˈɒbᵊlz'), 'ring': ('ɹˈWndəbˌWt', 'ɹˈWndəbˌWt'), 'straight': ('stɹˈAt', 'stɹˈAt'),
     'chicane': ('ʃəkˈAn', 'ʃɪkˈAn'), 'into': ('ˈɪntu', 'ˈɪntuː'), 'and': ('ˈænd', 'ˈand'), 'caution': ('kˈɔʃən', 'kˈɔːʃᵊn'),
-    'fin': ('tə fˈɪnəʃ', 'tə fˈɪnɪʃ'),
+    'fin': ('tə fˈɪnəʃ', 'tə fˈɪnɪʃ'), 'slight': ('slˈIt', 'slˈIt'), 'sharp': ('ʃˈɑɹp', 'ʃˈɑːp'),
 }
 for m in range(100, 501, 50):   # one hundred ... five hundred (one fifty, two fifty ...)
     n, half = m // 100, m % 100

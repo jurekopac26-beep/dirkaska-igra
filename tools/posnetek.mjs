@@ -2,7 +2,8 @@
 // Claude: the game in a headless browser opens it (Napake.rrp.odpri, as Nastavitve orodja · Odpri posnetek), the tool's own scan runs on it,
 // and what it holds is written out: the race (the track, the way, the weather, the game's version against the one here (js/game.js's stamp,
 // as the publish step would put it on the page: tools/stamp.js; another one's commit: node tools/stamp.js --find <stamp>), the device, the
-// date, the cars), the race's flags (where the player was), the tool's own flags (a car standing, a jump, under the road, the wrong way, the
+// date, the cars; how hard it was raced: the difficulty picked, the race's own and the rivals' row, Teža vozil, Tekmeci po moji liniji: js/game.js tezOf,
+// none in an older file), the race's flags (where the player was), the tool's own flags (a car standing, a jump, under the road, the wrong way, the
 // hitches; where that car was), the falls over an edge (Padec čez rob: the samples in which a car fell as a body, js/game.js recFall: who,
 // from when to when, where it went over, its hard knocks), the log of that race and the report's text; pictures of the replay at the times
 // asked. In test-results/posnetki/<file's name>/ (or --out):
@@ -71,7 +72,7 @@ try {
   }), [H.flags || [], pk]);
   const sum = {
     datoteka: name,
-    glava: { track: H.track, name: H.name, mode: H.mode, wx: H.wx, ver: H.ver, verTu: here, dev: H.dev, devIme: H.devIme, zvok: H.zvok || '', date: new Date(H.date).toISOString(), n: H.n, laps: H.laps, tt: !!H.tt,
+    glava: { track: H.track, name: H.name, mode: H.mode, wx: H.wx, ver: H.ver, verTu: here, dev: H.dev, devIme: H.devIme, zvok: H.zvok || '', date: new Date(H.date).toISOString(), n: H.n, laps: H.laps, tt: !!H.tt, tez: H.tez || null,
       vzorci: head.nf, t0: +head.t0.toFixed(3), t1: +head.t1.toFixed(3), avti: H.cars.map((c, j) => ({ k: j, ime: ime(j), name: c.name, model: c.m, grid: c.grid })) },
     zastavice: info.flags.map(f => ({ n: f.n, t: +f.t.toFixed(3), lap: f.lap, s: f.s })),
     samodejne: info.auto.map(f => ({ kind: f.kind, t: +f.t.toFixed(3), avto: ime(f.k), opis: f.opis, lap: f.lap, s: f.s })),
@@ -124,9 +125,11 @@ try {
       'najtežji trenutki:', ...top.map(line), 'vsi trenutki:', ...rows.map(line)].join('\n');
     fs.writeFileSync(path.join(out, 'zatikanje.txt'), sum.zatikanjeTxt + '\n');
   }
-  const G = sum.glava, txt = [
+  const G = sum.glava, tezIme = (x) => ['lahka', 'srednja', 'težka', 'super težka'][x] || String(x), Z = G.tez;
+  const txt = [
     `${name}: ${G.name} (${G.track}) · ${G.mode} · ${G.wx} · ${G.n} avtov · ${clock(G.t0)}–${clock(G.t1)} (${G.vzorci} vzorcev)`,
     `naprava ${G.devIme || G.dev} · ${G.date} · različica ${G.ver}` + (G.ver === here ? ' (ista kot tu)' : /^[0-9a-f]{8}$/.test(G.ver) ? ` (tu ${here}; commit: node tools/stamp.js --find ${G.ver})` : ` (tu ${here}; posnetek iz igre brez žigov, npr. lokalne)`),
+    Z ? `težavnost: izbrana ${tezIme(Z.izbrana)}, v dirki ${Z.ai != null && Z.dirka !== 3 ? 'stopnja pokala ' + Z.ai : tezIme(Z.dirka)} (tekmeci [${(Z.vrsta || []).join(', ')}]) · teža vozil ${Z.teza} · tekmeci po moji liniji ${Z.linija ? 'da' : 'ne'}` : 'težavnost: ni zapisana (posnetek starejše različice)',
     ...(G.zvok ? [`zvok ${G.zvok}`] : []),
     `zastavice med dirko: ${sum.zastavice.length}`, ...sum.zastavice.map(f => `  ⚑${f.n} ${clock(f.t)} K${f.lap} s=${f.s}m`),
     `samodejne zastavice: ${sum.samodejne.length}`, ...sum.samodejne.map(f => `  ${clock(f.t)} K${f.lap} s=${f.s}m ${f.kind} ${f.avto} »${f.opis}«`),

@@ -209,6 +209,8 @@ svg { display: block; }
 @keyframes fade { from { opacity: 0; } }
 .sheet { width: 100%; border-radius: 20px 20px 0 0; background: linear-gradient(180deg, #16263f, #0b1526); border-top: 2px solid var(--gold); padding: 18px 18px 22px; animation: up .25s ease-out; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+/* the new career's window never taller than the screen: it scrolls inside, its buttons stay on it */
+.sheet.knova { box-sizing: border-box; max-height: 100%; overflow-y: auto; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
 .sheet h2 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font: 900 italic 30px/1 var(--f-ui); }
 .sheet h2 span { font-size: 34px; color: var(--gold); }
 .sheet p { margin: 8px 0 12px; font: 500 14px/1.4 var(--f-ui); color: var(--lav); }
@@ -229,13 +231,7 @@ svg { display: block; }
 .sheet.dtip p.fine { margin: 0 0 14px; font-size: 13px; }
 .sheet.dtip .tlink { display: block; margin: 12px auto 0; }
 .t-links { display: flex; justify-content: center; }
-/* the career's path of 1.0 (menu.js kStrip, karieraSheet): the strip in the Career panel, the hub in a sheet (its stage tabs, cups, class cups) */
-.k-strip { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid rgba(255, 198, 41, .55); background: linear-gradient(180deg, rgba(40, 32, 8, .82), rgba(12, 16, 26, .9)); color: var(--text); text-align: left; cursor: pointer; }
-.k-strip .ks-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.k-strip b { font: 900 italic 15px/1.1 var(--f-ui); color: var(--gold); letter-spacing: .03em; }
-.k-strip small { font: 600 12px/1.25 var(--f-ui); color: var(--lav); }
-.k-strip .bar { grid-column: 1 / -1; grid-row: 2; }
-.k-strip .chip { grid-column: 2; grid-row: 1; white-space: nowrap; }
+/* the career's path of 1.0 (menu.js karieraSheet): the hub in a sheet, where the map cannot open (its stage tabs, cups, class cups) */
 .chip.lk { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
 .chip.lk svg { width: 11px; height: 11px; }
 .sheet.kpot { max-height: 90%; overflow-y: auto; overscroll-behavior: contain; padding-top: 14px; }
@@ -297,8 +293,7 @@ svg { display: block; }
 .kg svg { width: 11px; height: 11px; }
 .kg.done { background: rgba(255, 198, 41, .18); color: var(--gold); }
 .kg.lk { background: none; padding-left: 0; font-style: normal; }
-@media (orientation: landscape) { .sheet.kpot { max-width: 640px; margin: 0 auto; } .k-strip { padding: 6px 12px; gap: 4px 10px; } .k-strip small { display: none; } }
-@media (max-height: 700px) and (orientation: portrait) { .k-strip { padding: 7px 11px; } }
+@media (orientation: landscape) { .sheet.kpot { max-width: 640px; margin: 0 auto; } }
 .loading { position: absolute; inset: 0; z-index: 25; background: radial-gradient(120% 60% at 50% 35%, #16304d, var(--navy2) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 16px; text-align: center; animation: fade .2s ease-out; }
 .toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 12px; background: rgba(8, 12, 20, .94); border: 1.5px solid rgba(255, 255, 255, .25); font: 700 italic 14px/1.3 var(--f-ui); text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); animation: up .2s ease-out; }
 /* ---------------- main menu: logo, three picture buttons, two small ones, the purchase ---------------- */
@@ -439,7 +434,6 @@ svg { display: block; }
 .stage.rainy .sky .sun { opacity: 0; }
 .stage.rainy .sky .cloud { opacity: 1; }
 .sheet-bg.clear { background: rgba(3, 6, 10, .16); }
-/* ---------------- the cards of the career's four ways (in the main menu's frame) ---------------- */
 .topbar h2 small { display: block; margin-top: 4px; font: 800 italic 11px/1 var(--f-ui); letter-spacing: .1em; color: var(--lbl); text-shadow: none; overflow: hidden; text-overflow: ellipsis; }
 .topbar h2 small .ss { display: none; }
 @media (max-width: 380px) { .topbar h2 small .sl { display: none; } .topbar h2 small .ss { display: inline; } }
@@ -710,14 +704,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .t-sub { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; animation: sub-in .24s ease-out; }
 @keyframes sub-in { from { opacity: 0; transform: translateX(16px); } }
 .t-sub .mode { flex: 1 1 0; min-height: 104px; max-height: 150px; }
-.t-sub.four .mode { min-height: 92px; }
 .t-sub .mode .tx { padding: 10px 0; gap: 5px; }
 .t-sub .mode .tx b { font-size: 21px; }
 .t-sub .chip { white-space: normal; line-height: 1.25; text-align: left; }
-.cm-cup::before { background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); }
-.cm-rally::before { background: repeating-linear-gradient(180deg, var(--orange) 0 13px, #2a1a0c 13px 26px); }
-.cm-rally .im img { width: 96%; right: -14px; }
-@media (max-height: 700px) { .t-sub .mode { min-height: 88px; } .t-sub.four .mode { min-height: 76px; } .t-sub.four .mode .tx small { display: none; } .t-subhead b { font-size: 20px; } }
+@media (max-height: 700px) { .t-sub .mode { min-height: 88px; } .t-subhead b { font-size: 20px; } }
 @media (prefers-reduced-motion: reduce) { .t-sub { animation: none; } }
 /* ---------------- the career's screens: World Cup, police chase missions, time trials, rally ---------------- */
 .overall.cmh > svg { grid-row: 1 / span 2; width: 44px; height: 44px; }
@@ -931,12 +921,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .sheet.riv .rnum { margin: 0 0 8px; } .sheet.riv .rnum b { font-size: 56px; } .sheet.riv .rnum span { margin-top: 4px; font-size: 13px; }
   .sheet.riv .rquick { margin-bottom: 6px; } .sheet.riv .rquick button { height: 40px; } .sheet.riv .rends { margin-bottom: 10px; } .sheet.riv .go { height: 46px; }
 }
-/* the career's four cards (a drawn picture each, not a rendered one) */
+/* a mode's drawn cup (not a rendered picture) */
 .mode .im svg.bigcup { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(70px, 74%); height: auto; max-height: 86%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
-.cm-garage::before { background: linear-gradient(180deg, var(--gold-hi), var(--gold-lo)); }
-.cm-champ::before { background: linear-gradient(180deg, var(--cyan), #1c7fd6); }
-.cm-school::before { background: repeating-linear-gradient(180deg, var(--curb) 0 13px, var(--chalk) 13px 26px); }
-.cm-stats::before { background: linear-gradient(180deg, var(--lime), #3da81a); }
 /* ---------------- the notch, the rounded corners, the gesture bar (the page covers the whole screen: viewport-fit=cover) ---------------- */
 :host { --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
 .topbar { padding-top: calc(14px + var(--st)); }
@@ -1557,7 +1543,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
 .atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
 /* CIRCUIT (menu.js krogSheet; maketa P862 v19l) */
-.k-strip.krog { border-color: rgba(120, 200, 255, .55); }
 .sheet.krog h2 { display: flex; align-items: center; gap: 8px; }
 .kk-back { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: var(--text); font: 900 22px/1 var(--f-ui); cursor: pointer; }
 .kk-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }

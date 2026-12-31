@@ -153,25 +153,25 @@
  },
  "world": {
   "pikesg": {
-   "meshes": 997,
-   "verts": 3237428,
+   "meshes": 1018,
+   "verts": 3420834,
    "instances": 474,
    "props": 332,
    "crowd": 428,
-   "world": "e4cbca27",
+   "world": "63fbf5ee",
    "propsHash": "b2008b60",
    "floor": "45f0f104/12544",
    "groups": {
-    "-:MeshLambertMaterial": "da2e0cc9",
-    "-:MeshPhongMaterial": "3356585a",
-    "pkFlags:MeshLambertMaterial": "6fd65b98",
+    "-:MeshLambertMaterial": "a78d9000",
+    "-:MeshPhongMaterial": "50b4ec7c",
+    "pkFlags:MeshLambertMaterial": "df645551",
     "pkLamps:MeshBasicMaterial": "4f0be677",
     "pkMarmots:MeshLambertMaterial": "170fea73",
     "pkSheep:MeshLambertMaterial": "43f7b78c",
-    "pkGlow:MeshLambertMaterial": "f9a93151",
+    "pkGlow:MeshLambertMaterial": "b126193b",
     "pkVeg:MeshLambertMaterial": "abc7709d",
     "pkHistText:MeshLambertMaterial": "7d87cf70",
-    "-:MeshBasicMaterial": "dfc34cb8",
+    "-:MeshBasicMaterial": "1c372cf8",
     "crowd:MeshLambertMaterial": "16c430de",
     "pkFlash:ShaderMaterial": "e140aa5e",
     "pkCloudRidge:ShaderMaterial": "3d75917",
@@ -183,9 +183,9 @@
     "pkWaterTruck:MeshLambertMaterial": "6dcf2416",
     "pkSpray:ShaderMaterial": "63b596e6",
     "rob:MeshLambertMaterial": "ef4aeae1",
-    "ao:MeshBasicMaterial": "1898390b",
+    "ao:MeshBasicMaterial": "82030d64",
     "sceneThings:MeshLambertMaterial": "feb50308",
-    "people:MeshLambertMaterial": "47008ada"
+    "people:MeshLambertMaterial": "a449e308"
    }
   }
  }
