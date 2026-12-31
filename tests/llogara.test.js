@@ -190,5 +190,30 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('every guard rail drawn (js/data/ograje.js) is solid (def.rock)', rails > 2000 && !bare, `${Math.round(rails * T.ds)} m, ${bare} samples without`);
 }
 
+// 9. inside a hairpin, where the lines of its two legs meet in a wedge: a car that ends up there never stays there for good (K1830: the nearest leg
+// flips under it, and one leg's line pulled a corner in while the other's pushed it out). Starts found by driving at the lines at random
+{
+  const GO = [['rally', 2109.462, 4267.203, 5.1038, 29.09, 0.016, 3590], ['rally', 2106.771, 4266.453, 5.2353, 37.99, -0.722, 3589], ['rally', 2103.556, 4266.25, 5.392, 43.32, 0.019, 3588],
+    ['rally', 2106.624, 4266.553, 5.2069, 9.62, -0.005, 3589], ['muscle', 387.411, 1287.543, 2.1851, 45.49, 0.467, 1008], ['rally', 351.163, 954.709, -0.6406, 47.25, 0.906, 743]];
+  const free = GO.map(([id, x, z, h, v, st, i]) => {   // 2.5 s flat out at the line, then the autopilot; where it stands, 12 s of backing out and driving off
+    Math.random = seeded(1830);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(m => m.id === id), assist: 2, seed: 9, difficulty: 1, damage: 0, phys: 'cs' }), c = r.player;
+    r.start(); r.state = 'racing'; r.time = 10;
+    c.place(x, z, h); c.y = c.py = c.roadY = T.hy[i]; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.q = T.query(x, z, i, c.q); c.sPrev = c.q.s;
+    let tb = -1, x0 = 0, z0 = 0, d = 0;
+    for (let t = 0; t < 22 / DT; t++) {
+      const s = t * DT; c.digitalSteer = false; c.inHand = 0;
+      if (s < 2.5) { c.inSteer = st; c.inThr = 1; c.inBrk = 0; }
+      else if (tb < 0) { C.aiControl(c, r, DT); if (c.stuckT > 3.5) { tb = t; x0 = c.x; z0 = c.z; } }
+      else { const f = Math.floor((t - tb) * DT / 2); if (f >= 6) break; c.inSteer = [1, -1, 0, 0, -1, 1][f]; c.inThr = f % 2; c.inBrk = 1 - f % 2; }
+      r.step(DT);
+      if (c.offN > 0 || c.rescued > 0) { d = 99; break; }   // (put back on the road)
+      if (tb >= 0) d = Math.max(d, Math.hypot(c.x - x0, c.z - z0));
+    }
+    return tb < 0 ? 99 : d;
+  });
+  check('inside a hairpin a car is never held for good between the lines of the two legs', free.every(d => d > 2.5), free.map(d => d === 99 ? 'free' : d.toFixed(1) + ' m').join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

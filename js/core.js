@@ -5678,6 +5678,8 @@ const Core = (function () {
               const beh = th && !(c.q.k >= 0) && sg * c.q.d > (a1 > 0 && b1 > 0 ? a1 + (b1 - a1) * (g - j) : a);
               if (beh && Math.abs(e) < th) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail, measured where the middle is: the line opens outwards at its ends; held on that side, not pulled through it)
               // (its middle in front of it: a corner up to 3 m in, as at a rock: where the line closes in on a fast car a corner is past the thin line in one step; out of it by at most half the line's width at a time, no jump)
+              // (a slow car inside a hairpin, its middle nearest to the other leg: this leg's line lets go of it, or the two hold it between them for good)
+              else if (th && Math.abs(c.q.s - q.s) > 10 && Math.abs(c.q.s - q.s) < trk.len - 10 && Math.hypot(c.vx, c.vz) < 8) { }
               else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }
