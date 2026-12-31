@@ -1,7 +1,7 @@
 // The player's pit stop in the replay (Bathurst, Avstralija: the race on autopilot, one stop on lap 1, the car a little damaged). The race
 // records the player's pit state as it changes (a few entries a stop: in the lane on the autopilot, stop, repair, done, the hand-back, out of
 // the lane); "Posnetek" plays the stop back as a short film: the crew goes out, works (the car up on the jacks) and clears as long as in the
-// race, the stack of used tyres by the garage 3 before it and 4 higher once the crew is back in (as the race had it then, P8), the race's own view of the stop (js/boksi-pogled.js: behind the car, further and higher) takes over from the camera behind the car (the whole car and the
+// race, the stack of used tyres by the garage 3 before it and 4 higher once the crew is back in (as the race had it then, P8), the pit stop's film camera takes over from the camera behind the car (close to the car and low at the box, the whole car and the
 // crew at their places in the picture) and gives the view back by the hand-back; the same over the TV cameras: from the way in to the hand-back
 // it has the view in the whole lane (a TV post ahead of the car would look back at it: the camera never looks at the car against its way, in
 // the replay too, on four circuits), gliding, a TV camera again from the hand-back; at 4× the crew still does it all; the phone upright (390 × 844): a wider lens,
@@ -33,14 +33,14 @@ try {
     const g = window.__game, P = g.replay, c = Render.crew, pc = g.race && g.race.player, cm = Render.camera;
     if (!(P && opt && opt.rdt != null && c && pc)) return r;
     let fit = null;
-    if (c.mode === 'work' && BoksiPogled.w > 0.95) {
+    if (c.mode === 'work' && Render.pitCam > 0.95) {
       cm.updateMatrixWorld(); const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse)), v = new THREE.Vector3();
       const D = c.dim, R = c.roles, ch = Math.cos(pc.h), sh = Math.sin(pc.h), y = pc.y || 0, pts = [];
       for (const f of [D.nose, D.tail]) for (const s of [-1, 1]) pts.push([pc.x + ch * f - sh * s * D.wid / 2, y + 0.5, pc.z + sh * f + ch * s * D.wid / 2]);
       for (const m of R.G.concat(R.N, [R.JF, R.JR])) if (Math.hypot(m.x - m.gx, m.z - m.gz) < 0.2 && m.act !== 'jackR') pts.push([m.x, (m.y || 0) + 1, m.z]);
       fit = { n: pts.length, out: pts.filter(p => !fr.containsPoint(v.set(p[0], p[1], p[2]))).length };
     }
-    window.__fr.push({ t: P.t, cam: P.cam, mode: c.mode, w: BoksiPogled.w, uz: Render.cam.userZoom, lift: c.lift, stk: c.gar && c.gar.stack ? c.gar.stack.shown : null, st: pc.rpPit ? pc.rpPit.pitState : 'none', d: Math.hypot(cm.position.x - pc.x, cm.position.z - pc.z), y: cm.position.y - (pc.y || 0),
+    window.__fr.push({ t: P.t, cam: P.cam, mode: c.mode, w: Render.pitCam, lift: c.lift, stk: c.gar && c.gar.stack ? c.gar.stack.shown : null, st: pc.rpPit ? pc.rpPit.pitState : 'none', d: Math.hypot(cm.position.x - pc.x, cm.position.z - pc.z), y: cm.position.y - (pc.y || 0),
       p: [cm.position.x, cm.position.y, cm.position.z], x: pc.x, z: pc.z, fov: cm.fov, asp: cm.aspect, fit,
       dir: (() => { const d = new THREE.Vector3(); cm.getWorldDirection(d); return [d.x, d.z]; })(), h: pc.h, ap: !!(pc.rpPit && pc.rpPit.pitAP && pc.rpPit.inPit) });   // (dir, h, ap: where the camera looks, the car's heading, the car in the lane on the autopilot: way in to the hand-back)
     return r; }; };
@@ -95,11 +95,9 @@ try {
   // back at it)
   const facing = (F) => { const L = F.filter(f => f.ap && f.dir), dot = L.map(f => (f.dir[0] * Math.cos(f.h) + f.dir[1] * Math.sin(f.h)) / (Math.hypot(f.dir[0], f.dir[1]) || 1)), bad = L.filter((f, i) => dot[i] < -1e-6);
     return { ok: L.length > 20 && !bad.length, d: { n: L.length, min: L.length ? +Math.min(...dot).toFixed(3) : null, bad: bad.length, first: bad[0] && { t: +bad[0].t.toFixed(2), cam: bad[0].cam, w: +bad[0].w.toFixed(2) } } }; };
-  const atBox = (f) => Math.abs(f.y / f.uz - 50.5) < 1.5 && Math.abs(f.d - (40.1 * f.uz - 8.5)) < 2.5;   // (d: the camera looks at a point 8.5 m ahead of the car)
   const film = (F, lbl) => {
     const rep = F.filter(f => f.st === 'repair'), w = Math.max(0, ...rep.map(f => f.w)), at = rep.filter(f => f.w > 0.95), pre = F.filter(f => f.t < live.ap - 0.1), post = F.filter(f => f.t >= live.back + 0.05);
-    // (the race's view at the box: 30 m × 2.15 off at a pitch of 0.90 ± 0.02 (js/boksi-pogled.js V, pose), so 49.7-51.3 m up and 31.6 m behind it, times the player's own distance (uz, Oddaljenost kamere); the ground under it may differ a little from the car's)
-    const near = at.length && at.every(atBox), wPre = Math.max(0, ...pre.map(f => f.w)), wPost = Math.max(0, ...post.map(f => f.w));
+    const near = at.length && at.every(f => f.d < 16 && f.y < 6), wPre = Math.max(0, ...pre.map(f => f.w)), wPost = Math.max(0, ...post.map(f => f.w));
     return { ok: rep.length > 5 && w > 0.95 && near && wPre === 0 && post.length > 5 && wPost < 0.05 && F.every(f => f.cam === lbl),
       d: { repN: rep.length, w: +w.toFixed(3), dMax: +Math.max(0, ...at.map(f => f.d)).toFixed(1), yMax: +Math.max(-99, ...at.map(f => f.y)).toFixed(1), wPre: +wPre.toFixed(3), postN: post.length, wPost: +wPost.toFixed(3), cams: [...new Set(F.map(f => f.cam))] } };
   };
@@ -121,7 +119,7 @@ try {
     T.check('P8 the stack of used tyres in the replay by the stops made by then: before the stop 3, the crew back in after it 3 + 4 for its new set (7)',
       tnA === 0 && tnB === 1 && pre.length > 3 && pre.every(n => n === want(tnA)) && post.length > 3 && post.every(n => n === want(tnB)), JSON.stringify({ tnA, tnB, pre: [...new Set(pre)], post: [...new Set(post)] })); }
   const f1 = film(F1, 'chase');
-  T.check('behind the car: none of the film camera before the lane; the race\'s own view of the stop at the box (50 m up, 32 m off across the ground at the player\'s distance 1); none of it from the hand-back', f1.ok, JSON.stringify(f1.d));
+  T.check('behind the car: none of the film camera before the lane; it has the view at the box (close to the car and low: within 16 m, under 6 m up); none of it from the hand-back', f1.ok, JSON.stringify(f1.d));
   const dc1 = facing(F1);
   T.check('behind the car: from the way in to the hand-back the camera never looks back at the car (its direction against the car\'s heading: dot >= 0 in every frame)', dc1.ok, JSON.stringify(dc1.d));
   const fr1 = framed(F1);
@@ -130,7 +128,7 @@ try {
   // the TV cameras: the film camera at the box over them too, the TV camera again from the hand-back
   await act('rp-cam');
   const F2 = await run(live.ap - 4, live.back + 3), f2 = film(F2, 'tv'), m2 = modes(F2);
-  T.check('over the TV cameras: the same view at the box, none of it before the lane and from the hand-back; the crew ready, out, at work, clearing', f2.ok && /^home>ready>out>work>clear>home$/.test(m2), m2 + ' ' + JSON.stringify(f2.d));
+  T.check('over the TV cameras: the same film at the box (close and low), none of it before the lane and from the hand-back; the crew ready, out, at work, clearing', f2.ok && /^home>ready>out>work>clear>home$/.test(m2), m2 + ' ' + JSON.stringify(f2.d));
   if (process.env.PR_DUMP) (await import('node:fs')).writeFileSync(process.env.PR_DUMP, JSON.stringify(F2));   // (a tool's: the TV run's frames to a file)
   const dc2 = facing(F2);
   T.check('over the TV cameras: from the way in to the hand-back no camera looks back at the car (the pit stop\'s own camera has the view in the whole lane: dot >= 0 in every frame)', dc2.ok, JSON.stringify(dc2.d));
@@ -154,11 +152,12 @@ try {
   const F3 = await run(live.ap - 4, live.back + 3), m3 = modes(F3), lift3 = Math.max(0, ...F3.map(f => f.lift)), f3 = film(F3, 'chase');
   T.check('at 4×: ready, out, work, clear, the jacks, the film camera at the box', sp === 4 && /^home>ready>out>work>clear>home$/.test(m3) && lift3 > 0.05 && f3.ok, `${sp}× ${m3}, lift ${lift3.toFixed(3)} m ` + JSON.stringify(f3.d));
 
-  // the phone upright (390 × 844), 4×: the whole car and the crew at their places in the picture while they work (46 × 1.1 / 1.4 × 1.69 m off: about 48 m up, times the player's own distance)
+  // the phone upright (390 × 844), 4×: the film camera's lens wider (as wide across as on its side, at most 80° high), the whole car and the
+  // crew at their places in the picture while they work
   await page.setViewportSize({ width: 390, height: 844 }); await frames(3);
   const F4 = await run(live.rep - 1, live.done + 0.3), fr4 = framed(F4);
-  T.check('upright (390 × 844): the view at the box has the whole car and the crew at their places (the wheel guns, the new wheels, the jacks) in the picture',
-    fr4.ok && fr4.d.asp < 0.5 && F4.filter(f => f.fit).every(f => f.y / f.uz > 46.5 && f.y / f.uz < 49.5), JSON.stringify(fr4.d));
+  T.check('upright (390 × 844): the film camera at the box has a wider lens and the whole car and the crew at their places (the wheel guns, the new wheels, the jacks) in the picture',
+    fr4.ok && fr4.d.asp < 0.5 && fr4.d.fov > 75, JSON.stringify(fr4.d));
   await page.setViewportSize({ width: 640, height: 360 }); await frames(3);
 
   // paused, a jump into the middle of the repair: the crew at work at once
@@ -182,12 +181,12 @@ try {
     kept.length > 3 && kept.every(k => k === false) && j3.mode === 'work' && j3.tyres === j1.tyres && j3.off < 0.01, JSON.stringify({ kept, j3: Object.assign({}, j3, { xs: undefined }) }));
   // the film camera there at once too; while it stands a tap on the camera (TV, then behind the car again) keeps the same picture, another
   // car has none of it, back on the player's it is there again at once
-  const camNow = () => page.evaluate(() => { const g = window.__game, cm = Render.camera, P = g.race.player; return { w: +BoksiPogled.w.toFixed(3), uz: Render.cam.userZoom, d: +Math.hypot(cm.position.x - P.x, cm.position.z - P.z).toFixed(2), p: [cm.position.x, cm.position.y, cm.position.z], cam: g.replay.cam, k: g.replay.k, play: g.replay.play }; });
+  const camNow = () => page.evaluate(() => { const g = window.__game, cm = Render.camera, P = g.race.player; return { w: +Render.pitCam.toFixed(3), d: +Math.hypot(cm.position.x - P.x, cm.position.z - P.z).toFixed(2), p: [cm.position.x, cm.position.y, cm.position.z], cam: g.replay.cam, k: g.replay.k, play: g.replay.play }; });
   const c0 = await camNow(), sw = [];
   for (const a of ['rp-cam', 'rp-cam', 'rp-next', 'rp-prev']) { await act(a); await frames(3); sw.push(Object.assign({ a }, await camNow())); }
   const same = (o) => Math.hypot(o.p[0] - c0.p[0], o.p[1] - c0.p[1], o.p[2] - c0.p[2]) < 0.1;
   T.check('paused at the box: the film camera has the view at once; the camera button (TV, then behind the car) keeps it, the same picture; another car: none of it; back on the player: the film camera at once',
-    c0.w > 0.95 && Math.abs(c0.d - (40.1 * c0.uz - 8.5)) < 2.5 && sw.every(o => !o.play) && sw[0].cam === 'tv' && sw[0].w > 0.95 && same(sw[0]) && sw[1].cam === 'chase' && sw[1].w > 0.95 && same(sw[1]) && sw[2].k !== c0.k && sw[2].w === 0 && sw[3].k === c0.k && sw[3].w > 0.95 && same(sw[3]),
+    c0.w > 0.95 && c0.d < 16 && sw.every(o => !o.play) && sw[0].cam === 'tv' && sw[0].w > 0.95 && same(sw[0]) && sw[1].cam === 'chase' && sw[1].w > 0.95 && same(sw[1]) && sw[2].k !== c0.k && sw[2].w === 0 && sw[3].k === c0.k && sw[3].w > 0.95 && sw[3].d < 16,
     JSON.stringify([c0].concat(sw).map(o => Object.assign({}, o, { p: undefined, moved: +Math.hypot(o.p[0] - c0.p[0], o.p[1] - c0.p[1], o.p[2] - c0.p[2]).toFixed(3) }))));
 
   // Foto there: the crew round the car in the picture, the picture saved
