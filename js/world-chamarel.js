@@ -1530,7 +1530,7 @@
      every vertex of it was worked out): each mesh gets a table of its own, filled with its plants in the view, the near ones first (what they hide is not coloured), and draws that
      many. The same for the copies the shadow map draws (out.shadowLo): the plants in the sun's box whose shadow can fall into the view (a side of the view the light leads away from:
      beyond it nothing does). The same picture to the bit. The tables are filled anew when the camera has moved VIEW.move metres or turned VIEW.turn: every edge is wider by that much.
-     A mesh that casts its shadow itself stays whole. The season paints the whole tables (Render's seasonWorld sets out.seasonKey first): they are put back for it ---- */
+     A mesh that casts its shadow itself stays whole (with st.own: the plants of either set). The season paints the whole tables (Render's seasonWorld sets out.seasonKey first): they are put back for it ---- */
   const VIEW = { move: 1.6, turn: 0.03, least: 3000, rings: [12, 22, 35, 50, 70, 100, 150], run: 16 };   // (turn: radians; least: vertices of a mesh, fewer are not worth it; run: triangles of a ground's piece chosen together)
   const CH_S = new WeakMap(), CH_LETNI = { configurable: true, enumerable: true, get() { return CH_S.get(this).get(); }, set(v) { CH_S.get(this).set(v); } };   // (see CH_LO)
   function inView(root, out, st) {
@@ -1539,18 +1539,21 @@
     const V = { p: new Float64Array(20), n: 5 }, S = { p: new Float64Array(36), n: 0 }, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0], eye = [0, 0, 0];   // (the planes, normals inwards: V the view's, S the shadows')
     const reach = (g) => { const p = g.attributes.position; if (!R.has(p)) { let r = 0; for (let k = 0; k < p.count; k++) r = Math.max(r, Math.hypot(p.getX(k), p.getY(k), p.getZ(k))); R.set(p, r); } return R.get(p); };
     const own = (v, s) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(v), s); b.setUsage(THREE.DynamicDrawUsage); return b; };
-    const add = (m, sh) => {
+    const add = (m, sh, both) => {
       const n = m.count, A = m.geometry.attributes; if (n < 4 || flat(m.geometry) * n < (sh ? VIEW.least / 3 : VIEW.least)) return; for (const k in A) if (A[k].isInstancedBufferAttribute) return;
       const M0 = m.instanceMatrix, C0 = m.instanceColor, a = M0.array, e = m.matrixWorld.elements, P = new Float32Array(n * 4), r0 = 1.25 * reach(m.geometry); let cx = 0, cy = 0, cz = 0, rr = 0;
       for (let k = 0, j = 0; k < n; k++, j += 16) { const x = a[j + 12], y = a[j + 13], z = a[j + 14];   // (0.5 m and a quarter more: the wind, the coarser far shape)
         P[k * 4] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[k * 4 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[k * 4 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
         P[k * 4 + 3] = 0.5 + r0 * Math.max(Math.hypot(a[j], a[j + 1], a[j + 2]), Math.hypot(a[j + 4], a[j + 5], a[j + 6]), Math.hypot(a[j + 8], a[j + 9], a[j + 10])); cx += P[k * 4] / n; cy += P[k * 4 + 1] / n; cz += P[k * 4 + 2] / n; }
       for (let k = 0; k < n; k++) rr = Math.max(rr, Math.hypot(P[k * 4] - cx, P[k * 4 + 1] - cy, P[k * 4 + 2] - cz) + P[k * 4 + 3]);
-      const c = { m, n, sh, M0, C0, M: own(a, 16), C: C0 && own(C0.array, 3), P, cx, cy, cz, rr, at: new Int32Array(n).fill(-1), now: new Int32Array(n), ring: new Uint8Array(n), k: n }; m.instanceMatrix = c.M; if (C0) m.instanceColor = c.C; L.push(c);
+      const c = { m, n, sh, both, M0, C0, M: own(a, 16), C: C0 && own(C0.array, 3), P, cx, cy, cz, rr, at: new Int32Array(n).fill(-1), now: new Int32Array(n), ring: new Uint8Array(n), k: n }; m.instanceMatrix = c.M; if (C0) m.instanceColor = c.C; L.push(c);
     };
     const make = () => {   // (at the first picture: every shadow copy is made by then)
       L = []; root.updateMatrixWorld(true); const copies = new Map((out.shadowLo || []).filter(([m]) => m.isInstancedMesh)); if (root.parent) root.parent.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; });
-      root.traverse((m) => { if (m.isInstancedMesh && m.instanceMatrix.usage === THREE.StaticDrawUsage) { if (copies.has(m)) { if (sun) add(m, true); } else if (m.userData.vb && !m.castShadow) add(m, false); } else if (m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh) ground(m); });
+      // (st.still: the builder's own groups, its ground and its scenery, which nothing moves though three.js works their place out at every picture)
+      if (st.still) for (const o of root.children) if (o.isGroup && !o.name && o.children.length > 7 && o.matrix.equals(own4.identity()) && o.children.every((m) => m.isMesh && !m.matrixAutoUpdate)) o.matrixAutoUpdate = false;
+      root.traverse((m) => { if (!(m.layers.mask & 1)) return;   // (kept off the camera: Koror's forest, drawn from its own pools)
+        if (m.isInstancedMesh && m.instanceMatrix.usage === THREE.StaticDrawUsage) { if (copies.has(m)) { if (sun) add(m, true); } else if (m.userData.vb && !m.castShadow) add(m, false); else if (st.own && m.castShadow && sun) add(m, false, true); } else if (m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh) ground(m); });
       st.inView = L; st.inViewG = G;
     };
     // the ground, the verges, the road, the far land: the same geometry with an index of only the runs of triangles in the view (or whose shadow is), in their old order
@@ -1559,15 +1562,17 @@
       for (let s = 0, r = 0; s < c.n; s += W, r += 4) { const z = Math.min(W, c.n - s); let a0 = 1e9, a1 = 1e9, a2 = 1e9, b0 = -1e9, b1 = -1e9, b2 = -1e9, d = 0;
         for (let k = 0; k < z; k++) { const i = I ? I[s + k] : s + k, x = p.getX(i), y = p.getY(i), w = p.getZ(i), X1 = e[0] * x + e[4] * y + e[8] * w + e[12], Y1 = e[1] * x + e[5] * y + e[9] * w + e[13], Z1 = e[2] * x + e[6] * y + e[10] * w + e[14];
           v[k * 3] = X1; v[k * 3 + 1] = Y1; v[k * 3 + 2] = Z1; a0 = Math.min(a0, X1); b0 = Math.max(b0, X1); a1 = Math.min(a1, Y1); b1 = Math.max(b1, Y1); a2 = Math.min(a2, Z1); b2 = Math.max(b2, Z1); }
-        const x = (a0 + b0) / 2, y = (a1 + b1) / 2, w = (a2 + b2) / 2; for (let k = 0; k < z; k++) d = Math.max(d, Math.hypot(v[k * 3] - x, v[k * 3 + 1] - y, v[k * 3 + 2] - w)); B[r] = x; B[r + 1] = y; B[r + 2] = w; B[r + 3] = d + 0.6; } };
+        const x = (a0 + b0) / 2, y = (a1 + b1) / 2, w = (a2 + b2) / 2; for (let k = 0; k < z; k++) d = Math.max(d, Math.hypot(v[k * 3] - x, v[k * 3 + 1] - y, v[k * 3 + 2] - w)); B[r] = x; B[r + 1] = y; B[r + 2] = w; B[r + 3] = d + 0.6; }
+      const s = c.s, N = B.length / 4; s.fill(0); for (let q = 0; q < B.length; q++) if (q % 4 < 3) s[q % 4] += B[q] / N; for (let q = 0; q < B.length; q += 4) s[3] = Math.max(s[3], Math.hypot(B[q] - s[0], B[q + 1] - s[1], B[q + 2] - s[2]) + B[q + 3]); };   // (s: the sphere about all the runs)
     const ground = (m) => {
       const g0 = m.geometry, p = g0.attributes.position; if (!p || p.isInterleavedBufferAttribute || p.usage !== THREE.StaticDrawUsage || g0.groups.length || g0.drawRange.start || g0.drawRange.count !== Infinity || Array.isArray(m.material) || !stills(m)) return;
       const n = g0.index ? g0.index.count : p.count; if (n < VIEW.least / 3 || n % 3 || /zvHerd/.test(m.material.customProgramCacheKey())) return;   // (not the animals: they walk)
       const g = new THREE.BufferGeometry(), N = Math.ceil(n / VIEW.run / 3), I = new THREE.BufferAttribute(new (p.count > 65535 ? Uint32Array : Uint16Array)(n), 1); I.setUsage(THREE.DynamicDrawUsage);
-      g.attributes = g0.attributes; g.userData = g0.userData; g.boundingSphere = g0.boundingSphere; g.boundingBox = g0.boundingBox; g.index = I; g.addEventListener('dispose', () => g0.dispose());
-      const c = { m, g0, g, n, B: new Float32Array(N * 4), now: new Uint8Array(N), N, pv: 0 }; runs(c); c.k = 0; m.geometry = g; G.push(c);
+      g.attributes = g0.attributes; g.userData = g0.userData; g.boundingSphere = g0.boundingSphere; g.boundingBox = g0.boundingBox; g.index = I; g.whole = g0; g.addEventListener('dispose', () => g0.dispose());
+      const c = { m, g0, g, n, B: new Float32Array(N * 4), now: new Uint8Array(N), N, pv: 0, s: [0, 0, 0, 0] }; runs(c); c.k = 0; m.geometry = g; G.push(c);
     };
     const pick = (c) => { const { B, N, now, g } = c, W = VIEW.run * 3; if (c.g0.attributes.position.version !== c.pv) runs(c); let dif = false;
+      { const s = c.s, r = s[3] + VIEW.move + Math.hypot(s[0] - eye[0], s[1] - eye[1], s[2] - eye[2]) * VIEW.turn * 1.5 + s[3] * VIEW.turn * 1.5; if (past(V, s[0], s[1], s[2], r) && !(c.m.castShadow && sun && !past(S, s[0], s[1], s[2], r))) { if (c.k) { c.k = 0; now.fill(0); g.setDrawRange(0, 0); } return; } }   // (none of it: no run is looked at)
       for (let q = 0, j = 0; q < N; q++, j += 4) { const x = B[j], y = B[j + 1], z = B[j + 2], r = B[j + 3] + VIEW.move + Math.hypot(x - eye[0], y - eye[1], z - eye[2]) * VIEW.turn * 1.5, on = !past(V, x, y, z, r) || (c.m.castShadow && sun && !past(S, x, y, z, r)) ? 1 : 0; if (on !== now[q]) { now[q] = on; dif = true; } }
       if (!dif) return; const T = g.index.array, I = c.g0.index && c.g0.index.array; let k = 0;
       for (let q = 0; q < N; q++) if (now[q]) for (let s = q * W, e = Math.min(c.n, s + W); s < e; s++) T[k++] = I ? I[s] : s;
@@ -1576,7 +1581,7 @@
     const fill = (c, Q) => {   // (the plants whose sphere touches the inside of the planes, ring by ring)
       const { P, n, now, ring, at } = c, far = VIEW.rings; let k = 0; H.fill(0);
       for (let i = 0, j = 0; i < n; i++, j += 4) {
-        const x = P[j], y = P[j + 1], z = P[j + 2], d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]); if (past(Q, x, y, z, P[j + 3] + VIEW.move + d * VIEW.turn * 1.5)) { ring[i] = 255; continue; }
+        const x = P[j], y = P[j + 1], z = P[j + 2], d = Math.hypot(x - eye[0], y - eye[1], z - eye[2]); const r = P[j + 3] + VIEW.move + d * VIEW.turn * 1.5; if (past(Q, x, y, z, r) && (!c.both || past(S, x, y, z, r))) { ring[i] = 255; continue; }
         let b = 0; if (!c.sh) while (b < far.length && d > far[b]) b++; ring[i] = b; H[b + 1]++; k++;
       }
       for (let b = 1; b < 9; b++) H[b] += H[b - 1];
@@ -1585,8 +1590,8 @@
       for (let t = 0; t < k; t++) { const i = now[t]; if (at[t] === i) continue; at[t] = i; if (lo < 0) lo = t; hi = t + 1; for (let q = 0; q < 16; q++) M[t * 16 + q] = a[i * 16 + q]; if (C) for (let q = 0; q < 3; q++) C[t * 3 + q] = a3[i * 3 + q]; }
       if (lo >= 0) for (const [A, w] of [[c.M, 16], [c.C, 3]]) { if (!A) continue; const u = A.updateRange, o = u.count > 0 ? Math.min(u.offset, lo * w) : lo * w, e = u.count > 0 ? Math.max(u.offset + u.count, hi * w) : hi * w; u.offset = o; u.count = e - o; A.needsUpdate = true; }   // (a table not sent yet, its mesh out of the view: both pieces)
     };
-    { let sk = out.seasonKey; CH_S.set(out, { get: () => sk,
-      set: (v) => { if (v !== sk && L && !whole) { whole = true; for (const c of L) { c.m.instanceMatrix = c.M0; if (c.C0) c.m.instanceColor = c.C0; c.m.count = c.n; } for (const c of G) if (c.m.geometry === c.g) c.m.geometry = c.g0; } sk = v; } }); Object.defineProperty(out, 'seasonKey', CH_LETNI); }
+    { let sk = out.seasonKey; const old = Object.getOwnPropertyDescriptor(out, 'seasonKey'); CH_S.set(out, { get: () => sk,   // (old: another accessor before this one, Tianmen's tmZima)
+      set: (v) => { if (old && old.set) old.set.call(out, v); if (v !== sk && L && !whole) { whole = true; for (const c of L) { c.m.instanceMatrix = c.M0; if (c.C0) c.m.instanceColor = c.C0; c.m.count = c.n; } for (const c of G) if (c.m.geometry === c.g) c.m.geometry = c.g0; } sk = v; } }); Object.defineProperty(out, 'seasonKey', CH_LETNI); }
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car); if (!L) make();
       if (whole) { whole = false; was.fill(NaN); for (const c of L) { c.m.instanceMatrix = c.M; if (c.C) c.m.instanceColor = c.C; c.at.fill(-1); } for (const c of G) if (c.m.geometry === c.g0) c.m.geometry = c.g; }
@@ -1603,7 +1608,7 @@
         const ox = X[0] * A.x + X[1] * A.y + X[2] * A.z, oy = Y[0] * A.x + Y[1] * A.y + Y[2] * A.z; put(S, 0, X[0], X[1], X[2], -ox - sc.left); put(S, 1, -X[0], -X[1], -X[2], ox + sc.right); put(S, 2, Y[0], Y[1], Y[2], -oy - sc.bottom); put(S, 3, -Y[0], -Y[1], -Y[2], oy + sc.top); S.n = 4;
         for (let q = 0; q < 5; q++) { const v = V.p, j = q * 4; if (v[j] * Z[0] + v[j + 1] * Z[1] + v[j + 2] * Z[2] > VIEW.turn * 2) put(S, S.n++, v[j], v[j + 1], v[j + 2], v[j + 3] + 1); }   // (the light goes along -Z; 1 m: a shadow's soft edge)
       }
-      for (const c of L) { const Q = c.sh ? S : V; if (past(Q, c.cx, c.cy, c.cz, c.rr + VIEW.move + Math.hypot(c.cx - eye[0], c.cy - eye[1], c.cz - eye[2]) * VIEW.turn * 1.5)) c.k = c.m.count = 0; else fill(c, Q); }
+      for (const c of L) { const Q = c.sh ? S : V, r = c.rr + VIEW.move + Math.hypot(c.cx - eye[0], c.cy - eye[1], c.cz - eye[2]) * VIEW.turn * 1.5; if (past(Q, c.cx, c.cy, c.cz, r) && (!c.both || past(S, c.cx, c.cy, c.cz, r))) c.k = c.m.count = 0; else fill(c, Q); }
       for (const c of G) if (c.m.geometry === c.g) pick(c);
     };
   }
@@ -1653,5 +1658,6 @@
     };
   }
 
+  World.ext.vPogledu = inView;   // (Tianmen and Koror too: js/world-tianmen.js, js/world-koror-obala.js)
   World.ext.chamarel = (scene, tex, opts) => { API.TEX = tex; return API.buildPrelaz(scene, tex, opts, LOOK); };
 })();
