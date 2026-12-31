@@ -13,6 +13,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/menu-data.js'), '
 const M = box.MENU, F = Array.from(M.PROSTE), def = (id) => C.TRACKS.find(d => d.id === id);
 
 check('eight free tracks, Chapman\'s Peak first', F.length === 8 && new Set(F).size === 8 && F.includes('mapileng') && F[0] === 'chapman', F.join());
+check('exactly the eight the user chose', F.join() === 'chapman,monaco,pikes,zurich,koror,tapini,spa,mapileng', F.join());
 check('every free track is a real one of the menu', F.every(id => def(id) && !def(id).variantOf && !def(id).hidden && !M.stanje(def(id))), F.filter(id => !def(id) || M.stanje(def(id))).join());
 check('nothing kept: the full edition; free only when chosen', M.razlicica() === 'full' && ((store[M.RAZ_KEY] = 'x'), M.razlicica() === 'full') && ((store[M.RAZ_KEY] = 'free'), M.razlicica() === 'free'));
 const free = C.TRACKS.filter(d => M.vRazlicici(d, 'free'));
