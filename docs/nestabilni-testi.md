@@ -111,6 +111,7 @@ Padci po enkrat od 8. do 19. 11. (štetje 19. 11.): `redflag` 4-krat (8., 10., 1
 65. **Tablica »4R« na Chamarelu** (`table`, K1859). Kriva je bila proga: vrv stebrička je sekala streho hiše. Popravek: `STAY.chamarel` v `js/world-table.js`. Savusavu na tem `main` ni več rdeč.
 66. **Klik obstane pri zaprtju lista** (`kariera-avto`, »Timeout 30000ms«, »performing click action«, K1859). Klik pride do gumba, nato zemljevid pod listom zasede glavno nit: izmerjeno 1,2 s, pri 12-krat upočasnjenem procesorju 14,5 s v enem kosu. Privzeta meja 30 s je bila prekratka. Klika in čakanja imajo zdaj `NAV_MS`.
 67. **Nevihta brez bliska** (`menu-2`, K1859). Blisk pride 0,7 s po nevihti in nato vsake 3,2 s, viden je približno 0,6 s. Pri manj kot dveh sličicah na sekundo ga posamezna sličica pogosto zgreši, zato 8 s ni bilo dovolj. Test zdaj čaka na blisk do `NAV_MS`; igra je pravilna.
+68. **Spletni trk potrjen, a ne vzet** (`online-trk`, krog 15, vzrok še ni znan). V Hitrem krogu je telefon s stoječim avtom oba udarca zavrnil (`sprejmi` vrne 2), avto pa se je vseeno premaknil 1,87 m. Lokalno se ni ponovilo (5 od 5, do trije hkrati). Test zdaj ob zavrnitvi izpiše starost udarca in razlog (`why`); meja ni spremenjena.
 
 Iz naročila K1859 brez popravka: `newver` je izbrisan (#2473); pri `redflag` (`vMax` 37,2) je meja na `main` že 38; `garaza-skoda-vozila` pri bizonu ni padel ne v izpisih CI ne lokalno.
 
