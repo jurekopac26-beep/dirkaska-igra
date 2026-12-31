@@ -10407,12 +10407,13 @@ const Core = (function () {
         return;
       }
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
+      const past = T.unf[3] && T.hill && ex > 0 && roadHill(T, q) >= 0 && softRoom(c, hillLine(T, q, sd > 0 ? 1 : 0, _hlA), 0, 0) < -HILL_OUT;   // (Pikes: come round past the hill's own soft limit: off the road)
+      if ((ex > 0 || !T.unf[3]) && T.hill && !past && T.hill.on[sd > 0 ? 1 : 0][q.i]) { if (c.offT) c.offT = 0; return; }   // (up on a hill beside the road, also where the ground falls away past it: the hill's own soft limit holds the car there)
       if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
-      const past = T.unf[3] && T.hill && ex > 0 && roadHill(T, q) >= 0 && softRoom(c, hillLine(T, q, sd > 0 ? 1 : 0, _hlA), 0, 0) < -HILL_OUT;   // (Pikes: come round past the hill's own soft limit: off the road)
-      const leg = T.unf[3] && ex > 0 && !(T.hill && roadHill(T, q) >= 0 && !past) && otherLeg(T, c, q, T.unf[3]);   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
+      const leg = T.unf[3] && ex > 0 && otherLeg(T, c, q, T.unf[3]);   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
       const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
-      if (leg || past || (Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
+      if (leg || past || Math.abs(q.d) - T.w > T.unf[0] || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
         || (T.def.behindWall && T.rock && T.rock[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - T.rock[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
         c.offT = (c.offT || 0) + dt; if (leg || c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
