@@ -114,12 +114,6 @@
     }
     return '<div class="atl-list atl-sola" role="dialog" aria-label="' + esc(c.name) + '">' + head(c, subOf(c)) + '<ol>' + rows + '</ol></div>';
   }
-  // the difficulty picked once (after SCHOOL's stage 1 and the first race); later only in Nastavitve
-  function diffHtml() {
-    const t = o.view.tezavnost, C = { id: 'school', name: 'DIFFICULTY', i: 'cap', c: '#1e9e8e' };
-    return '<div class="atl-list atl-diff" role="dialog" aria-label="Difficulty">' + head(C, 'once, later in Settings') + '<p>How hard should your rivals drive?</p><ol>' +
-      t.izbire.map(d => '<li><div><b>' + esc(d.en.toUpperCase()) + '</b></div><button type="button" class="go gold" data-diff="' + d.diff + '">PICK</button></li>').join('') + '</ol></div>';
-  }
   function listHtml(c) {
     if (c.id === 'school' && o.view.sola) return solaHtml(c);
     const ev = evsOf(c);
@@ -237,10 +231,6 @@
     if (R && R.over) { R.over.remove(); R.over = null; }
     if (R) R.owner = null;
   }
-  function diffOpen() {
-    shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = diffHtml();
-    el.querySelector('.atl-ui').appendChild(d); R.over = d;
-  }
   function tap(c) {
     shut(); const d = document.createElement('div'); d.className = 'atl-over'; d.innerHTML = c.w ? listHtml(c) : listHtml(Object.assign({}, c, { w: 'x' }));
     el.querySelector('.atl-ui').appendChild(d); R.over = d;
@@ -294,7 +284,6 @@
     if (q('[data-x]')) return shut();
     if ((b = q('[data-sola]'))) { const oo = o; if (oo && typeof oo.sola === 'function' && oo.sola(+b.dataset.sola) && el && o === oo) close(true); return; }
     if (q('[data-solaopen]')) return openCap(CAPS.find(x => x.id === 'school'));
-    if ((b = q('[data-diff]'))) { if (o && typeof o.diff === 'function') o.diff(+b.dataset.diff); o.view.tezavnost = Object.assign({}, o.view.tezavnost, { ponudi: false, izbrana: true }); return shut(); }
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;
@@ -322,7 +311,7 @@
     const T3 = window.THREE, v = opts && opts.view;
     if (!T3 || !window.AtlasSvet || !v || !v.atlas || !opts.root) return false;
     o = opts;
-    try { build(T3); if (v.tezavnost && v.tezavnost.ponudi) diffOpen(); } catch (err) {
+    try { build(T3); } catch (err) {
       if (window.console) console.warn('[atlas]', err);
       const end = teardown(el, R); el = null; R = null; o = null;
       try { end(); } catch (_) { /* (the context already lost) */ }

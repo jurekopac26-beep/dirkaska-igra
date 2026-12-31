@@ -68,7 +68,7 @@
       edge: { ok: (c, sl) => (c === 0 || c === 2 || c === 1) && sl < 0.9 ? 0.8 : 0, n: [3, 4],
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.32 + h * 0.26, 0.5 + h * 0.45, vary(mix3(S.c.gr, S.c.gr2, R()), R, 0.03), R, 5); S.st.trava++; } },
       mid: { ok: (c, sl, x, z, w) => (c === 3 || c === 4 || c === 5 || sl > 1.1) ? 0 : w > 0.25 || c === 1 ? 0.9 : 0.4, n: [3, 5], litter: 0.35, lit: 'soil', lr: [1.0, 1.8], ln: 'zemlja', wood: true,
-        put: (S, x, y, z, h, R, w) => { if (w > 0.25 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.6 + h * 0.6, 0.5 + h * 0.5, vary(R() < 0.6 ? S.c.fern : S.c.under, R, 0.03), R); S.st.praprot++; }
+        put: (S, x, y, z, h, R, w) => { if (w > 0.25 || R() < 0.3) { cushion(S.g(x, z), x, y, z, 0.6 + h * 0.6, 0.5 + h * 0.5, vary((S.pr = R() < 0.6) ? S.c.fern : S.c.under, R, 0.03), R, S.pr ? 4 : 1); S.st.praprot++; }
           else { tuft(S.g(x, z), x, y, z, 0.36 + h * 0.26, 0.55 + h * 0.45, vary(S.c.gr, R, 0.03), R, 5); S.st.trava++; } } },
       far: { ok: (c, sl, x, z, w) => (c === 0 || c === 2) && sl < 0.9 ? 0.5 * (1 - w) : 0, n: [2, 4],
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.45 + h * 0.3, 0.8 + h * 0.6, vary(S.c.gr2, R, 0.03), R, 5); S.st.trava++; } },
@@ -82,7 +82,7 @@
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.3 + h * 0.22, 0.42 + h * 0.35, vary(mix3(S.c.ichu, S.c.ichu2, R()), R, 0.03), R, 5); S.st.ichu++; } },
       mid: { ok: (c, sl, x, z, w) => (c === 3 || c === 5 || sl > 1.0) ? 0 : c === 1 || w > 0.3 ? 0.6 : 0.7, n: [2, 4], litter: 0.5, lit: 'leaf', lr: [1.2, 2.2], ln: 'listje', wood: true, litW: true,
         put: (S, x, y, z, h, R, w) => { if (w < 0.3 && R() < 0.12) { const g = S.g(x, z), col = vary(S.c.agave, R, 0.02);   // (an agave: a low wide rosette and its taller narrow heart)
-            cushion(g, x, y, z, 0.7 + h * 0.4, 0.45 + h * 0.25, col, R); tuft(g, x, y + 0.2, z, 0.35 + h * 0.15, 0.6 + h * 0.3, col, R, 6); S.st.agava++; }
+            if (cushion(g, x, y, z, 0.7 + h * 0.4, 0.45 + h * 0.25, col, R, 5)) R(); else tuft(g, x, y + 0.2, z, 0.35 + h * 0.15, 0.6 + h * 0.3, col, R, 6); S.st.agava++; }
           else { tuft(S.g(x, z), x, y, z, 0.4 + h * 0.3, 0.55 + h * 0.4, vary(w > 0.3 ? S.c.ichu2 : S.c.ichu, R, 0.03), R, 5); S.st.ichu++; } } },
       far: { ok: (c, sl, x, z, w) => (c === 0 || c === 2 || c === 4) && sl < 0.9 ? 0.45 * (1 - w * 0.7) : 0, n: [2, 4],
         put: (S, x, y, z, h, R) => { tuft(S.g(x, z), x, y, z, 0.5 + h * 0.3, 0.7 + h * 0.4, vary(S.c.ichu, R, 0.03), R, 5); S.st.ichu++; } },

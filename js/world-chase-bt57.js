@@ -17,7 +17,7 @@
   const { soil, tuft, cushion, walk, mix3 } = BT;
 
   /* the tufts and the stones in meshes of their own, as js/world-chase-bt47.js: big chunks, a draw call or two more at most */
-  const soft = (root, matV) => { const ch = new API.Chunks(1024); return { get: (x, z) => ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
+  const soft = (root, matV) => { const ch = new API.Chunks(1024); return { get: (x, z) => { const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, matV, false, true);   // (no shadow of their own: low, and the shadow pass would draw them twice)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   const grp = (x, z, ox, sc) => { const P = API.VR; return P ? 0.45 + 0.55 * sstep(0.3, 0.7, P.c2((x + ox) / sc, (z - ox) / sc)) : 0.7; };   // (in loose groups, not an even carpet)
 
@@ -109,7 +109,7 @@
       for (let q = 0, n = 3 + Math.floor(R() * 4); q < n; q++) {
         const x = gx + (R() - 0.5) * 8, z = gz + (R() - 0.5) * 8, h = R();
         if (!free(x, z, 2.5) || !green(x, z)) continue;
-        if (R() < 0.15 + w * 0.6) { cushion(S.get(x, z), x, gH(x, z), z, 0.55 + h * 0.6, 0.42 + h * 0.4, vary(R() < 0.6 ? EL.fern : EL.under, R, 0.03), R); st.praprot++; }
+        if (R() < 0.15 + w * 0.6) { cushion(S.get(x, z), x, gH(x, z), z, 0.55 + h * 0.6, 0.42 + h * 0.4, vary((st.pr = R() < 0.6) ? EL.fern : EL.under, R, 0.03), R, st.pr ? 4 : 1); st.praprot++; }
         else { tuft(S.get(x, z), x, gH(x, z), z, 0.42 + h * 0.34, 0.6 + h * 0.6, vary(mix3(EL.gr2, EL.seed, R() * 0.5), R, 0.03), R, 5); st.trava++; }
       } });
     S.done(); if (tla) tla.done();

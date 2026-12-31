@@ -23,7 +23,8 @@
     finale: 'izbor',        // kariera-7: the Grand Championship on 8–10 circuits from different continents ('vse', 'sam')
   };
 
-  // the stages: their names (the menu's English in en) and the difficulty a stage's cups are raced at (Core.CAREER.diff: 0 lahka … 3 super težka)
+  // the stages: their names (the menu's English in en) and the difficulty a stage's cups are raced at (Core.CAREER.diff: 0 lahka … 3 super težka;
+  // super težka picked by the player goes over it: dogodekDiff)
   const STOPNJE = [
     { n: 1, name: 'Začetnik', en: 'Rookie', diff: 0 },
     { n: 2, name: 'Klub', en: 'Club', diff: 1 },
@@ -470,6 +471,10 @@
     const manjka = (n) => naloge.filter(t => t.stopnja <= n && !t.done).map(t => ({ i: t.i, en: t.en, stopnja: t.stopnja }));
     return { naloge, stopnje, zvezdice: zv, max: SOLA.length, krog: odp(SOLA_ODKLEP.krog), cesta: odp(SOLA_ODKLEP.krog) && odp(SOLA_ODKLEP.cesta), manjka: { krog: manjka(SOLA_ODKLEP.krog), cesta: manjka(SOLA_ODKLEP.cesta) } };
   }
+  // the difficulty an event of the path (a stage's, a class's, the depot's) is raced at: the stage's own, its 3 as 2 (as always raced). Only super
+  // težka picked by the player (set: the game's setting) goes over it (30. 12., the user: picked, it must reach the rivals); with easy, medium or hard
+  // picked the stage's own stays, its prizes too
+  const dogodekDiff = (x, set) => set === 3 ? 3 : Math.min(2, x.diff);
   // the difficulty picked once: kept in the path (the value itself is the game's setting, Nastavitve)
   const diffIzbran = (car) => { const c = isObj(car) ? car : {}, p = cistaPot(c.pot); p.diffIzbran = true; return Object.assign({}, c, { pot: p }); };
   // a SCHOOL task driven to place 1-4: the best kept (pure: a new career back)
@@ -659,13 +664,11 @@
       krog: krogView(p, P, own, tek, wx),
       cesta: krogView(p, P, own, tek, wx, 'open'),
       sola: solaView(p),
-      // the difficulty picked once (17. 12.): offered after SCHOOL's stage 1 and the first race, until picked
-      tezavnost: { izbrana: !!p.diffIzbran, ponudi: !p.diffIzbran && solaView(p).krog && num(c.races) >= 1, izbire: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)) },
     };
   }
 
   const api = { ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

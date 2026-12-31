@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
    to the lap, 10 px). Nothing that makes a containing block (filter, transform, contain, container-type ...) on #h-rank or round #h-main:
    #h-tower is a child of #h-rank, position: fixed, placed by game.js hudCol in the screen's pixels */
 #hud { --hb: clamp(26px, 8.5vh, 44px); }
+@media (orientation: landscape) and (min-width: 800px) { :root:not(:has(#touch.m-wheel, #sola-hud)) #hud { --hb: clamp(34px, 11.2vh, 60px); } :root:not(:has(#touch.m-wheel, #sola-hud)) #h-rank { --hd: .31; --hw: .36; --hl: .46; } :root:not(:has(#touch.m-wheel, #sola-hud)) #h-kmh { font-size: calc(var(--hb) * .3); } :root:not(:has(#touch.m-wheel, #sola-hud)) #h-alt, :root:not(:has(#touch.m-wheel, #sola-hud)) #h-alt .h-lbl { font-size: calc(var(--hb) * .4); } }   /* (on its side larger where there is room left of the corner sign and never with the wheel, which reaches higher, or the school's own panels, to be read at a glance: the user, 31. 12. 2026) */
 #h-rank { --hd: .25; --hw: .297; --hl: .375; --hg1: .125; --hg2: .3125; --o: #0a0e14; position: absolute; left: calc(12px + var(--sl)); top: calc(8px + var(--st)); display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }   /* (flex-start: nothing stretched to the widest one under the rows) */
 #h-main { display: flex; flex-direction: column; gap: calc(var(--hb) * .125); padding: 6px 6px 8px 8px; margin: -6px 0 0 -8px; background: radial-gradient(ellipse farthest-side at 42% 50%, rgba(6, 9, 14, .55), rgba(6, 9, 14, .3) 55%, transparent 88%);
   color: var(--chalk); font-family: 'ApexMenu', var(--f-ui); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 1px 1px 0 var(--o), -1px 1px 0 var(--o), 1px -1px 0 var(--o), -1px -1px 0 var(--o), 0 1px 3px rgba(0, 0, 0, .7); }
@@ -668,16 +669,7 @@ input[type=range] { width: 160px; accent-color: var(--curb); }
 @keyframes rpPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: .85; transform: translate(-50%, -50%) scale(.92); } }
 
 /* ================= CAREER (Kariera): the money, the garage; the price of a car, the prices of upgrades ================= */
-#s-career { justify-content: center; }
-.career-panel { width: min(640px, 96vw); max-height: 100%; display: flex; flex-direction: column; }
 .tag.money { background: rgba(255, 198, 41, .16); border-color: var(--lcd); color: var(--lcd); font-variant-numeric: tabular-nums; }
-.garage { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; overflow-y: auto; min-height: 0; padding: 2px; }
-.garage .gcar { padding: 6px 9px; border-radius: 9px; border: 2px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); font: 600 clamp(11px, 3vh, 13px)/1.3 var(--f-ui); }
-.garage .gcar b { display: block; font: 700 italic clamp(12px, 3.3vh, 15px)/1.2 var(--f-ui); }
-.garage .gcar.own { border-color: var(--meter); }
-.garage .gcar .pr { color: var(--lcd); }
-#career-rival:empty { display: none; }
-#career-rival { color: #ff9c8f; font-weight: 700; }
 .car-price { margin: 2px 0 4px; font: 700 italic clamp(12px, 3.4vh, 15px)/1.3 var(--f-ui); color: var(--lcd); }
 .car-price.own { color: var(--meter); }
 .car-price.off { display: none; }
@@ -799,13 +791,6 @@ select.txt:disabled { opacity: .75; }
 #s-champ { justify-content: center; }
 .champ-panel { width: min(760px, 96vw); height: 100%; display: flex; flex-direction: column; }
 .champ-panel #ch-body { flex: 1 1 auto; min-height: 0; }
-.ch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px; padding: 2px; }
-.ch-card { border: 2px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.04); cursor: pointer; text-align: left; color: inherit; font: inherit; }
-.ch-card.sel { border-color: var(--curb); background: rgba(230,59,46,.14); box-shadow: 0 0 0 2px rgba(230,59,46,.35); }
-.ch-card h3 { margin: 0 0 4px; font: 400 italic clamp(18px, 5.2vh, 23px)/1 var(--f-display); }
-.ch-card .tmeta { font: 700 italic clamp(11px, 3vh, 13px)/1.3 var(--f-ui); color: var(--lcd); }
-.ch-card .tdesc { font: 500 clamp(11px, 3vh, 12.5px)/1.35 var(--f-ui); color: var(--muted); margin-top: 4px; }
-.ch-card .trec { font: 700 italic clamp(11px, 3vh, 12.5px)/1.3 var(--f-ui); color: var(--meter); margin-top: 4px; }
 .ch-rounds { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; padding: 0; list-style: none; }
 .ch-rounds li { padding: 5px 9px; border-radius: 9px; border: 2px solid rgba(255,255,255,.18); font: 700 italic clamp(11px, 3vh, 13px)/1 var(--f-ui); color: var(--muted); white-space: nowrap; }
 .ch-rounds li.done { color: var(--chalk); border-color: rgba(255,255,255,.3); }
@@ -819,8 +804,6 @@ select.txt:disabled { opacity: .75; }
 .ltab td.pts { font-weight: 700; color: var(--lcd); } .ltab tr.me td.pts { color: #111; }
 #res-table td.pts { font-weight: 700; color: var(--lcd); } #res-table tr.me td.pts { color: #111; }
 @media (orientation: portrait) { .champ-panel { width: 100%; } .ch-diff { flex-basis: 100%; } }
-.ch-card .ttracks { font: 600 clamp(11px, 3vh, 12.5px)/1.35 var(--f-ui); color: var(--chalk); opacity: .85; margin-top: 4px; }
-@media (max-height: 420px) { .ch-card .tdesc { display: none; } }
 
 /* commentator voice test (the plain .mini buttons; .btn.mini keeps its own look) */
 .mini:not(.btn) { min-height: 34px; padding: 6px 12px; border-radius: 9px; border: 2px solid rgba(255,255,255,.22); background: transparent; color: var(--chalk); font: 700 italic clamp(12px, 3.3vh, 14px)/1 var(--f-ui); cursor: pointer; }
@@ -903,7 +886,7 @@ select.txt:disabled { opacity: .75; }
 #h-tower { position: fixed; margin: 0; right: var(--map-r); top: calc(var(--map-t) + var(--map-h) + 6px); width: var(--map-w); }   /* (game.js hudCol: upright right under the map; on its side the last in the column, fewer rows, or none, when the texts above take the room) */
 #h-tower.nofit { visibility: hidden; }
 .tw-r { min-width: 0; }
-@media (orientation: landscape) { #h-tower { font-size: clamp(8px, 2.4vh, 11px); } }
+@media (orientation: landscape) { #h-tower { font-size: clamp(9px, 2.7vh, 13px); } }
 /* the lap table on the results: every driver's laps (the race's fastest purple, each driver's best green), scrolled sideways when long */
 #res-laps { margin-top: 10px; }
 .laps-wrap { overflow-x: auto; }
@@ -919,53 +902,11 @@ select.txt:disabled { opacity: .75; }
 .ltab.stops tr.best td { color: #c77dff; font-weight: 700; }
 .ltab.stops tr.me.best td { color: #111; }
 .stop-best { margin: 2px 0 4px; padding: 3px 8px; border-left: 3px solid #c77dff; color: #e2c4ff; font: 700 italic clamp(11px, 3vh, 13px)/1.25 var(--f-ui); }
-/* Dosežki: the player's numbers in a grid, the achievements in a list (unlocked: gold) */
-.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 4px 0 8px; }
-/* the driving school: its lessons; the lesson's line on the HUD */
-.school-list { display: flex; flex-direction: column; gap: 8px; }
-.sch { padding: 8px 10px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); }
-.sch.gold { border-color: #ffc629; }
-.sch-h { display: flex; align-items: center; justify-content: space-between; }
-.sch-h b { font: 700 italic clamp(13px, 3.6vh, 16px)/1.2 var(--f-ui); }
-.sch-m { font-size: 20px; }
-.sch p { margin: 4px 0; font: 500 clamp(11px, 2.9vh, 13px)/1.35 var(--f-ui); opacity: .88; }
-.sch .sch-t { font-weight: 700; opacity: 1; }
-.sch .sch-b { color: var(--meter); font-weight: 700; opacity: 1; }
+/* the driving school: the drill's line on the HUD */
 #h-school { display: none; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 54px); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 6px; background: rgba(10, 14, 20, .7);
   font: 700 italic clamp(11px, 3vh, 15px)/1.2 var(--f-ui); color: #fff; white-space: nowrap; letter-spacing: .03em; pointer-events: none; }
 #hud.school #h-school { display: block; }
 #hud.school .h-rankrow, #hud.school #h-row2, #hud.school #h-lap, #hud.school #h-sec, #hud.school #h-best { display: none; }   /* (the speed alone in the rows) */
-.st-cell { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .06); }
-.st-cell b { font: 700 italic clamp(14px, 4vh, 19px)/1.1 var(--f-ui); color: var(--meter); font-variant-numeric: tabular-nums; }
-.st-cell span { font: 600 clamp(10px, 2.7vh, 12px)/1.2 var(--f-ui); opacity: .75; }
-.ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 5px; }
-.ach { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, .04); opacity: .6; }
-.ach.got { opacity: 1; background: rgba(255, 198, 41, .14); box-shadow: inset 0 0 0 1px rgba(255, 198, 41, .45); }
-.ach > i { font-style: normal; font-size: 20px; filter: grayscale(1); }
-.ach.got > i { filter: none; }
-.ach b { display: block; font: 700 clamp(12px, 3.2vh, 14px)/1.2 var(--f-ui); }
-.ach span { display: block; font: 500 clamp(10px, 2.7vh, 12px)/1.25 var(--f-ui); opacity: .8; }
-/* Dosežki (profil igralca b3, a2): the km of the last 8 weeks (this week gold), the wins and the favourite track; an achievement's progress bar */
-.st-card { margin: 4px 0 6px; padding: 8px 10px 6px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
-.st-card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 clamp(11px, 2.9vh, 13px)/1.2 var(--f-ui); }
-.st-card-h span { opacity: .8; }
-.st-card-h b { font: 700 italic clamp(15px, 4.2vh, 20px)/1.1 var(--f-ui); color: var(--meter); font-variant-numeric: tabular-nums; }
-.st-wk { display: flex; align-items: flex-end; gap: 5px; height: clamp(64px, 16vh, 110px); margin-top: 6px; }
-.st-wk-c { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 3px; }
-.st-wk-c i { display: block; min-height: 2px; border-radius: 3px 3px 0 0; background: #4fc3f7; }
-.st-wk-c.now i { background: #ffc629; }
-.st-wk-c span { font: 600 9px/1 var(--f-ui); text-align: center; opacity: .6; white-space: nowrap; overflow: hidden; }
-.st-wk-c.now span { opacity: 1; color: #ffc629; }
-.st-wk-n { margin-top: 3px; font: 500 10px/1.2 var(--f-ui); opacity: .55; }
-.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
-.st-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 7px 9px; border-radius: 10px; background: rgba(255, 255, 255, .06); }
-.st-tile span { font: 600 clamp(10px, 2.7vh, 12px)/1.2 var(--f-ui); opacity: .75; }
-.st-tile b { font: 700 italic clamp(18px, 5vh, 26px)/1.05 var(--f-ui); color: var(--meter); font-variant-numeric: tabular-nums; }
-.st-tile b.st-fav { font-size: clamp(14px, 3.8vh, 18px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-tile em { font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); font-style: normal; opacity: .7; }
-.ach > div { flex: 1 1 auto; min-width: 0; }
-.ach-bar { height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
-.ach-bar i { display: block; height: 100%; border-radius: 2px; background: #4fc3f7; filter: none; font-size: 0; }
 /* the ghosts on the leaderboard: the player's to share (a link or a file), a friend's shared one */
 .gh-box { margin-top: 10px; }
 .gh-box .desc { margin: 4px 0; }
@@ -1288,6 +1229,14 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .prof-row .rlbl small, #set-kopije summary small { display: block; margin-top: 3px; font: 500 clamp(10px, 2.6vh, 12px)/1.2 var(--f-ui); color: var(--muted); }
 #set-kopije summary small { display: inline; margin: 0 0 0 6px; }
 
+/* Nastavitve, Shranjena igra: Nova kariera, its question in the row's place */
+.kn-vpr { margin: 8px 0; padding: 12px; border: 2px solid var(--red, #e5383b); border-radius: 12px; background: rgba(229,56,59,.12); }
+.kn-vpr b { font: 800 16px/1.2 var(--f-ui); }
+.kn-vpr p { margin: 6px 0 12px; font: 500 13px/1.4 var(--f-ui); }
+.kn-gumba { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn.mini.kn-da { background: #c92a2d; border-color: #c92a2d; color: #fff; }
+#kn-gumb:disabled { opacity: .45; }
+
 /* ================= THE FLEET (42 vehicles in 10 categories) ================= */
 /* the car screen: the categories (chips) across the top of the showroom and the cars of the chosen one (a strip) along its bottom, both
    between the screen's left edge and the panel (a phone held upright: full width, both above the car); each row scrolls sideways */
@@ -1322,9 +1271,6 @@ p.pk-medl { margin: -2px 0 6px; font: 700 12px/1.3 var(--f-ui); opacity: .9; }
 .car-gar-hint span { overflow: hidden; text-overflow: ellipsis; }
 .car-gar:hover .car-gar-hint, .car-gar.pad-focus .car-gar-hint { border-color: var(--lcd); }
 .car-gar:active .car-gar-hint { background: rgba(160,36,28,.78); border-color: var(--curb); transform: translateX(-50%) scale(.96); }
-/* the career's garage by category */
-.garage .gcat { grid-column: 1 / -1; margin: 6px 2px 0; font: 700 italic 12px/1.2 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--lcd); }
-.garage .gcat:first-child { margin-top: 0; }
 /* a destroyed car: the words under the minimap, Odstopi (a time trial, qualifying: the run again) */
 #h-wreck { display: none; position: absolute; right: var(--map-r); top: calc(var(--map-t) + var(--map-h) + 4px); width: var(--map-w); flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }   /* (the first in the column under the map, below the height profile: game.js hudCol) */
 #h-wreck.show { display: flex; }

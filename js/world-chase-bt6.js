@@ -14,8 +14,9 @@
   const side = (T, s, sd, o) => { const i = T.idx(s), d = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; };
   const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const dk = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-  const tuft = (g, x, y, z, w, h, col, R, n) => API.chaseBt && API.chaseBt.snop ? API.chaseBt.snop(g, x, y, z, w, h, col, R) : cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, R() * TAU);
-  const cushion = (g, x, y, z, w, h, col, R) => API.chaseBt && API.chaseBt.bush ? API.chaseBt.bush(g, x, y, z, w, h, col, R) : cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], R() * TAU);   // a low wide shrub (chaseBt.bush: a track's own shape while its world is built, js/world-chapman.js)
+  // (tuft in cushion: na odprtih progah ju nariše js/world-podrast.js kot travni šop in nizek grm, v katerikoli kos gresta; stožec ostane samo na zamrznjenih. Kos iz softScen označi World.podrast.kos: zaplate v njem dobijo mehak rob)
+  const tuft = (g, x, y, z, w, h, col, R, n, v) => { const B = API.chaseBt; if (B && B.snop) return B.snop(g, x, y, z, w, h, col, R); const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 0, x, y, z, w, h, col, a)) return; cone(g, x, y - 0.08, z, w, h, n || 5, [col[0] * 0.62, col[1] * 0.66, col[2] * 0.6], col, a); };
+  const cushion = (g, x, y, z, w, h, col, R, v) => { const B = API.chaseBt; if (B && B.bush) return B.bush(g, x, y, z, w, h, col, R); const a = R() * TAU; if (World.podrast && World.podrast.sop(v || 1, x, y, z, w * (v === 4 ? 0.8 : 1), h * (v === 5 ? 1.5 : 1), col, a)) return true;   /* v: 4 = a fern, 5 = an agave (js/world-podrast.js) */  cone(g, x, y - 0.1, z, w, h, 6, dk(col, 0.7), [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], a); };   // a low wide shrub (chaseBt.snop, chaseBt.bush: a track's own shape while its world is built, js/world-chapman.js)
   const soil = (scen, gH, gx, gz, rr, col, R, lift, sides) => {   // bare ground: a low irregular patch lying on the terrain (sides: its corners, 7 unless given)
     const o = API.sledZap && API.sledZap(gx, gz, rr); if (o) [gx, gz, rr] = o;   // (whole beside the road where no barrier stands: js/world-sled.js)
     const k = sides || 7, a0 = R() * TAU, rim = [col[0] * 0.9 + 0.05, col[1] * 0.9 + 0.07, col[2] * 0.9 + 0.03], g = scen.get(gx, gz), up = lift || 0.05, ctr = [gx, gH(gx, gz) + up + 0.02, gz], P = [];
@@ -88,7 +89,7 @@
   };
   /* The tufts and the cushions in meshes of their own (256 m chunks, the scenery's material), which the animals' and the people's
      tests of a free place leave out (userData.rob, userData.lj): grass is no obstacle, a herd and a stand's ways stay where they were. */
-  const softScen = (root, matV, hide) => { const ch = new API.Chunks(256), none = hide ? new API.Chunks(256) : null; return { get: (x, z) => none && hide(x, z) ? none.get(x, z) : ch.get(x, z), done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
+  const softScen = (root, matV, hide) => { const ch = new API.Chunks(256), none = hide ? new API.Chunks(256) : null; return { get: (x, z) => { if (none && hide(x, z)) return none.get(x, z); const g = ch.get(x, z); return World.podrast ? World.podrast.kos(g) : g; }, done() { const grp = new THREE.Group(); ch.addTo(grp, matV, !(API.T && API.T.def && API.T.def.id === 'izoard'), true);   // (Izoard, #1456: no shadow, as the later groups' notes have it)
     for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } if (grp.children.length) root.add(grp); } }; };
   /* hide(x, z), a pass's late circles (js/world-prelaz.js excluded, own 4; Gudauri's late path and lamps): what would be put at such a
      place is drawn with all its numbers and not shown, so the rest stays where it stood before the circles were added. hid: a builder's

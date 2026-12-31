@@ -153,16 +153,16 @@
  },
  "world": {
   "sakhir": {
-   "meshes": 714,
-   "verts": 1030747,
-   "instances": 5393,
+   "meshes": 596,
+   "verts": 1013826,
+   "instances": 5400,
    "props": 82,
    "crowd": 56,
-   "world": "f73ae6d1",
+   "world": "b25d33ed",
    "propsHash": "b67c0c8",
    "floor": "3ccb06c6/10808",
    "groups": {
-    "-:MeshLambertMaterial": "729e9b4d",
+    "-:MeshLambertMaterial": "ad45144f",
     "sakhir izletne:MeshLambertMaterial": "e4fbb57c",
     "osmFences:MeshLambertMaterial": "f615f130",
     "sakhir ways:MeshLambertMaterial": "9d653b69",
@@ -172,7 +172,6 @@
     "sakhir grandstand crowd:MeshLambertMaterial": "d275600",
     "sakhir grandstand names:MeshLambertMaterial": "97f1313d",
     "rsFar:MeshBasicMaterial": "6aa86d4",
-    "rob:MeshLambertMaterial": "8715ee61",
     "crowd:MeshLambertMaterial": "d6304dfa",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "89072d33",
@@ -183,6 +182,8 @@
     "people:MeshLambertMaterial": "65170a4d",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "e6cabcac",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
+    "podrast-grmi:MeshLambertMaterial": "2098099e",
     "zaslon-okvir:MeshLambertMaterial": "acb2840e",
     "zaslon-slika:MeshBasicMaterial": "8415bb71"
    }

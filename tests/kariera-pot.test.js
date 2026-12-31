@@ -460,5 +460,41 @@ function velikost(Q, st, i) {
   check('the decisions as they were after the switches', J(K.ODLOCITVE) === before);
 }
 
+/* ---- the difficulty of the path's events (30. 12.): the stage's own (its 3 raced as 2, as always); only super težka picked by the player goes over it ---- */
+{
+  const row = (set) => [0, 1, 2, 3].map(diff => K.dogodekDiff({ diff }, set)).join('');
+  check('an event\'s difficulty: the stage\'s own (its 3 as 2) with easy, medium, hard or an odd setting; super težka picked: super težka', [undefined, 0, 1, 2, 4, -1, 1.5, '3', null, NaN].every(d => row(d) === '0122') && row(3) === '3333', [0, 1, 2, 3].map(row).join(' '));
+
+  // the game's own functions (js/game.js: chDiff, champLoad, karieraStart) with a cup of the path, of CIRCUIT and an older save
+  const g = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'game.js'), 'utf8');
+  const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
+  const igra = (kept, career, difficulty) => new Function('Core', 'Kariera', 'KP', 'career', 'S', 'kept', `let champ = null, champRun, nv, school, qual, kIzid; const disk = { v: kept };
+    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), localStorage = { getItem: (k) => k === 'k' ? disk.v : null, setItem() {}, removeItem() {} }, Shramba = { keep() {} }, careerIsTest = () => false, champKey = () => 'k', champSave = () => { disk.v = JSON.stringify(champ); };
+    const KPC = KP.vse.concat(KP.krog.vse, KP.cesta.vse).map(c => Object.assign({}, c, { pot: true })), champCup = (id) => KPC.find(c => c.id === id) || null, NUM_AI = 21, CH_AI = 19, heirId = (id) => id, roundOk = () => true;
+    const inCareer = () => true, kAvOk = () => [], kRot = {}, kWx = {}, save = () => {}, ownedCats = () => Core.CATS.map(c => c.id), toast = (t) => { throw new Error(t); }, tr = (t) => t, kupljen = () => true, rainPOf = () => 0, enableTilt = () => {};
+    const potMode = () => {}, Comm = { unlock() {} }, startRace = () => {}, ensureTrack = () => {};
+    ${cut('const champDef = ', '\n')}
+    ${cut('const champDone = ', '\n')}
+    ${cut('const chDiff = ', '\n')}
+    ${cut('  function champLoad(', '  champLoad();')}
+    ${cut('  const champAside = ', '  // the career changed')}
+    champLoad();
+    const o = { ${cut('karieraStart(id, diff, cars) {', "    // the career's car picker")} };
+    return { start: (id) => o.karieraStart(id), champ: () => champ, vozi: () => champ && chDiff(), disk: () => disk.v, load: champLoad, S };`)(C, K, P, career, { car: 0, difficulty, control: 'tilt2' }, kept);
+  const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5 }); return c; };
+  const run = (id, difficulty, kept = null) => { try { const b = igra(kept, odprto(), difficulty); b.start(id); return { d: b.champ().diff, izb: b.champ().izb === true, v: b.vozi(), b }; } catch (e) { return { err: e.message }; } };
+  const je = (L) => J(L.map(r => r.err || [r.d, r.izb ? 1 : 0, r.v])), F = 's4-finale', Z = 's1-krog', Q = 'k-asia';   // [the cup's (and its prizes'), super težka the player's own pick, the race's]
+  const nov1 = je([run(F, 0), run(F, 1), run(F, 2), run(F, 3), run(Z, 0), run(Z, 2), run(Z, 3), run(Q, 1), run(Q, 3)]);
+  check('karieraStart: a stage\'s cup at its own difficulty with easy, medium or hard picked (the final: raced at 2, its prizes at 3\'s), at super težka with super težka; CIRCUIT\'s cup at the setting',
+    nov1 === '[[3,0,2],[3,0,2],[3,0,2],[3,1,3],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3]]', nov1);
+  // kept and loaded again (the page reloaded): only super težka picked since, or no longer, changes a cup with no race driven; one with a race driven keeps its own;
+  // an older save has no izb: its 3 raced as 2, as then
+  const disk = (r) => r.err ? null : r.b.disk(), vozena = (id, w) => w && J(Object.assign(JSON.parse(w), { rounds: [{ track: cupIn(P, id).tracks[0], order: [C.PLAYER_KEY], rain: 0 }] }));
+  const f3 = disk(run(F, 3)), z3 = disk(run(Z, 3)), z1 = disk(run(Z, 1)), q1 = disk(run(Q, 1)), q3 = disk(run(Q, 3)), star = vozena(F, disk(run(F, 1)));
+  const zdaj = je([run(F, 0, f3), run(Z, 2, z3), run(Z, 2, z1), run(Z, 3, z1), run(Q, 2, q1), run(Q, 3, q1), run(Q, 1, q3), run(F, 0, vozena(F, f3)), run(Z, 3, vozena(Z, z1)), run(F, 3, star)]);
+  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three do not; with one driven it keeps its difficulty',
+    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 if (bad) process.exit(1);

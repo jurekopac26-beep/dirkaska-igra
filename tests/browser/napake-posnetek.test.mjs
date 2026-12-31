@@ -6,7 +6,7 @@
 // posnetek=<name>); pojdi: the replay at a time poses the cars as recorded, a picture of it; Končaj: the title; a flag just after the last
 // sample still the file's own (Zastavice). tools/posnetek.mjs on the
 // file: the summary, its JSON, a picture at a time. The header for tools/voznja.mjs (AI po tvoji liniji): the player's car (pf), the tyres
-// (ty), a changing weather (wxs); the tool on the file.
+// (ty), a changing weather (wxs); the tool on the file. How hard the race was raced (tez): as it stood at the start, whatever is picked later.
 //   node tests/browser/napake-posnetek.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +25,7 @@ try {
   await Q.evaluate(() => window.__game.resume()); await Q.waitForTimeout(400);
   await Q.keyboard.press('KeyF'); await Q.waitForTimeout(500);
   await Q.evaluate(() => window.__game.pause());
+  const tez0 = await Q.evaluate(() => { const g = window.__game, z = g.S.difficulty, O = g.race.opts, t = { izbrana: z, dirka: O.difficulty, ai: O.aiLevel, vrsta: g.race.diff, teza: O.teza || 0, linija: O.voznja ? 1 : 0 }; g.S.difficulty = (z + 1) % 4; return JSON.stringify(t); });   // (another difficulty picked while the race runs: not this race's)
   const r0 = await Q.evaluate(() => ({ sum: window.__game.recSum(), flags: window.__game.recFlags, ver: (/[?&]v=(\w+)/.exec(document.querySelector('script[src^="js/game.js"]').getAttribute('src')) || [0, 'lokalno'])[1],
     cars: window.__game.race.cars.map(c => c.name), pl: window.__game.race.cars.indexOf(window.__game.race.player) }));
 
@@ -45,7 +46,7 @@ try {
     const sum = eval(SUM), blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]), { H, frames } = await Napake.rrp.beri(blob);
     const me = H.cars.find(c => c.pl) || {}, O = window.__game.race.opts;
     return { sum: sum(frames), n: frames.length, track: H.track, ver: H.ver, mode: H.mode, wx: H.wx, w: H.w, nc: H.n, cars: H.cars.map(c => c.name), pl: H.cars.findIndex(c => c.pl), flags: H.flags, dev: H.dev, zvok: H.zvok, date: H.date, laps: H.laps, lap1: H.cars[0].lap,
-      pf: me.pf || null, pfs: H.cars.filter(c => c.pf).length, ty: H.ty, wxs: H.wxs === undefined ? 'none' : H.wxs, upg: JSON.stringify(O.playerUpg || null), setup: JSON.stringify(O.playerSetup || null) };
+      pf: me.pf || null, pfs: H.cars.filter(c => c.pf).length, ty: H.ty, tez: JSON.stringify(H.tez), wxs: H.wxs === undefined ? 'none' : H.wxs, upg: JSON.stringify(O.playerUpg || null), setup: JSON.stringify(O.playerSetup || null) };
   }, [b64, SUM]);
   T.check('read back: the same samples to the last bit (digest as __game.recSum), the header: Bathurst, the game\'s version, 22 cars as in the race, the player, the flag',
     r1.sum === r0.sum.h && r1.n === r0.sum.n && r1.track === 'bathurst' && r1.ver === r0.ver && r1.w === 7 && r1.nc === 22 && JSON.stringify(r1.cars) === JSON.stringify(r0.cars) && r1.pl === r0.pl &&
@@ -58,6 +59,10 @@ try {
   T.check('the header for tools/voznja.mjs: the player\'s car (pf: its upgrades, set-up and assist as the race has them), no other car\'s; ty 1 (Bathurst\'s race with tyres); no wxs (the weather does not change)',
     r1.pf && JSON.stringify(r1.pf.upg) === r1.upg && JSON.stringify(r1.pf.setup) === r1.setup && 'deli' in r1.pf && 'fm' in r1.pf && Number.isInteger(r1.pf.as) && r1.pf.as >= 0 && r1.pfs === 1 && r1.ty === 1 && r1.wxs === 'none',
     JSON.stringify({ pf: r1.pf, pfs: r1.pfs, ty: r1.ty, wxs: r1.wxs, upg: r1.upg, setup: r1.setup }));
+
+  const tz = JSON.parse(r1.tez || 'null');
+  T.check('the header says how hard it was raced (tez): the difficulty picked at the start (another picked while it ran does not count), the race\'s own and the rivals\' row, Teža vozil, Tekmeci po moji liniji',
+    r1.tez === tez0 && tz && tz.izbrana === 1 && tz.dirka === 1 && Array.isArray(tz.vrsta) && tz.vrsta.length === 6 && tz.teza === 0 && tz.linija === 0, JSON.stringify({ tez: r1.tez, tez0 }));
 
   // 3. not a recording: why, and no replay
   const bad = await Q.evaluate(async () => {
@@ -83,6 +88,8 @@ try {
   T.check('Shrani greyed with no race; Odpri …: the replay of the file on Bathurst (the panel closed, its controls), the same samples, the same cars and player, the flag on the timeline (Zastavice (1))',
     sb && o1.sum.h === r0.sum.h && o1.sum.n === r0.sum.n && JSON.stringify(o1.cars) === JSON.stringify(r0.cars) && o1.pl === r0.pl && !o1.set && o1.ui && o1.screen === 'none' && o1.flags === 'Zastavice (1)' && o1.nflag === 1 && /^Ti · /.test(o1.info),
     JSON.stringify(Object.assign({}, o1, { cars: o1.cars.length, sum0: r0.sum })));
+  const tz2 = await P.evaluate(async () => { window.__game.S.difficulty = 3; const w = await Napake.rrp.pisi(), { H } = await Napake.rrp.beri(w.blob); return JSON.stringify(H.tez); });
+  T.check('the file\'s race saved again: how hard it was raced as the file had it (tez), not this game\'s own setting', tz2 === tez0, JSON.stringify({ tz2, tez0 }));
   const rp1 = await P.evaluate(() => { const r = window.__game.rpPit; return r && { n: r.log.length, cur: r.cur }; });
   T.check('a replay opened from a file has no pit log (the file holds none): __game.rpPit an empty list, none posed, no error', !!rp1 && rp1.n === 0 && rp1.cur === null, JSON.stringify(rp1));
   await P.waitForFunction(() => Napake.iskanje.done, null, { timeout: 60000, polling: 200 });
@@ -121,7 +128,7 @@ try {
   const js = fs.existsSync(path.join(tout, 'povzetek.json')) ? JSON.parse(fs.readFileSync(path.join(tout, 'povzetek.json'), 'utf8')) : null;
   const pics = fs.existsSync(tout) ? fs.readdirSync(tout).filter(f => f.endsWith('.png')) : [];
   T.check('tools/posnetek.mjs: the summary (Bathurst, 22 cars, the flag), povzetek.json with the report and the tool\'s own flags, a picture at 20 s',
-    res.code === 0 && /bathurst/.test(res.out) && js && js.glava.track === 'bathurst' && js.glava.n === 22 && js.zastavice.length === 1 && Array.isArray(js.samodejne) && /^RRA-NAPAKE/.test(js.porocilo) && js.glava.zvok === r1.zvok && res.out.includes('zvok ' + r1.zvok) && pics.some(f => /^20\.0s-ti-lezece\.png$/.test(f)),
+    res.code === 0 && /bathurst/.test(res.out) && js && js.glava.track === 'bathurst' && js.glava.n === 22 && JSON.stringify(js.glava.tez) === tez0 && /težavnost: izbrana srednja, v dirki srednja \(tekmeci \[/.test(res.out) && js.zastavice.length === 1 && Array.isArray(js.samodejne) && /^RRA-NAPAKE/.test(js.porocilo) && js.glava.zvok === r1.zvok && res.out.includes('zvok ' + r1.zvok) && pics.some(f => /^20\.0s-ti-lezece\.png$/.test(f)),
     JSON.stringify({ code: res.code, pics, out: res.out.split('\n').slice(0, 12) }));
   const zt = js && js.zatikanje, zv = zt ? zt.vzorci : [];
   T.check('tools/posnetek.mjs --zatikanje: the replay walked every 5 s, a frame\'s draw calls, vertices and time at each, the heaviest moments in zatikanje.txt',

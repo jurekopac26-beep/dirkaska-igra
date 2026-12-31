@@ -1149,6 +1149,7 @@
         for (const k of Object.keys(g.attributes)) { const A = g.attributes[k], n = A.itemSize, B = new Float32Array(keep.length * 3 * n); keep.forEach((v, q) => B.set(A.array.subarray(v * n, (v + 3) * n), q * 3 * n)); g.setAttribute(k, new THREE.Float32BufferAttribute(B, n)); }
         g.computeBoundingSphere();
       }
+      if (World.podrast) World.podrast.popravi((x, y, z, c, lezi) => { if (naTlaku(x, z)) return false; const t = barvaTal(x, z); for (let j = 0; j < 3; j++) c[j] = lerp(c[j], t[j] * TEK[j], lezi ? 0.9 : 0.35); });   // (the same for the tufts and patches of js/world-podrast.js)
       barvaTal = null; rob.tlak = nT;   // (triangles of the later groups' roadside ground not shown: on the paving, in a long building, on the bridge's way)
     }
     // (OSM's car parks within 80 m of the road: on the grey asphalt the rows of bays along their edges, 2.5 x 5 m, with their lines, and cars in about

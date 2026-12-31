@@ -153,16 +153,16 @@
  },
  "world": {
   "bathurst": {
-   "meshes": 1280,
-   "verts": 1419556,
-   "instances": 8907,
+   "meshes": 1238,
+   "verts": 1328365,
+   "instances": 6836,
    "props": 103,
    "crowd": 140,
-   "world": "5474c0a9",
+   "world": "ce64f657",
    "propsHash": "132d2f21",
    "floor": "7d33a137/12404",
    "groups": {
-    "-:MeshLambertMaterial": "8bca4a7e",
+    "-:MeshLambertMaterial": "4b81555c",
     "osmFences:MeshLambertMaterial": "6ee365ad",
     "bt-mreza:MeshLambertMaterial": "91abe4bc",
     "bt-brv:MeshLambertMaterial": "eb6d6312",
@@ -170,7 +170,7 @@
     "bt-hise:MeshLambertMaterial": "81d1f627",
     "poti:MeshLambertMaterial": "df8ac86b",
     "btPrah:MeshLambertMaterial": "449758cf",
-    "rob:MeshLambertMaterial": "81196dee",
+    "rob:MeshLambertMaterial": "e6cd38bf",
     "btObcestje:MeshLambertMaterial": "3e13c54c",
     "btPesekCel:MeshLambertMaterial": "2d7e7ab9",
     "crowd:MeshLambertMaterial": "28371cc3",
@@ -189,6 +189,8 @@
     "sceneSmoke:MeshLambertMaterial": "eb0ab87a",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "93266dbf",
+    "podrast-trava:MeshLambertMaterial": "82bb17fa",
+    "podrast-grmi:MeshLambertMaterial": "49867777",
     "zaslon-okvir:MeshLambertMaterial": "112ad926",
     "zaslon-slika:MeshBasicMaterial": "4a81c771"
    }

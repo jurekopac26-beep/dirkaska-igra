@@ -17,7 +17,7 @@
 // - a destroyed car (the KAZE RS with »Odpadlo kolo: Dirka teče naprej«, so no wheel rule): VOZILO UNIČENO with Odstopi (two taps), not seen through
 //   the pause (its buttons there are the pause's); the results with Odstop (no record), Ogled vozila (close, from over the road, upright
 //   too); in the
-//   statistics a race (Dirke), never a finish (no win, podium, track raced to the line, achievement of the finish), the km as driven
+//   statistics a race (Dirke), never a finish (no win, podium, track raced to the line), the km as driven
 // - the commentator's destruction lines: the player's lost part (its own name), the wreck, fire; a rival's wheel, fire and retirement
 //   nearby; the counts afresh after a repair; the player's wheel last (no "three wheels": the wheel rule ends the game, 9. 11. 2026)
 //   node tests/browser/cars-ui.test.mjs
@@ -42,6 +42,8 @@ const settleInit = () => {
       requestAnimationFrame(step); };
     requestAnimationFrame(step); });
 };
+// a championship just started (the Home Cup; the choice of a series is gone): kept before the game loads, once
+const CUP = (car) => `if (!localStorage.getItem('tdgp-champ')) localStorage.setItem('tdgp-champ', '{"v":1,"id":"domaci","diff":1,"car":"${car}","n":19,"rounds":[]}');`;
 const SETTLE = { content: '(' + settleInit + ')();' };
 const settle = (page, scr = null, w = 0, h = 0) => page.evaluate(([scr, w, h]) => window.__settled(scr, w, h), [scr, w, h]);
 const resize = async (page, width, height) => { await page.setViewportSize({ width, height }); await settle(page, null, width, height); };
@@ -84,7 +86,7 @@ const garOk = (L) => { const g = L.gar, land = L.vw > L.vh, inside = (a, b) => a
 try {
   // 1. the car screen at 844×390 (a phone on its side): the rows over the showroom, left of the panel
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'kaze' }, { width: 844, height: 390 }, { init: { content: '(' + padInit + ')();(' + settleInit + ')();' } });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', carV: 3, carId: 'kaze' }, { width: 844, height: 390 }, { init: { content: CUP('kaze') + '(' + padInit + ')();(' + settleInit + ')();' } });
     const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
     await act('to-car'); await settle(page, 'car');
     const L = await page.evaluate(layout);
@@ -199,27 +201,21 @@ try {
       JSON.stringify({ cats: S6.cats, strip: S6.strip, arrows: S6.arrows, panel: S6.panel, next: S6.next }));
     T.check('360×640: the car\'s tap there too, clear of the panel', garOk(S6), JSON.stringify({ gar: S6.gar, mid: S6.mid, hint: S6.hint, panel: S6.panel, on: S6.garOn }));
     await resize(page, 390, 844);
-    // the career: ✓ for the cars in the garage, the price for the others; the garage by category in the display order; upgrade prices the garage's, the same for every class
+    // the career: ✓ for the cars in the garage, the price for the others; upgrade prices the garage's, the same for every class
     const car = await page.evaluate(async () => {
       const g = window.__game;
-      g.onAction('to-career'); g.onAction('career-toggle'); await window.__settled('career');
-      const kids = [...document.getElementById('career-garage').children].map(e => e.tagName === 'H4' ? '#' + e.textContent : e.dataset.g + ':' + e.querySelector('b').textContent);
+      g.karieraZacni();
       g.onAction('to-title'); g.onAction('to-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the career gave the LEV S: back to the TIGER GT)
-      const chips = [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent);
+      const chipsOf = () => [...document.querySelectorAll('#car-strip .car-chip')].map(e => e.textContent), prosti = chipsOf();   // (Single race: every car free, no price)
+      g.onAction('champ-car'); await window.__settled('car'); document.querySelector('#car-cats [data-cat="dirkalni"]').click(); await window.__settled('car');   // (the championship's Izberi avto: the cars to buy)
+      const chips = chipsOf(); g.onAction('to-title'); g.onAction('champ-car'); await window.__settled('car');
       const price = (id) => { g.S.car = Core.MODELS.findIndex(m => m.id === id); g.career.cars.push(id); g.career.upg[id] = { motor: 0, gume: 0, zavore: 0, aero: 0 }; g.onAction('to-upg');
         const t = [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent); g.onAction('upg-done'); return t; };
-      return { kids, chips, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
+      return { chips, prosti, levs: price('levs'), titan: price('titan'), mravlja: price('mravlja'), skorpijon: price('skorpijon') };
     });
-    const wantKids = await page.evaluate((src) => { const want = (0, eval)('(' + src + ')')(), out = [];
-      const k = (m) => m.def && m.def.traffic ? 'promet' : m.cat;
-      for (const c of Core.CATS.concat([{ id: 'promet', name: 'Promet' }])) { const L = want.filter(id => k(Core.MODELS.find(m => m.id === id)) === c.id); if (!L.length) continue; out.push('#' + c.name); for (const id of L) out.push(c.id + ':' + Core.MODELS.find(m => m.id === id).name); }
-      return out; }, expectOrder.toString());
-    const heads = car.kids.filter(k => k[0] === '#'), Core_n = await page.evaluate(() => Core.MODELS.filter(m => !m.retired).length);
-    T.check('the career\'s garage: every car under its category\'s heading (Mali avti … Posebni, Promet), in the display order; the retired model not in it (the LEV S once)',
-      car.kids.join('|') === wantKids.join('|') && car.kids.length === Core_n + 11 && heads.length === 11 && heads[0] === '#Mali avti' && heads[9] === '#Posebni' && heads[10] === '#Promet' && car.kids.filter(k => k === 'mali:LEV S').length === 1,
-      JSON.stringify(car.kids.slice(0, 8)));
-    T.check('the career\'s strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
+    T.check('the career\'s championship strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
+    T.check('the career on, Single race\'s strip: every car free, no price', car.prosti.length > 3 && car.prosti.some(t => /^TIGER GT/.test(t)) && !car.prosti.some(t => /🪙/.test(t)), JSON.stringify(car.prosti));
     T.check('the career\'s upgrade prices the garage\'s (B488), dearer on a dear car (B665): the engine\'s first and third level 580 and 3.070 coins on the LEV S and the MRAVLJA, 1.220 and 6.350 on the TITAN, 1.740 and 9.210 on the ŠKORPIJON H',
       [[car.levs, '580', '3.070'], [car.mravlja, '580', '3.070'], [car.titan, '1.220', '6.350'], [car.skorpijon, '1.740', '9.210']].every(([c, a, b]) => c[1].startsWith('Stopnja 1' + a + '\u00a0') && c[3].startsWith('Dirkalni' + b + '\u00a0')),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
@@ -232,7 +228,7 @@ try {
   // app.test.mjs is the one about it)
   {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', null, { width: 480, height: 270 }, { context: { serviceWorkers: 'block' }, init: SETTLE });
-    const load = async (raw) => { await page.evaluate((raw) => localStorage.setItem('tdgp-settings', raw), raw); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
+    const load = async (raw) => { await page.evaluate((raw) => { localStorage.removeItem('tdgp-prosto'); localStorage.setItem('tdgp-settings', raw); }, raw); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 60000 });
       return page.evaluate(() => ({ car: Core.MODELS[window.__game.S.car].id, stored: JSON.parse(localStorage.getItem('tdgp-settings') || 'null') })); };
     const m1 = await load(JSON.stringify({ carV: 2, car: 35, sound: 0, comm: 0 }));
     const m2 = await load(JSON.stringify({ carV: 3, carId: 'xx', car: 12, sound: 0, comm: 0 }));
@@ -287,12 +283,12 @@ try {
   // 8. a championship started with the TITAN: its rivals the TITAN's field (fieldN TITANs, the rest its fill's cars); after "Izberi avto" to
   //    the LEV S, still that field in the next round's qualifying and race; the standings show them
   {
-    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana', carV: 3, carId: 'titan', quali: 0, damage: 1 }, { width: 480, height: 270 }, { init: SETTLE });
+    const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', name: 'Ana', carV: 3, carId: 'titan', quali: 0, damage: 1 }, { width: 480, height: 270 }, { init: { content: CUP('titan') + SETTLE.content } });
     const act = (a) => page.evaluate((a) => window.__game.onAction(a), a);
     const rivals = () => page.evaluate(() => { const r = window.__game.race; return { n: r.cars.length, cars: [...new Set(r.cars.filter(c => !c.isPlayer).map(c => c.m.id))].join(), me: r.player.m.id, champ: !!r.champ }; });
     await act('to-champ'); await settle(page, 'champ');
     const pick0 = await page.evaluate(() => document.getElementById('ch-diff').textContent);
-    await page.evaluate(() => document.querySelector('[data-champ="domaci"]').click()); await act('champ-go');
+    await act('champ-go');
     await page.waitForFunction(() => { const g = window.__game; return !!(g.race && g.race.champ && g.race.track.def.id === Core.CHAMPS.find(c => c.id === 'domaci').tracks[0]); }, null, { timeout: 90000 });
     const r1 = await rivals();
     await page.evaluate(async () => { const g = window.__game; g.pause(); for (let i = 0; i < 900 && g.phase !== 'done'; i++) { g.sim(1, true); if (i % 20 === 0) await new Promise(r => setTimeout(r, 0)); } });
@@ -440,10 +436,10 @@ try {
       tap2.screen === 'results' && tap2.title === 'Odstop' && tap2.pos === '✕' && /^Odstop v 1\. krogu/.test(tap2.sub) && tap2.row && tap2.row[0] === '–' && tap2.row[3] === 'Odstop' && tap2.dnfRow && tap2.last && tap2.out && !(rec && (rec.bestRace || rec.bestPos)) && tap2.said.includes('retired'),
       JSON.stringify({ tap2: Object.assign({}, tap2, { rec, st: undefined, stored: undefined }) }));
     const S1 = tap2.st;
-    T.check('retired in the statistics: one race more (saved), never a finish: no win, podium or fastest lap, the track not raced to the line, no achievement of the finish (Prvi cilj, Brez praske, Napadalec); the km and the time as driven',
+    T.check('retired in the statistics: one race more (saved), never a finish: no win, podium or fastest lap, the track not raced to the line; the km and the time as driven',
       S1.races === st0.races + 1 && tap2.stored && tap2.stored.races === S1.races && S1.wins === st0.wins && S1.podiums === st0.podiums && S1.fl === st0.fl && !S1.tracks[PROGA] &&
-      !S1.ach.first && !S1.ach.cleanRace && !S1.ach.overtake && !S1.ach.win && st0.km > km0 && S1.km >= st0.km && S1.time >= st0.time,
-      JSON.stringify({ km0: +km0.toFixed(3), st0: { races: st0.races, wins: st0.wins, km: +st0.km.toFixed(2), tracks: st0.tracks, ach: Object.keys(st0.ach) }, st1: { races: S1.races, wins: S1.wins, podiums: S1.podiums, km: +S1.km.toFixed(2), tracks: S1.tracks, ach: Object.keys(S1.ach) } }));
+      st0.km > km0 && S1.km >= st0.km && S1.time >= st0.time,
+      JSON.stringify({ km0: +km0.toFixed(3), st0: { races: st0.races, wins: st0.wins, km: +st0.km.toFixed(2), tracks: st0.tracks }, st1: { races: S1.races, wins: S1.wins, podiums: S1.podiums, km: +S1.km.toFixed(2), tracks: S1.tracks } }));
     // Ogled vozila: the photo mode on the player's car, up close, from over the road (the retired car stands on the run-off: not from the
     // far side of it); held upright the same, close (the 24 mm lens); back to the results
     const view = () => page.evaluate(async () => { const g = window.__game, r = g.race, P = r.player, T = r.track, W = P.wreck;

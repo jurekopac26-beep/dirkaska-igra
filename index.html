@@ -142,12 +142,8 @@
       <div class="btns">
         <button class="btn primary" data-act="to-car">Dirkaj</button>
         <button class="btn chalbtn off" data-act="to-chal" id="btn-chal">Izziv</button>
-        <button class="btn champbtn" data-act="to-champ" id="btn-champ">Prvenstvo</button>
-        <button class="btn careerbtn" data-act="to-career" id="btn-career">Kariera</button>
         <button class="btn netbtn" data-act="to-online">Dirka s prijateljem</button>
         <button class="btn" data-act="to-board">Lestvica</button>
-        <button class="btn" data-act="to-stats">Dosežki</button>
-        <button class="btn" data-act="to-school">Šola vožnje</button>
         <button class="btn" data-act="to-settings">Nastavitve</button>
         <button class="btn fsbtn" data-act="fullscreen" id="btn-fs">Celoten zaslon</button>
         <button class="btn appbtn off" data-act="install" id="btn-install">Namesti igro</button>
@@ -181,20 +177,6 @@
       <div class="btns horiz">
         <button class="btn ghost" data-act="to-title" id="car-back">Nazaj</button>
         <button class="btn primary" data-act="to-track" id="car-next">Naprej</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="s-career" class="screen">
-    <div class="panel career-panel">
-      <div class="car-head"><h2>Kariera</h2><span id="career-money" class="tag money">10.000 🪙</span></div>
-      <p id="career-info" class="desc"></p>
-      <p id="career-rival" class="desc rival"></p>
-      <div id="career-garage" class="garage"></div>
-      <div class="btns horiz">
-        <button class="btn ghost" data-act="to-title">Nazaj</button>
-        <button class="btn" data-act="career-reset" id="career-reset">Nova kariera</button>
-        <button class="btn primary" data-act="career-toggle" id="career-toggle">Začni kariero</button>
       </div>
     </div>
   </section>
@@ -253,7 +235,7 @@
         <div class="row" title="Velja za novo fiziko. Drseč: avto v hitrem ovinku drsi bolj postrani, zadek gre ven prvi"><span class="rlbl">Slog nove fizike</span><div class="seg" data-set="slide"><button data-v="0">Običajen</button><button data-v="1">Drseč</button></div></div>
         <div class="row" title="Vsa vozila v dirki, tvoje in tekmeci, so težja: počasneje pospešujejo, dlje zavirajo, počasneje zavijejo in jih trk manj premakne. Običajna: vozila kot doslej"><span class="rlbl">Teža vozil</span><div class="seg" data-set="teza"><button data-v="0">Običajna</button><button data-v="1">+15 %</button><button data-v="2">+30 %</button><button data-v="3">+50 %</button></div></div>
         <div class="row"><span class="rlbl">Pomoč pri driftu</span><div class="seg" data-set="assist"><button data-v="0">Nizka</button><button data-v="1">Srednja</button><button data-v="2">Visoka</button></div></div>
-        <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Dirke kot Težka, z večjo nagrado">Super težka</button></div></div>
+        <div class="row"><span class="rlbl">Težavnost</span><div class="seg" data-set="difficulty"><button data-v="0">Lahka</button><button data-v="1">Srednja</button><button data-v="2">Težka</button><button data-v="3" title="Najhitrejši tekmeci na meji avta, za tabo ne čakajo">Super težka</button></div></div>
         <div class="row"><span class="rlbl">Samodejni plin</span><div class="seg" data-set="autoGas"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row" title="Za začetnike: pred ovinkom zavre namesto tebe (samo pedal, fizika avta ostane enaka)"><span class="rlbl">Samodejno zaviranje<small class="rsub">Pred ovinkom zavre namesto tebe; volan ostane tvoj</small></span><div class="seg" data-set="autoBrake"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
         <div class="row"><span class="rlbl">Opozorila za ovinke</span><div class="seg" data-set="notes"><button data-v="0">Izklop</button><button data-v="1">Vklop</button></div></div>
@@ -298,10 +280,16 @@
           <div class="set-sub">Shranjena igra</div>
           <div class="row prof-row"><span class="rlbl">Izvozi v datoteko<small id="prof-exp-t"></small></span><button class="btn mini" data-act="prof-export">Izvozi</button></div>
           <div class="row prof-row"><span class="rlbl">Uvozi iz datoteke<small>zamenja trenutni napredek</small></span><button class="btn mini" data-act="prof-import">Uvozi</button></div>
+          <div class="row prof-row" id="kn-row"><span class="rlbl">Kariera<small id="kn-opis">začne kariero od začetka</small></span><button class="btn mini" data-act="kariera-nova" id="kn-gumb">Nova kariera</button></div>
+          <div class="kn-vpr off" id="kn-vpr" role="group" aria-labelledby="kn-nas">
+            <b id="kn-nas">Začnem novo kariero?</b>
+            <p id="kn-txt"></p>
+            <div class="kn-gumba"><button class="btn mini" data-act="kariera-nova-ne" id="kn-ne">Prekliči</button><button class="btn mini kn-da" data-act="kariera-nova-da">Začni znova</button></div>
+          </div>
           <details class="set-cat" id="set-kopije">
             <summary>Varnostne kopije <small id="kop-n"></small></summary>
             <div class="set-body">
-              <div class="set-note">Igra sama shrani kopijo napredka po vsaki končani dirki (zadnji dve), pred uvozom profila in pred obnovo kopije (brez duhov). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
+              <div class="set-note">Igra sama shrani kopijo napredka po vsaki končani dirki (zadnji dve), pred uvozom profila, pred obnovo kopije in pred novo kariero (brez duhov). Kopije so v tem brskalniku: če telefon izbriše podatke brskalnika, izginejo skupaj z igro. Za to je izvoz v datoteko.</div>
               <div id="kopije-list"></div>
             </div>
           </details>
@@ -453,12 +441,11 @@
       <div class="res-table-wrap"><div id="res-tt" class="off"></div><table id="res-table"><thead><tr><th>#</th><th>Voznik</th><th>Avto</th><th>Čas</th><th>Naj. krog</th></tr></thead><tbody></tbody></table><div id="res-laps" class="off"></div><div id="res-ch" class="off"></div></div>
       <p id="res-lpt" class="res-lpt off"></p>
       <p id="res-svt" class="res-lpt off"></p>
-      <div id="res-prvi" class="res-save res-prvi off"><span>Prva dirka je za tabo. Kaj zdaj?</span><div class="rs-b"><button class="btn mini" data-act="prvi-school">Šola vožnje</button><button class="btn mini" data-act="prvi-tracks">Proge</button><button class="btn mini primary" data-act="prvi-career">Kariera</button></div></div>
+      <div id="res-prvi" class="res-save res-prvi off"><span>Prva dirka je za tabo. Kaj zdaj?</span><div class="rs-b"><button class="btn mini" data-act="prvi-tracks">Proge</button><button class="btn mini primary" data-act="prvi-career">Kariera</button></div></div>
       <div id="res-save" class="res-save off"><span id="res-save-t"></span><div class="rs-b"><button class="btn mini" data-act="save-later">Ne zdaj</button><button class="btn mini primary" data-act="save-export">Shrani profil</button></div></div>
       <div class="btns horiz">
         <button class="btn ghost" data-act="to-title">Glavni meni</button>
         <button class="btn" data-act="replay" id="res-replay">Posnetek</button>
-        <button class="btn off" data-act="to-school" id="res-school">Šola vožnje</button>
         <button class="btn off" data-act="replay-hl" id="res-hl">Najboljši trenutki</button>
         <button class="btn off" data-act="chal-send" id="res-chal">Izzovi prijatelja</button>
         <button class="btn off" data-act="chal-reply" id="res-reply">Pošlji odgovor</button>
@@ -526,27 +513,6 @@
         <button class="btn ghost" data-act="to-title">Nazaj</button>
         <button class="btn ghost off" data-act="champ-quit" id="ch-quit">Opusti</button>
         <button class="btn primary" data-act="champ-go" id="ch-go">Začni</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="s-school" class="screen">
-    <div class="panel board-panel">
-      <h2>Šola vožnje</h2>
-      <p class="desc">Štiri vaje z medaljami, vse z avtom KAZE RS (serijski, na suhem). Medalje za štart in drift ter časovna omejitev idealne linije so merjene ob vožnji avtopilota z istim avtom in fiziko.</p>
-      <div id="school-list" class="res-table-wrap school-list"></div>
-      <div class="btns horiz">
-        <button class="btn ghost" data-act="to-title">Nazaj</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="s-stats" class="screen">
-    <div class="panel board-panel">
-      <h2>Dosežki</h2>
-      <div id="stats-body" class="res-table-wrap"></div>
-      <div class="btns horiz">
-        <button class="btn ghost" data-act="to-title">Nazaj</button>
       </div>
     </div>
   </section>
@@ -1020,6 +986,10 @@
 <script src="js/world.js"></script>
 <script src="js/world-voda.js"></script>
 <script src="js/world-rastje.js"></script>
+<script src="js/data/vrste.js"></script>
+<script src="js/world-vrste-liki.js"></script>
+<script src="js/world-vrste.js"></script>
+<script src="js/world-podrast.js"></script>
 <script src="js/world-zastave.js"></script>
 <script src="js/world-cesta.js"></script>
 <script src="js/world-stavbe.js"></script>
