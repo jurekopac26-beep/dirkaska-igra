@@ -63,13 +63,14 @@ window.MenuIzbor = (function () {
     return { push, drop, clear, depth: (who) => st.filter(l => !who || l.who === who).length, busy: () => want >= 0 };   // (busy: its own step back not yet answered)
   })();
 
-  /* the progress marks: p the game's progress ({ done, pos, medal, txt, what }) */
+  /* the progress marks: p the game's progress ({ done, pos, medal, txt, what; lock: shown, not driven, the free edition }) */
   const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.6 8.4l2.9 2.9 5.9-6.6" fill="none" stroke="#062a14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const KIND = ['done', 'gold', 'silver', 'bronze'], RANK = ['gold', 'silver', 'bronze', 'done'];
-  const KNAME = { gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal', done: 'Finished', new: 'Not driven yet' };
-  const kindOf = (p) => !p || !p.done ? 'new' : KIND[p.medal] || 'done';
-  const mark = (p) => { const k = kindOf(p); return '<i class="pr ' + k + '" role="img" aria-label="' + KNAME[k] + '">' + (k === 'new' ? 'NEW' : k === 'done' ? TICK : p.medal) + '</i>'; };
-  const bestOf = (ps) => { let b = null; for (const p of ps) { const k = kindOf(p); if (k !== 'new' && (!b || RANK.indexOf(k) < RANK.indexOf(kindOf(b)))) b = p; } return b; };
+  const KNAME = { gold: 'Gold medal', silver: 'Silver medal', bronze: 'Bronze medal', done: 'Finished', new: 'Not driven yet', lock: 'Locked, only in the full version' };
+  const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+  const kindOf = (p) => p && p.lock ? 'lock' : !p || !p.done ? 'new' : KIND[p.medal] || 'done';
+  const mark = (p) => { const k = kindOf(p); return '<i class="pr ' + k + '" role="img" aria-label="' + KNAME[k] + '">' + (k === 'new' ? 'NEW' : k === 'lock' ? LOCK : k === 'done' ? TICK : p.medal) + '</i>'; };
+  const bestOf = (ps) => { let b = null; if (ps.length && ps.every(p => kindOf(p) === 'lock')) return ps[0]; for (const p of ps) { const k = kindOf(p); if (k !== 'new' && k !== 'lock' && (!b || RANK.indexOf(k) < RANK.indexOf(kindOf(b)))) b = p; } return b; };
   const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>';
@@ -193,11 +194,11 @@ window.MenuIzbor = (function () {
     const c = third(t), fact = (v, l) => '<div><b>' + esc(v) + '</b><small>' + l + '</small></div>';
     const facts = '<div class="izb-facts">' + fact(t.km.toFixed(2) + ' km', 'Length') + (c ? fact(c[0], c[1]) : '') + fact(typeOf(t), 'Type') + '</div>';
     const what = esc((p && p.what) || 'Best race');
-    const best = k === 'new' ? '<div class="izb-best new">' + mark(p) + '<small>' + what + '</small><b>Not driven yet</b></div>'
+    const best = k === 'lock' ? '<div class="izb-best new">' + mark(p) + '<small>Locked</small><b>Only in the full version</b></div>' : k === 'new' ? '<div class="izb-best new">' + mark(p) + '<small>' + what + '</small><b>Not driven yet</b></div>'
       : '<div class="izb-best">' + mark(p) + '<small>' + what + '</small><b>' + esc(p.txt || '—') + (p.pos ? '<span>' + ord(p.pos) + ' place</span>' : '') + '</b></div>';
     const photo = ph && t.img ? '<div class="izb-photo"><img src="' + esc(t.img) + '" alt="' + esc(t.name) + '"></div>' : '';
     return '<div class="izb-body in izb-tc' + (photo ? ' ph' : '') + '"><div class="izb-tcr">' + photo + pic + facts + '</div>' + best + graph(o.heights ? o.heights(id) : null) +
-      '<div class="izb-btns"><button class="izb-sel" data-sel="' + esc(id) + '">Select</button><button class="izb-race" data-race="' + esc(id) + '">Race!</button></div></div>';
+      '<div class="izb-btns"><button class="izb-sel" data-sel="' + esc(id) + '">Select</button>' + (k === 'lock' ? '' : '<button class="izb-race" data-race="' + esc(id) + '">Race!</button>') + '</div></div>';
   }
   function graph(g) {
     const H = g && g.H; if (!H || H.length < 2) return '';

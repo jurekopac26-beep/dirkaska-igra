@@ -520,7 +520,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 's1-krog': 2 }, cilji: {}, prve: [], km: { mali: 37 } } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 'z-krog': 2 }, cilji: {}, prve: [], km: { mali: 37 }, zac: 1 } })));
     await page.reload(); await ready(page);
     await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'levs'); });
     await page.evaluate(() => { window.MenuDolina = undefined; });   // (the path without the valley, e.g. no WebGL)
@@ -566,7 +566,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(300);
     const ls = await ev(page, 'const s = root.querySelector(".sheet.krog"); return s && { cards: s.querySelectorAll(".kv-list .kv-card").length, ids: [...s.querySelectorAll(".kv-list .kv-card")].map(c => c.dataset.id), go: s.querySelectorAll(".kv-list .kv-card:not(.lkd) [data-act^=kkgo]").length, lk: s.querySelectorAll(".kv-list .kv-card.lkd").length };');   // (v25: the tall cards, kvCard)
     const nLk = k.dogodki.filter(e => e.stanje === 'zaklenjen').length;
-    T.check('CIRCUIT: opened from the map, a card an event (5 cups, 22 tracks), the locked ones locked', k && k.proge === 22 && k.pokali === 5 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
+    T.check('CIRCUIT: opened from the map, a card an event (6 cups, 24 tracks), the locked ones locked', k && k.proge === 24 && k.pokali === 6 && ls && ls.cards === k.dogodki.length && JSON.stringify(ls.ids) === JSON.stringify(k.dogodki.map(e => e.id)) && ls.lk === nLk && ls.go === ls.cards - nLk && nLk > 0, JSON.stringify({ ls, n: k && k.dogodki.length, nLk }));
     const lk = k.dogodki.find(e => e.stanje === 'zaklenjen');
     await page.click(`[data-act="kkev:${lk.id}"]`); await page.waitForTimeout(200);
     await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
@@ -597,7 +597,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
   {
     const { ctx, page, errors } = await open({}, { width: 360, height: 640 });
     await ready(page);
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['levs'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, zac: 1 } })));
     // (the game's bridge is not on window: caught as the game hands it to Menu.init)
     await page.addInitScript(() => { let M; Object.defineProperty(window, 'Menu', { configurable: true, get: () => M, set(v) { const i = v.init; v.init = (b) => { window.__bridge = b; return i(b); }; M = v; } }); });
     await page.reload(); await ready(page);

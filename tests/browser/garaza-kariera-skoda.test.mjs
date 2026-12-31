@@ -36,7 +36,7 @@ try {
   };
   // (kar: the career's race, a cup's round with the career's own car; else a Single race)
   const race = async (kar) => {
-    if (kar) await page.evaluate((id) => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-asia', 1, [id]); }, ID); else await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
+    if (kar) await page.evaluate((id) => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-start', 1, [id]); }, ID); else await page.evaluate(() => { const g = window.__game; g.S.track = PROGA; g.onAction('start'); });
     await page.waitForFunction((kar) => window.__game.race && window.__game.race.player && window.__game.phase !== 'none' && (!kar || window.__game.race.champ), !!kar, { timeout: 120000 });
     return page.evaluate(async () => { const P = window.__game.race.player; let s = null; for (let k = 0; k < 20 && !((s = Render.stanjeOf(P)) && s.udarci.length); k++) await new Promise(r => setTimeout(r, 100));
       return { id: P.m.id, color: P.color, num: P.num || 0, deli: P.deli || null, dmg: +(P.dmg + P.dz.reduce((a, b) => a + b, 0)).toFixed(3), ud: s ? s.udarci.map(e => e.lz) : [] }; });
