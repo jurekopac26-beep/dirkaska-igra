@@ -17,6 +17,8 @@ const Net = (function () {
   const PREFIX = 'apex-racing-dirkaska-';   // (the public server is shared by everyone who uses PeerJS; the game's first name, kept)
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // room codes: 4 of these (no 0/O or 1/I to mix up)
   const SILENT = 10000;   // ms without a word from a friend (pings and answers every 2 s, also in the background; race states 20 times a second): gone
+  const CUT = 6000;   // the same when the browser itself says that the line is down (ICE; a busy phone still answers there): sooner
+  const DOWN = ['disconnected', 'failed', 'closed'];
   const SERVER_ERR = ['network', 'socket-closed', 'socket-error', 'server-error'];   // the connection to the PeerJS server (not to a friend) broke
   const ROOM = 4;   // a private room: the host and up to three friends
   const QROOM = 22;   // a quick match: the one who waits and up to 21 who come
@@ -60,7 +62,8 @@ const Net = (function () {
       let was = performance.now(), mute = 0, rx = L.lastRx;
       ev(() => {
         const t = performance.now(); mute = L.lastRx === rx ? mute + Math.min(t - was, 2000) : 0; was = t; rx = L.lastRx;
-        if (mine() && c.open && t - L.lastRx > SILENT && mute > SILENT - 1500 && t > quietTill) lost(id, 'silent');
+        const pc = c.peerConnection, max = pc && DOWN.includes(pc.iceConnectionState) ? CUT : SILENT;
+        if (mine() && c.open && t - L.lastRx > max && mute > max - 1500 && t > quietTill) lost(id, 'silent');
       }, 1000);
     });
     c.on('data', (m) => {
