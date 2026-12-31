@@ -59,16 +59,17 @@ try {
       new Promise(res => setTimeout(() => res('no answer in 10 s: the page is busy'), 10000))]);
     throw new Error('the ghost of the link not stored: ' + String(e.message || e).split('\n')[0] + ' | ' + st + ' | page errors: ' + (B.errors.slice(0, 5).join(' ; ') || 'none'), { cause: e });
   });
-  const g1 = await pb.evaluate(() => ({ track: window.__game.S.track, hash: location.hash, toast: document.getElementById('toast').textContent, stored: JSON.parse(localStorage.getItem('tdgp-fghost-' + PROGA)) }));
-  T.check('the link opened: the friend\'s ghost kept for the track, the track chosen, a message; the address cleaned', g1.track === PROGA && g1.hash === '' && g1.toast.includes('Duh igralca Ana na progi ' + progaIme()) && g1.stored.name === 'Ana' && g1.stored.ghost.lap === 1, JSON.stringify({ track: g1.track, hash: g1.hash, toast: g1.toast }));
+  const g1 = await pb.evaluate(() => ({ duh: window.__duh, track: window.__game.S.track, hash: location.hash, toast: document.getElementById('toast').textContent, stored: JSON.parse(localStorage.getItem('tdgp-fghost-' + PROGA)) }));
+  T.check('the link opened: the friend\'s ghost kept for the track, the track chosen, a message; the address cleaned', g1.track === PROGA && g1.hash === '' && g1.toast.includes('Duh igralca Ana na progi ' + progaIme()) && g1.stored.name === 'Ana' && g1.stored.ghost.lap === 1, JSON.stringify({ ms: [g1.duh.unpack, g1.duh.store], track: g1.track, hash: g1.hash, toast: g1.toast }));   // (ms: the link unpacked, the ghost stored, from the page's start: the wait is long, so a slower title shows here; K1739)
   await startTrack(pb, PROGA);
   // (the race paused all along: it goes on only in the autopilot's steps, the two frames after each drawn with the race still, the ghost
   // where its run is at that moment; run in those frames, the race had the car with no one at the wheel, on a slow machine up to a
-  // fifth of a second a step, and a car driven into a wall stays there: the player's car is never put back on the road)
-  const seen = await pb.evaluate(async () => { const g = window.__game, out = []; g.pause();
-    for (let k = 0; k < 150 && out.filter(o => o.vis).length <= 5; k++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const f = Render.ghostF; out.push({ lap: g.race.player.lap, vis: !!(f && f.visible), tag: f && f.tag }); }
+  // fifth of a second a step, and a car driven into a wall stays there: the player's car is never put back on the road;
+  // the autopilot's car standing over 3 s is put back here, as the game does with the other cars: the check is of the ghost; resc = how often; K1739)
+  const seen = await pb.evaluate(async () => { const g = window.__game, out = []; let resc = 0; g.pause();
+    for (let k = 0; k < 150 && out.filter(o => o.vis).length <= 5; k++) { g.sim(1, true); const C = g.race.player; if (C.stuckT > 3) { g.race.rescue(C); resc++; } await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const f = Render.ghostF; out.push({ lap: g.race.player.lap, vis: !!(f && f.visible), tag: f && f.tag }); }
     const P = g.race.player;
-    return { gf: g.ghostF, vis: out.filter(o => o.vis).length, lap1: out.filter(o => o.lap === 1 && o.vis).length, tag: (out.find(o => o.tag) || {}).tag, n: out.length, lap: P.lap, s: Math.round(P.q.s) }; });
+    return { gf: g.ghostF, vis: out.filter(o => o.vis).length, lap1: out.filter(o => o.lap === 1 && o.vis).length, tag: (out.find(o => o.tag) || {}).tag, n: out.length, lap: P.lap, s: Math.round(P.q.s), resc, speed: Math.round(P.speed) }; });
   T.check('in the race: the friend\'s ghost drives on the flying laps (from lap 2), orange with "Ana" and the lap time over it', seen.gf && seen.gf.name === 'Ana' && seen.gf.lap && seen.vis > 3 && seen.lap1 === 0 && /^Ana \d:\d\d\.\d{3}$/.test(seen.tag || ''), JSON.stringify(seen));
   await pb.evaluate(() => { const g = window.__game; g.resume(); g.onAction('to-title'); });
 
