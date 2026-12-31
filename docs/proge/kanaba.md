@@ -20,7 +20,10 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Hiše**: obrisi iz OpenStreetMap ob cesti, generične, s pločevinastimi strehami (sive in rjave); brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m).
 - **Cesta**: rumena prekinjena sredinska črta (v ostrih ovinkih neprekinjena), bele robne črte (po priročniku ministrstva *Traffic Signs Manual*, zv. 1, julij 2004: ločilne črte M01–M03 rumene, robna črta M21 bela; odločitev #1627), jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
-- **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarju).
+- **Padec čez rob**: ga ni (samo na Killarju); vidna ograja avto zadrži, nevidne ni več.
+- **Brez nevidne ograje** (31. 12. 2026, K1724, odločitev uporabnika): ob robu ceste ni več nevidne pregrade. Avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje (`unfenced: [10, 0.3, 1]`, enako kot Isuna in Killar). Avto še vedno ustavi, kar je narisano: jeklene ograje, brežine vkopov, hiše, kioski in ograja razgledišča (`rock`, zapiše ga `tools/kanaba-ovire.mjs`). Prosto je zdaj 1,5 km levo in 2,2 km desno od 5,0 km dirke.
+  - **Vira**: OSM (API, branje 31. 12. 2026, 1351 poti ob progi) nima nobene oznake `barrier`, `embankment` ali `cutting`, torej ne pove, kje resnična ograja stoji; narisane jeklene ograje ostanejo po prejšnjih odločitvah. Teren 10 m za robom je, kjer ograje ni, od −1,7 do +2,8 m glede na cesto (mediana −0,3 m), zato globokega padca ni.
+  - **Ni trdno**: stebrički v ustju 4700 D (samo `?dan=0`) in oprema dneva dirke. Fizika vožnje je enaka.
 - **Živali**: nekaj tropov drobnice s pastirjem ob cesti; v gozdu modre opice, gvereze in babuni (gl. »Narejeno 9. 12.«).
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 

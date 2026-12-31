@@ -1,8 +1,8 @@
 // Kanaba: an open road over the Kanaba gap in the Kigezi highlands (Uganda) with four ways to drive it on one card, as Limalimo (def.modes: the
 // race, the time trial, the race and the duel in the traffic). The road: the real line of the Kisoro road over the gap at full
 // scale and about 5 km: from ~2313 m along the ridge, through a dip, up to the gap (~2343 m, the highest point) and down the bends of the western
-// slope to ~2174 m; one hairpin (a left, ~175 degrees). They drive on the left (def.leftHand). The drop beside the road has a guardrail and the
-// track's wall behind it: no car falls over the edge (falling is Killar's alone). Its data as tools/proga/proga.py wrote it and the shared world
+// slope to ~2174 m; one hairpin (a left, ~175 degrees). They drive on the left (def.leftHand). The slopes beside the road have no drop to
+// fall into (falling is Killar's alone) and no invisible fence (the user's decision of 31. 12. 2026): only what is drawn holds a car. Its data as tools/proga/proga.py wrote it and the shared world
 // of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code, the satellite colours, the far view's grid;
 // no lake, no cable car. The open road's traffic is its own mix (def.traffic): minibuses and motorbikes most, lorries, few private cars. A whole
 // race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on
@@ -26,7 +26,7 @@ check('track: an open road with four ways to drive it (def.modes: race, time tri
 check('track: from ~2313 m over the gap down to ~2174 m, 4.9-5.1 km', Math.abs(def.alt[0] - 2313) < 10 && Math.abs(def.alt[1] - 2174) < 10 && T.raceLen > 4900 && T.raceLen <= 5100 && Math.abs(T.altAt(T.hFinish) - def.alt[1]) < 1,
   `${Math.round(T.raceLen)} m, ${def.alt[0]} -> ${def.alt[1]} m`);
 check('track: not in the big championship (an open road is no circuit)', !C.CHAMPS.find(s => s.id === 'veliko').tracks.includes('kanaba'));
-check('track: no drop to fall into (falling over the edge is Killar\'s alone: the guardrail and the wall stop every car)', !def.dropAt && !T.def.dropAt);
+check('track: no drop to fall into (falling over the edge is Killar\'s alone)', !def.dropAt && !T.def.dropAt && !T.fallAt[0].some(v => v) && !T.fallAt[1].some(v => v));
 
 // 2. the named places: the gap the highest point of the road, its sign's altitude the road's own; the hairpin a real left of ~175 degrees;
 // the HUD knows the forest, the dip, the gap, the viewpoint, the village and the hairpin, in order down the road
@@ -171,6 +171,40 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone: th
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'world-kanaba-obcestje.js'), 'utf8'), pre = src.slice(src.indexOf('BL = B.slice()')).split('return r; };')[0], hise = src.slice(src.indexOf('LK.hise = '), src.indexOf('BL = B.slice()'));
   check('houses by the road: out of the shared list before the shared builder draws them', /for \(const b of OWN\) B\.splice\(B\.indexOf\(b\), 1\)/.test(pre) && /own = OWN/.test(hise) && !/splice/.test(hise));
+}
+
+// 12. no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as in
+// Isuna); what is drawn still holds a car: the guard rails, the faces of the cuts, the houses, the kiosks (def.rock, tools/kanaba-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, v, a) => {   // off the road at v m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * a, v); let out = 0, wall = 0, past = -1e9, ghost = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); const hit = P.hitWall || 0, A = T.rock[P.q.d > 0 ? 1 : 0]; wall = Math.max(wall, hit); P.hitWall = 0; if (hit && !P.offN && ![-2, -1, 0, 1, 2].some(j => A[P.q.i + j] > 0 && Math.abs(Math.abs(P.q.d) - A[P.q.i + j]) < 3.2)) ghost++;   // (ghost: stopped where nothing is drawn, on either side: past a bend the car crosses the road)
+      if (!P.offN) { out = Math.max(out, Math.abs(P.q.d) - T.w); const w = T.rock[side > 0 ? 1 : 0][P.q.i]; if (w > 0) past = Math.max(past, side * P.q.d - w); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, ghost, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const nm = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  // every place where nothing is drawn for 60 m on, away from the side roads' mouths, each 50 m on both sides
+  const clear = (m, sd) => { for (let d = -5; d <= 60; d += 2) if (T.rock[sd > 0 ? 1 : 0][T.idx(T.startS + m + d)] > 0) return false; return !T.stubs.some(S => S.side === sd && Math.abs(S.s0 - T.startS - m) < 90); };
+  const places = []; for (let m = 0; m < T.raceLen - 60; m += 50) for (const sd of [-1, 1]) if (clear(m, sd)) places.push([m, sd]);
+  const free = places.map(([m, sd]) => go(m, sd, 18, 0.35)), badF = free.filter(x => x.ghost || x.out > 17 || (x.put && !(x.on && (x.wall || !x.dmg) && x.out >= 10 && x.along > -5)) || !(x.put || x.wall));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged; a wall only where one is drawn', places.length > 20 && free.filter(x => x.put).length > places.length * 0.7 && !badF.length, `${places.length} places, ${free.filter(x => x.put).length} put back${badF.map(x => `, ${nm(x)} ${x.out.toFixed(1)} m${x.ghost ? ' a wall where nothing is drawn' : ''} put ${x.put}, along ${x.along.toFixed(0)}, dmg ${x.dmg}`).join('')}`);
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const st = places.filter(p => p[1] > 0).slice(0, 3).map(p => p[0]);
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', st.length === 3 && st.every(m => stand(m, 9) === 0 && stand(m, 11) >= 1), st.join(', ') + ' m');
+  // what is drawn holds: rails near the road and far from it, cuts, the house and the kiosks, at 18 and 35 m/s, at a slant and more squarely
+  const at = [[2700, -1], [3300, -1], [3900, -1], [1030, 1], [1250, 1], [1850, 1], [4450, 1], [4800, 1], [1100, -1], [1150, -1], [2280, -1], [250, 1], [320, 1], [2680, 1], [3130, 1], [2470, 1]];
+  const held = at.flatMap(([m, sd]) => [[18, 0.35], [35, 0.35], [18, 0.8]].map(([v, a]) => go(m, sd, v, a))), through = held.filter(x => x.wall && x.past > 0.95);
+  check('what is drawn holds a car: the guard rails, the faces of the cuts, the houses', !through.length && at.every((_, k) => held.slice(k * 3, k * 3 + 3).some(x => x.wall > 0)), at.map((_, k) => held.slice(k * 3, k * 3 + 3)).map(a => `${nm(a[0])} ${a.map(x => x.wall ? x.past.toFixed(1) : '-').join('/')}`).join(', '));
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/kanaba-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows what is drawn (tools/kanaba-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
