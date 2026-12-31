@@ -209,10 +209,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [[2200, -1], [2380, 1]].every(([m, sd]) => stand(m, sd * (T.w + 9)) === 0 && stand(m, sd * (T.w + 11)) >= 1));
   const held = [[350, -1], [1490, -1], [1950, -1], [3200, -1], [150, 1], [900, 1], [1230, 1], [2100, 1], [3700, 1]].map(([m, sd]) => go(m, sd));
   check('the walls that are drawn hold a car', held.every(x => x.wall > 0 && x.past < 1 && !x.put), show(held));
-  // a wall whose line comes nearer to the road (413-427 m on the left): a car sliding along it stays on the road's side (K1769)
+  // a wall whose line comes nearer to the road (413-427 and 3769-3781 m on the left): a car sliding along it stays on the road's side (K1769)
   const slide = (m, side, turn, v) => { const { r, P } = race(m, side * 2, side * turn, v, 'nova'); let past = -1e9; for (let k = 0; k < 720 && !P.offN; k++) { P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); past = Math.max(past, side * P.q.d - (side > 0 ? T.br : T.bl)[P.q.i]); } Math.random = orig; return past; };
-  const along = slide(335, -1, 0.2, 30);
-  check('a car sliding along a wall that is drawn does not come through it', along < 0, `its middle ${along.toFixed(2)} m from the line`);
+  const along = [[335, 0.2, 30], [3710, 0.2, 30]].map(([m, turn, v]) => slide(m, -1, turn, v));
+  check('a car sliding along a wall that is drawn does not come through it', along.every(x => x < 0), `its middle ${along.map(x => x.toFixed(2)).join(', ')} m from the line`);
   const S1 = Math.round((T.startS + 1490) / T.ds), S2 = Math.round((T.startS + 1950) / T.ds);
   check('behind a wall, over the drop, a car is put back at once, also nearer than 10 m to the road', stand(1490, -(T.bl[S1] + 2.5)) >= 1 && T.bl[S1] + 2.5 < T.w + 10 && stand(1950, -(T.bl[S2] + 2.5)) >= 1);
   check('a wall is drawn on the retaining wall at 1460-1520 m on the left (the leg below is 14 m lower)', [1465, 1490, 1515].every(m => F[0][Math.round((T.startS + m) / T.ds)] === 1));
