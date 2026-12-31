@@ -97,6 +97,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xc4d0de, sun: 0xfff2dc, sunI: 1.28, sky: 0xa8c6ee, gnd: 0x5a5641, hemiI: 0.58, tint: [1.02, 1.0, 0.97], sat: 1.06, sunOff: [-64, 96, 58], split: [[0.96, 0.99, 1.07], [1.04, 1.0, 0.95]] },   // Killar: a clear high-mountain afternoon in the Pangi Valley, the sun from the south-west over the Chenab, a thin blue haze
     say: 'Killar', rainP: 0.15,
+    visina: { oblaki: { od: 2250, gostota: 0.24, cesta: 0, dvig: 6 } },
     zivali: { a: ['ibex', 'bighorn', 'sheep', 'blackbear'], t: ['logPile', 'fallenTree'] },   // (the Himalayan ibex, the bharal as the bighorn, the village's sheep, the Himalayan black bear)
     id: 'killar', recId: 'killar2', name: 'Killar, Indija', theme: 'killar', open: true, modes: ['race', 'tt', 'traffic'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the single lane past the line: with more, the longest vehicles' (6.3 m) parking slots would stand on each other
