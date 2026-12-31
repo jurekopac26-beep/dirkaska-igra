@@ -43,21 +43,21 @@
    }
   },
   "pembrey/crash/cs": {
-   "digest": "9584003ea800109b56ae7437",
+   "digest": "66f14e2a49ba3e183751a533",
    "lead": 3609.5,
    "car0": [
-    156.98,
-    -250.99
+    212.19,
+    -280.34
    ],
    "cover": {
-    "dmg": 0.69,
-    "loose": 3,
+    "dmg": 0.58,
+    "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "pembrey/formula/cs": {
-   "digest": "f47b80398e2df7d88aed246a",
+   "digest": "45011a9536404e8c7605b705",
    "lead": 4809.5,
    "car0": [
     491.56,
@@ -71,11 +71,11 @@
    }
   },
   "pembrey/lm/cs": {
-   "digest": "64ea9654a08d5764f9b3482a",
+   "digest": "93d0ce96c0f1e9ab5a2c9d72",
    "lead": 4715.4,
    "car0": [
-    306.84,
-    116.94
+    306.99,
+    116.92
    ],
    "cover": {
     "dmg": 1,
@@ -85,11 +85,11 @@
    }
   },
   "pembrey/car/cs": {
-   "digest": "05275d4519d3d7595dfe6e7a",
+   "digest": "c5e9bd15936f9889ad0cd6f3",
    "lead": 3974.6,
    "car0": [
-    211.38,
-    -295.79
+    211.41,
+    -295.07
    ],
    "cover": {
     "dmg": 0.82,

@@ -43,25 +43,25 @@
    }
   },
   "batangas/crash/cs": {
-   "digest": "1b4199cd11200ecf483aa230",
+   "digest": "70029b88e41f4d6d93b3c37e",
    "lead": 4915.1,
    "car0": [
-    -329.23,
-    101.37
+    -332.79,
+    112.59
    ],
    "cover": {
-    "dmg": 0.58,
+    "dmg": 0.68,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "batangas/formula/cs": {
-   "digest": "6f1d2e54ffd06dc4bfa10719",
+   "digest": "01d72c58d319fc72a67cb176",
    "lead": 6024.8,
    "car0": [
-    -57.9,
-    -46.97
+    -57.51,
+    -47.12
    ],
    "cover": {
     "dmg": 1,
@@ -71,10 +71,10 @@
    }
   },
   "batangas/lm/cs": {
-   "digest": "25647be7a980e65378b43531",
+   "digest": "ec7fec72147ac47ba566c447",
    "lead": 5984.7,
    "car0": [
-    -158.37,
+    -158.4,
     3.83
    ],
    "cover": {
@@ -85,14 +85,14 @@
    }
   },
   "batangas/car/cs": {
-   "digest": "5855bb8bcd1e427d89c36243",
-   "lead": 5275.6,
+   "digest": "26f84fd605847ec76d936826",
+   "lead": 5276.2,
    "car0": [
-    42.62,
-    -214.39
+    10.72,
+    -224.58
    ],
    "cover": {
-    "dmg": 0.51,
+    "dmg": 0.59,
     "loose": 1,
     "rescues": 0,
     "repairs": 1

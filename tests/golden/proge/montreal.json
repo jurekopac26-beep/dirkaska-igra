@@ -43,25 +43,25 @@
    }
   },
   "montreal/crash/cs": {
-   "digest": "9eb77dd428bed2f1b1f34164",
-   "lead": 6589.9,
+   "digest": "f08c483d42d20a57422a10f3",
+   "lead": 6589.7,
    "car0": [
-    -213.81,
-    308.11
+    -346.81,
+    147.34
    ],
    "cover": {
-    "dmg": 0.97,
-    "loose": 3,
-    "rescues": 1,
+    "dmg": 0.48,
+    "loose": 1,
+    "rescues": 0,
     "repairs": 1
    }
   },
   "montreal/formula/cs": {
-   "digest": "9d0bc91a26ed173ef38c511d",
-   "lead": 8481.1,
+   "digest": "83fbbc961c0306c2cccb9f77",
+   "lead": 8481.7,
    "car0": [
-    -323.2,
-    -1220.31
+    -324.49,
+    -1229.84
    ],
    "cover": {
     "dmg": 0.69,
@@ -71,25 +71,25 @@
    }
   },
   "montreal/lm/cs": {
-   "digest": "82cdffabb14a314ded59afc5",
-   "lead": 8442.7,
+   "digest": "260d5c8d2595269644f0aff9",
+   "lead": 8444.5,
    "car0": [
-    -372.4,
-    -856.37
+    -323.53,
+    -1094.27
    ],
    "cover": {
-    "dmg": 0.88,
+    "dmg": 0.78,
     "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "montreal/car/cs": {
-   "digest": "b66ae25efc5cdd74786f067b",
+   "digest": "b6457504a093bfc69f8f3159",
    "lead": 7047.7,
    "car0": [
-    -376.81,
-    35.54
+    -376.77,
+    36.64
    ],
    "cover": {
     "dmg": 0.7,
