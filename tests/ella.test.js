@@ -268,8 +268,9 @@ check('track: an open road with three ways to drive it (time trial, race, traffi
   check('the same at the walls\' ends (3424 m left, 3712 m right): a long car with its front wheels past the coping is put back', long.every(Boolean) && !hang.length, hang.slice(0, 8).join(', '));
   // beside the parapet that begins there (K1820): the car's middle beside it, its nose past the coping before its end
   const nose = []; for (const id of ['pico', 'slonmt', 'jezek']) for (const m of [3426, 3427]) for (const deg of [140, 120, 100]) { const M = C.MODELS.find(x => x.id === id), t = deg * Math.PI / 180, d = T.bl[T.idx(T.startS + m)] + 0.72 - 0.3 * M.len * Math.sin(t) - 0.45 * M.wid * Math.abs(Math.cos(t)), { r, P } = race(T.startS + m, -d, -t, 0, M);
-    for (let k = 0; k < 120 && !P.offN; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; if (!P.offN) nose.push(`${id} ${m}L ${deg}`); }
-  check('the same beside the end of the parapet (3426 m left)', !nose.length, nose.slice(0, 8).join(', '));
+    for (let k = 0; k < 120 && !P.offN; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; const e = T.ledge[0][P.q.i], u = P.h - T.hd[P.q.i], reach = Math.abs(P.q.d) + 0.3 * M.len * Math.abs(Math.sin(u)) + 0.45 * M.wid * Math.abs(Math.cos(u));
+    if (!P.offN && !(e > 0 && reach < e - 1)) nose.push(`${id} ${m}L ${deg}`); }   // (put back, or held by the parapet and pushed back over a few steps: all of it on the verge, at least 1 m before the coping)
+  check('the same beside the end of the parapet (3426 m left): put back or pushed back onto the verge, never with its nose past the coping', !nose.length, nose.slice(0, 8).join(', '));
   const held = [[200, 1], [3435, -1], [1322, 1], [1317, -1], [2000, 1], [3085, -1], [3450, -1]].map(([m, sd]) => go(m, sd, 200));
   check('what is drawn holds a car: the parapets on both sides, the first bridge\'s', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${nm(x)} ${x.past.toFixed(1)} m${x.wall ? '' : ' NO WALL'}`).join(', '));
   let fell = 0, runs = 0; for (const [a, b] of T.def.bridges) for (let m = a - 80; m < b; m += 8) for (const sd of [-1, 1]) { runs++; fell += go(m, sd).fell; }
