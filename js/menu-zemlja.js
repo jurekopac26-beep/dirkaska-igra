@@ -5,23 +5,22 @@
    turn it (north stays up, it glides on a little when let go), pinch, the wheel or + and − to come closer, the target to go back to the
    track shown; the arrow keys turn it too. The countries with tracks in the mode (the real ones and those awaiting the choice, as the quick list's flags;
    the test tracks are not on it) are in their tracks' kind's colour, VRSTE, with a white rim (their outlines: GEO.outlines, MENU.globe.outlines), each track a pin in the colour of the
-   player's progress (gold, silver, bronze, a tick's green, NEW dark with a light rim), the track shown white and pulsing three times; from
-   afar the countries are named (flag, name, on the country's middle), close in or in the tapped country the pins and tracks (place, length): only those whose pin is on the
-   screen, none over another. A tap on a country or its name colours it, turns the Earth to it and opens its card at the bottom (lying: at
-   the side) with its tracks (the quick list's rows, js/menu-izbor.js; one with a single track: that track's card at once, the user's of 12. 11. 2026); a tap on a pin, a track's name or a row the track's card (the quick
-   list's: its picture, shape, facts, best, heights, Select and Race!); a tap on the sea closes the card. Back (the phone's: the history, one with
-   the quick list's; Esc; the pad's B): the track's card, the country's, then the Earth.
-   The battery: it draws only while something moves (a flight, a drag, the glide, the zoom easing, a name fading, the card sliding), the
+   player's progress (gold, silver, bronze, a tick's green, NEW dark with a light rim), the track shown white and pulsing three times. The
+   countries are named (flag, name, on the country's middle) from afar and close in; only the chosen country shows its tracks instead: their
+   pins and names (place, length), none over another. A tap on a country or its name colours it and turns the Earth to it, closer; a tap on a
+   place's name or pin goes straight to the track step with that track shown, no card on the Earth (the user's of 30. 12. 2026); a tap on the
+   sea: no country chosen. Back (the phone's: the history, one with the quick list's; Esc; the pad's B): no country chosen, then the Earth closed.
+   The battery: it draws only while something moves (a flight, a drag, the glide, the zoom easing, a name fading), the
    screen under it rests while it covers it (o.rest, o.wake); a weak phone (navigator.deviceMemory <= 4 or a texture limit under 4096)
    gets the half-size picture (assets/geo/earth2k.webp); at most 2 pixels per point.
-   MenuZemlja.open(o): as MenuIzbor.open (o.root, o.cur, o.list, o.shape, o.heights, o.prog, o.pick, o.race, o.buzz, o.click) and o.from
+   MenuZemlja.open(o): as MenuIzbor.open (o.root, o.cur, o.list, o.prog, o.pick, o.buzz, o.click) and o.from
    (the globe's element, or a function giving it: the Earth grows out of it and goes back into it), o.rest() and o.wake() (the screen under it stops, then moves
    again), o.fail() (no WebGL for it: the quick list instead). close(now), back(), isOpen(), root() (the gamepad's part of the screen),
    depth() (its steps in the history), sun(t) (where the Sun is overhead: [lat, lon]; the head's globe too), night() (the night shown:
    the moon on), _R() (for the tests) */
 window.MenuZemlja = (function () {
   'use strict';
-  const D = Math.PI / 180, DMIN = 1.5, DMAX = 5.4, DFAR = 3.7, TRACKS_AT = 2.75;
+  const D = Math.PI / 180, DMIN = 1.5, DMAX = 5.4, DFAR = 3.7;
   // the camera's angle: standing 60° (from afar the Earth as wide as the screen), lying narrower (from afar as high as nine tenths of it)
   const FOV_UP = 60, FOV_SIDE = 2 * Math.atan(0.5 / (0.45 * Math.sqrt(DFAR * DFAR - 1))) / (Math.PI / 180);
   // the kind of each track (the user's of 26. 11. 2026): the colour of its country here and of the chosen card's frame (css/menu.css .v-*); a new track goes to one of the five
@@ -75,6 +74,7 @@ window.MenuZemlja = (function () {
   const vec = (lat, lon) => { const p = (lon + 180) * D, t = (90 - lat) * D; return new THREE.Vector3(-Math.cos(p) * Math.sin(t), Math.cos(t), Math.sin(p) * Math.sin(t)); };
   const ll = (v) => [Math.asin(clamp(v.y, -1, 1)) / D, wrap(Math.atan2(v.z, -v.x) / D - 180)];
   const byId = (id) => o.list.find(t => t.id === id);
+  const countryOf = (id) => { const t = byId(id); return t.country || t.name; };
   const onEarth = (t) => !!t && t.lat != null && t.lon != null;   // (the test tracks leave the game before its release: not on the Earth)
 
   // the countries with tracks: their tracks, outlines and where the name stands (the middle of its tracks)
@@ -120,7 +120,7 @@ window.MenuZemlja = (function () {
     R.map.needsUpdate = true;
   }
 
-  // the screen's size (each opening and each turn of the phone): lying, the card at the side and the buttons at the left
+  // the screen's size (each opening and each turn of the phone): lying, the buttons at the left
   function measure() {
     W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight); SIDE = W > H; FOV = SIDE ? FOV_SIDE : FOV_UP; PX = (H / 2) / Math.tan(FOV / 2 * D);
     el.classList.toggle('side', SIDE);
@@ -166,8 +166,8 @@ window.MenuZemlja = (function () {
     scene.add(new T3.AmbientLight(0xffffff, 0.74));
     const light = new T3.DirectionalLight(0xffffff, 0.6); light.position.set(-1.2, 1.1, 1.6); scene.add(light);
     const h = home();
-    R = { r, scene, cam, group, earth, map, U, cv: tc, C: null, sel: null, lat: h[0], lon: h[1], d: 7.5, dT: DFAR, off: 0, offT: 0, ntT: U.nt.value, weak,
-      vlat: 0, vlon: 0, fly: null, drag: null, pts: new Map(), last: performance.now(), hint: true, raf: 0, n: 0, card: false, tc: null, els: [], tex: '' };
+    R = { r, scene, cam, group, earth, map, U, cv: tc, C: null, sel: null, lat: h[0], lon: h[1], d: 7.5, dT: DFAR, ntT: U.nt.value, weak,
+      vlat: 0, vlon: 0, fly: null, drag: null, pts: new Map(), last: performance.now(), hint: true, raf: 0, n: 0, step: false, els: [], tex: '' };
     R.C = countries();
   }
   // the track shown: its place (a test track too, if it has one), else the middle of Europe (most of the tracks)
@@ -193,10 +193,10 @@ window.MenuZemlja = (function () {
   }
   const tmp = () => new THREE.Vector3();
   function place(dt) {
-    const w = tmp(), cz = R.d, showT = R.d < TRACKS_AT, boxes = UI.slice(), wide = W - (SIDE ? R.off : 0), low = H - (SIDE ? 0 : R.off); let fading = false;
-    // the names in order: the track shown, the chosen country's, then the rest; one that would cover a name already placed waits
+    const w = tmp(), cz = R.d, boxes = UI.slice(), mine = (m) => !!R.sel && countryOf(m.id) === R.sel; let fading = false;   // (mine: a track of the chosen country)
+    // the names in order: the chosen country's tracks, the shown track's country, then the rest; one that would cover a name already placed waits
     const L = R.els.filter(m => !m.pin), P = R.els.filter(m => m.pin);
-    const rank = (m) => (m.cur ? 0 : 2) + (m.id && (byId(m.id).country || '') === R.sel ? -1 : 0) + (m.c === R.sel ? -1 : 0);
+    const rank = (m) => (m.cur ? 0 : 1) + (m.id && mine(m) ? 0 : 2);
     L.sort((a, b) => rank(a) - rank(b));
     const at = (m) => {
       w.copy(m.p).applyMatrix4(R.group.matrixWorld);
@@ -206,21 +206,20 @@ window.MenuZemlja = (function () {
     };
     for (const m of P) {
       const q = at(m); m.q = q;
-      if (!showT && !(R.sel && (byId(m.id).country || '') === R.sel)) q.a = 0;   // (a track's pin: close in, or its country tapped)
+      if (!mine(m)) q.a = 0;   // (a track's pin: only its country chosen)
       m.e.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; m.e.style.opacity = q.a.toFixed(2); m.e.style.pointerEvents = q.a > 0.3 ? 'auto' : 'none';
-      m.e.classList.toggle('sel', !!R.sel && (byId(m.id).country || '') === R.sel);
-      if (q.a > 0.3) boxes.push([q.x - 7, q.y - 7, q.x + 7, q.y + 7, m.cur ? 2 : 1]);   // (close in no name over a pin: it stays to be tapped; from afar none over the track shown's)
+      m.e.classList.toggle('sel', mine(m));
+      if (q.a > 0.3) boxes.push([q.x - 7, q.y - 7, q.x + 7, q.y + 7, 1]);   // (no name over a pin: it stays to be tapped; the track shown's own aside)
     }
     for (const m of L) {
-      const want = m.id ? showT || (byId(m.id).country || '') === R.sel : !showT && m.c !== R.sel;   // (far: the countries, close: the tracks)
+      const want = m.id ? mine(m) : m.c !== R.sel;   // (the chosen country's tracks; every other country by its name, from afar and close in)
       const q = at(m);
       if (!m.w) { m.w = m.e.offsetWidth; m.h = m.e.offsetHeight; }
-      const x = clamp(q.x - m.w / 2, 4, wide - m.w - 4), y = m.c ? q.y - m.h / 2 : q.y - m.h - 12, r = [x, y, x + m.w, y + m.h];   // (a name at the screen's edge stays whole)
-      let ok = want && q.a > 0.15 && q.x > 2 && q.x < wide - 2 && y > TOP - 6 && y + m.h < low - 4;   // (only a name whose pin is on the screen)
-      if (ok) for (const b of boxes) if (r[0] < b[2] + 4 && r[2] > b[0] - 4 && r[1] < b[3] + 2 && r[3] > b[1] - 2 && !(b[4] && (m.cur || (m.c && b[4] === 1)))) { ok = false; break; }
+      const x = clamp(q.x - m.w / 2, 4, W - m.w - 4), y = m.c ? q.y - m.h / 2 : q.y - m.h - 12, r = [x, y, x + m.w, y + m.h];   // (a name at the screen's edge stays whole)
+      let ok = want && q.a > 0.15 && q.x > 2 && q.x < W - 2 && y > TOP - 6 && y + m.h < H - 4;   // (only a name whose pin is on the screen)
+      if (ok) for (const b of boxes) if (r[0] < b[2] + 4 && r[2] > b[0] - 4 && r[1] < b[3] + 2 && r[3] > b[1] - 2 && !(b[4] && m.id && m.cur)) { ok = false; break; }
       if (ok) boxes.push(r);
       m.e.classList.toggle('off', !ok);
-      m.e.classList.toggle('sel', !!m.c && m.c === R.sel);
       const to = ok ? q.a : 0;   // (a name fades in and out in a sixth of a second)
       m.o = m.o == null ? to : Math.abs(to - m.o) < 0.02 ? to : m.o + (to - m.o) * Math.min(1, dt * 12);
       if (m.o !== to) fading = true;
@@ -248,13 +247,12 @@ window.MenuZemlja = (function () {
       if (calm() || Math.abs(R.dT - R.d) < 2e-4) R.d = R.dT; else { R.d += (R.dT - R.d) * (1 - Math.exp(-dt * 9)); busy = true; }
     }
     R.lat = clamp(R.lat, -72, 72);
-    if (calm() || Math.abs(R.offT - R.off) < 0.3) R.off = R.offT; else { R.off += (R.offT - R.off) * (1 - Math.exp(-dt * 9)); busy = true; }
     const nv = R.U.nt.value; if (calm() || Math.abs(R.ntT - nv) < 0.01) R.U.nt.value = R.ntT; else { R.U.nt.value = nv + (R.ntT - nv) * (1 - Math.exp(-dt * 7)); busy = true; }   // (the night comes and goes in half a second)
     R.group.rotation.set(R.lat * D, -Math.PI / 2 - R.lon * D, 0);
     R.cam.position.set(0, 0, R.d); R.cam.lookAt(0, 0, 0);
-    // the Earth in the middle of the free part of the screen (between the head and the card; lying, left of the card)
-    const yc = SIDE ? (TOP + H) / 2 : (TOP + H - R.off) / 2, xc = SIDE ? (W - R.off) / 2 : W / 2;
-    R.cam.setViewOffset(W, H, -(xc - W / 2), -(yc - H / 2), W, H); R.cam.updateProjectionMatrix();
+    // the Earth in the middle of the free part of the screen (under the head)
+    const yc = (TOP + H) / 2;
+    R.cam.setViewOffset(W, H, 0, -(yc - H / 2), W, H); R.cam.updateProjectionMatrix();
     R.group.updateMatrixWorld();
     R.U.sunL.value.copy(vec(...sun()));
     R.r.render(R.scene, R.cam); R.n++;
@@ -262,62 +260,45 @@ window.MenuZemlja = (function () {
     if (busy) R.raf = requestAnimationFrame(frame);
   }
 
-  // the card at the bottom (lying: at the side): a country's tracks (the quick list's rows), or with tc a track's card (the quick list's,
-  // with the track's picture); a country with one track: its track's card at once, its Back the Earth (the user, 12. 11. 2026: »ni potrebe
-  // da kliknes bathurst ce imamo vedno samo 1 progo na 1 drzavo«)
-  const one = (name) => { const c = name && R.C.get(name); return c && c.ids.length === 1 ? c.ids[0] : null; };
-  function card(name, tc) {
-    const c = name ? R.C.get(name) : null, k = el.querySelector('.zem-card'), N = NZ();
-    if (c && !tc) tc = one(name);
-    if (!c) {
-      k.classList.remove('on'); el.classList.remove('carded'); R.offT = 0; kick();
-      const n = (R.card ? 1 : 0) + (R.tstep ? 1 : 0); R.card = false; R.tc = null; R.tstep = false; if (n) N.drop('zemlja', n);
-      return;
-    }
-    if (!R.card) { R.card = true; N.push('zemlja', () => R && select(null)); }   // (Back closes the track's card, then the country's, then the Earth)
-    const st = !!tc && !one(name);   // (a track's card over its country's list: one more step back)
-    if (st && !R.tstep) N.push('zemlja', () => R && card(R.sel));
-    else if (!st && R.tstep) N.drop('zemlja', 1);
-    R.tc = tc || null; R.tstep = st;
-    k.innerHTML = '<i class="izb-grab" aria-hidden="true"></i>' + (tc ? K.cardView(tc, true)
-      : K.head(c.name, K.tracks(c.ids.length), '<span class="izb-hf">' + K.flag(c.flag, c.name) + '</span>') + '<div class="izb-body in"><div class="izb-list">' + c.ids.map(id => K.row(id)).join('') + '</div></div>');
-    k.classList.toggle('tc', !!tc);
-    k.setAttribute('aria-label', tc ? (byId(tc) || {}).name || '' : c.name);
-    k.classList.add('on'); el.classList.add('carded');
-    requestAnimationFrame(() => { if (R && el) { R.offT = SIDE ? k.offsetWidth : k.offsetHeight; kick(); } });
-  }
-  function select(name, id, tc) {   // (tc: the track's card)
+  // a country chosen (null: none): coloured, the Earth turned to it (id: to that track of it), closer; one step in the history: Back chooses none
+  function select(name, id) {
     const was = R.sel; R.sel = name || null;
     if (was !== R.sel) { paint(); kick(); }
-    if (name) o.buzz();
-    card(R.sel, tc ? id : null);
-    if (!R.sel) return;
+    if (!R.sel) { if (R.step) { R.step = false; NZ().drop('zemlja', 1); } return; }
+    if (!R.step) { R.step = true; NZ().push('zemlja', () => R && select(null)); }
+    o.buzz();
     const c = R.C.get(R.sel), t = id ? byId(id) : null, to = t ? [t.lat, t.lon] : [c.lat, c.lon];
-    // as close as the country's tracks all stay in the free part of the screen (round the place it turns to), never farther than now
+    // as close as the country's tracks all stay on the screen (round the place it turns to), never farther than now
     const mid = vec(to[0], to[1]); let spread = 0; for (const a of c.ids) { const u = byId(a); spread = Math.max(spread, mid.angleTo(vec(u.lat, u.lon))); }
     const d = clamp(Math.min(R.d, 1.15 + spread / 0.22), 2.0, DFAR);   // (one track: its country round it, not only the place)
     R.vlat = R.vlon = 0; R.fly = { from: [R.lat, R.lon, R.d], to: [to[0], to[1], d], t0: performance.now(), dur: calm() ? 1 : 750 };
     hideHint(); kick();
   }
+  // a track chosen: the track step goes to it under the Earth going back into the globe (the user's of 30. 12. 2026: at once, no card)
+  function go(id) { const oo = o; oo.buzz(); if (id !== oo.cur) oo.pick(id); close(); }
   function hideHint() { if (!R.hint) return; R.hint = false; const h = el.querySelector('.zem-hint'); if (h) h.classList.add('gone'); }
-  // a name or a pin tapped (or a name pressed with a key or the pad): its country's card, a track's card
+  // a name or a pin tapped (or a name pressed with a key or the pad): the country chosen, or the track gone to
   function pickMark(e) {
-    if (e.dataset.t) { const t = byId(e.dataset.t); if (t) select(t.country || t.name, t.id, true); }
-    else if (e.dataset.c) select(e.dataset.c);
+    if (e.dataset.t) go(e.dataset.t); else if (e.dataset.c) select(e.dataset.c);
   }
-  // a tap on the Earth: the country under it (its outline), else the pin nearest to it; the sea: the card closed
+  // (a finger's tap ends in input()'s pointerup, its click comes after it: with the Earth closing, onto the track step under it. That one is dropped)
+  function dropClick() {
+    const f = (e) => { e.preventDefault(); e.stopPropagation(); off(); }, off = () => { clearTimeout(t); document.removeEventListener('click', f, true); }, t = setTimeout(off, 350);
+    document.addEventListener('click', f, true);
+  }
+  // a tap on the Earth: another country under it (its outline); else the chosen one's pin nearest to it; the chosen country itself; the sea: none chosen
   function tapAt(x, y) {
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(x / W * 2 - 1, -(y / H * 2 - 1));
     ray.setFromCamera(ndc, R.cam);
-    const hit = ray.intersectObject(R.earth)[0];
+    const hit = ray.intersectObject(R.earth)[0]; let at = null;
     if (hit) {
       const p = R.group.worldToLocal(hit.point.clone()).normalize(), [lat, lon] = ll(p);
-      for (const c of R.C.values()) if (inside(c.rings, lat, lon)) return select(c.name);
+      for (const c of R.C.values()) if (inside(c.rings, lat, lon)) { at = c.name; if (at !== R.sel) return select(at); break; }
     }
     let best = null, bd = 26;
     for (const m of R.els) if (m.pin && m.q && m.q.a > 0.3) { const d = Math.hypot(m.q.x - x, m.q.y - y); if (d < bd) { bd = d; best = m; } }
-    if (best) return pickMark(best.e);   // (a pin: its track's card)
-    if (hit) select(null);
+    if (best) { dropClick(); return go(best.id); }
+    if (hit) select(at);
   }
   function inside(rings, lat, lon) {   // (even-odd over all its rings; the place also a turn east and west: the rings run on past ±180°)
     for (const k of [0, 360, -360]) {
@@ -335,7 +316,7 @@ window.MenuZemlja = (function () {
   }
   const zoom = (k) => { R.fly = null; R.dT = clamp(R.dT * (k < 0 ? 1 / 1.45 : 1.45), DMIN, DMAX); hideHint(); kick(); };
   function turn(dlat, dlon) { R.vlat = R.vlon = 0; R.fly = { from: [R.lat, R.lon, R.d], to: [clamp(R.lat + dlat, -72, 72), R.lon + dlon, R.d], t0: performance.now(), dur: calm() ? 1 : 320 }; hideHint(); kick(); }
-  function goHome() {   // the target: the track shown (its country's card), a test track's place
+  function goHome() {   // the target: the track shown (its country chosen), a test track's place
     const t = byId(o.cur);
     if (onEarth(t) && R.C.has(t.country || t.name)) return select(t.country || t.name, t.id);
     if (R.sel) select(null);
@@ -346,7 +327,7 @@ window.MenuZemlja = (function () {
   function input() {
     const pos = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     el.addEventListener('pointerdown', (e) => {
-      if (!R || e.target.closest('.zem-card, .zem-sq')) return;
+      if (!R || e.target.closest('.zem-sq')) return;
       const p = pos(e); R.pts.set(e.pointerId, p);
       if (R.pts.size === 1) R.drag = { x: p[0], y: p[1], t: performance.now(), moved: 0, target: e.target, last: performance.now() };
       if (R.pts.size === 2) { const [a, b] = [...R.pts.values()]; R.pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]), z0: R.d }; if (R.drag) R.drag.moved = 99; }
@@ -375,13 +356,13 @@ window.MenuZemlja = (function () {
         if (e.type === 'pointerup' && g.moved < 8 && performance.now() - g.t < 400) {
           R.vlat = R.vlon = 0;
           const m = g.target.closest && g.target.closest('[data-t], [data-c]');
-          if (m) { o.click(); pickMark(m); } else tapAt(g.x, g.y);
+          if (m) { o.click(); if (m.dataset.t) dropClick(); pickMark(m); } else tapAt(g.x, g.y);
         }
       }
     };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    el.addEventListener('wheel', (e) => { if (!R || e.target.closest('.zem-card')) return; e.preventDefault(); R.fly = null; R.dT = clamp(R.dT * Math.exp(e.deltaY * 0.0012), DMIN, DMAX); hideHint(); kick(); }, { passive: false });
-    // the keys: the arrows turn it, + and − come closer and go farther (not while a key is the card's)
+    el.addEventListener('wheel', (e) => { if (!R) return; e.preventDefault(); R.fly = null; R.dT = clamp(R.dT * Math.exp(e.deltaY * 0.0012), DMIN, DMAX); hideHint(); kick(); }, { passive: false });
+    // the keys: the arrows turn it, + and − come closer and go farther
     document.addEventListener('keydown', R.onKey = (e) => {
       if (!R || !el || e.altKey || e.ctrlKey || e.metaKey) return;
       const a = { ArrowLeft: [0, -20], ArrowRight: [0, 20], ArrowUp: [15, 0], ArrowDown: [-15, 0] }[e.key];
@@ -400,14 +381,13 @@ window.MenuZemlja = (function () {
     if (!el || !R) return;
     aim(el, o); measure(); R.r.setSize(W, H, false); R.cam.aspect = W / H; R.cam.fov = FOV;
     for (const m of R.els) m.w = 0;   // (the names measured again)
-    const k = el.querySelector('.zem-card'); R.offT = k.classList.contains('on') ? (SIDE ? k.offsetWidth : k.offsetHeight) : 0; R.off = R.offT;
     kick();
   }
 
   async function open(opts) {
     if (el) close(true);
     if (!window.THREE || !window.MenuIzbor) { if (opts.fail) opts.fail(); return; }
-    o = opts; K = MenuIzbor.use(o);   // (the quick list closed: its rows and its track's card are the Earth's cards)
+    o = opts; K = MenuIzbor.use(o);   // (the quick list closed: its flags, its counts and the tracks' progress are the Earth's too)
     el = document.createElement('div'); el.className = 'zem'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The world: choose a track');
     const n = o.list.filter(onEarth).length, coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     el.innerHTML = '<canvas></canvas><div class="zem-ui">' +
@@ -417,8 +397,8 @@ window.MenuZemlja = (function () {
       '<button class="zem-sq zem-zoom zem-out" data-zoom="1" aria-label="Farther">' + I.minus + '</button>' +
       '<button class="zem-sq zem-zoom zem-home" data-home aria-label="The track shown">' + I.home + '</button>' +
       '<button class="zem-sq zem-zoom zem-night" data-night aria-pressed="' + night() + '" aria-label="Night: where it is night now" title="Night">' + I.night + '</button>' +
-      '<div class="zem-hint" aria-hidden="true">' + (coarse ? 'Drag to turn · pinch to zoom · tap a country' : 'Drag to turn · scroll to zoom · click a country') + '</div>' +
-      '<div class="zem-card" role="region"></div></div><div class="zem-pins"></div><div class="zem-load" aria-hidden="true">Loading the Earth…</div>';
+      '<div class="zem-hint" aria-hidden="true">' + (coarse ? 'Drag to turn · pinch to zoom · tap a country' : 'Drag to turn · scroll to zoom · click a country') + '</div></div>' +
+      '<div class="zem-pins"></div><div class="zem-load" aria-hidden="true">Loading the Earth…</div>';
     aim(el, o); o.root.appendChild(el);
     NZ().push('zemlja', () => close());
     measure();
@@ -440,10 +420,6 @@ window.MenuZemlja = (function () {
     paint(); marks(); input();
     el.querySelector('.zem-title small').textContent = K.tracks(n) + ' · ' + R.C.size + (R.C.size === 1 ? ' country' : ' countries');
     el.addEventListener('click', onClick);
-    el.addEventListener('error', (e) => {   // (a picture in the card that is not there: the other one (a route's flyover), else the row's own colour)
-      const im = e.target; if (im.tagName !== 'IMG') return;
-      if (im.dataset.alt) { im.src = im.dataset.alt; im.removeAttribute('data-alt'); } else im.style.visibility = 'hidden';
-    }, true);
     addEventListener('resize', R.onSize = () => { clearTimeout(R.sizeT); R.sizeT = setTimeout(resize, 120); });
     start();
   }
@@ -453,19 +429,9 @@ window.MenuZemlja = (function () {
     if (b.dataset.zoom) { o.click(); return zoom(+b.dataset.zoom); }
     if (b.hasAttribute('data-home')) { o.click(); return goHome(); }
     if (b.hasAttribute('data-night')) { o.click(); setNight(!night()); b.setAttribute('aria-pressed', night()); R.ntT = night() ? 1 : 0; return kick(); }
-    if (b.classList.contains('zl')) { if (!e.detail) { o.click(); pickMark(b); } return; }   // (a key's or the pad's press; a finger's tap: input())
-    // the card: the quick list's buttons
-    if (b.hasAttribute('data-x')) { o.click(); return select(null); }
-    if (b.hasAttribute('data-back')) { o.click(); return R.tstep ? card(R.sel) : select(null); }
-    if (b.dataset.t) { o.click(); return select(R.sel, b.dataset.t, true); }   // (a row: its track's card)
-    if (b.dataset.sel) {   // (Select: it lights up a moment, then the screen goes to it under the Earth going back into the globe)
-      o.click(); b.classList.add('on'); const id = b.dataset.sel;
-      setTimeout(() => { if (!el) return; if (id !== o.cur) o.pick(id); close(); }, 160);
-      return;
-    }
-    if (b.dataset.race) { o.buzz(); const id = b.dataset.race; NZ().clear(); close(true); o.race(id); }   // (at once, in the tap: the race's sounds may start)
+    if (b.classList.contains('zl') && !e.detail) { o.click(); pickMark(b); }   // (a key's or the pad's press; a finger's tap: input())
   }
-  // closed (now: at once, without going back into the globe: another screen comes, the race starts; the screen under it moves again on its own)
+  // closed (now: at once, without going back into the globe: another screen comes; the screen under it moves again on its own)
   function close(now) {
     if (!el) return;
     NZ().drop('zemlja');
@@ -488,13 +454,12 @@ window.MenuZemlja = (function () {
   }
   function back() {
     if (!el) return;
-    if (R && R.tstep) return card(R.sel);   // (the track's card: the country's again; a one-track country's: the Earth)
-    if (R && R.card) return select(null);
+    if (R && R.step) return select(null);
     close();
   }
   return {
     open, close, back, sun, night, vrsta, isOpen: () => !!el, root: () => el, depth: () => window.MenuIzbor ? NZ().depth('zemlja') : 0,
-    _R: () => R && { n: R.n, lat: R.lat, lon: R.lon, d: R.d, sel: R.sel, card: R.card, tc: R.tc, weak: R.weak, tex: R.tex, size: [R.cv.width, R.cv.height], moving: !!R.raf,
-      countries: [...R.C.keys()], pins: R.els.filter(m => m.pin).length, sun: R.U.sunL.value.toArray(), night: night(), nt: R.U.nt.value, W, H, SIDE, TOP, off: R.off },   // (for the tests)
+    _R: () => R && { n: R.n, lat: R.lat, lon: R.lon, d: R.d, sel: R.sel, weak: R.weak, tex: R.tex, size: [R.cv.width, R.cv.height], moving: !!R.raf,
+      countries: [...R.C.keys()], pins: R.els.filter(m => m.pin).length, sun: R.U.sunL.value.toArray(), night: night(), nt: R.U.nt.value, W, H, SIDE, TOP },   // (for the tests)
   };
 })();
