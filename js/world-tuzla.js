@@ -166,9 +166,10 @@
     const g = b.geometry(), G = new THREE.BufferGeometry(); G.setAttribute('position', g.attributes.position); G.setIndex(g.index); return G;
   }
   function tzSence(out) {   // (World hands the list of the stand-ins out only after this builder, finish() in js/world.js: ours are added the moment it does)
-    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined,
-      set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(out.root, L); } });
+    Object.defineProperty(out, 'shadowLo', TZ_SENCE);
   }
+  const TZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 51)
+    set(L) { Object.defineProperty(this, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(this.root, L); } };
   function tzSenceV(root, L) {
     const has = new Set(L.map(e => e[1])), at = new Map(tzBliz.map((e) => [e[0].attributes.position, e])), all = []; tzBliz.length = 0; const T = tzPot || API.T; tzPot = null;
     root.traverse(o => { if (o.isInstancedMesh && o.castShadow && !has.has(o) && at.has(o.geometry.attributes.position)) all.push(o); });

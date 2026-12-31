@@ -13,6 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
+  const LU_CM = new WeakMap(), LU_CESTA = { configurable: true, enumerable: true, get() { return LU_CM.get(this)[0]; }, set(m) { const q = LU_CM.get(this); q[0] = m; q[1](m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrSlope, nrTileGeo, nrTileOn, rng, shoreBand,
@@ -280,10 +281,10 @@
        A swept city avenue sheds its water to the kerbs: here the dips in the lanes fill only here and there, in broad soft-edged places, and what runs
        along the edge stays. Look only; the material is World.cesta's, put on after the build, so it is caught where it is set) */
     const LU_VODA = ['max( ceC.a * ( 0.72 + 0.4 * uCeX.x ), 0.75 * ceKol', 'max( ceC.a * ( 0.12 + 0.75 * smoothstep( 0.52, 0.74, ceN2.g ) ), 0.5 * ceKol'];
-    let cm = null; const mokra = (m) => { if (!m || m.userData.luVoda) return; m.userData.luVoda = 1; const pB = m.onBeforeCompile, pK = m.customProgramCacheKey;
+    const mokra = (m) => { if (!m || m.userData.luVoda) return; m.userData.luVoda = 1; const pB = m.onBeforeCompile, pK = m.customProgramCacheKey;
       m.onBeforeCompile = function (sh, re) { if (pB) pB.call(this, sh, re); sh.fragmentShader = sh.fragmentShader.replace(LU_VODA[0], LU_VODA[1]); };
       m.customProgramCacheKey = function () { return (pK ? pK.call(this) : '') + '|lu-voda'; }; };
-    Object.defineProperty(out, 'cestaMat', { configurable: true, enumerable: true, get: () => cm, set: (m) => { cm = m; mokra(m); } });
+    LU_CM.set(out, [null, mokra]); Object.defineProperty(out, 'cestaMat', LU_CESTA);
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const RC = 128, tileL = 8, secT = new Float32Array(N), CZ = World.cesta ? World.cesta.crte(T, { r: 140, pred: 40 }) : null;
     const XM = CZ && World.cesta.precne ? World.cesta.precne(T, CZ, (LD.onRoad || []).map(([d, k, x]) => [sAt(d), k, x]), { rob: 0.38, sred: 0.08 }) : { kosi: [], brez: [] }, xk = new Map(), wx = [0.9, 0.9, 0.86];
