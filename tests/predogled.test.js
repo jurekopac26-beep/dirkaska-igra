@@ -242,6 +242,15 @@ try {
       vm.runInNewContext(PAGE_HEAD.replace(/^<script>|<\/script>\s*$/g, ''), ctx);
       return log;
     };
+    // (the share saved: two of the page's four files in sw.js's cache, one more address there that the page does not name)
+    const saved = { els: { pp: {}, pd: {} }, asked: [], name: null };
+    vm.runInNewContext(PAGE_HEAD.replace(/^<script>|<\/script>\s*$/g, ''), { navigator: { serviceWorker: { controller: null, register: () => new Promise(() => { }) } }, location: { href: SCOPE + 'index.html' }, URL, Date, console,
+      sessionStorage: { getItem: () => null, setItem() { } }, window: { stop() { } }, document: { documentElement: {}, getElementById: (i) => saved.els[i] }, setTimeout() { },
+      fetch: (u) => { saved.asked.push(u); return Promise.resolve({ text: () => Promise.resolve('<!-- <script src="js/x.js"></script> --><link rel="stylesheet" href="css/style.css?v=1"><script src="js/a.js?v=2"></script><script src="js/b.js"></script><script src="js/c.js"></script><script src="https://y.test/z.js"></script>') }); },
+      caches: { has: () => Promise.resolve(true), open: (n) => { saved.name = n; return Promise.resolve({ keys: () => Promise.resolve(['css/style.css?v=1', 'js/a.js?v=2', 'js/old.js'].map(f => ({ url: SCOPE + f }))) }); } } });
+    await tick();
+    check('the short script: while the game is being saved the page says how much of it is, from sw.js\'s own cache', saved.els.pd.textContent === '50 %' && saved.els.pp.value === 50 && saved.name === 'apex-racing ' + SCOPE &&
+      /const CACHE = 'apex-racing ' \+ self\.registration\.scope/.test(SW), JSON.stringify(saved));
     const mine = page({ ctl: SCOPE + 'sw.js' }), mineQ = page({ ctl: SCOPE + 'sw.js?x=1' }), root = page({ ctl: 'https://x.test/igra/sw.js' }), fresh = page({});
     await tick(); await tick();
     check('the short script: run by the preview\'s own service worker, the page goes on', mine.stop === 0 && mine.reg.length === 0 && mineQ.stop === 0);

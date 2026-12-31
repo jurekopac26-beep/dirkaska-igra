@@ -50,7 +50,21 @@ const PAGE_HEAD = `<script>/* ${MARK} (tools/predogled-deljene.js) */(function (
   if (c && c.scriptURL.split('?')[0] === mine) return;
   try { t = +sessionStorage.getItem(k) || 0; if (Date.now() - t < 15000) { console.warn('predogled: the service worker does not run the page'); return; } sessionStorage.setItem(k, String(Date.now())); } catch (_) { }
   window.stop();
-  document.documentElement.innerHTML = '<body style="font:16px system-ui;padding:24px">Predogled se pripravlja …</body>';
+  document.documentElement.innerHTML = '<body style="font:16px system-ui;padding:24px"><div>Predogled se pripravlja … <span id="pd"></span></div><progress id="pp" max="100" style="width:240px;margin-top:12px"></progress></body>';
+  // (sw.js saves the whole game first, tens of MB: how many of the page's files are in its cache already, asked twice a second)
+  try { fetch('./').then(function (r) { return r.text(); }).then(function (h) {
+    var want = {}, n = 0, x = /<(?:script|link)\\b[^>]*?\\s(?:src|href)\\s*=\\s*["']?([^"'\\s>]+)/gi, m, at = new URL('./', location.href).href, name = 'apex-racing ' + at;
+    h = h.replace(/<[!]--[\\s\\S]*?-->/g, '');
+    while ((m = x.exec(h))) if (!/^([a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(m[1])) { m = new URL(m[1], at).href; if (!want[m]) { want[m] = 1; n++; } }
+    var tick = function () {
+      caches.has(name).then(function (y) { return y ? caches.open(name).then(function (c) { return c.keys(); }) : []; }).then(function (q) {
+        var i = 0, p = document.getElementById('pp'), d = document.getElementById('pd'); q.forEach(function (e) { if (want[e.url]) i++; });
+        if (p && d && n) { p.value = Math.floor(100 * i / n); d.textContent = p.value + ' %'; }
+        setTimeout(tick, 500);
+      }).catch(function () { });
+    };
+    tick();
+  }).catch(function () { }); } catch (_) { }
   sw.register('sw.js').then(function (r) {
     var w = r.active || r.waiting || r.installing, go = function () { location.reload(); };
     if (!w || w.state === 'activated') return go();

@@ -160,25 +160,26 @@ const Lestvica = (function () {
   /* ---------------- merging a link's packets ---------------- */
   // opts: me (the player's id, or null), now (ms), mine ({ key: ms }: the player's times, to count the friend's better ones), bound
   // ((key) => s: the fastest the key's run can be, 0 when not known yet), unhide (a hidden sender's own link: the player said yes).
+  // known ((key) => whether the game has the key: a time of a way it no longer shows is kept, but not counted in n and better).
   // -> { from: { id, name, n, news, better, isNew, renamed, hidden }, others: [the same, of the friends with something new], own (the
   // player's own link), hidden: [names left out], evicted: [names], impossible (times dropped), last (the key of the newest new time), keys
   // (every key with a new time: the sender's first, each's newest first) }
   function merge(S, packets, opts) {
-    opts = opts || {}; const now = opts.now || Date.now(), mineT = opts.mine || {}, bound = opts.bound || (() => 0);
+    opts = opts || {}; const now = opts.now || Date.now(), mineT = opts.mine || {}, bound = opts.bound || (() => 0), known = opts.known || (() => true);
     const R = { from: null, others: [], own: false, hidden: [], evicted: [], impossible: 0, last: null, keys: [] }, seen = new Set(), nk = [];
     let lastO = null;
     packets.forEach((P, i) => {
       const first = i === 0; if (seen.has(P.id)) return; seen.add(P.id);
       if (opts.me && P.id === opts.me) { if (first) R.own = true; return; }
       const h = S.hidden.indexOf(P.id);
-      if (h >= 0 && !(first && opts.unhide)) { R.hidden.push(P.name); if (first) R.from = { id: P.id, name: P.name, n: Object.keys(P.t).length, news: 0, better: 0, isNew: false, renamed: false, hidden: true }; return; }
+      if (h >= 0 && !(first && opts.unhide)) { R.hidden.push(P.name); if (first) R.from = { id: P.id, name: P.name, n: Object.keys(P.t).filter(known).length, news: 0, better: 0, isNew: false, renamed: false, hidden: true }; return; }
       if (h >= 0) S.hidden.splice(h, 1);
       const old = S.friends[P.id], F = old || { name: P.name, pub: P.pub, sent: 0, got: 0, since: now, t: {}, pk: null };
       let n = 0, news = 0, better = 0, last = null;
       for (const k of Object.keys(P.t)) {
         const e = P.t[k], b = bound(k);
         if (b > 0 && e[0] < b * 1000) { R.impossible++; continue; }
-        n++; if (mineT[k] > 0 && e[0] < mineT[k]) better++;
+        if (known(k)) { n++; if (mineT[k] > 0 && e[0] < mineT[k]) better++; }
         const o = F.t[k]; if (!o || e[0] < o[0]) { F.t[k] = e; news++; nk.push({ k, day: e[1], first }); if (!last || e[1] > last.day) last = { key: k, day: e[1] }; }
       }
       const renamed = !!old && P.sent > F.sent && P.name !== F.name;

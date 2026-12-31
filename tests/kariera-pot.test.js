@@ -425,6 +425,12 @@ function velikost(Q, st, i) {
   const m = nalozi({ 'e4-dvoboj-giza': 2, 'e4-dvoboj-caracoles': 1, 'e5-dirka-koror': 1, 'e5-dirka-portobelo': 3 });
   check('the better of the two places counts; cleaned again: the same', m.pot.pokali['e4-dvoboj-caracoles'] === 1 && m.pot.pokali['e5-dirka-portobelo'] === 1 && J(nalozi(m.pot.pokali).pot) === J(m.pot), J(m.pot.pokali));
   check('a path that has the old event itself: its place counts only there', !K.zamenjane({ pokali: { 'e5-dirka-koror': 1 } }, { vse: [{ id: 'e5-dirka-koror' }, { id: 'e5-dirka-portobelo' }] }).pokali['e5-dirka-portobelo']);
+  // the events that left the path before that (the builds up to 26. 12. 2026): their stars too, the better of two places on one new event
+  const Y = Object.entries(K.ZAMENJANI_PREJ), enako = (a, b) => a.split('-').slice(0, 2).join() === b.split('-').slice(0, 2).join();
+  check('the events replaced earlier: the old id in no path, the new one in it, of the same stage and kind', Y.length === 16 && Y.every(([a, b]) => !cupIn(P, a) && !!cupIn(P, b) && enako(a, b) && !K.ZAMENJANI[a]), J(Y.filter(([a, b]) => cupIn(P, a) || !cupIn(P, b) || !enako(a, b))));
+  check('each one\'s stars at the new event, the old place kept', Y.every(([a, b]) => { const p = nalozi({ [a]: 2 }).pot.pokali; return p[a] === 2 && p[b] === 2; }));
+  const y = nalozi({ 'e2-dvoboj-balea': 1, 'e2-dvoboj-lombok': 2, 'e3-dvoboj-tuzla': 3, 'e3-dvoboj-chamarel': 1 });
+  check('the better place counts there too; loaded again: the same', y.pot.pokali['e2-dvoboj-lombok'] === 1 && y.pot.pokali['e3-dvoboj-medeu'] === 1 && J(nalozi(y.pot.pokali).pot) === J(y.pot), J(y.pot.pokali));
   // a cup whose tracks were replaced keeps its id, so also its place: every old cup with one of the deleted tracks
   const cupZ = (id) => cupIn(P, id) || P.cesta.vse.find(c => c.id === id), cups = nalozi({ 's4-dolge': 1, 'o-africa': 1, 'o-world': 2 }).pot.pokali;
   check('a cup with a replaced track is the same cup: its place kept', ['s4-dolge', 'o-africa', 'o-world'].every(id => cupZ(id) && cups[id] >= 1), J(cups));
