@@ -39,15 +39,16 @@
      The test tracks (def.test: Jezero, Toskana) and the ones awaiting a choice (def.pending):
      MENU.stanje, js/menu-data.js; the frozen tracks that are kept count as real ones. The championships go by the flags (champHid) */
   function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending) || !!d && (!!d.hidden || !!(window.MENU && MENU.vRazlicici && !MENU.vRazlicici(d))); }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
+  const prosteNaprej = (a, b) => window.MENU && MENU.prosteNaprej ? MENU.prosteNaprej(a, b) : 0;   // (the free tracks first wherever a track is chosen, js/menu-data.js)
   // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
-  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
+  // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the free ones first, each part from the shortest to the longest: MENU.lens,
   // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only, is not in that list
   const FIRST = 'chapman';
   function firstTrackId() {
     const L = (window.MENU && MENU.lens) || {}, ds = Core.TRACKS.filter(d => !d.variantOf && !nuTrack(d));
     const inRace = ds.filter(d => (d.modes || [d.timeTrial ? 'tt' : 'race']).indexOf('race') >= 0), list = inRace.length ? inRace : ds;   // (modesOf below, without the novelties)
     if (list.some(d => d.id === FIRST)) return FIRST;
-    list.sort((a, b) => ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    list.sort((a, b) => prosteNaprej(a, b) || ((L[a.id] || 0) - (L[b.id] || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     return (list[0] || Core.TRACKS[0]).id;
   }
 
@@ -2382,7 +2383,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('cmp-row').classList.toggle('off', !(sd && sd.pit && !isTT(sd)));   // (tyres: the circuits with pits)
     let sepDone = false, pendDone = false;
     const kind = (d) => window.MENU && MENU.stanje ? MENU.stanje(d) : d.test ? 'test' : d.pending ? 'pending' : '', rank = (d) => ({ test: 2, pending: 1 })[kind(d)] || 0;   // (the real tracks, the ones awaiting the user's choice (pending: one of them stays), the test tracks)
-    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf && !d.hidden && (oldAsked || !nuTrack(d))).sort((a, b) => rank(a) - rank(b)).map(d0 => { const d = pkRoadDef(d0), T = mereOf(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
+    list.innerHTML = Core.TRACKS.filter(d => !d.variantOf && !d.hidden && (oldAsked || !nuTrack(d))).sort((a, b) => rank(a) - rank(b) || prosteNaprej(a, b)).map(d0 => { const d = pkRoadDef(d0), T = mereOf(d.id), r = rec(d.id), sel = d.id === S.track ? ' sel' : '';
       const climb = (d.realKm ? tr(' (pravih {0} km)', Lang.dec(d.realKm)) : '') + (d.alt && (d.alt[0] !== d.alt[1] || (d.altTop || 0) > d.alt[0]) ? (d.alt[1] < d.alt[0] && d.alt[0] - d.alt[1] >= (d.altTop || 0) - d.alt[0] ? tr(' · spust {0} m', numDot(d.alt[0] - d.alt[1])) : tr(' · vzpon {0} m', numDot((d.altTop || d.alt[1]) - d.alt[0]))) : '');
       const md = modeOf(d);
       let meta = md === 'traffic' ? (d.open ? kmTxt(T.raceLen, 1) + ' km' : kmTxt(T.len, 2) + ' km · ' + lapWord(lapsOf(d)).toLowerCase()) + climb + tr(' · dvoboj z enim tekmecem v prometu') + (raceBest(d, r) ? tr(' · rekord {0}', fmt(raceBest(d, r), true)) : '') :
@@ -6221,7 +6222,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return NET_V + '/' + (h >>> 0).toString(36); })();
   const gameVer = () => GAME_VER;
   const netTracks = () => Core.TRACKS.filter(d => !d.timeTrial && !d.hidden);   // the tracks that race (the hill climb and the rally stage are runs for one; Vršič: the race up the pass)
-  const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track && !zaklenjena(d));   // (the host's choice: the hidden tracks left out, but the game's own)
+  const netOffer = () => netTracks().filter(d => !nuTrack(d) || d.id === S.track && !zaklenjena(d)).sort(prosteNaprej);   // (the host's choice: the hidden tracks left out, but the game's own; the free ones first)
   const modelById = (id) => { const M = Core.MODELS.find(m => m.id === id); return M ? Core.heirOf(M) : Core.MODELS[0]; };   // (a stored or sent id: a ghost's, a legend's, the friend's car; a retired model's is its heir)
   const NET_ERR = {
     'peer-unavailable': 'Sobe s to kodo ni. Preveri kodo (prijatelj mora imeti sobo odprto).',
