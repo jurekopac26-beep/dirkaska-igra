@@ -9,7 +9,7 @@ Cesta Sogeri po soteski reke Laloki proti planoti Sogeri nad Port Moresbyjem (Os
 - **Promet**: dvoboj z enim tekmecem po odprti cesti, na kateri so avtomobili in poltovornjaki, kombiji, tovornjaki in nekaj motorjev (obe smeri), ob cesti kolesarji.
 - **Policija**: beg pred policijo (generične patrulje z napisom POLICE, brez imena ali znaka katere koli službe); v rezultatih »Do planote v …«.
 - **Imena pod uro**: Soteska Laloki, Serpentina 1 (lasnica v levo, ~150°, ~590 m pred ciljem) in Pobočje Sogeri; komentator ima svoje stavke ob startu, soteski, serpentini in cilju. V angleščini *Laloki Gorge*, *Sogeri Escarpment* (`js/lang.js`).
-- **Oblika in višine**: sredinska črta je iz OpenStreetMap (`highway=tertiary`, zglajena). Cesta je v igri po vsej dolžini široka 9 m (do 30. 12. 2026 8 m; odločitev za igro, prava je ~6–7 m); os in višine so iste, bankina, ograje in okolica so se umaknile za pol metra na vsako stran. Višine so iz Copernicus DEM GLO-30, očiščene (drseča mediana, glajenje) in prisiljene navzgor.
+- **Oblika in višine**: sredinska črta je iz OpenStreetMap (`highway=tertiary`, zglajena). Cesta je v igri po vsej dolžini široka 9 m (do 30. 12. 2026 8 m; odločitev za igro, prava je ~6–7 m); os in višine so iste, bankina, ograje in okolica so se umaknile za pol metra na vsako stran. Na notranji strani serpentine teče ograja v eni gladki liniji, 12,1 m od osi (`walls`), da se ob temenu ne prelomi. Višine so iz Copernicus DEM GLO-30, očiščene (drseča mediana, glajenje) in prisiljene navzgor.
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.sogeri`):
 

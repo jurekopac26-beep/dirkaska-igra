@@ -29,6 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     roadWear: 1,   // (a worn country road: its tar patched and cracked more often than the open roads' 0.8, and the gfx test's 500 wear vertices)
     maxRivals: 45,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line: a bigger field of the big trucks would park on each other at its end
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
+    walls: [[1374, 1408, -1, 7.6, 24]],   // (inside the hairpin the barrier in one smooth line, 12.1 m from the middle of the road: no kink where the bend's own radius holds it)
     elev: SOGERI_H.map((h, i) => [i / (SOGERI_H.length - 1), h / 10]),
     // medal times of the time trial (s), dry and in the rain, in summer and in winter (winter: the cold tarmac, docs/dez-sneg.md): the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: Circuit Superstars physics)
     medals: {cs:[65,68,73],wet:{cs:[79,83,89]},winter:{cs:[76,80,86],wet:{cs:[94,99,106]}}},
