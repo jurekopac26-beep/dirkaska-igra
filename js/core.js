@@ -4990,16 +4990,35 @@ const Core = (function () {
   // (Track.rock; what is behind that line stays there: _dSt 1 in front of it, 2 behind). A step in the line stops it with its own face, on the inside
   // of a hairpin the nearest fence counts, as for a car's corner (js/trki/celo.js: strmina, svet). _dB: the most it is put back in this step: as far
   // as it can have flown in, and a little (where the line jumps, the piece is out in a few steps, not metres away in one)
-  const _dSt = new WeakMap(), _dc = { x: 0, z: 0, vx: 0, vz: 0, w: 0 }; let _dB = 0;
+  // debPit: beside a pit lane the road's barrier is not all there is (a part lost by a car in the lane was put through the pit wall onto the
+  // circuit). How deep it is past the limit there, the normal in _wn: behind the pit wall that wall and the lane's outer edge, by the garages their
+  // front (the apron's end, Track.bayDim); where the lane, or its deceleration or acceleration lane, is open to the circuit, their outer edge
+  // (the limits of a car there: wallCollide). null: the road's own barrier holds. _dPt: 0 on the circuit's side of the pit wall, 1 in the lane, 2 out
+  // on the apron: a new piece on the side of the car that lost it, one that comes along where there is no wall on the side it comes in
+  const _dSt = new WeakMap(), _dPt = new WeakMap(), _dc = { x: 0, z: 0, vx: 0, vz: 0, w: 0 }; let _dB = 0;
   function debReach(d, re, nx, nz) {
     const cz = Math.cos(d.rz), sz = Math.sin(d.rz), sx = Math.sin(d.rx), cy = Math.cos(d.yaw), sy = Math.sin(d.yaw);
     const u = (cz * sx * cy - sz * sy) * nz - (sz * cy + cz * sx * sy) * nx;   // (its thin axis on the direction)
     return d.h * 0.5 * Math.abs(u) + re * Math.sqrt(Math.max(0, 1 - u * u));
   }
+  function debPit(d, T, q) {
+    const sd = T.def.pit[0] < 0 ? -1 : 1, o = q.d * sd, br = sd > 0 ? q.br : q.bl, z = T.pitAt(q.s); let st = 0, lim = 0;
+    if (z) {
+      st = _dPt.get(d);
+      if (st === undefined && !z.gap && d.by && d.by.length) st = d.by[0].inPit ? 1 : 0;
+      else if (st === undefined || (z.gap && st < 2)) st = o > z.wall ? 1 : 0;
+      const ap = st === 2 || (st === 1 && !z.gap && z.t >= 0.999);
+      if (st) st = ap && o > z.lout ? 2 : 1;
+      if (st || (z.gap && o > 0)) lim = Math.max(z.gap ? br : 0, z.lout + (ap ? T.bayDim().room + 0.6 : 0));
+    } else if (o > 0) { const u = T.pitLead(q.s); if (u > 0) lim = Math.max(br, T.w + 0.7 + 7 * u); }
+    _dPt.set(d, st); if (!lim) return null;
+    const s = st && !z.gap && o < (z.inner + lim) / 2 ? sd : -sd;   // (the nearer of the two)
+    _wn[0] = q.nx * s; _wn[1] = q.nz * s; return s === sd ? z.inner - o : o - lim;
+  }
   function debWall(d, T, dt, re, p0) {
-    const q = d.q, rt = q.d > 0, sg = rt ? 1 : -1, mx = d.vx * dt, mz = d.vz * dt;
-    let p = T.wall(q, 0, _wn), B = rt ? T.br : T.bl;
-    if (T.unf && T.rock && !(q.k >= 0)) {
+    const q = d.q, rt = q.d > 0, sg = rt ? 1 : -1, mx = d.vx * dt, mz = d.vz * dt, pt = T.def && T.def.pit && !(q.k >= 0) ? debPit(d, T, q) : null;
+    let p = pt === null ? T.wall(q, 0, _wn) : pt, B = rt ? T.br : T.bl;
+    if (pt === null && T.unf && T.rock && !(q.k >= 0)) {
       const A = T.rock[rt ? 1 : 0], f = q.s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
       let st = 0;
       if (a > 0 && b > 0) {
@@ -5010,7 +5029,7 @@ const Core = (function () {
       _dSt.set(d, st);
     }
     if (!(p > -re)) return 0;
-    if (typeof TRKI_CELO !== 'undefined') {
+    if (pt === null && typeof TRKI_CELO !== 'undefined') {
       const M = TRKI_CELO; _dc.x = d.x - mx; _dc.z = d.z - mz; _dc.vx = d.vx; _dc.vz = d.vz;
       if (p0 === 0 && M.svet(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw, B)) { if (!(_tw[2] > 0)) return 0; _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
       else if (M.strmina(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw)) { _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
