@@ -187,8 +187,10 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     Math.random = orig; return { m, side: sd, far: +far.toFixed(2), W }; });
   check('a house past the 10 m holds a car as well', homes.every(x => x.W && x.far < 0.5), say(homes, 'far'));
   // (a car that slides along a house: the house's corner came into its side, between the two corners that are checked, and it drove 3-5 m into the rooms;
-  // the last one a house past the line's old reach; K1813. The houses as they are drawn: [x, z, length, width, angle])
-  const rooms = [[-71, -1, 40, 0.8, [-43.16, -16.27, 10.32, 11.3, -1.24]], [-83, -1, 24, 0.65, [-43.16, -16.27, 10.32, 11.3, -1.24]], [409, -1, 24, 1.3, [-86.1, 338.3, 11.6, 8.1, 2.45]], [349, -1, 40, 1.3, [-55.2, 295.9, 9.2, 7.9, -0.7]]].map(([m, sd, v, turn, [x, z, L, W, g]]) => {
+  // the fourth one a house past the line's old reach; K1813; the last four the wrong way down the road: where the line closes in on a fast car a corner was
+  // past the thin line in one step, and a house behind the start, K1821. The houses as they are drawn: [x, z, length, width, angle])
+  const rooms = [[-71, -1, 40, 0.8, [-43.16, -16.27, 10.32, 11.3, -1.24]], [-83, -1, 24, 0.65, [-43.16, -16.27, 10.32, 11.3, -1.24]], [409, -1, 24, 1.3, [-86.1, 338.3, 11.6, 8.1, 2.45]], [349, -1, 40, 1.3, [-55.2, 295.9, 9.2, 7.9, -0.7]],
+    [51.4, 1, 13, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [53.7, 1, 20, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [49.1, 1, 28, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [-146.3, -1, 40, 1.8416, [-128.1, -79.8, 10.1, 9.8, -1.54]]].map(([m, sd, v, turn, [x, z, L, W, g]]) => {
     const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, v), cg = Math.cos(g), sg = Math.sin(g); let deep = 0;
     for (let k = 0; k < 420 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
       const c = Math.cos(P.h), s = Math.sin(P.h); for (const p of [[0, 0], ...P.corners]) { const dx = P.x + p[0] * c - p[1] * s - x, dz = P.z + p[0] * s + p[1] * c - z; deep = Math.max(deep, Math.min(L / 2 - Math.abs(dx * cg + dz * sg), W / 2 - Math.abs(dz * cg - dx * sg))); } }

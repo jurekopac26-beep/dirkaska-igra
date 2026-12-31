@@ -47,7 +47,7 @@ ease(R, 3.5);
 // drawn: where a bend is tighter than its verge is wide the rail's line loops over itself and the loop is not drawn (zanka in js/world-prelaz.js)
 const loop = (k, i, x, z) => { const sd = k ? 1 : -1, B = k ? T.br : T.bl; for (let m = Math.max(0, i - 40); m <= Math.min(T.N - 1, i + 40); m++) { const dx = x - T.px[m], dz = z - T.pz[m], q = (dx * T.nx[m] + dz * T.nz[m]) * sd;
   if (q > 0 && q < B[m] - 0.35 && Math.abs(dx * T.tx[m] + dz * T.tz[m]) < T.ds * 0.6 && T.hy[m] - T.hy[i] > -1.5) return true; } return false; };
-const ACROSS = REACH + 7, FAR = REACH + 12, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
+const ACROSS = REACH + 7, FAR = REACH + 15, X = lines(), RS = [0, 1].flatMap(k => { const sd = k ? 1 : -1, P = (i) => [T.px[i] + T.nx[i] * sd * (k ? T.br : T.bl)[i], T.pz[i] + T.nz[i] * sd * (k ? T.br : T.bl)[i]], o = [];
   for (let i = 0; i < T.N - 1; i++) if (steel(k, i) && steel(k, i + 1)) { const A = P(i), B = P(i + 1), at = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
     for (let t = 0; t < 8; t++) if (!loop(k, i, ...at((t + 0.5) / 8))) o.push([i * T.ds, ...at(t / 8), ...at((t + 1) / 8)]); } return o; });
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP, x = lin(T.px, s), z = lin(T.pz, s), dx = lin(T.nx, s) * (k ? 1 : -1), dz = lin(T.nz, s) * (k ? 1 : -1), top = Math.min(ACROSS, R[k][j] - 0.25);
@@ -80,7 +80,7 @@ for (const b of tight) {
 }
 const HU = [...O.HOUSES, ...O.RUINS], BD = blds.filter(b => { for (let i = 0; i < T.N; i += 4) if (Math.hypot(b.x - T.px[i], b.z - T.pz[i]) < 50) return true; return false; }).filter(b => !HU.some(H => inside(H, b.x, b.z))), H = lines();
 const wall = (x, z) => HU.some(L => { for (let k = 0; k + 3 < L.length; k += 2) if (seg(x, z, L[k], L[k + 1], L[k + 2], L[k + 3]) < 0.3) return clear(x, z) > 1.2; return false; });
-scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z), FAR, 5);   // (a fast car steered at a house a few metres past REACH is in its rooms before Race._offRoad puts it back: K1778; up to FAR, K1813)
+scan(H, (x, z) => BD.some(b => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.ang), s = Math.sin(b.ang); return Math.abs(dx * c + dz * s) <= b.L / 2 + 0.2 && Math.abs(dz * c - dx * s) <= b.W / 2 + 0.2; }) || wall(x, z), FAR, 5);   // (a fast car steered at a house a few metres past REACH is in its rooms before Race._offRoad puts it back: K1778; up to FAR, K1813, K1821)
 if (process.argv.includes('--list')) for (const [name, A] of [['rail', R], ['trough / footbridge', B], ['house', H], ['another leg\'s rail', X]]) for (const k of [0, 1]) for (let j = 0, a = -1; j <= n; j++) { const on = j < n && A[k][j] <= REACH; if (on && a < 0) a = j; if (!on && a >= 0) { console.log(name, k ? 'right' : 'left', (a * STEP - S0).toFixed(0), 'to', ((j - 1) * STEP - S0).toFixed(0), 'nearest', Math.min(...A[k].slice(a, j)).toFixed(1)); a = -1; } }
 round(H, 1.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
