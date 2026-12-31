@@ -19,6 +19,9 @@ try {
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]); });
   await startTrack(page, 'spa');
   const r = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const R = g.race, P = R.player;
+    // (no safety car: the cars stopped together below would now and then bring one out, not one of R.cars, and paused in a gear change it would
+    // spit exhaust flames, which call Math.random, in every frame of section 3, K1663)
+    if (R.fl) R.fl.scUsed = true;
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
     const fx = Math.cos(P.h), fz = Math.sin(P.h), L = R.cars.reduce((a, c) => (c.x - P.x) * fx + (c.z - P.z) * fz < (a.x - P.x) * fx + (a.z - P.z) * fz ? c : a, P);
     const sw = (A, B) => { const t = { x: A.x, z: A.z, h: A.h, y: A.y, ry: A.roadY }; A.place(B.x, B.z, B.h); A.y = A.py = B.y; A.roadY = B.roadY; B.place(t.x, t.z, t.h); B.y = B.py = t.y; B.roadY = t.ry; };

@@ -1,5 +1,5 @@
 // Šola vožnje T10 · tekmeci na stezi (js/sola/tekmeci-steza.js), no browser: a real Core.Race on the hidden track 'sola' with the
-// school's options and the part's opts (3 rivals); the two tasks (šprint, dirka 500 m) started directly as vodenje (T6) will start
+// school's options and the part's opts (3 rivals); the two tasks (šprint, dirka 250 m) started directly as vodenje (T6) will start
 // them: the rivals stay parked before a task, start on the green, all three finish, brake, stop off the player's path and stay
 // still; the player (on the AI autopilot) gets a placing and points; a task again works; light colours, plain names.
 //   node tests/sola-tekmeci-steza.test.js
@@ -24,7 +24,7 @@ global.SolaVodenje = { naloga(d) { naloge.push(d); return true; } };
 const D = require(path.join(ROOT, 'js', 'sola', 'tekmeci-steza.js'));
 delete global.SolaVodenje;
 check('vodenje (T6): the two tasks in its slots 6 and 7, the finish its ring, the end and the points ours',
-  naloge.map(d => d.st + ':' + d.s1).join() === '6:620,7:1120' && naloge.every(d => d.ime && d.navodilo && d.zgresi === false && ['start', 'step', 'done', 'score'].every(f => typeof d[f] === 'function')) && naloge[0].done() === false && naloge[1].score().pts === 0,
+  naloge.map(d => d.st + ':' + d.s1).join() === '6:350,7:600' && naloge.every(d => d.ime && d.navodilo && d.zgresi === false && ['start', 'step', 'done', 'score'].every(f => typeof d[f] === 'function')) && naloge[0].done() === false && naloge[1].score().pts === 0,
   naloge.map(d => d.st + ' ' + d.id + ' ' + d.s1).join(', '));
 
 S.init({ start() {}, act() {}, msg() {} });
@@ -80,18 +80,18 @@ function runTask(id, label) {
   check(`${label}: the rivals stopped and stay still off the player's path`, moved(stop) < 0.05 && R.every(c => c.speed < 0.2 && Math.abs(c.q.d) > hw(c) + 0.5), 'moved ' + moved(stop).toFixed(2) + ': ' + R.map(c => `s ${c.q.s.toFixed(0)} d ${c.q.d.toFixed(1)} v ${c.speed.toFixed(2)} ${c.locked ? 'L' : ''}`).join(', ') + ', player s ' + P.q.s.toFixed(0));
   check(`${label}: ctx.state.dirka taken away after the race (the street race writes its own)`, ctx.state.dirka == null);
   check(`${label}: a placing and points`, res() && res().place >= 1 && res().place <= 4 && sc && sc.pts === [3, 2, 1, 0][res().place - 1] && sc.max === 3 && typeof sc.txt === 'string', sc && res() && `${sc.txt} · ${sc.pts}/${sc.max} · ${res().t.toFixed(2)} s`);
-  check(`${label}: the HUD state (place, distance to the finish, countdown)`, st.place === res().place && st.toGo === 0 && st.count === 0 && st.len > 250);
+  check(`${label}: the HUD state (place, distance to the finish, countdown)`, st.place === res().place && st.toGo === 0 && st.count === 0 && st.len > 60);
   return res() || { t: NaN, place: 0, gap: null };
 }
 
 const a = runTask('sprint', 'šprint');
 const b = runTask('sprint', 'šprint again');
 check('the task again: the same distance, a similar time', Math.abs(a.t - b.t) < 0.4 * Math.min(a.t, b.t), a.t.toFixed(2) + ' / ' + b.t.toFixed(2) + ' s');   // (the player on the autopilot can be pushed off in a touch: a margin)
-const c = runTask('dirka500', 'dirka 500 m');
-check('dirka 500 m: about 500 m', st.len > 480 && st.len < 520, st.len + ' m');
+const c = runTask('dirka500', 'dirka 250 m');
+check('the race: about 250 m', st.len > 235 && st.len < 260, st.len + ' m');
 D.stop();
 check('stop: the player free again', !P.locked);
-console.log(`measured: šprint ${a.t.toFixed(2)} s (${a.place}.), again ${b.t.toFixed(2)} s (${b.place}.), dirka 500 m ${c.t.toFixed(2)} s (${c.place}.)`);
+console.log(`measured: šprint ${a.t.toFixed(2)} s (${a.place}.), again ${b.t.toFixed(2)} s (${b.place}.), dirka 250 m ${c.t.toFixed(2)} s (${c.place}.)`);
 
 // Jezero and Toskana
 for (const id of ['jezero', 'toskana']) {

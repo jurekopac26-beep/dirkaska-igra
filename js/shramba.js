@@ -153,6 +153,25 @@ const Shramba = (function () {
     } catch (_) { return 0; }
   }
 
+  /* ---- one career for both editions (#2406): a preview of the free game kept its own ('tdgp-career-free' and its championship): taken over
+     once, as the career, where that one has nothing driven or bought yet. Both with something: the career stays, the free one is left as it
+     is. The old keys go only after the new ones are written. True: taken over ---- */
+  function enaKariera() {
+    const L = LS(); if (!L) return false;
+    const C = 'tdgp-career', H = 'tdgp-champ', F = '-free';
+    const read = (k) => { try { const o = JSON.parse(L.getItem(k) || 'null'); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (_) { return null; } };
+    const ima = (o) => !!o && Object.keys(o).length > 0;
+    const zacela = (c) => { const p = (c && c.pot) || {}; return !!c && (c.races > 0 || c.wins > 0 || c.earned > 0 || (Array.isArray(c.cars) && c.cars.length > 1) || ima(p.pokali) || ima(p.km) || (Array.isArray(p.prve) && p.prve.length > 0) || (Array.isArray(p.sola) && p.sola.some(x => x > 0))); };
+    try {
+      const f = read(C + F), c = read(C); if (!f || (c && (zacela(c) || !zacela(f)))) return false;
+      const P = [[H + F, H], [H + F + '-caka', H + '-caka']].filter(([a]) => L.getItem(a) != null);
+      for (const [a, b] of P) if (!keep(b, L.getItem(a))) return false;
+      if (!keep(C, L.getItem(C + F))) return false;
+      for (const [a] of P) L.removeItem(a);
+      L.removeItem(C + F); return true;
+    } catch (_) { return false; }
+  }
+
   // the copies in IndexedDB
   function open() {
     return new Promise((res, rej) => {
@@ -220,6 +239,6 @@ const Shramba = (function () {
   function set(o) { hooks = Object.assign({}, hooks, o || {}); }
   function use(s) { store = s || null; asked = null; state.persisted = null; state.freed = 0; }   // (tests: a store of their own)
 
-  return { KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, snap, daily, list, get, set, use, state, skodaCista, brezZime };
+  return { enaKariera, KEY, KEEP_N, RACE_N, RACES, AGAIN, LATER, QUOTA, EXTRA, keep, victims, usage, persist, persisted, due, days, info, exported, later, extras, collect, summary, apply, snap, daily, list, get, set, use, state, skodaCista, brezZime };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Shramba;

@@ -8127,6 +8127,14 @@ const Core = (function () {
     [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
     [1.03, 1.06, 0, 200, 0.06, 30],   // super težka: its own line and later braking (DIFF_SUP), never waiting for anyone
   ];
+  // a duel (Race opts.boj, js/game.js: one rival, the career's duels and the race in the traffic): the rival fights to the finish, K1664. By
+  // difficulty: its skill and the cap of its pace (cap); behind the player by more than z m it catches up, by as much as up over the next zd m;
+  // ahead by more than p m it eases off, by as much as dn over the next pd m. The AI's pace alone: its car and its physics are any other's
+  const BOJ = [
+    { skill: 0.88, cap: 1.3, z: 10, zd: 60, up: 0.48, p: -6, pd: 40, dn: 0.32 },   // lahka: waits for a slow player just behind it
+    { skill: 0.99, cap: 1.3, z: 9, zd: 50, up: 0.36, p: 25, pd: 140, dn: 0.11 },   // srednja
+    { skill: 1.08, cap: 1.3, z: 6, zd: 40, up: 0.30, p: 45, pd: 200, dn: 0.07 },   // težka
+  ];   // (super težka: none, its own line and pace hold on to the player, DIFF_SUP)
   // CIRCUIT's cups (Race opts.aiLevel, 0..3 continuous, js/kariera.js krogAI): between the rows above, and over težka a fourth row only a
   // World cup reaches (its rivals a level over the chosen difficulty); without aiLevel the race takes DIFF as ever
   const DIFF_X = [1.05, 1.13, 0.005, 260, 0.06, 30];
@@ -8562,6 +8570,7 @@ const Core = (function () {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
           c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
+          if (opts.boj && nAI === 1 && BOJ[dk] && s.model.id !== 'pico') { c.boj = BOJ[dk]; c.skill = c.boj.skill + (s.skill - diff[1]); c.skCap = c.boj.cap; }   // (a duel: BOJ)
           if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
           if (launch) c.lch = lch(reAI[0] + (reAI[1] - reAI[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
           if (opts.chars) {   // a character (in an object: the golden references digest only the plain fields); the player's standing rival (opts.rival: its roster index) a touch quicker
@@ -9273,7 +9282,7 @@ const Core = (function () {
         if (c.relT > 0 && this.state === 'racing') { c.relT -= cdt; if (c.relT <= 0) c.locked = false; }   // (open-road demo: staggered start)
         if (P && !c.finished) {
           const gap = c.dist - P.dist; // + ahead of player
-          const D = this.diff || DIFF[1], target = gap > D[3] ? 1 - clamp((gap - D[3]) / 500, 0, D[2]) : gap < -D[5] ? 1 + clamp((-gap - D[5]) / 400, 0, D[4]) : 1;
+          const D = this.diff || DIFF[1], B = c.boj, target = B ? (gap > B.p ? 1 - B.dn * clamp((gap - B.p) / B.pd, 0, 1) : 1 + B.up * clamp((-gap - B.z) / B.zd, 0, 1)) : gap > D[3] ? 1 - clamp((gap - D[3]) / 500, 0, D[2]) : gap < -D[5] ? 1 + clamp((-gap - D[5]) / 400, 0, D[4]) : 1;
           c.rubber += (target - c.rubber) * cdt * 0.5;
         }
         if (!c.locked) {
