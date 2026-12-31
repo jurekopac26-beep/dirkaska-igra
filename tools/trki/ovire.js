@@ -1,4 +1,4 @@
-// Trki (Realistična, 25. 12. 2026): okrogle trdne stvari ob cesti (debla dreves, stebri lokov), ki so narisane in v dosegu avta, jedro pa jih ni
+// Trki (Realistična, 25. 12. 2026): okrogle trdne stvari ob cesti (debla dreves, stebri lokov; Ghoufi tudi parkirana vozila, betonski bloki in skale), ki so narisane in v dosegu avta, jedro pa jih ni
 // poznalo: avto je šel skoznje. Orodje postavi svet proge v Node (tests/lib/svet.js) in lege zapiše v js/data/ovire.js (bere jih Core Track.ovr).
 //   node tools/trki/ovire.js --zapisi        vse proge s seznama PROGE izmerjene, datoteka zapisana na novo
 //   node tools/trki/ovire.js --preveri       datoteka proti svetu (izhod 1 ob razliki); z id: samo te proge (node tools/trki/ovire.js killar --preveri)
@@ -9,17 +9,25 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..'), FILE = path.join(ROOT, 'js', 'data', 'ovire.js');
 const { loadCore } = require(path.join(ROOT, 'tests/lib/core.js')), { buildWorld } = require(path.join(ROOT, 'tests/lib/svet.js'));
-const PROGE = ['katu', 'killar', 'tapini'];   // (kjer je pregled vseh prog 25. 12. 2026 našel narisane trdne stvari v dosegu avta; zamrznjenih ni)
+const PROGE = ['ghoufi', 'katu', 'killar', 'tapini'];   // (kjer je pregled vseh prog 25. 12. 2026 našel narisane trdne stvari v dosegu avta; zamrznjenih ni)
 const OD_ASFALTA = 0.5, CEZ = 5, MIN_V = 2.5;   // m: bliže asfaltu je napaka sveta (izpuščeno); toliko čez doseg še pride nos avta v 0,3 s do vrnitve na cesto; nižje palice in table niso trdne
+// Proge brez nevidne ograje (def.unfenced), kjer so v dosegu avta tudi parkirana vozila, betonski bloki in skale (31. 12. 2026, K1707): vsako telo je
+// vrsta krogov po svoji dolžini. Vozila in bloki so prebrani iz klicev parkedCar in box ob gradnji sveta (mere so mere narisanega), skale iz mreže »kamni«:
+// samo tiste, ki so nad tlemi vsaj MIN_SKALA (nižje pridejo pod odbijač)
+const TELESA = ['ghoufi'], MIN_SKALA = 0.5, BLOK_V = 0.66, BLOK_S = 0.62;
 const STOPNJE = [['2', 1, 2], ['1', 1, 1], ['0', 1, 0], ['2r', 0.8, 2], ['1r', 0.8, 1], ['0r', 0.8, 0]];
 
 function meri(C, id, gostota, stopnja) {   // -> [{ x, z, r, v (višina), s, d, vrsta }], izpusceno [{...}]
   const say = console.log, warn = console.warn; console.log = console.warn = () => {}; let W;
-  try { W = buildWorld(C, id, { density: gostota, tier: stopnja }); } finally { console.log = say; console.warn = warn; }
+  const vozila = [], bloki = [], pred = !TELESA.includes(id) ? undefined : (ctx) => { const A = ctx.World.api, pc = A.parkedCar, bx = A.box;
+    A.parkedCar = (g, x, y, z, rot, col, kind, lite) => { let l = 0, w = 0; const c = Math.cos(rot), s = Math.sin(rot), mera = n => (...a) => { for (let k = 0; k < n; k++) { const dx = a[k][0] - x, dz = a[k][2] - z; l = Math.max(l, Math.abs(dx * c + dz * s)); w = Math.max(w, Math.abs(dz * c - dx * s)); } };
+      pc(g, x, y, z, rot, col, kind, lite); pc({ quadO: mera(4), triO: mera(3) }, x, y, z, rot, col, kind, lite); vozila.push({ x, z, rot, l: l * 2, w: w * 2, v: 1.4, vrsta: 'vozilo' }); };
+    A.box = (g, x, y, z, a, h, b, rot, ...r) => { if (Math.abs(h - BLOK_V) < 1e-6 && Math.abs(b - BLOK_S) < 1e-6) bloki.push({ x, z, rot, l: a, w: b, v: h, vrsta: 'blok' }); return bx(g, x, y, z, a, h, b, rot, ...r); }; };
+  try { W = buildWorld(C, id, { density: gostota, tier: stopnja, pred }); } finally { console.log = say; console.warn = warn; }
   const { T, scene, THREE, out } = W, q = {}, CELL = 8, hash = new Set(), key = (x, z) => Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
   for (let i = 0; i < T.N; i += 2) { const R = Math.max(T.bl[i], T.br[i], T.unf ? T.w + T.unf[0] : 0) + CEZ + CELL, n = Math.ceil(R / CELL); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) hash.add(key(T.px[i] + a * CELL, T.pz[i] + b * CELL)); }
   // ali jo avto doseže: pred ograjo; brez ograje (unfenced) do meje vrnitve na cesto, a ne za skalno steno in ne čez rob prepada
-  const doseg = (x, z) => { T.query(x, z, -1, q); if (!(q.i >= 0) || q.k >= 0) return null; const s = q.s - T.startS, L = T.open ? T.finishS - T.startS : T.len; if (T.open && (s < -40 || s > L + 40)) return null;
+  const doseg = (x, z, vse) => { T.query(x, z, -1, q); if (!(q.i >= 0) || q.k >= 0) return null; const s = q.s - T.startS, L = T.open ? T.finishS - T.startS : T.len; if (!vse && T.open && (s < -40 || s > L + 40)) return null;
     const sd = q.d > 0 ? 1 : 0, bar = sd ? q.br : q.bl, rock = T.unf && T.rock ? T.rock[sd][q.i] : 0; let lim = T.unf ? T.w + T.unf[0] + CEZ : bar; if (rock > 0) lim = Math.min(lim, rock); if (T.unf && T.fallAt && T.fallAt[sd][q.i]) lim = Math.min(lim, bar);
     return Math.abs(q.d) < lim ? { s, d: q.d, i: q.i } : null; };
   const L = [], izp = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], m4 = new THREE.Matrix4(), mm = new THREE.Matrix4();
@@ -40,18 +48,31 @@ function meri(C, id, gostota, stopnja) {   // -> [{ x, z, r, v (višina), s, d, 
       let K = null; for (const kk of kosi.values()) if (Math.hypot(kk.x - cx, kk.z - cz) < 0.75) { K = kk; break; } if (!K) kosi.set(kosi.size, K = { x: cx, z: cz, t: [], v: 0, n: 0 }); K.n++; K.v = Math.max(K.v, y1 - Y); prerez(Y + 0.6, (x, z) => K.t.push([x, z])); } });
   for (const K of kosi.values()) { if (K.n < 4 || K.t.length < 6 || PR.some(p => Math.hypot(p.x - K.x, p.z - K.z) < 1.6)) continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of K.t) x0 = Math.min(x0, x), x1 = Math.max(x1, x), z0 = Math.min(z0, z), z1 = Math.max(z1, z);
     const x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = K.t.reduce((a, p) => a + Math.hypot(p[0] - x, p[1] - z), 0) / K.t.length; if (r > 0.6) continue; daj({ x, z, r: Math.max(0.05, r), v: K.v, vrsta: 'steber' }); }
-  L.sort((a, b) => a.s - b.s); return { n: T.N, L, izp };
+  // 3. telesa: krogi s polmerom pol širine, tako blizu, da je bok raven na 4 cm (barvni blok iz več kosov je prej spet en blok), tudi pred startom in v izteku; telo je zapisano celo ali nič
+  for (let k = 0; k + 1 < bloki.length;) { const a = bloki[k], b = bloki[k + 1]; if (a.rot === b.rot && Math.abs(Math.hypot(a.x - b.x, a.z - b.z) - (a.l + b.l) / 2) < 0.01) { const l = a.l + b.l, f = b.l / l; a.x += (b.x - a.x) * f; a.z += (b.z - a.z) * f; a.l = l; bloki.splice(k + 1, 1); } else k++; }
+  for (const e of vozila.concat(bloki)) { const R = e.w / 2, a = Math.max(0, e.l / 2 - R), m = a > 0 ? Math.ceil(a / Math.sqrt(R * R - (R - 0.04) ** 2)) : 0, K = [];
+    for (let k = 0; k <= m; k++) { const u = m ? -a + 2 * a * k / m : 0, x = e.x + Math.cos(e.rot) * u, z = e.z + Math.sin(e.rot) * u, g = doseg(x, z, true); K.push({ x, z, r: R, v: e.v, vrsta: e.vrsta, g }); }
+    if (!K.some(k => k.g)) continue; for (const k of K) { T.query(k.x, k.z, -1, q); k.s = q.s - T.startS; k.d = q.d; delete k.g; }
+    if (K.some(k => Math.abs(k.d) - k.r < T.w + OD_ASFALTA)) izp.push(K[0]); else L.push(...K); }
+  if (TELESA.includes(id)) scene.traverse(o => { if (o.name !== 'kamni' || !o.isMesh) return; const P = o.geometry.attributes.position, st = new Map(), gl = k => { while (st.get(k) !== k) k = st.get(k); return k; }, G = new Map();   // (skala = trikotniki s skupnimi oglišči)
+    for (let i = 0; i + 2 < P.count; i += 3) { const k = [0, 1, 2].map(a => [P.getX(i + a), P.getY(i + a), P.getZ(i + a)].map(n => n.toFixed(3)).join()); for (const a of k) if (!st.has(a)) st.set(a, a); st.set(gl(k[1]), gl(k[0])); st.set(gl(k[2]), gl(k[0])); }
+    for (const k of st.keys()) { const g = gl(k); if (!G.has(g)) G.set(g, []); G.get(g).push(k.split(',').map(Number)); }
+    for (const V of G.values()) { const x = V.reduce((a, p) => a + p[0], 0) / V.length, z = V.reduce((a, p) => a + p[2], 0) / V.length; if (!doseg(x, z, true)) continue;
+      const tla = W.ctx.World.api.vrGround(x, z), v = Math.max(...V.map(p => p[1])) - tla; if (v < MIN_SKALA) continue;
+      const B = V.filter(p => p[1] < tla + v * 0.6), r = Math.min(1, B.reduce((a, p) => a + Math.hypot(p[0] - x, p[2] - z), 0) / B.length); T.query(x, z, -1, q); const e = { x, z, r, v, vrsta: 'skala', s: q.s - T.startS, d: q.d };
+      if (Math.abs(e.d) - r < T.w + OD_ASFALTA) izp.push(e); else if (!L.some(o => o.vrsta === 'skala' && Math.hypot(o.x - x, o.z - z) < 0.2)) L.push(e); } });
+  L.sort((a, b) => a.s - b.s || a.x - b.x || a.z - b.z); return { n: T.N, L, izp };
 }
 const cm = e => [Math.round(e.x * 100), Math.round(e.z * 100), Math.round(e.r * 100)], isto = (a, b) => a.length === b.length && a.every((e, k) => e.join() === b[k].join());
 function vnos(C, id, izpis) {
   const M = STOPNJE.map(([k, g, s]) => [k, meri(C, id, g, s)]), n = M[0][1].n, vsi = M[0][1].L.map(cm).filter(e => M.every(([, m]) => m.L.some(o => cm(o).join() === e.join()))), je = new Set(vsi.map(e => e.join())), d = {};
   for (const [k, m] of M) { const o = m.L.map(cm).filter(e => !je.has(e.join())); if (o.length) d[k] = o; }
   if (izpis) { console.log(`${id}: na vseh stopnjah ${vsi.length} | po stopnjah ${M.map(([k, m]) => k + ': ' + (m.L.length - vsi.length)).join(', ')}`); const m = M[0][1];
-    for (const [ime, l] of [['zapisano', m.L.filter(e => izpis > 1 || e.vrsta === 'steber')], ['izpuščeno, na asfaltu ali manj kot 0,5 m od njega', m.izp]]) for (const e of l) console.log(`   ${ime}: ${e.vrsta} ${e.s.toFixed(1)} m, odmik ${e.d.toFixed(2)}, polmer ${e.r.toFixed(2)}, višina ${e.v.toFixed(1)}`); }
+    for (const [ime, l] of [['zapisano', m.L.filter(e => izpis > 1 || e.vrsta !== 'drevo')], ['izpuščeno, na asfaltu ali manj kot 0,5 m od njega', m.izp]]) for (const e of l) console.log(`   ${ime}: ${e.vrsta} ${e.s.toFixed(1)} m, odmik ${e.d.toFixed(2)}, polmer ${e.r.toFixed(2)}, višina ${e.v.toFixed(1)}`); }
   return Object.assign({ n, o: vsi }, Object.keys(d).length ? { d } : {});
 }
 const vrsta = l => '[' + l.map(e => '[' + e.join(',') + ']').join(',') + ']';
-const besedilo = proge => `/* Trki (Realistična): okrogle trdne stvari ob cesti, debla dreves in stebri lokov, ki so narisane in jih avto doseže (brez njih je šel skoznje).
+const besedilo = proge => `/* Trki (Realistična): okrogle trdne stvari ob cesti, debla dreves, stebri lokov, na progi brez nevidne ograje tudi vozila, bloki in skale, ki so narisane in jih avto doseže (brez njih je šel skoznje).
    USTVARJENA DATOTEKA: node tools/trki/ovire.js --zapisi (ne popravljaj je na roke; po spremembi sveta teh prog znova, primerjava s svetom: --preveri).
    proge: <id>: { n: število vzorcev proge ob meritvi (Track.N; drugačen N = vnos ne velja), o: na vsaki stopnji grafike, d: po stopnji
      (0 NIZKA, 1 SREDNJA, 2 VISOKA, »r« = kakovost retro: svet drevesa na vsaki posadi drugam) }; vsaka stvar [x, z, polmer] v cm.

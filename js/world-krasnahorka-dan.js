@@ -5,7 +5,7 @@
    the junction under the castle (Odbočka k hradu), at the start a few canopies, an ambulance, a fire engine and portable toilets, at the
    finish bales, a marshal's canopy and the ambulance. As few spectators as possible (the builder already has its own at the start, the
    finish and the hairpins). No lettering, no numbers, no emblems. Everything is static scenery in the builder's chunks (no new material,
-   no new draw call) and stands at or beyond the barrier line, or behind a side road's gate: out of the cars' reach, nothing here collides.
+   no new draw call) and stands at or beyond the barrier line, or behind a side road's gate: nothing here collides by itself; the tyre walls near the road hold a car through def.rock (tools/krasnahorka-ovire.mjs).
    The people go into the builder's crowd as staff. Own random stream: the builder's is not drawn from.
    VAR: 'A' (bales, tape, marshals: the sources), 'B' (tyre walls and orange mesh instead of the bales), 'C' (only tape, marshals, cones
    and the closures); the game runs B. The decision card: docs/vprasanja.md, »Krásna Hôrka: dan dirke«. */

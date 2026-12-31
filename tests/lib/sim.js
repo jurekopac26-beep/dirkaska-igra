@@ -144,9 +144,31 @@ const SETUPS = {
 // (Isuna without its invisible fence, 31. 12. 2026: from 6 s the muscle car only rolls over the open meadow, no damage; tried 4-16 s in half seconds, both ways:
 // left 13.5 (0.67, four panels; every time from 12.5 to 15.5 s loses some))
 // (Ghoufi 11 m wide, 30. 12. 2026: from 8 s the rally car and from 6 s the prototype only dent; rally 13 (8.5 to 14.5 s all lose a panel), prototype 10 (6.5 to 16 s all))
-const CRASH_STEER = { envalira: 1, 'envalira/lm': -1, 'envalira/muscle': -1, 'envalira/formula': -1, 'killar/rally': 1, 'killar/formula': 1, 'killar/lm': 1, 'mapileng/rally': 1 };
+// (Krásna Hôrka without the invisible fence, def.unfenced, 31. 12. 2026: the rally car at 6.5 s and the truck at 6 s only dent, no panel off; tried 4-26 s in whole
+// seconds, both ways, to the left: 8 for both (6 to 9 s all lose a panel for the rally car, 7 to 26 s for the truck))
+// (Ghoufi without the invisible fence, 31. 12. 2026: at 6 s the formula only dents; tried 4-16 s in half seconds: 8.5 (6.5 to 11 s all lose a panel))
+// (Izoard without the invisible fence, def.unfenced, 31. 12. 2026: the rally car at 6 s only dents, no panel off; tried 3.5-14 s, the pick also with 12 other random
+// sequences of the steps (in brackets how many of the 12 lose a panel): 4.4 (12); 4.25 (12) and 4.5 (9) are its neighbours)
+// (Ujarrás without its invisible fence, 31. 12. 2026, K1699: rally 12.5 (at its old 7 s only dents; every time from 11.5 to 14.5 s loses a panel), prototype 8
+// (at 6 s only dents; every time from 6.5 to 16 s); tried 4-16 s in half seconds, both ways)
+// (Koror without the invisible fence, 31. 12. 2026: at 6 s the rally car and the ev run off over the grass, no panel off; tried 11-13.5 s in quarters, the picks also
+// with 12 other random sequences of the steps (in brackets how many of the 12 lose a panel): rally 13.25 (12; at 12 s 11), ev 12 (12))
+// (Canaries, 31. 12. 2026: the truck at 5 s only just lost a panel (none from 5.25 to 6.5 s); 11 (every half second from 9 to 12.5 s loses one))
+// (31. 12. 2026, Šipka without the invisible fence: the old times only dent or put the car back on the road; tried 4-14 s in half seconds, the picks and their neighbours
+// in quarters also with 12 other random sequences of the steps (in brackets how many lose a panel): rally 9 (11), formula 7 (12), prototype 7 (12), truck 10.5 (12))
+// (Ngorongoro without its invisible fence, 31. 12. 2026: from 6 s the formula, the prototype and the truck only roll over the open grass, no panel off; tried 4-16 s in half
+// seconds and around the pick in quarters, the pick also with 12 other random sequences of the steps (in brackets how many of the 12 lose a panel): formula 9 (12),
+// prototype 10 (12), truck 14 (12); the rally car's old 10 s still loses one, but only 4 of the 12, now 14.25 (11))
+// (Mapileng without its invisible fence, 31. 12. 2026: at 6 s to the right the rally car only rolls over the open verge, no panel off (0 of 12); tried 4-12 s,
+// both ways: now left again, at 4.75 s (8 of 8 random sequences, 4.5 and 5 s as well); its formula, prototype and muscle car keep their times (12 of 12))
+// (Chamarel without its invisible fence, with the solid parked cars and barriers, 31. 12. 2026: at 6 s the electric car only leaves the road and is put back on it, no
+// panel off; tried 4-39.5 s in half seconds, each with 12 random sequences of the steps: 14 loses one in 6 of the 12, its neighbours fewer; 18 in 11, 17 to 19 s in 10 to 12)
+// (Pikes Peak without the invisible fence, its vehicles and buildings solid, 31. 12. 2026: where nothing stands a car at 6 s to the left is put back on the road unhurt;
+// now right, tried 4-14 s in quarters both ways and the pick with 12 other random sequences and at the eighths of a second beside it, all lose a panel: asphalt
+// formula and prototype 8 (7.75-8.25 s), rally 9 (8.75-9.25), electric car 8.625 (8.5-8.75); gravel rally and formula 10.5, prototype 11.5 (11.25-11.75), truck 9.375 (9.125-9.625))
+const CRASH_STEER = { envalira: 1, 'envalira/lm': -1, 'envalira/muscle': -1, 'envalira/formula': -1, 'killar/rally': 1, 'killar/formula': 1, 'killar/lm': 1, pikes: 1, pikesg: 1 };
 // (Šipka, 26. 11. 2026: rally 9 (from 3 to 8 s only dents, no panel off), truck 6.5 (at 4-8 s otherwise no panel off); rally tried 3-15 s; 9. 12. 2026: the road car of this track is the ev (index in TRACKS), 9 s: 3 panels off, from 3 to 8 s none; 23. 12. 2026, the heights after the model: truck 12, its 12 s with the car setup too)
-const CRASH_AT = { 'isuna/muscle': 13.5, 'krasnahorka/formula': 5, envalira: 12, 'envalira/lm': 6, 'envalira/formula': 13, 'envalira/muscle': 14, 'envalira/ev': 9.4, 'santoantao/muscle': 7, 'chamarel/rally': 9, 'izoard/truck': 4.5, 'izoard/formula': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 9.5, 'ghoufi/muscle': 9.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 6.5, katu: 4.5, montreal: 7, 'tianmen/rally': 4, 'tianmen/muscle': 7, 'nring/rally': 4.5, 'chapman/ev': 8, 'chapman/rally': 9, 'chapman/formula': 8, 'chapman/lm': 5, 'rastro/rally': 4.5, 'seoul/muscle': 6.5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'silkeborg/rally': 6.25, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 10, 'ella/formula': 4, 'ella/truck': 5.5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/rally': 11.5, 'killar/formula': 11.25, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 13, 'ghoufi/lm': 10, 'ghoufi/ev': 9, 'portobelo/truck': 6.5, canaries: 5, 'canaries/formula': 8, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7, 'hafit/rally': 6.5, 'ella/lm': 8, 'ella/ev': 6.5, 'portomoniz/rally': 5.5, 'portomoniz/muscle': 5.5, 'seoul/ev': 5.5, 'killar/lm': 10.75, 'mapileng/formula': 6.5, 'canaries/lm': 7.5, 'lombok/truck': 5, 'vaoala/lm': 6.5, 'krasnahorka/rally': 6.5, 'tatev/truck': 5.5, 'tuzla/lm': 6.5, 'sipka/rally': 10, 'sipka/truck': 12, 'sipka/ev': 9, 'ujarras/truck': 12, 'ujarras/rally': 7, balea: 10.5, 'portomoniz/formula': 5.5 };
+const CRASH_AT = { 'isuna/muscle': 13.5, 'krasnahorka/formula': 5, envalira: 12, 'envalira/lm': 6, 'envalira/formula': 13, 'envalira/muscle': 14, 'envalira/ev': 9.4, 'santoantao/muscle': 7, 'chamarel/rally': 9, 'izoard/truck': 4.5, 'izoard/formula': 4.5, 'sacalobra/truck': 7.5, 'gudauri/ev': 7, 'killar/muscle': 9.5, 'ghoufi/muscle': 9.5, 'cusco/ev': 7.5, 'tapini/muscle': 16, 'portomoniz/truck': 4, 'riohondo/truck': 5, 'ngorongoro/ev': 9, tapini: 4, 'tapini/truck': 6.5, katu: 4.5, montreal: 7, 'tianmen/rally': 4, 'tianmen/muscle': 7, 'nring/rally': 4.5, 'chapman/ev': 8, 'chapman/rally': 9, 'chapman/formula': 8, 'chapman/lm': 5, 'rastro/rally': 4.5, 'seoul/muscle': 6.5, 'seoul/truck': 5, 'portomoniz/lm': 4, london: 6.5, 'silkeborg/rally': 6.25, 'izoard/muscle': 4, 'sacalobra/rally': 5, 'sacalobra/muscle': 4, dades: 7, 'ngorongoro/rally': 14.25, 'ella/formula': 4, 'ella/truck': 5.5, 'zurich/rally': 5.5, 'killar/ev': 4, 'killar/rally': 11.5, 'killar/formula': 11.25, 'isuna/rally': 5, 'ujarras/muscle': 6.5, 'ghoufi/rally': 13, 'ghoufi/lm': 10, 'ghoufi/ev': 9, 'portobelo/truck': 6.5, canaries: 11, 'canaries/formula': 8, 'sogeri/muscle': 5, 'kanaba/truck': 4, 'vaoala/ev': 4.5, 'hafit/formula': 7, 'hafit/lm': 7, 'hafit/rally': 6.5, 'ella/lm': 8, 'ella/ev': 6.5, 'portomoniz/rally': 5.5, 'portomoniz/muscle': 5.5, 'seoul/ev': 5.5, 'killar/lm': 10.75, 'mapileng/formula': 6.5, 'canaries/lm': 7.5, 'lombok/truck': 5, 'vaoala/lm': 6.5, 'krasnahorka/rally': 8, 'tatev/truck': 5.5, 'tuzla/lm': 6.5, 'sipka/rally': 9, 'sipka/truck': 10.5, 'sipka/ev': 9, 'ujarras/truck': 12, 'ujarras/rally': 12.5, balea: 10.5, 'portomoniz/formula': 5.5, 'krasnahorka/truck': 8, 'ghoufi/formula': 8.5, 'izoard/rally': 4.4, 'ujarras/lm': 8, 'kanaba/formula': 9, 'kanaba/lm': 9, 'koror/ev': 12, 'koror/rally': 13.25, 'canaries/rally': 11, 'sipka/formula': 7, 'sipka/lm': 7, 'ngorongoro/truck': 14, 'ngorongoro/formula': 9, 'ngorongoro/lm': 10, 'mapileng/rally': 4.75, 'chamarel/ev': 18, 'pikesg/lm': 11.5, pikes: 8, 'pikes/rally': 9, 'pikes/ev': 8.625, 'pikesg/truck': 9.375, pikesg: 10.5 };
 function crashDrive(C, race, k) {
   const P = race.player, t = k * DT, stuck = P.stuckT > 3 || P.wrongT > 3, id = race.track.def.id, t0 = CRASH_AT[id + '/' + P.m.id] || CRASH_AT[id] || 6, st = CRASH_STEER[id + '/' + P.m.id] || CRASH_STEER[id] || -1;
   for (const c of race.cars) c.dmgK = 1;   // (14. 12. 2026, ~100 knocks to a wreck: one crash is a few per cent, no panel off. The crash set-ups' cars take
@@ -157,6 +179,9 @@ function crashDrive(C, race, k) {
   return stuck;   // (true: rescued)
 }
 
+// (Katu-Jaryk without its invisible fence, 31. 12. 2026: at the old 4.5 s every set-up only rolls over open ground; tried 4-16 s, around the pick in quarters and with 12
+// other random sequences of the steps: 14.25 (from 14 to 14.75 s the formula and the prototype lose a panel in all 12), rally 13.25 (12.75 to 13.75 s), ev 13 (12.75 to 13.5 s))
+Object.assign(CRASH_AT, { katu: 14.25, 'katu/rally': 13.25, 'katu/ev': 13 });
 function makeRace(C, tid, opts) {
   const T = new C.Track(C.TRACKS.find(d => d.id === tid));
   const race = new C.Race(T, opts(C, !!T.def.timeTrial, tid));
@@ -209,4 +234,7 @@ function runScenario(C, tid, setupName, phys, every = 10) {
   } finally { Math.random = orig; }
 }
 
+// (Los Caracoles without the unseen fence, 31. 12. 2026: at 6 s nothing is hit; 10.5-11.5, 12.75-13.25 and 7.5-8.5 s all lose a panel. A line of its own: CRASH_AT's
+// one line is also changed on the Isuna branch)
+Object.assign(CRASH_AT, { 'caracoles/rally': 11, 'caracoles/muscle': 13, 'caracoles/lm': 8 });
 module.exports = { CRASH_AT, CRASH_STEER, DT, trackIds, izbrane, najmanj, PHYSICS, SETUPS, NEW_CARS, CAR_OF, carOf, seeded, withRandom, makeRace, stepRace, stateLine, raceState, runScenario };

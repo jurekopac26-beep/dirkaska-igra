@@ -161,5 +161,59 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar and Isuna); what is drawn still holds a car: the guard rails, the houses, the steep banks (def.rock, tools/llogara-ovire.mjs, whose
+// --check needs a browser: here every rail of js/data/ograje.js is looked up in def.rock)
+{
+  const orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const reach = T.unf ? T.unf[0] : 0, name = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  const free = [[700, 1], [700, -1], [2550, -1], [2900, 1], [2900, -1], [5300, 1], [5300, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= reach && x.along > -5), free.map(x => `${name(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past the reach (11.5 m from its edge): standing 1 m nearer a car stays, 1 m further it is put back', reach === 11.5 && [700, 2900, 5300].every(m => stand(m, reach - 1) === 0 && stand(m, reach + 1) >= 1));
+  const held = [[1550, 1], [4110, 1], [6100, 1], [4000, -1], [6600, -1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guard rails on both sides', held.every(x => x.wall > 0 && x.past < 1 && !x.put), held.map(x => `${name(x)} ${x.past.toFixed(1)} m`).join(', '));
+  let rails = 0, bare = 0;
+  for (const k of [0, 1]) { const O = k ? T.ogr : T.ogl, B = k ? T.br : T.bl; for (let i = 3; i < T.N - 3; i++) if (O[i - 2] === 0 && O[i] === 0 && O[i + 2] === 0) { rails++; const a = T.rock ? T.rock[k][i] : 0; if (!(a > 0) || a > B[i] + 0.3) bare++; } }
+  check('every guard rail drawn (js/data/ograje.js) is solid (def.rock)', rails > 2000 && !bare, `${Math.round(rails * T.ds)} m, ${bare} samples without`);
+}
+
+// 9. inside a hairpin, where the lines of its two legs meet in a wedge: a car that ends up there never stays there for good (K1830: the nearest leg
+// flips under it, and one leg's line pulled a corner in while the other's pushed it out). Starts found by driving at the lines at random
+{
+  const GO = [['rally', 2109.462, 4267.203, 5.1038, 29.09, 0.016, 3590], ['rally', 2106.771, 4266.453, 5.2353, 37.99, -0.722, 3589], ['rally', 2103.556, 4266.25, 5.392, 43.32, 0.019, 3588],
+    ['rally', 2106.624, 4266.553, 5.2069, 9.62, -0.005, 3589], ['muscle', 387.411, 1287.543, 2.1851, 45.49, 0.467, 1008], ['rally', 351.163, 954.709, -0.6406, 47.25, 0.906, 743]];
+  const free = GO.map(([id, x, z, h, v, st, i]) => {   // 2.5 s flat out at the line, then the autopilot; where it stands, 12 s of backing out and driving off
+    Math.random = seeded(1830);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS.find(m => m.id === id), assist: 2, seed: 9, difficulty: 1, damage: 0, phys: 'cs' }), c = r.player;
+    r.start(); r.state = 'racing'; r.time = 10;
+    c.place(x, z, h); c.y = c.py = c.roadY = T.hy[i]; c.vx = Math.cos(h) * v; c.vz = Math.sin(h) * v; c.q = T.query(x, z, i, c.q); c.sPrev = c.q.s;
+    let tb = -1, x0 = 0, z0 = 0, d = 0;
+    for (let t = 0; t < 22 / DT; t++) {
+      const s = t * DT; c.digitalSteer = false; c.inHand = 0;
+      if (s < 2.5) { c.inSteer = st; c.inThr = 1; c.inBrk = 0; }
+      else if (tb < 0) { C.aiControl(c, r, DT); if (c.stuckT > 3.5) { tb = t; x0 = c.x; z0 = c.z; } }
+      else { const f = Math.floor((t - tb) * DT / 2); if (f >= 6) break; c.inSteer = [1, -1, 0, 0, -1, 1][f]; c.inThr = f % 2; c.inBrk = 1 - f % 2; }
+      r.step(DT);
+      if (c.offN > 0 || c.rescued > 0) { d = 99; break; }   // (put back on the road)
+      if (tb >= 0) d = Math.max(d, Math.hypot(c.x - x0, c.z - z0));
+    }
+    return tb < 0 ? 99 : d;
+  });
+  check('inside a hairpin a car is never held for good between the lines of the two legs', free.every(d => d > 2.5), free.map(d => d === 99 ? 'free' : d.toFixed(1) + ' m').join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

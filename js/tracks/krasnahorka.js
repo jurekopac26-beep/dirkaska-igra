@@ -9,6 +9,10 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // OpenStreetMap and the DEM, whole (roofs and towers; the roofs as after the restoration), from outside only.
   TRACK_DEFS.push({
     id: 'krasnahorka', name: 'Krásna Hôrka, Slovaška', theme: 'krasnahorka', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.6,
+    // no invisible fence (the user's decision of 31. 12. 2026 for Isuna, carried over): a car more than 10 m from the road's edge for 0.3 s is put back on the
+    // road, as on Killar (js/core.js Race._offRoad); only what is drawn holds a car (rock, tools/krasnahorka-ovire.mjs: the guard rail, the bridge's parapets, the tyre walls, the buildings)
+    unfenced: [10, 0.3, 1],
+    rock: [[-1,2006,[105,80,80,80,80,105]],[1,293.5,[109,84,83,82,82,82,82,82,82,82,82,82,82,82,107]],[1,538.5,[161,159,158,156,154,151,147,143,138,133,128,123,118,114,110,107,104,103,103,104,106,109,113,117,122,127,132,157]],[1,1761,[107,82,82,82,82,82,82,83,84,109]],[1,2006,[136,111,106,101,97,122]],[1,3416,[106,81,81,81,81,81,81,81,81,81,81,81,81,81,81,106]],[1,3481,[149,137,149]]],
     desc: 'Krásna Hôrka (Slovaška): 3,4 km ovinkov po cesti II/549 navzdol v dolino, nato v klanec do gradu na vrhu hriba. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
     en: { name: 'Krásna Hôrka, Slovakia', desc: 'Krásna Hôrka (Slovakia): 3.4 km of bends down road II/549 into the valley, then up to the castle on the hilltop. A race against rivals, a climb against the clock, a duel in the traffic or an escape from the police.', escTo: 'To the finish' },
     say: 'Krásna Hôrka',   // its name in the commentator's English (js/game.js EN_NAME takes it from here)

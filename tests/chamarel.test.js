@@ -22,7 +22,7 @@ const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const altD = (d) => T.altAt(T.hy[T.idx(T.startS + d)]);
 
 // 1. the track: an open road, four ways to drive it, its checkpoints; at full scale, about 5.0 km; its name as the rules want it; no sea
-// along the road; left-hand traffic; no fall off the edge (the rule: only Killar), the drop side held by the rails
+// along the road; left-hand traffic; no fall off the edge (the rule: only Killar), only what is drawn holds a car (section »no invisible fence«)
 check('track: an open road with four ways to drive it (def.modes: race, time trial, traffic), 4 checkpoints, two narrow lanes, named "Kraj, Država", no sea, left-hand traffic',
   def.open && !def.timeTrial && (def.modes || []).join(',') === 'race,tt,traffic' && T.cpS.length === 4 && T.w === 4.5 && def.name === 'Chamarel, Mavricij' && def.en.name === 'Chamarel, Mauritius' && !def.sea && def.leftHand === true,
   `race ${Math.round(T.raceLen)} m, ${T.cpS.length} checkpoints, ${def.alt.join(' -> ')} m, modes ${(def.modes || []).join(',')}`);
@@ -184,6 +184,62 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('only what is in the view: nothing in it missing, the old order, under half of the whole on average, the other afterCam kept', !lost && !order && most < 0.5 && calls === frames && st.inView.length === 1 && st.inViewG.length === 2, `${lost} lost, ${order} out of order, ${(most * 100).toFixed(0)} % sent on average, ${st.inViewG.length} grounds, ${st.inView.length} plants`);
   out.seasonKey = 'autumn'; const whole = plants.instanceMatrix === M0 && plants.instanceColor === C0 && plants.count === N && G.every((m, q) => m.geometry === g0[q]); C0.array.fill(0.9); out.dyn.afterCam(cam, null);
   check('only what is in the view: a new season paints the whole tables, the packed ones take its colours at the next picture', whole && out.seasonKey === 'autumn' && plants.instanceColor !== C0 && plants.count > 0 && Math.abs(plants.instanceColor.array[0] - 0.9) < 1e-6 && G.every((m, q) => m.geometry !== g0[q]), '');
+}
+
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar and Isuna); what is drawn still holds a car: the guard rails, the rock cuts, the hairpins' walls, the houses (def.rock), the parked cars, the side roads'
+// barriers, the gantries' poles, the viewpoint's parapet (def.pillars; both tools/chamarel-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v, trk = T) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(trk, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  // how deep the car's body (its circles) is in a post, metres (0: in none)
+  const inPost = (P) => { let w = -1e9; const ch = Math.cos(P.h), sh = Math.sin(P.h); for (const p of T.def.pillars) { const x = p[0] - P.x, z = p[1] - P.z; if (x * x + z * z < 40) for (const c of P.circles) w = Math.max(w, p[2] + P.rad - Math.hypot(x - ch * c, z - sh * c)); } return w; };
+  const go = (m, side, turn = 0.35, trk = T) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit (and how far out the line is there), put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, 18, trk); let out = -1e9, wall = 0, line = 0, past = -1e9, post = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) {
+      Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      const o = Math.abs(P.q.d), A = T.rock[P.q.d > 0 ? 1 : 0], i = P.q.i, R = [-3, 0, 3].map(e => A[Math.max(0, Math.min(T.N - 1, i + e))]).find(v => v > 0) || 0;
+      const w = inPost(P); post = Math.max(post, w); if (P.hitWall > wall) { wall = P.hitWall; line = R || (w > -0.5 ? 1 : 0); } P.hitWall = 0; out = Math.max(out, o - T.w); if (R) past = Math.max(past, o - R);
+    }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, post, wall, line, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, off < 0 ? off - T.w : T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const name = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  const free = [[20, -1], [120, -1], [380, -1], [3400, -1], [3700, -1], [4000, 1], [4150, -1], [4650, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${name(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put === 1 ? '' : ' not put back'}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3700, 4150].every(m => stand(m, -9) === 0 && stand(m, -11) >= 1));
+  const held = [[540, 1], [745, 1], [1020, 1], [2170, -1], [2300, 1], [2690, -1], [3835, 1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guard rails, the rock cuts, a hairpin\'s wall, a house', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${name(x)} ${x.wall ? x.past.toFixed(1) + ' m' : 'no wall'}`).join(', '));
+  // the other way along the road, off it: where the line opens outwards past the last house or cut the car is held too, not let in behind it (K1805)
+  const back = [[1885, -1, 13.6], [2980, -1, 13], [3675, 1, 15.4], [2768, -1, 14.9], [4348, 1, 15.4], [3620, -1, 13]].flatMap(([m, sd, d]) => [18, 45, 80].map(v => {
+    const { r, P } = race(T.startS + m, sd * d, Math.PI, v); let past = -1e9;
+    for (let k = 0; k < 240 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break; const w = T.rock[P.q.d > 0 ? 1 : 0][P.q.i]; if (w > 0 && !(P.q.k >= 0)) past = Math.max(past, Math.abs(P.q.d) - w); }
+    Math.random = orig; return { m, sd, v, past }; }));
+  check('driven the other way past the end of a house or a cut: not into it', back.every(x => x.past < 1.2), back.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}`).join(', '));
+  // off the road at speed, along where the line closes in on the car: its middle never gets past the line it was in front of, and the line never moves it by a jump (K1816)
+  const at = (q) => { const A = T.rock[q.d > 0 ? 1 : 0], f = q.s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))); return !(q.k >= 0) && A[i] > 0 && A[i + 1] > 0 ? A[i] + (A[i + 1] - A[i]) * (f - i) : 0; };
+  const fast = [[180, 1, 0.2, 30, 1], [450, -1, 0.35, 30, 0], [4440, 1, 0.35, 18, 0], [2925, 1, 0.35, 30, 0], [2925, 1, 0.35, 18, 0]].map(([m, sd, a, v, rev]) => {
+    const { r, P } = race(T.startS + m, sd * 3, rev ? Math.PI - sd * a : sd * a, v); let front = false, past = 0, jump = 0;
+    for (let k = 0; k < 480 && !P.offN; k++) { const x = P.x, z = P.z; Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      jump = Math.max(jump, Math.hypot(P.x - x, P.z - z) - Math.hypot(P.vx, P.vz) * DT); const w = at(P.q), e = Math.abs(P.q.d) - w; if (!w) front = false; else if (e <= 0) front = true; else if (front) past = Math.max(past, e); }
+    Math.random = orig; return { m, sd, v, past, jump }; });
+  check('fast past the start of a house or a cut, either way: not through the line, moved by under a metre a step', fast.every(x => x.past < 1 && x.jump < 1), fast.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}, ${x.jump.toFixed(2)}`).join('; '));
+  // (without def.pillars the same run goes through: how deep, metres)
+  const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
+    .map(([what, m, sd, turn]) => ({ what, on: go(m, sd, turn), off: go(m, sd, turn, bare) }));
+  check('the small things hold a car as drawn (def.pillars), without them it goes through', small.every(x => x.on.wall > 0 && x.on.post < 0.3 && x.off.post > 0.5), small.map(x => `${name(x.on)} ${x.what}: ${x.on.post.toFixed(1)} m in it, without ${x.off.post.toFixed(1)}`).join(', '));
+  const all = []; for (let m = 0; m < 5000; m += 50) for (const sd of [-1, 1]) all.push(go(m, sd));
+  check('the whole road, both sides: no wall where nothing is drawn, whoever is put back stands on the road along it', all.every(x => (!x.wall || x.line > 0) && (!x.put || (x.put === 1 && x.on && x.along > -20))), `${all.filter(x => x.put).length} of ${all.length} put back, ${all.filter(x => x.wall).length} held${all.filter(x => (x.wall && !x.line) || (x.put && !x.on)).map(x => ', ' + name(x)).join('')}`);
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/chamarel-ovire.mjs'), '--rails'], { encoding: 'utf8' });
+  check('def.rock holds every sample of a drawn guard rail (tools/chamarel-ovire.mjs --rails)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+  const u = spawnSync(process.execPath, [path.join(__dirname, '../tools/chamarel-ovire.mjs'), '--pillars', '--check'], { encoding: 'utf8' });
+  check('def.pillars stand where the world draws the things (tools/chamarel-ovire.mjs --pillars --check)', u.status === 0, u.status ? (u.stdout + u.stderr).trim().split('\n').pop() : '');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
