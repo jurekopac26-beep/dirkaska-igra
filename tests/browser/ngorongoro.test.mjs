@@ -33,7 +33,9 @@ try {
             onRoad++;
             if (near < 25) { bad++; if (!worst || near < worst.near) worst = { sp: a.sp, near: +near.toFixed(1), s: Math.round(n.i * Tr.ds), t: +R.time.toFixed(1), st: a.st }; } } }
       }
-      return { st, home, kinds, n: L.A.length, finished: !!P.finished, t: +R.time.toFixed(1), crossings: L.crossings, fled: L.fled, hurried: L.hurried, bad, worst, onRoad,
+      // the drawn walls against the lines that hold a car (def.rock): every sample with a wall nearer than the 10 m rule has its line on the barrier's
+      const rk = { n: 0, off: 0 }; for (const sd of [-1, 1]) for (let i = 1; i < Tr.N - 1; i++) { const b = (sd > 0 ? Tr.br : Tr.bl)[i]; if (b > w + 9.5 || [i - 1, i, i + 1].some(j => W.barKind(j, sd) !== 1)) continue; const a = Tr.rock[sd > 0 ? 1 : 0][i]; rk.n++; if (!(a > 0) || a - b > 1.6 || b - a > 0.8) rk.off++; }
+      return { st, home, rk, kinds, n: L.A.length, finished: !!P.finished, t: +R.time.toFixed(1), crossings: L.crossings, fled: L.fled, hurried: L.hurried, bad, worst, onRoad,
         cars: R.cars.length, traffic: R.tf ? R.tf.veh.length : 0, view: !!(W.marks && W.marks.view), far: !!(W.dyn.irFar && W.dyn.irFar.mesh.visible) };
     });
   };
@@ -44,6 +46,7 @@ try {
   T.check('none of them on the road or by its barrier where they live', tt.home === 0, `${tt.home} within 1 m past the barrier`);
   T.check('the far view: the crater floor with its herds, drawn; the lay-by at Windy Gap', s.far && tt.far && s.herds >= 12 && s.specks >= 300 && s.lay && tt.view,
     `far ${s.far}/${tt.far}, ${s.herds} herds of ${s.specks} specks, lay-by ${s.lay}/${tt.view}`);
+  T.check('every dry-stone wall drawn within the 10 m rule holds a car (def.rock; else run node tools/ngorongoro-ovire.mjs)', tt.rk.n > 300 && tt.rk.off === 0, `${tt.rk.n} samples, ${tt.rk.off} without their line`);
   T.check('time trial: down to the finish on autopilot', tt.finished, `${tt.t} s`);
   T.check('time trial: the herds cross the road before the car comes (on it a while), some animals run off from it', tt.crossings >= 2 && tt.onRoad > 0 && tt.fled >= 5, `${tt.crossings} crossings (${tt.onRoad} animal-steps of 0.1 s on the road), ${tt.fled} ran off, ${tt.hurried} hurried off the road`);
   T.check('time trial: no animal on the road within 25 m of the car', tt.bad === 0, tt.bad ? `${tt.bad} times, the nearest ${JSON.stringify(tt.worst)}` : 'none');

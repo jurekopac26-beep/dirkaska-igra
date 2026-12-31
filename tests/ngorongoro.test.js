@@ -193,5 +193,33 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     en.join(' | ') === 'The Gate · 2,157 m | Hairpin · 2,145 m | Forest below the Rim · 2,114 m | Crater Wall · 2,055 m | The Ledge · 1,984 m | Foot of the Wall · 1,932 m | Crater Floor · 1,831 m', en.join(' | '));
 }
 
+// 11. no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
+// Killar and Isuna), nowhere over an edge; what is drawn still holds a car: the dry-stone walls, the huts, the steep bank in the hairpin
+// (def.rock, tools/ngorongoro-ovire.mjs; against the walls the world draws: tests/browser/ngorongoro.test.mjs)
+{
+  const orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 10 m/s for up to 4 s: how far out, the hit, how far past the line that holds it, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.8, 10); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); const A = T.rock[side > 0 ? 1 : 0][P.q.i]; if (A > 0) past = Math.max(past, side * P.q.d - A); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const nm = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  const free = [[60, 1], [560, 1], [1000, 1], [1200, 1], [2080, -1], [2400, 1], [2400, -1], [2800, 1], [2800, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', T.unf && T.fallAt.every(A => !A.some(v => v)) && free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${nm(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1000, 2400].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[260, 1], [300, 1], [320, -1], [340, 1], [700, -1], [1300, 1], [1480, -1], [2000, 1], [2220, -1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the dry-stone walls, the steep bank in the hairpin', held.every(x => x.wall > 0 && !x.put && x.past < 1.6), held.map(x => `${nm(x)} ${x.past.toFixed(1)} m${x.wall ? '' : ' FREE'}${x.put ? ' PUT' : ''}`).join(', '));
+  const huts = [[160, -1], [180, -1], [185, -1]].map(([m, sd]) => go(m, sd));   // (the rangers' huts, 12-13 m from the road's edge: reached in the 0.3 s before a car is put back)
+  check('the rangers\' huts past the 10 m rule hold a fast car, then it is put back', huts.some(x => x.wall > 0) && huts.every(x => x.past < 1.6 && x.put === 1 && x.on), huts.map(x => `${nm(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
