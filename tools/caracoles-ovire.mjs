@@ -3,6 +3,7 @@
 // and Isuna). Only what is drawn holds a car:
 //   - the steel guard rails, the bridge's parapets, the two galleries' walls and pillars (js/data/ograje.js, kinds 0 and 1), on the barrier's
 //     line (bl / br);
+//   - the walls from OpenStreetMap beside the road (js/data/zivice.js, drawn by js/world-zivice.js), a thin line like a rail;
 //   - the piers of the railway's bridge over the road (Render.world.caRailBridge);
 //   - the walls of the houses (def.bld, placed as js/world-caracoles.js places them: clear of the barrier's line by 1.5 m);
 //   - the mountain itself, past the barrier's line where nothing is drawn on it: where the ground is 0.5 m above the road and rises at least
@@ -33,33 +34,38 @@ try {
       if (clear(L, B)) { const f = clear(L0, W0); blds.push({ x, z, c, s, hl: (f ? L0 : L) / 2 + 0.2, hw: (f ? W0 : B) / 2 + 0.2 }); } }
     const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
     const piers = W.caRailBridge ? W.caRailBridge.piers : [];
-    const n = Math.floor((T.len - 0.5) / STEP) + 1, R = [[], []], S = [[], []], B = [[], []];
+    const zid = []; for (const [, , P] of (window.ZIVICE || {})[T.def.id] || []) for (let i = 0; i + 3 < P.length; i += 2) zid.push([P[i], P[i + 1], P[i + 2] - P[i], P[i + 3] - P[i + 1]]);
+    const n = Math.floor((T.len - 0.5) / STEP) + 1, R = [[], []], Z = [[], []], S = [[], []], B = [[], []];
     for (let j = 0; j < n; j++) {
       const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), px = L(T.px), pz = L(T.pz), nx = L(T.nx), nz = L(T.nz), hy = L(T.hy);
       for (const sd of [-1, 1]) {
         const k = sd > 0 ? 1 : 0, b = L(k ? T.br : T.bl), drawn = W.barKind(Math.min(T.N - 1, Math.round(f)), sd) >= 0, gh = (o) => G(px + nx * sd * o, pz + nz * sd * o) - hy;
-        B[k].push(b); R[k].push(drawn ? b : INF); let s = INF;
+        let z = INF;   // (the nearest wall's face on this line across the road, 0.2 m: half its thickness)
+        for (const [ax, az, ex, ez] of zid) { const ux = nx * sd, uz = nz * sd, det = ux * -ez + ex * uz; if (Math.abs(det) < 1e-9) continue; const rx = ax - px, rz = az - pz, o = (rx * -ez + ex * rz) / det, u = (ux * rz - uz * rx) / det; if (u >= 0 && u <= 1 && o > T.w && o <= T.w + 11) z = Math.min(z, o - 0.2); }
+        B[k].push(b); R[k].push(drawn ? b : INF); Z[k].push(z); let s = INF;
         for (let o = b; o <= T.w + 11.001; o += 0.25) { const x = px + nx * sd * o, z = pz + nz * sd * o;
           if (inBld(x, z) || piers.some(p => Math.hypot(x - p.x, z - p.z) < 1)) { s = o; break; }
           if (!drawn) { const h = gh(o); if (h >= 1 || (h >= 0.5 && gh(o + 1) - h >= 0.35)) { s = o; break; } } }
         S[k].push(s);
       }
     }
-    return { n, R, S, B, w: T.w, S0: T.startS };
+    return { n, R, Z, S, B, w: T.w, S0: T.startS };
   }, STEP);
 } finally { await browser.close(); srv.close(); }
-const { n, R, S, B, w, S0 } = D;
+const { n, R, Z, S, B, w, S0 } = D;
 const ease = (W, g, bar) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (!bar || v <= bar[j] + 3.5)) W[j] = v; } };
-for (const k of [0, 1]) { ease(R[k], 1, B[k]); ease(S[k], 0.5); }
+// (a wall opens for 3.5 m past its own ends: the line it opens from is its nearest point's)
+const bars = Z.map(A => A.map((v, j) => { if (v < INF) return v; for (let d = 1; d <= 2; d++) for (const e of [j - d, j + d]) if (A[e] < INF) return A[e]; return -INF; }));
+for (const k of [0, 1]) { ease(R[k], 1, B[k]); ease(S[k], 0.5); ease(Z[k], 1, bars[k]); }
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 const far = Math.max(w + 11.5, ...B.flat().filter((b, j) => R.flat()[j] < INF));   // (a rail stands up to 11.5 m from the asphalt on the outside of the bends)
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const v = Math.min(R[k][j], S[k][j]);
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const v = Math.min(R[k][j], Z[k][j], S[k][j]);
   if (v <= far + 0.01) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) { const [sd, a, v] = runs[j], k = sd > 0 ? 1 : 0, j0 = Math.round((a + S0) / STEP), rail = v.some((d, i) => R[k][j0 + i] < INF);
+for (let j = runs.length - 1; j >= 0; j--) { const [sd, a, v] = runs[j], k = sd > 0 ? 1 : 0, j0 = Math.round((a + S0) / STEP), rail = v.some((d, i) => Math.min(R[k][j0 + i], Z[k][j0 + i]) < INF);
   if (v.length < 2 || !rail && Math.min(...v) > (w + 10) * 10) runs.splice(j, 1); }   // (a house or the mountain further than 10 m past the edge: the car is put back anyway)
 const m = (A, lim) => A.reduce((a, L) => a + L.filter(v => v <= lim).length * STEP, 0);
-console.log(`${runs.length} runs: rails, parapets and galleries ${m(R, far)} m, the mountain, houses and piers within 10 m of the asphalt ${m(S, w + 10)} m`);
+console.log(`${runs.length} runs: rails, parapets and galleries ${m(R, far)} m, walls ${m(Z, far)} m, the mountain, houses and piers within 10 m of the asphalt ${m(S, w + 10)} m`);
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: (\[.*\]),$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (!old) { console.error('js/tracks/caracoles.js: no rock line'); process.exit(2); }
 if (process.argv.includes('--check')) {
