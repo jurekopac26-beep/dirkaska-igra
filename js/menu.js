@@ -642,6 +642,7 @@
       v.__fly = 1;
       // (a video the stage has dropped meanwhile, or one a race or another screen stopped while it loaded, stays paused; under the quick list
       // or the Earth it waits for the screen to wake)
+      const shown = () => { const t = TRACKS()[trackIdx]; return !box.classList.contains('away') && !!t && t.id === id; };   // (not the last track's, still fading out)
       const play = () => { if (!v.isConnected || v.__stop) return; if (rested) { v.__due = 1; return; } const p = v.play(); if (p && p.catch) p.catch(() => {}); };
       // (a new run: played at once from its first frame, without waiting for its data: a phone that loads only a video's head until it is
       // played would otherwise wait for good, and a seek into what is not loaded yet starts the loading again. The run's clock waits with it)
@@ -659,17 +660,28 @@
       v.addEventListener('playing', () => {
         if (!v.isConnected) { v.pause(); return; }
         if (!fresh && !v.__live && !v.__sync && run.id === id) { const s = Math.max(0, runNow()) % runDur(id); v.__sync = 1; if (Math.abs(s - v.currentTime) > 0.12) try { v.currentTime = s; } catch (_) { /* not seekable */ } }
-        v.__live = 1; reveal(box); flyPreload(true);
+        v.__live = 1; reveal(box); if (shown()) flyPreload(true);   // (one that fades out says nothing of the shown one)
       });
       const fail = () => { if (!v.__live && box.classList.contains('pend')) reveal(box); };   // (no video, or none yet: its poster after all)
       v.addEventListener('error', fail, { once: true }); setTimeout(fail, 5000);
       // (a play the browser refused or broke off, a seek that never ended: tried again until it plays; an error of the file: loaded once more)
-      let tries = 0, again = false;
+      // (30. 12. 2026: a flyover that stood still for good, on a line that broke off while it loaded or after it had begun: watched as long as it
+      // is on the stage. Neither the picture nor what is loaded moves for 5 s: the file is asked for anew, and it goes on from the same moment)
+      let tries = 0, again = false, mark = -1, still = 0, anew = 0;
       const kick = setInterval(() => {
-        if (!v.isConnected || v.__stop || v.__live || ++tries > 40) { clearInterval(kick); return; }
-        if (rested || document.hidden) return;
-        if (v.error) { if (!again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); } return; }
-        if (v.paused && (fresh || tries > 3)) play();
+        if (!v.isConnected || v.__stop) { clearInterval(kick); return; }
+        if (rested || document.hidden || !shown()) { still = 0; return; }   // (nor the view that fades out)
+        if (!v.__live) tries++;
+        if (v.error && !again) { again = true; try { v.load(); } catch (_) { /* nothing to load */ } play(); return; }
+        if (v.paused && !v.error) { if (v.__live || fresh || tries > 3) play(); return; }
+        const B = v.buffered, m = v.currentTime * 1000 + (B.length ? B.end(B.length - 1) : 0);
+        if (m !== mark) { mark = m; still = 0; return; }
+        if (++still < 10 || anew >= 6) return;
+        still = 0; anew++;
+        const s = v.currentTime;
+        if (s > 0.05) v.addEventListener('loadedmetadata', () => { try { v.currentTime = s; } catch (_) { /* not seekable */ } }, { once: true });
+        try { v.load(); } catch (_) { /* nothing to load */ }
+        play();
       }, 500);
       if (fresh) { try { if (v.currentTime > 0) v.currentTime = 0; } catch (_) { /* not seekable yet */ } play(); }
       else if (v.readyState >= 1) start(); else v.addEventListener('loadedmetadata', start, { once: true });
