@@ -323,7 +323,7 @@
           'diffuseColor.rgb *= mix( zwall * zsh, zroom * mix( 1.0, zsh, 0.6 ), zgl );',
           'totalEmissiveRadiance += zrc * ( zfr * zgl * ( 1.0 - 0.8 * uCity ) ); }'].join('\n'))
         .replace('void main() {', 'float zt0( vec3 p, vec3 t ) { return p.x * t.x + p.z * t.z; }\nvoid main() {'); };
-    const pv2 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(1.3, 1.26, 1.19)); };
+    const pv2 = m.onBeforeCompile; m.onBeforeCompile = (sh, rr) => { pv2.call(m, sh, rr); World.cesta.sence6(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', ZBNC(1.3, 1.26, 1.19)); };
     m.customProgramCacheKey = () => key + '|zhF' + kind + ( LOD.tier === 0 ); return m;
   }
   // ---- the roofs (128 px a repeat, tileable; near white, tinted by the roofs' vertex colours): four courses of plain clay tiles (the old
@@ -463,7 +463,7 @@
       grav: ['diffuseColor.rgb *= ( 0.8 + 0.4 * z1.r ) * ( 0.86 + 0.28 * z2.b ) * mix( vec3( 1.0 ), vec3( 0.8, 0.78, 0.735 ), smoothstep( 0.45, 0.8, z2.r * 0.55 + z1.b * 0.45 ) );'] }[kind];
     m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
     if (kind === 'pave' || kind === 'line') m.userData.wet = true;   // (Render's applyRoad darkens it in the rain, as the asphalt)
-    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph' || kind === 'pave' && LOD.tier > 0) sh.uniforms.uWe = { value: zhWearTex() }; if (kind === 'pave') { sh.uniforms.uLn = zhLn; sh.uniforms.uLk = zhLk; } if (wet) { sh.uniforms.uZt = zhT; sh.uniforms.uZw = typeof Render !== 'undefined' && Render.ext && Render.ext.svet ? Render.ext.svet.uW : { value: 1 }; }   // (uZw: how much lighter the sky in the puddles is, js/render-svetloba.js 5)
+    m.onBeforeCompile = (sh, rr) => { prev.call(m, sh, rr); World.cesta.sence6(sh); sh.uniforms.uZn = { value: zhNoiseTex() }; if (kind === 'asph' || kind === 'pave' && LOD.tier > 0) sh.uniforms.uWe = { value: zhWearTex() }; if (kind === 'pave') { sh.uniforms.uLn = zhLn; sh.uniforms.uLk = zhLk; } if (wet) { sh.uniforms.uZt = zhT; sh.uniforms.uZw = typeof Render !== 'undefined' && Render.ext && Render.ext.svet ? Render.ext.svet.uW : { value: 1 }; }   // (uZw: how much lighter the sky in the puddles is, js/render-svetloba.js 5)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSw;').replace('#include <project_vertex>', '#include <project_vertex>\nvSw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uZn;\nvarying vec3 vSw;\nfloat zhS( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }' + (kind === 'asph' || kind === 'pave' && LOD.tier > 0 ? '\nuniform sampler2D uWe;' : '') + (kind === 'pave' ? '\nuniform sampler2D uLn;\nuniform vec3 uLk;' : '') + (/uCity/.test(sh.fragmentShader) || !wet ? '' : '\nuniform float uCity;') + (wet ? '\nuniform float uZt;\nuniform float uZw;\n' +
         'float zhRg( vec2 q, float w ) { vec2 c = floor( q ), f = fract( q ) - 0.5 - 0.24 * ( vec2( zhS( c + 3.7 ), zhS( c + 9.1 ) ) - 0.5 ); float h = zhS( c ), k = uZt * ( 0.8 + 0.5 * h ) + h * 7.0, p = fract( k ); return smoothstep( w, 0.0, abs( length( f ) - 0.36 * p ) ) * 4.0 * p * ( 1.0 - p ) * step( 0.35, zhS( c + 1.7 * floor( k ) ) ); }' : ''))
@@ -2613,7 +2613,7 @@
     /* ---- the trees: OSM's (the street trees and the quay's), the parks' and the gardens' from the land cover, within 60 m ---- */
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
-    tMat.onBeforeCompile = (sh) => {
+    tMat.onBeforeCompile = (sh) => { World.cesta.sence6(sh);
       sh.uniforms.uWind = WIND;
       // the leaves: a small texture of leaves laid over the crowns in metres (zhLeafTex: r their light, g each leaf's own number; by the side the
       // surface faces, one look-up), with broad clumps of light and shade, darker underneath, and whole leaves missing where the surface turns away

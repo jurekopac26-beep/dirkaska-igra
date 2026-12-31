@@ -1182,5 +1182,15 @@ float ceKol = 0.0; float ceVoda = 0.0; vec3 ceBla = vec3( 0.4 ); float ceNeb = 1
     for (const u of [-W / 2 + 0.08, 0, W / 2 - 0.08]) { const [px, pz] = at(u); box(g, px, y + 0.2, pz, 0.06, 1.05, 0.06, a, SIVA, null, true); }
   }
 
-  World.cesta = { finish, bliznji, cisto, staro, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
+  /* Cheaper soft shadows, the same picture (K1590, #2406): the shadows' filter takes 17 look-ups at every pixel (three.js' PCF; 16 where js/render-senca.js getShadowSoft is on). The point itself and the
+     four corners of the filter are asked first: all lit or all dark is the answer, only an edge takes the rest (after js/world-portomoniz.js sh5). For a world's own materials, from their
+     onBeforeCompile; where the shadows are set cheaper already (BasicShadowMap) nothing changes */
+  const sence6 = (sh) => { const c = THREE.ShaderChunk.shadowmap_pars_fragment, at = (L, p, z) => L.map((o) => 'texture2DCompare( shadowMap, ' + p + o + ' ), ' + z + ' )').join(' + ');
+    const PCF = /shadow = \(\s*(texture2DCompare\( shadowMap, shadowCoord\.xy \+ vec2\( dx0, dy0 \)[^;]*?)\) \* \( 1\.0 \/ 17\.0 \);/, B = '  return ( texture2DCompare( shadowMap, uv + vec2( 0.0, 0.0 ) * d, z )';
+    const pet = 'texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) + ' + at(['dx0, dy0', 'dx1, dy0', 'dx0, dy1', 'dx1, dy1'], 'shadowCoord.xy + vec2( ', 'shadowCoord.z');
+    const sest = at(['0.0, 0.0', '1.0, 1.0', '-1.0, -1.0', '2.0, -1.0', '-1.0, 2.0', '2.0, 2.0'].map((o) => o + ' ) * d'), 'uv + vec2( ', 'z').replace(/ \* d \)/g, ' * d');
+    const f = c.replace(PCF, (m) => 'float ceQ = ' + pet + ';\n\t\t\tif ( ceQ < 0.5 ) shadow = 0.0; else if ( ceQ < 4.5 ) ' + m).replace(B, () => '  float ceS = ' + sest + ';\n  if ( ceS < 0.5 ) return 0.0; if ( ceS > 5.5 ) return 1.0;\n' + B);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => f); return sh; };
+
+  World.cesta = { finish, sence6, bliznji, cisto, staro, crte, precne, stranske, svetilka, postaja, vrata, CRTE, PROGE, BELA, RUMENA };
 })();
