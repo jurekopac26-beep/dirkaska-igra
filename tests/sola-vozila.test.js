@@ -46,12 +46,12 @@ const DT = 1 / 60, box = (t) => ({ x: t.x, z: t.z, a: t.h, l: t.len, w: t.wid })
 const zone = DEF.sola && DEF.sola.zones && DEF.sola.zones.find(z => z.id === 'mesto'), IN = (zone ? zone.from : 0.6309) * T.len;
 function player(s, d) { const i = T.idx(s); return { x: T.px[i] + T.nx[i] * d, z: T.pz[i] + T.nz[i] * d, h: T.hd[i], q: { s, d } }; }
 function ride(v, d, stopAt) {
-  const P = player(900, d), race = { track: T, cars: [P], player: P }, R = { hit: [], solid: [], pair: [], lane: 0, still0: true, back: 0, most: 0, least: 99, met: new Set(), stops: 0, vmax: 0, gap: 99 };
-  D.made(race); const s0 = D.promet().map(t => t.s), was = new Map(D.promet().map(t => [t.id, t.s])); let s = 900, held = 0;
+  const P = player(358, d), race = { track: T, cars: [P], player: P }, R = { hit: [], solid: [], pair: [], lane: 0, still0: true, back: 0, most: 0, least: 99, met: new Set(), stops: 0, vmax: 0, gap: 99 };
+  D.made(race); const s0 = D.promet().map(t => t.s), was = new Map(D.promet().map(t => [t.id, t.s])); let s = 358, held = 0;
   for (let k = 0; s < T.len - 3 && k < 40000; k++) {
     if (stopAt && s >= stopAt && held < 40) held += DT; else s += v * DT;
     Object.assign(P, player(s, d)); D.step(DT, P);
-    const L = D.promet(); if (s < 1030 && L.some((t, i) => t.s !== s0[i])) R.still0 = false;
+    const L = D.promet(); if (s < 488 && L.some((t, i) => t.s !== s0[i])) R.still0 = false;
     if (s > IN) { R.most = Math.max(R.most, L.length); R.least = Math.min(R.least, L.length); }
     const me = { x: P.x, z: P.z, a: P.h, l: 4.4, w: 1.8 };
     for (const t of L) {
@@ -78,12 +78,12 @@ function inside(b, q) { const c = Math.cos(b.a), s = Math.sin(b.a), dx = q.x - b
   check('never more than eight, never none in the town; no faster than a town allows', R.most <= 8 && R.least >= 1 && R.vmax < 14, `${R.least} to ${R.most}, ${(R.vmax * 3.6).toFixed(0)} km/h`);
   const M = ride(9, 0);
   check('…and one on the middle of the street, through the rings, is not touched either', M.hit.length === 0, M.hit.slice(0, 3).join(', '));
-  const H = ride(9, -3.2, 1320);
+  const H = ride(9, -3.2, 778);
   check('a player standing in their lane: they stop before the car', H.stops > 0, 'standing ' + (H.stops * DT).toFixed(0) + ' s together');
   check('…and meanwhile none is driven into another, a parked car or a post', !H.pair.length && !H.solid.length, [...new Set(H.pair.concat(H.solid))].slice(0, 4).join('; '));
   // nose to nose, all along the town: a vehicle that meets a player who cannot go on backs off, and drives on when the lane is free
   const far = [], bump = [], on = [];
-  for (let at = 1200; at <= 1780; at += 20) {
+  for (let at = 658; at <= 938; at += 20) {
     const P = player(at, -2), race = { track: T, cars: [P], player: P }; D.made(race); P.speed = 0;
     if (D.promet().some(v => Math.abs(v.s - at) < v.len / 2 + 6)) continue;   // (one starts right there)
     let t = 0, met = 0, most = 0;
@@ -102,10 +102,29 @@ function inside(b, q) { const c = Math.cos(b.a), s = Math.sin(b.a), dx = q.x - b
   check('a slow player: vehicles come back at the far end, none touches the car or another', Q.back > 0 && !Q.hit.length && !Q.pair.length, `${Q.back} came back`);
 }
 {
-  const P = player(1300, 1.65); D.made({ track: T, cars: [P], player: P }); const t = D.promet()[1], o = [0, 0, 0], c = Math.cos(t.h), s = Math.sin(t.h);
+  const P = player(758, 1.65); D.made({ track: T, cars: [P], player: P }); const t = D.promet()[1], o = [0, 0, 0], c = Math.cos(t.h), s = Math.sin(t.h);
   const at = (u, v) => D.wall(t.x + c * u - s * v, t.z + s * u + c * v, 0, o);
   check('solid by its size: pushed out at the side it is nearest to, nothing beyond it', at(0, t.wid / 2 - 0.1) && Math.abs(o[2] - 0.1) < 1e-6 && Math.abs(o[0] + s) < 1e-6 && at(t.len / 2 - 0.1, 0) && Math.abs(o[0] - c) < 1e-6 && !at(t.len / 2 + 0.1, 0) && !at(0, t.wid / 2 + 0.1), t.id);
   D.stop(); check('stop: no traffic left', D.promet().length === 0 && !D.wall(t.x, t.z, 0, o));
+}
+{ // the parking lot's own traffic (the user's wish, 31. 12.): a few slow cars off the path, clear of the parked ones; they wait for the player
+  const L = S.parts.find(p => p.id === 'svet-parkirisce').layout(T), away = () => Object.assign(player(5, 0), { x: -200, z: -200 }), kot = (t) => ({ x: t.x, z: t.z, a: t.h, l: t.len, w: t.wid });
+  let P = away(); D.made({ track: T, cars: [P], player: P });
+  const start = D.parkirisce(), hit = [], jump = [], legs = new Set(); let near = Infinity, fast = 0, was = start;
+  for (let k = 0; k < 7200; k++) {
+    D.step(1 / 60, P); const now = D.parkirisce();
+    now.forEach((t, i) => { fast = Math.max(fast, t.v); if (Math.hypot(t.x - was[i].x, t.z - was[i].z) > 0.15) jump.push(t.id); if (t.vozi === 'parkira') legs.add(t.leg); }); was = now;
+    if (k % 6) continue;
+    now.forEach((t, i) => { near = Math.min(near, L.gap(t.x, t.z)); for (const c of L.cars) if (Math.hypot(c.x - t.x, c.z - t.z) < 14 && cross(kot(t), { x: c.x, z: c.z, a: c.a, l: c.L, w: c.W })) hit.push(t.id + '+' + c.id); for (const u of now.slice(i + 1)) if (cross(kot(t), kot(u))) hit.push(t.id + '+' + u.id); });
+  }
+  check('parking lot: 3 or 4 cars, slow, at least 6 m from the middle of the path', start.length >= 3 && start.length <= 4 && fast > 2 && fast < 4 && near >= 6, `${start.length} cars, up to ${(fast * 3.6).toFixed(0)} km/h, nearest ${near.toFixed(1)} m`);
+  check('…into no parked car and not into each other; no jumps; one parks: into a bay and out again', !hit.length && !jump.length && legs.size === 4, [...new Set(hit.concat(jump))].slice(0, 4).join('; '));
+  let touch = 0; D.made({ track: T, cars: [P], player: P });
+  P.x = -20; P.z = 1.4; P.h = 0; for (let k = 0; k < 5400; k++) { D.step(1 / 60, P); if (D.parkirisce().some(t => cross(kot(t), { x: P.x, z: P.z, a: 0, l: 4.4, w: 1.8 }))) touch++; }
+  const stand = D.parkirisce().filter(t => t.vozi === 'krog' && t.v < 0.05).length, o = [0, 0, 0], q = D.parkirisce()[0];
+  check('a player standing in the aisle: they queue behind the car and touch nobody', !touch && stand === 3, `${stand} stand`);
+  check('solid like the rest of the traffic', !!D.wall(q.x, q.z, 0, o));
+  P = player(500, 0); D.made({ track: T, cars: [P], player: P }); D.step(1 / 60, P); check('off when the player is far along the path', D.parkirisce().length === 0); D.stop();
 }
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

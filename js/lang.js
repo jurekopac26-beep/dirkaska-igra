@@ -155,7 +155,7 @@
     'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
     'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
     // Prvič na cesti (the first start: the controls, the test drive, the first race, what comes next)
-    'Prvič na cesti': 'First time on the road', 'Izberi upravljanje in ga preizkusi na kratki vožnji po progi Štajerska, Avstrija. Pozneje ga lahko spremeniš v Nastavitvah.': 'Choose your controls and try them on a short drive at Styria, Austria. You can change them later in the Settings.',
+    'Prvič na cesti': 'First time on the road', 'Izberi upravljanje in ga preizkusi na kratki vožnji. Pozneje ga lahko spremeniš v Nastavitvah.': 'Choose your controls and try them on a short drive. You can change them later in the Settings.', 'Zdaj prva dirka s petimi tekmeci. Idealna linija na cesti kaže, kje zavirati.': 'Now your first race, with five rivals. The racing line on the road shows where to brake.', 'Izberi upravljanje in ga preizkusi na kratki vožnji po progi Štajerska, Avstrija. Pozneje ga lahko spremeniš v Nastavitvah.': 'Choose your controls and try them on a short drive at Styria, Austria. You can change them later in the Settings.',
     'Levi palec: levo in desno. Desni: plin in zavora.': 'Left thumb: left and right. Right thumb: throttle and brake.', 'Volan na zaslonu spodaj levo, plin in zavora desno.': 'A wheel on the screen bottom left, throttle and brake on the right.',
     'Telefon nagibaj kot volan. Levo zavora, desno plin.': 'Tilt the phone like a wheel. Brake on the left, throttle on the right.', 'Igralni plošček je povezan: voziš lahko tudi z njim.': 'A gamepad is connected: you can drive with it too.',
     'Poskusna vožnja': 'Test drive', 'Kako je šlo?': 'How did it go?', 'Zdaj prva dirka: dva kroga s petimi tekmeci. Idealna linija na cesti kaže, kje zavirati.': 'Now your first race: two laps with five rivals. The racing line on the road shows where to brake.',
@@ -438,7 +438,7 @@
     '{0}: kronometer {1}/{2}': '{0}: time trial {1}/{2}', ', končno {0} mesto.': ', {0} overall.', 'brez medalje': 'no medal', 'Ta pokal je še zaklenjen.': 'This cup is still locked.',
     'Za ta pokal izberi avto njegovega razreda.': 'For this cup choose a car of its class.',
     'Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.': 'This car is not yours yet: choose a car from your garage or buy it.', 'Prvenstvo je opuščeno.': 'The championship is given up.',
-    'HITROST': 'SPEED', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
+    'HITROST': 'SPEED', 'Ta proga je samo v polni različici.': 'This track is only in the full version.', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
     'Res opustim?': 'Really give up?', 'Tapni še enkrat, če res želiš opustiti prvenstvo.': 'Tap again if you really want to give the championship up.',
     'Sredina nagiba je nastavljena.': 'The tilt centre is set.', 'Izhod iz celotnega zaslona': 'Exit full screen',
     'Na iPhonu: Deli → Dodaj na začetni zaslon. Igra se nato z ikone odpre čez cel zaslon.': 'On the iPhone: Share → Add to Home Screen. The game then opens full screen from the icon.',
@@ -846,6 +846,8 @@
     'Datoteka je v Prenosih: {0} ({1})': 'The file is in Downloads: {0} ({1})', 'Datoteke ni bilo mogoče narediti.': 'The file could not be made.',
     'Ta dogodek je še zaklenjen.': 'This event is still locked.', 'V dolino': 'To the valley',
     // Kariera Atlas: TOVORNI DEPO in LETALIŠČE (js/kariera-mesta-ui.js, #1573; na zemljevidu kapsuli TRUCK DEPOT in AIRFIELD)
+    // the sheets of the other places (js/menu.js kkKraj, 30. 12.)
+    'V pripravi': 'In development', '{0} dirk · {1} prog': '{0} races · {1} tracks', '{0} dogodkov · {1} prog': '{0} events · {1} tracks', 'avto tega razreda': 'a car of this class', 'tovornjak iz depoja': 'the depot\'s truck', 'Pelji skozi obroče do cilja.': 'Drive through the rings to the finish.', 'odpre CIRCUIT in OPEN ROADS': 'opens CIRCUIT and OPEN ROADS',
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',

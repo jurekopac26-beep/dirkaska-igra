@@ -308,7 +308,20 @@ svg { display: block; }
 .fs-corner .shr, .fs-corner.on svg:first-child { display: none; }
 .fs-corner.on .shr { display: block; }
 #s-title { animation-name: fade; }   /* (the title screen only fades in: .scr's 8 px slide would carry the corner Full screen icon, .fs-corner, below its 8 px margin while it plays) */
-#s-title .t-me { margin-right: 52px; }
+/* the edition's button, left of Full screen (in its corner where the browser has none); the money below them */
+.raz { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: calc(max(8px, env(safe-area-inset-right, 0px)) + 50px); z-index: 6; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 11px; border: 1.5px solid rgba(255, 255, 255, .55); background: linear-gradient(180deg, #ffd95a, #f0a812); color: #1b1400; box-shadow: 0 3px 0 #8d5f00, 0 6px 16px rgba(0, 0, 0, .45); text-align: left; white-space: nowrap; cursor: pointer; }
+.nofs .raz { right: max(8px, env(safe-area-inset-right, 0px)); }
+.raz.free { background: linear-gradient(180deg, #1f9d53, #0f7436); color: #fff; box-shadow: 0 3px 0 #0a5226, 0 6px 16px rgba(0, 0, 0, .45); }
+.raz:active { transform: translateY(2px); }
+.raz b { display: block; font: 900 italic 15px/1 var(--f-ui); }
+.raz small { display: block; font: 700 11px/1 var(--f-ui); margin-top: 3px; }
+.raz svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#s-title .t-me { margin-top: 46px; }
+@media (orientation: portrait) and (max-width: 700px) { #s-title .logo.small { max-width: calc(100vw - 184px); } }   /* (before the career there is no money pill beside the name: it still keeps off the button, REAL ROADS / ATLAS) */
+@media (orientation: portrait) and (max-width: 380px) { #s-title .logo.small .l1 { font-size: 28px; } }
+@media (orientation: portrait) and (max-width: 350px) { #s-title .logo.small { max-width: calc(100vw - 142px); } #s-title .raz { padding: 0 9px; } #s-title .raz svg { display: none; } }
+/* on its side the panel reaches up to them: the money in one row with the buttons, left of the edition's */
+@media (orientation: landscape) { #s-title .t-me { margin: -3px calc(150px + max(0px, env(safe-area-inset-right, 0px) - 8px)) 0 0; } #s-title.nofs .t-me { margin-right: calc(100px + max(0px, env(safe-area-inset-right, 0px) - 8px)); } }
 .t-me small { font: 700 italic 12.5px/1 var(--f-ui); color: #fff; background: rgba(8, 12, 20, .72); padding: 5px 8px; border-radius: 8px; white-space: nowrap; }
 .t-menu { position: absolute; left: 14px; right: 14px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
 .t-menu.title-panel { left: 12px; right: 12px; bottom: 12px; padding: 12px 12px 12px 22px; }
@@ -953,6 +966,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .pr.bronze { background: radial-gradient(circle at 35% 30%, #ffdcb8, #d98b47 48%, #8d4c1a); color: #2a1404; }
 .pr.done { background: radial-gradient(circle at 35% 30%, #cbffdc, #45d27e 50%, #1b8a46); }
 .pr.done svg { width: 12px; height: 12px; }
+.pr.lock { background: #2b3546; color: #dfe5ee; } .pr.lock svg { width: 12px; height: 12px; }   /* (the free edition: a track it only shows) */
+.go.lkd svg { width: 22px; height: 22px; flex: 0 0 auto; margin-right: 8px; vertical-align: -3px; } .trow .best .lkb svg { width: 18px; height: 18px; vertical-align: -3px; }
 .pr.new { width: auto; height: 16px; padding: 0 5px; border-radius: 4px; background: linear-gradient(180deg, #7fe8ff, #2fa8e6); color: #03202d; font: 900 italic 10px/1 var(--f-ui); letter-spacing: .4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .trow .best small .pr { width: 14px; height: 14px; margin: -2px 4px 0 0; font-size: 9px; }   /* (the screen's row: the mark before Best …, NEW for its time) */
 .trow .best small .pr.done svg { width: 10px; height: 10px; }
@@ -1098,9 +1113,9 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 }
 @media (prefers-reduced-motion: reduce) { .izb-sheet, .izb-dim { transition: none; } .izb-body.in { animation: none; } }
 /* The Earth (js/menu-zemlja.js): out of the head's globe over the whole screen (a circle from its middle: --zx, --zy, --zr; --zR the
-   screen's diagonal), the Earth on its canvas, the pins and the names over it, the buttons and the card over them. Standing: the back
-   arrow where the head's is, the zoom at the right under it, the card from the bottom; lying (.side): the zoom at the left, the card at
-   the right; the column under the arrow: closer, farther, the track shown, the night (the moon) */
+   screen's diagonal), the Earth on its canvas, the pins and the names over it, the buttons over them. Standing: the back
+   arrow where the head's is, the column under it: closer, farther, the track shown, the night (the moon); at the top right the four kinds of
+   tracks (.zem-kind: --vc its colour), one under another, on or off */
 .globe { cursor: pointer; transition: transform .12s; }
 .globe:active { transform: scale(.93); }
 #s-track.rested { visibility: hidden; }   /* (the Earth over it: not drawn, js/menu.js rest) */
@@ -1121,10 +1136,14 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zem-title { position: absolute; left: calc(100px + var(--sl)); right: calc(70px + var(--sr)); top: calc(14px + var(--st)); height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
 .zem-title b { font: 900 italic 38px/1 var(--f-ui); letter-spacing: -.3px; text-shadow: 0 2px 0 rgba(0, 0, 0, .45), 0 0 16px rgba(0, 0, 0, .55); }
 .zem-title small { margin-top: 4px; font: 600 12px/1 var(--f-ui); color: #dbe6f7; white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 0 8px rgba(0, 0, 0, .8), 0 0 14px rgba(0, 0, 0, .55); }   /* (legible over bright land too) */
-.zem-zoom { right: calc(14px + var(--sr)); }
+.zem-zoom { left: calc(14px + var(--sl)); }
 .zem-in { top: calc(88px + var(--st)); } .zem-out { top: calc(142px + var(--st)); } .zem-home { top: calc(196px + var(--st)); } .zem-night { top: calc(250px + var(--st)); }
 .zem-night[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(180deg, #27304d, #121a30); }   /* (the moon on: the night shown) */
 .zem-night[aria-pressed="true"] path { fill: var(--gold); stroke: var(--gold); }
+.zem-kind { right: calc(14px + var(--sr)); color: rgb(var(--vc)); }
+.zem-kind[aria-pressed="true"] { border-color: #fff; color: #0b1220; background: linear-gradient(180deg, rgb(var(--vc)), rgba(var(--vc), .78)), #0b1220; }
+.zem-kind[aria-pressed="false"] { border-color: rgba(var(--vc), .45); } .zem-kind[aria-pressed="false"] svg { opacity: .6; }
+.zem-k-dirkalisce { top: calc(14px + var(--st)); } .zem-k-trava { top: calc(68px + var(--st)); } .zem-k-mivka { top: calc(122px + var(--st)); } .zem-k-sneg { top: calc(176px + var(--st)); }
 .zp, .zl { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .zp { width: 0; height: 0; pointer-events: auto; cursor: pointer; }
 .zp::before { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; }   /* (a finger's target) */
@@ -1134,6 +1153,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zp.bronze i { background: #d98b47; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(217, 139, 71, .7); }
 .zp.done i { background: #45d27e; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(69, 210, 126, .7); }
 .zp.new i { background: #1d2a40; border-color: #7fe8ff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 9px rgba(127, 232, 255, .6); }
+.zp.lock i { background: #2b3546; border-color: #aab4c4; }
 .zp.sel i { border-color: #fff6d6; }
 .zp.cur i { left: -8px; top: -8px; width: 16px; height: 16px; background: #fff; border-color: var(--gold); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .45), 0 0 14px rgba(255, 255, 255, .9); }
 .zp.cur::after { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: zpPulse 1.6s ease-out 3; }   /* (three pulses, then still: the battery) */
@@ -1144,45 +1164,32 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zl > svg, .zl > .nf { width: 21px; height: 14px; border-radius: 2px; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2); }
 .zl small { font: 600 10.5px/1 var(--f-ui); color: var(--lbl); text-transform: none; }
 .zl.t { padding: 4px 8px; }
-.zl.cur, .zl.sel { border-color: var(--gold); }
+.zl.cur { border-color: var(--gold); }
 .zl.cur { background: rgba(60, 44, 6, .88); }
 .zl.off { pointer-events: none; }   /* (the fade itself in place(): a CSS transition restarted every frame can leave a hidden name showing) */
 .zem .nf { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #3b4557; font: 800 11px/1 var(--f-ui); color: #dfe8f6; }
 .zl > .nf { font-size: 7px; }
-.zem-card { position: absolute; left: 0; right: 0; bottom: 0; max-height: min(460px, calc(100% - 150px - var(--st))); display: flex; flex-direction: column; border-radius: 18px 18px 0 0;
-  background: linear-gradient(180deg, rgba(26, 39, 66, .97) 0, rgba(17, 28, 49, .98) 120px, rgba(11, 20, 36, .98) 100%); box-shadow: 0 -10px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
-  transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .25, 1), visibility 0s .3s; }
-.zem-card.on { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .25, 1); }
-.zem-card .izb-body { padding-bottom: calc(18px + var(--sb)); }
 .zem-hint { position: absolute; left: 50%; bottom: calc(26px + var(--sb)); transform: translateX(-50%); max-width: calc(100% - 28px); padding: 9px 14px; border-radius: 20px; background: rgba(8, 13, 24, .72);
   border: 1px solid rgba(255, 255, 255, .16); font: 600 13px/1.2 var(--f-ui); color: #dfe7f6; text-align: center; pointer-events: none; transition: opacity .3s; }
 .zem-hint.gone { opacity: 0; }
 .zem-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 italic 15px/1 var(--f-ui); color: var(--lbl); pointer-events: none; }
-/* a track's card (its picture beside its shape: the user, 12. 11. 2026) a little taller than a country's list, Select and Race! in sight */
-.zem-card.tc { max-height: min(510px, calc(100% - 150px - var(--st))); }
 @media (max-height: 700px) and (orientation: portrait) {
   .zem-back { top: calc(10px + var(--st)); width: 64px; height: 44px; } .zem-title { left: calc(86px + var(--sl)); top: calc(10px + var(--st)); height: 44px; } .zem-title b { font-size: 32px; }
   .zem-in { top: calc(70px + var(--st)); } .zem-out { top: calc(122px + var(--st)); } .zem-home { top: calc(174px + var(--st)); } .zem-night { top: calc(226px + var(--st)); }
-  .zem-card { max-height: min(460px, calc(100% - 120px - var(--st))); }
-  .zem-card.tc { max-height: min(510px, calc(100% - 120px - var(--st))); }
+  .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem-k-trava { top: calc(62px + var(--st)); } .zem-k-mivka { top: calc(114px + var(--st)); } .zem-k-sneg { top: calc(166px + var(--st)); }
 }
-/* lying: the zoom at the left under the arrow, the card at the right the whole height (the title over the free part, left of it) */
+/* lying: the head lower, the columns closer */
 .zem.side .zem-back { top: calc(10px + var(--st)); width: 64px; height: 44px; }
 .zem.side .zem-title { left: calc(86px + var(--sl)); top: calc(10px + var(--st)); height: 44px; } .zem.side .zem-title b { font-size: 32px; }
-.zem.side .zem-zoom { right: auto; left: calc(14px + var(--sl)); }
 .zem.side .zem-in { top: calc(66px + var(--st)); } .zem.side .zem-out { top: calc(118px + var(--st)); } .zem.side .zem-home { top: calc(170px + var(--st)); } .zem.side .zem-night { top: calc(222px + var(--st)); }
-.zem.side .zem-card { left: auto; top: 0; width: min(412px, 60%); max-height: none; padding-right: var(--sr); border-radius: 18px 0 0 18px; transform: translateX(105%);
-  box-shadow: -10px 0 30px rgba(0, 0, 0, .55), inset 1px 0 0 rgba(255, 255, 255, .14); }
-.zem.side .zem-card.on { transform: none; }
-.zem.side .zem-card .izb-body { padding-bottom: calc(16px + var(--sb)); }
-.zem.side.carded .zem-title { right: calc(min(412px, 60%) + 14px); }
-.zem.side.carded .zem-hint { left: calc((100% - min(412px, 60%)) / 2); }
+.zem.side .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem.side .zem-k-trava { top: calc(62px + var(--st)); } .zem.side .zem-k-mivka { top: calc(114px + var(--st)); } .zem.side .zem-k-sneg { top: calc(166px + var(--st)); }
 @media (orientation: landscape) and (max-height: 520px) {
   .zem.side .zem-back { width: 56px; } .zem.side .zem-title { left: calc(78px + var(--sl)); } .zem.side .zem-title b { font-size: 26px; } .zem.side .zem-title small { margin-top: 3px; font-size: 11px; }   /* (the arrow still 44 px high: a finger's) */
   .zem.side .zem-in { top: calc(62px + var(--st)); } .zem.side .zem-out { top: calc(112px + var(--st)); } .zem.side .zem-home { top: calc(162px + var(--st)); } .zem.side .zem-night { top: calc(212px + var(--st)); }
+  .zem.side .zem-k-trava { top: calc(60px + var(--st)); } .zem.side .zem-k-mivka { top: calc(110px + var(--st)); } .zem.side .zem-k-sneg { top: calc(160px + var(--st)); }
   .zem-hint { bottom: calc(14px + var(--sb)); font-size: 12px; padding: 7px 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .zem, .zem-card, .zem-card.on, .zem-hint, .globe { transition: none; } .zp.cur::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .zem, .zem-hint, .globe { transition: none; } .zp.cur::after { animation: none; } }
 
 /* the row of numbers (docs/meni-izbira-proge.md, the user's decisions of 12. 11. 2026): the flag, the best, the mode, the difficulty,
    the laps, the opponents; the same background for all, no labels over the difficulty, the mode and the laps; a tap: its window (js/menu.js twPlace) */
@@ -1532,16 +1539,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list header b { font: 900 italic 18px/1 var(--f-ui); }
 .atl-list header small { flex: 1; font: 700 12px/1 var(--f-ui); color: #c9d4e6; }
 .atl-x { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; font: 700 20px/1 var(--f-ui); }
-.atl-list ol { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
-.atl-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); }
-.atl-list li > div { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.atl-list li b { font: 800 14px/1.1 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.atl-sola li b { white-space: normal; }   /* (a long task's name in two lines, not cut) */
-.atl-list li small { font: 700 11px/1 var(--f-ui); color: #c9d4e6; }
-.atl-list li.off { opacity: .6; }
-.atl-list li em svg { width: 18px; height: 18px; }
-.atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
-.atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
 /* CIRCUIT (menu.js krogSheet; maketa P862 v19l) */
 .sheet.krog h2 { display: flex; align-items: center; gap: 8px; }
 .kk-back { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: var(--text); font: 900 22px/1 var(--f-ui); cursor: pointer; }
@@ -1677,6 +1674,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .sheet.krog.car .kk-list { display: none; }
   .sheet.krog.car .kp-prog { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; margin: 2px 0 0; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
   .sheet.krog.car .kp-prog .bar { display: none; }
+  /* (K1641: the name in a row of its own, whole words; beside the flags and the prize it was broken inside a word: Aguascal-ientes) */
+  .kk-cs .kk-nm { flex-wrap: wrap; row-gap: 3px; }
+  .kk-cs .kk-nm b { flex: 1 0 calc(100% - 54px); max-width: 100%; overflow-wrap: break-word; }
+  .kk-cs .kk-tt { white-space: nowrap; padding: 3px 6px; font-size: 11px; }
+  .kk-cs .kk-sh { height: 28px; }   /* (the card no taller than before: the counter below it stays free) */
+  .kk-cs .zaklenjen .kk-nm { padding-right: 0; }
+  .kk-cs .zaklenjen .kk-nm b { padding-right: 30px; }
+  .kk-cs .kk-pl .kk-plp { height: 62px; }
+  .kk-cs .kk-open .kk-alt { height: 20px; }
   .kk-cs .kk-ch { flex-wrap: wrap; }
   .kk-cs .kk-ch .chip.wx { display: flex; flex-wrap: wrap; max-width: 100%; }
   .sheet.krog.car .row { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 8px; margin: 0; }
@@ -1794,6 +1800,19 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard .kcc-cars img, .kv-card.n1 .kv-car { flex: none; width: 72px; max-width: none; height: 40px; max-height: none; object-fit: contain; }
 .k-ccard .kcc-cars img + img { margin-left: -18px; }
 .kv-card.n1 .kv-car { top: 84px; }
+/* the map's other places (30. 12., the user: the same sheet as CIRCUIT): the cards of their own (SCHOOL, AIRFIELD) and a place without events yet */
+.kv-card.n1.pl .kv-art { width: auto; left: 0; background: linear-gradient(160deg, #5f9ed6, #2b5f97 60%, #1c3d66); }
+.kv-pl { position: absolute; z-index: 1; left: 0; right: 0; top: 34px; bottom: 128px; display: grid; place-items: center; pointer-events: none; }
+.kv-pl img { width: 78%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.sheet.krog.kraj .kv-card.n1.cup .kv-nm.dolg { font-size: 27px; }
+.kv-kar0 { flex: 1; }
+.sheet.krog .kv-dev { margin: 0; padding: 26px 16px; text-align: center; font: 800 italic 20px/1.3 var(--f-ui); color: #c9d4e6; }
+.sheet.krog.v25 > .kv-dev { display: none; }
+.kk-pl .kk-plp { display: block; height: 96px; text-align: center; }
+.kk-pl .kk-plp img { height: 100%; max-width: 100%; object-fit: contain; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet.krog.v25 > .kv-dev { display: block; margin: auto auto 12px; padding: 14px 26px; border-radius: 14px; background: rgba(11, 22, 38, .82); }
+}
 /* the player's cars picker */
 .sheet.kav { max-width: 420px; }
 .sheet.kav .kav-n { margin: 0 0 10px; color: #c9d3e6; font-size: 14px; }

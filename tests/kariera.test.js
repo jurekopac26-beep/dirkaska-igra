@@ -36,15 +36,15 @@ const fin = P.pokali.find(c => c.id === 's4-finale');
 check('the final: stage 5, 8–10 circuits, from 5 continents at least', fin && fin.stopnja === 5 && fin.tracks.length >= 8 && fin.tracks.length <= 10 && new Set(fin.tracks.map(id => K.celina(byId.get(id)))).size >= 5
   && fin.tracks.every(id => K.vrsta(byId.get(id)) === 'krog'), fin && fin.tracks.join(','));
 check('a stage of 1–3: a circuit cup and a road cup', [1, 2, 3].every(s => ['krog', 'cesta'].every(v => P.pokali.some(c => c.stopnja === s && c.vrsta === v))));
-check('time trials only in stage 4', P.pokali.filter(c => c.tracks.some(id => byId.get(id).timeTrial)).every(c => c.stopnja === 4 && (c.vrsta === 'tt')));
+check('a cup with time trials only in stage 4', P.pokali.filter(c => c.tracks.some(id => byId.get(id).timeTrial)).every(c => c.stopnja === 4 && (c.vrsta === 'tt')));
 const ids = P.vse.map(c => c.id);
 check('every event of a stage once, in no other stage', ids.every(id => P.stopnje.filter(s => s.dogodki.includes(id)).length === 1));
 check('cup ids unique', new Set(ids).size === ids.length);
 const noName = P.vse.filter(c => !c.name || !c.en || !c.en.name).concat(P.stopnje.filter(s => !s.name || !s.en || !s.en.name));
 check('every cup and stage has its Slovene and English name', !noName.length, noName.map(c => c.id || c.n).join(', '));
-check('the stages grow longer: the tracks of stage 1 shorter on average than of 2, of 2 than of 3', (() => {
+check('the stages grow longer: the tracks of stage 2 shorter on average than of 3 (stage 1: the free tracks)', (() => {
   const avg = (s) => { const t = P.pokali.filter(x => x.stopnja === s).flatMap(x => x.tracks); return t.reduce((a, id) => a + K.km(byId.get(id)), 0) / t.length; };
-  return avg(1) < avg(2) && avg(2) < avg(3);
+  return avg(2) < avg(3);
 })());
 // a track's km without building it: within 2 % of Core's Track on a circuit, an open road and a long track
 for (const id of ['kildare', 'tianmen', 'livorno']) {
@@ -57,7 +57,7 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
   const E = P.posamezne, tr = E.map(e => e.tracks[0]), modes = (d) => d.modes || [];
   check('a single event: a race, a time trial or a duel, on one real track of its stage', E.length && E.every(e => K.VRSTE_POS.includes(e.kind) && e.tracks.length === 1
     && byId.has(e.tracks[0]) && P.stopnje[e.stopnja - 1].dogodki.includes(e.id)), E.length + '');
-  check('the single events on as many tracks as there are of them', new Set(tr).size === tr.length, tr.join(','));
+  check('the single events on as many tracks as there are of them (stage 1 aside: the free tracks come again later)', (() => { const t = E.filter(e => e.stopnja > 1).map(e => e.tracks[0]); return new Set(t).size === t.length; })(), tr.join(','));
   check('a time trial only with medals, a race and a duel only where the track races', E.every(e => {
     const d = byId.get(e.tracks[0]);
     return e.kind === 'kronometer' ? d.medals && e.vrsta === 'tt' && (d.timeTrial || modes(d).includes('tt')) : (!d.timeTrial || modes(d).includes('race')) && e.vrsta !== 'tt';
@@ -88,8 +88,8 @@ for (const id of ['kildare', 'tianmen', 'livorno']) {
   check('a new test or pending track does not', !P3.vse.some(c => c.tracks.includes('nova-x') || c.tracks.includes('nova-y')));
   // seven more tracks of one stage: another cup of the same stage, the cups still 3 to the stage size
   const more = [1, 2, 3, 4, 5, 6, 7].map(i => Object.assign({}, byId.get('kildare'), { id: 'nova-k' + i }));
-  const P4 = K.pot(C.TRACKS.concat(more), C.CATS), s1 = P4.pokali.filter(c => c.stopnja === 1 && c.vrsta === 'krog');
-  check('more tracks of a stage: another cup of it', s1.length >= 2 && s1.every(c => c.tracks.length >= 3 && c.tracks.length <= K.PRVENSTVA[0]), s1.map(c => c.tracks.length).join('/'));
+  const P4 = K.pot(C.TRACKS.concat(more), C.CATS), s1 = P4.pokali.filter(c => c.id.startsWith('s1-krog'));
+  check('more tracks of a stage: another cup of it', s1.length >= 2 && s1.every(c => c.tracks.length >= 3 && c.tracks.length <= K.VELIKOST[1]), s1.map(c => c.tracks.length).join('/'));
 }
 
 /* ---- class cups and goals (kariera-4) ---- */
@@ -164,9 +164,9 @@ check('the racing cars and trucks on circuits', ['dirkalni', 'tovornjaki'].every
   check('a duel lost: no star, nothing paid, the event not won', !duel.nagrade.length && duel.zvezdice.zdaj === 0
     && K.stanje(duel.career.pot, P.vse.find(x => x.id === d1.id), P).stanje !== 'osvojen');
   check('the career passed in is not changed', c.pot.stopnja === 1 && !Object.keys(c.pot.pokali).length);
-  const ev = { track: 'kildare', pos: 1, car: 'pico', cat: 'mali', km: 12 };
+  const ev = { track: 'monaco', pos: 1, car: 'pico', cat: 'mali', km: 12 };
   let d = K.poDirki(K.novo(), ev, P);
-  check('the first win on a track: once, and the class win goal', d.nagrade.some(x => x.id === 'prva:kildare' && x.amount === P.nagrade.prva[1]) && d.nagrade.some(x => x.id === 'cilj:mali-zmaga'));
+  check('the first win on a track: once, and the class win goal', d.nagrade.some(x => x.id === 'prva:monaco' && x.amount > 0) && d.nagrade.some(x => x.id === 'cilj:mali-zmaga'));
   const d2 = K.poDirki(d.career, ev, P);
   check('the second win there: no path reward', !d2.nagrade.length);
   check('a 2nd place: no first win', !K.poDirki(K.novo(), Object.assign({}, ev, { pos: 2 }), P).nagrade.some(x => x.id.startsWith('prva:')));

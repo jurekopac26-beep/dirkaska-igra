@@ -36,6 +36,14 @@ try {
   T.check('the player drives: no key, the car stays (no autopilot); the gas key (ArrowUp) moves it', Math.abs(r1.s - r0.s) < 1 && r1.v < 0.5 && r2.v > 3 && r2.s - r1.s > 3, JSON.stringify([r0, r1, r2]));
   const inf = await page.evaluate(() => Sola.info());
   T.check('the world\'s per-frame hook runs: Sola.info() has the last frame\'s draw calls and vertices', inf.calls > 0 && inf.verts > 0, JSON.stringify(inf));
+  // 2c. a parked car taken out of the lot's merged meshes (knocked, js/sola/parkirani.js): exactly its triangles are drawn no more, the others are
+  //     as they were; put back: the meshes as before
+  const sk = await page.evaluate(() => { const LP = Sola.ctx.parts['svet-parkirisce'], L = LP.layout(window.__game.race.track), M = []; Render.scene.traverse(o => { if (o.isMesh && /^sola-park-cars-/.test(o.name)) M.push(o); });
+    const n = (m) => Math.min(m.geometry.index.count, m.geometry.drawRange.count), all = () => M.map(m => Array.from(m.geometry.index.array.slice(0, n(m))).join()), sum = () => M.reduce((q, m) => q + n(m), 0);
+    const own = (c) => SolaVozila.geo(c.id).i.length + SolaVozila.geo(c.id, true).i.length, a = all(), s0 = sum(), I = [0, 1, L.cars.length - 1];
+    for (const i of I) LP.skrij(i, true); LP.skrij(0, true); const s1 = sum(); for (const i of I) LP.skrij(i, false); LP.skrij(0, false); const b = all();
+    return { s0, s1, own: I.reduce((q, i) => q + own(L.cars[i]), 0), same: a.length > 0 && a.every((x, i) => x === b[i]) }; });
+  T.check('a knocked car is out of the merged meshes with exactly its triangles; put back, the meshes are as before', sk.s0 - sk.s1 === sk.own && sk.own > 0 && sk.same, JSON.stringify(sk));
   const nan = await simulate(page, 14);   // (the intro and the lights take about 6 s)
   const pos = await page.evaluate(() => { const P = window.__game.race.player; return { x: +P.x.toFixed(1), z: +P.z.toFixed(1), v: +P.speed.toFixed(1), s: Math.round(P.q.s), phase: window.__game.phase }; });
   T.check('14 s on the autopilot: the car drives on along the path (over 40 m) on finite ground', !nan && Number.isFinite(pos.x) && Number.isFinite(pos.z) && pos.phase === 'racing' && pos.s > 40, JSON.stringify(pos));
