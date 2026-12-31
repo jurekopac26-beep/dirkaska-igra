@@ -57,7 +57,7 @@ try {
   // the rule of the glass (point 3), written here apart from the game's own: of a scene's { win, dz, dmg } the panes and their shares it asks for
   // (open: a side whose rear door swung open has that door's window broken without its side's damage)
   const glassWant = (q, open) => { const W = [0.55, 0.55, 0.42, 0.42], K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']], o = {};
-    const sh = (k) => { const d = q.dz[k] - W[k]; return q.dmg >= 0.92 || d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };
+    const sh = (k) => { const d = q.dz[k] - W[k]; return k > 1 || q.dmg >= 0.92 || d >= 0.3 ? 1 : d >= 0.15 ? 0.75 : 0.5; };   // (K1627: a side pane is tempered glass: the whole of it out at once)
     for (let k = 0; k < 4; k++) if (q.win[k]) for (const n of K[k]) o[n] = sh(k);
     for (const k of open || []) o[K[k][1]] = o[K[k][1]] || sh(k);
     return o; };
@@ -330,9 +330,9 @@ try {
     KT.rear.every((q, k) => only(q, ['R', 'QR,R', 'QL,QR,R', 'QL,QR,R,W'][k])) && KT.rear.every(q => q.lamp3 && !q.lamp2 && !q.hang && !q.off) && KT.rearGround === 0, JSON.stringify(KT.rear) + ' ground ' + KT.rearGround);
   T.check('Kolibri: from behind again and again from 70 %: every pane out at the first; 3. the spoiler hangs, 4. it is off and on the road',
     KT.rear7.every(q => only(q, ALL6)) && !KT.rear7[1].hang && KT.rear7[2].hang && !KT.rear7[2].off && KT.rear7[3].off && KT.rear7Ground >= 1, JSON.stringify(KT.rear7) + ' ground ' + KT.rear7Ground);
-  T.check('Kolibri: knock after knock on one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth and before the last; the upper half out, more with its side\'s damage, to the whole',
+  T.check('Kolibri: knock after knock on one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth and before the last; the upper half out, more with its side\'s damage, to the whole (a side pane: the whole at once)',
     KT.till.every((L, k) => { const K = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k], st = L.map(q => q.panes[K[0]]);
-      return L.length > 7 && L.every((q, j) => brk(q).length === Math.min(6, j + 1) && only(q, brk(q).join()) && (!j || brk(L[j - 1]).every(n => q.panes[n] >= L[j - 1].panes[n]))) && K.every((n, j) => brk(L[j]).includes(n)) && L[K.length - 1].panes[K[0]] === 0.5 && L.some(q => q.win[k]) && st.every((q, j) => !j || q >= st[j - 1]) && st[st.length - 1] === 1; }),
+      return L.length > 7 && L.every((q, j) => brk(q).length === Math.min(6, j + 1) && only(q, brk(q).join()) && (!j || brk(L[j - 1]).every(n => q.panes[n] >= L[j - 1].panes[n]))) && K.every((n, j) => brk(L[j]).includes(n)) && L[K.length - 1].panes[K[0]] === (k > 1 ? 1 : 0.5) && L.some(q => q.win[k]) && st.every((q, j) => !j || q >= st[j - 1]) && st[st.length - 1] === 1; }),
     JSON.stringify(KT.till.map((L, k) => L.map(q => q.dz[k].toFixed(2) + ':' + Object.entries(q.panes).map(e => e.join('')).join(' ')))));
   T.check('Kolibri: a mirror the core knocks off breaks no glass by itself', ruled(KT.mir) && !Object.keys(KT.mir.panes).length && KT.mir.dead.includes('mirrorL'), JSON.stringify(KT.mir));
   T.check('Kolibri: its broken glass one mesh of its own (the panes out of the body, the inside drawn), no NaN', KT.mesh.idx > 0 && KT.mesh.cut && KT.mesh.out && KT.mesh.meshes === 1 && KT.mesh.full && KT.nan === 0, JSON.stringify(KT.mesh) + ' NaN ' + KT.nan);
