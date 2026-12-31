@@ -57,6 +57,9 @@ const DROP = 2, edges = [];
 for (const k of [0, 1]) { const sd = k ? 1 : -1, E = new Float64Array(n).fill(INF);
   for (let j = 0; j < n; j++) { const s = j * STEP, px = lin(T.px, s), pz = lin(T.pz, s), nx = lin(T.nx, s), nz = lin(T.nz, s), hy = lin(T.hy, s), end = Math.min(Math.max(T.w + 10, bar(k, s) + 1.42), R[k][j], H[k][j]);
     for (let o = bar(k, s) + 0.42; o <= end; o += 0.1) if (hy - out.groundH(px + nx * sd * o, pz + nz * sd * o) > DROP) { E[j] = o; break; } }
+  // on for 5 m behind the parapet at both ends of a run: a car across the road there has its nose past the coping beside the parapet's end (one the parapet holds does not reach the line)
+  const F = E.slice(); for (let j = 0; j < n; j++) if (E[j] >= INF && R[k][j] < INF && [-2, -1, 1, 2].some(a => F[j + a] < INF)) { const s = j * STEP, px = lin(T.px, s), pz = lin(T.pz, s), nx = lin(T.nx, s), nz = lin(T.nz, s), hy = lin(T.hy, s);
+    for (let o = bar(k, s) + 0.42; o <= bar(k, s) + 1.42; o += 0.1) if (hy - out.groundH(px + nx * sd * o, pz + nz * sd * o) > DROP) { E[j] = o; break; } }
   let cur = null, m = 0; for (let j = 0; j < n; j++) { const e = Math.min(E[Math.max(0, j - 1)], E[j], E[Math.min(n - 1, j + 1)]);
     if (e < INF) { if (!cur) edges.push(cur = [sd, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(e * 10)); m += STEP; } else cur = null; }
   console.log(k ? 'right' : 'left ', `sheer edge ${m} m`); }
