@@ -165,6 +165,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // (17-18.4 m from the road's middle, past the 15 m where a car is put back after 0.3 s: a fast one got up to 5 m into the drawn wall first, K1770)
   const far = [[3226, 1], [3232, 1], [3240, 1]].map(([m, sd]) => go(m, sd, 2, 0.9, 20));
   check('a wall drawn farther out holds a fast car too, before it is put back', far.every(x => x.wall > 0 && x.out + T.w < 18.6), far.map(x => `${show(x, x.out)}`).join(', '));
+  // (the line opening outwards before a house and before the parapet: past the 15 m where a car is put back within 8 m of them, K1789)
+  const open = [[4767, 1], [2513, 1]].map(([m, sd]) => { const i = T.idx(T.startS + m); return { m, d: T.rock[sd][i] || 99 }; });
+  check('no invisible wall in the open 8-10 m before a house and before the parapet', open.every(x => x.d > 16), open.map(x => `${x.m} ${x.d.toFixed(1)} m`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/medeu-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows what is drawn (tools/medeu-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

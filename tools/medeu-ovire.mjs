@@ -8,7 +8,7 @@
 //   - the concrete parapet along the dam's downstream edge (js/world-medeu.js DAM_N), its road side: only the lengths drawn (PARAPET);
 //   - the walls of the houses (def.bld, clear of the barrier's line by 1.5 m, as the world places them).
 // The open pavilions (a roof on posts), parked cars, benches and trees hold nothing, as before. The line opens outwards at the ends (a rail or a wall
-// 1 in 1 for 3.5 m, a house or the parapet 1 in 2), so that a car behind it slides along and does not jump.
+// 1 in 1 for 3.5 m, a house or the parapet 0.7 in 1), so that a car behind it slides along and does not jump.
 //   node tools/medeu-ovire.mjs            writes the line rock: [...] in js/tracks/medeu.js
 //   node tools/medeu-ovire.mjs --check    only compares it (exit 1 if it differs)
 import fs from 'node:fs';
@@ -62,7 +62,7 @@ for (let j = 0; j < n; j++) {
     if (t >= 0 && t <= 1 && o > bar(1, s) && o - 0.25 < H[1][j]) H[1][j] = o - 0.25;
   }
 }
-ease(H[0], 0.5); ease(H[1], 0.5);
+ease(H[0], 0.7); ease(H[1], 0.7);   // (0.5 stopped a car up to 16 m before a house, where nothing stands; at 1 a fast one got into the houses' ends: K1789)
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
