@@ -353,10 +353,11 @@
       const In = [P(-hl, -hw), P(-hl, hw), P(hl, hw), P(hl, -hw)], Out = [P(-hl - 0.45, -hw - 0.4), P(-hl - 0.45, hw + 0.4), P(hl + 0.45, hw + 0.4), P(hl + 0.45, -hw - 0.4)];
       quad(Dk, In[0], In[1], In[2], In[3], dk(0.5));
       for (let j = 0; j < 4; j++) { const j1 = (j + 1) % 4; quad(Dk, In[j], Out[j], Out[j1], In[j1], [dk(0.5), dk(1), dk(1)]); tri(Dk, In[j], Out[j1], In[j1], [dk(0.5), dk(1), dk(0.5)]); } };
-    for (const c of L.cars) shadow(c.x, c.z, c.a, c.L / 2 - 0.1, c.W / 2 - 0.12);
+    const sh0 = Dk.p.length / 3; for (const c of L.cars) shadow(c.x, c.z, c.a, c.L / 2 - 0.1, c.W / 2 - 0.12);   // (sh0: the first vertex of theirs, each as many: skrij)
     for (const t of L.trucks) shadow(t.x, t.z, t.a, t.len / 2, t.w / 2 - 0.1);
+    const shN = (Dk.p.length / 3 - sh0) / Math.max(1, L.cars.length + L.trucks.length); let marks = null;
     if (Dk.tris) { const mat = off(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending }), -4);
-      mat.premultipliedAlpha = false; const m = mesh(Dk, mat, 'sola-park-marks', root); if (m) m.renderOrder = 0.3; }
+      mat.premultipliedAlpha = false; const m = marks = mesh(Dk, mat, 'sola-park-marks', root); if (m) m.renderOrder = 0.3; }
 
     // 4. static scenery: islands, kerbs, lamps, the fence's posts and gate, the building, the planters (one solid mesh), the chain link
     const St = Buf(), SOIL = col3(0x5d8f3c), POLE = col3(0xa9afb6);
@@ -428,9 +429,17 @@
     }
 
     // 5. the parked cars and trucks, one mesh per 32 m cell (the frustum culls them; frame() draws the far cells coarse and hides the farthest)
-    const cells = new Map(), carMat = VO.mat(), carMeshes = [];
+    const cells = new Map(), carMat = VO.mat(), carMeshes = [], kje = new Map();
     for (const c of L.cars.concat(L.trucks)) { const k = Math.floor((c.x - LOT.x0) / CELL) + ':' + Math.floor((c.z - LOT.z0) / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); }
-    for (const [k, list] of cells) carMeshes.push(VO.dvojna(list, carMat, 'sola-park-cars-' + k, root));
+    for (const [k, list] of cells) { const D = VO.dvojna(list, carMat, 'sola-park-cars-' + k, root); carMeshes.push(D); let n = 0, f = 0; for (const c of list) { const a = VO.geo(c.id).n, b = VO.geo(c.id, true).n; kje.set(c, { D, n, a, f, b }); n += a; f += b; } }
+    // vehicle i (L.cars, then L.trucks) out of the merged meshes, its shadow with it, or back (knocked, js/sola/parkirani.js): its vertices to one point
+    const vse = L.cars.concat(L.trucks), shranjeno = new Map();
+    skrijF = (i, on) => {
+      const w = kje.get(vse[i]); if (!w || shranjeno.has(i) === !!on) return;
+      const R = [[w.D.n, w.n, w.a], [w.D.f, w.f, w.b]]; if (marks) R.push([marks, sh0 + i * shN, shN]);
+      if (on) shranjeno.set(i, R.map(([m, v, n]) => { const A = m.geometry.attributes.position, q = A.array.slice(v * 3, (v + n) * 3); for (let k = v; k < v + n; k++) A.setXYZ(k, q[0], q[1], q[2]); A.needsUpdate = true; return q; }));
+      else { shranjeno.get(i).forEach((q, j) => { const A = R[j][0].geometry.attributes.position; A.array.set(q, R[j][1] * 3); A.needsUpdate = true; }); shranjeno.delete(i); }
+    };
 
     return {
       frame(cam) {
@@ -440,8 +449,10 @@
     };
   }
 
+  let skrijF = null;
   const del = {
     id: 'svet-parkirisce',
+    skrij(i, on) { if (skrijF) skrijF(i, on); },
     replaces: ['parkirisce'],
     bodies: [],
     layout,

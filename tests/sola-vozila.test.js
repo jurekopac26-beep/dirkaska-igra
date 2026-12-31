@@ -107,5 +107,24 @@ function inside(b, q) { const c = Math.cos(b.a), s = Math.sin(b.a), dx = q.x - b
   check('solid by its size: pushed out at the side it is nearest to, nothing beyond it', at(0, t.wid / 2 - 0.1) && Math.abs(o[2] - 0.1) < 1e-6 && Math.abs(o[0] + s) < 1e-6 && at(t.len / 2 - 0.1, 0) && Math.abs(o[0] - c) < 1e-6 && !at(t.len / 2 + 0.1, 0) && !at(0, t.wid / 2 + 0.1), t.id);
   D.stop(); check('stop: no traffic left', D.promet().length === 0 && !D.wall(t.x, t.z, 0, o));
 }
+{ // the parking lot's own traffic (the user's wish, 31. 12.): a few slow cars off the path, clear of the parked ones; they wait for the player
+  const L = S.parts.find(p => p.id === 'svet-parkirisce').layout(T), away = () => Object.assign(player(5, 0), { x: -200, z: -200 }), kot = (t) => ({ x: t.x, z: t.z, a: t.h, l: t.len, w: t.wid });
+  let P = away(); D.made({ track: T, cars: [P], player: P });
+  const start = D.parkirisce(), hit = [], jump = [], legs = new Set(); let near = Infinity, fast = 0, was = start;
+  for (let k = 0; k < 7200; k++) {
+    D.step(1 / 60, P); const now = D.parkirisce();
+    now.forEach((t, i) => { fast = Math.max(fast, t.v); if (Math.hypot(t.x - was[i].x, t.z - was[i].z) > 0.15) jump.push(t.id); if (t.vozi === 'parkira') legs.add(t.leg); }); was = now;
+    if (k % 6) continue;
+    now.forEach((t, i) => { near = Math.min(near, L.gap(t.x, t.z)); for (const c of L.cars) if (Math.hypot(c.x - t.x, c.z - t.z) < 14 && cross(kot(t), { x: c.x, z: c.z, a: c.a, l: c.L, w: c.W })) hit.push(t.id + '+' + c.id); for (const u of now.slice(i + 1)) if (cross(kot(t), kot(u))) hit.push(t.id + '+' + u.id); });
+  }
+  check('parking lot: 3 or 4 cars, slow, at least 6 m from the middle of the path', start.length >= 3 && start.length <= 4 && fast > 2 && fast < 4 && near >= 6, `${start.length} cars, up to ${(fast * 3.6).toFixed(0)} km/h, nearest ${near.toFixed(1)} m`);
+  check('…into no parked car and not into each other; no jumps; one parks: into a bay and out again', !hit.length && !jump.length && legs.size === 4, [...new Set(hit.concat(jump))].slice(0, 4).join('; '));
+  let touch = 0; D.made({ track: T, cars: [P], player: P });
+  P.x = -20; P.z = 1.4; P.h = 0; for (let k = 0; k < 5400; k++) { D.step(1 / 60, P); if (D.parkirisce().some(t => cross(kot(t), { x: P.x, z: P.z, a: 0, l: 4.4, w: 1.8 }))) touch++; }
+  const stand = D.parkirisce().filter(t => t.vozi === 'krog' && t.v < 0.05).length, o = [0, 0, 0], q = D.parkirisce()[0];
+  check('a player standing in the aisle: they queue behind the car and touch nobody', !touch && stand === 3, `${stand} stand`);
+  check('solid like the rest of the traffic', !!D.wall(q.x, q.z, 0, o));
+  P = player(500, 0); D.made({ track: T, cars: [P], player: P }); D.step(1 / 60, P); check('off when the player is far along the path', D.parkirisce().length === 0); D.stop();
+}
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);

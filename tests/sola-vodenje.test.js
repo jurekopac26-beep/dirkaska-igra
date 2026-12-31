@@ -1,6 +1,6 @@
 // Šola vožnje · vodenje (T6), no browser: js/sola/vodenje.js on the real path of the hidden track 'sola' with a stand-in car that drives
 // the centreline at a steady speed (never stops). Trial tasks only (V.zaporedje: never in the game): the rings go out and the next lights
-// at once, only one lit at a time; a ring driven past is missed; at most 4 arrows, only ahead; the sequence runs to its end and gives
+// at once, only one lit at a time; a ring driven past is missed; arrows only ahead, all the way to the lit ring and on to the next; the sequence runs to its end and gives
 // points, over() ends the drive; the 8 slots of the mock-up; the HUD's state; the geometry (real three.js): 6 draw calls at most.
 //   node tests/sola-vodenje.test.js
 'use strict';
@@ -82,7 +82,7 @@ check('trial: the car never stopped (its speed untouched)', L.speedMin === 12, S
 check('trial: each ring reached lights the next at once (the same step: never a step with no target between), 7 switches, only the last to none', L.switches.length === 7 && L.switches.slice(0, 6).every(w => w.to) && !L.switches[6].to, L.switches.map(w => Math.round(w.s) + (w.to ? '' : '·none')).join());
 check('trial: one lit ring at a time, always', L.multi === 0);
 check('trial: the rings reached, counted over the drive (lokacija)', L.st.lokacija === 7, String(L.st.lokacija));
-check('trial: at most 4 arrows, never behind the car', L.arrows <= 4 && L.arrows >= 3 && L.behind === 0, 'max ' + L.arrows + ', behind ' + L.behind);
+check('trial: at most 24 arrows, never behind the car', L.arrows <= 24 && L.arrows >= 3 && L.behind === 0, 'max ' + L.arrows + ', behind ' + L.behind);
 check('trial: the grey outlines of the rings passed (one each)', V._view().grey === 7, String(V._view().grey));
 
 // 2. the HUD's state (T12) while a task runs
@@ -114,10 +114,10 @@ L = drive({});
 check('rings at (x, z): reached; arrows off (false): none', L.st.opravljene[0].pts === 10 && L.arrows === 0);
 V.zaporedje(null);
 {
-  // the real 8 slots: drive the whole path; every ring reached, 8 tasks done, at most 4 arrows, never behind; ovinki on the circuit
+  // the real 8 slots: drive the whole path; every ring reached, 8 tasks done, at most 24 arrows, never behind; ovinki on the circuit
   L = drive({ v: 20, max: 200 });
   check('the 8 slots: the whole path in one go (no stop), 8 tasks done, all rings reached', L.st.konec && L.st.opravljene.length === 8 && L.st.opravljene.every(d => d.pts === d.max && d.max === 10) && L.st.tocke === 80, L.st.opravljene.map(d => d.st + ':' + d.pts).join() + ' at ' + Math.round(L.s) + ' m');
-  check('the 8 slots: at most 4 arrows, never behind the car', L.arrows <= 4 && L.behind === 0, 'max ' + L.arrows);
+  check('the 8 slots: at most 24 arrows, never behind the car', L.arrows <= 24 && L.behind === 0, 'max ' + L.arrows);
   const seqSt = [...new Set(L.states)];
   check('the 8 slots: the HUD\'s naloga 1 → 8 in order', seqSt.join() === '1,2,3,4,5,6,7,8', seqSt.join());
 }
@@ -168,7 +168,7 @@ check('stop: nothing lit, no arrows, no outlines', V._view().lit === 0 && V._vie
   check('geometry: 6 meshes in all (lit ring 3, outlines, arrows, their glow), no textures', meshes.length === 6 && meshes.every(m => !m.material.map), meshes.map(m => m.name + (m.isInstancedMesh ? '×' + m.count : '')).join());
   check('geometry: while driving, ≤ 6 draw calls (the lit ring, 1 grey outline, the arrows)', drawn.length <= 6 && drawn.length >= 5, drawn.map(m => m.name).join());
   const arr = meshes.find(m => m.name === 'vodenje-puscice'), grey = meshes.find(m => m.name === 'vodenje-sivi');
-  check('geometry: at most 4 arrows drawn (the instanced count), the passed ring grey', arr.count <= 4 && arr.count >= 2 && grey.count === 1, arr.count + ' arrows, ' + grey.count + ' grey');
+  check('geometry: at most 24 arrows drawn (the instanced count), the passed ring grey', arr.count <= 24 && arr.count >= 2 && grey.count === 1, arr.count + ' arrows, ' + grey.count + ' grey');
   const lit = grp.children.find(c => c.name === 'vodenje-krog'), want = Lg.st.cilj;
   check('geometry: the lit ring where the HUD\'s target is', lit.visible && Math.abs(lit.position.x - want.x) < 1e-6 && Math.abs(lit.position.z - want.z) < 1e-6);
   let verts = 0; for (const m of meshes) verts += m.geometry.attributes.position.count * (m.isInstancedMesh ? m.count || 0 : 1);
