@@ -12,11 +12,11 @@ const store = {}, box = { localStorage: { getItem: (k) => k in store ? store[k] 
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/menu-data.js'), 'utf8'), box);
 const M = box.MENU, F = Array.from(M.PROSTE), def = (id) => C.TRACKS.find(d => d.id === id);
 
-check('seven free tracks, Chapman\'s Peak first', F.length === 7 && new Set(F).size === 7 && F[0] === 'chapman', F.join());
+check('eight free tracks, Chapman\'s Peak first', F.length === 8 && new Set(F).size === 8 && F.includes('mapileng') && F[0] === 'chapman', F.join());
 check('every free track is a real one of the menu', F.every(id => def(id) && !def(id).variantOf && !def(id).hidden && !M.stanje(def(id))), F.filter(id => !def(id) || M.stanje(def(id))).join());
 check('nothing kept: the full edition; free only when chosen', M.razlicica() === 'full' && ((store[M.RAZ_KEY] = 'x'), M.razlicica() === 'full') && ((store[M.RAZ_KEY] = 'free'), M.razlicica() === 'free'));
 const free = C.TRACKS.filter(d => M.vRazlicici(d, 'free'));
-check('the free list: the seven and their variants', free.filter(d => !d.variantOf).length === 7 && free.every(d => F.includes(d.variantOf || d.id)));
+check('the free list: the eight and their variants', free.filter(d => !d.variantOf).length === 8 && free.every(d => F.includes(d.variantOf || d.id)));
 check('free: every other track of the menu is locked, none of the free ones and none of the hidden', C.TRACKS.every(d => M.zaklenjena(d) === (!d.hidden && !free.includes(d))) && M.zaklenjena(def('pikesg')) === false && !M.zaklenjena(null));
 store[M.RAZ_KEY] = 'full'; check('full: nothing is locked', !C.TRACKS.some(d => M.zaklenjena(d))); store[M.RAZ_KEY] = 'free';
 check('the full list: every track', C.TRACKS.every(d => M.vRazlicici(d, 'full')));

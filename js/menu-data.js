@@ -712,14 +712,14 @@ window.MENU.stanje = (d) => MENU.ohranjene.includes(d.id) ? '' : d.test ? 'test'
 // the two editions (the user, #2406, point E): the free one has only these tracks (the first a new player's), the full one all; the button in the
 // main menu's top right corner changes it (js/menu.js), kept on the device, full until the game is out. Not a 'tdgp-' key: a copy of the saved
 // game put back (js/shramba.js) does not change the edition
-window.MENU.PROSTE = ['chapman', 'monaco', 'pikes', 'zurich', 'koror', 'tapini', 'spa'];
+window.MENU.PROSTE = ['chapman', 'monaco', 'pikes', 'zurich', 'koror', 'tapini', 'spa', 'mapileng'];
 // the tracks the career starts with (js/kariera.js, OPEN ROADS' Start Cup), the one setting: { free, full }, null: no Start Cup
 window.MENU.KARIERA_ZACETEK = { free: window.MENU.PROSTE, full: window.MENU.PROSTE };
 window.MENU.RAZ_KEY = 'rra-razlicica';
 window.MENU.razlicica = () => { try { return localStorage.getItem(MENU.RAZ_KEY) === 'free' ? 'free' : 'full'; } catch (_) { return 'full'; } };
 window.MENU.vRazlicici = (d, r) => (r || MENU.razlicica()) !== 'free' || MENU.PROSTE.includes(d.variantOf || d.id);
 // a track the open edition only shows (the user, 31. 12. 2026: the free one's menu has every track, with its pictures and flyover; those
-// outside the seven are locked, not driven); the school's own drive (hidden) is not one
+// outside its own are locked, not driven); the school's own drive (hidden) is not one
 window.MENU.zaklenjena = (d) => !!d && !d.hidden && !MENU.vRazlicici(d);
 // the menu's picture of a track (its model; wet: in the rain); a track without one (Vršič, frozen before the models were drawn): its
 // isle seen from above, on the same clear ground

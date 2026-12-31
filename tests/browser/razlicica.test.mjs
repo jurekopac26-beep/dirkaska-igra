@@ -47,9 +47,9 @@ try {
   await page.setViewportSize({ width: 412, height: 915 });
   await save('tdgp-career-free', 1200); await page.reload(); await ready(); o = await see();
   const F = await page.evaluate(() => MENU.PROSTE);
-  T.check('free: the button says so', o.ime === 'FREE' && o.n === '7 tracks', JSON.stringify([o.ime, o.n]));
+  T.check('free: the button says so', o.ime === 'FREE' && o.n === F.length + ' tracks' && F.length === 8, JSON.stringify([o.ime, o.n]));
   T.check('free: the career has only the free tracks and begins with the Start Cup', o.first === 'o-start' && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
-  T.check('free: the menu has every track, all but the seven locked', (await list()).length === all && await page.evaluate(() => { const L = Menu.debug().tracks, z = L.filter(id => MENU.zaklenjena(Core.TRACKS.find(d => d.id === id))); return z.length === L.length - MENU.PROSTE.length && !z.some(id => MENU.PROSTE.includes(id)); }));
+  T.check('free: the menu has every track, all but the free ones locked', (await list()).length === all && await page.evaluate(() => { const L = Menu.debug().tracks, z = L.filter(id => MENU.zaklenjena(Core.TRACKS.find(d => d.id === id))); return z.length === L.length - MENU.PROSTE.length && !z.some(id => MENU.PROSTE.includes(id)); }));
   // a locked track in the menu: its flyover plays (the film goes on), Race!, the pad's start, the quick list and the game's own ways do not race it
   const M = (f, a) => page.evaluate(`(${f})(document.getElementById('menu-host').shadowRoot, ${JSON.stringify(a === undefined ? null : a)})`);
   const cur = () => page.evaluate(() => { const d = Menu.debug(); return d.list[d.trackIdx]; });
