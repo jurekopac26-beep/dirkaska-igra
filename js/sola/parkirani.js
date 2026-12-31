@@ -11,7 +11,7 @@
   'use strict';
   const g = typeof window !== 'undefined' ? window : globalThis, S = g.Sola;
   if (!S || !S.add) return;
-  const MU = 0.75, GR = 9.81, LEAD = 0.12, MARGIN = 0.35, BACK = 3, REST = 1, FAR = 170, NEAR = 55, WHOLE = 3, ID0 = 300;
+  const MU = 0.75, GR = 9.81, LEAD = 0.12, MARGIN = 0.35, BACK = 3, REST = 1, FAR = 170, NEAR = 30, BLIZU = 45, WHOLE = 2, ID0 = 300;
   let race = null, list = [], act = [], hit = [], bits = [], back = [], L = null, root = null, api = null, rs = 1;
   const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };   // (the thrown parts' own numbers: the race's stay as they were)
   const T7 = () => g.SolaTelesa || (S.ctx && S.ctx.parts && S.ctx.parts.telesa);
@@ -98,9 +98,9 @@
 
   /* ---------------- the look ---------------- */
   const glass = (c) => c.winOut.slice();
-  // a plain copy of one car, its knocks pressed in (one draw call)
-  function plain(q) {
-    const VO = g.SolaVozila, m = VO.mreza([{ id: q.m.id, x: 0, z: 0, a: 0, col: q.src.col }], mat()), p = m.geometry.attributes.position, hl = q.m.len / 2, hw = q.m.wid / 2;
+  // a plain copy of one car, its knocks pressed in (one draw call); far: as the lot's own cells from BLIZU on, the coarse one with no shadow
+  function plain(q, far) {
+    const VO = g.SolaVozila, m = VO.mreza([{ id: q.m.id, x: 0, z: 0, a: 0, col: q.src.col }], mat(), far), p = m.geometry.attributes.position, hl = q.m.len / 2, hw = q.m.wid / 2;
     for (const d of q.car.dents) {
       if (d.top) continue; const l = Math.hypot(d.lx / hl, d.lz / hw) || 1, side = Math.abs(d.lx) / hl < Math.abs(d.lz) / hw, R = 0.55 + d.amt, D = Math.min(0.32, d.amt * 0.6), cx = d.lx / l * Math.min(1.1, l), cz = d.lz / l * Math.min(1.1, l);
       for (let i = 0; i < p.count; i++) {
@@ -108,7 +108,7 @@
         if (side) p.setZ(i, z - Math.sign(cz) * D * k); else p.setX(i, x - Math.sign(cx) * D * k);
       }
     }
-    m.castShadow = m.receiveShadow = true; m.name = 'sola-park-zadet'; return m;
+    m.castShadow = !far; m.receiveShadow = true; m.name = 'sola-park-zadet'; return m;
   }
   let mat_ = null; const mat = () => mat_ || (mat_ = g.SolaVozila.mat());
   // the dark patch under a car (as the lot's own, svet-parkirisce.js: that one goes with its place in the merged mesh)
@@ -128,6 +128,7 @@
     let v = null; try { v = R.garageCar(q.m, q.src.col, 0, false); } catch (e) { return false; }
     if (!v || !v.grp) return false;
     v.grp.traverse(o => { if (!o.isMesh) return; o.receiveShadow = true; const G = o.geometry && o.geometry.parameters; if (G && G.width === 0.86 && G.height === 0.86) o.visible = false; });   // (no number on a parked car)
+    for (const w of [].concat(v.wf || [], v.wr || [], v.wm || [])) if (w && w.traverse) w.traverse(o => { o.castShadow = false; });   // (the wheels' shadow falls into the body's own: a pass less of them)
     root.add(v.grp); q.view = v; q.nd = -1; return true;
   }
   const mark = (c) => c.dents.length + c.dmg + c.winOut.reduce((a, b) => a + (+b || 0), 0) + c.lightOut.reduce((a, b) => a + (+b || 0), 0) + Object.keys(c.lost).length * 10;
@@ -145,7 +146,7 @@
       if (!near && q.view) noView(q);
       if (near && !q.view && !made) made = whole(q);   // (one a frame)
       if (q.view) { if (q.nd !== m0 && (q.nd < 0 || now - q.dt > 150)) { dress(q); q.nd = m0; q.dt = now; } if (q.one) { drop(q.one); q.one = null; } }
-      else if (!q.one || q.n1 !== m0) { drop(q.one); q.one = plain(q); q.n1 = m0; root.add(q.one); }
+      else { const far = q.d > BLIZU + (q.f1 ? -3 : 3); if (!q.one || q.n1 !== m0 || q.f1 !== far) { drop(q.one); q.one = plain(q, far); q.n1 = m0; q.f1 = far; root.add(q.one); } }
       if (!q.sh) { q.sh = patch(q); root.add(q.sh); if (P && P.skrij) P.skrij(q.i, true); }
       const vis = q.d < FAR; q.sh.visible = vis; q.sh.position.set(c.x, y + SHY, c.z); q.sh.rotation.y = -c.h;
       const o = q.view ? q.view.grp : q.one; o.visible = vis; o.position.set(c.x, y, c.z); o.rotation.set(0, -c.h, 0);
