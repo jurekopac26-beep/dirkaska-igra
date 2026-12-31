@@ -484,6 +484,8 @@ const Core = (function () {
           for (let i = Math.max(0, Math.ceil(s0 / ds - 1e-9)); i < N; i++) { const f = (i * ds - s0) / 2.5, j = Math.floor(f); if (j > v.length - 2) { if (j === v.length - 1 && f - j < 1e-6) A[i] = v[j] / 10; break; } A[i] = (v[j] + (v[j + 1] - v[j]) * (f - j)) / 10; }
         }
       }
+      // (a run of def.rock with a 4th value 1, Rio do Rastro's rails: a car that came behind it through the open part beside it stays there, Race._offRoad: c.zaO; no such run: null)
+      this.rockO = this.rock && def.rock.some(r => r[3]) ? [-1, 1].map(sd => def.rock.filter(r => r[3] && r[0] === sd).map(r => [this.startS + r[1], this.startS + r[1] + (r[2].length - 1) * 2.5])) : null;
       // the ground beyond the edge where a car goes over (def.floor: Killar, tools/killar-skala.mjs from the terrain the world draws, js/world-killar.js
       // unGround; the user's report of 9. 11. 2026 at ~23.48: the car fell into the slope and was gone): the terrain grid's vertices in the band a falling
       // car can reach, { x0, z0, c: the cell (m), v: rows [j, i0, base, heights] }: the grid's row j from column i0 on, each height over base
@@ -5668,6 +5670,8 @@ const Core = (function () {
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
         // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
         sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
+        if (trk.rockO && c.zaO && !zone && !(q.k >= 0) && q.d * c.q.d > 0) { const k2 = q.d > 0 ? 1 : 0, A = trk.rock[k2], i = Math.min(trk.N - 2, Math.floor(q.s / trk.ds)), a = A[i], b = A[i + 1];   // (its middle behind the rail, come there past the rail's end: held on that side, not put through it onto the road)
+          if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? -e : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
         if (pen <= 0) continue;
         if (canFall && trk.dropAt && !trk.unf && !(q.k >= 0) && trk.dropAt[q.d > 0 ? 1 : 0][q.i] && (q.d > 0 ? q.d > br : q.d < -q.bl)) {   // the edge of a drop: out over it at more than 2.5 m/s, the car goes over (slower, the shoulder's edge holds it)
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
@@ -10302,6 +10306,7 @@ const Core = (function () {
       if (!(q.i >= 0) || q.k >= 0) return;
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
+      if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
       if (Math.abs(q.d) - T.w > T.unf[0]) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
     }

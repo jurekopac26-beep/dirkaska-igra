@@ -44,6 +44,7 @@ const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
   if (w <= T.w + 24.5 || R[k][j] < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);
+for (const r of runs) { const k = r[0] > 0 ? 1 : 0, j = Math.round((r[1] + S0) / STEP); if (r[2].some((_, e) => R[k][j + e] < INF)) r.push(1); }   // (a wall or a rail, no house: a car that came behind it past its end stays there, Track.rockO in js/core.js)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/rastro.js: the rock line differs'); process.exit(ok ? 0 : 1); }
