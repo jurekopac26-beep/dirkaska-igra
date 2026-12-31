@@ -20,6 +20,7 @@ async function screen(name, vp, touch) {
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
   await page.evaluate(async () => { const g = window.__game; g.resume(); for (let i = 0; i < 3; i++) { g.sim(1, true); await new Promise(r => requestAnimationFrame(r)); } await new Promise(r => setTimeout(r, 400)); });
   const L = await page.evaluate(() => {
+    window.__game.hud(0.3);   // (the tower is drawn anew only every 0.25 s: drawn now and read in the same task, from the same order; else a place changed since its last drawing, on a slow machine, fails the row of six)
     const $ = (id) => document.getElementById(id), R = (id) => { const e = $(id); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
     const st = $('tw-strip'), cells = [...st.querySelectorAll('.c')], O = window.__game.race.order, P = window.__game.race.player, pi = O.indexOf(P);
     const fs = (id) => parseFloat(getComputedStyle($(id)).fontSize);
