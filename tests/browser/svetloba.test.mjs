@@ -103,6 +103,7 @@ try {
 
   // 4. quality low (the phone's): the three per-pixel parts are not compiled in (the shader costs what main's does), the light of light()
   // (the ground's, the exposure) works as on the other qualities
+  await page.close();   // (its race would go on being drawn beside the next page's loading: on a slow runner that took over 300 s)
   const L = await openGame(browser, srv.base + '/index.html', { ...SET, detail: 'low' }, { width: 640, height: 300 }, { seed: 11 });
   await L.page.addInitScript(() => { window.__svLow = [0, 0];
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) { const f = C.prototype.shaderSource; C.prototype.shaderSource = function (s, t) { if (t.includes('#define SV_LAM')) window.__svLow[t.indexOf('#define SV_LOW') >= 0 && t.indexOf('#define SV_LOW') < t.indexOf('#define SV_LAM') ? 1 : 0]++; return f.call(this, s, t); }; } });
