@@ -39,8 +39,8 @@ const dAt = (s) => Math.round(s - T.startS);   // (metres after the start line)
   check('surfaces: makadam 5 in the dry; in the rain the puddle 6, the road around it makadam', dry[0] === 5 && dry[1] === 5 && wet[0] === 6 && wet[1] === 5, `dry ${dry}, wet ${wet}`);
 }
 
-// a race in the rain: the puddles only while it steps (the track is shared with a dry race), every car on the wet grip and in a puddle
-// slower still; the puddle a surface of the core's own (not on any other track)
+// a race in the rain: the puddles only while it steps (the track is shared with a dry race), every car on the wet grip, the same in
+// a puddle (it only splashes: pljusk.test.js); the puddle a surface of the core's own (not on any other track)
 {
   const mk = (rain) => new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, rain });
   const dry = mk(0), wet = mk(1);
