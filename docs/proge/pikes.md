@@ -254,6 +254,18 @@ Mere so metri od starta (vzorci od začetka podatkov proge so za 40 m večji):
 
 Slika (prej, potem): [desno pri 520 m, levo pri 4560 m](../slike/pikes-demo-2412/ograje-v-teren-prej-potem.webp).
 
+### Brez nevidne ograje (31. 12. 2026, veja `proge/pikes-ograja-K1713-3112`)
+
+Odločitev uporabnika (pri Isuni): nevidne ograje ne sme biti tam, kjer je v resnici ni; avto, ki zapelje predaleč s ceste, se vrne na progo. Velja za asfalt in makadam. Ta razdelek nadomešča povedi »Ob prepadu stena ostane povsod« in »Stena je ostala, čeprav se teren dviga« zgoraj.
+
+- **Viri**: v OSM ob vsej cesti (60 m levo in desno) ni nobenega `barrier=guard_rail`, `fence` ali `wall`, samo štirje `retaining_wall` ob pregradi in vstopu. Manjkajoč vpis ne dokazuje, da ograje v resnici ni, zato vse narisane ograje ostanejo in so trde.
+- **Odprto** (prej nevidna stena brez ograje, zunaj brežin iz `def.hills`): asfalt 3,12 km levo in 1,72 km desno, skupaj 4,84 km; makadam 2,84 in 1,33 km, skupaj 4,17 km.
+- **Trdo ostane** samo narisano (`def.rock`, zapiše ga `node tools/pikes-ovire.mjs`, `--check` preveri): jeklene ograje, penaste stene in lovilne mreže pred gledalci. Asfalt 1575 m levo in 2392,5 m desno, makadam 1527,5 in 2387,5 m.
+- **Vračanje** (`def.unfenced: [11.5, 0.3, 1, 0.6]`): sredina avta več kot 11,5 m od roba asfalta (zunanji rob najširših odstavnih mest) 0,3 s pomeni vrnitev na cesto na istem mestu, v smeri vožnje, brez škode. Na brežinah še naprej velja mehka meja. Znotraj serpentine se avto vrne takoj, ko bi mu bil drugi krak čez 0,6 m bližji: brez tega bi preskočil do 90 m naprej in 9 m više.
+- **Teren za robom**: pri 11 m od osi je najnižji 0,4 m pod cesto. Dlje od 15 m pade za več kot 3 m samo na 54 m ceste, najbolj desno 164–266 m ob zbiralniku (do 5,9 m). Avto zunaj ceste ostane na višini ceste, zato tam za hip lebdi, levo 2883–2929 m in desno 1925–1969 m pa za hip zaide v brežino. Padcev čez rob ni.
+- **Predmeti ob cesti**: table, količki, skale in gledalci za robom avta ne ustavijo, razen podrtljivih predmetov, ki se podrejo kot prej.
+- **Preverjeno**: `tests/pikes.test.js` zapelje s ceste na vsakih 40 m, levo in desno, pri treh hitrostih in kotih (912 voženj na vsaki cesti).
+
 ### Vrh po OSM (24. 12. 2026)
 
 Samo asfalt (`pikes`); makadam ima vrh v prejšnji postavitvi. Mere so metri od ciljne črte naprej in levo ali desno od smeri ceste na cilju.

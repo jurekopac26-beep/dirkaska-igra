@@ -121,6 +121,10 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Nov krog videza: deset najšib
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Dvanajsti krog videza«). V gneči 22 avtov na NIZKI največ 1002 → 863 tisoč oglišč (meja 900). Videz čaka na potrditev uporabnika.
 
+## Brez nevidne ograje (31. 12. 2026, veja `proge/pikes-ograja-K1713-3112`)
+
+Kot na asfaltu (`docs/proge/pikes.md`, »Brez nevidne ograje«): odprtih 2,84 km levo in 1,33 km desno, avto več kot 11,5 m od roba ceste se vrne na progo. Makadam ima svoj `def.rock` (ograje, penaste stene in mreže stojijo malo drugače: 1527,5 m levo, 2387,5 m desno).
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
