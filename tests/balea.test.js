@@ -236,6 +236,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const rides = []; for (const [a, b] of def.bridges) for (const side of [-1, 1]) for (const dir of [1, -1]) rides.push(Object.assign(behind((a + b) / 2, side, dir, 1.5, 12), { mid: 1 }), behind(dir > 0 ? a - 12 : b + 12, side, dir, 1.5, 12));
   const air = rides.filter(e => e.over > 0.1 || e.up > 1).sort((x, y) => y.up - x.up);
   check('no car hangs in the air behind a bridge\'s railing: over 0.5 m up for 0.1 s at most, never over 1 m; put back on the road, none falls', !air.length && rides.every(e => !e.fall && e.on && (e.put || !e.mid)), `${rides.length} rides, ${air.length} in the air${air.length ? `, the worst at ${air[0].m} m ${air[0].side > 0 ? 'R' : 'L'}: ${air[0].up.toFixed(1)} m up, ${air[0].over.toFixed(1)} s` : ''}`);
+  require('./lib/lebdenje.js').lebdenjeTests({ C, T, def, groundH, check, seeded, DT });   // the same behind the steel rails, bridge or not
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/balea-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the bridges, the buildings and the hill (tools/balea-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

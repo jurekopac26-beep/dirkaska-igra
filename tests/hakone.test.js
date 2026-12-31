@@ -165,6 +165,9 @@ check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 94
   check('what is drawn holds a car: the guard rails, the walls, the banks, the houses', held.every(x => x.wall > 0 && !x.fall && x.past < 1), show(held, 'past'));
   const bri = def.bridges.filter(([a, b]) => b - a > 12).flatMap(([a]) => [go(a + 1, -1), go(a + 1, 1)]);
   check('every longer bridge\'s parapets hold a car on both sides, none goes over the edge', bri.length >= 14 && bri.every(x => !x.fall && x.past < 1), show(bri, 'past'));
+  // behind a parapet or a rail no car hangs in the air over the gorge (def.railDrops)
+  Math.random = seeded(1); const groundH = require('./lib/svet.js').buildWorld(C, 'hakone').out.groundH; Math.random = orig;
+  require('./lib/lebdenje.js').lebdenjeTests({ C, T, def, groundH, check, seeded, DT });
   const t = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, '../tools/hakone-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the drawn rails, bridges, walls, banks and houses (tools/hakone-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }
