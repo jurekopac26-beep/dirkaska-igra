@@ -1,0 +1,185 @@
+{
+ "proga": "tapini",
+ "veliki": [
+  [
+   "t 9.7",
+   59.1,
+   95,
+   70
+  ],
+  [
+   "t 11.2",
+   16.5,
+   84,
+   83
+  ],
+  [
+   "t 11.4",
+   9.5,
+   83,
+   83
+  ],
+  [
+   "t 30.0",
+   40,
+   94,
+   70
+  ]
+ ],
+ "podrobnosti": "low",
+ "avti": 12,
+ "dirka": {
+  "slik": 1278,
+  "povp": {
+   "ms": 23.1,
+   "fizika": 1.6,
+   "risanje": 15.8,
+   "zvok": 1.6
+  },
+  "max": 91.6,
+  "p99": 48.5,
+  "p95": 36.7,
+  "p50": 21.5,
+  "nad33": 106,
+  "nad16": 1089,
+  "nad50": 12,
+  "nad100": 0,
+  "sencila": 1,
+  "teksture": 0,
+  "medpom": 1039,
+  "medpomMB": 10.7,
+  "osveziMB": 1280.4,
+  "gcMs": 154,
+  "major": 2
+ },
+ "uvod": {
+  "slik": 1,
+  "povp": {
+   "ms": 66.7,
+   "fizika": 5.7,
+   "risanje": 33.2,
+   "zvok": 8.7
+  },
+  "max": 66.7,
+  "p99": 66.7,
+  "p95": 66.7,
+  "p50": 66.7,
+  "nad33": 1,
+  "nad16": 1,
+  "nad50": 1,
+  "nad100": 0,
+  "sencila": 0,
+  "teksture": 0,
+  "medpom": 100,
+  "medpomMB": 0.4,
+  "osveziMB": 1,
+  "gcMs": 0,
+  "major": 0
+ },
+ "alokMBs": 12.9,
+ "adapt": [
+  [
+   -1,
+   "1.00/0/lite",
+   67
+  ],
+  [
+   1.1,
+   "1.00/1/lite",
+   33
+  ],
+  [
+   3.1,
+   "1.00/2/lite",
+   28
+  ],
+  [
+   5.1,
+   "0.90/2/lite",
+   53
+  ],
+  [
+   7.1,
+   "0.80/2/lite",
+   47
+  ]
+ ],
+ "novi": [
+  [
+   1,
+   "dirka",
+   0,
+   "ShaderMaterial",
+   ",false,true,false,,false,,false,false,0,true,false,false,false,1,0,0,1,0,1,0,0,true,0,0,false,0,true,false,0,0,false,false,false,false,3000,2,function(){}|svLow"
+  ]
+ ],
+ "dez": 1,
+ "najdaljse": [
+  "t 9.7 91.6 ms: fizika 61.3 (6), risanje 27.4, zvok 0.3, ostalo 2.6, GC 59.1M",
+  "t 0.1 80 ms: fizika 3.6 (6), risanje 64.7, zvok 5.4, ostalo 6.3, GC 0",
+  "t 9.6 75.7 ms: fizika 6.4 (4), risanje 57.3, zvok 2.5, ostalo 9.5, GC 0",
+  "t 11.4 70.1 ms: fizika 1.1 (4), risanje 60.6, zvok 0.3, ostalo 8.1, GC 9.5M",
+  "t 0.6 63.5 ms: fizika 0.2 (3), risanje 27.9, zvok 30.9, ostalo 4.5, GC 0, medpomnilniki 21 (0.3, 191 kB)",
+  "t 2.8 56.7 ms: fizika 2.2 (3), risanje 14.9, zvok 2.2, ostalo 37.4, GC 0",
+  "t 8.7 56.7 ms: fizika 13.6 (4), risanje 19.8, zvok 1.5, ostalo 21.8, GC 8.7",
+  "t 0.0 55.7 ms: fizika 6.1 (8), risanje 38.5, zvok 6.6, ostalo 4.5, GC 0, senčila 1 (5.4), medpomnilniki 18 (0.1, 141 kB)",
+  "t 10.3 54.3 ms: fizika 2.7 (3), risanje 38.7, zvok 4.3, ostalo 8.6, GC 0",
+  "t 5.1 52.6 ms: fizika 1.2 (2), risanje 14, zvok 2.1, ostalo 35.3, GC 0",
+  "t 4.2 50.7 ms: fizika 1 (3), risanje 23, zvok 8, ostalo 18.7, GC 0",
+  "t 8.4 50.3 ms: fizika 4.2 (4), risanje 24.9, zvok 1.3, ostalo 19.9, GC 0, medpomnilniki 1 (0.1, 0 kB)",
+  "t 16.5 48.5 ms: fizika 5.5 (4), risanje 26.7, zvok 1.4, ostalo 14.9, GC 0",
+  "t 16.6 48.5 ms: fizika 6.3 (5), risanje 32.7, zvok 0.3, ostalo 9.2, GC 0",
+  "t 7.1 46.5 ms: fizika 6 (3), risanje 15.6, zvok 1.7, ostalo 23.2, GC 0",
+  "t 24.1 46.1 ms: fizika 6.2 (3), risanje 35.3, zvok 1.1, ostalo 3.5, GC 0",
+  "t 10.0 44.9 ms: fizika 2 (4), risanje 25.1, zvok 2, ostalo 15.8, GC 0, medpomnilniki 1 (0, 3 kB)",
+  "t 5.6 44.7 ms: fizika 0.8 (2), risanje 18.4, zvok 2.8, ostalo 22.7, GC 0",
+  "t 13.2 43.7 ms: fizika 1 (3), risanje 18.1, zvok 1, ostalo 23.6, GC 0",
+  "t 13.4 43.6 ms: fizika 2.2 (4), risanje 32.4, zvok 1.9, ostalo 7.1, GC 0",
+  "t 15.8 43.6 ms: fizika 2.5 (3), risanje 31.2, zvok 0.7, ostalo 9.2, GC 0",
+  "t 28.6 42.3 ms: fizika 13.1 (3), risanje 20.2, zvok 0.5, ostalo 8.5, GC 0",
+  "t 8.3 41.8 ms: fizika 5 (3), risanje 29.6, zvok 1.3, ostalo 5.9, GC 0",
+  "t 11.2 41.8 ms: fizika 4.5 (5), risanje 25.8, zvok 0.3, ostalo 11.2, GC 0",
+  "t 16.2 41.4 ms: fizika 3.4 (4), risanje 30.6, zvok 1.2, ostalo 6.2, GC 0",
+  "t 0.1 41.3 ms: fizika 10.6 (8), risanje 17.4, zvok 4.2, ostalo 9.1, GC 6.2",
+  "t 14.3 41.2 ms: fizika 6 (5), risanje 26.3, zvok 1, ostalo 7.9, GC 0",
+  "t 13.3 41.1 ms: fizika 4 (5), risanje 19.2, zvok 4.8, ostalo 13.1, GC 0",
+  "t 17.1 41.1 ms: fizika 5.1 (4), risanje 24.5, zvok 2.4, ostalo 9.1, GC 0",
+  "t 9.9 40.9 ms: fizika 7 (4), risanje 25, zvok 1.1, ostalo 7.8, GC 0"
+ ],
+ "uvodNaj": [
+  "intro 66.7 ms: fizika 5.7 (8), risanje 33.2, zvok 8.7, ostalo 19.1, GC 0, medpomnilniki 100 (1.3, 450 kB)"
+ ],
+ "napake": [],
+ "odseki": [
+  [
+   0,
+   26,
+   1.6
+  ],
+  [
+   5,
+   24.8,
+   2.3
+  ],
+  [
+   10,
+   28.8,
+   2
+  ],
+  [
+   15,
+   24,
+   1.7
+  ],
+  [
+   20,
+   19.3,
+   1.2
+  ],
+  [
+   25,
+   18.4,
+   1.1
+  ]
+ ]
+}

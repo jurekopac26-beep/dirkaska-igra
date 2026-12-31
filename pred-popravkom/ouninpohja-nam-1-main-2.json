@@ -1,0 +1,155 @@
+{
+ "proga": "ouninpohja",
+ "veliki": [
+  [
+   "t 5.3",
+   6.4,
+   84,
+   83
+  ],
+  [
+   "t 5.6",
+   14.6,
+   83,
+   83
+  ]
+ ],
+ "podrobnosti": "high",
+ "avti": 12,
+ "dirka": {
+  "slik": 1796,
+  "povp": {
+   "ms": 9,
+   "fizika": 0.3,
+   "risanje": 7.6,
+   "zvok": 0.3
+  },
+  "max": 24.2,
+  "p99": 18,
+  "p95": 13.8,
+  "p50": 8.3,
+  "nad33": 0,
+  "nad16": 30,
+  "nad50": 0,
+  "nad100": 0,
+  "sencila": 0,
+  "teksture": 0,
+  "medpom": 2041,
+  "medpomMB": 10,
+  "osveziMB": 1808,
+  "gcMs": 38,
+  "major": 0
+ },
+ "uvod": {
+  "slik": 1,
+  "povp": {
+   "ms": 22.2,
+   "fizika": 1.4,
+   "risanje": 15.3,
+   "zvok": 2
+  },
+  "max": 22.2,
+  "p99": 22.2,
+  "p95": 22.2,
+  "p50": 22.2,
+  "nad33": 0,
+  "nad16": 1,
+  "nad50": 0,
+  "nad100": 0,
+  "sencila": 0,
+  "teksture": 0,
+  "medpom": 95,
+  "medpomMB": 0.7,
+  "osveziMB": 1,
+  "gcMs": 0,
+  "major": 0
+ },
+ "alokMBs": 31.5,
+ "adapt": [
+  [
+   -1,
+   "1.00/0/polne",
+   22
+  ],
+  [
+   1.2,
+   "1.00/1/polne",
+   11
+  ],
+  [
+   7.2,
+   "1.00/0/polne",
+   8
+  ]
+ ],
+ "novi": [],
+ "dez": 1,
+ "najdaljse": [
+  "t 0.2 24.2 ms: fizika 0.5 (2), risanje 21.2, zvok 1.9, ostalo 0.6, GC 0, medpomnilniki 38 (0.1, 224 kB)",
+  "t 3.6 22.4 ms: fizika 0.6 (2), risanje 19.6, zvok 0.1, ostalo 2.1, GC 0",
+  "t 5.4 21.9 ms: fizika 0.3 (2), risanje 16, zvok 0.2, ostalo 5.4, GC 0",
+  "t 0.1 21.9 ms: fizika 0.5 (2), risanje 19.2, zvok 1.7, ostalo 0.5, GC 0",
+  "t 0.0 21.5 ms: fizika 1.2 (2), risanje 17.5, zvok 2.1, ostalo 0.7, GC 4.7",
+  "t 0.4 21.3 ms: fizika 0.3 (2), risanje 17.3, zvok 2.1, ostalo 1.6, GC 0, medpomnilniki 84 (0.2, 104 kB)",
+  "t 5.6 21.3 ms: fizika 0.3 (2), risanje 17.2, zvok 0.3, ostalo 3.5, GC 0",
+  "t 3.9 20.3 ms: fizika 0.5 (2), risanje 14.7, zvok 0.3, ostalo 4.8, GC 0",
+  "t 0.1 19.3 ms: fizika 0.8 (3), risanje 15.7, zvok 2.1, ostalo 0.7, GC 0",
+  "t 27.6 19.2 ms: fizika 0.2 (2), risanje 15.3, zvok 0.3, ostalo 3.4, GC 0",
+  "t 0.9 18.9 ms: fizika 0.4 (2), risanje 16.2, zvok 1.8, ostalo 0.5, GC 0",
+  "t 23.0 18.8 ms: fizika 0.4 (2), risanje 11.7, zvok 0.5, ostalo 6.2, GC 0",
+  "t 0.3 18.7 ms: fizika 0.5 (2), risanje 15.3, zvok 2.7, ostalo 0.2, GC 0, medpomnilniki 68 (0.2, 118 kB)",
+  "t 0.5 18.7 ms: fizika 3.9 (2), risanje 12.2, zvok 2, ostalo 0.6, GC 1.3, medpomnilniki 52 (0.2, 180 kB)",
+  "t 5.4 18.6 ms: fizika 3 (2), risanje 14.5, zvok 0.2, ostalo 0.9, GC 0",
+  "t 26.5 18.1 ms: fizika 0.3 (2), risanje 16.3, zvok 0.4, ostalo 1.1, GC 0",
+  "t 10.3 18 ms: fizika 0.2 (2), risanje 10.5, zvok 6.4, ostalo 0.9, GC 0",
+  "t 28.6 18 ms: fizika 0.2 (2), risanje 12.7, zvok 0.2, ostalo 4.9, GC 0, medpomnilniki 8 (0.1, 127 kB)",
+  "t 0.4 17.7 ms: fizika 0.4 (2), risanje 15, zvok 2, ostalo 0.3, GC 0, medpomnilniki 87 (0.3, 184 kB)",
+  "t 0.9 17.7 ms: fizika 3.7 (2), risanje 11.8, zvok 1.7, ostalo 0.5, GC 0",
+  "t 5.6 17.7 ms: fizika 0.4 (2), risanje 16.4, zvok 0.3, ostalo 0.6, GC 0, medpomnilniki 4 (0, 2 kB)",
+  "t 0.0 17.6 ms: fizika 1.2 (2), risanje 13.9, zvok 1.8, ostalo 0.7, GC 0, medpomnilniki 5 (0, 16 kB)",
+  "t 24.4 17.6 ms: fizika 0.8 (2), risanje 14.6, zvok 0.3, ostalo 1.9, GC 0",
+  "t 0.2 17.4 ms: fizika 0.6 (2), risanje 12.2, zvok 4.3, ostalo 0.3, GC 0, medpomnilniki 4 (0, 218 kB)",
+  "t 0.2 17.3 ms: fizika 0.6 (2), risanje 13.5, zvok 2.8, ostalo 0.4, GC 0, medpomnilniki 13 (0.2, 245 kB)",
+  "t 8.2 17.2 ms: fizika 0.7 (2), risanje 15.5, zvok 0.3, ostalo 0.7, GC 0",
+  "t 18.1 17.2 ms: fizika 0.7 (2), risanje 12.4, zvok 0.2, ostalo 3.9, GC 0",
+  "t 0.7 17.1 ms: fizika 0.4 (2), risanje 14.3, zvok 1.8, ostalo 0.6, GC 1",
+  "t 1.6 17.1 ms: fizika 0.3 (2), risanje 16, zvok 0.4, ostalo 0.4, GC 0",
+  "t 0.1 16.9 ms: fizika 0.6 (2), risanje 14.2, zvok 1.8, ostalo 0.3, GC 0"
+ ],
+ "uvodNaj": [
+  "intro 22.2 ms: fizika 1.4 (8), risanje 15.3, zvok 2, ostalo 3.5, GC 0, medpomnilniki 95 (0.3, 704 kB)"
+ ],
+ "napake": [],
+ "odseki": [
+  [
+   0,
+   10.3,
+   0.4
+  ],
+  [
+   5,
+   9.2,
+   0.3
+  ],
+  [
+   10,
+   8.1,
+   0.3
+  ],
+  [
+   15,
+   8.8,
+   0.3
+  ],
+  [
+   20,
+   8.7,
+   0.3
+  ],
+  [
+   25,
+   8.8,
+   0.3
+  ]
+ ]
+}

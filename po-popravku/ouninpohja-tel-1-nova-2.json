@@ -1,0 +1,173 @@
+{
+ "proga": "ouninpohja",
+ "veliki": [
+  [
+   "t 12.6",
+   18.4,
+   84,
+   83
+  ],
+  [
+   "t 12.9",
+   8.4,
+   83,
+   83
+  ]
+ ],
+ "podrobnosti": "low",
+ "avti": 12,
+ "dirka": {
+  "slik": 781,
+  "povp": {
+   "ms": 38.4,
+   "fizika": 2.3,
+   "risanje": 29.4,
+   "zvok": 1.9
+  },
+  "max": 78.9,
+  "p99": 64,
+  "p95": 53.2,
+  "p50": 37.2,
+  "nad33": 560,
+  "nad16": 781,
+  "nad50": 64,
+  "nad100": 0,
+  "sencila": 1,
+  "teksture": 0,
+  "medpom": 1372,
+  "medpomMB": 10.4,
+  "osveziMB": 795.1,
+  "gcMs": 113,
+  "major": 1
+ },
+ "uvod": {
+  "slik": 1,
+  "povp": {
+   "ms": 87.1,
+   "fizika": 4.4,
+   "risanje": 55.8,
+   "zvok": 3.4
+  },
+  "max": 87.1,
+  "p99": 87.1,
+  "p95": 87.1,
+  "p50": 87.1,
+  "nad33": 1,
+  "nad16": 1,
+  "nad50": 1,
+  "nad100": 0,
+  "sencila": 0,
+  "teksture": 0,
+  "medpom": 91,
+  "medpomMB": 0.6,
+  "osveziMB": 1,
+  "gcMs": 0,
+  "major": 0
+ },
+ "alokMBs": 19.1,
+ "adapt": [
+  [
+   -1,
+   "1.00/0/lite",
+   87
+  ],
+  [
+   0.9,
+   "1.00/1/lite",
+   64
+  ],
+  [
+   3,
+   "1.00/2/lite",
+   79
+  ],
+  [
+   5,
+   "0.90/2/lite",
+   58
+  ],
+  [
+   7,
+   "0.80/2/lite",
+   59
+  ]
+ ],
+ "novi": [
+  [
+   1,
+   "dirka",
+   0,
+   "ShaderMaterial",
+   ",false,true,false,,false,,false,false,0,true,false,false,false,1,0,0,1,0,1,0,0,true,0,0,false,0,true,false,0,0,false,false,false,false,3000,2,function(){}|svLow"
+  ]
+ ],
+ "dez": 1,
+ "najdaljse": [
+  "t 3.0 78.9 ms: fizika 14.3 (7), risanje 46.6, zvok 3.5, ostalo 14.5, GC 0",
+  "t 0.0 78.4 ms: fizika 7.9 (8), risanje 61.6, zvok 4.2, ostalo 4.7, GC 0, senčila 1 (10.8), medpomnilniki 14 (1.7, 141 kB)",
+  "t 2.5 66.3 ms: fizika 8.8 (7), risanje 45.8, zvok 5.1, ostalo 6.6, GC 0",
+  "t 25.0 64.9 ms: fizika 5 (6), risanje 45.3, zvok 2.7, ostalo 11.9, GC 0",
+  "t 13.3 64.7 ms: fizika 4.5 (5), risanje 50.3, zvok 2.5, ostalo 7.4, GC 0",
+  "t 21.4 64.6 ms: fizika 3.3 (4), risanje 50.2, zvok 3, ostalo 8.1, GC 0",
+  "t 2.9 64.2 ms: fizika 9.3 (6), risanje 33, zvok 1.7, ostalo 20.2, GC 0",
+  "t 8.5 64 ms: fizika 6.5 (4), risanje 42.7, zvok 4.9, ostalo 9.9, GC 0",
+  "t 5.4 63.6 ms: fizika 1.5 (5), risanje 49.2, zvok 6.9, ostalo 6, GC 0, medpomnilniki 7 (0.2, 237 kB)",
+  "t 0.9 63.5 ms: fizika 7.4 (6), risanje 45, zvok 3.8, ostalo 7.3, GC 0, medpomnilniki 31 (0.5, 33 kB)",
+  "t 1.0 63.2 ms: fizika 4.3 (8), risanje 43.4, zvok 10.6, ostalo 4.9, GC 9.3, medpomnilniki 33 (0.3, 42 kB)",
+  "t 4.9 63 ms: fizika 0.4 (6), risanje 47.5, zvok 4.9, ostalo 10.2, GC 0",
+  "t 0.1 62.7 ms: fizika 9.3 (8), risanje 40.1, zvok 7.3, ostalo 6, GC 0",
+  "t 5.7 62.3 ms: fizika 3.2 (7), risanje 42.4, zvok 4.4, ostalo 12.3, GC 0",
+  "t 24.0 61 ms: fizika 5.9 (5), risanje 48, zvok 1.1, ostalo 6, GC 0",
+  "t 12.9 60.1 ms: fizika 0.4 (4), risanje 51.8, zvok 1.1, ostalo 6.8, GC 0",
+  "t 11.7 59.7 ms: fizika 2.8 (5), risanje 48.4, zvok 0.2, ostalo 8.3, GC 0",
+  "t 0.1 59.6 ms: fizika 3.6 (7), risanje 46.3, zvok 3, ostalo 6.7, GC 6.7",
+  "t 5.6 59.2 ms: fizika 2.5 (5), risanje 47.9, zvok 4.7, ostalo 4.1, GC 0",
+  "t 9.8 59.1 ms: fizika 3.2 (4), risanje 39.2, zvok 1, ostalo 15.7, GC 0",
+  "t 3.0 59 ms: fizika 13.1 (8), risanje 38.4, zvok 3.2, ostalo 4.3, GC 0",
+  "t 7.0 58.8 ms: fizika 2.6 (4), risanje 27.6, zvok 2.6, ostalo 26, GC 0",
+  "t 5.0 58.4 ms: fizika 0.6 (8), risanje 26.6, zvok 3.8, ostalo 27.4, GC 0",
+  "t 0.8 58.3 ms: fizika 12.6 (7), risanje 38.4, zvok 2.5, ostalo 4.8, GC 0, medpomnilniki 2 (1, 281 kB)",
+  "t 1.7 57.7 ms: fizika 2.5 (5), risanje 40.6, zvok 5.2, ostalo 9.4, GC 0",
+  "t 25.9 56.8 ms: fizika 0.7 (6), risanje 37.7, zvok 2.2, ostalo 16.2, GC 0",
+  "t 3.5 56.7 ms: fizika 3.6 (5), risanje 38.7, zvok 4.4, ostalo 10, GC 0",
+  "t 2.7 56.6 ms: fizika 7.8 (5), risanje 37.6, zvok 5.3, ostalo 5.9, GC 0",
+  "t 9.5 56.6 ms: fizika 2.7 (5), risanje 46.1, zvok 3.8, ostalo 4, GC 0, medpomnilniki 21 (1.3, 65 kB)",
+  "t 19.7 56 ms: fizika 4.6 (5), risanje 37.6, zvok 1.7, ostalo 12.1, GC 0"
+ ],
+ "uvodNaj": [
+  "intro 87.1 ms: fizika 4.4 (8), risanje 55.8, zvok 3.4, ostalo 23.5, GC 0, medpomnilniki 91 (1.1, 623 kB)"
+ ],
+ "napake": [],
+ "odseki": [
+  [
+   0,
+   45.4,
+   3.4
+  ],
+  [
+   5,
+   39.3,
+   2.3
+  ],
+  [
+   10,
+   37.8,
+   2.2
+  ],
+  [
+   15,
+   35.6,
+   2.1
+  ],
+  [
+   20,
+   37.9,
+   2.3
+  ],
+  [
+   25,
+   35.4,
+   1.8
+  ]
+ ]
+}
