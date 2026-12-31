@@ -203,6 +203,10 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
   const at = [[2700, -1], [3300, -1], [3900, -1], [1030, 1], [1250, 1], [1850, 1], [4450, 1], [4800, 1], [1100, -1], [1150, -1], [2280, -1], [250, 1], [320, 1], [2680, 1], [3130, 1], [2470, 1]];
   const held = at.flatMap(([m, sd]) => [[18, 0.35], [35, 0.35], [18, 0.8]].map(([v, a]) => go(m, sd, v, a))), through = held.filter(x => x.wall && x.past > 0.95);
   check('what is drawn holds a car: the guard rails, the faces of the cuts, the houses', !through.length && at.every((_, k) => held.slice(k * 3, k * 3 + 3).some(x => x.wall > 0)), at.map((_, k) => held.slice(k * 3, k * 3 + 3)).map(a => `${nm(a[0])} ${a.map(x => x.wall ? x.past.toFixed(1) : '-').join('/')}`).join(', '));
+  // the left rail into the hairpin at 4330 m ends before its line folds back inside the bend: no hook there that catches a car (K1764)
+  const iE = T.idx(T.startS + 4300); let fold = 0, end = iE; for (; T.ogl[end + 1] === 0; end++) { const L = (i) => [T.px[i] - T.nx[i] * T.bl[i], T.pz[i] - T.nz[i] * T.bl[i]], a = L(end), b = L(end + 1); if ((b[0] - a[0]) * T.tx[end] + (b[1] - a[1]) * T.tz[end] <= 0) fold++; }
+  const hook = [4285, 4290, 4295, 4300, 4305, 4310].flatMap(m => [[8, 0.1], [14, 0.1], [14, 0.35], [20, 0.35], [28, 0.35], [20, 0.7]].map(([v, a]) => go(m, -1, v, a))), caught = hook.filter(x => x.past > 0.95);
+  check('the rail into the hairpin at 4330 m ends without a hook: its line never turns back, no car behind it, the cars held up to its end', !fold && !caught.length && T.ogl[iE] === 0 && end * T.ds - T.startS > 4315 && hook.filter(x => x.wall).length >= 30, `to ${(end * T.ds - T.startS).toFixed(0)} m, ${fold} samples turned back, ${hook.filter(x => x.wall).length} of ${hook.length} held${caught.map(x => `, ${nm(x)} ${x.past.toFixed(1)} m behind`).join('')}`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/kanaba-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows what is drawn (tools/kanaba-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

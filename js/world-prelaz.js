@@ -104,7 +104,7 @@
       cars: [[0.9, 0.9, 0.88], [0.86, 0.86, 0.84], [0.16, 0.3, 0.62], [0.62, 0.5, 0.32], [0.55, 0.56, 0.58], [0.66, 0.16, 0.14]],   // (no black or very dark car: CLAUDE.md)
       roofs: [[0.62, 0.63, 0.64], [0.5, 0.3, 0.22], [0.55, 0.56, 0.58], [0.42, 0.24, 0.18]],
       sheep: 1, portal: 0, far: { lo: [0.3, 0.42, 0.2], hi: [0.3, 0.36, 0.22], dw: [0.22, 0.3, 0.14], snow: 9000 },
-      bkRun: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45, bkMore: [[4255, 4345, 0.3]], railMore: [[4300, 4336, -1]],   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
+      bkRun: 14, bkJoin: 12, mouthLap: 0.6, cragK: 0.45, bkMore: [[4255, 4345, 0.3]], railMore: [[4300, 4322, -1]], railLess: [[4325, 4345, -1]],   // (m: the walls between the legs run out into the slope, two less than 12 m apart are one; the few crags small and sunk into it)
     },
     // Sogeri (the Owen Stanley foothills above Port Moresby, Papua New Guinea): the Sogeri road up the Laloki gorge to the plateau, the slopes
     // under tall dry grass (kunai) with pale eucalypts, a dense tropical forest of broadleaves (L.trop) in the gully of the river, grey-brown
@@ -742,6 +742,7 @@
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < (L.hills ? 14 : 12)) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
         const nearV = (i) => { const o = side * (bar[i] + 0.12), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o; for (const p of pulls) if (p.view && Math.hypot(x - p.x, z - p.z) < p.r - 0.3) return true; return false; };
+        if (L.railLess) for (const [a, b, sd] of L.railLess) if (sd === side) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) nd[i] = 0;   // (L.railLess, Kanaba's: [from, to (m of the race), side]: no rail there, where the barrier's line folds back inside a hairpin and the rail's end made a hook that caught a car)
         for (let i = 0; i < N; i++) if (noRail[side > 0 ? 1 : 0][i] || (L.view && nearV(i))) nd[i] = 0;   // (L.view: the viewpoints' plots open to the road, their gaps not closed)
       }
       return need; };
