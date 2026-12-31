@@ -12,6 +12,8 @@
 
   const ZAMRZNJENE = ['suzuka', 'irohazaka'];   // (frozen before they have the flag: CLAUDE.md, »Testne proge«)
   const prava = (def) => !!def && !def.test && !def.pending && ZAMRZNJENE.indexOf(def.id) < 0;
+  // nova oblika rastja (js/world-vrste.js, js/world-podrast.js): prava proga, ki je ni na seznamu `staro` v js/data/vrste.js
+  const nova = (def) => prava(def) && typeof VRSTE_DATA !== 'undefined' && !(VRSTE_DATA.staro && VRSTE_DATA.staro[def.id]);
 
   /* The kits by climate (Köppen–Geiger; Beck et al. 2018, CC BY 4.0): which kinds of tree a track of that climate has, as the shapes the
      builders already draw (the soft look A: a spruce of tiers, a pine with a flat crown, a broadleaf of puffs, a birch). Their shares and
@@ -164,5 +166,5 @@
     return [c[0] + (g[0] - c[0]) * k * w, c[1] + (g[1] - c[1]) * k * w, c[2] + (g[2] - c[2]) * k * w];
   }
 
-  World.rastje = { prava, aktivna, PODNEBJA, MERITVE, MOC, mnozilnik, barvaDreves, barvaTrave, barve, tla, listje, trave, svetloba, look, prehod };
+  World.rastje = { prava, nova, aktivna, PODNEBJA, MERITVE, MOC, mnozilnik, barvaDreves, barvaTrave, barve, tla, listje, trave, svetloba, look, prehod };
 })();

@@ -11,7 +11,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
-  const CH_LO = new WeakMap(), CH_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...CH_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 48)
+  const CH_LO = new WeakMap(), CH_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...CH_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
   const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, ico, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); PP = shapes = shapesOf = null; });   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)

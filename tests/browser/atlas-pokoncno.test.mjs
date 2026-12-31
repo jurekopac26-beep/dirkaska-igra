@@ -17,7 +17,7 @@ try {
     await page.reload(); await ready();
   };
   const map = async () => {
-    await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]', { timeout: 120000 });
+    await page.click('[data-act="career"] >> visible=true');
     await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas.root().querySelector('.atl-cap'), null, { timeout: 30000 }); await page.waitForTimeout(700);
   };
   const next = () => page.evaluate(() => [...MenuAtlas.root().querySelectorAll('.atl-cap.nx')].map(e => e.dataset.cap).join());
@@ -53,7 +53,9 @@ try {
   T.check('NEXT after SCHOOL stage 2: OPEN ROADS', await next() === 'openroads', await next());
 
   await page.setViewportSize({ width: 844, height: 390 }); await page.reload(); await ready();
-  await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(300); await page.click('[data-act="kkrog"] >> visible=true'); await page.waitForTimeout(600);
+  await page.click('[data-act="career"] >> visible=true'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen() && MenuAtlas.root().querySelector('[data-cap="circuit"]'), null, { timeout: 30000 });
+  await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click());   // (CAREER opens the map: CIRCUIT there)
+  await page.waitForTimeout(600);
   await page.evaluate(() => { const rt = document.getElementById('menu-host').shadowRoot, b = document.createElement('button'); b.dataset.act = 'kkev:k-asia'; rt.getElementById('mn').appendChild(b); b.click(); b.remove(); });
   await page.waitForTimeout(600);
   const ev = await page.evaluate(() => { const rt = document.getElementById('menu-host').shadowRoot, R = (e) => { const r = e.getBoundingClientRect(); return { a: e.dataset.act, l: r.left, t: r.top, r: r.right, b: r.bottom }; };

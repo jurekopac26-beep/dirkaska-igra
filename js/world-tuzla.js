@@ -168,7 +168,7 @@
   function tzSence(out) {   // (World hands the list of the stand-ins out only after this builder, finish() in js/world.js: ours are added the moment it does)
     Object.defineProperty(out, 'shadowLo', TZ_SENCE);
   }
-  const TZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 48)
+  const TZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 50)
     set(L) { Object.defineProperty(this, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) tzSenceV(this.root, L); } };
   function tzSenceV(root, L) {
     const has = new Set(L.map(e => e[1])), at = new Map(tzBliz.map((e) => [e[0].attributes.position, e])), all = []; tzBliz.length = 0; const T = tzPot || API.T; tzPot = null;

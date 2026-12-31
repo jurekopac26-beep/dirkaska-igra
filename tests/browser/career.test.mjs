@@ -1,11 +1,11 @@
-// The career (Kariera) through the menus: started from the title screen (10 000 EUR, the LEV S in the garage, the money on the
-// title button); the car screen (a car in the garage, a car with its price and "Kupi", too little money); upgrades bought (their
-// prices, the money taken, bought parts cannot be sold); a race on autopilot pays the prize (the place, the distance, the difficulty,
-// the fastest lap) on the results screen; a car bought with the money; a car not bought cannot race; the career off: the free game
-// again (every car, its own free upgrades), on again: the money and the garage kept; a career saved with the retired model at index 5
-// in its garage loads with the LEV S in its place (once, with its upgrades; both owned: the better level of each part), the garage
-// listing the LEV S once and never the retired model; the path of 1.0 (Kariera.pot): its view, a locked cup refused, a cup's last round
-// driven from the bridge (its place, its reward).
+// The career (Kariera) through the menus: started from the menu's new-career window (the bridge; the window itself: kariera-takoj.test.mjs) with 10 000 coins
+// and the LEV S in the garage; the car screen (a car in the garage, a car with its price and "Kupi", too little money); upgrades bought (their
+// prices, the money taken, bought parts cannot be sold); a Single race on autopilot pays
+// nothing and changes nothing in the career; a car bought with the money; a car not bought: free in Single race, with its price where a championship's car is picked; the career off: the free game
+// again (every car, its own free upgrades), started again from the menu: the money and the garage kept; a career saved with the retired model at index 5
+// in its garage loads with the LEV S in its place (once, with its upgrades; both owned: the better level of each part),
+// the LEV S once and never the retired model; the path of 1.0 (Kariera.pot): its view, a locked cup refused, a cup's last round
+// driven from the bridge (its place, its reward, the race's prize).
 //   node tests/browser/career.test.mjs
 import { serve, launch, openGame, startTrack, driveToResults, checker, PROGA } from './lib.mjs';
 
@@ -19,35 +19,32 @@ try {
   const cr = () => page.evaluate(() => { const c = window.__game.career; return c && { on: c.on, money: c.money, cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), races: c.races, wins: c.wins }; });
   const carIdx = (id) => page.evaluate((id) => Core.MODELS.findIndex(m => m.id === id), id);
 
-  // 1. the title screen, the career screen, the start
-  const b0 = await txt('btn-career');
-  await act('to-career'); await page.waitForTimeout(200);
-  const scr0 = await page.evaluate(() => ({ screen: window.__game.screen, toggle: document.getElementById('career-toggle').textContent, reset: document.getElementById('career-reset').classList.contains('off'), cars: document.querySelectorAll('#career-garage .gcar').length }));
-  await act('career-toggle'); await page.waitForTimeout(200);
-  const c1 = await cr(), scr1 = await page.evaluate(() => ({ toggle: document.getElementById('career-toggle').textContent, money: document.getElementById('career-money').textContent, own: [...document.querySelectorAll('#career-garage .gcar.own b')].map(b => b.textContent), car: window.__game.S.car }));
-  T.check('career: started from its screen with 10.000 coins and the LEV S (the car chosen), the title button shows the money',
-    b0 === 'Kariera' && scr0.screen === 'career' && scr0.toggle === 'Začni kariero' && scr0.reset && scr0.cars >= 6 && c1.on && c1.money === 10000 && c1.cars.join() === 'levs' && scr1.own.join() === 'LEV S' && scr1.money === '10.000 🪙' && scr1.toggle === 'Izklopi kariero' && scr1.car === await carIdx('levs'),
-    JSON.stringify({ b0, scr0, c1, scr1 }));
-  await act('to-title'); await page.waitForTimeout(200);
-  const b1 = await txt('btn-career');
-  T.check('the title button: "Kariera · 10.000 🪙"', b1 === 'Kariera · 10.000 🪙', b1);
+  // 1. the start, as the menu's window does it
+  const st0 = await page.evaluate(() => window.__game.karieraStanje());
+  const on1 = await page.evaluate(() => window.__game.karieraZacni(1)); await page.waitForTimeout(200);
+  const c1 = await cr(), s1 = await page.evaluate(() => ({ car: window.__game.S.car, state: window.__game.karieraStanje() }));
+  T.check('career: a new one asked for, started with 10.000 coins and the LEV S (the car chosen), then an open one',
+    st0 === 'nova' && on1 === true && c1.on && c1.money === 10000 && c1.cars.join() === 'levs' && s1.car === await carIdx('levs') && s1.state === 'odprta', JSON.stringify({ st0, on1, c1, s1 }));
 
-  // 2. the car screen: the car in the garage; another one with its price, too little money
+  // 2. the car screen: the car in the garage; another one free in Single race (30. 12. 2026), too little money to buy it
   await act('to-car'); await page.waitForTimeout(300);
   const car = () => page.evaluate(() => ({ name: document.getElementById('car-name').textContent, price: document.getElementById('car-price').textContent, cls: document.getElementById('car-price').className, next: document.getElementById('car-next').textContent, act: document.getElementById('car-next').dataset.act, poor: document.getElementById('car-next').classList.contains('poor'), upg: !document.getElementById('btn-upg').classList.contains('off') }));
   const k0 = await car();
-  T.check('car screen: the LEV S in the garage, "Naprej"', k0.name === 'LEV S' && /^V tvoji garaži · imaš 10\.000/.test(k0.price) && k0.act === 'to-track' && k0.next === 'Naprej' && k0.upg, JSON.stringify(k0));
+  T.check('Single race\'s car screen: the LEV S, no price, "Naprej", its upgrades', k0.name === 'LEV S' && k0.price === '' && k0.act === 'to-track' && k0.next === 'Naprej' && k0.upg, JSON.stringify(k0));
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'kaze') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } });
   const k1 = await car();
   await act('car-buy'); await page.waitForTimeout(150);
   const t1 = await txt('toast'), c2 = await cr();
-  T.check('another car: its price and "Kupi · 62.000 🪙" (too little money: greyed, a message, nothing bought), no upgrades', k1.name === 'KAZE RS' && /^Cena 62\.000 🪙 · imaš 10\.000/.test(k1.price) && k1.act === 'car-buy' && k1.next === 'Kupi · 62.000 🪙' && k1.poor && !k1.upg && /Premalo denarja/.test(t1) && c2.cars.join() === 'levs' && c2.money === 10000,
-    JSON.stringify({ k1, t1 }));
-  const blocked = await page.evaluate(async () => { const g = window.__game; g.onAction('to-track'); await new Promise(r => setTimeout(r, 200)); g.onAction('start'); await new Promise(r => setTimeout(r, 300)); return { race: !!(g.race && g.phase !== 'none' && g.race.player && g.race.player.m.id === 'kaze'), toast: document.getElementById('toast').textContent }; });
-  T.check('a car not bought cannot race', !blocked.race && /Ta avto še ni tvoj/.test(blocked.toast), JSON.stringify(blocked));
+  await act('champ-car'); await page.waitForTimeout(200); const k1c = await car(); await act('to-car'); await page.waitForTimeout(200);
+  T.check('another car in Single race: no price, "Naprej", its upgrades free', k1.name === 'KAZE RS' && !/Cena|Kupi/.test(k1.price + k1.next) && k1.act === 'to-track' && k1.next === 'Naprej' && !k1.poor && k1.upg, JSON.stringify(k1));
+  T.check('for a championship: its price and "Kupi · 62.000 🪙" (too little money: greyed, a message, nothing bought), no upgrades', k1c.name === 'KAZE RS' && /^Cena 62\.000 🪙 · imaš 10\.000/.test(k1c.price) && k1c.act === 'car-buy' && k1c.next === 'Kupi · 62.000 🪙' && k1c.poor && !k1c.upg && /Premalo denarja/.test(t1) && c2.cars.join() === 'levs' && c2.money === 10000,
+    JSON.stringify({ k1c, t1 }));
+  const free = await page.evaluate(async () => { const g = window.__game; g.onAction('to-track'); await new Promise(r => setTimeout(r, 200)); g.onAction('start'); for (let i = 0; i < 600 && !(g.race && g.race.player && g.race.player.m.id === 'kaze'); i++) await new Promise(r => setTimeout(r, 100)); return { race: !!(g.race && g.race.player && g.race.player.m.id === 'kaze') }; });
+  const c2b = await cr(); await act('to-title'); await page.waitForTimeout(200);
+  T.check('a car not bought races in Single race, and is not bought by it', free.race && c2b.cars.join() === 'levs' && c2b.money === 10000, JSON.stringify({ free, c2b }));
 
-  // 3. upgrades bought on the LEV S: the prices, the money taken; a bought part cannot be sold
-  await page.evaluate(async () => { const g = window.__game; g.onAction('to-car'); while (Core.MODELS[g.S.car].id !== 'levs') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } g.onAction('to-upg'); await new Promise(r => setTimeout(r, 200)); });
+  // 3. upgrades bought on the LEV S (the career's car screen, champ-car): the prices, the money taken; a bought part cannot be sold
+  await page.evaluate(async () => { const g = window.__game; g.onAction('champ-car'); while (Core.MODELS[g.S.car].id !== 'levs') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } g.onAction('to-upg'); await new Promise(r => setTimeout(r, 200)); });
   const u0 = await page.evaluate(() => ({ motor: [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent), reset: document.querySelector('#s-upg [data-act="upg-reset"]').classList.contains('off') }));
   await page.evaluate(() => document.querySelector('[data-upg="motor"] button[data-lv="1"]').click()); await page.waitForTimeout(150);
   const c3 = await cr(), t3 = await txt('toast');
@@ -58,58 +55,52 @@ try {
     JSON.stringify({ u0, c3, t3, t3b }));
   await act('upg-done');
 
-  // 4. a race on autopilot: the prize on the results screen
+  // 4. a Single race on autopilot: no money, nothing in the career changes, the car is the free set's (no engine bought there); the user, 30. 12. 2026
   await startTrack(page, PROGA);
   const info = await page.evaluate(() => { const r = window.__game.race; return { len: r.track.len, laps: r.laps, n: r.cars.length, diff: window.__game.S.difficulty, upg: r.player.upg }; });
   await driveToResults(page);   // (stuck against the barrier, put back on the road: lib.mjs)
   const res = await page.evaluate(() => ({ sub: document.getElementById('res-sub').textContent, pos: parseInt(document.getElementById('res-pos').textContent, 10) }));
   const c4 = await cr();
-  const prize = await page.evaluate((a) => Core.careerPrize(a.pos, a.n, a.len * a.laps, a.diff), { pos: res.pos, n: info.n, len: info.len, laps: info.laps, diff: info.diff });
-  const got = c4.money - 9420, fl = /najhitrejšim krogom/.test(res.sub);
-  T.check('the race pays: the prize for the place (+1.250 coins for the fastest lap; the LEV S, under 50.000: x1) on the results screen, in the money; the upgrade raced',
-    got === prize + (fl ? 1250 : 0) && got > 0 && new RegExp('Nagrada.*\\+' + String(got).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' 🪙 \\(imaš ').test(res.sub) && c4.races === 1 && info.upg.motor === 1,
-    JSON.stringify({ res, prize, got, c4 }));
+  T.check('a Single race pays nothing: no prize on the results screen, the career\'s money and races as they were; its LEV S without the career\'s engine',
+    res.pos >= 1 && !/🪙|Nagrada/.test(res.sub) && c4.money === 9420 && c4.races === 0 && c4.wins === 0 && c4.upg.levs.motor === 1 && !info.upg.motor, JSON.stringify({ res, c4, info }));
 
   // 5. a car bought (the money given for the test), raced
   await page.evaluate(() => { const c = window.__game.career; c.money = 45000; });
-  await act('to-title'); await page.waitForTimeout(200); await act('to-car'); await page.waitForTimeout(200);
+  await act('to-title'); await page.waitForTimeout(200); await act('champ-car'); await page.waitForTimeout(200);
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'levk') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } });
   await act('car-buy'); await page.waitForTimeout(150);
   const c5 = await cr(), k5 = await car();
-  T.check('a car bought (the LEV KABRIO): 40.000 coins taken, in the garage, "Naprej"', c5.money === 5000 && c5.cars.includes('levk') && k5.act === 'to-track' && /V tvoji garaži/.test(k5.price), JSON.stringify({ c5, k5 }));
+  T.check('a car bought (the LEV KABRIO): 40.000 coins taken, in the garage, "Izberi"', c5.money === 5000 && c5.cars.includes('levk') && k5.act === 'car-champ' && /V tvoji garaži/.test(k5.price), JSON.stringify({ c5, k5 }));
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-career')));
   T.check('the career kept in the browser', stored && stored.v === 1 && stored.money === 5000 && stored.cars.includes('levk') && stored.upg.levs.motor === 1, JSON.stringify(stored));
 
   // 6. the career off: the free game (every car, free upgrades of its own); on again: all kept
-  await act('to-title'); await page.waitForTimeout(150); await act('to-career'); await page.waitForTimeout(150); await act('career-toggle'); await page.waitForTimeout(150);
-  await act('to-title'); await page.waitForTimeout(150);
-  const b6 = await txt('btn-career');
+  await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.on = false; localStorage.setItem('tdgp-career', JSON.stringify(c)); });   // (switched off long ago, with the game's old switch)
+  await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
+  const st6 = await page.evaluate(() => ({ state: window.__game.karieraStanje(), kariera: window.__game.kariera() }));
   await act('to-car'); await page.waitForTimeout(200);
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'kaze') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } });
   const k6 = await car();
   await page.evaluate(async () => { const g = window.__game; while (Core.MODELS[g.S.car].id !== 'levs') { g.onAction('car-next'); await new Promise(r => setTimeout(r, 30)); } g.onAction('to-upg'); await new Promise(r => setTimeout(r, 150)); });
   const u6 = await page.evaluate(() => [...document.querySelectorAll('[data-upg="motor"] button')].map(b => b.textContent + (b.classList.contains('sel') ? '*' : '')).join(','));
-  T.check('career off: every car raced freely (no price), the free game\'s own upgrades (stock)', b6 === 'Kariera' && k6.act === 'to-track' && k6.cls.includes('off') && /Serijski\*/.test(u6) && !/🪙|€/.test(u6), JSON.stringify({ b6, k6, u6 }));
-  await act('upg-done'); await act('to-title'); await page.waitForTimeout(150); await act('to-career'); await page.waitForTimeout(150); await act('career-toggle'); await page.waitForTimeout(150);
+  T.check('career off: every car raced freely (no price), the free game\'s own upgrades (stock)', st6.state === 'odprta' && st6.kariera === null && k6.act === 'to-track' && k6.cls.includes('off') && /Serijski\*/.test(u6) && !/🪙|€/.test(u6), JSON.stringify({ st6, k6, u6 }));
+  await act('upg-done'); await act('to-title'); await page.waitForTimeout(150); await page.evaluate(() => window.__game.karieraZacni()); await page.waitForTimeout(150);
   const c7 = await cr();
   T.check('career on again: the money, the garage and the upgrades kept', c7.on && c7.money === 5000 && c7.cars.join() === 'levs,levk' && c7.upg.levs.motor === 1, JSON.stringify(c7));
 
   // 7. a career saved by an older build with the retired model at index 5 in the garage (bought, upgraded): it loads with the LEV S in
-  //    its place, its upgrades kept; one with both: the LEV S once, the better level of each part; the garage lists the LEV S once
+  //    its place, its upgrades kept; one with both: the LEV S once, the better level of each part
   const reload = async (saved) => {
     await page.evaluate((j) => localStorage.setItem('tdgp-career', JSON.stringify(j)), saved); await page.reload(); await page.waitForFunction(() => window.__game, null, { timeout: 120000 });
-    await act('to-career'); await page.waitForTimeout(200);
-    return page.evaluate(() => { const c = window.__game.career, cars = [...document.querySelectorAll('#career-garage .gcar')];
-      return { cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), money: c.money, lev: cars.filter(e => e.querySelector('b').textContent === 'LEV S').map(e => e.classList.contains('own')), n: cars.length,
-        all: Core.MODELS.filter(m => !m.retired).length }; });
+    return page.evaluate(() => { const c = window.__game.career; return { cars: c.cars.slice(), upg: JSON.parse(JSON.stringify(c.upg)), money: c.money }; });
   };
   const U = (motor, gume, zavore, aero) => ({ motor, gume, zavore, aero });
   const m1 = await reload({ v: 1, on: true, money: 1234, earned: 0, races: 0, wins: 0, cars: ['kaze', 'p206'], upg: { kaze: U(1, 0, 0, 0), p206: U(2, 1, 0, 3) } });
-  T.check('a saved career owning the retired model: the LEV S in its place, its upgrades kept (Motor 2, Gume 1, Aero 3), no trace of the old id; the garage lists the LEV S once (in it) and every car in use once',
-    m1.cars.join() === 'kaze,levs' && JSON.stringify(m1.upg.levs) === JSON.stringify(U(2, 1, 0, 3)) && !('p206' in m1.upg) && m1.upg.kaze.motor === 1 && m1.money === 1234 && m1.lev.join() === 'true' && m1.n === m1.all, JSON.stringify(m1));
+  T.check('a saved career owning the retired model: the LEV S in its place, its upgrades kept (Motor 2, Gume 1, Aero 3), no trace of the old id',
+    m1.cars.join() === 'kaze,levs' && JSON.stringify(m1.upg.levs) === JSON.stringify(U(2, 1, 0, 3)) && !('p206' in m1.upg) && m1.upg.kaze.motor === 1 && m1.money === 1234, JSON.stringify(m1));
   const m2 = await reload({ v: 1, on: true, money: 50, earned: 0, races: 0, wins: 0, cars: ['kaze', 'levs', 'p206'], upg: { kaze: U(0, 0, 0, 0), levs: U(1, 3, 0, 0), p206: U(2, 1, 2, 0) } });
   T.check('a saved career owning both the LEV S and the retired model: the LEV S once, the better level of each part (Motor 2, Gume 3, Zavore 2)',
-    m2.cars.join() === 'kaze,levs' && JSON.stringify(m2.upg.levs) === JSON.stringify(U(2, 3, 2, 0)) && !('p206' in m2.upg) && m2.lev.join() === 'true', JSON.stringify(m2));
+    m2.cars.join() === 'kaze,levs' && JSON.stringify(m2.upg.levs) === JSON.stringify(U(2, 3, 2, 0)) && !('p206' in m2.upg), JSON.stringify(m2));
 
   // 8. the path of 1.0 (js/kariera.js; part B): the view (stage 1 open, stage 2 locked); a cup of stage 2 refused; the stage 1 circuit
   //    cup kept with all but its last round (the player first in each), continued from the bridge: its last track on the championship's
@@ -128,8 +119,8 @@ try {
   await driveToResults(page);
   const r8 = await page.evaluate((id) => { const g = window.__game, c = g.career, s = JSON.parse(localStorage.getItem('tdgp-career'));
     return { place: g.race.champ.place, sub: document.getElementById('res-sub').textContent, money: c.money, best: c.pot && c.pot.pokali[id], v: s.v, saved: s.pot && s.pot.pokali[id] }; }, cup.id);
-  T.check('the stage 1 cup continued from the bridge, its last round driven: its place kept in the path (and in the save, still v 1), its reward paid and on the results screen',
-    go.ok && r8.place >= 1 && r8.place <= 4 && r8.best === r8.place && r8.saved === r8.place && r8.v === 1 && r8.money - go.money >= exp[r8.place - 1] && (exp[r8.place - 1] === 0 || /Pokal/.test(r8.sub)),
+  T.check('the stage 1 cup continued from the bridge, its last round driven: its place kept in the path (and in the save, still v 1), its reward and the race\'s prize paid and on the results screen',
+    go.ok && r8.place >= 1 && r8.place <= 4 && r8.best === r8.place && r8.saved === r8.place && r8.v === 1 && r8.money - go.money > exp[r8.place - 1] && /Nagrada/.test(r8.sub) && (exp[r8.place - 1] === 0 || /Pokal/.test(r8.sub)),
     JSON.stringify({ go, r8, exp }));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));

@@ -17,6 +17,7 @@ check('6 races, 18 stars', D.dirke.length === 6 && D.max === 18, D.dirke.length 
 const tr = D.dirke.map(x => x.tracks[0]);
 check('6 different real circuits, none a test, pending, ice or legend track', new Set(tr).size === 6 && tr.every(id => { const d = byId.get(id); return d && !d.test && !d.pending && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(id); }), tr.join(', '));
 check('shortest first (by the stage)', D.dirke.every((x, i) => !i || x.stopnja >= D.dirke[i - 1].stopnja));
+check('the first race about 4 km (2 minutes in a truck), each next one longer, none over 11 km', D.dirke[0].km <= 4.5 && D.dirke.every((x, i) => x.laps >= 1 && x.laps <= 3 && x.km < 11 && x.n === i + 1 && (!i || x.km > D.dirke[i - 1].km)), D.dirke.map(x => x.tracks[0] + ' ' + x.laps + '× ' + x.km).join(', '));
 check('the trucks race (class ' + M.DEPO_CAT + ')', D.dirke.every(x => x.cat === M.DEPO_CAT && C.CATS.some(c => c.id === x.cat)));
 check('the names are places only (no comma)', D.dirke.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
 let car = K.novo({ on: true, money: 0 });
@@ -83,16 +84,16 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   // the bridge's own functions (js/game.js: rentId, depoTruck … depoBack) run on a career without the truck, with a car already rented, with
   // the truck bought, and outside the career: the car of the race is the depot's truck and it alone is in career.rent when the race starts
   const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
-  const most = new Function('Core', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
-    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
+  const most = new Function('Core', 'Kariera', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
+    const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, vKar = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
     const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
     const ensureTrack = (t) => { seen.push({ t, car: S.car, rent: career.rent && career.rent.id }); };
-    ${cut('const rentId = ', '\n')}
+    ${cut('const kupljen = ', '  const owned = ')}
     ${cut('function depoTruck()', "/* the AIRFIELD's TV filming")}
-    return { depoStart, depoBack, depoTruck, seen };`);
-  const najem = (cars, rent, on = true) => {
-    const career = { cars, ...(rent ? { rent } : {}) }, S = { car: 0, difficulty: 1 };
-    try { const b = most(C, { KarieraMesta: M }, career, S, on), T = b.depoTruck(), ok = b.depoStart(D.dirke[0].id), z = b.seen[0]; b.depoBack(); return { ok, z, truck: T, id: T >= 0 && C.MODELS[T].id, cat: T >= 0 && C.MODELS[T].cat, back: S.car, rent: career.rent }; }
+    return { depoStart, depoBack, depoTruck, seen, get kDepo() { return kDepo; } };`);
+  const najem = (cars, rent, on = true, difficulty = 1) => {
+    const career = { cars, ...(rent ? { rent } : {}) }, S = { car: 0, difficulty };
+    try { const b = most(C, K, { KarieraMesta: M }, career, S, on), T = b.depoTruck(), ok = b.depoStart(D.dirke[0].id), z = b.seen[0], diff = b.kDepo && b.kDepo.diff; b.depoBack(); return { ok, z, diff, truck: T, id: T >= 0 && C.MODELS[T].id, cat: T >= 0 && C.MODELS[T].cat, back: S.car, rent: career.rent }; }
     catch (e) { return { err: e.message }; }
   };
   const own0 = C.MODELS[0].id, prej = { id: C.MODELS[1].id }, r1 = najem([own0], null), r2 = najem([own0], prej), r3 = najem([own0, r1.id], null), r4 = najem([own0], null, false);
@@ -100,6 +101,8 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   const lent = !r1.err && !r2.err && !r3.err && !r4.err && inTruck(r1) && r1.z.rent === r1.id && r1.rent === undefined && inTruck(r2) && r2.z.rent === r2.id && r2.rent === prej
     && inTruck(r3) && r3.z.rent === undefined && r4.ok === false && !r4.z && r4.rent === undefined;
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && lent && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g), lent ? '' : JSON.stringify([r1, r2, r3, r4]));
+  const own = Math.min(2, D.dirke[0].diff), po = [0, 1, 2, 3].map(d => najem([own0], null, true, d).diff);
+  check('the bridge: the depot race at its stage\'s own difficulty, at super težka with super težka picked', JSON.stringify(po) === JSON.stringify([own, own, own, 3]), JSON.stringify(po));
   check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
   check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;

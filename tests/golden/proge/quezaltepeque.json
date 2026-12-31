@@ -153,16 +153,16 @@
  },
  "world": {
   "quezaltepeque": {
-   "meshes": 575,
-   "verts": 786294,
+   "meshes": 576,
+   "verts": 783324,
    "instances": 4687,
    "props": 51,
    "crowd": 38,
-   "world": "bce1ed8f",
+   "world": "6467556",
    "propsHash": "f08c4af7",
    "floor": "1c399604/6440",
    "groups": {
-    "-:MeshLambertMaterial": "25e88fd6",
+    "-:MeshLambertMaterial": "1a89bf21",
     "osmFences:MeshLambertMaterial": "4a81e2f5",
     "quezaltepeque service roads:MeshLambertMaterial": "13cb90e3",
     "quezaltepeque dirt tracks:MeshLambertMaterial": "b07c2444",
@@ -186,6 +186,7 @@
     "people:MeshLambertMaterial": "fe2676bc",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "c2330013",
+    "vrsta-palma:MeshLambertMaterial": "94d74c96",
     "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
     "zaslon-slika:MeshBasicMaterial": "2b45a683"
    }

@@ -46,20 +46,20 @@ try {
     await ctx.close();
   }
 
-  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: a race and a championship take the last as težka);
+  // 1c. four difficulty levels (Lahka, Srednja, Težka, Super težka: all four in a race and a championship);
   //     a saved value out of range is brought into it
   if (ENA) {
     const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', '{"difficulty":7,"sound":0,"comm":0}');
     const r = await page.evaluate(async () => {
       const g = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), seg = () => [...document.querySelectorAll('[data-set="difficulty"] button')].map(b => b.textContent + (b.classList.contains('sel') ? '*' : '')).join('|');
       const out = { saved: g.S.difficulty }; g.onAction('to-settings'); await wait(200); out.row = seg();
-      g.onAction('settings-done'); await wait(150); g.onAction('to-champ'); await wait(300); out.champ = document.getElementById('ch-diff').textContent;
+      g.onAction('settings-done'); await wait(150);
       g.onAction('to-title'); await wait(150); g.onAction('to-settings'); await wait(150); document.querySelector('[data-set="difficulty"] button[data-v="0"]').click(); await wait(150);
       out.row2 = seg(); out.stored = JSON.parse(localStorage.getItem('tdgp-settings')).difficulty;
       return out;
     });
-    T.check('settings: four difficulty levels (Lahka, Srednja, Težka, Super težka), a saved 7 becomes super težka, a championship is raced as težka',
-      r.saved === 3 && r.row === 'Lahka|Srednja|Težka|Super težka*' && /^Težavnost: težka \(spremeniš v Nastavitvah\)/.test(r.champ) && r.row2 === 'Lahka*|Srednja|Težka|Super težka' && r.stored === 0 && !errors.length,
+    T.check('settings: four difficulty levels (Lahka, Srednja, Težka, Super težka), a saved 7 becomes super težka',
+      r.saved === 3 && r.row === 'Lahka|Srednja|Težka|Super težka*' && r.row2 === 'Lahka*|Srednja|Težka|Super težka' && r.stored === 0 && !errors.length,
       JSON.stringify(r) + (errors.length ? ' errors: ' + errors.join(' | ') : ''));
     await ctx.close();
   }

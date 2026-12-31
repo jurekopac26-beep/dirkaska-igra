@@ -153,16 +153,16 @@
  },
  "world": {
   "caracoles": {
-   "meshes": 3468,
-   "verts": 1890447,
-   "instances": 55934,
+   "meshes": 3470,
+   "verts": 1819365,
+   "instances": 55951,
    "props": 282,
    "crowd": 423,
-   "world": "47bf0a69",
+   "world": "7befbb61",
    "propsHash": "fa5b5172",
    "floor": "b30b4d5/22736",
    "groups": {
-    "-:MeshLambertMaterial": "26029d85",
+    "-:MeshLambertMaterial": "5dab46ad",
     "-:MeshPhongMaterial": "ca27917a",
     "struge:MeshLambertMaterial": "c4810d62",
     "brook:MeshLambertMaterial": "bdbbbbc6",
@@ -180,7 +180,9 @@
     "sceneThings:MeshLambertMaterial": "f6f4de95",
     "sceneLamps:MeshBasicMaterial": "c726bb5d",
     "people:MeshLambertMaterial": "420c38e9",
-    "umbrellas:MeshLambertMaterial": "80253bfd"
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "vrsta-palma:MeshLambertMaterial": "80a5f3a7",
+    "vrsta-grm:MeshLambertMaterial": "a9a953e5"
    }
   }
  }

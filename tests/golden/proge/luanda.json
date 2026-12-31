@@ -153,16 +153,17 @@
  },
  "world": {
   "luanda": {
-   "meshes": 673,
-   "verts": 1188240,
-   "instances": 1193,
+   "meshes": 705,
+   "verts": 1188786,
+   "instances": 1513,
    "props": 0,
    "crowd": 136,
-   "world": "893980b5",
+   "world": "954b74e4",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "d6b51ba2",
+    "-:MeshLambertMaterial": "53909798",
+    "-:MeshBasicMaterial": "ad6d29fd",
     "-:MeshPhongMaterial": "66144971",
     "rob:MeshLambertMaterial": "9bad57b",
     "crowd:MeshLambertMaterial": "c3c64228",
@@ -170,10 +171,10 @@
     "ao:MeshBasicMaterial": "79635e6a",
     "tyremarks:MeshBasicMaterial": "1dc307f5",
     "roadwear:MeshLambertMaterial": "4331d1e0",
-    "-:MeshBasicMaterial": "86bcb0db",
     "life:MeshLambertMaterial": "8eeb6618",
     "lifeShadow:MeshBasicMaterial": "e4b9cc9b",
-    "life:MeshBasicMaterial": "a9252cf3"
+    "life:MeshBasicMaterial": "a9252cf3",
+    "vrsta-palma:MeshLambertMaterial": "f4a95847"
    }
   }
  }

@@ -314,7 +314,7 @@
   }
 
   // a frame gets its place (f.p) only when js/world-table.js finishes it, after this: both follow at that moment
-  // (an accessor that holds nothing of the world: V8 keeps it in the shape of the frames' literal in js/world-table.js, docs/nestabilni-testi.md, 48)
+  // (an accessor that holds nothing of the world: V8 keeps it in the shape of the frames' literal in js/world-table.js, docs/nestabilni-testi.md, 50)
   const SC_P = new WeakMap(), SC_MESTO = { configurable: true, enumerable: true, get() { return SC_P.get(this).p; }, set(v) { const q = SC_P.get(this); q.p = v; if (v) q.on(); } };
   function frames(o, st) {
     const tb = o.out.table; st.legs = []; st.level = 0; if (!tb || !tb.fr) return;

@@ -56,7 +56,7 @@
   /* THE MAIN ROAD RN 31 (OSM way 1130842164, highway=primary, lanes=2), which the race's road leaves and comes back to: [width, points]. With it the race's
      own way (308263161) from the junction to the first drawn metre and from the last one to its end node, and the four one-way links there (457453460, 457453461,
      457453462, 457453464: highway=unclassified, oneway=yes). For the look only: no side roads for the physics, the traffic or the AI. OSM gives no
-     widths, surfaces or markings: 7 m for the two lanes, 4.5 m for the links and the asphalt are assumed (0: the width of the race's road), no lines are drawn */
+     widths, surfaces or markings: 7 m for the two lanes, 4.5 m for the links and the asphalt are assumed (0: the width of the race's road), no lines are drawn on them */
   const RN = [
     [7, [[-1287.5, -18.5], [-1235.8, -16.5], [-1165, -15.1], [-1087, -19.3], [-985.5, -21.7], [-965.1, -21.6], [-959, -21.6], [-937.5, -21.4], [-899.7, -21], [-833.2, -20.9], [-817.2, -21.8], [-801.3, -24.4], [-785.8, -29], [-743.4, -45.9], [-704.3, -62.1], [-664.6, -76.9], [-645.3, -82.2], [-632.4, -83.6], [-619.2, -84.1], [-593.9, -83.1], [-548.3, -81.1], [-501.2, -78.5], [-410.7, -75.7], [-393.1, -78.3], [-378.3, -82.9], [-363.6, -90.3], [-349.7, -98.6], [-313.1, -121.7], [-274.5, -141.4], [-256.1, -147.8], [-237.3, -152.1], [-204.7, -159.3], [-182.7, -161.3], [-164.1, -161.9], [-143, -162], [-122.2, -159.3], [-93, -157.6], [-63.7, -160.1], [-50.8, -162.8], [-35.5, -167.3], [24.1, -193.7], [57, -209.8], [90.7, -223.4]]],
     [0, [[-164.1, -161.9], [-150.2, -133.9], [-122.1, -103.9]]],
@@ -1060,6 +1060,23 @@
         const C = chunk(i); if (!L || LC !== C) L = row(C, i); LC = C; const V = row(C, j);
         for (let k = 0; k < 3; k++) { const q = [L[k], L[k + 1], V[k + 1], V[k]]; if (side < 0) C.I.push(q[0], q[2], q[1], q[0], q[3], q[2]); else C.I.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
         L = V; i = j; n++; } }
+    /* The road's markings (30. 12.: 11 m of road and lines), in the same meshes after the grit, so without a draw call of their own (vertex alpha 2.5 = paint).
+       White, as Algeria marks its roads (docs/proge/ghoufi-raziskava.md); the pattern is the French one it follows: the centre 3 m dashes and 10 m gaps, 3 m and
+       1.33 m for 52 m before an unbroken stretch, unbroken through the tighter bends; the edge lines unbroken, broken off at a side road on its side only. */
+    const PAINT = [0.9, 0.89, 0.84], at = (s, q) => { const f = Math.max(0, Math.min(T.N - 1.001, s / ds)), i = Math.floor(f), t = f - i, j = i + 1, m = (A1) => A1[i] + (A1[j] - A1[i]) * t; return [m(T.px) + m(T.nx) * q, m(T.hy) + 0.034, m(T.pz) + m(T.nz) * q]; };
+    const line = (s0, s1, o0, o1, sd) => {   // from s0 to s1 along the road, from o0 to o1 across it (sd: measured in from that side's edge; 0: from the middle), split at the road's own samples
+      for (let a = s0; a < s1 - 0.02;) { const i = Math.floor(a / ds + 1e-4), b = Math.min(s1, (i + 1) * ds), C = chunk(i), q = (s, o) => { if (!sd) return o; const k = T.idx(s); return sd * ((T.wAt ? T.wAt(k) : T.w) - o); }, K = [];
+        for (const [s, o] of [[a, o0], [a, o1], [b, o1], [b, o0]]) { const p = at(s, q(s, o)); K.push(put(C, p[0], p[1], p[2], UP, PAINT, 2.5)); }
+        if (sd < 0) C.I.push(K[0], K[2], K[1], K[0], K[3], K[2]); else C.I.push(K[0], K[1], K[2], K[0], K[2], K[3]);
+        a = b; } };
+    const END = (T.N - 2) * ds, full = [];   // (the unbroken stretches of the centre line)
+    for (const c of T.corners) if (c.sev >= 2) { const a = Math.max(0, c.i0 * ds - 30), b = Math.min(END, c.i1 * ds + 30), l = full[full.length - 1]; if (l && a < l[1] + 60) l[1] = Math.max(l[1], b); else full.push([a, b]); }
+    for (const [a, b] of full) line(a, b, -0.075, 0.075, 0);
+    for (let k = 0, from = 0; k <= full.length; k++) { const to = k < full.length ? full[k][0] : END, warn = k < full.length ? Math.max(from, to - 52) : to;
+      for (let s = from + 5; s + 3 <= warn; s += 13) line(s, s + 3, -0.075, 0.075, 0);
+      for (let s = to - 4.33; k < full.length && s >= warn; s -= 4.33) line(s, s + 3, -0.075, 0.075, 0);
+      if (k < full.length) from = full[k][1]; }
+    for (const side of [-1, 1]) { let s = 0; for (const [a, b] of SR.filter((u) => !u[2] || u[2] === side).map((u) => [u[0] - 1, u[1] + 1]).sort((p, q) => p[0] - q[0]).concat([[END, END]])) { if (a > s) line(s, Math.min(a, END), 0.68, 0.5, side); s = Math.max(s, b); } }
     const DARK = [0.13, 0.105, 0.075];
     for (const [x, y, z, r, dx, dz] of FOOT) { const nr = A.vrNear(x, z); if (nr.i < 0 || Math.abs(nr.lat) > 38) continue;   // (farther out it is a pixel or two)
       const C = chunk(nr.i), m = Math.hypot(dx, 1, dz), N = [-dx / m, 1 / m, -dz / m], R0 = [];
@@ -1072,6 +1089,11 @@
 #ifdef USE_MAP
   float ghS = vColor.a;
   if ( ghS < 0.999 ) diffuseColor = vec4( vColor.rgb, ghS * ( 1.0 - smoothstep( 0.1, 1.0, length( vUv ) ) ) );   // the shade under a plant (vUv: from its foot, -1 to 1)
+  else if ( ghS > 2.0 ) {   // the painted lines: worn thin and chipped by the grit's own noise, in long faded stretches (metres: x, -z)
+    vec4 ghE = texture2D( ghG0, vUv * 1.754 + 0.4, ${LB} ), ghF = texture2D( ghG0, vUv * 0.27 + 0.1 );
+    diffuseColor.rgb = vColor.rgb * ( 0.86 + 0.28 * ghE.b );
+    diffuseColor.a = ( 0.86 + 0.3 * ( ghF.b - 0.5 ) ) * ( 1.0 - 0.62 * smoothstep( 0.5, 0.72, ghE.r + ( ghF.r - 0.45 ) * 0.5 ) );
+  }
   else {
     vec2 ghP = vUv * 10.0;   // metres: x, -z
     vec4 ghE = texture2D( ghG0, ghP / 5.7 + 0.4, ${LB} );
@@ -1082,7 +1104,7 @@
   }
   if ( diffuseColor.a < 0.02 ) discard;
 #endif`); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); };
-    const kE = 'ghoufi-rob-ceste-lo'; mat.customProgramCacheKey = () => kE;
+    const kE = 'ghoufi-rob-ceste-crte'; mat.customProgramCacheKey = () => kE;
     let nm = 0, nv = 0;
     for (const C of CH.values()) { if (!C.I.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(C.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(C.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C.c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(C.u, 2)); g.setIndex(C.I);
       const m = new THREE.Mesh(g, mat); m.name = 'rob-ceste'; m.receiveShadow = true; m.renderOrder = 0.5; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; ctx.root.add(m); nm++; nv += C.I.length; }

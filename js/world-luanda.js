@@ -13,7 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
-  const LU_CM = new WeakMap(), LU_CESTA = { configurable: true, enumerable: true, get() { return LU_CM.get(this)[0]; }, set(m) { const q = LU_CM.get(this); q[0] = m; q[1](m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 48)
+  const LU_CM = new WeakMap(), LU_CESTA = { configurable: true, enumerable: true, get() { return LU_CM.get(this)[0]; }, set(m) { const q = LU_CM.get(this); q[0] = m; q[1](m); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl,
     ico, inPoly, lerp, nrDem, nrDist, nrFarCut, nrGH, nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrSlope, nrTileGeo, nrTileOn, rng, shoreBand,
@@ -1150,6 +1150,7 @@
         for (const k of Object.keys(g.attributes)) { const A = g.attributes[k], n = A.itemSize, B = new Float32Array(keep.length * 3 * n); keep.forEach((v, q) => B.set(A.array.subarray(v * n, (v + 3) * n), q * 3 * n)); g.setAttribute(k, new THREE.Float32BufferAttribute(B, n)); }
         g.computeBoundingSphere();
       }
+      if (World.podrast) World.podrast.popravi((x, y, z, c, lezi) => { if (naTlaku(x, z)) return false; const t = barvaTal(x, z); for (let j = 0; j < 3; j++) c[j] = lerp(c[j], t[j] * TEK[j], lezi ? 0.9 : 0.35); });   // (the same for the tufts and patches of js/world-podrast.js)
       barvaTal = null; rob.tlak = nT;   // (triangles of the later groups' roadside ground not shown: on the paving, in a long building, on the bridge's way)
     }
     // (OSM's car parks within 80 m of the road: on the grey asphalt the rows of bays along their edges, 2.5 x 5 m, with their lines, and cars in about

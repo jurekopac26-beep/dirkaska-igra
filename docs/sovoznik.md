@@ -2,6 +2,8 @@
 
 Novost, ki jo je uporabnik izbral 5. 11. 2026 (koordinacija VSE SEJE 2): na pravih odprtih cestah glas in znak napovedujeta ovinke kot na reliju (»levo 4, dolgo«, »pozor, skok«). Napovedi se izračunajo iz oblike ceste in veljajo za vse prave ceste. Na telefonu so zgoraj kratki napisi. Sovoznik govori samo angleško, napis je v jeziku igre (odločitev uporabnika 5. 11., razdelek Odločitve). Ta datoteka je načrt. Koda se začne šele, ko uporabnik odgovori na vprašanji na strani Odločitve 3 (`sovoznik-glas`, `sovoznik-kje`; razdelek Odločitve). Tema je v `docs/vrsta.md` (Načrtovano, račun 3, po vrsti, pred novimi progami).
 
+**Od 31. 12. 2026 (po odločitvi uporabnika)** igra pove in napiše samo »rahlo« ali »ostro« in stran (`Core.cdSimple`): stopnje 4–6 in poln plin so rahlo, 1–3, lasnica, pravokotni, šikana in krožišče ostro. Brez stopenj, razdalj, prevojev in podlag; tudi številke na znaku ovinka ni. `Track.paceNotes` ostaja poln in se preverja kot prej, spodnji opis velja zanj.
+
 ## Kaj že obstaja (preverjeno 5. 11. 2026)
 
 Ugotovitev: novost ne podvaja ničesar. Razširi relijskega sovoznika, ki že obstaja, na vse prave odprte ceste in vse načine, doda napis v jeziku igre in številko na znaku. Noben odprt pull request ne dela sovoznika ali napovedi ovinkov.

@@ -419,7 +419,7 @@
   /* winter: the pictures and shaders below are made for the summer's grass, on the snow they came out burnt white, green and brown. js/render.js seasonWorld
      has every material worked out anew when the season changes, so under snow (WIN) the ground, the strip by the road and the walls take the shared
      builder's own shader and picture back (snowy), the leaves lose their warm tints (FROST). The key gets '-w'; in summer nothing changes */
-  const PM_LO = new WeakMap(), PM_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...PM_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 48)
+  const PM_LO = new WeakMap(), PM_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...PM_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 50)
   const WIN = (out) => !!out && out.seasonKey === 'winter';
   function snowy(m, out, snow) {   // (called once m has its own shader; was: what the shared builder gave it, asBuilt; snow: the height the slope's rock is laid by)
     const was = m.userData.pmWas, own = m.onBeforeCompile, key = m.customProgramCacheKey; delete m.userData.pmWas;

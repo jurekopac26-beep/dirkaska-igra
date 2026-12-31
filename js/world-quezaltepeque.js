@@ -828,7 +828,7 @@
   /* NIZKA's shadow of a tree is an octahedron over its crown (js/world.js treeShadow): with the sun high a sharp square on the grass. Here its
      waist has nine corners at uneven distances instead of four (18 faces for 8), so the shade is a ragged round one, at the same area. World hands
      the list of the copies out after the builder (out.shadowLo): changed in place then, before anything is drawn, once for each unit shape */
-  const QZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 48)
+  const QZ_SENCE = { configurable: true, enumerable: true, get() { return undefined; },   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 50)
     set(L) { Object.defineProperty(this, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) for (const [m] of L) qzKrog(m.geometry); } };
   const qzSenceLo = (out) => Object.defineProperty(out, 'shadowLo', QZ_SENCE);
   function qzKrog(g) {

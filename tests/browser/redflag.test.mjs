@@ -3,7 +3,7 @@
 // HUD, the autopilot's bar (AVTOPILOT · RDEČA ZASTAVA: the km to the pits, the place in the queue once standing in it, the count to the
 // restart, behind the safety car; its line only ever filling within each part) and the autopilot's sign on the touch controls; slowly in
 // (RED.v), into the pit lane and standing in the queue, the crew staying in the garage (no stop), the pit exit's light red; meanwhile no
-// duels, places, gaps, other cars' pit stops nor the places' racing lines told, and the lap on the autopilot no clean lap (an achievement).
+// duels, places, gaps, other cars' pit stops nor the places' racing lines told, and the lap on the autopilot no clean lap.
 // Posnetek do sem in the queue: the replay has the red flag where it was out and none before it, and the race goes on with the red flag
 // as it was (and the race's own pit state for the crew, not the replay's). The hold (PONOVNI ŠTART ČEZ 7 s), the restart
 // (PONOVNI ŠTART, the radio, the commentator 'redGo', the safety car's board, the exit's light green), the hand-back once out of the lane
@@ -123,6 +123,22 @@ try {
   // (1.8 s of it: at least 18 drawn frames, as one counts for at most 0.1 s; in frames, as on a slow machine the race runs slower than the clock)
   T.check('the green flag to the player leading, in the step that begins its last lap (drawn frames only): ZELENA ZASTAVA! at once and for its time, ZADNJI KROG! only then',
     !!g6.green && g6.green.lap === g6.lap + 1 && g6.green.lead && !!g6.seen[0] && g6.seen[0].m === 'ZELENA ZASTAVA!' && g6.seen[0].n >= 15 && g6.seen.some(x => x.m === 'ZADNJI KROG!'), JSON.stringify(g6));
+
+  // 7. a car stopped on the road behind another, far from its place in the queue: the bar says the km to the pits, not "V vrsti" yet (it came up
+  // there once the car stood for a moment behind one ahead, 2/22 at 49.9 s, and stayed so all the way in; part 2 failed on it, GitHub 30. 12.)
+  // (a new race: in the one above the field may be over the line by now)
+  await startTrack(page, 'bathurst'); await page.evaluate(() => { window.__game.autoDrive = false; }); await sim(20);
+  const g7 = await page.evaluate(() => new Promise(res => {
+    const g = window.__game, r = g.race, P = r.player, Tr = r.track, o = r.cars.find(c => c !== P && c.fl && !c.finished && !c.inPit && !(c.wreck && c.wreck.dnf)), lap = r.order[0].lap;
+    const put = (c, s) => { const i = Tr.idx(s); c.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) c.y = c.py = Tr.hy[i]; c.roadY = c.y;
+      c.q = Tr.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.lap = lap; c.dist = lap * Tr.len + c.q.s; c.speed = c.vx = c.vz = 0; };
+    g.autoDrive = false; r.laps = lap + 6; r.fl.sc = null; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
+    r._redOut([r.order[0]]);
+    const out = { frames: 0, stood: 0, labels: [] };
+    const f = () => { out.frames++; const l = document.getElementById('h-pit').children[1].textContent; if (P.fl.rh && P.fl.rT == null && P.speed < 0.6 && !P.inPit) out.stood++;
+      if (out.labels[out.labels.length - 1] !== l) out.labels.push(l); if (out.frames > 12) { g.pause(); res(out); } else requestAnimationFrame(f); };
+    g.resume(); requestAnimationFrame(f); }));
+  T.check('stopped on the road behind a car on the way in: Do boksov, not V vrsti yet', g7.stood > 0 && g7.labels.some(l => /^Do boksov/.test(l)) && !g7.labels.some(l => /^V vrsti/.test(l)), JSON.stringify(g7));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

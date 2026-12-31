@@ -35,7 +35,7 @@ Isti dan veljajo še te odločitve (pravila v `CLAUDE.md` in `docs/proge-po-drza
 - **~21.20:** Norveška, Švedska, Danska in Finska imajo zimo privzeto.
 - **21.25:** nova mapa in misije so v vrsti za progami.
 
-Od 5. 11. 2026 ostane oblika dreves »mehke krogle«.
+Od 5. 11. 2026 oblika dreves »mehke krogle«. Naročilo 25. 12. 2026 (»veliko boljša grafika, čim bolj kot v resnici«) jo zamenja s prepoznavnimi vrstami z vejami in listnimi ploskvami (veja `grafika/rastje-2512`, `docs/realizem/paket-g.md`, »Vrste rastja«; na `main` po uporabnikovem ok).
 
 ## Proge in vrstni red
 

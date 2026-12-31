@@ -1,7 +1,7 @@
 // The garage's car in the race with the career off (Matej 5. 12. 2026, garaza-dirka-0512): what the garage changes on the car is on it in
 // the race too, in every race of the player's own car, the career on or not:
-//  1. the garage (garaza.html, its real profile: the career's, off) paints the car blue, fits the springs (vzmeti 16), its number 42: kept
-//     in the career's garage (tdgp-career, garage.cars), the career still off
+//  1. the garage (garaza.html, opened from Single race: the free set) paints the car blue, fits the springs (vzmeti 16), its number 42: kept
+//     in the free set (tdgp-prosto, garage.cars), no career made
 //  2. the garage opened again from the game with another colour in its address (the settings' red): its own paint kept, not overwritten
 //  3. the game's race on the test circuit: the car blue, the springs on it (5 cm lower), number 42
 //  4. the duel in the traffic on Vršič: the same car
@@ -17,20 +17,20 @@ try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: 'levs', carV: 3, color: 0 }, { width: 640, height: 360 });
   if (DEL !== 'dedici') {
   // 1. the garage paints the car and fits a part
-  await page.goto(srv.base + '/garaza.html?car=levs&color=d81f2a');
+  await page.goto(srv.base + '/garaza.html?car=levs&color=d81f2a&prosto=1');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   const g1 = await page.evaluate(() => {
     const G = window.__garage; G.hold = true;
     G.paintNow(2); G.S.cars.levs.num = 42; G.fit('vzmeti', [3, 3]);   // (the number saved with the part)
-    const k = JSON.parse(localStorage.getItem('tdgp-career') || 'null'), r = k && k.garage && k.garage.cars && k.garage.cars.levs;
+    const k = JSON.parse(localStorage.getItem('tdgp-prosto') || 'null'), r = k && k.garage && k.garage.cars && k.garage.cars.levs;
     return { mode: G.S.mode, on: k && k.on, color: r && r.color, deli: r && r.deli, num: r && r.num };
   });
-  T.check('the garage keeps the paint, the part and the number in the career\'s garage, the career off', g1.mode === 'game' && !g1.on && g1.color === 2 && g1.deli && g1.deli.vzmeti === 16 && g1.num === 42, JSON.stringify(g1));
+  T.check('the garage keeps the paint, the part and the number in the free set', g1.mode === 'game' && !g1.on && g1.color === 2 && g1.deli && g1.deli.vzmeti === 16 && g1.num === 42, JSON.stringify(g1));
 
   // 2. opened again with the settings' red in its address: the garage's blue kept
-  await page.goto(srv.base + '/garaza.html?car=levs&color=d81f2a');
+  await page.goto(srv.base + '/garaza.html?car=levs&color=d81f2a&prosto=1');
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
-  const g2 = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); return { shown: window.__garage.S.cars.levs.color, kept: k.garage.cars.levs.color }; });
+  const g2 = await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('tdgp-prosto')); return { shown: window.__garage.S.cars.levs.color, kept: k.garage.cars.levs.color }; });
   T.check('the garage opened again from the game: its own paint kept, not the address\' colour', g2.shown === 2 && g2.kept === 2, JSON.stringify(g2));
 
   // 2b. a wrecked car painted: the paint mends the body, so the race's dents and broken glass go too (its save and the car shown)
@@ -72,7 +72,7 @@ try {
   const L0 = { motor: 0, gume: 0, zavore: 0, aero: 0 }, W = { d: [[1.5, 0.2, 0.5]], lo: [1, 0, 0, 0], wo: [], lost: ['ni_dela'], rf: 0 };
   // (a part the garage does not know and a broken list among its own: no error)
   const old = () => ({ deli: { vzmeti: 16, neznan: 3 }, color: 7, stripe: false, sc: 4, num: 42, cond: { clean: 0.5, body: 0.6, engine: 0.7 }, have: { vzmeti: [15, 16], krilo: [2], neznan: [1], maska: 'x' }, wreck: W });
-  const career = (cars, gc, o) => Object.assign({ v: 1, on: true, money: 5000, earned: 0, races: 3, wins: 1, cars, upg: Object.fromEntries(cars.map(id => [id, L0])), garage: { car: cars[cars.length - 1], cars: gc } }, o);
+  const career = (cars, gc, o) => Object.assign({ v: 1, on: true, money: 5000, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) }, cars, upg: Object.fromEntries(cars.map(id => [id, L0])), garage: { car: cars[cars.length - 1], cars: gc } }, o);
   const isOld = (k) => !!k && k.color === 7 && k.stripe === false && k.sc === 4 && k.num === 42 && same(k.cond, { clean: 0.5, body: 0.6, engine: 0.7 }) && same(k.wreck, W) && same(k.have.vzmeti, [15, 16]) && same(k.have.krilo, [2]);
   const retired = await page.evaluate(() => Core.MODELS.filter(m => m.retired).map(m => [m.id, Core.heirOf(m).id]));
   for (const [id, h] of retired) {
@@ -94,10 +94,10 @@ try {
   await game();
   const g6 = await page.evaluate(() => { const c = window.__game.career; return JSON.parse(JSON.stringify({ g: c.garage.cars, rent: c.rent, cars: c.cars })); });
   T.check('the game alone, the garage never opened: the heir has it all, no old id left, the rented car its heir', isOld(g6.g.ris) && g6.g.ris.deli.vzmeti === 16 && !('vortex' in g6.g) && g6.rent.id === 'merjasec' && g6.cars.includes('ris'), JSON.stringify(g6));
-  await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'ris'); });
-  await startTrack(page, PROGA);
+  await page.evaluate(() => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-asia', 1, ['ris']); });   // (the career's race: the career's car)
+  await page.waitForFunction(() => { const r = window.__game.race; return r && r.champ && r.player && r.player.m.id === 'ris'; }, null, { timeout: 120000 });
   const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, w: Core.wreckOf(P) }; });   // (not P.dents: used up as they are drawn)
-  T.check('its race: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));
+  T.check('its race in the career: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));
   // the heir raced before the garage was opened (its entry only what the race makes: B432), a broken save's keys among the old car's parts
   const raced = JSON.stringify(career(['ris'], { vortex: old(), ris: { deli: {}, color: 5, stripe: true, cond: { clean: 0.9, body: 0.95, engine: 0.98 }, have: {} } })).replace('"neznan":3', '"neznan":3,"constructor":2,"__proto__":3').replace('"neznan":[1]', '"neznan":[1],"constructor":[1],"__proto__":[2]');
   const putRaw = (s) => page.evaluate((s) => { localStorage.setItem('tdgp-career', s); localStorage.removeItem('apex-garage'); }, s);
