@@ -15,7 +15,7 @@
 
   const BAY = 2.6, DEEP = 5, AW = 6.5, CLR = 5.6, FAR = 150, CELL = 32;
   const AISLES = [-33, -16.5, 0, 16.5, 33], SEGS = [[-58, 20], [6, 17]];
-  const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84, z: -43.2, w: 13 };
+  const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84.5, z: -42.8, w: 13 };
   const CL = { x: 84, z: 0, d: 19, rI: 5.2, r0: 5.9, r1: 11.0, n: 14 };
   const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.35, n: 18 };
   const PAVE = { x0: -40, x1: 132, z0: 42, z1: 52 }, BLD = { x0: -30, x1: 124, z0: 53, z1: 85, h: 8.5 };
@@ -153,7 +153,7 @@
     if (z < LOT.z0) { const hw = roadHw(z); if (d <= hw) return 0; if (d <= hw + 0.3) return 1; }   // the approach road and its kerbs
     return 2;
   }
-  function roadHw(z) { const t = Math.min(1, Math.max(0, (LOT.z0 - z) / 8)); return GATE.w / 2 * (1 - t) + 5 * t; }
+  function roadHw() { return GATE.w / 2; }   // (as wide as the gate; the circuit's ribbon starts there as wide and opens out, svet-steza's wAt)
 
   /* ---------------- geometry helpers (non-indexed, baked, vertex colours) ---------------- */
   function Buf() { return { p: [], n: [], c: [], u: [], tris: 0 }; }
@@ -353,10 +353,11 @@
       const In = [P(-hl, -hw), P(-hl, hw), P(hl, hw), P(hl, -hw)], Out = [P(-hl - 0.45, -hw - 0.4), P(-hl - 0.45, hw + 0.4), P(hl + 0.45, hw + 0.4), P(hl + 0.45, -hw - 0.4)];
       quad(Dk, In[0], In[1], In[2], In[3], dk(0.5));
       for (let j = 0; j < 4; j++) { const j1 = (j + 1) % 4; quad(Dk, In[j], Out[j], Out[j1], In[j1], [dk(0.5), dk(1), dk(1)]); tri(Dk, In[j], Out[j1], In[j1], [dk(0.5), dk(1), dk(0.5)]); } };
-    for (const c of L.cars) shadow(c.x, c.z, c.a, c.L / 2 - 0.1, c.W / 2 - 0.12);
+    const sh0 = Dk.p.length / 3; for (const c of L.cars) shadow(c.x, c.z, c.a, c.L / 2 - 0.1, c.W / 2 - 0.12);   // (sh0: the first vertex of theirs, each as many: skrij)
     for (const t of L.trucks) shadow(t.x, t.z, t.a, t.len / 2, t.w / 2 - 0.1);
+    const shN = (Dk.p.length / 3 - sh0) / Math.max(1, L.cars.length + L.trucks.length); let marks = null;
     if (Dk.tris) { const mat = off(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending }), -4);
-      mat.premultipliedAlpha = false; const m = mesh(Dk, mat, 'sola-park-marks', root); if (m) m.renderOrder = 0.3; }
+      mat.premultipliedAlpha = false; const m = marks = mesh(Dk, mat, 'sola-park-marks', root); if (m) m.renderOrder = 0.3; }
 
     // 4. static scenery: islands, kerbs, lamps, the fence's posts and gate, the building, the planters (one solid mesh), the chain link
     const St = Buf(), SOIL = col3(0x5d8f3c), POLE = col3(0xa9afb6);
@@ -428,9 +429,25 @@
     }
 
     // 5. the parked cars and trucks, one mesh per 32 m cell (the frustum culls them; frame() draws the far cells coarse and hides the farthest)
-    const cells = new Map(), carMat = VO.mat(), carMeshes = [];
+    const cells = new Map(), carMat = VO.mat(), carMeshes = [], kje = new Map();
     for (const c of L.cars.concat(L.trucks)) { const k = Math.floor((c.x - LOT.x0) / CELL) + ':' + Math.floor((c.z - LOT.z0) / CELL); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); }
-    for (const [k, list] of cells) carMeshes.push(VO.dvojna(list, carMat, 'sola-park-cars-' + k, root));
+    for (const [k, list] of cells) { const D = VO.dvojna(list, carMat, 'sola-park-cars-' + k, root); carMeshes.push(D); D.list = list; for (const c of list) kje.set(c, D); }
+    // vehicle i (L.cars, then L.trucks) out of the merged meshes, its shadow with it, or back (knocked, js/sola/parkirani.js): its triangles out of the
+    // cells' indices (nothing of it is drawn or counted any more), the shadow's vertices to one point
+    const vse = L.cars.concat(L.trucks), shranjeno = new Map();
+    const brez = (m, D, far) => {
+      const X = m.geometry.index, all = m.userData.vsi || (m.userData.vsi = X.array.slice()); let from = 0, to = 0;
+      for (const c of D.list) { const n = VO.geo(c.id, far).i.length; if (!shranjeno.has(c)) { X.array.set(all.subarray(from, from + n), to); to += n; } from += n; }
+      X.needsUpdate = true; m.geometry.setDrawRange(0, to);
+    };
+    skrijF = (i, on) => {
+      const c = vse[i], D = kje.get(c); if (!D || shranjeno.has(c) === !!on) return;
+      const A = marks && marks.geometry.attributes.position, v = (sh0 + i * shN) * 3, n = shN * 3;
+      if (on) { const q = A ? A.array.slice(v, v + n) : null; shranjeno.set(c, q); if (q) for (let k = 0; k < n; k++) A.array[v + k] = q[k % 3]; }
+      else { const q = shranjeno.get(c); shranjeno.delete(c); if (q) A.array.set(q, v); }
+      if (A) A.needsUpdate = true;
+      brez(D.n, D, false); brez(D.f, D, true);
+    };
 
     return {
       frame(cam) {
@@ -440,8 +457,10 @@
     };
   }
 
+  let skrijF = null;
   const del = {
     id: 'svet-parkirisce',
+    skrij(i, on) { if (skrijF) skrijF(i, on); },
     replaces: ['parkirisce'],
     bodies: [],
     layout,
