@@ -11,6 +11,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK) return;
   const API = World.api;
+  const CH_LO = new WeakMap(), CH_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...CH_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 48)
   const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, ico, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); PP = shapes = shapesOf = null; });   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)
@@ -344,7 +345,7 @@
           const g = new THREE.BufferGeometry(); g.setAttribute('position', q.attributes.position); g.setIndex(q.index); g.boundingSphere = m.geometry.boundingSphere;
           const c = new THREE.InstancedMesh(g, see, m.count); c.instanceMatrix = m.instanceMatrix; c.customDepthMaterial = plain; c.position.copy(m.position); c.updateMatrix(); c.matrixAutoUpdate = false; c.frustumCulled = c.castShadow = true; c.visible = false; m.castShadow = false; m.parent.add(c); lo.push([c, m]); }
         // (World.finish hands out the list of the copies, shadowLo, after this: these go in as it does)
-        Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(v) { if (v) v.push(...lo); Object.defineProperty(out, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } }); }
+        CH_LO.set(out, lo); Object.defineProperty(out, 'shadowLo', CH_SENCE); }
     });
   }
   // a crown for the shadow pass: its lumps as they are, of every other card of leaves one triangle, a little longer than the card: ragged at the edge like the leaves
