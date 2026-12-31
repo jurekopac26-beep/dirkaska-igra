@@ -169,6 +169,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the same at 40-72 m/s: with the line 1 m deep (def.unfenced) a car got through it in one step and fell off the bridge
   const fast = [724, 730, 739, 746, 778, 794, 1588, 1606].flatMap(m => [-1, 1].flatMap(sd => [[0.12, 60], [0.12, 72], [0.2, 40], [0.27, 50], [0.35, 60], [0.45, 40]].map(([a, v]) => go(m, sd, Math.PI - a, v))));
   check('no fall off the bridge driven the wrong way at 40-72 m/s either', fast.every(x => !x.fall && !x.behind), fast.filter(x => x.fall || x.behind).map(at).join(' ') || `${fast.length} ways off the road`);
+  // a car that slid along the line until its middle was past it is behind it: on the bridge it is put back on the road at once, it does not fall (a car falls over the edge on Killar only)
+  const over = [300, 460, 640, 670].flatMap(m => [-1, 1].map(sd => { const i = T.idx(T.startS + m), { r, P } = race(m, sd * ((sd > 0 ? T.br : T.bl)[i] + 2.7), Math.PI, 28); let fall = false; for (let k = 0; k < 60 && !P.offN && !fall; k++) { Math.random = seeded(300 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); fall = !!P.fall; } Math.random = orig; return { m, side: sd, fall, put: P.offN || 0, on: Math.abs(P.q.d) < T.w }; }));
+  check('a car behind the rail of the bridge is put back on the road, it does not fall', over.every(x => !x.fall && x.put === 1 && x.on), over.map(x => `${at(x)} ${x.fall ? 'FALL' : x.put}`).join(' '));
   // the houses 10-16 m past the edge: a car went up to 4.5 m into them before it was put back
   const homes = [[1740, 1, 0.6, 20], [3440, 1, 0.6, 20], [3468, 1, 1.55, 10], [3576, 1, 0.35, 25], [3596, 1, 1.2, 14], [3600, 1, 1.55, 10], [3652, -1, 0.2, 40], [3684, -1, 0.35, 25]].map(q => go(...q));
   check('the houses up to 16 m past the edge stop a car too', homes.every(x => x.wall), homes.filter(x => !x.wall).map(at).join(' ') || `${homes.length} ways into a house`);

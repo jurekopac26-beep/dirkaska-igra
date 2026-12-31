@@ -10302,7 +10302,8 @@ const Core = (function () {
     // (def.halfWidth; Killar: 10 m, the user's decision of 9. 11. 2026 between ~18.10 and ~18.20: the verge, the ditch, the slope and the trees
     // first; a steep cut's rock or a house's wall stops it before that, Track.rock) for time seconds is put back on the road where it is (rescue: on the line, its nose along the road, no damage); closer, stuck,
     // the player's own button puts it back (↺). A fence (Track.fence) holds it on its side (wallCollide) until it breaks. c.offT: how long
-    // it has been out there; c.offN: how many times it was put back (game.js: the player's message)
+    // it has been out there; c.offN: how many times it was put back (game.js: the player's message). With T.unf[2] (Koror) no car falls: one
+    // past the edge of the bridge is put back at once
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
@@ -10311,7 +10312,10 @@ const Core = (function () {
         return;
       }
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
-      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
+      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) {
+        if (T.unf[2]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (Koror: a car falls over the edge on Killar only; here it is put back at once)
+        const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return;
+      }
       if (Math.abs(q.d) - T.w > T.unf[0]) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
     }
