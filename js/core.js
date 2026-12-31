@@ -452,6 +452,7 @@ const Core = (function () {
       // cars in), but wallCollide holds no car there. fallAt: per side ([0] left, [1] right) 1 where a car whose middle passes that line goes over
       // the edge (Race._fall): the drops, and the bridges' sides (no parapets: off the deck into the stream below); elsewhere a car more than reach
       // metres from the road's edge (def.halfWidth) for time seconds is put back on the road (Race._offRoad). unf: [reach, time]
+      // (and, for thin rails: [.., .., how far a car's corner may be past the line of def.rock and still be held]; def.behindWall: how far, m, its middle may be behind that line before it is put back, Santo Antão)
       this.unf = null; this.fallAt = null;
       if (def.unfenced) {
         this.unf = def.unfenced;
@@ -10392,7 +10393,9 @@ const Core = (function () {
       if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
       if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
       const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
-      if ((Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)) { c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
+      if ((Math.abs(q.d) - T.w > T.unf[0] && !(ex > 0 && T.hill && T.hill.on[sd > 0 ? 1 : 0][q.i])) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
+        || (T.def.behindWall && T.rock && T.rock[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - T.rock[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
+        c.offT = (c.offT || 0) + dt; if (c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
