@@ -1,7 +1,6 @@
-// Profil igralca (#1068, točke a–d): the robust edges of the achievements, the stats, the profile file and the copies (js/shramba.js,
+// Profil igralca (#1068, točke a–d): the robust edges of the stats, the profile file and the copies (js/shramba.js,
 // js/game.js). A race to the line on Aguascalientes (the shortest real track): the stats counted once (races, the track, the km and this
-// week's km, Prva dirka unlocked), a copy after it (po dirki, the track named), Dosežki drawn (8 weeks, this week gold, the favourite track,
-// the unlocked achievement at the end). The copies: only the last two races kept, also when three are made at once; a broken copy put back
+// week's km), a copy after it (po dirki, the track named). The copies: only the last two races kept, also when three are made at once; a broken copy put back
 // leaves the saved game as it is. The profile: exported and imported back, the same progress; a broken or foreign file (not JSON, empty,
 // another kind, a bad key, a value not text, too big) refused without a crash and with the message in Slovenian (English in js/lang.js),
 // the saved game untouched; a file whose values are broken JSON still starts the game. localStorage out of reach (a store that refuses,
@@ -25,16 +24,16 @@ try {
   const reloaded = () => pa.waitForFunction(() => window.__game && typeof Shramba !== 'undefined', null, { timeout: 180000 });   // (Shramba: a const of the page, not a property of window)
   const toast = () => pa.evaluate(() => document.getElementById('toast').textContent);
 
-  // 1. a race to the line: the stats counted once, a copy after it, Dosežki drawn
+  // 1. a race to the line: the stats counted once, a copy after it
   const s0 = await pa.evaluate(() => window.__game.stats);
   await startTrack(pa, TRACK);
   await driveToResults(pa);
   await pa.waitForTimeout(300);
   const s1 = await pa.evaluate(() => window.__game.stats);
   const wk = Object.values(s1.wk || {}).reduce((a, b) => a + b, 0);
-  T.check('after the race: races +1, the track counted once, km and time grown, this week\'s km the race\'s km, Prva dirka unlocked',
-    s1.races === s0.races + 1 && s1.tracks[TRACK] === 1 && s1.km > 0.5 && s1.time > 10 && Object.keys(s1.wk).length === 1 && Math.abs(wk - s1.km) < 1e-6 && s1.ach.first > 0,
-    JSON.stringify({ races: s1.races, tracks: s1.tracks, km: s1.km, wk: s1.wk, ach: s1.ach }));
+  T.check('after the race: races +1, the track counted once, km and time grown, this week\'s km the race\'s km',
+    s1.races === s0.races + 1 && s1.tracks[TRACK] === 1 && s1.km > 0.5 && s1.time > 10 && Object.keys(s1.wk).length === 1 && Math.abs(wk - s1.km) < 1e-6,
+    JSON.stringify({ races: s1.races, tracks: s1.tracks, km: s1.km, wk: s1.wk }));
   const saved = await pa.evaluate(() => JSON.parse(localStorage.getItem('tdgp-stats')));
   T.check('the stats saved as counted (tdgp-stats: races, the track, the week)', saved.races === s1.races && saved.tracks[TRACK] === 1 && JSON.stringify(saved.wk) === JSON.stringify(s1.wk), JSON.stringify({ races: saved.races, wk: saved.wk }));
   await pa.evaluate(async () => { for (let i = 0; i < 30 && !(await Shramba.list()).some(r => r.why === 'dirka'); i++) await new Promise(r => setTimeout(r, 500)); });   // (the race's copy, 1.5 s after the line)
@@ -42,15 +41,6 @@ try {
   T.check('a copy after the race (po dirki, the track named, the race in it)', k1.length === 1 && k1[0].why === 'dirka' && k1[0].track === TRACK && k1[0].races === s1.races, JSON.stringify(k1));
   const s2 = await pa.evaluate(() => window.__game.stats);
   T.check('the results screen does not count the race a second time', s2.races === s1.races && s2.tracks[TRACK] === 1, JSON.stringify({ races: s2.races, tracks: s2.tracks }));
-  await pa.evaluate(() => window.__game.onAction('to-stats'));
-  await pa.waitForTimeout(300);
-  const d1 = await pa.evaluate(() => { const b = document.getElementById('stats-body'), cols = [...b.querySelectorAll('.st-wk-c')], ach = [...b.querySelectorAll('.ach')];
-    return { cols: cols.length, now: cols.map(c => c.classList.contains('now')), nowH: (cols[7] && cols[7].querySelector('i').style.height) || '', fav: (b.querySelector('.st-fav') || {}).textContent, favN: (b.querySelector('.st-fav + em') || {}).textContent,
-      got: ach.map(a => a.classList.contains('got')), first: ach.filter(a => a.classList.contains('got')).map(a => a.querySelector('b').textContent), head: (b.querySelector('.ltab-h') || {}).textContent }; });
-  const nAch = Object.keys(s1.ach).length, gotN = d1.got.filter(Boolean).length;
-  T.check('Dosežki: 8 weeks, this week (the last) gold and full, the favourite track Aguascalientes (1 race), the unlocked ones (Prvi cilj among them) all at the end, as many as counted',
-    d1.cols === 8 && d1.now.join() === 'false,false,false,false,false,false,false,true' && d1.nowH === '100%' && /Aguascalientes/.test(d1.fav) && /dirke: 1/.test(d1.favN) &&
-    gotN === nAch && d1.got.indexOf(true) === d1.got.length - gotN && d1.first.includes('Prvi cilj') && d1.head === 'Dosežki ' + nAch + '/' + d1.got.length, JSON.stringify(d1));
 
   // 2. the copies: only the last two races; three made at once still three, only two of them kept; a broken copy put back changes nothing
   const c1 = await pa.evaluate(async () => {
@@ -164,6 +154,7 @@ try {
   T.check('a store with no room at all (every save QuotaExceededError, as in a private window): keep false, no endless loop, none throws',
     calm(l1.full) && l1.full.keep === false && l1.full.victims === 0 && l1.full.apply === false, JSON.stringify(l1.full));
   {
+    await A.ctx.close();   // (the game's page drawn on beside it held the new one's load up over a minute on a busy machine; its errors are kept)
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(), errs = [];
     p.on('pageerror', (e) => errs.push(e.message));

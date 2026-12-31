@@ -33,7 +33,7 @@ const kept = (Q) => Q.evaluate(async () => { await new Promise(r => setTimeout(r
     zb: o.zb && { id: o.zb.id, items: o.zb.items.map(it => ({ n: it.n, t: it.t, img: it.img && it.img.type, gib: (it.gib || []).map(g => g && g.type), zapisi: it.zapisi.map(z => z.barva + ': ' + z.text) })) } })); });
 const vpr = (Q) => Q.evaluate(() => Napake.stanje.vpr);
 try {
-  const { page: Q, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=25', { quality: 'normal', shadows: 0, camera: 'chase' }, { width: 640, height: 360 }, { context: { acceptDownloads: true } });
+  const { page: Q, errors } = await openGame(browser, srv.base + '/index.html?proga=bathurst&t=25', { quality: 'normal', shadows: 0, camera: 'chase', laps: 2 }, { width: 640, height: 360 }, { context: { acceptDownloads: true } });
   await Q.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000, polling: 250 });
   await Q.evaluate(() => window.__game.resume()); await Q.waitForTimeout(300);
   await Q.keyboard.press('KeyF'); await Q.waitForTimeout(1200);

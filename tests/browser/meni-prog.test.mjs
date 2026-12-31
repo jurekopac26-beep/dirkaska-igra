@@ -1,6 +1,6 @@
-// The menus without building every track (docs/meni-prog.md): the old track list, the cups and the new menu's facts of a track read their
+// The menus without building every track (docs/meni-prog.md): the old track list and the new menu's facts of a track read their
 // numbers from MENU.mere (tests/menu-lens.test.js holds them to the game's tracks); the cards' little maps are drawn from an outline.
-//   1. the list and the cups build no track but the one the game has loaded; the cards in sight get their little map, the far ones wait
+//   1. the list builds no track but the one the game has loaded; the cards in sight get their little map, the far ones wait
 //      until the list is scrolled to them; a click on a card keeps the maps in sight (drawn in the same frame, no blank card)
 //   2. the outline of every track is Core.Track's to the bit (the centre line, the normals, the start, the checkpoints, the finish)
 //   3. the cards' text is the same as with every track built
@@ -32,9 +32,6 @@ try {
     const v = cards().filter(inSight); return { id, sel: __game.S.track, sight: v.length, blank: v.filter(blank).map(e => e.dataset.track) };
   });
   T.check('a click on a card: chosen, no card in sight blank in the next frame', kl.sel === kl.id && kl.sight > 0 && !kl.blank.length, JSON.stringify(kl));
-  await page.evaluate(() => __game.onAction('to-champ'));
-  const c = await page.evaluate(() => ({ txt: [...document.querySelectorAll('#ch-body .ch-card .tmeta')].map(e => e.textContent), built: __game.built() }));
-  T.check('the cups: their lengths without a track built', c.txt.length > 0 && c.txt.every(t => /[1-9]\d* km/.test(t)) && c.built.join() === start.join(), JSON.stringify(c));
 
   // 2. (in the page: the browser's own arithmetic)
   const bad = await page.evaluate((start) => {
@@ -54,12 +51,12 @@ try {
 
   // 3. the same list with the table away: every track built, as before
   const txt = await page.evaluate(() => {
-    const read = () => cards().map(e => e.querySelector('.tmeta').textContent), cup = () => [...document.querySelectorAll('#ch-body .tmeta')].map(e => e.textContent);
-    __game.onAction('to-track'); const a = read(); __game.onAction('to-champ'); const p = cup();
-    MENU.mere = null; __game.onAction('to-track'); const b = read(); __game.onAction('to-champ');
-    return { n: a.length, diff: a.map((t, i) => t === b[i] ? null : t + ' | ' + b[i]).filter(Boolean), cups: p.join() === cup().join(), built: __game.built().length };
+    const read = () => cards().map(e => e.querySelector('.tmeta').textContent);
+    __game.onAction('to-track'); const a = read();
+    MENU.mere = null; __game.onAction('to-track'); const b = read();
+    return { n: a.length, diff: a.map((t, i) => t === b[i] ? null : t + ' | ' + b[i]).filter(Boolean), built: __game.built().length };
   });
-  T.check('the cards and the cups say the same as with every track built', txt.n > 70 && !txt.diff.length && txt.cups && txt.built > 70, JSON.stringify(txt).slice(0, 400));
+  T.check('the cards say the same as with every track built', txt.n > 70 && !txt.diff.length && txt.built > 70, JSON.stringify(txt).slice(0, 400));
   T.check('no page errors', !errors.length, errors.join(' | '));
   await ctx.close();
 } finally { await browser.close(); await srv.close(); }

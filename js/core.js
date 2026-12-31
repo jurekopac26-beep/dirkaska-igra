@@ -157,6 +157,10 @@ const Core = (function () {
   // race (RUB.n car-laps for most of it; the rain washes it as the marbles). A car on it grips a little more (RUB.g on the darkest, its
   // middle within RUB.in m of the line, none from RUB.out m: beside it the marbles' band takes over, MARB.gap, so nothing is counted twice)
   const RUB = { n: 60, g: 0.02, in: 0.6, out: 1.2 };
+  // super težka's rivals' line (Track.fastLine): lv its levels from coarse to fine [every how many samples, how many passes], om how far past the
+  // least bend each step goes (over-relaxation: fewer passes), k (1/m) the reserve added to the bend it reckons with, cr the speed (m/s) at
+  // which a crest is weighed and the least of its weight a car keeps there (a bend over a crest counts more)
+  const FASTL = { lv: [[16, 100], [8, 100], [4, 100], [2, 60]], om: 1.3, k: 0.003, cr: [30, 0.25] };
   // cold tyres after a stop (105, every car with tyres, the rivals as the player): a new set from the pits grips TCOLD.g less while cold
   // (ty.cold 1 from the fitting to the way out of the lane, ty.co the distance there), warming up smoothly over the first TCOLD.d of a lap
   // after it (ty.cold to 0, Race._weather). The KOLIBRI keeps its own (KT.cold, Car.kt). A set kept on at a stop, the start's: never cold
@@ -173,7 +177,26 @@ const Core = (function () {
   const noteGrade = (R) => R < 16 ? 1 : R < 26 ? 2 : R < 38 ? 3 : R < 55 ? 4 : R < 80 ? 5 : R < 120 ? 6 : 0;
   const CD_EN = { L: 'left', R: 'right', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', flat: 'flat', hairpin: 'hairpin', square: 'square', long: 'long', tightens: 'tightens', opens: 'opens',
     over: 'over', crest: 'crest', jump: 'jump', bigjump: 'big jump', onto: 'onto', gravel: 'gravel', tarmac: 'tarmac', cobbles: 'cobbles', ring: 'roundabout', straight: 'straight', chicane: 'chicane',
-    into: 'into', and: 'and', caution: 'caution', fin: 'to finish' };
+    into: 'into', and: 'and', caution: 'caution', fin: 'to finish', slight: 'slight', sharp: 'sharp' };
+  // what the game reads of the calls (the user, 31. 12. 2026: »naj govori samo rahlo desno, strogo desno, … brez ostalih številk«): of each
+  // bend only its side and 'slight' (over 38 m of radius) or 'sharp' (the grades 1-3, a hairpin, a square one, a chicane's first way, a
+  // roundabout's exit); no grades, no distances, no crests or surfaces; a call with no bend is left out
+  function cdSimple(N) {
+    const out = [];
+    for (const c of N) {
+      const t = []; let link = 'and';
+      for (let i = 0; i < c.toks.length; i++) {
+        const w = c.toks[i], b = c.toks[i + 1], sd = (x) => x === 'L' || x === 'R';
+        if (w === 'into' || w === 'and') { link = w; continue; }
+        let n = null;
+        if (sd(w)) n = [+b >= 4 ? 'slight' : 'sharp', w]; else if (w === 'flat' && sd(b)) n = ['slight', b];
+        else if ((w === 'hairpin' || w === 'square' || w === 'chicane' || w === 'ring') && sd(b)) n = ['sharp', b];
+        if (n) { if (t.length) t.push(link); t.push(...n); i++; }
+      }
+      if (t.length) out.push(Object.assign({}, c, { toks: t, text: codrvSay(t) }));
+    }
+    return out;
+  }
   const CD_DIST = ['one hundred', 'one fifty', 'two hundred', 'two fifty', 'three hundred', 'three fifty', 'four hundred', 'four fifty', 'five hundred'];
   const cdDist = (w) => /^d\d+$/.test(w) ? +w.slice(1) : 0;
   function codrvSay(t) {
@@ -188,9 +211,9 @@ const Core = (function () {
   const CD_MAX = 24, CD_MAX2 = 44;
   const CD_CAP = {
     sl: { L: 'LEVO', R: 'DESNO', Ls: 'L', Rs: 'D', flat: 'POLNO', flatAfter: true, hairpin: 'LASNICA', square: 'DEVETDESET', squareS: '90', long: 'DOLGO', tightens: 'ZAPIRA', opens: 'ODPIRA', crest: 'GRBINA', jump: 'SKOK',
-      bigjump: 'VELIK SKOK', onto: 'NA', gravel: 'MAKADAM', tarmac: 'ASFALT', cobbles: 'TLAKOVCE', ring: 'KROŽIŠČE', straight: 'NARAVNOST', chicane: 'ŠIKANA', caution: 'POZOR', fin: 'DO CILJA' },
+      bigjump: 'VELIK SKOK', onto: 'NA', gravel: 'MAKADAM', tarmac: 'ASFALT', cobbles: 'TLAKOVCE', ring: 'KROŽIŠČE', straight: 'NARAVNOST', chicane: 'ŠIKANA', slight: 'RAHLO', sharp: 'OSTRO', caution: 'POZOR', fin: 'DO CILJA' },
     en: { L: 'LEFT', R: 'RIGHT', Ls: 'L', Rs: 'R', flat: 'FLAT', hairpin: 'HAIRPIN', square: 'SQUARE', long: 'LONG', tightens: 'TIGHTENS', opens: 'OPENS', crest: 'CREST', jump: 'JUMP',
-      bigjump: 'BIG JUMP', onto: 'ONTO', gravel: 'GRAVEL', tarmac: 'TARMAC', cobbles: 'COBBLES', ring: 'ROUNDABOUT', straight: 'STRAIGHT', chicane: 'CHICANE', caution: 'CAUTION', fin: 'TO FINISH' }
+      bigjump: 'BIG JUMP', onto: 'ONTO', gravel: 'GRAVEL', tarmac: 'TARMAC', cobbles: 'COBBLES', ring: 'ROUNDABOUT', straight: 'STRAIGHT', chicane: 'CHICANE', slight: 'SLIGHT', sharp: 'SHARP', caution: 'CAUTION', fin: 'TO FINISH' }
   };
   function codrvCap(t, lang) {
     const W = CD_CAP[lang] || CD_CAP.sl, notes = [[]];
@@ -203,6 +226,7 @@ const Core = (function () {
       let head, i = 2;
       if (a === 'L' || a === 'R') head = full ? W[a] + ' ' + b : W[a + 's'] + b;
       else if (a === 'flat') head = W.flatAfter ? side(b) + ' ' + W.flat : W.flat + ' ' + side(b);
+      else if (a === 'slight' || a === 'sharp') head = W[a] + ' ' + W[b];
       else if (a === 'hairpin' || a === 'square' || a === 'chicane') head = (!full && W[a + 'S'] || W[a]) + ' ' + side(b);   // (short: '90 L')
       else if (a === 'ring') head = W.ring + ' ' + (b === 'straight' ? W.straight : side(b));
       else if (a === 'onto') head = W.onto + ' ' + W[b];
@@ -1490,6 +1514,45 @@ const Core = (function () {
       if (open) rds[N - 1] = 0;
       this.rds = rds;
       this.gl = this.rl; this.gld = null;   // (the rubber's line: the computed one until voznjaLinija gives the track the player's)
+    }
+    // super težka's rivals' line (docs/ai-po-tvoji-liniji.md, »Super težka«). rl above is the SHORTEST way round (each point pulled to the
+    // middle of its neighbours: a string pulled tight, along the inside of every bend); this is the way that BENDS the least within the same
+    // limits: wide in, by the apex, wide out. The same car with the same grip is 5-12 % quicker along it round a circuit (measured
+    // 30. 12. 2026, the braking and the corners; its physics are untouched). Found from coarse to fine (FASTL.lv: every 16th, 8th, 4th, 2nd
+    // sample, so many passes; 3-7 ms a track), kept per share: 1 all of it, under 1 so far from rl toward it. Over a crest the car is light
+    // (at FASTL.cr[0] m/s, no less than cr[1] of its weight), so a bend there weighs more, by the square: the line runs straight over it
+    // (Ouninpohja, "Nova": 4 % quicker than along rl instead of 2 % slower). A view of the track with its own rl, rk, rds (speedProfile);
+    // its rk carry FASTL.k more of a bend (never more than twice it), by the share: next to nothing in a hairpin, a reserve in the fast bends.
+    fastLine(share) {
+      const key = Math.round(share * 1000), kept = this._fl || (this._fl = new Map()); if (kept.has(key)) return kept.get(key);
+      const N = this.N, px = this.px, pz = this.pz, nx = this.nx, nz = this.nz, wa = this.wa, open = this.open, base = this.rl, F = Object.create(this);
+      const at = open ? (i) => clamp(i, 0, N - 1) : (i) => (i + N) % N, lim = (this.def.barW ? Math.min(this.w, this.def.barW + 0.9) : this.w) - 1.7;
+      const L = new Float64Array(N), W = new Float64Array(N).fill(1), gz = this.hasElev ? this._gzBend([1, 0]) : null; for (let i = 0; i < N; i++) { L[i] = Math.max(0.2, wa ? wa[i] - 1.7 : lim); if (gz) W[i] = clamp(1 + FASTL.cr[0] * FASTL.cr[0] * gz[i], FASTL.cr[1], 1) ** -2; }
+      let off = base;
+      for (const [st, passes] of FASTL.lv) {
+        const n = open ? Math.floor((N - 1) / st) + 1 : Math.max(8, Math.round(N / st)), ix = new Int32Array(n); for (let j = 0; j < n; j++) ix[j] = open ? j * st : Math.round(j * N / n) % N;
+        const o = new Float64Array(n), l = new Float64Array(n), y = new Float64Array(n), X = new Float64Array(n), Z = new Float64Array(n);
+        for (let j = 0; j < n; j++) {   // (the tightest limit within a step: the line between two points keeps to the road too; the crest's weight within half a step)
+          const i = ix[j]; let m = L[i], g = W[i]; for (let k = 1; k < st; k++) { m = Math.min(m, L[at(i + k)], L[at(i - k)]); if (k <= st / 2) g = Math.max(g, W[at(i + k)], W[at(i - k)]); }
+          l[j] = m; y[j] = g; o[j] = clamp(off[i], -m, m); X[j] = px[i] + nx[i] * o[j]; Z[j] = pz[i] + nz[i] * o[j];
+        }
+        for (let r = 0; r < passes; r++) for (let q = 0; q < n; q++) {   // (to and fro; each point to where the bending over its four neighbours is the least, FASTL.om past it)
+          const j = r & 1 ? n - 1 - q : q, i = ix[j]; if (open && (j < 2 || j > n - 3)) continue;
+          const a = j < 2 ? j - 2 + n : j - 2, b = j < 1 ? n - 1 : j - 1, c = j > n - 2 ? 0 : j + 1, d = j > n - 3 ? j + 2 - n : j + 2;
+          const p = y[b], u = 2 * y[j], e = y[c], h = p + 2 * u + e, t = ((p * (2 * X[b] - X[a]) + u * (X[b] + X[c]) + e * (2 * X[c] - X[d])) / h - px[i]) * nx[i] + ((p * (2 * Z[b] - Z[a]) + u * (Z[b] + Z[c]) + e * (2 * Z[c] - Z[d])) / h - pz[i]) * nz[i], v = clamp(o[j] + (t - o[j]) * FASTL.om, -l[j], l[j]);
+          o[j] = v; X[j] = px[i] + nx[i] * v; Z[j] = pz[i] + nz[i] * v;
+        }
+        const w = new Float64Array(N);   // (back onto every sample)
+        for (let j = 0; j < n; j++) { const i = ix[j], last = j + 1 >= n, e = last ? N : ix[j + 1], v = last ? open ? o[j] : o[0] : o[j + 1]; for (let k = i; k < e; k++) w[k] = clamp(o[j] + (v - o[j]) * (k - i) / (e - i), -L[k], L[k]); }
+        off = w;
+      }
+      const rl = F.rl = new Float32Array(N), rk = F.rk = new Float32Array(N), rds = F.rds = new Float32Array(N), x = F.rx = new Float32Array(N), z = F.rz = new Float32Array(N);
+      for (let i = 0; i < N; i++) { rl[i] = base[i] + (off[i] - base[i]) * share; x[i] = px[i] + nx[i] * rl[i]; z[i] = pz[i] + nz[i] * rl[i]; }
+      for (let i = 0; i < N; i++) {
+        const h = open ? Math.min(4, i, N - 1 - i) : 4, a = at(i - h), b = at(i + h), c = at(i + 1); rds[i] = Math.hypot(x[c] - x[i], z[c] - z[i]);
+        if (h) { const u = x[i] - x[a], v = z[i] - z[a], p = x[b] - x[a], q = z[b] - z[a], k = 2 * (u * q - v * p) / Math.max(1e-6, Math.hypot(u, v) * Math.hypot(x[b] - x[i], z[b] - z[i]) * Math.hypot(p, q)); rk[i] = k + clamp(k, -FASTL.k * share, FASTL.k * share); }
+      }
+      kept.set(key, F); return F;
     }
     // the rubber's line (docs/zgumirana-linija.md): where the LOOK of the rubber goes, the layer that builds up on the road (Render) and the
     // worlds' darker band, wheel tracks and braking marks. gl, per sample as rl (m from the centre line): the player's own line, rl + the
@@ -3582,7 +3645,7 @@ const Core = (function () {
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
-      this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
+      this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vp0 = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.stkN = this.stkX = this.stkZ = this.nvKs = this.vAngP = 0;
       this.eng = this.noPull = this.xd = 0;   // (Trki M3: the engine without its water, the menu cars' no pull, the bent wheel's wobble)
       for (const k of Object.keys(this)) this[k] = undefined;
@@ -6682,10 +6745,10 @@ const Core = (function () {
     let rlv = lerp(RL[i0], RL[i1], ft);
     const wl = T.wa ? lerp(T.wa[i0], T.wa[i1], ft) : T.w;
     let lim = wl - (M.aiEdge || 1.25);   // (M.aiEdge: the formula keeps further in; a road of several widths: its width at the look-ahead)
-    const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m)
+    const kerbOut = txv('aiKerb', 0, NVK.aiKerb, c);   // (the new physics' rivals, or by the setting Tekmeci: robniki, over the kerbs at the apex and the exit (the reference video): where the line runs along the asphalt's edge, out by up to kerbOut, never nearer a barrier than half the car and 0.6 m, super težka's 1.6 m: on their line (Track.fastLine) a car cuts a tight bend's inside by up to a metre more than its target)
     if (kerbOut > 0 && T.curb && (T.kerbLR && c.phys === 'nova' ? T.kerbLR[rlv > 0 ? 1 : 0] : T.curb0 || T.curb)[i0] && T.br && !c.inPit && !c.pitWant && !c.pitG) {
       const lin = (T.wa ? T.wa[i0] : T.w) - 1.7, near = clamp((Math.abs(rlv) - lin + 0.8) / 0.8, 0, 1);
-      if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - 0.6 - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
+      if (near > 0) { const sd = rlv > 0 ? 1 : -1, room = clamp((sd > 0 ? T.br[i0] : T.bl[i0]) - M.wid * 0.5 - (race.fast ? 1.6 : 0.6) - lin, 0, kerbOut); rlv += sd * room * near; lim = Math.max(lim, Math.abs(rlv)); }
     }
     if (c.tl && !c.tl.fall && !c.inPit && !c.pitG) rlv -= clamp(0.5 * c.tl.kd2 * lerp(T.rk[i0], T.rk[i1], ft), -3, 3);   // (a semi-trailer behind: wider in a bend by as much as its axles cut in, d^2 / 2R)
     if (c.uLim) { const e = Math.max(c.uLim[i0], c.uLim[i1]); if (e > lim) lim = e; }   // (over the verge, as the player: Race._voznja)
@@ -6739,7 +6802,9 @@ const Core = (function () {
     const ia = T.idx(sA);
     // skill > 1 (hard): faster in the quicker corners and on the brakes, but no faster than the profile through the slowest hairpins,
     // where the cars would only slide wide (tested per car model at the limit)
-    const vpA = (c.vprof || race.vprof)[ia], offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
+    const offErr = Math.abs(q.d - (RL[q.i] + c.aiOff)), offLine = Math.abs(c.aiOff) > 1.2 || offErr > 1.2;
+    // (c.vp0, super težka on a road with traffic: the speeds of its own line hold on that line only. While the traffic leaves it a corridor or a car to follow, or it is off its line, no faster than along the ordinary racing line, else it slides across the road into what it is passing)
+    const vpA = c.vp0 && (c.tfFol || c.tfLo > -90 || c.tfHi < 90 || offErr > 0.8) ? Math.min(c.vprof[ia], c.vp0[ia]) : (c.vprof || race.vprof)[ia];
     let sk = Math.min(c.skill * c.rubber, c.skCap || 1.14) * (c.isPlayer || !T.def.aiPace ? 1 : (T.def.aiPace[c.phys] || T.def.aiPace.cs || 1));   // (def.aiPace: quicker rivals on a track with room for them, skill and cap; never the player's autopilot)
     if (sk > 1 && offLine) sk = 1 + (sk - 1) * 0.3;   // away from the ideal line (overtaking, defending, knocked aside) the extra pace is not there
     let vT = vpA * (sk <= 1 ? sk : 1 + (sk - 1) * sstep(11, 24, vpA));
@@ -6823,11 +6888,11 @@ const Core = (function () {
     else { thr = 0; brk = clamp((v - vT) / 4.5, 0.15, 1); }
     let hand = 0;
     if (c.fl && c.fl.rh && v < 1.5) { thr = 0; brk = v > 0.6 ? 1 : 0.1; hand = 1; }   // (standing in the red flag's queue: on the brake, no creeping on part throttle; stopped, the handbrake as parkBrake: a held brake pedal at a standstill would engage reverse)
-    if (c.chr && !c.isPlayer) {   // a braking zone begins (once: until back on the throttle): a car under pressure (someone right behind for 4 s) may get it wrong, the more nervous the likelier
+    if (c.chr && !c.isPlayer) {   // a braking zone begins (once: until back on the throttle): a car under pressure (someone right behind for 4 s) may get it wrong, the more nervous the likelier (super težka's drivers less often, DIFF_SUP)
       const ch = c.chr;
       if (brk > 0.3 && !ch.brk) {
         ch.brk = true;
-        if (v > 20 && ch.press > 4 && race.chr && race.state === 'racing' && !c.inPit && !c.pitWant && !(race.fl && race._noPass(c)) && rand() < ch.err * 0.06) { ch.mist = 1.3; ch.mk = 1.1 + 0.06 * ch.err; ch.press = 0; race._chrEv('mistake', c); }
+        if (v > 20 && ch.press > 4 && race.chr && race.state === 'racing' && !c.inPit && !c.pitWant && !(race.fl && race._noPass(c)) && rand() < ch.err * 0.06 * (race.diff === DIFF[3] ? DIFF_SUP.err * (c.supV ? 1 - (1 - DIFF_SUP.vod.err) * c.supV : 1) : 1)) { ch.mist = 1.3; ch.mk = 1.1 + 0.06 * ch.err; ch.press = 0; race._chrEv('mistake', c); }
       } else if (thr > 0.4) ch.brk = false;
     }
     // don't stamp on the brakes while turning hard (trail-braking is stable: the slide is the design)
@@ -8053,17 +8118,32 @@ const Core = (function () {
   // one-make class: the formula's rivals are formulas); the qualifying sim sizes itself by it
   const fieldSize = (pm, n) => { const F = pm && !pm.oneMake ? fieldOf(pm) : null; return F && pm.fieldN && !modelsOf(pm.fill) ? Math.min(n, pm.fieldN) : n; };
   const aiDriver = (k, pm, n) => ({ name: DRIVER_NAMES[k % DRIVER_NAMES.length], model: aiModel(k, pm, n), color: AI_COLORS[k % AI_COLORS.length] });
-  // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up when behind (max, from metres)]
+  // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up
+  // when behind (max, from metres)]
   // (skill 1 = the racing-line speed profile; the cars' own limit on the autopilot is about 1.12, the little pico understeers past ~1.08)
   const DIFF = [
     [0.78, 0.86, 0.06, 60, 0.05, 40],    // lahka
     [0.88, 0.97, 0.04, 90, 0.05, 40],    // srednja
     [1.02, 1.12, 0.01, 200, 0.06, 30],   // težka: the front runners drive at the limit and hardly wait for anyone
+    [1.03, 1.06, 0, 200, 0.06, 30],   // super težka: its own line and later braking (DIFF_SUP), never waiting for anyone
   ];
   // CIRCUIT's cups (Race opts.aiLevel, 0..3 continuous, js/kariera.js krogAI): between the rows above, and over težka a fourth row only a
   // World cup reaches (its rivals a level over the chosen difficulty); without aiLevel the race takes DIFF as ever
   const DIFF_X = [1.05, 1.13, 0.005, 260, 0.06, 30];
-  const diffAt = (x) => { const R = DIFF.concat([DIFF_X]), l = clamp(+x || 0, 0, 3), i = Math.min(2, Math.floor(l)), f = l - i; return f ? R[i].map((v, j) => v + (R[i + 1][j] - v) * f) : R[i]; };
+  const diffAt = (x) => { const R = DIFF.slice(0, 3).concat([DIFF_X]), l = clamp(+x || 0, 0, 3), i = Math.min(2, Math.floor(l)), f = l - i; return f ? R[i].map((v, j) => v + (R[i + 1][j] - v) * f) : R[i]; };
+  // super težka besides (DIFF[3]; docs/ai-po-tvoji-liniji.md, »Super težka«). Its rivals are quicker with the same cars and the same grip:
+  // they take the bends out-in-out (Track.fastLine: the others' line is the shortest way round, so its bends are the tightest) and brake
+  // later: brk x the profile's braking (12.5 m/s2 to 16; the cars' own brakes 16 to 20 with the wings' load). up: up a hill hardly any of
+  // it, for there is little braking there: the share of that line (supShare) is all of it on circuits and on roads that climb up[0] or less
+  // on average from the start to the finish (flat, down a hill), falling to up[2] of it at a climb of up[1] and more. On a road with a drop
+  // over the edge (def.drops) neither that line nor the later braking: they would take more cars over it. err: the drivers' mistakes under
+  // pressure (opts.chars) x the others'; re: their reactions at the start, s (LAUNCH.ai: the others'). The player's driving (opts.voznja,
+  // Race._voznja) is not for them: this line is as quick or quicker. DIFF_PICO: the pico's cap by difficulty.
+  // malo, the user's decision of 30. 12. 2026: roads with as little braking as up a hill, so no more of that line than there (up[2])
+  // vod, the user's decision of 19. 12. 2026: its quickest n drivers (s.rk 0..n-1, the quickest the most) besides err x vod.err fewer
+  // mistakes under pressure and braking later still: brk + up to vod.brk (to 18 m/s2 at the quickest)
+  const DIFF_SUP = { err: 0.3, re: [0.12, 0.3], brk: 1.3, up: [0.015, 0.05, 0.1], malo: ['ouninpohja'], vod: { n: 3, err: 0.3, brk: 0.15 } }, DIFF_PICO = [1, 1, 1, 1.03];
+  const supShare = (T) => T.def.drops ? 0 : DIFF_SUP.malo.includes(T.def.id) ? DIFF_SUP.up[2] : T.open ? 1 - (1 - DIFF_SUP.up[2]) * sstep(DIFF_SUP.up[0], DIFF_SUP.up[1], (T.hy[T.N - 1] - T.hy[0]) / T.len) : 1;
   // the start's reaction (Race opts.launch; on by default in a race from the grid, see Race): a car sets off at its first press of the
   // throttle after the lights go out (c.lch.re: that moment on the race clock, s); the later the press, the more its driven wheels spin
   // in the first metres: for win + winK x sev s after the press their grip is down by up to depth x sev (sev 0 at r0 or quicker, 1 at
@@ -8439,7 +8519,8 @@ const Core = (function () {
       const R = rng(opts.seed || 7);
       Object.defineProperty(this, 'rnd', { value: opts.repro ? rng(((opts.seed || 7) * 48271 + 29) >>> 0) : MR, enumerable: false });   // (the race's own random numbers: rand)
       // AI roster
-      const diff = Number.isFinite(opts.aiLevel) ? diffAt(opts.aiLevel) : DIFF[clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 2)]; this.diff = diff;   // (the fourth level, super težka: a race takes it as težka)
+      const dk = clamp(opts.difficulty == null ? 1 : opts.difficulty, 0, 3), diff = dk < 3 && Number.isFinite(opts.aiLevel) ? diffAt(opts.aiLevel) : DIFF[dk]; this.diff = diff;   // (super težka: a race of its own, DIFF[3], a cup's too (over its aiLevel))
+      const reAI = diff === DIFF[3] ? DIFF_SUP.re : LAUNCH.ai;   // (the start's reactions: super težka's quicker)
       if (oneMake) this.oneMake = oneMake;
       const aiSpecs = [];
       const spr = TX.aiSpr != null ? TX.aiSpr : opts.phys === 'nova' ? NVK.aiSpr : 1, sLo = spr === 1 ? diff[0] : diff[1] - (diff[1] - diff[0]) * spr;   // (the new physics, or the setting Tekmeci: razpon hitrosti: the field's paces closer together, NVK.aiSpr)
@@ -8480,8 +8561,9 @@ const Core = (function () {
         } else {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
-          c.skCap = s.model.id === 'pico' ? 1.0 : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
-          if (launch) c.lch = lch(LAUNCH.ai[0] + (LAUNCH.ai[1] - LAUNCH.ai[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
+          c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
+          if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
+          if (launch) c.lch = lch(reAI[0] + (reAI[1] - reAI[0]) * clamp(0.6 * RL() + 0.4 * s.rk / Math.max(1, nAI - 1), 0, 1));   // (the quicker drivers react quicker, on the whole)
           if (opts.chars) {   // a character (in an object: the golden references digest only the plain fields); the player's standing rival (opts.rival: its roster index) a touch quicker
             const d = driverChar(s.rk), rv = opts.rival === s.rk;
             c.chr = { k: s.rk, agg: d.agg, err: d.err, rival: rv, press: 0, mist: 0, mk: 1, brk: false, defT: 0, defCool: 0, duel: 0, duelOn: false };
@@ -8768,6 +8850,15 @@ const Core = (function () {
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
       this._voznja();
+      if (this.diff === DIFF[3] && supShare(track)) {   // (super težka: every rival along the least-bending line (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
+        const U = this.fast || (this.fast = track.fastLine(supShare(track))), own = new Map();
+        for (const c of this.cars) if (!c.net && !c.isPlayer) {
+          const M = this.field ? c.m : null, kb = DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0), id = (M ? M.id : '') + kb; let v = own.get(id);
+          if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
+          if (opts.traffic) c.vp0 = M ? c.vprof : this.vprof;   // (the ordinary racing line's speeds, for the moments the traffic decides where it drives: aiControl)
+          c.vprof = v; c.uRl = U.rl;
+        }
+      }
     }
 
     // the player's driving (opts.voznja: their profiles of this track, one for each weather, the averages measured from the recordings of
@@ -8778,7 +8869,8 @@ const Core = (function () {
     // for every sample, laid up the road by as far as aiDrive reads ahead at that speed (v·0.22 + 3 m, sA), so the car is at it where the
     // player was; VZ_PL over it where the player is on the throttle (pl: there its engine decides), NaN where the profile has no
     // measurement (its own pace). By difficulty (the car's skill, lamOf): on easy as the player's slower laps, on medium between them and
-    // their average, on hard (and super hard, raced as hard) from the average toward their quicker laps (ql, qh); over the verge only
+    // their average, on hard from the average toward their quicker laps (ql, qh); not on super hard, whose rivals have a line and a pace of
+    // their own (_prof, DIFF_SUP), as quick as the player's on the track with a profile, 4 to 8 % quicker than the style; over the verge only
     // where the player went (tr, dt; not a semi-trailer). A real track (not def.test, not def.pending) without a profile, or a car not of
     // its class: the player's style (Korak 3; opts.voznja's VOZNJA_SLOG, razredi: a profile of it for this track, voznjaIzSloga), the same,
     // its target blended with the car's own (wv: 0 its own, as aiDrive's, read where aiDrive reads its profile), never over the verge; not
@@ -8787,7 +8879,7 @@ const Core = (function () {
     // Again after every change of the profiles (the weather): a profile of the weather the road has now (the style: the dry), or none (the
     // race's own AI)
     _voznja() {
-      const T = this.track, all = this.opts.voznja ? [].concat(this.opts.voznja) : [];
+      const T = this.track, all = this.opts.voznja && this.diff !== DIFF[3] ? [].concat(this.opts.voznja) : [];
       for (const c of this.cars) c.uRl = c.uT = c.uLim = null;
       this.voznja = null;
       if (!all.length) return;
@@ -10484,8 +10576,8 @@ const Core = (function () {
   // a prize's factor for the car it is won in: the root of its price / 50 000, from 1x (a 50 000 car and cheaper) to 5x (1 250 000 and dearer)
   const careerCarK = (id) => clamp(Math.sqrt((CAREER.car[id] || 0) / 50000), 1, 5);
   // prize money for a race: pos (1 = the winner), n cars (up to 13: the places spread over the table, the last 750; more: the table by the
-  // place, from the 13th on 750), the race distance in m, the difficulty (0..3: super težka pays most; a race
-  // itself drives it as težka), the car it is won in (its id: careerCarK; none: 1x); rounded to 50
+  // place, from the 13th on 750), the race distance in m, the difficulty (0..3: super težka pays most, a race's own level
+  // since 9. 11. 2026, DIFF[3]), the car it is won in (its id: careerCarK; none: 1x); rounded to 50
   function careerPrize(pos, n, dist, diff, car) {
     const k = clamp(dist / 8000, 0.6, 2.5) * (CAREER.diff[diff] || 1) * (car ? careerCarK(car) : 1), P = CAREER.place, i = n > P.length ? pos - 1 : Math.round((pos - 1) * (P.length - 1) / Math.max(1, n - 1));   // (a field of more than 13: by the place itself, the 13th and later the last)
     return Math.round(P[clamp(i, 0, P.length - 1)] * k / 50) * 50;
@@ -10742,7 +10834,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,

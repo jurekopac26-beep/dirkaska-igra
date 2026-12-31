@@ -1,6 +1,5 @@
-// The achievements and the statistics, a ghost shared with a friend, the profile moved to another phone. A race at the track on
-// autopilot: the numbers counted (a race, km, time, the track), the first achievement on the results and on the Dosežki screen (with the
-// counting ones' progress). Its flying lap's ghost shared from the leaderboard as a link (a #duh=... address, deflated) and as a file; a
+// The statistics, a ghost shared with a friend, the profile moved to another phone. A race at the track on
+// autopilot: the numbers counted (a race, km, time, the track). Its flying lap's ghost shared from the leaderboard as a link (a #duh=... address, deflated) and as a file; a
 // second phone (a fresh profile) opens the link: the friend's ghost kept for the track, the track chosen, and in a race there it drives
 // orange with the friend's name over it on the flying laps; brought in from the file too. The profile exported to a file and imported on
 // the second phone (asked first): after the game starts again it has the first one's records, stats, career and ghost.
@@ -16,19 +15,12 @@ try {
   const pa = A.page;
   await pa.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: srv.base });
 
-  // 1. a race to the line: the numbers, the first achievement
+  // 1. a race to the line: the numbers
   await startTrack(pa, PROGA);
   await driveToResults(pa);   // (on autopilot; stuck against the barrier, put back on the road: lib.mjs)
-  const s1 = await pa.evaluate(() => ({ st: window.__game.stats, len: window.__game.race.track.len * window.__game.race.laps / 1000, sub: document.getElementById('res-sub').textContent }));
-  T.check('a race counted: 1 race, the km (the length of the race), the time, the track; "Prvi cilj" unlocked, on the results', s1.st.races === 1 && s1.st.km > s1.len * 0.85 && s1.st.km < s1.len * 1.5 && s1.st.time > 60 && s1.st.tracks[PROGA] === 1 && s1.st.ach.first > 0 && /Novi dosežki: .*Prvi cilj/.test(s1.sub),
-    JSON.stringify({ races: s1.st.races, km: s1.st.km, time: s1.st.time, ach: Object.keys(s1.st.ach), sub: s1.sub }));
-  await pa.evaluate((id) => { window.__game.stats.tracks[id] = 1; window.__game.onAction('to-title'); window.__game.onAction('to-stats'); }, SKRITA);
-  await pa.waitForTimeout(300);
-  const s2 = await pa.evaluate(() => ({ cells: [...document.querySelectorAll('.st-cell')].map(c => c.innerText.replace(/\s+/g, ' ')), got: [...document.querySelectorAll('.ach.got b')].map(b => b.textContent), all: document.querySelectorAll('.ach').length,
-    cards: Core.TRACKS.filter(d => !d.variantOf && !MENU.stanje(d)).length,   // (the tracks on the list, by the game's own rule, MENU.stanje: the variants on their cards; the frozen ones kept on the list (MENU.ohranjene) counted, the hidden ones (test, pending) not)
-    km100: [...document.querySelectorAll('.ach')].find(a => /100 kilometrov/.test(a.innerText)).innerText }));
-  // (the race above is on a real track: the tracks' counter counts it; one not in the menu, SKRITA, set as raced too, is not counted)
-  T.check(`Dosežki: the numbers (Dirke 1, Proge 1/${s2.cards} ...), every achievement, the unlocked ones gold, the counting ones how far`, s2.cells.some(c => /^1 Dirke$/.test(c)) && s2.cells.includes(`1/${s2.cards} Proge`) && s2.got.includes('Prvi cilj') && s2.all >= 25 && /\(\d+,\d\/100\)/.test(s2.km100), JSON.stringify(s2));
+  const s1 = await pa.evaluate(() => ({ st: window.__game.stats, len: window.__game.race.track.len * window.__game.race.laps / 1000 }));
+  T.check('a race counted: 1 race, the km (the length of the race), the time, the track', s1.st.races === 1 && s1.st.km > s1.len * 0.85 && s1.st.km < s1.len * 1.5 && s1.st.time > 60 && s1.st.tracks[PROGA] === 1,
+    JSON.stringify({ races: s1.st.races, km: s1.st.km, time: s1.st.time }));
 
   // 2. the ghost of the flying lap shared: a link and a file
   await pa.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-board'); });
@@ -81,9 +73,9 @@ try {
   const [pc] = await Promise.all([pb.waitForEvent('filechooser'), pb.evaluate(() => window.__game.onAction('prof-import'))]);
   await Promise.all([pb.waitForNavigation({ timeout: 60000 }), pc.setFiles(ppath)]);
   await pb.waitForFunction(() => window.__game, null, { timeout: 180000 });
-  const p2 = await pb.evaluate(() => ({ name: window.__game.S.name, races: window.__game.stats.races, ach: Object.keys(window.__game.stats.ach), rec: JSON.parse(localStorage.getItem('tdgp-records')).tracks[progaRec() + '@cs'], ghost: !!localStorage.getItem('tdgp-ghost-' + progaRec() + '@cs'), friend: !!localStorage.getItem('tdgp-fghost-' + PROGA) }));
+  const p2 = await pb.evaluate(() => ({ name: window.__game.S.name, races: window.__game.stats.races, rec: JSON.parse(localStorage.getItem('tdgp-records')).tracks[progaRec() + '@cs'], ghost: !!localStorage.getItem('tdgp-ghost-' + progaRec() + '@cs'), friend: !!localStorage.getItem('tdgp-fghost-' + PROGA) }));
   // (the test's own start-up script writes the settings again at every load, so the name is not compared)
-  T.check('the profile imported: the stats, the records and the ghost of the first phone (the second\'s own things replaced)', p2.races === 1 && p2.ach.includes('first') && p2.rec && p2.rec.bestLap > 0 && p2.ghost && !p2.friend, JSON.stringify(p2));
+  T.check('the profile imported: the stats, the records and the ghost of the first phone (the second\'s own things replaced)', p2.races === 1 && p2.rec && p2.rec.bestLap > 0 && p2.ghost && !p2.friend, JSON.stringify(p2));
 
   T.check('no page errors', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5).join(' | '));
 } catch (e) {

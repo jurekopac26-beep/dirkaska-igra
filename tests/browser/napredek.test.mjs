@@ -113,7 +113,7 @@ try {
       s && s.sound === 0 && s.lang === 'en' && s.name === 'Stari' && s.difficulty === 2 && s.camera === 'chase' && s.zoom === 1.4 && s.assist === 2 && s.quali === 0 && s.damage === 1 && s.phys === 'cs' && !('crNB' in s) && s.vibrate === 2,
       JSON.stringify(s && { sound: s.sound, lang: s.lang, name: s.name, difficulty: s.difficulty, camera: s.camera, zoom: s.zoom, assist: s.assist, quali: s.quali, damage: s.damage, phys: s.phys, crNB: s.crNB, vibrate: s.vibrate }));
     const u = s && s.upg || {};
-    T.check('its upgrades in the free game kept (a retired model\'s: its heir\'s)', same(u[other], lvl([1, 2, 0, 3])) && (!meta.ret || same(u[meta.ret.heir], lvl([2, 0, 0, 0]))), JSON.stringify(u));
+    T.check('its upgrades in the free game kept, the better level of each part with the career\'s (the free set of 30. 12. 2026; a retired model\'s: its heir\'s)', same(u[other], lvl([2, 2, 2, 3])) && (!meta.ret || same(u[meta.ret.heir], lvl([3, 0, 1, 0]))), JSON.stringify(u));
     // (the career as the game reads it: kept on disk as it was until the game saves it, js/game.js careerLoad)
     const c = await page.evaluate(() => JSON.parse(JSON.stringify(window.__game.career)));
     const wantCars = [meta.car0, other].concat(meta.ret && meta.ret.heir !== other && meta.ret.heir !== meta.car0 ? [meta.ret.heir] : []);

@@ -1,6 +1,6 @@
 // The game in English (Nastavitve: Jezik · Language): every screen and the HUD show no Slovenian (no č, š, ž outside the names of
 // drivers and places, no Slovenian words), with the expected English on each (the title, the cars, the upgrades, the tracks, the
-// settings, the leaderboard, the championship, the career, a friend's race); a race on autopilot to the results; a vehicle of the fleet
+// settings, the leaderboard, a friend's race); a race on autopilot to the results; a vehicle of the fleet
 // (the MIŠKA): its category and description on the car screen; a car destroyed in a race (the KAZE RS: the banner, Retire, the pause,
 // the results with Retired); then the switch in the settings back to Slovenian: the page and the title in Slovenian at once, and English
 // again; the garage (garaza.html) in English, its top strip and its labels.
@@ -30,10 +30,10 @@ try {
   }, extra || null);
 
   // 1. the title
-  const t1 = await page.evaluate(() => ({ lang: document.documentElement.lang, champ: document.getElementById('btn-champ').textContent, sub: document.getElementById('title-sub').textContent, hint: document.getElementById('title-hint').textContent,
+  const t1 = await page.evaluate(() => ({ lang: document.documentElement.lang, sub: document.getElementById('title-sub').textContent, hint: document.getElementById('title-hint').textContent,
     race: document.querySelector('[data-act="to-car"]').textContent }));
   const s1 = await slovene();
-  T.check('title in English: Race, Championship, "<the track> · N laps · 21 rivals", "Track: <the track>", <html lang="en">', t1.lang === 'en' && t1.race === 'Race' && t1.champ === 'Championship' && t1.sub === `${progaIme('en')} · ${progaDef().laps} laps · 21 rivals` &&
+  T.check('title in English: Race, "<the track> · N laps · 21 rivals", "Track: <the track>", <html lang="en">', t1.lang === 'en' && t1.race === 'Race' && t1.sub === `${progaIme('en')} · ${progaDef().laps} laps · 21 rivals` &&
     t1.hint === `Track: ${progaIme('en')}. Controls: Buttons. Change them in the settings.` && !s1.length, JSON.stringify({ t1, s1 }));
 
   // 2. the cars and their upgrades
@@ -64,23 +64,13 @@ try {
   T.check('settings in English, "English" chosen, labels too (aria-label)', g4.sel === 'English' && g4.name === 'Driver name' && g4.aria === 'Driver name for the leaderboard' && !s4.length, JSON.stringify({ g4, s4 }));
   await act('settings-done'); await page.waitForTimeout(150);
 
-  // 5. the leaderboard, the championship, the career, a friend's race
+  // 5. the leaderboard, a friend's race
   await act('to-title'); await page.waitForTimeout(150); await act('to-board'); await page.waitForTimeout(250);
   const b5 = await txt('board-body'), s5 = await slovene();
   await page.evaluate(() => { window.__game.S.mode = 'tt'; document.querySelector('[data-board="pikes"]').click(); }); await page.waitForTimeout(200);   // (mode tt: Pikes Peak's tab is its time trial's; a real circuit has one too, so only here)
   const b5p = await txt('board-body'), s5p = await slovene();
   await page.evaluate(() => { window.__game.S.mode = 'race'; });
   T.check('leaderboard in English (a circuit\'s records, a time trial\'s board)', b5.startsWith(`Records · ${progaIme('en')} · ${progaDef().laps} laps`) && /Best lap/.test(b5) && /No times on this track yet\. Drive the climb/.test(b5p) && !s5.length && !s5p.length, JSON.stringify({ b5, b5p, s5, s5p }));
-  const champCards = () => page.evaluate(() => ({ cards: [...document.querySelectorAll('.ch-card h3')].map(h => h.textContent).join('/'), meta: document.querySelector('.ch-card .tmeta').textContent, go: document.getElementById('ch-go').textContent, diff: document.getElementById('ch-diff').textContent }));
-  await act('to-champ'); await page.waitForTimeout(250);
-  const h5 = await champCards(), sh = await slovene();
-  T.check('championship in English: Home Cup ("3 races"), Short tracks, Legends, Grand Championship, Start the championship', h5.cards === 'Home Cup/Short tracks/Legends/Grand Championship' && /^3 races · \d+ km$/.test(h5.meta) && h5.go === 'Start the championship' && /^Difficulty: medium/.test(h5.diff) && !sh.length, JSON.stringify({ h5, sh }));
-  await act('to-career'); await page.waitForTimeout(200);
-  const r5 = await page.evaluate(() => ({ info: document.getElementById('career-info').textContent, money: document.getElementById('career-money').textContent, toggle: document.getElementById('career-toggle').textContent,
-    garage: [...document.querySelectorAll('#career-garage h4')].map(h => h.textContent).join('/'), price: (document.querySelectorAll('#career-garage .gcar .pr')[1] || {}).textContent }));   // (the MIŠKA's)
-  const sr = await slovene();
-  T.check('career in English, the money as 10,000 🪙 (coins, no €); the garage under the categories (Small cars … Specials, Traffic), the prices as 6,000 🪙', /^In the career you earn money/.test(r5.info) && /You start with 10,000\u00a0🪙 and the LEV S\./.test(r5.info) && r5.money === '10,000\u00a0🪙' && r5.toggle === 'Start career' &&
-    r5.garage === 'Small cars/Sports cars/Supercars/Classics/Rally/Off-road/Racing/Trucks/Electric/Specials/Traffic' && /^\d+,\d{3}\u00a0🪙$/.test(r5.price || '') && !sr.length, JSON.stringify({ r5, sr }));
   await act('to-title'); await page.waitForTimeout(150); await act('to-online'); await page.waitForTimeout(250);
   const o5 = await page.evaluate(() => document.querySelector('#s-online').innerText);
   const so = await slovene();
@@ -114,8 +104,8 @@ try {
   await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 180000 });
   const r6 = await page.evaluate(() => ({ title: document.getElementById('res-title').textContent, pos: document.getElementById('res-pos').textContent, sub: document.getElementById('res-sub').textContent, head: document.querySelector('#res-table thead').innerText }));
   const sR = await slovene();
-  T.check('results in English: Victory! / On the podium! / Finish, "Race time ... You started 22nd. (New achievements: ...)", Driver / Car / Time / Best lap', /^(Victory!|On the podium!|Finish)$/.test(r6.title) && /^\d+(st|nd|rd|th)$/.test(r6.pos) &&
-    /^Race time \d+:\d\d\.\d{3}, best lap \d+:\d\d\.\d{3}.*\. You started 22nd\.( New achievements: [A-Z][\w ,]+\.)?$/.test(r6.sub) && /Driver/.test(r6.head) && /Best lap/.test(r6.head) && !sR.length, JSON.stringify({ r6, sR }));
+  T.check('results in English: Victory! / On the podium! / Finish, "Race time ... You started 22nd.", Driver / Car / Time / Best lap', /^(Victory!|On the podium!|Finish)$/.test(r6.title) && /^\d+(st|nd|rd|th)$/.test(r6.pos) &&
+    /^Race time \d+:\d\d\.\d{3}, best lap \d+:\d\d\.\d{3}.*\. You started 22nd\.$/.test(r6.sub) && /Driver/.test(r6.head) && /Best lap/.test(r6.head) && !sR.length, JSON.stringify({ r6, sR }));
 
   // 6b. a vehicle of the fleet: the MIŠKA (Small cars, its engine at the back) on the car screen; then the KAZE RS in a race destroyed
   //     (wreckCar): VEHICLE DESTROYED with Retire on the HUD, the pause with View the car and Retire, the first tap asks (Really retire?
@@ -153,8 +143,8 @@ try {
   await page.evaluate(() => document.querySelector('[data-set="lang"] button[data-v="sl"]').click()); await page.waitForTimeout(250);
   const g7 = await page.evaluate(() => ({ lang: document.documentElement.lang, S: window.__game.S.lang, name: document.querySelector('#set-name').closest('.row').querySelector('.rlbl').textContent, done: document.querySelector('[data-act="settings-done"]').textContent, stored: JSON.parse(localStorage.getItem('tdgp-settings')).lang, player: window.__game.S.name }));
   await act('settings-done'); await page.waitForTimeout(200);
-  const t7 = await page.evaluate(() => ({ champ: document.getElementById('btn-champ').textContent, sub: document.getElementById('title-sub').textContent, race: document.querySelector('[data-act="to-car"]').textContent }));
-  T.check('Slovenian again at once: the settings (Ime voznika, Končano), the title (Dirkaj, Prvenstvo, "N krogov · 21 nasprotnikov"), kept; the default name Igralec', g7.lang === 'sl' && g7.S === 'sl' && g7.stored === 'sl' && g7.name === 'Ime voznika' && g7.done === 'Končano' && t7.race === 'Dirkaj' && t7.champ === 'Prvenstvo' &&
+  const t7 = await page.evaluate(() => ({ sub: document.getElementById('title-sub').textContent, race: document.querySelector('[data-act="to-car"]').textContent }));
+  T.check('Slovenian again at once: the settings (Ime voznika, Končano), the title (Dirkaj, "N krogov · 21 nasprotnikov"), kept; the default name Igralec', g7.lang === 'sl' && g7.S === 'sl' && g7.stored === 'sl' && g7.name === 'Ime voznika' && g7.done === 'Končano' && t7.race === 'Dirkaj' &&
     t7.sub.replace(/ krog(i|ov) · /, ' krogov · ') === `${progaIme()} · ${progaDef().laps} krogov · 21 nasprotnikov` && g7.player === 'Igralec', JSON.stringify({ g7, t7 }));
   await act('to-settings'); await page.waitForTimeout(150);
   await page.evaluate(() => document.querySelector('[data-set="lang"] button[data-v="en"]').click()); await page.waitForTimeout(250);
