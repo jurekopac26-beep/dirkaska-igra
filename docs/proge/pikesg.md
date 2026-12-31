@@ -145,6 +145,8 @@ Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Sedemnajsti krog videza«): ju
 
 Skupaj z asfaltno cesto (`docs/proge/pikes.md`, »Osemnajsti krog videza«): zamolklo zelena podrast in odprte krošnje borov *Pinus flexilis*. Makadam ima svetlejše zbite kolesnice in temnejši nasuti drobir med njimi in ob robu; ostane brez talnih črt. Videz čaka na potrditev uporabnika.
 
+Neodvisen pregled K1612 (31. 12. 2026): DA; ponoči na VISOKI z 22 avti 304 → 298 klicev (`docs/proge/pikes.md`).
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.

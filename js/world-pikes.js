@@ -465,6 +465,7 @@
     };
     m.customProgramCacheKey = () => niz ? 'pkSkalan' : 'pkSkala'; return m;
   }
+  const plZam = (size) => { const C = new Chunks(size, true), f = C.get; C.get = (x, z) => f.call(C, x + size / 2, z + size / 2); return C; };   // (chunks shifted by half: the start grid lies at 0, 0, where four unshifted chunks meet, each a draw call of its own)
   let plSTx = null;
   function plSenMat() {   // soft dark ground under rocks, trees and shrubs
     if (!plSTx) { const S = 64, d = new Uint8Array(S * S * 4); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const r = Math.hypot(i - 31.5, j - 31.5) / 31.5; d[(j * S + i) * 4 + 3] = 255 * Math.pow(Math.max(0, 1 - r), 1.5); } plSTx = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); plSTx.generateMipmaps = true; plSTx.minFilter = THREE.LinearMipmapLinearFilter; plSTx.magFilter = THREE.LinearFilter; plSTx.needsUpdate = true; }
@@ -3977,7 +3978,7 @@
   /* ---- round 9: the modern race on the asphalt (not on the gravel variant): safety foam blocks and catch fences, TV camera towers and cranes,
      the modern paddock at the start (team trucks, EV chargers, inflatable arches, a big screen), rescue vehicles and the helipad (own random stream) ---- */
   function pkModern(K) {
-    const R = rng(9907), { scen, CR, sStart, sFin } = K, gy = pkGround, PI = Math.PI, W1 = [1, 1, 1], out = K.out, tg = new Chunks(250, true);
+    const R = rng(9907), { scen, CR, sStart, sFin } = K, gy = pkGround, PI = Math.PI, W1 = [1, 1, 1], out = K.out, tg = plZam(1000);
     const info = out.pkMod = { foam: 0, fence: 0, tv: [], jib: [], ph: [], trucks: 0, ev: 0, heli: null, resc: [], screen: null, arch: null };   // (where things went: the tests and the screenshot tools)
     const hard = (x, z) => { for (const e of K.excl) if (!K.crSoft.has(e) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r) return true; return false; };   // buildings, pads, landmarks (not the crowds' tree-only circles)
     const busy = (x, z, r) => { const S = CR.ppl.size; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = CR.ppl.map.get((Math.floor(x / S) + a) + ',' + (Math.floor(z / S) + b)); if (L) for (let q = 0; q < L.length; q += 9) if ((L[q] - x) ** 2 + (L[q + 2] - z) ** 2 < r * r) return true; } return false; };
@@ -5030,8 +5031,8 @@
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), W1 = [1, 1, 1];
-    PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) } : null; plT = PL ? T : null;
-    const txt = () => { const C = new Chunks(250, true); return { quadO: (...a) => C.get(a[0][0], a[0][2]).quadO(...a), addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 250 m chunks (each one a mesh drawn only near them)
+    PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: plZam(500), r: new Chunks(110), s: plZam(440) } : null; plT = PL ? T : null;
+    const txt = () => { const C = plZam(1000); return { quadO: (...a) => C.get(a[0][0], a[0][2]).quadO(...a), addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 1 km chunks, a few hundred vertices on the whole road
     const ban = txt();
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
@@ -5519,7 +5520,7 @@
     yield;
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
-    if (plDa) PL = { a: new Chunks(110, true), b: new Chunks(330, true), r: new Chunks(110), s: new Chunks(220, true) };   // (the ponderosa pines' needles)
+    if (plDa) PL = { a: new Chunks(110, true), b: plZam(660), r: new Chunks(110), s: plZam(440) };   // (the ponderosa pines' needles)
     const rob = (x, z) => { const b = PL.b.get(x, z); (PL.rob = PL.rob || []).push([b, b.P.length]); return b; };
     const chB = PK_LEPO ? API.chaseBt : null; if (chB) chB.mehka = () => {}; if (chB && plDa) { chB.snop = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 5, x, y, z, w * 1.15, h * 1.2, plK(col, 1.6), 3, plH(x, z, 6301), 0.45); };
       chB.bush = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 4, x, y, z, w * 0.95, h * 1.25, plK(col, 1.35), 3, plH(x, z, 6302), 0.7); }; }   // (the roadside's tufts and cushions: leaf cards, one draw each as the cones they replace)

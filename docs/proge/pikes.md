@@ -684,4 +684,17 @@ Makadamska cesta ostane brez črt; asfaltna ima iste črte kot v krogu 17. Model
 
 Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
 
-**Ostaja:** ponoči na VISOKI startna postavitev za 4–5 klicev presega mejo 300, enako že v krogu 17 (tam mirujoča postavitev ni bila izmerjena). Ko avti speljejo, pade na približno 140; razliko naredijo avti (skupna koda). Poskus z večjimi kosi tekstur, skal in senc je prihranil le 1–3 klice in dvignil oglišča do 919 tisoč, zato ni vključen. Zeleni odtenki ob cesti so se spremenili blago. Časa slike na telefonu nismo merili.
+**Ostalo po krogu (rešeno v pregledu K1612, spodaj):** ponoči na VISOKI startna postavitev za 4–5 klicev presega mejo 300, enako že v krogu 17 (tam mirujoča postavitev ni bila izmerjena). Ko avti speljejo, pade na približno 140; razliko naredijo avti (skupna koda). Poskus z večjimi kosi tekstur, skal in senc je prihranil le 1–3 klice in dvignil oglišča do 919 tisoč, zato ni vključen. Zeleni odtenki ob cesti so se spremenili blago. Časa slike na telefonu nismo merili.
+
+**Neodvisen pregled (K1612, 31. 12. 2026, veja `pregled/pikes-k1612-3012`): DA, z enim popravkom (manj klicev).** Nočni presežek je tudi na `main` (306 klicev na asfaltu; 215 od tega avti s sencami). Znižala ga je proga sama: table, sence na tleh in rastje so v koščkih, zamaknjenih za pol koščka, ker startna vrsta stoji ravno na stiku štirih; mreže, lege in barve so iste.
+
+| Največ klicev (vse na startu), 22 avtov | Asfalt: `main` → zdaj | Makadam: `main` → zdaj |
+|---|---|---|
+| VISOKA, suho | 278 → 271 | 275 → 269 |
+| VISOKA, dež | 276 → 269 | 275 → 270 |
+| VISOKA, noč | 306 → **298** | 304 → **298** |
+| NIZKA, suho | 250 → 247 | 247 → 245 |
+
+Po vsej progi (suho, VISOKA in NIZKA, 260 s) največ 740 tisoč oglišč. Pot vseh 22 avtov je v prvih 60 s enaka kot na `main`. Slike kroga s popravkom in brez njega so enake (8 mest, 0 % razlike), utripanja ni (premik kamere po 1 cm). Številke `main` → zdaj vsebujejo tudi kroge 16–18. `world.test.mjs` je na veji rdeč samo pri referenci sveta (na `main` zelen): po združitvi jo posodobi `golden.yml`.
+
+Oblika krošenj: nepravilna, pogosto večdebelna krošnja je potrjena še pri kanadskem gozdnem uradu (»crown irregular«) in v popisu vrst Britanske Kolumbije (»wide and irregular«); gostota ostaja ocena.
