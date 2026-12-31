@@ -90,7 +90,7 @@ try {
 
   // 5. six laps with fuel: the window for the stop at the second lap's line; on the lap it must be made BOKSI V TEM KROGU with the place it
   // gives; the stop made as told: after it the place
-  await page.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="fuel"] button[data-v="1"]').click(); document.querySelector('[data-set="length"] button[data-v="long"]').click(); g.onAction('settings-done'); });
+  await page.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-settings'); document.querySelector('[data-set="fuel"] button[data-v="1"]').click(); g.S.laps = 6; g.onAction('settings-done'); });
   await startTrack(page, 'toskana');
   await page.evaluate(() => { window.__game.race.player.kt = null; });   // (every car offline has a tyre each of its own since 1. 11. 2026, Car.kt, on a circuit worn four times as fast: the stop for the fuel checked on a car without them, as in a race with a friend, as tests/browser/hud.test.mjs does)
   await setUp();
