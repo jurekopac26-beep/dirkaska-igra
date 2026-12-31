@@ -456,7 +456,7 @@ const Core = (function () {
       if (def.unfenced) {
         this.unf = def.unfenced;
         const F = this.fallAt = this.dropAt ? [this.dropAt[0].slice(), this.dropAt[1].slice()] : [new Uint8Array(N), new Uint8Array(N)];
-        for (const [a, b] of open && def.bridges || []) for (let d = a; d <= b; d += ds / 2) { const i = Math.floor((this.startS + d) / ds); if (i >= 0 && i < N) F[0][i] = F[1][i] = 1; }
+        for (const [a, b, sd] of [...(open && def.bridges || []), ...(def.railDrops || [])]) for (let d = a; d <= b; d += ds / 2) { const i = Math.floor((this.startS + d) / ds); if (i >= 0 && i < N) { if (sd !== 1) F[0][i] = 1; if (sd !== -1) F[1][i] = 1; } }   // (def.railDrops, Bâlea and Hakone, a lap too: [from, to, side], metres after the start, -1 left, 1 right: where the ground falls away behind a drawn rail)
       }
       // a wooden fence along one side of an unfenced road (def.fence = { side, from, to, gaps, P, vBreak, slow, dmg }: Killar's left, the user's decision
       // of 9. 11. 2026 between ~18.10 and ~18.20): panels P m long from 'from' to 'to' (metres after the start line), none whose middle is in a gap. A standing
