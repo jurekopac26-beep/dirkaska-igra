@@ -2,7 +2,8 @@
 // Track.rock and Race._offRoad in js/core.js; the user's decision of 31. 12. 2026: no invisible fence, a car too far off the road is put back
 // on it, as on Killar and Isuna). Reads the world the game draws (js/world-ngorongoro.js) every 2.5 m along the road, on both sides:
 //   - the low dry-stone walls (Render.world.barKind 1), on the barrier's line (bl / br; the wall's face stands 0.15 m past it);
-//   - the rangers' huts and the toilets (def.bld, placed as the world places them: clearOf), the timing hut by the start (onSide(sStart - 6, -1, 3.2));
+//   - the rangers' huts and the toilets (def.bld, placed as the world places them: clearOf), the timing hut by the start (onSide(sStart - 6, -1, 3.2)), up to 18 m past
+//     the road's edge (a fast car is that far out in the 0.3 s before it is put back);
 //   - a steep bank, as tools/killar-skala.mjs: the ground 0.5 m above the road and rising at least 0.35 m in the next metre, or 1 m above it, at
 //     least 1.5 m past the barrier's line (the car keeps the road's height there: no deeper into the ground).
 // The line opens outwards at the ends (a wall 1 in 1 for 3 m, the rest 1 in 2), so that a car behind it slides along and does not jump.
@@ -35,7 +36,8 @@ try {
       rows.push([-1, 1].map(sd => {
         const bar = L(sd > 0 ? T.br : T.bl), gh = (o) => G(px + nx * sd * o, pz + nz * sd * o) - hy; let o1 = null;
         for (let o = bar; o <= T.w + 11.001; o += 0.25) { const h = o >= bar + 1.5 ? gh(o) : 0; if (inB(px + nx * sd * o, pz + nz * sd * o) || h >= 1 || (h >= 0.5 && gh(o + 1) - h >= 0.35)) { o1 = o; break; } }
-        return { bar, wall: W.barKind(Math.min(T.N - 1, Math.round(f)), sd) === 1, o: o1 };
+        let hut = null; if (o1 == null) for (let o = T.w + 11; o <= T.w + 18.001; o += 0.25) if (inB(px + nx * sd * o, pz + nz * sd * o)) { hut = o1 = o; break; }   // (a hut a fast car reaches in the 0.3 s before it is put back)
+        return { bar, wall: W.barKind(Math.min(T.N - 1, Math.round(f)), sd) === 1, o: o1, hut };
       }));
     }
     return { rows, S0: T.startS, w: T.w };
@@ -45,12 +47,12 @@ try {
 const { rows, S0, w } = D, n = rows.length, runs = [];
 const ease = (A, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = A[j - d] + STEP * g; if (v < A[j] && (!cap || v <= cap(j))) A[j] = v; } };
 for (const k of [0, 1]) {
-  const R = rows.map(r => r[k].wall ? r[k].bar : INF), H = rows.map(r => r[k].o == null ? INF : r[k].o); let cur = null;
-  ease(R, 1, (j) => rows[j][k].bar + 3.5); ease(H, 0.5);
+  const R = rows.map(r => r[k].wall ? r[k].bar : INF), H = rows.map(r => r[k].o == null ? INF : r[k].o), U = rows.map(r => r[k].hut == null ? INF : r[k].hut); let cur = null;
+  ease(R, 1, (j) => rows[j][k].bar + 3.5); ease(H, 0.5); ease(U, 0.5);
   // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
-  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j]); if (v <= w + 11.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); } else cur = null; }
+  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j]); if (v <= w + 11.5 || (U[j] === v && v <= w + 18)) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); } else cur = null; }
 }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (w + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
+for (let j = runs.length - 1; j >= 0; j--) { const [k, m0, V] = runs[j]; if (V.length < 2 || (Math.min(...V) > (w + 10) * 10 && !V.some((v, q) => rows[Math.round((m0 + S0) / STEP) + q][k > 0 ? 1 : 0].hut != null))) runs.splice(j, 1); }   // (none nearer than 10 m past the edge and no hut: the car is put back anyway)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const re = /^    rock: (\[.*\]),$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (!old) { console.error('js/tracks/ngorongoro.js: no rock line'); process.exit(2); }

@@ -217,6 +217,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1000, 2400].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[260, 1], [300, 1], [320, -1], [340, 1], [700, -1], [1300, 1], [1480, -1], [2000, 1], [2220, -1]].map(([m, sd]) => go(m, sd));
   check('what is drawn holds a car: the dry-stone walls, the steep bank in the hairpin', held.every(x => x.wall > 0 && !x.put && x.past < 1.6), held.map(x => `${nm(x)} ${x.past.toFixed(1)} m${x.wall ? '' : ' FREE'}${x.put ? ' PUT' : ''}`).join(', '));
+  const huts = [[160, -1], [180, -1], [185, -1]].map(([m, sd]) => go(m, sd));   // (the rangers' huts, 12-13 m from the road's edge: reached in the 0.3 s before a car is put back)
+  check('the rangers\' huts past the 10 m rule hold a fast car, then it is put back', huts.some(x => x.wall > 0) && huts.every(x => x.past < 1.6 && x.put === 1 && x.on), huts.map(x => `${nm(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
