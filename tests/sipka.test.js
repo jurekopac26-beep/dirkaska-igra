@@ -300,11 +300,14 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg };
   };
   const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
-  const free = [[300, 1], [500, -1], [1200, 1], [1800, 1], [2700, -1], [3000, 1], [3300, 1], [4000, -1], [4825, 1]].map(([m, sd]) => go(m, sd));
+  const free = [[300, 1], [980, 1], [3750, 1], [500, -1], [1130, -1], [2500, 1], [2830, -1], [3700, -1], [4825, 1]].map(([m, sd]) => go(m, sd));
   check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''} ${x.put}`).join(', '));
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [500, 3000].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
-  const held = [[1010, -1], [1690, -1], [2250, -1], [700, 1], [4660, -1], [4780, 1]].map(([m, sd]) => go(m, sd, 200));   // (before the car slides past the rail's end)
+  const held = [[1010, -1], [1690, -1], [2250, -1], [700, 1], [4660, -1], [4780, 1], [2720, -1], [2860, 1], [3000, 1], [3620, -1]].map(([m, sd]) => go(m, sd, 200));   // (before the car slides past the rail's end)
   check('what is drawn holds a car: the steel guard rails', held.every(x => x.wall > 0 && !x.put && x.past < 1), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', '));
+  const rail = (k, i) => (k ? T.ogr : T.ogl)[i] === 0, rockAt = (k, i) => T.rock[k][i], bare = [];
+  for (const k of [0, 1]) for (let i = 3; i < T.N - 3; i++) if (rail(k, i) && !(rockAt(k, i) > 0 && rockAt(k, i) < (k ? T.br : T.bl)[i] + 0.3)) bare.push(i);
+  check('every drawn rail is solid, one over 10 m from the asphalt too', !bare.length, `${bare.length} bare`);
   const bank = [4125, 4135].map(m => go(m, 1, 200));
   check('the steep bank between the legs of the hairpin holds a car: not into the ground, not over to the other leg', bank.every(x => x.wall > 0 && !x.put && x.out < 9), bank.map(x => `${x.m} ${x.out.toFixed(1)} m`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/sipka-ovire.mjs'), '--check'], { encoding: 'utf8' });
