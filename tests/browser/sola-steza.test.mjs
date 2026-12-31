@@ -1,5 +1,5 @@
 // Šola vožnje T3 (svet-steza): the circuit's world in the game. The drive starts from the school's card; the steza zone's chunk groups
-// are drawn; the autopilot drives the whole lap and the exit (s 0 → 1180) on finite ground, with no drop at the joins (the car's y 0
+// are drawn; the autopilot drives the whole lap and the exit (s 0 → 650) on finite ground, with no drop at the joins (the car's y 0
 // at the parking and town ends); Sola.info() on 5 points of the lap stays under the zone's limit (170 draw calls, 600k vertices) and the
 // circuit's own share (the groups taken out of the scene) under ~110 / 400k; no page errors.
 //   node tests/browser/sola-steza.test.mjs
@@ -16,7 +16,7 @@ try {
   T.check('the circuit is drawn: chunk groups with meshes', gr.n >= 5 && gr.meshes >= 20, JSON.stringify(gr));
   await page.evaluate(() => Sola.info());
 
-  const S0 = await page.evaluate(() => SolaSteza.consts.S0), targets = [S0 + 20, S0 + 140, S0 + 250, S0 + 580, S0 + 800];
+  const S0 = await page.evaluate(() => SolaSteza.consts.S0), targets = [S0 + 20, S0 + 80, S0 + 160, S0 + 240, S0 + 340];
   const meas = [], ys = []; let ti = 0, nan = false, end = null;
   let lastR = null;
   for (let step = 0; step < 400; step++) {
@@ -24,14 +24,14 @@ try {
       const P = g.race.player; if (!P.finished && (P.stuckT > 3 || P.wrongT > 3)) g.race.rescue(P);   // (like driveToResults: a knock can leave the autopilot against a barrier)
       return { s: P.q.s, y: P.y, ph: g.phase, v: P.speed, ok: Number.isFinite(P.x) && Number.isFinite(P.z) && Number.isFinite(P.speed) }; });
     if (!r.ok) nan = true; lastR = r;
-    if ((r.s > S0 - 30 && r.s < S0 - 5) || (r.s > S0 + 852 && r.s < S0 + 880)) ys.push(Math.abs(r.y || 0));
+    if ((r.s > S0 - 30 && r.s < S0 - 5) || (r.s > S0 + 391 && r.s < S0 + 419)) ys.push(Math.abs(r.y || 0));
     if (ti < targets.length && r.s >= targets[ti]) {
       meas.push(await page.evaluate(async (s) => { const a = Sola.info(), gs = SolaSteza.groups() || [], par = gs.map(g => g.parent); gs.forEach(g => g.parent && g.parent.remove(g));
         await new Promise(r => requestAnimationFrame(r)); await new Promise(r => requestAnimationFrame(r)); const b = Sola.info(); gs.forEach((g, i) => par[i] && par[i].add(g));
         await new Promise(r => requestAnimationFrame(r)); await new Promise(r => requestAnimationFrame(r)); return { s: Math.round(s), calls: a.calls, verts: a.verts, own: [a.calls - b.calls, a.verts - b.verts] }; }, r.s));
       ti++;
     }
-    if (r.s > S0 + 855 + 10) { end = r.s; break; }
+    if (r.s > S0 + 394 + 10) { end = r.s; break; }
   }
   T.check('the autopilot drives the whole lap and out to the town on finite ground', !nan && end != null, 'end s ' + end + ' last ' + JSON.stringify(lastR));
   T.check('no drop at the joins: the car\'s height ~0 before the lap and after it', ys.length > 2 && Math.max(...ys) < 0.15, 'max |y| ' + Math.max(0, ...ys).toFixed(3));

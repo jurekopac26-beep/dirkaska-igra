@@ -13,8 +13,8 @@
   if (!g.Sola || !g.Sola.add) return;
 
   const ME = 'svet-okolje', CELL = 100, NEAR = 165, FAR = 400, FLAT = 330, SEED = 20261220;
-  const TH = 0.32, OX = -10, OZ = 110;                    // the field grid: turned 0.32 rad round the middle of the path
-  const RX = [-560, 560], RZ = [-470, 690];               // the land with things on it (the grass plane: 400 m round the path)
+  const TH = 0.32, OX = 230, OZ = 25;                    // the field grid: turned 0.32 rad round the middle of the path
+  const RX = [-430, 890], RZ = [-560, 610];               // the land with things on it (the grass plane: 400 m round the path)
   const PI = Math.PI;
 
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -249,7 +249,7 @@
     }
     // 4. the meadows: groves, single trees, bushes (thicker near the zones, fewer far away), a pond, rocks; in town: back gardens
     const town = (x, z) => z > 150 && z < 420 && x > -200 && x < 295;
-    const groves = [[-270, -84], [-205, -126], [-64, -168], [122, -100], [-250, 14], [-196, -70], [-272, 150], [-60, 120], [200, 60], [180, -150]];
+    const groves = [[-110, -90], [30, -130], [165, -60], [180, -195], [330, -120], [200, 40], [390, -40], [180, 130], [330, 190], [560, 110]];
     for (const G of groves) {
       const n = 8 + Math.floor(R() * 8), k0 = pick(['oak', 'beech', 'lime']);
       for (let i = 0; i < n * 3 && n > 0; i++) {

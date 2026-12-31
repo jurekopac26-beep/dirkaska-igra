@@ -166,8 +166,8 @@
 
   /* ---------------- the town's traffic ---------------- */
   // TL: the oncoming lane, off the middle by as much as leaves the parked cars a metre and more even beside the bus (the rings stand on the middle)
-  const TL = -3.2, TV = 8.5, SPAWN = 1850, IZHOD = 1180, KONEC = 1045, ZACNI = 1040;
-  const VOZNI = [['plimuzina', 0x2f8bf2], ['bus', 0x3cc45a], ['hrosc', 0xffc61a], ['gasilsko', 0xe53a2f], ['pterenec', 0x1fc7a8], ['kamen', 0xff7a1a], ['pmestni', 0xf05ab4], ['predsednik', 0xf5f5f0]];
+  const TL = -3.2, TV = 8.5, SPAWN = 983, IZHOD = 638, KONEC = 560, ZACNI = 520, NAJ = 5;   // NAJ: at most so many on the street at once (it is 360 m long)
+  const VOZNI = [['plimuzina', 0x2f8bf2], ['bus', 0x3cc45a], ['kamen', 0xff7a1a], ['gasilsko', 0xe53a2f], ['pterenec', 0x1fc7a8], ['hrosc', 0xffc61a], ['pmestni', 0xf05ab4], ['predsednik', 0xf5f5f0]];
   let T = null, race = null, vozi = false, wait = 0, promet = true;
   const TR = VOZNI.map(([id, col]) => ({ id, col, len: MERE[id][0], wid: MERE[id][1], on: false, back: false, wait: 0, s: 0, v: 0, x: 0, z: 0, h: 0, y: 0, mesh: null })), a_ = {}, b_ = {};
   function at(s, o) {
@@ -221,13 +221,13 @@
     }
     // the one that has been gone the longest comes back at the far end, while the player is before the last corner
     for (const t of TR) if (!t.on && free && t.off < free.off) free = t;
-    if (free && P.q.s < 1745 && last < SPAWN - 55) { free.on = true; free.back = false; free.wait = 0; free.s = SPAWN; free.v = TV; pose(free); }
+    if (free && TR.filter((t) => t.on).length < NAJ && P.q.s < 880 && last < SPAWN - 55) { free.on = true; free.back = false; free.wait = 0; free.s = SPAWN; free.v = TV; pose(free); }
   }
   const del = {
     id: 'vozila',
     made(rc) {
       race = rc; T = rc && rc.track && rc.track.px ? rc.track : null; vozi = false; wait = 0; if (!T) return; corners();
-      TR.forEach((t, k) => { t.on = promet; t.back = false; t.wait = 0; t.off = 0; t.v = TV; t.s = 1255 + k * 84; pose(t); });
+      TR.forEach((t, k) => { t.on = promet && k < NAJ; t.back = false; t.wait = 0; t.off = k < NAJ ? 0 : -1; t.v = TV; t.s = 712 + Math.min(k, NAJ - 1) * 60; pose(t); });
     },
     step,
     stop() { race = null; T = null; vozi = false; for (const t of TR) { t.on = false; if (t.mesh) t.mesh.visible = false; } },

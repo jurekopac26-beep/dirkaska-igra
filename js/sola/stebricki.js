@@ -3,12 +3,12 @@
 
    WHERE (the mock-up's plan, maketa-sola/stebricki.js: 17 on the parking lot, 20 on the circuit, 16 in the town), each given
    by its place along the school's path and its offset to the right of it, so they follow the path (PLAN below):
-     parking lot  a funnel of four from the grid to the first ring (s 17–38; clear of the
-                  player's line from the grid, which is 3.4 m beside the path), the inside of the first left bend (s 59–67), a gate of two
-                  barrels before the ring of task 2 (s 91), the corridor at s ≈ 125 (s 121–131), two before the gate (s 294, 299)
-     circuit      a wide gate of two barrels after the start line, a row of four, a slalom of four in the chicane, a row of
-                  four on the outside of one bend and on the inside of another, a gate of two barrels on the way to the town;
-                  start line, grid and finish stay free, and every one stands at least 1.5 m from the rivals' line (T.rl)
+     parking lot  a funnel of four from the grid to the first ring (s 17–38; clear of the player's line from the grid, which is
+                  3.4 m beside the path), the inside of the first left bend (s 59–67), a gate of two barrels after the ring of
+                  task 2 (s 91), the inside of the right bend into the corridor (s 105–115), two before the gate (s 223, 229)
+     circuit      a wide gate of two barrels after the start line, a row of four on the inside of the first bend, four on the
+                  way to the long bend, four on its outside, four in the last bend, a gate of two barrels on the way to the
+                  town; start lines, grid and finish stay free, and every one stands at least 1.5 m from the rivals' line (T.rl)
      town         a gate of three barrels, four gates/slalom posts on the streets, three blocks closing a parking bay
    A car that keeps to the middle of the path touches none of them: no post stands nearer than 1.5 m to the path's line
    (the car is 0.89 m to a side, the widest post 0.19 m: 0.4 m to spare), the barrels 1.9 m or more.
@@ -52,21 +52,21 @@
     [0, 17, 1.6], [0, 24, -4.0], [0, 31, -2.8], [0, 38, -3.2],   // off the line from the grid to the first ring (the player starts 3.4 m beside the path)
     [0, 59, -3.2], [0, 61.5, -3.2], [0, 64, -3.2], [0, 66.5, -3.2], [0, 63, -1.5],
     [1, 91, -2.7], [1, 91, 2.7],
-    [0, 121, -3.2], [0, 126, -3.2], [0, 131, -3.2], [0, 128.5, -1.5],
-    [0, 294, -1.5], [0, 299, 1.5],
-    // circuit (20): the start line is at s 325.5
-    [1, 338.5, -4.6], [1, 338.5, 4.6],   // (wide: the grid's cars at ±2.6 m and the rivals' line pass between)
-    [0, 372.5, -1.5], [0, 381.5, -1.5], [0, 390.5, -1.5], [0, 399.5, -1.5],
-    [0, 483.5, -1.5], [0, 490.5, 2.9], [0, 497.5, -1.9], [0, 504.5, 3.9],   // (s 511.5 has grass from −1 m out: the slalom starts 7 m earlier)
-    [0, 708.5, -3.5], [0, 715.5, -3.5], [0, 722.5, -3.5], [0, 729.5, -3.5],   // (the outside of the bend: the rivals' line hugs the inside)
-    [0, 798.5, 1.5], [0, 808.5, 1.5], [0, 818.5, 1.5], [0, 828.5, 1.5],
-    [1, 1025.5, -2.5], [1, 1025.5, 2.5],
-    // town (16): the street race's start line (48 m along street 1) is at s 1238.5
-    [1, 1262.5, -1.9], [1, 1262.5, 1.9], [1, 1262.5, 5.2],
-    [0, 1334.5, -1.6], [0, 1334.5, 1.6],
-    [0, 1538.5, 1.6], [0, 1548.5, -1.6], [0, 1558.5, 1.6], [0, 1568.5, -1.6],
-    [0, 1610.5, -1.6], [0, 1610.5, 1.6], [0, 1716.5, -1.6], [0, 1716.5, 1.6],
-    [2, 1336.5, 6.3, 0.5], [3, 1337.5, 7.2, 0.5], [2, 1338.5, 8.1, 0.5]
+    [0, 105, 3.2], [0, 110, 3.2], [0, 115, 3.2], [0, 112.5, 1.6],
+    [0, 223, -1.6], [0, 229, 1.6],
+    // circuit (20): from the gate at s 244.5, the first start line at s 274.5
+    [1, 285, -6.2], [1, 285, 6.2],   // (wide: the grid's cars at ±3.2 m pass between)
+    [0, 306, -4], [0, 314, -4], [0, 322, -4], [0, 330, -4],       // the inside of the first bend
+    [0, 366, -2], [0, 375, -2], [0, 384, -2], [0, 397, 1.6],
+    [0, 440, -4], [0, 448, -4], [0, 456, -4], [0, 464, -4],       // the outside of the long bend
+    [0, 526, 3], [0, 534, 3], [0, 542, 3], [0, 550, 3.6],
+    [1, 617, -6.5], [1, 617, 3],
+    // town (16): the first street runs from s 649 to s 805
+    [1, 720.8, -1.9], [1, 720.8, 1.9], [1, 720.8, 5.2],
+    [0, 745, -1.6], [0, 745, 1.6],
+    [0, 757, 1.6], [0, 767, -1.6], [0, 777, 1.6], [0, 787, -1.6],
+    [0, 850, -1.6], [0, 850, 1.6], [0, 905, -1.6], [0, 905, 1.6],
+    [2, 794.8, 6.3, 0.5], [3, 795.8, 7.2, 0.5], [2, 796.8, 8.1, 0.5]
   ];
   const VSEH = PLAN.length;
 

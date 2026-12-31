@@ -3177,7 +3177,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         remote: on.grid.filter(id => id !== mp.me).map(id => { const F = rs.find(p => p.id === id) || { name: tr('Prijatelj'), car: M.id, color: 0 };
           return { id, model: modelById(F.car), color: PLAYER_COLORS[F.color] || PLAYER_COLORS[0], num: nums[id], name: F.name, grid: on.grid.indexOf(id) + 1, police: !!on.tf && on.pol === id, look: Core.lookRead(F.look) || undefined }; }) }));
     } else if (SO.cur) {   // Šola vožnje · vožnja skozi šolo (js/sola.js): alone, the school's car, dry, one run to the town's end (the hidden track 'sola')
-      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false }, SO.opts()));
+      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola', car: 'levs' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false }, SO.opts()));
       race.sola = true;
     } else if (school) {   // the driving school's frame: alone, dry (a task of SCHOOL in its own car, or Prvič na cesti's test drive)
       school = { L: school.L, ph: physOf() };

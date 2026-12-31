@@ -62,10 +62,10 @@ function run(on, opts) {
   let rescues = 0; const rs = race.rescue.bind(race); race.rescue = (c, ...a) => { if (c !== P) rescues++; return rs(c, ...a); };
   // the player at the circuit's end, held while vodenje's task begins
   const put = (c, s, d) => { const i = T.idx(s); c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i]); c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.vx = c.vz = 0; c.dist = c.q.s - T.startS; };
-  put(P, 1100, 1.65);
+  put(P, 558, 1.65);
   const sStop = D.sStop();
   let stopT = 0, stopped = false;
-  const lane = (s) => 1.65 + (4.3 - 1.65) * Math.min(1, Math.max(0, (s - 1250) / 30));
+  const lane = (s) => 1.65 + (4.3 - 1.65) * Math.min(1, Math.max(0, (s - 670) / 30));
   const drive = (t) => {
     if (P.locked || t < HOLD) { P.inThr = 0; P.inBrk = P.speed > 0.6 ? 1 : 0.1; P.inSteer = 0; P.inHand = P.speed > 0.6 ? 0 : 1; return; }
     if (st.faza === 'dirka' || st.faza === 'konec') { D.vozi(P, DT, { lane: 3.3, vmax: st.faza === 'konec' ? 6 : 17 * 0.85 }); return; }
@@ -85,7 +85,7 @@ function run(on, opts) {
     }
     if (on && i % 2 === 0) {
       R.forEach((c, k) => {
-        if (c.q.s < 1120) return;
+        if (c.q.s < 578) return;
         const cl = clearance(c.x, c.z, c.h, (c.m && c.m.len) || 4.3, (c.m && c.m.wid) || 1.8);
         if (cl < out.minRival) { out.minRival = cl; out.rivalAt = 'rival ' + (k + 1) + ' s ' + c.q.s.toFixed(1) + ' d ' + c.q.d.toFixed(2) + ' ' + D.mode(k); }
         out.maxRS[k] = Math.max(out.maxRS[k] || 0, c.q.s);
@@ -117,7 +117,7 @@ check('opts: three rivals', R.length === 3 && R.every(c => c !== A.P));
 check('rivals: light colours, plain names', R.every(c => lum(c.color) > 90) && R.every(c => /^(TEKMEC|RIVAL) \d$/.test(c.name)), R.map(c => c.color.toString(16) + ' ' + c.name).join(', '));
 check('phases: drive, the grid, the intro, the lights, the race, the end', ['voznja', 'zbor', 'intro', 'luci', 'dirka', 'konec'].every((f, i) => A.phases.indexOf(f) >= 0 && (i === 0 || A.phases.indexOf(f) > A.phases.indexOf(['voznja', 'zbor', 'intro', 'luci', 'dirka', 'konec'][i - 1]))),
   A.phases.join(' → ') + ' · ' + Object.entries(A.fazaAt).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', '));
-check('rivals: all three through the junctions (J1 R, J2 L, J3 L, J4 L) to the finish, stopped past it', A.order.every(m => m === 'done') && A.maxRS.every(s => s > 1800),
+check('rivals: all three through the junctions (J1 R, J2 L) to the finish, stopped past it', A.order.every(m => m === 'done') && A.maxRS.every(s => s > 940),
   A.order.join(' ') + ' · s ' + A.maxRS.map(s => s.toFixed(0)).join(' '));
 check('rivals: no Race.rescue', A.rescues === 0, A.rescues + ' rescues');
 check('rivals: never touch a parked car or a building (SolaTelesa\'s bodies)', A.minRival > 0.3, 'min clearance ' + A.minRival.toFixed(2) + ' m at ' + A.rivalAt);
@@ -136,8 +136,8 @@ check('stop: the race state cleared', A.ctx.state.dirka == null && D.promet().le
 // without rivals and traffic: the player the same up to the grid
 const B = run(false, { sec: 60, until: (o) => o.st.faza !== 'voznja' && o.st.faza !== 'idle' });
 let k = 0, diff = 0;
-while (k < A.track.length && k < B.track.length && B.track[k][2] < 1280) { diff = Math.max(diff, Math.abs(A.track[k][0] - B.track[k][0]), Math.abs(A.track[k][1] - B.track[k][1])); k++; }
-check('determinism: the player drives the same without rivals and traffic (to s 1280)', k > 200 && diff === 0, k + ' samples, max diff ' + diff);
+while (k < A.track.length && k < B.track.length && B.track[k][2] < 700) { diff = Math.max(diff, Math.abs(A.track[k][0] - B.track[k][0]), Math.abs(A.track[k][1] - B.track[k][1])); k++; }
+check('determinism: the player drives the same without rivals and traffic (to s 700)', k > 150 && diff === 0, k + ' samples, max diff ' + diff);
 check('without rivals: none, no traffic, the drive still scored', B.R.length === 0 && D.promet().length === 0 && B.naloge.length === 1 && B.naloge[0].pts > 0, B.naloge.map(x => x.pts).join());
 S.stop(); S.drop();
 D.nastavi({ tekmeci: true, promet: true });

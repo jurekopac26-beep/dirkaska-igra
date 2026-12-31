@@ -208,7 +208,8 @@
       const T = race.track; cur.track = T; cur.race = race; cur.done = false; cur.t = 0; mask = null; bodies = [];
       Object.assign(ctx, { race, track: T, zone: DEF.zones[0], t: 0 });
       const M = api.mask;
-      T.free = [M.bb[0], M.bb[1], M.bb[2], M.bb[3]];   // (the map's edge: the path's box and 20 m round it)
+      const E = DEF.edge || [0, 0, 0, 0];   // (metres more on a side: x0, x1, z0, z1)
+      T.free = [M.bb[0] - E[0], M.bb[1] + E[1], M.bb[2] - E[2], M.bb[3] + E[3]];   // (the map's edge: the path's box and 20 m round it)
       const gp = parts.some((p) => typeof p.ground === 'function'), bp = parts.some((p) => typeof p.bank === 'function');
       T.ground2 = gp ? (x, z) => ground(x, z) : () => 0;   // (flat unless a part has ground())
       T.bank2 = bp ? bank : (x, z, out) => { out.sl = 0; out.nx = 0; out.nz = 0; return out; };   // (level unless a part has bank())

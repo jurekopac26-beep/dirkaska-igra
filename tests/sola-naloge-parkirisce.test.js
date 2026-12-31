@@ -27,15 +27,15 @@ S.init({ start: () => {}, act: () => {}, msg: () => {} });
 // 1. the part, its tasks and texts
 check('registered once as the part naloge-parkirisce', S.parts.filter(p => p.id === 'naloge-parkirisce').length === 1 && S.parts.find(p => p.id === 'naloge-parkirisce') === NP);
 const TK = NP.tasks;
-// the mock-up's places (maketa-sola/steza.js: LOC1–LOC5, in the game's coordinates as js/tracks/sola.js)
-const MOCK = [[-5.5, 33], [14, 17.1], [99.28, 35.79], [84.5, -24.5], [84, -64]];
+// the places on the path across the lot (js/tracks/sola.js), the last one the gate
+const MOCK = [[12.8, 19], [47.2, 12.2], [103.2, 33.3], [110, 8.1], [84.5, -42.8]];
 check('5 tasks, slots 1–5, in order', TK.length === 5 && TK.every((t, i) => t.st === i + 1));
-check('the rings at the mock-up\'s places (within 5 cm)', TK.every((t, i) => Math.hypot(t.x - MOCK[i][0], t.z - MOCK[i][1]) < 0.05), TK.map((t, i) => Math.hypot(t.x - MOCK[i][0], t.z - MOCK[i][1]).toFixed(3)).join());
+check('the rings at their places on the path (within 5 cm)', TK.every((t, i) => Math.hypot(t.x - MOCK[i][0], t.z - MOCK[i][1]) < 0.05), TK.map((t, i) => Math.hypot(t.x - MOCK[i][0], t.z - MOCK[i][1]).toFixed(3)).join());
 function nearS(x, z) { let b = 1e9, bi = 0; for (let i = 0; i < T0.N; i++) { const d = Math.hypot(T0.px[i] - x, T0.pz[i] - z); if (d < b) { b = d; bi = i; } } return { s: bi * T0.ds, d: b }; }
 const ns = TK.map(t => nearS(t.x, t.z));
 check('each ring on the path (≤ 1.5 m off its points), in order along it, all on the parking lot', ns.every((o, i) => o.d < 1.5 && (i === 0 || o.s > ns[i - 1].s) && S.zone(o.s - 2, T0).id === 'parkirisce'), ns.map(o => Math.round(o.s) + '/' + o.d.toFixed(2)).join(' '));
 check('the task\'s end s1 by its ring (±3 m)', TK.every((t, i) => Math.abs(t.s1 - ns[i].s) < 3), TK.map(t => t.s1).join());
-check('the mock-up\'s times (s): 10.3, 5.1, 16.1, 14.9, 4.2', TK.map(t => t.ref).join() === '10.3,5.1,16.1,14.9,4.2');
+check('the times (s): 7.2, 5.2, 10.7, 5.7, 8.9', TK.map(t => t.ref).join() === '7.2,5.2,10.7,5.7,8.9');
 const strings = ['Krog: {0} s · stebrički: {1}', 'Krog zgrešen'];
 for (const t of TK) { strings.push(t.ime); for (const e of t.navodila) strings.push(e.txt); }
 check('every Slovenian text has its English (del.en → Lang)', strings.every(s => Lang.EN[s]), strings.filter(s => !Lang.EN[s]).join(' | '));
@@ -87,8 +87,8 @@ check('the results\' line of each task (its time and posts)', opr.slice(0, 5).ev
 check('the parking lot driven at its pace (≤ 30 km/h), to the gate within 2 min', L.vmax < 30 / 3.6 + 0.5 && L.t < 120, (L.vmax * 3.6).toFixed(0) + ' km/h, ' + L.t.toFixed(1) + ' s');
 console.log('     times (s): ' + L.np.naloge.map(x => x.cas.toFixed(1) + '/' + x.ref).join('  ') + '  (the drive/the mock-up)');
 
-// on time everywhere: 7 m/s, 10 m/s for task 5 (39 m in its 4.2 s)
-const FAST = (s) => (s > 286 ? 10 : 7);
+// on time everywhere: 7 m/s, the last 60 m as well (60 m in task 5's 8.9 s)
+const FAST = () => 7;
 // 3. the scoring with a stand-in car on the centreline (as in tests/sola-vodenje.test.js): the time, a missed ring, the posts
 function standIn(o) {
   o = Object.assign({ v: FAST, dt: 1 / 30, d: () => 0, max: 200, posts: null }, o);
@@ -109,21 +109,21 @@ function standIn(o) {
 }
 let R = standIn({});
 check('scoring: on time and no post knocked → 100 each, 500', R.opr.slice(0, 5).every(d => d.pts === 100) && R.opr.length === 5, R.opr.map(d => d.id + ':' + d.pts).join());
-// slow (2.5 m/s): task 3 (108 m: 43 s, over twice its 16.1 s) gets no time points; task 1 (52 m: 21 s, 2× 10.3 → 0)
+// slow (2.5 m/s): task 3 (67 m: 27 s, over twice its 10.7 s) gets no time points
 R = standIn({ v: 2.5, max: 400 });
 const p3 = R.np.naloge[2];
 check('scoring: slower than twice the mock-up\'s time → no time points (50 + 0 + 20)', R.opr[2].pts === 70 && p3.cas > 2 * p3.ref, R.opr.map(d => d.pts).join() + ' · task 3 ' + p3.cas.toFixed(1) + ' s');
 const tm = (c, ref) => Math.round(30 * (c <= ref ? 1 : Math.max(0, 2 - c / ref)));
-R = standIn({ v: (s) => (s > 83 && s < 191 ? 5 : FAST(s)) });
+R = standIn({ v: (s) => (s > 83 && s < 150 ? 5 : FAST(s)) });
 const q3 = R.np.naloge[2];
 check('scoring: between the mock-up\'s time and twice it → the time points fall evenly', R.opr[2].pts === 70 + tm(q3.cas, q3.ref) && R.opr[2].pts > 70 && R.opr[2].pts < 100, R.opr[2].pts + ' (' + q3.cas.toFixed(1) + ' s of ' + q3.ref + ')');
 // task 2's ring driven past 6 m to the side → missed, 0; the drive goes on to task 3
 R = standIn({ d: (s) => (s > 60 && s < 100 ? 6 : 0) });
 check('scoring: a missed ring → the task gives 0, the next one starts', R.opr[1].id === 'p2' && R.opr[1].pts === 0 && R.np.naloge[1].krog === false && R.opr[1].txt === 'Krog zgrešen' && R.opr[2].pts === 100, R.opr.map(d => d.id + ':' + d.pts + ':' + d.txt).join(' | '));
 // the posts (T8's ctx.state.stebricki): 2 knocked in task 3, 1 before the drive's first ring (task 1)
-R = standIn({ posts: (s, ctx) => { ctx.state.stebricki = { zbiti: (s > 20 ? 1 : 0) + (s > 120 ? 1 : 0) + (s > 150 ? 1 : 0), vseh: 18 }; } });
+R = standIn({ posts: (s, ctx) => { ctx.state.stebricki = { zbiti: (s > 20 ? 1 : 0) + (s > 100 ? 1 : 0) + (s > 130 ? 1 : 0), vseh: 18 }; } });
 check('scoring: the posts knocked in a task (from ctx.state.stebricki.zbiti) cost 5 each', R.opr[0].pts === 95 && R.opr[2].pts === 90 && R.opr[1].pts === 100 && R.np.naloge[2].zbiti === 2, R.opr.map(d => d.pts).join() + ' · ' + R.opr[2].txt);
-R = standIn({ posts: (s, ctx) => { ctx.state.stebricki = { zbiti: s > 200 ? [1, 2, 3, 4, 5] : [], vseh: 18 }; } });
+R = standIn({ posts: (s, ctx) => { ctx.state.stebricki = { zbiti: s > 160 ? [1, 2, 3, 4, 5] : [], vseh: 18 }; } });
 check('scoring: a list of knocked posts counts by its length; at most 20 off', R.opr[3].pts === 80, R.opr.map(d => d.pts).join());
 check('scoring: without ctx.state.stebricki → no post knocked', standIn({}).opr.every(d => d.pts === 100));
 S.stop();

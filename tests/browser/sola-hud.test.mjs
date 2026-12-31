@@ -38,7 +38,7 @@ try {
   });
 
   // 3. the school's drive: the HUD with the task, the chips, the race bar and the map
-  // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 32« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
+  // (the user's wish, 25. 12.: the drive shows the one row »Krogi 12 / 19« alone, Sola.preprosto; tests/browser/sola-vozila.test.mjs drives
   // it to its end. The full HUD of the 8 tasks is still there for a school with tasks: this test turns it on)
   const simple = await page.evaluate(() => { const v = Sola.preprosto; Sola.preprosto = false; return v; });
   T.check('the school starts in the simple look (Sola.preprosto)', simple === true, String(simple));

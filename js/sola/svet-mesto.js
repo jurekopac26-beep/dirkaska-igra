@@ -1,5 +1,5 @@
 /* Šola vožnje T4: the town (cona »mesto«), a fictional place. The street path of the mock-up (branch koncept/sola-voznje, maketa-sola/mesto.js):
-   five junctions J0..J4 (the path turns J0 left, J1 right, J2 left, J3 left, J4 left: js/tracks/sola.js, unchanged), the streets between them
+   five junctions J0..J4 (the path turns J0 left, J1 right, J2 left and ends there: js/tracks/sola.js; J3 and J4 are only seen in the distance), the streets between them
    and the side arms, built here from the mock-up's own street strips (the same arcs: the track's centreline lies on them within ~1 m).
    Drawn (del.world): the asphalt, sidewalks with kerbs, the junctions (zebras, stop lines, yield teeth, arrows), lane and parking markings,
    buildings with windows, doors, balconies, cornices, roofs (flat, gable, hip, mansard), dormers, chimneys, shops (glass, plain striped awnings
@@ -12,7 +12,7 @@
    Not here: moving traffic and the street race (T11), pick-ups (T8), guidance (T6), trees, the far land, the sky (T5), the HUD (T12). */
 (function () {
   'use strict';
-  const PI = Math.PI, HW = 8.8, SW = 4.5, HJ = 13.3, DEP = 14, KH = 0.15, PW = 15.2, EX = -119, EZ = 189.75;
+  const PI = Math.PI, HW = 8.8, SW = 4.5, HJ = 13.3, DEP = 14, KH = 0.15, PW = 15.2, EX = 266.787, EZ = 33.827;
   const GH = 4.0, FH = 3.1, BAY0 = 13, PARK_T = 7.62;
 
   // a fixed random (the town is the same every drive)

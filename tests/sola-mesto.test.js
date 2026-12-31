@@ -39,7 +39,7 @@ let worst = 0, sum = 0;
 for (const p of path_) { let m = 1e9; for (const a of axes) { const d = Math.hypot(a[0] - p[0], a[1] - p[1]); if (d < m) m = d; } sum += m; if (m > worst) worst = m; }
 // the path keeps to its lane through the turns: up to ~5 m off the axis, on average close to it
 check('the path lies on the streets (max off the axis < 6 m, mean < 3 m)', worst < 6 && sum / path_.length < 3, 'max ' + worst.toFixed(2) + ' m, mean ' + (sum / path_.length).toFixed(2) + ' m');
-check('five junctions passed by the path (within 6 m of each centre)', JS.length === 5 && JS.every(J => dPath(J.x, J.z) < 6), JS.map(J => dPath(J.x, J.z).toFixed(1)).join(' '));
+check('the path passes the first three of the five junctions (within 6 m of each centre), the last two stand apart from it (over 60 m)', JS.length === 5 && JS.every((J, i) => i < 3 ? dPath(J.x, J.z) < 6 : dPath(J.x, J.z) > 60), JS.map(J => dPath(J.x, J.z).toFixed(1)).join(' '));
 
 // 3. the bodies
 const B = M.bodies;

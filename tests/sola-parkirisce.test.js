@@ -51,12 +51,12 @@ const r0 = L.rounds[0];
 check('surf: grass on a round island of the cloverleaf', !r0 || P.surf(r0.x, r0.z) === 2);
 check('surf: asphalt on the path in the lot and in an aisle', P.surf(T.px[20], T.pz[20]) === 0 && P.surf(-40, 0) === 0, P.surf(T.px[20], T.pz[20]) + ' ' + P.surf(-40, 0));
 check('surf: grass past the lot\'s edge (west)', P.surf(-72, 0) === 2, String(P.surf(-72, 0)));
-check('surf: asphalt on the approach road to the gate', P.surf(T.px[150], T.pz[150]) === 0, String(P.surf(T.px[150], T.pz[150])));
+check('surf: asphalt on the approach road to the gate', P.surf(T.px[112], T.pz[112]) === 0, String(P.surf(T.px[112], T.pz[112])));
 const iS = Math.round((DEF.zones[0].to + 0.06) * (T.N - 1));
 check('surf: -1 on the circuit (not this part\'s)', P.surf(T.px[iS], T.pz[iS]) === -1 && P.surf(400, 400) === -1);
 check('Sola.surf follows the part on the lot', S.surf ? S.surf(cx, cz) === 2 : true);
 // the shared path is unchanged, the frozen tracks still there
-check('the path: 1854 m', Math.abs(T.len - 1854.7) < 2, Math.round(T.len) + ' m');
+check('the path: 987 m', Math.abs(T.len - 986.7) < 2, Math.round(T.len) + ' m');
 const ids = C.TRACKS.map(d => d.id);
 check('Jezero and Toskana still on the list', ids.includes('jezero') && ids.includes('toskana'));
 console.log(`\n${n - bad}/${n} OK`);

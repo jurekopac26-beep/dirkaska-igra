@@ -53,7 +53,7 @@ try {
   for (let i = 0; i < 260; i++) {
     R = await page.evaluate(() => window.__svRun(1.2)); await page.waitForTimeout(50);
     const f = await page.evaluate(() => Sola.info()); for (const q of ['calls', 'verts']) if (f[q] > max[q]) { max[q] = f[q]; max[q + 'At'] = R.s; }
-    if (SHOTS && !R.end && (R.s < 330 || R.s > 1130 ? i % 3 === 0 : i % 9 === 0)) await page.screenshot({ path: SHOTS + '/v' + String(k++).padStart(3, '0') + '-s' + Math.round(R.s) + '.png' });
+    if (SHOTS && !R.end && (R.s < 330 || R.s > 590 ? i % 3 === 0 : i % 9 === 0)) await page.screenshot({ path: SHOTS + '/v' + String(k++).padStart(3, '0') + '-s' + Math.round(R.s) + '.png' });
     if (!box && R.s > 100) box = await page.evaluate(() => { const r = (q) => { const e = document.querySelector(q); if (!e || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') return null; const b = e.getBoundingClientRect(); return b.width && b.height ? [b.left, b.top, b.right, b.bottom].map(Math.round) : null; };
       const a = r('#sola-hud .sola-vrsta'), o = {}; for (const q of ['#h-spd', '#h-row2', '#h-times', '#h-tower', '#h-map', '#btn-pause', '#btn-cam', '#c-left', '#c-right', '#c-brake', '#c-gas']) { const b = r(q); if (a && b && a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1) o[q] = b; }
       return { a, over: o, inside: !!a && a[0] >= 0 && a[2] <= innerWidth && a[1] >= 0, others: ['.sola-task', '.sola-race', '.sola-map', '.sola-chips'].filter(q => r('#sola-hud ' + q)) }; });
@@ -61,7 +61,7 @@ try {
   }
   const n = await page.evaluate(() => { const v = Sola.ctx && Sola.ctx.state.vodenje, z = document.getElementById('sola-izid'); return { row: (document.querySelector('#sola-hud .sola-vrsta-n') || {}).textContent, krog: v && v.krog, krogov: v && v.krogov, len: window.__game.race.track.len, h: z && z.querySelector('h2').textContent, sum: z && z.querySelector('.sola-sum').textContent, btns: z ? z.querySelectorAll('button').length : 0 }; });
   T.check('the drive ends with the last ring, at the very end of the path (its last 12 m)', R.end && R.s > n.len - 12, JSON.stringify(R));
-  T.check('the results: »Šola opravljena!«, 32 / 32 rings, two buttons; the row on top says 32 / 32 too', n.row === 'Krogi 32 / 32' && n.h === 'Šola opravljena!' && /^32 \/ 32$/.test(n.sum || '') && n.btns === 2, JSON.stringify(n));
+  T.check('the results: »Šola opravljena!«, 19 / 19 rings, two buttons; the row on top says 19 / 19 too', n.row === 'Krogi 19 / 19' && n.h === 'Šola opravljena!' && /^19 \/ 19$/.test(n.sum || '') && n.btns === 2, JSON.stringify(n));
   T.check('the player was never held up (no standing longer than 3 s) and met the traffic', R.worst < 3 && R.near < 6, 'stood ' + (R.worst || 0).toFixed(1) + ' s at most, the nearest vehicle ' + R.near.toFixed(1) + ' m');
   T.check('the row »Krogi« is all there is on top, inside the screen, over none of the game\'s buttons and numbers', !!box && box.inside && !Object.keys(box.over).length && !box.others.length, JSON.stringify(box));
   T.check('a phone\'s limits: at most 300 draw calls and 900 thousand vertices', max.calls > 0 && max.calls <= 300 && max.verts <= 900000, JSON.stringify(max));

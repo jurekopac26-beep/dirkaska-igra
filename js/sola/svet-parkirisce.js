@@ -15,7 +15,7 @@
 
   const BAY = 2.6, DEEP = 5, AW = 6.5, CLR = 5.6, FAR = 150, CELL = 32;
   const AISLES = [-33, -16.5, 0, 16.5, 33], SEGS = [[-58, 20], [6, 17]];
-  const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84, z: -43.2, w: 13 };
+  const LOT = { x0: -66, x1: 147, z0: -42, z1: 42 }, GATE = { x: 84.5, z: -42.8, w: 13 };
   const CL = { x: 84, z: 0, d: 19, rI: 5.2, r0: 5.9, r1: 11.0, n: 14 };
   const TB = { x0: 128.6, x1: 146.4, z0: -39.2, pitch: 4.35, n: 18 };
   const PAVE = { x0: -40, x1: 132, z0: 42, z1: 52 }, BLD = { x0: -30, x1: 124, z0: 53, z1: 85, h: 8.5 };
@@ -153,7 +153,7 @@
     if (z < LOT.z0) { const hw = roadHw(z); if (d <= hw) return 0; if (d <= hw + 0.3) return 1; }   // the approach road and its kerbs
     return 2;
   }
-  function roadHw(z) { const t = Math.min(1, Math.max(0, (LOT.z0 - z) / 8)); return GATE.w / 2 * (1 - t) + 5 * t; }
+  function roadHw() { return GATE.w / 2; }   // (as wide as the gate; the circuit's ribbon starts there as wide and opens out, svet-steza's wAt)
 
   /* ---------------- geometry helpers (non-indexed, baked, vertex colours) ---------------- */
   function Buf() { return { p: [], n: [], c: [], u: [], tris: 0 }; }

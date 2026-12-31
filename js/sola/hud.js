@@ -95,9 +95,9 @@
     return n;
   }
 
-  // the race panel's title: the race's own name (ctx.state.dirka.ime), else by the task (6 the sprint, 7 the 500 m race, both on the circuit;
+  // the race panel's title: the race's own name (ctx.state.dirka.ime), else by the task (6 the sprint, 7 the second race, both on the circuit;
   // 8 the street race in the town), else by the zone
-  const RACES = [[/sprint/i, 'ŠPRINT'], [/500/, 'DIRKA 500 m'], [/ulicn/i, 'ULIČNA DIRKA']], BY_N = { 6: 'ŠPRINT', 7: 'DIRKA 500 m', 8: 'ULIČNA DIRKA' };
+  const RACES = [[/sprint/i, 'ŠPRINT'], [/500/, 'DIRKA 250 m'], [/ulicn/i, 'ULIČNA DIRKA']], BY_N = { 6: 'ŠPRINT', 7: 'DIRKA 250 m', 8: 'ULIČNA DIRKA' };
   function raceName(ctx, V, D) {
     if (D.ime) return String(D.ime);
     const id = String(V.id || '');
@@ -308,7 +308,7 @@
       'ŠOLA VOŽNJE': 'DRIVING SCHOOL', 'Stebrički': 'Posts', 'DIRKA PO MESTU': 'TOWN RACE', 'START': 'START', 'CILJ': 'FINISH', 'PRIPRAVI SE': 'GET READY',
       'Parkirišče': 'Parking lot', 'Steza': 'Circuit', 'Mesto': 'Town', 'Naloga {0}/{1}': 'Task {0}/{1}', 'Krog {0}/{1}': 'Ring {0}/{1}', 'Krogi {0} / {1}': 'Rings {0} / {1}', '{0} točk': '{0} pts',
       'Mesto {0}/{1}': 'Place {0}/{1}', 'še {0} m': '{0} m to go',
-      'ŠPRINT': 'SPRINT', 'DIRKA 500 m': '500 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
+      'ŠPRINT': 'SPRINT', 'DIRKA 250 m': '250 m RACE', 'ULIČNA DIRKA': 'STREET RACE', 'DIRKA NA STEZI': 'CIRCUIT RACE',
     },
   });
 })(typeof window !== 'undefined' ? window : globalThis);
