@@ -5,8 +5,9 @@
 //     js/world-katu.js, tip: where the parapet's outer line runs together): the barrier's line (bl / br), opening outwards 1 in 1 at its ends;
 //   - a steep cut, where the ground is 0.5 m above the road and rises at least 0.35 m in the next metre, or any ground 1 m above it, from 1.5 m past the
 //     barrier's line on (the rule of tools/killar-skala.mjs); the walls of the houses (def.bld); both eased along the road 1 in 2.
-// The cuts and houses only within 11 m of the road's edge and only runs that come within 10 m of it (farther out the car is put back anyway); every
-// parapet, also the ones 10 to 12 m out (a fast car gets that far in the 0.3 s).
+// The cuts and houses within 17 m of the road's edge and only runs that come within 16 m of it: a car is put back past 10 m, but only after 0.3 s, and
+// a fast one gets to a wall drawn 11 to 16 m out in that time (K1742: it drove into it); past 11 m only such a wall, 2 m up in a metre, no gentler slope;
+// every parapet.
 //   node tools/katu-ovire.mjs            writes the line rock: [...] in js/tracks/katu.js (the browser: Playwright's Chromium)
 //   node tools/katu-ovire.mjs --check    only says how far the file's line is from what is drawn now (exit 1 if more than 0.3 m)
 //   node tools/katu-ovire.mjs --teren    also prints how far below the road the ground lies where nothing holds a car
@@ -43,7 +44,7 @@ try {
       for (const sd of [-1, 1]) {
         const k = sd > 0 ? 1 : 0, gh = (o) => G(px + nx * sd * o, pz + nz * sd * o) - hy;
         row.p[k] = hold[k][i] && hold[k][i + 1] ? 1 : 0;
-        for (let o = row.b[k] + 1.5; o <= T.w + 11.001; o += 0.25) { const h = gh(o); if (inBld(px + nx * sd * o, pz + nz * sd * o) || (h >= 0.5 && gh(o + 1) - h >= 0.35) || h >= 1) { row.w[k] = o; break; } }
+        for (let o = row.b[k] + 1.5; o <= T.w + 17.001; o += 0.25) { const h = gh(o); if (inBld(px + nx * sd * o, pz + nz * sd * o) || (o <= T.w + 11.001 ? (h >= 0.5 && gh(o + 1) - h >= 0.35) || h >= 1 : h >= 0.5 && gh(o + 1) - h >= 2)) { row.w[k] = o; break; } }
         for (let o = T.w; o <= T.w + 10.001; o += 0.5) row.h[k].push(+gh(o).toFixed(2));
       }
       out.push(row);
@@ -60,8 +61,8 @@ const lines = [0, 1].map(k => {
 });
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
-for (const [k, A] of lines.entries()) { let cur = null; for (let j = 0; j < n; j++) if (A[j] <= W0 + 11.5 || [j - 1, j, j + 1].some(m => rows[m] && rows[m].p[k] && A[j] < INF)) { if (!cur) runs.push(cur = [k ? 1 : -1, +(rows[j].s - S0).toFixed(1), []]); cur[2].push(Math.round(A[j] * 10)); } else cur = null; }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > (W0 + 10) * 10 && !rows.some(r => r.p[runs[j][0] > 0 ? 1 : 0] && r.s - S0 >= runs[j][1] && r.s - S0 <= runs[j][1] + (runs[j][2].length - 1) * STEP))) runs.splice(j, 1);
+for (const [k, A] of lines.entries()) { let cur = null; for (let j = 0; j < n; j++) if (A[j] <= W0 + 17.5 || [j - 1, j, j + 1].some(m => rows[m] && rows[m].p[k] && A[j] < INF)) { if (!cur) runs.push(cur = [k ? 1 : -1, +(rows[j].s - S0).toFixed(1), []]); cur[2].push(Math.round(A[j] * 10)); } else cur = null; }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > (W0 + 16) * 10 && !rows.some(r => r.p[runs[j][0] > 0 ? 1 : 0] && r.s - S0 >= runs[j][1] && r.s - S0 <= runs[j][1] + (runs[j][2].length - 1) * STEP))) runs.splice(j, 1);
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 if (process.argv.includes('--teren')) for (const k of [0, 1]) {   // where nothing holds a car within 10 m of the edge: the lowest ground there, below the road
   const F = rows.filter((r, j) => lines[k][j] > W0 + 10 && r.s >= S0), low = F.map(r => [Math.min(...r.h[k]), r.s - S0]).sort((a, b) => a[0] - b[0]), c = (d) => low.filter(x => x[0] < -d).length * STEP;
@@ -70,7 +71,7 @@ if (process.argv.includes('--teren')) for (const k of [0, 1]) {   // where nothi
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: (\[.*\]),$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (!old) { console.error('js/tracks/katu.js: no rock line'); process.exit(2); }
 if (process.argv.includes('--check')) {
-  const at = (R, sd, d) => { for (const [a, m, v] of R) { const j = Math.round((d - m) / STEP); if (a === sd && j >= 0 && j < v.length) return v[j] / 10; } return W0 + 11.5; };
+  const at = (R, sd, d) => { for (const [a, m, v] of R) { const j = Math.round((d - m) / STEP); if (a === sd && j >= 0 && j < v.length) return v[j] / 10; } return W0 + 17.5; };
   let worst = 0, wd = null; for (const sd of [-1, 1]) for (const r of rows) { const d = r.s - S0, e = Math.abs(at(JSON.parse(old[1]), sd, d) - at(runs, sd, d)); if (e > worst) { worst = e; wd = [sd, d]; } }
   console.log(`${worst <= 0.3 ? 'OK' : 'FAIL'} the file's rock line is within ${worst.toFixed(2)} m of what is drawn now${wd ? ` (worst: side ${wd[0]}, ${wd[1].toFixed(1)} m after the start line)` : ''}`); process.exit(worst <= 0.3 ? 0 : 1);
 }
