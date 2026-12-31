@@ -1017,7 +1017,7 @@
   function markMode() { document.querySelectorAll('#g-modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode)); $('g-demo').classList.toggle('game', S.mode === 'game'); }   // (the real profile: no reset)
   // the picture over the whole page, raised a little (its foot under the buttons): the regal's top under the buttons at the top, the plan
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
-  // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))
+  // (the cars' names in their buttons: on one line, the letters smaller till it fits (a narrow button: lying down))
   function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'); n.style.fontSize = ''; for (let f = 12; f > 8 && n.scrollWidth > n.clientWidth + 0.5; ) n.style.fontSize = --f + 'px'; } }
   function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
     const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
