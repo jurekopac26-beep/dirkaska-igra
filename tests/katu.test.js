@@ -108,8 +108,10 @@ const run = (rain, winter) => {
   };
   const stand = (m, off) => { const { r, P } = race(m, W + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
   const say = (L, f) => L.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${f(x)}`).join(', ');
-  const free = [[300, 1], [300, -1], [700, 1], [950, 1], [1700, 1], [2900, -1], [3550, -1], [3800, -1], [4250, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
+  const free = [[300, 1], [300, -1], [200, 1], [600, 1], [1815, 1], [2925, -1], [2900, 1], [3550, -1], [3800, -1], [4250, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
   check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), say(free, x => x.out.toFixed(1) + ' m' + (x.wall ? ' WALL' : '')));
+  const slope = [[700, 1], [950, 1], [1700, 1], [1300, -1], [4100, -1]].map(([m, sd]) => go(m, sd, 0.9, 30));   // (K1777: fast ones drove up to 6 m deep into it before they were put back)
+  check('a hillside drawn 1 m and more above the road holds a car, however fast it comes; then put back on the road or able to reverse out', slope.every(x => x.wall > 0 && x.out > 10 && x.ok && !x.fall && (!x.put || x.on)), say(slope, x => x.out.toFixed(1) + ' m' + (x.wall ? '' : ' NO WALL') + (x.put ? ' put back' : '')));
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [300, 700].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[900, -1], [1250, 1], [1550, -1], [2150, -1], [2550, 1], [2720, -1], [3750, 1], [4000, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
   check('what is drawn holds a car: the concrete parapet on both sides', held.every(x => x.wall > 0 && x.past < 1), say(held, x => x.past.toFixed(1) + ' m'));
