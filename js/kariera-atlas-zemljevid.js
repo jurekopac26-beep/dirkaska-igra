@@ -54,6 +54,8 @@
   }
   function subOf(cap) {
     if (cap.w === 'st') { const s = stages()[cap.n - 1]; if (!s) return ''; return s.odprta ? '★ ' + (s.zvezdice | 0) + '/' + (s.max | 0) : 'Opens at ' + prag(s) + ' ★'; }
+    const kk = cap.id === 'openroads' ? o.view.cesta : cap.id === 'circuit' ? o.view.krog : null;   // (K1641: the same stars as on the place's own sheet)
+    if (kk && kk.zvezdice && kk.zvezdice.max) return '★ ' + (kk.zvezdice.done | 0) + '/' + kk.zvezdice.max;
     if (cap.w === 'kat') { const ev = evsOf(cap); return '★ ' + ev.reduce((a, e) => a + (e.zvezdice | 0), 0) + '/' + ev.length * 3; }
     const a = o.view.atlas || {};
     if (cap.id === 'garage') { const n = a.avti | 0; return n + (n === 1 ? ' car' : ' cars'); }

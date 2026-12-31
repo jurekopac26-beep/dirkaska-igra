@@ -67,6 +67,8 @@ try {
   await page.evaluate(() => { MenuAtlas.close(true); const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50]; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await page.reload(); await ready();
   await toMap();
+  const kz = await page.evaluate(() => ['openroads', 'circuit'].map(c => MenuAtlas.root().querySelector('[data-cap="' + c + '"] small').textContent));
+  T.check('the map counts OPEN ROADS and CIRCUIT as their own sheets (K1641): ★ 0/187, ★ 0/126', kz[0] === '★ 0/187' && kz[1] === '★ 0/126', JSON.stringify(kz));
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
   T.check('OPEN ROADS tapped: its sheet, the map closed, 45 cards (6 cups, a race or a time trial a road), 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 45, JSON.stringify(or));
