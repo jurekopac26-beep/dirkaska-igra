@@ -174,8 +174,18 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the markings as OpenStreetMap has them (docs/proge/izoard.md, »Talne črte in poti na prelazu«); the furniture drawn by one file only
   const pl = rd('js/world-prelaz.js'), look = pl.slice(pl.indexOf('\n    izoard: {'), pl.indexOf('\n    izoard: {') + 4000), cyc = [...(/cycle: \[(\[.*?\])\],/.exec(look) || ['', ''])[1].matchAll(/\[(-?\d+), (\d+), (-?1),/g)].map(m => m.slice(1, 4).join(' ')).join(', '), nc = /noCentre: (\d+)/.exec(look);
   const r12 = rd('js/world-realizem12.js'), iz = r12.slice(r12.indexOf('\n    izoard: {'), r12.indexOf('\n  };', r12.indexOf('\n    izoard: {')));
-  check('markings: no centre line before the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
+  check('markings: the shared builder\'s centre line only at the col, the cycle lane\'s line as OpenStreetMap has it (right, left between the two bridges, right on the second one); the roadside furniture not drawn twice',
     nc && +nc[1] === 4879 && cyc === '-160 2365 1, 2365 3527 -1, 3527 3545 1' && +nc[1] < T.finishS - T.startS && /walls: \[/.test(iz) && !/\bpts:/.test(iz), `centre line from ${nc && nc[1]} m, cycle lane ${cyc}`);
+  // the centre line on the whole asphalt (the user's choice, 30. 12. 2026; docs/proge/izoard.md, »Sredinska črta po vsej progi«): js/world-izoard.js's own block run on the
+  // shared data: on the axis, without a gap or an overlap from before the start to past the finish, 3 m dashes and 10 m gaps, solid through every hairpin
+  const src = rd('js/world-izoard.js'), i0 = src.indexOf('  LK.noCentre = [['), i1 = src.indexOf('LK.cycle = LK.cycle.concat(C); }', i0), CL = { solidNear: +/solidNear: (\d+)/.exec(look)[1], dash: JSON.parse(/dash: (\[[^\]]*\])/.exec(look)[1]), cycle: [] };
+  if (i0 > 0 && i1 > 0) new Function('Core', 'LK', src.slice(i0, i1 + 32))(C, CL);
+  const cl = CL.cycle, clAt = (d) => cl.find(c => d >= c[0] && d < c[1]);
+  check('markings: the centre line on the whole road, on the axis, once: 3 m dashes and 10 m gaps, solid at the start, the finish and through every hairpin',
+    cl.length > 10 && CL.noCentre[0][0] < -T.startS && CL.noCentre[0][1] > T.len && cl.every(c => c[2] * (T.w - 0.45 - c[3]) === 0 && (c[6] === 0 || (c[5] === 3 && c[6] === 10)))
+      && cl[0][0] <= -T.startS && cl[cl.length - 1][1] >= T.len - T.startS && cl.every((c, k) => c[1] > c[0] && (!k || c[0] === cl[k - 1][1]))
+      && [0, T.finishS - T.startS].every(d => clAt(d)[6] === 0) && def.curves.every(([d]) => [-CL.solidNear, 0, CL.solidNear - 1].every(o => clAt(d + o)[6] === 0)),
+    `${cl.length} pieces, ${cl.filter(c => c[6]).length} dashed`);
   // the roadside (docs/proge/izoard.md, »Rob ceste«): only drawn, after all the extras, and the shared edge files' hooks put back for the next world
   const rob = rd('js/world-izoard-obcestje.js');
   check('roadside: gravel, grass and channel lie on the drawn verge (its own see-through meshes, no depth written), the shared hooks set only while the extras run, no even strip',
@@ -183,7 +193,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('roadside, round 3: the banks run out into the ground, the verge lit as the ground it lies on, wet gravel in the rain',
     /LK\.bkEnd = 1;/.test(rob) && /LK\.vergeN = 1;/.test(rob) && /mat\.userData\.wet = true;/.test(rob));
   // the place itself (docs/proge/izoard.md, »Kamnita pokrajina«): the ground's colour run as the world runs it, on the data of js/world-izoard.js
-  const LK = { far: { hi: [0.6, 0.58, 0.54] } }, ctx = { World: { ext: { izoard: () => 0 }, api: new Proxy({ PL_LOOK: { izoard: LK }, VR: { n2: () => 0.5, n3: () => 0.5, c3: () => 0.5 } }, { get: (o, k) => (k in o ? o[k] : () => 0) }) }, THREE: {}, document: {}, Math, Float32Array };
+  const LK = { cycle: [], solidNear: 40, dash: [3, 10], far: { hi: [0.6, 0.58, 0.54] } }, ctx = { Core: C, World: { ext: { izoard: () => 0 }, api: new Proxy({ PL_LOOK: { izoard: LK }, VR: { n2: () => 0.5, n3: () => 0.5, c3: () => 0.5 } }, { get: (o, k) => (k in o ? o[k] : () => 0) }) }, THREE: {}, document: {}, Math, Float32Array };
   let gErr = ''; try { require('vm').runInNewContext(w, ctx); } catch (e) { gErr = String(e).slice(0, 120); }
   const tint = (x, z, A) => { const C = [0.37, 0.49, 0.22]; LK.gcol(x, z, A, C, 20); return C; }, gr = (c) => (c[1] - Math.max(c[0], c[2])) / c[1];
   if (!gErr && LK.gcol) {
