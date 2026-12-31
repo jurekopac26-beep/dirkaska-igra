@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/koror.js'), STEP = 2.5, INF = 1e9;
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/koror.js'), STEP = 2.5, INF = 1e9, FAR = 16;   // (FAR: how far past the edge a fast car gets before it is put back, 10 m and 0.3 s)
 const WATER = [[225, 695], [790, 1245], [1375, 1530]];   // (metres after the start: the bridge and the two causeways, js/tracks/koror.js bridges and docs/proge/koror.md; the ground 4-13 m under the road there)
 const req = createRequire(import.meta.url), { loadCore } = req('../tests/lib/core.js'), { buildWorld } = req('../tests/lib/svet.js');
 const C = loadCore(); let list = null;
@@ -26,6 +26,7 @@ const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => { const A = k ? 
 // the rails
 const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr], water = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] && m <= w[1]); };
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP; if (kind[k] && kind[k][Math.min(T.N - 1, Math.round(s / T.ds))] === 0) R[k][j] = bar(k, s); }
+const rail = R.map(r => Array.from(r, v => v < INF));   // (a rail is drawn here)
 const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = W[j - d] + STEP * g; if (v < W[j] && (!cap || water(j) || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
 ease(R[0], 1, 1); ease(R[1], 1, 2);
 // the houses (those by the park under the bridge lie below the road: not in its way)
@@ -42,8 +43,9 @@ ease(H[0], 0.5); ease(H[1], 0.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (w <= T.w + 11.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (T.w + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
+  if (w <= T.w + 11.5 || R[k][j] < INF && w <= T.w + FAR) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) { const [sd, m, v] = runs[j], k = sd > 0 ? 1 : 0, a = Math.round((m + S0) / STEP);
+  if (v.length < 2 || Math.min(...v) > (T.w + 10) * 10 && !v.some((w, q) => rail[k][a + q])) runs.splice(j, 1); }   // (a house no nearer than 10 m past the edge: the car is put back anyway; a drawn rail holds it there too, a fast car would cross it before that)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/koror.js: the rock line differs'); process.exit(ok ? 0 : 1); }
