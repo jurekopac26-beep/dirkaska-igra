@@ -40,4 +40,18 @@ for (const [phys, tyres] of [['cs', false], ['nova', true]]) {
   for (let k = 0; k < 2000; k++) { X.ext.sledi.car(v, c, race, 0, 0, 0, 1 / 60, 1); X.ext.sledi.car(w, c, race, 9, 0, 0, 1 / 60, 1); } check('the drops stay within their one mesh', J.mesh.geometry.instanceCount === J.MAX && J.born > J.MAX, `${J.born} born, ${J.MAX} at most`);
   check('no chance asked for, the car left as it was', drawn === 0 && before === '[0,0,0,0]25', `${drawn} calls of Math.random`);
 }
+// ---- 3. the replay (drawn without the race's effects, its cars with no surfaces under their wheels): the splash there too, on the recording's time
+{
+  const ctx = { THREE: require(path.join(ROOT, 'js/vendor/three.r128.min.js')), console, Render: { ext: { sledi: { car: () => {}, on: () => false } }, camera: null, scene: null, frame: () => 7, attachRace: () => {} } };
+  vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', 'pljusk.js'), 'utf8') + '\n;globalThis.J = Pljusk;', ctx);
+  const X = ctx.Render, J = ctx.J; X.scene = new ctx.THREE.Scene(); let sf = 6;
+  const track = { query: (x, z, i, q) => { q.i = q.a = 0; q.s = x; q.d = z; return q; }, surface: () => sf, hy: [0], yAt: () => 0 }, c = { m: { a: 1.2, b: 1.3, wid: 1.8 }, vx: 25, vz: 0, x: 0, y: 0, z: 0, h: 0, ws: [0, 0, 0, 0], q: { i: 0 } }, race = { track, water: 1, cars: [c] };
+  const live = () => { let n = 0; if (J.mesh) for (let i = 3; i < J.MAX * 4; i += 4) if (J.mesh.geometry.attributes.aP.array[i] > -1e5) n++; return n; };
+  let t = 5; const go = (k, dt) => { let r; for (let i = 0; i < k; i++) { t += dt; c.x += 25 * dt; r = X.frame(1 / 60, 1, c, 'chase', { noFx: true, rdt: dt, rp: { t } }); } return r; };
+  X.attachRace(race); const ret = go(30, 1 / 60), b = J.born; check('the replay: a wheel in a puddle throws water, the frame is drawn as ever', b > 30 && ret === 7 && c.ws.join() === '0,0,0,0', `${b} drops`);
+  go(10, 0); check('the replay stands: no new drop, those in the air stay', J.born === b && live() > 0);
+  sf = 0; t = 1; go(1, 0); check('moved along its timeline: no drop left hanging', live() === 0);
+  sf = 6; go(30, 1 / 60); const m = live(); X.frame(1 / 60, 1, c, 'chase', { noFx: true }); const f = live(); X.frame(1 / 60, 1, c, 'chase', {}); check('a photo keeps the drops, the race after the replay starts without them', m > 0 && f === m && live() === 0);
+  race.water = 0; const d = J.born; go(30, 1 / 60); check('a dry race: nothing in its replay', J.born === d);
+}
 console.log(bad ? `FAILED: ${bad} of ${n}` : `OK: all ${n} checks`); process.exit(bad ? 1 : 0);

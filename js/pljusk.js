@@ -2,7 +2,7 @@
 // drove through water): a sheet of water thrown out to the wheel's sides, drops and a little mist, at the player's wheels and at the near rivals'.
 // Drawing only: the race reads nothing here, and nothing draws from Math.random (a seeded race counts the renderer's calls). One mesh, one draw call
 // and only while a drop flies: each drop is a quad whose whole flight the vertex shader works out from its start, so a frame without a splash costs
-// nothing. The hook is js/render.js's (updateCars), through js/sledi-tal.js.
+// nothing. The hook is js/render.js's (updateCars), through js/sledi-tal.js; in a replay, which has no such call, round Render.frame (replay below).
 // Where a puddle is: the stage's own (a surface of the race, 6); the circuits' (the mesh 'rainpuddles', js/render.js); those the road's shader
 // draws (js/render-cesta.js LUZE and WET, with the water's places of js/world-cesta.js): the same sums done here from the same pictures.
 const Pljusk = (function () {
@@ -153,7 +153,7 @@ void main() {
     const g = (c.r + c.g + c.b) / 3; c.setRGB(mix(c.r, g, 0.4) * 1.12 + 0.05, mix(c.g, g, 0.4) * 1.12 + 0.055, mix(c.b, g, 0.4) * 1.12 + 0.06); U.uM.value.setRGB(c.r * 0.74, c.g * 0.66, c.b * 0.54);
   }
   // ---- a car, every frame, where it is drawn (as js/sledi-tal.js car)
-  function car(v, c, race, x, z, h, dt, wet) {
+  function car(v, c, race, x, z, h, dt, wet, ws) {   // (ws: the wheels' surfaces, else the race's own)
     const T = race && race.track; if (!T || !(dt > 0) || !Render.scene) return;
     if (v.pjF === frame) {   // (a car again: a new frame)
       frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
@@ -167,7 +167,7 @@ void main() {
     const ch = Math.cos(h), sh = Math.sin(h), tw = M.wid * 0.43, ux = c.vx / spd, uz = c.vz / spd, near = 1 - 0.75 * D / FAR, acc = v.pjA || (v.pjA = [0, 0, 0, 0]); let on = 0;
     for (let k = 0; k < 4; k++) {
       if (v.wheelOff && v.wheelOff[k]) continue;
-      const lx = k < 2 ? M.a : -M.b, sd = k & 1 ? 1 : -1, lz = sd * tw, px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch, w = at(T, px, c.y || 0, pz, c.ws[k], c.q ? c.q.i : -1);
+      const lx = k < 2 ? M.a : -M.b, sd = k & 1 ? 1 : -1, lz = sd * tw, px = x + lx * ch - lz * sh, pz = z + lx * sh + lz * ch, w = at(T, px, c.y || 0, pz, ws ? ws(T, c, px, pz) : c.ws[k], c.q ? c.q.i : -1);
       if (!w) { acc[k] = 0; continue; }
       on |= 1 << k; const first = !((v.pjW || 0) >> k & 1), f = clamp(spd / 20, 0.2, 1.4) * near * Math.min(1, wet * 1.6);
       acc[k] += (first ? 34 * f : 0) + 260 * f * dt; const n = Math.min(40, Math.floor(acc[k])); acc[k] -= n; if (n <= 0) continue;
@@ -176,10 +176,22 @@ void main() {
     }
     v.pjW = on;
   }
-  const api = { car, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
+  // ---- the replay: js/game.js draws it without the race's effects (noFx) and without the wheels' surfaces, so the cars are walked here, where the
+  // recording has them, on the recording's own time (standing: the drops hang; moved along its timeline, or left: none of them)
+  let raceR = null, tR = null; const VR = new WeakMap(), QS = { i: -1 };
+  function under(T, c, x, z) { T.query(x, z, c.q ? c.q.i : -1, QS); const s = T.surface(QS, c.phys === 'nova'); return s === 5 && T.surf2 ? T.surf2(x, z, c.y) : s; }   // (as Core's Car.step has it)
+  function replay(opt) {
+    const W = opt && opt.rp, r = raceR; if (!W || !r) { if (tR !== null && !(opt && opt.noFx)) { tR = null; clear(); } return; }
+    const dt = opt.rdt || 0; if (tR === null || Math.abs(W.t - tR - dt) > 1e-3) clear(); tR = W.t; if (!(dt > 0)) return;
+    const wet = r.water != null ? r.water : r.rain || 0;
+    for (const c of r.cars) { if (c.fall) continue; let v = VR.get(c); if (!v) VR.set(c, v = {}); car(v, c, r, c.x, c.z, c.h, dt, wet, under); }
+  }
+  const api = { car, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
   if (typeof Render !== 'undefined' && Render.ext) {
     const S = Render.ext.sledi, was = S && S.car; Render.ext.pljusk = api;
     if (was) S.car = (v, c, race, x, z, h, dt, wet) => { was(v, c, race, x, z, h, dt, wet); car(v, c, race, x, z, h, dt, wet); };
+    const fr0 = Render.frame, at0 = Render.attachRace;
+    if (fr0 && at0) { Render.attachRace = function (r) { raceR = r; return at0.apply(this, arguments); }; Render.frame = function (dt, alpha, target, mode, opt) { replay(opt); return fr0.apply(this, arguments); }; }
   }
   return api;
 })();
