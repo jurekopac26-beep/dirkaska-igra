@@ -1,8 +1,8 @@
 // Put back on the road sooner where the ground falls away right beside it and nothing is drawn to hold a car (def.ledge, js/core.js Race._offRoad;
-// the user's decision of 31. 12. 2026): Canaries before the start on the right, Pikes Peak (asphalt and gravel) by the reservoir on the right. A car
+// the user's decision of 31. 12. 2026): Canaries before the start on the right (by the reservoir on Pikes Peak the old rule stays, his decision that evening). A car
 // off the road keeps the road's height, so there it hung up to 7 m in the air for over a second until the 10 m rule put it back. Against the ground
 // the world draws (tests/lib/svet.js); everywhere else the old rule stays.
-//   node tests/vrnitev-prej.test.js [canaries|pikes|pikesg]
+//   node tests/vrnitev-prej.test.js [canaries]
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
@@ -16,8 +16,6 @@ const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? '
 // hung with no def.ledge, at least; also: stretches a wall already holds a car on (Canaries' left by the start, no def.ledge), hung no longer than 0.5 s
 const PLACES = {
   canaries: { a: -105, b: -50, side: 1, deep: 1.5, before: 0.9, also: [[-5, 45, -1]] },
-  pikes: { a: 182.5, b: 250, side: 1, deep: 1, before: 0.9 },
-  pikesg: { a: 182.5, b: 250, side: 1, deep: 1, before: 0.9 },
 };
 const only = process.argv[2];
 for (const id of Object.keys(PLACES)) {

@@ -6,7 +6,6 @@
 // The hills beside the road (def.hills) and the road's edge with no invisible fence (def.unfenced, def.rock).
 //   node tests/pikes.test.js
 'use strict';
-const path = require('path'), { spawnSync } = require('child_process');
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
 const { hillTests } = require('./lib/ograja-hrib.js');
@@ -106,10 +105,7 @@ for (const d of [def, gravel]) {
     Math.random = orig; return o; }); });
   check(`${d.id}: the drawn vehicles and buildings are solid (def.pillars, ${T._pillars.length} posts): driven straight at ${spots.length} of them, a car never gets into one`, solid.every(o => o.bd < 12 && !o.in) && spots.every(([m, sd]) => solid.some(o => o.at === `${m}${sd > 0 ? 'R' : 'L'}` && o.hit)), solid.filter(o => o.bd >= 12 || o.in || !o.hit).map(o => `${o.at} ${o.bd.toFixed(0)} ${o.hit}${o.in}`).join(', '));
 }
-{
-  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/pikes-ovire.mjs'), '--check'], { encoding: 'utf8' });
-  check('def.rock and def.pillars follow what is drawn, on both roads (tools/pikes-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
-}
+// (that def.rock and def.pillars follow what is drawn: tests/browser/pikes-ovire.test.mjs, it needs a browser)
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
