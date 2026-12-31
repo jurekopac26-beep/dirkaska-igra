@@ -103,5 +103,13 @@ const live = new Set(C.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id))
 const own = JSON.parse(fs.readFileSync(path.join(ORO, 'flyovers.json'), 'utf8')).filter(r => live.has(r[0]))
   .flatMap(([id, o]) => ['up', 'back', 'ahead', 'clear', 'fov', 'start', 'startK'].filter(k => o && k in o && !(k === 'start' && o[k] === START[id])).map(k => `${id}: ${k} ${o[k]}`));
 check(`no track of the game (${live.size}, without the frozen ones) has a flyover camera of its own, but for the first ${START.caracoles} s of Los Caracoles (maketa-menija/orodja/flyovers.json)`, !own.length, own.join(', '));
+// every flyover lasts at least 15 s (the user, 30. 12. 2026; CAMERA.minS of flyover.mjs: over a short track the point flies slower): read from the
+// recordings themselves (js/routes.js), so a track recorded before that decision is found here. WAIT: the two tracks whose road changes
+// in another pull request (#2476) and which are recorded again after it; a track that is long enough may not stay in it.
+// Koli is frozen by the list of CLAUDE.md, without a flag in its file: its recording stays.
+const WAIT = new Set(['silkeborg', 'seoul']), LISTED = new Set(['koli']), secs = id => RT[id].fly.frames.length / RT[id].fly.fps;
+const short = flown.filter(id => live.has(id) && !WAIT.has(id) && !LISTED.has(id) && !(secs(id) >= 15)).map(id => `${id} ${secs(id).toFixed(1)} s`)
+  .concat([...WAIT].filter(id => flown.includes(id) && secs(id) >= 15).map(id => `${id} is long enough: take it out of WAIT`));
+check('every flyover of a track that is not frozen lasts at least 15 s', !short.length, short.join(', '));
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);
