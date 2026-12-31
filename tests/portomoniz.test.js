@@ -184,7 +184,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   let nR = 0, badR = 0; for (let i = 0; i < T.N; i++) for (const k of [0, 1]) if ((k ? T.ogr : T.ogl)[i] === 0 && i * T.ds < T.startS + T.raceLen) { nR++; if (!(T.rock[k][i] > 0 && T.rock[k][i] < (k ? T.br : T.bl)[i] + 0.6)) badR++; }
   check('def.rock runs along every guard rail drawn (js/data/ograje.js; tools/portomoniz-ovire.mjs)', nR > 1500 && !badR, `${nR} samples, ${badR} without it`);
   const mouths = T.stubs.flatMap(St => [-4, 0, 4].map(o => go(St.s0 - T.startS + o, St.side)));
-  check('no invisible fence across the side roads\' mouths (def.sideLook: only for the look): a car goes in and is put back on the road', mouths.length === 6 && mouths.every(x => !x.wall && x.put === 1 && x.on && !x.dmg), mouths.map(x => `${x.m.toFixed(0)}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
+  check('no invisible fence across the side roads\' mouths (def.sideLook: only for the look): a car goes in and is put back on the road (a wall only past 10 m: the drawn one 12 m off at 3552 m)', mouths.length === 6 && mouths.every(x => (x.wall ? x.out > 10 : !x.dmg) && x.put === 1 && x.on), mouths.map(x => `${x.m.toFixed(0)}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}`).join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

@@ -5,7 +5,8 @@
 //   - walls: the houses, the stone walls under the road's upper legs and of the terraces, the viewpoints' parapets: an upright face that a car's
 //     side (0.3, 0.6 and 0.95 m over the road) meets at two heights at least, large (0.8 m2) or a house's, over 5 m of the road or more;
 //   - ground too steep to drive on: 0.5 m over the road and rising 0.35 m in the next metre, or 1 m over it (as tools/killar-skala.mjs).
-// Walls and ground only within 11 m of the road's edge, past that the car is put back anyway; the rails all along, so that no car goes through one. The line opens outwards at the ends (a rail 1 in 1 for 3 m, a wall
+// Ground only within 11 m of the road's edge, past that the car is put back anyway; walls within 17 m: a car is put back 0.3 s after it is 10 m off
+// and in that time drives 4 to 6 m on, without this into the houses 11 to 16 m off; the rails all along, so that no car goes through one. The line opens outwards at the ends (a rail 1 in 1 for 3 m, a wall
 // or the ground 1 in 2), so that a car behind it slides along and does not jump.
 //   node tools/portomoniz-ovire.mjs            writes the line rock: [...] in js/tracks/portomoniz.js
 //   node tools/portomoniz-ovire.mjs --check    only compares it (exit 1 if it is over 0.3 m from what is drawn now)
@@ -22,7 +23,7 @@ try {
   await page.goto(srv.base + '/index.html?proga=portomoniz&nacin=kronometer&t=0.5');
   await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
   D = await page.evaluate((STEP) => {
-    const T = window.__game.race.track, W = Render.world, G = W.groundH, CELL = 4, tris = [], grid = new Map(), REACH = T.w + 11;
+    const T = window.__game.race.track, W = Render.world, G = W.groundH, CELL = 4, tris = [], grid = new Map(), REACH = T.w + 17;
     // the drawn world's upright faces (not the plants and the small things drawn many times over, nor anything see-through), by cells
     W.root.updateMatrixWorld(true);
     W.root.traverse(o => {
@@ -60,7 +61,7 @@ try {
         row.rail[k] = [i - 1, i, i + 1, i + 2].some(q => q >= 0 && q < T.N && W.barKind(q, sd) === 0) ? row.bar[k] : 0;   // (to a sample past its ends: the line between two rows never falls short of it)
         const hits = [0.3, 0.6, 0.95].map(h => ray(px + nx * o0, hy + h, pz + nz * o0, nx, nz, REACH - o0)).filter(q => q && (q[1] >= 0.8 || inBld(px + nx * (o0 + q[0] + 0.15), pz + nz * (o0 + q[0] + 0.15))));
         if (hits.length > 1) row.wall[k] = o0 + Math.min(...hits.map(q => q[0]));
-        for (let o = row.bar[k] + 1.5; o <= REACH; o += 0.25) { const h = gh(o); if ((h >= 0.5 && gh(o + 1) - h >= 0.35) || h >= 1) { row.ground[k] = o; break; } }
+        for (let o = row.bar[k] + 1.5; o <= T.w + 11; o += 0.25) { const h = gh(o); if ((h >= 0.5 && gh(o + 1) - h >= 0.35) || h >= 1) { row.ground[k] = o; break; } }
       }
       rows.push(row);
     }
@@ -73,13 +74,13 @@ const line = (key, k) => { const A = rows.map(r => r[key][k] || INF); if (key ==
 const ease = (A, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = A[j - d] + STEP * g; if (v < A[j] && (!cap || v <= cap(j))) A[j] = v; } return A; };
 for (const k of [0, 1]) {
   const R = ease(line('rail', k), 1, j => rows[j].bar[k] + 3.5), H = ease(line('wall', k), 0.5), E = ease(line('ground', k), 0.5); let cur = null;
-  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], E[j]); if (v <= W0 + (rows[j].rail[k] ? 13 : 11.5)) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); if (rows[j].rail[k]) cur.rail = true; } else cur = null; }
+  for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], E[j]); if (v <= W0 + 17.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); if (rows[j].rail[k]) cur.rail = true; } else cur = null; }
 }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || !runs[j].rail && Math.min(...runs[j][2]) > (W0 + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || !runs[j].rail && Math.min(...runs[j][2]) > (W0 + 17) * 10) runs.splice(j, 1);   // (only the opened ends of one further out)
 const src = fs.readFileSync(FILE, 'utf8'), re = /^    rock: (\[.*\]),$/m, old = re.exec(src);
 if (process.argv.includes('--check')) {
   const at = (R) => { const M = new Map(); for (const [sd, a, v] of R) v.forEach((d, j) => M.set(sd + ' ' + (a + j * STEP).toFixed(1), d / 10)); return M; }, A = at(old ? JSON.parse(old[1]) : []), B = at(runs);
-  let worst = 0, where = ''; for (const key of new Set([...A.keys(), ...B.keys()])) { const e = Math.abs((A.get(key) || W0 + 12) - (B.get(key) || W0 + 12)); if (e > worst) { worst = e; where = key; } }
+  let worst = 0, where = ''; for (const key of new Set([...A.keys(), ...B.keys()])) { const e = Math.abs((A.get(key) || W0 + 18) - (B.get(key) || W0 + 18)); if (e > worst) { worst = e; where = key; } }
   console.log(`${worst <= 0.3 ? 'OK' : 'FAIL'} js/tracks/portomoniz.js: the rock line is within ${worst.toFixed(2)} m of what is drawn${where ? ` (side and metres: ${where})` : ''}`); process.exit(worst <= 0.3 ? 0 : 1);
 }
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
