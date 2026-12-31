@@ -440,89 +440,101 @@
     }
     const o = new THREE.BufferGeometry(); N.forEach((q, w) => { const A = g.attributes[q]; o.setAttribute(q, new THREE.BufferAttribute(new A.array.constructor(V[w]), A.itemSize, A.normalized)); }); o.setIndex(ix); return o;
   }
-  /* What the camera cannot see (K1585, above NIZKA): a chunk of plants or stones is 96 to 130 m across and was drawn whole while a corner of it was in view; at the hairpins
-     three quarters of these vertices lay outside the picture. Now each chunk draws only its plants within VID of the view: their places are copied to the front of a list of the
-     mesh's own, again only when the camera has moved VID.pot metres or turned VID.kot (rad): no draw call more, the picture the same. The trees' shadows, drawn from the same meshes
-     before, come from copies in the shadow pass alone (out.shadowLo): the trees in the sun's box whose shadow can fall into the view, in the light shape of okta with the same
-     holes in the crown. The bay (one mesh all round the horizon) and the crags draw only their triangles in the view that do not face away; every point of
-     the bay is drawn in its true direction, so its own place tells */
-  const VID = { rob: 4, na: 0.075, pot: 2.5, kot: 0.05, fov: 0.8, sen: 3 }, KAM_D = { 2: 120, 3: 70 }, GRM_L = 100, ZAL = 250, KOSOV = 24, PIKA = 0.0014;   // (rob + na a metre of distance: the margin; KAM_D: from where the boulders and the small stones, half a metre across, take the light shape; sen: the margin round the sun's box, where the shadows are; GRM_L: GOZD_D of the scrub, lower than a man; PIKA: half a pixel's angle, smaller things are left out)
+  /* What the camera cannot see (K1585, K1614, above NIZKA): a chunk of plants or stones is 96 to 130 m across and was drawn whole while a corner of it was in view; at the hairpins
+     three quarters of these vertices lay outside the picture. And each chunk, each piece of the ground and of the walls was a draw call of its own. Now all plants of one shape are
+     one instanced mesh and all still meshes of one material one mesh, with a list of what stands in the view (VID: the margin), written again only when the camera has moved VID.pot
+     metres or turned VID.kot (rad). The meshes they are made of stay as built, their places, colours and shapes read by others (js/world-vrste.js takes the near trees from them, the
+     season paints them, the wheels stand on them): only taken off the camera's layers. Of the still meshes the triangles that face away are left out too. The shadows the same way in
+     the shadow pass alone (out.shadowLo): what stands in the sun's box and can throw a shadow into the view. The bay (one mesh all round the horizon): every point of it is drawn in
+     its true direction, so its own place tells */
+  const VID = { rob: 4, na: 0.075, pot: 2.5, kot: 0.05, fov: 0.8, sen: 3, skok: 12 }, KAM_D = { 2: 120, 3: 70 }, GRM_L = 100, ZAL = 250, KOSOV = 24, PIKA = 0.0014;   // (rob + na a metre of distance: the margin; KAM_D: from where the boulders and the small stones, half a metre across, take the light shape; sen: the margin round the sun's box, where the shadows are; GRM_L: GOZD_D of the scrub, lower than a man; PIKA: half a pixel's angle, smaller things are left out; skok: a jump of the camera)
   function dalecGozd(out) {
-    const root = out.root, bush = root.children.find(m => m.name === 'grmovje'); if (!bush) return;
-    const lahki = new Map(), daljni = new Map(), M = new THREE.Matrix4(), p = new THREE.Vector3(), prev = out.dyn.afterCam, kam = API.ownRnd(() => [2, 3].map(k => [KAM_D[k], API.btPlantGeo(k).attributes.position.array]));
-    const kamD = (g) => { const a = g.attributes.position.array, q = kam.find(([, s]) => a.length === s.length && a.every((v, k) => Math.abs(v - s[k]) < 1e-5)); return q ? q[0] : 0; };
-    let L = null, sun = null;
-    // the plants of a mesh: their places and reach in the world, the full lists
-    const vse = (m) => { const P = m.geometry.attributes.position, n = m.count, S = new Float32Array(n * 4), b = new THREE.Box3(), e = m.instanceMatrix.array; let r = 0, rm = 0;
-      for (let k = 0; k < P.count; k++) r = Math.max(r, Math.hypot(P.getX(k), P.getY(k), P.getZ(k)));
+    const root = out.root, prev = out.dyn.afterCam, p = new THREE.Vector3(), SV = [], SB = [], SH = out.shadowLo || (out.shadowLo = []), ids = new Map(), id = (o) => { if (!o) return 0; if (!ids.has(o)) ids.set(o, ids.size + 1); return ids.get(o); };
+    const kam = API.ownRnd(() => [2, 3].map(k => [KAM_D[k], API.btPlantGeo(k).attributes.position.array])), kamD = (g) => { const a = g.attributes.position.array, q = kam.find(([, s]) => a.length === s.length && a.every((v, k) => Math.abs(v - s[k]) < 1e-5)); return q ? q[0] : 0; };
+    let sun = null, korak = 0, R = null, Z = null, zal = null;
+    // the sun's box as it stands now (js/render.js asks for each copy just before the shadow pass, the sun already in its place); the same list of planes while it has moved less than its margin
+    const soncni = () => { if (!sun) return SB; const P = sun.shadow.getFrustum().planes; if (SB.length && P.every((q, k) => q.normal.distanceTo(SB[k].normal) < 1e-3 && Math.abs(q.constant - SB[k].constant) < VID.sen - 0.5)) return SB; SB.length = 0; for (const q of P) SB.push(q.clone()); korak++; return SB; };
+    const senca = (sm, polni) => { let k = -1; sm.name = 'senca'; sm.castShadow = true; sm.receiveShadow = sm.visible = sm.frustumCulled = false; root.add(sm); SH.push([sm, { get visible() { const B = soncni(); if (k !== korak) { k = korak; polni(B); } return sm.isInstancedMesh ? sm.count > 0 : sm.geometry.drawRange.count > 0; }, userData: {} }]); };
+    const vidna = (m) => m.visible || !!m.userData.ov, mimo = (P, c, r) => { for (const q of P) if (q.distanceToPoint(c) < -r) return true; return false; };
+
+    /* the plants and the stones */
+    const navadna = (g) => Object.keys(g.attributes).every(n => g.attributes[n].isBufferAttribute && !g.attributes[n].isInstancedBufferAttribute);
+    const lupina = (g) => { const q = new THREE.BufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); q.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); q.boundingBox = new THREE.Box3(); return q; };
+    const mnozica = (g, mat, n, barve) => { const m = new THREE.InstancedMesh(lupina(g), mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (barve) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); m.instanceColor.noSeason = true; } m.count = 0; m.matrixAutoUpdate = m.frustumCulled = false; return m; };   // (noSeason: the colours are the painted ones already)
+    const mesta = (m) => { const e = m.instanceMatrix.array, n = m.count, S = new Float32Array(n * 4), b = new THREE.Box3(); let r = 0, rm = 0;   // (places and reach in the world; a species' picture far off has the old shape's height, userData.tb)
+      for (const g of [m.geometry, m.userData.tb]) if (g) { const A = g.attributes.position.array; for (let k = 0; k < A.length; k += 3) r = Math.max(r, Math.hypot(A[k], A[k + 1], A[k + 2])); }
       for (let k = 0, j = 0; k < n; k++, j += 16) { const q = 1.2 * r * Math.max(Math.hypot(e[j], e[j + 1], e[j + 2]), Math.hypot(e[j + 4], e[j + 5], e[j + 6]), Math.hypot(e[j + 8], e[j + 9], e[j + 10])) + 0.3;
         S[k * 4] = p.x = e[j + 12] + m.position.x; S[k * 4 + 1] = p.y = e[j + 13] + m.position.y; S[k * 4 + 2] = p.z = e[j + 14] + m.position.z; S[k * 4 + 3] = q; rm = Math.max(rm, q); b.expandByPoint(p); }
-      return { S, b, n, s: b.getBoundingSphere(new THREE.Sphere()), rm, E: e, C: m.instanceColor && m.instanceColor.array }; };
-    const svoj = (m, v) => { const f = (A, z) => { const a = new THREE.BufferAttribute(A.slice(), z); a.setUsage(THREE.DynamicDrawUsage); return a; };
-      m.instanceMatrix = f(v.E, 16); const C = m.instanceColor && (m.instanceColor = Object.assign(f(v.C, m.instanceColor.itemSize), { ground: m.instanceColor.ground })); return { m, v, C, all: true }; };
-    // only the plants on the inner side of the planes P, with the margin, and of the box Q (the sun's); from: the camera
-    const izbor = (o, P, from, Q) => { const { m, v } = o, S = v.S, s = v.s, c = s.center, d0 = VID.rob + VID.na * (c.distanceTo(from) + s.radius) + v.rm; let all = true;
-      for (const q of P) { const d = q.distanceToPoint(c); if (d < -s.radius - d0) { m.count = 0; o.all = false; return; } if (d < s.radius) all = false; }
-      if (Q) for (const q of Q) { const d = q.distanceToPoint(c); if (d < -s.radius - v.rm - VID.sen) { m.count = 0; o.all = false; return; } if (d < s.radius) all = false; }
-      const D0 = c.distanceTo(from) + s.radius; if (v.rm - 0.3 < PIKA * D0) all = false;
-      if (all && o.all) { o.bl = v.b.distanceToPoint(from); return; }
-      const e = m.instanceMatrix.array, C = o.C, z = C ? C.itemSize : 0; let n = 0, bl = Infinity;
-      for (let k = 0; k < v.n; k++) { const x = S[k * 4], y = S[k * 4 + 1], w = S[k * 4 + 2], D = Math.hypot(x - from.x, y - from.y, w - from.z); let ok = true;
-        if (!all) { if (S[k * 4 + 3] - 0.3 < PIKA * D) continue; const r = -S[k * 4 + 3] - VID.rob - VID.na * D; for (let h = 0; ok && h < P.length; h++) { const N = P[h].normal; ok = N.x * x + N.y * y + N.z * w + P[h].constant > r; }
-          if (Q) for (let h = 0; ok && h < Q.length; h++) { const N = Q[h].normal; ok = N.x * x + N.y * y + N.z * w + Q[h].constant > -S[k * 4 + 3] - VID.sen; } }
-        if (!ok) continue; if (D < bl) bl = D; for (let i = 0, a = n * 16, b = k * 16; i < 16; i++) e[a + i] = v.E[b + i]; for (let i = 0; i < z; i++) C.array[n * z + i] = v.C[k * z + i]; n++; }
-      m.count = n; o.all = all; o.bl = bl; if (!n) return;
-      m.instanceMatrix.updateRange.count = n * 16; m.instanceMatrix.needsUpdate = true; if (C) { C.updateRange.count = n * z; C.needsUpdate = true; } };
-    const lahek = (g, far) => { const key = g.attributes.position, Q = far ? daljni : lahki; let q = Q.get(key); if (!q) Q.set(key, q = okta(g, far));
-      const lo = new THREE.BufferGeometry(); for (const n in q.attributes) lo.setAttribute(n, q.attributes[n]); lo.setIndex(q.index); if (g.boundingSphere) lo.boundingSphere = g.boundingSphere.clone(); if (g.boundingBox) lo.boundingBox = g.boundingBox.clone(); return lo; };
-    // on the first frame: the season's paint, the crowns' shadow material (js/render-senca.js) and the list of the shadow copies are there by then
-    const zacni = () => { L = []; const SH = out.shadowLo, ima = new Set((SH || []).map(q => q[1]));
-      for (const m of root.children.slice()) { if (!m.isInstancedMesh || !m.count || !m.userData.vb) continue;
-        const g = m.geometry, d = m.material === bush.material && g.index ? (m.name === 'grmovje' ? GRM_L : GOZD_D) : kamD(g), v = vse(m), c = { v, g, d, f: d && m.material === bush.material && !ima.has(m) ? GOZD_F : Infinity, lo: null, fa: null, o: null, s: null };   // (the trees' and the scrub's own material; the shadow copies have another)
-        if (SH && d && m.castShadow && !ima.has(m)) { c.lo = lahek(g);
-          const sm = new THREE.InstancedMesh(c.lo, m.material, 0); sm.count = v.n; sm.instanceMatrix = m.instanceMatrix; c.s = svoj(sm, v); sm.customDepthMaterial = m.customDepthMaterial; sm.name = 'senca'; sm.position.copy(m.position); sm.updateMatrix(); sm.updateMatrixWorld(true); sm.matrixAutoUpdate = false;
-          sm.frustumCulled = sm.castShadow = true; sm.receiveShadow = sm.visible = false; m.castShadow = false; root.add(sm); SH.push([sm, { get visible() { if (!m.visible && !m.userData.ov) return false; const Q = soncni(); if (c.k !== korak) { c.k = korak; izbor(c.s, SV, at, Q); } return sm.count > 0; }, userData: {} }]); }
-        c.o = svoj(m, v); if (c.s) c.s.m.instanceColor = m.instanceColor; L.push(c); }   // (the copy has the material of the mesh, and with it its shader: without colours of its own the mesh would lose them)
-      for (let r = root; r; r = r.parent) if (!r.parent) r.traverse(o => { if (o.isDirectionalLight && o.castShadow) sun = o; }); };
-    // the sun's box as it stands now (js/render.js asks for each copy just before the shadow pass, the sun already in its place); the same list of planes while it has moved less than its margin
-    const SB = [], soncni = () => { if (!sun) return SB; const P = sun.shadow.getFrustum().planes; if (SB.length && P.every((q, k) => q.normal.distanceTo(SB[k].normal) < 1e-3 && Math.abs(q.constant - SB[k].constant) < VID.sen - 0.5)) return SB; SB.length = 0; for (const q of P) SB.push(q.clone()); korak++; return SB; };
-    // the triangles of a still mesh in groups (the bay by cells of ZAL metres, the crags by KOSOV in a row): [their corners, the ball round them, their planes]
-    const kosi = (m, P, zal) => { const g = m.geometry, n = P.length / 3, I = g.index ? g.index.array : null, N = I ? I.length : n, K = new Map(), b = new THREE.Box3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), C = [];
-      for (let t = 0; t < N; t += 3) { const v = I ? I[t] : t, k = zal ? Math.floor(P[3 * v] / zal) * 1e4 + Math.floor(P[3 * v + 2] / zal) : Math.floor(t / 3 / KOSOV); let a = K.get(k); if (!a) K.set(k, a = []); a.push(v, I ? I[t + 1] : t + 1, I ? I[t + 2] : t + 2); }
-      for (const a of K.values()) { b.makeEmpty(); for (const v of a) b.expandByPoint(p.fromArray(P, 3 * v)); const E = new Float32Array(a.length / 3 * 4);
+      return { m, S, n, rm, s: b.getBoundingSphere(new THREE.Sphere()), D: 0 }; };
+    const rastline = () => { const K = new Map(), kopija = new Map(SH.map(q => [q[1], q[0]]));
+      for (const m of root.children) { const g = m.geometry; if (!m.isInstancedMesh || !m.count || !m.userData.vb || m.layers.mask !== 1 || m.material.transparent || !navadna(g)) continue;
+        const gr = m.name === 'grmovje', s = kopija.get(m) || (m.castShadow ? m : null), k = [id(g.attributes.position), id(m.material), m.receiveShadow, gr, !!m.instanceColor, s ? id(s.geometry.attributes.position) : 0, s ? id(s.customDepthMaterial) : 0].join();
+        let q = K.get(k); if (!q) K.set(k, q = { L: [], n: 0, g, gr, s }); q.L.push(mesta(m)); q.n += m.count; }
+      return [...K.values()].map(q => { const m = q.L[0].m, d = q.gr ? GRM_L : m.material.userData.vrste ? 0 : m.userData.th && q.g.index ? GOZD_D : kamD(q.g), f = d && (q.gr || m.userData.th) ? GOZD_F : Infinity;
+        const nova = (g) => { const o = mnozica(g, m.material, q.n, !!m.instanceColor); o.name = 'gozd'; o.receiveShadow = m.receiveShadow; o.userData.noVz = true; root.add(o); return o; }, lahka = (far) => { const g = okta(q.g, far); for (const n in g.attributes) g.attributes[n].noSeason = true; return g; };
+        q.d = [d || Infinity, f]; q.barva = q.g.attributes.color; q.v = q.barva && q.barva.version; q.lahka = [lahka, d, f]; q.M = [nova(q.g), d ? nova(lahka(false)) : null, f < Infinity ? nova(lahka(true)) : null];
+        if (q.s) { const s = q.s, sm = mnozica(s === m && d ? q.M[1].geometry : s.geometry, s.material, q.n, s === m && !!m.instanceColor); sm.customDepthMaterial = s.customDepthMaterial; senca(sm, B => posadi(q, [sm], SV, B)); }
+        for (const o of q.L) { o.m.layers.mask = 0; const s = kopija.get(o.m); if (s) s.layers.mask = 0; } return q; }); };
+    // the group's plants on the inner side of the planes P, with the margin, and of the sun's box Q, to the meshes M (the full shape, from q.d[0] the light one, from q.d[1] the lightest)
+    const posadi = (q, M, P, Q) => { const n = [0, 0, 0], X = M.map(m => m && m.instanceMatrix.array), Y = M.map(m => m && m.instanceColor && m.instanceColor.array);
+      for (const o of q.L) o.D = o.s.center.distanceTo(at) - o.s.radius; q.L.sort((a, b) => a.D - b.D);   // (from near to far: what is covered is not coloured in)
+      for (const o of q.L) { const c = o.s.center, r = o.s.radius, d = VID.rob + VID.na * (o.D + 2 * r) + o.rm; if (!vidna(o.m) || mimo(P, c, r + d) || (Q && mimo(Q, c, r + o.rm + VID.sen))) continue;
+        const S = o.S, e = o.m.instanceMatrix.array, C = o.m.instanceColor && o.m.instanceColor.array, px = o.m.position;
+        for (let k = 0; k < o.n; k++) { const x = S[k * 4], y = S[k * 4 + 1], z = S[k * 4 + 2], w = S[k * 4 + 3], D = Math.hypot(x - at.x, y - at.y, z - at.z); if (w - 0.3 < PIKA * D) continue; let ok = true; const m0 = -w - VID.rob - VID.na * D;
+          for (let h = 0; ok && h < P.length; h++) { const N = P[h].normal; ok = N.x * x + N.y * y + N.z * z + P[h].constant > m0; } if (ok && Q) for (let h = 0; ok && h < Q.length; h++) { const N = Q[h].normal; ok = N.x * x + N.y * y + N.z * z + Q[h].constant > -w - VID.sen; }
+          if (!ok) continue; const t = M.length < 2 || D < q.d[0] ? 0 : D < q.d[1] ? 1 : 2, A = X[t], a = n[t] * 16, b = k * 16; for (let i = 0; i < 16; i++) A[a + i] = e[b + i]; A[a + 12] += px.x; A[a + 13] += px.y; A[a + 14] += px.z;
+          if (Y[t] && C) for (let i = 0; i < 3; i++) Y[t][n[t] * 3 + i] = C[k * 3 + i]; n[t]++; } }
+      M.forEach((m, t) => { if (!m) return; m.count = n[t]; if (M.length > 1) m.visible = n[t] > 0; if (!n[t]) return; m.instanceMatrix.updateRange.count = n[t] * 16; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) { m.instanceColor.updateRange.count = n[t] * 3; m.instanceColor.needsUpdate = true; } }); };
+
+    /* the still meshes: their triangles by KOSOV in a row (the bay's by cells of ZAL metres): [their corners, the ball round them, their planes] */
+    const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), b3 = new THREE.Box3();
+    const kosi = (g, P, zal, v0) => { const I = g.index ? g.index.array : null, N = I ? I.length : P.length / 3, K = new Map();
+      for (let t = 0; t < N; t += 3) { const a = I ? I[t] : t, k = zal ? Math.floor(P[3 * a] / zal) * 1e4 + Math.floor(P[3 * a + 2] / zal) : Math.floor(t / 3 / KOSOV); let q = K.get(k); if (!q) K.set(k, q = []); q.push(a, I ? I[t + 1] : t + 1, I ? I[t + 2] : t + 2); }
+      return [...K.values()].map(a => { b3.makeEmpty(); for (const v of a) b3.expandByPoint(p.fromArray(P, 3 * v)); const E = new Float32Array(a.length / 3 * 4);
         for (let t = 0, j = 0; t < a.length; t += 3, j += 4) { p.fromArray(P, 3 * a[t]); e1.fromArray(P, 3 * a[t + 1]).sub(p); e2.fromArray(P, 3 * a[t + 2]).sub(p); e1.cross(e2).normalize(); E[j] = e1.x; E[j + 1] = e1.y; E[j + 2] = e1.z; E[j + 3] = -e1.dot(p); }
-        C.push([a, b.getBoundingSphere(new THREE.Sphere()), E]); }
-      return { m, g, C, N, n, na: zal ? 2 * VID.na : VID.na, st: (out.still || []).find(q => q.m === m), ix: kazalo(g, N, n, I) }; };
-    const kazalo = (g, N, n, I) => { const ix = new THREE.BufferAttribute(n > 65535 ? new Uint32Array(N) : new Uint16Array(N), 1); for (let k = 0; k < N; k++) ix.array[k] = I ? I[k] : k; ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(ix); return ix; };
+        return [Uint32Array.from(a, v => v + v0), b3.getBoundingSphere(new THREE.Sphere()), E]; }); };
+    const kazalo = (g, N, n) => { const ix = new THREE.BufferAttribute(n > 65535 ? new Uint32Array(N) : new Uint16Array(N), 1); ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(ix); g.setDrawRange(0, 0); return ix; };
     const narisi = (g, ix, n) => { g.setDrawRange(0, n); if (n) { ix.updateRange.count = n; ix.needsUpdate = true; } };
-    // the crags cast too: for the shadow pass a copy of each with a list of its own (of a stone only the faces turned from the light are drawn there, three.js's shadow side)
-    const mreze = () => { const Q = [], SH = out.shadowLo, F = out.dyn.irFar, g = F && F.mesh.geometry; if (g && g.index && F.P0.length === g.attributes.position.array.length) Q.push(kosi(F.mesh, F.P0, ZAL)); if (!SH || !sun) return Q;
-      const ima = new Set(SH.map(q => q[1])), J = []; root.traverse(m => { const M = m.material, g = m.geometry; if (m.isMesh && !m.isInstancedMesh && m.castShadow && !ima.has(m) && !m.customDepthMaterial && !m.children.length && g && !g.index && !Array.isArray(M) && !M.transparent && M.isMeshLambertMaterial && M.side === THREE.FrontSide && M.shadowSide === null && !M.alphaTest
-        && g.attributes.position && g.attributes.position.count >= 1500 && g.drawRange.count === Infinity && !Object.keys(g.morphAttributes).length && m.matrixWorld.elements.every((e, k) => e === (k % 5 ? 0 : 1))) J.push(m); });
-      for (const m of J) { const o = kosi(m, m.geometry.attributes.position.array, 0), sg = new THREE.BufferGeometry(), sm = new THREE.Mesh(sg, m.material); for (const k in m.geometry.attributes) sg.setAttribute(k, m.geometry.attributes[k]); sg.boundingSphere = m.geometry.boundingSphere; const sx = kazalo(sg, o.N, o.n, null); let k = -1;
-        sm.name = 'senca'; sm.castShadow = true; sm.visible = sm.receiveShadow = sm.matrixAutoUpdate = false; m.castShadow = false; m.parent.add(sm); SH.push([sm, { get visible() { if (!m.visible && !m.userData.ov) return false; const B = soncni(); if (k !== korak) { k = korak; senceKosov(o, sg, sx, B); } return sg.drawRange.count > 0; }, userData: {} }]); Q.push(o); }
-      return Q; };
-    const senceKosov = (o, g, ix, B) => { let n = 0; const A = ix.array;
-      for (const [a, s, E] of o.C) { let ok = true; for (let h = 0; ok && h < SV.length; h++) ok = SV[h].distanceToPoint(s.center) > -s.radius - VID.rob - o.na * s.center.distanceTo(at); for (let h = 0; ok && h < B.length; h++) ok = B[h].distanceToPoint(s.center) > -s.radius - VID.sen; if (!ok) continue;
-        for (let t = 0, j = 0; t < a.length; t += 3, j += 4) if (E[j] * dir.x + E[j + 1] * dir.y + E[j + 2] * dir.z > -0.05) { A[n++] = a[t]; A[n++] = a[t + 1]; A[n++] = a[t + 2]; } }
+    const mreze = () => { const K = new Map(), kopije = new Set(SH.map(q => q[1])), mirne = new Set((out.still || []).map(q => q.m)), O = [];
+      root.traverse(m => { const M = m.material, g = m.geometry; if (!m.isMesh || m.isInstancedMesh || !mirne.has(m) || (m.name && m.name !== 'rob') || Array.isArray(M) || !(M.isMeshLambertMaterial || M.isMeshPhongMaterial) || (M.transparent && m.name !== 'rob') || M.side === THREE.BackSide || M.shadowSide !== null
+        || m.children.length || kopije.has(m) || m.renderOrder || m.layers.mask !== 1 || !g.attributes.position || !navadna(g) || g.drawRange.start || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length || Object.prototype.hasOwnProperty.call(m, 'onBeforeRender') || !m.matrixWorld.elements.every((e, k) => e === (k % 5 ? 0 : 1))) return;
+        const A = Object.keys(g.attributes).sort(), k = [id(M), m.name, m.castShadow, m.receiveShadow, id(m.customDepthMaterial), ...A.map(n => { const a = g.attributes[n]; return n + a.itemSize + a.array.constructor.name + a.normalized; })].join(); let q = K.get(k); if (!q) K.set(k, q = []); q.push(m); });
+      for (const L of K.values()) { const m0 = L[0], g0 = m0.geometry, M = m0.material; if (L.length < 2 && g0.attributes.position.count < 1500) continue;
+        const g = new THREE.BufferGeometry(), nv = L.reduce((a, m) => a + m.geometry.attributes.position.count, 0), N = L.reduce((a, m) => a + (m.geometry.index || m.geometry.attributes.position).count, 0); let v0 = 0;
+        for (const n in g0.attributes) { const a = g0.attributes[n], t = new THREE.BufferAttribute(new a.array.constructor(nv * a.itemSize), a.itemSize, a.normalized); let i = 0; for (const m of L) { const q = m.geometry.attributes[n].array; t.array.set(q, i); i += q.length; } t.noSeason = true; g.setAttribute(n, t); }
+        const o = { g, M, obe: M.side === THREE.DoubleSide, V: L.map(m => { const q = m.geometry, w = { m, q, a: q.attributes.position, pv: q.attributes.position.version, B: Object.keys(q.attributes).filter(n => n !== 'position').map(n => [n, q.attributes[n], q.attributes[n].version]), v0, s: q.boundingSphere || (q.computeBoundingSphere(), q.boundingSphere), C: kosi(q, q.attributes.position.array, 0, v0), D: 0 }; v0 += q.attributes.position.count; return w; }) };
+        g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); o.ix = kazalo(g, N, nv); const m = o.m = new THREE.Mesh(g, M); m.name = m0.name ? 'robovi' : 'zlozeno'; m.receiveShadow = m0.receiveShadow; m.userData.noVz = true; m.matrixAutoUpdate = m.frustumCulled = false; if (M.transparent) m.renderOrder = -1e-4; root.add(m);   // (the see-through soil before the marks and the shade on the road, as built)
+        if (m0.castShadow) { const sg = new THREE.BufferGeometry(); for (const n in g.attributes) sg.setAttribute(n, g.attributes[n]); sg.boundingSphere = g.boundingSphere; const sx = kazalo(sg, N, nv), sm = new THREE.Mesh(sg, M); sm.customDepthMaterial = m0.customDepthMaterial; sm.matrixAutoUpdate = false; senca(sm, B => izbor(o, sg, sx, B)); }
+        for (const m of L) m.layers.mask = 0; O.push(o); }
+      return O; };
+    // the triangles in the view that do not face away (one seen from behind is never drawn); Q, the sun's box: for the shadow pass, of a stone only the faces turned from the light are drawn there (three.js's shadow side)
+    const izbor = (o, g, ix, Q) => { let n = 0; const A = ix.array, P = Q ? SV : pl, z = -VID.pot - 1, x0 = Q ? dir.x : at.x, y0 = Q ? dir.y : at.y, z0 = Q ? dir.z : at.z;
+      for (const w of o.V) w.D = w.s.center.distanceTo(at) - w.s.radius; o.V.sort((a, b) => a.D - b.D);
+      for (const w of o.V) { if (w.proc || !vidna(w.m) || mimo(P, w.s.center, w.s.radius + VID.rob + VID.na * (w.D + 2 * w.s.radius)) || (Q && mimo(Q, w.s.center, w.s.radius + VID.sen))) continue;
+        for (const [a, s, E] of w.C) { if (mimo(P, s.center, s.radius + VID.rob + VID.na * (s.center.distanceTo(at) + s.radius)) || (Q && mimo(Q, s.center, s.radius + VID.sen))) continue; if (o.obe) { A.set(a, n); n += a.length; continue; }
+          for (let t = 0, j = 0; t < a.length; t += 3, j += 4) if (E[j] * x0 + E[j + 1] * y0 + E[j + 2] * z0 + (Q ? 0 : E[j + 3]) > (Q ? -0.05 : z)) { A[n++] = a[t]; A[n++] = a[t + 1]; A[n++] = a[t + 2]; } } }
       narisi(g, ix, n); };
-    // of such a mesh only the triangles whose group is in the view (its four sides, all through the eye) and that do not face away: a face seen from behind is never drawn
-    const izris = (o, P, from) => { let n = 0; const A = o.ix.array, z = -VID.pot - 1;
-      for (const [a, s, E] of o.C) { const r = -s.radius - VID.rob - o.na * (s.center.distanceTo(from) + s.radius); let ok = true; for (let h = 0; ok && h < 4; h++) ok = P[h].distanceToPoint(s.center) > r; if (!ok) continue;
-        for (let t = 0, j = 0; t < a.length; t += 3, j += 4) if (E[j] * from.x + E[j + 1] * from.y + E[j + 2] * from.z + E[j + 3] > z) { A[n++] = a[t]; A[n++] = a[t + 1]; A[n++] = a[t + 2]; } }
+    const morje = () => { const F = out.dyn.irFar, g = F && F.mesh.geometry; if (!g || !g.index || F.P0.length !== g.attributes.position.array.length) return null; const N = g.index.count, C = kosi(g, F.P0, ZAL, 0); return { m: F.mesh, g, C, ix: kazalo(g, N, F.P0.length / 3), st: (out.still || []).find(q => q.m === F.mesh) }; };
+    const zaliv = (o) => { let n = 0; const SP = pl.slice(0, 4);   // (the four sides only: its places lie kilometres past the far end, js/world-iroha.js draws them just before it)
+      const A = o.ix.array, z = -VID.pot - 1; for (const [a, s, E] of o.C) { if (mimo(SP, s.center, s.radius + VID.rob + 2 * VID.na * (s.center.distanceTo(at) + s.radius))) continue;
+        for (let t = 0, j = 0; t < a.length; t += 3, j += 4) if (E[j] * at.x + E[j + 1] * at.y + E[j + 2] * at.z + E[j + 3] > z) { A[n++] = a[t]; A[n++] = a[t + 1]; A[n++] = a[t + 2]; } }
       narisi(o.g, o.ix, n); if (o.st) o.st.iv = o.ix.version; };   // (js/render.js, stillOk: the list it draws from is changed here, its points are not)
-    const fr = new THREE.Frustum(), PM = new THREE.Matrix4(), at = new THREE.Vector3(1e9, 0, 0), qa = new THREE.Quaternion(), qc = new THREE.Quaternion(), dir = new THREE.Vector3(), d1 = new THREE.Vector3(); let fov = 0, asp = 0, SV = [], Z = null, korak = 0;
+    // a season painted anew, a mesh changed or moved by another: its colours brought over, or the mesh drawn by itself again
+    const svezi = () => { for (const o of Z) for (const w of o.V) { if (w.proc) continue; if (w.m.geometry !== w.q || w.q.attributes.position !== w.a || w.a.version !== w.pv || w.m.material !== o.M || w.m.parent === null) { w.proc = true; w.m.layers.mask = 1; continue; }
+          for (const b of w.B) if (b[1].version !== b[2]) { b[2] = b[1].version; const c = o.g.attributes[b[0]]; c.array.set(b[1].array, w.v0 * c.itemSize); c.needsUpdate = true; } }   // (not the colours alone: the road's edge has the verge's colour in aPc)
+      for (const q of R) if (q.barva && q.barva.version !== q.v) { q.v = q.barva.version; [1, 2].forEach(t => { if (!q.M[t]) return; const n = API.ownRnd(() => q.lahka[0](t === 2)).attributes.color, c = q.M[t].geometry.attributes.color; c.array.set(n.array); c.needsUpdate = true; }); } };
+
+    const fr = new THREE.Frustum(), pl = fr.planes, PM = new THREE.Matrix4(), at = new THREE.Vector3(1e9, 0, 0), qa = new THREE.Quaternion(), qc = new THREE.Quaternion(), dir = new THREE.Vector3(), d1 = new THREE.Vector3(); let fov = 0, asp = 0, znova = 0, cas = null;
     out.dyn.afterCam = (cam, car) => {
       if (prev) prev(cam, car);
-      if (!L) { API.ownRnd(zacni); Z = API.ownRnd(mreze); }
-      cam.updateMatrixWorld(); qc.setFromRotationMatrix(cam.matrixWorld); p.setFromMatrixPosition(cam.matrixWorld); if (sun) d1.subVectors(sun.target.position, sun.position).normalize();
-      if (p.distanceTo(at) < VID.pot && qc.angleTo(qa) < VID.kot && Math.abs(cam.fov - fov) < VID.fov && cam.aspect === asp && d1.distanceTo(dir) < 0.02) return;
-      at.copy(p); qa.copy(qc); fov = cam.fov; asp = cam.aspect; dir.copy(d1);
-      fr.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-      const V = fr.planes; SV = sun ? V.filter(q => q.normal.dot(dir) <= 0) : []; korak++;   // (a shadow goes along the light: a plant beyond such a side of the view throws none into it)
-      for (const c of L) { izbor(c.o, V, at); if (!c.d || !c.o.m.count) continue;   // (by the nearest plant of the chunk in the view)
-        const D = c.o.bl, g = D > c.f ? c.fa || (c.fa = API.ownRnd(() => lahek(c.g, true))) : D > c.d ? c.lo || (c.lo = API.ownRnd(() => lahek(c.g))) : c.g; if (c.o.m.geometry !== g) c.o.m.geometry = g; }
-      for (const o of Z) if (o.m.visible || o.m.userData.ov) izris(o, V, at);
+      if (!R) { for (let r = root; r; r = r.parent) if (!r.parent) { r.updateMatrixWorld(); r.traverse(o => { if (o.isDirectionalLight && o.castShadow) sun = o; }); }   // (on the first frame: the season's paint, the crowns' shadow material (js/render-senca.js) and the list of the shadow copies are there by then)
+        API.ownRnd(() => { R = rastline(); Z = mreze(); zal = morje(); }); if (out.stats) out.stats.zlozeno = [R.length, Z.length]; }
+      cam.updateMatrixWorld(); qc.setFromRotationMatrix(cam.matrixWorld); p.setFromMatrixPosition(cam.matrixWorld); if (sun) d1.subVectors(sun.target.position, sun.position).normalize(); const pot = p.distanceTo(at);
+      if (pot > VID.skok || cas !== out.seasonKey) znova = 2;   // (after a jump twice: what stands too far is hidden after this step)
+      if (!znova && pot < VID.pot && qc.angleTo(qa) < VID.kot && Math.abs(cam.fov - fov) < VID.fov && cam.aspect === asp && d1.distanceTo(dir) < 0.02) return;
+      if (znova) znova--; cas = out.seasonKey; at.copy(p); qa.copy(qc); fov = cam.fov; asp = cam.aspect; dir.copy(d1);
+      fr.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); SV.length = 0; if (sun) for (const q of pl) if (q.normal.dot(dir) <= 0) SV.push(q); korak++;   // (a shadow goes along the light: a plant beyond such a side of the view throws none into it)
+      svezi(); for (const q of R) posadi(q, q.M, pl); for (const o of Z) izbor(o, o.g, o.ix); if (zal && vidna(zal.m)) zaliv(zal);
     };
   }
   function farOff(out, low) {
@@ -620,6 +632,7 @@
   function grmovje(out, tier) {
     const T = API.T, G = API.VR.G, P = API.VR, low = tier === 0, R = API.rng(8128), SP = low ? 4.4 : 3.2, far = GRM_R[low ? 2 : 0]; let mat = null, best = 0, n = 0;
     out.root.children.forEach(m => { if (m.isInstancedMesh && m.count > best && m.material.vertexColors && m.geometry.attributes.color && m.castShadow) { best = m.count; mat = m.material; } });   // (the trees' own material: no program more, the same haze and camera cut)
+    if (!mat && !low && out.dyn.ouCut) mat = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut);   // (the trees are true species now, js/world-vrste.js: none has that material any more, and the scrub was gone; the same one again)
     if (!mat) return 0;
     const t = new API.IChunks(grmGeo(8101, low), mat, low ? 96 : 130); t.th = 0;
     for (let zz = G.z0 + SP; zz < G.z0 + (G.nz - 2) * API.VRC; zz += SP) for (let xx = G.x0 + SP; xx < G.x0 + (G.nx - 2) * API.VRC; xx += SP) {
