@@ -237,4 +237,8 @@ function runScenario(C, tid, setupName, phys, every = 10) {
 // (Los Caracoles without the unseen fence, 31. 12. 2026: at 6 s nothing is hit; 10.5-11.5, 12.75-13.25 and 7.5-8.5 s all lose a panel. A line of its own: CRASH_AT's
 // one line is also changed on the Isuna branch)
 Object.assign(CRASH_AT, { 'caracoles/rally': 11, 'caracoles/muscle': 13, 'caracoles/lm': 8 });
+// (Tianmen without its invisible fence, 31. 12. 2026, K1734 and K1771: at the old times the crash set-ups only dent, no panel off; tried 6-13 s in quarters, the pick also
+// with 12 other random sequences of the steps (in brackets how many of the 12 lose a panel): rally car 10 (12; 8.75 to 10.5 s all lose one), muscle car 11 (12;
+// 10.4 to 11.1 s), formula and prototype 9 (12; 7.5 to 13 s). A line of its own, as Los Caracoles')
+Object.assign(CRASH_AT, { tianmen: 9, 'tianmen/rally': 10, 'tianmen/muscle': 11 });
 module.exports = { CRASH_AT, CRASH_STEER, DT, trackIds, izbrane, najmanj, PHYSICS, SETUPS, NEW_CARS, CAR_OF, carOf, seeded, withRandom, makeRace, stepRace, stateLine, raceState, runScenario };
