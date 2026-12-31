@@ -4,7 +4,7 @@
 //   - on the barrier's line (bl / br) the concrete wall to 2568 m past the start and the bridge's parapets (js/data/ograje.js, kind 1; OpenStreetMap
 //     barrier=wall, ways 993360229 and 696149400) and the steel guard rails (kind 0);
 //     also where they stand more than 10 m from the road's edge (inside the hairpins): a fast car gets there before it is put back;
-//   - the walls of the houses (def.bld, clear of the barrier's line by 1.5 m), to 11.5 m from the road's edge.
+//   - the walls of the houses (def.bld, clear of the barrier's line by 1.5 m), to 24 m from the road's edge (a car at 45 m/s is up to ~14 m past the 10 m before it is put back).
 // The line opens outwards at the ends (a wall or a rail 1 in 1 for 3 m, a house 1 in 2), so that a car behind it slides along and does not jump.
 //   node tools/rastro-ovire.mjs            writes the line rock: [...] in js/tracks/rastro.js
 //   node tools/rastro-ovire.mjs --check    only compares it (exit 1 if it differs)
@@ -36,13 +36,13 @@ for (const [x, z, L, W, ang] of T.def.bld) {
 const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
 for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i);
-  for (const sd of [-1, 1]) for (let o = bar(sd > 0 ? 1 : 0, j * STEP); o <= T.w + 11.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
+  for (const sd of [-1, 1]) for (let o = bar(sd > 0 ? 1 : 0, j * STEP); o <= T.w + 24.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
 }
 ease(H[0], 0.5); ease(H[1], 0.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
 for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (w <= T.w + 11.5 || R[k][j] < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
+  if (w <= T.w + 24.5 || R[k][j] < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
