@@ -127,6 +127,7 @@ Ostale ugotovitve tu niso popravljene:
 
 ## Preverjanje
 
+- 31. 12., K1859 (vzroki 57–65): `garaza-klik-kamera`, `garaza-skoda-brez`, `menu-2`, `menu-3`, `sola-nazaj`, `champ`, `lestvica`, `kariera-takoj`, `kariera-avto`, `redflag` in bizon v `garaza-skoda-vozila` trikrat ali večkrat (od tega enkrat ob šestih zasedenih procesih): vsi zeleni.
 - Vsak popravljen test 10-krat, po 4 hkrati na 4 jedrih (obremenitev ~22): `slip`, `weather`, `hud`, `pitswing` in `pitahead` (s popravkom igre) 10 od 10. Brez popravka igre je `pitahead` v ponovljivi dirki padel 10 od 10.
 - `npm run test:related` po spoju svežega `main` (fa35dd65, z #305, #460 in #461): 21 od 21 zelenih (2546 s).
 - 19. 11., testni način s semenom 7, vsak test dvakrat in enkrat na enem jedru (`taskset -c 0`), izpis vsakič enak: `pits` 33 od 33 (3 min 13 s, 3 min 23 s; eno jedro 4 min 16 s), `pitreplay` 28 od 28 (4 min 44 s, 4 min 48 s; 8 min 17 s; drugačna sta samo število sličic posnetka in velikost slik), `forecast` 12 od 12 (57 s, 56 s; 1 min 31 s; tudi semena 1–4, vsako na svojem jedru), `pitfight` 18 od 18 (dvakrat hkrati 1 min 5 s, 1 min 16 s; 59 s). Pred popravkom je `pitfight` dvakrat prestal z različnima dirkama (predaja pri 146,4 ali 137,9 s, drug tekmec).
