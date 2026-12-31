@@ -100,10 +100,10 @@ try {
   T.check('nov način: the Kolibri\'s body its own program (the table\'s cut and the scrapes: dirtyCarCgXS)', x.key === 'dirtyCarCgXS' && x.xt, x.key);
   T.check('nov način: a light crash breaks no pane: eight on the nose, two 0.1 s apart, one on the left flank, one from behind',
     [...x.nose, x.one, x.left, x.rear].every(p => p && st(p) === 'none'), [...x.nose, x.one, x.left, x.rear].map(st).join(' | '));
-  T.check('nov način: blow after blow from one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth, half of each out, the struck side\'s more with its damage; the core\'s winOut only after them',
+  T.check('nov način: blow after blow from one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth, half of each out (a side pane, tempered: the whole, K1627), the struck side\'s more with its damage; the core\'s winOut only after them',
     x.side4.every((L, k) => { const own = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k], out = (q) => Object.keys(q.p).filter(n => q.p[n] > 0), b = L.findIndex(q => q.win[k]);
       return b >= 6 && L.every((q, j) => out(q).length === Math.min(6, j + 1) && (!j || out(L[j - 1]).every(n => q.p[n] >= L[j - 1].p[n])))
-        && own.every((n, j) => out(L[j]).includes(n)) && L.slice(0, b).every(q => out(q).every(n => q.p[n] === 0.5)) && own.every(n => q0(L, b, n) >= 0.5 && L[L.length - 1].p[n] > 0.5); }),
+        && own.every((n, j) => out(L[j]).includes(n)) && L.slice(0, b).every(q => out(q).every(n => q.p[n] === (/^[DQ]/.test(n) ? 1 : 0.5))) && own.every(n => q0(L, b, n) >= 0.5 && L[L.length - 1].p[n] > 0.5); }),
     JSON.stringify(x.side4.map(L => L.map(q => q.win.join('') + ' ' + st(q.p)))).slice(0, 900));
   T.check('nov način: a light blow on a new place a dent you see (its cluster 4 cm deep, a point pushed in 2 cm and more), again there only as deep as its own amount takes it (less than the first)',
     x.dent.d1.length === 1 && x.dent.d1[0] >= 0.04 && x.dent.m1 >= 0.02 && x.dent.d2.length === 1 && x.dent.d2[0] > x.dent.d1[0] && x.dent.d2[0] - x.dent.d1[0] < x.dent.d1[0], JSON.stringify(x.dent));

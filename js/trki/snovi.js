@@ -11,6 +11,8 @@
      mu      največji delež sunka vzdolž ograje (trenje in zatikanje skupaj; KC.wall: 0,35)
      face    globina, do katere ograja nosi čelo avta, v metrih na m/s hitrosti vanjo (KC.wall: 0,06), največ cr1 (KC.wall: 0,5 m): mehka
              ograja nosi avto po večji širini, zato ga manj zavrti
+     eC      delež odboja, ki ga strm udarec z nosom izgubi v pločevini, polno od 28 m/s, pod 4,5 m/s nič (K1589, K1628; KC.wall: 0,2;
+             jeklo 0,6; gume 0, njihov odboj je v e1 že iz virov): odbojna hitrost ostane 3–7 km/h pri 50 in 3–10 km/h pri 100 km/h
      sk      množitelj škode udarca (beton 1)
 
    Številke (docs/trki-realizem.md, »Resnični trki (odprti viri)«); kar ni neposredno iz vira, je označeno OCENA:
@@ -28,8 +30,8 @@
 var TRKI_SNOVI = (function () {
   var KOT = [0, 1, 2, 2, 0];   // (kot katera snov se odzove: bale kot gume, les kot jeklo; velja OGRAJE_DATA.kot, če je naložen)
   var TABELA = {
-    0: { ime: 'jeklo', e0: 0.36, e1: 0.12, mu: 0.6, face: 0.10, cr1: 1.0, sk: 0.8 },
-    2: { ime: 'gume', e0: 0.36, e1: 0.15, mu: 0.9, face: 0.15, cr1: 2.0, sk: 0.55 }
+    0: { ime: 'jeklo', e0: 0.36, e1: 0.12, eC: 0.6, mu: 0.6, face: 0.10, cr1: 1.0, sk: 0.8 },
+    2: { ime: 'gume', e0: 0.36, e1: 0.15, eC: 0, mu: 0.9, face: 0.15, cr1: 2.0, sk: 0.55 }
   };
   var _W = null, _o = {};   // (kopije KC.wall po snovi; nove, če jedro zamenja svoj KC.wall)
   function vrsta(sn) {
@@ -39,7 +41,7 @@ var TRKI_SNOVI = (function () {
   function odziv(sn, W) {   // -> številke udarca v ograjo iz snovi sn: W sam (beton) ali njegova kopija s številkami snovi
     var k = vrsta(sn), T = TABELA[k]; if (!T) return W;
     if (_W !== W) { _W = W; _o = {}; }
-    return _o[k] || (_o[k] = Object.assign({}, W, { e0: T.e0, e1: T.e1, mu: T.mu, face: T.face, cr1: T.cr1 }));
+    return _o[k] || (_o[k] = Object.assign({}, W, { e0: T.e0, e1: T.e1, eC: T.eC == null ? W.eC : T.eC, mu: T.mu, face: T.face, cr1: T.cr1 }));
   }
   function skoda(sn) { var T = TABELA[vrsta(sn)]; return T ? T.sk : 1; }   // -> množitelj škode udarca
   return { tabela: TABELA, kot: KOT, vrsta: vrsta, odziv: odziv, skoda: skoda };

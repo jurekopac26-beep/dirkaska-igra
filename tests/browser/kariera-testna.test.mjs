@@ -36,7 +36,9 @@ try {
   const gar = await page.evaluate(async () => {
     const f = document.createElement('iframe'); f.src = 'garaza.html?vgrajena=1&lahka=1'; f.style.cssText = 'position:fixed;left:0;top:0;width:412px;height:700px;'; document.body.appendChild(f);
     const until = async (fn) => { for (let i = 0; i < 900; i++) { try { const v = fn(); if (v) return v; } catch (_) { /* not there yet */ } await new Promise(r => setTimeout(r, 100)); } return null; };
-    await until(() => f.contentWindow.__garageEmbed); f.contentWindow.__garageEmbed.open({ car: 'levs' });
+    // (opened once the frame is loaded, as the game does, __garageLoaded: its boot() on DOMContentLoaded hides the garage again, so one opened
+    // between garage.js and that event may stay hidden for good; docs/nestabilni-testi.md 48)
+    await until(() => f.contentWindow.__garageEmbed && f.contentDocument.readyState === 'complete'); f.contentWindow.__garageEmbed.open({ car: 'levs' });
     const G = await until(() => f.contentWindow.__garage && f.contentWindow.__garageEmbed.shown && f.contentWindow.__garage); if (!G) { f.remove(); return null; }
     await new Promise(r => setTimeout(r, 300)); const shown = G.S.money; G.S.money -= 100; f.contentWindow.__garageEmbed.back();
     await new Promise(r => setTimeout(r, 300)); f.remove(); return { shown };

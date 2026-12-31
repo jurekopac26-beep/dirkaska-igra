@@ -25,6 +25,11 @@ const POS = `(v) => Array.from(v.body.geometry.attributes.position.array)`;
 const premik = (a, b) => { const d = []; if (a.length !== b.length) return null; for (let i = 0; i < a.length; i++) { const x = b[i] - a[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); } return d; };
 const najvec = (d) => { let m = 0; for (let i = 1; i < d.length; i += 2) m = Math.max(m, Math.abs(d[i])); return m; };
 const razlika = (d1, d2) => { const m = new Map(); for (let i = 0; i < d1.length; i += 2) m.set(d1[i], d1[i + 1]); let mx = 0; for (let i = 0; i < d2.length; i += 2) { mx = Math.max(mx, Math.abs((m.get(d2[i]) || 0) - d2[i + 1])); m.delete(d2[i]); } for (const x of m.values()) mx = Math.max(mx, Math.abs(x)); return mx; };
+// (the corners of the triangles that the garage's body has drawn together to a point: the rear wheels of the five old bodies (truck, rally, muscle, kaze,
+// ev), which stand there as pieces of their own. The race's body has them drawn in full, so under the same index it is another point of the car: the knocks
+// beside them moved it by 5 to 21 mm, the garage's by none, though the rest was the same to 1 mm. A triangle drawn to a point is seen by nobody: left out)
+const TOCKE = `(v) => { const p = v.body.geometry.attributes.position.array, s = []; for (let i = 0; i < p.length; i += 9) if ([0, 1, 2].every(j => p[i + j] === p[i + 3 + j] && p[i + j] === p[i + 6 + j])) s.push(i / 3, i / 3 + 1, i / 3 + 2); return s; }`;
+const brez = (d, t) => { const T = new Set(t), r = []; for (let i = 0; i < d.length; i += 2) if (!T.has(Math.floor(d[i] / 3))) r.push(d[i], d[i + 1]); return r; };
 // (for a failure's line: where the two differ the most: the part, what the race and what the garage moved there)
 const kje = (d1, d2, rn) => { const A = new Map(), B = new Map(); for (const [d, m] of [[d1, A], [d2, B]]) for (let i = 0; i < d.length; i += 2) m.set(d[i], d[i + 1]); let mx = -1, j = 0; for (const i of [...A.keys(), ...B.keys()]) { const x = Math.abs((A.get(i) || 0) - (B.get(i) || 0)); if (x > mx) { mx = x; j = i; } }
   const k = Math.floor(j / 3), n = Object.keys(rn || {}).find(q => ['o', 'i'].some(w => rn[q][w] && k >= rn[q][w][0] && k < rn[q][w][1])); return (n || 'body') + ' ' + 'xyz'[j % 3] + ', race ' + (A.get(j) || 0) + ', garage ' + (B.get(j) || 0); };
@@ -146,13 +151,13 @@ export async function vozila(del) {
       const c = g.G.cur; if (!c || c.M.id !== id) return { err: 'not shown: ' + (c && c.M.id) };
       const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda || {}; window.__a1 = eval(POS)(c.v);
       return Object.assign(eval(VI)(c.v), { pop: !document.getElementById('g-popravi').hidden, cel: GarazaOsnova.stanje(c.spec.skoda).cel, own: !!g.S.cars[id].own, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
-    const popravljen = (id) => page.evaluate(async ([VI, POS, id]) => { const g = __garage, gone = () => { const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda, s = k && k[id]; return !s || !(s.dmg > 0.005); };
+    const popravljen = (id) => page.evaluate(async ([VI, POS, TOCKE, id]) => { const g = __garage, gone = () => { const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda, s = k && k[id]; return !s || !(s.dmg > 0.005); };
       g.advance(0.5); if (g.G.busy) g.onAct('skip');   // (the service's show: PRESKOČI, the player's own button, runs it to its end at once)
       for (let i = 0; i < 600 && !(document.getElementById('g-popravi').hidden && gone() && !g.G.busy && GarazaOsnova.prazen(g.G.cur.spec.skoda)); i++) { g.advance(0.5); await new Promise(r => setTimeout(r, 10)); }
       g.advance(0.5); const c = g.G.cur, a2 = eval(POS)(c.v), a1 = window.__a1, d = []; window.__a1 = null;
       if (a1 && a1.length === a2.length) for (let i = 0; i < a1.length; i++) { const x = a1[i] - a2[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); }
       const k = JSON.parse(localStorage.getItem('tdgp-prosto') || '{}').skoda || {};
-      return Object.assign(eval(VI)(c.v), { d: a1 && a1.length === a2.length ? d : null, id: c.M.id, pop: !document.getElementById('g-popravi').hidden, gone: gone(), cel: GarazaOsnova.stanje(c.spec.skoda).cel, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, id]);
+      return Object.assign(eval(VI)(c.v), { d: a1 && a1.length === a2.length ? d : null, t: eval(TOCKE)(c.v), id: c.M.id, pop: !document.getElementById('g-popravi').hidden, gone: gone(), cel: GarazaOsnova.stanje(c.spec.skoda).cel, zapisi: Object.keys(k).filter(n => k[n] && k[n].dmg > 0.005).sort() }); }, [VI, POS, TOCKE, id]);
     if (dirkane.length) await odpri(dirkane[0]);
     let prvi = true;
     for (const id of dirkane) { const C = cilj[id], ostali = dirkane.slice(dirkane.indexOf(id) + 1);
@@ -163,7 +168,7 @@ export async function vozila(del) {
       T.check(id + ': the garage: lamps, glass, wheels, parts, roof, scratches, dirt, soot as at the finish', !ne.length, ne.join('; ').slice(0, 400));
       if (SHOTS) { await page.evaluate(() => __garage.advance(1)); await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/${id}-2-garaza.png` }); }
       await page.click('#g-popravi'); ura(id + ' clicked');
-      const Z = await popravljen(id); ura(id + ' repaired'); const mx = Z.d && C.d ? razlika(C.d, Z.d) : -1, cist = !Z.luc.some(Boolean) && !Z.okna.some(Boolean) && !Z.kolesa.some(Boolean) && !Z.deli.length && Z.wvis.every(Boolean) && !Z.char && !Z.scr;
+      const Z = await popravljen(id); ura(id + ' repaired'); if (Z.d && C.d) { C.d = brez(C.d, Z.t); Z.d = brez(Z.d, Z.t); } const mx = Z.d && C.d ? razlika(C.d, Z.d) : -1, cist = !Z.luc.some(Boolean) && !Z.okna.some(Boolean) && !Z.kolesa.some(Boolean) && !Z.deli.length && Z.wvis.every(Boolean) && !Z.char && !Z.scr;
       T.check(id + ': Popravi: the car whole, its state gone, the others\' kept', Z.id === id && Z.gone && !Z.pop && Z.cel === true && cist && ostali.every(n => Z.zapisi.includes(n)) && !Z.zapisi.includes(id),
         JSON.stringify({ gone: Z.gone, pop: Z.pop, cel: Z.cel, luc: Z.luc, okna: Z.okna, kolesa: Z.kolesa, deli: Z.deli, wvis: Z.wvis, char: Z.char, scr: Z.scr, manjka: ostali.filter(n => !Z.zapisi.includes(n)) }).slice(0, 400));
       T.check(id + ': the garage\'s dents are the race\'s (damaged - repaired = finish - start, within 2 cm)', mx >= 0 && mx < 0.02, 'mx ' + mx.toFixed(4) + ', the race\'s ' + najvec(C.d).toFixed(3) + (mx < 0.02 ? '' : '; ' + (Z.d && C.d ? kje(C.d, Z.d, C.rn) : 'no comparison') + '; loose: race [' + C.ajar + '], garage [' + G.ajar + ']; ' + JSON.stringify(C.sk)));
