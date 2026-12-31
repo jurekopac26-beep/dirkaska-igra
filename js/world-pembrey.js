@@ -13,6 +13,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const { GB, IChunks, TAU, box, lerp, nrDist, nrGround, nrLC, nrLCf, nrNear, rng, sstep } = API;
   // the text boards: place names (the village in English and in Welsh, the country in both, the town and the harbour village by it, the
   // county in Welsh), the grandstands' names (def.stands) and the start line's
@@ -40,11 +41,11 @@
   // a clump of a crown: two uneven rings (n points at its widest, m over them), a nearly flat top and an underside drawn in to a point, light on top and dark
   // under it, with smooth normals: unequal in every direction, so its outline is foliage's and neither a ball's nor a cone's. r: its radius, up: its height
   // over the rim; sp: with an underside (not for the far trees)
-  function peGruda(g, cx, cy, cz, r, up, n, m, col, R, sp) {
-    const a0 = R() * TAU, inn = [cx, cy + up * 0.35, cz], C = (k) => [col[0] * k, col[1] * k, col[2] * k];
+  function peGruda(g, cx, cy, cz, r, up, n, m, col, R, sp, lis) {   // (lis: leaves, its shade uneven from point to point by lis, no draw from R: a core that reads as foliage, not as a smooth ball)
+    const a0 = R() * TAU, inn = [cx, cy + up * 0.35, cz], C = (k) => [col[0] * k, col[1] * k, col[2] * k], L = (c, p) => { if (!lis) return c; const f = 1 + lis * (2 * API.crH(Math.round(p[0] * 997), Math.round(p[1] * 613), Math.round(p[2] * 1301)) - 1); return [c[0] * f, c[1] * f, c[2] * f]; };
     const N = (p) => { const x = (p[0] - cx) / r, y = 0.25 + (p[1] - cy) / up * 0.8, z = (p[2] - cz) / r, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
     const ring = (c, k0, y, rad) => { const o = []; for (let k = 0; k < c; k++) { const a = a0 + k0 + (k + (R() - 0.5) * 0.5) / c * TAU, q = r * rad * (0.78 + R() * 0.44); o.push([cx + Math.cos(a) * q, cy + up * (y + (R() - 0.5) * 0.3), cz + Math.sin(a) * q]); } return o; };
-    const lo = ring(n, 0, sp ? 0.36 : 0.12, 1), hi = ring(m, 0.3, 0.88, 0.58), bot = [cx, cy, cz], cB = C(0.55), cL = C(0.86), cH = C(1.22), tri = (a, b, c, ca, cb, cc) => g.triON(a, b, c, N(a), N(b), N(c), inn, ca, cb, cc);
+    const lo = ring(n, 0, sp ? 0.36 : 0.12, 1), hi = ring(m, 0.3, 0.88, 0.58), bot = [cx, cy, cz], cB = C(0.55), cL = C(0.86), cH = C(1.22), tri = (a, b, c, ca, cb, cc) => g.triON(a, b, c, N(a), N(b), N(c), inn, L(ca, a), L(cb, b), L(cc, c));
     for (let a = 0, b = 0; a < n || b < m;) {   // (the band between the rings: whichever ring is behind steps on)
       const A = lo[a % n], B = hi[b % m];
       if (b >= m || (a < n && (a + 0.5) / n <= (b + 0.5) / m)) { a++; tri(A, lo[a % n], B, cL, cL, cH); } else { b++; tri(A, hi[b % m], B, cL, cH, cH); }
@@ -56,14 +57,15 @@
   // tilted its own way and its own shade, light on top and dark below: the outline is ragged and the sky shows through at the rim. r, up: half the width
   // and half the height of the egg about (cx, cy, cz); q: the size of a spray
   function peKrosnja(g, cx, cy, cz, r, up, n, q, col, R, igl) {   // (igl: a pine's needles, »Videz, 10. krog«: each spray long and narrow, pointing out and up, round a smaller core, instead of a broad flat plate)
-    const jd = igl ? 0.8 : 1; peGruda(g, cx, cy - up * 0.7 * jd, cz, r * 0.72 * jd, up * 1.45 * jd, 5, 3, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], R, true);
+    const jd = igl ? 0.86 : 1, js = igl ? 0.8 : 0.6; peGruda(g, cx, cy - up * 0.7 * jd, cz, r * 0.72 * jd, up * 1.45 * jd, 5, 3, [col[0] * js, col[1] * js, col[2] * js], R, true, igl ? 0.4 : 0);   // (»Videz, 12. krog«: a pine's core fuller and lighter, its sprays a third smaller: from near they were big flat blades round a dark middle)
+   
     const a0 = R() * TAU, inn = [cx, cy - up * 0.3, cz];
     for (let k = 0; k < n; k++) {
-      const v = 1 - (k + 0.5) / n * 1.72, h = Math.sqrt(Math.max(0, 1 - v * v)), a = a0 + k * 2.39996 + (R() - 0.5) * 0.4, e = 0.84 + R() * 0.3;   // (from the top down to under the widest part)
+      const v = 1 - (k + 0.5) / n * 1.72, h = Math.sqrt(Math.max(0, 1 - v * v)), a = a0 + k * 2.39996 + (R() - 0.5) * 0.4, e = (0.84 + R() * 0.3) * (igl ? 0.86 : 1);   // (from the top down to under the widest part)
       const N = [Math.cos(a) * h, v, Math.sin(a) * h], C = [cx + N[0] * r * e, cy + v * up * e, cz + N[2] * r * e];
-      const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (0.72 + 0.3 * v + (R() - 0.5) * 0.34), nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
-      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d0 = q * (0.75 + R() * 0.55), o0 = (R() - 0.6) * q * 0.7, tip = igl && !i, d = igl ? d0 * (tip ? 1.75 : 0.72) : d0, o = tip ? q * 0.75 : o0, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
-      const c = [0.8, 1, 1.2].map((f) => [col[0] * sh * f, col[1] * sh * f, col[2] * sh * f]);
+      const U = [-Math.sin(a), 0, Math.cos(a)], W = [-Math.cos(a) * v, h, -Math.sin(a) * v], t0 = R() * TAU, sh = (igl ? 0.88 + 0.16 * v : 0.72 + 0.3 * v) + (R() - 0.5) * 0.34, nn = [N[0] * 0.75, 0.35 + N[1] * 0.65, N[2] * 0.75];
+      const P = [0, 1, 2].map((i) => { const t = t0 + (i + (R() - 0.5) * 0.5) / 3 * TAU, d0 = q * (0.75 + R() * 0.55), o0 = (R() - 0.6) * q * 0.7, tip = igl && !i, d = igl ? d0 * (tip ? 1.25 : 0.62) : d0, o = tip ? q * 0.45 : o0, x = Math.cos(t) * d, y = Math.sin(t) * d; return [0, 1, 2].map((m) => C[m] + U[m] * x + W[m] * y + N[m] * o); });
+      const wm = 0.5 + 0.5 * Math.sin(k * 7.31 + n), c = [0, 1, 2].map((i) => { const y = clamp01((P[i][1] - cy) / up * 0.5 + 0.5), f = 0.62 + 0.85 * y + (i ? 0 : 0.5); return [col[0] * sh * f * (1 + 0.16 * wm + 0.1 * y), col[1] * sh * f, col[2] * sh * f * (1 - 0.14 * wm)]; });   // (»Videz, 11. krog«: each vertex by its height in the crown, the needles' tips lit, some sprays olive, others bluer; one flat tone to a spray before, which read as big dark triangles)
       g.triON(P[0], P[1], P[2], nn, nn, nn, inn, c[0], c[1], c[2]);
     }
   }
@@ -72,7 +74,7 @@
   function peTreeGeo(kind, far) {
     const g = new GB(), R = rng(9680 + kind * 2 + (far ? 1 : 0)), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
     if (kind === 2) {   // (»Videz, 7. krog«: the pine standing alone on the open land, a pole with a ball on it before: low, the trunk leaning off the bay's wind, three uneven storeys of crown reaching low on the lee side)
-      const c = [0.2, 0.29, 0.165];
+      const c = [0.235, 0.29, 0.145];
       API.cyl(g, 0, -0.02, 0, 0.026, 0.42, 4, [0.4, 0.35, 0.3], null, 0.016);
       if (far) { peGruda(g, 0.02, 0.4, -0.02, 0.27, 0.5, 6, 4, c, R, false); }
       else { peKrosnja(g, -0.04, 0.5, 0.05, 0.2, 0.17, 32, 0.075, c, R, true); peKrosnja(g, 0.1, 0.64, -0.03, 0.22, 0.17, 38, 0.078, c, R, true); peKrosnja(g, 0.02, 0.82, -0.01, 0.16, 0.14, 26, 0.068, c, R, true); }
@@ -171,6 +173,35 @@
       const c = m.geometry.attributes.color; if (c && !c.peSiva) { for (let k = 0; k < c.count; k++) c.setXYZ(k, c.getX(k) * 0.66, c.getY(k) * 0.69, c.getZ(k) * 0.67); c.peSiva = c.needsUpdate = true; }
     });
   }
+  // the tyre walls (»Videz, 12. krog«): the shared picture is nearly black and its top edge, drawn out over the wall's top, was a black ribbon round the whole
+  // circuit. Here tyres weathered to a dusty grey: below (v 0-0.55) the stacks from the front, four to the 3 m of a picture and five high, one in four of them once
+  // painted white and one red; above (v 0.55-1) their rings from over the wall, as the chase camera sees them. The same points: only their uv and the outer edge's shade change
+  let peGm = null;
+  function gumeTex() {
+    if (peGm) return peGm;
+    const W = 512, H = 256, U = 128, Y = 115, c = document.createElement('canvas'), r = rng(1429); c.width = W; c.height = H; const x = c.getContext('2d'), sv = (v) => `rgb(${v | 0},${(v * 0.985) | 0},${(v * 0.95) | 0})`;
+    x.fillStyle = sv(66); x.fillRect(0, 0, W, H);
+    const barva = (k) => (k === 1 ? [186, 182, 172] : k === 3 ? [164, 78, 68] : null);
+    for (let k = 0; k < 4; k++) { const cx = (k + 0.5) * U, B = barva(k), v0 = 124 + 22 * r(), col = (f) => (B ? `rgb(${B.map((q) => (q * f) | 0)})` : sv(v0 * f));
+      x.fillStyle = col(0.9); x.beginPath(); x.ellipse(cx, Y / 2, 62, Y / 2 - 1, 0, 0, TAU); x.fill();   // (the ring from above: the shoulder, the side wall lighter, the rim's edge, the hollow with earth and leaves in it)
+      x.lineWidth = 13; x.strokeStyle = col(1.08); x.beginPath(); x.ellipse(cx, Y / 2, 46, Y / 2 - 15, 0, 0, TAU); x.stroke();
+      x.lineWidth = 2; x.strokeStyle = sv(84); x.beginPath(); x.ellipse(cx, Y / 2, 54, Y / 2 - 8, 0, 0, TAU); x.stroke();
+      x.fillStyle = sv(62); x.beginPath(); x.ellipse(cx, Y / 2, 32, Y / 2 - 28, 0, 0, TAU); x.fill();
+      x.fillStyle = 'rgb(92,84,66)'; x.beginPath(); x.ellipse(cx + 3, Y / 2 + 4, 23, Y / 2 - 36, 0, 0, TAU); x.fill();
+      for (let q = 0, h = (H - Y) / 5; q < 5; q++) { const y = Y + q * h, f = 0.86 + 0.2 * r(), dx = (r() - 0.5) * 5, g = x.createLinearGradient(0, y, 0, y + h), P = B && q < 4;   // (the stack: each tyre lit on its upper shoulder, dark in the joint)
+        const cf = (m) => (P ? `rgb(${B.map((v) => (v * m * f) | 0)})` : sv(v0 * m * f)); g.addColorStop(0, sv(64)); g.addColorStop(0.16, cf(1.12)); g.addColorStop(0.6, cf(0.94)); g.addColorStop(1, sv(60));
+        x.fillStyle = g; x.fillRect(cx - 60 + dx, y, 120, h); x.strokeStyle = 'rgba(58,57,54,0.55)'; x.lineWidth = 2; for (let t = -54; t < 58; t += 9) { x.beginPath(); x.moveTo(cx + t + dx, y + h * 0.3); x.lineTo(cx + t + dx + 3, y + h * 0.72); x.stroke(); } } }
+    for (let q = 0; q < 260; q++) { x.fillStyle = `rgba(${r() < 0.7 ? '164,152,124' : '70,68,62'},${(0.08 + 0.2 * r()).toFixed(2)})`; const w = 2 + 9 * r(); x.fillRect(r() * (W - w), r() * H, w, 1 + 4 * r()); }   // (sand and scuffs)
+    peGm = new THREE.CanvasTexture(c); peGm.wrapS = THREE.RepeatWrapping; peGm.anisotropy = 8; return peGm;
+  }
+  function peGume(out, tex) {
+    let mt = null; out.root.traverse((m) => {
+      if (!m.isMesh || !m.material || m.material.map !== tex.tires) return; m.material = mt || (mt = new THREE.MeshLambertMaterial({ map: gumeTex(), vertexColors: true }));
+      const c = m.geometry.attributes.color, u = m.geometry.attributes.uv; if (!c || !u || u.peGume) return;
+      for (let k = 0; k < c.count; k++) { const zun = c.getX(k) < 0.6; u.setY(k, u.getY(k) < 0.5 ? 0.004 : zun ? 0.994 : 0.551); if (zun) c.setXYZ(k, 0.94, 0.94, 0.92); }   // (zun: the row's outer point, by its dark shade)
+      u.peGume = u.needsUpdate = c.needsUpdate = true;
+    });
+  }
   API.peKrpe = (root) => {
     const map = new Map();
     const soil = (scen, gH, gx, gz, rr, col, R, lift) => {
@@ -193,43 +224,51 @@
   // light at the tip, and over its upper half 17 small separate yellow flowers (from a distance: a rough green bush speckled yellow, not a stone); one
   // instanced mesh per 512 m (IChunks), on the open grass of the old airfield in clumps (the noise), 12-58 m past the barriers, not by the
   // pit lane, the buildings, the stands
-  function peBushGeo() {
-    const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0]; API.ROCK_SMOOTH = true;
-    peGruda(g, 0, 0, 0, 0.42, 0.44, 8, 5, [0.17, 0.24, 0.12], R, false);
+  // kind (»Videz, 12. krog«): 0 the gorse; 1 sea buckthorn, narrow silver-green leaves; 2 bramble and willow, plain mid green: the scrub of these dunes in the sources
+  // (docs/proge/pembrey.md). The same points and draws from R, only the colours are others
+  function peBushGeo(kind) {
+    const g = new GB(), R = rng(6062), rs = API.ROCK_SMOOTH, inn = [0, 0, 0], K = kind ? PE_GRM[kind] : null; API.ROCK_SMOOTH = true;
+    peGruda(g, 0, 0, 0, 0.33, 0.38, 8, 5, K ? K[0] : [0.21, 0.27, 0.13], R, false, 0.45);   // (»Videz, 12. krog«: a smaller core, 0.42 of the width hid most of the sprays and was a smooth green ball)
     const at = (k, n, lo) => { const v = 0.98 - (k + 0.5) / n * (0.98 - lo), q = Math.sqrt(1 - v * v), a = k * 2.39996 + (R() - 0.5) * 0.7; return [Math.cos(a) * q, v, Math.sin(a) * q]; };   // (evenly round, from the top down to lo)
     for (let k = 0; k < 34; k++) {
       const N = at(k, 34, 0.02), e = 0.9 + R() * 0.24, x = N[0] * 0.43 * e, z = N[2] * 0.43 * e, y = N[1] * 0.42 * e, a = Math.atan2(N[2], N[0]) + (R() - 0.5) * 1.3, c = Math.cos(a), s = Math.sin(a);
-      const b0 = 0.055 + R() * 0.045, l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
-      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.18 * t, 0.25 * t, 0.12 * t], cv = (k % 3 ? 0.75 : 0.15) * sstep(0.1, 0.5, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.42 * t, 0.86, cv), lerp(0.5 * t, 0.74, cv), lerp(0.25 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
-      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, dk, hi);
+      const b0 = (0.055 + R() * 0.045) * (API.LOD.tier > 1 ? 1.45 : 1.12), /* (wider on VISOKA alone: NIZKA's coarse shadow copy keeps its count) */ l = 0.17 + R() * 0.15, o = 0.02 + R() * 0.07, w = (R() - 0.5) * 0.14, n = [N[0] * 0.8, 0.4 + N[1] * 0.55, N[2] * 0.8];
+      const t = (0.62 + N[1] * 0.42) * (0.75 + R() * 0.5), dk = [0.21 * t, 0.27 * t, 0.12 * t], cv = (k % 3 ? 0.92 : 0.3) * sstep(-0.05, 0.42, N[1]) * (API.peJesen ? 0.2 : 1), hi = [lerp(0.5 * t, 1.0, cv), lerp(0.56 * t, 0.82, cv), lerp(0.26 * t, 0.12, cv)];   // (cv: the bloom, in the tips of most sprays of the upper half)
+      if (K) for (let i = 0; i < 3; i++) { dk[i] = K[0][i] * t * 1.05; hi[i] = K[1][i] * t * (k % 3 ? 1 : 0.82); }
+      g.triON([x - s * b0, y - 0.06, z + c * b0], [x + s * b0, y - 0.06, z - c * b0], [x + c * o - s * w, y + l, z + s * o + c * w], n, n, n, inn, dk, k & 1 || K ? dk : [lerp(dk[0], 0.8, cv * 0.7), lerp(dk[1], 0.66, cv * 0.7), dk[2]], hi);
     }
     for (let k = 0; k < 17; k++) {
       const N = at(k, 17, 0.15), e = 1.12 + R() * 0.16, m = [N[0] * 0.43 * e, N[1] * 0.45 * e, N[2] * 0.43 * e], r = (0.02 + R() * 0.02) * (API.peJesen ? 0.6 : 1), a = R() * TAU, y = 0.9 + R() * 0.4;
       const [A, B, C] = [0, 1, 2].map((i) => { const h = a + i / 3 * TAU; return [m[0] + Math.cos(h) * r, m[1] - (Math.cos(h) * N[0] + Math.sin(h) * N[2]) * r, m[2] + Math.sin(h) * r]; });
-      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => [1.02 * y, 0.84 * y, 0.12]));
+      g.triON(A, B, C, N, N, N, inn, ...[0, 1, 2].map(() => (K ? K[2].map((v) => v * y) : [1.12 * y, 0.92 * y, 0.12])));
     }
-    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    API.ROCK_SMOOTH = rs; const geo = g.geometry(); geo.computeBoundingSphere(); geo.userData.treeH = 0; return geo;   // (treeH: never a tree for js/world.js IChunks, however green: its points in the same order for every kind, all kinds joined by peSadike)
   }
+  const PE_GRM = { 1: [[0.29, 0.33, 0.22], [0.68, 0.73, 0.52], [0.62, 0.67, 0.48]], 2: [[0.2, 0.28, 0.12], [0.43, 0.55, 0.23], [0.4, 0.5, 0.22]] };   // (the core and the sprays' feet, their tips, the small leaves over them)
   function peGorse({ root, excluded, exclPush, CR, senca }, st) {
     const T = API.T, P = API.NR, pd = T.def.pit, PSD = pd && pd[0] < 0 ? -1 : 1, R = rng(6029);
-    const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); mt.userData.noVz = true; const ic = new IChunks(peBushGeo(), mt, 512);   // (noVz: leaves, not ground)
+    const mt = new THREE.MeshLambertMaterial({ vertexColors: true }); mt.userData.noVz = true; const ic = new IChunks(peBushGeo(), mt, 512), visoka = API.LOD.tier > 1, vr = API.ownRnd(() => [0, 1, 2].map((k) => (k ? new IChunks(peBushGeo(k), mt, 512) : ic)));   // (noVz: leaves, not ground)
     for (let s = 0; s < T.len; s += 4.5) {
       const i = T.idx(s);
       for (const sd of [-1, 1]) {
         if (sd === PSD && pd && T.pitAt(s)) continue;
         const o = (sd > 0 ? T.br[i] : T.bl[i]) + 12 + R() * 46, x0 = T.px[i] + T.nx[i] * sd * o, z0 = T.pz[i] + T.nz[i] * sd * o;
         const cl = sstep(0.55, 0.7, P.n4(x0, z0) * 0.6 + P.n3(x0 + 77, z0 - 31) * 0.4); if (R() > cl) continue;
+        const vn = P.n2(x0 * 2.3 + 61, z0 * 2.3 - 17) * 0.55 + P.n5(x0 * 3 - 40, z0 * 3 + 9) * 0.45, vrsta = vn > 0.53 ? 1 : vn < 0.46 ? 2 : 0;   // (which scrub this clump is: by its place, no draw from R)
         const nb = 3 + Math.floor(R() * 3), a0 = R() * TAU, big = 0.8 + 0.5 * R();   // (a clump grown together: a tall old bush in the middle, lower and narrower ones against its sides; »Videz, 6. krog«: before, two to four of one size a stride apart, which read as rows of stones)
         for (let b = 0; b < nb; b++) {
           const a = a0 + b * 2.2 + (R() - 0.5) * 0.9, r = b ? big * (1.05 + 0.75 * R()) : 0, k = b ? 0.5 + 0.38 * R() : 1, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, q = nrNear(x, z); if (q.i >= 0 && q.dd < 10) continue;
           if (nrLC(x, z) !== 0 || nrDist(x, z) > 64 || excluded(x, z)) continue;
           const w = (2.1 + R() * 0.7) * big * k, h = (1.25 + R() * 0.45) * big * (b ? k * 0.95 : 1), cv = 0.84 + R() * 0.24;
-          ic.add(x, nrGround(x, z) - 0.15, z, R() * TAU, w * 1.08, h * 1.9, [cv, cv, cv * 0.95]);
+          (visoka && ic.map.has(Math.floor(x / 512) + ',' + Math.floor(z / 512)) ? vr[vrsta] : ic).add(x, nrGround(x, z) - 0.15, z, R() * TAU, w * 1.08, h * 1.9, [cv, cv, cv * 0.95]);
           exclPush(x, z, w * 0.5 + 0.5); CR.avoid(x, z, w * 0.5); st.gorse++; if (senca) senca.push([x, z, w * 0.62, w * 0.62, 0, h * 0.7, 0.62]);   // (its shade on the grass: js/world-pembrey-obcestje.js)
         }
       }
     }
-    ic.addTo(root, true);
+    // VISOKA joins the bushes of every kind into the same meshes (peSadike): no more draws. On the lower settings each chunk of 512 m stays one kind, the first the gorse
+    const n0 = root.children.length; ic.addTo(root, true);
+    if (visoka) API.ownRnd(() => { for (const k of [1, 2]) vr[k].addTo(root, true); });
+    else root.children.slice(n0).filter((m) => m.isInstancedMesh && m.material === mt).forEach((m, q) => { if (q % 3) m.geometry.setAttribute('color', vr[q % 3].base.attributes.color); });
   }
 
   // the horizon (def.far, Riverside's rsFar): the land's colours by what covers each skyline (def.far.lc, ESA WorldCover's class / 10:
@@ -356,7 +395,7 @@
         if (inn(2057, PE_L) || inn(0, 117) || inn(286, 402)) return 0;
         if (inn(117, 286) || inn(402, 860)) return 2;
         return undefined; },
-      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [0.93, 0.84, 0.64] : [0.98, 0.84, 0.83]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
+      pitBox: [-140, -10, 1], mow: 0.4, mowB: 0, get vg() { return API.peJesen ? [1.16, 0.8, 0.7] : [1.14, 0.83, 0.86]; }, noAds: true, banBlank: true,   // (the garages on the right of the straight; faint mowing stripes on an olive verge, none past the barriers: that is rough grazing; no boards with any content on the walls; banBlank: the banners only in their colours, no words)
       woods: PE_WOODS, brezStebrov: [[608, 1], [935, 1], [1360, 1]], railProfil: true, robKonec: 6, extra: peExtra, pad: pePad, lane: true, fl: { wl: WL }, ck: 2, tableEnkrat: true, air: false,   // (ck: chunks twice as big: from most places much of the short circuit is in view; tableEnkrat: one set of braking boards a corner, not a second beside Track.brakeBoards)
       flags: { stand: [{ wl: 0.7, tm: 0.2, rb: 0.1 }, { wl: 0.6, tm: 0.25, rb: 0.15 }], ga: { wl: 0.65, tm: 0.25, rb: 0.1 }, camp: { wl: 0.8, tm: 0.2 }, pole: 'wl', podium: 'wl' },
       vid: [], poles: [-100, 100, -1], runoff: ['PEMBREY', 'CYMRU', 'WALES'], straight: [-150, 120, -1],
@@ -380,9 +419,9 @@
         const wd = nrLCf(x, z, 1);   // under the pines: the brown litter of needles, moss and grass through it
         if (wd > 0) { const t = wd * (0.42 + (m - 0.5) * 0.5); c[0] = lerp(c[0], 0.33, t); c[1] = lerp(c[1], 0.27, t); c[2] = lerp(c[2], 0.17, t); }
         const a = nrLCf(x, z, 3);   // the paddock and the old aprons: the concrete grey through the grass
-        if (a > 0) { const g = 0.5 + (m - 0.5) * 0.1; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g, a * 0.55); c[2] = lerp(c[2], g * 0.97, a * 0.55); }
+        if (a > 0) { const g = 0.86 + (m - 0.5) * 0.16 + (n - 0.5) * 0.2; c[0] = lerp(c[0], g, a * 0.55); c[1] = lerp(c[1], g * 0.98, a * 0.55); c[2] = lerp(c[2], g * 0.86, a * 0.55); }   // (»Videz, 12. krog«: lighter and in patches; 0.5 under the grass picture was one dark green sheet with a straight edge against the olive grass)
         { const l = c[0] * 0.35 + c[1] * 0.6 + c[2] * 0.05, k2 = l > 1.08 ? (1.08 + (l - 1.08) * 0.4) / l : 1; c[0] *= k2; c[1] *= k2; c[2] *= k2; }   // (no patch glares: where dry, hay and cut field fell together the grass was yellow as rape, »Videz, 7. krog«)
-        { const fm = 0.55 * Math.max(nrLCf(x, z, 0), nrLCf(x, z, 2)), g = (c[0] + c[1] + c[2]) / 3; c[0] = lerp(c[0], g * 1.1, fm); c[1] = lerp(c[1], g * 0.92, fm); c[2] = lerp(c[2], g * 1.05, fm); }   // (»Videz, 10. krog«: salt-bitten olive, was lime green in the sun)
+        { const fm = 0.8 * lerp(1, Math.min(1, nrLCf(x, z, 0) + nrLCf(x, z, 2) + nrLCf(x, z, 3) * 0.75), sstep(2, 10, dd)), g = (c[0] + c[1] + c[2]) / 3; const dr = (sstep(0.4, 0.68, P.n2(x * 1.4 - 210, z * 1.4 + 95) * 0.55 + P.n4(x * 1.2 + 31, z * 1.2) * 0.45) - 0.4) * sstep(5, 16, dd); c[0] = lerp(c[0], g * (1.26 + 0.2 * dr), fm); c[1] = lerp(c[1], g * (0.89 + 0.03 * dr), fm); c[2] = lerp(c[2], g * (1.02 + 0.06 * dr), fm); }   // (»Videz, 10. in 11. krog«: salt-bitten olive with drifts of straw (dr), from 5 m past the barrier on, so the thinned verge ribbons keep their count)
         c[2] = Math.min(c[2], Math.max(c[0], c[1]) * 0.86);   // (every tint of the land clearly warm: one nearly without a hue the render's winter does not know as grass, seasonCol, and it stayed on the snow as a lilac or grey patch with hard edges)
       } },
   });
@@ -517,8 +556,16 @@
     m.onBeforeRender = (r, sc, cam) => { F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); let a = 0, b = B.length; while (a < b && !F.intersectsBox(B[a])) a++; while (b > a && !F.intersectsBox(B[b - 1])) b--; g.setDrawRange(a * seg, Math.min(T, b * seg) - a * seg); };
     m.onAfterRender = () => g.setDrawRange(0, Infinity);
   }
+  // the wild flowers of the verge (js/world.js verge, tuftGeo(true)) had heads 35 cm wide, one of them violet, lying by the kerbs like stars: heads less than half as wide,
+  // on lower stems, white and yellow (»Videz, 12. krog«). Its own attributes: the shared shape is left as it is
+  function peCvet(w) {
+    const g0 = API.tuftGeo(true), p0 = g0.attributes.position, c0 = g0.attributes.color, p = p0.clone(), c = c0.clone(), n = p0.count / 3;   // (a flower: 9 points, the stem's 3 and the head's 6)
+    for (let k = 0; k < n; k++) { const j = k * 9, x = p0.getX(j + 2), h = p0.getY(j + 2), z = p0.getZ(j + 2); if (j + 8 >= p0.count) break;
+      for (let i = 0; i < 9; i++) { const v = j + i; p.setXYZ(v, x + (p0.getX(v) - x) * 0.42, i < 2 ? 0 : (h + (p0.getY(v) - h) * 0.42) * 0.7, z + (p0.getZ(v) - z) * 0.42); if (i > 2) { const q = k % 3 === 0 ? [0.95, 0.94, 0.88] : [0.93, 0.8, 0.22]; c.setXYZ(v, q[0], q[1], q[2]); } } }
+    w.root.traverse((m) => { const g = m.isInstancedMesh && m.geometry; if (g && g.attributes.position === p0) { g.setAttribute('position', p); if (g.attributes.color === c0) g.setAttribute('color', c); } });
+  }
   function peLahko(w, track, opts, scene) {
-    return API.ownRnd(() => { const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
+    return API.ownRnd(() => { peCvet(w); const r = peZdruzi(w), d = opts.tier > 1 ? peDrevesa(w) : null, s = opts.tier > 1 ? peSadike(w) : 0, q = World.perfMesta.mark(w, track, opts, scene, 600); return { iz: r.iz, v: r.v, sadike: s, drevesa: d, meshes: q.meshes }; });
   }
   World.keep('NR', 'pembrey');   // (its grids kept between its builds; World.build frees the others')
   // »Videz, 8. krog«: the autumn is this track's own (as js/world-bigsur.js): the shared one turns every green to straw and the grass picture orange once more, and on this
@@ -527,8 +574,19 @@
   World.ext.pembrey = (scene, tex, opts) => {
     API.peJesen = !!opts && opts.season === 'autumn';
     if (World.perfMesta) World.perfMesta.BY.pembrey = peLahko; if (World.telefonSpoj) World.telefonSpoj.BY.pembrey = { off: true };   // (peZdruzi joins the meshes on NIZKA too)
-    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
+    return API.extThen(World.ext.rbring(scene, tex, opts), (out) => { peRobnik(out, tex); peMreza(out, tex); peGume(out, tex); peBoksi(out, tex); out.season = API.peJesen ? 'autumn' : 'summer'; out.paintFor = (q) => (q === 'autumn' ? 'autumn' : 'summer'); return out; });   // (the shared builder: js/world-rbring.js)
   };
+  // the pit lane and its apron (»Videz, 11. krog«) in the old tarmac of the links and the paddock (js/world-pembrey-obcestje.js asfaltTex), not in the road's own: the
+  // builder lays them in the road's material, their uv the place in the world / 8 m, which the road's never is. The same mesh, only its picture changes
+  function peBoksi(out, tex) {
+    const t = API.peAsfalt; API.peAsfalt = null; if (!t || !out.asphaltMat) return; let mt = null;
+    out.root.traverse((m) => {
+      if (!m.isMesh || m.material !== out.asphaltMat) return; const P = m.geometry.attributes.position, U = m.geometry.attributes.uv; if (!P || !U) return;
+      for (let k = 0; k < P.count; k += 7) if (Math.abs(U.getX(k) - P.getX(k) / 8) > 0.01 || Math.abs(U.getY(k) + P.getZ(k) / 8) > 0.01) return;
+      for (let k = 0; k < U.count; k++) U.setXY(k, U.getX(k) * 8 / 3, U.getY(k) * 8 / 3);   // (3 m to the unit, as the links)
+      U.needsUpdate = true; if (!mt) { mt = out.asphaltMat.clone(); mt.map = t; mt.userData.wear = true; } m.material = mt;   // (wear: darker in the rain, with the links)
+    });
+  }
   // the kerbs' own texture (curbTex) is not known to the shared worn verge (js/world-prehod.js): it took the kerb itself for ground, with a lilac strip over most of its red and
   // blue, and, finding no kerbs, left room for one on both sides, a brown strip in the grass opposite each. So: the kerbs' material two-sided, which is never ground there,
   // and the same shape once more under the shared kerb texture, never drawn, for that file to read where the kerbs lie

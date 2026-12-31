@@ -7,7 +7,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // under ODbL 1.0. One card, four ways to drive it (def.modes), as Vršič: a race against the rivals over the closed road, a time trial, a duel in
   // the traffic and a run from the police.
   TRACK_DEFS.push({
-    id: 'ghoufi', name: 'Ghoufi, Alžirija', theme: 'ghoufi', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
+    id: 'ghoufi', name: 'Ghoufi, Alžirija', theme: 'ghoufi', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.5,
     recId: 'ghoufi2',   // (the race 2.8 km instead of 0.57 km since 23. 12. 2026: its records and ghost apart from the short road's)
     maxRivals: 25,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): a 2.8 km road, but the flying start and the parking past the line take no bigger field (30 already put the flying start's cars on each other)
     desc: 'Ghoufi (Alžirija): zavita turistična cesta od glavne ceste po robu kanjona v gorovju Aurès, pod njo stare kamnite hiše, zložene po steni, in palme oaze na dnu kanjona, mimo razgledišča in naprej ob pečinah do zadnjega počivališča pred koncem ceste. Dirka s tekmeci, vzpon proti uri, dvoboj v prometu ali beg pred policijo.',
@@ -19,7 +19,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     rainP: 0.18, cloudTh: 0.16,
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, noHeli: true,
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
-    medals: {cs:[72,76,82],wet:{cs:[86,91,97]},winter:{cs:[84,88,94],wet:{cs:[102,107,116]}}},
+    medals: {cs:[72,76,81],wet:{cs:[86,90,97]},winter:{cs:[84,88,94],wet:{cs:[102,107,115]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
     traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
