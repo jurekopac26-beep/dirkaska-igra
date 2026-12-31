@@ -224,6 +224,7 @@
   const flyId = (id) => { const s = shownId({ id }); return RT[s] && RT[s].fly ? s : id; }, flyR = (id) => RT[flyId(id)];
   const flyPic = (t) => 'assets/maps/fly-' + flyId(t.id) + '.webp';
   const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address, t.id its flyId: the stage's and the neighbours' loading, flyPreload)
+  const cornerSrc = (t) => vidSrc('corner-' + t.id + '.webm');   // (the corner video's address, t.id its cornerId)
   function flyView(t, lockd) {
     return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '" data-fly="' + flyId(t.id) + '"><video muted loop playsinline preload="auto" poster="' + flyPic(t) + '" src="' + flySrc({ id: flyId(t.id) }) + '"></video><div class="flab" aria-hidden="true"></div></div>';
   }
@@ -231,7 +232,7 @@
   const cornerId = (t) => { const s = shownId(t); return (D.corners || []).includes(s) ? s : t.id; };
   const hasCorner = (t) => !!t && (D.corners || []).includes(cornerId(t));
   function cornerView(t, lockd) {
-    return '<div class="dio corner' + (lockd ? ' lock' : '') + '" data-corner="' + cornerId(t) + '"><video muted loop playsinline preload="auto" poster="assets/maps/corner-' + cornerId(t) + '.webp" src="' + vidSrc('corner-' + cornerId(t) + '.webm') + '" aria-label="' + esc(D.cams[2].name) + ': ' + esc(t.name) + '"></video></div>';
+    return '<div class="dio corner' + (lockd ? ' lock' : '') + '" data-corner="' + cornerId(t) + '"><video muted loop playsinline preload="auto" poster="assets/maps/corner-' + cornerId(t) + '.webp" src="' + cornerSrc({ id: cornerId(t) }) + '" aria-label="' + esc(D.cams[2].name) + ': ' + esc(t.name) + '"></video></div>';
   }
   // camera 3: its video plays from the start (the poster, its first frame, shows until it can)
   function cornerOn() {
