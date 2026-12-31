@@ -3785,11 +3785,11 @@ Pripomba uporabnika: avto se čudno odbija od ograje, pri trku avta v avto se pr
 |---|---|---|
 | jeklo 60°, 10 / 20 / 30 / 40 m/s | 1,2→0,4 / 1,6→0,6 / 2,4→0,8 / 3,6→1,0 | 0,8→0,0 / 1,3→0,2 / 2,0→0,6 / 2,9→0,9 |
 | beton 60°, 10 / 20 / 30 / 40 m/s | 0,7→0,2 / 0,8→0,4 / 2,1→0,5 / 2,6→2,1 | 0,3→0,0 / 0,5→0,0 / 0,7→0,0 / 1,0→0,1 |
-| beton 30°, 30 / 40 m/s | 2,4→2,4 / 5,1→2,8 | 2,0→1,4 / 2,9→1,3 |
-| beton 10°, 30 / 40 m/s | 1,4→1,6 / 3,9→2,3 | 1,6→0,9 / 2,2→0,8 |
+| beton 30°, 30 / 40 m/s | 2,4→2,4 / 5,1→2,8 | 2,0→1,4 / 2,9→1,4 |
+| beton 10°, 30 / 40 m/s | 1,4→1,6 / 3,9→2,3 | 1,6→1,3 / 2,2→0,8 |
 | od zadaj v stoječi avto, 10 / 20 / 30 m/s | 1,34→1,08 / 1,35→0,97 / 1,31→1,10 | 0,99→0,69 / 1,14→0,81 / 1,19→1,01 |
 
-Ostane: pri 10–35° do okoli 31 m/s je v Klasični približno enako kot prej (beton pri 31 m/s: povprečno 3,6 → 3,3 m/s stran, največ 4,5 → 5,2). Odhod 3–10° pri 100 km/h je iz virov in ga varuje `odhod-od-ograje.test.js`; za še manj odnašanja bi bilo treba spremeniti ta cilj. Manjši `e1` ali `eV` med avti ne gre: avti v kupu dlje ostanejo drug v drugem (`kup-avtov.test.js`). Spodnja meja števila udarcev v `trki.test.js` je 750 namesto 800, ker se avto redkeje vrne v ograjo. Referenci `tests/golden/trki.json` in golden je treba osvežiti prek `golden.yml`.
+Ostane: pri 10–35° do okoli 31 m/s je v Klasični približno enako kot prej (beton pri 31 m/s: povprečno 3,6 → 3,5 m/s stran, največ 4,5 → 4,8). Odhod 3–10° pri 100 km/h je iz virov in ga varuje `odhod-od-ograje.test.js`; za še manj odnašanja bi bilo treba spremeniti ta cilj. Manjši `e1` ali `eV` med avti ne gre: avti v kupu dlje ostanejo drug v drugem (`kup-avtov.test.js`). Spodnja meja števila udarcev v `trki.test.js` je 750 namesto 800, ker se avto redkeje vrne v ograjo. Referenco `tests/golden/trki.json` je treba osvežiti prek `golden.yml` (posnetki `golden.test.js` se ujemajo). Prizora »trije ob steni« in »tovornjak ob steni« iz `mehki-stik.test.js` sta občutljiva na začetek: pri 32 malo zamaknjenih začetkih gresta avta več kot 7 cm drug v drugega v 3 in 4 primerih na `main`, v 1 in 4 s popravkom.
 
 ### Predaja (30. 12.)
 
