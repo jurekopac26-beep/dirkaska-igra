@@ -5636,7 +5636,7 @@ const Core = (function () {
             const sg = q.d > 0 ? 1 : -1, A = trk.rock[sg > 0 ? 1 : 0], f = q.s / trk.ds, i = Math.max(0, Math.min(trk.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
             if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)), th = trk.unf[2];
               if (th && Math.abs(e) < th && !(c.q.k >= 0) && sg * c.q.d > a) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail: held on that side, not pulled through it)
-              else if (e > 0 && e < (th || 3)) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+              else if (e > 0 && e < (th || 3)) { pen = trk.rockO ? Math.min(e, c.zaO ? 0.3 : 0.6) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }   // (Rio do Rastro, Track.rockO: out of it over a few steps, not put metres aside in one)
           }
         }
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
@@ -5671,7 +5671,7 @@ const Core = (function () {
         // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
         sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
         if (trk.rockO && c.zaO && !zone && !(q.k >= 0) && q.d * c.q.d > 0) { const k2 = q.d > 0 ? 1 : 0, A = trk.rock[k2], i = Math.min(trk.N - 2, Math.floor(q.s / trk.ds)), a = A[i], b = A[i + 1];   // (its middle behind the rail, come there past the rail's end: held on that side, not put through it onto the road)
-          if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? -e : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
+          if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? Math.min(-e, 0.3) : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
         if (pen <= 0) continue;
         if (canFall && trk.dropAt && !trk.unf && !(q.k >= 0) && trk.dropAt[q.d > 0 ? 1 : 0][q.i] && (q.d > 0 ? q.d > br : q.d < -q.bl)) {   // the edge of a drop: out over it at more than 2.5 m/s, the car goes over (slower, the shoulder's edge holds it)
           const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz);
