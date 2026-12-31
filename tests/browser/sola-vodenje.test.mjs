@@ -59,11 +59,11 @@ try {
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     return { meshes: m.length, drawn: m.filter(o => vis(o) && (!o.isInstancedMesh || o.count > 0)).length, tex: m.some(o => o.material.map), arrows: m.find(o => o.name === 'vodenje-puscice').count, info: Sola.info() };
   });
-  T.check('the guidance\'s meshes mid-drive: 6, at most 6 drawn, no textures, at most 4 arrows drawn', geo && geo.meshes === 6 && geo.drawn <= 6 && !geo.tex && geo.arrows <= 4, JSON.stringify(geo));
+  T.check('the guidance\'s meshes mid-drive: 6, at most 6 drawn, no textures, at most 24 arrows drawn', geo && geo.meshes === 6 && geo.drawn <= 6 && !geo.tex && geo.arrows <= 24, JSON.stringify(geo));
   const R = await page.evaluate(() => window.__vtRun(90));
   T.check('rings reached at ~25 km/h on the parking lot (at least 5), each lighting the next at once (never a step with no target)', R.lot >= 5 && R.switches >= 5 && R.noTarget === 0, R.lot + ' on the lot, ' + R.switches + ' rings in all, ' + R.noTarget + ' without a target, in ' + R.t + ' s; missed at ' + R.missed.join());
   T.check('no stop at a ring: the speed through the switch (no drop over 3 m/s; a race\'s grid start aside)', R.slow === 0, R.slowAt.length ? 'slowed at ' + JSON.stringify(R.slowAt) : R.bumps + ' bumps into the traffic at a ring; ' + JSON.stringify(R.speedAt.slice(0, 8)));
-  T.check('one lit ring at a time; at most 4 arrows, never behind the car', R.multi === 0 && R.arrows <= 4 && R.arrows >= 1 && R.behind === 0, 'max ' + R.arrows + ' arrows');
+  T.check('one lit ring at a time; at most 24 arrows, never behind the car', R.multi === 0 && R.arrows <= 24 && R.arrows >= 1 && R.behind === 0, 'max ' + R.arrows + ' arrows');
   T.check('one task all the way; no ring is ever lost: each lit one stays lit until it is driven through', R.tasks.join() === '1' && R.missed.length === 0 && R.switches >= 19, R.tasks.join() + ' · ' + R.final.tocke + ' pts, done ' + R.final.opravljene);
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {

@@ -78,9 +78,9 @@ check('53 of them, the state for the HUD and the tasks: { zbiti: 0, vseh: 53 }',
     check('every object on the circuit stands at least 1.5 m from the rivals\' line (T.rl)', !!T.rl && near.length === 20 && !bad.length,
       bad.length ? 'too near ' + bad.map(n => 's ' + n.s + ' ' + f2(n.d) + ' m').join(', ') : 'nearest s ' + min.s + ' ' + f2(min.d) + ' m'); }
   check('apart from each other (≥ 0.9 m) and off the middle of the path (edge ≥ 1.2 m: a car on the middle has 0.3 m to spare)', close >= 0.9 && mid >= 1.2 && mid - HW >= 0.3, 'closest pair ' + f2(close) + ' m, nearest edge to the path ' + f2(mid) + ' m, the car ' + f2(HW) + ' m to a side');
-  const rings = [[12.8, 19], [47.2, 12.2], [103.2, 33.3], [110, 8.1], [84.5, -42.8]]; let ring = Infinity;   // the parking lot's task rings (T9, radius 3.3 m)
-  for (const o of O) for (const r of rings) ring = Math.min(ring, Math.hypot(o.x - r[0], o.z - r[1]));
-  check('none inside a task\'s ring on the parking lot (radius 3.3 m)', ring > 3.3 + 0.4, 'nearest ' + f2(ring) + ' m'); }
+  const rings = [[12.8, 19, 5.2], [47.2, 12.2, 5.2], [81.1, 14.9, 5.2], [103.2, 33.3, 5.2], [110, 8.1, 5.2], [84.5, -42.8, 6.2]]; let ring = Infinity;   // the parking lot's rings (js/sola/do-cilja.js) and their radii
+  for (const o of O) for (const r of rings) ring = Math.min(ring, Math.hypot(o.x - r[0], o.z - r[1]) - r[2]);
+  check('none inside a ring on the parking lot (≥ 0.4 m outside it)', ring > 0.4, 'nearest ' + f2(ring) + ' m outside'); }
 { // the car moved along the middle of the whole path
   for (let s = 0; s < T.len; s += 0.4) { const i = Math.floor(s / T.ds) % T.N, j = (i + 1) % T.N, k = s / T.ds - Math.floor(s / T.ds);
     put(P, T.px[i] + (T.px[j] - T.px[i]) * k, T.pz[i] + (T.pz[j] - T.pz[i]) * k, Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]), 20); part(P); }

@@ -14,7 +14,9 @@
    2. the part 'vozila': the town's traffic on the oncoming lane (kinematic; after js/sola/ulicna.js, which index.html does not load),
       among it a truck, a bus and a fire engine. It drives the path backwards, towards the player, slower in the corners, and stops for
       whatever is ahead of it. It leaves the town by the approach street and is gone once behind the player or far from them, then comes back
-      at the far end while the last corner hides it. Solid (wall), and known to telesa's put-back (promet()). */
+      at the far end while the last corner hides it. Solid (wall), and known to telesa's put-back (promet()).
+      And a little of it on the parking lot (the user's wish, 31. 12.): three cars round the two aisles left of the path and one that parks
+      on the aisle right of it, all slow and off the path; whoever stands in their way they wait for (parkirisce()). */
 (function (g) {
   'use strict';
   const S = g.Sola; if (!S) return;
@@ -223,16 +225,82 @@
     for (const t of TR) if (!t.on && free && t.off < free.off) free = t;
     if (free && TR.filter((t) => t.on).length < NAJ && P.q.s < 880 && last < SPAWN - 55) { free.on = true; free.back = false; free.wait = 0; free.s = SPAWN; free.v = TV; pose(free); }
   }
+  /* ---------------- the parking lot's traffic ---------------- */
+  // Lines of points every half metre, off the path (tests/sola-vozila.test.js: at least 6 m from its middle, clear of the parked cars):
+  // KROZNA, the loop east along the aisle z = 0 and back west along z = -16.5; PARKIRA, the four legs of a car between two free bays by the
+  // aisle z = 33: backs out facing east, along the aisle and into the other bay, backs out facing west, and back into the first one.
+  const PV = 3.6, PVZ = 1.3, STOJI = 5, DO = 300, KORAK = 0.5;   // on the aisle, backwards (m/s), in the bay (s), up to the player's s on the path
+  function crta(pts, r, zaprta) {   // straight lines through pts with the corners rounded to r
+    const n = pts.length, raw = [], out = [];
+    for (let i = 0; i < n; i++) {
+      const q = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+      if (!zaprta && (i === 0 || i === n - 1)) { raw.push(q); continue; }
+      const la = Math.hypot(a[0] - q[0], a[1] - q[1]), lb = Math.hypot(b[0] - q[0], b[1] - q[1]), u = [(a[0] - q[0]) / la, (a[1] - q[1]) / la], w = [(b[0] - q[0]) / lb, (b[1] - q[1]) / lb];
+      for (let k = 0; k <= 10; k++) { const f = k / 10 * Math.PI / 2, m = r * (1 - Math.sin(f)), l = r * (1 - Math.cos(f)); raw.push([q[0] + u[0] * m + w[0] * l, q[1] + u[1] * m + w[1] * l]); }   // (right angles)
+    }
+    if (zaprta) raw.push(raw[0]);
+    let len = 0, left = 0; for (let i = 0; i + 1 < raw.length; i++) len += Math.hypot(raw[i + 1][0] - raw[i][0], raw[i + 1][1] - raw[i][1]);
+    const m = Math.round(len / KORAK), st = len / m;   // (whole steps, so the line ends where it should)
+    for (let i = 0; i + 1 < raw.length; i++) {
+      const [x, z] = raw[i], dx = raw[i + 1][0] - x, dz = raw[i + 1][1] - z, l = Math.hypot(dx, dz); let d = left;
+      for (; d < l && out.length < m; d += st) out.push([x + dx * d / l, z + dz * d / l]);
+      left = d - l;
+    }
+    if (!zaprta) out.push(raw[raw.length - 1]);
+    return { p: out, len, st, zaprta };
+  }
+  const KROZNA = crta([[-62, 1.4], [53.7, 1.4], [53.7, -17.5], [-62, -17.5]], 4.5, true);
+  const ZA = 32.4, ZB = 27.3, XA = 12.5, XB = 22.9;   // the aisle's line, the bays' middle, the two bays
+  const PARKIRA = [[[XA, ZB], [XA, ZA], [XA - 6, ZA]], [[XA - 6, ZA], [XB, ZA], [XB, ZB]], [[XB, ZB], [XB, ZA], [XB + 6, ZA]], [[XB + 6, ZA], [XA, ZA], [XA, ZB]]].map((q) => crta(q, 4.6, false));
+  const PK = [['ris', 0xf5f5f0, 62], ['zlatica', 0xffc61a, 150], ['pkompaktnix', 0xf05ab4, 235], ['pmalix', 0x3cc45a, -1]].map(([id, col, s0]) =>
+    ({ id, col, s0, len: MERE[id][0], wid: MERE[id][1], on: false, leg: 0, wait: 0, s: 0, v: 0, x: 0, z: 0, h: 0, y: 0, mesh: null })), VSI = TR.concat(PK);
+  function tocka(L, s, o) {   // (past an open line's ends: straight on)
+    const n = L.p.length; let f = s / L.st, i, j;
+    if (L.zaprta) { f = ((f % n) + n) % n; i = Math.floor(f); j = (i + 1) % n; } else { i = Math.max(0, Math.min(n - 2, Math.floor(f))); j = i + 1; }
+    const u = f - i, a = L.p[i], b = L.p[j]; o.x = a[0] + (b[0] - a[0]) * u; o.z = a[1] + (b[1] - a[1]) * u; return o;
+  }
+  const crtaOd = (t) => (t.s0 < 0 ? PARKIRA[t.leg] : KROZNA), nazaj = (t) => t.s0 < 0 && t.leg % 2 === 0;
+  function pozaP(t) {   // both axles on the line; backwards the nose points the other way
+    const L = crtaOd(t), w = t.len * 0.3; tocka(L, t.s - w, a_); tocka(L, t.s + w, b_); const k = nazaj(t) ? -1 : 1;
+    t.x = (a_.x + b_.x) / 2; t.z = (a_.z + b_.z) / 2; t.h = Math.atan2((b_.z - a_.z) * k, (b_.x - a_.x) * k); t.y = S.ground ? S.ground(t.x, t.z) || 0 : 0;
+  }
+  // how far along its line it can go: to a car of the race within its width (and a bit), or to the one ahead on the loop
+  function prosto(t) {
+    const L = crtaOd(t); let free = 99;
+    for (const o of race.cars) {
+      if (Math.hypot(o.x - t.x, o.z - t.z) > 16) continue;
+      for (let d = t.len / 2; d < 10; d += 1) { tocka(L, t.s + d, a_); if (Math.hypot(o.x - a_.x, o.z - a_.z) < 3.4) { free = Math.min(free, d - t.len / 2); break; } }
+    }
+    if (L.zaprta) for (const u of PK) if (u !== t && u.on && u.s0 >= 0) free = Math.min(free, (((u.s - t.s) % L.len) + L.len) % L.len - (t.len + u.len) / 2 - 2);
+    return free;
+  }
+  function stepP(dt) {
+    const s = race.player.q.s, on = promet && (s < DO || s > T.len - 60);
+    for (const t of PK) {
+      t.on = on; if (!on) continue;
+      const L = crtaOd(t); let v = nazaj(t) ? PVZ : PV;
+      if (t.wait > 0) { t.wait -= dt; continue; }
+      if (!L.zaprta && !nazaj(t)) v = Math.min(v, 0.5 + (L.len - t.s) * 0.45);   // (slowly into the bay)
+      const k = tocka(L, t.s + 4, b_), c = Math.abs(Math.sin(Math.atan2(k.z - t.z, k.x - t.x) - t.h)); if (!nazaj(t) && c > 0.15) v = Math.min(v, 2.4);
+      v = Math.min(v, Math.max(0, prosto(t) - 1) * 0.6);
+      t.v = t.v < v ? Math.min(v, t.v + 1.2 * dt) : Math.max(v, t.v - 5 * dt); t.s += t.v * dt;
+      if (!L.zaprta && t.s >= L.len) { t.wait = nazaj(t) ? 0.7 : STOJI; t.leg = (t.leg + 1) % 4; t.s = 0; t.v = 0; }
+      else if (L.zaprta && t.s >= L.len) t.s -= L.len;
+      pozaP(t);
+    }
+  }
+
   const del = {
     id: 'vozila',
     made(rc) {
       race = rc; T = rc && rc.track && rc.track.px ? rc.track : null; vozi = false; wait = 0; if (!T) return; corners();
+      for (const t of PK) { t.on = promet; t.leg = 0; t.wait = t.s0 < 0 ? 2.5 : 0; t.s = Math.max(0, t.s0); t.v = t.s0 < 0 ? 0 : PV; pozaP(t); }
       TR.forEach((t, k) => { t.on = promet && k < NAJ; t.back = false; t.wait = 0; t.off = k < NAJ ? 0 : -1; t.v = TV; t.s = 712 + Math.min(k, NAJ - 1) * 60; pose(t); });
     },
-    step,
-    stop() { race = null; T = null; vozi = false; for (const t of TR) { t.on = false; if (t.mesh) t.mesh.visible = false; } },
+    step(dt) { if (T && race && race.player && race.player.q) stepP(dt); step(dt); },
+    stop() { race = null; T = null; vozi = false; for (const t of VSI) { t.on = false; if (t.mesh) t.mesh.visible = false; } },
     wall(x, z, y, out) {
-      for (const t of TR) {
+      for (const t of VSI) {
         if (!t.on) continue; const dx = x - t.x, dz = z - t.z; if (dx * dx + dz * dz > 40) continue;
         const c = Math.cos(t.h), s = Math.sin(t.h), u = dx * c + dz * s, w = -dx * s + dz * c, pu = t.len / 2 - Math.abs(u), pw = t.wid / 2 - Math.abs(w);
         if (pu <= 0 || pw <= 0) continue;
@@ -245,13 +313,15 @@
       if (typeof THREE === 'undefined' || typeof Render === 'undefined' || !Render.garageCar) return null;
       const m = mat();
       for (const t of TR) { t.mesh = mreza([{ id: t.id, x: 0, z: 0, a: 0, col: t.col }], m); t.mesh.name = 'sola-promet-' + t.id; t.mesh.castShadow = true; t.mesh.visible = false; root.add(t.mesh); }
+      for (const t of PK) { t.mesh = mreza([{ id: t.id, x: 0, z: 0, a: 0, col: t.col }], m); t.mesh.name = 'sola-parkpromet-' + t.id; t.mesh.castShadow = true; t.mesh.visible = false; root.add(t.mesh); }
       return { props: 0, frame(cam) {
         const p = cam && cam.position;
-        for (const t of TR) { const M = t.mesh; if (!M) continue; M.visible = t.on && !!T && (!p || Math.hypot(t.x - p.x, t.z - p.z) < 190); if (M.visible) { M.position.set(t.x, t.y, t.z); M.rotation.y = -t.h; } }
+        for (const t of VSI) { const M = t.mesh; if (!M) continue; M.visible = t.on && !!T && (!p || Math.hypot(t.x - p.x, t.z - p.z) < (t.s0 === undefined ? 190 : 130)); if (M.visible) { M.position.set(t.x, t.y, t.z); M.rotation.y = -t.h; } }
       } };
     },
     nastavi(o) { if (o && 'promet' in o) promet = !!o.promet; },   // (the tests of the standing bodies: no traffic)
     promet: () => TR.filter(t => t.on).map(t => ({ id: t.id, s: t.s, v: t.v, x: t.x, z: t.z, h: t.h, len: t.len, wid: t.wid })),
+    parkirisce: () => PK.filter(t => t.on).map(t => ({ id: t.id, s: t.s, v: t.v, x: t.x, z: t.z, h: t.h, len: t.len, wid: t.wid, leg: t.leg, vozi: t.s0 >= 0 ? 'krog' : 'parkira' })),
   };
   g.SolaVozila = { MERE, PARK, MESTO, VELIKA, vrsta, geo, mat, mreza, dvojna, pokazi, promet: del.promet };
   S.add(del);

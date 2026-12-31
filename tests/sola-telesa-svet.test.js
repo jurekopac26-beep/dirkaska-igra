@@ -471,6 +471,15 @@ function run(numAI, bodies, steps, each) {
   S.drop();
 }
 
+{ // the rings (js/sola/do-cilja.js; large ones, the user's wish of 31. 12.): none reaches a parked car, a post or a house, nor another ring
+  const K = S.parts.find(p => p.id === 'do-cilja').krogi.map(r => { const i = Math.round(r.s / T.ds); return r.x == null ? { s: r.s, r: r.r, x: T.px[i], z: T.pz[i] } : r; }), into = []; let least = Infinity;
+  const off = (b, x, z) => { if (b.r != null) return Math.hypot(b.x - x, b.z - z) - b.r; const c = Math.cos(b.a || 0), s = Math.sin(b.a || 0), dx = x - b.x, dz = z - b.z;
+    return Math.hypot(Math.max(Math.abs(dx * c + dz * s) - b.hx, 0), Math.max(Math.abs(-dx * s + dz * c) - b.hz, 0)); };
+  for (const r of K) for (const p of S.parts) if (Array.isArray(p.bodies) && p.id !== 'stebricki') for (const b of p.bodies) { const d = off(b, r.x, r.z) - r.r; least = Math.min(least, d); if (d < 0.2) into.push('s ' + r.s + ' ' + p.id); }
+  const apart = K.slice(1).every((r, i) => r.s - K[i].s > r.r + K[i].r + 12);
+  check('the 19 rings: at least 5 m in radius, none reaches a solid body, room for arrows between them', K.length === 19 && K.every(r => r.r >= 5) && !into.length && apart, 'nearest body ' + f2(least) + ' m outside; ' + into.slice(0, 5).join(', '));
+}
+
 Math.random = random0;
 console.log('numbers: ' + JSON.stringify(stats, (k, v) => typeof v === 'number' ? +v.toFixed(4) : v));
 console.log(bad ? `FAIL: ${bad} of ${n}` : `OK: all ${n} checks passed`);

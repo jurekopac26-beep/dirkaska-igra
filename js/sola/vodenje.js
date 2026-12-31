@@ -3,7 +3,9 @@
 
    THE RULES (the user's own): the car never stops for a ring. When the car drives into the lit ring, that ring goes out (a faint grey
    outline stays where it was) and the next one lights at once. Only ONE ring glows at a time; the rings further on are not lit yet.
-   At most 4 arrows on the ground at once, only forward along the path, from about 8 m ahead of the car up to the lit ring.
+   Arrows on the ground, every ~9 m along the path, always lead from the car all the way to the lit ring; on from that ring to the next one
+   lead paler and smaller ones, so the way on is seen before the ring is reached (the user's wish, 31. 12.); they light up when it is. They
+   keep their places on the road. A car past the lit ring (it cannot be missed, zgresi: false) sees them turned round, back to the ring.
    A ring the car drives past (more than 15 m along the path, it is not in it) is missed: it goes grey without points and the next lights.
 
    THE SEQUENCE: 8 slots (st 1..8), the mock-up's missions; each has a default task (a ring at its end on the path, the mock-up's texts):
@@ -33,7 +35,7 @@
                                       d: off the centreline to the right (m, + right of the travel), r: radius (m, 3.3);
                                       x, z: anywhere (its s: the nearest path point near the task's s1). None: [{ s: s1 }]
                puscice?,              'pot' (the default: along the path to the lit ring), 'ovinki' (only before a sharp turn),
-                                      false (none), or (ctx, V) → [s, ...] (the arrows' places on the path, ≤ 4 are drawn)
+                                      false (none), or (ctx, V) → [s, ...] (the arrows' places on the path, ≤ NARR are drawn)
                zgresi?,               false: a ring the car drives past is not missed (it stays lit until the car is in it)
                start?(ctx, V),        the task starts (its rings are set already; it may set others: V.krogi)
                step?(dt, P, ctx, V),  every physics step while it runs (after the ring test)
@@ -64,7 +66,7 @@
                            razdalja,   the metres along the path to the lit ring (or straight, off the path), or null
                            krog, krogov,   the lit ring's index in the task and the task's rings
                            lokacija,   how many rings were reached in the whole drive
-                           puscice,    how many arrows are on the ground now (0..4)
+                           puscice,    how many arrows are on the ground now, the pale ones too (0..NARR)
                            opravljene, [{ st, id, ime, pts, max, txt }]: the tasks done, in order
                            sporocilo,  { txt, t } the last toast (»Lokacija 3 dosežena«, »Naloga 2 opravljena«); t: ctx.t when set
                            konec }     true once the last task is done
@@ -72,8 +74,8 @@
    beam; the grey outlines; the arrows; their glow), no textures. */
 (function (g) {
   const S = g.Sola; if (!S) return;
-  const MINT = 0x3dffd0, AMBER = 0xffb020, GREY = 0xc3c8ce, R0 = 3.3;
-  const NARR = 4, NGREY = 24, MISS = 15, HIT = 0.5, POP = 0.35;
+  const MINT = 0x3dffd0, AMBER = 0xffb020, PALE = 0xffe3b0, GREY = 0xc3c8ce, R0 = 3.3;
+  const NARR = 24, KORAK = 9, NGREY = 24, MISS = 15, HIT = 0.5, POP = 0.35;
   const tr = (s, ...a) => (g.Lang ? g.Lang.tr(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i]));
   // the guidance's own texts (their English in en below, through del.en → Lang; tests/lang.test.js reads only js/lang.js, so no literal in tr())
   const TXT = { krogi: 'Krogi: {0}/{1}', misija: 'Naloga {0} opravljena', lokacija: 'Lokacija {0} dosežena' };
@@ -93,8 +95,9 @@
   let trial = null;         // a whole sequence in place of the slots (V.zaporedje: the tests)
 
   // the run's state
-  let T = null, seq = [], k = -1, N = null, prog = 0, lastS = null, loc = 0, done = [], toast = null, fin = false, turnA = null;
-  const view = { ring: null, pop: 0, grey: [], arr: [], dirty: true };   // what frame() draws (set by step)
+  let T = null, seq = [], k = -1, N = null, prog = 0, lastS = null, odkod = 0, loc = 0, done = [], toast = null, fin = false, turnA = null;
+  const view = { ring: null, pop: 0, grey: [], arr: [], po: 0, nazaj: false, dirty: true };   // (arr from po on: past the lit ring; nazaj: back to it)
+  // what frame() draws (set by step)
   let ctxRef = null;
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -130,7 +133,15 @@
   // the target shown (the HUD, the ring on the ground, the arrows): the lit ring; while a task with a done() of its own waits after its last
   // ring (T10: the finish ring is reached a few metres before the line, done() at the line), the next task's first ring lights at once
   function shown() {
-    const r = lit(); if (r || !N) return r;
+    return lit() || (N ? prviNaslednje() : null);
+  }
+  // the ring after the lit one: the task's next, or the next task's first (null after the last)
+  function po(r) {
+    const i = N.rings.indexOf(r); if (i < 0) return null;
+    for (let j = i + 1; j < N.rings.length; j++) if (!N.rings[j].ok && !N.rings[j].miss) return N.rings[j];
+    return prviNaslednje();
+  }
+  function prviNaslednje() {
     if (N.next === undefined) {
       const d = seq[k + 1];
       N.next = d && typeof d.krogi !== 'function' ? rows(d.krogi || [{ s: d.s1 }], d.s1)[0] || null : null;
@@ -153,7 +164,7 @@
   }
 
   function startTask(i, ctx) {
-    k = i; view.dirty = true;
+    k = i; view.dirty = true; if (N && N.rings.length) odkod = N.rings[N.rings.length - 1].s;   // (the arrows start at the ring before)
     if (i >= seq.length) { N = null; fin = true; return; }
     const t = seq[i];
     N = { t: 0, rings: [], say: null, prog: null, end: false };
@@ -174,7 +185,7 @@
     startTask(k + 1, ctx);
   }
 
-  // the arrows' places along the path (≤ 4, forward only)
+  // the arrows' places along the path: { arr: [s, ...], po: the first one past the lit ring, nazaj }
   function turnAt(i) {   // the heading change over the next 24 m from sample i (rad, absolute)
     if (!turnA) {
       turnA = new Float32Array(T.N); const w = Math.max(1, Math.round(24 / T.ds));
@@ -183,15 +194,20 @@
     return turnA[clamp(i, 0, T.N - 1)];
   }
   function arrows(ctx, target) {
-    const t = seq[k], mode = t.puscice === undefined ? 'pot' : t.puscice, out = [];
-    if (!target || mode === false) return out;
-    if (typeof mode === 'function') { const L = mode(ctx, V) || []; for (const s of L) if (s > prog + 2 && out.length < NARR) out.push(s); return out; }
-    const end = Math.min(target.s - 4.5, prog + 48);
-    for (let s = prog + 8; s <= end && out.length < NARR; s += 10) {
-      if (mode === 'ovinki' && turnAt(idx(s) + 2) < 0.5) continue;
-      out.push(s);
-    }
-    return out;
+    const t = seq[k], mode = t.puscice === undefined ? 'pot' : t.puscice, out = [], R = { arr: out, po: 0, nazaj: false };
+    if (!target || mode === false) return R;
+    if (typeof mode === 'function') { const L = mode(ctx, V) || []; for (const s of L) if (s > prog + 2 && out.length < NARR) out.push(s); R.po = out.length; return R; }
+    // evenly from a to b, the same places whoever asks: what was pale before the ring lights up where it is
+    const put = (a, b, from, to) => {
+      const n = Math.max(1, Math.round((b - a) / KORAK));
+      for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n; if (s >= from && s <= to && out.length < NARR && !(mode === 'ovinki' && turnAt(idx(s) + 2) < 0.5)) out.push(s); }
+    };
+    const pred = (r) => r.s - r.r - 1.5, i = N.rings.indexOf(target), a = i > 0 ? N.rings[i - 1].s : odkod;
+    if (prog > target.s + target.r) { R.nazaj = true; put(target.s + target.r + 2, prog - 4, 0, prog); R.po = out.length; return R; }
+    if (pred(target) > a) put(a, pred(target), prog + 5, T.len);
+    R.po = out.length;
+    const next = po(target); if (next && pred(next) > target.s) put(target.s, pred(next), prog + 5, T.len);
+    return R;
   }
 
   // the HUD's state
@@ -238,11 +254,11 @@
     napredek(f) { if (N) N.prog = f; },
     konec() { if (N) N.end = true; },
     s() { return prog; },
-    _view() { return { lit: view.ring ? 1 : 0, arr: view.arr.slice(), grey: view.grey.length }; },   // (the tests)
+    _view() { return { lit: view.ring ? 1 : 0, arr: view.arr.slice(), po: view.po, nazaj: view.nazaj, grey: view.grey.length }; },   // (the tests)
 
     made(race, ctx) {
       T = race.track; ctxRef = ctx; turnA = null; build();
-      done = []; loc = 0; toast = null; fin = false; view.grey = []; view.arr = []; view.ring = null;
+      done = []; loc = 0; odkod = 0; view.po = 0; view.nazaj = false; toast = null; fin = false; view.grey = []; view.arr = []; view.ring = null;
       const P = race.player; lastS = P && P.q ? P.q.s : 0; prog = lastS > T.len / 2 ? lastS - T.len : lastS;
       startTask(0, ctx); publish(ctx);
     },
@@ -272,8 +288,8 @@
       }
       const r = shown(), nr = view.ring;
       if (r !== nr) { view.ring = r; view.dirty = true; }
-      const a = N ? arrows(ctx, r) : [];
-      if (a.length !== view.arr.length || a.some((s, i) => Math.abs(s - view.arr[i]) > 0.05)) { view.arr = a; view.dirty = true; }
+      const A = N ? arrows(ctx, r) : { arr: [], po: 0, nazaj: false }, a = A.arr;
+      if (A.po !== view.po || A.nazaj !== view.nazaj || a.length !== view.arr.length || a.some((s, i) => Math.abs(s - view.arr[i]) > 0.05)) { view.arr = a; view.po = A.po; view.nazaj = A.nazaj; view.dirty = true; }
       publish(ctx);
     },
     over() { return fin; },
@@ -322,10 +338,11 @@
       const greyM = add(new THREE.InstancedMesh(flat(new THREE.RingGeometry(R0 - 0.3, R0, 48)), mat({ color: GREY, opacity: 0.34 }), NGREY), 4); greyM.name = 'vodenje-sivi'; greyM.count = 0;
       // the arrows: chevrons (one instanced mesh) and their glow (one, additive, fading further on: instance colours)
       const sh = new THREE.Shape(); sh.moveTo(-0.95, -1.15); sh.lineTo(0.15, -1.15); sh.lineTo(1.15, 0); sh.lineTo(0.15, 1.15); sh.lineTo(-0.95, 1.15); sh.lineTo(0.05, 0); sh.closePath();
-      const arrM = add(new THREE.InstancedMesh(flat(new THREE.ShapeGeometry(sh)), mat({ color: AMBER, opacity: 0.92, side: THREE.DoubleSide }), NARR), 5); arrM.name = 'vodenje-puscice'; arrM.count = 0;
+      const arrM = add(new THREE.InstancedMesh(flat(new THREE.ShapeGeometry(sh)), mat({ color: 0xffffff, opacity: 0.92, side: THREE.DoubleSide }), NARR), 5); arrM.name = 'vodenje-puscice';
       const gg = paint(flat(new THREE.CircleGeometry(2.6, 24)), (x, y, z) => (Math.hypot(x, z) < 0.1 ? col(AMBER, 0.42) : black));
-      const arrG = add(new THREE.InstancedMesh(gg, mat({ vertexColors: true, blending: THREE.AdditiveBlending }), NARR), 4); arrG.name = 'vodenje-puscice-sij'; arrG.count = 0;
-      for (let i = 0; i < NARR; i++) arrG.setColorAt(i, new THREE.Color(1, 1, 1));
+      const arrG = add(new THREE.InstancedMesh(gg, mat({ vertexColors: true, blending: THREE.AdditiveBlending }), NARR), 4); arrG.name = 'vodenje-puscice-sij';
+      for (let i = 0; i < NARR; i++) { arrG.setColorAt(i, new THREE.Color(1, 1, 1)); arrM.setColorAt(i, new THREE.Color(AMBER)); }
+      arrM.count = arrG.count = 0;   // (after the colours: their store is made for count of them)
 
       const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), Pv = new THREE.Vector3(), Sv = new THREE.Vector3(), Cc = new THREE.Color();
       let tPrev = 0, popT = 1;
@@ -344,15 +361,15 @@
         const gl = T ? view.grey : [];
         for (let i = 0; i < gl.length; i++) { const q = gl[i]; Pv.set(q.x, ground(q.x, q.z) + 0.03, q.z); Sv.set(q.r / R0, 1, q.r / R0); Q.identity(); M.compose(Pv, Q, Sv); greyM.setMatrixAt(i, M); }
         greyM.count = gl.length; greyM.instanceMatrix.needsUpdate = true;
-        const al = T ? view.arr : [], sc = (T && ctxRef && ctxRef.zone && ctxRef.zone.id === 'parkirisce') ? 0.9 : 1.15;
+        const al = T ? view.arr : [], sc0 = (T && ctxRef && ctxRef.zone && ctxRef.zone.id === 'parkirisce') ? 1.1 : 1.4;
         for (let i = 0; i < al.length; i++) {
-          const p = onPath(al[i], 0); Pv.set(p.x, ground(p.x, p.z) + 0.035, p.z); Q.setFromAxisAngle(Y, -p.hd);
+          const p = onPath(al[i], 0), pale = i >= view.po, sc = pale ? sc0 * 0.78 : sc0; Pv.set(p.x, ground(p.x, p.z) + 0.035, p.z); Q.setFromAxisAngle(Y, -p.hd + (view.nazaj ? Math.PI : 0));
           Sv.set(sc, 1, sc); M.compose(Pv, Q, Sv); arrM.setMatrixAt(i, M);
           Sv.set(sc * 0.9, 1, sc * 0.9); Pv.y -= 0.005; M.compose(Pv, Q, Sv); arrG.setMatrixAt(i, M);
-          const f = 1 - 0.42 * (i / NARR); arrG.setColorAt(i, Cc.setRGB(f, f, f));
+          const f = pale ? 0.12 : 1 - 0.42 * Math.min(1, i / 8); arrG.setColorAt(i, Cc.setRGB(f, f, f)); arrM.setColorAt(i, Cc.setHex(pale ? PALE : AMBER));
         }
         arrM.count = al.length; arrG.count = al.length; arrM.instanceMatrix.needsUpdate = true; arrG.instanceMatrix.needsUpdate = true;
-        if (arrG.instanceColor) arrG.instanceColor.needsUpdate = true;
+        arrG.instanceColor.needsUpdate = true; arrM.instanceColor.needsUpdate = true;
       }
       return { frame };
     },
