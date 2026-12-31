@@ -626,7 +626,8 @@ ${rows ? 'vec3 isO = mix( isV, isL * vec3( 1.06, 1.0, 0.89 ), 0.85 );' : `
     // in winter the gravel's brown picture gives way to a white one of packed snow (js/render.js, seasonWorld), and the blue that greys the brown one would
     // turn the snow turquoise: the colours are then a grey as bright as before (once at each change; seasonWorld itself puts back the ones as built)
     if (snow.length) onSeason(ctx.out, (w) => { if (!w) return;
-      for (const c of snow) { for (let k = 0; k < c.count; k++) { const l = c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11; c.setXYZ(k, l * 0.99, l, l * 1.03); } c.needsUpdate = true; } });
+      for (const c of snow) { for (let k = 0; k < c.count; k++) { const l = c.getX(k) * 0.3 + c.getY(k) * 0.59 + c.getZ(k) * 0.11; c.setXYZ(k, l * 0.99, l, l * 1.03); } c.needsUpdate = true; }
+      ctx.root.traverse((o) => { if (o.spoj && o.spoj.ms.some((m) => snow.includes(m.geometry.attributes.color))) o.spoj.paint(); }); });   // (NIZKA: the still meshes joined into one, js/telefon-spoj.js, took their colours over from seasonWorld before this)
   }
 
   // (three.js names what it makes with Math.random, which the tests seed and share with the race: what is made here is named by numbers of its own)
