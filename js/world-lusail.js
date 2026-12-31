@@ -825,7 +825,7 @@
 
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     lusail: { ban: LU_BAN, at: LU_AT, nums: 16, numC: ['#8a1538', '#fff', '#fff'], shirts: LU_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.6, 1.2, 2.3], gravel: false, noVid: true,
-      pitBox: [-290, 100, 1], pitTower: -275, vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight, race control's tower on its south end (round 15, the designer's page); the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
+      pitBox: [-290, 100, 1], gantryNotri: 0.5, pitTower: -275, vg: LU_TURF, mow: 0.001, verge: luVerge,   // (the pit building on the right of the main straight, race control's tower on its south end (round 15, the designer's page); the green verges by the track artificial grass: no mowing stripes; no farms in the desert)
       curbTex: luCurb, garDoors: true, fence: { sides: [-1, 1], col: [0.1, 0.32, 0.2], top: 4.2, post: [0.22, 0.35, 0.27] },   // (two garage doors to a 10 m bay: 50 garages since 2023; the chain link and its posts green as in the 2013 photograph, 721 B, 28. 12.)
       railProfil: true, netS: LU_MREZA,   // (round 16: the steel rail as the W beam it is; a debris fence behind it on the outside of the corners. Both only drawn: the barrier and what stands on it, out.barKind, as before)
       wear: [-1e9, 1e9, 0], roTaper: [14, 10], roMehko: 10, pasOdmik: true,   // (the whole track resurfaced in 2023: no cracks nor patches; the run-offs' ends run out along the track, not cut square across)
