@@ -325,7 +325,7 @@
     x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kRobTex = t);
   }
-  let kCTex = null, kDTex = null, kGTex = null;
+  let kPTex = null, kCTex = null, kDTex = null, kGTex = null;
   function krDetTex() {   // the close detail (round 5), one tile, a grey pattern in each channel round the same middle, so from afar (the small mips) nothing changes: r the leaves of
     // a bush (lit ones over dark gaps), g the weathered limestone (pits, runnels, cracks), b the grass (clumps of blades); made once and kept
     if (kDTex) return kDTex;
@@ -438,6 +438,23 @@
     for (let q = 0; q < 5; q++) { let px = r() * S, py = r() * S; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.5) * 30; py += (r() - 0.3) * 14; x.lineTo(px, py); } x.stroke(); }
     x.fillStyle = 'rgba(48,46,42,0.8)'; for (const v of [0, S / 2]) x.fillRect(0, v, S, 2);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kCTex = t);
+  }
+  function krPlosTex() {   // the paved area round the memorial (def.plazas): cast concrete in bays of 4 m, each of a slightly different grey, the faint joints between them (strong ones drew the ground's folds) with
+    // some moss, stains and a few hairline cracks; a tile of 16 m, the middle grey of old concrete (not bleached: from the road it read as one white sheet); made once and kept
+    if (kPTex) return kPTex;
+    const S = 512, B = S / 4, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1665);
+    for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) { const q = Math.round(184 + (r() - 0.5) * 20); x.fillStyle = `rgb(${q},${q - 3},${q - 11})`; x.fillRect(a * B, b * B, B, B); }
+    const wrap = (px, py, R, f) => { for (const u of [-S, 0, S]) for (const v of [-S, 0, S]) if (px + u > -R && px + u < S + R && py + v > -R && py + v < S + R) { x.save(); x.translate(px + u, py + v); f(); x.restore(); } };   // (over the tile's edge on the other side: no seam)
+    for (let q = 0; q < 60; q++) { const R = 10 + r() * 60, k = 0.4 + r() * 0.5, a = r() * 3, dark = r() < 0.7, g = x.createRadialGradient(0, 0, 0, 0, 0, R);
+      g.addColorStop(0, dark ? 'rgba(66,62,52,0.13)' : 'rgba(255,253,244,0.1)'); g.addColorStop(1, 'rgba(120,116,104,0)');
+      wrap(r() * S, r() * S, R, () => { x.rotate(a); x.scale(1, k); x.fillStyle = g; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill(); }); }
+    for (let q = 0; q < 16000; q++) { x.fillStyle = r() < 0.55 ? 'rgba(30,28,22,0.09)' : 'rgba(255,255,255,0.09)'; x.fillRect(r() * S, r() * S, 1 + r() * 1.6, 1 + r() * 1.6); }
+    x.strokeStyle = 'rgba(58,54,46,0.4)'; x.lineWidth = 1;
+    for (let q = 0; q < 5; q++) { let px = (Math.floor(r() * 4) + 0.2 + r() * 0.3) * B, py = Math.floor(r() * 4) * B; const y1 = py + B; x.beginPath(); x.moveTo(px, py); while (py < y1) { px += (r() - 0.5) * 16; py = Math.min(y1, py + 8 + r() * 14); x.lineTo(px, py); } x.stroke(); }
+    for (let k = 0; k < 4; k++) for (const v of [0, 1]) { const box = (u, l, w, o, col) => { x.fillStyle = col; if (v) x.fillRect(u, k * B + o, l, w); else x.fillRect(k * B + o, u, w, l); };
+      box(0, S, 2, 0, 'rgba(78,74,64,0.42)');
+      for (let q = 0; q < 22; q++) box(r() * S, 8 + r() * 30, 3 + r() * 4, 0, r() < 0.6 ? 'rgba(70,82,48,0.2)' : 'rgba(60,54,44,0.18)'); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kPTex = t);
   }
   function krTreeGeo(kind, lv) {   // unit plants (height 1; the instances scale and tint them): broad a broadleaved tree (a short trunk, a round crown of
     // a few blobs), pine (a tall trunk, tiers of dark needles), shrub (a rounded mound), tuft (a tuft of grass, straw-tipped blades), maize (a
@@ -831,7 +848,7 @@
     const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => { let h = -1e9; for (const g of srB) for (let o = 0; o < g.P.length; o += 3) if (Math.hypot(g.P[o] - k[0], g.P[o + 2] - k[1]) < k[2] + 0.5) h = Math.max(h, g.P[o + 1]); return [k[0], k[1], k[2] - 1.8 + 5.4, h]; }) : [];   // (the fourth: the strip's height there)
      let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
-      const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
+      const gL = new GB(true), gP = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
       const vAtQ = (q, o) => { for (let k = 0; k + 1 < q.length; k++) if (o <= q[k + 1][0]) { const t = clamp((o - q[k][0]) / Math.max(1e-3, q[k + 1][0] - q[k][0]), 0, 1); return q[k][1] + (q[k + 1][1] - q[k][1]) * t; } return q[q.length - 1][1]; };
       const edgeAt = (x, z, snap) => {   // [x, y, z, on the road?, i, side] of one edge of the lane (snap: drawn at the asphalt's edge)
         const n = vrNear(x, z), i = n.i, dd = n.dd; if (i < 0) return [x, caGround(x, z) + 0.05, z, false, -1, 0, 1e9];
@@ -886,11 +903,14 @@
       }
       for (const Pz of def.plazas || []) {
         const P0 = []; for (let k = 0; k + 1 < Pz.length; k += 2) P0.push(new THREE.Vector2(Pz[k], Pz[k + 1]));
-        const h = VRC / 2, G = P.G, c0 = LK.pal.plaza || [0.66, 0.65, 0.61], done = new Set();
+        const h = VRC / 2, G = P.G, c0 = LK.pal.plaza || [0.8, 0.79, 0.76], done = new Set();
+        let ux = 1, uz = 0, lm = 0; P0.forEach((p, k) => { const e = P0[(k + 1) % P0.length], l = Math.hypot(e.x - p.x, e.y - p.y); if (l > lm) { lm = l; ux = (e.x - p.x) / l; uz = (e.y - p.y) / l; } });   // (the bays along its longest edge)
+        const uvP = (e) => [(e[0] * ux + e[2] * uz) / 16, (e[2] * ux - e[0] * uz) / 16], shP = (e) => { const q = 1 + 0.07 * Math.sin(e[0] * 0.31 + 1.7 * Math.sin(e[2] * 0.17)) * Math.cos(e[2] * 0.27 + e[0] * 0.11); return [c0[0] * q, c0[1] * q, c0[2] * q]; };   // (broad faint patches, so the tile does not show)
+        const offV = (e) => e[4] >= 0 ? Math.hypot(e[0] - T.px[e[4]], e[2] - T.pz[e[4]]) - vp[e[5] > 0 ? 1 : 0][e[4]][4][0] : 1e9;   // [m past the verge's outer edge]
         for (const tri of THREE.ShapeUtils.triangulateShape(P0, [])) {
           const E = tri.map(k => [P0[k].x, P0[k].y]), xs = E.map(v => v[0]), zs = E.map(v => v[1]);
           for (let b = Math.floor((Math.min(...zs) - G.z0) / h); G.z0 + b * h < Math.max(...zs); b++) for (let a = Math.floor((Math.min(...xs) - G.x0) / h); G.x0 + a * h < Math.max(...xs); a++) {
-            const x0 = G.x0 + a * h, z0 = G.z0 + b * h, A = [x0, z0], B = [x0 + h, z0], C = [x0, z0 + h], D = [x0 + h, z0 + h], q = 0.985 + 0.03 * rpHash(a * 31 + b * 977, 131), col = [c0[0] * q, c0[1] * q, c0[2] * q];   // (a slab of 2.5 m of a shade each)
+            const x0 = G.x0 + a * h, z0 = G.z0 + b * h, A = [x0, z0], B = [x0 + h, z0], C = [x0, z0 + h], D = [x0 + h, z0 + h];
             let any = false;
             for (const [u, v, w2] of [[A, B, C], [D, C, B]]) { const pc = cut(E, u, v, w2); if (pc.length < 3) continue;
               const Q = pc.map(([x, z]) => edgeAt(x, z)); if (Q.every(e => e[3])) continue;   // (all on the asphalt)
@@ -898,9 +918,9 @@
               const put = (t, n) => {   // a triangle; over the verge and the ditch in 16 (their profile bends inside it)
                 if (n) { const m = [0, 1, 2].map(k => [(t[k][0] + t[(k + 1) % 3][0]) / 2, (t[k][1] + t[(k + 1) % 3][1]) / 2]); for (const f of [[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], m]) put(f, n - 1); return; }
                 const V = t.map(([x, z]) => edgeAt(x, z)); if (V.every(e => e[3])) return;
-                for (const e of V) if (vg && e[4] >= 0) e[1] += (e[3] ? 0 : 0.07) + 0.12 * Math.max(0, 1 - Math.abs(Math.hypot(e[0] - T.px[e[4]], e[2] - T.pz[e[4]]) - vp[e[5] > 0 ? 1 : 0][e[4]][4][0]) / 1.5);   // (over the seam of the verge and the ground; 7 cm more over the verge, whose folds showed through it)
-                gL.triUp(V[0], V[1], V[2], [col, col, col], V.map(e => [e[0] / 4, -e[2] / 4])); };
-              const vg = Q.some(e => e[4] >= 0 && Math.hypot(e[0] - T.px[e[4]], e[2] - T.pz[e[4]]) < vp[e[5] > 0 ? 1 : 0][e[4]][4][0] + 0.5);
+                for (const e of V) { const o = offV(e); if (o < 3) e[1] += (e[3] ? 0 : 0.07 * sstep(3, 0.5, o)) + 0.12 * Math.max(0, 1 - Math.abs(o) / 1.5); }   // (over the seam of the verge and the ground; 7 cm more over the verge, whose folds showed through it, run out over 2.5 m past it: a step between the cells left slits)
+                gP.triUp(V[0], V[1], V[2], V.map(shP), V.map(uvP)); };
+              const vg = Q.some(e => offV(e) < 3);
               for (let k = 1; k + 1 < pc.length; k++) put([pc[0], pc[k], pc[k + 1]], vg ? 2 : 0);
               nPlaza++; }
             const key = a + ',' + b; if (!any || done.has(key)) continue; done.add(key);
@@ -908,7 +928,14 @@
             if (i >= 0) { const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], si = lat > 0 ? 1 : 0; if (Math.abs(lat) < (si ? T.br[i] : T.bl[i]) + 2.5) laneM.push([si, i, h / 2]); } } }   // (as the lanes: the parapets open across it)
       }
       if (!gL.empty) { const m = new THREE.Mesh(gL.geometry(), new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
-        krNorMix(m.geometry, () => 0.85);   // (the plaza and the side roads: no darker facets where they follow the ground's folds)
+        krNorMix(m.geometry, () => 0.85);   // (the side roads: no darker facets where they follow the ground's folds)
+        m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
+      if (!gP.empty) { const m = new THREE.Mesh(gP.geometry(), new THREE.MeshLambertMaterial({ map: krPlosTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
+        krNorMix(m.geometry, () => 0.85); m.material.userData.wet = true; m.name = 'ploscad';   // (the paved area: as the side roads; darker in the rain, as the road)
+        m.material.onBeforeCompile = (sh) => { sh.uniforms.krLc = KRU.krLc;   // (winter: snow over the concrete, the season's white of the vertices with only a trace of the bays)
+          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 krLc;')
+            .replace('#include <map_fragment>', '#include <map_fragment>\nif ( krLc.x > 0.0 ) diffuseColor.rgb = diffuse * ( 0.7 + 0.32 * texture2D( map, vUv ).rgb );'); };
+        m.material.customProgramCacheKey = () => 'krPlos';
         m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
     }
 
