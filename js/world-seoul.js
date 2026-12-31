@@ -829,7 +829,7 @@
             if (nrDist(mx, mz) > 70 || inBld(mx, mz)) continue; const nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1.7) continue;
             const Q4 = [[x0 + nx, z0 + nz], [x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz]];
             if (Q4.some(p => { const q = nrNear(p[0], p[1]); return q.i >= 0 && q.dd < 0.6; })) continue;   // (none that runs half under the race's verge: a sharp sliver was left)
-            { const kp = 0.86 + 0.2 * crH(mx, mz, 461); drape(gs.get(mx, mz), Q4, 0.09, pav.map(v => v * kp)); } nWalk++; }   // (kp: the slabs were laid and mended in stretches, each its own grey)
+            { const kp = 0.86 + 0.2 * crH(mx, mz, 461); drape(gs.get(mx, mz), Q4, 0.09, pav.map(v => v * kp)); } exclPush(mx, mz, 2); nWalk++; }   // (kp: the slabs were laid and mended in stretches, each its own grey)
         } }
       const uMat = new THREE.MeshLambertMaterial({ vertexColors: true }); mokro.push(uMat);   // (the streets' own material: the rain darkens them with the ground and the road)
       gs.addTo(root, uMat, false, true); out.walkQuads = nWalk;
