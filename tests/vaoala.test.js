@@ -171,6 +171,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [240, 1550].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[230, -1], [895, -1], [1680, -1], [575, 1], [755, 1], [1110, 1], [1775, 1], [345, 1], [1072, -1]].map(([m, sd]) => go(m, sd, 0.8, 14));
   check('what is drawn holds a car: the guard rails on both sides, the shade house, a house', held.every(x => x.wall > 0 && x.out < 10.5), held.map(said).join(', '));
+  const far = [[235, 1], [1658, -1], [852, -1]].map(([m, sd]) => go(m - 8, sd, 0.9, 26));   // (past 10 m from the road's edge: the car goes on for 0.3 s before it is put back)
+  check('a house 11 to 16 m from the road holds a fast car too, before it is put back', far.every(x => x.wall > 0 && x.out < 16), far.map(said).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/vaoala-ovire.mjs'), '--rails'], { encoding: 'utf8' });
   check('def.rock follows the guard rails (tools/vaoala-ovire.mjs --rails; the houses, read from the running game: --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

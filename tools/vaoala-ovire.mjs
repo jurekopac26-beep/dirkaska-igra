@@ -4,6 +4,7 @@
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
 //   - the walls of the houses where the world draws them (the shared world moves some of def.bld back from the road, js/world-prelaz.js, so they are
 //     read from the running game; the outlines and the wings as in js/world-vaoala.js, GROUNDS and WINGS);
+//     up to FAR from the road's edge: past 10 m a fast car goes on for 0.3 s before it is put back, up to 19 m out, and went through the houses there;
 //   - the shade houses and the two fruit stalls by the road (SHADE and SHOPS there).
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house 1 in 2: at 1 in 1 a fast car got through its corner), so that a car behind it slides along and does not jump.
 //   node tools/vaoala-ovire.mjs            writes the line rock: [...] in js/tracks/vaoala.js (the browser: Playwright's Chromium)
@@ -14,7 +15,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/vaoala.js'), WFILE = path.join(ROOT, 'js/world-vaoala.js'), STEP = 2.5, INF = 1e9;
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/vaoala.js'), WFILE = path.join(ROOT, 'js/world-vaoala.js'), STEP = 2.5, INF = 1e9, FAR = 20;
 const { loadCore } = createRequire(import.meta.url)('../tests/lib/core.js');
 const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'vaoala')), S0 = T.startS, src0 = fs.readFileSync(WFILE, 'utf8');
 const list = (name) => { const m = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]);\\n').exec(src0); if (!m) throw new Error('js/world-vaoala.js: no ' + name); return JSON.parse(m[1].replace(/,(\s*\])/g, '$1')); };
@@ -57,18 +58,20 @@ for (const [bx, bz] of SHOPS) {   // (as js/world-vaoala.js puts them: 1.4 m pas
   box(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, 2.8, 1.5, T.hd[i]);
 }
 const inBox = (x, z) => boxes.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
-const H = [0, 1].map(() => new Float64Array(n).fill(INF));
+const H = [0, 1].map(() => new Float64Array(n).fill(INF)), F = [0, 1].map(() => new Float64Array(n).fill(INF));   // (F: the ones past 11 m)
 for (let j = 0; j < n; j++) for (const sd of [-1, 1]) {   // (the nearest within half a step along the road, so that a short one is not missed between two)
   for (const e of [-1, 0, 1]) {
     const f = Math.max(0, j * STEP + e * STEP / 2) / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), k = sd > 0 ? 1 : 0;
-    for (let o = T.w + 2; o <= T.w + 11.001; o += 0.25) if (inBox(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[k][j] = Math.min(H[k][j], o); break; }
+    for (let o = T.w + 2; o <= T.w + FAR + 0.001; o += 0.25) if (inBox(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { const A = o <= T.w + 11.001 ? H : F; A[k][j] = Math.min(A[k][j], o); break; }
   }
 }
 ease(H[0], 0.5); ease(H[1], 0.5);
+// (a far wall opens outwards for 5 m along the road only, so that no line stands where there is no house)
+for (const k of [0, 1]) { const A = Float64Array.from(F[k]); for (let j = 0; j < n; j++) for (const e of [-2, -1, 1, 2]) if (A[j + e] < INF) F[k][j] = Math.min(F[k][j], A[j + e] + Math.abs(e) * STEP * 0.5); }
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (w <= T.w + 11.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const near = Math.min(R[k][j], H[k][j]), w = Math.min(near <= T.w + 11.5 ? near : INF, F[k][j]);
+  if (w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
