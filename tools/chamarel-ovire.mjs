@@ -5,7 +5,8 @@
 //   - the rock cuts, the retaining walls of the three hairpins and the houses of the village, measured in the running game: rays across the road every
 //     0.5 m at 0.5, 0.8 and 1.1 m above it against the drawn meshes (js/world-chamarel.js, js/world-prelaz.js), the nearest within half a step;
 //   - what is too small or too low for the rays, as rows of round posts (def.pillars [[x, z, radius], ...], Core's fixed round solids), where the world puts
-//     it (built in Node, no browser): the parked cars, the plastic barriers across the side roads, the gantries' poles on their weights, the viewpoint's parapet.
+//     it (built in Node, no browser): the parked cars, the plastic barriers across the side roads, the gantries' poles on their weights, the viewpoint's parapet,
+//     the timing hut by the start, the stone plinth of the board past the finish.
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, the rest 1 in 2), so that a car behind it slides along and does not jump.
 //   node tools/chamarel-ovire.mjs            writes the lines rock: [...] and pillars: [...] in js/tracks/chamarel.js (the browser: Playwright's Chromium)
 //   node tools/chamarel-ovire.mjs --pillars  only the line pillars, without the browser (with --check: tests/chamarel.test.js)
@@ -44,7 +45,10 @@ const put = (name, value) => {
     A.parkedCar = function (g, x, y, z, rot, col, kind) {   // (its length and width by kind: parkedCar in js/world.js)
       { const k = kind != null ? kind : Math.floor(A.crH(x, z, 77) * 6) % 6, l = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, w = k >= 3 ? 1.9 : 1.8; row('parked car', x, z, rot, l - w, w / 2, 0.8); }
       return car.apply(this, arguments); };
-    A.box = function (g, x, y, z, w, h, d, rot) { if (w === 1.9 && h === 0.55 && d === 0.48) row('plastic barrier', x, z, rot, w - d, d / 2, 0.5); return box.apply(this, arguments); }; } });
+    A.box = function (g, x, y, z, w, h, d, rot) { if (w === 1.9 && h === 0.55 && d === 0.48) row('plastic barrier', x, z, rot, w - d, d / 2, 0.5);
+      if (w === 4 && d === 2.8) for (const v of [-0.7, 0.7]) row('timing hut (rows)', x - Math.sin(rot) * v, z + Math.cos(rot) * v, rot, 2.6, 0.7, 0.9);   // (js/world-prelaz.js, as the plinth: two rows, its corners filled)
+      if (w === 1.5 && h === 0.65) row('board\'s plinth', x, z, rot + Math.PI / 2, d - w, w / 2, 0.9);
+      return box.apply(this, arguments); }; } });
   console.warn = warn;
   for (const f of W.out.table.fr) for (const a of [f.aL, f.aR]) {   // the pole in its socket and the two concrete weights at its foot (cloth in js/world-table.js)
     const F = f.p.F, at = (o, l, r) => [F.x + F.nx * o + F.tx * l, F.z + F.nz * o + F.tz * l, r], b = a + Math.sign(a) * 0.04; things.push({ what: 'gantry pole', P: [at(a, 0, 0.15), at(b, -0.42, 0.24), at(b, 0.42, 0.24)] }); }
@@ -61,7 +65,7 @@ const put = (name, value) => {
     for (const [x, z, r] of t.P) for (let i = 0; i < T.N; i++) if (Math.hypot(x - T.px[i], z - T.pz[i]) < T.w + 1.5 + r) { console.error(`${t.what} at ${x.toFixed(1)}, ${z.toFixed(1)}: on the road`); process.exit(2); }
     count[t.what] = (count[t.what] || 0) + 1; for (const [x, z, r] of t.P) posts.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100, r]); }
   console.log(Object.entries(count).map(([k, v]) => `${k} ${v}`).join(', ') + `: ${posts.length} posts`);
-  if (walls !== 1 || !count['parked car'] || !count['plastic barrier'] || !count['gantry pole']) { console.error('js/world-chamarel.js draws them otherwise: the tool has to follow'); process.exit(2); }
+  if (walls !== 1 || count['timing hut (rows)'] !== 2 || !count['board\'s plinth'] || !count['parked car'] || !count['plastic barrier'] || !count['gantry pole']) { console.error('js/world-chamarel.js or js/world-prelaz.js draws them otherwise: the tool has to follow'); process.exit(2); }
   put('pillars', posts);
 }
 if (process.argv.includes('--pillars')) process.exit(process.exitCode || 0);

@@ -217,7 +217,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const held = [[540, 1], [745, 1], [1020, 1], [2170, -1], [2300, 1], [2690, -1], [3835, 1]].map(([m, sd]) => go(m, sd));
   check('what is drawn holds a car: the guard rails, the rock cuts, a hairpin\'s wall, a house', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${name(x)} ${x.wall ? x.past.toFixed(1) + ' m' : 'no wall'}`).join(', '));
   // (without def.pillars the same run goes through: how deep, metres)
-  const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6]]
+  const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
     .map(([what, m, sd, turn]) => ({ what, on: go(m, sd, turn), off: go(m, sd, turn, bare) }));
   check('the small things hold a car as drawn (def.pillars), without them it goes through', small.every(x => x.on.wall > 0 && x.on.post < 0.3 && x.off.post > 0.5), small.map(x => `${name(x.on)} ${x.what}: ${x.on.post.toFixed(1)} m in it, without ${x.off.post.toFixed(1)}`).join(', '));
   const all = []; for (let m = 0; m < 5000; m += 50) for (const sd of [-1, 1]) all.push(go(m, sd));
