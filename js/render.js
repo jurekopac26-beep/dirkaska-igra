@@ -5782,7 +5782,8 @@ const Render = (function () {
   }
   const movOne = (m) => { const p = renderer.properties.get(m).currentProgram; return !p || movSh.has(p.vertexShader); };
   const movs = (m) => Array.isArray(m) ? m.some(movOne) : movOne(m);
-  const stillOk = (s) => { const g = s.g; return s.m.geometry === g && g.attributes.position === s.a && s.a.version === s.v && (!g.index || g.index.version === s.iv) && s.m.parent === s.up && s.m.frustumCulled && atHome(s.m) && atHome(s.up) && !movs(s.m.material); };
+  // (whole: a geometry holding only some of g's triangles, the ones in the view, js/world-chamarel.js inView: in the same box)
+  const stillOk = (s) => { const g = s.g, q = s.m.geometry; return (q === g || q.whole === g) && g.attributes.position === s.a && s.a.version === s.v && (!g.index || g.index.version === s.iv) && s.m.parent === s.up && s.m.frustumCulled && atHome(s.m) && atHome(s.up) && !movs(s.m.material); };
   function stillView() {
     if (!world.still) return;
     for (const s of world.still) { const m = s.m; if (m.layers.mask === 1 && m.visible && !_vFr.intersectsBox(s.b) && stillOk(s)) { m.layers.mask = 0; stillHid.push(m); } }

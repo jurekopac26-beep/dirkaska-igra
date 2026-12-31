@@ -1141,6 +1141,7 @@
     if (def.bankina) out.robBankina = tmRobClean(root);
     out.robGrm = tmRobGrm(root);
     const nLod = tmFarLod(root, pk, out);   // (the far plants lighter)
+    if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
     out.stats = { plants: nPlants, farLod: nLod, farChunks: out.farChunks, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), steps: nSteps, cabins: nCab, brook: nBrook, stena: Math.round(nStena), side: nSide, town: nTown, mist: out.mist };   // (read by the tests)
     return out;
   }
@@ -1198,8 +1199,8 @@
   // world.seasonKey when it paints the season: when that turns to winter or from it, the materials are compiled again
   const TM_S = new WeakMap(), TM_LETNI = { configurable: true, enumerable: true, get() { return TM_S.get(this).get(); }, set(k) { TM_S.get(this).set(k); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const tmZima = (m, out) => {
-    if (!out.tmZima) { let key = out.seasonKey; const list = out.tmZima = [], z = () => key === 'winter' ? '1.0' : '0.0';
-      list.of = z; TM_S.set(out, { get: () => key, set: (k) => { const was = z(); key = k; if (z() !== was) for (const q of list) { q.defines.TM_ZIMA = z(); q.needsUpdate = true; } } }); Object.defineProperty(out, 'seasonKey', TM_LETNI); }
+    if (!out.tmZima) { let key = out.seasonKey; const old = Object.getOwnPropertyDescriptor(out, 'seasonKey'), list = out.tmZima = [], z = () => key === 'winter' ? '1.0' : '0.0';
+      list.of = z; TM_S.set(out, { get: () => key, set: (k) => { if (old && old.set) old.set.call(out, k); const was = z(); key = k; if (z() !== was) for (const q of list) { q.defines.TM_ZIMA = z(); q.needsUpdate = true; } } }); Object.defineProperty(out, 'seasonKey', TM_LETNI); }
     m.defines = Object.assign({}, m.defines, { TM_ZIMA: out.tmZima.of() }); out.tmZima.push(m); };
   // the valley's haze lets the forest through in places (g), as mist lying in it; uJas: 1 in clear weather, 0 where the fog ends under 175 m (tmDaljave)
   const tmJas = (sh, out, g) => { sh.uniforms.uJas = { get value() { const p = out.root.parent, f = p && p.fog; return f ? Math.max(0, Math.min(1, (f.far - 175) / 45)) : 1; } };
