@@ -270,7 +270,7 @@
     // the diamond with the number (the ring's place in the drive: the locations reached + 1, else the task)
     const far = dist > 60, pb = pr(cl.x, gy + (far ? 4.2 : 5.2), cl.z), pt = pr(cl.x, gy + (far ? 6.0 : 7.1), cl.z);
     const nr = num(V.lokacija) ? V.lokacija + 1 : num(V.naloga) ? V.naloga : '';
-    // (the simple drive's row »Krogi 0 / 32« on top, with its hint: a ring close by has its number up there, on a phone right over the row.
+    // (the simple drive's row »Krogi 0 / 19« on top, with its hint: a ring close by has its number up there, on a phone right over the row.
     // The metres and under them the diamond then stop below the row; mkBox: the two's box and the row's bottom, for the test)
     const rowB = g.Sola.preprosto && el.vN ? el.vN.parentNode.getBoundingClientRect().bottom - cv.getBoundingClientRect().top + 4 : -1e9;
     mkBox = null;
@@ -297,7 +297,7 @@
     made(race, ctx) { build(ctx); },
     begin(race, ctx) { if (!root) build(ctx); update(ctx, 0, true); },
     step(dt, P, ctx) { if (g.Sola.cur && g.Sola.cur.done) return; acc += dt; if (acc < 1 / 15) return; update(ctx, acc); acc = 0; },
-    end(ctx) { if (g.Sola.preprosto) update(ctx, 0, true); },   // (step() is over by now: the last ring in the row, »Krogi 32 / 32«)
+    end(ctx) { if (g.Sola.preprosto) update(ctx, 0, true); },   // (step() is over by now: the last ring in the row, »Krogi 19 / 19«)
     stop() { drop(); },
     world() { return { frame: mark }; },
     // (for the tests: draw now, whatever the time since the last; the map's base)

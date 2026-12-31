@@ -64,7 +64,7 @@ try {
   T.check('rings reached at ~25 km/h on the parking lot (at least 5), each lighting the next at once (never a step with no target)', R.lot >= 5 && R.switches >= 5 && R.noTarget === 0, R.lot + ' on the lot, ' + R.switches + ' rings in all, ' + R.noTarget + ' without a target, in ' + R.t + ' s; missed at ' + R.missed.join());
   T.check('no stop at a ring: the speed through the switch (no drop over 3 m/s; a race\'s grid start aside)', R.slow === 0, R.slowAt.length ? 'slowed at ' + JSON.stringify(R.slowAt) : R.bumps + ' bumps into the traffic at a ring; ' + JSON.stringify(R.speedAt.slice(0, 8)));
   T.check('one lit ring at a time; at most 4 arrows, never behind the car', R.multi === 0 && R.arrows <= 4 && R.arrows >= 1 && R.behind === 0, 'max ' + R.arrows + ' arrows');
-  T.check('one task all the way; no ring is ever lost: each lit one stays lit until it is driven through', R.tasks.join() === '1' && R.missed.length === 0 && R.switches >= 20, R.tasks.join() + ' · ' + R.final.tocke + ' pts, done ' + R.final.opravljene);
+  T.check('one task all the way; no ring is ever lost: each lit one stays lit until it is driven through', R.tasks.join() === '1' && R.missed.length === 0 && R.switches >= 19, R.tasks.join() + ' · ' + R.final.tocke + ' pts, done ' + R.final.opravljene);
   T.check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();

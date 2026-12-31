@@ -15,7 +15,7 @@
 
    SCORING (the mock-up shows only the drive's time, its missions and the posts knocked; here per task, of 100):
      the ring reached           50   (missed: driven 15 m past it, the guidance's rule → the task gives 0 and ends)
-     the time to the ring       30   full at the mock-up's time or less, falling evenly to 0 at twice it
+     the time to the ring       30   full at the reference time or less, falling evenly to 0 at twice it
      the posts                  20   less 5 for each post knocked during the task (0 at 4 or more)
    The 5 tasks: 500 at most. Before its ring is reached a running task shows 0 (of 100).
 
@@ -35,7 +35,7 @@
   const TXT = { ok: 'Krog: {0} s · stebrički: {1}', miss: 'Krog zgrešen' };
   const dec = (v) => (g.Lang && g.Lang.dec ? g.Lang.dec(v.toFixed(1)) : v.toFixed(1));
 
-  // the tasks: the ring (the mock-up's place), the mock-up's time, the instructions along the path (s: from where on, m)
+  // the tasks: the ring's place, the reference time, the instructions along the path (s: from where on, m)
   const TASKS = [
     { st: 1, id: 'p1', ime: 'Prvi krog', x: 12.8, z: 19, s1: 47.5, ref: 7.2,
       navodila: [{ s: 0, txt: 'Zapelji do svetlečega kroga.', ico: 'S' }] },
@@ -95,7 +95,7 @@
 
   const del = {
     id: 'naloge-parkirisce',
-    tasks: TASKS.map((t) => Object.assign({}, t)),   // (the tests: the rings' places and the mock-up's times)
+    tasks: TASKS.map((t) => Object.assign({}, t)),   // (the tests: the rings' places and the reference times)
     made(race, ctx) { if (!run[1]) publish(ctx); },
     stop() { for (const k of Object.keys(run)) delete run[k]; },
     en: {

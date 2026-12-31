@@ -1,5 +1,5 @@
 // Šola vožnje T10 · tekmeci na stezi (js/sola/tekmeci-steza.js), no browser: a real Core.Race on the hidden track 'sola' with the
-// school's options and the part's opts (3 rivals); the two tasks (šprint, dirka 500 m) started directly as vodenje (T6) will start
+// school's options and the part's opts (3 rivals); the two tasks (šprint, dirka 250 m) started directly as vodenje (T6) will start
 // them: the rivals stay parked before a task, start on the green, all three finish, brake, stop off the player's path and stay
 // still; the player (on the AI autopilot) gets a placing and points; a task again works; light colours, plain names.
 //   node tests/sola-tekmeci-steza.test.js
@@ -87,11 +87,11 @@ function runTask(id, label) {
 const a = runTask('sprint', 'šprint');
 const b = runTask('sprint', 'šprint again');
 check('the task again: the same distance, a similar time', Math.abs(a.t - b.t) < 0.4 * Math.min(a.t, b.t), a.t.toFixed(2) + ' / ' + b.t.toFixed(2) + ' s');   // (the player on the autopilot can be pushed off in a touch: a margin)
-const c = runTask('dirka500', 'dirka 500 m');
+const c = runTask('dirka500', 'dirka 250 m');
 check('the race: about 250 m', st.len > 235 && st.len < 260, st.len + ' m');
 D.stop();
 check('stop: the player free again', !P.locked);
-console.log(`measured: šprint ${a.t.toFixed(2)} s (${a.place}.), again ${b.t.toFixed(2)} s (${b.place}.), dirka 500 m ${c.t.toFixed(2)} s (${c.place}.)`);
+console.log(`measured: šprint ${a.t.toFixed(2)} s (${a.place}.), again ${b.t.toFixed(2)} s (${b.place}.), dirka 250 m ${c.t.toFixed(2)} s (${c.place}.)`);
 
 // Jezero and Toskana
 for (const id of ['jezero', 'toskana']) {
