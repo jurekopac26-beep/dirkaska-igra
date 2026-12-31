@@ -2377,7 +2377,7 @@ const Core = (function () {
   // a wheel knocked off (a kit vehicle, Car.wreck.wl bit k): like a flat tyre, a little worse (the hub on the road), through the same
   // per-wheel share and drag; any two gone still leave every vehicle >= 40 km/h on flat asphalt (fleet.test), so it limps to the pits
   const LOSTW = { tr: 0.55, c0: 2.0, c1: 0.03 };
-  const LOOSE = [0, 0, 1, 1, 0, 1, 0, 0, 0, 1];     // grass, gravel, makadam, the tall grass: where a car on slicks (model.loose) has only that share of its grip
+  const LOOSE = [0, 0, 1, 1, 0, 1, 1, 0, 0, 1];     // grass, gravel, makadam (and a puddle on it), the tall grass: where a car on slicks (model.loose) has only that share of its grip
   // rain: the grip left on a wet track (x every surface's grip: cornering and traction) and what is left of the brakes, WET_BRK (x every
   // surface's brakes in the dry: the brakes follow the grip, as on a real wet road). Less grip also means bigger, lazier slides (as on the
   // loose surfaces). Winter (Race.cold): tarmac x COLD.road, a gravel road packed with snow x COLD.snow, the grip and the brakes alike.
@@ -2819,7 +2819,7 @@ const Core = (function () {
     { lat: 0.58, tr: 0.85, c0: 1.0, c1: 0.05 },     // gravel / sand: whole car ~ -0.4 g of drive (drive about halved, A32/B8a), side grip 0.58
     { lat: 0.88, tr: 0.86, c0: 0.35, c1: 0.03 },    // paving (street circuits)
     { lat: 0.8, tr: 0.82, c0: 0.6, c1: 0.05 },      // makadam: side grip 0.8, tau_v +16 % (C11); drive and drag as the old slide model's (gora's pace unchanged)
-    { lat: 0.7, tr: 0.72, c0: 2.6, c1: 0.12 },      // a puddle (in the rain, on top of WET): the water drags at the wheel (one side in it: a tug towards it)
+    { lat: 0.8, tr: 0.82, c0: 0.6, c1: 0.05 },      // a puddle on it (in the rain): exactly the makadam, it does not hold the car back (the user's decision of 31. 12.); it only splashes (js/pljusk.js)
     { lat: 0.9, tr: 0.9, c0: 0.12, c1: 0.008 },     // cobbles (granite setts): a little less grip than asphalt, a little drag from the bumps
     { lat: 0.78, tr: 0.8, c0: 0.12, c1: 0.008 },    // cobbles in the rain (on top of WET)
     { lat: 0.6, tr: 0.78, c0: 2.4, c1: 0.24 },      // a roundabout's island of dense tall grass (def.rings isl 'tall'): grass that holds the car back harder (all four wheels in it at 50 km/h: ~0.6 g of drag, the verge's ~0.37 g), a little less grip
@@ -2870,10 +2870,10 @@ const Core = (function () {
     hillA: 1,          // moving off uphill (a track with the hills' pull, below 9 m/s, where a car creeping off may use 42 % of its drive grip, as in cs): the hill
                        //   is held on top of the drive the car has on the flat (of that up to this, m/s2), within the tyres' whole grip (without it a truck
                        //   on a wet climb of 11-18 % stood still or rolled back; the flat, downhill and a car already rolling as before)
-    brkLs: [0, 0, 1, 1, 0, 1, 1.75, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
-                       // grip (0.55 + 0.45 x tr): on the grass, the sand and in a puddle the drag came on top of brakes almost as good as on asphalt, and the
-                       // car stopped sooner than there; on the makadam (5) as short as there, now about a tenth longer; the puddle (6) lies on the makadam only: with its
-                       // water's drag as long as on the makadam beside it (0 = as cs: the hard ground; a trailer's brakes: its axles' whole grip on the makadam already)
+    brkLs: [0, 0, 1, 1, 0, 1, 1, 0, 0, 1],   // brakes: per surface (CSSURF), how far the tyres' share of them follows the surface's side grip instead of cs's softened drive
+                       // grip (0.55 + 0.45 x tr): on the grass and the sand the drag came on top of brakes almost as good as on asphalt, and the
+                       // car stopped sooner than there; on the makadam (5) as short as there, now about a tenth longer; the puddle (6) lies on the makadam only
+                       // and is the makadam to the car, 31. 12. (0 = as cs: the hard ground; a trailer's brakes: its axles' whole grip on the makadam already)
     lockX: 0.05,       // full lock: this much more front slip than the demand needs (rad)
     capK: 1.0,         // full lock asks for this share of the steady limit (cs's own: the same turn at full lock; the yaw follow below keeps the tail)
     lag: 1.6, lagD: 16, lagV: 0.3, lagO: 0.85, lagOl: 1.25, leadO: 0.06, leadT: 0.02, knW: 0.05, knT: 0.6, knA: 0.3, knM: 0.45, ksR: 0.35, ksB: 0.2, ksV: [1.5, 5],   // the player's turn asked for builds and unwinds by cs's own times (CSK.tIn, tOutK x tau_v, tRev, rateN/rateB), so the
