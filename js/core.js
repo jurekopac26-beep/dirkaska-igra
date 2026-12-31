@@ -5674,9 +5674,13 @@ const Core = (function () {
           else if (canFall) { const vo = -((c.vx - c.w * wz) * nx + (c.vz + c.w * wx) * nz); if (Fn.v <= 0 || vo > Fn.v || (vo > 1.5 && c.fenceT != null && rc.time - c.fenceT < 0.5)) { fenceBreak(Fn, FS, rc.time, kf, q.s, c, rx, rz, vo); pen = 0; } }   // (through it: for 0.5 s after it broke one, the car ploughs through the next ones it hits too)
           if (!(pen > 0) && trk.rock && !(q.k >= 0)) {   // the rock of a cut or a house's wall (Track.rock): the ground stops the car there, on either side (a corner up to 3 m in; def.unfenced's third number instead: a thin rail, a car behind it stays there)
             const sg = q.d > 0 ? 1 : -1, A = trk.rock[sg > 0 ? 1 : 0], f = q.s / trk.ds, i = Math.max(0, Math.min(trk.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
-            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)), th = trk.unf[2];
-              if (th && Math.abs(e) < th && !(c.q.k >= 0) && sg * c.q.d > a) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail: held on that side, not pulled through it)
-              else if (e > 0 && e < (th || 3)) { pen = e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+            if (a > 0 && b > 0) { const e = sg * q.d - (a + (b - a) * (f - i)), th = trk.unf[2], g = c.q.s / trk.ds, j = Math.max(0, Math.min(trk.N - 2, Math.floor(g))), a1 = A[j], b1 = A[j + 1];
+              const beh = th && !(c.q.k >= 0) && sg * c.q.d > (a1 > 0 && b1 > 0 ? a1 + (b1 - a1) * (g - j) : a);
+              if (beh && Math.abs(e) < th) { if (e < 0) { pen = -e; nx = q.nx * sg; nz = q.nz * sg; } }   // (the car's middle behind the thin rail, measured where the middle is: the line opens outwards at its ends; held on that side, not pulled through it)
+              // (its middle in front of it: a corner up to 3 m in, as at a rock: where the line closes in on a fast car a corner is past the thin line in one step; out of it by at most half the line's width at a time, no jump)
+              // (a slow car inside a hairpin, its middle nearest to the other leg: this leg's line lets go of it, or the two hold it between them for good)
+              else if (th && Math.abs(c.q.s - q.s) > 10 && Math.abs(c.q.s - q.s) < trk.len - 10 && Math.hypot(c.vx, c.vz) < 8) { }
+              else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }
           }
         }
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
