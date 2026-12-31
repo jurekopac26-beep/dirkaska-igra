@@ -846,6 +846,8 @@
     'Datoteka je v Prenosih: {0} ({1})': 'The file is in Downloads: {0} ({1})', 'Datoteke ni bilo mogoče narediti.': 'The file could not be made.',
     'Ta dogodek je še zaklenjen.': 'This event is still locked.', 'V dolino': 'To the valley',
     // Kariera Atlas: TOVORNI DEPO in LETALIŠČE (js/kariera-mesta-ui.js, #1573; na zemljevidu kapsuli TRUCK DEPOT in AIRFIELD)
+    // the sheets of the other places (js/menu.js kkKraj, 30. 12.)
+    'V pripravi': 'In development', '{0} dirk · {1} prog': '{0} races · {1} tracks', '{0} dogodkov · {1} prog': '{0} events · {1} tracks', 'avto tega razreda': 'a car of this class', 'tovornjak iz depoja': 'the depot\'s truck', 'Pelji skozi obroče do cilja.': 'Drive through the rings to the finish.', 'odpre CIRCUIT in OPEN ROADS': 'opens CIRCUIT and OPEN ROADS',
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
     'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',

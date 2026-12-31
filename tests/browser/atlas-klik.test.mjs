@@ -27,22 +27,25 @@ try {
   const menuClick = (sel) => page.evaluate((q) => document.getElementById('menu-host').shadowRoot.querySelector(q).click(), sel);
   const toMap = async () => { await page.click('[data-act="career"] >> visible=true'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800); };
   // SCHOOL (17. 12.): its list (12 tasks, 4 stages, a START each); CIRCUIT before its stage 1 locked (3 tasks missing, TO SCHOOL)
-  const lst = () => page.evaluate(() => { const l = MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-list'); return l ? { cls: l.className, rows: l.querySelectorAll('[data-sola]').length,
-    st: l.querySelectorAll('li.st').length, off: l.querySelectorAll('li.off').length, cta: !!l.querySelector('[data-solaopen]'), sub: (l.querySelector('header small') || {}).textContent } : null; });
+  const lst = () => page.evaluate(() => { const l = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog.kraj'); return l ? { en: (l.querySelector('.kv-en') || {}).textContent,
+    rows: l.querySelectorAll('.kv-list .kv-card').length, sub: (l.querySelector('.kv-est') || {}).textContent.trim(), go: ((l.querySelector('.kv-list [data-act="kkgo:sola"]') || {}).textContent || '').trim(), img: /school-3d/.test((l.querySelector('.kv-3d') || {}).src || '') } : null; });
+  const toMap2 = async () => { await menuClick('.sheet.krog [data-act="kkatlas"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(500); };
   const shot = process.env.POSNETKI;
   await still(toMap);
   T.check('the career map open', (await st()).atlas);
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);   // (SCHOOL off the phone's first view: its capsule clicked as a tap would)
   const sc = await lst();
-  T.check('SCHOOL tapped: its list, one task (the drive through the rings) in one stage, ★ 0/1', sc && /atl-sola/.test(sc.cls) && sc.rows === 1 && sc.st === 1 && sc.sub === '★ 0/1', JSON.stringify(sc));
+  T.check('SCHOOL tapped: the same sheet as CIRCUIT, one card (the drive through the rings), ★ 0/1', sc && sc.en === 'SCHOOL' && sc.img && sc.rows === 1 && /0\/1$/.test(sc.sub) && /START/.test(sc.go), JSON.stringify(sc));
   if (shot) await page.screenshot({ path: shot + '/sola-390.png' });
+  await toMap2();
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="circuit"]').click()); await page.waitForTimeout(500);
   const zk = await page.evaluate(() => { const r = document.getElementById('menu-host').shadowRoot, s = r.querySelector('.sheet.krog'); if (!s) return null; const L = [...s.querySelectorAll('.kk-list .kk-card')];
     return { ban: ((s.querySelector('.kk-ban') || {}).textContent || ''), cards: L.length, locked: L.filter(c => c.classList.contains('zaklenjen') && c.querySelector('.kk-lkb')).length, starts: s.querySelectorAll('.kk-go:not([aria-disabled="true"])').length, old: !!(MenuAtlas.root() && MenuAtlas.root().querySelector('.atl-zaprt')) }; });
   T.check('CIRCUIT before SCHOOL stage 1: its sheet, every card locked, the banner with TO SCHOOL; no old panel', zk && zk.cards > 0 && zk.locked === zk.cards && !zk.starts && /Opens after SCHOOL stage 1/.test(zk.ban) && /TO SCHOOL/.test(zk.ban) && !zk.old, JSON.stringify(zk));
   if (shot) await page.screenshot({ path: shot + '/krog-zaklenjen-390.png' });
   await menuClick('.kk-ban [data-act="kksola"]'); await page.waitForTimeout(600);
-  T.check('TO SCHOOL: the sheet gone, the SCHOOL list', !(await st()).sheet && /atl-sola/.test(((await lst()) || {}).cls || ''));
+  T.check('TO SCHOOL: the SCHOOL sheet', ((await lst()) || {}).en === 'SCHOOL', JSON.stringify(await lst()));
+  await toMap2();
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="openroads"]').click()); await page.waitForTimeout(500);
   { const s = await st(), b = await page.evaluate(() => ((document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog .kk-ban') || {}).textContent || ''));
     T.check('OPEN ROADS before stage 2: its sheet locked, "stages 1 and 2"', s.sheet === 'cesta' && /stages 1 and 2/.test(b), JSON.stringify(s) + b); }
@@ -54,7 +57,7 @@ try {
   T.check('the 12 tasks: none done yet; without any one of them 11 of 12 (1-3 keep CIRCUIT closed, 1-6 OPEN ROADS)', n12.n === 12 && n12.max === 12 && n12.names === 12 && n12.done === 0 && n12.all === 12 && !n12.bad.length, JSON.stringify(n12));
   // the list's START: the drive on the parking lot; its end (the way itself: sola-vozila.test.mjs) records all 12 in the career
   const sola = () => page.evaluate(() => JSON.parse(localStorage.getItem('tdgp-career')).pot.sola || []);
-  await page.evaluate(() => MenuAtlas.root().querySelector('[data-sola="0"]').click());
+  await menuClick('.sheet.krog [data-act="kkgo:sola"]');
   await page.waitForFunction(() => window.Sola && Sola.cur && Sola.cur.race && window.__game.race === Sola.cur.race, null, { timeout: 120000 });
   await page.waitForFunction(() => { const g = window.__game; if (g.phase !== 'racing') g.sim(0.5, false, 0, 0, 0); return g.phase === 'racing'; }, null, { timeout: 60000 });
   const before = await sola();
@@ -65,25 +68,27 @@ try {
   await page.reload(); await ready();
   await still(toMap);
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
-  const sp = await lst(), again = await page.evaluate(() => MenuAtlas.root().querySelector('[data-sola="0"]').textContent);
-  T.check('SCHOOL after the drive: its task done, ★ 1/1, AGAIN', sp && sp.sub === '★ 1/1' && again === 'AGAIN', JSON.stringify(sp) + again);
+  const sp = await lst();
+  T.check('SCHOOL after the drive: its task done, ★ 1/1, AGAIN', sp && /1\/1$/.test(sp.sub) && /AGAIN/.test(sp.go), JSON.stringify(sp));
   // stages 1 and 2 driven (the least a task needs, 50 %, in the last three): both open
   await page.evaluate(() => { MenuAtlas.close(true); const c = JSON.parse(localStorage.getItem('tdgp-career')); c.pot.sola = [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50]; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await page.reload(); await ready();
   await still(toMap);
+  const kz = await page.evaluate(() => ['openroads', 'circuit'].map(c => MenuAtlas.root().querySelector('[data-cap="' + c + '"] small').textContent));
+  T.check('the map counts OPEN ROADS and CIRCUIT as their own sheets (K1641): ★ 0/187, ★ 0/126', kz[0] === '★ 0/187' && kz[1] === '★ 0/126', JSON.stringify(kz));
   await page.click('[data-cap="openroads"]'); await page.waitForTimeout(500);
   const or = await st();
-  T.check('OPEN ROADS tapped: its sheet, the map closed, 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 6, JSON.stringify(or));
-  // v25 (17. 12., the mock-up »Kariera open roads«): upright the hut, OPEN ROADS, ★ 0/70 (a cup 10, World 20), six tall gold cards, World last
+  T.check('OPEN ROADS tapped: its sheet, the map closed, 45 cards (6 cups, a race or a time trial a road), 6 cups · 39 tracks · 78 races', or.sheet === 'cesta' && !or.atlas && /OPEN ROADS/.test(or.h) && or.sub === '6 cups · 39 tracks · 78 races' && or.cards === 45, JSON.stringify(or));
+  // v25 (17. 12., the mock-up »Kariera open roads«): upright the hut, OPEN ROADS, ★ 0/187 (a cup 10, World 20, a road 3), the cups' tall gold cards among the roads', World last
   { const v = await page.evaluate(() => { const s = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog.cesta.v25'); if (!s) return null; const L = [...s.querySelectorAll('.kv-list .kv-card')];
       return { vis: getComputedStyle(s.querySelector('.kv')).display, hero: /openroads-3d/.test((s.querySelector('.kv-3d') || {}).src || ''), en: (s.querySelector('.kv-en') || {}).textContent, st: (s.querySelector('.kv-est') || {}).textContent,
         cards: L.length, cups: L.filter(c => c.classList.contains('cup')).length, last: (L[L.length - 1] || { dataset: {} }).dataset.id, go: s.querySelectorAll('.kv-list button.kv-go').length, wl: !!s.querySelector('.kv-card.world.lkd .kv-go.need') }; });
-    T.check('OPEN ROADS v25: the hut, ★ 0/70, 6 tall gold cards (5 START), World last and locked (0/5)', v && v.vis === 'block' && v.hero && v.en === 'OPEN ROADS' && /0\/70/.test(v.st) && v.cards === 6 && v.cups === 6 && v.last === 'o-world' && v.go === 5 && v.wl, JSON.stringify(v)); }
+    T.check('OPEN ROADS v25: the hut, ★ 0/187, 45 cards, 6 gold (5 START), World last and locked (0/5)', v && v.vis === 'block' && v.hero && v.en === 'OPEN ROADS' && /0\/187/.test(v.st) && v.cards === 45 && v.cups === 6 && v.last === 'o-world' && v.go === 5 && v.wl, JSON.stringify(v)); }
   await menuClick('[data-act="kkev:o-europe"]'); await page.waitForTimeout(300);
   const cup = await st();
   T.check('a cup opened: its name', /Europe Cup/.test(cup.h), JSON.stringify(cup));
   await menuClick('.kk-back'); await page.waitForTimeout(300);
-  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 6);
+  T.check('the cup\'s ‹: the OPEN ROADS list', (await st()).cards === 45);
   await menuClick('[data-act="kkatlas"]'); await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 }); await page.waitForTimeout(800);
   T.check('OPEN ROADS\' ‹: the map again', (await st()).atlas);
   await page.click('[data-cap="circuit"]'); await page.waitForTimeout(500);

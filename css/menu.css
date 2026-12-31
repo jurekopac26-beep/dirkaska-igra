@@ -1532,16 +1532,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-list header b { font: 900 italic 18px/1 var(--f-ui); }
 .atl-list header small { flex: 1; font: 700 12px/1 var(--f-ui); color: #c9d4e6; }
 .atl-x { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; font: 700 20px/1 var(--f-ui); }
-.atl-list ol { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
-.atl-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, .06); }
-.atl-list li > div { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.atl-list li b { font: 800 14px/1.1 var(--f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.atl-sola li b { white-space: normal; }   /* (a long task's name in two lines, not cut) */
-.atl-list li small { font: 700 11px/1 var(--f-ui); color: #c9d4e6; }
-.atl-list li.off { opacity: .6; }
-.atl-list li em svg { width: 18px; height: 18px; }
-.atl-list .go { min-width: 0; height: 36px; padding: 0 14px; font-size: 14px; }
-.atl-list p { margin: 0; padding: 4px 14px 16px; font: 700 13px/1.3 var(--f-ui); color: #c9d4e6; }
 /* CIRCUIT (menu.js krogSheet; maketa P862 v19l) */
 .sheet.krog h2 { display: flex; align-items: center; gap: 8px; }
 .kk-back { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); color: var(--text); font: 900 22px/1 var(--f-ui); cursor: pointer; }
@@ -1677,6 +1667,15 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .sheet.krog.car .kk-list { display: none; }
   .sheet.krog.car .kp-prog { display: flex; flex-direction: row; justify-content: center; align-items: baseline; gap: 12px; margin: 2px 0 0; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
   .sheet.krog.car .kp-prog .bar { display: none; }
+  /* (K1641: the name in a row of its own, whole words; beside the flags and the prize it was broken inside a word: Aguascal-ientes) */
+  .kk-cs .kk-nm { flex-wrap: wrap; row-gap: 3px; }
+  .kk-cs .kk-nm b { flex: 1 0 calc(100% - 54px); max-width: 100%; overflow-wrap: break-word; }
+  .kk-cs .kk-tt { white-space: nowrap; padding: 3px 6px; font-size: 11px; }
+  .kk-cs .kk-sh { height: 28px; }   /* (the card no taller than before: the counter below it stays free) */
+  .kk-cs .zaklenjen .kk-nm { padding-right: 0; }
+  .kk-cs .zaklenjen .kk-nm b { padding-right: 30px; }
+  .kk-cs .kk-pl .kk-plp { height: 62px; }
+  .kk-cs .kk-open .kk-alt { height: 20px; }
   .kk-cs .kk-ch { flex-wrap: wrap; }
   .kk-cs .kk-ch .chip.wx { display: flex; flex-wrap: wrap; max-width: 100%; }
   .sheet.krog.car .row { position: absolute; right: max(16px, env(safe-area-inset-right)); top: 8px; margin: 0; }
@@ -1794,6 +1793,19 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .k-ccard .kcc-cars img, .kv-card.n1 .kv-car { flex: none; width: 72px; max-width: none; height: 40px; max-height: none; object-fit: contain; }
 .k-ccard .kcc-cars img + img { margin-left: -18px; }
 .kv-card.n1 .kv-car { top: 84px; }
+/* the map's other places (30. 12., the user: the same sheet as CIRCUIT): the cards of their own (SCHOOL, AIRFIELD) and a place without events yet */
+.kv-card.n1.pl .kv-art { width: auto; left: 0; background: linear-gradient(160deg, #5f9ed6, #2b5f97 60%, #1c3d66); }
+.kv-pl { position: absolute; z-index: 1; left: 0; right: 0; top: 34px; bottom: 128px; display: grid; place-items: center; pointer-events: none; }
+.kv-pl img { width: 78%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
+.sheet.krog.kraj .kv-card.n1.cup .kv-nm.dolg { font-size: 27px; }
+.kv-kar0 { flex: 1; }
+.sheet.krog .kv-dev { margin: 0; padding: 26px 16px; text-align: center; font: 800 italic 20px/1.3 var(--f-ui); color: #c9d4e6; }
+.sheet.krog.v25 > .kv-dev { display: none; }
+.kk-pl .kk-plp { display: block; height: 96px; text-align: center; }
+.kk-pl .kk-plp img { height: 100%; max-width: 100%; object-fit: contain; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet.krog.v25 > .kv-dev { display: block; margin: auto auto 12px; padding: 14px 26px; border-radius: 14px; background: rgba(11, 22, 38, .82); }
+}
 /* the player's cars picker */
 .sheet.kav { max-width: 420px; }
 .sheet.kav .kav-n { margin: 0 0 10px; color: #c9d3e6; font-size: 14px; }

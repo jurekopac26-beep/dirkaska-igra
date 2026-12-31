@@ -127,8 +127,22 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
     && O.pokali.every(c => c.tracks.every((t, j) => byId.get(t).open || c.krogi[j] === (c.id === 'o-world' ? 1 : K.pokalKrogi(len(t), 2)))),
     O.pokali.map(c => c.id + ':' + c.krogi.join(',')).join(' '));
   const v = K.view({ on: true, pot: K.novaPot() }, P, []).cesta;
-  check('OPEN ROADS view: 6 cups, World locked, the rest open, a START each', v && v.kat === 'open' && v.pokali === 6 && v.proge === 39 && v.dirk === 78 && v.dogodki.find(e => e.id === 'o-world').stanje === 'zaklenjen'
-    && v.dogodki.filter(e => e.id !== 'o-world').every(e => e.stanje === 'odprt' && e.gumb.tip === 'start'));
+  check('OPEN ROADS view: 6 cups, World locked, the rest open, a START each', v && v.kat === 'open' && v.pokali === 6 && v.proge === 39 && v.dirk === 78 && v.zvezdice.max === 187 && v.dogodki.find(e => e.id === 'o-world').stanje === 'zaklenjen'
+    && v.dogodki.filter(e => e.zv && e.id !== 'o-world').every(e => e.stanje === 'odprt' && e.gumb.tip === 'start'), JSON.stringify(v.zvezdice));
+  // the single races and time trials (30. 12.): a card a road, as CIRCUIT's
+  const kc = O.kartice, vk = (pokali) => { const pot = K.novaPot(); Object.assign(pot.pokali, pokali); return K.view({ on: true, pot }, P, []).cesta; }, kv = v.dogodki.filter(e => !e.zv);
+  check('OPEN ROADS cards: one a road (39), a race or a time trial, their own ids, no pits, an open road one run', kc.length === 39 && new Set(kc.map(k => k.tracks[0])).size === 39
+    && kc.every(k => k.id === (K.CESTA_TT.includes(k.tracks[0]) ? 'o-cas-' : 'o-dirka-') + k.tracks[0] && k.krog && k.kat === 'open' && !k.boks[0] && (!byId.get(k.tracks[0]).open || k.krogi[0] === 1))
+    && new Set(P.krog.vse.concat(O.vse).map(e => e.id)).size === P.krog.vse.length + O.vse.length);
+  check('OPEN ROADS cards: a road raced alone only (Katu-Jaryk) a time trial; every race against 21, a time trial alone', K.CESTA_TT.includes('katu') && K.CESTA_PROGE.filter(id => byId.get(id).ttSam).every(id => K.CESTA_TT.includes(id))
+    && K.CESTA_TT.every(id => K.CESTA_PROGE.includes(id)) && kc.every(k => k.n === (k.vrsta === 'tt' ? 0 : 21)));
+  { const pr = O.red.map(id => O.vse.find(e => e.id === id)).filter(e => !e.zv).map(e => e.prag), five = O.pokali.filter(c => c.id !== 'o-world').reduce((a, c) => a + c.zv[0], 0);
+    check('OPEN ROADS cards: the thresholds rising in the list\'s order, each reachable with the cards before it; World last', pr.join() === K.CESTA_PRAGOVI.join() && pr.every((p, i) => (!i || p >= pr[i - 1]) && p <= five + 3 * i)
+      && O.red[O.red.length - 1] === 'o-world' && O.red.length === 45, pr.join()); }
+  check('OPEN ROADS cards: new, all locked (»potrebuješ 5 ★«); a cup won (10 ★) opens those to 10 ★; a card won: ★ 3, AGAIN', kv.length === 39 && kv.every(k => k.stanje === 'zaklenjen')
+    && vk({ 'o-europe': 1 }).dogodki.filter(e => !e.zv).every(e => (e.stanje !== 'zaklenjen') === (e.prag <= 10)) && vk({ 'o-europe': 1, [kv[0].id]: 1 }).zvezdice.done === 13, JSON.stringify(vk({ 'o-europe': 1, [kv[0].id]: 1 }).zvezdice));
+  { const old = { v: 2, on: true, money: 5, pot: Object.assign(K.novaPot(), { pokali: { 'e2-dirka-hakone': 2, 'e3-kronometer-izoard': 1, 'o-asia': 1 } }) }, m = K.migrate(JSON.parse(JSON.stringify(old)));
+    check('an older save: the places on OPEN ROADS\' tracks to the cards, the cups\' stay', m.pot.pokali['o-dirka-hakone'] === 2 && m.pot.pokali['o-cas-izoard'] === 1 && m.pot.pokali['o-asia'] === 1 && m.pot.pokali['e2-dirka-hakone'] === 2 && m.money === 5, JSON.stringify(m.pot.pokali)); }
   check('OPEN ROADS: the rivals\' pace by the cup', K.krogAI('o-asia', 1) < K.krogAI('o-europe', 1) && K.krogAI('o-world', 1) === 2);
 }
 
