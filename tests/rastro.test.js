@@ -190,6 +190,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3100, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[60, 1], [900, -1], [1525, 1], [1525, -1], [1536, 1], [1536, -1], [2300, 1], [2500, -1], [2740, -1], [3950, 1]].flatMap(([m, sd]) => [[0.35, 18], [0.8, 35], [1.3, 45]].map(([a, v]) => go(m, sd, a, v)));
   check('what is drawn holds a car, also a fast one square into it: the concrete wall, both parapets of the bridge, the guard rails', held.every(x => x.past < 1) && held.filter(x => x.wall > 0).length > 20, `${held.filter(x => x.wall > 0).length} of ${held.length} hit it, at most ${Math.max(...held.map(x => x.past)).toFixed(1)} m past the line`);
+  // (a car whose nose straddles the wall's tip in a hairpin: with a thin rail, def.unfenced's third number, its middle slid over the line and it was let out behind the wall)
+  const tip = []; for (let m = 200; m < 2560; m += 10) for (const sd of [-1, 1]) tip.push(go(m, sd, 1.55, 25)); const over = tip.filter(x => x.past >= 1);
+  check('no car gets through the concrete wall in the hairpins, square into it', !over.length, over.length ? over.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m`).join(', ') : `${tip.length} runs, at most ${Math.max(...tip.map(x => x.past)).toFixed(1)} m past the line`);
   const all = []; for (let m = 0; m < 4200; m += 25) for (const sd of [-1, 1]) all.push(go(m, sd, 0.6, 28));
   check('no car goes over an edge anywhere along the road (that is Killarney\'s alone)', all.concat(free, held).every(x => !x.fell), `${all.length} runs`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/rastro-ovire.mjs'), '--check'], { encoding: 'utf8' });
