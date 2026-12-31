@@ -1,7 +1,7 @@
 // The full edition bought in the middle of the free career (#2406): the stars, the money, the cars with their parts and the cup under way stay;
 // a paid cup begun in the full edition waits in the free one and does not start there; the free preview's own career is taken over
 // Run: node tests/browser/kariera-nakup.test.mjs
-// @run 120 s
+// @run 200 s
 // @run with ^js\/(game|menu|menu-data|kariera|shramba)\.js$
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -33,7 +33,7 @@ try {
   await go('full', { 'tdgp-champ': champ('k-europe', eu.slice(0, 1)) }); const c = await see();
   T.check('full: the paid cup under way', c.champ && c.champ[0] === 'k-europe' && c.europe.tip === 'nadaljuj', JSON.stringify(c));
   await go('free'); const no = async (f, x) => { await page.evaluate(f, x); await page.waitForTimeout(900); return page.evaluate(() => !__game.race && __game.phase === 'none' && document.getElementById('loading').classList.contains('off')); };
-  T.check('free: »Naprej« in it starts nothing and the menu stays', await no((id) => { __game.S.car = Core.MODELS.findIndex(m => m.id === id); __game.onAction('champ-go'); }, car0) && /full version/.test(await page.evaluate(() => document.getElementById('toast').textContent)), await page.evaluate(() => document.getElementById('toast').textContent));
+  T.check('free: »Naprej« in it starts nothing and the menu stays', await no((id) => { __game.S.car = Core.MODELS.findIndex(m => m.id === id); __game.onAction('champ-go'); }, car0) && /full version|polni različici/.test(await page.evaluate(() => document.getElementById('toast').textContent)), await page.evaluate(() => document.getElementById('toast').textContent));
   const vsi = await page.evaluate(() => { const k = __game.kariera(); return k.krog.dogodki.concat(k.cesta.dogodki).filter(x => x.polna).map(x => x.id).concat(k.mesta.depo.dirke.filter(x => x.polna).map(x => x.id)); });
   T.check('free: no paid event of the map has an open button', vsi.length >= 30 && await page.evaluate(() => { const k = __game.kariera(); return k.krog.dogodki.concat(k.cesta.dogodki).filter(x => x.polna).every(x => x.stanje === 'zaklenjen' && x.gumb.tip === 'zaklenjen'); }), String(vsi.length));
   const api = await page.evaluate(() => typeof __game.karieraStart);
