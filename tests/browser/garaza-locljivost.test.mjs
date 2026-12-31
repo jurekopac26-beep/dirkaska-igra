@@ -110,6 +110,14 @@ try {
     for (; n < 600; n++) { for (let i = 0; i < 20; i++) await null; const f = F.k; G.frame(Math.max(1 / 60, base * A.k * A.k)); if (f > 0 || F.k > 0) { fade++; if (A.k < 1) dim++; if (ks[ks.length - 1] !== A.k) ks.push(A.k); } if (n > 30 && G.calm && !G.swapping) break; }
     return { n, fade, dim, ks, k: A.k, w: gl.width, w1 }; }, 0.035);
   T.check('another car on a slow one: its fade kept, the canvas smaller in it, the full one after it', swap.fade > 3 && swap.dim > 3 && swap.k === 1 && swap.w === w0, JSON.stringify(swap));
+  // (the neighbour half built beforehand when it is tapped and the clock stands: finished at once, as everything then is (js/garage3d.js, aheadGo); the swap used to wait for steps that never came)
+  await calm();
+  const half = await page.evaluate(async () => { const G = Garage3D, o = G.ahead; let want = null; __garage.hold = false; G.ahead = (w) => { want = w; o(w); }; document.getElementById('g-next').click();
+    for (let t = performance.now(), n = 0; performance.now() - t < 120000 && (n < 3 || G.swapping || G.busy); n++) { G.frame(0.016); await new Promise(r => setTimeout(r, 0)); }
+    G.ahead = o; await new Promise(r => setTimeout(r, 400)); o([]); G.frame(0.016); o(want); G.frame(0.016); const L = G.aheadState, on = L.job && !L.ready.length; __garage.hold = true;
+    document.getElementById('g-next').click(); let n = 0; for (; n < 600; n++) { for (let i = 0; i < 20; i++) await null; G.frame(0.016); if (n > 30 && G.calm && !G.swapping) break; }
+    return { want: want && want.length, on, n, hit: G.aheadState.hit - L.hit, swapping: G.swapping }; });
+  T.check('a car half built beforehand, tapped with the clock held: it comes at once', half.on && half.n < 600 && half.hit === 1 && !half.swapping, JSON.stringify(half));
   await still();
   const vain = await run(160, 0.04, true);
   T.check('at the floor and no faster: left at the full one for good', vain.ks.includes(0.75) && vain.off && vain.k === 1 && vain.w === w0, JSON.stringify(vain));
