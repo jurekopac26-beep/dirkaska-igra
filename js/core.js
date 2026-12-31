@@ -5557,7 +5557,7 @@ const Core = (function () {
     const dS = dtC > 0 ? dtC : dt || 1 / 120, zM = c.phys === 'nova' && c.corners.length === 4 && krOn(c) && !zNe; let Z = zM && _zP.get(c) || null, zj = 0;   // (Trki M5: the running push of its crushing metal; one put elsewhere in the meantime has none)
     if (Z) { if (c.fall || Math.abs(c.x - Z.px) + Math.abs(c.z - Z.pz) > 1 + 1.5 * (Math.abs(c.vx) + Math.abs(c.vz)) * dS) { _zP.delete(c); Z = null; } else if (c.air || c.rl) { zDaj(c, Z, 1); _zP.delete(c); Z = null; } else zKor(c, Z, dS); }   // (in the air or over on its roof: the rest of it at once)
     let zS = zM && _zS.get(c) || null; if (zS) { const a = zS.a; zS.a = zS.b; zS.b = a; a[0] = a[1] = a[2] = a[3] = 0; if (!Z && !(zS.a[0] + zS.a[1] + zS.a[2] + zS.a[3] > 0)) { _zS.delete(c); zS = null; } }
-    let ven = 1e9;   // (the most a contact may move the car in one step, Track.rockO)
+    let ven = 1e9;   // (the most a wall may move the car in one step, Track.rockO; a post or a trunk, rnd: no limit)
     const touch = (wx, wz, pen, nx, nz, k, rnd, T) => {   // a contact at the car's offset (wx, wz) (corner k, or the nearest corner), pen deep along the wall's normal (nx, nz): out of it, the impulse; rnd: a round thing met along the car's side, not at a corner (wallR)
       if (zM && !rnd) {   // (Trki M5: the corner being crushed goes in as far as its metal gives way; a crushed one touches only past the metal it has lost)
         let x = nx, z = nz, p = pen; if (T) { x = T[7]; z = T[8]; p = T[9]; }   // (its depth along the line's own normal: a slow corner on a steep line is let out sideways, celo.js)
@@ -5566,12 +5566,12 @@ const Core = (function () {
           const B = zDov(c, Z, zS, k, T[13], T[14], dS); if (T[15] - B < p - A) { nx = T[10]; nz = T[11]; pen = T[12]; x = T[13]; z = T[14]; p = T[15]; A = B; } }
         const r = zRun(Z, k, x, z), e = p - A;
         if (r || A > 0) { if (!zS) zS = zMem(c); zS.x[k] = x; zS.z[k] = z; zS.b[k] = Math.min(p, A); }
-        if (r) { const u = Math.min(ven, Math.max(0, e)); c.x += x * u; c.z += z * u; zPis(c, Z, k, x, z, Math.min(p, Z.o + Z.d + 0.05), ch, sh); c.wallX = c.x + wx + x * (p - u); c.wallZ = c.z + wz + z * (p - u); if (_kN > 0) kWl(c, x, z); if (OGDRS) OGDRS.stik(c); return; }
+        if (r) { const u = rnd ? Math.max(0, e) : Math.min(ven, Math.max(0, e)); c.x += x * u; c.z += z * u; zPis(c, Z, k, x, z, Math.min(p, Z.o + Z.d + 0.05), ch, sh); c.wallX = c.x + wx + x * (p - u); c.wallZ = c.z + wz + z * (p - u); if (_kN > 0) kWl(c, x, z); if (OGDRS) OGDRS.stik(c); return; }
         if (A > 0) { if (e <= 0) return; pen = p === pen ? e : pen * e / p; wx += x * A; wz += z * A; }
       }
       if (!rnd && !krOn(c)) tch |= 1 << k; c.wallX = c.x + wx; c.wallZ = c.z + wz;
       // positional correction
-      if (pen > ven) pen = ven;
+      if (!rnd && pen > ven) pen = ven;
       c.x += nx * pen; c.z += nz * pen; if (_kN > 0) kWl(c, nx, nz);
       // corner velocity
       let vcx = c.vx - c.w * wz, vcz = c.vz + c.w * wx, vn = vcx * nx + vcz * nz;
@@ -5685,7 +5685,6 @@ const Core = (function () {
       }
       touch(wx, wz, pen, nx, nz, k);
     }
-    ven = 1e9;
     // a tall island's middle (def.rings isl 'tall': R.mid across, the stone in its ring of tyres, narrower than a car is long): the car's body as its circles along it
     // (as carCollide's), not only its corners, so that it cannot slide over it sideways
     // (trk._round: those and def.pillars, the fixed round posts)
