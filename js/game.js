@@ -38,7 +38,7 @@
   /* ---------------- the hidden tracks: in no list of the game, driven only by a link (?proga=<id>, the tests) ----------------
      The test tracks (def.test: Jezero, Toskana) and the ones awaiting a choice (def.pending):
      MENU.stanje, js/menu-data.js; the frozen tracks that are kept count as real ones. The championships go by the flags (champHid) */
-  function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending) || !!d && !!d.hidden; }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
+  function nuTrack(d) { return !!d && !!(window.MENU && MENU.stanje ? MENU.stanje(d) : d.test || d.pending) || !!d && (!!d.hidden || !!(window.MENU && MENU.vRazlicici && !MENU.vRazlicici(d))); }   // (hidden: Šola vožnje's drive, js/sola.js, in Core.TRACKS only while driven)
   // a new player's track, named (FIRST), so a track made longer or shorter does not change it. Only if it is hidden or gone: the first real
   // track of the menu's list in the game's own mode, Circuit race (DEF.mode; the real ones from the shortest to the longest: MENU.lens,
   // tools/menu-lens.js; equal lengths by id): a rally stage, a time trial only, is not in that list
@@ -196,9 +196,11 @@
   let career = null;
   // the save's key: the real career, or the TEST one (18. 12., the user: the capsule »Kariera · 0 % · nadaljuj« at 0 % opens a test career
   // ~30 %, careerTest; a page reload or »Nova kariera« brings the real one back, never touched)
-  let careerKey = 'tdgp-career';
+  // (the free edition's career and championship are its own, MENU.razlicica: neither edition touches the other's)
+  const FREE = !!(window.MENU && MENU.razlicica && MENU.razlicica() === 'free'), CK = FREE ? 'tdgp-career-free' : 'tdgp-career';
+  let careerKey = CK;
   // (the championship and its titles are kept apart too: champKey, champRecord; the garage in the page asks which career is open: js/garage.js)
-  const careerIsTest = () => careerKey !== 'tdgp-career';
+  const careerIsTest = () => careerKey !== CK;
   window.__careerKey = () => careerKey;
   // (read again when the garage in the page is closed: it keeps its buys in the career, js/garage.js toCareer)
   function careerLoad() {
@@ -226,19 +228,19 @@
   }
   careerLoad();
   const careerNew = () => Object.assign(Kariera.novo({ on: true, money: Core.CAREER.start, cars: [Core.CAREER.car0], upg: { [Core.CAREER.car0]: upgNorm(null) }, earned: 0, races: 0, wins: 0 }), { v: 1 });   // (with the path, career.pot; v 1 on disk: careerLoad)
-  function careerSave() { if (careerKey === 'tdgp-career') Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
+  function careerSave() { if (careerKey === CK) Shramba.keep(careerKey, JSON.stringify(career)); else try { localStorage.setItem(careerKey, JSON.stringify(career)); } catch (_) { /* private mode: the test career lives only in this page */ } }
   // the TEST career: SCHOOL stages 1 and 2 done (CIRCUIT and OPEN ROADS open), the first 40 % of each one's events with a place (~30 % of the stars), under its own key
   function careerTest() {
     depoBack(); careerKey = 'tdgp-career-test'; try { localStorage.removeItem('tdgp-champ-test'); localStorage.removeItem('tdgp-champ-test-caka'); } catch (_) { }   // (a fresh test career: no championship of the one before)
     const c = careerNew(), p = c.pot; c.money = Core.CAREER.start * 4; c.races = 6; c.wins = 2; p.diffIzbran = true;
     for (let i = 0; i < 6; i++) p.sola[i] = i % 3 ? 75 : 100;
     for (const k of ['krog', 'cesta']) { const red = (KP[k] && KP[k].red) || []; red.slice(0, Math.round(red.length * 0.4)).forEach((id, j) => { p.pokali[id] = j % 2 + 1; }); }
-    career = c; careerSave(); careerLoad(); if (!career) { careerKey = 'tdgp-career'; careerLoad(); potZamenjaj(); champSwap(); return false; }
+    career = c; careerSave(); careerLoad(); if (!career) { careerKey = CK; careerLoad(); potZamenjaj(); champSwap(); return false; }
     champSwap();
     S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
   }
   // back to the real career (the test one's key left as it is)
-  function careerReal() { if (!careerIsTest()) return false; depoBack(); careerKey = 'tdgp-career'; careerLoad(); potZamenjaj(); champSwap(); return true; }
+  function careerReal() { if (!careerIsTest()) return false; depoBack(); careerKey = CK; careerLoad(); potZamenjaj(); champSwap(); return true; }
   const inCareer = () => !!(career && career.on);
   // the career's own part of the game (the user, 30. 12. 2026: »Single race nikoli ne daje denarja«, »nadgradnje zastonj in ločeni avti«): its
   // map (and the garage from it), its championships with their car screen, its events' races, SCHOOL's drive from it and the filming. All
@@ -522,7 +524,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // 3 raced as 2, its prizes at 3's), super težka when the player has it picked (champ.izb). Only in the career, started from the menu's G.karieraStart
   // (Atlas: the class cups' stages by the price of each class's cheapest car on sale, Core.CAREER.car; a retired model none)
   const KP_CENE = {}; for (const M of Core.MODELS) { const p = Core.CAREER.car[M.id]; if (!M.retired && M.cat && Number.isFinite(p) && !(KP_CENE[M.cat] <= p)) KP_CENE[M.cat] = p; }
-  const KP = Kariera.pot(Core.TRACKS, Core.CATS, KP_CENE);
+  // (the free edition: its own tracks only; in both the Start Cup first, MENU.KARIERA_ZACETEK)
+  const vRazlicici = Core.TRACKS.filter(d => !(window.MENU && MENU.vRazlicici) || MENU.vRazlicici(d));
+  const KP = Kariera.pot(vRazlicici, Core.CATS, KP_CENE, { zacetek: window.MENU && MENU.KARIERA_ZACETEK && MENU.KARIERA_ZACETEK[FREE ? 'free' : 'full'] });
   // (the single events replaced with the tracks to be deleted: their places count at the new ones, Kariera.zamenjane; after every careerLoad)
   const potZamenjaj = () => { if (career) career.pot = Kariera.zamenjane(career.pot, KP); };
   potZamenjaj();
@@ -562,7 +566,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const all = r.order.concat(r.dnf || []); return all.length <= CH_KEYS_K.length && new Set(all).size === all.length && all.every(k => CH_KEYS_K.includes(k)) && all.includes(Core.PLAYER_KEY); };
   // the championship as kept, each career its own: the real one's 'tdgp-champ', the TEST one's 'tdgp-champ-test' (a cup of the test career
   // must never pay the real one)
-  const champKey = () => careerIsTest() ? 'tdgp-champ-test' : 'tdgp-champ';
+  const champKey = () => careerIsTest() ? 'tdgp-champ-test' : FREE ? 'tdgp-champ-free' : 'tdgp-champ';
   function champLoad(kept) {   // (kept: one set aside, champTo; else the one under way)
   champ = null;
   try {
@@ -7145,7 +7149,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let KMD = null;
   function karieraMesta() {
     const M = window.KarieraMesta; if (!M) return null;
-    if (!KMD) KMD = M.depo(Core.TRACKS);
+    if (!KMD) KMD = M.depo(vRazlicici);
     return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: (v) => filmStart(v) };
   }
   // the depot's truck: the cheapest of the class on sale (not retired); -1 none
@@ -7155,7 +7159,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function depoStart(id) {
     const M = window.KarieraMesta; if (!M || !inCareer() || (mp && mp.race)) return false;
-    if (!KMD) KMD = M.depo(Core.TRACKS);
+    if (!KMD) KMD = M.depo(vRazlicici);
     const x = M.depoView(career, KMD, KP).dirke.find(e => e.id === id), T = depoTruck();
     if (!x || T < 0) return false;
     if (x.stanje === 'zaklenjen') { toast(tr('Ta dogodek je še zaklenjen.'), 3000); return false; }

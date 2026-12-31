@@ -84,7 +84,7 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   // the bridge's own functions (js/game.js: rentId, depoTruck … depoBack) run on a career without the truck, with a car already rented, with
   // the truck bought, and outside the career: the car of the race is the depot's truck and it alone is in career.rent when the race starts
   const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
-  const most = new Function('Core', 'Kariera', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
+  const most = new Function('Core', 'Kariera', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [], vRazlicici = Core.TRACKS;
     const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, vKar = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
     const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
     const ensureTrack = (t) => { seen.push({ t, car: S.car, rent: career.rent && career.rent.id }); };

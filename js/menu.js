@@ -93,9 +93,10 @@
   // a test track or one awaiting the user's choice; they open by a link alone (?proga=<id>). The lengths are the menu's table (MENU.lens,
   // tools/menu-lens.js): building every track to measure it would take seconds on a phone
   const lenOf = (d) => (D.lens || {})[d.id] || 0;
+  const razProge = (r) => G.defs().filter(d => !d.variantOf && !d.hidden && !D.stanje(d) && D.vRazlicici(d, r));   // (r: 'free', 'full'; none: the edition open now)
   function buildTracks() {
     const gr = (d) => (d.rally || d.descent && d.timeTrial) ? 'rally' : d.open ? 'road' : 'circuit';   // (a descent against the clock alone, Katu-Jaryk: a rally; one with a race and traffic, Sa Calobra, or with rivals, Ngorongoro: an open road)
-    TR = G.defs().filter(d => !d.variantOf && !d.hidden && !D.stanje(d)).map(d => {
+    TR = razProge().map(d => {
       const en = d.en || {}, full = en.name || d.name, k = full.lastIndexOf(', ');
       const t = { id: d.id, def: d, name: k > 0 ? full.slice(0, k) : full, country: k > 0 ? full.slice(k + 2) : '', desc: shortDesc(en.desc || d.desc),
         modes: G.modesOf ? G.modesOf(d) : d.modes ? d.modes.slice() : d.timeTrial ? ['tt'] : ['race'] };
@@ -151,6 +152,17 @@
     const on = fsOn();
     return '<button class="fs-corner' + (on ? ' on' : '') + '" data-act="game:fullscreen" aria-pressed="' + on + '" aria-label="' + (on ? 'Leave full screen' : 'Full screen') + '">' + I.expand + I.shrink + '</button>';
   }
+  // The edition (the user's choice B, #2406): one button with its name and the number of its tracks, a tap opens the other one. The page is
+  // loaded again: the tracks, the career and its championship are the edition's own (js/game.js)
+  function razGumb() {
+    const r = D.razlicica(), n = razProge(r).length, d = r === 'free' ? 'full' : 'free';
+    return '<button class="raz' + (r === 'free' ? ' free' : '') + '" data-act="razlicica:' + d + '" aria-label="' + (r === 'free' ? 'Free' : 'Full') + ' version, ' + n + ' tracks. Switch to the ' + d + ' version, ' + razProge(d).length + ' tracks">'
+      + '<span><b>' + r.toUpperCase() + '</b><small>' + n + ' tracks</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>';
+  }
+  function razNa(r) {
+    try { localStorage.setItem(D.RAZ_KEY, r === 'free' ? 'free' : 'full'); } catch (_) { return; }   // (private mode: nothing to keep it in)
+    const u = new URL(location.href); if (u.searchParams.has('proga')) { u.searchParams.delete('proga'); location.replace(u.href); } else location.reload();   // (a track from the link may not be in the other one)
+  }
   function fsSync() {
     const b = $('.fs-corner', app); if (!b) return;
     const on = fsOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
@@ -158,7 +170,7 @@
   function vTitle() {
     const t = gameTrack();   // (Single race goes straight to the tracks; the user, 14. 12. 2026)
     const best = t.rec[1] !== '—' ? t.rec[1] : '';
-    let h = '<section class="scr" id="s-title" aria-label="Main menu"><div class="scrim"></div>';
+    let h = '<section class="scr' + (fsCan() ? '' : ' nofs') + '" id="s-title" aria-label="Main menu"><div class="scrim"></div>';
     h += '<div class="t-top"><h1 class="logo small"><span class="l1">' + esc(D.game.l1) + '</span><span class="l2">' + esc(D.game.l2) + '</span></h1><div class="t-me">' + moneyPill() + '</div></div>';
     h += '<div class="t-menu title-panel' + (titleSub ? ' sub' : '') + '">';
     h += '<button class="tile t-single" data-act="single"><span class="tx"><b>SINGLE RACE</b><small>' + esc(t.name + ' · ' + MODE_NAME[way(t)]) + '</small>' + (best ? '<em class="chip">BEST ' + esc(best) + '</em>' : '<em class="chip gold">NEW TRACKS INSIDE</em>') + '</span>' +
@@ -170,7 +182,7 @@
     h += '<div class="t-row"><button class="tsmall" data-act="game:to-settings">' + I.cog + '<span>Settings</span></button><button class="tsmall" data-act="game:to-board">' + I.podium + '<span>Leaderboard</span></button>' + ex.join('') + '</div>';
     if (G.chal()) h += '<button class="mbtn gold buy" data-act="game:to-chal"><span>Challenge from a friend</span><small>Beat their time on the same track</small></button>';
     h += forcedDark() ? '<div class="t-links"><button class="tlink" data-act="credits">Credits</button><button class="tlink" data-act="dark-tip">Colours too dark?</button></div>' : '<button class="tlink" data-act="credits">Credits</button>';
-    h += '</div>' + fsCorner() + '</section>';
+    h += '</div>' + razGumb() + fsCorner() + '</section>';
     return h;
   }
 
@@ -1652,7 +1664,7 @@
      OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
   const KV_SLIKE = new Set('blisk cisterna ev formula gad goljat hrosc jastreb jezek kamen kaze kozorog lev lm medved miska muscle perun pescenjak pico predsednik rally skorpijon sokol strega superkombi titan truck vidra vortex vran zmaj zrcalni'.split(' '));   // (the cars with a picture in assets/menu/kariera/avti; the others in the picker: the name only, no 404)
   const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
-    'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-world': 'o-world' };
+    'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-start': 'o-africa', 'o-world': 'o-world' };
   // the card's car (19. 12., the user: every card its own car): a class's event one of its class, the rest by the event's place in the list
   // over the menu's pictures (a class each in turn); two cards side by side never the same car, the same every time the sheet opens
   const kvAvti = (L) => { let p = ''; return L.map((e, i) => { const A = KCLS_AVTI[e.cat] || [], B = A.length ? A : KV_POOL;
@@ -1999,6 +2011,7 @@
       case 'riv-n': rivSet(+v); break;
       case 'dark-tip': sheet = darkSheet; render(true); break;
       case 'dark-never': try { localStorage.setItem('tdgp-darktip', 'off'); } catch (_) { /* private mode: it shows again next time */ } sheet = null; render(true); break;
+      case 'razlicica': razNa(v); break;
       case 'chrome': location.href = chromeUrl(); break;
       case 'close-sheet': { const r = $('.sheet.riv .rslide', app); if (r && +r.value !== G.rivals((curTrack() || {}).def || {})) rivSet(+r.value); if (sheet) back(); break; }   // (the opponents' slider not let go yet: its number kept)
       case 'game': if (izOpen()) { IZ().nazaj.clear(); IZ().close(true); } G.act(v, el); break;   // (a screen of the game itself: Settings, Leaderboard, Multiplayer, the career's)

@@ -114,10 +114,10 @@ const Shramba = (function () {
   }
   function summary(data) {
     const J = (k) => { try { const o = JSON.parse(data[k] || 'null'); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } };
-    const st = J('tdgp-stats') || {}, car = J('tdgp-career');
+    const st = J('tdgp-stats') || {}, car = J('tdgp-career') || J('tdgp-career-free');
     return { races: num(st.races), tt: num(st.tt), km: Math.round(num(st.km)), money: car && car.on !== false && typeof car.money === 'number' && Number.isFinite(car.money) ? car.money : null };
   }
-  const worth = (sum, data) => sum.races > 0 || sum.tt > 0 || !!data['tdgp-career'];   // (a fresh game: no copy)
+  const worth = (sum, data) => sum.races > 0 || sum.tt > 0 || !!data['tdgp-career'] || !!data['tdgp-career-free'];   // (a fresh game: no copy)
   // put a copy back: the progress keys as they were in it (the ones it did not have removed), the ghosts and the device's own untouched;
   // false (and the saved game as it was) when it does not fit
   function apply(rec) {

@@ -128,8 +128,8 @@
   const KEY = 'apex-garage', CAR0 = Core.CAREER.car0;
   // (in the game's page the career open there, the real one or the TEST one (js/game.js careerKey), asked at every reading of the profile:
   // what was read from one is never written into the other)
-  let CKEY = 'tdgp-career';
-  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); } catch (_) { } return 'tdgp-career'; };
+  let CKEY = 'tdgp-career';   // (the free edition's: 'tdgp-career-free', MENU.razlicica in js/menu-data.js)
+  const ckeyNow = () => { try { if (EMB && parent.__careerKey) return parent.__careerKey(); return localStorage.getItem('rra-razlicica') === 'free' ? 'tdgp-career-free' : 'tdgp-career'; } catch (_) { } return 'tdgp-career'; };
   const carNew = (id, own) => ({ own: !!own, parts: {}, have: {}, color: color0(id), stripe: true, sc: -1, num: 0, cond: { clean: 1, body: 1, engine: 1 } });
   // (the parts a car has bought, each element's options 1 .. 16 (have): a part taken off stays that car's, fitted again free (the user's
   // choice 2. 11. 2026, NAMESTI); every part on the car is among them)

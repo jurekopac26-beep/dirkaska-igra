@@ -13,7 +13,7 @@
    ========================================================================= */
 const Denar = (function () {
   'use strict';
-  const KEY = 'tdgp-career', PREJ = 'rra-denar-prej', DEF = 50000000, MAX = 999999999;
+  const KEY = (() => { try { return localStorage.getItem('rra-razlicica') === 'free'; } catch (_) { return false; } })() ? 'tdgp-career-free' : 'tdgp-career', PREJ = 'rra-denar-prej', DEF = 50000000, MAX = 999999999;
   // the amount from the address: '' (?denar, ?denar=) the default; digits, also with dots in threes (50.000.000) or spaces; else NaN
   function amount(s) {
     let t = String(s == null ? '' : s).replace(/[\s_]/g, '');
