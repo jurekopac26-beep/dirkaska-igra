@@ -284,17 +284,23 @@ try {
   const look = async () => {
     const vs = await Promise.all([C, D, E].map(x => x.page.evaluate(() => { const g = window.__game, r = g.race; return { me: g.net.me, big: g.net.race.big, f: g.net.race.frameT, cars: r.cars.length, seen: Object.fromEntries(r.remotes.map(c => [c.netOf.id, c.dist])) }; })));
     const ways = await Promise.all([C, D, E].map(x => x.page.evaluate(() => window.__way)));
-    const at = (me, t) => { const w = ways[vs.findIndex(v => v.me === me)] || []; let k = w.length - 1; while (k >= 0 && w[k][0] > t) k--; return w[k] || null; };   // (its last frame at or before t)
+    const way = (me) => ways[vs.findIndex(v => v.me === me)] || [], at = (me, t) => { const w = way(me); let k = w.length - 1; while (k >= 0 && w[k][0] > t) k--; return k; };   // (its last frame at or before t)
+    const before = (me, t) => { const w = way(me), k = at(me, t); return k < 0 ? t : w[Math.max(0, k - 1)][0]; };   // (the frame before that one)
     for (const v of vs) v.was = Object.fromEntries(Object.keys(v.seen).map(id => {
-      const h = v.me === 'h' || id === 'h' ? [v.f] : at('h', v.f), o = h && at(id, h[0]); return [id, o && { d: +o[1].toFixed(1), v: +o[2].toFixed(1), ago: Math.round(v.f - o[0]) }]; }));
+      const hop = v.me !== 'h' && id !== 'h', w = way(id), kh = hop ? at('h', v.f) : 0, n = kh < 0 ? null : w[at(id, hop ? way('h')[kh][0] : v.f)];
+      const t0 = before(v.me, v.f), o = w[Math.max(0, at(id, hop ? before('h', t0) : t0))];
+      return [id, n && o && { d: +n[1].toFixed(1), v: +n[2].toFixed(1), from: +o[1].toFixed(1), ago: [Math.round(v.f - n[0]), Math.round(v.f - o[0])] }]; }));
     return vs;
   };
-  // (a car is sent once a frame of its own page, passed on in a frame of the host's and shown in a frame of the one who looks: compared with where
-  // it was in the last frame that could be there by then, whatever a frame takes; then off by at most 40 m and the network's delay at its speed,
-  // 0.4 s: 10 states a second passed on by the host in batches. By the test's clock and the car's speed, as before, a page that takes 2 s a frame
-  // was off by 60 m and more with nothing wrong. Read again, a second apart, at most five times)
+  // (a car is sent once a frame of its own page, passed on in a frame of the host's and shown in a frame of the one who looks. What comes while a
+  // page is busy with a frame waits for its next one, so the place shown is one the car had between two moments: "d", its last frame that could be
+  // there at best, and "from", one frame of the looker (and one of the host, between two friends) earlier. Off that stretch by at most 40 m and the
+  // network's delay at its speed, 0.4 s: 10 states a second passed on by the host in batches. With quick frames the stretch is a few metres; by the
+  // test's clock, or by "d" alone, a page that takes 1.5 s a frame was off by 60 m and more with nothing wrong. Read again, a second apart, at most
+  // five times)
+  const off = (d, w) => Math.max(w.from - d, d - w.d, 0);
   const fine = (views) => views.every(v => v.big && v.cars === 3 && Object.keys(v.seen).length === 2 &&
-    Object.entries(v.seen).every(([id, d]) => d > 5 && v.was[id] && Math.abs(d - v.was[id].d) < 40 + 0.4 * v.was[id].v));   // (off the grid)
+    Object.entries(v.seen).every(([id, d]) => d > 5 && v.was[id] && off(d, v.was[id]) < 40 + 0.4 * v.was[id].v));   // (off the grid)
   let views = await look();
   for (let k = 0; k < 5 && !fine(views); k++) { await wait(1000); views = await look(); }
   T.check('quick match, the race of three (a big grid: 10 states a second, the host passes them on in batches): three cars on every page, each sees the other two move where they are',
