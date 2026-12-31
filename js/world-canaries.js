@@ -285,7 +285,7 @@
     P.pads.push({ x: zav.x, z: zav.z, r: zav.r, b: 4, h: T.hy[iz] - 0.3, i: iz });
     for (const b of movedBack(P, [zav])) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const b of own) { const i0 = Math.floor(b.x / HC), j0 = Math.floor(b.z / HC); for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) hc.add(hKey(i0 + di, j0 + dj)); }
-    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, boats: 0, fern: 0, heli: 0, shrubs: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
+    st = { rain: 0, emergent: 0, gorska: 0, trobentovec: 0, tulipanovec: 0, fruit: 0, palm: 0, banana: 0, houses: 0, piers: 0, verandas: 0, trdo: [], boats: 0, fern: 0, heli: 0, shrubs: 0, wild: 0, croton: 0, culverts: 0, shelters: 0, grass: 0, ferns: 0, bush: 0, tufts: 0, band: 0, coping: 0, litter: 0, leaves: 0, fronds: 0 };
   };
   LOOK.treeGeo = () => [rainGeo(), palmGeo(), bananaGeo(), mountainPalmGeo(), cecropiaGeo(), underGeo()];   // (the kinds own, own + 1 ... own + 5 of LOOK.tree)
 
@@ -600,7 +600,7 @@
         for (let m = 0; m <= n; m++) { const x = ax + (bx - ax) * m / n, z = az + (bz - az) * m / n, r = vrNear(x, z); if (r.i < 0 || r.d > 4) continue;
           const sc = r.i * T.ds; if (sc < s0 + 40 || sc > sF - 20 || done.some(d => Math.abs(d - sc) < 40)) continue; done.push(sc);
           const i = T.idx(sc), hd = T.hd[i];
-          for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04));
+          for (const side of [-1, 1]) { const [cx, cz] = onSide(sc, side, 1.15), cy = G(cx, cz); box(scen.get(cx, cz), cx, cy - 0.3, cz, 7, 1.05, 0.32, hd, vary(CONC2, rng(i + side), 0.04)); st.trdo.push([cx, cz, 7.6, 0.4, hd]);   // (st.trdo: walls that hold a car, tools/canaries-ovire.mjs: x, z, length, width, angle)
             for (const e of [-3.6, 3.6]) { const [ex, ez] = [cx + Math.cos(hd) * e, cz + Math.sin(hd) * e]; box(scen.get(ex, ez), ex, G(ex, ez) - 0.3, ez, 0.4, 1.25, 0.4, hd, [0.9, 0.9, 0.88]); } }
           st.culverts++; } } }
     // the bus shelter at the village (the hamlet's, ~2570 m past the start, left out: canaries-zid-zavetisce): on the left of the northbound road (the island drives on the left), on the first level spot near s

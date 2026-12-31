@@ -6,10 +6,11 @@
 //     back from the road too), 0.2 m out;
 //   - the timing hut left of the start (js/world-prelaz.js: 4 x 2.8 m, 3.2 m past the barrier's line 5 m before the start line);
 //   - where two legs of the road lie close (the hairpin at 4180 to 4212 m left), the other leg's rail on the stone wall between them (K1753);
-//   - the one big boulder that close to the road (2363 to 2371 m right, its face 11.6 m from the road's middle, BOULDER below);
+//   - the concrete parapets of the culverts (Render.world.canaries.trdo; 2257 to 2272 m left and 4120 to 4128 m left; K1781);
+//   - the big boulders beside the road (BOULDERS below, as drawn at the height of a car, 0.5 to 1.3 m above the road; K1753, K1781);
 //   - the slope beside the road, by Killar's rule (tools/killar-skala.mjs), past the barrier's line: where the ground is 0.5 m above the road and
 //     rises at least 0.35 m in the next metre, or is 1 m above it (off the road a car keeps the road's height: no deeper into the ground).
-// The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house and a slope 1 in 2), so that a car slides along and does not jump.
+// The line opens outwards at the ends (a rail 1 in 1 for 3 m, a culvert's parapet and a boulder 1 in 1, a house and a slope 1 in 2), so that a car slides along and does not jump.
 //   node tools/canaries-ovire.mjs            writes the line rock: [...] in js/tracks/canaries.js (the browser: Playwright's Chromium)
 //   node tools/canaries-ovire.mjs --check    only compares it (exit 1 if it is over 0.3 m off the world drawn now)
 import fs from 'node:fs';
@@ -22,20 +23,24 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), F
 // in the page: every 2.5 m along the road, per side [left, right], the barrier's line and the rail, the house and the slope on it or past it (null: none)
 export function probe(STEP) {
   const T = window.__game.race.track, W = Render.world, G = W.groundH, rows = [];
-  const blds = W.canariesHise.map(([x, z, L, Wd, a]) => ({ x, z, c: Math.cos(a), s: Math.sin(a), hl: L / 2 + 0.2, hw: Wd / 2 + 0.2 }));
-  { const i = T.idx(T.startS - 5), o = -(T.bl[i] + 3.2), a = T.hd[i]; blds.push({ x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, c: Math.cos(a), s: Math.sin(a), hl: 2.2, hw: 1.6 }); }   // (the timing hut)
+  const blds = W.canariesHise.concat(W.canaries.trdo.map(b => [...b, 1])).map(([x, z, L, Wd, a, wall]) => ({ wall: !!wall, x, z, c: Math.cos(a), s: Math.sin(a), hl: L / 2 + 0.2, hw: Wd / 2 + 0.2 }));
+  { const i = T.idx(T.startS - 5), o = -(T.bl[i] + 3.2), a = T.hd[i]; blds.push({ wall: false, x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, c: Math.cos(a), s: Math.sin(a), hl: 2.2, hw: 1.6 }); }   // (the timing hut)
   const rails = []; for (const sd of [-1, 1]) for (let i = 0; i < T.N; i++) if (W.barKind(i, sd) === 0) { const o = sd * (sd > 0 ? T.br[i] : T.bl[i]); rails.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i * T.ds]); }
   const legRail = (x, z, s) => rails.some(([a, b, q]) => Math.abs(q - s) > 15 && (a - x) ** 2 + (b - z) ** 2 < 0.36);   // (another leg's rail: samples T.ds apart, at most 0.6 m from one)
-  const BOULDER = [2363, 2371, 1, 11.6];   // [from, to (m after the start line), side, its face from the road's middle]
-  const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
+  const BOULDERS = [[2098.5, 2106, 1, 15.7], [2357, 2371, 1, 11.2], [3283, 3288, 1, 13.8], [3328.5, 3333.5, 1, 15.6], [4680.5, 4685.5, 1, 13.4], [4716, 4721, 1, 11.2], [4835, 4843.5, 1, 11.5]];   // [from, to (m after the start line), side, its face from the road's middle]
+  const inBld = (x, z, w) => blds.some(B => { if (B.wall !== w) return false; const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
   for (let s = 0; s <= T.len - 0.5; s += STEP) {
     const f = s / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i), near = Math.min(T.N - 1, Math.round(f));
-    const px = L(T.px), pz = L(T.pz), nx = L(T.nx), nz = L(T.nz), hy = L(T.hy), row = { bar: [L(T.bl), L(T.br)], rail: [false, false], house: [null, null], hill: [null, null] };
+    const px = L(T.px), pz = L(T.pz), nx = L(T.nx), nz = L(T.nz), hy = L(T.hy), row = { bar: [L(T.bl), L(T.br)], rail: [false, false], house: [null, null], wall: [null, null], hill: [null, null] };
+    // (a house's corner may stand between two of the lines across the road, 2.5 m apart: four more lines, up to half way to the next ones)
+    const across = [-1.25, -0.625, 0, 0.625, 1.25].map(e => { const g = Math.min(T.N - 1.001, Math.max(0, (s + e) / T.ds)), j = Math.floor(g), M = (A) => A[j] + (A[j + 1] - A[j]) * (g - j); return [M(T.px), M(T.pz), M(T.nx), M(T.nz)]; });
     for (const sd of [-1, 1]) { const k = sd > 0 ? 1 : 0, gh = (o) => G(px + nx * sd * o, pz + nz * sd * o) - hy;
       row.rail[k] = W.barKind(near, sd) === 0;
-      if (sd === BOULDER[2] && s - T.startS >= BOULDER[0] && s - T.startS <= BOULDER[1]) row.house[k] = BOULDER[3];
+      for (const [a, b, bs, face] of BOULDERS) if (sd === bs && s - T.startS >= a && s - T.startS <= b) row.wall[k] = face;
       for (let o = row.bar[k]; o <= T.w + 18.001; o += 0.25) {
-        if (row.house[k] == null && (inBld(px + nx * sd * o, pz + nz * sd * o) || (!row.rail[k] && legRail(px + nx * sd * o, pz + nz * sd * o, s)))) row.house[k] = o;
+        const inB = (w) => across.some(([ax, az, mx, mz]) => inBld(ax + mx * sd * o, az + mz * sd * o, w));
+        if (row.wall[k] == null && inB(true)) row.wall[k] = o;
+        if (row.house[k] == null && (inB(false) || (!row.rail[k] && legRail(px + nx * sd * o, pz + nz * sd * o, s)))) row.house[k] = o;
         if (row.hill[k] == null && o <= T.w + 11.001) { const h = gh(o); if (h >= 1 || (h >= 0.5 && gh(o + 1) - h >= 0.35)) row.hill[k] = o; } } }
     rows.push(row);
   }
@@ -49,8 +54,8 @@ export function runsOf({ rows, S0, w }) {
     for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const v = A[j - d] + STEP * g; if (v < A[j] && (!cap || v <= bar(k, j) + 3.5)) A[j] = v; }
     return A; };
   for (const k of [0, 1]) {
-    const R = line(k, (r) => r.rail[k] ? r.bar[k] : null, 1, true), H = line(k, (r) => r.house[k], 0.5), B = line(k, (r) => r.hill[k], 0.5); let cur = null;
-    for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], B[j]);
+    const R = line(k, (r) => r.rail[k] ? r.bar[k] : null, 1, true), H = line(k, (r) => r.house[k], 0.5), D = line(k, (r) => r.wall[k], 1), B = line(k, (r) => r.hill[k], 0.5); let cur = null;
+    for (let j = 0; j < n; j++) { const v = Math.min(R[j], H[j], D[j], B[j]);
       if (v <= w + FAR) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(v * 10)); } else cur = null; } }
   return runs.filter(r => r[2].length >= 2);
 }
