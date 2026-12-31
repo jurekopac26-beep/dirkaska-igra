@@ -15,10 +15,10 @@
  },
  "pikesg": {
   "calls": 126,
-  "maxCalls": 154,
-  "kverts": 559,
-  "maxKverts": 761,
-  "jsMs": 2.27
+  "maxCalls": 158,
+  "kverts": 455,
+  "maxKverts": 576,
+  "jsMs": 1.81
  },
  "nring": {
   "calls": 151,
