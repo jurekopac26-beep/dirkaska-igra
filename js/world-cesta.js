@@ -139,6 +139,7 @@
     koror:     P(CESTA, { prah: [0.56, 0.54, 0.48], kPrah: 0.45, sPrah: 1.0, kOdsek: 0.1, odsek: [50, 240], barva: 0.75, kRobV: 0.8 }),   // (the sun and the salt on the causeways: patched, faded asphalt)
     vaoala:    P(CESTA, { prah: [0.54, 0.44, 0.34], kPrah: 0.6, sPrah: 1.0, kOdsek: 0.08, odsek: [50, 240], barva: 0.7, kRobV: 0.85 }),   // (the ridge's rains wash the red-brown soil onto the edges; the steep tarmac patched)
     caracoles: P(CESTA, { prah: [0.67, 0.60, 0.49], kPrah: 0.62, sPrah: 1.1, kRobV: 0.8 }),   // (the dry Andes: dust everywhere; the lorries' road over the pass, its edges broken)
+    mapileng:  P(CESTA, { samo: 1, prah: [0.58, 0.55, 0.48], kPrah: 0.45, kProge: 0.04, kMadez: 0.1, kOdsek: 0.04, kLise: 0.04, kOlje: 0.06, kKol: 0.1, rob: 0.2, robV: 0, kRobV: 0 }),   // (OSM: smoothness good: an even mountain road, few stains and patches; STANJE 0.7)
     pikes:     P(CESTA, { prah: [0.62, 0.53, 0.45], kPrah: 0.5, kOdsek: 0.05, kOlje: 0.08, kKol: 0, barva: 0, rob: 0.25, robV: 0.6, kRobV: 0.4, kRaz: 0.3 }),   // (the builder's own wheel tracks, patches and faded paint, all in the road's mesh; the granite's pink grit)
   };
 
@@ -156,7 +157,7 @@
   const STANJE = { aguascalientes: 0.3, batangas: 0.8, bathurst: 0.6, bikernieki: 0.6, buriram: 0.2, envalira: 0, hakone: 0.6, hiva: 0.8, kagerod: 0.35, kildare: 0.9, livorno: 0.5, lombok: 0.8, lusail: 0.15, montreal: 0.7,
     nring: 0.8, pembrey: 0.5, quezaltepeque: 1, rbring: 0.25, riohondo: 0.35, sakhir: 0.2, sepang: 0.3, silkeborg: 0.35, sosnova: 0.65, spa: 0.45, tuzla: 0.9, zandvoort: 0.3,
     balea: 1.05, canaries: 1, caracoles: 0.9, chamarel: 1.15, chapman: 0.6, cusco: 1, eljem: 0.85, ella: 1, ghoufi: 0.85, gudauri: 1.1, isalo: 0.85, isuna: 0.9, izoard: 0.95, kanaba: 0.8, koror: 1.1, kotor: 1, krasnahorka: 0.9,
-    llogara: 1.05, luanda: 1.1, mapileng: 1, medeu: 0.9, mombasa: 1, pikes: 0.6, portobelo: 1, portomoniz: 0.8, rastro: 0, sacalobra: 0.8, santoantao: 0.85, savusavu: 1.15, seoul: 0.5, sipka: 0.95, tapini: 1.05, tatev: 1.1, tianmen: 0.3, trebevic: 1.2, ujarras: 1, vaoala: 1.2 };
+    llogara: 1.05, luanda: 1.1, mapileng: 0.7, medeu: 0.9, mombasa: 1, pikes: 0.6, portobelo: 1, portomoniz: 0.8, rastro: 0, sacalobra: 0.8, santoantao: 0.85, savusavu: 1.15, seoul: 0.5, sipka: 0.95, tapini: 1.05, tatev: 1.1, tianmen: 0.3, trebevic: 1.2, ujarras: 1, vaoala: 1.2 };
   const stanje = (def, open) => (def.id in STANJE ? STANJE[def.id] : def.roadWear != null ? clamp(def.roadWear, 0, 1.2) : open ? 0.8 : 0.35);
   const poStanju = (c, st) => P(c, c.vrsta === 'dirka' ? { kRaz: st, barva: c.barva * (0.9 + 0.4 * st), kPrah: c.kPrah * (0.9 + 0.3 * st), kLise: c.kLise * (1 + 0.5 * st), kOdsek: c.kOdsek * (1 + 0.6 * st) }
     : { kRaz: st, barva: c.barva * (0.85 + 0.5 * st), kPrah: Math.min(0.85, c.kPrah * (0.9 + 0.35 * st)), kLise: c.kLise * (1 + 0.4 * st), kOdsek: c.kOdsek * (1 + 0.5 * st), kKol: c.kKol ? 0.12 + 0.14 * st : 0, rob: c.rob * (0.85 + 0.45 * st), robV: c.robV ? c.robV * (0.9 + 0.2 * st) : 0, kRobV: Math.min(1, c.kRobV * (0.8 + 0.45 * st)), ...(c.samo && st >= 0.85 ? { lomi: 1, rob: 0.2 + 0.1 * st, robV: 0.55, kRobV: 0.55 + 0.25 * st } : {}) });
