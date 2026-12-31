@@ -636,7 +636,7 @@
     out.root.children.forEach(m => { if (m.isInstancedMesh && m.count > best && m.material.vertexColors && m.geometry.attributes.color && m.castShadow) { best = m.count; mat = m.material; } });   // (the trees' own material: no program more, the same haze and camera cut)
     if (!mat && !low && out.dyn.ouCut) mat = API.ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), out.dyn.ouCut);   // (the trees are true species now, js/world-vrste.js: none has that material any more, and the scrub was gone; the same one again)
     if (!mat) return 0;
-    const g0 = grmGeo(8101, low), vrste = !low && !!World.vrste && !World.vrste.IZKLOP, L = (vrste ? ['rusevje', 'grm'] : [null]).map(v => { const t = new API.IChunks(g0, mat, low ? 96 : 130); t.th = 0; if (v) t.vrsta = v; return t; });
+    const g0 = grmGeo(8101, low), Y0 = g0.attributes.position.array.filter((_, i) => i % 3 === 1), VIS = Math.max(...Y0) - Math.min(...Y0), vrste = !low && !!World.vrste && !World.vrste.IZKLOP, L = (vrste ? ['rusevje', 'grm'] : [null]).map(v => { const t = new API.IChunks(g0, mat, low ? 96 : 130); t.th = 0; if (v) t.vrsta = v; return t; });
     for (let zz = G.z0 + SP; zz < G.z0 + (G.nz - 2) * API.VRC; zz += SP) for (let xx = G.x0 + SP; xx < G.x0 + (G.nx - 2) * API.VRC; xx += SP) {
       const r1 = R(), r2 = R(), r3 = R(), r4 = R(), x = xx + (r2 - 0.5) * SP, z = zz + (r3 - 0.5) * SP;
       if (API.vrDist(x, z) > far + 8) continue;
@@ -650,7 +650,7 @@
       const br = vrste && u < 0.4;   // (the juniper stands taller for its width than the thorn and the hornbeam; 1.3: the leaves shade one another, the old smooth shape did not)
       L[vrste && !br ? 1 : 0].add(x, API.caGround(x, z) - 0.1 - 0.12 * w * Math.min(1.5, sl), z, r2 * API.TAU, w, br ? h * 1.3 : h, C.map(e => e * q * (vrste ? 1.3 : 1.08))); n++;
     }
-    const k0 = out.root.children.length; for (const t of L) t.addTo(out.root, false);
+    const k0 = out.root.children.length; for (const t of L) { const k = out.root.children.length; t.addTo(out.root, false); if (vrste && out.root.children[k]) out.root.children[k].geometry.attributes.position.visina = VIS / (t.vrsta === 'rusevje' ? 1.3 : 1); }   // (the height of the old shape: js/world-zivali.js counts the same tall bushes among the trees, so the animals and the signs stay where they were)
     for (const m of out.root.children.slice(k0)) { m.name = 'grmovje'; m.userData.noVz = true; }
     return n;
   }
