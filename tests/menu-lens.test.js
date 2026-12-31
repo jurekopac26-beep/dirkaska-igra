@@ -93,12 +93,15 @@ for (const f of maps) { const m = /^fly-(.+)\.(?:webm|webp)$/.exec(f); if (m && 
 check(`every flyover of js/routes.js (${flown.length} tracks) has its video and its first picture in assets/maps/, none there without its flyover`, flown.length > 0 && !foff.length, foff.join(', '));
 
 // the flyovers' camera is one for every track (the user, 30. 12. 2026: the same height everywhere): CAMERA of maketa-menija/orodja/flyover.mjs;
-// a row of flyovers.json may set no height, distance, aim or clearance of its own (over a steep land the tool raises the camera there by itself)
+// a row of flyovers.json may set no height, distance, aim, clearance, lens or nearer beginning of its own (over a steep land the tool raises the
+// camera there by itself). START: the one track whose camera comes from nearer in its first seconds (its own steep rim behind the start would
+// fill the first pictures; maketa-menija/README.md). The rows only: a recording made before a change of its row is not seen here.
 const ORO = path.join(ROOT, 'maketa-menija', 'orodja'), CAM = /const CAMERA = \{ up: (\d+), back: (\d+), ahead: (\d+)/.exec(fs.readFileSync(path.join(ORO, 'flyover.mjs'), 'utf8')) || [];
 check('the flyovers\' camera: 263 m over the road, 411 m behind the point, looking 206 m ahead of it', CAM.slice(1).join() === '263,411,206', CAM.slice(1).join());
+const START = { caracoles: 4 };
 const live = new Set(C.TRACKS.filter(d => !d.test && !d.pending).map(d => d.id));   // (the frozen test tracks and the deleted ones keep their old rows)
 const own = JSON.parse(fs.readFileSync(path.join(ORO, 'flyovers.json'), 'utf8')).filter(r => live.has(r[0]))
-  .flatMap(([id, o]) => ['up', 'back', 'ahead', 'clear'].filter(k => o && k in o).map(k => `${id}: ${k} ${o[k]}`));
-check(`no track of the game (${live.size}, without the frozen ones) has a flyover camera of its own (maketa-menija/orodja/flyovers.json)`, !own.length, own.join(', '));
+  .flatMap(([id, o]) => ['up', 'back', 'ahead', 'clear', 'fov', 'start', 'startK'].filter(k => o && k in o && !(k === 'start' && o[k] === START[id])).map(k => `${id}: ${k} ${o[k]}`));
+check(`no track of the game (${live.size}, without the frozen ones) has a flyover camera of its own, but for the first ${START.caracoles} s of Los Caracoles (maketa-menija/orodja/flyovers.json)`, !own.length, own.join(', '));
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);
