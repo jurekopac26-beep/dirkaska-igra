@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
+  const SPA_ZDR = new WeakMap(), SPA_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(L) { const z = SPA_ZDR.get(this); Object.defineProperty(this, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) z(L); } };   // (an accessor that holds nothing of the world: docs/nestabilni-testi.md, 51)
   /* the measured plants and ground (js/world-rastje.js, MERITVE: what the numbers are; def.lc's forest laid on WorldCover's trees, correlation 0.69) */
   if (World.rastje && World.rastje.MERITVE && !World.rastje.MERITVE.spa) {
     World.rastje.MERITVE.spa = { podnebje: 'Cfb', lat: 50.44406, lon: 5.965126, delez: { drevesa: 0.337, trava: 0.093, pozidano: 0.570 },
@@ -216,7 +217,7 @@
         L.push([sm, { get visible() { return O.some(o => o.visible || o.userData.ov); }, userData: { vb: vbw, vbw } }]);
       }
     };
-    Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, get: () => undefined, set(L) { Object.defineProperty(out, 'shadowLo', { configurable: true, enumerable: true, writable: true, value: L }); if (L) zdruzi(L); } });   // (World.finish hands the list out after this builder)
+    SPA_ZDR.set(out, zdruzi); Object.defineProperty(out, 'shadowLo', SPA_SENCE);   // (World.finish hands the list out after this builder)
   }
   // the faces of a still mesh that turn their backs on every place a camera can be at (the road and 25 m to each side of it, up to 15 m over it): never drawn
   // anyway (one-sided), so they go. Only what casts no shadow

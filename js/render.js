@@ -4038,6 +4038,7 @@ const Render = (function () {
   function* buildWorldSteps(track, density, tier) {
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
       scene.remove(world.root); warmOff();
+      THREE.InstancedMesh.prototype.raycast.call({});   // (three.js keeps the geometry and material of the last instanced mesh a ray was tried on (tvSees, World's people), and the material the whole old world: let go)
       const pics = new Set();
       world.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { picsOf(m, pics); if (m.userData) picsOf(m.userData, pics); m.dispose(); }); if (o.isInstancedMesh) o.dispose(); });   // (instanced: its instance buffers; userData: the season's pictures off the material now, seasonWorld: the snow's own copy in summer, the grass under it in winter)
       if (world.ownTex) world.ownTex.forEach(t => t.dispose());   // textures made for that track only (the shared ones stay cached)
