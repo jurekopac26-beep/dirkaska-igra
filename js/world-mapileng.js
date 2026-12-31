@@ -384,37 +384,42 @@
     // dark scrub in patches, open lighter grass between, a little bare red earth, the edges of old strips along the contours (from ~20 m on: nearer the plants themselves stand there);
     // 'terase' the same and the terraces' walls overgrown, piled stones here and there; 'dalec' the far view (its nodes move with the camera: by their own places, kr0).
     // U.krLc the season (seasonWorld has painted the vertices by then): winter, the scrub stands grey out of the snow, nothing green; autumn, straw where it paints the steep faces as red leaves
-    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), n = (v) => v.toFixed(3), v3 = (a) => 'vec3( ' + a.map(n).join(', ') + ' )', far = kind === 'dalec', lo = !far && krNiz(), rb = far && !!LK.kanjon;
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), n = (v) => v.toFixed(3), v3 = (a) => 'vec3( ' + a.map(n).join(', ') + ' )', far = kind === 'dalec', nz = krNiz(), lo = !far && nz, rb = far && !!LK.kanjon, list = lo ? 'krG.r' : 'texture2D( krDt, krF * 0.4 ).r', vid = lo ? ' && krHz < 0.9' : '';
     const P = far ? 'vec3 krQ = vKr0; float krD = 1.0;\n' : 'vec3 krQ = vec3( vUv.x * 10.0, vPkY, vUv.y * 10.0 ); float krD = smoothstep( 14.0, 60.0, length( vPkV ) );\n';
     const G = P + 'float krV = smoothstep( 0.0, 0.1, ( vColor.g - max( vColor.r, vColor.b ) ) / max( vColor.g, 0.01 ) );\nvec3 krP = diffuseColor.rgb;\n' +
       'if ( krLc.y > 0.0 ) { float krX = max( max( vColor.r, vColor.g ), vColor.b ), krY = smoothstep( 0.18, 0.4, ( krX - min( min( vColor.r, vColor.g ), vColor.b ) ) / max( krX, 0.01 ) ); krV = max( krV, krY );\n' +
       'diffuseColor.rgb = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( 0.34 ) ) * vec3( 1.16, 1.07, 0.74 ), krY ); }\n' + (far ?
-      'vec2 krW = krQ.xz + krQ.y * vec2( 0.6, 0.5 ), krA = texture2D( krGt, krW / 230.0 ).rg; float krB = texture2D( krDt, krW / 700.0, 3.0 ).b + texture2D( krDt, krW / 1900.0 + 0.37, 3.0 ).b;\n' +
+      'vec2 krW = krQ.xz + krQ.y * vec2( 0.6, 0.5 ), krA = texture2D( krGt, krW / 230.0 ).rg; float krB = ' + (nz ? 'KRSRED + KRVELIK' : 'texture2D( krDt, krW / 700.0, 3.0 ).b + texture2D( krDt, krW / 1900.0 + 0.37, 3.0 ).b') + ';\n' +
       'float krS = smoothstep( -0.38, 0.38, ' + n(D.grm[0]) + ' + ( krB - 1.0 ) * ' + n(D.grm[1]) + ' - krA.y );\n' +
       'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( ' + v3(D.svetlo) + ', ' + v3(D.temno) + ' * ( 0.3 + krA.x ), krS ), ' + n(D.dalec) + ' * mix( 0.5, 1.0, krV ) );' :
       'vec3 krN = abs( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ); vec2 krF = vec2( krN.x > krN.z ? krQ.z : krQ.x, krQ.y );\n' +   // (krF: from the side it faces; chosen before any condition, or the points along the condition's edge take their mip from a neighbour that never chose)
       (lo ?   // (NIZKA: read only where the cover lies, one side of the two, the edges of the strips only where they show)
-      'vec2 krA = vec2( 0.0 ); float krS = 0.0, krE = 0.0, krO = 0.0, krC = 0.0;\nif ( krD * krV > 0.0 || krLc.x > 0.0 ) {\n' +
-      'vec2 krI = krQ.xz / 32.0, krJ = krF / 32.0, krR = krQ.xz / 47.0 + 0.19;\nif ( krN.y > 0.66 * length( krN ) ) krA = texture2D( krGt, krI, 1.5 ).rg; else krA = texture2D( krGt, krJ, 1.5 ).rg;\n' +
-      'float krB = texture2D( krDt, krQ.xz / 130.0, 3.0 ).b; krC = texture2D( krDt, krQ.xz / 610.0 + 0.37, 3.0 ).b; float krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
-      'krS = smoothstep( -0.15, 0.15, krM - krA.y + ( texture2D( krDt, krF * 0.21 ).r - 0.5 ) * 0.5 ); krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
-      'if ( krS < 1.0 && krC < 0.65 ) krO = abs( fract( krQ.y / 2.4 + krC * 3.0 + krB * 1.6 ) - 0.5 ) * 2.0 * smoothstep( 0.42, 0.62, texture2D( krDt, krR, 2.0 ).b );\n}\n' :
+      'vec2 krA = vec2( 0.0 ), krG = vec2( 0.5 ); float krS = 0.0, krE = 0.0, krO = 0.0, krC = 0.0, krHz = 0.0, krNy = krN.y / length( krN );\n' +
+      '#if defined( USE_FOG ) && ! defined( FOG_EXP2 )\nkrHz = smoothstep( fogNear, fogFar, fogDepth );\n#endif\n' +   // (krHz: how much of the point the mist takes; what is finer than the bushes is read only where it still shows)
+      'float krBl = 1.0 - smoothstep( 50.0, 75.0, pkDl ); if ( krBl > 0.0 && ( krV > 0.0 || krLc.x > 0.0 ) ) krG = mix( krG, texture2D( krDt, krF * 0.4 ).rg, krBl );\n' +   // (krG: the leaves and the stone, one read for the bushes, the grass, the patches' edges and the limestone)
+      'if ( krD * krV > 0.0 || krLc.x > 0.0 ) {\n' +
+      'vec2 krI = krQ.xz / 32.0, krJ = krF / 32.0, krR = krQ.xz / 47.0 + 0.19;\nif ( krNy > 0.66 ) krA = texture2D( krGt, krI, 1.5 ).rg; else krA = texture2D( krGt, krJ, 1.5 ).rg;\n' +
+      'float krB = KRSRED; krC = KRVELIK; float krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
+      'krS = smoothstep( -0.15, 0.15, krM - krA.y + ( krG.r - 0.5 ) * 0.5 ); krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
+      'if ( krS < 1.0 && krC < 0.65 && krHz < 0.9 ) krO = abs( fract( krQ.y / 2.4 + krC * 3.0 + krB * 1.6 ) - 0.5 ) * 2.0 * smoothstep( 0.42, 0.62, texture2D( krDt, krR, 2.0 ).b );\n}\n' :
       'vec2 krA = mix( texture2D( krGt, krQ.xz / 32.0 ).rg, texture2D( krGt, krF / 32.0 ).rg, step( krN.y / length( krN ), 0.66 ) );\n' +
       'krA.y = mix( texture2D( krGt, krQ.xz / 32.0, 3.0 ).g, texture2D( krGt, krF / 32.0, 3.0 ).g, step( krN.y / length( krN ), 0.66 ) );\n' +   // (round 10: how dense, softly: cut round whole bushes the patches had edges as a camouflage cloth)
       'float krB = texture2D( krDt, krQ.xz / 130.0, 3.0 ).b, krC = texture2D( krDt, krQ.xz / 610.0 + 0.37, 3.0 ).b, krM = ' + n(D.grm[0]) + ' + ( krB + krC - 1.0 ) * ' + n(D.grm[1]) + ';\n' +
       'float krS = smoothstep( -0.15, 0.15, krM - krA.y + ( texture2D( krDt, krF * 0.21 ).r - 0.5 ) * 0.5 ), krE = smoothstep( 0.6, 0.72, krB * 0.55 + ( 1.0 - krC ) * 0.55 ) * ( 1.0 - krS );\n' +
       'float krO = abs( fract( krQ.y / 2.4 + krC * 3.0 + krB * 1.6 ) - 0.5 ) * 2.0 * smoothstep( 0.42, 0.62, texture2D( krDt, krQ.xz / 47.0 + 0.19, 2.0 ).b );\n') +
-      'vec3 krK = mix( ' + v3(D.svetlo) + ' * ( 1.0 - ' + n(D.police) + ' * smoothstep( 0.45, 0.95, krO ) * smoothstep( 0.35, 0.65, 1.0 - krC ) ) * ( 0.72 + 0.56 * texture2D( krDt, krF * 0.4 ).r ), ' + v3(D.temno) + ' * ( 0.42 + krA.x * 0.72 ) * ( 0.62 + 0.76 * texture2D( krDt, krF * 0.4 ).r ), krS );\n' +   // (round 10: the bushes darker than the grass between them, leaves on them: they were pale blots with a dark outline)
+      'vec3 krK = mix( ' + v3(D.svetlo) + ' * ( 1.0 - ' + n(D.police) + ' * smoothstep( 0.45, 0.95, krO ) * smoothstep( 0.35, 0.65, 1.0 - krC ) ) * ( 0.72 + 0.56 * ' + list + ' ), ' + v3(D.temno) + ' * ( 0.42 + krA.x * 0.72 ) * ( 0.62 + 0.76 * ' + list + ' ), krS );\n' +   // (round 10: the bushes darker than the grass between them, leaves on them: they were pale blots with a dark outline)
       'diffuseColor.rgb *= mix( vec3( 1.0 ), krK, krD * krV );\n' +
       (kind === 'tla' && D.apnenec ? 'float krL2 = krV * ( 1.0 - krLc.x ) * smoothstep( ' + n(D.apnenec[0]) + ', ' + n(D.apnenec[1]) + ', krN.y / length( krN ) );\n' +   // (round 11: the limestone through the scrub where the slope is steep: ledges and ribs down it, runnels in them)
-      'if ( krL2 > 0.01 ) { float krR1 = texture2D( krDt, vec2( krF.x / 23.0 + krF.y / 90.0, krF.y / 61.0 ), 1.0 ).b, krR2 = texture2D( krDt, vec2( krF.x * 0.19, krF.y * 0.06 ), 0.0 ).g, krR3 = texture2D( krDt, krF * 0.33 ).g;\n' +
+      'if ( krL2 > 0.01' + vid + ' ) { float krR1 = texture2D( krDt, vec2( krF.x / 23.0 + krF.y / 90.0, krF.y / 61.0 ), 1.0 ).b' + (lo ? '' : ', krR2 = texture2D( krDt, vec2( krF.x * 0.19, krF.y * 0.06 ), 0.0 ).g') + ', krR3 = ' + (lo ? 'krG.g' : 'texture2D( krDt, krF * 0.33 ).g') + ';\n' +
       'float krR = smoothstep( ' + n(D.apnenec[2]) + ', ' + n(D.apnenec[2] + 0.18) + ', krR1 * 0.7 + krR3 * 0.3 + ( krL2 - 1.0 ) * 0.25 ) * krL2;\n' +
-      'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.kamen) + ' * ( 0.4 + krR2 * 0.7 + krR3 * 0.5 ), krR * 0.9 ); }\n' : '') +
+      (lo ? 'if ( krR > 0.0 ) { float krR2 = texture2D( krDt, vec2( krF.x * 0.19, krF.y * 0.06 ), 0.0 ).g; ' : '') + 'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.kamen) + ' * ( 0.4 + krR2 * 0.7 + krR3 * 0.5 ), krR * 0.9 ); }' + (lo ? ' }' : '') + '\n' : '') +
       'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.prst) + ' * dot( diffuseColor.rgb, vec3( 0.75, 0.75, 0.75 ) ), krE * krV * krD * 0.8 );\n' +
       'float krU2 = ( 1.0 - krV ) * ( 1.0 - krLc.x ) * smoothstep( 0.9, 0.6, krN.y / length( krN ) );\n' +   // (round 10: the bare steep ground weathered as the limestone, runnels down it; it was one smooth tone)
-      'if ( krU2 > 0.01 ) diffuseColor.rgb *= 1.0 + ( texture2D( krDt, krF * 0.09 ).g * 0.5 + texture2D( krDt, vec2( krF.x * 0.27, krF.y * 0.07 ) ).g * 0.5 - 0.5 ) * 1.5 * krU2;') +
+      (lo ? 'if ( krU2 > 0.01 && krHz < 0.9 ) diffuseColor.rgb *= 1.0 + ( texture2D( krDt, vec2( krF.x * 0.27, krF.y * 0.07 ) ).g - 0.5 ) * 1.06 * krU2;' :
+      'if ( krU2 > 0.01 ) diffuseColor.rgb *= 1.0 + ( texture2D( krDt, krF * 0.09 ).g * 0.5 + texture2D( krDt, vec2( krF.x * 0.27, krF.y * 0.07 ) ).g * 0.5 - 0.5 ) * 1.5 * krU2;')) +
       '\nif ( krLc.x > 0.0 ) diffuseColor.rgb = mix( mix( krP, vec3( 0.7, 0.74, 0.8 ) * ( 0.85 + krA.x * 0.3 ), krV * 0.85 ), vec3( 0.4, 0.41, 0.38 ) * ( 0.5 + krA.x ), krS * krD * krV * ' + (far ? '0.35' : '0.8') + ' );' +
-      (kind === 'terase' ? '\nif ( vKrZ > 0.01 ) { float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n' +
+      (kind === 'terase' ? '\nif ( vKrZ > 0.01' + vid + ' ) { ' + (lo ? 'vec4 krT1 = texture2D( krDt, krF * 0.36 ); float krT = krT1.b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = krT1.r;\n' :
+      'float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n') +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
     m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; sh.uniforms.krLc = U.krLc;
       if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;');
@@ -422,10 +427,20 @@
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 krFg;\nvarying vec2 vKrB;').replace('uHz, vHz )', 'uHz, max( vHz, vKrB.x * 0.58 * smoothstep( krFg.x, krFg.y, vKrB.y ) ) )'); }   // (the far view beside the ground's own tiles in the same fog as they are, by its true distance: a stepped pale edge lay across the canyon at 2600 m)
       if (kind === 'terase') sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krZid;\nvarying float vKrZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrZ = krZid;');   // (krZid: the terraces' walls, 0 on their floors)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\nuniform vec2 krLc;\n' + (far ? 'varying vec3 vKr0;\n' : kind === 'terase' ? 'varying float vKrZ;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
+      if (nz) {   // (NIZKA: the widest patches, hundreds of metres across, read at the mesh's corners instead of at every point; a phone that cannot read a picture there reads it as before)
+        const w0 = far ? '( kr0.xz + kr0.y * vec2( 0.6, 0.5 ) ) / ' : 'uv * 10.0 / ', [a, b] = far ? ['700.0', '1900.0'] : ['130.0', '610.0'], og = !!(r && r.capabilities && r.capabilities.maxVertexTextures > 0), q = far ? 'krW / ' : 'krQ.xz / ';
+        let f = sh.fragmentShader.replace('KRSRED', og ? 'vKrC.x' : 'texture2D( krDt, ' + q + a + ', 3.0 ).b').replace('KRVELIK', og ? 'vKrC.y' : 'texture2D( krDt, ' + q + b + ' + 0.37, 3.0 ).b');
+        if (og) { f = f.replace('#include <common>', '#include <common>\nvarying vec2 vKrC;');
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nvarying vec2 vKrC;\n#if __VERSION__ >= 300\n#define krBeri textureLod\n#else\n#define krBeri texture2DLod\n#endif')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrC = vec2( krBeri( krDt, ' + w0 + a + ', 4.0 ).b, krBeri( krDt, ' + w0 + b + ' + 0.37, 3.0 ).b );'); }
+        if (lo) { const mn = f.match(/0\.57 \) \)\.r \/ ([\d.]+)/);   // (the grit: finer than a pixel further off, its mean there; the ~58 m copy of it stays)
+          if (mn) for (const [a, b] of [['vec4 pkT = texture2D( map, vUv );', 'float krBm = 1.0 - smoothstep( 70.0, 110.0, pkDl ); vec4 pkT = vec4( ' + mn[1] + ' ); if ( krBm > 0.0 ) pkT = mix( pkT, texture2D( map, vUv ), krBm );'],
+            ['if ( pkSt > 0.01 ) {', 'if ( pkSt * krBm > 0.0 ) {'], ['0.25 ), pkSt );', '0.25 ), pkSt * krBm );']]) { if (f.indexOf(a) < 0) console.warn('mapileng, NIZKA: ' + a.slice(0, 60)); f = f.replace(a, b); } }
+        sh.fragmentShader = f; }
       if (!far) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '#if NUM_DIR_LIGHTS > 0\n{ vec3 krSo = directionalLights[ 0 ].color; ' +   // (round 10: the light the sunlit valley throws back on the ground turned from the sun: the steep at 2200 m and the terraces' walls were near black)
         'float krNL = dot( normalize( vPkN ), directionalLights[ 0 ].direction ); outgoingLight -= reflectedLight.directDiffuse * smoothstep( 0.38, 0.04, krNL );\n' +   // (the grazing sun fades out before the ground's own shadow begins: its edge ran along the mesh's crease, a black wedge)
         'outgoingLight += reflectedLight.indirectDiffuse * mix( vec3( 0.62, 0.55, 0.38 ), vec3( 0.12 ), krLc.x ) * smoothstep( 0.45, -0.15, krNL ) * ' + KRSON + '; }\n#endif\n#include <envmap_fragment>'); };
-    m.customProgramCacheKey = () => key + '|kp-' + kind + (lo ? 'n' : '') + (rb ? '|r' : ''); return m;
+    m.customProgramCacheKey = () => key + '|kp-' + kind + (nz ? 'n' : '') + (rb ? '|r' : ''); return m;
   }
   function krConcTex() {   // the concrete road (lines.concrete: Banaue's) in place of the asphalt: its slabs light grey, a fine grain, faint stains and a few
     // hairline cracks, a joint across it every 4 m (the road's uv: a repeat every 8 m along v); made once and kept, as the boards' atlases

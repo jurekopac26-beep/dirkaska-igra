@@ -95,6 +95,25 @@ Kaj je cenejše na NIZKI:
 
 Preverjeno: slike prej in potem na 4 mestih na progo, suho in dež, brez vidne razlike; senčilniki na SREDNJI in VISOKI enaki kot prej. Test `tests/browser/tla-nizka.test.mjs`. **Ni preverjeno na pravem telefonu.**
 
+## Mapileng, drugi krog (31. 12. 2026)
+
+Veja `proge/mapileng-hitrost-k1638-3012`, spremenjen samo `krPob` v `js/world-mapileng.js` in samo NIZKA. Stara in nova koda zaporedoma (`tools/cas-slike.mjs --proge=mapileng --det=low --n=3 --profil`, po tri meritve, ms na sliko, programsko risanje):
+
+| | prej | potem |
+|---|---|---|
+| suho | 152, 152, 159 | 122, 133, 128 |
+| dež | 142, 143, 151 | 119, 126, 125 |
+| tla / terase / daljni pogled (suho, povprečje) | 54 / 43 / 29 | 44 / 38 / 19 |
+| klici, tisoč oglišč | 137, 488 | 137, 488 |
+
+Najdražja so branja tekstur odeje na piko, ne računanje in ne geometrija: z vsemi branji zamenjanimi s konstanto je bila slika ~29 ms hitrejša, brez posameznega branja pa v mejah šuma. Zato na NIZKI:
+
+- najširše zaplate (130–1900 m) se berejo v ogliščih mreže namesto na vsaki piki (telefon, ki v ogliščih ne bere tekstur, jih bere kot prej);
+- listje in kamen eno skupno branje, samo do 50–75 m; drobni pesek tal do 70–110 m, dlje njegovo povprečje;
+- kar je v megli (nad 90 %), se drobno ne bere; škarpe teras dve branji namesto treh, goli strmi bregovi eno namesto dveh.
+
+Senčilniki na SREDNJI in VISOKI so enaki kot prej. Videz na NIZKI: robovi zaplat so malo drugačni, daljna pobočja bolj gladka. **Ni preverjeno na pravem telefonu.**
+
 ## Potrebe za druge seje (datotek nismo spreminjali)
 
 - `js/world-mapileng.js` (dodatek tal, ~332–390): 6 dodatnih branj na piko tudi tam, kjer je njihova teža 0 (do 14 m od kamere). Preskok s pogojem slike ne spremeni.
