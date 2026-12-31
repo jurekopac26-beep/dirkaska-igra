@@ -43,7 +43,7 @@ try {
     T.check(name + ': the championship goes on with ' + then + ', its other rounds as driven',
       !!r.c && r.c.id === id && r.c.diff === 1 && r.c.car === 'levs' && r.c.n === 19 && r.c.rounds.join() === keep.join() && r.c.first.join() === keep.map(t => keys[driven.indexOf(t)]).join() && r.track === then, JSON.stringify(r));
   }
-  // 1b. the same cups driven to the end before the change: over, so another event starts at once (not "Najprej končaj ali opusti prvenstvo"), and what the
+  // 1b. the same cups driven to the end before the change: over, so another event starts at once and nothing is set aside, and what the
   // end gave (the title, the best place, the career's place and money) is there once, as it was. Only one round short of the end: still being driven
   const old = await page.evaluate(() => { const g = (id) => Kariera.pot(Core.TRACKS, Core.CATS).cesta.vse.find(c => c.id === id).tracks.slice(0, -1).concat('giza');
     return { domaci: ['jezero', 'gora', 'riviera'], superstars: ['gozd', 'toskana', 'grom', 'monaco'], 'o-africa': g('o-africa'), 'o-world': g('o-world') }; });
@@ -53,9 +53,9 @@ try {
     await load({ v: 1, id, diff: 1, car: 'levs', n: 19, rounds: rounds(ids.slice(0, ids.length - short)) }, { v: 2, on: true, money: 5000, cars: ['levs', 'rally'], pot: pot1 });
     const r = await page.evaluate((id) => { const g = window.__game, c = g.career, R = JSON.parse(localStorage.getItem('tdgp-records') || '{}').champ[id];
       const o = { champ: g.champ && g.champ.rounds.length, title: R.best + '/' + R.titles, money: c.money, place: c.pot.pokali['o-africa'] + '/' + c.pot.pokali['o-world'] };
-      o.start = g.karieraStart('s1-krog', 1, ['levs']); o.toast = document.getElementById('toast').textContent; o.now = g.champ && g.champ.id; return o; }, id);
+      o.start = g.karieraStart('s1-krog', 1, ['levs']); o.toast = document.getElementById('toast').textContent; o.now = g.champ && g.champ.id; o.caka = Object.entries(JSON.parse(localStorage.getItem('tdgp-champ-caka') || '{}')).map(([k, c]) => k + ':' + c.rounds.length).join(); localStorage.removeItem('tdgp-champ-caka'); return o; }, id);
     const kept = r.title === '1/1' && r.money === 5000 && r.place === '1/1';
-    if (short) T.check(id + ' one round before its old end: still being driven, no other event starts; the rest as it was', r.champ === (id.startsWith('o-') ? ids.length - 1 : 0) && r.start === false && r.now === id && kept, JSON.stringify(r));
+    if (short) { const n = id.startsWith('o-') ? ids.length - 1 : 0; T.check(id + ' one round before its old end: another event starts at once, the cup under way waits with its rounds; the rest as it was', r.champ === n && r.start === true && r.now === 's1-krog' && r.caka === (n ? id + ':' + n : '') && kept, JSON.stringify(r)); }
     else T.check(id + ' driven to its old end: over, another event starts; its title, place and money as they were', r.champ === null && r.start === true && r.now === 's1-krog' && kept, JSON.stringify(r));
   }
   // 2. a wrong round is no deleted one

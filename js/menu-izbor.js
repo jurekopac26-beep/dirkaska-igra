@@ -44,7 +44,8 @@ window.MenuIzbor = (function () {
       const n = e.state && typeof e.state.nazaj === 'number' ? e.state.nazaj : 0;
       if (want >= 0) { if (n <= want) done(); return; }   // (our own step back)
       popping = true;
-      try { while (st.length && steps() > n) { const l = st.pop(); l.f(); } } finally { popping = false; }
+      const L = []; while (st.length && steps() > n) L.push(st.pop());   // (these only: one that opens another as it closes, the garage the career's map, keeps it)
+      try { for (const l of L) l.f(); } finally { popping = false; }
     });
     function push(who, f) { const l = { who, f, h: false }; st.push(l); if (want >= 0) waiting.push(l); else l.h = write(); }
     // a layer closed by itself: n of who's top layers (all of them if left out), their steps taken out of the history

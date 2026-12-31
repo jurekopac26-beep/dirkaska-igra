@@ -8,8 +8,8 @@
 // back and Izberi progo lead straight to the track step), a race from the menu (the intro
 // off, the short intro with its video and Skip; in Circuit race the race weekend's calendar: qualifying off by default and remembered
 // when switched on, the race from the back of the grid without it, Back, the pad) and the way back to the title, the game's own screens the menu links to, the
-// layouts (upright, on its side, a small phone), the old menu that stays for ?menu=old, and the career's path of 1.0 (its strip in the
-// Career panel, its hub: stages, cups, class cups; a locked cup refused, an open one started).
+// layouts (upright, on its side, a small phone), the old menu that stays for ?menu=old, and the career's path of 1.0 (its
+// hub without the valley: stages, cups, class cups; a locked cup refused, an open one started).
 // Part 1 of 3 (split on 27. 11. 2026 so each part runs under 15 min on GitHub; what they share: menu-lib.mjs): sections 1 (the title,
 // the modes, the tracks of every mode), 4 (the track step) and 4b (the row's Opponents). Part 2: menu-2.test.mjs; part 3: menu-3.test.mjs.
 //   node tests/browser/menu.test.mjs
@@ -295,15 +295,20 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.click('.thead [data-act="back"]');
 
     // the game's own screens the title links to, and the way back to it
-    for (const [act, id] of [['game:to-settings', 's-settings'], ['game:to-board', 's-board'], ['game:to-online', 's-online'], ['career', null]]) {
+    for (const [act, id] of [['game:to-settings', 's-settings'], ['game:to-board', 's-board'], ['game:to-online', 's-online']]) {
       await click(page, act);
-      let on;
-      if (act === 'career') { await click(page, 'game:to-career'); on = (await shown(page)).join(); T.check('Career: the four ways; Career opens the game\'s own career screen', on === 's-career', on); }
-      else { on = (await shown(page)).join(); T.check(`${act} opens the game's screen ${id}`, on === id, on); }
+      const on = (await shown(page)).join(); T.check(`${act} opens the game's screen ${id}`, on === id, on);
       await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
       const sc = await ev(page, 'return Menu.debug().screen + ":" + Menu.debug().titleSub;');
       T.check(`from there, back to the menu's title`, sc.startsWith('title:'), sc);
     }
+    // no career yet: CAREER asks first (its window; all of it: kariera-takoj.test.mjs); Back creates nothing
+    await click(page, 'career');
+    const kn = await ev(page, 'return { on: !!root.querySelector(".sheet.knova"), nova: __game.karieraStanje() };');
+    T.check('CAREER with no career: the window of a new one, over the title', kn.on && kn.nova === 'nova', JSON.stringify(kn));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    const kz = await ev(page, 'return { on: !!root.querySelector(".sheet.knova"), nova: __game.karieraStanje(), title: Menu.debug().screen };');
+    T.check('Back: the window closed, no career', !kz.on && kz.nova === 'nova' && kz.title === 'title', JSON.stringify(kz));
     T.check('no page errors on the track step, in the weather, the options, the car, the race and the links', !real(errors).length, real(errors).join(' | '));
     await ctx.close();
   }
@@ -360,7 +365,7 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('a race from the menu with 12 rivals: 13 cars (the Nordschleife\'s own 20 not added)', rc.id === 'nring' && rc.cars === 13, JSON.stringify(rc));
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(500);
     // the career: the same choice (since 24. 12. 2026), the race with it
-    await page.evaluate(() => __game.onAction('career-toggle'));
+    await page.evaluate(() => __game.karieraZacni());
     await page.evaluate(() => __game.onAction('to-title')); await page.waitForTimeout(400);
     await click(page, 'single');
     const car = await ev(page, 'const o = root.querySelector(".trow .opp"); return { txt: o.textContent, btn: !!o.querySelector("button"), riv: __game.S.rivals };');

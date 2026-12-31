@@ -1,6 +1,6 @@
 // Šola vožnje · Nazaj after the school is done (the review of 25. 12.): the whole drive through the 32 rings, then »Nazaj« clicked with the
-// mouse at 1280×800 and 390×844, from the career's map (SCHOOL → START) and from the title's Šola vožnje screen: the results close and the
-// menu the drive came from is there. The error tool (js/napake.js, on as in the game) never asks »Želiš shraniti to igro …«: its question
+// mouse at 1280×800 and 390×844, from the career's map (SCHOOL → START): the results close and the map is there again; with no career
+// going on the title. The error tool (js/napake.js, on as in the game) never asks »Želiš shraniti to igro …«: its question
 // was under the results (z-index 26 and 30), so Nazaj seemed dead. At the start no »DIRKA NA VRH!«, the text of a race.
 // The car is put before each ring and driven through it (sola-vozila.test.mjs drives the whole road); the recording is longer than the 40
 // samples the question needs.
@@ -44,7 +44,7 @@ async function run(vp) {
   await page.evaluate(() => { const m = document.getElementById('h-msg'), seen = window.__msgs = []; new MutationObserver(() => { if (m.textContent && seen[seen.length - 1] !== m.textContent) seen.push(m.textContent); }).observe(m, { childList: true, subtree: true, characterData: true }); });
 
   // 1. from the career's map
-  await page.click('[data-act="career"] >> visible=true'); await page.waitForTimeout(400); await page.click('[data-act="kpot"]');
+  await page.click('[data-act="career"] >> visible=true');
   await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 });
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
   await page.evaluate(() => MenuAtlas.root().querySelector('.atl-list [data-sola]').click());
@@ -56,13 +56,15 @@ async function run(vp) {
   const a = await after(page, () => !document.getElementById('sola-izid') && window.MenuAtlas && MenuAtlas.isOpen()); await page.waitForTimeout(700); await shot('nazaj');
   T.check(name + ': one click on Nazaj: no question, the results closed, the career\'s map', !a.asked && !a.izid && a.map && !a.loading && !a.cur, JSON.stringify(a));
 
-  // 2. from the title's Šola vožnje screen
+  // 2. with no career going on: the title
   await page.evaluate(() => { document.getElementById('nk-vpr')?.remove(); window.__game.onAction('to-title'); });
   await page.waitForFunction(() => !Core.TRACKS.some((d) => d.id === 'sola'), null, { timeout: 60000 });
-  await page.evaluate(() => { window.__game.onAction('to-school'); window.__game.onAction('sola-go', document.querySelector('[data-act="sola-go"]')); });
+  await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.on = false; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
+  await page.reload(); await ready();
+  await page.evaluate(() => { window.__game.onAction('sola-go'); });
   const d2 = await drive(page); await nazaj(page);
-  const b = await after(page, () => !document.getElementById('sola-izid') && window.__game.screen === 'school');
-  T.check(name + ': from the Šola vožnje screen: Nazaj opens it again, no question', d2.end && !b.asked && !b.izid && !b.loading && b.screen === 'school', JSON.stringify([d2, b]));
+  const b = await after(page, () => !document.getElementById('sola-izid') && window.__game.screen === 'title' && !Sola.cur);
+  T.check(name + ': with no career going on: Nazaj opens the title, no question', d2.end && !b.asked && !b.izid && !b.loading && !b.map && b.screen === 'title', JSON.stringify([d2, b]));
   T.check(name + ': no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
   await page.close();
 }
