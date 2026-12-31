@@ -5375,6 +5375,22 @@ const Core = (function () {
     }
   }
   const propLow = (b) => { let lo = 1e9; for (const p of KR && b.K.ptsR || b.K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; } return b.y + lo; };   // (the height of its lowest point)
+  // Realistična, a braking board almost at rest on fewer than four of its contact points (K1862, 31. 12. 2026): on its end, on one edge of a plate, on one foot.
+  // Two plates on a hinge do not stay so: it tips over the plate it leans to (BTIP rad/s about the lowest points on that side, for BTIPT s at most: a
+  // car or another board may hold it), and once its middle is past them it falls. → true: it may not go to sleep yet; false: it lies on a plate, or
+  // stands on its legs, or on them and a plate's edge. (b.tp, the time it has been tipping: only a board in Realistična has it)
+  const BTIP = 0.9, BTIPT = 0.8;
+  function boardTip(b, gs, q, dt) {
+    const P = b.K.ptsR, c = Math.cos(Math.PI / 6); let dx = 0, dy = 1, dz = 0, lo = 1e9, n = 0, a = 0;
+    for (const s of [-1, 1]) { const u = qRot(b, s * c, 0.5, 0, _r3); if (u[1] < dy) { dx = u[0]; dy = u[1]; dz = u[2]; } }   // (outward from the faces: the one turned down more)
+    const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    const over = (p) => { const r = qRot(b, p[0], p[1], p[2], _r3); return r[1] - gs * (r[0] * q.tx + r[2] * q.tz); };   // (over the ground, from the middle's)
+    for (const p of P) lo = Math.min(lo, over(p));
+    for (const p of P) if (over(p) < lo + 0.06) { n++; a = Math.max(a, _r3[0] * dx + _r3[2] * dz); }
+    if (n > 3 || dy > 0.25 || l < 0.1) return n < 2;   // (on its feet: it may; balanced on one foot it falls by itself)
+    if (a > 0 && (b.tp = (b.tp || 0) + dt) < BTIPT) { b.wx = BTIP * dz; b.wz = -BTIP * dx; b.vx = -BTIP * lo * dx; b.vy = BTIP * a; b.vz = -BTIP * lo * dz; }
+    return true;
+  }
   function propStep(race, b, T, dt) {
     const K = b.K;
     b.age += dt; b.vy -= PROP_G * dt;
@@ -5426,6 +5442,7 @@ const Core = (function () {
     for (let o = -1; o <= 1; o++) { const L = arr[(b.bk + o + nb) % nb]; for (let n = L.length - 1; n >= 0; n--) { const c = L[n]; if (c !== b && !c.dead) propPair(race, b, c); } }
     const v2 = b.vx * b.vx + b.vy * b.vy + b.vz * b.vz, w2 = b.wx * b.wx + b.wy * b.wy + b.wz * b.wz;
     if (touch && v2 < 0.05 && w2 < 0.2) b.t += dt; else b.t = 0;
+    if (PR) { if (!(touch && v2 < 1 && w2 < 0.8)) b.tp = 0; else if (b.age < 20 && boardTip(b, gs, q, dt)) b.t = 0; }
     if (b.t > 0.35 || (b.age > 20 && v2 < 1)) { b.sleep = true; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.t = 0; }
     if (!Number.isFinite(b.x + b.y + b.z + b.qw + b.vx + b.vz) || b.y < gy - 6) {   // safety: put it back upright beside the road
       const i = q.i >= 0 ? q.i : 0; b.x = T.px[i]; b.z = T.pz[i]; b.y = gy + K.h0; b.qx = b.qz = 0; b.qy = 0; b.qw = 1; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.sleep = true;
