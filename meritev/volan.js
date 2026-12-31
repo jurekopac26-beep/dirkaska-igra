@@ -1,0 +1,5 @@
+// zagozdeni (pot < 3 m brez volana): ali volan (3 s nazaj, 2 s naprej, levo ali desno) avto resi (razdalja od kota po izhodu, pot)
+const q=require('./mer.js');const {B,drive,step,put,X0,Z0,R}=q;let out=[];for(const m of['mravlja','kaze']){const r=drive(m),P=r.player;let n=0,ok=0;const bad=[];
+const run=(v,a,of,s1,s2)=>{q.reset();const bs=[B.box(X0+20.1,Z0,.1,40,0),B.box(X0,Z0+20.1,40,.1,0)].map(b=>B.add(b));const h=(45+a)*R;put(P,X0+20-14*Math.cos(h)-of*Math.SQRT1_2,Z0+20-14*Math.sin(h)+of*Math.SQRT1_2,h,v);let w=0;for(let k=0;k<780;k++){const x=P.x,z=P.z;step(r,k<180?1:k<540?0:1,k>=180&&k<540?1:0,k<180?0:k<540?s1:s2);if(k>=180&&P.speed>.3)w+=Math.hypot(P.x-x,P.z-z);}for(const b of bs)B.remove(b);return w;};
+for(let v=20;v<=100;v+=5)for(const a of[-4,-2,0,2,4])for(const of of[0,.35])if(run(v,a,of,0,0)<3){n++;const best=Math.max(run(v,a,of,1,-1),run(v,a,of,-1,1),run(v,a,of,1,1),run(v,a,of,-1,-1));if(best>=3)ok++;else bad.push([v,a,of,best.toFixed(1)].join('/'));}
+console.log(process.argv[3],m,'zagozdenih',n,'z volanom resenih',ok,bad.join(' '));}
