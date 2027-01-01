@@ -240,6 +240,8 @@
   const grus = (x, y, z) => { const h = up(y), t = 0.9 + 0.2 * nB(x / 9, z / 9); return LOW.map((v, m) => lerp(v, HIGH[m], h) * t); };
   // how bare the ground is d metres beyond the windrow: the gravel thrown off the road (r: how far it reaches there) ...
   const bare = (d, r) => 1 - sstep(r - 0.8, r + 2.2, d);
+  // how many loose stones lie there (the ground shader's own granite stones): close together at the windrow, scattered where the gravel ends
+  const stones = (x, z, d, r) => lerp(0.78, 0.3, sstep(0, r + 1.5, d)) * (0.86 + 0.28 * nB(x / 6, z / 6));
   // ... and the cut banks above the road and the side-cast fill below it, patchy, fading out 5 to 17 m from the roadway (sl: the slope)
   const bank = (x, z, d, sl) => sstep(0.24, 0.5, sl) * (1 - sstep(5, 17, d)) * (0.45 + 0.55 * sstep(0.3, 0.62, nC(x / 7, z / 7)));
 
@@ -256,8 +258,8 @@
         const p = W(si, i, k), u = W(si, i0, k), v = W(si, i1, k), l = W(si, i, Math.max(0, k - 1)), r = k < 3 ? W(si, i, k + 1) : [x5, h5, z5], d = q[k][0] - q[0][0];
         const A = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], B = [r[0] - l[0], r[1] - l[1], r[2] - l[2]];
         let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const L = Math.hypot(n[0], n[1], n[2]) || 1, f = n[1] < 0 ? -1 / L : 1 / L; n = n.map(h => h * f);
-        const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[2], d, sl) : 0) : 1 - 0.35 * sstep(0.7, 0.95, c);
-        at.set(key(p[0], p[2]), { n, g, c: grus(p[0], p[1], p[2]), si, i, k });
+        const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[2], d, sl) : 0) : 1;
+        at.set(key(p[0], p[2]), { n, g, c: grus(p[0], p[1], p[2]), st: stones(p[0], p[2], d, r0), si, i, k });
         tiles.add(K.flatAt(p[0], p[2])[0]);
       }
     }
@@ -290,18 +292,18 @@
   // the ground's own grid beyond the verge (5 m): the same bare grus, and loose granite stones in it
   const banks = (ctx, o) => {
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
-    const gm = API.pkGMean, on = (v, o0) => Math.abs((v - o0) / 5 - Math.round((v - o0) / 5)) < 2e-4, stones = (x, z) => 0.2 + 0.4 * nB(x / 6, z / 6);
+    const gm = API.pkGMean, on = (v, o0) => Math.abs((v - o0) / 5 - Math.round((v - o0) / 5)) < 2e-4;
     ctx.root.traverse(m => {
       const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return;
       const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z));
-        if (e) { cv.setX(v, Math.max(cv.getX(v), stones(x, z) * e.g)); continue; }
+        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); continue; }
         if (!on(x, G.x0) || !on(z, G.z0)) continue;
         const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d < -6 || d > 17) continue; const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
         const b = Math.max(bare(d, E.reach[si][i]), ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
         const q = grus(x, y, z); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
-        cv.setXY(v, lerp(cv.getX(v), stones(x, z), b), cv.getY(v) * (1 - b));
+        cv.setXY(v, lerp(cv.getX(v), stones(x, z, d, E.reach[si][i]), b), cv.getY(v) * (1 - b));
       }
       c.needsUpdate = cv.needsUpdate = true;
     });
