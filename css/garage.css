@@ -160,7 +160,7 @@ svg { display: block; }
   background: linear-gradient(180deg, #3aa4e6, #1f78bd); border: 2px solid #8fd0f7; box-shadow: 0 5px 0 #14527f; }
 .g-btn-track:active { box-shadow: 0 2px 0 #14527f; }
 /* (the flag whole, in its own proportions) */
-.g-btn-track .fl { flex: none; width: auto; height: 1.35em; max-width: 2.5em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.g-btn-track .fl { flex: none; width: auto; max-height: 1.35em; max-width: 2.72em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
 .g-btn-track .fl:not(img) { width: 2.02em; }
 .g-btn-track.not { filter: grayscale(.85) brightness(.72); }   /* (a car not the player's: buy or rent it first) */
 .g-btn-go { flex: 1 1 auto; background: linear-gradient(180deg, #ee4b3f, #c8261d); border: 2px solid #ff7a6e; box-shadow: 0 5px 0 #8e1a14, 0 8px 22px rgba(226, 56, 45, .35); }
@@ -278,7 +278,7 @@ svg { display: block; }
   .g-btn-go.buy { font-size: 25px; gap: 4px; }
   .g-btn-go.lock { font-size: 20px; }
   .g-btn-rent { font-size: 21px; gap: 4px; }
-  .g-btn-track { font-size: 16px; }
+  .g-btn-track { font-size: 15px; flex-basis: 40%; gap: 6px; padding: 0 6px; }
   .g-menu { left: 50%; right: auto; width: min(560px, calc(100% - 20px)); top: calc(62px + var(--st)); transform: translate(-50%, -14px) scale(.98); }
   .g-menu.d4 { transform: translate(-50%, 46px) scaleY(.35); }
   .g-menu.d4.on { transform: translate(-50%, 0); }
@@ -301,7 +301,7 @@ svg { display: block; }
   .g-cars2 { display: contents; }
   .g-cb { height: 84px; grid-row: 1; }
   .g-btn { height: 84px; font-size: clamp(28px, 3.1vw, 38px); }
-  .g-btn-go.buy { font-size: clamp(26px, 2.7vw, 32px); }
+  .g-btn-go.buy, .g-btn-rent { font-size: clamp(26px, 2.7vw, 32px); }
   .g-btn-go.lock { font-size: clamp(20px, 2.1vw, 26px); }
   .g-btn-track { font-size: clamp(16px, 1.6vw, 20px); }
   .g-cb.prev { grid-column: 1; }

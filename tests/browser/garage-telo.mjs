@@ -1,5 +1,5 @@
-// The garage (garaza.html): the workshop over the whole screen (the page's buttons over it: Izberi progo and the coins at the top, the
-// car's name, the cars before and after it, back and Izberi at the bottom), the guide on the first visit; no shelves behind the car nor
+// The garage (garaza.html): the workshop over the whole screen (the page's buttons over it: the arrow back and the coins at the top, the
+// car's name, the cars before and after it, Izberi progo and Dirkaj at the bottom), the guide on the first visit; no shelves behind the car nor
 // before it (a part is chosen by a tap on the car or in the menu: garaza-klik.test.mjs, garaza-obris-dela.test.mjs); ring 9 over the car
 // with its two hanging arms (no robot nor stand on the floor), the chamber's glass; the camera (left and right only); the engine's menu
 // behind the page's (four tabs with their prices, four tiles, buying: coins, the tyres on offer, the stock part back), the parts put on
@@ -119,13 +119,13 @@ try {
   // (the whole screen), the room drawn in a sensible number of draws
   if (DEL === 1) {
     const u = await ui(), calls = await page.evaluate(() => { __garage.advance(0.1); return Garage3D.renderer.info.render.calls; });
-    T.check('opens: 11.500 by the gold coin, LEV S on the turntable, the go button "Izberi", Izberi progo at the top (a flag, no words: no track known yet, a chequered one)', u.money === '11.500' && u.name === 'LEV S' && u.info.car === 'levs' && u.go === 'Izberi' && u.track === 'Izberi progo' && u.flag, JSON.stringify({ money: u.money, name: u.name, car: u.info.car, go: u.go }));
+    T.check('opens: 11.500 by the gold coin, LEV S on the turntable, the go button "Dirkaj", Izberi progo beside it (its flag: no track known yet, a chequered one)', u.money === '11.500' && u.name === 'LEV S' && u.info.car === 'levs' && u.go === 'Dirkaj' && u.track === 'Izberi progo' && u.flag, JSON.stringify({ money: u.money, name: u.name, car: u.info.car, go: u.go }));
     const L0 = await page.evaluate(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), st = r('g-stage'), app = document.getElementById('g-app').getBoundingClientRect(), cr = r('g-cr'), hd = document.querySelector('.g-head').getBoundingClientRect();
       const pv = r('g-prev'), nx = r('g-next'), go = r('g-go'), row = document.querySelector('.g-namerow').getBoundingClientRect(), nm = [...document.querySelectorAll('.g-cb .nm')];
       return { full: Math.abs(st.top - app.top) < 1 && Math.abs(st.bottom - app.bottom) < 1 && Math.abs(st.width - app.width) < 1, coin: +(cr.width / (hd.width - 28)).toFixed(2), hr: r('g-vrsta').top >= cr.bottom && Math.abs(cr.right - (hd.right - 14)) < 2, cars: pv.bottom <= go.top && nx.bottom <= go.top && Math.abs(pv.top - nx.top) < 1 && pv.right < nx.left,
         names: nm.map(n => n.textContent), named: nm.every(n => n.textContent.length > 1 && n.textContent !== 'LEV S' && n.scrollWidth <= n.clientWidth + 1), row: row.width <= 1 && row.height <= 1,
         imgs: [...document.querySelectorAll('.g-cb .th img')].length, shift: Garage3D.camera.view ? Garage3D.camera.view.offsetY : 0 }; });
-    T.check('the workshop over the whole page, raised (its picture shifted up), the coins at the right as on main, the button with the car and the truck under them, the two cars\' buttons (their names in them, the car\'s own only for the ear) over back and Izberi', L0.full && L0.shift > 30 && L0.coin > 0.15 && L0.hr && L0.cars && L0.named && L0.row, JSON.stringify(L0));
+    T.check('the workshop over the whole page, raised (its picture shifted up), the coins at the right as on main, the button with the car and the truck under them, the two cars\' buttons (their names in them, the car\'s own only for the ear) over Izberi progo and Dirkaj', L0.full && L0.shift > 30 && L0.coin > 0.15 && L0.hr && L0.cars && L0.named && L0.row, JSON.stringify(L0));
     T.check('the worn car shows its wear: dirt and scratches on the paint', u.info.dirt > 0.2 && u.info.scr > 0.2, JSON.stringify(u.info));
     T.check('draw calls of the garage stay modest (< 260)', calls > 20 && calls < 260, calls + ' calls');
     const kept = await page.evaluate(() => Garage3D._dbg.pieces.filter(p => p.g || p.sm).length);
@@ -268,7 +268,7 @@ try {
     await page.evaluate(() => __garage.pickCar('kozorog')); await run();
     await page.evaluate(() => __garage.buy());
     const u2 = await ui();
-    T.check('bought: the KOZOROG TC for 140.000 🪙 (the veteran\'s money less 140.000), the go button now chooses it', u2.S.cars.kozorog.own && u2.S.money === vt.vm - 140000 && u2.go === 'Izberi' && u2.info.car === 'kozorog', JSON.stringify({ money: u2.S.money, go: u2.go }));
+    T.check('bought: the KOZOROG TC for 140.000 🪙 (the veteran\'s money less 140.000), the go button now races in it', u2.S.cars.kozorog.own && u2.S.money === vt.vm - 140000 && u2.go === 'Dirkaj' && u2.info.car === 'kozorog', JSON.stringify({ money: u2.S.money, go: u2.go }));
     // (the head lamps off the trolley on a car that draws them as parts of their own (the KOZOROG): roka 1 (the near side's) takes the old one
     // off, roka 2 the new one itself off the parked trolley, it goes into the lamp's own seat, the far one after it, the old pair onto the
     // trolley and out; they blink; KONČANO, 14 s; the yellow ones after them the same; ↺ SERIJSKO: the stock ones brought the same way)
@@ -637,7 +637,7 @@ try {
     T.check('from the muscle car with » (and the buttons of the two halves): the first car not owned drives onto the table, for sale only (Kupi with its price, no Najemi); the second one not owned: Najemi with its rent (5 % of its price, at least 1.000 🪙) beside Kupi with its price',
       cab.free.length === 2 && cab.c.join() === ['muscle', cab.free[1], cab.free[0]].join() && b1.car === cab.free[0] && b1.shown === cab.free[0] && b1.rent === null && !b1.two && b1.act === 'buy' && /^Kupi · [\d.]+ 🪙$/.test(b1.go)
       && b2.car === cab.free[1] && b2.shown === cab.free[1] && b2.two && b2.act === 'buy' && /^Najemi/.test(b2.rent) && /^Kupi/.test(b2.go) && cab.rent >= 1000 && b2.rent.replace(/[^0-9]/g, '') === String(cab.rent) && cab.rent === Math.max(1000, Math.round(cost * 0.05 / 50) * 50), JSON.stringify({ cab, n1, b1, n2, b2 }));
-    // Najemi: the rent paid, the car the player's for one race (Izberi), NAJET ZA ENO DIRKO; back to the muscle car
+    // Najemi: the rent paid, the car the player's for one race (Dirkaj), NAJET ZA ENO DIRKO; back to the muscle car
     const r0 = await ui();
     await page.evaluate(() => document.getElementById('g-rent').click()); await page.evaluate(() => new Promise(r => setTimeout(r, 50))); const r1 = await ui(), rc = await page.evaluate(() => document.getElementById('g-chip').textContent);
     // (one car rented at a time: another one rented gives the first back, its rent paid back; the review of 4. 11. 2026)
@@ -645,8 +645,8 @@ try {
       S.rent = b; __garage.render(); const m0 = S.money, shown = !document.getElementById('g-rent').hidden; document.getElementById('g-rent').click(); await new Promise(r => setTimeout(r, 50));
       return { b, shown, back: m0 - S.money === __garage.rentOf(a) - __garage.rentOf(b), rent: S.rent, toast: document.getElementById('g-toast').textContent }; }, cab.free[1]);
     const n3 = await next('muscle', '#g-prev'); await page.evaluate(() => { __garage.S.rent = null; __garage.render(); });   // (given back: the rest as before)
-    T.check('a car rented: Najemi with its rent (' + cab.rent + ' 🪙) paid, the car rented for one race (Izberi, not bought), NAJET ZA ENO DIRKO; « back to the muscle car after (from the other half: its button, the car shown there last)',
-      r0.info.car === cab.free[1] && r0.S.money - r1.S.money === cab.rent && r1.S.rent === cab.free[1] && !r1.S.cars[cab.free[1]].own && r1.go === 'Izberi' && /NAJET ZA ENO DIRKO/.test(rc)
+    T.check('a car rented: Najemi with its rent (' + cab.rent + ' 🪙) paid, the car rented for one race (Dirkaj, not bought), NAJET ZA ENO DIRKO; « back to the muscle car after (from the other half: its button, the car shown there last)',
+      r0.info.car === cab.free[1] && r0.S.money - r1.S.money === cab.rent && r1.S.rent === cab.free[1] && !r1.S.cars[cab.free[1]].own && r1.go === 'Dirkaj' && /NAJET ZA ENO DIRKO/.test(rc)
       && n3.length === (n2[0] === '»' ? n1.length + n2.length : 1 + n1.length) && (await ui()).info.car === 'muscle', JSON.stringify({ r0: { car: r0.info.car, money: r0.S.money }, r1: { money: r1.S.money, rent: r1.S.rent, go: r1.go }, rc, n1, n2, n3 }));
     T.check('rented again while another car is rented: Najemi shown, the first car given back (its rent paid back: the difference taken), this one rented, the toast says so',
       sw.shown && sw.back && sw.rent === cab.free[1] && /vrnjen/.test(sw.toast), JSON.stringify(sw));
@@ -711,10 +711,10 @@ try {
     await page.evaluate(() => __garage.onAct('lang'));
     await tap('rgl:TURBO'); const d = await menuDom();
     const t = await page.evaluate(() => ({ go: document.getElementById('g-go').textContent, track: document.getElementById('g-track').getAttribute('aria-label'), html: document.documentElement.lang }));
-    T.check('English: Choose, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (for the rally car, B665; the coins as the game writes them)', t.go === 'Choose' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
+    T.check('English: Race, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (for the rally car, B665; the coins as the game writes them)', t.go === 'Race' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
     await page.evaluate(() => { __garage.closeMenu(); __garage.onAct('lang'); });
     const sl = await page.evaluate(() => document.getElementById('g-go').textContent);
-    T.check('back in Slovenian', sl === 'Izberi', sl);
+    T.check('back in Slovenian', sl === 'Dirkaj', sl);
   }
 
   // 7. every car of the game on the turntable, all its upgrades at the top level: built, the parts measured onto it
@@ -824,7 +824,7 @@ try {
   }
 
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the car whole between the page's buttons
-  // (Izberi progo at the top, the car's menu button and the cars' buttons at the bottom, their names in them, whole), every one of them free to tap; the
+  // (the arrow back at the top, the car's menu button, the cars' buttons and Izberi progo at the bottom, their names in them, whole), every one of them free to tap; the
   // walls have nothing to tap any more (till 29. 12. 2026 the regal, the maquettes, SERVICE, the colour circles, the drawers). The car's own panel
   // open: beside the car, whole in the window, over the cars' buttons
   if (DEL === 4 && VSE) {
@@ -838,17 +838,17 @@ try {
         const free = (s) => { const e = document.querySelector(s), b = e.getBoundingClientRect(), o = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); return !!o && e.contains(o); };
         const bb = Garage3D.bodyBox(), g = Garage3D.renderer.domElement.getBoundingClientRect(), X = [], Y = [], nm = [...document.querySelectorAll('.g-cb .nm')];
         for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).project(Garage3D.camera); X.push(g.left + (v.x + 1) / 2 * g.width); Y.push(g.top + (1 - v.y) / 2 * g.height); }
-        return { id: Garage3D.info.car, st: K.dataset.st, part: GarageKlik.M.st.el, car: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), track: r('#g-track'), prev: r('#g-prev'), tog: r('#g-klik .gk-tog'), klik: r('#g-klik'), free: ['#g-track', '#g-prev', '#g-go', '#g-next', part ? '#g-klik .gk-gl' : '#g-klik .gk-tog'].map(s => +free(s)).join(''),
+        return { id: Garage3D.info.car, st: K.dataset.st, part: GarageKlik.M.st.el, car: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), back: r('#g-nazaj'), prev: r('#g-prev'), tog: r('#g-klik .gk-tog'), klik: r('#g-klik'), free: ['#g-nazaj', '#g-track', '#g-prev', '#g-go', '#g-next', part ? '#g-klik .gk-gl' : '#g-klik .gk-tog'].map(s => +free(s)).join(''),
           names: nm.map(n => n.textContent), whole: nm.length > 0 && nm.every(n => n.textContent.length > 1 && n.scrollWidth <= n.clientWidth + 1), row: document.querySelector('.g-namerow').getBoundingClientRect().width }; }, part);
       const z = await lay(), d = await lay('turbo');
-      R.push({ ...z, ok: z.st !== 'del' && z.car[0] >= 0 && z.car[1] >= z.track[3] && z.car[2] <= w && z.car[3] <= z.tog[1] && z.tog[3] <= z.prev[1] && z.prev[3] <= h && z.free === '11111' && z.whole && z.row <= 1 });
-      R.push({ ...d, ok: d.st === 'del' && d.part === 'turbo' && d.klik[0] >= d.car[2] && d.klik[1] >= 0 && d.klik[2] <= w && d.klik[3] <= d.prev[1] && d.car[0] >= 0 && d.car[1] >= 0 && d.car[3] <= d.prev[1] && d.free === '11111' });
+      R.push({ ...z, ok: z.st !== 'del' && z.car[0] >= 0 && z.car[1] >= z.back[3] && z.car[2] <= w && z.car[3] <= z.tog[1] && z.tog[3] <= z.prev[1] && z.prev[3] <= h && z.free === '111111' && z.whole && z.row <= 1 });
+      R.push({ ...d, ok: d.st === 'del' && d.part === 'turbo' && d.klik[0] >= d.car[2] && d.klik[1] >= 0 && d.klik[2] <= w && d.klik[3] <= d.prev[1] && d.car[0] >= 0 && d.car[1] >= 0 && d.car[3] <= d.prev[1] && d.free === '111111' });
       // (the guide's last step: a ring round each of the buttons for the other cars, its bubble beside them, clear of them)
       R.push(await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); __garage.guide(3); const el = document.getElementById('g-guide'), rings = [...el.querySelectorAll('.ring')].map(e => e.getBoundingClientRect()), bub = el.querySelector('.bub').getBoundingClientRect(); __garage.guide(4);
         return { rings: rings.map(r => [Math.round(r.left), Math.round(r.top), Math.round(r.width)]), bub: [Math.round(bub.left), Math.round(bub.top), Math.round(bub.width), Math.round(bub.bottom)], ok: rings.length === 2 && rings.every(r => r.width > 60 && bub.bottom <= r.top) }; }));
     }
     await viewport(412, 915, 600);
-    T.check('lying down (640 × 360, 915 × 412): the car whole between the page\'s buttons (Izberi progo at the top, its menu\'s button and the cars\' buttons at the bottom, their names in them), every button free to tap; its panel open beside it, whole in the window over the cars\' buttons, its main button free to tap; the guide\'s rings round the buttons for the other cars, its bubble beside them', R.every(x => x.ok), JSON.stringify(R));
+    T.check('lying down (640 × 360, 915 × 412): the car whole between the page\'s buttons (the arrow back at the top, its menu\'s button, the cars\' buttons and Izberi progo at the bottom, their names in them), every button free to tap; its panel open beside it, whole in the window over the cars\' buttons, its main button free to tap; the guide\'s rings round the buttons for the other cars, its bubble beside them', R.every(x => x.ok), JSON.stringify(R));
   }
 
   // 8d. no zoom (the user's wish, #1766, 19. 12.; it replaces 30. 10.): the mouse's wheel up and down, two fingers apart: the camera's
@@ -890,7 +890,7 @@ try {
     T.check('from the game\'s car screen: the car (over its place, clear of the panel, "Tapni avto za garažo") tapped opens the garage with it, the TITAN in green; the profile kept (the same credits), the MOCKUP bar there',
       tap.on && tap.over && tap.clear && tap.hint === 'Tapni avto za garažo' && tap.car === 'titan' && tap.color === 5 && shown1 && /index\.html$/.test(url1) && (!dz || g.sflag === '' || g.sflag === dz) && g.car === 'titan' && g.shown === 'titan' && g.color === 0x2fa84f && g.money === before.money && g.demo,
       JSON.stringify({ tap, url1, dz, shown1, g, before }));
-    await tapLate(fr, '.g-foot .g-btn-back');   // (closing the garage: tapLate, below)
+    await tapLate(fr, '#g-nazaj');   // (closing the garage: tapLate, below)
     await page.waitForFunction(() => window.__game && __game.screen === 'car' && document.getElementById('garaza').classList.contains('off'), null, { timeout: 180000 });
     await page.waitForTimeout(300);
     const b = await page.evaluate(() => ({ screen: __game.screen, car: Core.MODELS[__game.S.car].id, name: document.getElementById('car-name').textContent, url: location.search, on: document.getElementById('car-garage').classList.contains('on') }));
@@ -909,13 +909,13 @@ try {
     await fr.waitForFunction(() => __garageEmbed.shown && Garage3D.ready && __garage.S.car === 'titan', null, { timeout: 60000 });
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     const same = await fr.evaluate(() => window.__isti === 1 && document.getElementById('g-load').classList.contains('done'));   // (two frames later: still that page, nothing loaded anew)
-    const gumb = () => fr.evaluate(() => { const b = document.getElementById('g-track'), S = __garage.S; return { car: S.car, own: S.cars[S.car].own, off: b.disabled, txt: b.textContent, go: document.getElementById('g-go').textContent, mine: Object.keys(S.cars).find(id => S.cars[id].own) || null }; });
+    const gumb = () => fr.evaluate(() => { const b = document.getElementById('g-track'), S = __garage.S; return { car: S.car, own: S.cars[S.car].own, off: b.classList.contains('not') && b.getAttribute('aria-disabled') === 'true', txt: b.textContent, go: document.getElementById('g-go').textContent, mine: Object.keys(S.cars).find(id => S.cars[id].own) || null }; });
     const g0 = await gumb();
-    T.check('the garage from Single race on the TITAN (not the player\'s): free, Izberi and Izberi progo on; the garage there at once, not loaded again', g0.car === 'titan' && !g0.own && !g0.off && g0.txt !== 'Najprej kupi ali najemi avto' && g0.go === 'Izberi' && !!g0.mine && fast && same, JSON.stringify({ g0, at, same }));
+    T.check('the garage from Single race on the TITAN (not the player\'s): free, Dirkaj and Izberi progo on; the garage there at once, not loaded again', g0.car === 'titan' && !g0.own && !g0.off && g0.txt === 'Izberi progo' && g0.go === 'Dirkaj' && !!g0.mine && fast && same, JSON.stringify({ g0, at, same }));
     // (the same garage opened as the career opens it: without prosto, js/game.js garageOpen)
     await fr.evaluate(() => { __garageEmbed.open('car=titan'); });
     const g1 = await gumb();
-    T.check('the garage from the career on the TITAN (not the player\'s): Izberi progo grey, "Najprej kupi ali najemi avto", no Izberi', g1.car === 'titan' && !g1.own && g1.off && g1.txt === 'Najprej kupi ali najemi avto' && g1.go !== 'Izberi', JSON.stringify(g1));
+    T.check('the garage from the career on the TITAN (not the player\'s): Izberi progo dimmed, Kupi in place of Dirkaj', g1.car === 'titan' && !g1.own && g1.off && g1.txt === 'Izberi progo' && /^Kupi/.test(g1.go), JSON.stringify(g1));
     await fr.evaluate((id) => __garage.pickCar(id), g0.mine); await run(fr);
     await tapLate(fr, '#g-track');
     await page.waitForFunction(() => window.__game && __game.screen === 'track', null, { timeout: 180000 });

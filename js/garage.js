@@ -750,7 +750,7 @@
     const c = C(); if (!c || !COLORS[col]) return; izbral(c, col); if (col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
-  // (Izberi leaves the garage, so the second tap of a double tap on Kupi or Najemi, which falls on it, is not taken: MIR ms after the purchase)
+  // (the second tap of a double tap on Kupi or Najemi falls on the button that takes its place, Dirkaj or Izberi progo: not taken for MIR ms)
   const MIR = 700; let mirDo = 0;
   function buy() {
     const id = S.car, p = PRICE[id] || 0;
@@ -786,6 +786,7 @@
   const DRV = { AWD: ['AWD', 'vsa štiri kolesa'], FR: ['FR', 'zadaj, motor spredaj'], FF: ['FF', 'spredaj'], MR: ['MR', 'zadaj, motor v sredini'], RR: ['RR', 'zadaj, motor zadaj'] };
   // the game's track screen with the car shown, when it is the player's (owned or rented)
   function naProge() {
+    if (performance.now() < mirDo) return;
     if (!moj()) { toast(tr('Najprej kupi ali najemi avto')); return; }
     if (EMB) { embClose(S.car, 'proga'); return; }
     location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga';
