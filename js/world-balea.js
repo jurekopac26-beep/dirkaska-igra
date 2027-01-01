@@ -342,20 +342,20 @@
   const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // one shrub (1 across, -0.5 to `hi` high): B = its domes [x, z, radius, height, sprays]. In each a dark cone, over it the sprays like shingles: a branch's
   // end lifted off the dome, two faces, lit round like a cushion; its rim is cut out of the picture of shoots (needles below), so no edge is a line.
-  // bgU: the place on that picture (in widths) and in the spray (-1 to 1; 0, 0: never cut)
+  // bgU: the place on that picture (in widths) and in the spray (-1 to 1; 0, 0: never cut); bgS: the light that gets there (the colours only give the hue)
   function brushGeo(B, seed, hi, dark, mid, tip) {
-    const R = rng(seed), p = [], nn = [], cc = [], uu = [], TA = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-    const put = (...L) => { for (const [v, n, c, u] of L) { p.push(...v); nn.push(...n); cc.push(...c); uu.push(...u); } }, at = ([bx, bz, r, h], x, z) => h * (1 - Math.pow(Math.min(1, Math.hypot(x - bx, z - bz) / r), 2.6));
-    B.forEach((D, j) => { const [bx, bz, r, h, n] = D, a0 = R() * TA, foot = k => { const a = a0 + k / 6 * TA, c = Math.cos(a), s = Math.sin(a); return [[bx + c * r * 0.84, -0.5, bz + s * r * 0.84], unit([c, 0.5, s]), dark, [c * r, s * r, 0, 0]]; };
-      for (let k = 0; k < 6; k++) put([[bx, h * 0.84, bz], [0, 1, 0], dark, [0, 0, 0, 0]], foot(k + 1), foot(k));
+    const R = rng(seed), p = [], nn = [], cc = [], uu = [], ss = [], TA = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    const put = (...L) => { for (const [v, n, c, u, q] of L) { p.push(...v); nn.push(...n); cc.push(...c); uu.push(...u); ss.push(q); } }, at = ([bx, bz, r, h], x, z) => h * (1 - Math.pow(Math.min(1, Math.hypot(x - bx, z - bz) / r), 2.6));
+    B.forEach((D, j) => { const [bx, bz, r, h, n] = D, a0 = R() * TA, foot = k => { const a = a0 + k / 6 * TA, c = Math.cos(a), s = Math.sin(a); return [[bx + c * r * 0.84, -0.5, bz + s * r * 0.84], unit([c, 0.5, s]), dark, [c * r, s * r, 0, 0], 0.3]; };
+      for (let k = 0; k < 6; k++) put([[bx, h * 0.84, bz], [0, 1, 0], dark, [0, 0, 0, 0], 0.3], foot(k + 1), foot(k));
       for (let k = 0; k < n; k++) { const f = Math.sqrt((k + 0.35) / n), t = a0 + k * 2.39996 + 0.6 * (R() - 0.5), d = r * f, c = Math.cos(t), s = Math.sin(t), x = bx + c * d, z = bz + s * d, y = at(D, x, z), w = r * (1.75 / Math.sqrt(n)) * (0.8 + 0.45 * R()), q = R() * TA, lv = 0.82 + 0.36 * R(), o = [R() * 8, R() * 8];
         const over = Math.max(0, ...B.map((E, i) => i === j ? 0 : at(E, x, z) - y)); if (over > 0.16) continue;   // (inside another dome)
         const m = -h * 2.6 * Math.pow(f, 1.6) / r * (0.5 + 0.25 * R()), T1 = unit([c, m * 0.33, s]), T2 = [-s, 0, c], N = [T1[1] * -c, Math.hypot(T1[0], T1[2]), T1[1] * -s], C = mix(mid, tip, Math.max(0, Math.min(1, (y / h - 0.35) * 1.5))), low = Math.min(1, over * 5 + Math.max(0, 0.25 - y) * 1.6);
         const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const a = u * Math.cos(q) - v * Math.sin(q), b = u * Math.sin(q) + v * Math.cos(q);   // (a: outwards, b: across)
-          return [[x + (T1[0] * a + T2[0] * b) * w, y + 0.03 + T1[1] * a * w * 3, z + (T1[2] * a + T2[2] * b) * w], unit([N[0] + 0.95 * (T1[0] * a + T2[0] * b), N[1] + 0.12, N[2] + 0.95 * (T1[2] * a + T2[2] * b)]), mix(C, dark, Math.min(1, 0.7 * low + Math.max(0, -0.6 * a))).map(v => v * lv), [o[0] + u * w, o[1] + v * w, u, v]]; });
+          return [[x + (T1[0] * a + T2[0] * b) * w, y + 0.03 + T1[1] * a * w * 3, z + (T1[2] * a + T2[2] * b) * w], unit([N[0] + 0.95 * (T1[0] * a + T2[0] * b), N[1] + 0.12, N[2] + 0.95 * (T1[2] * a + T2[2] * b)]), C, [o[0] + u * w, o[1] + v * w, u, v], lv * (1 - 0.72 * Math.min(1, 0.75 * low + Math.max(0, -0.6 * a)))]; });
         put(P[0], P[2], P[1], P[0], P[3], P[2]); } });
     let top = 0; for (let k = 1; k < p.length; k += 3) top = Math.max(top, p[k]); for (let k = 1; k < p.length; k += 3) p[k] = p[k] > 0 ? p[k] * hi / top : Math.max(-0.5, p[k]);   // (exactly `hi` high: js/world.js IChunks and js/world-zivali.js take the shrubs over 3.2 m for trees, the herds' glades hang on that)
-    const g = geoOf(p, nn, cc); g.setAttribute('bgU', new THREE.BufferAttribute(new Float32Array(uu), 4)); return g;
+    const g = geoOf(p, nn, cc); g.setAttribute('bgU', new THREE.BufferAttribute(new Float32Array(uu), 4)); g.setAttribute('bgS', new THREE.BufferAttribute(new Float32Array(ss), 1)); return g;
   }
   // one tussock of mat-grass: broad blades, each a hand-wide bunch of leaves (the camera sees ~28 pixels a metre by the car: a single leaf not at all),
   // the inner ones upright, the outer lying, dark at the foot, the tips green or straw
@@ -420,8 +420,8 @@
   /* ---- the trees: the shared kinds and, for the shrubs, the shapes above. Low in the valley, below ~1780-1820 m, the last spruces, stunted
      (the forest's edge is below the track's start); above them the dwarf pine (Pinus mugo) in wide low mats; the shrubs juniper and, a
      few, the alpine rose (Rhododendron myrtifolium) in a redder green. No random draws of its own: the shared draws (r2-r4) ---- */
-  LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.022, 0.028, 0.018], [0.094, 0.12, 0.07], [0.168, 0.21, 0.122]),
-    brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.032, 0.04, 0.029], [0.12, 0.149, 0.1], [0.198, 0.24, 0.16])];
+  LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.16, 0.2, 0.12], [0.19, 0.24, 0.142], [0.262, 0.32, 0.186]),
+    brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.18, 0.22, 0.15], [0.215, 0.262, 0.18], [0.285, 0.34, 0.232])];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const alt = caGround(x, z) + PP.D.base;
     if (sp === 0) {
@@ -1442,7 +1442,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
   }
   // the shrubs' shoots from above (2.56 m across, 1 cm a texel): every ~32 cm the end of one branch, a star of shoots light in the middle and dark at its
   // rim, under them a darker layer and black between (~28 pixels a metre: each is a dozen pixels across). And their material: that picture on brushGeo's
-  // sprays, the outline of shoots instead of a line; no draw call (the light shapes of NIZKA's far chunks carry the same coordinates: treeLod)
+  // sprays, the outline of shoots instead of a line; the dark between them is taken from the light, not the colour (js/render-svetloba.js lifts every dark colour to FLOOR); no draw call (the light shapes of NIZKA's far chunks carry the same coordinates: treeLod)
   let iglTex = null;
   function iglMap() {
     if (iglTex) return iglTex;
@@ -1458,14 +1458,16 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
   function needles(m0) {
     const m = m0.clone(), t = iglMap(); m.userData = {};
     m.onBeforeCompile = (sh, r) => { m0.onBeforeCompile.call(m, sh, r); sh.uniforms.bgT = { value: t };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bgU;\nvarying vec4 vBgU;').replace('#include <project_vertex>', `#include <project_vertex>
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bgU;\nattribute float bgS;\nvarying vec4 vBgU;\nvarying float vBgS;').replace('#include <project_vertex>', `#include <project_vertex>
 	#ifdef USE_INSTANCING
-	vBgU = vec4( bgU.xy * length( instanceMatrix[ 0 ].xyz ) * 0.39 + fract( instanceMatrix[ 3 ].xz * 0.371 ), bgU.zw );
+	vBgU = vec4( bgU.xy * length( instanceMatrix[ 0 ].xyz ) * 0.39 + fract( instanceMatrix[ 3 ].xz * 0.371 ), bgU.zw ); vBgS = bgS;
 	#endif`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vBgU;').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vBgU;\nvarying float vBgS;').replace('#include <color_fragment>', `#include <color_fragment>
+	float bgL;
 	{ float q = texture2D( bgT, vBgU.xy, - 0.7 ).r, d = dot( vBgU.zw, vBgU.zw ), sn = smoothstep( 0.3, 0.6, min( vColor.r, min( vColor.g, vColor.b ) ) );
 	if ( q < 0.9 * smoothstep( 0.5, 1.15, d ) ) discard;
-	diffuseColor.rgb *= mix( ( 0.06 + 2.5 * q ) * ( 1.2 - 0.5 * d ) * mix( vec3( 1.0, 0.98, 1.0 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.2, 0.9, q ) ), vec3( 0.8 + 0.5 * q ), sn ); }`); };
+	diffuseColor.rgb *= mix( mix( vec3( 0.94, 0.98, 0.98 ), vec3( 1.1, 1.04, 0.92 ), smoothstep( 0.2, 0.8, q ) ), vec3( 1.0 ), sn );
+	bgL = vBgS * mix( mix( 0.3, 1.25, smoothstep( 0.0, 0.7, q ) ) * ( 1.1 - 0.35 * d ), 0.8 + 0.5 * q, sn ); }`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
   }
   function winterAndShade(out) {
