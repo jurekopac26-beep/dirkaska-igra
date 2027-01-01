@@ -351,13 +351,17 @@
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag);
+      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK *', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) *`);
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
-  // In the sun the road and the gravel beside it match; in the trees' shadow (and under a grey sky) the road came out blue and dark, its windrow pale, the ground warm: three materials along one line. The sky's light on the road is
-  // brought to the ground's there, as far as the sun does not reach (pgH).
-  const SHADOW = `  { float pgH = 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) );
-    reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), mix( vec3( 1.15, 1.06, 0.96 ), vec3( 0.89, 0.86, 0.82 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ), pgH * ( 1.0 - vPaint ) ); }`;
+  // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
+  // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun nothing changes.
+  const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
+  const SHADOW = `#if NUM_DIR_LIGHTS > 0
+  { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
+    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.29, 0.235, 0.15 ), vec3( 0.08, 0.055, 0.0 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
+  #endif`;
   // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
   // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
   // Rain runs down the bare slopes in rills, hand's width to half a metre, a few steps apart. They are the contour lines of the stones' soft blotches, drawn out down the slope (pgX: across it, in two sets of eight
@@ -374,8 +378,9 @@
         if ( pgZ > 0.0 ) { vec2 pgO2 = pgX + ( pkL.z * pgCo - pkL.x * pgSi ) * 0.014; pgI = mix( PGRILB( pgO2.x ), PGRILB( pgO2.y ), pgH ); pkE += ( pgJ - PGRILD( pgI ) ) * 0.8 * pgR * pgZ; }
         #endif`}
       }`;
-  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0;
+  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0;
+  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
+    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0; pgFl = pgB;
     diffuseColor.rgb = mix( diffuseColor.rgb, vColor / max( pgL, 0.05 ) * pgT, smoothstep( 0.05, 0.5, vGr.y ) * ( 1.0 - pkW ) );
     #ifdef USE_MAP
     float pgG = pgB * ( 1.0 - pkSc );
