@@ -83,7 +83,9 @@ const Beg = (() => {
       for (const k of b.near || []) if (level(k, y) && hit(k, x, z, M_HIT)) { stir(b, a); a.hid = true; a.st = 2; b.gone++; return a; }   // (seen for the first time with a car there already: a moment picked in the replay)
       return null; }
     a.x0 = x; a.y0 = y; a.z0 = z; a.w0 = w; if (key(cellOf(x), cellOf(z)) !== a.k) { gridOut(b, a); gridIn(b, a); }
-    if (!a.st && !a.hid) { a.x = x; a.y = y; a.z = z; a.w = w; return null; }
+    if (!a.st && !a.hid) { const far = Math.abs(x - a.x) > 0.3 || Math.abs(z - a.z) > 0.3; a.x = x; a.y = y; a.z = z; a.w = w;
+      if (far) for (const k of b.near || []) if (level(k, y) && hit(k, x, z, M_HIT)) { stir(b, a); a.hid = true; a.st = 2; b.gone++; return a; }   // (its scene has put it somewhere else, where a car is: this picture already without it)
+      return null; }
     return a;
   }
 

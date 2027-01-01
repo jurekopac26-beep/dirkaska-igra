@@ -92,11 +92,14 @@ try {
           if (v === 12) {   // it stays there a moment, turns on the spot and goes: everyone back
             for (let i = 0; i < 20; i++) { sign(P.x, P.z, h + i * 0.15, 0); upd(1 / 25); see(0, 1 / 25, L); }
             sign(1e5, 1e5, 0, 0); for (let i = 0; i < 300 && b.act.size; i++) upd(0.05); if (b.act.size) out.left.push(b.act.size); for (const c of L) if (c.st || c.hid || Math.hypot(c.x - c.x0, c.z - c.z0) > 0.01) out.far++; } } }
+      // somebody its scene moves to another spot, right where the car is, from one picture to the next: not in that picture any more
+      { const a = b.all[0], p = {}, x = a.x0 + 60, z = a.z0; Beg.clovek(W, p, x, a.y0, z, 0); sign(a.x0, a.z0, 0, 20); P.y = a.y0; upd(0.02); upd(0.02); const r = Beg.clovek(W, p, a.x0 + 0.5, a.y0, a.z0, 0); out.skok = !!(r && r.hid); }
       out.ms /= Math.max(1, out.frames); return out;
     }, [MOST, KOS]);
     const s = `${r.n} people, ${r.groups} groups, ${r.runs} runs (${r.own} at the car's own height); nearest ${r.min.toFixed(2)} m; ran ${r.ran}, gone ${r.gone}; ${r.ms.toFixed(2)} ms a frame, most ${r.most.toFixed(0)}; ${((Date.now() - t0) / 1000).toFixed(0)} s`;
     T.check(`${id}: a car driven into every group touches nobody`, !r.touch.length, s + (r.touch.length ? ' | ' + r.touch.join('; ') : ''));
     T.check(`${id}: all back in their places after it, nobody moves with the car far away`, !r.left.length && !r.far && !r.idle, `away ${r.left.join(' ')} moved ${r.far}, with no car near ${r.idle}`);
+    if (r.n) T.check(`${id}: a person put where the car is: gone in the same picture`, r.skok);
     if (!posnetek && r.groups > 3) { posnetek = true; await replay(page, id); }
   }
   T.check('no page errors', !errors.length, errors.slice(0, 4).join(' | '));
