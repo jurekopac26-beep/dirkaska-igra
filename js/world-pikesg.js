@@ -388,6 +388,8 @@
   // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The washboard is no stronger in the wheel tracks than beside them (it lay there like
   // a tractor's tread). In the bends the wheels throw the gravel outwards: loose finer and paler stuff along the outer edge, over the ruts. And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
   const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
+  // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
+  const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( 0.01, - 0.015, - 0.055 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 7.3, 7.8, abs( vRd.x ) ) );\n';
   const ROAD = (full) => (full ? `
   { float pgO = vRd.x, pgR = vCgO.y * 16.0, pgL = vCgO.x * 16.0, pgF = ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.6, 7.0, abs( pgO ) ) );   // (pgR: how far the bend moves the driven line, its sign the inner side)
     vec3 pgE = vec3( 0.3, 0.59, 0.11 ), pgC = diffuse * vColor.rgb * vec3( 1.075, 1.012, 0.955 ); pgC /= max( dot( pgC, pgE ), 0.03 );
@@ -400,7 +402,7 @@
     float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( 0.85 * pgU, 0.75 * pgQ ) );
     diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) ); }
-  ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n') + TONE;
+  ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n') + TONE + RAIN;
   const SHADOW = `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
     reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.29, 0.235, 0.15 ), vec3( 0.08, 0.055, 0.0 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
