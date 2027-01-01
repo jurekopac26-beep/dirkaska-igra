@@ -50,6 +50,12 @@ check('road: the same length, start and finish line as the asphalt road', Math.a
   const a = own.indexOf('  const FLAT = '), b = own.indexOf('  const shade = '), { CALM, FINE } = new Function(own.slice(a, b) + '\nreturn { CALM, FINE };')();
   const gone = [...CALM.map(([s]) => ['world-cesta.js', s]), ...FINE.map(([s]) => ['world-pikes.js', s]), ['world-pikes.js', 'getShadowMask() * clamp( 1.0 + pkE'], ['world-pikes.js', '*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )'], ['vzmetenje.js', 'uVzK * ']].filter(([f, s]) => !src(f).includes(s));
   check('look: the lines of the shared shaders that the gravel road changes are still there', CALM.length === 5 && FINE.length === 1 && !gone.length, gone.map(([f, s]) => `${f}: ${s}`).join('; '));
+  // the start, finish and checkpoint lines are drawn in the road's own surface: that needs the road's own position (metres along and across) in its shader, the checkpoints' strips marked as paint, and a place for every checkpoint
+  const need = ['vRd = vec2( uv.x * 8.0 - 7.0, uv.y * 8.0 );', 'vPaint = paint;', "addM(gq, qMat)"].filter(s => !src('world-pikes.js').includes(s));
+  check('look: the painted lines have what they are drawn from (the road\'s own metres, four places for the checkpoints)', !need.length && TG.cpS.length > 0 && TG.cpS.length <= 4, need.join('; ') + ` ${TG.cpS.length} checkpoints`);
+  // the dust: light by day, darker at night (no glow of its own; the colour is read at every puff)
+  const D = G.dust || {}, had = globalThis.Render, at = (tod) => { globalThis.Render = { atmos: { tod } }; return Array.from(D.col || []); }, day = at('day'), night = at('night'); if (had === undefined) delete globalThis.Render; else globalThis.Render = had;
+  check('look: the dust is the road\'s own (pale by day, darker at night)', D.rate > 0 && D.life > 0.6 && day.length === 3 && day.every(v => v > 0.6 && v <= 1) && night.every((v, i) => v > 0 && v < 0.8 * day[i]), `day ${day.map(v => v.toFixed(2))}, night ${night.map(v => v.toFixed(2))}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

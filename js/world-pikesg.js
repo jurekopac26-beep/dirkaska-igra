@@ -387,9 +387,11 @@
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; const key = mt.customProgramCacheKey(), full = /cestaProdT?\|/.test(key), low = /cestaProdN/.test(key), U = mt.userData.ceProd || mt.userData.ceProdN;
-      if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); for (const [a, b] of full ? CALM : low ? FINE : []) sh.fragmentShader = sh.fragmentShader.replace(a, b); }
+      if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); for (const [a, b] of full ? CALM : low ? FINE : []) sh.fragmentShader = sh.fragmentShader.replace(a, b);
+        sh.uniforms.pgSF = { value: new THREE.Vector2(T.startS, T.finishS) }; sh.uniforms.pgCp = { value: new THREE.Vector4(...[0, 1, 2, 3].map(q => T.cpS[q] || -99)) };   // (the lines, drawn in LINES below; the builder's flat white strips at the checkpoints fold away)
+        sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( paint > 0.5 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );'); }
       if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (ground ? '' : 'uniform vec2 pgSF; uniform vec4 pgCp;\n') + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
       if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), vec3( 1.37, 1.05, 0.58 ), pgFl * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`);
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light(full)); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
@@ -406,6 +408,22 @@
   const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
   // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
   const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( 0.05, - 0.01, - 0.09 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 7.3, 7.8, abs( vRd.x ) ) );\n';
+  // The chequered start and finish and the white line at a checkpoint: no crisp strip on loose gravel, but paint sprayed on it. The squares' edges are ragged, dust lies on them, bare stones have rolled over them, the paint
+  // is thin in patches and nearly gone where the wheels run, which drag some of it a metre or two up the road. Drawn in the road's own surface (its lumps, shadows and wet), 18 squares across and two deep, as the builder's strips were.
+  const LINES = (full) => `
+  { vec2 pgA = vRd.y - pgSF; vec4 pgV = vRd.y - pgCp; pgV.xy = mix( pgV.xy, pgV.zw, step( abs( pgV.zw ), abs( pgV.xy ) ) );
+    float pgY = abs( pgA.y ) < abs( pgA.x ) ? pgA.y : pgA.x, pgC = abs( pgV.y ) < abs( pgV.x ) ? pgV.y : pgV.x, pgS = step( abs( pgY ), abs( pgC ) ), pgO = vRd.x; if ( pgS < 0.5 ) pgY = pgC;   // (pgY: metres past the nearest line, pgS: 1 a chequered one)
+    if ( abs( pgY ) < 4.0 ) {
+      float pgH = mix( 0.25, 0.8, pgS );
+${full ? `      vec4 pgN = texture2D( uCeN, vec2( pgO, vRd.y ) / 2.3 ), pgP = texture2D( uCeN, vec2( pgO / 1.3, vRd.y / 9.0 ) + 0.4 ); float pgK = ceKol, pgG = smoothstep( 0.42, 0.56, texture2D( uCgM, vec2( vCgS / 12.8, ( pgO + 0.185 * vCgS ) / 6.4 ) ).r ),
+        pgR = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) / max( pgTo, 0.05 );` : `      vec4 pgN = 0.5 + 0.25 * sin( vec4( 2.1, 1.3, 3.7, 2.9 ) * pgO + vec4( 1.0, 2.3, 1.9, 3.1 ) * pgY + 2.0 * sin( vec4( 4.3, 3.1, 1.7, 5.9 ) * pgY + vec4( 1.1, 2.3, 4.1, 0.7 ) * pgO ) ), pgP = pgN.wzyx;
+      float pgK = exp( - pow( ( abs( pkW ) - 1.65 ) * 1.5, 2.0 ) ), pgG = smoothstep( 0.62, 0.8, pkL ), pgR = pkL / 0.514;`}
+      vec2 pgQ = vec2( pgO * 1.2857, pgY * 1.25 ) + 0.3 * ( pgN.rg - 0.5 ) + 0.12 * ( pgP.ba - 0.5 ); pgQ = sin( 3.14159 * pgQ );
+      float pgW2 = mix( 1.0, smoothstep( - 0.22, 0.22, pgQ.x * pgQ.y ), pgS ), pgE = pgH - abs( pgY + 0.24 * ( pgN.b - 0.5 ) ),
+        pgM = smoothstep( - 0.05, 0.07, pgE ) * smoothstep( 7.0, 6.7, abs( pgO ) + 0.7 * ( pgN.g - 0.5 ) ) * ( 0.6 + 0.4 * smoothstep( 0.36, 0.56, pgN.a + 0.4 * ( pgP.r - 0.5 ) ) ) * ( 1.0 - 0.5 * pgK );
+      pgM = max( pgM, 0.4 * pgK * smoothstep( pgH - 0.1, pgH + 0.1, pgY ) * smoothstep( pgH + 2.4, pgH, pgY ) * smoothstep( 0.42, 0.62, pgP.g ) ) * ( 1.0 - 0.7 * pgG );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.17, 0.15, 0.135 ), vec3( 0.95, 0.92, 0.875 ), pgW2 ) * pow( clamp( pgR, 0.6, 1.3 ), 0.45 ) * mix( 1.0, 0.7, pgWet ), pgM * mix( 0.8, 0.94, pgW2 ) ); } }
+`;
   const ROAD = (full, low) => (full ? `
   float pgTo;
   { float pgO = vRd.x, pgR = vCgO.y * 16.0, pgL = vCgO.x * 16.0, pgF = ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.6, 7.0, abs( pgO ) ) );   // (pgR: how far the bend moves the driven line, its sign the inner side)
@@ -423,7 +441,7 @@
   { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
     diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }   // (0.514: the picture's mean brightness; vRd.y: metres along the road, the trees end about 3 km up it)
-` : '')) + TONE + RAIN;
+` : '')) + TONE + RAIN + LINES(full);
   const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
 ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.37, 0.25, 0.07 ), vec3( 0.145, 0.07, - 0.07 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
@@ -530,9 +548,11 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
     ctx.out.pikesgZameti = [white.size, nd];
   };
 
+  const strips = (ctx) => { for (const i of [T.startIdx, T.finishIdx]) for (const m of ctx.root.children.slice()) { const p = m.isMesh && m.material && m.material.map && m.geometry.attributes.position;   // (the builder's chequered strips: six corners across the start and the finish)
+    if (p && p.count === 6 && [0, 1, 2, 3, 4, 5].every(k => Math.hypot(p.getX(k) - T.px[i], p.getZ(k) - T.pz[i]) < 7.2 && Math.abs(p.getY(k) - T.hy[i]) < 0.5)) ctx.root.remove(m); } };
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
     const r = gr.call(this, ctx, rid, o);
-    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out && T.def.dust) ctx.out.dust = T.def.dust.col; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
+    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out && T.def.dust) ctx.out.dust = T.def.dust.col; strips(ctx); banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
     return r;
   };
   if (gr) { Object.assign(wr, gr); World.ext.goreRob = wr; }
