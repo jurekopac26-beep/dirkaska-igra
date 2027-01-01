@@ -116,9 +116,9 @@
     const base = m.onBeforeCompile, k0 = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) {
       if (base) base.call(this, sh, r);
-      sh.uniforms.uLeaf = { value: tex };
+      sh.uniforms.uLeaf = { value: tex }; sh.uniforms.uSneg = World.sneg ? World.sneg.K.g : { value: new THREE.Vector4() };   // (uSneg.x: how strong the shared snow lies on the ground, 0 but in winter; what it leaves out, roads and see-through strips, takes it from here)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', VAR + (att ? '\n' + (att === 'inst' ? '#ifdef USE_INSTANCING\nattribute vec3 aPo;\n#else\nconst vec3 aPo = vec3( 0.0 );\n#endif\n' : 'attribute vec3 aPo; ') + 'varying vec3 vPo;' : '')).replace('#include <project_vertex>', (vtx || VTX) + (att ? '\nvPo = aPo;' : ''));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', VAR + '\nuniform sampler2D uLeaf;' + (att ? '\nvarying vec3 vPo;' : '') + (head || '')).replace('#include <color_fragment>', '#include <color_fragment>\n{' + frag + '\n}');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', VAR + '\nuniform sampler2D uLeaf;\nuniform vec4 uSneg;' + (att ? '\nvarying vec3 vPo;' : '') + (head || '')).replace('#include <color_fragment>', '#include <color_fragment>\n{' + frag + '\n}');
     };
     m.customProgramCacheKey = function () { return k0.call(this) + key; }; m.needsUpdate = true;
   }
@@ -222,6 +222,7 @@
     }`;
   // the soft strips and patches: the same ground drawn over what lies under them, its edge eaten out by the tufts
   const RIM = `
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 0.91, 0.95 ), uSneg.x );
     float lf = texture2D( uLeaf, vLf.xz * 0.31 ).g * 0.55 + texture2D( uLeaf, vLf.zx * 0.083 ).r * 0.45;
     diffuseColor.a = smoothstep( 0.4, 0.6, diffuseColor.a * ( 0.35 + 1.3 * lf ) );`;
   // the traps' gravel: grey, in clumps and hollows, harrowed along the track (vPo.x: metres from its middle; the furrows gone where they would be finer than a pixel), here and there a weed
@@ -233,7 +234,7 @@
     float we = smoothstep( 0.77, 0.88, n1.g * 0.55 + n0.r * 0.45 + ( n2.g - 0.5 ) * 0.2 ) * ( 1.0 - smoothstep( 0.97, 1.02, vColor.b / max( vColor.r, 0.05 ) ) );
     diffuseColor.rgb = diffuse * mix( gm * vec3( 0.93, 0.95, 1.02 ) * k, vec3( 0.27, 0.32, 0.16 ) * ( 0.7 + 0.6 * n2.g ), we * 0.7 );`;
   // the ways (aPo: metres from the middle, half the width, the class 0 asphalt, 1 gravel, 2 earth + how far it is gone at a cut end): two ruts and grass between them where cars drive, a path
-  // trodden in its middle, needles and litter at the sides of both; asphalt with sand and litter along its edges
+  // trodden in its middle, needles and litter at the sides of both; asphalt with sand and litter along its edges; in winter snow beside and between the ruts and on the asphalt's edges
   const POT = `
     vec2 p = vLf.xz; vec3 n0 = texture2D( uLeaf, p * 0.0213 ).rgb, n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb;
     float cl = floor( vPo.z + 0.02 ), gone = clamp( ( vPo.z - cl ) / 0.45, 0.0, 1.0 ), h = vPo.y, o = vPo.x + ( n1.r - 0.5 ) * 0.5, tf = n1.g * 0.5 + n2.g * 0.5;
@@ -243,10 +244,11 @@
       vec3 c = mix( mix( vec3( 0.5, 0.475, 0.42 ), vec3( 0.46, 0.375, 0.26 ), ea ), mix( vec3( 0.6, 0.575, 0.52 ), vec3( 0.62, 0.54, 0.41 ), ea ), max( rut, tr ) );
       float gs = car * ( 1.0 - smoothstep( 0.12, 0.5, abs( o ) ) ) * smoothstep( 0.36, 0.56, n0.r * 0.6 + tf * 0.4 );
       c = mix( c, vec3( 0.38, 0.41, 0.22 ), gs * 0.8 ) * ( 0.82 + 0.18 * n2.b + 0.2 * n2.g ) * ( 0.86 + 0.28 * n1.r ) * ( 1.0 - 0.2 * rut * smoothstep( 0.55, 0.75, n0.r ) );
-      diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * c, 1.0 - smoothstep( 0.87, 0.96, vColor.b / max( vColor.r, 0.05 ) ) );
+      float un = 1.0 - smoothstep( 0.87, 0.96, vColor.b / max( vColor.r, 0.05 ) );
+      diffuseColor.rgb = mix( mix( diffuseColor.rgb, diffuse * c, un ), vec3( 0.88, 0.91, 0.95 ), uSneg.x * un * ( 1.0 - max( rut, tr ) * smoothstep( 0.1, 0.75, n1.r * 0.6 + n2.g * 0.4 ) ) );
     } else {
       float rim = smoothstep( h - 0.6, h - 0.05, abs( vPo.x ) + ( n1.r - 0.5 ) * 0.7 + ( n2.g - 0.5 ) * 0.4 ) * step( 0.1, h );
-      diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.86 + 0.28 * n1.r ) * ( 0.93 + 0.14 * n2.b ), diffuse * vec3( 0.47, 0.42, 0.32 ) * ( 0.75 + 0.5 * n2.g ), rim * 0.7 );
+      diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.86 + 0.28 * n1.r ) * ( 0.93 + 0.14 * n2.b ), mix( diffuse * vec3( 0.47, 0.42, 0.32 ) * ( 0.75 + 0.5 * n2.g ), vec3( 0.88, 0.91, 0.95 ), uSneg.x ), rim * ( 0.7 + 0.25 * step( 0.01, uSneg.x ) ) );
     }`;
   // the faint paths through the wood: trodden earth, needles on it, broken off in places (the steps' gravel and the asphalt keep their colours)
   const STZ = `

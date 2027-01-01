@@ -18,7 +18,7 @@ try {
     const { page, errors } = await openGame(browser, srv.base + '/index.html', { ...set, camera: 'chase' });
     await startTrack(page, id);
     const r = await page.evaluate(() => {
-      const TR = window.__game.race.track, LK = World.api.rbLook.bikernieki, o = { st: LK && LK.videz7, keys: {}, soft: 0, grass: 0, low: 1e9, full: 0, bare: 0, joined: 0, extra: 0, trees: [], lawn: [[0, 0, 0], [0, 0, 0]], face: [0, 0], hue: [0, 0], trap: { edge: [0, 0], middle: [0, 0], ends: [] } }, land = [], rim = [], outer = [], deep = [];
+      const TR = window.__game.race.track, LK = World.api.rbLook.bikernieki, o = { st: LK && LK.videz7, keys: {}, soft: 0, grass: 0, low: 1e9, snow: [0, 0], full: 0, bare: 0, joined: 0, extra: 0, trees: [], lawn: [[0, 0, 0], [0, 0, 0]], face: [0, 0], hue: [0, 0], trap: { edge: [0, 0], middle: [0, 0], ends: [] } }, land = [], rim = [], outer = [], deep = [];
       // two lawns, metres after the start and side: the bare plain by the start, the green one in the last bends (red and green of the ground's vertices there)
       const at = [[60, 1], [3200, -1]].map(([m, side]) => { const i = TR.idx((TR.startS + m + 12) % TR.len); return [TR.px[i] + side * TR.nx[i] * 25, TR.pz[i] + side * TR.nz[i] * 25]; });
       Render.world.root.traverse(m => {
@@ -28,6 +28,8 @@ try {
         if (/bkPrtrue|bkPot|bkKr/.test(k)) { const A = m.geometry.attributes; if (k.includes('bkKr') && !m.isInstancedMesh) { o.joined++; if (A.aPo) o.extra++; } else if (A.aPo && A.aPo.itemSize === 3 && A.aPo.count === A.position.count) o.full++; else o.bare++; }
         if (k.includes('bkTlaN') && m.geometry.attributes.color) { const P = m.geometry.attributes.position, C = m.geometry.attributes.color; for (let i = 0; i < P.count; i++) at.forEach((q, j) => { if (Math.hypot(P.getX(i) - q[0], P.getZ(i) - q[1]) < 12) { const l = o.lawn[j]; l[0]++; l[1] += C.getX(i); l[2] += C.getY(i); } }); }
         if (m.name === 'robMehki') o.soft++;
+        // (the strength of the snow the ground gets, in the shaders of what the shared snow leaves out)
+        if (/bkPot|bkRobN/.test(k)) { const sh = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>\n#include <color_fragment>' }; m.material.onBeforeCompile(sh, null); o.snow[sh.uniforms.uSneg === World.sneg.K.g && sh.fragmentShader.split('uSneg.x').length > 1 ? 0 : 1]++; }
         if (k.includes('bkTlaN')) land.push(m);
         if (m.name === 'robMehki' || m.name === 'robPoti') {   // (which way the strips look; the corners of those over the edges, kept)
           const P = m.geometry.attributes.position, C = m.geometry.attributes.color, I = m.geometry.index;
@@ -73,6 +75,7 @@ try {
   const { edge, middle, ends } = r.trap;
   T.check('the traps are overgrown along both edges, unevenly at their blunt ends, and bare in the middle', edge[0] > 400 && edge[1] > edge[0] * 0.95 && ends.length > 3 && ends.every(d => d > 0.5) && middle[0] > 100 && middle[1] === 0, JSON.stringify(r.trap));
   T.check('the crowns and the traps have their own surface', r.keys.bkKr > 20 && r.keys.bkPr >= 7, JSON.stringify(r.keys));
+  T.check('in winter the strips, the patches and the ways take as much snow as the ground beside them', r.snow[0] > 20 && !r.snow[1], `${r.snow[0]} meshes with the shared strength, ${r.snow[1]} without`);
   T.check('no tall grass within 3 m of the asphalt', r.low > 3, `nearest ${r.low.toFixed(1)} m`);
   T.check('the ground, the ways and the forest paths have their own surface', r.keys.bkTlaN > 0 && r.keys.bkPot > 0 && r.keys.bkStz > 0, JSON.stringify(r.keys));
   const [bare, green] = r.lawn.map(l => l[0] > 20 ? l[1] / l[2] : 0);
