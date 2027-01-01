@@ -355,6 +355,29 @@
     };
     m.customProgramCacheKey = () => 'spaPesek'; return m;
   }
+  function spaUsekTex(few) {   // the face of the cut slope on the left at some 1270 m (photograph of September 2026): ochre earth and broken rock in rough bands, dark upright clefts, straw hanging over the upper edge. 12 m along by the slope's whole height; ragged (see-through) at both edges
+    const W = few ? 512 : 1024, H = W >> 1, d = new Uint8Array(W * H * 4), r = rng(6029), Z = new Float32Array(8192), h = new Float32Array(W * H), cz = new Float32Array(W * H), st = new Float32Array(W * H); for (let k = 0; k < Z.length; k++) Z[k] = r();
+    const zz = (i, j, s) => Z[(i * 131 + j * 1777 + s * 2953) & 8191], n = (u, v, a, b, s) => {   // (smooth noise of a by b cells; it closes along the slope)
+      const x = u * a, y = v * b + 3, p = Math.floor(x), q = Math.floor(y), f = x - p, g = y - q, F = f * f * (3 - 2 * f), G = g * g * (3 - 2 * g), z = (i, j) => zz(((i % a) + a) % a, j, s);
+      return lerp(lerp(z(p, q), z(p + 1, q), F), lerp(z(p, q + 1), z(p + 1, q + 1), F), G); };
+    const A = 20, B = 13;   // (the blocks: some 60 cm wide, 30 cm high)
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const u0 = (i + 0.5) / W, v0 = (j + 0.5) / H, u = u0 + 0.03 * (n(u0, v0, 11, 5, 1) - 0.5), v = v0 + 0.13 * (n(u0, v0, 6, 2, 2) - 0.5), x = u * A, y = v * B + 3, p = Math.floor(x), q = Math.floor(y); let d1 = 9, d2 = 9, id = 0;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const I = (((p + a) % A) + A) % A, J = q + b, e = p + a + zz(I, J, 5) - x, g = (J + zz(I, J, 6) - y) * 1.25, D = e * e + g * g; if (D < d1) { d2 = d1; d1 = D; id = zz(I, J, 7); } else if (D < d2) d2 = D; }
+      const c = Math.sqrt(d2) - Math.sqrt(d1), m = n(u0, v0, 9, 3, 8), k = j * W + i;   // (m: where the rock is whole and where it has crumbled to earth)
+      st[k] = id; cz[k] = sstep(-0.12, 0.16, c + 0.5 * sstep(0.35, 0.62, m) + 0.2 * (n(u0, v0, 60, 26, 25) - 0.3)) * sstep(0, 0.09, Math.abs(n(u + 0.01 * Math.sin(v0 * 9), v0, 15, 2, 9) - 0.5) + 0.3 * sstep(0.35, 0.6, n(u0, v0, 9, 2, 10)));
+      h[k] = id * 0.6 * (1 - 0.7 * sstep(0.45, 0.75, m)) + 0.4 * cz[k] + 0.6 * n(u0, v0, 30, 15, 11) + 0.34 * n(u0, v0, 90, 40, 12); }
+    const D = few ? 2 : 3;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, u = (i + 0.5) / W, v = (j + 0.5) / H, lu = h[Math.max(0, j - D) * W + i] - h[Math.min(H - 1, j + D) * W + i] + 0.5 * (h[j * W + (i + W - D) % W] - h[j * W + (i + D) % W]);   // (light on the upper sides of the blocks, shade under them)
+      const t = clamp(0.5 * st[k] + 0.42 * n(u, v, 7, 3, 13) + 0.2 * n(u, v, 48, 22, 14) - 0.06, 0, 1), rj = sstep(0.55, 0.8, n(u, v, 5, 3, 15)) * 0.7; let q = [lerp(92, 146, t), lerp(74, 124, t), lerp(50, 88, t)];
+      q = [lerp(q[0], 118, rj), lerp(q[1], 86, rj), lerp(q[2], 53, rj)]; const g = (r() - 0.5) * 0.16, l = clamp(1 + 0.95 * lu, 0.5, 1.45) * lerp(0.56, 1, cz[k]) * (1 + g); q = q.map(e => e * l);
+      const ub = u + (0.011 * n(u, 0, 41, 1, 26) - 0.0055) * v * 6, vl = 0.55 * n(ub, v * 0.7, 190, 4, 16) + 0.45 * n(ub, v, 83, 7, 27) + 0.25 * (n(u, v, 31, 6, 28) - 0.5), zg = 0.8 + 0.13 * n(u, 0, 19, 1, 17) - 0.1 * n(u, 0, 7, 1, 18), tr = sstep(zg - 0.02, zg + 0.05, v + 0.3 * (vl - 0.5)), zel = sstep(0.56, 0.7, n(u, 0, 13, 1, 19)), b = 0.5 + 0.84 * vl;   // the grass over the upper edge: straw, a green tuft here and there
+      q = q.map((e, m) => lerp(e, lerp([148, 133, 78][m], [90, 110, 48][m], zel) * b, tr)); const nz = 0.05 + 0.13 * n(u, 0, 23, 1, 20) * n(u, 0, 6, 1, 21) * 2, tn = 1 - sstep(nz - 0.03, nz + 0.02, v - 0.08 * (vl - 0.5));   // (and at its foot)
+      q = q.map((e, m) => lerp(e, [100, 112, 52][m] * b, tn)); const o = k * 4; for (let m = 0; m < 3; m++) d[o + m] = clamp(q[m], 0, 255);
+      d[o + 3] = v > 0.84 + 0.17 * n(ub, 0, 150, 1, 22) * (0.4 + 1.1 * n(u, 0, 15, 1, 23)) || v < 0.045 * n(u, 0, 110, 1, 24) ? 0 : 255; }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = few ? 2 : 8; t.needsUpdate = true; return t;
+  }
   function spaZlebTex() {   // the green strip with the drain channel beside the white line, 1.05 m across by 2.8 m along (photographs of September 2026, the outside of Pouhon and of Blanchimont): painted asphalt, rough and worn; the channel's covers, two rows of slots between green bars; a smooth concrete edge. Joints across it
     const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(6011), im = x.createImageData(W, H), d = im.data, z = new Float32Array(W * H), at = (i, j) => ((j + H) % H) * W + ((i + W) % W);
     for (let k = 0; k < z.length; k++) z[k] = r();
@@ -916,7 +939,7 @@
       addM(gr, aMat); addM(gl, crMat); addM(gk, cMat);
     }
     /* ---- drains along the edge line (round 18, where the photographs show them): concrete, a dark slot with cross bars, concrete ---- */
-    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]]]) {
+    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1330, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]]]) {
       const go = new RB(), si = side2(side), rob = [0, b1, b1, b1 + g, b1 + g, b1 + g + b2], red = side > 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0]; let pr = -1;
       for (let i = Math.round(a / ds); i <= Math.round(b / ds); i++) {
         if (kerb[si][i % N]) { pr = -1; continue; }
@@ -1745,6 +1768,10 @@
           .replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( liZ ? vIndirectFront * 1.2 : vIndirectFront )').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( liZ ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront )');
       };
       kMat.customProgramCacheKey = () => 'spaKarte'; kMat.extensions = Object.assign({}, kMat.extensions, { derivatives: true }); }
+    // the cut slope on the left beside the grandstand (krog videza 23; photograph at some 1270 m: a face of ochre earth and rock about as high as the mesh on the wall, straw on its edge, a shelf above it).
+    // One photograph: its course from 1150 to 1325 m and its height are an estimate. No tree in it (its two strips are built with the ground, below)
+    const usekH = (s, x, z) => lerp(2.15, 2.75, sstep(1215, 1245, s)) * sstep(1148, 1166, s) * (1 - sstep(1286, 1328, s)) * (0.84 + 0.28 * P.n4(x + 5, z - 9));
+    for (let s = 1150; s <= 1325; s += 5) for (const e of [4, 9]) { const q = onSide(s, -1, e); exclPush(q[0], q[1], 3.2); }
     const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), kMat, 128), new IChunks(spaTreeGeo(3, few), kMat, 128), new IChunks(spaTreeGeo(2, few), kMat, 128)];   // near the road (casting shadows): spruce, beech, birch
     const tf = [new IChunks(spaTreeGeo(1), sMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // farther out: spruce, broadleaf
     let nTrees = 0, nRows = 0; const grm = [], tg = World.api.ownRnd(() => new IChunks(spaTreeGeo(4, few), kMat, 224));   // (and the shrubs)
@@ -1810,7 +1837,7 @@
       // the shrubs: single ones on the steep open slopes, and the belts of hazel, willow, brambles and young birches that stand right behind the
       // barriers (after the photographs of 15 September 2026, docs/proge/spa.md, 23. krog; between two photographs their course is an estimate).
       // [from m, to m, side (+ right), m behind the barrier, rows, height from, to, tone (1)]
-      const GRMOVJE = [[1380, 1500, 1, 1.6, 2, 2, 2.8], [1530, 1760, 1, 1.4, 2, 2.4, 2.9], [1760, 1930, 1, 3.5, 2, 2.2, 2.9], [1930, 2200, 1, 1.6, 2, 2.2, 2.9], [2440, 2570, 1, 1.6, 2, 2, 2.8], [3300, 3420, 1, 2.5, 1, 1, 1.8],
+      const GRMOVJE = [[1255, 1345, -1, 11.5, 2, 2.2, 2.9], [1380, 1500, 1, 1.6, 2, 2, 2.8], [1530, 1760, 1, 1.4, 2, 2.4, 2.9], [1760, 1930, 1, 3.5, 2, 2.2, 2.9], [1930, 2200, 1, 1.6, 2, 2.2, 2.9], [2440, 2570, 1, 1.6, 2, 2, 2.8], [3300, 3420, 1, 2.5, 1, 1, 1.8],
         [4400, 4700, 1, 2, 2, 2.2, 2.9], [5640, 5800, 1, 1.8, 1, 2, 2.8], [6230, 6460, 1, 1.6, 2, 2.2, 2.9], [4990, 5660, -1, 1.8, 2, 2, 2.8, 0.92], [5660, 6420, -1, 2.5, 3, 1.6, 2.8, 0.84], [6440, 6520, -1, 2, 2, 1.4, 2.4]];
       const odide = (x, z) => !!CR.ppl.fans && CR.ppl.fans.has(x + ',' + z) && crH(Math.floor(x / 30), Math.floor(z / 30), 77) >= 0.07;   // (the spectators whom crowdFinish takes away later: js/world.js, CR_KEEPC)
       const clovek = (x, z, r) => { const c0 = Math.floor((x - r) / 0.8), c1 = Math.floor((x + r) / 0.8), d0 = Math.floor((z - r) / 0.8), d1 = Math.floor((z + r) / 0.8);   // (a figure of the crowd within r)
@@ -1883,6 +1910,21 @@
         }
         if (SC) SC.robovi(gv, c0, Math.min(c0 + CH, N), nrGCol);
         addM(gv, gMat);
+      }
+      {   // the cut slope's face and the shelf of straw grass on it, down to the ground behind
+        const uMat = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ map: ownTex(spaUsekTex(few)), vertexColors: true, alphaTest: 0.5 })), gu = new RB(true), gp = new RB(true); uMat.userData.vzm = uMat.userData.prehod = true;
+        const E = [1.5, 1.8, 2.5, 2.8, 3.5, 3.8, 4.6], F = [-0.02, 0.33, 0.42, 0.72, 0.79, 1, 1.07], V = [0, 0.2, 0.35, 0.56, 0.7, 0.87, 1], Q = [3.8, 4.6, 6, 7.6, 9.6, 11.6, 12.6];
+        const sl = [0.45, 0.43, 0.178].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k])); let a = -1, b = -1;
+        for (let i = Math.round(1150 / ds); i <= Math.round(1326 / ds); i++) {
+          const o0 = T.bl[i], at = (e) => [T.px[i] - T.nx[i] * (o0 + e), T.pz[i] - T.nz[i] * (o0 + e)], [x0, z0] = at(1.5), y0 = nrGround(x0, z0), H = usekH(i * ds, x0, z0), ni = 0.9 * (P.n7(x0, z0) - 0.5) + 0.34 * (crH(i, 3, 211) - 0.5);   // (ni: the face steps in and out)
+          const f = E.map((e, k) => { const g = e + ni * (k ? 1 : 0.5) + 0.14 * (crH(i, k, 212) - 0.5), p = at(Math.max(1.35, g)), y = Math.max(y0 + H * (F[k] + (k ? 0.07 * (crH(i, k, 213) - 0.5) : 0)), nrGround(p[0], p[1]) + 0.03 - (k ? 0 : 0.08)); return [p[0], y, p[1]]; });
+          const cf = f.map((p, k) => { const t = [0.8, 0.9, 0.94, 1, 1.02, 1.05, 1.05][k] * (0.94 + 0.12 * crH(i, k, 214)); return [t, t, t]; });
+          const ra = gu.row(f.slice().reverse(), cf, V.map(v => [i * ds / 12, v]).reverse()); if (a >= 0) gu.link(a, ra, 0, E.length - 1); a = ra;
+          const yp = y0 + H * 1.07, cp = [], g = Q.map((e, k) => { const p = at(e + (k < 2 ? ni : 0)), gr = nrGround(p[0], p[1]), t = sstep(1236, 1256, i * ds); cp.push(mesaj(sl.map(v => v * (0.86 + 0.28 * P.n7(p[0] + 31, p[1]))), nrGCol(p[0], p[1]), sstep(lerp(4.6, 6.5, t), 11.4, e)));
+            const y = k < 2 ? f[k + 5][1] - 0.07 : lerp(yp + 0.05 * (e - 4.6), gr, sstep(5, 11.6, e) * (1 - t)) + 0.24 * (P.n7(p[0], p[1] + 17) - 0.5) * (1 - sstep(8, 11.5, e)) + 0.03; return [p[0], k === Q.length - 1 || y < gr ? gr - (t > 0.5 ? 0.3 : 0.08) : y, p[1]]; });
+          const rb = gp.row(g.reverse(), cp.reverse(), g.map(p => [p[0] / 14, -p[2] / 14])); if (b >= 0) gp.link(b, rb, 0, Q.length - 1); b = rb;
+        }
+        addM(gu, uMat); addM(gp, gMat);
       }
       if (SC) {   // (the access roads' strips and the orange posts across their openings in the barriers)
         const sMat = aMat.clone();
