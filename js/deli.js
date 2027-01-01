@@ -396,7 +396,7 @@ var DELI = (function () {
       else if ((q = /^nižje za\s*(\d+(?:[.,]\d+)?)\s*cm$/.exec(t))) e.lower += num(q[1]) / 100;
       else if ((q = /^višje za\s*(\d+(?:[.,]\d+)?)\s*cm$/.exec(t))) e.lower -= num(q[1]) / 100;
       else if ((q = /^prepusti\s*(\d+)\s*% svetlobe$/.exec(t))) e.tint = 1 - num(q[1]) / 100;
-      else if ((q = /^(suho|mokro|sneg|makadam)\s*([+−-]?\d+(?:[.,]\d+)?)$/.exec(t))) { e.tyre = e.tyre || { dry: 0, wet: 0, snow: 0, gravel: 0 }; e.tyre[{ suho: 'dry', mokro: 'wet', sneg: 'snow', makadam: 'gravel' }[q[1]]] = num(q[2]); }
+      else if ((q = /^(suho|mokro|sneg|makadam|led)\s*([+−-]?\d+(?:[.,]\d+)?)$/.exec(t))) { e.tyre = e.tyre || { dry: 0, wet: 0, snow: 0, gravel: 0 }; e.tyre[{ suho: 'dry', mokro: 'wet', sneg: 'snow', makadam: 'gravel', led: 'ice' }[q[1]]] = num(q[2]); }   // (led: studded tyres only, docs/gume-spice.md)
     }
     return e;
   }

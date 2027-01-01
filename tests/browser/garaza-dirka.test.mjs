@@ -94,7 +94,7 @@ try {
   await game();
   const g6 = await page.evaluate(() => { const c = window.__game.career; return JSON.parse(JSON.stringify({ g: c.garage.cars, rent: c.rent, cars: c.cars })); });
   T.check('the game alone, the garage never opened: the heir has it all, no old id left, the rented car its heir', isOld(g6.g.ris) && g6.g.ris.deli.vzmeti === 16 && !('vortex' in g6.g) && g6.rent.id === 'merjasec' && g6.cars.includes('ris'), JSON.stringify(g6));
-  await page.evaluate(() => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-asia', 1, ['ris']); });   // (the career's race: the career's car)
+  await page.evaluate(() => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-dirka-monaco', 1, ['ris']); });   // (the career's race, open at once (P3c): the career's car)
   await page.waitForFunction(() => { const r = window.__game.race; return r && r.champ && r.player && r.player.m.id === 'ris'; }, null, { timeout: 120000 });
   const r6 = await page.evaluate(() => { const P = window.__game.race.player; return { id: P.m.id, color: P.color, deli: P.deli, num: P.num, w: Core.wreckOf(P) }; });   // (not P.dents: used up as they are drawn)
   T.check('its race in the career: the heir in the old car\'s paint, with its part, number and dents', r6.id === 'ris' && r6.color === 0x8e3bd6 && r6.deli && r6.deli.vzmeti === 16 && r6.num === 42 && r6.w && same(r6.w.d, W.d) && same(r6.w.lo, W.lo), JSON.stringify(r6));

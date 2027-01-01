@@ -50,8 +50,8 @@
 //   slide a knock leaves, at the barrier, at the things by the road and at a loose part; beside each the same scene without the mark, which
 //   differs; a real run from the police on Chapman's Peak and Spa's real pit lane); the online race (js/game.js testOf(true) is {}, or only
 //   { cv: 6 } when the race itself is Realistična: the host's choice, sent to every phone, c11, NET_KV; every Core.setTest there goes through it, and its two calls hand it whether the race is online: testOf(!!on) at the start, testOf(a friend's
-//   car is in the race) at a change of the settings: a friend's car into the local one ends as Simulacija's); the safety car (c.sc: a knock
-//   never takes its grip, beside it the same knock without the mark); races (as the other versions, and no launch: no knock gives a car more
+//   car is in the race) at a change of the settings: a friend's car into the local one ends as Simulacija's);
+//   races (as the other versions, and no launch: no knock gives a car more
 //   than 8 m/s in a step, none faster than in the other versions, none turning faster than 9 rad/s)
 // - what the marks and the crumple zone need of a knock (js/render.js; nothing in the race reads it): the paint of the strongest knock of a step
 //   (fxK) and, beside each dent, the car's share of its knock by the two weights (Core.dentHit(d).s, question 700-trki-vdrtina = A: 1 for two
@@ -292,19 +292,6 @@ const run = (H, tx, k, secs = 2) => duel(H, tx, SC[k](H), secs);
     const P = [], O = []; for (const v of [120, 200]) for (const k of ['front', 'rear', 'head']) for (const m of [1, -1]) { P.push(top(v, k, m, 1)); O.push(top(v, k, m, 0)); }
     ok('Realistična, Nova: the yaw rate right after a knock at most 9 rad/s, as in the classic physics (a T at the front and rear part and half the width head-on, 120 and 200 km/h, both sides)',
       P.concat(O).every(p => p.a <= 9.001 && p.b <= 9.001) && O.some(p => Math.max(p.a, p.b) > 8.9) && P.some(p => Math.max(p.a, p.b) > 5), P.map(p => `${p.n}: ${f(p.a * D, 0)}/${f(p.b * D, 0)}`).join('; ') + ' deg/s; the knock of one step ' + f(Math.max(...O.map(p => Math.max(p.a, p.b))) * D, 0));
-  }
-
-  // -- the safety car (c.sc) never loses its grip to a knock (kGripR, as kTake: no marshals and no reverse for it, the race would wait behind it):
-  // the T-bone at the rear part at 120 km/h, which spins any other car, into a standing car with the mark and, beside it, without
-  {
-    const sc = (mark) => test(REAL, () => { const { A, B } = SR.tbone(HC, 120 / 3.6, -1.2, 1); if (mark) B.sc = true; let gl = 0, dw1 = null, hits = 0;
-      for (let i = 1; i <= Math.round(1 / DT); i++) { HC.step(A, idle()); HC.step(B, idle()); const w0 = B.w, k0 = [B.vx, B.vz].join(); C.carCollide(A, B);
-        if (k0 !== [B.vx, B.vz].join()) { hits++; if (dw1 === null) dw1 = B.w - w0; } gl = Math.max(gl, B.xgl || 0); }
-      return { hits, gl, dw1, v: B.speed * 3.6 }; });
-    const s1 = sc(true), s0 = sc(false);
-    ok('Realistična, the safety car: a knock never takes its grip: hit on its rear part at 120 km/h (a T-bone into it standing) it is pushed away with its grip whole for the whole second and no yaw rate from the knock (the turn is a swing of its nose it catches itself); the same car without the mark loses all its grip and is spun',
-      s1.hits > 0 && s1.gl === 0 && s1.dw1 === 0 && s1.v > 20 && s0.hits > 0 && s0.gl > 0.9 && Math.abs(s0.dw1) > 2,
-      `the safety car: the grip lost ${f(s1.gl, 3)}, the yaw rate from the first knock ${f(s1.dw1, 3)} rad/s, leaving at ${f(s1.v, 1)} km/h; without the mark: ${f(s0.gl, 3)} and ${f(s0.dw1, 3)} rad/s`);
   }
 
   // -- the barrier and the things by the road: a road of its own (straight and level, a wall 4.5 m from the middle line on both sides)

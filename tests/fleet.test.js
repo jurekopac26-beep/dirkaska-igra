@@ -595,21 +595,21 @@ const fmtStand = (T, c) => { const p = standOf(T, c); return `inner edge ${p.inn
   check('... no spot that takes it within 1 km (the barrier 0.6 m past the asphalt all round): put where it is least on the asphalt once, after 8 s, and left there; the flags keep its yellow past 30 s',
     places === 1 && tp > 7.9 && tp < 9.5 && !!X.wreck.fin && X.wreck.stop && p.slack < 0.05 && yel, `${places} placement${places === 1 ? '' : 's'} (the first after ${tp.toFixed(1)} s), ${fmtStand(T, X)}, yellow at 45 s ${yel}`);
 }
-{ // the flags: the player overtaking a retired car under the safety car owes nothing (it never comes back past)
+{ // the flags: the player overtaking a retired car under a yellow flag owes nothing (it never comes back past)
   const T = track(PROGA); let found = 0, warned = 0, pen = 0;
   for (const seed of [1, 2, 3]) {
     Math.random = seeded(seed);
     const r = new C.Race(T, { numAI: 6, playerGrid: 7, laps: 4, playerModel: model('jelen'), assist: 2, seed, difficulty: 1, damage: 2, flags: true });
     r.start(); const P = r.player; let k = 0; const step = () => { Math.random = seeded(seed * 100000 + ++k); C.aiControl(P, r, DT); r.step(DT); };
     let X = null;
-    for (let i = 0; i < 200 / DT && !X; i++) { step(); if (P.lap < 2 || r.fl.sc || r.fl.yel.length) continue; for (const o of r.cars) if (o !== P && o.dist - P.dist > 4 && o.dist - P.dist < 12 && o.speed > 15 && Math.abs(o.q.d - P.q.d) < 3) { X = o; break; } }
+    for (let i = 0; i < 200 / DT && !X; i++) { step(); if (P.lap < 2 || r.fl.red || r.fl.yel.length) continue; for (const o of r.cars) if (o !== P && o.dist - P.dist > 4 && o.dist - P.dist < 12 && o.speed > 15 && Math.abs(o.q.d - P.q.d) < 3) { X = o; break; } }
     if (!X) continue;
-    found++; r._scOut(r.order.find(c => !c.finished)); r.retire(X);
+    found++; r.fl.yel.push({ s: X.q.s + 150, t: 99, car: { fl: { stopT: 99 } } }); r.retire(X);   // (a car stopped 150 m further on: the section begins before X)
     const pen0 = P.fl.pen || 0;
     for (let i = 0; i < 20 / DT; i++) { const ev0 = r.fl.pev; step(); if (r.fl.pev !== ev0 && r.fl.pevK === 'passWarn' && P.fl.owe && P.fl.owe.car === X) warned++; }
     pen += (P.fl.pen || 0) - pen0;
   }
-  check('the flags: passing a retired car under the safety car owes nothing (no warning, no penalty)', found >= 2 && !warned && !pen, `${found} set-ups, ${warned} warnings for it, +${pen} s`);
+  check('the flags: passing a retired car under a yellow flag owes nothing (no warning, no penalty)', found >= 2 && !warned && !pen, `${found} set-ups, ${warned} warnings for it, +${pen} s`);
 }
 { // a wheel knocked off where there are no pits: the marshals refit it (the AI after 1.5 s, the player with the rescue button); 6 s standing
   const T = track(PROGA); Math.random = seeded(21);
