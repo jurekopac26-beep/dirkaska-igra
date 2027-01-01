@@ -9,3 +9,11 @@ Pred spremembo: osnova `zbirna/krog16`. Po spremembi: veja `trki/predmeti-P11-01
 - Chapman, tabla z imenom vrha pri 2846 m: `chapman-tabla-prej-2.png` (tabla stoji nad avtom) → `chapman-tabla-potem-2.png` (tabla podrta).
 - Chapman, cestninska hišica pri 1898 m: `chapman-hisa-prej-4.png` (avto gre skozi hišico) → `chapman-hisa-potem-4.png` (avto se ustavi ob hišici, hišica ostane).
 - Chapman, samo po spremembi: `chapman-kos-potem-3.png` (koš za smeti odleti), `chapman-znak-potem-2.png` (prometni znak podrt).
+
+## Velika drevesa in skale (dopolnitev)
+
+Te tri pare je avto vozil s sproščenim robom proge (`--prosto`), kot bo veljalo z nalogo P22 (vožnja s ceste); na sami veji P11 avto na teh mestih do dreves še ne pride.
+
+- Pikes, velika smreka 14 m od sredine ceste pri 1500 m: `pikes-velikodrevo-prej-3.png` (avto pelje skozi deblo, 52 km/h) → `pikes-velikodrevo-potem-3.png` (avto se ob deblu ustavi, 1 km/h, drevo stoji).
+- Pikes, skala ob cesti pri 5440 m (posneto s spojeno vejo P22): `pikes-skala-prej-3.png` (avto pelje skozi skalo, 52 km/h) → `pikes-skala-potem-3.png` (avto se ob skali ustavi).
+- Hakone, drevo iz splošnega gozda 10 m od sredine ceste pri 9522 m: `hakone-velikodrevo-prej-4.png` (avto pelje skozi drevo naprej, 53 km/h) → `hakone-velikodrevo-potem-4.png` (avto stoji ob deblu, 0 km/h, škoda na avtu).
