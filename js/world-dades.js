@@ -51,6 +51,8 @@
     const se = vrLCf(x, z, 3) * 0.5; R = lerp(R, 0.7, se); G = lerp(G, 0.58, se); B = lerp(B, 0.45, se);
     const gr = Math.min(1, Math.max(vrLCf(x, z, 1) * 0.8, vrLCf(x, z, 6) * 0.9, oasis(x, z, h))), fl = sstep(0.4, 0.75, P.c5(x * 1.6, z * 1.6));
     R = lerp(R, lerp(0.3, 0.46, fl), gr); G = lerp(G, lerp(0.38, 0.48, fl), gr); B = lerp(B, lerp(0.17, 0.22, fl), gr);   // (the fields: fresh green and stubble)
+    if (gr > 0.05) { const r = rivNear(x, z), gb = r.k < 0 ? 0 : sstep(10.5, 6, r.d + (f - 0.5) * 5) * sstep(3, 1.2, h - r.lv) * 0.92;   // (the river's bed: pale gravel along the water, the green begins behind it)
+      R = lerp(R, 0.66, gb); G = lerp(G, 0.57, gb); B = lerp(B, 0.45, gb); }
     R += (f - 0.5) * 0.09; G += (f - 0.5) * 0.075; B += (f - 0.5) * 0.06;
     const st = sstep(0.68, 0.42, ny) * (1 - 0.8 * gr);
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 4.5 + P.c2(x * 0.4, z * 0.4) * 6), pale = 0.5 * sstep(0.62, 0.9, band), pur = sstep(0.55, 0.8, P.c3(x, z)), k = 0.93 + 0.08 * band;
@@ -384,8 +386,8 @@
         const m = new THREE.Mesh(dTileGeo(ti, tj, on), tMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m);
       }
       if (RV) {
-        const wMat = new THREE.MeshPhongMaterial({ map: tex.water, vertexColors: true, shininess: 50, specular: 0x2a3028 }), g = new GB(true), hw = 3.1;
-        const wc = [[0.36, 0.42, 0.33], [0.42, 0.46, 0.36], [0.5, 0.52, 0.44]];
+        const wMat = API.waterMat(tex, { plain: true, vc: true, len: 0.5, amp: 0.55, refl: 0.3, land: 0.85, shal: 0, lap: 0.35 }), g = new GB(true), hw = 3.1;   // (silty water in its own colour: with the blue picture of water it was a sky-blue band)
+        const wc = [[0.33, 0.41, 0.34], [0.38, 0.46, 0.38], [0.44, 0.51, 0.43]];
         for (let k = 0; k < RV.n - 1; k++) {
           const ax = RV.x[k], az = RV.z[k], bx = RV.x[k + 1], bz = RV.z[k + 1], d = vrDist((ax + bx) / 2, (az + bz) / 2); if (d > 380) continue;
           const ya = RV.lv[k] + 0.12, yb = RV.lv[k + 1] + 0.12; if (caGround(ax, az) > ya + 0.6 || caGround(bx, bz) > yb + 0.6) continue;
@@ -416,6 +418,11 @@
       const s3 = lift(bar + 0.72, -0.16), h5 = gAt(bar + 2.3) + 0.03, s4 = lift(bar + 1.45, lerp(s3[1], h5, 0.46));
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.1), s3, s4, [bar + 2.3, h5]]; };   // (a level shoulder that carries the parapet, then evenly down onto the ground as it is: a ditch there lay under the terrain, which cut through it in a jagged line, and its outer lip stood in the air over the slopes)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
+    [-1, 1].forEach((side, si) => { const V = vp[si], at = (i, k) => { const o = side * V[i][k][0]; return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, T.hy[i] + V[i][k][1]]; };   // inside a hairpin the sections meet: one height for the points that lie together (each sample's own stood up in dark slits there)
+      const nw = V.map((r, i) => r.map((_, k) => { if (!k || bk[si][i] || dr[si][i]) return null; const p = at(i, k); let h = 0, n = 0;
+        for (let j = Math.max(0, i - 12); j <= Math.min(N - 1, i + 12); j++) { const q = at(j, k), t = 1 - Math.hypot(q[0] - p[0], q[1] - p[1]) / 1.3; if (t > 0) { h += q[2] * t; n += t; } }
+        return n > 1.001 ? Math.max(h / n, caGround(p[0], p[1]) + 0.04) - T.hy[i] : null; }));
+      nw.forEach((r, i) => r.forEach((h, k) => { if (h !== null) V[i][k][1] = h; })); });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     /* ---- the walls' faces (bk, dr), drawn between stations 4 m apart: masonry under the coping, standing on the rock, which goes down in beds at
        the strata's own levels (the whole hill's beds run through at the same heights, dipping gently): hard ones pale and steep, standing out as
