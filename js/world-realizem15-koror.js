@@ -186,18 +186,22 @@
     const fine = API.LOD.tier > 0, none = (x, z) => { const v = vrNear(x, z); return (v.i >= 0 && v.dd < WAY + 1.5) || caGround(x, z) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, x, z) > 2); };
     for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
       // the islet's way: two wheel tracks of crushed coral in the grass, as the mouths are drawn (dovozi in js/world-koror-obala.js), dying out in the lawn; what it is made of is in no source
-      const coral = p === PATHS[4], W = coral ? [-2, -1.2, -0.45, 0, 0.45, 1.2, 2] : fine ? [-WAY, 0, WAY] : [-WAY, WAY];
+      // (a way's columns: 0 its crown, 1 the asphalt's edge, 2 the lawn beside it. The edge wanders by up to 0.3 m and the grass has grown 0.4-1 m in over it, as on any way that
+      // nobody trims; the asphalt is in patches of slightly different grey. Assumed: OSM draws the ways' middle lines only)
+      const coral = p === PATHS[4], W = coral ? [-2, -1.2, -0.45, 0, 0.45, 1.2, 2] : fine ? [-2, -1, 0, 1, 2] : [-2, -1, 1, 2];
       const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine || coral ? 1.5 : 5)), ux = dx / len, uz = dz / len;
       const gone = Array.from({ length: n }, (_, q) => none(p[k] + dx * (q + 0.5) / n, p[k + 1] + dz * (q + 0.5) / n));
       // (where a way is lost under a bank the grass has grown over its last metres: 0 there, else 1)
       const open = (q, w) => { let m = 9; for (let j = 0; j < n; j++) if (gone[j]) m = Math.min(m, j < q ? q - j - 1 : j - q); return m * len / n - (m ? 1.6 * rpHash(q + 3, w + 5) + (w ? 0.5 : 0) : 0) > 2.2 ? 1 : 0; };
       const worn = (e, q) => { const h = rpHash(q + 7, e + 3); return sstep(0, 5, len * (1 - q / n)) * (e === 0 || e === 6 ? 0 : e === 3 ? 0.55 * h : 0.8 + 0.2 * h); };
       const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return W.map((w, e) => { if (coral) { const f = w * (1 + 0.16 * (rpHash(q, e + 11) - 0.5)), a = x - uz * f, b = z + ux * f, own = GRASS.slice(), v = [a, drawn(a, b, own) + (Math.abs(w) > 1.9 ? 0.02 : 0.07), b]; v.c = mix(own, CORAL, worn(e, q)); return v; }
-         const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f, own = GRASS.slice(), y = drawn(a, b, own), o = open(q, w), v = [a, fine ? y + (w ? 0.07 : 0.11) * (0.3 + 0.7 * o) : ground(a, b) + 0.09, b]; v.c = mix(own, ASPH, o); v.n = own.n; v.o = o; return v; }); };
+         const s = Math.sign(w), out = w * s > 1, r = (m) => rpHash(Math.round(x * 3) + m, Math.round(z * 3) + 7 * s), f = w ? s * (WAY - 0.1 + 0.6 * (r(0) - 0.5) + (out ? 0.4 + 0.6 * r(41) : 0)) : 0;
+         const a = x - uz * f, b = z + ux * f, own = GRASS.slice(), y = drawn(a, b, own), o = out ? 0 : open(q, w), v = [a, fine ? y + (out ? 0.03 : (w ? 0.07 : 0.11) * (0.3 + 0.7 * o)) : ground(a, b) + (out ? 0.05 : 0.09), b];
+         const tone = 0.93 + 0.14 * rpHash(Math.round(x / 4) + 31, Math.round(z / 4) + 13); v.c = mix(own, ASPH.map(c => c * tone), o * (w ? 1 - 0.3 * r(17) : 1)); v.n = own.n; v.o = o; v.out = out; return v; }); };
       for (let q = 0; q < n; q++) {
         if (gone[q]) continue;
         const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, a = row(q), b = row(q + 1), g = scen.get(mx, mz); if (!coral && a.concat(b).every(v => !v.o)) continue;   // (all grass: the lawn itself is seen)
-        for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c)); if (L.snov) L.snov(g, 2, coral ? 5 : 4.6); if (!coral) tilt(g, [a[e], a[e + 1], b[e + 1], b[e]], 4.6); }
+        for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c)); if (L.snov) L.snov(g, 2, coral ? 5 : 4.6); if (!coral) { tilt(g, [a[e], a[e + 1], b[e + 1], b[e]], 4.6); tilt(g, [a[e], a[e + 1], b[e + 1], b[e]].filter(v => v.out), 5); } }   // (the lawn's corners are the lawn's: 5)
       }
     }
   }
