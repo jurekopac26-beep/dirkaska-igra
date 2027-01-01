@@ -55,6 +55,7 @@
   /* The grass's own shader, in place of js/world.js's grassLook (Spa does not mow in stripes): the same large patches, drier places and natural
      green, so the measured tones stay; the clumps come from the grass picture itself, turned and laid 4.4 times as large (tufts and hollows of half
      a metre to seven), not from a smooth noise, which made the meadows look like velvet. One picture read in place of two noises */
+  const ROBU = 512;   // (the verge's shift in the grass picture, in whole pictures: the same picture, and the shader knows the verge by it)
   function spaTrava(m, nat) {
     const av = m.map.avgCol[1].toFixed(4); m.userData.grassLook = true;
     m.onBeforeCompile = (sh) => {
@@ -90,6 +91,16 @@
           vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
           float vl = dot(vq, vd), vn = abs(dot(vq, vec2(-vd.y, vd.x)) + 0.05 * sin(vl * 6.0));
           gc *= 1.0 + gz * gb * step(0.5, h2) * (1.0 - smoothstep(0.22 + 0.2 * h1, 0.5, abs(vl))) * (1.0 - smoothstep(0.014, 0.045, vn)) * (h1 > 0.5 ? 0.55 : -0.45); }
+        if (vUv.x > 300.0) {   // the verge (its picture's coordinates are ${ROBU}.0 on from the tiles'): where the strip by the asphalt is worn through, bare earth with small stones between tufts of thin grass (2114 m, September)
+          float T = clamp((vColor.b - 1.16) / 0.9, 0.0, 1.0);   // how worn: the blue above what any grass or slope has (cols of the verge)
+          if (T > 0.0) {
+            gc.b = mix(gc.b, min(gc.b, gc.r * 0.72), smoothstep(0.0, 0.08, T));
+            float a1 = gNoise(vGw * 1.15 + 5.1), a2 = gNoise(vGw * 3.7 + 1.7), a3 = gNoise(vGw * 11.0 + 8.3);
+            gc = mix(gc, vec3(0.285, 0.405, 0.185) * (0.78 + 0.44 * a3), smoothstep(0.08, 0.45, T));
+            vec3 ze = vec3(0.36, 0.325, 0.25) * (0.7 + 0.34 * a3 + 0.24 * a1);
+            vec2 kq = floor(vGw / 0.13), kp = fract(vGw / 0.13) - 0.5 - (vec2(gHash(kq + 3.1), gHash(kq + 7.7)) - 0.5) * 0.5;
+            ze = mix(ze, vec3(0.54, 0.52, 0.47) * (0.75 + 0.5 * gHash(kq + 1.3)), step(0.84, gHash(kq)) * (1.0 - smoothstep(0.14, 0.26, length(kp * vec2(1.0, 1.3)))) * (1.0 - smoothstep(14.0, 32.0, distance(cameraPosition.xz, vGw))));
+            gc = mix(gc, ze, 0.92 * smoothstep(0.4, 0.58, T + (a1 - 0.5) * 0.5 + (a2 - 0.5) * 0.55 + (a3 - 0.5) * 0.25)); } }
         diffuseColor.rgb = gc; }`);
     };
     m.customProgramCacheKey = () => 'spaTrava';
@@ -679,7 +690,7 @@
     // the ground's colours (multiplying the pasture map): grazed meadows in fresher and darker patches, a few hay fields, the reddish brown needle
     // floor under the spruce (the trees' canopy, G.cov; beyond 250 m the land cover alone), dry bracken and heather on the felled compartments,
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
-    const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.33, 0.345, 0.235]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
+    const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.375, 0.325, 0.215]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -696,7 +707,7 @@
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
       const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), su = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, nrDist(x, z)) * (1 - clamp(fl * 1.4, 0, 1)) * (1 - se);   // the slopes beside the track, which nobody mows: dry grass
       if (su > 0) {   // the colours as they are (the grass picture's green divided out): straw, olive, heather and bracken in patches, earth and slate where it is steep
-        const o1 = sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.42, 0.8, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
+        const o1 = sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.36, 0.66, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
         const sb = SUHO[0].map((v, k) => lerp(lerp(lerp(v, SUHO[1][k], o1), SUHO[2][k], v1), SUHO[3][k], e1) * h1 / av[k]); r = lerp(r, sb[0], su); g = lerp(g, sb[1], su); b = lerp(b, sb[2], su);
       }
       const st = sstep(0.82, 0.55, ny) * 0.7 * (1 - su); r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
@@ -1582,7 +1593,7 @@
       kMat.customProgramCacheKey = () => 'spaKarte'; kMat.extensions = Object.assign({}, kMat.extensions, { derivatives: true }); }
     const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), kMat, 128), new IChunks(spaTreeGeo(3, few), kMat, 128), new IChunks(spaTreeGeo(2, few), kMat, 128)];   // near the road (casting shadows): spruce, beech, birch
     const tf = [new IChunks(spaTreeGeo(1), sMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // farther out: spruce, broadleaf
-    let nTrees = 0, nRows = 0;
+    let nTrees = 0, nRows = 0; const grm = [];
     {
       const Lt = NRC * NRT, maxT = Math.round(140000 * dens), seen = new Set(), CRW = [0.14, 0.33, 0.2];   // (crown radius / width: spruce, beech, birch)
       const plant = (sp, far, x, z, hgt, wid, c) => {
@@ -1628,6 +1639,10 @@
             continue;
           }
           if (far) continue;
+          if (cl === 0 && rd > 9 && rd < 42 && !few) {   // shrubs in groups on the steep banks behind the barriers (at about 6000 and 3670 m, September): a beech's crown with its foot in the ground
+            const sl = Math.hypot(nrGround(xx + 2, zz) - nrGround(xx - 2, zz), nrGround(xx, zz + 2) - nrGround(xx, zz - 2)) / 4;
+            if (sl > 0.32 && crH(xx, zz, 103) < 0.62 * sstep(0.46, 0.66, P.n4(xx + 211, zz - 73)) && nrNear(xx, zz).dd > 3.5) grm.push([xx + (crH(xx, zz, 104) - 0.5) * 2, zz + (crH(xx, zz, 105) - 0.5) * 2, 2.4 + 2.4 * crH(xx, zz, 106)]);
+          }
           const e = cl === 0 ? nrEdge(xx, zz) : 0;
           if (cl === 2 || e > 0) {   // the edge of the woods and the scrub: birches and young spruce
             if (h1 < (cl === 2 ? 0.1 : e * 0.16) && nearOk(xx, zz, rd, h1 * 6)) { const bi = crH(xx, zz, 95) < 0.6, hgt = bi ? 7 + crH(xx, zz, 96) * 9 : 3 + crH(xx, zz, 96) * 6;
@@ -1638,6 +1653,8 @@
             const hgt = 11 + crH(xx, zz, 99) * 7; plant(1, false, xx, zz, hgt, hgt * 1.15, [1.02, 1, 0.9]); }
         }
       }
+      for (const [x, z, h] of grm) { if (excluded(x, z) || (OK && OK.on(x, z, 2.5)) || naCesti(x, z, 1.5)) continue;
+        const c = 0.7 + 0.22 * crH(x, z, 107), wid = h * (1.15 + 0.5 * crH(x, z, 108)); tk[1].add(x, nrGround(x, z) - 0.3 * h, z, crH(x, z, 88) * TAU, wid, h, [c * 1.02, c, c * 0.92]); nrShade(x, z, wid * 0.36, 0.6); }
     }
     if (World.rastje) out.rastje = World.rastje.barve(def, { tla: gMat, drevesa: tMat, chunks: tk.concat(tf), trava: { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol,
       x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT } });   // (Realizem G0: the measured colours, js/world-rastje.js)
@@ -1676,12 +1693,15 @@
               const ro = (side > 0 ? T.gravR : T.gravL)[i], e0 = w + (kerb[si][i] ? T.curbW : 0), nz = clamp(P.n3(pts[0][0] * 2.3, pts[0][2] * 2.3) + 0.5, 0, 1), vst = (o, k, c) => {   // (a point o metres out between the points k and k + 1)
                 const t = clamp((o - pr[k][0]) / Math.max(1e-6, pr[k + 1][0] - pr[k][0]), 0, 1), h = lerp(pr[k][1], pr[k + 1][1], t); pr.splice(k + 1, 0, [o, h]); pts.splice(k + 1, 0, Pt(i, side * o, h)); cols.splice(k + 1, 0, c); };
               const nog = [cols[2][0] * 1.0, cols[2][1] * 0.8, cols[2][2] * 0.74]; vst(Math.max(pr[1][0], pr[2][0] - 0.8), 1, cols[1]); cols[3] = nog;
-              const m = 0.1 + 0.8 * sstep(0.55, 1, nz) * sstep(0.25, 0.6, P.n4(pts[0][0] * 1.7, pts[0][2] * 1.7)), gr = cols[1], ma = (t) => mesaj(gr, vZ, t);   // (worn through only in places, elsewhere the grass grows to the asphalt)
-              if (ro || !kerb[si][i]) { vst(pr[1][0], 1, cols[1]); vst(ro ? w : w + 0.18 + 0.42 * nz, 0, ro ? cols[1] : ma(0.8 * m)); if (!ro) cols[0] = ma(0.25 + 0.7 * m); }
+              const m = 0.1 + 0.8 * sstep(0.55, 1, nz) * sstep(0.25, 0.6, P.n4(pts[0][0] * 1.7, pts[0][2] * 1.7)), gr = cols[1], ma = (t) => mesaj(gr, vZ, t), kr = ro || kerb[si][i] ? 0 : sstep(0.64, 0.8, P.n4(pts[0][0] + 91, pts[0][2] - 17));   // (worn through only in places, elsewhere the grass grows to the asphalt)
+              if (ro || !kerb[si][i]) { vst(pr[1][0], 1, cols[1]); vst(ro ? w : w + 0.18 + 0.42 * nz, 0, ro ? cols[1] : ma(0.8 * m)); if (!ro) cols[0] = ma(0.25 + 0.7 * m);
+                if (kr > 0) {   // here and there worn through to the earth, 1.5 to 2.5 m wide (seen at 2114 m; the other places are an estimate): the point between the lip and the lawn marks its outer edge, the shader draws it
+                  const o = clamp(w + 1.3 + (0.3 + 0.9 * P.n7(pts[0][0] * 1.3, pts[0][2] * 1.3)) * kr, pr[3][0], pr[4][0]), t = (o - pr[3][0]) / Math.max(1e-6, pr[4][0] - pr[3][0]), h = lerp(pr[3][1], pr[4][1], t), zk = (q) => mesaj(gr, [vZ[0], vZ[1], vZ[1] * 2.5], q);
+                  pr[3] = [o, h]; pts[3] = Pt(i, side * o, h); cols[0] = mesaj(cols[0], zk(1), Math.min(1, kr * 1.5)); cols[1] = mesaj(cols[1], zk(1), Math.min(1, kr * 1.2)); cols[2] = zk(0.95 * kr * kr); } }
               else { vst(e0 + 0.35 + 0.6 * nz, 1, cols[1]); vst(e0, 1, ma(m)); cols[1] = cols[0] = ma(m); }
             }
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };   // rows run left -> right
-            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14, -p[2] / 14]));   // (the terrain tiles' grass scale: no seam)
+            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14 + ROBU, -p[2] / 14]));   // (the terrain tiles' grass scale: no seam)
             const ow = side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse(), qw = pw[si];
             if (pv[si] >= 0) for (let k = 0; k < ow.length - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not a strip of no width)
             pv[si] = rv; pw[si] = ow;
