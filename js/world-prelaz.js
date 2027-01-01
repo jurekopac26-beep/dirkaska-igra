@@ -1879,6 +1879,7 @@
     }
     out.treeLod = L.length;
     if (!L.length) return;
+    for (const c of L) (out.seasonGeos || (out.seasonGeos = [])).push([c.full, mat], [c.lo, mat]);   // (a season paints both shapes, whichever is shown: a race begun in winter had green trees past 60 m)
     const prev = out.dyn.afterCam;
     const nearer = (c, d, px, pz) => { const dc = Math.hypot(c.cx - px, c.cz - pz); if (dc < d - c.rr) return true; if (dc >= d + c.rr) return false;   // (the whole chunk inside, or wholly beyond)
       const P = c.xz, d2 = d * d; for (let k = 0; k < P.length; k += 2) { const dx = P[k] - px, dz = P[k + 1] - pz; if (dx * dx + dz * dz < d2) return true; } return false; };
