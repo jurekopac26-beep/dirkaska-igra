@@ -14,7 +14,7 @@
      (širina črte in prsta: BAY_OBR v js/garage3d.js) */
   const OBROBA = { barve: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 } };
   const CELICA = 0.02, RAZMIK = 0.012, ROB = 1, NAJMANJ = 0.5, OVOJ = 0.15;   // (celica mreže, razmik do haube in dna, rob odprtine v celicah, najmanjša pomanjšava dela, hauba čez boke: sredina toliko nad robom)
-  const BARVE = { alu: 0xb4bcc6, alu2: 0x8b939d, siva: 0x5a606a, temna: 0x3a3e46, temna2: 0x2c2f36, guma: 0x26282e, jeklo: 0xc3c8cf, rja: 0xa8886c, modra: 0x2f74ff, rumena: 0xf2c61f, rdeca: 0xd8342a, bela: 0xdfe4e8, oranzna: 0xff7a1a, zelena: 0x2fae62 };
+  const BARVE = { alu: 0xb4bcc6, alu2: 0x8b939d, siva: 0x5a606a, temna: 0x3a3e46, temna2: 0x2c2f36, guma: 0x26282e, jeklo: 0xc3c8cf, rja: 0xa8886c, modra: 0x2f74ff, rumena: 0xf2c61f, rdeca: 0xd8342a, bela: 0xdfe4e8, oranzna: 0xff7a1a, zelena: 0x2fae62, stena: 0x5a606b, stena2: 0x3c4048 };
 
   /* ---------- odprtina ---------- */
   // vzorci trikotnika (A, B, C) na ≤ korak: klic f(x, y, z)
@@ -67,12 +67,12 @@
     for (let i = 0; i < si; i++) { let a = 0, b = sj - 1; while (a < sj && V[i * sj + a] === -9) a++; while (b > a && V[i * sj + b] === -9) b--; if (a < b) { rob[i] = Math.min(V[i * sj + a], V[i * sj + b]); } }
     let ov = 0, vr = 0; for (let i = 2; i < si - 2; i++) { const m = V[i * sj - J0]; if (rob[i] === 9 || m === -9) continue; vr++; if (m - rob[i] > OVOJ) ov++; } const ovoj = ov > 0.4 * vr;
     for (let n = 0; n < si && sred === -9; n++) { sred = V[(naprej ? si - 1 - n : n) * sj - J0]; if (sred > -9) maska = sred; }
-    if (!ovoj) for (let i = 0; i < si; i++) { const d = naprej ? hx1 - (i + I0) * CELICA : (i + I0) * CELICA - hx0, m = Math.min(rob[i], d < 0.14 ? maska : 9) - 0.005; for (let j = 0; j < sj; j++) { const k = i * sj + j; if (T[k] < 9 && T[k] > m) T[k] = m; } }
-    const dn = new Float32Array(si * sj).fill(NaN), lo = new Float32Array(si).fill(9), hi = new Float32Array(si).fill(-9); let x0 = 9, x1 = -9, hw = 0, vis = 0;
-    for (const k of best) { const i = Math.floor(k / sj), x = (i + I0) * CELICA, z = (k - i * sj + J0) * CELICA; dn[k] = F[k]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (Math.abs(z) > hw) hw = Math.abs(z); if (z < lo[i]) lo[i] = z; if (z > hi[i]) hi[i] = z; if (T[k] - F[k] > vis) vis = T[k] - F[k]; }
+    if (!ovoj) for (let i = 0; i < si; i++) { const d = naprej ? hx1 - (i + I0) * CELICA : (i + I0) * CELICA - hx0, m = Math.min(rob[i], maska + Math.max(0, d - 0.14) * 0.5) - 0.005; for (let j = 0; j < sj; j++) { const k = i * sj + j; if (T[k] < 9 && T[k] > m) T[k] = m; } }
+    const dn = new Float32Array(si * sj).fill(NaN), prazno = [], lo = new Float32Array(si).fill(9), hi = new Float32Array(si).fill(-9); let x0 = 9, x1 = -9, hw = 0, vis = 0;
+    for (const k of best) { const i = Math.floor(k / sj), x = (i + I0) * CELICA, z = (k - i * sj + J0) * CELICA; dn[k] = F[k]; if (F0[k] === -9) prazno.push(k); if (x < x0) x0 = x; if (x > x1) x1 = x; if (Math.abs(z) > hw) hw = Math.abs(z); if (z < lo[i]) lo[i] = z; if (z > hi[i]) hi[i] = z; if (T[k] - F[k] > vis) vis = T[k] - F[k]; }
     // (celica(i, j): mesto v mreži ali −1 zunaj odprtine; dn: dno, NaN zunaj; st: strop)
     const celica = (i, j) => { i -= I0; j -= J0; if (i < 0 || j < 0 || i >= si || j >= sj) return -1; const k = i * sj + j; return dn[k] === dn[k] ? k : -1; }, naj = (x, z) => celica(Math.round(x * q1), Math.round(z * q1));
-    return { x0, x1, hw, vis, ovoj, maska, rob: (x) => { const i = Math.round(x * q1) - I0; return i < 0 || i >= si || rob[i] === 9 ? null : rob[i]; }, celic: best.length, vsebina, dn, st: T, celica, ce: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : [dn[k], T[k]]; },
+    return { x0, x1, hw, vis, ovoj, maska, rob: (x) => { const i = Math.round(x * q1) - I0; return i < 0 || i >= si || rob[i] === 9 ? null : rob[i]; }, celic: best.length, vsebina, dn, st: T, I0, J0, sj, prazno, celica, ce: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : [dn[k], T[k]]; },
       dno: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : dn[k]; }, strop: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : T[k]; },
       sir: (x) => { const i = Math.round(x * q1) - I0; return i < 0 || i >= si || hi[i] < lo[i] ? 0 : Math.max(0, Math.min(-lo[i], hi[i])); } };
   }
@@ -101,6 +101,9 @@
       // valj: os 'x' | 'y' | 'z', polmer r (r2: drugi konec), dolžina d
       valj(c, x, y, z, r, d, os, seg, r2) { const g = new THREE.CylinderGeometry(r2 == null ? r : r2, r, d, seg || 14); if (os === 'x') g.rotateZ(-Math.PI / 2); else if (os === 'z') g.rotateX(Math.PI / 2); return R.oblika(c, g, x, y, z); },
       obroc(c, x, y, z, r, cev, os, seg) { const g = new THREE.TorusGeometry(r, cev, 6, seg || 18); if (os === 'x') g.rotateY(Math.PI / 2); else if (os !== 'z') g.rotateX(Math.PI / 2); return R.oblika(c, g, x, y, z); },
+      // štirikotnik a, b, c, d z normalo (nx, ny, nz); viden samo s strani normale
+      ploskev(c, a, b, d, f, nx, ny, nz) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2], s = (uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz; col.setHex(barva(c));
+        for (const t of s > 0 ? [a, b, d, a, d, f] : [a, d, b, a, f, d]) { P.push(t[0], t[1], t[2]); N.push(nx, ny, nz); C.push(col.r, col.g, col.b); } return R; },
       vijak: (x, y, z, r) => R.valj('jeklo', x, y, z, r || 0.009, 0.008, 'y', 6),
       // cev skozi točke [[x, y, z], …] (gladka krivulja), polmer r
       cev(c, T, r, seg) { const t = T.map(a => new THREE.Vector3(a[0], a[1], a[2])); if (t.length === 2) t.splice(1, 0, t[0].clone().add(t[1]).multiplyScalar(0.5)); const k = new THREE.CatmullRomCurve3(t); return R.oblika(c, new THREE.TubeGeometry(k, Math.max(4, T.length * 4), r, seg || 7, false)); },
@@ -171,6 +174,25 @@
       a(new T.CylinderGeometry(0.026, 0.026, 0.09, 12).rotateZ(Math.PI / 2), 'krom', 0.05, 0.075, -0.02); a(new T.BoxGeometry(0.17, 0.02, 0.15), 'crna', 0, -0.085, 0); },
     vzmeti(T, a) { for (let i = 0; i < 5; i++) a(new T.TorusGeometry(0.058, 0.012, 6, 18).rotateX(Math.PI / 2), 'rdeca', 0, -0.07 + i * 0.03, 0); a(new T.CylinderGeometry(0.07, 0.07, 0.016, 18), 'crna', 0, 0.075, 0); a(new T.CylinderGeometry(0.014, 0.014, 0.17, 8), 'krom', 0, 0, 0); }
   };
+  /* korito motornega prostora: stene po robu odprtine od dna do roba karoserije in dno tam, kjer ga karoserija nima (pogled od strani in spredaj nima reže) */
+  function korito(R, odp) {
+    const { dn, st, I0, J0, sj } = odp, n = dn.length / sj, C = CELICA, e = 0.45, q = (c, a, b, d, f, nx, ny, nz) => R.ploskev(c, a, b, d, f, nx, ny, nz);
+    const vrh = (k, i) => Math.min(st[k], odp.ovoj ? (odp.rob((i + I0) * C) || 9) : 9) - 0.004, je = (i, j) => i >= 0 && j >= 0 && i < n && j < sj && dn[i * sj + j] === dn[i * sj + j];
+    // obris odprtine: robovi celic po vrsti (notranjost vedno na isti strani), nato poenostavljen v ravne ploskve (stopnice mreže se ne vidijo)
+    const S = 4096, IZ = new Map(), dod = (i, j, k, l) => { const a = i * S + j; if (!IZ.has(a)) IZ.set(a, []); IZ.get(a).push(k * S + l); };
+    for (let i = 0; i < n; i++) for (let j = 0; j < sj; j++) if (je(i, j)) { if (!je(i, j - 1)) dod(i, j, i + 1, j); if (!je(i + 1, j)) dod(i + 1, j, i + 1, j + 1); if (!je(i, j + 1)) dod(i + 1, j + 1, i, j + 1); if (!je(i - 1, j)) dod(i, j + 1, i, j); }
+    const tocka = (a) => { const i = Math.floor(a / S), j = a % S; let lo = 9, hi = 9, mi = 0, mj = 0, m = 0, d0 = 0; for (const [u, w] of [[i - 1, j - 1], [i - 1, j], [i, j - 1], [i, j]]) if (je(u, w)) { const k = u * sj + w; lo = Math.min(lo, dn[k]); hi = Math.min(hi, vrh(k, u)); mi += u; mj += w; m++; d0 += (u < i ? 1 : -1) * (w < j ? 1 : -1); }
+      if (m === 2 && d0 === 2) { mi = (i - 1) * 2; mj = (j - 1) * 2; } else if (m === 2 && d0 === -2) { mi = (i - 1) * 2; mj = j * 2; } lo = Math.min(lo, hi);   // (celici samo čez vogal: vogal ene od njiju)
+      const q0 = (v, c) => v - 0.5 + (Math.sign(c / m - v + 0.5) || 0) * (0.5 - e); return [(q0(i, mi) + I0) * C, lo, hi, (q0(j, mj) + J0) * C]; };
+    const odmik = (p, a, b) => { const ux = b[0] - a[0], uz = b[3] - a[3], l = ux * ux + uz * uz, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ux + (p[3] - a[3]) * uz) / l)) : 0; return Math.max(Math.hypot(p[0] - a[0] - t * ux, p[3] - a[3] - t * uz), Math.abs(p[2] - a[2] - t * (b[2] - a[2])), Math.abs(p[1] - a[1] - t * (b[1] - a[1])) * 0.4); };
+    const krajsaj = (T, a, b, V) => { let m = 0.021, k = -1; for (let i = a + 1; i < b; i++) { const d = odmik(T[i], T[a], T[b]); if (d > m) { m = d; k = i; } } if (k < 0) V.push(T[b]); else { krajsaj(T, a, k, V); krajsaj(T, k, b, V); } };
+    for (const z of Array.from(IZ.keys())) while (IZ.get(z).length) { const T = [tocka(z)]; let a = z; for (;;) { const d = IZ.get(a); if (!d || !d.length) break; a = d.pop(); T.push(tocka(a)); if (a === z) break; }
+      let f = 0, m = 0; T.forEach((p, i) => { const d = Math.hypot(p[0] - T[0][0], p[3] - T[0][3]); if (d > m) { m = d; f = i; } }); if (!f) continue; const V = [T[0]]; krajsaj(T, 0, f, V); krajsaj(T, f, T.length - 1, V);
+      for (let i = 0; i + 1 < V.length; i++) { const p = V[i], r = V[i + 1], dx = r[0] - p[0], dz = r[3] - p[3], l = Math.hypot(dx, dz); if (l < 0.005 || Math.max(p[2] - p[1], r[2] - r[1]) < 0.02) continue;
+        q('stena', [p[0], p[1], p[3]], [r[0], r[1], r[3]], [r[0], Math.max(r[1], r[2]), r[3]], [p[0], Math.max(p[1], p[2]), p[3]], -dz / l, 0, dx / l); } }
+    const V = new Set(odp.prazno); for (const k of odp.prazno) { if (!V.has(k)) continue; let b = k; while (V.has(b) && Math.floor(b / sj) === Math.floor(k / sj) && Math.abs(dn[b] - dn[k]) < 0.01) { V.delete(b); b++; }
+      const i = Math.floor(k / sj), x0 = (i + I0 - e) * C, x1 = (i + I0 + e) * C, z0 = (k - i * sj + J0 - e) * C, z1 = (b - 1 - i * sj + J0 + e) * C, y = dn[k] + 0.002; q('stena2', [x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], 0, 1, 0); }
+  }
   const IMENA = { filter: 'filter_zraka' }, IMENA2 = KLIK;
 
   /* ---------- postavljanje ---------- */
@@ -211,19 +233,20 @@
       w.remove(del); del.scale.setScalar(s);
       if (!m) { opozorila.push(ime + ': ni prostora pri x ' + (+c.x || 0).toFixed(2) + ', z ' + (+c.z || 0).toFixed(2)); return null; }
       const y = m[2] + (m[3] - m[2]) * Math.max(0, Math.min(1, c.y || 0)), x = m[0] * CELICA, z = m[1] * CELICA;
-      // polica: del nad dnom ne lebdi (plošča pod njim in nogi do dna)
-      if (c.nosilec !== false && y - m[2] > 0.03) polica(K, m[0], m[1], y);
+      // del nad dnom ne lebdi: pod njim je podstavek do dna
+      if (c.nosilec !== false && y - m[2] > 0.015) nosilec(K, m[0], m[1], y);
       const C = K.map(q => odp.celica(m[0] + q[0], m[1] + q[1]));
       // (nad delom s klikom ne stoji nič: ostane viden in dosegljiv)
       K.forEach((q, i) => { const k = C[i]; zas[k] = IMENA2[ime] ? odp.st[k] : Math.max(zas[k], y + q[3]); });
       const q = { ime, x, y, z, s: +(s / s0).toFixed(2), celice: C, vrh: y + Math.max(...K.map(e => e[3])) }; deli.push(q);
       del.position.set(x, y, z); return q;
     }
-    function polica(K, i, j, y) {
+    // nosilec: poln podstavek od dna do dela (del ne lebdi in ne stoji na tankih nogah)
+    function nosilec(K, i, j, y) {
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, lo = 9; for (const q of K) { a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); lo = Math.min(lo, q[2]); }
-      const xs = (i + (a0 + a1) / 2) * CELICA, zs = (j + (b0 + b1) / 2) * CELICA, dx = (a1 - a0) * CELICA * 0.8, dz = (b1 - b0) * CELICA * 0.8, yp = y + lo - 0.006;
-      R.kvader('siva', xs, yp, zs, dx, 0.008, dz);
-      for (const s of [1, -1]) { const x = xs + s * dx * 0.38, k = odp.celica(cel(x), cel(zs)), f = k < 0 ? NaN : zas[k]; if (yp - f > 0.02) R.kvader('siva', x, (yp + f) / 2, zs, 0.022, yp - f, 0.03); }
+      const c0 = Math.round(a0 * 0.62 + a1 * 0.38), c1 = Math.round(a0 * 0.38 + a1 * 0.62), d0 = Math.round(b0 * 0.7 + b1 * 0.3), d1 = Math.round(b0 * 0.3 + b1 * 0.7); let f = 9; for (let a = c0; a <= c1; a++) for (let b = d0; b <= d1; b++) { const k = odp.celica(i + a, j + b); if (k >= 0 && zas[k] < f) f = zas[k]; }
+      const xs = (i + (a0 + a1) / 2) * CELICA, zs = (j + (b0 + b1) / 2) * CELICA, dx = (a1 - a0) * CELICA, dz = (b1 - b0) * CELICA, vrh = y + lo; if (f === 9 || vrh - f < 0.01) return;
+      R.kvader('siva', xs, vrh - 0.006, zs, dx * 0.84, 0.012, dz * 0.84).kvader('temna', xs, (vrh - 0.012 + f) / 2, zs, dx * 0.5, vrh - 0.012 - f, dz * 0.6);
     }
     const mreze = (R0) => { const q = new THREE.Mesh(R0.geo(), o.mat.barve); return q; };
     // stalni kos iz risalnika (motor, hladilnik …): narisan sam zase, postavljen in prepisan v skupno mrežo
@@ -273,6 +296,7 @@
     function notri(x, y, z, r) { let c = odp.ce(x, z); if (!c || odp.sir(x) < Math.abs(z) + r) { x = Math.max(odp.x0 + r + 0.02, Math.min(odp.x1 - r - 0.02, x)); const s = Math.max(0, sirMin(x, r + 0.01) - r - 0.02); z = Math.max(-s, Math.min(s, z)); c = odp.ce(x, z); } if (!c) return [x, y, z]; return [x, Math.max(c[0] + r, Math.min(c[1] - r - RAZMIK, y)), z]; }
     try { nacrt(M); } catch (e) { opozorila.push('napaka v datoteki vozila: ' + (e && e.message)); if (W.console) W.console.warn('garaza-motor ' + o.id + ': ' + (e && e.message)); }
     if (!g.children.length && !R.P.length) return null;
+    korito(R, odp);
     if (R.P.length) { const q = mreze(R); q.userData.bayDec = true; q.receiveShadow = true; q.raycast = () => { }; g.add(q); }
     const skrij = []; if (!ohrani) for (const k of odp.vsebina) for (const i of k.r) skrij.push(i);
     return { g, skrij, odp, deli, opozorila };
@@ -289,16 +313,16 @@
     const d = (k, o) => c[k] === null ? null : Object.assign(o, c[k]), D = M.x1 - M.x0, ev = ((c.motor || {}).vrsta || M.vrsta) === 'ev', f = M.spredaj ? 1 : -1, xk = (t) => M.spredaj ? M.x0 + D * t : M.x1 - D * t;   // (xk: 0 pri kabini, 1 pri nosu oziroma repu)
     const vz = c.vzmeti === null ? [] : M.vzmeti(c.vzmeti);
     // hladilnik: najbolj naprej, kjer je dovolj višine
-    let hl = null; if (c.hladilnik !== null) { let xb = xk(0.93), vb = 0; for (let t = 0.97; t > 0.7; t -= 0.02) { const x = xk(t), s = M.sir(x) * 0.7; const v = Math.min(M.visina(x, 0), M.visina(x, s), M.visina(x, -s)); if (v > vb + 0.02) { vb = v; xb = x; } if (v > 0.36) break; }
+    let hl = null; if (c.hladilnik !== null) { let xb = xk(0.93), vb = 0; for (let t = 0.97; t > 0.7; t -= 0.02) { const x = xk(t), s = M.sir(x) * 0.7; const v = Math.min(M.visina(x, 0), M.visina(x, s), M.visina(x, -s)); if (v > vb + 0.02) { vb = v; xb = x; } if (v > 0.27) break; }
       hl = M.hladilnik(Object.assign({ x: xb, vis: Math.max(0.14, Math.min(0.42, vb - 0.05)), sir: Math.max(0.3, 1.5 * M.sir(xb)), ventilatorja: M.sir(xb) > 0.35 ? 2 : 1 }, c.hladilnik)); }
     const mo = c.motor === null ? null : Object.assign({ x: hl ? (xk(0) + hl.x) / 2 - f * 0.02 : xk(0.45), z: 0 }, c.motor), m = mo && M.motor(mo.vrsta || M.vrsta || 'i4', mo), mx = m ? m.x : xk(0.45);
-    if (!ev) { const T = c.turbo === null ? [] : Array.isArray(c.turbo) ? c.turbo : [Object.assign({}, c.turbo)]; T.forEach((t, i) => M.turbo(Object.assign({ x: mx + f * 0.1, z: (i ? -1 : 1) * 0.55 * M.hw, y: 0.75 }, t)));
-      if (c.filter !== null) M.filter(Object.assign({ x: xk(0.72), z: -0.55 * M.hw, y: 0.85 }, c.filter)); }
-    if (c.akumulator !== null) for (const q of Array.isArray(c.akumulator) ? c.akumulator : [c.akumulator]) M.akumulator(Object.assign({ x: xk(0.14), z: -0.6 * M.hw, y: 0.8 }, q));
-    if (c.cip !== null) M.cip(Object.assign({ x: xk(0.14), z: 0.6 * M.hw, y: 0.95 }, c.cip));
+    if (!ev) { const T = c.turbo === null ? [] : Array.isArray(c.turbo) ? c.turbo : [Object.assign({}, c.turbo)]; T.forEach((t, i) => M.turbo(Object.assign({ x: mx + f * 0.1, z: (i ? -1 : 1) * 0.55 * M.hw, y: 0.5 }, t)));
+      if (c.filter !== null) M.filter(Object.assign({ x: xk(0.72), z: -0.55 * M.hw, y: 0.65 }, c.filter)); }
+    if (c.akumulator !== null) for (const q of Array.isArray(c.akumulator) ? c.akumulator : [c.akumulator]) M.akumulator(Object.assign({ x: xk(0.14), z: -0.6 * M.hw, y: 0.45 }, q));
+    if (c.cip !== null) M.cip(Object.assign({ x: xk(0.14), z: 0.6 * M.hw, y: 0.6 }, c.cip));
     if (c.zavora !== null && c.zavora !== undefined) M.zavora(Object.assign({ x: xk(0.06), z: -0.3 * M.hw }, c.zavora));
-    if (c.posoda !== null && M.hw > 0.55) M.posoda(Object.assign({ x: xk(0.8), z: 0.75 * M.hw, y: 0.7 }, c.posoda));
-    if (c.varovalke !== null && M.hw > 0.65) M.varovalke(Object.assign({ x: xk(0.35), z: 0.8 * M.hw, y: 0.9 }, c.varovalke));
+    if (c.posoda !== null && M.hw > 0.55) M.posoda(Object.assign({ x: xk(0.8), z: 0.75 * M.hw, y: 0.6 }, c.posoda));
+    if (c.varovalke !== null && M.hw > 0.65) M.varovalke(Object.assign({ x: xk(0.35), z: 0.8 * M.hw, y: 0.6 }, c.varovalke));
     if (c.cevi !== false) cevi(M, deli, f);
     return { motor: m, hladilnik: hl, vzmeti: vz };
   }
