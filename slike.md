@@ -23,3 +23,7 @@ Prej: `trki/voznja-s-ceste-P22-0101` (6d43cda6). Potem: ista veja (70291e6f). Av
 
 - Chapman, 2440 m desno, skozi odprtino počivališča, 18 m/s, po 4,85 s: [prej](prej-chapman-2440m-desno.webp) je že vrnjen na cesto (vrnjen 17,5 m od asfalta), [potem](potem-chapman-2440m-desno.webp) še pelje po pobočju 19 m od asfalta, odštevanje teče (vrnjen pri 20 m).
 - Chapman, 2200 m desno, okoli konca zidu na grič, 18 m/s, po 5,0 s: [prej](prej-chapman-2200m-desno.webp) je vrnjen na cesto (9 m od asfalta), [potem](potem-chapman-2200m-desno.webp) pelje po bregu griča za zidom.
+
+Prej: `trki/voznja-s-ceste-P22-0101` (70291e6f). Potem: ista veja (96b861ab). Lastne črte prog se na koncih ograj in hiš odpirajo navzven; kjer ob taki črti ni nič narisanega, je avto trčil v nič. Zdaj so ti deli črt pri znanih tleh prazni (292 delov, približno 3,5 km na 21 progah).
+
+- Koror, 1520 m levo, na ravno travo, 18 m/s, po 1,3 s: [prej](prej-koror-1520m-levo.webp) je 7 m od asfalta trčil v nevidno črto (drobci, poškodba), [potem](potem-koror-1520m-levo.webp) pelje naprej po travi brez trka.
