@@ -8048,7 +8048,8 @@ const Core = (function () {
         if (p.off || p.st === 'fly' || p.st === 'down' || p.st === 'up' || p.st === 'hit' || p.st === 'dead') continue;
         let n = 0;
         for (const c of this.cl) n += this._dodge1(p, c, c.m.len / 2 + 0.22, c.m.wid / 2 + 0.22, TF_DG.t, dt);
-        for (const v of this.veh) if (!v.off && !v.hid && p !== v.rider && Math.hypot(v.vx, v.vz) > 0.5) n += this._dodge1(p, v, v.len / 2 + 0.2, v.wid / 2 + 0.2, v.st ? TF_DG.t : TF_DG.tv, dt);
+        for (const v of this.veh) { const rx = p.x - v.x, rz = p.z - v.z; if (rx * rx + rz * rz > 2500) continue;   // (50 m: farther than anything here reaches in TF_DG.t; the cheap test first)
+          if (!v.off && !v.hid && p !== v.rider && Math.hypot(v.vx, v.vz) > 0.5) n += this._dodge1(p, v, v.len / 2 + 0.2, v.wid / 2 + 0.2, v.st ? TF_DG.t : TF_DG.tv, dt); }
         if (!n) continue;
         for (let k = 0; k < 6 && n; k++) { n = 0;   // (out of every outline: beside what moves, the short way from what hardly does; still between two of them: on over both, outward)
           const out = k > 2 ? (p.d >= 0 ? 1 : -1) : 0;
