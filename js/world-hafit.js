@@ -310,9 +310,9 @@
         'vec2 hfq = vec2( hfP.x, - hfP.y ) * 0.1; vec4 hfg = texture2D( hfG, hfq ), hfn = texture2D( hfN, hfP / 12.0 ), hfw = texture2D( hfN, hfP.yx / 53.0 + 0.37 ); float hfE = 0.0;',   // (hfw: the same picture much larger, so that nothing seems to repeat)
         'float hfk = smoothstep( 0.42, 0.6, hfU.x + ( hfn.r - 0.5 ) * 0.7 + ( hfw.r - 0.5 ) * 0.3 );',
         'vec3 hfs = vColor * hfg.r * mix( 1.0, texture2D( hfG, hfq * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',   // (as pkGroundMat draws the ground)
-        'vec3 hfa = mapTexelToLinear( texture2D( map, hfP * 0.125 ) ).rgb * hfU.y * hfn.g * vec3( 1.23, 1.19, 1.12 ) * ( 1.0 - ( 1.0 - hfn.a ) * step( 0.0, hfU.x ) * smoothstep( 0.8, 0.86, hfw.g ) );',
+        'vec3 hfa = mapTexelToLinear( texture2D( map, hfP * 0.125 ) ).rgb * hfU.y * hfn.g * mix( vec3( 1.19 ), vec3( 1.23, 1.19, 1.12 ), step( 0.0, hfU.x ) ) * ( 1.0 - ( 1.0 - hfn.a ) * step( 0.0, hfU.x ) * smoothstep( 0.8, 0.86, hfw.g ) );',
         'hfa = mix( hfa, vColor * ' + mean + ', step( 0.0, hfU.x ) * ( 0.16 + 0.8 * hfU.x ) * smoothstep( 0.1, 0.9, hfn.b * 0.4 + hfw.r * 0.6 ) );',
-        'diffuseColor.rgb *= hfU.y < 0.0 ? vColor * ( 0.86 + 0.28 * hfn.b ) * ( 0.6 + 0.5 * hfn.g ) : mix( hfa, hfs, hfk );',
+        'diffuseColor.rgb = hfU.y < 0.0 ? diffuseColor.rgb * vColor * ( 0.86 + 0.28 * hfn.b ) * ( 0.6 + 0.5 * hfn.g ) : mix( diffuseColor.rgb * hfa, hfs, hfk );',   // (the rain darkens the material's colour: the asphalt's alone, for the ground beside it stays as it is)
         lo ? '#if 0' : '#if NUM_DIR_LIGHTS > 0', 'if ( hfU.y > 0.0 ) { vec3 hfL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 hfO = vec2( hfL.x, - hfL.z ); float hfl = length( hfO );',
         'hfE = ( hfg.g - texture2D( hfG, hfq + hfO / max( hfl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( hfl / max( hfL.y, 0.2 ), 2.5 ) * hfk; }', '#endif'].join('\n')).replace(SUN_L, 'reflectedLight.directDiffuse *= clamp( 1.0 + hfE, 0.4, 1.7 );\n' + SUN_L);
     };
