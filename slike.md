@@ -4,6 +4,8 @@ Slike mora potrditi uporabnik. Podatki o cestah: © OpenStreetMap contributors, 
 
 ## Vprašanje: velika lasnica pri 1265 m
 
+Odgovor uporabnika 1. 1. 2027: **C**. Narejeno, slike so v razdelku »Velika lasnica in zima«.
+
 - `monaco-1265m-zdaj-predlog.jpg`: levo zdaj, desno predlog (od zgoraj, iz avta pri 1215 m in 1240 m). Cesta se že ujema z OpenStreetMap (razlika do 0,8 m). Predaleč je samo zunanja ograja: 14,2 m od sredine ceste, predlog 8,8 m. Pri B in C se z ograjo premakne tudi trk.
   - A: pustimo, kot je.
   - B (na sliki, priporočeno): zunanja ograja takoj za pločnikom, cesta ostane, kjer je.
@@ -30,3 +32,13 @@ Na vsaki sliki je zgoraj prej, spodaj zdaj (veja `proge/monaco-P18-0101`). Mesto
 - `monaco-2800m.jpg`: ulica ob pristanišču leži na tlaku obale in se na obeh koncih zlije s progo; avtov, klopi in zabojev, ki so stali na njenem mestu, ni več.
 - `monaco-2958m.jpg`: parkirišč ob ovinku ni več, ulica levo teče do sosednje.
 - `monaco-2958m-nad.jpg`: isto mesto od zgoraj.
+
+## Velika lasnica in zima
+
+Po odločitvah uporabnika z dne 1. 1. 2027. Zgoraj prej (1. krog), spodaj zdaj.
+
+- `monaco-lasnica-1190m.jpg`: pred lasnico; zunanja ograja je tik za pločnikom.
+- `monaco-lasnica-1215m.jpg`: vhod v lasnico.
+- `monaco-lasnica-1265m.jpg`: sredina lasnice; ograja je 8,8 m od sredine ceste, cesta natančno po OpenStreetMap.
+- `monaco-lasnica-1265m-od-zgoraj.jpg`: isto mesto od zgoraj.
+- `monaco-zima-330m.jpg`, `monaco-zima-700m.jpg`, `monaco-zima-2960m.jpg`: pozimi dežuje, snega ni, rastje je zeleno.
