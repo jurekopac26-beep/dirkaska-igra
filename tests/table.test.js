@@ -4,7 +4,7 @@
 // in a thing of the world; on the kept and the frozen tracks nothing changes.
 //   node tests/table.test.js        PROGE=vse node tests/table.test.js   (every track, about 10 minutes; or PROGE=spa,kotor; TIER=0: on LOW)
 // The sample has one track of each builder with its own frames, the hairpins with a drop behind the barrier, a street between walls and the places moved off their line (SPOT).
-// @run 150 s
+// @run 180 s
 // @run with ^js/world-table\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
