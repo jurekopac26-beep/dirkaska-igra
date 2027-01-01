@@ -51,8 +51,8 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | mapileng | `proge/mapileng-P18-0101` | P14, P26 | teče |
 | aguascalientes | `proge/aguascalientes-P18-0101` |  | teče |
 | balea | `proge/balea-P18-0101` |  | teče |
-| batangas | `proge/batangas-P18-0101` |  | ustvarjena, čaka prosto mesto |
-| bathurst | `proge/bathurst-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| batangas | `proge/batangas-P18-0101` |  | teče v seji Bâlea (preizkus treh prog) |
+| bathurst | `proge/bathurst-P18-0101` |  | teče v seji Bâlea (preizkus treh prog) |
 | bikernieki | `proge/bikernieki-P18-0101` |  | ustvarjena, čaka prosto mesto |
 | buriram | `proge/buriram-P18-0101` |  | ustvarjena, čaka prosto mesto |
 | canaries | `proge/canaries-P18-0101` | P14 | ustvarjena, čaka prosto mesto |

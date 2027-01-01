@@ -38,5 +38,6 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 - Najprej preveri, ali za progo že obstaja novejše delo: `git ls-remote --heads origin | grep -i <id>` (posebej veje z decembra 25.–31.). Kar je uporabno in še ni v `zbirna/krog16`, prenesi; kar je že notri ali preseženo, pusti.
 - **Najprej popravki svoje proge** (če so v začetnem sporočilu), nato videz.
 - **1. krog, do 3 ure:** primerjaj progo z dovoljenimi viri na vsaj 8 mestih, izberi 3–5 največjih razlik do resnične proge in jih popravi: podlaga in rob ceste, rastje po vrstah, skale in zemlja, stavbe in ograje, svetloba in daljava.
-- Po 1. krogu naloži, sporoči in **takoj nadaljuj z 2. krogom** iste proge (podrobnosti), brez čakanja. Tretjega kroga ne začni, dokler koordinacija ne sporoči.
+- **Sprememba ob 3.25 (odločitev uporabnika): najprej 1. krog na vseh progah.** Po 1. krogu naloži, sporoči in končaj. 2. krog začneš šele na sporočilo koordinacije, tudi če začetno sporočilo seje pravi drugače.
+- Ena seja sme voditi do 3 proge s pomočniki samo, če ji koordinacija to naroči.
 - Vsak krog: slike prej/potem z istih mest. Na `main` gre šele po potrditvi uporabnika.
