@@ -1712,8 +1712,9 @@
        of the real leaves: in the sun they went a pale mint. One R() as the cone. */
     const chLeaf = col => { const k = Math.min(1, 0.45 / ((col[0] + col[1] + col[2]) / 3)); return [col[0] * k * 1.02, col[1] * k, Math.min(col[2] * k * 0.9, col[1] * k * 0.68)]; };
     const chBush = (g, x, y, z, w, h, col, R) => {
-      const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), h0 = rpHash(ix, iz), h1 = rpHash(iz + 11, ix - 5), kind = h0 < 0.4 ? 0 : h0 < 0.75 ? 1 : 2, wv = w * (0.75 + h1 * 0.6), m = wv > 1.15 ? 5 : wv > 0.85 ? 4 : 3;
-      if (wv < 0.62 && h0 > 0.66) return;   // (a third of the smallest left out: fewer triangles for the larger, better shaped)
+      const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), h0 = rpHash(ix, iz), h1 = rpHash(iz + 11, ix - 5), kind = h0 < 0.4 ? 0 : h0 < 0.75 ? 1 : 2;
+      const pat = P.n7(x + 31, z) * 0.4 + P.n6(x, z) * 0.6, G = sstep(0.47, 0.62, pat); if (pat < 0.44 + 0.05 * h0) return;   // (in thickets with open sand between, where the verge's own plants stand too; one by one they lay in rows as round green buttons)
+      w *= 1.05 + 0.5 * G; h *= 0.95 + 0.4 * G; const wv = w * (0.75 + h1 * 0.6), m = wv > 1.25 ? 5 : wv > 0.9 ? 4 : 3;
       const ww = w * (0.75 + h1 * 0.6) * (kind === 1 ? 1.25 : kind === 2 ? 0.85 : 1), hh = h * (kind === 1 ? 0.55 : kind === 2 ? 1.25 : 0.9) * (0.8 + h1 * 0.4);
       const c0 = chLeaf(col), sh = (k, q) => { const f = k * (0.84 + 0.32 * q); return [c0[0] * f, c0[1] * f, c0[2] * f]; }, inn = [x, y - 0.1, z];
       const nor = (p, u) => { const a = p[0] - x, b = (p[1] - y) * 1.3 + hh * u, c = p[2] - z, l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; };
@@ -1731,14 +1732,15 @@
        root, each of its own length, dark at the root and straw at the tip. One R() as the cone */
     const chSnop = (g, x, y, z, w, h, col, R) => {
       const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), n = LOD.tier > 1 ? 17 : 8, under = [x, y - 3, z], c0 = chLeaf(col), lo = [c0[0] * 0.55, c0[1] * 0.58, c0[2] * 0.52];
-      if (rpHash(ix + 3, iz + 8) < 0.3) return; w *= 1.18;   // (three in ten left out, the others fuller)
+      if (P.n7(x + 31, z) * 0.4 + P.n6(x, z) * 0.6 < 0.4 + 0.14 * rpHash(ix + 3, iz + 8)) return; w *= 1.18;   // (round the same thickets, the others fuller)
       for (let i = 0; i < n; i++) { const q = rpHash(ix + 5 * i, iz - i), p = rpHash(iz - 3 * i, ix + i), a = rot + i * 2.4 + (q - 0.5) * 0.9, c = Math.cos(a), s = Math.sin(a), b = w * (n > 8 ? 0.055 : 0.09) * (0.8 + 0.5 * q), l = w * (0.12 + 0.72 * p * p + 0.1 * q), f = 0.95 + 0.35 * q, u = [c * 0.45, 0.87, s * 0.45], hi = i & 1 ? [0.56 * f, 0.47 * f, 0.3 * f] : [c0[0] * f * 1.2, c0[1] * f * 1.15, c0[2] * f * 1.1];
         g.triON([x - s * b, y - 0.04, z + c * b], [x + s * b, y - 0.04, z - c * b], [x + c * l, y + h * (1.35 - 0.55 * p), z + s * l], u, u, u, under, lo, lo, hi); }
     };
-    // the soft patches of sand and litter of the same bands: most of the way to the ground's own colour there (on the shaded slopes and at night each lay as a pale round sticker)
-    const chTla = (col, x, z) => { const c = chGCol(x, z); return [lerp(col[0], c[0] * 0.92, 0.65), lerp(col[1], c[1] * 0.92, 0.65), lerp(col[2], c[2] * 0.92, 0.65)]; };
-    if (World.ext && World.ext.goreRob) { const BT = API.chaseBt; if (BT) { BT.bush = chBush; BT.snop = chSnop; BT.vTla = chTla; }
-      try { World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 || carpetAt(x, z) > 0.35 }); } finally { if (BT) BT.bush = BT.snop = BT.vTla = null; } }   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
+    // the soft patches of sand and litter of the same bands are not built: smooth, without a grain of their own, they lay as blurred smudges over the painted ground, which has its own sand and
+    // litter now. Each still takes its eight draws, so everything else stays in its place
+    const chNoTla = () => ({ add: (gH, x, z, r, c, R) => { for (let q = 0; q < 8; q++) R(); }, done() {} });
+    if (World.ext && World.ext.goreRob) { const BT = API.chaseBt, fs0 = BT && BT.fadeSoil; if (BT) { BT.bush = chBush; BT.snop = chSnop; if (fs0) BT.fadeSoil = chNoTla; }
+      try { World.ext.goreRob({ excluded, root, out }, 'chapman', { gH: chGround, slope: chSlope, bad: (x, z) => sea(x, z) || vrLC(x, z) === 4 || carpetAt(x, z) > 0.35 }); } finally { if (BT) { BT.bush = BT.snop = null; BT.fadeSoil = fs0; } } }   // (the roadside ground for the chase camera: js/world-chase-bt15.js)
     /* ---- the night (the game's night is the same on every track: a dark sky and a weak moon overhead, js/render.js; this road has no street lamps, so it was all but black): a
        low moon over the open ocean west of the bay, the track's own light. It lights the cuts and the mountain's faces, which look out to sea, and glints on the water (the sea's
        Phong material); none by day (its strength follows the night: the fog's colour, the game's own measure of the hour), fainter under the rain's overcast (the cloud shadows'
