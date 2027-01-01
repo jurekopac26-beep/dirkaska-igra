@@ -208,12 +208,25 @@
       const nn = vrNear(x, z); if ((nn.i >= 0 && nn.dd < 4) || taken(x, z)) return; onLand.add(k); exclPush(x, z, 6);
       const c = Math.floor(x / FC) + ',' + Math.floor(z / FC); if (!floor.has(c)) floor.set(c, []); floor.get(c).push([x, z]); });
   }
+  // a pond's cells (the thirteenth round; until then their crowns stood on its floor, 3.5 m under its water, and none was seen): low mangroves in a belt along the water's edge, hanging over
+  // it, with gaps, and a few a little way out; the middle stays open water, as OpenStreetMap draws it (the land cover has the whole pond as mangrove, 0 m high)
+  function rim(g, x, z, k, h) {   // (g: the scenery; h the water's level; true: the cell's own stand out in the water as well)
+    let d = 0, a = 0; out: for (d = 1; d <= 11; d += 2) for (a = 0; a < 6.2; a += 0.5236) if (caGround(x + Math.cos(a) * d, z + Math.sin(a) * d) > h) break out;
+    if (d > 11) return false;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let q = 0; q < 3; q++) { const f = (i) => rpHash(k, 60 + 3 * i + q); if (f(0) < 0.16) continue;
+      const t = (q - 1 + 0.5 * (f(1) - 0.5)) * 3.5, px = x - sa * t, pz = z + ca * t, r = 1.6 + 1.9 * f(2) * f(2) + 0.5 * f(4); let e = Math.max(0, d - 3); while (e < d + 4 && caGround(px + ca * e, pz + sa * e) < h - 0.15) e += 0.5;
+      const o = e - 0.6 - 1.6 * f(5) * f(5), X = px + ca * o, Z = pz + sa * o, n = vrNear(X, Z); if (n.i < 0 || n.dd < r + 2) continue;
+      crown(g.get(X, Z), X, h + 0.15 + r * 0.5, Z, r, r * 0.62, sh(MANG[(k + q) % 3], 0.9 + 0.2 * f(3)), 3 * k + q + 9000); }
+    return d < 8 && rpHash(k, 75) > 0.5;
+  }
   // the stands in the shallow water (where the game's ground lies under the sea) and on the low ground by it
   function stands(scen, excluded) {
     eachStand((x, z, h, k) => {
       const dry = onLand.has(k), gy = caGround(x, z); if ((!dry && gy > SEA + 0.4) || sdist(x, z) > -3) return;   // (dry land: the shared trees stand there; the islet's rim: drawn above)
       const nn = vrNear(x, z), dd = nn.i >= 0 ? nn.dd : 1e9; if (dd < 4 || (!dry && excluded && excluded(x, z))) return;
-      const y0 = dry ? Math.max(gy, SEA) : SEA, tall = clamp(h, 2.5, 9), r = Math.min(clamp(2.5 + tall * 0.3, 2.5, 5) * (0.8 + 0.42 * rpHash(k, 37)), dd - 1), ry = Math.min(r * 0.56, tall * 0.5), top = y0 + 0.2 + tall * (0.8 + 0.3 * rpHash(k, 33));
+      const W = API.vrWater(x, z), pond = W.L && W.e > -2 && gy < W.h + 0.3 ? W.h : null; if (pond !== null && !rim(scen, x, z, k, pond)) return;
+      const y0 = pond !== null ? pond : dry ? Math.max(gy, SEA) : SEA, tall = clamp(h, 2.5, 9), r = Math.min(clamp(2.5 + tall * 0.3, 2.5, 5) * (0.8 + 0.42 * rpHash(k, 37)), dd - 1), ry = Math.min(r * 0.56, tall * 0.5), top = y0 + 0.2 + tall * (0.8 + 0.3 * rpHash(k, 33));
       const cy = Math.max(top - ry, y0 + 0.7 + ry * 0.72), g = scen.get(x, z);
       crown(g, x, cy, z, r, ry, sh(MANG[k % 3], 0.92 + 0.16 * rpHash(k, 34)), k + 1000);
       if (dd < 90 && API.LOD.tier !== 0 && rpHash(k, 38) > 0.35) {   // (a lower one leaning out of most of them: the stands' places are a 10 m grid's)
