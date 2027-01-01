@@ -1502,6 +1502,9 @@ const Core = (function () {
         for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || on && (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) || og && og[i] >= 0 && a - b[i] < 2.5 || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
         return B; });
       const D = !own && typeof S_CESTE_DATA !== 'undefined' && S_CESTE_DATA.proge[this.def.id];
+      // (D.p: the stretches of the track's own lines beside which nothing is drawn: the lines open outwards past the end of a rail or a house,
+      //  and a car that left the road there knocked against nothing)
+      if (D && D.n === N && D.p) for (const [sd, i0, n] of D.p) this.rock[sd > 0 ? 1 : 0].fill(0, i0, Math.min(N, i0 + n));
       if (D && D.n === N && this.def.behindWall) this.rockB = this.rock.map(B => B.slice());   // (def.behindWall goes by the lines before these: a car may drive round a house's end)
       if (D && D.n === N) for (const [sd, i0, v] of D.c) { const B = this.rock[sd > 0 ? 1 : 0]; for (let u = 0; u < v.length; u++) { const i = i0 + u, a = v[u] / 10; if (i < N && !(B[i] > 0 && B[i] < a)) B[i] = a; } }
     }

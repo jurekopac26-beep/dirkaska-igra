@@ -7,10 +7,12 @@
 // no ground known (the track tests with no world) all stays as it was. Against the ground the world draws (tests/lib/svet.js).
 // The tall things the world draws farther out than the tracks' own lines were measured (houses, walls: js/data/s-ceste.js, made by
 // tools/s-ceste-ovire.js) stop the car too, where the ground is known: Savusavu's house on the left at 1300 m.
-//   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu]
+// The tracks' own lines open outwards past the end of a rail or a house (so that a car behind them slides along); where such a line runs over
+// level ground and nothing is drawn beside it, it is gone with the ground known (the same file, p): Koror on the left at 1540 m.
+//   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu|koror]
 // @run 240 s
 // @run with ^js/core\.js$
-// @run with ^js/world-(chapman|pikes|mapileng|savusavu)
+// @run with ^js/world-(chapman|pikes|mapileng|savusavu|koror)
 // @run with ^js/data/s-ceste\.js$
 // @run with ^tools/s-ceste-ovire\.js$
 'use strict';
@@ -185,8 +187,9 @@ if (want('mapileng')) {
 if (want('savusavu')) {
   const D = require('../tools/s-ceste-ovire.js').beri(), ids = Object.keys(D), wrong = [];
   for (const id of ids) { const d = C.TRACKS.find(x => x.id === id), T = d && !d.test && !d.pending && d.unfenced && d.unfenced[0] >= 10 ? new C.Track(d) : null;
-    if (!T || T.N !== D[id].n || !T.rock || D[id].c.some(([sd, i, v]) => (sd !== 1 && sd !== -1) || i < 0 || i + v.length > T.N || v.some((x, u) => !(x / 10 > (sd > 0 ? T.br : T.bl)[i + u])))) wrong.push(id); }
-  check('the measured walls fit their tracks: an unfenced track that is not frozen, the same count of samples, each line past the barrier line', ids.length > 0 && !wrong.length, `${ids.length} tracks${wrong.length ? ', wrong: ' + wrong.join(' ') : ''}`);
+    if (!T || T.N !== D[id].n || !T.rock || D[id].c.some(([sd, i, v]) => (sd !== 1 && sd !== -1) || i < 0 || i + v.length > T.N || v.some((x, u) => !(x / 10 > (sd > 0 ? T.br : T.bl)[i + u])))
+      || (D[id].p || []).some(([sd, i, k]) => (sd !== 1 && sd !== -1) || i < 0 || !(k >= 3) || i + k > T.N || !T.rock[sd > 0 ? 1 : 0].subarray(i, i + k).every(x => x > 0))) wrong.push(id); }
+  check('the measured walls and empty stretches fit their tracks: an unfenced track that is not frozen, the same count of samples, each line past the barrier line, each empty stretch on a line of the track', ids.length > 0 && !wrong.length, `${ids.length} tracks${wrong.length ? ', wrong: ' + wrong.join(' ') : ''}`);
   const G = world('savusavu'), T = track('savusavu', G), T1 = track('savusavu'), R1 = T1.rock; T1.setGround(G, true);
   const i = T.idx(T.startS + 1310), a = T.rock[0][i] - T.w, b = T1.rock[0][i];
   check('savusavu: the house on the left at 1310 m has a line 17 to 21 m from the asphalt with the ground known; the track alone has none there', a > 17 && a < 21 && !(b > 0), `${f1(a)} m, the track's own ${f1(b)}`);
@@ -195,6 +198,17 @@ if (want('savusavu')) {
   check('savusavu: with the track\'s own lines only it drove through the wall to the 20 m limit (as before)', !e1.wall && e1.max > 19.5 && e1.put === 1 && e1.tPut < 2, txt(e1));
   T1.setGround(null);
   check('savusavu: with no ground known the track\'s own lines are back, untouched', T1.rock === R1 && !T1.rock0 && !T1.offG);
+}
+
+if (want('koror')) {
+  const G = world('koror'), T = track('koror', G), T1 = track('koror'); T1.setGround(G, true);
+  const i = T.idx(T.startS + 1540), a = T.rock[0][i], b = T1.rock[0][i] - T1.w;
+  check('koror: the line on the left at 1540 m (past the end of a drawn thing, nothing drawn beside it) is gone with the ground known', !(a > 0) && b > 2 && b < 11.5, `${f1(a)} m, the track's own ${f1(b)} m from the asphalt`);
+  const o = { m: 1520, side: -1, turn: 0.5, v: 18, thr: 0.6, sec: 3 }, e = ride(T, G, o), e1 = ride(T1, G, o);
+  check('koror: a car that leaves the road there drives on over the level ground, no knock against nothing', !e.wall && e.max > 12 && e.dmg === 0, txt(e));
+  check('koror: with the track\'s own lines only it knocked against the unseen line (as before)', !!e1.wall && e1.wall.past < 9, txt(e1));
+  const h = { m: 2700, side: -1, turn: 0.5, v: 18, thr: 0.6, sec: 3 }, r = ride(T, G, h), r1 = ride(T1, G, h);
+  check('koror: a drawn house beside the road (left, 2700 m) stops the car as before', !!r.wall && !!r1.wall && Math.abs(r.wall.past - r1.wall.past) < 0.3 && r.max < 12, `${txt(r)}; the track's own lines: ${txt(r1)}`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
