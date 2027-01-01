@@ -233,7 +233,7 @@
     for (const [a, b] of [[[3, 0], [5.5, 3]], [[5.5, 0.1], [8, 4.2]], [[8, 0.1], [10.3, 5.3]], [[5.5, 3], [8, 0.1]], [[8, 4.2], [10.3, 0.1]], [[3, 1.5], [10.3, 1.5]]]) T(-0.05, a, b, 0.035, S);
     for (let k = 0; k < 6; k++) { const y = 0.9 + k * 1.84, z = 0.9 + (y - 0.6) / 2; T(-0.05, [y, z - 0.3], [y, z + 1.1], 0.035, A); if (k < 5) for (const h of [0.4, 0.75]) T(-0.05, [y, z + h], [y + 1.84, z + h + 0.92], 0.025, A); }
   }
-  API.sync.push(() => { AG_WOODS.blizu = null; API.rbLook.aguascalientes.link = null; });   // (agBuild makes them; they hold the whole world they are from: not through the other tracks)
+  API.sync.push((other) => { AG_WOODS.blizu = null; API.rbLook.aguascalientes.link = null; if (other) agTlaPix = null; });   // (agBuild makes them; they hold the whole world they are from: not through the other tracks; nor the bunch grass's pixels, 1 MB)
   function agBuild(K) {
     { const seg = agSeg(K); API.rbLook.aguascalientes.link = (x, z, m) => agNa(seg, x, z, m, -1);   // (the infield's roads: the shared builder puts no photographer on them)
       for (const [ax, az, dx, dz, hw] of seg) { const l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) { const x = ax + dx * (k + 0.5) / n, z = az + dz * (k + 0.5) / n; if (K.nrNear(x, z).dd < 14) K.CR.avoid(x, z, Math.hypot(hw + 0.5, l / n / 2)); } } }   // (nor anyone of the crowd along the fence, where a road runs behind it)
