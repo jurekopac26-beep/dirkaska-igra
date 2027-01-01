@@ -320,12 +320,16 @@
         bilka(x0, Y + 128, x0 + (x1 - x0) * (ichu ? 0.4 : 0.25), Y + 125 - h * 0.6, x1, Y + 125 - h, ichu ? 1.3 + R() * 0.9 : 1.9 + R() * 1.7, 128 + 122 * (0.7 * k / n + 0.3 * R()), 0.92);
         if (ichu && h > 74 && k % 3 === 0) { const d = (x1 - m) * 0.1, v = 215 + R() * 40; for (let e = 0; e < 6; e++) { x.fillStyle = siv(v, 0.86); x.beginPath(); x.ellipse(x1 - d * e * 0.5 + (e % 2 ? 1.4 : -1.4), Y + 126 - h + e * 4, 1.5, 3, (e % 2 ? 0.4 : -0.4), 0, 7); x.fill(); } } }   // (the ichu's feathery heads)
       x.restore(); }
-    for (let t = 0; t < 3; t++) { const m = t * 128 + 64; trikot(m, 130, 254, true);   // a sickle leaf, its midrib lighter
-      for (let k = 0; k < 165; k++) {
-        const q = 1 - Math.sqrt(1 - R() * 0.95), x0 = m + (R() - 0.5) * 108 * (1 - q), y0 = 133 + R() * 8 + q * 104, l = 14 + R() * 14, d = (R() - 0.5) - (x0 - m) / 110, w = 1.7 + R() * 1.3, v = 112 + 143 * (0.75 * k / 165 + 0.25 * R()), x1 = x0 + d * l, y1 = y0 + l, bx = x0 + d * l * 0.2, by = y0 + l * 0.55;
-        x.fillStyle = siv(v, 0.9); x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(bx - w * 1.8, by, x1, y1); x.quadraticCurveTo(bx + w * 1.8, by, x0, y0); x.fill();
-        if (k > 60) { x.strokeStyle = siv(Math.min(255, v * 1.2), 0.84); x.lineWidth = 0.7; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(bx, by, x1, y1); x.stroke(); } }
+    for (let t = 0; t < 4; t++) { const m = t * 128 + 64, L = [], R = rng(912 + t); trikot(m, 129, 254, true);   // thin twigs bent down by their weight; from both their sides narrow sickle leaves hang, the lower ones in the others' shade
+      for (let k = 0; k < 10; k++) { const u = (k + R()) / 5 - 1, x0 = m + u * 52, y0 = 131 + 20 * u * u + R() * 12, x1 = m + u * 20 + (R() - 0.5) * 12, y1 = y0 + (122 - 78 * Math.abs(u)) * (0.72 + 0.28 * R()) - 14, n = 9 + 15 * (1 - Math.abs(u)) | 0;
+        x.strokeStyle = 'rgb(132,112,90)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(x0, (y0 + y1) / 2, x1, y1); x.stroke();
+        for (let e = 0; e < n; e++) { const q = (e + R()) / n, p = 1 - q, d = (e % 2 ? 1 : -1) * (0.1 + 0.6 * R() * R()) - u * 0.12; L.push([R(), x0 * p * p + 2 * x0 * p * q + x1 * q * q, y0 * p * p + (y0 + y1) * p * q + y1 * q * q, d, 11 + 9 * R(), 1 + 0.75 * R(), R()]); } }
+      L.sort((a, b) => a[0] - b[0]);
+      for (const [g, x0, y0, d, l, w, f] of L) { const v = 84 + 150 * g * (0.55 + 0.45 * f), q = 0.84 + 0.2 * f, x1 = x0 + d * l, y1 = y0 + l, bx = x0 + d * l * 0.75, by = y0 + l * 0.4;
+        x.fillStyle = siv(v, q); x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(bx - w * 1.9, by, x1, y1); x.quadraticCurveTo(bx + w * 1.9, by, x0, y0); x.fill();
+        if (g > 0.55) { x.strokeStyle = siv(Math.min(255, v * 1.3), q); x.lineWidth = 0.6; x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(bx + w * 0.5, by, x1, y1); x.stroke(); } }
       x.restore(); }
+    for (let k = 0; k < 3465; k++) R();   // (as many as the sprays once took: the pictures below stay as they were approved)
     for (let t = 0; t < 4; t++) { const m = t * 128 + 64; trikot(m, 386, 510, true);   // twigs, and small oval leaves with a dark side
       for (let k = 0; k < 12; k++) { x.strokeStyle = 'rgb(116,98,78)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(m + (R() - 0.5) * 20, 500); x.quadraticCurveTo(m + (R() - 0.5) * 40, 450, m + (R() - 0.5) * 112, 386); x.stroke(); }
       for (let k = 0; k < 330; k++) { const q = 1 - Math.sqrt(1 - R() * 0.96), x0 = m + (R() - 0.5) * 122 * (1 - q), y0 = 388 + q * 118, a = R() * 6.28, v = 92 + 160 * (0.7 * k / 330 + 0.3 * R()), l = 3 + R() * 2.6;
@@ -349,46 +353,69 @@
       x.strokeStyle = 'rgba(58,54,48,0.72)'; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.lineTo(a1, b1); x.stroke(); x.strokeStyle = 'rgba(255,252,242,0.4)'; x.lineWidth = 0.9; x.beginPath(); x.moveTo(a + w, b + w * 0.6); x.lineTo(a1 + w, b1 + w * 0.6); x.stroke(); a = a1; b = b1; } }
     for (let k = 0; k < 420; k++) { const a = 576 + R() * 448, b = R() * 512, r = 0.7 + R() * R() * 3.2; x.fillStyle = 'rgba(62,58,52,0.5)'; x.beginPath(); x.ellipse(a, b, r * 1.3, r, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,253,245,0.3)'; x.beginPath(); x.ellipse(a, b + r, r * 1.2, r * 0.4, 0, 0, 7); x.fill(); }
     for (let k = 0; k < 40; k++) { const a = 576 + R() * 448, b = R() * 512, r = 4 + R() * 11, C = [[226, 224, 208], [196, 176, 112], [92, 92, 84], [170, 174, 146]][k % 4]; for (let e = 0; e < 16; e++) { x.fillStyle = 'rgba(' + C.join(',') + ',0.3)'; x.beginPath(); x.arc(a + (R() - 0.5) * r * 1.7, b + (R() - 0.5) * r * 1.5, r * (0.14 + R() * 0.24), 0, 7); x.fill(); } }
-    x.restore(); LIST = new THREE.CanvasTexture(c); LIST.anisotropy = 4; return LIST;
+    x.restore(); LIST = new THREE.CanvasTexture(c); LIST.mipmaps = kopije(c); LIST.anisotropy = 4; return LIST;
+  }
+  // the picture's smaller copies, made here: in each square of leaves as much is left as in the full one (plain averages thin fine leaves out: far trees go bald)
+  function kopije(c) {
+    const P = c.getContext('2d').getImageData(0, 0, 1024, 512).data, M = [c], K = []; let A = new Float32Array(P.length), w = 1024, h = 512;
+    for (let o = 0; o < P.length; o += 4) { const a = P[o + 3]; A[o] = P[o] * a; A[o + 1] = P[o + 1] * a; A[o + 2] = P[o + 2] * a; A[o + 3] = a; }
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { let n = 0; for (let v = 0; v < 128; v++) for (let u = 0; u < 128; u++) if (A[((j * 128 + v) * 1024 + i * 128 + u) * 4 + 3] > 97) n++; K.push(n / 16384); }
+    while (w > 1 || h > 1) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1), B = new Float32Array(W * H * 4), D = new Uint8ClampedArray(W * H * 4), F = new Float32Array(16).fill(1), e = W >> 3;
+      for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) for (let q = 0; q < 4; q++) { const a = Math.min(2 * v + 1, h - 1) * w, b = Math.min(2 * u + 1, w - 1); B[(v * W + u) * 4 + q] = (A[(2 * v * w + 2 * u) * 4 + q] + A[(2 * v * w + b) * 4 + q] + A[(a + 2 * u) * 4 + q] + A[(a + b) * 4 + q]) / 4; }
+      if (e > 1) for (let k = 0; k < 16; k++) { const L = []; for (let v = 0; v < e; v++) for (let u = 0; u < e; u++) L.push(B[(((k >> 2) * e + v) * W + (k & 3) * e + u) * 4 + 3]); L.sort((a, b) => b - a); F[k] = clamp(97 / Math.max(1, L[Math.min(L.length - 1, Math.round(K[k] * L.length))]), 1, 6); }
+      for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) { const o = (v * W + u) * 4, a = B[o + 3] || 1, f = e > 1 && u < W / 2 ? F[Math.min(3, v / e | 0) * 4 + Math.min(3, u / e | 0)] : 1; D[o] = B[o] / a; D[o + 1] = B[o + 1] / a; D[o + 2] = B[o + 2] / a; D[o + 3] = B[o + 3] * f; }
+      M.push(new ImageData(D, W, H)); A = B; w = W; h = H; }
+    return M;
   }
   // both sides of a card lit alike (three r128 lights the back of a two-sided Lambert face with the turned normal: black blades and leaves)
   const obeStrani = (m, key) => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (f) f.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \)/g, '( true )'); }; m.customProgramCacheKey = () => key; return m; };
-  function kepa(g, cx, cy, cz, r, sy, col, R, n, grm) {   // a soft clump: n cards of leaves round a ball, lit and shaded as the ball (grm: a shrub's small leaves, else the eucalyptus')
+  function kepa(g, cx, cy, cz, r, sy, col, R, n, grm, os) {   // a soft clump: n cards of leaves round a ball, lit and shaded as the ball (grm: a shrub's small leaves, else the eucalyptus'; os: [middle height, half width, half height] of the crown it is a part of: lit as that, dark inside)
     for (let k = 0; k < n; k++) {
       const y = 0.92 - 1.5 * (k + 0.5) / n, a = k * 2.4 + R() * 0.9, s = Math.sqrt(1 - y * y), dx = Math.cos(a) * s, dz = Math.sin(a) * s, t = a + Math.PI / 2 + (R() - 0.5) * 1.2, ux = Math.cos(t), uz = Math.sin(t);
       const px = cx + dx * r * 0.6, py = cy + y * r * sy * 0.7, pz = cz + dz * r * 0.6, e = r * (0.8 + R() * 0.3), f = e * sy * 0.95, l = 0.5 * (y + 0.25);
       const V = [[-1, 1], [1, 1], [0, -1]].map(([u, v]) => [px + ux * e * u - dx * e * l * v, py + f * v * (1 - 0.3 * Math.abs(l)), pz + uz * e * u - dz * e * l * v]);
-      const N = V.map(p => { const q = [(p[0] - cx) / r, (p[1] - cy) / (r * sy) + 0.35, (p[2] - cz) / r], m = Math.hypot(q[0], q[1], q[2]) || 1; return q.map(w => w / m); });
-      const C = V.map(p => { const q = clamp((p[1] - cy) / (r * sy) * 0.4 + 0.55, 0, 1), w = 0.72 + 0.68 * q; return [col[0] * w * (1 + 0.1 * q), col[1] * w, col[2] * w * (1 - 0.1 * q)]; });
-      const u0 = (k % (grm ? 4 : 3)) * 0.125 + 0.003, u1 = u0 + 0.119, v1 = grm ? 0.245 : 0.745, v0 = grm ? 0.006 : 0.506;
+      const N = V.map(p => { const q = [(p[0] - cx) / r, (p[1] - cy) / (r * sy) + 0.35, (p[2] - cz) / r]; if (os) { q[0] = q[0] * 0.35 + p[0] / os[1]; q[1] = (q[1] * 0.35 + 0.45 * (p[1] - os[0]) / os[2] + 0.3) * 2.4; q[2] = q[2] * 0.35 + p[2] / os[1]; } const m = Math.hypot(q[0], q[1], q[2]) || 1; return q.map(w => w / m); });   // (2.4: a crown is drawn that much taller than wide)
+      const C = V.map(p => { const q = clamp((p[1] - cy) / (r * sy) * 0.4 + 0.55, 0, 1), w = os ? 0.5 + 0.4 * q + 0.48 * Math.min(1, Math.hypot(p[0], p[2]) / os[1]) + 0.22 * clamp((p[1] - os[0]) / os[2], -1, 1) : 0.72 + 0.68 * q; return [col[0] * w * (1 + 0.1 * q), col[1] * w, col[2] * w * (1 - 0.1 * q)]; });
+      const u0 = (k % 4) * 0.125 + 0.003, u1 = u0 + 0.119, v1 = grm ? 0.245 : 0.745, v0 = grm ? 0.006 : 0.506;
       g.triON(V[0], V[1], V[2], N[0], N[1], N[2], [cx, cy, cz], C[0], C[1], C[2], [u0, v1], [u1, v1], [(u0 + u1) / 2, v0]); }
   }
-  let EVK = null, SENCA = 0; const MESTA = [], RASTE = [];   // (the tree's shape; the places of the build that is running, and those still planted after the world's thinning)
+  let EVK = null, SENCA = 0, EVN = null; const MESTA = [], RASTE = [];   // (the tree's shape, for which tier; the places of the build that is running, and those still planted after the world's thinning)
   function evkalipt() {   // unit height; x and z are scaled by the crown's width
-    if (EVK) return EVK;
-    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), rod = API.ouRod, groba = [0.62, 0.58, 0.53], skorja = [0.8, 0.8, 0.79], siva = [0.68, 0.7, 0.7], list = [0.4, 0.48, 0.28], sivo = [0.48, 0.55, 0.37];
-    rod(g, [0, -0.03, 0], [0.012, 0.07, 0.006], 0.041, groba, 5); rod(g, [0.012, 0.07, 0.006], [0.04, 0.46, -0.025], 0.034, skorja, 5); rod(g, [0.04, 0.46, -0.025], [0, 0.9, 0.01], 0.021, siva, 3);
+    if (EVK && EVN === NIZKA) return EVK;
+    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), siva = [0.68, 0.68, 0.64], list = [0.35, 0.39, 0.22], sivo = [0.355, 0.405, 0.25];
+    // the trunk thins out from a wide foot; brown and furrowed below, smooth and pale above
+    const deblo = (a, b, p, q, n, c, d) => { const P = (o, r, t) => [o[0] + Math.cos(t) * r, o[1], o[2] + Math.sin(t) * r], N = (t) => [Math.cos(t), 0, Math.sin(t)], m = a.map((u, i) => (u + b[i]) / 2);
+      for (let k = 0; k < n; k++) { const t = k / n * 6.2832, u = (k + 1) / n * 6.2832; g.quadON(P(a, p, t), P(a, p, u), P(b, q, u), P(b, q, t), N(t), N(u), N(u), N(t), m, c, c, d, d); } };
+    deblo([0, -0.03, 0], [0.008, 0.045, 0.004], 0.06, 0.034, 5, [0.46, 0.4, 0.33], [0.58, 0.52, 0.44]); deblo([0.008, 0.045, 0.004], [0.03, 0.46, -0.02], 0.034, 0.021, 5, [0.58, 0.52, 0.44], [0.76, 0.73, 0.67]); deblo([0.03, 0.46, -0.02], [0, 0.9, 0.01], 0.021, 0.006, 3, [0.76, 0.73, 0.67], siva);
     const veja = (a, b, q) => {   // a branch: three sides to a tip, with the bark's picture; not in the shadow
       const t = Math.atan2(b[2] - a[2], b[0] - a[0]), K = [0, 1, 2].map(k => { const u = Math.cos(k * 2.094), v = Math.sin(k * 2.094), n = [-Math.sin(t) * u, v, Math.cos(t) * u]; return [[a[0] + n[0] * q, a[1] + n[1] * q, a[2] + n[2] * q], n]; });
       for (let k = 0; k < 3; k++) { const p = K[k], e = K[(k + 1) % 3]; M.triON(p[0], e[0], b, p[1], e[1], [p[1][0] + e[1][0], p[1][1] + e[1][1], p[1][2] + e[1][2]], a, siva, siva, siva, [LUB[0], 0.5], [LUB[1], 0.5], [(LUB[0] + LUB[1]) / 2, 0.8]); } };
-    // the clumps: angle, height where the branch leaves the trunk (0: none), height of the clump, its distance from the trunk, radius, colour
-    for (const [a, y0, y1, o, r, c] of [[0.3, 0.42, 0.55, 0.32, 0.14, 1], [2.5, 0.47, 0.6, 0.31, 0.16, 0], [4.5, 0.52, 0.65, 0.33, 0.17, 1], [1.4, 0.57, 0.71, 0.29, 0.19, 0], [3.6, 0.62, 0.77, 0.25, 0.2, 0], [5.6, 0.66, 0.81, 0.23, 0.19, 1], [2.4, 0, 0.88, 0.1, 0.18, 0]]) {
-      const x = Math.cos(a) * o, z = Math.sin(a) * o, b = API.vary(c ? sivo : list, R, 0.1); if (y0) veja([0.02, y0, -0.01], [x * 0.95, y1, z * 0.95], 0.016); kepa(L, x, y1, z, r * 1.2, 0.5, b, R, 4); kepa(M, x, y1, z, r * 1.15, 0.5, b, R, 7); }
+    // the clumps of one uneven column, the lowest on branches of their own: angle, height where the branch leaves the trunk (0: none), the clump's height, distance from the trunk, radius, half height, colour
+    for (const [a, y0, y1, o, r, v, c] of [[0.9, 0, 0.93, 0.03, 0.11, 0.075, 1], [4, 0, 0.85, 0.1, 0.16, 0.085, 0], [1.7, 0.64, 0.77, 0.15, 0.19, 0.09, 0], [5.3, 0.57, 0.71, 0.18, 0.2, 0.095, 1], [3.2, 0.5, 0.64, 0.21, 0.2, 0.095, 0], [0.5, 0.45, 0.58, 0.25, 0.2, 0.09, 0], [2.3, 0.39, 0.51, 0.25, 0.19, 0.09, 1], [4.6, 0.35, 0.47, 0.3, 0.17, 0.08, 0], [1.2, 0.29, 0.39, 0.21, 0.14, 0.075, 1], [3.5, 0.25, 0.31, 0.17, 0.1, 0.06, 0]]) {
+      const x = Math.cos(a) * o, z = Math.sin(a) * o, b = API.vary(c ? sivo : list, R, 0.1), os = [0.62, 0.42, 0.36]; if (y0) veja([0.02, y0, -0.01], [x * 0.95, y1, z * 0.95], 0.013); kepa(L, x, y1, z, r, v / r, b, R, 3, false, os); kepa(M, x, y1, z, r * 1.06, v / r, b, R, NIZKA ? 4 : 7, false, os); }
     const A = g.geometry().attributes, B = L.geometry().attributes, D = M.geometry().attributes, P = A.position, N = A.normal, U = new Float32Array(P.count * 2);   // (the bark round the trunk, mirrored half way, so that no seam shows)
     for (let k = 0; k < P.count; k++) { U[2 * k] = LUB[0] + (LUB[1] - LUB[0]) * Math.abs(Math.atan2(N.getZ(k), N.getX(k))) / Math.PI; U[2 * k + 1] = 0.01 + 0.98 * clamp(P.getY(k), 0, 1); }
     EVK = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'color', 'uv']) { const a = n === 'uv' ? U : A[n].array, b = B[n].array, d = D[n].array, q = new a.constructor(a.length + b.length + d.length); q.set(a); q.set(b, a.length); q.set(d, a.length + b.length); EVK.setAttribute(n, new THREE.BufferAttribute(q, B[n].itemSize, B[n].normalized)); }
-    EVK.userData.treeH = 1; SENCA = P.count + B.position.count; return EVK;   // (treeH: a tree for IChunks whatever its mean colour)
+    EVK.userData.treeH = 1; EVN = NIZKA; SENCA = P.count + B.position.count; return EVK;   // (treeH: a tree for IChunks whatever its mean colour)
   }
   // the material of the crowns, and their shadow: three's own shadow pass does not know the leaves' cut-out and would draw whole cards
   evkalipt.kepa = kepa; evkalipt.listje = () => obeStrani(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'cuTrava');
-  evkalipt.mat = (cut) => obeStrani(API.ouCutMat(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), cut), 'cuList');
-  evkalipt.sence = (root, mat) => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.4 }); root.traverse(m => { if (m.material !== mat) return; const g = m.geometry; m.customDepthMaterial = d;
+  // every tree its own, from its place: with the height the crown turns round the trunk, swells and draws in, and the whole tree leans a little
+  const RAZNO = '#include <common>\n#ifdef USE_INSTANCING\nvec3 cuR() { vec2 q = fract( instanceMatrix[3].xz * vec2( 0.1731, 0.2417 ) ); return fract( vec3( q.x + q.y, q.x - q.y, q.x * 3.1 + q.y * 1.7 ) * vec3( 17.31, 23.17, 11.93 ) ); }\n' +
+    'vec2 cuV( vec2 p, float y ) { vec3 r = cuR(); float a = ( r.x - 0.5 ) * 4.0 * y; return mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * p; }\n' +
+    'vec3 cuP( vec3 p ) { vec3 r = cuR(); float d = smoothstep( 0.05, 0.12, length( p.xz ) ); vec2 q = cuV( p.xz, p.y ) * ( 1.0 + d * 0.34 * sin( p.y * 13.0 + r.y * 6.28 ) );\n' +
+    '  return vec3( q + ( r.zy - 0.5 ) * 0.34 * p.y * p.y, p.y + d * 0.045 * sin( p.y * 17.0 + r.z * 6.28 ) ).xzy; }\n#endif';
+  const razno = (m, key) => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (f) f.call(m, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', RAZNO).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\nobjectNormal.xz = cuV( objectNormal.xz, position.y );\n#endif')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed = cuP( transformed );\n#endif'); }; m.customProgramCacheKey = () => key; return m; };
+  evkalipt.mat = (cut) => razno(obeStrani(API.ouCutMat(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), cut)), 'cuList');
+  evkalipt.sence = (root, mat) => { const d = razno(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.4 }), 'cuSenca'); root.traverse(m => { if (m.material !== mat) return; const g = m.geometry; m.customDepthMaterial = d;
     g.setDrawRange(0, SENCA); m.onBeforeRender = () => g.setDrawRange(0, Infinity); m.onAfterRender = () => g.setDrawRange(0, SENCA); }); };   // (the shadow from the trunk and a third of the leaves: half the vertices of the woods)
+  evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.1, 0.86, q), v * lerp(1.04, 0.99, q), v * lerp(0.82, 1.14, q) * (0.95 + 0.1 * c)]; };   // (from olive to the blue-grey of the young ones)
   World.ext.cuscoEvkalipt = evkalipt;   // (the tree rows: world-cusco-realizem.js)
   function nasadi(ctx) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
     const { out, root } = ctx, H = API.rpHash, mat = API.ownRnd(() => evkalipt.mat(out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(evkalipt(), mat, 96));
     for (let k = 0; k < MESTA.length; k += 2) { const x = MESTA[k], z = MESTA[k + 1], a = H(Math.round(x * 3), Math.round(z * 3)), b = H(Math.round(z * 5) + 17, Math.round(x * 5) - 9), c = H(Math.round(x * 7) - 31, Math.round(z * 2) + 5), h = 12 + 8 * a;
-      tk.add(x, vrGround(x, z) - 0.2, z, c * 70, h * (0.36 + 0.1 * b), h, [0.9 + b * 0.16, 0.92 + a * 0.14, 0.9 + c * 0.16]); }
+      tk.add(x, vrGround(x, z) - 0.2, z, c * 70, h * (0.36 + 0.1 * b), h, evkalipt.ton(a * 7.3, b, c)); }
     RASTE.length = 0; for (const L of tk.map.values()) for (let k = 0; k < L.length; k += 9) RASTE.push(L[k], L[k + 2]);
     API.ownRnd(() => { tk.addTo(root, true); evkalipt.sence(root, mat); });
   }
