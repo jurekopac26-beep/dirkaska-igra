@@ -209,12 +209,12 @@
     if (M.id in BOX) return BOX[M.id]; let b = null;
     try { b = Render.deliMesh(M, 'krilo', 2, undefined, true).children[0].geometry.boundingBox; } catch (_) { }
     return BOX[M.id] = b && [b.min.x, b.max.x, b.min.y, b.max.y]; };
-  const RIM = { zlatica: { r: 0.15 }, mrozdirka: { r: 0.15 }, pescenjak: { l: 0.05 }, gad: { l: 0.05 } };   // (r: how much of a roof with a small sunroof, l: a wider strip of a small lid)
+  const RIM = { zlatica: { r: 0.15, s: 1 }, miska: { s: 1 }, vran: { s: 1 }, truck: { s: 2 }, mrozdirka: { r: 0.15 }, pescenjak: { l: 0.05 }, gad: { l: 0.05 } };   // (r: how much of a roof with a small sunroof, l: a wider strip of a small lid, s: a tail so short behind the wheel that the lower rear one gets a place of its own, 2: the bed's low end is its too)
   DELI.spoilerAt = (M, K, q, on) => {
     const X = MESTA[M.id] || {}, f = (q.y - K.bottom) / (K.top - K.bottom), W = X.krz, m = (M.def && M.def.mounts || {}).krilo || {}, B = W || m.v === 'tovornjak' ? null : wingBox(M) || [K.deckX - 0.16, K.deckX + 0.12, K.deckY - 0.06, K.deckY], E = RIM[M.id] || {}, l = E.l || 0;
     const lid = (on === 'trunk' || on === 'hood') && B && B[0] < K.deckX + 0.1;   // (a lid with the wing on its rear edge: a strip of it)
     const up = W ? q.x < W[0] && q.y > W[1] : !B ? q.y > K.top - 0.35 && Math.abs(q.x - m.xb) < 0.45 : lid ? q.x < (X.v === 'odprt' ? B[1] : Math.max(B[0] + 0.16, K.deckX + 0.07) + l) && q.y > (B[2] - K.deckY < 0.3 ? Math.min(B[2], K.deckY) : B[2]) - 0.04 - l : q.x > B[0] - 0.08 && q.x < B[1] + 0.04 && q.y > B[2] - 0.08;
-    if (on === 'trunk') return up && !W ? 'krilo' : null;
+    if (on === 'trunk') return up && !W ? 'krilo' : E.s > 1 && f < 0.42 ? 'spojler_zadaj' : null;
     if (on === 'roof') return up && (!E.r || q.x < B[0] + E.r) ? 'krilo' : null;   // (the rest of a roof is the sunroof's and the scoop's)
     if (up && on !== 'door' && on !== 'lamp') return 'krilo';
     if (q.x > K.wfx + 0.8 * K.wr) return f < (on === 'hood' ? 0.3 : 0.42) && on !== 'door' ? 'spojler_spredaj' : null;
@@ -226,9 +226,9 @@
   // (a small open racer, FORMULA: the lamps, springs and stickers lie so close that a finger would never reach these two: places of their own,
   // el -> [x, y, z of one side], among the other small ones in js/garage3d.js spotsOf)
   DELI.spoilerSpots = (M, K) => {
-    const X = MESTA[M.id] || {}; if (X.v !== 'odprt' && !X.spots) return null;
+    const X = MESTA[M.id] || {}, e = (RIM[M.id] || {}).s; if (X.v !== 'odprt' && !X.spots && !e) return null;
     const r = X[2] || {}, b = X.krz ? null : wingBox(M), o = {};
     if (r.tp !== 0) o.spojler_zadaj = r.tp || [r.xr || K.rear + 0.12, r.yr ? r.yr - 0.05 : K.bottom + 0.15, Math.min(r.w || 0.35, 0.35)];
-    if (b) o.krilo = [(b[0] + b[1]) / 2, b[2] + 0.04, 0.1];
+    if (b && !e) o.krilo = [(b[0] + b[1]) / 2, b[2] + 0.04, 0.1];
     return o; };
 })();
