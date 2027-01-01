@@ -7,7 +7,7 @@ Zemljena cesta v gorah osrednje Papue Nove Gvineje blizu Tapinija (Tapini Highwa
 - **Samo cisterna, na čas**: TITAN CISTERNA (tudi če je igralec nima; `vehicle: 'cisterna'`), brez tekmecev in prometa; cilj je pripeljati cisterno do konca. Medalje (odločitev tapini-medalje = 1): čas avtopilota s cisterno × 1,02 (zlato), srebro in bron z razmiki `tools/nova-proga.mjs`; suho 87/91/98 s, dež 88/92/99 s (avtopilot 85,0 s in 86,3 s).
 - **Odsek**: 965 m spusta s 606 na 515 m (−9,4 %, vmes pri 290–370 m kratek vzpon za ~4 m), dolgi ovinki (najmanjši polmer ~28 m). **Podaljšana 9. 12. 2026** (odločitev Mateja: proge pod 1:30 na ~1:30): prej 0,49 km (zlato 44 s), zdaj 0,98 km po isti cesti naprej proti severu (mostu Kone), začetek in pogled na štartu nespremenjena.
 - **Cesta**: široka 9 m (odločitev uporabnika 25. 12. 2026: vse ceste vsaj 9 m), prej 4 m; brez ograje; na desni je teren prvih ~8 m v višini ceste (do ~1,3 m razlike), nato pada v sotesko (narisani teren 30 m od osi pri 66–965 m: 6 do 32 m niže), na levi travnat breg (30 m od osi 0 do 53 m više, mediana 18 m; na zadnjih ~200 m se začne šele ~20 m od ceste); sivo-rjava zemlja (kartica »barva ceste« 2, spodaj), 151 grbin (prvih 77 nespremenjenih, na podaljšku enako goste in visoke).
-- **Površje** (razgibana cesta, odločitev uporabnika 9. 11. 2026): glinasta cesta, ki jo je zgradil buldožer. Kolesnice, razlito blato, temne luže in hlodi, položeni počez čez najhujše blato, so od 25. 12. 2026 **narisani** (`cesta()` v `js/world-tapini.js`) in na vožnjo ne vplivajo; čutijo se samo grbine (`bumps`). Polja `relief` v `js/tracks/tapini.js` ne bere nobena koda; pravi relief ceste je `js/makadam-relief.js` (polje `cross`) in bi spremenil fiziko.
+- **Površje** (razgibana cesta, odločitev uporabnika 9. 11. 2026): glinasta cesta, ki jo je zgradil buldožer. Kolesnice, razlito blato, rjave luže in hlodi, položeni počez čez najhujše blato, so od 25. 12. 2026 **narisani** (`cesta()` v `js/world-tapini.js`) in na vožnjo ne vplivajo; čutijo se samo grbine (`bumps`). Polja `relief` v `js/tracks/tapini.js` ne bere nobena koda; pravi relief ceste je `js/makadam-relief.js` (polje `cross`) in bi spremenil fiziko.
 - **Svet** (dodelava, raziskava spodaj; od 25. 12. 2026 glej »Videz«): sklenjen zimzeleni gričevni deževni gozd, kjer ima WorldCover drevesa, z drevesi iz risanih listov (`gozd()`): po karti krošenj ~20 m na začetku, ~21 m levo pri 400–470 m, drugod ~13 m (±30 %), 3 m od roba ceste zaradi kamere, krošnja ne visi čez cesto; drevesaste praproti, mlada rast in gosta podrast do ceste (`podrast()`), strmine zaraščene; v višji kakovosti od ~60 m naprej sklenjena streha krošenj do nasprotnega pobočja (`dalec()`); v cilju le nekaj gledalcev; trava na grebenih; reka Loloipa v soteski na desni, pri 260 m po višinskem modelu ~120 m pod cesto (narisana globlje, ~195 m, ker voda po toku navzdol ne sme naraščati; `riverBeds`), v višji kakovosti vidna tam, kjer je WorldCover ne kaže pod gozdom (`reka()`); papige nad cesto, domači prašiči, podrta drevesa in štori ob cesti.
 - **Komentator**: Tapini Highway, dolina reke Loloipa, proti mostu Kone, reka Loloipa (na spodnji polovici bližje, ~130–160 m desno; imena iz OSM); oštevilčenih ovinkov ni, zato brez `turnNos`.
 - **Avtopilot**: največ 40 km/h (`aiVmax`), skozi serpentine po širši črti (`wideLine`).
@@ -125,7 +125,7 @@ Naročilo 25. 12.: proga naj bo čim bolj podobna resničnemu kraju. Vire sem br
 
 Samo narisano, v `js/world-tapini.js` in `js/world-tapini-dan.js`. Potek, širina 9 m, fizika, grbine, rob trka, kamere in skupne datoteke so nespremenjeni. Veljajo prejšnje izbire uporabnika: barva ceste 2, pobočje 3, rob gozda 1, skale 1, senca gozda A, breg B.
 
-- **Cesta** (`cesta()`): kolesnice, razlito blato, temne luže, hlodi počez, nazobčan rob s travo namesto ostre črte. Blato, kolesnice in hlodi so po virih, oblika kolesnic in mesta hlodov so **domneva**.
+- **Cesta** (`cesta()`): kolesnice, razlito blato, rjave luže, hlodi počez, nazobčan rob s travo namesto ostre črte. Blato, kolesnice in hlodi so po virih, oblika kolesnic in mesta hlodov so **domneva**.
 - **Breg in usek** (`breg()`, `usek()`): lasten pas tal do 16 m od osi na dolinski in do 27 m na gorski strani, z narisanimi listi in praprotjo ali z ilovico s kamni in koreninami. Na približno dveh tretjinah brega nad cesto je ob vznožju viden usek v ilovici, visok 0,8–2,2 m; videz in višina sta **domneva** (vir potrdi samo plazove in glino).
 - **Podrast** (`podrast()`): 6956 praproti, 5068 grmov, 107 mladih dreves, vsak list najmanj 0,7 m od roba ceste; na strmini 1578 rastlin v ravnini tal. Oblike posnemajo praprot, *Piper* in travo; vrsti za Tapini nista potrjeni (**domneva**).
 - **Gozd** (`gozd()`, `listje()`): 4227 dreves, 390 od tega na strmini, krošnje iz risanih listov (ena slika, narisana v kodi, brez tujih datotek), višine po odsekih iz karte krošenj. Dlje od 130 m od kamere je oblika preprostejša (`lazje()`).
@@ -430,9 +430,89 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine ceste, širine, fizika in 
 
 **Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, prej → zdaj): VISOKA 60 m 176/885 → 174/888, 280 m 181/829 → 188/868, 517 m 175/827 → 182/872, 20 m 226/1039 → 225/1038 (že prej nad 900 tisoč); NIZKA 20 m 151/593 → 157/602, 60 m 155/641 → 155/629, 280 m 147/550 → 147/538.
 
-**Ostaja, ker je v skupnih datotekah**: pri 70 m desno spodaj skupni teren za ~0,2 m gleda skozi izrisani breg; plasti megle (`js/render.js`) režejo krošnje in bledijo dno soteske; robovi senc na cesti so oglati (581, 645, 677 m); na NIZKI je druga stran soteske prazna. `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+**Ostaja, ker je v skupnih datotekah**: pri 70 m desno spodaj skupni teren za ~0,2 m gleda skozi izrisani breg; plasti megle (`js/render.js`) režejo krošnje in bledijo dno soteske; robovi senc na cesti so oglati (581, 645, 677 m); na NIZKI je bila druga stran soteske prazna (rešeno v krogu 10, v datoteki proge). `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
 
 **Slike**: veja `slike/tapini-P18-0101`, mapa `krog1/` (pari z istih mest, seznam v `slike.md`). **Golden ni posodobljen** (`world` za `tapini`).
+
+## Videz, krog 9: podrobnosti (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa mesta, krošnje | veliko majhnih šopov listja, zgoraj svetlih, spodaj temnih, med njimi se vidi skozi | fotografije | večje kupole z eno raztegnjeno sliko | vsak šop je svoja ploščica, obrnjena proti kameri; notranjost temna, konci poganjkov svetli |
+| 60, 100 m, debla | lubje je sivo rjavo, pod krošnjo katere koli barve | fotografije | deblo je prevzelo barvo krošnje (rumeno ali modrikasto) | sivo rjavo z mahom; od krošnje prevzame samo svetlost |
+| 96 in 604 m, potoka čez cesto | strm gozdni potok med mahovnatimi balvani; raste tik do vode | lega: višinski model; videz **domneva** | raztegnjen siv trak | slapovi čez stopnje, tolmuni, mahovnati balvani, praproti čez vodo |
+| 108, 337, 690 m, plazovi | gola glina v brazdah, skrilavec in kepe ob vznožju, po robovih že raste | lega in velikost **domneva**; kamnina: karta; barva gline: fotografije | gladka oranžna ploskev | drobljiva glina z brazdami, kamni in kepe, nagnjeno deblo s koreninsko grudo, mlado rastje ob robu |
+| 390, 850 m, reka | gorska reka, ki pade približno 40 m na kilometer: pragovi iz balvanov, bela voda, temni tolmuni | padec: višinski model; pragovi **domneva** | siv pas s posameznimi belimi črtami, podoben cesti | pragovi na 5 do 17 m, pena se razteza v niti, rjavo zeleni tolmuni, skale; grmovje tik ob vodi, za njim drevesa; skupna tla ne gledajo več skozi vodo (SREDNJA in VISOKA) |
+| 20, 60, 430 m, grmi | nizko grmičje iz ločenih šopov | fotografije | križ dveh ploščic | šest ločenih šopov, vsak malo drugače obrnjen; na strmini ležijo po brežini, zato spodnji rob ni več raven |
+| 20, 430 m, strmina pod cesto | podrast je enako gosta kot drugod | fotografije | slika podrasti raztegnjena 3,8-krat (polovica mreže), ob koncu brežine luknje | slika razgrnjena po pobočju, raztezek 2,4; tik pod cesto je merilo v obe smeri enako (7 m); luknje zaprte (345 → 75 mest, vsa daleč od ceste) |
+| 100–250 m, druga stran soteske | sklenjen gozd; rjavih krošenj skoraj ni | Sentinel-2 | lažna soteska (skupna koda tam izkoplje strugo do 82 m globoko), rjave krošnje | gozd sledi višinskemu modelu; rjavkasta je ena krošnja od sto |
+| 200, 250 m, dno soteske | krošnje visoke od 13 do 31 m | karta višin krošenj | skoraj ravna ploskev z razmazano sliko | posamezna drevesa, visoka od 15 do 30 m (SREDNJA in VISOKA) |
+| vsa mesta, rob ceste | na eni strani visoka trava, drugod grmičje s suhimi stebli in listjem | fotografije | svetlo zelene lise in enakomeren oranžen pas listja | šopi trave z bilkami na temni podlagi, ponekod jih ni; listje v kupih, zamolklih barv |
+| 100, 430 m, plezalke okrog debel | listje z raztrganim robom, tik ob deblu | fotografije | ravni svetlo zeleni trakovi, podobni deskam | trakovi se prekrivajo z raztrganim robom, senčeni so okrog debla, vrhovi niso več svetlejši od okolice |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 1. kroga → zdaj): VISOKA 20 m 225/1038 → 225/1041 (že na izhodišču nad 900 tisoč), 60 m 174/888 → 174/893, 280 m 188/868 → 192/882, 517 m 182/872 → 187/898, 850 m 126/571 → 130/595; NIZKA 20 m 157/602 → 158/595, 60 m 155/629 → 156/623, 280 m 147/538 → 148/530, 604 m 132/497 → 134/491. Na VISOKI pri 60, 280 in 517 m prostora za nove predmete ni več.
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m); robovi senc na cesti so oglati (581, 645, 677 m); na NIZKI je bila druga stran soteske prazna (rešeno v krogu 10, v datoteki proge); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k2-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k2-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
+## Videz, krog 10: NIZKA in podrobnosti ob cesti (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| 20–930 m na NIZKI, druga stran soteske | sklenjen gozd, na dnu reka | Sentinel-2, OSM | prazna gladka ploskev brez reke | krošnje, reka in daljši pogled kot na višjih stopnjah; slika krošenj je manjša, brez oblačnih cunj in brez dreves na robu gozda, zato drevesa, oddaljena nad 120 m, niso več tako gosta |
+| 108, 337, 690 m, plazovi | oglati kamni iz skrilavca in zaobljene kepe gline | kamnina: karta; velikost **domneva** | ploščice brez debeline | telesa s stranicami: kamen ima ravne ploskve, kepa je zaobljena, ob tleh sta temna |
+| vsa cesta, listje | po gozdni poti leži sveže odpadlo listje, bledo, rumeno in rjavo, vmes vejice | fotografija (Typical Kokoda Track) | skoraj čista cesta | listje in vejice v kupih ob robu in med kolesnicami, v kolesnicah redko in pohojeno; v isti sliki ceste, brez novih oglišč |
+| vsa cesta, luže v kolesnicah | deževnica na glini je motno rjava | barva **domneva** | skoraj črna vretena | motno rjava voda, malo svetlejša od mokrega roba, na eni strani rahel odsev neba |
+| 100, 604, 700 m, pandani | ozki zamolkli listi v šopu, pod njimi visijo suhi, sivo rjavi | fotografija (Early morning at Alola) | široki svetlo zeleni trakovi | ožji prepognjeni listi, spodnji visijo suhi in slamnato rjavi; na NIZKI, kjer jih je v šopu manj, so širši in svetlejši; enako oglišč |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 2. kroga → zdaj): VISOKA pri 20 m 226/1052 → 226/1053, 60 m 175/893 → 175/895, 280 m 192/882 → 192/883, 517 m 187/898 → 187/900, 850 m 130/595 → 130/595; NIZKA pri 20 m 158/595 → 178/683, 60 m 156/623 → 155/614, 100 m 141/550 → 139/526, 280 m 148/530 → 152/567, 604 m 134/491 → 134/490; dež na VISOKI 20 m 216/1004 → 217/1016. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 160 klicev, največ 165, 531 tisoč oglišč, največ 604 tisoč (meja 192 klicev in 693 tisoč).
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k3-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k3-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
+## Videz, krog 11: podrastje, debla in banane (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**. Primerjana mesta: 20, 60, 108, 150, 280, 337, 430, 480, 604, 628, 690 in 850 m.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa cesta, brega do 15 m od roba | goščava iz celih rastlin: visoke trave, praproti in listnati grmi, vsaka vrsta v svojih gručah, med njimi temne vrzeli | fotografiji (Typical Kokoda Track, gozd ob cesti Ok Ma) | razmazan zelen vzorec brez razločnih rastlin, povsod enak | slika podrasti 7 × 14 m s celimi pokončnimi rastlinami po vrstah v gručah, spodaj temna nizka plast; ob cesti je v krpah po 16 m, vsaka iz drugega dela slike |
+| 60, 150, 280, 604 m, debla ob cesti | vitka sivkasta okrogla debla, lubje z razpokami in belimi lisami lišajev, noga mahovita | fotografija (gozd ob cesti Ok Ma); obroči listnih brazgotin so **domneva** | ploščate deske s progami | deblo je zaobljeno z osvetlitvijo po pikah, lubje ima razpoke, obroče in lišaje v pravi meri, noga je mahovita, pod krošnjo je deblo temnejše |
+| 280, 337 m, krošnje v strmini | veje so v senci listja skoraj temne | fotografija (gozd ob cesti Ok Ma) | veje so gledale iz krošenj kot svetle deske | temne veje, ki jih listje zakrije |
+| 280, 604, 628 m, banane | veter raztrga liste v trakove; mladi listi stojijo, stari porumenijo in rjavi visijo ob steblu; steblo je rumeno zeleno z rjavimi ovoji | fotografija (Early morning at Alola) | gladki celi listi enake barve | listi raztrgani v trakove s svetlo srednjo žilo; mladi pokonci, stari rumeni, najstarejši rjavi ob steblu |
+| ob deblih, ovijalke | sivkasta stebla, skoraj enake barve kot lubje | barva **domneva** (po lubju dreves na fotografiji gozda ob cesti Ok Ma) | svetlo rumeno rjave vrvi, ki so izstopale iz sence | sive in temnejše |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 3. kroga → zdaj): VISOKA pri 20 m 226/1053 → 226/1053, 60 m 175/895 → 175/895, 280 m 192/883 → 192/883, 337 m 180/775 → 180/776, 517 m 187/900 → 187/900, 850 m 130/595 → 130/595; NIZKA pri 20 m 178/683 → 181/690, 280 m 152/567 → 152/567, 604 m 134/490 → 134/490; dež na VISOKI pri 20 m 217/1016 → 216/1005. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 160 klicev, največ 165, 531 tisoč oglišč, največ 604 tisoč (meja 192 klicev in 693 tisoč).
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k4-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k4-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
+## Videz, krog 12: krošnje, daljna pobočja na NIZKI in podrastje (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**. Primerjana mesta: 20, 60, 100, 280, 337, 390, 430, 485, 604, 690, 700, 850 in 930 m.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa cesta, krošnje dreves | listje visi v ravnih plasteh, med plastmi se vidi nebo ali veja; zelena je olivna, na soncu svetlejša | fotografije gozda (Typical Kokoda Track, gozd ob cesti Ok Ma) | strnjene modrozelene blazine iz drobnih enakih listov | listi so večji in jih je manj, rob krošnje je raztrgan, med šopi so odprtine, vrh je svetlejši; toni so izmerjeni na fotografijah |
+| 280, 430, 700 m, druga stran soteske na NIZKI in SREDNJI | sklenjene krošnje | Sentinel-2 | slika krošenj se je na strmem pobočju razvlekla v navpične proge | slika leži tako, kot jo vidi kamera, zato ostane cela; brez novih oglišč |
+| 430, 485, 604 m, pobočja, ki jih kamera vidi s strani, na NIZKI in SREDNJI | krošnja ob krošnji, vrhovi štrlijo iz pobočja | fotografija gozda, Sentinel-2 | gladka ploskev s sliko | tam stojijo posamezne krošnje (po ena ploskev na drevo); drugod ostane slika |
+| vsa cesta, podrastje | šopi različnih višin, listi visijo s povešenih stebel, vmes sta trava in praprot; zelena je temna | fotografija (Typical Kokoda Track) | bledo zelene okrogle blazine, vse enake | grmi s povešenimi stebli različnih dolžin, zelišča z lističi, trave in praproti brez bledega odtenka, senca ni več modrikasta |
+| tla pod gozdom | – | – | pod gozdom in podrastjem se je risala še skupna ploskev tal, ki je ni bilo videti | ta tla se ne rišejo več; pod robom gozda je redka temna mreža, da se skozi listje nikjer ne vidi nebo |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 4. kroga → zdaj): VISOKA pri 20 m 226/1053 → 213/973, 100 m 156/833 → 147/775, 280 m 192/883 → 184/831, 517 m 187/900 → 182/863, 850 m 130/595 → 129/588; SREDNJA pri 20 m 225/1042 → 213/973, 430 m 176/781 → 172/751; NIZKA pri 20 m 181/690 → 171/606, 100 m 139/526 → 131/469, 280 m 152/567 → 145/515, 430 m 153/534 → 164/514, 700 m 138/500 → 142/479, 930 m 134/369 → 137/367; dež pri 20 m 216/1005 → 203/925, 700 m 165/763 → 161/736. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 162 klicev na sliko, največ 182, 504 tisoč oglišč, največ 553 tisoč (meja testa 196 klicev in 713 tisoč).
+
+**Čas slike na NIZKI** (programsko risanje, primerjava v parih z izhodiščem pred nalogo P18): po 2. delu tega kroga je bila slika pri 280 in 430 m za 12 % počasnejša od izhodišča, po 3. delu je pri 280 m za 2 %, pri 430 m pa za 10 %. Pri 430 m največ vzameta senčnik brega (trije odčitki slike namesto dveh) in blato na cesti; oba sta približno enako draga.
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m; ostri robovi tudi pri 700 in 930 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k5-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k5-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
 
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
