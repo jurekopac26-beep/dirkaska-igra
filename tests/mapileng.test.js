@@ -5,7 +5,7 @@
 // altitude goes up to it), then down along the cliffs above the Nho Quế past two viewpoints to the finish (~1105 m). Its data as tools/kratke/build.py wrote it and
 // the road's own world (js/world-mapileng.js) reads it: the terrain's rows, the land cover's run-length code (7 classes), the viewpoint, the
 // information board, the memorial, the shrine, the museum and the café by the road, the far view's grid. The open road's traffic is its own
-// mix (def.traffic: the motorbikes of the mountain roads the most). A whole race (12 AI + the player on autopilot): every car finishes and
+// mix (def.traffic: no motorbikes). A whole race (12 AI + the player on autopilot): every car finishes and
 // pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish and the traffic keeps moving. The
 // medal times of the time trial: the stock rally car on the autopilot. The places on the HUD in English (js/lang.js, Lang.place).
 //   node tests/mapileng.test.js
@@ -89,13 +89,13 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     `far ${F.nx}x${F.nz} from ${F.lo} m, ${wet} wet nodes`);
 }
 
-// 4. the open road's traffic: the motorbikes the most of the motor traffic (the mountain roads of Hà Giang), the minibuses, cars; both ways
+// 4. the open road's traffic: cars, minibuses, a few lorries and buses, no motorbikes; both ways
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const motor = tf.veh.filter(v => v.kind !== 4), mb = motor.filter(v => v.kind === 3), others = [0, 1, 2].map(k => motor.filter(v => v.kind === k).length);
-  check('traffic: the motorbikes the most of the motor traffic, minibuses and cars, both ways', motor.length >= 5 && mb.length >= Math.max(...others) && mb.length >= motor.length / 3 &&
+  check('traffic: cars, minibuses, buses and lorries both ways, no motorbikes', motor.length >= 5 && !mb.length && others.every(n => n > 0) &&
     motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${mb.length} motorbikes, ${others[0]} cars, ${others[1]} vans, ${others[2]} buses and lorries, ${tf.veh.length - motor.length} cyclists`);
 }

@@ -4,7 +4,7 @@
 // slope to ~2174 m; one hairpin (a left, ~175 degrees). They drive on the left (def.leftHand). The slopes beside the road have no drop to
 // fall into (falling is Killar's alone) and no invisible fence (the user's decision of 31. 12. 2026): only what is drawn holds a car. Its data as tools/proga/proga.py wrote it and the shared world
 // of the passes (js/world-prelaz.js) reads it: the terrain's rows, the land cover's run-length code, the satellite colours, the far view's grid;
-// no lake, no cable car. The open road's traffic is its own mix (def.traffic): minibuses and motorbikes most, lorries, few private cars. A whole
+// no lake, no cable car. The open road's traffic is its own mix (def.traffic): minibuses most, no motorbikes, lorries, fewer private cars. A whole
 // race (12 AI + the player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on
 // autopilot. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/kanaba.test.js
@@ -64,13 +64,13 @@ check('track: no drop to fall into (falling over the edge is Killar\'s alone)', 
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes`);
 }
 
-// 4. the open road's traffic: the road to the border, minibuses and motorbikes most, lorries, few private cars; vehicles both ways
+// 4. the open road's traffic: the road to the border, minibuses most, no motorbikes, lorries, fewer private cars; vehicles both ways
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), vans = tf.veh.filter(v => v.kind === 1);
-  check('traffic: minibuses and motorbikes most, both ways, fewer private cars', tf.veh.length > 8 && vans.length + bikes.length > cars.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: minibuses most, both ways, fewer private cars, no motorbikes', tf.veh.length > 8 && !bikes.length && vans.length > cars.length && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${vans.length} vans, ${bikes.length} motorbikes, ${trucks.length} trucks, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }
 

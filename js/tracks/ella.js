@@ -49,7 +49,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [131, 137, 148], wet: { cs: [159, 167, 180] }, winter: { cs: [154, 162, 174], wet: { cs: [191, 200, 216] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // trunk road from the south coast into the hills: many buses and motorbikes, cars and vans, lorries with goods and tea, a few cyclists
-    traffic: { mix: [0.36, 0.18, 0.14, 0.24, 0.08], bike: 3000 },
+    traffic: { mix: [0.6, 0.18, 0.14, 0, 0.08], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1b3a8a', text: '#f4f6f0' }, escTo: 'Do Elle',   // (and the results of an escape: 'Do Elle v ...')
     // the bridge over the stream ~1.3 km up (OpenStreetMap's bridge, def.bridges[0]): its parapets at the road's edges, as on the A23's narrow
