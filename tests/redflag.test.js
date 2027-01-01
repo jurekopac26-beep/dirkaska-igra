@@ -2,9 +2,9 @@
 // one of them badly damaged, or two badly damaged ones) with the leader more than RED.togo laps from the finish, once a race: every
 // running car slowly (RED.v, RED.vz in the yellow zone) to a queue in the pit lane (a track whose lane holds the field) or on the start
 // straight (else), behind the car ahead, no overtaking, no new damage; a car at its box finishes its stop and joins it. Once all are in:
-// held RED.hold s (the track cleared), then the restart behind the safety car and green at the line; the order kept, a car a lap down
-// still a lap down, the gaps down to the queue's. A heavy crash of one car, a pile-up near the finish or of lightly damaged cars: the
-// safety car, no red flag; a race without flags (the golden races): nothing of it.
+// held RED.hold s (the track cleared), then a new start from the grid: every car standing on its slot in the race order for RED.grid s, a
+// car a lap down still a lap down, green with the lights. A heavy crash of one car, a pile-up near the finish or of lightly damaged cars:
+// the yellow flag only; a race without flags (the golden races): nothing of it.
 //   node tests/redflag.test.js
 'use strict';
 const { loadCore } = require('./lib/core.js');
@@ -34,7 +34,7 @@ function pileUp(r, k, heavy, back) {
 // zone this many m before the queue's head while the field goes in (a car stopped there, until the hold). The log of the flag events, and
 // while the red flag is out what the checks need: the top speed on the way in (from 6 s on: the braking from racing speed) and in a
 // yellow zone (150 m into it on: the braking to RED.vz), the passes among the cars racing on the road when it came out, their damage,
-// the queue at the hold, the gaps at the restart
+// the queue at the hold, the field on the grid
 function run(tid, o) {
   Math.random = seeded(3);
   const T = track(tid), L = T.len, r = new C.Race(T, Object.assign({ numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, flags: true, damage: 2 }, o.race));
@@ -53,27 +53,32 @@ function run(tid, o) {
     if (F && F.ev !== ev) {
       ev = F.ev; S.log.push({ t, k: F.evK });
       if (F.evK === 'red') {
-        S.red = { t, pit: R.pit, rq: r.cars.filter(c => c.fl && c.fl.rq).length, run: r.cars.filter(c => !c.finished && !(c.wreck && c.wreck.dnf)).length, scUsed: F.scUsed, sc: F.sc ? F.sc.state : '-' };
+        S.red = { t, pit: R.pit, rq: r.cars.filter(c => c.fl && c.fl.rq).length, run: r.cars.filter(c => !c.finished && !(c.wreck && c.wreck.dnf)).length };
         S.Q = pre.filter(c => !(c.wreck && c.wreck.dnf));
         if (o.yel) F.yel.push(S.fake = { s: ((R.H - o.yel) % L + L) % L, t: 1e9, car: { fl: { stopT: 99 } } });
         S.dmg0 = new Map(S.Q.map(c => [c, c.dmg])); S.order0 = S.lapped ? r.order[0].dist - S.lapped.dist : null;
       }
       if (F.evK === 'redHold') {
-        const run = r.cars.filter(c => c.fl && c.fl.rq), lead = R.lead;
+        const run = r.cars.filter(c => c.fl && c.fl.rq), lead = run.slice().sort((a, b) => b.dist - a.dist)[0];
         let hd = lead ? ((R.H - lead.q.s) % L + L) % L : NaN; if (hd > L / 2) hd -= L;   // (the leader's centre short of the queue's head, m)
         S.hold = { t, n: run.length, standing: run.filter(c => c.speed < 0.6).length, inLane: run.filter(lane).length, head: +hd.toFixed(2), debris: r.debris.length };
         if (S.fake) F.yel.splice(F.yel.indexOf(S.fake), 1);
       }
       if (F.evK === 'redGo') {
-        const Q = r.order.filter(c => S.Q.includes(c) && c !== S.lapped && r.order[0].dist - c.dist < L / 2), g = [];   // (on the leader's lap)
-        for (let i = 1; i < Q.length; i++) g.push(Q[i - 1].dist - Q[i].dist);
-        S.go = { t, gaps: g, lapped: S.lapped ? r.order[0].dist - S.lapped.dist : null, dmg: Math.max(...S.Q.map(c => c.dmg - S.dmg0.get(c))) };
+        const Q = r.cars.filter(c => c.fl && c.fl.rq).sort((a, b) => b.dist - a.dist);   // (the field on the grid, in the race order)
+        const off = (c) => { const i = Q.indexOf(c), j = T.idx(T.startS - r._gridBack(i + 1)); return Math.hypot(c.x - T.px[j], c.z - T.pz[j]); };
+        let near = 99; for (const a of Q) for (const b of Q) if (a !== b) near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z));
+        S.go = { t, n: Q.length, order: Q.map(c => c.name).join(), pos: Q.map(c => [c, c.x, c.z]), stand: Q.filter(c => c.locked && c.speed < 0.1 && !lane(c)).length, off: Math.max(...Q.map(c => off(c) - T.wAt(c.q.i))), near, ahead: Q[0].q.s, lapped: S.lapped ? r.order[0].dist - S.lapped.dist : null, dmg: Math.max(...S.Q.map(c => c.dmg - S.dmg0.get(c))) };
         S.box = S.boxed ? S.boxed.map(c => ({ c, state: c.pitState, lane: lane(c), behind: r.order[0].dist - c.dist })) : null;
       }
-      if (F.evK === 'green' && S.red && !S.green) S.green = t;
+      if (F.evK === 'green' && S.red && !S.green) {
+        S.green = t; S.moved = Math.max(...S.go.pos.map(([c, x, z]) => Math.hypot(c.x - x, c.z - z))); S.flClear = !F.red && r.cars.every(c => !c.fl || !c.fl.rq);
+        S.order1 = S.go.pos.map(([c]) => c).sort((a, b) => b.dist - a.dist).map(c => c.name).join();
+      }
     }
     if (S.boxed && S.red) for (const c of S.boxed) if (c.pitDone) S.boxDone.add(c);   // (its stop done: c.pitDone until it is out of the lane)
-    if (R && R.st !== 'go') {
+    if (S.green && !S.away && t > S.green + 4) S.away = S.go.pos.filter(([c]) => c.speed > 8 || c.finished).length;
+    if (R && R.st !== 'grid') {
       const tr = t - S.red.t;
       for (const c of r.cars) {
         if (!c.fl || !c.fl.rq || lane(c) || c.finished) continue;
@@ -100,28 +105,30 @@ const seq = (ks, want) => { let j = 0; for (const k of ks) if (k === want[j]) j+
 const finished = (S) => S.r.cars.filter(c => !S.out.includes(c)).every(c => c.finished);
 
 // 1. Bathurst, a pile-up (two cars wrecked together on the first lap): the queue in the pit lane; a car a lap down; once the race is green
-// again a second pile-up (two more cars): no red flag again, the safety car
-const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
+// again a second pile-up (two more cars): no red flag again, the yellow one
+const RESTART = ['red', 'redHold', 'redGo', 'green'];
+// (the field on the grid: every car of the queue standing on its slot on the road, none on another, until the lights; then away: one car at most still slow 4 s later, held up by a
+// touch as the two rows close up, as at any start: the first start of the same race is no cleaner)
+const gridOk = (S, n) => { const G = S.go || {}; return G.n === n && G.stand === n && G.off < 1 && G.near > 3.5 && S.moved < 0.3 && Math.abs(S.green - G.t - RED.grid) < 0.1 && S.flClear && S.away >= n - 1; };
+const gridTx = (S) => { const G = S.go || {}; return `${G.stand} of ${G.n} standing, the nearest two ${G.near && G.near.toFixed(1)} m, moved ${S.moved != null ? S.moved.toFixed(2) : '-'} m in ${S.green ? (S.green - G.t).toFixed(1) : '-'} s, ${S.away} away 4 s later`; };
 {
   // (at 75 s: the two wrecks stop within RED.near of each other and block the road, as at 80, 85 and 90 s. Since the parts a car sheds stop
   // as sheet metal does (docs/trki-realizem.md »Odpadli deli«) a wreck is no longer held back by its own parts: at 50, 60 and 70 s the two
-  // roll on 100 to 330 m apart (measured: 102, 324 and 206 m) and only the safety car comes. The user's, 10. 11. 2026: »Redkejša zastava je ok«)
+  // roll on 100 to 330 m apart (measured: 102, 324 and 206 m) and only the yellow flag comes. The user's, 10. 11. 2026: »Redkejša zastava je ok«)
   const S = run('bathurst', { at: 75, hook: (r) => pileUp(r, 2, 2), lapped: true, again: true });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {}, i = S.ks.indexOf('red');
-  // (the safety car may come out a moment before it, for the first car stopped: it goes in at once, and the race's safety car is still to come)
-  check('Bathurst: two cars wrecked together bring out the red flag within 15 s (a safety car out a moment before it goes in, the race\'s still to come)', !!S.red && S.red.t - S.hooked < 15 && S.ks.slice(0, i).every(k => k === 'sc') && R0.scUsed === false && R0.sc !== 'out',
-    `${S.ks.join(', ')}; ${S.red ? (S.red.t - S.hooked).toFixed(1) + ' s' : '-'}, the safety car ${R0.sc}`);
+  check('Bathurst: two cars wrecked together bring out the red flag within 15 s', !!S.red && S.red.t - S.hooked < 15 && i === 0, `${S.ks.join(', ')}; ${S.red ? (S.red.t - S.hooked).toFixed(1) + ' s' : '-'}`);
   check('... every running car in the queue\'s charge, the queue in the pit lane (it holds the field)', R0.pit === true && R0.rq === R0.run && R0.run === 11, `pit ${R0.pit}, ${R0.rq} of ${R0.run}`);
   check(`... slowly in: at most RED.v (${RED.v} m/s) from 6 s on`, S.vMax > RED.v - 4 && S.vMax < RED.v + 2, `top ${S.vMax.toFixed(1)} m/s`);
   check('... no overtaking among the cars racing on the road when it came out', S.passes === 0 && !!S.Q && S.Q.length >= 10, `${S.passes} changes of their order (${S.Q && S.Q.length} cars)`);
   check('... the hold: every running car standing in the pit lane, the leader at the queue\'s head, the debris off the road', H.n === 11 && H.standing === H.n && H.inLane === H.n && Math.abs(H.head) < 6 && H.debris === 0,
     JSON.stringify(H));
-  check(`... the restart: the gaps down to the queue's (${RED.gap} m between the cars: 4-12 m from car to car)`, !!G.gaps && G.gaps.length >= 8 && Math.max(...G.gaps) < 12 && Math.min(...G.gaps) > 4, G.gaps && G.gaps.map(g => g.toFixed(1)).join(', '));
-  check('... the car a lap down still a lap down (behind the queue)', G.lapped > S.L && G.lapped < S.L + 150, `${S.order0 != null ? S.order0.toFixed(0) : '-'} m behind the leader when it came out, ${G.lapped != null ? G.lapped.toFixed(0) : '-'} m at the restart (a lap: ${S.L.toFixed(0)} m)`);
+  check('... the new start: the whole field on the grid in the race order, standing until the lights, then away', gridOk(S, 11), gridTx(S));
+  check('... the car a lap down still a lap down (at the back of the grid)', G.lapped > S.L && G.lapped < S.L + 150, `${S.order0 != null ? S.order0.toFixed(0) : '-'} m behind the leader when it came out, ${G.lapped != null ? G.lapped.toFixed(0) : '-'} m on the grid (a lap: ${S.L.toFixed(0)} m)`);
   check('... no new damage in the queue', G.dmg < 0.02, `the most: ${G.dmg != null ? G.dmg.toFixed(3) : '-'}`);
-  check('... then the hold, the restart behind the safety car and green at the line', seq(S.ks, RESTART) && H.t - R0.t < RED.tIn + 1.3 * (S.L + 400) / RED.v + 1 && Math.abs(G.t - H.t - RED.hold) < 0.1,
+  check('... then the hold, the grid and green with the lights', seq(S.ks, RESTART) && H.t - R0.t < RED.tIn + 1.3 * (S.L + 400) / RED.v + 1 && Math.abs(G.t - H.t - RED.hold) < 0.1,
     `${S.ks.join(', ')}; in ${H.t != null ? (H.t - R0.t).toFixed(0) : '-'} s, held ${G.t != null ? (G.t - H.t).toFixed(1) : '-'} s`);
-  check('... once a race: a second pile-up after the green brings out the safety car, not the red flag', !!S.again && S.ks.filter(k => k === 'red').length === 1 && S.ks.lastIndexOf('sc') > S.ks.indexOf('green') && S.r.fl.redUsed,
+  check('... once a race: a second pile-up after the green brings out the yellow flag, not the red one', !!S.again && S.ks.filter(k => k === 'red').length === 1 && S.log.some(e => e.k === 'yellow' && e.t > S.again) && S.r.fl.redUsed,
     `${S.again ? 'at ' + S.again.toFixed(0) + ' s' : 'no second pile-up'}; ${S.ks.join(', ')}`);
   check('... and every car not wrecked finishes the race', finished(S) && S.out.length === 4, `${S.r.cars.filter(c => c.finished).length} finished, ${S.out.length} wrecked`);
 }
@@ -129,7 +136,7 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
 // 2. Khiva (no pit lane), a pile-up of three (one of them wrecked): the queue on the start straight; a yellow zone on the way to it
 {
   // (at 55 s: a moment where every check below holds, measured 23. 12. 2026; a pile-up whose cars roll on more than RED.near from the others
-  // brings out only the safety car. Who overtakes: two cars side by side as the flag comes out change order by under a metre in its first
+  // brings out only the yellow flag. Who overtakes: two cars side by side as the flag comes out change order by under a metre in its first
   // 0.6 s (no pass by the rules, Race._flags), nobody passes a running car later)
   const S = run('hiva', { at: 55, hook: (r) => pileUp(r, 3, 1), yel: 500 });
   const R0 = S.red || {}, H = S.hold || {}, G = S.go || {};
@@ -137,8 +144,7 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
   check('... the hold: every running car standing on the road, the leader at the line', H.n === 10 && H.standing === H.n && H.inLane === 0 && Math.abs(H.head) < 6, JSON.stringify(H));
   check(`... slowly in (RED.v), RED.vz (${RED.vz} m/s) 150 m into a yellow zone on; no overtaking, no new damage`, S.vMax < RED.v + 2 && S.nZone > 100 && S.vZone < RED.vz + 1.5 && S.passes === 0 && G.dmg < 0.02,
     `top ${S.vMax.toFixed(1)} m/s, in the zone ${S.vZone.toFixed(1)} (${S.nZone} samples); ${S.passes} passes, damage ${G.dmg != null ? G.dmg.toFixed(3) : '-'}`);
-  check('... the restart from the grid in a queue (4-12 m from car to car), green at the line, every car not wrecked finishes', !!G.gaps && Math.max(...G.gaps) < 12 && Math.min(...G.gaps) > 4 && seq(S.ks, RESTART) && finished(S),
-    `${G.gaps && G.gaps.map(g => g.toFixed(1)).join(', ')}; ${S.ks.join(', ')}`);
+  check('... the new start from the grid, green with the lights, every car not wrecked finishes', gridOk(S, 10) && seq(S.ks, RESTART) && finished(S), `${gridTx(S)}; ${S.ks.join(', ')}`);
 }
 
 // 2b. Zürich, the red flag out (by hand) with a car out of the race standing where the barrier leaves it, partly on the asphalt (retiredOff)
@@ -185,21 +191,22 @@ const RESTART = ['red', 'redHold', 'redGo', 'scIn', 'scGone', 'green'];
     },
   });
   const B = S.box || [], H = S.hold || {}, at = (S.boxSt || []).map(k => k === 'stop' || k === 'repair');
-  check('Bathurst: the red flag out with a car at its box (another one on its way in): it finishes its stop, the other one goes through the lane in the queue; both in it at the restart',
-    B.length === 2 && at.some(Boolean) && B.every((b, i) => S.boxDone.has(b.c) === at[i] && b.lane && b.behind > 0 && b.behind < 150) && H.standing === H.n,
-    `${(S.boxSt || []).join(', ')} at the red flag; ${B.map(b => `${b.c.name}: ${S.boxDone.has(b.c) ? 'stopped' : 'no stop'}, at the restart ${b.behind.toFixed(0)} m behind the leader${b.lane ? ' in the lane' : ''}`).join('; ')}`);
+  check('Bathurst: the red flag out with a car at its box (another one on its way in): it finishes its stop, the other one goes through the lane in the queue; both on the grid for the new start',
+    B.length === 2 && at.some(Boolean) && B.every((b, i) => S.boxDone.has(b.c) === at[i] && !b.lane && b.behind > 0 && b.behind < 150) && H.standing === H.n,
+    `${(S.boxSt || []).join(', ')} at the red flag; ${B.map(b => `${b.c.name}: ${S.boxDone.has(b.c) ? 'stopped' : 'no stop'}, on the grid ${b.behind.toFixed(0)} m behind the leader${b.lane ? ', still in the lane' : ''}`).join('; ')}`);
   check('... no overtaking among the others, the restart and green', S.passes === 0 && seq(S.ks, RESTART), `${S.passes} passes; ${S.ks.join(', ')}`);
 }
 
-// 4. no red flag: one car wrecked (the last one: nobody runs into it; the safety car), two lightly damaged cars stopped together (the
-// safety car), a pile-up with fewer than RED.togo laps to go (the safety car), a race without flags (nothing)
+// 4. no red flag: one car wrecked (the last one: nobody runs into it), two lightly damaged cars stopped together, a pile-up with fewer than
+// RED.togo laps to go (each the yellow flag only), a race without flags (nothing)
 {
+  const yellow = (S) => S.log.some(e => e.k === 'yellow') && S.ks.length === 0, tx = (S) => S.log.map(e => e.k).join(', ');
   const one = run('bathurst', { at: 60, hook: (r) => pileUp(r, 1, 1, true), tMax: 120 });
-  check('one car wrecked: the safety car, no red flag', one.ks.includes('sc') && !one.ks.includes('red'), one.ks.join(', '));
+  check('one car wrecked: the yellow flag, no red one', yellow(one), tx(one));
   const light = run('bathurst', { at: 60, hook: (r) => pileUp(r, 2, 0), tMax: 120 });
-  check('two cars stopped together, lightly damaged: the safety car, no red flag', light.ks.includes('sc') && !light.ks.includes('red'), light.ks.join(', '));
+  check('two cars stopped together, lightly damaged: the yellow flag, no red one', yellow(light), tx(light));
   const late = run('hiva', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { laps: 3 }, tMax: 110 });
-  check(`a pile-up with fewer than ${RED.togo} laps to go: the safety car, no red flag`, late.ks.includes('sc') && !late.ks.includes('red'), late.ks.join(', '));
+  check(`a pile-up with fewer than ${RED.togo} laps to go: the yellow flag, no red one`, yellow(late), tx(late));
   const off = run('hiva', { at: 50, hook: (r) => pileUp(r, 2, 2), race: { flags: false }, tMax: 110 });
   check('a race without flags: no flag state, nobody in a queue', off.r.fl === null && off.out.length === 2 && off.r.cars.every(c => !c.fl || !c.fl.rq), '');
 }

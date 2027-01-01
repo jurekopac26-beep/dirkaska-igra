@@ -1,6 +1,6 @@
 /* Aguascalientes, the race day round the oval (World.ext.aguascalientesDan, called by agBuild in js/world-aguascalientes.js after its stands,
    towers, tunnel and halls; this track only). As on a race day at a Mexican oval: the teams' haulers in the infield paddock behind the pit
-   fence, their backs to the pits, an awning and a canopy beside each, a crew member or two; the safety cars parked in the infield (a white
+   fence, their backs to the pits, an awning and a canopy beside each, a crew member or two; the rescue vehicles parked in the infield (a white
    ambulance with a red band, a red fire engine, an orange civil-protection pick-up, each with its light bar) by the pit exit and at the
    far end; the infield road course shut where it meets the oval (a row of water-filled barriers, cones); on the outside between the
    open stand and the main grandstand and past its end the food canopies, portable toilets and steel crowd fences; marshals in hi-vis
@@ -8,7 +8,7 @@
    the shared builder's plain boxes are left out here, LK.recov). No lettering, no emblems, no names. Everything is static scenery in the builder's chunks
    (no new material, no new draw call) and stands at or beyond the barrier line, off the pads and the landmarks (excluded): out of the
    cars' reach, nothing here collides. The people go into the builder's instanced crowd as staff. Own random stream.
-   AG_DAN: 1 all of it (the default: option 1, chosen on the decision page 14. 12.), 2 only the safety cars, the closures and the marshals (B, 9. 12.), 0 none. */
+   AG_DAN: 1 all of it (the default: option 1, chosen on the decision page 14. 12.), 2 only the rescue vehicles, the closures and the marshals (B, 9. 12.), 0 none. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
@@ -174,7 +174,7 @@
       }
     }
 
-    /* ---- the safety cars: by the pit exit, in the infield, and at the far end inside Turn 3 ---- */
+    /* ---- the rescue vehicles: by the pit exit, in the infield, and at the far end inside Turn 3 ---- */
     const park = (d0, d1, offs, list) => {   // the vehicles in a row along the track at the first free offset, heading with the traffic
       for (const o of offs) { const a = at(d0, PSD * o), b = at(d1, PSD * o); if (!a || !b) continue;
         const rot = Math.atan2(b.z - a.z, b.x - a.x), n = list.length, pts = [];

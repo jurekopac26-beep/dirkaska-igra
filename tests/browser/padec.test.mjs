@@ -142,7 +142,7 @@ async function install() {
   H.roadUp = (s) => { const e = T.elevAt(s, {}), i = T.idx(s), tx = Math.cos(T.hd[i]), tz = Math.sin(T.hd[i]), l = Math.hypot(e.grade, 1); return [-e.grade * tx / l, 1 / l, -e.grade * tz / l]; };
   // a staged fall over the made-up slope: the car 2 cm inside the line, its nose ang degrees off the road toward the slope, at v m/s. For the
   // rival's fall the player rolls along the road (8 m/s, from 30 m before the place), never parked: a car standing on a circuit is an
-  // incident of the race (a yellow flag, then the safety car)
+  // incident of the race (a yellow flag)
   H.stage = (who, v, ang) => {
     const c = who === 'A' ? A : P, i = i0, a = ang * Math.PI / 180, sg = T.nx[i] * -Math.sin(T.hd[i]) + T.nz[i] * Math.cos(T.hd[i]) >= 0 ? 1 : -1, h = T.hd[i] - sg * a, d = -(T.bl[i] - 0.02);
     if (!c) return { error: 'no rival in the race' };

@@ -219,3 +219,26 @@ Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (
 
 **Ostane:** stavbe iz #699 sprememba ne zadeva (samo barve, nobene nove postavitve). Vrstico Bâlea v »Zaslugah« (`README.md`, Realizem G) doda seja, ki ureja skupne datoteke.
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js balea`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
+
+## P18: še bolj realistična grafika (1. 1. 2027)
+
+Veja `proge/balea-P18-0101` iz `zbirna/krog16`, slike prej in potem na veji `slike/balea-P18-0101` (`slike.md`). Spremenjena sta samo `js/world-balea.js` in `tests/balea.test.js`. Potek, širina, višine, vožnja, ograje, zidovi, stavbe, gledalci in predmeti ob progi so enaki.
+
+**Viri:** OSM, Sentinel-2 in WorldCover kot prej; za videz prvič tudi fotografija ceste z licenco (Wikimedia Commons, `Pohled na severní stranu.JPG`, 7. 9. 2013, CC BY-SA 3.0). Služi samo kot zgled, v igri je ni. Drugih fotografij z licenco v tej seji ni bilo mogoče prenesti.
+
+### 1. krog: največje razlike
+
+1. **Trava**: živo zelena tla za ograjo in rumena ruša ob cesti sta imeli ostro mejo. Zdaj imata isto barvo, olivno do rumeno zeleno; suha in sveža mesta se prelivajo na 10 do 90 m. Posamezne bilke so svetle v soncu tudi, kadar jih kamera vidi s hrbta. Slamnatih zvezdastih šopov ni več.
+2. **Rob asfalta**: namesto enakomernega rožnatega pasu siv pesek z drobnimi kamni, ki se pretrga, kjer trava sega do asfalta. Na fotografiji je pas bolj bled; v igri je malo temnejši, da ob črti ne sveti.
+3. **Skale**: stopničasti bloki so zdaj nizki izdanki skrilavca po plasteh, nižji od polovice svoje dolžine, z rušo na nekaterih vrhovih. Plošče v travi so nagnjene, odlomljeni bloki nimajo več skoraj belih ploskev.
+4. **Vkopi in stene**: namesto modrikastega proda plastnat skrilavec v rjavo sivi barvi s temnimi razpokami.
+5. **Grmi**: ruševje ima listne ploskve z drobnimi iglicami namesto velikih ostrih listov, brinje in sleč prav tako. Barve so temno zelene (ruševje) in olivne (sleč).
+
+**Spoznanja o barvah:**
+- Skupna osvetlitev (`js/render-svetloba.js`, `FLOOR` 0,205) posvetli vsako temno barvo, zato temne razpoke in senca med iglicami niso v barvi, ampak v svetlobi (`outgoingLight`). Na NIZKI tega dviga ni.
+- Zelene lise v pesku ob cesti so nastale, ker je prodnat drobec podedoval barvo travne plošče pod seboj; zdaj ima svojo barvo.
+- Skupni prehod ob robu ceste (`js/world-prehod.js`) računa prah in travo iz barve oglišč. Tla Bâlee odtenek še popravijo, zato si oba odtenka vzame iz `world-balea.js` (`bgPrah`, `bgBarva`).
+
+**Obremenitev** (`node tools/obremenitev.mjs balea`, NIZKA, šest mest): klicev risanja je povsod enako, oglišč 2 do 5 % manj (največ 592 tisoč, prej 605 tisoč).
+
+**Golden:** v `tests/golden/proge/balea.json` se spremenijo skupine mrež `-`, `rob`, `ao` in `vrsta-smreka`; `visina-oblaki` je drugačna že na `zbirna/krog16`.
