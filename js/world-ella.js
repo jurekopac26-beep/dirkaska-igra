@@ -947,20 +947,20 @@
         for (let i = 0; i < N;) { let j = i; while (j < N && a[j] === a[i]) j++; if (a[i] && (j - i) * T.ds < 10) a.fill(false, i, j); i = j; } return a; }), vg = [{}, {}];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const up = upR[si][i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (deck(i, side)) { if (k < 2) { const e = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)), v = 0.92 + 0.12 * rpHash(i >> 1, 83 + si); let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++; const a = 0.15 * n; return [lerp(e[0], 0.46, a) * v, lerp(e[1], 0.38, a) * v, lerp(e[2], 0.27, a) * v]; }   // (towards the deck's ends the earth runs out into the verge's grass)   // (washed-in earth covers the deck between the asphalt and its edge beam)
+          if (deck(i, side)) { if (k < 2) { const e = eCol(x, z, T.hy[i] + y, 1, Math.max(0.8, o - w - sw)), v = 0.92 + 0.12 * rpHash(i >> 1, 83 + si); let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++; const a = 0.15 * n; return [lerp(e[0], 0.46, a) * v, lerp(e[1], 0.38, a) * v, lerp(e[2], 0.27, a) * v]; }   // (towards the deck's ends the earth runs out into the verge's grass)   // (washed-in earth covers the deck between the asphalt and its edge beam)
             const q = (k < 3 ? 0.58 : 0.95) * (0.92 + 0.1 * rpHash(i >> 2, 81 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the deck's weathered top, its edge paler)
           if (bk[si][i] && k >= 2) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           const wl = vp[si][i].zid; if (wl && k >= 2 && k <= 4) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (up && !bk[si][i] && (k === 2 || k === 3) && !(SL && SL.w(i, side) > 0)) { if (k === 2) vg[si][i] = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)).slice(); const q = (k === 3 ? 0.72 : 0.95) * (0.94 + 0.08 * rpHash(i >> 2, 91 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the concrete drain on the cut's side)
           if (k === 5) return eGCol(x, z);
-          const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
+          const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(k === 0 && (bk[si][i] || wl) ? 0.8 : 0, o - w - sw)).slice(); })); } return a; });   // (by a wall or on a bridge the verge is one strip up to the parapet: the trodden earth at the asphalt would colour all of it brown)
       const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
       // where a bridge's deck or a retaining wall ends, its last station is drawn for the strip beyond with the verge's own points (their colours read off its own surface, so no seam),
       // then the face straight down to the ground (its coping run on to the verge's grass and ditch made a pale fan)
       const dEnd = (si, i, q) => { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], e = w + sw, z = q[2][0] - q[1][0] < 0.01, o1 = z ? bar + 0.2 : Math.max(e + 0.1, Math.min(q[1][0], bar - 0.2)), o2 = z ? bar + 0.2 : Math.max(o1 + 0.05, bar - 0.7);
-        const c = vc[si][i], v = 0.92 + 0.12 * rpHash(i >> 2, 51 + si), f = side * (bar + 1.9), on = (o) => { const t = clamp((o - e) / (bar + 0.1 - e), 0, 1); return c[0].map((u, k) => lerp(u, c[1][k], t)); }, cope = copeC.map(u => u * v);
+        const c = vc[si][i], v = 0.92 + 0.12 * rpHash(i >> 2, 51 + si), f = side * (bar + 1.9), on = (o) => { const t = clamp((o - e) / (bar + 0.1 - e), 0, 1); return c[0].map((u, k) => lerp(u, c[1][k], t)); };
         return { p: [[e, -0.02], [o1, -0.035], [o2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]],
-          c: [c[0], on(o1), z ? cope : on(o2), cope, wallC.map(u => u * 0.7 * v), eGCol(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f)] }; };
+          c: [c[0], on(o1), on(o2), on(bar + 0.1), wallC.map(u => u * 0.7 * v), eGCol(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f)] }; };
       const gS = (i, si) => { const q = P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11), l = 0.6 * sstep(0.5, 0.75, q), v = 0.84 + 0.3 * rpHash(i, 41 + si); return [lerp(gc[0], 0.36, l) * v, lerp(gc[1], 0.25, l) * v, lerp(gc[2], 0.17, l) * v]; };   // (the shoulder: gravel, in places dead leaves and damp soil against the asphalt)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const wS = [-1, 1].map((side, si) => { const a = [0]; for (let i = 1; i < N; i++) { const o = side * (vp[si][i][3][0]), p = Pt(i - 1, o, 0), q = Pt(i, o, 0); a.push(a[i - 1] + Math.hypot(q[0] - p[0], q[2] - p[2])); } return a; });   // (along the walls' faces: their stones' coordinate)
@@ -1462,7 +1462,7 @@
        gneiss under it. How high a cut stands is reckoned, not surveyed (OSM and the height model hold no cuts): the hillside's own fall over 5 m, half the real road with its shoulder and drain, 3.2 m at most.
        Beyond the ditch only (bar + 1.9 m and more), nothing here collides. From its foot up: fallen earth, the steep face, the dark zone of the roots, the lip of grass, the top that runs into the slope ---- */
     const M2 = 2 * N - 1, bGrd = new Chunks(120, true), nzA = valueNoise2(5861, 7.3), nzB = valueNoise2(5862, 2.6), nzC = valueNoise2(5863, 17), BKX = new Set(), nBank = [0, 0];
-    const er = [0.405, 0.285, 0.195], rk = [0.345, 0.31, 0.275], rv = [0.385, 0.305, 0.255], hu = [0.33, 0.235, 0.16], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, jointed gneiss from grey to red-brown, the soil under the roots, fern)
+    const er = [0.375, 0.272, 0.192], rk = [0.345, 0.31, 0.275], rv = [0.385, 0.305, 0.255], hu = [0.33, 0.235, 0.16], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, jointed gneiss from grey to red-brown, the soil under the roots, fern)
       mix = (a, b, f) => { f = clamp(f, 0, 1); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
     const BP = [-1, 1].map((side) => {   // (by half stations, 1 m: eight points across the bank, metres from the axis and heights over the road)
       const si = side > 0 ? 1 : 0, B = si ? T.br : T.bl, z0 = side * 400, H = new Float32Array(M2), yF = new Float32Array(M2), foot = new Float32Array(M2), E = new Float32Array(M2), out_ = new Array(M2).fill(null);
@@ -1715,7 +1715,7 @@
           const P0 = tin[i], P1 = tin[e];
           g.triON(P0, P1, cen, nt, nt, nt, inn, ci[i], ci[e], ct, ut(O[i]), ut(O[e]), [of, 0]);
           g.quadON(A, B, P1, P0, ne[i], ne[e], nt, nt, inn, cr2[i], cr2[e], ci[e], ci[i], [ut(O[i]), ut(O[e]), ut(mul(O[e], 0.6)), ut(mul(O[i], 0.6))]);
-          g.quadON(A, B, C, D, ns, ns, ns, ns, inn, cs, cs, cf, cf, [[u0, 0], [u0 + L / 14, 0], [u0 + L / 14, (B[1] - C[1]) / 2.2], [u0, (A[1] - D[1]) / 2.2]]); }
+          g.quadON(A, B, C, D, ns, ns, ns, ns, inn, cs, cs, cf, cf, [[u0, 0], [u0 + L / 6, 0], [u0 + L / 6, (B[1] - C[1]) / 5], [u0, (A[1] - D[1]) / 5]]); }
         return 1; };
       const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {   // (RW draws as many numbers as for the rounded rocks of the first round: the places stay)
         for (let k = prof.length * (2 * n + 1); k > 0; k--) RW();
@@ -1775,12 +1775,14 @@
        grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
        one kind for some metres, then the next, with gaps where the soil shows ---- */
     { const RG = rng(5911), L = [], RM = [50, 76, 94][LOD.tier], dn = [1.8, 3, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
-      const tuft = (f, o, y, h, gap) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || excluded(x, z) || inSR(x, z) || naBetonu(x, z) || stNear(x, z).d < 1.2) return;
+      const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (!most && (excluded(x, z) || naBetonu(x, z))) || inSR(x, z) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
         const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
         L.push([RM * lerp(1, 0.42, RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
       const some = (n, fn) => { for (; n > 0; n--) { const r = RG(); if (n >= 1 || r < n) fn(); } };
-      for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; if (deck(i, side)) continue; let bank = false;
+      for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; let bank = false;
+        if (deck(i, side)) { let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++;   // (weeds on the earth washed onto a bridge: along the parapet's foot, all over it by the deck's ends)
+          some(dn * (n < 3 ? 3.4 : 1.7), () => { const g = Math.pow(RG(), n < 3 ? 0.7 : 0.3), o = lerp(o0 + 0.1, bar - 0.16, g); tuft(i + RG() - 0.5, side * o, vergeAt(i, side, o) - 0.03, 0.15 + RG() * 0.2, 0.3, 1); }); continue; }
         some((o1 - o0) * T.ds * dn, () => { const g = Math.pow(RG(), 0.8), o = lerp(o0, o1, g); tuft(i + RG(), side * o, vergeAt(i, side, o) - 0.03, lerp(0.2, 0.46, g) * (0.75 + RG() * 0.5), 0.5 - 0.25 * g); });
         for (const k of [2 * i, 2 * i + 1]) { const e = BP[si][k]; if (!e || !(e.h >= 0.8)) continue; bank = true;
           some(dn * 0.7, () => { const o = e.P[0][0] - 0.3 + RG() * 0.42; tuft(k / 2 + RG() * 0.5, side * o, Math.min(e.P[0][1], vergeAt(i, side, o)) - 0.04, 0.38 + RG() * 0.5, 0.3); });
