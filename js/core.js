@@ -4543,8 +4543,8 @@ const Core = (function () {
     // hit grows with its length, so the wheels of a long one, far in from its corners, still feel it)
     const kx = [hl, hl, -hl, -hl], kz = [-hw, hw, -hw, hw], fo = kitParts(M) ? 1.6 * clamp(M.len / 4.4, 1, 1.5) : 1.6;
     for (let k = 0; k < 4; k++) { const wg = Math.max(0, 1 - Math.hypot(lx - kx[k], lz - kz[k]) / fo); c.cd[k] = Math.min(1, c.cd[k] + amt * wg * 1.8); if (c.cd[k] >= 0.16) c.lightOut[k] = 1; }
-    if (zone < 2) { const k0 = zone * 2; if (!c.lightOut[k0] && !c.lightOut[k0 + 1]) c.lightOut[k0 + (lz < 0 ? 0 : 1)] = 1;   // (a knock on the front or the rear: at least one of that end's lamps, the nearer one, broken at the first)
-      if (!(c.lamp1 & (3 << k0))) c.lamp1 = (c.lamp1 | 0) | (1 << (k0 + (lz < 0 ? 0 : 1))); }   // (lamp1: that first knock's nearer lamp, bit k, whatever broke before (a side knock's corner); the renderer of a car with its own damage table breaks it too, xTabHit)
+    if (zone < 2) { const k0 = zone * 2, big = amt * hitsOf(M) >= PANE.lamp; if (big || !c.lightOut[k0] && !c.lightOut[k0 + 1]) c.lightOut[k0 + (lz < 0 ? 0 : 1)] = 1;   // (a knock on the front or the rear: at least one of that end's lamps, the nearer one, broken at the first; a big one, PANE.lamp, always breaks the nearer one: P23)
+      if (big || !(c.lamp1 & (3 << k0))) c.lamp1 = (c.lamp1 | 0) | (1 << (k0 + (lz < 0 ? 0 : 1))); }   // (lamp1: that first knock's nearer lamp, bit k, whatever broke before (a side knock's corner); the renderer of a car with its own damage table breaks it too, xTabHit)
     // windows shatter when their side of the car is badly hit (all of them in a total wreck); the roof sags as the car gets battered
     const WIN = [0.55, 0.55, 0.42, 0.42];
     for (let k = 0; k < 4; k++) if (!c.winOut[k] && (c.dz[k] >= WIN[k] || c.dmg >= 0.92)) c.winOut[k] = 1;
@@ -4594,8 +4594,10 @@ const Core = (function () {
   // to come: one, while those are enough. What no rule can do: a blow harder than PANE.hard and than every one before it (the first of all,
   // say) that ends the vehicle: the panes still whole go with it.
   // Every real touch between them: paneHit, below.
+  // lamp: a knock this big on an end always breaks that end's nearer lamp (applyDamage); a big one on an end takes that end's own glass first
+  // (the windscreen, the rear window), then the nearest ones (P23)
   // A group broken the old way (c.winOut): all its panes
-  const PANE = { big: 3, hard: 25, d0: 0.5, d1: 0.72, end: 0.7, from: 0.3, v: 3, one: 0.35 };
+  const PANE = { big: 3, lamp: 3, hard: 25, d0: 0.5, d1: 0.72, end: 0.7, from: 0.3, v: 3, one: 0.35 };
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
   const panesOf = (M) => (M && M.panes) || PANES0;
   // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
@@ -4612,7 +4614,8 @@ const Core = (function () {
     if (c.dmg + (amt > 0 ? Math.max(S, hard) + 1e-9 : 0) >= PANE.end) need = n;   // (one more like the hardest so far, or a very hard one, could be its last: none whole after this one)
     if (need > n) need = n;
     const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
-    while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : PL[i].h ? Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h) : Math.hypot(PL[i].lx - u, PL[i].lz - w); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
+    const eg = lx != null && amt * hits >= PANE.big && Math.abs(u) >= Math.abs(w) ? (u >= 0 ? 0 : 1) : -1;   // (a big one on an end: that end's own glass goes first, the windscreen or the rear window, not the nearer side pane; as many panes as ever: P23)
+    while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h || 0) + (eg >= 0 && (PL[i].g !== eg || PL[i].h) ? 9 : 0); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
   }
   // EVERY REAL TOUCH (#2406, 30. 12. 2026; the user's: »vsak trk naj poči skoraj vsaj ena sipa ... se naj takoj že po prvem trku razbije zadnja sipa
   // vozniku, kateremu sem se zabil v rit, in meni sprednja sipa«). The looks only, as all of PANE: c.pane alone is written. A touch that closes at

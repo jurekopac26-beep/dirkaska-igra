@@ -30,6 +30,8 @@ const WRECK = 0.96, PM_WRECK = 0.75;
 const BREZ = ['hudournik', 'mravlja', 'srsen']   // (the ORKAN is not one of them: its two mirrors' glass, K209)
  , GLASS = ALL.filter(M => C.panesOf(M).length > 0);
 // a knock of k mean ones of that model at (u, w), fractions of its half length and half width (applyDamage multiplies by the model's dmgK)
+// a big knock on an end takes that end's own glass first (P23): how much farther the others count, u and w the blow in half lengths and widths
+const endOwn = (q, u, w) => Math.abs(u) >= Math.abs(w) && (q.g !== (u >= 0 ? 0 : 1) || q.h) ? 9 : 0;
 const knock = (K, c, k, u, w) => K.applyDamage(c, k / K.hitsOf(c.m) / (c.m.dmgK || 1), u * c.m.len / 2, w * c.m.wid / 2);
 // where the knocks land: around the body, the same for every model
 const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i < m; i++) { const a = r() * Math.PI * 2; L.push([Math.cos(a) * 0.95, Math.sin(a) * 0.95]); } return L; };
@@ -160,6 +162,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
   }
   check(`${EVERY.length} vehicles (the traffic's ${SHELL.length} shells with them): while a pane is whole, one very hard blow (${HARD} mean ones) does not end the vehicle`, SHELL.length >= 4 && !un.length, few(un));
   check(`rows of unequal blows (${C.PANE.big} to ${HARD} mean ones), ${ends} vehicles ended: every pane out a blow before the one that ends it`, ends > EVERY.length * 10 && !mix.length, few(mix));
+  // (P23: a big knock on an end, its corner too, takes the windscreen or the rear window before the nearer side panes)
   // both of the user's rules at once, knock by knock (#2308, 8076688526: the KOLIBRI's fifth equal knock broke two, tests/browser/crash.test.mjs):
   // a big knock breaks exactly ONE pane more, the nearest whole one, for as long as the knocks still to come are enough. Several at once only
   // with the knock after which the next one like it, or one very hard blow (HARD), could bring it to END: it takes all the rest, there is no
@@ -174,7 +177,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
       const to = END - Math.max(a, HARD / hits) - c.dmg, say = `${M.id} ${tag}: ${o0} → ${out(c)}/${N} at ${(c.dmg * 100).toFixed(0)} %`;
       if (to < 1e-9) { if (m !== left) rest.push(say); if (m > 1) { nRest++; (turns[tag] = turns[tag] || new Set()).add(M.id); } }
       else if (s < C.PANE.big) { nSmall++; if (m > Math.ceil(left / (1 + Math.ceil(to / a - 1e-6)))) share.push(say); }
-      else { nOne += m; if (m !== Math.min(1, left)) one.push(say); const e = (q) => Math.hypot(q.lx - u, q.lz - w, q.h || 0); if (m === 1 && e(PL[new1[0]]) > Math.min(...PL.filter((q, j) => own[j]).map(e)) + 1e-9) order.push(say); }
+      else { nOne += m; if (m !== Math.min(1, left)) one.push(say); const e = (q) => Math.hypot(q.lx - u, q.lz - w, q.h || 0) + endOwn(q, u, w); if (m === 1 && e(PL[new1[0]]) > Math.min(...PL.filter((q, j) => own[j]).map(e)) + 1e-9) order.push(say); }
     }
   };
   for (const M of EVERY) {
@@ -183,7 +186,7 @@ const spots = (seed, m) => { const r = seeded(seed), L = []; for (let i = 0; i <
     for (let q = 0; q < 8; q++) { const r = seeded(q * 11 + 5), at = AIM[q % 2 ? 'round' : 'nose']; row(M, 'mixed', () => C.PANE.big + r() * (HARD - C.PANE.big), () => at(r)); row(M, 'random', () => 0.5 + r() * (HARD - 0.5), () => AIM.round(r)); }
   }
   check(`equal, mixed and random rows on ${EVERY.length} vehicles: a big knock breaks exactly one pane more while the knocks still to come are enough (${nOne} panes so)`, nOne > EVERY.length * 100 && !one.length, few(one));
-  check(`… the nearest whole one to the blow`, nOne > 0 && !order.length, few(order));
+  check(`… the nearest whole one to the blow, on an end that end's own glass first (P23)`, nOne > 0 && !order.length, few(order));
   check(`… several at once only with the knock after which the next could end the vehicle, all the rest then (${nRest} times)`, nRest > 0 && !rest.length, few(rest) || 'vehicles by the knocks\' strength: ' + Object.keys(turns).sort((p, q) => p - q || (p < q ? -1 : 1)).map(t => `${t}: ${turns[t].size}`).join(', '));
   check(`… a small knock (${nSmall}): no more than its even share of the rest`, nSmall > EVERY.length * 100 && !share.length, few(share));
   // blows harder than a very hard one too (up to 40 and 60 mean ones; every vehicle its own random rows). What no rule can foresee: a blow harder
@@ -309,7 +312,7 @@ function drive(K, tid, secs) {
     if (out(c) < N || c.dmg >= PM_WRECK || wheelOff(c) && k < N) late.push(`${M.id} ${out(c)}/${N} at ${(c.dmg * 100).toFixed(0)} %`);
     // by the blow's direction: the nearest pane first, then the next nearest of those still whole (three blows at one place)
     for (const [u, w] of [[1, 0], [-1, 0], [0, -1], [0, 1], [0.7, -0.7], [0.7, 0.7]]) {
-      const d = car(C, M), e = (q) => Math.hypot(q.lx - u, q.lz - w), ord = PL.map((q, i) => i).sort((a, b) => e(PL[a]) - e(PL[b]) || a - b);
+      const d = car(C, M), e = (q) => Math.hypot(q.lx - u, q.lz - w) + endOwn(q, u, w), ord = PL.map((q, i) => i).sort((a, b) => e(PL[a]) - e(PL[b]) || a - b);
       for (let j = 0; j < Math.min(3, N); j++) { knock(C, d, BIG, u, w); if (wheelOff(d) || d.winOut.some(v => v)) break;
         if (e(PL[d.pane.out.map((v, i) => v ? i : -1).filter(i => i >= 0).sort((a, b) => e(PL[b]) - e(PL[a]))[0]]) > e(PL[ord[j]]) + 1e-9) { dir.push(`${M.id} ${u}/${w} #${j + 1}`); break; } }
     }
@@ -317,7 +320,7 @@ function drive(K, tid, secs) {
   check(`K137, ${grp.length} vehicles: the first big knock breaks a pane`, grp.length === 6 && !first.length, few(first));
   check('K137: every next big knock breaks one pane more (or more, by the damage)', !more.length, few(more));
   check('K137: every pane is out before the vehicle is a wreck (below 75 %)', !late.length, few(late));
-  check('K137: the panes go in the order of their distance from the blow (nose, tail, both sides, both front corners)', !dir.length, few(dir));
+  check('K137: the panes go in the order of their distance from the blow, an end\'s own glass first (nose, tail, both sides, both front corners)', !dir.length, few(dir));
   const nose = (M, u, w) => { const c = car(C, M); knock(C, c, BIG, u, w); return C.panesOf(M)[c.pane.out.indexOf(1)].id; };
   const T = C.MODELS.find(m => m.id === 'titan'), B = G[2];
   check('TITAN: a blow at the nose the windscreen, at the tail the cab\'s rear window, at a side that door\'s window', !!T && [nose(T, 1, 0), nose(T, -1, 0), nose(T, 0, -1), nose(T, 0, 1)].join(' ') === 'W R DL DR');
