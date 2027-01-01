@@ -315,10 +315,10 @@
     float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSp );
     float pkHt = max( pkK1.g * 0.62, pkK2.g );
-    float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSn * 1.02 - 0.22, pkSn * 1.02 - 0.06, pkHt );
+    float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSp * 1.02 - 0.22, pkSp * 1.02 - 0.06, pkHt );
     float pkZ = mix( pkK1.r, pkK2.r, 0.35 + 0.4 * smoothstep( 0.3, 0.5, pkK2.g ) );
     vec3 pkBc = min( vColor, vec3( 0.66, 0.6, 0.55 ) ); float pkLu = dot( pkBc, vec3( 0.299, 0.587, 0.114 ) );
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSn ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSp ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
     #if NUM_DIR_LIGHTS > 0
       vec2 pkOd = pkO / max( pkOl, 1e-3 );
       if ( pkSn > 0.0 ) {
@@ -328,6 +328,21 @@
       float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
       pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }
     #endif
+    // the block field below the summit: rounded granite blocks over one another, the big ones standing out of the gravel first, where there is less of it; each with its lit and its far side, the gaps dark
+    float pkVr = smoothstep( 386.0, 414.0, vPkY ), pkBm = pkOn * ( 1.0 - pkSp ) * smoothstep( 0.5 - 0.22 * pkVr, 1.0 - 0.28 * pkVr, vCover.x + ( 0.5 - pkB ) * 1.3 ) * mix( 0.5, 0.88, pkVr );
+    if ( pkBm > 0.01 ) {
+      mat2 pkBr = mat2( 0.7, 0.3, -0.3, 0.7 ); vec2 pkBu = pkBr * vUv + 0.13; vec4 pkBt = texture2D( pkKamT, pkBu );
+      float pkKv = 0.95 - pkBm, pkBw = smoothstep( pkKv - 0.03, pkKv + 0.03, pkBt.g );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.12, 0.98, 0.88 ) * pkLu, 0.7 ) * pkBt.r * PKMEAN * 1.6 * mix( 0.4, 1.0, pkBt.b ) / max( vColor, vec3( 0.05 ) ), pkBw );
+      #if NUM_DIR_LIGHTS > 0
+        vec2 pkBo = pkBr * ( pkO / max( pkOl, 1e-3 ) ); float pkBs = texture2D( pkKamT, pkBu + pkBo * 0.009 ).g, pkKd = ( pkBt.g - pkBs ) * 4.0 * min( pkOl / max( pkL.y, 0.2 ), 1.6 );
+        diffuseColor.rgb *= 1.0 - ( 1.0 - pkBw ) * ( 0.14 * smoothstep( pkKv - 0.1, pkKv, pkBt.g ) + 0.4 * smoothstep( pkKv, pkKv + 0.1, pkBs ) );
+        #ifndef PK_NIZKA
+          pkKd = mix( pkKd, -0.6, smoothstep( 0.0, 0.14, texture2D( pkKamT, pkBu + pkBo * 0.03 ).g - pkBt.g - 0.33 * pkL.y / max( pkOl, 0.05 ) ) );
+        #endif
+        pkE = mix( pkE, pkKd, pkBw );
+      #endif
+    }
     // steep ground: the bedrock comes through, in slabs and ribs (the granite of the rocks, from the side; ragged edges, tundra and needles left on the ledges)
     vec3 skN = ( vec4( normalize( vPkN ), 0.0 ) * viewMatrix ).xyz;
     float skM = smoothstep( 0.84, 0.7, skN.y + ( pkB - 0.5 ) * 0.34 ) * ( 1.0 - pkSc ) * ( 1.0 - pkSn );
@@ -382,6 +397,26 @@
     x.putImageData(img, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 4 : 8;
     return (pkRTex = t);
+  }
+  let pkBTex = null;
+  function pkBlokTex() {   // (Pikes Peak, both roads) the block field below the summit, 13 m, tileable: rounded granite blocks 0.3-1.6 m across lying over one another; r each block's tone with its lichen, g the height (1 = 0.9 m), b how open to the sky (the gaps dark)
+    if (pkBTex) return pkBTex;
+    const S = PK_NIZ ? 256 : 512, u = S / 13, N = S * S, r = rng(7791), H = new Float32Array(N), A = new Float32Array(N).fill(0.62);
+    for (let k = 0; k < N; k++) H[k] = r() * 0.03;
+    for (const [n, r0, r1, z1] of [[900, 0.05, 0.12, 0.06], [420, 0.12, 0.24, 0.14], [170, 0.24, 0.44, 0.2], [44, 0.44, 0.86, 0.16]]) for (let q = 0; q < n; q++) {
+      const cx = r() * S, cy = r() * S, R = lerp(r0, r1, r() * r()), a = r() * TAU, ca = Math.cos(a), sa = Math.sin(a), ex = 0.62 + r() * 0.38, sq = r(), h = R * (0.62 + r() * 0.4), y = r() * z1, gx = (r() - 0.5) * 1.1, gy = (r() - 0.5) * 1.1, t = 0.52 + r() * 0.42, li = r() * 0.2, ug = Array.from({ length: 6 }, (_, k) => [Math.cos((k + r() * 0.8) / 6 * TAU), Math.sin((k + r() * 0.8) / 6 * TAU), 1 / (0.72 + r() * 0.28)]), w1 = r() * TAU, w2 = r() * TAU, e = Math.ceil(R * u * 1.15);
+      for (let j = -e; j <= e; j++) for (let i = -e; i <= e; i++) { const px = (i * ca + j * sa) / (R * u), py = (j * ca - i * sa) / (R * u * ex), c2 = px * px + py * py; if (c2 > 1.5) continue;
+        let m = 0; for (const [nx, ny, q] of ug) { const w = (px * nx + py * ny) * q; if (w > m) m = w; } const l = lerp(Math.sqrt(c2), m, 0.35 + sq * 0.55) * (1 + 0.05 * Math.sin(px * 4.1 + w1) + 0.05 * Math.sin(py * 4.7 + w2)); if (l >= 1) continue;
+        const k = (((Math.floor(cy) + j) % S + S) % S) * S + ((Math.floor(cx) + i) % S + S) % S, v = y + h * Math.sqrt(1 - l * l * l) * (1 + px * gx + py * gy) - (1 - ex) * 0.1;
+        if (v > H[k]) { H[k] = v; A[k] = t - li * (0.5 + 0.5 * Math.sin(px * 5.3 + w2) * Math.sin(py * 6.1 + w1)) + (r() - 0.5) * 0.07; } } }
+    const B = Float32Array.from(H), K = Math.round(0.2 * u), tm = new Float32Array(N);   // (the sky seen from a point: how far it lies below the mean height around it)
+    for (let it = 0; it < 2; it++) { for (let y = 0; y < S; y++) { let q = 0; for (let x = -K; x <= K; x++) q += B[y * S + (x + S) % S]; for (let x = 0; x < S; x++) { tm[y * S + x] = q / (2 * K + 1); q += B[y * S + (x + K + 1) % S] - B[y * S + (x - K + S) % S]; } }
+      for (let x = 0; x < S; x++) { let q = 0; for (let y = -K; y <= K; y++) q += tm[(y + S) % S * S + x]; for (let y = 0; y < S; y++) { B[y * S + x] = q / (2 * K + 1); q += tm[(y + K + 1) % S * S + x] - tm[(y - K + S) % S * S + x]; } } }
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data;
+    for (let k = 0; k < N; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k] / 0.9, 0, 1) * 255; d[o + 2] = clamp(1 - (B[k] - H[k]) / 0.22, 0, 1) * 255; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 4 : 8;
+    return (pkBTex = t);
   }
   let pkSTex = null;
   function pkSkalTex() {   // (Pikes Peak, both roads) weathered granite, tileable: r its tone (speckled crystals, dark joints), g its height (blocks between two sizes of joints, wider than tall: the sheeting), b soft blotches (lichen, stains)
@@ -521,11 +556,11 @@
     const t = pkTex(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), mean = pkGMean.toFixed(3);
     m.userData.tone = pkGMean;   // (its map holds numbers, not a picture: how much of the vertex colour is left on average, for the earth the wheels carry off, js/render.js mudSteps)
     const lit = PK_LEPO, niz = lit ? PK_NIZ : !!lo;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
-    m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.uSk = { value: pkSkalTex() }; sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; }
+    m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.uSk = { value: pkSkalTex() }; sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; sh.uniforms.pkKamT = { value: pkBlokTex() }; }
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (lit ? 'attribute vec2 cover;\nvarying vec2 vCover;\n' : '') + 'attribute float steep;\nvarying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (lit ? 'vCover = cover; ' : '') + 'vSteep = steep; vPkY = position.y;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPkN = transformedNormal;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvPkV = -mvPosition.xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? 'uniform float pkFill;\nuniform sampler2D pkRub;\nuniform sampler2D uSk;\nvarying vec2 vCover;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? (niz ? '#define PK_NIZKA\n' : '') + 'uniform float pkFill;\nuniform sampler2D pkRub;\nuniform sampler2D pkKamT;\nuniform sampler2D uSk;\nvarying vec2 vCover;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
         'float pkE = 0.0, pkSc = step( 1.5, vSteep ), pkSt = min( vSteep, 1.0 ), pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) * mix( 1.0, ' + mean + ', pkSc ) );   // pkW: snow',
         '#ifdef USE_MAP',
         '  vec4 pkT = texture2D( map, vUv );',
@@ -540,7 +575,7 @@
         '    vec3 pkL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 pkO = vec2( pkL.x, -pkL.z ); float pkOl = length( pkO );',
         '    pkE = ( pkT.g - texture2D( map, vUv + pkO / max( pkOl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( pkOl / max( pkL.y, 0.2 ), 2.5 ) * ( 1.0 - pkSt ) * ( 1.0 - pkSc ) * ( 1.0 - 0.85 * pkW );',
         '  #endif',
-        lit ? PKLEZI.replace('PKMEAN', mean) : '',
+        lit ? PKLEZI.replace(/PKMEAN/g, mean) : '',
         '#endif'].join('\n'))
         .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + pkE, 0.4, 1.7 );' + (!lit ? '' : '\n' + PKNEBO.replace('PKY', 'vPkY') +
           // (demo 24. 12., pkFill, the paved course only) the slopes turned from the low sun took the sky's light alone and came out near black: the light the sunlit ground and
@@ -557,7 +592,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround15' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround16' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -881,13 +916,34 @@
       if (k2(H)) { g.triO(U[0], U[1], U[2], t, inn); g.triO(U[0], U[2], U[3], t, inn); } else { g.triO(U[1], U[2], U[3], t, inn); g.triO(U[1], U[3], U[0], t, inn); }
       st.bloki++;
     }, k2 = (H) => H() < 0.5;
+    // (P18) a block lying clear of the strip where def.hills is measured (6.5 m beyond the barrier): weathered round, as the granite up there (americansouthwest.net: "rounded granite boulders"), a belly, a shoulder and a crown, its light running round it
+    const balvan = (x, z, r, c, H) => {
+      const g = PL.r.get(x, z), K = r > 0.5 ? 6 : 5, a = H() * TAU, ca = Math.cos(a), sa = Math.sin(a), ex = 0.62 + H() * 0.38, h = r * (0.62 + H() * 0.42), tx = (H() - 0.5) * 0.5, tz = (H() - 0.5) * 0.5, y = pkGround(x, z), sn = plKapa(x, y, z), inn = [x, y + h * 0.2, z], V = [];
+      const obroc = (w, k0, hh) => { const P = []; for (let k = 0; k < K; k++) { const e = (k + k0 + (H() - 0.5) * 0.6) / K * TAU, q = r * w * (0.86 + H() * 0.28), u = Math.cos(e) * q, v = Math.sin(e) * q * ex, dx = u * ca - v * sa, dz = u * sa + v * ca, gy = pkGround(x + dx, z + dz); P.push([x + dx, hh ? lerp(y, gy, 0.45) + h * hh * (0.88 + H() * 0.24) + (dx * tx + dz * tz) * hh : Math.min(y, gy) - 0.12, z + dz]); } return P; };
+      const nd = (p) => plN((p[0] - x) / r, (p[1] - y) / h * 0.85 + 0.1, (p[2] - z) / r), v = (0.8 + H() * 0.32) * (H() < 0.14 ? 0.8 : 1), d = plK(c, 0.6 * v), m = plK(c, 1.0 * v), e = plVrh(plK(c, 1.1 * v), sn, 0.8, 0, 0.5), t = plVrh(plK(c, 1.18 * v), sn, 1, 0, 0.5);
+      const tri = (A, B, C, a1, b1, c1) => { const f = plN((B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0])), o = f[0] * ((A[0] + B[0] + C[0]) / 3 - inn[0]) + f[1] * ((A[1] + B[1] + C[1]) / 3 - inn[1]) + f[2] * ((A[2] + B[2] + C[2]) / 3 - inn[2]) < 0 ? -0.55 : 0.55, n = (p) => { const q = nd(p); return plN(q[0] + f[0] * o, q[1] + f[1] * o, q[2] + f[2] * o); };
+        g.triON(A, B, C, n(A), n(B), n(C), inn, a1, b1, c1); };
+      V.push([obroc(0.96, 0, 0), d]); if (r > 0.34) V.push([obroc(1.04, 0.25, 0.42), m]); V.push([obroc(0.74, 0.5, 0.84), e]); const U = [x + (H() - 0.5) * r * 0.3, y + h, z + (H() - 0.5) * r * 0.3];
+      for (let q = 0; q + 1 < V.length; q++) { const [P, c1] = V[q], [Q, c2] = V[q + 1]; for (let k = 0; k < K; k++) { const j = (k + 1) % K; tri(P[k], P[j], Q[j], c1, c1, c2); tri(P[k], Q[j], Q[k], c1, c2, c2); } }
+      const [P, c1] = V[V.length - 1]; for (let k = 0; k < K; k++) tri(P[k], P[(k + 1) % K], U, c1, c1, t);
+      st.bloki++;
+    }, prosto = (nr, r) => nr.dd > 6.9 + r * 1.35;
     for (let s = T.startS + 3150; s < T.len - 8; s += 4.5) for (const side of [-1, 1]) {
       const i = T.idx(s), H = plH(T.px[i], T.pz[i], side > 0 ? 12011 : 12012), bar = side > 0 ? T.br[i] : T.bl[i], o = bar + 3.2 + Math.pow(H(), 1.25) * 27, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = pkGround(x, z), sl = pkSlope(x, z);
       const k = pkCover(x, z, y, 1 / Math.hypot(1, sl))[0] * sstep(1.0, 0.7, sl) * sstep(0.28, 0.5, PK.n4(x * 1.3 + 40, z * 1.3) * 0.7 + H() * 0.3); if (H() > k * 2.2 * nz) continue;
       const c0 = plK(H() < 0.5 ? [0.69, 0.56, 0.5] : [0.64, 0.57, 0.53], 1), n = 6 + Math.floor(H() * 9 * nz), R0 = 0.5 + (0.25 + H() * 0.75) * sstep(3, 12, o - bar); let any = 0, sred = 0;
       for (let q = 0; q < n; q++) { const a = H() * TAU, d = q ? R0 * (0.9 + Math.sqrt(q) * (0.6 + H() * 0.9)) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, r = q ? R0 * (0.32 + 0.5 * H() * H()) : R0, Hb = plH(X, Z, 12013);
-        const nr = pkNear(X, Z); if (nr.dd < 2.4 + r || excluded(X, Z) || plHrib(X, Z, 3) || Math.min(...pkGCol(X, Z)) > 0.66) continue; blok(X, Z, r, c0, Hb); any = 1; if (!q) sred = 1; }
+        const nr = pkNear(X, Z); if (nr.dd < 2.4 + r || excluded(X, Z) || plHrib(X, Z, 3) || Math.min(...pkGCol(X, Z)) > 0.66) continue; (prosto(nr, r) ? balvan : blok)(X, Z, r, c0, Hb); any = 1; if (!q) sred = 1; }
       if (sred) plSenca(x, z, R0 * 2.1, 40);   // (the shade belongs to the big middle block: none where it was left out)
+      if (any) st.polja++;
+    }
+    // (P18) the block field itself: from about 385 m of height (4200 m above the sea) up, where the satellite's land cover (ESA WorldCover) has bare ground to both sides, the blocks lie in broad patches, large and small together
+    for (let s = T.startS + 5000; s < T.len - 6; s += 4) for (const side of [-1, 1]) {
+      const i = T.idx(s), H = plH(T.px[i], T.pz[i], side > 0 ? 12021 : 12022), o = (side > 0 ? T.br[i] : T.bl[i]) + 8 + Math.pow(H(), 1.15) * 26, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, y = pkGround(x, z), sl = pkSlope(x, z);
+      if (H() > pkCover(x, z, y, 1 / Math.hypot(1, sl))[0] * sstep(1.05, 0.75, sl) * sstep(386, 412, y) * sstep(0.3, 0.52, PK.n4(x * 0.8 + 11, z * 0.8) * 0.75 + H() * 0.25) * 1.5 * nz) continue;
+      const c0 = H() < 0.45 ? [0.67, 0.575, 0.525] : [0.63, 0.575, 0.545], n = 6 + Math.floor(H() * 7 * nz), R0 = 0.5 + H() * H() * 0.85; let any = 0;
+      for (let q = 0; q < n; q++) { const a = H() * TAU, d = q ? R0 * (0.95 + Math.sqrt(q) * (0.55 + H() * 0.8)) : 0, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, r = q ? R0 * (0.26 + 0.62 * H() * H()) : R0, Hb = plH(X, Z, 12023), nr = pkNear(X, Z);
+        if (!prosto(nr, r) || excluded(X, Z) || plHrib(X, Z, 3) || Math.min(...pkGCol(X, Z)) > 0.66) continue; balvan(X, Z, r, c0, Hb); any = 1; if (!q) plSenca(x, z, R0 * 2.1, 40); }
       if (any) st.polja++;
     }
     return st;
