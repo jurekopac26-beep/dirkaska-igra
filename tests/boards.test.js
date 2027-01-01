@@ -2,7 +2,9 @@
 // nor a rally) the boards counting down to its heavy braking zones, 300, 200 and 100 m before the corner (Monaco's own 150, 100, 50; a
 // circuit without a straight that long 150, 100, 50), on the outside of the approach, beside the road and clear of its barriers (or over
 // them where the verge is too narrow), not in the mouth of the pit lane or a side road, not at the start line; none on the open roads, the
-// rally stages and the test tracks.
+// rally stages, the test tracks and the rings of everyday streets (def.ringTf: Zürich, London, Hakone, Hiva; user, 1 Jan 2027: boards on
+// circuits alone). Every track of the game is named below, with its number of boards or without (1b); Monaco has them in its closed race,
+// none in the race in the traffic (1c).
 // 3. a board on the verge falls over when a car hits it (physics level: Core only; World puts them in its props, browser/boards.test.mjs):
 // Spa's 200 m board before La Source as World makes it (Core 'bboard', every board on the verge of the circuit set into the race), a car
 // driven into it over the grass from 180 km/h (~160 at the blow): the board wakes, tips over and comes to rest lying in the grass a few metres on, off the asphalt;
@@ -22,8 +24,8 @@ const { DT, seeded } = require('./lib/sim.js');
 const C = loadCore();
 let bad = 0, n = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
-const K = C.CSK, circuit = (d) => !d.open && !d.test && !d.rally && !d.descent && d.brakeBoards !== false;   // (def.brakeBoards false: a circuit without boards, Envalira's ice between snow banks)
-const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'hiva', 'kagerod', 'kildare', 'lombok', 'monaco', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
+const K = C.CSK, circuit = (d) => !d.open && !d.test && !d.rally && !d.descent && d.brakeBoards !== false && (!d.ringTf || !!d.brakeBoards);   // (def.ringTf: a ring of everyday streets, none but Monaco's own; def.brakeBoards false: a circuit without boards, Envalira's ice between snow banks)
+const LOOSE = new Set(['aguascalientes', 'batangas', 'bathurst', 'bikernieki', 'buriram', 'kagerod', 'kildare', 'lombok', 'monaco', 'nring', 'pembrey', 'quezaltepeque', 'rbring', 'riohondo', 'sakhir', 'sepang', 'silkeborg', 'sosnova', 'spa', 'tuzla', 'zandvoort']);
 // (the asphalt's edge, or the kerb's on that side: def.kerbs lie each on its own side, Zandvoort; as Core's _bbAt)
 const edgeAt = (T, i, side) => T.wAt(i) + ((T.curb0 || T.curb)[i] || (T.kerbLR && T.kerbLR[side > 0 ? 1 : 0][i]) ? T.curbW : 0), barAt = (T, i, side) => side > 0 ? T.br[i] : T.bl[i];
 const inside = (T, b) => Math.sign(b.lat) === b.side && Math.abs(b.lat) - b.pw / 2 >= edgeAt(T, b.i, b.side) + (b.pw === 2 ? 0.5 : 0.24) && Math.abs(b.lat) + b.pw / 2 <= barAt(T, b.i, b.side) - 0.2;
@@ -33,6 +35,30 @@ const kmh = (v) => Math.round(v * 3.6);
 {
   const has = C.TRACKS.filter(d => !circuit(d)).map(d => [d.id, new C.Track(d).brakeBoards().length]).filter(e => e[1]);
   check('none on the open roads, the rally stages and the test tracks', !has.length, has.map(e => e.join(': ')).join(', ') || C.TRACKS.filter(d => !circuit(d)).length + ' tracks without');
+}
+
+// 1b. every track by name: the circuits with their number of boards, all the others without. A new track goes on one of the two lists
+const TABLE = { monaco: 12, nring: 24, spa: 24, rbring: 12, bathurst: 12, montreal: 12, livorno: 9, silkeborg: 3, kagerod: 3, sosnova: 3, pembrey: 6, kildare: 3, bikernieki: 9, zandvoort: 6, tuzla: 18, sepang: 12,
+  lombok: 6, buriram: 12, sakhir: 12, lusail: 12, riohondo: 12, batangas: 3, quezaltepeque: 3, aguascalientes: 3 };
+const BREZ = `jezero toskana pikes ouninpohja vrsic suzuka pikesg caracoles katu chapman tianmen rastro rio balea hafit kudowa izoard sacalobra kotor london dades
+  santoantao gudauri ngorongoro medeu ella llogara portomoniz seoul zurich hakone killar luanda ujarras ghoufi cusco mombasa isalo portobelo eljem isuna
+  hiva mapileng koli kanaba sogeri tapini canaries savusavu koror vaoala krasnahorka trebevic chamarel tatev envalira sipka`.split(/\s+/);
+{
+  const num = Object.fromEntries(C.TRACKS.map(d => [d.id, new C.Track(d).brakeBoards().reduce((a, z) => a + z.boards.length, 0)]));
+  const off = Object.keys(TABLE).filter(id => num[id] !== TABLE[id]), on = BREZ.filter(id => num[id] !== 0), two = BREZ.filter(id => TABLE[id]), lost = C.TRACKS.map(d => d.id).filter(id => !TABLE[id] && !BREZ.includes(id));
+  check(`braking boards on the ${Object.keys(TABLE).length} circuits, each its number of them`, !off.length, off.map(id => `${id}: ${num[id]}, not ${TABLE[id]}`).join(', ') || Object.entries(TABLE).map(e => e.join(' ')).join(', '));
+  check(`no braking boards on the ${BREZ.length} other tracks`, !on.length, on.map(id => `${id}: ${num[id]}`).join(', ') || BREZ.join(', '));
+  check('every track of the game on one of the two lists', !lost.length && !two.length, lost.concat(two).join(', ') || `${C.TRACKS.length} tracks`);
+}
+
+// 1c. Monaco: the boards knockable in the closed race, none to hit in the race in the traffic (Race.noBoards, by which Render hides their mesh too), a cone by the road in both
+{
+  const d = C.TRACKS.find(t => t.id === 'monaco'), T = new C.Track(d), B = T.brakeBoards().flatMap(z => z.boards).filter(b => !b.kind);
+  const list = B.map(b => ({ kind: b.pw === 2 ? 'bboard' : 'bboards', x: b.x, z: b.z, y: b.y + 0.8, yaw: -b.hd, i: b.i })), c = B[0]; list.push({ kind: 'cone', x: c.x + T.tx[c.i] * 6, z: c.z + T.tz[c.i] * 6, yaw: 0, i: c.i });
+  const race = (traffic) => { const r0 = Math.random; Math.random = seeded(7); try { const R = new C.Race(T, { numAI: 2, laps: 1, seed: 7, traffic }); R.setProps(list); return R; } finally { Math.random = r0; } };
+  const a = race(false), b = race(true), nb = (R) => R.props.filter(p => /^bboard/.test(p.kind)).length, nc = (R) => R.props.filter(p => p.kind === 'cone').length;
+  check('Monaco: its boards stand in the closed race, none in the race in the traffic (the cone in both)', B.length > 0 && !a.tf && !a.noBoards && nb(a) === B.length && nc(a) === 1 && !!b.tf && b.noBoards && nb(b) === 0 && nc(b) === 1,
+    `closed ${nb(a)} of ${B.length}, in the traffic ${nb(b)}`);
 }
 
 // 2. every circuit
@@ -46,9 +72,8 @@ for (const def of C.TRACKS.filter(circuit)) {
     Z.map(z => `${Math.round(z.d0)} m (${z.dir > 0 ? 'R' : 'L'}, ${kmh(z.v0)} > ${kmh(z.v1)} km/h)`).join(', '));
   if (!own) {
     // (the circuits with no straight of 290 m before a heavy braking zone: Toskana, and since 11 Nov 2026 Sosnová and Kildare (N1, N2), their own
-    // lengths and turns give them 150 / 100 / 50 by the rule above, no board of their own is set; Hiva too, 17 Nov 2026: its streets round the
-    // town's walls have no straight that long)
-    check(`${id}: 300 / 200 / 100 m wherever a straight allows it (150 / 100 / 50 only on a circuit with none)`, D[0] === 300 || ['toskana', 'sosnova', 'kildare', 'hiva'].includes(id), D.join(' / '));
+    // lengths and turns give them 150 / 100 / 50 by the rule above, no board of their own is set)
+    check(`${id}: 300 / 200 / 100 m wherever a straight allows it (150 / 100 / 50 only on a circuit with none)`, D[0] === 300 || ['toskana', 'sosnova', 'kildare'].includes(id), D.join(' / '));
     // a heavy braking zone of the AI's profile: from the straight (60 m/s or more) down by 25 m/s or more to under 60 % within 150 m past the entry
     const heavy = Z.filter(z => { const b0 = z.boards[0]; let hi = 0, lo = 1e9; for (let d = 0; d <= z.boards[0].d - 10; d += T.ds) hi = Math.max(hi, v[T.idx(b0.s + d)]); for (let d = 0; d <= 150; d += T.ds) lo = Math.min(lo, v[T.idx(z.s + d)]);
       return hi >= 60 && hi - lo >= 25 && lo <= 0.6 * hi; });

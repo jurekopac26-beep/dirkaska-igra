@@ -36,7 +36,7 @@ try {
     for (let i = 0; i < 4 && window.__garageEmbed.shown; i++) window.__garageEmbed.back(); return r; });
   await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: 60000 });
   const c1 = await get('tdgp-career'), p1 = await get('tdgp-prosto');
-  T.check('2. every car the player\'s, no coins, nothing to rent', g.car === 'ris' && g.own && g.all && g.coins === 'hidden' && g.go === 'go' && !g.rent, S(g));
+  T.check('2. every car the player\'s, no coins, nothing to rent', g.car === 'ris' && g.own && g.all && g.coins === 'hidden' && g.go === 'dirkaj' && !g.rent, S(g));
   T.check('2. a dear part, the service and the paint: free, no price in the part\'s menu', S(g.turbo) === '[3,3]' && g.lv > 0 && g.engine === 1 && g.color === 4 && g.money === 0 && !/\d 🪙/.test(g.pred), S(g));
   T.check('2. the career untouched', S(c1) === S(c0), S([c0, c1]));
   T.check('2. all of it in the free set', p1.garage.cars.ris.deli.turbo === 16 && p1.garage.cars.ris.color === 4 && p1.upg.ris.motor === g.lv, S(p1.garage.cars.ris));

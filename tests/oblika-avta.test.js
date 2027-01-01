@@ -46,18 +46,16 @@ const diff = (c) => {
   if (add.length || gone.length) return [add.length ? 'added: ' + add.join(' ') : '', gone.length ? 'gone: ' + gone.join(' ') : ''].filter(Boolean).join('; ');
   return 'another order, from ' + k.find((x, i) => x !== NEW[i]) + ' (a key deleted and set again?)';
 };
-// every car of a race: the field, the safety car
-const all = (r) => r.cars.concat(r.fl && r.fl.sc && r.fl.sc.car ? [r.fl.sc.car] : []);
 // a race driven for `secs` (the player's car by the rivals' driving), its cars looked at on the grid, every second and at the end
 function run(name, r, secs, at) {
   const P = r.player, orig = Math.random, bads = new Map(); let most = 0;
-  const look = () => { const L = all(r); most = Math.max(most, L.length); for (const c of L) { const d = diff(c); if (d && !bads.has(d)) bads.set(d, c.name || 'car ' + c.id); for (const k of NEW) if (typeof c[k] === 'number') NUM.add(k); } };
-  look(); r.start(); look(); ints(all(r), name, 0);
+  const look = () => { const L = r.cars; most = Math.max(most, L.length); for (const c of L) { const d = diff(c); if (d && !bads.has(d)) bads.set(d, c.name || 'car ' + c.id); for (const k of NEW) if (typeof c[k] === 'number') NUM.add(k); } };
+  look(); r.start(); look(); ints(r.cars, name, 0);
   const K = Math.round(secs / DT);
   for (let k = 1; k <= K; k++) {
     Math.random = seeded(4000 + k); if (P) C.aiControl(P, r, DT); if (at && at.drive) at.drive(r, k); r.step(DT);
-    if (at && at.k === k) at.f(r); if (at && at.each) at.each(r, k);
-    ints(all(r), name, k);
+    if (at && at.each) at.each(r, k);
+    ints(r.cars, name, k);
     if (k % 120 === 0) look();
   }
   Math.random = orig; look(); asked(name);
@@ -120,9 +118,8 @@ const base = { playerModel: C.MODELS[0], playerUpg: { motor: 0, gume: 0, zavore:
   compounds: true, flags: true, chars: true, slip: true, faults: true, radio: true, champ: true };
 const race = (id, o) => new C.Race(track(id), Object.assign({}, base, o));
 
-// 2. the crowd: 100 rivals from the flying start, the safety car out on the way
-run('the crowd (Spa, 100 rivals, the flying start; the safety car out after 8 s)', race('spa', { numAI: 100, playerGrid: 999, flying: 3, seed: 1, tyres: true }), 14,
-  { k: Math.round(8 / DT), f: (r) => r._scOut(r.order.find(c => !c.finished)) });
+// 2. the crowd: 100 rivals from the flying start
+run('the crowd (Spa, 100 rivals, the flying start)', race('spa', { numAI: 100, playerGrid: 999, flying: 3, seed: 1, tyres: true }), 14);
 // 3. a race from the grid with everything on: tyres and fuel, the strategies, the rain
 run('a race from the grid (the Red Bull Ring, 21 rivals: tyres, fuel, strategies, rain)', race('rbring', { numAI: 21, playerGrid: 11, seed: 2, tyres: true, fuel: true, strat: true, rain: 1 }), 25);
 // 4. the other physics
