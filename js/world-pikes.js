@@ -610,14 +610,22 @@
     const tuft = (cx, cy, r, s, n) => { for (let k = 0; k < n; k++) { const a = H() * TAU, l = r * (0.6 + H() * 0.45), v = s * (0.72 + 0.2 * Math.sin(a) + H() * 0.2); ln(cx, cy, cx + Math.cos(a) * l, cy + Math.sin(a) * l * 0.92, 1.5, 0.7, v * 0.62, v); } };
     cell(2, () => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ln(0.5, 0.45, 0.5 + Math.cos(a) * 0.3, 0.45 + Math.sin(a) * 0.3, 2.2, 1, 0.4, 0.45); }   // pine: a cluster of needle stars
       for (let k = 0; k < 34; k++) { const r = 0.37 * Math.sqrt((34 - k) / 34), a = k * 2.39996; tuft(0.5 + Math.cos(a) * r, 0.49 + Math.sin(a) * r, 0.105, 0.62 + 0.3 * k / 34 + Math.sin(a) * r * 0.4, 30); } });
-    const leaf = (x, y, r, s) => { const a = H() * TAU, e = 0.25 + H() * 0.5; ln(x - Math.cos(a) * r * e, y - Math.sin(a) * r * e, x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, r * S * 0.75, r * S * 0.55, s, s * 1.08); };
+    const leaf = (x, y, r, s, J = H) => { const a = J() * TAU, e = 0.25 + J() * 0.5; ln(x - Math.cos(a) * r * e, y - Math.sin(a) * r * e, x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, r * S * 0.75, r * S * 0.55, s, s * 1.08); };
     cell(3, () => { for (let k = 0; k < 11; k++) { const a = H() * TAU, r = 0.36 + H() * 0.08; ln(0.5, 0.4, 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 1.8, 0.7, 0.6, 0.7); }   // aspen: small round leaves with gaps
       for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
-    cell(4, () => { for (let k = 0; k < 26; k++) { const a = 0.25 + H() * 2.64, r = 0.4 + H() * 0.4; ln(0.5 + (H() - 0.5) * 0.2, 0, 0.5 + Math.cos(a) * r * 0.55, Math.sin(a) * r, 1.9, 0.8, 0.42, 0.6); }   // a shrub from the side
-      for (let k = 0; k < 620; k++) { const a = H() * Math.PI, r = Math.sqrt(H()) * (0.86 + 0.1 * Math.sin(a * 11)), y = 0.02 + Math.sin(a) * r * 0.86; leaf(0.5 + Math.cos(a) * r * 0.45, y, 0.013 + H() * 0.008, 0.38 + 0.2 * k / 620 + 0.32 * y + H() * 0.2); } });
-    cell(5, () => { for (let k = 0; k < 248; k++) H(); const G = rng(77905);   // grass (P18: 190 blades half as wide, standing close over a broad foot, their tips parting into single hairs; the 62 broad ones of krog 17 closed into one pointed lobe, three of them into a maple leaf; its own draws, cells 6 and 7 keep theirs)
-      for (let k = 0; k < 190; k++) { const u = G() - 0.5, x = 0.5 + u * 0.5, d = u * 0.5 + (G() - 0.5) * 0.44, l = (0.3 + 0.67 * Math.pow(G(), 0.8)) * (1 - 1.3 * u * u), s = 0.6 + G() * 0.4, mx = x + d * 0.16, my = l * 0.6; ln(x, 0, mx, my, 1.15, 0.85, s * 0.62, s * 0.88); ln(mx, my, mx + d * 0.3, l * (1 - 0.14 * Math.abs(d)), 0.85, 0.25, s * 0.88, s); } });
-    cell(6, () => { for (let k = 0; k < 520; k++) { const a = H() * TAU, r = Math.sqrt(H()) * (0.42 + 0.05 * Math.sin(a * 6)); leaf(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.012 + H() * 0.01, 0.5 + 0.3 * k / 520 + H() * 0.22); } });   // a low mat from above
+    // P18: cells 4 (a shrub) and 5 (grass) in two halves: below, the plant from the side; above, a patch of it from above. One fan of leaves or blades a card closed into a pointed lobe and three cards into a maple leaf. Their own draws: cells 6 and 7 keep theirs
+    // P18: a shrub and a clump of bunchgrass, each drawn twice in its cell: the lower half from the side (it stands on the cell's edge), the upper half from above. Closed in the middle and ragged only along
+    // the rim: at 20 to 30 pixels on the screen, leaves and blades drawn apart join into one big lobed leaf
+    cell(4, () => { for (let k = 0; k < 3798; k++) H(); const G = rng(77904), gr = (x, y, rx, ry, s, m, up) => { const f = G() * TAU, n = 3 + Math.floor(G() * 3); for (let k = 0; k < m; k++) { const a = up ? G() * Math.PI : G() * TAU, q = Math.sqrt(G()) * (0.9 + 0.12 * Math.sin(a * n + f) + G() * 0.16), dx = Math.cos(a) * rx * q, dy = Math.sin(a) * ry * q; leaf(x + dx, Math.max(0.012, y + dy), 0.009 + G() * 0.008, s * (0.6 + 0.2 * k / m + 0.24 * dy / ry + G() * 0.28), G); } };
+      for (let k = 0; k < 18; k++) { const x = 0.5 + (G() - 0.5) * 0.5, a = 0.5 + G() * 2.1, l = 0.1 + G() * 0.16; ln(x, 0, x + Math.cos(a) * l, Math.sin(a) * l, 1.8, 0.8, 0.3, 0.5); }
+      for (const [x, w, h, s] of [[0.25, 0.19, 0.27, 0.8], [0.76, 0.19, 0.31, 0.86], [0.5, 0.25, 0.43, 0.96], [0.37, 0.15, 0.2, 0.82], [0.66, 0.14, 0.17, 0.78]]) gr(x, 0.02, w, h, s, 560, 1);
+      for (const [x, y, r, s] of [[0.27, 0.74, 0.16, 0.76], [0.73, 0.73, 0.17, 0.84], [0.5, 0.82, 0.16, 0.9], [0.5, 0.68, 0.15, 0.72], [0.4, 0.77, 0.14, 0.98], [0.62, 0.79, 0.12, 1]]) gr(x, y, r, r * 0.78, s, 420, 0); });
+    cell(5, () => { for (let k = 0; k < 248; k++) H(); const G = rng(77905), bl = (x, y, a, l, s, w) => { const b = a + (G() - 0.5) * 0.6, mx = x + Math.cos(a) * l * 0.6, my = y + Math.sin(a) * l * 0.6; ln(x, y, mx, my, w, w * 0.9, s * 0.5, s * 0.84); ln(mx, my, mx + Math.cos(b) * l * 0.4, my + Math.sin(b) * l * 0.4, w * 0.9, 0.4, s * 0.84, s); };
+      for (const [x, g, s] of [[0.2, 0.62, 0.78], [0.8, 0.7, 0.84], [0.36, 0.86, 0.92], [0.64, 0.78, 0.8], [0.5, 1, 1]]) for (let k = 0; k < 74; k++) { const t = G() + G() - 1; bl(x + t * 0.085, 0, Math.PI / 2 - t * 0.62 - (G() - 0.5) * 0.3, 0.44 * g * (1 - 0.3 * Math.abs(t)) * (0.62 + G() * 0.38), s * (0.74 + G() * 0.34), 1.9); }
+      for (const [x, y, g, s] of [[0.27, 0.74, 0.15, 0.78], [0.73, 0.73, 0.16, 0.86], [0.5, 0.83, 0.14, 0.92], [0.5, 0.69, 0.15, 0.8], [0.42, 0.77, 0.13, 1], [0.62, 0.79, 0.11, 0.96]]) for (let k = 0; k < 92; k++) { const b = G() * TAU, l = g * (0.55 + G() * 0.5); bl(x + Math.cos(b) * 0.015, y + Math.sin(b) * 0.015, b, l * (1 - 0.2 * Math.abs(Math.sin(b))), s * (0.74 + G() * 0.34), 1.9); } });
+    cell(6, () => { for (let k = 0; k < 3120; k++) H(); const G = rng(77906), lb = [];   // a low mat from above (P18: nine cushions of tiny leaves, each its own size and shade, bare gaps between them; the 520 big leaves in a six-lobed ring read as one clover)
+      for (let k = 0; k < 9; k++) { const a = k * 2.39996 + G() * 0.9, r = 0.33 * Math.sqrt((k + 0.2) / 9); lb.push([0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.065 + G() * 0.075, 0.6 + G() * 0.26]); }
+      for (let k = 0; k < 1500; k++) { const q = lb[Math.floor(G() * 9)], a = G() * TAU, r = q[2] * Math.sqrt(G()) * (0.85 + 0.35 * G()); leaf(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, 0.006 + G() * 0.006, q[3] * (0.78 + 0.25 * (1 - r / q[2]) + G() * 0.3), G); } });
     cell(7, () => { const br = (x, y, a, l, w) => { if (l < 0.03) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; ln(x, y, X, Y, w, w * 0.65, 0.55, 0.85); br(X, Y, a + 0.25 + H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); br(X, Y, a - 0.25 - H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); }; for (let k = 0; k < 5; k++) br(0.5, 0, 0.7 + k * 0.43, 0.22 + H() * 0.08, 2.6); });
     // the mip levels: averaged, each cell keeping the share of pixels past the cut (else the crowns thin out with distance); the colour goes on under the clear pixels
     const mips = []; let w = W, h = HH, l = L, a = A; const cov = new Array(8).fill(0);
@@ -641,9 +649,14 @@
     return (plDx = t);
   }
   function plMat() {   // leaves let light through: the side away from the sun is only a little darker
-    const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: plTex(), alphaTest: 0.45, side: THREE.DoubleSide }), niz = PK_NIZ;
-    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); if (niz) s.fragmentShader = pkZamenjaj(s.fragmentShader, [PK_SENCA]); };
-    m.customProgramCacheKey = () => niz ? 'pkListjen' : 'pkListje'; return m;
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: plTex(), alphaTest: 0.45, side: THREE.DoubleSide }), niz = PK_NIZ, red = PK_REDKO;
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'mix( vLightFront, vLightBack, 0.22 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'mix( vIndirectFront, vIndirectBack, 0.3 )'); if (niz) s.fragmentShader = pkZamenjaj(s.fragmentShader, [PK_SENCA]);
+      // P18: the greens muted towards their own brightness, by the atlas cell (the satellite's tree class along this road is 75/73/62, a grey olive; the crowns were 0.59 : 1 : 0.73). Here and not in the vertex colours: tools/pikes-hribi.mjs tells leaves and grass from things by those. Old snow stays white
+      s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+        { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
+          vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( 0.98, 1.03, 0.82, 0.4 ) : pkC < 5.5 ? vec4( 1.09, 1.0, 0.72, 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
+          vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) ); }`); };
+    m.customProgramCacheKey = () => (red ? 'pkListjeR' : 'pkListje2') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   function plNizko(T, hp) {
@@ -731,7 +744,7 @@
   API.sync.push(() => { const M = World.perfMesta; if (M && !M.BY.pikes) M.BY.pikes = M.BY.pikesg = (w, track, opts, scene) => { const redi = pkRedi(w), r = M.mark(w, track, opts, scene, 1200); r.redi = redi; return r; }; });
   // one card: o the middle of its lower edge, ax half its width, ay its height; n0..n3 / c0..c3 at lower left, lower right, upper right, upper left
   function plQ(b, cl, o, ax, ay, n0, n1, n2, n3, c0, c1, c2, c3, fl) {
-    const P = b.P, N = b.N, C = b.C, U = b.U, u0 = (cl % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cl >> 2) / 2 + 0.003, v1 = v0 + 0.492, ua = fl ? u1 : u0, ub = fl ? u0 : u1;
+    const P = b.P, N = b.N, C = b.C, U = b.U, hf = cl % 1, u0 = (Math.floor(cl) % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cl >> 2) / 2 + (hf > 0.5 ? 0.256 : 0.003), v1 = v0 + (hf ? 0.239 : 0.492), ua = fl ? u1 : u0, ub = fl ? u0 : u1;
     const p0 = [o[0] - ax[0], o[1] - ax[1], o[2] - ax[2]], p1 = [o[0] + ax[0], o[1] + ax[1], o[2] + ax[2]], p2 = [p1[0] + ay[0], p1[1] + ay[1], p1[2] + ay[2]], p3 = [p0[0] + ay[0], p0[1] + ay[1], p0[2] + ay[2]];
     for (const [p, n, c, u, v] of [[p0, n0, c0, ua, v0], [p1, n1, c1, ub, v0], [p2, n2, c2, ub, v1], [p0, n0, c0, ua, v0], [p2, n2, c2, ub, v1], [p3, n3, c3, ua, v1]]) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); }
   }
@@ -747,7 +760,7 @@
       const f = (i + (far ? 0.25 : 0)) / nW, yb = y + h * (lo + (0.95 - lo) * Math.pow(f, 0.9)), l0 = rr * (Math.pow(1 - f, 0.78) * 1.12 + 0.07), k = i > nW - 3 && !far ? m - 1 : m, w0 = H() * TAU;
       for (let q = 0; q < k; q++) {
         const a = w0 + (q + (H() - 0.5) * 0.6) / k * TAU, ca = Math.cos(a), sa = Math.sin(a), l = l0 * (0.82 + H() * 0.36), dr = 0.3 + 0.38 * (1 - f) + (H() - 0.5) * 0.3, cd = Math.cos(dr) * l, sd = Math.sin(dr) * l, w = l * (ml ? 0.34 : far ? 0.62 : 0.5) + (ml ? 0.03 : 0.12), rl = (H() - 0.5) * 0.9, e = 0.85 + H() * 0.32;
-        const cb = plK(col, 0.62 * e), ct = snw(plK(col, 1.75 * e), 0.9), nb0 = [ca * 0.8, 0.6, sa * 0.8], nt = [ca * 0.53, 0.85, sa * 0.53];
+        const cb = plK(col, (ml ? 0.85 : 0.62) * e), ct = snw(plK(col, (ml ? 1.4 : 1.75) * e), 0.9), nb0 = [ca * 0.8, 0.6, sa * 0.8], nt = [ca * 0.53, 0.85, sa * 0.53];
         plQ(b, 0, [x, yb + l * 0.16 + (H() - 0.5) * h * 0.03, z], [-sa * w, rl * w * 0.6, ca * w], [ca * cd, -sd, sa * cd], nb0, nb0, nt, nt, cb, cb, ct, ct, H() < 0.5);
       }
     }
@@ -772,10 +785,17 @@
       plBall(b, cl, x + Math.cos(a) * o, y + rv * (-0.62 + 1.2 * f + (H() - 0.5) * 0.2), z + Math.sin(a) * o, rh * 0.74 * g, rv * (1.05 / m + 0.14) * g, sz * (0.74 + H() * 0.2) * (0.6 + 0.4 * g), plK(col, 0.8 + 0.28 * f + H() * 0.12), q, H, sn);
     }
   }
-  function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {   // cards standing in a tuft (grass, a shrub), leaning out so that they show from above too
-    const a0 = H() * TAU, tr = cl === 5; if (tr) col = plSlama(col);
-    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * (tr ? Math.PI : TAU), ca = Math.cos(a), sa = Math.sin(a), l = tr ? lean * (H() - 0.5) * 0.9 : lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, (tr ? 0.95 : 0.7) * e), ct = plK(col, (tr ? 1.35 : 1.5) * e), o = tr ? 0 : w * 0.16;   // (P18: grass: the cards cross at the foot, barely leaning: leaning out all round they read from above as the lobes of one big leaf)
-      plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
+  // (P18) a tuft of grass (cl 5) or a low shrub (cl 4): a dark patch of it lying in the slope and, behind one another, cards standing on it. The camera rides behind the car and looks along the road, so the cards
+  // face it, give or take, and lean away from it: crossed at random they were seen from above, each on its own, as the arms of a star
+  function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {
+    const gr = cl === 5, a0 = H() * TAU, g0 = pkGround(x, z), d = w * 0.7, gx = clamp((pkGround(x + d, z) - g0) / d, -1, 1), gz = clamp((pkGround(x, z + d) - g0) / d, -1, 1), U = plN(-gx, 1, -gz), ri = PKN.i, aT = ri >= 0 ? Math.atan2(T.tz[ri], T.tx[ri]) : a0, vx = Math.cos(aT), vz = Math.sin(aT); if (gr) col = plSlama(col);
+    for (let i = 0; i < n; i++) { const r0 = H(), r1 = H(), r2 = H(), r3 = H(), e = 0.88 + H() * 0.26, fl = H() < 0.5;
+      if (!i) { const a = a0 + r0, f = gr ? 0.1 : 0.2, s = w * (gr ? 0.95 : 0.9) * (0.88 + r3 * 0.24), q = s * 0.8, ca = Math.cos(a), sa = Math.sin(a), t = (r1 - 0.5) * 0.3 * lean, c = plK(col, (gr ? 0.74 : 0.66) * e);
+        const E1 = [ca * s, (gx * ca + gz * sa + t) * s, sa * s], E2 = [-sa * q, (-gx * sa + gz * ca + (r2 - 0.5) * 0.3 * lean) * q, ca * q], nr = (k, m) => plN(U[0] + (k * ca - m * sa) * 0.45, U[1], U[2] + (k * sa + m * ca) * 0.45);
+        plQ(b, cl + 0.75, [x - E2[0], y + h * f - E2[1], z - E2[2]], E1, [2 * E2[0], 2 * E2[1], 2 * E2[2]], nr(-1, -1), nr(1, -1), nr(1, 1), nr(-1, 1), c, c, c, c, fl); continue; }
+      const j = i - 1, s0 = a0 > Math.PI ? 1 : -1, a = aT + (j < 2 ? (r0 - 0.5) * (0.5 + 0.5 * j) : (j & 1 ? 1 : -1) * s0 * (0.75 + r0 * 0.4)), ca = Math.cos(a), sa = Math.sin(a), l = 0.3 + (r1 - 0.5) * 0.5 * lean, k = j === 0 ? 1 : j === 1 ? 0.7 : 0.88, hh = h * (0.84 + r2 * 0.32) * k, ww = w * (0.86 + r3 * 0.28) * (j === 1 ? 0.8 : 1), sl = (gz * ca - gx * sa) * ww;
+      const o = (j === 0 ? 0.1 : 0.32) * (r3 - 0.5) * 2 * w, v = (j === 0 ? 0.14 : j === 1 ? -0.34 : 0) * w, X = x + vx * v - vz * o, Z = z + vz * v + vx * o, Y = y + gx * (X - x) + gz * (Z - z) - h * 0.06, cb = plK(col, (j === 1 ? 0.68 : 0.58) * e), ct = plK(col, (gr ? 1.42 : 1.3) * e), nr = (k, t) => plN(U[0] * 0.8 - sa * k * 0.6, t, U[2] * 0.8 + ca * k * 0.6);
+      plQ(b, cl + 0.25, [X, Y, Z], [-sa * ww, sl, ca * ww], [ca * l * hh, hh, sa * l * hh], nr(-1, 0.7), nr(1, 0.7), nr(0.6, 1), nr(-0.6, 1), cb, cb, ct, ct, fl); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
   const plStara = (cx, cy, cz, rm, col, draw) => {   // an old boulder kept to the last corner of its shape (a bank's limit was measured on it), but in granite and with worn, shaded edges
@@ -1021,9 +1041,13 @@
       const ab = ba + 2 + A(), br = [m[0] + Math.cos(ab) * h * 0.4, m[1] + h * 0.2, m[2] + Math.sin(ab) * h * 0.4];   // a side limb (bare on the snags)
       spike(g, [m[0], m[1] - h * 0.06, m[2]], rb * 0.35, br, a0, bk, sh(bk, 1.1));
       if (dead) return;
-      const c = vary(needB[Math.floor(A() * 3)], A, 0.12), n = 2 + (A() < 0.5 ? 1 : 0), kr = PL ? 1.6 : 1, kn = PL ? 0.3 : 0;   // (kr, kn, krog 12: one ragged closed crown, its tufts bigger and drawn in to the trunk: apart they read as balls on sticks)
-      if (PL && g.P) plBall(PL.a.get(x, z), 2, m[0] + lx * h * 0.05, m[1] + h * 0.08, m[2] + lz * h * 0.05, h * 0.28, h * 0.23, h * 0.25, [c[0] * 1.15, c[1] * 1.5, c[2] * 0.95], 5, plH(x, z, 5174), 0);   // (own draws: A keeps its sequence)
-      blob(g, t[0], t[1] - h * 0.05 * (1 + kn), t[2], h * 0.15 * (PL ? 1.25 : 1), 1.2, 0.9, 4, c);   // (small tall tufts: wide flat ones read as umbrellas)
+      const g1 = g, c = vary(needB[Math.floor(A() * 3)], A, 0.12), n = 2 + (A() < 0.5 ? 1 : 0), kr = PL ? 1.6 : 1, kn = PL ? 0.3 : 0;   // (kr, kn, krog 12: one ragged closed crown, its tufts bigger and drawn in to the trunk: apart they read as balls on sticks)
+      if (PL && g1.P) { g = plSlep;   // (P18: flat ragged pads of needles at the ends of the limbs and along the trunk, each its own size, tilt and shade, sky and limbs showing between them: four balls of cards closed into one smooth ball on a pole. Own draws: A keeps its sequence)
+      const H = plH(x, z, 5174), b = PL.a.get(x, z), cc = [c[0] * 1.15, c[1] * 1.5, c[2] * 0.95], pd = [[t, 0, 0.17], [br, 0.06, 0.19], [[lerp(m[0], t[0], 0.45), lerp(m[1], t[1], 0.4), lerp(m[2], t[2], 0.45)], 0.02, 0.21], [[lerp(m[0], br[0], 0.5), lerp(m[1], br[1], 0.3), lerp(m[2], br[2], 0.5)], -0.02, 0.17], [[m[0] - (br[0] - m[0]) * 0.55, m[1] + h * 0.06, m[2] - (br[2] - m[2]) * 0.55], 0, 0.16]];
+      for (let i = 0; i < 5; i++) { const [q, up, rp] = pd[i], sv = 0.82 + H() * 0.36; for (let k = 0; k < (i < 3 ? 5 : n > 2 ? 4 : 2); k++) {
+        const a = k * 2.39996 + H() * 1.2, o = k ? h * rp * (0.45 + H() * 0.5) : 0, s = h * (0.1 + H() * 0.055), ca = Math.cos(a), sa = Math.sin(a), ti = 0.25 + H() * 0.75, lw = (k ? -0.02 - H() * 0.07 : 0.05) * h, cy = q[1] + up * h + lw, e = sv * (0.84 + H() * 0.3), c0 = plK(cc, (k ? 0.6 : 0.8) * e), c1 = plK(cc, (k ? 1.3 : 1.55) * e), N0 = plN(ca * 0.7, 0.55, sa * 0.7), N1 = plN(ca * 0.3, 1, sa * 0.3), cd = Math.cos(ti) * s, sd = Math.sin(ti) * s;
+        plQ(b, 2, [q[0] + ca * (o + cd), cy - sd, q[2] + sa * (o + cd)], [-sa * s, (H() - 0.5) * 0.7 * s, ca * s], [-ca * cd * 2, sd * 2, -sa * cd * 2], N0, N0, N1, N1, c0, c0, c1, c1, H() < 0.5); } } }
+    blob(g, t[0], t[1] - h * 0.05 * (1 + kn), t[2], h * 0.15 * (PL ? 1.25 : 1), 1.2, 0.9, 4, c);   // (small tall tufts: wide flat ones read as umbrellas)
       blob(g, lerp(br[0], m[0], kn), lerp(br[1], m[1], kn), lerp(br[2], m[2], kn), h * 0.13 * kr, PL ? 0.8 : 1.1, 0.9, 4, vary(c, A, 0.1));
       blob(g, (m[0] + t[0]) / 2 + (t[0] - m[0]) * 0.2, (m[1] + t[1]) / 2, (m[2] + t[2]) / 2 + (t[2] - m[2]) * 0.2, h * 0.12 * kr, 1.1, 0.9, 4, vary(c, A, 0.1));
       if (n > 2) blob(g, (m[0] + br[0]) / 2, (m[1] + br[1]) / 2 + h * 0.04, (m[2] + br[2]) / 2, h * 0.11 * kr, 1.1, 0.9, 4, vary(c, A, 0.1));
@@ -3303,10 +3327,10 @@
       const T3 = [[r0 * ca, 0, r0 * sa, 0, -sa, ca], [r0 * ca, 0, r0 * sa, 0, sa, -ca], [rt * ca, lk, rt * sa, lk, 0, 0]], S3 = [[ca * 0.06, cy, sa * 0.06, 1], [Math.cos(w0) * e0, y0, Math.sin(w0) * e0, y0], [Math.cos(w1) * e1, y1, Math.sin(w1) * e1, y1]];
       for (let v = 0; v < 3; v++) { const t = T3[v], q = S3[v]; pos.push(t[0], t[1], t[2]); aB.push(t[3], t[4], t[5], 0); aQ.push(q[0], q[1], q[2], q[3]); aN.push(n[0] / nl, 1 / nl, n[2] / nl); nrm.push(0, 1, 0); col.push(0.3, 0.5, 0.2); }
     }
-    if (PL) {   // (Pikes Peak: three crossed cards of leaves a piece, cut out of the leaf atlas: 18 vertices)
+    if (PL) {   // (Pikes Peak: three cards of leaves a piece, one behind another and leaning back, turned to the camera in the shader, cut out of the leaf atlas: 18 vertices)
       pos.length = aQ.length = aB.length = aN.length = nrm.length = col.length = 0;
-      for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI + (G() - 0.5) * 0.4, ca = Math.cos(a), sa = Math.sin(a), ln = (k - 1) * 0.3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
-        const X = ca * u - sa * ln * (v + 0.1), Z = sa * u + ca * ln * (v + 0.1); pos.push(X * 0.36, v, Z * 0.36); aB.push(v, 0, 0, u * 0.5 + 0.5); aQ.push(X * 0.86, v * 1.25, Z * 0.86, v); aN.push(X * 0.3, 0.95, Z * 0.3); nrm.push(0, 1, 0); col.push(0.3, 0.5, 0.2); } }
+      for (let k = 0; k < 3; k++) { const a = (k - 1) * 0.3 + (G() - 0.5) * 0.4, w = [1, 0.76, 0.86][k], h = [1, 0.7, 0.86][k], ca = Math.cos(a) * w, sa = Math.sin(a) * w; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+        const X = [0, 0.3, -0.34][k] + ca * u, Z = [-0.16, 0.36, 0.08][k] + sa * u - 0.35 * v * h; pos.push(X * 0.36, v * h, Z * 0.36); aB.push(v, 0, 0, u * 0.5 + 0.5); aQ.push(X * 0.86, v * h * 1.25, Z * 0.86, v); aN.push(X * 0.3, 0.95, Z * 0.3); nrm.push(0, 1, 0); col.push(0.3, 0.5, 0.2); } }
     }
     const plV = !!PL;
     const base = new THREE.InstancedBufferGeometry();
@@ -3315,7 +3339,7 @@
     // where they grow: along the road, 1.8-42 m beyond the barriers, not in the snow zone, not on the crags; meadows (thin forest; grass and tundra patches above the trees) denser
     const L = [], tl0 = (x, z) => pkTreeline(x, z), add = (x, y, z, rot, sp, h, w, kind, c, a) => L.push(x, y, z, rot, sp, h, w, kind + R() * 0.98, c[0], c[1], c[2], a[0], a[1], a[2]);
     const pkVG = (c) => PKVG ? [c[0] * PKVG[0], c[1] * PKVG[1], c[2] * PKVG[2]] : c;   // (Realizem G: the grass in its measured hue, the shrubs in the leaves')
-    const grassB = pkVG([0.3, 0.4, 0.16]), grassA = PL ? [0.5, 0.46, 0.27] : pkVG([0.44, 0.45, 0.23]), strawB = [0.68, 0.56, 0.3], strawA = [0.62, 0.47, 0.3], shrubB = pkLT(PL ? [0.18, 0.25, 0.135] : [0.17, 0.3, 0.12]), willow = PL ? [0.36, 0.37, 0.22] : pkLT([0.3, 0.38, 0.19]);
+    const grassB = PL ? [0.36, 0.385, 0.25] : pkVG([0.3, 0.4, 0.16]), grassA = PL ? [0.5, 0.46, 0.27] : pkVG([0.44, 0.45, 0.23]), strawB = [0.68, 0.56, 0.3], strawA = [0.62, 0.47, 0.3], shrubB = pkLT(PL ? [0.18, 0.25, 0.135] : [0.17, 0.3, 0.12]), willow = PL ? [0.36, 0.37, 0.22] : pkLT([0.3, 0.38, 0.19]);
     const shrubAut = [[0.64, 0.26, 0.1], [0.74, 0.5, 0.13], [0.55, 0.2, 0.12]], aspS = PL ? [0.25, 0.335, 0.165] : [0.27, 0.41, 0.14], aspA = [[0.93, 0.72, 0.13], [0.95, 0.62, 0.1], [0.88, 0.76, 0.2]];
     const petals = [[0.58, 0.32, 0.8], [0.97, 0.8, 0.14], [0.96, 0.96, 0.92], [0.92, 0.46, 0.66], [0.38, 0.52, 0.92]], flStem = [0.28, 0.4, 0.17];
     const nK = [0, 0, 0, 0, 0];
@@ -3398,12 +3422,14 @@
         .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');   // (both sides of a blade lit alike)
     };
     if (plV) { const f0 = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uPl = { value: plTex() };
-      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('iC * ( 0.5 + 0.8 * pkH )', 'iC * ( 0.8 + 0.42 * pkH )').replace('transformed += iP.xyz;', [
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.72 + 0.5 * pkH ) + vec3( 0.06, 0.05, 0.02 ) * pkH')
+        .replace('float pkH = mix( aB.x, aQ.w, pkF ), pkC = cos( iP.w ), pkS = sin( iP.w );', 'vec2 pkRt = normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) ); float pkH = aB.x, pkYw = ( fract( iP.w * 3.7 ) - 0.5 ) * 0.7, pkC = pkRt.x * cos( pkYw ) - pkRt.y * sin( pkYw ), pkS = pkRt.x * sin( pkYw ) + pkRt.y * cos( pkYw );')   // (P18: turned to the camera: crossed cards were seen from above as the arms of a star)
+        .replace('transformed += iP.xyz;', [
         'transformed += iP.xyz;',
         'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? 4.0 : pkK < 2.5 ? 5.0 : 4.0;   // (grass, shrub, flower spikes, suckers and cushions)',
-        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * aB.w ) / 4.0, ( 1.0 + 0.01 + 0.97 * aB.x ) / 2.0 );'].join('\n'));
+        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( 1.0 + 0.006 + 0.478 * aB.x ) / 2.0 );   // (the cell\'s lower half: the plant from the side; every other one mirrored)'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', 'vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; diffuseColor.rgb *= vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );'); }; }
-    mat.customProgramCacheKey = () => plV ? 'pkVegL' : 'pkVeg';
+    mat.customProgramCacheKey = () => plV ? 'pkVegL2' : 'pkVeg';
     const mesh = new THREE.Mesh(base, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'pkVeg'; root.add(mesh);
     // refill when the point the camera looks at (its ray to the ground; not far ahead of a low camera) is 5 m from the last refill's; the new pieces are drawn from
     // the next frame (their buffers go up to the GPU before it draws: count and data stay in step), the shrinking from where the camera looks in every frame

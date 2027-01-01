@@ -31,8 +31,8 @@ try {
   for (const d of ['low', 'med']) { await page.evaluate((d) => { __game.S.detail = d; }, d); for (const id of ['pikes', 'pikesg', 'mapileng', 'chapman']) at[id + ' ' + d] = await probe(page, id); }
   // [keys, shaders that took the cheaper way, the pictures' reads (n: one size of them, the nearest)]
   const want = {
-    'pikes low': ['pkGround14n pkListjen pkRoad10n pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikes med': ['pkGround14 pkListje pkRoad10 pkSkala', 0, { pkRub: '8', uSk: '4' }],
-    'pikesg low': ['pkGrav4n pkGround14n pkListjen pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikesg med': ['pkGrav4 pkGround14 pkListje pkSkala', 0, { pkRub: '8', uSk: '4' }],
+    'pikes low': ['pkGround14n pkListjeRn pkRoad10n pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikes med': ['pkGround14 pkListjeR pkRoad10 pkSkala', 0, { pkRub: '8', uSk: '4' }],
+    'pikesg low': ['pkGrav4n pkGround14n pkListje2n pkSkalan', 5, { pkRub: '4n', uSk: '1n' }], 'pikesg med': ['pkGrav4 pkGround14 pkListje2 pkSkala', 0, { pkRub: '8', uSk: '4' }],
     'mapileng low': ['kp-dalecn kp-terasen kp-tlan kr-list kr-skala kr-trava kr-trava1 pkGround2n', 2, { krDt: '1n', krGt: '1n' }], 'mapileng med': ['kp-dalec kp-terase kp-tla kr-list kr-skala kr-trava kr-trava1 pkGround2', 0, { krDt: '2', krGt: '4' }],
     'chapman low': ['pkGround2k3', 0, {}], 'chapman med': ['pkGround2k3', 0, {}] };
   for (const k in want) { const [keys, cheap, tex] = want[k], g = at[k], own = {}; for (const u in tex) own[u] = g.tex[u];
