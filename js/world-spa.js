@@ -353,15 +353,22 @@
     x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
   /* The road close up (round 18, after the photographs of September 2026): three small pictures for the shader in the road builder.
-     L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning);
+     L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning),
+     b = where a single car's black pair runs that leaves the line towards the edge (SPA_SLEDI), a = how strong it is (0 = none there);
      G, 6.4 m across by 128 m along: the tyre lines, narrow pairs side by side that start, wander and end;
      Z, 1.28 m square: the diagonal grooves sawn into the climb (drawn wider apart than the real 6 cm, or they would only shimmer). */
+  // [from (m), length (m), side, strength]: seen in the photographs at 4130, 4912, 6585 and about 6730 m; the others are an estimate (corner exits)
+  const SPA_SLEDI = [[452, 58, 1, 0.5], [1010, 74, 1, 0.55], [2250, 66, -1, 0.5], [2452, 60, 1, 0.45], [3070, 92, -1, 0.6], [3560, 70, 1, 0.5], [4092, 84, -1, 0.62], [4486, 72, 1, 0.5], [4876, 88, 1, 0.66], [5130, 62, -1, 0.45], [6520, 104, 1, 0.68], [6694, 78, -1, 0.6]];
   function spaCestaTex(T, brk, N, ds, aniso) {
     const n = 2048, hd = T.hd, rl = T.gl || T.rl, w = T.w, st = [], L = new Uint8Array(n * 4), G = new Uint8Array(128 * 1024 * 4), SR = 0.3595, rnd = World.api.rng(4421);
     for (let k = 0; k < n; k++) { const i = Math.floor((k + 0.5) / n * N), a = hd[(i + 4) % N] - hd[(i + N - 4) % N], c = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (8 * ds); st.push(Math.min(1, 0.22 + 0.62 * brk[i] + 0.6 * Math.min(1, c / 0.012))); }
     for (let k = 0; k < n; k++) {
       const f = (k + 0.5) / n * N, i = Math.floor(f), o = rl[i] + (rl[(i + 1) % N] - rl[i]) * (f - i); let g = 0; for (let q = -6; q <= 6; q++) g += st[(k + q + n) % n] / 13;
-      L[k * 4] = Math.round(Math.max(0, Math.min(1, (o + w) / (2 * w))) * 255); L[k * 4 + 1] = Math.round(g * 255); L[k * 4 + 3] = 255;
+      L[k * 4] = Math.round(Math.max(0, Math.min(1, (o + w) / (2 * w))) * 255); L[k * 4 + 1] = Math.round(g * 255); L[k * 4 + 2] = 128;
+    }
+    for (const [s0, dol, side, moc] of SPA_SLEDI) {   // (one car's pair at a time: off the racing line, out to the edge)
+      const k0 = Math.round(s0 / (N * ds) * n), m = Math.max(3, Math.round(dol / (N * ds) * n)), a = L[k0 * 4] / 255;
+      for (let q = -1; q <= m + 1; q++) { const t = Math.max(0, Math.min(1, q / m)), k = (k0 + q + n) % n, e = side > 0 ? 1.02 : -0.02, u = a + (e - a) * t * t * (1.6 - 0.6 * t); L[k * 4 + 2] = Math.round(Math.max(0, Math.min(1, u)) * 255); L[k * 4 + 3] = Math.round(255 * moc * Math.max(0, Math.min(1, t * 5, (1 - t) * 7))); }
     }
     const v = new Float32Array(128 * 1024).fill(1);
     for (const par of [-1.15, -0.62, -0.2, 0.16, 0.55, 1.05]) for (let kos = 0; kos < 2; kos++) {   // (each car leaves two lines 1.66 m apart; two stretches per car in every 128 m)
@@ -839,6 +846,7 @@
     const cT = World.api.ownRnd(() => spaCestaTex(T, brk, N, ds, tex.asphalt.anisotropy)), brazde = !(opts && opts.tier === 0); for (const k in cT) ownTex(cT[k]);
     aMat.onBeforeCompile = function (sh) {
       if (this.userData.cesta !== 'asfalt') return;
+      const B = this.userData.ceU && this.userData.ceU.uCeB.value; if (B) { B.y = 0.014; B.z = 0.014; B.w = 0.05; }   // (round 22: the photographs show an even road, no cloudy blotches: js/world-cesta.js kOdsek, kLise, kProge, for this road alone; set, not multiplied: this runs again for each new program)
       sh.uniforms.uSpL = { value: cT.L }; sh.uniforms.uSpG = { value: cT.G }; sh.uniforms.uSpZ = { value: cT.Z };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSp;').replace('#include <project_vertex>', '#include <project_vertex>\nvSp = uv * 8.0;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSpL, uSpG, uSpZ;\nvarying vec2 vSp;').replace('#include <color_fragment>', `#include <color_fragment>
@@ -846,6 +854,11 @@
         vec4 spq = texture2D(uSpL, vec2(vSp.y / ${(N * ds).toFixed(2)}, 0.5));
         float spg = texture2D(uSpG, vec2((vSp.x - spq.r * ${(2 * w).toFixed(2)}) / 6.4 + 0.5, vSp.y / 128.0)).r;
         diffuseColor.rgb *= 1.0 - (1.0 - spg) * spq.g * 0.62;
+        float spd = 0.0016 / gl_FragCoord.w, spw = ${(2 * w).toFixed(2)}, sps = abs(abs(vSp.x - spq.b * spw) - 0.83);
+        diffuseColor.rgb *= 1.0 - spq.a * (1.0 - smoothstep(0.075, 0.125 + spd, sps));
+        vec2 spv = vec2(vSp.x - spw * 0.34 - 0.12 * sin(vSp.y * 0.021), vSp.x - spw * 0.67 - 0.1 * sin(vSp.y * 0.017 + 2.0));
+        vec2 spu = smoothstep(vec2(-0.12), vec2(0.12), spv);
+        diffuseColor.rgb *= 1.0 + 0.026 * mix(mix(sin(vSp.y * 0.0071), sin(vSp.y * 0.0093 + 2.1), spu.x), sin(vSp.y * 0.0062 + 4.0), spu.y);
         ${brazde ? `float spb = smoothstep(1196.0, 1204.0, vSp.y) * (1.0 - smoothstep(1985.0, 2060.0, vSp.y));
         vec2 spz = vSp / 1.28; if (vSp.y < 1400.0) spz.x = -spz.x;
         diffuseColor.rgb *= 1.0 - spb * (0.058 + 0.28 * spg * (texture2D(uSpZ, spz).r - 0.5));` : ''}
