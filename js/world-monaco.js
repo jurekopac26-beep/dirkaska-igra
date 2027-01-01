@@ -497,7 +497,8 @@
     const seen = (x, z, ox, oz) => { for (let k = 0; k < TS.length; k += 2) if ((TS[k] - x) * ox + (TS[k + 1] - z) * oz > -25) return true; return false; };
     const nearQ = (x, z) => { let b = 1e9, j = 0; for (let m = 2180; m < 2386; m += 2) { const i = T.idx(m + T.startS), q = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (q < b) { b = q; j = i; } } return { i: j, lat: Math.sqrt(b), bar: T.br[j] }; };   // najbližja točka spodnje ceste ob nabrežju
     const R1 = R, RB1 = RB, RN = rng(8123);   // dodane stavbe imajo svoje zaporedje naključnih števil, da druge ostanejo enake
-    for (const p of polys) { const R = p.nov ? RN : R1, RB = p.nov ? RN : RB1, n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
+    for (const p of polys) { if (p === polys[735]) for (let i = 0; i < 7; i++) RB1();   // stavba 734 je zdaj nižja in porabi 7 naključnih števil manj: pročelja vseh naslednjih stavb ostanejo enaka
+      const R = p.nov ? RN : R1, RB = p.nov ? RN : RB1, n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
       const k = p.kind & 7, inT = !!(p.kind & 8), near = dd < 120 && inB(p.cx, p.cz, 0);
       if (k === 4) { dive.push(p); continue; }   // skakalni stolp ob bazenu (man_made=tower, tower:type=diving): riše se pri bazenih
       let g0 = 1e9, g1 = -1e9; for (const [x, z] of p.pts) { const y = gy(x, z); g0 = Math.min(g0, y); g1 = Math.max(g1, y); }
