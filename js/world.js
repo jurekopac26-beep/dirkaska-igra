@@ -292,6 +292,9 @@ const World = (function () {
     const f = Math.max(1, Math.min(0.35 / Math.max(l0, 0.01), 0.7 / Math.max(c[0], c[1], c[2], 0.01))), b = c.map((v) => v * f), t = Math.max(0, (0.35 - lum(b)) / (1 - lum(b)));
     return b.map((v) => v + (1 - v) * t);
   }
+  // (P12) a parked car of a track's own shape (its builder's, not parkedCar): where the race's own cars stand instead, its place is taken down
+  // and the builder draws nothing
+  function parkedOwn(x, y, z, rot, col, kind) { if (!PARKED) return false; const c = pcPaint(col); PARKED.push({ x, y, z, rot, col: [c[0], c[1], c[2]], kind }); return true; }
   function parkedCar(g, x, y, z, rot, col, kind, lite, stay) {
     if (!lite && !PC_STARO) col = pcPaint(col);
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
@@ -5245,7 +5248,7 @@ const World = (function () {
   const API = {
     isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
-    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
+    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, parkedOwn, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,

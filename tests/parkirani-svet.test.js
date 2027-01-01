@@ -4,7 +4,7 @@
 // marshals', the rescue van, the one at the charger) stay as they were; a frozen track and a world built without the option keep theirs.
 //   node tests/parkirani-svet.test.js
 // @run 150 s
-// @run with ^js/trki/parkirani\.js$|^js/world\.js$|^js/world-(pikes|chapman|caracoles)[a-z-]*\.js$
+// @run with ^js/trki/parkirani\.js$|^js/world\.js$|^js/world-(pikes|chapman|caracoles|mapileng|ngorongoro)[a-z-]*\.js$
 'use strict';
 const { coreSource } = require('./lib/core.js');
 const { buildWorld } = require('./lib/svet.js');
@@ -14,7 +14,7 @@ function check(name, ok, detail) { n++; if (!ok) bad++; console.log((ok ? 'ok   
 const { Core: C, PA } = new Function('module', 'exports', 'require', coreSource() + '\n;return { Core, PA: typeof TRKI_PARKIRANI !== "undefined" ? TRKI_PARKIRANI : null };')({ exports: {} }, {}, require);
 const verts = (scene) => { let v = 0; scene.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position) v += o.geometry.attributes.position.count * (o.isInstancedMesh ? o.count : 1); }); return v; };
 
-for (const [id, least] of [['pikes', 60], ['chapman', 20]]) {
+for (const [id, least] of [['pikes', 60], ['chapman', 20], ['mapileng', 6], ['ngorongoro', 6]]) {
   const W = buildWorld(C, id, { parked: true, tier: 0 }), P = W.out.parked || [], T = W.T;
   check(`${id}: the world writes the parked cars' places down`, P.length >= least, `${P.length} places`);
   check(`${id}: each with its place, heading, kind and paint`, P.every(p => [p.x, p.y, p.z, p.rot].every(Number.isFinite) && p.kind >= 0 && p.kind <= 5 && p.col.length === 3));

@@ -3,7 +3,7 @@
 // knock as a rival's) and the renderer then draws that one on its own, damaged; Ponovi puts every one back. With the extension off the
 // track's simple cars stand there as before and the race has none.
 //   node tests/browser/parkirani.test.mjs
-// @run 200 s
+// @run 400 s
 // @run with ^js/render-parkirani\.js$|^js/trki/parkirani\.js$|^js/sola/vozila\.js$|^js/render\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -11,7 +11,7 @@ const T = checker('parked cars are the race\'s cars (js/render-parkirani.js)');
 const srv = await serve();
 const browser = await launch();
 const SET = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
-const MAX = { pikes: 177, chapman: 203 };   // (tests/golden/perf.json: the draw calls a frame on NIZKA may take)
+const MAX = { pikes: 177, chapman: 203, mapileng: 134, ngorongoro: 151 };   // (tests/golden/perf.json: the draw calls a frame on NIZKA may take)
 
 // what stands there and what a frame from the start line costs
 const look = (page) => page.evaluate(() => {
@@ -43,11 +43,12 @@ const knock = (page) => page.evaluate(() => {
 });
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 844, height: 390 }, { seed: 11 });
-  for (const id of ['pikes', 'chapman']) {
+  // (the track, the fewest parked cars and the fewest models it has: Ngorongoro's are all safari off-roaders)
+  for (const [id, least, sorts] of [['pikes', 11, 4], ['chapman', 11, 4], ['mapileng', 5, 2], ['ngorongoro', 10, 1]]) {
     await startTrack(page, id);
     const a = await look(page);
-    T.check(`${id}: the race has the parked cars and the renderer draws them`, a.info.on && a.n > 10 && a.info.cars === a.n && a.root, `${a.n} cars, ${a.info.groups} groups, ${a.meshes} meshes`);
-    T.check(`${id}: each one is a model of the game, of several kinds, none dark`, a.models && a.kinds >= 4 && a.dark === 0, `${a.kinds} models, ${a.dark} dark`);
+    T.check(`${id}: the race has the parked cars and the renderer draws them`, a.info.on && a.n >= least && a.info.cars === a.n && a.root, `${a.n} cars, ${a.info.groups} groups, ${a.meshes} meshes`);
+    T.check(`${id}: each one is a model of the game, of several kinds, none dark`, a.models && a.kinds >= sorts && a.dark === 0, `${a.kinds} models, ${a.dark} dark`);
     T.check(`${id}: merged: far fewer meshes than cars, two a group`, a.info.groups * 2 === a.meshes && a.info.groups <= Math.ceil(a.n / 2), `${a.info.groups} groups`);
     T.check(`${id}: none computes before it is touched`, a.act === 0 && a.info.hit === 0, `${a.act} awake, ${a.never} out of reach`);
     T.check(`${id}: a frame from the start line within the phone's draw calls`, a.calls > 0 && a.calls <= MAX[id], `${a.calls} (max ${MAX[id]})`);

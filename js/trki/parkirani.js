@@ -16,7 +16,7 @@
 var TRKI_PARKIRANI = (function () {
   'use strict';
   // the tracks whose parked cars are the race's own (the rest keep the simple ones until they are checked: the draw limits on NIZKA)
-  const PROGE = { pikes: 1, chapman: 1 };
+  const PROGE = { pikes: 1, chapman: 1, mapileng: 1, ngorongoro: 1 };
   const MU = 0.75, GR = 9.81;          // four locked tyres (the school's numbers)
   const LEAD = 0.12, MARGIN = 0.35;    // woken this many seconds and metres before the touch
   const BACK = 3, REST = 1;            // asleep again: still for REST s and no race car within BACK m more
