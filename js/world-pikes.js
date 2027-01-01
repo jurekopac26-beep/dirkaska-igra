@@ -656,7 +656,7 @@
         { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
           vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( 0.98, 1.03, 0.82, 0.4 ) : pkC < 5.5 ? vec4( 1.09, 1.0, 0.72, 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
           vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) ); }`); };
-    m.customProgramCacheKey = () => (red ? 'pkListjeR' : 'pkListje2') + (niz ? 'n' : ''); return m;
+    m.customProgramCacheKey = () => (red ? 'pkListje3' : 'pkListje2') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   function plNizko(T, hp) {
