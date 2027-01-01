@@ -92,6 +92,7 @@
   function isGroundTex() {   // the ground under the vertex colours (a tile of 14 m): the dry grass seen from above, tussock by tussock: fine stalks fanning out from the root and laid over by the trade wind, pale on the
     // sun's side, a feathered shade on the other (no round dark spots), and between them the bare reddish sand with the fallen straw on it
     const M = 14, S = LOD.tier === 0 ? 512 : 1024, E = 128, c = document.createElement('canvas'), c0 = document.createElement('canvas'), x = c.getContext('2d'), x0 = c0.getContext('2d'), r = rng(2213);
+    const [SJ, SK] = LOD.tier === 0 ? ['rgba(122,94,56,0.19)', 'rgba(184,152,102,0.62)'] : ['rgba(108,80,44,0.3)', 'rgba(172,138,88,0.7)'];   // (a tussock's shade and its dark side: softer where the picture is too coarse for its stalks)
     c.width = c.height = S; c0.width = c0.height = E;
     const n1 = valueNoise2(2214, 15), n2 = valueNoise2(2215, 4), wr = (f, px, py) => { const i = px / M * E, j = py / M * E, u = px / M, v = py / M; return f(i, j) * (1 - u) * (1 - v) + f(i - E, j) * u * (1 - v) + f(i, j - E) * (1 - u) * v + f(i - E, j - E) * u * v; };
     const img = x0.createImageData(E, E), d = img.data;
@@ -107,7 +108,7 @@
       const R0 = 0.14 + r() * 0.2 + r() * r() * 0.14, m = 14 + Math.floor(R0 * 42), L = [[], [], [], []];
       for (let q = 0; q < 10; q++) { const a = r() * TAU, l = R0 * (0.25 + r() * 0.6), u = px - R0 * 0.4 + Math.cos(a) * l * 0.5, v = py + R0 * 0.4 + Math.sin(a) * l * 0.5; L[0].push([u, v, u + Math.cos(a) * l * 0.7, v + Math.sin(a) * l * 0.7]); }
       for (let q = 0; q < m; q++) { const a = (q + r()) / m * TAU, l = R0 * (0.5 + r() * 0.65), u = Math.cos(a), v = Math.sin(a), lit = (u - v) * 0.7 + (r() - 0.5) * 1.3; L[lit > 0.6 ? 3 : lit > -0.35 ? 2 : 1].push([px + u * R0 * 0.1, py + v * R0 * 0.1, px + u * l + R0 * 0.2, py + v * l - R0 * 0.1]); }
-      tile(px, py, 0.75, (ox, oy) => { draw('rgba(108,80,44,0.3)', 0.05, L[0], ox, oy); draw('rgba(172,138,88,0.7)', 0.02, L[1], ox, oy); draw('rgba(209,181,128,0.72)', 0.02, L[2], ox, oy); draw('rgba(226,201,146,0.7)', 0.018, L[3], ox, oy); });
+      tile(px, py, 0.75, (ox, oy) => { draw(SJ, 0.05, L[0], ox, oy); draw(SK, 0.02, L[1], ox, oy); draw('rgba(209,181,128,0.72)', 0.02, L[2], ox, oy); draw('rgba(226,201,146,0.7)', 0.018, L[3], ox, oy); });
     }
     // brought to the mean above, so the vertex colours (the satellite's) stay the ground's colour; with the sand's fine grain
     const im = x.getImageData(0, 0, S, S), e = im.data, sum = [0, 0, 0]; for (let k = 0; k < e.length; k += 4) for (let q = 0; q < 3; q++) sum[q] += e[k + q];
@@ -502,13 +503,14 @@
     const zMat = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); zMat.onBeforeCompile = grudSh(true); zMat.customProgramCacheKey = () => 'isTreeWindEarth';
     const gsMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (the grass: a blade is one triangle, both its faces lit as the front)
     gsMat.onBeforeCompile = (sh) => { windSh(sh);   // (the light of the back faces is never used, so it is not worked out either: '#undef' drops it)
-      sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nvSt = vec3( uv, fract( instanceMatrix[3].x * 3.7 + instanceMatrix[3].z * 5.3 ) );\n#else\nvSt = vec3( uv, 0.0 );\n#endif');
+      sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +   // (x, y in the fan, its lean and its random number: the same at its three corners)
+        'float sF = floor( uv.x * 0.25 + 0.5 ), sR = 0.0;\n#ifdef USE_INSTANCING\nsR = fract( instanceMatrix[3].x * 3.7 + instanceMatrix[3].z * 5.3 );\n#endif\n' +
+        'vSt = vec4( uv.x - sF * 4.0, uv.y, 0.1 * sin( sF * 2.3 + sR * 6.3 ), fract( sF * 0.37 + sR * 7.1 ) );');
       // a fan's stalks: 8 to a fan, each of its own height and shade, thinner towards the tip and never thinner than a pixel, so that far off they close into a tuft
-      sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSt;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
-        'float sF = floor( vSt.x * 0.25 + 0.5 ), sA = ( vSt.x - sF * 4.0 ) / max( vSt.y, 0.02 ), sX = ( sA * 0.5 + 0.5 + 0.1 * vSt.y * vSt.y * sin( sF * 2.3 + vSt.z * 6.3 ) ) * 8.0, sK = floor( sX );\n' +
-        'float sH = fract( sin( sK * 12.99 + sF * 7.13 + vSt.z * 78.2 ) * 437.58 ), sT = vSt.y / ( 0.5 + 0.5 * sH ), sW = max( 0.3 * ( 1.0 - sT * sT * 0.7 ) / max( vSt.y, 0.3 ), 0.75 * fwidth( sX ) );\n' +
-        'if ( sT > 1.0 || abs( fract( sX ) - 0.5 ) * 2.0 > sW ) discard;\ndiffuseColor.rgb *= 0.84 + 0.34 * fract( sH * 7.7 );'); };
+      sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSt;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        'float sX = ( vSt.x / max( vSt.y, 0.02 ) * 0.5 + 0.5 + vSt.z * vSt.y * vSt.y ) * 8.0, sK = floor( sX ), sH = fract( sK * 0.618 + vSt.w );\n' +
+        'float sT = vSt.y / ( 0.5 + 0.5 * sH ), sW = max( 0.3 * ( 1.0 - sT * sT * 0.7 ) / max( vSt.y, 0.3 ), 0.75 * fwidth( sX ) );\n' +
+        'if ( sT > 1.0 || abs( sX - sK - 0.5 ) * 2.0 > sW ) discard;\ndiffuseColor.rgb *= 0.84 + 0.34 * fract( sH * 7.7 );'); };
     gsMat.extensions = { derivatives: true };
     gsMat.customProgramCacheKey = () => 'isGrassStalks';
     // the fan palms: a leaf's rim cut into some twenty stiff pointed segments, each folded along its middle (one half lighter), the undersides in
@@ -533,7 +535,7 @@
     pDep.customProgramCacheKey = () => 'isPalmFanSh';
     // the grass by its distance: its pieces are small, and one farther from the camera draws fewer of its tufts (they are planted in a random order, so
     // the first ones cover the whole piece) and fewer blades of each; the far ones are less than a pixel wide. Measured: docs/proge/isalo.md, krog 8
-    const GLOD = LOD.tier === 0 ? { near: 0.85, far: 0.25, bl: [5, 4, 3], d0: 25, d1: 120 } : { near: 0.8, far: 0.25, bl: [6, 4, 3], d0: 25, d1: 130 }, grass = [];
+    const GLOD = LOD.tier === 0 ? { near: 0.85, far: 0.25, bl: [4, 3, 2], d0: 25, d1: 120 } : { near: 0.8, far: 0.25, bl: [6, 4, 3], d0: 25, d1: 130 }, grass = [];
     const grassLod = (im) => { const all = im.count, R = im.geometry.boundingSphere.radius, C = im.position;
       im.onBeforeRender = (rr, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.max(0, Math.hypot(e[12] - C.x, e[14] - C.z) - R), f = clamp((d - GLOD.d0) / (GLOD.d1 - GLOD.d0), 0, 1);
         im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); };
