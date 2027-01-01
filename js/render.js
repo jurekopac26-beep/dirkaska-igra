@@ -4361,6 +4361,7 @@ const Render = (function () {
   }
   function setupProps(race) {
     bbHome(); kosHome();   // (the braking boards, drawn in the world's own mesh: all standing where they were built for the new race)
+    if (world && world.bbMesh) world.bbMesh.visible = !(race && race.noBoards);   // (Monaco in the traffic: none)
     if (!race || !race.props) { for (const k in propMeshes) propMeshes[k].visible = false; return; }
     if (!propMat) { propMat = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatTyre = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.tyreTex }); propMatFar = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatFar.defines = { FAR_FULL: '' }; }
     const cap = race.propCap || {}, rg = (race.track && race.track.def && race.track.def.propRegion) || '';

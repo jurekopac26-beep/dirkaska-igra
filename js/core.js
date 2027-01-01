@@ -1731,7 +1731,7 @@ const Core = (function () {
     brakeBoards() {
       if (this._bb) return this._bb;
       const def = this.def, N = this.N, ds = this.ds, L = this.len, k = this.k, W = (i) => ((i % N) + N) % N, out = this._bb = [];
-      if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false) return out;
+      if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false || def.ringTf && !def.brakeBoards) return out;   // (a ring of everyday streets, RING_ROADS: no boards, no circuit; Monaco's own list: in its closed race only, Race.noBoards)
       const v = this.speedProfile(CSK.aiLatA, CSK.aiBrakeA, 85, CSK.aiWmax, 0, 0.9), vl = this.speedProfile(CSK.aiLatA, 1e9, 85, CSK.aiWmax, 0, 0.9);   // (vl: the corners' own limit, no braking)
       const dS = (s) => ((s - this.startS) % L + L) % L;
       const conflict = (s, side) => Math.abs(k[this.idx(s)]) > 1 / 160 || this._bbNo(s, side), board = (d, s, side) => this._bbAt(d, s, side);   // (a bend; where none may stand)
@@ -3316,8 +3316,9 @@ const Core = (function () {
   // air's (N per (m/s)^2); lim: the fold (rad); hold: the classic tractor's tyres' grip against the kingpin's push across (g on their
   // load); glT: how long its grip stays gone once they let go (s); fallT: a fall (s, as Race._fall); rMin: the tractor's tightest path (m,
   // stepCS: its tail must follow it); one: the pushes into the same thing that follow within this time (s) are one crash (tlOne);
-  // vyT: Realistična, a rig that touches something: how much faster than along the road's slope its trailer may go up (m/s, tlStep)
-  const TLK = { it: 8, ck: 9, roll: 0.008, cd: 2.2, lim: 1.45, hold: 1.45, glT: 0.6, fallT: 1.6, rMin: 11, one: 0.25, vyT: 0.5 };
+  // vyT: how much faster than along the road's slope its trailer may go up (m/s, tlStep: K1862 a rig that touches something, P17 always);
+  // up: how high over the road the single trailer's axles may get (m, P17; the tests put it out of reach: the code as it was)
+  const TLK = { it: 8, ck: 9, roll: 0.008, cd: 2.2, lim: 1.45, hold: 1.45, glT: 0.6, fallT: 1.6, rMin: 11, one: 0.25, vyT: 0.5, up: 0.5 };
   function tlDefBad(D) {
     if (!isObj(D)) return 'trailer: an object';
     const ok = isNum(D.mass, 500, 40000) && isNum(D.len, 4, 16) && isNum(D.wid, 1.5, 2.6) && isNum(D.ht, 1, 4.5) && isNum(D.f, 0, 3) && isNum(D.rw, 0.25, 0.7)
@@ -3524,8 +3525,11 @@ const Core = (function () {
       if (yb <= yR || !(trk.hasElev || trk.ground2)) { T.vyA = (yR - T.yA) / dt; T.yA = yR; T.airA = 0;
         // (K1862, Realistična, while the rig touches something (tlK, Race._tlStep): pushed along a barrier in a bend its place along the road
         // jumps (or it comes onto a side road) and the road's height under it with it; that step is no speed: only its slope throws it up)
-        if (c.tlK > 0 && T.vyA > TLK.vyT) T.vyA = Math.min(T.vyA, Math.max(0, gr * (T.vx * (q.tx || 0) + T.vz * (q.tz || 0))) + TLK.vyT);
-      } else { T.vyA -= JUMP_G * dt; T.yA = yb; T.airA = 1; } }
+        // (P17: and without a touch: folded in a hairpin its axles cut the bend and their place along the road jumps the same, TLK.up)
+        if ((c.tlK > 0 || TLK.up < 1e8) && T.vyA > TLK.vyT) T.vyA = Math.min(T.vyA, Math.max(0, gr * (T.vx * (q.tx || 0) + T.vz * (q.tz || 0))) + TLK.vyT);
+      } else { T.vyA -= JUMP_G * dt; T.yA = yb; T.airA = 1;
+        // (P17: a tanker's trailer does not fly: its axles never higher than TLK.up (m) over the road, whatever the road does under them)
+        if (T.yA > yR + TLK.up) { T.yA = yR + TLK.up; if (T.vyA > 0) T.vyA = 0; } } }
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
     if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (Nova: lighter over a crest, heavier in a dip, as the cars, NVK.gz)
     const N = (m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0)) * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
@@ -6965,6 +6969,9 @@ const Core = (function () {
       const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
       const inn = d < T.def.pit[1], J = T.pitJ(), e = J.b - v * 0.8, u = inn ? T.pitLead(sT) : Math.min(Math.max(0, T.pitLead(sT + v * 0.8)), sstep(e, e - Math.max(J.tb, Math.min(v * 1.8, e - T.def.pit[2])), d));
       if (inn ? c.pitWant : q.d * ps > T.w + 0.3) off = ps * Math.max(off * ps, T.w - 3.4 + 7 * u); }
+    if (T.def.pit && !T.open && !c.pitWant && T.pitJ()) {   // out of the acceleration lane onto the circuit: its target at most 5 m across from the car, so it comes over to a racing line on the far side gently and does not run past it off the road (Lombok, Río Hondo: 2 m onto the grass)
+      const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = q.s - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
+      if (d > T.def.pit[2] && d < T.pitJ().b + v && q.d * ps > 0) off = ps * Math.max(off * ps, q.d * ps - 5); }
     if (c.parkS != null) off = lerp(off, c.parkD, sstep(c.parkS - 90, c.parkS - 30, sT));   // (past the finish of a race up the road: over to its slot, see Race._progressOpen)
     const tx = lerp(T.px[i0], T.px[i1], ft) + lerp(T.nx[i0], T.nx[i1], ft) * off;
     const tz = lerp(T.pz[i0], T.pz[i1], ft) + lerp(T.nz[i0], T.nz[i1], ft) * off;
@@ -9402,13 +9409,16 @@ const Core = (function () {
     // trackside props from the scenery builder: [{ kind, x, z, yaw, col }]; stacks get their tyres / bales ready (hidden) for when they burst.
     // floor(q): the verge's height relative to the road there (from the world builder; worlds whose verge drops away from the road edge).
     // it.y: the height it stands at as the builder drew it (a braking board: the foot of its plates' frame; it lands on the floor once knocked)
+    // the race in the traffic on a ring of everyday streets (Monaco): an open road, so none of its closed race's braking boards, neither drawn
+    // (Render.setupProps) nor to be hit (setProps)
+    get noBoards() { return !!(this.tf && this.track.def.ringTf); }
     setProps(list, floor) {
       const T = this.track, props = [], slots = {}, cap = {};
       this.propFloor = floor || null; this.trdni = null; const tla = this.propTla = (floor && floor.tla) || list.tla || null;   // (P11 tla: the world's own ground under the things that stand in the country; on the list too, a wrapped floor loses it)
       const trd = (R) => TRKI_PREDMETI.vpisi(this.trdni || (this.trdni = new Map()), R);   // (P11: the things that stand fast, round posts to wallCollide)
       for (const it of list) {
         if (it.kind === 'trdno') { if (typeof TRKI_PREDMETI !== 'undefined') trd({ x: it.x, z: it.z, mid: it.r }); continue; }   // (a thick trunk, a steel post in concrete)
-        const K = PROPK[it.kind]; if (!K) continue;
+        const K = PROPK[it.kind]; if (!K || K.home && this.noBoards) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
         if (it.prosto) { b.out = 1; b.tint = it.tint || null; const ty = tla ? tla(it.x, it.z) : gy; if (it.podR > 0 && it.y != null) b.pod = [it.y - ty, it.x, it.z, it.podR]; }   // (P11: it stands in the country, on the ground the world gives, floor.tla, or on a slab, it.podR across)

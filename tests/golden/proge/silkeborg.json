@@ -57,11 +57,11 @@
    }
   },
   "silkeborg/formula/cs": {
-   "digest": "670f12378858a670af918492",
+   "digest": "0bc1ca0fc45bec50c4839085",
    "lead": 3439.3,
    "car0": [
-    -84.88,
-    118.63
+    -85.19,
+    118.16
    ],
    "cover": {
     "dmg": 0.74,
@@ -71,11 +71,11 @@
    }
   },
   "silkeborg/lm/cs": {
-   "digest": "b3c621b97bfad782abdc5e5f",
+   "digest": "36890f6d04d44fd9d32ccaab",
    "lead": 3378.8,
    "car0": [
-    -135.59,
-    67.22
+    -136.2,
+    66.75
    ],
    "cover": {
     "dmg": 0.96,
