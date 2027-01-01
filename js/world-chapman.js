@@ -495,7 +495,7 @@
       const sd = si ? 1 : -1, l = H.lim[si][j], u = sd * (T.stubHw(S, j * ds, sd) + S.lim + l / 2); exclPush(S.x[j] - S.tz[j] * u, S.z[j] + S.tx[j] * u, l / 2 + 1.1); } }
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
     for (const v of views) exclPush(v.x, v.z, v.r + 2);
-    const sea = (x, z) => chGround(x, z) < seaY + 0.3;
+    const sea = (x, z) => chGround(x, z) < seaY + 0.3; let nKelp = 0;
 
     /* ---- terrain tiles, the sea (one plane at height 0: turquoise over the sand near the shore, deep blue farther out) ---- */
     CHT = null;   // (the game's own colours first: World.rastje measures them on the fynbos 8–60 m from the road, off the rock of the steep slopes, then the ground's vertex colours take the measured hue of the open land)
@@ -515,17 +515,21 @@
         const c = k < 0.6 ? foam : k < 3 ? [0, 1, 2].map(q => lerp(foam[q], shal[q], sstep(0.6, 3, k))) : k < 10 ? [0, 1, 2].map(q => lerp(shal[q], mid[q], sstep(3, 10, k))) : [0, 1, 2].map(q => lerp(mid[q], deep[q], sstep(10, 30, k)));
         const ks = 0.06 * sstep(0.55, 0.85, P.n2(x * 2.4, z * 2.4)); return [0, 1, 2].map(q => lerp(c[q], 0.8, ks)); };
       const D = P.D, X0 = D.x0, Z0 = D.z0, X1 = D.x0 + (D.nx - 1) * D.cell, Z1 = D.z0 + (D.nz - 1) * D.cell, uv = (x, z) => [x / 14, -z / 14];
-      const lo = (a, b) => (vrDist(a, b) < 470 ? chGround(a, b) : chFar(a, b)) < seaY + 0.4;
+      const lo = (a, b) => (vrDist(a, b) < 470 ? chGround(a, b) : chFar(a, b)) < seaY + 0.4, wY = seaY + 0.05;   // (wY: 5 cm over the model's flat 0 m, or the sand there flickers through the water in stripes)
+      // the kelp: how thick it stands (0..1), by the depth, in belts off the rocks; none off the sand of Hout Bay (the road's first 150 m)
+      const kelpAt = (x, z) => { const d = vrDist(x, z), dpt = d > 460 ? 0 : seaY - chGround(x, z); if (dpt < 1 || dpt > 14) return 0;
+        let b = 1e9, bi = 0; for (let i = 0; i < T.N; i += 20) { const q = (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2; if (q < b) { b = q; bi = i; } }
+        return sstep(1, 2.4, dpt) * sstep(12, 6, dpt) * sstep(0.3, 0.5, P.n3(x * 1.3, z * 1.3)) * sstep(460, 380, d) * sstep(150, 320, bi * T.ds - T.startS); };
       for (let z0 = Z0; z0 < Z1; z0 += 48) for (let x0 = X0; x0 < X1; x0 += 48) {   // 48 m blocks where any corner is under water: 8 m cells by the shore near the road (the surf), 24 m out to 600 m, else one
         const d = vrDist(x0 + 24, z0 + 24), cs = d < 330 ? 8 : d < 620 ? 24 : 48, g = sc.get(x0 + 24, z0 + 24);
         for (let zz = z0; zz < z0 + 48; zz += cs) for (let xx = x0; xx < x0 + 48; xx += cs) {
           if (!(lo(xx, zz) || lo(xx + cs, zz) || lo(xx, zz + cs) || lo(xx + cs, zz + cs))) continue;
-          const A = [xx, seaY, zz], B = [xx + cs, seaY, zz], C = [xx + cs, seaY, zz + cs], E = [xx, seaY, zz + cs];
+          const A = [xx, wY, zz], B = [xx + cs, wY, zz], C = [xx + cs, wY, zz + cs], E = [xx, wY, zz + cs];
           g.quadUp(A, B, C, E, [wc(A[0], A[2]), wc(B[0], B[2]), wc(C[0], C[2]), wc(E[0], E[2])], [uv(A[0], A[2]), uv(B[0], B[2]), uv(C[0], C[2]), uv(E[0], E[2])]);
         }
       }
       for (const [a, b, c2, d2] of [[X0 - 3000, Z0 - 3000, X0, Z1 + 3000], [X0, Z1, X1 + 3000, Z1 + 3000]]) {   // the open ocean beyond the model: west and south of it
-        const A = [a, seaY, b], B = [c2, seaY, b], C = [c2, seaY, d2], E = [a, seaY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
+        const A = [a, wY, b], B = [c2, wY, b], C = [c2, wY, d2], E = [a, wY, d2]; sc.get(-1e5, -1e5).quadUp(A, B, C, E, [deep, deep, deep, deep], [uv(a, b), uv(c2, b), uv(c2, d2), uv(a, d2)]); }
       // in the rain the sea mirrors the grey overcast instead of the blue sky: its colour drawn towards a grey green, the sun's glitter gone (js/world-realizem3.js hands over the water on the road, 0..1)
       // (the swell: three long trains from the open ocean in the south-west, 21-52 m, seen from the road 25-135 m above the bay, where the wavelets are too fine to show; the wind's darker
       // patches and a few white crests on it; every train turns a whole number of times per wrap of the picture's offset, the clock)
@@ -533,7 +537,9 @@
         out.dyn.seaWet = (w) => { W.value = w; G.value = (1 - 0.85 * w) * (1 - 0.7 * sN); }; out.dyn.seaNight = (n) => { if (n !== sN) { sN = n; out.dyn.seaWet(W.value); } };
         const SW = [[0.83, -0.56, 52, 3, 0.085], [0.95, -0.31, 33, 4, 0.08], [0.6, -0.8, 21, 5, 0.07]].map(([x, z, l, n, a]) => { const k = TAU / l; return [`dot( cP, vec2( ${f(x * k)}, ${f(z * k)} ) ) - cT * ${n}.0`, `vec2( ${f(x)}, ${f(z)} ) * ${f(a)}`]; });
         wMat.onBeforeCompile = (sh, rr) => { base(sh, rr); sh.uniforms.chWet = W; sh.uniforms.chGl = G;
-          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float chWet, chGl;')
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kelp;\nvarying float vKp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKp = kelp;');
+          // (the sky's share in the water: a soft shoulder instead of the shared shader's hard limit, which drew the swell's far sides as flat grey slabs)
+          sh.fragmentShader = sh.fragmentShader.replace(/min\( wF, [\d.]+ \)/, '0.38 * ( 1.0 - exp( - wF / 0.38 ) ) * ( 1.0 - 0.45 * cKp )').replace('#include <common>', '#include <common>\nuniform float chWet, chGl;\nvarying float vKp;')
             .replace('#include <color_fragment>', ['#include <color_fragment>', 'float cD = length( vWw - cameraPosition ), cT = 6.2831853 * vWt, cK = 1.0 - smoothstep( 250.0, 1100.0, cD );',
               'vec2 cP = vWw.xz + 9.0 * vec2( wNoise( vWw.xz * 0.021 ), wNoise( vWw.zx * 0.019 + 5.0 ) );',
               'float c1 = ' + SW[0][0] + ', c2 = ' + SW[1][0] + ', c3 = ' + SW[2][0] + ', cW = wNoise( vWw.xz * 0.011 + 3.0 ) * 0.65 + wNoise( vWw.xz * vec2( 0.05, 0.027 ) ) * 0.35;',
@@ -541,12 +547,18 @@
               'diffuseColor.rgb *= 1.0 + cK * 0.16 * cH - 0.22 * smoothstep( 0.42, 0.72, cW );',
               'diffuseColor.rgb += vec3( 0.0, 0.035, 0.03 ) * smoothstep( 0.35, 0.95, cH ) * cK;',   // (the light through the crests)
               'float cF = smoothstep( 0.5, 0.86, cH ) * smoothstep( 0.6, 0.74, wNoise( vWw.xz * vec2( 0.19, 0.12 ) + 11.0 ) * 0.62 + wNoise( vWw.xz * 0.9 ) * 0.38 ) * ( 1.0 - smoothstep( 380.0, 800.0, cD ) );',
+              // (the kelp's fronds on the water: brown olive streaks along the swell, thinning out to single ones at the belt's edge)
+              'float cKp = 0.0; if ( vKp > 0.02 ) { vec2 kP = vec2( dot( cP, vec2( 0.83, -0.56 ) ), dot( cP, vec2( 0.56, 0.83 ) ) ); float kN = wNoise( kP * vec2( 0.06, 0.045 ) ) * 0.42 + wNoise( kP * vec2( 0.24, 0.12 ) + 3.0 ) * 0.34 + wNoise( kP * vec2( 1.1, 0.4 ) ) * 0.24;',
+              'cKp = smoothstep( 0.87 - 0.38 * vKp, 1.03 - 0.38 * vKp, kN ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.19, 0.15, 0.058 ) * ( 0.55 + 0.9 * kN ), 0.72 * cKp ); }',
               'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.9, 0.9 ), 0.8 * cF );',
               'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.88, 1.03, 1.02 ) * ( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) * 0.95 + 0.02 ), 0.72 * chWet );'].join('\n'))
             .replace('normal = normalize( ( viewMatrix * vec4( -wG.x', 'wG += cK * ( ' + [1, 2, 3].map(q => SW[q - 1][1] + ' * cos( c' + q + ' )').join(' + ') + ' );\nnormal = normalize( ( viewMatrix * vec4( -wG.x')
             .replace('outgoingLight += directionalLights[ 0 ].color * wSh', 'outgoingLight += directionalLights[ 0 ].color * chGl * wSh'); };
-        wMat.customProgramCacheKey = () => 'chSea2|' + key; out.dyn.seaW = W; }
-      sc.addTo(root, wMat, false, true); out.dyn.water = tex.water; out.sea = seaY;
+        wMat.customProgramCacheKey = () => 'chSea3|' + key; out.dyn.seaW = W; }
+      { const n0 = root.children.length; sc.addTo(root, wMat, false, true); for (const m of root.children.slice(n0)) { const p = m.geometry.attributes.position, K = new Float32Array(p.count), C = new Map();
+          for (let i = 0; i < p.count; i++) { const x = p.getX(i) + m.position.x, z = p.getZ(i) + m.position.z, k = x + ',' + z; let v = C.get(k); if (v === undefined) { v = kelpAt(x, z); C.set(k, v); if (v > 0.5) nKelp++; } K[i] = v; }
+          m.geometry.setAttribute('kelp', new THREE.BufferAttribute(K, 1)); } }
+      out.dyn.water = tex.water; out.sea = seaY;
       // the haze over the bay: 4 x the reach of the track's own (about 750 m instead of 190 m), so that from the road 25-135 m above the
       // water the blue surface shows wherever it is in the frame and fades into a soft horizon (with the short haze the whole right side
       // ended in a pale grey void); a constant over the whole drive, the camera's place is not needed (x, z of the camera; js/render.js, the fog)
@@ -562,7 +574,7 @@
           if (vrDist(x0, z0) > 420) { x0 += 28; continue; }
           const n = (wet(x0, z0) ? 1 : 0) + (wet(x0 + cs, z0) ? 1 : 0) + (wet(x0, z0 + cs) ? 1 : 0) + (wet(x0 + cs, z0 + cs) ? 1 : 0);
           const cr = [[x0, z0], [x0 + cs, z0], [x0 + cs, z0 + cs], [x0, z0 + cs]].map(([a, b]) => surf(a, b)); if (!n || Math.max(...cr) < 0.02) continue;
-          const y = seaY + 0.06, A = [x0, y, z0], B = [x0 + cs, y, z0], C = [x0 + cs, y, z0 + cs], E = [x0, y, z0 + cs], c = cr.map(F);
+          const y = seaY + 0.12, A = [x0, y, z0], B = [x0 + cs, y, z0], C = [x0 + cs, y, z0 + cs], E = [x0, y, z0 + cs], c = cr.map(F);
           const gq = fc.get(x0, z0); gq.A = true; gq.quadUp(A, B, C, E, c, [uv(x0 * 3, z0 * 3), uv((x0 + cs) * 3, z0 * 3), uv((x0 + cs) * 3, (z0 + cs) * 3), uv(x0 * 3, (z0 + cs) * 3)]);
         }
         // (its own picture, not the water's: a lace of foam that thins out to sea, in lines rolling in towards the rocks; white by day, a dull grey in the rain)
@@ -1596,7 +1608,7 @@
 
     /* ---- life by the road and on the sea: chacma baboons (the cliffs' known residents) in troops on the lay-bys' walls and the verges, kelp beds in
        the shallows off the rocks, fishing boats and a yacht on the bay with their white wakes, people and sunshades on the beach at Hout Bay ---- */
-    let nBab = 0, nKelp = 0, nBoat = 0;
+    let nBab = 0, nBoat = 0;
     {
       const RB = rng(3061), bab = new IChunks(chBaboonGeo(), pMat, 160), troop = (x0, z0, hd0, n, spread) => {
         for (let k = 0; k < n; k++) { const x = x0 + (RB() - 0.5) * spread, z = z0 + (RB() - 0.5) * spread, nn = vrNear(x, z); if ((nn.i >= 0 && Math.abs(nn.lat) < w + 1.3) || sea(x, z) || chSlope(x, z) > 0.9) continue;   // (off the asphalt; on the verge inside the barriers: on its surface)
@@ -1604,16 +1616,10 @@
       views.forEach((v, k) => { if (k % 3 !== 1) return; troop(v.x, v.z, Math.atan2(-T.nz[v.i] * v.sd, -T.nx[v.i] * v.sd), 3 + Math.floor(RB() * 4), v.r * 1.2); });   // (on the lay-by, facing the road)
       for (const d of [620, 1650, 2950, 3900, 4500]) { const sd = RB() < 0.6 ? -1 : 1, i0 = T.idx(sStart + d), bar = sd > 0 ? T.br[i0] : T.bl[i0], [x, z, i] = onSide(sStart + d, sd, w + 2.5 + RB() * 2 - bar); if (excluded(x, z)) continue; troop(x, z, Math.atan2(-T.nz[i] * sd, -T.nx[i] * sd), 4 + Math.floor(RB() * 4), 7); }   // (on the verge by the asphalt, as they sit by the real road)
       bab.addTo(root, false);
-      // kelp: dark olive-brown beds just under the surface where the sea is 1-10 m deep, in patches (a 10 m grid within 420 m of the road)
-      const kc = [[0.13, 0.21, 0.2], [0.16, 0.22, 0.19], [0.11, 0.2, 0.2]], ke = [0.07, 0.26, 0.4], D = P.D;   // (ke: the bed's edge goes over into the water's colour)
-      for (let z = D.z0; z < D.z0 + (D.nz - 1) * D.cell; z += 10) for (let x = D.x0; x < D.x0 + (D.nx - 1) * D.cell; x += 10) {
+      // (the kelp's belts are drawn in the sea itself, kelpAt above; the dice of the old patches are still thrown, so the boats and the people after them keep their places)
+      { const D = P.D; for (let z = D.z0; z < D.z0 + (D.nz - 1) * D.cell; z += 10) for (let x = D.x0; x < D.x0 + (D.nx - 1) * D.cell; x += 10) {
         if (vrDist(x, z) > 420 || P.n7(x * 1.4, z * 1.4) < 0.6 || RB() < 0.35) continue;
-        const dpt = seaY - (vrDist(x, z) < 470 ? chGround(x, z) : chFar(x, z)); if (dpt < 1.2 || dpt > 10) continue;
-        const g = scen.get(x, z), r0 = 1.6 + RB() * 2.6, c = kc[Math.floor(RB() * 3)], y = seaY + 0.04, n = 7, P0 = [x, y, z];
-        const kh = Math.round(x * 3 + z), kr = rpHash(kh, 17) * TAU, kv = q => { const a = q / n * TAU, f = r0 * (0.4 + 0.95 * rpHash(q % n, kh)), u = Math.cos(a) * f * 1.5, v = Math.sin(a) * f * 0.75; return [x + Math.cos(kr) * u - Math.sin(kr) * v, y, z + Math.sin(kr) * u + Math.cos(kr) * v]; };   // (a ragged streak, not a round slab)
-        for (let q = 0; q < n; q++) g.triO(P0, kv(q + 1), kv(q), c, [x, y - 5, z], ke, ke);
-        nKelp++;
-      }
+        const dpt = seaY - (vrDist(x, z) < 470 ? chGround(x, z) : chFar(x, z)); if (dpt >= 1.2 && dpt <= 10) { RB(); RB(); } } }
       // the boats: a hull tapered to the bow, a cabin or a mast, a white wake behind (those under way); on water 6 m deep or more, 70-380 m off the road
       const boat = (x, z, rot, L, kind, wake) => { const g = scen.get(x, z), c = Math.cos(rot), sn = Math.sin(rot), y = seaY, Q = (u, v, h) => [x + c * u - sn * v, y + h, z + sn * u + c * v], W = L * 0.32, hull = kind === 1 ? [0.95, 0.95, 0.93] : [[0.86, 0.22, 0.16], [0.2, 0.36, 0.62], [0.95, 0.95, 0.93]][Math.floor(RB() * 3)];
         g.quadO(Q(-L / 2, -W / 2, 0.6), Q(L * 0.25, -W / 2, 0.6), Q(L * 0.25, W / 2, 0.6), Q(-L / 2, W / 2, 0.6), [0.78, 0.7, 0.56], Q(0, 0, -2));   // the deck
