@@ -516,7 +516,7 @@
       const v = 1 - 0.96 * (k + 0.5) / n, a = k * 2.4 + R() * 0.8, s = Math.sqrt(1 - v * v), c = Math.cos(a) * s, d = Math.sin(a) * s, b = K[Math.floor(f0 + k * 1.146) % 3], q = r * (0.6 + 0.2 * R()) * b, M = [x + c * q, y + h * (0.12 + 0.66 * v * b), z + d * q];
       const N = en([c + (R() - 0.5) * 1.1, v + 0.2 + (R() - 0.5) * 0.7, d + (R() - 0.5) * 1.1]), p = en([-N[2], 0, N[0] + 1e-4]), w = [N[1] * p[2], N[2] * p[0] - N[0] * p[2], -N[1] * p[0]], t = R() * 6.2832, i = Math.cos(t), j = Math.sin(t), e = r * (0.6 + 0.24 * R()) * e0, sv = 0.88 + 0.24 * R();
       const V = [[-1, 0.667], [1, 0.667], [0, -1.333]].map(([o, l]) => [0, 1, 2].map(m => M[m] + e * (o * (p[m] * i + w[m] * j) + l * (w[m] * i - p[m] * j))));
-      const C = V.map(P => { const f = clamp((P[1] - y) / h, 0, 1.1), o = (0.55 + 0.68 * f) * sv; return [col[0] * o * (1 + 0.08 * f), col[1] * o, col[2] * o * (1 - 0.08 * f)]; }), O = V.map(P => en([(P[0] - x) / r, (P[1] - y) / h + 0.3, (P[2] - z) / r]));
+      const C = V.map(P => { const f = clamp((P[1] - y) / h, 0, 1.1), o = (NIZKA ? 0.72 + 0.72 * f : 0.6 + 0.66 * f) * sv; return [col[0] * o * (1 + 0.08 * f), col[1] * o, col[2] * o * (1 - 0.08 * f)]; }), O = V.map(P => en([(P[0] - x) / r, (P[1] - y) / h + 0.3, (P[2] - z) / r]));
       const u0 = (k % 4) * 0.125 + 0.003, u1 = u0 + 0.119; g.triON(V[0], V[1], V[2], O[0], O[1], O[2], [x, y, z], C[0], C[1], C[2], [u0, 0.245], [u1, 0.245], [(u0 + u1) / 2, 0.006]); }
   }
   // a tussock of ichu on its foot (x, y, z), h its height: blades in a ring, bent outwards; the ground's own colour there, half way to straw, dark at the foot
@@ -578,14 +578,14 @@
   // (ena: one bed only, for the single boulders on the low tier). On a steep bank the beds lean with it (sl; p[3]: by how much), or the block would stand
   // below it like a pillar
   function klada(g, gs, x, z, L, W, h, a, k0, nag, zem, ena) {
-    const H = API.rpHash, n = NIZKA ? 6 : 8, c = Math.cos(a), s = Math.sin(a), t0 = 0.5 + 0.11 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z], oglat = (w) => Math.sign(w) * Math.abs(w) ** 0.7;
+    const H = API.rpHash, n = NIZKA ? 6 : 8, c = Math.cos(a), s = Math.sin(a), t0 = 0.61 + 0.12 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z], oglat = (w) => Math.sign(w) * Math.abs(w) ** 0.7;
     for (let k = 0; k < n; k++) { const t = (k + 0.5 + 0.7 * (H(k0 + k, 7) - 0.5)) * 6.2832 / n, q = 0.74 + 0.42 * H(k0 + k, 8); R0.push([oglat(Math.cos(t)) * L * q, oglat(Math.sin(t)) * W * q]); }
     const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.4 * L, mv = (H(k0, 12) - 0.5) * 0.4 * W, b1 = 0.34 + 0.3 * H(k0, 15), gx = (vrGround(x + 1, z) - vrGround(x - 1, z)) / 2, gz = (vrGround(x, z + 1) - vrGround(x, z - 1)) / 2, gg = Math.hypot(gx, gz) || 1e-6, sl = 0.9 * sstep(0.4, 1.1, gg), sk = Math.hypot(1, sl * gg), hh = h * (1 + 0.6 * (sk - 1));   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
     const obroc = (r, q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.24 * (H(k0 + k, 40 + r) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m, dx = c * u - s * v, dz = s * u + c * v, w1 = (dx * gx + dz * gz) / gg * (1 - 1 / sk) / gg, X = x + dx - gx * w1, Z = z + dz - gz * w1, t = vrGround(X, Z), d = sl * (t - y0); return [X, r ? y0 + hh * (y + 0.18 * (H(k0 + k, 60 + m) - 0.5)) + u * nag * (1 - sl) + d : t - 0.12, Z, d]; });
-    const V = ena ? [obroc(0, 1.05, 0, 0), obroc(3, 0.76, 1, 0)] : [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], vr = V.length - 1, ton = ena ? [0.8, 1.04] : [0.8, 1, 0.84, 1.04], pz = ena ? [0.8, 0] : [0.8, 0.12, 0.06, 0], O = [0, 1, 2, 3].map(j => V[vr].reduce((m, p) => m + p[j], 0) / n);
+    const V = ena ? [obroc(0, 1.05, 0, 0), obroc(3, 0.76, 1, 0)] : [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], vr = V.length - 1, ton = ena ? [0.8, 1.04] : [0.8, 1, 0.84, 1.04], pz = ena ? [0.68, 0] : [0.68, 0.1, 0.05, 0], O = [0, 1, 2, 3].map(j => V[vr].reduce((m, p) => m + p[j], 0) / n);
     const [K0, K1] = KAMEN, um = (K0 + K1) / 2, uk = (K1 - K0) / 3.5, vb = 0.1 + 0.08 * H(k0, 13), ku = Math.min(uk, (K1 - K0) / (2.2 * L)), kv = Math.min(0.25, 0.24 / (1.1 * W)), S = [x, y0 - 0.2 * h, z], G = [0, 1, 0];
     const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - p[3] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is; a sheer face is turned up a little: limestone in the shade is lit by the sky, not black)
-    const bar = (r, k) => { const q = t0 * ton[r] * (0.88 + 0.24 * H(k0 + k * 3 + r, 9)); return [q, q * 0.975, q * 0.91].map((w, j) => lerp(w, zem[j] * 0.9, pz[r])); };
+    const bar = (r, k) => { const q = t0 * ton[r] * (0.88 + 0.24 * H(k0 + k * 3 + r, 9)); return [q, q * 0.985, q * 0.94].map((w, j) => lerp(w, zem[j] * 0.95, pz[r])); };
     const plan = (p) => [clamp(um + ((p[0] - x) * c + (p[2] - z) * s) * ku, K0, K1), clamp(0.75 + ((p[2] - z) * c - (p[0] - x) * s) * kv, 0.51, 0.99)];
     const ploskev = (A, Q, C, D, r, k, e, m) => { const w = [Q[0] - A[0], Q[1] - A[1], Q[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], f = [w[1] * v[2] - w[2] * v[1], w[2] * v[0] - w[0] * v[2], w[0] * v[1] - w[1] * v[0]], l = (Math.hypot(...f) || 1) * ((f[0] * (A[0] - S[0]) + f[1] * (A[1] - S[1]) + f[2] * (A[2] - S[2])) < 0 ? -1 : 1);
       const N = [A, Q, C, D].map(p => { const o = nor(p, m), q = [0, 1, 2].map(j => o[j] * 0.45 + f[j] / l * 0.55 + (j === 1 && !m ? 0.34 : 0)), i = Math.hypot(...q) || 1; return q.map(t => t / i); });
@@ -638,8 +638,8 @@
             if (NIZKA || e < 5) API.ouRod(gg, NIZKA || e > 3 ? [x, y - 0.2, z] : E, P, NIZKA ? 0.1 : 0.055, lub, 4); if (NIZKA || e < 3) jedro(P[0], P[1] - 0.05, P[2], rr * 0.62, rr * 0.34, [0.17, 0.19, 0.125]);
             kepa(prem, P[0] - x, P[1], P[2] - z, rr, 0.55, [0.29 * q, 0.33 * q, 0.225 * q], R, NIZKA ? 6 : 7, true, os); }
           if (!NIZKA) API.ouRod(gg, [x, y - 0.2, z], E, 0.1, lub, 5); GRMI.push([x, z, 0.9]); st.quenua++; continue; }
-        const suh = R() < 0.22, sv = R(), b = (e) => (suh ? [0.41, 0.385, 0.315] : [lerp(0.35, 0.47, sv), lerp(0.385, 0.485, sv), lerp(0.285, 0.395, sv)]).map(w => w * q * e);   // (dry twigs; from dark green to the grey-green of the park's Baccharis)
-        jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, b(0.42)); if (NIZKA) grm(g, x, y, z, r, 0.95, b(1), R, 5);
+        const suh = R() < 0.22, sv = R(), b = (e) => (suh ? [0.5, 0.475, 0.395] : [lerp(0.415, 0.55, sv), lerp(0.455, 0.575, sv), lerp(0.335, 0.465, sv)]).map(w => w * q * e);   // (dry twigs; from dark green to the grey-green of the park's Baccharis)
+        jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, b(NIZKA ? 0.62 : 0.5)); if (NIZKA) grm(g, x, y, z, r, 0.95, b(1), R, 5);
         else { const t = R() * 6.2832; grm(g, x, y, z, r, 0.95, b(1), R, 14); for (const e of R() < 0.5 ? [1] : [1, -1]) { const f = 0.5 + 0.22 * R(), X1 = x + Math.cos(t) * e * r * 0.95, Z1 = z + Math.sin(t) * e * r * 0.95; grm(g, X1, vrGround(X1, Z1), Z1, r * f, 0.95, b(0.9 + 0.2 * R()), R, 7); } }
         GRMI.push([x, z, r]); st.matoral++; }
     }
@@ -712,7 +712,7 @@
       for (let k = 0; k < 6; k++) { const o = bar + (k < 2 ? 1.6 + R() * 3 : k < 5 ? 2 + R() * 12 : 12 + R() * 22), [x, z] = at(o), n = API.vrNear(x, z); if (n.i >= 0 && n.dd < 0.35) continue;
         const lc = API.vrLC(x, z); if (lc === 3 || lc === 5 || ctx.excluded(x, z) || API.vrSlope(x, z) > 1.1) continue;
         const y = vrGround(x, z); if (lc === 1) { if (R() < 0.3) { const q = 0.9 + R() * 0.2; B.soil(ctx.scen, vrGround, x, z, 0.8 + R() * 1.2, [0.43 * q, 0.38 * q, 0.29 * q], R, 0.05); st.listje++; continue; } if (R() < 0.55) continue; }
-        if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; if (!NIZKA) jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, [0.21, 0.225, 0.165]); grm(ch.get(x, z), x, y, z, r, 0.95, [0.47 * q, 0.5 * q, 0.385 * q], svoj(18), NIZKA ? 5 : 14); GRMI.push([x, z, r]); st.grm++; continue; }
+        if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; if (!NIZKA) jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, [0.26, 0.28, 0.205]); grm(ch.get(x, z), x, y, z, r, 0.95, [0.525 * q, 0.56 * q, 0.43 * q], svoj(18), NIZKA ? 5 : 14); GRMI.push([x, z, r]); st.grm++; continue; }
         const h = 0.3 + R() * 0.26 + (k === 5 ? 0.16 : 0); karta(x, y, z, i, h * (1.6 + R() * 0.9), h, barva(x, z, 0.6)); }
     }
     roquedal(ctx, { ch, karta, rozeta, jedro, barva, usta, GRMI, B, st }); temelji(ch, st);
