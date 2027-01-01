@@ -319,7 +319,30 @@ Palme, svetilke in grmi ne stojijo več v novih zidovih in stavbah; drugod po pr
 
 Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 218 klicev in 684 tisoč oglišč, VISOKA (`--h0`) 300 klicev in 815 tisoč oglišč (1. krog: 222 in 677, 322 in 791). Na VISOKI se svet zdaj deli na malo večje kose (`KLIC`), zato je klicev manj in oglišč nekaj več.
 
-Od predlogov 1. kroga je odprt še **Portier (1394–1430 m)**: v OpenStreetMap teče proga pod viaduktom 92627405 in ploščadjo 1470365896, v igri je tam odprto. Most bi moral za kamero zbledeti; viden bi bil približno sekundo na krog.
+Portier (1394–1430 m), ki je po 1. krogu ostal odprt, je narejen v 3. krogu.
+
+Pri osveževanju golden posnetkov se spremeni slika sveta (`tests/browser/world.test.mjs`).
+
+## Grafika P18, 3. krog (1. 1. 2027)
+
+Primerjava z OpenStreetMap je pokazala tri kraje, kjer je igra kazala travnat ali skalnat klanec, v resnici pa tam stojijo mostna ploščad, stavbe, oporni zidovi in ulice. Spremenjen je samo izris (`js/world-monaco.js`); potek, širina in fizika ceste so isti.
+
+| Mesto (m) | Razlika prej | Zdaj | Vir v OpenStreetMap |
+|---|---|---|---|
+| 1289–1470 (Portier) | raven tlak, šotori in travnat breg, brez mostu in brez stavbe med krakoma proge | viadukt in ploščad na obeh straneh proge, klančina z dvema portaloma, stavba med krakoma, krožišče na višini proge | viadukt 92627405, ploščad 1470365896, klančina 176334446, stavba 161733281 |
+| 2840–2990 levo in naprej | travnat klanec od obale do ulice pod Skalo | dolga stavba ob morju, ulica na opornem zidu z oboki, pod njo raven tlak | stavba 161885377, cesta 169297863 in 712182870 |
+| 2970–3010 levo | koničasti kamniti klini, ulice 4 do 13 m previsoko | ulice se spustijo do višine proge, kot si sledijo v križišču | ceste 166558481, 4227230, 503813541, 8056043, 176774211, 176774263, 423632259, 4227242 |
+| 2985 levo | ulica izgine v kamniti steni | ustje predora v opornem zidu, z betonskim okvirjem in temno cevjo | predor 80378485 |
+
+**Ocena brez vira:**
+
+- Portier: višina ploščadi (14,8 m), zidovi in streha. V resnici je ploščad tudi nad progo; v igri je nad vozno površino odprto, ker kamera za avtom gleda od zgoraj in bi streha zakrila avto. Stavba 161733281 (27 m) je odrezana 10,4 m od osi proge.
+- Nabrežje: višina stavbe (streha 14 m nad morjem) in ulice, oboki in delitev zidu. Zahodni del stavbe leži v igri v izteku proge, zato je tam oporni zid z oboki; vogal ob ograji je posnet.
+- Križišče: nagibi ulic (OpenStreetMap višin ne navaja, višinski model s celicami 30 m je tam zaradi bližnje Skale previsok) ter velikost in okvir ustja predora.
+
+Šotori, nadstreški in štiri palme, ki so stali na mestu ploščadi, klančine in stavbe pri Portierju, so odstranjeni. Pročelja drugih stavb in palme drugod so enaki kot prej.
+
+Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 217 klicev in 682 tisoč oglišč, VISOKA (`--h0`) 302 klica in 845 tisoč oglišč (2. krog: 218 in 684, 300 in 815).
 
 Pri osveževanju golden posnetkov se spremeni slika sveta (`tests/browser/world.test.mjs`).
 
@@ -408,7 +431,7 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 
 1. Velike ploščadi (0–150 in 2750–3250 m desno, 2950 m levo, 1450 m desno) imajo od 26. 12. 2026 opremo, a po oceni: v podatkih zanjo ni vira (vprašanje 3).
 2. Rdeče-beli robniki so ob skoraj vseh ovinkih; v resnici naj bi bili krajši. Točnih leg v podatkih ni.
-3. Pročelja imajo od 26. 12. 2026 štiri vrste oken in osem vrst pritličij, izbranih po višini stavbe (ocena); edina obokana stena je ob nabrežni cesti (2182–2395 m desno) in je prav tako ocena.
+3. Pročelja imajo od 26. 12. 2026 štiri vrste oken in osem vrst pritličij, izbranih po višini stavbe (ocena); obokani steni sta ob nabrežni cesti (2182–2395 m desno) in pod Skalo (2840–2990 m levo), obe sta prav tako ocena.
 4. Pobočje na 250 m desno ima suho travo in grmovje po oceni (ESA WorldCover tam ne kaže rastja, drugega vira ni); na 2190–2350 m desno so od 26. 12. 2026 stavbe iz OpenStreetMap.
 5. Palme in svetilke ob ograji niso kartirane (vprašanje 4).
 6. Ograja je povsod enaka (od 26. 12. 2026 tri vrste jeklenih pasov in mreža nad njimi); kje so v resnici druge vrste, ni vira.
@@ -425,6 +448,7 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 - Razdelitev parkirišč na mesta je po običajni meri, ne kartirana. Drevesa iz ESA WorldCover stojijo na celicah 10 m, ne na izmerjenih legah.
 - Kapljice dežja se vidijo tudi v predoru, ker pokrov tam zbledi.
 - Nabrežna cesta (poti 699218006 in 25082741, 2182–2395 m desno) je izrisana v višini obale, ki je ocena: višinski model ima tam pobočje. Nekaj kratkih koncev ulic za stavbami in na pečini manjka.
+- Portier (1289–1470 m): ploščad in viadukt sta nad progo odprta, ker bi streha kameri za avtom zakrila avto. Križišče pod Skalo (2970–3010 m levo): nagibi ulic so ocena, ker je višinski model tam zaradi bližnje Skale previsok.
 - Različica 7 (26. 12. 2026), ocena brez vira: vrste oken in pritličij, razpored naprav na strehah, zaplate, jaški in razpoke v cesti, obloge in vrata v predoru, vrsta palm in oblika krošenj, grmi in gredice, pasovi opreme na ploščadih, zasedenost parkirnih mest (~70 %), oprema na robu obale, prižgana okna in odsevi; višine dorisanih stavb brez oznake v OpenStreetMap.
 - Referenca varovalke zamrznjenih prog (`tests/golden/testne-proge.json`) je osvežena samo za Monako, z orodjem in zapisanim razlogom (posodobitev je uporabnik izrecno odobril 24. 12. 2026).
 
