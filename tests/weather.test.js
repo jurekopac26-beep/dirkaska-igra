@@ -135,13 +135,13 @@ const f3 = (x) => (Number.isFinite(x) ? x.toFixed(3) : String(x));
 }
 
 // 6. winter (Race opts winter): cold tarmac grips less (x0.70), a gravel road packed with snow much less (x0.45; a real gravel stage: Katu-Jaryk);
-// under falling snow (winter and rain) the tarmac's two shares multiply, a road already packed with snow stays as it is (snow on snow);
+// under falling snow (winter and rain) the tarmac's two shares multiply, a road already packed with snow stays as it is (snow on snow) but for its snow patches;
 // the AI's profile follows (the shares measured on the car: oprijem.test.js)
 {
   const mk = (id, winter, rain) => new C.Race(track(id), { numAI: 1, playerGrid: 2, laps: 1, playerModel: C.MODELS[4], phys: 'cs', seed: 3, winter, rain });
   const a = mk('rbring', false), b = mk('rbring', true), g = mk('katu', true), gr = mk('katu', true, 1), br = mk('rbring', true, 1), R = (r) => r.vprof.reduce((x, v) => x + v, 0) / r.vprof.length;
   check('winter: tarmac x0.70 (x0.65 again under falling snow), a snowy gravel road x0.45 (the same under falling snow), the AI slower through the corners',
-    a.player.wet === 1 && Math.abs(b.player.wet - 0.7) < 1e-9 && Math.abs(g.player.wet - 0.45) < 1e-9 && Math.abs(gr.player.wet - 0.45) < 1e-9 && Math.abs(br.player.wet - 0.7 * 0.65) < 1e-9 && R(b) < R(a) && R(br) < R(b) && Math.abs(R(gr) / R(g) - 1) < 1e-9,
+    a.player.wet === 1 && Math.abs(b.player.wet - 0.7) < 1e-9 && Math.abs(g.player.wet - 0.45) < 1e-9 && Math.abs(gr.player.wet - 0.45) < 1e-9 && Math.abs(br.player.wet - 0.7 * 0.65) < 1e-9 && R(b) < R(a) && R(br) < R(b) && R(gr) < R(g) && R(gr) > 0.85 * R(g),   // (the snow patches at the top, sneg-krpe.test.js, slow the AI under falling snow)
     `grip ${a.player.wet} / ${b.player.wet} (${br.player.wet.toFixed(3)}) / ${g.player.wet} (${gr.player.wet.toFixed(3)}), profile ${R(a).toFixed(1)} vs ${R(b).toFixed(1)} vs ${R(br).toFixed(1)} m/s`);
 }
 

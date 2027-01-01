@@ -1664,10 +1664,11 @@ const Core = (function () {
 
     // speed profile for a given lateral accel limit (m/s^2) and braking decel
     // aero: grip that grows with speed, latA (1 + aero v^2) (the formula's wings): v^2 (curvature - latA aero) = latA (no limit once the wings hold any bend);
+    // sp: the snow patches (Race.snp): { k: their strength at every sample, g, b: the grip's and the brakes' share left on them }
     // settMu: the share of the grip left on the cobbles (def.setts); snow: a mixed stage in winter, the grip left on its snowy gravel against its tarmac (Race.cold.mk)
     // gz (Nova's races, NVK.aiGz): the car is lighter over a crest, heavier in a dip, by the square of its speed (NVK.gz), so with cz the bend up (+) or
     // down (-) there (_gzBend) v^2 (curvature - latA aero) = latA (1 + v^2 cz), and over a crest it brakes that much less
-    speedProfile(latA, brakeA, vtop, wMax, aero, settMu, snow, snowB, gz) {
+    speedProfile(latA, brakeA, vtop, wMax, aero, settMu, snow, snowB, gz, sp) {
       const N = this.N, rk = this.rk, rds = this.rds, la = latA * (aero || 0), gk = this.gk, cz = gz && this.hasElev ? this._gzBend(gz) : null;
       const v = new Float32Array(N);
       const vAt = (A, kk, i) => {   // the speed at which the grip A (m/s^2) just holds the bend kk
@@ -1683,19 +1684,22 @@ const Core = (function () {
       if (gk) for (let i = 0; i < N; i++) { const g = gAt(i); if (g !== 1) v[i] = vAt(latA * g, Math.max(Math.abs(rk[i]), 1e-5) - la * g, i); }
       if (this.settAt && settMu) for (let i = 0; i < N; i++) if (this.settAt[i]) { const kk = Math.max(Math.abs(rk[i]), 1e-5) - la * settMu; if (kk > 1e-6) v[i] = Math.min(v[i], vAt(latA * settMu, kk, i)); }
       if (this.bank) for (let i = 0; i < N; i++) { const b = this.bank[i], kk = Math.max(Math.abs(rk[i]), 1e-5) - la; if (b > 0) v[i] = vAt(latA + G * b / Math.sqrt(1 + b * b), kk, i); }   // a banked bend carries part of the cornering force
+      if (sp) for (let i = 0; i < N; i++) if (sp.k[i] > 0) {   // (a snow patch: the corner at its grip, a bank still helps)
+        const g0 = gAt ? gAt(i) : 1, g = lerp(g0, Math.min(g0, sp.g), sp.k[i]), b = this.bank ? this.bank[i] : 0; v[i] = Math.min(v[i], vAt(latA * g + (b > 0 ? G * b / Math.sqrt(1 + b * b) : 0), Math.max(Math.abs(rk[i]), 1e-5) - la * g, i)); }
+      const pB = sp ? (i) => sp.k[i] > 0 ? lerp(1, Math.min(1, sp.b / (bAt ? bAt(i) : 1)), sp.k[i]) : 1 : () => 1;   // (and the brakes' share on it)
       if (wMax) for (let i = 0; i < N; i++) v[i] = Math.min(v[i], wMax / Math.max(Math.abs(rk[i]), 1e-5));   // cs: the car turns no faster than wMax (rad/s) along its path
       if (this.open) {   // open road: come to a stop at the far end of the road, nothing wraps
         v[N - 1] = 0;
-        if (gk) { for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brakeA * bAt(i) * rds[i] * bz(i, v[i + 1]))); return v; }   // a road of several surfaces (Harju): brake by each one's grip
+        if (gk) { for (let i = N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * brakeA * bAt(i) * pB(i) * rds[i] * bz(i, v[i + 1]))); return v; }   // a road of several surfaces (Harju): brake by each one's grip
         const gd = this.def.descent && this.def.gradeForce && this.hasElev ? this.grade : null;   // a descent (def.descent): braking downhill takes longer, as on the closed circuits below
-        for (let i = N - 2; i >= 0; i--) { const a = gd ? Math.max(brakeA * 0.6, brakeA + G * gd[i]) : brakeA; v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * a * rds[i] * bz(i, v[i + 1]))); }
+        for (let i = N - 2; i >= 0; i--) { const B = brakeA * pB(i), a = gd ? Math.max(B * 0.6, B + G * gd[i]) : B; v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * a * rds[i] * bz(i, v[i + 1]))); }
         return v;
       }
       // closed circuit with gravity on the slopes (def.gradeForce): braking downhill takes longer, uphill shorter
       const gr = this.def.gradeForce && this.hasElev ? this.grade : null;
       for (let pass = 0; pass < 3; pass++) {
-        if (gr) { for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N, a = Math.max(brakeA * 0.6, brakeA + G * gr[i]); v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * a * rds[i] * bz(i, v[b]))); } continue; }
-        for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N; v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * brakeA * rds[i] * bz(i, v[b]))); }
+        if (gr) { for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N, B = brakeA * pB(i), a = Math.max(B * 0.6, B + G * gr[i]); v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * a * rds[i] * bz(i, v[b]))); } continue; }
+        for (let i = N - 1; i >= 0; i--) { const b = (i + 1) % N; v[i] = Math.min(v[i], Math.sqrt(v[b] * v[b] + 2 * brakeA * pB(i) * rds[i] * bz(i, v[b]))); }
       }
       return v;
     }
@@ -2472,7 +2476,53 @@ const Core = (function () {
     if (!X) return null; const L = (Array.isArray(X) ? X : [X]).filter(p => p && typeof p === 'object'); if (!L.length) return null;
     let t = 0; return L.map(p => { const S = p.f != null, fd = S ? Math.max(0.0001, p.fd != null ? +p.fd : w || 0.06) : 0, f = S ? Math.max(0, +p.f - (p.fd != null ? 0 : fd / 2)) : 0, at = S ? f * E : Math.max(t, +p.at || 0), dur = S ? Math.max(0.001, fd * E) : Math.max(1, +p.dur || 60), r1 = clamp(+p.to || 0, 0, 1), q = { at, dur, r0: r, r1 }; if (S) { q.f = f; q.fd = fd; } r = r1; t = at + dur; return q; });
   }
-  const tlWxB = (c, trk, sf) => (c.wx ? c.wx.b : 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.rb : 1) : 1);   // a trailer's brakes: what its car's weather leaves them (and the snow on a stage's gravel under it)
+  // Snow patches on the road (P8, card 83; docs/dez-sneg.md, »Zasnežene krpe«): in a race in the snow (winter with rain, Race.snp) 5 to 30 % of the
+  // road is white and slipperier. On a climb its top: the highest samples, about `top` of the race's road; elsewhere patches lo..hi m long, about
+  // `flat` of it, spread along the road. k: the patch's strength at every sample (0..1, `ramp` m at its ends), from the road alone (a hash of the
+  // track's id, no random draw): the same for every race, friend and replay. g: the grip and the brakes left on it against a dry summer road (the
+  // winter road in the rain 0.455 and 0.49). Never by the start and the finish, in a tunnel (tun: m along the road, as their worlds build them),
+  // on ice, where it never snows (no: the worlds with out.noSnow) or on the frozen tracks
+  const SNKRP = { g: 0.35, top: 0.22, flat: 0.15, lo: 70, hi: 190, ramp: 15, run: 60, gap: 80, rise: 100, riseOpen: 60,
+    no: ['chapman', 'eljem', 'aguascalientes', 'koror', 'lombok', 'monaco', 'portobelo', 'quezaltepeque', 'sakhir', 'ujarras'], tun: {} };
+  const snkrpMem = new WeakMap();
+  function snkrpPlan(T) {
+    if (snkrpMem.has(T)) return snkrpMem.get(T);
+    const d = T.def, P = d.test || d.pending || d.ice || d.noWinter || SNKRP.no.includes(d.id) ? null : snkrpMake(T); snkrpMem.set(T, P); return P;
+  }
+  function snkrpMake(T) {
+    const N = T.N, ds = T.ds, K = SNKRP, L = T.open ? Math.min(T.len, T.raceLen || T.len) : T.len, n = Math.min(N, Math.floor(L / ds)), tun = K.tun[T.def.id] || [];
+    const free = new Uint8Array(n); for (let i = 0; i < n; i++) { const s = i * ds; free[i] = s > 90 && s < L - (T.open ? 60 : 220) && !tun.some(t => s > t[0] - 10 && s < t[1] + 10) ? 1 : 0; }
+    const on = new Uint8Array(n), runs = (a, v) => { const o = []; for (let i = 0; i < n;) { if (a[i] !== v) { i++; continue; } let j = i; while (j < n && a[j] === v) j++; o.push([i, j]); i = j; } return o; };
+    const share = () => { let c = 0; for (let i = 0; i < n; i++) c += on[i]; return c / n; };
+    let lo = Infinity, hi = -Infinity; if (T.hasElev && T.hy) for (let i = 0; i < n; i++) { lo = Math.min(lo, T.hy[i]); hi = Math.max(hi, T.hy[i]); }
+    const climb = hi - lo >= (T.open ? K.riseOpen : K.rise);
+    if (climb) {
+      const hs = Float32Array.from(T.hy.subarray ? T.hy.subarray(0, n) : T.hy.slice(0, n)).sort();
+      for (let w = K.top; w > 0.05; w -= 0.02) {
+        const h = hs[Math.floor((1 - w) * (n - 1))]; for (let i = 0; i < n; i++) on[i] = free[i] && T.hy[i] >= h ? 1 : 0;
+        for (const [a, b] of runs(on, 0)) if (a > 0 && b < n && (b - a) * ds < K.gap) { let ok = 1; for (let i = a; i < b; i++) ok &= free[i]; if (ok) on.fill(1, a, b); }
+        for (const [a, b] of runs(on, 1)) if ((b - a) * ds < K.run) on.fill(0, a, b);
+        if (share() <= 0.28) break;
+      }
+    }
+    if (!climb || share() < 0.06) {   // (the flat road; a climb whose top is all tunnel or finish)
+      let h = 2166136261; for (const c of String(T.def.id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const rnd = () => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+      const m = Math.max(2, Math.round(K.flat * L / ((K.lo + K.hi) / 2))), cell = n / m; on.fill(0);
+      for (let q = 0; q < m; q++) {
+        const l = Math.min(cell * 0.7, lerp(K.lo, K.hi, rnd()) / ds), c0 = (q + lerp(0.35, 0.65, rnd())) * cell;
+        for (let t = 0; t < 60; t++) {   // (on a free piece: the nearest to its place)
+          const c = c0 + (t & 1 ? 1 : -1) * (t >> 1) * 8 / ds, a = Math.round(c - l / 2), b = Math.round(c + l / 2); if (a < 1 || b >= n) continue;
+          let ok = 1; const g = Math.round(20 / ds); for (let i = Math.max(0, a - g); i < Math.min(n, b + g) && ok; i++) ok = free[i] && !on[i] ? 1 : 0; if (ok) { on.fill(1, a, b); break; }
+        }
+      }
+    }
+    const k = new Float32Array(N), R = Math.max(1, K.ramp / ds), list = runs(on, 1); if (!list.length) return null;
+    for (const [a, b] of list) for (let i = a; i < b; i++) k[i] = sstep(0, 1, Math.min(1, (Math.min(i - a, b - 1 - i) + 1) / R));
+    return { k, runs: list, share: share(), climb, L };
+  }
+  const snkrpAt = (c, trk, q) => { const k = trk.snp.k[q.i]; return k > 0 && !c.inPit && Math.abs(q.d) <= trk.wAt(q.i) + 0.3 ? k : 0; };   // (the patch under a wheel, 0..1)
+  const snkrpOn = (v, k, w) => k > 0 ? lerp(v, Math.min(v, SNKRP.g / w), k) : v;   // (v: the share the surface has, w: what the weather leaves the car already: together no less than g)
+  const tlWxB = (c, trk, sf, q) => snkrpOn(1, trk.snp ? snkrpAt(c, trk, q) : 0, c.wx ? c.wx.b : 1) * (c.wx ? c.wx.b : 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.rb : 1) : 1);   // a trailer's brakes: what its car's weather leaves them (and the snow on a stage's gravel under it)
   const tyreFor = (w) => w > 0.3 ? 'wet' : 'dry';   // the tyres to fit for a road with this much water
   // compounds of the slicks (Race opts compounds): g x their grip, wr x their wear, loss: the grip lost when worn out (the medium is the
   // slick above; the soft quicker and short-lived, the hard slower and lasting); col: the band on a formula's sidewalls (the renderer)
@@ -3640,12 +3690,12 @@ const Core = (function () {
         if (T.yA > yR + TLK.up) { T.yA = yR + TLK.up; if (T.vyA > 0) T.vyA = 0; } } }
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
     if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (Nova: lighter over a crest, heavier in a dip, as the cars, NVK.gz)
-    const N = (m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0)) * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
+    const N = (m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0)) * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1) * (trk.snp ? snkrpOn(1, snkrpAt(c, trk, q), c.wx ? c.wx.k : 1) : 1);
     // ---- its forces: the slope (where the track has it), the rolling and its brakes along it, the air ----
     let vl = T.vx * ct + T.vz * st;
     if (trk.def.gradeForce && !T.airA) { const gH = gr * (ct * (q.tx || 0) + st * (q.tz || 0)), a = -G * gH / Math.sqrt(1 + gH * gH); T.vx += ct * a * dt; T.vz += st * a * dt; vl += a * dt; }
     const Fmax = mu * N, brk = c.locked && !(c.speed > 0.5) ? 1 : clamp(c.csB || 0, 0, 1);
-    const Fb = T.airA ? 0 : Math.min(Fmax * 0.97, (TLK.roll * G + D.brk * brk * (0.55 + 0.45 * S.tr) * tlWxB(c, trk, sf) + tlGround(c, T, trk, q, sf, S, vl)) * m);
+    const Fb = T.airA ? 0 : Math.min(Fmax * 0.97, (TLK.roll * G + D.brk * brk * (0.55 + 0.45 * S.tr) * tlWxB(c, trk, sf, q) + tlGround(c, T, trk, q, sf, S, vl)) * m);
     const dv = Math.min(Math.abs(vl), Fb / m * dt) * Math.sign(vl); T.vx -= ct * dv; T.vz -= st * dv;
     const sp = Math.hypot(T.vx, T.vz); if (sp > 0.1) { const k = Math.min(sp, TLK.cd * sp * sp / m * dt) / sp; T.vx -= T.vx * k; T.vz -= T.vz * k; }
     const Flat = Math.sqrt(Math.max(0, Fmax * Fmax - Fb * Fb)) * dt;
@@ -3703,11 +3753,11 @@ const Core = (function () {
     tlRide(T, yR, gr, cv, T.vx * ct + T.vz * st, dt);
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
     if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (as the first one's)
-    const N = m * G * T.axS * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
+    const N = m * G * T.axS * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1) * (trk.snp ? snkrpOn(1, snkrpAt(c, trk, q), c.wx ? c.wx.k : 1) : 1);
     let vl = T.vx * ct + T.vz * st;
     if (trk.def.gradeForce && !T.airA) { const gH = gr * (ct * (q.tx || 0) + st * (q.tz || 0)), a = -G * gH / Math.sqrt(1 + gH * gH); T.vx += ct * a * dt; T.vz += st * a * dt; vl += a * dt; }
     const Fmax = mu * N, brk = c.locked && !(c.speed > 0.5) ? 1 : clamp(c.csB || 0, 0, 1);
-    const Fb = T.airA ? 0 : Math.min(Fmax * 0.97, (TLK.roll * G + D.brk * brk * (0.55 + 0.45 * S.tr) * tlWxB(c, trk, sf) + tlGround(c, T, trk, q, sf, S, vl)) * m);
+    const Fb = T.airA ? 0 : Math.min(Fmax * 0.97, (TLK.roll * G + D.brk * brk * (0.55 + 0.45 * S.tr) * tlWxB(c, trk, sf, q) + tlGround(c, T, trk, q, sf, S, vl)) * m);
     const dv = Math.min(Math.abs(vl), Fb / m * dt) * Math.sign(vl); T.vx -= ct * dv; T.vz -= st * dv;
     const sp = Math.hypot(T.vx, T.vz); if (sp > 0.1) { const k = Math.min(sp, TLK.cd * sp * sp / m * dt) / sp; T.vx -= T.vx * k; T.vz -= T.vz * k; }
     const B = _tl2, ux = -st, uz = ct, rn = rAx * uz - rAz * ux;
@@ -3969,7 +4019,7 @@ const Core = (function () {
         const wx = this.x + wpos[k][0] * ch - wpos[k][1] * sh, wz = this.z + wpos[k][0] * sh + wpos[k][1] * ch;
         const q = trk.query(wx, wz, this.wq[k].i >= 0 ? this.wq[k].i : this.q.i, this.wq[k]);
         const sf0 = trk.surface(q), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf;   // (the tall grass: grass to the rest of the game)
-        const snw = trk.snowK && (sf === 5 || sf === 6), sk = snw ? trk.snowK / this.wx.r : 1; skG += sk * 0.25; skB += (snw ? trk.snowK / this.wx.rb : 1) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
+        const snw = trk.snowK && (sf === 5 || sf === 6), pk = trk.snp ? snkrpAt(this, trk, q) : 0, sk = snkrpOn(snw ? trk.snowK / this.wx.r : 1, pk, this.wx.k); skG += sk * 0.25; skB += snkrpOn(snw ? trk.snowK / this.wx.rb : 1, pk, this.wx.b) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
         const S = CSSURF[sf], lk = (M.loose && off ? M.loose : 1) * (wl ? LOSTW.tr : fl ? FLAT.tr : 1 - (1 - PUNC_TR) * pf) * sk * (kg ? kg[k] : 1) * (this.dTy ? deliTyre(this.dTy, sf, trk, this.wet, this.wx) : 1), tr = S.tr * lk, lt = S.lat * lk * (kg ? kg[4] : 1);   // (slicks on loose ground; a flat or cut tyre: pf; a wheel knocked off: the hub; winter gravel packed with snow)
         muSum += tr; if (k < 2) muF += tr * 0.5; else muR += tr * 0.5; if (sf === 1) curb++;
         const ld = M.looseDrag && off ? M.looseDrag : 1;   // (the truck: the loose ground holds it back less. Its pit lane is paved, not loose ground: there it is as every car)
@@ -4225,7 +4275,7 @@ const Core = (function () {
         const wx = this.x + wpos[k][0] * cb - wpos[k][1] * sb, wz = this.z + wpos[k][0] * sb + wpos[k][1] * cb;   // (the wheels where the body has them)
         const q = trk.query(wx, wz, this.wq[k].i >= 0 ? this.wq[k].i : this.q.i, this.wq[k]);
         const sf0 = trk.surface(q, true), sf = sf0 === 5 && trk.surf2 ? trk.surf2(wx, wz, this.y) : sf0, sd = SD !== null && sf === 3 && trk.sandAt(q), off = LOOSE[sf] && !(this.inPit && M.loose > 1), fl = this.flat & (1 << k), pf = this.flt && this.flt.pw === k ? this.flt.pk : 0, wl = this.wreck ? this.wreck.wl & (1 << k) : 0; this.ws[k] = sf === 9 ? 2 : sf; if (sf === 2 || sf === 3 || sf === 9) dgL++; else if (!LOOSE[sf]) dgH++; if (LOOSE[sf]) lsn += 0.25;   // (as cs: the tall grass is grass to the rest of the game)
-        const snw = trk.snowK && (sf === 5 || sf === 6), sk = snw ? trk.snowK / this.wx.r : 1; skG += sk * 0.25; skB += (snw ? trk.snowK / this.wx.rb : 1) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
+        const snw = trk.snowK && (sf === 5 || sf === 6), pk = trk.snp ? snkrpAt(this, trk, q) : 0, sk = snkrpOn(snw ? trk.snowK / this.wx.r : 1, pk, this.wx.k); skG += sk * 0.25; skB += snkrpOn(snw ? trk.snowK / this.wx.rb : 1, pk, this.wx.b) * 0.25;   // (winter gravel packed with snow: its share of the grip, and of the brakes below; the rain's share taken out, snow on snow)
         const S = sd ? SD : CSSURF[sf], lk = (M.loose && off ? M.loose : 1) * (wl ? LOSTW.tr : fl ? FLAT.tr : 1 - (1 - PUNC_TR) * pf) * sk * (kg ? kg[k] : 1) * (this.dTy ? deliTyre(this.dTy, sf, trk, this.wet, this.wx) : 1), tr = S.tr * lk;
         const bmp = 1 - clamp(Z[4 + k] * K.kerbG, 0, 0.35); if (k < 2) bmF += bmp * 0.5; else bmR += bmp * 0.5;   // (a wheel going up over a kerb or a bump grips less)
         const lt = S.lat * lk * (kg ? kg[4] : 1) * (M.loose && off ? (1 - (1 - M.loose) * K.slick) / M.loose : 1) * (sf === 1 ? K.kerbLat : 1) * bmp;   // (slicks on loose ground: K.slick of cs's side grip lost)
@@ -9123,7 +9173,8 @@ const Core = (function () {
     }
 
     // rain (0 dry .. 1 wet, opts.rain): the grip of every car; the renderer follows race.rain (streaks, spray, a wet road)
-    _wet(r) { r = clamp(+r || 0, 0, 1); this.rain = r; const g = this.cold.gk, rk = this.cold.rk, w = (1 - (1 - WET) * r * rk) * g; for (const c of this.cars) { c.wet = w; wxSet(c, null, r, g, rk); } }
+    _wet(r) { r = clamp(+r || 0, 0, 1); this.rain = r; const g = this.cold.gk, rk = this.cold.rk, w = (1 - (1 - WET) * r * rk) * g; for (const c of this.cars) { c.wet = w; wxSet(c, null, r, g, rk); }
+      const S = this.opts.winter && r > 0 ? snkrpPlan(this.track) : null; if (S || this.snp) this.snp = S; }   // (the snow patches: only in the snow)
     setRain(r) { this._wet(r); const W = this.wst; if (W) { W.water = W.line = this.rain; W.profW = (1 - (1 - WET) * this.rain * this.cold.rk) * this.cold.gk; W.profB = wxBrk(null, this.rain * this.cold.rk, this.cold.gk); } this._prof(); }   // (title demo: the weather setting at once)
     // the weather's share of the brakes the AI's profile brakes by (with its grip's, wst.profW): exactly 1 on a dry summer road
     get wxB() { const W = this.wst; return W && W.on ? W.profB : wxBrk(null, this.rain * this.cold.rk, this.cold.gk); }
@@ -9327,24 +9378,25 @@ const Core = (function () {
       const lat = latA0 * (F ? ARC[F.id].amax / 1.8 : 1), fb = F ? (F.brakeK || 1) : 1, br = brA0 * fb, wM = wM0 * (F ? CSP[F.id].w : 1), aero = F ? F.aero : 0, bG = WT ? BRAKE_G * fb * kB : BRAKE_G * fb;
       const sM = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0 ? 0.78 : 0.9;   // the cobbles' grip (CSSURF 7 / 8, relative: the rain is already in w)
       const gz = this.opts.phys === 'nova' && NVK.gz ? NVK.aiGz : null;   // (Nova: slower over the crests, where the car is lighter)
-      this.vprof = track.speedProfile(lat, br, 85, wM, aero, sM, snG, snB, gz);
+      const sp = this.snp ? { k: this.snp.k, g: Math.min(1, SNKRP.g / w), b: Math.min(1, SNKRP.g / this.wxB) } : null;   // (the snow patches: slower into them and on them)
+      this.vprof = track.speedProfile(lat, br, 85, wM, aero, sM, snG, snB, gz, sp);
       const upB = (c) => c.upg ? c.brakeG / (BRAKE_G * (c.m.brakeK || 1) * kB) : 1;   // (a rival's upgraded brakes, fieldKit: braking later by as much)
       if (this.field) {   // a field race: every model's own profile (its grip, brakes, path-rate cap, wings), for each AI car and the player's autopilot
         const own = new Map(), of = (M, bk = 1) => {
           let v = own.get(M.id + '|' + bk);
-          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * bk, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz); own.set(M.id + '|' + bk, v); }
+          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * bk, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz, sp); own.set(M.id + '|' + bk, v); }
           return v;
         };
         for (const c of this.cars) if (!c.net && !c.isPlayer) c.vprof = of(c.m, upB(c));
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
-        if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
-      } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
+        if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz, sp) : of(Mp); }
+      } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz, sp);
       this._voznja();
       if (this.diff === DIFF[3] && supShare(track)) {   // (super težka: every rival along the least-bending line (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
         const U = this.fast || (this.fast = track.fastLine(supShare(track))), own = new Map();
         for (const c of this.cars) if (!c.net && !c.isPlayer) {
           const M = this.field ? c.m : null, kb = (DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0)) * (M ? upB(c) : 1), id = (M ? M.id : '') + kb; let v = own.get(id);
-          if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
+          if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz, sp) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz, sp));
           if (opts.traffic) c.vp0 = M ? c.vprof : this.vprof;   // (the ordinary racing line's speeds, for the moments the traffic decides where it drives: aiControl)
           c.vprof = v; c.uRl = U.rl;
         }
@@ -9757,6 +9809,7 @@ const Core = (function () {
       const T = this.track, cars = this.cars;
       if (this.wst && this.wst.on) this._weather(dt);
       T.inRain = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0;   // (the puddles; the track is shared with the title screen's race: the weather of the race being stepped)
+      if (this.snp || T.snp) T.snp = this.snp || null;   // (the snow patches of this race)
       if (T.sf) T.snowK = this.cold.mk;   // (a mixed stage: the snow on its gravel, per wheel, in this race)
       if (this.state === 'racing' || this.state === 'done') this.time += dt;
       _paneT += dt;   // (PANE.one)
@@ -11346,7 +11399,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, tlDents, tlDentN, tlDentSet, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, VIDEZI, VIDEZ_MAX, dressField, fieldKit, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, VIDEZI, VIDEZ_MAX, dressField, fieldKit, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, SNKRP, snkrpPlan, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wxWide, wxPace, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
