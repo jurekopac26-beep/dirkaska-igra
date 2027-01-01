@@ -344,3 +344,20 @@ Nasip ima svoj material z varčnim senčilom tal (različica za NIZKO) in se nar
 | NIZKA, cenejše sence | 2 / 2 / 1 | 2 / 1 / 0 | 1 / 2 / 1 | 2 / 0 / −1 | 0 / 0 / 0 | 4 / 7* / 3* |
 
 \* 41 parov (s 15 pari 8,5 in 8,3 %). Vrednosti za 350–4600 m so izmerjene pred pocenitvijo nasipa, ki se tam ne vidi. Raztros na SREDNJI in pri 5050 m je večji (četrtini tudi −17 in +32 %).
+
+### VISOKA pod mejo oglišč (1. 1. 2027, naloga P6)
+
+Meja je do ~300 klicev risanja in ~900 tisoč oglišč na sliko. Merjeno: VISOKA, 1600 × 900, suho, podnevi, 22 avtov pred kamero za avtom, 35 mest po 150 m.
+
+| | prej | potem |
+|---|---|---|
+| Povprečje na sliko, klici / tisoč oglišč | 265 / 882 | 203 / 587 |
+| Največ klicev | 320 (900 m) | 253 (1050 m) |
+| Največ oglišč | 1539 tisoč (900 m) | 864 tisoč (900 m) |
+| Mest nad 900 tisoč oglišč | 14 | 0 |
+| Mest nad 300 klici | 5 | 0 |
+
+- **Rastje samo v kadru** (`js/perf-rastje.js`): kos terena je prej risal vse svoje krošnje, debla, grme in kamne, tudi če je bil v kadru samo z robom; zdaj se pred vsako sliko naberejo tiste, ki so v kadru ali mečejo vanj senco. Trave ta način ne zajame, ostala je po kosih.
+- **Dlje od 200 m** imajo rastline lažjo obliko (`treeLite` v `js/world-prelaz.js`), z istim obrisom in istimi barvami. Domneva: meja 200 m, izbrana po primerjavi slik.
+- **Videz:** razlika več kot 2 od 255 je v največ 0,07 % slikovnih pik (osem mest, suho). Trasa, višine, fizika in rastišča so enaki; NIZKA je nespremenjena.
+- Izklop za primerjavo: `?rastje=0`. Test: `tests/browser/rastje.test.mjs`.
