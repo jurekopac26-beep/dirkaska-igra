@@ -159,7 +159,7 @@ Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
 | monaco | veja proge | 1265 m: ograja 8,8 m, cesta po OSM (možnost C) |
 
 Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191, #1585): danes ne.
-| #685 | `avti/velika-vozila-685-0101` | pet velikih vozil 10 % ceneje, sličice vozil s celimi strehami; zagnano 4.43 |
+| #685 | `avti/velika-vozila-685-0101` | pet velikih vozil 15 % ceneje (odločitev 4.51), sličice vozil s celimi strehami; zagnano 4.43 |
 | Montréal | `proge/montreal-robniki-0101` | robniki in asfalt ob 8. in 9. ovinku (js/tracks/montreal.js), odločitev uporabnika; čaka na mesto |
 | Table mešano | `proge/table-mesano-0101` | odločitev uporabnika 1. 1. (nadomešča 717 B): CP rumeno platno na vrveh (ostane), štart siv portal z lučmi, cilj rdeč napihljiv lok, dirkališča mrežni most; popravi docs/odlocitve.md; čaka na mesto |
 
