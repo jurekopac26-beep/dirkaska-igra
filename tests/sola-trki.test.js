@@ -2,8 +2,10 @@
 //   · a car driven nose to nose, exactly in line, into a standing box of its own width (the town's parked cars are as wide as 'kaze':
 //     its front corners come along the planes of the box's sides) stops at the box's face at every speed up to 100 m/s, in the first
 //     step no deeper than the slip of that step (0.08 m + 0.4 of the step's way), as tests/sola-telesa-svet.test.js has it for every shot.
+//   · the school's own car is damaged as a race's (P28): dented by the damage set, a drive with no knock the same bit for bit, a wheel off
+//     under the wheel rule or Odstopi ends the drive not passed, the next drive's car is whole.
 //   node tests/sola-trki.test.js
-// @run with ^js/sola(\.js$|/(parkirani|telesa|vozila|svet-parkirisce|mesto|skoda)\.js$)|^js/tracks/sola\.js$
+// @run with ^js/sola(\.js$|/(parkirani|telesa|vozila|svet-parkirisce|mesto|skoda|izid|do-cilja|vodenje)\.js$)|^js/tracks/sola\.js$
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -122,6 +124,45 @@ function carGap(c, b) {
   check('a lorry at 40 m/s: on the ground all the way, at rest a solid body again, in no other vehicle', hard.every(o => o.lift === 0 && o.body && o.still && o.pen < 0.12), 'in another vehicle at most ' + f3(Math.max(...hard.map(o => o.pen))) + ' m; others moved ' + hard.map(o => o.others).join(' '));
   C.carCollide = cc;
   check('the knock is the race\'s own (Core.carCollide) for them too', calls.hit >= 20, calls.hit + ' knocks in ' + calls.n + ' calls');
+}
+
+// ---- 3. the school's own car is damaged as a race's, for this drive alone -------------------------------------------------------------
+// (the game's own part, what is kept and what the garage shows: tests/browser/sola-skoda.test.mjs)
+{ const IZ = S.ctx.parts.izid, DC = S.ctx.parts['do-cilja'], VO = S.ctx.parts.vodenje;
+  parts([IZ, DC, VO].filter(Boolean));
+  const box = (r) => S.ctx.parts.mesto.bodies.find(b => b.r == null && Math.hypot(b.x - 520.57, b.z - 182.90) < 0.02);
+  const shot = (r, v) => { const P = r.player, b = box(r), dir = b.a + Math.PI, back = b.hx + P.m.len / 2 + 0.5;   // (nose on into the parked car's end, from half a metre)
+    P.place(b.x - Math.cos(dir) * back, b.z - Math.sin(dir) * back, dir); P.vx = Math.cos(dir) * v; P.vz = Math.sin(dir) * v; P.w = 0; P.steer = 0;
+    for (let i = 0; i < 0.5 / DT; i++) stepS(r, 0, 0, 0); };
+  // (a) one knock at 15 m/s: nothing with the damage off (as the school was), dented with Samo videz and Vklop, the driving touched by Vklop alone
+  const one = {}; for (const d of [0, 1, 2]) { const r = drive('levs', { damage: d }), P = r.player; shot(r, 15); one[d] = { dmg: P.dmg, dents: P.dents.length, dz: Math.max(...P.dz), pw: P.wreck ? 1 : 0 }; }
+  check('a knock at 15 m/s: the school\'s car is whole with the damage off, dented with Samo videz and with Vklop', one[0].dmg === 0 && one[0].dents === 0 && one[1].dents > 0 && one[2].dents > 0 && one[2].dmg > 0.02,
+    'damage ' + [0, 1, 2].map(d => d + ': ' + f3(one[d].dmg) + ', ' + one[d].dents + ' dents').join('; '));
+  // (b) a drive with no knock is the same drive, bit for bit, whatever the damage says (the grade and the school's rules by the driving alone)
+  const clean = (d, wr) => { const r = drive('levs', Object.assign({ damage: d }, wr ? { wheelRule: ['levs'] } : {})), P = r.player, out = []; let hit = 0;
+    for (let i = 0; i < 12 / DT; i++) { const t = i * DT; stepS(r, t < 1.5 ? 0.5 : 0, t > 3 && P.speed > 1 ? 0.4 : 0, Math.sin(t * 1.3) * 0.06); hit = Math.max(hit, P.hitWall || 0, P.hitCar || 0); if (i % 40 === 0) out.push(P.x, P.z, P.h, P.speed); }
+    return { key: out.join(','), hit, dmg: P.dmg, way: Math.hypot(P.x - out[0], P.z - out[1]) }; };
+  const c0 = clean(0), c1 = clean(1), c2 = clean(2, true);
+  check('12 s driven with no knock: the same drive bit for bit with the damage off, Samo videz and Vklop with the wheel rule', c0.hit === 0 && c0.way > 20 && c0.key === c1.key && c0.key === c2.key && c1.dmg === 0 && c2.dmg === 0, f2(c0.way) + ' m, knocks ' + c0.hit);
+  // (c) Vklop and the wheel rule, as a race has them: knocked till a wheel is off, the car stops and is out; the school's drive is over at
+  //     once and not passed, though the plain school (do-cilja) passes every drive that ends
+  { const r = drive('levs', { damage: 2, wheelRule: ['levs'] }), P = r.player; let k = 0, over0 = S.over();
+    const res0 = IZ.result(S.ctx);
+    while (k < 40 && !(P.wreck && P.wreck.rule && P.wreck.rule.over)) { shot(r, 28); k++; for (let i = 0; i < 4 / DT && P.wreck && P.wreck.nL && !P.wreck.rule.over; i++) stepS(r, 0, 0, 0); }
+    const out = !!(P.wreck && P.wreck.rule && P.wreck.rule.over), res = IZ.result(S.ctx), why = IZ.over(S.ctx), end = S.over();
+    check('a whole car: the drive goes on, the result as ever', over0 === false && res0.out === false && res0.grade === (S.preprosto ? 2 : res0.grade), 'grade ' + res0.grade);
+    check('a wheel knocked off (Vklop, the wheel rule): the car is out, the drive over and the school not passed', out && r.isOut(P) && why === true && end === true && res.out === true && res.grade === 1,
+      k + ' knocks, damage ' + f2(P.dmg) + ', wheels off ' + (P.wreck ? P.wreck.nL : 0) + ', grade ' + res.grade);
+    // (d) the next drive: a new car, whole, and the drive on again
+    const r2 = drive('levs', { damage: 2, wheelRule: ['levs'] }), P2 = r2.player;
+    check('the next drive: the car whole again', P2 !== P && P2.dmg === 0 && P2.dents.length === 0 && !(P2.wreck && (P2.wreck.nL || P2.wreck.dnf)) && IZ.result(S.ctx).out === false && S.over() === false);
+    // (e) retired (Odstopi): the same end
+    r2.retire(P2); const res2 = IZ.result(S.ctx);
+    check('retired (Odstopi): the drive over, not passed', S.over() === true && res2.out === true && res2.grade === 1); }
+  // (f) Samo videz: dented as much as it may be, the car never out and the wheel rule not on (as a race without the tyre rule)
+  { const r = drive('levs', { damage: 1, wheelRule: ['levs'] }), P = r.player; for (let k = 0; k < 12; k++) shot(r, 28);
+    check('Samo videz: dented, never out', P.dents.length > 0 && !r.isOut(P) && IZ.over(S.ctx) === false && !(P.wreck && P.wreck.rule), P.dents.length + ' dents, damage ' + f2(P.dmg)); }
+  parts([]);
 }
 
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} ok`);

@@ -45,7 +45,7 @@
   function wake(q, P) {
     const t = T7(); if (!t || !q.body || !t.remove(q.body)) return false;
     if (!q.car) {
-      const c = q.car = new Core.Car(q.m, { id: ID0 + q.i, name: '', color: q.src.col, phys: P.phys }); c.dmgMode = Math.max(1, P.dmgMode);   // (the school's own car takes no damage, damage: 0; the parked ones do)
+      const c = q.car = new Core.Car(q.m, { id: ID0 + q.i, name: '', color: q.src.col, phys: P.phys }); c.dmgMode = Math.max(1, P.dmgMode);   // (dented whatever Nastavitve say; the school's own car as a race's, P28)
       c.locked = true;
       if (P.q) Object.assign(c.q, P.q);
     }
