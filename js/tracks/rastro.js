@@ -65,7 +65,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turnNos(T) { if (T.turnList) return T.turnList; return (T.turnList = this.curves.map((c, i) => ({ s: T.startS + c[0], n: i + 1, dir: c[2] })).filter(t => t.s > T.startS && t.s < T.finishS)); },
     // the traffic of the open road: the share of each kind of vehicle [car, van, bus, motorbike, truck] (no lorries; many
     // motorcyclists) and a cyclist every so many metres each way
-    traffic: { mix: [0.58, 0.12, 0.08, 0.22, 0], bike: 1400 },
+    traffic: { mix: [0.8, 0.12, 0.08, 0, 0], bike: 1400 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's)
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#f4f6f0' }, escTo: 'Do razgledišča',   // (and the results of an escape: 'Do razgledišča v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })

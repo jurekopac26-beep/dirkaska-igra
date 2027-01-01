@@ -264,14 +264,17 @@
     }
     return out;
   }
-  // one stone of the edge: broader at its foot, its corners and its top uneven (no box: a row of equal boxes read as a kerb); as many faces as a box without its floor
-  function rock(g, x, z, su, y0, y1, sv, r, col, top, k) {
-    const c = Math.cos(r), s = Math.sin(r), h = (n) => rpHash(k * 13 + n, Math.round(x)) - 0.5, off = h(20) * 0.3, F = [], T4 = [];
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], q) => { const p = (f, y, e) => { const u = a * su / 2 * (f + h(q + e) * 0.3), v = b * sv / 2 * (f + h(q + e + 4) * 0.34) + off; return [x + c * u - s * v, y, z + s * u + c * v]; }; F.push(p(1.16, y0, 0)); T4.push(p(0.88, y1 + h(q + 12) * 0.16, 8)); });
-    const m = [x, (y0 + y1) / 2, z]; for (let q = 0; q < 4; q++) { const j = (q + 1) % 4; g.quadO(F[q], F[j], T4[j], T4[q], col.map(v => v * (0.94 + h(q + 16) * 0.2)), m); } g.quadO(T4[0], T4[1], T4[2], T4[3], top, m); if (L.snov && API.LOD.tier > 0) L.snov(g, 10, 4.2);
+  // one loose stone of the bank: an angular lump, four uneven corners at its foot and a short ridge on top, six faces
+  function rock(g, x, z, s, y0, y1, r, col, k) {
+    const c = Math.cos(r), e = Math.sin(r), h = (q) => rpHash(k * 13 + q, Math.round(x)) - 0.5, at = (u, v, y) => [x + c * u - e * v, y, z + e * u + c * v], m = at(0, 0, y0 * 0.6 + y1 * 0.4);
+    const F = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], q) => at(a * s * (0.52 + 0.3 * h(q)), b * s * (0.4 + 0.26 * h(q + 4)), y0)), A = at(-s * (0.2 + 0.24 * h(8)), s * 0.34 * h(9), y1), B = at(s * (0.24 + 0.2 * h(10)), s * 0.34 * h(11), y1 - (y1 - y0) * 0.3 * (h(12) + 0.5));
+    g.quadO(F[0], F[1], B, A, col, m); g.triO(F[1], F[2], B, col, m); g.quadO(F[2], F[3], A, B, col, m); g.triO(F[3], F[0], A, col, m); if (L.snov && API.LOD.tier > 0) L.snov(g, 6, 4.2);
   }
-  // the stone edge: a stone about every 1.3 m where the bank's ground goes under the water, its top 0.3-0.45 m above it; none where the land goes on
-  function edge(scen, R) {
+  // the stone edge: a low bank of dumped stone where the bank's ground goes under the water, its crest 0.3-0.5 m above it and its foot under it; none where the land goes on. The photographs of Koror's causeways show
+  // grey-brown, angular stones of 0.2-0.5 m, close together, down to the water, no blocks in a row. Above NIZKA they are painted on the bank (js/world-koror-obala.js, the normals' length 7.6) and loose ones lie
+  // on it; on NIZKA the bank has faces only, each with its own grey
+  function edge(scen) {
+    const hi = API.LOD.tier > 0, ROWS = hi ? [[-1.05, 0], [-0.4, 0.4], [0.45, 0.07], [1.5, -0.8]] : [[-0.9, 0], [-0.1, 0.42], [1.15, -0.55]];   // (across the bank: metres from the waterline towards the water, metres above the water; the first row lies in the ground)
     let n = 0;
     for (const [a, bl, br] of EDGE) for (const sg of [-1, 1]) {
       const row = [], b = sg < 0 ? bl : br;
@@ -279,18 +282,29 @@
         const f = (T.startS + d) / T.ds, i = Math.floor(f), t = f - i, at = (o) => [lerp(T.px[i] + sg * T.nx[i] * o, T.px[i + 1] + sg * T.nx[i + 1] * o, t), lerp(T.pz[i] + sg * T.nz[i] * o, T.pz[i + 1] + sg * T.nz[i + 1] * o, t)];
         const bar = lerp(sg > 0 ? T.br[i] : T.bl[i], sg > 0 ? T.br[i + 1] : T.bl[i + 1], t); let o = bar + 0.6;
         while (o < bar + 9 && drawn(...at(o)) > SEA + 0.05) o += 0.2;
-        row.push(o < bar + 9 && drawn(...at(o + 3)) < SEA ? { o, at } : null);
+        row.push(o < bar + 9 && drawn(...at(o + 3)) < SEA ? { o, at, nx: sg * T.nx[i], nz: sg * T.nz[i] } : null);
       }
       const p = row.map((q, k) => { if (!q) return null; let s = 0, m = 0; for (let j = k - 2; j <= k + 2; j++) if (row[j]) { s += row[j].o; m++; } return q.at(s / m); });   // (the terrain's facets smoothed out of its line)
-      for (let k = 0; k + 1 < p.length; k++) {
-        const u = p[k], v = p[k + 1]; if (!u || !v) continue;
-        const l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (l > 3) continue;
-        const x = (u[0] + v[0]) / 2, z = (u[1] + v[1]) / 2, c = 0.86 + R() * 0.28, top = (0.3 + R() * 0.15) * (0.65 + 0.75 * rpHash(k, 75 + sg));
-        rock(scen.get(x, z), x, z, l * (1.02 + 0.36 * rpHash(k, 71 + sg)), SEA - 0.7, SEA + top, 0.75 + R() * 0.25, Math.atan2(v[1] - u[1], v[0] - u[0]) + (R() - 0.5) * 0.12 + (rpHash(k, 73 + sg) - 0.5) * 0.3, ROCK.map(q => q * c), ROCK_TOP.map(q => q * c), k * 2 + (sg > 0 ? 1 : 0)); n++;
-        // (above NIZKA: smaller stones strewn before and behind that row, no two alike, so that it is a dumped bank of rock and not a kerb)
-        if (API.LOD.tier > 0) { const e = (v[0] - u[0]) / l, f = (v[1] - u[1]) / l, h = (q) => rpHash(k * 7 + q, 91 + sg), tx = -f * sg, tz = e * sg;
-          for (let q = 0; q < 2; q++) { if (h(q) < 0.2) continue; const o = q ? -0.55 - 0.35 * h(6) : 0.6 + 0.5 * h(5), a = (h(q + 2) - 0.5) * 1.2, s = 0.5 + 0.55 * h(q + 3), c2 = 0.78 + 0.4 * h(q + 4);
-            const X = x + e * a + tx * o, Z = z + f * a + tz * o; rock(scen.get(X, Z), X, Z, s * 1.25, SEA - 0.7, SEA + (q ? 0.34 + 0.22 * h(8) : 0.02 + 0.2 * h(9)), s, h(q + 10) * 3.1, ROCK.map(w => w * c2), ROCK_TOP.map(w => w * c2), k * 5 + q + 400); } }
+      // the bank's cross rows, one every 0.65 m: [the points, their greys, the way along, the way out to the water]
+      const X = []; for (let k = 0; k < p.length; k++) { const q = p[k], v = p[k + 1]; if (!q) { X.push(null); continue; } X.push([q, row[k]]); X.push(v && Math.hypot(v[0] - q[0], v[1] - q[1]) < 3 ? [[(q[0] + v[0]) / 2, (q[1] + v[1]) / 2], row[k]] : null); }
+      const C = X.map((c, j) => {
+        if (!c) return null; const u = (X[j - 1] || c)[0], v = (X[j + 1] || c)[0], l = Math.hypot(v[0] - u[0], v[1] - u[1]); if (l < 0.01) return null;
+        const e = (v[0] - u[0]) / l, f = (v[1] - u[1]) / l, s = -f * c[1].nx + e * c[1].nz < 0 ? -1 : 1, tx = -f * s, tz = e * s, h = (q) => rpHash(j * 5 + q, 91 + sg) - 0.5;
+        return { e, f, tx, tz, P: ROWS.map(([o, y], r) => { const w = o + h(r) * (r ? 0.5 : 0.8), g = h(r + 6) * 0.3, x = c[0][0] + tx * w + e * g, z = c[0][1] + tz * w + f * g, G = r < 2 ? drawn(x, z) : 0; return [x, r ? Math.max(SEA + y * (1 + 0.7 * h(r + 12)) + (r === 2 ? 0.1 * h(3) : 0), r < 2 ? G + 0.07 : -1e9) : G - 0.07, z]; }) };
+      });
+      const N = hi && C.map((c, j) => c && c.P.map((q, r) => { const u = (C[j - 1] || c).P[r], v = (C[j + 1] || c).P[r], a = c.P[Math.max(0, r - 1)], b = c.P[Math.min(ROWS.length - 1, r + 1)], A = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], B = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const l = Math.hypot(...n) * (n[1] < 0 ? -1 : 1) || 1; return n.map(w => w / l); }));
+      for (let j = 0; j + 1 < C.length; j++) {
+        const u = C[j], v = C[j + 1]; if (!u || !v) continue;
+        const g = scen.get(u.P[1][0], u.P[1][2]), grey = (q, r) => { const w = 0.84 + 0.34 * rpHash(q * 3 + r, 77 + sg), b = rpHash(q * 3 + r, 83 + sg); return [w * (1 + 0.07 * b), w, w * (1 - 0.1 * b)].map((c, i) => c * (r && r === ROWS.length - 1 ? ROCK : ROCK_TOP)[i]); };
+        for (let r = 0; r + 1 < ROWS.length; r++) {
+          const A = u.P[r], B = v.P[r], D = v.P[r + 1], E = u.P[r + 1], m = [(A[0] + D[0]) / 2, Math.min(A[1], D[1]) - 4, (A[2] + D[2]) / 2];
+          if (hi) { g.quadON(A, B, D, E, N[j][r], N[j + 1][r], N[j + 1][r + 1], N[j][r + 1], m, grey(j, r), grey(j + 1, r), grey(j + 1, r + 1), grey(j, r + 1)); if (L.snov) L.snov(g, 2, 7.6); }
+          else { const c = (q) => grey(j, r + q).map(w => w * (0.4 + 0.42 * rpHash(j * 2 + q, 61 + r))); if (rpHash(j, r + 53) < 0.5) { g.triO(A, B, D, c(0), m); g.triO(A, D, E, c(1), m); } else { g.triO(A, B, E, c(0), m); g.triO(B, D, E, c(1), m); } }
+        }
+        n++; if (!hi) continue;
+        const h = (q) => rpHash(j * 7 + q, 97 + sg), w = h(0) * 1.75 - 0.75, s = 0.34 + 0.4 * h(1) * h(1) + 0.1 * h(2), t = w < -0.4 ? 0 : w < 0.45 ? 1 : 2, q = (w - ROWS[t][0]) / (ROWS[t + 1][0] - ROWS[t][0]), a = u.P[t], b = u.P[t + 1], y = lerp(a[1], b[1], q), c = 0.8 + 0.42 * h(3), br = h(4) * 0.1;
+        rock(g, lerp(a[0], b[0], q), lerp(a[2], b[2], q), s, y - 0.14, y + s * (0.3 + 0.24 * h(5)), h(6) * 6.3, [ROCK_TOP[0] * c * (1 + br), ROCK_TOP[1] * c, ROCK_TOP[2] * c * (1 - br)], j);
       }
     }
     return n;
@@ -367,7 +381,7 @@
     for (const b of okB) (b.kind ? house : pavilion)(k.scen.get(b.x, b.z), b, R);
     for (const o of ok) DRAW[o.kind](k.scen.get(o.x, o.z), o, R);
     brooks(k.scen, wet, rng(L.seed + 1504));
-    const stones = edge(k.scen, rng(L.seed + 1505)), lit = World.cesta && World.cesta.svetilka ? lamp : [];
+    const stones = edge(k.scen), lit = World.cesta && World.cesta.svetilka ? lamp : [];
     for (const p of lit) { World.cesta.svetilka(k.scen.get(p.x, p.z), p.x, ground(p.x, p.z), p.z, p.a); if (k.CR) k.CR.avoid(p.x, p.z, 0.7); if (L.luci) L.luci.push([p.d, 1.6 - T.bl[T.idx(T.startS + p.d)] - LAMP_O, [p.x + Math.cos(p.a) * 1.6, ground(p.x, p.z) + 8.02, p.z + Math.sin(p.a) * 1.6]]); }   // (their light in the evening: js/world-koror-obala.js, night)
     if (k.out && k.out.marks) k.out.marks.road = { lamps: lit.map(p => p.d), stones };   // (for the tests)
     if (k.out && k.out.marks) k.out.marks.park = { items: ok.length, houses: okB.length, brooks: wet.map(Q => Math.round(Q.length * STEP)) };   // (for the tests)

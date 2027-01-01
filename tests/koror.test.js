@@ -143,11 +143,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const i = T.idx(T.startS + m), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
     return { r, P };
   };
-  const go = (m, side, a = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, how far past the barrier's line (thru: only where a rail is drawn), the hit, put back or not, a fall, how it stands then
-    const { r, P } = race(m, side * (T.w - 1.5), side * a, v); let out = -1e9, wall = 0, past = -1e9, thru = -1e9, fall = false;
-    for (let k = 0; k < 480 && !P.offN && !fall; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); fall = !!P.fall; wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); if ([-2, 0, 2].every(e => (side > 0 ? T.ogr : T.ogl)[P.q.i + e] === 0)) thru = Math.max(thru, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+  const go = (m, side, a = 0.35, v = 18) => {   // off the road for up to 4 s: how far out, how far past the barrier's line (thru: only where a rail is drawn), the hit (hit: how far past the edge the car was at the first one), put back or not, a fall, how it stands then
+    const { r, P } = race(m, side * (T.w - 1.5), side * a, v); let out = -1e9, wall = 0, hit = -1e9, past = -1e9, thru = -1e9, fall = false;
+    for (let k = 0; k < 480 && !P.offN && !fall; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); fall = !!P.fall; if (P.hitWall > 0 && !wall) hit = side * P.q.d - T.w; wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); if ([-2, 0, 2].every(e => (side > 0 ? T.ogr : T.ogl)[P.q.i + e] === 0)) thru = Math.max(thru, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
     Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {}), sd = q.d > 0 ? 1 : -1, rl = (sd > 0 ? T.ogr : T.ogl)[q.i] === 0;
-    return { m, side, out, behind: rl && sd * q.d - (sd > 0 ? q.br : q.bl) > 1, past, thru, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
+    return { m, side, out, hit, behind: rl && sd * q.d - (sd > 0 ? q.br : q.bl) > 1, past, thru, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - T.startS - m, dmg: P.dmg };
   };
   const at = x => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
   // (130 m, not 150: from there a car runs into the house at 186 m, which holds it now)
@@ -175,6 +175,12 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the houses 10-16 m past the edge: a car went up to 4.5 m into them before it was put back
   const homes = [[1740, 1, 0.6, 20], [3440, 1, 0.6, 20], [3468, 1, 1.55, 10], [3576, 1, 0.35, 25], [3596, 1, 1.2, 14], [3600, 1, 1.55, 10], [3652, -1, 0.2, 40], [3684, -1, 0.35, 25]].map(q => go(...q));
   check('the houses up to 16 m past the edge stop a car too', homes.every(x => x.wall), homes.filter(x => !x.wall).map(at).join(' ') || `${homes.length} ways into a house`);
+  // the house at 1250-1270 m on the left, past the end of the causeway's rail (the user's decision of 31. 12. 2026): nothing invisible on the grass before it, its wall (12.8-13.4 m
+  // past the edge) stops the car. A car driven the wrong way over that grass behind the rail's end, over the lagoon, is put back at once (def.railDrops)
+  const grass = [1236.5, 1239, 1241.5, 1244, 1246.5, 1248.5].filter(m => T.rock[0][T.idx(T.startS + m)]), house = [[1236, 0.6, 15], [1240, 0.6, 25], [1244, 1, 12], [1244, 0.6, 18], [1252, 1.5, 10], [1256, 1, 20]].map(([m, a, v]) => go(m, -1, a, v));
+  check('no invisible fence before the house at 1250-1270 m on the left: the car runs into its wall', !grass.length && house.every(x => x.wall && x.hit > 10 && x.out < 13 && !x.fall && x.put === 1), grass.length ? `a line at ${grass.join(', ')} m` : house.map(x => `${at(x)} ${x.wall ? x.hit.toFixed(1) + ' m' : 'NO HIT'}`).join(', '));
+  const end = [1244, 1252, 1260, 1268, 1276].flatMap(m => [[0.2, 30], [0.5, 16], [0.35, 45], [0.5, 55], [0.35, 72]].map(([a, v]) => go(m, -1, Math.PI - a, v)));
+  check("no car stays behind the end of that rail, over the lagoon, driven the wrong way over the same grass", end.every(x => !x.fall && !x.behind && x.thru < 0), end.filter(x => x.fall || x.behind || x.thru >= 0).map(x => `${at(x)} ${x.fall ? 'FALL' : x.thru.toFixed(1) + ' m'}`).join(' ') || `${end.length} ways, ${end.filter(x => x.put).length} put back`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/koror-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails and the houses (tools/koror-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

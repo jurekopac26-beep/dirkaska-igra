@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Fiji: cars and pick-ups
     // above all, minibuses and the open-sided buses between the villages, lorries, few motorbikes
-    traffic: { mix: [0.5, 0.2, 0.1, 0.06, 0.14], bike: 3200 },
+    traffic: { mix: [0.56, 0.2, 0.1, 0, 0.14], bike: 3200 },
     // the life along the road (js/world-zivali.js): Vanua Levu has no wild beasts of its own (only bats, birds and the introduced mongoose,
     // none of them in ZIV's kinds): horses graze loose by the villages, cattle on the coconut plantations, pigs and hens round the houses;
     // the things: a thatched hut (a bure) and a rain-water tank, as by the houses along the road (OSM: houses on both sides from ~2.4 km)

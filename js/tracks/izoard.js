@@ -47,7 +47,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [184, 193, 208], wet: { cs: [220, 231, 248] }, winter: { cs: [213, 224, 241], wet: { cs: [263, 276, 297] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer road over a famous col: cars and campers, many motorbikes, hardly a coach or a truck, and cyclists all the way up
-    traffic: { mix: [0.52, 0.16, 0.02, 0.28, 0.02], bike: 600 },
+    traffic: { mix: [0.8, 0.16, 0.02, 0, 0.02], bike: 600 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#203c80', text: '#f4f6f0' }, escTo: 'Na prelaz',   // (and the results of an escape: 'Na prelaz v ...')
     // the col's obelisk (OpenStreetMap: historic=memorial, memorial=obelisk; [x, z], ~28 m east of the road at the top): a plain stone obelisk, no inscription
