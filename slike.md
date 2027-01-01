@@ -39,3 +39,14 @@ Za kartico (šest najbolj značilnih parov): 300 m, 1640 m, 2640 m, 3700 m, 5290
 - 680 m, dež: `k2-0680-dez-prej.jpg`, `k2-0680-dez-potem.jpg`: moker makadam ima odtenek tal, prej modro siv
 - 2640 m, dež: `k2-2640-dez-prej.jpg`, `k2-2640-dez-potem.jpg`: cesta, nasip in bankina v istem odtenku, voda v jamah blatna namesto skoraj črna
 - 4450 m, dež: `k2-4450-dez-prej.jpg`, `k2-4450-dez-potem.jpg`: toplejši moker makadam, nasip v barvi ceste
+
+# P18, 3. krog (zglajena cesta)
+
+Ista mesta, ista kamera. Prej: konec 2. kroga (`ccb51434`). Potem: `460b8807`. Spremenjen je samo videz ploskve ceste in bankine; nobenega novega predmeta ali oglišča.
+
+- 950 m: `k3-0950-prej.jpg`, `k3-0950-potem.jpg`: utrjena, zglajena cesta namesto brazd in grud; sence dreves so mirne, kamni v njih se ne svetijo
+- 2640 m: `k3-2640-prej.jpg`, `k3-2640-potem.jpg`: čista zvožena sled, rahel drobir le ob robu
+- 3430 m: `k3-3430-prej.jpg`, `k3-3430-potem.jpg`: cesta v serpentini je gladka, rebra so samo še šibka v ovinku
+- 680 m, dež: `k3-0680-dez-prej.jpg`, `k3-0680-dez-potem.jpg`: enakomerno rjav moker makadam brez svetlih prog, luže kratke in blatne
+- 4450 m, dež: `k3-4450-dez-prej.jpg`, `k3-4450-dez-potem.jpg`: brez črno-svetlih pasov po celi cesti
+- 2640 m, NIZKA: `k3-2640-nizka-prej.jpg`, `k3-2640-nizka-potem.jpg`: brez prečnih prog, odtenek enak bankini
