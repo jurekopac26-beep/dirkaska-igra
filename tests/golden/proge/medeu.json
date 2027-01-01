@@ -154,16 +154,16 @@
  "world": {
   "medeu": {
    "meshes": 2878,
-   "verts": 1372887,
+   "verts": 1373775,
    "instances": 45965,
    "props": 109,
    "crowd": 149,
-   "world": "d86ff868",
+   "world": "f3b044c0",
    "propsHash": "393bc3ef",
    "floor": "9eb1741/10724",
    "groups": {
     "medeu dalec:MeshLambertMaterial": "a28c0fb9",
-    "-:MeshLambertMaterial": "a034c92a",
+    "-:MeshLambertMaterial": "49f9bc22",
     "-:MeshPhongMaterial": "874772fa",
     "brook:MeshPhongMaterial": "e8c43e6f",
     "irFar:MeshLambertMaterial": "62680c6e",

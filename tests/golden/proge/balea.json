@@ -153,12 +153,12 @@
  },
  "world": {
   "balea": {
-   "meshes": 1909,
-   "verts": 1224492,
+   "meshes": 1910,
+   "verts": 1237223,
    "instances": 82905,
    "props": 81,
    "crowd": 334,
-   "world": "f5b0635d",
+   "world": "672771da",
    "propsHash": "5cf80b25",
    "floor": "39db9b13/11648",
    "groups": {
@@ -178,7 +178,8 @@
     "life:MeshLambertMaterial": "a0be2afb",
     "lifeShadow:MeshBasicMaterial": "45dba73e",
     "life:MeshBasicMaterial": "c81e3fa7",
-    "vrsta-smreka:MeshLambertMaterial": "147a5146"
+    "vrsta-smreka:MeshLambertMaterial": "147a5146",
+    "visina-oblaki:ShaderMaterial": "8447b5a3"
    }
   }
  }
