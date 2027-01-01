@@ -852,7 +852,10 @@
     const t = agBiljeTex(); out.ownTex.push(t);
     const mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); mat.color.setScalar(1.25);   // (the picture's tones are kept divided by 1.25)
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing )').join('( true )'); }; mat.customProgramCacheKey = () => 'agBilje';   // (lit as the ground they stand on, from either side)
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agBilje'; agOkno(m); root.add(m);
+    // (in their order along the track, by squares of 8 x 20 m, in each of them as they were made: what lies flat first. By the angle round the oval's
+    // middle the plants near that middle would stretch the run in view to half the oval)
+    const ob = (x, z) => { let b = 1e9, j = 0, o = 0; for (let i = 0; i < N; i += 4) { const u = x - T.px[i], w = z - T.pz[i], d = u * u + w * w; if (d < b) { b = d; j = i; o = u * T.nx[i] + w * T.nz[i]; } } return j + (j % 8 ? -1 : 1) * Math.max(-1.8, Math.min(1.8, Math.round(o / 20) / 5)); };
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'agBilje'; agOkno(m, ob); root.add(m);
   }
   // the pond outside Turn 2 (OSM natural=water): a flat sheet of silty water merged into the scenery; the ground rises through it at the shore
   function agRibnik(K) {
@@ -1075,16 +1078,17 @@
   }
   // a mesh's triangles by squares of 24 m, the squares in their order round the oval's middle. (cel: whole things only: triangles made one after
   // another that touch stay together and in their order, for a stripe lies on its wall and a bush on its soft shadow by the order they are drawn in)
-  function agUredi(m, cel) {
+  // (kl: another key than that order's, and no thing longer than 9 m: a longer one would take in all that follows it and lies inside its box)
+  function agUredi(m, cel, kl) {
     const g = m.geometry, p = g.attributes.position.array, I = g.index ? g.index.array : null, n = (I || { length: p.length / 3 }).length / 3, K = new Float64Array(n), O = new Uint32Array(n);
     g.computeBoundingBox(); const cx = (g.boundingBox.min.x + g.boundingBox.max.x) / 2, cz = (g.boundingBox.min.z + g.boundingBox.max.z) / 2;
-    const kljuc = (X, Z) => { const x = Math.floor(X / 24) * 24 + 12 - cx, z = Math.floor(Z / 24) * 24 + 12 - cz; return Math.atan2(z, x) + 1e-6 * Math.hypot(x, z); };
+    const kljuc = kl || ((X, Z) => { const x = Math.floor(X / 24) * 24 + 12 - cx, z = Math.floor(Z / 24) * 24 + 12 - cz; return Math.atan2(z, x) + 1e-6 * Math.hypot(x, z); });
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, od = 0; const konec = (t) => { const k = kljuc((x0 + x1) / 2, (z0 + z1) / 2); for (let i = od; i < t; i++) K[i] = k; od = t; };
     for (let t = 0; t < n; t++) {
       O[t] = t; const q = [0, 1, 2].map(k => (I ? I[t * 3 + k] : t * 3 + k) * 3);
       if (!cel) { K[t] = kljuc(p[q[0]], p[q[0] + 2]); continue; }
       const X = q.map(j => p[j]), Z = q.map(j => p[j + 2]), a0 = Math.min(...X), a1 = Math.max(...X), b0 = Math.min(...Z), b1 = Math.max(...Z);
-      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }
+      if (t > od && (a0 > x1 + 0.3 || a1 < x0 - 0.3 || b0 > z1 + 0.3 || b1 < z0 - 0.3 || kl && Math.max(x1 - a0, a1 - x0, z1 - b0, b1 - z0) > 9)) { konec(t); x0 = z0 = 1e9; x1 = z1 = -1e9; }
       x0 = Math.min(x0, a0); x1 = Math.max(x1, a1); z0 = Math.min(z0, b0); z1 = Math.max(z1, b1);
     }
     if (cel) konec(n);
@@ -1098,16 +1102,18 @@
   }
   // the stands' steps (their material adds a value to the stock vertex shader, so js/perf-mesta.js leaves them whole; they cast no shadow): of
   // each mesh only the stretch between the first and the last run of triangles in the camera's view is drawn. The runs go round the middle of the
-  // track (agUredi), so the stretch is what the longest gap leaves; the list's first half stands once more behind its end for a stretch over the seam
-  function agOkno(m) {
-    agUredi(m, true); const g = m.geometry, p = g.attributes.position.array, I = g.index.array, seg = Math.max(48, Math.ceil(I.length / 768)) * 3, B = [], F = new THREE.Frustum(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+  // track (agUredi), so the stretch is what the longest gap leaves; the list's first half stands once more behind its end for a stretch over the seam.
+  // (kl: the runs in that order instead, short ones, for the plants are many and small; looked at in blocks of 16)
+  function agOkno(m, kl) {
+    agUredi(m, true, kl); const g = m.geometry, p = g.attributes.position.array, I = g.index.array, seg = kl ? 180 : Math.max(48, Math.ceil(I.length / 768)) * 3, B = [], F = new THREE.Frustum(), M = new THREE.Matrix4(), v = new THREE.Vector3();
     for (let a = 0; a < I.length; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(I.length, a + seg); j++) b.expandByPoint(v.fromArray(p, I[j] * 3)); B.push(b.expandByScalar(0.5)); }
+    const Q = []; B.forEach((b, k) => { if (k % 16) Q[k >> 4].union(b); else Q.push(b.clone()); });
     const n = B.length, h = n >> 1, vse = I.length, J = new I.constructor(vse + h * seg); J.set(I); J.set(I.subarray(0, h * seg), vse); g.setIndex(new THREE.BufferAttribute(J, 1));
     const mesto = (k) => k < n ? k * seg : vse + (k - n) * seg;
     m.onBeforeRender = (r, sc, cam) => {
       F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, m.modelViewMatrix));
       let a = -1, b = 0, z = -1, d = -1;   // (the first run in view, the last one so far, and the longest gap between two: where it ends, how long it is)
-      for (let k = 0; k < n; k++) if (F.intersectsBox(B[k])) { if (a < 0) a = k; else if (k - b - 1 > d) { d = k - b - 1; z = k; } b = k; }
+      for (let k = 0; k < n; k++) if (!(k & 15) && !F.intersectsBox(Q[k >> 4])) k += 15; else if (F.intersectsBox(B[k])) { if (a < 0) a = k; else if (k - b - 1 > d) { d = k - b - 1; z = k; } b = k; }
       if (a < 0) g.setDrawRange(0, 0);
       else if (d > a + n - 1 - b && z - d <= h) g.setDrawRange(z * seg, mesto(n + z - d) - z * seg);
       else g.setDrawRange(a * seg, Math.min(vse, (b + 1) * seg) - a * seg);

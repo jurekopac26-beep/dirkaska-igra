@@ -88,5 +88,10 @@ Oval na visoki planoti južno od mesta Aguascalientes v osrednji Mehiki, v prave
   - **Asfalt:** enakomeren, od sonca obledel, z zalitimi stiki in razpokami; skupna obraba (oblaki 1 do 3 m iz `js/world-cesta.js`) je na tej progi izklopljena. Ceste v infieldu so starejše, toplejše in temnejše od ovala, notranji pas je nevtralen beton.
   - **Ograja:** varovalna mreža ima prava 5-centimetrska očesa (od daleč tanka rjava meglica) namesto pol metra velike rešetke.
   - **Drevesa:** barve krošenj po virih, blizu ograde drobnejši listi, sence mezquitov in huizač z luknjicami med listi.
-  - Še odprto za 2. krog: listi najbližjih dreves so večji trikotniki, tla pod drevesi brez odpadlega listja.
+- **Še bolj realistično, 2. krog (1. 1. 2027, P18), podrobnosti:** ista mesta, samo `js/world-aguascalientes.js`.
+  - **Krošnje od blizu:** namesto velikih trikotnikov drobne vejice z luknjami med listi; pod mezquiti in huizačami odpadlo listje.
+  - **Sledi koles:** dve shojeni koloteči po utrjenem pasu zunaj ograde in po infieldu ob servisni cesti (pas je na posnetkih Sentinel-2 svetlejši, 15 do 45 m od ceste).
+  - **Zidovi:** prah in pleveli ob vznožju, paneli različnih odtenkov (stik na 6 m), sledi gum na zunanjem zidu v zavojih, sledi dežja pod kapo, izprana barva, nevtralna temnejša kapa.
+  - **Obremenitev:** rastline so v mreži `agBilje` urejene po poteku proge (kvadrati 8 x 20 m) in rišejo se v kosih po 180 indeksov (`agOkno` s ključem), zato je v izrezu kamere samo bližnji del. NIZKA (telefon, 6 mest): 155 do 183 klicev in 363 do 547 tisoč oglišč, povprečje 455 (golden: 503 povprečje, 558 največ). Tesna jata 22 avtov pri VISOKI, 18 mest, sličica z največ dela na vsakem mestu: suho povprečje 598 tisoč oglišč in 274 klicev (pred obema krogoma z isto meritvijo 606 in 280), dež 613 in 279 (prej 622 in 285).
+  - Namenoma ni spremenjeno: hale in hribi v daljavi (kamera za avtom gleda 36° navzdol in jih ne zajame).
 - **Test:** `tests/aguascalientes.test.js`.
