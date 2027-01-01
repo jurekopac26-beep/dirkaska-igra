@@ -21,11 +21,11 @@
   // a lump's shade at a point of the section: ploughed snow lies in clods and layers, bluer in their hollows (the colours only: no new points)
   const LUMP = [0.05, 0.24, 0.26, 0.22, 0.2, 0.05];
 
-  // a loose block of hard snow at (x, y, z), r its half-width: four leaning sides and a top, each corner its own, flat faces (v: its place on the snow's picture, a plain one)
+  // a loose block of hard snow at (x, y, z), r its half-width: four leaning sides and a top, each corner its own, flat faces (v: its place on the snow's picture, a plain one); snow lets light through, so the side turned away from the day's sun (from the south-east) is painted lighter: in its own shadow it would be as dark as a stone's
   function block(g, x, y, z, r, J, v) {
     const a0 = J() * 6.3, lo = [], hi = [], H = r * (0.7 + 0.6 * J()), tx = (J() - 0.5) * 0.5 * r, tz = (J() - 0.5) * 0.5 * r, m = [x, y + 0.3 * H, z], uv = [[0.4, v], [0.42, v], [0.42, v + 0.01], [0.4, v + 0.01]];
     for (let k = 0; k < 4; k++) { const a = a0 + (k + 0.35 * (J() - 0.5)) * Math.PI / 2, q = r * (0.85 + 0.35 * J()), f = 0.62 + 0.25 * J(); lo.push([x + Math.cos(a) * q, y - 0.35 * r, z + Math.sin(a) * q]); hi.push([x + tx + Math.cos(a) * q * f, y + H * (0.8 + 0.35 * J()), z + tz + Math.sin(a) * q * f]); }
-    for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; g.quadO(lo[k], lo[n], hi[n], hi[k], [0.93, 0.928, 0.924], m, uv); }
+    for (let k = 0; k < 4; k++) { const n = (k + 1) % 4, nx = lo[k][0] + lo[n][0] - 2 * x, nz = lo[k][2] + lo[n][2] - 2 * z, l = Math.hypot(nx, nz) * 1.9 || 1, N = [nx / l, 0.85, nz / l], f = 0.95 - 0.62 * Math.min(0, N[0] * 0.6 + N[2] * 0.8), c = [f, f * 0.998, f * 0.994]; g.quadON(lo[k], lo[n], hi[n], hi[k], N, N, N, N, m, c, c, c, c, uv); }
     g.quadO(hi[0], hi[1], hi[2], hi[3], [0.985, 0.982, 0.976], m, uv);
   }
 
