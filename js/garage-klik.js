@@ -147,6 +147,7 @@ window.GarageKlik = (() => {
       const [w, h] = scr(), ms = []; zarek.setFromCamera(new T.Vector2(x / w * 2 - 1, 1 - y / h * 2), G.camera); G.cur.root.traverse((o) => { if (o.isMesh && o.visible && (o.layers.mask & 1) && o.renderOrder !== 1e6 && o.geometry.attributes.color) ms.push(o); });
       const q = zarek.intersectObjects(ms, false)[0]; if (!q || !q.face) return false; const c = q.object.geometry.attributes.color, i = q.face.a, b = P.carBox();
       return q.point.y > b.min.y + (b.max.y - b.min.y) * 0.58 && c.getX(i) * 0.3 + c.getY(i) * 0.6 + c.getZ(i) * 0.1 < 0.17; };
+    const sipaOb = (x, y) => { for (const r of [5, 11]) for (let i = 0; i < 8; i++) { const h = G.pick(x + r * Math.cos(i * Math.PI / 4), y + r * Math.sin(i * Math.PI / 4)); if (h && h.key === 'car:win' && h.part) return h; } return null; };
     // (a finger just beside the car: the nearest part within 24 px)
     // (P2f: on a phone the tyre is a band of a few px: the floor just under the wheel, up to 24 px, is the tyre's too)
     const obGumi = (x, y) => { for (const k of P.kolesa()) { if (P.faces(k) <= 0) continue; const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))), R = Math.hypot(a[0] - u[0], a[1] - u[1]); if (y > a[1] && Math.abs(x - a[0]) < R + 8 && Math.hypot(x - a[0], y - a[1]) < R + 24) return true; } return false; };
@@ -157,8 +158,8 @@ window.GarageKlik = (() => {
     const jeEl = (e) => !!EL[e] && W.shows(e, S.car), MOTOR = ['filter_zraka', 'turbo'], zaEl = (b) => b === 'motor' ? MOTOR.find(jeEl) : jeEl(b) ? b : null;
     const OZADJE = { vzmeti: 'amortizerji', filter_zraka: 'motor', turbo: 'motor', cip: 'motor' };
     P.ozadje = (x, y) => { const b = G.pickBg(x, y), el = b && zaEl(b.el); return el ? { el, part: null, ozadje: b.el } : null; };
-    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z || Math.hypot(z[1] - x, z[2] - y) > 12.5) { const b = P.ozadje(x, y); if (b) return b; } const kolo = z && !z[0].own ? P.kolo(x, y) : null; if (!z) return null; const h = z[0], pod = obGumi(x, y); x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
-      if (!el && steklo(x, y)) el = 'zatemnitev';
+    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z || Math.hypot(z[1] - x, z[2] - y) > 12.5) { const b = P.ozadje(x, y); if (b) return b; } const kolo = z && !z[0].own ? P.kolo(x, y) : null; if (!z) return null; let h = z[0]; const pod = obGumi(x, y); x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
+      if (!el && steklo(x, y)) { const s = sipaOb(x, y); if (s) { h = s; el = 'zatemnitev'; } }   // (a pane's dark edge: that pane's; dark trim with no glass by it (TIGER's tail, a cab's back wall) is the body)
       // (P2f: the wheel's middle, to the rim's edge, is the rims'; the ring outside it the tyres'; as the two marks are drawn)
       const naKolesu = el === 'platisca' || h.key === 'car:wheel'; if (naKolesu && !h.own) el = kolo && kolo.r < G.rimOf(G.cur) ? 'platisca' : yes('gume') ? 'gume' : 'platisca';
       if (!naKolesu && MALI[el] && !h.own) {

@@ -40,6 +40,7 @@ try {
   const still = () => page.evaluate(async () => { const cv = Garage3D.renderer.domElement, end = performance.now() + 30000; let was = null, n = 0;
     while (n < 3) { if (performance.now() > end) throw new Error('the picture never came to rest'); await new Promise(r => requestAnimationFrame(r));
       const q = cv.getBoundingClientRect(), now = [q.x, q.y, q.width, q.height].join(); n = now === was ? n + 1 : 0; was = now; } });
+  // (its rim opens the rims, its tyre the tyres, P2f)
   // (a point of the free picture whose tap is a wheel's: the middle one of them; the kart's wheel is ~14 px wide at the camera's one
   // distance, K1388: looked for closer where the wide grid passes it by)
   const wheelAt = () => still().then(() => page.evaluate(() => { const G = Garage3D, cv = G.renderer.domElement, q = cv.getBoundingClientRect(), l = [];
@@ -76,13 +77,13 @@ try {
       out.push([e, by && now.menu === e && now.tiles > 1 && Math.abs(now.y - s0.y) < 0.01, now.menu, now.tiles]);
     }
     ok = await press('[data-a="meni"]'); await run(); const s1 = await st();   // (the same button, now »Zapri meni«)
-    T.check(`${id}: a wheel clicked opens the wheels; »Odpri meni« has the ${has.length} parts from below; the car on the floor, the camera home again`, ok && first.menu === 'platisca' && first.tiles > 1 && has.length > 0 && out.every(q => q[1] === true) && !s1.menu && near(s0.cam, s1.cam, 0.02) && Math.abs(s0.y - s1.y) < 0.01, JSON.stringify({ first: first.menu, out, s0: s0.cam, s1: s1.cam }));
+    T.check(`${id}: a wheel clicked opens the wheels; »Odpri meni« has the ${has.length} parts from below; the car on the floor, the camera home again`, ok && /^(platisca|gume)$/.test(first.menu) && first.tiles > 1 && has.length > 0 && out.every(q => q[1] === true) && !s1.menu && near(s0.cam, s1.cam, 0.02) && Math.abs(s0.y - s1.y) < 0.01, JSON.stringify({ first: first.menu, out, s0: s0.cam, s1: s1.cam }));
   }
 
   // 4. the ways out of a menu; an old entry of the history
   {
     await pick('kaze'); const s0 = await st(), out = {};
-    const leave = async (k, f) => { const at = await wheelAt(); await page.mouse.click(at.x, at.y); const a = await st(); await f(); await page.waitForFunction(() => !GarageKlik.M.st.el, null, { timeout: 30000 }); await run(); const b = await st(); out[k] = a.menu === 'platisca' && !b.menu && near(s0.cam, b.cam, 0.02); };
+    const leave = async (k, f) => { const at = await wheelAt(); await page.mouse.click(at.x, at.y); const a = await st(); await f(); await page.waitForFunction(() => !GarageKlik.M.st.el, null, { timeout: 30000 }); await run(); const b = await st(); out[k] = /^(platisca|gume)$/.test(a.menu) && !b.menu && near(s0.cam, b.cam, 0.02); };
     await leave('close', () => page.click('#g-klik [data-a="zapri"]')); await leave('back', () => page.click('.g-btn-back')); await leave('escape', () => page.keyboard.press('Escape'));
     out.here = await page.evaluate(() => /garaza\.html/.test(location.href) && Garage3D.ready);
     // (a visit of before 25. 12.: the view from below left its entry in the history; the phone's Back over it, Forward again)

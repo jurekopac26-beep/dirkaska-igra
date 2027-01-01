@@ -4837,9 +4837,11 @@ const Garage3D = (function () {
     for (const q of BG.parts) { if (q.el !== el) continue;
       if (!q.geo) { const P = q.m.geometry.attributes.position.array, N = q.m.geometry.attributes.normal.array, pos = [], nor = []; for (let i = 0; i < q.run.length; i += 2) for (let j = q.run[i] * 3; j < q.run[i + 1] * 3; j++) { pos.push(P[j]); nor.push(N[j]); } q.geo = { pos: new Float32Array(pos), nor: new Float32Array(nor) }; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.geo.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q.geo.nor, 3)); q.m.updateWorldMatrix(true, false);
-      for (const mask of [false, true]) { const o = new THREE.Mesh(mask ? g.clone() : g, mask ? M.orange : M.sheen); o.matrixAutoUpdate = false; o.matrix.copy(q.m.matrixWorld); o.userData.bg = q.p; if (mask) o.layers.set(DIM_L); else { o.renderOrder = 6; mainOnly(o); } scene.add(o); TAPM.list.push(o); } }
+      q.c = new THREE.Box3().setFromArray(q.geo.pos).getCenter(new V3()).applyMatrix4(q.m.matrixWorld);
+      for (const mask of [false, true]) { const o = new THREE.Mesh(mask ? g.clone() : g, mask ? M.orange : M.sheen); o.matrixAutoUpdate = false; o.matrix.copy(q.m.matrixWorld); o.userData.bg = q.p; o.userData.bgc = q.c; if (mask) o.layers.set(DIM_L); else { o.renderOrder = 6; mainOnly(o); } scene.add(o); TAPM.list.push(o); } }
     bgVis(); }
-  function bgVis() { for (const o of TAPM.list) if (o.userData.bg) o.visible = !(o.userData.bg.k > 0.5); }
+  function bgVis() { const c = camera.position, near = cur ? 0.75 * c.distanceTo(cur.root.position) : 0;   // (one right before the camera, the car seen past it, is not marked: it would cover the view)
+    for (const o of TAPM.list) if (o.userData.bg) o.visible = !(o.userData.bg.k > 0.5) && c.distanceTo(o.userData.bgc) > near; }
   // (the thing under the finger, nothing of the room before it: which part it is, and its piece)
   function pickBg(x, y) { const ms = []; for (const p of pieces) if (p.root && p.root.visible && !(p.k > 0.5)) for (const o of p.root.children) if (o.isMesh && o.visible) ms.push(o);
     _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const h = _rc.intersectObjects(ms, false)[0]; if (!h || !h.face) return null;
