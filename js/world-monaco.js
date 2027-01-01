@@ -49,14 +49,34 @@
   // ulica ob progi za predorom teče v višini proge pod opornim zidom in stavbo (BLV); pod strehama stavb nad njo so tla v višini spodnje etaže (STR), da breg ne gleda skozi streho
   const BLV = [[429, 29], [533, 29], [533, 20], [560, 20], [560, 36.4], [549, 39.2], [534, 42.6], [511, 47.9], [496, 51], [480, 53], [424, 54], [424, 37], [429, 37]],
     STR = [[346, 34], [346, 30.5], [372, 22.5], [456, 22.5], [456, 26], [428, 26], [428, 34]];
+  // Portier: javni model višin ima v krožišču pod viaduktom (OSM 92627405) in ploščadjo (OSM 1470365896) lažen, zglajen hrib do 18 m; krožišče je v resnici v ravnini proge.
+  // Obris je zunanji rob pločnika krožišča; proti severu in severovzhodu se teren dvigne v pravi breg.
+  const KRZ = [[776, -262], [776, -278], [779, -290], [782.5, -304], [785.5, -318], [790, -329], [797, -337], [806, -342.5], [816, -344.5], [826, -344.5], [835, -342.5], [843, -336.5], [848.5, -328], [851.5, -316], [852.5, -303], [851, -292], [846, -281], [840, -272], [832, -262], [820, -255], [800, -255]];
+  // Viadukt čez krožišče (OSM 92627405): [zahodni rob, vzhodni rob, višina voznice], južno in severno od proge; ploščad ob njem (OSM 1470365896), južni in severni del.
+  const VIJ = [[[776.9, -216.8], [787.5, -216.8], 12.8], [[786.7, -248], [796.3, -245.2], 14.4], [[788.6, -254.5], [799.3, -255.75], 14.8]];
+  const VIS = [[[794.1, -274.35], [804.4, -274.85], 14.9], [[795.6, -281], [805.8, -281], 15], [[800, -301.7], [809.8, -299.7], 15.1], [[803.9, -324.1], [813.7, -322.5], 15.9], [[804.6, -329.2], [814.6, -329], 16.2], [[806.4, -342.5], [816.5, -342.3], 17], [[806.9, -346.8], [816.9, -345.4], 17.2], [[809.7, -368.3], [819.7, -367.1], 18.7]];
+  const PLJ = [[799.2, -255.8], [803.9, -256], [809.3, -255.9], [813.6, -255.3], [816.1, -254.4], [817.3, -252.9], [817.4, -251.5], [815.3, -243.1], [803, -204.3], [798.8, -205.9], [795.1, -207.6], [791.5, -209.4], [785.9, -211]];
+  const PLS = [[804.4, -274.85], [810.4, -274.7], [817.9, -273.6], [823.3, -271.9], [824.7, -278.2], [828.3, -277.6], [834.7, -301], [831, -301.9], [834.7, -318.5], [831.7, -320.8], [832.9, -322.6], [828, -326.3], [826.6, -324.9], [822.5, -327.6], [822.3, -325.8], [814.2, -326.3]];
+  const PTL = [VIJ, VIS].map((V) => V.map((q) => q[0]).concat(V.map((q) => q[1]).reverse())).concat([PLJ, PLS, [[752, -234], [754.3, -244.2], [758, -252.3], [780.5, -253], [788, -217], [787, -206], [760, -214]]]);
+  // true: tam stoji viadukt, ploščad, klančina s portaloma ali stavba ob njej (rob 1,5 m)
+  const port = (x, z) => x > 748 && x < 840 && z > -372 && z < -202 && PTL.some((p) => inPoly(p, x, z) || inPoly(p, x + 1.5, z) || inPoly(p, x - 1.5, z) || inPoly(p, x, z + 1.5) || inPoly(p, x, z - 1.5));
+  const krz = (x, z, d) => {
+    let q = 0;
+    if (!inPoly(KRZ, x, z)) { q = 1e9; for (let i = 0, j = KRZ.length - 1; i < KRZ.length; j = i++) { const a = KRZ[j], b = KRZ[i], ux = b[0] - a[0], uz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz))); q = Math.min(q, Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t)); } }
+    const k = 9.6 - 1.6 * Math.max(0, Math.min(1, (x - 785) / 60)) + 0.5 * Math.max(0, Math.min(1, (-272 - z) / 66)), w = 3 + 21 * Math.max(sstep(786, 800, x), sstep(-320, -344, z));
+    return lerp(Math.min(d, k), d, sstep(0, w, q));
+  };
   function H(x, z) {
+    if (x > 761 && x < 789 && z > -253 && z < -212) return 10 + 2 * Math.max(0, Math.min(1, (z + 252) / 36));   // klančina v predor (OSM 176334446) in odsek viadukta pred portalom
     if (!P) prep();
     if (inSea(x, z)) return -12;
     if (x > 274 && x < 332 && z > 36 && z < 47 && inPoly(POD, x, z)) return 2.4;
     if (x > 58 && x < 216 && z > 22 && z < 36.5 && inPoly(AVK, x, z)) return 2.4;
     if (x > 424 && x < 560 && z > 20 && z < 54 && inPoly(BLV, x, z)) return 6.2 + 1.1 * Math.max(0, Math.min(1, (x - 424) / 42));
     if (x > 346 && x < 456 && z > 22 && z < 34 && inPoly(STR, x, z)) return 24;
-    const d0 = Math.max(1.4, demAt(x, z)), n = nearest(x, z);
+    let d0 = Math.max(1.4, demAt(x, z));
+    if (x > 748 && x < 880 && z > -372 && z < -228) d0 = krz(x, z, d0);
+    const n = nearest(x, z);
     if (n.i < 0) return d0;
     const dist = Math.max(0, Math.abs(n.lat) - n.bar), hy = T.hy[n.i], tk = tunK(n.i * T.ds);
     return Math.max(1.4, lerp(hy, d0, lerp(sstep(6, 60, dist), sstep(4, 34, dist), tk)));
@@ -428,7 +448,7 @@
     const TE = []; for (let m = 250; m <= 414; m += 2) { const i = T.idx(m + T.startS), zo = (o) => T.pz[i] + T.nz[i] * (T.br[i] + o); TE.push([T.px[i] + T.nx[i] * 9.7, zo(0.2), zo(1.55), HYi(i) + 0.1, zo(2.7)]); }
     const terP = (x) => { if (x < TE[0][0] || x >= TE[TE.length - 1][0]) return null; let k = 0; while (TE[k + 1][0] <= x) k++; const p = TE[k], q = TE[k + 1], t = (x - p[0]) / (q[0] - p[0]), l = (e) => lerp(p[e], q[e], t);
       return [x, l(1), x < 88 ? l(4) : x < 145.2 ? l(2) : x < 211.5 ? 31.3 + (x - 145.2) * 0.10764 : 27.2, l(3)]; };
-    const vU = (x, z) => x > 424 && x < 551 && z > 20.5 && z < 55 && (x < 499 || clr(x, z) > 6),   // ulica, zid in stavba za predorom: brez palm, svetilk, grmov in šotorov
+    const vU = (x, z) => x > 424 && x < 551 && z > 20.5 && z < 55 && (x < 499 || clr(x, z) > 6) || port(x, z),   // ulica, zid in stavba za predorom: brez palm, svetilk, grmov in šotorov
       avK = (x, z) => x > 55 && x < 223 && z > 19 && z < 41, terY = (x, z) => { const p = avK(x, z) && terP(x); return p && z >= p[1] && z <= p[2] ? p[3] : -1; };
     const gy = (x, z) => { const t = terY(x, z); return t > 0 ? t : inB(x, z, 0) ? gmAt(x, z).y : farY(x, z); };   // tla pod predmetom
     { const pos = new Float32Array(fnx * fnz * 3), col = new Float32Array(fnx * fnz * 3), idx = [], ins = new Uint8Array(fnx * fnz), Rf = rng(99);
@@ -456,7 +476,9 @@
     const DOD = [[2584, 280, 250, 0, [0, 0, 181, 53, 269, 74, 256, 161, -11, 142], 274], [2879, 359, 280, 0, [0, 0, 131, 19, 220, 19, 307, 10, 343, 29, 330, 144, -13, 92], 308], [3224, 387, 300, 0, [0, 0, -10, -21, 91, -47, 216, 4, 256, 15, 245, 31, 216, 31, 154, 46, 104, 71, 61, 111, 27, 109, 31, -2], 329], [-471, 1403, 130, 0, [0, 0, -20, 117, -39, 147, -62, 152, -157, 127, -142, 37, -113, 43, -100, -16, -16, -2], 0], [3815, -355, 105, 0, [0, 0, 27, 42, 53, 60, 53, 75, 43, 85, -17, 87, -3, 287, -17, 300, -140, 325, -213, 237, -225, 187, -215, 177, -117, 160], 455], [375, 5091, 65, 0, [0, 0, 45, 0, 88, 38, 88, 70, 73, 83, -174, 90, -184, 80, -187, 15, -177, 5], 0],
       // stavbi med nabrežno in zgornjo cesto (OSM 507048725 in 508221117, višin v OSM ni: streha je v višini zgornje ceste); 1 na koncu: pročelje gleda na spodnjo cesto
       [1300, 299, 150, 0, [0, 0, 92, 8, 152, 14, 156, -22, 93, -22, 0, -25], 136, 1], [1132, 284, 150, 0, [0, 0, 168, 15, 168, -10, 55, -15, 0, -19], 124, 1],
-      [990, 264, 150, 0, [0, 0, 142, 20, 142, 1, 96, -3, 0, -13], 112, 1], [880, 249, 150, 0, [0, 0, 110, 15, 110, 3, 0, -9], 103, 1]];
+      [990, 264, 150, 0, [0, 0, 142, 20, 142, 1, 96, -3, 0, -13], 112, 1], [880, 249, 150, 0, [0, 0, 110, 15, 110, 3, 0, -9], 103, 1],
+      // stavba med Mirabeaujem in Portierjem (OSM 161733281, 8 nadstropij), ob progi obrezana na 10,4 m od osi in ob klančini za 1,3 m
+      [7747, -2523, 270, 0, [0, 0, -141, 7, -159, 5, -174, 86, -204, 81, -223, 183, -144, 370, -70, 382, -67, 375], 370]];
     for (const b of D.bld.concat(DOD)) { const pts = []; let cx = 0, cz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (let k = 0; k < b[4].length; k += 2) { const x = (b[0] + b[4][k]) / 10, z = (b[1] + b[4][k + 1]) / 10; pts.push([x, z]); cx += x; cz += z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       const p = { pts, cx: cx / pts.length, cz: cz / pts.length, h: b[2] / 10, kind: b[3], x0, x1, z0, z1, nov: b.length > 5, vrh: (b[5] || 0) / 10, q: b[6] }; polys.push(p);
@@ -827,6 +849,43 @@
         g.quadO(at(0.13, 6.4, 0.8), at(0.93, 6.4, 0.8), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, I); g.quadO(at(0.13, 12.1), at(0.93, 12.1), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, [550, 20, 32]);
         tun.quadO(at(0, 14.6), [557.2, 14.6, 39.4], [554.4, 14.6, 23.6], at(1, 14.6), ti(0.9), [552, 5, 32]); } }   // (raven pokrov do pročelja nad predorom; v `tun`, da med vožnjo skozi predor izgine z njim)
 
+    // Portier (1394–1430 m): viadukt (OSM 92627405) in ploščad ob njem (OSM 1470365896) na obeh straneh proge, klančina in viadukt v predora (OSM 176334446 in 92627415, 254596487).
+    // Nad cesto je v igri odprto, ker kamera za avtom gleda z višine. V OSM so tlorisi in prosti profil klančine: višina voznice je ocena po bregu severno od krožišča, zidovje in stene so ocena.
+    { const RP = rng(1402), c = [0.8, 0.75, 0.66], bt = [0.9, 0.89, 0.86], BL = Array(4).fill([0.06, 0.92]), AS = [0.95, 0.95, 0.97], ti = (v, k = c) => mul(k, v), v3 = (q, y) => [q[0], y, q[1]], sr = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], tla = (p, q) => Math.min(gy(p[0], p[1]), gy(q[0], q[1])) - 0.8;
+      // zid od a do b v vrstah kamna, spodaj y0, zgoraj ya in yb; t je točka v telesu, k0 senca ob tleh
+      const zid = (a, b, y0, ya, yb, t, k0 = 0.62) => { const m = sr(a, b), g = scen.get(m[0], m[1]), N = Math.max(1, Math.round(((ya + yb) / 2 - y0) / 1.6)), y = (i, v) => y0 + (v - y0) * i / N;
+        for (let i = 0; i < N; i++) { const k = ti(0.93 + RP() * 0.12), d = i ? k : ti(k0); g.quadO(v3(a, y(i, ya)), v3(b, y(i, yb)), v3(b, y(i + 1, yb)), v3(a, y(i + 1, ya)), k, [t[0], y0, t[1]], null, [d, d, k, k]); } };
+      // kamnita ograja na robu a–b, visoka h in debela 0,35 m proti t
+      const par = (a, b, ya, yb, h, t) => { const m = sr(a, b), g = scen.get(m[0], m[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = (b[1] - a[1]) / L, u = (a[0] - b[0]) / L, w = (t[0] - m[0]) * s + (t[1] - m[1]) * u > 0 ? 0.35 : -0.35, i = (q, y) => [q[0] + s * w, y, q[1] + u * w];
+        g.quadO(v3(a, ya), v3(b, yb), v3(b, yb + h), v3(a, ya + h), ti(1.04), [t[0], ya, t[1]]); g.quadO(i(a, ya), i(b, yb), i(b, yb + h), i(a, ya + h), ti(0.98), [m[0] - s * w * 9, ya, m[1] - u * w * 9]); g.quadO(i(a, ya + h), i(b, yb + h), v3(b, yb + h), v3(a, ya + h), ti(1.12), [m[0], ya - 9, m[1]]); };
+      // viadukt: voznica, strani z ograjo, pri prostih poljih plošča 1,2 m s spodnjo ploskvijo; od odseka `v` naprej je visoka ograja tudi na vzhodu (prej ga tam zapira ploščad)
+      const via = (V, prosto, v) => { let l = 0; for (let k = 0; k + 1 < V.length; k++) { const a = V[k], b = V[k + 1], ma = sr(a[0], a[1]), mb = sr(b[0], b[1]), m = sr(ma, mb), o = prosto.includes(k), l1 = l + Math.hypot(mb[0] - ma[0], mb[1] - ma[1]) / 8;
+        for (const s of [0, 1]) { const t = sr(a[1 - s], b[1 - s]); zid(a[s], b[s], o ? Math.min(a[2], b[2]) - 1.2 : tla(a[s], b[s]), a[2], b[2], t, o ? 0.9 : 0.62); par(a[s], b[s], a[2], b[2], !s || k >= v ? 1 : 0.3, t);
+          strC.get(m[0], m[1]).quadUp(v3(a[s], a[2]), v3(b[s], b[2]), v3(mb, b[2]), v3(ma, a[2]), [AS, AS, AS, AS], [[0, l], [0, l1], [0.375, l1], [0.375, l]]); }
+        if (o) scen.get(m[0], m[1]).quadO(v3(a[0], a[2] - 1.2), v3(a[1], a[2] - 1.2), v3(b[1], b[2] - 1.2), v3(b[0], b[2] - 1.2), ti(0.55), [m[0], a[2] + 9, m[1]]);
+        l = l1; } };
+      const celo = (q, y0, y1, r, k0) => zid(q[0], q[1], y0, y1, y1, sr(r[0], r[1]), k0);
+      via(VIJ, [], 9); via(VIS, [0, 4], 3);
+      celo(VIJ[2], tla(...VIJ[2]), 14.8, VIJ[1]); par(VIJ[2][0], VIJ[2][1], 14.8, 14.8, 1, sr(VIJ[1][0], VIJ[1][1])); celo(VIS[0], 13.7, 14.9, VIS[1], 0.9); par(VIS[0][0], VIS[0][1], 14.9, 14.9, 1, sr(VIS[1][0], VIS[1][1]));
+      celo(VIS[1], tla(...VIS[1]), 13.8, VIS[2]); celo(VIS[4], tla(...VIS[4]), 15, VIS[3]); celo(VIS[5], tla(...VIS[5]), 15.8, VIS[6]);
+      for (const [x, z] of [[795.6, -275.4], [803, -275.6]]) box(scen.get(x, z), x, gy(x, z) - 0.8, z, 0.9, 13.75 - gy(x, z) + 0.8, 0.9, 0.05, ti(0.95), null, true);
+      // ploščad: gladke stene s slopi in vencem, ograja, kamnit tlak s temnejšim robom
+      const plo = (F, Y) => { const n = F.length, E = F.map((a, e) => { const b = F[(e + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, k = inPoly(F, (a[0] + b[0]) / 2 - uz * 0.3, (a[1] + b[1]) / 2 + ux * 0.3) ? 1 : -1; return [-uz * k, ux * k]; });
+        const od = (d) => F.map((q, i) => { const u = E[(i + n - 1) % n], w = E[i], k = d / (1 + u[0] * w[0] + u[1] * w[1]); return [q[0] + (u[0] + w[0]) * k, q[1] + (u[1] + w[1]) * k]; }), ZU = od(-0.14), NO = od(0.25), BN = od(1.6), te = [0.95, 0.91, 0.84], tr = [0.66, 0.6, 0.53];
+        for (let e = 0; e < n; e++) { const f = (e + 1) % n, a = F[e], b = F[f], m = sr(a, b), g = modF.get(m[0], m[1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = E[e][0], nz = E[e][1], ins = [m[0] + nx * 4, 10, m[1] + nz * 4], y0 = tla(a, b), q4 = (p, q, r, s, k0, k1, t) => g.quadO(p, q, r, s, ti(k1, bt), t, BL, [ti(k0, bt), ti(k0, bt), ti(k1, bt), ti(k1, bt)]);
+          q4(v3(a, y0), v3(b, y0), v3(b, y0 + 2.6), v3(a, y0 + 2.6), 0.6, 0.9, ins); q4(v3(a, y0 + 2.6), v3(b, y0 + 2.6), v3(b, Y - 0.5), v3(a, Y - 0.5), 0.9, 0.94, ins); q4(v3(a, Y - 0.5), v3(b, Y - 0.5), v3(ZU[f], Y - 0.5), v3(ZU[e], Y - 0.5), 0.6, 0.6, [m[0], Y + 9, m[1]]);
+          q4(v3(ZU[e], Y - 0.5), v3(ZU[f], Y - 0.5), v3(ZU[f], Y + 0.95), v3(ZU[e], Y + 0.95), 1, 1.03, ins); q4(v3(NO[e], Y), v3(NO[f], Y), v3(NO[f], Y + 0.95), v3(NO[e], Y + 0.95), 0.86, 0.95, [m[0] - nx * 4, Y, m[1] - nz * 4]); q4(v3(NO[e], Y + 0.95), v3(NO[f], Y + 0.95), v3(ZU[f], Y + 0.95), v3(ZU[e], Y + 0.95), 1.06, 1.06, [m[0], Y - 9, m[1]]);
+          const N = L > 7 ? Math.round(L / 4.9) : 0; for (let i = 0; i <= N && N; i++) { const s = 0.5 + (L - 1) * i / N, P = (d, o, y) => [a[0] + (b[0] - a[0]) * (s + d) / L - nx * o, y, a[1] + (b[1] - a[1]) * (s + d) / L - nz * o], y1 = Y - 0.5;
+            q4(P(-0.4, 0.24, y0), P(0.4, 0.24, y0), P(0.4, 0.24, y1), P(-0.4, 0.24, y1), 0.8, 1, ins); for (const d of [-0.4, 0.4]) q4(P(d, 0, y0), P(d, 0.24, y0), P(d, 0.24, y1), P(d, 0, y1), 0.7, 0.84, P(-d * 9, 0.1, 10)); }
+          const Q = [NO[e], NO[f], BN[f], BN[e]].map((q) => v3(q, Y)); quay.get(m[0], m[1]).quadUp(...Q, [tr, tr, tr, tr], Q.map(QU)); }
+        for (const f of THREE.ShapeUtils.triangulateShape(BN.map((q) => new THREE.Vector2(q[0], q[1])), [])) { const P = f.map((i) => v3(BN[i], Y)); quay.get(P[0][0], P[0][2]).triUp(...P, [te, te, te], P.map(QU)); } };
+      plo(PLJ, 14.8); plo(PLS, 14.8);
+      // portala predorov klančine in viadukta, nad njima pešpot (OSM 849750543) s kamnito ograjo
+      { const Z = -216.8, Y = 18.35, g = scen.get(778, -215), I = [778, 12, -200], tm = [0.09, 0.09, 0.1], q = (x, y, z = Z) => [x, y, z], pl = [0.86, 0.82, 0.74], Q = [q(768, Y), q(787.5, Y), q(786.6, Y, -207), q(768, Y, -207)];
+        for (const [x0, x1, y0, y1] of [[768, 769.2, 10, Y], [769.2, 774.2, 16.8, Y], [774.2, 777.5, 10, Y], [777.5, 786.9, 17.5, Y], [786.9, 787.5, 8, Y]]) g.quadO(q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), ti(0.97), I);
+        for (const [x0, x1, y] of [[769.2, 774.2, 16.8], [777.5, 786.9, 17.5]]) { const r = Z + 0.9; g.quadO(q(x0, 10, r), q(x1, 10, r), q(x1, y, r), q(x0, y, r), tm, I); g.quadO(q(x0, y), q(x1, y), q(x1, y, r), q(x0, y, r), tm, [x0, 30, r]); for (const [x, s] of [[x0, -9], [x1, 9]]) g.quadO(q(x, 10), q(x, 10, r), q(x, y, r), q(x, y), ti(0.3), [x + s, 12, r]); }
+        quay.get(778, -212).quadUp(...Q, [pl, pl, pl, pl], Q.map(QU)); par([768, Z], [787.5, Z], Y, Y, 1, [778, -205]); zid([787.5, Z], [786.6, -207], 7.6, Y, Y, [775, -212]); par([787.5, Z], [786.6, -207], Y, Y, 1, [775, -212]); zid([768, -207], [786.6, -207], 15.6, Y, Y, [778, -214]); zid([768, Z], [768, -207], 15.4, Y, Y, [778, -212]); } }
+
     /* ---- zidovi, oporni zidovi, žive meje, ograje, obzidje ---- */
     const WK = { 0: [1.6, 0.4, [0.84, 0.8, 0.72]], 1: [2.4, 0.5, [0.8, 0.75, 0.66]], 2: [1.5, 0.9, [0.22, 0.42, 0.2]], 3: [1.2, 0.12, [0.3, 0.32, 0.32]], 4: [7, 1.6, [0.78, 0.72, 0.62]] };
     // (kos, krajši od 14 m, ki ostane tik ob ograji od zidu, odrezanega ob progi, bi stal sam sredi ploščadi: izpuščen)
@@ -1047,8 +1106,8 @@
       for (const side of [-1, 1]) for (let s0 = side > 0 ? 25 : 40, k = 0; s0 < T.len; s0 += 30 + (R() < 0.3 ? 30 : 0), k++) {
         if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
         const i = T.idx(s0), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 2.4 + R() * 1.3), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
-        if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) { if (avK(x, z)) R(); continue; }   // ob nabrežni cesti je tu prej stala palma: zaporedje R ostane
-        if (vU(x, z)) { R(); continue; }
+        if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) { if (avK(x, z) || side > 0 && port(x, z)) R(); continue; }   // ob nabrežni cesti in pri Portierju je tu prej stala palma: zaporedje R ostane
+        if (vU(x, z)) { if (side > 0 || !port(x, z)) R(); continue; }   // (levo na ploščadi pri Portierju je tu stalo drevo iz OSM)
         // palma na robu stranske ulice stopi na tlakovani pas ob ograji (ulica se začne RZ = 2,9 m za njo)
         let a = x, b = z; if (naUl(x, z, 0.5)) { const p = side * (bar + 2.2), c = T.px[i] + T.nx[i] * p, d = T.pz[i] + T.nz[i] * p; if (!naUl(c, d, 0.3) && !excluded(c, d) && !inBld(c, d, 0.7)) { a = c; b = d; } }
         palm(scen.get(a, b), a, gp(a, b), b, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
