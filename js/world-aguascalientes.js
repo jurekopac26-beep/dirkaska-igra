@@ -209,12 +209,17 @@
   const AG_TLA = { x: -240, z: -490, n: 72, m: 66, c: 10,
     p: '786c617b6e647972647d71667e72628272638173687f756783746584776a81796d87796c897d6e867f738c81718f847590877a94867692877e968a79958a80968c849a8c7c988c82998d859c8f7f9a8f889d90879a92869d92819d918aa19384a0938b9e9488a194889e9590a69587a3968da29887a49890a5998ba79a90a89b8ca19c99a99e8fab9d94ae9d8dada192aea197b0a394b2a59bbca58eb5a797b7a99dbaaca0c2ae9cbcafa4bfb0a2c1b3a7c7b5a5c6b8accfb9a8cfbfb1d7c6b6',
     t: 'LJKMx88+ycYXXXXYgw11ywieYVVYchiifVSSUOJJGDDDDDDGJGGIGDDDDHGHHGDCKQccYSj4JJHGWyy4weehbYXXXYbilpgaYYYaebibXUSSQNGLGGDBBDDGGGGGGDBDDBDECBBHNTQQihcoJJJLOWRTYUagegeYVYYYblgYYaaeabYYXUUSQMJLJJGDDDBDGGDDDDDDHBBDCACKQWNCOPOOGJJMRfZROMPXaaeaVVVgnlleaabbYXVVVUUUPLLLGGGBBBBDGJGBABDGGDGGHCCrrrOCHLMMHGLOZsuqWPRWZPXcYenwtongeeaYXUUVVVUUNJLLJJGDBBBDGGDBABHHDGDDDDDjjjQCHJJLJJJRssw1vZfvwsqdOUsphonaaeaVXVVVVVUSMLLLLGGDBABBBBBBBDDJGDBDDDDUcSKHHJHJJJHZxdf06soomstpddkZPPSSXhbVVVVVVVVQMMLLJGDDDDBBAAAAACDJGDBDDDDDDHHGLMHJDEHdsTWv5vfWRTZqmovqhZRQSYbXXVVVVYXPMMLJJGBDDDBBBABAADJHDDDABBBCCCHKKKHJDHJZfTTovfZTWWdqmZdfs2vZTTRTUUVVVXUOMMLLJGBBBDBBBBBABIJDABBACCCCCCHKKHCGLJLTZWTdmZZWdhoxsqqmx62241voTOPSUUQOMLLLJJJGDDBABBBCGJJBAAABHHHCCCCKKHEELHLWomTTdZZovx1x068201wx48++1mRMMJMMLJJJGGGGHGBABBBHLIDAAACJNNNNCCCKKEEELHOmwsWZddmvsqqo0xoZWWQWWfv541sdQLMMLIHGDDHHGHDBBDJLLGDBAADNNNNNCCCKEEEEMJThooZdZZomqshWTOPWmtpvvpkkkv1yxsWOMMLJIGJJHHIGGLLMMGDGEJKNNNNNCCCHEEEELHTdxwZTTZmZqmOMQlt1vtpvvpkkksqv58vOMPOOOLJLJJJMOLJLMLGJNNKKKKKFECCHEEEEJHTo51ZTWmqmTLMgw2y10bpttw41ksqxx76hZTUQPNMMMJJMLGLLLLLNNHCCCCCFFEEEEEEEJLfx62ddmsxhJMn1862iiblttw4yw44vvq1spohSNOPPMCCOLILLJMPNHHCCCCFFFFFFEEEBLTs075svx1sOMo1+87ibibYblsppw4288qvisvZRUQTTJAObZRROMNNGGHCCCFFFFFFFFEBBLdvx676102dLb1++iiiYhnggw42yooy864qissTPOMUQKPWWmqsZOKGGGHCCFFFFFFFFFFEBMd0v172s1yPQw88ggbpvpphclw172pbp4186pohTPPYOixWWow0lOLGGGGDDFFFFFFFFFIIFOT0200qk0oOn678ggpttgjnjjehy21oZiw864oosgcSm40iotwypZODDDDDBDFFFFFIIIIIFORm2xmZkxPQ1++ooqtehnwyywtjgpwymXXp421pttmS6812y11ywlPDDDDBBBFFFFIIIIIIFEHOqwZZvvLT48+oownety1442yneYYgslSVg1y8ttpSx6851yfiibUMLJGBBBBFFIIIIIIIFDAJWxfZ0mLi888ppten1128985gYaVXggSSVgw888pTW22ytfmpibbSJGDBBBBBIIIIIIIIFHHMW0ssyWPy++glplany58///8lYeYUYXQSVagw888Wdmgms12wnlgUMDDDBBBBIIIIIIIIFMOOZ2y5xMT4++bbohelw6+//+1hYeYVVUQSVabbx886dfdpy12phmoYOLJGBBBBBIIIIIIIFOPTx567oHd4//ZZieenw57+92lXaeYUUVVVYegoot742opwtx2ssvmbQMMJBBBBBBIIIIIIFOM08++5TKi4//ZZihejky251qYUeeYXXUUYbnpootv1yytwwv2773qXXOMJDBBBBBIIIIIFFPd59/9uOMV2//eelgajebotpbUXjeYaXSUagtspxvfWyw4wttqx3zudbQMLGDDBBBIIIIIFIhmv7/2TNMY2//eebbbjjYYejeYenaUXVVVeansyymZiiw421tqqzzzubSMMLLJJJJIIIIIIIpdm2+wPNPo5//bbbbbajjjejnjjgYYVYYYjXivwwvvvqtk111v07zzzZQRMJJJJJJJIIIIIIhUp56sQJTs6+++00neYXeejnjeabejjeYanggp2y1yxwpbg1yy333zzkRTMLLLLLLLLIIIIITUm11WOMZv68++88xgYVXYYegebaglgaYaltn66uxw0tggjnywt333zuWSOLJJJJJJGGIIIIPTToqPHPpy66++865ngbYYXXeebeglleaegyy8+vw1vgejjjettt333zuTQLJJJJJJGGDIGGRTWmZODmx754++6421tgbeeYYYbegglllipw26+yttbajaVUUVppt3zzzdTQLJJJJJGDDHNNWRZlTORu595y882yy1pnbnngbXYegllnpvtyyp22licejUVVSSVtttzzzuTUOJJJJJDBBBAKdWZdRPZ7+/6w488lltpptinlgbYbglpttv1ypnpynheegYYYXVSUtwwzzzdTUOLJJGBBBBADmoZZTPZ2+8611++llllttviiggeYbbntt22qqnlngebaaeaYaYUSXwy133vZUUMGGGBBBBADqsddZPTq5121166lllgptwyiilgabebn44vtuqlllbXYageaaaYSQa12322vQTSMGGBBBAADvomfmRRW01121246gggpptylligaYgg66ttyxtpiglbYbgbYaeaVQSl44222fPSQMGBBBAADomvdkZRTs2152166ggggnlpopsllbbtwtgntwwtnlnplbeebYeaYUUXw1255vPOSQLGDBAADZmvZZdORd52571246gggellgtw1yww1yggggnppwtnpngbgneaaYVUUg44662WPTSNGDBAABWmsZRfRPT042552668gggelepw6+882ieggggglwypllgYYgeYYYVVSVyy665fZWRQLDBAAAddmZRWfRRm51155188ggglgYpp2+//2lelggbbglpnngbYUXbaYVVVSSww666oZdRUPGBAADZdmdPRkWOOx21252466ppjjegpp4/++yhgngbbbbegngYYYaaaaVVVSQtt11yffvWTSMGDDDTdsmPPZfOMT511255666lgrrggnny461llllggbbbegeXbgeaaaVYVSQww110smsRWXOMJGDTWosZORfTOOx21155266jjjrjntjenw11lggllgbbegabeeeeaYYaVSSww556xidPTXMJJGBTTfxsQOZmWOd011452266jjeejrYYnltyylagnllebgebaaeeaaaeYSYnt888xdZPOROLJHBTTWsxWNTmqTPqx22665224jgnajjVUgltynpeellgXbgYYYYaYaeeXSll89+7vTRMHMRPMDBRZZmkZQPWqmTdx144676448lnejraUYllpttwhglgYYaXYYaYXeeYSStt77+5oROPORYZTOHTddWZhdTRZqmWox566+865866jjjaYegllwwy1ppneYXXXXYYYeYSSgp45770dRYpchlkkdLWTWZqqhdTRkuffvv7+/+866664jjeggllnwwy46tgeYXXYYaaaYUSnln2220qWQhlhrlnfoOdZdpwwmddTTkvqssv+//+7664444gglnnnpwt16wwlbYVVVaeYUUppn5551oWRVccrwhptybfhotvxvomoRRkxqxmx+//+88644466nnptpnttywy2wptcQUXYgYpp2256vTPZifprtjwyyihnvvsx2211kPWqxvymx8///+87666466ptpntttt46+886wptlgb112251ZOWoqkqktpy0vihnstsv15510fRWv0xsTv+//+88884464264ntttt68+886wptp4621252mOOcoovxx00200qloqqqqx57331kTZuqsUR07++446+86422624888558+886w244464y05vQMQUVVn0379921kmooomv1597773dPfbooWfx2764267622yyy48875521ywtty44441pssTNPVVVacp79997vWfmooq27799777kWZTZiiffx0056422144yy25555521ywttpw11yplnfRPShhaccl99999xkfdfmq59999972uvZTTWbikqvvu156421111551xuqomoidimqwvsoimbUXalaaccv999995yfddhox7999+7uuvWTTTYbblv0xmo27654222yxqiffddWZooqvsoZfhOPhhhaaccx9999971dffddf399+/7xxqWTTTXaYclkkoddox1564viiddiquxsopkmmZQThPKQhhhaacc09999975Zfqfff0++//97ufXWWTUVVVYXScoiTZZfvmZffdqx001xpidZZPPdUHNOhhhaacc33333337dfxux009//+9950fQTWUUUUUUUUbpkfTTWWiqqqx0xuuvpZTRQOQTOMNNhhhaach13333301sfx52203+/979971fWWUVUSQSSQTfkpokofquvsqqqkqsiWPPPQPROMNNhhhaamovvywsomsqmu001737979997750sXUSSSQOPPPOWfkspoiffqvskqqfWWTNPPPOONNhhhlqoovv1ywpZiqomq039977779999950iidUSQWqqdRMOORTWTRWffiZdfku0krcUQOONNhlsssqovv22yibb' };
-  const AG_O = [0.35, 0.49, 0.22], AG_TON = [1.02, 1, 1.055], AG_SV = 0.4;   // (the meadow picture's mean, which the ground's shader takes in place of the picture: the vertex colours are divided by it; the infield's brightness)
-  const AG_ZEM = [1.085, 0.985, 1.0].map((v, q) => v * AG_SV / AG_O[q]);
-  const AG_RB = [1.03, 0.94, 0.89];   // (the earth at the roads' edges, drawn with the asphalt's picture)
+  const AG_O = [0.35, 0.49, 0.22], AG_TON = [1.065, 0.99, 0.925], AG_SV = 0.4;   // (the meadow picture's mean, which the ground's shader takes in place of the picture: the vertex colours are divided by it; the soil's tone, a warm brown: the user's choice, 1 January; the infield's brightness)
+  const AG_ZEM = [1.135, 0.975, 0.845].map((v, q) => v * AG_SV / AG_O[q]);
+  const AG_SLAMA = [1.28, 1.14, 0.8];   // (dry grass against the soil's brightness)
+  const AG_RB = [1.09, 0.935, 0.81];   // (the earth at the roads' edges, drawn with the asphalt's picture)
   // the oval's asphalt keeps the builder's road (null, js/world-cesta.js): old, even and bleached by the sun; the shared wear would lay pale clouds
   // 1 to 3 m wide on it. Its seams, sections, cracks and repairs are its own (agTlak)
   if (World.cesta && World.cesta.PROGE && !('aguascalientes' in World.cesta.PROGE)) Object.defineProperty(World.cesta.PROGE, 'aguascalientes', { value: null, writable: true, configurable: true });   // (not a row of the table: it isn't listed)
+  // dry grass on the bare soil in soft patches of some 5 to 20 m (0..1, lo..hi = how much of the noise bears it): the same places for the ground's tone and for the tufts (agBilje)
+  const agH = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const agSum2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return lerp(lerp(agH(i, j), agH(i + 1, j), u), lerp(agH(i, j + 1), agH(i + 1, j + 1), u), v); };
+  const agTrava = (x, z, lo, hi) => sstep(lo, hi, agSum2(x / 13, z / 13) * 0.62 + agSum2(x / 4.7 + 40, z / 4.7) * 0.38);
   let agBarve = null;
   function agTal(x, z, o, s) {   // the soil's colour at a place into o (the infield's middle = 1); beyond the map the plain: tan earth and thin dry grass by s (0..1)
     const M = AG_TLA;
@@ -253,10 +258,12 @@
       // grey-white surface with the rubber crumbs above it (only the colour: the grip is the same all over)
       road: (i, o, k) => Math.min(1.22, k * 1.14 + 0.05 + 0.15 * sstep(-1, 5, o)) - 0.17 * Math.exp(-((o + 3.6) ** 2) / 7),
       kerbMin: 1e9,   // (no red and white kerbs drawn: the oval has a flat apron inside, agPas; the edge drives as before)
-      pads: (def) => (def.pads || []).map(([ov, p]) => ({ p: agGladko(p), hw: ov ? 7 : 5, k: ov ? 0.95 : 0.82 })).concat(agCeste(def.sk || {})),   // (and the roads outside)
+      pads: (def) => (def.pads || []).map(([ov, p]) => ({ p: agGladko(p), hw: ov ? 7 : 5, k: ov ? 0.87 : 0.76 })).concat(agCeste(def.sk || {})),   // (and the roads outside)
       colMod: (P) => (x, z, c) => {   // the bare soil in its own colours (AG_TLA), a little uneven; the shade the builder laid under the trees stays
         const n = P.n5(x * 0.55 + 410, z * 0.55), m = P.n3(x * 1.6 - 220, z * 1.6), k = AG_SV * lerp(0.66, 1, sstep(0.42, 0.85, c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11)) * (1 + (n - 0.5) * 0.1 + (m - 0.5) * 0.08);
-        agTal(x, z, c, P.n3(x * 0.7 + 60, z * 0.7 - 130)); for (let q = 0; q < 3; q++) c[q] *= k * AG_TON[q] / AG_O[q];
+        agTal(x, z, c, P.n3(x * 0.7 + 60, z * 0.7 - 130)); for (let q = 0; q < 3; q++) c[q] *= k * AG_TON[q];
+        const t = 0.6 * agTrava(x, z, 0.44, 0.7) * (1 - 0.8 * sstep(34, 20, Math.hypot(x + 2, z + 247))), L = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;   // (the dry grass: straw over the soil's own brightness; the pale sandy round in the infield's north bears little)
+        for (let q = 0; q < 3; q++) c[q] = lerp(c[q], L * AG_SLAMA[q], t) / AG_O[q];
       } },
   });
   // the oval's own buildings (AG_MOD, modelled in Blender: tools/aguascalientes/blender/modeli.py), placed by the shared builder's hook
@@ -425,8 +432,8 @@
   // the roads outside the circuit (OSM, tools/aguascalientes/okolica.py): the service roads (sk.svc: the access road along the outside of the
   // lap) and the public ones (sk.ceste: the national road's two carriageways, the road in the east), drawn by the shared builder's LK.pads
   function agCeste(sk) {
-    const A = sk.svc || [], out = (sk.ceste || []).map(([hw, p]) => ({ p, hw, k: 0.86 }));
-    for (let k = 0; k < A.length; k += 1 + 2 * A[k]) out.push({ p: A.slice(k + 1, k + 1 + 2 * A[k]), hw: 3, k: 0.8 });
+    const A = sk.svc || [], out = (sk.ceste || []).map(([hw, p]) => ({ p, hw, k: 0.79 }));
+    for (let k = 0; k < A.length; k += 1 + 2 * A[k]) out.push({ p: A.slice(k + 1, k + 1 + 2 * A[k]), hw: 3, k: 0.74 });
     return out;
   }
   // the national road's white lines (the user's choice, 21 December; OSM has no markings): both edges and a dashed line between the two lanes
@@ -684,7 +691,7 @@
         if (pr >= 0) for (let q = 0; q < 3; q++) idx.push(pr + q, pr + q + 1, r + q, pr + q + 1, r + q + 1, r + q);
         pr = r;
         const paved = side < 0 ? !!pit : s > 1204 || s < 246; if (paved) { pz = -1; continue; }   // (behind it, where the ground is earth)
-        const b = pos.length / 3, e = 0.25 + 1.5 * u, pp = P(i, side, bar + 1, 0, 0), SO = agTal(pp[0], pp[2], [], 0.3).map((q) => q * AG_SV * 1.03); [[bar + 0.2, 0.9], [bar + 0.3 + 0.45 * e, 0.6], [bar + 0.5 + 0.95 * e, 0]].forEach(([o, a]) => v(P(i, side, o, 0, Math.max(gy(o), T.hy[i] - 0.16) + 0.13), SO, a * ko));
+        const b = pos.length / 3, e = 0.25 + 1.5 * u, pp = P(i, side, bar + 1, 0, 0), SO = agTal(pp[0], pp[2], [], 0.3).map((c, q) => c * AG_TON[q] * AG_SV * 1.03); [[bar + 0.2, 0.9], [bar + 0.3 + 0.45 * e, 0.6], [bar + 0.5 + 0.95 * e, 0]].forEach(([o, a]) => v(P(i, side, o, 0, Math.max(gy(o), T.hy[i] - 0.16) + 0.13), SO, a * ko));
         if (pz >= 0) for (let q = 0; q < 2; q++) idx.push(pz + q, pz + q + 1, b + q, pz + q + 1, b + q + 1, b + q);
         pz = b;
         if (side < 0 && i % 3 === 0 && R(i) < 0.45) {   // the weeds in the joint, at the wall's foot
@@ -757,8 +764,7 @@
   }
   function agBilje({ root, out, excluded, vergeAt }, debla) {
     const T = API.T, N = T.N, gH = API.nrGround, lo = API.LOD.tier === 0, R = rng(51701), pos = [], nor = [], col = [], uv = [], idx = [], SX = -0.888, SZ = -0.459;   // (SX, SZ: along the ground towards the sun, the look's sunOff)
-    const H = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const sum = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return lerp(lerp(H(i, j), H(i + 1, j), u), lerp(H(i, j + 1), H(i + 1, j + 1), u), v); };
+    const sum = agSum2;
     const list = (c, P, k, a, v, nn) => { const n = pos.length / 3, u0 = c / 8 + 0.002, u1 = (c + 1) / 8 - 0.002; P.forEach((p, q) => { pos.push(p[0], p[1], p[2]); if (nn) nor.push(nn[0], nn[1], nn[2]); else nor.push(0, 1, 0); col.push(k[0], k[1], k[2], a.length ? a[q] : a); uv.push(v < 0 ? (u0 + u1) / 2 : q === 1 || q === 2 ? u1 : u0, v < 0 ? 0.5 : v || (q > 1 ? 1 : 0)); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     // one plant: its kind (the picture's square), width and height, its colour and number of leaves; y: no lower than that
     const rastlina = (x, z, c, W, h, k, n, y) => {
@@ -770,7 +776,7 @@
       } };
     // a flat patch on the ground: the picture's square, half its length and how wide for it, colour, strength, turn
     const krpa = (x, z, c, r, e, k, a, rot) => { const cs = Math.cos(rot), sn = Math.sin(rot), t = (p, q) => { const u = x + cs * p - sn * q, v = z + sn * p + cs * q; return [u, gH(u, v) + 0.055, v]; }; list(c, [t(-r, -r * e), t(r, -r * e), t(r, r * e), t(-r, r * e)], k, a); };
-    const SL = [[0.7, 0.62, 0.45], [0.61, 0.56, 0.46], [0.46, 0.45, 0.31]], GR = [[0.31, 0.34, 0.23], [0.42, 0.41, 0.3]];
+    const SL = [[0.82, 0.74, 0.52], [0.73, 0.66, 0.49], [0.5, 0.47, 0.32]], GR = [[0.31, 0.34, 0.23], [0.42, 0.41, 0.3]];
     const ena = (x, z, grm, m, y) => {   // one of the kinds, grm: how often a bush; m: how large
       const u = R(), s = 0.82 + 0.36 * R(); if (u < grm) { const q = R(), W = 0.65 + 0.75 * R(); return rastlina(x, z, 2, W, W * (0.55 + 0.3 * R()), GR[0].map((v, i) => lerp(v, GR[1][i], q) * s), lo ? 4 : 5, y); }
       if (u < grm + 0.07) { const W = 0.5 + 0.5 * R(); return rastlina(x, z, 2, W, W * 0.72, [0.62 * s, 0.53 * s, 0.38 * s], 4, y); }   // (a round thistle, dried up)
@@ -778,7 +784,7 @@
     // (the place on the track nearest to a point, and how far to the side of its middle the point is: + outside the oval)
     const kje = (x, z) => { let m = 1e9, i = 0; const q = (k) => { const j = (k + N) % N, e = (x - T.px[j]) ** 2 + (z - T.pz[j]) ** 2; if (e < m) { m = e; i = j; } }; for (let k = 0; k < N; k += 5) q(k); const c = i; for (let k = c - 4; k <= c + 4; k++) q(k); return [i, Math.sqrt(m) * ((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] < 0 ? -1 : 1)]; };
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < N; i++) { x0 = Math.min(x0, T.px[i]); x1 = Math.max(x1, T.px[i]); z0 = Math.min(z0, T.pz[i]); z1 = Math.max(z1, T.pz[i]); }
-    const KV = 4, red = lo ? 0.62 : 1, sk = (x, z) => sstep(0.55, 0.74, sum(x / 13, z / 13) * 0.62 + sum(x / 4.7 + 40, z / 4.7) * 0.38);   // (sk: the groups)
+    const KV = 4, red = lo ? 0.62 : 1, sk = (x, z) => agTrava(x, z, lo ? 0.55 : 0.52, 0.72);   // (sk: the groups)
     // first what lies flat (so that the plants are drawn over it): small weeds, patches of low dry grass, here and there stones; in a mixed
     // order: neighbours that follow one another would be one long thing to agUredi
     const kr = [];
@@ -933,16 +939,17 @@
         #endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAgW; varying vec4 vAgD; uniform sampler2D uAgT; uniform vec3 uAgO; uniform float uPat;').replace('#include <map_fragment>', 'diffuseColor.rgb *= uAgO;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-        float agE = 0.0;
+        float agE = 0.0, agK = 0.0;
         { vec3 gc = diffuseColor.rgb; float mx = max(gc.r, max(gc.g, gc.b)), k = smoothstep(0.03, 0.09, (mx - min(gc.r, min(gc.g, gc.b))) / max(mx, 0.01)) * uPat;   // (k: earth and dry grass, not snow or grey paving)
           vec4 a = texture2D(uAgT, vAgW * 0.1), b = texture2D(uAgT, vec2(vAgW.x * 0.8 - vAgW.y * 0.6, vAgW.x * 0.6 + vAgW.y * 0.8) * 0.027);
-          float g = (a.r - ${M}) * vAgD.x + (b.r - ${M}) * 0.5 * vAgD.y, p = b.a, w = smoothstep(0.9, 0.72, gc.b / max(gc.g, 0.01));   // (p: harder, paler places against loose, darker ones; w: the grassier land farther out)
+          float g = (a.r - ${M}) * vAgD.x + (b.r - ${M}) * 0.5 * vAgD.y, p = b.a, w = 1.0 - smoothstep(0.71, 0.84, gc.b / max(gc.g, 0.01));   // (p: harder, paler places against loose, darker ones; w: the patches of dry grass, the grassier land farther out)
           vec3 s = gc * (1.0 + k * ((p - 0.5) * 0.34 + g * 1.15));
-          s *= mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.015), vec3(1.025, 1.0, 0.965), smoothstep(0.35, 0.65, p + (a.a - 0.5) * 0.3)), k * 0.8);   // (greyer and redder earth)
-          s = mix(s, dot(gc, vec3(0.3, 0.59, 0.11)) * vec3(1.42, 1.22, 0.78) * (0.95 + g * 0.7), k * vAgD.x * smoothstep(0.68 - 0.1 * w, 0.84 - 0.1 * w, a.r) * 0.85);   // (the blades of straw)
+          s *= mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.0), vec3(1.025, 1.0, 0.96), smoothstep(0.35, 0.65, p + (a.a - 0.5) * 0.3)), k * 0.8);   // (greyer and redder earth)
+          s = mix(s, dot(gc, vec3(0.3, 0.59, 0.11)) * vec3(1.43, 1.21, 0.86) * (0.95 + g * 0.7), k * vAgD.x * smoothstep(0.67 - 0.14 * w, 0.83 - 0.14 * w, a.r) * 0.85);   // (the blades of straw)
           diffuseColor.rgb = s;
-          agE = dot((a.gb - 0.502) * vAgD.x, vAgD.zw) * k;
-        }`).replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + agE, 0.5, 1.5 );');
+          agE = dot((a.gb - 0.502) * vAgD.x, vAgD.zw) * k; agK = k;
+        }`).replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + agE, 0.5, 1.5 );')
+        .replace('reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', `reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( dot( reflectedLight.indirectDiffuse, vec3( 0.3, 0.59, 0.11 ) ) ), 0.9 * agK ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );`);   // (the light the sunlit earth throws back takes the blue sky's tint off the soil in the shade; as bright as it was)
     };
     m.customProgramCacheKey = () => 'agTlaN';   // (N: the natural grass, as the look's test counts it)
     m.needsUpdate = true;
@@ -973,7 +980,7 @@
     if (map) { const pos = [], nor = [], col = [], uv = [], idx = [];
       for (const [sa, sb, to] of AG_ZA) { const i0 = Math.round(sa / T.ds), i1 = Math.round(sb / T.ds), w = T.br[((i0 % N) + N) % N] + 0.35, m = sb < 1300 ? 10 : 3;
         for (let ii = i0; ii <= i1; ii++) { const i = ii % N, s = ii * T.ds, k = 1.3 + 0.14 * (agSum(Math.floor(ii / 2) + 900) - 0.5), e = to(s) + (m > 3 ? 1.6 * (agSum(s / 7) - 0.5) + 0.8 * (agSum(s / 2.3 + 40) - 0.5) : 0);
-          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.1, AG_RB[0] * 1.03, zm), lerp(d, AG_RB[1], zm), lerp(d * 0.95, AG_RB[2] * 0.93, zm), m > 3 ? (1 - sstep(0.72, 1, q / m + 0.22 * (agSum(s / 3.1 + q * 1.7 + 70) - 0.5))) * (q === m ? 0 : 1) * sstep(1201, 1219, s + 9 * (agSum(o / 2.6 + 30) - 0.5)) : 1); uv.push(o / 8, s / 8);   // (its free end trodden into the earth and thinning out over it, 28 December)
+          for (let q = 0; q <= m; q++) { const o = w + (e - w) * q / m, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, d = q ? k : k * 0.72, zm = m > 3 ? sstep(0.55, 1, q / m + 0.25 * (agSum(s / 5 + q * 3) - 0.5)) : 0; pos.push(x, Math.max(out.groundH(x, z), T.hy[i] + vergeAt(i, 1, o)) + 0.17, z); nor.push(0, 1, 0); col.push(lerp(d * 1.05, AG_RB[0] * 1.03, zm), lerp(d, AG_RB[1], zm), lerp(d * 0.92, AG_RB[2] * 0.93, zm), m > 3 ? (1 - sstep(0.72, 1, q / m + 0.22 * (agSum(s / 3.1 + q * 1.7 + 70) - 0.5))) * (q === m ? 0 : 1) * sstep(1201, 1219, s + 9 * (agSum(o / 2.6 + 30) - 0.5)) : 1); uv.push(o / 8, s / 8);   // (its free end trodden into the earth and thinning out over it, 28 December)
             if (ii > i0 && q) { const n = pos.length / 3 - 1; idx.push(n - m - 2, n - m - 1, n - 1, n - m - 1, n, n - 1); } } } }
       mesh(pos, nor, col, uv, idx, new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'agZaZidom'); }
     if (tex && tex.fence) { const pos = [], nor = [], col = [], uv = [], idx = [], c = API.rbLook.aguascalientes.fence.col;
