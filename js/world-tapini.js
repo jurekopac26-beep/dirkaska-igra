@@ -738,12 +738,12 @@
   }
   // The slope under the road's last 400 m, seen from up to 560 m before it along the ground: there the roof of dalec() alone was drawn out into dark streaks. The far trees stand on over it, from where gozd() thins out to 206 m from the road (1. 1. 2027)
   function obronek(out, root, LM, odp) {
-    const R = rng(50701), tk = API.ownRnd(() => DALJNA.map((g) => { const t = new API.IChunks(g(), LM, 192); t.th = 0; return t; })), n0 = root.children.length, K = 8.4;
+    const R = rng(50701), tk = API.ownRnd(() => DALJNA.map((g) => { const t = new API.IChunks(g(), LM, 192); t.th = 0; return t; })), n0 = root.children.length, K = 8.4, TD = [0.95, 0.93, 0.8];
     for (let z = -712; z < -290; z += K) for (let x = 110; x < 420; x += K) {
       const a = x + (R() - 0.5) * 7, b = z + (R() - 0.5) * 7, r = [R(), R(), R(), R(), R(), R()], d = vrDist(a, b);
       if (d < 62 || d > 206 || vrLC(a, b) < 1 || vrLC(a, b) > 2 || odp(a, b) > 0.01) continue;
       const h = (r[0] < 0.14 ? 24 : 16) * (0.85 + 0.4 * r[1]), lit = 0.84 + r[2] * 0.36;
-      tk[r[3] < 0.58 ? 0 : 1].add(a, vrGround(a, b) - 1, b, r[4] * 70, h * (0.5 + 0.32 * r[2]), h, krosTon(lit, r[1], TONI(r[5]))); World.ext.tapini.dalec.trees = (World.ext.tapini.dalec.trees || 0) + 1; }
+      tk[r[3] < 0.58 ? 0 : 1].add(a, vrGround(a, b) - 1, b, r[4] * 70, h * (0.5 + 0.32 * r[2]), h, krosTon(lit, r[1], TONI(r[5]).map((v, i) => v * TD[i]))); World.ext.tapini.dalec.trees = (World.ext.tapini.dalec.trees || 0) + 1; }
     API.ownRnd(() => { for (const t of tk) t.addTo(root, false); }); const M = root.children.slice(n0), prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const v = cam.position.z < -40; for (const m of M) m.visible = v; };
   }
@@ -771,7 +771,7 @@
     if (low) return;
     // the crowns (a forest ends with a step, not a ramp; over the shared mist sheets, which lie 2, 6 and 10 m over the ground: a sloping roof cut them into pale shards)
     // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
-    const { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
+    const { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });   // (no userData.wet: leaves do not darken in the rain as the ground does, and the real trees in front of this roof do not either)
     const odp = reka(root, m, M), ena = API.LOD.tier === 1;
     m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness; ena: on SREDNJA one reading, from the side the face turns to)
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvKP = position * uv.x; vKN = normal; vGoz = aGoz;');

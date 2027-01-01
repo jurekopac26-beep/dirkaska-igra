@@ -424,6 +424,7 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine ceste, širine, fizika in 
 | 250, 517 m, pobočje čez sotesko | drobno, lisasto, sivo olivno; krošnje 3 do 17 m | Sentinel-2; karta višin krošenj | enake celice s temnimi obrobami | krošnje treh velikosti, osvetljene z ene strani |
 | 390, 430 m, pod cesto | sklenjen gozd | Sentinel-2; ESA WorldCover | razmazane proge in gola svetla zaplata | sklenjen gozd; na SREDNJI in VISOKI prava drevesa pod zadnjimi 400 m |
 | 100, 337 m, cesta v senci | temno sivo rjavo blato, moker sijaj | fotografije | skoraj črna, kot asfalt | rjavo blato; barva na soncu je ista |
+| 390–850 m v dežju, pod cesto | moker gozd je enakomerno temen | **domneva** (fotografij v dežju ni) | svetla drevesa pred temnim gozdom | drevesa in gozd za njimi imajo isti ton |
 | 390, 850, 930 m, reka | temna voda, pena ob skalah, prod | Copernicus DEM (lega); pena in prod **domneva** | svetel, zmečkan trak | temna voda s penastimi nitmi, prodom in skalami, širina se spreminja; breg zarasel |
 | 100, 337 m, pandani, banane, grmi | olivno zeleni, zamolkli | fotografije | rumeno zeleni | mirnejša zelena |
 
