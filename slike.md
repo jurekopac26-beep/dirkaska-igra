@@ -51,3 +51,14 @@ Ista mesta, poletje, suho, VISOKA. V igri je zdaj možnost A.
 - `k2-2200-prej.jpg` / `k2-2200-potem.jpg`: svetlega spodnjega pobočja levo ni več; temnejše skale.
 - `k2-2432-prej.jpg` / `k2-2432-potem.jpg`: razgledišče; globina in barva kanjona.
 - `k2-2600-prej.jpg` / `k2-2600-potem.jpg`: pobočja onkraj kanjona; skale in apnenec desno.
+
+## P18, 3. krog: apnenec in rob ceste
+
+»prej« je konec 2. kroga, »potem« konec 3. kroga; ista mesta, poletje, suho, VISOKA, kamera za avtom. Na »prej« je v kanjonu še prejšnja meglica, na »potem« potrjena možnost B (blizu čisto, megla globoko v kanjonu).
+
+- `k3-2600-prej.jpg` / `k3-2600-potem.jpg`: apnenec desno ima razpoke in žlebove, rob bankine se neenakomerno izteče v grmovje.
+- `k3-2200-prej.jpg` / `k3-2200-potem.jpg`: razpokan apnenec nad jarkom, temnejši rob trave.
+- `k3-1700-prej.jpg` / `k3-1700-potem.jpg`: skale in pobočje brez svetlega pasu ob robu.
+- `k3-2432-prej.jpg` / `k3-2432-potem.jpg`: razgledišče, čistejše bližnje pobočje, meglica globoko v kanjonu.
+- `k3-2350-prej.jpg` / `k3-2350-potem.jpg`: pogled v kanjon brez mlečne lise, apnenec med terasami.
+- `k3-855-prej.jpg` / `k3-855-potem.jpg`: mirnejša bankina ob ploščadi, levi rob brez ravne črte.
