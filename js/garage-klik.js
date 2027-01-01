@@ -311,7 +311,7 @@ window.GarageKlik = (() => {
       el.sk.innerHTML = M.map((x, i) => '<button data-a="sk:' + i + '"' + (i === st.sk ? ' class="on"' : '') + '>' + ic(x[0]) + '<span>' + tr(x[1]) + '</span></button>').join(''); el.glava.parentNode.classList.toggle('dva', dvoje(st.el)); if (dvoje(st.el)) el.glava.innerHTML = DVA.map(e => '<button data-a="kolo:' + e + '"' + (e === st.el ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + imeDela(e) + '</button>').join(''); else el.glava.textContent = st.el ? imeDela(st.el) : ''; el.zap.setAttribute('aria-label', tr('Zapri'));
       el.cip.innerHTML = nacin === 'nizko' ? M.map(x => ic(x[0]) + x[2].map(cip).join('')).join('') : g[0] === 'servis' ? '<span>' + (SV.stanje || '') + '</span>' : g[2].map(cip).join('');
       const v = !!el.vec.firstChild; vrste(); if (moz !== false && st.el !== 'servis') risiMoz(); rob(el.moz);
-      if (v !== !!el.vec.firstChild) { if (!lez) velikost(); }   // (na nizkem zaslonu dodatki vzamejo prostor avtu)
+      if (v !== !!el.vec.firstChild) { if (!lez) { velikost(); imena(); } }   // (na nizkem zaslonu dodatki vzamejo prostor avtu; z njimi se spremeni rob ploščic, zato se imena izmerijo še enkrat)
       vrni();
     };
 
