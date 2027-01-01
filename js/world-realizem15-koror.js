@@ -72,9 +72,9 @@
     [-161.3, 46.6, -255.9, 74.5, -319.9, 71.4],
     [-931.6, 480.2, -907.0, 503.9],
   ];
-  const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
+  const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2, FOOT = 3.2;   // (FOOT: metres over the lawn up to which a bank is mown with it)
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
-  const DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36], CORAL = [0.54, 0.49, 0.39];
+  const TOE = API.LOD.tier > 0 ? [0.17, 0.29, 0.11] : [0.22, 0.23, 0.1], DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36], CORAL = [0.54, 0.49, 0.39];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
@@ -111,6 +111,13 @@
   // metres to the nearest service road's middle line (js/world-koror-obala.js: no palm on one)
   L.laidWay = (x, z) => { let m = 1e9; for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) { const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t)); } return m; };
   L.laidGround = ground;   // (js/world-koror.js: the small islet's scrub stands on it)
+  // 0 to 1: the foot of the banks over the two parks' lawns, mown with them as far up as a mower gets, its upper edge ragged (L.gcol in js/world-koror-obala.js: before the terrain
+  // is built, so on caH). Without it the lawn ended in five-metre teeth against the dark floor of the wood
+  const PARK = LAND.slice(0, 2).map(R => { const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1); return { R, a: Math.min(...X), b: Math.max(...X), c: Math.min(...Z), d: Math.max(...Z) }; });
+  L.laidFoot = (x, z) => {
+    for (const { R, a, b, c, d } of PARK) if (x > a && x < b && z > c && z < d) { const sd = shore(R, x, z); if (sd > 0) { const f = sstep(0, 2, sd) * sstep(FOOT, 0.45 * FOOT, caH(x, z) - landY(R, x, z, sd) + 1.2 * (rpHash(Math.round(x), Math.round(z)) - 0.5)); vrNear(x, z); API.caNear(x, z); return f; } }   // (the shared answers are left as they were asked: the caller may still hold them)
+    return 0;
+  };
 
   // the laid ground as drawn: its triangles by 6 m cells, and the height of the drawn ground (the laid one or the game's, the higher)
   const TRI = new Map(), cell = (x, z) => Math.floor(x / 6) + ',' + Math.floor(z / 6);
@@ -119,21 +126,31 @@
       const k = i + ',' + j; if (!TRI.has(k)) TRI.set(k, []); TRI.get(k).push([a, b, c]);
     }
   }
-  function drawn(x, z, col) {   // (col: gets the laid ground's own colour there)
+  const UP5 = [0, 5, 0];
+  function drawn(x, z, col) {   // (col: gets the laid ground's own colour there, and in col.n its light)
     let y = caGround(x, z);
     for (const [a, b, c] of TRI.get(cell(x, z)) || []) {
       const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D;
       if (u < 0 || v < 0 || u + v > 1) continue;
       const w = 1 - u - v, h = u * a[1] + v * b[1] + w * c[1]; if (h <= y) continue;
-      y = h; if (col) for (let i = 0; i < 3; i++) col[i] = u * a.c[i] + v * b.c[i] + w * c.c[i];
+      y = h; if (col) { const N = [a, b, c].map(p => p.n || UP5); for (let i = 0; i < 3; i++) col[i] = u * a.c[i] + v * b.c[i] + w * c.c[i]; col.n = UP5.map((_, i) => u * N[0][i] + v * N[1][i] + w * N[2][i]); }
     }
     return y;
   }
+  // where the banks rise out of the parks' lawns, a point for every metre or so beside the road (js/world-koror-obala.js: tall grass on it)
+  const RIM = []; L.laidEdge = RIM;
+  function toe(x0, z0, S) {
+    const y = SEA + LAWN, up = (x, z) => caGround(x, z) > y;
+    for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) { const x = x0 + i, z = z0 + j, u = up(x, z);
+      for (let k = 0; k < 2; k++) { const X = x + k, Z = z + 1 - k; if (up(X, Z) === u) continue; const px = (x + X) / 2, pz = (z + Z) / 2, n = vrNear(px, pz); if (n.i >= 0 && n.dd > 1.5 && n.dd < 45) RIM.push([px, pz]); } }
+  }
   L.laidDrawn = drawn;   // (js/world-koror-obala.js: the waterline)
 
+  // the last two triangles of g: their corners with a light of their own (v.n) get it, l long
+  const tilt = (g, V, l) => { const o = g.P.length - 18; for (const v of V) if (v.n) { const m = l / Math.hypot(...v.n); for (let k = 0; k < 18; k += 3) if (v[0] === g.P[o + k] && v[2] === g.P[o + k + 2]) for (let i = 0; i < 3; i++) g.N[o + k + i] = v.n[i] * m; } };
   // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const snov = (a, n, l) => { if (L.snov) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
+    const snov = (a, n, l) => { if (L.snov) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); RIM.length = 0; let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
     for (const R of LAND) {
       const S = R === LAND[2] ? 2.5 : 5;   // (the islet is small and close to the road: the edge of its lawn is seen from ten metres)
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
@@ -144,35 +161,43 @@
         if (Math.abs(sd - EDGE0) < S * 0.62) { const gx = shore(R, x + 0.5, z) - shore(R, x - 0.5, z), gz = shore(R, x, z + 0.5) - shore(R, x, z - 0.5), g = Math.hypot(gx, gz); if (g > 0.5) { x -= gx / g * (sd - EDGE0); z -= gz / g * (sd - EDGE0); sd = shore(R, x, z); } }
         const v = [x, 0, z]; V.push(v); v.sd = sd;
         if (sd < -SKIRT - 9) continue;   // (out in the water)
-        const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
+        const n = vrNear(x, z); v[1] = landY(R, x, z, sd); const near = n.i >= 0 && n.dd < 60; v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
         const k = 1 + (S < 5 && sd < 4 ? 0.05 : 0.2) * (rpHash(i + 9, j + 4) - 0.5), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
         // the lawn is worn: greener and drier parts of 15-40 m, bare sandy earth in small spots and along the service roads (where exactly is in no source)
         if (sd > 3) { const a = Math.sin(x * 0.11 + 1.3) + Math.sin(z * 0.13 + x * 0.05) + 0.8 * Math.sin((x - z) * 0.19), w = Math.max(sstep(0.62, 0.95, rpHash(i + 71, j + 29)) * sstep(0.4, 1.4, a), 0.6 * sstep(6, 2.5, L.laidWay(x, z)) * rpHash(i + 5, j + 61)); v.c = mix(mix(v.c, a > 0 ? DRY : DEEPG, 0.6 * sstep(0.2, 1.8, Math.abs(a))), WORN, 0.75 * w * sstep(3, 6, sd)); }
+        // under the banks the parks' lawns are longer and darker, and their light turns over towards the bank's: the two grounds differ little where they meet
+        if (S === 5 && sd > 3 && near) { const g = []; for (let k = 0; k < 8; k++) g.push(caGround(x + 3 * Math.cos(k * Math.PI / 4), z + 3 * Math.sin(k * Math.PI / 4))); const f = sstep(-1.6, 0.4, Math.max(...g) - v[1]);
+          if (f > 0) { v.c = mix(v.c, TOE, 0.85 * f); let p = 0, q = 0; g.forEach((h, k) => { p += h * Math.cos(k * Math.PI / 4) / 12; q += h * Math.sin(k * Math.PI / 4) / 12; }); const t = f * Math.min(1, 0.5 / (Math.hypot(p, q) || 1)), l = 5 / Math.hypot(p * t, 1, q * t); v.n = [-p * t * l, l, -q * t * l]; } }
       }
       for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
         const a = V[j * nx + i], b = V[j * nx + i + 1], c = V[(j + 1) * nx + i], d = V[(j + 1) * nx + i + 1];
         if (!(a.c && b.c && c.c && d.c) || Math.max(a.sd, b.sd, c.sd, d.sd) < -SKIRT || !(a.over || b.over || c.over || d.over)) continue;
+        if (S === 5 && !(a.over && b.over && c.over && d.over) && Math.min(a.sd, b.sd, c.sd, d.sd) > RISE) toe(x0 + i * S, z0 + j * S, S);
         // (split along the waterline, not across it)
         const off = (v) => Math.min(S, Math.abs(v.sd - EDGE0));
         if (off(b) + off(c) < off(a) + off(d) - 0.5) { scen.get(a[0], a[2]).quadUp(b, d, c, a, [b.c, d.c, c.c, a.c]); snov(a, 2, 5); keep(b, d, c); keep(b, c, a); }
         else { scen.get(a[0], a[2]).quadUp(a, b, d, c, [a.c, b.c, d.c, c.c]); snov(a, 2, 5); keep(a, b, d); keep(a, d, c); }
+        tilt(scen.get(a[0], a[2]), [a, b, c, d], 5);
       }
     }
   }
   // the service roads: a strip lying on the ground as drawn, in pieces of a metre and a half with a crown in the middle (longer ones let the lawn's corners through), none under the game's road or where the ground is the game's
   function paths(scen) {
-    const fine = API.LOD.tier > 0;
+    const fine = API.LOD.tier > 0, none = (x, z) => { const v = vrNear(x, z); return (v.i >= 0 && v.dd < WAY + 1.5) || caGround(x, z) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, x, z) > 2); };
     for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
       // the islet's way: two wheel tracks of crushed coral in the grass, as the mouths are drawn (dovozi in js/world-koror-obala.js), dying out in the lawn; what it is made of is in no source
       const coral = p === PATHS[4], W = coral ? [-2, -1.2, -0.45, 0, 0.45, 1.2, 2] : fine ? [-WAY, 0, WAY] : [-WAY, WAY];
       const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine || coral ? 1.5 : 5)), ux = dx / len, uz = dz / len;
+      const gone = Array.from({ length: n }, (_, q) => none(p[k] + dx * (q + 0.5) / n, p[k + 1] + dz * (q + 0.5) / n));
+      // (where a way is lost under a bank the grass has grown over its last metres: 0 there, else 1)
+      const open = (q, w) => { let m = 9; for (let j = 0; j < n; j++) if (gone[j]) m = Math.min(m, j < q ? q - j - 1 : j - q); return m * len / n - (m ? 1.6 * rpHash(q + 3, w + 5) + (w ? 0.5 : 0) : 0) > 2.2 ? 1 : 0; };
       const worn = (e, q) => { const h = rpHash(q + 7, e + 3); return sstep(0, 5, len * (1 - q / n)) * (e === 0 || e === 6 ? 0 : e === 3 ? 0.55 * h : 0.8 + 0.2 * h); };
       const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return W.map((w, e) => { if (coral) { const f = w * (1 + 0.16 * (rpHash(q, e + 11) - 0.5)), a = x - uz * f, b = z + ux * f, own = GRASS.slice(), v = [a, drawn(a, b, own) + (Math.abs(w) > 1.9 ? 0.02 : 0.07), b]; v.c = mix(own, CORAL, worn(e, q)); return v; }
-         const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f; return [a, fine ? drawn(a, b) + (w ? 0.07 : 0.11) : ground(a, b) + 0.09, b]; }); };
+         const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f, own = GRASS.slice(), y = drawn(a, b, own), o = open(q, w), v = [a, fine ? y + (w ? 0.07 : 0.11) * (0.3 + 0.7 * o) : ground(a, b) + 0.09, b]; v.c = mix(own, ASPH, o); v.n = own.n; v.o = o; return v; }); };
       for (let q = 0; q < n; q++) {
-        const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
-        if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
-        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c || ASPH)); if (L.snov) L.snov(g, 2, coral ? 5 : 4.6); }
+        if (gone[q]) continue;
+        const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, a = row(q), b = row(q + 1), g = scen.get(mx, mz); if (!coral && a.concat(b).every(v => !v.o)) continue;   // (all grass: the lawn itself is seen)
+        for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c)); if (L.snov) L.snov(g, 2, coral ? 5 : 4.6); if (!coral) tilt(g, [a[e], a[e + 1], b[e + 1], b[e]], 4.6); }
       }
     }
   }

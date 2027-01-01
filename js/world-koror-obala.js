@@ -50,7 +50,7 @@
   }
 
   /* ---- the ground ---- */
-  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37], BLATO = [0.2, 0.185, 0.18];   // (BLATO: the grey-brown tidal mud under the mangroves, the tenth round)
+  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37], BLATO = [0.2, 0.185, 0.18], MOWN = [0.34, 0.45, 0.21], TALL = [0.27, 0.38, 0.16];   // (BLATO: the grey-brown tidal mud under the mangroves, the tenth round)
   L.satL = 0.36;   // (the look's own satellite picture, a single scene, has clouds in it: white ground by the road; its brightness capped)
   // the blocks by the road and the ground's own rock: Koror's hills are weathered volcanic breccia and tuff with deep soils over them (docs/proge/koror.md,
   // »Šesti krog«), not bare pale limestone: one brownish grey in seven strengths (its exact proportion marks the blocks for materials(), below)
@@ -64,6 +64,8 @@
       const m = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, u = P.n3(x * 0.35 + 5, z * 0.35 - 9), k = 0.8; c[0] = lerp(c[0], m * lerp(0.86, 1.04, u), k); c[1] = lerp(c[1], m * lerp(1.17, 1.12, u), k); c[2] = lerp(c[2], m * lerp(0.56, 0.5, u), k); }
     const gz = API.vrLCf(x, z, 1) * sstep(4, 8.5, dd); if (gz > 0.04) {   // under the trees: the wood's floor of fallen leaves and earth, dark, with a ragged edge to the grass
       const u = P.n2(x * 0.55 - 17, z * 0.55 + 8), k = 0.9 * sstep(0.3, 0.6, gz + (u - 0.5) * 0.5), t = lerp(0.9, 1.15, P.n3(x * 0.9 + 4, z * 0.9 - 31)); c[0] *= lerp(1, 0.62 * t, k); c[1] *= lerp(1, 0.54 * t, k); c[2] *= lerp(1, 0.56 * t, k); }
+    const f = L.laidFoot ? L.laidFoot(x, z) * sstep(1, 4, dd) : 0; if (f > 0) {   // the foot of a bank over the park's lawn is mown with it (js/world-realizem15-koror.js)
+      const t = lerp(0.84, 1.1, P.n3(x * 0.3 + 7, z * 0.3 - 3)); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], MOWN[q] * t, f); }
     const w = L.mang10 ? L.mang10(x, z) * sstep(1.5, 4, dd) : 0; if (w > 0) { const k = w * lerp(0.75, 0.95, P.n3(x * 0.8 + 3, z * 0.8 - 21)), t = lerp(0.82, 1.2, P.n3(x * 0.3 - 40, z * 0.3 + 15)); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], BLATO[q] * t, k); if (w > 0.5) return; }
     const b = bare(x, z) * lerp(0.25, 1, sstep(3, 13, dd)); if (b < 0.06) return;
     const k = 0.88 * sstep(0.3, 0.68, b + (P.n2(x * 0.9 + 11, z * 0.9 - 7) - 0.5) * 0.5), m = P.n3(x + 31, z - 17);
@@ -380,6 +382,9 @@
   }
 
   /* ---- the palms by the shore ---- */
+  // tall grass along the foot of the banks over the parks' lawns, where no mower gets (L.laidEdge, js/world-realizem15-koror.js): the two grounds meet in it, not in five-metre teeth
+  function podnozje(scen) { for (const [x, z] of L.laidEdge || []) { const k = API.rpHash(Math.round(x * 7), Math.round(z * 7)), q = API.rpHash(Math.round(z * 5), Math.round(x * 5)), X = x + 1.1 * (k - 0.5), Z = z + 1.1 * (q - 0.5);
+    sop(scen.get(X, Z), X, L.laidDrawn(X, Z), Z, 0.55 + 0.5 * q, 0.4 + 0.45 * k, TALL); } }
   function palms(k) {   // groups of coconut palms on low open ground, 7-45 m beyond the road's edge: the trees' own places miss the shore, the lawns and the islet
     const T = API.T, R = rng(7349), Y = k.out.sea, put = []; let n = 0, mat = null;
     if (!low()) k.root.traverse(o => { if (!mat && o.isInstancedMesh && o.userData.tb) mat = o.material; });   // (the trees' own material: with the ground's the fronds carried the grass's patches)
@@ -680,7 +685,8 @@
     const T = API.T, grit = API.vrGritTex(), G = new Set(), M = API.pkGMean; let nv = 0;
     k.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || !m.vertexColors || !o.geometry.attributes.color) return;
       if (m.transparent) return; const p = o.geometry.attributes.position, N = o.geometry.attributes.normal, e = new Float32Array(p.count * 4);
-      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = vrNear(x, z), t = API.plGCol(x, z); e[i * 4] = t[0] * M; e[i * 4 + 1] = t[1] * M; e[i * 4 + 2] = t[2] * M; e[i * 4 + 3] = q.i < 0 ? 9 : clamp(Math.abs(q.lat) - T.w, 0, 12); }
+      // (the metres off the asphalt first: vrNear answers with one shared object, and the ground's colour asks it again for other places)
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = vrNear(x, z), w = q.i < 0 ? 9 : clamp(Math.abs(q.lat) - T.w, 0, 12), t = API.plGCol(x, z); e[i * 4] = t[0] * M; e[i * 4 + 1] = t[1] * M; e[i * 4 + 2] = t[2] * M; e[i * 4 + 3] = w; }
       // (the narrow lip where the verge dips under the ground is lit as the level ground beside it: else a dark thread along the whole road)
       for (let i = 0; i < p.count; i++) { const a = N.getX(i) * 0.25, b = N.getY(i) * 0.25 + 0.75, c = N.getZ(i) * 0.25, l = Math.hypot(a, b, c) || 1; N.setXYZ(i, a / l, b / l, c / l); } N.needsUpdate = true;
       o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); nv += p.count; G.add(m); });
@@ -788,10 +794,11 @@
       '    vec3 q = p + 0.3 * n.zxy; float a = k5N( q.xz * 1.9 + q.y ), b = k5N( q.xz * 7.0 + q.yy * 5.0 ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( a - 0.5 );',
       '    c *= ( 0.7 + 0.5 * a ) * ( 0.84 + 0.32 * b );',
       '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * b ), 0.88 * ( 1.0 - smoothstep( 0.05, 0.24, t ) ) );',
-      '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
-      '  else {',   // the laid ground: lawn and sand, the grass growing out into the sand in tongues, not along the triangles' sides
+      '  } else {',   // the laid ground: lawn and sand, the grass growing out into the sand in tongues, not along the triangles' sides
       '    float e = 1.05 + 0.24 * ( 0.65 * k5N( p.xz * 0.9 + 7.0 ) + 0.35 * k5N( p.xz * 4.0 ) - 0.5 );',
-      '    c = k5W( mix( vec3( c.r, min( c.g, c.r * 0.92 ), min( c.b, c.r * 0.72 ) ) * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ), smoothstep( e - 0.03, e + 0.03, c.g / c.r ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
+      '    vec3 s = vec3( c.r, min( c.g, c.r * 0.92 ), min( c.b, c.r * 0.72 ) ) * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) );',
+      '    if ( k5M < 4.8 ) { e += 0.08; s = c * ( 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) ) ); }',   // (the service roads' asphalt: where one ends in the lawn, the grass grows over it in the same tongues)
+      '    c = k5W( mix( s, k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ), smoothstep( e - 0.03, e + 0.03, c.g / c.r ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
       '  }',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true); n.dovozi = dovozi(k, true);
@@ -870,7 +877,7 @@
         '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * k5V.z ) * smoothstep( 0.72 - 0.1 * k5V.z, 1.0 - 0.12 * k5V.z, 0.5 * s + 0.5 * t ) ); }',
         // (the laid ground gets the grit of the ground beside it, pkGroundMat, and grass and sand run into one another as they do there, k6Z)
         'else if ( k5V.w < - 0.1 ) { vec2 p = vOuW.xz, q = p * vec2( 0.1, - 0.1 ); diffuseColor.rgb *= texture2D( k5R, q ).r * mix( 1.0, texture2D( k5R, q * 0.173 + vec2( 0.31, 0.57 ) ).r / K5M, 0.55 ) / K5M;',
-        '  if ( k5V.w < - 0.2 ) diffuseColor.rgb = k6Z( diffuseColor.rgb, p, vColor / K5M ); }'].join('\n'));
+        '  if ( k5V.w < - 0.2 || vColor.g > 1.12 * vColor.r ) diffuseColor.rgb = k6Z( diffuseColor.rgb, p, vColor / K5M ); }'].join('\n'));
     strehe(k.scen);
   }
   /* ---- the trees' shadows (the eleventh round) ---- */
@@ -1050,7 +1057,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b, k); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); sencePalm(root); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); senceLo(root); }   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); podnozje(scen); for (const b of blds) house(scen, b, k); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); sencePalm(root); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); senceLo(root); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };
