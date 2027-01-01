@@ -15,7 +15,7 @@
 import { serve, launch, checker } from './lib.mjs';
 
 const T = checker('garaza-obris-dela'), srv = await serve(), browser = await launch(), J = JSON.stringify;
-const PARTS = [['door', '^car:door:doorR', 'vrata', '^car:(door|win):doorR'], ['wing', '^car:el:krilo', 'krilo'], ['wheel', '^car:wheel', 'platisca']], HOOD = ['hood', '^car:hood:hood', 'hauba'];
+const PARTS = [['door', '^car:door:doorR', 'vrata', '^car:(door|win):doorR'], ['wing', '^car:el:krilo', 'krilo'], ['wheel', '^car:wheel', 'gume']], HOOD = ['hood', '^car:hood:hood', 'hauba'];
 async function run(q, parts, car) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 } }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && /shader|program|GL_INVALID/i.test(m.text())) errors.push(m.text().slice(0, 300)); });

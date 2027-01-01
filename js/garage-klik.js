@@ -51,6 +51,9 @@ window.GarageKlik = (() => {
     // the wheels (the middle of the outer face, where it looks, the radius) and the tail of the car, in the room
     P.kolesa = () => { const cv = G.cur, g = cv.v.grp; cv.root.updateMatrixWorld(true);
       return cv.wheels.map(w => { const q = Math.sign(w.z) || 1; return { p: g.localToWorld(new T.Vector3(w.x, w.y, w.z + q * (w.wd || 0.2) / 2)), n: new T.Vector3(0, 0, q), r: w.r }; }); };
+    // (P2f: the wheel under the finger by its outer face, as its mark is drawn: which one, and how far from its middle, x its radius; the rim ends at G.rimOf)
+    P.kolo = (x, y) => { const c = G.renderer.domElement, o = G.camera.position, d = new T.Vector3(x / c.clientWidth * 2 - 1, 1 - y / c.clientHeight * 2, 0.5).unproject(G.camera).sub(o); let b = null;
+      P.kolesa().forEach((k, i) => { if (P.faces(k) <= 0) return; const t = (k.p.z + k.n.z * 0.004 - o.z) / d.z, r = t > 0 ? Math.hypot(o.x + d.x * t - k.p.x, o.y + d.y * t - k.p.y) / k.r : 1e9; if (!b || r < b.r) b = { i, r, k }; }); return b; };
     P.zadaj = () => { const b = P.carBox(); return { p: new T.Vector3(b.min.x, b.max.y * 0.45, (b.min.z + b.max.z) / 2), n: new T.Vector3(-1, 0, 0) }; };
     // the car's rectangle on the screen [x0, y0, x1, y1]
     P.okvir = () => { const b = P.carBox(), o = [1e9, 1e9, -1e9, -1e9], q = new T.Vector3(); for (let i = 0; i < 8; i++) { const a = P.toScreen(q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); o[0] = Math.min(o[0], a[0]); o[1] = Math.min(o[1], a[1]); o[2] = Math.max(o[2], a[0]); o[3] = Math.max(o[3], a[1]); } return o; };
@@ -125,7 +128,7 @@ window.GarageKlik = (() => {
     };
 
     /* ---------------- the tap on the car ---------------- */
-    const PART = { 'car:win': 'zatemnitev', 'car:wheel': 'platisca', 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' };
+    const PART = { 'car:win': 'zatemnitev', 'car:wheel': 'gume', 'car:hood': 'hauba', 'car:door': 'vrata', 'car:trunk': 'prtljaznik' };
     // a tap opens the big thing under the finger: the whole wheel, the pane, the panel; the small things on it are the chips beside it
     const MALI = { gume: 1, celjusti: 1, zavore: 1, dim_gum: 1, matice: 1, amortizerji: 1, vzmeti: 1, nalepke: 1, zamasek: 1, luc_pod_avtom: 1, stabilizatorji: 1, auspuh: 1 }, zarek = new T.Raycaster();
     const steklo = (x, y) => {   // (the panes are part of the body's mesh: told by their dark vertex colour, above the belt line)
@@ -133,11 +136,15 @@ window.GarageKlik = (() => {
       const q = zarek.intersectObjects(ms, false)[0]; if (!q || !q.face) return false; const c = q.object.geometry.attributes.color, i = q.face.a, b = P.carBox();
       return q.point.y > b.min.y + (b.max.y - b.min.y) * 0.58 && c.getX(i) * 0.3 + c.getY(i) * 0.6 + c.getZ(i) * 0.1 < 0.17; };
     // (a finger just beside the car: the nearest part within 24 px)
-    const zadetek = (x, y) => { const o = P.okvir(), m = 40 + 0.12 * (o[2] - o[0]), blizu = x > o[0] - m && x < o[2] + m && y > o[1] - m && y < o[3] + m; for (const r of blizu ? [0, 12, 24] : [0]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; } return null; };
-    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
+    // (P2f: on a phone the tyre is a band of a few px: the floor just under the wheel, up to 24 px, is the tyre's too)
+    const obGumi = (x, y) => { for (const k of P.kolesa()) { if (P.faces(k) <= 0) continue; const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))), R = Math.hypot(a[0] - u[0], a[1] - u[1]); if (y > a[1] && Math.abs(x - a[0]) < R + 8 && Math.hypot(x - a[0], y - a[1]) < R + 24) return true; } return false; };
+    const zadetek = (x, y) => { const o = P.okvir(), m = 40 + 0.12 * (o[2] - o[0]), blizu = x > o[0] - m && x < o[2] + m && y > o[1] - m && y < o[3] + m; for (const r of blizu ? [0, 12, 24] : [0]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; if (!r && obGumi(x, y)) return [{ key: 'car:wheel', kind: 'car' }, x, y]; } return null; };
+    P.partAt = (x, y) => { const z = zadetek(x, y), kolo = z && !z[0].own ? P.kolo(x, y) : null; if (!z) return null; const h = z[0], pod = obGumi(x, y); x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
       if (!el && steklo(x, y)) el = 'zatemnitev';
-      if (MALI[el] && !h.own) { const k = P.kolesa().find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
-        el = k ? 'platisca' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
+      // (P2f: the wheel's middle, to the rim's edge, is the rims'; the ring outside it the tyres'; as the two marks are drawn)
+      const naKolesu = el === 'platisca' || h.key === 'car:wheel'; if (naKolesu && !h.own) el = kolo && kolo.r < G.rimOf(G.cur) ? 'platisca' : yes('gume') ? 'gume' : 'platisca';
+      if (!naKolesu && MALI[el] && !h.own) {
+        el = pod || (kolo && kolo.r < 1.35) ? (kolo && kolo.r < G.rimOf(G.cur)) || !yes('gume') ? 'platisca' : 'gume' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }
       return el && yes(el) ? { el: par(el, h.part), part: h.el === el || PART[h.key] === el ? h.part : null, lamp: h.lamp } : { el: 'barva', part: null, sam: h.part && h.key !== 'car:wheel' && PART[h.key] ? h : null }; };   // (sam: a lid, a door or a window the shop sells nothing for on this car)
     const KAZE = {}; for (const e of ['gume', 'zavore', 'celjusti', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji', 'lovilci_blata']) KAZE[e] = 'platisca'; for (const e of ['filter_zraka', 'turbo', 'cip', 'akumulator']) KAZE[e] = 'hauba';   // (what sits in the wheel or under the bonnet: the wheel, the bonnet is outlined)
     // (a wheel is outlined by its face, a round disc that itself draws nothing: the tyre's inner side, seen under the car's edge, put a step in the ring; its middle stands out, so the hub does not make a hole in it)
@@ -315,7 +322,7 @@ window.GarageKlik = (() => {
     // zaprt meni: izbrani del je obrobljen; odprt meni: rob za trenutek pokaže, kje na avtu je del, potem izgine, da se vidi menjava
     // (med prikazom nič: montaža teče na avtu brez roba in brez zatemnitve, tudi ko se predogled dela sestavi šele po nakupu)
     let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !G.busy && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e, e === 'zatemnitev' && st.sipa ? { part: st.sipa } : null); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
-    const del = (e, sipa) => { st.sipa = P.sipa = sipa || null; if (DVA.includes(e)) st.kolesno = e; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
+    const del = (e, sipa) => { st.sipa = P.sipa = sipa || null; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
     const zapri = () => { P.unpreview(); st.cel = false; st.el = null; st.odprt = false; risi(); oznaci(); };
     const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); oznaci(); };
     const izberi = (k) => { st.k = k; izbrana(); gumb(); st.cel = false; if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
@@ -333,7 +340,7 @@ window.GarageKlik = (() => {
     const preklopi = (h) => { if (h.el === 'zatemnitev' || h.key === 'car:win') G.win(h.part); else W.pokrov(h.part); };
     const lucka = (h) => { if (h.lamp == null || !G.lamp) return false; const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); return true; };
     // (h.sam: trgovina na tem avtu za to nima ničesar, izbir ni: samo odpre ali zapre)
-    const odpri = (h) => { if (W.zaprt()) return; if (h.sam) return preklopi(h.sam); if (!KJE[h.el]) st.kolo = katero(); if (dvoje(h.el) === DVA) h = Object.assign({}, h, { el: st.kolesno || 'platisca' }); const isti = st.el === h.el && !st.cel;
+    const odpri = (h) => { if (W.zaprt()) return; if (h.sam) return preklopi(h.sam); if (!KJE[h.el]) st.kolo = katero(); const isti = st.el === h.el && !st.cel;
       if (h.part && ['hauba', 'vrata', 'vrata2', 'prtljaznik', 'zatemnitev'].includes(h.el)) { const sipa = h.el === 'zatemnitev' ? h.part : null; if (!isti) del(h.el, sipa); else if (st.sipa !== sipa) { st.sipa = P.sipa = sipa; risiMoz(); oznaci(true); } return preklopi(h); }   // (P2m: the very pane under the finger is outlined, the one before it no more)
       if (!isti || !lucka(h)) del(h.el); };
     // barvni krog na tleh: avto se takoj prebarva v stekleni komori, brez menija (kot prej: garage.js doPaint); avto pred krogom ima prednost
@@ -369,5 +376,5 @@ window.GarageKlik = (() => {
   }
   function start(W) { if (M || !Garage3D.cur) return; P = deli(W); M = meni(P); document.documentElement.classList.add('gk-je'); if (Garage3D.busy) M.zaseden(true); }
   return { start, get on() { return !!M; }, get P() { return P; }, get M() { return M; }, step() { if (M) M.step(); }, tap(x, y, busy, end) { if (M) M.tap(x, y, busy, end); }, busy(d) { if (M) M.zaseden(!!d); },
-    measure() { if (M) M.premeri(); }, draw() { if (M) M.risi(); }, open(el) { if (M) M.del(el); }, back(nov) { if (M && nov) M.st.kolesno = null; if (!M || !M.st.el) return false; M.zapri(); return true; } };
+    measure() { if (M) M.premeri(); }, draw() { if (M) M.risi(); }, open(el) { if (M) M.del(el); }, back() { if (!M || !M.st.el) return false; M.zapri(); return true; } };
 })();

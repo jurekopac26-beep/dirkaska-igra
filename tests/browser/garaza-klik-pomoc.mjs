@@ -2,7 +2,7 @@
 // and stepped by hand, with the drawing off (on only for a picture).
 import { serve, launch } from './lib.mjs';
 export async function odpri(o = {}) {
-  const srv = await serve(), browser = await launch(), ctx = await browser.newContext({ viewport: { width: o.w || 412, height: o.h || 915 }, hasTouch: true }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+  const srv = await serve(), browser = await launch(), ctx = await browser.newContext({ viewport: { width: o.w || 412, height: o.h || 915 }, deviceScaleFactor: o.dpr || 1, hasTouch: true }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   // (only the first time: a page opened again finds what it has saved)
   await page.addInitScript((g) => { if (!localStorage.getItem('apex-garage')) localStorage.setItem('apex-garage', JSON.stringify(g)); }, Object.assign({ v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, guide: 1, flag: '' }, o.g || {}));
   const nalozi = async () => {
