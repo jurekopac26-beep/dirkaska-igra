@@ -812,4 +812,4 @@ Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zel
 
 **Kaj je kje.** `js/world-pikes.js`: zadnja plast senčnika tal (`pkZel`, ključ `pkGround19`), odtenki rastja v `plMat` (`pkListje7`) in v polju drobnih rastlin (`pkVegL7`). Jakost je ena številka, `PK_ZEL`: 0 je stanje prej, 1 zdaj, 1,3 še gostejša trava. Barve oglišč so nespremenjene, zato ostanejo `def.hills` in ovire enaki. Na makadamski progi je jakost 0.
 
-**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč, enako kot po 2. krogu (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu.
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 135, največ 176; oglišč 456 tisoč, največ 530 tisoč, v mejah natančnosti meritve enako kot po 2. krogu (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu.
