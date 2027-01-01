@@ -836,6 +836,56 @@
     }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
+  // the field from above (8 m, repeats, drawn here by numbers, no photograph): r, g uncut grass, how light (the shade between the tussocks dark, the
+  // arching blades light) and how dry each blade; b, a the floor under the trees the same way: long fallen leaves and twigs on the earth
+  function btFieldPix(S) {
+    const d = new Uint8Array(S * S * 4), R = rng(8131), m = S / 8, q8 = (v) => v < 0 ? 0 : v > 255 ? 255 : v;   // (m pixels a metre)
+    const put = (x, y, o, l, h) => { const k = ((Math.floor(y) & S - 1) * S + (Math.floor(x) & S - 1)) * 4 + o; d[k] = q8(l); d[k + 1] = q8(h); };
+    for (let k = 0; k < S * S * 4; k += 4) { const n = R(); d[k] = 30 + 26 * n; d[k + 1] = 90 + 70 * R(); d[k + 2] = 70 + 50 * n; d[k + 3] = 40 + 50 * R(); }
+    for (let t = 0; t < 620; t++) {   // the tussocks: blades outwards and with the wind, arching, the side to the sun lighter
+      const cx = R() * S, cy = R() * S, r = m * (0.2 + 0.3 * R() * R() + 0.12 * R()), dry = 255 * (0.1 + 0.8 * R()), v = 0.84 + 0.32 * R(), wf = 0.5 + 1.1 * (R() - 0.5);
+      for (let b = Math.round(34 + r * 2.4); b > 0; b--) {
+        const p = TAU * R(), o = r * 0.62 * Math.sqrt(R()), dx = Math.cos(p) * o / r * 1.3 + 0.55 * Math.cos(wf) + 0.5 * (R() - 0.5), dy = Math.sin(p) * o / r * 1.3 + 0.55 * Math.sin(wf) + 0.5 * (R() - 0.5), f = Math.atan2(dy, dx);
+        const len = r * (0.5 + 0.9 * R()), bend = (R() - 0.5) * 1.2, h = dry + (R() - 0.5) * 120, w = R() < 0.4, sun = v * (1 - 0.24 * (0.85 * Math.cos(p) + 0.53 * Math.sin(p)) * o / r * 1.6) * (0.74 + 0.5 * R()); let x = cx + Math.cos(p) * o, y = cy + Math.sin(p) * o;
+        for (let q = 0; q < len; q += 0.8) { const e = q / len, a = f + bend * e, l = sun * (84 + 125 * sstep(0, 0.55, e) - 25 * sstep(0.8, 1, e)); put(x, y, 0, l, h); if (w && e < 0.75) put(x - Math.sin(a) * 0.8, y + Math.cos(a) * 0.8, 0, l * 0.86, h); x += Math.cos(a) * 0.8; y += Math.sin(a) * 0.8; }
+      }
+    }
+    for (let t = 0; t < 4600; t++) {   // the litter: long dry leaves, each with its shade beside it, and twigs
+      const cx = R() * S, cy = R() * S, f = TAU * R(), c = Math.cos(f), s = Math.sin(f), twig = R() < 0.03, a = m * (twig ? 0.2 + 0.3 * R() : 0.055 + 0.065 * R()), w = twig ? 0.6 : a * (0.17 + 0.1 * R()), l = 105 + 135 * R(), h = 40 + 215 * R();
+      for (let k = 0; k < 2; k++) for (let u = -a; u <= a; u += 0.7) { const e = w * (1 - (u / a) * (u / a)); for (let v = -e; v <= e; v += 0.7) put(cx + u * c - v * s + (k ? 0 : 1.3), cy + u * s + v * c + (k ? 0 : 0.9), 2, k ? l * (v > 0 ? 1 : 0.84) : 42, k ? h : 60); }
+    }
+    for (const o of [0, 2]) { let n = 0; for (let k = o; k < d.length; k += 4) n += d[k]; n = 115 * S * S / n; for (let k = o; k < d.length; k += 4) d[k] = q8(d[k] * n); }   // (both means 0.45)
+    return d;
+  }
+  function btFieldTex() {
+    const S = API.LOD && API.LOD.tier === 0 ? 256 : 512, t = new THREE.DataTexture(btFieldPix(S), S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  // what stands where (3 m a cell, by the world's place; the ground's tiles and the mown verge share one material): r the grass nobody mows, from the
+  // barrier's service strip on; g the floor of the woods (the canopy map of def.sk.ch). Villages, stands and the pits' side stay trodden and short
+  const BT_M = { value: null }, BT_MO = { value: null }, BT_F = { value: null }, BT_MC = 3, BT_ME = 96;
+  function btMaskTex() {
+    const T = API.T, c = (T.def.sk || {}).ch, N = T.N, bb = [1e9, 1e9, -1e9, -1e9], r = Math.ceil(66 / BT_MC), ps = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0;
+    for (let i = 0; i < N; i++) { bb[0] = Math.min(bb[0], T.px[i]); bb[1] = Math.min(bb[1], T.pz[i]); bb[2] = Math.max(bb[2], T.px[i]); bb[3] = Math.max(bb[3], T.pz[i]); }
+    const x0 = bb[0] - BT_ME, z0 = bb[1] - BT_ME, W = Math.ceil((bb[2] - bb[0] + 2 * BT_ME) / BT_MC), H = Math.ceil((bb[3] - bb[1] + 2 * BT_ME) / BT_MC);
+    const d = new Uint8Array(W * H * 4), at = new Int16Array(W * H).fill(-1), dq = new Float32Array(W * H).fill(1e9);
+    for (let i = 0; i < N; i += 2) {   // (each cell's nearest station)
+      const a = Math.floor((T.px[i] - x0) / BT_MC), b = Math.floor((T.pz[i] - z0) / BT_MC);
+      for (let q = Math.max(0, b - r); q <= Math.min(H - 1, b + r); q++) for (let p = Math.max(0, a - r); p <= Math.min(W - 1, a + r); p++) { const x = x0 + (p + 0.5) * BT_MC - T.px[i], z = z0 + (q + 0.5) * BT_MC - T.pz[i], e = x * x + z * z, k = q * W + p; if (e < dq[k]) { dq[k] = e; at[k] = i; } }
+    }
+    const cc = (i, j) => btCanopy(c.x0 + (i + 0.5) * c.cell, c.z0 + (j + 0.5) * c.cell), can = (x, z) => { if (!c) return 0; const u = (x - c.x0) / c.cell - 0.5, v = (z - c.z0) / c.cell - 0.5, i = Math.floor(u), j = Math.floor(v); return lerp(lerp(cc(i, j), cc(i + 1, j), u - i), lerp(cc(i, j + 1), cc(i + 1, j + 1), u - i), v - j); };
+    for (let q = 0; q < H; q++) for (let p = 0; p < W; p++) {
+      const k = q * W + p, i = at[k], x = x0 + (p + 0.5) * BT_MC, z = z0 + (q + 0.5) * BT_MC; let dd = 99, short = 0;
+      if (!p || !q || p === W - 1 || q === H - 1) { d[k * 4] = 255; continue; }
+      if (i >= 0) {
+        const l = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], s = i * T.ds, e = s - T.startS; dd = Math.sqrt(dq[k]) - (l > 0 ? T.br[i] : T.bl[i]);
+        if (l * ps > 0 && (T.pitLead(s) >= 0 || T.pitAt(s))) short = 1;
+        else if (T.def.stands.some(([a, b, sd, rows]) => l * sd > 0 && dd < rows * 0.95 + 7 && (((e - a + 4) % T.len) + T.len) % T.len <= b - a + 8)) short = 1;
+      }
+      const g = sstep(1.5, 5, can(x, z)) * sstep(1, 4, dd); d[k * 4 + 1] = Math.round(255 * g);
+      d[k * 4] = Math.round(255 * sstep(0.3, 2.6, dd) * (1 - 0.9 * sstep(0.15, 0.6, nrLCf(x, z, 3))) * (1 - 0.9 * short) * (1 - g));
+    }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; BT_MO.value = new THREE.Vector4(x0, z0, 1 / (W * BT_MC), 1 / (H * BT_MC)); return t;
+  }
   // the rain in these looks: 0 dry .. 1 wet, read off the road's own colour, which Render darkens by up to 0.36 in the wet (userData.dry: its dry one)
   const btWetOf = (a) => ({ get value() { const d = a && a.userData.dry; return d && d.g > 0 ? clamp((1 - a.color.g / d.g) / 0.36, 0, 1) : 0; } });
   let btRoadM = null;   // (the road's material while the looks are given out: btMaterials, which empties it again)
@@ -856,8 +906,8 @@
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
   const BT_VW = 'varying vec3 vBtW; varying float vBtD;';
-  // the asphalt: laid in sections of 40-130 m, some older and paler and some newer and darker, a dark joint across the road where they meet and one
-  // along its middle; stains; nets of cracks in the older ones; pale stones close by; the red earth's dust along both edges (road: its uv is in
+  // the asphalt: laid in sections of 40-130 m, some older and paler and some newer and darker, a dark joint across the road where they meet and, in
+  // about a third of them, one along it where the paver's two lanes met, each at its own place; stains; nets of cracks in the older ones; pale stones close by; the red earth's dust along both edges (road: its uv is in
   // units of 8 m from the left edge)
   const btAsphalt = (m, road, low = !!(API.LOD && API.LOD.tier === 0)) => { btCesta(m, road, low); btMokra(m); };
   const btCesta = (m, road, low) => btLook(m, 'btAsphalt' + (road ? 'R' : '') + (low ? 'L' : ''), BT_VW + ' varying vec2 vBtU;', 'vBtU = uv * 8.0;', `
@@ -865,11 +915,11 @@
       float near = 1.0 - smoothstep(25.0, 90.0, vBtD), close = 1.0 - smoothstep(8.0, 32.0, vBtD), old = a.g;
       vec3 k = vec3(1.0);
       ${road ? `float t = vBtU.y / 86.0, q = floor(t), g = q + 0.6 * btH(q); q -= step(t, g); float age = btH(q + 71.0), e1 = q + 0.6 * btH(q), e2 = q + 1.0 + 0.6 * btH(q + 1.0);
-      float side = step(6.0, vBtU.x), lane = age + 0.16 * (btH(q * 2.0 + side + 13.0) - 0.5); old = age;
+      float jm = step(0.66, btH(q + 37.0)), jx = 4.2 + 3.6 * btH(q + 53.0), side = step(6.0, vBtU.x), lane = age + 0.16 * (btH(q * 2.0 + step(jx, vBtU.x) + 13.0) - 0.5) * jm; old = age;
       k *= (0.86 + 0.42 * lane) * mix(vec3(1.05, 1.0, 0.93), vec3(1.01, 1.0, 0.98), age);
-      float wob = (b.g - 0.5) * 0.12, seam = min(min(t - e1, e2 - t) * 86.0 + wob * 0.5, abs(vBtU.x - 6.0 + wob) + 0.02);
+      float wob = (b.g - 0.5) * 0.12, seam = min(min(t - e1, e2 - t) * 86.0 + wob * 0.5, mix(9.0, abs(vBtU.x - jx + wob) + 0.02, jm));
       k *= 1.0 - 0.42 * (1.0 - smoothstep(0.03, 0.09, seam)) * near;` : ''}
-      k *= 1.0 + (a.r - 0.5) * 0.2 + (b.r - 0.5) * 0.2;
+      k *= 1.0 + (a.r - 0.5) * 0.12 + (b.r - 0.5) * 0.1;
       k *= 1.0 - 0.13 * smoothstep(0.55, 0.95, b.g * 0.6 + a.b * 0.4) * (0.5 + 0.5 * near);
       float net = smoothstep(0.42, 0.62, a.g * 0.6 + old * 0.4) * smoothstep(0.35, 0.6, b.r);
       k *= 1.0 - 0.5 * net * (1.0 - smoothstep(0.05, 0.2, texture2D(uBtN, vBtW.xz * 0.14).b)) * near;
@@ -883,25 +933,36 @@
       diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.33)) * vec3(1.14, 1.19, 1.23), film * ${low ? '0.25' : '0.6'});`);
   // the grass and the earth: tufts and bare soil a hand to a metre across, the dry straw, crumbs of earth close by (in place of World's grassLook, which
   // leaves a marked material alone; its loud green toned down as there)
-  const btGround = (m) => { m.userData.grassLook = true; btLook(m, 'btGroundN', BT_VW, '', `
-      vec4 a = texture2D(uBtN, vBtW.xz * 0.0091), b = texture2D(uBtN, vBtW.xz * 0.047 + a.gb * 0.2), c = texture2D(uBtN, vBtW.xz * 0.31);
-      float near = 1.0 - smoothstep(60.0, 150.0, vBtD), close = 1.0 - smoothstep(12.0, 45.0, vBtD);
+  // and, beyond the barrier's service strip, grass nobody mows: tussocks leaning with the wind, green and dry in drifts; under the closed trees no lawn
+  // but earth, fallen leaves in drifts and weeds (BT_M says where, BT_F is their picture)
+  const btGround = (m) => {
+    m.userData.grassLook = true; const avg = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22]; btLook(m, 'btGroundN', BT_VW, '', `
+      vec4 a = texture2D(uBtN, vBtW.xz * 0.0091), b = texture2D(uBtN, vBtW.xz * 0.047 + a.gb * 0.2), c = texture2D(uBtN, vBtW.xz * 0.31), F = texture2D(uBtF, vBtW.xz * 0.125 + (b.rg - 0.5) * 0.1), M = texture2D(uBtM, (vBtW.xz - uBtO.xy) * uBtO.zw);
+      float near = 1.0 - smoothstep(60.0, 150.0, vBtD), close = 1.0 - smoothstep(12.0, 45.0, vBtD), rag = (c.g - 0.5) * 0.35 + (b.g - 0.5) * 0.3;
+      float wood = smoothstep(0.34, 0.6, M.g + rag), wild = smoothstep(0.3, 0.62, M.r + rag) * (1.0 - wood);
       vec3 g = diffuseColor.rgb; float gg = clamp((g.g - max(g.r, g.b)) * 8.0 + 0.25, 0.0, 1.0);
       g *= 0.88 + 0.24 * (a.r * 0.55 + b.r * 0.45);
       float L = dot(g, vec3(0.3, 0.59, 0.11));
       float straw = smoothstep(0.52, 0.78, a.g * 0.45 + b.g * 0.55) * gg; g = mix(g, L * vec3(1.32, 1.08, 0.62), straw * 0.6);
       float tuft = smoothstep(0.5, 0.75, c.r * 0.6 + c.g * 0.4) * gg * near; g *= 1.0 - 0.3 * tuft;
-      float dk = smoothstep(0.3, 0.16, L) * near;   // (in the groves' shade: fallen leaves in drifts, brown and straw, bare trodden earth between)
-      float lit = smoothstep(0.44, 0.62, c.g * 0.55 + b.g * 0.45), lf = smoothstep(0.6, 0.78, texture2D(uBtN, vBtW.xz * 0.83).g);
-      g = mix(g, L * mix(vec3(1.5, 1.05, 0.66), vec3(2.3, 1.7, 0.95), lf), dk * lit * 0.62);
-      float bare = smoothstep(0.53, 0.76, b.r * 0.46 + a.r * 0.44 + c.r * 0.1) * (0.55 + 0.45 * near); g = mix(g, L * vec3(1.36, 1.0, 0.74) * (0.84 + 0.22 * c.g), bare * 0.8);
+      float dk = smoothstep(0.3, 0.16, L) * near;   // (in a tree's shade: fallen leaves in drifts, brown and straw)
+      g = mix(g, L * mix(vec3(1.3, 0.95, 0.62), vec3(1.9, 1.4, 0.85), F.a) * (0.3 + 1.55 * F.b), dk * smoothstep(0.44, 0.62, c.g * 0.55 + b.g * 0.45) * 0.62);
+      float bare = smoothstep(0.53, 0.76, b.r * 0.46 + a.r * 0.44 + c.r * 0.1 + rag * 0.16) * (0.55 + 0.45 * near) * (1.0 - 0.85 * max(wild, wood)); g = mix(g, L * vec3(1.36, 1.0, 0.74) * (0.84 + 0.22 * c.g), bare * 0.8);
       // (tussocks of cogon in drifts: each 0.6-1.5 m, dark between them, its lit side paler, the seeded tips straw)
       vec4 h = texture2D(uBtN, vBtW.xz * 0.085 + (c.rg - 0.5) * 0.09); float cog = smoothstep(0.42, 0.62, a.b * 0.25 + b.r * 0.4 + a.g * 0.35) * gg * (1.0 - bare);
       g *= mix(1.0, 0.7 + 0.46 * smoothstep(0.02, 0.6, h.b), cog * near); g = mix(g, L * vec3(1.42, 1.3, 0.8), cog * smoothstep(0.62, 0.95, h.b + (c.g - 0.5) * 0.5) * 0.4 * near);
       g *= 1.0 + ((c.g - 0.5) * 0.3 + (c.a - 0.5) * 0.24 * close) * near;
+      vec3 bs = diffuse * vColor.rgb * uBtV; float Lb = dot(bs, vec3(0.3, 0.59, 0.11)) * (0.84 + 0.32 * b.r); bs = mix(bs, Lb * vec3(0.98, 1.06, 0.62), 0.75);
+      float dry = smoothstep(0.34, 0.7, a.g * 0.42 + b.g * 0.34 + F.g * 0.24), weed = smoothstep(0.56, 0.68, b.r * 0.55 + c.g * 0.45);
+      g = mix(g, bs * mix(vec3(0.95, 0.99, 0.9), vec3(1.34, 1.1, 1.24), dry) * mix(1.0, 0.34 + 1.47 * F.r, near), wild);
+      vec3 fl = Lb * mix(vec3(1.2, 0.93, 0.68) * (0.8 + 0.4 * c.g), mix(vec3(1.5, 1.02, 0.62), vec3(1.42, 1.26, 0.96), F.a) * (0.25 + 1.65 * F.b), 0.3 + 0.7 * smoothstep(0.42, 0.62, b.g * 0.6 + c.r * 0.4));
+      g = mix(g, mix(fl, Lb * vec3(0.82, 1.0, 0.52) * (0.3 + 1.55 * F.r), weed * 0.85), wood);
       // (the rain: the straw darkens and greens, the bare earth goes deep brown)
-      float LR = dot(g, vec3(0.3, 0.59, 0.11)); g = mix(g, mix(g * vec3(0.8, 0.86, 0.74), LR * vec3(1.02, 0.7, 0.48), bare * 0.7), uBtR);
-      diffuseColor.rgb = g;`); };
+      float LR = dot(g, vec3(0.3, 0.59, 0.11)); g = mix(g, mix(g * vec3(0.8, 0.86, 0.74), LR * vec3(1.02, 0.7, 0.48), max(bare, wood * (1.0 - weed)) * 0.7), uBtR);
+      diffuseColor.rgb = g;`);
+    const f = m.onBeforeCompile, V = { value: new THREE.Vector3(...avg) };
+    m.onBeforeCompile = function (sh, r) { f.call(this, sh, r); Object.assign(sh.uniforms, { uBtM: BT_M, uBtO: BT_MO, uBtF: BT_F, uBtV: V }); sh.fragmentShader = 'uniform sampler2D uBtM, uBtF; uniform vec4 uBtO; uniform vec3 uBtV;\n' + sh.fragmentShader; };
+  };
   // the run-offs' earth: where bare earth and dry grass meet no soft smear but tufts and crumbs, ragged at a hand's breadth; the grass in tufts with their
   // shade and dry tips, the earth in clods and pale stones, washed into runnels; its thinning edge (the vertices' alpha) breaks up the same way
   const btEarth = (m) => btLook(m, 'btEarth', BT_VW, '', `
@@ -999,7 +1060,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       vec2 u = n.y > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy;
       vec4 a = texture2D(uBtN, u * 0.045), c = texture2D(uBtN, u * 0.37), d = texture2D(uBtN, u * 1.13 + 0.4), b = texture2D(uBtN, u * 0.083 + (a.rg - 0.5) * 0.14 + (c.rg - 0.5) * 0.11);
       float big = smoothstep(0.0, 0.85, b.b + (c.g - 0.5) * 0.7), tuft = smoothstep(0.32, 0.68, c.r * 0.45 + d.r * 0.55);
-      float crown = step(1.5, vBtB) * leaf, bush = max(vBtB, 0.0) * leaf * (1.0 - step(1.5, vBtB)), blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
+      float bough = 1.0, crown = step(1.5, vBtB) * leaf, bush = max(vBtB, 0.0) * leaf * (1.0 - step(1.5, vBtB)), blade = texture2D(uBtN, u * vec2(1.9, 0.75) + (c.rg - 0.5) * 0.5).g * 0.6 + d.r * 0.4;
       if (crown > 0.5) blade = blade * 0.55 + (c.g * 0.6 + c.r * 0.4) * 0.45;   // (a mango's leaves hang in bunches half a metre across: its rim in broader notches)
       if (bush + crown > 0.5) {
         float rim = dot(normalize(mat3(viewMatrix) * vBtN), -normalize((viewMatrix * vec4(vBtW, 1.0)).xyz));   // (not cameraPosition: three r128 leaves it at 0, 0, 0 in a Lambert material; under 0: just past the outline)
@@ -1014,13 +1075,22 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
       // (a mango: deep olive, not a plastic green; its long leaves stand in whorls at the shoots' ends: bunches about half a metre across, the leaves fanned
       // out from the middle, a soft shade between the bunches; on a few of the crowns some shoots have just flushed, their young leaves a dull copper)
+      if (bush + crown > 0.5) {
+        vec3 N = normalize(vBtN), P = vBtW * (crown > 0.5 ? 0.5 : 1.25) + vec3(c.r, d.r, c.g) * 0.5, q0 = floor(P - 0.5), e = vec3(0.0); float h = 0.0, id = 0.5;
+        for (int i = 0; i < 8; i++) { float f = float(i); vec3 q = q0 + vec3(mod(f, 2.0), mod(floor(f * 0.5), 2.0), floor(f * 0.25)), r = fract(q * vec3(0.1031, 0.103, 0.0973)); r += dot(r, r.yxz + 33.33); r = fract((r.xxy + r.yxx) * r.zyx); vec3 o = P - q - 0.25 - r * 0.5; float w = 1.0 - dot(o, o) * 1.78; if (w > h) { h = w; e = o; id = r.x; } }
+        e -= N * dot(e, N); bough = mix(0.4, 1.08, smoothstep(0.02, 0.55, h)) * (0.86 + 0.28 * id);
+#if NUM_DIR_LIGHTS > 0
+        vec3 sl = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; bough *= mix((0.42 + max(dot(normalize(N * 0.5 + e), sl), 0.0)) / (0.42 + max(dot(N, sl), 0.0)), 1.0, 0.5 * uBtR);
+#endif
+        bough = mix(bough, 0.95, smoothstep(200.0, 450.0, vBtD)); if (crown < 0.5) g *= bough;
+      }
       if (crown > 0.5) {
         vec2 w = u * 0.23 + (d.rg - 0.5) * 0.07 + (c.rg - 0.5) * 0.05; vec4 s = texture2D(uBtN, u * 2.3 + 0.17); float k0 = texture2D(uBtN, w).b, k1 = texture2D(uBtN, w + vec2(0.014, 0.0)).b, k2 = texture2D(uBtN, w + vec2(0.0, 0.014)).b;
         vec2 dr = vec2(k0 - k1, k0 - k2) + 0.001; float fan = texture2D(uBtN, vec2(atan(dr.y, dr.x) * 0.075, k0 * 0.05) + c.rg * 0.12).g, dome = smoothstep(-0.1, 0.75, k0 + (s.g - 0.5) * 0.7), blad = smoothstep(0.3, 0.7, fan * 0.6 + s.g * 0.25 + d.r * 0.15);
         float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * (0.84 + 0.3 * a.r) * (0.76 + 0.24 * smoothstep(-0.7, 0.3, top) + 0.1 * max(top, 0.0));
         vec3 far = L * mix(vec3(0.9, 1.1, 0.5), vec3(1.06, 1.1, 0.52), a.g), lf = far * (0.5 + 0.6 * dome) * (0.5 + 0.86 * blad) * (0.8 + 0.4 * tuft);
         lf = mix(lf, lf * vec3(1.35, 0.95, 1.05), 0.4 * blad * smoothstep(0.56, 0.68, kr) * smoothstep(0.55, 0.72, a.g * 0.4 + b.r * 0.6) * dome);
-        g = mix(far * 0.9, lf, near);
+        g = mix(far * 0.9, lf, near) * bough;
       }
       // (a banana's leaf: one smooth waxy sheet, no clumps: only a soft change of tone, yellower on some plants, a few brown, dried patches)
       if (vBtB < -0.5) { g = diffuseColor.rgb * (0.84 + 0.3 * a.r) * (0.93 + 0.14 * d.r) * mix(vec3(1.0), vec3(1.14, 1.03, 0.85), smoothstep(0.45, 0.7, kr)); g = mix(g, vec3(0.3, 0.22, 0.11), 0.55 * smoothstep(0.62, 0.74, c.r * 0.6 + d.g * 0.4) * near); }
@@ -1289,8 +1359,8 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
       pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.2, mowB: 0, vg: BT_VG, edge: [1.15, 0.92, 1.1], wear: [0, 3600, 1.8],
-      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
-      road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.1 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.08 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
+      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); BT_F.value = btOwn(() => ownTex(btFieldTex())); BT_M.value = btOwn(() => ownTex(btMaskTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
+      road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.05 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.04 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
       // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
       // apart: btExtra; fainter mowing stripes; no farms by the circuit)
       pad: btPad, woods: BT_WOODS, extra: btExtra, lane: true, fl: { ph: PHZ }, ck: 2, postSh: false, mowStep: 2, wearCell: 512, lineCh: 2, tableEnkrat: true,   // (tableEnkrat: one set of braking boards a corner, none across another; ck: chunks twice as big: fewer draws where much of the circuit is in view; postSh, mowStep: the phone's budget, js/world-rbring.js)
