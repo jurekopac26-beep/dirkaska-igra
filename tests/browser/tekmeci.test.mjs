@@ -36,7 +36,7 @@ try {
   const L = await page.evaluate(() => {
     const g = window.__game, P = g.race.player, N = g.race.cars.filter((c) => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)), L = N.slice(0, 6), fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, 'chase', {}); };
     for (const c of L) for (let k = 0; k < 8; k++) Core.applyDamage(c, 0.2, (k & 1 ? 1 : -1) * c.m.len / 2, (k & 2 ? 1 : -1) * c.m.wid / 2);
-    fr(90); const X = Render.ext.tekmeci, W = (v) => v.wf.concat(v.wr), on = (v, yes) => { for (const w of W(v)) w.visible = yes; fr(1); return X.wheels; };
+    Render.scene.visible = false; fr(90); Render.scene.visible = true; fr(1); const X = Render.ext.tekmeci, W = (v) => v.wf.concat(v.wr), on = (v, yes) => { for (const w of W(v)) w.visible = yes; fr(1); return X.wheels; };
     const V = N.filter((c) => (c.x - P.x) * Math.cos(P.h) + (c.z - P.z) * Math.sin(P.h) > 3).map((c) => Render.viewOf(c)).filter((v) => { const n = on(v, false); return on(v, true) >= n + 2; }), B0 = X.builds, a = V[0];   // (those with the wheels in the picture)
     W(a)[0].material = W(a)[0].material.clone(); W(a)[1].visible = false; W(a)[2].scale.y = 0.9;
     for (const w of W(V[1])) { const q = w.geometry = w.geometry.clone(), C = q.attributes.color; for (let i = 0; i < C.count; i++) C.setXYZ(i, 1, 0.8, 0.1); }   // (as many points: written over in their place)
