@@ -65,11 +65,11 @@
         const d = 0.45 * Math.exp(-(off - bar) / 7);   // the dust on the leaves: heavy by the road, gone by ~20 m
         const g = soft.get(x, z);
         if (c === 1 || c === 2) {
-          if (r3 < 0.45) { const s = 0.7 + R() * 0.9, h = s * (c === 2 ? 0.35 : 0.5), col = dusted(R, C.juniper, d); if (leaf) dome(x, y + h * 0.35, z, s * 0.9, h * 0.5, 0.2 + s * 0.16, col, 11, 6471); else cushion(g, x, y, z, s, h, col, R); st.brin++; }
+          if (r3 < 0.45) { const s = 0.7 + R() * 0.9, h = s * (c === 2 ? 0.35 : 0.5), col = dusted(R, C.juniper, d); if (leaf) dome(x, y + h * 0.66, z, s * 0.82, h * 0.48, 0.26 + s * 0.2, col, 12, 6471); else cushion(g, x, y, z, s, h, col, R); st.brin++; }
           else if (r3 < 0.75) { soil(soft, gH, x, z, 0.8 + R() * 0.7, dusted(R, C.kinni, d * 0.8), R, 0.04); st.medvednica++; }
-          else { const s = 0.45 + R() * 0.35, col = dusted(R, C.cinque, d); if (leaf) dome(x, y + s * 0.42, z, s * 0.62, s * 0.42, 0.2, col, 10, 6473); else tuft(g, x, y, z, s, s * 1.3, col, R, 6); st.petoprstnik++; }
+          else { const s = 0.45 + R() * 0.35, col = dusted(R, C.cinque, d); if (leaf) dome(x, y + s * 0.52, z, s * 0.6, s * 0.42, 0.23, col, 10, 6473); else tuft(g, x, y, z, s, s * 1.3, col, R, 6); st.petoprstnik++; }
         } else {
-          if (r3 < 0.5) { const s = 0.25 + R() * 0.25, col = dusted(R, C.campion, d * 0.7); if (leaf) dome(x, y + s * 0.12, z, s * 0.6, s * 0.16, 0.13, col, 7, 6475); else cushion(g, x, y, z, s, s * 0.32, col, R); st.blazinice++; }
+          if (r3 < 0.5) { const s = 0.25 + R() * 0.25, col = dusted(R, C.campion, d * 0.7); if (leaf) dome(x, y + s * 0.2, z, s * 0.55, s * 0.14, 0.17, col, 7, 6475); else cushion(g, x, y, z, s, s * 0.32, col, R); st.blazinice++; }
           else { const s = 0.2 + R() * 0.15, col = dusted(R, C.sedge, d * 0.6); st.sasi++;
             if (!leaf) tuft(g, x, y, z, s, s * 1.8, col, R, 5);
             else { R(); const H = L.H(x, z, 6477); for (let q = H() < 0.5 ? 2 : 3; q--;) { const a = H() * tau, r = q * 0.3, f = 0.45 + 0.3 * H(), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; BT.snop(g, X, gH(X, Z), Z, s * f, s * 1.5 * f, col, no); } } }
@@ -260,7 +260,7 @@
       const s = i * T.ds, q = vp[si][i], e = W(si, i, 3), sd = si ? 1 : -1, x5 = e[0] + T.nx[i] * sd * 4, z5 = e[2] + T.nz[i] * sd * 4, h5 = gH(x5, z5);
       const low = sstep(0.4, 3, T.hy[i] - h5), a = nA(s / 26, si * 31 + 3), b = nB(s / 9, si * 17 + 5), c = nC(s / 3.3, si * 23 + 7), sl = Math.abs(h5 - e[1]) / 4;
       const di = sstep(0.4, 2.2, h5 - T.hy[i]) * (0.4 + 0.6 * nB(s / 23, si * 37 + 9));   // below a cut bank: the ditch the graders kept open, fine damp silt in it (only its look: no deeper than the verge is)
-      const r0 = reach[si][i] = 0.5 + 5.5 * a * (0.45 + 0.9 * b) + 2 * low * b + 1.6 * (c - 0.5);
+      const r0 = reach[si][i] = Math.max(0.6, 1.2 + 5 * a * (0.45 + 0.9 * b) + 2 * low * b + 2.4 * (c - 0.5));
       const i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2);
       for (let k = 0; k < 4; k++) {
         const p = W(si, i, k), u = W(si, i0, k), v = W(si, i1, k), l = W(si, i, Math.max(0, k - 1)), r = k < 3 ? W(si, i, k + 1) : [x5, h5, z5], d = q[k][0] - q[0][0];
@@ -288,14 +288,14 @@
     each((g, v, si, i, crest) => {
       const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5;
       const h = top[si][i], u = up(T.hy[i]), out = h < 0.03 ? 0 : 0.3 * nA(s / 5.3, si * 19 + 6);   // (flat across the side roads' mouths: nothing spilt there)
-      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = lerp(1.08, 1.02, u) * (0.92 + 0.16 * nB(s / 6.1, si * 29 + 8)), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k, g.color.getZ(v) * k);
+      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
         if (out) { g.position.setX(v, T.px[i] + T.nx[i] * sd * o); g.position.setZ(v, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8); } return; }
-      const q = vp[si][i], e = h < 0.03 ? 0 : Math.max(out - 0.1, lerp(1.7, 2.5, u) * sstep(0.3, 0.9, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
+      const q = vp[si][i], e = h < 0.03 ? 0 : Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
       const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), y = e ? lerp(q[k][1], q[k + 1][1], t) - 0.03 : q[0][1];
       g.position.setXYZ(v, T.px[i] + T.nx[i] * sd * o, T.hy[i] + y, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8);
       const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
       const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
-      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * lerp(1, [1, 0.97, 0.82][m], u)));
+      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [1, 0.97, lerp(0.86, 0.82, u)][m]));
     });
     // the road itself: above the treeline its violet cast (the cool light up there on the packed ruts) goes back to the hue of the pink grus beside it. Only the blue: the red channel carries the relief's shading
     for (const m of K.root.children) { const a = m.geometry && m.geometry.attributes; if (!a || !a.paint || !a.color || !m.material || !m.material.userData.wear) continue;
@@ -309,13 +309,13 @@
     const R = API.rng(73021), cells = new Map(), from = [], gH = o.gH;
     const put = (p) => { const r = p[2], ks = new Set([cell(p[0] - r, p[1] - r), cell(p[0] + r, p[1] - r), cell(p[0] - r, p[1] + r), cell(p[0] + r, p[1] + r)]); for (const k of ks) { const l = cells.get(k); if (l) l.push(p); else cells.set(k, [p]); } };
     for (let s = T.startS + 40 + 40 * R(); s < T.len - 40; s += 45 + 85 * R()) {
-      const i = T.idx(s), L = 14 + 31 * R(), g0 = 0.65 + 0.35 * R(); let sd = 0, off = 0, drop = 1.6;
-      for (const q of [-1, 1]) { const b = q > 0 ? T.br[i] : T.bl[i], h = T.hy[i] - gH(T.px[i] + T.nx[i] * q * (b + 6), T.pz[i] + T.nz[i] * q * (b + 6)); if (h > drop) { drop = h; sd = q; off = b; } }
+      const i = T.idx(s), L = 14 + 31 * R(), g0 = 0.65 + 0.35 * R(); let sd = 0, off = 0, drop = 1.2;
+      for (const q of [-1, 1]) { const b = q > 0 ? T.br[i] : T.bl[i], h = T.hy[i] - gH(T.px[i] + T.nx[i] * q * (b + 14), T.pz[i] + T.nz[i] * q * (b + 14)); if (h > drop) { drop = h; sd = q; off = b; } }
       if (!sd) continue;
       let dx = T.nx[i] * sd, dz = T.nz[i] * sd, x = T.px[i] + dx * (off - 1), z = T.pz[i] + dz * (off - 1);
       for (let l = 0; l < L; l += 1.5) {
         const q = o.near(x, z), d = q.d, j = q.i; if (Math.abs(j - i) * T.ds > 60 && d < 11.5) break;   // (down to the next leg's ditch)
-        const gx = gH(x + 1.5, z) - gH(x - 1.5, z), gz = gH(x, z + 1.5) - gH(x, z - 1.5), m = Math.hypot(gx, gz) || 1e-6, sl = m / 3; if (l > 5 && sl < 0.1) break;
+        const gx = gH(x + 1.5, z) - gH(x - 1.5, z), gz = gH(x, z + 1.5) - gH(x, z - 1.5), m = Math.hypot(gx, gz) || 1e-6, sl = m / 3; if (l > 9 && sl < 0.04) break;
         put([x, z, lerp(3.4, 5.4, l / L), g0 * (1 - sstep(0.5, 1.05, l / L)) * (1 - sstep(0.95, 1.4, sl))]);   // (not on the bare steep rock)
         dx = 0.55 * dx - 0.45 * gx / m; dz = 0.55 * dz - 0.45 * gz / m; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; x += dx * 1.5; z += dz * 1.5;
       }
