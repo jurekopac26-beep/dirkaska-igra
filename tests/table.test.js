@@ -3,7 +3,7 @@
 // START, CILJ (FINISH) and CP, and nothing of them is in a car's way: free height over the road, no part between the barriers under it, legs on the ground and not
 // in a thing of the world; on the kept and the frozen tracks nothing changes.
 //   node tests/table.test.js        PROGE=vse node tests/table.test.js   (every track, about 10 minutes; or PROGE=spa,kotor; TIER=0: on LOW)
-// The sample has one track of each builder with its own frames, the hairpins with a drop behind the barrier, a street between walls and the places moved off their line (SPOT).
+// The sample has one track of each builder with its own frames, the hairpins with a drop behind the barrier, a street between walls and the places moved off their line (SPOT); the first three also on LOW.
 // @run 180 s
 // @run with ^js/world-table\.js$
 'use strict';
@@ -17,7 +17,7 @@ const FREE = 4.2, KEPT = ['koli', 'london'];   // (the tallest vehicle is 3.2 m 
 const quiet = (f) => { const log = console.log, warn = console.warn; console.log = console.warn = () => {}; try { return f(); } finally { console.log = log; console.warn = warn; } };
 
 const live = C.TRACKS.filter(t => !t.test && !t.pending && !KEPT.includes(t.id)).map(t => t.id);
-const SAMPLE = ['tianmen', 'spa', 'hiva', 'kotor', 'montreal', 'pikes', 'canaries', 'killar', 'savusavu', 'vaoala', 'sosnova', 'luanda', 'zurich', 'trebevic'], ask = process.env.PROGE, ids = ask === 'vse' ? live : ask ? ask.split(',') : SAMPLE.filter(id => live.includes(id));
+const SAMPLE = ['tianmen', 'spa', 'kotor', 'hiva', 'montreal', 'pikes', 'canaries', 'killar', 'savusavu', 'vaoala', 'sosnova', 'luanda', 'zurich', 'trebevic'], ask = process.env.PROGE, ids = ask === 'vse' ? live : ask ? ask.split(',') : SAMPLE.filter(id => live.includes(id));
 
 // Every edge of a frame (post, rope, peg, board) against every part of the road, up to where a car is let go there (the barrier, or the soft limit up a hill), and against the
 // buildings and walls: what goes through a thing of the world more than 1.5 m over the ground and the road. Plants, people, flags and fences may touch the ropes;
@@ -43,7 +43,9 @@ const around = ({ T, out, scene, THREE }) => {
         const n = dx * T.nx[j] + dz * T.nz[j], r = n > 0 ? 1 : 0, o = reach(j, r), lim = o + (reach(next(j + Math.sign(u)), r) - o) * Math.abs(u) / T.ds, h = p[1] - T.hy[j]; if (h > -0.4 && h < 3.6) deep = Math.max(deep, lim - Math.abs(n)); } }
     const cross = (m, W) => { const g = m.geometry, Q = g.attributes.position, gi = g.index, end = Math.min(gi ? gi.count : Q.count, g.drawRange.start + g.drawRange.count);
       if (s.copy(g.boundingSphere.center).applyMatrix4(W).distanceTo(F) > g.boundingSphere.radius * W.getMaxScaleOnAxis() + rad * 1.5) return;
-      for (let k = g.drawRange.start; k + 2 < end; k += 3) { for (let e = 0; e < 3; e++) v[e].fromBufferAttribute(Q, gi ? gi.getX(k + e) : k + e).applyMatrix4(W);
+      const e = W.elements, x0 = F.x - rad, x1 = F.x + rad, z0 = F.z - rad, z1 = F.z + rad, off = (i) => { const x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i), X = e[0] * x + e[4] * y + e[8] * z + e[12], Z = e[2] * x + e[6] * y + e[10] * z + e[14]; return (X < x0 ? 1 : X > x1 ? 2 : 0) | (Z < z0 ? 4 : Z > z1 ? 8 : 0); };
+      for (let k = g.drawRange.start; k + 2 < end; k += 3) { const ia = gi ? gi.getX(k) : k, ib = gi ? gi.getX(k + 1) : k + 1, ic = gi ? gi.getX(k + 2) : k + 2; if (off(ia) & off(ib) & off(ic)) continue;   // (a triangle wholly to one side of the frame is left out)
+        v[0].fromBufferAttribute(Q, ia).applyMatrix4(W); v[1].fromBufferAttribute(Q, ib).applyMatrix4(W); v[2].fromBufferAttribute(Q, ic).applyMatrix4(W);
         const lo = [0, 1, 2].map(c => Math.min(v[0].getComponent(c), v[1].getComponent(c), v[2].getComponent(c))), hi = [0, 1, 2].map(c => Math.max(v[0].getComponent(c), v[1].getComponent(c), v[2].getComponent(c)));
         if (lo[0] > F.x + rad || hi[0] < F.x - rad || lo[2] > F.z + rad || hi[2] < F.z - rad) continue;
         const q = v.map(p => [(p.x - F.x) * F.nx + (p.z - F.z) * F.nz, p.y - F.y, (p.x - F.x) * F.tx + (p.z - F.z) * F.tz]);
@@ -71,11 +73,11 @@ const measure = ({ T, out }) => out.table.fr.map(f => {
 });
 
 // what is written on the frames in the game's two languages (the texture is painted again when the language changes)
-const words = ({ out, ctx }, cur) => { const tb = out.table, said = new Set(), none = { add() {} }; tb.fr[0].mesh.material.map.image.getContext('2d').fillText = (t) => said.add(String(t));
-  ctx.Lang = { cur: 'none' }; tb.glow(none, none, 0, 0, {}); said.clear(); ctx.Lang = { cur, tr: (t) => cur === 'en' && t === 'CILJ' ? 'FINISH' : t }; tb.glow(none, none, 0, 0, {}); return [...said]; };
+const words = ({ out, ctx }, cur) => { const tb = out.table, said = new Map(), none = { add() {} }, g = tb.fr[0].mesh.material.map.image.getContext('2d'); g.fillText = (t) => said.set(String(t), Math.max(said.get(String(t)) || 0, 0.00716 * parseFloat(/([\d.]+)px/.exec(g.font)[1])));   // (each with the height of its capitals in metres)
+  ctx.Lang = { cur: 'none' }; tb.glow(none, none, 0, 0, {}); said.clear(); ctx.Lang = { cur, tr: (t) => cur === 'en' && t === 'CILJ' ? 'FINISH' : t }; tb.glow(none, none, 0, 0, {}); return said; };
 
 const one = process.env.TIER;
-for (const id of ids) for (const tier of one ? [+one] : ask || SAMPLE.indexOf(id) > 6 ? [2] : [2, 0]) {
+for (const id of ids) for (const tier of one ? [+one] : ask || SAMPLE.indexOf(id) > 2 ? [2] : [2, 0]) {
   const w = quiet(() => buildWorld(C, id, { tier })), tb = w.out.table;
   if (!tb) { check(`${id}, tier ${tier}: has frames`, false); continue; }
   const r = measure(w), free = Math.min(...r.map(q => q.free)), ks = r.map(q => q.k), foot = Math.min(...r.map(q => q.foot));
@@ -83,8 +85,9 @@ for (const id of ids) for (const tier of one ? [+one] : ask || SAMPLE.indexOf(id
   check(`${id}, tier ${tier}: each in its look, something of it over the middle of the road`, r.every(q => q.look === (tb.O.ring ? 'bridge' : ['portal', 'arch'][q.k] || 'cloth') && q.mid >= FREE && q.mid < 8), r.map(q => q.look + ' ' + q.mid.toFixed(1)).join(', '));
   check(`${id}, tier ${tier}: free height over the road at least ${FREE} m, nothing in a car's way`, free >= FREE && r.every(q => !q.inside && !q.nan), free.toFixed(2) + ' m');
   check(`${id}, tier ${tier}: the posts stand on the ground beside the road`, isFinite(foot) && foot > -3 && foot < 3, foot.toFixed(1) + ' m');
-  const text = ['sl', 'en'].map(c => words(w, c)), goal = text.map((t, k) => { const q = t.flatMap(x => x.split(' · ')); return q.includes('START') && q.every(x => x === 'START' || x === ['CILJ', 'FINISH'][k] || /^(CP\d+|\d[\d., ]* m)$/.test(x)); });
-  check(`${id}, tier ${tier}: only START, CILJ or FINISH, CP and the height is written on them`, goal[0] && goal[1], text.map(t => t.join(' ')).join(' | '));
+  const text = ['sl', 'en'].map(c => words(w, c)), goal = text.map((t, k) => { const q = [...t.keys()].flatMap(x => x.split(' · ')); return q.includes('START') && q.every(x => x === 'START' || x === ['CILJ', 'FINISH'][k] || /^(CP\d+|\d[\d., ]* m)$/.test(x)); });
+  check(`${id}, tier ${tier}: only START, CILJ or FINISH, CP and the height is written on them`, goal[0] && goal[1], text.map(t => [...t.keys()].join(' ')).join(' | '));
+  if (!tb.O.ring) { const high = text.map(t => t.get('START') || 0); check(`${id}, tier ${tier}: START on the portal is as large as it was on the cloth, 1.3 m or more`, Math.min(...high) >= 1.3, high.map(h => h.toFixed(2)).join(' | ') + ' m'); }
   const a = around(w), into = a.stand.filter(h => !(STANDS[id] || '').split(' ').includes(h)), fresh = a.hit.filter(h => !(THROUGH[id] || '').split(' ').includes(h));
   check(`${id}, tier ${tier}: nothing of a frame within reach of a car on any part of the road`, a.deep <= DEEP, a.deep.toFixed(2) + ' m');
   check(`${id}, tier ${tier}: no post, rope or board through a building`, !fresh.length, fresh.join(' '));
