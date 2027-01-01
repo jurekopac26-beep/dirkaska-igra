@@ -395,7 +395,7 @@ try {
       T.check('#1766 7: the tyres chosen on the car: their choices in the car\'s own panel (no menu over the picture), the camera where it was (K1388: no tap moves it), the rest in the veil, the wheels not out; closed: the camera still there, the veil gone',
         s7.el === 'gume' && !s7.menu && s7.mv < 0.001 && s7.dim && s7.out.every(v => v < 0.01) && !s8.el && s8.mv < 0.001 && !s8.dim && s8.out.every(v => v < 0.01), JSON.stringify({ s7, s8 })); }
     // (#1766 15: a part's preview on the car (the wide body): its shapes lit over it in light blue, pulsing, gone with the menu)
-    { const p0 = await page.evaluate(() => { __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Wide body') }); return Garage3D.previewing; }); await run();
+    { const p0 = await page.evaluate(() => { __garage.openMenu({ el: 'spojler_strani', key: null, sel: __garage.findOpt('spojler_strani', 'Wide') }); return Garage3D.previewing; }); await run();
       const p1 = await page.evaluate(() => Garage3D.pvLit); await page.evaluate(() => __garage.closeMenu()); await run(); const p2 = await page.evaluate(() => ({ l: Garage3D.pvLit, pv: Garage3D.previewing }));
       T.check('#1766 15: the wide body previewed: lit on the car (pulsing, then in its own look); the menu shut: the light and the preview gone', p0 && p1.n > 0 && p1.t > 0 && p2.l.n === 0 && !p2.pv, JSON.stringify({ p0, p1, p2 })); }
     await tap('rgl:SNOW'); const d4 = await menuDom();
@@ -452,9 +452,9 @@ try {
       JSON.stringify({ fw2, upg: uw2.info.upg, parts: uw2.info.parts }));
     // (the parts in the air, js/garage-shop.js ZRAK: one list for every element of the game's list of parts)
     const zr = await page.evaluate(() => { const Z = GarageShop.zrak, n = (el) => { let k = 0; for (let t = 0; t < 4; t++) for (let j = 0; j < 4; j++) if (Z(el, t, j)) k++; return k; }, o = {};
-      for (const el of ['krilo', 'aero', 'stresna_zajemalka', 'hauba', 'prtljaznik', 'ogledala', 'platisca', 'maska', 'gume', 'zavore', 'filter_zraka', 'lovilci_blata', 'vlecne_kljuke', 'vzmeti', 'barva']) o[el] = n(el); return o; });
-    T.check('the parts in the air by one list: every wing, aero kit and roof scoop, a bonnet with vents or a scoop, a lid with a spoiler, the aero mirrors and rim; the air filter with a scoop; no tyre, brake, mud flap or tow hook',
-      zr.krilo === 16 && zr.aero === 16 && zr.stresna_zajemalka === 16 && zr.hauba === 9 && zr.prtljaznik === 5 && zr.ogledala === 3 && zr.platisca === 1 && zr.maska === 1 && !zr.gume && !zr.zavore && zr.filter_zraka === 1 && !zr.lovilci_blata && !zr.vlecne_kljuke && !zr.vzmeti && !zr.barva, JSON.stringify(zr));
+      for (const el of ['krilo', 'spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'stresna_zajemalka', 'hauba', 'prtljaznik', 'ogledala', 'platisca', 'maska', 'gume', 'zavore', 'filter_zraka', 'lovilci_blata', 'vlecne_kljuke', 'vzmeti', 'barva']) o[el] = n(el); return o; });
+    T.check('the parts in the air by one list: every shape of the four spoilers (the stock one of each none), every roof scoop, a bonnet with vents or a scoop, a lid with a spoiler, the aero mirrors and rim; the air filter with a scoop; no tyre, brake, mud flap or tow hook',
+      zr.krilo === 15 && zr.spojler_spredaj === 15 && zr.spojler_strani === 15 && zr.spojler_zadaj === 15 && zr.stresna_zajemalka === 16 && zr.hauba === 9 && zr.prtljaznik === 5 && zr.ogledala === 3 && zr.platisca === 1 && zr.maska === 1 && !zr.gume && !zr.zavore && zr.filter_zraka === 1 && !zr.lovilci_blata && !zr.vlecne_kljuke && !zr.vzmeti && !zr.barva, JSON.stringify(zr));
     const wn2 = await wn(); T.check('the wind tunnel once with a wing bought, none with SERIJSKO, its smoke gone after', wn1 - wn0 === 1 && wn2 === wn1 && await page.evaluate(() => { let n = 0; Garage3D.cur.v.bodyG.traverse(o => { if (o.geometry && o.geometry.attributes.pha) n++; }); return n === 0; }), JSON.stringify({ wn0, wn1, wn2 }));
     // (N13, 15. 12.: the paint has no menu, its own call opens nothing; N24, 16. 12.: the paint show is back. A tap on the car's body (where no
     // other part is) opens its colours in the car's own panel and paints nothing by itself)
@@ -463,34 +463,34 @@ try {
       if (at) __garage.onTap(...at); await fr(); const el = GarageKlik.M.st.el, m = !!__garage.menu; GarageKlik.back(); __garage.openMenu({ el: 'barva', color: 5, key: 'col5', sel: [0, 0] }); await fr(); const m2 = __garage.menu && __garage.menu.el; __garage.closeMenu();
       return { at, el, m, m2, cols: document.querySelectorAll('#g-menu [data-col], #g-menu [data-sc], #g-menu [data-num]').length, tag: !!document.getElementById('g-tag'), same: __garage.S.cars[__garage.S.car].color === c0, paint: typeof Garage3D.paint, doPaint: typeof __garage.doPaint }; }); await run();
     T.check('N13: a tap on the car\'s body: its colours in the car\'s own panel, no paint menu (nor by its own call), no colour cards, stripes\' row or number in the menu, the car\'s colour kept; N24: the paint show and its entry there', mb.el === 'barva' && !mb.m && mb.m2 == null && mb.cols === 0 && !mb.tag && mb.same && mb.paint === 'function' && mb.doPaint === 'function', JSON.stringify(mb));
-    await page.evaluate(() => __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Race') })); const dR = await menuDom();
-    T.check('the aero kits\' menu on its RACING tab: its tiles locked (nothing to buy)', dR.tabs[2][2] && !dR.can && /ZAKLENJENO/.test(dR.buy), JSON.stringify(dR));
-    await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Sport') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const ra = await run();
+    await page.evaluate(() => __garage.openMenu({ el: 'spojler_spredaj', key: null, sel: __garage.findOpt('spojler_spredaj', 'Race') })); const dR = await menuDom();
+    T.check('the front spoiler\'s menu on its RACING tab: nothing locked, its tile can be bought right away', dR.tabs[2][2] && dR.can && !/ZAKLENJENO/.test(dR.buy), JSON.stringify(dR));
+    await page.evaluate(() => { __garage.closeMenu(); __garage.openMenu({ el: 'spojler_spredaj', key: null, sel: __garage.findOpt('spojler_spredaj', 'Sport') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const ra = await run();
     const u4 = await ui(), fa = await fitOf(), pa = await page.evaluate(() => Garage3D._dbg.FIT.log.filter(q => q.step === 'plan').map(q => ({ el: q.el, exact: !!q.exact, real: !!q.real, hop: q.hop || 0, caps: q.caps || 0 })));
     const cpb = await page.evaluate(() => { const C = Garage3D._dbg.CART, a = C.root.children[0].geometry.attributes.color, n = a.itemSize, [v0, v1] = C.pv, o = { b: !!C.b2, yl: 0, cy: 0, nv: 0 };
       for (let v = v0; v < v1; v++) { const r = a.array[v * n], g = a.array[v * n + 1], bl = a.array[v * n + 2]; if (r > 0.8 && g > 0.6 && bl < 0.2) o.yl++; else if (g > 1.2) o.cy++; else if (r < 0.15 && bl > 0.2 && bl < 0.3) o.nv++; } return o; });
-    T.check('the aero kit\'s trolley in its own paint (the plate an_aero, colour b: yellow, its band dark blue)', cpb.b && cpb.yl > 0 && cpb.nv > 0 && !cpb.cy, JSON.stringify(cpb));
-    T.check('the SPORT kit bought (2.800 🪙): the aero level from it', uw2.S.money - u4.S.money === 2800 && u4.info.upg.aero === 2, JSON.stringify({ paid: uw2.S.money - u4.S.money, upg: u4.info.upg }));
-    // (the kit by its plan's plate (aero): the trolley brings its lip and its wing lying along its deck; the near arm's gripper takes the lip
-    // by its front edge and pushes it in under the front bumper exactly where the car draws it (the click: no case, no hop; no old part on
-    // a car with none); the trolley on along the car, the wing onto the bare lid as the wing's own show (two caps off, the snap); the
-    // level's parts on with them (no show of the level after), KONČANO: within 17 s. The level's own part is the wing alone: the kit's lips and
-    // sills are the VIHAR's own since 28. 12. 2026, the mesh laid on the body)
-    T.check('the SPORT kit by its plan\'s plate: its lip in under the front bumper by the arm (the car\'s own piece, exactly, no hop), then its wing onto the bare lid (two caps off, the snap), the trolley off, KONČANO (' + ra.t + ' s: within 17); the arms parked',
-      fa.log === 'plan,cart.in,cart.parked,grab,swap,plan,grab,snap,swap,cart.out' && pa.length === 2 && pa[0].el === 'aero' && pa[0].real && pa[0].exact && !pa[0].hop && pa[1].el === 'krilo' && pa[1].real && pa[1].caps === 2 && !pa[1].hop
-      && fa.old === 'none' && fa.cart && !fa.cart.on && fa.parked && /KONČANO/.test(fa.chip) && u4.info.parts.aero === 1 && u4.S.cars.muscle.parts.aero && ra.t <= 17, JSON.stringify({ fa, pa, t: ra.t, parts: u4.info.parts }));
-    await page.evaluate(() => __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Race') })); await page.waitForTimeout(100); const dR2 = await menuDom();
-    const up = await page.evaluate(() => { __garage.closeMenu(); GarageKlik.open('aero'); return GarageKlik.M.st.el; }); await run();
+    T.check('the spoiler\'s trolley in its own paint (the plate an_aero, colour b: yellow, its band dark blue)', cpb.b && cpb.yl > 0 && cpb.nv > 0 && !cpb.cy, JSON.stringify(cpb));
+    // (the front spoiler by its plan's plate: the trolley brings it, the near arm's gripper takes it by its front edge and pushes it in under
+    // the front bumper exactly where the car draws it (the click: no case, no hop; no old part on a car with none); no other spoiler comes
+    // with it; the trolley off, KONČANO: within 13.5 s)
+    T.check('the SPORT front spoiler by its plan\'s plate: in under the front bumper by the arm (the car\'s own piece, exactly, no hop), nothing else with it, the trolley off, KONČANO (' + ra.t + ' s: within 13.5); the arms parked',
+      fa.log === 'plan,cart.in,cart.parked,grab,swap,cart.out' && pa.length === 1 && pa[0].el === 'spojler_spredaj' && pa[0].real && pa[0].exact && !pa[0].hop
+      && fa.old === 'none' && fa.cart && !fa.cart.on && fa.parked && /KONČANO/.test(fa.chip) && u4.S.cars.muscle.parts.spojler_spredaj && !u4.S.cars.muscle.parts.spojler_strani && !u4.S.cars.muscle.parts.spojler_zadaj && ra.t <= 13.5, JSON.stringify({ fa, pa, t: ra.t, parts: u4.info.parts }));
+    // (the four spoilers, 1. 1. 2027: the front, the side and the lower rear one of a kit cost and do together what the kit did)
+    for (const el of ['spojler_strani', 'spojler_zadaj']) { await page.evaluate(e => __garage.fit(e, __garage.findOpt(e, 'Sport')), el); await run(); }
+    const uT = await ui(); T.check('the SPORT side and lower rear spoiler with it: 2.800 🪙 for the three, the aero level 2 (as the kit had)', uw2.S.money - uT.S.money === 2800 && uT.info.upg.aero === 2, JSON.stringify({ paid: uw2.S.money - uT.S.money, upg: uT.info.upg }));
+    await page.evaluate(() => __garage.openMenu({ el: 'spojler_spredaj', key: null, sel: __garage.findOpt('spojler_spredaj', 'Race') })); await page.waitForTimeout(100); const dR2 = await menuDom();
+    const up = await page.evaluate(() => { __garage.closeMenu(); GarageKlik.open('spojler_spredaj'); return GarageKlik.M.st.el; }); await run();
     const fl = await page.evaluate(() => { for (let y = Math.round(innerHeight * 0.3); y < innerHeight; y += 20) for (let x = 10; x < innerWidth; x += 20) if (!Garage3D.pick(x, y) && !GarageKlik.P.partAt(x, y)) { __garage.onTap(x, y); return [x, y]; } return null; }); await run();
     const shut = await page.evaluate(() => ({ el: GarageKlik.M.st.el, menu: !!__garage.menu, marks: Garage3D._dbg.marks, dim: !!Garage3D._dbg.dim, on: document.getElementById('g-menu').classList.contains('on'), low: !document.getElementById('g-low').classList.contains('hide') }));
-    T.check('RACE open now (its tile can be bought); a tap on the floor closes the car\'s own panel (no outline, no veil, no marks, the bottom buttons there)', dR2.can && up === 'aero' && !!fl && !shut.el && !shut.menu && shut.marks === 0 && !shut.dim && !shut.on && shut.low, JSON.stringify({ dR2, up, fl, shut }));
-    // (RACE over SPORT: the lip as before, then the wing: the SPORT one off its lid by the arm onto the trolley, the RACE one on (two caps
-    // off, the snap); the trolley off with the old ones, KONČANO: within 21 s)
-    await page.evaluate(() => { __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', 'Race') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rR = await run();
+    T.check('RACE can be bought over SPORT; a tap on the floor closes the car\'s own panel (no outline, no veil, no marks, the bottom buttons there)', dR2.can && up === 'spojler_spredaj' && !!fl && !shut.el && !shut.menu && shut.marks === 0 && !shut.dim && !shut.on && shut.low, JSON.stringify({ dR2, up, fl, shut }));
+    // (RACE over SPORT: the old one off under the bumper onto the trolley, the new one on, the trolley off with the old one)
+    await page.evaluate(() => { __garage.openMenu({ el: 'spojler_spredaj', key: null, sel: __garage.findOpt('spojler_spredaj', 'Race') }); document.querySelector('#g-menu [data-mact="buy"]').click(); }); const rR = await run();
     const fR = await fitOf(), pR = await page.evaluate(() => Garage3D._dbg.FIT.log.filter(q => q.step === 'plan').map(q => ({ el: q.el, exact: !!q.exact, real: !!q.real, hop: q.hop || 0 }))), uR = await ui();
-    T.check('the RACE kit over the SPORT one: its lip by the arm, then its wing for the SPORT one (the old wing off its lid by the arm, onto the trolley), the trolley off, KONČANO (' + rR.t + ' s: within 21); the arms parked',
-      fR.log === 'plan,cart.in,cart.parked,grab,swap,put,plan,grab,snap,swap,put,cart.out' && pR.length === 2 && pR.every(q => q.exact && q.real && !q.hop) && pR[1].el === 'krilo'
-      && uR.info.upg.aero === 3 && fR.cart && !fR.cart.on && fR.parked && /KONČANO/.test(fR.chip) && rR.t <= 21, JSON.stringify({ fR, pR, t: rR.t, upg: uR.info.upg }));
+    for (const el of ['spojler_strani', 'spojler_zadaj']) { await page.evaluate(e => __garage.fit(e, __garage.findOpt(e, 'Race')), el); await run(); } const uR2 = await ui();
+    T.check('the RACE front spoiler over the SPORT one: by the arm, the old one onto the trolley and off with it, KONČANO (' + rR.t + ' s: within 13.5); the arms parked; with the other two of RACE the aero level 3',
+      fR.log === 'plan,cart.in,cart.parked,grab,swap,put,cart.out' && pR.length === 1 && pR.every(q => q.exact && q.real && !q.hop) && pR[0].el === 'spojler_spredaj'
+      && uR2.info.upg.aero === 3 && fR.cart && !fR.cart.on && fR.parked && /KONČANO/.test(fR.chip) && rR.t <= 13.5, JSON.stringify({ fR, pR, t: rR.t, upg: uR2.info.upg }));
     // the other parts by the arms (sklop 8), each by the trolley to the car's near side: the near arm's gripper takes the new part off it, puts it
     // on in the old one's place, the old one onto the trolley and off with it: the fuel cap; the LED headlamps; the yellow ones for the LED ones
     const zc = await page.evaluate(() => __garage.price('zamasek', ...__garage.findOpt('zamasek', 'Anodised red'))), u7 = await ui();
@@ -601,27 +601,20 @@ try {
         wh.el === 'platisca' && !wh.menu && wh.dim && wh.d.ob && wh.d.k === 0.58 && wh.d.n === 4 && !wh.d.lit.length && wh.d.body[0] === false && wh.d.body[1] === true && !wh.d.aero && wh.mv < 0.001 && out.length === 4 && out.every(v => Math.abs(v) < 0.005), JSON.stringify({ wh, out }));
       await hit(null); await run(); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.merjasec = JSON.parse(k); __garage.pickCar('muscle'); }, mj0); await run();
-    // (the side skirts and the diffuser (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
+    // (the side, the lower rear and the front spoiler (DODATKI): the trolley brings the piece, the near arm's gripper puts it on where the car draws it:
     // the skirts along the sill from the side (on a car with no sill its rear corner lips), the diffuser under the rear bumper from behind;
     // the car's own piece, exactly, no hop; KONČANO within 13.5 s)
     // (on the KOZOROG, which draws its kit (the muscle car does not: its kits come as the plain front piece), lent for these two and
     // given back after: the muscle car on the table again)
     const kz0 = await page.evaluate(() => { const S = __garage.S, k = JSON.stringify(S.cars.kozorog); S.cars.kozorog.own = true; __garage.pickCar('kozorog'); return k; }); await run();
-    for (const [nm, rear] of [['Side skirts', false], ['Diffuser', true]]) {
-      await page.evaluate(n => { __garage.closeMenu(); __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', n) }); document.querySelector('#g-menu [data-mact="buy"]').click(); }, nm); const rs = await run();
+    for (const [nm, kje, el] of [['Side skirts', 'along the sill from the side', 'spojler_strani'], ['Diffuser', 'under the rear bumper from behind', 'spojler_zadaj'], ['Lip with canards', 'under the front bumper from the front', 'spojler_spredaj']]) {
+      await page.evaluate(([e, n]) => { __garage.closeMenu(); __garage.openMenu({ el: e, key: null, sel: __garage.findOpt(e, n) }); document.querySelector('#g-menu [data-mact="buy"]').click(); }, [el, nm]); const rs = await run();
       const fs = await fitOf(), ps = await page.evaluate(() => Garage3D._dbg.FIT.log.filter(q => q.step === 'plan').map(q => ({ el: q.el, exact: !!q.exact, real: !!q.real, hop: q.hop || 0, out: q.out })));
       const o = ps[0] && ps[0].out || [];
-      T.check('the ' + nm.toLowerCase() + ' by the arm off the trolley: ' + (rear ? 'under the rear bumper from behind' : 'along the sill from the side') + ' (the car\'s own piece, exactly, no hop), KONČANO (' + rs.t + ' s: within 13.5); the arms parked',
-        /^plan,cart\.in,cart\.parked,grab,swap/.test(fs.log) && /cart\.out$/.test(fs.log) && ps[0] && ps[0].el === 'aero' && ps[0].exact && ps[0].real && !ps[0].hop
-        && (rear ? o[0] === -1 : Math.abs(o[2] || 0) === 1) && fs.cart && !fs.cart.on && fs.parked && /KONČANO/.test(fs.chip) && rs.t <= 13.5, JSON.stringify({ fs, ps, t: rs.t }));
+      T.check('the ' + nm.toLowerCase() + ' by the arm off the trolley: ' + kje + ' (the car\'s own piece, exactly, no hop), KONČANO (' + rs.t + ' s: within 13.5); the arms parked',
+        /^plan,cart\.in,cart\.parked,grab,swap/.test(fs.log) && /cart\.out$/.test(fs.log) && ps[0] && ps[0].el === el && ps[0].exact && ps[0].real && !ps[0].hop
+        && (el === 'spojler_zadaj' ? o[0] === -1 : el === 'spojler_spredaj' ? o[0] === 1 : Math.abs(o[2] || 0) === 1) && fs.cart && !fs.cart.on && fs.parked && /KONČANO/.test(fs.chip) && rs.t <= 13.5, JSON.stringify({ fs, ps, t: rs.t }));
     }
-    // (the splitter and skirts after the diffuser (a kit that brings sills): the lip first, then the near sill off the trolley by the same
-    // arm (its own pass: the car without it till then), each exactly where the car draws it; KONČANO once, the trolley off after the sill)
-    { await page.evaluate(n => { __garage.closeMenu(); __garage.openMenu({ el: 'aero', key: null, sel: __garage.findOpt('aero', n) }); document.querySelector('#g-menu [data-mact="buy"]').click(); }, 'Splitter and skirts'); const rs = await run();
-      const fs = await fitOf(), ps = await page.evaluate(() => Garage3D._dbg.FIT.log.filter(q => q.step === 'plan').map(q => ({ kind: q.kind, sill: !!q.sill, exact: !!q.exact, real: !!q.real, arm: q.arm, out: q.out })));
-      T.check('the splitter and skirts: the lip, then the near sill by roka 2 off the trolley (both exactly where the car draws them), the trolley off after; KONČANO (' + rs.t + ' s: within 20); the arms parked',
-        /^plan,cart\.in,cart\.parked,grab,swap,(put,)?plan,grab,swap,(put,)?cart\.out$/.test(fs.log) && ps.length === 2 && ps[0].kind === 'lip' && !ps[0].sill && ps[1].kind === 'skirt' && ps[1].sill && ps[1].arm === 1
-        && ps.every(q => q.exact && q.real) && Math.abs(ps[1].out[2] || 0) === 1 && fs.cart && !fs.cart.on && fs.parked && /KONČANO/.test(fs.chip) && rs.t <= 20, JSON.stringify({ fs, ps, t: rs.t })); }
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.kozorog = JSON.parse(k); __garage.pickCar('muscle'); }, kz0); await run();
     // renting (since 29. 12. no cabinet with its three maquettes: the cars come with « and », and with the buttons of the two halves, cars and large
     // vehicles): of the cars not owned the second one after the player's own is the one for rent. From the muscle car to the first one not owned: for
@@ -804,12 +797,12 @@ try {
       !R.osa.length && R.brez.slice().sort().join() === 'auspuh,gume' && R.gumeNazaj && !R.kolibri.length && !R.rally.length && !R.gume && R.platisca && R.servis, JSON.stringify(R));
   }
 
-  // 8a3. (K195, the user's choice 24. 12. 2026) the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit are offered and
-  // their menus open, with mounts or without; for the check each gets a kit's mounts without the three (as when the parts of the old
-  // bodies come): the three still there, another element without its mount (the exhaust) hidden; the OSA without the three: hidden there
+  // 8a3. (K195, the user's choice 24. 12. 2026) the FORMULA, the LM and the TRUCK: the tyres and the brakes are offered and
+  // their menus open, with mounts or without; for the check each gets a kit's mounts without the two (as when the parts of the old
+  // bodies come): the two still there, another element without its mount (the exhaust) hidden; the OSA without the two: hidden there
   if (DEL === 4 && VSE) {
     const R = await page.evaluate(async () => {
-      const g = __garage, car0 = g.S.car, TRI = ['gume', 'zavore', 'aero'], out = {}, nic = () => new Promise(r => setTimeout(r, 0));
+      const g = __garage, car0 = g.S.car, TRI = ['gume', 'zavore'], out = {}, nic = () => new Promise(r => setTimeout(r, 0));
       const brez = (id, f) => { const M = Core.MODELS.find(m => m.id === id), kit = M.kit, def = M.def, q = Object.assign({}, def && def.mounts, { lupina: true, matice: {} });
         for (const el of [...TRI, 'auspuh']) delete q[el]; M.kit = kit || {}; M.def = Object.assign({}, def, { mounts: q }); try { return f(); } finally { M.kit = kit; M.def = def; } };
       for (const id of ['formula', 'lm', 'truck']) {
@@ -819,8 +812,8 @@ try {
       }
       out.osa = brez('osa', () => TRI.filter(el => g.shows(el, 'osa')).join());
       g.pickCar(car0); await nic(); return out; });
-    T.check('the FORMULA, the LM and the TRUCK: the tyres, the brakes and the aero kit offered and their menus open, without their mounts too (the exhaust without its: hidden); the OSA without the three: hidden',
-      ['formula', 'lm', 'truck'].every(id => R[id].tri === 'gume,zavore,aero' && R[id].brez === R[id].tri && R[id].meni === R[id].tri && !R[id].auspuh) && R.osa === '', JSON.stringify(R));
+    T.check('the FORMULA, the LM and the TRUCK: the tyres and the brakes offered and their menus open, without their mounts too (the exhaust without its: hidden); the OSA without the two: hidden',
+      ['formula', 'lm', 'truck'].every(id => R[id].tri === 'gume,zavore' && R[id].brez === R[id].tri && R[id].meni === R[id].tri && !R[id].auspuh) && R.osa === '', JSON.stringify(R));
   }
 
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the car whole between the page's buttons
