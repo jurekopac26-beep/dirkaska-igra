@@ -62,7 +62,7 @@
           if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
       }
     }
-    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st); potoki(LC); skrilavec(LC); pandani(LC, busy, onSlope);
+    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st); potoki(LC, ctx); skrilavec(LC); pandani(LC, busy, onSlope);
   }
 
   /* How deep a tree's foot goes (24. 12. 2026; for the trees of gozd()): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
@@ -545,30 +545,73 @@
         g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
       for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('gol', 0.5, 0.5), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
   }
-  /* The beds of the two streams, beside the road: a strip of dark wet rock in steps, stones on it, and the water in threads that part and join over it: dark on the level, white where it falls. */
-  function potoki(LC) {
-    const R = rng(50911), st = World.ext.tapini.stats, uvS = () => luv('gol', 0.1 + R() * 0.8, 0.15 + R() * 0.7), low = API.LOD.tier === 0; st.streams = 0; st.streamStones = 0;
-    const kamen = (P, r, c) => { const g = LC.get(P[0], P[2]), a0 = R() * TAU, V = [], W = [], n = low ? 5 : 6, h = r * (0.5 + R() * 0.4), k2 = mul3(c, 0.5), t = [P[0] + (R() - 0.5) * r * 0.5, P[1] + h, P[2] + (R() - 0.5) * r * 0.5], u = uvS();
-      for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.4, P[2] + Math.sin(a) * q]); W.push([P[0] + Math.cos(a) * q * 0.7, P[1] + h * (0.55 + R() * 0.3), P[2] + Math.sin(a) * q * 0.7]); }
-      const nn = (j, y) => nrm([Math.cos(a0 + j / n * TAU), y, Math.sin(a0 + j / n * TAU)]);   // (water-worn: the light runs round them)
-      for (let j = 0; j < n; j++) { const e = (j + 1) % n, m = nn(j, 0.2), m2 = nn(e, 0.2), v = nn(j, 0.9), v2 = nn(e, 0.9); g.triN(W[j], V[j], V[e], v, m, m2, c, k2, k2, u, u, u); g.triN(W[j], V[e], W[e], v, m2, v2, c, k2, c, u, u, u); g.triN(t, W[j], W[e], GOR, v, v2, mul3(c, 1.3), c, c, u, u, u); } st.streamStones++; };
-    for (const [c, w] of POTOKI) { const i0 = osP(c), s0 = i0 * T.ds; st.streams++;
-      for (const e of [0, 1]) { const sd = e ? 1 : -1, last = pasO[e][i0 * PK + PK - 1] - 0.5, END = e ? 24 : 46, bl = (e ? T.br : T.bl)[i0];
-        const at = (o, d) => { const q = crAt(s0 + vij(c, o * sd) + d), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; return [x, o < 4.9 ? T.hy[i0] + 0.045 : o < last ? pasAt(e, i0 + (vij(c, o * sd) + d) / T.ds, o) + 0.06 : tla(x, z) + 0.1, z]; };
-        // the steps: the bed goes level for a while and then drops; stop(o) is how far o lies from the even slope, in metres of height
-        const kor = 2.1 + 0.7 * (c % 3), stop = (o) => o < 7 ? 0 : (0.45 + 0.4 * Math.sin(o * kor + 1.4 * Math.sin(o * 0.9))) * sstep(7, 9, o), pada = (o) => sstep(-0.35, 0.6, Math.cos(o * kor + 1.4 * Math.sin(o * 0.9)));
-        const NB = 5, B = []; for (let o = 4.9, r = 0; o < END; o += low ? 1 : 0.6, r++) { const y = Math.max(at(o, -0.4 * w)[1], at(o, 0.4 * w)[1]), L = []; for (let k = 0; k < NB; k++) { const f = k / (NB - 1) * 2 - 1, d = f * w * (1.25 + 0.7 * (zn(o / 1.4 + (f > 0 ? 50 : 0), 135) - 0.5)) * (o < 6 ? 0.75 : 1), P = at(o, d); P[1] = Math.abs(f) > 0.9 ? P[1] - 0.15 : Math.max(P[1], y) + stop(o) + 0.14 * (R() - 0.5); const v = o * 0.31 % 2; L.push({ p: P, u: luv('gol', 0.04 + 0.23 * k, 0.1 + 0.8 * (v > 1 ? 2 - v : v)), c: mul3(mix3([0.6, 0.57, 0.51], [0.4, 0.5, 0.28], 0.7 * sstep(0.55, 0.8, zn(o / 2.6 + k * 5, 144))), (0.62 + 0.62 * zn(o / 1.1 + k * 7, 143)) * (Math.abs(f) > 0.9 ? 0.6 : 1)) }); } B.push(L); }
-        // (the colours run on from place to place and the normals are shared by the faces that meet: no separate facets)
-        for (let r = 0; r < B.length; r++) for (let k = 0; k < NB; k++) { const n = nrm(kri(vs(B[r][Math.min(NB - 1, k + 1)].p, 1, B[r][Math.max(0, k - 1)].p, -1), vs(B[Math.min(B.length - 1, r + 1)][k].p, 1, B[Math.max(0, r - 1)][k].p, -1))); B[r][k].n = nrm(vs(n[1] < 0 ? mul3(n, -1) : n, 1, GOR, 0.5)); }
-        for (let r = 1; r < B.length; r++) for (let k = 0; k + 1 < NB; k++) { const a = B[r - 1][k], b = B[r - 1][k + 1], d = B[r][k], f = B[r][k + 1], g = LC.get(a.p[0], a.p[2]); g.triN(a.p, b.p, f.p, a.n, b.n, f.n, a.c, b.c, f.c, a.u, b.u, f.u); g.triN(a.p, f.p, d.p, a.n, f.n, d.n, a.c, f.c, d.c, a.u, f.u, d.u); }
-        const n = nrm([0, 1, 0]), ST = low ? 0.7 : 0.45;
-        for (const [d0, wf, z0] of low ? [[-0.1, 0.3, 0], [0.35, 0.16, 9]] : [[-0.12, 0.26, 0], [0.38, 0.14, 9], [-0.5, 0.12, 21]]) { let pre = null; for (let o = 4.35; o < END; o += ST) { const f = pada(o + 0.12 * d0), sv = zn(o / 1.7 + z0, 137), je = o < 8 || d0 < 0.3 && d0 > -0.3 || sv > 0.36; if (!je) { pre = null; continue; }
-          const m = w * (d0 + 0.55 * (zn(o / 1.5 + z0, 131) - 0.5)), hw = w * wf * (0.45 + 0.9 * zn(o / 0.8 + z0, 133)) * lerp(1.25, 0.75, f), a = at(o, m - hw), b = at(o, m + hw), y = Math.max(a[1], b[1], at(o, 0)[1]) + stop(o) + 0.1; a[1] = b[1] = o < 4.9 ? a[1] : y;
-          const bel = clamp(f * (0.6 + 0.9 * zn(o * 2.3 + z0, 139)) + 0.18 - (o < 8 ? 0.5 : 0), 0, 1), k = mix3([0.3, 0.36, 0.38], [1.5, 1.65, 1.75], bel), cur = { a, b, k, m: vs(a, 0.5, b, 0.5), e: mix3(k, [0.42, 0.42, 0.38], 0.72) }; cur.m[1] += 0.03;
-          if (pre) { const g = LC.get(a[0], a[2]), v0 = 0.15 + 0.5 * (o * 0.37 % 1), q = [luv('gol', 0.15, v0), luv('gol', 0.6, v0), luv('gol', 0.6, v0 + 0.2), luv('gol', 0.15, v0 + 0.2)]; for (const s of ['a', 'b']) { g.triN(pre[s], pre.m, cur.m, n, n, n, pre.e, pre.k, k, q[0], q[1], q[2]); g.triN(pre[s], cur.m, cur[s], n, n, n, pre.e, k, cur.e, q[0], q[2], q[3]); } }
-          pre = cur; } }
-        for (let k = 0, m = (e ? 30 : 62) * (low ? 0.6 : 1); k < m; k++) { const o = lerp(bl + 0.6, e ? 17 : 38, Math.pow(R(), 1.25)), side = R() < 0.6 ? (R() < 0.5 ? -1 : 1) * w * (0.95 + R() * 0.6) : (R() - 0.5) * w * 1.3, r = (0.14 + 0.5 * Math.pow(R(), 1.8)) * (o > 7.5 ? 1.2 : 0.7), t = 0.55 + R() * 0.55, P = at(o, side); P[1] += stop(o); kamen(P, r, R() < 0.3 ? [0.34 * t, 0.5 * t, 0.28 * t] : [0.5 * t, 0.53 * t, 0.55 * t]); } } }
+  /* The beds of the two streams, beside the road (1. 1. 2027): boulders, cobbles and moss with a dark thread of water between them, white where it falls. All in one picture seen from above, 5 m across and 10 m along, closed along the stream;
+     its last fifth is bare mottled rock for the boulders that stand on it. The light in the picture comes from upstream and from +u (so the streams lay it with +u to the sun's side). Drawn here; the streams' width and look: an assumption. */
+  const slapP = (v) => { const t = v * 13, j = Math.floor(t), b = t - j, h = (q) => { q = (q % 13 + 13) % 13; return (rpHash(176, q + 306) + rpHash(213, q + 306)) / 2; }; return sstep(0.52, 0.7, lerp(h(j), h(j + 1), b * b * (3 - 2 * b))); };   // (where the water falls, 0..1, along the picture)
+  function potokSlika(low) {
+    const W = low ? 128 : 256, H = W * 2, PX = W / 5, LV = 10, R = rng(50721), N = W * H, V = new Float32Array(N), K = new Float32Array(N), B = new Float32Array(N), D = new Uint8Array(N * 4), BED = Math.round(W * 0.8);
+    const s2 = (x, v, f, k) => { const i = Math.floor(x), a = x - i, t = v * f, j = Math.floor(t), b = t - j, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b), h = (p, q) => rpHash(p * 37 + k, q % f + k * 3); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), w); };   // (value noise, closed along the stream)
+    const nit = (v) => 0.55 * Math.sin(TAU * (v * 2 + 0.1)) + 0.9 * (s2(0.5, v, 5, 91) - 0.5), sir = (v) => 0.4 + 0.34 * s2(7.5, v, 9, 92), rob = (o, v) => 1.72 + 0.5 * (s2(o > 0 ? 3.5 : 8.5, v, 17, 103) - 0.5) + 0.3 * (s2(o > 0 ? 3.5 : 8.5, v, 47, 104) - 0.5);   // (the thread of water: m from the bed's middle, half its width, the bed's edge)
+    // the bed's shape: higher away from the thread, stones from big to small, none on another
+    const M = []; for (let j = 0; j < 3400 && M.length < 420; j++) { const f = j / 3400, r = lerp(0.5, 0.05, Math.pow(f, 0.35)) * (0.75 + 0.5 * R()), x = (R() - 0.5) * 3.9, y = R() * LV; let ok = Math.abs(x) + r < 2.02 && (r < 0.17 || Math.abs(x - nit(y / LV)) > r * 0.5 + 0.24 * R()); for (const q of M) { let dy = Math.abs(q.y - y); dy = Math.min(dy, LV - dy); if (Math.hypot(q.x - x, dy) < (q.r + r) * 0.9) { ok = false; break; } } if (ok) M.push({ x, y, r, p: R() * TAU, t: R(), h: 0.55 + 0.5 * R(), e: 0.75 + 0.3 * R(), a: R() * TAU }); }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = y / H, o = (x + 0.5) / PX - 2, k = y * W + x, d = Math.abs(o - nit(v)); V[k] = 0.34 * sstep(0.3, 1.5, d) + 0.05 * (s2(o * 9, v, 90, 93) - 0.5) + 0.07 * (s2(o * 3, v, 30, 94) - 0.5); K[k] = -1; }
+    M.forEach((q, n) => { const cx = (q.x + 2) * PX, cy = q.y * PX, l = q.r * 1.35 * PX, ca = Math.cos(q.a), sa = Math.sin(q.a), v0 = 0.34 * sstep(0.3, 1.5, Math.abs(q.x - nit(q.y / LV)));
+      for (let y = Math.floor(cy - l); y <= cy + l; y++) for (let x = Math.max(0, Math.floor(cx - l)); x <= Math.min(BED - 1, cx + l); x++) { const a = (x + 0.5 - cx) / PX / q.r, b = (y + 0.5 - cy) / PX / q.r, u = a * ca + b * sa, w = (b * ca - a * sa) / q.e, g = Math.atan2(w, u), s = Math.hypot(u, w) * (1 + 0.1 * Math.sin(g * 3 + q.p) + 0.06 * Math.sin(g * 5 + q.p * 2)), k = ((y % H) + H) % H * W + x;
+        if (s < 1) { const h = v0 - 0.06 + q.r * q.h * Math.pow(1 - s * s, 0.42) * (1 + 0.14 * (s2(x / PX * 6 + n, ((y % H) + H) % H / H, 60, 95) - 0.5)); if (h > V[k]) { V[k] = h; K[k] = n; } } } });
+    // (how deep a place lies between its neighbours: the gaps between the stones are dark)
+    const box = (A, r) => { const T1 = new Float32Array(N), T2 = new Float32Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let q = -r; q <= r; q++) { const e = x + q; if (e < 0 || e >= BED) continue; s += A[y * W + e]; n++; } T1[y * W + x] = n ? s / n : 0; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let q = -r; q <= r; q++) s += T1[((y + q) % H + H) % H * W + x]; T2[y * W + x] = s / (2 * r + 1); } return T2; };
+    const G = box(V, Math.max(2, Math.round(0.14 * PX))), VODA = 0.1;
+    const SK = [[0.33, 0.315, 0.28], [0.28, 0.265, 0.235], [0.37, 0.33, 0.27], [0.255, 0.255, 0.235]], MAH = [0.17, 0.215, 0.075];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = y / H, k = y * W + x, i = k * 4; let c, a = 1;
+      if (x < BED) { const o = (x + 0.5) / PX - 2, s = nit(v), d = Math.abs(o - s), n = K[k], h = V[k], gx = (V[y * W + Math.min(BED - 1, x + 1)] - V[y * W + Math.max(0, x - 1)]) * PX / 2, gy = (V[(y + 1) % H * W + x] - V[(y + H - 1) % H * W + x]) * PX / 2, l = 1 / Math.hypot(gx, gy, 1);
+        const luc = clamp((0.72 - 0.42 * gx - 0.42 * gy) * l, 0.12, 1.25), jama = clamp(1 - 4.2 * (G[k] - h), 0.3, 1.15), z = s2(o * 17, v, 170, 96), z2 = s2(o * 6, v, 60, 97);
+        const mok = 1 - sstep(0.45, 1.15, d + 0.5 * (z2 - 0.5)), q = n >= 0 ? M[n] : null;
+        c = q ? mix3(mul3(SK[Math.floor(q.t * 4)], 0.8 + 0.45 * (q.t * 7 % 1)), MAH, sstep(0.45, 0.75, z2 * 0.6 + 0.45 * s2(q.x + 9, q.y / LV, 23, 98) + 0.12 * (luc - 0.7)) * sstep(0.35, 1, d) * 0.85) : mix3([0.15, 0.13, 0.1], [0.25, 0.225, 0.185], z * z);
+        c = mul3(c, (0.35 + 0.85 * luc) * jama * (0.84 + 0.32 * z) * lerp(1, 0.66, mok));
+        const g = VODA + 0.05 * (s2(o * 2, v, 19, 99) - 0.5) - h, pas = d / sir(v);
+        if (g > 0 && pas < 1.9) { const f = s2(o * 5 + 3, v, 24, 100) * 0.55 + s2(o * 14, v, 46, 101) * 0.45, slap = slapP(v + 0.012 * Math.sin(o * 4)), t = sstep(0, 0.09, g);
+          c = mix3(mul3(c, 0.62), [0.08, 0.088, 0.07], t * 0.8); c = mix3(c, [0.34, 0.37, 0.365], 0.7 * sstep(0.5, 0.74, f) * t); c = mix3(c, [0.66, 0.69, 0.66], clamp(slap * sstep(0.3, 0.58, f) + 0.5 * (1 - sstep(0.012, 0.05, g)) * sstep(0.5, 0.72, z2), 0, 0.94) * (1 - sstep(0.8, 1.5, pas))); }
+        a = q ? (Math.abs(q.x) < rob(q.x, q.y / LV) + 0.1 && Math.abs(o) < 1.97 ? 1 : 0) : Math.abs(o) < rob(o, v) ? 1 : 0; }
+      else { const o = x / PX, z = s2(o * 9, v, 90, 105), z2 = s2(o * 2.6, v, 26, 106), z3 = s2(o * 22, v, 220, 107); c = mul3(mix3(mix3([0.31, 0.3, 0.27], [0.4, 0.38, 0.33], z2), [0.21, 0.255, 0.1], sstep(0.55, 0.72, z * 0.55 + z2 * 0.45) * 0.75), (0.72 + 0.4 * z3) * (0.85 + 0.3 * z)); }
+      for (let e = 0; e < 3; e++) D[i + e] = clamp(Math.round(c[e] * 255), 0, 255); D[i + 3] = a * 255; }
+    return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
   }
+  function potoki(LC, ctx) {
+    const { root, out } = ctx, R = rng(50911), Z = rng(50731), st = World.ext.tapini.stats, low = API.LOD.tier === 0, M = []; st.streams = 0; st.streamStones = 0;
+    const map = potokSlika(low), mat = API.ownRnd(() => { const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5 }); m.userData.wet = true; m.onBeforeCompile = (sh) => { sh.fragmentShader = vzorec(senca5(sh.fragmentShader), 0.19); };
+      return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'potok' + (low ? 1 : 0) }); });
+    for (const [c, w] of POTOKI) { const i0 = osP(c), s0 = i0 * T.ds, q0 = crAt(s0), k = w / 1.05, zr = 58 * q0.nx > 64 * q0.nz ? 1 : -1, P = [], Q = [], C = [], UV = [], I = []; st.streams++;
+      const tocka = (p, n, b, u, v) => { P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); C.push(b[0], b[1], b[2]); UV.push(u, v); return P.length / 3 - 1; };
+      const tri = (a, b, d) => { const A = a * 3, B = b * 3, D = d * 3, y = (P[B + 2] - P[A + 2]) * (P[D] - P[A]) - (P[B] - P[A]) * (P[D + 2] - P[A + 2]); I.push(a, y < 0 ? d : b, y < 0 ? b : d); };
+      // a water-worn boulder: p its middle on the bed, r its half width, h its height; rings from the foot to the flat top, the rock unfolded round the top
+      const balvan = (p, r, h, b) => { const n = low ? 5 : 7, a0 = R() * TAU, p2 = R() * TAU, el = 0.72 + R() * 0.28, ca = Math.cos(p2), sa = Math.sin(p2), m = 0.455 / Math.max(0.455, 1.5 * r), v0 = R(), G = [];
+        for (const [f, y, l, ny, t] of low ? [[0.95, -0.3, 1.4, 0.15, 0.4], [0.86, 0.66, 0.75, 0.85, 1]] : [[0.9, -0.35, 1.5, 0.1, 0.34], [1, 0.42, 1, 0.5, 0.82], [0.64, 0.87, 0.55, 1.4, 1.05]]) for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, q = r * f * (1 + 0.15 * Math.sin(2 * a + p2) + 0.1 * Math.sin(3 * a + a0) + 0.1 * (R() - 0.5)), x = Math.cos(a) * q, z = Math.sin(a) * q * el;
+          G.push(tocka([p[0] + x * ca - z * sa, p[1] + h * (y + (y > 0 ? 0.12 * (R() - 0.5) : 0)), p[2] + x * sa + z * ca], nrm([Math.cos(a + p2), ny, Math.sin(a + p2)]), mul3(b, t), 0.9 + Math.cos(a) * l * r * m * 0.2, v0 + Math.sin(a) * l * r * m * 0.1)); }
+        const o = tocka([p[0], p[1] + h, p[2]], GOR, mul3(b, 1.1), 0.9, v0), V = G.length / n; for (let j = 0; j < n; j++) { const e = (j + 1) % n; for (let g = 0; g + 1 < V; g++) { const A = G[g * n + j], B = G[g * n + e], D = G[g * n + n + j], E = G[g * n + n + e]; tri2(A, B, E); tri2(A, E, D); } tri2(G[(V - 1) * n + j], G[(V - 1) * n + e], o); } st.streamStones++; };
+      const tri2 = (a, b, d) => { I.push(a, d, b); };   // (the rings run with the clock seen from below)
+      for (const e of [0, 1]) { const sd = e ? 1 : -1, last = pasO[e][i0 * PK + PK - 1] - 0.5, END = e ? 24 : 46, bl = (e ? T.br : T.bl)[i0], v0 = c * 0.37 + e * 0.55, ST = low ? 1 : 0.6, F = low ? [-2, -1.3, 0, 1.3, 2] : [-2, -1.45, -0.75, 0, 0.75, 1.45, 2], NB = F.length;
+        const at = (o, d) => { const q = crAt(s0 + vij(c, o * sd) + d), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; return [x, o < 4.9 ? T.hy[i0] - 0.02 : o < last ? pasAt(e, i0 + (vij(c, o * sd) + d) / T.ds, o) + 0.06 : tla(x, z) + 0.1, z]; };
+        // the picture runs along the slope, not along the map: on steep ground its stones would be drawn out
+        const DL = [0]; for (let o = 4.5; o < END + 2 * ST; o += ST) DL.push(DL[DL.length - 1] + Math.hypot(ST, at(o + ST, 0)[1] - at(o, 0)[1]));
+        const vv = (o) => { const a = clamp((o - 4.5) / ST, 0, DL.length - 1.001), i = Math.floor(a); return v0 - sd * (4.5 + lerp(DL[i], DL[i + 1], a - i)) / (10 * k); };
+        // the bed in steps: level where the picture shows still water, steep where it shows a fall; never more than 0.4 m above the ground
+        const B = [], RAV = []; let h = T.hy[i0], g0 = h;
+        for (let o = 4.5; o < END; o += ST) { const g = Math.max(at(o, -0.4 * w)[1], at(o, 0.4 * w)[1]); h = clamp(h + (g - g0) * lerp(0.25, 2.6, slapP(vv(o))), g + 0.03, g + 0.05 + 0.35 * sstep(6.5, 9, o)); g0 = g; RAV.push([o, h]); const L = [];
+          for (let j = 0; j < NB; j++) { const f = F[j], r = Math.abs(f), p = at(o, f * k), y = p[1]; p[1] = r > 1.9 ? y - 0.22 : Math.max(y + 0.03, h + 0.1 * sstep(0.5, 1.4, r) + 0.07 * (R() - 0.5)); if (r > 1.2 && r < 1.9) p[1] = Math.min(p[1], y + 0.16); L.push(p); } B.push(L); }
+        const nivo = (o) => { const a = clamp((o - 4.5) / ST, 0, RAV.length - 1.001), i = Math.floor(a); return lerp(RAV[i][1], RAV[i + 1][1], a - i); }, G = [];
+        B.forEach((L, r) => L.forEach((p, j) => { const n = nrm(kri(vs(L[Math.min(NB - 1, j + 1)], 1, L[Math.max(0, j - 1)], -1), vs(B[Math.min(B.length - 1, r + 1)][j], 1, B[Math.max(0, r - 1)][j], -1))), o = RAV[r][0], t = (0.84 + 0.34 * zn(o / 2.1 + j * 7, 143)) * (Math.abs(F[j]) > 1.9 ? 0.6 : 1); G.push(tocka(p, nrm(vs(n[1] < 0 ? mul3(n, -1) : n, 1, GOR, 0.6)), [t, t, t], (2 + zr * F[j]) / 5, vv(o))); }));
+        for (let r = 1; r < B.length; r++) for (let j = 0; j + 1 < NB; j++) { const a = G[(r - 1) * NB + j], b = G[(r - 1) * NB + j + 1], d = G[r * NB + j], f = G[r * NB + j + 1]; tri(a, b, f); tri(a, f, d); }
+        // boulders: most along the sides, where high water leaves them, some in the bed; small by the road
+        for (let j = 0, m = (e ? 30 : 58) * (low ? 0.55 : 1); j < m; j++) { const o = lerp(bl + 0.6, e ? 18 : 38, Math.pow(R(), 1.2)), rob = R() < 0.68, d = rob ? (R() < 0.5 ? -1 : 1) * w * (1.05 + R() * 0.85) : (R() - 0.5) * w * 1.7, r = (0.16 + 0.44 * Math.pow(R(), 1.7)) * (o > 7.5 ? 1.25 : 0.7) * (rob ? 1 : 0.8), p = at(o, d), t = (0.72 + R() * 0.42) * (rob ? 1 : 0.8), mah = R() < 0.45 ? [0.8, 0.94, 0.66] : [1, 0.98, 0.94];
+          p[1] = Math.max(p[1], Math.abs(d) < 1.5 * k ? nivo(o) : -1e9); balvan(p, r, r * (0.7 + R() * 0.45), mul3(mah, t)); }
+        // ferns and shrubs that lean over the water from both sides
+        for (let o = bl + 1; o < (e ? 20 : 34); o += (low ? 1.3 : 0.7) * (0.6 + 0.8 * Z())) for (const z of [-1, 1]) { const d = z * w * (1.6 + 0.6 * Z()), p = at(o, d), q = crAt(s0 + d), f = nrm([-z * q.nz, 0, z * q.nx]), a = at(o, d - 0.5), b = at(o, d + 0.5), g = at(o + 0.5, d), n0 = nrm(kri(vs(b, 1, a, -1), vs(g, 1, at(o - 0.5, d), -1))), n = n0[1] < 0 ? mul3(n0, -1) : n0, t = 0.9 + 0.4 * Z(), s = Z(), l = 0.5 + 0.5 * Z(); if (s < 0.16) continue; p[1] -= 0.1;
+          if (s < 0.7) { praprot(LC.get(p[0], p[2]), Z, p, l, obrni(f, Z() - 0.5), n, [t * 0.98, t, t * 0.88]); st.ferns++; } else { grmic(LC.get(p[0], p[2]), Z, p, l * 1.25, obrni(f, Z() - 0.5), n, [t * 0.9, t * 0.96, t * 0.86]); st.shrubs++; } } }
+      API.ownRnd(() => { const g = new THREE.BufferGeometry(), da = (n, v) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, 3)); da('position', P); da('normal', Q); da('color', C); g.attributes.color.noSeason = true; g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat); m.name = 'tapini-potok'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); M.push(m); }); }
+    skrij(out, M, low ? 90 : 140);
+  }
+
   /* The rock of the cut (28. 12. 2026): the Kagi metamorphics, thin-bedded slate, phyllite and schist (docs/proge/tapini.md). Thin beds one on another, all tilted the same way, stand out of the clay where the cut is
      highest; dark grey, moss on some (as the Odločitve card "skale" 1). Where and how big they are, and which way they dip: an assumption. */
   function skrilavec(LC) {
@@ -930,7 +973,7 @@
     const PROD = [0.36, 0.34, 0.3], TOK = [0.15, 0.135, 0.11], PENA = [0.4, 0.39, 0.36]; for (const [c, w] of POTOKI) { const s0 = osP(c) * T.ds; flat(false, s0, 0, 3.4 * w, 4.9, [[0.42, ROB, 0.9], [0.72, BLATO, 0.7], [1.08, BLATO, 0]], 0.036, 0.1);
       for (const [d, o, hl, hw, sk] of [[2.1, 2, 0.9, 2.6, 0.3], [-1.9, -1.8, 0.7, 2.2, -0.2], [1.6, -2.6, 0.5, 1.3, 0.1], [-1.3, 2.9, 0.6, 1.5, 0.25]]) flat(false, s0 + d * w, o, hl * w, hw, [[0.4, PROD, 0.85], [1, PROD, 0]], 0.0365, sk);
       for (const [d, o, hl, hw, sk] of [[0, 0, 0.8, 5.6, 0.1], [1.15, 1.6, 0.42, 3.4, 0.22], [-0.95, -1.2, 0.36, 4.5, -0.12], [0.5, 3.4, 0.7, 2.6, 0.3]]) flat(true, s0 + d * w, o, hl * w, hw, [[0.4, TOK, 0.85], [0.7, TOK, 0.6], [1.1, TOK, 0]], 0.039, sk);
-      for (let k = 0; k < 9; k++) flat(true, s0 + (RP() - 0.5) * 1.5 * w, -4.2 + k + RP() * 0.6, 0.045 + RP() * 0.05, 0.5 + RP() * 0.7, [[0.5, PENA, 0.7], [1, PENA, 0]], 0.0395, (RP() - 0.5) * 0.3); }   // (and the light ripples on it)
+      for (let k = 0; k < 9; k++) flat(true, s0 + (RP() - 0.5) * 1.5 * w, -4.2 + k + RP() * 0.6, 0.1 + RP() * 0.1, 0.3 + RP() * 0.5, [[0.25, PENA, 0.32], [1, PENA, 0]], 0.0395, (RP() - 0.5) * 0.5); }   // (and the sky in its ripples)
     // drawn on the road like js/world.js' ragged gravel edge; the first number of the uv says what it is: under 1 the texture, 2 mud and 3 water (flat colours). The water
     // is muddy brown when looked down into and has the sky's light at a low angle (the fog's colour is the horizon's: by day, at dusk and in the rain)
     const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); mat.userData.wet = true;   // (darker in the rain with the road: Render)
