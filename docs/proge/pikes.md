@@ -774,17 +774,19 @@ Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zel
 
 | Mesto | Prej | Zdaj |
 |---|---|---|
-| 500 m, gozd | 1,26/0,94/0,62 | 1,06/1,06/0,55 |
-| 1500 m, gozd | 1,17/0,97/0,69 | 1,01/1,07/0,62 |
-| 2600 m, gozdna meja | 1,11/1,00/0,71 | 0,98/1,08/0,65 |
-| 3100 m, prve trate | 1,10/0,98/0,80 | 1,02/1,04/0,74 |
-| 3700 m, tundra | 1,11/0,97/0,89 | 1,03/1,02/0,80 |
-| 4500 m, tundra | 1,12/0,98/0,78 | 1,06/1,02/0,73 |
-| 5300 m, tundra pod skalnim poljem | 1,11/0,98/0,83 | 1,04/1,02/0,78 |
+| 500 m, gozd | 1,26/0,94/0,62 | 1,09/1,05/0,51 |
+| 1500 m, gozd | 1,17/0,97/0,69 | 1,04/1,06/0,59 |
+| 2600 m, gozdna meja | 1,11/1,00/0,71 | 0,99/1,08/0,64 |
+| 3100 m, prve trate | 1,10/0,98/0,80 | 1,03/1,04/0,71 |
+| 3700 m, tundra | 1,11/0,97/0,89 | 1,04/1,02/0,79 |
+| 4500 m, tundra | 1,12/0,98/0,78 | 1,07/1,02/0,71 |
+| 5300 m, tundra pod skalnim poljem | 1,11/0,98/0,83 | 1,05/1,02/0,77 |
 
 - V gozdu je trava hladnejše zelena, v tundri bolj rumenkasta. Vmes ostanejo krpe peska in kamenčkov; strme brežine so zelene samo na robovih.
 - Proti skalnemu polju pod vrhom (od okoli 5000 m) zelena pojema; vrh ostane rožnat granit, sneg in asfalt sta enaka.
 - Šopi trave, grmi, blazine in polje drobnih rastlin dobijo enak zelen odtenek.
+- Trava ima svojo sliko: bilke v šopih, gledane od zgoraj (`pkTrava`, četrti kanal slike kamenčkov `pkRub`, brez dodatnega branja slik). V prvi poskusni različici je ton jemala s slike kamenčkov in je bila videti kot zeleni prodniki. Kamni, ki štrlijo iz trave, ostanejo rožnat granit.
+- Ob taleči se snežni krpi ostanejo tla rjava, na zelo svetlih usekih na soncu je trava nekoliko temnejša.
 
 **Kaj je kje.** `js/world-pikes.js`: zadnja plast senčnika tal (`pkZel`, ključ `pkGround19`), odtenki rastja v `plMat` (`pkListje7`) in v polju drobnih rastlin (`pkVegL7`). Jakost je ena številka, `PK_ZEL`: 0 je stanje prej, 1 zdaj, 1,3 še gostejša trava. Barve oglišč so nespremenjene, zato ostanejo `def.hills` in ovire enaki. Na makadamski progi je jakost 0.
 
