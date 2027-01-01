@@ -301,6 +301,9 @@
     for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < e ? Math.min(e, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
     return L;
   }
+  function okolica(r) {   // the road samples round a square of 12 m, found once for all that stands on it
+    const K = new Map(); return (x, z) => { const i = Math.floor(x / 12), j = Math.floor(z / 12), k = i * 65536 + j; let L = K.get(k); if (!L) K.set(k, L = blizu(i * 12 + 6, j * 12 + 6, r)); return L; };
+  }
   // the same height as caGround(), straight from its grid of heights where they are known already
   function tla() {
     const G = API.VR.G, h = G.h, C = API.VRC, n = G.nx, mx = G.nx - 2, mz = G.nz - 2, cg = API.caGround;
@@ -335,31 +338,32 @@
     o.root.traverse((q) => { const M = q.isMesh && !q.isInstancedMesh && q.material; if (M && M.map && M.map === wt) { M.map = W; M.needsUpdate = true; nw++; } }); G.walls = nw; return G;
   }
 
-  /* ---- the grass that stands up: tufts of blades beside the road, two crossed cards each with a picture of blades drawn here, in the ground's own colours and
-     patches (tint()), short on the verge and taller farther out. One instanced mesh to CH metres of road, drawn within TUFT.far of the camera only (it sinks into the
-     ground before that), so there are two to four draw calls; none on asphalt, side roads, paths, forecourts, bare ground and rock ---- */
-  const TUFT = { ch: 80, far: 135, per: 0.088, reach: 15,   // stretch (m), sight (m), clumps per m2, how far off the asphalt (m)
+  /* ---- the grass that stands up: clumps of blades and leaves on the meadow beside the road, each one card with a picture painted here as the game's camera sees it, from
+     above and behind, in the ground's own colours and patches (tint()), short by the asphalt and taller farther out. One instanced mesh to CH metres of road, drawn within
+     TUFT.far of the camera only (it sinks into the ground before that), so there are two to four draw calls; none on asphalt, side roads, paths, forecourts, bare ground and rock ---- */
+  const TUFT = { ch: 80, far: 135, per: 0.5, reach: 23,   // stretch (m), sight (m), clumps per m2 at the asphalt, how far off it there are none any more (m)
     redko: [[840, 1060, 0.25], [1185, 1430, 0.4], [4170, 4880, 0.25]] };   // where the picture is the dearest to draw (from, to in metres from the start line): this share of the clumps stands there (docs/proge/gudauri.md, K1155)
-  function bladePic(low) {   // four pictures side by side: short grass, broad-leaved herbs, seeding grass, herbs in flower; light tips, dark feet
-    const S = low ? 64 : 128, H = S / 2, c = document.createElement('canvas'), R = API.rng(7433), k = S / 128; c.width = S * 4; c.height = H; const x = c.getContext('2d'); x.lineCap = 'round';
-    const rgb = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(255 * Math.max(0, Math.min(1, v)))).join(',') + ')';
-    [[70, 0.42, 0.5, 2.6, 0], [46, 0.34, 0.5, 3.2, 1], [64, 0.5, 0.5, 2.1, 2], [44, 0.36, 0.45, 3, 3]].forEach(([n, lo, hi, wd, kind], q) => {
-      const cx = (q + 0.5) * S, lim = (v) => Math.max(q * S + 2 * k, Math.min((q + 1) * S - 2 * k, v));
-      for (let j = 0; j < n; j++) {
-        const t = j / n, u0 = (R() - 0.5) * 0.8, l = H * (lo + hi * R()) * (1 - 1.1 * u0 * u0), bx = cx + u0 * S, lean = (u0 * 0.55 + (R() - 0.5) * 0.35) * l, v = 0.56 + 0.34 * t + 0.14 * (R() - 0.5), w = (wd + 1.6 * R()) * k;
-        for (let i = 0; i < 6; i++) {
-          const e = i / 6, f = (i + 1) / 6, X = (z) => lim(bx + lean * z * z), Y = (z) => H - l * (1.08 * z - 0.08 * z * z), sh = v * (0.6 + 0.4 * e);
-          x.strokeStyle = kind === 2 && e > 0.6 ? rgb(sh * 1.13, sh * 1.07, sh * 0.92) : rgb(sh * (0.98 + 0.1 * e), sh, sh * 0.9); x.lineWidth = Math.max(0.9 * k, w * (1 - 0.65 * e)); x.beginPath(); x.moveTo(X(e), Y(e)); x.lineTo(X(f), Y(f)); x.stroke();
-          if (kind & 1 && i > 0) { x.fillStyle = rgb(sh * 0.9, sh * 1.04, sh * 0.8); x.beginPath(); x.ellipse(lim(X(e) + (R() - 0.5) * 9 * k), Y(e), (4.6 - 2.4 * e) * k, 2.1 * k, (R() - 0.5) * 1.6, 0, 6.3); x.fill(); }
-        }
-        if (kind === 3 && t > 0.6) { x.fillStyle = R() < 0.62 ? rgb(0.78, 0.5, 0.86) : rgb(1, 0.86, 0.34); x.beginPath(); x.arc(lim(bx + lean), H - l, 2.2 * k, 0, 6.3); x.fill(); }
+  function bladePic(low) {   // four kinds of clump, each drawn twice, as the game's camera sees them, from above and behind: short fine grass, broad-leaved herbs, seeding grass, dock in seed (above) or herbs in flower (below); red: light, green: how dry (straw, seed heads), blue: flowers
+    const S = low ? 64 : 128, k = S / 128, c = document.createElement('canvas'), R = API.rng(7433); c.width = S * 4; c.height = S * 2; const x = c.getContext('2d'), E = (lo, hi) => lo + (hi - lo) * R(); x.lineCap = 'round';
+    const ton = (v, s, b) => 'rgb(' + [v, s || 0, b || 0].map(q => Math.round(255 * Math.max(0, Math.min(1, q)))).join(',') + ')';
+    for (let row = 0; row < 2; row++) for (let kind = 0; kind < 4; kind++) {
+      x.save(); x.translate(kind * S, row * S); x.scale(k, k); x.beginPath(); x.rect(3, 3, 122, 122); x.clip();
+      const foot = (j, n, rx) => { const t = j / n, a = R() * 6.283, r = Math.sqrt(R()) * rx; return [64 + Math.cos(a) * r, 76 + 34 * t + 3 * (R() - 0.5), t]; };   // (from the back of the clump to its front)
+      const blade = (bx, by, len, lean, w, v, s0, s1) => { const n = 5, P = (e) => [bx + lean * len * e * e, by - len * (e - 0.28 * Math.abs(lean) * e * e)]; for (let i = 0; i < n; i++) { const e = i / n, f = (i + 1) / n, p = P(e), q = P(f); x.strokeStyle = ton(v * (0.34 + 0.66 * f), s0 + (s1 - s0) * f); x.lineWidth = w * (1 - 0.62 * e); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); } return P(1); };
+      const leaf = (px, py, a, l, w, v) => { x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = ton(v * 0.36); x.beginPath(); x.ellipse(l * 0.5, 1.6, l * 0.56, w * 0.62, 0, 0, 6.3); x.fill(); x.fillStyle = ton(v); x.beginPath(); x.ellipse(l * 0.52, 0, l * 0.5, w * 0.5, 0, 0, 6.3); x.fill(); x.strokeStyle = ton(v * 1.25); x.lineWidth = 1.1; x.beginPath(); x.moveTo(l * 0.08, 0); x.lineTo(l * 0.95, 0); x.stroke(); x.restore(); };
+      if (kind === 0 || kind === 2) for (let j = 0, n = kind ? 84 : 120; j < n; j++) { const [bx, by, t] = foot(j, n, 46), u = (bx - 64) / 46, d = R(); blade(bx, by, E(20, kind ? 36 : 40) * (1 - 0.35 * u * u), u * 0.7 + E(-0.55, 0.55), E(2, 3.6), 0.5 + 0.38 * t + E(-0.16, 0.16), 0.1 * d, d > 0.8 ? 0.85 : 0.25 * d); }
+      else for (const [cx, cy, q] of kind === 1 ? [[38, 74, 1], [90, 70, 0.9], [66, 92, 1.1]] : [[52, 82, 1], [80, 90, 0.9]]) for (let j = 0, n = 26; j < n; j++) { const t = j / n, a = R() * 6.283, r = (1 - 0.8 * t) * E(6, 19) * q; leaf(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6 - 9 * t, a + E(-0.5, 0.5), E(10, 18) * q, E(5, 8.5) * q, 0.42 + 0.42 * t + E(-0.14, 0.14)); }
+      if (kind === 2) for (let j = 0; j < 30; j++) { const [bx, by, t] = foot(j, 30, 40), l = E(44, 66), ln = (bx - 64) / 110 + E(-0.3, 0.3), q = blade(bx, by, l, ln, 1.7, 0.72 + 0.2 * t, 0.5, 1); x.save(); x.translate(q[0], q[1]); x.rotate(ln * 1.1); x.fillStyle = ton(E(0.72, 1), 1); x.beginPath(); x.ellipse(0, 2, 2.1, E(6, 9), 0, 0, 6.3); x.fill(); x.restore(); }
+      if (kind === 3) for (let j = 0, n = row ? 20 : 11; j < n; j++) {
+        const [bx, by, t] = foot(j, n, 34), l = E(36, 64), ln = (bx - 64) / 120 + E(-0.18, 0.18), q = blade(bx, by, l, ln, 2, 0.6, 0.2, row ? 0.2 : 0.7);
+        if (row) { x.fillStyle = ton(E(0.8, 1), 0, 1); for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(q[0] + E(-5, 5), q[1] + E(-3, 4), 2.6, 1.9, 0, 0, 6.3); x.fill(); } }
+        else for (let i = 0; i < 9; i++) { x.fillStyle = ton(E(0.3, 0.52), 1); x.beginPath(); x.ellipse(q[0] - ln * i * 2.6 + E(-2, 2), q[1] + i * 2.9, 2.9, 2.2, 0, 0, 6.3); x.fill(); }
       }
-    });
-    const im = x.getImageData(0, 0, c.width, H), d = im.data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 40) { d[q] = 112; d[q + 1] = 114; d[q + 2] = 98; } x.putImageData(im, 0, 0);   // (no black fringe where nothing is drawn)
-    return new THREE.CanvasTexture(c);
+      x.restore();
+    }
+    const d = x.getImageData(0, 0, c.width, c.height).data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 8) { d[q] = 120; d[q + 1] = 30; d[q + 2] = 0; }   // (handed over as numbers: a canvas forgets the colour of what is transparent, and every blade would get a black rim)
+    const t = new THREE.DataTexture(new Uint8Array(d.buffer), c.width, c.height, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
   }
-  /* ---- the low growth of the treeline: Litvinov's birch as crooked, many-stemmed low trees, the mats of the Caucasian rhododendron and
-     the bushes of young birch and willow (docs/proge/gudauri.md, "Rastje"); crowns of soft round lumps, darker inside and below ---- */
   const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.21, 0.28, 0.15], grm: [0.25, 0.34, 0.16] };
   function brezNotranjih(geo, lumps) {   // the lumps of a crown stand one in another: the faces that lie whole inside another lump can never be seen, and are not drawn
     const A = geo.attributes, ix = geo.index, at = (k) => { const v = ix ? ix.getX(k) : k; return [A.position.getX(v), A.position.getY(v), A.position.getZ(v)]; }, nT = (ix ? ix.count : A.position.count) / 3, tr = Array.from({ length: nT }, (_, t) => [at(t * 3), at(t * 3 + 1), at(t * 3 + 2)]);
@@ -424,70 +428,74 @@
     if (c === 2) return r3 < 0.52 ? [own + 1, 0.55 + 0.6 * r4, 1.9 + 2.8 * r2, t] : r3 < 0.94 ? [own + 2, 0.8 + 1.2 * r4, 1.3 + 1.6 * r2, t] : [own, 1.6 + 1.2 * r4, 2.1 + 1.6 * r2, t];
     return r4 < 0.14 ? [own + 2, 0.5 + 5 * r4, 0.9 + 1.2 * r2, t] : null;
   }
-  function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
+  function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z), and how much of it is grass in seed and how much herbs
     const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
-    return (x, z) => { const m = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37), w = at(x * TLA.wide + 0.11, z * TLA.wide + 0.11), [r, h] = VRSTE(w, m), n = m * 0.55 + w * 0.45; return [0, 1, 2].map(k => lerp(lerp(TLA.trava[k], TLA.seme[k], r), TLA.zel[k], h) * (0.94 + 0.12 * n)); };
+    return (x, z) => { const m = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37), w = at(x * TLA.wide + 0.11, z * TLA.wide + 0.11), [r, h] = VRSTE(w, m), n = m * 0.55 + w * 0.45; return [...[0, 1, 2].map(k => lerp(lerp(TLA.trava[k], TLA.seme[k], r), TLA.zel[k], h) * (0.94 + 0.12 * n)), r, h]; };
   }
   // blades and leaves do not show how soft the edge of a shade on them is: five readings of the shadow map to a pixel (as with the cheaper shadows, js/render.js) instead of seventeen
   const senca5 = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#ifdef SHADOWMAP_TYPE_PCF\n#define GD_PCF\n#undef SHADOWMAP_TYPE_PCF\n#endif\n#include <shadowmap_pars_fragment>\n#ifdef GD_PCF\n#define SHADOWMAP_TYPE_PCF\n#endif'); };
-  function tuftMat(map, W, low) {
-    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
+  function tuftMat(map, W, low) {   // a clump is one card: turned to the camera, laid back the more the steeper the camera looks down on it, its foot along the slope it grows on and lit as that slope is
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: low ? 0.35 : 0.12 }), f1 = (v) => v.toFixed(1); m.alphaToCoverage = !low;   // (soft edges from the picture's four samples to a pixel)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = W || { value: 0 };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute float tfU;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.x += tfU;').replace('#include <begin_vertex>', ['#include <begin_vertex>',
-        'vec4 tfO = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); transformed.y *= 1.0 - smoothstep( ' + (TUFT.far - 45).toFixed(1) + ', ' + (TUFT.far - 8).toFixed(1) + ', length( ( viewMatrix * tfO ).xyz ) );',
-        low ? '' : 'float tfP = tfO.x * 0.31 + tfO.z * 0.23; transformed.x += position.y * position.y * 0.1 * sin( uWind * 2.1 + tfP ); transformed.z += position.y * position.y * 0.07 * sin( uWind * 1.63 + tfP * 1.3 );'].join('\n'));
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nattribute vec3 tfU;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv = vec2( ( mod( tfU.x, 4.0 ) + ( tfU.x < 7.5 ? uv.x : 1.0 - uv.x ) ) * 0.25, ( mod( floor( tfU.x * 0.25 ), 2.0 ) + 1.0 - uv.y ) * 0.5 );')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 tfN = vec3( tfU.y, sqrt( max( 0.04, 1.0 - dot( tfU.yz, tfU.yz ) ) ), tfU.z ), tfS = vec3( instanceMatrix[0].x, instanceMatrix[1].y, instanceMatrix[2].z ); objectNormal = tfN * tfS;')
+        .replace('#include <begin_vertex>', ['#include <begin_vertex>',
+          'vec3 tfO = ( modelMatrix * vec4( instanceMatrix[3].xyz, 1.0 ) ).xyz, tfD = - viewMatrix[3].xyz * mat3( viewMatrix ) - tfO; float tfL = max( 0.01, length( tfD.xz ) ), tfA = clamp( atan( tfD.y, tfL ), 0.0, 0.9 ) * 0.8;',
+          'float tfH = tfS.y * ( 1.0 - smoothstep( ' + f1(TUFT.far - 45) + ', ' + f1(TUFT.far - 8) + ', length( tfD ) ) ), tfP = position.y * tfH; vec2 tfB = tfD.xz / tfL, tfF = vec2( tfB.y, - tfB.x ) * position.x * tfS.x + tfB * 0.25 * tfH * sin( tfA );',
+          'transformed = vec3( tfF.x - tfB.x * tfP * sin( tfA ), tfP * cos( tfA ) - dot( tfN.xz, tfF ) / tfN.y, tfF.y - tfB.y * tfP * sin( tfA ) );',
+          low ? '' : 'float tfW = tfO.x * 0.31 + tfO.z * 0.23; transformed.xz += position.y * tfP * vec2( 0.1 * sin( uWind * 2.1 + tfW ), 0.07 * sin( uWind * 1.63 + tfW * 1.3 ) );',
+          'transformed /= tfS;'].join('\n'));
       if (!low) senca5(sh);
-      sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront');
+      // (far off a clump is a few pixels, and the gaps between its blades would eat it up: the alpha grows with how much the picture is shrunk. Its foot melts into the ground)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ['vec4 tfT = texture2D( map, vUv );',
+          low ? '' : 'vec2 tfM = vUv * vec2( 512.0, 256.0 ), tfG = dFdx( tfM ), tfE = dFdy( tfM ); tfT.a *= 1.0 + 0.3 * max( 0.0, 0.5 * log2( max( dot( tfG, tfG ), dot( tfE, tfE ) ) ) );',
+          'diffuseColor *= vec4( vec3( tfT.r ), tfT.a );'].join('\n'))
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.60, 0.56, 0.34 ) * tfT.r, tfT.g ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.62, 0.08 ) * tfT.r, tfT.b );')
+        .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>' + (low ? '' : '\ndiffuseColor.a = clamp( ( diffuseColor.a - 0.35 ) / max( fwidth( diffuseColor.a ), 0.01 ) + 0.5, 0.0, 1.0 ) * smoothstep( 1.0, 0.72, fract( vUv.y * 2.0 ) );'));
     };
     const key = 'gudauriSop' + (low ? 1 : 0); m.customProgramCacheKey = () => key; return m;
   }
-  const NAJ = { i: 0, l: 0 };   // the road sample odRoba() found nearest, and how far to its side the place lies
+  const NAJ = { i: 0, l: 0, v: false, gx: 0, gz: 0 };   // the road sample odRoba() found nearest, and how far to its side the place lies
   function odRoba(L, x, z) {   // how far a place lies past the asphalt's edge (L: the road samples around it), as vrNear() finds the nearest sample
     let m = 1e9, mi = 0, ml = 0; for (const j of L) { const a = x - T.px[j], b = z - T.pz[j], al = Math.abs(a * T.tx[j] + b * T.tz[j]) - T.ds, lat = a * T.nx[j] + b * T.nz[j], d = lat * lat + (al > 0 ? al * al : 0); if (d < m) { m = d; mi = j; ml = lat; } }
     NAJ.i = mi; NAJ.l = ml; return Math.abs(ml) - T.wAt(mi);
   }
-  // the drawn top of the ground at the place odRoba() was just asked about: the verge (vp: its profile at every sample), or the terrain g where that lies higher; as the builder's vergeTop(), which would look for the nearest sample once more
+  // the drawn top of the ground at the place odRoba() was just asked about: the verge (vp: its profile at every sample), or the terrain g where that lies higher; as the builder's vergeTop(), which would look for the nearest sample once more. NAJ.v: it is the verge's, and its slope is (gx, gz)
   function vrh(vp, g, x, z) {
-    const i = NAJ.i, l = NAJ.l, d = Math.abs(l), f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = Math.max(0, Math.min(T.N - 1, i + (f < 0 ? -1 : 1))), u = Math.min(1, Math.abs(f)), A = vp[l > 0 ? 1 : 0][i], B = vp[l > 0 ? 1 : 0][j];
+    const i = NAJ.i, l = NAJ.l, d = Math.abs(l), f = ((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]) / T.ds, j = Math.max(0, Math.min(T.N - 1, i + (f < 0 ? -1 : 1))), u = Math.min(1, Math.abs(f)), A = vp[l > 0 ? 1 : 0][i], B = vp[l > 0 ? 1 : 0][j]; NAJ.v = false;
     for (let k = 1; k < A.length; k++) {
-      const b = lerp(A[k][0], B[k][0], u); if (d > b) continue; const a = lerp(A[k - 1][0], B[k - 1][0], u), e = Math.max(0, Math.min(1, (d - a) / (b - a || 1)));
-      return Math.max(g, lerp(T.hy[i], T.hy[j], u) + lerp(lerp(A[k - 1][1], B[k - 1][1], u), lerp(A[k][1], B[k][1], u), e));
+      const b = lerp(A[k][0], B[k][0], u); if (d > b) continue; const a = lerp(A[k - 1][0], B[k - 1][0], u), e = Math.max(0, Math.min(1, (d - a) / (b - a || 1))), p = lerp(A[k - 1][1], B[k - 1][1], u), q = lerp(A[k][1], B[k][1], u), y = lerp(T.hy[i], T.hy[j], u) + lerp(p, q, e);
+      if (y < g) return g; const m = (l > 0 ? 1 : -1) * (q - p) / Math.max(0.05, b - a), n = (f < 0 ? -1 : 1) * (T.hy[j] - T.hy[i]) / T.ds; NAJ.v = true; NAJ.gx = T.nx[i] * m + T.tx[i] * n; NAJ.gz = T.nz[i] * m + T.tz[i] * n; return y;
     }
     return g;
   }
   function delez(i) {   // the share of the clumps that stand at sample i, over some 30 m at each end of a thinned stretch from all to its own
     const m = ((i * T.ds - T.startS) % T.len + T.len) % T.len; let d = 1; for (const [a, b, k] of TUFT.redko) d = Math.min(d, lerp(1, k, sstep(a - 25, a + 5, m) * (1 - sstep(b - 5, b + 25, m)))); return d;
   }
-  function tufts(o, G, S) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
-    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [], naCrp = out.gudauriRoadside && out.gudauriRoadside.na || (() => false);
+  function tufts(o, G, S) {   // the meadow that stands up: clump beside clump at the asphalt, ever fewer farther out, each of the kind and the colour of the patch it grows in
+    const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [], naCrp = out.gudauriRoadside && out.gudauriRoadside.na || (() => false), W = out.prehod && out.prehod.W, okoli = okolica(TUFT.reach + 12 + 2 * T.ds);
     if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
-    const P = [], U = [], C = [], N = [], I = [];
-    for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
-    const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
-    const nCh = Math.ceil(T.N * T.ds / TUFT.ch), step = Math.round(TUFT.ch / T.ds), mx = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(); let sum = 0;
+    const fa = (a, n) => new THREE.Float32BufferAttribute(a, n), attr = { position: fa([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3), uv: fa([0, 0, 1, 0, 1, 1, 0, 1], 2), color: fa([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 3), normal: fa([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3) };
+    const nCh = Math.ceil(T.N * T.ds / TUFT.ch), step = Math.round(TUFT.ch / T.ds), mx = new THREE.Matrix4(), col = new THREE.Color(); let sum = 0;
     for (let c = 0; c < nCh; c++) {
       const i0 = c * step, i1 = Math.min(T.N - 1, i0 + step), L = []; if (i0 >= T.N - 1) break;
       const im = (i0 + i1) >> 1, x0 = T.px[im], z0 = T.pz[im], y0 = T.hy[im];
-      for (let n = Math.round((i1 - i0) * T.ds * 2 * TUFT.reach * TUFT.per * (low ? 0.5 : 1)); n-- > 0;) {
-        const f = i0 + R() * (i1 - i0), i = Math.floor(f), s = R() < 0.5 ? -1 : 1, e = 0.55 + TUFT.reach * Math.pow(R(), 1.25), r1 = R(), r2 = R(), r3 = R(), w = T.wAt(i) + e, t = f - i, m = 3 + Math.floor(4 * R());
-        const X = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, Z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(X, Z), gb = g[1] - g[2], thin = sstep(0.05, 0.15, gb); if (thin < 0.12 + 0.6 * r3) { for (let k = 0; k < m * 5; k++) R(); continue; }   // (bare ground, rock)
-        const B = blizu(X, Z, w + 2 * T.ds + 3), n0 = L.length, k = tn(X, Z), kind = r1 < 0.46 ? 0 : r1 < 0.66 ? 1 : r1 < 0.92 ? 2 : 3;
-        for (let j = 0; j < m; j++) {
-          const a = R() * 6.283, d = 0.25 + 1.25 * R(), q1 = R(), q2 = R(), q3 = R(), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, off = odRoba(B, x, z); if (off < 0.6 || excluded(x, z) || inLake && inLake(x, z) || naCrp(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;
-          const y = vrh(o.vp, cg(x, z), x, z); if (!(y > -1e5)) continue;
-          const far = sstep(1.5, 5.5, off), kd = off < 2 || q3 < 0.45 ? 0 : kind, h = kd === 0 ? lerp(0.16 + 0.12 * q1, 0.26 + 0.2 * q1, far) : lerp(0.34, 0.5 + 0.36 * q1, far), wd = h * (kd === 0 ? 2.6 : 1.9) * (0.85 + 0.5 * q2);
-          const v = (kd === 1 || kd === 3 ? 1.42 : kd === 2 ? 1.66 : 1.72) * (0.88 + 0.24 * q2), gr = kd === 1 || kd === 3 ? [0.93, 1, 0.93] : kd === 2 ? [1.03, 1, 1.02] : [0.97, 1, 0.97];
-          L.push([x - x0, y - y0, z - z0, a + q1, wd, h, g[0] * k[0] * v * gr[0], g[1] * k[1] * v * gr[1], g[2] * k[2] * v * gr[2], kd / 4]);
-        }
-        if (!low && (c * 0.37 + n * 0.618034) % 1 >= delez(f)) L.length = n0;   // (left out only once all its random numbers are drawn: every other clump stays as it was)
-        const nt = L.length - n0; if (nt > 1) { let cx = x0, cz = z0, d = 0; for (let j = n0; j < L.length; j++) { cx += L[j][0] / nt; cz += L[j][2] / nt; } for (let j = n0; j < L.length; j++) d = Math.max(d, Math.hypot(L[j][0] + x0 - cx, L[j][2] + z0 - cz)); S.add(cx, cz, d + 0.45, d + 0.45, 0, low ? 0.16 : 0.24, B); }
+      for (let n = Math.round((i1 - i0) * T.ds * TUFT.reach * TUFT.per * (low ? 0.5 : 1)); n-- > 0;) {
+        const f = i0 + R() * (i1 - i0), i = Math.floor(f), t = f - i, s = R() < 0.5 ? -1 : 1, e = TUFT.reach * (1 - Math.sqrt(1 - R())), q1 = R(), q2 = R(), q3 = R(), q4 = R(), q5 = R(), q6 = R(); if (!low && (c * 0.37 + n * 0.618034) % 1 >= delez(f)) continue;
+        const w = T.wAt(i) + e, x = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(x, z); if (sstep(0.05, 0.15, g[1] - g[2]) < 0.12 + 0.6 * q1) continue;   // (bare ground, rock)
+        const B = okoli(x, z); if (!B.length) continue; const off = odRoba(B, x, z) - (W ? W[NAJ.l > 0 ? 1 : 0][NAJ.i] * 1.05 + 0.1 : 0.6); if (off < 0 || excluded(x, z) || inLake && inLake(x, z) || naCrp(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;   // (not on the bare strip along the asphalt)
+        const h0 = cg(x, z), y = vrh(o.vp, h0, x, z); if (!(y > -1e5)) continue; const a = NAJ.v ? NAJ.gx : (cg(x + 0.7, z) - h0) / 0.7, b = NAJ.v ? NAJ.gz : (cg(x, z + 0.7) - h0) / 0.7, ny = 1 / Math.sqrt(1 + a * a + b * b); if (!(ny > 0.6)) continue;   // (the face of a wall, a step)
+        const k = tn(x, z), near = sstep(0, 1.6, off), cl = q2 < k[4] ? 2 : q2 < k[4] + (1 - k[4]) * k[3] ? 1 : 0, kd = q3 > 0.25 + near ? 0 : cl === 2 ? (q4 < 0.62 ? 1 : q4 < 0.84 ? 3 : 0) : cl === 1 ? (q4 < 0.72 ? 2 : 0) : q4 < 0.82 ? 0 : q4 < 0.91 ? 1 : 3;
+        const wd = (kd === 0 ? 0.95 + 0.4 * q5 : 0.85 + 0.35 * q5) * lerp(0.68, 1, near), h = lerp(...[[0.45, 0.65], [0.5, 0.75], [0.6, 0.92], [0.65, 1]][kd], q6) * lerp(0.65, 1, near), v = [1.75, 1.6, 1.8, 1.6][kd] * (0.86 + 0.28 * q1);
+        L.push([x - x0, y - y0, z - z0, wd, h, g[0] * k[0] * v, g[1] * k[1] * v, g[2] * k[2] * v, kd + (q5 < 0.5 ? 0 : 4) + (q6 * 7 % 1 < 0.5 ? 0 : 8), -a * ny, -b * ny]);
       }
       if (!L.length) continue;
-      const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex(I); geo.setAttribute('tfU', new THREE.InstancedBufferAttribute(new Float32Array(L.map(a => a[9])), 1)); let rad = 0;
+      const geo = new THREE.BufferGeometry(); for (const k in attr) geo.setAttribute(k, attr[k]); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.setAttribute('tfU', new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(a => a.slice(8))), 3)); let rad = 0;
       const m = new THREE.InstancedMesh(geo, mat, L.length); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); m.instanceColor.ground = true;   // (ground: in the autumn the painter turns them to straw as it does the meadow, not to red leaves)
-      L.forEach((a, k) => { q4.setFromAxisAngle(up, a[3]); mx.compose(ps.set(a[0], a[1], a[2]), q4, sc.set(a[4], a[5], a[4])); m.setMatrixAt(k, mx); m.setColorAt(k, col.setRGB(a[6], a[7], a[8])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
-      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
+      L.forEach((a, k) => { m.setMatrixAt(k, mx.makeScale(a[3], a[4], a[3]).setPosition(a[0], a[1], a[2])); m.setColorAt(k, col.setRGB(a[5], a[6], a[7])); rad = Math.max(rad, Math.hypot(a[0], a[1], a[2])); });
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), rad + 1.5); m.position.set(x0, y0, z0); m.castShadow = false; m.receiveShadow = !low; m.name = 'gudauriTrava'; m.updateMatrix(); m.matrixAutoUpdate = false; grp.add(m); M.push({ m, r: rad }); sum += L.length;
     }
     // no camera (World.update(W, 0, null), the world test's pose): what is in sight from the grid, 80 m before the start line, wherever the camera has been; else the world's fingerprint depended on how far the race had come
     const i0 = Math.max(0, T.idx(T.startS) - Math.round(80 / T.ds)), p0 = new THREE.Vector3(T.px[i0], T.hy[i0] + 2, T.pz[i0]);
@@ -662,8 +670,7 @@
      floated, most of all on NIZKA and in the rain. One mesh to a CELL-metre square, drawn within SENCA.far of the camera only ---- */
   const SENCA = { cell: 110, far: 125, reach: 34 };
   function sence(o) {
-    const C = new Map(), OK = new Map(), cg = tla(), m4 = new THREE.Matrix4();
-    const okoli = (x, z) => { const i = Math.floor(x / 12), j = Math.floor(z / 12), k = i * 65536 + j; let L = OK.get(k); if (!L) OK.set(k, L = blizu(i * 12 + 6, j * 12 + 6, SENCA.reach + 9 + 2 * T.ds)); return L; };   // (the road samples round a square of 12 m, found once for all that stands on it)
+    const C = new Map(), cg = tla(), m4 = new THREE.Matrix4(), okoli = okolica(SENCA.reach + 9 + 2 * T.ds);
     const add = (x, z, rx, rz, a, k, B0) => {   // half axes rx, rz turned by a, k: how dark in the middle; B0: the road samples round it, where known
       let B = B0 || okoli(x, z); const rm = Math.max(rx, rz); if (!B.length) return; const off = odRoba(B, x, z), i0 = NAJ.i; if (off > SENCA.reach || off < 0.15) return;
       const wj = Math.ceil((rm + 2) / T.ds); B = []; for (let j = Math.max(0, i0 - wj); j <= Math.min(T.N - 1, i0 + wj); j++) B.push(j);   // (its corners lie by the same stretch of the road: not every sample again)
