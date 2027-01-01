@@ -8358,19 +8358,19 @@ const Core = (function () {
     { krilo: 15, zarometi: 13, maska: 13, platisca: 14 }
   ];
   const VIDEZ_KAT = { relijske_luci: ['reli', 'teren', 'mali', 'tovornjaki', 'posebni'] };
-  const VIDEZ_MAX = [8, 21];   // (at most so many bodies with parts in a field, NIZKA / else: a bigger field goes through them again in other colours)
+  const VIDEZ_MAX = [4, 21];   // (at most so many bodies with parts in a field, NIZKA / else: a bigger field goes through them again in other colours; 4: each more is a batch of its own, and on the phone budget of the 100-car field 8 cost 35 calls a frame)
   const barvaBlizu = (a, b) => a != null && b != null && Math.hypot((a >> 16) - (b >> 16), (a >> 8 & 255) - (b >> 8 & 255), (a & 255) - (b & 255)) < 70;
   // dressField(specs, me, color, low): specs: the field's drivers { model, color }, by their roster index (the same for the same field, whatever
   // the grid); me, color: the player's car. Each spec gets look ({ deli, sc }, as dressOnly takes it; id: its model and parts), no two of a model with the same parts;
-  // a colour too like the player's gives way to the next one nobody has. low (NIZKA): a model's first car as it is (but the player's
-  // model), the others with the set's first part and its rims
+  // a colour too like the player's gives way to the next one nobody has. low (NIZKA): a model's first car as it is (the player's
+  // model too: the phone budget), the others with the set's first part and its rims
   function dressField(specs, me, color, low) {
     const used = new Set(), duo = new Set(), made = {}; let bodies = 0, next = specs.length;
     specs.forEach((s, k) => {
       const M = s.model, mine = made[M.id] || (made[M.id] = []);
       for (let j = 0; j < AI_COLORS.length && barvaBlizu(s.color, color); j++) s.color = AI_COLORS[next++ % AI_COLORS.length];
       const n = mine.length; mine.push(null);
-      if (low && !n && !(me && me.id === M.id)) return;
+      if (low && !n) return;
       if (bodies >= VIDEZ_MAX[low ? 0 : 1]) { const L = mine.filter(Boolean), m = L.length; if (m) { let j = n % m; for (let q = 1; q < m && duo.has(L[j].id + s.color); q++) j = (j + 1) % m; s.look = mine[n] = L[j]; duo.add(L[j].id + s.color); } return; }   // (another colour with it)
       const V = VIDEZI[(k + Math.floor(k / VIDEZI.length) * 5) % VIDEZI.length], d = {}; let c = 0;
       for (const id in V) { if (id === 'sc' || (VIDEZ_KAT[id] && !VIDEZ_KAT[id].includes(M.cat))) continue; if (!low || id === 'platisca' || !c) d[id] = V[id]; if (id !== 'platisca') c++; }
