@@ -182,3 +182,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 05.43: P3c do P3i predano 645700487 (ZA NALAGANJE), seja arhivirana; P28 zagnan. Naprej P6, P7, P8, P10, N1 do N4. Neizmerjeno iz P3c: ali je začetni avto dovolj hiter za medalje na TT.
 
 05.49: P20 predano e018a7c15 (ZA NALAGANJE), seja arhivirana; garažni del špic (nakup, prikaz v js/garage3d.js) naredi seja P2 po P2h. P6 in P8 zagnana v eni seji. Naprej P10, P7, N1 do N4.
+
+05.51: P21 testi zeleni; P2+P2b+P2g predano 0b203ee2c (ZA NALAGANJE). Zdaj #685, P2c in P2j združijo P2; P2 dela P2h, nato špice v garaži, nato P9. Mã Pí Lèng P14 in P26 končana (ec74ab184), 1. krog teče.
