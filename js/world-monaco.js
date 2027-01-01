@@ -613,8 +613,9 @@
     const podalj = (f) => f[0] === 52 && f[1] === 3684 ? [45, 3579, ...f, 339, 4669] : f;
     for (const r of D.roads) ribbon(podalj(r[1]), Math.max(3.2, r[0] / 10), vary([0.95, 0.95, 0.97], R, 0.05), 0.13, true);
     for (const r of D.steps) ribbon(r[1], Math.max(2, r[0] / 10), vary([0.95, 0.91, 0.84], R, 0.05), 0.16, false);
-    // povezave, ki jih v js/data/monaco.js ni (tools/monaco/build.py opušča kose, krajše od 40 m): Avenue de La Quarantaine ob izteku ovinka (OSM 8056043)
-    { const RU = rng(5519); for (const r of [[50, [-159, 5440, -225, 5406, -262, 5372, -285, 5339, -308, 5302, -358, 5224]]]) ribbon(r[1], r[0] / 10, vary([0.95, 0.95, 0.97], RU, 0.05), 0.13, true); }
+    // povezave, ki jih v js/data/monaco.js ni (tools/monaco/build.py opušča kose, krajše od 40 m, in prehode pod stavbami): Avenue de La Quarantaine ob izteku ovinka (OSM 8056043)
+    // in Boulevard du Larvotto za predorom (OSM 92627418; v resnici prehod pod stavbo 160004394, ki v OSM nima višine in je v igri ni, zato je ulica tu odprta)
+    { const RU = rng(5519); for (const r of [[50, [-159, 5440, -225, 5406, -262, 5372, -285, 5339, -308, 5302, -358, 5224]], [80, [4983, 462, 4828, 484, 4688, 496, 4547, 500, 4407, 497, 4278, 485]]]) ribbon(r[1], r[0] / 10, vary([0.95, 0.95, 0.97], RU, 0.05), 0.13, true); }
     // stik ulic: konec, ki leži na višji (dvignjeni) ulici, se dvigne do nje s klančino; strm prelom tal dobi položnejši nasip
     { const UG = new Map(), key = (x, z) => Math.floor(x / RG) * 4096 + Math.floor(z / RG); for (const u of UL) if (u.st) for (const s of u.S) if (s && !s.far) { const q = key(s[1][0], s[1][2]); if (!UG.has(q)) UG.set(q, []); UG.get(q).push([u.id, s]); }
       const yU = (x, z, id) => { let y = -1e9; for (let e = 0; e < 9; e++) for (const [i, s] of UG.get(key(x, z) + ((e / 3 | 0) - 1) * 4096 + e % 3 - 1) || []) { if (i === id) continue; const dx = x - s[1][0], dz = z - s[1][2], v = s.u[1] - dx * s.t[1] + dz * s.t[0]; if (Math.abs(dx * s.t[0] + dz * s.t[1]) > 1.7 || v < s.u[0] - 0.3 || v > s.u[2] + 0.3) continue;
@@ -941,11 +942,14 @@
       for (let k = 0, n = Math.floor(T.len / 30); k < n; k++) { const s = k * 30 + 10; if (s > P.ts0 - 12 && s < P.ts1 + 12) continue;
         const i = T.idx(s), sd = k % 2 ? 1 : -1, o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + 1.9), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
         if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7) || nearLamp(x, z)) continue; lamp(x, z); }
+      const naUl = (x, z, m) => { const i = Math.floor(x / RG), j = Math.floor(z / RG); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const q of rGrid.get(a * 4096 + b) || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] - 1 + m) return true; return false; };
       for (const side of [-1, 1]) for (let s0 = side > 0 ? 25 : 40, k = 0; s0 < T.len; s0 += 30 + (R() < 0.3 ? 30 : 0), k++) {
         if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
         const i = T.idx(s0), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 2.4 + R() * 1.3), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
         if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) continue;
-        palm(scen.get(x, z), x, gp(x, z), z, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
+        // palma na robu stranske ulice stopi na tlakovani pas ob ograji (ulica se začne RZ = 2,9 m za njo)
+        let a = x, b = z; if (naUl(x, z, 0.5)) { const p = side * (bar + 2.2), c = T.px[i] + T.nx[i] * p, d = T.pz[i] + T.nz[i] * p; if (!naUl(c, d, 0.3) && !excluded(c, d) && !inBld(c, d, 0.7)) { a = c; b = d; } }
+        palm(scen.get(a, b), a, gp(a, b), b, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
 
     /* ---- otok lasnice in oporni zid ob cesti vanjo (kot prej) ---- */
     if (MC_ISLAND) { const { cx, cz, rI } = MC_ISLAND, g = scen.get(cx, cz), y = gH(cx, cz), yr = HYi(MC_ISLAND.i);

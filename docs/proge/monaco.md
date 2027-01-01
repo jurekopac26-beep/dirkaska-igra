@@ -254,7 +254,7 @@ Noč in dež (1985 m):
 
 Popravki po pregledu uporabnika; spremenjen je samo izris (`js/world-monaco.js`). Potek, širina, ograja trkov in fizika so enaki.
 
-- **Stranske ceste** (646, 928, 2958 m in drugod): vse ulice ob progi so primerjane z OpenStreetMap. Ne končajo se več sredi ničesar, ampak tečejo do ograje proge ali do sosednje ulice; konci se ujemajo po višini. Kjer je višinski model prenizek (30 m, ne pozna opornih zidov), stoji cesta na kamnitem zidu. Tlakovane ulice in poti v parkih niso več asfaltne s črtami. Dodana je manjkajoča povezava na rampo ob predzadnjem ovinku (pot 8056043).
+- **Stranske ceste** (646, 928, 2958 m in drugod): vse ulice ob progi so primerjane z OpenStreetMap. Ne končajo se več sredi ničesar, ampak tečejo do ograje proge ali do sosednje ulice; konci se ujemajo po višini. Kjer je višinski model prenizek (30 m, ne pozna opornih zidov), stoji cesta na kamnitem zidu. Tlakovane ulice in poti v parkih niso več asfaltne s črtami. Dodani sta manjkajoči povezavi: na rampo ob predzadnjem ovinku (pot 8056043) in med predorom in šikano (1912–2003 m desno, pot 92627418; v resnici prehod pod stavbo, glej 3. predlog spodaj). Ulica ob pristanišču (pot 766768153, 2740–2844 m levo) se na obeh koncih zlije s progo.
 - **2888–3059 m**: parkirišča, motorjev in parkirnih črt ni več. V OpenStreetMap je tam trg za pešce (območje 941748453), parkirišči sta samo pod zemljo.
 - **2062 m (šikana)**: ograja se v ostrih notranjih vogalih ne prepogne več v kljuko, rob pločnika teče po isti čisti črti. Pred ograjo sta na obeh straneh šikane (2071–2121 m) dve vrsti zloženih varnostnih gum: rdeče-bela spredaj, temna zadaj.
 - **1265 m (Velika lasnica)**: cesta se z OpenStreetMap ujema do 0,8 m, zunanja ograja pa je 14,2 m od sredine ceste, drugod ob progi večinoma 8,8 m. Predlog s sliko (A pustimo, B bližja ograja, C bližja ograja in cesta natančno po OpenStreetMap) čaka na odločitev; v igri še ni spremembe.
@@ -273,18 +273,20 @@ Proga je primerjana z OpenStreetMap, 30-metrskim višinskim modelom in ESA World
 | 1880–1960 desno | strmina s tlakom, belimi črtami parkirišč in zidkom | skalna stena z rastjem v razpokah |
 | 2190–2370 desno | plošče, zid in siv ostanek ulice na brežini | enotna skalna brežina z rastjem |
 | 2440 | košček zidu sredi parkirišča (ostanek opornega zidu OSM 856532999) | odstranjen |
-| 2742–2842 levo | ulica ob pristanišču (OSM 766768153) je delno tonila v tlak obale | leži na tlaku |
+| 2742–2842 levo | ulica ob pristanišču (OSM 766768153) je delno tonila v tlak obale | leži na tlaku, na obeh koncih se zlije s progo |
 | vsa proga | tlak, asfalt in pločnik tudi na strminah | na brežini nad 42 stopinj jih ni |
 
 - Na strmih brežinah ob progi raste okoli 140 nizkih grmov; lega je ocena po naklonu. Drevesa in njihove vrste so že po OpenStreetMap, zato niso spremenjena.
+- Palme, svetilke in grmi stojijo na narisani brežini. Deset palm ob ograji, ki so stale na robu stranskih ulic, stoji na tlakovanem pasu ob ograji.
 - Temna okolica predora je prerez za kamero nad cesto; vožnje, luči in kapljic ne spremeni.
 
-Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 222 klicev in 685 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 322 klicev in 799 tisoč oglišč (prej 317 in 791).
+Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 222 klicev in 677 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 322 klicev in 791 tisoč oglišč (prej 317 in 791).
 
-Predloga za 2. krog (čakata na odločitev):
+Predlogi za 2. krog (čakajo na odločitev):
 
 1. **Portier (1394–1430 m).** V OpenStreetMap teče proga pod viaduktom Boulevard du Larvotto (92627405) in ploščadjo (1470365896), v igri je tam odprto. Most bi moral za kamero zbledeti; viden bi bil približno sekundo na krog.
 2. **Nabrežna cesta (2190–2400 m desno).** V OpenStreetMap vodi približno 12 m od osi dvopasovna cesta (699218006, 25082741). Višinski model ima tam brežino, zato je v igri ni; zanjo bi bilo treba tla znižati (višina bi bila ocena, OpenStreetMap je ne navaja) in dodati oporni zid.
+3. **Stavba s prehodom (1926–2000 m desno).** V OpenStreetMap stoji nad ulico stavba 160004394, ki sega do približno 6 m od osi proge. Višine ne navaja, zato je v igri ni in je ulica odprta. Višina bi bila ocena, del ob progi pa bi moral za kamero zbledeti.
 
 Pri osveževanju golden posnetkov se spremeni slika sveta (`tests/browser/world.test.mjs`).
 
