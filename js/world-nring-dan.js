@@ -25,6 +25,7 @@
     const ORANGE = [1, 0.46, 0.08], RED = [0.84, 0.1, 0.08], AMBER = [1, 0.66, 0.1], BLUE = [0.25, 0.4, 0.95];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const g0 = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     let n = 0;
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot, tx, tz) and the outward unit vector (ox, oz)
@@ -40,7 +41,7 @@
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z).dd < 0.6) return false; n++; return crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose }, 1); };
 
     /* ---- the pieces ---- */
-    const extinguisher = (x, z) => { const g = g0(x, z), y = gy(x, z); cyl(g, x, y - 0.02, z, 0.11, 0.62, 6, RED, lite(RED, 1.1)); cyl(g, x, y + 0.6, z, 0.035, 0.1, 4, DARK, DARK); };
+    const extinguisher = P11('gasilnik_kul', (x, z) => { const g = g0(x, z), y = gy(x, z); cyl(g, x, y - 0.02, z, 0.11, 0.62, 6, RED, lite(RED, 1.1)); cyl(g, x, y + 0.6, z, 0.035, 0.1, 4, DARK, DARK); });   // P11
     const lightBar = (g, x, y, z, rot) => box(g, x, y, z, 0.24, 0.12, 1.2, rot, AMBER, lite(AMBER, 1.1), true);
     const recovery = (p, rot) => {   // a recovery truck: a light cab, a tilting flatbed, an amber light bar
       const g = g0(p.x, p.z), y = lowY(p, 3) + 0.02, c = Math.cos(rot), s = Math.sin(rot), at = (d) => [p.x + c * d, p.z + s * d];
@@ -60,25 +61,25 @@
       box(g, p.x + c * 2.6, y + 0.55, p.z + s * 2.6, 1.6, 2.1, 2.4, rot, RED, lite(RED, 1.1), true); box(g, p.x + c * 3.05, y + 1.65, p.z + s * 3.05, 0.75, 0.75, 2.42, rot, [0.24, 0.3, 0.36], null, true);
       box(g, p.x + c * 2.6, y + 2.66, p.z + s * 2.6, 0.24, 0.12, 1.2, rot, BLUE, lite(BLUE, 1.2), true);
     };
-    const trafficCone = (x, z) => { const g = g0(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const barrier = (x, z, rot, L) => {   // a red and white barrier on two feet: a striped board 1 m up, an amber lamp at each end
+    const trafficCone = P11('stozec_kul', (x, z) => { const g = g0(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
+    const barrier = P11('zapora', (x, z, rot, L) => {   // a red and white barrier on two feet: a striped board 1 m up, an amber lamp at each end   // P11
       const g = g0(x, z), y = gy(x, z), c = Math.cos(rot), s = Math.sin(rot), nb = Math.max(2, Math.round(L / 0.5));
       for (const d of [-L / 2 + 0.15, L / 2 - 0.15]) { box(g, x + c * d, y - 0.05, z + s * d, 0.06, 1.15, 0.06, rot, WHITE, null, true); box(g, x + c * d, y - 0.02, z + s * d, 0.12, 0.08, 0.75, rot, DARK, null, true);
         box(g, x + c * d, y + 1.15, z + s * d, 0.16, 0.16, 0.16, rot, AMBER, lite(AMBER, 1.1), true); }
       for (let k = 0; k < nb; k++) { const d = -L / 2 + (k + 0.5) * L / nb; box(g, x + c * d, y + 0.84, z + s * d, L / nb, 0.24, 0.05, rot, k % 2 ? WHITE : RED, null, true); }
-    };
-    const siteFence = (p) => {   // a mobile site fence: 3.5 m x 2 m of galvanised mesh in a tube frame, on two concrete feet
+    });   // P11
+    const siteFence = P11('zapora', (p) => {   // a mobile site fence: 3.5 m x 2 m of galvanised mesh in a tube frame, on two concrete feet   // P11
       const g = g0(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03, A = (d, h) => [p.x + c * d, y + h, p.z + s * d];
       for (const d of [-1.72, 1.72]) { box(g, p.x + c * d, y + 0.12, p.z + s * d, 0.05, 1.95, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d, y - 0.05, p.z + s * d, 0.6, 0.17, 0.22, p.rot, CONC, lite(CONC, 1.06), true); }
       box(g, p.x, y + 2.05, p.z, 3.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.15, p.z, 3.5, 0.05, 0.05, p.rot, STEEL, null, true);
       dq(g, A(-1.7, 0.18), A(1.7, 0.18), A(1.7, 2.04), A(-1.7, 2.04), [0.74, 0.76, 0.76], [p.ox, p.oz]);
-    };
-    const toilet = (p, col) => { const g = g0(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // a portable toilet, door towards the road
+    });   // P11
+    const toilet = P11('wc_kul', (p, col) => { const g = g0(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // a portable toilet, door towards the road   // P11
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
-      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); };
-    const canopy = (p, col) => { const g = g0(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // a 3 m canopy in one colour
+      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); });   // P11
+    const canopy = P11('sotor', (p, col) => { const g = g0(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // a 3 m canopy in one colour   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
-      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); };
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); });   // P11
 
     /* ---- A: the flag marshal at every post, an extinguisher beside it ---- */
     for (const q of posts) {

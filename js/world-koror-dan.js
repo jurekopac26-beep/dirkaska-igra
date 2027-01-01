@@ -40,6 +40,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const gy = caGround, near = (x, z) => vrNear(x, z).dd, G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const onBridge = (s) => BR.some(b => s > b[0] && s < b[1]);
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
@@ -64,25 +65,26 @@
 
     /* ---- the pieces ---- */
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z) < 0.5 || wet(x, z)) return false; return crowdPut(CR, x, gy(x, z), z, fx, fz, pose == null ? { col, staff: true } : { col, staff: true, pose }, 1); };
-    const umbrella = (x, z, col) => { const g = G(x, z), y = gy(x, z); cyl(g, x, y, z, 0.025, 2.05, 4, POLE, POLE); cone(g, x, y + 1.78, z, 1.05, 0.42, 8, col, lite(col, 1.1), 0); };   // a large umbrella against the sun or the shower
+    const umbrella = P11('soncnik_kul', (x, z, col) => { const g = G(x, z), y = gy(x, z); cyl(g, x, y, z, 0.025, 2.05, 4, POLE, POLE); cone(g, x, y + 1.78, z, 1.05, 0.42, 8, col, lite(col, 1.1), 0); });   // a large umbrella against the sun or the shower   // P11
     const marshal = (p, k) => { if (!man(p.x, p.z, -p.ox, -p.oz, k % 2 ? HIO : HIY, 0)) return;
       if (B && k % 3 === 1) umbrella(p.x + p.tx * 0.25 + p.ox * 0.3, p.z + p.tz * 0.25 + p.oz * 0.3, pick(TENTS)); };   // a post: the marshal facing the road, some under an umbrella
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0);
-      cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };   // the US pattern: orange, a white band
-    const drum = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.3);   // a channelizing drum: orange, white bands, a black foot
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0);   // P11
+      cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // the US pattern: orange, a white band   // P11
+    const drum = P11('sod_kul', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.3);   // a channelizing drum: orange, white bands, a black foot   // P11
       cyl(g, p.x, y, p.z, 0.36, 0.08, 8, [0.16, 0.16, 0.17], [0.2, 0.2, 0.21]);
-      for (let k = 0; k < 4; k++) cyl(g, p.x, y + 0.08 + k * 0.22, p.z, 0.29 - k * 0.012, 0.22, 8, k % 2 ? WHITE : ORANGE, k === 3 ? ORANGE : null); };
-    const barricade = (p, rot) => {   // a striped barricade (the US type III): two posts, three rails in orange and white, 2.4 m
+      for (let k = 0; k < 4; k++) cyl(g, p.x, y + 0.08 + k * 0.22, p.z, 0.29 - k * 0.012, 0.22, 8, k % 2 ? WHITE : ORANGE, k === 3 ? ORANGE : null); });   // P11
+    const barricade = P11('zapora', (p, rot) => {   // a striped barricade (the US type III): two posts, three rails in orange and white, 2.4 m   // P11
       const g = G(p.x, p.z), r = rot == null ? p.rot : rot, c = Math.cos(r), s = Math.sin(r), y = lowY(p, 1.2) - 0.03;
       for (const d of [-1.05, 1.05]) { const x = p.x + c * d, z = p.z + s * d; box(g, x, y, z, 0.08, 1.55 + p.y - y, 0.08, r, WHITE, null, true); box(g, x, y, z, 0.12, 0.06, 0.7, r, [0.3, 0.3, 0.32], null, true); }
       for (const h of [0.55, 0.95, 1.35]) for (let k = 0; k < 4; k++) { const d = -0.9 + k * 0.6; box(g, p.x + c * d, p.y + h, p.z + s * d, 0.6, 0.2, 0.04, r, k % 2 ? WHITE : ORANGE, null, true); }
-    };
+    });   // P11
     const tape = (sa, sb, side, ex) => {   // plain red-and-white tape on thin posts at 0.9 m (its bands drawn span by span)
       let a = null, k = 0;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!ok(p, 0.4)) { a = null; continue; }
-        const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.05, 0.04, p.rot, POLE, null, true); K.hold(p.x, p.z, 0.1);
+        P11.trak(() => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.05, 0.04, p.rot, POLE, null, true); K.hold(p.x, p.z, 0.1);   // P11
         if (a) for (let j = 0; j < 4; j++) { const t0 = j / 4, t1 = (j + 1) / 4, P = (t, h) => [a.x + (p.x - a.x) * t, a.y + (p.y - a.y) * t + h, a.z + (p.z - a.z) * t];
           dq(g, P(t0, 0.86), P(t1, 0.86), P(t1, 0.94), P(t0, 0.94), (k + j) % 2 ? WHITE : RED, [p.ox, p.oz]); }
+        });   // P11
         a = p; k++; }
     };
     const lightbar = (g, p, rot, y, len) => { const c = Math.cos(rot), s = Math.sin(rot), h = (len || 1.2) / 4;   // red and blue, the US pattern
@@ -97,28 +99,28 @@
       for (const d of [2, -2]) for (const w of [-1, 1]) box(g, p.x + c * d - s * w * 1.05, y, p.z + s * d + c * w * 1.05, 0.9, 0.9, 0.3, rot, [0.1, 0.1, 0.11], null, true);
       lightbar(g, { x: p.x + c * 2.2, z: p.z + s * 2.2 }, rot, y + 2.16, 1.4); };
     const car = (p, rot, col, kind) => parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind);
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs, a folding table and a cooler under it
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs, a folding table and a cooler under it   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4);
       box(g, p.x, p.y, p.z, 1.8, 0.74, 0.7, p.rot, [0.9, 0.9, 0.9], null, true);
       box(g, p.x + c * 1.1 - s * 0.9, p.y, p.z + s * 1.1 + c * 0.9, 0.6, 0.42, 0.4, p.rot, [0.2, 0.44, 0.76], WHITE, true);   // the cooler
-    };
-    const toilet = (p, col) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // a portable toilet, door towards the road
-      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); };
-    const steelFence = (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
+    });   // P11
+    const toilet = P11('wc_kul', (p, col) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // a portable toilet, door towards the road   // P11
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); });   // P11
+    const steelFence = P11('zapora', (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const d = k * 0.3; box(g, p.x + c * d, y + 0.2, p.z + s * d, 0.03, 0.86, 0.03, p.rot, STEEL, null, true); }
-    };
-    const scaffold = (p) => {   // a camera's scaffold, 2 x 2 x 3 m, a platform with a rail, the cameraman on it
+    });   // P11
+    const scaffold = P11('trdno', (p) => {   // a camera's scaffold, 2 x 2 x 3 m, a platform with a rail, the cameraman on it   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.2) - 0.05, top = p.y + 3;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, top - y + 1, 0.06, p.rot, STEEL, null, true);
       for (const h of [1, 2]) { box(g, p.x - s * 1, p.y + h, p.z + c * 1, 2, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x + s * 1, p.y + h, p.z - c * 1, 2, 0.05, 0.05, p.rot, STEEL, null, true); }
       box(g, p.x, top, p.z, 2.1, 0.08, 2.1, p.rot, [0.6, 0.5, 0.36], null, true); box(g, p.x, top + 0.95, p.z, 2.1, 0.05, 2.1, p.rot, STEEL, null, true);
       crowdPut(CR, p.x, top + 0.08, p.z, -p.ox, -p.oz, { col: [0.24, 0.3, 0.4], staff: true, pose: 5 }, 1);
-    };
+    });   // P11
     // a closure across the road at s (as Palau's own notices: the lane shut with cones, the police on foot and their car by the side);
     // C: striped barricades from barrier to barrier and drums as well (the US pattern; not in Palau's sources)
     const closure = (s0, toward, ps) => {

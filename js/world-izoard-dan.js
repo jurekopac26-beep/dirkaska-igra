@@ -117,12 +117,13 @@
         for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; IT.add(prev.x + dx * t, prev.y + dy * t + 0.935, prev.z + dz * t, -a, L / n, 1, k & 1 ? WHITE : RED); } st.tape++; }
       prev = { x: q.x, z: q.z, y };
     }
-    for (const q of p.boards) {   // the closure board: a red-and-white striped panel on two legs, across the verge
+    const P11 = API.p11(scen, caGround);   // P11: each closure board is one thing a car can knock away (js/trki/predmeti.js, World.p11)
+    for (const q of p.boards) P11.kos('zapora', () => {   // the closure board: a red-and-white striped panel on two legs, across the verge   // P11
       const g = scen.get(q.x, q.z), y = gy(q.x, q.z), b = q.a + Math.PI / 2;
       for (const v of [-0.9, 0.9]) { const [lx, lz] = at(q, 0, v + 1); box(g, lx, gy(lx, lz), lz, 0.05, 1.0, 0.05, b, STAKE, STAKE); }
       for (let k = 0; k < 6; k++) { const [cx, cz] = at(q, 0, 1 - 1.05 + k * 0.35 + 0.175); box(g, cx, y + 0.75, cz, 0.03, 0.25, 0.35, q.a, k & 1 ? WHITE : RED, k & 1 ? WHITE : RED); }
       st.boards++;
-    }
+    });   // P11
     for (const q of p.cones) { IC.add(q.x, gy(q.x, q.z), q.z, -q.a, 1, 1, null); st.cones++; }
     for (let k = 0; k < p.water.length; k++) {   // the plastic water barriers, red and white in turn
       const q = p.water[k]; IW.add(q.x, gy(q.x, q.z), q.z, -q.a, 1, 1, k & 1 ? WHITE : RED); st.water++;

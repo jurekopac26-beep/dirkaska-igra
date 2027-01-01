@@ -5401,6 +5401,7 @@ const Core = (function () {
     KK.rschev = { m: 10, rh: 0.12, rb: 1.4, h0: 1.2, e: 0.25, mu: 0.6, lift: 0.7, I: 4, dmg: 0.4, pts: boxPts(0.05, 1.2, 0.05).concat([[0, 1.2, 0.7], [0, 1.2, -0.7], [0, -0.2, 0.7], [0, -0.2, -0.7]]) };
     KK.rsboard = { m: 26, rh: 0.1, rb: 2.4, h0: 1.9, e: 0.1, mu: 0.8, lift: 0.25, I: 16, dmg: 0.8, legs: [[0, 1.45], [0, -1.45]], reach: 1.55,
       pts: [[0, -1.9, 1.45], [0, -1.9, -1.45], [0, 1.55, 1.8], [0, 1.55, -1.8], [0, 0.65, 1.8], [0, 0.65, -1.8]] };
+    if (typeof TRKI_PREDMETI !== 'undefined') Object.assign(KK, TRKI_PREDMETI.vrste(cylPts, boxPts));   // (P11: the trackside things of the shared table, js/trki/predmeti.js)
     return KK;
   })();
   const _pq = {};
@@ -5455,6 +5456,7 @@ const Core = (function () {
     if (dx * dx + dz * dz > R * R) { if (b.und === c) b.und = null; return; }
     if ((b.und === c && b.age < 6) || (K.dmg != null && b.hit1 && b.age < 0.6) || (b.by === c && b.age < 0.6)) return;   // (street furniture: one knock, then it is on its way for a moment; a heavy stack's parts (K.grace): not run into again by the car that burst it for a moment)
     const cy = c.y || 0; if (b.y - K.rb > cy + 1.3 || b.y + K.rb < cy + 0.05) return;
+    if (b.trd && !b.trd.off) return;   // (P11: it stands fast, a round post to wallCollide, until a blow above K.trdV frees it)
     const ch = Math.cos(c.h), sh = Math.sin(c.h);
     for (let i = 0; i < c.circles.length; i++) {
       const ax = c.x + ch * c.circles[i], az = c.z + sh * c.circles[i], r = c.rad + K.rh;
@@ -5471,7 +5473,7 @@ const Core = (function () {
       b.x += nx * (r - e); b.z += nz * (r - e); b.dirty = true;                                          // the prop gives way
       if (vrel < 0.5) return;
       const kr = krOn(c), bvx = b.vx, bvz = b.vz;   // (Realistična: the push back of what it got, propPush; bvx, bvz its speed before)
-      if (K.breaks) { const live = !b.dead; race.breakProp(b, nx, nz, vrel, kr ? vcx : c.vx, kr ? vcz : c.vz, c);   // (Realistična: its pieces take the share of the speed of what hit them, the car's body at the contact, its turn with it: a spinning car's tail shoves them where it swings, not where the car's middle goes)
+      if (K.breaks && !(vrel < K.lomV)) { const live = !b.dead; race.breakProp(b, nx, nz, vrel, kr ? vcx : c.vx, kr ? vcz : c.vz, c);   // (Realistična: its pieces take the share of the speed of what hit them, the car's body at the contact, its turn with it: a spinning car's tail shoves them where it swings, not where the car's middle goes)
         if (kr && live && b.parts) { let qx = 0, qz = 0, eb = 0, sa = 0, sc = 0;   // (a stack: what its pieces got, without their sideways scatter, _bks: the stack's own, its net not the car's to take; sa, sc: the energy of that scatter, s * sc + s * s * sa for the share s of it)
           b.parts.forEach((p, k) => { const pm = p.K.m, ux = p.vx + nz * _bks[k], uz = p.vz - nx * _bks[k]; qx += pm * (ux - bvx); qz += pm * (uz - bvz); eb += 0.5 * pm * (ux * ux + uz * uz - bvx * bvx - bvz * bvz); sa += 0.5 * pm * _bks[k] * _bks[k]; sc += pm * _bks[k] * (uz * nx - ux * nz); });
           const cm = c.m.mass + (c.fuelKg || 0), cI = c.I * cm / c.m.mass, e0 = 0.5 * cm * (c.vx * c.vx + c.vz * c.vz) + 0.5 * cI * c.w * c.w;
@@ -5501,8 +5503,8 @@ const Core = (function () {
     if (d2 >= r * r) return;
     const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, nz = dz / d, pen = r - d;
     const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny + (a.vz - b.vz) * nz;
-    if (Kb.breaks && vr > 3) { race.breakProp(b, nx, nz, vr * 0.7, a.vx, a.vz); return; }
-    const movable = !b.sleep || vr > 0.8, ia = 1 / Ka.m, ib = movable && !Kb.breaks ? 1 / Kb.m : 0, it = ia + ib;
+    if (Kb.breaks && vr > (Kb.lomV || 3)) { race.breakProp(b, nx, nz, vr * 0.7, a.vx, a.vz); return; }
+    const movable = !b.sleep || vr > 0.8, ia = 1 / Ka.m, ib = movable && (!Kb.breaks || Kb.lomV) && !(b.trd && !b.trd.off) ? 1 / Kb.m : 0, it = ia + ib;   // (P11: K.lomV, a thing that bursts only when hit hard, is pushed; one that stands fast is not)
     a.x -= nx * pen * ia / it; a.y -= ny * pen * ia / it; a.z -= nz * pen * ia / it;
     if (ib) { b.x += nx * pen * ib / it; b.y += ny * pen * ib / it; b.z += nz * pen * ib / it; b.dirty = true; }
     if (vr > 0) {
@@ -5537,7 +5539,7 @@ const Core = (function () {
     b.qx = qx + h * (wx * qw + wy * qz - wz * qy); b.qy = qy + h * (wy * qw + wz * qx - wx * qz);
     b.qz = qz + h * (wz * qw + wx * qy - wy * qx); b.qw = qw - h * (wx * qx + wy * qy + wz * qz);
     const ql = Math.hypot(b.qx, b.qy, b.qz, b.qw) || 1; b.qx /= ql; b.qy /= ql; b.qz /= ql; b.qw /= ql;
-    const F = race.propFloor, fl = (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q, undefined, b) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's; b: whose floor, for js/vnos.js)
+    const F = race.propFloor, G = race.propTla, fl = b.out && G ? (q) => G(b.x, b.z) + (b.pod && (b.x - b.pod[1]) ** 2 + (b.z - b.pod[2]) ** 2 < b.pod[3] * b.pod[3] ? b.pod[0] : 0) : (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q, undefined, b) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's; b: whose floor, for js/vnos.js)
     let q = T.query(b.x, b.z, b.qi, _pq), gy = fl(q);
     if (gy - b.fy > 0.45) {   // the floor rose by more than 0.45 m since the last step and the prop is that far below it: a face (a deck's end, a planter, the
       // side of a pit), not a slope: it bounces off
@@ -5545,8 +5547,8 @@ const Core = (function () {
     }
     b.fy = gy; b.qi = q.i; race._bkMove(b);
     const lim = (q.d > 0 ? q.br : q.bl) - K.rh - (F && F.inset && !q.deep ? F.inset[q.i * 2 + (q.d > 0 ? 1 : 0)] : 0);   // barriers (with the catch fences above them; F.inset: solid scenery in front of them)
-    let pen = q.deep ? -1e9 : Math.abs(q.d) - lim, nx = q.nx * Math.sign(q.d), nz = q.nz * Math.sign(q.d);
-    if (q.k >= 0 && (q.deep || !T.def.barrier)) { const ps = T.stubPen(q, K.rh, _wn); if (ps <= 0) pen = 0; else if (q.deep || ps < pen) { pen = ps; nx = -_wn[0]; nz = -_wn[1]; } }   // (a side road's limits; def.barrier: the barrier across its mouth)
+    let pen = q.deep || b.out ? -1e9 : Math.abs(q.d) - lim, nx = q.nx * Math.sign(q.d), nz = q.nz * Math.sign(q.d);   // (b.out, P11: a thing that stands in the country beyond the barrier line stays there)
+    if (!b.out && q.k >= 0 && (q.deep || !T.def.barrier)) { const ps = T.stubPen(q, K.rh, _wn); if (ps <= 0) pen = 0; else if (q.deep || ps < pen) { pen = ps; nx = -_wn[0]; nz = -_wn[1]; } }   // (a side road's limits; def.barrier: the barrier across its mouth)
     const inF = b.y - gy < 3.2 || b.air && propLow(b) - gy < 3.2;   // (3.2 m: the fence's top. Realistična: by the thing's lowest point; by its middle, 4 m up, a lamp post stood through the fence and was set back by metres once it had fallen)
     if (pen > 0 && inF) {
       b.x -= nx * pen; b.z -= nz * pen;
@@ -5969,6 +5971,17 @@ const Core = (function () {
         rndR = R.mid; touch(wx, wz, pen, nx, nz, (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0), 1);
       }
     }
+    // (P11: the trackside things that stand fast, rc.trdni: a thick trunk always; a post, a bolted bin until a blow above its K.trdV frees it,
+    // TRKI_PREDMETI.drzi, and propCarHit knocks it over in this same step)
+    if (rc && rc.trdni && c.circles) { const L = rc.trdni.get(Math.floor(c.x / 8) * 65536 + Math.floor(c.z / 8));
+      if (L) for (const R of L) { if (R.off || (R.b && R.b.trd.off)) continue;
+        for (let i = 0; i < c.circles.length; i++) {
+          const ox = ch * c.circles[i], oz = sh * c.circles[i], ex = c.x + ox - R.x, ez = c.z + oz - R.z, d = Math.hypot(ex, ez) || 1e-6, pen = R.mid + c.rad - d; if (pen <= 0) continue;
+          const nx = ex / d, nz = ez / d, wx = ox - nx * c.rad, wz = oz - nz * c.rad, lx = wx * ch + wz * sh, lz = -wx * sh + wz * ch;
+          if (!TRKI_PREDMETI.drzi(c, R, nx, nz)) break;
+          rndR = R.mid; touch(wx, wz, pen, nx, nz, (lx >= 0 ? 0 : 2) + (lz >= 0 ? 1 : 0), 1);
+        }
+      } }
     // (Realistična: the trunks and posts beside the road, Track.ovr; a track without them asks nothing more. ov: the hardest blow of this step was one
     // of them, its dent is where it stands, (oX, oZ) in the car's frame, not at the nearest corner)
     let hitO = 0, oX = 0, oZ = 0;
@@ -9627,15 +9640,20 @@ const Core = (function () {
     get noBoards() { return !!(this.tf && this.track.def.ringTf); }
     setProps(list, floor) {
       const T = this.track, props = [], slots = {}, cap = {};
-      this.propFloor = floor || null;
+      this.propFloor = floor || null; this.trdni = null; const tla = this.propTla = (floor && floor.tla) || list.tla || null;   // (P11 tla: the world's own ground under the things that stand in the country; on the list too, a wrapped floor loses it)
+      const trd = (R) => TRKI_PREDMETI.vpisi(this.trdni || (this.trdni = new Map()), R);   // (P11: the things that stand fast, round posts to wallCollide)
       for (const it of list) {
+        if (it.kind === 'trdno') { if (typeof TRKI_PREDMETI !== 'undefined') trd({ x: it.x, z: it.z, mid: it.r }); continue; }   // (a thick trunk, a steel post in concrete)
         const K = PROPK[it.kind]; if (!K || K.home && this.noBoards) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
+        if (it.prosto) { b.out = 1; b.tint = it.tint || null; const ty = tla ? tla(it.x, it.z) : gy; if (it.podR > 0 && it.y != null) b.pod = [it.y - ty, it.x, it.z, it.podR]; }   // (P11: it stands in the country, on the ground the world gives, floor.tla, or on a slab, it.podR across)
+        if (K.trdV && typeof TRKI_PREDMETI !== 'undefined') { b.trd = trd({ x: it.x, z: it.z, mid: K.rh, b }); if (K.legs) for (const l of K.legs) { const o = qRot(b, l[0], 0, l[1], _r3); if (o[0] || o[2]) trd({ x: it.x + o[0], z: it.z + o[2], mid: K.rh, b }); } }   // (a board: a post at each of its legs, all let go together, b.trd.off)
         if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
-        if (K.home) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
+        if (it.kos) b.kos = it.kos;   // (P11: a piece of the drawn scenery, World.kulisa: Render moves its vertices from the pose it stood in)
+        if (K.home || it.kos) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
         b.slot = slots[it.kind] = (slots[it.kind] || 0); slots[it.kind]++; cap[it.kind] = (cap[it.kind] || 0) + 1; props.push(b);
-        if (K.breaks) b.parts = K.parts.map((_, k) => { const pk = Array.isArray(K.breaks) ? K.breaks[k] : K.breaks, pb = mkProp(pk, it.x, gy, it.z, 0); pb.hidden = true; pb.dead = true; pb.col = b.col; cap[pk] = (cap[pk] || 0) + 1; props.push(pb); return pb; });   // (breaks: one kind for all its parts, or one per part)
+        if (K.breaks) b.parts = K.parts.map((_, k) => { const pk = Array.isArray(K.breaks) ? K.breaks[k] : K.breaks, pb = mkProp(pk, it.x, gy, it.z, 0); pb.hidden = true; pb.dead = true; pb.col = b.col; pb.out = b.out; pb.tint = b.tint; pb.pod = b.pod; cap[pk] = (cap[pk] || 0) + 1; props.push(pb); return pb; });   // (breaks: one kind for all its parts, or one per part)
       }
       for (const k in cap) if (!slots[k]) slots[k] = 0;
       this.props = props; this.propSlots = slots; this.propCap = cap;
@@ -9647,7 +9665,7 @@ const Core = (function () {
     _bkMove(b) { const k = Math.max(0, Math.floor(b.qi / 6)) % this.propBk.length; if (k !== b.bk) { this._bkDel(b); b.bk = k; this.propBk[k].push(b); } }
     breakProp(b, nx, nz, vn, svx, svz, by) {   // a stack bursts: its tyres / bales fly off (the bottom ones hardest, the top one pops up); by: the car that burst it
       if (b.dead) return;
-      b.dead = true; b.hidden = true; b.sleep = true; b.dirty = true; this._bkDel(b); this.propFx(b, vn);
+      b.dead = true; b.hidden = true; b.sleep = true; b.dirty = true; this._bkDel(b); this.propFx(b, vn); if (b.trd) b.trd.off = true;
       const K = b.K, tx = -nz, tz = nx; if (!b.parts) return;
       b.parts.forEach((p, k) => {
         const o = qRot(b, K.parts[k][0], K.parts[k][1], K.parts[k][2], _r3), f = K.pf[k];

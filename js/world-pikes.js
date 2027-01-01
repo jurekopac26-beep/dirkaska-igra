@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun: crowdRun0, cyl, gable,
-    hex, ico: ico0, lerp, pikesProps, rng, rock: rock0, sstep, valueNoise2, vary, waterMat
+    hex, ico: ico0, kos, kulisa, lerp, pikesProps, predmet, predmetiTla, rng, rock: rock0, sstep, trdno, valueNoise2, vary, waterMat
   } = API;
   let T, LOD;   // (World's, for the build under way)
   /* the thinner crowd between 2700 and 3450 m of the race (the user's choice of 24. 12. 2026, docs/proge/pikes.md; the paved road only, the gravel one
@@ -37,7 +37,7 @@
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
   const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
-  API.sync.push((other) => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0;
+  API.sync.push((other) => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PKOUT = null; PK_NIZ = PK_LEPO && LOD.tier === 0;
     PKNM.P = PKNM.T = null; PKNM.x = NaN;   // (pkNear's last answer: it holds the last build's grids and track)
     if (other) { for (const t of [pkSTex, plTx, plDx, plSTx]) if (t) t.dispose(); pkSTex = plTx = plDx = plSTx = null; }   // (the rock's, the leaves' and the shade's pictures: let go once another track is built)
     pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
@@ -702,7 +702,7 @@
     }
   }
   function plTo(group, T, hp) {   // the finished chunks into the scenery group
-    plPodnozja(); plNizko(T, hp);
+    plPodnozja(); const kz = pkKosPrej(); plNizko(T, hp); pkKosPotem(kz);   // (P11: plNizko drops and lowers cards, so the knockable trees' cards are found again after it)
     const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: PK_NIZ ? plSTex() : plTex(), alphaTest: 0.45 }), k = group.children.length;
     PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
     const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL.r.addTo(group, plSkMat(), true, true); const q = b.children.length; PL.s.addTo(b, plSenMat(), false, false); for (let i = q; i < b.children.length; i++) b.children[i].renderOrder = 1; PL = null; return b;
@@ -864,7 +864,35 @@
   }
   // nothing solid (a trunk, a pole, a post) stands within PKCLR_R of the line where a car drives up a hill (def.hillAt); set by the build below
   const PKCLR_R = 2.7; let PKCLR = null;
-  function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
+  // (P11, js/trki/predmeti.js) the trees a car can reach (within PK_DOSEG of the road's middle, as REACH of tools/pikes-ovire.mjs) are known to the race: a thick trunk is a solid
+  // post (World.trdno: 0.012 of its height across the radius, 0.12-0.45 m, as tools/trki/ovire.js measures them), a young tree with a stem up to 10 cm a piece of the scenery
+  // that a car knocks down (World.kulisa: its own vertices move with it). Krummholz is old and stout for its height (OCENA: a stem of 0.05 of its height). No draws from R.
+  const PK_DOSEG = 27;   // (P22: a car's middle goes up to 20 m from the asphalt's edge)
+   let PKOUT = null, PKKOS = [];
+  // The cards of a knockable tree ([item, chunk, first vertex, end vertex]) are written down only when the chunks are finished: plNizko removes the cards that
+  // would hide the road's limit and lowers others, in place and in order. pkKosPrej keeps the chunks' positions as they were, pkKosPotem walks both in step
+  // (a kept card has the x and z it had) and gives each tree the run that is left of its cards.
+  const pkKosPrej = () => { const M = new Map(); for (const q of PKKOS) if (!M.has(q[1])) M.set(q[1], q[1].P.slice()); return M; };
+  const pkKosPotem = (M) => { const N = new Map();
+    for (const [g, P0] of M) { const P = g.P, nk = P0.length / 18, nov = new Int32Array(nk + 1); let w = 0;
+      for (let c = 0; c < nk; c++) { nov[c] = w; let ista = w * 3 + 18 <= P.length; for (let k = 0; ista && k < 18; k += 3) ista = P[w * 3 + k] === P0[c * 18 + k] && P[w * 3 + k + 2] === P0[c * 18 + k + 2]; if (ista) w += 6; }
+      nov[nk] = w; N.set(g, nov); }
+    for (const [it, g, v0, v1] of PKKOS) { const nov = N.get(g), a = nov[v0 / 6], e = nov[Math.min(v1 / 6, nov.length - 1)], P = g.P; kos(it, g, a, e); }
+    PKKOS = []; };
+  const pkOb = (x, z) => { if (!PKOUT || typeof TRKI_PREDMETI === 'undefined') return -1; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.d < PK_DOSEG && !(PKCLR && PKCLR(x, z)) ? q.i : -1; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };
+  const pkDeblo = (x, z, r) => { if (pkOb(x, z) >= 0) trdno(PKOUT, x, z, r, 1); };
+  // a board, a banner or a sign within a car's reach falls when a car breaks its posts (P11): what fn draws into the chunks G, and its text meanwhile (PKTAB), is one piece
+  let PKTAB = null;
+  const pkTabla = (x, y, z, fx, fz, W, G, fn) => { const i = pkOb(x, z); if (i < 0) return fn();
+    const it = kulisa(PKOUT, W < 1.5 ? 'tabla_1' : W < 3.6 ? 'tabla_2' : 'tabla_4', x, y, z, Math.atan2(fz, fx), i), n = G.map(g => g.P.length / 3);
+    PKTAB = it; try { fn(); } finally { PKTAB = null; } G.forEach((g, q) => kos(it, g, n[q])); };
+  function pkPine(g, x, y, z, h, col, R, far, sp) {
+    const i = far ? -1 : pkOb(x, z), kind = i >= 0 ? TRKI_PREDMETI.drevesce(h, sp === 5 ? 0.05 * h : 0) : null;
+    if (!kind) { if (i >= 0) trdno(PKOUT, x, z, clamp(0.012 * h, 0.12, 0.45), 1); return pkPine0(g, x, y, z, h, col, R, far, sp); }
+    const it = kulisa(PKOUT, kind, x, y, z, 0, i), b = PL ? PL.a.get(x, z) : null, n0 = g.P.length / 3, n1 = b ? b.P.length / 3 : 0;
+    pkPine0(g, x, y, z, h, col, R, far, sp); kos(it, g, n0); if (b && b.P.length / 3 > n1) PKKOS.push([it, b, n1, b.P.length / 3]);
+  }
+  function pkPine0(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
     const hid = PKCLR && !far && PKCLR(x, z); if (hid) g = new GB();   // (not drawn there; its draws from R are made as before)
     // sp (species; always the same 4 draws from R, the rest hashed from where it stands): 1 Engelmann spruce (narrow, pointed, dark blue-green), 2 Douglas fir (fuller),
     // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind)
@@ -1049,6 +1077,7 @@
         const gv = grove(x, z), pa = y < 150 && y < tl - 35 ? (gv > 0.56 ? lerp(0.5, 0.82, sstep(0.56, 0.7, gv)) : 0.03) * sstep(150, 135, y) : 0;
         const pb = y > tl - 30 ? 0.5 * sstep(tl - 30, tl - 18, y) : 0, q = A();
         if (q < pa || q > 1 - pb) { R(); R(); R(); R();   // (the draws pkPine would have made)
+          if (!far) pkDeblo(x, z, q < pa ? 0.14 : 0.25);   // (P11: a solid trunk)
           if (q < pa) aspen(g, x, yp, z, h * (0.62 + A() * 0.2), far); else bristle(g, x, yp, z, h * (0.75 + A() * 0.3)); }
         else {   // mixed conifers (own stream S): Douglas fir low down, Engelmann spruce and limber pine higher up, grey snags here and there, krummholz at the treeline
           const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), vis = PK_LEPO && (nn.i < 0 || nn.dd > 14) ? sstep(120, 150, y) : 0, sp = rel > -10 ? (u < 0.08 ? 4 : u < 0.2 ? 1 : 5) : u < 0.05 ? 4 : y < 120 ? (u < 0.5 ? 2 : u < 0.78 ? 1 : u < 0.9 ? 3 : 0) : u < 0.52 ? 1 : u < 0.76 ? 3 : u < 0.88 ? 2 : 0;
@@ -1103,14 +1132,12 @@
     };
     const sign = (F, u, v, a, W, H, r) => {   // brown sign facing a (rad from the road's heading; pi + ~0.35: the arriving cars, turned a little towards the road), leaning back so the high cameras read it; a short post under its bottom edge and a tall one behind its top edge at each end
       const [x, z] = F.at(u, v), [fx, fz] = F.dir(a), y = lowest(F, u, v, W / 2, 0.6), g = scen.get(x, z), tl = 0.6, h0 = 0.75, lx = H * Math.sin(tl) + 0.08, pc = [0.3, 0.2, 0.12];
-      for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, Math.atan2(fz, fx), pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, Math.atan2(fz, fx), pc, null, true); }
-      tq(x, y + h0, z, fx, fz, W, H, r, tl); ex(F, u, v, W / 2 + 1.5);
+      pkTabla(x, y, z, fx, fz, W, [g], () => { for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, Math.atan2(fz, fx), pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, Math.atan2(fz, fx), pc, null, true); }
+      tq(x, y + h0, z, fx, fz, W, H, r, tl); }); ex(F, u, v, W / 2 + 1.5);
     };
-    const table = (F, u, v, a, y) => {   // wooden picnic table: top, two benches, two legs and a bench bearer at each end (2 m long; a: its heading from the road's)
-      y = y == null ? lowest(F, u, v, 1, 0.8) - 0.04 : y; const ca = Math.cos(a), sa = Math.sin(a), P = (p, q) => [u + p * ca - q * sa, v + p * sa + q * ca], c = vary(wood, R, 0.12);   // p along the table, q across
-      bx(F, u, v, y + 0.7, 2.0, 0.07, 0.78, c, [c[0] * 1.15, c[1] * 1.15, c[2] * 1.12], a);
-      for (const q of [-0.66, 0.66]) { const [pu, pv] = P(0, q); bx(F, pu, pv, y + 0.42, 2.0, 0.05, 0.3, c, null, a); }
-      for (const p of [-0.72, 0.72]) { let [pu, pv] = P(p, 0); bx(F, pu, pv, y + 0.34, 0.08, 0.07, 1.62, woodD, null, a); for (const q of [-0.36, 0.36]) { [pu, pv] = P(p, q); bx(F, pu, pv, y, 0.08, 0.72, 0.09, woodD, null, a); } }
+    const table = (F, u, v, a, y, pod) => {   // wooden picnic table: top, two benches, two legs and a bench bearer at each end (2 m long; a: its heading from the road's; pod: it stands on a slab that wide)
+      y = y == null ? lowest(F, u, v, 1, 0.8) - 0.04 : y; const c = vary(wood, R, 0.12), [x, z] = F.at(u, v);
+      predmet(K.out, 'miza', x, y, z, F.rot(a), [c[0] / wood[0], c[1] / wood[1], c[2] / wood[2]], pod);   // (P11: loose on the ground, 80 kg: a car shoves it aside or breaks it up; its shape in js/trki/predmeti.js)
     };
     const pine = (F, u, v, h) => { const [x, z] = F.at(u, v); pkPine(scen.get(x, z), x, gy(x, z), z, h, vary(pkLT([0.1, 0.22, 0.12]), R, 0.14), R); };
 
@@ -1121,15 +1148,15 @@
       gravel(side, s0 - 26, s0 - 4, 1.6, 8.4, gravC);
       for (const d of [-20.5, -17.3, -12.8]) { const F = at(d); if (clear(F, 0, 4.4, 1.1, 2.3)) car(F, 0, 4.4, PI / 2 + (R() - 0.5) * 0.12); }
       for (const [d, v, a] of [[2.5, 3.6, 0.25], [7.5, 6.9, -0.2], [0.4, 9.6, 0.1], [12.2, 3.3, -0.35], [-6, 12.2, 0.45]]) { const F = at(d); if (clear(F, 0, v, 1.3, 1.3)) table(F, 0, v, a); }
-      for (const [d, v] of [[5.2, 2.3], [-2.6, 6.8]]) { const F = at(d), [x, z] = F.at(0, v), y = gy(x, z), g = scen.get(x, z); box(g, x, y - 0.1, z, 0.1, 0.92, 0.1, F.rot(), [0.2, 0.2, 0.21]); box(g, x, y + 0.8, z, 0.62, 0.16, 0.44, F.rot(0.4), [0.12, 0.12, 0.13]); }   // pedestal grills
-      { const F = at(-8); bx(F, 0, 2.3, gy(...F.at(0, 2.3)) - 0.1, 0.85, 1.15, 0.7, [0.24, 0.31, 0.25], [0.3, 0.37, 0.31]); }   // bear-proof bin
+      for (const [d, v] of [[5.2, 2.3], [-2.6, 6.8]]) { const F = at(d), [x, z] = F.at(0, v); predmet(K.out, 'zar', x, gy(x, z), z, F.rot()); }   // pedestal grills (P11: a steel pipe in a small footing, it holds a slow car and breaks off under a fast one)
+      { const F = at(-8), [x, z] = F.at(0, 2.3); predmet(K.out, 'kos_medved', x, gy(x, z), z, F.rot()); }   // bear-proof bin (P11: 150 kg of steel bolted to its pad)
       { const F = at(19), vs = 6.4;   // open shelter: concrete slab, six posts, eave beams, a shingle gable roof over two tables
         if (clear(F, 0, vs, 4.2, 2.9)) { const y = lowest(F, 0, vs, 3.7, 2.4), L = 7, D = 4.4, H = 2.45, [x, z] = F.at(0, vs);
           bx(F, 0, vs, y - 0.2, L + 0.5, 0.36, D + 0.5, [0.6, 0.59, 0.56]);
-          for (const p of [-L / 2, 0, L / 2]) for (const q of [-D / 2, D / 2]) bx(F, p, vs + q, y + 0.1, 0.2, H, 0.2, wood);
+          for (const p of [-L / 2, 0, L / 2]) for (const q of [-D / 2, D / 2]) { const [px, pz] = F.at(p, vs + q); predmet(K.out, 'steber_les', px, y + 0.1, pz, F.rot(), null, 0.45); }   // (P11: 20 cm timber posts, each stops a car below 30 km/h and snaps above)
           for (const q of [-D / 2, D / 2]) bx(F, 0, vs + q, y + H, L + 0.5, 0.24, 0.26, woodD);
           gable(scen.get(x, z), x, y + H + 0.22, z, L + 1.1, D + 1.4, 1.5, F.rot(), [0.27, 0.2, 0.15], wood);
-          table(F, -1.7, vs, PI / 2, y + 0.16); table(F, 1.7, vs, PI / 2, y + 0.16); ex(F, 0, vs, 6.5); } }
+          table(F, -1.7, vs, PI / 2, y + 0.16, 2.3); table(F, 1.7, vs, PI / 2, y + 0.16, 2.3); ex(F, 0, vs, 6.5); } }
       for (const [d, v, h] of [[-9, 15.5, 11], [5.5, 14, 12.5], [11.5, 13.5, 10], [28.5, 12, 11.5], [-25, 13, 9.5], [-14, 12.2, 8]]) pine(at(d), 0, v, h);
       guy(at(3.4), 0, 5.0, -PI / 2 + 0.4); guy(at(1.6), 0, 2.2, PI / 2); guy(at(-15.1), 0, 2.4, PI / 2 + 0.6); guy(at(17.6), 0, 5.1, 0.3); guy(at(20.5), 0, 7.4, PI + 0.2); guy(at(8.8), 0, 5.3, PI);
       ex(at(0), 0, 7, 18); ex(at(-14), 0, 5, 13);
@@ -1461,6 +1488,7 @@
       info.posts.push([Math.round(p.s), p.side, +Math.hypot(p.x - T.px[i], p.z - T.pz[i]).toFixed(1)]);
       if (hp) {   // scaffold platform: grey tubes, an orange deck edged white, a rail, a ladder at the back, a high canopy over the back half, two marshals
         const deck = p.hi + 1.3, top = deck + 2.4, SC = [0.62, 0.63, 0.66];
+        { const [x, z] = P(0, 0); if (pkOb(x, z) >= 0) trdno(PKOUT, x, z, 1.75); }   // (P11: a steel scaffold with its deck and the marshals on it stops a car)
         for (const [a, b] of [[1.35, 1.15], [1.35, -1.15], [-1.35, 1.15], [-1.35, -1.15]]) { const [lx, lz] = P(a, b), ly = gy(lx, lz) - 0.15; box(g, lx, ly, lz, 0.08, deck - ly, 0.08, hd, SC, null, true); }
         { const [x, z] = P(0, 0); box(g, x, deck - 0.14, z, 2.9, 0.14, 2.5, hd, WHT, [0.72, 0.5, 0.3], true); box(g, x, deck - 0.9, z, 2.8, 0.06, 2.4, hd, SC, null, true); }
         for (const b of [-1.15]) { const [x, z] = P(0, b); box(g, x, deck + 0.95, z, 2.9, 0.07, 0.07, hd, SC); }
@@ -1535,8 +1563,8 @@
       const osm = PK_REDKO && { 8: 581, 9: 1094, 10: 1573, 11: 2052, 12: 2531, 13: 2892 }[m];   // (asphalt road: where OpenStreetMap has the mileposts 8, 9, 12 and 13; 10 and 11 evenly between them, the rest by the course's length)
       const p = spot(sStart + (osm || (m - 7) * 1609.34 * (sFin - sStart) / 19990), [1], [0.05, 0.6], 1, 1, 24, 0.6); if (!p) continue;
       const [fx, fz] = nrm(-p.tx * 0.7 - p.nx * 0.7, -p.tz * 0.7 - p.nz * 0.7), k = m - 8, g = scen.get(p.x, p.z);
-      const mid = board(p.x, p.hi + 1.2, p.z, fx, fz, 1.3, 1.625, 0.55, q((k % 8) * 128, 384 + Math.floor(k / 8) * 160, 128, 160), [0.12, 0.3, 0.18]);
-      box(g, mid[0] - fx * 0.08, p.lo - 0.2, mid[2] - fz * 0.08, 0.12, mid[1] - p.lo + 0.2, 0.12, Math.atan2(fz, fx), [0.62, 0.63, 0.66], null, true);
+      pkTabla(p.x, p.lo, p.z, fx, fz, 1.3, [g], () => { const mid = board(p.x, p.hi + 1.2, p.z, fx, fz, 1.3, 1.625, 0.55, q((k % 8) * 128, 384 + Math.floor(k / 8) * 160, 128, 160), [0.12, 0.3, 0.18]);
+      box(g, mid[0] - fx * 0.08, p.lo - 0.2, mid[2] - fz * 0.08, 0.12, mid[1] - p.lo + 0.2, 0.12, Math.atan2(fz, fx), [0.62, 0.63, 0.66], null, true); });
       excl.push({ x: p.x, z: p.z, r: 1.2 });
     }
 
@@ -1545,16 +1573,16 @@
       let i0 = 0; while (i0 < T.N - 1 && T.altAt(T.hy[i0]) < ft * 0.3048) i0++;
       const p = spot(i0 * T.ds, [1, -1], [0.1, 1.2], 3.4, 4.6, 44, 0.9); if (!p) return;
       const [fx, fz] = nrm(-p.tx * 0.65 - p.nx * 0.76, -p.tz * 0.65 - p.nz * 0.76), g = scen.get(p.x, p.z), ux = fz, uz = -fx, wood = [0.34, 0.22, 0.12];
-      const mid = board(p.x, p.hi + 0.9, p.z, fx, fz, 4.2, 1.97, 0.5, q((k % 3) * 341, 704 + Math.floor(k / 3) * 160, 341, 160), [0.36, 0.24, 0.14]);
-      for (const o of [-1.5, 1.5]) box(g, mid[0] - fx * 0.1 + ux * o, p.lo - 0.2, mid[2] - fz * 0.1 + uz * o, 0.2, mid[1] - p.lo + 0.2, 0.2, Math.atan2(fz, fx), wood, null, true);
+      pkTabla(p.x, p.lo, p.z, fx, fz, 4.2, [g], () => { const mid = board(p.x, p.hi + 0.9, p.z, fx, fz, 4.2, 1.97, 0.5, q((k % 3) * 341, 704 + Math.floor(k / 3) * 160, 341, 160), [0.36, 0.24, 0.14]);
+      for (const o of [-1.5, 1.5]) box(g, mid[0] - fx * 0.1 + ux * o, p.lo - 0.2, mid[2] - fz * 0.1 + uz * o, 0.2, mid[1] - p.lo + 0.2, 0.2, Math.atan2(fz, fx), wood, null, true); });
       excl.push({ x: p.x, z: p.z, r: 2.6 });
     });
 
     /* banners with the places and heights of the mountain on frames just beyond the barrier, facing the road: after the start, around each checkpoint gantry, before the finish */
     const row = (sa, sb, side) => { let b = Math.floor(R() * 6);
       for (let s = sa; s < sb; s += 5.4) { const p = spot(s, [side], [0.05, 0.5], 4.8, 0.8, 0, 0.8); if (!p) continue; b = (b + 1) % 6;
-        const g = scen.get(p.x, p.z), mid = board(p.x, p.hi + 0.45, p.z, -p.nx, -p.nz, 4.4, 1.1, 0.6, q((b % 2) * 512, Math.floor(b / 2) * 128, 512, 128), [0.3, 0.3, 0.32]);
-        for (const o of [-1.7, 1.7]) box(g, mid[0] + p.nx * 0.07 + p.tx * o, p.lo - 0.2, mid[2] + p.nz * 0.07 + p.tz * o, 0.1, mid[1] - p.lo + 0.2, 0.1, T.hd[p.i], [0.42, 0.43, 0.46], null, true);
+        const g = scen.get(p.x, p.z); pkTabla(p.x, p.lo, p.z, -p.nx, -p.nz, 4.4, [g], () => { const mid = board(p.x, p.hi + 0.45, p.z, -p.nx, -p.nz, 4.4, 1.1, 0.6, q((b % 2) * 512, Math.floor(b / 2) * 128, 512, 128), [0.3, 0.3, 0.32]);
+        for (const o of [-1.7, 1.7]) box(g, mid[0] + p.nx * 0.07 + p.tx * o, p.lo - 0.2, mid[2] + p.nz * 0.07 + p.tz * o, 0.1, mid[1] - p.lo + 0.2, 0.1, T.hd[p.i], [0.42, 0.43, 0.46], null, true); });
         excl.push({ x: p.x, z: p.z, r: 2.5 }); } };
     for (const side of [-1, 1]) { row(sStart + 70, sStart + 150, side); row(sFin - 150, sFin - 44, side); for (const s0 of T.cpS) row(s0 - 50, s0 + 46, side); }
 
@@ -1689,8 +1717,8 @@
     };
     const sign = (F, u, v, a, W, H, r, pc) => {   // sign on two short and two tall posts, leaning back so the high cameras read it (as in pkLandmarks)
       const [x, z] = F.at(u, v), [fx, fz] = F.dir(a), y = lowest(F, u, v, W / 2, 0.6), g = scen.get(x, z), tl = 0.6, h0 = 0.75, lx = H * Math.sin(tl) + 0.08; pc = pc || [0.3, 0.2, 0.12];
-      for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, Math.atan2(fz, fx), pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, Math.atan2(fz, fx), pc, null, true); }
-      tq(x, y + h0, z, fx, fz, W, H, r, tl); ex(x, z, W / 2 + 1.5);
+      pkTabla(x, y, z, fx, fz, W, [g], () => { for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, Math.atan2(fz, fx), pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, Math.atan2(fz, fx), pc, null, true); }
+      tq(x, y + h0, z, fx, fz, W, H, r, tl); }); ex(x, z, W / 2 + 1.5);
     };
     const pine = (x, z, h) => pkPine(scen.get(x, z), x, gy(x, z), z, h, vary(pkLT([0.1, 0.22, 0.12]), R, 0.14), R);
     const guy = (x, z, a) => K.putPerson(x, z, a, K.fans[Math.floor(R() * K.fans.length)]);   // a visitor facing yaw a (0: +z)
@@ -2327,8 +2355,8 @@
       const W = 4.4, H = 1.1, [x, z] = F.at(0, v), [fx, fz] = F.dir(a), tl = 0.6, h0 = 0.75, lx = H * Math.sin(tl) + 0.08, pc = [0.3, 0.2, 0.12], ro = Math.atan2(fz, fx), g = scen.get(x, z), P = [[x, z]];
       for (const o of [-W * 0.38, W * 0.38]) P.push([x + fz * o - fx * 0.08, z - fx * o - fz * 0.08], [x + fz * o - fx * lx, z - fx * o - fz * lx]);
       const y = lo(P);
-      for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, ro, pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, ro, pc, null, true); }
-      tq(x, y + h0, z, fx, fz, W, H, ins(r), tl); ex(x, z, W / 2 + 1.5); };
+      pkTabla(x, y, z, fx, fz, W, [g], () => { for (const o of [-W * 0.38, W * 0.38]) { const px = x + fz * o, pz = z - fx * o; box(g, px - fx * 0.08, y - 0.3, pz - fz * 0.08, 0.14, h0 + 0.3, 0.14, ro, pc, null, true); box(g, px - fx * lx, y - 0.3, pz - fz * lx, 0.14, h0 + H * Math.cos(tl) + 0.36, 0.14, ro, pc, null, true); }
+      tq(x, y + h0, z, fx, fz, W, H, ins(r), tl); }); ex(x, z, W / 2 + 1.5); };
     const signAt = (s0, s1, side, v, r) => {   // the sign at the first spot from s0 towards s1 where it fits, facing the arriving cars (turned a little towards the road); -> its s
       const st = s1 > s0 ? 1 : -1;
       for (let s = s0; st * (s1 - s) >= 0; s += st) { const F = fr(s, side), [x, z] = F.at(0, v), [fx, fz] = F.dir(PI + 0.35), P = [[x, z]];
@@ -4134,6 +4162,7 @@
       tvCam(g, cx0, deck, cz0, fx, fz, 1); man(g, cx0 - fx * 0.75, deck, cz0 - fz * 0.75, fx, fz, crew, { up: 1, hat: DARK });
       { const [x, z] = P(0, 1.38); board(x, deck + 0.42, z, -nx, -nz, 2.6, 0.33, AT.tv, sh(crew, 0.6)); }
       { const [x, z] = P(1.0, -0.9); box(g, x, deck, z, 0.5, 0.5, 0.4, hd, [0.2, 0.22, 0.25]); box(g, x, deck + 0.5, z, 0.42, 0.04, 0.34, hd, [0.85, 0.85, 0.85]); }   // a flight case with a laptop
+      if (pkOb(p.x, p.z) >= 0) trdno(PKOUT, p.x, p.z, 1.75);   // (P11: a braced steel tower stops a car)
       ex(p.x, p.z, 2.4); info.tv.push([Math.round(p.s - sStart), p.side, +(p.hi - p.lo).toFixed(1)]);
     };
     const jib = (d, sides, aimD) => {   // a camera crane: a dolly on wheels, a column, the boom tilted up out over the verge (counterweights at its back), the remote head at its tip, the operator with a monitor behind
@@ -4487,7 +4516,7 @@
       const sp = spotNear(s0, s0 + 24, [side, -side], [W / 2 + 0.2, W / 2 + 2.5], W / 2 + 0.3, 0.45, (q) => Math.atan2(q.nz, q.nx)); if (!sp) return;
       const fx = -sp.tx * 0.955 + sp.fx * 0.296, fz = -sp.tz * 0.955 + sp.fz * 0.296, a = Math.atan2(fz, fx), ux = fz, uz = -fx, y = Math.max(lowest(sp.x, sp.z, a, 0.4, W / 2), gy(sp.x, sp.z) - 0.12), g = SG(sp.x, sp.z);   // (facing back down the road, turned a little to its middle; sp.fx: towards the road)
       const pc = kind === 0 ? [0.36, 0.25, 0.15] : [0.55, 0.56, 0.58], h0 = kind >= 3 ? 1.3 : 1.0, lx = H * Math.sin(tl);
-      if (kind >= 3) {   // a diamond on one post: the quad's corners at the diamond's points
+      pkTabla(sp.x, y, sp.z, fx, fz, kind >= 3 ? 1 : W, [g, tb], () => { if (kind >= 3) {   // a diamond on one post: the quad's corners at the diamond's points
         const hd = H / Math.SQRT2 * 1.0, cx = sp.x, cz = sp.z, kx = -fx * Math.sin(tl), ky = Math.cos(tl), kz = -fz * Math.sin(tl), yc = y + h0 + hd * ky;
         post(g, cx - fx * (0.08 + hd * Math.sin(tl)), y, cz - fz * (0.08 + hd * Math.sin(tl)), h0 + hd * 1.6, pc);
         for (const f of [1, -1]) { const ox = fx * 0.03 * f, oz = fz * 0.03 * f, u = [ux * hd * f, 0, uz * hd * f], k = [kx * hd, ky * hd, kz * hd], c = [cx + ox, yc, cz + oz];
@@ -4496,7 +4525,7 @@
       } else {
         for (const o of [-W * 0.33, W * 0.33]) { const px = sp.x + ux * o, pz = sp.z + uz * o; post(g, px - fx * 0.1, y, pz - fz * 0.1, h0 + 0.3, pc); post(g, px - fx * (lx + 0.08), y, pz - fz * (lx + 0.08), h0 + H * Math.cos(tl) + 0.1, pc); }
         tq(sp.x, y + h0, sp.z, fx, fz, W, H, r, tl, kind === 0 ? r : A.back);
-      }
+      } });
       ex(sp.x, sp.z, W / 2 + 0.8); st.signs++; };
     const foto = (x, z, tx, tz) => { if (!ok(x, z)) return; off(x, z, 1.8); const g = K.noShadow(x, z), y = gy(x, z), col = [[0.46, 0.42, 0.3], [0.24, 0.3, 0.42], [0.16, 0.17, 0.18], [0.36, 0.3, 0.22]][Math.floor(R() * 4)], ro = R() * PI;   // a photographer (film camera, a bag at his feet; no hi-vis then): khaki, denim or a dark jacket
       if (!K.putPerson(x, z, Math.atan2(tx - x, tz - z), col)) return; box(g, x + 0.45, y - 0.02, z + 0.3, 0.38, 0.26, 0.24, ro, [0.1, 0.1, 0.11], null, true);
@@ -4780,7 +4809,7 @@
     const HW = T.def.hillAt ? [new Uint8Array(N), new Uint8Array(N)] : null;   // (per side: 1 inside a named stretch)
     if (HW) for (const [a, b, sd] of T.def.hillAt) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) HW[sd > 0 ? 1 : 0][i] = 1;
     const hOn = out.pkHill = (i, side) => { const si = side > 0 ? 1 : 0; return !!(HW && T.hill && HW[si][i] && T.hill.on[si][i]); };
-    PKCLR = HW ? (x, z) => { const q = pkNear(x, z), dd = q.dd, i = q.i, sd = q.lat > 0 ? 1 : -1; return i >= 0 && dd < PKCLR_R && (hOn(i, sd) || hOn(Math.max(0, i - 2), sd) || hOn(Math.min(N - 1, i + 2), sd)); } : null;
+    PKOUT = out; PKKOS = []; PKCLR = HW ? (x, z) => { const q = pkNear(x, z), dd = q.dd, i = q.i, sd = q.lat > 0 ? 1 : -1; return i >= 0 && dd < PKCLR_R && (hOn(i, sd) || hOn(Math.max(0, i - 2), sd) || hOn(Math.min(N - 1, i + 2), sd)); } : null;
     // flat ground: the paddock below the start, the car park at the summit (behind the road's end), the summit house's plot
     P.pads.push({ x: T.px[0] - T.tx[0] * 18, z: T.pz[0] - T.tz[0] * 18, r: 30, h: T.hy[0] - 0.3 });
     const padE = { x: T.px[iE] + T.tx[iE] * 30, z: T.pz[iE] + T.tz[iE] * 30, r: 28, b: 36, h: T.hy[iE] - 0.3 }; P.pads.push(padE);
@@ -5035,7 +5064,7 @@
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(110), W1 = [1, 1, 1];
     PL = T.def.id === 'pikes' || T.def.id === 'pikesg' ? { a: new Chunks(110, true), b: plZam(500), r: new Chunks(110), s: plZam(440) } : null; plT = PL ? T : null;
-    const txt = () => { const C = plZam(1000); return { quadO: (...a) => C.get(a[0][0], a[0][2]).quadO(...a), addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 1 km chunks, a few hundred vertices on the whole road
+    const txt = () => { const C = plZam(1000); return { quadO: (...a) => { const g = C.get(a[0][0], a[0][2]), n = g.P.length / 3; g.quadO(...a); if (PKTAB) kos(PKTAB, g, n); }, addTo: (mat) => C.addTo(root, mat, false, true) }; };   // text boards: 1 km chunks, a few hundred vertices on the whole road
     const ban = txt();
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     const fans = [[0.9, 0.2, 0.15], [0.96, 0.82, 0.2], [0.2, 0.45, 0.9], [0.95, 0.95, 0.95], [0.2, 0.7, 0.3], [1, 0.55, 0.1], [0.15, 0.5, 0.55], [0.7, 0.2, 0.5], [0.12, 0.14, 0.2]];
@@ -5217,7 +5246,7 @@
       // (tools/pikes-hribi.mjs reads the ground past the line here: the verge as drawn (P.vp), then the terrain, above the road's axis, o m out from it; skip: no hill there)
       if (HW) out.hillProbe = { skip: (i, side) => !HW[side > 0 ? 1 : 0][i] || !!mouth[side > 0 ? 1 : 0][i],
         g: (i, side, o) => { const q = P.vp[side > 0 ? 1 : 0][i]; if (o < q[3][0]) for (let k = 1; k < 4; k++) if (o <= q[k][0]) return lerp(q[k - 1][1], q[k][1], (o - q[k - 1][0]) / Math.max(1e-6, q[k][0] - q[k - 1][0])); return pkGround(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o) - T.hy[i]; } };
-      const kp = pikesProps(out, mkPosts).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line:
+      const kp = pikesProps(out, mkPosts).spots; predmetiTla(out, pkGround);   // (P11: the things out in the country fall onto the drawn ground)   // knockable where they fit on the verge; the rest stay fixed beside the barrier line:
       for (const sp of mkPosts) { if (kp.has(sp) || hOn(sp[0], sp[1])) continue;   // (none past the line where a car drives up the hill)
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), tall = T.hy[i] > 330 ? 1.9 : 1;
         // white marker post with a black band and an orange reflector (taller snow poles near the top)

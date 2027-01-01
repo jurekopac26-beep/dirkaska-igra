@@ -58,13 +58,14 @@
     // the first free place for a thing of radius r between sa and sb on 'side', tried at the offsets exs
     const spot = (sa, sb, side, exs, r, dd) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd)) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const noseIn = (p) => Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.3;   // nose to the track: out in a moment
 
     /* ---- the pieces ---- */
     const ours = (x, z) => mine.some((m) => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (m[2] + 1.6) ** 2);   // (inside our own keep-out, not the world's)
     const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 1.5 || (excluded(x, z) && !ours(x, z))) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose }, 1); if (ok) st.people++; return ok; };
     const lightBar = (g, x, y, z, rot, c2) => box(g, x, y, z, 0.24, 0.12, 1.2, rot, WHITE, c2, true);
-    const extinguisher = (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.1, 0.62, 6, RED, DARK); };
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.1, 0.62, 6, RED, DARK); });   // P11
     const marshal = (p) => { if (!man(p.x, p.z, -p.ox, -p.oz, HIO, 0)) return false; extinguisher(pt(p.s + 0.9, p.side, (p.ex || 3) + 0.2)); st.marshals++; return true; };
     const ambulance = (p, rot) => {   // a yellow van, a green band along it, a light bar
       const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, AMB, 4, undefined, true);
@@ -75,20 +76,21 @@
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, WHITE, null, true); lightBar(g, p.x + c * 0.4, y + 1.62, p.z + s * 0.4, rot, [1, 0.6, 0.1]);
       box(g, p.x - c * 1.5, y + 0.9, p.z - s * 1.5, 1.5, 0.7, 1.7, rot, [0.78, 0.8, 0.82], null, true); st.rescue++;
     };
-    const tCone = (p) => { const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const water = (p, k) => { const g = G(p), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); };   // a water-filled barrier, red and white in turn
-    const steelFence = (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet
+    const tCone = P11('stozec_kul', (p) => { const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
+    const water = P11('voda', (p, k) => { const g = G(p), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); });   // a water-filled barrier, red and white in turn   // P11
+    const steelFence = P11('zapora', (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.03, 0.86, 0.03, p.rot, STEEL, null, true);
-    };
+    });   // P11
     // red and white tape on thin posts every 4 m from sa to sb at ex (the strips: short flat boxes in the two colours in turn)
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 4) { const p = pt(s, side, ex); if (nrNear(p.x, p.z).dd < 1 || excluded(p.x, p.z)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.15, 0.05, p.rot, WHITE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.15, 0.05, p.rot, WHITE, null, true);   // P11
         if (a) { const dx = p.x - a.x, dz = p.z - a.z, len = Math.hypot(dx, dz), r = Math.atan2(dz, dx), y0 = (a.y + p.y) / 2 + 0.92;
           for (let k = 0; k < 4; k++) { const t = (k + 0.5) / 4; box(g, a.x + dx * t, y0, a.z + dz * t, len / 4, 0.07, 0.01, r, k % 2 ? WHITE : RED, null, true); } }
+        });   // P11
         a = p; } };
     const car = (p, rot, kind, far) => { parkedCar(G(p), p.x, lowY(p, 1.3) + 0.02, p.z, rot, pick(CARS), kind, far); st.cars++; };   // (far: the light form, without bumpers and lamps)
     // a team's pitch in the paddock: a van, an open car trailer beside it and an awning (four posts, a flat roof) between them

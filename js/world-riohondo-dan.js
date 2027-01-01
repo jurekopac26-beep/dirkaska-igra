@@ -61,6 +61,7 @@
     const clear = (p, r) => !CR.avoidL.some((a) => (p.x - a[0]) ** 2 + (p.z - a[1]) ** 2 < (r + a[2]) ** 2);
     const spot = (sa, sb, side, exs, r, dd, clr) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd) && (!clr || clear(p, r))) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     const ljudje = o.rhLjudje = [], tabor = o.rhTabor = [];   // (where our people and the camp's things stand: their soft shadows, js/world-riohondo-realizem.js)
     /* ---- the pieces ---- */
@@ -86,26 +87,27 @@
         lightBar(g, x - c * 0.2, y + 2.82, z - s * 0.2, rot, RED); }
       st.fire++;
     };
-    const tCone = (p) => { const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const water = (p, k) => { const g = G(p), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); };   // a water-filled barrier, orange and white in turn
+    const tCone = P11('stozec_kul', (p) => { const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
+    const water = P11('voda', (p, k) => { const g = G(p), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); });   // a water-filled barrier, orange and white in turn   // P11
     // a face toward the track only (the chase camera is always on the track's side; the far side is never seen): a vertical quad w wide, from
     // y0 to y1, centred d metres along the road from p and 'f' metres nearer the track than p (f keeps the rails before the bars: no z-fight)
     const face = (g, p, d, f, w, y0, y1, col) => { const c = Math.cos(p.rot), s = Math.sin(p.rot), cx = p.x + c * d - p.ox * f, cz = p.z + s * d - p.oz * f, hx = c * w / 2, hz = s * w / 2;
       g.quadO([cx - hx, y0, cz - hz], [cx + hx, y0, cz + hz], [cx + hx, y1, cz + hz], [cx - hx, y1, cz - hz], col, [cx + p.ox, (y0 + y1) / 2, cz + p.oz]); };
-    const steelFence = (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet (the track's faces: ~80 vertices, not ~470 of boxes)
+    const steelFence = P11('zapora', (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet (the track's faces: ~80 vertices, not ~470 of boxes)   // P11
       const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       face(g, p, 0, 0.03, 2.5, y + 1.05, y + 1.1, STEEL); face(g, p, 0, 0.03, 2.5, y + 0.18, y + 0.23, STEEL);
       for (const d of [-1.22, 1.22]) { face(g, p, d, 0.04, 0.05, y, y + 1.1, STEEL);
         const fx = p.x + c * d * 0.8, fz = p.z + s * d * 0.8, a = 0.03, b = 0.3;   // the foot: its top
         g.quadO([fx - c * a - p.ox * b, y + 0.05, fz - s * a - p.oz * b], [fx + c * a - p.ox * b, y + 0.05, fz + s * a - p.oz * b], [fx + c * a + p.ox * b, y + 0.05, fz + s * a + p.oz * b], [fx - c * a + p.ox * b, y + 0.05, fz - s * a + p.oz * b], STEEL, [fx, y - 1, fz]); }
       for (let k = -3; k <= 3; k++) face(g, p, k * 0.3, 0, 0.03, y + 0.2, y + 1.06, STEEL);
-    };
+    });   // P11
     // red and white tape on thin posts every 4 m from sa to sb at ex (the strips: short flat faces toward the track in the two colours in turn)
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 4) { const p = pt(s, side, ex); if (nrNear(p.x, p.z).dd < 1 || excluded(p.x, p.z)) { a = null; continue; }
-        const g = G(p); face(g, p, 0, 0.01, 0.05, p.y - 0.1, p.y + 1.05, WHITE);
+        P11.trak(() => { const g = G(p); face(g, p, 0, 0.01, 0.05, p.y - 0.1, p.y + 1.05, WHITE);   // P11
         if (a) { const dx = p.x - a.x, dz = p.z - a.z, len = Math.hypot(dx, dz), y0 = (a.y + p.y) / 2 + 0.92, m = { x: (a.x + p.x) / 2, z: (a.z + p.z) / 2, rot: Math.atan2(dz, dx), ox: p.ox, oz: p.oz };
           for (let k = 0; k < 4; k++) face(g, m, ((k + 0.5) / 4 - 0.5) * len, 0.02, len / 4, y0, y0 + 0.07, k % 2 ? WHITE : RED); }
+        });   // P11
         a = p; } };
     const car = (p, rot, kind) => { parkedCar(G(p), p.x, lowY(p, 1.3) + 0.02, p.z, rot, pick(CARS), kind); st.cars++; };
 

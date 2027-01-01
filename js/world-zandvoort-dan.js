@@ -57,6 +57,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z);
+    const P11 = A.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     /* ---- the ground: free places ---- */
     const mine = [];   // own footprints [x, z, r]
@@ -99,19 +100,19 @@
       for (let q = 0; q < n; q++) { const x0 = ax + (bx - ax) * q / n, z0 = az + (bz - az) * q / n, x1 = ax + (bx - ax) * (q + 1) / n, z1 = az + (bz - az) * (q + 1) / n;
         if (excluded((x0 + x1) / 2, (z0 + z1) / 2) || nrNear((x0 + x1) / 2, (z0 + z1) / 2).dd < 6) continue; panel(x0, z0, x1, z1); claim((x0 + x1) / 2, (z0 + z1) / 2, 1.2); st.fence++; } } };
     // a steel crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet, along r
-    const steel = (x, z, r) => { const g = G(x, z), c = Math.cos(r), s = Math.sin(r), y = gy(x, z) - 0.03;
+    const steel = P11('zapora', (x, z, r) => { const g = G(x, z), c = Math.cos(r), s = Math.sin(r), y = gy(x, z) - 0.03;   // P11
       box(g, x, y + 1.05, z, 2.5, 0.05, 0.05, r, STEEL, null, true); box(g, x, y + 0.18, z, 2.5, 0.05, 0.05, r, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, x + c * d, y, z + s * d, 0.05, 1.1, 0.05, r, STEEL, null, true); box(g, x + c * d * 0.8, y, z + s * d * 0.8, 0.06, 0.05, 0.6, r, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const d = k * 0.3, x0 = x + c * (d - 0.02), z0 = z + s * (d - 0.02), x1 = x + c * (d + 0.02), z1 = z + s * (d + 0.02);
-        dq(g, [x0, y + 0.2, z0], [x1, y + 0.2, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [-s, c]); } };
-    const toilet = (x, z, r, col, dx, dz) => { const g = G(x, z), y = gy(x, z) - 0.03;   // portable toilet, its door towards (dx, dz)
+        dq(g, [x0, y + 0.2, z0], [x1, y + 0.2, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [-s, c]); } });   // P11
+    const toilet = P11('wc_kul', (x, z, r, col, dx, dz) => { const g = G(x, z), y = gy(x, z) - 0.03;   // portable toilet, its door towards (dx, dz)   // P11
       box(g, x, y, z, 1.15, 2.25, 1.15, r, col, null, true); box(g, x, y + 2.25, z, 1.26, 0.1, 1.26, r, WHITE, null, true);
-      box(g, x + dx * 0.58, y + 0.15, z + dz * 0.58, 0.72, 1.85, 0.04, r, lite(col, 1.25), null, true); };
+      box(g, x + dx * 0.58, y + 0.15, z + dz * 0.58, 0.72, 1.85, 0.04, r, lite(col, 1.25), null, true); });   // P11
     // a canopy w x d in one colour on four legs; a stall: a counter under it on the (dx, dz) side
-    const canopy = (x, z, r, col, w, d, counter, dx, dz) => { const g = G(x, z), c = Math.cos(r), s = Math.sin(r), y = gy(x, z) - 0.03, hw = w / 2 - 0.05, hd = d / 2 - 0.05;
+    const canopy = P11('sotor', (x, z, r, col, w, d, counter, dx, dz) => { const g = G(x, z), c = Math.cos(r), s = Math.sin(r), y = gy(x, z) - 0.03, hw = w / 2 - 0.05, hd = d / 2 - 0.05;   // P11
       for (const [u, v] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]]) box(g, x + u * c - v * s, y, z + u * s + v * c, 0.06, 2.2, 0.06, r, POLE, null, true);
       box(g, x, y + 2.15, z, w + 0.06, 0.3, d + 0.06, r, col, null, true); cone(g, x, y + 2.45, z, Math.hypot(w, d) / 2, 0.8, 4, col, lite(col, 1.1), r + PI / 4);
-      if (counter) box(g, x + dx * (hd - 0.4), y, z + dz * (hd - 0.4), w - 0.4, 1.0, 0.6, r, WHITE, counter, true); };
+      if (counter) box(g, x + dx * (hd - 0.4), y, z + dz * (hd - 0.4), w - 0.4, 1.0, 0.6, r, WHITE, counter, true); });   // P11
     // a bicycle standing along v (two wheels, the frame, the bar)
     const bike = (g, x, z, r, col) => { const y = gy(x, z), c = Math.cos(r + PI / 2), s = Math.sin(r + PI / 2);
       for (const d of [-0.52, 0.52]) box(g, x + c * d, y, z + s * d, 0.66, 0.66, 0.04, r + PI / 2, TYRE, null, true);
@@ -126,13 +127,13 @@
       st.bikes += n; return n; };
     // a screen with a plain face (no picture, no lettering) w x h, its bottom at 'lift', on legs, facing (fx, fz): the fan zone's big one
     // on two truss legs, the info screens of the walking routes on one concrete foot
-    const screen = (x, z, w, h, lift, fx, fz, big) => { const g = G(x, z), y = gy(x, z) - 0.03, r = Math.atan2(fz, fx) + PI / 2, c = Math.cos(r), s = Math.sin(r);
+    const screen = P11('trdno', (x, z, w, h, lift, fx, fz, big) => { const g = G(x, z), y = gy(x, z) - 0.03, r = Math.atan2(fz, fx) + PI / 2, c = Math.cos(r), s = Math.sin(r);   // P11
       if (big) for (const d of [-w / 2 + 0.4, w / 2 - 0.4]) box(g, x + c * d, y, z + s * d, 0.4, lift + 0.2, 0.4, r, STEEL, null, true);
       else box(g, x, y, z, 1.2, 0.5, 0.8, r, FOOT, null, true), box(g, x, y + 0.5, z, 0.16, lift - 0.5, 0.16, r, POLE, null, true);
       box(g, x - fx * 0.08, y + lift, z - fz * 0.08, w, h, 0.3, r, [0.3, 0.31, 0.33], null, false);
       dq(g, [x + fx * 0.09 + c * (w / 2 - 0.12), y + lift + 0.12, z + fz * 0.09 + s * (w / 2 - 0.12)], [x + fx * 0.09 - c * (w / 2 - 0.12), y + lift + 0.12, z + fz * 0.09 - s * (w / 2 - 0.12)],
         [x + fx * 0.09 - c * (w / 2 - 0.12), y + lift + h - 0.12, z + fz * 0.09 - s * (w / 2 - 0.12)], [x + fx * 0.09 + c * (w / 2 - 0.12), y + lift + h - 0.12, z + fz * 0.09 + s * (w / 2 - 0.12)],
-        [0.36, 0.5, 0.62], [-fx, -fz]); st.screens++; };
+        [0.36, 0.5, 0.62], [-fx, -fz]); st.screens++; });   // P11
 
     /* ---- the groups ---- */
     // an entrance at a gate (v: outwards, where the visitors come from): the site fence either side of it, four lanes of steel fences

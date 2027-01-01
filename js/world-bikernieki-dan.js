@@ -31,6 +31,7 @@
 
   function lay(o) {
     const { scen, exclPush, excluded, CR } = o, { T, box, cone, crAt, crowdPut, parkedCar, nrGround, nrNear, rng } = A;
+    const P11 = A.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const R = rng(6173), st = { fences: 0, people: 0, marshals: 0, canopies: 0, vehicles: 0, wc: 0, racks: 0, cones: 0 };
     const pick = (a) => a[Math.floor(R() * a.length)];
     const L = T.len, S = (m) => ((T.startS + m) % L + L) % L;   // metres after the start line -> the track's s
@@ -52,20 +53,20 @@
     const mAt = (x, z) => { const i = T.nearestIdx(x, z); return ((i * T.ds - T.startS) % L + L) % L; };
 
     /* ---- the pieces ---- */
-    const steelFence = (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
+    const steelFence = P11('zapora', (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { const x = p.x + c * d, z = p.z + s * d; box(g, x, y, z, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, x, y, z, 0.08, 0.04, 0.7, p.rot, STEEL, null, true); }
       for (const d of [-0.6, 0, 0.6]) box(g, p.x + c * d, y + 0.18, p.z + s * d, 0.025, 0.87, 0.025, p.rot, STEEL, null, true);
       st.fences++;
-    };
-    const canopy = (p, col, rot) => {   // a 3 x 3 m folding canopy: four legs, a roof of one colour, its valance
+    });   // P11
+    const canopy = P11('sotor', (p, col, rot) => {   // a 3 x 3 m folding canopy: four legs, a roof of one colour, its valance   // P11
       const g = scen.get(p.x, p.z), y = lowY(p, 2), c = Math.cos(rot), s = Math.sin(rot);
       for (const [a, b] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + a * c - b * s, y, p.z + a * s + b * c, 0.05, 2.2, 0.05, rot, POLE, null, true);
       box(g, p.x, y + 2.0, p.z, 3.0, 0.2, 3.0, rot, col, col, true);
       cone(g, p.x, y + 2.2, p.z, 2.1, 0.55, 4, col, col, rot + Math.PI / 4);
       st.canopies++;
-    };
+    });   // P11
     const tanker = (p, rot) => {   // the fire-and-rescue tanker: a red cab and body on a 2.5 m wide chassis, 8 m long
       const g = scen.get(p.x, p.z), y = lowY(p, 4), c = Math.cos(rot), s = Math.sin(rot), at = (d) => [p.x + c * d, p.z + s * d];
       box(g, p.x, y + 0.35, p.z, 7.8, 0.45, 2.3, rot, TYRE, TYRE, true);
@@ -81,7 +82,7 @@
       const c = Math.cos(rot), s = Math.sin(rot); box(g, p.x + c * 0.9, y + 2.0, p.z + s * 0.9, 0.22, 0.12, 1.2, rot, [0.25, 0.4, 0.9], null, true);
       st.vehicles++;
     };
-    const toilet = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.05; box(g, x, y, z, 1.15, 2.25, 1.15, rot, col, WHITE, true); st.wc++; };
+    const toilet = P11('wc_kul', (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.05; box(g, x, y, z, 1.15, 2.25, 1.15, rot, col, WHITE, true); st.wc++; });   // P11
     const rack = (p, rot, n) => {   // a low steel rack and the bicycles in it, upright, across it
       const g = scen.get(p.x, p.z), y = p.y - 0.03, c = Math.cos(rot), s = Math.sin(rot), len = n * 0.75;
       box(g, p.x, y + 0.45, p.z, len, 0.04, 0.04, rot, STEEL, null, true);
@@ -91,7 +92,7 @@
         box(g, x, y + 0.42, z, 0.05, 0.06, 1.0, rot, col, col, true); box(g, x, y + 0.48, z, 0.05, 0.42, 0.05, rot, col, col, true); }
       st.racks++;
     };
-    const trafficCone = (x, z) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.02; cone(g, x, y, z, 0.17, 0.7, 6, ORANGE, WHITE, 0); st.cones++; };
+    const trafficCone = P11('stozec_kul', (x, z) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.02; cone(g, x, y, z, 0.17, 0.7, 6, ORANGE, WHITE, 0); st.cones++; });   // P11
 
     const TURNS = (T.def.turns || []);
     /* ---- the corners: small groups of spectators behind crowd fences on the dune slopes, a marshal at each ---- */

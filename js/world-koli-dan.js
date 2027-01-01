@@ -53,42 +53,44 @@
     const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const along = (p, flip) => p.rot + (flip ? PI : 0);
     // a flat board (w x h, its centre at height yc) facing the oncoming cars (both faces), on its own post
-    const board = (p, w, h, yc, col, rim) => { const g = G(p);
+    const board = P11('tabla_1', (p, w, h, yc, col, rim) => { const g = G(p);   // P11
       box(g, p.x, p.y - 0.1, p.z, 0.06, yc - h / 2 + 0.12 + 0.1, 0.06, p.rot, POLE, null, true);
       if (rim) box(g, p.x, p.y + yc - h / 2 - 0.05, p.z, w + 0.1, h + 0.1, 0.02, p.rot + PI / 2, rim, null, true);
-      box(g, p.x, p.y + yc - h / 2, p.z, w, h, 0.04, p.rot + PI / 2, col, null, true); };
+      box(g, p.x, p.y + yc - h / 2, p.z, w, h, 0.04, p.rot + PI / 2, col, null, true); });   // P11
     // the round sign C1 on its post: a red ring, the yellow inside; eight sides, both faces
-    const signC1 = (p) => { const g = G(p), yc = p.y + 2.0, ux = Math.cos(p.rot + PI / 2), uz = Math.sin(p.rot + PI / 2);
+    const signC1 = P11('tabla_1', (p) => { const g = G(p), yc = p.y + 2.0, ux = Math.cos(p.rot + PI / 2), uz = Math.sin(p.rot + PI / 2);   // P11
       box(g, p.x, p.y - 0.1, p.z, 0.06, 2.1 - 0.3, 0.06, p.rot, POLE, null, true);
       const ring = (r0, r1, col, dt) => { for (let k = 0; k < 8; k++) { const a0 = k / 8 * 2 * PI + PI / 8, a1 = (k + 1) / 8 * 2 * PI + PI / 8;
         const P = (r, a) => [p.x + ux * Math.cos(a) * r - p.tx * dt, yc + Math.sin(a) * r, p.z + uz * Math.cos(a) * r - p.tz * dt];
         g.quadO(P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1), col, [p.x + p.tx * 2, yc, p.z + p.tz * 2]);
         g.quadO(P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1), col, [p.x - p.tx * 2, yc, p.z - p.tz * 2]); } };
-      ring(0.26, 0.32, RED, 0); ring(0.001, 0.26, YEL, 0); };
+      ring(0.26, 0.32, RED, 0); ring(0.001, 0.26, YEL, 0); });   // P11
     // the road barrier I1 swung aside: two posts and the boom along the shoulder in yellow and black blocks, clear of the ploughed snowbank
     // (up to ~1.7 m over the road: ctx.vergeY, js/world-gore.js), which would bury it from the ground up
     const bankTop = (p, d) => { const i = T.idx(clamp(p.s + d, 2, sMax)); return ctx.vergeY ? ctx.vergeY(i, p.side, (p.side > 0 ? T.br[i] : T.bl[i]) + p.ex) : p.y; };
-    const boom = (p) => { const g = G(p), y = lowY(p, 1) - 0.04, h = Math.max(p.y, bankTop(p, -2.1), bankTop(p, 0), bankTop(p, 2.1)), c = Math.cos(p.rot), s = Math.sin(p.rot);
+    const boom = P11('zapora', (p) => { const g = G(p), y = lowY(p, 1) - 0.04, h = Math.max(p.y, bankTop(p, -2.1), bankTop(p, 0), bankTop(p, 2.1)), c = Math.cos(p.rot), s = Math.sin(p.rot);   // P11
       box(g, p.x - c * 2.1, y, p.z - s * 2.1, 0.14, 1.08 + h - y, 0.14, p.rot, POLE, null, true); box(g, p.x + c * 2.1, y, p.z + s * 2.1, 0.08, 0.92 + h - y, 0.08, p.rot, POLE, null, true);
-      for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.7; box(g, p.x + c * d, h + 0.92, p.z + s * d, 0.7, 0.12, 0.08, p.rot, k % 2 ? STRIPE : YEL, null, true); } };
+      for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.7; box(g, p.x + c * d, h + 0.92, p.z + s * d, 0.7, 0.12, 0.08, p.rot, k % 2 ? STRIPE : YEL, null, true); } });   // P11
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z) < 0.5) return false; const ok = crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1); if (ok) nPeople++; return ok; };
     const marshal = (p) => man(p.x, p.z, -p.ox + p.tx * 0.3, -p.oz + p.tz * 0.3, HIO, 0);
     const fan = (p) => man(p.x, p.z, -p.ox, -p.oz, pick(WINTER), R() < 0.5 ? 0 : 4);
-    const extinguisher = (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); };
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); });   // P11
     // a line of stakes every 3 m with a band between them: the red tape of a no-go zone (~1 m), or the spectators' orange net (1.2 m tall)
     const line = (sa, sb, side, ex, net) => { let a = null; const lo = net ? 0.1 : 0.92, hi = net ? 1.2 : 1.0, col = net ? NET : RED;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!byRoad(p, 0.4, 1.3)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, hi + 0.22, 0.05, p.rot, POLE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, hi + 0.22, 0.05, p.rot, POLE, null, true);   // P11
         if (a) { const L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], m = [(a.x + p.x) / 2, p.y + (lo + hi) / 2, (a.z + p.z) / 2];
           g.quadO(L(0, lo), L(1, lo), L(1, hi), L(0, hi), col, [m[0] + p.ox, m[1], m[2] + p.oz]); g.quadO(L(0, lo), L(1, lo), L(1, hi), L(0, hi), col, [m[0] - p.ox, m[1], m[2] - p.oz]); }
+        });   // P11
         a = p; nThings++; } };
     // a canopy 3 m x 3 m with a flat top (no print), four legs, a table under it
-    const canopy = (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+    const canopy = P11('sotor', (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.05, 2.12 + p.y - y, 0.05, p.rot, STEEL, null, true);
       box(g, p.x, p.y + 2.05, p.z, 3.04, 0.22, 3.04, p.rot, col, null, true); cone(g, p.x, p.y + 2.27, p.z, 2.15, 0.5, 4, col, lite(col, 1.1), p.rot + PI / 4);
-      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); };
+      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); });   // P11
     // the police car: white, the dark-blue panel low along the sides, the greenish-yellow reflective band over it, the blue light bar
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;
       parkedCar(g, p.x, y, p.z, rot, WHITE, 3, undefined, true); box(g, p.x, y + 0.38, p.z, 4.38, 0.26, 1.92, rot, PBLUE, null, true); box(g, p.x, y + 0.66, p.z, 4.36, 0.1, 1.93, rot, FYEL, null, true);

@@ -55,6 +55,7 @@
     const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr) && !buried(p, r)) return claim(p, r); } return null; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const along = (p, flip) => p.rot + (flip ? PI : 0);
     // which side is the level one from sa to sb (the slope falls to the valley on the other, or the cutting rises)
     const level = (sa, sb, ex) => { let a = 0, b = 0; for (let s = sa; s <= sb; s += 6) { const p = pt(s, 1, ex), q = pt(s, -1, ex);
@@ -65,35 +66,37 @@
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z) < 0.5) return false; const ok = crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1); if (ok) nPeople++; return ok; };
     const marshal = (p, k) => man(p.x, p.z, -p.ox + p.tx * 0.3, -p.oz + p.tz * 0.3, k % 3 === 2 ? HIY : HIO, 0);
     const fan = (p) => man(p.x, p.z, -p.ox, -p.oz, pick(fans), R() < 0.2 ? 6 : R() < 0.5 ? 0 : 4);
-    const extinguisher = (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); };
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); });   // P11
     // a steel trestle across the shoulder: two A legs, a plank painted in red and white blocks at ~0.9 m
-    const trestle = (p) => { const g = G(p), y = lowY(p, 1) - 0.04, r = p.rot + PI / 2, c = Math.cos(r), s = Math.sin(r);
+    const trestle = P11('zapora', (p) => { const g = G(p), y = lowY(p, 1) - 0.04, r = p.rot + PI / 2, c = Math.cos(r), s = Math.sin(r);   // P11
       for (const d of [-0.9, 0.9]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 0.92 + p.y - y, 0.5, r, STEEL, null, true); }
-      for (let k = 0; k < 4; k++) { const d = (k - 1.5) * 0.5; box(g, p.x + c * d, p.y + 0.78, p.z + s * d, 0.5, 0.2, 0.05, r, k % 2 ? WHITE : RED, null, true); } };
+      for (let k = 0; k < 4; k++) { const d = (k - 1.5) * 0.5; box(g, p.x + c * d, p.y + 0.78, p.z + s * d, 0.5, 0.2, 0.05, r, k % 2 ? WHITE : RED, null, true); } });   // P11
     // an oil drum painted red, or white with a red ring
-    const drum = (p, k) => { const g = G(p), y = lowY(p, 0.35) - 0.02, c = DRUM[k % 2]; cyl(g, p.x, y, p.z, 0.29, 0.88 + p.y - y, 8, c, lite(c, 1.06));
-      if (k % 2) cyl(g, p.x, p.y + 0.5, p.z, 0.3, 0.16, 8, RED, RED); };
+    const drum = P11('sod_kul', (p, k) => { const g = G(p), y = lowY(p, 0.35) - 0.02, c = DRUM[k % 2]; cyl(g, p.x, y, p.z, 0.29, 0.88 + p.y - y, 8, c, lite(c, 1.06));   // P11
+      if (k % 2) cyl(g, p.x, p.y + 0.5, p.z, 0.3, 0.16, 8, RED, RED); });   // P11
     // red and white tape at ~1 m on stakes of eucalyptus every 3 m, broken where a stake would stand off the ground or on another leg
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!byRoad(p, 0.4, 1.3)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);   // P11
         if (a) for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 + p.ox, p.y + 0.95, (a.z + p.z) / 2 + p.oz]);
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 - p.ox, p.y + 0.95, (a.z + p.z) / 2 - p.oz]); }
+        });   // P11
         a = p; } };
     // the same tape across a side road's mouth, where no rail stands on the barrier line (the rally's rules tape the junctions: docs/proge/kanaba-dan-dirke.md),
     // just beyond that line, so one sees where the driving ends: the stakes beside the side road, none on it, two lines of tape over it in one span
     const mouthTape = (sr, sa, sb) => { const q = sr[10] || [], side = sr[1], onIt = (p) => { for (let k = 0; k < q.length; k += 3) if (Math.hypot(p.x - q[k], p.z - q[k + 1]) < 3.6) return true; return false; }; let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, 0.5); if (near(p.x, p.z) < 0.3 || Math.abs(p.y - p.hy) > 1.3) { a = null; continue; } if (onIt(p)) continue;
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.22, 0.06, p.rot, EUC, null, true);   // P11
         if (a) { const n = 2 * Math.max(2, Math.round(Math.hypot(p.x - a.x, p.z - a.z) / 1.5)); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
           for (const h of [0.45, 0.92]) for (const o of [1, -1]) g.quadO(L(t0, h), L(t1, h), L(t1, h + 0.1), L(t0, h + 0.1), c, [(a.x + p.x) / 2 + o * p.ox, p.y + 0.95, (a.z + p.z) / 2 + o * p.oz]); } }
+        });   // P11
         a = p; } };
     // a canopy 3 m x 3 m with a flat top (no print), four legs, a table under it
-    const canopy = (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+    const canopy = P11('sotor', (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.05, 2.12 + p.y - y, 0.05, p.rot, STEEL, null, true);
       box(g, p.x, p.y + 2.05, p.z, 3.04, 0.22, 3.04, p.rot, col, null, true); cone(g, p.x, p.y + 2.27, p.z, 2.15, 0.5, 4, col, lite(col, 1.1), p.rot + PI / 4);
-      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); };
+      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); });   // P11
     // the police pickup: white, a blue band along its sides, the light bar over the cab (blue and red)
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
       parkedCar(g, p.x, y, p.z, rot, WHITE, 5, undefined, true); box(g, p.x, y + 0.6, p.z, 5.0, 0.14, 1.9, rot, PBLUE, null, true);
