@@ -204,22 +204,22 @@
   }
   function rainGeo() {   // the rainforest's canopy tree (gommier, chatanier, laurier: the pale smooth trunk bare to over half its height; a broad crown
     // of thirteen clusters of leaves over its dome, each turned outward, light above and darker below, the dark of its inside between them: no smooth ball)
-    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64], V = (x, y, z, l) => { const q = Math.hypot(x, l, z) || 1; return b.v(x, y, z, x / q, l / q, z / q, [0.09, 0.18, 0.065]); };
+    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64], V = (x, y, z, l) => { const q = Math.hypot(x, l, z) || 1; return b.v(x, y, z, x / q, l / q, z / q, [0.095, 0.135, 0.07]); };
     API.aTrunk(b, 0, -0.02, 0, 0.035, 0.7, 5, bark);
     const top = V(0, 0.84, 0, 1), low = V(0, 0.54, 0, -0.3), ring = []; b.e = 0.9; for (let k = 0; k < 5; k++) ring.push(V(Math.cos(k / 5 * TAU) * 0.25, 0.67, Math.sin(k / 5 * TAU) * 0.25, 0.1)); b.e = 0;
     for (let k = 0; k < 5; k++) { b.t(ring[k], ring[(k + 1) % 5], top, [0, 0.6, 0]); b.t(ring[k], ring[(k + 1) % 5], low, [0, 0.8, 0]); }
     const set = (m, a, rd, y, r, t, n, col) => { for (let k = 0; k < m; k++) clump(b, a + (k + (R() - 0.5) * 0.4) / m * TAU, rd * (0.92 + R() * 0.16), y + (R() - 0.5) * 0.06, r * (0.92 + R() * 0.16), t, n, vary(col, R, 0.16), R); };
-    set(1, 0, 0.03, 0.95, 0.21, 0.12, 4, [0.3, 0.42, 0.19]);
-    set(4, 0.5, 0.23, 0.87, 0.21, 0.66, 3, [0.27, 0.38, 0.17]);
-    set(5, 0.1, 0.39, 0.73, 0.21, 1.15, 3, [0.22, 0.32, 0.14]);
-    set(3, 0.9, 0.3, 0.59, 0.2, 1.9, 3, [0.155, 0.235, 0.1]);
+    set(1, 0, 0.03, 0.95, 0.21, 0.12, 4, [0.265, 0.315, 0.18]);
+    set(4, 0.5, 0.23, 0.87, 0.21, 0.66, 3, [0.24, 0.288, 0.163]);
+    set(5, 0.1, 0.39, 0.73, 0.21, 1.15, 3, [0.198, 0.245, 0.135]);
+    set(3, 0.9, 0.3, 0.59, 0.2, 1.9, 3, [0.143, 0.185, 0.1]);
     return b.geometry();
   }
   function mountainPalmGeo() {   // the mountain palm of the island's rainforest (palmiste, FAO: docs/proge/canaries-raziskava.md): the straight pale trunk, the green
     // crownshaft, the feather of arching fronds that stands out over the canopy (45 vertices)
     const b = leafAB(), R = rng(5623);
     API.aTrunk(b, 0, -0.02, 0, 0.02, 0.8, 4, [0.7, 0.67, 0.6], 0.014); API.aTrunk(b, 0, 0.76, 0, 0.022, 0.14, 4, [0.4, 0.56, 0.2]);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.3; frond(b, 0, 0.87, 0, a, 0.46 + R() * 0.1, 0.07 + R() * 0.04, 0.13 + R() * 0.07, 0.1, k % 2 ? [0.2, 0.31, 0.14] : [0.26, 0.37, 0.17], [0.34, 0.41, 0.2]); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.3; frond(b, 0, 0.87, 0, a, 0.46 + R() * 0.1, 0.07 + R() * 0.04, 0.13 + R() * 0.07, 0.1, k % 2 ? [0.2, 0.265, 0.143] : [0.25, 0.318, 0.175], [0.32, 0.375, 0.208]); }
     return b.geometry();
   }
   function cecropiaGeo() {   // the trumpet tree (Cecropia schreberiana: the first on the Windward Islands' cleared ground): the pale ringed trunk, a few limbs
@@ -239,7 +239,7 @@
     if (n > 3) rim(g, n0, (vx, vy, vz) => (vx === x && vz === z ? 0 : 1));   // (the leaves, not the flowers)
   }
   function tulipTree(g, x, y, z, h, w, q) {
-    const R = rng(q * 1e6 | 0), C1 = [0.13, 0.22, 0.09], C2 = [0.19, 0.3, 0.13];
+    const R = rng(q * 1e6 | 0), C1 = [0.125, 0.19, 0.092], C2 = [0.178, 0.25, 0.128];
     box(g, x, y - 0.4, z, 0.5, h * 0.6 + 0.4, 0.5, q * 3, [0.55, 0.5, 0.42]);
     for (let k = 0; k < 7; k++) { const top = k > 4, a = k * 1.2566 + q * 9, d = k === 6 ? 0 : top ? w * 0.13 : w * 0.3, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, cy = y + h * (k === 6 ? 0.92 : top ? 0.8 : 0.58 + 0.08 * R()), r = w * (0.22 + 0.05 * R());
       star(g, cx, cy, cz, r, h * 0.07, 5, a, vary(C1, R, 0.1), vary(C2, R, 0.1));
@@ -247,7 +247,7 @@
   }
   function underGeo() {   // the forest's undergrowth, in place of the shared round shrubs (48 vertices each): broad leaves and ferns in two ragged tiers (20 vertices)
     const b = leafAB(), R = rng(5631);
-    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.16, 0.25, 0.1], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.23, 0.33, 0.14], R, 0.8, 1.1);
+    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.152, 0.198, 0.108], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.2, 0.252, 0.143], R, 0.8, 1.1);
     return b.geometry();
   }
   function palmGeo() {   // the coconut palm: a slim grey trunk curving away from the wind, the crown of long arching fronds (9), the nuts'
@@ -257,7 +257,7 @@
     for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.024 - k * 0.003, 0.021 - k * 0.003, 4, bark);
     API.aPuff(b, 0.11, 0.9, 0, 0.035, 0.9, [0.38, 0.34, 0.12], R, 0.3, 0.7, 1.0);
     for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.4, L = 0.44 + R() * 0.1;
-      frond(b, 0.11, 0.93, 0, a, L, 0.03 + R() * 0.03, 0.12 + R() * 0.06, 0.07, k % 2 ? [0.29, 0.39, 0.17] : [0.36, 0.44, 0.21], [0.52, 0.5, 0.29]); }
+      frond(b, 0.11, 0.93, 0, a, L, 0.03 + R() * 0.03, 0.12 + R() * 0.06, 0.07, k % 2 ? [0.285, 0.355, 0.185] : [0.34, 0.4, 0.225], [0.52, 0.5, 0.29]); }
     return b.geometry();
   }
   function bananaGeo() {   // a banana stool: three pseudostems of a height and their broad paddle leaves, arching out, the old ones torn
@@ -265,7 +265,7 @@
     const b = leafAB(), R = rng(5617), stem = [0.42, 0.5, 0.26];
     for (const [x, z, h] of [[0, 0, 0.6], [0.12, 0.08, 0.5], [-0.1, 0.1, 0.42]]) tube(b, [x, -0.02, z], [x * 1.1, h, z * 1.1], 0.05, 0.035, 3, stem);
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, h = k < 4 ? 0.6 : 0.48;
-      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.25, 0.38, 0.15] : [0.3, 0.42, 0.17], k % 2 ? [0.38, 0.43, 0.2] : [0.32, 0.4, 0.17], 0.55); }
+      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.25, 0.345, 0.165] : [0.295, 0.38, 0.185], k % 2 ? [0.37, 0.41, 0.215] : [0.315, 0.375, 0.19], 0.55); }
     return b.geometry();
   }
 
@@ -331,7 +331,7 @@
       if (nh) { const q = r3 / 0.7;
         if (q < (alt < 70 ? 0.34 : 0.4)) return banana();
         if (q < 0.56 && alt < 70) return palm(9 + r4 * 11);   // (the palms by the houses of the bay; up the ridge the breadfruit and the mango)
-        st.fruit++; const h = 6 + r4 * 6; return [own, ...byRoad(x, z, h, h * (1.0 + r2 * 0.25)), [0.86 + r2 * 0.2, 0.96 + r4 * 0.12, 0.86 + r3 * 0.1]]; }
+        st.fruit++; const h = 6 + r4 * 6; return [own, ...byRoad(x, z, h, h * (1.0 + r2 * 0.25)), [0.9 + r2 * 0.12, 0.96 + r4 * 0.12, 0.9 + r3 * 0.1]]; }
       // (round 4) by the road and in the clearings the trumpet trees, now and then an African tulip tree in flower; in the forest every eighth tree a mountain palm, more of them higher up
       const n = vrNear(x, z), dd = n.i < 0 ? 99 : n.dd, g = (r4 * 7.31 + r2 * 3.17) % 1;
       if (dd < 34 && dd > 3 && g < 0.2) { const h = 8 + r4 * 6;
@@ -341,10 +341,10 @@
       if (r2 > 0.92) { st.emergent++; const h = 22 + r4 * 6; return [own, ...byRoad(x, z, h, h * (0.78 + (r2 - 0.92) * 2)), [0.96 + r4 * 0.1, 0.98 + r3 * 0.08, 0.92]]; }
       st.rain++; const h = 8 + r4 * 14, sh = PP.n2(x * 0.05 - 7, z * 0.05 + 11), q = (r3 * 5.3 + r4 * 11.7) % 1;   // (the canopy's patches: some greener, some greyer; P18: and its kinds side by side: the dark bluish crowns, the olive ones, the pale ones in young leaf)
       const F = q < 0.46 ? GREENF[0] : q < 0.68 ? GREENF[1] : q < 0.87 ? GREENF[2] : GREENF[3];
-      return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [(0.9 + sh * 0.12 + r3 * 0.06) * F[0], (0.93 + r4 * 0.13) * F[1], (0.86 + (1 - sh) * 0.16) * F[2]]];
+      const g1 = 0.93 + r4 * 0.13; return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [g1 * (0.94 + sh * 0.08 + r3 * 0.03) * F[0], g1 * F[1], g1 * (1.02 - sh * 0.1) * F[2]]];
     }
     if (sp === 1 && alt < 12 && r4 < 0.2) return palm(4 + r2 * 8);   // (a young palm on the shore; by the houses the tall trees' plots only: each own kind in a chunk a draw call and its shadow's)
-    const gt = col[1] * (0.9 + r4 * 0.25); return [own + 5, hgt * 1.25, wid * 1.1, [Math.min(col[0] * (0.85 + r3 * 0.4), 1.06 * gt), gt, Math.min(col[2], gt)]];   // (the shared round shrubs' places: the forest's own undergrowth)
+    const gt = col[1] * (0.9 + r4 * 0.2); return [own + 5, hgt * 1.25, wid * 1.1, [Math.min(col[0] * (0.85 + r3 * 0.4), 1.06 * gt), gt, Math.min(col[2], gt)]];   // (the shared round shrubs' places: the forest's own undergrowth)
   };
 
   /* ---- the houses and the boats, after the rest of the pass is built ---- */
@@ -393,8 +393,8 @@
      no stops here). Only into the scenery chunks the world already fills (no new draw call), but the shelter and
      the culverts ---- */
   const hh = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  const FERN = [0.22, 0.34, 0.14], FERN2 = [0.3, 0.41, 0.17], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.34, 0.15], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
-  const WILD = [0.21, 0.33, 0.135], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.22, 0.33, 0.13], [0.2, 0.33, 0.13], [0.27, 0.35, 0.14]], CROTR = [[0.42, 0.16, 0.1], [0.5, 0.3, 0.12]], HIB = [0.15, 0.27, 0.12];
+  const FERN = [0.215, 0.305, 0.155], FERN2 = [0.275, 0.365, 0.185], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.3, 0.155], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
+  const WILD = [0.21, 0.295, 0.15], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.215, 0.3, 0.145], [0.2, 0.295, 0.145], [0.26, 0.335, 0.16]], CROTR = [[0.42, 0.16, 0.1], [0.5, 0.3, 0.12]], HIB = [0.16, 0.245, 0.125];
   const CONC2 = [0.66, 0.64, 0.6], SHELTER = [[0.86, 0.82, 0.62], [0.6, 0.78, 0.82], [0.9, 0.74, 0.6]];
   function quadRim(g, n0, B, C, D, e) { rim(g, n0, (x, y, z) => (x === B[0] && y === B[1] && z === B[2]) || (x === D[0] && y === D[1] && z === D[2]) ? e : x === C[0] && y === C[1] && z === C[2] ? e * 0.7 : 0); }   // (a leaf's two sides cut, its tip less, its foot whole)
   function leaf(g, A, B, C, D, col, e) { const n0 = g.P.length / 3, m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2]; g.quadO(A, B, C, D, col, [m[0], m[1] - 1, m[2]]); g.quadO(A, B, C, D, col, [m[0], m[1] + 1, m[2]]); if (e) quadRim(g, n0, B, C, D, e); }
@@ -423,7 +423,7 @@
         leaf1(g, [bx + ux * r0, y1, bz + uz * r0], [bx + ux * (r0 + 0.16) + px, y1 + 0.1, bz + uz * (r0 + 0.16) + pz], [bx + ux * (r0 + 0.34), y1 + 0.04, bz + uz * (r0 + 0.34)], [bx + ux * (r0 + 0.16) - px, y1 + 0.1, bz + uz * (r0 + 0.16) - pz], CROTR[k % 2]); } }
     st.croton++;
   }
-  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.41, 0.47, 0.23], SWORD = [0.225, 0.32, 0.145], BUSH = [0.175, 0.255, 0.11], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.46, 0.44, 0.25], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
+  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.41, 0.47, 0.23], SWORD = [0.225, 0.32, 0.145], BUSH = [0.172, 0.24, 0.122], BUSH2 = [0.225, 0.305, 0.16], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.46, 0.44, 0.25], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
   // the band's low plants: their leaves one-sided (the face up; the chase camera looks down on them), half the vertices of leaf()
   function leaf1(g, A, B, C, D, col, e) { const n0 = g.P.length / 3; g.quadO(A, B, C, D, col, [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 1, (A[2] + C[2]) / 2]); if (e) quadRim(g, n0, B, C, D, e); }
   function crown1(g, x, y, z, n, L, lift, drop, wd, c1, c2, a0, e = 0.95) {
@@ -817,7 +817,7 @@
     vec3 caC = diffuseColor.rgb / max( diffuse, vec3( 0.2 ) ), caA = abs( vCaN.xyz );
     vec3 caS = abs( cross( dFdx( vCaP ), dFdy( vCaP ) ) );   // (round 8: the leaves' picture laid by the face itself, not its soft normal: no streaks down the steep faces)
     vec2 caQ = caA.y > max( caA.x, caA.z ) * 0.8 ? vCaP.xz : caA.x > caA.z ? vCaP.zy : vCaP.xy;
-    float caG = smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 );
+    float caG = ${o.crown ? 'smoothstep( 0.02, 0.07, 1.0 - max( caC.r, caC.b ) / max( caC.g, 0.01 ) )' : 'smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 )'};
     vec2 caO = caG > 0.5 ? ( caS.y > max( caS.x, caS.z ) * 0.8 ? vCaP.xz : caS.x > caS.z ? vCaP.zy : vCaP.xy ) * ${(1 / o.scale).toFixed(4)} : caUp > 0.35 ? caQ * 0.45 : vec2( ( vCaP.x + vCaP.z ) * 0.7, vCaP.y * 0.28 );
 ${o.kinds ? `    float caH = caA.x > caA.z ? vCaP.z : vCaP.x, caU = 0.0, caV = 0.0;
     if ( vCaK > 0.5 ) {
@@ -873,7 +873,7 @@ ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, ${o
       if (p.kind === 'post' && NO_POST.some(([a, b, s]) => s === sd && m > a && m < b)) { out.props.splice(k, 1); out.propStats.posts--; } }
     closeUp(out.matV, { scale: 2.2, rag: 0, gain: 1.5, kinds: 1 });
     closeUp(tMat, { scale: 3.2, rag: 0, gain: 1.6 });   // (round 7: the bare slopes past the barrier: the low growth on them, as on the patches lying on them)
-    root.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey() === 'ouCut') closeUp(o.material, { scale: 3, rag: 0.55, gain: 1.7, rim: 1 }); });
+    root.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey() === 'ouCut') closeUp(o.material, { scale: 2.2, rag: 0.55, gain: 1.7, rim: 1, crown: 1 }); });
     const RL = rng(LOOK.seed + 71), G = (x, z) => caGround(x, z);
     for (const b of own) {
       const g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
