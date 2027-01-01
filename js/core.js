@@ -5426,7 +5426,7 @@ const Core = (function () {
     b.qx = qx + h * (wx * qw + wy * qz - wz * qy); b.qy = qy + h * (wy * qw + wz * qx - wx * qz);
     b.qz = qz + h * (wz * qw + wx * qy - wy * qx); b.qw = qw - h * (wx * qx + wy * qy + wz * qz);
     const ql = Math.hypot(b.qx, b.qy, b.qz, b.qw) || 1; b.qx /= ql; b.qy /= ql; b.qz /= ql; b.qw /= ql;
-    const F = race.propFloor, fl = b.out && F && F.tla ? (q) => F.tla(b.x, b.z) + (b.pod && (b.x - b.pod[1]) ** 2 + (b.z - b.pod[2]) ** 2 < b.pod[3] * b.pod[3] ? b.pod[0] : 0) : (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q, undefined, b) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's; b: whose floor, for js/vnos.js)
+    const F = race.propFloor, G = race.propTla, fl = b.out && G ? (q) => G(b.x, b.z) + (b.pod && (b.x - b.pod[1]) ** 2 + (b.z - b.pod[2]) ** 2 < b.pod[3] * b.pod[3] ? b.pod[0] : 0) : (q) => { const y = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (F ? F(q, undefined, b) : 0); return T.def.ringH ? T.ringY(q.x, q.z, y) : y; };   // (the verge may lie below the road; a side road: its own height; def.ringH: round a ring its zone's; b: whose floor, for js/vnos.js)
     let q = T.query(b.x, b.z, b.qi, _pq), gy = fl(q);
     if (gy - b.fy > 0.45) {   // the floor rose by more than 0.45 m since the last step and the prop is that far below it: a face (a deck's end, a planter, the
       // side of a pit), not a slope: it bounces off
@@ -9404,14 +9404,14 @@ const Core = (function () {
     // it.y: the height it stands at as the builder drew it (a braking board: the foot of its plates' frame; it lands on the floor once knocked)
     setProps(list, floor) {
       const T = this.track, props = [], slots = {}, cap = {};
-      this.propFloor = floor || null; this.trdni = null;
+      this.propFloor = floor || null; this.trdni = null; const tla = this.propTla = (floor && floor.tla) || list.tla || null;   // (P11 tla: the world's own ground under the things that stand in the country; on the list too, a wrapped floor loses it)
       const trd = (R) => TRKI_PREDMETI.vpisi(this.trdni || (this.trdni = new Map()), R);   // (P11: the things that stand fast, round posts to wallCollide)
       for (const it of list) {
         if (it.kind === 'trdno') { if (typeof TRKI_PREDMETI !== 'undefined') trd({ x: it.x, z: it.z, mid: it.r }); continue; }   // (a thick trunk, a steel post in concrete)
         const K = PROPK[it.kind]; if (!K) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
-        if (it.prosto) { b.out = 1; b.tint = it.tint || null; const ty = floor && floor.tla ? floor.tla(it.x, it.z) : gy; if (it.podR > 0 && it.y != null) b.pod = [it.y - ty, it.x, it.z, it.podR]; }   // (P11: it stands in the country, on the ground the world gives, floor.tla, or on a slab, it.podR across)
+        if (it.prosto) { b.out = 1; b.tint = it.tint || null; const ty = tla ? tla(it.x, it.z) : gy; if (it.podR > 0 && it.y != null) b.pod = [it.y - ty, it.x, it.z, it.podR]; }   // (P11: it stands in the country, on the ground the world gives, floor.tla, or on a slab, it.podR across)
         if (K.trdV && typeof TRKI_PREDMETI !== 'undefined') { b.trd = trd({ x: it.x, z: it.z, mid: K.rh, b }); if (K.legs) for (const l of K.legs) { const o = qRot(b, l[0], 0, l[1], _r3); if (o[0] || o[2]) trd({ x: it.x + o[0], z: it.z + o[2], mid: K.rh, b }); } }   // (a board: a post at each of its legs, all let go together, b.trd.off)
         if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
         if (it.kos) b.kos = it.kos;   // (P11: a piece of the drawn scenery, World.kulisa: Render moves its vertices from the pose it stood in)

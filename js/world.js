@@ -813,7 +813,7 @@ const World = (function () {
   // vertices are found again by them in the finished meshes, whatever the world does with its chunks after
   function kulisa(out, kind, x, y, z, yaw, i) { const it = { kind, x, y, z, yaw: yaw || 0, i: i >= 0 ? i : -1, prosto: true, kos: [] }; out.props.push(it); return it; }
   function kos(it, g, n0, n1) { const P = g.P, e = (n1 >= 0 ? n1 : P.length / 3) * 3; for (let i = n0 * 3; i < e; i++) it.kos.push(P[i]); }   // (the places of the piece's vertices: see kosFind in js/render.js)
-  function predmetiTla(out, tla) { (out.propFloor || (out.propFloor = () => 0)).tla = tla; }   // (the ground under those things when they fall: the world's own, (x, z) -> y)
+  function predmetiTla(out, tla) { (out.props || (out.props = [])).tla = tla; (out.propFloor || (out.propFloor = () => 0)).tla = tla; }   // (the ground under those things when they fall: the world's own, (x, z) -> y)
   // Pikes Peak: its marker posts become knockable where they fit (spots: [[i, side]] where buildPikes wanted one; the orange snow poles up
   // high too), tyre walls at the hairpin exits. Only within w + 2 (farther out the verge falls away from the road), on level verge; the
   // start and summit areas keep their fixed posts. The props stand on the verge's own height. Drawn out to 150 m (a long open view).

@@ -20,6 +20,7 @@
     lerp, ouCutMat, pkGroundMat, rng, rock, rpHash, sstep, stubExcl, stubGeo, stubProps, stubRails, stubVerge, tuftWindMat, waterMat, valueNoise2, vary,
     vrDem, vrDist, vrGritTex, vrHouse, vrLC, vrLCf, vrNear, vrPrep, vrStubH, parkOn
   } = API;
+  const { kos, kulisa, predmetiTla, trdno } = API;   // P11: predmeti ob progi (js/trki/predmeti.js)
   let LOD, T;   // (World's, for the build under way)
   API.sync.push(() => { ({ LOD, T } = API); });
 
@@ -731,11 +732,20 @@
     };
     const row = (k) => [1 - (k + 1) / 8, 1 - k / 8];
     const board = (k) => { const v1 = 1 - (4 + Math.floor(k / 2)) / 8; return [v1 - 1 / 8, v1, (k % 2) * 0.5, (k % 2) * 0.5 + 0.5]; };
+    /* ---- P11, predmeti ob progi (js/trki/predmeti.js): kar avto doseže (do 13 m za črto ovire), je ali narisan kos, ki ga trk premakne (p11k: začetek kosa, p11z: konec),
+       ali trden steber (p11t) oziroma vrsta stebrov vzdolž daljše stranice (p11v: hiša, zid) ---- */
+    let p11c = null; const p11ob = (x, z, r) => { const n = vrNear(x, z); return n.i >= 0 && n.dd < 13 + (r || 0) ? n.i : -1; };
+    const p11z = () => { if (p11c) for (const [g, n0] of p11c[1]) kos(p11c[0], g, n0); p11c = null; };
+    const p11k = (kind, x, y, z, yaw, gs) => { p11z(); const i = p11ob(x, z); if (i < 0) return null; const it = kulisa(out, kind, x, y, z, yaw, i); p11c = [it, gs.map(g => [g, g.P.length / 3])]; return it; };
+    const p11t = (x, z, r) => { if (p11ob(x, z, r) >= 0) trdno(out, x, z, r); };
+    const p11v = (x, z, L, W, a) => { if (W > L) { const t = L; L = W; W = t; a += Math.PI / 2; } const n = Math.ceil((L - W) / (0.6 * W)) + 1; for (let k = 0; k < n; k++) { const u = n > 1 ? (k / (n - 1) - 0.5) * (L - W) : 0; p11t(x + Math.cos(a) * u, z + Math.sin(a) * u, W / 2); } };
+    predmetiTla(out, chGround);
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road (as Los Caracoles')
       const i = T.idx(s), x = T.px[i], z = T.pz[i], y = T.hy[i], nx = T.nx[i], nz = T.nz[i], L1 = T.bl[i] + 0.9, L2 = T.br[i] + 0.9, g = scen.get(x, z), hd = T.hd[i];
       if (TB) TB.frame(rowK, i);
       else {
         box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
+        p11t(x - nx * L1, z - nz * L1, 0.34); p11t(x + nx * L2, z + nz * L2, 0.34);   // P11
         const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
         const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
       }
@@ -765,6 +775,7 @@
         else { const fl = b.hgt > 6.5 || b.L * b.W > 260 ? 2 : 1;
           vrHouse(g, fac.get(b.x, b.z), b.x, lo, fl === 1 ? Math.max(hi - 2, Math.min(hi, lo + 2.2)) : hi, b.z, b.ang, b.L, b.W, fl, { wall: walls[Math.floor(RB() * walls.length)], wood: woods[Math.floor(RB() * 2)], roof: vary(roofs[Math.floor(RB() * roofs.length)], RB, 0.1) }); }   // (on a slope a low house stands dug in up to 2 m at the back, not on a tall footing)
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
+        p11v(b.x, b.z, b.L, b.W, b.ang);   // P11: hiša ostane na mestu
       }
     }
 
@@ -780,16 +791,20 @@
       }
       const [hx, hz] = onSide(sStart - 6, -1, 3.2), hy = chGround(hx, hz), gh = scen.get(hx, hz);
       box(gh, hx, hy, hz, 4.0, 2.7, 2.8, T.hd[i], [0.94, 0.93, 0.9], [0.4, 0.42, 0.45], true); box(gh, hx, hy + 1.3, hz, 4.05, 0.9, 2.85, T.hd[i], [0.2, 0.3, 0.42], null, true); exclPush(hx, hz, 5); CR.block(hx, hz, 4.2, 3, T.hd[i]);
+      p11v(hx, hz, 4.0, 2.8, T.hd[i]);   // P11
       const e0 = [T.px[0] - T.tx[0] * 0.9, T.pz[0] - T.tz[0] * 0.9];
       for (let o = -T.bl[0]; o < T.br[0]; o += 2.05) { const bx = e0[0] + T.nx[0] * (o + 1), bz = e0[1] + T.nz[0] * (o + 1); box(scen.get(bx, bz), bx, T.hy[0] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[0], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
       { const [bx, bz, bi] = onSide(sStart + 16, -1, 1.6), by = chGround(bx, bz), gb = scen.get(bx, bz), [v0, v1] = row(7);   // the race's banner
         for (const o of [-3.3, 3.3]) box(gb, bx + T.tx[bi] * o, by - 0.2, bz + T.tz[bi] * o, 0.14, 3.0, 0.14, T.hd[bi], [0.3, 0.3, 0.32]);
+        for (const o of [-3.3, 3.3]) p11t(bx + T.tx[bi] * o, bz + T.tz[bi] * o, 0.1);   // P11: jeklena stebra 14 cm
         bannerQ(bx, by + 1.5, bz, -T.nx[bi], -T.nz[bi], 6.6, 0.82, v0, v1); exclPush(bx, bz, 4.5); }
       T.cpS.forEach((s, k) => arch(s, 2 + k, [0.86, 0.86, 0.88], [0.1, 0.3, 0.55]));
       arch(sFin, 1, [0.95, 0.95, 0.95], [0.1, 0.1, 0.12]);
       const [sx, sz, si] = onSide(sFin + 20, 1, 2.2), sy = chGround(sx, sz), gs = scen.get(sx, sz), [v0, v1] = row(6);   // the view point's brown sign, facing the arriving cars
+      p11k('tabla_7', sx, sy, sz, Math.atan2(-T.tz[si], -T.tx[si]), [gs, ban]);   // P11
       for (const o of [-3, 3]) box(gs, sx + T.nx[si] * o, sy - 0.2, sz + T.nz[si] * o, 0.14, 2.2, 0.14, T.hd[si], [0.36, 0.26, 0.16]);
       bannerQ(sx, sy + 1.1, sz, -T.tx[si], -T.tz[si], 6.6, 0.82, v0, v1); exclPush(sx, sz, 4);
+      p11z();   // P11
       const eX = T.px[iE] + T.tx[iE] * 1.2, eZ = T.pz[iE] + T.tz[iE] * 1.2;
       for (let o = -T.bl[iE]; o <= T.br[iE]; o += 2.05) { const bx = eX + T.nx[iE] * o, bz = eZ + T.nz[iE] * o; box(scen.get(bx, bz), bx, T.hy[iE] - 0.1, bz, 0.7, 0.9, 1.95, T.hd[iE], [0.78, 0.77, 0.74], [0.86, 0.85, 0.82]); }
       const nm = (n) => T.names.find(q => q.n.startsWith(n));   // the brown place boards and the green one at the end of the road
@@ -798,8 +813,11 @@
         const steepL = (i) => { const at = (d) => { const f = -(T.bl[i] + d); return chGround(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f) - T.hy[i]; }; return at(12) > 6 && at(25) > 16; };
         let oo = o; for (const d of [0, 12, -12, 24, -24, 36, -36, 48, -48, 60]) { const i = T.idx(sStart + q.d + o + d); if (!steepL(i) && !steepL(Math.max(0, i - 3)) && !steepL(Math.min(N - 1, i + 3))) { oo = o + d; break; } }
         const bOff = Math.max(1.4, hillOut(T.idx(sStart + q.d + oo), 0) + 0.5), [bx, bz, bi] = onSide(sStart + q.d + oo, -1, steepL(T.idx(sStart + q.d + oo)) ? Math.min(bOff, 2.2) : bOff); /* (no free place within 60 m: in front of the net, which stands 3 m out or more) */ if (excluded(bx, bz)) continue;   // (on a hill past its soft limit, as the signs)
+        p11k('tabla_s', bx, chGround(bx, bz), bz, Math.atan2(-T.tz[bi], -T.tx[bi]), [scen.get(bx, bz), ban2]);   // P11
         const by = chGround(bx, bz), [bv0, bv1, bu0, bu1] = board(k); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, bv0, bv1, bu0, bu1, ban2); exclPush(bx, bz, 2); }
+      { const [bx, bz, bi] = onSide(T.len - 60, -1, 1.4); p11k('tabla_s', bx, chGround(bx, bz), bz, Math.atan2(-T.tz[bi], -T.tx[bi]), [scen.get(bx, bz), ban2]); }   // P11
       { const [bx, bz, bi] = onSide(T.len - 60, -1, 1.4), by = chGround(bx, bz), [bv0, bv1, bu0, bu1] = board(2); box(scen.get(bx, bz), bx, by - 0.2, bz, 0.1, 2.6, 0.1, T.hd[bi], [0.6, 0.61, 0.63]); bannerQ(bx, by + 1.7, bz, -T.tx[bi], -T.tz[bi], 3.2, 0.8, bv0, bv1, bu0, bu1, ban2); exclPush(bx, bz, 2); }
+      p11z();   // P11
     }
 
     /* ---- the toll plaza (def.toll; a generic one, no names): a booth on an island beside each edge (outside the barriers), a flat canopy on four
@@ -815,6 +833,7 @@
         for (const u of [-6, 6]) { const px = bx + T.tx[i] * u, pz = bz + T.tz[i] * u; box(g, px, y - 1.2, pz, 0.5, 7.1, 0.5, hd, conc); }   // the canopy's columns
         { const px = bx + T.tx[i] * 3 - T.nx[i] * sd * 1.0, pz = bz + T.tz[i] * 3 - T.nz[i] * sd * 1.0; box(g, px, y - 1.2, pz, 0.3, 2.4, 0.3, hd, [0.95, 0.85, 0.15]);   // the boom: up
           for (let k = 0; k < 6; k++) { const qx = px - T.nx[i] * sd * 0.2, qz = pz - T.nz[i] * sd * 0.2; box(g, qx, y + 1.3 + k * 0.6, qz, 0.1, 0.6, 0.1, hd, k % 2 ? [0.9, 0.12, 0.1] : [0.96, 0.96, 0.94]); } }
+        p11v(bx, bz, 3.2, 2.0, hd); for (const u of [-6, 6]) p11t(bx + T.tx[i] * u, bz + T.tz[i] * u, 0.28); p11t(bx + T.tx[i] * 3 - T.nx[i] * sd * 1.0, bz + T.tz[i] * 3 - T.nz[i] * sd * 1.0, 0.17);   // P11: hišica, stebra nadstreška, steber zapornice
         exclPush(bx, bz, 10); CR.block(bx, bz, 16, 3, hd);
       }
       const cx = x + T.nx[i] * (L2 - L1) / 2, cz = z + T.nz[i] * (L2 - L1) / 2;
@@ -870,29 +889,45 @@
       for (const [x0, z0, cc] of OSM.mize || []) { const f = flat(x0, z0, 1.2), p = f && spot(f[0], f[1], 1.2); if (!p) continue;   // a table and its two benches, on a slab where the ground slopes
         const [x, z, hd] = p, g = scen.get(x, z), [lo, hi] = lohi(x, z, 0.9), c = Math.cos(hd), s = Math.sin(hd), col = vary(cc ? conc : wood, RO, 0.12), top = col.map(v => v * 1.1), leg = cc ? conc : [0.36, 0.27, 0.18];
         box(g, x, lo - 0.2, z, 2.3, hi - lo + 0.26, 2.1, hd, [0.6, 0.57, 0.51], [0.66, 0.63, 0.56], true);
+        if (cc) p11t(x, z, 1.0); else { const it = p11k('miza_kul', x, hi + 0.06, z, hd, [g]); if (it) it.podR = 1.3; }   // P11: lesena miza se odrine, betonska stoji
         const y = hi + 0.06; box(g, x, y + 0.68, z, 1.9, 0.09, 0.8, hd, col, top);
         for (const u of [-0.6, 0.6]) box(g, x + c * u, y, z + s * u, 0.16, 0.68, 0.6, hd, leg, null, true);
         for (const v of [-0.75, 0.75]) { box(g, x - s * v, y + 0.4, z + c * v, 1.9, 0.08, 0.32, hd, col, top); for (const u of [-0.6, 0.6]) box(g, x + c * u - s * v, y, z + s * u + c * v, 0.14, 0.4, 0.26, hd, leg, null, true); }
+        p11z();   // P11
         osmStats.mize++; }
       for (const [x0, z0, cc] of OSM.kosi || []) { const p = spot(x0, z0, 0.4); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);
+        p11k(cc ? 'kos_beton' : 'kos_kul', x, y, z, 0, [g]);   // P11
         cyl(g, x, y - 0.2, z, 0.3, 1.05, 8, cc ? conc : [0.22, 0.32, 0.24], cc ? [0.3, 0.3, 0.28] : [0.14, 0.18, 0.15]); osmStats.kosi++; }
+      p11z();   // P11
       for (const [x0, z0] of OSM.klopi || []) { const p = spot(x0, z0, 0.9); if (!p) continue; const [x, z, hd] = p, y = lohi(x, z, 0.6)[1], g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd);
+        p11k('klop_kul', x, y, z, hd, [g]);   // P11
         box(g, x, y + 0.42, z, 1.8, 0.07, 0.45, hd, wood, wood.map(v => v * 1.15)); for (const u of [-0.7, 0.7]) box(g, x + c * u, y - 0.5, z + s * u, 0.1, 0.92, 0.4, hd, [0.3, 0.3, 0.32], null, true); osmStats.klopi++; }
+      p11z();   // P11
       for (const [x0, z0] of OSM.table || []) { const p = spot(x0, z0, 0.8); if (!p) continue; const [x, z, hd] = p, y = chGround(x, z), g = scen.get(x, z), c = Math.cos(hd), s = Math.sin(hd);   // a board on two posts, no words
+        p11k('tabla_1d', x, y, z, hd - Math.PI / 2, [g]);   // P11
         for (const u of [-0.6, 0.6]) box(g, x + c * u, y - 0.3, z + s * u, 0.1, 2.1, 0.1, hd, [0.36, 0.27, 0.18], null, true);
         box(g, x, y + 0.85, z, 1.3, 0.9, 0.07, hd, [0.42, 0.3, 0.2], null); box(g, x, y + 0.95, z, 1.1, 0.7, 0.1, hd, [0.82, 0.79, 0.68], null); osmStats.table++; }
+      p11z();   // P11
+      let p11n = osmAt.length;   // P11
       for (const [x0, z0] of OSM.voda || []) { const p = spot(x0, z0, 0.5); if (!p) continue; const [x, z, hd] = p, g = scen.get(x, z); box(g, x, chGround(x, z) - 0.2, z, 0.5, 1.15, 0.45, hd, conc, steel, true); }
+      for (const [x, z] of osmAt.slice(p11n)) p11t(x, z, 0.3);   // P11: betonska pipa
       for (const [x0, z0] of OSM.drevo || []) { const p = spot(x0, z0, 0.6); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // the lone tree: low and broad in the wind
+        p11t(x, z, 0.2);   // P11: deblo 40 cm
         cyl(g, x, y - 0.3, z, 0.2, 2.9, 6, [0.36, 0.28, 0.2], null, 0.13); for (const [u, h, v, r] of [[0, 2.1, 0, 1.9], [0.9, 2.5, 0.5, 1.4], [-0.8, 2.4, -0.6, 1.3]]) { cone(g, x + u, y + h, z + v, r, 1.5, 7, [0.2, 0.3, 0.14], [0.32, 0.42, 0.2]); } }
+      p11n = osmAt.length;   // P11
       for (const [x0, z0, L, W, a] of OSM.omare || []) { const p = spot(x0, z0, Math.max(L, W) / 2); if (!p) continue; const [x, z] = p; box(scen.get(x, z), x, chGround(x, z) - 0.4, z, L, 1.8, W, a, [0.5, 0.56, 0.5], [0.6, 0.64, 0.6], true); osmStats.omare++; }
+      for (const [x, z, r] of osmAt.slice(p11n)) p11t(x, z, r);   // P11: omare
       for (const [x0, z0] of OSM.vetrnik || []) { const p = spot(x0, z0, 0.4); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // a windsock: a sleeve of five bands, orange and white, drooping a little (the map has no colours: an approximation)
+        p11t(x, z, 0.08);   // P11: jeklen drog 14 cm
         cyl(g, x, y - 0.3, z, 0.07, 5.4, 6, [0.82, 0.83, 0.82], null, 0.05); const a = 0.5, q = (k) => [x + Math.cos(a) * (0.1 + k * 0.42), y + 5 - k * k * 0.022, z + Math.sin(a) * (0.1 + k * 0.42), 0.27 - k * 0.028];
         for (let k = 0; k < 5; k++) { const A = q(k), B = q(k + 1), mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], col = k % 2 ? [0.93, 0.92, 0.88] : [0.93, 0.42, 0.12], at = (Q, t) => [Q[0] - Math.sin(a) * Math.cos(t) * Q[3], Q[1] + Math.sin(t) * Q[3], Q[2] + Math.cos(a) * Math.cos(t) * Q[3]];
           for (let r = 0; r < 8; r++) { const t = r / 8 * TAU, u = (r + 1) / 8 * TAU; g.quadO(at(A, t), at(A, u), at(B, u), at(B, t), col, mid); if (!k) g.quadO(at(A, t), at(A, u), at(B, u), at(B, t), [0.6, 0.27, 0.08], [2 * at(A, t)[0] - x, at(A, t)[1] * 2 - y - 5, 2 * at(A, t)[2] - z]); } } osmStats.vetrnik = 1; }
       const farOk = (x, z, m) => { const n = vrNear(x, z); return !sea(x, z) && (n.i < 0 || n.dd >= Math.max(m, hillOut(n.i, n.lat > 0 ? 1 : 0) + 0.4)) && !onStub(x, z, 0.4); };
       const strip = (q, step, f) => { for (let k = 0; k + 1 < q.length; k++) { const [ax, az] = q[k], [bx, bz] = q[k + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / step)), a = Math.atan2(bz - az, bx - ax); for (let m = 0; m < n; m++) { const t = (m + 0.5) / n; f(ax + (bx - ax) * t, az + (bz - az) * t, L / n, a); } } };
       if (OSM.ograja) strip(OSM.ograja, 2, (x, z, L, a) => { if (!farOk(x, z, 0.8)) return; const g = scen.get(x, z), y = chGround(x, z), c = Math.cos(a), s = Math.sin(a);   // a fence of posts and three rails
+        p11k('ograja_kul', x, y, z, a, [g]);   // P11
         box(g, x - c * L / 2, y - 0.3, z - s * L / 2, 0.08, 1.8, 0.08, a, steel, null, true); for (const h of [0.4, 0.9, 1.4]) box(g, x, y + h, z, L, 0.05, 0.04, a, steel); });
+      p11z();   // P11
       (OSM.razvaline || []).forEach((q0, qi, all) => { const round = qi === all.length - 1; let mv = 0, ux = 0, uz = 0;
         for (const [x, z] of q0) { const n = vrNear(x, z); if (n.i < 0) continue; const sd = n.lat > 0 ? 1 : -1, m = Math.max(0.9, hillOut(n.i, sd > 0 ? 1 : 0) + 0.4) + 0.3 - n.dd; if (m > mv) { mv = m; ux = T.nx[n.i] * sd; uz = T.nz[n.i] * sd; } }
         const q = q0.map(([x, z]) => [x + ux * mv, z + uz * mv]);   // (the whole outline out past the barrier line, not a piece of it cut off)
@@ -902,6 +937,7 @@
           if (y[1] - y[0] > 1.6) return;   // (a cut the terrain model has here, no ground for a wall)
           const H = Math.max(h * 0.6 + y[1], h + yc) - y[0] + 0.4; for (let k = round || H < 1.5 ? 3 : 4; k; k--) RO();   // (as many draws as ever, so that what follows stays where it was)
           ruins.push([x, y[0] - 0.4, z, L + 0.05, H, a, col[1]]); exclPush(x, z, 0.9); CR.avoid(x, z, 0.8); osmStats.zid++; }); });
+      for (const q of ruins) p11v(q[0], q[2], q[3], 0.6, q[5]);   // P11: zidovi razvalin
       for (const q of OSM.stopnice || []) strip(q, 0.45, (x, z, L, a) => { if (farOk(x, z, 0.8)) { box(scen.get(x, z), x, chGround(x, z) - 0.5, z, L * 0.9, 0.62, 1.3, a, [0.56, 0.5, 0.42], [0.68, 0.63, 0.54], true); exclPush(x, z, 0.9); } });
       if (OSM.brv) {   // the footbridge: a deck of planks on posts, a handrail on each side
         const pt = []; strip(OSM.brv, 1.5, (x, z) => { const n = vrNear(x, z); if (n.i >= 0) { const i = n.i, sd = n.lat > 0 ? 1 : -1, need = Math.max(0.9, hillOut(i, sd > 0 ? 1 : 0) + 0.5) + 1; if (n.dd < need) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + need); x = T.px[i] + T.nx[i] * o; z = T.pz[i] + T.nz[i] * o; } } if (!onStub(x, z, 1) && !sea(x, z)) pt.push([x, lohi(x, z, 0.8)[1] + 0.3, z]); });
@@ -1029,6 +1065,7 @@
       }
       const lift = (x, z, i, r) => { const y = chGround(x, z); let t = y; for (const u of [-r, -r / 2, r / 2, r]) t = Math.max(t, chGround(x + T.nx[i] * u, z + T.nz[i] * u)); return Math.min(1.5, t - y); };   // how far the ground across the board's width stands above its post's foot (on a slope: the board clear of it)
       const sign = (s, side, cell, face) => { const [px, pz, ii] = onSide(s, side, Math.max(0.9, hillOut(T.idx(s), side > 0 ? 1 : 0) + 0.5)); if (excluded(px, pz)) return; const py = chGround(px, pz), up = lift(px, pz, ii, 0.45), u0 = cell / 8;   // a sign on a post beside the road (atlas row 0), facing the cars coming (face 1: up the road)
+        p11k('tabla_1', px, py, pz, Math.atan2(-T.tz[ii] * face, -T.tx[ii] * face), [scen.get(px, pz), ban2]);   // P11
         box(scen.get(px, pz), px, py - 0.2, pz, 0.08, 2.2 + up, 0.08, T.hd[ii], [0.6, 0.61, 0.63]); bannerQ(px, py + 1.3 + up, pz, -T.tx[ii] * face, -T.tz[ii] * face, 0.8, 0.8, 7 / 8, 1, u0, u0 + 1 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.6); };
       for (const [d, sd, v, face] of (def.osm && def.osm.omejitve) || []) sign(sStart + d, sd, v === 20 ? 5 : 3, face);   // the speed limits, where OSM has them
       for (const v of views) sign(v.i * T.ds - 70, -1, 4, 1);   // a view point ahead
@@ -1036,8 +1073,10 @@
         const out_ = -c.dir, sm = (c.i0 + c.i1) / 2 * T.ds;
         for (const o of [-12, 0, 12]) { const [cx, cz, ci] = onSide(sm + o, out_, Math.max(0.7, hillOut(T.idx(sm + o), out_ > 0 ? 1 : 0) + 0.5)); if (excluded(cx, cz)) continue;
           const cy = chGround(cx, cz), up = lift(cx, cz, ci, 0.4), g = scen.get(cx, cz), cell = c.dir > 0 ? 0 : 1, u0 = cell / 8;
+          p11k('tabla_1', cx, cy, cz, Math.atan2(-T.tz[ci], -T.tx[ci]), [g, ban2]);   // P11
           box(g, cx, cy - 0.2, cz, 0.08, 1.5 + up, 0.08, T.hd[ci], [0.6, 0.61, 0.63]);
           bannerQ(cx, cy + 0.75 + up, cz, -T.tx[ci], -T.tz[ci], 0.7, 0.7, 7 / 8, 1, u0, u0 + 1 / 8, ban2); CR.avoid(cx, cz, 0.6); } }
+      p11z();   // P11
     }
 
     const fallen = [];   // (where stones lie fallen on the shoulder under the nets: [s, side])
@@ -1355,6 +1394,7 @@
           else if (kind === 2) pk[2].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
           else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.2 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) { const k = 0.88 + r4 * 0.2; pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, [k * (0.99 + r2 * 0.1), k, k * (0.93 + r3 * 0.07)]); }   // (lighter or darker, never bluer: red low and blue high at once made single crowns emerald green)
+          if (kind === 3) { if (r3 > 0.25) p11t(x, z, 0.28 * (0.6 + r3 * 1.6)); } else if (kind === 5 && (nn.i < 0 || nn.dd > 4)) p11t(x, z, 0.036 * (5 + r3 * 5));   // P11: skala nad 1 m in deblo pinije stojita
           if (++nPlants >= maxT) break grid;
         }
       }

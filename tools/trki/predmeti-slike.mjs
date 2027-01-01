@@ -23,7 +23,13 @@ const SC = {
   'pikes-tabla': { proga: 'pikes', m: 970, vrsta: 'tabla', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'pikes-drevesce': { proga: 'pikes', m: 1500, vrsta: 'drevesce', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'pikes-drevesce-pocasi': { proga: 'pikes', m: 1500, vrsta: 'drevesce_4', zalet: 14, kmh: 6, casi: [2.0, 6.0, 9.0] },
-  'pikes-drevo': { proga: 'pikes', m: 1500, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] }
+  'pikes-drevo': { proga: 'pikes', m: 1500, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'chapman-miza': { proga: 'chapman', m: 4044, vrsta: 'miza_kul', zalet: 22, kmh: 45, casi: [1.0, 1.6, 2.0, 3.0] },
+  'chapman-klop': { proga: 'chapman', m: 4050, vrsta: 'klop_kul', zalet: 22, kmh: 45, casi: [1.0, 1.6, 2.0, 3.0] },
+  'chapman-kos': { proga: 'chapman', m: 4270, vrsta: 'kos_', zalet: 22, kmh: 45, casi: [1.0, 1.6, 2.0, 3.0] },
+  'chapman-znak': { proga: 'chapman', m: 162, vrsta: 'tabla_1', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
+  'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
+  'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] }
 };
 
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; };
@@ -43,7 +49,7 @@ function run(o) {
   const s0 = T.open ? Math.min(T.startS + o.m, T.finishS - 1) : T.startS + o.m, i0 = T.idx(((s0 % T.len) + T.len) % T.len);
   const tx = Math.cos(T.hd[i0]), tz = Math.sin(T.hd[i0]), nx = T.nx[i0], nz = T.nz[i0];
   let side = o.stran;
-  if (!side) { const gy = World.api.pkGround, f = (sd) => { const b = (sd > 0 ? T.br[i0] : T.bl[i0]) + 14; return Math.abs(gy(T.px[i0] + nx * sd * b, T.pz[i0] + nz * sd * b) - T.hy[i0]); }; side = f(1) <= f(-1) ? 1 : -1; }
+  if (!side) { const gy = R.propTla || World.api.pkGround, f = (sd) => { const b = (sd > 0 ? T.br[i0] : T.bl[i0]) + 14; return Math.abs(gy(T.px[i0] + nx * sd * b, T.pz[i0] + nz * sd * b) - T.hy[i0]); }; side = f(1) <= f(-1) ? 1 : -1; }
   let bar = side > 0 ? T.br[i0] : T.bl[i0], X = T.px[i0] + tx * o.u + nx * side * (bar + o.v), Z = T.pz[i0] + tz * o.u + nz * side * (bar + o.v), cilj = null;
   if (o.vrsta) {   // the nearest thing of that kind within reach of the road (the solid ones: Race.trdni)
     const L = [], seen = new Set(), lim = o.doseg || 16;
