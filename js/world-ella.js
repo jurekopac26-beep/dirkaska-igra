@@ -569,17 +569,17 @@
 	diffuseColor.rgb = mix( mix( sto, wat, wa ), vec3( 0.85, 0.87, 0.85 ), fo * 0.88 );`); };
     m.customProgramCacheKey = () => 'ellaPot'; return m;
   }
-  function eListMat() {   // (eLi: light, how much of it lies there)
+  function eListMat(RL) {   // (eLi: light, how much of it lies there; RL: how far it shows)
     const m = new THREE.MeshLambertMaterial({ map: eListTex(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.eSpr = { value: eAni(eListTex()) };
-      sh.vertexShader = 'attribute vec2 eLi;\nvarying vec3 vLis;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLis = vec3( eLi, - mvPosition.z );');
+      sh.vertexShader = 'attribute vec2 eLi;\nvarying vec3 vLis;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLis = vec3( eLi, length( mvPosition.xyz ) );');
       sh.fragmentShader = 'uniform sampler2D eSpr;\nvarying vec3 vLis;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         'vec3 esT = texture2D( eSpr, vUv ).rgb;',
-        'if ( esT.g * vLis.y < mix( 0.34, 0.2, smoothstep( 6.0, 50.0, vLis.z ) ) ) discard;',
+        `if ( esT.g * vLis.y < mix( 0.34, 0.2, smoothstep( 6.0, 50.0, vLis.z ) ) + smoothstep( ${ (RL * 0.65).toFixed(1) }, ${ RL.toFixed(1) }, vLis.z ) ) discard;`,
         'diffuseColor.rgb = mix( vec3( 0.235, 0.165, 0.11 ), vec3( 0.78, 0.64, 0.46 ), esT.b ) * ( 0.45 + 0.95 * esT.r ) * vLis.x;'].join('\n'));
     };
-    m.customProgramCacheKey = () => 'ellaList'; return m;
+    m.customProgramCacheKey = () => 'ellaList' + RL; return m;
   }
   function eTravaMat(cut) {   // that growth: both faces lit from above like the ground under them; farther off than its own range (eRv: row of the atlas, metres) a tuft sinks into the ground
     const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, k = LOD.tier > 0 ? 'ellaRob' : 'ellaRobN';
@@ -603,18 +603,30 @@
       ix.push(j * 4, j * 4 + 1, j * 4 + 3, j * 4, j * 4 + 3, j * 4 + 2); }
     for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(ix); return g;
   }
-  // The tufts q = [own range, x, y, z, width, height, row, r, g, b] as still instances in squares of SQ m, each square sorted by the range: per frame only the count
-  // of each square changes (no copying), so the growth costs a call per square in view
-  function eRobMesh(root, out, mat, L, RT) {
-    const SQ = 40, sq = new Map(), all = [], geo = eRobGeo(), M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
-    for (const q of L) { const k = Math.floor(q[1] / SQ) + ',' + Math.floor(q[3] / SQ); if (!sq.has(k)) sq.set(k, []); sq.get(k).push(q); }
-    for (const a of sq.values()) { a.sort((u, v) => v[0] - u[0]); const n = a.length, g = new THREE.BufferGeometry(), rv = new Float32Array(n * 2), cl = new Float32Array(n * 3), bb = new THREE.Box3(); g.setIndex(geo.index); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
-      const im = new THREE.InstancedMesh(g, mat, n); a.forEach((q, i) => { p.set(q[1], q[2], q[3]); bb.expandByPoint(p); im.setMatrixAt(i, M.compose(p, Q.setFromEuler(E.set((RT() - 0.5) * 0.16, RT() * TAU, (RT() - 0.5) * 0.16)), s.set(q[4], q[5], q[4]))); rv[i * 2] = q[6]; rv[i * 2 + 1] = q[0]; for (let k = 0; k < 3; k++) cl[i * 3 + k] = q[7 + k]; });
-      g.setAttribute('eRv', new THREE.InstancedBufferAttribute(rv, 2)); im.instanceColor = new THREE.InstancedBufferAttribute(cl, 3); im.instanceColor.noSeason = true; g.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 1;
-      im.name = 'ella-rob'; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData = { rob: true, lj: true, noAO: true }; root.add(im); all.push({ im, rv, n, c: g.boundingSphere.center, r: g.boundingSphere.radius }); }
-    const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-      for (let i = 0; i < all.length; i++) { const e = all[i], d = e.c.distanceTo(cam.position) - e.r; let a = 0, b = e.n; while (a < b) { const m = (a + b) >> 1; if (e.rv[m * 2 + 1] > d) a = m + 1; else b = m; } e.im.count = a; e.im.visible = a > 0; } };
-    return all;
+  // What lies along the whole road but shows only near the camera (the tufts, the litter) is ONE mesh each: fill(p) puts in what is near p, again after every G metres
+  function eBlizu(out, G, fill) {
+    const at = new THREE.Vector3(1e9, 0, 0), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (at.distanceToSquared(cam.position) > G * G) fill(at.copy(cam.position)); };
+  }
+  // The tufts q = [own range, x, y, z, width, height, row, r, g, b]: kept in squares of 16 m, each sorted by the range; those in range are copied into one instanced mesh
+  // (beyond its range a tuft has sunk into the ground, so nothing jumps when they change). road: points along the road, to find how many it has to hold
+  function eRobMesh(root, out, mat, L, RT, road) {
+    const SQ = 16, G = 5, n = L.length, sq = new Map(), cells = [], M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+    const src = [new Float32Array(n * 16), new Float32Array(n * 3), new Float32Array(n * 2)], [mt, cl, rv] = src; let k = 0;
+    for (const q of L) { const c = Math.floor(q[1] / SQ) + ',' + Math.floor(q[3] / SQ); if (!sq.has(c)) sq.set(c, []); sq.get(c).push(q); }
+    for (const a of sq.values()) { a.sort((u, v) => v[0] - u[0]); const bb = new THREE.Box3(), s0 = k;
+      for (const q of a) { p.set(q[1], q[2], q[3]); bb.expandByPoint(p); M.compose(p, Q.setFromEuler(E.set((RT() - 0.5) * 0.16, RT() * TAU, (RT() - 0.5) * 0.16)), s.set(q[4], q[5], q[4])).toArray(mt, k * 16); cl.set([q[7], q[8], q[9]], k * 3); rv[k * 2] = q[6]; rv[k * 2 + 1] = q[0]; k++; }
+      const b = bb.getBoundingSphere(new THREE.Sphere()); cells.push({ s: s0, n: a.length, c: b.center, r: b.radius }); }
+    const near = (e, v) => { const d = e.c.distanceTo(v) - e.r - G; let a = 0, b = e.n; while (a < b) { const m = (a + b) >> 1; if (rv[(e.s + m) * 2 + 1] > d) a = m + 1; else b = m; } return a; };
+    let cap = 0; for (const v of road) { let c = 0; for (const e of cells) c += near(e, v); cap = Math.max(cap, c); } cap = Math.min(n, Math.ceil(cap * 1.1) + 100);
+    const g = eRobGeo(), im = new THREE.InstancedMesh(g, mat, cap), to = [im.instanceMatrix, new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3), new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2)];
+    for (const t of to) t.setUsage(THREE.DynamicDrawUsage);
+    im.instanceColor = to[1]; im.instanceColor.noSeason = true; g.setAttribute('eRv', to[2]); im.count = 0; im.frustumCulled = false;
+    im.name = 'ella-rob'; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData = { rob: true, lj: true, noAO: true }; root.add(im);
+    eBlizu(out, G, (v) => { let k = 0;
+      for (const e of cells) { const a = Math.min(near(e, v), cap - k); if (a > 0) { to.forEach((t, j) => t.array.set(src[j].subarray(e.s * t.itemSize, (e.s + a) * t.itemSize), k * t.itemSize)); k += a; } }
+      im.count = k; for (const t of to) { t.updateRange.count = k * t.itemSize; t.needsUpdate = true; } });
+    return im;
   }
   // One bough: an umbrella over p, its middle lifted along n, its corners half w by h round it (roll turns it), the leaves of an atlas cell; m = [x, y, z of the
   // crown's middle, the height where the shade is lo, the span up to hi], for the round light over the whole crown
@@ -935,7 +947,7 @@
         for (let i = 0; i < N;) { let j = i; while (j < N && a[j] === a[i]) j++; if (a[i] && (j - i) * T.ds < 10) a.fill(false, i, j); i = j; } return a; }), vg = [{}, {}];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const up = upR[si][i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (deck(i, side)) { if (k < 2) { const e = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)), v = 0.92 + 0.12 * rpHash(i >> 1, 83 + si); return [lerp(e[0], 0.46, 0.6) * v, lerp(e[1], 0.38, 0.6) * v, lerp(e[2], 0.27, 0.6) * v]; }   // (washed-in earth covers the deck between the asphalt and its edge beam)
+          if (deck(i, side)) { if (k < 2) { const e = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)), v = 0.92 + 0.12 * rpHash(i >> 1, 83 + si); let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++; const a = 0.15 * n; return [lerp(e[0], 0.46, a) * v, lerp(e[1], 0.38, a) * v, lerp(e[2], 0.27, a) * v]; }   // (towards the deck's ends the earth runs out into the verge's grass)   // (washed-in earth covers the deck between the asphalt and its edge beam)
             const q = (k < 3 ? 0.58 : 0.95) * (0.92 + 0.1 * rpHash(i >> 2, 81 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the deck's weathered top, its edge paler)
           if (bk[si][i] && k >= 2) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           const wl = vp[si][i].zid; if (wl && k >= 2 && k <= 4) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k < 4 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
@@ -1683,21 +1695,26 @@
        animals' glades free (js/world-zivali.js: none where a rock stands), as many animals as before the rocks ---- */
     let nRock = 0, nBalv = 0, rockAir = -9;   // (rockAir: the most air under a rock's foot, m; tests/ella.test.js)
     {
-      const RW = rng(5854), gns = [[0.55, 0.51, 0.41], [0.6, 0.55, 0.43], [0.46, 0.42, 0.34], [0.53, 0.47, 0.38]], soil = [0.38, 0.28, 0.2];
+      const RW = rng(5854), gns = [[0.45, 0.43, 0.38], [0.5, 0.47, 0.4], [0.38, 0.365, 0.33], [0.44, 0.4, 0.345]], soil = [0.36, 0.27, 0.195], moss = [0.27, 0.31, 0.15];
       const col0 = () => vary(gns[Math.floor(RW() * gns.length)], RW, 0.08);
       // a block round (x, z) on height y, half sizes rx, rz and height ry, turned by rot; prof: rings [height, width]; bed: how far it leans with its beds
-      const rSl = rng(5895), eStr = 0.55, eDip = 0.5;   // (the run of the beds and their dip, rad: one direction for all, as on the photographs; which one is an estimate)
-      const eSlab = (g, x, z, su, sv, up, rot, dip, c) => {   // a slab tilted with its beds: a flat top, broken edges down into the ground (18 faces)
+      const rSl = rng(5895), rK = rng(6133), eStr = 0.55, eDip = 0.5;   // (the run of the beds and their dip, rad: one direction for all, as on the photographs; which one is an estimate)
+      const eSlab = (g, x, z, su, sv, up, rot, dip, c) => {   // a slab tilted with its beds: an uneven top, its rim worn round, broken edges down into the ground (30 faces; flat tops with sharp rims read as boards)
         let y = bkGround(x, z) + up; const cr = Math.cos(rot), sr = Math.sin(rot), n = 6, td = Math.tan(dip), tone = 0.9 + 0.2 * rSl(), of = rSl() * 9, W = (u, v) => [x + u * cr - v * sr, z + u * sr + v * cr], O = [];
         for (let i = 0; i < n; i++) { const a = (i + 0.4 * (rSl() - 0.5)) / n * TAU + 0.5, ca = Math.cos(a), sa = Math.sin(a), k = Math.pow(Math.abs(ca) ** 4 + Math.abs(sa) ** 4, -0.25) * (0.84 + 0.26 * rSl()); O.push([ca * k * su, sa * k * sv]); }
         for (const [u, v] of O) { const [px, pz] = W(u, v), q = vrNear(px, pz); if (q.i < 0 || q.dd < 1.2 || excluded(px, pz) || bankAt(px, pz).face) return 0; }
         y -= Math.max(0, Math.max(...O.map(([u, v]) => { const [px, pz] = W(u, v); return y + td * v - bkGround(px, pz); })) - 1.1);   // (no edge stands higher than 1.1 m out of the slope)
-        const tp = O.map(([u, v]) => { const [px, pz] = W(u, v); return [px, y + td * v + 0.05 * (rSl() - 0.5), pz]; }), ft = tp.map((p) => [p[0] + (p[0] - x) * 0.05, Math.min(p[1] - 0.1, bkGround(p[0], p[2]) - 0.15), p[2] + (p[2] - z) * 0.05]);
+        const tp = O.map(([u, v]) => { const [px, pz] = W(u, v); return [px, y + td * v + 0.05 * (rSl() - 0.5) - Math.min(su, sv) * (0.07 + 0.2 * rK()), pz]; }), ft = tp.map((p) => [p[0] + (p[0] - x) * 0.05, Math.min(p[1] - 0.1, bkGround(p[0], p[2]) - 0.15), p[2] + (p[2] - z) * 0.05]);
         const mid = ft.map((a, i) => { const b = ft[(i + 1) % n], m = bkGround((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), d = (a[1] + b[1]) / 2 - m + 0.05; if (d > 0) { a[1] -= d; b[1] -= d; } return m; });   // its foot reaches into the ground all round, on the steep side too
         mid.forEach((m, i) => { rockAir = Math.max(rockAir, (ft[i][1] + ft[(i + 1) % n][1]) / 2 - m); });
-        const ln = Math.hypot(td, 1), nt = [td * sr / ln, 1 / ln, -td * cr / ln], cen = [x, y, z], inn = [x, y - 0.5 - Math.abs(td) * sv, z], ct = mul(c, 1.06 * tone), ce = mul(c, 0.95 * tone), cs = mul(c, 0.82 * tone), cf = mix(mul(c, 0.62), soil, 0.5), ut = ([u, v]) => [u / 7 + of, v / 7];
+        const ln = Math.hypot(td, 1), nt = [td * sr / ln, 1 / ln, -td * cr / ln], cen = [x, y + 0.03 * su, z], inn = [x, y - 0.5 - Math.abs(td) * sv, z], ct = mul(c, 1.06 * tone), ce = mul(c, 0.95 * tone), cs = mul(c, 0.82 * tone), cf = mix(mul(c, 0.62), soil, 0.5), ut = ([u, v]) => [u / 7 + of, v / 7];
+        // (the worn rim: a ring inside the outline on the top's own height, from there round down to the edge; moss and dark algae in places)
+        const tin = O.map(([u, v], i) => { const k = 0.52 + 0.22 * rK(), [px, pz] = W(u * k, v * k); return [px, y + td * v * k + Math.min(su, sv) * 0.09 * (rK() - 0.5), pz]; }), ne = tp.map((p) => { const a = p[0] - x, b = p[2] - z, l = Math.hypot(a, b) || 1, q = [nt[0] + 0.9 * a / l, nt[1], nt[2] + 0.9 * b / l], m = Math.hypot(...q); return q.map(t => t / m); });
+        const kc = (b) => { const m = rK() < 0.4 ? 0.2 + 0.45 * rK() : 0; return mix(mul(b, 0.84 + 0.3 * rK()), moss, m); }, ci = tin.map(() => kc(ct)), cr2 = tp.map(() => kc(ce));
         for (let i = 0; i < n; i++) { const e = (i + 1) % n, A = tp[i], B = tp[e], C = ft[e], D = ft[i], dx = B[0] - A[0], dz = B[2] - A[2], L = Math.hypot(dx, dz) || 1, o = dz * (A[0] - x) - dx * (A[2] - z) < 0 ? -1 : 1, ns = [o * dz / L, 0.4, -o * dx / L], u0 = i * 0.37 + of;
-          g.triON(A, B, cen, nt, nt, nt, inn, ce, ce, ct, ut(O[i]), ut(O[e]), [of, 0]);
+          const P0 = tin[i], P1 = tin[e];
+          g.triON(P0, P1, cen, nt, nt, nt, inn, ci[i], ci[e], ct, ut(O[i]), ut(O[e]), [of, 0]);
+          g.quadON(A, B, P1, P0, ne[i], ne[e], nt, nt, inn, cr2[i], cr2[e], ci[e], ci[i], [ut(O[i]), ut(O[e]), ut(mul(O[e], 0.6)), ut(mul(O[i], 0.6))]);
           g.quadON(A, B, C, D, ns, ns, ns, ns, inn, cs, cs, cf, cf, [[u0, 0], [u0 + L / 14, 0], [u0 + L / 14, (B[1] - C[1]) / 2.2], [u0, (A[1] - D[1]) / 2.2]]); }
         return 1; };
       const eRock = (g, x, y, z, rx, ry, rz, rot, c, prof, n, bed) => {   // (RW draws as many numbers as for the rounded rocks of the first round: the places stay)
@@ -1774,20 +1791,20 @@
           if (s < 0.1 || (n.i >= 0 && Math.abs(n.lat) < (n.lat > 0 ? T.br : T.bl)[n.i] + 0.6) || inSR(x, z) || naBetonu(x, z) || (s > 2 && P.n4(x * 2.4 + 60, z * 2.4 - 9) < 0.34 * (0.7 + 0.6 * r3))) return;
           const k = s < 2 ? (r2 < 0.35 ? 3 : r2 < 0.5 ? 1 : 0) : r2 < 0.2 ? 1 : r2 < 0.6 ? 2 : 0, H = s < 2 ? 0.7 + 0.6 * r : 0.35 + 0.45 * r, c = 0.82 + r3 * 0.3;
           L.push([RM * lerp(1, 0.42, RG()), x, caGround(x, z) - 0.05, z, Math.max(0.6, H * 1.6), H, k, TN[k][0] * c, TN[k][1] * c, TN[k][2] * c]); }); }
-      eRobMesh(root, out, eTravaMat(cut), L, RG); nPod[0] = L.length; }
+      const road = []; for (let i = 0; i < N; i += 4) road.push(new THREE.Vector3(...Pt(i, 0, 2))); eRobMesh(root, out, eTravaMat(cut), L, RG, road); nPod[0] = L.length; }
     // The strip of dead leaves and grit on both edges of the asphalt: most under the trees, little in the built-up stretches, none on the bridges and in the mouths of the side roads
-    { const lis = eListMat(), pos = [], nor = [], uv = [], li = [], ix = [[], []], OO = [w - 0.18, w + 0.02, w + sw, w + sw + 0.5], LY = [0.014, 0.018, -0.008];
+    { const RL = [130, 200, 260][LOD.tier], LS = 12, pos = [], nor = [], uv = [], li = [], ix = Array.from({ length: Math.ceil(N / LS) }, () => []), OO = [w - 0.18, w + 0.02, w + sw, w + sw + 0.5], LY = [0.014, 0.018, -0.008];
       for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br : T.bl, D = new Float32Array(N), B = new Float32Array(N);
         for (let i = 0; i < N; i++) { const p = Pt(i, side * (w + 0.4), 0), q = Pt(i, side * (w + 3), 0), c = vrLC(q[0], q[2]); if (onBr[i] || inSR(p[0], p[2])) continue;
           D[i] = clamp([0.72, 1, 0.9, 0.42, 0.75, 0.6, 0.62, 0.68][c] * (0.6 + 0.9 * sstep(0.3, 0.72, P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11))), 0, 1); B[i] = c === 1 || c === 2 ? 0.84 : 1; }
         for (let i = 0; i < N; i++) { OO.forEach((o, k) => { const d = k > 2 ? Math.min(o, bar[i] - 0.06) : o; pos.push(...Pt(i, side * d, k > 2 ? vergeAt(i, side, d) + 0.012 : LY[k])); nor.push(0, 1, 0); uv.push((i * T.ds + si * 2.7) / 6, (si + clamp((o - OO[0]) / (OO[3] - OO[0]), 0.01, 0.99)) * 0.5); li.push(B[i], D[i]); });
-          if (i < N - 1 && D[i] + D[i + 1] > 0.05) for (let k = 0; k < 3; k++) { const a = (si * N + i) * 4 + k, b = a + 4; ix[si].push(i, ...(si ? [a, a + 1, b + 1, a, b + 1, b] : [a, b + 1, a + 1, a, b, b + 1])); } } }
+          if (i < N - 1 && D[i] + D[i + 1] > 0.05) for (let k = 0; k < 3; k++) { const a = (si * N + i) * 4 + k, b = a + 4; ix[Math.floor(i / LS)].push(...(si ? [a, a + 1, b + 1, a, b + 1, b] : [a, b + 1, a + 1, a, b, b + 1])); } } }
       const at = { position: new THREE.Float32BufferAttribute(pos, 3), normal: new THREE.Float32BufferAttribute(nor, 3), uv: new THREE.Float32BufferAttribute(uv, 2), eLi: new THREE.Float32BufferAttribute(li, 2) };
-      for (let s0 = 0; s0 < N; s0 += 60) { const I = [], V = new THREE.Vector3(), lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = new THREE.Vector3(-1e9, -1e9, -1e9);   // (one set of points for the whole road, a mesh for every 120 m)
-        for (const X of ix) for (let k = 0; k < X.length; k += 7) if (X[k] >= s0 && X[k] < s0 + 60) for (let q = 1; q < 7; q++) { const v = X[k + q]; I.push(v); V.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); lo.min(V); hi.max(V); }
-        if (!I.length) continue;
-        const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(I); g.boundingBox = new THREE.Box3(lo, hi); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
-        const m = new THREE.Mesh(g, lis); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = true; m.matrixAutoUpdate = false; root.add(m); } }
+      const g = new THREE.BufferGeometry(), cells = [], V = new THREE.Vector3(), all = new Uint32Array([].concat(...ix)), idx = new THREE.BufferAttribute(new Uint32Array(all.length), 1); let n = 0;
+      for (const k in at) g.setAttribute(k, at[k]); g.setIndex(idx.setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
+      for (const I of ix) { const bb = new THREE.Box3(); for (const v of I) bb.expandByPoint(V.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])); const b = bb.getBoundingSphere(new THREE.Sphere()); if (I.length) cells.push({ s: n, n: I.length, c: b.center, r: b.radius }); n += I.length; }
+      const m = new THREE.Mesh(g, eListMat(RL)); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = true; m.matrixAutoUpdate = false; m.frustumCulled = false; root.add(m);
+      eBlizu(out, 8, (v) => { let k = 0; for (const e of cells) if (e.c.distanceTo(v) - e.r < RL + 8) { idx.array.set(all.subarray(e.s, e.s + e.n), k); k += e.n; } g.setDrawRange(0, k); idx.updateRange.count = k; idx.needsUpdate = true; }); }
     // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
     // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
     if (!(LOD.tier > 0)) { const SQ = 450, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
