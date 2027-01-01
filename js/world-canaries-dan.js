@@ -54,6 +54,7 @@
     if (extra0) extra0.call(this, k);
     const { scen, out, CR } = k, R = rng(5609), st = { tape: 0, stakes: 0, marshals: 0, canopies: 0, cones: 0, bales: 0, water: 0, police: 0, officers: 0, barriers: 0 };
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, caGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const mine = [];
     const taken = (x, z, r) => mine.some(m => (x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2);
     const ok = (p, r, dd) => near(p.x, p.z) >= dd && !taken(p.x, p.z, r) && !(k.excluded && k.excluded(p.x, p.z, 1) && !rooms.some(q => Math.hypot(q.x - p.x, q.z - p.z) < q.r + 1));
@@ -67,31 +68,32 @@
     const tape = (sa, sb, side, ex) => {   // red and white caution tape (75 mm) at ~1 m on wooden stakes every 3 m
       let a = null, n = 0;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (near(p.x, p.z) < 0.4 || taken(p.x, p.z, 0.2)) { a = null; continue; }
-        const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.12, 0.05, p.rot, STAKE, null, true); st.stakes++;
+        P11.trak(() => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.12, 0.05, p.rot, STAKE, null, true); st.stakes++;   // P11
         if (a) { dq(g, [a.x, a.y + 0.94, a.z], [p.x, p.y + 0.94, p.z], [p.x, p.y + 1.015, p.z], [a.x, a.y + 1.015, a.z], n++ % 2 ? WHITE : RED, [p.ox, p.oz]); st.tape++; }
+        });   // P11
         a = p; }
     };
     const flag = (p) => { const g = G(p.x, p.z), x = p.x + p.tx * 0.45, z = p.z + p.tz * 0.45, y = caGround(x, z);   // the marshal's yellow flag on its stick, held low
       box(g, x, y + 0.55, z, 0.025, 0.9, 0.025, p.rot, POLE, null, true); dq(g, [x, y + 1.0, z], [x + p.tx * 0.6, y + 1.0, z + p.tz * 0.6], [x + p.tx * 0.6, y + 1.42, z + p.tz * 0.6], [x, y + 1.42, z], YEL, [p.ox, p.oz]); };
     const marshal = (s, side) => { for (const d of [0, 6, -6]) for (const ex of [1.8, 2.6, 3.4]) { const p = pt(s + d, side, ex); if (!ok(p, 0.6, 1.2)) continue; if (man(p, HIO)) { claim(p, 0.6); flag(p); st.marshals++; return true; } } return false; };
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cones++; };
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cones++; });   // P11
     const cones = (sa, sb, side, ex, step) => { for (let s = sa; s <= sb; s += step) { const p = pt(s, side, ex); if (ok(p, 0.3, 0.3)) trafficCone(claim(p, 0.3)); } };
-    const bale = (p) => { box(G(p.x, p.z), p.x, lowY(p, 0.6) - 0.04, p.z, 1.2, 0.72, 0.6, p.rot + (R() - 0.5) * 0.1, STRAW, lite(STRAW, 1.08), true); st.bales++; };   // a straw bale, 1.2 m
-    const water = (p, k2) => { const g = G(p.x, p.z), c = k2 % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); st.water++; };   // water-filled barrier
+    const bale = P11('bala', (p) => { box(G(p.x, p.z), p.x, lowY(p, 0.6) - 0.04, p.z, 1.2, 0.72, 0.6, p.rot + (R() - 0.5) * 0.1, STRAW, lite(STRAW, 1.08), true); st.bales++; });   // a straw bale, 1.2 m   // P11
+    const water = P11('voda', (p, k2) => { const g = G(p.x, p.z), c = k2 % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, lite(c, 1.05), true); st.water++; });   // water-filled barrier   // P11
     const lineOut = (sa, sb, side, ex, step, put) => { let n = 0; for (let s = sa; s <= sb; s += step) { const p = pt(s, side, ex); if (ok(p, step * 0.45, 0.2)) { put(claim(p, step * 0.45), n++); } } };
-    const canopy = (p, col) => {   // a 3 m x 3 m canopy in one colour on four legs, a table under it
+    const canopy = P11('sotor', (p, col) => {   // a 3 m x 3 m canopy in one colour on four legs, a table under it   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + Math.PI / 4);
       box(g, p.x, p.y + 0.7, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, y, p.z + s * d, 0.05, 0.72 + p.y - y, 0.6, p.rot, POLE, null, true);
       claim(p, 2.2); st.canopies++;
-    };
-    const barrier = (p) => {   // the police's portable barrier: a red and white striped board on two trestles, across the closed side
+    });   // P11
+    const barrier = P11('zapora', (p) => {   // the police's portable barrier: a red and white striped board on two trestles, across the closed side   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);
       for (const d of [-1.1, 1.1]) box(g, p.x + c * d, p.y - 0.05, p.z + s * d, 0.08, 1.0, 0.5, p.rot, WHITE, null, true);
       for (let k2 = 0; k2 < 6; k2++) { const d = -1.35 + k2 * 0.45; box(g, p.x + c * (d + 0.225), p.y + 0.72, p.z + s * (d + 0.225), 0.45, 0.24, 0.05, p.rot, k2 % 2 ? WHITE : RED, null, true); }
       claim(p, 1.5); st.barriers++;
-    };
+    });   // P11
     const police = (p) => {   // a white police car with a blue light bar, along the road, an officer by it
       const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, p.rot, WHITE, 0, undefined, true);
       box(g, p.x - p.tx * 0.2, y + 1.4, p.z - p.tz * 0.2, 0.22, 0.1, 1.3, p.rot, [0.9, 0.9, 0.92], [0.25, 0.4, 0.95], true);

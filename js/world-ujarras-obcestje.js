@@ -292,7 +292,7 @@
    bark, drawn on cards with cut-out leaves; their shadows are cut out too. The trees stand where the gore builder would have planted its
    own (S.trees.omit hands their places over: World.ujarrasRastje.take); the kinds are those of the premontane wet belt (docs/proge/ujarras.md,
    »Razlike«: which of them stand by road 224 no open source says, so their mix is an assumption).
-   No draws from the world's own random numbers; nothing here can be hit.
+   No draws from the world's own random numbers; nothing here can be hit but the tree trunks within reach (P11, trees()).
    =================================================================================================================================== */
 (function () {
   'use strict';
@@ -674,6 +674,7 @@
       if (dd < 40) roofAdd(x, z, kind === 3 ? 1.8 : kind === 2 ? 1.6 : Math.min(Math.max(1.8, axis - 4.6), h * (kind === 1 ? 0.27 : 0.32)));
       if (dd < 12 && kind !== 3) drop(x, z, kind === 4 ? 6 : 7, kind === 4 ? 2 : 1);
       let b = C.get(key); if (!b) C.set(key, b = new Buf()); const m0 = b.m; tree(b, rn, kind, x, vrGround(x, z) - 0.1, z, h, Math.max(1.8, axis - 4.6), near); if (near && dd > CAST) b.noShadow(m0);   // (deeper in the wood a tree's shadow falls on other trees; drawing it cost much of the frame)
+      if (axis < T.w + 23 && API.trdno) API.trdno(ctx.out, x, z, Math.min(0.45, kind === 3 ? 0.17 : kind === 2 ? 0.13 + h * 0.006 : (0.07 + h * 0.0155) * (near ? 1.3 : 1)), 1);   // P11: a trunk within a car's reach is solid (all of them over 10 cm at bumper height; js/trki/predmeti.js)
       stats.trees++; if (near) stats.near++;
     }
     { const rn = rng(77); for (const o of own) { if ((o.kind === 'banana' || o.wild) && mine.some((m) => (o.x - m[0]) ** 2 + (o.z - m[1]) ** 2 < (m[2] + 1.2) ** 2)) continue; const key = 'n' + Math.floor(o.x / 96) + ',' + Math.floor(o.z / 96); let b = C.get(key); if (!b) C.set(key, b = new Buf()); planted(b, rn, o); } }

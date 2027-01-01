@@ -27,6 +27,7 @@
     const TYRE = [0.15, 0.15, 0.16], STEEL = [0.62, 0.64, 0.66], WOOD = [0.7, 0.54, 0.34], WOODT = [0.78, 0.62, 0.42], ORANGE = [0.98, 0.5, 0.1];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const g = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a point 'ex' beyond the barrier line on 'side' at s (copied out of crAt's shared frame)
     const pt = (s, side, ex) => { const q = crAt(((s % L) + L) % L); if (!q) return null; const off = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * off, z = q.pz + q.nz * off;
@@ -55,9 +56,10 @@
     const tape = (sa, sb, side, ex) => {   // red and white warning tape on wooden stakes, 1 m up, the stripes 0.5 m
       let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!p || nrNear(p.x, p.z).dd < ex * 0.5 || excluded(p.x, p.z) || taken(p.x, p.z, 0.2)) { a = null; continue; }
-        const gg = g(p.x, p.z); box(gg, p.x, p.y - 0.1, p.z, 0.05, 1.18, 0.05, p.rot, STAKE, null, true);
+        P11.trak(() => { const gg = g(p.x, p.z); box(gg, p.x, p.y - 0.1, p.z, 0.05, 1.18, 0.05, p.rot, STAKE, null, true);   // P11
         if (a) for (let k = 0; k < 6; k++) { const u0 = k / 6, u1 = (k + 1) / 6, P = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h - 0.05 * Math.sin(u * PI), a.z + (p.z - a.z) * u];
           dq(gg, P(u0, 0.94), P(u1, 0.94), P(u1, 1.02), P(u0, 1.02), k % 2 ? WHITE : RED, [p.ox, p.oz]); }
+        });   // P11
         a = p; st.danTape++; }
     };
     const bales = (sa, sb, side, ex) => {   // big square straw bales (2.4 x 1.2 x 0.9 m) end to end, a line in front of the spectators
@@ -95,7 +97,7 @@
       for (let k = -4; k <= 4; k += 2) { const c = Math.cos(r), s = Math.sin(r); box(gg, p.x + c * k * 0.25, y + 0.92, p.z + s * k * 0.25, 0.25, 0.2, 1.96, r, GR, null, true); }
       box(gg, p.x + Math.cos(r) * 0.9, y + 1.88, p.z + Math.sin(r) * 0.9, 0.22, 0.12, 1.2, r, [0.95, 0.95, 0.95], [0.25, 0.4, 0.95], true); st.danTrucks++;
     };
-    const stall = (p) => {   // a wooden stall: plank walls, a counter with its flap up, a steep roof; a white canopy beside it
+    const stall = P11('trdno', (p) => {   // a wooden stall: plank walls, a counter with its flap up, a steep roof; a white canopy beside it   // P11
       const gg = g(p.x, p.z), y = lowY(p, 2) - 0.05, r = Math.atan2(-p.oz, -p.ox) + PI / 2, c = Math.cos(r), s = Math.sin(r), fx = -p.ox, fz = -p.oz;
       box(gg, p.x, y, p.z, 3.0, 2.3 + p.y - y, 2.2, r, WOOD, null, true); gable(gg, p.x, p.y + 2.3, p.z, 3.4, 2.6, 1.1, r, [0.44, 0.3, 0.2], WOOD);
       box(gg, p.x + fx * 1.15, p.y + 0.95, p.z + fz * 1.15, 2.6, 0.08, 0.4, r, WOODT, null, true); box(gg, p.x + fx * 1.35, p.y + 2.05, p.z + fz * 1.35, 2.6, 0.06, 0.8, r, WOODT, null, true);
@@ -104,20 +106,20 @@
       box(gg, qx, qy + 2.15, qz, 3.04, 0.22, 3.04, r, WHITE, null, true); cone(gg, qx, qy + 2.37, qz, 2.15, 0.7, 4, WHITE, lite(WHITE, 1.04), r + PI / 4);
       st.danStalls++;
       return { x: p.x + fx * 4, z: p.z + fz * 4, r, fx, fz };
-    };
-    const beerSet = (x, z, r) => {   // a folding beer-garden table and its two benches: natural wood on grey steel legs
+    });   // P11
+    const beerSet = P11('miza_zl', (x, z, r) => {   // a folding beer-garden table and its two benches: natural wood on grey steel legs   // P11
       const gg = g(x, z), y = nrGround(x, z) - 0.03, c = Math.cos(r), s = Math.sin(r);
       box(gg, x, y + 0.72, z, 2.2, 0.04, 0.5, r, WOODT, null, true);
       for (const v of [-0.62, 0.62]) box(gg, x - s * v, y + 0.44, z + c * v, 2.2, 0.035, 0.25, r, WOODT, null, true);
       for (const u of [-0.85, 0.85]) { box(gg, x + c * u, y, z + s * u, 0.04, 0.72, 0.42, r, STEEL, null, true); for (const v of [-0.62, 0.62]) box(gg, x + c * u - s * v, y, z + s * u + c * v, 0.04, 0.44, 0.2, r, STEEL, null, true); }
       exclPush(x, z, 2); CR.avoid(x, z, 1.4); st.danTables++;
-    };
-    const toilet = (p, k) => {   // blue portable toilets in a row, the doors to the road
+    });   // P11
+    const toilet = P11('wc_kul', (p, k) => {   // blue portable toilets in a row, the doors to the road   // P11
       const r = Math.atan2(-p.oz, -p.ox), c = Math.cos(r + PI / 2), s = Math.sin(r + PI / 2), B = [0.16, 0.38, 0.72];
       for (let i = 0; i < k; i++) { const x = p.x + c * (i - (k - 1) / 2) * 1.3, z = p.z + s * (i - (k - 1) / 2) * 1.3, gg = g(x, z), y = nrGround(x, z) - 0.05;
         box(gg, x, y, z, 1.15, 2.25, 1.15, r, B, WHITE, true); box(gg, x - p.ox * 0.58, y + 0.15, z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(B, 1.25), null, true); st.danToilets++; }
-    };
-    const trafficCone = (p) => { const gg = g(p.x, p.z); box(gg, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(gg, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(gg, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
+    });   // P11
+    const trafficCone = P11('stozec_kul', (p) => { const gg = g(p.x, p.z); box(gg, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(gg, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(gg, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
     const camper = (p) => { parkedCar(g(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot + PI / 2 + (R() - 0.5) * 0.4, [[0.94, 0.94, 0.92], [0.86, 0.84, 0.78], [0.74, 0.8, 0.86]][Math.floor(R() * 3)], 4); st.danCampers++; };
 
     /* ---- the hairpins: in front of the spectators on the outside; a marshal by each ---- */

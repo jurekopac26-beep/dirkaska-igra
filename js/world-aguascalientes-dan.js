@@ -27,6 +27,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z), L = T.len, PSD = -1;   // (the pits and the infield on the left: def.pit[0] < 0)
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a place at d metres after the start line, o metres from the centre line (+ right, the outside here): position, ground, the frame there
     const at = (d, o) => { const s = sAt(d), [x, z, , i] = atSf(s, o); return { x, z, y: gy(x, z), i, s, tx: T.tx[i], tz: T.tz[i], nx: T.nx[i], nz: T.nz[i], rot: Math.atan2(T.tz[i], T.tx[i]) }; };
@@ -87,27 +88,27 @@
     const awning = (x, z, rot, v) => { const g = G(x, z), F = frame(x, z, rot), y = gy(x, z), s = Math.sign(v);
       { const [ax, az] = F(-2, v); box(g, ax, y + 3.3, az, 9.5, 0.1, 3.2, rot, WHITE, WHITE); }
       for (const u of [-6.6, 2.6]) { const [px, pz] = F(u, v + s * 1.5); box(g, px, y - 0.05, pz, 0.06, 3.4, 0.06, rot, POLE, null, true); } };
-    const canopy = (x, z, rot, col) => {   // 3 m x 3 m canopy in one colour on four legs
+    const canopy = P11('sotor', (x, z, rot, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 1.5) - 0.03, top = gy(x, z);
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) { const [px, pz] = F(u, v); box(g, px, y, pz, 0.06, 2.15 + top - y, 0.06, rot, POLE, null, true); }
       box(g, x, top + 2.08, z, 3.06, 0.3, 3.06, rot, col, null, true); cone(g, x, top + 2.38, z, 2.16, 0.85, 4, col, lite(col, 1.12), rot + PI / 4);
-    };
-    const toilet = (x, z, rot, col) => { const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 0.6) - 0.03, t = gy(x, z);   // a portable toilet, its door at +u
+    });   // P11
+    const toilet = P11('wc_kul', (x, z, rot, col) => { const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 0.6) - 0.03, t = gy(x, z);   // a portable toilet, its door at +u   // P11
       box(g, x, y, z, 1.15, 2.2 + t - y, 1.15, rot, col, null, true); box(g, x, t + 2.2, z, 1.26, 0.1, 1.26, rot, WHITE, null, true);
-      const [dx, dz] = F(0.58, 0); box(g, dx, t + 0.12, dz, 0.04, 1.85, 0.72, rot, lite(col, 1.25), null, true); };
-    const steelFence = (x, z, rot) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
+      const [dx, dz] = F(0.58, 0); box(g, dx, t + 0.12, dz, 0.04, 1.85, 0.72, rot, lite(col, 1.25), null, true); });   // P11
+    const steelFence = P11('zapora', (x, z, rot) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(x, z), F = frame(x, z, rot), y = gy(x, z) - 0.03;
       box(g, x, y + 1.05, z, 2.5, 0.05, 0.05, rot, STEEL, null, true); box(g, x, y + 0.18, z, 2.5, 0.05, 0.05, rot, STEEL, null, true);
       for (const u of [-1.22, 1.22]) { const [px, pz] = F(u, 0); box(g, px, y, pz, 0.05, 1.1, 0.05, rot, STEEL, null, true); const [fx, fz] = F(u * 0.8, 0); box(g, fx, y, fz, 0.06, 0.05, 0.6, rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const [px, pz] = F(k * 0.3, 0); box(g, px, y + 0.2, pz, 0.03, 0.86, 0.03, rot, STEEL, null, true); }
-    };
+    });   // P11
     // water-filled, orange and white in turn: a wide foot, sloped sides, a narrow top; each put down by hand, a little askew
     const hsh = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
-    const waterBarrier = (x0, z0, rot0, k) => { const c = lite(k % 2 ? WHITE : ORANGE, 0.94 + 0.08 * hsh(x0 + k)), j = (hsh(x0 * 3 + k * 7) - 0.5) * 0.18, rot = rot0 + (hsh(z0 + k * 3) - 0.5) * 0.11, x = x0 - Math.sin(rot0) * j, z = z0 + Math.cos(rot0) * j;
+    const waterBarrier = P11('voda', (x0, z0, rot0, k) => { const c = lite(k % 2 ? WHITE : ORANGE, 0.94 + 0.08 * hsh(x0 + k)), j = (hsh(x0 * 3 + k * 7) - 0.5) * 0.18, rot = rot0 + (hsh(z0 + k * 3) - 0.5) * 0.11, x = x0 - Math.sin(rot0) * j, z = z0 + Math.cos(rot0) * j;   // P11
       const g = G(x, z), y = gy(x, z) - 0.02, F = frame(x, z, rot + PI / 2);
       prof(g, F, y, [[-0.29, -0.06], [0.29, -0.06], [0.29, 0.2], [-0.29, 0.2]], 0.92, c, [null]); prof(g, F, y, [[-0.27, 0.2], [0.27, 0.2], [0.11, 0.46], [0.09, 0.92], [-0.09, 0.92], [-0.11, 0.46]], 0.9, c, [null, 0, lite(c, 0.95), lite(c, 1.08), lite(c, 0.95)]);
-      for (const v of [-0.5, 0.5]) { const [px, pz] = F(0, v); box(g, px, y + 0.05, pz, 0.26, 0.13, 0.6, rot, [0.3, 0.14, 0.05].map((q, i) => k % 2 ? 0.42 : q), null, true); } };   // (the forklift's slots)
-    const trafficCone = (x, z) => { const g = G(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
+      for (const v of [-0.5, 0.5]) { const [px, pz] = F(0, v); box(g, px, y + 0.05, pz, 0.26, 0.13, 0.6, rot, [0.3, 0.14, 0.05].map((q, i) => k % 2 ? 0.42 : q), null, true); } });   // (the forklift's slots)   // P11
+    const trafficCone = P11('stozec_kul', (x, z) => { const g = G(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
     const ambulance = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 2.4) + 0.02, F = frame(x, z, rot);   // white, a red band, the light bar
       parkedCar(g, x, y, z, rot, WHITE, 4, undefined, true); onSides(g, F, y, -2.1, 1.95, 0.74, 0.9, 0.97, RED); onSides(g, F, y, -2.1, 0.9, 1.05, 1.72, 0.9, WHITE); onSides(g, F, y, -2.1, 0.9, 1.6, 1.66, 0.91, RED); for (const u of [-0.75, 0.55]) onSides(g, F, y, u - 0.015, u + 0.015, 0.5, 1.7, 0.975, [0.5, 0.5, 0.5]); const [lx, lz] = F(1.2, 0); lightBar(g, lx, y + 1.95, lz, rot, 1.3); };
     const fireTruck = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 3.5) + 0.02, F = frame(x, z, rot);   // red, the lockers' silver doors, a white band, the light bar
