@@ -328,3 +328,27 @@ V senčilu `hvWall` (SREDNJA in VISOKA, `js/world-hiva.js`) je bilo drugo branje
 - **Čas sličice** (480 × 270, 15 parov, mediana): SREDNJA −3,6 do +2,3 %, VISOKA −0,6 do +2,4 %, SREDNJA s cenejšimi sencami −15,5 do +3,3 % (−15,5 % je šum). Največ 282 klicev in 485 tisoč oglišč.
 - **Ostaja:** prvo branje izbere koordinato s pogojem (`hu ? hvP.xz : hq`), zato je raven na meji med streho in zidom še lahko napačna. Podobno je na NIZKI.
 - **Vzmetenje** (`PROGE=hiva:sand`): 31 od 37, enako na osnovi in na veji. Preizkus vožnje ob cesti na Hivi ne najde dovolj dolgega odseka mehkih tal.
+
+### Krog P18, 1. krog: zima, slana siva tla, krošnje ob cesti (1. 1. 2027)
+
+Spremenjena je samo proga Hiva (`js/world-hiva.js`, ena vrstica v `js/world-realizem15-hiva.js`). Potek, širina in oprijem ceste ter fizika so enaki.
+
+| Kaj | V resnici | Prej | Zdaj |
+|---|---|---|---|
+| Zima, tla | januar v povprečju −5 °C (najnižje −32 °C) [13]; okoli 6 dni s padavinami in 9 mm v januarju, lahko kot sneg [14]; v bližnjem Nukusu sneži okoli 4 dni v januarju [15] | poletna tla in zeleno listje tudi pozimi, sneg samo na grmih | tanek, raztrgan sneg na tleh, ravnih strehah in ob vznožju zidov, vmes vlažna ilovica; med sneženjem pokrije vse |
+| Zima, ceste | – | asfalt s prašnim robom | splužena cesta s sivo brozgo ob robu; na stranskih cestah shojen sneg s kolesnicama, pločniki shojeni brez kolesnic |
+| Zima, rastline | topol, murva, brest, oljčica, tamariska in kamelji trn so listopadni (splošno znano) | krošnje z listjem | gole veje iz iste oblike krošnje, s svojo senco; spomladi se listje vrne |
+| Tla poleti | vrhnja plast večinoma močno slana, humusa povprečno 0,75 % [16]; meljasta ilovica [10] | rumena kot pesek | sivorjav melj z bledimi lisami soli; bankina, prah ob asfaltu, poti in glineni zidovi so usklajeni |
+| Krošnje ob cesti | – | oglate krogle z ravnim spodnjim robom | spodnji rob se redči v šope listja; polna oblika do 20 m od ceste na VISOKI, do 9 m na SREDNJI; zelena manj limonasta, oljčica in kamelji trn bolj siva |
+
+**Viri dejstev** (samo številke; prebrani so bili povzetki iskalnika, ne cele strani): [13] invest.gov.uz (pokrajina Horezm); [14] weather2travel.com/uzbekistan/khiva/january; [15] weather-atlas.com (Hiva, Nukus); [16] »Soils and Soil Ecology in Khorezm«, doi.org/10.1007/978-94-007-1963-7_3.
+
+**Približki brez vira:** debelina, trajanje in delež snežne odeje (pokritih ~70 % tal), brozga in kolesnice, odtenek tal in lis soli, odtenki listja, razpored vej.
+
+**Popravek ob pregledu:** sneg na NIZKI je bil breskov (na sliki približno 237, 231, 217), zdaj je nevtralno bel (230, 230, 222).
+
+**Pregled slik** (900, 1650 in 2500 m, kamera za avtom): poletje podnevi na vseh treh stopnjah; na VISOKI še jutro, večer, noč, dež, zima in sneženje; na NIZKI še zima. Napak strani ni. Zjutraj so tla rahlo vijoličasta, enako tudi asfalt (skupna jutranja svetloba). **Stara napaka, ni popravljena:** pri 2500 m na VISOKI desno ob nadstrešku manjka veliko drevo, njegova mehka senca pa je na tleh; enako je na osnovi.
+
+**Slike prej/potem:** veja `slike/hiva-P18-0101`, `<pogoj>-<metri>-prej.jpg` in `-potem.jpg`.
+
+**Manjka:** čas slike, klici in oglišča (meritev teče); golden vrednosti za Hivo se spremenijo in niso osvežene (osveži jih `golden.yml`).
