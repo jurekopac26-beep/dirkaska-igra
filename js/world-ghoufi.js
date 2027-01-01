@@ -732,8 +732,8 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     
     float ghF = texture2D( ghT, vec2( abs( ghN.x ) < abs( ghN.z ) ? ghP.x : ghP.y + 3.7, vPkY ) / 12.0, ${LB} ).a;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
     vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghF + 0.2 * ghC.b + 0.46 * ghA.r );
-    ${sk ? `float ghTr = ghSl * ( 1.0 - max( pkSt, ghM ) );   // (a leaning bed hardly out of the ground: the same as the ground's own slope beside it)
-    diffuseColor.rgb = mix( mix( mix( diffuseColor.rgb, ghV * ghJ, 0.7 * ghTr ) * mix( vec3( 1.0 ), vec3( 1.15, 1.08, 1.0 ), ghTr ), ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.06, 0.98 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
+    ${sk ? `// (a leaning bed hardly out of the ground and the marl between the beds: the same as the ground's own slope beside them)
+    diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, 0.85 * ghSl * ( 1.0 - pkSt ) ), ghV * vec3( 1.085, 1.045, 0.995 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
     #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
@@ -800,18 +800,23 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     const fill = (v) => { if (v.on) return; v.on = true;
       const x = v.x, z = v.z, y = gH(x, z), w = warp(x, z, v.sl), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5, c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20);
       v.y = y; v.g = y + w; v.gx = gx; v.gz = gz; v.hx = gx + (warp(x + 1, z) - w); v.hz = gz + (warp(x, z + 1) - w); v.r = c[0]; v.gr = c[1]; v.b = c[2]; };
+    const LIP = [];   // the beds' lips, piece by piece, for the broken stone in front of them (ledges)
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
     const chunk = (x, z) => { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [], z: [], e: [] }); return c; };
     const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
     const lit = (s, k) => (1 - k * ss(0.55, 1, s)) * (1 + 0.34 * (1 - ss(0.02, 0.5, s)));   // full sun must not burn the pale rock out, and a face in shade gets the light of the sunlit ground before it
     const vert = (C, x, y, z, nx, ny, nz, r, g, b, s, e = 9) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); C.z.push(SIZE); if (C.e) C.e.push(e); };   // (e: how far it stands out of the ground, metres; see krajAll)
+    const lipAt = (v, k) => {   // at the lip: its height, how far out (w, along dx, dz) and how deep (H) the bed's foot lies below it, e: how far it stands out of the slope
+      const bd = B[k], e = v.a * amp(k, v.x, v.z), q = Math.hypot(v.hx, v.hz) || 1e-3, w = cl(bd.r * bd.h / q, 0.2, 3.2), dx = -v.hx / q, dz = -v.hz / q, y = v.y + e * bd.h * (1 - bd.r) + 0.02;
+      return { x: v.x, z: v.z, y, dx, dz, w, H: Math.max(0.05, y - gH(v.x + dx * w, v.z + dz * w)), e: e * bd.h * (1 - bd.r), r: v.r, g: v.gr, b: v.b }; };
     const emit = (poly, k, base, part) => {
-      const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
+      const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }
+      if (!part) { const L = base + bd.b + bd.r * bd.h, E = poly.filter((v) => Math.abs(v.g - L) < 1e-5); if (E.length === 2) LIP.push({ k, base, v: E.map((v) => lipAt(v, k)) }); }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
       for (const v of poly) {
-        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl;   // (gl: a face too gentle to be bare rock stays ground)
-        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl), l = (1 + (bd.l - 1) * t) * sh;
-        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl, gl, e * bd.h]);
+        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, on = ss(0.2, 0.9, e * bd.h), m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1) * on, gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl * 0.5;   // (gl: a face too gentle to be bare rock stays ground)
+        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl) * (1 - 0.42 * ss(0.24, 0.5, e * bd.h * (1 - bd.r))), l = (1 + (bd.l - 1) * t) * sh;
+        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl * on, gl * on, e * bd.h]);
       }
       for (let q = 1; q + 1 < N; q++) {
         const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
@@ -842,7 +847,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       for (let q = 0; q < p.count; q++) { const nr = A.vrNear(p.getX(q), p.getZ(q)), dd = nr.i < 0 ? 99 : nr.dd, f = 1 - ss(44, 55, dd); if (f > 0) st.setX(q, -f);
         const e = 1 + ss(1.5, 5, dd) * (lit(sunny(nn.getX(q), nn.getY(q), nn.getZ(q)), 0.34) - 1); cc.setXYZ(q, cc.getX(q) * e, cc.getY(q) * e, cc.getZ(q) * e); }   // (the slopes between the beds in the skin's own tone, see vert)
       st.needsUpdate = cc.needsUpdate = true; }
-    return { CH, chunk, vert };
+    return { CH, chunk, vert, LIP, B };
   }
   /* Angular blocks and stones: broken out of the beds, lying at their feet and along the road's edge, thicker in patches; the ground's own colour in the four
      ochres of card 309. Own random numbers. */
@@ -878,10 +883,75 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     }
     return n;
   }
+  /* The ledges' broken stone: the bed's edge as a row of blocks between upright joints, each split along the bed's own seams, some set back, some without their top,
+     some gone; the riser of the skin behind them is the shade in the gaps and the apron at their foot. Not solid: the blocks stay within the riser's width. Own random numbers. */
+  function ledges(ctx, SK) {
+    const A = World.api, R = A.rng(4198), ss = A.sstep, cl = A.clamp, mix = A.lerp, gH = A.vrGround, { vert, chunk, LIP, B } = SK, PL = SK.PL = new Map(); let n = 0, fallen = 0;
+    const own = (x, z) => { const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = PL.get(k); if (!c) PL.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    const TINT = [[1.02, 0.985, 1.04], [0.93, 0.9, 0.96], [1.06, 1.03, 1.1], [0.92, 0.875, 0.88], [0.98, 0.96, 1.04]];
+    const ENDS = new Map(), seen = new Set(), lines = [];   // the lips' pieces joined end to end
+    for (const l of LIP) for (const v of l.v) { const s = v.key = l.k + '|' + Math.round(l.base) + '|' + Math.round(v.x * 50) + '|' + Math.round(v.z * 50), q = ENDS.get(s); if (q) q.push(l); else ENDS.set(s, [l]); }
+    const walk = (l, q) => { const L = [l.v[q]]; for (;;) { seen.add(l); const v = l.v[1 - q]; L.push(v); const m = ENDS.get(v.key).find((o) => !seen.has(o)); if (!m) break; q = m.v[0].key === v.key ? 0 : 1; l = m; } lines.push([l.k, L]); };
+    for (const l of LIP) for (const q of [0, 1]) if (!seen.has(l) && ENDS.get(l.v[q].key).length === 1) walk(l, q);
+    for (const l of LIP) if (!seen.has(l)) walk(l, 0);
+    const SEAM = B.map(() => { const a = 0.45 + R() * 0.6; return [a, a + 0.5 + R() * 0.7]; });   // the bed's own seams, metres below its lip
+    // a block: O its outline from above [x, z, top, foot], the faces between its points q, q + 1 where vis[q], its edges worn by c
+    const block = (C, O, vis, col, size, c) => {
+      SIZE = size; const m = O.length, M = [0, 0, 0]; for (const p of O) { M[0] += p[0] / m; M[1] += (p[2] + p[3]) / m / 2; M[2] += p[1] / m; }
+      const tri = (a, b, d, k, st) => { let nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); const h = Math.hypot(nx, ny, nz); if (h < 1e-6) return;
+        const sg = nx * (a[0] - M[0]) + ny * (a[1] - M[1]) + nz * (a[2] - M[2]) < 0 ? -1 : 1; nx *= sg / h; ny *= sg / h; nz *= sg / h;
+        for (const p of sg > 0 ? [a, b, d] : [a, d, b]) { const ex = p[0] - M[0], ey = p[1] - M[1], ez = p[2] - M[2], w = 0.24 / (Math.hypot(ex, ey, ez) || 1), q = p[3] * k; vert(C, p[0], p[1], p[2], nx * 0.76 + ex * w, ny * 0.76 + ey * w, nz * 0.76 + ez * w, col[0] * q, col[1] * q, col[2] * q, st); } };
+      const T = O.map((p, q) => { const w = c && (vis[q] || vis[(q + m - 1) % m]) ? c * 1.5 / (Math.hypot(M[0] - p[0], M[2] - p[1]) || 1) : 0; return [mix(p[0], M[0], w), p[2], mix(p[1], M[2], w), 1]; }), U = O.map((p) => [p[0], p[2] - c, p[1], 1]), F = O.map((p) => [p[0], p[3], p[1], 0.66]);
+      for (let q = 0; q < m; q++) if (vis[q]) { const e = (q + 1) % m; tri(F[q], U[q], U[e], 0.95, 0.85); tri(F[q], U[e], F[e], 0.95, 0.85); if (c) { tri(U[q], T[q], T[e], 1.08, 0.3); tri(U[q], T[e], U[e], 1.08, 0.3); } }
+      for (let q = 1; q + 1 < m; q++) tri(T[0], T[q], T[q + 1], 1.06, 0.1);
+      n++;
+    };
+    for (const [k, L] of lines) {
+      const S = [0]; for (let q = 1; q < L.length; q++) S.push(S[q - 1] + Math.hypot(L[q].x - L[q - 1].x, L[q].z - L[q - 1].z)); const len = S[S.length - 1]; if (len < 0.9) continue;
+      const at = (s) => { let q = 1; while (q < S.length - 1 && S[q] < s) q++; const a = L[q - 1], b = L[q], t = cl((s - S[q - 1]) / Math.max(1e-6, S[q] - S[q - 1]), 0, 1), o = {}; for (const i of ['x', 'z', 'y', 'dx', 'dz', 'w', 'H', 'e', 'r', 'g', 'b']) o[i] = mix(a[i], b[i], t); const h = Math.hypot(o.dx, o.dz) || 1; o.dx /= h; o.dz /= h; return o; };
+      const mid = at(len / 2), dm = A.vrNear(mid.x, mid.z).dd, far = dm > 24, worn = dm < 17, col = []; let run = R();
+      // the columns: each [a, b, its blocks [depth of the top, of the foot, how far out, top open]]
+      for (let s = R() * 0.5; s < len - 0.35;) {
+        const q = []; for (let i = 0; i < 12; i++) q.push(R()); const gap = 0.02 + q[0] * 0.035, s1 = Math.min(len, s + (far ? 1.7 + q[1] * 2.2 : 0.6 + q[1] * 0.9 + q[2] * q[2] * 1.5)), a = at(s + gap), b = at(s1 - gap), E = Math.min(a.e, b.e), w = (a.w + b.w) / 2, H = (a.H + b.H) / 2; s = s1; run = mix(run, q[3], 0.5);
+        if (E < 0.2 + q[4] * 0.16 || H < 0.35 || q[5] < 0.07) { col.push(null); continue; }
+        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14)), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0];
+        if (J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
+        const kind = q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
+        for (let i = 0; i < ds.length; i++) { if (!i && ds.length > 1 && kind > 0.84) continue; bl.push([ds[i] - (i ? 0 : up), i + 1 < ds.length ? ds[i + 1] + 0.04 : 9, u * (i + 1 < ds.length ? kind < 0.58 ? 0.94 + (q[8] - 0.5) * 0.1 : 0.4 + q[2] * 0.3 : 1), i]); }
+        col.push({ a, b, bl, q, u, w });
+      }
+      const front = (c, d) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2]; return -9; };
+      col.forEach((c, i) => { if (!c) return; const { a, b, q } = c, ti = TINT[Math.floor(q[6] * 5)];
+        for (const [d0, d1, u, j] of c.bl) {
+          const dz = (q[7] - 0.5) * 0.12, P = (p, v, h) => [p.x + p.dx * v, p.z + p.dz * v, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.35 - q[9] * 0.5, BA = P(a, back, 0), BB = P(b, back, 0), FA = P(a, u + dz, (q[1] - 0.5) * 0.07), FB = P(b, u - dz, (q[2] - 0.5) * 0.07);
+          if (!j) for (const p of [BA, BB]) p[2] = Math.min(p[2], SKIN.h(p[0], p[1]) - 0.03);
+          for (const [p, y] of [[BA, a.y], [BB, b.y], [FA, a.y], [FB, b.y]]) p[3] = Math.min(d1 > 8 ? gH(p[0], p[1]) - 0.12 : y - d1, p[2] - 0.12);
+          const D = Math.min(d0 + 0.25, (d0 + Math.min(d1, 2.5)) / 2), O = [BA], vis = [front(col[i - 1], D) < u - 0.06], ch = (p, r, v) => [mix(p[0], r[0], v), mix(p[1], r[1], v), mix(p[2], r[2], v) - 0.015, mix(p[3], r[3], v)], cut = !far && q[0] < 0.42, v = 0.1 + q[5] * 0.22;
+          if (cut && q[0] < 0.21) { O.push(ch(FA, BA, v * 0.7), ch(FA, FB, v)); vis.push(true, true); } else { O.push(FA); vis.push(true); }
+          if (cut && q[0] >= 0.21) { O.push(ch(FB, FA, v), ch(FB, BB, v * 0.7)); vis.push(true, true); } else { O.push(FB); vis.push(front(col[i + 1], D) < u - 0.06); }
+          if (cut && q[0] >= 0.21) vis[vis.length - 1] = front(col[i + 1], D) < u - 0.06; O.push(BB); vis.push(false);
+          const li = 0.93 + q[3] * 0.14 - (j ? 0.04 : 0), cc = [(a.r + b.r) / 2 * ti[0] * li, (a.g + b.g) / 2 * ti[1] * li, (a.b + b.b) / 2 * ti[2] * li];
+          block(own((a.x + b.x) / 2, (a.z + b.z) / 2), O, vis, cc, far ? 1.4 : 0.8, worn ? 0.05 + q[4] * 0.04 : 0);
+        } });
+      // broken off and lying below, in heaps; no higher than 0.38 m where a car gets to
+      if (!far) for (let s = 0.4; s < len - 0.2; s += 0.45 + R() * 0.8) {
+        const q = []; for (let i = 0; i < 10; i++) q.push(R()); const o = at(s); if (o.e < 0.26 || q[0] > 0.8 * ss(0.4, 0.68, vn(o.x / 7.3 + 5.1, o.z / 7.3 + 8.7))) continue;
+        const u = o.w + 0.25 + q[1] * q[1] * 2.8, x = o.x + o.dx * u - o.dz * (q[2] - 0.5), z = o.z + o.dz * u + o.dx * (q[2] - 0.5), nr = A.vrNear(x, z), dd = nr.i < 0 ? -1 : nr.dd; if (dd < 2.8 || ctx.excluded(x, z) || padAt(x, z) > 0) continue;
+        const l = 0.15 + 0.36 * q[3] * q[3], w = l * (0.6 + 0.35 * q[4]), h = Math.min(dd < 12.5 ? 0.36 : 0.7, l * (0.75 + 0.7 * q[5])), t = q[6] * 6.283, ct = Math.cos(t), st = Math.sin(t), y = SKIN.h(x, z), ti = TINT[Math.floor(q[7] * 5)], li = 0.94 + 0.16 * q[8];
+        const O = [[-1, -0.9 + 0.3 * q[1]], [0.75 + 0.2 * q[2], -1], [1, 0.5 * q[9]], [0.5, 1], [-0.95 + 0.35 * q[5], 0.9]].map(([a, b]) => { const px = x + a * l * ct - b * w * st, pz = z + a * l * st + b * w * ct, g = SKIN.h(px, pz); return [px, pz, mix(y, g, 0.7) + h * (1 + a * (q[9] - 0.5) * 0.5 + b * (q[4] - 0.5) * 0.5), Math.min(g, y) - 0.08]; });
+        block(own(x, z), O, [true, true, true, true, true], [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], l * 2, dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++;
+      }
+      // the shade at their foot, running out on the ground
+      if (far) continue; const m = Math.ceil(len / 1.7), Q = []; for (let i = 0; i <= m; i++) { const o = at(len * i / m), f = ss(0.2, 0.55, o.e), u1 = o.w + 0.45 + 0.35 * Math.max(0, o.dx * 0.741 + o.dz * 0.671), x0 = o.x + o.dx * (o.w - 0.06), z0 = o.z + o.dz * (o.w - 0.06), x1 = o.x + o.dx * u1, z1 = o.z + o.dz * u1; Q.push([[x0, gH(x0, z0) + 0.05, z0, 1 - 0.46 * f, 9], [x1, gH(x1, z1) + 0.03, z1, 1, 0], o, f]); }
+      for (let i = 0; i < m; i++) { const [a, b, o, f] = Q[i], [c, d, , g] = Q[i + 1]; if (f + g < 0.02) continue; const gx = o.dx * o.H / o.w * 0.5, gz = o.dz * o.H / o.w * 0.5, h = Math.hypot(gx, 1, gz), G = chunk(a[0], a[2]), [p0, p1, p2, p3] = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]) < 0 ? [a, b, c, d] : [a, c, b, d];
+        for (const p of [p0, p1, p2, p2, p1, p3]) vert(G, p[0], p[1], p[2], gx / h, 1 / h, gz / h, o.r * p[3], o.g * p[3], o.b * p[3], 0, p[4]); }
+    }
+    SIZE = 1e9; return [n - fallen, fallen];
+  }
   function rockMeshes(ctx, SK, mat) {
     let nv = 0, nm = 0;
-    for (const [c, sh] of [...SK.CH.values()].map((c) => [bySize(c), false]).concat([...SK.SH.values()].map((c) => [bySize(c), true]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat); m.name = sh ? 'kamni' : 'skala'; m.receiveShadow = true; m.castShadow = sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
+    for (const [c, sh] of [[SK.CH, ''], [SK.SH, 'kamni'], [SK.PL, 'police']].flatMap(([M, sh]) => [...M.values()].map((c) => [bySize(c), sh]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = sh || 'skala'; m.receiveShadow = true; m.castShadow = !!sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
     return { verts: nv, meshes: nm };
   }
   /* The rim's rock along the two OSM cliffs (cliffs() above has laid out its sections): its top, its broken edge and its beds in the skin's mesh */
@@ -948,7 +1018,7 @@ ${EARTH}
   function krajAll(ctx, gm) {
     const A = World.api, T = A.T, all = [], near = new Map(), cell = (i, j) => i * 100003 + j, CELL = 2.5;
     ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.color) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
-      if (o.material === gm || rob || /^(skala|kamni|rob-ceste)$/.test(o.name)) all.push([o, o.material === gm, rob]); });
+      if (o.material === gm || rob || /^(skala|kamni|police|rob-ceste)$/.test(o.name)) all.push([o, o.material === gm, rob]); });
     all.sort((a, b) => b[1] - a[1]);   // (the ground first: the verge's outer edge, and the rock where it hardly stands out of the ground, take their colour, light and wide patches from it)
     // the ground's own colour, normal and wide patches (ghVz) over (x, z), out of its triangle there
     const at = (x, z) => { for (const [g, a, b, c] of near.get(cell(Math.floor(x / CELL), Math.floor(z / CELL))) || []) {
@@ -1471,15 +1541,15 @@ ${EARTH}
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     // the rock last: every place taken is known by now
-    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx) + tufts(ctx), nTr = oasis(), nEd = edges(ctx);
+    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK), nLe = ledges(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx) + tufts(ctx), nTr = oasis(), nEd = edges(ctx);
     if (G0) rockMat(G0.material, false);
-    Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
+    Object.assign(ctx.out.ghoufi, { stones: nSt, ledges: nLe, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
     if (G0) krajAll(ctx, G0.material);
     // the dearest pixels last, behind all that already stands in front of them (depth test): the verges, then the ground;
     // the village, the canyon's floor and the plants, mostly hidden behind the near slope, after it
-    if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
+    if (G0) ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || o.material.transparent) return; const k = String(o.material.customProgramCacheKey()); if (/^(pkGround2-ghoufi(-s)?|ghoufi-rob)-lo$/.test(k)) wideAttr(o.geometry); if (/^(skala|vas|struga|rastje|kamni|police)$/.test(o.name) || k === 'ghoufi-rob-lo') weld(o.geometry); if (o.material === G0.material) o.renderOrder = 3; else if (k === 'ghoufi-rob-lo') o.renderOrder = 2; else if (o.name === 'vas') o.renderOrder = 4; else if (o.name === 'struga') o.renderOrder = 5; else if (o.name === 'rastje') o.renderOrder = 6; });
     if (G0) ctx.out.ghoufi.along = alongRoad(ctx, (o) => o.material === G0.material || String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo');
-    if (G0) ctx.out.ghoufi.behind = hideBehind(ctx, /^(skala|kamni|vas|struga|rastje|rob-ceste)$/);
+    if (G0) ctx.out.ghoufi.behind = hideBehind(ctx, /^(skala|kamni|police|vas|struga|rastje|rob-ceste)$/);
     letGo();
   }
 
