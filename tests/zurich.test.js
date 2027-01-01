@@ -200,8 +200,20 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     const se = ST.map(([, kind, R]) => [kind, Math.min(...R.map(r => r[4] - r[3])), Math.min(...R.map(r => r[5] - r[4])), behind(R.map(r => r[1]))]);
     check('the world: the steps and the ramp along the Seilergraben\'s wall lead from the pavement up to the street above, behind the barriers',
       se.length === 2 && se[0][0] === 1 && se[1][0] === 0 && se.every(([, a, b, c]) => a >= 0 && a < 0.2 && b >= 0 && b < 0.2 && c > 0.3), se.map(v => v.map(q => q.toFixed(2)).join('/')).join(', ')); }
-  check('the world: both churches with a measured roof carry it, and the houses cut by the race\'s barriers keep their flat roofs', out.roofAt.has(979) && out.roofAt.has(612) && out.stats.facades.cutFlat >= 5,
-    `${out.stats.facades.cutFlat} cut houses with a flat roof`);
+  // the race's street is wider than the true one: a house that reaches over its barriers stands back whole, with its real front and roof, not cut
+  { const far = new Map([...out.roofAt].map(([n, [x, z]]) => [n, Math.hypot(x, z)]).filter(q => q[1] > 6)), want = [231, 257, 673, 1575, 1585, 1636, 1638, 1640, 2069, 2122, 2245].filter(n => !far.has(n));
+    check('the world: both churches with a measured roof carry it, and the houses over the race\'s barriers stand back whole with their real roofs (18 and more of them by 6 to 13 m)',
+      out.roofAt.has(979) && out.roofAt.has(612) && far.size >= 18 && far.size === out.stats.movedFar && Math.max(...far.values()) < 13 && !want.length, `${far.size} houses, the farthest ${Math.max(...far.values()).toFixed(1)} m${want.length ? '; not: ' + want : ''}`); }
+  // the houses' heights over their own ground, as measured (tools/zurich/visine.py): a real roof's eaves and ridge (ZD.rf: stavbe.py's strings, set down) with the wall's measured top between them
+  { const num = new Map(), v = (s, i) => num.get(s[i]) * 90 + num.get(s[i + 1]); for (let i = 35; i < 127 && num.size < 90; i++) if (i !== 92) num.set(String.fromCharCode(i), num.size);
+    let n = 0; const off = []; ZD.bld.forEach((b, k) => { const s = ZD.rf[k]; if (!s || b[5] < 3.2) return; n++;
+      const nv = v(s, 4), P = Array.from({ length: nv }, (_, i) => [v(s, 8 + 4 * i) / 10, v(s, 10 + 4 * i) / 10]); let p = 8 + 4 * nv, lo = 1e9, hi = -1e9;
+      for (let f = v(s, 6); f--;) { const gx = (v(s, p) - 4050) / 500, gz = (v(s, p + 2) - 4050) / 500, h = (v(s, p + 4) - 4050) / 10; let r = v(s, p + 6); p += 8;
+        for (; r--;) { let m = v(s, p); p += 2; for (; m--; p += nv > 90 ? 2 : 1) { const q = P[nv > 90 ? v(s, p) : num.get(s[p])], y = h + gx * q[0] + gz * q[1]; lo = Math.min(lo, y); hi = Math.max(hi, y); } } }
+      if (b[5] < lo - 2.5 || b[5] > hi + 2) off.push(k); });
+    const gone = ZD.bld.reduce((a, b, k) => b[5] < 0 ? a.concat(k) : a, []);
+    check('the houses stand as high over their ground as measured: a real roof\'s eaves and ridge on both sides of the wall\'s measured top (97 % and more), the houses that are no longer there left out',
+      n > 1100 && off.length < 0.03 * n && gone.length === 19 && gone.every(k => !out.roofAt.has(k)), `${n} houses, ${off.length} off; ${gone.length} left out`); }
   // the strips between the road and the barriers: as grey as the road on the average (measured: 0.97 of its tone, as neutral), and the lawns that reach the road never on it
   { const V = out.verge; check('the world: the strips beside the road in the road\'s own tone, as the aerial image shows them, and the lawns along them beside the road', V.tone > 0.9 && V.tone < 1.05 && V.warm > 0.97 && V.warm < 1.05 && V.beds >= 150 && V.bedIn >= 0, `tone ${V.tone.toFixed(3)}, warmth ${V.warm.toFixed(3)}, ${V.beds} pieces of lawn, the nearest ${V.bedIn.toFixed(2)} m beside the road`); }
 }

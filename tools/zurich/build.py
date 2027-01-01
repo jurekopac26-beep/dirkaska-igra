@@ -353,7 +353,7 @@ def build_world():
         for n in VIS['gone']: J['bld'][n][5] = -1   # (OSM's house that the surface of 2024 does not show)
         if RF:
             sys.path.insert(0, HERE); from visine import lower
-            RF = [lower(s, d) if s and d else s for s, d in zip(RF, VIS['foot'])]
+            RF = ['' if n in VIS['other'] else lower(s, d) if s and d else s for n, (s, d) in enumerate(zip(RF, VIS['foot']))]
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {

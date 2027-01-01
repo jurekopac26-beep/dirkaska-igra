@@ -1853,19 +1853,28 @@
       return { V, F, out, inn, flat, man: aS > aA * 0.15, area: aA };
     }
     // the race's street is wider than the true one: a house that stands in front of the barrier moves back along the road's normal, whole, instead
-    // of being cut (6 m at most; null: it cannot, the old cut then)
-    function rfBack(M) {
+    // of being cut (lim m at most; -1: it cannot, the old cut then)
+    function rfBack(M, lim = 6) {
       let sx = 0, sz = 0;
-      for (let it = 0; it < 8; it++) {
+      for (let it = 0; it < 14; it++) {
         let wd = 0.05, wi = -1, sd = 1;
         for (const [, a, b] of M.out) { const A = M.V[a], B = M.V[b], m = Math.max(1, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 1.5));
           for (let q = 0; q < m; q++) { const nn = nrNear(A[0] + sx + (B[0] - A[0]) * q / m, A[1] + sz + (B[1] - A[1]) * q / m); if (nn.i < 0) continue;
             const dp = (nn.lat >= 0 ? T.br : T.bl)[nn.i] + 0.5 - Math.abs(nn.lat); if (dp > wd) { wd = dp; wi = nn.i; sd = nn.lat >= 0 ? 1 : -1; } } }
         if (wi < 0) { if (sx || sz) for (const p of M.V) { p[0] += sx; p[1] += sz; } M.sx = sx; M.sz = sz; if (sx || sz) for (const f of M.F) f.c -= f.gx * sx + f.gz * sz; return Math.hypot(sx, sz); }
-        sx += T.nx[wi] * sd * (wd + 0.1); sz += T.nz[wi] * sd * (wd + 0.1); if (Math.hypot(sx, sz) > 6) return -1;
+        sx += T.nx[wi] * sd * (wd + 0.1); sz += T.nz[wi] * sd * (wd + 0.1); if (Math.hypot(sx, sz) > lim) return -1;
       }
       return -1;
     }
+    // (how much of a house would stand in others, moved back so: the front row of a narrow street has gardens or yards behind it, or the next house)
+    const rectOf = ([x, z, L, W, ang]) => { const c = Math.cos(ang), s = Math.sin(ang); return [[L / 2, W / 2], [-L / 2, W / 2], [-L / 2, -W / 2], [L / 2, -W / 2]].map(([a, b]) => [x + c * a - s * b, z + s * a + c * b]); };
+    const inNext = (n, pts, sx, sz) => {
+      const o = obb(pts), c = Math.cos(o.ang), s = Math.sin(o.ang), x0 = o.x + sx, z0 = o.z + sz, r = Math.hypot(o.L, o.W) / 2, nb = []; let a = 0, b = 0;
+      ZD.bld.forEach((q, m) => { if (m !== n && q[5] >= 0 && Math.hypot(q[0] - x0, q[1] - z0) < r + Math.hypot(q[2], q[3]) / 2) nb.push(outOf.get(m) || rectOf(q)); });
+      for (let i = 0; i < 64; i++) { const u = ((i % 8 + 0.5) / 8 - 0.5) * o.L, v = ((Math.floor(i / 8) + 0.5) / 8 - 0.5) * o.W, x = x0 + c * u - s * v, z = z0 + s * u + c * v;
+        if (inPoly(pts, x - sx, z - sz)) { a++; if (nb.some(P => inPoly(P, x, z))) b++; } }
+      return a ? b / a : 1;
+    };
     // the walls round it (runs of outer edges in one line, their tops a profile), the ground floor and the storeys as wallsOf's
     // ---- the houses' relief (v7) ----
     // Real ledges on the walls that the lap sees, within 45 m of it: the chase camera looks down on them, so what stands out by a few decimetres shows most. A part
@@ -2058,7 +2067,7 @@
     // roof as on the CC0 photograph listed in README's credits)
     const HBF = ZD.bld.findIndex(b => Math.hypot(b[0] + 410, b[1] + 1413) < 8 && b[2] > 140);
     out.roofAt = new Map();   // (the houses with their measured roof: how far each stands back from its place; tests/zurich.test.js)
-    let nRf = 0, nRfB = 0, nCheek = 0, nFrontD = 0; const GUT = [0.3, 0.29, 0.27], COP = [0.5, 0.5, 0.48];   // (the gutters; a parapet's sheet-metal coping: a pale one stood out as a white line round the roof)
+    let nRf = 0, nRfB = 0, nRfW = 0, nCheek = 0, nFrontD = 0; const GUT = [0.3, 0.29, 0.27], COP = [0.5, 0.5, 0.48];   // (the gutters; a parapet's sheet-metal coping: a pale one stood out as a white line round the roof)
     for (const [n, m] of survK) {   // (the landmarks with a measured roof: plain plaster, a rusticated ground floor; the offices' tiles, the others' grey as before)
       const [bx, bz] = ZD.bld[n], M = rfOf(n, bx, bz), civ = /uradna/i.test(m.lab), ch = /cerkev/i.test(m.lab); if (!M || rfBack(M) < 0) { console.warn('zurich: brez izmerjene strehe', n); continue; }
       let y0 = 1e9; for (const [x, z] of M.V) y0 = Math.min(y0, nrGround(x, z)); y0 -= 0.2; out.roofAt.set(n, [M.sx, M.sz]); nRf++;
@@ -2151,16 +2160,15 @@
     };
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (Hb < 0 || inMark(bx, bz) || isWater(bx, bz)) return;   // (height −1: no longer there)
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      let pts = outOf.get(n) || [[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; const cutF = mv < 0 && M.flat; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);
+      let pts = outOf.get(n) || rectOf(ZD.bld[n]);
+      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M, 13) : 0; if (mv > 6 && inNext(n, pts, M.sx, M.sz) > 0.6) mv = -1; if (mv > 6) nRfW++; const cutF = mv < 0 && M.flat; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);
       const bb = behindB(pts), cut = bb.cut; pts = bb.pts;
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
       let y0 = 1e9; for (const [cx, cz] of pts) y0 = Math.min(y0, nrGround(cx, cz));
       if (CAN.has(n)) {   // an open roof (OSM building=roof: the tram stops' shelters, the bicycle stands): a thin slab in OSM's outline (Bellevue's with its
         // rounded ends) on a row of posts (two on a wide one); OSM maps no walls under it (Bellevue's: a footway, a ticket machine, open sides)
-        const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, g = facC.get(bx, bz), H = Hb > 2 ? Hb : 3.3, ca2 = Math.cos(o.ang), sa2 = Math.sin(o.ang), P = cleanP(pts);
+        const o = outOf.has(n) || cut || mv > 0 ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang }, g = facC.get(bx, bz), H = Hb > 2 ? Hb : 3.3, ca2 = Math.cos(o.ang), sa2 = Math.sin(o.ang), P = cleanP(pts);
         if (P.length < 3) box(g, o.x, y0 + H - 0.28, o.z, o.L, 0.28, o.W, o.ang, [0.74, 0.75, 0.76], [0.5, 0.52, 0.54]);
         else { const yt = y0 + H, yb = yt - 0.28, SC = [0.74, 0.75, 0.76], cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
           capP(rget(bx, bz), P, yt, [0.56, 0.58, 0.6], false, RUV[2]); capP(g, P, yb, [0.62, 0.63, 0.64], true);
@@ -2181,7 +2189,7 @@
       if (oc) nCol++; if (lv) nLv++; nSty[st]++;
       const bay = kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4;
       y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { n, st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
-      const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
+      const o = outOf.has(n) || cut || mv > 0 ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
       const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = M ? M.flat ? 4 : M.man ? 3 : 1 : cutF ? 4 : roofOf(n, bx, bz, big, small, kind); if (cutF) nCutF++;
       if (!M && rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz, hexC(FRC[n]))) { nFlatP++; if (FRC[n]) nRc++; }
       else if (!M && rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
@@ -3337,7 +3345,7 @@
     for (const [k, g] of scenN.map) { const h = sideGk.map.get(k); if (!h) { sideGk.map.set(k, g); continue; } for (const a of ['P', 'N', 'C']) { const A = g[a], B = h[a]; for (let v = 0; v < A.length; v++) B.push(A[v]); } }
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, measuredTrees: nMeasT, quayTrees: QT.length, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, wallHooks: nHook, stops: nStop, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, measuredRoofs: nRcM, cutFlat: nCutF, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, measuredTrees: nMeasT, quayTrees: QT.length, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, movedFar: nRfW, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, wallHooks: nHook, stops: nStop, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, measuredRoofs: nRcM, cutFlat: nCutF, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     root.remove(out.tramStand);   // (hidden and shown on its own, out.tramShow: not joined with the rest)
     out.stats.lapMeshes = lapOrder(root, ORD, LOD.tier > 0);
     root.add(out.tramStand);

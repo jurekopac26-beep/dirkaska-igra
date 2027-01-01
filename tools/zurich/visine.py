@@ -6,7 +6,7 @@ ground, mostly 1.8-3.2 m, and the game sets them onto it: without this every hou
 
 Output: {"foot": [one number a house: how many decimetres its model's foot lies under the lowest ground at the house; null: no real roof],
 "wall": [one number a house: the height of its walls' top over that ground in decimetres, as measured; null: not in the tiles, or a hut under a tree],
-"gone": [the houses without a model that the surface does not show: OSM still has them]}.
+"gone": [the houses without a model that the surface does not show: OSM still has them], "other": [the models that are another house's than the one that stands there]}.
 foot: the median of the surface less the model's roof over all its faces, where it fits (70 % of the cells within 1 m of it, a big one within 2.5 m);
 else the middle one of all. The ground: a plane laid through the terrain along the outline, at its lowest corner (a light well or a garage's ramp does
 not count)."""
@@ -62,7 +62,7 @@ def ground(TE, P):   # the lowest corner of the plane through the terrain along 
 def main(folder):
     SU, TE = Tiles(folder, HEIGHT('ch.swisstopo.swisssurface3d-raster', 'swisssurface3d-raster_2024'), PX, [1], 'vrh'), Tiles(folder, HEIGHT('ch.swisstopo.swissalti3d', 'swissalti3d_2026'), PX, [1], 'tla')
     J = json.load(open(os.path.join(HERE, 'zurich.json'))); RF = json.load(open(os.path.join(HERE, 'zurich-stavbe.json'))); O = {o[0]: o[1] for o in J.get('bldOutline', [])}
-    at = lambda t, x, z: t.at(x, z)[..., 0].reshape(-1).astype(float); top = lambda m: at(SU, m[0], m[1]); foot, wall, gone = [], [], []
+    at = lambda t, x, z: t.at(x, z)[..., 0].reshape(-1).astype(float); top = lambda m: at(SU, m[0], m[1]); foot, wall, gone, off = [], [], [], []
     for n, b in enumerate(J['bld']):
         P = outline(b, O.get(n)); g = ground(TE, P); w = f = None
         if g is not None:
@@ -82,13 +82,16 @@ def main(folder):
                 if D and sum(map(len, D)) > 60:
                     d = np.concatenate(D); m = np.median(d)
                     q, k, f = np.percentile(np.abs(d - m), 70), len(d) > 200, g - float(m)   # (how well the roof fits the surface; a tree over a small roof, or a house built anew, does not count)
-                    if not (q < 1 and (-1 < f < 16 or k and -6 < f <= -1) or k and q < 2.5 and -6 < f < 9): f = None
+                    if not (q < 1 and (-1 < f < 16 or k and -6 < f <= -1) or k and q < 2.5 and -6 < f < 9): f = None; off.append((n, float(m) - g))
         foot.append(f); wall.append(None if w is None else round(w * 10))
-    usual = float(np.median([f for f in foot if f is not None])); k = sum(f is not None for f in foot)
+    usual = float(np.median([f for f in foot if f is not None])); k = sum(f is not None for f in foot); other = []
+    for n, e in off:   # a model of another house than the one that stands there now (rebuilt since, or a part of it only): 4 m and more off, over a smooth surface (rough: trees over a low house, unless they were 12 m over it)
+        a, i = mask([[outline(J['bld'][n], O.get(n))]], PX, 0.5), 0; r = np.abs(at(SU, a[0], a[1]) - sum(at(SU, a[0] + i, a[1] + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) / 4); r = r[np.isfinite(r) & (r < 100)]
+        if abs(e + usual) > (4 if len(r) and np.median(r) < 0.35 else 12) and wall[n] is not None: other.append(n)
     foot = [None if not RF[n] else round(10 * (usual if f is None else f)) for n, f in enumerate(foot)]
-    json.dump({'foot': foot, 'wall': wall, 'gone': gone}, open(os.path.join(HERE, 'zurich-visine.json'), 'w'), separators=(',', ':'))
+    json.dump({'foot': foot, 'wall': wall, 'gone': gone, 'other': other}, open(os.path.join(HERE, 'zurich-visine.json'), 'w'), separators=(',', ':'))
     q = [f for f in foot if f is not None]; print(len(q), 'real roofs,', k, 'measured, the others as usual', round(usual, 2), 'm; foot under the ground, dm, pct 2 10 50 90 98:', np.percentile(q, [2, 10, 50, 90, 98]))
-    print(len(gone), 'houses no longer there:', gone)
+    print(len(gone), 'houses no longer there:', gone); print(len(other), 'models of another house:', other)
     print(sum(w is not None for w in wall), 'of', len(wall), 'walls measured, dm, pct 2 10 50 90 98:', np.percentile([w for w in wall if w is not None], [2, 10, 50, 90, 98]))
 
 if __name__ == '__main__': main(sys.argv[1])
