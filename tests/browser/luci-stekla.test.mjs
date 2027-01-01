@@ -40,6 +40,21 @@ try {
       T.check(`${nm}: repaired: every lamp and pane back`, r.e.br === '0000' && r.e.win === '0000' && (r.e.kit ? r.e.tail === '00' : r.e.mats === 1 && r.e.matte === '00'), s);
     }
   }
+  // the garage's tail lamps on an old body (element zadnje_luci, options 1 to 16; some a light bar over the whole tail): the struck right side dark to the middle, the left lit
+  await page.evaluate(() => { window.__game.S.car = Core.MODELS.findIndex(m => m.id === 'kaze'); });
+  await startTrack(page, 'jezero');
+  const opt = await page.evaluate(() => {
+    const g = window.__game, R = g.race, P = R.player, out = []; g.pause(); g.sim(1, true);
+    const frame = () => { for (let k = 0; k < 2; k++) Render.frame(1 / 60, 1, P, 'chase', {}); };
+    for (let n = 1; n <= 16; n++) {
+      R.repairCar(P); P.deli = { zadnje_luci: n }; Render.attachRace(R); frame();
+      Core.applyDamage(P, 3.5 / Core.hitsOf(P.m) / (P.m.dmgK || 1), -P.m.len / 2, 0.9 * P.m.wid / 2); frame();
+      const G = Render.viewOf(P).tail.geometry, p = G.attributes.position.array, z = G.groups.map(q => { let lo = 9, hi = -9; for (let i = q.start; i < q.start + q.count; i++) { const y = p[G.index.array[i] * 3 + 2]; lo = Math.min(lo, y); hi = Math.max(hi, y); } return [lo, hi]; });
+      out.push({ n, tris: G.index.count / 3, z: z.map(q => q.map(x => +x.toFixed(3))) });
+    }
+    return out;
+  });
+  T.check('all 16 garage tail lamps: the right half dark, the left lit', opt.length === 16 && new Set(opt.map(o => o.tris)).size > 4 && opt.every(o => o.z.length === 2 && o.z[0][1] < 0.01 && o.z[1][0] > -0.01), JSON.stringify(opt));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

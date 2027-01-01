@@ -8812,7 +8812,8 @@ const Render = (function () {
       const S = v.oNose && v.oNose.get(v.tail), a = S ? S.p : g.attributes.position.array, up = [], at = new Map(), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, T = [];
       for (let t = 0; t < tri; t++) { up.push(t); T.push([ix(t * 3), ix(t * 3 + 1), ix(t * 3 + 2)]); for (const i of T[t]) { const key = [0, 1, 2].map(q => Math.round(a[i * 3 + q] * 2e3)).join(); if (at.has(key)) up[root(t)] = root(at.get(key)); else at.set(key, t); } }
       const lo = {}, hi = {}; T.forEach((q, t) => { const r = root(t); for (const i of q) { const z = a[i * 3 + 2]; lo[r] = Math.min(lo[r] == null ? 9 : lo[r], z); hi[r] = Math.max(hi[r] == null ? -9 : hi[r], z); } });
-      v.tailT = T.map((q, t) => { const r = root(t); return { q, k: hi[r] < 0.01 ? 2 : lo[r] > -0.01 ? 3 : 0 }; });
+      const zs = (q) => q.map(i => a[i * 3 + 2]), over = {}; T.forEach((q, t) => { const z = zs(q); if (Math.min(...z) < -0.01 && Math.max(...z) > 0.01) over[root(t)] = 1; });   // (two halves meeting on the middle, a light bar: each its own lamp's)
+      v.tailT = T.map((q, t) => { const r = root(t), z = over[r] || hi[r] < 0.01 || lo[r] > -0.01 ? [lo[r], hi[r]] : zs(q); return { q, k: Math.max(...z) < 0.01 ? 2 : Math.min(...z) > -0.01 ? 3 : 0 }; });
     }
     const out = (o) => o.k && v.lightBroken[o.k], lit = v.tailT.filter(o => !out(o)), off = v.tailT.filter(out);
     g.setIndex(lit.concat(off).flatMap(o => o.q)); g.clearGroups(); if (lit.length) g.addGroup(0, lit.length * 3, 0); if (off.length) g.addGroup(lit.length * 3, off.length * 3, 1);

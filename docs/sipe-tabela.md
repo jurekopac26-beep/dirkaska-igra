@@ -27,7 +27,9 @@ Videz (`js/render.js`), enako pri igralcu in tekmecih:
 - razbita luč ne sveti več, tudi ob zavori in ponoči; druga stran svetlobnega traku sveti naprej;
 - drobci stekla in luči padejo po tleh; popravilo in »Razveljavi« v garaži vrneta vse.
 
-Testa: `tests/luci-stekla.test.js` (pravilo, vsa vozila s steklom), `tests/browser/luci-stekla.test.mjs` (videz, igralec in tekmec).
+Testa: `tests/luci-stekla.test.js` (pravilo, vsa vozila s steklom), `tests/browser/luci-stekla.test.mjs` (videz, igralec in tekmec, vseh 16 garažnih zadnjih luči).
+
+Vožnja in izračun trkov sta ista. V golden posnetkih se spremeni samo zapis luči (`lamp1`, `lightOut`): 71 od 518 scenarijev, vsi z namernim trkom (`car`, `crash`, `formula`, `lm`); vsa druga polja avtov in dirke, primerjana vsaki 2 s, so enaka kot prej. Obnovi jih `golden.yml`.
 
 ## Po ena šipa na večji trk (25. 12. 2026)
 
