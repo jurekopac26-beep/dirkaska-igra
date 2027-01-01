@@ -864,7 +864,8 @@
   // (P11, js/trki/predmeti.js) the trees a car can reach (within PK_DOSEG of the road's middle, as REACH of tools/pikes-ovire.mjs) are known to the race: a thick trunk is a solid
   // post (World.trdno: 0.012 of its height across the radius, 0.12-0.45 m, as tools/trki/ovire.js measures them), a young tree with a stem up to 10 cm a piece of the scenery
   // that a car knocks down (World.kulisa: its own vertices move with it). Krummholz is old and stout for its height (OCENA: a stem of 0.05 of its height). No draws from R.
-  const PK_DOSEG = 18; let PKOUT = null, PKKOS = [];
+  const PK_DOSEG = 27;   // (P22: a car's middle goes up to 20 m from the asphalt's edge)
+   let PKOUT = null, PKKOS = [];
   // The cards of a knockable tree ([item, chunk, first vertex, end vertex]) are written down only when the chunks are finished: plNizko removes the cards that
   // would hide the road's limit and lowers others, in place and in order. pkKosPrej keeps the chunks' positions as they were, pkKosPotem walks both in step
   // (a kept card has the x and z it had) and gives each tree the run that is left of its cards.

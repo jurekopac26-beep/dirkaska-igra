@@ -871,7 +871,8 @@ const World = (function () {
   // Instanced trees likewise by their height and the trunk's section. What a world gave the race itself (props) is left alone.
   function p11Svet(o) {
     if (!T.unf || typeof TRKI_PREDMETI === 'undefined' || !o.root || !T.query) return;
-    const R0 = T.w + T.unf[0] + 1.5, CELL = 4, q = {}, props = o.props || (o.props = []);
+    const R0 = T.w + (T.unf[0] >= 10 ? Math.max(T.unf[0], 20) + 2.5 : T.unf[0] + 1.5);   // (P22: where the ground beside the road is known, a car's middle goes up to 20 m from the asphalt's edge)
+    const CELL = 4, q = {}, props = o.props || (o.props = []);
     // (the cells of the ground within that reach of the road)
     let X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity; for (let i = 0; i < T.N; i++) { const x = T.px[i], z = T.pz[i]; if (x < X0) X0 = x; if (x > X1) X1 = x; if (z < Z0) Z0 = z; if (z > Z1) Z1 = z; }
     const gn = Math.ceil(R0 / CELL) + 1; X0 -= (gn + 1) * CELL; Z0 -= (gn + 1) * CELL; const GX = Math.ceil((X1 - X0) / CELL) + gn + 2, GZ = Math.ceil((Z1 - Z0) / CELL) + gn + 2; if (!(GX * GZ < 4e7)) return;
