@@ -759,7 +759,8 @@
 		vec3 P = ${own ? 'bgP' : 'vec3( vUv.x * 10.0, vPkY, -vUv.y * 10.0 )'}, N = normalize( ${own ? 'bgN' : '( vec4( vPkN, 0.0 ) * viewMatrix ).xyz'} ), c = vColor;
 		float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sn = smoothstep( 0.76, 0.9, mn ), g = ${own ? 'smoothstep( 0.13, 0.33, ( mx - mn ) / max( mx, 0.001 ) )' : 'smoothstep( 0.1, 0.22, ( mx - mn ) / max( mx, 0.001 ) ) * smoothstep( - 0.05, 0.0, ( c.g - c.r ) / max( mx, 0.001 ) )'};
 		vec4 md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
-		${few ? '' : 'vec2 lw = P.xz + ( md.a - 0.5 ) * vec2( 26.0, 30.0 ); '}vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'vec4( 0.14 + 0.72 * ( abs( fract( lw.x * 0.0113 + lw.y * 0.0041 ) - 0.5 ) + abs( fract( lw.y * 0.0154 - lw.x * 0.0059 + 0.3 ) - 0.5 ) ) )'};
+${rim ? `		float bB = smoothstep( 0.3, 1.4, bgF.x ) * bgF.y * smoothstep( 0.32, 0.44, N.y ), bY; vec3 bC = - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ) - P; bY = dot( normalize( bC ), N ) < 0.3 && bgF.x > 0.3 ? bgF.x / max( bC.y, 0.01 ) : 9.0; N.y = max( N.y, 0.76 * bB );
+` : ''}		${few ? '' : 'vec2 lw = P.xz + ( md.a - 0.5 ) * vec2( 26.0, 30.0 ); '}vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'vec4( 0.14 + 0.72 * ( abs( fract( lw.x * 0.0113 + lw.y * 0.0041 ) - 0.5 ) + abs( fract( lw.y * 0.0154 - lw.x * 0.0059 + 0.3 ) - 0.5 ) ) )'};
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * ${few ? '0.8' : '0.2'};${few ? '' : `
 		vec2 sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
 `}		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
@@ -767,7 +768,7 @@
 	#if __VERSION__ >= 300
 		G = normalize( cross( dFdx( P ), dFdy( P ) ) );
 	#endif
-		q = mix( q, vec2( abs( G.x ) > abs( G.z ) ? P.z : P.x, P.y * 1.15 ) * 0.25 + ( lo.a - 0.5 ) * 0.2, step( abs( G.y ) + ( md.a - 0.5 ) * 0.22, 0.77 ) );   // (a steep bank's turf laid on its face, not drawn out down it from above)
+		q = mix( q, ${rim ? 'bY < 0.85 ? q + bC.xz * 0.25 * bY : ' : ''}vec2( abs( G.x ) > abs( G.z ) ? P.z : P.x, P.y * 1.15 ) * 0.25 + ( lo.a - 0.5 ) * 0.2, step( abs( G.y ) + ( md.a - 0.5 ) * 0.22, 0.77 ) );   // (a steep bank's turf laid on its face, not drawn out down it from above)
 ${few || mid ? '' : `		vec4 a = texture2D( bgT, q );
 `}		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y + P.x * 0.2 + P.z * 0.11 ), P.xz, step( 0.5, tp ) );   // (the layers: planes that dip one way, so that they run on round a corner, in broad folds)
 		rk.y += 0.6 * sin( P.x * 0.19 + P.z * 0.13 + P.y * 0.23 ) + 0.17 * sin( P.z * 0.61 - P.x * 0.43 + P.y * 0.3 );
@@ -823,14 +824,19 @@ float bgMask() {
 	return m;
 }`);
   }
+  /* ---- the bank that falls away under the road's own barrier: turf, not a rock face; the car's camera sees it nearly along its slope, so its picture is laid as
+     that camera sees level ground (bgF: the shift back along the road for every metre down), and its blades stand upright, so that they catch the sun that
+     only grazes the bank itself (the normal for the light bent half way up) ---- */
+  const BANK = `
+	objectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.5 * smoothstep( 0.3, 1.4, bgF0.x ) * smoothstep( 0.32, 0.44, normal.y ) * ( 1.0 - smoothstep( 0.55, 0.8, normal.y ) ) ) );`;
   function tlaMat(m, own) {
     const key = m.customProgramCacheKey(), rim = own && /^sled/.test(key), prev = rim ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
     // (js/world-sled.js, the verge where no barrier stands: its filled shape, slope and colours come with the vertices and stay; its own grit would only be painted over by the picture below)
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
-      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' + (rim ? '\nattribute float sled;\nvarying float bgL;' : ''))
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;' + (rim ? ' bgL = sled;' : ''));
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : '') + (rim ? '\nvarying float bgL;' : '') + (few ? '' : ROB('bgW')))
+      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' + (rim ? '\nattribute float sled;\nattribute vec2 bgF0;\nvarying float bgL;\nvarying vec2 bgF;' : ''))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;' + (rim ? ' bgL = sled; bgF = bgF0;' : '')).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + (rim ? BANK : ''));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : '') + (rim ? '\nvarying float bgL;\nvarying vec2 bgF;' : '') + (few ? '' : ROB('bgW')))
         .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few, mid, rim))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), mix( vec3( 1.56, 1.38, 1.36 ), vec3( 1.08, 0.94, 0.97 ), bgW ), bgR );');
       // the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
@@ -905,10 +911,21 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     root.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material; if (m.map !== grit || !m.isMeshLambertMaterial || !m.vertexColors || done.has(m) || /pkGround/.test(m.customProgramCacheKey())) return;
       tlaMat(m, 1); done.add(m); if (!gM) gM = m; });
     const NP = T.px.length, rimE = [new Float32Array(NP), new Float32Array(NP)], rims = [];   // (rimE: how far out the sheet reaches, by side and sample of the road)
+    /* how far below its own road a corner of the sheet lies, as a shift back along that road (BANK in tlaMat). The sheet is made sample by sample from the asphalt
+       outwards, so its own road is that of the last corner at the asphalt's edge; the nearest one is the lower road for the foot of a bank between two. Every
+       corner lies square to its sample, which is the check */
+    const off = (x, z, i) => Math.abs((x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]);
+    const below = (g, p, a, rw) => { const F = new Float32Array(a.length * 2), I = new Int32Array(a.length), Y = new Uint8Array(NP); let c = -1, nf = 0, dm = 0, X = 0, Z = 0;
+      const toe = () => { if (dm > 1.5) for (let j = 40; j < NP - 40 && !Y[c]; j += 3) { const u = (c + j) % NP; if ((T.px[u] - X) ** 2 + (T.pz[u] - Z) ** 2 < 400) Y[c] = 1; } dm = 0; };
+      for (let k = 0; k < a.length; k++) { const x = p[k * 3], z = p[k * 3 + 2], e = Math.abs(rw[k]) - 1; if (e >= 0 && a[k] < 1.6 && off(x, z, e) < 0.02 && e !== c) { toe(); c = e; } if (c < 0) continue;
+        let i = -1, m = 0.02; for (let s = -2; s <= 2; s++) { const j = (c + s + NP) % NP, u = off(x, z, j); if (u < m) { m = u; i = j; } }
+        const d = i < 0 ? 0 : T.hy[i] - p[k * 3 + 1]; if (d > 0) { F[k * 2] = d; I[k] = i; if (d > 0.3) nf++; if (d > dm) { dm = d; X = x; Z = z; } } }
+      if (nf) toe(); for (let k = 0; k < a.length; k++) if (F[k * 2] > 0) { let t = 0; for (let j = -4; j <= 4; j++) t += Y[(I[k] + j + NP) % NP]; F[k * 2 + 1] = Math.min(1, t / 3); }
+      if (nf) g.setAttribute('bgF0', new THREE.BufferAttribute(F, 2)); st.bank = (st.bank || 0) + nf; };
     const HW = T.w, dist = (g) => { if (g.attributes.bgD0) return; const rw = g.attributes.sled ? new Int32Array(g.attributes.sled.count) : null; if (rw) rims.push([g, rw]); const p = g.attributes.position.array, a = new Float32Array(p.length / 3), b = new Float32Array(p.length); let dk = 0;   // (a vertex's distance out from the asphalt's edge + 1; 0: not known, the crags; bgS0: metres along the road, in from the barrier, 1 on a bridge's deck, concrete)
       for (let k = 0; k < a.length; k++) { const q = vrNear(p[k * 3], p[k * 3 + 2]); if (q.i < 0) continue; a[k] = 1 + Math.max(0, q.d - HW); if (rw) { const e = rimE[q.lat > 0 ? 1 : 0]; rw[k] = q.lat > 0 ? q.i + 1 : - q.i - 1; if (a[k] > e[q.i]) e[q.i] = a[k]; }
         const i = q.i; b[k * 3] = i * T.ds + (p[k * 3] - T.px[i]) * T.tx[i] + (p[k * 3 + 2] - T.pz[i]) * T.tz[i]; b[k * 3 + 1] = (q.lat > 0 ? T.br[i] : T.bl[i]) - q.d; if (onDeck(q) && Math.abs(p[k * 3 + 1] - T.hy[i]) < 0.9) { b[k * 3 + 2] = 1; dk++; } }
-      g.setAttribute('bgD0', new THREE.BufferAttribute(a, 1)); if (dk) g.setAttribute('bgS0', new THREE.BufferAttribute(b, 3)); };
+      g.setAttribute('bgD0', new THREE.BufferAttribute(a, 1)); if (rw) below(g, p, a, rw); if (dk) g.setAttribute('bgS0', new THREE.BufferAttribute(b, 3)); };
     root.traverse(o => { if (!gM || !o.isMesh || Array.isArray(o.material)) return; if (o.material.map && o.material.map === TEX.makadam && o.material.vertexColors) { o.material = gM; n++; } if (done.has(o.material) && o.material !== tMat) dist(o.geometry); });
     for (const [g, rw] of rims) { const A = g.attributes.sled, d = g.attributes.bgD0.array, P = g.attributes.position.array, M = g.attributes.normal.array;   // (the ribbon's own attribute, not read here otherwise: 1 along the sheet's outer edge, 0 from 3.7 m before it; there it rolls down onto the terrain and is lit as the terrain is, not as a kerb of light; not on a wall: there all its rows lie as far out, and a vertex up on it with the normal of level ground would paint a tongue of turf, in winter of snow)
       for (let k = 0; k < rw.length; k++) { let v = 0; if (rw[k]) { const e = rimE[rw[k] > 0 ? 1 : 0], i = Math.abs(rw[k]) - 1; for (let q = -2; q <= 2; q++) v = Math.max(v, e[(i + q + NP) % NP]); v = Math.max(0, Math.min(1, 1 - (v - 0.7 - d[k]) / 3)) * Math.max(0, Math.min(1, (M[k * 3 + 1] - 0.35) * 4)); } A.array[k] = v;
