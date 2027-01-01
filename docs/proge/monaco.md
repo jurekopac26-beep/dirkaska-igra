@@ -261,6 +261,33 @@ Popravki po pregledu uporabnika; spremenjen je samo izris (`js/world-monaco.js`)
 
 Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 223 klicev in 688 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 324 klicev in 803 tisoč oglišč (prej 317 in 791).
 
+## Grafika P18, 1. krog (1. 1. 2027)
+
+Proga je primerjana z OpenStreetMap, 30-metrskim višinskim modelom in ESA WorldCover. Fotografij z dovoljeno licenco ni bilo mogoče pregledati, zato je videz pobočij ocena. Spremenjen je samo izris (`js/world-monaco.js`).
+
+| Mesto (m) | Razlika prej | Zdaj |
+|---|---|---|
+| 285–420 desno | brežina med zgornjo in spodnjo cesto iz skoraj pokončnih tlakovanih plošč, ob ograji vrzel v tleh | skala z rastjem, tla segajo do ograje |
+| 1040–1500 desno | na strmih pobočjih raztegnjene proge, poševen zidak, bele črte in robniki | skalne lise z rastjem |
+| 1512–1874 (predor) | skozi zbledeli pokrov se je videla dnevna obala | okolica cevi je med vožnjo skozenj temna, ob ustjih se mehko konča |
+| 1880–1960 desno | strmina s tlakom, belimi črtami parkirišč in zidkom | skalna stena z rastjem v razpokah |
+| 2190–2370 desno | plošče, zid in siv ostanek ulice na brežini | enotna skalna brežina z rastjem |
+| 2440 | košček zidu sredi parkirišča (ostanek opornega zidu OSM 856532999) | odstranjen |
+| 2742–2842 levo | ulica ob pristanišču (OSM 766768153) je delno tonila v tlak obale | leži na tlaku |
+| vsa proga | tlak, asfalt in pločnik tudi na strminah | na brežini nad 42 stopinj jih ni |
+
+- Na strmih brežinah ob progi raste okoli 140 nizkih grmov; lega je ocena po naklonu. Drevesa in njihove vrste so že po OpenStreetMap, zato niso spremenjena.
+- Temna okolica predora je prerez za kamero nad cesto; vožnje, luči in kapljic ne spremeni.
+
+Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 222 klicev in 685 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 322 klicev in 799 tisoč oglišč (prej 317 in 791).
+
+Predloga za 2. krog (čakata na odločitev):
+
+1. **Portier (1394–1430 m).** V OpenStreetMap teče proga pod viaduktom Boulevard du Larvotto (92627405) in ploščadjo (1470365896), v igri je tam odprto. Most bi moral za kamero zbledeti; viden bi bil približno sekundo na krog.
+2. **Nabrežna cesta (2190–2400 m desno).** V OpenStreetMap vodi približno 12 m od osi dvopasovna cesta (699218006, 25082741). Višinski model ima tam brežino, zato je v igri ni; zanjo bi bilo treba tla znižati (višina bi bila ocena, OpenStreetMap je ne navaja) in dodati oporni zid.
+
+Pri osveževanju golden posnetkov se spremeni slika sveta (`tests/browser/world.test.mjs`).
+
 ## Vprašanja
 
 1. **Os proge.** Odločeno 24. 12. 2026: **B**, os in višine po OpenStreetMap in višinskem modelu (narejeno).
