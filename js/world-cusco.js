@@ -769,14 +769,14 @@
       m /= S * S; q = Math.sqrt(q / S / S - m * m); for (let i = 0; i < S * S; i++) d[i * 4 + c] = clamp(127.5 + 40 * (V[i] - m) / q, 0, 255); }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
-  const TLA = (ter, niz) => `#include <color_fragment>
+  const TLA = (ter, niz, krpa) => `#include <color_fragment>
   {
     float cuK = ( 1.0 - smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) ) )${ter ? ' * ( 1.0 - step( 1.5, vSteep ) )' : ''};
     vec3 cuN = texture2D( uCuN, vCuP.xz * ${niz ? '0.029' : '0.0131'} ).rgb - 0.5, cuM = ${niz ? 'cuN.gbr' : 'texture2D( uCuN, vCuP.zx * 0.083 + 0.37 ).rgb - 0.5'};   // (the patches, 3 to 12 m; the ragged edge of them, 0.4 to 2 m)
-    vec3 cuT = texture2D( uCuT, vCuP.xz * 0.1 ).rgb * 2.0;
+    ${ter || krpa || !niz ? 'vec3 cuT = texture2D( uCuT, vCuP.xz * 0.1 ).rgb * 2.0;' : 'vec3 cuW = abs( normalize( vCuN ) ), cuT = texture2D( uCuT, ( cuW.y > 0.8 ? vCuP.xz : cuW.x > cuW.z ? vCuP.zy : vCuP.xy ) * 0.1 ).rgb * 2.0;'}
     ${niz ? '' : 'cuT = mix( cuT, texture2D( uCuT, mat2( 0.94, 0.342, -0.342, 0.94 ) * vCuP.xz * 0.083 + 0.5 ).rgb * 2.0, smoothstep( -0.03, 0.03, cuN.b + 0.5 * cuM.r ) );'}
-    ${!ter ? 'const float cuB = 0.0;' : 'float cuB = smoothstep( 0.04, 0.55, vSteep );' + (niz ? ' cuT = mix( cuT, vec3( 1.0 ), 0.7 * cuB );' : `   // (a steep bank: the picture from the side, or it would be drawn out into fur)
-    cuT = mix( cuT, mix( texture2D( uCuT, vCuP.xy * 0.1 ), texture2D( uCuT, vCuP.zy * 0.1 ), smoothstep( 0.35, 0.65, abs( vCuN.x ) / ( abs( vCuN.x ) + abs( vCuN.z ) + 1e-4 ) ) ).rgb * 2.0, cuB );`)}
+    ${krpa ? 'const float cuB = 0.0;' : (ter ? 'float cuD = smoothstep( 0.04, 0.55, vSteep ), cuB = cuD;' : 'float cuD = smoothstep( 0.12, 0.4, 1.0 - abs( normalize( vCuN ).y ) ), cuB = 0.22 * cuD;') + (niz ? (ter ? ' cuT = mix( cuT, vec3( 1.0 ), 0.7 * cuD );' : '') : `   // (a steep bank: the picture from the side, or it would be drawn out into fur; a step in the verge stays under grass)
+    cuT = mix( cuT, mix( texture2D( uCuT, vCuP.xy * 0.1 ), texture2D( uCuT, vCuP.zy * 0.1 ), smoothstep( 0.35, 0.65, abs( vCuN.x ) / ( abs( vCuN.x ) + abs( vCuN.z ) + 1e-4 ) ) ).rgb * 2.0, cuD );`)}
     cuT = mix( vec3( 1.0 ), cuT, 0.9 ); float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
     float cuS = smoothstep( -0.02, 0.2, cuN.r + 0.5 * cuM.r + 0.12 * cuL ), cuV = smoothstep( 0.02, 0.24, cuN.g + 0.5 * cuM.g - 0.12 * cuL ), cuE = smoothstep( 0.17, 0.27, 0.5 * cuN.b + 0.8 * cuM.b - 0.3 * cuL );
     vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.05, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( -0.4, 0.1, cuL ) ) * mix( vec3( 1.0 ), vec3( 1.035, 1.025, 0.98 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.95, 0.975, 0.91 ), cuV * ( 0.3 + 0.7 * cuG ) );   // (the dark feet a little warmer, or the final grading turns them blue)
@@ -788,7 +788,8 @@
     const na = (m, ter, krpa) => { if (!m || done.has(m)) return; done.add(m); const prej = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); Object.assign(sh.uniforms, U);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCuP = position; vCuN = normal;');
-        let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCuT;\nuniform sampler2D uCuN;\nuniform float uCuZ;\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <color_fragment>', TLA(ter, niz));
+        if (!ter && !krpa) sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.5 * smoothstep( 0.12, 0.4, 1.0 - objectNormal.y ) ) );');   // (a step in the verge, where those of two legs of a hairpin meet: lit more like the grass beside it)
+        let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCuT;\nuniform sampler2D uCuN;\nuniform float uCuZ;\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <color_fragment>', TLA(ter, niz, krpa));
         f = f.replace(/float pkG = pkT\.r \* mix\([^;]*?\/ ([\d.]+), 0\.55 \);/, 'float pkG = mix( $1, pkT.r, 0.4 );').replace(/slG = slR \* mix\([^;]*?\/ ([\d.]+), 0\.55 \);/, 'slG = mix( $1, slR, 0.4 );').replace(/\.g \) \* 1\.6 \*/, '.g ) * 0.6 *');   // (the grit: without its large copy, and quieter)
         if (krpa) f = f.replace('#include <map_fragment>', 'diffuseColor.rgb *= ' + API.pkMean().toFixed(3) + ';');   // (the grit's mean: on the soft patches only the picture of the ground, so that they lie in it without an edge)
         sh.fragmentShader = niz && ter ? f.replace(/^\s*pkE = \( pkT\.g .*$/m, '') : f; };

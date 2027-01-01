@@ -209,20 +209,23 @@
     st.gate = 1;
   }
 
-  // a court: its sides and the line across the middle, strips on the ground every 1.4 m (flat, nothing to hit: on the verge too)
+  // a court: its sides and the line across the middle, worn strips on the ground (flat, nothing to hit: on the verge too)
   function courts(ctx, st) {
-    const W = [0.8, 0.8, 0.77], hw = 0.04, T = API.T, tla = World.cuscoObcestje.tla, g = new API.GB(true, true);
+    const T = API.T, tla = World.cuscoObcestje.tla, g = new API.GB(true, true), niz = World.ext.cuscoEvkalipt.nizka(), S1 = niz ? 1.3 : 0.85, S2 = niz ? 1.4 : 0.4, sum = API.valueNoise2(7717, 2.6), sum2 = API.valueNoise2(7718, 0.9);
     for (const C of COURTS) {
       if ([0, 2, 4, 6].some((q) => { const n = vrNear(C[q], C[q + 1]); return n.i >= 0 && n.d < (T.wAt ? T.wAt(n.i) : T.w) + 1; })) { st.courtsOut++; continue; }
       // the trodden ground of the court: in the grass worn down to earth, most in the two middles where people stand, its rim uneven (assumed: OSM gives no surface)
-      { const L1 = Math.hypot(C[2] - C[0], C[3] - C[1]), L2 = Math.hypot(C[4] - C[2], C[5] - C[3]), n1 = Math.round(L1 / 1.3) + 2, n2 = Math.round(L2 / 1.3) + 2, V = [];
-        for (let a = 0; a <= n1; a++) for (let b = 0; b <= n2; b++) { const u = a / n1 * 1.24 - 0.12, v = b / n2 * 1.16 - 0.08, x = C[0] + (C[2] - C[0]) * u + (C[6] - C[0]) * v, z = C[1] + (C[3] - C[1]) * u + (C[7] - C[1]) * v, rim = a && b && a < n1 && b < n2, h = hash(Math.round(x * 7), Math.round(z * 7)), h2 = hash(Math.round(z * 3), Math.round(x * 3) + 9);
-            const mid = Math.exp(-(((u - 0.5) / 0.34) ** 2)) * Math.max(Math.exp(-(((v - 0.27) / 0.2) ** 2)), Math.exp(-(((v - 0.73) / 0.2) ** 2))), k = 0.9 + 0.2 * h2; V.push([[x, tla(x, z) + 0.035, z], [0.5 * k, 0.485 * k, 0.36 * k, rim ? Math.min(0.75, 0.2 + 0.42 * mid + 0.3 * (h - 0.4)) : 0], [x / 3, z / 3]]); }
+      { const L1 = Math.hypot(C[2] - C[0], C[3] - C[1]), L2 = Math.hypot(C[4] - C[2], C[5] - C[3]), n1 = Math.round(L1 * 1.3 / S1), n2 = Math.round(L2 * 1.4 / S1), V = [];
+        for (let a = 0; a <= n1; a++) for (let b = 0; b <= n2; b++) { const u = a / n1 * 1.3 - 0.15, v = b / n2 * 1.4 - 0.2, x = C[0] + (C[2] - C[0]) * u + (C[6] - C[0]) * v, z = C[1] + (C[3] - C[1]) * u + (C[7] - C[1]) * v, rim = a && b && a < n1 && b < n2, h = hash(Math.round(x * 7), Math.round(z * 7)), h2 = hash(Math.round(z * 3), Math.round(x * 3) + 9);
+            const mid = Math.exp(-(((u - 0.5) / 0.36) ** 2)) * Math.max(Math.exp(-(((v - 0.25) / 0.2) ** 2)), Math.exp(-(((v - 0.75) / 0.2) ** 2)), 0.7 * Math.exp(-(((v + 0.04) / 0.07) ** 2)), 0.7 * Math.exp(-(((v - 1.04) / 0.07) ** 2))), s = sum(x, z) - 0.5, s2 = sum2(x, z) - 0.5, k = 0.92 + 0.12 * h2 + 0.2 * s2;
+            V.push([[x, tla(x, z) + 0.035, z], [0.605 * k, 0.56 * k, 0.43 * k, rim ? Math.max(0, Math.min(0.9, 1.15 * mid - 0.16 + 0.75 * s + 0.6 * s2 + 0.12 * (h - 0.5))) : 0], [x / 3, z / 3]]); }
           for (let a = 0; a < n1; a++) for (let b = 0; b < n2; b++) { const q = [a * (n2 + 1) + b, (a + 1) * (n2 + 1) + b, (a + 1) * (n2 + 1) + b + 1, a * (n2 + 1) + b + 1].map((e) => V[e]); for (const [i, j, k] of [[0, 1, 2], [0, 2, 3]]) g.triUp(q[i][0], q[j][0], q[k][0], [q[i][1], q[j][1], q[k][1]], [q[i][2], q[j][2], q[k][2]]); } }
       const m = (a, b) => [(C[a] + C[b]) / 2, (C[a + 1] + C[b + 1]) / 2], LN = [0, 2, 4, 6].map((q) => [C[q], C[q + 1], C[(q + 2) % 8], C[(q + 3) % 8]]).concat([m(2, 4).concat(m(6, 0))]);
-      for (const [x0, z0, x1, z1] of LN) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / 1.4), nx = -(z1 - z0) / l * hw, nz = (x1 - x0) / l * hw, g = ctx.scen.get(x0, z0);
-        const at = (t, s) => { const x = x0 + (x1 - x0) * t + nx * s, z = z0 + (z1 - z0) * t + nz * s; return [x, tla(x, z) + 0.08, z]; };
-        for (let k = 0; k < n; k++) g.quadUp(at(k / n, -1), at((k + 1) / n, -1), at((k + 1) / n, 1), at(k / n, 1), [W, W, W, W]); }
+      // (the lines: lime on grass, 6 to 9 cm, trodden away in places and nowhere quite even; assumed)
+      for (const [x0, z0, x1, z1] of LN) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(l / S2), nx = -(z1 - z0) / l, nz = (x1 - x0) / l, c = [0.79, 0.775, 0.71];
+        const at = (k, s) => { const t = k / n, X = x0 + (x1 - x0) * t, Z = z0 + (z1 - z0) * t, e = 0.05 * (sum2(X + 40, Z) - 0.5) + s * (0.028 + 0.016 * hash(k, Math.round(x0 * 9 + z1))), x = X + nx * e, z = Z + nz * e; return [x, tla(x, z) + 0.06, z]; };
+        const bel = (k) => { const x = x0 + (x1 - x0) * k / n, z = z0 + (z1 - z0) * k / n; return c.concat(Math.max(0.04, Math.min(0.85, 0.5 + 1.5 * (sum(x + 90, z) - 0.5) + 1.3 * (sum2(x, z + 90) - 0.5) + 0.3 * (hash(k, Math.round(z0 * 9 + x1)) - 0.5)))); };
+        for (let k = 0; k < n; k++) { const c0 = bel(k), c1 = bel(k + 1), p = [at(k, -1), at(k + 1, -1), at(k + 1, 1), at(k, 1)]; g.quadUp(p[0], p[1], p[2], p[3], [c0, c1, c1, c0], p.map((q) => [q[0] / 3, q[2] / 3])); } }
       st.courts++;
     }
     if (g.empty) return;
