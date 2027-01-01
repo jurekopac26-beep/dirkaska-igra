@@ -260,7 +260,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   function hvMelMat(map, n) {
     if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
       const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.color.setRGB(...map.hvMean);
-      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef HV_SNEG\nif ( vColor.a > 1.5 ) vColor.a = ( vColor.a - 2.0 ) * 0.55; else vColor.rgb = vec3( ' + [0.6, 0.61, 0.63].map((c, i) => (c / map.hvMean[i]).toFixed(3)).join(', ') + ' );\n#else\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;\n#endif'); };   // (winter: slush)
+      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef HV_SNEG\nif ( vColor.a > 1.5 ) vColor.a = ( vColor.a - 2.0 ) * 0.55; else vColor.rgb = vec3( ' + [0.42, 0.42, 0.43].map((c, i) => (c / map.hvMean[i]).toFixed(3)).join(', ') + ' );\n#else\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;\n#endif'); };   // (winter: slush)
       m.customProgramCacheKey = () => 'hvMelLo'; return m;
     }
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -281,7 +281,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
      whose values are all equally frequent: 0.62 some 70 %), t (that noise: R wide, G small patches, B the small ones' relief in a low sun), p the
      grey verge of js/world-prehod.js ---- */
   const hvZimaNov = () => ({ on: false, k: { value: 0.62 }, t: { value: null }, p: null });
-  const HV_SNEG = 'vec3( 0.9, 0.935, 0.99 )', HV_SNEGN = 'vec3( 0.735, 0.695, 0.7 )';
+  const HV_SNEG = 'vec3( 0.9, 0.955, 1.05 )', HV_SNEGN = 'vec3( 0.75, 0.74, 0.742 )';
   function hvSnegTex() {
     const S = 256, n = S * S, a = hvLat(1901, 6, 6), b = hvLat(1902, 17, 17), c = hvLat(1903, 45, 45), e = hvLat(1904, 110, 110), A = new Float32Array(n), B = new Float32Array(n), d = new Uint8Array(n * 4);
     for (let k = 0; k < n; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S, w = c(u, v); A[k] = a(u, v) * 0.6 + b(u, v) * 0.3 + w * 0.1; B[k] = b(v, u) * 0.35 + w * 0.4 + e(u, v) * 0.25; }
@@ -318,21 +318,23 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     return m;
   }
   // the side roads in winter: trodden snow, worn through along the wheel tracks (from 5.2 m of width on a pair to each side). hvO: metres
-  // from the strip's middle, its half width (World.cesta.stranske: five vertices a row, 8 m of u)
-  function hvStranMat(m, ZI) {
+  // from the strip's middle, its half width (World.cesta.stranske: five vertices a row, 8 m of u). hoja: a pavement, trodden without tracks
+  function hvStranMat(m, ZI, hoja) {
     const nizka = LOD.tier === 0;
-    m.customProgramCacheKey = () => nizka ? 'hvStranLo' : 'hvStran';
+    m.customProgramCacheKey = () => (hoja ? 'hvHoja' : 'hvStran') + (nizka ? 'Lo' : '');
     m.onBeforeCompile = (sh) => {
       sh.uniforms.hvZT = ZI.t; sh.uniforms.hvZ = ZI.k;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nattribute vec2 hvO; varying vec4 hvG;\n#endif')
-        .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef HV_SNEG\nhvG = vec4( ( modelMatrix * vec4( transformed, 1.0 ) ).xz, hvO );\n#endif');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\n' + (hoja ? '' : 'attribute vec2 hvO; ') + 'varying vec4 hvG;\n#endif')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef HV_SNEG\nhvG = vec4( ( modelMatrix * vec4( transformed, 1.0 ) ).xz, ' + (hoja ? 'vec2( 0.0 )' : 'hvO') + ' );\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nuniform sampler2D hvZT; uniform float hvZ; varying vec4 hvG;\n#endif')
         .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
 	#ifdef HV_SNEG
 	{
 		vec3 za = texture2D( hvZT, hvG.xy * 0.045 ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, hvG.xy * 0.31 + 0.37 ).rgb'};
-		float zo = hvG.w > 2.6 ? abs( abs( hvG.z ) - 0.5 * hvG.w ) : abs( hvG.z ), zn = 0.62 * za.r + 0.38 * zb.g;
-		float zs = smoothstep( -0.14, 0.14, hvZ + 0.06 - zn - 0.52 * ( 1.0 - smoothstep( 0.14, 0.5, abs( zo - 0.78 ) ) ) );
+		float zn = 0.62 * za.r + 0.38 * zb.g;${hoja ? `
+		float zs = smoothstep( -0.16, 0.16, hvZ - 0.05 - zn );` : `
+		float zo = hvG.w > 2.6 ? abs( abs( hvG.z ) - 0.5 * hvG.w ) : abs( hvG.z );
+		float zs = smoothstep( -0.14, 0.14, hvZ + 0.06 - zn - 0.52 * ( 1.0 - smoothstep( 0.14, 0.5, abs( zo - 0.78 ) ) ) );`}
 		diffuseColor.rgb = mix( mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.55 ) * 0.56, ${nizka ? HV_SNEGN : HV_SNEG} * ( 0.72 + 0.2 * zb.b ), zs );
 	}
 	#endif`);
@@ -422,7 +424,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		float zn = 0.6 * za.r + 0.4 * zb.g, zu = smoothstep( 0.5, 0.75, hvN.y );
 		float zt = zu * smoothstep( -0.08, 0.08, hvZ + 0.16 - zn ), zf = ( 1.0 - zu ) * ( 1.0 - smoothstep( -0.05, 0.05, hvK.x - 0.5 * zn + 0.08 ) );
 		diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.6 ) * 0.68, zu );   // (between its patches the clay is damp)
-		diffuseColor.rgb = mix( diffuseColor.rgb, ${nizka ? HV_SNEGN : HV_SNEG} * ( ${nizka ? '0.7' : '0.86'} + 0.16 * zb.b ), max( zt, zf ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, ${nizka ? HV_SNEGN : HV_SNEG} * ( ${nizka ? '0.76' : '0.86'} + 0.16 * zb.b ), max( zt, zf ) );
 	}
 	#endif`);
     };
@@ -1117,7 +1119,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const hG = new THREE.Group(); hise.addTo(hG, hvM, true, true); sceneryGroup.add(hG);
       for (const o of hG.children) { const q = o.geometry; q.setAttribute('hvA', q.attributes.uv); q.deleteAttribute('uv'); }
     }
-    scen.addTo(sceneryGroup, matV, true, true); const tla0 = sceneryGroup.children.length; tlaCh.addTo(sceneryGroup, gMat, false, true); const tlaMr = sceneryGroup.children.slice(tla0); pavCh.addTo(sceneryGroup, pMat, false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
+    scen.addTo(sceneryGroup, matV, true, true); const tla0 = sceneryGroup.children.length; tlaCh.addTo(sceneryGroup, gMat, false, true); const tlaMr = sceneryGroup.children.slice(tla0); zimM.push(hvStranMat(pMat.clone(), ZI, true)); pavCh.addTo(sceneryGroup, zimM[zimM.length - 1], false, true);   // (tlaCh: the gardens, lawns, scrub and trodden paths, over the ground and with its texture; pavCh: what OSM has as paving stones, with the road's)
     crowdFinish(CR, root, out);
     // the ground last among the opaque things: what stands in front of it is in the depth buffer already, so the hidden ground is not shaded
     for (const m of tlaMr) m.renderOrder = 0.05;   // (the areas laid on the terrain first: under them it is not shaded a second time)
