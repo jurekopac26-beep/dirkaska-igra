@@ -546,7 +546,7 @@
   // (render-svetloba's lift of dark colours to a least brightness, point by point, made the far slopes' dark scrub as light as the grass round it: there the slope is lifted as a whole, by its mean, as Tapini's pictures are)
   const KRDVIG = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
   // (near by the map's greens drawn together to one: its deepest ones were teal beside the slope's own; its bare ground duller, or it lay there as pale sheets)
-  const KRRIM = [0.88, 0.92, 0.94];   // (round 19: how much darker the outer rim of the verge is, so that it doesn't stand against the slope as a pale ribbon)
+  const KRRIM = [0.82, 0.83, 0.86];   // (round 19: how much darker the outer rim of the verge is, so that it doesn't stand against the slope as a pale ribbon)
   const KRHUE = 'krKc = mix( krKc * vec3( 0.84, 0.84, 0.74 ), mix( krKc, dot( krKc, vec3( 0.299, 0.587, 0.114 ) ) * vec3( 0.87, 1.12, 0.56 ), 0.6 ), krKg );\n';
   function krPob(m, kind, D, U) {   // the cover of the slopes (round 6) in the ground's own shader, from the world's position (no plants, no vertices), by the look's pob: 'tla' the ground:
     // dark scrub in patches, open lighter grass between, a little bare red earth, the edges of old strips along the contours (from ~20 m on: nearer the plants themselves stand there);
@@ -1055,7 +1055,7 @@
     const mir = (c) => { const L = c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114, f = L > 0.34 ? (0.34 + (L - 0.34) * 0.3) / L : 1; return f < 1 ? [c[0] * f, c[1] * f * 0.97, c[2] * f] : c; };
     const SL = API.sled(T, { ground: caGround, gCol: (x, z) => mir(krGCol(x, z)), og: need.map((nd) => Int8Array.from(nd, (v) => v - 1)) }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     if (LK.det) krRob(krDet(gMat, 'trava', LK.det, KRU, !!SL));
-    const rbK = (x, z) => Math.fround(x) + '|' + Math.fround(z), rb = new Set(), rg = new Map(), WG = [0, 0, 0.3, 0.8, 1], rbP = (p) => { if (p[1] - caGround(p[0], p[2]) < 0.12) rb.add(rbK(p[0], p[2])); };   // (the verge's outer points where the slope lies close under them: krRob)
+    const rbK = (x, z) => Math.fround(x) + '|' + Math.fround(z), rb = new Set(), rg = new Map(), WG = [0, 0, 0.45, 1, 1], rbP = (p) => { if (p[1] - caGround(p[0], p[2]) < 0.12) rb.add(rbK(p[0], p[2])); };   // (the verge's outer points where the slope lies close under them: krRob)
     const rbA = (m) => { const P = m.geometry.attributes.position, A = new Float32Array(P.count), G = new Float32Array(P.count); for (let q = 0; q < P.count; q++) { const u = rbK(P.getX(q), P.getZ(q)); if (rb.has(u)) A[q] = 1; G[q] = rg.get(u) || 0; } m.geometry.setAttribute('krRb', new THREE.BufferAttribute(A, 1)); m.geometry.setAttribute('krRg', new THREE.BufferAttribute(G, 1));
       krNorMix(m.geometry, (q) => (A[q] ? 1 : 0.7) * sstep(0.45, 0.65, m.geometry.attributes.normal.getY(q))); };
     const rgA = (m) => { if (!m || krNiz()) return m; const P = m.geometry.attributes.position, G = new Float32Array(P.count); for (let q = 0; q < P.count; q++) G[q] = rg.get(rbK(P.getX(q), P.getZ(q))) || 0; m.geometry.setAttribute('krRg', new THREE.BufferAttribute(G, 1)); return m; };   // (the same on the shoulder)
