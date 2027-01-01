@@ -151,7 +151,7 @@
     for (const i0 of [0, M]) { const sum = [0, 0, 0];
       for (let j = 0; j < H; j++) for (let i = i0; i < i0 + M; i++) { const o = j * W + i, a = Math.max(i0, i - 1), b = Math.min(i0 + M - 1, i + 1), d = i0 ? dp : du, hu = (h[j * W + b] - h[j * W + a]) / ((b - a) * d), hv = (h[((j + 1) % H) * W + i] - h[((j - 1 + H) % H) * W + i]) / (2 * dv);
         const up = i0 ? 0 : Math.max(-1, Math.min(1, (1.5 - i * du) / 0.7)), g = Math.max(-0.2, Math.min(0.06, -0.3 * hv - 0.2 * up * hu)), w = Math.max(-0.16, Math.min(0, 3.5 * (h[o] - B[o]))), m = 1 + g + w + (r() - 0.5) * 0.03, k = Math.min(0, g) + w;
-        sum[0] += px[o * 3] = m + 0.25 * k; sum[1] += px[o * 3 + 1] = m; sum[2] += px[o * 3 + 2] = m - 0.4 * k; }
+        sum[0] += px[o * 3] = m + 0.11 * k; sum[1] += px[o * 3 + 1] = m; sum[2] += px[o * 3 + 2] = m - 0.14 * k; }
       for (let j = 0; j < H; j++) for (let i = i0; i < i0 + M; i++) for (let q = 0; q < 3; q++) px[(j * W + i) * 3 + q] *= PLUG * 255 * H * M / sum[q]; }
     return picture(W, H, px);
   }
@@ -223,7 +223,7 @@
   // and its colours give it, packed: the same, trodden and a little dirty. Snow is white: what is blue in its shadows is the sky's light, not its colour
   const C = { road: [0.3, 0.31, 0.33], line: [0.92, 0.92, 0.9], packed: [0.835, 0.832, 0.826], side: [0.9, 0.897, 0.892], foot: [0.875, 0.873, 0.87], bank: [0.97, 0.967, 0.96],
     steel: [0.56, 0.58, 0.61], wire: [0.36, 0.37, 0.4], conc: [0.7, 0.7, 0.68], white: [0.93, 0.93, 0.92], glass: [0.42, 0.56, 0.68],
-    door: [0.74, 0.76, 0.8], eave: [0.9, 0.9, 0.905], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], hut: [0.94, 0.94, 0.92], pane: [0.13, 0.18, 0.26], riser: [0.36, 0.37, 0.39], tread: [0.87, 0.87, 0.87], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
+    door: [0.74, 0.76, 0.8], eave: [0.9, 0.9, 0.905], win: [0.3, 0.38, 0.47], entr: [0.4, 0.33, 0.27], frame: [0.43, 0.33, 0.25], rubble: [0.53, 0.5, 0.46], hut: [0.94, 0.94, 0.92], pane: [0.13, 0.18, 0.26], riser: [0.36, 0.37, 0.39], tread: [0.87, 0.87, 0.87], orange: [0.95, 0.48, 0.1], cat: [0.84, 0.16, 0.14], track: [0.36, 0.37, 0.4], wood: [0.62, 0.52, 0.4],
     pist: [[0.2, 0.62, 0.3], [0.12, 0.36, 0.82], [0.84, 0.12, 0.14], [0.2, 0.2, 0.22]], lamp: [1.0, 0.98, 0.88], yellow: [0.98, 0.84, 0.1] };
 
   // LK.extra: what stands by the circuit, after OpenStreetMap (def.sk: tools/envalira/build.py), in a race day's order of things:
@@ -405,14 +405,25 @@
     // the packed snow of a car park: trodden darker in soft patches, a pair of wheel tracks along each driving aisle (every 16 m along its
     // longest edge), whiter where nobody drives: the corners' colours only
     const lotCol = (poly) => { let e = [1, 0, 0]; poly.forEach(([ax, az], i) => { const [bx, bz] = poly[(i + 1) % poly.length], L = Math.hypot(bx - ax, bz - az); if (L > e[2]) e = [(bx - ax) / L, (bz - az) / L, L]; });
-      const [ox, oz] = poly[0]; return (x, z) => { const v = (z - oz) * e[0] - (x - ox) * e[1], u = (x - ox) * e[0] + (z - oz) * e[1], a = ((v % 16) + 16) % 16 - 8 + 0.9 * Math.sin(u * 0.11), aisle = 1 - sstep(1.6, 4.2, Math.abs(a));
-        const k = 1.03 - 0.13 * aisle + 0.035 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.03 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)); return C.packed.map((c) => Math.min(1, c * k)); }; };
-    const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10]));
+      const [ox, oz] = poly[0]; return Object.assign((x, z) => { const v = (z - oz) * e[0] - (x - ox) * e[1], u = (x - ox) * e[0] + (z - oz) * e[1], a = ((v % 16) + 16) % 16 - 8 + 0.9 * Math.sin(u * 0.11), aisle = 1 - sstep(1.6, 4.2, Math.abs(a));
+        const k = 1.03 - 0.08 * aisle + 0.035 * Math.sin(x * 0.37 + 2 * Math.sin(z * 0.21)) + 0.03 * Math.sin(z * 0.83 + 1.4 * Math.sin(x * 0.59)); return C.packed.map((c) => Math.min(1, c * k)); }, { to: ([x, z]) => [(x - ox) * e[0] + (z - oz) * e[1], (z - oz) * e[0] - (x - ox) * e[1]], at: ([u, v]) => [ox + u * e[0] - v * e[1], oz + u * e[1] + v * e[0]] }); };
+    const BERM = new Map((sk.berm || []).map((b) => [b[0], b[1] / 10])), RW = rng(7233), HALF = (d) => 0.5625 + 0.375 * (1 - Math.abs((d / 6) % 2 - 1));   // (the middle of the picture's packed half, there and back every 12 m: no seam, nothing of the other half)
     for (const [i, pk] of (sk.park || []).entries()) {   // the car parks: packed snow on 2 m cells, banks of ploughed snow at their edges (0.9 m, or sk.berm's height)
       const poly = pairs(pk), lc = lotCol(poly); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const [x, z] of poly) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
       for (let x = x0; x < x1; x += 2) for (let z = z0; z < z1; z += 2) {
         if (!API.inPoly(poly, x + 1, z + 1) || !free(x + 1, z + 1)) continue;
-        packed([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], [lc(x, z), lc(x, z + 2), lc(x + 2, z + 2), lc(x + 2, z)], ((a, v) => [[a, v], [a, v + 2 / 12], [a + 0.125, v + 2 / 12], [a + 0.125, v]])(0.5 + 0.5 * (((x - x0) / 8) % 1), z / 12)); st.park++;
+        packed([x, gy(x, z) + 0.1, z], [x, gy(x, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z + 2) + 0.1, z + 2], [x + 2, gy(x + 2, z) + 0.1, z], [lc(x, z), lc(x, z + 2), lc(x + 2, z + 2), lc(x + 2, z)], ((a, b, v) => [[a, v], [a, v + 2 / 12], [b, v + 2 / 12], [b, v]])(HALF(x - x0), HALF(x + 2 - x0), z / 12)); st.park++;
+      }
+      // the wheels' tracks: along each driving aisle eight cars, a faint pair of lines each (1.5 m apart, 0.24 m wide), turning off into a bay somewhere and fading out there
+      const UV = poly.map(lc.to), u0 = Math.min(...UV.map((p) => p[0])), u1 = Math.max(...UV.map((p) => p[0])), v0 = Math.min(...UV.map((p) => p[1])), v1 = Math.max(...UV.map((p) => p[1]));
+      for (let k = Math.floor(v0 / 16); k * 16 + 8 < v1; k++) for (let n = 0; n < 8; n++) {
+        const dark = 0.87 + 0.07 * RW(), dir = RW() < 0.5 ? 1 : -1, from = dir > 0 ? u0 : u1, end = lerp(u0, u1, 0.1 + 0.8 * RW()), side = RW() < 0.5 ? 1 : -1, o = (RW() - 0.5) * 3.2, ph = RW() * 6, Q = [];
+        for (let u = from; (end - u) * dir > 0; u += 2 * dir) Q.push([u, k * 16 + 8 - 0.9 * Math.sin(u * 0.11) + o + 0.22 * Math.sin(u * 0.25 + ph)]);
+        if (Q.length < 2) continue; const [eu, ev] = Q[Q.length - 1]; for (const a of [0.4, 0.8, 1.2, 1.57]) Q.push([eu + dir * 5 * Math.sin(a), ev + side * 5 * (1 - Math.cos(a))]); Q.push([eu + dir * 5, ev + side * 8]);
+        const W = Q.map(lc.at), nr = W.map((p, i) => { const a = W[Math.max(0, i - 1)], b = W[Math.min(W.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; }), ok = W.map(([x, z]) => API.inPoly(poly, x, z) && free(x, z)), dk = W.map((p, i) => 1 - (1 - dark) * Math.min(1, (i + 1) / 4, (W.length - 1 - i) / 4));
+        for (const w of [-0.75, 0.75]) for (let i = 0; i + 1 < W.length; i++) { if (!ok[i] || !ok[i + 1]) continue;
+          const c = (j, d) => { const x = W[j][0] + nr[j][0] * (w + d), z = W[j][1] + nr[j][1] * (w + d); return [x, gy(x, z) + 0.14, z]; }, A = c(i, -0.12), B = c(i + 1, -0.12), E = c(i + 1, 0.12), D = c(i, 0.12), v = i / 6;
+          packed(A, B, E, D, [A, B, E, D].map((p, m) => lc(p[0], p[2]).map((s) => s * dk[m === 1 || m === 2 ? i + 1 : i])), [[0.7, v], [0.7, v + 1 / 6], [0.715, v + 1 / 6], [0.715, v]]); }
       }
       // (the plough turns: each corner of the bank an arc from 4 m before it to 4 m after it; the line starts in the middle of a side without an opening)
       const op = OPEN.length ? OPEN[0] : [0, 0], np = poly.length, mid = (k) => { const a = poly[k], b = poly[(k + 1) % np]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; let k0 = 0;
@@ -503,12 +514,17 @@
     // the windows by floors (a floor each 3.2 m or so: 10 m 3, 7 m 2, lower 1; a bay each 3.4 m of a wall) and one door a building (the
     // middle of the wall nearest the ring, at a fuel station nearest its roof); none where the snow lies against the wall or behind the pits'
     // doors. The look is assumed: OSM has the outlines only.
+    const RF = rng(7232), GLASS = [[0.19, 0.24, 0.3], [0.44, 0.54, 0.64]];
     for (const b of BL) {
       const poly = b.poly, np = poly.length, g = scen.get(b.x, b.z), nf = Math.max(1, Math.round(b.h / 3.2)), fh = b.h / nf, bays = []; let a2 = 0, door = null;
       for (let i = 0; i < np; i++) { const p = poly[i], q = poly[(i + 1) % np]; a2 += p[0] * q[1] - q[0] * p[1]; }
       const sg = a2 > 0 ? 1 : -1, pc = Math.cos(b.rot), ps = Math.sin(b.rot);
-      const pane = (v, hw, y0, y1, col) => g.quadO([v.cx + v.ox * 0.06 - v.tx * hw, y0, v.cz + v.oz * 0.06 - v.tz * hw], [v.cx + v.ox * 0.06 + v.tx * hw, y0, v.cz + v.oz * 0.06 + v.tz * hw],
-        [v.cx + v.ox * 0.06 + v.tx * hw, y1, v.cz + v.oz * 0.06 + v.tz * hw], [v.cx + v.ox * 0.06 - v.tx * hw, y1, v.cz + v.oz * 0.06 - v.tz * hw], col, [v.cx - v.ox, (y0 + y1) / 2, v.cz - v.oz]);
+      const on = (v, k, y, off) => [v.cx + v.ox * off + v.tx * k, y, v.cz + v.oz * off + v.tz * k];   // (a place on a wall: k along it, off out of it)
+      const pane = (v, hw, y0, y1, col, off = 0.06, cols) => g.quadO(on(v, -hw, y0, off), on(v, hw, y0, off), on(v, hw, y1, off), on(v, -hw, y1, off), col, [v.cx - v.ox, (y0 + y1) / 2, v.cz - v.oz], null, cols);
+      // a timber frame with a middle bar round each window, the sky in its upper half, snow on its sill; a foot of rubble stone along the walls
+      const sill = (v, hw, y0, y1, off) => { pane(v, hw, y0, y1, C.eave, off); g.quadO(on(v, -hw, y1, 0.03), on(v, hw, y1, 0.03), on(v, hw, y1, off), on(v, -hw, y1, off), C.eave, [v.cx - v.ox, y0 - 1, v.cz - v.oz]); };
+      for (let i = 0; i < np; i++) { const p = poly[i], q = poly[(i + 1) % np], len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(len / 2.4)), hw = len / n / 2 + 0.045, tx = (q[0] - p[0]) / len, tz = (q[1] - p[1]) / len;
+        if (len > 0.5) for (let j = 0; j < n; j++) { const k = 0.86 + RF() * 0.26; pane({ cx: p[0] + tx * (j + 0.5) * len / n, cz: p[1] + tz * (j + 0.5) * len / n, tx, tz, ox: tz * sg, oz: -tx * sg }, hw, b.y - 0.6, b.y + 0.75, C.rubble.map((c) => c * k), 0.03 + 0.015 * (j % 2)); } }
       for (let i = 0; i < np; i++) { const p = poly[i], q = poly[(i + 1) % np], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 3.2) continue;
         const tx = (q[0] - p[0]) / len, tz = (q[1] - p[1]) / len, ox = tz * sg, oz = -tx * sg, nb = Math.floor(len / 3.4), bw = len / nb;
         const pits = b === pit && Math.abs(ox * -ps + oz * pc) > 0.9 && ringD(b.x + ox * b.W, b.z + oz * b.W) < ringD(b.x - ox * b.W, b.z - oz * b.W);
@@ -520,7 +536,8 @@
         if (v === door && f === 0) { const y0 = Math.max(b.y - 0.2, v.gr - 0.1);   // (the door's leaf down to the wall's foot, 0.6 m under the snow: no contact shadow of its own, World's aoWorld)
           pane(v, 0.6, Math.min(b.y, v.gr) - 0.6, y0 + 2.15, C.entr); st.doors = (st.doors || 0) + 1; continue; }
         const y0 = b.y + f * fh + 0.95; if (y0 < v.gr + 0.3 || (v.pits && y0 < b.y + 4.2)) continue;
-        pane(v, 0.7, y0, y0 + Math.min(1.35, fh - 1.5), C.win); st.windows = (st.windows || 0) + 1;
+        const y1 = y0 + Math.min(1.35, fh - 1.5), low = y0 < v.gr + 0.45; pane(v, 0.79, low ? y0 : y0 - 0.09, y1 + 0.09, C.frame, 0.035);
+        pane(v, 0.7, y0, y1, C.win, 0.06, [GLASS[0], GLASS[0], GLASS[1], GLASS[1]]); pane(v, 0.035, y0, y1, C.frame, 0.075); if (!low) sill(v, 0.86, y0 - 0.1, y0 - 0.01, 0.2); st.windows = (st.windows || 0) + 1;
       }
     }
 
