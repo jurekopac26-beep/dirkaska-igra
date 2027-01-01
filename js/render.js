@@ -4315,6 +4315,7 @@ const Render = (function () {
   }
   function setupProps(race) {
     bbHome();   // (the braking boards, drawn in the world's own mesh: all standing where they were built for the new race)
+    if (world && world.bbMesh) world.bbMesh.visible = !(race && race.noBoards);   // (Monaco in the traffic: none)
     if (!race || !race.props) { for (const k in propMeshes) propMeshes[k].visible = false; return; }
     if (!propMat) { propMat = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatTyre = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.tyreTex }); propMatFar = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatFar.defines = { FAR_FULL: '' }; }
     const cap = race.propCap || {}, rg = (race.track && race.track.def && race.track.def.propRegion) || '';
@@ -6481,6 +6482,7 @@ const Render = (function () {
     birds.reset(birds.gull);   // (a new race, a fresh sky: nothing left over from the frames before it, so a race stepped from a seeded start draws the same)
     if (world && world.props && world.props.length && race.setProps && !race.props) race.setProps(world.props, world.propFloor);
     setupProps(race);
+    kitDeliMax = Math.max(kitDeliMax, Math.min(28, 8 + race.cars.reduce((n, c) => n + (c.deli ? 1 : 0), 0)));   // (a field with parts of its own, Core.dressField: its bodies kept for the next start, not built again)
     for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a race car in the police's look)
     for (const v of old) disposeView(v);   // (after the new cars exist: their shaders are reused, not compiled again)
     setupRoad(race);   // (the open road: its traffic and people)

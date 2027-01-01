@@ -13,16 +13,22 @@ const byId = new Map(C.TRACKS.map(d => [d.id, d]));
 const P = K.pot(C.TRACKS, C.CATS), D = M.depo(C.TRACKS);
 
 /* ---- TRUCK DEPOT ---- */
-check('6 races, 18 stars', D.dirke.length === 6 && D.max === 18, D.dirke.length + '/' + D.max);
-const tr = D.dirke.map(x => x.tracks[0]);
+// 1. 1. (P3c): the list begins with five short single races and time trials on the free tracks (about 2 minutes), then the start cup, then the old races
+const ENA = D.dirke.slice(0, 5), POKAL = D.dirke[5], STARE = D.stare.map(id => D.dirke.find(x => x.id === id));
+check('11 events: five races and time trials in turn, the start cup the 6th; 10 × 3 + 10 stars', D.dirke.length === 11 && D.max === 40 && ENA.map(x => x.kind).join() === 'dirka,kronometer,dirka,kronometer,dirka' && POKAL.id === 'td-start' && POKAL.kind === 'pokal'
+  && new Set(D.dirke.map(x => x.id)).size === 11, D.dirke.map(x => x.id).join());
+check('the first five and the cup\'s races on the free tracks, 1 lap, up to 4 km', ENA.every(x => K.brezplacen(x) && x.laps === 1 && x.km <= 4) && K.brezplacen(POKAL) && POKAL.tracks.length === 3 && POKAL.krogi.every(k => k === 1), ENA.map(x => x.km).join());
+check('the time trials bring their medal times, dry and rain', ENA.filter(x => x.vrsta === 'tt').every(x => ['suho', 'dez'].every(w => x.casi[w].length === 3 && x.casi[w][0] < x.casi[w][1] && x.casi[w][1] < x.casi[w][2])));
+check('the old six races are all still there, their ids as they were', D.stare.length === 6 && STARE.every(Boolean));
+const tr = STARE.map(x => x.tracks[0]);
 check('6 different real circuits, none a test, pending or ice track (Spa, a legend, is one of the free ones)', new Set(tr).size === 6 && tr.every(id => { const d = byId.get(id); return d && !d.test && !d.pending && !d.ice && K.vrsta(d) === 'krog' && (!K.LEGENDE.includes(id) || K.ZACETNE.includes(id)); }), tr.join(', '));
-check('shortest first (by the stage)', D.dirke.every((x, i) => !i || x.stopnja >= D.dirke[i - 1].stopnja));
-check('the first race about 4 km (2 minutes in a truck), each next one longer (Zürich by 30 m), none over 11 km', D.dirke[0].km <= 4.5 && D.dirke.every((x, i) => x.laps >= 1 && x.laps <= 3 && x.km < 11 && x.n === i + 1 && (!i || x.laps * K.km(byId.get(x.tracks[0])) > D.dirke[i - 1].laps * K.km(byId.get(D.dirke[i - 1].tracks[0])))), D.dirke.map(x => x.tracks[0] + ' ' + x.laps + '× ' + x.km).join(', '));
+check('the old races shortest first (by the stage)', STARE.every((x, i) => !i || x.stopnja >= STARE[i - 1].stopnja));
+check('the old races: the first about 4 km (2 minutes in a truck), each next one longer (Zürich by 30 m), none over 11 km', STARE[0].km <= 4.5 && STARE.every((x, i) => x.laps >= 1 && x.laps <= 3 && x.km < 11 && (!i || x.laps * K.km(byId.get(x.tracks[0])) > STARE[i - 1].laps * K.km(byId.get(STARE[i - 1].tracks[0])))), STARE.map(x => x.tracks[0] + ' ' + x.laps + '× ' + x.km).join(', '));
 check('the trucks race (class ' + M.DEPO_CAT + ')', D.dirke.every(x => x.cat === M.DEPO_CAT && C.CATS.some(c => c.id === x.cat)));
 check('the names are places only (no comma)', D.dirke.every(x => !x.name.includes(',') && !x.en.name.includes(',')));
 let car = K.novo({ on: true, money: 0 });
 let v = M.depoView(car, D, P);
-check('new: 0/18, the first race open, the rest locked', v.zvezdice === 0 && v.dirke[0].stanje === 'odprt' && v.dirke.slice(1).every(x => x.stanje === 'zaklenjen'));
+check('new: 0 ★, the first race open, the rest locked', v.zvezdice === 0 && v.dirke[0].stanje === 'odprt' && v.dirke.slice(1).every(x => x.stanje === 'zaklenjen'));
 let r = M.poDepoju(car, D.dirke[0].id, 2, D, P);
 check('2nd: ★★ and the money of 2 ★', r.zvezdice.zdaj === 2 && r.nagrade.length === 1 && r.nagrade[0].amount === v.dirke[0].kovanci[1], JSON.stringify(r.nagrade));
 check('the career not changed in place', !Object.keys(car.pot.pokali).length);
@@ -33,7 +39,19 @@ car = r.career;
 r = M.poDepoju(car, D.dirke[0].id, 5, D, P);
 check('a worse place later: nothing', r.zvezdice.zdaj === 3 && !r.nagrade.length && r.career.pot.pokali[D.dirke[0].id] === 1);
 v = M.depoView(car, D, P);
-check('3/18, the second race open', v.zvezdice === 3 && v.dirke[1].stanje === 'odprt' && v.dirke[2].stanje === 'zaklenjen');
+check('3/40: the next three open (1, 2, 3 ★), the fifth »2 more«, the cup 4 more', v.zvezdice === 3 && v.max === 40 && v.dirke.slice(1, 4).every(x => x.stanje === 'odprt') && v.dirke[4].stanje === 'zaklenjen' && v.dirke[4].manjka === D.dirke[4].prag - 3 && v.dirke[5].manjka === D.dirke[5].prag - 3, v.dirke.map(x => x.manjka | 0).join());
+{ // the star steps, the cup race by race, the older careers
+  check('the star steps: by the place in the list', D.dirke.every((x, k) => x.prag === K.lestvica(11)[k] && x.n === k + 1), D.dirke.map(x => x.prag).join());
+  let c = K.novo({ on: true, money: 0 }); for (const x of ENA) c = M.poDepoju(c, x.id, 2, D, P).career;
+  const w = M.depoView(c, D, P); check('the first five at 2nd: 10 ★, the cup open', w.zvezdice === 10 && w.dirke[5].stanje === 'odprt' && w.dirke[5].max === 10);
+  let a = M.poDepoju(c, 'td-start', 3, D, P, 0); check('the cup\'s race 1 of 3: no stars yet, the next one is race 2', !a.nagrade.length && a.pokal.krog === 1 && !a.pokal.mesto && M.depoView(a.career, D, P).dirke[5].done === 1);
+  const isto = M.poDepoju(a.career, 'td-start', 1, D, P, 0); check('the same race counted once', JSON.stringify(isto.career.pot) === JSON.stringify(a.career.pot) && !isto.nagrade.length);
+  check('saved on the way: the cup goes on after a load', M.depoView(K.migrate(JSON.parse(JSON.stringify(Object.assign({ v: 2 }, a.career)))), D, P).dirke[5].done === 1);
+  a = M.poDepoju(a.career, 'td-start', 1, D, P, 1); a = M.poDepoju(a.career, 'td-start', 2, D, P, 2);
+  check('the cup driven (3rd, 1st, 2nd): 2nd, 8 ★ and their money, nothing left on the way', a.pokal.mesto === 2 && a.zvezdice.zdaj === 8 && a.nagrade[0].amount === w.dirke[5].kovanci[7] && !a.career.pot.depo, JSON.stringify(a.nagrade));
+  const st = K.migrate({ v: 2, on: true, money: 9, pot: { stopnja: 1, pokali: { [D.stare[0]]: 1, [D.stare[1]]: 3 }, cilji: {}, prve: [], km: {} } }), sv = M.depoView(st, D, P);
+  check('an older career: its two driven races and the third one stay open, the money stays', D.stare.slice(0, 3).every(id => sv.dirke.find(x => x.id === id).stanje !== 'zaklenjen') && st.money === 9 && sv.zvezdice === 3 + K.zvezdice(D.dirke[0], 3), sv.zvezdice + '');
+}
 check('the path\'s 132 stars do not change (the depot\'s are its own)', K.view(car, P, []).atlas.max === P.max);
 check('an unknown race or no place: nothing', !M.poDepoju(car, 'td-x', 1, D, P).nagrade.length && !M.poDepoju(car, D.dirke[1].id, 0, D, P).nagrade.length);
 
@@ -67,7 +85,7 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   delete require.cache[require.resolve('../js/kariera-mesta-priklop.js')]; require('../js/kariera-mesta-priklop.js');
   const view = { mesta: { depo: M.depoView({}, D, P), letalisce: M.letalisceView({}), start: () => false, film: () => false } };
   acts.truck && acts.truck({ root: null, view, close() {} });
-  check('the capsule TRUCK DEPOT opens its window; AIRFIELD off the map (17. 12.), no action', wins.length === 1 && wins[0][0] === 'depo' && wins[0][1].view.max === 18 && wins[0][1].sl === true && !acts.airfield);
+  check('the capsule TRUCK DEPOT opens its window, in English in the Slovenian game too (1. 1. 2027); AIRFIELD off the map (17. 12.), no action', wins.length === 1 && wins[0][0] === 'depo' && wins[0][1].view.max === 40 && wins[0][1].sl === false && !acts.airfield);
   check('a depot race the bridge does not start (locked, a championship on): the window stays', wins[0][1].start('td-1') === false);
   const asked = []; view.mesta.start = (id) => (asked.push(id), true);
   check('a depot race started: the window told, the bridge asked for that race', wins[0][1].start('td-2') === true && asked.join() === 'td-2');
@@ -84,9 +102,9 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   // the bridge's own functions (js/game.js: rentId, depoTruck … depoBack) run on a career without the truck, with a car already rented, with
   // the truck bought, and outside the career: the car of the race is the depot's truck and it alone is in career.rent when the race starts
   const cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); return i >= 0 && j > i ? g.slice(i, j) : 'throw new Error("js/game.js: not found: ' + a + '");'; };
-  const most = new Function('Core', 'Kariera', 'window', 'career', 'S', 'on', `let KMD = null, KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
+  const most = new Function('Core', 'Kariera', 'window', 'career', 'S', 'on', `const KMD = window.KarieraMesta.depo(Core.TRACKS); let KP = null, kDepo = null, kIzid, nv, school, qual, champRun, race = null, track = null, mp = null; const champ = null, seen = [];
     const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), inCareer = () => on, vKar = () => on, priceOf = (id) => Core.CAREER.car[id] || 0;
-    const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
+    const potMode = (x, t) => { nacin.push([x.vrsta, t]); }, nacin = []; const save = () => {}, careerSave = () => {}, toast = () => {}, tr = (t) => t, enableTilt = () => {}, champDone = () => true, Comm = { unlock() {} }, startRace = () => {};
     const ensureTrack = (t) => { seen.push({ t, car: S.car, rent: career.rent && career.rent.id }); };
     ${cut('const kupljen = ', '  const owned = ')}
     ${cut('function depoTruck()', "/* the AIRFIELD's TV filming")}
@@ -103,8 +121,8 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   check('the bridge: the depot race started in the lent truck (career.rent), its stage\'s pace, the car given back', /start: \(id\) => depoStart\(id\)/.test(g) && lent && /depoNow\(\) \? kDepo\.diff : S\.difficulty/.test(g) && /champRun = false; depoBack\(\);/.test(g), lent ? '' : JSON.stringify([r1, r2, r3, r4]));
   const own = Math.min(2, D.dirke[0].diff), po = [0, 1, 2, 3].map(d => najem([own0], null, true, d).diff);
   check('the bridge: the depot race at its stage\'s own difficulty, at super težka with super težka picked', JSON.stringify(po) === JSON.stringify([own, own, own, 3]), JSON.stringify(po));
-  check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /careerGift\(window\.KarieraMesta\.poDepoju\(career, kDepo\.id, out \? 0 : pos, KMD, KP\)\)/.test(g));
-  check('the bridge: MenuBridge.kariera() carries mesta', /kariera: \(\) => inCareer\(\) \? Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
+  check('the bridge: a depot race paid by KarieraMesta.poDepoju on the results screen', /function depoIzid\(place\) \{\s*const o = window\.KarieraMesta\.poDepoju\(career, kDepo\.id, place, KMD, KP, kDepo\.krog\)/.test(g) && /depoIzid\(out \? 0 : pos\)/.test(g));
+  check('the bridge: MenuBridge.kariera() carries mesta', /    kariera\(\) \{\n      if \(!inCareer\(\)\) return null;\n      const v = Object\.assign\(Kariera\.view\(career, KP, ownedCats\(\)[^\n]*?\), \{ mesta: karieraMesta\(\) \}\)/.test(g));
   delete global.window;
 }
 

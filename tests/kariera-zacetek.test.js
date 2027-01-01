@@ -23,9 +23,10 @@ check('stage 1\'s rally road: Tapini (gravel)', byId.get('tapini').surf.some(x =
   const c = K.novo({ on: true }), v = view(c), krog = v.krog.dogodki, cesta = v.cesta.dogodki, dv = M.depoView(c, D, P);
   const prosti = (L) => L.filter(e => e.stanje !== 'zaklenjen');
   check('a new career, every place: nothing open is on a paid track', prosti(krog).concat(prosti(cesta), dv.dirke.filter(x => x.stanje !== 'zaklenjen')).every(K.brezplacen)
-    && prosti(krog).map(e => e.id).join() === 'k-start' && prosti(cesta).map(e => e.id).join() === 'o-start', J([prosti(krog).map(e => e.id), prosti(cesta).map(e => e.id)]));
-  check('CIRCUIT starts with four events on the free tracks, OPEN ROADS with one, the depot with three', krog.slice(0, 4).every(K.brezplacen) && K.brezplacen(cesta[0]) && dv.dirke.slice(0, 3).every(K.brezplacen) && dv.dirke[0].stanje === 'odprt');
-  const vseZac = new Set(s1.concat(krog.slice(0, 4), cesta.slice(0, 1)).flatMap(x => x.tracks));
+    && prosti(krog).map(e => e.id).join() === 'k-dirka-monaco' && prosti(cesta).map(e => e.id).join() === 'o-dirka-chapman', J([prosti(krog).map(e => e.id), prosti(cesta).map(e => e.id)]));
+  const pet = (L) => L.slice(0, 5).every(x => x.kind !== 'pokal' && K.brezplacen(x)) && L[5].kind === 'pokal' && K.brezplacen(L[5]);
+  check('CIRCUIT, OPEN ROADS and the depot start with five races and time trials on the free tracks, then the start cup, also free', [krog, cesta, dv.dirke].every(pet) && dv.dirke[0].stanje === 'odprt', J([krog, cesta, dv.dirke].map(L => L.slice(0, 6).map(x => x.id))));
+  const vseZac = new Set(s1.concat(krog.slice(0, 7), cesta.slice(0, 6)).flatMap(x => x.tracks));
   check('all eight at the start', F.every(id => vseZac.has(id)), [...vseZac].join());
 }
 check('every track of the full game is still on the way', C.TRACKS.filter(K.prava).every(d => P.vse.some(x => x.tracks.includes(d.id))));
@@ -54,7 +55,8 @@ check('a list without the free tracks: the path as before, no start cups', (() =
   check('a class cup under way on its old tracks starts over; one driven to its end is over', kz('r-mali', ['kildare', 'ujarras']) === '' && kz('r-mali', ['kildare', 'ujarras', 'chapman']) === null && kz('r-dirkalni', ['hiva']) === '' && kz('s1-krog', ['kildare', 'aguascalientes']) === 'kildare,aguascalientes');
   // the depot: the three replaced races' places count at the new ones, a better one pays the difference alone
   const td = star({ 'td-1-aguascalientes': 2, 'td-2-silkeborg': 1 }), dv = M.depoView(td, D, P);
-  check('the depot\'s old stars count at the new races, the next one open', dv.zvezdice === 5 && dv.dirke[0].best === 2 && dv.dirke[2].stanje === 'odprt' && dv.dirke[3].stanje === 'zaklenjen', dv.zvezdice + '');
+  const naj = (id) => dv.dirke.find(x => x.id === id);
+  check('the depot\'s old stars count at the new races, the next one open', dv.zvezdice === 5 && naj('td-1-monaco').best === 2 && naj(D.stare[2]).stanje === 'odprt' && naj(D.stare[3]).stanje === 'zaklenjen', dv.zvezdice + '');
   const r = M.poDepoju(td, D.dirke[0].id, 1, D, P), w = M.poDepoju(td, D.dirke[0].id, 3, D, P);
   check('a better place there: the difference; a worse one: nothing', r.nagrade.length === 1 && r.nagrade[0].amount === dv.dirke[0].kovanci[2] - dv.dirke[0].kovanci[1] && !w.nagrade.length && w.zvezdice.zdaj === 2, J([r.nagrade, w.zvezdice]));
 }
