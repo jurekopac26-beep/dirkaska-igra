@@ -774,7 +774,10 @@
       sh.fragmentShader = sh.fragmentShader.replace('varying float vSteep;', 'uniform sampler2D hkRk;\nvarying float vSteep;')
         .replace('if ( pkSt > 0.01 ) {', 'vec3 hkR = vec3( 0.0 ); float hkM = 0.0;\n  if ( pkSt > 0.01 ) {')
         .replace(/pkG = mix\( pkG, mix\( pkR,[^;]*;/, m => m + '\n    hkR = mix( texture2D( hkRk, vec2( vUv.x * 1.6667, vPkY * 0.16667 ) ).rgb, texture2D( hkRk, vec2( vUv.y * 1.6667 + 0.5, vPkY * 0.16667 ) ).rgb, smoothstep( 0.3, 0.7, pkWx ) ); hkM = smoothstep( 0.25, 0.75, pkSt + ( hkR.g - 0.33 ) * 0.9 ) * ( 1.0 - pkW ) * ( 1.0 - pkSc );')
-        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  hkR = max( hkR * 1.7 - vec3( 0.2, 0.19, 0.17 ), vec3( 0.05 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.3, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3, hkM );');
+        .replace(/diffuseColor\.rgb \*= mix\( mix\( pkG,[^;]*;/, m => m + '\n  hkR = max( hkR * 1.7 - vec3( 0.2, 0.19, 0.17 ), vec3( 0.05 ) ); vec3 hkC = hkR * mix( vColor, vec3( dot( vColor, vec3( 0.3333 ) ) ), mix( 0.6, 0.3, smoothstep( 0.0, 0.05, vColor.g - vColor.r ) ) ) * 3.3;'
+          + '\n  float hkZ = smoothstep( 0.3, 0.42, vColor.b ) * smoothstep( 0.7, 0.85, vColor.b / max( max( vColor.r, vColor.g ), 0.01 ) );'   // (winter: the season has drawn the bank's tone towards snow, which alone would only light the picture up)
+          + '\n  if ( hkZ > 0.0 ) hkC = mix( hkC, mix( mix( vec3( dot( hkR, vec3( 0.35, 0.45, 0.2 ) ) ), hkR, 0.4 ) * vec3( 0.95, 0.88, 0.8 ), vec3( 0.8, 0.84, 0.9 ), smoothstep( 0.34, 0.62, hkR.g ) * 0.8 ), hkZ );'
+          + '\n  diffuseColor.rgb = mix( diffuseColor.rgb, hkC, hkM );');
       // (one look-up from the steeper axis instead of two blended ones, for the grit and for the bank)
       if (hkFast()) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
         .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
@@ -1171,8 +1174,11 @@
     const podG = (k, x, y, z, w, h, a, col) => pod(k, x, y, z, w, h, a, clamp((vrGround(x + 0.6, z) - y) / 0.6, -1.2, 1.2), clamp((vrGround(x, z + 0.6) - y) / 0.6, -1.2, 1.2), col);
     // (which plant grows at a place: in colonies some ten metres across; in the woods ferns, sasa and butterbur, on the open ground grass and weeds)
     const podK = (x, z, wood) => { const P = API.VR, n = P.n6(x * 0.23 + 7, z * 0.23 - 11) * 0.7 + P.n3(x * 0.6, z * 0.6) * 0.3, r = podH(x, z, 3); if (r < 0.14) return 3; return wood ? (n < 0.47 ? 0 : n < 0.6 || r < 0.6 ? 1 : 2) : n < 0.36 ? 0 : n < 0.42 ? 3 : 2; };
-    const leafMk = () => { const m = ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'ouCut|hkList';
-      m.onBeforeCompile = (sh, rr) => { f.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * 0.04'); }; return m; }, leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
+    const leafS = HKS;   // (autumn and winter: more light in the crowns' shade, the leaves are thinner and the sun lower)
+    const leafMk = () => { const m = ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'ouCut|hkList' + (leafS ? '' : '|j');
+      m.onBeforeCompile = (sh, rr) => { f.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * ' + (leafS ? '0.04' : '0.3'));
+        sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )\n  if ( color.g < color.r * 1.06 && color.b > color.r * 0.6 ) vColor.xyz = color.xyz * min( dot( instanceColor.xyz, vec3( 0.3333 ) ), 1.1 );\n#endif');   // (a trunk keeps its bark: the tint that turns a maple's scarlet to gold is for the leaves)
+      }; return m; }, leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
     leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn, nor the hydrangeas'; leafB: bamboo and sasa, seen from both sides)
     const leafF = leafMk(); leafF.side = THREE.FrontSide; const hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
@@ -1504,6 +1510,10 @@
         return false; };
       // (1. 1. 2027) the broadleaves' greens: dark evergreen oaks (half the wood below some 600 m, few above), then four kinds that shed their leaves, from bluish to yellowish
       const LIST = [[0.7, 0.8, 0.76], [0.88, 0.97, 0.94], [1, 1, 1], [1.13, 1.06, 0.95], [0.97, 0.94, 1.0]];
+      // (1. 1. 2027) autumn: the share of broadleaves that stay green, 0-9 per 200 m of the lap, left and right, from Sentinel-2 (22. 11. 2026, gaps from 12. 11.:
+      // red over green of the wood 18-60 m from the road, 1.14 = all turned, 0.5 = all green), the others from golden to rusty, no longer one orange
+      const ZEL = ['02454443322235547553434551131110000141250931100041332331898499711221112482222145449465239269900014682334799798532563345554243643045203', '23476655555032342343343232542222230132123980203470249717096779811564103112222106561597142322100123783345687765276456278764455566665466'];
+      const JES = [[0.94, 1.2, 1.6], [1.03, 1.39, 1.6], [0.83, 0.93, 1.53], [0.9, 1.3, 1.6]];
       const plant = (x, z, h0) => {   // (h0: the model's height, null for a tree of the fill)
         const r1 = rpHash(x * 1.7, z * 1.3), r2 = rpHash(z * 0.9, x * 2.1), r3 = rpHash(x + z, x - z), r4 = rpHash(x * 0.37 + 11, z * 0.53 - 7);
         const nn = vrNear(x, z); if (nn.i < 0) return false; const dd = nn.dd;
@@ -1522,7 +1532,7 @@
         const hm = h0 == null ? (sp === 0 ? 13 + r3 * 7 : sp === 1 ? 9 + r3 * 6 : 7 + r3 * 4) : h0;
         let hg, wd, col;
         if (sp === 0) { hg = avenue ? clamp(hm * 2.1, 26, 40) : clamp(hm * 1.75, 14, 38); wd = hg * (0.26 + r2 * 0.07); const q = 0.84 + r4 * 0.36; col = [(0.95 + r1 * 0.13) * q, (0.96 + r3 * 0.05) * q, 0.93 * q]; }
-        else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? LIST[A < 600 ? (r1 < 0.5 ? 0 : 1 + Math.floor((r1 - 0.5) * 10)) : r1 < 0.16 ? 0 : 1 + Math.floor((r1 - 0.16) * 5.95)] || LIST[2] : (r1 < 0.35 ? [1.2, 1.25, 1.1] : r1 < 0.7 ? [1, 1, 1] : [0.8, 0.7, 0.8]); }
+        else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? LIST[A < 600 ? (r1 < 0.5 ? 0 : 1 + Math.floor((r1 - 0.5) * 10)) : r1 < 0.16 ? 0 : 1 + Math.floor((r1 - 0.16) * 5.95)] || LIST[2] : ((r3 * 7) % 1 < ZEL[nn.lat > 0 ? 1 : 0][Math.min(133, Math.floor(nn.i * ds / 200))] / 9 ? [0.434, 0.904, 1.52] : JES[Math.floor(r1 * 997) % 4]); }
         else if (sp === 2) { hg = clamp(hm * 0.9, 5, 11); wd = hg * (1.0 + r2 * 0.25); col = MAPLE[Math.floor(r3 * 997) % MAPLE.length]; }
         else { hg = 8 + r2 * 7; wd = hg * (0.42 + r1 * 0.12); col = [0.95 + r1 * 0.1, 1, 0.95]; }
         if ((sp === 1 || sp === 2) && hg > 9 && dd < 20 && nn.i * ds > hp0 && nn.i * ds < hp1) return false;   // (the hairpin at 7560 m: its largest crowns stood right before the camera and filled a fifth of the picture; the wood goes on behind them)
