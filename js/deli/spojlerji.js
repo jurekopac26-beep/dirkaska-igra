@@ -206,7 +206,7 @@
     gozdar: { 0: { vlecne_kljuke: 0.85 } }, hudournik: { 2: { zadnje_luci: 0.25 } }, jastreb: { 0: { relijske_luci: 0.85 } }, jezek: { 2: { vlecne_kljuke: 0.25 } },
     kolibri: { 2: { auspuh: 0 } }, kondor: { 2: { auspuh: 0.7 } }, kozorog: { 2: { auspuh: 0.1 } }, kuna: { 2: { auspuh: 0 } }, levk: { 2: { vlecne_kljuke: 0.1 } },
     levs: { 2: { vlecne_kljuke: 0.1 } }, lisica: { 0: { relijske_luci: 0.1, vlecne_kljuke: 0.1 }, 2: { auspuh: 0.25, vlecne_kljuke: 0 } }, lm: { 2: { vlecne_kljuke: 0 } },
-    medved: { 2: { auspuh: 0.1 } }, merjasec: { 2: { auspuh: 0.4 } }, miska: { 0: { relijske_luci: 0.1 }, 2: { auspuh: 0.25 } }, mrmot: { 2: { vlecne_kljuke: 0 } },
+    medved: { 2: { auspuh: 0.1 } }, merjasec: { 2: { auspuh: 0.25 } }, miska: { 0: { relijske_luci: 0.1 }, 2: { auspuh: 0.25 } }, mrmot: { 2: { vlecne_kljuke: 0 } },
     muscle: { 2: { auspuh: 0.25 } }, osa: { 2: { auspuh: 0.85 } }, perun: { 0: { relijske_luci: 0 } }, plimuzina: { 0: { vlecne_kljuke: 0.55 } },
     pmestni: { 0: { vlecne_kljuke: 0.55 }, 2: { vlecne_kljuke: 0.25 } }, pokrogli: { 2: { lovilci_blata: 0.25 } }, predsednik: { 2: { vlecne_kljuke: 0 } },
     pterenec: { 2: { auspuh: 0.1 } }, raketa: { 2: { vlecne_kljuke: 0.1 } }, sakal: { 0: { vlecne_kljuke: 0.25 } }, skobec: { 2: { vlecne_kljuke: 0.4 } },
