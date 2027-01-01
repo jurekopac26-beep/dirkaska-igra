@@ -134,7 +134,7 @@
   // a clump: a dome of M sides; c its leaves' colour. Its mark (leafMarks): 1 at its foot to 2 on its top, in the heart's place: the material draws leaves on it
   function gruca(b, LM, x, y, z, r, sy, c, M, rings, R) {
     const a0 = R() * TAU, inn = [x, y - r * sy * 0.3, z], put = (dx, h, dz, k) => { const l = Math.hypot(dx, h / sy, dz) || 1, t = clamp(h * 0.5 + 0.5, 0, 1);
-      return LM.m(b.v(x + dx * r, y + h * r * sy, z + dz * r, dx / l, Math.max(h / sy / l, -0.2) + 0.12, dz / l, [c[0] * k * (0.94 + 0.14 * t), c[1] * k, c[2] * k * (1.12 - 0.2 * t)]), 1.3 + 0.7 * h, 0, -2); };
+      return LM.m(b.v(x + dx * r, y + h * r * sy, z + dz * r, dx / l, Math.max(h / sy / l, -0.2) + 0.12, dz / l, [c[0] * k * (0.94 + 0.14 * t), c[1] * k, c[2] * k * (1.06 - 0.14 * t)]), 1.3 + 0.7 * h, 0, -2); };
     let up = null; const top = put((R() - 0.5) * 0.2, 1, (R() - 0.5) * 0.2, 1.22);
     for (const [h, e, k] of VENCI[3 - rings]) {
       const row = []; for (let q = 0; q < M; q++) { const a = a0 + (q + h * 0.5 + (R() - 0.5) * 0.35) / M * TAU, m = e * (0.86 + 0.28 * R()); row.push(put(Math.cos(a) * m, h + (R() - 0.5) * 0.18, Math.sin(a) * m, k * (0.9 + 0.2 * R()))); }
@@ -148,7 +148,7 @@
       : [[0.02, 0.83, -0.01, 0.18], [0.2, 0.74, 0.08, 0.17], [-0.05, 0.73, 0.2, 0.17], [-0.2, 0.75, -0.03, 0.175], [0.04, 0.73, -0.21, 0.17], [0.31, 0.6, -0.11, 0.155], [0.2, 0.6, 0.27, 0.155], [-0.23, 0.62, 0.23, 0.155],
         [-0.31, 0.58, -0.15, 0.15], [-0.14, 0.59, -0.32, 0.145], [0.21, 0.57, -0.3, 0.145]]).slice(0, lv === 3 ? 9 : 11);
     tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, lv > 1 ? 3 : 5, bark);
-    K.forEach(([x, y, z, r], q) => { const R = rng(seed + 97 * q), v = (low() ? 1.04 : 0.8) + 0.36 * R(), w = R(), c = [0.142 * v * (0.84 + 0.34 * w), 0.27 * v, 0.104 * v * (1.16 - 0.3 * w)];   // (every clump of its own green)
+    K.forEach(([x, y, z, r], q) => { const R = rng(seed + 97 * q), v = (low() ? 1.04 : 0.8) + 0.36 * R(), w = R(), c = [0.152 * v * (0.84 + 0.34 * w), 0.27 * v, 0.098 * v * (1.12 - 0.26 * w)];   // (every clump of its own green)
       if (lv < 2 && (q & 1 || !low())) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
       if (N < 2) gruca(b, LM, x, y, z, r, sy, c, M, rings, R);
       else for (let k = 0; k < N; k++) { const h = 1 - (k + 0.3) / N * 1.3, a = k * 2.39996 + q * 1.7 + R() * 0.6, s = Math.sqrt(1 - h * h) * r, e = (0.8 + 0.26 * R()) * (0.9 + 0.16 * h), g = N > 3 ? 1 : 1.18;   // (a golden spiral over the clump's upper side)
@@ -192,7 +192,7 @@
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
-    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.82 + r2 * 0.28), v, v * (0.82 + r3 * 0.42)])(0.82 + r4 * 0.36)];
+    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.86 + r2 * 0.34), v, v * (0.84 + r3 * 0.24)])(0.82 + r4 * 0.36)];
     if (dd < 7) return sp === 0 ? leaf() : [sp, hgt, wid, col];
     if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) {
       if (c !== 0 && r4 > 0.45 && nearHouse(x, z)) { const h = 7 + r3 * 5; return [own + first + 6, h, h, [0.94 + r2 * 0.2, 0.96 + r3 * 0.1, 0.94]]; }   // the gardens' betel palms among the coconuts
@@ -560,7 +560,7 @@
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 5600.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs])); };   // (m: after the asphalt's own tone, which would tint the grass as well)
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
