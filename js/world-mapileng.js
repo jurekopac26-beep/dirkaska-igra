@@ -56,7 +56,7 @@
           [2047.5, 821.8, -7.1], [2052.3, 829.5, -8.1], [2058.9, 843.4, -9.7], [2066, 863.8, -12], [2077, 893, -15.1], [2088.6, 917.2, -17.1], [2102.6, 935.1, -17.6], [2118.2, 949.6, -18.3], [2152.3, 980.5, -19.7], [2178.5, 999.7, -22.2]],
         hw: [4.5, 3.7], sh: [[0, 0.034], [0, 0.026], [0.45, -0.02], [0.75, -0.05], [1.05, -0.09], [1.35, -0.13], [1.7, -0.18]], br: [[2.2, -0.26], [2.8, -0.34], [3.5, -0.4]] },
       para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7] },
-      rocks: { main: [[0.37, 0.375, 0.365], [0.43, 0.43, 0.41], [0.315, 0.32, 0.31], [0.49, 0.485, 0.46]], alt: [[0.31, 0.3, 0.275], [0.36, 0.345, 0.31]], karst: 1, zleb: 1 },
+      rocks: { main: [[0.335, 0.34, 0.33], [0.375, 0.375, 0.358], [0.29, 0.295, 0.285], [0.415, 0.41, 0.39]], alt: [[0.3, 0.288, 0.262], [0.335, 0.32, 0.288]], karst: 1, zleb: 1 },
       // the karst's scrub, 1-3 m, and a single tree here and there (the crowns' heights by the canopy height map: under 2 m almost everywhere
       // by the road); sizes: over KS, for this look
       // (round 4: the thin mist hanging in the canyon under the road: sheets this far below the road, [m, the most it hides]; k: how much of it, dry and wet)
@@ -424,7 +424,7 @@
         : kind === 'skala' ? 'float krH = max( max( vColor.r, vColor.g ), vColor.b ) - min( min( vColor.r, vColor.g ), vColor.b );\n' +
           side + 'float krT = texture2D( krDt, krU * ' + num(D.skala[0]) + ' ).g * 0.65 + texture2D( krDt, krU * ' + num(D.skala[0] * 0.31) + ' ).g * 0.35;\ndiffuseColor.rgb *= 1.0 + ( krT - 0.5 ) * ' + num(D.skala[1]) + ' * smoothstep( 0.13, 0.06, krH );' +
           // (round 17: the rain's dark runs down the steep faces of the rocks, as the grey limestone of the pass has them; only on what is darker than concrete and plaster)
-          (D.proge && !krNiz() ? '\nfloat krR = texture2D( krDt, krU * vec2( 0.62, 0.075 ) + 0.17 ).g;\ndiffuseColor.rgb *= mix( 1.0, ' + num(D.proge[0]) + ' + ' + num(D.proge[1]) + ' * smoothstep( 0.36, 0.62, krR ), smoothstep( 0.13, 0.06, krH ) * smoothstep( 0.9, 0.6, abs( vKrN.y ) ) * smoothstep( 0.62, 0.5, vColor.g ) );' : '')
+          (D.proge && !krNiz() ? '\nfloat krR = texture2D( krDt, krU * vec2( 0.3, 0.03 ) + 0.17 ).g * 0.65 + texture2D( krDt, krU * vec2( 0.79, 0.05 ) + 0.43 ).g * 0.35;\ndiffuseColor.rgb *= mix( 1.0, ' + num(D.proge[0]) + ' + ' + num(D.proge[1]) + ' * smoothstep( 0.36, 0.62, krR ), smoothstep( 0.13, 0.06, krH ) * smoothstep( 0.9, 0.6, abs( vKrN.y ) ) * smoothstep( 0.62, 0.5, vColor.g ) );' : '')
         : 'float krGz = ( vColor.g - max( vColor.r, vColor.b ) ) / max( vColor.g, 0.01 ), krG = smoothstep( ' + num(D.trava[0]) + ', ' + num(D.trava[1]) + ', krGz );\n' +
           (sled ? 'krG = mix( krG, smoothstep( -0.03, 0.05, krGz ), vSled );\n' : '') +   // (round 17: behind the parapet the ribbon lies as the terrain, in its trodden colour: grass there too, it was a pale blue strip between two greens)
           'if ( krG > 0.0 ) { vec2 krU = vUv * ' + num(m.map === kRobTex ? 1 : 2.5) + ';\n' +
@@ -482,10 +482,10 @@
       'float krMa = smoothstep( 0.06, 0.16, krMw ) * smoothstep( 1.0, 0.88, krMw ) * smoothstep( 0.06, 0.025, ( vColor.r - vColor.g ) / max( krMx, 0.01 ) ) * ( 1.0 - krLc.x )' + (kind === 'terase' ? ' * ( 1.0 - smoothstep( 0.0, 0.3, vKrZ ) )' : '') + ';\n' +
       'if ( krMa > 0.01' + vid + ' ) { float krMst = smoothstep( 0.93, 0.78, krN.y / length( krN ) ), krMe = 0.035 + length( vPkV ) * 0.0006;\n' +
       (lo ? 'vec2 krMp = krQ.xz / 70.0, krMq = krF * vec2( 0.0111, 0.0217 ) + 0.3, krMu = krF * vec2( 0.0294, 0.077 ), krMj = krQ.xz / 21.0; float krM1 = krMst > 0.5 ? texture2D( krDt, krMq, 2.0 ).b : texture2D( krDt, krMp, 2.0 ).b, krC1 = krMst > 0.0 ? texture2D( krGt, krMu ).g : 0.5, krC2 = krMst < 1.0 ? texture2D( krGt, krMj ).g : 0.0, krC3 = 0.51;\n' :
-      'float krM1 = mix( texture2D( krDt, krQ.xz / 70.0, 2.0 ).b, texture2D( krDt, krF * vec2( 0.0111, 0.0217 ) + 0.3, 2.0 ).b, krMst ), krC1 = texture2D( krGt, krF * vec2( 0.0294, 0.077 ) ).g, krC2 = texture2D( krGt, krQ.xz / 21.0 ).g, krC3 = texture2D( krDt, krF * 0.12 ).g;\n') +
+      'float krM1 = mix( texture2D( krDt, krQ.xz / 70.0, 2.0 ).b, texture2D( krDt, krF * vec2( 0.0111, 0.0217 ) + 0.3, 2.0 ).b, krMst ), krC1 = texture2D( krGt, krF * vec2( 0.0294, 0.077 ) ).g, krC2 = texture2D( krGt, krQ.xz / 21.0 ).g, krC3 = mix( texture2D( krDt, krQ.xz * 0.17 ).g, texture2D( krDt, krF * vec2( 0.035, 0.3 ) ).g * 0.5 + texture2D( krDt, krF * vec2( 0.21, 0.025 ) + 0.4 ).g * 0.5, krMst );\n') +
       'float krMv = krQ.y / ' + n(D.skladi[0]) + ' + krM1 * 0.8 + ( krC1 - 0.5 ) * 0.2, krMb = fract( krMv ), krMh = clamp( ( krMw * ' + n(D.skladi[1]) + ' + ( krM1 - 0.5 ) * 1.5 ) * ( 0.35 + fract( sin( floor( krMv ) * 12.99 ) * 437.5 ) ), 0.0, 0.85 );\n' +
-      'krMk = mix( smoothstep( -0.07, 0.07, krC2 - 1.0 + clamp( krMw * ' + n(D.skladi[2]) + ' + ( krM1 - 0.5 ) * 0.7, 0.0, 0.5 ) ), smoothstep( krMh + krMe, krMh - krMe, krMb ) * smoothstep( 0.0, krMe, krMb ) * smoothstep( 0.02, 0.12, krMh ), krMst );\n' +
-      'krMr = mix( 0.5 + krC2 * 0.4, max( 0.5 + krC1 * 0.52 + ( krC3 - 0.51 ) * 3.6, 0.3 ) * ( 1.0 - 0.55 * smoothstep( krMh - 0.17, krMh + 0.02, krMb ) ), krMst );\n' +
+      'float krMg = krC2 - 1.0 + clamp( krMw * ' + n(D.skladi[2]) + ' + ( krM1 - 0.5 ) * 0.7 - 0.06, 0.0, 0.36 );\nkrMk = mix( smoothstep( -0.05, 0.05, krMg ), smoothstep( krMh + krMe, krMh - krMe, krMb ) * smoothstep( 0.0, krMe, krMb ) * smoothstep( 0.02, 0.12, krMh ), krMst );\n' +
+      'krMr = mix( max( 0.4 + krC2 * 0.3 + ( krC3 - 0.51 ) * 2.4, 0.28 ) * ( 0.62 + 0.38 * smoothstep( 0.0, 0.14, krMg ) ), max( 0.5 + krC1 * 0.52 + ( krC3 - 0.51 ) * 3.6, 0.3 ) * ( 1.0 - 0.55 * smoothstep( krMh - 0.17, krMh + 0.02, krMb ) ), krMst );\n' +
       'diffuseColor.rgb *= mix( vec3( 1.0 ), max( 1.0 + ( krMk - krMw ) * vec3( 0.305, 0.253, 0.374 ) * krMx / ( ( 0.387 + 0.253 * krMw ) * max( vColor.rgb, vec3( 0.05 ) ) ), vec3( 0.2 ) ), krMa ) * ( 1.0 - krMa * krMst * 0.3 * ( 1.0 - krMk ) * smoothstep( 0.72, 0.98, krMb ) * smoothstep( 0.05, 0.2, krMh ) );\n' +
       'krV = mix( krV, 1.0 - krMk, krMa ); }\n' : '';
     const G = P + 'float krV = smoothstep( 0.0, 0.1, ( vColor.g - max( vColor.r, vColor.b ) ) / max( vColor.g, 0.01 ) );\nvec3 krP = diffuseColor.rgb;\n' +
@@ -614,6 +614,25 @@
     if (!K || typeof Image === 'undefined') return;
     if (!krKanT) { const im = new Image(); krKanT = new THREE.Texture(im); krKanT.anisotropy = 4; im.onload = () => { krKanT.needsUpdate = true; }; im.src = K.img; }
     U.krKan = { value: krKanT }; U.krKo = { get value() { return krKanT.version ? 1 : 0; } }; U.krKb = { value: new THREE.Vector4(K.x0, K.z0, 1 / (K.x1 - K.x0), 1 / (K.z1 - K.z0)) };
+  }
+  function krPot(geo, m, E, L) {   // an unpaved lane's edge (round 18): not a ruled line, the gravel runs out in tongues 0.2-0.8 m deep and the grass comes in between; E: [first vertex, end, path, half width drawn]
+    const P = geo.attributes.position, A = new Float32Array(P.count * 2); for (let v = 0; v < P.count; v++) A[v * 2 + 1] = 99;
+    for (const [v0, v1, S, h] of E) for (let v = v0; v < v1; v++) { const x = P.getX(v), z = P.getZ(v); let d = 1e9, o = 0;
+      for (let k = 0; k + 1 < S.length; k++) { const [ax, az] = S[k], ux = S[k + 1][0] - ax, uz = S[k + 1][1] - az, l2 = ux * ux + uz * uz || 1, t = clamp(((x - ax) * ux + (z - az) * uz) / l2, 0, 1), q = Math.hypot(x - ax - ux * t, z - az - uz * t);
+        if (q < d) { d = q; o = ux * (z - az) - uz * (x - ax) < 0 ? -q : q; } }
+      A[v * 2] = o; A[v * 2 + 1] = h; }   // (signed, so it runs through 0 in the middle of a piece whose corners lie on both edges)
+    geo.setAttribute('krE', new THREE.BufferAttribute(A, 2));
+    krPotS(m, false, L);
+  }
+  function krPotS(m, trak, L) {   // (trak: a side road's strip, its edge grown over, nothing cut away: under it there is no ground)
+    m.onBeforeCompile = (sh) => { sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krLc = L;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 krE;\nvarying vec4 vKrE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrE = vec4( krE, position.xz );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform vec2 krLc;\nvarying vec4 vKrE;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        'if ( vKrE.y < 50.0 ) { float krA = texture2D( krDt, vKrE.zw * 0.07 ).b, krB = texture2D( krDt, vKrE.zw * 0.31 + 0.3 ).r, krO = vKrE.y - abs( vKrE.x ) - ' + (trak ? '0.75 * krA - 0.3 * ( krB - 0.5 )' : '0.9 * krA - 0.45 * ( krB - 0.5 )') + ';\n' +
+        (trak ? 'float krT = max( smoothstep( 0.1, -0.06, krO ), 0.8 * smoothstep( 0.6, 0.0, krO ) * smoothstep( 0.38, 0.62, krB ) );\n' :
+        'if ( krO < 0.0 ) discard;\nfloat krT = smoothstep( 0.75, 0.0, krO ) * smoothstep( 0.38, 0.62, krB );\n') +
+        'diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.8 + 0.3 * krA ), mix( vec3( 0.3, 0.33, 0.17 ), vec3( 0.36, 0.32, 0.21 ), max( krLc.x, 0.5 * krLc.y ) ) * ( 0.6 + 0.8 * krB ), krT ); }'); };
+    m.customProgramCacheKey = () => 'krPot' + (trak ? 1 : 0);
   }
   function krPlosTex() {   // the paved area round the memorial (def.plazas): cast concrete in bays of 4 m, each of a slightly different grey, the faint joints between them (strong ones drew the ground's folds) with
     // some moss, stains and a few hairline cracks; a tile of 16 m, the middle grey of old concrete (not bleached: from the road it read as one white sheet); made once and kept
@@ -1042,7 +1061,8 @@
           if (mB) { const g = mB.geometry, P0 = g.attributes.position, U0 = g.attributes.uv, N0 = g.attributes.normal, st = new Float32Array(P0.count); for (let k = 0; k < P0.count; k++) { U0.setXY(k, P0.getX(k) / 10, -P0.getZ(k) / 10); st[k] = sstep(0.78, 0.5, N0.getY(k)); } g.setAttribute('steep', new THREE.BufferAttribute(st, 1)); } }
       }
       if (SR) { const sM = aMat.clone(), mok = sM.color.multiplyScalar; sM.color.multiplyScalar = function (k) { if (krNiz()) return mok.call(this, 1 - (1 - k) * 0.35); const e = (1 - k) / 0.36; mok.call(this, 1); this.r *= 1 + 0.18 * e; this.g *= 1 + 0.15 * e; this.b *= 1 + 0.03 * e; return this; };   // (round 12: the film of water darkens the worn, dusty strips as much as the new asphalt, a black band across the grass at 1400 m: their own colour makes up for part of it in the rain; NIZKA has no film, there they only darken less)
-        for (const g of SR.asfalt(API.RB, krGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
+        krPotS(sM, true, KRU.krLc);
+        for (const g of SR.asfalt(API.RB, krGCol)) { const m = addM(g, sM); if (m) { m.userData.stranska = 1; const U = m.geometry.attributes.uv, E = new Float32Array(U.count * 2); for (let k = 0; k < U.count; k++) { E[k * 2] = U.getX(k) * 8 - 1.75; E[k * 2 + 1] = 1.75; } m.geometry.setAttribute('krE', new THREE.BufferAttribute(E, 2)); } } }   // (their strips: a clone of the asphalt's material)
       if (NP) {   /* the road past its end (P26, drawn only): the last sample's section narrows into a plain one within 26 m (LK.naprej.sh, br), the lines go on in phase, the colours are the road's own,
           mirrored about its end; the verge never under the ground as drawn, its edge on it and in its colour. The same materials and keys as the road: joined with it (krZdruzi) */
         const S = NP.S, NL = LK.naprej, sE = (N - 1) * T.ds, m0 = (q) => Math.max(0, N - 1 - Math.round(q / T.ds)), pN = (e, o, y) => [e.x + e.nx * o, e.y + y, e.z + e.nz * o];
@@ -1089,7 +1109,7 @@
        areas (def.plazas [x, z, ...]: a polygon, OpenStreetMap's highway=pedestrian area): cut along the terrain's own triangles (halved), so
        they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is: 5.4 m past
        their edge, not the cell's diagonal: the terraces beside the way to the memorial stay, no step reaches the strip: 1340 points measured) ---- */
-    const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => { let h = -1e9; for (const g of srB) for (let o = 0; o < g.P.length; o += 3) if (Math.hypot(g.P[o] - k[0], g.P[o + 2] - k[1]) < k[2] + 0.5) h = Math.max(h, g.P[o + 1]); return [k[0], k[1], k[2] - 1.8 + 5.4, h]; }) : [];   // (the fourth: the strip's height there)
+    const laneM = [], laneE = [], plazaX = [], keepT = SR ? SR.krogi.map(k => { let h = -1e9; for (const g of srB) for (let o = 0; o < g.P.length; o += 3) if (Math.hypot(g.P[o] - k[0], g.P[o + 2] - k[1]) < k[2] + 0.5) h = Math.max(h, g.P[o + 1]); return [k[0], k[1], k[2] - 1.8 + 5.4, h]; }) : [];   // (the fourth: the strip's height there)
     if (NP) for (const e of NP.S) keepT.push([e.x, e.z, e.w + 3.4 + VRC * 1.42]);
      let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
@@ -1127,14 +1147,14 @@
           lay([a, b, c], (x, z) => { const u = ((x - a[0]) * (c[1] - a[1]) - (z - a[1]) * (c[0] - a[0])) / D, v = ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])) / D; return a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v + 0.02; }); }
       };
       for (const Ln of def.lanes || []) {
-        const hw = Ln[0] / 2, c0 = Ln[1] === 2 ? grav : Ln[1] ? dirtC : con, P0 = []; for (let k = 2; k + 1 < Ln.length; k += 2) P0.push([Ln[k], Ln[k + 1]]); if (P0.length < 2) continue;
+        const hw = Ln[0] / 2, hd = hw + (Ln[1] ? 0.45 : 0), v0 = gL.P.length / 3, c0 = Ln[1] === 2 ? grav : Ln[1] ? dirtC : con, P0 = []; for (let k = 2; k + 1 < Ln.length; k += 2) P0.push([Ln[k], Ln[k + 1]]); if (P0.length < 2) continue;
         const S = []; for (let k = 0; k + 1 < P0.length; k++) { const [ax, az] = P0[k], [bx, bz] = P0[k + 1], d = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(d / 1.5)); for (let q = 0; q < m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
         S.push(P0[P0.length - 1]);
         for (let k = 0; k < S.length; k += 2) exclPush(S[k][0], S[k][1], hw + 0.7);
         for (const [x, z] of S) keepT.push([x, z, hw + VRC * 1.42]);   // (a terrace's step reaches a cell's diagonal past its vertex)
         let prev = null;
         for (let k = 0; k < S.length; k++) {
-          const [x, z] = S[k], a = S[Math.max(0, k - 1)], b = S[Math.min(S.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, px = -(b[1] - a[1]) / dl * hw, pz = (b[0] - a[0]) / dl * hw;
+          const [x, z] = S[k], a = S[Math.max(0, k - 1)], b = S[Math.min(S.length - 1, k + 1)], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, px = -(b[1] - a[1]) / dl * hd, pz = (b[0] - a[0]) / dl * hd;
           let A = edgeAt(x + px, z + pz), Bq = edgeAt(x - px, z - pz); const road = A[3] && Bq[3], far = Math.min(A[6], Bq[6]) > 70;
           if (road || far) { prev = null; continue; }
           { const n = vrNear(x, z), i = n.i; if (i >= 0) { const lat = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], si = lat > 0 ? 1 : 0;   // (across the parapets' line: a mouth)
@@ -1145,6 +1165,7 @@
           if (prev) { const [pA, pB, pc] = prev; if (Ln[1] === 2) armQ(pA, pB, Bq, A, pc, col); else gL.quadUp([pA[0], pA[1], pA[2]], [pB[0], pB[1], pB[2]], [Bq[0], Bq[1], Bq[2]], [A[0], A[1], A[2]], [pc, pc, col, col], [[pA[0] / 4, -pA[2] / 4], [pB[0] / 4, -pB[2] / 4], [Bq[0] / 4, -Bq[2] / 4], [A[0] / 4, -A[2] / 4]]); nLane++; }
           prev = cur;
         }
+        if (Ln[1] && gL.P.length / 3 > v0) laneE.push([v0, gL.P.length / 3, S, hd]);
       }
       for (const Pz of def.plazas || []) {
         const P0 = []; for (let k = 0; k + 1 < Pz.length; k += 2) P0.push(new THREE.Vector2(Pz[k], Pz[k + 1]));
@@ -1174,6 +1195,7 @@
       }
       if (!gL.empty) { const m = new THREE.Mesh(gL.geometry(), new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
         krNorMix(m.geometry, () => 0.85);   // (the side roads: no darker facets where they follow the ground's folds)
+        if (laneE.length) krPot(m.geometry, m.material, laneE, KRU.krLc);
         m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
       if (!gP.empty) { const m = new THREE.Mesh(gP.geometry(), new THREE.MeshLambertMaterial({ map: krPlosTex(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
         krNorMix(m.geometry, () => 0.85); m.material.userData.wet = true; m.name = 'ploscad';   // (the paved area: as the side roads; darker in the rain, as the road)
@@ -1446,10 +1468,13 @@
           const A = J[i - 1], B = J[e]; for (let k = i; k < e; k++) J[k] = mix2(A, B, (k - i + 1) / (e - i + 1)); }
         for (let i = 0; i < N;) { if (!J[i]) { i++; continue; } let j = i; while (j < N && J[j]) j++; const dolg = j - i >= 18;
           if (dolg) for (let k = 0; k < 4; k++) for (const q of [i + k, j - 1 - k]) J[q] = J[q].map(v => [v[0], v[1] - [0.5, 0.33, 0.18, 0.07][k]]);
-          if (dolg) for (let k = i; k + 1 < j; k++) { const g = scen.get(T.px[k], T.pz[k]), h = rpHash(k >> 1, 151 + si), lip = 0.4 + 0.1 * h, wet = 0.24 + 0.1 * rpHash(k, 153 + si), jt = k % 2 === 0;
-            const cs = [[0.4, 0.38, 0.33], [lip, lip * 0.985, lip * 0.94], [0.4, 0.39, 0.35], h < 0.4 ? [wet, wet * 1.08, wet * 0.72] : [wet * 1.35, wet * 1.22, wet], [0.44, 0.43, 0.39], [lip * 0.95, lip * 0.94, lip * 0.88], [0.4, 0.38, 0.33]];
-            for (let q = 0; q < 7; q++) { const A = J[k][q], B = J[k][q + 1], C = J[k + 1][q + 1], D = J[k + 1][q]; if (q === 6) continue;
-              const inn = Pt(k, side * (bar[k] + 1.1), -6); g.quadO(Pt(k, side * A[0], A[1]), Pt(k, side * B[0], B[1]), Pt(k + 1, side * C[0], C[1]), Pt(k + 1, side * D[0], D[1]), cs[q], q === 0 ? Pt(k, side * (A[0] + 0.5), A[1]) : inn); }
+          // (round 18: the colours are those of the two stations, blended along the piece: silt, moss and lip run on along the drain, no flat piece ends beside another)
+          const jn = (k, st, sd) => { const a = Math.floor(k / st), f = k / st - a; return lerp(rpHash(a, sd + si), rpHash(a + 1, sd + si), f * f * (3 - 2 * f)); },
+            jcs = (k) => { const h = jn(k, 5, 151), lip = 0.4 + 0.08 * h, wet = 0.25 + 0.07 * jn(k, 3, 153), mo = 0.55 * sstep(0.45, 0.8, jn(k, 8, 155)), bed = [lerp(wet * 1.3, wet * 1.02, mo), lerp(wet * 1.2, wet * 1.1, mo), lerp(wet * 1.0, wet * 0.74, mo)];
+              return [[0.4, 0.38, 0.33], [lip, lip * 0.985, lip * 0.94], [0.36, 0.35, 0.31], bed, [0.37, 0.36, 0.32], [lip * 0.95, lip * 0.94, lip * 0.88]]; };
+          if (dolg) for (let k = i, c0 = jcs(i), c1; k + 1 < j; k++, c0 = c1) { const g = scen.get(T.px[k], T.pz[k]), jt = k % 2 === 0; c1 = jcs(k + 1);
+            for (let q = 0; q < 6; q++) { const A = J[k][q], B = J[k][q + 1], C = J[k + 1][q + 1], D = J[k + 1][q];
+              const inn = Pt(k, side * (bar[k] + 1.1), -6); g.quadO(Pt(k, side * A[0], A[1]), Pt(k, side * B[0], B[1]), Pt(k + 1, side * C[0], C[1]), Pt(k + 1, side * D[0], D[1]), c0[q], q === 0 ? Pt(k, side * (A[0] + 0.5), A[1]) : inn, null, [c0[q], c0[q], c1[q], c1[q]]); }
             if (jt) for (const q of [1, 5]) { const A = J[k][q], B = J[k][q + 1], f = (o, y, t) => { const u = Pt(k, side * o, y + 0.012), v = Pt(k + 1, side * (o - J[k][1][0] + J[k + 1][1][0]), J[k + 1][q][1] + 0.012); return [lerp(u[0], v[0], t), lerp(u[1], v[1], t), lerp(u[2], v[2], t)]; };
               g.quadUp(f(A[0], A[1], 0), f(B[0], B[1], 0), f(B[0], B[1], 0.03), f(A[0], A[1], 0.03), [[0.27, 0.26, 0.24], [0.27, 0.26, 0.24], [0.27, 0.26, 0.24], [0.27, 0.26, 0.24]]); }
             jarT.push(T.px[k] + T.nx[k] * side * (bar[k] + 1.1), T.pz[k] + T.nz[k] * side * (bar[k] + 1.1)); nJar++;
@@ -1768,7 +1793,7 @@
         for (let k = 0; k < n; k++) { const a = (k + (h() - 0.5) * 0.45) / n * TAU, rib = k % 2 ? 0.7 + h() * 0.16 : 0.94 + h() * 0.2, e = 0.36 + h() * 0.34, y1 = yb + H * (0.5 + h() * 0.2), y2 = yb + H * (k % 2 ? 0.66 + h() * 0.2 : 0.8 + h() * 0.2);
           const P = (f, y, lx, lz) => { const u = Math.cos(a) * rx * f + lx, v = Math.sin(a) * rz * f + lz; return [cx + u * c - v * s, y, cz + u * s + v * c]; };
           K.push({ b: P(rib, yb, 0, 0), m: P(rib * (0.86 + h() * 0.14), y1, lx0 * 0.4, lz0 * 0.4), u: P(rib * e * 1.25, y2, lx0, lz0), t: (k % 2 ? 0.74 : 1) * (0.88 + h() * 0.2) }); }
-        const sh = (f, gr) => [col[0] * f * (1 - 0.18 * gr), col[1] * f * (1 - 0.02 * gr), col[2] * f * (1 - 0.34 * gr)], top = [cx + lx0 * c - lz0 * s, yb + H * (0.78 + h() * 0.18), cz + lx0 * s + lz0 * c];
+        const sh = (f, gr) => [col[0] * f * (1 - 0.13 * gr), col[1] * f * (1 - 0.05 * gr), col[2] * f * (1 - 0.22 * gr)], top = [cx + lx0 * c - lz0 * s, yb + H * (0.78 + h() * 0.18), cz + lx0 * s + lz0 * c];
         for (let k = 0; k < n; k++) { const p = K[k], q = K[(k + 1) % n], f = 0.88 + h() * 0.22, g1 = h();
           if (dal > 45) g.quadO(p.b, q.b, q.u, p.u, null, inn, null, [sh(0.72 * p.t, 0.7), sh(0.72 * q.t, 0.7), sh(1.08 * f * q.t, 0), sh(1.08 * f * p.t, 0)]);
           else { g.quadO(p.b, q.b, q.m, p.m, null, inn, null, [sh(0.56 * p.t, 1), sh(0.56 * q.t, 1), sh(f * q.t, 0.25 * g1), sh(f * p.t, 0.25 * g1)]);
