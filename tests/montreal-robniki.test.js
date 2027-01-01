@@ -38,6 +38,8 @@ const SIDES = [[-1, 0, 'left'], [1, 1, 'right']];
     if (n) check(`the kerb ${Math.round(a)}-${b} m on its side only`, false, `${n} samples off`); }
 }
 
+if (!T.kerbLR || !T.curbS) { console.log(`FAIL: ${bad} checks (the track has no table of kerbs: the rest is not checked)`); process.exit(1); }
+
 // felt = table, both physics
 for (const [side, h, name] of SIDES) {
   const cs = runs(i => (at(i, side, w + 0.75) === 1) !== !!T.kerbLR[h][i]), nv = runs(i => (atN(i, side, w + 0.75) === 1) !== !!T.kerbLR[h][i]);
