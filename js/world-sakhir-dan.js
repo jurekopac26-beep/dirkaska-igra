@@ -13,6 +13,7 @@
 
   World.ext.sakhirDan = function (o, opt) {
     const T = API.T, def = T.def, L = T.len, ds = T.ds, R = rng(9811), PI = Math.PI, { scen, exclPush, CR, excluded } = o;
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const V = (opt && opt.v) || 'B', more = V !== 'A', fans = V === 'C';   // (the options shown in #1625: A the marshals only, B as it is, C more)
     const st = { marshals: 0, canopies: 0, fire: 0, amb: 0, heli: 0, water: 0, cones: 0, fans: 0, at: [] };   // (at: where the vehicles and the helicopter stand, for the pictures)
     const WHITE = [0.96, 0.96, 0.95], RED = [0.84, 0.1, 0.1], ORANGE = [0.97, 0.47, 0.08], POLE = [0.62, 0.63, 0.66], GLASS = [0.2, 0.26, 0.33], PAD = [0.5, 0.5, 0.52];
@@ -32,12 +33,12 @@
 
     /* ---- the pieces ---- */
     const marshal = (x, z, fx, fz) => { if (nrNear(x, z).dd < 0.6) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col: ORANGE, staff: true, pose: 0 }, 1); if (ok) st.marshals++; return ok; };
-    const extinguisher = (x, z) => { const g = scen.get(x, z), y = nrGround(x, z); cyl(g, x, y - 0.02, z, 0.1, 0.56, 6, RED, lite(RED, 0.8)); box(g, x, y + 0.54, z, 0.05, 0.08, 0.05, 0, [0.15, 0.15, 0.16]); };
-    const canopy = (p) => {   // a white shade canopy, 3 m x 3 m, on four legs
+    const extinguisher = P11('gasilnik_kul', (x, z) => { const g = scen.get(x, z), y = nrGround(x, z); cyl(g, x, y - 0.02, z, 0.1, 0.56, 6, RED, lite(RED, 0.8)); box(g, x, y + 0.54, z, 0.05, 0.08, 0.05, 0, [0.15, 0.15, 0.16]); });   // P11
+    const canopy = P11('sotor', (p) => {   // a white shade canopy, 3 m x 3 m, on four legs   // P11
       const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.05;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.2, 0.06, p.rot, POLE, null, true);
       box(g, p.x, y + 2.15, p.z, 3.06, 0.26, 3.06, p.rot, WHITE, null, true); cone(g, p.x, y + 2.41, p.z, 2.16, 0.7, 4, WHITE, lite(WHITE, 1.02), p.rot + PI / 4); st.canopies++;
-    };
+    });   // P11
     const firePickup = (p, rot) => {   // fire and rescue: a red pick-up, white band, light bar, the extinguishers on its bed
       const g = scen.get(p.x, p.z), y = p.y + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, RED, 5);
       box(g, p.x, y + 0.74, p.z, 4.92, 0.12, 1.93, rot, WHITE, null, true); box(g, p.x + c * 0.5, y + 1.66, p.z + s * 0.5, 0.22, 0.12, 1.2, rot, [0.9, 0.9, 0.92], [0.95, 0.25, 0.15], true);
@@ -56,14 +57,14 @@
       const g = scen.get(p.x, p.z), y = p.y + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
       box(g, p.x, y + 0.95, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 2.0, p.z, 0.24, 0.12, 1.2, rot, [0.92, 0.92, 0.94], [0.2, 0.4, 1.0], true); st.amb++; st.at.push(['amb', Math.round(p.x), Math.round(p.z)]);
     };
-    const water = (p, k) => { const g = scen.get(p.x, p.z), cc = k % 2 ? WHITE : RED; box(g, p.x, p.y - 0.04, p.z, 1.96, 0.55, 0.5, p.rot, cc, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, cc, lite(cc, 1.05), true); st.water++; };
-    const tcone = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cones++; };
+    const water = P11('voda', (p, k) => { const g = scen.get(p.x, p.z), cc = k % 2 ? WHITE : RED; box(g, p.x, p.y - 0.04, p.z, 1.96, 0.55, 0.5, p.rot, cc, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, cc, lite(cc, 1.05), true); st.water++; });   // P11
+    const tcone = P11('stozec_kul', (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); st.cones++; });   // P11
     const pad = (x, y, z, rot, b) => {   // a helipad: a round of concrete with a white rim and an H (y: its top's ground, b: how far down its side goes)
       const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (d, w) => [x + c * d - s * (w || 0), z + s * d + c * (w || 0)];
       cyl(g, x, y - b, z, 9.1, b + 0.06, 20, [0.95, 0.95, 0.94], WHITE); cyl(g, x, y - b, z, 8.5, b + 0.09, 20, PAD, PAD);
       for (const [a, b, l, w] of [[0, -2.2, 0.9, 6], [0, 2.2, 0.9, 6], [0, 0, 3.5, 0.9]]) { const [px, pz] = at(a, b); box(g, px, y + 0.06, pz, w, 0.04, l, rot, WHITE, null, true); }   // the pad's H
     };
-    const helicopter = (x, y, z, rot) => {   // the medical helicopter (its pad: pad): white, a red band, dark glass, skids, the rotor at rest
+    const helicopter = P11('trdno', (x, y, z, rot) => {   // the medical helicopter (its pad: pad): white, a red band, dark glass, skids, the rotor at rest   // P11
       const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (d, w) => [x + c * d - s * (w || 0), z + s * d + c * (w || 0)];
       for (const w of [-1.1, 1.1]) { const [px, pz] = at(0.4, w); box(g, px, y + 0.09, pz, 3.6, 0.1, 0.12, rot, [0.3, 0.31, 0.34], null, true); }
       { const [px, pz] = at(0.5); box(g, px, y + 0.5, pz, 4.2, 1.7, 2.0, rot, WHITE, WHITE, true); box(g, px, y + 1.05, pz, 4.22, 0.35, 2.02, rot, RED, null, true);
@@ -72,7 +73,7 @@
       { const [px, pz] = at(0.3); cyl(g, px, y + 2.2, pz, 0.12, 0.35, 6, [0.3, 0.31, 0.34], [0.3, 0.31, 0.34]);
         for (const a of [0.4, 0.4 + PI / 2]) box(g, px, y + 2.55, pz, 10.5, 0.05, 0.28, rot + a, [0.3, 0.31, 0.34], null, true); }
       st.heli++; st.at.push(['heli', Math.round(x), Math.round(z)]);
-    };
+    });   // P11
 
     /* ---- the marshal posts (the builder's: every 360 m, js/world-rbring.js): the crew, the extinguishers, the shade canopy ---- */
     const roomSide = (s) => { let l = 0, r = 0; for (let d = -30; d <= 30; d += 6) { const i = T.idx(s + d); l += T.bl[i]; r += T.br[i]; } return r > l ? 1 : -1; };

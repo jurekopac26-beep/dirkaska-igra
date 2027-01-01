@@ -145,7 +145,7 @@ var TRKI_PREDMETI = (function () {
       gume_v: { kul: 1, m: 80, rh: 0.36, rb: 1.1, h0: 0.36, e: 0.35, mu: 0.75, lift: 0.15, I: 40, dmg: 0.4, vmax: 8, legs: [[-0.66, 0], [0, 0], [0.66, 0]], reach: 1.0, pts: boxPts(1.0, 0.36, 0.33) },   // a short wall of old tyres, bound (three columns of three: 9 x ~9 kg)
       vreca_kul: { kul: 1, m: 25, rh: 0.3, rb: 0.45, h0: 0.16, e: 0.02, mu: 0.95, lift: 0.1, I: 2, vmax: 6, pts: boxPts(0.36, 0.16, 0.21) },
       sotor_kul: { kul: 1, m: 45, rh: 0.3, rb: 2.4, h0: 1.2, e: 0.1, mu: 0.8, lift: 0.25, I: 100, dmg: 0.3, vmax: 8, legs: [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4], [0, 0], [-0.7, 0], [0.7, 0]], reach: 2.2, pts: boxPts(1.5, 1.2, 1.5) },
-      sotor_v: { kul: 1, m: 120, rh: 0.4, rb: 3.6, h0: 1.25, e: 0.08, mu: 0.8, lift: 0.12, I: 620, dmg: 0.6, vmax: 6, legs: [[-2.6, -1.3], [0, -1.3], [2.6, -1.3], [-2.6, 1.3], [0, 1.3], [2.6, 1.3], [-1.3, 0], [1.3, 0]], reach: 3.3, pts: boxPts(2.9, 1.25, 1.5) },
+      sotor_v: { kul: 1, m: 120, rh: 0.4, rb: 3.6, h0: 1.25, e: 0.08, mu: 0.8, lift: 0.12, I: 620, dmg: 0.6, vmax: 6, legs: [[-2.6, -1.3], [0, -1.3], [2.6, -1.3], [-2.6, 1.3], [0, 1.3], [2.6, 1.3], [-2.6, 0], [-1.3, 0], [1.3, 0], [2.6, 0]], reach: 3.3, pts: boxPts(2.9, 1.25, 1.5) },
       wc_kul: { kul: 1, m: 90, rh: 0.6, rb: 1.3, h0: 1.15, e: 0.1, mu: 0.75, lift: 0.1, I: 60, dmg: 1.0, vmax: 6, pts: boxPts(0.57, 1.15, 0.57) },
       gasilnik_kul: { kul: 1, m: 9, rh: 0.12, rb: 0.32, h0: 0.28, e: 0.25, mu: 0.6, lift: 0.5, I: 0.35, dmg: 0.2, pts: cylPts(0.09, -0.28, 0.28, 6) },
       miza_zl: { kul: 1, m: 12, rh: 0.4, rb: 0.95, h0: 0.37, e: 0.15, mu: 0.7, lift: 0.4, I: 4.3, dmg: 0.1, legs: [[-0.5, 0], [0, 0], [0.5, 0]], reach: 0.95, pts: boxPts(0.8, 0.37, 0.38) },

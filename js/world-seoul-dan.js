@@ -42,6 +42,7 @@
     const lowY = (p, r) => Math.min(p.y, nrGround(p.x + r, p.z), nrGround(p.x - r, p.z), nrGround(p.x, p.z + r), nrGround(p.x, p.z - r));
     const spot = (sa, sb, side, exs, r, dd, maxRough) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, maxRough)) return claim(p, r); } return null; };
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     // two faces of one flat quad (n: roughly its normal, x and z)
     const dq = (g, a, b, c, d, col, n) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
@@ -50,17 +51,17 @@
     const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 0.8) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose: pose == null ? 0 : pose }, 1); if (ok) st.staff++; return ok; };
     const fan = (x, z, fx, fz) => { if (nrNear(x, z).dd < 1.6) return false; const ok = crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col: CR.shirts[Math.floor(R() * CR.shirts.length)] }, 1); if (ok) st.fans++; return ok; };
     // a water-filled barrier, ~1.2 m x 0.8 m x 0.45 m, red or white (the colours Korean road works and closures use), its lid a shade lighter
-    const water = (g, x, z, rot, k) => { const c = k % 2 ? WHITE : RED, y = nrGround(x, z) - 0.04;
-      box(g, x, y, z, 1.2, 0.5, 0.45, rot, c, lite(c, 1.06), true); box(g, x, y + 0.5, z, 1.0, 0.3, 0.3, rot, c, lite(c, 1.08), true); st.barriers++; };
+    const water = P11('voda', (g, x, z, rot, k) => { const c = k % 2 ? WHITE : RED, y = nrGround(x, z) - 0.04;   // P11
+      box(g, x, y, z, 1.2, 0.5, 0.45, rot, c, lite(c, 1.06), true); box(g, x, y + 0.5, z, 1.0, 0.3, 0.3, rot, c, lite(c, 1.08), true); st.barriers++; });   // P11
     // a traffic cone, 0.7 m, orange with two white bands, on its square foot
-    const tcone = (g, x, z) => { const y = nrGround(x, z); box(g, x, y, z, 0.38, 0.04, 0.38, 0, ORANGE, null, true);
-      cone(g, x, y + 0.03, z, 0.16, 0.7, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.36, z, 0.095, 0.08, 6, WHITE, WHITE, 0.078); cyl(g, x, y + 0.22, z, 0.122, 0.07, 6, WHITE, WHITE, 0.106); st.cones++; };
+    const tcone = P11('stozec_kul', (g, x, z) => { const y = nrGround(x, z); box(g, x, y, z, 0.38, 0.04, 0.38, 0, ORANGE, null, true);   // P11
+      cone(g, x, y + 0.03, z, 0.16, 0.7, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.36, z, 0.095, 0.08, 6, WHITE, WHITE, 0.078); cyl(g, x, y + 0.22, z, 0.122, 0.07, 6, WHITE, WHITE, 0.106); st.cones++; });   // P11
     // yellow tape between two cones (both faces), at 0.62 m
-    const tape = (g, a, b, n) => { const ya = nrGround(a[0], a[1]) + 0.6, yb = nrGround(b[0], b[1]) + 0.6;
-      dq(g, [a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], yb + 0.07, b[1]], [a[0], ya + 0.07, a[1]], YEL, n); };
+    const tape = P11('trak', (g, a, b, n) => { const ya = nrGround(a[0], a[1]) + 0.6, yb = nrGround(b[0], b[1]) + 0.6;   // P11
+      dq(g, [a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], yb + 0.07, b[1]], [a[0], ya + 0.07, a[1]], YEL, n); });   // P11
     // the white peaked event tent: 5 m x 5 m, its four corner posts 2.3 m, its pyramid roof rising 1.6 m, open on the side to the road, the
     // other three with walls of the same cloth
-    const tent = (p) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 2.6) - 0.03, top = p.y + 2.3, h = 2.5;
+    const tent = P11('sotor', (p) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 2.6) - 0.03, top = p.y + 2.3, h = 2.5;   // P11
       const C = (u, v, yy) => [p.x + u * c - v * s, yy, p.z + u * s + v * c];   // (u along the road, v out from it: -v toward the road)
       for (const [u, v] of [[-h, -h], [h, -h], [h, h], [-h, h]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.08, top - y, 0.08, p.rot, POLE, null, true);
       const a = C(-h, -h, top), b = C(h, -h, top), cc = C(h, h, top), d = C(-h, h, top), apex = C(0, 0, top + 1.6), mid = [p.x, top - 0.5, p.z];
@@ -68,18 +69,18 @@
       const wall = (e, f, col) => dq(g, [e[0], y + 0.05, e[2]], [f[0], y + 0.05, f[2]], [f[0], top, f[2]], [e[0], top, e[2]], col, [(e[2] - f[2]) * 0.2, (f[0] - e[0]) * 0.2]);
       wall(b, cc, TENTE); wall(cc, d, TENT); wall(d, a, TENTE);
       for (const [u, v] of [[-1.2, 0.6], [1.2, 0.6]]) { const q = C(u, v, 0); box(g, q[0], p.y, q[2], 1.8, 0.74, 0.6, p.rot, WHITE, null, true); }   // two folding tables inside
-      st.tents++; };
+      st.tents++; });   // P11
     // a pop-up canopy, 3 m x 3 m in one colour on four legs
-    const canopy = (p, col) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+    const canopy = P11('sotor', (p, col) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
-      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, col, lite(col, 1.12), p.rot + PI / 4); st.canopies++; };
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, col, lite(col, 1.12), p.rot + PI / 4); st.canopies++; });   // P11
     // portable toilets in a row, 1.15 m square, 2.3 m, a lighter roof
-    const loos = (p, n) => { const g = G(p.x, p.z), y = lowY(p, 1.2) - 0.03;
-      for (let k = 0; k < n; k++) { const u = (k - (n - 1) / 2) * 1.25; box(g, p.x + p.tx * u, y, p.z + p.tz * u, 1.15, 2.3 + p.y - y, 1.15, p.rot, LOO, [0.86, 0.87, 0.86], true); st.loos++; } };
+    const loos = P11('sotor', (p, n) => { const g = G(p.x, p.z), y = lowY(p, 1.2) - 0.03;   // P11
+      for (let k = 0; k < n; k++) { const u = (k - (n - 1) / 2) * 1.25; box(g, p.x + p.tx * u, y, p.z + p.tz * u, 1.15, 2.3 + p.y - y, 1.15, p.rot, LOO, [0.86, 0.87, 0.86], true); st.loos++; } });   // P11
     // a feather flag, ~3.8 m, one colour, the cloth facing the road
-    const feather = (p, col) => { const g = G(p.x, p.z), y = p.y - 0.05, n = [p.ox, p.oz], P = (d, h) => [p.x + p.tx * d, y + h, p.z + p.tz * d];
+    const feather = P11('zastava_kul', (p, col) => { const g = G(p.x, p.z), y = p.y - 0.05, n = [p.ox, p.oz], P = (d, h) => [p.x + p.tx * d, y + h, p.z + p.tz * d];   // P11
       box(g, p.x, y, p.z, 0.045, 3.9, 0.045, p.rot, POLE, null, true);
-      dq(g, P(0.03, 0.9), P(0.5, 1.0), P(0.7, 3.0), P(0.03, 3.0), col, n); dq(g, P(0.03, 3.0), P(0.7, 3.0), P(0.48, 3.7), P(0.03, 3.88), col, n); st.flags++; };
+      dq(g, P(0.03, 0.9), P(0.5, 1.0), P(0.7, 3.0), P(0.03, 3.0), col, n); dq(g, P(0.03, 3.0), P(0.7, 3.0), P(0.48, 3.7), P(0.03, 3.88), col, n); st.flags++; });   // P11
     // the ambulance: a white van with a red band round it and a light bar (no words, no emblem)
     const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4);
       for (const sd of [-1, 1]) { const ox = -p.tz * sd * 0.955, oz = p.tx * sd * 0.955; box(g, p.x + ox, y + 0.78, p.z + oz, 4.2, 0.16, 0.02, p.rot, AMB, null, true); }

@@ -14,6 +14,7 @@
 
   World.ext.silkeborgDan = function ({ scen, exclPush, excluded, CR }) {
     const { box, cyl, cone, parkedCar, crowdPut, nrGround, nrSlope, rng } = API, T = API.T, def = T.def, L = T.len, R = rng(7321);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     let V = 'B'; try { const q = new URLSearchParams(location.search).get('skdan'); if (/^[ABC]$/.test(q || '')) V = q; } catch (e) { /* no address: B */ }
     const st = { var: V, points: 0, marshals: 0, canopies: 0, rescue: 0, fans: 0, at: [] };   // (at: where each canopy and the car stand, metres along the track, for the pictures)
     const ORANGE = [0.98, 0.45, 0.08], RED = [0.78, 0.08, 0.07], DARK = [0.16, 0.16, 0.18], WOOD = [0.6, 0.47, 0.3], STEEL = [0.62, 0.64, 0.66], WHITE = [0.94, 0.94, 0.93];
@@ -35,14 +36,14 @@
 
     /* ---- the pieces ---- */
     const man = (q, fx, fz, col, pose) => crowdPut(CR, q.x, q.y, q.z, fx, fz, { col, staff: true, pose }, 1);
-    const extinguisher = (q) => { const g = scen.get(q.x, q.z); cyl(g, q.x, q.y, q.z, 0.09, 0.52, 6, RED, RED, 0.09); cyl(g, q.x, q.y + 0.52, q.z, 0.04, 0.1, 5, DARK, DARK, 0.03); };
-    const tool = (q, rot, shovel) => { const g = scen.get(q.x, q.z); box(g, q.x, q.y, q.z, 0.035, 1.35, 0.035, rot, WOOD, null, true); box(g, q.x, q.y + (shovel ? 0 : 1.3), q.z, shovel ? 0.26 : 0.36, shovel ? 0.3 : 0.08, shovel ? 0.06 : 0.08, rot, shovel ? STEEL : DARK, null, true); };   // a shovel (blade at the foot) or a broom (stood head up)
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs, a gable roof
+    const extinguisher = P11('gasilnik_kul', (q) => { const g = scen.get(q.x, q.z); cyl(g, q.x, q.y, q.z, 0.09, 0.52, 6, RED, RED, 0.09); cyl(g, q.x, q.y + 0.52, q.z, 0.04, 0.1, 5, DARK, DARK, 0.03); });   // P11
+    const tool = P11('trak', (q, rot, shovel) => { const g = scen.get(q.x, q.z); box(g, q.x, q.y, q.z, 0.035, 1.35, 0.035, rot, WOOD, null, true); box(g, q.x, q.y + (shovel ? 0 : 1.3), q.z, shovel ? 0.26 : 0.36, shovel ? 0.3 : 0.08, shovel ? 0.06 : 0.08, rot, shovel ? STEEL : DARK, null, true); });   // a shovel (blade at the foot) or a broom (stood head up)   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs, a gable roof   // P11
       const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);
       let y = p.y; for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) y = Math.min(y, nrGround(p.x + u * c - v * s, p.z + u * s + v * c));
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y - 0.05, p.z + u * s + v * c, 0.05, 2.15 + p.y - y, 0.05, p.rot, STEEL, null, true);
       box(g, p.x, p.y + 2.05, p.z, 3.04, 0.22, 3.04, p.rot, col, null, true); cone(g, p.x, p.y + 2.27, p.z, 2.14, 0.7, 4, col, col, p.rot + Math.PI / 4);
-    };
+    });   // P11
     const trailer = (q, rot) => { const g = scen.get(q.x, q.z), c = Math.cos(rot), s = Math.sin(rot);   // an open car trailer: a grey deck on two wheels, its drawbar
       box(g, q.x, q.y + 0.45, q.z, 4.2, 0.14, 1.95, rot, STEEL, null, true); for (const sd of [-1, 1]) box(g, q.x - s * sd * 0.98, q.y, q.z + c * sd * 0.98, 0.62, 0.62, 0.2, rot, DARK, null, true);
       box(g, q.x + c * 2.6, q.y + 0.4, q.z + s * 2.6, 1.2, 0.08, 0.08, rot, STEEL, null, true); };

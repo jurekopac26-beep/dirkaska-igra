@@ -108,6 +108,24 @@ C.setTest({ cv: 6 });
     check(`${kind}: ${poc ? 'pri ' + Math.round(poc * 3.6) + ' km/h drži, ' : ''}pri 43 km/h popusti in avto gre naprej (ne pod 60 %)`, a.away < 0.02 && !a.b.trd.off && a.hit > 0 && a.mimo < 0 && b.b.trd.off && b.away > 0.3 && b.mimo > 2 && b.v < q.v && b.v > 0.6 * q.v, `počasi premik ${a.away.toFixed(3)} m, avto ${a.mimo.toFixed(1)} m pred njim (prosto ${p2.mimo.toFixed(1)}); hitro premik ${b.away.toFixed(1)} m, avto ${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
   } }
 
+// ---- predmeti dirkalnega dne (World.p11): lahki odletijo in avta skoraj ne upočasnijo, težji ga upočasnijo bolj, najtežja ga zavreta in udrejo
+{ const q = prazno[12], p5 = prazno[5], R = {}, slabo = [];
+  const lahki = ['stozec_kul', 'kol_kul', 'trak_kul', 'trak_d', 'stol_kul', 'gasilnik_kul', 'zastava_kul', 'miza_zl', 'bala_kul', 'sod_kul', 'soncnik_kul', 'vreca_kul', 'gume_kul', 'zapora_kul', 'zapora_d', 'sotor_kul'];
+  for (const kind of lahki.concat(['gume_v', 'wc_kul', 'sotor_v', 'zapora_voda', 'bala_v'])) R[kind] = vozi(12, { kind, y: Y });
+  for (const kind of lahki) { const a = R[kind]; if (!(a.away > 1 && a.mimo > 3 && !a.b.trd && a.v > 0.96 * q.v)) slabo.push(`${kind}: premik ${a.away.toFixed(1)} m, avto ${(a.v / q.v).toFixed(3)}`); }
+  check('lahki predmeti dirkalnega dne pri 43 km/h odletijo ali se prevrnejo, avto izgubi manj kot 4 % hitrosti', !slabo.length, slabo.join('; '));
+  const sr = ['gume_v', 'wc_kul', 'sotor_v'].filter(k => !(R[k].away > 1 && R[k].mimo > 3 && R[k].v > 0.9 * q.v && R[k].v < 0.98 * q.v && R[k].P.dmg > 0));
+  check('stena gum, prenosno stranišče in velik šotor: odrine jih, avto izgubi 2 do 10 % hitrosti in dobi udrtino', !sr.length, sr.map(k => `${k}: premik ${R[k].away.toFixed(1)} m, avto ${(R[k].v / q.v).toFixed(3)}, škoda ${R[k].P.dmg}`).join('; '));
+  const te = ['zapora_voda', 'bala_v'].filter(k => !(R[k].away > 0.3 && R[k].away < R.zapora_kul.away && R[k].mimo > 3 && R[k].v > 0.8 * q.v && R[k].v < 0.94 * q.v && R[k].P.dmg > R.zapora_kul.P.dmg));
+  check('vodna pregrada in velika bala pri 43 km/h: komaj se premakneta, avto izgubi 6 do 20 % hitrosti, udrtina večja kot od jeklene ograje', !te.length, te.map(k => `${k}: premik ${R[k].away.toFixed(1)} m, avto ${(R[k].v / q.v).toFixed(3)}, škoda ${R[k].P.dmg}`).join('; '));
+  const a = vozi(5, { kind: 'zapora_voda', y: Y }), b = vozi(5, { kind: 'stozec_kul', y: Y });
+  check('pri 18 km/h vodna pregrada avto močno zavre (več kot 25 %), stožec ne (manj kot 2 %)', a.v < 0.75 * p5.v && a.mimo > 0 && b.v > 0.98 * p5.v, `pregrada ${(a.v / p5.v).toFixed(3)}, stožec ${(b.v / p5.v).toFixed(3)}`);
+  const c = vozi(12, { kind: 'sotor_v', y: Y, lat: 0.6 }), d = vozi(12, { kind: 'sotor_v', y: Y, yaw: Math.PI / 2 });
+  check('velik šotor se odrine tudi ob zadetku mimo sredine in počez (avto ne gre skozenj, kot da ga ni)', c.away > 0.5 && d.away > 0.5 && c.v < 0.99 * q.v && d.v < 0.99 * q.v, `mimo sredine ${c.away.toFixed(1)} m (${(c.v / q.v).toFixed(3)}), počez ${d.away.toFixed(1)} m (${(d.v / q.v).toFixed(3)})`);
+  const m = S.TABELA.filter(r => /_kul$|^trak_d$|^zapora_d$|^zapora_voda$|^gume_v$|^bala_v$|^sotor_v$|^miza_zl$/.test(r.vrsta || '')).filter(r => { const K = vozi(3, { kind: r.vrsta, y: Y, prosto: false }).b.K; return K.m !== r.masa || !K.kul; });
+  check('narisane vrste: masa v jedru je masa iz tabele, vse so kulise (riše jih svet proge)', !m.length, m.map(r => r.id).join(', '));
+}
+
 // ---- stari predmeti: stožec in znak kot prej (nista trdna, ne razpadeta drugače)
 { const a = vozi(12, { kind: 'cone', y: Y, prosto: false }), b = vozi(12, { kind: 'sign', y: Y, prosto: false }), q = prazno[12];
   check('stožec in prometni znak odletita, avto ju komaj čuti', a.away > 1 && b.away > 0.5 && !a.b.trd && !b.b.trd && a.v > 0.97 * q.v && b.v > 0.9 * q.v, `stožec ${a.away.toFixed(1)} m, znak ${b.away.toFixed(1)} m`); }

@@ -49,12 +49,13 @@
     const spot = (da, db, side, exs, r, dd, maxRough) => { for (let d = da; d <= db; d += 3) for (const ex of exs) { const p = pt(d, side, ex); if (free(p, r, dd, maxRough)) return claim(p, r, true); } return null; };
     const outside = (d) => { const i = T.idx(sAt(d)); return T.k[i] > 0 ? -1 : 1; };   // the outside of the bend at d (as the builder's TV towers)
     const g0 = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const at = (p, rot, u, v) => { const c = Math.cos(rot), s = Math.sin(rot); return [p.x + c * u - s * v, p.z + s * u + c * v]; };
 
     /* ---- the pieces ---- */
     const man = (x, z, fx, fz, opt, yUp) => { if (beyond(x, z) < 0.6) return false; const ok = crowdPut(CR, x, nrGround(x, z) + (yUp || 0), z, fx, fz, opt, 1); return ok; };
     const marshal = (x, z, fx, fz, k) => { if (man(x, z, fx, fz, { col: k % 3 === 2 ? WHITE : ORANGE, staff: true, pose: 0 })) st.marshals++; };
-    const extinguisher = (x, z) => { const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y - 0.02, z, 0.09, 0.58, 6, RED, RED); box(g, x, y + 0.56, z, 0.08, 0.1, 0.08, 0, TYRE, null, true); };
+    const extinguisher = P11('gasilnik_kul', (x, z) => { const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y - 0.02, z, 0.09, 0.58, 6, RED, RED); box(g, x, y + 0.56, z, 0.08, 0.1, 0.08, 0, TYRE, null, true); });   // P11
     const wheels = (g, p, rot, y, xs, hw) => { for (const u of xs) for (const v of [-hw, hw]) { const [x, z] = at(p, rot, u, v); box(g, x, y, z, 0.9, 0.9, 0.3, rot, TYRE, null, true); } };
     const ambulance = (p, rot) => {   // a white van, a red band, the blue light bar
       const y = lowY(p, 1.2) + 0.02, g = g0(p); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
@@ -67,34 +68,34 @@
       { const [x, z] = at(p, rot, 2.7, 0); box(g, x, y + 2.8, z, 0.24, 0.13, 1.5, rot, [0.9, 0.9, 0.92], [0.25, 0.4, 1.0], true); }
       st.vehicles++;
     };
-    const canopy = (p, col, sz) => {   // a canopy in one colour on four legs, sz m square
+    const canopy = P11('sotor', (p, col, sz) => {   // a canopy in one colour on four legs, sz m square   // P11
       const g = g0(p), h = sz / 2 - 0.05, y = lowY(p, h) - 0.03;
       for (const [u, v] of [[-h, -h], [h, -h], [h, h], [-h, h]]) { const [x, z] = at(p, p.rot, u, v); box(g, x, y, z, 0.06, 2.2 + p.y - y, 0.06, p.rot, POLE, null, true); }
       box(g, p.x, p.y + 2.1, p.z, sz + 0.06, 0.28, sz + 0.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, sz * 0.72, sz * 0.27, 4, col, lite(col, 1.08), p.rot + PI / 4); st.canopies++;
-    };
-    const stall = (p) => {   // a food stall: a white booth, its counter and awning towards the road (plain, no lettering)
+    });   // P11
+    const stall = P11('trdno', (p) => {   // a food stall: a white booth, its counter and awning towards the road (plain, no lettering)   // P11
       const g = g0(p), r = p.rot, y = lowY(p, 2) - 0.05; box(g, p.x, y, p.z, 4.0, 2.7 + p.y - y, 2.4, r, WHITE, [0.86, 0.86, 0.84], true);
       box(g, p.x - p.ox * 1.3, p.y, p.z - p.oz * 1.3, 3.8, 1.05, 0.35, r, TRRED, null, true); box(g, p.x - p.ox * 1.6, p.y + 2.45, p.z - p.oz * 1.6, 4.3, 0.1, 1.3, r, TRRED, WHITE, true);
-    };
-    const toilet = (p, col) => { const g = g0(p), r = Math.atan2(-p.oz, -p.ox), y = lowY(p, 0.6) - 0.03; box(g, p.x, y, p.z, 1.15, 2.25 + p.y - y, 1.15, r, col, WHITE, true); st.toilets++; };
-    const steelFence = (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
+    });   // P11
+    const toilet = P11('wc_kul', (p, col) => { const g = g0(p), r = Math.atan2(-p.oz, -p.ox), y = lowY(p, 0.6) - 0.03; box(g, p.x, y, p.z, 1.15, 2.25 + p.y - y, 1.15, r, col, WHITE, true); st.toilets++; });   // P11
+    const steelFence = P11('zapora', (p) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = g0(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.035, 0.86, 0.035, p.rot, STEEL, null, true);
       st.fences++;
-    };
+    });   // P11
     const steelRow = (da, db, side, ex) => { for (let d = da; d <= db; d += 2.56) { const p = pt(d, side, ex); if (beyond(p.x, p.z) >= 0.8 && !excluded(p.x, p.z) && !naCesti(p.x, p.z, 1) && !taken(p.x, p.z, 0.4)) steelFence(p); } };
-    const feather = (p, col) => {   // a feather flag, ~4 m, one colour
+    const feather = P11('zastava_kul', (p, col) => {   // a feather flag, ~4 m, one colour   // P11
       const g = g0(p), y = p.y - 0.05, P = (u, h) => [p.x + p.tx * u, y + h, p.z + p.tz * u], n = [p.ox, p.oz];
       box(g, p.x, y, p.z, 0.045, 4.2, 0.045, p.rot, POLE, null, true);
       for (const sgn of [1, -1]) { const m = [p.x + p.tx * 0.4 - n[0] * sgn, y + 2.4, p.z + p.tz * 0.4 - n[1] * sgn], cc = sgn > 0 ? col : lite(col, 0.86);
         g.quadO(P(0.03, 0.95), P(0.5, 1.05), P(0.74, 3.2), P(0.03, 3.2), cc, m); g.quadO(P(0.03, 3.2), P(0.74, 3.2), P(0.5, 3.95), P(0.03, 4.18), cc, m); }
-    };
-    const chair = (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);   // a folding chair: the seat, the back
+    });   // P11
+    const chair = P11('stol_kul', (x, z, rot, col) => { const g = scen.get(x, z), y = nrGround(x, z), c = Math.cos(rot), s = Math.sin(rot);   // a folding chair: the seat, the back   // P11
       box(g, x, y + 0.36, z, 0.48, 0.06, 0.46, rot, col, null, true); box(g, x - c * 0.22, y + 0.36, z - s * 0.22, 0.05, 0.5, 0.46, rot, col, null, true);
-      box(g, x, y - 0.02, z, 0.44, 0.38, 0.04, rot, POLE, null, true); };
-    const shade = (x, z, col) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y - 0.05, z, 0.04, 2.0, 0.04, 0, POLE, null, true); cone(g, x, y + 1.78, z, 1.2, 0.36, 8, col, lite(col, 1.1), 0); };
+      box(g, x, y - 0.02, z, 0.44, 0.38, 0.04, rot, POLE, null, true); });   // P11
+    const shade = P11('soncnik_kul', (x, z, col) => { const g = scen.get(x, z), y = nrGround(x, z); box(g, x, y - 0.05, z, 0.04, 2.0, 0.04, 0, POLE, null, true); cone(g, x, y + 1.78, z, 1.2, 0.36, 8, col, lite(col, 1.1), 0); });   // P11
     const blanket = (x, z, rot, col) => box(scen.get(x, z), x, nrGround(x, z) - 0.02, z, 1.8, 0.05, 1.4, rot, col, null, true);
 
     /* ---- A: the service ---- */

@@ -852,7 +852,7 @@ const World = (function () {
       for (const s of S) for (const g of s.map.values()) { if (g.izlij) g.izlij(); len.set(g, g.P.length); }   // (izlij: a world that holds triangles back for a while, Koror's shore, lets them out first, so each lands with its own thing)
       P11D++; let r; try { r = fn.apply(this, arguments); } finally { P11D--; }
       for (const s of S) for (const g of s.map.values()) if (g.izlij) g.izlij();
-      const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.get(g) || 0; i < P.length; i++) kos.push(P[i]); }
+      const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.has(g) ? len.get(g) : g.p11n0 || 0; i < P.length; i++) kos.push(P[i]); }   // (p11n0: a buffer first met inside the call, its length then: Pikes' tiles)
       if (kos.length) p11Put(kind, kos, arguments);
       return r;
     };
