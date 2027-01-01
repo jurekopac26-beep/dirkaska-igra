@@ -737,7 +737,7 @@
     let p11c = null; const p11ob = (x, z, r) => { const n = vrNear(x, z); return n.i >= 0 && n.dd < 13 + (r || 0) ? n.i : -1; };
     const p11z = () => { if (p11c) for (const [g, n0] of p11c[1]) kos(p11c[0], g, n0); p11c = null; };
     const p11k = (kind, x, y, z, yaw, gs) => { p11z(); const i = p11ob(x, z); if (i < 0) return null; const it = kulisa(out, kind, x, y, z, yaw, i); p11c = [it, gs.map(g => [g, g.P.length / 3])]; return it; };
-    const p11t = (x, z, r) => { if (p11ob(x, z, r) >= 0) trdno(out, x, z, r); };
+    const p11t = (x, z, r, drevo) => { if (p11ob(x, z, r) >= 0) trdno(out, x, z, r, drevo); };
     const p11v = (x, z, L, W, a) => { if (W > L) { const t = L; L = W; W = t; a += Math.PI / 2; } const n = Math.ceil((L - W) / (0.6 * W)) + 1; for (let k = 0; k < n; k++) { const u = n > 1 ? (k / (n - 1) - 0.5) * (L - W) : 0; p11t(x + Math.cos(a) * u, z + Math.sin(a) * u, W / 2); } };
     predmetiTla(out, chGround);
     const arch = (s, rowK, postCol, beamCol) => {   // gantry over the road (as Los Caracoles')
@@ -912,7 +912,7 @@
       for (const [x0, z0] of OSM.voda || []) { const p = spot(x0, z0, 0.5); if (!p) continue; const [x, z, hd] = p, g = scen.get(x, z); box(g, x, chGround(x, z) - 0.2, z, 0.5, 1.15, 0.45, hd, conc, steel, true); }
       for (const [x, z] of osmAt.slice(p11n)) p11t(x, z, 0.3);   // P11: betonska pipa
       for (const [x0, z0] of OSM.drevo || []) { const p = spot(x0, z0, 0.6); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // the lone tree: low and broad in the wind
-        p11t(x, z, 0.2);   // P11: deblo 40 cm
+        p11t(x, z, 0.2, 1);   // P11: deblo 40 cm
         cyl(g, x, y - 0.3, z, 0.2, 2.9, 6, [0.36, 0.28, 0.2], null, 0.13); for (const [u, h, v, r] of [[0, 2.1, 0, 1.9], [0.9, 2.5, 0.5, 1.4], [-0.8, 2.4, -0.6, 1.3]]) { cone(g, x + u, y + h, z + v, r, 1.5, 7, [0.2, 0.3, 0.14], [0.32, 0.42, 0.2]); } }
       p11n = osmAt.length;   // P11
       for (const [x0, z0, L, W, a] of OSM.omare || []) { const p = spot(x0, z0, Math.max(L, W) / 2); if (!p) continue; const [x, z] = p; box(scen.get(x, z), x, chGround(x, z) - 0.4, z, L, 1.8, W, a, [0.5, 0.56, 0.5], [0.6, 0.64, 0.6], true); osmStats.omare++; }
@@ -1394,7 +1394,7 @@
           else if (kind === 2) pk[2].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
           else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.2 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) { const k = 0.88 + r4 * 0.2; pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, [k * (0.99 + r2 * 0.1), k, k * (0.93 + r3 * 0.07)]); }   // (lighter or darker, never bluer: red low and blue high at once made single crowns emerald green)
-          if (kind === 3) { if (r3 > 0.25) p11t(x, z, 0.28 * (0.6 + r3 * 1.6)); } else if (kind === 5 && (nn.i < 0 || nn.dd > 4)) p11t(x, z, 0.036 * (5 + r3 * 5));   // P11: skala nad 1 m in deblo pinije stojita
+          if (kind === 3) { if (r3 > 0.25) p11t(x, z, 0.28 * (0.6 + r3 * 1.6)); } else if (kind === 5 && (nn.i < 0 || nn.dd > 4)) p11t(x, z, 0.036 * (5 + r3 * 5), 1);   // P11: skala nad 1 m in deblo pinije stojita
           if (++nPlants >= maxT) break grid;
         }
       }

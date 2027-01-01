@@ -1,7 +1,7 @@
 // Predmeti ob progi (P11), preizkus čez vse nezamrznjene proge: svet proge se zgradi v Nodu (tests/lib/svet.js), nato avto s 50 km/h
-// zapelje v veliko drevo ali drugo trdno stvar (ustavi se, škoda), v majhno drevo (podre se, avto pelje naprej) in v lahek predmet
+// zapelje v veliko drevo in v drugo trdno stvar (hiša, skala, zid: ustavi se, škoda), v majhno drevo (podre se, avto pelje naprej) in v lahek predmet
 // (tabla, znak, količek, klop, miza: podre se, avto pelje naprej). Za vsako progo ena vrstica; »ni« pomeni, da take stvari v dosegu
-// avtov na tej progi ni. Izhod 1, če kje vožnja ne da pričakovanega izida.
+// avtov na tej progi ni (šteje samo, kar stoji pred ograjo ali robom, do koder avto sme; drugo število v stolpcu so vse take stvari ob progi). Izhod 1, če kje vožnja ne da pričakovanega izida.
 //   node tools/trki/predmeti-proge.js                 vse nezamrznjene proge
 //   node tools/trki/predmeti-proge.js pikes spa      samo naštete
 //   --nizka   najnižja raven grafike (manj rastja)   --podrobno   izpiše tudi poskuse
@@ -36,11 +36,11 @@ function vozi(T, list, floor, c, s) {
   return { v: Math.hypot(P.vx, P.vz), vmin, hit, near, dmg: typeof P.dmg === 'number' ? P.dmg : 0, b, zbit: !!b && (!b.sleep || b.dead || Math.hypot(b.x - x0, b.z - z0) > 0.3 || !!(b.trd && b.trd.off)) };
 }
 
-// razred stvari: do 6 najbližjih cesti; prva, pri kateri prosta vožnja (brez predmetov) pride do nje, odloča
+// razred stvari: do 14 najbližjih cesti; prva, pri kateri prosta vožnja (brez predmetov) pride do nje, odloča
 function razred(T, props, floor, kand, velik) {
   if (!kand.length) return { izid: 'ni', n: 0 };
   const poskusi = [];
-  for (const c of kand.slice(0, 6)) {
+  for (const c of kand.slice(0, 14)) {
     const prosto = vozi(T, [], floor, c, false); if (!(prosto.near < 2.2 && prosto.v > 0.6 * V0)) { poskusi.push('nedosegljivo ' + c.m + ' m'); continue; }   // (rob proge ali breg avto ustavi že prej)
     const list = props.filter(p => Math.hypot(p.x - c.x, p.z - c.z) < 45); list.tla = props.tla;
     const a = vozi(T, list, floor, c, true);
@@ -53,20 +53,21 @@ function razred(T, props, floor, kand, velik) {
 }
 
 let slabo = 0; const t00 = Date.now();
-console.log('proga | trdnih | majhnih dreves | lahkih | veliko drevo ali trdna stvar | majhno drevo | tabla, znak, klop');
+console.log('proga | velikih dreves (v dosegu avta/vseh) | drugih trdnih | majhnih dreves | lahkih | veliko drevo | hiša, skala, zid | majhno drevo | tabla, znak, klop');
 for (const id of ids) {
   const log = console.log, warn = console.warn; let W = null, err = null; console.log = () => {}; console.warn = (...a) => { if (a[0] === 'p11Svet') err = a[1]; };
   try { W = buildWorld(C, id, { density: 1, tier: nizka ? 0 : 2, pred: (ctx) => { vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/trki/predmeti.js'), 'utf8') + '\n;globalThis.TRKI_PREDMETI = TRKI_PREDMETI;', ctx); } }); } catch (e) { err = e; }
   console.log = log; console.warn = warn;
   if (err || !W) { slabo++; console.log(`${id} | NAPAKA gradnje: ${String(err && err.message).slice(0, 160)}`); continue; }
-  const T = W.T, props = W.out.props || [], floor = W.out.propFloor || null, q = {}, K = { trdno: [], drevesce: [], lahki: [] };
-  for (const p of props) { if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) continue; const k = p.kind === 'trdno' ? 'trdno' : /^drevesce/.test(p.kind) ? 'drevesce' : LAHKI.test(p.kind) ? 'lahki' : null; if (!k) continue;
-    T.query(p.x, p.z, -1, q); if (!(q.i >= 0)) continue; const m = q.s - T.startS; if (T.open && (m < 30 || m > T.finishS - T.startS - 30)) continue;
+  const T = W.T, props = W.out.props || [], floor = W.out.propFloor || null, q = {}, K = { drevo: [], trdno: [], drevesce: [], lahki: [] }, vseh = { drevo: 0, trdno: 0, drevesce: 0, lahki: 0 };
+  for (const p of props) { if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) continue; const k = p.kind === 'trdno' ? (p.drevo ? 'drevo' : 'trdno') : /^drevesce/.test(p.kind) ? 'drevesce' : LAHKI.test(p.kind) ? 'lahki' : null; if (!k) continue;
+    vseh[k]++; T.query(p.x, p.z, -1, q); if (!(q.i >= 0) || Math.abs(q.d) > (q.d > 0 ? T.br[q.i] : T.bl[q.i]) - 0.4) continue; const m = q.s - T.startS; if (T.open && (m < 30 || m > T.finishS - T.startS - 30)) continue;
     K[k].push({ kind: p.kind, x: p.x, z: p.z, r: p.r || 0, s: q.s, d: q.d, m: Math.round(m) }); }
+  // (kar stoji za ograjo ali robom proge, ni v izboru: tja avto ne pride)
   for (const k in K) K[k].sort((a, b) => Math.abs(a.d) - Math.abs(b.d));
-  const R = [razred(T, props, floor, K.trdno, true), razred(T, props, floor, K.drevesce, false), razred(T, props, floor, K.lahki, false)];
+  const R = [razred(T, props, floor, K.drevo, true), razred(T, props, floor, K.trdno, true), razred(T, props, floor, K.drevesce, false), razred(T, props, floor, K.lahki, false)];
   if (R.some(r => r.izid === 'NAPAKA')) slabo++;
-  console.log(`${id} | ${K.trdno.length} | ${K.drevesce.length} | ${K.lahki.length} | ${R.map(r => r.izid).join(' | ')}`);
+  console.log(`${id} | ${K.drevo.length}/${vseh.drevo} | ${K.trdno.length}/${vseh.trdno} | ${K.drevesce.length}/${vseh.drevesce} | ${K.lahki.length}/${vseh.lahki} | ${R.map(r => r.izid).join(' | ')}`);
   if (podrobno || R.some(r => r.izid === 'NAPAKA')) for (const r of R) if (r.poskusi) for (const p of r.poskusi) console.log('      ' + p);
 }
 console.log(`${ids.length} prog, ${slabo} z napako, ${((Date.now() - t00) / 1000).toFixed(0)} s`);

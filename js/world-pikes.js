@@ -877,7 +877,7 @@
     for (const [it, g, v0, v1] of PKKOS) { const nov = N.get(g), a = nov[v0 / 6], e = nov[Math.min(v1 / 6, nov.length - 1)], P = g.P; kos(it, g, a, e); }
     PKKOS = []; };
   const pkOb = (x, z) => { if (!PKOUT || typeof TRKI_PREDMETI === 'undefined') return -1; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.d < PK_DOSEG && !(PKCLR && PKCLR(x, z)) ? q.i : -1; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };
-  const pkDeblo = (x, z, r) => { if (pkOb(x, z) >= 0) trdno(PKOUT, x, z, r); };
+  const pkDeblo = (x, z, r) => { if (pkOb(x, z) >= 0) trdno(PKOUT, x, z, r, 1); };
   // a board, a banner or a sign within a car's reach falls when a car breaks its posts (P11): what fn draws into the chunks G, and its text meanwhile (PKTAB), is one piece
   let PKTAB = null;
   const pkTabla = (x, y, z, fx, fz, W, G, fn) => { const i = pkOb(x, z); if (i < 0) return fn();
@@ -885,7 +885,7 @@
     PKTAB = it; try { fn(); } finally { PKTAB = null; } G.forEach((g, q) => kos(it, g, n[q])); };
   function pkPine(g, x, y, z, h, col, R, far, sp) {
     const i = far ? -1 : pkOb(x, z), kind = i >= 0 ? TRKI_PREDMETI.drevesce(h, sp === 5 ? 0.05 * h : 0) : null;
-    if (!kind) { if (i >= 0) trdno(PKOUT, x, z, clamp(0.012 * h, 0.12, 0.45)); return pkPine0(g, x, y, z, h, col, R, far, sp); }
+    if (!kind) { if (i >= 0) trdno(PKOUT, x, z, clamp(0.012 * h, 0.12, 0.45), 1); return pkPine0(g, x, y, z, h, col, R, far, sp); }
     const it = kulisa(PKOUT, kind, x, y, z, 0, i), b = PL ? PL.a.get(x, z) : null, n0 = g.P.length / 3, n1 = b ? b.P.length / 3 : 0;
     pkPine0(g, x, y, z, h, col, R, far, sp); kos(it, g, n0); if (b && b.P.length / 3 > n1) PKKOS.push([it, b, n1, b.P.length / 3]);
   }

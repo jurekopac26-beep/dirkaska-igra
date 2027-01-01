@@ -30,7 +30,7 @@ const SC = {
   'chapman-znak': { proga: 'chapman', m: 162, vrsta: 'tabla_1', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
-  'hakone-drevo': { proga: 'hakone', m: 1027, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a big tree of the general forest: the car stops)
+  'hakone-drevo': { proga: 'hakone', m: 9522, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a big tree of the general forest: the car stops)
   'ngorongoro-drevesce': { proga: 'ngorongoro', m: 1077, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.6, 2.1, 3.0] },   // (a small tree of the world's own planting, one of an instanced lot)
   'killar-znak': { proga: 'killar', m: 466, vrsta: 'tabla_1', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },

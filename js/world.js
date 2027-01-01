@@ -806,7 +806,7 @@ const World = (function () {
   // Render take it from there: it is knocked over, bursts or stands fast by its kind. (x, y, z): its foot, y the ground under it; yaw: its
   // local +x, as box()'s rot; tint: its colour against the table's; podR: it stands on a slab that wide (its floor y within it).
   function predmet(out, kind, x, y, z, yaw, tint, podR) { out.props.push({ kind, x, y, z, yaw: yaw || 0, prosto: true, tint: tint || null, podR: podR || 0 }); }
-  function trdno(out, x, z, r) { out.props.push({ kind: 'trdno', x, z, r }); }   // (a thick trunk, a steel post in concrete: a car runs into it)
+  function trdno(out, x, z, r, drevo) { out.props.push(drevo ? { kind: 'trdno', x, z, r, drevo: 1 } : { kind: 'trdno', x, z, r }); }   // (a thick trunk, a steel post in concrete: a car runs into it)
   // a piece of the drawn scenery that a car can knock over (a small tree, a board on posts; kind: a 'kul' kind of the table): it stays drawn
   // as it is, in the mesh it was built into, and Render moves its vertices with it (kosPose). kulisa() where it stands (as predmet), then
   // kos(it, g, n0, n1) after each part of it drawn into a GB g, vertices n0 to n1 (to the end without n1): their places are kept, and the
@@ -889,7 +889,7 @@ const World = (function () {
     const sence = new Set(); for (const e of SHLO) sence.add(e[0]);
     const imajo = new Set(), PR = []; for (const p of props) { if (!p) continue; if (p.kos) for (let i = 0; i + 2 < p.kos.length; i += 3) imajo.add(Math.fround(p.kos[i]) + ',' + Math.fround(p.kos[i + 1]) + ',' + Math.fround(p.kos[i + 2])); if (Number.isFinite(p.x) && Number.isFinite(p.z)) PR.push(p); }
     const blizu = (x, z, r) => { for (const p of PR) { const dx = p.x - x, dz = p.z - z; if (dx * dx + dz * dz < r * r) return true; } return false; };
-    const nove = [], trd = (x, z, r, h) => { const G = doseg(x, z); if (!G || G.d - r < T.w + 0.5 || (ovire && h >= 2.5) || blizu(x, z, 1.2)) return; for (const n of nove) if (n.kind === 'trdno' && Math.hypot(n.x - x, n.z - z) < 0.6) { if (r > n.r) n.r = r; return; } nove.push({ kind: 'trdno', x, z, r }); };
+    const nove = [], trd = (x, z, r, h, drevo) => { const G = doseg(x, z); if (!G || G.d - r < T.w + 0.5 || (ovire && h >= 2.5) || blizu(x, z, 1.2)) return; for (const n of nove) if (n.kind === 'trdno' && Math.hypot(n.x - x, n.z - z) < 0.6) { if (r > n.r) n.r = r; return; } nove.push(drevo ? { kind: 'trdno', x, z, r, drevo: 1 } : { kind: 'trdno', x, z, r }); };
     // 1. the primitives of the merged meshes near the road
     const K = [], V = [], drevesa = [];
     o.root.updateMatrixWorld(true);
@@ -982,7 +982,7 @@ const World = (function () {
     for (const t of na.values()) { const h = t.y1 - t.y0; if (h < 2 || t.w > 1.6 * h) continue; const G = doseg(t.x, t.z); if (!G) continue; const Y = T.hy[G.i]; if (t.y0 > Y + 0.8 || t.y0 < Y - 3) continue;
       const r = t.c >= 3 ? t.S / t.c : t.deb >= 3 ? 0.45 : 0; if (!r && h >= 3.5) continue;   // (no trunk found, and tall: a big bush, a palm's skirt. It stays scenery)
       const kind = TRKI_PREDMETI.drevesce(h, 2 * r);
-      if (!kind) { if (h >= 3) trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h); continue; }
+      if (!kind) { if (h >= 3) trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h, 1); continue; }
       if (G.d < T.w + 0.1 || blizu(t.x, t.z, 1.2)) continue; const kos = []; kos.inst = [t.x, t.y, t.z]; nove.push({ kind, x: t.x, y: t.y0, z: t.z, yaw: 0, i: -1, prosto: true, kos }); }
     // 4. the big things that stand fast: a house, a wall, a rock. What stands on the ground on its whole footprint and is as high as a car's body
     // (1 m over the ground), by its outline at that height: round posts along its sides, a car cannot pass between two. Not: what is thinner than a
