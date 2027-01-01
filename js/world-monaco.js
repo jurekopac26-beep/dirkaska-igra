@@ -1030,7 +1030,7 @@
 
     /* ---- predor: polne stene z vencem in lučmi (ne zbledijo); strop, pobočje čez cev, portala in stavbe nad cevjo zbledijo, ko je avto v predoru
             (Render: dyn.tunnel); neviden pokrov pod pobočjem meče senco, da cesta v cevi ni osončena ---- */
-    const tunM = [];
+    let tema = null; const tunM = [];
     { const s0 = P.ts0, s1 = P.ts1, Lw = (k, o, yy) => [T.px[k] + T.nx[k] * o, yy, T.pz[k] + T.nz[k] * o], gc = [0.6, 0.62, 0.52], sc = [0.8, 0.76, 0.68];
       const wal = new GB(true), lit = new GB(), glo = new GB(true), shd = new GB(), dn = (q) => [q[0], q[1] - 0.5, q[2]];
       // stena predora: 60 × 6,4 m slike, luči pri vsakih 15 m, vse drugo med njimi (obloga v ploščah, dilatacije, kabelska polica, vrata zasilnega izhoda, omarice, prezračevalne rešetke; razpored in videz sta ocena, brez napisov)
@@ -1099,7 +1099,18 @@
       // senco pokrova meče ta plast (tudi, ko pokrov zbledi), zato je pokrov sam ne; v barvnem prehodu je nevidna, zato se tam ne riše
       const sh = add(shd, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), true, false); sh.onBeforeRender = () => sh.geometry.setDrawRange(0, 0); sh.onAfterRender = () => sh.geometry.setDrawRange(0, Infinity);
       // pobočje sega ~10 m čez ustje, kamera je za avtom: pokrov ostane zbledel do 26 m za ustjem (Render), odmev (Sfx: test z rezervo m) neha ob ustju
-      out.dyn.tunnel = { mat: tm.material, s0, s1, min: 0, mesh: tm, test: (c, m) => !!c.q && c.q.s > s0 - (m ?? 30) && c.q.s < s1 + (m ?? 26) }; }
+      out.dyn.tunnel = { mat: tm.material, s0, s1, min: 0, mesh: tm, test: (c, m) => !!c.q && c.q.s > s0 - (m ?? 30) && c.q.s < s1 + (m ?? 26) };
+      // v predoru je zunaj cevi tema: ploskev v višini vrha sten pokrije obalo, morje in pobočje, ki bi se sicer videli skozi zbledeli pokrov; ob ustjih se mehko
+      // konča. Leži tik pred kamero (globina), zato pokrije tudi vse višje, in se nikjer ne nariše dvakrat; vidna je toliko, kolikor je pokrov zbledel
+      { const P = [], A = [], I = [], X = [s0, s0 + 4, s0 + 8]; for (let s = s0 + 14; s < s1 - 14; s += 6) X.push(s); X.push(s1 - 12, s1 - 6, s1);
+        X.forEach((s, n) => { const k = T.idx(s), y = HYi(k) + 6.4, a = Math.min(1, (s - s0) / 8, (s1 - s) / 12);
+          for (const sg of [-1, 1]) for (const w of [1, 130]) { const q = Lw(k, sg * ((sg < 0 ? T.bl[k] : T.br[k]) + 0.6 + w), y); P.push(q[0], q[1], q[2]); A.push(1, 1, 1, a); }
+          if (n) for (const e of [0, 2]) { const u = n * 4 + e, v = u - 4; I.push(v, v + 1, u + 1, v, u + 1, u); } });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I);
+        const m = new THREE.MeshBasicMaterial({ color: 0x07090c, vertexColors: true, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false, depthFunc: THREE.LessDepth }), tm0 = new THREE.Mesh(g, m), prev = out.dyn.ext;
+        m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = -0.9999 * gl_Position.w;'); }; m.customProgramCacheKey = () => 'mc-tema';
+        tm0.name = 'tema'; tm0.renderOrder = 20; tm0.visible = false; tm0.matrixAutoUpdate = false; tema = tm0;
+        out.dyn.ext = (t, car, cam, race) => { if (prev) prev(t, car, cam, race); const a = 1 - tm.material.opacity; tm0.visible = a > 0.02; m.opacity = 0.9 * a; }; } }
     // nočna razsvetljava (Render: floodlights): sij na glavah teh svetilk namesto drogov igre; v predoru svetijo svetila na stenah
     out.floodMasts = tops; out.floodLook = { col: 0xffb469, glow: [1, 0.8, 0.52, 0.42], size: 4.2, w: 3.7, k: 0.85 };
 
@@ -1230,7 +1241,7 @@
 
     /* ---- mreže ---- */
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const grp = new THREE.Group(); root.add(grp);
+    const grp = new THREE.Group(); root.add(grp); if (tema) grp.add(tema);
     /* kosi: trikotniki enega materiala v malo kosih namesto v mreži enakih celic (enaka slika, precej manj klicev risanja). Kam rezati, odloči cena kosa = število mest na progi, s katerih je v sliki
        kamere za avtom (OKO: os na 24 m, ~110 m naprej), krat (KLIC + oglišča); rez ostane, samo če je cena obeh polovic manjša. at: { ime: [polje, velikost] } brez kazala */
     const OKO = [], KLIC = 7000; for (let k = 0, st = Math.max(1, Math.round(24 / T.ds)); k < T.N; k += st) { const j = (k + 2) % T.N, dx = T.px[j] - T.px[k], dz = T.pz[j] - T.pz[k], q = Math.hypot(dx, dz) || 1; OKO.push(T.px[k], T.pz[k], dx / q, dz / q); }
