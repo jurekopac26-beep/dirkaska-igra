@@ -1,5 +1,5 @@
 /* =========================================================================
-   RENDER — the crowd's shadows in one draw (SREDNJA, VISOKA; P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
+   RENDER — the crowd's shadows in one draw (P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
    Every rival throws his shadow from two meshes, his body (or the shape kept for its shadow, v.shadowOnly) and his parts (v.partsM): with
    22 cars 42 draw calls of the 300, for two to three thousand plain triangles each. Here, just for the shadow map's pass, the rivals' meshes
    are one: their points stand side by side in one buffer with the car's row beside each, the rows (the car's place as the shadow's camera
@@ -8,14 +8,15 @@
    lamp), a dented body's points are written over in their place. Only the triangles that count go over: of a body drawn from its
    outside only the shadow map shows those turned away from the sun (three.js, BackSide), of a closed part drawn from both sides the nearest
    to the sun are those turned to it (closed()); with them the ones close to edge on, and open parts whole. A car's list is made again when he
-   has turned by KEEP to the sun. The player's car is never in it; NIZKA draws its own simple shadows.
-   Render.ext.gneca: { senca(on, sm, views, sun, cam, seen) (js/render.js, round the shadow map's pass), hold (true: each on its own, as it was), n, cars,
+   has turned by KEEP to the sun. The player's car is never in it. NIZKA (few): of a big field only the nearest cars cast a shadow there
+   (js/render.js fxCut), so the meshes are one from the first on, not from MIN.
+   Render.ext.gneca: { senca(on, sm, views, sun, cam, seen, few) (js/render.js, round the shadow map's pass), hold (true: each on its own, as it was), n, cars,
    builds, fills, planes (js/render-tekmeci.js) }
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
-  const NC = 32, MIN = 6, KEEP = 0.15;   // (the cars in it at most: three vectors each, 128 in all on the weakest phone; fewer meshes than this: as they are; rad)
+  const NC = 32, MIN = 6, KEEP = 0.15;   // (the cars in it at most: three vectors each, 128 in all on the weakest phone; fewer meshes than this: as they are, but on NIZKA; rad)
   const FACE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];   // (which faces three.js draws into the shadow map by the material's side)
   const U = { value: new Float32Array(NC * 12) }, SHUT = new WeakMap(), rows = new Map(), B = new Map(), out = [], _mv = new THREE.Matrix4();
   const G = { hold: false, n: 0, cars: 0, builds: 0, fills: 0, senca, planes };
@@ -111,7 +112,7 @@
     s.c = c; s.x = x; s.y = y; s.z = z; G.fills++; return true;
   }
 
-  function senca(on, sm, views, sun, cam, seen) {
+  function senca(on, sm, views, sun, cam, seen, few) {
     if (!on) { for (const m of out) m.castShadow = true; out.length = 0; for (const b of B.values()) b.mesh.visible = false; return; }
     G.n = G.cars = 0;
     if (G.hold || views.length < 3 || !sun.castShadow || !sm.enabled || (!sm.autoUpdate && !sm.needsUpdate)) return;
@@ -123,7 +124,7 @@
         if (seen && !seen(m, fr)) { m.castShadow = false; out.push(m); return; }   // (its shadow falls where nobody looks)
         L.push(w, m); n++; });
     }
-    if (n < MIN) return;
+    if (n < (few ? 1 : MIN)) return;
     for (let pass = 0; pass < 2; pass++) {
       stale = false; for (const b of B.values()) b.now.length = 0;
       for (let i = 0; i < L.length && !stale; i += 2) { const v = L[i], m = L[i + 1], b = B.get(face(m)), s = b && b.slots.get(m);

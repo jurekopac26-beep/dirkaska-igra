@@ -4120,7 +4120,7 @@ const Render = (function () {
         const cc = castCut(on, cam), whole = tierNow === 1 && dbg.allCast;   // (SREDNJA: the plants whose shadow can be seen)
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
           for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || whole || (cc ? castSeen(of, fr) : boxesIn(of, fr))); }
-        if (EXT.gneca && tierNow) EXT.gneca.senca(on, sm, views, sun, cam, cc && castSeen); };   // (EXT.gneca: the rivals' shadows in one draw, js/render-gneca.js; the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
+        if (EXT.gneca) EXT.gneca.senca(on, sm, views, sun, cam, cc && castSeen, !tierNow); };   // (EXT.gneca: the rivals' shadows in one draw, js/render-gneca.js; the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
       sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
