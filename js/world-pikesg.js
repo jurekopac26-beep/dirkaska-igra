@@ -377,12 +377,13 @@
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag);
-      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( vec3( 1.12, 1.0, 0.84 ), vec3( 0.97, 0.61, 0.33 ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) )`);
+      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( vec3( 1.12, 1.0, 0.84 ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), pgHi ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`);
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
   // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
   // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun the light thrown back keeps its strength low down; higher up, on open granite, it is as warm as the granite it comes from and weaker: a shoulder turned from the sun no longer comes out paler and bluer than the road.
+  // The cuts high up (pgHi: bare, steep and above 140 to 300 m) stand in front of grey-brown hillsides and would look orange in that light and violet in the shade: theirs is paler in the sun and a little warmer in the shade.
   const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
   const SHADOW = `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
@@ -404,9 +405,9 @@
         if ( pgZ > 0.0 ) { vec2 pgO2 = pgX + ( pkL.z * pgCo - pkL.x * pgSi ) * 0.014; pgI = mix( PGRILB( pgO2.x ), PGRILB( pgO2.y ), pgH ); pkE += ( pgJ - PGRILD( pgI ) ) * 0.8 * pgR * pgZ; }
         #endif`}
       }`;
-  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0;
+  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0, pgHi = 0.0;
   { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB;
+    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB; pgHi = pgB * ( 1.0 - smoothstep( 0.84, 0.95, dot( normalize( vPkN ), viewMatrix[ 1 ].xyz ) ) ) * smoothstep( 140.0, 300.0, vPkY );
     diffuseColor.rgb = mix( diffuseColor.rgb, vColor / max( pgL, 0.05 ) * pgT, smoothstep( 0.05, 0.5, vGr.y ) * ( 1.0 - pkW ) );
     #ifdef USE_MAP
     float pgG = pgB * ( 1.0 - pkSc );
@@ -426,14 +427,14 @@
       #endif`}${RILLS(low)}
     }
     #endif
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.79 ), pgH2 ) * pgT, pgB );${low ? `
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), mix( vec3( 0.95, 0.86, 0.79 ), vec3( 0.95, 0.915, 0.885 ), pgHi ), pgH2 ) * pgT, pgB );${low ? `
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.985, 0.95 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
     const ground = GROUND(LOD.tier === 0);
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
-    const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
+    const gm = API.pkGMean, laid = [], node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
     // where snow lies on the grid, read before anything is repainted: the gravel right beside it is damp from the melt, darker and greyer (and the snow's edge stays where it was)
     const drift = new Map(), tiles = []; ctx.root.traverse(m => { const a = m.geometry && m.geometry.attributes; if (a && a.cover && a.steep) tiles.push(m); });
     for (const { geometry: { attributes: { position: p, color: c, steep: st } } } of tiles) for (let v = 0; v < p.count; v++) {
@@ -443,10 +444,10 @@
     const melt = (x, z) => { const i = Math.floor((x - G.x0) / 5 - 0.5), j = Math.floor((z - G.z0) / 5 - 0.5); let w = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) w = Math.max(w, drift.get((j + b) * 1e5 + i + a) || 0); return w; };
     tiles.forEach(m => {
       const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...ground, true);
-      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count * 2); let any = false;
+      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count * 2), m20 = Math.round((2 + Math.sqrt(24 + 20 * (g.index.count - p.count))) / 10), nb = m20 ? (m20 + 1) * (m20 + 1) : 0; let any = false, high = false;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
-        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v * 2] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]);
+        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v * 2] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]); else if (y > 322) high = true;
         const w = wa.at(x, z); let b = 0, st2 = 0, rk = 0;
         if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < BANK) { const ny = n.getY(v), sl = Math.sqrt(1 - ny * ny) / ny, si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
           b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, y, z, d, sl)); rk = on ? 0.8 * sstep(0.5, 0.95, sl) * (1 - sstep(BANK * 0.6, BANK, d)) : 0; st2 = stones(x, z, d, E.reach[si][i]); } }
@@ -457,16 +458,33 @@
         const q = grus(x, y, z), me = y > 322 && drift.size ? melt(x, z) : 0; if (me) DAMP.forEach((d, k) => { q[k] *= lerp(1, d, me); }); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
         cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b)); gr[v * 2] = Math.max(gr[v * 2], b); any = true;
       }
-      c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 2));
+      c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 2)); if (any && high) laid.push([g.attributes, nb]);
     });
+    const under = (x, z) => {
+      const u = (x - G.x0) / 5, w = (z - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
+      if (!A || !B || !C) return null; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f;
+      return (n, k) => { const at = (q) => q[0][n] ? q[0][n].array[q[1] * q[0][n].itemSize + k] : 0; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+    };
     // the verge's outer row (a point every 2 m) ends on that grid (every 5 m): it takes over the grid's own colour, cover and light at its place, or a straight line shows all along it
     for (const [a, v] of outer) {
-      const u = (a.position.getX(v) - G.x0) / 5, w = (a.position.getZ(v) - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
-      if (!A || !B || !C) continue; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f, mix = (n, k) => { const at = (q) => q[0][n] ? q[0][n].array[q[1] * q[0][n].itemSize + k] : 0; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+      const mix = under(a.position.getX(v), a.position.getZ(v)); if (!mix) continue;
       const q = [0, 1, 2].map(k => mix('color', k)); if (Math.min(...q) * gm > 0.5 || Math.min(a.color.getX(v), a.color.getY(v), a.color.getZ(v)) * gm > 0.62) continue;   // (snow stays as it is)
       const n = [0, 1, 2].map(k => mix('normal', k)), L = Math.hypot(...n) || 1;
       a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; if (a.aGr) a.aGr.setXY(v, mix('aGr', 0), mix('aGr', 1));
     }
+    // the old snow lying beside the road: its rim kept the colour the hillside had before, a pale line round every drift on the gravel. A drift is everything joined to something white; what of it is not white takes
+    // over the ground's colour, stones and light at its place, and the white melts out into that
+    const pk = (a, v) => key(a.position.getX(v), a.position.getZ(v)), up = new Map(), root = (k) => { while (up.get(k) !== k) { const n = up.get(up.get(k)); up.set(k, n); k = n; } return k; };
+    for (const [a, v0] of laid) for (let v = v0; v < a.position.count; v += 3) { if (a.steep.getX(v) > 1.5 || a.position.getY(v) < 322) continue; const q = [0, 1, 2].map(d => pk(a, v + d)); q.forEach(k => { if (!up.has(k)) up.set(k, k); }); up.set(root(q[1]), root(q[0])); up.set(root(q[2]), root(q[0])); }
+    const white = new Set(), th = (a, v) => { const r = a.color.getX(v) * gm, g = a.color.getY(v) * gm, b = a.color.getZ(v) * gm; return sstep(0.5, 0.78, Math.min(r, g, b)) * sstep(0.8, 0.9, b / r); };
+    const all = (f) => { for (const [a, v0] of laid) for (let v = v0; v < a.position.count; v++) { if (a.steep.getX(v) > 1.5 || a.position.getY(v) < 322) continue; const k = pk(a, v); if (up.has(k)) f(a, v, root(k)); } };
+    all((a, v, k) => { if (th(a, v) > 0.9) white.add(k); }); let nd = 0;
+    all((a, v, k) => {
+      if (!white.has(k)) return; const w = th(a, v); if (w > 0.98) return; const x = a.position.getX(v), z = a.position.getZ(v); if (E.at.has(key(x, z))) return; const mix = under(x, z); if (!mix) return;
+      const c = [a.color.getX(v), a.color.getY(v), a.color.getZ(v)].map((h, s) => lerp(mix('color', s), h, w)), n = [a.normal.getX(v), a.normal.getY(v), a.normal.getZ(v)].map((h, s) => lerp(mix('normal', s), h, w)), L = Math.hypot(...n) || 1;
+      a.color.setXYZ(v, ...c); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; a.cover.setXY(v, lerp(mix('cover', 0), a.cover.getX(v), w), lerp(mix('cover', 1), a.cover.getY(v), w)); if (a.aGr) a.aGr.setXY(v, mix('aGr', 0) * (1 - w), mix('aGr', 1) * (1 - w)); nd++;
+    });
+    ctx.out.pikesgZameti = [white.size, nd];
   };
 
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
