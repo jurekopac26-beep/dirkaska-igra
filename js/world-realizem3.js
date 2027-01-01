@@ -174,7 +174,7 @@
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
     '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
-    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g );',   // (the palest plants are silvery, not white; and none is a lawn's green)
+    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g ); pl = mix( vec3( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) ), pl, 0.8 );',   // (the palest plants are silvery, not white; none is a lawn's green; and a fifth greyer: in the sun the picture's green and the ground's together were more yellow than any fynbos)
     '  return mix( bare, pl, p );',
     '}',
     // the rock: warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
@@ -204,7 +204,7 @@
     '  if ( k3St < 0.97 ) { so = k3Soil( vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
     '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( vK3a.w, false ); k3St = smoothstep( 0.5, 0.68, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
     '  k3C = mix( so, ro, k3St ); }',
-    '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.66 ), vec3( 1.2, 1.02, 0.72 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
+    '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.78 ), vec3( 1.18, 1.02, 0.82 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
     'if ( k3Wet > 0.0 ) { if ( k3St > 0.03 ) k3S = k3Streak( k3P, k3D ); k3C *= 1.0 - k3Wet * mix( ' + k3f(K3_WET.slope) + ', mix( ' + k3f(K3_WET.granite) + ', ' + k3f(K3_WET.sand) + ', vK3a.w ) + ' + k3f(K3_WET.streak) + ' * k3S, k3St ); }',
     'diffuseColor.rgb *= k3C;'].join('\n');
   const rockFace = (out, K3W) => {
@@ -261,7 +261,7 @@
           .replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
             '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) );',
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); } }'].join('\n'));
+            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ); } }'].join('\n'));
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });
