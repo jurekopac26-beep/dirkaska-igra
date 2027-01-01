@@ -13,3 +13,8 @@ Združeno s krogom 17, kjer ima vsak tekmec svoje dele (prej: krog 17 brez te ve
 
 - `gudauri-900-krog17-prej.jpg`, `gudauri-900-krog17-potem.jpg`: Gudauri, 900 m (331 / 1657 → 180 / 853)
 - `monaco-800-nocdez-krog17-prej.jpg`, `monaco-800-nocdez-krog17-potem.jpg`: Monako, 800 m, noč in dež (334 / 991 → 231 / 872)
+
+Daljni tekmeci z lažjo karoserijo (točke, ki so na zaslonu bliže skupaj kot pol pike, narisane kot ena). Povečan izrez iste slike pri 1600 × 900 (prej: brez tega; potem: s tem):
+
+- `gudauri-920-daljni-krog17-prej.jpg`, `gudauri-920-daljni-krog17-potem.jpg`: Gudauri, 920 m, povečano dvakrat (171 / 896 → 171 / 878; odstopa 0,2 % pik)
+- `monaco-800-nocdez-daljni-krog17-prej.jpg`, `monaco-800-nocdez-daljni-krog17-potem.jpg`: Monako, 800 m, noč in dež, povečano štirikrat (231 / 865 → 231 / 844; odstopa 0,05 % pik)
