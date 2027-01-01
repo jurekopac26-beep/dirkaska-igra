@@ -792,9 +792,11 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 krE;\nvarying vec4 vKrE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrE = vec4( krE, position.xz );');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform vec2 krLc;\nvarying vec4 vKrE;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
         'if ( vKrE.y < 50.0 ) { float krA = texture2D( krDt, vKrE.zw * 0.07 ).b, krB = texture2D( krDt, vKrE.zw * 0.31 + 0.3 ).r, krO = vKrE.y - abs( vKrE.x ) - ' + (trak ? '0.75 * krA - 0.3 * ( krB - 0.5 )' : '0.9 * krA - 0.45 * ( krB - 0.5 )') + ';\n' +
-        (trak ? 'float krT = max( smoothstep( 0.1, -0.06, krO ), 0.8 * smoothstep( 0.6, 0.0, krO ) * smoothstep( 0.38, 0.62, krB ) );\n' :
-        'if ( krO < 0.0 ) discard;\nfloat krT = smoothstep( 0.75, 0.0, krO ) * smoothstep( 0.38, 0.62, krB );\n') +
-        'diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.8 + 0.3 * krA ), mix( vec3( 0.245, 0.275, 0.155 ), vec3( 0.33, 0.295, 0.2 ), max( krLc.x, 0.5 * krLc.y ) ) * ( 0.6 + 0.8 * krB ), krT ); }'); };
+        (trak ? 'float krT = max( 1.0 - smoothstep( -0.06, 0.1, krO ), 0.8 * ( 1.0 - smoothstep( 0.0, 0.6, krO ) ) * smoothstep( 0.38, 0.62, krB ) );\n' :
+        'if ( krO < 0.0 ) discard;\nfloat krT = ( 1.0 - smoothstep( 0.0, 0.75, krO ) ) * smoothstep( 0.38, 0.62, krB );\n') +
+        'diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.8 + 0.3 * krA ), mix( vec3( 0.245, 0.275, 0.155 ), vec3( 0.33, 0.295, 0.2 ), max( krLc.x, 0.5 * krLc.y ) ) * ( 0.6 + 0.8 * krB ), krT );\n' +
+        'if ( krLc.x > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.9, 0.96 ) * ( 0.92 + 0.16 * krB ), krLc.x * ( ' +   // (winter: snow on the edges and between the wheel tracks; the tracks are trodden out of it in places)
+        (trak ? '1.0 - ( 1.0 - smoothstep( 0.16, 0.5, abs( abs( vKrE.x ) - 0.8 ) + 0.4 * ( krA - 0.45 ) ) ) * ( 0.95 - 0.6 * krB )' : 'max( krT, 0.85 * smoothstep( 0.38, 0.62, 0.6 * krA + 0.4 * krB ) )') + ' ) ); }'); };
     m.customProgramCacheKey = () => 'krPot' + (trak ? 1 : 0);
   }
   function krPlosTex() {   // the paved area round the memorial (def.plazas): cast concrete in bays of 4 m, each of a slightly different grey, the faint joints between them (strong ones drew the ground's folds) with
