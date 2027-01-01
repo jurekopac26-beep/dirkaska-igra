@@ -19,3 +19,4 @@ Te pare je avto vozil s sproščenim robom proge (`--prosto`), kot bo veljalo z 
 - Hakone, drevo iz splošnega gozda 10 m od sredine ceste pri 9522 m: `hakone-velikodrevo-prej-4.png` (avto pelje skozi drevo naprej, 53 km/h) → `hakone-velikodrevo-potem-4.png` (avto stoji ob deblu, 0 km/h, škoda na avtu).
 - Ngorongoro, veliko drevo iz splošnega rastja 12 m od ceste pri 2561 m: `ngorongoro-velikodrevo-prej-3.png` (avto pelje skozi drevo) → `ngorongoro-velikodrevo-potem-3.png` (avto se ob deblu ustavi, drevo stoji).
 - Medeu, majhna smrečica iz splošnega gozda 12 m od ceste pri 518 m: `medeu-drevesce-prej-3.png` (avto pelje skozi drevesce, 51 km/h) → `medeu-drevesce-potem-3.png` (drevesce se podre pred avtom, avto obdrži 50 km/h, brez škode).
+- Ujarrás, drevo, ki ga zasadi svet proge sam, 11,6 m od osi pri 2000 m: `ujarras-drevo-prej-4.png` (avto pelje skozi deblo, 55 km/h, brez škode) → `ujarras-drevo-potem-4.png` (avto se ustavi ob deblu, 0 km/h, škoda).
