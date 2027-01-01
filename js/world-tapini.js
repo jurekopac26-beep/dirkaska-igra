@@ -143,13 +143,20 @@
         x += Math.cos(a) * d; y += Math.sin(a) * d; a += bend / n; }
       leaf(x, y, a, W * 0.45, W * 0.16, c2); blade(x0, y0, a0, L, 3.2, 1, [0.2, 0.19, 0.08], c2, bend); };
     const G0 = [0.075, 0.1, 0.066], G1 = [0.19, 0.245, 0.155], G2 = [0.36, 0.445, 0.265], G3 = [0.55, 0.63, 0.39], tone = (t) => t < 0.4 ? mix3(G0, G1, t / 0.4) : t < 0.8 ? mix3(G1, G2, (t - 0.4) / 0.4) : mix3(G2, G3, (t - 0.8) / 0.2);
-    // a crown's tuft from outside: shoots, clumps of small leaves (L long) of very different sizes, the later over the earlier ones; each has its own tone and a light side, between them shows the dark inside of the crown or a hole, and its rim has deep bays; here and there a yellow or a bronze leaf. n: how many shoots, s0 and s1: the smallest and the largest (of the half width)
-    const krosnja = (k, seed, n, s0, s1, L, wr, dk) => { const q = part(k), H = q[2] / 2, cx = q[0] + H, cy = q[1] + H, r = rng(seed), C = [], p = r() * TAU, e = r() * TAU;
-      for (let t = 0; t < 4000 && C.length < n; t++) { const a = r() * TAU, s = lerp(s0, s1, r() ** 1.7), d = Math.sqrt(r()) * (0.92 * (0.9 + 0.1 * Math.sin(a * 3 + p) + 0.06 * Math.sin(a * 5 + e)) - s * 0.8), x = Math.cos(a) * d, y = Math.sin(a) * d, f = r() * TAU; if (C.every(o => Math.hypot(o.x - x, o.y - y) > Math.max(o.s, s) * 0.8)) C.push({ x, y, s, t: (r() - 0.5) * 0.34, w: 0.97 + r() * 0.08, u: Math.cos(f) * 0.45, v: Math.sin(f) * 0.45 }); }
-      const list = (o, a, d, l, t) => { const c = tone(clamp(t, 0, 0.95)), y = r(), b = a + (r() - 0.5) * 2; leaf(cx + (o.x + Math.cos(a) * d) * H - Math.cos(b) * l * 0.5, cy + (o.y + Math.sin(a) * d) * H - Math.sin(b) * l * 0.5, b, l, l * wr, y < 0.006 ? [0.44 * dk, 0.41 * dk, 0.19 * dk] : y < 0.01 ? [0.34 * dk, 0.27 * dk, 0.16 * dk] : [c[0] * dk * o.w, c[1] * dk, c[2] * dk * (2 - o.w)]); };
-      for (const o of C) for (let i = 0, m = 2600 / n; i < m; i++) list(o, r() * TAU, Math.sqrt(r()) * (o.s + 0.05), L * (0.9 + r() * 0.4), 0.05 + r() * 0.2);
-      for (const o of C) { const m = Math.round(9 * (o.s * H / L) ** 2) + 6; for (let i = 0; i < m; i++) { const d = Math.sqrt(1 - i / m) * (0.9 + r() * 0.2), a = r() * TAU, h = Math.min(1, Math.hypot(Math.cos(a) * d - o.u, Math.sin(a) * d - o.v)); list(o, a, d * o.s, L * (0.7 + r() * 0.5), lerp(0.84, 0.28, h) + o.t + (r() - 0.5) * 0.24); } } };
-    krosnja('krA', 75, 62, 0.08, 0.27, 15, 0.42, 1); krosnja('krB', 76, 90, 0.07, 0.2, 12, 0.42, 0.92);
+    // a crown's clump from the side, up is +y (the drawing keeps it so, sop): a few round bunches of shoots, the lower ones before the higher ones, each light on top and dark below, as the sky lights them, so that a crown falls apart into many small clumps with the dark between them; holes among them, bays in the rim, here and there a yellow or a bronze leaf.
+    // n: how many bunches, s0 and s1: the smallest and the largest (of the half width), L: a leaf's length, wr: its width to its length, dk: how light the whole is
+    const krosnja = (k, seed, n, s0, s1, L, wr, dk) => { const q = part(k), H = q[2] / 2, cx = q[0] + H, cy = q[1] + H, r = rng(seed), C = [];
+      for (let t = 0; t < 9000 && C.length < n; t++) { const a = r() * TAU, s = lerp(s0, s1, r() ** 1.6), d = Math.sqrt(r()) * (0.97 - s), x = Math.cos(a) * d, y = Math.sin(a) * d; if (C.every(o => Math.hypot(o.x - x, (o.y - y) * 1.3) > (o.s + s) * 0.5)) C.push({ x, y, s, t: (r() - 0.5) * 0.2, w: 0.94 + r() * 0.12, p: r() * TAU, e: r() * TAU, f: (r() - 0.5) * 0.8 }); }
+      C.sort((a, b) => b.y - a.y);
+      const list = (o, x, y, b, l, t) => { const c = tone(clamp(t, 0, 0.95)), z = r(); leaf(cx + x * H - Math.cos(b) * l * 0.5, cy + y * H - Math.sin(b) * l * 0.5, b, l, l * wr, z < 0.004 ? [0.44 * dk, 0.41 * dk, 0.19 * dk] : z < 0.007 ? [0.34 * dk, 0.27 * dk, 0.16 * dk] : [c[0] * dk * o.w, c[1] * dk, c[2] * dk * (2 - o.w)]); };
+      const na = (o, a, d) => { const m = d * (0.84 + 0.2 * Math.sin(a * 2 + o.p) + 0.14 * Math.sin(a * 3 + o.e) + 0.1 * Math.sin(a * 7 + o.p)), x = Math.cos(a) * m * 1.04, y = Math.sin(a) * m * (Math.sin(a) > 0 ? 0.9 : 0.78); return [x, y + x * o.f]; };   // (a bunch's outline: wider than high, flatter below, never a ball)
+      for (let i = 0, m = 5 * (H / L) ** 2; i < m; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 0.74; list({ w: 1 }, Math.cos(a) * d, Math.sin(a) * d, r() * TAU, L * (0.8 + r() * 0.5), 0.02 + r() * 0.1); }   // (the dark inside behind them)
+      for (const o of C) { const u = (o.s * H / L) ** 2, P = [];
+        for (let i = 0, m = 10 * u; i < m; i++) { const [x, y] = na(o, r() * TAU, Math.sqrt(r()) * 0.98); list(o, o.x + x * o.s, o.y + y * o.s - 0.02, r() * TAU, L * (0.9 + r() * 0.4), 0.06 + r() * 0.15 + 0.1 * y); }
+        for (let i = 0, m = 3 * u; i < m; i++) { const [x, y] = na(o, r() * TAU, Math.sqrt(r()) * (0.88 + r() * 0.24)); P.push([x, y, r()]); }
+        P.sort((a, b) => a[1] - b[1] + (a[2] - b[2]) * 0.6);
+        for (const [x, y, z] of P) { const h = sstep(-0.8, 0.8, y - x * o.f + (z - 0.5) * 0.8), e = L / H * (0.5 + z * 0.35), g = r() * TAU; for (let i = 0; i < 6; i++) { const b = g + (i + r() * 0.7) / 6 * TAU, up = Math.sin(b); list(o, o.x + x * o.s + Math.cos(b) * e, o.y + y * o.s + up * e, b + (r() - 0.5) * 0.7, L * (0.7 + r() * 0.45), lerp(0.12, 0.7, h) + o.t + up * 0.1 + (r() - 0.5) * 0.18); } } } };
+    krosnja('krA', 75, 20, 0.17, 0.46, 15, 0.42, 0.97); krosnja('krB', 76, 28, 0.14, 0.38, 12, 0.42, 0.9);
     { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
       const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
       for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.13, 0.205, 0.1], [0.325, 0.42, 0.21], t), 22); } }
@@ -245,7 +252,13 @@
         .replace(/float ouU = clamp[^\n]*\n/, 'float ouK = dot( ouD, ouD ), ouU = dot( vOuW - ouCam, ouD );\nif ( ouU < 0.97 * ouK ) { ouU = clamp( ouU / max( ouK, 1.0 ), 0.0, 1.0 );\n').replace('vec2 ouQ = mod(', 'if ( ouF > 0.0 ) { vec2 ouQ = mod(').replace('/ 16.0 ) discard;', '/ 16.0 ) discard; } }')   // (js/world.js' see-through dots: worked out only in front of the car, where there are any)
         .replace('* getShadowMask();', '* ( vLightFront.g > 0.0 ? getShadowMask() : 1.0 );')   // (a leaf turned away from the sun gets no light to take)
         .replace('void main() {', '#define vVz vec3( 0.0 )\nvoid main() {');
-      const ena = '#if NUM_SPOT_LIGHTS == 0\n#undef DOUBLE_SIDED\n#endif\n'; sh.fragmentShader = ena + sh.fragmentShader; sh.vertexShader = ena + sh.vertexShader; };   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
+      const ena = '#if NUM_SPOT_LIGHTS == 0\n#undef DOUBLE_SIDED\n#endif\n'; sh.fragmentShader = ena + sh.fragmentShader; sh.vertexShader = ena + sh.vertexShader;
+      if (!sh.instancing) return;   // (the undergrowth's merged meshes keep three.js's own places, so the view leaves them out by their boxes: render.js, movWatch)
+      const po = (a, b) => { sh.vertexShader = sh.vertexShader.replace('#include <' + a + '>', '#include <' + a + '>\n' + b); };   // (the trees' clumps of leaves, sop: a card's corner goes its way aKr from the card's middle aSr, right and up as the camera sees; a shape without them has zeros there)
+      po('common', 'attribute vec3 aSr;\nattribute vec2 aKr;');
+      po('defaultnormal_vertex', 'float krD = dot( aKr, aKr );\nif ( krD > 0.0 ) transformedNormal = normalize( transformedNormal ) + vec3( aKr * inversesqrt( krD ), 0.3 ) * 0.8;');
+      po('begin_vertex', 'if ( krD > 0.0 ) { vec3 kI = vec3( dot( instanceMatrix[0].xyz, instanceMatrix[0].xyz ), dot( instanceMatrix[1].xyz, instanceMatrix[1].xyz ), dot( instanceMatrix[2].xyz, instanceMatrix[2].xyz ) ), kW = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ) * ( aKr.x * sqrt( kI.x ) ) + vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ) * ( aKr.y * sqrt( kI.y ) );\ntransformed = aSr + vec3( dot( instanceMatrix[0].xyz, kW ), dot( instanceMatrix[1].xyz, kW ), dot( instanceMatrix[2].xyz, kW ) ) / kI; }');
+      po('worldpos_vertex', '#ifdef USE_SHADOWMAP\nif ( krD > 0.0 ) worldPosition = modelMatrix * instanceMatrix * vec4( mix( aSr, transformed, 0.3 ) + vec3( 0.0, 0.055, 0.0 ), 1.0 );\n#endif'); };   // (the sun on a clump: asked once for its middle, over its own shadow, or the edge of that would cut it in two)   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
     m.extensions = { derivatives: true }; m.userData.prehod = true; m.userData.noVz = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it; noVz: nor do the wheels climb on them, js/vzmetenje.js)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -259,12 +272,25 @@
     for (let j = 0; j < 6; j++) { const e = (j + 1) % 6; g.triN(C, P[j], P[e], A, M[j], M[e], c, cr, cr, m, Q[j], Q[e]); }
   };
   // a bole with bark on its sides, from the point A (radius ra) up to B (rb)
+  /* A tree's tufts (1. 1. 2027): three small clumps of leaves round the axis A. Each is one card that the drawing turns to the camera (listMat), so its picture is never squeezed to streaks or cut off along a straight
+     edge, as it was on a dome of six faces seen from the side, and for the same number of faces a crown has three times as many clumps, with the dark of the crown between them. What the computer measures (the
+     trunks' sizes for the collisions, what is in view) and the sun's shadow take the card as it lies here: flat on top of its clump, as large as the leaves on it.
+     C: the middle, r: the radius, sag: how steeply the group falls away from the axis, k: the picture, c: its colour */
+  const sop = (g, R, C, A, r, sag, k, c) => {
+    A = nrm(A); const U = Math.abs(A[1]) > 0.97 ? [1, 0, 0] : nrm([A[2], 0, -A[0]]), V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]], a0 = R() * TAU, up = clamp(A[1], 0, 1);
+    for (let j = 0; j < 3; j++) { const a = a0 + (j + (R() - 0.5) * 0.5) / 3 * TAU, p = Math.cos(a), s = Math.sin(a), d = r * (0.38 + R() * 0.2), q = r * (0.42 + R() * 0.24), f = (R() - 0.5) - Math.PI * 0.75, e = R() * TAU, l = 0.68 + R() * 0.62, m = R() < 0.5, O = U.map((u, i) => u * p + V[i] * s), N = nrm(A.map((w, i) => w + O[i] * 0.6)),
+      M = C.map((w, i) => w + O[i] * d - A[i] * d * sag * 0.55);
+      const K = [0, 1, 2, 3].map(i => { const b = f + i * Math.PI / 2, h = e + i * Math.PI / 2, x = Math.cos(h) * q * 1.25, z = Math.sin(h) * q * 1.25;
+        return [[M[0] + x, M[1] + q * 0.45 - (x * N[0] + z * N[2]) * 0.5, M[2] + z], N, mul3(c, l * (0.85 + 0.3 * Math.sin(b))), luv(k, (i === 1 || i === 2) === m ? 1 : 0, i > 1 ? 1 : 0), [Math.cos(b) * q * 1.414 * (1 + 0.16 * up), Math.sin(b) * q * 1.414 * (1 - 0.2 * up)]]; });
+      for (const [x, y, z] of [[0, 1, 2], [0, 2, 3]]) { const P = K[x], Q = K[y], S = K[z], v = g.P.length / 3; [P, Q, S].forEach((w, i) => g.sr.push([v + i, M, w[4]])); g.triN(P[0], Q[0], S[0], P[1], Q[1], S[1], P[2], Q[2], S[2], P[3], Q[3], S[3]); } }
+  };
   const deblo = (g, R, A, ra, B, rb, n, c) => { const a0 = R() * TAU;
     for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, b = a0 + (j + 1) / n * TAU, na = [Math.cos(a), 0, Math.sin(a)], nb = [Math.cos(b), 0, Math.sin(b)], pt = (P, k, r) => [P[0] + k[0] * r, P[1], P[2] + k[2] * r], a1 = pt(A, na, ra), a2 = pt(A, nb, ra), b1 = pt(B, na, rb), b2 = pt(B, nb, rb);
       const p = luv('lub', j / n, 0.02), q = luv('lub', (j + 1) / n, 0.02), s = luv('lub', j / n, 0.98), t = luv('lub', (j + 1) / n, 0.98); g.triN(a1, b1, a2, na, na, nb, c, c, c, p, s, q); g.triN(a2, b1, b2, nb, na, nb, c, c, c, q, s, t); } };
   // a tree's shape, one high and one wide, as the instances stretch it; W: how wide it is for its height, so that its tufts and their normals come out right
-  const drevo = (W, seed, build) => { const g = new API.GB(true); build(g, rng(seed)); const q = g.geometry(), p = q.attributes.position.array, n = q.attributes.normal.array;
-    for (let i = 0; i < p.length; i += 3) { p[i] /= W; p[i + 2] /= W; const v = nrm([n[i] * W, n[i + 1], n[i + 2] * W]); n[i] = v[0]; n[i + 1] = v[1]; n[i + 2] = v[2]; } q.attributes.color.noSeason = true; return q; };
+  const drevo = (W, seed, build) => { const g = new API.GB(true); g.sr = []; build(g, rng(seed)); const q = g.geometry(), p = q.attributes.position.array, n = q.attributes.normal.array, aS = new Float32Array(p.length), aK = new Float32Array(p.length / 3 * 2); let vrh = 0; for (let i = 1; i < p.length; i += 3) vrh = Math.max(vrh, p[i]);   // (vrh: the crown's top stays at 0.965 and the bole as it is: the trunks' sizes for the collisions are measured by them)
+    for (const [v, M, o] of g.sr) { const k = 0.965 / vrh; aS[v * 3] = M[0] / W; aS[v * 3 + 1] = M[1] * k; aS[v * 3 + 2] = M[2] / W; aK[v * 2] = o[0] / W; aK[v * 2 + 1] = o[1] * k; p[v * 3 + 1] *= k; } q.setAttribute('aSr', new THREE.BufferAttribute(aS, 3)); q.setAttribute('aKr', new THREE.BufferAttribute(aK, 2));   // (each card's middle and its corner's way from it: listMat)
+    for (let i = 0; i < p.length; i += 3) { const o = Math.max(W, Math.hypot(p[i], p[i + 2]) / 0.53); p[i] /= o; p[i + 2] /= o; const v = nrm([n[i] * W, n[i + 1], n[i + 2] * W]); n[i] = v[0]; n[i + 1] = v[1]; n[i + 2] = v[2]; } q.attributes.color.noSeason = true; return q; };
   const siva = (k) => [k, k, k];
   const DREVESA = [
     // the canopy tree: an umbrella of six tufts on a pale bole that stands on buttresses
@@ -273,18 +299,18 @@
       for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + R(), c = Math.cos(a), s = Math.sin(a), n = [-s, 0.2, c], q = luv('lub', 0.3 * j + 0.1, 0.05); g.triN([c * 0.01, 0.16, s * 0.01], [c * 0.052, 0, s * 0.052], [0, 0, 0], n, n, n, siva(0.8), null, null, luv('lub', 0.3 * j + 0.1, 0.5), q, q); }
       // an umbrella in storeys: flat tufts of different sizes at different heights, each on its bough from the fork (one face), with gaps between them: [angle, distance from the bole, height, radius]
       for (const [a, q, y, r] of [[0.3, 0.15, 0.78, 0.15], [1.7, 0.11, 0.9, 0.14], [3.1, 0.16, 0.73, 0.145], [4.7, 0.125, 0.84, 0.175]]) { const c = Math.cos(a), s = Math.sin(a), n = [c * 0.6, 0.5, s * 0.6], w = luv('lub', 0.3, 0.9);
-        g.triN([0.01 - s * 0.009, 0.62, c * 0.009], [c * q, y - 0.01, s * q], [0.01 + s * 0.009, 0.66, -c * 0.009], n, n, n, siva(0.8), siva(0.6), siva(0.8), luv('lub', 0.3, 0.2), w, luv('lub', 0.6, 0.2)); cop(g, R, [c * q, y, s * q], [c * 0.45, 1, s * 0.45], r, 0.42, 'krA', siva(0.9 + 0.5 * (y - 0.73)), 1); }
-      cop(g, R, [-0.02, 0.965, 0.02], [0.1, 1, -0.1], 0.155, 0.45, 'krA', siva(1.1), 1); }) },
+        g.triN([0.01 - s * 0.009, 0.62, c * 0.009], [c * q, y - 0.01, s * q], [0.01 + s * 0.009, 0.66, -c * 0.009], n, n, n, siva(0.8), siva(0.6), siva(0.8), luv('lub', 0.3, 0.2), w, luv('lub', 0.6, 0.2)); sop(g, R, [c * q, y, s * q], [c * 0.45, 1, s * 0.45], r, 0.42, 'krA', siva(0.9 + 0.5 * (y - 0.73))); }
+      sop(g, R, [-0.02, 0.965, 0.02], [0.1, 1, -0.1], 0.155, 0.45, 'krA', siva(1.1)); }) },
     // a tree of the closed wood below it: a high dome of small dark leaves in two rounds
     { kind: 'broad', w: [0.45, 0.2], geo: () => drevo(0.45, 72, (g, R) => {
       deblo(g, R, [0, 0, 0], 0.018, [0, 0.8, 0.01], 0.01, 3, siva(0.72));
       // a dense crown, lopsided: three tufts hang low round it, three above them, one on top
-      for (const [a, q, y, r, t, k] of [[0.2, 0.1, 0.55, 0.15, 1.25, 0.82], [2.1, 0.115, 0.66, 0.165, 1.1, 0.86], [4.5, 0.095, 0.6, 0.135, 1.3, 0.8], [1.3, 0.07, 0.83, 0.14, 0.6, 1], [3.2, 0.085, 0.76, 0.135, 0.7, 0.96], [5.3, 0.075, 0.8, 0.16, 0.6, 1]]) { const c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * q, y, s * q], [c * t, 1, s * t], r, 0.58, 'krB', siva(k), 1); }
-      cop(g, R, [0.025, 0.965, -0.01], [0.1, 1, 0.1], 0.125, 0.55, 'krB', siva(1.1), 1); }) }];
+      for (const [a, q, y, r, t, k] of [[0.2, 0.1, 0.55, 0.15, 1.25, 0.82], [2.1, 0.115, 0.66, 0.165, 1.1, 0.86], [4.5, 0.095, 0.6, 0.135, 1.3, 0.8], [1.3, 0.07, 0.83, 0.14, 0.6, 1], [3.2, 0.085, 0.76, 0.135, 0.7, 0.96], [5.3, 0.075, 0.8, 0.16, 0.6, 1]]) { const c = Math.cos(a), s = Math.sin(a); sop(g, R, [c * q, y, s * q], [c * t, 1, s * t], r, 0.58, 'krB', siva(k)); }
+      sop(g, R, [0.025, 0.965, -0.01], [0.1, 1, 0.1], 0.125, 0.55, 'krB', siva(1.1)); }) }];
   // the same two for the slopes over DALEC m from the road, seen only from above and from afar: a crown of three larger tufts, no bole (a third of the triangles)
   const DALEC = 60, DALJNA = [['krA', 0.8, 0.19, 0.12], ['krB', 0.72, 0.19, 0.1]].map(([k, y, r, o], m) => () => drevo(m ? 0.45 : 0.5, 73 + m, (g, R) => {
-    for (let j = 0; j < 2; j++) { const a = (j + R() * 0.3) * Math.PI, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * o, y + R() * 0.06, s * o], [c * 0.7, 1, s * 0.7], r, 0.7, k, siva(0.9), 1); }
-    cop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.1), 1); }));
+    for (let j = 0; j < 2; j++) { const a = (j + R() * 0.3) * Math.PI, c = Math.cos(a), s = Math.sin(a); sop(g, R, [c * o, y + R() * 0.06, s * o], [c * 0.7, 1, s * 0.7], r, 0.7, k, siva(0.9)); }
+    sop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.1)); }));
   // young growth, merged into the undergrowth's pieces: a tree fern on its stem, a bush of big leaves in two tufts; c: its colour
   const drevPraprot = (g, R, x, y, z, h, c) => { const lx = (R() - 0.5) * 0.2 * h, lz = (R() - 0.5) * 0.2 * h; deblo(g, R, [x, y - 0.2, z], 0.13, [x + lx, y + h, z + lz], 0.085, 3, [0.5, 0.42, 0.34]); cop(g, R, [x + lx, y + h + 0.12, z + lz], [lx / h, 1, lz / h], 1.25 + h * 0.14 + R() * 0.3, 0.34, 'roza', c); };
   const grm = (g, R, x, y, z, h, c) => { const a = R() * TAU, dx = Math.cos(a), dz = Math.sin(a), r = h * (0.62 + R() * 0.12); cop(g, R, [x, y + h, z], [dx * 0.2, 1, dz * 0.2], r, 1.05, 'krA', c); cop(g, R, [x + dx * r * 0.75, y + h * 0.62, z + dz * r * 0.75], [dx * 0.6, 1, dz * 0.6], r * 0.8, 0.95, 'krA', mul3(c, 0.86)); };
