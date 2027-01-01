@@ -38,7 +38,9 @@ async function run(q, parts, car) {
       return { blue, white, room: sh / n }; }, [png, top]); };
   const near = (p, L, d) => L.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) <= d), box = (L) => L.length ? [0, 1].flatMap(k => [Math.min(...L.map(p => p[k])), Math.max(...L.map(p => p[k]))]) : null;
   // (with the outline, then the same view without it: what is blue in both is the room's)
-  const pair = async () => { const on = await look(), st = await page.evaluate(() => ({ tap: Garage3D.tapState, calls: (Garage3D.frame(0), Garage3D.renderer.info.render.calls) })); await page.evaluate(() => Garage3D.markOff()); await adv(3); const off = await look(), old = new Set(off.blue.map(String)); return { on, off, nb: on.blue.filter(p => !old.has(String(p))), ...st }; };
+  // (P2c: the same part's things behind the car are marked too, which garaza-klik-ozadje looks at: counted in the calls, then out of the picture)
+  const pair = async () => { const st = await page.evaluate(() => { const o = { tap: Garage3D.tapState, calls: (Garage3D.frame(0), Garage3D.renderer.info.render.calls) };
+      Garage3D.scene.traverse(m => { if (m.userData.bg) Object.defineProperty(m, 'visible', { get: () => false, set: () => { } }); }); return o; }), on = await look(); await page.evaluate(() => Garage3D.markOff()); await adv(3); const off = await look(), old = new Set(off.blue.map(String)); return { on, off, nb: on.blue.filter(p => !old.has(String(p))), ...st }; };
   if (car) { await page.evaluate(id => __garage.pickCar(id), car); for (let i = 0; i < 40 && !(await page.evaluate(id => Garage3D.cur && Garage3D.cur.M.id === id && !Garage3D.busy, car)); i++) await adv(4); }
   await adv(20); const id = await page.evaluate(() => Garage3D.cur.M.id), before = await look(), R = { id, errors, blue0: before.blue.length };
   for (const [name, re, el, all = re] of parts) {   // (all: the whole part, the door with its window; re: where it is tapped)

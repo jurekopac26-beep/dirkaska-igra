@@ -58,11 +58,11 @@ async function open(q) {
     window.__pp = (x, y) => { const c = G.renderer.domElement, r = c.getBoundingClientRect(), k = c.clientWidth / r.width; return [(x - r.left) * k, (y - r.top) * k]; };
     // (the parts a finger can reach now: for each its point with the most of its own round it, on the page)
     window.__parts = (K = 9) => { const c = G.renderer.domElement, at = new Map(), out = {};
-      for (let y = K; y < innerHeight; y += K) for (let x = K; x < innerWidth; x += K) { if (document.elementFromPoint(x, y) !== c) continue; const h = GarageKlik.P.partAt(...__pp(x, y)); if (h) at.set(x + ',' + y, h.el); }
+      for (let y = K; y < innerHeight; y += K) for (let x = K; x < innerWidth; x += K) { if (document.elementFromPoint(x, y) !== c) continue; const h = GarageKlik.P.partAt(...__pp(x, y)); if (h && !h.ozadje) at.set(x + ',' + y, h.el); }   // (the things behind the car have their own test, garaza-klik-ozadje)
       for (const [k, el] of at) { const [x, y] = k.split(',').map(Number); let n = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (at.get((x + i * K) + ',' + (y + j * K)) === el) n++; if (!out[el] || n > out[el][2]) out[el] = [x, y, n]; }
       return out; };
     // (the point of this part nearest to a point of the page, in rings round it)
-    window.__near = (el, [x, y], R = 27) => { const c = G.renderer.domElement, is = (x, y) => { const h = document.elementFromPoint(x, y) === c && GarageKlik.P.partAt(...__pp(x, y)); return !!h && h.el === el; };
+    window.__near = (el, [x, y], R = 27) => { const c = G.renderer.domElement, is = (x, y) => { const h = document.elementFromPoint(x, y) === c && GarageKlik.P.partAt(...__pp(x, y)); return !!h && !h.ozadje && h.el === el; };
       for (let r = 0; r <= R; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j += Math.abs(i) === r ? 1 : 2 * r) if (is(x + i, y + j)) return [x + i, y + j];
       return null; };
     // (what is outlined, by name: a range of the body, »deli:krilo« a part out of the shop, »aero:krilo« the wing that comes with a kit, »aero:lip« the lip on the lid the game adds with the grip)

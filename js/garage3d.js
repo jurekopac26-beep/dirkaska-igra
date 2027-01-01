@@ -609,6 +609,10 @@ const Garage3D = (function () {
   // the gloss of a piece's matte mesh: its faces from here on (p.g's vertices so far) get their highlights x k, until the next mark
   // (rubber, cloth 0.15; paint 1; bare metal 2.2)
   function gloss(p, k) { p.gl.push([p.g.P.length / 3, k]); }
+  // (P2c: the room's things that are a part of the car too: the builder names the faces it has just poured, b (p.g or p.sm) from a =
+  // b.P.length on, for the part el; finishPieces puts them in BG.parts, where the tap and the mark find them)
+  const BG = { el: ['gume', 'platisca', 'motor', 'krilo', 'aero', 'amortizerji', 'zavore', 'celjusti'], parts: [] };
+  function zaDel(b, el, a) { if (b.P.length > a) (b.del || (b.del = [])).push([BG.el.indexOf(el) + 1, a / 3, b.P.length / 3]); }
   // drawn by the main camera only (not in the floor's mirror, not in the cars' cube map): what lies on the floor or under it, glass,
   // dust, a car's small parts (layers are each object's own: on each mesh; it still casts: the shadow map is the main pass's)
   function mainOnly(o) { o.layers.set(NOREFL); return o; }
@@ -645,15 +649,19 @@ const Garage3D = (function () {
   // each piece: its vertex-coloured things in one mesh (they cast and take shadows; their gloss as gloss() marked it), its glossy round
   // ones in another (the room's reflections in them), both darker where they meet the floor; its materials its own (the dissolve's
   // uniform), the box it takes up
+  // (P2c: the named faces: a number a vertex while the geometry is being cut (keepTris), then the runs of triangles of each part)
+  function delSet(geo, b) { if (b.del) { const a = new Uint8Array(b.P.length / 3); for (const [k, i, j] of b.del) a.fill(k, i, j); geo.setAttribute('del', new THREE.BufferAttribute(a, 1)); } return geo; }
+  function delGet(p, m) { const A = m.geometry.attributes.del; if (!A) return; m.geometry.deleteAttribute('del'); const a = A.array, n = a.length;
+    for (let i = 0; i < n;) { const k = a[i]; let j = i + 3; while (j < n && a[j] === k) j += 3; if (k) { let q = BG.parts.find(q => q.m === m && q.el === BG.el[k - 1]); if (!q) BG.parts.push(q = { p, m, el: BG.el[k - 1], run: [] }); q.run.push(i, j); } i = j; } }
   function finishPieces() {
     const ao = (geo) => { const P = geo.attributes.position, C = geo.attributes.color;   // (the low 0.4 m darker towards the floor)
       for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y < 0.4) { const a = 0.5 + 0.5 * smooth(0, 0.4, y); C.setXYZ(i, C.getX(i) * a, C.getY(i) * a, C.getZ(i) * a); } } return geo; };
     for (const p of pieces) {
       if (p.keep) p.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty() && [0, 1, 2, 3, 4, 5, 6, 7].every(i => !p.keep(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z))) o.visible = false; });
       if (p.g.P.length) { let geo = ao(p.g.geometry()); const n = geo.attributes.position.count, gl = new Float32Array(n).fill(1);
-        p.gl.forEach(([i, k], j) => gl.fill(k, i, j + 1 < p.gl.length ? p.gl[j + 1][0] : n)); geo.setAttribute('gloss', new THREE.BufferAttribute(gl, 1)); if (p.keep) geo = keepTris(geo, p.keep);
-        const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x5a5a5a, shininess: 50 })); m.material.userData.gl = true; m.castShadow = m.receiveShadow = true; p.root.add(m); }
-      if (p.sm.P.length) { const mt = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 90, combine: THREE.MixOperation, reflectivity: 0.25 }); decorEnv.push(mt); const m = new THREE.Mesh(p.keep ? keepTris(ao(p.sm.geometry()), p.keep) : ao(p.sm.geometry()), mt); m.castShadow = m.receiveShadow = true; p.root.add(m); }
+        p.gl.forEach(([i, k], j) => gl.fill(k, i, j + 1 < p.gl.length ? p.gl[j + 1][0] : n)); geo.setAttribute('gloss', new THREE.BufferAttribute(gl, 1)); delSet(geo, p.g); if (p.keep) geo = keepTris(geo, p.keep);
+        const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x5a5a5a, shininess: 50 })); m.material.userData.gl = true; m.castShadow = m.receiveShadow = true; p.root.add(m); delGet(p, m); }
+      if (p.sm.P.length) { const mt = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0xffffff, shininess: 90, combine: THREE.MixOperation, reflectivity: 0.25 }); decorEnv.push(mt); const gs = delSet(ao(p.sm.geometry()), p.sm), m = new THREE.Mesh(p.keep ? keepTris(gs, p.keep) : gs, mt); m.castShadow = m.receiveShadow = true; p.root.add(m); delGet(p, m); }
       const done = new Map();
       p.root.traverse(o => { if (!o.material) return; let m = done.get(o.material);
         if (!m) { m = o.material.clone(); if (decorEnv.includes(o.material)) decorEnv.push(m);
@@ -697,7 +705,7 @@ const Garage3D = (function () {
       for (const m of p.fades) m.opacity = m.userData.op * (1 - p.k);
     }
     for (const k in FLOUT) FLOUT[k].visible = WALLS[k].k > 0;
-    fadeDryer(dt);
+    bgVis(); fadeDryer(dt);
   }
 
   function buildRoom() {
@@ -1227,23 +1235,26 @@ const Garage3D = (function () {
   // a slick round y: beads, rounded shoulders, the tread a little lighter (worn), the inner wall dark, a compound ring on both sidewalls
   // (band; lo: fewer segments in the profile, for the rack's)
   const TYRE = [[0.215, -0.106], [0.25, -0.117], [0.278, -0.12], [0.292, -0.12], [0.312, -0.115], [0.328, -0.098], [0.336, -0.06]], TYRE_LO = [TYRE[0], TYRE[2], TYRE[4], TYRE[6]];
-  function tyre(g, m, band, seg, lo) {
+  function tyre(g, m, band, seg, lo) { const a0 = g.P.length;
     const { geo, n } = lathe(lo ? TYRE_LO : TYRE, seg || 16), b = lo ? [1, n - 4] : [2, n - 5], t = lo ? [3, 3] : [5, 7];
     gAdd(g, geo, m, (c, nr, f) => { const j = (f >> 1) % (n - 1); return j === n - 2 ? [0.03, 0.03, 0.035] : band && (j === b[0] || j === b[1]) ? band : j >= t[0] && j <= t[1] ? [0.16, 0.16, 0.165] : PAL.rub; });
+    zaDel(g, 'gume', a0);
   }
-  function rimTop(g, m, nut) {   // a wheel's face seen on top of a stack: the dish, six spokes, the centre-lock nut
+  function rimTop(g, m, nut) { const a0 = g.P.length;   // a wheel's face seen on top of a stack: the dish, six spokes, the centre-lock nut
     gAdd(g, new THREE.CylinderGeometry(0.212, 0.212, 0.2, 18), m, (c, nr) => nr[1] > 0.5 ? [0.2, 0.21, 0.23] : [0.3, 0.31, 0.34]);
     for (let k = 0; k < 6; k++) gBox(g, m.clone().multiply(M4(0, 0, 0, 0, k / 6 * TAU, 0)), 0, 0.104, 0.1, 0.035, 0.012, 0.19, [0.62, 0.64, 0.68]);
     gAdd(g, new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6), m.clone().multiply(M4(0, 0.115, 0)), nut);
+    zaDel(g, 'platisca', a0);
   }
   // a tyre warmer round a wheel: a quilted cover (navy, a narrow gold strap round the tread, grey side panels, a white label), open on
   // the rim in the middle
   const BLK = [[0.2, -0.128], [0.27, -0.142], [0.325, -0.137], [0.35, -0.112], [0.36, -0.06], [0.362, -0.018]];
-  function blanket(g, m) {
+  function blanket(g, m) { const a0 = g.P.length;
     const { geo, n } = lathe(BLK, 16), P = geo.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); if (Math.hypot(x, z) > 0.3) { const k = 1 + 0.018 * Math.cos(Math.atan2(z, x) * 8); P.setX(i, x * k); P.setZ(i, z * k); } }   // (the quilting)
     geo.computeVertexNormals();
     gAdd(g, geo, m, (c, nr, f) => { const j = (f >> 1) % (n - 1); return j === n - 2 ? [0.04, 0.04, 0.05] : j === 5 ? [0.8, 0.6, 0.16] : (j === 3 || j === 4) && (f >> 1) < 2 * (n - 1) ? [0.9, 0.9, 0.88] : j === 1 || j === n - 4 ? [0.16, 0.18, 0.24] : PAL.navy; });
+    zaDel(g, 'gume', a0);
   }
   // a tyre trolley (its handle at local +x) with a set of four wheels in two stacks: in their warmers (warm: the warmers' controller on
   // the handle, its display and LEDs lit, a lead to each) or bare slicks; the top wheels show their rims, centre-lock nuts red and blue
@@ -1331,7 +1342,7 @@ const Garage3D = (function () {
       gAdd(g, new THREE.CylinderGeometry(0.14, 0.14, 0.025, 16), M4(X - 0.44, Y0, Z, 0, 0, Math.PI / 2), NS2);
       for (const a of [0.8, 2.35, 3.93, 5.5]) seg(g, [X - 0.43, Y0, Z], [X - 0.4, Y0 + Math.sin(a) * 0.19, Z + Math.cos(a) * 0.19], 0.018, NS);
       for (const [cx, cz] of [[X - 0.62, Z - 0.42], [X - 0.62, Z + 0.42], [X + 0.48, Z]]) gBox(g, null, cx, 0.06, cz, 0.05, 0.04, 0.05, DK);
-      gl(1.3); gAdd(g, new THREE.CylinderGeometry(0.2, 0.16, 0.13, 18), M4(X - 0.36, Y0, Z, 0, 0, Math.PI / 2), AL);   // the bellhousing, the block, the dry sump (cast: satin)
+      const mot = g.P.length; gl(1.3); gAdd(g, new THREE.CylinderGeometry(0.2, 0.16, 0.13, 18), M4(X - 0.36, Y0, Z, 0, 0, Math.PI / 2), AL);   // the bellhousing, the block, the dry sump (cast: satin)
       gBox(g, null, X + 0.02, 0.66, Z, 0.6, 0.3, 0.36, AL); gBox(g, null, X + 0.02, 0.47, Z, 0.56, 0.08, 0.3, [0.16, 0.17, 0.19]);
       for (const sd of [-1, 1]) { const m = M4(X + 0.02, 0.86, Z + sd * 0.13, sd * 0.62, 0, 0);   // a bank: its head, the cam cover (red), the coil packs
         gl(1.3); gBox(g, m, 0, 0, 0, 0.58, 0.2, 0.17, AL2); gl(PAINT); gBox(g, m, 0, 0.12, 0, 0.6, 0.05, 0.15, RED);
@@ -1344,7 +1355,7 @@ const Garage3D = (function () {
       gBox(g, null, X + 0.35, 0.66, Z, 0.06, 0.44, 0.3, AL2);   // the timing cover, its pulleys, the belt, an oil line
       for (const [y, z, r] of [[0.55, 0, 0.09], [0.82, -0.1, 0.055], [0.9, 0.13, 0.06]]) gAdd(g, new THREE.CylinderGeometry(r, r, 0.04, 14), M4(X + 0.4, y, Z + z, 0, 0, Math.PI / 2), [0.2, 0.2, 0.22]);
       gl(MATTE); seg(g, [X + 0.42, 0.55, Z - 0.09], [X + 0.42, 0.82, Z - 0.155], 0.008, DK); seg(g, [X + 0.42, 0.55, Z + 0.09], [X + 0.42, 0.9, Z + 0.19], 0.008, DK);
-      tube(g, [[X - 0.1, 0.47, Z + 0.16], [X - 0.2, 0.4, Z + 0.3], [X - 0.05, 0.55, Z + 0.3]], 0.012, [0.32, 0.33, 0.36], 10, 5);
+      tube(g, [[X - 0.1, 0.47, Z + 0.16], [X - 0.2, 0.4, Z + 0.3], [X - 0.05, 0.55, Z + 0.3]], 0.012, [0.32, 0.33, 0.36], 10, 5); zaDel(g, 'motor', mot);
       for (const [cx, cz] of [[X - 0.62, Z - 0.42], [X - 0.62, Z + 0.42], [X + 0.48, Z]]) castor(null, cx, 0.035, cz, 0.035);
       // the crane (yellow): its legs either side of the stand, the mast and its braces, the boom, the ram, the pump's handle, the chain
       gl(PAINT); for (const lx of [-6.05, -4.45]) { gBox(g, null, lx, 0.11, (Z0 - 2.3) / 2, 0.08, 0.08, 1.55, YL); seg(g, [lx, 0.15, -3.3], [X + Math.sign(lx - X) * 0.05, 0.85, Z0 + 0.06], 0.022, YL2); gBox(g, null, lx, 0.05, -2.38, 0.05, 0.04, 0.05, DK); }
@@ -1557,7 +1568,7 @@ const Garage3D = (function () {
       sm.add(new THREE.TorusGeometry(0.13, 0.016, 5, 14), M4(X - 0.29, FY + 0.43, Z, 0, Math.PI / 2, -0.6), [0.1, 0.1, 0.11]);
       // the wheels: slicks (the tyre's lathe scaled to a kart's), a small rim filling each
       gl(MATTE); for (const [x, r, w, tz] of [[-0.7, 0.13, 0.13, 0.62], [0.62, 0.14, 0.2, 0.66]]) for (const s of [-1, 1]) { const rs = r / 0.336, m = M4(X + x, FY + 0.07, Z + s * tz, Math.PI / 2, 0, 0);
-        tyre(g, m.clone().multiply(M4(0, 0, 0, 0, 0, 0, rs, w / 0.24, rs)), null, 10, true);
+        tyre(g, m.clone().multiply(M4(0, 0, 0, 0, 0, 0, rs, w / 0.24, rs)), null, 10, true); g.del.pop();   // (a kart's tyre: no part of the car)
         gAdd(g, new THREE.CylinderGeometry(0.215 * rs - 0.004, 0.215 * rs - 0.004, w * 0.8, 8), m, (c, n) => Math.abs(n[1]) > 0.5 ? [0.56, 0.58, 0.62] : [0.3, 0.31, 0.34]); }
       BLOBS.push([X, Z, 2.4, 1.6, 0.9, 0, P]); }
     // the compressor on the right wall: a red tank on wheels, its motor and gauge; over it a hose reel on a yellow bracket, the hose wound
@@ -1583,19 +1594,19 @@ const Garage3D = (function () {
     // on two foam blocks (wide and low; navy, a red tip, a blank white plate on top)
     { use(WALLS.right, METAL); const X = x1 - 0.05, ZC = -4.05, S = 1.1, CB = [0.1, 0.11, 0.13];
       for (const z of [ZC - 0.4, ZC, ZC + 0.4]) for (const [y, l] of [[1.3, 0.56], [2.25, 0.24]]) { box(X - l / 2, y - 0.035, z, l, 0.035, 0.035, STEEL); box(X - 0.015, y - 0.2, z, 0.03, 0.2, 0.06, STEEL); }
-      gl(PAINT); gAdd(g, foil(0.36, S, 0.05), M4(X - 0.17, 2.48, ZC, 0, 0, -Math.PI / 2), CB); gAdd(g, foil(0.17, S, 0.03), M4(X - 0.13, 2.74, ZC, 0, 0, -Math.PI / 2 + 0.25), CB);
-      for (const sz of [-1, 1]) { gBox(g, null, X - 0.2, 2.55, ZC + sz * (S / 2 + 0.008), 0.3, 0.56, 0.014, NAVY); gBox(g, null, X - 0.2, 2.84, ZC + sz * (S / 2 + 0.01), 0.3, 0.025, 0.018, GOLD); }
+      const kr = g.P.length; gl(PAINT); gAdd(g, foil(0.36, S, 0.05), M4(X - 0.17, 2.48, ZC, 0, 0, -Math.PI / 2), CB); gAdd(g, foil(0.17, S, 0.03), M4(X - 0.13, 2.74, ZC, 0, 0, -Math.PI / 2 + 0.25), CB);
+      for (const sz of [-1, 1]) { gBox(g, null, X - 0.2, 2.55, ZC + sz * (S / 2 + 0.008), 0.3, 0.56, 0.014, NAVY); gBox(g, null, X - 0.2, 2.84, ZC + sz * (S / 2 + 0.01), 0.3, 0.025, 0.018, GOLD); } zaDel(g, 'krilo', kr);
       const FW = M4(X - 0.36, 1.315, ZC, 0, Math.PI, 0);   // (the front wing's frame: its nose to the room, the flaps rising toward the wall)
-      for (const [c, x, y, a] of [[0.24, 0.07, 0.02, -0.08], [0.18, -0.12, 0.085, -0.32], [0.13, -0.25, 0.155, -0.55]]) gAdd(g, foil(c, S, 0.03), FW.clone().multiply(M4(x, y, 0, 0, 0, a)), CB);
-      for (const sz of [-1, 1]) { gBox(g, null, X - 0.38, 1.4, ZC + sz * (S / 2 + 0.008), 0.56, 0.23, 0.014, CB); gBox(g, null, X - 0.38, 1.52, ZC + sz * (S / 2 + 0.01), 0.56, 0.016, 0.018, [0.78, 0.14, 0.1]); }
+      const sk = g.P.length; for (const [c, x, y, a] of [[0.24, 0.07, 0.02, -0.08], [0.18, -0.12, 0.085, -0.32], [0.13, -0.25, 0.155, -0.55]]) gAdd(g, foil(c, S, 0.03), FW.clone().multiply(M4(x, y, 0, 0, 0, a)), CB);
+      for (const sz of [-1, 1]) { gBox(g, null, X - 0.38, 1.4, ZC + sz * (S / 2 + 0.008), 0.56, 0.23, 0.014, CB); gBox(g, null, X - 0.38, 1.52, ZC + sz * (S / 2 + 0.01), 0.56, 0.016, 0.018, [0.78, 0.14, 0.1]); } zaDel(g, 'aero', sk);
       gl(MATTE); for (const z of [ZC - 0.4, ZC, ZC + 0.4]) { box(X - 0.2, 2.25, z, 0.05, 0.02, 0.05, DK); box(X - 0.44, 1.3, z, 0.05, 0.012, 0.05, DK); }
       for (const z of [-4.36, -3.68]) box(8.62, 0, z, 0.44, 0.1, 0.14, [0.24, 0.25, 0.27]);   // (the foam blocks)
       // (the nose: a lathe from its back to its tip (the faces outward), its underside flattened, laid along the wall with its tip toward
       // the door; closed at both ends)
       const ng = new THREE.LatheGeometry([[0, -0.55], [1, -0.55], [1, -0.55], [0.95, -0.38], [0.87, -0.18], [0.74, 0.08], [0.55, 0.36], [0.4, 0.5], [0.26, 0.55], [0.26, 0.55], [0, 0.55]].map(q => new THREE.Vector2(q[0], q[1])), 14), np = ng.attributes.position;
       for (let i = 0; i < np.count; i++) if (np.getZ(i) > 0) np.setZ(i, np.getZ(i) * 0.15);
-      ng.computeVertexNormals(); gl(PAINT);
-      gAdd(g, ng, M4(8.62, 0.117, -4.0, Math.PI / 2, 0, 0, 0.25, 1, 0.11), (c) => c[1] > 0.47 ? [0.78, 0.14, 0.1] : c[1] < -0.54 ? CB : -c[2] > 0.9 * Math.hypot(c[0], c[2]) && c[1] > -0.2 && c[1] < 0.08 ? [0.9, 0.9, 0.88] : [0.14, 0.18, 0.34]);
+      ng.computeVertexNormals(); gl(PAINT); const nos = g.P.length;
+      gAdd(g, ng, M4(8.62, 0.117, -4.0, Math.PI / 2, 0, 0, 0.25, 1, 0.11), (c) => c[1] > 0.47 ? [0.78, 0.14, 0.1] : c[1] < -0.54 ? CB : -c[2] > 0.9 * Math.hypot(c[0], c[2]) && c[1] > -0.2 && c[1] < 0.08 ? [0.9, 0.9, 0.88] : [0.14, 0.18, 0.34]); zaDel(g, 'aero', nos);
       BLOBS.push([8.62, -4.0, 0.62, 1.25, 0.55, 0, WALLS.right]); }
     // the pit's air line: a reel under the roof by the back right corner, its hose dropping in a coil and on down to the bare set, the
     // last of it lying round the top of the far stack, the wheel gun resting on its rim, on its side (the bare set's piece: it hangs 2 m
@@ -1785,7 +1796,7 @@ const Garage3D = (function () {
       gl(METAL); cyl([0.665, 0.62, -4.55], 'x', 0.022, 0.33, 8, STL); cyl([0.515, 0.62, -4.55], 'x', 0.065, 0.03, 12, [0.2, 0.21, 0.23]);
       shape(new THREE.CylinderGeometry(0.03, 0.06, 0.05, 10), M4(0.555, 0.62, -4.55, 0, 0, -Math.PI / 2), STL);
       gl(MATTE); tyre(g, M4(0.66, 0.62, -4.55, 0, 0, Math.PI / 2, 0.88), null, 12, true);
-      gl(METAL); cyl([0.66, 0.62, -4.55], 'x', 0.19, 0.17, 14, [0.3, 0.31, 0.34], [0.58, 0.6, 0.64]); cyl([0.748, 0.62, -4.55], 'x', 0.055, 0.008, 8, [0.2, 0.21, 0.23]);
+      const pl = g.P.length; gl(METAL); cyl([0.66, 0.62, -4.55], 'x', 0.19, 0.17, 14, [0.3, 0.31, 0.34], [0.58, 0.6, 0.64]); zaDel(g, 'platisca', pl); cyl([0.748, 0.62, -4.55], 'x', 0.055, 0.008, 8, [0.2, 0.21, 0.23]);
       cyl([0.79, 0.62, -4.55], 'x', 0.032, 0.04, 8, [0.62, 0.64, 0.68]); for (const s of [-1, 1]) gBox(g, null, 0.795, 0.62 + s * 0.045, -4.55, 0.012, 0.05, 0.02, [0.62, 0.64, 0.68]);
       gl(PAINT); shell(0.66, -4.58, 0.36, 0.53, 0.79, 1.4, 4.0, 8, [0.15, 0.16, 0.18]); cyl([0.515, 0.6, -4.87], 'x', 0.02, 0.05, 6, DK);   // (the hood, its hinge)
       BLOBS.push([0.3, -4.62, 0.95, 0.75, 0.65, 0, PB]); WALLAO.push(['b', -0.07, 0.82, 0, 1.15, 0.45, PB]); }
@@ -1798,17 +1809,17 @@ const Garage3D = (function () {
       gl(METAL); sb(-3.95, Y + 0.1, -4.4425, 0.17, 0.04, 0.005, STL); sb(-3.95, Y + 0.1, -4.4025, 0.17, 0.04, 0.005, STL);
       cyl([-3.95, Y + 0.085, -4.315], 'z', 0.01, 0.05, 6, STL); cyl([-3.95, Y + 0.085, -4.29], 'x', 0.007, 0.2, 6, STL); for (const s of [-1, 1]) sb(-3.95 + s * 0.1, Y + 0.077, -4.29, 0.018, 0.016, 0.016, STL);
       gl(PAINT); [[-3.62, WH, [0.7, 0.12, 0.1]], [-3.55, [0.62, 0.64, 0.68], [0.15, 0.3, 0.6]], [-3.48, [0.84, 0.84, 0.82], DK]].forEach(([x, b, c]) => { cyl([x, Y + 0.1, -4.86], 'y', 0.033, 0.2, 8, b, [0.7, 0.72, 0.75]); cyl([x, Y + 0.215, -4.86], 'y', 0.026, 0.03, 6, c); });
-      const damper = (xa, xb, sc) => { const y = Y + 0.05, z = -4.56;
+      const damper = (xa, xb, sc) => { const y = Y + 0.05, z = -4.56, a0 = g.P.length;
         gl(PAINT); for (const x of [xa + 0.012, xb - 0.012]) sb(x, y - 0.016, z, 0.024, 0.032, 0.03, [0.15, 0.15, 0.16]);   // (its eyes)
         gl(METAL); cyl([xa + 0.125, y, z], 'x', 0.025, 0.2, 8, AU); cyl([xa + 0.085, y, z], 'x', 0.047, 0.01, 8, AU); cyl([xb - 0.06, y, z], 'x', 0.047, 0.012, 8, AU);
         cyl([(xa + 0.225 + xb - 0.024) / 2, y, z], 'x', 0.008, xb - 0.024 - xa - 0.225, 5, CHR);
-        gl(PAINT); spring(xa + 0.09, xb - 0.066, y, z, 0.04, 4.5, 0.007, sc); };
+        gl(PAINT); spring(xa + 0.09, xb - 0.066, y, z, 0.04, 4.5, 0.007, sc); zaDel(g, 'amortizerji', a0); };
       damper(-3.42, -3.07, [0.62, 0.12, 0.1]); damper(-2.98, -2.63, [0.25, 0.55, 0.75]);
       gl(METAL); sb(-2.45, Y, -4.78, 0.36, 0.03, 0.26, [0.62, 0.64, 0.68], [0.5, 0.52, 0.56]);
-      shape(new THREE.CylinderGeometry(0.115, 0.115, 0.024, 16), M4(-2.49, Y + 0.042, -4.78), (c, n) => n[1] > 0.5 ? [0.52, 0.52, 0.54] : [0.32, 0.32, 0.34]);
-      shape(new THREE.CylinderGeometry(0.06, 0.065, 0.036, 10), M4(-2.49, Y + 0.072, -4.78), [0.28, 0.28, 0.3]);
+      const kol = g.P.length; shape(new THREE.CylinderGeometry(0.115, 0.115, 0.024, 16), M4(-2.49, Y + 0.042, -4.78), (c, n) => n[1] > 0.5 ? [0.52, 0.52, 0.54] : [0.32, 0.32, 0.34]);
+      shape(new THREE.CylinderGeometry(0.06, 0.065, 0.036, 10), M4(-2.49, Y + 0.072, -4.78), [0.28, 0.28, 0.3]); zaDel(g, 'zavore', kol);
       for (const [x, z] of [[-2.33, -4.69], [-2.31, -4.73], [-2.34, -4.87]]) cyl([x, Y + 0.035, z], 'y', 0.012, 0.01, 6, [0.5, 0.52, 0.55]);
-      gl(PAINT); gBox(g, M4(-2.49, Y + 0.075, -4.78, 0, -0.5, 0), 0.1, 0, 0, 0.05, 0.05, 0.12, [0.7, 0.12, 0.1]);
+      const cel = g.P.length; gl(PAINT); gBox(g, M4(-2.49, Y + 0.075, -4.78, 0, -0.5, 0), 0.1, 0, 0, 0.05, 0.05, 0.12, [0.7, 0.12, 0.1]); zaDel(g, 'celjusti', cel);
       const GRD = [0.36, 0.38, 0.42], GY = Y + 0.12;   // (the grinder)
       sb(-1.85, Y, -4.62, 0.17, 0.025, 0.15, DK); sb(-1.85, Y + 0.025, -4.62, 0.07, 0.04, 0.07, GRD); cyl([-1.85, GY, -4.62], 'x', 0.068, 0.2, 10, GRD, [0.3, 0.32, 0.36]);
       sb(-1.85, Y + 0.004, -4.54, 0.04, 0.02, 0.012, [0.7, 0.12, 0.1]);
@@ -4818,7 +4829,21 @@ const Garage3D = (function () {
     for (const k of orange || []) { const it = tapOf(k); rg = !!it && it.bay != null; dw = it ? it.drw : null; if (it && k !== blue) add(tapGeo(it), M.orange, 6); }
     const it = blue && tapOf(blue); rg = !!it && it.bay != null; dw = it ? it.drw : null; if (it) { const gs = tapGeo(it, true); add(gs, M.blue, 4); add(gs.clone(), M.white, 5); add(tapGeo(it), M.sheen, 6); }
     for (const k of new Set([blue, ...(orange || [])])) { const q = k && tapOf(k); if (q) { const o = new THREE.Mesh(tapGeo(q), TAPM.mats.orange); o.layers.set(DIM_L); o.userData.veil = true; o.frustumCulled = false; o.userData.rgl = q.bay != null; drwMark(o, q.drw); scene.add(o); TAPM.list.push(o); } }   // (the marked things in the veil's mask)
+    if (DIM.only && DIM.only.bg) bgMark(DIM.only.bg);
     dimSet(true, car); }
+  // (P2c: the room's own things of the chosen part (BG.parts): a copy of their faces, the sheen over them and their shape in the outline's
+  // mask (DIM_L, whatever else is marked); gone with the wall they hang on when it dissolves (bgVis))
+  function bgMark(el) { const M = tapMats();
+    for (const q of BG.parts) { if (q.el !== el) continue;
+      if (!q.geo) { const P = q.m.geometry.attributes.position.array, N = q.m.geometry.attributes.normal.array, pos = [], nor = []; for (let i = 0; i < q.run.length; i += 2) for (let j = q.run[i] * 3; j < q.run[i + 1] * 3; j++) { pos.push(P[j]); nor.push(N[j]); } q.geo = { pos: new Float32Array(pos), nor: new Float32Array(nor) }; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.geo.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q.geo.nor, 3)); q.m.updateWorldMatrix(true, false);
+      for (const mask of [false, true]) { const o = new THREE.Mesh(mask ? g.clone() : g, mask ? M.orange : M.sheen); o.matrixAutoUpdate = false; o.matrix.copy(q.m.matrixWorld); o.userData.bg = q.p; if (mask) o.layers.set(DIM_L); else { o.renderOrder = 6; mainOnly(o); } scene.add(o); TAPM.list.push(o); } }
+    bgVis(); }
+  function bgVis() { for (const o of TAPM.list) if (o.userData.bg) o.visible = !(o.userData.bg.k > 0.5); }
+  // (the thing under the finger, nothing of the room before it: which part it is, and its piece)
+  function pickBg(x, y) { const ms = []; for (const p of pieces) if (p.root && p.root.visible && !(p.k > 0.5)) for (const o of p.root.children) if (o.isMesh && o.visible) ms.push(o);
+    _rv2.set(x / W * 2 - 1, 1 - y / H * 2); _rc.setFromCamera(_rv2, camera); const h = _rc.intersectObjects(ms, false)[0]; if (!h || !h.face) return null;
+    for (const q of BG.parts) if (q.m === h.object) for (let i = 0; i < q.run.length; i += 2) if (h.face.a >= q.run[i] && h.face.a < q.run[i + 1]) return { el: q.el, p: q.p, d: h.distance }; return null; }
   // (a drawer's mark: with the drawer, as far out as it is now)
   function drwMark(o, i) { if (i == null) return; o.userData.drw = i; const s = EZ.sine(DRW.k[i]) * DRW.out; const dv = (DRW.geo[i] && DRW.geo[i].zt && DRW.geo[i].zt.dir) || DRW.dir; o.position.set(dv.x * s, dv.y * s, dv.z * s); }      // (ZT33)
   function ghostOff() { if (GH.grp) { dropParts(GH.grp); GH.grp = null; } if (GH.hid) { GH.hid.visible = true; GH.hid = null; } for (const e of GH.hidX) e.visible = true; GH.hidX = []; GH.kind = null; shadowDirty = 2; }
@@ -10039,7 +10064,7 @@ const Garage3D = (function () {
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
     // the things to tap; the cabinet's maquettes (cars: the three cars' specs, null none), its lamps (lit: the maquette 0..2, 3 none), its
     // locked maquettes, its tags' prices)
-    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, set truckOf(f) { truckOf = f; }, rimOf: (cv) => { const E = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W; return (E && (E.rimK || RIMK[E.style])) || 0.62; }, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
+    shift(px, free) { SHIFT.y = px || 0; SHIFT.free = free > 0.2 ? free : 1; SHIFT.short = 0; SHIFT.zm = 1; }, fitShift, look: restLook, set truckOf(f) { truckOf = f; }, rimOf: (cv) => { const E = cv.v.kit && cv.v.kit.E && cv.v.kit.E.W; return (E && (E.rimK || RIMK[E.style])) || 0.62; }, bodyBox: () => restBox().clone(), get moving() { return !!REST.tw; }, get shifted() { return Object.assign({}, SHIFT); }, pick, pickBg, BG, openPart, bayMarks, bayCam, tyreCam, bayFree, win(sd) { return winTap(sd); }, get winState() { const W = cur && winOf(cur); return W ? Object.keys(W.s).reduce((o, k) => (o[k] = +W.s[k].a.toFixed(3), o), { tint: cur.winTint || 0 }) : null; }, wingCam, get bayOn() { const H = opnHood(); return !!(BAY.g && H && H.k > 0.5); }, get bayCamOn() { return CAMB.on; }, get opened() { const n = Object.keys(OPN.P).find(n => OPN.P[n].to > 0) || Object.keys(OPN.P)[0]; return n ? { name: n, k: OPN.P[n].k, to: OPN.P[n].to, all: Object.keys(OPN.P).filter(q => OPN.P[q].to > 0) } : null; }, isOpen, get openAll() { return Object.keys(OPN.P).reduce((o, n) => (o[n] = +OPN.P[n].k.toFixed(3), o), {}); }, mark: tapMark, markOff: tapMarkOff, ghost, ghostOff, preview, get previewed() { return PV.color; }, get ghosted() { return GH.kind; },
     box(key) { if (key === 'car') { const c = carBox(); return c ? screenBox({ box: new THREE.Box3(new V3(c.x0, c.bot, -c.hw), new V3(c.x1, c.top, c.hw)) }) : null; }
       if (key === 'car:wheel') { const cv = cur; if (!cv || !cv.wheels || !cv.wheels.length) return null;   // (the wheel nearest to the player: the guide rings it)
         const [r, p] = cv.wheels.map(w => [w.r, cv.v.grp.localToWorld(new V3(w.x, w.y, w.z))]).sort((a, b) => a[1].distanceToSquared(camera.position) - b[1].distanceToSquared(camera.position))[0];

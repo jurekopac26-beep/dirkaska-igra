@@ -151,7 +151,13 @@ window.GarageKlik = (() => {
     // (P2f: on a phone the tyre is a band of a few px: the floor just under the wheel, up to 24 px, is the tyre's too)
     const obGumi = (x, y) => { for (const k of P.kolesa()) { if (P.faces(k) <= 0) continue; const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))), R = Math.hypot(a[0] - u[0], a[1] - u[1]); if (y > a[1] && Math.abs(x - a[0]) < R + 8 && Math.hypot(x - a[0], y - a[1]) < R + 24) return true; } return false; };
     const zadetek = (x, y) => { const o = P.okvir(), m = 40 + 0.12 * (o[2] - o[0]), blizu = x > o[0] - m && x < o[2] + m && y > o[1] - m && y < o[3] + m; for (const r of blizu ? [0, 12, 24] : [0]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; if (!r && obGumi(x, y)) return [{ key: 'car:wheel', kind: 'car' }, x, y]; } return null; };
-    P.partAt = (x, y) => { const z = zadetek(x, y), kolo = z && !z[0].own ? P.kolo(x, y) : null; if (!z) return null; const h = z[0], pod = obGumi(x, y); x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
+    // (P2c: the garage's own things that are a part of the car too open that part's menu: the tyres on the racks and trolleys the tyres, the
+    // rims on them the rims, the engine on its stand what the engine's menu has on this car, the wings on the wall, the springs and the
+    // brake on the bench; the car under the finger or right beside it (12 px) before them, a thing with nothing to choose on this car is none)
+    const jeEl = (e) => !!EL[e] && W.shows(e, S.car), MOTOR = ['filter_zraka', 'turbo'], zaEl = (b) => b === 'motor' ? MOTOR.find(jeEl) : jeEl(b) ? b : null;
+    const OZADJE = { vzmeti: 'amortizerji', filter_zraka: 'motor', turbo: 'motor', cip: 'motor' };
+    P.ozadje = (x, y) => { const b = G.pickBg(x, y), el = b && zaEl(b.el); return el ? { el, part: null, ozadje: b.el } : null; };
+    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z || Math.hypot(z[1] - x, z[2] - y) > 12.5) { const b = P.ozadje(x, y); if (b) return b; } const kolo = z && !z[0].own ? P.kolo(x, y) : null; if (!z) return null; const h = z[0], pod = obGumi(x, y); x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[osn(e)] && W.shows(osn(e), S.car), par = (e, d) => e === 'vrata' && /^door2/.test(d || '') && dvojna() ? 'vrata2' : e;
       if (!el && steklo(x, y)) el = 'zatemnitev';
       // (P2f: the wheel's middle, to the rim's edge, is the rims'; the ring outside it the tyres'; as the two marks are drawn)
       const naKolesu = el === 'platisca' || h.key === 'car:wheel'; if (naKolesu && !h.own) el = kolo && kolo.r < G.rimOf(G.cur) ? 'platisca' : yes('gume') ? 'gume' : 'platisca';
@@ -171,7 +177,7 @@ window.GarageKlik = (() => {
     P.mark = (el, on, x) => { for (const m of krogi) if (m) m.visible = m.userData.on = false; if (!on) { G.markOff(); G.redraw(); return; } const keys = ['car:el:' + el], cv = G.cur, all = cv.wheels, kol = P.kolesa();
       // (the wheels on the car's far side, seen under it, are not outlined: vidna)
       if (all && kaj(el) === 'platisca') { cv.wheels = all.map((w, i) => Object.assign({}, w, { obj: krog(kol[i], i, el) })); vidna(); }
-      G.mark('car:el', keys, true, Object.assign({ el: osn(kaj(el)), part: null }, osn(el) === 'vrata' && dvojna() ? { par: el } : null, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
+      G.mark('car:el', keys, true, Object.assign({ el: osn(kaj(el)), part: null, bg: OZADJE[el] || el }, osn(el) === 'vrata' && dvojna() ? { par: el } : null, el === 'zatemnitev' ? { part: 'doorR', win: true } : null, x)); G.redraw(); cv.wheels = all; };   // (the panes: the door's own glass, on the side all the views show)
     return P;
   }
   function meni(P) {
