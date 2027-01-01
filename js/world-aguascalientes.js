@@ -47,21 +47,64 @@
     }
     Object.defineProperty(p, 'gl', { value: out }); return out;
   }
-  function agKrosnja(g, cl, LF, R, n, size, far, drobno) {   // (drobno: by the road, the leaves narrower as well as smaller)
+  // the trees by the road: each triangle of their crowns a twig, with the picture of its feathery leaves cut out (agListTex); the trunk and the crowns' cores take
+  // the picture's white corner, outside the triangle
+  const AG_VEJA = [[0.02, 0.01], [0.98, 0.01], [0.5, 0.97]], AG_BELO = [0.06, 0.94];
+  let agListPix = null;
+  function agListTex(aniso) {
+    const n = 128;
+    if (!agListPix) {
+      const a = new Float32Array(n * n), k = new Float32Array(n * n).fill(0.86), R = rng(5177);
+      const pero = (x0, y0, dx, dy, L, w, l) => {   // one feather of paired leaflets: its stalk from (x0, y0), L long, w wide to a side; narrower at both ends, its rim toothed
+        for (let j = Math.max(0, Math.floor(Math.min(y0, y0 + dy * L) - w - 1)); j <= Math.min(n - 1, Math.max(y0, y0 + dy * L) + w + 1); j++) for (let i = Math.max(0, Math.floor(Math.min(x0, x0 + dx * L) - w - 1)); i <= Math.min(n - 1, Math.max(x0, x0 + dx * L) + w + 1); i++) {
+          const q = (i - x0) * dx + (j - y0) * dy, r = (i - x0) * dy - (j - y0) * dx, t = q / L; if (t < 0 || t > 1) continue;
+          const h = w * Math.min(1, 0.35 + t * 3.2) * Math.sqrt(Math.max(0, 1 - t * t * t)) * (0.72 + 0.28 * Math.cos((q + Math.abs(r) * 0.6) * 2.1)), v = Math.max(0, Math.min(1, h - Math.abs(r) + 0.5)), o = j * n + i;
+          if (v > 0.02 && v >= a[o] * 0.8) { k[o] = l * (1 + 0.1 * (r > 0 ? 1 : -1) * Math.min(1, Math.abs(r))) * (0.86 + 0.14 * t); a[o] = Math.max(a[o], v); }
+        }
+      };
+      const steblo = (x0, y0, x1, y1, w) => { const L = Math.hypot(x1 - x0, y1 - y0); for (let q = 0; q <= L; q += 0.5) { const x = x0 + (x1 - x0) * q / L, y = y0 + (y1 - y0) * q / L; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i >= 0 && j >= 0 && i < n && j < n) { const v = Math.max(0, Math.min(1, w - Math.hypot(i - x, j - y) + 0.5)), o = j * n + i; if (v > 0.3) { k[o] = 0.66; a[o] = Math.max(a[o], v); } } } };
+      // (a twig from the middle of the base to the tip; from it to either side the leaves' stalks, each with pairs of feathers, no longer than the triangle is wide there)
+      for (let i = 0; i < 15; i++) {
+        const y0 = (0.01 + i * 0.063 + R() * 0.02) * n, sd = i % 2 ? 1 : -1, an = (1.5 - i * 0.045) + (R() - 0.5) * 0.3, dx = Math.sin(an) * sd, dy = Math.cos(an), L = Math.max(0, (n - y0) / 2 - 3) / (Math.sin(an) + dy / 2) * (0.84 + R() * 0.14);
+        if (L < 5) { pero(n / 2, y0, dx, dy, Math.max(4, L), 2.4, 0.95); continue; }
+        steblo(n / 2, y0, n / 2 + dx * L * 0.8, y0 + dy * L * 0.8, 0.8);
+        const m = Math.max(1, Math.round(L / 10));
+        for (let q = 0; q < m; q++) for (const e of [-1, 1]) { const u = (q + 0.55) / m * 0.86, x = n / 2 + dx * L * u, y = y0 + dy * L * u, b = (0.75 + R() * 0.5) * e, c = Math.cos(b), t = Math.sin(b), ex = dx * c - dy * t, ey = dy * c + dx * t; let l = Math.min(17, L * 0.55) * (0.75 + R() * 0.4);
+          const X = x + ex * l, Y = y + ey * l, rob = (n - Y) / 2 - 2 - Math.abs(X - n / 2); if (rob < 0) l += rob * 0.9; if (Y < 2 && ey < 0) l = Math.min(l, (y - 2) / -ey); if (l > 3) pero(x, y, ex, ey, l, 2.5 + R() * 0.9, 0.8 + R() * 0.24); }
+        pero(n / 2 + dx * L * 0.78, y0 + dy * L * 0.78, dx, dy, L * 0.22 + 2, 2.6, 0.98);
+      }
+      steblo(n / 2, 0, n / 2, n * 0.9, 1);
+      for (let j = n - 24; j < n; j++) for (let i = 0; i < 24; i++) { a[j * n + i] = 1; k[j * n + i] = 1; }
+      // (the smaller pictures keep the share of leaf: a plain mean would thin the crowns out, or fill the twigs in, farther off)
+      const mip = [], share = (A, m, f) => { let c = 0, all = 0; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) if (Math.abs((i + 0.5) / m - 0.5) < (1 - (j + 0.5) / m) / 2) { all++; if (A[j * m + i] * f >= 0.5) c++; } return c / Math.max(1, all); };
+      const d0 = share(a, n, 1); let A = a, K = k;
+      for (let m = n; m >= 1; m >>= 1) {
+        let f = 1; if (m < n && m > 2) { let lo = 0.2, hi = 6; for (let q = 0; q < 16; q++) { f = (lo + hi) / 2; if (share(A, m, f) < d0) lo = f; else hi = f; } } else if (m <= 2) f = 9;
+        const B = new Uint8Array(m * m * 4); for (let o = 0; o < m * m; o++) { const v = 255 * Math.min(1, K[o]); B[o * 4] = v; B[o * 4 + 1] = v; B[o * 4 + 2] = v * (K[o] < 0.7 ? 0.84 : 0.96); B[o * 4 + 3] = 255 * Math.min(1, A[o] * f); }
+        mip.push({ data: B, width: m, height: m }); if (m === 1) break;
+        const h = m >> 1, A2 = new Float32Array(h * h), K2 = new Float32Array(h * h);
+        for (let j = 0; j < h; j++) for (let i = 0; i < h; i++) { let x = 0, y = 0, z = 0; for (const o of [2 * j * m + 2 * i, 2 * j * m + 2 * i + 1, (2 * j + 1) * m + 2 * i, (2 * j + 1) * m + 2 * i + 1]) { x += A[o]; y += K[o] * (A[o] + 0.01); z += A[o] + 0.01; } A2[j * h + i] = x / 4; K2[j * h + i] = y / z; }
+        A = A2; K = K2;
+      }
+      agListPix = mip;
+    }
+    const t = new THREE.DataTexture(agListPix[0].data, n, n, THREE.RGBAFormat); t.mipmaps = agListPix; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = aniso || 1; t.needsUpdate = true; return t;
+  }
+  function agKrosnja(g, cl, LF, R, n, size, far, drobno) {   // (every leaf shape is a twig with the picture; drobno: by the road, more and smaller ones)
     cl.forEach(([x, y, z, r, sy], q) => {
-      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.86 : drobno ? 0.52 : 0.72), sy * 1.05, L.map((v) => v * (drobno ? 0.62 : 0.8)), R, drobno ? 0.6 : 0.42, 0.62, 1.0, false);
+      const L = LF[q % LF.length]; puff(g, x, y - r * sy * 0.12, z, r * (far ? 0.76 : drobno ? 0.46 : 0.56), sy * 1.05, far ? L.map((v) => v * 0.8) : [L[0] * 0.5, L[1] * 0.56, L[2] * 0.5], R, drobno ? 0.6 : 0.42, 0.62, 1.0, false);
       for (let i = 0; i < n; i++) {
         const u = (i + R()) / n, e = 1 - 1.35 * u, a = i * 2.39996 + R() * 0.7, h = Math.sqrt(Math.max(0, 1 - e * e)), d = [Math.cos(a) * h, e, Math.sin(a) * h], o = r * (drobno ? 0.5 + (i % 3) * 0.2 + R() * 0.26 : 0.55 + R() * 0.62);   // (from the top down to a little under the middle)
-        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (far ? 0.42 + R() * 0.2 : drobno ? 0.24 + R() * 0.12 : 0.32 + R() * 0.16), dip = (R() - 0.62) * l * 0.8;
+        const c = [x + d[0] * o, y + d[1] * o * sy, z + d[2] * o], b = a + (R() - 0.5) * 2.4, l = size * (0.75 + R() * 0.6), w = l * (0.66 + R() * 0.2), dip = (R() - 0.62) * l * 0.8;
         const f = [Math.cos(b) * l, dip, Math.sin(b) * l], s = [-Math.sin(b) * w, (R() - 0.5) * w * 0.9, Math.cos(b) * w];
-        const nn = [d[0] * 0.55, 0.75 + e * 0.25, d[2] * 0.55], ln = Math.hypot(nn[0], nn[1], nn[2]), N = [nn[0] / ln, nn[1] / ln, nn[2] / ln], k = (0.8 + 0.3 * Math.max(0, e)) * (0.84 + R() * 0.32), C = [L[0] * k * 1.06, L[1] * k * 1.06, L[2] * k], D = [L[0] * k * 0.72, L[1] * k * 0.74, L[2] * k * 0.72];
-        g.triON([c[0] - f[0] * 0.7 + s[0], c[1] - f[1] * 0.7 + s[1], c[2] - f[2] * 0.7 + s[2]], [c[0] - f[0] * 0.7 - s[0], c[1] - f[1] * 0.7 - s[1], c[2] - f[2] * 0.7 - s[2]], [c[0] + f[0], c[1] + f[1], c[2] + f[2]], N, N, N, [c[0], c[1] - 1, c[2]], D, C, C);
+        const nn = [d[0] * 0.55, 0.75 + e * 0.25, d[2] * 0.55], ln = Math.hypot(nn[0], nn[1], nn[2]), N = [nn[0] / ln, nn[1] / ln, nn[2] / ln], k = (0.8 + 0.3 * Math.max(0, e)) * (0.84 + R() * 0.32), C = [L[0] * k * 1.24, L[1] * k * 1.22, L[2] * k * 1.14], D = [L[0] * k * 0.86, L[1] * k * 0.88, L[2] * k * 0.84];
+        g.triON([c[0] - f[0] * 0.7 + s[0], c[1] - f[1] * 0.7 + s[1], c[2] - f[2] * 0.7 + s[2]], [c[0] - f[0] * 0.7 - s[0], c[1] - f[1] * 0.7 - s[1], c[2] - f[2] * 0.7 - s[2]], [c[0] + f[0], c[1] + f[1], c[2] + f[2]], N, N, N, [c[0], c[1] - 1, c[2]], D, D, C, ...AG_VEJA);
       }
     });
   }
   const AG_HUI = 1.0007;   // (the near huizache's height: its mark too, for the shade below it, agSencaMat)
   function agTreeGeo(kind, far, drobno) {
-    const g = new GB(), R = rng(8641 + kind * 7 + (far ? 1 : 0));
+    const g = new GB(kind < 2), R = rng(8641 + kind * 7 + (far ? 1 : 0)); g.dUV = AG_BELO;
     if (kind === 0) {   // a mesquite: the trunk forks at a quarter of the height, the limbs bend out to a crown wider than the tree is tall
       const bark = [0.62, 0.52, 0.42], LF = [[0.35, 0.385, 0.25], [0.31, 0.345, 0.225], [0.385, 0.41, 0.28], [0.33, 0.365, 0.24]], cl = [];
       if (far) cyl(g, 0, -0.02, 0, 0.05, 0.62, 4, bark, null, 0.024);
@@ -76,9 +119,9 @@
         if (!far && q % 2) cl.push([Math.cos(a + 0.8) * 0.21, 0.8 + R() * 0.05, Math.sin(a + 0.8) * 0.2, 0.18, 0.62]);
       }
       cl.push([0.03, 0.88, -0.02, far ? 0.27 : 0.22, 0.58]);
-      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 118 : 50, far ? 0.085 : drobno ? 0.035 : 0.051, far, drobno);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 84 : 50, far ? 0.11 : drobno ? 0.05 : 0.064, far, drobno);
     } else if (kind === 1) {   // a huizache: a few thin stems from the ground spread under a flat umbrella
-      const bark = [0.58, 0.49, 0.4], LF = [[0.28, 0.325, 0.2], [0.24, 0.285, 0.175], [0.31, 0.35, 0.215], [0.26, 0.305, 0.185]];
+      const bark = [0.58, 0.49, 0.4], LF = [[0.3, 0.325, 0.205], [0.26, 0.285, 0.18], [0.33, 0.35, 0.22], [0.28, 0.305, 0.19]];
       if (far) cyl(g, 0, -0.02, 0, 0.04, 0.64, 4, bark, null, 0.02);
       else for (let q = 0; q < 3; q++) {
         const a = q / 3 * TAU + (R() - 0.5) * 0.6, c = Math.cos(a), s = Math.sin(a), r = 0.12 + R() * 0.06, M = [c * r * 0.5 + s * 0.03, 0.34, s * r * 0.5 - c * 0.03];
@@ -87,7 +130,7 @@
       const cl = far ? [[0, 0.8, 0, 0.36, 0.34], [0.2, 0.68, 0.06, 0.24, 0.4], [-0.16, 0.68, -0.12, 0.24, 0.4]]
         : [[0.02, 0.86, 0, 0.18, 0.4], [0.24, 0.8, 0.07, 0.16, 0.45], [-0.19, 0.83, 0.15, 0.17, 0.42], [-0.08, 0.77, -0.24, 0.16, 0.45], [0.15, 0.82, -0.19, 0.14, 0.45], [0.07, 0.76, 0.25, 0.14, 0.45],
           [0.33, 0.66, -0.11, 0.12, 0.5], [-0.33, 0.68, 0.0, 0.13, 0.5], [-0.24, 0.62, -0.2, 0.1, 0.55]];   // (the top flat, a lower tier round its edge)
-      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 104 : 48, far ? 0.08 : drobno ? 0.035 : 0.049, far, drobno);
+      agKrosnja(g, cl, LF, R, far ? 14 : drobno ? 74 : 48, far ? 0.105 : drobno ? 0.055 : 0.066, far, drobno);
     } else {   // a nopal: the old pads at the bottom grown into a woody trunk, the young ones in chains on their rims, each in a plane of its own
       const PD = [[0.47, 0.57, 0.41], [0.51, 0.6, 0.43], [0.44, 0.54, 0.4], [0.54, 0.6, 0.41]], m = far ? 6 : 8;   // (the pads grey-green, glaucous)
       cyl(g, 0, -0.02, 0, 0.06, 0.3, far ? 4 : 5, [0.44, 0.4, 0.33], null, 0.045);
@@ -124,20 +167,20 @@
   const AG_DROBNO = 26;
   // the near mesquites' shade on the ground: the shadows of their clumps of leaves grow together into one patch with small flecks of sun, soft at its rim
   // (js/render-senca.js does it for the plants with a height; the roadside mesquites have none, treeH above). Crowns from a third of the height up
-  let agSencaM = null;
-  function agSencaMat() {
-    if (agSencaM) return agSencaM;
-    const m = agSencaM = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  const agSencaM = [null, null];
+  function agSencaMat(li) {   // (li 1: the crowns of twigs, whose leaves throw it from both sides; it lies 0.8 m behind them, so the sunny side of a crown stays bright and the underside goes dark)
+    if (agSencaM[li]) return agSencaM[li];
+    const m = agSencaM[li] = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAgS;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat agK = smoothstep( 0.34, 0.5, position.y );\ntransformed += normal * 0.045 * agK;')
         .replace('#include <project_vertex>', ['#include <project_vertex>', '#ifdef USE_INSTANCING', 'vec4 agF = modelViewMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );', 'vec3 agN = mat3( modelViewMatrix ) * mat3( instanceMatrix ) * normal;',
-          'vAgS = vec3( mvPosition.xy - agF.xy + fract( instanceMatrix[ 3 ].xz * 7.31 ) * 17.0, agK * ( 1.3 - abs( normalize( agN ).z ) ) );', '#else', 'vAgS = vec3( 0.0 );', '#endif'].join('\n'));
+          'vAgS = vec3( mvPosition.xy - agF.xy + fract( instanceMatrix[ 3 ].xz * 7.31 ) * 17.0, agK * ( 1.3 - abs( normalize( agN ).z ) ) );', '#else', 'vAgS = vec3( 0.0 );', '#endif', li ? 'gl_Position.z -= projectionMatrix[ 2 ][ 2 ] * 0.8 * agK;' : ''].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', ['#include <common>', 'varying vec3 vAgS;', 'float agH( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
         'float agS( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( agH( i ), agH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( agH( i + vec2( 0.0, 1.0 ) ), agH( i + 1.0 ), f.x ), f.y ); }'].join('\n'))
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ( vAgS.z > 0.0 && 0.62 * agS( vAgS.xy / 0.3 ) + 0.38 * agS( vAgS.xy / 0.13 + 5.3 ) < 0.24 + 0.24 * vAgS.z ) discard;');
     };
-    m.customProgramCacheKey = () => 'agSenca'; return m;
+    m.customProgramCacheKey = () => 'agSenca' + li; return m;
   }
   // the chain-link fence's picture, half a metre square: meshes of 5 cm, wires 4 mm thick; farther off they melt into a thin brown haze
   function agMrezaTex(aniso) {
@@ -703,11 +746,18 @@
     }
     const t = new THREE.DataTexture(agBiljePix, W, C, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
-  function agBilje({ root, out, excluded, vergeAt }) {
+  // the trees' places and the crowns' radii, from the instances the shared builder has set ([x, z, r])
+  function agDebla(root, mat) {
+    const L = [], m = new THREE.Matrix4(), b = new THREE.Box3();
+    root.traverse((o) => { if (!o.isInstancedMesh || o.material !== mat) return; b.setFromBufferAttribute(o.geometry.attributes.position); const w = (b.max.x - b.min.x + b.max.z - b.min.z) / 4; o.updateWorldMatrix(true, false);
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); const e = m.elements; L.push([e[12], e[14], w * Math.hypot(e[0], e[2])]); } });
+    return L;
+  }
+  function agBilje({ root, out, excluded, vergeAt }, debla) {
     const T = API.T, N = T.N, gH = API.nrGround, lo = API.LOD.tier === 0, R = rng(51701), pos = [], nor = [], col = [], uv = [], idx = [], SX = -0.888, SZ = -0.459;   // (SX, SZ: along the ground towards the sun, the look's sunOff)
     const H = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
     const sum = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return lerp(lerp(H(i, j), H(i + 1, j), u), lerp(H(i, j + 1), H(i + 1, j + 1), u), v); };
-    const list = (c, P, k, a) => { const n = pos.length / 3, u0 = c / 8 + 0.002, u1 = (c + 1) / 8 - 0.002; P.forEach((p, q) => { pos.push(p[0], p[1], p[2]); nor.push(0, 1, 0); col.push(k[0], k[1], k[2], a); uv.push(q === 1 || q === 2 ? u1 : u0, q > 1 ? 1 : 0); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    const list = (c, P, k, a, v) => { const n = pos.length / 3, u0 = c / 8 + 0.002, u1 = (c + 1) / 8 - 0.002; P.forEach((p, q) => { pos.push(p[0], p[1], p[2]); nor.push(0, 1, 0); col.push(k[0], k[1], k[2], a.length ? a[q] : a); uv.push(q === 1 || q === 2 ? u1 : u0, v || (q > 1 ? 1 : 0)); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     // one plant: its kind (the picture's square), width and height, its colour and number of leaves; y: no lower than that
     const rastlina = (x, z, c, W, h, k, n, y) => {
       const tla = (u, v) => Math.max(gH(u, v), y) + 0.07, r = W * (c === 2 ? 0.62 : 0.55), sx = x - SX * h * 0.35, sz = z - SZ * h * 0.35, g = tla(x, z) - 0.05, a0 = R() * TAU;
@@ -737,8 +787,29 @@
       const q = R(), s = 0.86 + 0.28 * R(), k = (c === 6 ? [0.66, 0.6, 0.54] : SL[q < 0.6 ? 0 : q < 0.9 ? 1 : 2]).map(v => v * s);
       kr.push([x, z, c, r, e, k, c === 5 ? 0.5 + 0.35 * g : 0.95, c === 5 ? R() * TAU : (R() - 0.5) * 0.7]);
     }
+    const RL = rng(51702), cez = (x, z) => { const [i, o] = kje(x, z); return [Math.abs(o) - (o > 0 ? T.br[i] : T.bl[i]), o]; };
+    // the litter under the trees: fallen leaflets, pods and twigs, thick by the trunk and thin to the crown's edge
+    for (const [x, z, r] of debla) for (const [f, a] of [[0.6, 1], [1.05, 0.85]]) {
+      const g = RL() * TAU, u = x + Math.cos(g) * r * 0.14, v = z + Math.sin(g) * r * 0.14, [d] = cez(u, v), q = Math.min(r * f * (0.9 + 0.25 * RL()), d - 0.7), s = 0.9 + 0.2 * RL();
+      if (q > 0.7 && !agNa(agPoti, u, v, q * 0.8, -1)) kr.push([u, v, 7, q, 0.8 + 0.2 * RL(), [0.47 * s, 0.37 * s, 0.27 * s], a, RL() * TAU]);
+    }
+    // wheel tracks: a dirt track round the oval outside the wall and one inside it, and where the infield's cross-road has no asphalt. Two
+    // lines of fine pale dust, each with a thin dark edge, bending round the trunks, here worn deep and there almost gone
+    const AGs = [0, 0, 0], sled = (P, se, m) => {
+      const B = P.map(([x, z]) => debla.filter((t) => Math.abs(t[0] - x) < 9 && Math.abs(t[1] - z) < 9));
+      for (let k = 0; k < 30; k++) for (let i = 1; i < P.length - 1; i++) { const q = P[i], a = P[i - 1], b = P[i + 1]; q[0] = q[0] * 0.5 + (a[0] + b[0]) * 0.25; q[1] = q[1] * 0.5 + (a[1] + b[1]) * 0.25;
+        for (const t of B[i]) { const u = q[0] - t[0], v = q[1] - t[1], d = Math.hypot(u, v) || 1e-3; if (d < 2.7) { q[0] = t[0] + u / d * 2.7; q[1] = t[1] + v / d * 2.7; } } }
+      const Q = P.map(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, nz = (a[0] - b[0]) / l, [d, o] = cez(x, z);
+        const w = excluded(x, z) || excluded(x + nx * 1.6, z + nz * 1.6) || excluded(x - nx * 1.6, z - nz * 1.6) || d < 3 || agNa(agPoti, x, z, 0.5, -1) ? 0 : m * sstep(0.2, 0.62, sum(i / 11 + se, se * 3.7)) * sstep(0, 5, Math.min(i, P.length - 1 - i));
+        return [x, z, nx, nz, w, 0.5 + 0.5 * sum(i / 2.3, se + 9), 0.7 + 0.6 * sum(i / 3.7, se + 31)]; });
+      for (let i = 0; i < Q.length - 1; i++) { const a = Q[i], b = Q[i + 1]; if (!a[4] && !b[4]) continue; agTal(a[0], a[1], AGs, 0.5);
+        for (const [o, h, k, f] of [[-0.8, 0.3, 1.16, 0.62], [0.8, 0.3, 1.16, 0.62], [-0.8 + 0.24, 0.1, 0.55, 0.4], [0.8 + 0.24, 0.1, 0.55, 0.4]]) { const t = (q, e) => { const x = q[0] + q[2] * e, z = q[1] + q[3] * e; return [x, gH(x, z) + 0.05, z]; }, w = f * a[4] * a[5], y = f * b[4] * b[5];
+          kr.push([[t(a, o - h * a[6]), t(a, o + h * a[6]), t(b, o + h * b[6]), t(b, o - h * b[6])], AG_TON.map((q, n) => AGs[n] * q * k * 0.5), [w, w, y, y]]); } }
+    };
+    for (const [se, a, m, f] of [[3.1, 15, 7, 1], [8.7, 21, 8, 0.8], [5.3, -11, 5, 0.9]]) { const P = []; for (let i = 0; i <= N; i += 1.5) { const j = Math.floor(i) % N, q = a < 0 ? -1 : 1, o = (q > 0 ? T.br[j] : -T.bl[j]) + a + q * m * (sum(i / 31 + se, se) * 2 - 1); P.push([T.px[j] + T.nx[j] * o, T.pz[j] + T.nz[j] * o]); } sled(P, se, f); }
+    { const P = [], a = [123, -158], b = [51, -73], n = 37; for (let i = 0; i <= n; i++) { const t = i / n, o = Math.sin(t * Math.PI) * 2.5; P.push([lerp(a[0], b[0], t) + o, lerp(a[1], b[1], t) + o * 0.8]); } sled(P, 12.4, 1.1); }
     for (let i = kr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), q = kr[i]; kr[i] = kr[j]; kr[j] = q; }
-    for (const q of kr) krpa(...q);
+    for (const q of kr) if (q.length > 3) krpa(...q); else list(3, q[0], q[1], q[2], 0.5);
     for (let gz = z0 - 74; gz < z1 + 74; gz += KV) for (let gx = x0 - 74; gx < x1 + 74; gx += KV) {
       const x = gx + KV * R(), z = gz + KV * R(), [i, o] = kje(x, z), d = Math.abs(o) - (o > 0 ? T.br[i] : T.bl[i]); if (d < 2.2 || (o > 0 && d > 62)) continue;
       const g = sk(x, z), jarek = o > 0 ? sstep(38, 46, d) : 0;   // (jarek: by the ditch)
@@ -746,6 +817,7 @@
       if (o < 0) { if (agNa(agPoti, x, z, 1.7, -1)) continue; if (agNa(agPoti, x, z, 3.6, -1)) n += 0.9; }
       for (let k = Math.floor(n * red + R()), q = 0; q < k; q++) { const a = R() * TAU, r = q ? 0.35 + 1.5 * R() : 0, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (!excluded(u, v) && !(q && o < 0 && agNa(agPoti, u, v, 1.5, -1))) ena(u, v, o < 0 ? 0.03 : lerp(0.05, 0.36, jarek), 1, -1e9); }
     }
+    for (const [x, z, r] of debla) for (let k = Math.floor((1.2 + r * 0.7) * red * RL() * 2); k > 0; k--) { const a = RL() * TAU, q = r * (0.3 + 0.85 * RL()), u = x + Math.cos(a) * q, v = z + Math.sin(a) * q; if (cez(u, v)[0] > 1.6 && !excluded(u, v) && !agNa(agPoti, u, v, 1, -1)) ena(u, v, 0.16, 1, -1e3); }
     // the weeds at the walls' feet, in the earth and the litter the wind leaves there: not where it is paved
     for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
       const s = i * T.ds, bar = side > 0 ? T.br[i] : T.bl[i], p = side < 0 ? T.pitAt(s) || T.pitLead(s) >= 0 : s > 1204 || s < 246; if (p) continue;
@@ -867,7 +939,7 @@
     }
   }
   const agExtra = API.rbLook.aguascalientes.extra = (ctx) => {
-    const { scen, out, root, tex, vergeAt } = ctx; boksMize(scen, out.pitBoxes); agBilje(ctx);
+    const { scen, out, root, tex, vergeAt } = ctx; boksMize(scen, out.pitBoxes); out.agBilje = (debla) => agBilje(ctx, debla);   // (called once the trees stand)
     const T = API.T, N = T.N, mesh = (pos, nor, col, uv, idx, mat, name) => {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, col.length / pos.length * 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = name; root.add(m); };
@@ -1002,16 +1074,22 @@
     for (const k in g.attributes) { const a = g.attributes[k], w = a.itemSize, A = a.array, B = A.slice(); for (let i = 0; i < n * 3; i++) for (let c = 0; c < w; c++) A[i * w + c] = B[J[i] * w + c]; a.needsUpdate = true; }
   }
   // the stands' steps (their material adds a value to the stock vertex shader, so js/perf-mesta.js leaves them whole; they cast no shadow): of
-  // each mesh only the stretch between the first and the last run of triangles in the camera's view is drawn
+  // each mesh only the stretch between the first and the last run of triangles in the camera's view is drawn. The runs go round the middle of the
+  // track (agUredi), so the stretch is what the longest gap leaves; the list's first half stands once more behind its end for a stretch over the seam
   function agOkno(m) {
     agUredi(m, true); const g = m.geometry, p = g.attributes.position.array, I = g.index.array, seg = Math.max(48, Math.ceil(I.length / 768)) * 3, B = [], F = new THREE.Frustum(), M = new THREE.Matrix4(), v = new THREE.Vector3();
     for (let a = 0; a < I.length; a += seg) { const b = new THREE.Box3(); for (let j = a; j < Math.min(I.length, a + seg); j++) b.expandByPoint(v.fromArray(p, I[j] * 3)); B.push(b.expandByScalar(0.5)); }
+    const n = B.length, h = n >> 1, vse = I.length, J = new I.constructor(vse + h * seg); J.set(I); J.set(I.subarray(0, h * seg), vse); g.setIndex(new THREE.BufferAttribute(J, 1));
+    const mesto = (k) => k < n ? k * seg : vse + (k - n) * seg;
     m.onBeforeRender = (r, sc, cam) => {
       F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, m.modelViewMatrix));
-      let a = 0, b = B.length; while (a < b && !F.intersectsBox(B[a])) a++; while (b > a && !F.intersectsBox(B[b - 1])) b--;
-      g.setDrawRange(a * seg, Math.min(I.length, b * seg) - a * seg);
+      let a = -1, b = 0, z = -1, d = -1;   // (the first run in view, the last one so far, and the longest gap between two: where it ends, how long it is)
+      for (let k = 0; k < n; k++) if (F.intersectsBox(B[k])) { if (a < 0) a = k; else if (k - b - 1 > d) { d = k - b - 1; z = k; } b = k; }
+      if (a < 0) g.setDrawRange(0, 0);
+      else if (d > a + n - 1 - b && z - d <= h) g.setDrawRange(z * seg, mesto(n + z - d) - z * seg);
+      else g.setDrawRange(a * seg, Math.min(vse, (b + 1) * seg) - a * seg);
     };
-    m.onAfterRender = () => g.setDrawRange(0, Infinity);
+    m.onAfterRender = () => g.setDrawRange(0, vse);
   }
   // the pit crews (js/render.js, setupCrew): their meshes were drawn within ~270 m of the pit lane whole, all 76 men of them, also when all of
   // them were out of the view (frustumCulled false). For the time of each picture (the big screen's too) a mesh gets lists of its own with only the
@@ -1087,12 +1165,16 @@
     // (the shared sealed cracks are drawn as thick scribbles from a picture: this oval has its own, agTlak; let through: the arrows into the pits, and nine plain repair patches, at the places where the shared builder lays a patch and no crack)
     if (out && API.T) { const T = API.T, a = T.startS + T.def.pit[1] - 42, L = T.len, AG_ZAP = [27, 165, 308, 428, 576, 702, 858, 1009, 1185]; out.wearBare = (s) => { const d = (((s - a + 1.5) % L) + L) % L, e = (((s - T.startS) % L) + L) % L; return (d > 35 || d % 16 > 3) && !AG_ZAP.some(z => Math.abs(e - z) < 3); }; }
     if (out && out.asphaltMat) out.asphaltMat.color.setRGB(1.085, 1, 0.965);   // (a sun-bleached warm grey, as in the satellite's pictures: the shared shade is a little blue)
+    let listM = null;
+    const vListe = (m) => { if (listM) return listM; const pr = m.onBeforeCompile, kl = m.customProgramCacheKey(); listM = m.clone(); listM.onBeforeCompile = (sh, r) => { pr.call(listM, sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \)/g, '( true )'); }; listM.customProgramCacheKey = () => kl + 'agList'; listM.map = agListTex(4); out.ownTex.push(listM.map); listM.alphaTest = 0.5; listM.side = THREE.DoubleSide; listM.shadowSide = THREE.DoubleSide; return listM; };   // (the trees' own material, with the picture of the twigs)
     if (out && out.root) out.root.traverse((o) => {
       if (!o.isMesh) return;
+      if (o.isInstancedMesh && o.geometry.attributes.uv && !o.material.map && o.material.vertexColors) o.material = vListe(o.material);
       const am = o.material; if (am.map && am.map === tex.asphalt && am !== out.asphaltMat && am.polygonOffsetFactor === -1 && !o.name) am.color.setRGB(1.095, 1, 0.95);   // (the infield's and the pits' roads: older, dusty asphalt, warmer than the oval's)
       if (out.agMreza && (o.name === 'agMrezaVrh' || o.material.map && o.material.map === tex.fence)) { o.material = out.agMreza; o.castShadow = false; o.renderOrder = 1; }   // (the chain-link fence, drawn after the plants behind it)
-      else if (o.isInstancedMesh && o.castShadow && !o.customDepthMaterial && (o.geometry.attributes.position.agKr || o.userData.th === AG_HUI)) o.customDepthMaterial = agSencaMat();
+      else if (o.isInstancedMesh && o.castShadow && (o.material === listM || (!o.customDepthMaterial && (o.geometry.attributes.position.agKr || o.userData.th === AG_HUI)))) o.customDepthMaterial = agSencaMat(o.material === listM ? 1 : 0);
     });
+    if (out && out.agBilje) { out.agBilje(listM ? agDebla(out.root, listM) : []); delete out.agBilje; }
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
     // winter without snow (render.js's snowy(): out.noSnow, as js/world-chapman.js): the plain's winter is its dry season, sunny with frosty
     // mornings (January's lows ~4 °C); the last snow that covered the town fell on 12 December 1997 (~10 cm, gone in hours; NOAA's station at
