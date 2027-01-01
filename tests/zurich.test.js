@@ -186,7 +186,22 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
       ZD.cross.length >= 55 && !miss.length && A.length >= 40 && of('stop').length >= 15 && of('word').length >= 20 && of('slab').length === ZD.paint.slabs.length && !off.length && !wrong.length,
       `${X.length} crossings, ${A.length} arrows, ${of('stop').length} stop lines, ${of('word').length} words, ${of('slab').length} slabs${miss.length || off.length || wrong.length ? '; not right: ' + JSON.stringify([miss, off, wrong]).slice(0, 300) : ''}`);
   }
-  check('the world: the planes of the Neumühlequai stand in a row between the road and the river (at least 9 of the measured ones)', out.stats.quayTrees >= 9, `${out.stats.quayTrees} trees`);
+  check('the world: the planes of the Neumühlequai stand in a row between the road and the river (at least 12 of the measured ones)', out.stats.quayTrees >= 12, `${out.stats.quayTrees} trees`);
+  // the streets and gardens above the road (ZD.ter, docs/proge/zurich.md, the 24th round): the ground over the road as measured on swissALTI3D behind the walls, the road's own level at their foot;
+  // no wall nearer than 0.3 m behind a barrier, none higher than 1.5 m in a street's mouth (the service way at 4520-4545 m is an underpass)
+  { const over = (m, o) => { const k = Math.round(m / W.ds); return out.groundH(W.px[k] + W.nx[k] * o, W.pz[k] + W.nz[k] * o) - W.hy[k]; }, RT = out.retain || [], ST = out.stairs || [];
+    const H = [[1260, 21, 5.3], [2590, 18, 3.9], [2700, -21, 2.8], [4200, 18, 2.7], [4300, 18, 3.7], [4440, 18, 5.7], [4480, 18, 6.8]].map(([m, o, h]) => [m, over(m, o) - h, over(m, o > 0 ? 9 : -9)]);
+    const len = RT.reduce((a, r) => a + r[4], 0), near = RT.length ? behind(RT) : 0, over2 = (r, L) => { for (let q = 0; q + 3 < L.length; q += 2) { const dx = L[q + 2] - L[q], dz = L[q + 3] - L[q + 1],
+      t = Math.max(0, Math.min(1, ((r[0] - L[q]) * dx + (r[1] - L[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(r[0] - L[q] - dx * t, r[1] - L[q + 1] - dz * t) < 2) return true; } return false; };
+    const across = RT.filter(r => r[3] - r[2] > 1.5 && ZD.roads.some(w => !/footway|steps|path|cycleway|service/.test(w[0]) && over2(r, w.find(v => Array.isArray(v)))));
+    check('the world: the streets and gardens above the road stand at their measured heights behind stone walls, the walls behind the barriers and across no street',
+      H.every(([, d, f]) => Math.abs(d) < 0.6 && f > -0.5 && f < -0.1) && len > 900 && len < 1150 && near > 0.3 && !across.length,
+      `${RT.length} pieces, ${len.toFixed(0)} m, the nearest ${near.toFixed(2)} m behind a barrier; to the measured height ${H.map(([m, d]) => m + ' m ' + d.toFixed(2)).join(', ')}${across.length ? '; across a street: ' + JSON.stringify(across.slice(0, 4)) : ''}`);
+    const se = ST.map(([, kind, R]) => [kind, Math.min(...R.map(r => r[4] - r[3])), Math.min(...R.map(r => r[5] - r[4])), behind(R.map(r => r[1]))]);
+    check('the world: the steps and the ramp along the Seilergraben\'s wall lead from the pavement up to the street above, behind the barriers',
+      se.length === 2 && se[0][0] === 1 && se[1][0] === 0 && se.every(([, a, b, c]) => a >= 0 && a < 0.2 && b >= 0 && b < 0.2 && c > 0.3), se.map(v => v.map(q => q.toFixed(2)).join('/')).join(', ')); }
+  check('the world: both churches with a measured roof carry it, and the houses cut by the race\'s barriers keep their flat roofs', out.roofAt.has(979) && out.roofAt.has(612) && out.stats.facades.cutFlat >= 5,
+    `${out.stats.facades.cutFlat} cut houses with a flat roof`);
   // the strips between the road and the barriers: as grey as the road on the average (measured: 0.97 of its tone, as neutral), and the lawns that reach the road never on it
   { const V = out.verge; check('the world: the strips beside the road in the road\'s own tone, as the aerial image shows them, and the lawns along them beside the road', V.tone > 0.9 && V.tone < 1.05 && V.warm > 0.97 && V.warm < 1.05 && V.beds >= 150 && V.bedIn >= 0, `tone ${V.tone.toFixed(3)}, warmth ${V.warm.toFixed(3)}, ${V.beds} pieces of lawn, the nearest ${V.bedIn.toFixed(2)} m beside the road`); }
 }
