@@ -2,3 +2,4 @@
 - `obrobe-superkombi-prej-potem.webp`: SUPERKOMBI, izbrani predlog 1 v igri: levo PREJ, desno POTEM; zgoraj od blizu, spodaj običajen pogled. Črta 1 cm brez sija, barve iste, območje za prst isto.
 - `obrobe-perun-prej-potem.webp`: PERUN, isto.
 - `obrobe-dotik-prej-potem.webp`: cel zaslon po dotiku turba: odpre se isti meni kot prej, obrobe delov so ožje.
+- `obrobe-novi-motorji-prej-potem.webp`: novi motorji (M0) z ožjimi obrobami: PERUN V12, MEDVED, HUDOURNIK 26; poskusna združitev obeh vej.
