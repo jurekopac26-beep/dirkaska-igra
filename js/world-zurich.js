@@ -2941,19 +2941,21 @@
     { const SB = ZD.street && ZD.street.barr, BW = SB ? SB.map(b => [b[0], b[1], b.slice(2)]) : ZD.walls.map(([k, fl]) => [k, 0, fl]), WR = SB ? 150 : 40, RL = [0.3, 0.32, 0.32];
       // the pieces [ax, az, bx, bz] of the line a-b at least 0.8 m behind the race's barriers (tried every ~0.5 m; the whole line where none
       // of it is nearer, nothing where its middle is)
-      const behindBar = (a, b) => {
+      // (hedge: nor in the clipped hedges measured by the lake, drawn below in their own breadth)
+      const HG = ZD.paint.hedges || [], inHg = (i, x, z) => (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 && HG.some(h => i * ds > sAt(h[0][0]) - 2 && i * ds < sAt(h[h.length - 1][0]) + 2);
+      const behindBar = (a, b, hedge) => {
         const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz); if (len < 0.6) return [];
         if (nrDist(a[0] + dx / 2, a[1] + dz / 2) > len / 2 + 30) return [[a[0], a[1], b[0], b[1]]];
         const nm = nrNear(a[0] + dx / 2, a[1] + dz / 2); if (nm.i >= 0 && nm.dd < 0.8) return [];
         const m = Math.ceil(len * 2), R = []; let t0 = -1;
-        for (let t = 0; t <= m + 1; t++) { let ok = false; if (t <= m) { const nn = nrNear(a[0] + dx * t / m, a[1] + dz * t / m); ok = nn.i < 0 || nn.dd >= 0.8; }
+        for (let t = 0; t <= m + 1; t++) { let ok = false; if (t <= m) { const nn = nrNear(a[0] + dx * t / m, a[1] + dz * t / m); ok = nn.i < 0 || nn.dd >= 0.8 && !(hedge && nn.dd < 9 && inHg(nn.i, a[0] + dx * t / m, a[1] + dz * t / m)); }
           if (ok) { if (t0 < 0) t0 = t; } else if (t0 >= 0) { if (t - 1 > t0) R.push([a[0] + dx * t0 / m, a[1] + dz * t0 / m, a[0] + dx * (t - 1) / m, a[1] + dz * (t - 1) / m]); t0 = -1; } }
         return R; };
       for (const [k, h0, fl] of BW) {
         if (k === 4) continue;
         const pts = flat2(fl); let drew = false;
         for (let q = 0; q + 1 < pts.length; q++) {
-          for (const [ax, az, bx, bz] of behindBar(pts[q], pts[q + 1])) {
+          for (const [ax, az, bx, bz] of behindBar(pts[q], pts[q + 1], k === 2)) {
             const len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
             const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nrDist(mx, mz) > WR || inDeck(nn) || isWater(mx, mz) || onSideSt(mx, mz)) continue;
             const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = (k === 5 ? scenN : scen).get(mx, mz); drew = true;
@@ -2972,6 +2974,24 @@
           }
         }
         if (drew) nBarr++;
+      }
+      /* ---- the clipped hedges between the Utoquai and the lake (ZD.paint.hedges, measured on swisstopo's aerial picture and surface model): blocks 2-6 m
+         deep right behind the rail, cut flat at 1.1-1.7 m, where OSM has one line; their leaves lighter and darker as the other hedges' ---- */
+      out.hedges = [];
+      for (const H of HG) {
+        const a = H[0][0], b = H[H.length - 1][0], n = Math.ceil((b - a) / (LOD.tier === 0 ? 3 : 1.5)), rows = [], m = LOD.tier === 0 ? 1 : Math.max(1, Math.round(Math.max(...H.map(h => h[2] - h[1])) / 1.4));
+        for (let j = 0; j <= n; j++) {
+          const d = a + (b - a) * j / n, k = Math.max(0, H.findIndex((h, q) => q + 1 < H.length && d <= H[q + 1][0])), f = (d - H[k][0]) / (H[k + 1][0] - H[k][0]), [, o0, o1, hh] = H[k].map((v, q) => v + (H[k + 1][q] - v) * f);
+          const s = sAt(d) / ds, i = Math.floor(s) % N, i1 = (i + 1) % N, u = s - Math.floor(s), at = (A) => A[i] + (A[i1] - A[i]) * u, X = at(T.px), Z = at(T.pz), NX = at(T.nx), NZ = at(T.nz), gy = nrGround(X + NX * (o0 + o1) / 2, Z + NZ * (o0 + o1) / 2);
+          const P = [[o0, -0.3], [o0 - 0.03, hh * 0.62]]; for (let q = 0; q <= m; q++) P.push([o0 + 0.17 + (o1 - o0 - 0.34) * q / m, hh]); P.push([o1 + 0.03, hh * 0.62], [o1, -0.3]);
+          rows.push({ in: [X + NX * (o0 + o1) / 2, gy + hh * 0.3, Z + NZ * (o0 + o1) / 2], P: P.map(([o, h], q) => { const r = crH(Math.round((X + NX * o) * 5), Math.round((Z + NZ * o) * 5), 102) - 0.5, v = 1 + (crH(Math.round((X + NX * o) * 5), Math.round((Z + NZ * o) * 5), 108) - 0.5) * 0.5, w = h === hh ? o : o + (q < 2 ? 1 : -1) * Math.abs(r) * 0.07;
+            return [[X + NX * w, gy + h + (h > 0 ? r * 0.08 : 0), Z + NZ * w], (h === hh ? [0.185, 0.24, 0.14] : [0.15, 0.195, 0.115]).map(c => c * v)]; }) });
+          out.hedges.push([i, o0, o1, hh]);
+        }
+        const g = scen.get(rows[n >> 1].in[0], rows[n >> 1].in[2]);
+        for (let j = 0; j < n; j++) for (let q = 0; q + 1 < rows[j].P.length; q++) { const A = rows[j].P[q], B = rows[j].P[q + 1], C = rows[j + 1].P[q + 1], D = rows[j + 1].P[q]; g.quadO(A[0], B[0], C[0], D[0], A[1], rows[j].in, null, [A[1], B[1], C[1], D[1]]); }
+        for (const [r, e] of [[rows[0], rows[1]], [rows[n], rows[n - 1]]]) for (let q = 1; q + 1 < r.P.length; q++) g.triO(r.P[0][0], r.P[q][0], r.P[q + 1][0], [0.15, 0.195, 0.115], e.in);
+        nBarr++;
       }
     }
 

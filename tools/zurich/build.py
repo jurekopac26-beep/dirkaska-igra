@@ -365,7 +365,7 @@ def build_world():
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],
         'lanes': [[round(lap(a_), 1), round(lap(min(b_, L)), 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
-        'cross': OZN['prehodi'], 'paint': {'arrows': OZN['puscice'], 'stops': OZN['stop'], 'words': OZN['napisi'], 'rings': OZN['krogi'], 'ramps': OZN['klancine'], 'red': OZN['rdece'], 'yellow': OZN['rumene'], 'slabs': OZN['plosce']},
+        'cross': OZN['prehodi'], 'paint': {'arrows': OZN['puscice'], 'stops': OZN['stop'], 'words': OZN['napisi'], 'rings': OZN['krogi'], 'ramps': OZN['klancine'], 'red': OZN['rdece'], 'yellow': OZN['rumene'], 'slabs': OZN['plosce'], 'hedges': OZN['meje']},
         'parts': [p[:5] + [p[5:]] for p in PARTS if p[0] < len(J['landmarks'])],
         'street': STREET,
         'roof': ROOF,

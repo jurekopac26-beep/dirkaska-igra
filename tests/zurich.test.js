@@ -176,6 +176,9 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   { // the marks on the road at their measured places (tools/zurich/zurich-oznake.json), on the asphalt, each arrow in the lanes of its own direction
     const M = out.marks, of = (k) => M.filter(m => m[0] === k), X = of('cross'), A = of('arrow'), at = (s, o) => Math.abs(o) <= W.wAt(W.idx(W.startS + s)) + 0.2;
     const miss = ZD.cross.filter(c => !X.some(m => Math.abs(m[1] - c[0]) < 2.5)), off = M.filter(([, s, o]) => !at(s, o)), wrong = A.filter(a => A.some(b => a[3] > b[3] && Math.abs(a[1] - b[1]) < 12 && a[2] < b[2]));
+    { const H = out.hedges || [], close = H.filter(([i, a]) => !(a - W.br[i] >= 0.4)), deep = H.filter(([, a, b]) => b - a >= 1.5).length;   // (the samples' rail on the lake side)
+      check('the world: the clipped hedges between the Utoquai and the lake stand in their measured breadth behind the barrier', ZD.paint.hedges.length >= 6 && H.length > 100 && !close.length && deep > H.length * 0.9,
+        `${ZD.paint.hedges.length} hedges, ${H.length} rows, ${Math.min(...H.map(([, a, b]) => b - a)).toFixed(1)}-${Math.max(...H.map(([, a, b]) => b - a)).toFixed(1)} m deep${close.length ? '; too near the barrier: ' + JSON.stringify(close.slice(0, 4)) : ''}`); }
     check('the world: the zebra crossings, arrows, stop lines, words and concrete slabs on the road stand where they were measured, all on the asphalt, no arrow on the left of one against it',
       ZD.cross.length >= 55 && !miss.length && A.length >= 40 && of('stop').length >= 15 && of('word').length >= 20 && of('slab').length === ZD.paint.slabs.length && !off.length && !wrong.length,
       `${X.length} crossings, ${A.length} arrows, ${of('stop').length} stop lines, ${of('word').length} words, ${of('slab').length} slabs${miss.length || off.length || wrong.length ? '; not right: ' + JSON.stringify([miss, off, wrong]).slice(0, 300) : ''}`);

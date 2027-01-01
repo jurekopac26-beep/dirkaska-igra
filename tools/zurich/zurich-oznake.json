@@ -9,7 +9,8 @@
   "klancine": "[s, od o, do o]; karirasta vrsta na dvignjenem delu",
   "rdece": "[[s, o], ...]; rdeča kolesarska steza, široka 1,3 m, z rumenima črtkanima robovoma",
   "rumene": "[stran, od s, do s, vrsta, [s križcev]]; c = črta ob robniku, o = okvir s križem, z = cikcak postaje, d = črtkana",
-  "plosce": "[svetlost, [o, od s, do s], ...]; betonske plošče ob tirih in v vozišču ter siv tlakovan pas čez cesto; rob med točkami je raven; svetlost v igri da isto razmerje do asfalta ob plošči kot na posnetku (beton okrog 1,4, tlak 1,2)"
+  "plosce": "[svetlost, [o, od s, do s], ...]; betonske plošče ob tirih in v vozišču ter siv tlakovan pas čez cesto; rob med točkami je raven; svetlost v igri da isto razmerje do asfalta ob plošči kot na posnetku (beton okrog 1,4, tlak 1,2)",
+  "meje": "[[s, od o, do o, višina], ...]; strižene žive meje ob jezeru za ograjo steze (rob proti cesti najmanj 0,6 m za ograjo); med točkami raven rob"
  },
  "prehodi": [
   [9.2, 5.5], [114.4, 5], [342.4, 5], [660, 4], [1108, 3.5], [1132.2, 4],
@@ -60,6 +61,14 @@
   ["L", 284, 307.7, "c", [287.5, 291.8, 295.9, 300.1, 304.3]], ["L", 356.5, 372, "c", [360.1]], ["L", 985, 995.7, "c", []], ["L", 1007, 1016, "c", []], ["R", 1395, 1440, "c", []], ["L", 1927, 1937, "o", []],
   ["L", 2142, 2153, "o", []], ["L", 4689.5, 4714.3, "z", []], ["L", 6293, 6302, "c", []], ["L", 6302, 6310, "o", []], ["L", 6310, 6317, "c", []], ["L", 6336, 6366, "c", []],
   ["L", 6366, 6378, "o", []], ["L", 6378, 6402, "c", []], ["L", 6402, 6413, "o", []], ["L", 6413, 6418, "c", []], ["L", 6448, 6466, "d", []]
+ ],
+ "meje": [
+  [[13, 8.3, 12.9, 1.1], [24, 8.3, 12.9, 1.1], [27, 8.3, 10.3, 1.2], [38, 8.2, 10.4, 1.5], [64, 8.2, 10, 1.5], [84, 8.2, 10.2, 1.5]],
+  [[117, 8.2, 11.5, 1.7], [128, 8.2, 12.4, 1.7], [136, 8.2, 13.9, 1.7], [144, 8.2, 12.4, 1.7], [146, 8.2, 12.2, 1.7]],
+  [[187, 8.2, 10.3, 1.6], [247, 8.2, 10.3, 1.6]],
+  [[187, 11, 12.6, 1.6], [226, 11, 12.6, 1.6], [234, 11, 14.2, 1.6], [240, 11, 13, 1.6], [247, 11, 12.5, 1.6]],
+  [[6977, 8.3, 10.2, 1.5], [7006, 8.3, 10.2, 1.5]],
+  [[6977, 11.5, 13.9, 1.5], [7006, 11.5, 13.9, 1.5]]
  ],
  "plosce": [
   [0.445, [-3.05, 4047.6, 4101.3], [-2.5, 4047.6, 4101.3]], [0.445, [-1.1, 4047.6, 4101.4], [1.5, 4047.9, 4101.3]], [0.445, [2.5, 4047.7, 4101.3], [3.5, 4047.7, 4101.3]],
