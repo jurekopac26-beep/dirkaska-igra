@@ -122,6 +122,23 @@ for (const o of ALL) {
   }
   check('najprej se stemni, nato prve kaplje; toča in sneg do polne moči', !why, why);
 }
+// the snow's look, off until the user confirms it (VIDEZ): off, the weather's numbers know nothing of the snow's own clouds; on, the sky greys with
+// them before the snow and clears after it, softly in a race of 90 s too, and no other number changes
+{
+  const SN = ALL.filter(o => o.U.some(q => V.KINDS[q.k].snow)), on = (U, f, R) => { V.VIDEZ.mrak = true; const w = V.at(U, f, R); V.VIDEZ.mrak = false; return w; };
+  let why = V.VIDEZ.tla || V.VIDEZ.mrak ? 'vklopljeno' : '';
+  for (const o of SN) for (const len of [90 * 33, o.len]) {
+    const R = C.wxWide(len, o.open), N = Math.round(len / 33 * 60), q = o.U.find(q => V.KINDS[q.k].snow), m = on(o.U, (q.od + q.do) / 2, R); let p = null;
+    if (m.cl < 0.99 || m.sky < 0.79) why = why || `${o.id}: sredi snega oblaki ${m.cl.toFixed(2)}, nebo ${m.sky.toFixed(2)}`;
+    for (let j = 0; j <= N; j++) {
+      const f = j / N, a = V.at(o.U, f, R), b = on(o.U, f, R);
+      if (a.cl || b.sky < a.sky || NUM.some(k => k !== 'sky' && a[k] !== b[k])) why = why || `${o.id}, f ${f.toFixed(4)}: ${JSON.stringify(a)} ${JSON.stringify(b)}`;
+      if (p && Math.max(Math.abs(b.cl - p.cl), Math.abs(b.sky - p.sky)) > 0.004) why = why || `${o.id}, f ${f.toFixed(4)}: oblaki ${p.cl.toFixed(3)} → ${b.cl.toFixed(3)}`;
+      p = b;
+    }
+  }
+  check('oblaki snega izklopljeni; vklopljeni pridejo in gredo brez skoka', !why && SN.length === 3, why || SN.map(o => o.id).join(', '));
+}
 
 // in a race (Core, no driving: the player's distance set by hand): the rain by the share at any pace, the plan's times real and in order, the road
 // wet after the downpour and dry again before the snow; a race's whole day over in ~4 and ~30 minutes

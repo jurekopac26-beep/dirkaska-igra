@@ -20,6 +20,10 @@
     llogara: { g: [0.7, 0.55, 0.85, 0.25], t: [0.75, 0.02, 0.5, 0.9], x: [0.7, 0.55, 0.85, 0.6], bank: [0.3, 0.6] },   // (the snow of a few days)
     bikernieki: { g: [0.85, 0.5, 0.8, 0.3], t: [0.8, -0.02, 0.48, 0.9], x: [0.75, 0.55, 0.85, 0.6] },   // (a circuit: no plough's banks)
   };
+  // the snow of a »Changing« day (js/vreme-urnik.js) on a road whose schedule has a piece of it: on the ground and the rocks only, by the piece's own
+  // strength S.k (js/vreme-ucinki.js lie), not by the season. Only with VremeUrnik.VIDEZ.tla (off until the user confirms it)
+  const DAY = { g: [1, 0.45, 0.8, 0.3], x: [1, 0.55, 0.85, 0.6] };
+  const dayOf = (def) => { const V = window.VremeUrnik; return V && V.VIDEZ.tla && V.has(def) && V.urnik(def).some(p => /^sneg/.test(p.k)) ? DAY : null; };
   const CB = { g: [0.35, 0, 0, 0], t: [0.3, 0.16, 4.0, 1], x: [0.3, 0, 0, 0] }, CATS = ['g', 't', 'x'];
   const K = {}, B = {}, SC = { value: new THREE.Color(0.9, 0.93, 0.97) };   // (shared by every patched material of the category: set each frame)
   for (const c of CATS) { K[c] = { value: new THREE.Vector4(0, 0, 1, 1) }; B[c] = { value: new THREE.Vector4() }; }
@@ -148,11 +152,11 @@
   // each frame (the scene's onBeforeRender: one per render): on in winter (a world painted for its season: its own), else the strength 0
   function frame(sc) {
     const w = sc.userData.snegW, S = w && w.sneg, R = typeof Render !== 'undefined' ? Render : null;
-    const on = !!(S && R && (!R.world || R.world === w) && (w.ownSeason ? w.season === 'winter' : R.atmos && R.atmos.season === 'winter' && !w.noSnow));
+    const on = !!(S && R && (!R.world || R.world === w) && (S.plan ? S.k > 0 : w.ownSeason ? w.season === 'winter' : R.atmos && R.atmos.season === 'winter' && !w.noSnow));
     if (on && !S.done) prepare(w);
     for (const c of CATS) {
       const v = on && S.L[c], b = (on && S.L[c + 'b']) || CB[c];
-      if (v) { K[c].value.set(v[0], v[1], v[2], v[3]); B[c].value.set(b[0], b[1], b[2], b[3]); } else K[c].value.x = 0;
+      if (v) { K[c].value.set(S.plan ? v[0] * S.k : v[0], v[1], v[2], v[3]); B[c].value.set(b[0], b[1], b[2], b[3]); } else K[c].value.x = 0;
     }
     if (S && S.banks) S.banks.visible = on;
   }
@@ -163,10 +167,10 @@
   }
   const build = World.build;
   World.build = function (scene, track, tex) {
-    const o = build.apply(this, arguments), id = track && track.def && track.def.id, L = LOOK[id], mine = !!(L && o && o.root);
-    if (mine) o.sneg = { id, L, T: track, tex: tex || {}, done: false, banks: null, stats: null };
+    const o = build.apply(this, arguments), id = track && track.def && track.def.id, D = LOOK[id] ? null : dayOf(track && track.def), L = LOOK[id] || D, mine = !!(L && o && o.root);
+    if (mine) o.sneg = { id, L, plan: !!D, k: 0, T: track, tex: tex || {}, done: false, banks: null, stats: null };
     if (scene && scene.userData) { scene.userData.snegW = mine ? o : null; if (mine) hook(scene); }
     return o;
   };
-  World.sneg = { LOOK, K, B };
+  World.sneg = { LOOK, K, B, prep: (w) => { const S = w && w.sneg; if (S && S.plan && !S.done) prepare(w); } };   // (prep: the start of a race on such a day, before the shaders are made)
 })();

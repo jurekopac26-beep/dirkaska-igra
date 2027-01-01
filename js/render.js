@@ -4509,6 +4509,11 @@ const Render = (function () {
       K.off = [s0[0] * 1.6, 30, s0[2] * 1.6]; K.tint = [1.1, 0.97, 0.86]; K.uHaze = 0.34 * (1 - r); K.hazeCol = [1, 0.6, 0.32];
       K.shT = [0.97, 0.96, 1.04]; K.hiT = [1.07, 0.99, 0.88]; K.bloom = 0.5; K.lit = [0.97, 0.85, 0.74];
       if (EXT.vecer && curTrack) EXT.vecer.dusk(K, curTrack.def, r);   // (a real track's evening: a little later, js/render-vecer.js)
+      const cl = curRace && vreme.w && vreme.w.cl || 0;   // (a schedule's snow with its own clouds: VremeUrnik.VIDEZ.mrak, off until the user confirms it; the evening round it grey, not pink)
+      if (cl) {
+        to(K.fog, 0x848b99, 0.8 * cl); to(K.sky, 0x7c8798, 0.7 * cl); to(K.gnd, 0x4a4c52, 0.5 * cl); to(K.sunC, 0xc4c8d2, 0.75 * cl);
+        const near = (a, b) => a.map((v, i) => v + (b[i] - v) * 0.8 * cl); K.tint = near(K.tint, [0.97, 0.99, 1.03]); K.hiT = near(K.hiT, [1, 1, 1]); K.lit = near(K.lit, [0.84, 0.87, 0.92]); K.uHaze *= 1 - 0.8 * cl;
+      }
     }
     if (EXT.sonce && curTrack && atmos.season !== 'winter') EXT.sonce.apply(D, K, dawn, curTrack.def, id);   // (a real track's sun from its place, date and hour: js/render-sonce.js)
     if (EXT.nebo && curTrack && atmos.season !== 'winter') EXT.nebo.light(D, curTrack.def, id, r);   // (the shade under the hour's sky: js/render-nebo.js)

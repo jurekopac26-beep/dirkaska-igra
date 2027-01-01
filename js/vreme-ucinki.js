@@ -7,6 +7,7 @@
 //    where the cars drive (LAY), a little patchy; hail lies on the road as white stones (no tracks): their grain is the mesh's alphaMap.
 //    A layer and deep snow hide the road's centre line (a strip of the mesh over it, its alpha raised by the depth: COVER); a dusting
 //    and hail leave it showing through, as the road.
+//    The ground beside the road is white too, lightly, as long as the road (TLA; only with VremeUrnik.VIDEZ.tla, off until the user confirms it)
 //  - hail: a crack in the top-left of the screen at the first hail that stays to the end of the race (a canvas over the game, drawn once).
 // The grip of it: VremeUrnik.grip (game.js, Race.cold.gk)
 (function (root) {
@@ -16,6 +17,7 @@
   // the alpha by the depth (0: hail) at a place on the road's width, times the mesh's opacity: outside the road, at its edge, half way in, beside
   // the line, on a track, between the tracks; the centre line's strip is COVER's
   const LAY = [[0, 0, 0, 0], [0.8, 2, 0.8, 0.8], [1, 1.5, 0.95, 1], [1, 0.75, 1, 1], [0.9, 0.4, 0.9, 0.9], [1, 0.65, 1, 1]], STRIP = 6, TILE = 2.4;   // (TILE: the grain's tile, m)
+  const TLA = [0, 0.55, 0.8, 0.95];   // the white of the ground beside the road by the snow's depth (js/world-sneg.js DAY)
   const VR = 14, ROWS = 96;   // the vertices of a row across the road; the rows of a piece
   let mesh = null, crack = null, cracked = false, covered = -1, grains = null;   // (mesh: the group of the pieces)
   function cover(M, d, at) {   // the grain and the alphas for the depth d: a few pieces a step, the one with the row `at` (the car's) first, then on ahead
@@ -35,7 +37,9 @@
     if (k === 1) for (let i = 0; i < 1500; i++) { const v = rnd() < 0.5 ? 90 : 255; dot(1.5 + 7 * rnd() * rnd(), 'rgba(' + v + ',' + v + ',' + v + ',0.35)'); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
+  function lie(world, k) { const S = world && world.sneg; if (S && S.plan) S.k = k; }   // the snow on the ground beside the road, 0..1
   function reset() {
+    const R = typeof Render !== 'undefined' ? Render : root.Render; lie(R && R.world, 0);
     cracked = false; if (crack) crack.style.display = 'none';
     if (mesh) show(false);
   }
@@ -96,6 +100,7 @@
     const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world;
     if (!T || !scene || !w) return;
     const d = depthOf(w), sn = d ? DEPTH[d] * Math.min(1, (+w.snow || 0) / d) : 0, hl = HAIL * Math.max(0, Math.min(1, +w.hail || 0)), op = Math.max(sn, hl);   // (d: the whole depth, not w.snow: a fraction while the snow comes or goes)
+    lie(world, d ? TLA[d] * Math.min(1, (+w.snow || 0) / d) : 0);
     stale(T, world, scene); if (op > 0.01 && !mesh && root.THREE) mesh = build(T, world, scene);
     if (mesh) { const on = op > 0.01, q = race.player && race.player.q; if (on) cover(mesh, sn >= hl ? d : 0, q && q.i > 0 ? q.i / mesh.userData.st : 0); show(on); mesh.userData.m.opacity = op; }
     if (w.hail > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
@@ -105,6 +110,7 @@
     const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world, U = race && race.vreme && race.vreme.U;
     if (!T || !scene || !U || !root.THREE || !U.some(p => /^(sneg|toca)/.test(p.k))) return;
     stale(T, world, scene); if (!mesh) mesh = build(T, world, scene);
+    if (typeof World !== 'undefined' && World.sneg) World.sneg.prep(world);   // (the ground's shaders too)
   }
   const api = { DEPTH, HAIL, COVER, reset, prep, step, get info() { const m = mesh && mesh.userData.m; return { snow: !!mesh && mesh.visible, opacity: m ? +m.opacity.toFixed(3) : 0, mid: m && covered > 0 ? +(COVER[covered] / DEPTH[covered] * m.opacity).toFixed(3) : 0, verts: mesh ? mesh.userData.verts : 0, crack: cracked }; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUcinki = api;

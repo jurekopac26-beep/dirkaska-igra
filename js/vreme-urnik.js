@@ -27,6 +27,10 @@
   const DUSK = 0.72;      // the evening from here: todK from 0 (day) to 0.75 (the night) at NIGHT, 1 at the finish
   const WIDE = 0.06;      // a change of the weather, in shares of the race: without a race's own (R.w, Core wxWide: shorter races wider, at least 15 s)
   const PREP = 0.08;      // a thunderstorm's build-up before it: the same (R.prep, at least 20 s)
+  // the look of a piece of snow, OFF until the user confirms it (pictures: the branch slike/changing-P30-0101): tla, the snow whitens the ground
+  // beside the road too, lightly (js/world-sneg.js, js/vreme-ucinki.js lie); mrak, the snow brings its own clouds, so the evening round it turns
+  // grey, not pink (at: cl and sky; render.js applyTheme)
+  const VIDEZ = { tla: false, mrak: false };
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
   const has = (d) => !!d && IDS.indexOf(d.id) >= 0 && Array.isArray(d.vremeUrnik);   // (a listed road with its own schedule; []: sun all day, the night at the end)
   // a road's schedule: its own (def.vremeUrnik, a list of { od, do, k } in shares of the race, 0..1) checked and in order; none: sun all day
@@ -66,15 +70,17 @@
   function levels(U) {
     let L = LV.get(U); if (L) return L;
     const windy = (K) => K.snow ? 0 : K.storm ? 1 : 0.3;
-    LV.set(U, L = { dez: dez(U), rain: steps(U, K => K.rain), storm: steps(U, K => K.storm), bow: steps(U, K => K.bow), wind: steps(U, windy) }); return L;
+    LV.set(U, L = { dez: dez(U), rain: steps(U, K => K.rain), storm: steps(U, K => K.storm), bow: steps(U, K => K.bow), wind: steps(U, windy), snow: steps(U, K => K.snow ? 1 : 0) }); return L;
   }
   // the weather at share f of the race, R the race's widths { w, prep } (race.wst.R): numbers that never jump, 0..1 (the snow 0..3):
   // rain; sky the rain's overcast, before the rain and a little after it; dark the darkness of a dry thunderstorm, from its build-up on; wind
   // (the leaves); storm (the lightning from a half on); bow the rainbow; hail; snow, its piece's depth (depth: 1..3) times its strength. The
-  // hail and the snow reach their whole strength in a piece shorter than a change too. And k: the piece under way by the menu's band ('' sun)
+  // hail and the snow reach their whole strength in a piece shorter than a change too. cl the snow's clouds (VIDEZ.mrak, else 0). And k: the
+  // piece under way by the menu's band ('' sun)
   function at(U, f, R) {
     f = clamp(f, 0, 1); const w = R && R.w || WIDE, pr = R && R.prep || PREP, L = levels(U), one = (v) => clamp(v, 0, 1);
-    const o = { k: '', rain: rainAt(L.dez, f, w), sky: one(sum(L.rain, f, w, 0.75, 0.5)), dark: 0, wind: 0, storm: one(sum(L.storm, f, w, 0, 0)), bow: one(sum(L.bow, f, w, 0, 0.5)), hail: 0, snow: 0, depth: 0 };
+    const o = { k: '', rain: rainAt(L.dez, f, w), sky: one(sum(L.rain, f, w, 0.75, 0.5)), dark: 0, wind: 0, storm: one(sum(L.storm, f, w, 0, 0)), bow: one(sum(L.bow, f, w, 0, 0.5)), hail: 0, snow: 0, depth: 0, cl: 0 };
+    if (VIDEZ.mrak) { o.cl = one(sum(L.snow, f, w, 0.75, 0.5)); o.sky = Math.max(o.sky, 0.8 * o.cl); }
     for (const p of U) {
       const K = KINDS[p.k], e = (p.do - p.od) / w / 2; if (f >= p.od && f < p.do) o.k = p.k;
       if (p.k === 'nevihta') o.dark = Math.max(o.dark, soft((f - Math.max(0, p.od - pr)) / pr) * (1 - soft((f - p.do) / w + 0.25)));
@@ -96,6 +102,6 @@
     const d = depthOf(w), g = (G, k) => 1 - (1 - G) * clamp(k, 0, 1);
     return +Math.min(d ? g(SNOW_G[d], (+w.snow || 0) / d) : 1, g(HAIL_G, +w.hail || 0)).toFixed(4);
   }
-  const api = { IDS, KINDS, NIGHT, DAWN, DUSK, WIDE, PREP, SNOW_G, HAIL_G, has, urnik, sunShare, day, dez, rainAt, at, grip, depthOf };
+  const api = { VIDEZ, IDS, KINDS, NIGHT, DAWN, DUSK, WIDE, PREP, SNOW_G, HAIL_G, has, urnik, sunShare, day, dez, rainAt, at, grip, depthOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUrnik = api;
 })(typeof window !== 'undefined' ? window : this);
