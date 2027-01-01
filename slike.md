@@ -26,3 +26,36 @@ Pari:
 Za odločitev: mehke lise na tleh, izbrane 23. 12. (zaplate 1), je nadomestila izmerjena podlaga.
 - A (na slikah »potem«, priporočeno): izmerjena podlaga.
 - B: nazaj prejšnje mehke lise.
+
+# 2. krog: podrobnosti
+
+Datoteke `k2-…`. »Prej« je stanje po 1. krogu, »potem« po 2. krogu (commit 2e767990); ista mesta, ista kamera, suh dan, VISOKA, 1280 × 720. Videz mora potrditi uporabnik.
+
+Kaj je drugače povsod:
+- drevesa: drobne vejice z luknjami med listi namesto velikih trikotnikov, polnejša senca, pod krošnjo odpadlo listje;
+- tla: dve shojeni koloteči v notranjosti ovala in na utrjenem pasu zunaj ograde;
+- zidovi: prah in plevel ob vznožju, paneli malo različnih odtenkov, sledi dežja in gum, izprana barva.
+
+Povečani izrezi:
+- 400 m, krošnja od blizu: `k2-izrez-0400-prej.jpg`, `k2-izrez-0400-potem.jpg`.
+- 640 m, drevo s senco in listjem: `k2-izrez-0640-prej.jpg`, `k2-izrez-0640-potem.jpg`.
+- 290 m, zunanji zid: `k2-izrez-0290-prej.jpg`, `k2-izrez-0290-potem.jpg`.
+- 880 m, koloteči v notranjosti: `k2-izrez-0880-prej.jpg`, `k2-izrez-0880-potem.jpg`.
+
+Pari:
+- 30 m: `k2-0030-prej.jpg`, `k2-0030-potem.jpg`: ciljna ravnina, izpran zunanji in notranji zid.
+- 150 m: `k2-0150-prej.jpg`, `k2-0150-potem.jpg`: izvoz iz boksov, koloteči za zidom, drevo.
+- 290 m: `k2-0290-prej.jpg`, `k2-0290-potem.jpg`: koloteči na obeh straneh, drevesa, rdeči zid.
+- 400 m: `k2-0400-prej.jpg`, `k2-0400-potem.jpg`: krošnja od blizu, zeleni zid v zavoju.
+- 520 m: `k2-0520-prej.jpg`, `k2-0520-potem.jpg`: koloteči ob notranji cesti, mezquite za mrežo.
+- 640 m: `k2-0640-prej.jpg`, `k2-0640-potem.jpg`: drevo s senco ob progi, predor.
+- 780 m: `k2-0780-prej.jpg`, `k2-0780-potem.jpg`: drevesi na obeh straneh proge.
+- 880 m: `k2-0880-prej.jpg`, `k2-0880-potem.jpg`: koloteči v notranjosti, drevesa in opuncije.
+- 980 m: `k2-0980-prej.jpg`, `k2-0980-potem.jpg`: koloteči v zavoju, zunanji zid.
+- 1090 m: `k2-1090-prej.jpg`, `k2-1090-potem.jpg`: uvoz v bokse, pas zunaj ograde.
+- 1200 m: `k2-1200-prej.jpg`, `k2-1200-potem.jpg`: zidovi pred boksi.
+- 1290 m: `k2-1290-prej.jpg`, `k2-1290-potem.jpg`: štartna mesta in boksi, izprana zidova.
+
+Za odločitev: v notranjosti ovala manjkata dva odseka notranje proge iz OpenStreetMap (417 m čez prostor ob boksih in približno 100 m na sredini).
+- A (na slikah, priporočeno): ostane, kot je.
+- B: odseka se narišeta; pri prvem je treba spremeniti tudi tla ob boksih.
