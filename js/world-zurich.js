@@ -2150,7 +2150,7 @@
       own.ramp = { P: st.flatMap(a => [[a[0][0], a[0][2]], [a[10][0], a[10][2]]]), hs };
     };
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
-      if (inMark(bx, bz) || isWater(bx, bz)) return;
+      if (Hb < 0 || inMark(bx, bz) || isWater(bx, bz)) return;   // (height −1: no longer there)
       const ca = Math.cos(ang), sa = Math.sin(ang);
       let pts = outOf.get(n) || [[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
       let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; const cutF = mv < 0 && M.flat; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);

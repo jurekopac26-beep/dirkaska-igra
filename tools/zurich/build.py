@@ -265,7 +265,8 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    tools/zurich/build.py world from tools/zurich/zurich.json (tools/proga-podatki.py; docs/proge/zurich.md).
    dem: the ground (Copernicus DEM GLO-30 less the buildings, the shore at least 2.4 m above the lake; 32 m cells, bytes: lo + v * step m
    above the lake, World.nrPrep's form); lc: the land cover (16 m cells, run-length coded: 0 open, 1 trees, 2 park, 3 town); far: the surface (200 m
-   cells, +-12 km, bytes of 2 m above the lake, 0 = the lake); bld: OSM buildings within 140 m [x, z, length, width, angle, height (0 unknown), kind: 0
+   cells, +-12 km, bytes of 2 m above the lake, 0 = the lake); bld: OSM buildings within 140 m [x, z, length, width, angle, height (the walls' top as
+   measured, tools/zurich/visine.py; -1: no longer there), kind: 0
    house, 1 church, 2 tower, 3 castle, 4 shed, 5 commercial, 6 public, 7 greenhouse, 8 ruin, 9 flats, s, d]; out: outlines [index into bld, [x, z, ...]];
    water: the Limmat and the lake [name, [x, z, ...] closed ring]; walls [0 wall, 1 retaining, 2 hedge, 3 fence, 4 guard rail, [x, z, ...]];
    roads: the other streets and bridges within 60 m [highway, lanes, width, 1 bridge, [x, z, ...]]; marks [label, kind, s, d, outline]; trees [x, z, kind];
@@ -282,7 +283,7 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    kind: l lime, p plane, m maple, k horse chestnut, c conifer, b broadleaved, '' untagged, crown: diameter_crown m, 0 untagged], woods: [kind b, c or x mixed
    (leaf_type), [x, z, ...] ring]}; trams:
    the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py); rf: the real roofs within 75 m, a string a bld row ('' none), packed as
-   tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0); tm: the trees within 108 m as measured [x0, z0, a string, seven characters a
+   tools/zurich/stavbe.py says, set down to the ground by tools/zurich/visine.py (source: swisstopo, swissBUILDINGS3D 3.0, swissSURFACE3D, swissALTI3D); tm: the trees within 108 m as measured [x0, z0, a string, seven characters a
    tree: x, z (two each, 0.3 m), height (0.4 m), crown (0.3 m), kind: 0 broadleaved, 1 plane, 2 conifer, 3 maple, 4 horse chestnut, 5 broadleaved
    evergreen; + 10 OSM's place] (tools/zurich/posnetek.py; source: swisstopo, swissSURFACE3D, swissALTI3D, SWISSIMAGE); tl: the ground within 96 m
    by cells of 4 m as the aerial image shows it [x0, z0, cells a row, a string: three cells a character, 1 paved, 2 grass, 0 neither for certain;
@@ -346,6 +347,13 @@ def build_world():
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
     if len(RF) != len(J['bld']): RF = []
+    vp = os.path.join(HERE, 'zurich-visine.json'); VIS = json.load(open(vp)) if os.path.exists(vp) else {}   # (tools/zurich/visine.py: the models' feet under the ground, the walls' heights as measured)
+    if VIS and len(VIS['wall']) == len(J['bld']):
+        for b, w in zip(J['bld'], VIS['wall']): b[5] = b[5] if w is None else max(3.1, w / 10)
+        for n in VIS['gone']: J['bld'][n][5] = -1   # (OSM's house that the surface of 2024 does not show)
+        if RF:
+            sys.path.insert(0, HERE); from visine import lower
+            RF = [lower(s, d) if s and d else s for s, d in zip(RF, VIS['foot'])]
     oidx = {}
     for k, o in enumerate(J.get('bldOutline', [])): oidx[o[0]] = pl(o[1])
     data = {
