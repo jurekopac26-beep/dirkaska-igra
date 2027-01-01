@@ -18,7 +18,7 @@ Odločitev za postanek (`pitWant`) v `js/core.js`; zasedenost je preverjalo samo
 | 9055 | gorivo | ne |
 | 8424 | strategija (`_stratStep`) | ne |
 
-Varnostni avto (9259, 9316) boksa nima. Igralec (`js/game.js` 4019, 4020, 4028, 5227) ima svoj boks, tekmeci ga ne dobijo.
+Igralec (`js/game.js` 4019, 4020, 4028, 5227) ima svoj boks, tekmeci ga ne dobijo.
 
 ## Dokaz
 Stalno seme, 4 krogi (dva iz istega boksa stoječa ali v popravilu, bližje od dolžine avta); pari in skupni čas:

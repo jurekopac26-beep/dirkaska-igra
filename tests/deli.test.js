@@ -40,7 +40,7 @@ check('the list: 42 elements with unique ids, the four spoilers\' among them, th
 const counts = EL.map(e => { let k = 0; while (D.option(e.id, k + 1)) k++; return k; });
 check('16 options each, 1 .. 16 (none past them)', counts.every(c => c === 16) && EL.every(e => !D.option(e.id, 0) && !D.option(e.id, 17)), EL.filter((e, i) => counts[i] !== 16).map(e => e.id).join(' ') || 'all 16');
 check('DELI.element / option: the names, unknown ids null', D.element('krilo').id === 'krilo' && D.option('krilo', 10).ime === 'GT krilo' && D.element('nic') === null && D.option('nic', 1) === null);
-const NUM = /\d/, KNOWN = [/^[+−-]?\d+(?:[.,]\d+)?\s*kg$/, /^moč\s*[+−-]?\d/, /^oprijem(?: v ovinku)?\s*[+−-]?\d/, /^[+−-]?\d+(?:[.,]\d+)?\s*km\/h$/, /% zavorne moči$/, /^nižje za/, /^višje za/, /^prepusti/, /^(suho|mokro|sneg|makadam)\s*[+−-]?\d/];
+const NUM = /\d/, KNOWN = [/^[+−-]?\d+(?:[.,]\d+)?\s*kg$/, /^moč\s*[+−-]?\d/, /^oprijem(?: v ovinku)?\s*[+−-]?\d/, /^[+−-]?\d+(?:[.,]\d+)?\s*km\/h$/, /% zavorne moči$/, /^nižje za/, /^višje za/, /^prepusti/, /^(suho|mokro|sneg|makadam|led)\s*[+−-]?\d/];
 const unread = [], nonFinite = [];
 for (const e of EL) for (let k = 1; k <= 16; k++) {
   const o = D.option(e.id, k), f = D.effect(e.id, k);

@@ -397,7 +397,7 @@ function velikost(Q, st, i) {
   check('a v1 save has no path: a pot in it ignored, a new path (the game keeps v 1 on disk and passes v 2 when its save has the pot)', m1.v === 2 && m1.money === 5 && J(m1.pot) === J(K.novaPot()));
   const m2 = K.migrate({ v: 2, money: 5, pot: { stopnja: 2.7, pokali: { a: 2.9, b: '1', c: 0, d: 0.5 }, cilji: { g: 'yes', h: 0, i: null }, prve: 'kildare', km: { mali: 1.23456, reli: '1e400', x: 0, y: -2 } } });
   check('a broken path cleaned: stage 2.7 → 2, places floored (2.9 → 2; "1", 0, 0.5 dropped), goals true, prve not a list → [], km to 3 decimals (too big, 0, negative dropped)',
-    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 }, sola: [], staro: true, zac: 1 }), J(m2.pot));
+    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 }, sola: [], staro: true, prejRed: true, zac: 1, red: 1 }), J(m2.pot));
   const st = [0, Infinity, 'x', -3, '3', null].map(s => K.migrate({ v: 2, pot: { stopnja: s } }).pot.stopnja);
   check('a stage of no use (0, Infinity, "x", -3, "3", null): stage 1', st.every(x => x === 1), J(st));
   const shapes = [[], 'x', 5, null, true].map(p => J(K.migrate({ v: 2, pot: p }).pot)).concat([[1, 2], 'x', 5, null].map(x => J(K.migrate({ v: 2, pot: { pokali: x, cilji: x, km: x, prve: x } }).pot)));
@@ -488,19 +488,19 @@ function velikost(Q, st, i) {
     champLoad();
     const o = { ${cut('karieraStart(id, diff, cars) {', "    // the career's car picker")} };
     return { start: (id) => o.karieraStart(id), champ: () => champ, vozi: () => champ && chDiff(), disk: () => disk.v, load: champLoad, S };`)(C, K, P, career, { car: 0, difficulty, control: 'tilt2' }, kept);
-  const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5 }); return c; };
+  const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5, pokali: { 'k-dirka-monaco': 1, 'k-cas-spa': 1 } }); return c; };   // (with the stars of CIRCUIT's start cup)
   const run = (id, difficulty, kept = null) => { try { const b = igra(kept, odprto(), difficulty); b.start(id); return { d: b.champ().diff, izb: b.champ().izb === true, v: b.vozi(), b }; } catch (e) { return { err: e.message }; } };
   const je = (L) => J(L.map(r => r.err || [r.d, r.izb ? 1 : 0, r.v])), F = 's4-finale', Z = 'z-krog', Q = 'k-start';   // [the cup's (and its prizes'), super težka the player's own pick, the race's]
   const nov1 = je([run(F, 0), run(F, 1), run(F, 2), run(F, 3), run(Z, 0), run(Z, 2), run(Z, 3), run(Q, 1), run(Q, 3)]);
   check('karieraStart: a stage\'s cup at its own difficulty with easy, medium or hard picked (the final: raced at 2, its prizes at 3\'s), at super težka with super težka; CIRCUIT\'s cup at the setting',
     nov1 === '[[3,0,2],[3,0,2],[3,0,2],[3,1,3],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3]]', nov1);
-  // kept and loaded again (the page reloaded): only super težka picked since, or no longer, changes a cup with no race driven; one with a race driven keeps its own;
+  // kept and loaded again (the page reloaded): super težka picked since, or no longer, changes a cup with no race driven, and CIRCUIT's takes any other picked (the map's difficulty button, P3b); one with a race driven keeps its own;
   // an older save has no izb: its 3 raced as 2, as then
   const disk = (r) => r.err ? null : r.b.disk(), vozena = (id, w) => w && J(Object.assign(JSON.parse(w), { rounds: [{ track: cupIn(P, id).tracks[0], order: [C.PLAYER_KEY], rain: 0 }] }));
   const f3 = disk(run(F, 3)), z3 = disk(run(Z, 3)), z1 = disk(run(Z, 1)), q1 = disk(run(Q, 1)), q3 = disk(run(Q, 3)), star = vozena(F, disk(run(F, 1)));
   const zdaj = je([run(F, 0, f3), run(Z, 2, z3), run(Z, 2, z1), run(Z, 3, z1), run(Q, 2, q1), run(Q, 3, q1), run(Q, 1, q3), run(F, 0, vozena(F, f3)), run(Z, 3, vozena(Z, z1)), run(F, 3, star)]);
-  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three do not; with one driven it keeps its difficulty',
-    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
+  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three only CIRCUIT\'s (its cups are at the setting); with one driven it keeps its difficulty',
+    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[2,0,2],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
 }
 
 console.log(`\n${n - bad}/${n} OK`);

@@ -28,8 +28,11 @@
      the ground that worked its relief out in every pixel took 40 percent of the frame. The colours stay those of the terrain (chCol, chGCol): a tile's
      mean is 1. ==== */
   const K3M = [14, 16, 12, 4, 6];   // (the tiles' sides, m: granite, sandstone, fynbos, masonry, gravel)
-  // the beds of the sandstone tile from the foot up: [thickness m, 0 massive, 1 blocky, 2 thin, 3 shale]; together 16 m
-  const K3_BED = [[1.9, 0], [0.24, 2], [0.95, 1], [0.13, 3], [0.7, 1], [0.32, 2], [2.3, 0], [0.2, 2], [0.16, 3], [0.3, 2], [1.15, 1], [0.6, 1], [0.14, 3], [1.55, 0], [0.36, 2], [0.22, 2], [0.85, 1], [0.12, 3], [2.05, 0], [0.4, 2], [0.76, 1], [0.6, 1]];
+  // the beds of the sandstone tile from the foot up: [thickness m, 0 thick, 1 blocky, 2 thin, 3 shale]; together 16 m. Beds of 10 to 60 cm, as the
+  // cuttings of the road show them; the partings of js/world-chapman.js's ledges (BED) are all among them
+  const K3_BED = [[0.42, 1], [0.18, 2], [0.5, 1], [0.26, 2], [0.54, 0], [0.24, 2], [0.46, 1], [0.2, 2], [0.29, 2], [0.13, 3], [0.44, 1], [0.26, 2], [0.32, 2], [0.55, 0], [0.22, 2], [0.48, 1], [0.16, 2], [0.61, 0], [0.28, 2],
+    [0.2, 2], [0.16, 3], [0.3, 2], [0.52, 0], [0.2, 2], [0.43, 1], [0.24, 2], [0.36, 2], [0.14, 3], [0.5, 1], [0.21, 2], [0.56, 0], [0.28, 2], [0.36, 2], [0.22, 2], [0.45, 1], [0.4, 1], [0.12, 3], [0.58, 0], [0.24, 2], [0.47, 1],
+    [0.19, 2], [0.57, 0], [0.4, 1], [0.34, 2], [0.42, 1], [0.22, 2], [0.38, 2]];
   const k3Tex = (kind, S) => {
     const r = Core.rng(9100 + kind), M = K3M[kind], px = M / S, m = S - 1, N = S * S, H = new Float32Array(N), C = new Float32Array(N * 3), A = new Float32Array(N);
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mod = (x, q) => x - q * Math.floor(x / q);
@@ -52,17 +55,17 @@
       for (let k = 0; k < 900; k++) { const [x, y] = P(), R = 0.012 + r() * r() * 0.06; disc(x, y, R, 0.03 + R * 0.8, R * 0.9, [0.55, 0.52, 0.46], 0.7 + r() * 0.5, 0.1); }   // stones
       for (let k = 0; k < 1500; k++) { const [x, y] = P(); blade(x, y, r() * 6.3, 0.06 + r() * 0.2, 0.03, 0.05, 0.03, 0.012, [0.34, 0.27, 0.19], [0.5, 0.42, 0.3], 0.1); }   // litter
       // the shrubs: cushions of twig tips, [half width, its spread, height, tip, colour, how many]
-      const SH = [[0.55, 0.45, 0.62, 0.032, [0.25, 0.3, 0.155], 20], [0.5, 0.4, 0.5, 0.036, [0.37, 0.4, 0.2], 34], [0.4, 0.35, 0.42, 0.026, [0.4, 0.43, 0.31], 40], [0.3, 0.3, 0.3, 0.026, [0.3, 0.34, 0.17], 80], [0.2, 0.2, 0.2, 0.022, [0.4, 0.41, 0.24], 130], [0.26, 0.25, 0.24, 0.024, [0.42, 0.34, 0.23], 26], [0.16, 0.14, 0.14, 0.02, [0.42, 0.32, 0.27], 16]];
+      const SH = [[0.55, 0.45, 0.62, 0.032, [0.2, 0.235, 0.115], 24], [0.5, 0.4, 0.5, 0.036, [0.29, 0.305, 0.15], 30], [0.4, 0.35, 0.42, 0.026, [0.26, 0.285, 0.14], 30], [0.34, 0.3, 0.36, 0.024, [0.37, 0.375, 0.27], 16], [0.3, 0.3, 0.3, 0.026, [0.23, 0.26, 0.125], 84], [0.2, 0.2, 0.2, 0.022, [0.35, 0.33, 0.185], 120], [0.26, 0.25, 0.24, 0.024, [0.42, 0.3, 0.165], 34], [0.16, 0.14, 0.14, 0.02, [0.45, 0.31, 0.165], 20]];
       for (const [R0, dR, h0, tp, col, cnt] of SH) for (let k = 0; k < cnt; k++) {
         const [x, y] = P(), R = R0 + (r() - 0.4) * dR, h = h0 * (0.75 + r() * 0.5), a0 = r() * 6.3, l = 3 + Math.floor(r() * 3), c = jt(col, 0.3), w = 0.25 + 0.75 * r(), n = Math.ceil(2.4 * R * R / (tp * tp)), gap = r() * 0.5;
         for (let q = 0; q < n; q++) { const an = r() * 6.2832, e = Math.sqrt(r()), RR = R * (1 + 0.16 * Math.sin(an * l + a0) + 0.08 * Math.sin(an * (l * 2 + 1) - a0)), X = x + Math.cos(an) * e * RR, Y = y + Math.sin(an) * e * RR, u = Math.round(X / px), v = Math.round(Y / px), g = f4(u, v);
           if (g < 0.2 + gap * e * 0.4) continue; const hh = h * (Math.sqrt(1 - e * e * 0.9) * (0.75 + 0.5 * g) + (r() - 0.5) * 0.12); disc(X, Y, tp * (0.7 + r() * 0.6), hh, 0.03, c, (0.62 + 0.38 * hh / h) * (0.78 + r() * 0.44), w * (1 - 0.45 * e * e)); } }
       // the proteas and conebushes: heads of broad leaves
-      for (let k = 0; k < 15; k++) { const [x, y] = P(), R = 0.4 + r() * 0.4, c = jt(r() < 0.5 ? [0.45, 0.47, 0.25] : [0.38, 0.45, 0.3], 0.16), w = 0.4 + r() * 0.6; for (let q = 0; q < 16 + R * 34; q++) { const an = r() * 6.3, e = Math.sqrt(r()), X = x + Math.cos(an) * e * R, Y = y + Math.sin(an) * e * R, h = 0.62 * Math.sqrt(1 - e * e * 0.85) + r() * 0.1, a0 = r() * 6.3, l = 0.75 + r() * 0.4, c1 = [c[0] * l * 0.6, c[1] * l * 0.6, c[2] * l * 0.6], c2 = [c[0] * l * 1.12, c[1] * l * 1.12, c[2] * l]; for (let b = 0; b < 11; b++) blade(X, Y, a0 + b * 2.4, 0.055 + 0.055 * b / 11 + r() * 0.02, h + 0.05 - b * 0.004, h + 0.05 - b * 0.004, h - 0.01 - b * 0.004, 0.036, c1, c2, w * (1 - 0.4 * e * e)); } }
+      for (let k = 0; k < 15; k++) { const [x, y] = P(), R = 0.4 + r() * 0.4, c = jt(r() < 0.5 ? [0.35, 0.37, 0.18] : [0.29, 0.335, 0.185], 0.16), w = 0.4 + r() * 0.6; for (let q = 0; q < 16 + R * 34; q++) { const an = r() * 6.3, e = Math.sqrt(r()), X = x + Math.cos(an) * e * R, Y = y + Math.sin(an) * e * R, h = 0.62 * Math.sqrt(1 - e * e * 0.85) + r() * 0.1, a0 = r() * 6.3, l = 0.75 + r() * 0.4, c1 = [c[0] * l * 0.6, c[1] * l * 0.6, c[2] * l * 0.6], c2 = [c[0] * l * 1.12, c[1] * l * 1.12, c[2] * l]; for (let b = 0; b < 11; b++) blade(X, Y, a0 + b * 2.4, 0.055 + 0.055 * b / 11 + r() * 0.02, h + 0.05 - b * 0.004, h + 0.05 - b * 0.004, h - 0.01 - b * 0.004, 0.036, c1, c2, w * (1 - 0.4 * e * e)); } }
       // the restios (reeds in clumps, green at the foot and brown at the tip) and the grass
-      for (let k = 0; k < 95; k++) { const [x, y] = P(), R = 0.22 + r() * 0.34, c = jt([0.24, 0.27, 0.13], 0.2), d = jt(r() < 0.6 ? [0.52, 0.43, 0.25] : [0.42, 0.44, 0.24], 0.2), w = 0.35 + 0.65 * r(), ln = r() * 6.3; for (let q = 0; q < 46 + R * 90; q++) { const an = r() * 6.2832, L = R * (0.45 + r() * 0.75) * (1 + 0.25 * Math.cos(an - ln)), f = (r() - 0.5) * 0.12; blade(x + f, y + (r() - 0.5) * 0.12, an, L, 0.1, 0.55 + r() * 0.15, 0.32 + r() * 0.3, 0.012, c, d, w); } }
-      for (let k = 0; k < 420; k++) { const [x, y] = P(), R = 0.08 + r() * 0.17, d = jt([0.62, 0.54, 0.34], 0.3), w = 0.12 + 0.5 * r() * r(); for (let q = 0; q < 26; q++) blade(x + (r() - 0.5) * 0.05, y + (r() - 0.5) * 0.05, r() * 6.2832, R * (0.4 + r() * 0.8), 0.04, 0.16, 0.05 + r() * 0.1, 0.01, [d[0] * 0.6, d[1] * 0.66, d[2] * 0.6], d, w); }
-      amb = 0.42; soft = 0.06; far = 1.1;
+      for (let k = 0; k < 95; k++) { const [x, y] = P(), R = 0.22 + r() * 0.34, c = jt([0.22, 0.235, 0.115], 0.2), d = jt(r() < 0.65 ? [0.48, 0.385, 0.205] : [0.37, 0.375, 0.19], 0.2), w = 0.35 + 0.65 * r(), ln = r() * 6.3; for (let q = 0; q < 46 + R * 90; q++) { const an = r() * 6.2832, L = R * (0.45 + r() * 0.75) * (1 + 0.25 * Math.cos(an - ln)), f = (r() - 0.5) * 0.12; blade(x + f, y + (r() - 0.5) * 0.12, an, L, 0.1, 0.55 + r() * 0.15, 0.32 + r() * 0.3, 0.012, c, d, w); } }
+      for (let k = 0; k < 420; k++) { const [x, y] = P(), R = 0.08 + r() * 0.17, d = jt([0.56, 0.465, 0.27], 0.3), w = 0.12 + 0.5 * r() * r(); for (let q = 0; q < 26; q++) blade(x + (r() - 0.5) * 0.05, y + (r() - 0.5) * 0.05, r() * 6.2832, R * (0.4 + r() * 0.8), 0.04, 0.16, 0.05 + r() * 0.1, 0.01, [d[0] * 0.6, d[1] * 0.66, d[2] * 0.6], d, w); }
+      amb = 0.46; soft = 0.06; far = 0.5;
     }
     // faces broken along planes: nx x ny cells to the tile, each its own small plane
     const planes = (nx, ny, gr, os) => { const Q = new Float32Array(nx * ny * 5), F = new Float32Array(N); for (let k = 0; k < Q.length; k++) Q[k] = r();
@@ -88,16 +91,19 @@
     // a crack: a broken line across the courses
     const crack = (x, y, an, L, d, w) => { let a = an; for (let t = 0; t < L; t += px * 0.7) { if (r() < px * 2.2) a = an + (r() - 0.5) * 1.1; x += Math.cos(a) * px * 0.7; y += Math.sin(a) * px * 0.7; const n = w * (0.5 + r() * 0.6) / px; for (let j = -n / 2; j <= n / 2; j++) { const k = (Math.round(y / px) & m) * S + (Math.round(x / px + j) & m); H[k] = Math.min(H[k], G[k] - d); for (let c = 0; c < 3; c++) C[k * 3 + c] *= 0.93; } } };
     let G = null; const wall = () => { let a = 9, b = -9; for (const h of H) { if (h < a) a = h; if (h > b) b = h; } const q = a + (b - a) * 0.35; for (let k = 0; k < N; k++) A[k] = Math.max(0, Math.min(1, (H[k] - q) / (b - q))); };
-    if (kind === 1) {   // the sandstone: thick beds of large blocks, thin ones between, partings of red shale (the rows from the foot up, K3_BED)
-      courses(K3_BED.map(([h, t]) => t === 0 ? [h, 3.6, 0.14, 0.34, 1, 0.1] : t === 1 ? [h, 1.9, 0.05, 0.34, 0.97, 0.25] : t === 2 ? [h, 1.1, -0.05, 0.2, 0.9, 0.4] : [h, 0.7, -0.13, 0.16, 0.68, 0.9]), { p1: [20, 30], p2: [54, 76], os: 0.7, f1: 0.11, f2: 0.03, even: 0.12, out: 0.05, shut: 0.45, tone: 0.2, fresh: 0.08, tilt: 0.2, lean: 0.5, warp: 0.2, wob: 0.16, chip: 0.13, gap: 0.018, R: 0.1, rd: 0.09, dep: 0.07, ro: 0.08, lam: 0.007, run: 0.8, iron: 0.6, mor: 0.14 });
-      G = H.slice(); for (let k = 0; k < 9; k++) crack(r() * M, r() * M, 1.57 + (r() - 0.5) * 0.3, 1.5 + r() * 4, 0.05, 0.018); for (let k = 0; k < 10; k++) crack(r() * M, r() * M, r() * 6.3, 0.4 + r(), 0.03, 0.014);
-      wall(); lift = 0.5; sun = [-0.36, 0.62, 0.7]; amb = 0.4; far = 0.9; soft = 0.05;
+    if (kind === 1) {   // the sandstone: thin beds of squared blocks, partings of red shale between (the rows from the foot up, K3_BED)
+      const bt = K3_BED.map(() => r());   // (each bed its own tone and its own red, as they were laid down)
+      courses(K3_BED.map(([h, t], i) => t === 0 ? [h, 3.4, 0.05, 0.16, 0.92 + 0.2 * bt[i], 0.25 * bt[i]] : t === 1 ? [h, 2.1, 0.02, 0.16, 0.86 + 0.22 * bt[i], 0.1 + 0.6 * bt[(i + 5) % 47]] : t === 2 ? [h, 1.3, -0.03, 0.14, 0.8 + 0.2 * bt[i], 0.2 + 0.8 * bt[(i + 9) % 47]] : [h, 0.7, -0.08, 0.1, 0.68, 1.1]), { p1: [30, 52], p2: [70, 110], os: 0.6, f1: 0.05, f2: 0.02, even: 0.08, out: 0.012, shut: 0.66, tone: 0.14, fresh: 0.05, tilt: 0.1, lean: 0.5, warp: 0.2, wob: 0.11, chip: 0.09, gap: 0.013, R: 0.06, rd: 0.05, dep: 0.035, ro: 0.026, lam: 0.005, run: 0.5, iron: 0.5, mor: 0.14 });
+      G = H.slice(); for (let k = 0; k < 11; k++) crack(r() * M, r() * M, 1.57 + (r() - 0.5) * 0.34, 0.6 + r() * 2, 0.045, 0.03);   // (upright fractures through several beds)
+      wall(); lift = 0.42; sun = [-0.36, 0.62, 0.7]; amb = 0.44; far = 0.3; soft = 0.04;
     }
-    if (kind === 0) {   // the granite: great rounded blocks with few joints, coarse grain, rust under the joints and dark runs of water
-      courses([[3.1, 5, 0.1, 0.5, 1, 0.1], [2.2, 3.6, 0, 0.4, 0.96, 0.15], [3.7, 4.6, 0.12, 0.6, 1.03, 0.1], [1.7, 2.6, -0.05, 0.4, 0.92, 0.25], [3.3, 4.2, 0.08, 0.5, 1, 0.1]], { p1: [9, 11], p2: [30, 36], os: 0.22, f1: 0.24, f2: 0.045, even: 0.2, out: 0, shut: 0.55, tone: 0.14, fresh: 0, tilt: 0.4, lean: 1.2, warp: 1.3, wob: 0.2, chip: 0.12, gap: 0.016, R: 0.34, rd: 0.13, dep: 0.06, ro: 0.11, lam: 0, run: 1, iron: 0.8, mor: 0.12, st: 44 });
-      for (let k = 0; k < N; k++) { const g = r(), t = g < 0.07 ? 1.3 : g > 0.94 ? 0.66 : 0.92 + g * 0.16; C[k * 3] *= t; C[k * 3 + 1] *= t; C[k * 3 + 2] *= t; }
-      G = H.slice(); for (let k = 0; k < 6; k++) crack(r() * M, r() * M, (r() < 0.6 ? 1.35 : 0.3) + (r() - 0.5) * 0.5, 1.5 + r() * 4, 0.05, 0.018); for (let k = 0; k < 4; k++) crack(r() * M, r() * M, r() * 6.3, 0.5 + r() * 1.3, 0.03, 0.014);
-      wall(); lift = 0.5; sun = [-0.36, 0.62, 0.7]; amb = 0.42; far = 1; soft = 0.06;
+    if (kind === 0) {   // the granite: tall steep blocks with rounded edges and few joints, coarse grain, fluted by the water that runs down it; some faces rusty
+      courses([[8.3, 2.9, 0.06, 0.34, 1, 0.05], [5.7, 3.6, 0, 0.3, 1.02, 0.05]], { p1: [7, 5], p2: [18, 9], os: 0.25, f1: 0.2, f2: 0.03, even: 0.25, out: 0, shut: 0.7, tone: 0.18, fresh: 0.1, tilt: 0.34, lean: 0.24, warp: 0.7, wob: 0.12, chip: 0.05, gap: 0.014, R: 0.34, rd: 0.1, dep: 0.045, ro: 0.036, lam: 0, run: 0.45, iron: 0.12, mor: 0.1, st: 44 });
+      const fl = noise(26, 2), f0 = noise(8, 2), ru = noise(6, 3), rs = noise(30, 4), li = noise(20, 14);
+      for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) { const k = v * S + u, g = r(), a = fl(u, v), q = f2(u, v), w = sm(0.4, 0.85, ru(u, v) * 0.5 + rs(u, v) * 0.3 + q * 0.2), l = sm(0.6, 0.85, li(u, v)) * (1 - w), t = (g < 0.06 ? 1.22 : g > 0.95 ? 0.74 : 0.94 + g * 0.12) * (1 - 0.14 * l);
+        H[k] += (a - 0.5) * 0.12 * sm(0.3, 0.7, q) + (f0(u, v) - 0.5) * 0.2; C[k * 3] *= t * (1 + 0.07 * w); C[k * 3 + 1] *= t * (1 - 0.06 * w); C[k * 3 + 2] *= t * (1 - 0.2 * w - 0.05 * l); }
+      G = H.slice(); for (let k = 0; k < 4; k++) crack(r() * M, r() * M, 1.5 + (r() - 0.5) * 0.3, 1 + r() * 3, 0.04, 0.03);
+      wall(); lift = 0.4; sun = [-0.36, 0.62, 0.7]; amb = 0.46; far = 0.4; soft = 0.08;
     }
     if (kind === 3) {   // the wall by the sea: dressed stones in rough courses
       const w = []; let y = 0; while (y < M - 0.36) { const h = 0.17 + r() * 0.16; w.push([h, 0.3 + r() * 0.24, 0, 0.05, 0.82 + r() * 0.3, r() * 0.5]); y += h; } w.push([M - y, 0.4, 0, 0.05, 1, 0.2]);
@@ -151,11 +157,11 @@
   const k3Vert = (sh, steep) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (steep ? 'attribute float steep;\n' : '') + 'varying vec4 vK3a, vK3t, vK3n;')
     .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
     .replace('#include <project_vertex>', ['#include <project_vertex>',
-      '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.4, 0.62, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );' + (steep ? '' : ' c *= smoothstep( 0.13, 0.19, ( color.r - color.b ) / max( color.r, 0.02 ) );'),   // (beside the road plain grey is concrete: nothing grows on it)
+      '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.3, 0.5, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );' + (steep ? '' : ' c *= smoothstep( 0.13, 0.19, ( color.r - color.b ) / max( color.r, 0.02 ) );'),   // (beside the road plain grey is concrete: nothing grows on it)
       '  float d = length( mvPosition.xyz );' + (steep ? ' { float g = 1.0 - smoothstep( 0.15, 0.62, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ); c += 0.4 * g * smoothstep( 0.12, 0.35, c ); d *= 1.0 + 1.2 * g; }' : ''),   // (a slope seen along itself: the bushes hide the sand between them, and a flat picture of them would be drawn out into streaks)
       '  vK3n.w = 0.5 + 0.28 * sin( w.x * 0.13 + 2.1 * sin( w.z * 0.071 ) ) + 0.22 * sin( w.z * 0.21 + 1.7 * sin( w.x * 0.093 ) );',
-      '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',
-      '  vK3t = vec4( mix( color, vec3( 0.34, 0.36, 0.255 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), d ); }'].join('\n')); };
+      '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), ' + (steep ? 'steep > 2.5 ? 1.0 : steep > 1.5 ? 0.0 : ' : '') + 'smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',   // (the skin says itself which rock it is, 2 granite and 3 sandstone: granite too has rusty faces)
+      '  vK3t = vec4( mix( color, vec3( 0.25, 0.25, 0.14 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), d ); }'].join('\n')); };
   const K3_COMMON = [
     'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0; vec2 k3Ua, k3Ub, k3Ug, k3R0, k3R1, k3B0, k3B1;',
     // where the pictures are read (q metres on the ground, p metres on the rock): called before any condition, for every pixel. A coordinate made inside one has no
@@ -168,7 +174,7 @@
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
     '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
-    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g );',   // (the palest plants are silvery, not white; and none is a lawn's green)
+    '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g ); pl = mix( vec3( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) ), pl, 0.8 );',   // (the palest plants are silvery, not white; none is a lawn's green; and a fifth greyer: in the sun the picture's green and the ground's together were more yellow than any fynbos)
     '  return mix( bare, pl, p );',
     '}',
     // the rock: warm 0 the granite .. 1 the sandstone; one: a face with its own joints (no second, larger picture over it)
@@ -189,7 +195,7 @@
     '  return step( 0.5, h.x ) * a * step( 0.4, k3H( X * 3.1 + S * 17.0 ) ) * smoothstep( 0.0, 0.2, fs ) * ( 1.0 - smoothstep( 0.8, 1.0, fs ) ) * ( 1.0 - smoothstep( 60.0, 200.0, dist ) );',
     '}'].join('\n');
   const k3Uni = (sh, K3W) => { const t = K3W.maps; sh.uniforms.k3Wet = K3W; ['k3Gr', 'k3Sa', 'k3Fy', 'k3Mz', 'k3Gv'].forEach((n, k) => { sh.uniforms[n] = { value: t[k] }; }); };
-  // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 3, uv = metres of rock / 10)
+  // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 2 granite, 3 sandstone, uv = metres of rock / 10)
   const K3_GROUND = [
     'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = min( vK3a.x, 1.0 ); vec3 k3C;',
     'k3SoilAt( vK3n.y < 0.62 ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
@@ -198,7 +204,7 @@
     '  if ( k3St < 0.97 ) { so = k3Soil( vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
     '  if ( k3St > 0.03 ) { ro = vColor * k3Rock( vK3a.w, false ); k3St = smoothstep( 0.5, 0.68, k3St + ( k3Al - af ) * 0.45 ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two)
     '  k3C = mix( so, ro, k3St ); }',
-    '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.66 ), vec3( 1.2, 1.02, 0.72 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
+    '{ float f = smoothstep( 70.0, 260.0, k3D ) * ( 1.0 - k3St ); k3C = mix( k3C, dot( k3C, vec3( 0.3, 0.55, 0.15 ) ) * mix( vec3( 1.02, 1.0, 0.78 ), vec3( 1.18, 1.02, 0.82 ), vK3n.w ), 0.62 * f ); }',   // (the slopes across the bay: fynbos is olive and grey, in patches; one smooth bright green read as a lawn)
     'if ( k3Wet > 0.0 ) { if ( k3St > 0.03 ) k3S = k3Streak( k3P, k3D ); k3C *= 1.0 - k3Wet * mix( ' + k3f(K3_WET.slope) + ', mix( ' + k3f(K3_WET.granite) + ', ' + k3f(K3_WET.sand) + ', vK3a.w ) + ' + k3f(K3_WET.streak) + ' * k3S, k3St ); }',
     'diffuseColor.rgb *= k3C;'].join('\n');
   const rockFace = (out, K3W) => {
@@ -209,7 +215,7 @@
       mat.onBeforeCompile = function (sh) {
         k3Uni(sh, K3W); k3Vert(sh, true);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + K3_COMMON + '\n' + K3_STREAK).replace('#include <map_fragment>', '').replace('#include <color_fragment>', K3_GROUND)
-          .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.5 * k3St;');   // (a cut face out of the sun is lit by the sky, the sea and the road before it: with the ground's ambient light alone the face at 1.1-1.5 km stood nearly black beside the sunlit verge)
+          .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.8 * k3St;');   // (a cut face out of the sun is lit by the sky, the sea and the road before it: with the ground's ambient light alone the face at 1.1-1.5 km stood nearly black beside the sunlit verge)
       };
       mat.customProgramCacheKey = () => 'pkGround2k3'; mat.needsUpdate = true; n++;
     }
@@ -255,7 +261,7 @@
           .replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
             '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) );',
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); } }'].join('\n'));
+            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ); } }'].join('\n'));
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });

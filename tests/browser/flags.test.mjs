@@ -1,18 +1,17 @@
-// Yellow flags, the safety car and penalties in the game (the Red Bull Ring, the player on autopilot): the safety car out (the message,
-// the board on the HUD, the car with its flashing light bar drawn, on the minimap), in and green again at the line; a car stopped ahead
+// Yellow flags and penalties in the game (the Red Bull Ring, the player on autopilot): a car stopped ahead
 // (a yellow flag: the message, the marshal's flag beside the track, the flag on the HUD in the zone); the player overtaking under the
 // yellow flag (the warning with a countdown on the HUD, then +5 s) and the penalty in the results.
 //   node tests/browser/flags.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
-const T = checker('flags: yellow, the safety car, penalties');
+const T = checker('flags: yellow, penalties');
 const srv = await serve();
 const browser = await launch();
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'rbring', weather: 'dry' }, { width: 390, height: 844 });
   const hud = () => page.evaluate(() => { const r = window.__game.race, F = r.fl, el = (id) => document.getElementById(id), fi = Render.flagInfo();
-    return { sc: F.sc && F.sc.state, yel: F.yel.length, flag: el('h-flag').className + ':' + el('h-flag').textContent, msg: el('h-msg').textContent, toast: el('toast').textContent,
-      scDrawn: fi.sc && fi.scCar === (F.sc && F.sc.car), lamp: fi.lampOn, marshals: fi.flags, pen: r.player.fl ? r.player.fl.pen : 0, phase: window.__game.phase }; });
+    return { yel: F.yel.length, flag: el('h-flag').className + ':' + el('h-flag').textContent, msg: el('h-msg').textContent, toast: el('toast').textContent,
+      marshals: fi.flags, pen: r.player.fl ? r.player.fl.pen : 0, phase: window.__game.phase }; });
   // step the race (paused, on autopilot), then two drawn frames (the HUD and the scene follow the race only while it runs)
   const sim = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
     requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); res(); })); }), t);
@@ -21,35 +20,8 @@ try {
   await page.evaluate(() => { window.__game.autoDrive = true; });   // (the autopilot also in the frames drawn between the steps: a slow machine draws longer ones)
   await sim(30);
 
-  // 1. the safety car out (brought out here for the leader), the field behind it, in again, green at the line. (Out when the player has
-  // room: no rival alongside, none less than 8 m ahead and none up to 30 m ahead that the player would catch within 2 s, so the autopilot is
-  // not in the middle of a pass that it would finish under the safety car: the warning to give the place back would take the HUD's message
-  // and board. Not just none within 30 m ahead: in the train of the first laps that takes over a minute, longer than the wait, and the
-  // safety car came out in the middle of a pass. Nor a duel's message on the HUD, nor one about to start: 15 s near the car ahead or behind)
-  for (let k = 0; k < 80 && await page.evaluate(() => { const r = window.__game.race, P = r.player;
-    return r.cars.some(c => { const d = c.dist - P.dist; return c !== P && !c.finished && d > -8 && d < 30 && (d < 8 || d - 1 < 2 * (P.speed - c.speed) + 3); }) ||
-      r.cars.some(c => c.chr && !c.chr.duelOn && c.chr.duel > 12) || /^DVOBOJ/.test(document.getElementById('h-msg').textContent); }); k++) await sim(0.5);
-  // (the HUD's message and toast logged as they come, from here on: the autopilot may still pass a car as the field bunches behind the
-  // safety car (from the back of the grid the player is often in the train), the warning to give the place back then takes the message,
-  // the toast and the board; it is let go here, as on the way to the yellow flag below: the overtaking rule has its own part)
-  await page.evaluate(() => { window.__said2 = []; if (!window.__mo) { window.__mo = new MutationObserver((recs) => { for (const r of recs) for (const n of r.addedNodes) { const t = n.textContent; if (t) window.__said2.push(t); } });
-    for (const id of ['h-msg', 'toast']) window.__mo.observe(document.getElementById(id), { childList: true, subtree: true }); } });
-  await page.evaluate(() => { const r = window.__game.race; r._scOut(r.order.find(c => !c.finished)); });
-  await sim(0.5);
-  const passed = await page.evaluate(() => { const f = window.__game.race.player.fl; if (!f || !f.owe) return false; f.owe = null; return true; });
-  if (passed) await sim(0.1);
-  const s1 = Object.assign(await hud(), { passed, said: await page.evaluate(() => window.__said2.slice()) });
-  T.check('safety car out: "VARNOSTNI AVTO", the board on the HUD, the car drawn with its light bar flashing', s1.sc === 'out' && [s1.msg, ...s1.said].includes('VARNOSTNI AVTO') && s1.flag === 'on sc:VARNOSTNI AVTO' && s1.scDrawn && [s1.toast, ...s1.said].some(t => /Varnostni avto: ne prehitevaj/.test(t)), JSON.stringify(s1));
-  // (what the game tells: its commentator's lines, also when the HUD's message is taken by another at the same moment, e.g. the last lap's)
-  await page.evaluate(() => { const C = window.__game.comm, o = C.say; window.__said = []; C.say = function (k) { window.__said.push(k); return o.apply(this, arguments); }; });
-  let lampSeen = s1.lamp, s2 = null, inSeen = null;
-  for (let k = 0; k < 90; k++) { await sim(2); s2 = await hud(); lampSeen = lampSeen || s2.lamp; if (s2.sc === 'in' && !inSeen) inSeen = s2; if (!s2.sc) break; }
-  const said = await page.evaluate(() => window.__said.join());
-  T.check('... it goes in ("VARNOSTNI AVTO GRE ...", its lamps off), the race is green again at the line ("ZELENA ZASTAVA!"); the lamps flashed while out',
-    !!inSeen && /^on scin:SC GRE S PROGE$/.test(inSeen.flag) && !inSeen.lamp && !s2.sc && !s2.scDrawn && lampSeen && (/ZELENA ZASTAVA/.test(s2.msg) || /(^|,)green(,|$)/.test(said) || s2.phase !== 'racing'), JSON.stringify({ inSeen, s2, said }));
-
-  // 2. a rival stopped 550 m ahead of the player (put there, at the edge of the road away from the racing line): a yellow flag, the marshal's
-  // flag, the flag on the HUD in the zone. (Not on the line: after the safety car the field is strung out ahead of the player, and a rival
+  // 1. a rival stopped 550 m ahead of the player (put there, at the edge of the road away from the racing line): a yellow flag, the marshal's
+  // flag, the flag on the HUD in the zone. (Not on the line: a rival
   // that comes upon the car at racing speed sees it only 22 m ahead (aiDrive) and rams it; the knocks moved it on and started its stop
   // again, and it had not stood the yellow flag's 1 s by the check. The + edge, T.w - 1.5, lies within 2.2 m of the line on Štajerska (rbring)
   // over 63 % of the lap, at this spot nearly always; the other edge is 5 m or more from it)
@@ -75,7 +47,7 @@ try {
     await page.evaluate(() => { window.__stop.locked = false; });
   } else T.check('a rival ahead to stop', false, 'none found');
 
-  // 3. overtaking under a yellow flag: the warning with a countdown, then +5 s, and the penalty in the results
+  // 2. overtaking under a yellow flag: the warning with a countdown, then +5 s, and the penalty in the results
   await page.evaluate(() => { const r = window.__game.race, P = r.player, T = r.track, A = r.order.find(c => !c.isPlayer && !c.finished && c.dist > P.dist) || r.order.find(c => !c.isPlayer && !c.finished);
     if (P.fl) { P.fl.owe = null; P.fl.pen = 0; }   // (a clean slate: nothing left over from the yellow flag above)
     window.__A = A; window.__zone = { s: A.q.s + 150, t: 99, car: { fl: { stopT: 99 } } }; r.fl.yel.push(window.__zone);

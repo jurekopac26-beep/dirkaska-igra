@@ -41,7 +41,7 @@ try {
   // the car in place, all still, the last frame just drawn: the next one is due to be left out
   const settle = async () => { await page.waitForFunction(() => { if (Garage3D.busy || Garage3D.swapping || !Garage3D.calm) { __loop.step(); return false; } return true; }, null, { timeout: 120000, polling: 50 });
     return page.evaluate(() => { for (let i = 0; i < 60; i++) if (__loop.step() && Garage3D.calm) return true; return false; }); };
-  // (at rest: all the work in steps done: 30-40 more drawn frames and the hologram's 25 views, each read back from the graphics. Drawn by the
+  // (at rest: all the work in steps done: 30-40 more drawn frames and the big screen's picture of the car from below, read back from the graphics. Drawn by the
   // processor (GitHub has no graphics card) the same finite work took over 2 min. So, as in garaza-tekoca-3, nothing is really drawn while the
   // test only waits for the rest: nothing is checked meanwhile, the frames and the jobs run as always; then all is drawn again, settle() too)
   const rest = async () => {
