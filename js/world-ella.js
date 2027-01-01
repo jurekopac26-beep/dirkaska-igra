@@ -605,12 +605,12 @@
     };
     m.customProgramCacheKey = () => k; return m;
   }
-  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle, leaning out a little, so that it has no bare axis from above; LOW and MEDIUM: a low umbrella with the plants seen from above (4 triangles, the time goes by their number)
+  function eRobGeo() {   // one tuft, 1 m wide and high, 4 triangles (the time goes by their number): two crossed cards, leaning out a little, so that it has no bare axis from above; LOW and MEDIUM: a low umbrella with the plants seen from above
     const g = new THREE.BufferGeometry(), pos = [], uv = [], col = [], nor = [], ix = [];
     if (eNizko()) for (let j = 0; j < 5; j++) { const a = j * Math.PI / 2 - Math.PI / 4, x = j < 4 ? Math.cos(a) * Math.SQRT1_2 : 0, z = j < 4 ? Math.sin(a) * Math.SQRT1_2 : 0, v = j < 4 ? 0.74 : 1.02;
       pos.push(x * 1.25, j < 4 ? -0.15 : 0.85, z * 1.25); nor.push(x, 1, z); col.push(v, v, v); uv.push(0.25 + x * 0.49, 0.5 + z); if (j < 4) ix.push(4, (j + 1) % 4, j); }
-    else for (let j = 0; j < 3; j++) { const a = j * Math.PI / 1.5 + 0.2, dx = Math.cos(a), dz = Math.sin(a);
-      for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push((j % 2) * 0.5 + 0.25 + s * (j > 1 ? -0.49 : 0.49), h); }
+    else for (let j = 0; j < 2; j++) { const a = j * Math.PI / 2 + 0.2, dx = Math.cos(a), dz = Math.sin(a);
+      for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push(j * 0.5 + 0.25 + s * 0.49, h); }
       ix.push(j * 4, j * 4 + 1, j * 4 + 3, j * 4, j * 4 + 3, j * 4 + 2); }
     for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(ix); return g;
   }
@@ -1791,11 +1791,11 @@
     /* ---- the verge's tufts (P18, 1. 1. 2027; Commons photographs Madolsima_srilanka_01, Riverston_road, Misty_scenery_at_Ohiya): grass, herbs, ferns and tall
        grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
        one kind for some metres, then the next, with gaps where the soil shows ---- */
-    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 1.1, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
+    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 1.1, 1.7][LOD.tier], V = LOD.tier > 1, TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
       const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (most ? inSR(x, z) : excluded(x, z) || naBetonu(x, z)) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
         const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
-        L.push([RM * lerp(1, 0.42, RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
+        L.push([RM * lerp(1, 0.42, V ? Math.sqrt(RG()) : RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4) * (V ? 1.2 : 1), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
       const some = (n, fn) => { for (; n > 0; n--) { const r = RG(); if (n >= 1 || r < n) fn(); } };
       for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; let bank = false;
         if (deck(i, side)) { let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++;   // (weeds on the earth washed onto a bridge: along the parapet's foot, all over it by the deck's ends)
