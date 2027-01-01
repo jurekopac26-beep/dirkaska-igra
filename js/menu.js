@@ -1110,6 +1110,7 @@
     let started = false;
     const ok = D.open({
       root: app, view: v, izid: izid || null, from: () => $('.t-career', app),
+      tez: { zdaj: () => Math.max(0, Math.min(3, G.S.difficulty | 0)), set: (i) => G.setOption('difficulty', i) },   // (the map's difficulty button, P3b: the setting alone)
       start: (id) => { if (!G.karieraStart(id)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (refused: the game's toast says why, the valley stays)
       sola: (i) => { if (!G.karieraSola || !G.karieraSola(i)) return false; started = true; if (NZ()) NZ().clear(); return true; },   // (a SCHOOL task: the driving school, 17. 12.)
       close: () => { if (!started && NZ()) NZ().drop('dolina'); if (!started && !dolQuiet) naZem = false; if (!dolQuiet && app && app.isConnected && screen === 'title') render(true); },

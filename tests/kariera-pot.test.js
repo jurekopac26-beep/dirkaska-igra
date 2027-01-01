@@ -494,13 +494,13 @@ function velikost(Q, st, i) {
   const nov1 = je([run(F, 0), run(F, 1), run(F, 2), run(F, 3), run(Z, 0), run(Z, 2), run(Z, 3), run(Q, 1), run(Q, 3)]);
   check('karieraStart: a stage\'s cup at its own difficulty with easy, medium or hard picked (the final: raced at 2, its prizes at 3\'s), at super težka with super težka; CIRCUIT\'s cup at the setting',
     nov1 === '[[3,0,2],[3,0,2],[3,0,2],[3,1,3],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3]]', nov1);
-  // kept and loaded again (the page reloaded): only super težka picked since, or no longer, changes a cup with no race driven; one with a race driven keeps its own;
+  // kept and loaded again (the page reloaded): super težka picked since, or no longer, changes a cup with no race driven, and CIRCUIT's takes any other picked (the map's difficulty button, P3b); one with a race driven keeps its own;
   // an older save has no izb: its 3 raced as 2, as then
   const disk = (r) => r.err ? null : r.b.disk(), vozena = (id, w) => w && J(Object.assign(JSON.parse(w), { rounds: [{ track: cupIn(P, id).tracks[0], order: [C.PLAYER_KEY], rain: 0 }] }));
   const f3 = disk(run(F, 3)), z3 = disk(run(Z, 3)), z1 = disk(run(Z, 1)), q1 = disk(run(Q, 1)), q3 = disk(run(Q, 3)), star = vozena(F, disk(run(F, 1)));
   const zdaj = je([run(F, 0, f3), run(Z, 2, z3), run(Z, 2, z1), run(Z, 3, z1), run(Q, 2, q1), run(Q, 3, q1), run(Q, 1, q3), run(F, 0, vozena(F, f3)), run(Z, 3, vozena(Z, z1)), run(F, 3, star)]);
-  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three do not; with one driven it keeps its difficulty',
-    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[1,0,1],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
+  check('a cup on the way: with no race driven yet super težka reaches it or leaves it, the other three only CIRCUIT\'s (its cups are at the setting); with one driven it keeps its difficulty',
+    zdaj === '[[3,0,2],[0,0,0],[0,0,0],[3,1,3],[2,0,2],[3,0,3],[1,0,1],[3,1,3],[0,0,0],[3,0,2]]', zdaj);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
