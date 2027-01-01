@@ -725,7 +725,8 @@
      colours further off, a shell for the shadows. Of the mountains only the blocks before the camera, without the faces turned from every point of the road. Made at the
      first picture, so the world without a camera is as it was ---- */
   // pas: where a level begins and ends, m from the camera [in from, in to, out from, out to]: in between both stand there and share the pixels, so nothing jumps
-  const VID = { plast: 29, pas: [[0, 0, 85, 110], [85, 110, 210, 250], [210, 250, 0, 0]], move: 3, turn: 0.05 };
+  const VID = { plast: 29, pas: [[0, 0, 85, 110], [85, 110, 210, 250], [210, 250, 0, 0]], move: 3, turn: 0.05,
+    k: [[1.142, 1.329, 1.128], [1.149, 1.291, 1.17], [1.142, 1.264, 1.156]] };   // (how much each shape's lighter crowns are drawn larger, the two levels and the shadow: few corners cut the outline, its area stays the whole crown's)
   const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
   // a crown's plainer body: rows of n points round its middle (rows: their heights as angles), each where a ray from there leaves the whole crown, with the colour and the
   // slope it has there; k: so much larger that its outline covers as much as the crown's. steb: the crown's last triangles, the stems (kept: as they are)
@@ -766,8 +767,8 @@
       tied = true; own(() => { kinds.forEach((src, k) => { if (!src.length) return; let n = 0; for (const o of src) { n += o.count; o.layers.set(VID.plast); }
         const g = src[0].geometry, A = g.attributes.position; let lo = 9, hi = -9, r = 0; for (let v = 0; v < A.count; v++) { lo = Math.min(lo, A.getY(v)); hi = Math.max(hi, A.getY(v)); } const cy = (lo + hi) / 2;
         for (let v = 0; v < A.count; v++) r = Math.max(r, Math.hypot(A.getX(v), A.getY(v) - cy, A.getZ(v)));   // (a chunk's sphere is the whole chunk's: the plant's own from its corners)
-        const steb = k ? 0 : 18, sh = [cel(g), lupina(g, 9, [0.85, 0.25, -0.4], 1.04, steb, true), lupina(g, 6, [0.6, -0.3], 1.08, steb, false)];
-        Q.push({ src, cy, r, lv: VID.pas.map((z, i) => pool(src, n, sh[i], z, 'gudauriKrosnje' + i)), sh: pool(src, n, lupina(g, 8, [0.75, 0.1, -0.5], 1.04, steb, true), null, 'gudauriKrosnjeS') }); }); });
+        const steb = k ? 0 : 18, w = VID.k[k], sh = [cel(g), lupina(g, 9, [0.85, 0.25, -0.4], w[0], steb, true), lupina(g, 6, [0.6, -0.3], w[1], steb, false)];
+        Q.push({ src, cy, r, lv: VID.pas.map((z, i) => pool(src, n, sh[i], z, 'gudauriKrosnje' + i)), sh: pool(src, n, lupina(g, 8, [0.75, 0.1, -0.5], w[2], steb, true), null, 'gudauriKrosnjeS') }); }); });
       for (const q of Q) (out.shadowLo || (out.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]);
       for (let r = root; r; r = r.parent) if (!r.parent) r.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; });
       if (F) ring = obroc(F);
