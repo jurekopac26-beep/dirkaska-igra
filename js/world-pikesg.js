@@ -371,7 +371,13 @@
   // The rain: the game darkens the road through its material's colour (js/render.js, applyRoad), the ground beside it stayed bone dry, so the pale edge shone along a dark road. The ground takes the same call, but only
   // hands it on to its shader (ground: true): loose gravel takes the water in as the road does, turf and rock under half as much; the windrow, outside the wheels' film of water, darkens a little more than the road's colour.
   // The colour: the ground's shader strews tundra and grass over everything in its own soft blotches, so the gravel turned green next to the windrow: where the ground is bare it keeps its own hue
-  const CALM = [['+ uCgK.w * ( 0.25 + 0.6 * cgN.r )', '+ 0.15 * uCgK.w * ( 0.25 + 0.6 * cgN.r )'], ['cgK = uCgK.w * cgOn', 'cgK = uCgK.w * cgOn * smoothstep( 0.5, 1.8, abs( cgR ) )'], ['+ 0.45 * ceNz.r ), cgK', '+ 0.15 * ceNz.r ), cgK']];
+  const FLAT = 'pow( clamp( vColor.r / 0.88, 0.4, 1.7 ), - 0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) )';
+  const CALM = [['+ uCgK.w * ( 0.25 + 0.6 * cgN.r )', '+ 0.15 * uCgK.w * ( 0.25 + 0.6 * cgN.r )'], ['cgK = uCgK.w * cgOn', 'cgK = uCgK.w * cgOn * smoothstep( 0.5, 1.8, abs( cgR ) )'], ['+ 0.45 * ceNz.r ), cgK', '+ 0.15 * ceNz.r ), cgK'],
+    ['* uCgA, cgE3 )', '* uCgA, cgE3 ) * ' + FLAT],
+    ['ceVoda = cgOn * max( cgI, cgV );', `ceVoda = cgOn * max( cgI, cgV );
+  { vec4 pgK = texture2D( uCeN, vec2( vCgO.x * 16.0 / 4.1 + 0.43, vCgS / 17.0 ) );
+    ceVoda = max( max( ceVoda * smoothstep( 0.34, 0.5, pgK.r ), cgOn * cgI ), 1.8 * ceKol * smoothstep( 0.44, 0.58, pgK.r ) * min( 1.0, 0.35 + 2.0 * vCgE.w ) );
+    ceVoda = mix( - 0.25, 0.7, smoothstep( 0.22, 0.42, ceVoda + 0.2 * ( ceNz.r - 0.4 ) ) ); }`]];
   const shade = (mt, vert, frag, ground, light) => {
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
@@ -400,12 +406,12 @@
     vec4 pgN = texture2D( uCeN, vec2( pgL / 7.3 + 0.31, vCgS / 47.0 ) ), pgG = texture2D( uCgM, vec2( vCgS / 12.8, ( pgO + 0.185 * vCgS ) / 6.4 ) * 1.31 + 0.37 );
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * dot( diffuseColor.rgb, pgE ), 0.7 * ( 1.0 - vPaint ) );
     vec4 pgS = texture2D( uCeN, vec2( pgL / 1.9 + 0.17, vCgS / 89.0 ) ); float pgD = abs( pgL + 0.9 * ( pgN.r - 0.5 ) ), pgB = pgF * ( 1.0 - smoothstep( 1.1, 2.5, pgD + 0.8 * ( pgS.r - 0.5 ) ) );
-    pgTo = uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE );
-    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * ( 1.2 + 0.12 * ( ceNz.g - 0.5 ) ), 0.6 * pgB ); diffuseColor.rgb *= 1.0 + 0.22 * pgF * ( pgS.g - 0.5 );   // (pgB: the line the cars have swept clean and packed)
+    pgTo = uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * ${FLAT};
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * ( mix( 1.2, 0.98, pgWet ) + 0.12 * ( ceNz.g - 0.5 ) ), 0.6 * pgB ); diffuseColor.rgb *= 1.0 + 0.22 * pgF * ( pgS.g - 0.5 );   // (pgB: the line the cars have swept clean and packed)
     float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( max( 0.85 * pgU, 0.75 * pgQ ), 0.5 * pgF * smoothstep( 1.9, 3.4, pgD ) ) );
     diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) );
-    ceBla = pgC * vec3( 1.05, 1.0, 0.92 ) * dot( ceBla, pgE ) * mix( 2.0, 1.3, ceNeb ); }   // (the water in the potholes and ruts: muddy with the granite's own grit; neutral and half as dark again as the wet road it looked like tar)
+    ceBla = pgC * vec3( 1.05, 1.0, 0.92 ) * dot( ceBla, pgE ) * mix( 2.5, 1.65, ceNeb ); }   // (the water in the potholes and ruts: muddy with the granite's own grit; neutral and half as dark again as the wet road it looked like tar)
   ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n') + TONE + RAIN;
   const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
