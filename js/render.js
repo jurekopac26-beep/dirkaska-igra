@@ -1413,6 +1413,7 @@ const Render = (function () {
     // (glassFrames) fit the same budget)
     const un = look && look.frames && look.frames.unseen, skip = un ? new Set(un.split(' ')) : null; kx.skipped = 0;
     kx.emit = (a, b, c, ca, cb, cc, nn) => {
+      if (kx.cut && kx.cut((a[0] + b[0] + c[0]) / 3)) return;   // (only one end of the factory kit round the car's foot: K.deli('aero'))
       const A = [a[0] * sx, a[1], a[2] * sz], Bv = [b[0] * sx, b[1], b[2] * sz], C = [c[0] * sx, c[1], c[2] * sz];
       if (![...A, ...Bv, ...C].every(Number.isFinite)) kitFail('a point is not a number (NaN)');
       const t = kx.target(); if (skip && !t.inner && !t.dl && !t.sub && skip.has(kitMid(A, Bv, C))) { kx.skipped++; return; }
@@ -1945,10 +1946,21 @@ const Render = (function () {
     // option car.deli[id] of element id where the def's mounts[id] says (DELI.build), else stock() (the stock part, drawn as ever)
     K.topY = (x, z) => { const S = kx.mainS; if (!S) kitFail('topY: before the main loft'); const wt = kitProp(S, x, 'wt'); return kitProp(S, x, 'yt') + kitProp(S, x, 'cr') * clamp((wt - Math.abs(z)) / (wt * 0.62), 0, 1); };
     K.mainDecal = () => { if (!kx.mainS) kitFail('mainDecal: before the main loft'); return kx.mainD || (kx.mainD = kitDecal(kx, kx.mainS, kx.mainR)); };   // (the main loft's decals, as its own L.decal: the garage's stripes and decals, js/deli/barve.js)
+    // K.stock(id, fn): a factory part fn draws in element id's place (js/deli/spojlerji.js: a stock lip, skirts, diffuser), nothing with an option of it fitted.
+    // The factory kit round the car's foot, K.deli('aero', stock): three elements, each end its own (DELI.spojlerji): an end with a spoiler fitted
+    // draws it, the others keep the car's own triangles there
+    const own = (id, fn) => { const n0 = kx.order.map(t => t.g.P.length); fn();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
+      kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); };
+    const spoilerOn = (id) => !!(kx.deli && kx.deli[id] && M.def && M.def.mounts && M.def.mounts[id]);
+    K.stock = (id, fn) => { if (!spoilerOn(id)) own(id, fn); };
     K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
+      (kx.drawn || (kx.drawn = {}))[id] = 1;
+      if (id === 'aero' && typeof DELI !== 'undefined' && DELI.SPOJLERJI) { const T = DELI.SPOJLERJI.slice(0, 3), at = (x) => T[x > 0.55 * M.a ? 0 : x < -0.55 * M.b ? 2 : 1];
+        for (const t of T) kx.scope('cut', (x) => at(x) !== t, () => K.stock(t, stock));
+        for (const t of T) if (spoilerOn(t)) K.deli(t, () => {});
+        return 0; }
       if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
-      if (!ok) { const n0 = kx.order.map(t => t.g.P.length); stock();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
-        kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); }
+      if (!ok) own(id, stock);
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
     K.hinge = (part, a, b) => { kx.partOk(part); if (![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) kitFail('hinge: two points [x, y, z]'); kx.hinges[part] = [[a[0] * sx, a[1], a[2] * sz], [b[0] * sx, b[1], b[2] * sz]]; };
@@ -2263,6 +2275,7 @@ const Render = (function () {
     if (!kx.std) kitStdRegions(kx);   // (the bumper heights and the like, for the loft's ends)
     if (typeof look.build !== 'function') kitFail('look.build(K) missing');
     yield; look.build(K); yield;
+    if (typeof DELI !== 'undefined' && DELI.rest) DELI.rest(K, M, kx.drawn || {});   // (the spoilers a vehicle's own build(K) does not ask for, js/deli/spojlerji.js)
     if ((kx.mainHoles || []).some(h => h[2] === 'r')) {   // (an open top: the main loft's roof, kind 'r', with a top panel null: the defaults assume a roof over the driver)
       const b = look.body || {};
       if (!(b.eye && Number.isFinite(b.eye.y) && KIT_EYES.indexOf(b.eye.style) >= 0)) kitFail('an open top (the main loft\'s roof has a top panel null): give body.eye { x, y, style } (the default eye, roofY - 0.22, is under a roof)');

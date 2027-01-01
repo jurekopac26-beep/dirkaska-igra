@@ -45,7 +45,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // bumper's corners; the amber side markers go with them), on the front wings ahead of the doors, on the tail's face under the lamps
       // and on the mirrors; the rally lamps in front of the mouth, on a tube in front of the nose (its feet on the face beside the mouth),
       // in the mouth, on the windscreen's header (an open car's), a pod over the nose
-      aero: { xf: 1.98, xr: -1.97, w: 0.39, yf: 0.235, yr: 0.285, sill: [-0.77, 0.82], ws: 0.84, ys: 0.18, exh: [0.42, 0.032] },
+      aero: { xf: 1.98, xr: -1.97, w: 0.39, yf: 0.235, yr: 0.285, sill: [-0.77, 0.82], ws: 0.84, ys: 0.18, exh: [0.42, 0.032], lipZ: 0.26, finIn: [0.2, 0.03, 0.12] },
       hauba: { x0: 0.6, x1: 1.85, w: 0.45, cells: 3 },
       maska: { x: 1.983, y0: 0.315, lean: 0, yc: 0.315, w: 0.6, h: 0.1, part: 'bumperF' },
       zmigavci: { front: { x: 1.98, y: 0.4, z: 0.44, w: 0.1, h: 0.03, part: 'bumperF' }, side: { x: 0.68, y: 0.55, z: 0.84, host: 'body' },

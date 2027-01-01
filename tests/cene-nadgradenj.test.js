@@ -84,7 +84,7 @@ check('the tyres of a level as before on every car (1.: Premium, 2.: semi-slick,
     for (let r = 0; r < 40; r++) { const g = { deli: {}, have: {} }; let paid = 0, U = L0;   // (a car's life: levels bought in the game, parts bought, taken off and put back in the garage)
       for (let s = 0; s < 14; s++) {
         if (rnd(2)) { const el = els[rnd(els.length)], t = rnd(G.EL[el].c.length), j = rnd(G.EL[el].c[t][1].length), n = t * 4 + j + 1, a = g.have[el] || [];
-          if (rnd(3)) delete g.deli[el]; else if (!(k === 'gume' && !t)) { if (!a.includes(n)) { paid += G.price(el, t, j, id); g.have[el] = a.concat(n); } g.deli[el] = n; }
+          if (rnd(3)) delete g.deli[el]; else if (!(k === 'gume' && !t) && !(G.EL[el].s && n === 1)) { if (!a.includes(n)) { paid += G.price(el, t, j, id); g.have[el] = a.concat(n); } g.deli[el] = n; }
           U = L({ [k]: lvOf(k, Object.fromEntries(Object.entries(g.deli).map(([e, m]) => [e, [(m - 1) >> 2, (m - 1) & 3]]))) }); continue; }
         if (U[k] === 3) continue;
         const to = U[k] + 1 + rnd(3 - U[k]), c = G.ownCar(g, U, id), q = G.ownLevel(c, k, to, id), before = JSON.stringify(c.have); G.ownFit(g, c, k, q); paid += q.price; U = L({ [k]: to }); runs++; free += q.own; traded += q.out.length;

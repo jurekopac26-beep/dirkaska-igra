@@ -22,7 +22,8 @@ async function run(q, parts, car) {
   await page.addInitScript(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'muscle', lang: 'sl', sound: false, guide: 1, flag: '' })));
   await page.goto(srv.base + '/garaza.html' + q); await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
   await page.evaluate(() => { __garage.hold = true;
-    const key = p => p ? p.key + ':' + (p.el || p.part || '') : '';
+    const key = p => p && !p.place ? p.key + ':' + (p.el || p.part || '') : '';
+    // (a spoiler's place, the paint beside it that opens it too (place), is not the spoiler)
     // (where the part is on the picture: every 3 px of the car's place a ray; in the picture's own pixels, the same as the page's here)
     window.__find = (re) => { const r = new RegExp(re), L = [], b = GarageKlik.P.okvir(); for (let y = Math.max(3, Math.floor(b[1])); y < Math.min(innerHeight, b[3]); y += 3) for (let x = Math.max(3, Math.floor(b[0])); x < Math.min(innerWidth, b[2]); x += 3) if (r.test(key(__garage.G.pick(x, y)))) L.push([x, y]); return L; };
     // (the picture alone, without the page's buttons over it)

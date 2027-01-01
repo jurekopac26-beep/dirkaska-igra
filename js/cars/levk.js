@@ -40,7 +40,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // with it); the head lamps as the LEV S's (where the almonds face forward, the almond round them in the lamp's colours); the rims on
     // its wheels. Open: no roof, scoop or louvres (streha, stresna_zajemalka, zaluzije)
     mounts: {
-      krilo: { x: -1.84, w: 0.62, part: 'trunk' },
+      krilo: { x: -1.84, w: 0.62, lok: 0.56, part: 'trunk' },
       zarometi: { x: 1.828, y0: 0.64, lean: 0.55, zc: 0.475, yc: 0.64, s: 0.38, hosts: ['headL', 'headR'], depth: 0.06, socket: 'host' },
       platisca: {},
       // (sklop 2 · spredaj, js/deli/spredaj.js) the LEV S's nose (the same loft from the windscreen's base forward); the rear bumper's face
