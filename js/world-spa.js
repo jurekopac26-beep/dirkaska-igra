@@ -272,25 +272,34 @@
     for (let k = 0; k < 22; k++) { const a = (k + 0.5) * W / 22, d = 0.85 + r() * 0.3; for (const [rx, ry, v] of [[11, 54, 66], [9.4, 46, 92], [7.6, 37, 74], [5.4, 26, 34]]) { const q = Math.round(v * (v > 40 ? d : 1)); x.fillStyle = 'rgb(' + q + ',' + q + ',' + (q + 3) + ')'; x.beginPath(); x.ellipse(a, 448, rx, ry, 0, 0, 7); x.fill(); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  function spaPesekTex() {   // the gravel beds, 4 m across by 8 m along the road: grey river stones, each with its shadow and light, raked in furrows that run with the road
-    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4531);
-    x.fillStyle = '#7d7a75'; x.fillRect(0, 0, W, H);
-    for (let k = 0; k < 5600; k++) {
-      const px = r() * W, py = r() * H, rr = 0.8 + r() * r() * 2.3, v = 108 + Math.floor(r() * 100), m = r() * 9 - 2;
-      for (const a of px < 4 ? [0, W] : px > W - 4 ? [0, -W] : [0]) for (const b of py < 4 ? [0, H] : py > H - 4 ? [0, -H] : [0]) {
-        x.fillStyle = 'rgba(34,31,29,0.5)'; x.beginPath(); x.arc(px + a + 0.7, py + b + 0.7, rr, 0, 7); x.fill();
-        x.fillStyle = 'rgb(' + v + ',' + Math.round(v - m * 0.4) + ',' + Math.round(v - m) + ')'; x.beginPath(); x.arc(px + a, py + b, rr, 0, 7); x.fill();
-      }
+  function spaPesekTex() {   // the gravel beds, 2.5 m across by 5 m along the road: loose rounded pebbles of one to two centimetres, so small that no single one stands out. The grain is a height map lit from one side, every pebble with its own grey; no furrows, no outlines (photographs of the circuit, September 2026)
+    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4531), im = x.createImageData(W, H), d = im.data, n = W * H, z = new Float32Array(n), v = new Float32Array(n), at = (i, j) => ((j + H) % H) * W + ((i + W) % W);
+    for (let k = 0; k < n; k++) z[k] = r();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) v[j * W + i] = z[at(i, j)] * 0.34 + (z[at(i - 1, j)] + z[at(i + 1, j)] + z[at(i, j - 1)] + z[at(i, j + 1)]) * 0.125 + (z[at(i - 1, j - 1)] + z[at(i + 1, j + 1)] + z[at(i + 1, j - 1)] + z[at(i - 1, j + 1)]) * 0.04 - 0.5;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, t = z[at((i >> 1) * 2 + 7, (j >> 1) * 2 + 31)], L = 139 + v[k] * 104 + (v[at(i - 1, j - 1)] - v[at(i + 1, j + 1)]) * 88 + (t - 0.5) * 46, m = (z[at((i >> 1) * 2 + 90, (j >> 1) * 2)] - 0.42) * 16;   // (height, light from one side, the pebble's own tone; m: warmer or cooler stone)
+      d[k * 4] = L + m * 0.5; d[k * 4 + 1] = L - 1.5; d[k * 4 + 2] = L - 5 - m * 0.6; d[k * 4 + 3] = 255;
     }
-    for (let k = 0; k < 46; k++) {   // stones lying a little higher or lower: soft lighter and darker places
-      const px = r() * W, py = r() * H, rr = 14 + r() * 34, t = k % 2 ? '30,28,26' : '236,233,226', al = 0.05 + r() * 0.07;
-      for (const a of [-W, 0, W]) for (const b of [-H, 0, H]) { if (px + a < -rr || px + a > W + rr || py + b < -rr || py + b > H + rr) continue; const q = x.createRadialGradient(px + a, py + b, 0, px + a, py + b, rr); q.addColorStop(0, `rgba(${t},${al.toFixed(3)})`); q.addColorStop(1, `rgba(${t},0)`); x.fillStyle = q; x.fillRect(px + a - rr, py + b - rr, 2 * rr, 2 * rr); }
-    }
-    for (let k = 0; k < 16; k++) {   // the furrows, a quarter of a metre apart, worn almost flat
-      const p = r() * 6.28, p2 = r() * 6.28, d = 0.16 + r() * 0.3;
-      for (let y = 0; y < H; y += 4) { const a = k * 16 + 2 + 1.6 * Math.sin(6.2832 * y / H + p) + 0.8 * Math.sin(6.2832 * 3 * y / H + p2), q = d * (0.75 + 0.25 * Math.sin(6.2832 * 2 * y / H + p2)); for (const [o, l, t] of [[0, 7, 'rgba(28,26,25,' + (0.1 * q).toFixed(3) + ')'], [2, 3, 'rgba(28,26,25,' + (0.13 * q).toFixed(3) + ')'], [8, 6, 'rgba(255,252,244,' + (0.09 * q).toFixed(3) + ')']]) { x.fillStyle = t; x.fillRect(a + o, y, l, 4); if (a + o + l > W) x.fillRect(a + o - W, y, l, 4); } }
+    x.putImageData(im, 0, 0);
+    for (let k = 0; k < 420; k++) {   // a few larger pebbles lying on top: pale or dark, with a soft shade on one side
+      const px = 3 + r() * (W - 6), py = 3 + r() * (H - 6), rr = 0.9 + r() * r() * 1.3, l = r() < 0.7 ? 158 + r() * 40 : 84 + r() * 24, w = r() * 8;
+      x.fillStyle = 'rgba(52,49,47,0.28)'; x.beginPath(); x.arc(px + 0.6, py + 0.6, rr, 0, 7); x.fill();
+      x.fillStyle = 'rgba(' + (l | 0) + ',' + ((l - w * 0.4) | 0) + ',' + ((l - w) | 0) + ',0.72)'; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function spaPesek(m) {   // the gravel's material: the same picture laid twice, the second time turned and in another scale, so that it never repeats; shallow ruts and heaps in broad soft patches
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPw;').replace('#include <project_vertex>', '#include <project_vertex>\nvPw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vPw;
+      float pHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float pNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(pHash(i), pHash(i + vec2(1.0, 0.0)), u.x), mix(pHash(i + vec2(0.0, 1.0)), pHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <map_fragment>', `
+      { vec4 pa = texture2D(map, vUv), pb = texture2D(map, mat2(0.82, 0.57, -0.57, 0.82) * vPw / vec2(3.1, 6.2));
+        float n1 = pNoise(vPw * 0.9), n2 = pNoise(vPw * 0.21 + 11.7), pc = texture2D(map, mat2(0.34, -0.94, 0.94, 0.34) * vPw / vec2(8.3, 16.6)).g - 0.54;   // (pc: handfuls of pebbles, 6 to 8 cm)
+        diffuseColor.rgb *= mix(pa, pb, smoothstep(0.3, 0.7, n1)).rgb * (1.0 + clamp(pc * 0.75, -0.16, 0.16) + (n1 - 0.5) * 0.05 + (n2 - 0.5) * 0.11); }`);
+    };
+    m.customProgramCacheKey = () => 'spaPesek'; return m;
   }
   /* The road close up (round 18, after the photographs of September 2026): three small pictures for the shader in the road builder.
      L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning);
@@ -863,22 +872,26 @@
       }
       rc.addTo(root, mirno(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true })), false, true);
       if (GS) {
-        const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.99 * k, (0.97 + v * 0.4) * k, (0.91 + v) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
+        const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.995 * k, (0.962 + v * 0.3) * k, (0.938 + v * 0.7) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
           pcA = (i, si) => { const k = 0.55 + 0.05 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, gp = new GB();
         for (const side of [-1, 1]) {
           const S2 = GS[side2(side)], S0 = G0 && G0[side2(side)], bar = side > 0 ? T.br : T.bl, o0 = w + T.curbW, U = UP[side2(side)];
           for (let i = 0; i < N; i++) {
             const j = (i + 1) % N; if (!(S2[i] > 0) || !(S2[j] > 0)) continue;
             const oI = Math.min(o0 + S2[i], bar[i] - 0.7), oJ = Math.min(o0 + S2[j], bar[j] - 0.7); const aI = o0 + (S0 ? S0[i] : 0), aJ = o0 + (S0 ? S0[j] : 0);   // (its inner edge)
-            if (oI < aI + 1 && oJ < aJ + 1) continue; const eI = Math.min(aI + 0.6, lerp(aI, oI, 0.15)), eJ = Math.min(aJ + 0.6, lerp(aJ, oJ, 0.15));   // (the concrete edge's far side: narrowing to nothing at a strip's tip)
+            const ozek = (k) => { const m = (k + N) % N, n = (m + 1) % N, sg = (q) => Math.min(o0 + S2[q], bar[q] - 0.7) < o0 + (S0 ? S0[q] : 0) + 1; return !(S2[m] > 0) || !(S2[n] > 0) || (sg(m) && sg(n)); };   // (no bed there)
+            if (ozek(i)) continue; const eI = Math.min(aI + 0.5, lerp(aI, oI, 0.5)), eJ = Math.min(aJ + 0.5, lerp(aJ, oJ, 0.5));   // (the concrete edge's far side)
             const A = Pt(i, side * eI, 0.036 + U[i]), B = Pt(i, side * oI, 0.036 + U[i]), C = Pt(j, side * oJ, 0.036 + U[j]), D = Pt(j, side * eJ, 0.036 + U[j]);
             const nk = clamp(Math.round(Math.max(oI - eI, oJ - eJ) / 7), 1, 3), mx = (P0, P1, k) => P0.map((v, q) => v + (P1[q] - v) * k / nk);   // (a wide bed in lanes, so its tone changes across it too)
-            for (let k = 0; k < nk; k++) { const a = mx(A, B, k), b = mx(A, B, k + 1), c = mx(D, C, k + 1), d = mx(D, C, k), o = k === nk - 1 ? 1 : 0, uG = (e, f, n, q) => [lerp(e, f, n / nk) / 4, q * ds / 8];   // (the picture runs with the road: so do the rake's furrows)
+            for (let k = 0; k < nk; k++) { const a = mx(A, B, k), b = mx(A, B, k + 1), c = mx(D, C, k + 1), d = mx(D, C, k), o = k === nk - 1 ? 1 : 0, uG = (e, f, n, q) => [lerp(e, f, n / nk) / 2.5, q * ds / 5];   // (the picture runs with the road: so do the rake's furrows)
               gs.get(A[0], A[2]).quadUp(a, b, c, d, [gcA(a, 0), gcA(b, o), gcA(c, o), gcA(d, 0)], [uG(eI, oI, k, i), uG(eI, oI, k + 1, i), uG(eJ, oJ, k + 1, i + 1), uG(eJ, oJ, k, i + 1)]); }
-            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * eI, 0.038 + U[i]), Pt(j, side * eJ, 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
+            const c0 = pcA(i, side2(side)), c1 = [c0[0] * 1.07, c0[1] * 1.06, c0[2] * 1.05], lega = (ka, kb, a0, a1, b0, b1, h, cA, cB) => { const q = (k, l) => { const u = Pt(i, side * l[0], h + U[i]), v = Pt(j, side * l[1], h + U[j]); return u.map((e, m) => lerp(e, v[m], k)); }; gp.quadUp(q(ka, [a0, a1]), q(ka, [b0, b1]), q(kb, [b0, b1]), q(kb, [a0, a1]), [cA, cB, cB, cA]); };   // (a piece of this cell, from ka to kb along the road)
+            lega(0, 1, aI, aJ, eI, eJ, 0.038, c0, c1);   // (the concrete edge: cast in pieces of ~6 m, each its own tone, dusty on the gravel's side)
+            if (Math.floor(i * ds / 6) !== Math.floor((i + 1) * ds / 6)) lega(0.97, 1, aI, aJ, eI, eJ, 0.0385, [0.3, 0.29, 0.27], [0.36, 0.35, 0.32]);   // (the joint between two pieces)
+            if (ozek(i - 1)) lega(0, Math.min(1, 0.5 / ds), eI, eJ, oI, oJ, 0.0382, c1, c1); if (ozek(i + 1)) lega(Math.max(0, 1 - 0.5 / ds), 1, eI, eJ, oI, oJ, 0.0382, c1, c1);   // (and it closes the bed's ends)
           }
         }
-        const gsM = new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true }); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
+        const gsM = spaPesek(new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true })); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
         gs.addTo(root, gsM, false, true); const gpM = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); gpM.userData.vzm = true; addM(gp, gpM);   // (the concrete edge is smooth too: js/vzmetenje.js drew grey smudges on it)
       }
     }
