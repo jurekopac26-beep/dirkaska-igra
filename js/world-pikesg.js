@@ -258,6 +258,10 @@
   // them is all cut and fill (up to BANK m away). The steepest keeps its rock in places
   const BANK = 32, bank = (x, y, z, d, sl) => { const far = lerp(17, BANK, sstep(0.35, 0.7, sl) * sstep(60, 150, y));
     return sstep(0.24, 0.5, sl) * (1 - sstep(far * 0.3, far, d)) * (0.72 + 0.28 * sstep(0.3, 0.62, nC(x / 7, z / 7))) * (1 - 0.92 * sstep(0.95, 1.3, sl) * sstep(0.46, 0.56, nC(x / 11 + 40, z / 11))); };
+  // ... but a slope left alone for some years grows over: bunch grass, sedge and low herbs in patches 5 to 30 m across, closed on the gentler ground, thinner towards the summit, none on the steepest cuts nor within a few metres of the windrow,
+  // where the grader and the thrown gravel keep the soil bare (gv: 0 bare, 1 grown over). TURF: their colour in summer, TURF2 the drier tussocks between
+  const GREEN = 95, TURF = [0.275, 0.375, 0.145], TURF2 = [0.385, 0.415, 0.2], nV = valueNoise2(6143, 1);
+  const green = (x, y, z, d, sl) => d < 2 || d > GREEN ? 0 : sstep(lerp(0.2, 0.3, up(y)), lerp(0.46, 0.54, up(y)), 0.62 * nV(x / 15, z / 15) + 0.38 * nB(x / 6.3 + 20, z / 6.3)) * sstep(2, 6.5, d) * (1 - sstep(GREEN * 0.6, GREEN, d)) * (1 - sstep(0.85, 1.2, sl)) * lerp(1, 0.3, sstep(230, 350, y));
 
   const rob = (K, fn) => {
     const P = K.P, vp = P && P.vp, N = K.N, tm = K.tex.makadam; edge = null; if (!K.mk || !vp || !K.flatAt || !tm.pkM) return;
@@ -309,7 +313,7 @@
       const q = vp[si][i], e = Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
       const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), yl = onLane(si, i, o), y = (yl === null ? lerp(q[k][1], q[k + 1][1], t) : yl) - 0.03;
       g.position.setXYZ(v, X(si, i, o), T.hy[i] + y, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8);
-      const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
+      const tn = sd * ((h - y) / (0.5 + e) * 0.2 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
       const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
       g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, lerp(0.885, 0.86, u), lerp(0.81, 0.73, u)][m]));
     });
@@ -392,7 +396,7 @@
       if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (ground ? '' : 'uniform vec2 pgSF; uniform vec4 pgCp;\n') + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
       if (ground) { const lo = sh.fragmentShader.includes('pkSj = getShadowMask();'), hi = '* mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE';   // (lo, NIZKA: the shared shader reads the shadow once, into pkSj, and only where the sun reaches at all; its shade is darker and needs more)
-        sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) ' + hi).replace('pkSj = getShadowMask();', 'pgMs = pkSj = getShadowMask();').replace('pkSj * clamp( 1.0 + pkE', 'pkSj ' + hi).replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), ${lo ? 'vec3( 1.88, 1.48, 1.13 )' : 'vec3( 1.37, 1.05, 0.58 )'}, pgFl * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`); }
+        sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) ' + hi).replace('pkSj = getShadowMask();', 'pgMs = pkSj = getShadowMask();').replace('pkSj * clamp( 1.0 + pkE', 'pkSj ' + hi).replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgSh * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), ${lo ? 'vec3( 1.88, 1.48, 1.13 )' : 'vec3( 1.37, 1.05, 0.58 )'}, pgSh * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`); }
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light(full, low)); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
@@ -435,7 +439,7 @@ ${full ? `      vec4 pgN = texture2D( uCeN, vec2( pgO, vRd.y ) / 2.3 ), pgP = te
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * ( mix( 1.2, 0.98, pgWet ) + 0.12 * ( ceNz.g - 0.5 ) ), 0.6 * pgB ); diffuseColor.rgb *= 1.0 + 0.22 * pgF * ( pgS.g - 0.5 );   // (pgB: the line the cars have swept clean and packed)
     float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( max( 0.85 * pgU, 0.75 * pgQ ), 0.5 * pgF * smoothstep( 1.9, 3.4, pgD ) ) );
-    diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) );
+    diffuseColor.rgb *= 1.0 - 0.04 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) );
     float pgV = 0.75 * ceVoda + 0.34 * ( ceNz.r - 0.5 ), pgA = 0.375 - 0.14 * pgWet, pgZ = 0.03 + 0.0022 * length( vViewPosition ), pgM = smoothstep( pgA - 0.09 - pgZ, pgA - 0.02, pgV ) * ( 1.0 - smoothstep( pgA, pgA + pgZ, pgV ) );   // (the shared water layer's own depth, its shore and the dark line it draws round it)
     ceBla = pgC * vec3( 1.07, 1.0, 0.86 ) * pgTo * mix( 1.62, 1.34, smoothstep( pgA, 0.55, pgV ) );   // (the water in the potholes and ruts: milky with the granite's own grit, a little lighter than the wet road, the lightest where it is shallow; neutral and darker it looked like tar)
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo, 0.7 * pgWet * smoothstep( - 0.1, pgA, pgV ) ) / ( 1.0 - 0.38 * pgWet * pgM ); }   // (a muddy margin; the dark line, on pale gravel a crisp black outline, all but gone)
@@ -447,7 +451,7 @@ ${full ? `      vec4 pgN = texture2D( uCeN, vec2( pgO, vRd.y ) / 2.3 ), pgP = te
 ` : '')) + TONE + (low ? '' : RAIN) + LINES(full);
   const SHADOW = (full, low) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
-${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( ${low ? 'vec3( 0.22, 0.09, - 0.07 ), vec3( - 0.05, - 0.13, - 0.17 )' : 'vec3( 0.37, 0.25, 0.07 ), vec3( 0.145, 0.07, - 0.07 )'}, smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
+${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( ${low ? 'vec3( 0.22, 0.09, - 0.07 ), vec3( - 0.05, - 0.13, - 0.17 )' : 'vec3( 0.37, 0.25, 0.07 ), mix( vec3( 0.145, 0.07, - 0.07 ), vec3( 0.6, 0.47, 0.25 ), smoothstep( 2600.0, 3700.0, vRd.y ) )'}, smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
   #endif`;
   // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
   // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
@@ -469,9 +473,9 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
         if ( pgZ > 0.0 ) { vec2 pgO2 = pgDs * ( pkL.z * pgCo - pkL.x * pgSi ); pkE -= 1.4 * mix( pgO2.x, pgO2.y, pgH ) / max( pkL.y, 0.35 ) * pgR * pgZ; }
         #endif`}
       }`;
-  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0, pgHi = 0.0;
+  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgSh = 0.0, pgMs = 1.0, pgHi = 0.0;
   { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB; pgHi = pgB * ( 1.0 - smoothstep( 0.84, 0.95, dot( normalize( vPkN ), viewMatrix[ 1 ].xyz ) ) ) * smoothstep( 140.0, 300.0, vPkY );
+    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB; pgSh = max( pgB, 0.8 * smoothstep( 230.0, 300.0, vPkY ) * ( 1.0 - pkW ) ); pgHi = pgB * ( 1.0 - smoothstep( 0.84, 0.95, dot( normalize( vPkN ), viewMatrix[ 1 ].xyz ) ) ) * smoothstep( 140.0, 300.0, vPkY );
     diffuseColor.rgb = mix( diffuseColor.rgb, vColor / max( pgL, 0.05 ) * pgT, smoothstep( 0.05, 0.5, vGr.y ) * ( 1.0 - pkW ) );
     #ifdef USE_MAP
     float pgG = pgB * ( 1.0 - pkSc );
@@ -512,10 +516,11 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
         if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v * 2] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]); else if (y > 322) high = true;
-        const w = wa.at(x, z); let b = 0, st2 = 0, rk = 0;
-        if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < BANK) { const ny = n.getY(v), sl = Math.sqrt(1 - ny * ny) / ny, si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
-          b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, y, z, d, sl)); rk = on ? 0.8 * sstep(0.5, 0.95, sl) * (1 - sstep(BANK * 0.6, BANK, d)) : 0; st2 = stones(x, z, d, E.reach[si][i]); } }
-        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 && rk < 0.02) continue; const dry = 1 - snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); b *= dry; rk *= dry;
+        const w = wa.at(x, z); let b = 0, st2 = 0, rk = 0, gv = 0;
+        if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw, ny = n.getY(v), sl = Math.sqrt(1 - ny * ny) / ny; if (on) gv = green(x, y, z, d, sl); if (d > -6 && d < BANK) { const si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
+          b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, y, z, d, sl) * (1 - 0.92 * gv)); rk = (1 - 0.8 * gv) * (on ? 0.8 * sstep(0.5, 0.95, sl) * (1 - sstep(BANK * 0.6, BANK, d)) : 0); st2 = stones(x, z, d, E.reach[si][i]); } }
+        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 && rk < 0.02 && gv < 0.02) continue; const dry = 1 - snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); b *= dry; rk *= dry; gv *= dry * (1 - b);
+        if (gv > 0.02) { const t = nC(x / 8 + 9, z / 8), k = (0.86 + 0.28 * nA(x / 10, z / 10)) / gm; [0, 1, 2].forEach(m => { const h = lerp(TURF[m], TURF2[m], t) * k, a = c.array; a[v * 3 + m] = lerp(a[v * 3 + m], h, 0.85 * gv); }); cv.setX(v, cv.getX(v) * (1 - 0.7 * gv)); st.setX(v, st.getX(v) * (1 - 0.8 * gv)); st.needsUpdate = true; }
         // the rock left standing in a steep cut is bare weathered granite, not turf
         if (rk > 0.02) { const l = (0.299 * c.getX(v) + 0.587 * c.getY(v) + 0.114 * c.getZ(v)) * 0.94; c.setXYZ(v, lerp(c.getX(v), l * 1.137, rk), lerp(c.getY(v), l * 0.965, rk), lerp(c.getZ(v), l * 0.826, rk)); cv.setY(v, cv.getY(v) * (1 - rk)); gr[v * 2 + 1] = rk; any = true; }
         if (b < 0.02) continue;
