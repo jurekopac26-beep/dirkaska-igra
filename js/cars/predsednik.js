@@ -62,7 +62,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // stock ones are on the bar (their side markers on the wings: the repeaters), the rear ones on the rear bar, the mirrors' fronts;
       // the extra lamps on the bar's face outboard of the indicators, in front of the grille on a bar standing on the bumper's top, a
       // light bar on the bumper's top under the grille, the roof bar on the roof's front, the pod on the bumper's top over the nose
-      aero: { xf: 3.114, xr: -3.113, w: 0.85, yf: 0.32, yr: 0.32, sill: [-1.7, 1.8], ws: 0.975, ys: 0.22, exh: [-0.52, 0.032] },
+      aero: { xf: 3.114, xr: -3.113, w: 0.85, yf: 0.32, yr: 0.32, sill: [-1.7, 1.8], ws: 0.975, ys: 0.22, exh: [-0.52, 0.032], finIn: [0.2, 0.05, 0.12] },
       hauba: { x0: 1.27, x1: 2.84, w: 0.75, rel: true, bulge: 1.2 },
       maska: { x: 3.044, y0: 0.665, lean: 0, yc: 0.665, w: 0.84, h: 0.25, comb: 1.4 },
       zmigavci: { front: { x: 3.11, y: 0.43, z: 0.56, w: 0.14, h: 0.04, part: 'bumperF' }, side: { x: 2.895, y: 0.68, z: 0.958, hosts: ['fenderL', 'fenderR'] },

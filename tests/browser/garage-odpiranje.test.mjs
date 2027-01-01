@@ -165,17 +165,17 @@ try {
     T.check(id + ': a tap on the boot door opens it (no word that the car has no such part), a second tap shuts it', bt.car === id && !!bt.t1 && bt.o1[bt.t1] === 1 && !bt.word && bt.t2 === bt.t1 && !(bt.o2[bt.t1] > 0), JSON.stringify(bt));
   }
 
-  // 2e. the rear doors of the Zlatica and the Mrmot (no range of their own) with each aero kit that has sills (review of #2279, A): the
+  // 2e. the rear doors of the Zlatica and the Mrmot (no range of their own) with each side spoiler (the aero kit before 26. 12. 2026) (review of #2279, A): the
   // sills' triangles cross the doors' edge, the doors are cut out and open all the same; shut again, the body as it was
   for (const id of ['zlatica', 'mrmot']) {
     const ar = await page.evaluate(async (id) => { const g = __garage, M = Core.MODELS.find(m => m.id === id), out = [];
-      for (const ae of [2, 3, 5, 6, 7]) { Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M, deli: Object.assign({}, Garage3D.cur.spec.deli, { aero: ae }) })); g.advance(0.5);
-        const G = Garage3D.cur.v.body.geometry, p = G.attributes.position.array, p0 = Float32Array.from(p), drawn = DELI.clean({ aero: ae }, M).aero || 0;
+      for (const ae of [2, 3, 5, 6, 7]) { Garage3D.show(Object.assign({}, Garage3D.cur.spec, { M, deli: Object.assign({}, Garage3D.cur.spec.deli, { spojler_strani: ae }) })); g.advance(0.5);
+        const G = Garage3D.cur.v.body.geometry, p = G.attributes.position.array, p0 = Float32Array.from(p), drawn = DELI.clean({ spojler_strani: ae }, M).spojler_strani || 0;
         const a = !!Garage3D.openPart('door2L'), b = !!Garage3D.openPart('door2R'); g.advance(2.5); const o = Garage3D.openAll, cut = G.userData.__cut ? G.userData.__cut.src.length : 0;
         Garage3D.openPart(null); g.advance(2.5); let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++;
         out.push({ ae, drawn, a, b, L: o.door2L, R: o.door2R, cut, d }); }
       return out; }, id);
-    T.check(id + ': both rear doors open with every aero kit that has sills (2, 3, 5, 6, 7), cut out of the shell; shut, every vertex where it was', ar.length === 5 && ar.every(q => q.drawn === q.ae && q.a && q.b && q.L === 1 && q.R === 1 && q.cut > 0 && q.d === 0), JSON.stringify(ar));
+    T.check(id + ': both rear doors open with the side spoilers 2, 3, 5, 6, 7, cut out of the shell; shut, every vertex where it was', ar.length === 5 && ar.every(q => q.drawn === q.ae && q.a && q.b && q.L === 1 && q.R === 1 && q.cut > 0 && q.d === 0), JSON.stringify(ar));
   }
 
   T.check('zero page errors', !errors.length, errors.slice(0, 3).join(' | '));

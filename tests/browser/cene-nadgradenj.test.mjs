@@ -78,7 +78,7 @@ try {
   const old = { deli: { cip: 6, turbo: 9, aero: 9 }, have: { cip: [6], turbo: [9], aero: [9] } };   // (engine 3, aero 3 as fitted before B665)
   await career({ levs: { motor: 3, gume: 0, zavore: 0, aero: 3 } }, { levs: old }); await garage();
   const o1 = await own('levs');
-  T.check('a car saved before B665 (the chip, the turbo kit, the RACE kit): its parts and levels as they were', JSON.stringify(o1.have) === JSON.stringify(old.have) && JSON.stringify(o1.parts) === '{"cip":[1,1],"turbo":[2,0],"aero":[2,0]}' && o1.lv.motor === 3 && o1.lv.aero === 3, JSON.stringify(o1));
+  T.check('a car saved before B665 (the chip, the turbo kit, the RACE kit): its parts (the kit as the three spoilers of its level) and levels as they were', JSON.stringify(o1.have) === '{"cip":[6],"turbo":[9],"spojler_spredaj":[9],"spojler_strani":[9],"spojler_zadaj":[9]}' && JSON.stringify(o1.parts) === '{"cip":[1,1],"turbo":[2,0],"spojler_spredaj":[2,0],"spojler_strani":[2,0],"spojler_zadaj":[2,0]}' && o1.lv.motor === 3 && o1.lv.aero === 3, JSON.stringify(o1));
 
   // 5. the four small parts (B859), dearer on a dear car: the tile, the button, the coins taken; then the save read again: nothing paid, all kept
   const SMALL = [['akumulator', 1, 0], ['vzmeti', 0, 1], ['amortizerji', 1, 0], ['stabilizatorji', 1, 0]], L0 = { motor: 0, gume: 0, zavore: 0, aero: 0 };

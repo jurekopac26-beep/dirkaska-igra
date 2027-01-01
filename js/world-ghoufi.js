@@ -1323,6 +1323,10 @@
     SKIN.h = null; VAS.CH = null; VAS.list = []; RL = BQ = BQL = PAD = null; RIMS.length = 0; FOOT = [];
     FLOOR.plan = FLOOR.t = FLOOR.solid = null; FLOOR.trees = [];
   }
+  // the pictures of the rock, the plants and the walls (4 MB, and as much on the graphics card) stay for the next race here and go when another track is built
+  if (World.api && World.api.sync) World.api.sync.push((other) => { if (!other) return;
+    for (const t of [GT && GT.t, GT && GT.g, GT && GT.s, GT && GT.w, FT, VAS.tex]) if (t) t.dispose();
+    GT = FT = VAS.tex = null; });
   function extra(ctx, tex) {
     const { scen, R, exclPush } = ctx, A = World.api, T = A.T, gH = A.vrGround;
     // the road's height and distance near (x, z): the nearest of the track's samples

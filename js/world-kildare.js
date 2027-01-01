@@ -884,7 +884,7 @@ vec3 kdTone(vec3 c, vec2 w, float pat, float nat){
   // (the rain, 0..1: the shared cloud shadows fade as it comes, js/render.js; read from them)
   const kdDez = { get value() { const c = kdOut && kdOut.dyn && kdOut.dyn.clouds; return c && c.k0 ? 1 - c.K.value / c.k0 : 0; } };
   let kdOut = null;
-  API.sync.push(() => { kdTla = null; kdKoren = null; kdOut = null; });   // (they hold the whole world they are from: not through the other tracks)
+  API.sync.push((other) => { kdTla = null; kdKoren = null; kdOut = null; if (other) kdGPix = kdNPix = kdDolC = null; });   // (they hold the whole world they are from: not through the other tracks; nor the pixels of the lawn and of its noises, 2 MB)
   function kdSneg(m) {   // snow on what faces up: the roofs, the sills, the chimneys' tops (summer and autumn: as built)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uKdZ = kdZima;
