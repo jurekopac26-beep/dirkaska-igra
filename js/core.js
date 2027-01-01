@@ -3333,7 +3333,10 @@ const Core = (function () {
     const F = trk.offH; if (F && !(q.k >= 0) && (F[si][q.a] || F[si][Math.min(trk.N - 1, q.a + 1)])) { const L = hillLine(trk, q, si, _hlO); if ((L[0] - q.x) * L[2] + (L[1] - q.z) * L[3] >= -HILL_OUT) return null; }
     return G;
   };
-  const OFF_EDGE = 0.4, OFF_RAMP = 1.5, OFF_STEEP = 1, OFF_LIP = 0.3, OFF_DROP = 0.75, OFF_CUT = 0.45, _ow = [0, 0, 0];
+  // (OFF_OUT, 1. 1. 2027: a steep face is a wall only as far out as the tracks' own lines were measured, 11 m from the asphalt: a cut's rock beside
+  // the road. Farther out it is the hillside the world draws, no thing stands there: the car drives up it, the countdown runs from there on
+  // (Race._offRoad), and only what is drawn as a thing stops it (Track.rock: a rail, a wall, a house, js/data/s-ceste.js))
+  const OFF_EDGE = 0.4, OFF_RAMP = 1.5, OFF_STEEP = 1, OFF_LIP = 0.3, OFF_DROP = 0.75, OFF_CUT = 0.45, OFF_OUT = 11, _ow = [0, 0, 0];
   function offGround(c, trk) {
     const q = c.q, G = offAt(trk, q); c.offE = 0;
     if (!G || q.k >= 0) { if (!trk.hill && c.hl) c.hl.on = 0; c.offM = 0; return; }   // (in a side road: its own ground, hillGround; OFF_OLD: as with no ground)
@@ -5886,7 +5889,7 @@ const Core = (function () {
               else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; rl = Math.abs(sg * q.d - e - (sg > 0 ? q.br : q.bl)) < 0.7; } }
           }
           if (!(pen > 0) && offAt(trk, q) && !(q.k >= 0)) { const si = q.d > 0 ? 1 : 0;   // (P22: a steep face of the ground the world draws, offWall)
-            if (Math.abs(q.d) - (si ? q.br : q.bl) > OFF_EDGE && !trk.fallAt[si][q.a] && offWall(c, trk, px, pz, wx, wz, _ow)) { nx = _ow[0]; nz = _ow[1]; pen = _ow[2]; } }
+            if (Math.abs(q.d) - (si ? q.br : q.bl) > OFF_EDGE && Math.abs(q.d) - trk.w <= OFF_OUT && !trk.fallAt[si][q.a] && offWall(c, trk, px, pz, wx, wz, _ow)) { nx = _ow[0]; nz = _ow[1]; pen = _ow[2]; } }
         }
         ven = trk.rockO ? c.zaO ? 0.3 : 0.6 : 1e9;   // (Rio do Rastro, Track.rockO: out of the wall over a few steps, not put metres aside in one; the move is held, not the depth: a corner crushed deeper than that would never be pushed out, and the car would drive through the wall)
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
@@ -10664,7 +10667,7 @@ const Core = (function () {
         || (T.def.behindWall && !nw && T.rock && (T.rockB || T.rock)[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - (T.rockB || T.rock)[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls; not with the ground known, nw: the drawn ground decides, Car.offE)
         c.offT = (c.offT || 0) + dt; if (leg || (nw && far > OFF_FAR) || c.offT >= T.unf[1]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); back = true; } }
       else if (c.offT) c.offT = 0;
-      if (nw && far > OFF_WARN && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops)
+      if (nw && (far > OFF_WARN || far > OFF_OUT && c.hl && c.hl.on && c.hl.lat * c.hl.lat + c.hl.lon * c.hl.lon > OFF_STEEP * OFF_STEEP) && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops; on a steep hillside past OFF_OUT it runs too, no wall stands there)
       else if (c.offC) c.offC = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
