@@ -659,7 +659,7 @@
     // its batch once) stand this file's low outcrops, its flat patches and faceted tufts are not shown: the ground's picture and the
     // tussocks above draw both. It has random numbers of its own, so nothing else moves
     const add0 = scen.addTo, reb = ribs(rks), sink = { triO() {}, quadO() {} }; ctx.scen = { get: (x, z) => { reb(x, z); return sink; } }; ctx.root = new THREE.Group();
-    scen.addTo = function (...a) { scen.addTo = add0; const n0 = root.children.length; rks.addTo(root, rockMat, true, true); const n1 = root.children.length; bld.addTo(root, bldMat(), true, true);
+    scen.addTo = function (...a) { scen.addTo = add0; const n0 = root.children.length; trim(rks); rks.addTo(root, rockMat, true, true); const n1 = root.children.length; bld.addTo(root, bldMat(), true, true);
       root.children.slice(n0).forEach((o, k) => { o.renderOrder = k < n1 - n0 ? -1 : -2; if (k >= n1 - n0) bldKind(o); }); return add0.apply(this, a); };
     out.balea = st;   // (what was planted and built: the tests)
   };
@@ -1030,6 +1030,25 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
   // the glades by the road where the flocks, the chamois and the bears graze: js/world-zivali.js chooses the places itself and leaves one empty when a second
   // stone or a path's edge comes into it, so none of these outcrops lies there and the trodden path keeps to its own width (each still takes its random numbers: all the others stay where they are)
   const GLADES = [[-96, -304, 16], [-114, -187, 13.2], [-172, -87, 10.5], [302, 83, 14]], glade = (x, z) => GLADES.some(g => Math.hypot(x - g[0], z - g[1]) < g[2]);
+  /* ---- the rocks' feet are cut off a hand under the turf: nobody sees what lies deeper, but the terrain casts no shadow, so the sun reached it
+     through the hill and it drew dark blots on the meadow beyond, with nothing above them ---- */
+  function trim(ch) {
+    const D = 0.2;
+    for (const g of ch.map.values()) {
+      const P = g.P, N = g.N, C = g.C, p = [], n = [], c = [], V = P.length / 3, cut = (i, j, t) => { const o = []; for (const A of [P, N, C]) for (let q = 0; q < 3; q++) o.push(A[i * 3 + q] + (A[j * 3 + q] - A[i * 3 + q]) * t); return o; };
+      const H = (v) => v[1] - caGround(v[0], v[2]), put = (...L) => { for (const v of L) { p.push(v[0], v[1], v[2]); n.push(v[3], v[4], v[5]); c.push(v[6], v[7], v[8]); } }, half = (a, b) => H([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+      // (the edge from a corner above, u, to one deep down, d: where it is D under the ground; the ground is no plane, so the place is looked up again)
+      const edge = (u, d, hu, hd) => { let t = (hu + D) / (hu - hd), v = cut(u, d, t), h = H(v); if (h > - 0.5 * D) { t += (1 - t) * Math.min(1, (h + D) / (h - hd)); v = cut(u, d, t); h = H(v); } return h > - 0.4 * D ? null : v; };
+      for (let k = 0; k < V; k += 3) {
+        const v = [cut(k, k, 0), cut(k + 1, k, 0), cut(k + 2, k, 0)], h = v.map(H), deep = h.map((q) => q < - D - 0.15), m = deep.filter(Boolean).length;
+        if (Math.max(...h) < - 0.05 && Math.max(half(v[0], v[1]), half(v[1], v[2]), half(v[2], v[0])) < - 0.05) continue;
+        if (m === 2) { const i = deep.indexOf(false), j = (i + 1) % 3, l = (i + 2) % 3, a = h[i] > - D && edge(k + i, k + j, h[i], h[j]), b = a && edge(k + i, k + l, h[i], h[l]); if (b && half(a, b) < - 0.3 * D) { put(v[i], a, b); continue; } }
+        else if (m === 1) { const i = deep.indexOf(true), j = (i + 1) % 3, l = (i + 2) % 3; if (h[i] < - 0.7 && h[j] > - D && h[l] > - D) { const a = edge(k + j, k + i, h[j], h[i]), b = a && edge(k + l, k + i, h[l], h[i]); if (b && half(a, b) < - 0.3 * D) { put(v[j], v[l], b, v[j], b, a); continue; } } }
+        put(...v);
+      }
+      g.P = p; g.N = n; g.C = c;
+    }
+  }
   function outcrops(scen, T, excluded, inLake, onSide) {
     const R = rng(LOOK.seed + 131), G = caGround, P = PP, LOD = API.LOD, none = new API.Chunks(160), at = (x, z) => (glade(x, z) ? none : scen).get(x, z);   // (none: never added to the scene)
     const grad = (x, z) => [G(x + 3, z) - G(x - 3, z), G(x, z + 3) - G(x, z - 3)];

@@ -186,6 +186,14 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   // the buildings: their own few batches, in a material that works out boards, seams and courses from the palette, read from the same one picture
   { let n = 0, bad = 0; scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !/baleaIgl/.test(String(o.material.customProgramCacheKey && o.material.customProgramCacheKey()))) return; n++; const A = o.geometry.attributes; if (!A.bgU || !A.bgS) bad++; });
     check('look: the needles only on shrubs that have them (without their numbers a plant is drawn black)', n > 0 && !bad, `${bad} of ${n} meshes`); }
+  // the rocks' buried feet: the terrain casts no shadow, so a piece of rock inside the hill drew a dark blot on the meadow behind it
+  { let n = 0, bad = 0, edge = 0; const G = (q) => q[1] - groundH(q[0], q[2]), mid = (a, b) => G([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+    scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !/baleaTla1/.test(String(o.material.customProgramCacheKey && o.material.customProgramCacheKey()))) return; const e = o.matrixWorld.elements, p = o.geometry.attributes.position, L = o.geometry.attributes.sled;
+      if (L) for (let i = 0; i < p.count; i++) if (L.getX(i) > 0.99) edge++;
+      if (!o.castShadow || o.geometry.index) return; const at = (i) => [p.getX(i) + e[12], p.getY(i) + e[13], p.getZ(i) + e[14]];
+      for (let i = 0; i < p.count; i += 3) { const a = at(i), b = at(i + 1), c = at(i + 2); n++; if (Math.max(G(a), G(b), G(c), mid(a, b), mid(b, c), mid(c, a)) < - 0.2) bad++; } });
+    check('look: no piece of the rocks lies wholly under the ground (it would throw its shadow through the hill)', n > 60000 && !bad, `${bad} of ${n} triangles`);
+    check('look: the verge melts into the slope along its outer edge', edge > 2000, `${edge} places`); }
   const bl = []; scene.traverse(o => { if (o.isMesh && /balea-bld/.test(String(o.material.customProgramCacheKey && o.material.customProgramCacheKey()))) bl.push(o); });
   const bF = (() => { if (!bl.length) return ''; const L = THREE.ShaderLib.lambert, sh = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; bl[0].material.onBeforeCompile(sh); return sh.fragmentShader; })();
   check('look: the buildings have their materials up close, in few batches', bl.length > 0 && bl.length <= 24 && new Set(bl.map(o => o.material)).size === 1 && (bF.match(/texture2D\( bgT/g) || []).length <= 4 && !/#include <color_fragment>/.test(bF), `${bl.length} batches`);
