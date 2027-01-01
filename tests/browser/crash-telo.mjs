@@ -694,7 +694,7 @@ try {
   // speed makes it), a heavy one struck harder is not
   {
     const bw = await run({ xBody: 1, xPaint: 1, carDet: 'normal', carId: 'rally' }, () => {
-      const g = window.__game, R = g.race, P = R.player, [A, B] = R.cars.filter(c => c !== P), V = (c) => Render.viewOf(c), out = {};
+      const g = window.__game, R = g.race, P = R.player, V = (c) => Render.viewOf(c), [A, B] = R.cars.filter(c => c !== P && V(c).det), out = {};   // (two whose panels are drawn as one mesh: a field of one class also has new bodies, whose panels are their kit's, no det)
       for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
       [A, B].forEach((c, i) => { c.x = P.x + Math.cos(P.h) * (9 + 7 * i); c.z = P.z + Math.sin(P.h) * (9 + 7 * i); c.y = P.y; c.px = c.x; c.pz = c.z; });   // (ahead of the player, in the picture)
       const fr = (n) => { for (let i = 0; i < n; i++) Render.frame(0.016, 1, P, 'chase', {}); }, Lt = (c) => { const x = V(c).xc; return x && x.cz ? +x.cz.Lt.toFixed(3) : 0; };
