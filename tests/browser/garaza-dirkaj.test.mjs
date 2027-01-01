@@ -64,7 +64,7 @@ try {
   // 1. the buttons, on the garage's own page (the career's: a car for sale, one for rent too, one the player's)
   const p2 = await (await browser.newContext({ viewport: { width: 412, height: 860 } })).newPage(), err2 = []; p2.setDefaultTimeout(180000); p2.on('pageerror', e => err2.push(e.message)); await p2.addInitScript(init);
   const own = async () => { await p2.waitForFunction(() => window.__garage && Garage3D.ready && document.getElementById('g-load').classList.contains('done')); await p2.evaluate(() => { window.__garage.hold = true; }); };
-  await p2.goto(srv.base + '/garaza.html?car=levs&proga=pembrey&drzava=' + encodeURIComponent('Združeni arabski emirati')); await own();
+  await p2.goto(srv.base + '/garaza.html?car=levs&progaId=pembrey&progaIme=Pembrey&drzava=' + encodeURIComponent('Združeni arabski emirati')); await own();
   const cars = await p2.evaluate(() => { const g = window.__garage, L = g.ORDER.filter(id => !g.S.cars[id].own).sort((a, b) => Core.CAREER.car[b] - Core.CAREER.car[a]); return { levs: 'levs', buy: L[0], rent: g.cabinet()[1], cheap: L[L.length - 1] }; });
   const bad = [], seen = {};
   for (const [w, h] of [[360, 640], [412, 860], [640, 360], [844, 390], [1024, 768], [1440, 900]]) { await p2.setViewportSize({ width: w, height: h });
