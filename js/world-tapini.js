@@ -637,8 +637,12 @@
   const karta = (g, R, P, k, hw, h, f, lean, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), W = nrm(kri(G, f)), q = kri(W, G);
     stirk(g, P, mul3(W, hw), vs(G, Math.cos(lean) * h, q, -Math.sin(lean) * h), k, R() < 0.5, nrm([n[0] * 0.3 + f[0] * 0.15, n[1] * 0.3 + 0.8, n[2] * 0.3 + f[2] * 0.15]), mul3(c, 0.62), mul3(c, 1.1)); };
   const obrni = (f, a) => [f[0] * Math.cos(a) - f[2] * Math.sin(a), 0, f[0] * Math.sin(a) + f[2] * Math.cos(a)];
-  const praprot = (g, R, P, L, f, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
-    karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); stirk(g, vs(vs(P, 1, G, 0.36 * L), 1, Y, -L), mul3(X, L), mul3(Y, 2 * L), 'roza', false, nrm(vs(n, 0.35, GOR, 0.85)), c, mul3(c, 1.06)); };
+  // a fern's crown from above, C its middle, L half the width, N the normal there: two faces hang to the sides of a ridge through two corners of the picture, so the fronds take light and shade like an umbrella
+  const KOTI = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const deznik = (g, C, X, Y, G, L, N, c) => { const o = KOTI.map((q, i) => { const s = i % 2; return { p: vs(vs(vs(C, 1, X, q[0] * L), 1, Y, q[1] * L), 1, G, (s ? -0.46 : 0.1) * L), n: s ? nrm(vs(vs(N, 1, X, q[0] * 0.5), 1, Y, q[1] * 0.5)) : N, u: luv('roza', (q[0] + 1) / 2, (q[1] + 1) / 2), c: mul3(c, s ? 0.92 : 1.08) }; });
+    for (const [a, b, d] of [[o[0], o[1], o[2]], [o[0], o[2], o[3]]]) g.triN(a.p, b.p, d.p, a.n, b.n, d.n, a.c, b.c, d.c, a.u, b.u, d.u); };
+  const praprot = (g, R, P, L, f, n, c) => { const h = rpHash(Math.round(P[0] * 8) + 91, Math.round(P[2] * 8)), t = rpHash(Math.round(P[2] * 8) + 17, Math.round(P[0] * 8)), s = 0.68 + 0.38 * t, ton = [c[0] * s * (0.9 + 0.24 * h), c[1] * s, c[2] * s * (1.08 - 0.2 * h)], G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
+    karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); deznik(g, vs(P, 1, G, 0.3 * L), X, Y, G, L * (0.72 + 0.46 * h), nrm(vs(n, 0.35, GOR, 0.85)), ton); };
   const grmic = (g, R, P, h, f, n, c) => { const a = 0.55 + R() * 0.35; karta(g, R, P, 'list', h * 0.56, h, obrni(f, a), 0.22, n, c); karta(g, R, P, 'list', h * 0.5, h * 0.9, obrni(f, -a), 0.3, n, mul3(c, 0.9)); };
   // a wild banana: a green false stem, long torn leaves that rise and bend over; h its height without them
   const banana = (g, R, P, h, c) => { const T0 = [P[0] + (R() - 0.5) * 0.3 * h, P[1] + h, P[2] + (R() - 0.5) * 0.3 * h], n = 7, a0 = R() * TAU; deblo(g, R, [P[0], P[1] - 0.2, P[2]], 0.15, T0, 0.08, 3, [0.62 * c[0], 0.72 * c[1], 0.4 * c[2]]);
@@ -843,7 +847,7 @@
     const val = (P) => 0.72 + 0.56 * vn(P[0] / 6 + 300, P[2] / 6), ob = (a, k, P) => { const q = a * (0.8 + 0.34 * vn(P[0] / 4.2 + 500, P[2] / 4.2 + 60)) * (0.86 + S() * 0.26), w = S() * 0.16 - 0.06, o = ODT[k]; return [q * o[0] * (1 + w), q * o[1], q * o[2] * (1 - w * 0.5)]; };
     const sPr = (g, P, f, n, h) => { praprot(g, S, P, h, f, n, ob(1.32, 1, P)); st.ferns++; }, sGr = (g, P, f, n, h) => { grmic(g, S, P, h, f, n, ob(1.22, 2, P)); st.shrubs++; };
     // (a mound of leaves down to the ground: one tuft of a crown over the plant's foot)
-    const sKo = (g, P, f, n, h) => { const r = h * (0.62 + S() * 0.28), k = S() < 0.5 ? 'krA' : 'krB'; kup(g, S, P, h, r, f, 3, k, ob(1.02, 2, P), 14); st.shrubs++; };
+    const sKo = (g, P, f, n, h) => { const r = h * (0.62 + S() * 0.28), k = S() < 0.5 ? 'krA' : 'krB'; kup(g, S, P, h, r, f, 3, k, ob(1.02, 2, P), 14, n); st.shrubs++; };
     const sTr = (g, P, f, n, h) => karta(g, S, P, 'trava', h * (0.75 + S() * 0.4), h, f, 0.25, n, ob(1.14, 0, P)), sVi = (g, P, f, n, h) => karta(g, S, P, 'vis', h * (0.52 + S() * 0.2), h, f, 0.2, n, ob(1.06, 0, P)), sZe = (g, P, f, n, h) => karta(g, S, P, 'zel', h * (0.9 + S() * 0.5), h, f, 0.45, n, ob(1.3, 3, P));
     // one place of the old carpet: a, b = the zone's sizes in metres; by the road (b under 0.75) everything stays low
     const posadi = (g, P, f, n, a, b) => { const k = vrsta(P), p = S(), h = lerp(a, b, Math.pow(S(), 1.3)) * val(P), niz = b < 0.75;
