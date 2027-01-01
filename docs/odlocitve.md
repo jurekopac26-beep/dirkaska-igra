@@ -761,3 +761,8 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **Odmrznjene so** suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja in vrsic: smejo se urejati (črte, videz; Kudowa in Sogeri na 9 m). Jezero in Toskana ostaneta zamrznjeni.
 - **Preleti kamere 2:** vsi z iste višine in po celi progi; na novo ujarras, eljem, aguascalientes, mapileng, savusavu, isalo, sosnova, monaco, suzuka, ouninpohja in vrsic.
 - **Garaža:** kamera se nikoli ne premakne zaradi klika ali barvanja, samo ko jo zavrti uporabnik. Ena razdalja velja za avte, druga za tovornjake (kartica 871, A).
+
+## Odločitve 21. 12. 2026 (uporabnik, stran Odločitve)
+
+- **Vreme med dirko, proge** (`vreme_seznam_spor_2112`): »B · naj ostane tako kot je: samo 6 prog«: ploha med dirko (#949) samo na progah Hakone, Nordschleife, Livorno, Caracoles, Tatev in Pikes Peak (odločitev 16. 12., tabla #382). Nadomešča »ok« istega dne na seznam iz `docs/vreme-med-dirko.md`, razdelek 8 (`vreme_seznam_2112`). #1769 (cel dan vremena po urniku) ostane zaprt, veja `vreme/nad-10km` ostane.
+- **»Zaščite« pri #949** (`vreme_zascite_2112`): squash-merge s čistim sporočilom kljub rdečemu poslu »Zaščite« (podpisi v petih starih commitih). Velja samo za ta PR in ta posel.

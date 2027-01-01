@@ -43,6 +43,7 @@ Načrt teme (izbira uporabnika 6. 11. 2026: »Vreme se med dirko spremeni. Dež 
 - **Cesta v lisah** (vprašanje `vreme-videz`): v senčilniku asfalta (`asphaltLook`, ki ima svetovne koordinate `vAsW`) šum iz majhne teksture: mokro je, kjer je šum pod mokroto ceste. Lise se večajo in zlijejo, nato pridejo luže in odsevi kot zdaj; sušenje gre obratno, s suho sledjo kot zdaj. Brez novih klicev risanja; uniform je v senčilniku od gradnje sveta, zato med dirko ni prevajanja. Robniki in tlakovci temnijo enakomerno kot zdaj.
 - **Kapljice na zaslonu** (če jih uporabnik izbere): samo pri kakovosti Visoka, v obstoječem post-processingu (kapljica lomi sliko, s hitrostjo odteka navzven), ob nalivu in v pršcu za avtom pred sabo; pri Normalni in Nizki jih ni.
 - **Prednalaganje:** dirka z urnikom zgradi suho sled in luže in prevede njune materiale na štartu (`Render.precompile`), da se slika ne zatakne, ko se prvič pokažeta (zdaj se zgradita sredi dirke).
+- 23. 11. 2026: uporabnik na #949: kapljice na objektivu **C** (brez, koda odstranjena), lise **B** (~2–4 m), ikona Changing **B** (pol sonca, pol dežja).
 - Slike za vprašanja: Spa 1.100 m, kamera za avtom; lise so prototip v senčilniku asfalta, kapljice dodane na sliko (orodje v scratchpadu seje, ne v repozitoriju).
 
 ### 4. Zvok
@@ -63,6 +64,7 @@ Načrt teme (izbira uporabnika 6. 11. 2026: »Vreme se med dirko spremeni. Dež 
 - **Determinističnost:** urnik se izžreba enkrat ob začetku, med dirko ni naključja; z istim urnikom fizika da isto dirko (test: isto seme dvakrat, isti časi).
 
 ### 8. Kje in kako pogosto
+- **Velja (odločitev uporabnika, 16. 12. 2026, tabla #382; potrjena 21. 12.):** ploha samo pri Changing in samo na šestih progah: Hakone, Nordschleife, Livorno, Caracoles, Tatev in Pikes Peak (asfaltna). Vse druge proge obdržijo dosedanje vreme, tudi pri Random (brez spremembe med dirko). Spodnji predlog (vse proge, Random z verjetnostjo `p / 2`) je s tem razveljavljen.
 - Proge: vse prave krožne proge (z boksi tudi menjava gum, brez boksov samo oprijem) in odprte ceste v dirki; kronometri kot Random. Testnih prog se tema ne dotika (`CLAUDE.md`); preverjanje na Spa, Bathurstu in Los Caracolesu (Vršič gre v test, #394).
 - Pogostost (vprašanje `vreme-pogostost`, priporočena 1): Changing postane četrta ikona v stolpcu Weather (na sliki proge se suha in mokra menjata kot pri Random). Random na progi z verjetnostjo dežja `p` da spremembo med dirko z verjetnostjo `p / 2` (Spa ~1 od 4 dirk, običajna proga ~1 od 6, suhe proge redko), sicer suho ali dež kot zdaj.
 - Prvenstvo in kariera po nastavitvi kot zdaj. Dirka s prijateljem ostane brez spremembe (kasneje lahko gostitelj pošlje urnik, `s.rain` → `s.wx`). Pozimi namesto dežja sneži kot zdaj, urnik je enak.
@@ -103,3 +105,4 @@ Odgovore prebere koordinacija VSE SEJE 2 (`seja_id` vprašanj) in jih zapiše se
 ## Stanje
 - 6. 11. 2026: načrt, tri vprašanja s slikami (`vreme-pogostost`, `vreme-obseg`, `vreme-videz`), osnutek #397 samo z dokumenti; tema v `docs/vrsta.md` (Načrtovano, dogovor v Usklajevanje med računi, točka 6). Koda po »Dež in sneg« in odgovorih.
 - 6. 11. 2026, 9.58: odgovora uporabnika: `vreme-obseg` **1** (cel cikel v eni dirki, postopno močenje, dežuje povsod hkrati; 17–24 h), `vreme-videz` **1** (cesta v lisah, ob nalivu kapljice na zaslonu, samo kakovost Visoka). `vreme-pogostost` **1** (10.10: Changing kot četrta ikona v stolpcu Weather, Random včasih). Vsi trije odgovori so tu; koda po »Dež in sneg« (biketraveler) in #284/#296/#390.
+- 21. 12. 2026: ploha v #949 omejena na šest prog (`WX_MED` v `js/game.js`; odločitev 16. 12.). Vreme kot seznam točk pomeni dan s ploho (`Race.wst.med`): počasnejše močenje, tekmeci po urniku, oblačnost in lise. Vreme kot ena točka je natanko kot na `main` (isti položaji avtov na Red Bull Ringu, Gromu in Bâlei v 200 s dirke). Random ne da spremembe med dirko. Kronometer (Pikes Peak privzeto) ostane kot Random. #1769 (zaprt, veja `vreme/nad-10km` ostane) je bil na istih progah nekaj drugega: cel dan po urniku z dežjem v treh jakostih, nevihto, točo, snegom in nočjo; uporabnik je 21. 12. izbral ploho iz #949.

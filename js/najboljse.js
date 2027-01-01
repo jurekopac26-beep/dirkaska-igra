@@ -9,7 +9,7 @@ const Najboljse = (function () {
   const tr = (s, ...a) => (typeof Lang !== 'undefined' && Lang.tr ? Lang.tr(s, ...a) : s.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')));
   const MAX = 10, DB = 'rra-najboljse', ST = 'voznje', IME = 'Igralec';   // (IME: the player's name in every run kept, cilj)
   // the rules of a valid run: tools/voznja.mjs RULES (tests/najboljse.test.js compares them)
-  const RULES = { spinDeg: 75, spinV: 5, spinT: 0.15, revV: 1, revT: 0.3, offM: 1, offLong: 3, hitA: 50, wetIn: 40, dryIn: 240 };
+  const RULES = { spinDeg: 75, spinV: 5, spinT: 0.15, revV: 1, revT: 0.3, offM: 1, offLong: 3, hitA: 50, wetIn: 40, wetInP: 130, dryIn: 240 };
   const VREME = ['suho', 'mokro', 'suho·zima', 'mokro·zima'], FIZ = ['cs', 'nova'];
   let G = null, sh = null, Q = Promise.resolve(), last = null;   // (last: the check of the last run over the finish, for the tests)
   const done = new WeakSet();   // (the recordings of the races already taken: a race's finish once)
@@ -28,13 +28,17 @@ const Najboljse = (function () {
 
   // the weather of a run (tools/voznja.mjs condOf): 'suho' or 'mokro' (+ '·zima' on a winter's road); null while the road gets wet or dries
   function vremeOf(H, t0, t1) {
-    const winter = H.season === 'winter', X = H.wxs;
+    const winter = H.season === 'winter', P = Array.isArray(H.wxp) && H.wxp.length > 0, L = P ? H.wxp : H.wxs ? [H.wxs] : [], wetIn = P ? RULES.wetInP : RULES.wetIn;   // (wxp: a plan of more points, as tools/voznja.mjs)
     let rain;
-    if (X && X.r0 !== X.r1) {
-      const a = X.at, b = X.at + X.dur;
-      if (t1 <= a) rain = X.r0;
-      else if (t0 >= b + (X.r1 > X.r0 ? RULES.wetIn : (X.r0 - X.r1) * RULES.dryIn)) rain = X.r1;
-      else return null;
+    if (L.some((X) => X.r0 !== X.r1)) {
+      rain = L[0].r0;
+      for (const X of L) {
+        if (X.r0 === X.r1) continue;
+        const a = X.at, b = X.at + X.dur;
+        if (t1 <= a) break;
+        if (t0 >= b + (X.r1 > X.r0 ? wetIn : (X.r0 - X.r1) * RULES.dryIn)) rain = X.r1;
+        else return null;
+      }
     } else rain = H.rain > 0 ? H.rain : /^dez/.test(H.wx || '') ? 1 : 0;
     return (rain > 0 ? 'mokro' : 'suho') + (winter ? '·zima' : '');
   }
