@@ -841,7 +841,7 @@ Primerjava na 12 mestih po celi progi, tudi v dežju, ponoči in na šibki napra
 | Kaj | Prej | Zdaj, kot v resnici |
 |---|---|---|
 | ruša nad gozdno mejo | gladka zelena ploskev | v rušo vdelani kamni v skupinah, več na melišču, manj v gosti travi |
-| granitne skale | čist, enakomeren kamen | temno sive skorje lišajev in rumeno zelen zemljevidni lišaj (*Rhizocarpon geographicum*), vedno več od gozdne meje navzgor |
+| granitne skale | čist, enakomeren kamen | tanke sivo zelene skorje lišajev in posamezne okraste lise zemljevidnega lišaja (*Rhizocarpon geographicum*), vedno več od gozdne meje navzgor (umirjeno po potrditvi, spodaj) |
 | nizke smreke ob gozdni meji (krummholz), dlje od ceste | okrogli grmi | nizke goste žive meje, na vetrni strani nižje, nekatere z enostranskim vrhom |
 | posušena debla | rjav stožec s tremi palicami | srebrno siv les z odlomljenim vrhom in kratkimi golimi vejami |
 | rob snega na strmem bregu | raven | nazobčan, kot na položnem |
@@ -850,7 +850,7 @@ Nizke smreke tik ob cesti (do 30 m) ostanejo kot v 4. krogu: nova oblika je bila
 
 **Kaj je kje.** `js/world-pikes.js`: senčilnik tal (`pkKa`, `pkKc`, `pkKw`: kamni v ruši iz slike `pkBlokTex`; `pkSm`: rob snega), `plSkMat()` (`skHi`, `skLi`: lišaji), `pkPine` (nizke smreke pri `far` ≥ 1, posušena debla s `plDeb`). Vse velja samo za `pikes` (`pkZel`, `PK_REDKO`), makadamska različica je enaka na točko natančno.
 
-**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 134 klicev (največ 176), 456 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnika sta `pkGround20` (obe cesti) in `pkSkala2` (samo `pikes`). Na šibki napravi kamni nimajo sence in lišaj ne bere dodatne slike. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 134 klicev (največ 176), 456 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnika sta `pkGround20` (obe cesti) in `pkSkala3` (samo `pikes`). Na šibki napravi kamni nimajo sence in lišaj ne bere dodatne slike. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountain), Colorado State University in Colorado College za gozdno mejo in krummholz, Journal of Glaciology in BLM za lišaje na granitu.
 
@@ -860,8 +860,9 @@ Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountai
 
 **Popravljeno po predaji: prod ob zbiralniku** (150–250 m, desno). Od popravka »bolj zelena tla« do 5. kroga (`b5a2b31e`, `60c23952`, `940ce21c`, `5946ec08`) je bil limetno zelen: gole krpe (`pkKrpa`, `PK.gola`) imajo v senčilniku pokritost 0/0 kot odprta tla, zato jih je plast zelenja pobarvala. Zdaj ima obrežje jezera pokritost pod 0 (zadnji parameter `prod` v `pkKrpa`, samo `pikes`), senčilnik tal pa tam zelenja ne nariše (`pkZm`); rob proti travi je neraven. Drugje se ne spremeni nič: pri 100 in 300 m ter na makadamski različici je slika enaka. Ključ senčilnika je `pkGround21` (obe cesti).
 
+**Popravljeno po potrditvi: lišaji na skalah** (naloga 110; veja `popravek/110-pikes-lisaji-0101`). Najbolj pri 3000 m so temno sive skorje in rumeno zelene lise dajale velikim skalam maskirni vzorec. Zdaj so skorje sivo zelene in tanke, lise okraste, oboje manjše in redkejše: skorje pokrivajo okoli 16 % vrha skale (prej 35 %), lise 5 % (prej 9 %), barvni razpon je dva- do trikrat manjši. Spremenjena je samo ena vrstica senčilnika skal (`plSkMat()`, `skLi`), samo na progi `pikes`; kamen, trava, tla, oblike in makadamska različica so enaki. Ključ senčilnika je `pkSkala3`.
+
 **Načrtovano, ni začeto:**
-- šibkejši in redkejši lišaj na velikih skalah (`plSkMat()`, `skHi`, `skLi`; zdaj pri 3000 m desno preveč pisan): približno pol manjša moč, višji prag, manjše lise; ključ `pkSkala2` → `pkSkala3`; ločen commit,
 - snežne krpe 4400–6100 m: ravni odrezani robovi in peščene lise ob njih (sneg je utež na 5-metrski mreži); rob naj da zglajeno polje s šumom, ob njem ozek temen moker pas,
 - skalno polje pod vrhom 5350–6117 m: zdaj je kot tlak iz ploščatih kamnov; bloki naj bodo do 1–2 m, gostejši, s temnejšimi režami, granit rožnato siv (`pkBlokTex`),
 - stari bori 2300–2900 m (`bristle`): tanjše in bolj sivo rjavo deblo, 2–3 vidne veje, krošnja od četrtine višine; samo več kot 8,5 m od ceste, ker se bregovi za fiziko merijo z narisanih oglišč.
