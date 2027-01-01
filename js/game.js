@@ -704,8 +704,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function showMsg(txt, cls, dur) {
     const el = $('h-msg'); el.textContent = txt; el.className = 'show ' + (cls || ''); msgT = dur || 1.6;
   }
-  // the green flag's message still on. To the leader it comes in the very step that begins the new lap, and that lap's own big messages (BOKSI V
-  // TEM KROGU, ZADNJI KROG!) came in the same frame's HUD, over it before it was ever drawn: they wait until it has had its time
+  // the green flag's message still on: the lap's own big messages (BOKSI V TEM KROGU, ZADNJI KROG!) wait until it has had its time
   const greenMsg = () => msgT > 0 && $('h-msg').textContent === tr('ZELENA ZASTAVA!');
   function vibrate(ms) { if (S.vibrate) Input.vibrate(ms); }
   function hap(k) { if (S.vibrate) Input.buzz(k); }   // (a pattern of Core.HAPTIC by its name: the pits' moments, pitHap)

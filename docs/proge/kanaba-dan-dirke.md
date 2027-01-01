@@ -35,7 +35,7 @@ Oprema ob zaprti cesti na dan dirke, samo za Kanabo, v lastnem graditelju `js/wo
 |---|---|---|---|---|---|
 | brez | – | – | – | 215 (256) | 609 (675) |
 | A skromno | zapori, policija in rešilec na startu in cilju; redar pred vsako drugo serpentino; točke redarjev pri vasi | 11 | 13 | 215 (255) | 609 (675) |
-| B srednje (bila priporočena) | kot A, še trak na startu, cilju in pri vaseh, 2 šotora na startu in cilju, varnostni avto z zvočniki, redar in gasilni aparat pred vsakim ostrim ovinkom | 37 | 41 | 216 (256) | 611 (679) |
+| B srednje (bila priporočena) | kot A, še trak na startu, cilju in pri vaseh, 2 šotora na startu in cilju, varnostni avto z zvočniki (odstranjen, P21), redar in gasilni aparat pred vsakim ostrim ovinkom | 37 | 41 | 216 (256) | 611 (679) |
 | **C polno (izbrano 9. 12.)** | kot B, še minibusi ekip, boda-bode pri vasi, več šotorov, nekaj majhnih skupin za trakom na Serpentini | 44 | 46 | 216 (255) | 608 (674) |
 
 Merjeno v brskalniku po vzorcu proračuna za telefon. Mejo določa `tests/golden/perf.json` za Kanabo: klici 210 (največ 271), oglišča 620 tisoč (največ 789 tisoč). Vse možnosti so pod mejo in ne dodajo novih klicev risanja.
@@ -54,7 +54,7 @@ Slike (kamera za avtom, start in Vas Kanaba): `docs/slike/kanaba-dan-dirke/A-10.
 ## Odprta vprašanja (viri ne odločijo)
 
 1. Barva traku: **A rdeče-bel (priporočeno, kot zdaj)**, B rumen, C oranžen.
-2. Varnostni avto: **A svetel pikap z zvočniki (priporočeno, kot zdaj)**, B policijski pikap, C oba.
+2. Varnostni avto: odpadlo (P21, varnostnega avta ni nikjer v igri).
 3. Rešilec: **A bel z rdečim pasom (priporočeno, kot zdaj)**, B bel s fluorescentnimi rumeno-zelenimi polji, C ves rumen.
 
 ## Viri
