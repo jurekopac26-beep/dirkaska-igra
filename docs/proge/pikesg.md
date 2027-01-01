@@ -177,6 +177,17 @@ Podrobnosti na istih 13 mestih kot v 1. krogu, dodatno vožnja s prahom (1640 m)
 
 Potek, širina, višine, prečni profil, fizika in trki so nespremenjeni. Na NIZKI (`tools/obremenitev.mjs`) največ 157 klicev risanja in 552 tisoč oglišč, na istih mestih v okviru 1 odstotka glede na stanje pred P18. V `tests/golden/proge/pikesg.json` se spremenijo `world.pikesg.verts` (3460849 → 3652418), `world.pikesg.world` in skupine `-:MeshLambertMaterial`, `-:MeshPhongMaterial`, `ao:MeshBasicMaterial`; posnetkov ta veja ne osvežuje. Viri so isti kot v 1. krogu; samih poročil gozdne službe omrežje seje ni odprlo, zato samo povzetki iskanja. Videz čaka na potrditev uporabnika.
 
+## P18, 3. krog videza (1. 1. 2027, veja `proge/pikesg-P18-0101`)
+
+Največja preostala razlika: cesta je bila z višine kamere videti kot preorana njiva (globoke brazde, grude, prečna rebra po celi širini, bleščeči kamni v sencah). Greder tako cesto zgladi in utrdi, promet pa jo zvozi v svetlejšo sled (FHWA, priročnik za makadamske ceste 2015; EPA, »Gravel Roads Maintenance and Design Manual«; Michigan Tech, »Gravel PASER Manual«). Primerjano na istih 13 mestih, suho, v dežju, ponoči ter na SREDNJI in NIZKI. Popravljeno:
+
+1. **Površina**: zglajen, utrjen makadam z drobnimi vzdolžnimi progami grederja in čisto zvoženo sledjo; grude so skoraj ravne, rebra ostanejo samo v ovinkih (v resnici nastajajo tam, kjer vozila močno zavirajo in pospešujejo). Drobir je rahel le ob robu in na bankini.
+2. **Sence** na cesti so mirnejše in toplejše, kamni v njih se ne svetijo več; mehke temne lise skupne »neravne podlage« so na cesti in ob njej šibkejše.
+3. **Dež**: enakomerno rjav moker makadam brez svetlih prog; voda je v kratkih, plitvih in blatnih lužah namesto v dolgih trakovih.
+4. **NIZKA**: ista zglajena cesta, drobnejši kamenčki, brez močnih prečnih prog; odtenek je enak bankini, nad gozdno mejo bolj siv.
+
+Spremenjen je samo videz ploskve v `js/world-pikesg.js`: brez novih oglišč, slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. `tests/pikesg.test.js` na novo preveri, da so vrstice skupnih senčilnikov, na katere se ta videz naslanja, še na svojem mestu. V `tests/golden/proge/pikesg.json` se glede na 2. krog ne spremeni nobeno število oglišč ali mrež. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
