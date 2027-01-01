@@ -38,8 +38,8 @@
   }
   function ejTreeGeo(kind) {
     const g = new GB(true), R = rng(2895 + kind), fine = !(API.LOD && API.LOD.tier === 0) && kind !== 4;
-    const limb = (a, b, ra, rb, n, ca, cb, v0, v1) => {   // (a round piece of trunk from a to b; u stays in the picture's left half: the palm's bark)
-      const P = (p, r, m) => [p[0] + r * Math.cos(m / n * TAU), p[1], p[2] + r * Math.sin(m / n * TAU)], N = (m) => [Math.cos(m / n * TAU), 0.1, Math.sin(m / n * TAU)], U = (m, v) => [0.02 + 0.46 * m / n, v];
+    const limb = (a, b, ra, rb, n, ca, cb, v0, v1) => {   // (a round piece of trunk from a to b; u stays in the bark: the palm's picture's left half, the olive's strip at the left edge)
+      const P = (p, r, m) => [p[0] + r * Math.cos(m / n * TAU), p[1], p[2] + r * Math.sin(m / n * TAU)], N = (m) => [Math.cos(m / n * TAU), 0.1, Math.sin(m / n * TAU)], U = (m, v) => [kind ? 0.006 + 0.048 * m / n : 0.02 + 0.46 * m / n, v];
       for (let k = 0; k < n; k++) { const A = P(a, ra, k), B = P(a, ra, k + 1), C = P(b, rb, k + 1), D = P(b, rb, k), n0 = N(k), n1 = N(k + 1);
         g.triN(A, D, C, n0, n0, n1, ca, cb, cb, U(k, v0), U(k, v1), U(k + 1, v1)); g.triN(A, C, B, n0, n1, n1, ca, cb, ca, U(k, v0), U(k + 1, v1), U(k + 1, v0)); } };
     if (kind === 0) {
@@ -59,34 +59,36 @@
         }
       }
     } else {
-      // the crown: many small uneven lobes lit as one whole (their normals lean to the crown's own); close to the road sprays of narrow leaves, cut out of the picture, break every outline
-      const leaf = kind === 3 ? [0.6, 0.62, 0.48] : kind === 2 ? [0.41, 0.46, 0.39] : [0.49, 0.54, 0.455], m = 5, E = [0.7, -0.35], cy = kind === 3 ? 0 : 0.42, U = (k) => 0.01 + 0.48 * Math.abs((k * 0.5 + 1) % 2 - 1);
+      // the crown, as on both photographs of the town (docs/proge/eljem.md, round 9): a dark inside (small uneven lobes) and on it, close to the road, many small sprays of narrow
+      // leaves, cut out of the picture, their tips in the light and their feet in the dark; all lit as one whole (the normals lean to the crown's own)
+      const leaf = kind === 3 ? [0.52, 0.475, 0.37] : kind === 2 ? [0.41, 0.415, 0.365] : [0.45, 0.455, 0.39], jedro = fine ? 0.42 : 0.8, m = 5, E = [0.7, -0.35], cy = kind === 3 ? 0 : 0.42, U = (k) => 0.075 + 0.415 * Math.abs((k * 0.5 + 1) % 2 - 1);
       const eno = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, kr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
       const nrm = (p, d) => { const n = eno([p[0], p[1] - cy, p[2]]); return eno([n[0] * 0.65 + d[0] * 0.35, n[1] * 0.65 + d[1] * 0.35 + 0.1, n[2] * 0.65 + d[2] * 0.35]); };
-      const ton = (y, h, t) => { const k = t * (0.8 + 0.18 * h + 0.34 * (y - 0.55)); return leaf.map(v => Math.min(1, v * k)); };
+      const ton = (y, h, t) => { const k = t * (0.66 + 0.24 * h + (kind === 3 ? 0.9 * y - 0.1 : 0.9 * (y - 0.55))); return leaf.map(v => clamp(v * k, 0.05, 1)); };
       const lobe = (x, y, z, r, sy, t, n) => {   // (n sprays out of it)
         const ph = R() * TAU, u0 = R() * 2, v0 = R(), q = Array.from({ length: 2 * m + 1 }, () => 1 + (R() - 0.5) * 0.5);
-        const pt = (a, e, k, s) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], p = [x + d[0] * r * s, y + d[1] * r * s * sy, z + d[2] * r * s]; return { p, n: nrm(p, d), c: ton(p[1], d[1], t), u: [U(k + u0), v0 + e * 0.6] }; };
+        const pt = (a, e, k, s) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], p = [x + d[0] * r * s, y + d[1] * r * s * sy, z + d[2] * r * s]; return { p, n: nrm(p, d), c: ton(p[1], d[1], t * (s === 1 ? jedro : 1)), u: [U(k + u0), v0 + e * 0.6] }; };
         const T = (a, b, c) => g.triON(a.p, b.p, c.p, a.n, b.n, c.n, [x, y, z], a.c, b.c, c.c, a.u, b.u, c.u);
         const rows = E.map((e, j) => Array.from({ length: m + 1 }, (_, k) => pt(ph + (k + j * 0.5) / m * TAU, e, k, q[j * m + k % m]))), tp = pt(ph, Math.PI / 2, 0, q[2 * m]), bt = pt(ph, -Math.PI / 2, 0, 0.7);
         for (let k = 0; k < m; k++) { T(tp, rows[0][k], rows[0][k + 1]); T(rows[0][k], rows[1][k], rows[1][k + 1]); T(rows[0][k], rows[1][k + 1], rows[0][k + 1]); if (fine) T(rows[1][k], rows[1][k + 1], bt); }
+        const ven = Math.hypot(x, z) > 0.18 ? Math.atan2(z, x) : null;   // (no sprays towards the trunk: nobody sees them)
         for (; n > 0; n--) {
-          const o = pt(R() * TAU, -0.25 + 1.4 * R(), R() * 4, 0.88), D = o.n, t1 = eno(kr(D, [R() - 0.5, R() - 0.5, R() - 0.5])), t2 = kr(D, t1), a = 0.3 + 0.65 * R(), W = [0, 1, 2].map(k => t2[k] * Math.cos(a) + D[k] * Math.sin(a)), hw = r * (0.5 + 0.22 * R()), hh = r * (1.05 + 0.45 * R());
-          const P = (i, f) => [0, 1, 2].map(k => o.p[k] + t1[k] * hw * i + W[k] * hh * f), ins = [0, 1, 2].map(k => o.p[k] - D[k]), c0 = o.c.map(v => v * 0.92), c1 = o.c.map(v => Math.min(1, v * 1.16));
-          if (fine) { const ce = Math.floor(R() * 4), ua = 0.504 + (ce & 1) * 0.25, va = (ce >> 1) * 0.5 + 0.004, a0 = P(-1, -0.3), b0 = P(1, -0.3), b1 = P(1, 0.7), a1 = P(-1, 0.7), A = [ua, va], B = [ua + 0.242, va], C = [ua + 0.242, va + 0.492], F = [ua, va + 0.492]; g.triON(a0, b0, b1, D, D, D, ins, c0, c0, c1, A, B, C); g.triON(a0, b1, a1, D, D, D, ins, c0, c1, c1, A, C, F); }
-          else g.triON(P(-0.6, -0.2), P(0.6, -0.2), P(0.1, 0.55), D, D, D, ins, c0, c0, c1, [0.1, v0], [0.3, v0], [0.2, v0 + 0.3]);
+          const o = pt(ven === null ? R() * TAU : ven + (R() + R() - 1) * 2.1, -0.4 + 1.6 * R(), R() * 4, 0.9), D = o.n, t1 = eno(kr(D, [R() - 0.5, R() - 0.5, R() - 0.5])), t2 = kr(D, t1), a = 0.2 + 0.9 * R(), W = [0, 1, 2].map(k => t2[k] * Math.cos(a) + D[k] * Math.sin(a));
+          const q = 0.55 + 0.8 * R(), ins = [0, 1, 2].map(k => o.p[k] - D[k]), c0 = o.c.map(v => v * 0.42 * q), c1 = o.c.map(v => Math.min(1, v * 1.5 * q)), hw = r * (fine ? 0.34 + 0.16 * R() : 0.6), hh = r * (fine ? 0.72 + 0.34 * R() : 1.2), P = (i, f) => [0, 1, 2].map(k => o.p[k] + t1[k] * hw * i + W[k] * hh * f);
+          if (fine) { const ce = Math.floor(R() * 4), ua = 0.504 + (ce & 1) * 0.25, va = (ce >> 1) * 0.5 + 0.004, a0 = P(-1, -0.25), b0 = P(1, -0.25), b1 = P(1, 0.75), a1 = P(-1, 0.75), A = [ua, va], B = [ua + 0.242, va], C = [ua + 0.242, va + 0.492], F = [ua, va + 0.492]; g.triON(a0, b0, b1, D, D, D, ins, c0, c0, c1, A, B, C); g.triON(a0, b1, a1, D, D, D, ins, c0, c1, c1, A, C, F); }
+          else g.triON(P(-0.6, -0.2), P(0.6, -0.2), P(0.1, 0.55), D, D, D, ins, c0, c0, c1, [0.12, v0], [0.32, v0], [0.22, v0 + 0.3]);
         }
       };
-      if (kind === 3) { const n = fine ? 5 : 2; for (let k = 0; k < n; k++) { const a = k / n * TAU + R(); lobe(0.22 * Math.cos(a), 0.22 + 0.12 * R(), 0.22 * Math.sin(a), (fine ? 0.2 : 0.25) + 0.07 * R(), 0.95, 0.9 + 0.25 * R(), fine ? 5 : 2); } }
+      if (kind === 3) { const n = fine ? 5 : 2; for (let k = 0; k < n; k++) { const a = k / n * TAU + R(); lobe(0.22 * Math.cos(a), 0.22 + 0.12 * R(), 0.22 * Math.sin(a), (fine ? 0.18 : 0.25) + 0.07 * R(), 0.95, 0.9 + 0.25 * R(), fine ? 9 : 2); } }
       else {
         const old = kind === 2, y0 = old ? 0.2 : 0.28, r0 = old ? 0.085 : 0.045, k0 = [0.6, 0.54, 0.46], k1 = [0.74, 0.67, 0.58], nL = fine ? (old ? 8 : 7) : 3, fork = [0.02, y0, -0.015];
         limb([0, -0.03, 0], fork, r0 * 1.25, r0 * 0.8, fine ? 7 : 4, k0, k1, 0, 1);
         for (let k = 0; k < nL; k++) {
-          const a = (k + 0.4 * R()) / nL * TAU, ro = (old ? 0.31 : fine ? 0.27 : 0.23) * (0.78 + 0.4 * R()), ly = (old ? 0.5 : 0.55) + 0.14 * R(), x = Math.cos(a) * ro, z = Math.sin(a) * ro;
+          const a = (k + 0.4 * R()) / nL * TAU, ro = (old ? 0.31 : fine ? 0.27 : 0.23) * (0.78 + 0.4 * R()), ly = (old ? 0.46 : 0.5) + 0.17 * R(), x = Math.cos(a) * ro, z = Math.sin(a) * ro;
           if (fine && k & 1) limb(fork, [x * 0.75, ly - 0.06, z * 0.75], r0 * 0.5, r0 * 0.25, 4, k1, k0, 0, 1);
-          lobe(x, ly, z, (fine ? 0.165 : 0.235) * (0.85 + 0.35 * R()), 0.88, 0.92 + 0.18 * R(), fine ? 5 : 2);
+          lobe(x, ly, z, (fine ? 0.155 : 0.235) * (0.8 + 0.45 * R()), 0.88, 0.9 + 0.24 * R(), fine ? 11 : 2);
         }
-        if (fine) for (let k = 0; k < 4; k++) { const a = (k + 0.5 * R()) / 4 * TAU; lobe(0.14 * Math.cos(a), (old ? 0.68 : 0.74) + 0.08 * R(), 0.14 * Math.sin(a), 0.17 * (0.85 + 0.3 * R()), 0.85, 0.98 + 0.14 * R(), 5); }
+        if (fine) { lobe(0, old ? 0.56 : 0.6, 0, 0.24, 0.8, 0.9, 0); for (let k = 0; k < 4; k++) { const a = (k + 0.5 * R()) / 4 * TAU; lobe(0.14 * Math.cos(a), (old ? 0.68 : 0.74) + 0.08 * R(), 0.14 * Math.sin(a), 0.16 * (0.8 + 0.4 * R()), 0.85, 0.94 + 0.2 * R(), 11); } }
         else lobe(0.02, old ? 0.72 : 0.78, 0.02, 0.22, 0.85, 1.05, 2);
       }
     }
@@ -111,17 +113,23 @@
     c.putImageData(im, 0, 0); return cv;
   }
   const ejCez = (c, rel, x, y, w, h, a) => { c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a; c.fillStyle = c.createPattern(rel, 'repeat'); c.fillRect(x, y, w, h); c.restore(); };
-  // the olives' and the shrubs' leaves (512 x 256 px, multiplied by the crown's own colour): left half thousands of narrow leaves over a dark inside, some with their silver
-  // undersides up, right half four sprays on a clear ground (their stems at the bottom)
+  // the olives' and the shrubs' leaves (512 x 256 px, multiplied by the crown's own colour): left half bunches of narrow leaves, each lit from above, over an almost black inside,
+  // some leaves with their silver undersides up; right half four sprays on a clear ground (their stems at the bottom), every twig with its own bunch, so the outline stays ragged
   function ejListje() {
-    const K = 256, [cv, c] = ejPlatno(2 * K, K), R = rng(2931), n = 3400, barva = (v) => { const s = R() < 0.2; return 'rgb(' + (s ? [v, v, v * 0.98] : [v * 0.96, v * 0.98, v * 0.88]).map(q => Math.min(255, Math.round(q * (s ? 1.12 : 1)))).join(',') + ')'; };
-    const list = (x, y, l, w, a) => { c.beginPath(); c.ellipse(x, y, l, w, a, 0, TAU); c.fill(); };
-    c.save(); c.beginPath(); c.rect(0, 0, K, K); c.clip(); c.fillStyle = 'rgb(112,114,104)'; c.fillRect(0, 0, K, K);
-    for (let k = 0; k < n; k++) { const x = R() * K, y = R() * K, a = R() * TAU, l = 4 + R() * 6, w = 1.1 + R() * 1.2; c.fillStyle = barva(132 + 123 * k / n * (0.6 + 0.4 * R())); for (const oy of y < 12 ? [0, K] : y > K - 12 ? [0, -K] : [0]) list(x, y + oy, l, w, a); }
-    c.restore(); c.fillStyle = 'rgba(170,172,152,0.03)'; c.fillRect(K, 0, K, K);
+    const K = 256, [cv, c] = ejPlatno(2 * K, K), R = rng(2931);
+    const list = (x, y, l, w, a, v) => { const s = R() < 0.18; c.fillStyle = 'rgb(' + (s ? [v * 1.1, v * 1.12, v * 1.08] : [v * 0.97, v, v * 0.84]).map(q => Math.min(255, Math.round(q))).join(',') + ')'; c.beginPath(); c.ellipse(x, y, l, w, a, 0, TAU); c.fill(); };
+    const sop = (x, y, r, v, e) => { for (let k = 12 + Math.floor(5 * R()); k > 0; k--) { const a = R() * TAU, q = r * (0.25 + 0.6 * R()); list(x + Math.cos(a) * q, y + Math.sin(a) * q * e, r * (0.34 + 0.16 * R()), r * 0.13 + 0.5, a + (R() - 0.5) * 0.9, v * (0.86 - 0.3 * Math.sin(a) + 0.2 * (R() - 0.5))); } };
+    c.save(); c.beginPath(); c.rect(0, 0, K, K); c.clip(); c.fillStyle = 'rgb(44,48,38)'; c.fillRect(0, 0, K, K);
+    for (const [n, v, r] of [[130, 84, 17], [95, 142, 15], [62, 214, 13]]) for (let k = 0; k < n; k++) { const x = R() * K, y = R() * K, q = r * (0.7 + 0.6 * R()), t = v * (0.85 + 0.3 * R()); for (const oy of y < 30 ? [0, K] : y > K - 30 ? [0, -K] : [0]) sop(x, y + oy, q, t, 1.3); }
+    c.fillStyle = 'rgb(128,122,112)'; c.fillRect(0, 0, 33, K);   // (the bark: grey, in long uneven furrows)
+    for (let k = 0; k < 90; k++) { const x = R() * 31, y = R() * K, l = 14 + 40 * R(), v = k & 1 ? 62 + 30 * R() : 165 + 60 * R(); c.strokeStyle = 'rgb(' + [v, v * 0.97, v * 0.9].map(Math.round).join(',') + ')'; c.lineWidth = 1 + 1.6 * R(); for (const oy of [0, -K]) { c.beginPath(); c.moveTo(x, y + oy); c.quadraticCurveTo(x + 5 * (R() - 0.5), y + oy + l * 0.5, x + 3 * (R() - 0.5), y + oy + l); c.stroke(); } }
+    c.restore(); c.fillStyle = 'rgba(112,116,96,0.03)'; c.fillRect(K, 0, K, K);
     for (let q = 0; q < 4; q++) {
       const X = K + (q & 1) * 128, Y = (q >> 1) * 128; c.save(); c.beginPath(); c.rect(X + 1, Y + 1, 126, 126); c.clip();
-      for (let k = 0; k < 330; k++) { const f = Math.sqrt(R()), s = R() < 0.5 ? -1 : 1, L = (54 * Math.sin(Math.PI * (0.12 + 0.8 * f)) + 6) * Math.sqrt(R()), a = -Math.PI / 2 + s * (0.55 + 0.4 * R()); c.fillStyle = barva(120 + 125 * k / 330 * (0.65 + 0.35 * R())); list(X + 64 + Math.cos(a) * L, Y + 118 - f * 92 + Math.sin(a) * L * 0.5, 5 + 4 * R(), 1.6 + R(), a + (R() - 0.5) * 1.1); }
+      for (let k = 0; k < 9; k++) {   // (its twigs, from the back to the front)
+        const a = -Math.PI / 2 + ((k * 4 % 9) / 8 - 0.5) * 2.3 + (R() - 0.5) * 0.25, L = (k & 1 ? 52 : 84) * (0.8 + 0.3 * R()), n = k & 1 ? 3 : 4, v = 96 + 15 * k; c.strokeStyle = 'rgb(92,86,70)'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(X + 64, Y + 126); c.lineTo(X + 64 + Math.cos(a) * L * 0.75, Y + 120 + Math.sin(a) * L); c.stroke();
+        for (let j = 1; j <= n; j++) { const f = j / n; sop(X + 64 + Math.cos(a) * L * 0.75 * f, Y + 120 + Math.sin(a) * L * f, 10 + 5 * f + 3 * R(), v * (0.45 + 0.5 * f + 0.35 * R()), 1); }
+      }
       c.restore();
     }
     return ejSlika(cv);
