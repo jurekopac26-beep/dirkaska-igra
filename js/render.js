@@ -4038,6 +4038,8 @@ const Render = (function () {
   // pieces of World.build, then the rest as ever; buildWorld runs it whole, the same world bit for bit
   function buildWorld(track, density, tier) { const g = buildWorldSteps(track, density, tier); for (;;) { const r = g.next(); if (r.done) return r.value; } }
   function* buildWorldSteps(track, density, tier) {
+    if (EXT.parkirani) EXT.parkirani.clear();   // (P12: the parked cars drawn as the race's own, js/render-parkirani.js: let go before the world they stand in)
+    const parked = !!(EXT.parkirani && EXT.parkirani.hoce(track));   // (their places written down by the world instead of built: world.parked)
     if (world && world.root) {   // switching tracks: drop and free the previous scenery
       scene.remove(world.root); warmOff();
       THREE.InstancedMesh.prototype.raycast.call({});   // (three.js keeps the geometry and material of the last instanced mesh a ray was tried on (tvSees, World's people), and the material the whole old world: let go)
@@ -4050,8 +4052,8 @@ const Render = (function () {
     }
     clearPropMeshes();
     tierNow = tier == null ? 2 : tier;
-    if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
-    world = World.build(scene, track, tex, { density, tier, season: atmos.season });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
+    if (World.begin) { World.begin(scene, track, tex, { density, tier, season: atmos.season, parked }); while (World.step()) yield; }   // (its pieces one by one: World.build below takes the world they made)
+    world = World.build(scene, track, tex, { density, tier, season: atmos.season, parked });   // (a world may paint itself for the season: Vršič; tier: the graphics detail level, see World's LOD)
     if (EXT.svet) EXT.svet.tier(tierNow, scene);   // (quality low keeps main's own shader: js/render-svetloba.js)
     if (track.open && world.root) farSigns(world.root);   // (the signs' own picture meshes: the far beam whole)
     yield;
@@ -6483,6 +6485,8 @@ const Render = (function () {
     if (race.debris) for (const d of race.debris) if (d.mesh) { d.mesh = null; remesh.add(d); }   // (a race under way drawn afresh: its pieces on the road made again from the new views: syncDebris)
     birds.reset(birds.gull);   // (a new race, a fresh sky: nothing left over from the frames before it, so a race stepped from a seeded start draws the same)
     if (world && world.props && world.props.length && race.setProps && !race.props) race.setProps(world.props, world.propFloor);
+    if (world && world.parked && !race.parked && typeof TRKI_PARKIRANI !== 'undefined') race.parked = TRKI_PARKIRANI.nova(race, world.parked);   // (P12: the parked cars beside the road are the race's own, moved and damaged when hit: js/trki/parkirani.js)
+    if (EXT.parkirani) EXT.parkirani.dirka(race, world, tierNow);
     setupProps(race);
     for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a race car in the police's look)
     for (const v of old) disposeView(v);   // (after the new cars exist: their shaders are reused, not compiled again)
@@ -13337,7 +13341,7 @@ const Render = (function () {
     farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
-    syncDebris(); syncProps(); rsGlints(target);
+    if (EXT.parkirani) EXT.parkirani.frame(camera, tierNow); syncDebris(); syncProps(); rsGlints(target);
     for (let k = 0; k < views.length; k++) { const v = views[k], c = v.car; if ((c.repairN || 0) !== v.repairN) {   // repaired in the pits: a fresh car (and a burst of sparkle; the crew's work shown bit by bit before it, repairStep: it looks the same)
       const nv = makeView(c); nv.sk = v.sk; nv.acc = v.acc; nv.mudT = v.mudT; disposeView(v, debrisRes()); views[k] = nv;   // (its loose panels on the track stay drawable)
       for (let n = 0; n < 12; n++) sparkP.emit(c.x + (Math.random() - 0.5) * 3, (c.y || 0) + 0.4 + Math.random() * 1.2, c.z + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, 1 + Math.random() * 2, (Math.random() - 0.5) * 2, 0.4 + Math.random() * 0.3, 0.45, 0.8, 1, 0.95, 0.7, 0.7, -1, 1.2, c.y || 0); } }
