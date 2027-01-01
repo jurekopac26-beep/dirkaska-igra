@@ -242,7 +242,7 @@
   // [+l, -w], [+l, +w], [-l, -w], [-l, +w]
   function cornerOf(c, x, z) {
     const cs = c.corners; if (!cs || cs.length !== 4) return -1;
-    const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 36) return -1;
+    const dx = x - c.x, dz = z - c.z, l = cs[0][0], w = cs[1][1]; if (dx * dx + dz * dz > l * l + w * w + 0.01) return -1;   // (a corner is that far from the middle, whatever the length: the lot's 19 m one too)
     const ch = Math.cos(c.h), sh = Math.sin(c.h);
     for (let k = 0; k < 4; k++) {
       const rx = cs[k][0], rz = cs[k][1], ex = c.x + (rx * ch - rz * sh) - x, ez = c.z + (rx * sh + rz * ch) - z;

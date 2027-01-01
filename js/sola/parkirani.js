@@ -4,8 +4,9 @@
    own (Core.carCollide: the push, the dents, the glass, the parts), it slides on its four locked tyres, pushes the next one and is stopped by
    the fence and the lamp posts. At rest and with nobody near it is a solid body again, where it stands. Knocked it leaves the merged mesh
    and is drawn whole (Render.garageCar with the race's dents), the nearest few; the others as one dented mesh each (one draw call).
-   The player's own driving is not touched: nothing is swapped until a car is at arm's length. Not moved (no model of that length in the
-   game): the bus, the fire engine and the two with a semi-trailer.
+   The player's own driving is not touched: nothing is swapped until a car is at arm's length. The four the game has no model as long as
+   (the bus, the fire engine and the two with a semi-trailer, P28) move too, each as one stiff box of its own length and weight in the same
+   knock: a car's push moves 12 to 35 t by a hand's breadth, a lorry's by more; always drawn as the lot's own mesh with the dents pressed in.
    - knocked(): the cars knocked so far [{ i, car, x0, z0, a0 }]; count(): active, whole meshes, plain meshes (tests, measurements) */
 (function () {
   'use strict';
@@ -18,15 +19,25 @@
   const lot = () => S.ctx && S.ctx.parts && S.ctx.parts['svet-parkirisce'];
   const reach = (m) => Math.hypot(m.len, m.wid) / 2;
 
-  // the lot's vehicles that can move: those the game has a model of as long as the one that stands there
+  // one the game has no model as long as: a lorry's model (its own tractor's, where it has one) stretched to the vehicle's own box, with
+  // the whole vehicle's weight (kg; the semi-trailer's as the game has it, full) and a turning mass that grows with the length. One stiff
+  // box: the trailer does not fold
+  const TEZA = { bus: 12500, gasilsko: 14000 }, VLEK = 'kamen';
+  function heavy(c, M, len, wid) {
+    const own = M.get(c.id), b = own || M.get(VLEK); if (!b || !(len > 0) || !(wid > 0)) return null;
+    const m = Object.assign({}, b, { len, wid, mass: (TEZA[c.id] || b.mass) + (own && own.trailer ? own.trailer.mass : 0), kI: b.kI * len / b.len });
+    delete m.trailer; return m;
+  }
+  // the lot's vehicles that can move: those the game has a model of as long as the one that stands there, the others as one heavy box
   function build() {
     const P = lot(), T = race && race.track; list = []; act = []; hit = []; L = null;
     if (!P || !P.layout || !T || !T.px || typeof Core === 'undefined' || !P.bodies.length) return;
     L = P.layout(T);
     const M = new Map(); for (const m of Core.MODELS) M.set(m.id, m);
     L.cars.concat(L.trucks).forEach((c, i) => {
-      const m = M.get(c.id), len = c.L || c.len; if (!m || m.len < len - 0.4) return;
-      list.push({ i, src: c, m, body: P.bodies[i], x: c.x, z: c.z, a: c.a, r: reach(m), car: null, on: false, moved: false, still: 0, view: null, one: null, nd: 0, dt: 0 });
+      const len = c.L || c.len; let m = M.get(c.id), big = false;
+      if (!m || m.len < len - 0.4) { m = heavy(c, M, len, c.W || c.w); big = true; if (!m) return; }
+      list.push({ i, src: c, m, big, body: P.bodies[i], x: c.x, z: c.z, a: c.a, r: reach(m), car: null, on: false, moved: false, still: 0, view: null, one: null, nd: 0, dt: 0 });
     });
   }
 
@@ -87,7 +98,7 @@
       const q = act[i], c = q.car, go = c.vx || c.vz || c.w;
       if (go) C.wallCollide(c, race.track, false, null, dt);
       if (!q.moved && (go || c.x !== q.x || c.z !== q.z || c.dents.length || c.dmg > 0)) { q.moved = true; hit.push(q); }
-      if (c.detach.length) { if (race.spawnDebris) for (const n of c.detach) race.spawnDebris(c, n, rnd); c.detach.length = 0; }
+      if (c.detach.length) { if (race.spawnDebris && !q.big) for (const n of c.detach) race.spawnDebris(c, n, rnd); c.detach.length = 0; }   // (a heavy one is drawn with all its parts on: none lies beside it)
       if (go) { q.still = 0; q.x = c.x; q.z = c.z; q.a = c.h; }
       else {
         q.x = c.x; q.z = c.z; q.a = c.h; q.still += dt;
@@ -100,7 +111,7 @@
   const glass = (c) => c.winOut.slice();
   // a plain copy of one car, its knocks pressed in (one draw call); far: as the lot's own cells from BLIZU on, the coarse one with no shadow
   function plain(q, far) {
-    const VO = g.SolaVozila, m = VO.mreza([{ id: q.m.id, x: 0, z: 0, a: 0, col: q.src.col }], mat(), far), p = m.geometry.attributes.position, hl = q.m.len / 2, hw = q.m.wid / 2;
+    const VO = g.SolaVozila, m = VO.mreza([{ id: q.src.id, x: 0, z: 0, a: 0, col: q.src.col }], mat(), far), p = m.geometry.attributes.position, hl = q.m.len / 2, hw = q.m.wid / 2;
     for (const d of q.car.dents) {
       if (d.top) continue; const l = Math.hypot(d.lx / hl, d.lz / hw) || 1, side = Math.abs(d.lx) / hl < Math.abs(d.lz) / hw, R = 0.55 + d.amt, D = Math.min(0.32, d.amt * 0.6), cx = d.lx / l * Math.min(1.1, l), cz = d.lz / l * Math.min(1.1, l);
       for (let i = 0; i < p.count; i++) {
@@ -142,7 +153,7 @@
     for (const q of hit) q.d = Math.hypot(q.x - p.x, q.z - p.z);
     const order = hit.slice().sort((a, b) => a.d - (a.view ? 4 : 0) - (b.d - (b.view ? 4 : 0))); let made = false;   // (one with a view keeps it unless another is 4 m nearer: no swapping back and forth)
     order.forEach((q, k) => {
-      const c = q.car, near = k < K && q.d < NEAR + (q.view ? 8 : 0), m0 = mark(c);
+      const c = q.car, near = !q.big && k < K && q.d < NEAR + (q.view ? 8 : 0), m0 = mark(c);
       if (!near && q.view) noView(q);
       if (near && !q.view && !made) made = whole(q);   // (one a frame)
       if (q.view) { if (q.nd !== m0 && (q.nd < 0 || now - q.dt > 150)) { dress(q); q.nd = m0; q.dt = now; } if (q.one) { drop(q.one); q.one = null; } }
@@ -185,7 +196,7 @@
     stop() { clear(); race = null; },
     step(dt, P) { if (race && !list.length && !L) build(); step(dt, P); },
     world(r, tex, a) { clear(); root = r; api = a || null; mat_ = null; shMat = null; return { frame }; },
-    knocked: () => hit.map(q => ({ i: q.i, id: q.m.id, car: q.car, x0: q.src.x, z0: q.src.z, a0: q.src.a, on: q.on })),
+    knocked: () => hit.map(q => ({ i: q.i, id: q.src.id, big: q.big, car: q.car, x0: q.src.x, z0: q.src.z, a0: q.src.a, on: q.on })),
     count: () => ({ list: list.length, act: act.length, hit: hit.length, whole: hit.filter(q => q.view).length, plain: hit.filter(q => q.one).length, bits: bits.length })
   };
   g.SolaParkirani = del;
