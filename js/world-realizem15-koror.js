@@ -133,7 +133,7 @@
 
   // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const snov = (a, n, l) => { if (L.snov && API.LOD.tier > 0) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
+    const snov = (a, n, l) => { if (L.snov) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
     for (const R of LAND) {
       const S = R === LAND[2] ? 2.5 : 5;   // (the islet is small and close to the road: the edge of its lawn is seen from ten metres)
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
@@ -172,7 +172,7 @@
       for (let q = 0; q < n; q++) {
         const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
         if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
-        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c || ASPH)); if (fine && L.snov) L.snov(g, 2, coral ? 5 : 4.6); }
+        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c || ASPH)); if (L.snov) L.snov(g, 2, coral ? 5 : 4.6); }
       }
     }
   }

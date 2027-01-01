@@ -156,19 +156,17 @@
     for (let q = 0; q < M; q++) b.t(mid, id[q], id[(q + 1) % M], inn);
   }
   // NIZKA: a whole bough, or a bush, as one uneven shell of leaves of 15 faces: its top off the middle, five points round it, five on the rim, long and short by turns, hanging, longer the
-  // way (ox, oz) the bough grows. Its marks are a spray's (mladika); the shell lies unrolled round its top, so that no leaf is stretched, neither here nor far away (js/world-prelaz.js treeLite)
+  // way (ox, oz) the bough grows. Its marks are a spray's (mladika), 2 at its top and 1 on its rim; its leaves are laid on by the way each face lies (listi)
   function krpa(b, LM, R, x, y, z, r, H, ox, oz, c) {
-    const a0 = R() * TAU, u0 = R() * 0.12, v0 = R() * 0.12, T = [x + (R() - 0.5) * r * 0.6, y + H * (0.72 + 0.4 * R()), z + (R() - 0.5) * r * 0.6], inn = [x, y - H * 0.5, z], A = [], B = [], far = (p, e) => Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
+    const a0 = R() * TAU, T = [x + (R() - 0.5) * r * 0.6, y + H * (0.72 + 0.4 * R()), z + (R() - 0.5) * r * 0.6], inn = [x, y - H * 0.5, z], A = [], B = [];
     for (let q = 0; q < 10; q++) { const o = q & 1, a = a0 + (q + (R() - 0.5) * 0.7) / 10 * TAU, ca = Math.cos(a), sa = Math.sin(a), e = r * (1 + 0.32 * (ca * ox + sa * oz)) * (o ? (q & 2 ? 0.6 : 0.98) + 0.36 * R() : 0.34 + 0.44 * R());
-      (o ? B : A).push({ ca, sa, p: [x + ca * e, y + H * (o ? 0.12 - 0.95 * R() : 0.08 + 0.72 * R()), z + sa * e], k: o ? 0.64 + 0.3 * R() : 0.84 + 0.32 * R() }); }
-    for (const e of A) e.s = far(e.p, T);
-    B.forEach((e, q) => { const f = A[q], g = A[(q + 1) % 5]; e.s = (f.s + g.s) * 0.47 + far(e.p, f.p.map((w, j) => (w + g.p[j]) / 2)); });
-    const put = (p, u, v, t, k) => { const o = Math.hypot(p[0], (p[1] - 0.58) * 1.3, p[2]) || 1, n = [p[0] / o + (p[0] - x) / r, (p[1] - 0.58) * 1.3 / o + (p[1] - y) / H + 0.5, p[2] / o + (p[2] - z) / r], m = Math.hypot(...n) || 1;
-      return LM.m(b.v(p[0], p[1], p[2], n[0] / m, n[1] / m, n[2] / m, c.map(w => w * k)), t, (u + u0) * 10, -21 - (v + v0) * 10); };
-    const t = put(T, 0, 0, 2, 1.1), i1 = A.map(e => put(e.p, e.ca * e.s, e.sa * e.s, 1.38, e.k)), i2 = B.map(e => put(e.p, e.ca * e.s, e.sa * e.s, 1, e.k));
+      (o ? B : A).push({ p: [x + ca * e, y + H * (o ? 0.12 - 0.95 * R() : 0.08 + 0.72 * R()), z + sa * e], k: o ? 0.64 + 0.3 * R() : 0.84 + 0.32 * R() }); }
+    const put = (p, t, k) => { const o = Math.hypot(p[0], (p[1] - 0.58) * 1.3, p[2]) || 1, n = [p[0] / o + (p[0] - x) / r, (p[1] - 0.58) * 1.3 / o + (p[1] - y) / H + 0.5, p[2] / o + (p[2] - z) / r], m = Math.hypot(...n) || 1;
+      return LM.m(b.v(p[0], p[1], p[2], n[0] / m, n[1] / m, n[2] / m, c.map(w => w * k)), t, 0, -21); };
+    const t = put(T, 2, 1.1), i1 = A.map(e => put(e.p, 1.38, e.k)), i2 = B.map(e => put(e.p, 1, e.k));
     for (let q = 0; q < 5; q++) { const w = (q + 1) % 5; b.t(t, i1[q], i1[w], inn); b.t(i1[q], i2[q], i1[w], inn); b.t(i2[q], i2[w], i1[w], inn); }
   }
-  // above NIZKA a shrub's head: one uneven dome of leaves of 15 faces, widest in its middle and closed down into the ground, its sprays (mladika) standing out of it; its marks are a spray's, unrolled round its top as krpa's.
+  // above NIZKA a shrub's head: one uneven dome of leaves of 15 faces, widest in its middle and closed down into the ground, its sprays (mladika) standing out of it; its marks are a spray's, unrolled round its top.
   // (until then a heart of eight faces, and where the sprays left it open its four straight sides made a dark star on the lawn)
   function kupola(b, LM, R, x, z, r, h, c) {
     const a0 = R() * TAU, u0 = R() * 2, v0 = R() * 2, inn = [x, h * 0.2, z], P = [];
@@ -821,12 +819,12 @@
   let listjeT = null;
   function listje() {
     if (listjeT) return listjeT;
-    const N = 128, K = 210, R = rng(9127), V = new Float32Array(N * N * 4), D = new Uint8Array(N * N * 4), M = [0, 0, 0];
-    for (let i = 0; i < N * N; i++) { V[i * 4] = 0.44; V[i * 4 + 1] = 0.5; V[i * 4 + 2] = 0.46; }
+    const N = 128, K = 320, R = rng(9127), V = new Float32Array(N * N * 4), D = new Uint8Array(N * N * 4), M = [0, 0, 0];
+    for (let i = 0; i < N * N; i++) { V[i * 4] = 0.27; V[i * 4 + 1] = 0.31; V[i * 4 + 2] = 0.29; }
     for (let k = 0; k < K; k++) {   // (from the lowest, dark ones to the lit ones on top)
       const g = k / K, x0 = R() * N, y0 = R() * N, a = R() * TAU, c = Math.cos(a), s = Math.sin(a), l = 7 + 5 * R(), w = l * (0.34 + 0.12 * R()), v = (0.66 + 0.5 * g) * (0.87 + 0.26 * R()), q = R() * g;
       for (let j = Math.floor(y0 - l); j <= y0 + l; j++) for (let i = Math.floor(x0 - l); i <= x0 + l; i++) { const dx = i - x0, dy = j - y0, t = (dx * c + dy * s) / l, o = (dy * c - dx * s) / w, e = 1 - t * t; if (Math.abs(t) > 1 || Math.abs(o) > e) continue;
-        const u = (((j % N) + N) % N * N + ((i % N) + N) % N) * 4, f = v * (o > 0 ? 1.12 : 0.9) * (Math.abs(o) < 0.16 ? 1.14 : 1) * (1 - 0.22 * Math.abs(o) / e); V[u] = f * (1 + 0.12 * q); V[u + 1] = f; V[u + 2] = f * (1 - 0.1 * q); V[u + 3] = 1; } }
+        const u = (((j % N) + N) % N * N + ((i % N) + N) % N) * 4, f = v * (o > 0 ? 1.12 : 0.9) * (Math.abs(o) < 0.16 ? 1.14 : 1) * (1 - 0.22 * Math.abs(o) / e); V[u] = f * (1 + 0.16 * q); V[u + 1] = f; V[u + 2] = f * (1 - 0.3 * q); V[u + 3] = 0.4 + 0.6 * g; } }
     for (let i = 0; i < V.length; i++) if (i % 4 < 3) M[i % 4] += V[i] / (N * N);
     for (let i = 0; i < V.length; i++) D[i] = i % 4 < 3 ? clamp(V[i] / M[i % 4] * 127.5, 0, 255) : V[i] * 255;
     const t = listjeT = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
@@ -834,25 +832,32 @@
   function listi(k) {
     let m = null; k.root.traverse((o) => { if (!m && o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) m = o.material; });
     const u = { value: API.ownRnd(listje) };
-    // (k5V: which way the dome faces, and how much towards the eye, 2 and up; the picture lies on the side it faces most, so no leaf is stretched)
-    const wrap = (m, id, vd, vn, vs, fs) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
-      m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r); sh.uniforms.k5T = u;
+    // (k5V: a shell's own place, or which way a mangrove's dome faces, and how much towards the eye, 2 and up. The picture lies on the side a face looks to most, so no leaf is stretched, and the nearer
+    // the outline or the rim, the fewer leaves stay, the top ones last: its alpha is a leaf's level)
+    const wrap = (m, id, vd, vn, vs, pl, fd, fs) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r); sh.uniforms.k5T = u; sh.uniforms.k5R = { value: k.tMat.map };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 k5V;' + OKO + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + vn).replace('#include <project_vertex>', 'k5V = vec4( 0.0 );\n' + vs + '\n#include <project_vertex>');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D k5T;\nvarying vec4 k5V;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( k5V.w > 0.5 ) { vec3 a = abs( k5V.xyz ); vec4 t = texture2D( k5T, ( k5V.x > 5.0 ? k5V.yz : a.y > max( a.x, a.z ) ? vOuW.xz : a.x > a.z ? vOuW.zy : vOuW.xy ) * 0.46 );',
-          '  if ( t.a < 0.5 && k5V.w < 2.34 ) discard; diffuseColor.rgb *= t.rgb * 2.0; }' + fs].join('\n')); };
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D k5T;\nvarying vec4 k5V;' + fd).replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( k5V.w > 0.5 ) { vec3 ' + pl + '; a = abs( a ); vec2 q = ( a.y > max( a.x, a.z ) ? p.xz : a.x > a.z ? p.zy : p.xy ) * 0.62; vec4 t = texture2D( k5T, q );',
+          '  if ( k5V.w < 2.4 && t.a < 0.2 + 0.75 * clamp( ( 2.4 - k5V.w ) * 2.5, 0.0, 1.0 ) ) discard; diffuseColor.rgb *= t.rgb * 2.0; }' + fs].join('\n')); };
       m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.needsUpdate = true; };
-    if (m) wrap(m, 'n', '\nattribute vec3 k7L;', '', ['#ifdef USE_INSTANCING', 'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { mat4 I = modelMatrix * instanceMatrix; vec3 n = normalize( mat3( I ) * normal );',
-      '  k5V = vec4( n, 2.0 + min( dot( n, normalize( k5E() - ( I * vec4( position, 1.0 ) ).xyz ) ), ( k7L.x - 1.0 ) * 1.3 ) ); if ( k7L.z < - 10.0 ) k5V.xyz = vec3( 9.0, instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * length( instanceMatrix[ 0 ].xyz ) ); }', '#endif'].join('\n'), '');
+    if (m) wrap(m, 'n', '\nattribute vec3 k7L;', '', ['#ifdef USE_INSTANCING', 'if ( k7L.z < - 0.5 ) { mat4 I = modelMatrix * instanceMatrix; vec3 n = normalize( mat3( I ) * normal );',
+      '  k5V = vec4( position * vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ) + instanceMatrix[ 3 ].xzx * 0.37, 2.0 + min( dot( n, normalize( k5E() - ( I * vec4( position, 1.0 ) ).xyz ) ), ( k7L.x - 1.0 ) * 1.3 ) ); }', '#endif'].join('\n'), 'p = k5V.xyz, a = cross( dFdx( p ), dFdy( p ) )', '', '');
+    if (m) m.extensions = Object.assign({}, m.extensions, { derivatives: true });
     // (the mangroves' crowns, js/world-koror.js: their normals are 100 long and written downwards, as on the other levels)
     wrap(k.matV, 'v', '', '\nif ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );',
       'if ( dot( normal, normal ) > 8100.0 ) { vec3 n = normalize( vec3( normal.x, abs( normal.y ), normal.z ) ); k5V = vec4( n, 2.0 + dot( n, normalize( k5E() - ( modelMatrix * vec4( position, 1.0 ) ).xyz ) ) ); }' + [
         // (the roofs, strehe: k5V is the place across and down the slope and the roof's rust; the sheets' waves are twice as broad as on the other levels, so that they do not flicker)
         '\nelse if ( dot( normal, normal ) > 3.9 && dot( normal, normal ) < 8.8 ) { vec3 n = normalize( normal ), p = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vec2 h = normalize( n.xz + vec2( 0.00001 ) );',
-        '  k5V = vec4( dot( p.xz, vec2( - h.y, h.x ) ), dot( p.xz, h ) / max( n.y, 0.3 ), ( length( normal ) - 2.0 ) / 0.9, - 1.0 - distance( p, k5E() ) ); }'].join('\n'),
-      ['\nelse if ( k5V.w < - 0.5 ) { float f = 1.0 - smoothstep( 30.0, 75.0, - k5V.w ), r = k5V.y / 5.2, i = floor( k5V.x / 0.8 );',
+        '  k5V = vec4( dot( p.xz, vec2( - h.y, h.x ) ), dot( p.xz, h ) / max( n.y, 0.3 ), ( length( normal ) - 2.0 ) / 0.9, - 1.0 - distance( p, k5E() ) ); }',
+        // (the laid ground of js/world-realizem15-koror.js: lawns and sand, 5 long, and the asphalt ways, 4.6)
+        'else if ( dot( normal, normal ) > 20.0 && dot( normal, normal ) < 30.0 ) k5V.w = dot( normal, normal ) > 23.0 ? - 0.3 : - 0.15;'].join('\n'),
+      'p = vOuW, a = k5V.xyz', '\nuniform sampler2D k5R;\nconst float K5M = ' + API.pkGMean.toFixed(3) + ';\n' + K5 + K6, ['\nelse if ( k5V.w < - 0.5 ) { float f = 1.0 - smoothstep( 30.0, 75.0, - k5V.w ), r = k5V.y / 5.2, i = floor( k5V.x / 0.8 );',
         '  float s = 0.5 + 0.25 * ( sin( k5V.x * 2.3 + 1.7 * sin( k5V.y * 0.31 ) ) + sin( k5V.x * 1.1 - k5V.y * 0.47 ) ), t = 0.5 + 0.25 * ( sin( vOuW.x * 0.83 + 1.3 * sin( vOuW.z * 0.57 ) ) + sin( vOuW.z * 1.07 + 1.9 * sin( vOuW.x * 0.41 ) ) );',
         '  diffuseColor.rgb *= ( 0.965 + 0.07 * fract( sin( i * 12.99 + floor( r ) * 78.23 ) * 437.58 ) ) * ( 1.0 + f * 0.11 * cos( k5V.x * 15.708 ) ) * ( 1.0 - f * 0.16 * step( 0.965, fract( r ) ) ) * ( 0.9 + 0.16 * t );',
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * k5V.z ) * smoothstep( 0.72 - 0.1 * k5V.z, 1.0 - 0.12 * k5V.z, 0.5 * s + 0.5 * t ) ); }'].join('\n'));
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * k5V.z ) * smoothstep( 0.72 - 0.1 * k5V.z, 1.0 - 0.12 * k5V.z, 0.5 * s + 0.5 * t ) ); }',
+        // (the laid ground gets the grit of the ground beside it, pkGroundMat, and grass and sand run into one another as they do there, k6Z)
+        'else if ( k5V.w < - 0.1 ) { vec2 p = vOuW.xz, q = p * vec2( 0.1, - 0.1 ); diffuseColor.rgb *= texture2D( k5R, q ).r * mix( 1.0, texture2D( k5R, q * 0.173 + vec2( 0.31, 0.57 ) ).r / K5M, 0.55 ) / K5M;',
+        '  if ( k5V.w < - 0.2 ) diffuseColor.rgb = k6Z( diffuseColor.rgb, p, vColor / K5M ); }'].join('\n'));
     strehe(k.scen);
   }
   /* ---- the trees' shadows (the eleventh round) ---- */

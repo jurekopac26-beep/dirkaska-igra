@@ -64,12 +64,13 @@
       if (ends) for (const s of [s0, s1]) g.quadO(q(s, a, y0), q(s, b, y0), q(s, b, y1), q(s, a, y1), col, mid);
     };
     const fine = !(API.LOD && API.LOD.tier === 0);
+    const wires = fine ? null : new API.Chunks(1024);   // NIZKA: a cable is thinner than a dot of its shadow map, and the shadows came out as rows of dashes on the road: there the cables throw none
     const mix = (c, d, f) => c.map((x, i) => x + (d[i] - x) * f);
     // a straight member between two points given as (s, o, y): `m` flat faces around it
-    const limb = (p, q, r, col, m) => {
+    const limb = (p, q, r, col, m, to) => {
       const A = at(p[0], p[1], p[2]), D = at(q[0], q[1], q[2]), ax = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], l = Math.hypot(ax[0], ax[1], ax[2]) || 1, u = ax.map(x => x / l);
       const e = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-      let v = cr(u, e); const vl = Math.hypot(v[0], v[1], v[2]); v = v.map(x => x / vl); const w = cr(u, v), mid = A.map((x, i) => (x + D[i]) / 2), g = chunk(mid);
+      let v = cr(u, e); const vl = Math.hypot(v[0], v[1], v[2]); v = v.map(x => x / vl); const w = cr(u, v), mid = A.map((x, i) => (x + D[i]) / 2), g = to ? to.get(mid[0], mid[2]) : chunk(mid);
       const ring = (c, i) => { const h = i / m * Math.PI * 2 + 0.6, ch = Math.cos(h) * r, sh = Math.sin(h) * r; return [c[0] + v[0] * ch + w[0] * sh, c[1] + v[1] * ch + w[1] * sh, c[2] + v[2] * ch + w[2] * sh]; };
       for (let i = 0; i < m; i++) g.quadO(ring(A, i), ring(D, i), ring(D, i + 1), ring(A, i + 1), col, mid);
     };
@@ -124,7 +125,7 @@
         beam(s - 3.2, s + 3.2, side * (B + 0.62), side * (B + 4.2), foot, P.sea + 1.4 - T.hy[i], CONC, CONCT, true);   // its footing at the waterline
         for (const dir of [-1, 1]) for (let c = 0; c < NC; c++) {   // the cables: a fan from the deck's edge to the upper part of the column
           const sA = s + dir * (C0 + c * CD), sB = s + dir * 1.4, o = side * (B + 0.8), oB = side * (B + 1.5), yB = TOP - 1.2 - (NC - 1 - c) * 1.15, r = 0.07;
-          for (const d of [-0.17, 0.17]) limb([sA, o + d, 0.1], [sB, oB + d, yB], r, CABLE, 3);   // a pair, as on the photograph
+          for (const d of [-0.17, 0.17]) limb([sA, o + d, 0.1], [sB, oB + d, yB], r, CABLE, 3, wires);   // a pair, as on the photograph
           if (fine) for (let e = 1, m = Math.floor(Math.abs(sA - sB) / 11); e <= m; e++) {   // the clamps that hold the pair together
             const f = e / (m + 1), y = 0.1 + (yB - 0.1) * f, sm = sA + (sB - sA) * f, om = o + (oB - o) * f; limb([sm, om - 0.3, y], [sm, om + 0.3, y], 0.13, CABLE, 4);
           }
@@ -163,7 +164,7 @@
       };
       beton.customProgramCacheKey = () => 'kororPlocnik' + U + n5(A[0]) + n5(A[2]);
     }
-    deck.addTo(root, beton, false, true);
+    deck.addTo(root, beton, false, true); if (wires) wires.addTo(root, k.matV, false, false);
     let lamps = 0;
     for (let s = S0 + LAMP / 2, e = 0; s < S1; s += LAMP, e++) {   // the lamp posts behind the rail
       const side = e % 2 ? 1 : -1, B = bar(s, side), o = B + 0.42;
