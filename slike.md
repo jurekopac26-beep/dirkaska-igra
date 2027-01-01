@@ -88,3 +88,16 @@ Za hiter pregled: `k4-kartica.jpg` (vseh šest parov: levo prej, desno potem).
 - 20 m, NIZKA: `k4-nizka-20-prej.jpg`, `k4-nizka-20-potem.jpg`: podrastje na bregu tudi na najnižji stopnji iz celih rastlin.
 - 604 m, NIZKA: `k4-nizka-604-prej.jpg`, `k4-nizka-604-potem.jpg`: podrastje v krpah, banane, debla.
 - 700 m, dež: `k4-dez-700-prej.jpg`, `k4-dez-700-potem.jpg`: isto v dežju.
+
+## 5. krog (`k5-…`)
+
+Oblike in barve krošenj, daljna pobočja na NIZKI in SREDNJI, podrastje brez modrikastih tonov. `…-prej.jpg` je konec 4. kroga (`08eebe2b2`), `…-potem.jpg` je konec 5. kroga (`a80300a62`), obakrat z istih mest. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 12«.
+
+Za hiter pregled: `k5-kartica.jpg` (vseh šest parov: levo prej, desno potem).
+
+- 280 m: `k5-280-prej.jpg`, `k5-280-potem.jpg`: krošnje z gručami listja in vrzelmi v toplejših zelenih, senca podrastja ni več modrikasta.
+- 517 m: `k5-517-prej.jpg`, `k5-517-potem.jpg`: krošnje v dolini se ločijo med seboj po obliki in barvi.
+- 850 m: `k5-850-prej.jpg`, `k5-850-potem.jpg`: krošnje in podrastje v naravnih zelenih namesto v barvi mete.
+- 280 m, NIZKA: `k5-nizka-280-prej.jpg`, `k5-nizka-280-potem.jpg`: daljno pobočje iz posameznih krošenj, brez raztegnjenih lis.
+- 430 m, NIZKA: `k5-nizka-430-prej.jpg`, `k5-nizka-430-potem.jpg`: pobočje nad reko brez prog, krošnje do reke.
+- 700 m, dež: `k5-dez-700-prej.jpg`, `k5-dez-700-potem.jpg`: isto v dežju.
