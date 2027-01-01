@@ -2163,7 +2163,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // after a career race (its result): the rented car given back; the player's own keeps its knocks, its dirt and its engine's wear till
   // the garage's service (the garage's cond, 0..1): the body 1 less the damage at the finish (repaired in the pits: as the crew left it)
   // less a chip, the dirt the renderer's and some dust, the engine 1 % a race and up to 2 % more on a long one, 3 % more for a wreck
-  function careerAfter() {
+  function careerAfter(levo) {   // (levo: the race left before its finish, skodaPusti: the engine not worn)
     const P = race && race.player; if (!vKar() || !P || (mp && mp.race)) return;
     const id = P.m.id;
     if (rentId() === id) { skodaVid(P, id); delete career.rent; careerSave(); return; }
@@ -2172,7 +2172,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race.skKar) return; race.skKar = true;   // (once a race: KONEC IGRE keeps it already, its Rezultati not again)
     if (!isObj(career.garage)) career.garage = { car: id, cars: {} }; if (!isObj(career.garage.cars)) career.garage.cars = {};
     const g = career.garage.cars[id] = garOf(id) || { deli: {}, color: S.color, stripe: true, cond: {}, have: {} };
-    g.cond = condAfter(P, g.cond, true);
+    g.cond = condAfter(P, g.cond, !levo);
     const w = Core.wreckOf ? Core.wreckOf(P) : null; if (w) g.wreck = w; else delete g.wreck;   // (point 16 A: the dents, glass, lamps, parts off kept till the service)
     careerSkoda(P, id);
     careerSave(); skodaVid(P, id, career.skoda && career.skoda[id] || null);
@@ -2249,7 +2249,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerSkoda(P, id, c = career) {
     if (!isObj(c.skoda)) c.skoda = {};
     const st = typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null;
-    const s = skodaOf(P, Shramba.skodaCista(c.skoda[id]), st); if (s) c.skoda[id] = s; else delete c.skoda[id];
+    if (race.skPrej === undefined) { race.skPrej = Shramba.skodaCista(c.skoda[id]) || null; race.skV = c; }   // (what it had before this race: skodaZnova)
+    const s = skodaOf(P, race.skPrej, st); if (s) c.skoda[id] = s; else delete c.skoda[id];
     if (!Object.keys(c.skoda).length) delete c.skoda;
   }
   // outside the career (Single race; the career on or not) the player's car brings its damage and dirt home into the free set (prosto), for
@@ -2272,13 +2273,27 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // any other reckoned here on top of what it had; once a race; not online, a challenge or the school
   const SKV = 'tdgp-skoda', skodaVidi = () => { try { const v = JSON.parse(localStorage.getItem(SKV) || 'null'); return isObj(v) ? v : {}; } catch (_) { return {}; } };
   function skodaVid(P, id, s) {
-    if (!P || race.skVid || (mp && mp.race) || race.chal || school) return; race.skVid = true;
-    const V = skodaVidi(); if (s === undefined) s = skodaOf(P, Shramba.skodaCista(V[id]), typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
+    if (!P || (race.skVid && !race.skZnova) || (mp && mp.race) || race.chal || school) return; race.skVid = true;
+    const V = skodaVidi(); if (race.skVidPrej === undefined) race.skVidPrej = Shramba.skodaCista(V[id]) || null;
+    if (s === undefined) s = skodaOf(P, race.skVidPrej, typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
     if (s) V[id] = s; else delete V[id]; Shramba.keep(SKV, JSON.stringify(V));
   }
   // KONEC IGRE (a wheel off: the race is over) keeps the damage as the results do, whatever is chosen there (Ponovi igro, Na naslov,
   // Rezultati: once a race); the career's rented car is given back at the results as ever, here its look alone
   function skodaKonec() { const P = race && race.player; if (!P) return; if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(); }
+  // a race left before its finish (the pause's Ponovi or Glavni meni, P1): the car comes home as it is too, when this race put a knock on it or
+  // took a part off. KONEC IGRE left: kept again as the car is now (skodaKonec kept it as the wheel came off; since then it slid on and burnt)
+  function skodaPusti(mode) {
+    const P = race && race.player; if (!P || film || typeof Render === 'undefined' || !Render.stanjeOf) return;
+    if (screen === 'over') { if (!race.skZnova && (race.skV || race.skVid)) { race.skZnova = true; skodaZnova(P); } return; }
+    if (P.finished || race.skKar || race.skBrez || race.skVid || (race.quali && mode !== 'quali')) return;   // (qualifying over: the same car goes on to the race)
+    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !(P.wreck && P.wreck.nL)) return;
+    if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(true);
+  }
+  function skodaZnova(P) {
+    const id = P.m.id, c = race.skV; if (!c) { skodaVid(P, id); return; }
+    careerSkoda(P, id, c); if (c === career) { careerSave(); if (race.skVid) skodaVid(P, id, c.skoda && c.skoda[id] || null); } else prostoSave();
+  }
   // the car screen's turntable shows it too (Render.setShowCar): the car as its last race left it, till it is repaired or washed (as the
   // garage: js/garage.js skodaJe); a car of the career its own record (with a test profile chosen too while the career is on: the race is
   // driven with that damage, js/garage.js karIn), any other the look's; outside the career the free set's, with a test profile every car the look's
@@ -3289,6 +3304,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (flyStep), a qualifying lap. Online the host's clock: NET_INTRO and the five lights
   function newRace(mode) {
     { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
+    skodaPusti(mode);
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
     Napake.pusti();   // (the race before, if any: kept among Zadnji posnetki when over the finish, js/napake.js)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();   // (a time trial over the finish: among Najboljše vožnje when valid, js/najboljse.js)
@@ -3452,6 +3468,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function naZemljevid() { toTitle(); if (inCareer() && window.Menu && Menu.kariera) Menu.kariera(); }
   function endPodium() { const pod = Render.world && Render.world.podium; if (pod) pod.hide(); $('podium-cap').className = ''; shotOff(); }
   function toTitle() {
+    skodaPusti('quali');   // (a race left for the menu: its car's damage kept)
     mkFlush();   // (a time trial left for the menu: its tyre marks kept)
     Napake.pusti();   // (Zadnji posnetki: a race over the finish kept, or kept again: js/napake.js)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();
@@ -7238,7 +7255,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'quali-skip': qual = null; newRace(); break;
       case 'resume': resume(); break;
       case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
-      case 'over-res': finishRace(); break;
+      case 'over-res': skodaPusti(); finishRace(); break;
       case 'restart': depoPosodi();   // (the depot's truck lent again)
         if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
       case 'calibrate': Input.calibrate(); toast(tr('Sredina nagiba je nastavljena.')); break;
