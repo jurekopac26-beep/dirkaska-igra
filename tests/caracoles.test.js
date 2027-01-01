@@ -9,6 +9,7 @@
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
+const { lebdenjeTests } = require('./lib/lebdenje.js');
 
 const C = loadCore();
 let bad = 0, n = 0;
@@ -140,19 +141,24 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
     return { r, P };
   };
-  const go = (m, side, d = T.w - 1.5, turn = 0.35, v = 18) => {   // for up to 4 s, no steering: how far out, the hit, a fall, put back or not and how it stands then
+  const go = (m, side, d = T.w - 1.5, turn = 0.35, v = 18, steer = 0) => {   // for up to 4 s, no steering (steer: held towards that side): how far out, the hit, a fall, put back or not and how it stands then
     const s = T.startS + m, { r, P } = race(s, side * d, side * turn, v); let out = -1e9, wall = 0, past = -1e9, fall = 0, river = 0, at = -1e9;
-    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (P.fall) fall = 1; if (!P.offN && T.fallAt[side > 0 ? 1 : 0][P.q.i] && side * P.q.d > (side > 0 ? P.q.br : P.q.bl)) river++; if (!P.offN && P.q.s - T.startS < 604) at = Math.max(at, side * P.q.d - T.w); if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    for (let k = 0; k < 480 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = side * steer; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (P.fall) fall = 1; if (!P.offN && T.fallAt[side > 0 ? 1 : 0][P.q.i] && side * P.q.d > (side > 0 ? P.q.br : P.q.bl)) river++; if (!P.offN && P.q.s - T.startS < 604) at = Math.max(at, side * P.q.d - T.w); if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
     Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
     return { m, side, out, at, past, wall, fall, river, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, dmg: P.dmg };
   };
   const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
   const txt = (A) => A.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)}${x.wall ? ' wall' : ''}${x.put ? ' put' : ''}`).join(', ');
   const free = [[800, 1], [500, -1], [1700, 1], [6050, -1], [5700, 1], [5900, -1], [6200, 1], [7800, -1], [9950, -1], [10300, 1]].map(([m, sd]) => go(m, sd));
-  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10), txt(free));
-  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [800, 5700, 10200].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 11.5), txt(free));
+  check('off the road for good only past 11.5 m from its edge: standing 11 m from it a car stays, 12.5 m from it it is put back', [800, 5700, 10200].every(m => stand(m, 11) === 0 && stand(m, 12.5) >= 1));
   const held = [[1100, -1], [1300, 1], [2820, -1], [6700, -1], [9600, 1], [310, -1], [6950, 1], [6950, -1], [7450, 1], [7450, -1]].map(([m, sd]) => go(m, sd)).concat(go(304, 1, T.w - 1.5, 0.9, 12));
   check('what is drawn holds a car: the guard rails, both parapets of the bridge, both walls of the galleries', held.every(x => x.wall > 0 && x.past < 1), txt(held));
+  // the rails that stand farthest out (11.5 m from the asphalt): a car they hold stays where it is and is not put back on the road as if it had gone through
+  // (1. 1. 2027; with the 10 m of Killar and Isuna every one steered into them slowly was): slowly with the wheel turned into the rail, and fast along it
+  const far = [[1100, -1], [1930, -1], [2540, -1], [3700, -1], [4200, -1], [4730, -1], [7260, -1], [8760, -1], [9420, -1], [1330, 1], [2080, 1], [3470, 1], [3960, 1], [4450, 1], [5070, 1], [8440, 1], [9120, 1]];
+  const stops = far.flatMap(([m, sd]) => [[8, 1.2, 1], [22, 0.2, 0]].map(([v, turn, steer]) => go(m, sd, T.w - 1.5, turn, v, steer))), edge = Math.min(...far.map(([m, sd]) => (sd > 0 ? T.br : T.bl)[T.idx(T.startS + m)] - T.w));
+  check('a guard rail stops a car and leaves it there: no car held by one 11 m and more from the asphalt is put back on the road', edge > 11 && stops.every(x => x.wall > 0 && x.past < 0 && !x.put), txt(stops));
   const rail = [T.ogl, T.ogr].every((K, k) => { for (let i = 0; i < T.N; i++) if (K[i] >= 0 && K[i - 1] >= 0 && K[i + 1] >= 0 && !(T.rock[k][i] > 0 && T.rock[k][i] <= (k ? T.br : T.bl)[i] + 1.3)) return false; return true; });
   const wallR = [[515, 0.35], [530, 0.6], [550, 0.35], [560, 0.6]].map(([m, turn]) => go(m, 1, T.w - 1.5, turn));   // (OpenStreetMap's wall, js/data/zivice.js, 6 to 8 m from the asphalt; past its end at 607 m the ground is free)
   check('the wall drawn right at 515 to 607 m holds a car along its whole length', wallR.every(x => x.wall > 0 && x.at < 7), wallR.map(x => `${x.m} ${x.at.toFixed(1)}`).join(', '));
@@ -162,6 +168,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   let falls = 0, off = 0, n9 = 0; const seen = [];
   for (let m = 20; m < T.raceLen; m += 90) for (const sd of [-1, 1]) { const x = go(m, sd, T.w - 1.5, 0.8, 28); n9++; falls += x.fall; if (x.put && !x.on) off++; if (x.out > 25) seen.push(x); }
   check('all along the road, both sides, off it at 100 km/h: no fall, never further than 25 m, always back on the asphalt', !falls && !off && !seen.length, `${n9} drives`);
+}
+
+// 10. behind a drawn rail no car hangs in the air where the ground falls away: it is put back on the road at once (def.railDrops, tests/lib/lebdenje.js)
+{
+  const orig = Math.random; Math.random = seeded(1);
+  const { out } = require('./lib/svet.js').buildWorld(C, 'caracoles'); Math.random = orig;
+  lebdenjeTests({ C, T, def, groundH: out.groundH, check, seeded, DT });
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
