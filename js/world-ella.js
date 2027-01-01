@@ -595,7 +595,7 @@
     m.onBeforeCompile = (sh, r) => {
       pre(sh, r); sh.uniforms.eSpr = { value: eAni(eTravaTex()) };
       sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;' + (lo ? '\nvUv.x += 0.5 * step( 0.5, fract( instanceMatrix[ 3 ].x * 3.7 ) );' : ''))
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat eS = 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );\ntransformed.y = transformed.y * eS' + (lo ? ' - 0.7 * ( 1.0 - eS )' : '') + ';');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat eS = 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );\ntransformed.y = transformed.y * eS - 0.7 * ( 1.0 - eS );');
       sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         '#include <color_fragment>',
         'vec3 esT = texture2D( eSpr, vUv ).rgb;',
