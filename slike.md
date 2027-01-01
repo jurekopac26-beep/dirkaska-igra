@@ -1,0 +1,51 @@
+# Slike: Tapini, Papua Nova Gvineja, P18
+
+Videz mora potrditi uporabnik. Pari z istih mest, kamera za avtom, 1688 × 780; ime pove metre po startu. `…-prej.jpg` je `zbirna/krog16`, `…-potem.jpg` je veja `proge/tapini-P18-0101`. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 8«.
+
+## 1. krog (`krog1/`)
+
+Za hiter pregled: `krog1/kartica.jpg` (štirje pari na eni sliki: levo prej, desno potem).
+
+**VISOKA, suho**
+
+- 20 m: `020-prej.jpg`, `020-potem.jpg`: mirnejša, olivna zelena; podrast v zaplatah praproti, grmov in trav namesto enakih zvezdic.
+- 60 m: `060-prej.jpg`, `060-potem.jpg`: banane in grmi niso več rumeno zeleni; krošnje iz manjših šopov.
+- 100 m: `100-prej.jpg`, `100-potem.jpg`: cesta v senci dreves je rjavo blato, prej je bila skoraj črna.
+- 150 m: `150-prej.jpg`, `150-potem.jpg`: krošnje različnih velikosti in odtenkov, cesta v senci ni več kot asfalt.
+- 200 m: `200-prej.jpg`, `200-potem.jpg`: pobočje čez sotesko je gozd z drobnimi in velikimi krošnjami.
+- 250 m: `250-prej.jpg`, `250-potem.jpg`: krošnje na levi niso več gladke krogle; daljno pobočje je sivo olivno.
+- 280 m: `280-prej.jpg`, `280-potem.jpg`: pod cesto na desni stoji sklenjen gozd.
+- 337 m: `337-prej.jpg`, `337-potem.jpg`: blato v senci, pandani zamolklo zeleni, gozd pod cesto z vrzelmi.
+- 390 m: `390-prej.jpg`, `390-potem.jpg`: razmazane zelene proge pod cesto so zdaj krošnje; reka v daljavi je temna s peno.
+- 430 m: `430-prej.jpg`, `430-potem.jpg`: prava drevesa na pobočju pod cesto, rob ceste ni več svetlo zelen.
+- 485 m: `485-prej.jpg`, `485-potem.jpg`: na pol zaraslo pobočje ima več vrst rastja.
+- 517 m: `517-prej.jpg`, `517-potem.jpg`: rdeči usad je isti, okrog njega bolj umirjeno zelenje.
+- 604 m: `604-prej.jpg`, `604-potem.jpg`: krošnje in podrast; struga potoka pride na vrsto v 2. krogu.
+- 700 m: `700-prej.jpg`, `700-potem.jpg`: daljni gozd ima krošnje od 3 do 17 m, kot na satelitskih podatkih.
+- 780 m: `780-prej.jpg`, `780-potem.jpg`: reka ni več svetel trak, bregova sta zarasla.
+- 850 m: `850-prej.jpg`, `850-potem.jpg`: reka s prodom, skalami in nitmi pene, širina se spreminja.
+- 930 m: `930-prej.jpg`, `930-potem.jpg`: gozd pod ciljem je sklenjen.
+
+**NIZKA, suho** (ime z N)
+
+- 20 m: `N020-prej.jpg`, `N020-potem.jpg`: ista zelena in podrast kot na VISOKI.
+- 60 m: `N060-prej.jpg`, `N060-potem.jpg`: krošnje iz šopov.
+- 100 m: `N100-prej.jpg`, `N100-potem.jpg`: blato v senci.
+- 200 m: `N200-prej.jpg`, `N200-potem.jpg`: podrast v zaplatah.
+- 280 m: `N280-prej.jpg`, `N280-potem.jpg`: krošnje ob robu ceste.
+- 430 m: `N430-prej.jpg`, `N430-potem.jpg`: rob ceste in drevesa na desni.
+- 604 m: `N604-prej.jpg`, `N604-potem.jpg`: krošnje; potok v 2. krogu.
+- 700 m: `N700-prej.jpg`, `N700-potem.jpg`: drevesa in usad.
+- 930 m: `N930-prej.jpg`, `N930-potem.jpg`: gozd pod ciljem.
+
+**VISOKA, dež** (ime z D)
+
+- 20 m: `D020-prej.jpg`, `D020-potem.jpg`: moker gozd brez »neonske« zelene.
+- 60 m: `D060-prej.jpg`, `D060-potem.jpg`: krošnje in podrast.
+- 100 m: `D100-prej.jpg`, `D100-potem.jpg`: mokro blato ostane rjavo.
+- 250 m: `D250-prej.jpg`, `D250-potem.jpg`: pobočje čez sotesko.
+- 280 m: `D280-prej.jpg`, `D280-potem.jpg`: gozd pod cesto.
+- 390 m: `D390-prej.jpg`, `D390-potem.jpg`: drevesa pod cesto imajo isti ton kot gozd za njimi.
+- 604 m: `D604-prej.jpg`, `D604-potem.jpg`: krošnje; potok v 2. krogu.
+- 700 m: `D700-prej.jpg`, `D700-potem.jpg`: daljni gozd.
+- 850 m: `D850-prej.jpg`, `D850-potem.jpg`: reka v dežju; bregova v 2. krogu.
