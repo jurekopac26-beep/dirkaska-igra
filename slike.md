@@ -1,0 +1,11 @@
+# Slike, naloga P11 (predmeti ob progi)
+
+Pred spremembo: osnova `zbirna/krog16`. Po spremembi: veja `trki/predmeti-P11-0101`. Isto mesto, ista kamera, isti čas po začetku (orodje `tools/trki/predmeti-slike.mjs`).
+
+- Pikes, počivališče pri 1000 m, miza za piknik: `pikes-miza-prej-3.png` (avto zapelje skozi mizo, ta stoji) → `pikes-miza-potem-3.png` (miza razpade na kose, avto izgubi malo hitrosti).
+- Pikes, rjava tabla pri 970 m: `pikes-tabla-prej-3.png` (tabla stoji za avtom, ki je šel skoznjo) → `pikes-tabla-potem-3.png` (tabla podrta pod avtom).
+- Pikes, drevesce pri 1500 m: `pikes-drevesce-prej-3.png` (avto stoji v drevescu) → `pikes-drevesce-potem-3.png` (drevesce se podre).
+- Chapman, klop pri 4050 m: `chapman-klop-prej-3.png` (klop stoji) → `chapman-klop-potem-3.png` (klop prevrnjena).
+- Chapman, tabla z imenom vrha pri 2846 m: `chapman-tabla-prej-2.png` (tabla stoji nad avtom) → `chapman-tabla-potem-2.png` (tabla podrta).
+- Chapman, cestninska hišica pri 1898 m: `chapman-hisa-prej-4.png` (avto gre skozi hišico) → `chapman-hisa-potem-4.png` (avto se ustavi ob hišici, hišica ostane).
+- Chapman, samo po spremembi: `chapman-kos-potem-3.png` (koš za smeti odleti), `chapman-znak-potem-2.png` (prometni znak podrt).
