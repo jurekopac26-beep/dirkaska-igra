@@ -3,12 +3,13 @@
 // and what it holds is written out: the race (the track, the way, the weather, the game's version against the one here (js/game.js's stamp,
 // as the publish step would put it on the page: tools/stamp.js; another one's commit: node tools/stamp.js --find <stamp>), the device, the
 // date, the cars; how hard it was raced: the difficulty picked, the race's own and the rivals' row, Teža vozil, Tekmeci po moji liniji: js/game.js tezOf,
-// none in an older file), the race's flags (where the player was), the tool's own flags (a car standing, a jump, under the road, the wrong way, the
+// none in an older file), the race's flags (where the player was), the moments marked in the recording with their notes (Označi: the time, the
+// lap, the metres, the car followed, each colour's note and what it circles; the header's zbirka, none in an older file), the tool's own flags (a car standing, a jump, under the road, the wrong way, the
 // hitches; where that car was), the falls over an edge (Padec čez rob: the samples in which a car fell as a body, js/game.js recFall: who,
 // from when to when, where it went over, its hard knocks), the log of that race and the report's text; pictures of the replay at the times
 // asked. In test-results/posnetki/<file's name>/ (or --out):
 //   povzetek.json, povzetek.txt
-//   <t>s-<ti|tekmecN>-<pokonci|lezece>.png       with --t (s or mm:ss.s, as in an RRA-NAPAKE report), --zastavice: at every flag and in the middle of every fall
+//   <t>s-<ti|tekmecN>-<pokonci|lezece>.png       with --t (s or mm:ss.s, as in an RRA-NAPAKE report), --zastavice: at every flag and marked moment and in the middle of every fall
 //   node tools/posnetek.mjs posnetek_bathurst_20261101-1432.rrp
 //   node tools/posnetek.mjs posnetek.rrp --t 41.3,00:52.1 --avto 5 --kamera tv --pokonci
 //   node tools/posnetek.mjs posnetek.rrp --zastavice
@@ -42,6 +43,7 @@ const file = path.resolve(files[0]);
 if (!fs.existsSync(file)) { console.log('no such file: ' + file); process.exit(2); }
 const out = path.resolve(outArg || path.join(REPO, 'test-results', 'posnetki', path.basename(file).replace(/\.rrp$/i, '')));
 fs.mkdirSync(out, { recursive: true });
+const ena = (t) => String(t).trim().replace(/\s*\n\s*/g, ' / ');   // (a note in one line, as in the report)
 const clock = (t) => { const u = Math.max(0, Math.round(t * 1000)), m = Math.floor(u / 60000); return String(m).padStart(2, '0') + ':' + ((u % 60000) / 1000).toFixed(3).padStart(6, '0'); };
 
 const srv = await serve(REPO), browser = await launch();
@@ -68,6 +70,7 @@ try {
     flags: fl.map((f, j) => Object.assign({ n: j + 1, t: f.t }, Napake.rrp.kje(f.t, pk))),
     auto: Napake.samodejne.map(f => Object.assign({ kind: f.kind, t: f.t, k: f.k, opis: f.opis }, Napake.rrp.kje(f.t, f.k >= 0 ? f.k : pk))),
     falls: window.__game.rpFalls().map(f => Object.assign(f, Napake.rrp.kje(f.t0, f.k))),   // (where it went over: the fall's first sample)
+    marks: (fl2 => fl2.map(it => ({ n: it.n, t: it.t, lap: it.lap, s: it.s, x: it.x, z: it.z, car: it.car, k: it.k, bel: (it.belezka && it.belezka.text) || '', zapisi: it.zapisi.map(z => ({ barva: z.barva, text: z.text, v: z.v })) })))(Napake.zbirka),   // (the file's, checked by the game: zbIzGlave)
     report: Napake.porocilo()
   }), [H.flags || [], pk]);
   const sum = {
@@ -75,14 +78,15 @@ try {
     glava: { track: H.track, name: H.name, mode: H.mode, wx: H.wx, ver: H.ver, verTu: here, dev: H.dev, devIme: H.devIme, zvok: H.zvok || '', date: new Date(H.date).toISOString(), n: H.n, laps: H.laps, tt: !!H.tt, tez: H.tez || null,
       vzorci: head.nf, t0: +head.t0.toFixed(3), t1: +head.t1.toFixed(3), avti: H.cars.map((c, j) => ({ k: j, ime: ime(j), name: c.name, model: c.m, grid: c.grid })) },
     zastavice: info.flags.map(f => ({ n: f.n, t: +f.t.toFixed(3), lap: f.lap, s: f.s })),
+    oznaceni: info.marks.map(f => ({ n: f.n, t: +f.t.toFixed(3), lap: f.lap, s: f.s, x: +(f.x || 0).toFixed(1), z: +(f.z || 0).toFixed(1), avto: f.car || ime(pk), ...(f.bel ? { belezka: f.bel } : {}), zapisi: f.zapisi.map(z => ({ barva: z.barva, besedilo: z.text, v_krogu: z.v })) })),
     samodejne: info.auto.map(f => ({ kind: f.kind, t: +f.t.toFixed(3), avto: ime(f.k), opis: f.opis, lap: f.lap, s: f.s })),
     padci: info.falls.map(f => ({ t0: +f.t0.toFixed(3), t1: +f.t1.toFixed(3), avto: ime(f.k), udarci: f.n, lap: f.lap, s: f.s })),
     dnevnik: info.report.split('\n').filter(l => l.startsWith('D ')),
     porocilo: info.report, slike: []
   };
-  // the pictures: at the times asked, with --zastavice at every flag (the race's, the tool's own: its car) and in the middle of every fall (its car)
+  // the pictures: at the times asked, with --zastavice at every flag (the race's, the moments marked: the car followed, the tool's own: its car) and in the middle of every fall (its car)
   const shots = times.map(t => ({ t, k }));
-  if (zast) { for (const f of sum.zastavice) shots.push({ t: f.t, k }); for (const f of info.auto) shots.push({ t: f.t, k: f.k >= 0 ? f.k : pk }); for (const f of info.falls) shots.push({ t: (f.t0 + f.t1) / 2, k: f.k }); }
+  if (zast) { for (const f of sum.zastavice) shots.push({ t: f.t, k }); for (const f of info.marks) shots.push({ t: f.t, k: f.k >= 0 && f.k < H.n ? f.k : pk }); for (const f of info.auto) shots.push({ t: f.t, k: f.k >= 0 ? f.k : pk }); for (const f of info.falls) shots.push({ t: (f.t0 + f.t1) / 2, k: f.k }); }
   for (const o of shots.length ? orient : []) {
     await page.setViewportSize(SIZE[o]); await page.waitForTimeout(300);
     for (const s of shots) {
@@ -132,6 +136,7 @@ try {
     Z ? `težavnost: izbrana ${tezIme(Z.izbrana)}, v dirki ${Z.ai != null && Z.dirka !== 3 ? 'stopnja pokala ' + Z.ai : tezIme(Z.dirka)} (tekmeci [${(Z.vrsta || []).join(', ')}]) · teža vozil ${Z.teza} · tekmeci po moji liniji ${Z.linija ? 'da' : 'ne'}` : 'težavnost: ni zapisana (posnetek starejše različice)',
     ...(G.zvok ? [`zvok ${G.zvok}`] : []),
     `zastavice med dirko: ${sum.zastavice.length}`, ...sum.zastavice.map(f => `  ⚑${f.n} ${clock(f.t)} K${f.lap} s=${f.s}m`),
+    `označeni trenutki: ${sum.oznaceni.length}`, ...sum.oznaceni.map(f => `  #${f.n} ${clock(f.t)} K${f.lap} s=${f.s}m ${f.avto} ` + ([...(f.belezka ? [`»${ena(f.belezka)}«`] : []), ...f.zapisi.map(z => `${z.barva} »${ena(z.besedilo)}«` + (z.v_krogu.length ? ` v_krogu=[${z.v_krogu.join(', ')}]` : ''))].join(' · ') || '(brez zapisa)')),
     `samodejne zastavice: ${sum.samodejne.length}`, ...sum.samodejne.map(f => `  ${clock(f.t)} K${f.lap} s=${f.s}m ${f.kind} ${f.avto} »${f.opis}«`),
     `padci čez rob: ${sum.padci.length}`, ...sum.padci.map(f => `  ${clock(f.t0)}–${clock(f.t1)} K${f.lap} s=${f.s}m padec ${f.avto} »pada ${(f.t1 - f.t0).toFixed(1).replace('.', ',')} s, trdih udarcev: ${f.udarci}«`),
     `dnevnik: ${sum.dnevnik.length}`, ...sum.dnevnik.map(l => '  ' + l),
