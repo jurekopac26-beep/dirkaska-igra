@@ -706,11 +706,11 @@
     }
     tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k !== 3));   // (NIZKA: the low shrubs cast no shadow)
 
-    /* ---- the stones and the rock: stones strewn on the steppe by the road, blocks at the foot of the cuts, crags of the red conglomerate where the
-       slope rises steep beside the road and out on the gorge's walls ---- */
+    /* ---- the stones and the rock: stones strewn on the steppe by the road, blocks at the foot of the cuts, ledges of the bedrock breaking out of the
+       slopes (the photos between the legs of the hairpins and across the gorge: red-brown and pinkish beds, stepped, split by cracks) ---- */
     {
-      const RW = rng(4751), redR = [[0.6, 0.38, 0.27], [0.66, 0.44, 0.32], [0.52, 0.34, 0.27], [0.7, 0.52, 0.38]], grey = [[0.56, 0.5, 0.45], [0.5, 0.45, 0.42]];
-      const rockC = () => (RW() < 0.8 ? redR[Math.floor(RW() * redR.length)] : grey[Math.floor(RW() * 2)]);
+      const RW = rng(4751), redR = [[0.6, 0.38, 0.27], [0.66, 0.44, 0.32], [0.52, 0.34, 0.27], [0.7, 0.52, 0.38]], pale = [[0.72, 0.58, 0.46], [0.66, 0.5, 0.39]];
+      const rockC = () => (RW() < 0.8 ? redR[Math.floor(RW() * redR.length)] : pale[Math.floor(RW() * 2)]);
       API.ROCK_SMOOTH = false;
       for (let s = 6; s < T.len - 6; s += 4.2) for (const side of [-1, 1]) {   // stones on the steppe beside the road
         if (RW() > 0.45) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
@@ -719,21 +719,48 @@
       }
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RW() > 0.32) continue;
-        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || onFace(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
+        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.3 + Math.pow(RW(), 2.2) * 0.9; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || onFace(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
-        rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
+        rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz * 0.8, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
       }
-      for (let s = 16; s < T.len - 16; s += 12) for (const side of [-1, 1]) {   // crags where the slope is steep
-        if (RW() < 0.3) continue;
-        const [x, z] = onSide(s, side, 8 + RW() * 120); if (excluded(x, z) || onFace(x, z) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
-        const sl = caSlope(x, z); if (sl < 0.8) continue;
-        const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RW() * 3), b0 = vary(rockC(), RW, 0.06);
-        for (let q = 0; q < n; q++) { const r0 = 2.2 + RW() * 4.5, qx = x + (RW() - 0.5) * 10, qz = z + (RW() - 0.5) * 10, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
-          rock(g, qx, qy + r0 * 0.35, qz, r0, r0 * (0.9 + RW() * 0.9), r0 * (0.7 + RW() * 0.4), RW() * TAU, vary(b0, RW, 0.07), RW, 0.35); }
+      // the ledges: nb beds one above the other. Each bed's edge follows the slope's contour at its own level, stands out of it by its own uneven step (split
+      // here and there by a joint: two stations next to each other with steps of their own) and runs out into the slope at both ends; the front drops to the
+      // ground or to the bed below, the top goes back into the slope. The terrain's own material: the fronts show its strata, the tops its rubble
+      const RO = rng(4791), outG = [], bedC = [[0.66, 0.44, 0.32], [0.7, 0.5, 0.37], [0.6, 0.4, 0.3], [0.76, 0.57, 0.43]];
+      const ledge = (x, z, L, nb, hb) => {
+        const e = 1.5, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), sl = Math.hypot(gx, gz); if (sl < 0.5) return;
+        const dx = -gx / sl, dz = -gz / sl, k = Math.floor(vrNear(x, z).i / 60), g = outG[k] || (outG[k] = new GB(true)), yc = caGround(x, z), dip = (RO() - 0.5) * 0.2, c0 = bedC[Math.floor(RO() * 4)];
+        const X = (u, o) => x - dz * u + dx * o, Z = (u, o) => z + dx * u + dz * o, G = (u, o) => caGround(X(u, o), Z(u, o)), uv = (p) => [p[0] / 10, -p[2] / 10];
+        const n = Math.max(4, Math.round(L / (0.6 + hb))), us = [];
+        for (let j = 0; j <= n; j++) { const inn = j > 0 && j < n, u = (j / n - 0.5 + (inn ? (RO() - 0.5) * 0.6 / n : 0)) * L; us.push(u); if (inn && RO() < 0.45) us.push(u + 0.12); }
+        let yb = 0, prev = null;
+        for (let b = 0; b < nb; b++) {
+          const h = hb * (0.65 + RO() * 0.7), hard = RO() < 0.55, hw = 0.5 - 0.05 * b - RO() * 0.06, off = (RO() - 0.5) * 0.1 * b, bc = vary(c0, RO, 0.05).map(c => c * (hard ? 1.05 : 0.92)); yb += h;
+          const row = us.map((u, j) => {
+            const t = (u / L - off) / hw, env = Math.sqrt(Math.max(0, 1 - t * t)), y = yc + yb + dip * u + (RO() - 0.5) * h * 0.2 - 0.08 * (1 - env);
+            let o = (G(u, 0) - y) / sl, p = h / sl * (hard ? 1.1 : 0.75) * env * (0.45 + RO() * 0.8); for (let q = 0; q < 3; q++) o += clamp((G(u, o) - y) / sl, -1.5, 1.5);
+            const drop = y - G(u, o + p), nr = vrNear(X(u, o + p), Z(u, o + p)).dd; if (drop > 2.2 * h) p *= 2.2 * h / drop; if (nr < 1.5 || onFace(X(u, o + p), Z(u, o + p))) p = 0;
+            const f = o + p + 0.15 * h * env, on = prev && f < prev[j].o + prev[j].p - 0.05, q = 0.94 + RO() * 0.12, yg = G(u, f), x0 = X(u, o), z0 = Z(u, o);
+            return { o, p, y, A: [X(u, o + p), y, Z(u, o + p)], F: [X(u, f), on ? Math.max(prev[j].y - 0.06, yg - 0.15) : yg - 0.15, Z(u, f)], E: [X(u, o - 0.6), y + 0.1, Z(u, o - 0.6)], c: bc.map(v => v * q), ct: dGCol(x0, z0).map((v, n) => lerp(v, bc[n], 0.4)) };
+          });
+          for (let j = 0; j + 1 < row.length; j++) {
+            const P = row[j], Q = row[j + 1]; if (P.p < 0.04 && Q.p < 0.04) continue;
+            const um = (us[j] + us[j + 1]) / 2, om = Math.min(P.o, Q.o) - 0.4, I = [X(um, om), Math.min(P.y, Q.y) - h * 0.5, Z(um, om)], U = [uv(P.A), uv(Q.A), uv(Q.F), uv(P.F)];
+            g.quadO(P.A, Q.A, Q.F, P.F, null, I, U, [P.c, Q.c, Q.c.map(v => v * 0.84), P.c.map(v => v * 0.84)]);
+            g.quadO(P.A, Q.A, Q.E, P.E, null, I, [U[0], U[1], uv(Q.E), uv(P.E)], [P.c, Q.c, Q.ct, P.ct]);
+          }
+          prev = row;
+        }
+      };
+      for (let s = 12; s < T.len - 12; s += 9) for (const side of [-1, 1]) {
+        if (RO() < 0.25) continue;
+        const far = RO() < 0.4, [x, z] = onSide(s, side, far ? 34 + RO() * 80 : 4.5 + Math.pow(RO(), 1.3) * 30), big = far && RO() < 0.6;
+        if (excluded(x, z) || onFace(x, z) || vrNear(x, z).dd < 3.5 || rivNear(x, z).d < 9 || vrDist(x, z) > LOD.cap(110)) continue;
+        const sl = caSlope(x, z); if (sl < 0.55) continue;
+        if (big) ledge(x, z, 13 + RO() * 13, 2 + Math.floor(RO() * 3), 1 + RO() * 0.9); else ledge(x, z, 5 + RO() * 8, 1 + Math.floor(RO() * 3), 0.5 + RO() * 0.7);
       }
+      for (const g of outG) { const m = g && addM(g, tMat, true); if (m) { m.userData.noAO = true; m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(g.P.length / 3).fill(1), 1)); } }
     }
-
-    /* ---- the view beyond the corridor (def.farDem: the red ridges round the valley; irFar, World.update moves it with the camera); finish the meshes ---- */
     const FAR = API.irFar ? API.irFar(dFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     for (const g of wallG) { const m = addM(g, wMat, true); if (m) m.userData.noAO = true; }   // (no shared contact strip on the faces: the rubble at their foot has its own shade)
