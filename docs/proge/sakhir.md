@@ -208,7 +208,9 @@ Druga primerjava z resničnostjo in zadnji pregled najšibkejših mest; samo vid
 
 Razpored krp, peska in obrabe ter videz garažnih vrat so **ocena**.
 
-**Ostaja v skupnih datotekah:** zareza peska ob začetku robnikov (1330, 3300, 3500 m; `js/world-rbring.js`), svetlo sivi pravokotniki na cesti (`js/world-cesta.js`), zelo vzporedne dvojne sledi gum.
+**Ostaja v skupnih datotekah:** zelo vzporedne dvojne sledi gum.
+
+**Popravek (K1872, 31. 12. 2026; samo videz):** zareza peska ob koncih robnikov (1330, 3300 m) je zaprta: asfalt ob cesti ostane do bele črte (`js/world-rbring.js`, `pasGladek`). Svetlo sivi pravokotniki na cesti (5150 m) niso bili iz `js/world-cesta.js`, ampak krpe obrabe (`roadWear` v `js/world.js`), svetlejše od temnega asfalta; zdaj so v njegovem tonu (`krpaTon: 0.68`).
 
 - Obremenitev (844×390): NIZKA največ 212 klicev in 443,2 tisoč oglišč (krog 5: 212 in 441,9 tisoč), VISOKA 281 in 855,6 tisoč (krog 5: 281 in 854,3 tisoč); dodatna oglišča so garažna vrata. Čas slike na NIZKI z 22 avti se v meritvi ni podaljšal.
 - Slike prej in potem: veja `slike/sakhir-2712`.

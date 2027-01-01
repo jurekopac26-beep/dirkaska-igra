@@ -503,7 +503,7 @@
 
   let peRob = null;   // (the kerbs' texture of the world being built: World.ext.pembrey below)
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
-    pembrey: { tablaZad: true, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
+    pembrey: { tablaZad: true, krpaTon: 0.68, ban: PE_BAN, at: PE_AT, nums: 0, shirts: PE_SHIRTS, smoke: false, camps: 0, seC: [1.06, 1.04, 0.9], gravel: true, noVid: true,
       curbTex: () => {   // the kerbs red and light blue, as OSM tags them on the circuit (colour=#E0292E;#21BCFF), 1 m blocks as the shared red and white ones
         // (»Videz, 10. krog«: 16 m of kerb in one picture, 32 px to the metre: the paint faded unevenly from block to block, chipped to the concrete at the joints and rubbed dark by tyres, was two flat bright colours)
         const W = 64, H = 512, r = rng(7321), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
