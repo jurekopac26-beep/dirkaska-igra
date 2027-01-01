@@ -2264,7 +2264,7 @@ const Render = (function () {
   }
   // the lowest tier: the middle axle's two wheels drawn as one mesh, a draw fewer a car (two the player's, its shadow's stand-ins with them):
   // they stand on one axle and turn alike, so the picture is the same. kitMidGeo: the right one's geometry with the left one's, mirrored, dz
-  // further in. kitMid, each frame: one mesh while the two stand as built (to 1 mm), two again while a dent or the ground moves one of them
+  // further in. kitMidOne, each frame: one mesh while the two stand as built (to 1 mm), two again while a dent or the ground moves one of them
   function kitMidGeo(geo, dz) {
     const U = geo.userData; if (U.mid) return U.mid;
     const g = new THREE.BufferGeometry(), n = geo.attributes.position.count, I = geo.index, T = [];
@@ -2279,7 +2279,7 @@ const Render = (function () {
     const [b, a] = v.wm; if (!a || a.geometry.userData.still) return;   // (a the right one, b the left; the garage's brakes' calipers: two as ever)
     const dz = a.position.z - b.position.z; v.mid = { a, b, dz, on: false, L: [a].concat(a.children).map(m => [m, m.geometry, kitMidGeo(m.geometry, dz)]) };
   }
-  function kitMid(v, on) {
+  function kitMidOne(v, on) {
     const P = v.mid; if (!P) return; const p = P.a.position, q = P.b.position;
     on = on && Math.abs(p.x - q.x) < 1e-3 && Math.abs(p.y - q.y) < 1e-3 && Math.abs(p.z - q.z - P.dz) < 1e-3; if (on === P.on) return;
     P.on = on; P.b.visible = !on; for (const [m, g1, g2] of P.L) m.geometry = on ? g2 : g1;
@@ -6348,7 +6348,7 @@ const Render = (function () {
   const XUN = { amt: 0.04, dmg: 0.05, n: 12, dp: 0.06 }, xBig = (d) => { if (d.amt >= XUN.amt || d.top) return true; const h = d.xhi || Core.dentHit(d); return !!h && h.nx !== undefined && xWork(h) > XUN.dp * XUN.dp; };   // (a rival's graze: one mesh still, updateCars' xLz; n: that many waiting dents are a knock's worth; dp: a blow this deep by its speed, m, is one too: P7)
   let farMat = null;
   function farBuild(v) {
-    kitMid(v, false); v.grp.updateMatrixWorld(true);
+    kitMidOne(v, false); v.grp.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(v.bodyG.matrixWorld).invert(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), cl = new THREE.Color();
     const keep = new Set([v.hull, v.tag, v.blob].concat(v.shadowOnly || [])), list = [], cell = new Map(), acc = [], tri = [];   // (the blob: its shadow on the road stays)
     v.grp.traverse(o => {
@@ -8498,7 +8498,7 @@ const Render = (function () {
       const bd = wheelBend(v, c);   // (P3: a bent wheel, both damage modes that show it: leaning out up to 12°, toed out up to 6°, its rim wobbling 2° as it turns; kept up out of the view too: v.bend, its sag)
       if (!lazy) wheelPose(v, c.delta, bd); else v.poseD = c.delta;
       if (EXT.vzmetenje) { EXT.vzmetenje.car(v, c, curRace && curRace.track, x, y, z, h, dt, lazy || !!fb || !!c.rl || !!(jk && (crew.lift || crew.liftP)) || !!(v.far && v.far.on)); if (v.blob) v.blob.position.y += EXT.vzmetenje.mean(v); }   // (the wheels on the ground under them, the body on its springs)
-      if (v.mid) kitMid(v, true);
+      if (v.mid) kitMidOne(v, true);
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls
