@@ -151,10 +151,10 @@
     if ( su > 0.0 ) {   // (the picture is a green one: not under snow)
       vec2 p = vLf.xz; vec3 n0 = texture2D( uLeaf, p * 0.0213 ).rgb, n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb;
       float rg = vColor.r / max( vColor.g, 0.05 ), d = ( rg - 0.93 ) / 0.33, tf = n1.g * 0.55 + n2.g * 0.45;
-      float wd = 1.0 - smoothstep( 0.72, 0.84, vColor.g + ( n1.r - 0.5 ) * 0.16 );
+      float th = mix( 0.72, 0.86, smoothstep( 1.18, 1.34, rg ) ), wd = 1.0 - smoothstep( th, th + 0.12, vColor.g + ( n1.r - 0.5 ) * 0.16 );
       float e = d + ( n0.r - 0.5 ) * 0.9 + ( n1.r - 0.5 ) * 0.9 + ( n1.g - 0.5 ) * 0.35;
       vec3 lw = mix( mix( vec3( 0.2, 0.3, 0.12 ), vec3( 0.29, 0.42, 0.19 ), smoothstep( -0.45, 0.05, e ) ), vec3( 0.5, 0.49, 0.335 ), smoothstep( 0.0, 1.15, e ) ) * ( 0.74 + 0.52 * tf );
-      float sd = smoothstep( 0.98, 1.2, d + ( n1.r - 0.5 ) * 1.0 + ( n2.r - 0.5 ) * 0.5 + ( 0.5 - n1.g ) * 0.3 ) * ( 1.0 - wd );
+      float sd = smoothstep( 0.98, 1.2, d + ( n1.r - 0.5 ) * 1.0 + ( n2.r - 0.5 ) * 0.5 + ( 0.5 - n1.g ) * 0.3 ) * ( 1.0 - wd ) * smoothstep( 0.82, 0.96, vColor.g );
       vec3 sn = vec3( 0.66, 0.585, 0.45 ) * ( 0.9 + 0.2 * n1.r ) * ( 0.88 + 0.24 * n2.b );
       float nd = smoothstep( 0.2, 0.8, ( rg - 1.2 ) / 0.45 + ( n1.r - 0.5 ) * 1.5 + ( n0.r - 0.5 ) * 0.9 );
       vec3 fl = mix( vec3( 0.315, 0.385, 0.15 ), vec3( 0.46, 0.36, 0.235 ), nd ) * ( 0.66 + 0.5 * tf + 0.18 * n2.b );
@@ -170,10 +170,9 @@
     vec2 p = vLf.xz; vec3 n0 = texture2D( uLeaf, p * 0.0213 ).rgb, n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb, n3 = texture2D( uLeaf, p.yx * 0.71 ).rgb;
     vec3 gm = texture2D( map, vUv, 12.0 ).rgb * vColor.rgb;
     float fu = sin( ( vPo.x + ( n1.r - 0.5 ) * 0.9 ) * 13.1 ) * ( 1.0 - smoothstep( 20.0, 55.0, vLe ) ) * step( 0.1, vPo.x );
-    float k = ( 0.8 + 0.2 * n2.b + 0.2 * n3.b ) * ( 0.8 + 0.24 * n2.g + 0.16 * n3.g ) * ( 0.84 + 0.32 * n1.r ) * ( 0.9 + 0.2 * n0.r ) * ( 1.0 + 0.09 * fu );
-    vec3 gv = mix( gm, gm * vec3( 1.05, 1.0, 0.9 ), smoothstep( 0.4, 0.7, n0.r ) ) * k;
-    float we = smoothstep( 0.72, 0.84, n1.g * 0.55 + n0.r * 0.45 + ( n2.g - 0.5 ) * 0.2 );
-    diffuseColor.rgb = diffuse * mix( gv, vec3( 0.36, 0.42, 0.22 ) * ( 0.7 + 0.6 * n2.g ), we * 0.75 );`;
+    float k = ( 0.8 + 0.2 * n2.b + 0.2 * n3.b ) * ( 0.8 + 0.24 * n2.g + 0.16 * n3.g ) * ( 0.88 + 0.2 * n1.r ) * ( 0.92 + 0.12 * n0.r ) * ( 1.0 + 0.09 * fu );
+    float we = smoothstep( 0.77, 0.88, n1.g * 0.55 + n0.r * 0.45 + ( n2.g - 0.5 ) * 0.2 ) * ( 1.0 - smoothstep( 0.97, 1.02, vColor.b / max( vColor.r, 0.05 ) ) );
+    diffuseColor.rgb = diffuse * mix( gm * vec3( 0.93, 0.95, 1.02 ) * k, vec3( 0.27, 0.32, 0.16 ) * ( 0.7 + 0.6 * n2.g ), we * 0.7 );`;
   // the ways (aPo: metres from the middle, half the width, the class 0 asphalt, 1 gravel, 2 earth + how far it is gone at a cut end): two ruts and grass between them where cars drive, a path
   // trodden in its middle, needles and litter at the sides of both; asphalt with sand and litter along its edges
   const POT = `
@@ -190,6 +189,7 @@
       float rim = smoothstep( h - 0.6, h - 0.05, abs( vPo.x ) + ( n1.r - 0.5 ) * 0.7 + ( n2.g - 0.5 ) * 0.4 ) * step( 0.1, h );
       diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.86 + 0.28 * n1.r ) * ( 0.93 + 0.14 * n2.b ), diffuse * vec3( 0.47, 0.42, 0.32 ) * ( 0.75 + 0.5 * n2.g ), rim * 0.7 );
     }`;
+  // ---- soft patches and strips: one see-through mesh per 256 m
   function soft(name) {
     const ch = new Map(), cell = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let B = ch.get(k); if (!B) ch.set(k, B = { p: [], c: [], i: [] }); return B; };
     const put = (B, p, c, a) => { B.p.push(p[0], p[1], p[2]); B.c.push(c[0], c[1], c[2], a); return B.p.length / 3 - 1; };
@@ -235,17 +235,18 @@
     const E = new Map(), key = (x, z) => Math.round(x * 50) + ',' + Math.round(z * 50);
     root.traverse(m => {
       if (!m.isMesh || Array.isArray(m.material)) return; const way = m.name === 'osmWays' || m.name === 'poti'; if (!way && !isTrap(m)) return;
-      const g = m.geometry, P = g.attributes.position, C = g.attributes.color, I = g.index, n = I ? I.count : P.count, at = (k) => (I ? I.getX(k) : k); if (!C) return;
+      const g = m.geometry, P = g.attributes.position, C = g.attributes.color, H = g.attributes.aPo, I = g.index, n = I ? I.count : P.count, at = (k) => (I ? I.getX(k) : k); if (!C) return;
       for (let k = 0; k + 2 < n; k += 3) {
         const t = [at(k), at(k + 1), at(k + 2)]; if (C.itemSize === 4 && Math.min(...t.map(v => C.getW(v))) < 0.5) continue;
         if (way && !t.every(v => C.getX(v) - C.getZ(v) > 0.12)) continue;   // (gravel and earth only: asphalt's edge is an edge)
-        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : way || [a, b].every(v => C.getZ(v) < C.getX(v) * 0.87) ? [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way] : null); }   // (a trap's rim is its darker lip)
+        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way ? Math.max(0.3, H ? H.getY(a) : 0.8) : 0, way || [a, b].some(v => C.getZ(v) < C.getX(v) * 0.87)]); }   // (a trap's rim is its darker lip)
       } });
     let n = 0;
     for (const e of E.values()) {
-      if (!e) continue; const [a, b, c, way] = e, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
+      if (!e) continue; const [a, b, c, hw, sure] = e, way = hw > 0, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
       let nx = -dz / l, nz = dx / l; if (nx * (c[0] - a[0]) + nz * (c[2] - a[2]) < 0) { nx = -nx; nz = -nz; }   // (towards the way)
-      const w = (p) => (way ? 0.2 + 0.5 * A.NR.n3(p[0] * 14, p[2] * 14) : 0.3 + 1.2 * A.NR.n3(p[0] * 9, p[2] * 9)), dc = Math.max(0.05, nx * (c[0] - a[0]) + nz * (c[2] - a[2])), tc = ((c[0] - a[0]) * dx + (c[2] - a[2]) * dz) / (l * l), sl = (c[1] - lerp(a[1], b[1], tc)) / dc, B = S.cell(a[0], a[2]), v0 = B.p.length / 3;
+      const w = (p) => (way ? 0.2 + Math.min(1, 0.35 * hw) * A.NR.n3(p[0] * 14, p[2] * 14) : 0.4 + 1.7 * A.NR.n3(p[0] * 9, p[2] * 9)), dc = Math.max(0.05, nx * (c[0] - a[0]) + nz * (c[2] - a[2])); if (!sure && (dc < 0.6 || l < 0.6)) continue;   // (the ruts in a trap have open edges too: narrow)
+      const tc = ((c[0] - a[0]) * dx + (c[2] - a[2]) * dz) / (l * l), sl = (c[1] - lerp(a[1], b[1], tc)) / dc, B = S.cell(a[0], a[2]), v0 = B.p.length / 3;
       for (const p of [a, b]) { const col = nrGCol(p[0] - nx * 0.5, p[2] - nz * 0.5).slice(0, 3), i = w(p); S.put(B, [p[0] - nx * 0.4, p[1] + 0.012, p[2] - nz * 0.4], col, 0); S.put(B, [p[0], p[1] + 0.012, p[2]], col, 1); S.put(B, [p[0] + nx * i, p[1] + 0.012 + sl * i, p[2] + nz * i], col, 0); }
       const up = -nx * dz + nz * dx > 0 ? 0 : 1;   // (which way round looks up)
       for (const q of [0, 1]) { const r = [v0 + q, v0 + q + 1, v0 + q + 4, v0 + q + 3]; B.i.push(...(up ? [r[0], r[1], r[2], r[0], r[2], r[3]] : [r[0], r[2], r[1], r[0], r[3], r[2]])); }
