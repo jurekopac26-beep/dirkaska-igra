@@ -113,7 +113,7 @@
   }
   // (1. 1. 2027) this track's ground is darker and greyer than it was: on the screen the sunlit scree came out at a mean of 168 of 255, sand rather
   // than stone. The hue is the measured one (Sentinel-2, #645e54), the darkness an estimate by photographs of the road (docs/proge/caracoles.md)
-  const CA_TON = [0.75, 0.783, 0.824], CA_ROB = [0.5, 0.487, 0.465], CA_ROB0 = [0.6, 0.57, 0.52], CA_PRAH = [0.45, 0.44, 0.41];   // (the last two: what the ground turns to beside the road, here and on the tracks that borrow this function)
+  const CA_TON = [0.75, 0.783, 0.824], CA_ROB = [0.5, 0.487, 0.465], CA_ROB0 = [0.6, 0.57, 0.52], CA_PRAH = [0.45, 0.44, 0.41], CA_MK = [1.53, 1.84, 2.37], CA_BANK = [0.74, 0.86, 1.05];   // (the last two: what the ground turns to beside the road, here and on the tracks that borrow this function)
   /* the scree's broad streaks down the fall line (as on the real slopes: rust to purple, grey-green, paler and darker ones side by side): smooth noise of the
      place itself (no shared draws), averaged up and down the real slope, on a 10 m grid filled where it is asked. Two fields, each about -1 to 1: the hue, the lightness */
   const CA_PC = 10; let PRG = null;
@@ -571,7 +571,7 @@
 
   function buildCaracoles(scene, tex, opts) {
     const R = rng(2911), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
-    if (NAS && World.cesta && World.cesta.PROGE && World.cesta.PROGE.caracoles) World.cesta.PROGE.caracoles.prah = CA_PRAH;   // (the dust along the asphalt: the grey of this scree, it was sand yellow)
+    if (NAS && World.cesta && World.cesta.PROGE && World.cesta.PROGE.caracoles) Object.assign(World.cesta.PROGE.caracoles, { prah: CA_PRAH, bankina: CA_BANK });   // (the dust along the asphalt: the grey of this scree, it was sand yellow; bankina: the gravel in the asphalt's broken edge, the shoulder's mean colour (0.482, 0.468, 0.444) by CA_MK: read off the points alone it was a brown line along the road)
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.76, 0.69, 0.6] };
     API.vrPrep();
@@ -698,7 +698,7 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), vMat = caWallMat(SL ? caGrusMat(SL.mat(), 'slE', 'slW') : new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true }));
     if (NAS && SL) { vMat.map = caGrit(); vMat.userData.wet = true; vMat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.2 / 0.36); }; }   // (its own picture: js/world-realizem4.js knows the verge by the shared one and would leave it dry in the rain. So with the road, js/render.js applyRoad, but by the fifth that the land darkens)
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
-    sMat.color.setRGB(1.53, 1.84, 2.37);   // (the gravel picture's own warm brown taken out, its mean colour against the ground's grit; on the material, because winter puts its snow picture and its own colour here: in the points it was a light blue edge on the snow)
+    sMat.color.setRGB(...CA_MK);   // (the gravel picture's own warm brown taken out, its mean colour against the ground's grit; on the material, because winter puts its snow picture and its own colour here: in the points it was a light blue edge on the snow)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     const nz1 = (i, q, k) => { const u = i / q, a = Math.floor(u), t = u - a; return lerp(rpHash(a, k), rpHash(a + 1, k), t * t * (3 - 2 * t)); };   // (smooth noise along the road, 0-1)
@@ -765,7 +765,7 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], fi = vf[si][i] || ci, fj = vf[si][j] || cj, qi = vp[si][i], qj = vp[si][j], sc = onBr[i] ? deck : galAt[i] ? [0.56, 0.55, 0.52] : null, oi = side * qi[0][0], oj = side * qj[0][0];
             const sg = (q, c) => { if (sc) return c; const k = 0.82 + 0.14 * nz1(q, 5, 81 + side); return c.map((v, m) => (v * 0.45 + [0.325, 0.31, 0.285][m]) * k); }, s0c = sg(i, ci[0]), s1c = sg(j, cj[0]), e0c = ci[0], e1c = cj[0];   // (by the asphalt grey with its crumbs and dust, at the outer edge the verge's own colour: it was an orange stripe along the whole road and on the bridge's concrete; the gravel picture's own brown: sMat's colour)
-            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, oi, -0.02), Pt(j, oj, -0.02), Pt(j, side * w, 0.012), [s0c, e0c, e1c, s1c], [[0, s0], [(qi[0][0] - w) / 4, s0], [(qj[0][0] - w) / 4, s1], [0, s1]]);
+            gs.quadUp(Pt(i, side * w, 0.012), Pt(i, oi, -0.02), Pt(j, oj, -0.02), Pt(j, side * w, 0.012), [s0c, e0c, e1c, s1c], [[5e-4, s0], [(qi[0][0] - w) / 4, s0], [(qj[0][0] - w) / 4, s1], [5e-4, s1]]);   // (5e-4, not 0: js/world-cesta.js takes the broken edge's colour from CA_BANK, not from the points at u = 0, which lack sMat's colour)
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [[1000 + i * T.ds / 10, a[1] / 10], [1000 + i * T.ds / 10, b[1] / 10], [1000 + j * T.ds / 10, c[1] / 10], [1000 + j * T.ds / 10, d[1] / 10]], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, towards the leg below)
               else if (vn[si][i] && vn[si][j] && vn[si][i][k] && vn[si][j][k]) gv.quadON(a, b, c, d, vn[si][i][k], vn[si][i][k + 1], vn[si][j][k + 1], vn[si][j][k], [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 30, (a[2] + c[2]) / 2], fi[k], fi[k + 1], fj[k + 1], fj[k], [wuv(a), wuv(b), wuv(c), wuv(d)]);
