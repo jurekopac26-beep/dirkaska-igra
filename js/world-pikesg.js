@@ -47,6 +47,11 @@
     const mine = (x, z, i, sd, bar) => { const q = near(x, z); return q.i >= 0 && Math.abs(q.i - i) * T.ds < 14 + Math.abs(q.lat) && Math.abs(q.lat) > bar + 0.3 && q.lat * sd > 0 && !bad(x, z); };
     const pos = (i, sd, off, a) => [T.px[i] + T.nx[i] * sd * off + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * off + T.tz[i] * a];
     const step = Math.max(1, Math.round(5 / T.ds));
+    const L = World.ext.pikesListje && World.ext.pikesListje.zivo() ? World.ext.pikesListje : null;   // (clumps of needles and leaves: cards of the leaf atlas, js/world-pikes.js)
+    // with the atlas the shared builder draws every bush and tuft as three upright cards: from the chase camera, right above them, a flat star. So the junipers, cinquefoils and cushions are low domes of small clusters
+    // and the sedges small tussocks, two or three together (each still takes exactly one number from R, as the shared builder does; the rest comes from the place)
+    const leaf = !!(L && BT.snop && BT.bush), no = () => 0, mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
+    const dome = (x, y, z, rh, rv, sz, col, n, seed) => { R(); L.krosnja(x, y, z, rh, rv, sz, mul(col, 1.5), n, L.H(x, z, seed)); };
     // the dusty plants and the gravel fans are the gravel road's; the paved 'pikes' takes only the ponderosa pines below (Matej, Odločitve 6. 12.)
     if (T.def.id === 'pikesg') for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -60,12 +65,14 @@
         const d = 0.45 * Math.exp(-(off - bar) / 7);   // the dust on the leaves: heavy by the road, gone by ~20 m
         const g = soft.get(x, z);
         if (c === 1 || c === 2) {
-          if (r3 < 0.45) { const s = 0.7 + R() * 0.9; cushion(g, x, y, z, s, s * (c === 2 ? 0.35 : 0.5), dusted(R, C.juniper, d), R); st.brin++; }
+          if (r3 < 0.45) { const s = 0.7 + R() * 0.9, h = s * (c === 2 ? 0.35 : 0.5), col = dusted(R, C.juniper, d); if (leaf) dome(x, y + h * 0.35, z, s * 0.9, h * 0.5, 0.2 + s * 0.16, col, 11, 6471); else cushion(g, x, y, z, s, h, col, R); st.brin++; }
           else if (r3 < 0.75) { soil(soft, gH, x, z, 0.8 + R() * 0.7, dusted(R, C.kinni, d * 0.8), R, 0.04); st.medvednica++; }
-          else { const s = 0.45 + R() * 0.35; tuft(g, x, y, z, s, s * 1.3, dusted(R, C.cinque, d), R, 6); st.petoprstnik++; }
+          else { const s = 0.45 + R() * 0.35, col = dusted(R, C.cinque, d); if (leaf) dome(x, y + s * 0.42, z, s * 0.62, s * 0.42, 0.2, col, 10, 6473); else tuft(g, x, y, z, s, s * 1.3, col, R, 6); st.petoprstnik++; }
         } else {
-          if (r3 < 0.5) { const s = 0.25 + R() * 0.25; cushion(g, x, y, z, s, s * 0.32, dusted(R, C.campion, d * 0.7), R); st.blazinice++; }
-          else { const s = 0.2 + R() * 0.15; tuft(g, x, y, z, s, s * 1.8, dusted(R, C.sedge, d * 0.6), R, 5); st.sasi++; }
+          if (r3 < 0.5) { const s = 0.25 + R() * 0.25, col = dusted(R, C.campion, d * 0.7); if (leaf) dome(x, y + s * 0.12, z, s * 0.6, s * 0.16, 0.13, col, 7, 6475); else cushion(g, x, y, z, s, s * 0.32, col, R); st.blazinice++; }
+          else { const s = 0.2 + R() * 0.15, col = dusted(R, C.sedge, d * 0.6); st.sasi++;
+            if (!leaf) tuft(g, x, y, z, s, s * 1.8, col, R, 5);
+            else { R(); const H = L.H(x, z, 6477); for (let q = H() < 0.5 ? 2 : 3; q--;) { const a = H() * tau, r = q * 0.3, f = 0.45 + 0.3 * H(), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; BT.snop(g, X, gH(X, Z), Z, s * f, s * 1.5 * f, col, no); } } }
         }
       }
       // a fan of washed-off gravel below the road, where the ground at ~6 m out lies well under it (every ~70 m a side, at random)
@@ -83,7 +90,6 @@
     }
     // the ponderosa pines of the lowest belt (see the top): three tries every ~8 m a side from ~180 m on (the start's paddock and parked vans before it), up to ~27 m of the game's climb above the start (~90 m in reality)
     const y0 = T.hy[0], sst = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-    const L = World.ext.pikesListje && World.ext.pikesListje.zivo() ? World.ext.pikesListje : null;   // (clumps of long needles: cards of the leaf atlas, js/world-pikes.js)
     const blob = (g, x, y, z, r, up, dn, col) => {   // a needle clump: a ring of 5 with a top and a bottom point, lit on top, dark below
       if (L) { L.krosnja(x, y, z, r * 1.25, r * 0.95, r * 0.62, [col[0] * 1.6, col[1] * 1.5, col[2] * 1.4], r > 1.7 ? 14 : 10, L.H(x, z, 7717)); g = L.slep; }
       const a0 = R() * tau, ps = [], top = [x, y + r * up, z], bot = [x, y - r * dn, z], inn = [x, y, z], ct = [col[0] * 1.25, col[1] * 1.25, col[2] * 1.2], cb = [col[0] * 0.6, col[1] * 0.62, col[2] * 0.6];
@@ -234,6 +240,7 @@
   let T, edge = null; API.sync.push(() => { ({ T } = API); });
 
   const LOW = [0.58, 0.45, 0.36], HIGH = [0.56, 0.475, 0.42];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
+  const DUST = [0.86, 0.79, 0.71];   // the cloud behind the cars: the same granite, ground fine (pale, pinkish; not the yellow of a clay road)
   const key = (x, z) => Math.round(Math.fround(x) * 4096) * 67108864 + Math.round(Math.fround(z) * 4096);
   const nA = valueNoise2(6113, 1), nB = valueNoise2(6127, 1), nC = valueNoise2(6131, 1);
   const up = (y) => sstep(150, 290, y);   // 0 in the forest, 1 above the treeline
@@ -252,14 +259,16 @@
     for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) {
       const s = i * T.ds, q = vp[si][i], e = W(si, i, 3), sd = si ? 1 : -1, x5 = e[0] + T.nx[i] * sd * 4, z5 = e[2] + T.nz[i] * sd * 4, h5 = gH(x5, z5);
       const low = sstep(0.4, 3, T.hy[i] - h5), a = nA(s / 26, si * 31 + 3), b = nB(s / 9, si * 17 + 5), c = nC(s / 3.3, si * 23 + 7), sl = Math.abs(h5 - e[1]) / 4;
+      const di = sstep(0.4, 2.2, h5 - T.hy[i]) * (0.4 + 0.6 * nB(s / 23, si * 37 + 9));   // below a cut bank: the ditch the graders kept open, fine damp silt in it (only its look: no deeper than the verge is)
       const r0 = reach[si][i] = 0.5 + 5.5 * a * (0.45 + 0.9 * b) + 2 * low * b + 1.6 * (c - 0.5);
       const i0 = Math.max(0, i - 2), i1 = Math.min(N - 1, i + 2);
       for (let k = 0; k < 4; k++) {
         const p = W(si, i, k), u = W(si, i0, k), v = W(si, i1, k), l = W(si, i, Math.max(0, k - 1)), r = k < 3 ? W(si, i, k + 1) : [x5, h5, z5], d = q[k][0] - q[0][0];
         const A = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], B = [r[0] - l[0], r[1] - l[1], r[2] - l[2]];
         let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const L = Math.hypot(n[0], n[1], n[2]) || 1, f = n[1] < 0 ? -1 / L : 1 / L; n = n.map(h => h * f);
+        if (di && !k) { const t = 0.28 * di, M = Math.hypot(n[0] + T.nx[i] * sd * t, n[1], n[2] + T.nz[i] * sd * t); n = [(n[0] + T.nx[i] * sd * t) / M, n[1] / M, (n[2] + T.nz[i] * sd * t) / M]; }
         const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[2], d, sl) : 0) : 1;
-        at.set(key(p[0], p[2]), { n, g, c: grus(p[0], p[1], p[2]), st: stones(p[0], p[2], d, r0), si, i, k });
+        const wet = k === 1 ? 1 - 0.15 * di : 1; at.set(key(p[0], p[2]), { n, g, c: grus(p[0], p[1], p[2]).map(v => v * wet), st: stones(p[0], p[2], d, r0), si, i, k });
         tiles.add(K.flatAt(p[0], p[2])[0]);
       }
     }
@@ -278,38 +287,70 @@
     each((g, v, si, i, crest) => { if (crest) top[si][i] = g.position.getY(v) - T.hy[i]; });
     each((g, v, si, i, crest) => {
       const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5;
-      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t); g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * 1.08, g.color.getY(v) * 1.08, g.color.getZ(v) * 1.08); return; }
-      const h = top[si][i], q = vp[si][i], e = h < 0.03 ? 0 : 1.7 * sstep(0.3, 0.9, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + 0.25 * (nA(s / 2.3, si * 7 + 4) - 0.4);   // (flat across the side roads' mouths: nothing spilt there)
+      const h = top[si][i], u = up(T.hy[i]), out = h < 0.03 ? 0 : 0.3 * nA(s / 5.3, si * 19 + 6);   // (flat across the side roads' mouths: nothing spilt there)
+      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = lerp(1.08, 1.02, u) * (0.92 + 0.16 * nB(s / 6.1, si * 29 + 8)), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k, g.color.getZ(v) * k);
+        if (out) { g.position.setX(v, T.px[i] + T.nx[i] * sd * o); g.position.setZ(v, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8); } return; }
+      const q = vp[si][i], e = h < 0.03 ? 0 : Math.max(out - 0.1, lerp(1.7, 2.5, u) * sstep(0.3, 0.9, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
       const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), y = e ? lerp(q[k][1], q[k + 1][1], t) - 0.03 : q[0][1];
       g.position.setXYZ(v, T.px[i] + T.nx[i] * sd * o, T.hy[i] + y, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8);
       const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
-      const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return; const u = up(T.hy[i]);
+      const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
       g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * lerp(1, [1, 0.97, 0.82][m], u)));
     });
+    // the road itself: above the treeline its violet cast (the cool light up there on the packed ruts) goes back to the hue of the pink grus beside it. Only the blue: the red channel carries the relief's shading
+    for (const m of K.root.children) { const a = m.geometry && m.geometry.attributes; if (!a || !a.paint || !a.color || !m.material || !m.material.userData.wear) continue;
+      for (let v = 0; v < a.color.count; v++) { const u = up(a.position.getY(v)) * (1 - a.paint.getX(v)); if (u > 0) a.color.setZ(v, a.color.getZ(v) * (1 - 0.05 * u)); } }
     edge = { at, reach };
+  };
+
+  // the gravel the summer storms washed off the road (the erosion that had it paved): every 45 to 130 m a tongue of it from the road's low edge down the steepest way, broader and thinner as it goes, up to 45 m long
+  const CELL = 12, cell = (x, z) => (Math.floor(x / CELL) + 2000) * 4096 + Math.floor(z / CELL) + 2000;
+  const washed = (o) => {
+    const R = API.rng(73021), cells = new Map(), from = [], gH = o.gH;
+    const put = (p) => { const r = p[2], ks = new Set([cell(p[0] - r, p[1] - r), cell(p[0] + r, p[1] - r), cell(p[0] - r, p[1] + r), cell(p[0] + r, p[1] + r)]); for (const k of ks) { const l = cells.get(k); if (l) l.push(p); else cells.set(k, [p]); } };
+    for (let s = T.startS + 40 + 40 * R(); s < T.len - 40; s += 45 + 85 * R()) {
+      const i = T.idx(s), L = 14 + 31 * R(), g0 = 0.65 + 0.35 * R(); let sd = 0, off = 0, drop = 1.6;
+      for (const q of [-1, 1]) { const b = q > 0 ? T.br[i] : T.bl[i], h = T.hy[i] - gH(T.px[i] + T.nx[i] * q * (b + 6), T.pz[i] + T.nz[i] * q * (b + 6)); if (h > drop) { drop = h; sd = q; off = b; } }
+      if (!sd) continue;
+      let dx = T.nx[i] * sd, dz = T.nz[i] * sd, x = T.px[i] + dx * (off - 1), z = T.pz[i] + dz * (off - 1);
+      for (let l = 0; l < L; l += 1.5) {
+        const q = o.near(x, z), d = q.d, j = q.i; if (Math.abs(j - i) * T.ds > 60 && d < 11.5) break;   // (down to the next leg's ditch)
+        const gx = gH(x + 1.5, z) - gH(x - 1.5, z), gz = gH(x, z + 1.5) - gH(x, z - 1.5), m = Math.hypot(gx, gz) || 1e-6, sl = m / 3; if (l > 5 && sl < 0.1) break;
+        put([x, z, lerp(3.4, 5.4, l / L), g0 * (1 - sstep(0.5, 1.05, l / L)) * (1 - sstep(0.95, 1.4, sl))]);   // (not on the bare steep rock)
+        dx = 0.55 * dx - 0.45 * gx / m; dz = 0.55 * dz - 0.45 * gz / m; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; x += dx * 1.5; z += dz * 1.5;
+      }
+      from.push(Math.round(s));
+    }
+    return { from, at: (x, z) => { const l = cells.get(cell(x, z)); let b = 0; if (l) for (const p of l) { const d = Math.hypot(x - p[0], z - p[1]); if (d < p[2]) b = Math.max(b, p[3] * (1 - sstep(p[2] * 0.3, p[2], d))); } return b; } };
   };
 
   // the ground's own grid beyond the verge (5 m): the same bare grus, and loose granite stones in it
   const banks = (ctx, o) => {
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
+    const wa = washed(o); ctx.out.pikesgSprano = wa.from;
     const gm = API.pkGMean, on = (v, o0) => Math.abs((v - o0) / 5 - Math.round((v - o0) / 5)) < 2e-4;
     ctx.root.traverse(m => {
       const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return;
       const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z));
-        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); continue; }
-        if (!on(x, G.x0) || !on(z, G.z0)) continue;
-        const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d < -6 || d > 17) continue; const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
-        const b = Math.max(bare(d, E.reach[si][i]), ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
+        if (e) cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); else if (!on(x, G.x0) || !on(z, G.z0)) continue;
+        const w = wa.at(x, z); let b = 0, st2 = 0;
+        if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < 17) { const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
+          b = Math.max(bare(d, E.reach[si][i]), ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
+        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
         const q = grus(x, y, z); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
-        cv.setXY(v, lerp(cv.getX(v), stones(x, z, d, E.reach[si][i]), b), cv.getY(v) * (1 - b));
+        cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b));
       }
       c.needsUpdate = cv.needsUpdate = true;
     });
   };
 
-  const gr = World.ext.goreRob, wr = function (ctx, rid, o) { const r = gr.call(this, ctx, rid, o); try { if (rid === 'pikes' && ctx && o && o.near) banks(ctx, o); } catch (e) { console.error('world-pikesg (banks):', e); } return r; };
+  const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
+    const r = gr.call(this, ctx, rid, o);
+    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out) ctx.out.dust = DUST; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
+    return r;
+  };
   if (gr) { Object.assign(wr, gr); World.ext.goreRob = wr; }
   const base = World.ext.pikesgDan;
   World.ext.pikesgDan = function (K, fn) { try { rob(K, fn); } catch (e) { console.error('world-pikesg (edge):', e); } return base.call(this, K, fn); };
