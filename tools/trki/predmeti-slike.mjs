@@ -41,6 +41,7 @@ const [VW, VH] = opt('velikost', '960x540').split('x').map(Number);
 if (opt('casi')) S.casi = opt('casi').split(',').map(Number);
 if (opt('kmh')) S.kmh = +opt('kmh');
 S.prosto = A.includes('--prosto');
+if (opt('cilj')) S.xz = opt('cilj').split(',').map(Number);   // --cilj x,z: the target's place itself (from the json of another run), for the pictures of the tree before the change
 
 function run(o) {
   const g = window.__game, R = g.race, T = R.track, P = R.player, STEP = 1 / 120, gl = document.querySelector('canvas');
@@ -49,9 +50,10 @@ function run(o) {
   const s0 = T.open ? Math.min(T.startS + o.m, T.finishS - 1) : T.startS + o.m, i0 = T.idx(((s0 % T.len) + T.len) % T.len);
   const tx = Math.cos(T.hd[i0]), tz = Math.sin(T.hd[i0]), nx = T.nx[i0], nz = T.nz[i0];
   let side = o.stran;
-  if (!side) { const gy = R.propTla || World.api.pkGround, f = (sd) => { const b = (sd > 0 ? T.br[i0] : T.bl[i0]) + 14; return Math.abs(gy(T.px[i0] + nx * sd * b, T.pz[i0] + nz * sd * b) - T.hy[i0]); }; side = f(1) <= f(-1) ? 1 : -1; }
+  if (!side && !o.xz) { const gy = R.propTla || World.api.pkGround, f = (sd) => { const b = (sd > 0 ? T.br[i0] : T.bl[i0]) + 14; return Math.abs(gy(T.px[i0] + nx * sd * b, T.pz[i0] + nz * sd * b) - T.hy[i0]); }; side = f(1) <= f(-1) ? 1 : -1; }
   let bar = side > 0 ? T.br[i0] : T.bl[i0], X = T.px[i0] + tx * o.u + nx * side * (bar + o.v), Z = T.pz[i0] + tz * o.u + nz * side * (bar + o.v), cilj = null;
-  if (o.vrsta) {   // the nearest thing of that kind within reach of the road (the solid ones: Race.trdni)
+  if (o.xz) { X = o.xz[0]; Z = o.xz[1]; const q = T.query(X, Z, -1, {}); o.u = (X - T.px[i0]) * tx + (Z - T.pz[i0]) * tz; side = q.d > 0 ? 1 : -1; bar = side > 0 ? T.br[i0] : T.bl[i0]; cilj = { x: X, z: Z, d: q.d, i: q.i, kind: 'mesto', r: 0, kos: 0 }; }
+  else if (o.vrsta) {   // the nearest thing of that kind within reach of the road (the solid ones: Race.trdni)
     const L = [], seen = new Set(), lim = o.doseg || 16;
     if (o.vrsta === 'trdno') { if (R.trdni) for (const l of R.trdni.values()) for (const q of l) if (!q.b && !seen.has(q)) { seen.add(q); L.push(q); } }
     else for (const b of R.props) if (!b.dead && b.kind.indexOf(o.vrsta) === 0) L.push(b);
