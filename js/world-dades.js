@@ -234,9 +234,9 @@
       API.ROCK_SMOOTH = false; cyl(g, 0, -0.02, 0, 0.032, 0.84, 5, [0.5, 0.42, 0.32], null, 0.026);
       for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + R() * 0.4; frond(0, 0.86, 0, a, 0.4 + R() * 0.1, 0.06, 0.24, 0.045, k % 2 ? [0.3, 0.4, 0.18] : [0.36, 0.44, 0.2], [0.5, 0.5, 0.3]); }
     } else if (kind === 3) {
-      const M = 6, D = [0.42, 0.4, 0.36], C = [0.62, 0.6, 0.56], at = (k) => { const t = k / M * TAU, r = 0.33 + 0.07 * Math.sin(k * 2.3); return [Math.cos(t) * r, -0.15, Math.sin(t) * r]; }, n = (p) => nrm(p[0] * 2.4, 0.7, p[2] * 2.4);
+      const M = 6, D = [0.5, 0.48, 0.43], C = [0.74, 0.72, 0.67], at = (k) => { const t = k / M * TAU, r = 0.33 + 0.07 * Math.sin(k * 2.3); return [Math.cos(t) * r, -0.15, Math.sin(t) * r]; }, n = (p) => nrm(p[0] * 2.4, 0.7, p[2] * 2.4);
       for (let k = 0; k < M; k++) { const a = at(k), b = at((k + 1) % M); g.triON([0, 0.66, 0], a, b, [0, 1, 0], n(a), n(b), [0, 0, 0], C, D, D); }
-      stems(LOD.tier === 0 ? 16 : 28, 0.95, 0.5, 0.1, [0.7, 0.68, 0.62], [1.12, 1.1, 1.05]);
+      stems(LOD.tier === 0 ? 16 : 28, 0.95, 0.5, 0.1, [0.8, 0.78, 0.72], [1.2, 1.18, 1.12]);
     } else if (kind === 6) {
       stems(10, 0.8, 0.06, 0.07, [0.6, 0.57, 0.52], [1.12, 1.1, 1.05]);
     } else if (kind === 4) {
@@ -402,7 +402,7 @@
        the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = dGroundMat(1), wallG = [], vergeG = [];   // (gMat: the verges, the terrain's own ground with gravel next to the asphalt; wallG: each chunk's masonry, the walls' and the parapets')
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = dGroundMat(1), wallG = [], vergeG = [], outG = [], rockG = (i, gv) => { const k = Math.floor(i / 60); return LOD.tier ? outG[k] || (outG[k] = new GB(true)) : gv; };   // (gMat: the verges, the terrain's own ground with gravel next to the asphalt; wallG: each chunk's masonry, the walls' and the parapets')
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.5;
     const dr = [new Array(N).fill(null), new Array(N).fill(null)];   // the walls over a drop without a leg below (as bk's): the rock leans out from under the masonry down to where it meets the ground
@@ -441,26 +441,27 @@
       return [Math.min(o, S.oF + 0.4), up ? Yt : Yb]; };
     const masC = [0.72, 0.58, 0.45], hardC = [0.68, 0.5, 0.37], softC = [0.62, 0.43, 0.31], ledC = [0.72, 0.56, 0.42];
     const wFace = (g, gr, i, j, si) => {
-      const side = si ? 1 : -1, A = wCut(i, si), B = wCut(j, si), at = (S, o, Y) => Pt(S.q, side * o, Y - T.hy[S.q]), hue = (c, v, S) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t));
+      const side = si ? 1 : -1, A = wCut(i, si), B = wCut(j, si), at = (S, o, Y) => Pt(S.q, side * o, Y - T.hy[S.q]), hue = (c, v, S) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t)), gk = rockG(i, gr), uvs = (...a) => a.map(p => [p[0] / 10, -p[2] / 10]);
       { const fA = at(A, A.oM, A.yM - 0.15), fB = at(B, B.oM, B.yM - 0.15), vm = (S) => 0.94 + 0.12 * rpHash(S.q >> 1, 71 + si), cm = [1, 0.86].map(k => [hue(masC, vm(A) * k, A), hue(masC, vm(B) * k, B)]), mx = (k, t) => [0, 1, 2].map(e => lerp(cm[k][0][e], cm[k][1][e], t)); let p = at(A, A.oT, A.yT), f = fA, u = A.u, t0 = 0;   // the masonry: its top along the verge's edge at every sample, its foot straight between the stations
         for (let q = i + 1; q <= j; q++) { const S = q === j ? B : wCut(q, si), t = (q - i) / (j - i), p2 = at(S, S.oT, S.yT), f2 = [0, 1, 2].map(e => lerp(fA[e], fB[e], t)), vy = (a, b) => Math.max(0.503, 0.998 - (a[1] - b[1]) / WP), c = [mx(0, t0), mx(0, t), mx(1, t), mx(1, t0)];
           g.quadO(p, p2, f2, f, null, Pt(q, 0, -1), [[u / WP, 0.998], [S.u / WP, 0.998], [S.u / WP, vy(p2, f2)], [u / WP, vy(p, f)]], c); p = p2; f = f2; u = S.u; t0 = t; } }
       if (A.yM - A.yF > 0.1 || B.yM - B.yF > 0.1) { let la = A.oM - 0.25, lb = B.oM - 0.25, top = true;
         for (let k = beds.length - 1; k >= 0; k--) { const b = beds[k], a1 = wEdge(A, b, 1), b1 = wEdge(B, b, 1), a0 = wEdge(A, b, 0), b0 = wEdge(B, b, 0); if (a1[1] - a0[1] < 0.02 && b1[1] - b0[1] < 0.02) continue;
-          const ua = A.u / WP + b.u, ub = B.u / WP + b.u, V = (S, Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP, vA = b.q * (0.93 + 0.14 * rpHash(A.q >> 1, k + 700)), vB = b.q * (0.93 + 0.14 * rpHash(B.q >> 1, k + 700)), C = b.hard ? hardC : softC, dA = 1 - 0.28 * clamp((la - a1[0]) / 0.3, 0, 1), dB = 1 - 0.28 * clamp((lb - b1[0]) / 0.3, 0, 1);   // (a shade under an overhanging ledge)
-          if (a1[0] > la + 0.02 || b1[0] > lb + 0.02) { const vt = Math.min(0.4, b.v + b.h / WP), w = (x) => vt + Math.min(0.09, Math.max(0, x) / WP), cA = hue(top ? C : ledC, vA * (top ? 0.9 : 1), A), cB = hue(top ? C : ledC, vB * (top ? 0.9 : 1), B);   // the ledge on it (the one that the masonry stands on is in its shade)
-            g.quadUp(at(A, la, a1[1]), at(B, lb, b1[1]), at(B, Math.max(lb, b1[0]), b1[1]), at(A, Math.max(la, a1[0]), a1[1]), [cA, cB, cB, cA], [[ua, w(a1[0] - la)], [ub, w(b1[0] - lb)], [ub, vt], [ua, vt]]); }
-          g.quadO(at(A, a1[0], a1[1]), at(B, b1[0], b1[1]), at(B, b0[0], b0[1]), at(A, a0[0], a0[1]), null, Pt(i, 0, (a1[1] + a0[1]) / 2 - T.hy[i]), [[ua, V(A, a1[1])], [ub, V(B, b1[1])], [ub, V(B, b0[1])], [ua, V(A, a0[1])]], [hue(C, vA * dA, A), hue(C, vB * dB, B), hue(C, vB * 0.86, B), hue(C, vA * 0.86, A)]);
+          const vA = b.q * (0.93 + 0.14 * rpHash(A.q >> 1, k + 700)), vB = b.q * (0.93 + 0.14 * rpHash(B.q >> 1, k + 700)), C = b.hard ? hardC : softC, dA = 1 - 0.28 * clamp((la - a1[0]) / 0.3, 0, 1), dB = 1 - 0.28 * clamp((lb - b1[0]) / 0.3, 0, 1);   // (a shade under an overhanging ledge)
+          const a2 = at(A, a1[0], a1[1]), b2 = at(B, b1[0], b1[1]), a3 = at(A, a0[0], a0[1]), b3 = at(B, b0[0], b0[1]);
+          if (a1[0] > la + 0.02 || b1[0] > lb + 0.02) { const cA = hue(top ? C : ledC, vA * (top ? 0.9 : 1), A), cB = hue(top ? C : ledC, vB * (top ? 0.9 : 1), B), a4 = at(A, la, a1[1]), b4 = at(B, lb, b1[1]), b5 = at(B, Math.max(lb, b1[0]), b1[1]), a5 = at(A, Math.max(la, a1[0]), a1[1]);   // the ledge on it (the one that the masonry stands on is in its shade)
+            gk.quadUp(a4, b4, b5, a5, [cA, cB, cB, cA], uvs(a4, b4, b5, a5)); }
+          gk.quadO(a2, b2, b3, a3, null, Pt(i, 0, (a1[1] + a0[1]) / 2 - T.hy[i]), uvs(a2, b2, b3, a3), [hue(C, vA * dA, A), hue(C, vB * dB, B), hue(C, vB * 0.86, B), hue(C, vA * 0.86, A)]);
           la = a0[0]; lb = b0[0]; top = false; } }
       const ba = bk[si][i], bb = bk[si][j];   // the rubble at its foot on the shelf
       if (ba && bb && !(ba.ext > 0.6) && !(bb.ext > 0.6)) { const r = (S, b) => { const h = (0.35 + 0.8 * rpHash(S.q >> 1, 811 + si)) * (1 - (b.ext || 0)), w = Math.min(0.5 + 0.8 * rpHash(S.q >> 1, 821 + si), b.oL - S.oF - 0.1); return [at(S, S.oF - 0.35, b.hl - 0.32 + h), at(S, S.oF + w, b.hl - 0.34), [0, 1, 2].map(e => (S.gc[e] + softC[e]) * 0.47)]; }, a = r(A, ba), b = r(B, bb);
         gr.quadUp(a[0], b[0], b[1], a[1], [a[2], b[2], B.gc, A.gc], [a[0], b[0], b[1], a[1]].map(p => [p[0] / 10, -p[2] / 10])); }
     };
-    const wSide = (g, q, si, d) => {   // a wall's end (d: on which side of sample q it stops): what shows of the face's side, 1.8 m back into the hill
+    const wSide = (g, gr, q, si, d) => {   // a wall's end (d: on which side of sample q it stops): what shows of the face's side, 1.8 m back into the hill
       const side = si ? 1 : -1, S = wCut(q, si), at = (o, Y) => Pt(q, side * o, Y - T.hy[q]), hue = (c, v) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t)), D = 1.8;
-      const strip = (o1, y1, o0, y0, vt, vb, c) => { if (y1 - y0 < 0.02) return; const u = S.u / WP; g.quadO(at(o1 - D, y1), at(o1, y1), at(o0, y0), at(o0 - D, y0), c, Pt(q - d, side * (o1 - D / 2), (y1 + y0) / 2 - T.hy[q]), [[u + D / WP, vt], [u, vt], [u, vb], [u + D / WP, vb]]); };
-      strip(S.oT, S.yT, S.oM, S.yM, 0.998, Math.max(0.503, 0.998 - (S.yT - S.yM) / WP), hue(masC, 0.8));
-      for (const b of beds) { const t = wEdge(S, b, 1), f = wEdge(S, b, 0), v = (Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP; strip(t[0], t[1], f[0], f[1], v(t[1]), v(f[1]), hue(b.hard ? hardC : softC, b.q * 0.8)); } };
+      const strip = (o1, y1, o0, y0, c, vt, vb) => { if (y1 - y0 < 0.02) return; const u = S.u / WP, p = [at(o1 - D, y1), at(o1, y1), at(o0, y0), at(o0 - D, y0)]; (vt ? g : gr).quadO(...p, c, Pt(q - d, side * (o1 - D / 2), (y1 + y0) / 2 - T.hy[q]), vt ? [[u + D / WP, vt], [u, vt], [u, vb], [u + D / WP, vb]] : p.map(e => [e[0] / 10, -e[2] / 10])); };
+      strip(S.oT, S.yT, S.oM, S.yM, hue(masC, 0.8), 0.998, Math.max(0.503, 0.998 - (S.yT - S.yM) / WP));
+      for (const b of beds) { const t = wEdge(S, b, 1), f = wEdge(S, b, 0); strip(t[0], t[1], f[0], f[1], hue(b.hard ? hardC : softC, b.q * 0.8)); } };
     let nWall = 0;
     {
       const offs = [-w, -w + 0.55, -w * 0.45, 0, w * 0.45, w - 0.55, w], tileL = 8;
@@ -491,7 +492,7 @@
             if (wNx[si][i]) wFace(gw, gv, i, wNx[si][i], si);
             if (bi && bj) { const D = Pt(i, side * (bi.p[1][0] - 0.8), bi.hl - T.hy[i] - 0.32), C = Pt(j, side * (bj.p[1][0] - 0.8), bj.hl - T.hy[j] - 0.32), E = Pt(i, side * bi.o1, bi.hl - T.hy[i] - 0.32), F = Pt(j, side * bj.o1, bj.hl - T.hy[j] - 0.32), ca = wCut(i, si).gc, cb = wCut(j, si).gc;   // the shelf from the foot out to the lower leg's barrier
               gv.quadUp(D, C, F, E, [ca, cb, cb, ca], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
-            if (!wi !== !wj) wSide(gw, wi ? i : j, si, wi ? 1 : -1);   // (a wall's end: its side closed back into the hill)
+            if (!wi !== !wj) wSide(gw, rockG(i, gv), wi ? i : j, si, wi ? 1 : -1);   // (a wall's end: its side closed back into the hill)
           }
         }
         addM(gr, aMat); addM(gl, lMat); wallG.push(gw); vergeG.push([gv, vS]);
@@ -726,7 +727,7 @@
         const rad = Math.min(2.4, dd - 0.35);
         for (let k = 0; k < n; k++) { const a = RG() * TAU, q = rad * Math.sqrt(RG()), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, e = RG(), h = RG(), o = (r2 + 0.5 * RG()) % 1, v = 0.88 + 0.24 * RG();   // (a clump is mostly of one kind)
           if (q > 0.6 && onFace(px, pz)) continue;
-          if (k < (r3 < 0.25 ? 3 : r3 < 0.6 ? 1 : 0)) { tk[3].add(px, caGround(px, pz) - 0.05, pz, a * 7, 0.7 + e * 0.8, 0.45 + e * 0.35 + h * 0.3, hueS(o, v)); nShrubs++; continue; }
+          if (k < (r3 < 0.35 ? 3 : r3 < 0.75 ? 1 : 0)) { tk[3].add(px, caGround(px, pz) - 0.05, pz, a * 7, 0.8 + e * 0.9, 0.5 + e * 0.35 + h * 0.3, hueS(o, v)); nShrubs++; continue; }
           tk[6].add(px, caGround(px, pz) - 0.03, pz, a * 7, 0.4 + 0.45 * e, 0.28 + 0.3 * h, hueS(o * 0.8, v * 1.05)); }
       }
     }
@@ -752,10 +753,10 @@
       // the ledges: nb beds one above the other. Each bed's edge follows the slope's contour at its own level, stands out of it by its own uneven step (split
       // here and there by a joint: two stations next to each other with steps of their own) and runs out into the slope at both ends; the front drops to the
       // ground or to the bed below, the top goes back into the slope. The terrain's own material: the fronts show its strata, the tops its rubble
-      const RO = rng(4791), outG = [], bedC = [[0.66, 0.44, 0.32], [0.7, 0.5, 0.37], [0.6, 0.4, 0.3], [0.76, 0.57, 0.43]];
-      const ledge = (x, z, L, nb, hb) => {
+      const RO = rng(4791), bedC = [[0.66, 0.44, 0.32], [0.7, 0.5, 0.37], [0.6, 0.4, 0.3], [0.76, 0.57, 0.43]];
+      const ledge = (x, z, i, L, nb, hb) => {
         const e = 1.5, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), sl = Math.hypot(gx, gz); if (sl < 0.5) return;
-        const dx = -gx / sl, dz = -gz / sl, k = Math.floor(vrNear(x, z).i / 60), g = LOD.tier ? outG[k] || (outG[k] = new GB(true)) : vergeG[k][0], yc = caGround(x, z), dip = (RO() - 0.5) * 0.2, c0 = bedC[Math.floor(RO() * 4)];
+        const dx = -gx / sl, dz = -gz / sl, g = rockG(i, vergeG[Math.min(vergeG.length - 1, Math.floor(i / 60))][0]), yc = caGround(x, z), dip = (RO() - 0.5) * 0.2, c0 = bedC[Math.floor(RO() * 4)];
         const X = (u, o) => x - dz * u + dx * o, Z = (u, o) => z + dx * u + dz * o, G = (u, o) => caGround(X(u, o), Z(u, o)), uv = (p) => [p[0] / 10, -p[2] / 10];
         const n = Math.max(4, Math.round(L / (0.6 + hb))), us = [];
         for (let j = 0; j <= n; j++) { const inn = j > 0 && j < n, u = (j / n - 0.5 + (inn ? (RO() - 0.5) * 0.6 / n : 0)) * L; us.push(u); if (inn && RO() < 0.22) us.push(u + 0.12); }
@@ -780,10 +781,10 @@
       };
       for (let s = 12; s < T.len - 12; s += 9) for (const side of [-1, 1]) {
         if (RO() < 0.25) continue;
-        const far = RO() < 0.4, [x, z] = onSide(s, side, far ? 34 + RO() * 80 : 4.5 + Math.pow(RO(), 1.3) * 30), big = far && RO() < 0.6;
+        const far = RO() < 0.4, [x, z, i] = onSide(s, side, far ? 34 + RO() * 80 : 4.5 + Math.pow(RO(), 1.3) * 30), big = far && RO() < 0.6;
         if (excluded(x, z) || onFace(x, z) || vrNear(x, z).dd < 3.5 || rivNear(x, z).d < 9 || vrDist(x, z) > LOD.cap(110)) continue;
         const sl = caSlope(x, z); if (sl < 0.42 || sl > 0.88) continue;
-        if (big) ledge(x, z, 13 + RO() * 13, 2 + Math.floor(RO() * 3), 1 + RO() * 0.9); else ledge(x, z, 5 + RO() * 8, 1 + Math.floor(RO() * 3), 0.5 + RO() * 0.7);
+        if (big) ledge(x, z, i, 13 + RO() * 13, 2 + Math.floor(RO() * 3), 1 + RO() * 0.9); else ledge(x, z, i, 5 + RO() * 8, 1 + Math.floor(RO() * 3), 0.5 + RO() * 0.7);
       }
       for (const g of outG) { const m = g && addM(g, tMat, true); if (m) { m.userData.noAO = true; m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(g.P.length / 3).fill(1), 1)); } }
     }
