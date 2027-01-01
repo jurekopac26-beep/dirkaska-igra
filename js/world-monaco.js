@@ -541,6 +541,7 @@
     for (const p of polys) { if (p === polys[735]) for (let i = 0; i < 7; i++) RB1();   // stavba 734 je zdaj nižja in porabi 7 naključnih števil manj: pročelja vseh naslednjih stavb ostanejo enaka
       const R = p.nov ? RN : R1, RB = p.nov ? RN : RB1, n = p.pts.length, dd = dg(p.cx, p.cz); if (dd > 640 || n < 3 || p.cx < d.x0 + 30 || p.cz < d.z0 + 30 || p.cx > d.x0 + (d.nx - 1) * d.cell - 30 || p.cz > d.z0 + (d.nz - 1) * d.cell - 30) continue;   // zunaj višinskega modela ni tal
       const k = p.kind & 7, inT = !!(p.kind & 8), near = dd < 120 && inB(p.cx, p.cz, 0);
+      if (p === polys[886]) { for (let i = 0; i < 33; i++) RB1(); for (let i = 0; i < 3; i++) R1(); p.h = 15; continue; }   // nariše se posebej (spodaj); zaporedji naključnih števil ostaneta
       if (k === 4) { dive.push(p); continue; }   // skakalni stolp ob bazenu (man_made=tower, tower:type=diving): riše se pri bazenih
       let g0 = 1e9, g1 = -1e9; for (const [x, z] of p.pts) { const y = gy(x, z); g0 = Math.min(g0, y); g1 = Math.max(g1, y); }
       let bot = g0 - (near ? 0.8 : 4), top = Math.max(gy(p.cx, p.cz), (g0 + g1) / 2, g1 - 1) + p.h;
@@ -622,6 +623,49 @@
           if (inT) strehaT(p, top);
           if (k === 3 && !inT) for (const f of fs) gr.triO([p.pts[f[0]][0], top - 0.45, p.pts[f[0]][1]], [p.pts[f[1]][0], top - 0.45, p.pts[f[1]][1]], [p.pts[f[2]][0], top - 0.45, p.pts[f[2]][1]], [0.52, 0.52, 0.52], [p.cx, top + 6, p.cz]); }
     }
+
+    /* ---- velika javna stavba ob trgu (OSM 161769674, desno od 740 do 850 m): podatki poznajo samo »2 etaži« (7,4 m), izmerjena točka n670636185 pa vrh jugozahodnega stolpa na 79,5 m.
+       Zato dve visoki etaži, venec z balustrado, zelene bakrene strehe s svetlobniki in stolpa ob morski strani. Obris je iz OSM; višine etaž, razpored oken, oblika streh in drugi stolp so ocena. ---- */
+    { const p = polys[886], P = p.pts, niz = !!API.LOD && API.LOD.tier === 0, RR = 56.3, KR = 49.1, st = [0.76, 0.732, 0.672], sv = [0.92, 0.895, 0.835], cu = [0.5, 0.68, 0.59], st2 = [0.6, 0.72, 0.78], ux = 0.766, uz = -0.6428, an = Math.atan2(uz, ux), BL = Array(4).fill([0.06, 0.92]), C0 = 160;
+      const W = (u, v, y) => [624 + u * ux - v * uz, y, -45.1 + u * uz + v * ux], X = (u, v) => { const q = W(u, v, 0); return [q[0], q[2]]; };   // osi stavbe: u proti severovzhodu, v proti morju
+      const venec = (a, r, d, y0, y1, und) => ledge(DE.get(r.mx, r.mz), a, r.ex, r.ez, r.ox, r.oz, -d, r.L + d, d, y0, y1, sv, und);
+      const stena = (a, b, bot, et, top, lep, sm) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, s = sm || (inPoly(P, mx + ez * 0.4, mz - ex * 0.4) ? -1 : 1), ox = ez * s, oz = -ex * s, g = fsN[1].get(mx, mz), ins = [mx - ox * 4, (bot + top) / 2, mz - oz * 4];
+        const T = (q, o, y) => [a[0] + ex * q + ox * o, y, a[1] + ez * q + oz * o], q = (s0, s1, y0, y1, c, uv, o = 0, k0 = 1, k1 = 1) => { const A = mul(c, k0), B = mul(c, k1); g.quadO(T(s0, o, y0), T(s1, o, y0), T(s1, o, y1), T(s0, o, y1), c, ins, uv || BL, [A, A, B, B]); };
+        const stolpic = (x, h, o, y0, y1, c) => { q(x - h, x + h, y0, y1, c, null, o); for (const d of [-h, h]) g.quadO(T(x + d, 0, y0), T(x + d, o, y0), T(x + d, o, y1), T(x + d, 0, y1), mul(c, 0.94), T(x, o / 2, (y0 + y1) / 2), BL); };
+        const m = L < 2.6 ? 0 : Math.max(1, Math.round(L / 4.3)), w = L / Math.max(1, m), hw = Math.min(1.3, w * 0.31); let y = bot;
+        et.forEach(([y0, y1], f) => { if (f) q(0, L, y, y0, st); else { q(0, L, y, y0, st, null, 0, 0.72, 0.9); if (lep) { q(0, L, y, y0 - 1, mul(st, 0.95), null, 0.14, 0.72, 1); venec(a, { mx, mz, ex, ez, ox, oz, L }, 0.14, y0 - 1.02, y0 - 1, false); } } if (!m) q(0, L, y0, y1, st);
+          for (let k = 0; k <= m && m; k++) { const x = (k + 0.5) * w, s0 = k ? x - w + hw : 0, s1 = k < m ? x - hw : L, c = C0 + (k * 5 + f * 11 + Math.round(L)) % 30;
+            if (lep && !f && !niz) { q(s0, s1, y0, y1, mul(st, 0.66)); for (let j = 0; j < 7; j++) q(s0, s1, lerp(y0, y1, j / 7) + 0.05, lerp(y0, y1, (j + 1) / 7) - 0.05, mul(st, 1.04), null, 0.04); } else q(s0, s1, y0, y1, st);   // pritličje v kamnitih vrstah
+            if (lep && f) { const x = k ? k < m ? k * w : L - 0.5 : 0.5; stolpic(x, 0.4, 0.2, y0 - 0.75, top - 0.3, sv); stolpic(x, 0.5, 0.3, y1 - 0.1, y1 + 0.45, sv); stolpic(x, 0.5, 0.28, y0 - 0.9, y0 - 0.4, sv); }
+            if (k < m) q(x - hw, x + hw, y0, y1, st, [[c + 0.227, f], [c + 0.773, f], [c + 0.773, f + 0.934], [c + 0.227, f + 0.934]]); }
+          y = y1; });
+        q(0, L, y, top, st); return { T, q, stolpic, L, ex, ez, ox, oz, mx, mz, m, w }; };
+      const ravna = (q, y) => { const sh = q.map((v) => new THREE.Vector2(v[0], v[1])); for (const f of THREE.ShapeUtils.triangulateShape(sh, [])) rfC.get(p.cx, p.cz).triUp(...f.map((i) => [q[i][0], y, q[i][1]]), [[0.8, 0.79, 0.75], [0.8, 0.79, 0.75], [0.8, 0.79, 0.75]], f.map((i) => [q[i][0] / 8, q[i][1] / 8])); };
+      // glavni del
+      for (let e = 22; e < 41; e++) { const a = P[e], b = P[e + 1], lep = e >= 25 && e < 35, r = stena(a, b, Math.min(gy(...a), gy(...b)) - 1, [[43.2, 47.5], [49.5, 54.7]], RR, lep), D1 = [a, r.ex, r.ez, r.ox, r.oz];
+        venec(a, r, 0.26, 48.1, 48.55, false); venec(a, r, 0.28, 55.2, 55.65, false); venec(a, r, 0.62, 55.65, RR, true);
+        if (!lep || niz) { rail(DL.get(r.mx, r.mz), ...D1, 0, r.L, 0.3, RR, 1.05, sv, DV.sol); continue; }
+        venec(a, r, 0.34, RR, RR + 0.18, false); ledge(DE.get(r.mx, r.mz), ...D1, -0.2, r.L + 0.2, 0.42, RR + 0.82, RR + 1.05, sv, true);   // balustrada
+        for (let s = 0.3; s < r.L; s += 0.58) r.q(s - 0.14, s + 0.14, RR + 0.18, RR + 0.82, sv, null, 0.3);
+        for (let k = 0; k <= r.m; k++) { const s = r.m ? clamp(k * r.w, 0.35, r.L - 0.35) : r.L / 2, c = r.T(s, 0.2, 0); box(scen.get(c[0], c[2]), c[0], RR, c[2], 0.7, 1.22, 0.62, Math.atan2(r.ez, r.ex), sv, null, true); if (k % 2) cyl(scen.get(c[0], c[2]), c[0], RR + 1.22, c[2], 0.16, 0.85, 6, sv, mul(sv, 0.8), 0.36); } }
+      stena(P[41], P[22], KR, [[50, 54.2]], RR, false, 1); ravna(P.slice(22, 42), RR);
+      // nižje krilo do previsa nad lasnico
+      for (let e = 41; e < 66; e++) { const i = e % 44, j = (e + 1) % 44, a = P[i], b = P[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]), bo = Math.min(gy(...a), gy(...b)) - 1, n = Math.ceil((KR - 1.2 - bo) / 4.1), r = stena(a, b, KR - 1.2, [], KR, false);
+        const m = Math.max(1, Math.round(L / 4.3)); r.q(0, L, KR - 1.2 - n * 4.1, KR - 1.2, st, L < 2.6 ? BL : [[C0, 0], [C0 + m, 0], [C0 + m, n], [C0, n]]);
+        venec(a, r, 0.45, KR - 0.5, KR, true); rail(DL.get(r.mx, r.mz), a, r.ex, r.ez, r.ox, r.oz, 0, r.L, 0.25, KR, 0.95, sv, DV.sol); }
+      ravna([...P.slice(41), ...P.slice(0, 23)], KR);
+      // bakrene strehe: spodaj strm pas, zgoraj položen; nekatere s steklenim vrhom
+      const streha = (u0, u1, v0, v1, y0, y1, y2, n, k, ste) => { const c = W((u0 + u1) / 2, (v0 + v1) / 2, y0 - 6), g = roofC.get(c[0], c[2]), o = (d, y) => [W(u0 + d, v0 + d, y), W(u1 - d, v0 + d, y), W(u1 - d, v1 - d, y), W(u0 + d, v1 - d, y)], n2 = n + (Math.min(u1 - u0, v1 - v0) / 2 - n) * k, R3 = [o(0, y0), o(n, y1), o(n2, y2)];
+        for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, A = R3[r], B2 = R3[r + 1], l = (i % 2 ? v1 - v0 : u1 - u0) / 1.6, d0 = (r ? n : 0) / 1.6, d1 = (r ? n2 : n) / 1.6, h = (r ? n2 - n : y1 - y0) / 1.6, cc = ste && r ? st2 : mul(cu, r ? 1.06 : 0.94); g.quadO(A[i], A[j], B2[j], B2[i], cc, c, [[d0, 0], [l - d0, 0], [l - d1, h], [d1, h]]); }
+        if (k < 1) g.quadO(...R3[2], ste ? st2 : mul(cu, 1.1), c, [[0, 0], [(u1 - u0 - 2 * n2) / 1.6, 0], [(u1 - u0 - 2 * n2) / 1.6, (v1 - v0 - 2 * n2) / 1.6], [0, (v1 - v0 - 2 * n2) / 1.6]]); };
+      streha(1.5, 30.8, -27, -9.8, RR, 60.6, 62.4, 1.9, 0.75); streha(5.5, 25, -56, -31, RR, 59.4, 61.6, 1.4, 1, true); streha(-10, 1.2, -50, -8, RR, 58.6, 59.8, 1.3, 0.7); streha(-13.6, -10.4, -34, -30.5, RR, 57.4, 57.8, 0.6, 0.6); streha(27, 36, -52, -30, RR, 58.6, 59.8, 1.2, 0.7); streha(46, 134, -46, -19, KR, 50.6, 52, 1.6, 0.55);
+      for (const [u, v, y] of [[-4.4, -44, 59.8], [-4.4, -37, 59.8], [-4.4, -30, 59.8], [-4.4, -23, 59.8], [-4.4, -16, 59.8], [31.5, -46, 59.8], [31.5, -41, 59.8], [31.5, -36, 59.8], ...[56, 68, 80, 92, 104, 116].map((u) => [u, -32.5, 52])]) { const c = W(u, v, y); kb(DE.get(c[0], c[2]), ...c, an, 2.6, 0.5, 3.4, 4, 5, WH); }
+      // stolpa ob morski strani: jaška, odprta etaža, kupola in svetilnica
+      for (const u of [4.8, 27.5]) { const v = -4.8, c = W(u, v, 0), kv = (h, y0, y1, et, d) => { const q = [X(u - h, v - h), X(u + h, v - h), X(u + h, v + h), X(u - h, v + h)]; for (let i = 0; i < 4; i++) { const r = stena(q[i], q[(i + 1) % 4], y0, et, y1, !niz, 1); venec(q[i], r, d, y1 - 0.6, y1, true); } rfC.get(c[0], c[2]).triUp([q[0][0], y1, q[0][1]], [q[1][0], y1, q[1][1]], [q[2][0], y1, q[2][1]], [sv, sv, sv], [[0, 0], [1, 0], [1, 1]]); rfC.get(c[0], c[2]).triUp([q[0][0], y1, q[0][1]], [q[2][0], y1, q[2][1]], [q[3][0], y1, q[3][1]], [sv, sv, sv], [[0, 0], [1, 1], [0, 1]]); };
+        kv(4.3, RR, 65, [[57.4, 57.4], [58.4, 63.2]], 0.5); kv(3.7, 65, 71.2, [[65.6, 65.6], [66, 69.8]], 0.55);
+        const g = roofC.get(c[0], c[2]), rg = [[3.9, 71.2], [3.9, 72.3], [3.3, 74], [2.1, 75.4], [0.95, 76.1]], t = (r, i) => { const a = (i + 0.5) * TAU / 8 + an; return [c[0] + Math.cos(a) * r[0], r[1], c[2] + Math.sin(a) * r[0]]; };
+        for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) g.quadO(t(rg[r], i), t(rg[r], i + 1), t(rg[r + 1], i + 1), t(rg[r + 1], i), cu, [c[0], 70, c[2]], [[i, r], [i + 1, r], [i + 1, r + 1], [i, r + 1]], [mul(cu, 0.9 + r * 0.04), mul(cu, 0.9 + r * 0.04), mul(cu, 0.94 + r * 0.04), mul(cu, 0.94 + r * 0.04)]);
+        const s = scen.get(c[0], c[2]); cyl(s, c[0], 76, c[2], 0.85, 1.7, 8, sv, cu); cyl(s, c[0], 77.7, c[2], 1.0, 1.8, 8, cu, null, 0.04); } }
 
     /* ---- ulice in stopnice: trakovi po tleh (ne mečejo sence). Ulice: asfalt z robnima črtama, pri širših (od 6 m) še prekinjena sredinska;
        stopnice: kamen s črtami stopnic. Čez strmo brežino (višinski model s celico 30 m ne pozna opornih zidov) se ulica ne riše. Robniki ulic: spodaj. ---- */
