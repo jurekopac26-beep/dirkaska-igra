@@ -1,16 +1,16 @@
 // The people by the road get out of a car's way (js/world-beg.js): on every track a car is driven into every group of them, at 12, 35, 60 and 95 m/s
-// and standing still right by them, at 60 and at 25 frames a second, and never touches one: in every picture each one drawn is clear of the car's
+// (35 and 95 at the height the game gives a car there, 60 falling on them from above) and standing still right by them, at 60 and at 25 frames a second, and never touches one: in every picture each one drawn is clear of the car's
 // outline, on the track's whole world (the crowds, the scenes' people, a world's own figures). When the car has gone they are all back in their
 // places, standing as they stood; with the car far away nobody moves. On the first track with people the same in a real recording: the player's car
 // is driven off the road through groups of them in the race, then the replay plays it, jumps about in it, stands still and plays at double speed.
 //   node tests/browser/gledalci-beg.test.mjs        about 12 groups a track, spread over it; PROGE=seoul,spa: only these tracks; DEL=1/4: a quarter
-//                                                  of them; VSE=1: every group
+//                                                  of them; VSE=1: every group; KOS=1/3: a third of a track's groups
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame, checker, izbrane } from './lib.mjs';
 
 const ALL = fs.readdirSync(path.join(REPO, 'js', 'tracks')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
-const [dk, dn] = (process.env.DEL || '1/1').split('/').map(Number), MOST = process.env.VSE ? 1e9 : 12;
+const [dk, dn] = (process.env.DEL || '1/1').split('/').map(Number), MOST = process.env.VSE ? 1e9 : 12, KOS = (process.env.KOS || '1/1').split('/').map(Number);
 const T = checker('people out of the car\'s way');
 const srv = await serve(), browser = await launch();
 const bad = [];   // (an error on the page: the track will not load, no waiting for it)
@@ -63,10 +63,10 @@ try {
   for (const id of ids) {
     const t0 = Date.now();
     await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 }); await wait(page);
-    const r = await page.evaluate((MOST) => {
+    const r = await page.evaluate(([MOST, KOS]) => {
       const g = window.__game; g.pause(); const W = Render.world, R = g.race, P = R.player, A = World.api, race = { cars: [P], track: R.track };
       let t = 100; const sign = (x, z, h, v) => { P.x = x; P.z = z; P.h = h; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; };
-      const out = { n: 0, groups: 0, runs: 0, touch: [], min: 9, ran: 0, gone: 0, left: [], far: 0, idle: 0, ms: 0, most: 0, frames: 0 };
+      const out = { n: 0, groups: 0, runs: 0, own: 0, touch: [], min: 9, ran: 0, gone: 0, left: [], far: 0, idle: 0, ms: 0, most: 0, frames: 0 };
       const upd = (dt) => { t += dt; World.update(W, t, P, null, null, race); };
       sign(1e5, 1e5, 0, 0); upd(0.1); const b = Beg.b; if (!b || !b.all.length) return out;
       const gH = b.gH;
@@ -75,23 +75,26 @@ try {
       sign(1e5, 1e5, 0, 0); upd(1); for (let i = 0; i < 40; i++) { upd(0.1); out.idle = Math.max(out.idle, b.act.size); }
       const cells = new Map(); for (const a of b.all) { const k = Math.round(a.x0 / 9) + ',' + Math.round(a.z0 / 9) + ',' + Math.round(a.y0 / 5); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(a); }
       out.n = b.all.length; out.groups = cells.size; const STEP = Math.max(1, Math.ceil(cells.size / MOST));
+      const TR = R.track; let qy = null; const roadY = (x, z) => { qy = TR.query(x, z, undefined, qy); return TR.hasElev ? TR.yAt(qy) : 0; };   // (the height the game gives a car there)
       const who = (a) => a.put ? 'figure' : 'scene';
       const see = (v, dt, L) => { out.frames++; for (const a of b.all) { if (a.hid || Math.abs(a.y - P.y) > 3 || Math.abs(a.x - P.x) > 6 || Math.abs(a.z - P.z) > 6) continue; const d = Beg.boxD(P, a.x, a.z); if (d < out.min) out.min = d; if (d < 0.25 && out.touch.length < 12) out.touch.push(`${who(a)} ${d.toFixed(2)} v${v} dt${dt.toFixed(3)} st${a.st} at ${a.x.toFixed(0)},${a.z.toFixed(0)}`); } };
-      let q = 0; for (const L of cells.values()) { if (q++ % STEP) continue;
+      let q = 0; for (const L of cells.values()) { if (q++ % STEP || Math.floor((q - 1) / STEP) % KOS[1] !== KOS[0] - 1) continue;
         for (const [v, dt] of [[12, 1 / 25], [35, 1 / 60], [60, 1 / 25], [95, 1 / 60]]) {
           const a = L[(q * 7 + v) % L.length], ax = a.x0, az = a.z0;
           // from the road, aslant (as a car that goes off): from the side where the clearance falls
           let h = 0, best = 1e9; for (let i = 0; i < 16; i++) { const e = i * Math.PI / 8 + v, c = A.clearance(ax - Math.cos(e) * 5, az - Math.sin(e) * 5); if (c < best) { best = c; h = e; } } h += v === 35 ? 0.8 : v === 60 ? -0.7 : 0;
           const D = v * 1.6 + 8, n = Math.ceil(D / v / dt); b.ran = b.gone = 0;
+          const own = (v === 35 || v === 95) && Math.abs(roadY(ax, az) - a.y0) < 2.5; if (own) out.own++;   // (at the car's own height, as in a race; else, on a stand or a bank, at theirs)
           P.y = a.y0; sign(1e5, 1e5, 0, 0); upd(0.7);   // (a jump in time: all in their places)
-          for (let i = 0; i <= n; i++) { const s = -D + i * v * dt + 4; sign(ax + Math.cos(h) * s, az + Math.sin(h) * s, h, v); const m0 = performance.now(); upd(dt); const ms = performance.now() - m0; out.ms += ms; out.most = Math.max(out.most, ms); see(v, dt, L); }
+          for (let i = 0; i <= n; i++) { const s = -D + i * v * dt + 4; sign(ax + Math.cos(h) * s, az + Math.sin(h) * s, h, v); if (own) P.y = roadY(P.x, P.z); else if (v === 60) P.y = a.y0 + Math.max(0, -s) * 0.35;   // (60: falling on them from above, 21 m/s down)
+            const m0 = performance.now(); upd(dt); const ms = performance.now() - m0; out.ms += ms; out.most = Math.max(out.most, ms); see(v, dt, L); }
           out.runs++; out.ran += b.ran; out.gone += b.gone;
           if (v === 12) {   // it stays there a moment, turns on the spot and goes: everyone back
             for (let i = 0; i < 20; i++) { sign(P.x, P.z, h + i * 0.15, 0); upd(1 / 25); see(0, 1 / 25, L); }
             sign(1e5, 1e5, 0, 0); for (let i = 0; i < 300 && b.act.size; i++) upd(0.05); if (b.act.size) out.left.push(b.act.size); for (const c of L) if (c.st || c.hid || Math.hypot(c.x - c.x0, c.z - c.z0) > 0.01) out.far++; } } }
       out.ms /= Math.max(1, out.frames); return out;
-    }, MOST);
-    const s = `${r.n} people, ${r.groups} groups, ${r.runs} runs; nearest ${r.min.toFixed(2)} m; ran ${r.ran}, gone ${r.gone}; ${r.ms.toFixed(2)} ms a frame, most ${r.most.toFixed(0)}; ${((Date.now() - t0) / 1000).toFixed(0)} s`;
+    }, [MOST, KOS]);
+    const s = `${r.n} people, ${r.groups} groups, ${r.runs} runs (${r.own} at the car's own height); nearest ${r.min.toFixed(2)} m; ran ${r.ran}, gone ${r.gone}; ${r.ms.toFixed(2)} ms a frame, most ${r.most.toFixed(0)}; ${((Date.now() - t0) / 1000).toFixed(0)} s`;
     T.check(`${id}: a car driven into every group touches nobody`, !r.touch.length, s + (r.touch.length ? ' | ' + r.touch.join('; ') : ''));
     T.check(`${id}: all back in their places after it, nobody moves with the car far away`, !r.left.length && !r.far && !r.idle, `away ${r.left.join(' ')} moved ${r.far}, with no car near ${r.idle}`);
     if (!posnetek && r.groups > 3) { posnetek = true; await replay(page, id); }
