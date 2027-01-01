@@ -15,7 +15,7 @@
 //    new tyres (P3: 3 + 4 a stop with new tyres, at most 12, by turns on the two piles); the light red before the start, green in the race,
 //    red under a red flag (7A: the race stopped, Race.fl.red); the blue flag only
 //    while a car is on its way out of the lane and another comes along the circuit to where they meet (within 4 s of it), its cloth gone
-//    otherwise; the light red while the safety car comes past the way out.
+//    otherwise.
 // 3. 87 the car's dirt: on the grass it builds up (four wheels, a second: more than 0.012), its colour halfway to the mud's (dirtW ~0.55),
 //    on gravel a light dust (0.15), through a puddle or in the rain mud (1); the grass and the gravel, soft, three times as fast as a
 //    puddle or a makadam road (soft in js/render.js, #2140: a car back from them is dirtier); not on the asphalt or the cobbles.

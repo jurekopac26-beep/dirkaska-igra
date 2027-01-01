@@ -40,9 +40,8 @@ const fake = (page, d, pos, pre) => page.evaluate(async ([d, pos, pre]) => {
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'low', shadows: 0, camera: 'chase', track: 'rbring', damage: 0, radio: 1, fuel: 0, laps: 2, weather: 'dry', tod: 'day', tower: 1 }, { width: 640, height: 360 }, { touch: true, seed: 5 });
   await startTrack(page, 'rbring');
-  await page.evaluate(() => { const F = window.__game.race.fl; if (F) F.scUsed = true; });   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
   // (four laps, not the track's two, and the call kept until the stop: a way in missed at the end of the first lap (over the lane's line
-  // and back out, where the pit autopilot lets go; a safety car or a penalty on the way: CI runs 1632, 1665, 1675) is taken at the end of
+  // and back out, where the pit autopilot lets go; a red flag or a penalty on the way: CI runs 1632, 1665, 1675) is taken at the end of
   // the second; in two laps it had no second try. The laps are read where they are needed, so set after the start, as weather.test.mjs)
   await page.evaluate(() => { window.__game.race.laps = 4; });
   await toRacing(page);

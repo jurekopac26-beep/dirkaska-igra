@@ -1,5 +1,5 @@
 // The full edition bought in the middle of the free career (#2406): the stars, the money, the cars with their parts and the cup under way stay;
-// a paid cup begun in the full edition waits in the free one and does not start there; the free preview's own career is taken over
+// a cup begun in the full edition waits in the free one (seven events, no cup) and does not start there; the free preview's own career is taken over
 // Run: node tests/browser/kariera-nakup.test.mjs
 // @run 200 s
 // @run with ^js\/(game|menu|menu-data|kariera|shramba)\.js$
@@ -22,10 +22,10 @@ try {
 
   await go('free', { 'tdgp-career': kar, 'tdgp-champ': champ('o-start', ['chapman', 'mapileng']) });
   const a = await see();
-  T.check('free: the stars, the money, two cars, a cup half way', a.money === 7777 && a.cars.length === 2 && a.spa.zv > 0 && a.start.tip === 'nadaljuj' && a.start.done === 2, JSON.stringify(a));
-  T.check('free: the paid cups locked for the full edition', a.europe.polna && a.america.polna && a.europe.tip === 'zaklenjen');
-  await go('full'); const b = await see(), del = (o) => JSON.stringify([o.money, o.cars, o.upg, o.races, o.pokali, o.sola, o.champ, o.spa, o.start]);
-  T.check('bought: all of it as it was, the cup goes on', del(a) === del(b), del(a) + ' ' + del(b));
+  T.check('free: the stars, the money, two cars stay; the cup half way is kept and waits', a.money === 7777 && a.cars.length === 2 && a.spa.zv > 0 && a.start.polna && a.start.tip === 'zaklenjen' && a.champ.join() === 'o-start,2', JSON.stringify(a));
+  T.check('free: the cups locked for the full edition', a.europe.polna && a.america.polna && a.europe.tip === 'zaklenjen');
+  await go('full'); const b = await see(), del = (o) => JSON.stringify([o.money, o.cars, o.upg, o.races, o.pokali, o.sola, o.champ, o.spa.zv]);
+  T.check('bought: all of it as it was, the cup goes on', del(a) === del(b) && b.start.tip === 'nadaljuj' && b.start.done === 2, del(a) + ' ' + del(b));
   T.check('bought: the career\'s next cup is not locked for the edition', !b.europe.polna && !b.america.polna && b.europe.stanje === 'odprt', JSON.stringify([b.europe, b.america]));
 
   // a cup of the full edition half way, its next track paid: the free one keeps it and does not race it
@@ -45,7 +45,8 @@ try {
   await go('free', { 'tdgp-career': null, 'tdgp-champ': null, 'tdgp-career-free': Object.assign({}, kar, { money: 4321 }), 'tdgp-champ-free': champ('o-start', ['chapman']) });
   const e = await see();
   T.check('the free preview\'s own career is taken over with its cup', e.money === 4321 && e.cars.length === 2 && e.spa.zv > 0 && await page.evaluate(() => localStorage.getItem('tdgp-career-free') === null && localStorage.getItem('tdgp-champ-free') === null), JSON.stringify(e));
-  T.check('its cup begins with the same track and goes on', e.start.done === 1, JSON.stringify([e.champ, e.start]));
+  await go('full'); const f = await see();
+  T.check('its cup begins with the same track and goes on once bought', e.champ.join() === 'o-start,1' && f.start.tip === 'nadaljuj' && f.start.done === 1, JSON.stringify([e.champ, e.start]));
   T.check('no errors on the page', !errors.length, errors.join(' | '));
 } catch (e) { T.check('the test ran to its end', false, e && e.stack); }
 await browser.close(); await srv.close(); T.done();

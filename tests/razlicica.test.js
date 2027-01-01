@@ -35,20 +35,21 @@ const full = K.pot(C.TRACKS, C.CATS), free1 = K.pot(C.TRACKS, C.CATS, null, { za
 const prosta = (x) => x.tracks.every(id => F.includes(((C.TRACKS.find(d => d.id === id) || {}).variantOf) || id));   // (Pikes Peak's gravel goes with it)
 const vse = (P, d) => P.vse.concat(P.krog.vse, P.cesta.vse, d.dirke), brez = (o) => J(o, (k, v) => k === 'polna' ? undefined : v);
 check('the same path in both: events, tracks, order, prizes', brez(free1) === J(full) && brez(d1) === J(dF));
-check('free: locked for the full edition are exactly the events with a paid track', vse(free1, d1).every(x => !!x.polna === !prosta(x)) && !vse(full, dF).some(x => x.polna));
+const B = K.BREZPLACNO, po = (P) => (id) => vse(P, { dirke: [] }).find(x => x.id === id);
+check('free: seven events, every other one (the depot\'s all) waits for the full edition; in the full one none', B.length === 7 && vse(free1, d1).every(x => !!x.polna === !B.includes(x.id)) && !vse(full, dF).some(x => x.polna));
+check('the seven: the first three of CIRCUIT and of OPEN ROADS in their order, RALLY\'s first; all on free tracks', J(B) === J(free1.krog.red.slice(0, 3).concat(free1.cesta.red.slice(0, 3), 'e1-kronometer-tapini')) && B.map(po(free1)).every(x => x && prosta(x)) && po(free1)(B[6]).stopnja === 1, B.join());
 check('the career\'s own free tracks are the menu\'s, the same first one', J([...K.ZACETNE].sort()) === J([...F].sort()) && K.ZACETNE[0] === F[0], K.ZACETNE.join());
 const odprti = (car, P, d) => vse(P, { dirke: [] }).filter(x => K.stanje(car.pot, x, P, CATS).stanje !== 'zaklenjen').concat(D.depoView(car, d, P).dirke.filter(x => x.stanje !== 'zaklenjen')).map(x => x.id).join();
 const nova = K.novo({ on: true, money: 0, cars: [], upg: {}, earned: 0, races: 0, wins: 0 });
-check('a new career has the same events open in both', odprti(nova, free1, d1) === odprti(nova, full, dF) && odprti(nova, full, dF).length > 0, odprti(nova, free1, d1) + ' | ' + odprti(nova, full, dF));
+{ const o1 = odprti(nova, free1, d1).split(','), oF = odprti(nova, full, dF).split(',');
+  check('a new career: what is open in the free game is open in the full one, and that is more', o1.length > 0 && o1.every(id => B.includes(id) && oF.includes(id)) && oF.length > o1.length, o1 + ' | ' + oF); }
 { // the free game played to its end, every event won that opens; then the same save in the full one
   let car = JSON.parse(J(nova)); const won = [];
   for (let more = true; more;) { more = false; for (const id of odprti(car, free1, d1).split(',')) if (id && !car.pot.pokali[id]) { car = id.startsWith('td-') ? D.poDepoju(car, id, 1, d1, free1).career : K.poPokalu(car, id, 1, free1).career; won.push(id); more = true; } }
-  const L = vse(free1, d1).filter(prosta), manjka = L.filter(x => !won.includes(x.id));
-  check('free: the free part is stage 1 and all the starts; its events of stages 4 and 5 wait for the stars of the full one', won.length === 19 && L.length === won.length + manjka.length && manjka.every(x => x.stopnja >= 4), 'left ' + manjka.map(x => x.id).join() + '; won ' + won.join());
-  console.log('     the free part: ' + won.length + ' events · ' + won.join(' '));
+  check('free: the seven can all be reached with their own stars only, nothing else opens', J([...won].sort()) === J([...B].sort()), 'won ' + won.join());
   const v = K.view(car, free1, CATS), w = K.view(car, full, CATS), kE = v.krog.dogodki.find(e => e.id === 'k-europe'), kF = w.krog.dogodki.find(e => e.id === 'k-europe');
   check('free: a cup of paid tracks says why it is locked', kE.stanje === 'zaklenjen' && kE.polna && kE.gumb.en === 'FULL VERSION' && !kE.odklep, J(kE.gumb));
-  check('bought on the way: the same save goes on, its stars kept, more events open', kF.stanje === 'odprt' && kF.gumb.tip === 'start' && v.krog.zvezdice.done === w.krog.zvezdice.done && won.every(id => id.startsWith('td-') || K.stanje(car.pot, vse(full, dF).find(x => x.id === id), full, CATS).best === 1)
+  check('bought on the way: the same save goes on, its stars kept, more events open', !kF.polna && kF.gumb.en !== 'FULL VERSION' && v.krog.zvezdice.done === w.krog.zvezdice.done && won.every(id => id.startsWith('td-') || K.stanje(car.pot, vse(full, dF).find(x => x.id === id), full, CATS).best === 1)
     && odprti(car, full, dF).split(',').length > won.length && J(K.migrate(JSON.parse(J(car))).pot.pokali) === J(K.prevedi(JSON.parse(J(car.pot))).pokali));
   check('and back: a paid event\'s place is kept, only locked', (() => { const c = K.poPokalu(car, 'k-europe', 1, full).career, s = K.stanje(c.pot, free1.krog.vse.find(x => x.id === 'k-europe'), free1, CATS); return s.stanje === 'zaklenjen' && s.best === 1; })());
 }
