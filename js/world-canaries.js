@@ -204,7 +204,7 @@
   }
   function rainGeo() {   // the rainforest's canopy tree (gommier, chatanier, laurier: the pale smooth trunk bare to over half its height; a broad crown
     // of thirteen clusters of leaves over its dome, each turned outward, light above and darker below, the dark of its inside between them: no smooth ball)
-    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64], V = (x, y, z, l) => { const q = Math.hypot(x, l, z) || 1; return b.v(x, y, z, x / q, l / q, z / q, [0.06, 0.084, 0.045]); };
+    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64], V = (x, y, z, l) => { const q = Math.hypot(x, l, z) || 1; return b.v(x, y, z, x / q, l / q, z / q, [0.172, 0.214, 0.12]); };   // (the core: the darkest leaves, but not under a brightness of ~0.19: js/render-svetloba.js lifts all that is darker to one tone, without the leaves' pattern)
     b.e = -1; API.aTrunk(b, 0, -0.02, 0, 0.035, 0.7, 5, bark); b.e = 0;
     const top = V(0, 0.84, 0, 1), low = V(0, 0.54, 0, -0.3), ring = []; b.e = 0.9; for (let k = 0; k < 5; k++) ring.push(V(Math.cos(k / 5 * TAU) * 0.25, 0.67, Math.sin(k / 5 * TAU) * 0.25, 0.1)); b.e = 0;
     for (let k = 0; k < 5; k++) { b.t(ring[k], ring[(k + 1) % 5], top, [0, 0.6, 0]); b.t(ring[k], ring[(k + 1) % 5], low, [0, 0.8, 0]); }
@@ -239,7 +239,7 @@
     if (n > 3) rim(g, n0, (vx, vy, vz) => (vx === x && vz === z ? 0 : 1));   // (the leaves, not the flowers)
   }
   function tulipTree(g, x, y, z, h, w, q) {
-    const R = rng(q * 1e6 | 0), C1 = [0.125, 0.19, 0.092], C2 = [0.178, 0.25, 0.128];
+    const R = rng(q * 1e6 | 0), C1 = [0.155, 0.222, 0.113], C2 = [0.178, 0.25, 0.128];
     box(g, x, y - 0.4, z, 0.5, h * 0.6 + 0.4, 0.5, q * 3, [0.55, 0.5, 0.42]);
     for (let k = 0; k < 7; k++) { const top = k > 4, a = k * 1.2566 + q * 9, d = k === 6 ? 0 : top ? w * 0.13 : w * 0.3, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, cy = y + h * (k === 6 ? 0.92 : top ? 0.8 : 0.58 + 0.08 * R()), r = w * (0.22 + 0.05 * R());
       star(g, cx, cy, cz, r, h * 0.07, 5, a, vary(C1, R, 0.1), vary(C2, R, 0.1));
@@ -247,7 +247,7 @@
   }
   function underGeo() {   // the forest's undergrowth, in place of the shared round shrubs (48 vertices each): broad leaves and ferns in two ragged tiers (20 vertices)
     const b = leafAB(), R = rng(5631);
-    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.152, 0.198, 0.108], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.2, 0.252, 0.143], R, 0.8, 1.1);
+    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.17, 0.218, 0.12], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.2, 0.252, 0.143], R, 0.8, 1.1);
     return b.geometry();
   }
   function palmGeo() {   // the coconut palm: a slim grey trunk curving away from the wind, the crown of long arching fronds (9), the nuts'
