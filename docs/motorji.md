@@ -76,8 +76,8 @@ Vrstni red v valu je vrstni red dela: prvi je avto, odprt na začetku, nato po t
 | `merjasec` | v8 | spredaj 130 × 180 × 65 | ×1 |
 | `kuna` | i4 | spredaj 98 × 164 × 62 | ×1 |
 | `ris` | i4 | spredaj 122 × 176 × 62 | ×1 |
-| `osa` | i4 | spredaj 96 × 160 × 63 | ×1 |
-| `sakal` | i6 | spredaj 128 × 172 × 57 | ×1 |
+| `osa` | i4 | spredaj 96 × 160 × 63 | ×0,75 |
+| `sakal` | i6 | spredaj 128 × 172 × 57 | ×0,95 |
 | `vidra` | ev | spredaj 132 × 176 × 56 | ×1 |
 | `gams` | i4 | spredaj 126 × 160 × 66 | ×1 |
 | `srsen` | i6 | zadaj 140 × 44 × 81 | ×0,7 pri `raztegni: [1, 0.5, 0.6]` |
@@ -88,7 +88,7 @@ Vrstni red v valu je vrstni red dela: prvi je avto, odprt na začetku, nato po t
 | `jelen` | v12 | spredaj 192 × 164 × 71 | ×1 |
 | `zmaj` | i5 | spredaj 138 × 160 × 61 | ×1 pri `raztegni: [0.5, 0.9, 1]` |
 | `mrozdirka` | ev | spredaj 116 × 184 × 68 | ×1 |
-| `panter` | flat6 | spredaj 126 × 100 × 62 | ×0,65 |
+| `panter` | flat6 | spredaj 126 × 100 × 62 | ×0,7 |
 | `lisica` | i4 | spredaj 136 × 140 × 59 | ×1 |
 | `hrosc` | flat4 | spredaj 76 × 92 × 39 | ×0,65 |
 | `lev` | i4 | spredaj 86 × 132 × 72 | ×1 |
@@ -116,9 +116,9 @@ Za delo je še 11 vozil:
 
 | Vozilo | Motor | Odprtina | Motor samodejno |
 |---|---|---|---|
-| `kozorog` | i4 | spredaj 132 × 152 × 57 | ×0,75 |
+| `kozorog` | i4 | spredaj 132 × 152 × 57 | ×0,9 |
 | `mrmot` | flat4 | spredaj 102 × 148 × 67 | ×1 |
-| `skorpijon` | hybrid | spredaj 122 × 164 × 63 | ×0,8 |
+| `skorpijon` | hybrid | spredaj 122 × 164 × 63 | ×0,75 |
 | `gad` | v8 | spredaj 158 × 132 × 63 | ×0,95 |
 | `vran` | v8 | spredaj 142 × 172 × 58 | ×1 |
 | `los4x4` | v8 | spredaj 144 × 172 × 59 | ×1 |
