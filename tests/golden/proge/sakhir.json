@@ -1,0 +1,194 @@
+{
+ "sim": {
+  "sakhir/race/cs": {
+   "digest": "8731efe8ccd85dbe7f9a9871",
+   "lead": 2209.9,
+   "car0": [
+    263.36,
+    28.9
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sakhir/demo/cs": {
+   "digest": "2c3ff9df54220d41f58d9b6f",
+   "lead": 2362,
+   "car0": [
+    292.63,
+    -218.1
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sakhir/upg/cs": {
+   "digest": "db09db50e4d3efd9aa1f32f9",
+   "lead": 2346.5,
+   "car0": [
+    290.89,
+    -203.74
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "sakhir/crash/cs": {
+   "digest": "de37b0635657051e06193e66",
+   "lead": 8027.1,
+   "car0": [
+    603.02,
+    -440.97
+   ],
+   "cover": {
+    "dmg": 0.64,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sakhir/formula/cs": {
+   "digest": "cd15bb92a48f3ed2df7179be",
+   "lead": 10155.7,
+   "car0": [
+    239.26,
+    -362.82
+   ],
+   "cover": {
+    "dmg": 0.95,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sakhir/lm/cs": {
+   "digest": "fb62adc1d344cf7e945b0ff6",
+   "lead": 10086.3,
+   "car0": [
+    297.31,
+    -299.05
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 4,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "sakhir/car/cs": {
+   "digest": "e82fb56101cdb2161b7e0ef8",
+   "lead": 8551.2,
+   "car0": [
+    587.18,
+    -161.92
+   ],
+   "cover": {
+    "dmg": 0.66,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "sakhir/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 250.16,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "f565b651a25880e27b05e40f"
+  },
+  "sakhir/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 291.41,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "64b99ff51be434b9bda32548"
+  },
+  "sakhir/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 218.35,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "bb342599d35b3d2255f7b305"
+  },
+  "sakhir/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 217.53,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "2e39d8ecfd2ae3d251edc675"
+  },
+  "sakhir/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 244.07,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "d4c8dc5fc2e9dcf52b3aa85a"
+  }
+ },
+ "world": {
+  "sakhir": {
+   "meshes": 224,
+   "verts": 9197050,
+   "instances": 770,
+   "props": 82,
+   "crowd": 56,
+   "world": "42c3e4ac",
+   "propsHash": "b67c0c8",
+   "floor": "3ccb06c6/10808",
+   "groups": {
+    "-:MeshLambertMaterial": "3f287b27",
+    "osmFences:MeshLambertMaterial": "f615f130",
+    "sakhir ponds:MeshPhongMaterial": "e1684832",
+    "-:MeshPhongMaterial": "f69af0ba",
+    "sakhir prod:MeshLambertMaterial": "b513d0f3",
+    "sakhir grandstand crowd:MeshLambertMaterial": "d275600",
+    "sakhir grandstand names:MeshLambertMaterial": "97f1313d",
+    "rsFar:MeshBasicMaterial": "6aa86d4",
+    "crowd:MeshLambertMaterial": "d6304dfa",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "89072d33",
+    "roadwear:MeshLambertMaterial": "dd00848d",
+    "-:MeshBasicMaterial": "aa8df471",
+    "brakeBoards:MeshLambertMaterial": "7bf63420",
+    "people:MeshLambertMaterial": "4117be2c",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "578a29f9",
+    "senca:MeshBasicMaterial": "eada9547",
+    "sakhir izletne:MeshLambertMaterial": "616187c5",
+    "ao:MeshBasicMaterial": "d903a66c",
+    "sakhir ways:MeshLambertMaterial": "67880c5",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
+    "podrast-grmi:MeshLambertMaterial": "2098099e",
+    "zaslon-okvir:MeshLambertMaterial": "acb2840e",
+    "zaslon-slika:MeshBasicMaterial": "8415bb71",
+    "skupina:MeshLambertMaterial": "5848c99a"
+   }
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "sim": {
+  "bathurst/race/cs": {
+   "digest": "d4d046f06be780e6a4cdfe20",
+   "lead": 2492.5,
+   "car0": [
+    -1050.28,
+    1437.96
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "bathurst/demo/cs": {
+   "digest": "b0671fd27802e3b4b2bdf373",
+   "lead": 2620.5,
+   "car0": [
+    -1070.41,
+    1600.55
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "bathurst/upg/cs": {
+   "digest": "a7e48e6b5fb6cc50264b955f",
+   "lead": 2663.3,
+   "car0": [
+    -1048.62,
+    1637.89
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "bathurst/crash/cs": {
+   "digest": "752251c623a0391ea360e8bb",
+   "lead": 9633.6,
+   "car0": [
+    -1013.53,
+    1694.54
+   ],
+   "cover": {
+    "dmg": 0.35,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "bathurst/formula/cs": {
+   "digest": "04ea3ce413332542155b0fb2",
+   "lead": 12239.6,
+   "car0": [
+    113.16,
+    961.97
+   ],
+   "cover": {
+    "dmg": 0.85,
+    "loose": 6,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "bathurst/lm/cs": {
+   "digest": "b46b2c8764e85d5ce6615679",
+   "lead": 12134.3,
+   "car0": [
+    105.87,
+    1007.84
+   ],
+   "cover": {
+    "dmg": 0.63,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "bathurst/car/cs": {
+   "digest": "48e67dcd409b644f562216a3",
+   "lead": 9968.2,
+   "car0": [
+    -981.92,
+    1744.84
+   ],
+   "cover": {
+    "dmg": 0.57,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "bathurst/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 274.86,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "2fc7a90da9dc77c202ea3ee9"
+  },
+  "bathurst/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 321.17,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "aee130cd0bae4de57ebd39d5"
+  },
+  "bathurst/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 235.5,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "1a0edcfb787d0af5680e4181"
+  },
+  "bathurst/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 236.71,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "05a95040b135cd2899be8078"
+  },
+  "bathurst/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 283.08,
+   "spins": 0,
+   "walls": 3,
+   "rescues": 0,
+   "nan": false,
+   "digest": "c30b89d341c2323eb09e8aeb"
+  }
+ },
+ "world": {
+  "bathurst": {
+   "meshes": 1238,
+   "verts": 1334995,
+   "instances": 6836,
+   "props": 103,
+   "crowd": 140,
+   "world": "f8f2704f",
+   "propsHash": "132d2f21",
+   "floor": "7d33a137/12404",
+   "groups": {
+    "-:MeshLambertMaterial": "1459f1d4",
+    "osmFences:MeshLambertMaterial": "6ee365ad",
+    "bt-mreza:MeshLambertMaterial": "91abe4bc",
+    "bt-brv:MeshLambertMaterial": "eb6d6312",
+    "bt-streha:MeshLambertMaterial": "8ba59ed8",
+    "bt-hise:MeshLambertMaterial": "81d1f627",
+    "poti:MeshLambertMaterial": "df8ac86b",
+    "btPrah:MeshLambertMaterial": "449758cf",
+    "rob:MeshLambertMaterial": "e6cd38bf",
+    "btObcestje:MeshLambertMaterial": "3e13c54c",
+    "btPesekCel:MeshLambertMaterial": "2d7e7ab9",
+    "crowd:MeshLambertMaterial": "28371cc3",
+    "smoke:ShaderMaterial": "8e91b43",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "-:MeshBasicMaterial": "8ac5fd28",
+    "flags:MeshLambertMaterial": "a86546f6",
+    "ao:MeshBasicMaterial": "af920f8e",
+    "roadwear:MeshLambertMaterial": "d6f4ca62",
+    "worn:MeshLambertMaterial": "c284c641",
+    "brakeBoards:MeshLambertMaterial": "ce614036",
+    "life:MeshLambertMaterial": "c29d63bd",
+    "sceneThings:MeshLambertMaterial": "a8ebe1c9",
+    "sceneLamps:MeshBasicMaterial": "d3425fd2",
+    "people:MeshLambertMaterial": "44abd9ce",
+    "sceneSmoke:MeshLambertMaterial": "eb0ab87a",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "93266dbf",
+    "podrast-trava:MeshLambertMaterial": "82bb17fa",
+    "podrast-grmi:MeshLambertMaterial": "49867777",
+    "zaslon-okvir:MeshLambertMaterial": "112ad926",
+    "zaslon-slika:MeshBasicMaterial": "4a81c771"
+   }
+  }
+ }
+}

@@ -31,6 +31,8 @@ Motor pod pokrovom HRASTA (samodejen, odprto in zaprto): `hrast-motor.jpg`. TITA
 
 Okno »Izberi avte« v karieri: sličice petih novih vozil `kariera-izbira-vozil.jpg` (`prej` ni slike, izpisano je bilo samo ime)
 
+Dvojna zadnja kolesa tekmecev (LASTOVKA, GASILEC; zgoraj prej, spodaj potem): `kolesa-dvojna-prej-potem.jpg`. V dirki 204 trikotniki prej, 156 potem (meja 160). Razlika je samo na notranji strani kolesa, pod vozilom; barva pasu je zmes gume tistega tekmeca.
+
 ## Predaja za P28 (trki v šoli)
 
 `tests/sola-telesa-svet.test.js` je na `avti/velika-vozila-685-0101` rdeč (1 od 23), test je nespremenjen. Napaka je stara: isti strel da 0,488 m tudi na `zbirna/krog16` (dcbe58f71), meja je 0,413 m. Nova vozila na parkirišču samo zamaknejo vrstni red strelov, zato ga test zdaj izbere.
