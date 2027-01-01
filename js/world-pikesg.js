@@ -416,7 +416,7 @@
   ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n' + (low ? `
   { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
     diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ), pgP ); }
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }
 ` : '')) + TONE + RAIN;
   const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
