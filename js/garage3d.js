@@ -4589,6 +4589,7 @@ const Garage3D = (function () {
     const cover = lidName(U, cv) === 'cover', cut = litCuts(cv), KEY_EL = { hauba: 'car:hood', vrata: 'car:door', prtljaznik: 'car:trunk' }, key = q.key && /^car:(hood|door|trunk)$/.test(q.key) ? q.key : KEY_EL[q.el];
     const par = (n) => !q.par || /^door2/.test(n) === (q.par === 'vrata2');   // (P2l: one pair of the side doors alone, the front or the rear one)
     const wantN = (n) => q.part ? n === q.part : par(n) && (key && OPEN_KEY[n] === key || q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
+    if (q.el === 'zarometi' || q.el === 'zadnje_luci') { const l = litLuc(cv, q.el); if (l.length) return l; }   // (P2i: the lamps as they are drawn)
     const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
     if (q.win) { const l = litPane(cv, q.part); if (l.length) return l;   // (a window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
       if (/^door/.test(q.part || '')) for (const k of ['doorR', 'doorL', 'spredaj']) { const o = litPane(cv, k); if (o.length) return o; }   // (no side window: the windscreen)
@@ -4865,7 +4866,8 @@ const Garage3D = (function () {
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2, px = 2 * Math.tan(camera.fov * Math.PI / 360) * hit.distance / H;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2; at least 13 px about it for a finger, never over 0.42 of the wheel: with no view from below it is their place on the car, 25. 12. 2026)
           return rr < Math.max(w.r * 0.27, Math.min(w.r * 0.42, 13 * px)) ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
         { const ow = ownAt(cv, hit) || pipeNear(cv, hit, x, y); if (ow) return ow; }   // (a bought part's piece, or the exhaust's end: it, not the bumper or the paint it sits in)
-        const li = lampAt(cv, p, x, y); if (li >= 0) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
+        if (hit.object === cv.v.tail || lucNear(cv, hit, 'zadnje_luci')) return { key: 'car:el', kind: 'car', el: 'zadnje_luci' };   // (P2i: the red lamp as it is drawn, no plate beside it)
+        const li = lampAt(cv, hit, x, y); if (li != null) return { key: 'car:el', kind: 'car', el: 'zarometi', lamp: li };   // (a head lamp: that one on or off, garage.js)
         const pt = oh ? (oh[0] === 'src' ? partAt(cv, oh[1] * 3) || partGuess(cv, p) : oh) : hit.object === cv.v.body && hit.faceIndex != null ? partAt(cv, hit.faceIndex * 3) || partGuess(cv, p) : lidOldAt(cv, hit.object); if (pt) return pt[0] === 'car:el' ? { key: 'car:el', kind: 'car', el: pt[1] } : { key: pt[0], kind: 'car', part: pt[1] };
         const ge = grpEl(cv, hit.object, p); if (ge) return { key: 'car:el', kind: 'car', el: ge };
         const re = GAD && GAD.roofEl && hit.face ? roofAt(cv, cv.v.grp.worldToLocal(_pk.copy(p)), hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y) : null; if (re) return { key: 'car:el', kind: 'car', el: re };   // (K154: the roof's front the scoop's, the rest the sunroof's, js/garage-anim-deli.js)
@@ -4883,7 +4885,7 @@ const Garage3D = (function () {
   function spotAt(cv, x, y) {
     if (!cv || !cv.kit || !cv.v || !cv.v.grp) return null; const S = spotsOf(cv), G = cv.v.grp; G.updateMatrixWorld(true);
     const sd = G.localToWorld(_pk.set(0, 0.5, 1)).distanceTo(camera.position) < G.localToWorld(_pk.set(0, 0.5, -1)).distanceTo(camera.position) ? 1 : -1;
-    let be = null, bd = 1e9; for (const el in S[sd]) { const q = G.localToWorld(_pk.copy(S[sd][el])).project(camera); if (q.z > 1) continue;
+    let be = null, bd = 1e9; for (const el in S[sd]) { if (el === 'zadnje_luci' && lucOf(cv, el).length) continue; const q = G.localToWorld(_pk.copy(S[sd][el])).project(camera); if (q.z > 1) continue;
       const d = Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y); if (d <= (SPOT_R[el] || 20) && d < bd) { bd = d; be = el; } }
     return be ? { key: 'car:el', kind: 'car', el: be } : null; }
   // (N8: the bonnet's tap a little wider: a tap on the paint within 14 px of it is the bonnet's, not the paint's)
@@ -5569,12 +5571,51 @@ const Garage3D = (function () {
   // (a head lamp tapped (Kolibri, 15. 12.: each lamp on its own, the first tap on, the second off): the lamp whose glow is nearest to where
   // the tap hit the car, within 20 cm; -1 none)
   const _lw = new V3();
-  // (or, P828 15. 12.: the far lamp is a few pixels on the screen: the lamp whose glow is within 22 px of the tap (half a finger's 44 px))
-  // (29. 12.: only a lamp that is seen: from behind, a tap on the boot's lid opened the lamps at the car's other end)
-  function lampAt(cv, p, x, y) { let bi = -1, bd = 0.2; (cv.head || []).forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } });
-    if (bi < 0 && x != null) { let bs = 22; (cv.head || []).forEach((s, i) => { const far = s.getWorldPosition(_lw).distanceTo(camera.position); _lw.project(camera); if (_lw.z > 1) return; const e = Math.hypot((_lw.x + 1) / 2 * W - x, (1 - _lw.y) / 2 * H - y); if (e < bs && lampSeen(cv, far)) { bs = e; bi = i; } }); }
-    return bi; }
-  function lampSeen(cv, far) { _rv2.set(_lw.x, _lw.y); _rc.setFromCamera(_rv2, camera); const h = _rc.intersectObject(cv.v.grp, true).find(h => h.object.visible); return !h || h.distance > far - 0.3; }
+  // (P2i, 1. 1. 2027: the lamp as it is drawn (lucOf), a finger's 10 px about it at most; it was 20 cm about its glow, or 22 px. A body
+  // that draws none: by its glow, as before)
+  function lampAt(cv, hit, x, y) { const L = cv.head || [], near = (p) => { let bi = null, bd = 1e9; L.forEach((s, i) => { const d = s.getWorldPosition(_lw).distanceTo(p); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
+    if (lucOf(cv, 'zarometi').length) return lucNear(cv, hit, 'zarometi') ? near(hit.point)[0] === null ? 0 : near(hit.point)[0] : null;
+    const q = cv.v.noHead ? [null] : near(hit.point); return q[0] !== null && q[1] < 0.12 ? q[0] : null; }
+  // (P2i: the lamps of an element as the car draws them, the same for the tap and for its mark: [{ o: the mesh, ix: its triangles' vertices }].
+  // zadnje_luci: the red mesh (v.tail, a bought one's too) with its bezel; of a kit's range tail* only what is red or lies on the red lamp
+  // (within 3 cm): PERUN's amber and white plates beside it, towards the middle, are not it. zarometi: the kit's range head*, a bought
+  // one, or the piece of an old body the lamp's place is in)
+  function lucOf(cv, el) {
+    const v = cv.v, b = v.body, G = b && b.geometry, X = v.oldDeli, t = v.tail; if (!G || G.index) return [];
+    const k = [G, X, t && t.geometry, t && t.visible], C = cv._luc && cv._luc.k.every((q, i) => q === k[i]) ? cv._luc : (cv._luc = { k }); if (C[el]) return C[el];
+    const U = G.userData || {}, P = G.attributes.position.array, K = G.attributes.color && G.attributes.color.array, out = [], add = (o, ix) => { if (ix.length) out.push({ o, ix }); }, span = (L) => { const ix = []; for (const [a, e] of L) for (let i = a; i < e; i++) ix.push(i); return ix; };
+    const all = (o) => { const g = o.geometry, n = g.attributes.position ? Math.min(g.attributes.position.count, isFinite(g.drawRange.count) ? g.drawRange.count : 1e9) : 0; return g.index ? Array.from(g.index.array) : span([[0, n]]); };
+    const tail = el === 'zadnje_luci' ? [t, X && X.tail].filter(o => o && o.visible && o.parent && o.geometry) : [], box = {};
+    for (const o of tail) { const ix = all(o), q = o.geometry.attributes.position; add(o, ix); for (const i of ix) { const z = q.getZ(i), y = q.getY(i), B = box[z < 0 ? -1 : 1] = box[z < 0 ? -1 : 1] || [9, 9, -9, -9]; B[0] = Math.min(B[0], Math.abs(z)); B[1] = Math.min(B[1], y); B[2] = Math.max(B[2], Math.abs(z)); B[3] = Math.max(B[3], y); } }
+    const red = (i) => K && K[i * 3] > 0.12 && K[i * 3 + 1] < K[i * 3] * 0.35 && K[i * 3 + 2] < K[i * 3] * 0.35, by = (i) => [0, 1, 2].every(j => { const z = P[(i + j) * 3 + 2], y = P[(i + j) * 3 + 1], B = box[z < 0 ? -1 : 1]; return B && Math.abs(z) > B[0] - 0.03 && Math.abs(z) < B[2] + 0.03 && y > B[1] - 0.03 && y < B[3] + 0.03; });
+    const ix = span(((U.deli && U.deli[el]) || []).concat((U.deli && U.deli[el + '+']) || [])), R = U.ranges || {};
+    for (const n in R) if (rangeEl(n) === el) for (const r of [R[n].o, R[n].i]) if (r) for (let i = r[0]; i < r[1]; i += 3) if (!tail.length || !out.length || red(i) || by(i)) ix.push(i, i + 1, i + 2);
+    add(b, ix); if (X && X.body) add(X.body, span(oldR(cv, el) || []));
+    if (el === 'zarometi' && !out.length && !v.noHead && v.lights) add(b, lucOld(cv));
+    // (a racer's only one: the small red rain light in the middle of its back (SRŠEN, HUDOURNIK), a box under 12 cm)
+    if (el === 'zadnje_luci' && !out.length && K) { let x0 = 9; for (let i = 0; i < P.length; i += 3) x0 = Math.min(x0, P[i]); const L = []; for (let i = 0; i < P.length / 3; i += 3) if (red(i) && [0, 1, 2].every(j => Math.abs(P[(i + j) * 3 + 2]) < 0.06 && P[(i + j) * 3] < x0 + 0.6)) L.push(i, i + 1, i + 2); add(b, L); }
+    return C[el] = out; }
+  // (an old body's head lamps, no range of their own: the piece (the triangles joined by their corners) round each lamp's place, its warm
+  // white glass or a box of its own, never the shell)
+  function lucOld(cv) {
+    const v = cv.v, G = v.body.geometry, P = G.attributes.position.array, K = G.attributes.color && G.attributes.color.array, n = Math.floor(P.length / 9), out = [];
+    for (const l of [v.lights[0], v.lights[1]]) { const warm = [], m = new Map(), up = [], tr = [], top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+      for (let t = 0; t < n; t++) { const i = t * 9, c = [0, 1, 2].map(k => (P[i + k] + P[i + 3 + k] + P[i + 6 + k]) / 3), d = Math.hypot(c[0] - l.x, c[1] - l.y, c[2] - l.z); if (d > 0.45) continue;
+        if (K && d < 0.4 && K[i] > 0.9 && K[i + 1] > 0.85 && K[i + 2] > 0.6 && K[i] - K[i + 2] > 0.1) warm.push(t); const id = up.length; up.push(id); tr.push(t);
+        for (let j = 0; j < 3; j++) { const s = [0, 1, 2].map(k => Math.round(P[i + j * 3 + k] * 500)).join(), o = m.get(s); if (o === undefined) m.set(s, id); else up[top(id)] = top(o); } }
+      let L = warm; if (!L.length) { const g = {}; tr.forEach((t, i) => (g[top(i)] = g[top(i)] || []).push(t)); let bs = 1e9; for (const q in g) { const B = [9, 9, 9, -9, -9, -9]; for (const t of g[q]) for (let j = 0; j < 9; j++) { B[j % 3] = Math.min(B[j % 3], P[t * 9 + j]); B[j % 3 + 3] = Math.max(B[j % 3 + 3], P[t * 9 + j]); }
+          const a = [l.x, l.y, l.z], w = B[5] - B[2], h = Math.hypot(B[3] - B[0], B[4] - B[1]); if (w < 0.08 || w > 0.5 || h < 0.03 || h > 0.45 || !a.every((x, k) => x > B[k] - 0.06 && x < B[k + 3] + 0.06)) continue; if (w * h < bs) { bs = w * h; L = g[q]; } } }
+      for (const t of L) out.push(t * 3, t * 3 + 1, t * 3 + 2); }
+    return out; }
+  const lucHas = (cv, el, i) => lucOf(cv, el).some(l => l.o === cv.v.body && l.ix.includes(i - i % 3));
+  // (the hit on a lamp of el, or beside it within 10 px on the screen and 5 cm on the car; a plate of the lamps' range that is no lamp: never)
+  const _lt = new THREE.Triangle(), _lq = new V3();
+  function lucNear(cv, hit, el) { const L = lucOf(cv, el); if (!L.length) return false; const b = cv.v.body, i = hit.object === b && hit.faceIndex != null ? hit.faceIndex * 3 : -1; if (i >= 0 && lucHas(cv, el, i)) return true;
+    if (i >= 0 && el === 'zadnje_luci') { const R = b.geometry.userData.ranges || {}; for (const n in R) if (rangeEl(n) === el && R[n].o && i >= R[n].o[0] && i < R[n].o[1]) return false; }
+    const m = Math.min(0.05, 10 * 2 * Math.tan(camera.fov * Math.PI / 360) * hit.distance / H);
+    return L.some(l => { const A = l.o.geometry.attributes.position, p = l.o.worldToLocal(_lw.copy(hit.point)); for (let j = 0; j < l.ix.length; j += 3) { _lt.a.fromBufferAttribute(A, l.ix[j]); _lt.b.fromBufferAttribute(A, l.ix[j + 1]); _lt.c.fromBufferAttribute(A, l.ix[j + 2]); _lt.closestPointToPoint(p, _lq); if (_lq.distanceTo(p) < m) return true; } return false; }); }
+  // (its mark: the same triangles over their own mesh)
+  function litLuc(cv, el) { return lucOf(cv, el).map(l => { if (l.o === cv.v.body) return litIx(cv, l.ix); const G = l.o.geometry, g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(l.ix); if (!G.boundingSphere) G.computeBoundingSphere(); g.boundingSphere = G.boundingSphere; return litAdd(l.o, g); }); }
   // (one lamp lit by a tap: full and its glow 1,7 times as wide as idling, as in the lamps' test after fitting them; out: no glow)
   // (the lamps tapped on and off, kept for the car (its id: the car rebuilt for a part's preview keeps them) till another car comes)
   const LT = { id: null, v: [] };
@@ -7401,7 +7442,7 @@ const Garage3D = (function () {
     { const vd = U.__vd; if (vd) for (const n in vd) if (inR(vd[n]) || vd[n].x.some(q => vi >= q[0] && vi < q[1])) return ['car:door', n]; }   // (24. 12.: a door that is no range of its own (GarOdp.virt): found once, winOf)
     for (const n in OPEN_KEY) if (inR(U.ranges[n])) return [OPEN_KEY[n], n];
     if (lidName(U, cv) === 'cover' && inR(U.ranges.cover)) return ['car:hood', 'hood'];
-    for (const n in U.ranges) { const e = rangeEl(n); if (e && inR(U.ranges[n])) return ['car:el', e]; }   // (a part the shop sells: its element)
+    for (const n in U.ranges) { const e = rangeEl(n); if (e && inR(U.ranges[n]) && (e !== 'zadnje_luci' || lucHas(cv, e, vi))) return ['car:el', e]; }   // (a part the shop sells: its element)
     return null;
   }
   // (A PART OF THE CAR THE SHOP SELLS, tapped on the car (the garage's menu of that element, as its part on the regal or in a drawer, garage.js
@@ -8484,7 +8525,7 @@ const Garage3D = (function () {
       return [a || (b ? calPart(cv, s, b) : null), b || (a ? calPart(nw, s, a) : null)]; };
     const stkQ = (s) => { const b = stkPart(nw, s); let a = b ? o.from && stkPart(cv, s) : null; if (a && a.top !== b.top) { disposeTree(a.o); a = null; }
       if (b && !a) a = stkPart(cv, s, b); stkTop = !!(b && b.top); return [a, b]; };   // (the decals: the old ones' sheet (a stock car's a blank film), the new ones')
-    const tailQ = (c, n, s) => n ? realOr(partObj(cv, el, n, s)) : tailPart(c, s);   // (a tail lamp: an option's as the car draws it, the stock one the car's own)
+    const tailQ = (c, n, s) => n ? realOr(partObj(cv, el, n, s, 2.6)) : tailPart(c, s);   // (a tail lamp: an option's as the car draws it, the stock one the car's own; 2.6: a strip of light across the whole tail is the part itself too, no grey case)
     const lampQ = !regal && el === 'zarometi' ? [lampPart(cv, sd), lampPart(nw, sd)] : !regal && TAIL.on(el) && (o.from || o.to) ? [tailQ(cv, o.from, sd), tailQ(nw, o.to, sd)] : !regal && GLW.on(el) && (o.from || o.to) && GLW.can(o.to ? nw : cv) ? [glowPart(cv, o.from, sd), glowPart(nw, o.to, sd)] : !regal && el === 'celjusti' ? calQ(sd) : !regal && el === 'nalepke' && o.to ? stkQ(sd) : !regal && el === 'zavore' && o.to ? [brkPart(cv, sd, o.from), brkPart(nw, sd, o.to)] : !regal && POD_EL.includes(el) && o.from && o.to ? [realOr(partObj(cv, el, o.from, sd)), realOr(partObj(cv, el, o.to, sd))] : null, lampO = lampQ && lampQ[0] && lampQ[1] ? lampQ[0] : null, lampN = lampO ? lampQ[1] : null;
     if (lampQ && !lampO) for (const q of lampQ) if (q) disposeTree(q.o);
     // (the aero kit by its plan's plate: its lip under the front bumper the car's own, the old one's and the new one's (aeroLip; none: a

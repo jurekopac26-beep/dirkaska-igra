@@ -111,8 +111,11 @@
             for (const e of [-0.07, 0.07]) { const u = wide ? e * q : 0, v = wide ? 0 : e * d; discT(u, v, 0.064 * q, CHR, SP - 0.001); litT(u, v, 0.11 * q); } break; }
           for (const v of [-0.07, 0.07]) { disc(0, v, 0.064, CHR, SP - 0.001); litR(0, v, 0.11); } break;
         case 5: case 6: case 7: case 8:   // LED (dimljene, tekoči smerniki, LED-trak): an outline of light round the lens
-          glass(0, 0, W, H, n === 6 ? SMK : LENS); ring(0, 0, W - 0.01, H - 0.01, 0.014);
-          if (n === 6) lit(0, 0.02, W - 0.06, 0.012);
+          glass(0, 0, W, H, n === 6 ? SMK : LENS);
+          if (n === 6) {   // (the smoked one: not a closed outline but a C of light open to the car's middle, a blade in it: told from the plain LED at a glance)
+            const t = Math.min(0.022, H * 0.16), a = W - 0.016, b = H - 0.016; lit(0, (b - t) / 2, a, t); lit(0, -(b - t) / 2, a, t); lit((a - t) / 2, 0, t, b - 2 * t); lit(-W * 0.1, 0, a * 0.62, t); break; }
+          ring(0, 0, W - 0.01, H - 0.01, 0.014);
+          if (n === 8) lit(0, 0, W - 0.05, Math.min(0.02, H * 0.14));   // (the strip runs through the lens: seen on a car without a band across its tail too)
           if (n === 7) for (let i = 0; i < 5; i++) det(0, (-0.1 + i * 0.03) * V, 0.06, 0.018 * V, AMB);
           if (n === 8 && sd > 0) bar(K, m, LENS, 0.02);
           break;
