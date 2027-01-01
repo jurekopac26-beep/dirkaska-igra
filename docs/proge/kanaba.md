@@ -27,6 +27,7 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
   - **Desno pri 2380 m** (K1782): konec ograje se je na notranji strani ovinka prepognil za 3,5 m nazaj (ista kljuka kot pri 4330 m); ograja se zdaj konča pri d ≈ 2377 m (`railLess`).
   - **Ni trdno**: stebrički v ustju 4700 D (samo `?dan=0`) in oprema dneva dirke. Fizika vožnje je enaka.
 - **Živali**: nekaj tropov drobnice s pastirjem ob cesti; v gozdu modre opice, gvereze in babuni (gl. »Narejeno 9. 12.«).
+- **Ob cesti brez dreves** (N1, 1. 1. 2027, odločitev uporabnika, kartica 48): do 15 m od asfalta, kamor avto lahko zapelje, ne stoji nobeno drevo; za zidom, ograjo ali brežino, ki avto ustavi, drevesa ostanejo, grmi, trava in skale tudi. Bambus ob cesti je prestavljen za ta pas. Rob gozda od 15 do 20 m je gost; dlje kot 35 m za pregrado ostane 45 % dreves, vsako 1,4-krat širše (`ZALET` in `THIN_FAR` v `js/world.js`, test `tests/izletna-gozd.test.js`).
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 
 ## Negotovo
