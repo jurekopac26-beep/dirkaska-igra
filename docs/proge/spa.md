@@ -160,4 +160,5 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
     | 5650 | zelen zid | jeklo | beton | jeklo |
     | 6000 | zelen zid | jeklo | gume | jeklo |
     | 6600 | zelen zid | gume | gume, daleč od ceste | jeklo |
+  - Testi: `spa`, `ograje` (vrste ograj enake), `gfx`, hitrost (sam krog, gneča in 101 avto) so zeleni. `world` je rdeč, ker primerja z referenčnim zapisom; na izhodišču je bil rdeč že zaradi gozdnih tal (`podrast-tla`). V `tests/golden/proge/spa.json` je treba osvežiti samo del `world`: poleg `podrast-tla` še kose brez imena, `rob`, `ao`, `vrsta-smreka`, `vrsta-bukev` in `senca`; 1254 → 1268 mrež, 2.256.848 → 2.339.978 oglišč, 52.815 → 52.819 primerkov, 104 predmeti in 393 gledalcev ostanejo.
   - Ostane: zidovi pri 5400 m desno so videti kot sive deske, pobočja so brez golih tal in grmov (1560 in 1922 m levo, 3066 m desno), živa meja pri 2700 m levo je gladek kvader, za robniki pri 3900 in 6000 m desno manjka zelen pas z odtoki, potok pri 960 m levo je raven, izletni coni pri 1180 in 6640 m desno imata oglat zunanji rob.
