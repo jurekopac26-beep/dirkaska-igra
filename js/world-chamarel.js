@@ -437,15 +437,36 @@
     turfM = sum.map(v => v / (S * S * 255));
     return API.ownRnd(() => { const t = turfT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
   }
+  /* the ground off the road, where nobody mows: clumps of low growth with dark gaps between them, closest under the trees. One picture 3 x TURF metres a side: the turf three times each way (in step with
+     the verge's, so no seam) under the same turf three times as large and turned by a quarter. As one picture it costs no more look-ups than the turf alone, so the lowest quality has it too */
+  let wildT = null, wildM = null;
+  function wildTex() {
+    const A = turfTex().image.data, Q = turfT.image.width, S = Q * 2; if (wildT && wildT.image.width === S) return wildT;
+    const D = new Uint8Array(S * S * 4), K = LOD.tier ? 0.62 : 0.42, sum = [0, 0, 0], F = new Int32Array(S * 2), B = new Int32Array(S * 2), a = new Float32Array(S), b = new Float32Array(S), at = (I, w, i, x) => { x = (x + Q) % Q; const q = Math.floor(x); I[i * 2] = q; I[i * 2 + 1] = (q + 1) % Q; w[i] = x - q; };
+    for (let i = 0; i < S; i++) { at(F, a, i, (i + 0.5) * 1.5 - 0.5); at(B, b, i, i / 2 + 0.37 * Q); }   // (F, a: the fine turf's two points round each of this picture's and the share of the second; B, b: the large one's)
+    for (let j = 0, k = 0; j < S; j++) {
+      const r0 = F[j * 2] * Q, r1 = F[j * 2 + 1] * Q, v = a[j], e = S - 1 - j, c0 = B[e * 2], c1 = B[e * 2 + 1], w = b[e];
+      for (let i = 0; i < S; i++, k += 4) {
+        const x0 = F[i * 2], x1 = F[i * 2 + 1], u = a[i], y0 = B[i * 2] * Q, y1 = B[i * 2 + 1] * Q, t = b[i], l = ((A[(y0 + c0) * 4 + 1] * (1 - w) + A[(y0 + c1) * 4 + 1] * w) * (1 - t) + (A[(y1 + c0) * 4 + 1] * (1 - w) + A[(y1 + c1) * 4 + 1] * w) * t) / (turfM[1] * 255), h = ramp(0.7, 1.35, l);
+        for (let c = 0; c < 4; c++) {
+          const f = (A[(r0 + x0) * 4 + c] * (1 - u) + A[(r0 + x1) * 4 + c] * u) * (1 - v) + (A[(r1 + x0) * 4 + c] * (1 - u) + A[(r1 + x1) * 4 + c] * u) * v;
+          D[k + c] = c > 2 ? f : Math.min(255, f * 0.85 * (1 - K + K * l * (c ? c > 1 ? 0.92 - 0.08 * h : 0.9 + 0.17 * h : 0.97 + 0.05 * h))); if (c < 3) sum[c] += D[k + c];
+        }
+      }
+    }
+    wildM = sum.map(v => v / (S * S * 255));
+    return API.ownRnd(() => { const t = wildT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
+  }
+
   /* the turf laid on the verge and on the ground, by the place on the map (vUv: x / 10, -z / 10; the same on both, no seam between them). Grass is what the ground's own
      colours make green; bare earth, gravel and rock keep the grit's picture. Two sizes of it, turned to each other, change over in patches a few metres wide */
   const LITE = ['#include <project_vertex>', '{ vec2 caP = uv * 10.0; float caA = caP.x * 0.31 + 1.7 * sin( caP.y * 0.17 ), caB = caP.y * 0.37 + 1.3 * sin( caP.x * 0.21 ); vCaT = vec2( 0.5 + 0.21 * ( sin( caA ) + sin( caB ) ), 0.6 * smoothstep( 70.0, 210.0, - mvPosition.z ) ); }'].join('\n');
   function turf(root, out, tMat, st) {
-    const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
-    const part = (uv, lo = -0.03, hi = 0.05) => [(LOD.tier > 1 ? 'vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y ); ' : '') + 'vec4 caG4 = texture2D( caTurf, ' + uv + ' * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( ' + f(lo) + ', ' + f(hi) + ', vColor.g - vColor.r );',   // (one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
-      'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'].concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
+    const tex = turfTex(), wild = wildTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex, wild);
+    const part = (uv, lo = -0.03, hi = 0.05, M = turfM, z = k) => [(LOD.tier > 1 ? 'vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y ); ' : '') + 'vec4 caG4 = texture2D( caTurf, ' + uv + ' * ' + f(z) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( ' + f(lo) + ', ' + f(hi) + ', vColor.g - vColor.r );',   // (one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
+      'vec3 caG = mix( caG4.rgb * vec3( ' + M.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'].concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
     const side = 'vec2 caTv = vUv;\n#if __VERSION__ >= 300\nvec3 caTp = vec3( vUv.x, vPkY * 0.1, vUv.y ), caTn = abs( cross( dFdx( caTp ), dFdy( caTp ) ) );\ncaTv = mix( vUv, vec2( mix( vUv.x, vUv.y, step( caTn.z, caTn.x ) ), caTp.y ), step( 1.4 * caTn.y, max( caTn.x, caTn.z ) ) * step( vCaL.y, 0.05 ) * ( 1.0 - pkSc ) );\n#endif\n';   // (a slope steeper than about 54 degrees: from the side its triangle looks to; from above the grass would be drawn out into streaks down it)
-    const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;\nvarying vec2 vCaT;')); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = 'T' + LOD.tier + '|'; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
+    const lay = (m, name, fn, W = U) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = W; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;\nvarying vec2 vCaT;')); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = 'T' + LOD.tier + '|'; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
     root.traverse((o) => {
@@ -463,9 +484,7 @@
       const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.cliff = (st.cliff || 0) + L.length;
     });
     seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <color_fragment>', part('vUv', -0.05, 0.02) + '\ndiffuseColor.rgb = mix( diffuseColor.rgb, diffuse * caG, caW );' + (s.includes('float slE') ? '\nslE *= 1.0 - caW;' : '') + '\n#include <color_fragment>')));   // (after the grit, whoever lays it: js/world-sled.js draws it itself, magnified six times, in place of map_fragment, and its grains' relief is not for grass)
-    /* off the road nobody mows: clumps of low growth with dark gaps between them, closest under the trees. The same picture three times as large and turned, over the fine one (one read more; not on the lowest quality) */
-    const wild = LOD.tier ? 'float caLg = texture2D( caTurf, vec2( 0.8 * caTv.x - 0.6 * caTv.y, 0.6 * caTv.x + 0.8 * caTv.y ) * ' + f(k / 3.2) + ' + 0.37, -0.4 ).g * ' + f(1 / turfM[1]) + ';\ncaG *= mix( vec3( 1.0 ), caLg * mix( vec3( 0.97, 0.9, 0.92 ), vec3( 1.02, 1.07, 0.84 ), smoothstep( 0.7, 1.35, caLg ) ), ( 0.9 - 0.35 * caW ) * ( 1.0 - pkSc ) * ( 1.0 - 0.8 * vCaT.y ) );\n' : '';
-    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + side + part('caTv') + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\n' + wild + 'float caLe = smoothstep( 0.34, 0.66, caG4.a + ( caM - 0.5 ) * 0.9 + ( caG4.g * ' + f(1 / turfM[1]) + ' - 1.0 ) * 0.5 );\ndiffuseColor.rgb *= mix( mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW ), caG * mix( vec3( 0.96, 0.94, 0.73 ), vec3( 0.9, 1.07, 0.76 ), caLe ), 0.85 * ( 1.0 - caW ) * ( 1.0 - pkSc ) );'));
+    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + side + part('caTv', -0.03, 0.05, wildM, k / 3) + '\ncaW = max( caW, smoothstep( 0.33, 0.45, vColor.g ) ) * ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ncaG *= mix( 1.0, caG.g * ' + f(1 / g) + ', 0.5 * ( 1.0 - caW ) * ( 1.0 - pkSc ) );\nfloat caLe = smoothstep( 0.34, 0.66, caG4.a + ( caM - 0.5 ) * 0.9 + ( caG4.g * ' + f(1 / wildM[1]) + ' - 1.0 ) * 0.5 );\ndiffuseColor.rgb *= mix( mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW ), caG * mix( vec3( 0.96, 0.94, 0.73 ), vec3( 0.9, 1.07, 0.76 ), caLe ), 0.85 * ( 1.0 - caW ) * ( 1.0 - pkSc ) );'), { value: wild });
     root.traverse((o) => { if (o.isMesh && (o.material === tMat || seen.has(o.material)) && !o.renderOrder) o.renderOrder = 1; });   // (the ground after the trees, the houses and the cars on it: what they hide is not coloured first)
   }
 
@@ -1446,7 +1465,7 @@
     cpFence(scen, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st); inView(root, out, st);
-    for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
+    for (const t of [turfT, wildT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
     out.chamarel = st;   // (what was built: the tests)
   };
 
