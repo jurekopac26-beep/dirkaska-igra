@@ -152,7 +152,7 @@ const Beg = (() => {
     if (!a.st && !a.hid) { a.x = a.x0; a.y = a.y0; a.z = a.z0; a.w = a.w0; a.d = 0; const g = b.gH(a.x0, a.z0), dy = a.y0 - g; a.dy = Number.isFinite(dy) ? dy : 0; a.off = a.off === 2 ? 2 : !Number.isFinite(dy) || Math.abs(dy) > 0.8 ? 1 : 0; b.ran++; }   // (off: on a stand, a platform, a car's roof: nowhere to run)
     b.act.add(a);
   }
-  function home(b, a) { a.st = 0; a.hid = false; a.x = a.x0; a.y = a.y0; a.z = a.z0; a.w = a.w0; b.act.delete(a); if (a.put) a.put(a); }
+  function home(b, a) { a.st = 0; a.hid = false; a.hx = null; a.x = a.x0; a.y = a.y0; a.z = a.z0; a.w = a.w0; b.act.delete(a); if (a.put) a.put(a); }
   function reset(b) { for (const a of [...b.act]) home(b, a); b.cars.clear(); b.t = null; }
   const wrap = (w) => Math.atan2(Math.sin(w), Math.cos(w));
   function frame(b, cars, t, dt) {
@@ -182,7 +182,9 @@ const Beg = (() => {
       else if (a.st === 2) { a.w += wrap(a.w0 - a.w) * Math.min(1, dt * 4);
         let ok = true; for (const k of K) if (level(k, a.y0) && ((k.x - a.x0) ** 2 + (k.z - a.z0) ** 2 < 100 || when(k, a.x0, a.z0, 1.5) < 2.5)) { ok = false; break; }
         if (!ok) a.tw = t; else if (t - a.tw > 1.2) a.st = 3; }
-      else if (a.st === 3) { const back = (a.x0 - a.x) ** 2 + (a.z0 - a.z) ** 2 < 0.01; if (back || step(b, a, a.x0, a.z0, WALK, dt)) { a.x = a.x0; a.y = a.y0; a.z = a.z0; const d = wrap(a.w0 - a.w); a.w += d * Math.min(1, dt * 6); if (Math.abs(d) < 0.06) { home(b, a); continue; } } }
+      else if (a.st === 3) {
+        const hv = dt > 1e-4 && a.hx != null ? Math.hypot(a.x0 - a.hx, a.z0 - a.hz) / dt : 0, q = (a.x0 - a.x) ** 2 + (a.z0 - a.z) ** 2, mv = a.mv = hv > 0 || (a.hx != null && a.mv), back = q < (mv ? 0.2 : 0.01) || (hv > 0 && q > 900); a.hx = a.x0; a.hz = a.z0;   // (hv: its place moves on, a skier on the trail: after it; too far behind: there)
+        if (back || step(b, a, a.x0, a.z0, WALK + 1.6 * hv, dt)) { a.x = a.x0; a.y = a.y0; a.z = a.z0; const d = wrap(a.w0 - a.w); a.w += d * Math.min(1, dt * 6); if (Math.abs(d) < (mv ? 0.3 : 0.06)) { home(b, a); continue; } } }
       for (const k of K) if (level(k, a.y) && hit(k, a.x, a.z, M_HIT)) { a.hid = true; a.st = 2; b.gone++; break; }   // the last moment: gone before the car is there
       if (a.put) a.put(a);
     }
