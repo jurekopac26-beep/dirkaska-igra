@@ -1051,9 +1051,15 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { if (k && k % (3 * Math.ceil(tiles.length / 9)) === 0) yield; const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       for (const V of bankine) {   // (the grass shoulders of the roads under the track)
-        const gb = new RB(true); let pg = -1;
+        const gb = new RB(true), prej = Float32Array.from(V.flat(2)); let pg = -1;
+        V.forEach((pts, i) => { for (const [e, o] of [[1, 2], [4, 3]]) {   // (the shoulder's top over the ground beside the road, which bit a notch out of the road's edge)
+          let y = pts[e][1]; const y1 = y + 0.5; for (const W of [V[i - 1] || pts, pts, V[i + 1] || pts]) for (const u of [0, 0.5, 1]) { const at = (k) => (lerp(pts[e][k], pts[o][k], u) + lerp(W[e][k], W[o][k], u)) / 2; y = Math.max(y, Math.min(y1, nrGround(at(0), at(2)) + 0.03)); }
+          pts[e][1] = y; } });
         for (const pts of V) { const q = gb.row(pts, pts.map(p => nrGCol(p[0], p[2])), pts.map(p => [p[0] / 14, -p[2] / 14])); if (pg >= 0) { gb.link(pg, q, 0, 2); gb.link(pg, q, 3, 5); } pg = q; }
-        addM(gb, gMat);
+        const me = addM(gb, gMat); if (me) { me.userData.prej = prej;   // (prej: the shape before the lift, for the animals' test of a free place, else a glade and its trees move; lit as the ground it runs into: with its own faces' normals, turned the other way than the slope, it was a pale band with a wavy edge)
+          const N = me.geometry.attributes.normal, pts = V.flat();
+          for (let k = 0; k < pts.length; k++) { const t = [1, 0.6, 0][Math.min(k % 6, 5 - k % 6)], [x, , z] = pts[k], gx = (nrGround(x - NRC, z) - nrGround(x + NRC, z)) / (2 * NRC), gz = (nrGround(x, z - NRC) - nrGround(x, z + NRC)) / (2 * NRC), l = Math.hypot(gx, 1, gz);
+            const a = N.getX(k) * (1 - t) + gx / l * t, b = N.getY(k) * (1 - t) + t / l, c = N.getZ(k) * (1 - t) + gz / l * t, n = Math.hypot(a, b, c); N.setXYZ(k, a / n, b / n, c / n); } }
       }
       if (bregovi.length) {   // (the banks of the ponds: damp earth by the water, then the terrain's own colour and picture)
         const gb = new GB(true), U = (p) => [p[0] / 14, -p[2] / 14], cr = (p, k) => { const c = nrGCol(p[0], p[2]); return k ? c : [c[0] * 0.6, c[1] * 0.52, c[2] * 0.5]; };
