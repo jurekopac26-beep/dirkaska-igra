@@ -274,6 +274,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turns: %(turns)s,   // the corners' apexes: the first hairpin, the left sweep, the esses (2), the kink, the second hairpin
     stands: [],
     sectors: %(sectors)s,   // the three sectors of the timing screens: to the left sweep, the esses and the second hairpin, the straight
+    visina: { oblaki: { pas: [340, 650], luknje: [[-15.6, 131.5, 20]] } },   // the second hairpin and the way out of it, the ring's highest part (2,372 to 2,377 m); the building by it stays clear
     dem: %(dem)s,
     lc: %(lc)s,
     sk: %(sk)s,

@@ -236,16 +236,34 @@ Skupni mehanizem za proge, ki gredo v hrib (`js/world-visina.js`, naloga 26. 12.
 visina: { oblaki: { pas: [3750, 4250] }, sneg: { jeseni: 2070 } },
 ```
 
-- `pas: [od, do]`: del ceste z oblakom v metrih od starta, 300 do 600 m v zgornjem delu vzpona. Ob koncih se oblak razredči (na dolžini do 110 m). Nad cesto pred pasom in za njim ga ni, tudi na sosednjih serpentinah ne.
+- `pas: [od, do]`: del ceste z oblakom v metrih od starta, 300 do 600 m v zgornjem delu vzpona, na progi, ki je tam v resnici dovolj visoko (merilo spodaj). Ob koncih se oblak razredči (na dolžini do 110 m). Nad cesto pred pasom in za njim ga ni, tudi na sosednjih serpentinah ne.
 - Oblak sta dve tanki plasti, 3,5 in 9 m nad tlemi, do ~75 m od ceste na obe strani; vzorec in hitrost sta kot na Pikesu. Kamera za avtom ga gleda od zgoraj (stoji 18,6 m nad avtom, zato plasti ne smejo više). Ob prepadu leži v višini ceste in ne visi po steni; kjer so kraki ceste drug nad drugim, ima vsak krak svojo višino oblaka.
 - `gostota` (privzeto 1): manjše število pomeni redkejši oblak, večje (do 1,6) gostejšega, za zelo svetla tla, na katerih se bel oblak slabo loči (`ngorongoro`, `katu`); lahko po letnih časih `{ poleti, jeseni, pozimi }`, izpuščen letni čas je brez oblakov. V dežju in ponoči je oblaka enako, drugačna je samo barva (sonce, nebo in megla proge).
 - `dvig` nad tlemi (3,5 m), `veter` `[x, z]` v m/s, `luknje: [[x, z, polmer], …]`: mesta brez oblaka v koordinatah igre, za hišo, ki bi jo plast presekala.
 - `sneg` (ni nujen): `poleti` in `jeseni` sta snežni meji v metrih nad morjem, izpuščen letni čas je brez snega; zimski sneg je del igre (`js/world-sneg.js`). Meja je višina, kjer je bela polovica severnega pobočja; ravnina je bela ~120 m više, južno pobočje več sto metrov više, stena ostane gola (razmerja po posnetkih prvega snega na Bâlei, oktober 2019, 2020 in 2022). `lega: 0` razliko med severom in jugom izklopi, `mehko` je širina raztrganega roba (24 m višine). `zaplate: [[x, z, polmer], …]` so stare poletne krpe v koordinatah igre, samo na mestih, ki jih pokaže posnetek.
 - Nov pas: izberi del z vzponom in razgledom, brez predora, galerije in hiš do ~20 m od ceste, nato preveri s slikami za avtom na začetku, v sredini in na koncu pasu. Neba in daljnih vrhov ni v sliki, zato sneg na oddaljenem vrhu ne pomaga.
 - Test: `tests/visina.test.js` (oblak čez cesto samo v pasu, nad cesto pod kamero, en klic risanja) in `tests/browser/visina.test.mjs`.
-- Golden: oblak je svoja mreža (`visina-oblaki`), zato se ob novem ali spremenjenem pasu spremeni zapis `world` v `tests/golden/proge/<id>.json`; 1. 1. 2027 pri vseh 28 progah spodaj in pri `pikes` (mreža `pkCloudRidge`), `pikesg` ostane enak.
+- Golden: oblak je svoja mreža (`visina-oblaki`), zato se ob novem ali spremenjenem pasu spremeni zapis `world` v `tests/golden/proge/<id>.json`; 1. 1. 2027 pri vseh 28 progah s pasom v tabeli spodaj in pri `pikes` (mreža `pkCloudRidge`), `pikesg` ostane enak. `portomoniz` je od iste naloge spet brez mreže, zato njegov zapis ostane, kot je bil pred oblaki.
 
-**Pas na 28 progah.** Kje je oblak, je izbira po naročilu uporabnika (del vzpona pri vrhu, v vseh letnih časih), **ne izmerjena lega oblakov**. Izmerjena je samo oblačnost: delež oblakov v % v višini doline, ceste in vrhov v oknu 12 × 12 km okoli proge (povprečje uporabnih posnetkov 2024 in 2025, 35–96 na letni čas; poleti junij–avgust, jeseni september–november, na južni polobli december–februar in marec–maj); stolpec »Oblaki« je sklep iz nje. Brez pasu ostanejo `envalira` (krog 721 m z ±10 m višine: visoko, a brez vzpona), `koli`, `krasnahorka`, `hiva` ter nizke, ravne in obalne proge.
+**Pas na 28 progah.** Kje je oblak, je izbira po naročilu uporabnika (del vzpona pri vrhu, v vseh letnih časih), **ne izmerjena lega oblakov**. Izmerjena je samo oblačnost: delež oblakov v % v višini doline, ceste in vrhov v oknu 12 × 12 km okoli proge (povprečje uporabnih posnetkov 2024 in 2025, 35–96 na letni čas; poleti junij–avgust, jeseni september–november, na južni polobli december–februar in marec–maj); stolpec »Oblaki« je sklep iz nje. 
+
+**Merilo: samo tam, kjer je cesta v resnici dovolj visoko** (kartica 102, 1. 1. 2027; oblaki na vse gorske proge). Pas dobi gorska proga, če velja oboje:
+
+1. pas leži v zgornjem delu proge. Izmerjeno iz višin v igri: sredina pasu je na 56–97 % višinskega razpona proge, 54–96 % ceste je nižje od nje (najmanj `ella`, ker je vrh nad hišami in železnico);
+2. cesta je v pasu vsaj ~500 m nad morjem. Na otokih s pasatom se dokumentirani pas oblakov ali meglic začne pri 500–800 m ([Samoa](https://www.oneearth.org/ecoregions/samoan-tropical-moist-forests/) ~650 m, [Mauritius](https://belombrepedia.belombre.com/en/node/17) 600–800 m, [Madeira](https://core.ac.uk/download/516513102.pdf) 800–1600 m na privetrni strani). Nižje pas ostane samo, če zapis proge sam pravi, da je greben pogosto v oblaku.
+
+Viri v točki 2 so prebrani samo v izvlečkih iskalnika, ne v celoti. Številka 500 m je naš sklep iz njih, ne meritev; za vsako progo posebej vira za spodnjo mejo oblakov nimamo.
+
+Spremembe po tem merilu:
+
+- **`envalira` dodana**: celotna cesta je na 2367–2377 m. Krog ima samo 10 m višinske razlike, zato je pas na njegovem najvišjem delu (druga lasnica in izhod iz nje), ne na vzponu.
+- **`portomoniz` umaknjen**: cesta je v pasu na 407–448 m, najvišja točka proge na 465 m, dokumentirani pas oblakov na Madeiri pa se začne pri ~800 m. Posnetki kažejo 57 % oblačnosti, a ne povedo, kako visoko je oblak. Povrne se z vrstico `visina: { oblaki: { pas: [150, 560] } },` ob `dem`.
+- **Nizki izjemi**: `vaoala` (410–435 m) ostane, ker je greben po zapisu proge pogosto v nizkem oblaku (`docs/proge/vaoala.md`); `chamarel` (303–346 m) ostane, ker je med petimi progami, ki jim videza ne spreminjamo.
+- **Prvih pet** (`kotor`, `sipka`, `chamarel`, `killar`, `katu`) je enakih kot na izhodiščni veji `proge/oblaki-visina-0101`. Od zbirne veje kroga 20 se razlikuje samo `killar` (`gostota` 0,8 namesto 0,6).
+
+**Brez pasu**, ker niso gorske ceste ali niso dovolj visoko: `koli` (131–308 m), `krasnahorka` (469–622 m, hrib v dolini), `hiva`, `nring` in `bathurst` (dirkališči) ter nizke, ravne in obalne proge. Zamrznjene proge vnos prezrejo. Kandidat po želji: `bathurst`, kjer je [jutranja megla na vrhu hriba že zadržala vožnje](https://speedcafe.com/fog-forces-delay-to-bathurst-6-hour-track-schedule/); pas bi bil tam pogled na meglo, ne na gorski oblak.
+
+Višine prog in pasov so v tabeli; `pikes` in `pikesg` imata svoj zapis v `js/world-pikes.js`.
 
 | Proga | Cesta (m) | Poleti: dolina/cesta/vrh | Jeseni | Oblaki | Sneg ob cesti (poleti, jeseni) | Pas oblaka (m od starta; višina ceste v njem) | Vir |
 |---|---|---|---|---|---|---|---|
@@ -263,11 +281,11 @@ visina: { oblaki: { pas: [3750, 4250] }, sneg: { jeseni: 2070 } },
 | `ujarras` | 1026–1314 | 71/73/78 | 72/73/82 | že v igri | ne | 2540–2860 (1262–1283 m) | A, C |
 | `tapini` | 606–515 | 68/68/58 | 61/61/52 | že v igri | ne | 120–440 (574–593 m) | A, C |
 | `santoantao` | 667–333 | neznano/neznano/23 | neznano/neznano/26 | že v igri | ne | 480–900 (677–713 m) | A, C |
-| `portomoniz` | 465–29 | 56/57/62 | 50/52/68 | da, zgoraj | ne | 150–560 (407–448 m) | A |
+| `portomoniz` | 465–29 | 56/57/62 | 50/52/68 | nad cesto | ne | brez: prenizko (pas je bil 150–560, 407–448 m) | A |
 | `chamarel` | 34–373 | 52/57/65 | 50/52/59 | že v igri | ne | 4360–4800 (303–346 m) | A, C |
 | `hiva` | do 99 | 9/9/9 | 16/16/16 | ne | ne | brez | A |
 | `caracoles` | 2200–2866 | 1/2/7 | 25/24/24 | ne | ne ob cesti (vrhovi od ~4100 m) | 8020–8520 (2712–2744 m) | A |
-| `envalira` | v igri od 0 | 28/29/35 | 46/44/47 | rahlo, po želji | že v igri (vedno zima) | brez | A |
+| `envalira` | 2367–2377 | 28/29/35 | 46/44/47 | rahlo, po želji | že v igri (vedno zima) | 340–650 (2372–2377 m), luknja za stavbo ob drugi lasnici | A |
 | `tianmen` | 791–1218 | 64/77/81 | 63/65/67 | da | ne | 3450–3950 (1142–1191 m) | A |
 | `trebevic` | 813–1114 | 26/28/28 | 63/57/55 | da, več jeseni | ne | 2880–3320 (1141–1155 m) | A |
 | `rastro` | 1097–1421 | 61/56/55 | 61/52/51 | že v igri | ne | 2620–3060 (1332–1384 m) | A, C |

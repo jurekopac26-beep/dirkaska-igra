@@ -242,6 +242,7 @@ Na telefonu (`perf.test.mjs`): povprečno / največ 217 / 267 klicev, 529 / 685 
 ## Raziskava kraja (dodelava, PR »Dodelava proge: Porto Moniz, Portugalska«)
 
 - **Lega**: severozahodni rt Madeire (32,86° S, 17,17° Z), mestece na nizki lavini ploščadi ob Atlantiku, nad njim strmo severno pobočje do planote Paul da Serra (~1400 m).
+- **Oblak čez cesto umaknjen** (1. 1. 2027): vrh proge je na ~465 m, dokumentirani pas oblakov na Madeiri pa se začne pri ~800 m (`docs/realizem.md`, »Oblaki in sneg v višinah«).
 - **Podnebje**: blago subtropsko oceansko; severovzhodni pasat, oblaki na pobočju, poleti suho in toplo ob morju, valovi s severozahoda (privzetek: splošno poznavanje, brez meritev).
 - **Kamnina**: bazaltni lavini tokovi s plastmi rdečkastega tufa in žlindre; na obeh straneh mesta visoke morske pečine, mesto in kopališče na nizki temni lavi (OSM `natural=bare_rock`, `natural=coastline`).
 - **Rastje**: terase s pašniki, zunaj gozda še nekaj vinogradov v vetrobranih iz rese, med serpentinami nizek gozd lovorja in rese (OpenStreetMap), više lovorov gozd in evkalipti (ESA WorldCover).
