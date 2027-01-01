@@ -214,7 +214,7 @@ Pregled najšibkejših mest od zadaj, na vsakih 150 m kroga. Vse v `js/world-bik
 
 1. **Krošnje in nizko rastje** niso več gladke ploskve: listje in iglice iz ene majhne slike, smreke z vejami v vencih na ~1,4 m, rob krošnje raztrgan. Brez novih oglišč.
 2. **Zelene in rjave krpe na tratah in gozdnih tleh** se proti robu razredčijo; prej so bile sedemkotniki z ostrim robom. Tlakovani pasovi ležijo nad njimi, kot prej.
-3. **Robovi zemeljskih in makadamskih poti** so neenakomerno zaraščeni.
+3. **Robovi zemeljskih in makadamskih poti** so neenakomerno zaraščeni. (Popravek 1. 1. 2027: trakovi so bili obrnjeni navzdol in se v igri niso videli; vidni so šele od osmega kroga.)
 4. **Prod v pasteh** je enakomeren, brez poševnih svetlih valov (risala sta jih barva graditelja in peščene sipine iz `js/vzmetenje.js`).
 5. **Nepokošeni travniki** (OSM `natural=grassland`: w554499898, w554499899, w930687803, w1094957610; najbolj vidno ~1.000–1.300 m desno): bolj suh ton in šopi bilk, visoki 0,4–0,8 m. Moč košnje (`BK_MOW = 0.4`) je nespremenjena.
 
@@ -227,3 +227,45 @@ Na nastavitvi NIZKA ostanejo krpe in robovi poti kot prej, bilk in raztrganih ro
 **Ostane:** drobne svetle lise na bankini ob asfaltu (450, 2.250 m; izvor ni najden), nekaj svetlih peščenih krp z ostrim robom (1.050 m; 3.450 m za zidom iz gum), enolične servisne ceste (1.050, 3.450 m), migotanje mreže ograj.
 
 Varujeta `tests/browser/bikernieki-videz7.test.mjs` (vse našteto je narisano, bilk ni bliže kot 3 m od asfalta, druga proga nespremenjena) in vrstni red nalaganja v `tests/bikernieki.test.js`.
+
+## Osmi krog: trate po satelitu, bankina, tla, pasti, poti, bližnja drevesa (1. 1. 2027)
+
+Naloga P18, 1. krog. Primerjava igre z dovoljenimi viri na 19 mestih kroga (60, 300, 450, 600, 800, 1.050, 1.250, 1.450, 1.750, 1.925, 2.100, 2.250, 2.420, 2.600, 2.760, 2.860, 3.000, 3.200 in 3.450 m, levo in desno): posnetka Sentinel-2 L2A (27. 6. 2024 in 7. 6. 2026, 10 m), ESA WorldCover 2021, OSM, višina krošenj Meta in WRI, višinski model. Fotografij spet ni bilo mogoče pregledati (Wikimedia Commons zavrača to okolje), zato je vse, kar je manjše od ~10 m (oblika krošenj, zaplate, kolesnice, kamni), **privzeto** po splošnem znanju o borovem gozdu na sipinah. Potek ceste, širine, trki, vožnja in lega predmetov so nespremenjeni.
+
+Največje razlike do resnične proge in kaj je zdaj v igri:
+
+1. **Trate niso bile enake zelene barve.** Satelit kaže na ravnini ob startu napol gole trate (NDVI ~0,3), pri 1.050 m desno 0,42, ob jezeru in gozdu 0,7–0,9; v igri je bila povsod ista živa zelena. Zdaj jih barva mreža suhosti (20 m, 54 × 82 točk, iz obeh posnetkov; samo točke, ki so po WorldCover trava, brez krošenj, dovolj daleč od ceste). Kjer satelit trate ne loči od gozda (ozki pasovi v gozdu), velja srednja suhost.
+2. **Bankina** ima ob asfaltu izhojen peščen rob (prej drobne svetle lise), razen ob robnikih, pasteh in boksih.
+3. **Tla** imajo svojo podlago: v gozdu iglice, mah in goli pesek sipin, na tratah šopi, suha trava in pesek; robovi krp so mehki.
+4. **Pasti**: siv prod (odločitev uporabnika) s kamni, brazdami in plevelom ob robu. Vogali so zaobljeni, rob je neenakomerno zaraščen (na topih koncih zajede do ~1,5 m) v barvi trave ali gozdnih tal ob njem. To je samo videz: območje proda za vožnjo (`T.sand`) je isto.
+5. **Poti**: makadam s kolesnicama in travnato sredino, na robovih asfaltnih poti pesek in iglice, pešpoti izhojene po sredini. Robovi netlakovanih poti so zdaj vidno zaraščeni (glej popravek pri sedmem krogu).
+6. **Bližnja drevesa** (do ~70 m od proge) imajo svoje oblike: smreka z visečimi vejami, bor z oranžnim zgornjim deblom in ploščatimi blazinami krošnje, breza z belim deblom. Bori in smreke so jeseni zeleni (prej rumeni in rdeči), lubje ohrani svojo barvo (prej je imela približno tretjina borov rdeča ali oranžna debla), breze so zlato rumene (prej rdeče).
+
+Pozimi dobijo zaraščeni robovi in krpe enak sneg kot tla ob njih, poti pa sneg ob kolesnicah in med njima ter ob robovih asfalta; kopni ostaneta kolesnici oziroma shojena steza (skupni sneg iz `js/world-sneg.js` prosojne materiale in ceste izpusti, poti so bile prej pozimi cele rjave).
+
+Na nastavitvi NIZKA ostanejo preprosta tla in drevesa, pasti imajo ravne konce; barve trat, peščeni rob, zeleni iglavci in jesenske barve debel in brez so tudi tam.
+
+**Meritve osmega kroga.** Barva trat na sliki igre (rdeča/zelena in modra/zelena), prej → zdaj: 1.050 m levo 0,70/0,44 → 0,94/0,65; 1.050 m desno 0,86/0,35 → 0,89/0,59; 3.200 m levo 0,71/0,41 → 0,78/0,56. Satelit: suhe trate (NDVI 0,3–0,5) ~1,00/0,88, srednje (0,5–0,7) 0,93–0,99/0,77–0,85, zelene (0,7–0,8) 0,85–0,88/0,75–0,77; igra ostaja nekoliko toplejša. Telefon (NIZKA, `tests/browser/perf.test.mjs`): povprečno 166 klicev risanja (največ 202), 373 tisoč oglišč (največ 452 tisoč), JS 3,07 ms na sličico, brez napak. Robovi pasti in poti se zgradijo enkrat ob nalaganju (~0,2 s na računalniku v oblaku; na NIZKI jih ni), med vožnjo nimajo svojega izračuna. VISOKA, suh dan, tisoč oglišč / klici:
+
+| mesto | prej | zdaj |
+|---|---|---|
+| 60 m | 473 / 105 | 503 / 106 |
+| 450 m | 330 / 113 | 422 / 113 |
+| 800 m | 419 / 106 | 613 / 106 |
+| 1.050 m | 831 / 147 | 964 / 149 |
+| 1.250 m | 505 / 109 | 649 / 110 |
+| 1.925 m | 470 / 114 | 653 / 114 |
+| 2.250 m | 509 / 125 | 814 / 125 |
+| 2.420 m | 524 / 126 | 814 / 126 |
+| 3.200 m | 473 / 115 | 575 / 115 |
+| 3.450 m | 769 / 134 | 808 / 135 |
+
+**Golden** (osveži jure.kopac26, tu ni spremenjen): `tests/golden/perf.json`, `bikernieki`: `calls` 168 → 166, `kverts` 385 → 373, `maxKverts` 456 → 452, `maxCalls` ostane 202, `jsMs` po stroju. `tests/golden/proge/bikernieki.json`, `world.bikernieki`: `verts` 986.177 → 991.878, `world` in `groups` za `-:MeshLambertMaterial` (57 kosov tal, 12 pasti, 280 množic dreves), `osmWays`, `robMehki` in `robPoti`; do osvežitve je zato `tests/browser/world.test.mjs` pri tej progi rdeč. Število mrež (760), primerkov v množicah (17.266), predmetov (62) in gledalcev (30) ostane, `sim` in `races` tudi (potek, širina in vožnja so isti).
+
+**Slike:** veja `slike/bikernieki-P18-0101`, deset parov prej/potem (60, 450, 800, 1.050, 1.250, 1.925, 2.250, 2.420, 3.200 in 3.450 m), opis v `slike.md`.
+
+**Zasluge** (vrstica za `README.md`, v ločenem PR; WorldCover, OSM, višine in krošnje so tam že): »Barve trat Biķerniekov (`js/world-bikernieki-videz7.js`): Contains modified Copernicus Sentinel data (2024, 2026): Sentinel-2 L2A, posnetka 27. 6. 2024 in 7. 6. 2026 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).«
+
+**Ostane:** gozdna tla so jeseni toplo oranžno rjava; breze imajo pozimi še liste (tako je bilo že prej); ozki pasovi trave v gozdu imajo privzeto srednjo suhost; oblika dreves, zaplat in kolesnic ni preverjena s fotografijami.
+
+Varuje `tests/browser/bikernieki-videz7.test.mjs` (suha trata ob startu in zelena v zadnjih zavojih, podlaga tal, pasti in poti, zaraščeni robovi gledajo navzgor v barvi tal, pasti so ob robu zaraščene in v sredini gole, oblike bližnjih dreves, zeleni iglavci, oznake iglic, listja in lubja za jesen, enako močan sneg na robovih, krpah in poteh kot na tleh, NIZKA ostane preprosta, druga proga nespremenjena).

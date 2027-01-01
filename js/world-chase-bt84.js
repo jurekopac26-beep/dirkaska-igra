@@ -5,8 +5,8 @@
    the woods and wet hollows had only flat colour on the ground, nothing standing.
    Biķernieki (docs/proge/bikernieki.md: »asfalt z rdeče-belimi robniki; v ovinkih peščeni izletni pasovi, drugod pokošena trava«,
    »borov gozd s smrekovimi sestoji in brezami, na odprtem pokošene trate s peščenimi zaplatami, v mokrih kotanjah visoka trava«;
-   chained on its look's LK.extra, js/world-rbring.js): on the grass edge past the asphalt (never on a kerb, a sand trap or the pits'
-   side) the worn pale sand showing through the mown grass; from ~2 m behind the barriers to ~60 m in the woods the young spruces and
+   chained on its look's LK.extra, js/world-rbring.js): the worn pale sand on the grass edge past the asphalt is drawn in the verge's own
+   colours since (js/world-bikernieki-videz7.js, LK.verge); here from ~2 m behind the barriers to ~60 m in the woods the young spruces and
    pines in low dark cushions with grass tufts at the woods' edge, in the wet hollows the tall grass in tufts; the open mown lawn stays
    mown (only a few low tufts on its sand). All in the builder's own scenery chunks (no draw is added).
    Nothing where another leg's road is nearer, in the builder's excluded places, on a face too steep or far below the road. The terrain,
@@ -45,7 +45,9 @@
     // the ground): the patches go on it, not under it
     const gV = (x, z) => { const q = nrNear(x, z), g = nrGround(x, z) + 0.06; if (q.i < 0) return g; const e = q.d - w;
       return Math.max(g, T.hy[q.i] + (e <= 0 ? 0 : e <= 1.2 ? -0.04 * e / 1.2 : -0.04 - 0.06 * Math.min(1, (e - 1.2) / 0.6))); };
-    // the worn edge: past the asphalt's edge (no kerb there), a flat patch of the sand through the mown grass
+    // the worn edge: past the asphalt's edge (no kerb there), a flat patch of the sand through the mown grass. Not laid any more: round spots of one colour each, they read as stones; the verge is worn
+    // in its own colours now (js/world-bikernieki-videz7.js, LK.verge). The numbers are still drawn: what stands behind the barriers stays where it was
+    const meh = BT.mehka; BT.mehka = () => {};
     for (let i = 0; i < N; i += Math.max(1, Math.round(2.6 / T.ds))) for (const sd of [-1, 1]) {
       if (R() > 0.6) continue;
       let kk = false; for (let d = -3; d <= 3 && !kk; d++) kk = kerb(((i + d) % N + N) % N, sd);
@@ -55,6 +57,7 @@
       const q = nrNear(x, z); if (q.i < 0 || Math.abs(q.i - i) * T.ds > 6 || q.d < w + r * 0.7 || q.dd > 0 || ex(x, z)) continue;
       soil(scen, gV, x, z, r, R() < 0.55 ? BKC.worn(R) : BKC.sand(R), R, 0.02); st.rob++;
     }
+    BT.mehka = meh;
     // behind the barriers, ~2 to ~60 m: what stands in the woods and the wet hollows
     for (let i = 0; i < N; i += Math.max(1, Math.round(3.2 / T.ds))) for (const sd of [-1, 1]) {
       if (pit(i * T.ds, sd)) continue;
