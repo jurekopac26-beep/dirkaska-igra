@@ -89,6 +89,7 @@
   }
   function attach(race, scene) { drop(); if (race && race.snp && root.THREE && scene) G = build(race, scene); }
   function step(race, scene) {
+    if (!G && race && race.snp) attach(race, scene);   // (the snow came during a winter race that began dry)
     if (!G || G.race !== race) return;
     if (G.grp.parent !== scene) scene.add(G.grp);   // (the world built again under the same race: the tracks stay)
     G.grp.visible = !!race.snp; if (!race.snp) return;
