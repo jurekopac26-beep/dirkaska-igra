@@ -664,7 +664,7 @@
       }
       if (late && late()) yield;
     }
-    const P = (World.api.IChunks && World.api.IChunks.vzeta) || [];   // (1. 1. 2027, N1: a tree the belt by the road took away, js/world.js ZALET, still counts here, one the belt put there does not, near: the glades stay where they were)
+    const P = (World.api.IChunks && World.api.IChunks.vzeta) || [];   // (1. 1. 2027, N1: a tree taken away on a track with a belt by the road, js/world.js ZALET, still counts here, one the belt put there does not, near: the glades stay where they were)
     for (let q = 0; q < P.length; q += 2) { const key = Math.floor(P[q] / HCELL) + ',' + Math.floor(P[q + 1] / HCELL); let L = trees.get(key); if (!L) trees.set(key, L = []); L.push(P[q], P[q + 1], 0, VZET); }
     return { trees, n, cell: HCELL };
   }
