@@ -178,7 +178,7 @@
   // this track's own near trees, of height 1 (the far ones and all of NIZKA keep the plain shapes of js/world-harju.js, and the colours are theirs): 0 a Norway spruce in whorls of separate hanging boughs
   // round a dark middle, 1 an old Scots pine, grey-brown below and orange up high, with flat cushions of needles at the ends of bare limbs, 2 a silver birch with a light crown of hanging clumps.
   // aPo tells the crowns' shader (js/world-bikernieki-videz7.js) what a face is: [1 a spruce's bough, 2 pine needles, 3 birch leaves, 4 bark, 5 a birch's bark, 0 the plain look; along the bough 0..1; off its middle 0..1];
-  // with the plain look: [0; 1 an evergreen's needles; 1 a pine's, 0 a spruce's] (bkEver: the same on the plain shapes)
+  // with the plain look: [0; 1 an evergreen's needles; 1 a pine's, 0 a spruce's], else [0; 0; 3 birch leaves, 4 bark, 5 a birch's white bark, 0 none of these] (bkEver: the same on the plain shapes)
   function bkTree(kind) {
     const b = new API.AB(), Q = [], R = rng(6007 + kind * 11), f = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
     const mark = (k, u, v) => { while (Q.length < b.P.length) Q.push(k, u || 0, v || 0); };
@@ -226,9 +226,12 @@
     }
     const g = b.geometry(); g.setAttribute('aPo', new THREE.Float32BufferAttribute(Q, 3)); g.userData.treeH = [1.04, 0.936, 0.921][kind]; return g;   // (treeH: the plain shapes' heights, so that IChunks thins out the very same trees as with them)
   }
-  function bkEver(g, kind) {   // (pines and spruces stay green in autumn: the plain shapes' needles marked for the crowns' shader)
+  function bkEver(g, kind) {   // (the plain shapes marked for the crowns' shader: in autumn pines and spruces stay green, birches turn yellow, bark keeps its colour)
     const C = g.attributes.color; if (g.attributes.aPo || !C || typeof THREE === 'undefined') return g; const Q = new Float32Array(C.count * 3);
-    if (kind < 2) for (let i = 0; i < C.count; i++) if (C.getY(i) > C.getX(i) && C.getY(i) > C.getZ(i)) { Q[i * 3 + 1] = 1; Q[i * 3 + 2] = kind; }
+    for (let i = 0; i < C.count; i++) {
+      const r = C.getX(i), leaf = C.getY(i) > r && C.getY(i) > C.getZ(i);
+      if (leaf && kind < 2) { Q[i * 3 + 1] = 1; Q[i * 3 + 2] = kind; } else Q[i * 3 + 2] = leaf ? 3 : kind === 2 && r > 0.6 ? 5 : 4;
+    }
     g.setAttribute('aPo', new THREE.BufferAttribute(Q, 3)); return g;
   }
 

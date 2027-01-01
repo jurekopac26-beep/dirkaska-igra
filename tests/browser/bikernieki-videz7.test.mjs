@@ -55,11 +55,12 @@ try {
           if (wide(i) > 0.3) { ask(o.trap.edge, i, 0.001); ask(o.trap.edge, i, 0.999); if ([-4, -3, -2, -1, 0, 1, 2, 3, 4].every(d => hi(i + d) > 0 && wide(i + d) > 4)) ask(o.trap.middle, i, 0.5); }
         }
       }
-      // the trees' shapes 0..2 near, 3..5 far (spruce, pine, birch): triangles, height, the height IChunks thins by, needles marked as evergreen
+      // the trees' shapes 0..2 near, 3..5 far (spruce, pine, birch): triangles, height, the height IChunks thins by, how many vertices aPo marks as what (0 nothing, 1 a spruce's needles, 2 a pine's, 3 birch
+      // leaves, 4 bark, 5 a birch's white bark)
       if (LK && LK.videz7) for (let k = 0; k < 6; k++) {
-        const g = LK.woods.geo(k), A = g.attributes, Q = A.aPo; let top = 0, ever = 0;
-        for (let i = 0; i < A.position.count; i++) { top = Math.max(top, A.position.getY(i)); const a = Q ? Q.getX(i) : 0; if (Q && (a < 0.5 ? Q.getY(i) > 0.5 : a < 2.5)) ever++; }
-        o.trees.push({ tri: (g.index ? g.index.count : A.position.count) / 3, top: +top.toFixed(2), h: g.userData.treeH || 0, ever });
+        const g = LK.woods.geo(k), A = g.attributes, Q = A.aPo; let top = 0; const kv = [0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < A.position.count; i++) { top = Math.max(top, A.position.getY(i)); kv[Q ? Math.round(Q.getX(i) > 0.5 ? Q.getX(i) : Q.getY(i) > 0.5 ? Q.getZ(i) + 1 : Q.getZ(i)) : 0]++; }
+        o.trees.push({ tri: (g.index ? g.index.count : A.position.count) / 3, top: +top.toFixed(2), h: g.userData.treeH || 0, kv });
       }
       return o;
     });
@@ -77,11 +78,11 @@ try {
   const [bare, green] = r.lawn.map(l => l[0] > 20 ? l[1] / l[2] : 0);
   T.check('the lawns after the satellite: bare by the start, green in the last bends', bare > 1.1 && green > 0.9 && green < 1.08, `red/green ${bare.toFixed(3)} and ${green.toFixed(3)}, ${r.lawn.map(l => l[0]).join(' and ')} vertices`);
   T.check('aPo is there for every vertex wherever a shader reads it, and not on the world\'s joined meshes', r.full > 30 && !r.bare && r.joined > 0 && !r.extra, `${r.full} meshes with it, ${r.bare} without; ${r.joined} joined, ${r.extra} with it`);
-  const tr = JSON.stringify(r.trees), ever = (t) => t.length === 6 && t.every((g, k) => (k % 3 < 2) === (g.ever > 0));
+  const tr = JSON.stringify(r.trees), marks = (t) => t.length === 6 && t.every(({ kv, h }, k) => !kv[0] && [0, 1, 2].every(j => (kv[j + 1] > 0) === (k % 3 === j)) && (k % 3 === 0 && !h || kv[4] + kv[5] > 0));   // (a plain spruce has no trunk)
   T.check('its own near trees: of height 1, thinned by the plain ones\' heights, at most 130 triangles', r.trees.length === 6 && r.trees.slice(0, 3).every(g => g.tri > 90 && g.tri <= 130 && g.top > 0.9 && g.top < 1.1 && g.h > 0.9), tr);
-  T.check('pines and spruces are marked as evergreens, birches are not', ever(r.trees), tr);
+  T.check('every face of the trees is marked as what it is, so that autumn leaves needles green and bark its colour and turns birches yellow', marks(r.trees), tr);
   const n = await look('bikernieki', { quality: 'normal', detail: 'low' }), low = n.r;
-  T.check('NIZKA: the plain ground and ways, the plain trees (at most 70 triangles), evergreens marked', !low.keys.bkTlaN && !low.keys.bkPot && !low.keys.bkStz && !low.bare && !low.extra && low.keys.bkKr > 20 && low.trees.every(g => g.tri <= 70) && ever(low.trees), JSON.stringify([low.keys, low.bare, low.extra, low.trees]));
+  T.check('NIZKA: the plain ground and ways, the plain trees (at most 70 triangles), marked too', !low.keys.bkTlaN && !low.keys.bkPot && !low.keys.bkStz && !low.bare && !low.extra && low.keys.bkKr > 20 && low.trees.every(g => g.tri <= 70) && marks(low.trees), JSON.stringify([low.keys, low.bare, low.extra, low.trees]));
   const b = await look('zandvoort');
   T.check('another track has none of it', !b.r.soft && !b.r.grass && !b.r.keys.bkKr && !b.r.keys.bkPr && !b.r.keys.bkTlaN, JSON.stringify(b.r.keys));
   T.check('no errors', errors.length + n.errors.length + b.errors.length === 0, [...errors, ...n.errors, ...b.errors].slice(0, 2).join(' | ').slice(0, 600));

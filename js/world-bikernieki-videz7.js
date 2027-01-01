@@ -161,13 +161,23 @@
         diffuseColor.rgb = lc * ( kd < 4.5 ? 0.68 + 0.55 * a : 1.0 - 0.72 * smoothstep( 0.62, 0.72, k ) );
       }
     }`;
-  // ... and in the vertex shader, on every tier: in autumn World's season turns every plant's vertex colour yellow or red. A pine's and a spruce's needles (aPo) go back to green, as light as they then are;
-  // in summer and under snow their red is never this far over their blue
+  // ... and in the vertex shader, on every tier: in autumn World's season paints every plant's vertex colour, and the almost white tint of every whole tree with its trunk, yellow, orange or red. By what aPo
+  // says a face is (kv: 1 a spruce's needles, 2 a pine's, 3 birch leaves, 4 bark, 5 a birch's white bark), needles go back to green, birches turn golden yellow (not red as a maple), each as light as it then
+  // is, and bark keeps its own colour. In summer and under snow no colour is this red: nothing changes
   const EVER = VTX + `
-    if ( aPo.x < 0.5 ? aPo.y > 0.5 : aPo.x < 2.5 ) {
-      float mx = max( vColor.r, max( vColor.g, vColor.b ) ), mn = min( vColor.r, min( vColor.g, vColor.b ) ), pi = aPo.x < 0.5 ? aPo.z : aPo.x - 1.0;
-      vColor.rgb = mix( vColor.rgb, mix( vec3( 0.28, 0.5, 0.285 ), vec3( 0.29, 0.5, 0.25 ), pi ) * ( mx + mn ), smoothstep( 0.15, 0.3, ( vColor.r - vColor.b ) / max( mx, 0.001 ) ) );
-    }`;
+    float kv = aPo.x > 0.5 ? aPo.x : aPo.y > 0.5 ? aPo.z + 1.0 : aPo.z;
+    if ( kv > 0.5 && kv < 3.5 ) {
+      float mx = max( vColor.r, max( vColor.g, vColor.b ) ), mn = min( vColor.r, min( vColor.g, vColor.b ) );
+      vec3 own = kv < 1.5 ? vec3( 0.28, 0.5, 0.285 ) : kv < 2.5 ? vec3( 0.29, 0.5, 0.25 ) : vec3( 0.95, 0.72, 0.15 );
+      vColor.rgb = mix( vColor.rgb, own * ( mx + mn ), kv < 2.5 ? smoothstep( 0.15, 0.3, ( vColor.r - vColor.b ) / max( mx, 0.001 ) ) : smoothstep( 0.0, 0.1, ( vColor.r - vColor.g ) / max( mx, 0.001 ) ) );
+    }
+    #if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )
+      if ( kv > 3.5 ) {
+        vec3 bc = color.rgb, ti = instanceColor.rgb;
+        if ( kv > 4.5 ) bc = mix( bc, vec3( 0.89, 0.89, 0.85 ), smoothstep( 0.12, 0.3, ( bc.r - bc.b ) / max( bc.r, 0.001 ) ) );
+        vColor.rgb = bc * mix( ti, vec3( 0.95 ), smoothstep( 0.12, 0.3, ( ti.r - ti.b ) / max( ti.r, 0.001 ) ) );
+      }
+    #endif`;
   const LOW = (cut) => `
     float a = texture2D( uLeaf, ( vLf.xz + vLf.y * vec2( 0.62, 0.35 ) ) * 0.9 ).r, b = texture2D( uLeaf, ( vLf.zx * vec2( 1.0, -1.0 ) + vLf.y * vec2( -0.5, 0.8 ) ) * 0.47 ).r, lf = a * 0.6 + b * 0.4;
     ${cut ? 'if ( lf < max( 0.62 - vLe * 0.75, 0.42 ) ) discard;' : ''}
