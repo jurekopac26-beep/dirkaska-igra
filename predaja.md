@@ -29,13 +29,13 @@ Fetch ene veje (nikoli `--depth`), `git merge-tree --write-tree` proti oddanim v
 - P24 session_01WbgGzuxhypQW1VKX5DXZF9: potrjen; združi P15, končni SHA
 - P2c session_01WbgGzsHwXkJ7KoAwtQEdB4: združi P2, prozorna stekla vrat, P2f, P2l do P2o, nato P2i
 - P2j session_01WbgGzt7hfZ7eR4wVwBiGzT: slike spojlerjev za uporabnika
-- P11 session_01WbgGzuH9DG6C3G9zMZN11k: skupna koda, Pikes, Chapman narejeni, druge proge; povej ji, da smerokaza na Chapmanu pri 1960 m desno ni več
+- P11 session_01WbgGzuH9DG6C3G9zMZN11k: skupna koda, Pikes, Chapman narejeni, druge proge; ve za smerokaz na Chapmanu in da mora združiti P25
 - P12 session_01WbgGzuPUDytn5zaRsYT6X5: pred predajo združi P21
 - P15 session_01WbgGztk7AVFtyrQx2KJQkw: predan, v ozadju brskalniški testi
 - P16 session_01WbgGzsMVrVbXt8JSdnwNsT
 - #685 session_01WbgGztm1jPyu7xUgUvSyL6: združi P2 in P2d, predaja
 - Table CP, štart, cilj session_01WbgGzsXmj4RwFbNviULDAa: slike v potrditev
-- P25 in P29 session_01WbgGzs3eoPbdSugEYNUd8P: slike zavornih tabel v potrditev
+- P29 session_01WbgGzs3eoPbdSugEYNUd8P: zadnji testi, nato predaja (P25 je že v ZA NALAGANJE)
 - P28 session_01WbgGzuQoahEMg8UnhpjKaf
 - P6 in P8 session_01WbgGzr7afDq4kcNB5BTMdv
 - P7 in P10 session_01WbgGzugokeiZPH64GZCi3q: slike poškodb cisterne

@@ -25,6 +25,8 @@
 
 11. **P18 in P14 Koror, 1. krog: pripravljeno.** `proge/koror-P18-0101`, vzemite točno `c76f1d18e402da86b46cb6be6671e9f994749dca` (2. krog teče na isti veji). Videz potrdil uporabnik. Koror, stamp in shards zeleni pri koordinaciji; brez sporov. Osvežite golden koror in perf. Slike: `slike/koror-P18-0101`.
 
+12. **P25, zavorne table samo na dirkališčih: pripravljeno.** `proge/zavorne-table-P25-0101`, vzemite točno `51db8d4287c70eeb833873f1e62f2d7449d20f84`. Hakone, hiva, zurich, stamp in shards zeleni pri koordinaciji; brez sporov z oddanimi (P11 jo združi pri sebi). Osvežite golden `world`: zurich, london, hakone, hiva. Slike: `slike/zavorne-table-P25-0101`.
+
 P17 je v krogu 16. P3 s P3b (`3b1702b8f3`) in M0 (`c72d2b1bfe`) sta sprejeta in gresta v krog 17.
 
 **Spori med vejami (preverjeno ob 05.27):** največ jih ima #685 (`avti/velika-vozila-685-0101`) z vejami garaže P1, P2, P2c, P2d, P2j (`js/garage.js`, `js/garage3d.js`), nato P2c s P2j. Kdor odda pozneje, pred predajo združi že oddane veje in spor reši sam. P22 in P15 sta z drugimi brez sporov, razen P15 s P24 v `js/game.js`.
@@ -39,7 +41,7 @@ Tapini čaka popravek ene ploskve in golden.
 
 **Table CP, štart in cilj: uporabnik je izbral mešano** (CP platno, štart portal, cilj napihljiv lok, dirkališča mrežni most). Nadomešča odločitev 717 B s 27. 12. Delo: `proge/table-mesano-0101`, seja je ustvarjena ob 05.10.
 
-1. 1. 2027 ob 06.28 (celotno stanje vsakih 15 minut, novosti takoj; tabla pregledana vsakih 5 minut)
+1. 1. 2027 ob 06.33 (celotno stanje vsakih 15 minut, novosti takoj; tabla pregledana vsakih 5 minut)
 
 - **Začeto na novo:** Montréal, robniki in asfalt ob 8. in 9. ovinku (`proge/montreal-robniki-0101`, 05.08); table mešano (`proge/table-mesano-0101`, 05.10). P25 zavorne table in nato P29 temne ceste (`proge/zavorne-table-P25-0101`, `meni/temne-ceste-P29-0101`, 05.41). P28 trki v avtošoli (`sola/trki-P28-0101`, 05.43). P6 meje VISOKE grafike in nato P8 NIZKA (`grafika/meje-P6-0101`, `grafika/nizka-P8-0101`, 05.49). P7 poškodbe Titana s cisterno in nato P10 nestalni testi (`trki/cisterna-poskodbe-P7-0101`, `testi/nestalni-P10-0101`, 05.52). N1 gozd v izletni coni in N2 obroči OSM (`proge/izletna-gozd-N1-0101`, `orodja/obroci-osm-N2-0101`, 06.05). N3 telefon, sence in N4 optimizacije prog (`grafika/telefon-sence-N3-0101`, `grafika/optimizacije-N4-0101`, 06.12).
 - **Nova stopnja:** P23, luč zdaj poči kot šipa (`6a55e81ff`); slike za uporabnika sledijo.
