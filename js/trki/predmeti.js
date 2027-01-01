@@ -34,6 +34,7 @@ var TRKI_PREDMETI = (function () {
     { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm (2–4 m visoko: 8–45 kg)', masa: 20, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: 'drevesce_3' },
     { id: 'miza_kul', ime: 'narisana lesena piknik miza s klopema (v enem kosu)', masa: 110, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'miza_kul' },
     { id: 'kos_beton', ime: 'betonski koš za smeti', masa: 180, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne; avto dobi udrtino', vrsta: 'kos_beton' },
+    { id: 'kos_stebricek', ime: 'narisan koš za smeti na stebričku', masa: 12, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti', vrsta: 'kos_stebricek' },
     // predmeti dneva dirke (narisani v pokrajini, World.p11; mase: OCENA iz razpona podobnih izdelkov)
     { id: 'stozec_kul', ime: 'narisan prometni stožec', masa: 3, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'stozec_kul' },
     { id: 'kol', ime: 'količek za trak (les ali plastika do 5 cm)', masa: 2, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti', vrsta: 'kol_kul' },
@@ -63,6 +64,7 @@ var TRKI_PREDMETI = (function () {
     { id: 'klop_tla', ime: 'lesena klop na jeklenih nogah v tleh', masa: 40, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 10 km/h trdno, nad tem jo izruje', vrsta: 'klop_kul' },
     { id: 'tabla_jeklo', ime: 'tabla na jeklenem stebru 100 mm', masa: 60, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 15 km/h trdno, nad tem se steber upogne in tabla pade', vrsta: 'tabla_s' },
     { id: 'ograja', ime: 'lahka jeklena ograja (stebriček 80 mm, tri letve; polje 2 m)', masa: 25, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 10 km/h trdno, nad tem polje pade', vrsta: 'ograja_kul' },
+    { id: 'svetilka_kul', ime: 'narisana ulična svetilka na jeklenem drogu do 8 m', masa: 110, pritrditev: 'temelj', razred: 'pogojno', izid: 'pod 20 km/h trdno, nad tem se drog odlomi pri temelju in pade; avto dobi udrtino', vrsta: 'svetilka_kul' },
     { id: 'svetilka', ime: 'ulična svetilka', masa: 110, pritrditev: 'temelj', razred: 'popusti', izid: 'podre', vrsta: 'lamp' },
     // trdno
     { id: 'drevo', ime: 'drevo, deblo nad 10 cm', masa: 400, pritrditev: 'korenine', razred: 'trdno', izid: 'avto se zaleti', vrsta: 'trdno' },
@@ -127,6 +129,10 @@ var TRKI_PREDMETI = (function () {
       kos_beton: { kul: 1, m: 180, rh: 0.3, rb: 0.6, h0: 0.425, e: 0.05, mu: 0.9, lift: 0.05, I: 14, dmg: 1.5, vmax: 8, pts: cylPts(0.3, -0.425, 0.425, 8) },
       klop_kul: { kul: 1, m: 40, rh: 0.12, rb: 1.0, h0: 0.25, e: 0.12, mu: 0.8, lift: 0.25, I: 11, dmg: 0.4, vmax: 7, trdV: 2.8, lomE: 2000, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 0.95, pts: boxPts(0.9, 0.25, 0.22) },
       ograja_kul: { kul: 1, m: 25, rh: 0.06, rb: 1.3, h0: 0.75, e: 0.1, mu: 0.8, lift: 0.15, I: 9, dmg: 0.4, vmax: 8, trdV: 2.8, lomE: 2500, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.15, pts: boxPts(1.0, 0.75, 0.04) },
+      /* Drobni predmeti ob cesti v naselju (narisani v pokrajini). Koš na stebričku: pločevinast koš na cevi 40 mm, 12 kg (OCENA). Ulična
+         svetilka: pocinkan drog do 8 m na temelju, 110 kg kot 'lamp'; pod 20 km/h drži, nad tem se odlomi pri temelju (OCENA: 15 kJ). */
+      kos_stebricek: { kul: 1, m: 12, rh: 0.2, rb: 0.6, h0: 0.5, e: 0.2, mu: 0.65, lift: 0.5, I: 1, dmg: 0.1, vmax: 10, pts: boxPts(0.2, 0.5, 0.2) },
+      svetilka_kul: { kul: 1, m: 110, rh: 0.17, rb: 3.9, h0: 3.8, e: 0.12, mu: 0.6, lift: 0.08, I: 560, dmg: 1.5, vmax: 6, trdV: 5.6, lomE: 15000, pts: boxPts(0.1, 3.8, 0.1) },
       /* Predmeti dneva dirke, narisani v pokrajini (World.p11: en klic risanja = en kos; +x vzdolž daljše stranice). Stojijo prosto ali so
          zabiti kot tanek količek: vsi popustijo. legs: točke vzdolž predmeta, kjer se ga avto dotakne (polmer rh). Mase: OCENA
          (stožec 3 kg, ograja za gledalce 2,5 m 15-20 kg, zložljiv šotor 3 x 3 m z utežmi in mizo 45 kg, prenosno stranišče 90 kg, gasilni

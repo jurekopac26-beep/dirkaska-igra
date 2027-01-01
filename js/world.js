@@ -828,14 +828,15 @@ const World = (function () {
   // four legs, a bigger tent on six, a marquee (anchored frame, stays); a barricade or what is too long for one (a row: stays).
   const P11K = { trak: (l) => l < 1.5 ? 'kol_kul' : l < 4.4 ? 'trak_kul' : l < 7.5 ? 'trak_d' : null, sotor: (l) => l <= 4.4 ? 'sotor_kul' : l <= 7.6 ? 'sotor_v' : 'trdno',
     zapora: (l) => l <= 3.4 ? 'zapora_kul' : l <= 7 ? 'zapora_d' : 'trdno', voda: (l) => l <= 2.6 ? 'zapora_voda' : 'trdno',
-    bala: (l) => l <= 1.6 ? 'bala_kul' : l <= 2.8 ? 'bala_v' : 'trdno', gume: (l) => l <= 0.95 ? 'gume_kul' : l <= 2.6 ? 'gume_v' : 'trdno' };
-  function p11Put(kind, kos, args) {
+    bala: (l) => l <= 1.6 ? 'bala_kul' : l <= 2.8 ? 'bala_v' : 'trdno', gume: (l) => l <= 0.95 ? 'gume_kul' : l <= 2.6 ? 'gume_v' : 'trdno',
+    kos: (l, w, h) => l <= 0.5 ? 'kos_stebricek' : l <= 0.9 && h <= 1.3 ? 'kos_kul' : 'trdno', klop: (l) => l <= 2.4 ? 'klop_kul' : 'trdno', svetilka: (l, w, h) => h <= 9.5 ? 'svetilka_kul' : 'trdno' };   // (a settlement's small things beside the road: a basket on a post or a bin, a bench, a street lamp; kos(kind, f, x, z): the foot's place, where the thing's middle is not it)
+  function p11Put(kind, kos, args, pos) {
     let y0 = Infinity, y1 = -Infinity, B = null;
     for (let i = 1; i < kos.length; i += 3) { if (kos[i] < y0) y0 = kos[i]; if (kos[i] > y1) y1 = kos[i]; }
     for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
       for (let i = 0; i < kos.length; i += 3) { const u = kos[i] * c + kos[i + 2] * s, v = kos[i + 2] * c - kos[i] * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
       const A = (u1 - u0) * (v1 - v0); if (!B || A < B.A - 1e-6) B = { A, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
-    const x = B.u * B.c - B.v * B.s, z = B.u * B.s + B.v * B.c, dol = B.lu >= B.lv, yaw = dol ? B.a : B.a + Math.PI / 2, l = dol ? B.lu : B.lv, w = dol ? B.lv : B.lu;
+    const x = pos ? pos[0] : B.u * B.c - B.v * B.s, z = pos ? pos[1] : B.u * B.s + B.v * B.c, dol = B.lu >= B.lv, yaw = dol ? B.a : B.a + Math.PI / 2, l = dol ? B.lu : B.lv, w = dol ? B.lv : B.lu;
     if (typeof kind === 'string' && P11K[kind]) kind = P11K[kind];
     if (typeof kind === 'function') kind = kind(l, w, y1 - y0, args);
     if (!kind) return;
@@ -847,17 +848,17 @@ const World = (function () {
   function p11() {
     const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (a && Array.isArray(a.P)) S.push({ map: new Map([[0, a]]) }); else if (typeof a === 'function') P11T = a; }   // (a chunk store, or one buffer alone: a world's boards)
     const len = new Map();
-    const W = (kind, fn) => function () {
+    const W = (kind, fn, pos) => function () {
       if (P11D) return fn.apply(this, arguments);
       for (const s of S) for (const g of s.map.values()) { if (g.izlij) g.izlij(); len.set(g, g.P.length); }   // (izlij: a world that holds triangles back for a while, Koror's shore, lets them out first, so each lands with its own thing)
       P11D++; let r; try { r = fn.apply(this, arguments); } finally { P11D--; }
       for (const s of S) for (const g of s.map.values()) if (g.izlij) g.izlij();
       const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.has(g) ? len.get(g) : g.p11n0 || 0; i < P.length; i++) kos.push(P[i]); }   // (p11n0: a buffer first met inside the call, its length then: Pikes' tiles)
-      if (kos.length) p11Put(kind, kos, arguments);
+      if (kos.length) p11Put(kind, kos, arguments, pos);
       return r;
     };
     W.trak = W('trak', (f) => f());   // (inside a loop: P11.trak(() => { the stake and its span of tape }))
-    W.kos = (kind, f) => W(kind, f)();
+    W.kos = (kind, f, x, z) => W(kind, () => f(), x === undefined ? null : [x, z])();
     return W;
   }
   // P11, what a world on a road with no fence (def.unfenced) drew beside it with no helper of the above: read from its finished meshes at
