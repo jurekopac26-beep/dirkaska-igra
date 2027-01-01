@@ -72,3 +72,4 @@ Teren ob cesti, drevesa in strehe po javnem modelu površja in zračnem posnetku
 | Seilergraben, 4340 m | klančina med cesto in ulico nad zidom | ![prej](k4-4340-prej.jpg) | ![potem](k4-4340-potem.jpg) |
 | Neumühlequai, 4740 m | platane nagnjene nad cesto in reko | ![prej](k4-4740-prej.jpg) | ![potem](k4-4740-potem.jpg) |
 | Bahnhofstrasse, 6030 m | drevesa na pravem mestu ob hišah | ![prej](k4-6030-prej.jpg) | ![potem](k4-6030-potem.jpg) |
+| Kreuzbühlstrasse, 1230 m | oporni zid ob cesti desno, ulica nad njim na pravi višini | ![prej](k4-1230-prej.jpg) | ![potem](k4-1230-potem.jpg) |
