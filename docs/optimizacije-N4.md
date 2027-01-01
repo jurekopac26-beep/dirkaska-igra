@@ -8,6 +8,7 @@ Lastnik: partyslo
 - Skoraj vse iz #2063 je v `zbirna/krog16` že narejeno, v enaki ali drugačni obliki.
 - `krog16` ima v primerjavi s stanjem, iz katerega je izhajal #2063, v povprečju manj klicev na 16 od 18 prog in manj oglišč na 13 od 18 (razpredelnica spodaj). Vse proge so znotraj meja (okoli 300 klicev risanja, okoli 900 tisoč oglišč).
 - Kar je še manjkalo, sem prenesel in izmeril na petih progah. Slike so enake, klicev in oglišč pa ni nič manj, zato ni v kodi nobenega od teh prenosov.
+- **Dodano, česar v #2063 ni:** na Sosnovi se sence ograje rišejo po 144 m skupaj. Na VISOKI in SREDNJI je to povprečno 22 klicev manj na sliko (161 → 139), na NIZKI 6 (127 → 121). To je edina sprememba kode v tej veji in ima svoj commit, zato jo je mogoče izpustiti.
 
 ## Stanje po progah
 Povprečje/največ na posnetek, iz `tests/golden/perf.json`: levo `krog16`, desno izhodišče #2063.
@@ -27,7 +28,7 @@ Povprečje/največ na posnetek, iz `tests/golden/perf.json`: levo `krog16`, desn
 | rbring | 181/245 | 223/284 | 301/382 | 370/467 | nič |
 | sakhir | 145/230 | 189/208 | 385/527 | 350/424 | nič |
 | seoul | 117/131 | 139/152 | 535/727 | 668/765 | nič, kar bi pomagalo (izmerjeno) |
-| sosnova | 201/224 | 199/245 | 393/456 | 392/561 | nič |
+| sosnova | 201/224 | 199/245 | 393/456 | 392/561 | nič (sence ograje sem združil sam, spodaj) |
 | envalira | 118/134 | 142/158 | 519/574 | 363/376 | nič |
 | aguascalientes | 166/187 | 204/225 | 503/558 | 475/629 | nič (ureja jo druga seja) |
 | kanaba | 174/244 | 206/262 | 421/499 | 561/708 | spodaj (ureja jo druga seja) |
@@ -42,14 +43,31 @@ Dvanajst mest na progo, kamera za avtom, ista mesta prej in potem; slike primerj
 | hiva, NIZKA | 102/172 → 103/173 | 289/390 → 289/389 | 96 → 97 | 0 od 12 |
 | portobelo, NIZKA | 98/108 → 99/108 | 242/283 → 242/283 | 107 → 106 | 0 od 12 |
 | portobelo, VISOKA | 107/121 → 108/122 | 324/368 → 322/368 | 161 → 156 | 0 od 12 |
-| nring, NIZKA | 95/113 → 95/113 | 281/374 → 280/374 | 124 → 121 | 5 od 12 |
+| nring, NIZKA | 94/112 → 94/112 | 279/373 → 279/373 | 97 → 98 | 0 od 12 |
 | nring, VISOKA | 104/125 → 104/125 | 358/456 → 358/456 | 318 → 317 | 0 od 12 |
 | seoul, NIZKA | 87/107 → 87/108 | 447/624 → 444/625 | 196 → 179 | 0 od 12 |
 | seoul, VISOKA | 96/108 → 97/110 | 514/634 → 516/635 | 302 → 293 | 0 od 12 |
 
 Čas slike je izmerjen na računalniku brez grafične kartice, kjer hkrati tečejo še drugi testi, zato niha za več odstotkov. Merilo so klici in oglišča.
 
+Za primerjavo slik: velikost okvira za sence (`fitShadow` v `js/render.js`) je odvisna tudi od prejšnjih slik, ker se zmanjša šele, ko bi bil lahko za več kot 32 m manjši. Med nalaganjem proge se število slik spreminja, zato se robovi senc na istem mestu lahko razlikujejo tudi pri isti kodi (izmerjeno: 6894 pik na prvem mestu Sosnove). Meritev zato pred vsakim mestom okvir ponastavi.
+
 Razlog, da prenosi ne pomagajo: `krog16` daljno pokrajino, rastje, strehe in cesto že izpušča ali združuje v svoji obliki. Okoli 45 % klicev na progi pa so avti (`docs/optimizacija-delez.md` v #2063), nanje datoteke prog ne vplivajo.
+
+Pembrey na VISOKI: megla se konča pri 198 m, za njo pa je na sliko samo 0,1 klica in nič oglišč. Skrivanje daljnih kosov tam zato ne bi prineslo ničesar (izmerjeno v `krog16`, brez prenosa).
+
+## Dodano: sence ograje na Sosnovi (ni iz #2063)
+Sosnova je med progami iz #2063 in je zdaj ne ureja nobena druga seja. Ograja ob progi je iz kosov po 24 m (na NIZKI po 48 m) in vsak kos je v sliko senc risal svoj obris, torej en klic na kos. Zdaj so obrisi obeh strani na vsakih 144 m v eni mreži (`senca` v `js/world-sosnova-stavbe.js`); ograja sama je ostala, kot je bila.
+
+Dvanajst mest, kamera za avtom, povprečje/največ:
+
+| Raven | Klici prej → potem | Tisoč oglišč prej → potem | Čas slike (ms) | Različnih slik |
+|---|---|---|---|---|
+| VISOKA | 161/234 → 139/218 | 353/483 → 359/486 | 138,7 → 137,1 | 4 od 12 |
+| SREDNJA | 161/234 → 139/218 | 353/483 → 359/486 | 149,7 → 148,2 | 4 od 12 |
+| NIZKA | 127/194 → 121/186 | 347/454 → 352/457 | 98,2 → 97,5 | 1 od 12 |
+
+Različne slike se ločijo v 1 do 6 pikah, vsaka za eno stopnjo od 255, kar se ne vidi. Verjetni vzrok je vrstni red stičnih senc ob ograji (»Golden« spodaj). Oglišč je za 1 do 2 % več, ker se skupni kos nariše v celoti, čim je v dosegu luči katerikoli njegov del. Čas slike je približno 1 % krajši, kar je v okviru nihanja meritve.
 
 ## Kaj manjka progam, ki jih urejajo druge seje
 - **kanaba** (`js/world-kanaba.js`): 51 vrstic iz #2063, **rastro** (`js/world-rastro.js`): 64 vrstic. Dokumenta #2063 za ti progi imata samo cilj, brez izmerjenega izida, zato naj jih seja, ki progo ureja, najprej izmeri.
@@ -73,4 +91,12 @@ Naloga videza ne sme spremeniti, zato je tu samo zapisano, kaj bi prenos prinese
 - `js/world-rbring.js` in `js/world-chase-bt6.js`: mreže `rob` imajo vsaka svoj material z enakimi lastnostmi. Z enim skupnim bi bilo na progah rbring in quezaltepeque po oceni okoli 10 klicev manj. Datoteki uporablja veliko prog, ki jih zdaj urejajo druge seje.
 
 ## Golden
-Ta veja kode ne spremeni, zato se ne spremeni nobena vrednost v `tests/golden/`.
+Spremenita se dve datoteki, v obeh samo `sosnova`; posnetkov nisem osvežil, zato je `tests/browser/world4.test.mjs` do osvežitve rdeč pri `sosnova: world as in the reference` (drugih 59 preverjanj je zelenih).
+- `tests/golden/perf.json`: `calls` 201 → 196, `maxCalls` 224 → 219, `kverts` 393 → 398, `maxKverts` 456 → 458; čas JS na sliko je enak (na istem stroju 2,65 ms prej, 2,48 in 2,63 potem). Test `perf` je zelen tudi s starimi vrednostmi.
+- `tests/golden/proge/sosnova.json`, `world`: mrež 370 namesto 358, oglišč enako (1 074 538); nova skupina `so-ograja-senca:MeshLambertMaterial`, spremenjeni `so-ograja:MeshLambertMaterial` in `ao:MeshBasicMaterial`. V `ao` (stične sence) so isti pasovi (5659 od 5659 enakih), samo v drugem vrstnem redu.
+
+## Testi
+Povezani testi za spremembo na Sosnovi, vsak enkrat.
+- Zeleni: `razdelitev`, `sosnova`, `stamp`, `stavbe-osm`; v brskalniku `ograje`, `world`, `world3`, `gfx`, `gfx2` do `gfx6`, `perf` (samo Sosnová).
+- Rdeč zaradi te spremembe: `world4`, samo odtis Sosnove (»Golden« zgoraj).
+- Enako rdeča tudi v `krog16` brez te spremembe: `stavbe` (štetje oglišč zidov na progi Spa) in `world2` (Killarney, skupina `visina-oblaki:ShaderMaterial`).
