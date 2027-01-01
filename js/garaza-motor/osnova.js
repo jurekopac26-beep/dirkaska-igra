@@ -10,9 +10,9 @@
   'use strict';
   const W = typeof window !== 'undefined' ? window : this;
   W.GarazaMotorji = W.GarazaMotorji || {};
-  /* ---------- obrobe delov pod haubo: EDINO mesto (P2k) ----------
-     temna: debelina temnega roba, sij: doseg barvnega sija (m okrog dela); barve: barva obrobe po oznaki dela */
-  const OBROBA = { temna: 0.03, sij: 0.075, barve: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 } };
+  /* ---------- barve obrob delov pod haubo, po oznaki dela (P2k) ----------
+     (širina črte in prsta: BAY_OBR v js/garage3d.js) */
+  const OBROBA = { barve: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 } };
   const CELICA = 0.02, RAZMIK = 0.012, ROB = 1, NAJMANJ = 0.5;   // (celica mreže, razmik do haube in dna, rob odprtine v celicah, najmanjša pomanjšava dela)
   const BARVE = { alu: 0xb4bcc6, alu2: 0x8b939d, siva: 0x5a606a, temna: 0x3a3e46, temna2: 0x2c2f36, guma: 0x26282e, jeklo: 0xc3c8cf, rja: 0xa8886c, modra: 0x2f74ff, rumena: 0xf2c61f, rdeca: 0xd8342a, bela: 0xdfe4e8, oranzna: 0xff7a1a, zelena: 0x2fae62 };
 

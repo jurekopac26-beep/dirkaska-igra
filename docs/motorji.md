@@ -50,7 +50,7 @@ Mere so v metrih v koordinatah vozila: **x naprej, y gor, levo je −z**, tla y 
 - Del se sam spusti na dno, poišče prosto mesto blizu želenega in se po potrebi pomanjša. Nad delom s klikom ne stoji nič.
 - Barve: `alu alu2 siva temna temna2 guma jeklo rja modra rumena rdeca bela oranzna zelena`.
 - Vrste motorja: `kart2t i2 i3 i4 i5 i6 i8 i8s diesel v6 v8 v8s v8hi v8fp v10 v12 hybrid flat4 flat6 rotary ev`.
-- Obrobe delov (debelina, sij, barve) so samo v `OBROBA` na vrhu `js/garaza-motor/osnova.js` (P2k); seja vozila jih ne nastavlja.
+- Obrobe delov (P2k: čista črta 1 cm brez sija) nastavlja samo osnova: barve `OBROBA` v `js/garaza-motor/osnova.js`, širina `BAY_OBR` v `js/garage3d.js`; seja vozila jih ne nastavlja.
 
 ## Pogoste napake
 - **»ni prostora«** ali premajhen motor: prostor je nizek ali ozek. Najprej `raztegni` (npr. `[1, 0.6, 0.8]`: nižji, ožji), šele nato manjši `s`. Predlogi so v seznamu spodaj.
