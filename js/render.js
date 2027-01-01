@@ -4119,7 +4119,8 @@ const Render = (function () {
           if (v.shadowOnly) for (const m of v.shadowOnly) m.visible = on; }
         const cc = castCut(on, cam), whole = tierNow === 1 && dbg.allCast;   // (SREDNJA: the plants whose shadow can be seen)
         if (world && world.shadowLo) { let fr = null; if (on) { sun.shadow.updateMatrices(sun); fr = sun.shadow.getFrustum(); }
-          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || whole || (cc ? castSeen(of, fr) : boxesIn(of, fr))); } };   // (the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
+          for (const [m, of] of world.shadowLo) m.visible = on && (of.visible || !!of.userData.ov) && (!of.userData.vb || whole || (cc ? castSeen(of, fr) : boxesIn(of, fr))); }
+        if (EXT.gneca && tierNow) EXT.gneca.senca(on, sm, views, sun, cam, cc && castSeen); };   // (EXT.gneca: the rivals' shadows in one draw, js/render-gneca.js; the plants' shadow copies, NIZKA's and those of js/world-vrste.js: where their meshes are shown or only out of the view and their plants are in the shadow box; on SREDNJA by castCut's rule too)
       sm.render = function (...a) { show(true, a[2]); try { return r0.apply(this, a); } finally { show(false); } }; }
     scene = new THREE.Scene(); scene.autoUpdate = false;   // (its world matrices: worldMats, before each render of it)
     camera = new THREE.PerspectiveCamera(30, 16 / 9, 4, 700);
@@ -7403,6 +7404,7 @@ const Render = (function () {
       const F = { trunk: mk(gl.trunk, nM, false), head: mk(gl.head, nM, false, matS), helmet: mk(gl.helmet, nM, false), uarm: mk(gl.uarm, nM * 2, false), farm: mk(gl.farm, nM * 2, false),
         thigh: mk(gl.thigh, nM * 2, false), shin: mk(gl.shin, nM * 2, false) };
       lo = { F, col: CREW_PACK.map(k => M[k].instanceColor.array.slice()), skin: skinA.array.slice() }; });
+    else if (EXT.ekipa) lo = EXT.ekipa.build(M, CREW_PACK, skinA);   // (SREDNJA, VISOKA: only the men in the view are drawn, js/render-ekipa.js)
     for (const im of meshes) if (im.instanceColor) im.instanceColor.needsUpdate = true;
     scene.add(grp);
     crew = { grp, meshes, mats: [mat, matS, matJ, matT], M, men, roles, tyres, cover: nT ? geo.tyre.attributes.crewCover : null, P: roles ? P : null, pb, cx, cz, rad, mode: 'home', frame: null, lift: 0, liftP: 0, liftF: 0, liftR: 0, gunOn: false, clearT: 0, dOut: 40, dim: roles ? crDims(P) : null, lo };
@@ -7810,13 +7812,13 @@ const Render = (function () {
       if (c.shOn !== on) { c.shOn = on; if (!c.shM) c.shM = c.grp.children.filter(m => m.castShadow); for (const m of c.shM) m.castShadow = on; } }
     for (let k = 0; k < c.men.length; k++) { const m = c.men[k];
       crewMan(m, dt, snap);
-      let S = M, i = k, h = k;   // (his set, his instance in it and his helmet's)
-      if (lo) { const dx = m.x - camera.position.x, dz = m.z - camera.position.z, d = Math.hypot(dx, dz);
+      let S = lo && lo.S || M, i = k, h = k;   // (his set, his instance in it and his helmet's)
+      if (lo && !lo.S) { const dx = m.x - camera.position.x, dz = m.z - camera.position.z, d = Math.hypot(dx, dz);
         if (!m.bx.mine && (d * CREW_PX_MIN > pxK || (dx * fx + dz * fz) / fl < -6)) { if (m.gun) rel(M.gun, m.gunI, _zero); continue; }
         const f = d * CREW_PX_LO > pxK ? 1 : 0; S = f ? lo.F : M; i = cnt[f]++; h = m.helmet ? cnt[2 + f]++ : -1; crPack(S, i, h, k, lo); }
       crRig(m);
       _cM.copy(CRM.pel); { const e = _cM.elements, bz = 0.6 + 0.4 * m.bulk; e[0] *= m.bulk; e[1] *= m.bulk; e[2] *= m.bulk; e[8] *= bz; e[9] *= bz; e[10] *= bz; } rel(S.trunk, i, _cM);
-      rel(S.head, i, CRM.neck); if (!lo) rel(M.helmet, i, m.helmet ? CRM.neck : _zero); else if (h >= 0) rel(S.helmet, h, CRM.neck);
+      rel(S.head, i, CRM.neck); if (!lo || lo.S) rel(S.helmet, i, m.helmet ? CRM.neck : _zero); else if (h >= 0) rel(S.helmet, h, CRM.neck);
       rel(S.uarm, i * 2, CRM.shL); rel(S.uarm, i * 2 + 1, CRM.shR); rel(S.farm, i * 2, CRM.elL); rel(S.farm, i * 2 + 1, CRM.elR);
       rel(S.thigh, i * 2, CRM.hipL); rel(S.thigh, i * 2 + 1, CRM.hipR); rel(S.shin, i * 2, CRM.knL); rel(S.shin, i * 2 + 1, CRM.knR);
       if (m.gun) rel(M.gun, m.gunI, CRM.hdR);
@@ -7836,7 +7838,7 @@ const Render = (function () {
         _cM.set(xx / xl, d0, nx, ex + d0 * 0.2, xy / xl, d1, 0, ey + d1 * 0.2, xz / xl, d2, nz, ez + d2 * 0.2, 0, 0, 0, 1); M.disc.setMatrixAt(0, _cM); }
     }
     for (const t of c.tyres) M.tyre.setMatrixAt(t.i, crTyreMat(t, _cM) ? _cM : _zero);
-    if (lo) [M, lo.F].forEach((S, f) => { CREW_PACK.forEach((key, q) => { const im = S[key]; im.count = q === 2 ? cnt[2 + f] : cnt[f] * (q > 2 ? 2 : 1); im.visible = im.count > 0; im.instanceColor.needsUpdate = true; });
+    if (lo && !lo.S) [M, lo.F].forEach((S, f) => { CREW_PACK.forEach((key, q) => { const im = S[key]; im.count = q === 2 ? cnt[2 + f] : cnt[f] * (q > 2 ? 2 : 1); im.visible = im.count > 0; im.instanceColor.needsUpdate = true; });
       S.head.geometry.attributes.crewSkin.needsUpdate = true; });   // (an empty set not drawn at all)
     for (const im of c.meshes) im.instanceMatrix.needsUpdate = true;
   }
@@ -13745,6 +13747,7 @@ const Render = (function () {
   const BB_MAX = 64, _bbA = [null, null], _bbHid = [], _bbM = new THREE.Matrix4(), _bbS = new THREE.Matrix4();
   function bbSeen(o) { for (; o; o = o.parent) { if (!o.visible) return false; if (o === scene) return true; } return false; }
   function blobBatch(on) {
+    if (EXT.tekmeci) EXT.tekmeci.on(on && tierNow > 0 && !!curRace, views, scene, camera);   // (SREDNJA, VISOKA: the rivals' bodies and wheels, js/render-tekmeci.js)
     if (!on) { for (const b of _bbHid) b.visible = true; _bbHid.length = 0; for (const A of _bbA) if (A && A.parent) A.parent.remove(A); return; }
     if (dbg.noBlobBatch || !curRace) return;
     const mats = [matBlob, matBlobS], L = [[], []];
@@ -13818,6 +13821,7 @@ const Render = (function () {
     if (EXT.stik) EXT.stik.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK, matBlob);   // (the contact shade: js/render-stik.js)
     if (EXT.red) EXT.red.frame(renderer, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground drawn last: js/render-red.js)
     if (EXT.ostrina) EXT.ostrina.frame(renderer, scene, curTrack && curTrack.def, tierNow);   // (NIZKA: the ground's picture read once a read: js/render-ostrina.js)
+    if (EXT.ekipa) EXT.ekipa.frame(crew, camera, sun);   // (SREDNJA, VISOKA: the pit crews' men in the view: js/render-ekipa.js)
     if (postOn()) {
       if (target) {   // keep the sharp band of the tilt-shift on the followed car
         _pv.set(lerp(target.px, target.x, alpha), (target.y || 0) + 0.6, lerp(target.pz, target.z, alpha)).project(camera);
