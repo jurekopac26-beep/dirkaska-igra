@@ -79,6 +79,11 @@
   const rskY = (x, z) => { const r = Math.hypot(x + 36, z - 522); return 4.95 + lerp(0.125, 0.055, sstep(-42, -16, x)) * Math.min(r, 36) + 0.14 * Math.max(0, Math.min(r, 64) - 36) + 0.2 * Math.max(0, Math.min(r, 96) - 64) + 0.22 * Math.max(0, r - 96); };
   const rsk = (x, z, h0) => { const zn = 511 + 0.5 * Math.min(0, x + 100), zj = 546.5 + 0.47 * Math.min(0, x + 95), w = sstep(-172, -118, x) * (1 - sstep(-12, -4, x)) * sstep(zn, zn + 10, z) * (1 - sstep(zj, zj + 13, z));
     if (w <= 0) return h0; const y = lerp(h0, rskY(x, z), w); return x > -66 && x < -36 && z > 510 && z < 541 ? Math.min(y, lerp(lerp(3.9, 4.5, Math.max(0, Math.min(1, (x + 54) / 9))), y, sstep(3.2, 8, usk(x, z)))) : y; };
+  // RIBNIK V VRTOVIH (relacija OSM 18306231, levo pri 966 m): tla so okrog njega izravnana na 42 m; model višin s celico 30 m tam pada za 4 m in voda bi stala v betonski kadi
+  const rbn = (x, z, h) => { if (x < 529 || x > 584 || z < -251 || z > -197) return h; const q = MC_DATA.basins[9]; let m = 1e9, i = false;
+    for (let k = 0, j = q.length - 2; k < q.length; j = k, k += 2) { const ax = q[j] / 10, az = q[j + 1] / 10, bx = q[k] / 10 - ax, bz = q[k + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1), 0, 1);
+      m = Math.min(m, Math.hypot(x - ax - bx * t, z - az - bz * t)); if ((az > z) !== (az + bz > z) && x < bx * (z - az) / bz + ax) i = !i; }
+    return i ? 42 : lerp(42, h, sstep(5, 18, m)); };
   function H(x, z) {
     if (x > 761 && x < 789 && z > -253 && z < -212) return 10 + 2 * Math.max(0, Math.min(1, (z + 252) / 36));   // klančina v predor (OSM 176334446) in odsek viadukta pred portalom
     if (!P) prep();
@@ -93,9 +98,9 @@
       if (z > (x < 72 ? 551.6 : 547) && z < a + 12) return lerp(antY(x) - (x < 72 ? 0.3 : 0), d0, k);
       if (x > 62 && z <= 547) d0 = lerp(2.3, d0, k); }
     const n = nearest(x, z), RS = x < -4 && x > -172 && z > 474 && z < 560;
-    if (n.i < 0) return RS ? rsk(x, z, d0) : d0;
+    if (n.i < 0) return RS ? rsk(x, z, d0) : rbn(x, z, d0);
     const dist = Math.max(0, Math.abs(n.lat) - n.bar), hy = T.hy[n.i], tk = tunK(n.i * T.ds), y = Math.max(1.4, lerp(hy, d0, lerp(sstep(6, 60, dist), sstep(4, 34, dist), tk)));
-    return RS ? rsk(x, z, y) : y;
+    return RS ? rsk(x, z, y) : rbn(x, z, y);
   }
 
   /* ---- čolni in jahte: pet vrst po dolžini, tri stopnje podrobnosti po razdalji do proge ----
@@ -1056,13 +1061,14 @@
         g.quadO([a[0], yBot, a[1]], [b[0], yBot, b[1]], [b[0], y, b[1]], [a[0], y, a[1]], colS, [mx + nx * sI * 4, y - 0.5, mz + nz * sI * 4], [[0, yBot / 4], [l / 4, yBot / 4], [l / 4, y / 4], [0, y / 4]]); } };
     for (const pr of D.piers) slab(pr[1], pr[0] === 1 ? 2.6 : 1.3, -1.6, [0.96, 0.94, 0.88], [0.76, 0.75, 0.71]);
     // bazeni: raven rob iz svetlega kamna nad najvišjimi tlemi, voda malo pod robom v svojem materialu (barva po uri in vremenu); skakalni stolp po OSM
+    let ribY = null; const RIB = [[[554.9, -220.4], [555.9, -221.1], [557.5, -221.8], [557.9, -221.7], [558.1, -220.8], [558, -219.5], [557.8, -218.9], [557.2, -218.9], [556.7, -219.7], [555.7, -219.5], [554.9, -219.7]], [[557.1, -225.7], [556.2, -224.8], [556.1, -222.9], [558, -224], [559.7, -223], [560.6, -223.1], [561.3, -224.3], [562.4, -225.6], [562.4, -226.7], [561.7, -227.5], [560.4, -228.3], [558.9, -228.2], [557.9, -227.1], [557.7, -225.8]]];
     const poolC = [], inPool = (x, z, m) => { for (const c of poolC) if (Math.hypot(c[0] - x, c[1] - z) < c[4] + m) for (let a = 0; a < 9; a++) if (inPoly(c[3], x + (a && Math.cos(a * TAU / 8) * m), z + (a && Math.sin(a * TAU / 8) * m))) return true; return false; };
     for (const pl of D.pools.concat(D.basins || [])) { const pts = []; for (let k = 0; k < pl.length; k += 2) pts.push([pl[k] / 10, pl[k + 1] / 10]); if (pts.length < 3) continue;
       let cx = 0, cz = 0, g0 = 1e9, g1 = -1e9, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, ar = 0;
       for (let e = 0; e < pts.length; e++) { const q = pts[e], q2 = pts[(e + 1) % pts.length], y = gy(q[0], q[1]); cx += q[0]; cz += q[1]; g0 = Math.min(g0, y); g1 = Math.max(g1, y); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); ar += q[0] * q2[1] - q2[0] * q[1]; }
       cx /= pts.length; cz /= pts.length; if (dg(cx, cz) > 700 || poolC.some((c) => Math.hypot(c[0] - cx, c[1] - cz) < 3)) continue;
       for (let x = x0; x <= x1; x += 4) for (let z = z0; z <= z1; z += 4) if (inPoly(pts, x, z)) g1 = Math.max(g1, gy(x, z));
-      const yR = g1 + 0.42, yW = yR - 0.24, g = far.get(cx, cz), RC = [0.9, 0.88, 0.83], RS = [0.68, 0.67, 0.63], TC = [0.7, 0.84, 0.88], WH = [1, 1, 1], sg = ar > 0 ? 1 : -1, RW = 0.8;
+      const rb = pl === D.basins[9], yR = g1 + (rb ? 0.3 : 0.42), yW = yR - (rb ? 0.16 : 0.24), g = far.get(cx, cz), RC = rb ? [0.5, 0.47, 0.4] : [0.9, 0.88, 0.83], RS = rb ? [0.44, 0.41, 0.35] : [0.68, 0.67, 0.63], TC = rb ? [0.34, 0.35, 0.29] : [0.7, 0.84, 0.88], WH = rb ? [0.62, 0.56, 0.34] : [1, 1, 1], sg = ar > 0 ? 1 : -1, RW = 0.8;
       poolC.push([cx, cz, yR, pts, Math.hypot(x1 - x0, z1 - z0)]);
       for (const f of THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), [])) poolW.triUp([pts[f[0]][0], yW, pts[f[0]][1]], [pts[f[1]][0], yW, pts[f[1]][1]], [pts[f[2]][0], yW, pts[f[2]][1]], [WH, WH, WH]);
       const nrm = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l * sg * RW, -(b[0] - a[0]) / l * sg * RW]; };   // navzven
@@ -1071,7 +1077,15 @@
         g.triUp([b[0], yR, b[1]], [bo[0], yR, bo[1]], [b2[0], yR, b2[1]], [RC, RC, RC]);
         g.quadO([a[0], yW - 0.05, a[1]], [b[0], yW - 0.05, b[1]], [b[0], yR, b[1]], [a[0], yR, a[1]], TC, [mx + n1[0] * 4, yR, mz + n1[1] * 4]);
         g.quadO([ao[0], g0 - 0.5, ao[1]], [bo[0], g0 - 0.5, bo[1]], [bo[0], yR, bo[1]], [ao[0], yR, ao[1]], RS, [cx, yR, cz]);
-        g.quadO([bo[0], g0 - 0.5, bo[1]], [b2[0], g0 - 0.5, b2[1]], [b2[0], yR, b2[1]], [bo[0], yR, bo[1]], RS, [cx, yR, cz]); } }
+        g.quadO([bo[0], g0 - 0.5, bo[1]], [b2[0], g0 - 0.5, b2[1]], [b2[0], yR, b2[1]], [bo[0], yR, bo[1]], RS, [cx, yR, cz]); }
+      if (!rb) continue;
+      // ribnik v vrtovih: zelena voda, rob iz naloženih skal, zasajena otočka (poti OSM 1335815266 in 1335815267) in potok (pot OSM 156248736); skale, rastje in širina potoka so ocena
+      const Q = rng(4409), SK = [0.5, 0.47, 0.41], niz = !!API.LOD && API.LOD.tier === 0, skala = (x, y, z, r) => ico(scen.get(cx, cz), x, y, z, r, 0.75, vary(SK, Q, 0.22), Q, 0.3); ribY = yW;
+      for (let e = 0; e < pts.length; e++) { const a = pts[e], b = pts[(e + 1) % pts.length], n1 = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let d = Q() * 0.8; d < l; d += (niz ? 2.9 : 1.35) * (0.8 + Q() * 0.5)) { const o = 0.15 + Q() * 0.75, r = 0.32 + Q() * Q() * 0.5; skala(lerp(a[0], b[0], d / l) + n1[0] * o, yR - 0.1, lerp(a[1], b[1], d / l) + n1[1] * o, r); } }
+      for (const o of RIB) { const mx = o.reduce((q, v) => q + v[0], 0) / o.length, mz = o.reduce((q, v) => q + v[1], 0) / o.length, GR = [0.3, 0.42, 0.18];
+        o.forEach((a, i) => { const b = o[(i + 1) % o.length]; g.quadO([a[0], yW - 0.05, a[1]], [b[0], yW - 0.05, b[1]], [b[0], yW + 0.3, b[1]], [a[0], yW + 0.3, a[1]], SK, [mx, yW, mz]); g.triUp([a[0], yW + 0.3, a[1]], [b[0], yW + 0.3, b[1]], [mx, yW + 0.65, mz], [GR, GR, mul(GR, 1.15)]); if (!niz || i % 2) skala(a[0], yW + 0.08, a[1], 0.25 + Q() * 0.25); }); }
+      const p0 = [538.8, -243.9], p1 = [552.6, -230.2], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ux = (p1[0] - p0[0]) / l, uz = (p1[1] - p0[1]) / l, tk = (k, h) => { const d = l * k / 16, w = Math.sin(k * 0.9) * 0.35, x = p0[0] + ux * d - uz * (w + h), z = p0[1] + uz * d + ux * (w + h); return [x, Math.max(gy(x, z), gy(x - uz * 0.5, z + ux * 0.5), gy(x + uz * 0.5, z - ux * 0.5), gy(x + ux * 0.5, z + uz * 0.5), gy(x - ux * 0.5, z - uz * 0.5), k > 14 ? yW - 0.1 : -99) + 0.1, z]; };
+      for (let k = 0; k < 16; k++) { const a = tk(k, -0.45), b = tk(k + 1, -0.45), c = tk(k + 1, 0.45), d = tk(k, 0.45); poolW.triUp(a, b, c, [WH, WH, WH]); poolW.triUp(a, c, d, [WH, WH, WH]); for (const h of niz ? [k % 2 ? 0.75 : -0.75] : [-0.75, 0.75]) { const q = tk(k + Q(), h * (0.9 + Q() * 0.5)); skala(q[0], q[1], q[2], 0.22 + Q() * 0.3); } } }
     for (const p of dive) { let best = null, bd = 60; for (const c of poolC) { const l = Math.hypot(c[0] - p.cx, c[1] - p.cz); if (l < bd) { bd = l; best = c; } }
       const yb = best ? best[2] : gy(p.cx, p.cz), dx = best ? (best[0] - p.cx) / (bd || 1) : 1, dz = best ? (best[1] - p.cz) / (bd || 1) : 0, rot = Math.atan2(dz, dx), g = scen.get(p.cx, p.cz), CC = [0.92, 0.92, 0.9], CS = [0.76, 0.77, 0.78];
       box(g, p.cx - dx * 1.4, yb, p.cz - dz * 1.4, 1.0, p.h + 1.1, 4.4, rot, CS, CC);   // nosilna stena
@@ -1297,6 +1311,8 @@
       { const RG = rng(6151); let m = 0; for (let i = 0; i < T.N && m < 170; i += 3) for (const sd of [-1, 1]) for (const o of [3.4, 7, 11, 16, 22, 29, 37]) { const u = RG(), w = RG(), v = RG(), e = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o + u * 3.5), x = T.px[i] + T.nx[i] * e + (w - 0.5) * 4, z = T.pz[i] + T.nz[i] * e + (v - 0.5) * 4;
         if (u + w > 1.1 || avK(x, z) || vU(x, z) || !trata(x, z) || clr(x, z) < 2.4 || overTun(x, z, 12) || !inB(x, z, 0) || inBld(x, z, 1) || excluded(x, z) || rAt(x, z, 1)) continue; const y = gy(x, z); let d = 0; for (const [a, b] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) d = Math.max(d, Math.abs(gy(x + a, z + b) - y)); if (d < 0.35 || d > 2.6) continue;
         const r = 0.55 + 0.75 * v, c = vary([0.66, 0.8, 0.5], RG, 0.2); m++; ico(scen.get(x, z), x, y + r * 0.25, z, r * 0.7, 0.8, mul(c, 0.24), () => 0.5, 0); clump(x, y, z, r * 1.6, x, y + r * 0.5, z, r * 1.25, 0.75, 5, c, w * TAU, true); } }
+      // rastje na otočkih ribnika v vrtovih (ocena)
+      if (ribY !== null) { const RG = rng(4410); for (const [x, z, r] of [[556, -220.3, 0.75], [557.4, -220.6, 0.9], [557.3, -225, 0.8], [558.7, -226.2, 1.15], [561.1, -226.2, 1], [559.7, -224.5, 0.85]]) { const y = ribY + 0.5, c = vary([0.62, 0.84, 0.46], RG, 0.2); ico(scen.get(x, z), x, y + r * 0.25, z, r * 0.7, 0.8, mul(c, 0.24), () => 0.5, 0); clump(x, y, z, r * 1.6, x, y + r * 0.5, z, r * 1.25, 0.75, 5, c, RG() * TAU, true); } }
       // nizko grmičevje v razpokah strmih skalnih brežin ob progi (ocena po naklonu tal)
       { const RG = rng(9137); let m = 0; for (let i = 0; i < T.N && m < 240; i += 2) for (const sd of [-1, 1]) for (const o of [2.5, 5, 8, 11.5, 15.5, 20]) { const u = RG(), w = RG(), v = RG(), e = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o + u * 3), x = T.px[i] + T.nx[i] * e + (w - 0.5) * 3, z = T.pz[i] + T.nz[i] * e + (v - 0.5) * 3;
         if (u + w > 0.95 || avK(x, z) || vU(x, z) || clr(x, z) < 2.3 || overTun(x, z, 12) || !inB(x, z, 0) || inBld(x, z, 1) || excluded(x, z) || rAt(x, z, 1)) continue; const t = Math.hypot(gp(x + 1, z) - gp(x - 1, z), gp(x, z + 1) - gp(x, z - 1)) / 2; if (t < 0.8 || t > 7 || [[9, 0], [-9, 0], [0, 9], [0, -9]].some(([a, b]) => inSea(x + a, z + b))) continue;
@@ -1509,9 +1525,9 @@
     const pool = (m) => { m.userData.mcSoil = 'bazen'; m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, mcU);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw; uniform sampler2D mcV; uniform sampler2D mcN; uniform float mcT; uniform float mcNi; uniform vec3 mcTop; uniform vec3 mcHor; vec2 mcG;\n' + FJ)
-          .replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + MC + 'vec2 p = vMw.xz; float dst = length( vMw - mcC ), u = 1.0 - smoothstep( 40.0, 140.0, dst ); vec4 a = texture2D( mcV, p / 11.0 + vec2( mcT * 5.0, mcT * 3.0 ) ), b = texture2D( mcV, p.yx / 7.0 - vec2( mcT * 4.0, mcT * 7.0 ) ); mcG = a.rg + b.gr - 1.0;\n' +
-            'float c = 1.0 - smoothstep( 0.0, 0.16, abs( a.b + b.b - 1.0 ) ); vec2 q = p + mcG * 0.5; diffuseColor.rgb *= 0.86 + 0.2 * texture2D( mcN, p * 0.02 ).r; diffuseColor.rgb *= 1.0 - 0.14 * u * mcJ( q / 0.9, 0.05 + dst * 0.002 ); diffuseColor.rgb += vec3( 0.1, 0.14, 0.12 ) * c * ( 0.25 + 0.75 * u ); }')
-          .replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ vec3 v = normalize( mcC - vMw ), n = normalize( vec3( -mcG.x * 0.35, 1.0, -mcG.y * 0.35 ) ); float f = pow( 1.0 - clamp( dot( v, n ), 0.0, 1.0 ), 4.0 ); outgoingLight += diffuseColor.rgb * mcNi * vec3( 0.25, 0.55, 0.6 ); outgoingLight = mix( outgoingLight, mix( mcTop, mcHor, 0.5 ), 0.04 + 0.6 * f ); }'); };
+          .replace('#include <color_fragment>', '#include <color_fragment>\nfloat bz = smoothstep( 0.8, 0.95, vColor.r );\n{ ' + MC + 'vec2 p = vMw.xz; float dst = length( vMw - mcC ), u = 1.0 - smoothstep( 40.0, 140.0, dst ); vec4 a = texture2D( mcV, p / 11.0 + vec2( mcT * 5.0, mcT * 3.0 ) ), b = texture2D( mcV, p.yx / 7.0 - vec2( mcT * 4.0, mcT * 7.0 ) ); mcG = a.rg + b.gr - 1.0;\n' +
+            'float c = 1.0 - smoothstep( 0.0, 0.16, abs( a.b + b.b - 1.0 ) ); vec2 q = p + mcG * 0.5; diffuseColor.rgb *= 0.86 + 0.2 * texture2D( mcN, p * 0.02 ).r; diffuseColor.rgb *= 1.0 - 0.14 * bz * u * mcJ( q / 0.9, 0.05 + dst * 0.002 ); diffuseColor.rgb += vec3( 0.1, 0.14, 0.12 ) * c * ( 0.25 + 0.75 * u ) * ( 0.15 + 0.85 * bz ); }')
+          .replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ vec3 v = normalize( mcC - vMw ), n = normalize( vec3( -mcG.x * 0.35, 1.0, -mcG.y * 0.35 ) ); float f = pow( 1.0 - clamp( dot( v, n ), 0.0, 1.0 ), 4.0 ); outgoingLight += diffuseColor.rgb * mcNi * bz * vec3( 0.25, 0.55, 0.6 ); outgoingLight = mix( outgoingLight, mix( mcTop, mcHor, 0.5 ), 0.04 + 0.6 * f ); }'); };
       m.customProgramCacheKey = () => 'mc-bazen'; return m; };
     // odsevi svetilk v morju: ponoči po en trak na svetilko do 14 m od vode, na gladini med kamero in svetilko (razteg po naklonu valov; vse en klic)
     let trak = null;
@@ -1808,7 +1824,7 @@ if ( mcFl < 90.0 ) { vec3 v = normalize( mcP ); float up = dot( v, ( viewMatrix 
       add(NET, new THREE.MeshLambertMaterial({ map: nt, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false }), false, true);
       // (senca po izrezu listov: brez tega so sence palm okrogle pege)
       const dD = pick(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: dt, alphaTest: 0.42 }), 'mc-izrez-senca'); for (const m of grp.children) if (m.material === mD) m.customDepthMaterial = dD; }
-    if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = pool(new THREE.MeshLambertMaterial({ color: 0x55b6da }))); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
+    if (!poolW.empty) { const m = new THREE.Mesh(poolW.geometry(), out.dyn.mcPool = pool(new THREE.MeshLambertMaterial({ color: 0x55b6da, vertexColors: true }))); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); grp.add(m); }
   }
 
   // razdalja od črte vode (m, + na vodi) za obrežni pas s peno (js/world.js, shoreBand): stena obale stoji 1,6 m pred črto obale po OSM; samo do 260 m
