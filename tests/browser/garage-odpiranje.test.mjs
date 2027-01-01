@@ -4,7 +4,8 @@
 // off-roader), and three whose rear doors are cut out of the shell in the garage only: a van with sliding doors, an off-roader with front
 // and rear doors in one range, a race car; the garage does not show the cars from the traffic, the Node test covers them):
 //  1. every door of the list opens and every window goes down or pops out; a door that stays shut has its reason; the draw calls stay
-//     the same, opened or shut (a cut door open: one more mesh, two calls with its shadow; shut: the mesh gone); all shut again, every
+//     the same, opened or shut (a cut door open: one more mesh, two calls with its shadow; any lid with a pane open: the backs
+//     of its panes, one mesh, one call, P2o; shut: the meshes gone); all shut again, every
 //     vertex of the body is exactly where it was
 //  2. real taps (the garage's own onTap; the first tap on a part opens it and its choices, the next one shuts it, js/garage-klik.js): a tap
 //     on a rear door opens it and a tap on a pop-out window opens it, another tap shuts it;
@@ -49,7 +50,7 @@ try {
       const P = GarOdp.popis(p, G.attributes.color.array, U.ranges, M), out = { doors: {}, shut: [], wins: {}, moved: {} };
       for (const v of P.vrata) { if (v.odpre) out.doors[v.ime] = Garage3D.openPart(v.ime); else out.shut.push([v.ime, !!v.razlog]); }
       const ws0 = Garage3D.winState, keys = Object.keys(ws0).filter(k => k !== 'tint'); for (const k of keys) out.wins[k] = Garage3D.win(k);
-      __garage.advance(2.5); out.open = Garage3D.openAll; out.ws = Garage3D.winState; out.calls1 = Garage3D.renderer.info.render.calls; out.calls0 = calls0;
+      __garage.advance(2.5); out.open = Garage3D.openAll; out.ws = Garage3D.winState; out.calls1 = Garage3D.renderer.info.render.calls; out.calls0 = calls0; out.hb = (Garage3D.cur.v.body.geometry.userData.__hrbt || {}).mesh ? 1 : 0;
       { const S = U.__notr, m = S && S.mesh, D = S && S.D; out.notr = !m ? null : { tri: m.geometry.attributes.position.count / 3, par: m.parent === cv.v.body, mat: m.material === cv.v.body.material, sh: m.castShadow, mov: Object.keys(S.mov).filter(k => /^door/.test(k)).sort().join(','), bk: Object.keys(S.mov).filter(k => !/^door/.test(k)).join(','), own: [...new Set(D.own.filter(Boolean))].sort().join(','),
         trn: (() => { const a = m.geometry.attributes.position.array; let k = 0, s = 0; for (let i = 0; i < D.n; i++) { const d = Math.hypot(a[i * 3] - D.pos[i * 3], a[i * 3 + 1] - D.pos[i * 3 + 1], a[i * 3 + 2] - D.pos[i * 3 + 2]); if (D.own[i]) { if (d > 0.02) k++; } else if (d > 0) s++; } return [k, D.own.filter(Boolean).length, s]; })() }; }
       let mv = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) mv++; out.mv = mv;
@@ -61,15 +62,16 @@ try {
         for (const k of ['door2L', 'door2R']) { const ok = Garage3D.openPart(k); __garage.advance(2.5); out.alone.push([k, ok, Garage3D.openAll]); Garage3D.openPart(null); __garage.advance(3); }
         let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++; out.diff += d; }
       return out; }, { id, own: OWN.includes(id) });
-    const dn = Object.keys(r.doors), wn = Object.keys(r.wins), nx = NOTR.includes(id) ? 1 : 0;
+    const dn = Object.keys(r.doors), wn = Object.keys(r.wins), nx = (NOTR.includes(id) ? 1 : 0) + r.hb;   // (r.hb: the backs of the open lids' panes, one mesh while they are open: P2o)
+   
     T.check(`${id}: every door opens (${dn.join(', ')})${r.shut.length ? '; shut with a reason: ' + r.shut.map(s => s[0]).join(', ') : ''}`, dn.length >= 2 && dn.every(n => r.doors[n] === true && r.open[n] === 1) && r.shut.every(s => s[1]), JSON.stringify([r.doors, r.open, r.shut]));
     T.check(`${id}: every window opens (${wn.join(', ')}), as many as the list has`, wn.length >= 2 && wn.every(k => r.wins[k] === 1 && r.ws[k] === 1) && r.keys === r.sipe && r.mv > 100, JSON.stringify([r.wins, r.ws, r.keys, r.sipe, r.mv]));
     T.check(`${id}: the draw calls the same, opened and shut (${r.calls0}${r.cut ? '; the cut doors open: ' + r.calls1 : ''})`, (r.cut ? r.calls1 - nx > r.calls0 && r.calls1 - nx <= r.calls0 + 2 : r.calls1 - nx === r.calls0) && r.calls2 === r.calls0 && r.cut === CUT.includes(id) && !r.left, `${r.calls0} ${r.calls1} ${r.calls2} ${r.cut} ${r.left}`);
     if (CUT.includes(id)) T.check(`${id}: the rear doors open on their own (door2L, door2R)`, r.doors.door2L === true && r.doors.door2R === true && r.vd.includes('door2L') && r.ws.door2L === 1 && r.ws.door2R === 1, JSON.stringify([r.doors, r.vd, r.ws]));
     if (OWN.includes(id)) { T.check(`${id}: the rear doors, parts of their own (door2L, door2R), open with their windows, nothing cut out of the shell`, r.rng && r.doors.door2L === true && r.doors.door2R === true && r.open.door2L === 1 && r.open.door2R === 1 && r.ws.door2L === 1 && r.ws.door2R === 1 && !r.vd.length && !r.cut, JSON.stringify([r.rng, r.doors, r.open, r.ws, r.vd, r.cut]));
       T.check(`${id}: each rear door opens on its own, the other doors stay shut`, r.alone.length === 2 && r.alone.every(([k, ok, o]) => ok === true && o[k] === 1 && Object.keys(o).every(q => q === k || !(o[q] > 0))), JSON.stringify(r.alone));
-      T.check(`${id}: the same draw calls with all the doors open and shut`, r.calls1 === r.calls0 && r.calls2 === r.calls0, `${r.calls0} ${r.calls1} ${r.calls2}`); }
-    if (nx) T.check(`${id}: an interior for the garage while the doors are open (${r.notr && r.notr.tri} triangles, one draw call), the trim turns with its door`, !!r.notr && r.notr.tri > 300 && r.notr.tri < 1200 && r.notr.par && r.notr.mat && !r.notr.sh && r.notr.own === dn.filter(n => /^door/.test(n)).sort().join(',') && r.notr.mov === r.notr.own && r.notr.trn[0] > r.notr.trn[1] * 0.9 && r.notr.trn[2] === 0, JSON.stringify(r.notr));
+      T.check(`${id}: the same draw calls with all the doors open and shut (the backs of their panes: one)`, r.calls1 - r.hb === r.calls0 && r.calls2 === r.calls0, `${r.calls0} ${r.calls1} ${r.calls2}`); }
+    if (NOTR.includes(id)) T.check(`${id}: an interior for the garage while the doors are open (${r.notr && r.notr.tri} triangles, one draw call), the trim turns with its door`, !!r.notr && r.notr.tri > 300 && r.notr.tri < 1200 && r.notr.par && r.notr.mat && !r.notr.sh && r.notr.own === dn.filter(n => /^door/.test(n)).sort().join(',') && r.notr.mov === r.notr.own && r.notr.trn[0] > r.notr.trn[1] * 0.9 && r.notr.trn[2] === 0, JSON.stringify(r.notr));
     else T.check(`${id}: no interior added (it has its own)`, r.notr === null, JSON.stringify(r.notr));
     T.check(`${id}: all shut again, every vertex where it was`, r.diff === 0 && Object.keys(r.ws2).every(k => k === 'tint' || r.ws2[k] === 0) && !Object.values(r.open2).some(k => k > 0), JSON.stringify([r.diff, r.ws2, r.open2]));
   }
@@ -150,7 +152,7 @@ try {
     R.t2 = await tap('car:trunk'); await zapri(); R.c = st(); Garage3D.openPart(null); await adv(2.5); return R; });
   T.check('the Vran: its rear glass goes with the door (no window of its own); a rear door torn off does not open', vg.car === 'vran' && vg.gl > 0 && !vg.ws.includes('tailgate') && vg.R.join() === 'z vrati' && vg.dead === false, JSON.stringify(vg));
   T.check('the Vran: a tap on the rear glass is the glass\'s (P2m): the menu of the films, that pane, the door stays shut', !!vg.t0 && vg.menu0 === 'zatemnitev' && vg.pane === 'zadaj' && vg.g.open === 0 && vg.g.p === 0, JSON.stringify(vg));
-  T.check('the Vran: a tap on the rear door opens it and the glass turns with it, no draw call more', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: a tap on the rear door opens it and the glass turns with it, one draw call more (the back of its pane, P2o)', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0 + 1, JSON.stringify(vg));
   T.check('the Vran: a second tap on it shuts the door, every vertex and normal as they were', !!vg.t2 && vg.c.open === 0 && vg.c.p === 0 && vg.c.n === 0 && vg.c.calls === vg.c0, JSON.stringify(vg));
   T.check('the Vran: the front and the rear side door in one range, torn off: neither window goes down', vg.src === 'doorL' && vg.deadW.every(x => x == null) && vg.a.p === 0, JSON.stringify([vg.src, vg.deadW, vg.a]));
 
