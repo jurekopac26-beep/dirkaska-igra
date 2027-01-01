@@ -2008,9 +2008,9 @@
       const C = 8, M = 80, nx = Math.ceil((x1 - x0 + 2 * M) / C) + 1, nz = Math.ceil((z1 - z0 + 2 * M) / C) + 1, bx = x0 - M, bz = z0 - M;
       const env = new Float32Array(nx * nz), gy = new Float32Array(nx * nz);
       for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {
-        const x = bx + a * C, z = bz + b * C, y = pkGround(x, z); let e = 0, dm = 99;
-        for (const r of rs) { if (!r[3] && !PK_REDKO) continue; const d = Math.hypot(x - r[0], z - r[1]); dm = Math.min(dm, d); if (d < 78) e = Math.max(e, r[3] * sstep(78, 38, d) * sstep(-45, -18, y - r[2]) * sstep(60, 30, y - r[2])); }
-        env[b * nx + a] = e * sstep(0.9, 0.45, pkSlope(x, z)) * (PK_REDKO ? sstep(14, 40, dm) : 1); gy[b * nx + a] = Math.max(y, pkGround(x + 5, z), pkGround(x - 5, z), pkGround(x, z + 5), pkGround(x, z - 5));   // (the highest ground around: the blanket stays clear of bumps between its vertices)
+        const x = bx + a * C, z = bz + b * C, y = pkGround(x, z); let e = 0;
+        for (const r of rs) { if (!r[3]) continue; const d = Math.hypot(x - r[0], z - r[1]); if (d < 78) e = Math.max(e, r[3] * sstep(78, 38, d) * sstep(-45, -18, y - r[2]) * sstep(60, 30, y - r[2])); }
+        env[b * nx + a] = e * sstep(0.9, 0.45, pkSlope(x, z)); gy[b * nx + a] = Math.max(y, pkGround(x + 5, z), pkGround(x - 5, z), pkGround(x, z + 5), pkGround(x, z - 5));   // (the highest ground around: the blanket stays clear of bumps between its vertices)
       }
       const pos = [], ae = [], al = [], idx = [];
       for (let L = 0; L < 2; L++) {
@@ -2030,7 +2030,7 @@
             'vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
           fragmentShader: 'uniform sampler2D uTex; ' + (lit ? 'uniform vec3 uCol; ' : '') + 'varying vec2 vA, vB; varying float vE, vL;\n#include <fog_pars_fragment>\n' +
             'void main() { float n = texture2D(uTex, vA).r * 0.65 + texture2D(uTex, vB).r * 0.35; float c = smoothstep(0.6 - 0.2 * vE, 0.78 - 0.1 * vE, n);\n' +
-            'gl_FragColor = vec4(mix(vec3(0.74, 0.77, 0.82), vec3(0.97, 0.98, 1.0), smoothstep(0.45, 0.85, n))' + (lit ? ' * uCol' : '') + ', c * vE * (vL > 0.5 ? ' + (lit ? '0.3 : 0.4' : '0.55 : 0.72') + '));\n#include <fog_fragment>\n}' });
+            'gl_FragColor = vec4(mix(vec3(0.74, 0.77, 0.82), vec3(0.97, 0.98, 1.0), smoothstep(0.45, 0.85, n))' + (lit ? ' * uCol' : '') + ', c * vE * (vL > 0.5 ? 0.55 : 0.72));\n#include <fog_fragment>\n}' });
         cm = new THREE.Mesh(g, mat); cm.renderOrder = 5; cm.matrixAutoUpdate = false; cm.name = 'pkCloudRidge'; root.add(cm);
       }
     }
