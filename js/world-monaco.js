@@ -785,18 +785,18 @@
     // Boulevard du Larvotto za predorom (OSM 92627427 in 157719653): ulica pride iz svojega predora tik ob izhodu proge, nad njo je oporni zid z dovozom in parkiriščem (OSM 156772047, 879995945),
     // od 1926 do 2002 m pa teče pod stavbo (OSM 160004394, prehod 92627418). V OSM so samo tlorisi: višine so ocena po javnem modelu višin, stebri in pročelje so ocena.
     { const RV = rng(2711), c = [0.8, 0.75, 0.66], bt = [0.9, 0.89, 0.86], BL = Array(4).fill([0.06, 0.92]), YP = 26, YU = 12.3, YR = 28.6, ti = (v, k = c) => mul(k, v), v3 = (q, y) => [q[0], y, q[1]], G = (q) => scen.get(q[0], q[1]);
-      const W = [[560.5, 25.1], [554.5, 26.4], [547.6, 27.9]]; for (let k = 0; k <= 7; k++) W.push([lerp(541.2, 494.4, k / 7), lerp(29.3, 39.2, k / 7)]);
-      for (let k = 0; k + 1 < W.length; k++) { const a = W[k], b = W[k + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, ins = [m[0] - nx * 4, 15, m[1] - nz * 4], g = G(m), o = (q, d, y) => [q[0] + nx * d, y, q[1] + nz * d], N = 11, Y1 = k ? YP : 24.4, y = (i) => lerp(6.6, Y1, i / N);
+      const W = [[581, 19.9], [571.8, 22.6], [560.5, 25.1], [554.5, 26.4], [547.6, 27.9]]; for (let k = 0; k <= 7; k++) W.push([lerp(541.2, 494.4, k / 7), lerp(29.3, 39.2, k / 7)]);
+      for (let k = 0; k + 1 < W.length; k++) { const a = W[k], b = W[k + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = uz, nz = -ux, ins = [m[0] - nx * 4, 15, m[1] - nz * 4], g = k < 2 ? scen.get(557, 30) : G(m), o = (q, d, y) => [q[0] + nx * d, y, q[1] + nz * d], N = 11, Y1 = k > 2 ? YP : 24.4, y = (i) => lerp(6.6, Y1, i / N);
         for (let i = 0; i < N; i++) { const t = ti(0.93 + RV() * 0.12); g.quadO(o(a, 0, y(i)), o(b, 0, y(i)), o(b, 0, y(i + 1)), o(a, 0, y(i + 1)), t, ins, null, i ? undefined : [ti(0.66), ti(0.66), t, t]); }
-        if (!k) continue;
+        if (k < 3) continue;
         g.quadO(o(a, 0.14, YP), o(b, 0.14, YP), o(b, 0.14, YP + 0.95), o(a, 0.14, YP + 0.95), ti(1.06), ins); g.quadO(o(a, -0.2, YP + 0.95), o(b, -0.2, YP + 0.95), o(b, 0.14, YP + 0.95), o(a, 0.14, YP + 0.95), ti(1.1), [m[0], YP - 9, m[1]]);
         g.quadO(o(a, -0.2, YP), o(b, -0.2, YP), o(b, -0.2, YP + 0.95), o(a, -0.2, YP + 0.95), ti(1), [m[0] + nx * 4, YP, m[1] + nz * 4]); g.quadO(o(a, 0, YP), o(b, 0, YP), o(b, 0.14, YP), o(a, 0.14, YP), ti(0.6), [m[0], YP + 9, m[1]]);
         const l = 0.45, e = 0.35, A = (s, d, yy) => [a[0] + ux * s + nx * d, yy, a[1] + uz * s + nz * d], cl = ti(1.04);
-        if (k > 2) { g.quadO(A(-l, e, 6.6), A(l, e, 6.6), A(l, e, YP), A(-l, e, YP), cl, ins, null, [ti(0.7), ti(0.7), cl, cl]); for (const s of [-1, 1]) g.quadO(A(s * l, 0, 6.6), A(s * l, e, 6.6), A(s * l, e, YP), A(s * l, 0, YP), ti(0.8), A(-s * 3, 0, 15)); } }
+        if (k > 4) { g.quadO(A(-l, e, 6.6), A(l, e, 6.6), A(l, e, YP), A(-l, e, YP), cl, ins, null, [ti(0.7), ti(0.7), cl, cl]); for (const s of [-1, 1]) g.quadO(A(s * l, 0, 6.6), A(s * l, e, 6.6), A(s * l, e, YP), A(s * l, 0, YP), ti(0.8), A(-s * 3, 0, 15)); } }
       // ploščad dovoza in parkirišča: [x, sprednji rob z, zadnji rob z v bregu]
       const PL = [[554.5, 26.4, 16.5], [547.6, 27.9, 17], [541.2, 29.3, 17], [536, 30.4, 17], [531, 31.5, 24.5], [517.8, 34.3, 24.5], [506, 36.8, 24.5], [494.4, 39.2, 24.5], [484, 39, 24.5], [473, 39, 24.5], [456, 39, 24.5]], as = [0.46, 0.46, 0.47];
       for (let k = 0; k + 1 < PL.length; k++) { const a = PL[k], b = PL[k + 1]; scen.get((a[0] + b[0]) / 2, 30).quadO([a[0], YP, a[1]], [b[0], YP, b[1]], [b[0], YP, b[2]], [a[0], YP, a[2]], as, [a[0], YP - 9, 30]); }
-      scen.get(557, 30).quadO([560.5, 24.4, 25.1], [554.5, 24.4, 26.4], [554.5, 24.4, 16.5], [560.5, 24.4, 16.5], as, [557, 15, 25]); scen.get(557, 30).quadO([560.5, 7.44, 34.4], [548.9, 7.44, 37.4], [547, 7.44, 28.3], [560.5, 7.44, 25.3], as, [555, 0, 32]);
+      for (const [a, b, za, zb] of [[W[2], W[3], 16.5, 16.5], [W[1], W[2], 16.9, 21.5], [W[0], W[1], 13.1, 16.9]]) scen.get(557, 30).quadO([a[0], 24.4, a[1]], [b[0], 24.4, b[1]], [b[0], 24.4, zb], [a[0], 24.4, za], as, [b[0], 15, 24]); scen.get(557, 30).quadO([554.5, 24.4, 26.4], [554.5, 24.4, 16.5], [554.5, YP, 16.5], [554.5, YP, 26.4], ti(0.8), [550, 25, 21]); scen.get(557, 30).quadO([560.5, 7.44, 34.4], [548.9, 7.44, 37.4], [547, 7.44, 28.3], [560.5, 7.44, 25.3], as, [555, 0, 32]);
       // dvignjen pločnik med voziščem in zidom: [x, rob ob vozišču z, rob ob zidu z]
       const PK = [[548.3, 30.7, 27.9], [540.4, 32.4, 29.5], [532.4, 34.2, 31.2], [524.6, 36, 32.8], [517, 37.7, 34.4], [509.4, 39.4, 36], [501.5, 41, 37.7], [495.9, 42.2, 39], [487, 43.6, 42.4], [479.6, 44.4, 43.2], [472.1, 45, 43.8], [464.6, 45.4, 44.2], [456.8, 45.7, 44.5], [449, 45.9, 44.7], [441.3, 46, 44.8], [433.5, 46, 44.8], [428.2, 45.9, 44.7]];
       for (let k = 0; k + 1 < PK.length; k++) { const a = PK[k], b = PK[k + 1], ya = H(a[0], a[1]) + 0.26, yb = H(b[0], b[1]) + 0.26, d = k > 6 ? 0.66 : 1, cq = [0.95 * d, 0.93 * d, 0.89 * d], za = k === 7 ? 41 : a[2], Q = [[a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], yb, b[2]], [a[0], ya, za]];
@@ -823,7 +823,8 @@
       // portal predora ulice v ravnini izhoda proge
       { const A = [550.1, 38.7], B = [547.6, 27.6], g = scen.get(548, 33), at = (t, y, d = 0) => [lerp(A[0], B[0], t) + d, y, lerp(A[1], B[1], t)], I = [556, 10, 32], tm = [0.09, 0.09, 0.1];
         for (const [t0, t1, y0, y1] of [[0, 0.13, 6.4, 14.6], [0.93, 1, 6.4, 14.6], [0.13, 0.93, 12.1, 14.6]]) g.quadO(at(t0, y0), at(t1, y0), at(t1, y1), at(t0, y1), ti(0.95), I);
-        g.quadO(at(0.13, 6.4, 0.8), at(0.93, 6.4, 0.8), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, I); g.quadO(at(0.13, 12.1), at(0.93, 12.1), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, [550, 20, 32]); } }
+        g.quadO(at(0.13, 6.4, 0.8), at(0.93, 6.4, 0.8), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, I); g.quadO(at(0.13, 12.1), at(0.93, 12.1), at(0.93, 12.1, 0.8), at(0.13, 12.1, 0.8), tm, [550, 20, 32]);
+        tun.quadO(at(0, 14.6), [557.2, 14.6, 39.4], [554.4, 14.6, 23.6], at(1, 14.6), ti(0.9), [552, 5, 32]); } }   // (raven pokrov do pročelja nad predorom; v `tun`, da med vožnjo skozi predor izgine z njim)
 
     /* ---- zidovi, oporni zidovi, žive meje, ograje, obzidje ---- */
     const WK = { 0: [1.6, 0.4, [0.84, 0.8, 0.72]], 1: [2.4, 0.5, [0.8, 0.75, 0.66]], 2: [1.5, 0.9, [0.22, 0.42, 0.2]], 3: [1.2, 0.12, [0.3, 0.32, 0.32]], 4: [7, 1.6, [0.78, 0.72, 0.62]] };
