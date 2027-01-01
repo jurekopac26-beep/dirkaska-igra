@@ -20,7 +20,7 @@
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T, LOD;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T, LOD } = API); });
+  API.sync.push((other) => { ({ T, LOD } = API); if (other) zhLn.value = null; });   // (zhLn: the lawns' picture, 4.5 MB; the world built last owns it, so it goes with that world once another track is built)
   const markFar = (w, t, o, sc) => World.perfMesta.mark(w, t, o, sc, 300);   // (made here and not in the build: js/perf-mesta.js keeps it, and one made in the build keeps that whole world with it, 490 MB)
   const LAKE = 0;   // the lake's and the Limmat's level: the track's heights are metres above the lake (405.9 m)
 
