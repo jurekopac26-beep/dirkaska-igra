@@ -360,10 +360,10 @@
   // one tussock of mat-grass: broad blades, each a hand-wide bunch of leaves (the camera sees ~28 pixels a metre by the car: a single leaf not at all),
   // the inner ones upright, the outer lying, dark at the foot, the tips green or straw
   function tuftGeo(n, seed) {
-    const R = rng(seed), p = [], nn = [], cc = [];
-    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, t = k * 2.39996 + R() * 0.6, c = Math.cos(t), s = Math.sin(t), r = 0.03 + 0.09 * R(), l = 0.14 + 0.32 * Math.sqrt(f), h = (1 - 0.7 * f) * (0.8 + 0.3 * R()), w = 0.1 + 0.05 * R(), q = 0.86 + 0.28 * R(), dry = R() < 0.42;
-      p.push(c * r - s * w, -0.14, s * r + c * w, c * r + s * w, -0.14, s * r - c * w, c * (r + l), h, s * (r + l));
-      const a = unit([c * 0.4, 1, s * 0.4]), b = unit([c * 0.7, 1, s * 0.7]), F = dry ? [0.25, 0.23, 0.15] : [0.15, 0.19, 0.11], E = (dry ? [0.62, 0.63, 0.45] : [0.46, 0.54, 0.34]).map(v => v * q); nn.push(...a, ...a, ...b); cc.push(...F, ...F, ...E); }
+    const R = rng(seed), p = [], nn = [], cc = [], la = R() * 6.2832, lx = Math.cos(la) * 0.16, lz = Math.sin(la) * 0.16;   // (la: the way the whole tuft leans)
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, t = k * 2.39996 + (R() - 0.5) * 1.6, c = Math.cos(t), s = Math.sin(t), r = (0.04 + 0.13 * Math.sqrt(f)) * (0.6 + 0.8 * R()), l = 0.05 + 0.28 * f * (0.5 + R()), h = (1 - 0.5 * f) * (0.7 + 0.36 * R()), w = 0.055 + 0.035 * R(), b = R() * 3.1416, u = Math.cos(b) * w, v = Math.sin(b) * w, q = 0.86 + 0.28 * R(), dry = R() < 0.42;
+      p.push(c * r - u, -0.14, s * r - v, c * r + u, -0.14, s * r + v, c * (r + l) + lx * h, h, s * (r + l) + lz * h);
+      const a = unit([c * 0.4, 1, s * 0.4]), b2 = unit([c * 0.6, 1, s * 0.6]), F = dry ? [0.25, 0.235, 0.15] : [0.19, 0.22, 0.12], E = (dry ? [0.47, 0.45, 0.3] : [0.35, 0.4, 0.215]).map(v => v * q); nn.push(...a, ...a, ...b2); cc.push(...F, ...F, ...E); }
     return geoOf(p, nn, cc);
   }
   // the shared tufts and flower cushions in these shapes, and more tussocks in clumps along both sides of the road, where the camera sees the ground from near
@@ -390,7 +390,7 @@
     g.computeVertexNormals(); return g;
   };
   function plants(root, T, excluded, inLake, onSide, top) {
-    let wM = null; const stones = new Set(), bus = tuftGeo(10, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
+    let wM = null; const stones = new Set(), bus = tuftGeo(API.LOD.tier === 0 ? 9 : 13, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
     const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
     const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.72; A[k + 1] = l * 0.75; A[k + 2] = l * 0.77; } };   // (the stones: schist, not limestone)
     root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12], M[k * 16 + 14]); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) { grey(o.instanceColor.array); stones.add(o.geometry); } });
@@ -398,12 +398,12 @@
     for (const G of stones) { G.computeBoundingBox(); const q = G.boundingBox, two = G.attributes.position.count > 99, key = [two, st.stones++ % 3, ...[q.min, q.max].flatMap(v => [v.x, v.y, v.z].map(e => e.toFixed(3)))].join(); if (!BG.has(key)) BG.set(key, blockGeo(q, LOOK.seed + 501 + BG.size, two)); put({ geometry: G }, BG.get(key)); G.computeBoundingSphere(); }
     st.stoneShapes = BG.size;
     if (!wM) return; wM.side = THREE.DoubleSide;
-    const P2 = PP.n2, R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(9, 67), wM, 64), grp = new THREE.Group(), pads = (PP && PP.pads) || [];
+    const P2 = PP.n2, R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(few ? 9 : 13, 67), wM, 64), grp = new THREE.Group(), pads = (PP && PP.pads) || [];
     // (h: the height, w: the width; dv: how far beyond the asphalt's edge on the verge, 0: beyond the barrier)
     const one = (x, z, w, h, d, e, on, dry = 0) => { const lc = API.vrLC(x, z), v = vrNear(x, z), off = v.d - T.w, dd = on && v.i >= 0 ? v.d - (v.lat > 0 ? T.br[v.i] : T.bl[v.i]) : v.dd;
       if ((on ? off < 0.55 || dd > -0.1 : dd < 0.15) || onDeck(v)) return; if (((lc === 4 || lc === 7) && d < 0.7) || inLake(x, z) || pathNear(x, z) < 0.6 || excluded(x, z, 0) || pads.some(p => Math.hypot(x - p.x, z - p.z) < p.r + 0.6)) return;
       const sl = Math.hypot(caGround(x + 1.5, z) - caGround(x - 1.5, z), caGround(x, z + 1.5) - caGround(x, z - 1.5)) / 3; if (sl > 0.95) return;
-      const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.88 + 0.1 * d + 0.34 * dry, 0.92 + 0.12 * e + 0.16 * dry, 0.86 + 0.1 * e + 0.12 * dry]); st.tussocks++; if (on) st.verge++; };
+      const y = top(x, z); ic.add(x, y - 0.02, z, d * 97, w, h, [0.88 + 0.1 * d + 0.22 * dry, 0.92 + 0.12 * e + 0.12 * dry, 0.86 + 0.1 * e + 0.04 * dry]); st.tussocks++; if (on) st.verge++; };
     for (let s = 1; s < T.len - 1; s += 1.2) for (const side of [-1, 1]) {
       const i = T.idx(s), wv = (side > 0 ? T.br[i] : T.bl[i]) - T.w, r1 = R(), r2 = R(), r3 = R(), r4 = R(), n = 3 + Math.floor(R() * 5), m = Math.min(5, 1 + Math.floor(R() * wv * 0.55));
       if (r1 < (few ? 0.3 : 0.62)) { const [cx, cz] = onSide(s + r4 - 0.5, side, 0.2 + 8.6 * Math.pow(r2, 1.3));
@@ -943,12 +943,12 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     // a bed of the schist: its broken face stands downhill, its top runs back flatter than the slope until the turf covers it (run: how far, for its height).
     // a, b: half its length and depth, h: the face's height
     const bed = (u0, v0, a, b, h, tw, t0) => {
-      b = Math.max(0.3, Math.min(b, h * run));
+      b = Math.max(0.3, Math.min(b, h * run)); a = Math.min(a, b * 1.9 + 0.35);   // (on a steep slope a bed is shallow, so it is short too: no long beams)
       const ct = Math.cos(tw), st = Math.sin(tw), F = [], B = [], A = [], lean = 0.05 + r() * 0.25, J = [-1, -0.34 + (r() - 0.5) * 0.4, 0.34 + (r() - 0.5) * 0.4, 1];
       const pt = (u, v) => { const p = u0 + u * ct - v * st, q = v0 + u * st + v * ct; return [x + c * p + vx * q, z + s * p + vz * q]; };
       const y1 = G(...pt(0, -up * b)) + h, tv = (G(...pt(0, up * b)) - 0.12 - y1) / 2;   // (the top's plane: from the face's upper edge down into the turf)
       J.forEach((j, k) => { const e = (k & 1 ? -0.3 : 0.25) * r() + (k % 3 ? 0 : 0.25), [fx, fz] = pt(j * a * (0.86 + r() * 0.18), -up * b * (1 - e)), [bx, bz] = pt(j * a * (0.62 + r() * 0.4), up * b * (0.72 + r() * 0.5));
-        const gy = G(fx, fz), y = Math.max(gy + h * 0.25, Math.min(gy + h * 1.25, y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h)), dx = -vx * up * lean * h, dz = -vz * up * lean * h;
+        const gy = G(fx, fz), y = Math.max(gy + h * 0.45, Math.min(gy + h * 1.25, y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h)), dx = -vx * up * lean * h, dz = -vz * up * lean * h;
         F.push([fx, y, fz]); A.push([fx + dx, Math.min(gy, G(fx + dx, fz + dz)) - 0.25, fz + dz]); B.push([bx, G(bx, bz) - 0.08 - r() * 0.1, bz]); });
       const cen = pt(0, 0), I = [cen[0], y1 - h * 2 - 1, cen[1]], m = (v, f) => v.map(q => q * f), top = [col[0] * t0, col[1] * t0, col[2] * t0 * 0.98], turf = r() < 0.75, E = J.map(() => turf ? top.map((v, i) => v + (CAP[i] - v) * (0.7 + 0.3 * r())) : m(top, 0.8));
       for (let k = 0; k < 3; k++) { const d = m(col, t0 * (0.72 + r() * 0.24)), w = m(d, FOOT[1]);
@@ -968,12 +968,12 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     const c = Math.cos(rot), s = Math.sin(rot), A = [], B = [], cen = [x, y + h * 0.3, z], n = 5, a0 = R() * 6.2832;
     for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / n * 6.2832, q = 0.72 + R() * 0.5, u = Math.cos(a) * lx * q, v = Math.sin(a) * lz * q, dy = u * tilt + v * tilt * 0.4;
       A.push([x + c * u - s * v, y - 0.2, z + s * u + c * v]); B.push([x + (c * u - s * v) * 0.88, y + h * (0.8 + R() * 0.4) + Math.max(dy, -h * 0.6), z + (s * u + c * v) * 0.88]); }
-    for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.7 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f], w = d.map(v => v * FOOT[0]); g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [w, w, d, d]); }
-    const e = [col[0] * 1.06, col[1] * 1.06, col[2] * 1.04]; for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e, cen, e, e);
+    for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.62 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f], w = d.map(v => v * FOOT[0]); g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [w, w, d, d]); }
+    const e = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.87]; for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e, cen, e, e);
   }
   // the schist's grey for the outcrops, and a low rib of it at a place of the shared roadside's: a low outcrop along the contour or a row of
   // half sunk slabs, all tilted the same way (the foliation), every fourth left out
-  const schist = (R) => { const rc = LOOK.rockCols, c = vary(rc[Math.floor(R() * rc.length)], R, 0.05); return [c[0] * 0.74, c[1] * 0.755, c[2] * 0.75]; };
+  const schist = (R) => { const rc = LOOK.rockCols, c = vary(rc[Math.floor(R() * rc.length)], R, 0.05); return [c[0] * 0.72, c[1] * 0.75, c[2] * 0.785]; };
   function ribs(scen) {
     const R = rng(LOOK.seed + 977), G = caGround;
     return (x, z) => {
@@ -1479,15 +1479,18 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
 	bgL = vBgS * mix( mix( 0.42, 1.2, smoothstep( 0.02, 0.62, q ) ) * ( 1.1 - 0.35 * d ), 0.8 + 0.5 * q, sn ); }`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
   }
+  const twin = (m) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = {}; return c; };   // (the same material apart, its shader kept)
   function winterAndShade(out) {
-    const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), CU = new Map();
+    const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), SC = new Map(), CU = new Map();
     out.root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const G = o.geometry, m = o.material, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
       if (o.isInstancedMesh && o.castShadow && G.attributes.position.count === 6) { if (!G.boundingBox) G.computeBoundingBox(); const q = G.boundingBox, h = q.max.y, k = [h, q.min.x, q.max.x].map(v => v.toFixed(3)).join(); if (h < 1.6) { let cu = CU.get(k); if (!cu) CU.set(k, cu = cushion(q)); st.blazine = (st.blazine || 0) + 1; G.setAttribute('position', cu[0]); G.setIndex(cu[1]); for (const a in G.attributes) if (a !== 'position') G.deleteAttribute(a); } return; }
       if (o.isInstancedMesh && /ouCut/.test(key) && G.attributes.color) { if (!G.boundingBox) G.computeBoundingBox(); if (G.boundingBox.max.y > 1.6) return;
         G.attributes.color.noSeason = true; if (o.instanceColor) o.instanceColor.noSeason = true;
-        if (!SM.has(m)) SM.set(m, winterize(needles(m), w, 'baleaGrm', `
+        const K = G.attributes.bgU ? SM : SC;   // (the pasture's stones share the shrubs' material but have no needles: without the shrubs' own numbers they came out black)
+        if (!K.has(m)) K.set(m, winterize(K === SM ? needles(m) : twin(m), w, 'baleaGrm', `
 	{ float bh = fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor = mix( vColor, mix( vColor * vec3( 0.8, 0.86, 0.86 ), ${SNEG}, 0.92 * smoothstep( 0.72, 1.0, normal.y * 0.8 + ( bh - 0.5 ) * 0.7 + position.y * 0.22 ) ), bgZ ); }`));
-        o.material = SM.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
+        o.material = K.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
+      if (key === 'tuftWindCut') { const c0 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { c0.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront * ( gl_FrontFacing ? 1.0 : 0.76 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront * ( gl_FrontFacing ? 1.0 : 0.88 )'); }; }   // (the sun shines through a blade: its far side nearly as bright)
       if (key === 'tuftWindCut') winterize(m, w, 'baleaSop', '', `	diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.76, 0.79, 0.83 ), vec3( 0.56, 0.52, 0.43 ), smoothstep( 0.3, 0.8, vBgZ ) ), bgZ );`);
       else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`); });
   }
