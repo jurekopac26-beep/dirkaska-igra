@@ -161,7 +161,7 @@
       // (its height: the ground's, and next to the road filled up to the road's own)
       const hgt = (i, x, z, q, e) => { const g = gH(x, z) + 0.07; return g + Math.max(0, T.hy[i] + 0.02 - 0.02 * Math.max(0, q) - g) * (1 - ss(2, 8, q)) * ss(0, 2.4, e); };
       for (let i = Math.max(0, i0 - st * 32); i <= Math.min(T.N - 1, i0 + st * 32); i += st) {
-        let any = 0; const row = W.map((q) => { const [x, z] = at(i, q), a = padAt(x, z), e = PADE; any = Math.max(any, a); const G = ctx.gColAt(x, z), k = 1.0 + 0.07 * (vn(x / 7, z / 7) - 0.5); return { x, z, a: a * ss(-0.5, 0.35, q), y: hgt(i, x, z, q, e), c: G.map((g, j) => (g * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] * k) }; });
+        let any = 0; const row = W.map((q) => { const [x, z] = at(i, q), a = padAt(x, z), e = PADE; any = Math.max(any, a); const G = ctx.gColAt(x, z), k = 1.0 + 0.07 * (vn(x / 7, z / 7) - 0.5); return { x, z, a: a * ss(-0.5, 0.35, q) * (0.3 + 0.7 * ss(0.4, 4.6, e)), y: hgt(i, x, z, q, e), c: G.map((g, j) => (g * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] * k) }; });
         rows.push(any > 0.02 ? { i, V: row.map(v => put(v.x, v.y, v.z, v.c, v.a)), a: row.map(v => v.a) } : null);
       }
       for (let r = 0; r + 1 < rows.length; r++) { const a = rows[r], b = rows[r + 1]; if (!a || !b) continue;
@@ -175,17 +175,19 @@
           L = V; } }
     }
     if (!I.length) return 0;
-    const g = new THREE.BufferGeometry(), X = rockTex(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry(), X = rockTex(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); wideAttr(g);
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    // the ground's own stones (STONY) go on under the gravel's thin edge and lie pressed in flat where the tyres have packed it
     mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0;').replace('#include <color_fragment>', `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13, ${LB} ), ghE = texture2D( ghG0, ghP / 6.4, ${LB} ), ghB = vec4( 0.5 );
-  float ghS = diffuseColor.a;
-  diffuseColor.a = smoothstep( 0.44, 0.6, ghS * 1.5 + ( ghA.b - 0.5 ) * 0.9 + ( ghE.b - 0.5 ) * 0.4 ) * smoothstep( 0.0, 0.16, ghS );
-  diffuseColor.rgb *= 1.0 + 0.42 * ( ghB.b - 0.5 ) + 0.3 * ( ghA.b - 0.5 ) + 0.7 * ( ghE.r - 0.45 );
-#endif`); };
+  ${STONY}
+  vec4 ghA = texture2D( ghT, ghP / 7.0 + 0.13, ${LB} ); float ghS = diffuseColor.a;
+  diffuseColor.a = smoothstep( 0.22, 0.86, ghS * 1.3 + ( ghA.b - 0.5 ) * 0.8 + ( ghRu.g - 0.5 ) * 0.5 ) * smoothstep( 0.0, 0.2, ghS );
+  diffuseColor.rgb *= mix( 0.7 + 0.62 * ghRu.g, 0.56 + 0.92 * ghRu.g, 0.7 * ghEs ) * ( 1.0 + 0.24 * ( ghA.b - 0.5 ) + 0.3 * ( vGh.y - 0.5 ) );
+  diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
+#endif`); wideVert(sh); };
     const kP = 'ghoufi-prod-lo'; mat.customProgramCacheKey = () => kP;
     const o = new THREE.Mesh(g, mat); o.name = 'prod'; o.receiveShadow = true; o.renderOrder = 1; o.matrixAutoUpdate = false; ctx.root.add(o);
     return n;
@@ -863,7 +865,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     const own = (x, z) => { const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = SH.get(k); if (!c) SH.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
     const TINT = [[1.01, 0.98, 0.94], [0.9, 0.87, 0.84], [1.07, 1.05, 1.01], [0.87, 0.81, 0.75]];
     const put = (x, z, s, hgt) => {
-      const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = 0.98 + R() * 0.2, c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
+      const y = SKIN.h(x, z), C = s > 0.6 ? own(x, z) : chunk(x, z), big = s > 0.85, m = s > 0.6 ? 6 : s > 0.42 ? 5 : 4, rot = R() * 6.28, sq = 0.56 + R() * 0.44, c0 = ctx.gColAt(x, z), k = TINT[Math.floor(R() * 4)], l = (0.98 + R() * 0.2) * (big ? 0.9 : 1), c = Math.cos(rot), sn = Math.sin(rot), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5;
       const e = 0.3 + s * 0.4, gx = (SKIN.h(x + e, z) - SKIN.h(x - e, z)) / e / 2, gz = (SKIN.h(x, z + e) - SKIN.h(x, z - e)) / e / 2;   // it leans with the slope, its foot follows the ground
       const A0 = [], R0 = []; for (let q = 0; q < m; q++) { A0.push((q + (R() - 0.5) * 0.6) / m * 6.283); R0.push(s * (0.4 + R() * 0.2)); }
       const ring = (f, h, w) => A0.map((a, q) => { const r = R0[q] * f * (1 + (R() - 0.5) * w), u = Math.cos(a) * r, v = Math.sin(a) * r * sq, X = u * c - v * sn, Z = u * sn + v * c; return [x + X, h < 0 ? SKIN.h(x + X, z + Z) + h * (0.1 + s * 0.14) : y + (X * gx + Z * gz) * 0.6 + hgt * h * (0.9 + R() * 0.2) + (X * tx + Z * tz) * h, z + Z, h]; });
@@ -894,7 +896,10 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
      some gone; the riser of the skin behind them is the shade in the gaps and the apron at their foot. Not solid: the blocks stay within the riser's width. Own random numbers. */
   function ledges(ctx, SK) {
     const A = World.api, R = A.rng(4198), ss = A.sstep, cl = A.clamp, mix = A.lerp, gH = A.vrGround, { vert, chunk, LIP, B } = SK, PL = SK.PL = new Map(); let n = 0, fallen = 0;
-    const own = (x, z) => { const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = PL.get(k); if (!c) PL.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    // Which block casts a shadow: only one whose own shadow stays within 3 m. The hillside casts none, so from a block on a steep slope it would
+    // pass through the hill and lie far below, a battlement over the ground beside the road. Those go into the skin's mesh. (y: the block's top)
+    const casts = (x, z, y) => { for (let d = 3; d < 40; d += 3) { const u = y - 1.11 * d - gH(x + 0.741 * d, z + 0.671 * d); if (u > (d > 3 ? -1.2 : 0)) return false; if (u < -9) break; } return true; };
+    const own = (x, z, y) => { if (!casts(x, z, y)) return chunk(x, z); const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = PL.get(k); if (!c) PL.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
     const TINT = [[1.02, 0.985, 1.04], [0.93, 0.9, 0.96], [1.06, 1.03, 1.1], [0.92, 0.875, 0.88], [0.98, 0.96, 1.04]];
     const ENDS = new Map(), seen = new Set(), lines = [];   // the lips' pieces joined end to end
     for (const l of LIP) for (const v of l.v) { const s = v.key = l.k + '|' + Math.round(l.base) + '|' + Math.round(v.x * 50) + '|' + Math.round(v.z * 50), q = ENDS.get(s); if (q) q.push(l); else ENDS.set(s, [l]); }
@@ -920,10 +925,10 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       // the columns: each [a, b, its blocks [depth of the top, of the foot, how far out, top open]]
       for (let s = R() * 0.5; s < len - 0.35;) {
         const q = []; for (let i = 0; i < 12; i++) q.push(R()); const gap = 0.02 + q[0] * 0.035, s1 = Math.min(len, s + (far ? 1.7 + q[1] * 2.2 : 0.6 + q[1] * 0.9 + q[2] * q[2] * 1.5)), a = at(s + gap), b = at(s1 - gap), E = Math.min(a.e, b.e), w = (a.w + b.w) / 2, H = (a.H + b.H) / 2; s = s1; run = mix(run, q[3], 0.5);
-        if (E < 0.2 + q[4] * 0.16 || H < 0.35 || q[5] < 0.07) { col.push(null); continue; }
-        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14)), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0];
-        if (J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
-        const kind = q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
+        if (E < 0.2 + q[4] * 0.16 || H < 0.35) { col.push(null); continue; }
+        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14)), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], step = Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (step: broken, its upper block well back; a column left out would bare the flat face behind it)
+        if (step) ds.push(Hv * (0.3 + 0.35 * q[8])); else if (J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (!step && J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
+        const kind = step ? 0.7 : q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
         for (let i = 0; i < ds.length; i++) { if (!i && ds.length > 1 && kind > 0.84) continue; bl.push([ds[i] - (i ? 0 : up), i + 1 < ds.length ? ds[i + 1] + 0.04 : 9, u * (i + 1 < ds.length ? kind < 0.58 ? 0.94 + (q[8] - 0.5) * 0.1 : 0.4 + q[2] * 0.3 : 1), i]); }
         col.push({ a, b, bl, q, u, w });
       }
@@ -938,7 +943,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
           if (cut && q[0] >= 0.21) { O.push(ch(FB, FA, v), ch(FB, BB, v * 0.7)); vis.push(true, true); } else { O.push(FB); vis.push(front(col[i + 1], D) < u - 0.06); }
           if (cut && q[0] >= 0.21) vis[vis.length - 1] = front(col[i + 1], D) < u - 0.06; O.push(BB); vis.push(false);
           const li = 0.93 + q[3] * 0.14 - (j ? 0.04 : 0), cc = [(a.r + b.r) / 2 * ti[0] * li, (a.g + b.g) / 2 * ti[1] * li, (a.b + b.b) / 2 * ti[2] * li];
-          block(own((a.x + b.x) / 2, (a.z + b.z) / 2), O, vis, cc, far ? 1.4 : 0.8, worn ? 0.05 + q[4] * 0.04 : 0);
+          block(own((a.x + b.x) / 2, (a.z + b.z) / 2, (a.y + b.y) / 2 - d0), O, vis, cc, far ? 1.4 : 0.8, worn ? 0.05 + q[4] * 0.04 : 0);
         } });
       // broken off and lying below, in heaps; no higher than 0.38 m where a car gets to
       if (!far) for (let s = 0.4; s < len - 0.2; s += 0.45 + R() * 0.8) {
@@ -946,7 +951,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
         const u = o.w + 0.25 + q[1] * q[1] * 2.8, x = o.x + o.dx * u - o.dz * (q[2] - 0.5), z = o.z + o.dz * u + o.dx * (q[2] - 0.5), nr = A.vrNear(x, z), dd = nr.i < 0 ? -1 : nr.dd; if (dd < 2.8 || ctx.excluded(x, z) || padAt(x, z) > 0) continue;
         const l = 0.15 + 0.36 * q[3] * q[3], w = l * (0.6 + 0.35 * q[4]), h = Math.min(dd < 12.5 ? 0.36 : 0.7, l * (0.75 + 0.7 * q[5])), t = q[6] * 6.283, ct = Math.cos(t), st = Math.sin(t), y = SKIN.h(x, z), ti = TINT[Math.floor(q[7] * 5)], li = 0.94 + 0.16 * q[8];
         const O = [[-1, -0.9 + 0.3 * q[1]], [0.75 + 0.2 * q[2], -1], [1, 0.5 * q[9]], [0.5, 1], [-0.95 + 0.35 * q[5], 0.9]].map(([a, b]) => { const px = x + a * l * ct - b * w * st, pz = z + a * l * st + b * w * ct, g = SKIN.h(px, pz); return [px, pz, mix(y, g, 0.7) + h * (1 + a * (q[9] - 0.5) * 0.5 + b * (q[4] - 0.5) * 0.5), Math.min(g, y) - 0.08]; });
-        block(own(x, z), O, [true, true, true, true, true], [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], l * 2, dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++;
+        block(own(x, z, y + h), O, [true, true, true, true, true], [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], l * 2, dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++;
       }
       // the shade at their foot, running out on the ground
       if (far) continue; const m = Math.ceil(len / 1.7), Q = []; for (let i = 0; i <= m; i++) { const o = at(len * i / m), f = ss(0.2, 0.55, o.e), u1 = o.w + 0.45 + 0.35 * Math.max(0, o.dx * 0.741 + o.dz * 0.671), x0 = o.x + o.dx * (o.w - 0.06), z0 = o.z + o.dz * (o.w - 0.06), x1 = o.x + o.dx * u1, z1 = o.z + o.dz * u1; Q.push([[x0, gH(x0, z0) + 0.05, z0, 1 - 0.46 * f, 9], [x1, gH(x1, z1) + 0.03, z1, 1, 0], o, f]); }
