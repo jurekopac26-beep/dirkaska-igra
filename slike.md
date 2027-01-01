@@ -9,3 +9,10 @@ Prej: `zbirna/krog16` (93f76518). Potem: `trki/voznja-s-ceste-P22-0101` (09f9fa7
 - Chapman, 1250 m levo, po 3,0 s: [prej](prej-chapman-1250m-levo.webp) obstane pred nevidno mejo 12 m od ceste, [potem](potem-chapman-1250m-levo.webp) zapelje do skalne stene in se od nje odbije.
 - Chapman, 1000 m desno s 144 km/h, po 2,5 s: [prej](prej-chapman-1000m-desno.webp) vrnjen na cesto po 1,4 s, čeprav ga zid ustavi 10 m od ceste, [potem](potem-chapman-1000m-desno.webp) ostane ob nizkem zidu in se lahko vrne sam.
 - Chapman, levo ob startu (118 m pred startno črto), po 1,0 s, 30 m/s pod 30° s ceste (prej: ista igra s pravilom iz ffad63ae; potem: a751776f): [prej](prej-chapman-start-levo.webp) breg ustavi avto kot stena (udarec pri 30,8 m/s, 3,7 m od roba, škoda), [potem](potem-chapman-start-levo.webp) avto zapelje na breg brez udarca in škode (4,4 m od roba, 0,6 m nad cesto).
+
+## Visoke narisane stvari dlje od ceste (hiše, zidovi, avtobus): prej in potem
+
+Prej: `trki/voznja-s-ceste-P22-0101` (3fde66f4). Potem: ista veja (6d43cda6). Odkar sme avto do 20 m od ceste, je vozil skozi stvari, ki stojijo dlje, kot so bile izmerjene črte ovir proge (11,5 m).
+
+- Savusavu, 1300 m levo, 12 m/s proti hiši: [prej](prej-savusavu-1300m-levo.webp) po 1,25 s pelje skozi steno hiše, [potem](potem-savusavu-1300m-levo.webp) po 2,5 s stoji ob steni (trk 15,6 m od asfalta, škoda), odštevanje teče.
+- Chapman, 4270 m desno, počivališče, 12 m/s proti parkiranemu avtobusu: [prej](prej-chapman-4270m-avtobus.webp) po 1,0 s pelje skozi avtobus, [potem](potem-chapman-4270m-avtobus.webp) po 1,5 s stoji ob njegovem boku (trk 9 m od asfalta, škoda).
