@@ -501,6 +501,14 @@
       .replace('#include <lights_lambert_vertex>', '#include <lights_lambert_vertex>\nvLightFront *= 0.7; vIndirectFront *= 0.7;\n#ifdef DOUBLE_SIDED\nvLightBack = vLightFront; vIndirectBack = vIndirectFront;\n#endif'); };
     m.customProgramCacheKey = () => ky + '|kl'; return m;
   }
+  // (the verge's outer edge: its last column runs out in tufts over the slope's own grass underneath, by krRb (1 on the edge, 0 inwards); it was a ruler's line between two grounds)
+  function krRob(m) {
+    const pr = m.onBeforeCompile, ky = m.customProgramCacheKey(), um = (m.map === kRobTex ? 4 : 10).toFixed(1);
+    m.onBeforeCompile = (sh, r) => { pr.call(m, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krRb;\nvarying float vKrRb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrRb = krRb;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vKrRb;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec2 krQ = vUv * ' + um + '; float krV = texture2D( krDt, krQ * 0.11 ).b * 0.55 + texture2D( krDt, krQ * 0.83 ).b * 0.45;\n' +
+        'if ( vKrRb > 0.0 && vKrRb > 0.1 + 1.1 * smoothstep( 0.25, 0.75, krV ) ) discard; }'); };
+    m.customProgramCacheKey = () => ky + '|kb'; return m;
+  }
   // (render-svetloba's lift of dark colours to a least brightness, point by point, made the far slopes' dark scrub as light as the grass round it: there the slope is lifted as a whole, by its mean, as Tapini's pictures are)
   const KRDVIG = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
   // (near by the map's greens drawn together to one: its deepest ones were teal beside the slope's own; its bare ground duller, or it lay there as pale sheets)
@@ -1004,7 +1012,10 @@
     // (the verge's grass draws a pale ground colour, the limestone's and the yards', as a bright lime strip beside the terrain's own: it is held down there)
     const mir = (c) => { const L = c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114, f = L > 0.34 ? (0.34 + (L - 0.34) * 0.3) / L : 1; return f < 1 ? [c[0] * f, c[1] * f * 0.97, c[2] * f] : c; };
     const SL = API.sled(T, { ground: caGround, gCol: (x, z) => mir(krGCol(x, z)), og: need.map((nd) => Int8Array.from(nd, (v) => v - 1)) }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
-    if (LK.det) krDet(gMat, 'trava', LK.det, KRU, !!SL);
+    if (LK.det) krRob(krDet(gMat, 'trava', LK.det, KRU, !!SL));
+    const rbK = (x, z) => Math.fround(x) + '|' + Math.fround(z), rb = new Set(), rbP = (p) => { if (p[1] - caGround(p[0], p[2]) < 0.12) rb.add(rbK(p[0], p[2])); };   // (the verge's outer points where the slope lies close under them: krRob)
+    const rbA = (m) => { const P = m.geometry.attributes.position, A = new Float32Array(P.count); for (let q = 0; q < P.count; q++) if (rb.has(rbK(P.getX(q), P.getZ(q)))) A[q] = 1; m.geometry.setAttribute('krRb', new THREE.BufferAttribute(A, 1));
+      krNorMix(m.geometry, (q) => (A[q] ? 1 : 0.7) * sstep(0.45, 0.65, m.geometry.attributes.normal.getY(q))); };
     const vProf = (i, side, konec) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];   // (the deck out past its parapet, its edge beam)
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
@@ -1092,6 +1103,7 @@
             for (let k = 0; k < 6; k++) { const a = Pt(i, side * ri[k][0], ri[k][1]), b = Pt(i, side * ri[k + 1][0], ri[k + 1][1]), c = Pt(j, side * rj[k + 1][0], rj[k + 1][1]), d = Pt(j, side * rj[k][0], rj[k][1]);
               gs.quadUp(a, b, c, d, [ri[k][2], ri[k + 1][2], rj[k + 1][2], rj[k][2]], [suv(a), suv(b), suv(c), suv(d)]); }   // (the gravel edge and the shoulder; the deck's on a bridge)
             for (let k = 1; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              if (k === 3 && !zk && !bk[si][i]) { rbP(b); rbP(c); }
               if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && (zk || !bk[si][i])) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
@@ -1117,7 +1129,7 @@
         }
         { const zd = (m, k) => { if (m) m.userData.zd = k; }; zd(addM(gr, aMat), 'a'); zd(addM(gl, lMat), 'c'); zd(addM(gs, sMat), 'b'); zd(addM(gw, gMat), 'v'); }   // (zd: joined below, krZdruzi)
         if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N - 1));
-        { const m = addM(gv, gMat); if (m) m.userData.zd = 'v'; if (m) krNorMix(m.geometry, (q) => 0.7 * sstep(0.45, 0.65, m.geometry.attributes.normal.getY(q))); }   // (the ditch and its bank: their facets' own light softened, dark shards where they dip in and out of the ground)
+        { const m = addM(gv, gMat); if (m) m.userData.zd = 'v'; if (m) rbA(m); }   // (the ditch and its bank: their facets' own light softened, dark shards where they dip in and out of the ground)
         if (SR) { const gsr = new API.RB(true); SR.robovi(gsr, c0, Math.min(c0 + 60, N), krGCol); const mB = addM(gsr, tMat); srB.push(gsr);   // (the side roads' banks: the ground's colour and its own material, so on a steep slope the grit is not smeared)
           if (mB) { const g = mB.geometry, P0 = g.attributes.position, U0 = g.attributes.uv, N0 = g.attributes.normal, st = new Float32Array(P0.count); for (let k = 0; k < P0.count; k++) { U0.setXY(k, P0.getX(k) / 10, -P0.getZ(k) / 10); st[k] = sstep(0.78, 0.5, N0.getY(k)); } g.setAttribute('steep', new THREE.BufferAttribute(st, 1)); krNorMix(g, (q) => 0.75 * sstep(0.5, 0.7, N0.getY(q))); } }
       }
