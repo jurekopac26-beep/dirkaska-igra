@@ -563,8 +563,8 @@
           for (const q of views.concat(parks)) { const dx = q.x - T.px[i], dz = q.z - T.pz[i]; if (Math.hypot(dx, dz) < q.r + 4 && (dx * T.nx[i] + dz * T.nz[i]) * side > 0) { pad[i] = 1; rb[i] = 0; } } }
         for (let i = 1, last = -1; i < N; i++) { if (pad[i]) last = -1; if (rb[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) rb[k] = 1; last = i; } }
         const seg = (a, b) => { const p = Q(a, 0), q = Q(b, 0); return Math.hypot(p[0] - q[0], p[2] - q[2]); };
-        for (let i = 0; i < N;) { if (!rb[i]) { i++; continue; } const r = []; let j = i, len = 0;   // (its line: only the samples that lie ahead of the last one; round the inside of a hairpin the offset line folds back)
-          for (; j < N && rb[j]; j++) { const q = r[r.length - 1]; if (r.length) { const a = Q(q, 0), b = Q(j, 0); if ((b[0] - a[0]) * (T.tx[q] + T.tx[j]) + (b[2] - a[2]) * (T.tz[q] + T.tz[j]) < 0.9) continue; len += seg(q, j); } r.push(j); }
+        for (let i = 0; i < N;) { if (!rb[i]) { i++; continue; } const r = []; let j = i, len = 0;   // (its line: only the samples that lie ahead of the last one on their own way; round the inside of a hairpin the offset line folds back, and a piece that would be long or come onto a road ends the line there)
+          for (; j < N && rb[j]; j++) { const q = r[r.length - 1]; if (r.length) { const a = Q(q, 0), b = Q(j, 0); if ((b[0] - a[0]) * T.tx[j] + (b[2] - a[2]) * T.tz[j] < 0.45) continue; if (seg(q, j) > 9 || vrNear((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).dd < -1.2) break; len += seg(q, j); } r.push(j); }
           i = j; if (len < 8) continue; nRail += r.length; let u = 0;
           for (let n = 0; n + 1 < r.length; n++) { const k = r[n], m = r[n + 1], L = seg(k, m), g = scen.get(T.px[k], T.pz[k]), inn = Q(k, 0.2, 0.22);
             const a = Q(k, -0.2), b = Q(m, -0.2), c = Q(m, 0.55), d = Q(k, 0.55), a2 = Q(k, -0.6, 0.45), b2 = Q(m, -0.6, 0.45), c2 = Q(m, 0.55, 0.45), d2 = Q(k, 0.55, 0.45);
