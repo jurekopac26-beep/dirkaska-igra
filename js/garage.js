@@ -44,6 +44,7 @@
     jelen: 12, modras: 11, kondor: 15, perun: 6, skorpijon: 7, jastreb: 4, gad: 9, blisk: 4, zlatica: 7, skobec: 13, mrmot: 15, lev: 1, gams: 4, zmaj: 6, hrosc: 4, tur: 15,
     medved: 10, gozdar: 13, pescenjak: 8, mravlja: 0, kozorog: 5, strelica: 1, tornado: 3, bizon: 9, orel: 11, tiger: 12, titan: 10, kamen: 2, cisterna: 3, zrcalni: 5,
     jezek: 7, vidra: 1, vran: 14, predsednik: 6, goljat: 14, superkombi: 5,
+    avtovoz: 9, vetrnica: 10, hrast: 11, lastovka: 15, gasilec: 0,
   };
   const color0 = (id) => OFFER[COLOR0[id] != null ? COLOR0[id] : ORDER.indexOf(id) % OFFER.length];   // (a place in OFFER: a new car never gets a colour no longer offered)
   const FREE = ['levs', 'kaze', 'muscle'];   // (the free game's cars; the rest come with the full game)
@@ -732,7 +733,7 @@
   let svcChip = null;
   // POPRAVI: the bodywork service straight from the car's view, while it stands there with the damage of a race (none to pay for: just gone)
   function popravi() { const c = C(); if (!skodaJe(c)) { if (umazanJe(c)) { pustiSkodo(c, GO().oprano(c.skoda)); if (zastonj()) c.cond.clean = 1; save(); render(); if (G.cur) { if (zastonj()) G.cur.spec.cond.clean = 1; GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } return; }   // (setCond: the model's dirt and scratches anew, the wash seen at once)
-    if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
+    if (imam(c) && svcCost(c, ['body']).list.length) doService(['body']); else { const w = !!c.wreck && !(GO() && GO().dirkaOf(c.skoda)); delete c.wreck; pustiSkodo(c, GO() ? GO().popravljeno(c.skoda) : null); karOut(S.car, 0); save(); render(); if (w || G.cabUp) G.reshow(spec(S.car)); else if (GO() && G.cur) { GO().skoda(THREE, G.cur, c.skoda || null); G.setCond(); } } }
   function pustiSkodo(c, s) { if (s) c.skoda = s; else delete c.skoda; }
   function doService(ids) {
     const c = C(); if (!imam(c)) return;
@@ -746,6 +747,7 @@
     if (c.kar) { karOut(S.car, p); if (p > 0) { G.sfx('coin'); toast(tr('Plačano iz kariere: {0}.', eur(p))); } }
     svcChip = { a, b: condPc(c), left: list.length };   // (its end on the chip: the state before → after, as the power after an upgrade)
     save(); render();
+    if (G.cabTilts) { G.openPart('hood', false); }   // (B742: a cab over its engine down before the service)
     G.service(list.map(s => s.id), { clean: 1, body: 1, engine: 1 });
   }
   // (a car not bought: the colour picked is the player's, saved also when it is the one shown already or the factory's: the menu and the race draw it, B860)

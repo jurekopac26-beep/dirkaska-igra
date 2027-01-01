@@ -128,7 +128,7 @@ window.GarageKlik = (() => {
       return q.point.y > b.min.y + (b.max.y - b.min.y) * 0.58 && c.getX(i) * 0.3 + c.getY(i) * 0.6 + c.getZ(i) * 0.1 < 0.17; };
     // (a finger just beside the car: the nearest part within 24 px)
     const zadetek = (x, y) => { const o = P.okvir(), m = 40 + 0.12 * (o[2] - o[0]), blizu = x > o[0] - m && x < o[2] + m && y > o[1] - m && y < o[3] + m; for (const r of blizu ? [0, 12, 24] : [0]) for (let i = 0; i < (r ? 8 : 1); i++) { const a = x + r * Math.cos(i * Math.PI / 4), b = y + r * Math.sin(i * Math.PI / 4), h = G.pick(a, b); if (h && h.kind === 'car') return [h, a, b]; } return null; };
-    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[e] && W.shows(e, S.car);
+    P.partAt = (x, y) => { const z = zadetek(x, y); if (!z) return null; const h = z[0]; x = z[1]; y = z[2]; if (/^(RO|OM|PR|MOT)/.test(h.part || '')) return { el: 'barva', part: null, sam: h }; /* (a locker's shutter, a luggage hatch, the engine's lid: no glass, nothing to choose) */ let el = h.lamp != null && EL.zarometi ? 'zarometi' : h.el || PART[h.key]; const yes = (e) => EL[e] && W.shows(e, S.car);
       if (!el && steklo(x, y)) el = 'zatemnitev';
       if (MALI[el] && !h.own) { const k = P.kolesa().find((k) => { const a = P.toScreen(k.p), u = P.toScreen(k.p.clone().add(new T.Vector3(0, k.r, 0))); return P.faces(k) > 0 && Math.hypot(a[0] - x, a[1] - y) < 1.35 * Math.hypot(a[0] - u[0], a[1] - u[1]); });
         el = k ? 'platisca' : el === 'auspuh' && P.faces(P.zadaj()) > 0.1 ? el : el === 'stabilizatorji' || el === 'luc_pod_avtom' ? 'aero' : 'barva'; }

@@ -16,11 +16,11 @@ import deliLib from '../lib/fleet-deli.js';
 
 // the car as drawn (a race's view, the turntable's or the garage's): the lamps, the glass, the wheels, the parts hidden, the dirt, the scratches, the soot
 const VI = `(v) => ({ luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || [], x => x ? 1 : 0), roof: v.roofStep | 0,
-  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(3) : 0, ajar: Object.keys((v.kit && v.kit.ajar) || {}).sort().join(' '),
+  deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, blato: v.dirtW ? v.dirtW.value : 0, scr: v.scrU ? v.scrU.value : 0, char: v.charU ? +(v.charU.value.w / (v.gk || 1)).toFixed(3) : 0, ajar: Object.keys((v.kit && v.kit.ajar) || {}).sort().join(' '),
   wvis: [0, 1].flatMap(i => [(v.wf || [])[i], (v.wr || [])[i]]).map(w => !w || w.visible ? 1 : 0) })`;
 // (wvis: front and rear, each side; a wheel with no mesh of its own is drawn by the body, so it is on: since 28. 12. 2026 the garage's seven cars without
 // a kit have all four wheels of their own (the arm takes them off), a race draws their stock rear pair with the body)
-const POS = `(v) => Array.from(v.body.geometry.attributes.position.array)`;
+const POS = `(v) => { const k = v.gk || 1; return Array.from(v.body.geometry.attributes.position.array, x => x / k); }`;   // (v.gk: a long coach is a smaller model in the garage, Render.garageK; compared in its own size)
 // what the damage moved: b - a, the vertices it moved by a millimetre or more only ([index, d] pairs)
 const premik = (a, b) => { const d = []; if (a.length !== b.length) return null; for (let i = 0; i < a.length; i++) { const x = b[i] - a[i]; if (Math.abs(x) >= 0.001) d.push(i, Math.round(x * 1e4) / 1e4); } return d; };
 const najvec = (d) => { let m = 0; for (let i = 1; i < d.length; i += 2) m = Math.max(m, Math.abs(d[i])); return m; };

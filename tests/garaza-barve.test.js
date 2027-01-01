@@ -1,5 +1,5 @@
 // The cars' colours in a new profile (js/garage.js COLOR0, color0): every car keeps its own.
-//  - the 56 cars from before 23. 12. 2026 have exactly the colours they had then, the eight added that day theirs; only graphite,
+//  - the 56 cars from before 23. 12. 2026 have exactly the colours they had then, the eight added that day and the five trucks theirs; only graphite,
 //    silver and grey are the lighter ones offered since (user 23. 12. 2026, barve-avtov-1622 = B: 16, 17, 18 for 4, 8, 9)
 //  - every car of the garage (garaza.html) is written in the table, so a new car, the cheapest or the dearest, changes nobody's
 //  - every colour of the garage is one of the game's (js/game.js PLAYER_COLORS, the same order), none black or very dark
@@ -25,6 +25,7 @@ const OLD = {
   gams: 4, zrcalni: 5, zmaj: 6, skorpijon: 7,
 };
 const NEW = { mrozdirka: 10, sovadirka: 0, los4x4: 6, mamut: 3, nosorogmt: 10, slonmt: 10, hudournik: 8, srsen: 14 };
+const TRUCKS = { avtovoz: 9, vetrnica: 10, hrast: 11, lastovka: 15, gasilec: 0 };   // (as in docs/slike/tovornjaki/)
 
 const LIGHTER = { 4: 16, 8: 17, 9: 18 }, now = (k) => LIGHTER[k] != null ? LIGHTER[k] : k;
 
@@ -38,6 +39,7 @@ const Core = loadCore(path.join(ROOT, 'garaza.html')), PRICE = Core.CAREER.car, 
 const wrong = (g, T) => Object.keys(T).filter(id => !g.ORDER.includes(id) || g.color0(id) !== now(T[id])).map(id => `${id}: ${g.color0(id)}, not ${now(T[id])}`);
 check(`the ${Object.keys(OLD).length} older cars have their colours`, Object.keys(OLD).length === 56 && !wrong(G, OLD).length, wrong(G, OLD).join('; '));
 check('the eight cars of 23. 12. 2026 have theirs', !wrong(G, NEW).length, wrong(G, NEW).join('; '));
+check('the five trucks have theirs', !wrong(G, TRUCKS).length, wrong(G, TRUCKS).join('; '));
 const none = G.ORDER.filter(id => !Object.prototype.hasOwnProperty.call(G.COLOR0, id));
 check(`every car of the garage (${G.ORDER.length}) is written in COLOR0`, !none.length, none.join(', '));
 
