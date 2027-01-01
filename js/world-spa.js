@@ -71,7 +71,8 @@
           float s1 = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * vGw / 23.0).g / ${av} - 1.0, s2 = texture2D(map, mat2(0.28, 0.96, -0.96, 0.28) * vGw / 5.2).g / ${av} - 1.0;
           float sp = sv * 0.8 + s1 * 0.45;
           gc *= 1.0 + dz * clamp(s1 * 0.5 + s2 * 1.0, -0.42, 0.3);
-          gc = mix(gc, gc * vec3(0.72, 0.95, 0.78), dz * smoothstep(0.02, 0.2, sp)); gc = mix(gc, gc * vec3(0.93, 0.8, 0.8), dz * smoothstep(0.04, 0.22, -sp));
+          gc = mix(gc, gc * vec3(0.72, 0.95, 0.78), dz * smoothstep(0.02, 0.2, sp)); gc = mix(gc, gc * vec3(0.91, 0.84, 0.8), dz * smoothstep(0.04, 0.22, -sp));
+          gc *= mix(vec3(1.0), vec3(0.925, 1.03, 1.1), dz);   // the photographs were taken in low evening sun, which lays 1.13 on the red and 0.8 on the blue of bare steel: taken off again
         }
         if (gg > 0.0) {
           float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);
