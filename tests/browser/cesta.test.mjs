@@ -28,8 +28,9 @@ const srv = await serve();
 const browser = await launch();
 // the world on screen: what took the look (the world's own count, and counted here), the road's material against the builder's
 const look = (page) => page.evaluate(() => {
-  const W = Render.world, A = W.asphaltMat, R = W.cestaMat || null, r = { cesta: W.cesta || null, meshes: 0, verts: 0, road: 0, paint: 0, paintV: 0, plain: 0, roadMats: 0 }, rm = new Set();
+  const W = Render.world, A = W.asphaltMat, R = W.cestaMat || null, r = { cesta: W.cesta || null, meshes: 0, verts: 0, road: 0, paint: 0, paintV: 0, plain: 0, roadMats: 0, by: {} }, rm = new Set();
   W.root.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; r.meshes++; r.verts += o.geometry.attributes.position.count; const m = o.material; if (!m || Array.isArray(m)) return;
+    const k = [m.type, m.color && m.color.getHexString(), m.map ? 'map' : '', m.transparent].join(' '); (r.by[k] = r.by[k] || []).push([o.geometry.attributes.position.count, m.userData.cesta ? 1 : 0]);
     if (m.userData.cesta === 'asfalt') { r.road++; rm.add(m); } else if (m.userData.cesta === 'barva') { r.paint++; r.paintV += o.geometry.attributes.position.count; } else if (m === A) r.plain++; });
   r.roadMats = rm.size;
   if (R) { const U = R.userData.ceU, P = U.uCeP.value.image, N = U.uCeN.value.image;
@@ -41,20 +42,29 @@ const look = (page) => page.evaluate(() => {
 // meshes): for each kind and colour the points, the triangles, the extent (cm) and the sum of the triangles' hashes (their corners in
 // the world, to the cm, in order: the same triangles in any order and any split give the same sum; one gone or moved another one).
 // A face not turned up is never seen from a road (one-sided) and some worlds drop it at once (js/world-spa.js spaSkrite): neither it nor a point
-// that only such faces use counts here
+// that only such faces use counts here. Nor does one that turns its back on every place a camera can be at (the road and 25 m to each side of it, up to
+// 15 m over it, within 800 m: the same spaSkrite, which the phone's tier does not run). The points: each place once, whatever mesh it is in
+// (whole: the geometry a mesh that sends only its pieces in the view stands for, js/world-chamarel.js inView: Tianmen)
 const content = (page) => page.evaluate(() => {
   const by = {}, v = new THREE.Vector3(), W = Render.world; W.root.updateMatrixWorld(true);
+  const T = window.__game.race.track, cams = []; for (let i = 0; i < T.px.length; i += 3) for (const q of [-25, 0, 25]) { const x = T.px[i] + T.nx[i] * q, z = T.pz[i] + T.nz[i] * q; cams.push([x, T.hy[i] - 0.5, z], [x, T.hy[i] + 15, z]); }
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let last = 0;
+  const sees = (k) => { const q = cams[k]; return Math.hypot(q[0] - a.x, q[2] - a.z) < 800 && b.x * (q[0] - a.x) + b.y * (q[1] - a.y) + b.z * (q[2] - a.z) > 0; };
+  const seen = (o, P, i, j, k) => { a.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(P, j).applyMatrix4(o.matrixWorld).sub(a); c.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld).sub(a); b.cross(c);
+    if (sees(last)) return true; for (let n = 0; n < cams.length; n++) if (sees(n)) { last = n; return true; } return false; };
   const mix = (h, x) => { h = Math.imul(h ^ (x | 0), 0x9e3779b1); return h ^ (h >>> 15); };
   W.root.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m) || !/^(asfalt|barva)$/.test(m.userData.cesta)) return;
-    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count, k = m.userData.cesta + ' ' + m.color.getHexString();
-    const e = by[k] || (by[k] = { verts: 0, tris: 0, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], h1: 0, h2: 0 }), q = new Int32Array(P.count * 3);
+    const g = o.geometry.whole || o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, k = m.userData.cesta + ' ' + m.color.getHexString();
+    const e = by[k] || (by[k] = { verts: 0, tris: 0, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], h1: 0, h2: 0, used: new Set() }), q = new Int32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); ['x', 'y', 'z'].forEach((c, j) => { const x = q[i * 3 + j] = Math.round(v[c] * 100); }); }
-    const at = (t, c) => (I ? I.getX(t + c) : t + c) * 3, one = m.side === THREE.FrontSide, used = new Set();
+    const at = (t, c) => (I ? I.getX(t + c) : t + c) * 3, one = m.side === THREE.FrontSide;
     for (let t = 0; t < n; t += 3) { const p = at(t, 0), r = at(t, 1), s = at(t, 2);
       if (one && (q[r + 2] - q[p + 2]) * (q[s] - q[p]) - (q[r] - q[p]) * (q[s + 2] - q[p + 2]) <= 0) continue;
-      for (const i of [p, r, s]) { used.add(i); for (let j = 0; j < 3; j++) { e.box[j] = Math.min(e.box[j], q[i + j]); e.box[j + 3] = Math.max(e.box[j + 3], q[i + j]); } }
+      if (one && !seen(o, P, p / 3, r / 3, s / 3)) continue;
+      for (const i of [p, r, s]) { e.used.add(q[i] + ',' + q[i + 1] + ',' + q[i + 2]); for (let j = 0; j < 3; j++) { e.box[j] = Math.min(e.box[j], q[i + j]); e.box[j + 3] = Math.max(e.box[j + 3], q[i + j]); } }
       e.tris++; let a = 1, b = 2; for (let c = 0; c < 3; c++) { const i = I ? I.getX(t + c) : t + c; for (let j = 0; j < 3; j++) { a = mix(a, q[i * 3 + j]); b = mix(b, q[i * 3 + j] + 77); } } e.h1 = (e.h1 + a) | 0; e.h2 = (e.h2 + b) | 0; }
-    e.verts += used.size; });
+  });
+  for (const k in by) { by[k].verts = by[k].used.size; delete by[k].used; }
   return Object.keys(by).sort().map(k => [k, by[k]]);
 });
 const same = (a, b) => a.length >= 2 && JSON.stringify(a) === JSON.stringify(b);
@@ -69,7 +79,7 @@ try {
   await startTrack(page, 'spa');
   const spa = await look(page), spaC = await content(page);
   T.check('Spa: the road\'s meshes and the lines\' take the look (the world\'s count is what is in the world)',
-    spa.cesta && spa.cesta.id === 'spa' && spa.cesta.asfalt >= 10 && spa.cesta.barva >= 10 && spa.road === spa.cesta.asfalt && spa.paint === spa.cesta.barva, JSON.stringify(spa));
+    spa.cesta && spa.cesta.id === 'spa' && spa.cesta.asfalt >= 10 && spa.cesta.barva >= 10 && spa.road === spa.cesta.asfalt && spa.paint === spa.cesta.barva, JSON.stringify({ ...spa, by: 0 }));
   T.check('Spa: one road material, a copy of the builder\'s (its texture, its colours), a circuit\'s; the lap\'s profile 2048 x 2 over its length (the second row: the ground beside the road, js/world-prehod.js), the noise 128 x 128',
     spa.mat && spa.mat.lambert && spa.mat.map && spa.mat.vc && spa.mat.own && spa.mat.only && spa.mat.dirka === 1 && spa.mat.olje === 0 && spa.mat.prah > 0 && spa.mat.len && spa.mat.profil.join() === '2048,2' && spa.mat.sum.join() === '128,128', JSON.stringify(spa.mat));
   // the chase camera's picture: the same frame twice, then with the wear's strengths at zero (the road as the builder's), then back
@@ -96,13 +106,19 @@ try {
   const off = await page.evaluate(() => { const C = World.cesta, keep = C.PROGE.spa; C.PROGE.spa = null; return !!keep && (window.__cestaSpa = keep, true); });
   await startTrack(page, SKRITA);
   const jez = await look(page);
-  T.check('a frozen track, not in the table (Jezero), is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify(jez));
+  T.check('a frozen track, not in the table (Jezero), is built as before: nothing takes the look', jez.cesta === null && jez.road === 0 && jez.paint === 0 && jez.plain > 0, JSON.stringify({ ...jez, by: 0 }));
   await startTrack(page, 'spa');
   const spa0 = await look(page);
   await page.evaluate(() => { World.cesta.PROGE.spa = window.__cestaSpa; });
-  // (js/world-spa.js spaZdruzi joins meshes of one material: the look's own materials leave a few apart, the points stay the same)
-  T.check('Spa built without the look: the same meshes (but for the few joined by material) and vertices, the builder\'s material on the road again (the look adds no draw call and no vertex)',
-    off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && Math.abs(spa0.meshes - spa.meshes) <= 4 && spa0.verts === spa.verts && Math.abs(spa0.plain - spa.plain - spa.road) <= 4, JSON.stringify({ spa0, meshes: spa.meshes, verts: spa.verts, plain: spa.plain, road: spa.road }));
+  // (js/world-spa.js spaZdruzi joins meshes of one material into one: without the look a stretch of the white paint or of the road may share a mesh with its
+  // neighbour in the same white, with it the look's own material keeps them apart, the points the same. So by the builder's material: the meshes of every
+  // material the look does not touch the same one by one, and where it does, every mesh more is a mesh of the look's that the builder had joined)
+  const joins = Object.keys({ ...spa.by, ...spa0.by }).map(k => { const rest = [...(spa0.by[k] || [])], own = []; let n = 0;
+    for (const [v, c] of (spa.by[k] || [])) { n++; const i = rest.findIndex(r => r[0] === v); if (i < 0) own.push(c); else rest.splice(i, 1); }
+    return { k, more: n - (spa0.by[k] || []).length, own: own.filter(Boolean).length, other: own.length + rest.length, look: (spa.by[k] || []).some(r => r[1]) }; });
+  const oddly = joins.filter(j => j.look ? j.more < 0 || j.more > j.own : j.other > 0);
+  T.check('Spa built without the look: the same meshes (but for those of the look\'s that are joined by material) and vertices, the builder\'s material on the road again (the look adds no draw call and no vertex)',
+    off && spa0.cesta === null && spa0.road === 0 && spa0.paint === 0 && oddly.length === 0 && spa0.verts === spa.verts && Math.abs(spa0.plain - spa.plain - spa.road) <= 4, JSON.stringify({ oddly, joins: joins.filter(j => j.more), meshes: [spa.meshes, spa0.meshes], verts: [spa.verts, spa0.verts], plain: [spa.plain, spa0.plain], road: spa.road }));
 
   await startTrack(page, 'tianmen');
   const tia = await look(page), tiaC = await content(page);
@@ -631,7 +647,7 @@ try {
       }
       // (the posts by rows: the gaps, each one's distance from the road's asphalt, and the highest surface under it but its own top and foot)
       // (a mesh along the whole road draws only what the camera has in view, js/world-seoul.js poCesti: here all of it)
-      for (const m of meshes) if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity);
+      for (const m of meshes) { if (m.geometry.whole) m.geometry = m.geometry.whole; if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity); }   // (whole: js/world-chamarel.js inView, its own index holds only the pieces in the view)
       const P = W.stebricki || [], np = P.length / 4, rows = new Map(), rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
       for (let k = 0; k < np; k++) { const r = P[k * 4 + 3]; if (!rows.has(r)) rows.set(r, []); rows.get(r).push(k); }
       let gMin = 1e9, gMax = 0, lone = 0, road = 1e9, none = 0, off = 0;
@@ -752,7 +768,7 @@ try {
       }
       // (the posts by rows: the gaps, each one's distance from the road's asphalt, and the highest surface under it but its own top and foot)
       // (a mesh along the whole road draws only what the camera has in view, js/world-seoul.js poCesti: here all of it)
-      for (const m of meshes) if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity);
+      for (const m of meshes) { if (m.geometry.whole) m.geometry = m.geometry.whole; if (m.geometry.index && m.geometry.drawRange.count !== Infinity) m.geometry.setDrawRange(0, Infinity); }   // (whole: js/world-chamarel.js inView, its own index holds only the pieces in the view)
       const P = W.stebricki || [], np = P.length / 4, rows = new Map(), rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), from = new THREE.Vector3();
       for (let k = 0; k < np; k++) { const r = P[k * 4 + 3]; if (!rows.has(r)) rows.set(r, []); rows.get(r).push(k); }
       let gMin = 1e9, gMax = 0, lone = 0, road = 1e9, none = 0, off = 0;

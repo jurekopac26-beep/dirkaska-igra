@@ -2262,6 +2262,28 @@ const Render = (function () {
     for (const sd of [-1, 1]) { const w = kitWheelMesh(geo, mat); w.position.set(E.W.xm, M.rw, sd * E.body.hw); if (sd < 0) w.scale.z = -1; w.castShadow = shadow; grp.add(w); L.push(w); }
     return L;
   }
+  // the lowest tier: the middle axle's two wheels drawn as one mesh, a draw fewer a car (two the player's, its shadow's stand-ins with them):
+  // they stand on one axle and turn alike, so the picture is the same. kitMidGeo: the right one's geometry with the left one's, mirrored, dz
+  // further in. kitMidOne, each frame: one mesh while the two stand as built (to 1 mm), two again while a dent or the ground moves one of them
+  function kitMidGeo(geo, dz) {
+    const U = geo.userData; if (U.mid) return U.mid;
+    const g = new THREE.BufferGeometry(), n = geo.attributes.position.count, I = geo.index, T = [];
+    for (let i = 0; i < (I ? I.count : n); i++) T.push(I ? I.getX(i) : i);
+    for (let t = 0, m = T.length; t + 2 < m; t += 3) T.push(T[t] + n, T[t + 2] + n, T[t + 1] + n);   // (mirrored: wound the other way)
+    for (const k in geo.attributes) { const A = geo.attributes[k], w = A.itemSize, a = new A.array.constructor(A.array.length * 2); a.set(A.array); a.set(A.array, n * w);
+      if (k === 'position' || k === 'normal') for (let i = n * w + 2; i < a.length; i += w) a[i] = -a[i] - (k === 'position' ? dz : 0);
+      g.setAttribute(k, new THREE.BufferAttribute(a, w, A.normalized)); }
+    g.setIndex(T); g.computeBoundingSphere(); return (U.mid = g);
+  }
+  function kitMidPair(v) {
+    const [b, a] = v.wm; if (!a || a.geometry.userData.still) return;   // (a the right one, b the left; the garage's brakes' calipers: two as ever)
+    const dz = a.position.z - b.position.z; v.mid = { a, b, dz, on: false, L: [a].concat(a.children).map(m => [m, m.geometry, kitMidGeo(m.geometry, dz)]) };
+  }
+  function kitMidOne(v, on) {
+    const P = v.mid; if (!P) return; const p = P.a.position, q = P.b.position;
+    on = on && Math.abs(p.x - q.x) < 1e-3 && Math.abs(p.y - q.y) < 1e-3 && Math.abs(p.z - q.z - P.dz) < 1e-3; if (on === P.on) return;
+    P.on = on; P.b.visible = !on; for (const [m, g1, g2] of P.L) m.geometry = on ? g2 : g1;
+  }
   // a car's own copy of its model's body in its colours (the paint and the stripe vertices; drawRange: the outer block, as an intact car)
   // (num: the car's start number, lit on its K.number panels: two digits, or one in the middle; 0 / none: blank panels)
   const KIT_SEG = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];   // the seven segments (bit 0 a .. bit 6 g) of 0..9
@@ -2370,6 +2392,7 @@ const Render = (function () {
       for (const w of v.wf.concat(v.wr, v.wm)) { const m = new THREE.Mesh(v.wf.includes(w) ? W.f : W.r, matHull); w.castShadow = false; w.add(m); S.push(m); } }
     for (const m of S) { m.castShadow = true; m.visible = false; }
     if (S.length) v.shadowOnly = S;
+    if (tierNow === 0) kitMidPair(v);
   }
   // the lowest tier: of the kit cars' pieces on the road only the KIT_PIECES nearest the camera drawn (the farther ones of a pile-up a few
   // pixels each; one wreck's pieces, 20 at most, all of them)
@@ -5878,7 +5901,7 @@ const Render = (function () {
   // and back to the day before anything is drawn: the floodlights', the pits' lights', the headlight beams', the lit windows' and the glow's
   // (bloomPass) programs compiled now, not in the one frame of the race they come on in (setTodK, 64-133 ms on a phone); the beams stay
   // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
-  let pcDum = null, pcNight = null;
+  let pcDum = null, pcNight = null, pcGlass = null;
   function nightRehearsal() {
     const k0 = todK; setTodK(1);
     return () => { const keep = [];   // (after the compile)
@@ -5900,15 +5923,19 @@ const Render = (function () {
         { const g3 = g.clone(); g3.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); const o = new THREE.Mesh(g3, new THREE.MeshLambertMaterial({ vertexColors: true })); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (a car's underside, xUnder, and its engine under the open bonnet: made in the hit that shows them; on Killar nothing else is drawn with this shader, so it was compiled in that frame. Its colours are of three numbers, not four: three.js makes another program for four)
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
+        ownRnd(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const o = pcGlass = new THREE.Mesh(g, xtGlassMat(new THREE.CanvasTexture(cv))); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a car's broken glass, xtInit: on a track without traffic it was compiled in the frame of the hit that broke the first pane)
         ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)
       }
       if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
+      pcGlass.material.envMap = envTex;
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
       if (curRace && !pud && pudOk(curRace.track)) pud = ownRnd(() => buildPuddles(curRace.track));   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
       if (curTrack && world && sandy(curTrack)) rutSet();   // (the wheels' ruts, hidden till a wheel is in the sand: made only then, theirs was compiled in the frame a car first went into a gravel trap)
     }
+    const pj = tex && scene && curRace && EXT.pljusk ? EXT.pljusk.warm(curRace.track) : null; if (pj) scene.add(pj);   // (the splash from a puddle, js/pljusk.js: in the scene only for the compile)
     try { renderer.compile(scene, camera); } catch (_) { }
+    if (pj) scene.remove(pj);
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
@@ -5966,7 +5993,7 @@ const Render = (function () {
   function sharedCarRes() {
     const g = new Set([wheelGeo, wheelGeoW, ...geoCache.values(), ...tailGeoCache.values(), ...fWheelCache.values(), ...newWheelCache.values(), ...lmWheelCache.values(), ...bandWheelCache.values()]);
     for (const E of [...kitCache.values(), ...kitCacheHi.values()]) { g.add(E.geo); g.add(E.tail); if (E.hub) g.add(E.hub); if (E.hull) g.add(E.hull); }   // (the kit: each model's colour-neutral body and tail, its bare hub, its wheels, the showroom's two kept bodies)
-    for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); }
+    for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); if (w.r.userData.mid) g.add(w.r.userData.mid); }
     for (const C of [oldRearCache, oldBodyCache, oldTailCache]) for (const q of C.values()) g.add(q);   // (the old bodies' with the garage's parts, oldBody)
     for (const w of oldRimsCache.values()) for (const q of [w.f, w.r]) { g.add(q); if (q.userData.still) g.add(q.userData.still); }
     for (const q of kitShowLRU) g.add(q.geo);
@@ -6321,7 +6348,7 @@ const Render = (function () {
   const XUN = { amt: 0.04, dmg: 0.05, n: 12, dp: 0.06 }, xBig = (d) => { if (d.amt >= XUN.amt || d.top) return true; const h = d.xhi || Core.dentHit(d); return !!h && h.nx !== undefined && xWork(h) > XUN.dp * XUN.dp; };   // (a rival's graze: one mesh still, updateCars' xLz; n: that many waiting dents are a knock's worth; dp: a blow this deep by its speed, m, is one too: P7)
   let farMat = null;
   function farBuild(v) {
-    v.grp.updateMatrixWorld(true);
+    kitMidOne(v, false); v.grp.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(v.bodyG.matrixWorld).invert(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), cl = new THREE.Color();
     const keep = new Set([v.hull, v.tag, v.blob].concat(v.shadowOnly || [])), list = [], cell = new Map(), acc = [], tri = [];   // (the blob: its shadow on the road stays)
     v.grp.traverse(o => {
@@ -8471,6 +8498,7 @@ const Render = (function () {
       const bd = wheelBend(v, c);   // (P3: a bent wheel, both damage modes that show it: leaning out up to 12°, toed out up to 6°, its rim wobbling 2° as it turns; kept up out of the view too: v.bend, its sag)
       if (!lazy) wheelPose(v, c.delta, bd); else v.poseD = c.delta;
       if (EXT.vzmetenje) { EXT.vzmetenje.car(v, c, curRace && curRace.track, x, y, z, h, dt, lazy || !!fb || !!c.rl || !!(jk && (crew.lift || crew.liftP)) || !!(v.far && v.far.on)); if (v.blob) v.blob.position.y += EXT.vzmetenje.mean(v); }   // (the wheels on the ground under them, the body on its springs)
+      if (v.mid) kitMidOne(v, true);
       if (fb) fallPose(v, c, fb, u, dt);
       if (c.kt || v.ktHot != null) ktGlow(v, c);   // (the KOLIBRI's tyre on fire: that wheel a little red)
       if ((v.noHead || (v.fp && v.fp.lm)) && c.ty) { const tk = c.ty.k + (c.ty.c || ''); if (v.tyreK !== tk) {   // new tyres after a pit stop: their band on the sidewalls

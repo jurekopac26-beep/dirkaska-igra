@@ -45,7 +45,8 @@ try {
   const picked = await page.evaluate(() => window.__game.S.track);
   T.check('left: the track before it; A picks it', s5.focus === prevId && picked === prevId && s6.screen === 'track', JSON.stringify({ prevId, s5, picked }));
   await press(9);
-  await page.waitForFunction((id) => { const g = window.__game; return g.race && g.race.track.def.id === id && g.phase === 'racing'; }, prevId, { timeout: 120000 });
+  // (the track before it is the Nordschleife's: a flying start, the autopilot drives up to the line; the pad has the car from there)
+  await page.waitForFunction((id) => { const g = window.__game; return g.race && g.race.track.def.id === id && g.phase === 'racing' && !document.getElementById('touch').classList.contains('ap'); }, prevId, { timeout: 120000 });
 
   // 4. driving: RT the throttle, the stick steers in proportion, the on-screen controls hidden
   const d = await page.evaluate(async () => {
