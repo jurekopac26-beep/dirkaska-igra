@@ -1497,12 +1497,48 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .atl-cap:active { filter: brightness(1.2); }
 .atl-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .atl-ui > * { pointer-events: auto; }
-.atl-back { left: calc(32 * var(--k) + var(--sl)); top: calc(28 * var(--k) + var(--st)); width: calc(76 * var(--k)); height: calc(76 * var(--k)); border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(26, 40, 72, .96), rgba(10, 18, 38, .96)); border: calc(2 * var(--k)) solid rgba(255, 255, 255, .28); box-shadow: 0 calc(3 * var(--k)) calc(10 * var(--k)) rgba(0, 0, 0, .4); }
-.atl-back:active { transform: scale(.95); box-shadow: 0 calc(2 * var(--k)) calc(6 * var(--k)) rgba(0, 0, 0, .4); }
-.atl-back svg { width: calc(26 * var(--k)); height: calc(26 * var(--k)); }
-.atl-title { position: absolute; left: calc(128 * var(--k) + var(--sl)); top: calc(30 * var(--k) + var(--st)); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
-.atl-title b { font: 900 italic calc(36 * var(--k))/1 var(--f-ui); letter-spacing: .05em; text-shadow: 0 2px 0 rgba(10, 30, 60, .45); }
-.atl-title small { margin-top: calc(8 * var(--k)); padding: calc(3 * var(--k)) calc(14 * var(--k)); border-radius: calc(4 * var(--k)); background: #3fbcf2; color: #0c2748; font: 900 italic calc(20 * var(--k))/1.2 var(--f-ui); letter-spacing: .14em; }
+/* the back button: Single race's (.back, #s-track .thead .hback), its size and place on every screen (--bl, --bt, --bh; --u: a px of its
+   drawing, js/menu.js ringFit); under it the stage and the difficulty, a button (P3b). Change the two together (tests/browser/kariera-tezavnost) */
+.atl { --bl: 14px; --bt: 14px; --bh: 52px; }
+.atl-back { position: absolute; left: calc(var(--bl) + var(--sl)); top: calc(var(--bt) + var(--st)); width: auto; height: var(--bh); gap: 6px; padding: 0 16px 0 12px; }
+.atl-back svg { width: 24px; height: 24px; }
+.atl-title { position: absolute; left: calc(var(--bl) + var(--sl)); top: calc(var(--bt) + var(--bh) + 11px + var(--st)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(9 * var(--k)); pointer-events: none; }
+.atl-title > b { font: 900 italic max(15px, calc(36 * var(--k)))/1 var(--f-ui); letter-spacing: .05em; text-shadow: 0 2px 0 rgba(10, 30, 60, .45); }
+.atl-title small { padding: .15em .6em; border-radius: 4px; background: #3fbcf2; color: #0c2748; font: 900 italic max(11px, calc(17 * var(--k)))/1.2 var(--f-ui); letter-spacing: .08em; }
+.atl-tez { position: relative; display: flex; align-items: center; gap: 7px; height: max(32px, calc(52 * var(--k))); padding: 0 10px 0 7px; border-radius: 9px; pointer-events: auto; cursor: pointer; white-space: nowrap; color: #fff;
+  background: linear-gradient(180deg, var(--steel1), var(--steel2)); border: 1.5px solid rgba(255, 255, 255, .4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 var(--steel-sh), 0 6px 12px rgba(0, 0, 0, .4); }
+.atl-tez::after { content: ''; position: absolute; inset: -7px -4px; }   /* (a finger: 44 px) */
+.atl-tez:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 1px 0 var(--steel-sh); }
+.atl-tez span { font: 800 italic max(13px, calc(20 * var(--k)))/1 var(--f-ui); text-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.atl-tez svg { width: 11px; height: 8px; flex: 0 0 auto; }
+.atl-tezo .atl-list { position: absolute; left: calc(var(--bl) + var(--sl)); top: calc(var(--bt) + var(--bh) + 11px + var(--st)); width: min(290px, calc(100% - 28px)); max-height: calc(100% - var(--bt) - var(--bh) - 18px - var(--st) - var(--sb)); box-sizing: border-box; }
+.atl-tezo .atl-list header { padding: 8px 10px 6px 14px; }
+.atl-tezo [role="radiogroup"] { display: flex; flex-direction: column; gap: 5px; padding: 6px 10px 0; }
+.atl-tezo [role="radio"] { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1.5px solid rgba(255, 255, 255, .14); color: #fff; text-align: left; cursor: pointer; }
+.atl-tezo [role="radio"] b { font: 800 italic 16px/1 var(--f-ui); }
+.atl-tezo [role="radio"] .dsh i { width: 13px; height: 5px; }
+.atl-tezo [role="radio"][aria-checked="true"] { background: rgba(63, 208, 255, .2); border-color: var(--cyan); }
+.atl-tezo p { margin: 8px 14px 12px; font: 600 12px/1.35 var(--f-ui); color: #c9d4e6; }
+@media (orientation: portrait) {   /* (the name beside the back button, the button under it: RALLY is right below) */
+  .atl-title > b { position: absolute; left: 118px; top: calc(-11px - var(--bh) / 2); transform: translateY(-50%); font-size: min(20px, 5.5vw); }
+}
+@media (max-height: 700px) { .atl { --bt: 10px; --bh: 44px; } .atl-back { gap: 5px; padding: 0 13px 0 10px; } .atl-back svg { width: 20px; height: 20px; } }
+@media (orientation: portrait) and (max-height: 700px) { .atl-title > b { left: 98px; } }
+@media (orientation: landscape) {
+  .atl-tez.v2 { display: grid; grid-template-columns: auto auto; justify-items: start; align-content: center; gap: 2px 7px; height: max(42px, calc(66 * var(--k))); }   /* (long names in two lines: CIRCUIT is beside it) */
+  .atl-tez.v2 svg { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+  .atl { --u: min((100vw - var(--sl) - var(--sr)) / 892, (100vh - var(--st) - var(--sb)) / 412, 1.5px); --bl: max(10px, calc(12 * var(--u))); --bt: var(--bl); --bh: max(44px, calc(56 * var(--u))); }
+  .atl-back { width: calc(224 * var(--u)); gap: calc(10 * var(--u)); padding: 0; border-radius: 13px; }
+  .atl-back svg { width: max(18px, calc(26 * var(--u))); height: max(18px, calc(26 * var(--u))); }
+  .atl-back b { font-size: max(18px, calc(25 * var(--u))); }
+}
+@media (orientation: portrait) and (max-width: 340px), (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 380px) {   /* (the smallest phones: the button narrow, in two lines, beside the capsules) */
+  .atl-tez, .atl-tez.v2 { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; align-content: center; gap: 3px 5px; height: 40px; min-width: 76px; padding: 0 5px; }
+  .atl-tez small { grid-column: 1 / 3; padding: 0; background: none; color: #7fd6ff; letter-spacing: 0; line-height: 1; }
+  .atl-tez span { font-size: 12px; }
+  .atl-tez svg, .atl-tez.v2 svg { grid-row: 2; grid-column: 2; width: 9px; height: 6px; align-self: center; }
+}
+@media (orientation: portrait) and (max-width: 340px), (orientation: portrait) and (max-height: 700px) { .atl-title { top: calc(var(--bt) + var(--bh) + 7px + var(--st)); } .atl-title > b { top: calc(-7px - var(--bh) / 2); } .atl-tez, .atl-tez.v2 { margin-left: -4px; } }
 .atl-head { position: absolute; right: calc(34 * var(--k) + var(--sr)); top: calc(30 * var(--k) + var(--st)); display: flex; align-items: center; gap: calc(20 * var(--k)); pointer-events: none; }
 .atl-z, .atl-coins { border-radius: calc(10 * var(--k)); background: linear-gradient(180deg, rgba(20, 32, 60, .95), rgba(11, 20, 42, .95)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
 .atl-z { min-width: calc(313 * var(--k)); box-sizing: border-box; padding: calc(14 * var(--k)) calc(26 * var(--k)) calc(12 * var(--k)); display: flex; flex-direction: column; gap: calc(12 * var(--k)); font: 900 italic calc(27 * var(--k))/1 var(--f-ui); letter-spacing: .03em; }
@@ -1526,7 +1562,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .atl { --k: max(.58px, calc(56.25vw / 1080)); }
   .atl-cap small { font-size: max(11px, calc(14.5 * var(--k))); }
   .atl-nx { font-size: max(11px, calc(12 * var(--k))); top: auto; bottom: calc(100% + 1px); }
-  .atl-title small { font-size: max(11px, calc(20 * var(--k))); }
   .atl-head { flex-direction: column-reverse; align-items: flex-end; gap: calc(8 * var(--k)); }
   .atl-z { min-width: calc(190 * var(--k)); padding: calc(9 * var(--k)) calc(18 * var(--k)); gap: calc(7 * var(--k)); }
   .atl-coins { height: calc(52 * var(--k)); padding: 0 calc(18 * var(--k)); }

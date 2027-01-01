@@ -7536,7 +7536,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (!champ || champ.id !== id || champDone()) { champ = { v: 1, id, diff: d0, car: M.id, n: Number.isInteger(cup.n) ? cup.n : CH_AI, rounds: [] };
         if (cup.krog) { champ.wx = Array.isArray(cup.vreme) && cup.vreme.length === cup.tracks.length ? cup.vreme.slice() : cup.tracks.map(t => kWx[id] || (Math.random() < rainPOf(t) ? 'dez' : 'suho')); delete kWx[id]; }   // (the weather fixed now: the cup's by its seed, a card's as rolled when opened)
         champSave(); }   // (a duel: one rival)
-      if (!champ.rounds.length && (d0 === 3 || champ.diff === 3)) { champ.diff = d0; if (sup) champ.izb = true; else delete champ.izb; champSave(); }   // (super težka picked since, or no longer)
+      if (!champ.rounds.length && (cup.krog ? champ.diff !== d0 : d0 === 3 || champ.diff === 3)) { champ.diff = d0; if (sup) champ.izb = true; else delete champ.izb; champSave(); }   // (super težka picked since, or no longer; CIRCUIT and OPEN ROADS: any other picked on the map, P3b)
       if (L) { champ.cars = L; champ.car = M.id; champSave(); }
       if (S.control === 'tilt') enableTilt(true);
       kIzid = null; potMode(cup, cup.tracks[champ.rounds.length]);

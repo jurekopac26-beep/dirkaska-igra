@@ -66,13 +66,35 @@
     if (cap.id === 'dealer') { const M = (typeof Core !== 'undefined' && (Core.MODELS || Core.CARS)) || window.CARS || [], n = M.filter(m => !m.retired).length; return n ? n + ' cars' : ''; }
     return cap.sub || '';
   }
+  // the difficulty: a button by the stage's name, its list the four of Settings (o.tez: { zdaj(), set(i) }, js/menu.js dolina; without it only the name).
+  // Only the setting changes, so the career's money, cars and stars stay; it holds from the next race (js/game.js karieraStart)
+  const TEZ = ['Lahka', 'Srednja', 'Težka', 'Super težka'], sl = () => typeof Lang !== 'undefined' && Lang.cur === 'sl', tezIme = (i) => (typeof Lang !== 'undefined' ? Lang.tr(TEZ[i]) : TEZ[i]);
+  const crte = (i) => '<span class="dsh d' + i + '" aria-hidden="true">' + TEZ.map((_, j) => '<i' + (j <= i ? ' class="on"' : '') + '></i>').join('') + '</span>';
+  function tezHtml(st) {
+    if (!o.tez) return '<small>' + st + '</small>';
+    const i = o.tez.zdaj(), w = sl() ? 'Težavnost' : 'Difficulty';
+    return '<button type="button" class="atl-tez' + (st.length + tezIme(i).length > 15 ? ' v2' : '') + '" data-tez aria-haspopup="dialog" aria-expanded="false" aria-label="' + w + ': ' + tezIme(i) + '"><small>' + st + '</small><span>' + tezIme(i) + '</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  }
+  function tezOdpri() {
+    shut(); const i = o.tez.zdaj(), w = sl() ? 'Težavnost' : 'Difficulty', d = document.createElement('div'); d.className = 'atl-over atl-tezo';
+    d.innerHTML = '<div class="atl-list" role="dialog" aria-label="' + w + '"><header><b>' + w.toUpperCase() + '</b><small></small><button type="button" class="atl-x" data-x aria-label="' + (sl() ? 'Zapri' : 'Close') + '">×</button></header><div role="radiogroup" aria-label="' + w + '">' +
+      TEZ.map((_, k) => '<button type="button" role="radio" aria-checked="' + (k === i) + '" data-tezi="' + k + '"><b>' + tezIme(k) + '</b>' + crte(k) + '</button>').join('') + '</div><p>' +
+      (sl() ? 'Velja od naslednje dirke; že začet pokal obdrži svojo. Napredek, denar in avti ostanejo.' : 'From your next race; a cup you are already racing keeps its own. Progress, money and cars stay.') + '</p></div>';
+    el.querySelector('.atl-ui').appendChild(d); R.over = d; el.querySelector('.atl-tez').setAttribute('aria-expanded', 'true');
+    d.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+  }
+  function tezIzberi(i) {
+    if (i !== o.tez.zdaj()) o.tez.set(i);
+    shut(); const b = el.querySelector('.atl-tez'), t = document.createElement('div');
+    t.innerHTML = tezHtml(b.querySelector('small').innerHTML); b.replaceWith(t.firstChild); el.querySelector('.atl-tez').focus({ preventScroll: true });
+  }
   function headHtml() {
     const v = o.view, a = v.atlas, z = a.zvezdice | 0, cur = stages()[(v.stopnja | 1) - 1];
     // (17. 12.: the next stage only when the map still has its place; CLUB and the rest are off it: then the stars alone, the bar of them all)
     const nxt = stages().find(s => !s.odprta && CAPS.some(c => c.w === 'st' && c.n === s.n));
     const need = nxt ? prag(nxt) : 0, w = nxt ? clamp(need ? z / need : 1, 0, 1) : clamp(a.max ? z / a.max : 0, 0, 1);
-    return '<button type="button" class="zem-sq zem-back atl-back" data-close aria-label="Back"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4 7 11l7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<div class="atl-title"><b>CAREER</b><small>' + esc(enName(cur).toUpperCase()) + '</small></div>' +
+    return '<button type="button" class="back hback atl-back" data-close aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Back</b></button>' +   // (Single race's, js/menu.js hback: the same look, size and place, P3b)
+      '<div class="atl-title"><b>CAREER</b>' + tezHtml(esc(enName(cur).toUpperCase())) + '</div>' +
       '<div class="atl-head"><div class="atl-z"><span>' + (nxt ? '<i>★ ' + z + '/' + need + '</i> <small>to</small> ' + esc(enName(nxt).toUpperCase()) : '<i>★ ' + z + (a.max ? '/' + a.max : '') + '</i>') + '</span>' +
       '<div class="atl-bar"><b style="width:' + Math.round(w * 100) + '%"></b></div></div><div class="atl-coins"><i></i>' + fmt(v.money) + '</div></div>';
   }
@@ -286,7 +308,7 @@
   function shut() {
     if (R && R.mo) { R.mo.disconnect(); R.mo = null; }
     if (R && R.near) { R.near.dispose(); R.near = null; R.r.shadowMap.enabled = false; if (el) el.classList.remove('near'); kick(); }
-    if (R && R.over) { R.over.remove(); R.over = null; }
+    if (R && R.over) { R.over.remove(); R.over = null; const b = el && el.querySelector('.atl-tez'); if (b) b.setAttribute('aria-expanded', 'false'); }
     if (R) R.owner = null;
   }
   function tap(c) {
@@ -339,6 +361,8 @@
     let b;
     if (q('[data-close]')) return close(false);
     if (q('[data-x]')) return shut();
+    if (q('[data-tez]')) return tezOdpri();
+    if ((b = q('[data-tezi]'))) return tezIzberi(+b.dataset.tezi);
     if ((b = q('[data-cap]'))) {
       const c = CAPS.find(x => x.id === b.dataset.cap); if (!c) return;
       openCap(c); return;
