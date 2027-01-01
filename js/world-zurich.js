@@ -2689,21 +2689,25 @@
       return false; };
     /* The trees as measured (ZD.tm, tools/zurich/posnetek.py drevesa): the places, heights and crowns from swisstopo's surface and terrain models (0.5 m, 2024
        and 2026) within 108 m of the line; OSM's trees among them at OSM's places and of its kinds; the evergreens by the leafless aerial image. Moved only where
-       the race stands in their way: from the barriers to 1.1 m behind them (at most 4 m), and clear of a parked car or a lamp. A crown reaches at most 2.5 m
+       something of the game stands in their way: from the barriers to 1.1 m behind them (at most 6 m), and to the nearest free place (spotOf). A crown reaches at most 2.5 m
        past the barriers (0.5 m one taller than 16 m: the chase camera flies at about 18 m), for the road's edge to stay in view (lowT). */
     const AV = new Map(); for (const [ax, az, r] of CR.avoidL) { const k = tgK(ax, az); (AV.get(k) || AV.set(k, []).get(k)).push([ax, az, r > 2 ? 2.5 : 0.9]); }
     const treeOff = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [ax, az, r] of AV.get(tgK(x + a * 5, z + b * 5)) || []) { const d = Math.hypot(x - ax, z - az); if (d < r) return d > 0.05 ? [ax + (x - ax) * r / d, az + (z - az) * r / d] : [ax + r, az]; } return [x, z]; };
+    // where a measured tree can stand: its own place (x, z), else the nearest free one within 4 m (6 m from the water: crowns lean out over it) that no house, street, rail,
+    // spectator, parked car, lamp or other measured tree takes: [x, z, crown]; null: none
+    const spotOf = (x, z, wid, past, own) => { const no = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 0.9 || isWater(x, z) || inMark(x, z) || onSideSt(x, z) || !freeAt(x, z, 0.4) || crowdNear(x, z) || tramAt(x, z, 1.8); };
+      for (let r = 0, far = isWater(x, z) ? 6 : 4; r <= far; r += 0.8) for (let k = 0; k < (r ? 12 : 1); k++) { const ax = x + Math.cos(k * TAU / 12) * r, az = z + Math.sin(k * TAU / 12) * r, p = own && !r ? [ax, az] : treeOff(ax, az);
+        if (no(p[0], p[1])) continue; const lt = lowT(p[0], p[1], wid, past); if (lt && (lt[0] === p[0] && lt[1] === p[1] || !no(lt[0], lt[1]))) return lt; }
+      return null; };
     const TM = ZD.tm || [0, 0, ''], tc = (k) => { const c = TM[2].charCodeAt(k); return c > 92 ? c - 36 : c - 35; };
     for (let q = 0; q < TM[2].length; q += 7) {
       let x = TM[0] + (tc(q) * 90 + tc(q + 1)) * 0.3, z = TM[1] + (tc(q + 2) * 90 + tc(q + 3)) * 0.3; const hgt = tc(q + 4) * 0.4, kd = tc(q + 6), ever = kd % 10 === 5, sp = ever ? 0 : kd % 10;
-      if (nrDist(x, z) > 100 || isWater(x, z) || inMark(x, z)) continue; const nn = nrNear(x, z);
-      if (nn.i >= 0 && nn.dd < 1.0) {   // where the race's barriers stand (a street tree on the pavement): 1.1 m behind them, on the same side
-        const i = nn.i, sg = nn.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i]; if (Math.abs(nn.lat) < T.wAt(i) - 1 || bar + 1.1 - Math.abs(nn.lat) > 4 || inDeck(nn)) continue;
+      if (nrDist(x, z) > 100) continue; const nn = nrNear(x, z), inB = nn.i >= 0 && nn.dd < 1.0;
+      if (inB) {   // where the race's barriers stand (a street tree on the pavement): 1.1 m behind them, on the same side
+        const i = nn.i, sg = nn.lat > 0 ? 1 : -1, bar = sg > 0 ? T.br[i] : T.bl[i]; if (bar + 1.1 - Math.abs(nn.lat) > 6 || inDeck(nn)) continue;
         x = T.px[i] + T.nx[i] * sg * (bar + 1.1); z = T.pz[i] + T.nz[i] * sg * (bar + 1.1); nStreetT++;
-      } else if (onSideSt(x, z)) continue;
-      if (kd < 10 || nn.i >= 0 && nn.dd < 1.0) [x, z] = treeOff(x, z);
-      const qn = nrNear(x, z); if (qn.i >= 0 && qn.dd < 0.9 || !freeAt(x, z, 0.4) || crowdNear(x, z) || tramAt(x, z, 1.8)) continue;
-      const lt = lowT(x, z, tc(q + 5) * 0.3, hgt > 16 ? 0.5 : 2.5); if (!lt) continue;
+      }
+      const lt = spotOf(x, z, tc(q + 5) * 0.3, hgt > 16 ? 0.5 : 2.5, kd > 9 && !inB); if (!lt) continue; const ck = tgK(lt[0], lt[1]); (AV.get(ck) || AV.set(ck, []).get(ck)).push([lt[0], lt[1], 1.5]);
       const cv = 0.88 + crH(x, z, 27) * 0.2; plant(sp, lt[0], lt[1], hgt, lt[2] / CROWN[sp], ever ? [cv * 0.74, cv * 0.84, cv * 0.76] : [cv * 0.96, cv, cv * 0.95], true); exclPush(lt[0], lt[1], 3); nMeasT++;
     }
     let nSideT = 0;
