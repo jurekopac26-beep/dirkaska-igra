@@ -164,6 +164,7 @@ function autoOf(C, t, car, cond, cache) {
    recordings from 5. 11. 2026 on); a lap while the road gets wet or dries is left out ---------------- */
 function condOf(H, t0, t1, tyres) {
   const winter = H.season === 'winter', P = Array.isArray(H.wxp) && H.wxp.length > 0, L = P ? H.wxp : H.wxs ? [H.wxs] : [], wetIn = P ? RULES.wetInP : RULES.wetIn;   // (wxp: a plan of more points, 22. 11. 2026 on)
+  if (Array.isArray(H.wxu) && H.wxu.length) return { skip: 'vreme po urniku' };   // (a day on a schedule, js/vreme-urnik.js: storm, hail, snow and night by the share of the race)
   let rain;
   if (L.some(X => X.r0 !== X.r1)) {   // (the water on the road: wet within RULES.wetIn s of the rain's end value, dry by RULES.dryIn s per unit of rain gone)
     rain = L[0].r0;

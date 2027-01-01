@@ -29,6 +29,7 @@ const Najboljse = (function () {
   // the weather of a run (tools/voznja.mjs condOf): 'suho' or 'mokro' (+ '·zima' on a winter's road); null while the road gets wet or dries
   function vremeOf(H, t0, t1) {
     const winter = H.season === 'winter', P = Array.isArray(H.wxp) && H.wxp.length > 0, L = P ? H.wxp : H.wxs ? [H.wxs] : [], wetIn = P ? RULES.wetInP : RULES.wetIn;   // (wxp: a plan of more points, as tools/voznja.mjs)
+    if (Array.isArray(H.wxu) && H.wxu.length) return null;   // (a day on a schedule, js/vreme-urnik.js: storm, hail, snow and night by the share of the race)
     let rain;
     if (L.some((X) => X.r0 !== X.r1)) {
       rain = L[0].r0;

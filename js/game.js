@@ -1268,10 +1268,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     f[o + 6] = (f[o + 6] % 8 | 2) + REC_FB * (1 + (B.nc ? 2 : 0) + 4 * (B.hn & 7) + (B.hr ? 32 : 0) + 64 * Core.clamp(Math.floor((B.hv - 3) / REC_FV), 0, 3));
   }
   // a changing day's weather in the recording (Race wst.plan): every second [t, rain, water, line] (two decimals) in R.wxr, the header's wxr
-  // (rrpOf); a steady weather: none. The replay shows the weather at its own time (rpWx)
+  // (rrpOf); a steady weather: none. The replay shows the weather at its own time (rpWx). A day on a schedule (race.vreme): also the player's
+  // share of the race (R.wxf, the header's wxf; its schedule: wxu), the replay shows the day by it
   function recWx() {
-    const R = recd, W = race.wst; if (!R || !W || !W.plan || R.file || race.state !== 'racing' && race.state !== 'done' || race.time < (R.wxT || 0) || R.out != null && race.time > R.out + 3) return;
+    const R = recd, W = race.wst; if (!R || !W || !W.plan && !race.vreme || R.file || race.state !== 'racing' && race.state !== 'done' || race.time < (R.wxT || 0) || R.out != null && race.time > R.out + 3) return;
     const q = (x) => Math.round(x * 100) / 100; R.wxT = Math.floor(race.time) + 1; (R.wxr || (R.wxr = [])).push(Math.round(race.time * 10) / 10, q(race.rain), q(W.water), q(W.line));
+    if (race.vreme) (R.wxf || (R.wxf = [])).push(Math.round(vremeF() * 1e4) / 1e4);
   }
   function recStep() {
     recWx();
@@ -1483,8 +1485,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     let lo = 0, hi = A.length / 4 - 1; if (t <= A[0]) hi = 0; else if (t >= A[hi * 4]) lo = hi; else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (A[m * 4] <= t) lo = m; else hi = m; }
     const a = lo * 4, b = hi * 4, u = hi > lo ? Core.clamp((t - A[a]) / (A[b] - A[a]), 0, 1) : 0, at = (j) => A[a + j] + (A[b + j] - A[a + j]) * u;
     race.rain = at(1); race.wst.water = at(2); race.wst.line = at(3);
+    if (race.vreme && R.wxf && R.wxf.length > hi) vremeShow(race.vreme, R.wxf[lo] + (R.wxf[hi] - R.wxf[lo]) * u);   // (a day on a schedule: its light, storm, hail and snow at that share)
   }
-  function rpWxBack() { const R = recd, K = R && R.wxK; if (!K || !race.wst) return; race.rain = K.rain; race.wst.water = K.water; race.wst.line = K.line; R.wxK = null; }
+  function rpWxBack() { const R = recd, K = R && R.wxK; if (!K || !race.wst) return; race.rain = K.rain; race.wst.water = K.water; race.wst.line = K.line; R.wxK = null; if (race.vreme && R.wxf) vremeShow(race.vreme, Math.max(0, race.vreme.f)); }
   function rpRace() {   // Nazaj v dirko: the cars back, the HUD and the controls back, then the count
     const P = replay; if (!P || !P.here) return;
     BoksiPogled.off(); Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); rpWxBack(); replay = null;
@@ -1615,7 +1618,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (for tools/voznja.mjs, AI po tvoji liniji: the player's car as the race built it, pf: its upgrades, set-up, garage parts, the field's car and the
   // assist (as: Core.ASSISTS index at the end of the race);
   // ty: the race with tyres; wxs: a changing weather of one change, the rain from r0 to r1 over dur s from race time at; wxp: a changing day's plan (wst.med),
-  // each as wxs; wxr: the weather every second, recWx; tez: how hard it was raced, tezOf; a file opened: as the file had them, an older one has no tez)
+  // each as wxs; wxr: the weather every second, recWx; wxu, wxf: a day on a schedule, its pieces and the share of the race every second; tez: how hard it was raced, tezOf; a file opened: as the file had them, an older one has no tez)
   const lkOf = (c) => { const w = Core.lookWire({ deli: c.deli, stripe: c.stripe !== false, sc: c.stripeCol }); return w ? { lk: w } : {}; };   // (a car's look in the file: lk, Core.lookWire; an older file's: none)
   function rrpOf() {
     const R = recd; if (!R || !race || R.frames.length < 40) return null;
@@ -1624,8 +1627,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const H = Object.assign(rpMeta(), { w: R.w, n: R.n, tt: !!race.timeTrial, rain: race.rain || 0, season: A.season || S.season, tod: A.tod || S.tod,
       cars: R.cars.map((c, k) => Object.assign({ m: c.m.id, name: c.name, color: c.color, num: c.num, grid: c.grid, pl: c.isPlayer ? 1 : 0, lap: c.lap || 1, lapStart: c.lapStart || 0, lapTimes: (c.lapTimes || []).slice() }, lkOf(c), c.finished ? Object.assign({ fin: 1, ft: c.finishTime }, c.busted ? { bust: 1 } : {}) : {}, c.isPlayer ? pf(k) : {})),   // (bust: arrested by the police: over the run's end, not at its finish)
       fin: race.finishOrder.map(ci).filter(k => k >= 0), ev: R.ev.map(e => Object.assign({}, e)), flags: R.flags.map(f => ({ t: f.t }))  },
-      F ? { ty: F.ty, wxs: F.wxs, wxp: F.wxp, wxr: F.wxr, vnos: F.vnos, tez: F.tez } : { tez: R.tez, ty: race.wst && race.wst.tyres ? 1 : 0, wxs: X && !med ? { at: X.at, dur: X.dur, r0: X.r0, r1: X.r1 } : undefined,
-        wxp: med ? P.map(p => ({ at: p.at, dur: p.dur, r0: p.r0, r1: p.r1 })) : undefined, wxr: R.wxr && R.wxr.length ? R.wxr.slice() : undefined, vnos: typeof Vnos !== 'undefined' ? Vnos.out(race) : undefined });
+      F ? { ty: F.ty, wxs: F.wxs, wxp: F.wxp, wxr: F.wxr, wxu: F.wxu, wxf: F.wxf, vnos: F.vnos, tez: F.tez } : { tez: R.tez, ty: race.wst && race.wst.tyres ? 1 : 0, wxs: X && !med ? { at: X.at, dur: X.dur, r0: X.r0, r1: X.r1 } : undefined,
+        wxp: med ? P.map(p => ({ at: p.at, dur: p.dur, r0: p.r0, r1: p.r1 })) : undefined, wxr: R.wxr && R.wxr.length ? R.wxr.slice() : undefined,
+        wxu: race.vreme ? race.vreme.U : undefined, wxf: race.vreme && R.wxf ? R.wxf.slice() : undefined, vnos: typeof Vnos !== 'undefined' ? Vnos.out(race) : undefined });
     delete H.file; delete H.dev; return { H, frames: R.frames };
   }
   // a file's recording opened (H its header, frames the samples, js/napake.js has checked them): '' or why not
@@ -1648,6 +1652,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       bg = 'race'; phase = 'done'; phaseT = 0; paused = false; school = null; qual = null; champRun = false;
       recd = { cars, n: cars.length, w: W, frames, next: Infinity, prev: -1, ev: H.ev || [], pos: null, last: new Map(), bytes: 0, out: race.time, flags: H.flags || [], file: H, wxr: Array.isArray(H.wxr) && H.wxr.length >= 4 ? H.wxr : null };
       if (recd.wxr) race.wst.wx = { at: 0, dur: 1, r0: 0, r1: 0 }; race.wst.med = Array.isArray(H.wxp);   // (a changing day's file: the dry line shows, Render dryLine)
+      if (window.VremeUcinki) VremeUcinki.reset();
+      if (Array.isArray(H.wxu) && Array.isArray(H.wxf) && recd.wxr && H.wxf.length * 4 === H.wxr.length) { race.vreme = vremeNew(VremeUrnik.urnik({ vremeUrnik: H.wxu })); recd.wxf = H.wxf.map(f => Core.clamp(+f || 0, 0, 1)); }   // (a day on a schedule)
       replayStart();
     });
     return '';
@@ -3389,9 +3395,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Input.setOptions({ autoGas: !!S.autoGas && !(school && school.L.id === 'k') });   // (a SCHOOL task: the throttle is the player's own)
     $('hud').classList.toggle('school', !!school); $('res-replay').classList.remove('off');
     Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
-    race.vreme = W.urnik ? { U: W.urnik, f: -1, k: '', todK: -1, dawn: true, storm: race.storm, bow: false } : null;   // a road over 10 km on »Changing«: its day (vremeStep)
+    race.vreme = W.urnik ? vremeNew(W.urnik) : null;   // a road on »Changing« with its own schedule: its day (vremeStep), from the early sunny morning
     if (window.VremeUcinki) VremeUcinki.reset();
-    if (race.vreme) Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: 'dawn' }, true);   // (an early sunny morning)
+    if (race.vreme) vremeShow(race.vreme, 0);
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     BoksiPogled.off(); Render.resetCam();
@@ -4811,22 +4817,32 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // evening and the night in the last 10 %. In small steps (the light: Render.setTodK). The rain is the race's own plan (Core _wxShare)
   function vremeStep() {
     const V = race.vreme, P = race.player; if (!V || !P || race.state !== 'racing') return;
-    const T = race.track, len = T.open ? T.raceLen || T.len : race.laps * T.len, f = race.wst.day ? race.wst.f : Core.clamp(Math.max(0, P.dist) / len, 0, 1);
-    if (Math.abs(f - V.f) < 0.001) return; V.f = f;
-    const D = VremeUrnik.day(f), w = VremeUrnik.at(V.U, f);
-    if (V.dawn && !D.dawn) { V.dawn = false; V.todK = -1; }
-    if (!V.dawn && (Math.abs(D.todK - V.todK) >= 0.004 || D.todK === 1 && V.todK < 1)) {
-      if (V.todK < 0.3 && D.todK >= 0.3) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
-      if (V.todK < 0.75 && D.todK >= 0.75) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
-      V.todK = D.todK; Render.setTodK(D.todK);
-    }
-    const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
-    const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
+    const f = vremeF(), k0 = V.todK; if (Math.abs(f - V.f) < 0.001 && V.world === Render.world) return; V.f = f;
+    const w = vremeShow(V, f);
+    if (k0 < 0.3 && V.todK >= 0.3) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
+    if (k0 < 0.75 && V.todK >= 0.75) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
     if (w.k === 'toca' && V.k !== 'toca' && phase === 'racing' && !P.finished) showMsg(tr('TOČA'), 'gold', 2.2);
     V.k = w.k; V.w = w;   // (the piece under way and its strength, prep, hail, snow: for the effects and the tests)
     if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
+  }
+  const vremeNew = (U) => ({ U, f: -1, k: '', todK: -1, dawn: false, storm: null, bow: null, world: null });   // (todK, dawn, storm, bow: what the picture shows now, vremeShow)
+  // the player's share of the race, 0..1 (a day with rain: Core's own, wst.f)
+  function vremeF() {
+    const T = race.track, len = T.open ? T.raceLen || T.len : race.laps * T.len;
+    return race.wst.day ? race.wst.f : Core.clamp(Math.max(0, race.player.dist) / len, 0, 1);
+  }
+  // the picture of the day V (race.vreme) at share f: the light, the storm, the rainbow, the falling hail and snow, the snow on the road; the
+  // race: vremeStep, a replay: rpWx at the share it was recorded at. The weather at f back
+  function vremeShow(V, f) {
+    const D = VremeUrnik.day(f), w = VremeUrnik.at(V.U, f);
+    if (V.world !== Render.world) { V.world = Render.world; V.storm = V.bow = null; }   // (another world or the same built again: the storm and the rainbow set anew)
+    if (D.dawn) { if (!V.dawn) { V.dawn = true; V.todK = -1; Render.setAtmos({ season: (Render.atmos || S).season, tod: 'dawn' }, true); } }
+    else if (V.dawn || Math.abs(D.todK - V.todK) >= 0.004 || D.todK === 1 && V.todK < 1) { V.dawn = false; V.todK = D.todK; Render.setTodK(D.todK); }
+    const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
+    const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
     Render.setVreme(w);   // (the storm coming up, its far lightning, the leaves in the wind, the falling hail: render-vreme.js)
     if (window.VremeUcinki) VremeUcinki.step(race, w);   // (the snow on the road and its tyre tracks, the hail's crack)
+    return w;
   }
   // sector times on the HUD (Race._sectors: a circuit's TV sectors; Race._thirds elsewhere): the cells of the lap under way; purple: the
   // fastest of anyone (in qualifying: faster than every rival's lap so far), green: the player's best of this race, yellow: slower. The time
