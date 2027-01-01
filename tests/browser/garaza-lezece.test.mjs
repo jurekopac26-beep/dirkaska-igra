@@ -84,7 +84,7 @@ async function layout({ page, size }, SIZES, big) {
 // 4. From the view of one part to the next: whatever can be reached there is clicked where the picture shows it. (hit = a mouse's click or a finger's tap)
 async function clicks({ page, size }, w, h, K, hit) {
   await size(w, h); await page.evaluate(async () => { GarageKlik.back(); GarageKlik.back(); await __still(); GarageKlik.open('platisca'); await __still(); });
-  const seen = ['platisca'], bad = [], views = [];
+  const seen = ['platisca', 'motor'], bad = [], views = [];   // (the bonnet opens no part but the view of the engine: garaza-klik-motor)
   for (let n = 0; n < 6; n++) { const P = await page.evaluate((K) => __parts(K), K), el = Object.keys(P).filter(e => !seen.includes(e)).sort((a, b) => P[b][2] - P[a][2])[0]; if (!el) break;
     await hit(P[el][0], P[el][1]); const r = await page.evaluate(async () => { const s = GarageKlik.M.root.dataset.st, el = GarageKlik.M.st.el; await __still(); return { s, el, ...__see() }; });
     seen.push(el); views.push(el); if (r.s !== 'del' || r.el !== el || !good(r)) bad.push({ want: el, at: P[el].map(Math.round), ...r }); }
@@ -107,7 +107,7 @@ let click = null;
   await clicks(C, 1280, 800, 14, click); await clicks(C, 1920, 1080, 18, click);
 
   // 7. Too low or too narrow for the whole menu.
-  for (const [w, h, el, fits] of [[800, 600, 'hauba'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'aero', 1], [1366, 633, 'nalepke']]) { await size(w, h);
+  for (const [w, h, el, fits] of [[800, 600, 'maska'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'aero', 1], [1366, 633, 'nalepke']]) { await size(w, h);
     const R = await page.evaluate(async () => { const K = GarageKlik, root = K.M.root, bad = []; let n = 0; K.M.meni(); await __still(); const parts = K.M.moji().map(g => g[2]);
       // (where they are laid out: the panel still fades in when a part is opened by itself)
       const look = (e) => { const box = (s) => root.querySelector(s).getBoundingClientRect(), L = box('.gk-list'), over = Math.round(Math.max(...['.gk-sk', '.gk-glava', '.gk-cip', '.gk-moz', '.gk-vec'].map(box).filter(b => b.height).map(b => Math.max(L.top - b.top, b.bottom - L.bottom))));

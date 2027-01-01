@@ -91,10 +91,10 @@ try {
     const settle = async () => { let i = 0; do { G.skip(); G.frame(0.12, true); for (let q = 0; q < 6; q++) await null; if (i % 10 === 9) await new Promise(r => setTimeout(r)); i++; } while ((G.busy || G.cur.M.id !== S.car) && i < 1500); };
     S.money = 1e9; g.closeMenu(); g.pickCar(id); const c = S.cars[id]; c.own = true; c.parts = {}; await settle();
     const click = (q) => { const b = document.querySelector('#g-menu ' + q); if (!b || b.disabled) return false; b.click(); return true; };
-    // (the way a player has: the menu's groups, js/garage-klik.js; a tap on the car: garaza-klik.test.mjs)
+    // (the way a player has: the menu's groups, js/garage-klik.js; a tap on the car: garaza-klik.test.mjs; the bonnet is not for choosing any more, the user, 1. 1.)
     const way = (e) => GarageKlik.M.moji().some(q => q[2].includes(e));
     const change = async (e, own) => { o.n++; c.parts = own ? { [e]: [0, 0] } : {}; g.closeMenu();
-      if (!g.shows(e, id) || !way(e)) { o.bad.push(e + ': no way'); return; }
+      if (!g.shows(e, id) || way(e) === (e === 'hauba')) { o.bad.push(e + ': no way'); return; }
       const open = () => { g.closeMenu(); g.openMenu({ el: e, key: null, car: true }); return !!g.menu && g.menu.el === e; };
       if (!open()) { o.bad.push(e + ': no menu'); return; } if (!g.D4[e]) click('[data-tab="0"]');
       click(g.D4[e] ? '[data-d4="2"]' : '[data-tile="0,2"]'); click('.buy'); await settle(); const v = c.parts[e]; if (!v || own && !v[0] && !v[1]) { o.bad.push(e + ': not changed'); return; }
@@ -106,12 +106,12 @@ try {
   T.check(`FORMULA, LM, TRUCK: the rims and the wing changed and back to stock (${F.map(q => q.id + ' ' + q.n).join(', ')} parts with the owned ones)`, F.length === 3 && F.every(q => !q.bad.some(b => /^(platisca|krilo):/.test(b)) && !q.hid.includes('platisca') && !q.hid.includes('krilo')), JSON.stringify(F.map(q => [q.id, q.bad, q.hid])));
   T.check('a part the car already has, with no place for it: its menu opens, it changes and comes off, then it is hidden again', F.every(q => q.hid.length && !q.bad.length && !q.again.length), JSON.stringify(F.map(q => [q.id, q.bad, q.again])));
 
-  // 5. the KOLIBRI's bonnet: the first tap raises it and opens its choices, the second shuts it, the third raises it again
+  // 5. the KOLIBRI's bonnet: a tap raises it and brings the camera over the engine, one beside the car shuts it, the next raises it again
   const H = await page.evaluate(async () => { const g = __garage, G = g.G, run = async (n) => { for (let i = 0; i < n; i++) { G.skip(); G.frame(0.1, true); await null; await null; await null; } };
     const at = () => { const L = []; for (let y = 90; y < 830; y += 6) for (let x = 3; x < 412; x += 6) { const h = G.pick(x, y); if (h && h.key === 'car:hood' && h.part === 'hood') L.push([x, y]); } return L[L.length >> 1]; };
-    const tap = async () => { const q = at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [GarageKlik.M.st.el, !!G.isOpen('hood')].join(); };
-    g.closeMenu(); g.pickCar('kolibri'); await run(150); g.closeMenu(); await run(10); return [await tap(), await tap(), await tap()]; });
-  T.check('the KOLIBRI\'s bonnet: a tap raises it with its choices, the next shuts it, the next raises it', H.join('|') === 'hauba,true|hauba,false|hauba,true', H.join('|'));
+    const tap = async (p) => { const q = p || at(); if (!q) return 'no bonnet'; g.onTap(q[0], q[1]); await run(40); return [!!GarageKlik.M.st.mot, !!G.isOpen('hood')].join(); };
+    g.closeMenu(); g.pickCar('kolibri'); await run(150); g.closeMenu(); await run(10); return [await tap(), await tap([4, 130]), await tap()]; });
+  T.check('the KOLIBRI\'s bonnet: a tap raises it with the camera over the engine, one beside the car shuts it, the next raises it', H.join('|') === 'true,true|false,false|true,true', H.join('|'));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

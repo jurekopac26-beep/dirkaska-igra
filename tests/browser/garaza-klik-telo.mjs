@@ -37,7 +37,7 @@ const T = checker(DEL === 1 ? 'garaza-klik' : 'garaza-klik-' + DEL), srv = await
 const CARS = ['levs', 'kuna', 'kozorog', 'tiger', 'srsen', 'muscle', 'truck', 'formula', 'cisterna', 'kaze'];
 // What may be lit with a part: the names of the body's ranges; »own« = the part's own objects (cut-out panels, wheels).
 const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/, vrata2: /^(own|door2[LR]|win:door2[LR])$/,
-  hauba: /^(own|hood|cover|head[LR]|tail[LR]|part:hauba)$/, prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
+  prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
   ogledala: /^(own|mirror[LR])$/, maska: /^(own|grille)$/, zatemnitev: /^(own|win:(door|spredaj|zadaj|strop|bok|[ST][LR]).*)$/, platisca: /^(own|wheel)$/, gume: /^(own|wheel)$/, zmigavci: /^(own|head[LR]|tail[LR])$/,
   streha: /^own$/, stresna_zajemalka: /^own$/, zaluzije: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
 // The wing each of them leaves the works with, and the name it has in the body (»own« = a mesh or a cut-out without a name): it must be found by
@@ -86,7 +86,9 @@ async function every(name, wing) {
     // after a visit, so a point that no longer holds is looked up anew, the nearest one round it)
     const at = await page.evaluate(([el, p]) => __near(el, p) || __parts()[el] || null, [el, P[el]]);
     if (!at) { bad.push({ want: el, at: P[el], gone: 1 }); continue; }
-    await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit() }; });
+    await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit(), mot: !!GarageKlik.M.st.mot, hood: !!Garage3D.isOpen('hood') }; });
+    // (the bonnet is no part to choose: it opens and the camera goes over the engine, garaza-klik-motor; one that does not open is the body)
+    if (el === 'motor') { seen.push(el); if (r.mot ? !r.hood : r.el !== 'barva') bad.push({ want: el, at, ...r }); await page.evaluate(async () => { GarageKlik.back(); await __until(() => !Garage3D.moving && !Object.keys(Garage3D.openAll).length, 40, 0.25); }); continue; }
     seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== wing : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
     await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving, 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again)
   T.check(`${name}: every part tapped opens its own choices and is outlined alone`, seen.length >= 3 && !bad.length, J(bad.length ? bad : seen).slice(0, 700));
@@ -112,7 +114,7 @@ for (const car of CARS) {
 
 // 3. A show in the way of the finger.
 const other = (last) => page.evaluate((last) => { const c = Garage3D.renderer.domElement, K = 22, L = window.__grid || (window.__grid = (() => { const a = []; for (let y = 60; y < innerHeight; y += K) for (let x = 10; x < innerWidth; x += K) a.push([x, y]); return a.sort((p, q) => (p[0] * 7 + p[1] * 13) % 31 - (q[0] * 7 + q[1] * 13) % 31); })());
-  for (const [x, y] of L) { if (document.elementFromPoint(x, y) !== c) continue; const h = GarageKlik.P.partAt(...__pp(x, y)); if (h && h.el !== last && h.el !== 'barva') return { p: [x, y], el: h.el }; } return null; }, last);
+  for (const [x, y] of L) { if (document.elementFromPoint(x, y) !== c) continue; const h = GarageKlik.P.partAt(...__pp(x, y)); if (h && h.el !== last && h.el !== 'barva' && h.el !== 'motor') return { p: [x, y], el: h.el }; } return null; }, last);
 await page.evaluate(async () => { GarageKlik.back(); __garage.hold = false; __garage.pickCar('levs'); const t = performance.now(); while ((__garage.S.car !== 'levs' || Garage3D.busy) && performance.now() - t < 30000) await new Promise(r => setTimeout(r, 15)); __garage.hold = true; await __until(() => !Garage3D.moving && !Garage3D.busy, 40, 0.25); });
 { await page.evaluate(async () => { __garage.fit('krilo', [1, 0]); await __adv(3); });
   const b = (await st()).busy, o = await other('krilo'); if (o) await tap(o.p); const during = await st(); const n = await page.evaluate(() => __until(() => !Garage3D.busy, 200, 0.25)), r = await st();

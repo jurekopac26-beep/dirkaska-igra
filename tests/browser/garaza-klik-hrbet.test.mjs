@@ -1,6 +1,7 @@
 // The glass of an open door, hatch or boot lid seen from both sides (js/garage3d.js, hrbtMesh), on every vehicle in the garage: each lid with
 // glass is opened; through the middle of each of its pane's triangles a ray from outside and one from the cabin's side must meet a face drawn
-// towards it, and never two in the same place (they would flicker). All shut: the turned faces are gone. On some: behind a
+// towards it, and never two in the same place (they would flicker). From the cabin's side it is seen through, much
+// darker only with a film. All shut: the turned faces are gone. On some: behind a
 // black film a cracked pane's cracks go with the door.
 // @run 100 s
 import { odpri } from './garaza-klik-pomoc.mjs';
@@ -26,7 +27,7 @@ const meri = () => page.evaluate(async () => {
     for (const [, p, o] of T) { const q = Q[all.findIndex(a => a[1] === p && a[2] === o)]; if (q.l < 1e-4) continue; r.tri++; r.A += q.l / 2; const c = [0, 1, 2].map(d => (p[o + d] + p[o + 3 + d] + p[o + 6 + d]) / 3);
       for (const s of [1, -1]) { const h = ray(c.map((v, d) => v + q.n[d] * 0.04 * s), q.n.map(v => -v * s)); if (!h.length) r[s > 0 ? 'ven' : 'not'] += q.l / 2; for (let i = 1; i < h.length; i++) if (h[i] - h[i - 1] < 0.0015) r.dvo += q.l / 2; } }
     // (the cracks: on a pane that turns they are in the mesh beside the turned faces, and the decal laid on the shut car is hidden)
-    r.ck = H && H.ck ? H.ck.geometry.attributes.position.count : 0; r.m = !!(m && m.parent === b); if (r.A > 0.01) out.lids[n] = r; G.openPart(n, false); await __adv(2.5); if (H && (H.mesh || H.ck || H.hid.length)) out.left = n;
+    r.ck = H && H.ck ? H.ck.geometry.attributes.position.count : 0; r.m = !!(m && m.parent === b); r.op = m && m.material.transparent ? m.material.opacity : 1; if (r.A > 0.01) out.lids[n] = r; G.openPart(n, false); await __adv(2.5); if (H && (H.mesh || H.ck || H.hid.length)) out.left = n;
   }
   return out; });
 const ids = (await page.evaluate(() => Core.MODELS.filter(m => __garage.S.cars[m.id]).map(m => m.id))).filter((id, i) => ONE ? ONE.includes(id) : i % OD === DEL % OD);
@@ -34,9 +35,9 @@ for (const id of ids) {
   const look = async (film, skoda) => { await page.evaluate(({ id, film, skoda }) => { const c = __garage.S.cars[id]; c.own = true; c.parts = Object.assign({}, c.parts); if (film) c.parts.zatemnitev = [(film - 1) >> 2, (film - 1) & 3]; else delete c.parts.zatemnitev; if (skoda) c.skoda = skoda; else delete c.skoda; }, { id, film, skoda });
     await page.evaluate(async (id) => { if (Garage3D.cur.M.id === id) await __take(id === 'levs' ? 'zlatica' : 'levs'); await __take(id); }, id); return meri(); };
   const r = await look(0, null), L = Object.keys(r.lids); lids += L.length;
-  for (const n of L) { const q = r.lids[n], p = (v) => Math.round(100 * v / q.A); if (q.ven > 0.02 * q.A) fail(`${id} ${n}: ${p(q.ven)} % of the glass not seen from outside`); if (q.not > 0.02 * q.A) fail(`${id} ${n}: ${p(q.not)} % of the glass not seen from the cabin's side`); if (q.dvo > 0.02 * q.A) fail(`${id} ${n}: ${p(q.dvo)} % of the glass drawn twice in one place`); }
+  for (const n of L) { const q = r.lids[n], p = (v) => Math.round(100 * v / q.A); if (q.ven > 0.02 * q.A) fail(`${id} ${n}: ${p(q.ven)} % of the glass not seen from outside`); if (q.not > 0.02 * q.A) fail(`${id} ${n}: ${p(q.not)} % of the glass not seen from the cabin's side`); if (q.dvo > 0.02 * q.A) fail(`${id} ${n}: ${p(q.dvo)} % of the glass drawn twice in one place`); if (r.lids[n].op > 0.5) fail(`${id} ${n}: no film, the glass from the cabin's side not seen through (${r.lids[n].op})`); }
   if (r.left) fail(`${id}: ${r.left} shut and its turned glass still drawn`);
-  let s = ''; if (VEC.includes(id) && L.length) { const d = await look(5, SKODA), K = Object.keys(d.lids).filter(n => d.lids[n].ck); s = ' | razbito: razpoke na ' + K.join(', '); if (!K.length) fail(`${id}: a black film and broken windows, no cracks on an open lid`); for (const n in d.lids) if (!d.lids[n].m) fail(`${id} ${n}: broken, no turned glass`);
+  let s = ''; if (VEC.includes(id) && L.length) { const d = await look(5, SKODA), K = Object.keys(d.lids).filter(n => d.lids[n].ck); s = ' | razbito: razpoke na ' + K.join(', '); if (!K.length) fail(`${id}: a black film and broken windows, no cracks on an open lid`); for (const n in d.lids) if (!d.lids[n].m) fail(`${id} ${n}: broken, no turned glass`); else if (r.lids[n] && !(d.lids[n].op > r.lids[n].op + 0.2)) fail(`${id} ${n}: a black film and the glass no darker from the cabin's side (${d.lids[n].op})`);
     await page.evaluate(({ id }) => { const c = __garage.S.cars[id]; delete c.skoda; delete c.parts.zatemnitev; }, { id }); }
   console.log(id + ': ' + (L.map(n => `${n} ${r.lids[n].A.toFixed(2)} m²`).join(', ') || 'no glass on its lids') + s);
 }
