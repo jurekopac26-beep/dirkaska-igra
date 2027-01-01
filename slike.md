@@ -50,3 +50,14 @@ Ista mesta, ista kamera. Prej: konec 2. kroga (`ccb51434`). Potem: `460b8807`. S
 - 680 m, dež: `k3-0680-dez-prej.jpg`, `k3-0680-dez-potem.jpg`: enakomerno rjav moker makadam brez svetlih prog, luže kratke in blatne
 - 4450 m, dež: `k3-4450-dez-prej.jpg`, `k3-4450-dez-potem.jpg`: brez črno-svetlih pasov po celi cesti
 - 2640 m, NIZKA: `k3-2640-nizka-prej.jpg`, `k3-2640-nizka-potem.jpg`: brez prečnih prog, odtenek enak bankini
+
+# P18, 4. krog (prah, klanci, črte, NIZKA)
+
+Ista mesta, ista kamera. Prej: konec 3. kroga (`754885ee`). Potem: `0a48c885`. Spremenjen je samo videz; nobenega novega predmeta, trije ravni trakovi črt manj.
+
+- start: `k4-start-prej.jpg`, `k4-start-potem.jpg`: štartna črta je obrabljena in leži v makadamu, prej raven karirast trak kot nalepka
+- 1900 m: `k4-1900-prej.jpg`, `k4-1900-potem.jpg`: mehki žlebiči dežja v vkopu namesto prog, podobnih letnicam lesa
+- 3100 m: `k4-3100-prej.jpg`, `k4-3100-potem.jpg`: enako v vkopu desno, mirnejša rebra na cesti
+- 2640 m, vožnja: `k4-2640-voznja-prej.jpg`, `k4-2640-voznja-potem.jpg`: za kolesi se dviga oblak prahu, prej komaj viden
+- 4900 m, dež: `k4-4900-dez-prej.jpg`, `k4-4900-dez-potem.jpg`: brez temnih lisastih robov na mokri cesti
+- 420 m, NIZKA: `k4-0420-nizka-prej.jpg`, `k4-0420-nizka-potem.jpg`: senca gre čez cesto in rob v istem tonu, cesta ima barvo kot na VISOKI
