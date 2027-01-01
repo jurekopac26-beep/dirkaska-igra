@@ -271,7 +271,7 @@
       po('defaultnormal_vertex', 'float krD = dot( aKr, aKr );\nif ( krD > 0.0 ) transformedNormal = normalize( transformedNormal ) + vec3( aKr * inversesqrt( krD ), 0.3 ) * 0.8;');
       po('begin_vertex', 'if ( krD > 0.0 ) { vec3 kI = vec3( dot( instanceMatrix[0].xyz, instanceMatrix[0].xyz ), dot( instanceMatrix[1].xyz, instanceMatrix[1].xyz ), dot( instanceMatrix[2].xyz, instanceMatrix[2].xyz ) ), kW = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] ) * ( aKr.x * sqrt( kI.x ) ) + vec3( viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1] ) * ( aKr.y * sqrt( kI.y ) );\ntransformed = aSr + vec3( dot( instanceMatrix[0].xyz, kW ), dot( instanceMatrix[1].xyz, kW ), dot( instanceMatrix[2].xyz, kW ) ) / kI; }');
       po('worldpos_vertex', '#ifdef USE_SHADOWMAP\nif ( krD > 0.0 ) worldPosition = modelMatrix * instanceMatrix * vec4( mix( aSr, transformed, 0.3 ) + vec3( 0.0, 0.055, 0.0 ), 1.0 );\n#endif'); };   // (the sun on a clump: asked once for its middle, over its own shadow, or the edge of that would cut it in two)   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
-    m.extensions = { derivatives: true }; m.userData.prehod = true; m.userData.noVz = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it; noVz: nor do the wheels climb on them, js/vzmetenje.js)
+    m.extensions = { derivatives: true }; m.userData.prehod = true; m.userData.noVz = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: [1.36, 1.31, 1.12], kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it; noVz: nor do the wheels climb on them, js/vzmetenje.js)
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
@@ -575,7 +575,7 @@
       sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\nvarying vec2 vGol;\nvarying vec3 vKr;\n' + sh.fragmentShader
         .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zD = mapTexelToLinear(texture2D(map, vKr.xy)), zG = texture2D(tG, vGol); zF = mix(zD, zF, smoothstep(-0.1, 0.1, (vKr.z - 0.5) * 2.2 + zF.a - zD.a)); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
         .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.breg); };
-    return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'breg' + (low ? 1 : 0) });
+    return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: [1.4, 1.31, 1.07], kljuc: 'breg' + (low ? 1 : 0) });
   }
   // the tone of the drawn undergrowth away from the road: in patches, on open land the paler, yellower green of tall grass
   const odten = (x, z) => { const l = 0.74 + 0.26 * (zn(x / 11, 63) + zn(z / 9, 64)), f = sstep(0.15, 0.6, vrLCf(x, z, 1) + vrLCf(x, z, 2)), c = zapTon(x, z); return [lerp(1.3, 1, f) * l * c[0], lerp(1.2, 1, f) * l * c[1], lerp(0.8, 1, f) * l * c[2]]; };
@@ -711,7 +711,7 @@
   function potoki(LC, ctx) {
     const { root, out } = ctx, R = rng(50911), Z = rng(50731), st = World.ext.tapini.stats, low = API.LOD.tier === 0, M = []; st.streams = 0; st.streamStones = 0;
     const map = potokSlika(low), mat = API.ownRnd(() => { const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5 }); m.userData.wet = true; m.onBeforeCompile = (sh) => { sh.fragmentShader = vzorec(senca5(sh.fragmentShader), 0.19); };
-      return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'potok' + (low ? 1 : 0) }); });
+      return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: [1.4, 1.31, 1.07], kljuc: 'potok' + (low ? 1 : 0) }); });
     for (const [c, w] of POTOKI) { const i0 = osP(c), s0 = i0 * T.ds, q0 = crAt(s0), k = w / 1.05, zr = 58 * q0.nx > 64 * q0.nz ? 1 : -1, P = [], Q = [], C = [], UV = [], I = []; st.streams++;
       const tocka = (p, n, b, u, v) => { P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); C.push(b[0], b[1], b[2]); UV.push(u, v); return P.length / 3 - 1; };
       const tri = (a, b, d) => { const A = a * 3, B = b * 3, D = d * 3, y = (P[B + 2] - P[A + 2]) * (P[D] - P[A]) - (P[B] - P[A]) * (P[D + 2] - P[A + 2]); I.push(a, y < 0 ? d : b, y < 0 ? b : d); };
