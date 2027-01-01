@@ -81,12 +81,12 @@
       box(g, p.x, y + 0.5, p.z, 4.3, 0.12, 2.0, rot, [0.6, 0.62, 0.64], [0.48, 0.5, 0.52], true);
       for (const sd of [-1, 1]) box(g, p.x - s * sd * 1.08, y, p.z + c * sd * 1.08, 0.62, 0.62, 0.2, rot, DARK, null, true);
       box(g, p.x + c * 2.7, y + 0.44, p.z + s * 2.7, 1.3, 0.08, 0.1, rot, [0.6, 0.62, 0.64], null, true); box(g, p.x + c * 3.3, y, p.z + s * 3.3, 0.06, 0.48, 0.06, rot, DARK, null, true);
-      if (load) parkedCar(g, p.x, y + 0.56, p.z, rot, [0.6, 0.63, 0.66], 1);
+      if (load) parkedCar(g, p.x, y + 0.56, p.z, rot, [0.6, 0.63, 0.66], 1, undefined, true);
     };
     const toolChest = (p) => { const c = pick([RED, [0.2, 0.36, 0.7], [0.6, 0.62, 0.64]]); box(G(p.x, p.z), p.x, p.y - 0.02, p.z, 0.75, 1.0, 0.5, p.rot, c, lite(c, 1.1), true); };
     const tyres = P11('gume', (p) => { const g = G(p.x, p.z); for (let k = 0; k < 4; k++) cyl(g, p.x, p.y - 0.02 + k * 0.24, p.z, 0.32, 0.24, 8, [0.12, 0.12, 0.13], [0.2, 0.2, 0.21], 0.32); });   // P11
     const ambulance = (p, rot) => {   // yellow, green rectangles along both sides in two rows, the red-orange band front and rear, the blue light bar
-      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, AMB, 4);
+      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, AMB, 4, undefined, true);
       for (let k = 0; k < 8; k++) for (const sd of [-1, 1]) for (const row of [0, 1]) {
         const u = -2.05 + (k + 0.5) * 0.5, x = p.x + c * u - s * sd * 0.965, z = p.z + s * u + c * sd * 0.965;
         box(g, x, y + 0.5 + row * 0.27, z, 0.5, 0.27, 0.02, rot, (k + row) % 2 ? AMB : AMG, null, true); }

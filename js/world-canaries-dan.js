@@ -95,7 +95,7 @@
       claim(p, 1.5); st.barriers++;
     });   // P11
     const police = (p) => {   // a white police car with a blue light bar, along the road, an officer by it
-      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, p.rot, WHITE, 0);
+      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, p.rot, WHITE, 0, undefined, true);
       box(g, p.x - p.tx * 0.2, y + 1.4, p.z - p.tz * 0.2, 0.22, 0.1, 1.3, p.rot, [0.9, 0.9, 0.92], [0.25, 0.4, 0.95], true);
       claim(p, 2.6); st.police++;
     };

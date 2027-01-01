@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {cs:[163,171,184],wet:{cs:[197,206,222]},winter:{cs:[191,201,215],wet:{cs:[235,247,266]}}},
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the south-west of Mauritius:
     // the cars above all, the vans and the pick-ups, the tour minibuses up to the village, the scooters, a lorry of the cane now and then
-    traffic: { mix: [0.58, 0.16, 0.08, 0.12, 0.06], bike: 5000 },
+    traffic: { mix: [0.7, 0.16, 0.08, 0, 0.06], bike: 5000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Plaine Champagne',
     maxRivals: 21,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): ~74 m of road past the line, a bigger field's slots would stand on each other

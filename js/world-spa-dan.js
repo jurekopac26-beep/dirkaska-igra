@@ -81,12 +81,12 @@
       for (let k = 0; k < n; k++) { const d = -len / 2 + q * (k + 0.5); for (let r = 0; r < 2; r++) box(g, x + c * d, y + r * 0.17, z + s * d, q + 0.002, 0.17, w, rot, (k + r) % 2 ? A : B, null, true); } };
     const rescueCar = (p, rot) => {   // fire and rescue: a silver-grey double-cab pick-up, a closed grey box on its bed, a red and white chequered band, blue lights
       const g = G(p.x, p.z), y = lowY(p, 2.5) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, p.x, y, p.z, rot, SILVER, 5); bar(g, p.x + c * 0.35, y + 1.86, p.z + s * 0.35, rot, BLUE);
+      parkedCar(g, p.x, y, p.z, rot, SILVER, 5, undefined, true); bar(g, p.x + c * 0.35, y + 1.86, p.z + s * 0.35, rot, BLUE);
       box(g, p.x - c * 1.55, y + 0.98, p.z - s * 1.55, 1.6, 0.72, 1.72, rot, GREY, null, true);
       checks(g, p.x + c * 0.1, y + 0.62, p.z + s * 0.1, rot, 4.4, 1.95, 16, RED, WHITE); };
     const medCar = (p, rot) => {   // the fast intervention (a driver, a fireman, a doctor): a grey estate, white chequered panels, blue lights
       const g = G(p.x, p.z), y = lowY(p, 2.5) + 0.02;
-      parkedCar(g, p.x, y, p.z, rot, GREY, 4); bar(g, p.x, y + 1.76, p.z, rot, BLUE);
+      parkedCar(g, p.x, y, p.z, rot, GREY, 4, undefined, true); bar(g, p.x, y + 1.76, p.z, rot, BLUE);
       checks(g, p.x, y + 0.58, p.z, rot, 4.0, 1.94, 14, WHITE, GREY); st.fast++; };
     const ambulance = (p, rot) => {   // an ambulance as in Belgium: a yellow box van, a band of yellow and green checks, blue lights
       const g = G(p.x, p.z), y = lowY(p, 3) + 0.02, c = Math.cos(rot), s = Math.sin(rot), at = (d, b) => [p.x + c * d - s * b, p.z + s * d + c * b];

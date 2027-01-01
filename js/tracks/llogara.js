@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [235, 246, 265], wet: { cs: [278, 291, 313] } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the old road over
     // the pass in summer: the holidaymakers' cars, many minibuses and coaches, motorbikes, a few trucks (the through traffic goes by the tunnel)
-    traffic: { mix: [0.56, 0.2, 0.1, 0.1, 0.04], bike: 3500 },
+    traffic: { mix: [0.66, 0.2, 0.1, 0, 0.04], bike: 3500 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIA', band: '#1d3f8f', text: '#f4f6fa' }, escTo: 'Čez prelaz',   // (and the results of an escape: 'Čez prelaz v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)

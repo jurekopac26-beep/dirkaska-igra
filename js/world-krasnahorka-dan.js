@@ -97,7 +97,7 @@
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
       box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); });   // P11
     // the ambulance: a yellow van with a green band and a blue light bar; the fire engine: red, a white band, a blue light bar (no lettering)
-    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.84, 0.12], 4);
+    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.84, 0.12], 4, undefined, true);
       box(g, p.x, y + 0.78, p.z, 4.5, 0.18, 1.93, rot, [0.12, 0.55, 0.26], null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); };
     const fireEngine = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 2.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot), F = [0.78, 0.08, 0.08];
       for (const d of [-1.9, 1.9]) box(g, p.x + c * d, y, p.z + s * d, 0.95, 0.95, 2.3, rot, TYRE, null, true);

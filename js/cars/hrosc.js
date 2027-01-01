@@ -104,6 +104,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // frame, the front hoop under the light bar, the cross tubes), the light bar (lightbar), the flat four bare under the lid, the shocks
     // in the wheels' gaps, the bumpers and the skid plate
     look: {
+      frames: { unseen: '-900,1020,-627 -900,1090,-573 -900,1020,627 -900,1090,573 800,966,-647 800,973,-629 800,966,647 800,973,629 -1370,413,-380 -1470,467,-380 -1470,413,380 -1370,467,380 -1457,540,110 -280,1074,-659 -280,1179,-607 540,1202,-576 540,1216,-568 -280,1074,659 -280,1179,607 540,1202,576 540,1216,568', max: 31 },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 3.9, wid: 1.8, wz: 0.16,
         //       x      w     yb    ybelt  wt    yt    cr     kind  tuck
         secs: [[-1.18, 0.6, 0.5, 0.9, 0.44, 1.0, 0.12, 'gr', 0.12],      // the rear window's base (the engine lid goes on from here)

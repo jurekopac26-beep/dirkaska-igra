@@ -51,7 +51,7 @@
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, TENT, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, TENT, lite(TENT, 1.05), p.rot + PI / 4); st.canopies++; });   // P11
     // rešilec: bel kombi z rdečim pasom in lučjo (brez besed in znakov)
-    const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4);
+    const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4, undefined, true);
       for (const sd of [-1, 1]) box(g, p.x - p.tz * sd * 0.955, y + 0.78, p.z + p.tx * sd * 0.955, 4.2, 0.16, 0.02, p.rot, RED, null, true);
       box(g, p.x + p.tx * 0.6, y + 2.02, p.z + p.tz * 0.6, 0.3, 0.1, 1.2, p.rot, RED, [0.95, 0.3, 0.26], true); st.vans++; };
     // začasna tribuna iz cevi: n vrst klopi (0,8 m globine, 0,4 m višine), dolžina len vzdolž ceste, prva vrsta 1,2 m nad tlemi; gledalcev malo

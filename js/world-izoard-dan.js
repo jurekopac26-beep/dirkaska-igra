@@ -138,7 +138,7 @@
     }
     for (const c of p.cars) {   // the vans and the truck, a light bar on each; the ambulance's red band, the fire van's white one
       const g = scen.get(c.x, c.z), y = caGround(c.x, c.z);
-      parkedCar(g, c.x, y, c.z, c.a, c.col, c.kind); st.cars++;
+      parkedCar(g, c.x, y, c.z, c.a, c.col, c.kind, undefined, true); st.cars++;
       box(g, c.x, y + 2.0, c.z, 0.35, 0.1, 1.1, c.a, c.k === 'tow' ? ORANGE : BLUE, c.k === 'tow' ? ORANGE : BLUE);
       const band = c.k === 'amb' ? RED : c.k === 'fire' ? WHITE : null;
       if (band) box(g, c.x, y + 0.9, c.z, 4.3, 0.12, 1.93, c.a, band, null, true);

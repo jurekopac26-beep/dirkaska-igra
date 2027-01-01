@@ -3,7 +3,8 @@
 // user's choice 14. 12. 2026: the new course and back in the game), one lap of 7.03 km, the quay by the lake and the climb of ~78 m up the hill,
 // the places in the order of the lap, no names of people, the widths, the two bridges (Walchebrücke, Quaibrücke), the bends rounded to at least
 // 13 m; then the world built here (its flat roofs, no wall and no
-// side street's kerb in front of the barriers) and the game's race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag.
+// side street's kerb in front of the barriers), the game's race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag,
+// and one car through the free ways where the tram tracks leave the road (the user's decision 1. 1. 2027).
 //   node tests/zurich.test.js
 'use strict';
 const fs = require('fs');
@@ -176,16 +177,50 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
       phys: 'cs', seed: 11, difficulty: 1, chars: true, slip: true, flags: true, damage: 2 });
     r.start();
     const n0 = r.cars.length;
-    let k = 0, t = 0, nan = false, resc = 0;
+    let k = 0, t = 0, nan = false, resc = 0, side = 0;
     for (; t < 1500 && !r.cars.every(c => c.finished); t += DT) {
       Math.random = seeded(5000 + (++k)); C.aiControl(r.player, r, DT); r.step(DT);
-      for (const c of r.cars) if (!c.finished && (c.stuckT > 3 || c.wrongT > 3)) { r.rescue(c); resc++; }
+      for (const c of r.cars) { if (!c.finished && c.q.k >= 0 && Math.abs(c.q.d) > T.w + 1) side++; if (!c.finished && (c.stuckT > 3 || c.wrongT > 3)) { r.rescue(c); resc++; } }
       if (k % 600 === 0 && !r.cars.every(c => [c.x, c.z, c.y || 0, c.speed, c.dist].every(Number.isFinite))) { nan = true; break; }
     }
     const fin = r.cars.filter(c => c.finished).length, best = Math.min(...r.cars.map(c => c.finishTime || 1e9));
-    check('the race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag, few rescues',
-      n0 === 12 && !nan && fin === n0 && resc <= 6,
-      `${fin}/${n0} at the flag in ${t.toFixed(0)} s, the winner ${best.toFixed(1)} s (${(3 * T.len / best * 3.6).toFixed(0)} km/h), ${resc} rescues`);
+    check('the race: the field of 12 over 3 laps on the autopilot, no NaN, every car to the flag, few rescues, none strays into a free way across the rails',
+      n0 === 12 && !nan && fin === n0 && resc <= 6 && side < 120,
+      `${fin}/${n0} at the flag in ${t.toFixed(0)} s, the winner ${best.toFixed(1)} s (${(3 * T.len / best * 3.6).toFixed(0)} km/h), ${resc} rescues, ${side} steps in the free ways`);
+  } finally { Math.random = orig; }
+}
+
+// ---- 4. the free ways across the rails (def.prehodi; the user's decision 1. 1. 2027, P26): one car on its own ----
+{
+  const orig = Math.random;
+  try {
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 9, playerModel: C.MODELS[4], assist: 0, phys: 'cs', seed: 11, difficulty: 1, damage: 0 }), P = r.player; r.start();
+    let k = 0; const step = (st, thr, brk) => { Math.random = seeded(5000 + (++k)); P.digitalSteer = false; P.inSteer = st; P.inThr = thr; P.inBrk = brk; P.inHand = 0; r.step(DT); };
+    while (r.state !== 'race' && k < 2000) step(0, 0, 1);
+    const put = (x, z, h, v, i) => { P.place(x, z, h); P.q = T.query(x, z, i, {}); P.y = P.py = P.roadY = T.yAt(P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.w = 0; P.stuckT = P.wrongT = 0; };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => P.vx * Math.cos(P.h) + P.vz * Math.sin(P.h), q = {}, pt = {};
+    // how far the car's corners are past the limits (m; 0 inside the barriers or in a way), and how far the car is off Core's ground
+    let past = 0, off = 0; const watch = () => { for (const [a, b] of P.corners) { const x = P.x + Math.cos(P.h) * a - Math.sin(P.h) * b, z = P.z + Math.sin(P.h) * a + Math.cos(P.h) * b;
+      T.query(x, z, P.q.i, q); const bar = (q.d > 0 ? T.br : T.bl)[q.a], o = q.deep ? 9 : Math.abs(q.d) - bar; past = Math.max(past, Math.min(Math.max(0, o), q.k >= 0 ? Math.max(0, T.stubPen(q, 0, [])) : 9)); }
+      off = Math.max(off, Math.abs(P.y - T.yAt(P.q))); };
+    // from the road to a way's end and in reverse back to the road
+    const rs = [];
+    for (const S of T.stubs) { T.stubPt(S.k, S.te - 2, pt); put(pt.x, pt.z, Math.atan2(pt.tz, pt.tx), 5, S.i0); past = off = 0; let t = 0, far = 0;
+      while (t < 25 && far < S.L - 3.6) { T.stubPt(S.k, Math.min((P.q.k === S.k ? P.q.st : S.te) + 5, S.Lend), pt); step(Math.max(-1, Math.min(1, wrap(Math.atan2(pt.z - P.z, pt.x - P.x) - P.h) * 2.5)), V() < 5 ? 0.6 : 0, 0); watch(); t += DT; if (P.q.k === S.k) far = Math.max(far, P.q.st); }
+      const out = Math.abs(T.query(P.x, P.z, S.i0, q).d) - T.w, tin = t;
+      while (t < 60 && !(Math.abs(P.q.d) < T.w - 0.5 && !P.q.deep)) { T.stubPt(S.k, Math.max((P.q.k === S.k ? P.q.st : S.te) - 6, 0), pt); step(Math.max(-1, Math.min(1, -wrap(Math.atan2(P.z - pt.z, P.x - pt.x) - P.h) * 2.5)), V() < -4 ? 0.3 : 0, V() > -4 ? 0.7 : 0); watch(); t += DT; }
+      rs.push({ m: Math.round(S.s0), side: S.side, tin, t, out, past, off, ok: tin < 25 && t < 60 && past < 0.3 && off < 0.3 }); }
+    check('the free ways across the rails: 21, where the tram tracks leave the road; into every one of them 10 m and more off the asphalt and in reverse back, never past a limit, on the ground all the way', rs.length === 21 && rs.every(x => x.ok && x.out > 10),
+      rs.filter(x => !(x.ok && x.out > 10)).map(x => JSON.stringify(x)).join(' ') || `${Math.min(...rs.map(x => x.out)).toFixed(0)}-${Math.max(...rs.map(x => x.out)).toFixed(0)} m off the asphalt, the slowest there and back ${Math.max(...rs.map(x => x.t)).toFixed(1)} s`);
+    // the barriers' ends and the ways' edges: at every mouth aimed 4 m before its middle, at it and 4 m after it, at 45, 90 and 135 degrees, 8 and 25 m/s, on the throttle for 2 s, then away: in reverse, to and fro on the lock
+    let nk = 0, top = 0, where = '', lift = 0; const stuck = [];
+    for (const S of T.stubs) for (const o of [-4, 0, 4]) for (const an of [45, 90, 135]) for (const v of [8, 25]) { const i = T.idx(S.s0 + o - 5 / Math.tan(an * Math.PI / 180)), h = T.hd[i] + S.side * an * Math.PI / 180;
+      put(T.px[i] + T.nx[i] * S.side, T.pz[i] + T.nz[i] * S.side, h, v, i); past = off = 0; for (let n = 0; n < 240; n++) { step(0, 0.7, 0); watch(); } nk++; const wo = `${Math.round(S.s0)}${S.side > 0 ? 'r' : 'l'}/${o}/${an}/${v}`; if (past > top) { top = past; where = wo; } lift = Math.max(lift, off);
+      for (let n = 0; n < 480 && V() > 0.2; n++) { step(0, 0, 1); watch(); } const x0 = P.x, z0 = P.z; let w = 0;
+      for (const [st, back] of [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]]) { if (w >= 1) break; for (let n = 0; n < 24; n++) step(0, 0, 0); for (let n = 0; n < 180 && w < 1; n++) { step(st, back ? 0 : 0.6, back ? 1 : 0); watch(); w = Math.hypot(P.x - x0, P.z - z0); } }
+      if (w < 1) stuck.push(wo); }
+    check('the barriers\' ends and the edges of the ways stop a car: none past them, from each it gets away by itself', top < 0.5 && lift < 0.5 && !stuck.length, `${nk} hits, at most ${top.toFixed(2)} m past (${where}), off the ground ${lift.toFixed(2)} m, stuck ${stuck.length} ${stuck.slice(0, 6).join(' ')}`);
   } finally { Math.random = orig; }
 }
 

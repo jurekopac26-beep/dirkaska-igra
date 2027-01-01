@@ -83,7 +83,7 @@
       box(g, x - c * 0.25, y + 0.62, z - s * 0.25, 0.75, 0.12, 0.3, rot, [0.3, 0.3, 0.32], null, true); box(g, x - c * 0.62, y + 0.45, z - s * 0.62, 0.42, 0.36, 0.5, rot, WHITE, null, true);
       box(g, x + c * 0.62, y + 1.0, z + s * 0.62, 0.12, 0.12, 0.12, rot, LAMP, LAMP, true); };
     // the ambulance: a white high-roof van, a red band, the red light bar; no emblem
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.22, 1.6, rot, WHITE, null, true);
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x + c * 1.2, y + 2.05, p.z + s * 1.2, 0.24, 0.13, 1.25, rot, [0.9, 0.9, 0.92], LAMP, true); };
     // the fire engine: a red cab and body, the white ladder over it, the red light bar

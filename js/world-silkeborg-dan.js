@@ -78,7 +78,7 @@
 
     /* ---- B: the intervention car at the pit exit, a few people with folding chairs on the banks ---- */
     for (let d = PB[1] + 20; d < PB[1] + 110; d += 3) { const p = pt(s0 + d, -PSD, 6); if (!free(p, 3)) continue;   // (across the track from the pit exit: the builder's paddock fills the pit side there)
-      claim(p, 3); shut(p, 3); const g = scen.get(p.x, p.z); parkedCar(g, p.x, p.y + 0.02, p.z, p.rot, WHITE, 5); box(g, p.x, p.y + 1.62, p.z, 0.2, 0.12, 1.1, p.rot, AMBER, null, true); st.rescue++; st.at.push(Math.round(p.s)); break; }
+      claim(p, 3); shut(p, 3); const g = scen.get(p.x, p.z); parkedCar(g, p.x, p.y + 0.02, p.z, p.rot, WHITE, 5, undefined, true); box(g, p.x, p.y + 1.62, p.z, 0.2, 0.12, 1.1, p.rot, AMBER, null, true); st.rescue++; st.at.push(Math.round(p.s)); break; }
     for (let k = 0, tries = 0; k < 5 && tries < 60; tries++) {
       const side = R() < 0.5 ? 1 : -1, p = pt(R() * L, side, 7 + R() * 8); if (paddock(p.s, side) || !free(p, 2.2, 0.5)) continue;
       claim(p, 2.2); k++;

@@ -116,6 +116,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // dive planes ('bumperF'), the radiator box showing through it ('grille'), the rear wing ('wing'), the rear bumper, the mirrors drawn in
     // their parts; the roof vent and the louvres over the rear glass in the body
     look: {
+      frames: { unseen: '-60,1298,-613 -60,1318,-427 -60,1338,-80 -60,1338,80 -60,1318,427 -60,1298,613 1887,320,807 1813,343,833 1887,357,-827 1813,310,-814 1960,369,540 1960,442,560' },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 4.24, wid: 1.8, roofY: 1.335,
         //       x      w     yb    ybelt  wt    yt     cr     kind  tuck
         secs: [[-2.07, 0.83, 0.3, 0.86, 0.8, 0.95, 0.01, 'b', 0.1],      // the tail panel's top edge (the boot lid's rear edge)

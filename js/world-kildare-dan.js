@@ -68,11 +68,11 @@
     const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.1, 0.62, 6, RED, DARK); });   // P11
     const marshal = (p) => { if (!man(p.x, p.z, -p.ox, -p.oz, HIO, 0)) return false; extinguisher(pt(p.s + 0.9, p.side, (p.ex || 3) + 0.2)); st.marshals++; return true; };
     const ambulance = (p, rot) => {   // a yellow van, a green band along it, a light bar
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, AMB, 4);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, AMB, 4, undefined, true);
       box(g, p.x, y + 0.82, p.z, 4.52, 0.2, 1.94, rot, AMB2, null, true); lightBar(g, p.x + Math.cos(rot) * 0.6, y + 1.86, p.z + Math.sin(rot) * 0.6, rot, [0.2, 0.4, 0.9]); st.amb++;
     };
     const rescue = (p, rot) => {   // the rescue unit: a red 4x4 pick-up, a white band, a light bar on the cab, the kit's lockers on the bed
-      const g = G(p), y = lowY(p, 1.4) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, RED, 5);
+      const g = G(p), y = lowY(p, 1.4) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, RED, 5, undefined, true);
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, WHITE, null, true); lightBar(g, p.x + c * 0.4, y + 1.62, p.z + s * 0.4, rot, [1, 0.6, 0.1]);
       box(g, p.x - c * 1.5, y + 0.9, p.z - s * 1.5, 1.5, 0.7, 1.7, rot, [0.78, 0.8, 0.82], null, true); st.rescue++;
     };

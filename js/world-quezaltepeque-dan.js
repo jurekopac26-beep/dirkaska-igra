@@ -85,7 +85,7 @@
       wheels(g, x - c * 0.5, y - 0.05, z - s * 0.5, rot, 0.5, 0.95);
       box(g, x, y + 0.5, z, 5.4, 0.14, 2.05, rot, GREY, [0.38, 0.4, 0.42], true);
       box(g, x + c * 3.2, y + 0.42, z + s * 3.2, 1.2, 0.1, 0.12, rot, GREY, null, true);
-      parkedCar(g, x - c * 0.1, y + 0.64, z - s * 0.1, rot, col, 1);
+      parkedCar(g, x - c * 0.1, y + 0.64, z - s * 0.1, rot, col, 1, undefined, true);
     };
     const team = (p, k) => {   // one team's place: the canopy, the pick-up and its trailer side by side, tyres and a generator under the edge
       const rot = p.rot, c = Math.cos(rot), s = Math.sin(rot), A = (u, v) => [p.x + c * u - s * v * p.side, p.z + s * u + c * v * p.side];   // u along the road, v outwards
@@ -100,7 +100,7 @@
     };
     const truck = (p, rot, kind) => {   // kind 0: the fire engine, red, a white band; 1: the ambulance, white, a red band; a light bar each
       const g = G(p.x, p.z), y = lowY(p, 2) + 0.02, c = Math.cos(rot), s = Math.sin(rot), A = (u) => [p.x + c * u, p.z + s * u];
-      if (kind === 1) { parkedCar(g, p.x, y, p.z, rot, [0.94, 0.94, 0.92], 4); box(g, p.x, y + 0.82, p.z, 4.5, 0.18, 1.93, rot, RED, null, true); const [x, z] = A(0.9); box(g, x, y + 1.86, z, 0.22, 0.12, 1.2, rot, [0.9, 0.2, 0.18], [0.3, 0.45, 0.95], true); return; }
+      if (kind === 1) { parkedCar(g, p.x, y, p.z, rot, [0.94, 0.94, 0.92], 4, undefined, true); box(g, p.x, y + 0.82, p.z, 4.5, 0.18, 1.93, rot, RED, null, true); const [x, z] = A(0.9); box(g, x, y + 1.86, z, 0.22, 0.12, 1.2, rot, [0.9, 0.2, 0.18], [0.3, 0.45, 0.95], true); return; }
       wheels(g, p.x, y - 0.02, p.z, rot, 2.4, 0.95);
       { const [x, z] = A(2.65); box(g, x, y + 0.55, z, 1.9, 2.35, 2.4, rot, RED, lite(RED, 1.05), true); box(g, x + c * 0.55, y + 1.65, z + s * 0.55, 0.82, 0.8, 2.42, rot, [0.26, 0.3, 0.36], null, true); box(g, x, y + 2.9, z, 0.3, 0.14, 1.6, rot, [0.9, 0.2, 0.18], [0.3, 0.45, 0.95], true); }
       { const [x, z] = A(-1.0); box(g, x, y + 0.55, z, 5.2, 2.45, 2.45, rot, RED, [0.6, 0.6, 0.62], true); box(g, x, y + 1.35, z, 5.22, 0.2, 2.47, rot, WHITE, null, true); }

@@ -3660,7 +3660,7 @@
     const tape = (S, t, hw) => { const q = sec(S, t), rot = Math.atan2(q.mz, q.mx), c0 = at(S, t, 0), g = scen.get(c0[0], c0[2]);   // red and white tape between two stakes
       for (const u of [-hw, hw]) { const p = at(S, t, u); box(g, p[0], p[1] - 0.1, p[2], 0.07, 1.12, 0.07, rot, white, red); }
       rail3(S, t, hw, [0.88], [red, white], 0.075, 0.45); };
-    const marshalCar = (x, z, rot, yS) => { K.carPk(x, z, rot, [0.93, 0.93, 0.92], yS, yS === undefined ? undefined : 2); const y = yS === undefined ? gy(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);   // white, an orange stripe, a light bar
+    const marshalCar = (x, z, rot, yS) => { K.carPk(x, z, rot, [0.93, 0.93, 0.92], yS, yS === undefined ? undefined : 2, true); const y = yS === undefined ? gy(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z);   // white, an orange stripe, a light bar
       box(g, x, y + 0.6, z, 4.34, 0.14, 1.89, rot, orange, null, true); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 0.32, 0.13, 1.3, rot, [1, 0.62, 0.1], [1, 0.7, 0.2], true); };
     const person = (p, fx, fz, col, staff) => { if (free(p) && !K.excluded(p[0], p[2])) K.putPerson(p[0], p[2], Math.atan2(-fx, fz), col, staff); };   // facing (fx, fz)
     const post2 = (x, z, fx, fz, Wd, H, h0, rc, tilt, col, two) => {   // a board on two posts beside the road (two: a guide board, both faces: face2's side)
@@ -4213,7 +4213,7 @@
       for (let q = 0; q < 4; q++) { const [px, pz] = at(-13.5 + q * 3, 28.6), py = gy(px, pz);
         box(g, px, py - 0.1, pz, 0.42, 1.95, 0.36, hh, WHT, [0.22, 0.88, 0.48], true); board(px - fx * 0.19, py + 1.05, pz - fz * 0.19, -fx, -fz, 0.38, 0.19, AT.ev, null);
         info.ev++;
-        if (q % 2 === 0) { const [cxp, czp] = at(-13.5 + q * 3, 31.3); K.carPk(cxp, czp, hh + PI / 2, q ? [0.85, 0.87, 0.9] : [0.1, 0.55, 0.62]); beam(g, [px - fx * 0.1, py + 1.2, pz - fz * 0.1], [cxp - fx * 1.9, py + 0.7, czp - fz * 1.9], 0.025, DARK); } }
+        if (q % 2 === 0) { const [cxp, czp] = at(-13.5 + q * 3, 31.3); K.carPk(cxp, czp, hh + PI / 2, q ? [0.85, 0.87, 0.9] : [0.1, 0.55, 0.62], undefined, undefined, true); beam(g, [px - fx * 0.1, py + 1.2, pz - fz * 0.1], [cxp - fx * 1.9, py + 0.7, czp - fz * 1.9], 0.025, DARK); } }
       ex(x, z, 8);
     }
     { // the inflatable arch over the paddock lane (between the transporters and the charging canopy), its legs anchored on sand bags
@@ -5072,8 +5072,8 @@
         const sc = fans[Math.floor(R() * fans.length)]; R(); if (pkRedko(x, z)) continue; if (vrhN >= 0) { vrhN++; continue; } pkVrste(CR, () => crowdAt(CR, s, side, ex, x, z, { col: sc }, row, (a, b) => pkNear(a, b).dd >= 1.2)); }
       const [x, z] = onSide((sa + sb) / 2, side, 5), e = { x, z, r: (sb - sa) / 2 + 6 }; excl.push(e); crSoft.add(e);
     };
-    const carPk = (x, z, rot, col, yS, kind) => { const g = scen.get(x, z), y = yS === undefined ? pkGround(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot);   // parked car
-      parkedCar(g, x, y, z, rot, col, kind); };   // (the car: parkedCar in js/world.js)
+    const carPk = (x, z, rot, col, yS, kind, stay) => { const g = scen.get(x, z), y = yS === undefined ? pkGround(x, z) : yS, c = Math.cos(rot), s = Math.sin(rot);   // parked car
+      parkedCar(g, x, y, z, rot, col, kind, undefined, stay); };   // (the car: parkedCar in js/world.js; stay: one with things built onto it stays as built)
     const tent = (x, z, rot, col) => { const g = scen.get(x, z), y = pkGround(x, z); box(g, x, y, z, 3.2, 2.0, 3.2, rot, [0.94, 0.94, 0.92], null, true); gable(g, x, y + 2.0, z, 3.5, 3.5, 1.0, rot, col, col); };
     const bannerQ = (cx, cy, cz, tx, tz, W, H, slot, tilt, col) => {   // double-sided text board (bottom centre cx, cy, cz), readable from both +t and -t; tilt (rad) leans its top towards +t (a lectern read from -t)
       const v1 = 1 - slot / 8, v0 = v1 - 1 / 8, ux = tz, uz = -tx, ca = Math.cos(tilt || 0), sa = Math.sin(tilt || 0), kx = tx * H * sa, ky = H * ca, kz = tz * H * sa;

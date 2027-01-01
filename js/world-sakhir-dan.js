@@ -40,7 +40,7 @@
       box(g, p.x, y + 2.15, p.z, 3.06, 0.26, 3.06, p.rot, WHITE, null, true); cone(g, p.x, y + 2.41, p.z, 2.16, 0.7, 4, WHITE, lite(WHITE, 1.02), p.rot + PI / 4); st.canopies++;
     });   // P11
     const firePickup = (p, rot) => {   // fire and rescue: a red pick-up, white band, light bar, the extinguishers on its bed
-      const g = scen.get(p.x, p.z), y = p.y + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, RED, 5);
+      const g = scen.get(p.x, p.z), y = p.y + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, RED, 5, undefined, true);
       box(g, p.x, y + 0.74, p.z, 4.92, 0.12, 1.93, rot, WHITE, null, true); box(g, p.x + c * 0.5, y + 1.66, p.z + s * 0.5, 0.22, 0.12, 1.2, rot, [0.9, 0.9, 0.92], [0.95, 0.25, 0.15], true);
       for (const d of [-0.3, 0.3]) cyl(g, p.x - c * 1.5 - s * d, y + 0.9, p.z - s * 1.5 + c * d, 0.13, 0.7, 6, RED, lite(RED, 0.8)); st.fire++; st.at.push(['fire', Math.round(p.x), Math.round(p.z)]);
     };
@@ -54,7 +54,7 @@
       st.fire++; st.at.push(['tender', Math.round(p.x), Math.round(p.z)]);
     };
     const ambulance = (p, rot) => {   // a white van with a red band and a light bar
-      const g = scen.get(p.x, p.z), y = p.y + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const g = scen.get(p.x, p.z), y = p.y + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.95, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 2.0, p.z, 0.24, 0.12, 1.2, rot, [0.92, 0.92, 0.94], [0.2, 0.4, 1.0], true); st.amb++; st.at.push(['amb', Math.round(p.x), Math.round(p.z)]);
     };
     const water = P11('voda', (p, k) => { const g = scen.get(p.x, p.z), cc = k % 2 ? WHITE : RED; box(g, p.x, p.y - 0.04, p.z, 1.96, 0.55, 0.5, p.rot, cc, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, cc, lite(cc, 1.05), true); st.water++; });   // P11

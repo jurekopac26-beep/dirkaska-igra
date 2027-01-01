@@ -81,11 +81,11 @@
     const bale = P11('bala', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.04; box(g, p.x, y, p.z, 1.2, 0.45 + p.y - y, 0.5, p.rot + (R() - 0.5) * 0.12, STRAW, lite(STRAW, 1.08), true); st.bales++; });   // P11
     const car = (p, rot, col, kind) => { parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind); st.vehicles++; };
     const lightbar = (p, rot, y) => box(G(p.x, p.z), p.x, y, p.z, 0.22, 0.12, 1.2, rot, [0.88, 0.88, 0.9], [0.2, 0.36, 0.95], true);
-    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.92], 0);   // the patrol car: white, a blue band, blue lights; no lettering
+    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.92], 0, undefined, true);   // the patrol car: white, a blue band, blue lights; no lettering
       box(g, p.x, y + 0.56, p.z, 4.3, 0.14, 1.86, rot, BLUE, null, true); lightbar(p, rot, y + 1.36); st.vehicles++; };
-    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, AMB, 4);   // the ambulance: yellow, a red band, blue lights
+    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, AMB, 4, undefined, true);   // the ambulance: yellow, a red band, blue lights
       box(g, p.x, y + 0.78, p.z, 4.62, 0.16, 1.95, rot, RED, null, true); lightbar(p, rot, y + 1.84); st.vehicles++; };
-    const brigade = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, RED, 3);   // the fire brigade's red 4x4, a white band
+    const brigade = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, RED, 3, undefined, true);   // the fire brigade's red 4x4, a white band
       box(g, p.x, y + 0.66, p.z, 4.42, 0.14, 1.93, rot, WHITE, null, true); lightbar(p, rot, y + 1.5); st.vehicles++; };
     const fireTruck = (p, rot) => {   // the fire brigade's truck: red, a cab and a tank body, 7.5 x 2.4 m, on six wheels
       const g = G(p.x, p.z), y = lowY(p, 3) - 0.02, c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [p.x + u * c - v * s, p.z + u * s + v * c];

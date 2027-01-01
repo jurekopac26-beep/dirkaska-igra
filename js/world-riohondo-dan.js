@@ -72,11 +72,11 @@
     // the shared parked car paints about one roof in five black (by the place's hash): a service vehicle's roof stays white, a thin cap (lx: its middle along the car)
     const roofCap = (g, p, y, rot, lx, len) => box(g, p.x + Math.cos(rot) * lx, y, p.z + Math.sin(rot) * lx, len, 0.04, 1.46, rot, WHITE, null, true);
     const ambulance = (p, rot) => {   // a white van, a red band along it, a light bar
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4); roofCap(g, p, y + 1.81, rot, -0.4, 3.7);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true); roofCap(g, p, y + 1.81, rot, -0.4, 3.7);
       box(g, p.x, y + 0.82, p.z, 4.52, 0.2, 1.94, rot, RED, null, true); lightBar(g, p.x + Math.cos(rot) * 0.6, y + 1.86, p.z + Math.sin(rot) * 0.6, rot, RED); st.amb++;
     };
     const police = (p, rot) => {   // a light pick-up: white, a blue band, a light bar on the cab
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5); roofCap(g, p, y + 1.56, rot, 0.24, 1.08);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5, undefined, true); roofCap(g, p, y + 1.56, rot, 0.24, 1.08);
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, BLUE, null, true); lightBar(g, p.x + Math.cos(rot) * 0.4, y + 1.62, p.z + Math.sin(rot) * 0.4, rot, BLUE); st.police++;
     };
     const fireEngine = (p, rot) => {   // a red fire engine: a cab, the body with its lockers, a white band, a light bar, the wheels

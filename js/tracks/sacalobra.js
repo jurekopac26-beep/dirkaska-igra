@@ -50,7 +50,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road to a famous cove: cars (many hired), the tourists' coaches down to the sea and back, motorbikes, hardly a truck, and the cyclists who
     // come to the island for this climb in groups all the way (def.descent: the ones going down as fast as the cars)
-    traffic: { mix: [0.54, 0.1, 0.1, 0.24, 0.02], bike: 450 },
+    traffic: { mix: [0.78, 0.1, 0.1, 0, 0.02], bike: 450 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICÍA', band: '#1b3f8f', text: '#f4f6f0' }, escTo: 'Mimo serpentin',   // (and the results of an escape: 'Mimo serpentin v ...')
     // the engine's echo off the limestone walls (js/sfx.js: [from, to (m after the start line), level]): where an OpenStreetMap cliff (natural=cliff, the
@@ -84,7 +84,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, down to Sa Calobra!", "And they're off! Over the bridge and down the hairpins!", "The race is on! The pack charges down into the knot!"],
       introDescTT: ["Welcome to {track}! Twelve hairpins and three hundred and forty metres down, just you and the clock.", "Here we are at the knot under the Coll dels Reis. {cps} checkpoints between you and the finish above the sea.", "Welcome to {track}! No rivals this time, only the clock and the mountain."],
       goDescTT: ["Green light! Over the bridge we go!", "Go! And it's all downhill from here!", "And you're away! Down to the sea!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: cars, coaches, motorbikes and cyclists both ways. Just you and {rival}, first down to the finish wins!", "Here we are at the knot under the Coll dels Reis. A duel with {rival} through the summer traffic. Mind the coaches and the cyclists in the hairpins!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: cars, coaches and cyclists both ways. Just you and {rival}, first down to the finish wins!", "Here we are at the knot under the Coll dels Reis. A duel with {rival} through the summer traffic. Mind the coaches and the cyclists in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get down the hairpins without getting caught!", "Here we are at the knot, and the lights are already flashing. Five kilometres down the mountain. Do not stop!"],
       escaped: ["You made it down the hairpins! The police will have to wait for another day!", "Escaped! Down the road to Sa Calobra and away!"],
       descRecord: ["Down above the sea! A new personal best, {time}!", "Record run! {time} down all twelve hairpins!", "What a descent! New personal best, {time}!"],

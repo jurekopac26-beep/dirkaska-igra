@@ -74,7 +74,7 @@
     const marshal = (p) => { if (!p || !CR || near(p.x, p.z) < 0.5 || excluded(p.x, p.z)) return; if (crowdPut(CR, p.x, gy(p.x, p.z), p.z, -p.ox, -p.oz, { col: HIO, staff: true, pose: 0 }, 1)) { claim(p, 0.4); st.marshals++; } };
     // the organiser's light car with an amber beacon, parked off the road
     const car = (p) => { if (!p) return; const g = scen.get(p.x, p.z), y = Math.min(p.y, gy(p.x + 1.2, p.z), gy(p.x - 1.2, p.z), gy(p.x, p.z + 1.2), gy(p.x, p.z - 1.2)) + 0.02;
-      parkedCar(g, p.x, y, p.z, p.rot, [0.9, 0.9, 0.88], 0); cyl(g, p.x, y + 1.48, p.z, 0.09, 0.12, 6, AMBER, lite(AMBER, 1.1), 0.09); st.cars++; };
+      parkedCar(g, p.x, y, p.z, p.rot, [0.9, 0.9, 0.88], 0, undefined, true); cyl(g, p.x, y + 1.48, p.z, 0.09, 0.12, 6, AMBER, lite(AMBER, 1.1), 0.09); st.cars++; };
 
     /* ---- the start: closed behind it (no-entry, fences, the car), the yellow, red and beige discs, two marshals ---- */
     {

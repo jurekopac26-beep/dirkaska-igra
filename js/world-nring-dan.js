@@ -51,7 +51,7 @@
       { const [x, z] = at(0.95); box(g, x, y + 1.15, z, 0.18, 0.9, 2.3, rot, ORANGE, null, true); }   // (the headboard behind the cab)
     };
     const rescue = (p, rot) => {   // a rescue van: white, a red band, a blue light bar
-      const g = g0(p.x, p.z), y = lowY(p, 2.5) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const g = g0(p.x, p.z), y = lowY(p, 2.5) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.8, p.z, 4.62, 0.22, 1.94, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.24, 0.12, 1.2, rot, BLUE, lite(BLUE, 1.2), true);
     };
     const fire = (p, rot) => {   // a fire engine: red, white roof, a blue light bar
@@ -106,7 +106,7 @@
       const b = pt(sm, side, 3.2); barrier(b.x, b.z, b.rot, Math.min(L, 6)); n++;
       for (const d of [-L / 2 - 0.2, L / 2 + 0.2]) { const c = pt(sm + d, side, 1.4); if (near(c.x, c.z).dd >= 0.5) trafficCone(c.x, c.z); }
       const c = pt(sm, side, 8.5); if (near(c.x, c.z).dd >= 4 && rough(c.x, c.z, 2) < 1) { const g = g0(c.x, c.z), y = lowY(c, 2) + 0.02, rot = Math.atan2(c.oz, c.ox);
-        parkedCar(g, c.x, y, c.z, rot, WHITE, 3); box(g, c.x, y + 1.38, c.z, 0.2, 0.1, 1.0, rot, AMBER, lite(AMBER, 1.1), true); n++; }
+        parkedCar(g, c.x, y, c.z, rot, WHITE, 3, undefined, true); box(g, c.x, y + 1.38, c.z, 0.2, 0.1, 1.0, rot, AMBER, lite(AMBER, 1.1), true); n++; }
       man(b.x + b.tx * (Math.min(L, 6) / 2 + 0.8), b.z + b.tz * (Math.min(L, 6) / 2 + 0.8), -b.ox, -b.oz, ORANGE, 0); void i;
     }
 

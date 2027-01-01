@@ -195,6 +195,7 @@ const World = (function () {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, this.A ? 4 : 3));
       if (this.U) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.U, 2));
+      if (this.beg) g.userData.beg = this.beg;
       g.computeBoundingSphere();
       return g;
     }
@@ -217,6 +218,7 @@ const World = (function () {
     m.customProgramCacheKey = () => 'treeSway';
     return m;
   }
+  function begMark(g, n0, x, y, z, w) { (g.beg || (g.beg = [])).push([n0, g.P.length / 3 - n0, x, y, z, w]); }   // (after a standing person is added to g, its vertices from n0: it runs out of a car's way, js/world-beg.js)
   function treeMark(g, n0, y0, h) { (g.sw || (g.sw = [])).push(n0, g.P.length / 3, y0, h); }   // (after a tree is added to g: its vertices from n0 sway by their height)
   function treesTo(ch, group, mat) {
     for (const g of ch.map.values()) {
@@ -284,6 +286,7 @@ const World = (function () {
   // lite: the car parks' instanced car (hundreds in view, one shape, a colour each): the same body and glasshouse, the wheels' outer faces, no
   // rims, bumpers, lights or shadow (~170 vertices, not ~330); what is not paint has its colour given negative (-c - 0.002), which the car
   // parks' material (carParkMat) keeps, not tinted by the instance's colour
+  let PARKED = null;   // (P12, opts.parked: the parked cars' places written down instead of built, out.parked; the renderer draws the race's cars there and the race moves them: js/trki/parkirani.js)
   let PC_STARO = false;   // (a frozen track's world: its cars as they were, with their black roofs and dark paints; set by build)
   // a paint darker than about a third grey, lighter in its own hue (black: graphite): brighter first, then the rest of the way towards white
   function pcPaint(c) {
@@ -291,10 +294,14 @@ const World = (function () {
     const f = Math.max(1, Math.min(0.35 / Math.max(l0, 0.01), 0.7 / Math.max(c[0], c[1], c[2], 0.01))), b = c.map((v) => v * f), t = Math.max(0, (0.35 - lum(b)) / (1 - lum(b)));
     return b.map((v) => v + (1 - v) * t);
   }
-  function parkedCar(g, x, y, z, rot, col, kind, lite) {
+  // (P12) a parked car of a track's own shape (its builder's, not parkedCar): where the race's own cars stand instead, its place is taken down
+  // and the builder draws nothing
+  function parkedOwn(x, y, z, rot, col, kind) { if (!PARKED) return false; const c = pcPaint(col); PARKED.push({ x, y, z, rot, col: [c[0], c[1], c[2]], kind }); return true; }
+  function parkedCar(g, x, y, z, rot, col, kind, lite, stay) {
     if (!lite && !PC_STARO) col = pcPaint(col);
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
     const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6, hv = crH(x, z, 78), own = (cc) => lite ? [-cc[0] - 0.002, -cc[1] - 0.002, -cc[2] - 0.002] : cc;
+    if (PARKED && !stay) { if (g && g.dropped) return true; const cc = lite ? pcPaint(col) : col; PARKED.push({ x, y, z, rot, col: [cc[0], cc[1], cc[2]], kind: k, far: lite ? 1 : 0 }); return true; }   // (P12: one of the race's own cars stands here instead, js/trki/parkirani.js; stay: a car with gear built onto it, as it was; far: a distant one, drawn as ours and never hit)
     const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hx = L / 2, hw = W / 2, yb = k >= 3 ? 0.36 : 0.3, yt = k >= 3 ? 0.98 : 0.8;
     const top = [Math.min(1, col[0] * 1.1 + 0.03), Math.min(1, col[1] * 1.1 + 0.03), Math.min(1, col[2] * 1.1 + 0.035)], side = [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9];   // (the paint: lighter on top)
     let gb, gt, h = 0.52;   // the glasshouse's feet and roof along x (rear, front)
@@ -1586,7 +1593,7 @@ const World = (function () {
   const KEEP = {};   // the grids each world keeps between its own builds: key (NR or API.<key>) -> its themes (World.keep(key, theme) in the world files; build() frees the others')
   function extAPI() {
     return { T, THEME, GB, RB, Chunks, IChunks, box, cyl, cone, ico, puff, gable, roofKit, hex, vary, rng, clamp, lerp, sstep, TAU, atS, atSf, wrapS, crAt, inPoly, polyDist,
-      valueNoise2, waterMat, shoreBand, waterline, mergeBands, addShore, crowdCtx, crowdRun, crowdPut, crowdFinish, crowdUV, swayMat, treeMark, treesTo, nrLump, pitOpen, pitKerbs, pitJunction };
+      valueNoise2, waterMat, shoreBand, waterline, mergeBands, addShore, crowdCtx, crowdRun, crowdPut, crowdFinish, crowdUV, swayMat, begMark, treeMark, treesTo, nrLump, pitOpen, pitKerbs, pitJunction };
   }
 
   /* ---------------- BUILD ---------------- */
@@ -1596,9 +1603,11 @@ const World = (function () {
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
+    PARKED = opts && opts.parked && !PC_STARO ? [] : null;
+    const other = !(T && T.def && track.def && T.def.id === track.def.id);   // (another track than the last build's: a file lets go there of the pictures it painted for its own track and keeps for that track's next race)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
-    for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
+    for (const f of SYNC) f(other);   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
     NRM.P = NRM.T = null; NRM.x = NaN;   // (nor nrNear's last answer: its grid holds the whole last world, about 150 MB)
     MC_V = null;   // (nor Monaco's verge, 130 MB: the worlds in files of their own return below, before the rest is cleared)
@@ -4629,7 +4638,7 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6)); p11Flush(o); try { p11Svet(o); } catch (e) { console.warn('p11Svet', e); }   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+  function* finish(o, tex) { if (PARKED) { o.parked = PARKED; PARKED = null; } if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6)); p11Flush(o); try { p11Svet(o); } catch (e) { console.warn('p11Svet', e); }   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
      o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
@@ -5002,7 +5011,7 @@ const World = (function () {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
-        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
+        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext); if (this.beg) im.userData.beg = true;
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
@@ -5109,6 +5118,7 @@ const World = (function () {
     'float crDc = length(crW.xz - uCar.xz), crHy = uHype * (1.0 - smoothstep(50.0, 170.0, crDc));',   // (uHype: an overtake, the finish)
     'float crEx = max(1.0 - smoothstep(14.0, 52.0, crDc), crHy) * step(0.28, fract(crPh * 2.713 + crV * 0.0171));',
     '#ifdef CR_CALM', 'crHy = 0.0; crEx = 0.0;', '#endif',   // (calm: no jumping near the car, no flags going up)
+    'float crRun = crPose > 7.5 ? (crPose > 8.5 ? 0.45 : 1.0) : 0.0, crSt = 0.0; if (crRun > 0.0) { crHy = 0.0; crEx = 0.0; crSt = sin(uTime * (crRun > 0.9 ? 15.0 : 7.5) + crPh); }',   // (out of a car's way, js/world-beg.js: 8 running, 9 walking back)
     'float crFlag = (abs(crPose - 5.0) < 0.5 || crHy * 0.45 > fract(crPh * 5.13 + crV * 0.0093)) ? 1.0 : 0.0;',   // (a flag: the flag pose, and then many more)
     'float crT = uTime * (0.85 + 0.3 * fract(crPh * 3.7)) + crPh;',
     'float rL = 0.07, rR = 0.07, fL = 0.05, fR = 0.05;',   // r: raised sideways (0 down, pi up), f: raised forwards
@@ -5118,6 +5128,7 @@ const World = (function () {
     'else if (crPose < 3.5) { rL = -0.32; rR = -0.32; fL = 1.35; fR = 1.35; }',
     'else if (crPose < 4.5) { rL = -0.2 + 0.18 * sin(crT * 10.0); rR = rL; fL = 0.95; fR = 0.95; }',
     'else if (crPose < 5.5) { rR = 2.8 + 0.14 * sin(crT * 2.4); fR = -0.12; rL = 0.1; }',
+    'else if (crRun > 0.0) { rL = 0.12; rR = 0.12; fL = crRun * (0.25 + 1.0 * crSt); fR = crRun * (0.25 - 1.0 * crSt); }',
     'else { rL = 0.15; rR = 0.15; fL = 0.6; fR = 0.6; }',
     'if (crPose < 4.5 || crSit > 0.5) { float up = 2.55 + 0.35 * sin(uTime * 9.0 + crPh); rL = mix(rL, up, crEx); rR = mix(rR, up + 0.1, crEx); fL = mix(fL, -0.25, crEx); fR = mix(fR, -0.25, crEx); }',
     'if (crFlag > 0.5 && abs(crPose - 5.0) > 0.5) { rR = 2.7 + 0.35 * sin(crT * 6.5); fR = -0.12; }',   // (waving the flag)
@@ -5125,6 +5136,7 @@ const World = (function () {
     'if (crBone > 0.5 && crBone < 1.5) { crM = crRx(-fL) * crRz(-rL); crPv = vec3(-0.27, 1.37, 0.0); }',
     'else if ((crBone > 1.5 && crBone < 2.5) || crBone > 3.5) { crM = crRx(-fR) * crRz(rR); crPv = vec3(0.27, 1.37, 0.0); }',
     'else if (crBone > 2.5 && crSit > 0.5) { crM = crRx(-1.5); crPv = vec3(0.0, 0.84, 0.0); }',
+    'else if (crBone > 2.5 && crRun > 0.0) { float a = (position.x < 0.0 ? -0.8 : 0.8) * crRun * crSt; if (position.y < 0.5) a -= 0.35 * crRun * max(0.0, -a) * 2.0; crM = crRx(-a); crPv = vec3(0.0, 0.84, 0.0); }',
     'if (crBone > 3.5 && crMir > 0.5) objectNormal.z = -objectNormal.z;',
     'if (crBone < 4.5) objectNormal = crM * objectNormal;'].join('\n');
   const CR_VS_POS = [   // replaces <begin_vertex>
@@ -5149,7 +5161,7 @@ const World = (function () {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (calm ? '#define CR_CALM\n' : '') + CR_VS_HEAD).replace('#include <color_vertex>', CR_VS_COLOR)
         .replace('#include <beginnormal_vertex>', CR_VS_NORMAL).replace('#include <begin_vertex>', CR_VS_POS);
     };
-    m.customProgramCacheKey = () => calm ? 'crowd2calm' : 'crowd2';
+    m.customProgramCacheKey = () => calm ? 'crowd3calm' : 'crowd3';
     return m;
   }
   // who a figure is (fewFans): CRD inside crowdRun / crowdAt (a crowd's rows: spectators); CRP inside crowdPut, CRS its figure staff (a marshal, a
@@ -5332,7 +5344,7 @@ const World = (function () {
   }
   function crowdFinish(C, root, out) {   // building footprints placed after the crowds hide nobody; the layer and the strips go into the world
     const n = crowdLayer(C, root);
-    out.dyn.crowd = C.U; out.crowdN = n; out.crowdLog = C.log;
+    out.dyn.crowd = C.U; (out.dyn.begC || (out.dyn.begC = [])).push(C); out.crowdN = n; out.crowdLog = C.log;
     const cells = out.crowdCells = new Map();   // the fans per 24 m square (Sfx: how many stand near the car, the cheering on a rally stage)
     for (const L of C.sp.values()) for (let q = 0; q < L.length; q += 2) { const k = Math.floor(L[q] / 24) + ',' + Math.floor(L[q + 1] / 24); cells.set(k, (cells.get(k) || 0) + 1); }
     return n;
@@ -5484,8 +5496,8 @@ const World = (function () {
   SYNC.push(p11Reset);   // (P11: the list of wrapped things starts empty at each build)
   const API = {
     isGen, extThen, drain,
-    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
-    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
+    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, begMark, box, brookMat, clamp,
+    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, parkedOwn, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, predmet, predmetiTla, trdno, kulisa, kos, p11, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
@@ -5516,6 +5528,7 @@ const World = (function () {
       for (const e of f.list) { e.mat.opacity = f.op; e.mesh.visible = f.op > 0.02; e.mat.depthWrite = f.op > 0.98; }
     }
     if (d.crowd) { d.crowd.uTime.value = tw % 1000; if (car) d.crowd.uCar.value.set(car.x, car.roadY || 0, car.z); }   // spectators: arm waving, cheering near the followed car
+    if (typeof Beg !== 'undefined') Beg.step(out, tw, car, rp, race);   // everyone in a car's way runs out of it (js/world-beg.js)
     if (d.people) d.people(tw, car, cam, rp);   // the scenes with people (js/world-ljudje.js): what they do, their run to the fence as the followed car comes
     if (d.air) API.rbAirStep(d.air, t, car);   // Styria circuit: the TV helicopter's pass, the jets and their smoke
     if (d.podium) d.podium.step(t);   // Styria circuit: the podium after the race

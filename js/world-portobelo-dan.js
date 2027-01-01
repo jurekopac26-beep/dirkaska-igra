@@ -79,10 +79,10 @@
     // the white roof of a service vehicle, over parkedCar()'s own (which is black on some places: its hash); u0..u1 along the car, h its height
     const roof = (g, p, y, rot, u0, u1, h, w) => { const u = (u0 + u1) / 2; box(g, p.x + Math.cos(rot) * u, y + h - 0.03, p.z + Math.sin(rot) * u, u1 - u0, 0.045, w, rot, [0.95, 0.95, 0.94], null, true); };
     const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z);   // the police pick-up: white, a blue band along its flanks, a light bar
-      parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.92], 5); box(g, p.x, y + 0.74, p.z, 4.95, 0.18, 1.94, rot, BLUE, null, true); roof(g, p, y, rot, -0.32, 0.8, 1.58, 1.5);
+      parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.92], 5, undefined, true); box(g, p.x, y + 0.74, p.z, 4.95, 0.18, 1.94, rot, BLUE, null, true); roof(g, p, y, rot, -0.32, 0.8, 1.58, 1.5);
       box(g, p.x + Math.cos(rot) * 0.3, y + 1.62, p.z + Math.sin(rot) * 0.3, 0.24, 0.12, 1.2, rot, [0.86, 0.2, 0.18], BLUE, true); st.vehicles++; };
     const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z);   // the ambulance: a white van, a red band, a light bar
-      parkedCar(g, p.x, y, p.z, rot, [0.95, 0.95, 0.94], 4); box(g, p.x, y + 0.78, p.z, 4.62, 0.2, 1.94, rot, RED, null, true); roof(g, p, y, rot, -2.26, 1.46, 1.83, 1.5);
+      parkedCar(g, p.x, y, p.z, rot, [0.95, 0.95, 0.94], 4, undefined, true); box(g, p.x, y + 0.78, p.z, 4.62, 0.2, 1.94, rot, RED, null, true); roof(g, p, y, rot, -2.26, 1.46, 1.83, 1.5);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.92, 0.92, 0.94], RED, true); st.vehicles++; };
     const cart = P11('miza_kul', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.8) - 0.02, c = pick(CART);   // a shaved-ice cart: a painted box on two wheels, an umbrella over it   // P11
       box(g, p.x, y + 0.35, p.z, 1.3, 0.62, 0.72, p.rot, c, WHITE, true); box(g, p.x, y + 0.97, p.z, 1.32, 0.06, 0.74, p.rot, STEEL, null, true);

@@ -577,7 +577,7 @@ Pet skript v `tools/trki/` poganja kodo igre (`Race.step`, `Car.step`, `carColli
 node tools/trki/avto-avto.js       [--cv N] [--json] [--only <ime>] [--trace <scenarij> [--phys nova] [--mode hold] [--role RR] [--car kaze] [--ph 0.5] [--tspan 2]]
 node tools/trki/mase-razlicice.js  [--cv N] [--json] [--only vozila|mase|gorivo|prikolice|razlicice|vloge|ohranitev|proga] [--trace <scenarij> [--phys nova] [--tspan 0.3]]
 node tools/trki/zid.js             [--cv N] [--json] [--del matrika|prikolica|posebne|proga]
-node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|ljudje|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
+node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
 node tools/trki/boksi-pristanek.js [--cv N] [--json] [--del boksi|pristanek|padec|prevracanje|skoda|zanka|splet]
 ```
 
@@ -2187,6 +2187,8 @@ Ugotovitve:
 Odprto iz meritev (odločitev uporabnika, vprašanje `trki-ozke-proge-20-11`): skupna škoda nad 2× na ozkih progah (Cusco 2,6×, Tianmen štart 2,3×, Hiva 2,1×); T v premikajoči se avto zavrti avto, ki zadene, za 264° pri 120 in 200 km/h (cv 1: 7°).
 
 ## Krog 20. 11. 2026, tretji del: pešci po masah in `barKind` na pravih progah
+
+> Od 1. 1. 2027 ne velja več: pešci se avtu vedno umaknejo, povoziti jih ni mogoče (`Traffic._dodge`, `tests/promet-pesci.test.js`; `_hitPedR` je odstranjen).
 
 **Pešci v Realistični (`Traffic._hitPedR`).** Prej je avto ob povoženem izgubil 6 % hitrosti + 0,4 m/s ne glede na svojo težo, to je 3- do 4-krat več gibalne količine, kot jo je človek (75 kg) prejel (`tools/trki/predmeti.js --del ljudje`, stolpec pA/pP: 4,18 / 3,47 / 3,20 pri 60 / 120 / 200 km/h). V cv 6 avto zdaj odda natanko toliko, kolikor človek prejme (pA/pP 1,00; avto 1200 kg izgubi ~2,3 % hitrosti: 1,3 / 2,6 / 4,4 km/h), sunek prime tam, kjer je človek stal (`kTake`: zadet ob strani avto malo zasuka, v sredini nič; naključni zasuk starega pravila v cv 6 odpade, žreb ostane, da promet ostane v koraku). Pravilo igre ostane: človek pod avtom pri ~0,35 hitrosti, nikoli v zrak, isti dogodek, ista kazen. Prosta razbitina prometa, ki povozi človeka, v cv 6 prav tako odda, kar ta prejme. cv 1–5 in prijateljev avto v spletni dirki: do števke po starem. Testi: `tests/trki.test.js` (3 nova preverjanja, skupaj 69).
 
