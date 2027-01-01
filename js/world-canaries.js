@@ -319,7 +319,7 @@
   // slope and below the road its tall trees stay)
   const byRoad = (x, z, h, w) => { const n = vrNear(x, z); if (n.i < 0 || n.dd > 26) return [h, w];
     const f = Math.min(1, Math.max(Math.min(6, h), T.hy[n.i] + 8 + 0.5 * n.dd - caGround(x, z)) / h); return [h * f, Math.min(w * (0.4 + 0.6 * f), Math.max(4.5, 2 * n.dd))]; };
-  const GREENF = [[1, 1, 1], [0.76, 0.86, 0.96], [1.06, 1.01, 0.9], [1.12, 1.14, 1.06]];
+  const GREENF = [[1, 1, 1], [0.79, 0.9, 0.87], [1.01, 0.97, 0.9], [1.05, 1.07, 1]];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (onLane(x, z, sp === 0 ? 2 : 0.8) || inPoly(PIER, x, z) || GREENS.some(g => inPoly(g.R, x, z))) return null;   // (nothing grows on a lane, the pier or the mown green)
     const alt = caGround(x, z) + PP.D.base, nh = nearHouse(x, z), lowC = 16 + 10 * PP.n2(x * 0.02 + 31, z * 0.02 - 17);
@@ -344,7 +344,7 @@
       return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [(0.9 + sh * 0.12 + r3 * 0.06) * F[0], (0.93 + r4 * 0.13) * F[1], (0.86 + (1 - sh) * 0.16) * F[2]]];
     }
     if (sp === 1 && alt < 12 && r4 < 0.2) return palm(4 + r2 * 8);   // (a young palm on the shore; by the houses the tall trees' plots only: each own kind in a chunk a draw call and its shadow's)
-    return [own + 5, hgt * 1.25, wid * 1.1, [col[0] * (0.85 + r3 * 0.4), col[1] * (0.9 + r4 * 0.25), col[2]]];   // (the shared round shrubs' places: the forest's own undergrowth)
+    const gt = col[1] * (0.9 + r4 * 0.25); return [own + 5, hgt * 1.25, wid * 1.1, [Math.min(col[0] * (0.85 + r3 * 0.4), 1.06 * gt), gt, Math.min(col[2], gt)]];   // (the shared round shrubs' places: the forest's own undergrowth)
   };
 
   /* ---- the houses and the boats, after the rest of the pass is built ---- */
@@ -423,7 +423,7 @@
         leaf1(g, [bx + ux * r0, y1, bz + uz * r0], [bx + ux * (r0 + 0.16) + px, y1 + 0.1, bz + uz * (r0 + 0.16) + pz], [bx + ux * (r0 + 0.34), y1 + 0.04, bz + uz * (r0 + 0.34)], [bx + ux * (r0 + 0.16) - px, y1 + 0.1, bz + uz * (r0 + 0.16) - pz], CROTR[k % 2]); } }
     st.croton++;
   }
-  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.49, 0.49, 0.27], SWORD = [0.2, 0.32, 0.13], BUSH = [0.16, 0.25, 0.1], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.54, 0.48, 0.3], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
+  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.41, 0.47, 0.23], SWORD = [0.2, 0.32, 0.13], BUSH = [0.16, 0.25, 0.1], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.46, 0.44, 0.25], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
   // the band's low plants: their leaves one-sided (the face up; the chase camera looks down on them), half the vertices of leaf()
   function leaf1(g, A, B, C, D, col, e) { const n0 = g.P.length / 3; g.quadO(A, B, C, D, col, [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 1, (A[2] + C[2]) / 2]); if (e) quadRim(g, n0, B, C, D, e); }
   function crown1(g, x, y, z, n, L, lift, drop, wd, c1, c2, a0, e = 0.95) {
@@ -447,7 +447,11 @@
       g.triO([bx - px, y, bz - pz], [bx + px, y, bz + pz], [x + ux * r, y + hh_, z + uz * r], far ? (k % 2 ? LOW : LOW2) : k % 4 === 3 ? STRAW : k % 2 ? TUFT : TUFT2, [x + ux * r * 0.5, y - 2, z + uz * r * 0.5]); }
     st.tufts++;
   }
-  function fernClump(g, x, y, z, q) { crown1(g, x, y + 0.05, z, 6, 1.1 + 0.4 * (q % 1), 0.5, 0.3, 0.24, SWORD, FERN2, q * 9); st.ferns++; }   // (a clump of sword fern on the bank)
+  function fernClump(g, x, y, z, q) {
+    for (let k = 0; k < 8; k++) { const r = (k * 5 + 3) % 8 / 7, a = q * 9 + (k + 0.7 * (r - 0.5)) * 0.785, L = (0.75 + 0.3 * (q % 1)) * (0.75 + 0.75 * r), ux = Math.cos(a), uz = Math.sin(a), px = -uz * 0.15, pz = ux * 0.15, mx = x + ux * L * 0.55, mz = z + uz * L * 0.55, up = 0.35 + 0.3 * (1 - r);
+      leaf1(g, [x, y, z], [mx + px, y + up, mz + pz], [x + ux * L, y + up * 0.45, z + uz * L], [mx - px, y + up, mz - pz], k % 3 ? SWORD : FERN2, 0.85); }
+    st.ferns++;
+  }   // (a clump of sword fern on the bank)
   function bushMound(g, x, y, z, sz, q) {   // the bush at the forest's edge (its shrubs and vines): a low mound of broad dark leaves
     const c2 = vary(BUSH2, rng(q * 1e4 | 0), 0.06);
     crown1(g, x, y + 0.1, z, 6, 1.3 * sz, 0.75 * sz, 0.15 * sz, 0.55 * sz, BUSH, c2, q * 9);
@@ -493,6 +497,7 @@
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   // where the growth begins, metres from the asphalt: it comes and goes between ~1.2 and ~4 m (a slow wander and a quick one)
   const front = (s, side) => 1.2 + 1.9 * vn(s / 17, side * 9.5, 21) + 0.9 * vn(s / 4.3, side * 9.5, 22);
+  const frontW = (s, side, w) => Math.max(0.8, Math.min(w - 0.4 - 0.9 * vn(s / 2.3, side * 9.5, 48), front(s, side)));   // (P18: on a verge w wide; on a narrow one too the line wanders)
   let bandM = null, tuftM = null, FARS = [];   // (FARS: the verge's meshes with the distance past which each is not drawn)
   const farOff = (m, d) => { if (m) { m.geometry.computeBoundingSphere(); FARS.push([m, m.geometry.boundingSphere, d]); } };
   // (P18, round 1) the growth past the fringe: how high it stands o metres off the asphalt at s (fr: where it begins, front()), 0 at the fringe, at most 0.8 m
@@ -504,9 +509,9 @@
     const X = [0, 0.1, 0.34, 0.66, 1], smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     for (const side of [-1, 1]) { const B = side > 0 ? T.br : T.bl, rows = [];
       for (let s = s0 + 25; s < sF - 25; s += 1) {
-        const i = Math.floor(s / T.ds), t = s / T.ds - i, j = Math.min(i + 1, T.px.length - 1), L = (A) => A[i] + (A[j] - A[i]) * t, ed = T.wa ? L(T.wa) : T.w, w = L(B) - ed, fr = Math.min(w - 0.4, front(s, side));
+        const i = Math.floor(s / T.ds), t = s / T.ds - i, j = Math.min(i + 1, T.px.length - 1), L = (A) => A[i] + (A[j] - A[i]) * t, ed = T.wa ? L(T.wa) : T.w, w = L(B) - ed, fr = frontW(s, side, w);
         if (w < 1.7 || village(s)) { rows.push(null); continue; }
-        const f0 = Math.min(w - 0.3, fr - 0.35 + 1.1 * vn(s / 1.4, side * 9.5, 46)), O = X.map(k => f0 + (w - f0) * k); O.push(w + 1.5, w + 3 + 1.6 * vn(s / 1.7, side * 9.5, 47));
+        const f0 = Math.min(w - 0.3, fr - 0.5 + 1.5 * vn(s / 1.4, side * 9.5, 46)), O = X.map(k => f0 + (w - f0) * k); O.push(w + 1.5, w + 3 + 1.6 * vn(s / 1.7, side * 9.5, 47));
         const px = L(T.px), pz = L(T.pz), nx = L(T.nx) * side, nz = L(T.nz) * side, hy = L(T.hy), row = []; let y0 = 0;
         for (let k = 0; k < 7; k++) { const o = O[k], d = ed + o, x = px + nx * d, z = pz + nz * d; if (bare(x, z)) break;
           const h = coverH(s, side, o, fr), e = 0.35, hs = (coverH(s + e, side, o, fr) - coverH(s - e, side, o, fr)) / (2 * e), ho = (coverH(s, side, o + e, fr) - coverH(s, side, o - e, fr)) / (2 * e);
@@ -571,6 +576,7 @@
     const G = (x, z) => caGround(x, z), base = PP.D.base;
     const chunk = (x, z) => { const g = scen.map.get(Math.floor(x / scen.size) + ',' + Math.floor(z / scen.size)); return g && (!g.empty || g.skala) ? g : null; };   // (skala: a chunk a left-out rock would have filled, L.noRockLC)
     const inHouse = (x, z, r) => own.some(b => Math.abs(b.x - x) < b.L / 2 + b.W / 2 + r && Math.abs(b.z - z) < b.L / 2 + b.W / 2 + r && Math.hypot(b.x - x, b.z - z) < Math.max(b.L, b.W) / 2 + r);
+    const yardAt = (x, z) => nearHouse(x, z) && inHouse(x, z, 9);   // (P18: a yard is the 9 m about a house; nearHouse alone is the cells of 24 m around it, so up to 48 m of bare lawn)
     const slope = (x, z) => Math.hypot(G(x + 1, z) - G(x - 1, z), G(x, z + 1) - G(x, z - 1)) / 2;
     const village = (s) => s < 330 || (s > 2560 && s < 2860);
     const onRoad = (x, z) => { const n = vrNear(x, z); return n.i >= 0 && n.d < (T.wa ? T.wa[n.i] : T.w) + 1.2; };   // (inside a tight bend the place past one leg's barrier lies on the other leg: nothing grows on the asphalt)
@@ -588,7 +594,7 @@
       if (excluded(x, z) || onRoad(x, z) || atPar(x, z)) continue;
       const g = chunk(x, z); if (!g) continue;
       const y = G(x, z); if (y + base < 2.5 || slope(x, z) > 1.6 || inHouse(x, z, 1.2)) continue;
-      if (village(s) || nearHouse(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
+      if (village(s) || yardAt(x, z)) { if (q2 < 0.34) shrub(g, x, y, z, q); else if (q2 < 0.42 && o > 3) wildBanana(g, x, y, z, 2.2 + q, q); continue; }
       const hi = y + base > 70;
       if (q2 < (hi ? 0.3 : 0.18)) treeFern(g, x, y, z, 2 + 3 * q, q);
       else if (q2 < (hi ? 0.46 : 0.4)) heliconia(g, x, y, z, q);
@@ -609,13 +615,13 @@
     const FG = new Map(), low = (s) => { const p = Math.floor(s / 65); let g = FG.get(p); if (!g) FG.set(p, g = new API.GB()); return g; }; let fg = null;
     if (!tuftM) { tuftM = new THREE.MeshLambertMaterial({ vertexColors: true }); closeUp(tuftM, { scale: 1.1, rag: 0, gain: 1.4, rim: 1, cover: 1 }); tuftM.userData.noVz = true; }
     const off = (x, z) => excluded(x, z) && !gate(x, z);   // (round 8: under the checkpoints' gantries, which keep a circle of up to 20 m clear, the low growth stays: no mown lawn there)
-    if (verge && addM) cover(low, verge, (x, z) => off(x, z) || skip(x, z) || onRoad(x, z) || atPar(x, z) || inHouse(x, z, 4) || nearHouse(x, z), G, s0, sF, village);
+    if (verge && addM) cover(low, verge, (x, z) => off(x, z) || skip(x, z) || onRoad(x, z) || atPar(x, z) || yardAt(x, z), G, s0, sF, village);
     if (verge && addM) for (let s = s0 + 25; s < sF - 25; s += 0.7) for (const side of [-1, 1]) {
       fg = low(s);
       const i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, w = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (w < 1.7) continue;
       if (!village(s)) for (let k = 0; k < 2; k++) {   // (the dead leaves: thickest by the barrier)
         const f = hh(Math.round(s * 20) + k * 7919, side + 91), e = hh(Math.round(s * 20) + k * 7919, side + 93), d = ed + w - 0.05 - f * f * Math.min(w - 0.9, 6), x = T.px[i] + T.nx[i] * side * d + T.tx[i] * e, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * e;
-        if (nearHouse(x, z) || off(x, z) || skip(x, z)) continue;
+        if (yardAt(x, z) || off(x, z) || skip(x, z)) continue;
         const y = T.hy[i] + verge(i, side, d) + 0.05; if (e > 0.985) { dryFrond(fg, x, y, z, 1.5 + f, f * 40); continue; }
         const an = e * 57, L = 0.13 + 0.14 * f, W = L * 0.55, c = Math.cos(an), n = Math.sin(an);
         leaf1(fg, [x - c * L, y, z - n * L], [x - n * W, y + 0.05, z + c * W], [x + c * L, y + 0.02, z + n * L], [x + n * W, y + 0.05, z - c * W], DEAD[Math.floor(e * 997) % DEAD.length]); st.leaves++; }
@@ -625,12 +631,12 @@
         if (e > 0.12 + 0.75 * hh(Math.floor(s / 3.5) * 31 + Math.floor(f * wide / 1.6), side + 99)) continue;
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * (e - 0.5), z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * (e - 0.5);
         if (off(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue;
-        const h = village(s) ? 0 : coverH(s, side, d - ed, Math.min(w - 0.4, front(s, side))), y = T.hy[i] + verge(i, side, d) + h * 0.65; tuft(fg, x, y - 0.02, z, village(s) ? 0.14 + 0.14 * f : (k ? 0.24 + 0.3 * f : 0.34 + 0.3 * f) + h * 0.5, e * 90, k > 0 || village(s)); st.weeds = (st.weeds || 0) + (k ? 0 : 1); }
-      const a = hh(Math.round(s * 20), side + 81), b = hh(Math.round(s * 20), side + 83), inV = village(s), lw = a < 0.14, fr = Math.min(w - 0.4, front(s, side));
+        const lo = village(s) || yardAt(x, z), h = lo ? 0 : coverH(s, side, d - ed, frontW(s, side, w)), y = T.hy[i] + verge(i, side, d) + h * 0.65; tuft(fg, x, y - 0.02, z, lo ? 0.14 + 0.14 * f : (k ? 0.24 + 0.3 * f : 0.34 + 0.3 * f) + h * 0.5, e * 90, k > 0 || lo); st.weeds = (st.weeds || 0) + (k ? 0 : 1); }
+      const a = hh(Math.round(s * 20), side + 81), b = hh(Math.round(s * 20), side + 83), inV = village(s), lw = a < 0.14, fr = frontW(s, side, w);
       if (inV && !lw && a > 0.4) continue;
       const o = lw ? 0.55 + 0.5 * b : fr + 0.15 + b * b * b * Math.max(0, Math.min(4.5, w - 0.5 - fr)), d = ed + o, x = T.px[i] + T.nx[i] * side * d, z = T.pz[i] + T.nz[i] * side * d;
-      if (off(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue;
-      tuft(fg, x, T.hy[i] + verge(i, side, d) - 0.02 + (lw || inV ? 0 : 0.5 * coverH(s, side, o, fr)), z, lw || inV ? 0.22 + 0.2 * b : 0.6 + 0.7 * hh(Math.round(s * 20), side + 85), a * 9 + b, lw || inV);
+      if (off(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue; const lo = lw || inV || yardAt(x, z);
+      tuft(fg, x, T.hy[i] + verge(i, side, d) - 0.02 + (lo ? 0 : 0.5 * coverH(s, side, o, fr)), z, lo ? 0.22 + 0.2 * b : 0.6 + 0.7 * hh(Math.round(s * 20), side + 85), a * 9 + b, lo);
     }
     for (let s = s0 + 25; s < sF - 25; s += 2.1) for (const side of [-1, 1]) {
       const inV = village(s), i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, band = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (band < 1.6) continue;
@@ -641,10 +647,10 @@
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * along, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * along;
         if (off(x, z) || onRoad(x, z) || atPar(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
         const g = verge && addM ? low(s) : chunk(x, z); if (!g) continue;
-        const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9) + (verge && addM && !inV && !nearHouse(x, z) ? 0.45 * coverH(s, side, d - ed, Math.min(band - 0.4, front(s, side))) : 0); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
+        const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9) + (verge && addM && !inV && !yardAt(x, z) ? 0.45 * coverH(s, side, d - ed, frontW(s, side, band)) : 0); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
         const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
         if (yard) { if (f > 0.55 && q2 < 0.09) shrub(g, x, y, z, q); else if (q2 < 0.22 + 0.24 * f) tuft(g, x, y, z, 0.2 + 0.18 * q, q2 * 7 + q, true); }
-        else if (excluded(x, z)) tallGrass(g, x, y, z, 0.4 + 0.4 * q, q2 * 7 + q);
+        else if (excluded(x, z)) tuft(g, x, y, z, 0.3 + 0.3 * q, q2 * 7 + q, true);
         else if (d - ed > 2.2 && q2 < 0.06 + 0.42 * f) bushMound(g, x, y, z, 0.8 + 0.9 * f * q + 0.35 * f, q2 * 7 + q);
         else if (q2 < 0.1 + 0.55 * f) fernClump(g, x, y, z, q2 * 9 + q);
         else tallGrass(g, x, y, z, 0.9 + 1.1 * f * q + 0.2 * q, q2 * 7 + q);
@@ -850,7 +856,7 @@ ${o.kinds ? `    if ( vCaK > 0.5 ) {
 ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, ${o.cover ? 'caE0' : '- vCaK'} ) ) discard;   // (round 8: the rim leaf by leaf)
 ` : ''}      float caK = ( caX.r - 0.5 ) * ${o.gain.toFixed(2)} + ( caX.a - 0.5 ) * ${(o.gain * 0.35).toFixed(2)}, caM = clamp( caK, -1.0, 1.0 );
       vec3 caD = caC * max( 0.2, 1.0 + caK ) * ( caM > 0.0 ? vec3( 1.0 + 0.1 * caM, 1.0 + 0.04 * caM, 1.0 - 0.1 * caM ) : vec3( 1.0 + 0.2 * caM, 1.0 + 0.04 * caM, 1.0 - 0.08 * caM ) );
-      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG );${o.cover ? ' if ( vCaK < - 1.5 ) caC *= ( 0.88 + 0.24 * caCl ) * ( 0.7 + 0.6 * caX.r );' : ''} caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
+      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG );${o.cover ? ' if ( vCaK < - 1.5 ) caC *= ( 0.86 + 0.3 * caCl ) * ( 0.66 + 0.7 * caX.r );' : ''} caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
     } else {   // rock, earth, bark
       caC *= ( 1.0 + ( ( caUp > 0.35 ? caX.g : caX.b ) - 0.5 ) * 1.1 + ( caX.a - 0.5 ) * 0.4 ) * ( 1.0 - 0.28 * caWet ); caGloss = caWet * 0.4 * caUp;
     }
