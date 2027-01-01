@@ -63,3 +63,12 @@ Prej je stanje po 4. krogu s popravkoma (9bd9bb60f). Kamera za avtom, suho, čez
 - 4880 m: posamezna dvojna sled gum pred avtom, desno za ograjo suha trava. [prej](k5-prej-4880.jpg) · [potem](k5-potem-4880.jpg)
 - 5640 m: čez travo med peskom in ograjo levo ne tečejo več svetle in temne proge. [prej](k5-prej-5640.jpg) · [potem](k5-potem-5640.jpg)
 - 6585 m: izletna cona levo ima ton steze. [prej](k5-prej-6585.jpg) · [potem](k5-potem-6585.jpg)
+
+## 6. krog (krog videza 23, ni dokončan)
+
+Prej je stanje po 5. krogu (a14f3a798), potem je 2cf88708d. Kamera za avtom, suho, čez dan, 2560×1440.
+
+- 1285 m: levo za ograjo usek rumene zemlje in skale s polico suhe trave, ob beli črti odtok. [prej](k6-prej-1285.jpg) · [potem](k6-potem-1285.jpg)
+- 1580 m: desno tik za ograjo pas nizkega grmovja pred smrekami. [prej](k6-prej-1580.jpg) · [potem](k6-potem-1580.jpg)
+- 3350 m: pobočje desno je rjasto rjavo od resja, ob ograji nizko grmovje. [prej](k6-prej-3350.jpg) · [potem](k6-potem-3350.jpg)
+- 6100 m: levo za ograjo pas grmovja na pobočju. [prej](k6-prej-6100.jpg) · [potem](k6-potem-6100.jpg)
