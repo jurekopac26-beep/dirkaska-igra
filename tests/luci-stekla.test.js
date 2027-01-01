@@ -3,6 +3,7 @@
 // the player and a rival (one core). Small knocks as ever: one lamp of that end, no second one.
 //   node tests/luci-stekla.test.js
 // @run 10 s
+// @run with ^js/core\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const C = loadCore();
