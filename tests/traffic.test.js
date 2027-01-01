@@ -4,9 +4,9 @@
 // stops and hikers by the huts, all between the asphalt and the barriers; the same seed, the same traffic. A whole duel on autopilot (both
 // cars): both reach the pass, few knocks, nobody on foot run over by the AI, the traffic keeps flowing. The traffic drives calmly (no hard
 // braking unless something is right ahead, never sideways, never over 70 km/h on the open road). Someone on foot sees a car coming and runs
-// out of its way (off the road when they are on a sidewalk, never onto it); someone hit is run over (never thrown up), lies there dead for
-// good with the blood spreading round them, the car barely slowed; a cyclist run over slows the car more, the bicycle knocked a few metres
-// away; 5 s in the duel for either. A traffic car waits at a zebra crossing someone walks over; one knocked hard comes loose, slides to a
+// out of its way (off the road when they are on a sidewalk, never onto it), also when they look the other way until the last moment: nobody on
+// foot is ever run over (tests/promet-pesci.test.js); a cyclist run over (never thrown up) lies there dead for good with the blood spreading
+// round them, the car slowed, the bicycle knocked a few metres away; 5 s in the duel. A traffic car waits at a zebra crossing someone walks over; one knocked hard comes loose, slides to a
 // stop (and the race car takes damage). The groups keep together as they walk and ride; a dog stays on its leash and sits when its owner
 // stands. The rules of the road: it stops at a red traffic signal and drives on on green, indicates
 // before it pulls out round something standing, and on a narrow road the one going downhill waits for the one coming up.
@@ -158,64 +158,59 @@ const orig = Math.random;
     `ran to ${q.d.toFixed(1)} m (the car at 0.2 m), way ${side}, ${hit ? 'hit' : 'not hit'}`);
 }
 
-// 5. someone hit: run over (shoved along the road under the car, never thrown up), lying there dead for good (never up again, not when the
-//    cars are far away either), the blood spreading round them (~0.1 m to ~1 m in ~9 s); the car loses a little speed (~0.06 v + 0.4 m/s);
-//    nobody is hit twice; the traffic stops for the body, the AI's corridor goes round it; the duel's 5 s. A cyclist run over: the car loses
-//    more (~0.15 v + 1 m/s) and its front a little damage, the rider dead on the road, the bicycle a few metres away
+// 5. someone standing on the road and looking the other way, the car straight at them: they get out of its way in time all the same, the game
+//    hears nothing, no 5 s, the car's speed and damage the same to the digit as with nobody there (the user, 1. 1. 2027). A cyclist run over:
+//    never thrown up, dead on the road for good (also when the cars are far away), the blood spreading round them (~0.1 m to ~1 m in ~9 s),
+//    the bicycle a few metres away; the car loses ~0.15 v + 1 m/s and its front takes a little damage; the duel's 5 s; nobody is hit twice;
+//    the traffic stops for the body, the AI's corridor goes round it
 {
-  const r = duel({}), tf = r.tf, P = r.player;
-  const p = tf.ped.find(q => q.st === 'walk' && !q.hike && !q.grp && q.s - T.startS > 300 && q.s - T.startS < 900);
-  p.st = 'stand'; p.t = -99; p.d = 0; p.re = 5; p.a0 = p.a1 = p.s; tf._pedPose(p);   // (standing on the road, looking the other way)
-  for (const v of tf.veh) if (Math.abs(v.s - p.s) < 150) v.off = true;
-  put(r, p.s - T.startS - 6, 0, 18);
-  const seen = new Set(), x0 = p.x, z0 = p.z; let ev = null, vPrev = 0, vHit = 0, yUp = 0, dv = 0, bl1 = 0, bl2 = 0, tDead = -1, t = 0;
-  for (let k = 0; k < 120 * 12; k++) {
-    P.inThr = 0; P.inBrk = ev ? 1 : 0; P.inSteer = 0; vPrev = P.speed; r.step(DT); t += DT; seen.add(p.st);
-    yUp = Math.max(yUp, p.y - T.elevAt(p.s).y);
-    if (!ev && tf.log.length) { ev = tf.log[0]; dv = vPrev - P.speed; vHit = vPrev; }
-    if (p.st === 'dead' && tDead < 0) tDead = t; if (tDead > 0 && !bl1 && t - tDead > 2) bl1 = p.bl;
-  }
-  bl2 = p.bl;
-  const lie = Math.hypot(p.x - x0, p.z - z0), still = { s: p.s, d: p.d }, n0 = tf.ev;
-  for (const c of r.cars) { c.locked = true; putC(c, T.startS + 2500, c.isPlayer ? -2 : 2, 0); }   // (the race far away: out of sight)
-  for (let k = 0; k < 120 * 3; k++) r.step(DT);
-  const stays = p.st === 'dead' && Math.abs(p.s - still.s) < 1e-6 && Math.abs(p.d - still.d) < 1e-6 && tf.onRoad.includes(p);
-  check('someone hit is run over: never thrown up, shoved a little along the road and lying there dead for good (also once the race is far away); the game hears of it once',
-    ev && ev.k === 'ped' && ev.c === P && tf.ev === 1 && seen.has('hit') && seen.has('dead') && !seen.has('fly') && !seen.has('down') && !seen.has('up') && yUp < 0.05 && lie > 0.3 && lie < 8 && stays && tf.ev === n0,
-    `states ${[...seen].join(' > ')}, ${tf.ev} event(s) (${ev ? ev.k : '-'}), highest ${yUp.toFixed(2)} m off the road, lies ${lie.toFixed(1)} m from where it was hit, still dead far away ${stays}`);
-  const dvT = 0.06 * vHit + 0.4;
-  check('running someone over: the car barely slowed (~0.06 v + 0.4 m/s), the blood spreads round them (~1 m in ~9 s)', dv > 0.7 * dvT && dv < 1.4 * dvT && bl1 > 0.3 && bl1 < bl2 && bl2 > 0.85 && bl2 < 1.45 && P.dmg === 0,
-    `slowed ${dv.toFixed(2)} m/s at ${vHit.toFixed(1)} m/s (about ${dvT.toFixed(2)}), blood ${bl1.toFixed(2)} m after 2 s, ${bl2.toFixed(2)} m now, car damage ${P.dmg.toFixed(2)}`);
-  check('the duel: 5 s for running someone over', P.tfPen === 5, `penalty ${P.tfPen || 0} s`);
-  // the body on the road (moved over into the uphill lane): a traffic car coming up its lane stops short of it and then drives round it; the
-  // AI's corridor keeps clear of it; a car driving over it does not hit them again
-  const v = tf.veh.find(x => x.kind === 0 && x.dir > 0 && !x.off); for (const o of tf.veh) if (o !== v && Math.abs(o.s - p.s) < 200) o.off = true;
-  p.d = tf._lane(v); tf._pedPose(p);
-  v.s = p.s - 60; v.d = v.dT = p.d; v.v = 12; v.st = 0; v.pass = null; v.yl = 0; v.sv = 0; tf._pose(v, 0);
-  let minG = 1e9, waited = false; for (let k = 0; k < 120 * 14; k++) { r.step(DT); const g = p.s - v.s - v.len / 2; if (g > 0 && Math.abs(v.d - p.d) < 1.5) minG = Math.min(minG, g); if (v.v < 0.1 && g > 0) waited = true; }
-  P.locked = false; putC(P, p.s - 40, p.d, 15); const out = {}; tf.aiPlan(P, 15, out); const clear = out.hi < p.d - 0.6 - P.m.wid / 2 || out.lo > p.d + 0.6 + P.m.wid / 2;
-  const past = v.s - p.s; v.off = true; putC(P, p.s - 3, p.d, 6); const n1 = tf.ev; for (let k = 0; k < 120 * 2; k++) { P.inThr = 0.3; P.inBrk = 0; P.inSteer = 0; r.step(DT); }
-  check('the body on the road: the traffic stops short of it and drives round it, the AI\'s corridor goes round it, a car over it does not hit them again',
-    waited && minG > 1.5 && past > 5 && clear && tf.ev === n1 && p.st === 'dead', `the car stopped ${minG.toFixed(1)} m short, then ${past.toFixed(0)} m past; corridor ${out.lo.toFixed(1)}..${out.hi.toFixed(1)} m (the body at ${p.d.toFixed(1)} m); ${tf.ev - n1} more events ${evs(tf, n1).map(e => e.k).join(',')}`);
-  // a cyclist run over (the last of a group, or one alone): the rider dead on the road, the bicycle knocked a few metres away and lying there;
-  // the car slowed more than by someone on foot, its front a little damaged; 5 s more. The damage is one knock of 0.02 + 0.001 v of a whole car,
+  const run = (there) => {
+    const r = duel({}), tf = r.tf, P = r.player;
+    const p = tf.ped.find(q => q.st === 'walk' && !q.hike && !q.grp && q.s - T.startS > 300 && q.s - T.startS < 900);
+    p.st = 'stand'; p.t = -99; p.d = 0; p.re = 5; p.a0 = p.a1 = p.s; tf._pedPose(p); p.off = !there;   // (standing on the road, looking the other way)
+    for (const v of tf.veh) if (Math.abs(v.s - p.s) < 150) v.off = true;
+    put(r, p.s - T.startS - 6, 0, 18);
+    const seen = new Set(); let gap = 1e9;
+    for (let k = 0; k < 120 * 2; k++) { P.inThr = 0; P.inBrk = 0; P.inSteer = 0; r.step(DT); seen.add(p.st); const rx = p.x - P.x, rz = p.z - P.z, ch = Math.cos(P.h), sh = Math.sin(P.h); gap = Math.min(gap, Math.max(Math.abs(rx * ch + rz * sh) - P.m.len / 2, Math.abs(-rx * sh + rz * ch) - P.m.wid / 2)); }
+    return { seen: [...seen], gap, ev: tf.ev, pen: P.tfPen || 0, bl: p.bl || 0, car: [P.x, P.z, P.vx, P.vz, P.dmg].join(' '), v: P.speed };
+  };
+  const a = run(true), none = run(false);
+  check('someone on the road looking the other way, the car 6 m from them at 65 km/h: out of its way in time, never touched; no event, no penalty, no blood, the car the same to the digit as with nobody there',
+    a.gap > 0 && a.seen.includes('flee') && !a.seen.some(s => s === 'hit' || s === 'dead' || s === 'fly' || s === 'down') && a.ev === 0 && a.pen === 0 && !a.bl && a.car === none.car,
+    `states ${a.seen.join(' > ')}, ${a.gap.toFixed(2)} m from the car at the nearest, ${a.ev} event(s), penalty ${a.pen} s, the car ${(a.v * 3.6).toFixed(0)} km/h after`);
+  // a cyclist run over (the last of a group, or one alone). The damage is one knock of 0.02 + 0.001 v of a whole car,
   // which the car takes by its own durability as any other knock, the traffic's too (the user's of 14. 12. 2026, a car lasts ~100 knocks:
   // core.js HITS, knockK; docs/igra.md »Vzdržljivost«); at the front only, the nearer headlamp broken by it
   const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, b = tf2.veh.find(x => x.kind === 4 && x.dir > 0 && (!x.grp || x.grp.m[x.grp.m.length - 1] === x) && x.s - T.startS > 2500 && x.s - T.startS < 9000);
   for (const o of tf2.veh) if (o !== b && Math.abs(o.s - b.s) < 60) o.off = true;
   put(r2, b.s - T.startS - 7, b.d, 18);
-  const blows = []; C.HITS.log = (c, amt) => { if (c === P2) blows.push(amt); };
-  let evB = null, dvB = 0, vB = 0; for (let k = 0; k < 120 * 6; k++) { P2.inThr = 0; P2.inBrk = evB ? 1 : 0; P2.inSteer = 0; P2.steer = 0; const v0 = P2.speed; r2.step(DT); if (!evB && tf2.log.length) { evB = tf2.log[0]; dvB = v0 - P2.speed; vB = v0; } }
-  C.HITS.log = null;
-  const rider = b.rider, apart = rider ? Math.hypot(b.x - rider.x, b.z - rider.z) : 0, dvBT = 0.15 * vB + 1;
-  check('a cyclist run over: the rider dead on the road, the bicycle knocked a few metres away and lying there; 5 s in the duel',
-    evB && evB.k === 'bike' && evB.c === P2 && b.st === 2 && rider && rider.kind === 3 && rider.st === 'dead' && apart > 1.5 && apart < 14 && P2.tfPen === 5 && tf2.ev === 1,
-    `event ${evB ? evB.k : '-'}, bicycle ${b.st} ${apart.toFixed(1)} m from the rider (${rider ? rider.st : '-'}), penalty ${P2.tfPen || 0} s`);
+  const blows = [], seen = new Set(); C.HITS.log = (c, amt) => { if (c === P2) blows.push(amt); };   // (the knocks of the first 6 s: later the traffic may run into the car standing there)
+  let evB = null, dvB = 0, vB = 0, dmgB = 0, yUp = 0, t = 0, tDead = -1, bl1 = 0, dz = [];
+  for (let k = 0; k < 120 * 12; k++) { if (k === 120 * 6) { C.HITS.log = null; dmgB = P2.dmg; dz = P2.dz.slice(); } P2.inThr = 0; P2.inBrk = evB ? 1 : 0; P2.inSteer = 0; P2.steer = 0; const v0 = P2.speed; r2.step(DT); t += DT; if (!evB && tf2.log.length) { evB = tf2.log[0]; dvB = v0 - P2.speed; vB = v0; }
+    const q = b.rider; if (q) { seen.add(q.st); yUp = Math.max(yUp, q.y - T.elevAt(q.s).y); if (q.st === 'dead' && tDead < 0) tDead = t; if (tDead > 0 && !bl1 && t - tDead > 2) bl1 = q.bl; } }
+  const rider = b.rider, apart = rider ? Math.hypot(b.x - rider.x, b.z - rider.z) : 0, dvBT = 0.15 * vB + 1, bl2 = rider ? rider.bl : 0;
+  check('a cyclist run over: the rider dead on the road (never thrown up), the bicycle knocked a few metres away and lying there; 5 s in the duel; the game hears of it once',
+    evB && evB.k === 'bike' && evB.c === P2 && b.st === 2 && rider && rider.kind === 3 && rider.st === 'dead' && !seen.has('fly') && !seen.has('down') && !seen.has('up') && yUp < 0.05 && apart > 1.5 && apart < 14 && P2.tfPen === 5 && tf2.ev === 1,
+    `event ${evB ? evB.k : '-'}, states ${[...seen].join(' > ')}, highest ${yUp.toFixed(2)} m off the road, bicycle ${b.st} ${apart.toFixed(1)} m from the rider (${rider ? rider.st : '-'}), penalty ${P2.tfPen || 0} s, ${tf2.ev} event(s)`);
   const blow = blows[0] || 0, share = C.knockK(P2) * (P2.m.dmgK || 1);   // (share: of a knock, what this car takes)
-  check('the cyclist slows the car more than someone on foot (~0.15 v + 1 m/s) and damages its front a little: one knock (0.02 + 0.001 v), by the car\'s durability, the nearer headlamp broken',
-    dvB > 1.5 * dv && dvB > 0.6 * dvBT && dvB < 1.5 * dvBT && blows.length === 1 && blow > 0.01 && blow < 0.1 && Math.abs(blow - 0.02 - 0.001 * vB) < 0.001
-    && P2.dmg > 0 && Math.abs(P2.dmg - blow * share) < 1e-12 && P2.dz[0] > 0 && !(P2.dz[1] || P2.dz[2] || P2.dz[3]) && !!(P2.lightOut[0] || P2.lightOut[1]),
-    `slowed ${dvB.toFixed(2)} m/s at ${vB.toFixed(1)} m/s (someone on foot: ${dv.toFixed(2)} at ${vHit.toFixed(1)}); ${blows.length} knock(s) of ${blow.toFixed(4)}, damage ${P2.dmg.toFixed(5)} (${P2.m.id} takes ${share.toFixed(4)} of a knock), front ${P2.dz[0].toFixed(4)}, headlamps out ${P2.lightOut[0] ? 1 : 0}${P2.lightOut[1] ? 1 : 0}`);
+  check('the cyclist slows the car (~0.15 v + 1 m/s) and damages its front a little: one knock (0.02 + 0.001 v), by the car\'s durability, the nearer headlamp broken; the blood spreads round them (~1 m in ~9 s)',
+    dvB > 0.6 * dvBT && dvB < 1.5 * dvBT && blows.length === 1 && blow > 0.01 && blow < 0.1 && Math.abs(blow - 0.02 - 0.001 * vB) < 0.001
+    && dmgB > 0 && Math.abs(dmgB - blow * share) < 1e-12 && dz[0] > 0 && !(dz[1] || dz[2] || dz[3]) && !!(P2.lightOut[0] || P2.lightOut[1]) && bl1 > 0.3 && bl1 < bl2 && bl2 > 0.85 && bl2 < 1.45,
+    `slowed ${dvB.toFixed(2)} m/s at ${vB.toFixed(1)} m/s; ${blows.length} knock(s) of ${blow.toFixed(4)}, damage ${dmgB.toFixed(5)} (${P2.m.id} takes ${share.toFixed(4)} of a knock), front ${dz[0].toFixed(4)}, headlamps out ${P2.lightOut[0] ? 1 : 0}${P2.lightOut[1] ? 1 : 0}; blood ${bl1.toFixed(2)} m after 2 s, ${bl2.toFixed(2)} m now`);
+  // the body on the road (moved over into the uphill lane): still there once the race is far away; a traffic car coming up its lane stops short
+  // of it and then drives round it; the AI's corridor keeps clear of it; a car driving over it does not hit them again
+  const p = rider, still = { s: p.s, d: p.d }, n0 = tf2.ev;
+  for (const c of r2.cars) { c.locked = true; putC(c, T.startS + 300, c.isPlayer ? -2 : 2, 0); }   // (the race far away: out of sight)
+  for (let k = 0; k < 120 * 3; k++) r2.step(DT);
+  const stays = p.st === 'dead' && Math.abs(p.s - still.s) < 1e-6 && Math.abs(p.d - still.d) < 1e-6 && tf2.onRoad.includes(p) && tf2.ev === n0;
+  const v = tf2.veh.find(x => x.kind === 0 && x.dir > 0 && !x.off); for (const o of tf2.veh) if (o !== v && Math.abs(o.s - p.s) < 200) o.off = true;
+  p.d = tf2._lane(v); tf2._pedPose(p);
+  v.s = p.s - 60; v.d = v.dT = p.d; v.v = 12; v.st = 0; v.pass = null; v.yl = 0; v.sv = 0; tf2._pose(v, 0);
+  let minG = 1e9, waited = false; for (let k = 0; k < 120 * 14; k++) { r2.step(DT); const g = p.s - v.s - v.len / 2; if (g > 0 && Math.abs(v.d - p.d) < 1.5) minG = Math.min(minG, g); if (v.v < 0.1 && g > 0) waited = true; }
+  P2.locked = false; putC(P2, p.s - 40, p.d, 15); const out = {}; tf2.aiPlan(P2, 15, out); const clear = out.hi < p.d - 0.6 - P2.m.wid / 2 || out.lo > p.d + 0.6 + P2.m.wid / 2;
+  const past = v.s - p.s; v.off = true; putC(P2, p.s - 3, p.d, 6); const n1 = tf2.ev; for (let k = 0; k < 120 * 2; k++) { P2.inThr = 0.3; P2.inBrk = 0; P2.inSteer = 0; r2.step(DT); }
+  check('the body on the road: still there once the race is far away, the traffic stops short of it and drives round it, the AI\'s corridor goes round it, a car over it does not hit them again',
+    stays && waited && minG > 1.5 && past > 5 && clear && tf2.ev === n1 && p.st === 'dead', `still there ${stays}; the car stopped ${minG.toFixed(1)} m short, then ${past.toFixed(0)} m past; corridor ${out.lo.toFixed(1)}..${out.hi.toFixed(1)} m (the body at ${p.d.toFixed(1)} m); ${tf2.ev - n1} more events ${evs(tf2, n1).map(e => e.k).join(',')}`);
 }
 
 // 6. a traffic car waits at a zebra crossing someone walks over, then drives on
