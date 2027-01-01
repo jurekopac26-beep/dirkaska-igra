@@ -34,3 +34,16 @@ Tla, trata, drevesa in strehe po javnih meritvah, most vzpenjače pri Centralu.
 | Seilergraben, 4470 m | veliko drevo ob cesti | ![prej](k1-4470-prej.jpg) | ![potem](k1-4470-potem.jpg) |
 | pred Centralom, 4530 m | most vzpenjače čez cesto | ![prej](k1-4530-prej.jpg) | ![potem](k1-4530-potem.jpg) |
 | ovinek pred Uraniastrasse, 5340 m | visoka drevesa na trati | ![prej](k1-5340-prej.jpg) | ![potem](k1-5340-potem.jpg) |
+
+## P18: 2. krog
+
+Talne oznake, pasovi, rob ceste in trate po javnem zračnem posnetku; prej = 1. krog.
+
+| Mesto | Kaj je novo | Prej | Potem |
+|---|---|---|---|
+| Kreuzbühlstrasse, 1135 m | trata ob cesti in oznake na vozišču | ![prej](k2-1135-prej.jpg) | ![potem](k2-1135-potem.jpg) |
+| Seilergraben, 4215 m | črta za ustavljanje, prehod in napis BUS na svojih mestih | ![prej](k2-4215-prej.jpg) | ![potem](k2-4215-potem.jpg) |
+| Neumühlequai, 4760 m | drevesa na obrežnem zidu | ![prej](k2-4760-prej.jpg) | ![potem](k2-4760-potem.jpg) |
+| ovinek pred Uraniastrasse, 5350 m | črta za ustavljanje pred prehodom, odtenek roba ceste | ![prej](k2-5350-prej.jpg) | ![potem](k2-5350-potem.jpg) |
+| Bürkliplatz, 6530 m | trate ob cesti namesto tlaka | ![prej](k2-6530-prej.jpg) | ![potem](k2-6530-potem.jpg) |
+| Utoquai, 6915 m | trata ob cesti, puščice in pasovi | ![prej](k2-6915-prej.jpg) | ![potem](k2-6915-potem.jpg) |
