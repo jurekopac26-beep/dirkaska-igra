@@ -94,7 +94,7 @@
       R = lerp(R, lerp(lerp(0.3, 0.4, q), 0.27, w) * lt, t); G = lerp(G, lerp(lerp(0.265, 0.34, q), 0.235, w) * lt, t); B = lerp(B, lerp(lerp(0.16, 0.225, q), 0.15, w) * lt, t); }
     const line = 110 + (P.c4(x, z) - 0.5) * 50, ss = sstep(line - 15, line + 15, A), st = Math.max(sstep(hi || 0.8, 0.55, ny), bare * 0.4 * (0.5 + 0.5 * sstep(0.95, 0.8, ny)));   // the rock
     if (st > 0) { const band = 0.5 + 0.5 * Math.sin(A / 3.2 + P.c2(x * 0.5, z * 0.5) * 6), thin = 0.5 + 0.5 * Math.sin(A * 1.7 + fine * 4), k = 0.84 + 0.1 * band + 0.04 * thin, lich = sstep(0.5, 0.78, mid) * 0.45;
-      let rr = lerp(0.4, 0.54, ss) * k, rg = lerp(0.391, 0.415, ss) * k, rb = lerp(0.372, 0.29, ss) * k;   // granite / sandstone, the sandstone's layers
+      let rr = lerp(0.4, 0.5, ss) * k, rg = lerp(0.391, 0.397, ss) * k, rb = lerp(0.372, 0.288, ss) * k;   // granite / sandstone, the sandstone's layers
       // (on the contact the Graafwater beds: some tens of metres of thin reddish and purple mudstone and sandstone between the granite and the pale sandstone of the cliffs)
       const gw = sstep(line - 5, line + 3, A) * sstep(line + 34, line + 22, A); if (gw > 0) { const bed = 0.5 + 0.5 * Math.sin(A * 2.3 + fine * 3), k2 = 0.78 + 0.12 * band + 0.16 * bed;
         rr = lerp(rr, lerp(0.44, 0.52, bed) * k2, gw); rg = lerp(rg, lerp(0.375, 0.455, bed) * k2, gw); rb = lerp(rb, lerp(0.335, 0.385, bed) * k2, gw); }
@@ -1199,7 +1199,7 @@
           // its weathering: dark bands where the rain runs down it (long in height, narrow along the wall), a rusty stain where iron comes out of the joints, pale lichen between them; the rotten stretches ochre, paler and darker down their flutes
           const weath = (r) => { if (r.col) return r.col; const k0 = chCol(r.p[0], r.p[2], r.y, 0.42, 999), F = 0.9 + 0.2 * hs(r.id, 3, 23), run = sstep(0.05, 0.6, vn(r.u / 2.3, r.y / 13, 47) + 0.35 * vn(r.u / 7, r.y / 21, 48)), li = sstep(0.4, 0.8, vn(r.u / 3.1, r.y / 2.7, 50)) * (1 - run);
             const iron = sstep(0, 0.7, vn(r.u / 4.5, r.y / 6.5, 49) + 0.35 * vn(r.u / 1.7, r.y / 2.9, 56) + (hs(r.id, 2, 21) - 0.5) * 1.1) * (1 - 0.6 * run), fl = 0.5 + 0.5 * vn(r.u / 1.5, r.y / 16, 54), to = 0.5 + 0.5 * vn(r.u / 9, r.y / 5, 55);
-            return r.col = [0.415, 0.395, 0.362].map((v, i) => lerp(lerp(lerp(lerp(k0[i], v, 0.75) * F * lerp(1, [0.72, 0.73, 0.75][i], run), [0.395, 0.322, 0.25][i], 0.8 * iron), [0.45, 0.455, 0.41][i], 0.35 * li), lerp([0.46, 0.355, 0.25][i], [0.6, 0.49, 0.365][i], 0.55 * fl + 0.45 * to), 0.9 * r.we)); };
+            return r.col = [0.415, 0.395, 0.362].map((v, i) => lerp(lerp(lerp(lerp(k0[i], v, 0.75) * F * lerp(1, [0.72, 0.73, 0.75][i], run), [0.395, 0.322, 0.25][i], 0.8 * iron), [0.45, 0.455, 0.41][i], 0.35 * li), lerp([0.35, 0.298, 0.255][i], [0.455, 0.408, 0.36][i], 0.55 * fl + 0.45 * to), 0.85 * r.we)); };
           const gn = (k, j) => { const c = L[k], r = gp(k, j); if (r.n) return r.n; const a = gp(k > 0 && L[k - 1].g ? k - 1 : k, j).p, b = gp(L[k + 1] && L[k + 1].g ? k + 1 : k, j).p, d = gp(k, j - 1).p, e = gp(k, j + 1).p, X = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], V = [e[0] - d[0], e[1] - d[1], e[2] - d[2]];
             let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * c.nx + N[2] * c.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; return r.n = N.map(v => v * s / l); };
           for (let k = 0; k < n; k++) { const c = L[k]; if ((wall(k) || wall(k - 1)) && c.hy + c.h[0] < c.line - 1) { c.g = new Map(); let R = c.R0; while (bed(R) <= c.line - 1) R++; c.Rl = R; c.j0 = Math.floor((c.hy + c.h[0]) / HS) - 1; c.j1 = Math.ceil(Math.min(c.hy + c.top, c.line + 0.4) / HS) + 1; } }
@@ -1323,6 +1323,9 @@
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
     const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
     let nPlants = 0;
+    // stone pines: at Hout Bay and in the two wooded ravines (Blackburn Kloof, Watervalletjie) as the photographs show; the open slopes carry none
+    const grove = (x, z, r) => { let b = 1e9, m = 0; for (let i = 0; i < T.N; i += 6) { const a = T.px[i] - x, c = T.pz[i] - z, d = a * a + c * c; if (d < b) { b = d; m = i * T.ds - sStart; } }
+      return m < 420 || (m < 900 && r < 0.45) || Math.abs(m - 1610) < 70 || Math.abs(m - 2320) < 120; };
     {   // (maxT is a safety stop, above what the whole track plants, ~92000: at 70000 the tiles ran out at 3.7 km and the last kilometre before the finish stood bare)
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(120000 * dens), RT = rng(3041), SP = 3.0 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1341,6 +1344,7 @@
           else { const pr = sstep(0.5, 0.8, P.c3(x * 1.6, z * 1.6)), er = sstep(0.6, 0.82, P.n5(x * 1.8 + 40, z * 1.8)), pc = sstep(0.62, 0.84, P.n3(x * 2.1 - 70, z * 2.1)), nr = sstep(70, 25, hd);   // (proteas, heaths and pincushions in patches; thicker by the road)
             kind = r1 < 0.24 ? 0 : r1 < 0.5 + 0.12 * nr ? 1 : r1 < 0.5 + 0.12 * nr + 0.16 * pr ? 2 : r1 < 0.62 + 0.12 * nr + 0.3 * er ? 6 : r1 < 0.7 + 0.12 * nr + 0.25 * pc ? 7 : r1 < 0.76 && A < 120 ? 3 : -1; }
           if (kind < 0) continue;
+          const scrub = kind === 5 && !grove(x, z, r3); if (scrub) kind = 1;   // (the map's trees on the open slopes: thickets higher than a man, no pines)
           const nn = vrNear(x, z); if (nn.i >= 0 && (nn.dd < 1.6 || hillIn(nn) || SK.y(nn) !== null)) continue;   // (the ledges get their own below)
           const below = sl > 0.95 && nn.i >= 0 && y0 < T.hy[nn.i] - 1.5 && (kind === 1 || kind === 6 || kind === 7);   // (the steep fall below the road carries low shrubs too, thinner; the cut faces above it stay bare rock)
           if (below ? sl > 1.9 || r4 > 0.75 : sl > (kind === 3 ? 1.2 : 0.95)) continue;
@@ -1348,10 +1352,11 @@
             const g = World.rastje.trave(def, nn.i * T.ds - sStart, nn.lat > 0); if (g != null) kind = r1 < 0.24 + 0.325 * (g - 0.511) ? 0 : 1;
           }
           if (excluded(x, z)) continue;
-          const tint = [0.9 + r2 * 0.2, 0.92 + r3 * 0.14, 0.88 + r4 * 0.18];
+          const tint = [0.6 + r2 * 0.16, 0.62 + r3 * 0.12, 0.57 + r4 * 0.13];   // (the bushes of the photographs are dark: a third of the ground's light)
           const cp = kind !== 3 && kind !== 5 && carpetAt(x, z) > 0.5, cr = x * 7.31 + z * 3.17; if (cp && cr - Math.floor(cr) < 0.7) continue; const yb = y0 + (cp ? 0.22 : 0);   // (the carpet carries most of the bushes there; the single ones stand out of it)
           if (kind === 0) pk[0].add(x, yb - 0.05, z, r2 * TAU, 0.5 + r3 * 0.5, 0.5 + r4 * 0.5, tint);
-          else if (kind === 1) pk[1].add(x, yb - (below ? 0.4 : 0.1) - 0.25 * sstep(0.45, 0.9, sl), z, r2 * TAU, 0.8 + r3 * 1.1, 0.6 + r4 * 0.8, sl > 0.5 ? [1.12 + r3 * 0.2, 1.12 + r2 * 0.12, 1.05] : r2 < 0.3 ? [0.98 + r3 * 0.1, 1.04, 0.92] : r2 < 0.55 ? [0.82, 0.9, 0.8] : tint);   // (some greyer and silvery, some darker)
+          else if (scrub) pk[1].add(x, y0 - 0.5, z, r2 * TAU, 2.1 + r3 * 1.3, 1.5 + r4 * 1.1, [0.46 + r2 * 0.1, 0.52 + r3 * 0.1, 0.46 + r4 * 0.08]);
+          else if (kind === 1) pk[1].add(x, yb - (below ? 0.4 : 0.1) - 0.25 * sstep(0.45, 0.9, sl), z, r2 * TAU, 0.8 + r3 * 1.1, 0.6 + r4 * 0.8, sl > 0.5 ? [0.7 + r3 * 0.2, 0.72 + r2 * 0.12, 0.66] : r2 < 0.16 ? [0.9 + r3 * 0.1, 0.96, 0.9] : r2 < 0.55 ? [0.5, 0.56, 0.49] : tint);   // (some greyer and silvery, some darker)
           else if (kind === 6) pk[6].add(x, yb - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
           else if (kind === 7) pk[7].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
           else if (kind === 2) pk[2].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
@@ -1368,9 +1373,9 @@
         const i = T.idx(s), o = 0.7 + 25 * Math.pow(RN(), 1.35), [x, z] = onSide(s + (RN() - 0.5) * ST, side, o), r1 = RN(), r2 = RN(), r3 = RN(), r4 = RN();
         if (onBr[i] || carpetAt(x, z) < 0.35 || (q && o > (LOD.tier > 1 ? 9 : 4) && !(LOD.tier > 1 && side > 0 && o < 14 && chSlope(x, z) > 0.6))) continue;   // (one of three from 9 m on, the lower tiers from 4 m: farther up the slope the carpet and the grid's own bushes stand close enough)
         const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 1.2 || hillIn(nn) || SK.y(nn) !== null || excluded(x, z) || sea(x, z)) continue;
-        const y = chGround(x, z) + 0.2, bed = P.n5(x * 1.8 - 90, z * 1.8 + 30), re = 0.12 + 0.4 * sstep(0.45, 0.65, bed), t = 0.92 + r4 * 0.16;
+        const y = chGround(x, z) + 0.2, bed = P.n5(x * 1.8 - 90, z * 1.8 + 30), re = 0.12 + 0.4 * sstep(0.45, 0.65, bed), t = 0.62 + r4 * 0.13;
         if (r1 < re) pk[0].add(x, y - 0.1, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, r2 < 0.6 ? [1.3 * t, 0.96 * t, 0.78 * t] : [t, t, 0.92 * t]);   // (rusty, some still olive)
-        else if (r1 < 0.9) pk[1].add(x, y - 0.3, z, r2 * TAU, 1.2 + r3 * 1.3, 1 + r4 * 0.8, r2 < 0.4 ? [1.18 * t, 1.18 * t, 1.2 * t] : r2 < 0.75 ? [0.78 * t, 0.84 * t, 0.77 * t] : [t, t, 0.96 * t]);   // (silvery, dark olive, grey-green)
+        else if (r1 < 0.9) pk[1].add(x, y - 0.3, z, r2 * TAU, 1.2 + r3 * 1.3, 1 + r4 * 0.8, r2 < 0.22 ? [1.4 * t, 1.42 * t, 1.42 * t] : r2 < 0.75 ? [0.78 * t, 0.86 * t, 0.77 * t] : [t, t, 0.96 * t]);   // (silvery, dark olive, grey-green)
         else pk[r2 < 0.6 ? 2 : 6].add(x, y - 0.2, z, r3 * TAU, 0.9 + r3 * 0.6, 0.9 + r4 * 0.5, [t, t, t]);
         nPlants++;
       }
@@ -1385,7 +1390,7 @@
         const o = w + 1.6 + RG() * (bar - w - 2.1), [x, z] = onSide(s, side, o - bar), r1 = RG(), r2 = RG(), r3 = RG();
         if (excluded(x, z)) continue;
         const pat = P.n7(x, z) * 0.6 + P.n6(x, z) * 0.4; if (r1 > 0.25 + 0.75 * sstep(0.38, 0.62, pat)) continue;   // (in patches)
-        const y = vY(i, side, o), ed = sstep(0, 2.5, o - w - 1.6), tint = r2 < 0.3 ? [1.16 + r3 * 0.1, 0.98 + r3 * 0.06, 0.8] : [0.9 + r2 * 0.2, 0.92 + r3 * 0.14, 0.9];   // (the restios' rust)
+        const y = vY(i, side, o), ed = sstep(0, 2.5, o - w - 1.6), tint = r2 < 0.3 ? [1.0 + r3 * 0.1, 0.82 + r3 * 0.06, 0.64] : [0.66 + r2 * 0.16, 0.68 + r3 * 0.12, 0.64];   // (the restios' rust)
         if (r2 < 0.5) pk[0].add(x, y - 0.04, z, r3 * TAU, (0.35 + r1 * 0.4) * (0.6 + 0.4 * ed), 0.4 + r3 * 0.4, tint);
         else if (r2 < 0.68) pk[6].add(x, y - 0.05, z, r3 * TAU, 0.5 + r1 * 0.5, 0.4 + r3 * 0.3, tint);
         else if (r2 < 0.78) pk[1].add(x, y - 0.1, z, r3 * TAU, 0.4 + r1 * 0.4, 0.35 + r3 * 0.25, tint);
@@ -1414,10 +1419,10 @@
       const RL = rng(3083);
       for (const L of SK.C) for (const c of L) { if (!c.q) continue;
         if (c.g) { const E = [...c.g.values()].filter(r => r.T > 0.05).sort((p, q) => p.y - q.y); for (let e = 0; e + 1 < E.length; e++) { const p = E[e], q = E[e + 1], r1 = RL(), r2 = RL(), r3 = RL(); if (q.y - p.y > 1.5 * (q.q - p.q) || r1 > 0.4 * dens || P.n6(p.p[0] * 1.7, p.p[2] * 1.7 + p.y * 1.3) < 0.47) continue;   // (the granite: where its skin lies back, in the damp clefts, a few together: spread evenly they were buttons on the wall)
-          const x = p.p[0] + (q.p[0] - p.p[0]) * r2, z = p.p[2] + (q.p[2] - p.p[2]) * r2, y = p.y + (q.y - p.y) * r2, sc = 0.42 + r3 * 0.5; if (excluded(x, z)) continue; pk[r3 < 0.74 ? 0 : r3 < 0.88 ? 1 : 6].add(x, y - (r3 < 0.74 ? 0.06 : 0.16), z, r1 * 97, sc * 1.15, sc * (0.7 + r2 * 0.35), [0.9 + r2 * 0.2, 0.92 + r1 * 0.15, 0.88 + r3 * 0.18]); } }
+          const x = p.p[0] + (q.p[0] - p.p[0]) * r2, z = p.p[2] + (q.p[2] - p.p[2]) * r2, y = p.y + (q.y - p.y) * r2, sc = 0.42 + r3 * 0.5; if (excluded(x, z)) continue; pk[r3 < 0.74 ? 0 : r3 < 0.88 ? 1 : 6].add(x, y - (r3 < 0.74 ? 0.06 : 0.16), z, r1 * 97, sc * 1.15, sc * (0.7 + r2 * 0.35), [0.64 + r2 * 0.18, 0.66 + r1 * 0.14, 0.62 + r3 * 0.14]); } }
         for (let e = 0; e < c.q.length; e++) { const q = c.q[e]; if (q !== q) continue; const y = SK.Y(c, c.r0 + e + 1), up = c.q[e + 1], d = (up > -99 ? up : SK.lim(c, y)) - q, r1 = RL(), r2 = RL(), r3 = RL(), r4 = RL(); if (d < 0.35 || r1 > (d > 1 ? 0.72 : 0.2) * Math.min(1.2, dens)) continue;
           const w = d > 1 ? (d - 0.3) * r2 * r2 : (d - 0.3) * r2, o = c.o + q + 0.12 + w, x = c.x + c.nx * o, z = c.z + c.nz * o, sc = 0.42 + r4 * (d > 1 ? 0.75 : 0.5), h = SK.rise(c, c.r0 + e, d) * clamp((w + 0.12) / d, 0, 1); if (excluded(x, z) || chGround(x, z) > y + h + 0.6) continue;   // (most of them at the edge, over which they hang; up > -99: above the topmost ledge it is NaN or not there at all, and a plant without a place keeps its whole chunk drawn from everywhere)
-          pk[r3 < 0.42 ? 0 : r3 < 0.7 ? 1 : r3 < 0.92 ? 6 : 7].add(x, y + h - 0.05, z, r1 * 97, sc, sc * (0.8 + r2 * 0.35), [0.9 + r2 * 0.2, 0.92 + r1 * 0.14, 0.88 + r4 * 0.18]); }
+          pk[r3 < 0.42 ? 0 : r3 < 0.7 ? 1 : r3 < 0.92 ? 6 : 7].add(x, y + h - 0.05, z, r1 * 97, sc, sc * (0.8 + r2 * 0.35), [0.62 + r2 * 0.18, 0.64 + r1 * 0.14, 0.6 + r4 * 0.14]); }
         for (let j = RL() < 0.55 ? 1 + (RL() < 0.3 ? 1 : 0) : 0; j > 0; j--) { const o = c.o + 0.15 - RL() * 0.8, x = c.x + c.nx * o, z = c.z + c.nz * o, nv = vrNear(x, z), r1 = RL(), r2 = RL(); if (nv.dd < 1.2 || hillIn(nv) || excluded(x, z)) continue;
           const y = chGround(x, z), sc = 0.35 + r1 * r1 * 1.15, k = 0.86 + r2 * 0.26, f = y > c.line - 2 ? [1.08, 0.93, 0.76] : [1, 1, 1]; pk[4].add(x, y - 0.05, z, r2 * 61, sc, sc * (0.7 + r2 * 0.6), f.map(v => v * k)); } } }
     if (World.rastje) {   // (Realizem G: the measured hue on the plants' green vertices, each kind by its own measured class; the flowers, the stems' tips, the trunks and the stones stay)
