@@ -573,11 +573,11 @@
     '  q = mix( vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), vec3( 0.38, 0.35, 0.29 ) * ( 0.6 + 0.5 * q.y + 0.34 * q.z ) * ( 0.35 + 0.65 * smoothstep( 0.0, 0.14, q.x ) ), smoothstep( 0.4, 0.54, k5N( p * 0.21 + 15.0 ) ) );',
     '  c = mix( c, q * mix( 0.5, 1.0, smoothstep( 0.1, 0.24, c.g ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
     '  return c * mix( vec3( 0.52, 0.5, 0.46 ), vec3( 1.0 ), smoothstep( 0.03, 0.2, h + 0.1 * ( a - 0.5 ) ) ); }'].join('\n');
-  // NIZKA: the same edge between grass and gravel, its tufts out of a few sines and the ground picture's own grain, only in the pixels where the two meet (there it was a
-  // soft blur some ten metres wide); v is the ground's colour without the picture
-  const K6 = 'vec3 k6Z( vec3 c, vec2 p, vec3 v ) { float q = c.g / max( c.r, 0.01 ); if ( q > 1.235 || c.r < c.b * 1.12 ) return c; float l = dot( c, vec3( 0.3, 0.55, 0.15 ) ), m = max( dot( v, vec3( 0.3, 0.55, 0.15 ) ), 0.01 ), t = l / ( m * K5M ) - 1.0, a = sin( p.x * 0.83 + 2.1 * sin( p.y * 0.41 ) ) + sin( p.y * 0.97 + 2.3 * sin( p.x * 0.37 + 1.0 ) ), b = sin( p.x * 3.1 + 2.0 * sin( p.y * 2.3 ) ) + sin( p.y * 2.7 + 2.0 * sin( p.x * 2.1 + 2.0 ) );' +
-    ' float s = smoothstep( -0.03, 0.03, q - 1.035 + 0.035 * a + 0.03 * b + 0.16 * t ); vec3 g = mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ) * mix( min( 1.0, 0.41 / m ), 1.0, smoothstep( 1.17, 1.235, q ) );' +
-    ' c = mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ) * ( 0.93 + 0.05 * a + 0.03 * b ); return mix( c, g, max( s, 0.9 * smoothstep( 0.5, 0.6, 0.32 * sin( p.x * 0.31 + 1.7 * sin( p.y * 0.23 ) ) + 0.32 * sin( p.y * 0.27 + 1.9 * sin( p.x * 0.19 ) ) + 0.05 * b + 0.3 * t ) ) ); }';
+  // NIZKA: the same edge between grass and gravel, only in the pixels where the two meet (there it was a soft blur some ten metres wide), and the ground picture's own grain (t) over
+  // both of them; v is the ground's colour without the picture (on the verge as well: measured by the pixel itself the grain went, and the grass there lay as smooth as paint)
+  const K6 = 'vec3 k6Z( vec3 c, vec2 p, vec3 v ) { float q = c.g / max( c.r, 0.01 ); if ( q > 1.235 || c.r < c.b * 1.12 ) return c; float l = dot( c, vec3( 0.3, 0.55, 0.15 ) ), m = max( dot( v, vec3( 0.3, 0.55, 0.15 ) ), 0.01 ), t = l / ( m * K5M ) - 1.0, a = k5N( p * 6.0 ), b = k5N( p * 1.7 + 5.0 ), w = smoothstep( 1.17, 1.235, q );' +
+    ' float s = smoothstep( -0.035, 0.035, q - 1.035 + 0.34 * ( 0.55 * k5N( p * 0.45 + 19.0 ) + 0.3 * b + 0.15 * a - 0.5 ) + 0.12 * t ); s = max( s, 0.92 * smoothstep( 0.5, 0.56, 0.32 * sin( p.x * 0.31 + 1.7 * sin( p.y * 0.23 ) ) + 0.32 * sin( p.y * 0.27 + 1.9 * sin( p.x * 0.19 ) ) + 0.3 * ( b - 0.5 ) + 0.16 * ( a - 0.5 ) + 0.25 * t ) );' +
+    ' vec3 g = mix( l * min( 1.0, 0.41 / m ) * vec3( 0.92, 1.15, 0.52 ) * ( 0.82 + 0.2 * a + 0.16 * b ), c, w ); c = mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ) * ( 0.76 + 0.17 * a + 0.17 * b ); return mix( c, g, s ) * ( 1.0 - 0.8 * s * ( 1.0 - s ) ); }';
   // a leaf (t along it, o across it, i its number) cut into leaflets that sweep towards its tip, each of its own shade; x < 0: between two of them
   const K7 = 'vec2 k7F( float t, float o, float i ) { float e = abs( o ) / max( min( t * 2.0, 2.0 - 2.0 * t ), 0.05 ), q = t * 6.0 - e * 1.3 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = abs( fract( q ) - 0.5 ) * 2.0, w = 1.04 - 0.8 * e * e;' +
     ' return vec2( e < 0.14 ? 1.0 : w - f, ( 0.74 + 0.5 * k5H( vec2( floor( q ), i + step( 0.0, o ) ) ) ) * ( 1.0 - 0.3 * f * e ) * ( 1.0 + 0.2 * ( 1.0 - smoothstep( 0.05, 0.14, e ) ) ) ); }' +
@@ -604,10 +604,10 @@
       // (the narrow lip where the verge dips under the ground is lit as the level ground beside it: else a dark thread along the whole road)
       for (let i = 0; i < p.count; i++) { const a = N.getX(i) * 0.25, b = N.getY(i) * 0.25 + 0.75, c = N.getZ(i) * 0.25, l = Math.hypot(a, b, c) || 1; N.setXYZ(i, a / l, b / l, c / l); } N.needsUpdate = true;
       o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); nv += p.count; G.add(m); });
-    const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'c = mix( c, k5T.rgb * clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ),') + ' max( smoothstep( 1.1, 3.9, k5T.w + 3.4 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
+    const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'float z = clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ); c = mix( c, k5T.rgb * z,') + ' max( smoothstep( 1.1, 3.9, k5T.w + 3.4 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
     for (const m of G) wrap(m, fine ? 'b' : 'c', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz; k5T = k5E;', '{ vec2 p = k5Q; vec3 c = diffuseColor.rgb; ' + (fine ? [TRAVA + ' float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ); ' + rob,
       '  c = k5Z( c, p, d );',
-      '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob + ' c = k6Z( c, p, c / K5M );') +
+      '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob + ' c = k6Z( c, p, c / ( K5M * z ) );') +
       '  diffuseColor.rgb = c; }', 'attribute vec4 k5E;\nvarying vec4 k5T;\nvarying vec2 k5Q;', 'varying vec4 k5T;\nvarying vec2 k5Q;');
     if (!fine) wrap(k.tMat, 'g', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;', 'diffuseColor.rgb = k6Z( diffuseColor.rgb, k5Q, vColor );', 'varying vec2 k5Q;', 'varying vec2 k5Q;');
     return nv;
