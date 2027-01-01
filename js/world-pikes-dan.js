@@ -88,7 +88,7 @@
     const car = (p, rot, col, kind) => parkedCar(GS(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind);
     const pickup = (p, rot) => car(p, rot, pick(CARS), R() < 0.75 ? 5 : 3);
     const rescue = (p, rot) => {   // the rescue van: red, a white band, a light bar
-      const y = lowY(p, 1.2) + 0.02, g = GS(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.86, 0.1, 0.08], 4);
+      const y = lowY(p, 1.2) + 0.02, g = GS(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.86, 0.1, 0.08], 4, undefined, true);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); box(g, p.x, y + 0.78, p.z, 4.5, 0.16, 1.93, rot, WHITE, null, true);
     };
     const motorhome = (p, rot) => {   // white motorhome with a muted band

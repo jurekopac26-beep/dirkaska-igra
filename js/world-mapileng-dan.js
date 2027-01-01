@@ -78,12 +78,12 @@
       box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, POLE, null, true); };
     // the traffic police's patrol car: white, blue stripes along its sides (no lettering), the light bar (blue and red)
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 0); box(g, p.x, y + 0.52, p.z, 4.42, 0.1, 1.83, rot, PBLUE, null, true); box(g, p.x, y + 0.36, p.z, 4.42, 0.06, 1.83, rot, PBLUE, null, true);
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 0, undefined, true); box(g, p.x, y + 0.52, p.z, 4.42, 0.1, 1.83, rot, PBLUE, null, true); box(g, p.x, y + 0.36, p.z, 4.42, 0.06, 1.83, rot, PBLUE, null, true);
       box(g, p.x - c * 0.6, y + 1.22, p.z - s * 0.6, 2.0, 0.03, 1.36, rot, WHITE, null, true);   // (the roof white: the stock car's may be black)
       box(g, p.x - c * 0.4 + s * 0.3, y + 1.24, p.z - s * 0.4 - c * 0.3, 0.2, 0.11, 0.55, rot, PBLUE, [0.3, 0.5, 1], true);
       box(g, p.x - c * 0.4 - s * 0.3, y + 1.24, p.z - s * 0.4 + c * 0.3, 0.2, 0.11, 0.55, rot, RED, [1, 0.35, 0.3], true); };
     // the ambulance: a white van, a red band, a light bar
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4); const c = Math.cos(rot), s = Math.sin(rot);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true); const c = Math.cos(rot), s = Math.sin(rot);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.03, 1.48, rot, WHITE, null, true);   // (the roof white)
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.4, 0.5, 1], true); };
     // a motorbike on its stand (an underbone or a scooter, as most on the plateau's roads): two wheels, the body, the seat, the bars; col the paint

@@ -91,10 +91,10 @@
       box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); };
     // the police car: white, the dark-blue panel low along the sides, the greenish-yellow reflective band over it, the blue light bar
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 3); box(g, p.x, y + 0.38, p.z, 4.38, 0.26, 1.92, rot, PBLUE, null, true); box(g, p.x, y + 0.66, p.z, 4.36, 0.1, 1.93, rot, FYEL, null, true);
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 3, undefined, true); box(g, p.x, y + 0.38, p.z, 4.38, 0.26, 1.92, rot, PBLUE, null, true); box(g, p.x, y + 0.66, p.z, 4.36, 0.1, 1.93, rot, FYEL, null, true);
       box(g, p.x, y + 1.42, p.z, 0.22, 0.12, 1.1, rot, RBLUE, [0.4, 0.6, 1], true); };
     // the ambulance: a white van, the red reflective stripe, the band of green and yellow blocks under it, the blue light bar; no lettering
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.03, 1.48, rot, WHITE, null, true); box(g, p.x, y + 0.92, p.z, 4.62, 0.08, 1.93, rot, RED, null, true);
       for (let k = 0; k < 6; k++) { const d = (k - 2.5) * 0.76; box(g, p.x + c * d, y + 0.66, p.z + s * d, 0.76, 0.22, 1.935, rot, k % 2 ? YEL : GRN, null, true); }
       box(g, p.x + c * 0.9, y + 1.86, p.z + s * 0.9, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.4, 0.5, 1], true); };

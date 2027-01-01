@@ -39,6 +39,7 @@ def game_line():
 #      climb from the lake up the hill (~78 m); only the lakeside quay kept at least 2.4 m above the lake (the surface model dips into the water there),
 #      the two bridges over the water (Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake) level at 2.6 m above it ----
 BRIDGES = [[a, b] for a, b in J['bridges'] if b - a > 20]   # (the short ones are culverts: no parapets)
+PRE = json.load(open(os.path.join(HERE, 'zurich-prehodi.json')))   # (the free ways across the rails, user 1. 1. 2027 (P26): rows of def.prehodi, each along the middle of the tracks' opening in the barrier, its height the drawn ground's)
 def game_heights(Pn):
     s0 = np.arange(NP) * STEP
     hs = ndimage.gaussian_filter1d(H, 6, mode='wrap')
@@ -178,7 +179,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const ZH_H = [%(zh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xcfdbe6, sun: 0xfff1da, sunI: 1.16, sky: 0xbcd5f0, gnd: 0x6d6c64, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [70, 86, 60], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Zürich: a clear late-summer afternoon, the sun from the south-west over the lake
+    look: { fog: 0xcfdbe6, sun: 0xfff3e0, sunI: 1.16, sky: 0xbcd5f0, gnd: 0x6d6c64, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [70, 86, 60], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Zürich: a clear late-summer afternoon, the sun from the south-west over the lake
     say: 'Zurich',
     zivali: { a: ['swan', 'duck'], t: [], city: true },
     id: 'zurich', name: 'Zürich, Švica', theme: 'zurich', laps: 3, halfWidth: 6.0,
@@ -186,9 +187,13 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Zürich, Switzerland', desc: %(desc_en)s },
     start: [0, 0], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: %(km)s,
     rivals: 11,
+    // the barrier's own line on the right at Central: behind the tram tracks that swing out of the road on the inside of the bend and come back (13.1 m from the road's middle at 4572 m)
+    rob: [[1, [4538, 12.5, 4574, 15, 4586, 14.1, 4600, 12.7, 4606, 12.5]]],
+    // the free ways across the rails (Core.Track._buildStubs; tools/zurich/zurich-prehodi.json): where tram tracks leave the road through the barrier a car may follow them, about 20 m, to a low edge across their end
+    prehodi: [%(pre)s],
     // the race with traffic on a circuit (Core.ways): both ways round, none by the start line; the city's mix, no bicycles or people on the road
     ringTf: true, traffic: { mix: [0.62, 0.24, 0.03, 0.05, 0.06], bike: 0, foot: 0 },
-    comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. When a gate in the fence drops, a tram is coming through!'],
+    comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. Where the rails run through the fence, a tram may be coming!'],
       goTraffic: ["And they're off! Watch the traffic and the trams!", 'Away they go! And remember, a tram never swerves!'] },
     elev: ZH_H.map((h, i) => [i / ZH_H.length, h / 10]),
     widths: %(widths)s,
@@ -202,7 +207,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), zh=zh, desc=json.dumps(DESC % ('%.1f' % (Ln / 1000)).replace('.', ','), ensure_ascii=False), desc_en=json.dumps(DESC_EN % ('%.1f' % (Ln / 1000))), widths=json.dumps(widths(Ln)),
-           br=json.dumps([[round(a * sc, 1), round(b * sc, 1)] for a, b in BRIDGES]), names='\n'.join(names), pts=pts)
+           br=json.dumps([[round(a * sc, 1), round(b * sc, 1)] for a, b in BRIDGES]), pre=',\n      '.join(json.dumps(r) for r in PRE), names='\n'.join(names), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zurich.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the lake' % (hk.min() - LAKE, hk.max() - LAKE))
 
@@ -274,14 +279,18 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's street furniture
    within 150 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
    digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), rl: roof:levels as lv, yr: {bld: start_date}, col: {bld:
-   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades], rc: the roofs' own colours, two characters a bld row (tools/zurich/posnetek.py)} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
    lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
    backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
    [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
    kind: l lime, p plane, m maple, k horse chestnut, c conifer, b broadleaved, '' untagged, crown: diameter_crown m, 0 untagged], woods: [kind b, c or x mixed
    (leaf_type), [x, z, ...] ring]}; trams:
    the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py); rf: the real roofs within 75 m, a string a bld row ('' none), packed as
-   tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0); tm: the trees within 108 m as measured [x0, z0, a string, seven characters a
+   tree: x, z (two each, 0.3 m), height (0.4 m), crown (0.3 m), kind: 0 broadleaved, 1 plane, 2 conifer, 3 maple, 4 horse chestnut, 5 broadleaved
+   evergreen; + 10 OSM's place] (tools/zurich/posnetek.py; source: swisstopo, swissSURFACE3D, swissALTI3D, SWISSIMAGE); tl: the ground within 96 m
+   by cells of 4 m as the aerial image shows it [x0, z0, cells a row, a string: three cells a character, 1 paved, 2 grass, 0 neither for certain;
+   characters from 64 on: a run of empty ones in base 26, the lowest digit first] (the same source). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -325,6 +334,10 @@ def build_world():
     sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains, open roofs, hung lamps, signals, bollards, bicycle stands, platforms)
     fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
+    rp = os.path.join(HERE, 'zurich-strehe.json'); RC = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/posnetek.py: the roofs' colours)
+    if FAC and len(RC) == 2 * len(J['bld']): FAC['rc'] = RC
+    tp = os.path.join(HERE, 'zurich-drevesa.json'); TMS = json.load(open(tp)) if os.path.exists(tp) else [0, 0, '']   # (tools/zurich/posnetek.py: the trees as measured)
+    lp = os.path.join(HERE, 'zurich-tla.json'); TLS = json.load(open(lp)) if os.path.exists(lp) else [0, 0, 1, '']   # (the same: where the ground is paved and where it is grass)
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
@@ -342,6 +355,8 @@ def build_world():
         'side': SIDE,
         'marks': [[m[0], m[2], round(m[3] * sc), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
+        'tm': TMS,
+        'tl': TLS,
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],

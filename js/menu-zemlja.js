@@ -10,7 +10,7 @@
    pins and names (place, length), none over another. A tap on a country or its name colours it and turns the Earth to it, closer; a tap on a
    place's name or pin goes straight to the track step with that track shown, no card on the Earth (the user's of 30. 12. 2026); a tap on the
    sea: no country chosen. Back (the phone's: the history, one with the quick list's; Esc; the pad's B): no country chosen, then the Earth closed.
-   Four buttons at the top right, one per colour (GUMBI), choose which tracks are shown: all at first (each opening), one always stays on; a
+   Five buttons at the top right, one per colour (GUMBI), choose which tracks are shown: all at first (each opening), one always stays on; a
    country without a track shown is neither coloured nor named nor tapped, the line under WORLD counts what is shown.
    The battery: it draws only while something moves (a flight, a drag, the glide, the zoom easing, a name fading), the
    screen under it rests while it covers it (o.rest, o.wake); a weak phone (navigator.deviceMemory <= 4 or a texture limit under 4096)
@@ -37,9 +37,9 @@ window.MenuZemlja = (function () {
   const vrsta = (id) => VR[id] || 'trava', VC = { dirkalisce: '30, 150, 255', sneg: '255, 255, 255', trava: '40, 200, 80', mivka: '255, 205, 40', nevarne: '8, 8, 8' };
   // a country's kind: most of its tracks' (a tie: dangerous, snow, sand, circuit, grass)
   const ORD = ['nevarne', 'sneg', 'mivka', 'dirkalisce', 'trava'];
-  // the buttons at the top right (the user's of 31. 12. 2026): one per colour, which tracks the Earth shows; the dark (dangerous) roads,
-  // without a button of their own, go with the green ones (both open roads)
-  const GUMBI = [['dirkalisce', 'Circuits', ['dirkalisce']], ['trava', 'Grass', ['trava', 'nevarne']], ['mivka', 'Sand', ['mivka']], ['sneg', 'Snow', ['sneg']]];
+  // the buttons at the top right (the user's of 31. 12. 2026): one per colour, which tracks the Earth shows; the fifth, of 1. 1. 2027 (P29):
+  // the dark (dangerous) roads, until then with the green ones. [kind, its name for a screen reader and the mouse in English and in Slovenian, its tracks' kinds]
+  const GUMBI = [['dirkalisce', 'Circuits', 'Dirkališča', ['dirkalisce']], ['trava', 'Grass', 'Trava', ['trava']], ['mivka', 'Sand', 'Mivka', ['mivka']], ['sneg', 'Snow', 'Sneg', ['sneg']], ['nevarne', 'Dark roads', 'Temne ceste', ['nevarne']]];
   function vrstaC(ids) { const n = {}; for (const id of ids) n[vrsta(id)] = (n[vrsta(id)] || 0) + 1; return ORD.reduce((a, k) => (n[k] || 0) > (n[a] || 0) ? k : a, ORD[0]); }
   const calmQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null, calm = () => !!(calmQ && calmQ.matches);   // (asked each time: the setting may change)
   const I = {
@@ -51,6 +51,7 @@ window.MenuZemlja = (function () {
     trava: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 21C12 14 8.5 9.5 3.5 8.5 3.5 15 6.5 20 12 21ZM12 21c0-8 3.5-13.5 8.5-15C21 13.5 18 19.5 12 21Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     mivka: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="6.5" r="2.6" fill="currentColor"/><path d="M2.5 19.5C6 12 9.5 10.5 12 13.5s5 3.5 9.5 6ZM12 13.5c-2 2-2 4-1 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     sneg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25l-16.4 9.5M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    nevarne: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21.5C7 16.5 18 17.5 18 13S6.5 12 6.5 8 12 5.5 15 2.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>',   // (a winding mountain road)
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2" fill="#ffc629"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -101,7 +102,7 @@ window.MenuZemlja = (function () {
     return by;
   }
   // the kinds shown (R.on: the buttons on): each country's tracks of them; one with none of them is not there (no colour, no name, no tap)
-  const isOn = (id) => GUMBI.some(g => R.on.has(g[0]) && g[2].includes(vrsta(id)));
+  const isOn = (id) => GUMBI.some(g => R.on.has(g[0]) && g[3].includes(vrsta(id)));
   const shownC = () => [...R.C.values()].filter(c => c.ids.length);
   function count() { const C = shownC(); return K.tracks(C.reduce((n, c) => n + c.ids.length, 0)) + ' · ' + C.length + (C.length === 1 ? ' country' : ' countries'); }
   function toggle(k) {
@@ -366,7 +367,7 @@ window.MenuZemlja = (function () {
     el.addEventListener('pointerdown', (e) => {
       if (!R || e.target.closest('.zem-sq')) return;
       const p = pos(e); R.pts.set(e.pointerId, p);
-      if (R.pts.size === 1) R.drag = { x: p[0], y: p[1], t: performance.now(), moved: 0, target: e.target, last: performance.now() };
+      if (R.pts.size === 1) R.drag = { x: p[0], y: p[1], t: e.timeStamp, moved: 0, target: e.target, last: performance.now() };
       if (R.pts.size === 2) { const [a, b] = [...R.pts.values()]; R.pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]), z0: R.d }; if (R.drag) R.drag.moved = 99; }
       R.fly = null; R.vlat = R.vlon = 0; hideHint();
     });
@@ -390,7 +391,7 @@ window.MenuZemlja = (function () {
         const g = R.drag; R.drag = null; R.upAt = [e.clientX, e.clientY];
         if (performance.now() - g.last > 80) R.vlat = R.vlon = 0;   // (held still before letting go: no glide)
         kick();
-        if (e.type === 'pointerup' && g.moved < 8 && performance.now() - g.t < 400) {
+        if (e.type === 'pointerup' && g.moved < 8 && e.timeStamp - g.t < 400) {   // (by the finger's own times, not when a busy page came to them: on a slow phone a short tap was taken for a long hold and did nothing)
           R.vlat = R.vlon = 0;
           const m = g.target.closest && g.target.closest('[data-t], [data-c]');
           if (m) { o.click(); if (m.dataset.t) dropClick(); pickMark(m.classList.contains('zp') ? nearPin(g.x, g.y, 26) || m : m); } else tapAt(g.x, g.y);
@@ -434,7 +435,7 @@ window.MenuZemlja = (function () {
       '<button class="zem-sq zem-zoom zem-out" data-zoom="1" aria-label="Farther">' + I.minus + '</button>' +
       '<button class="zem-sq zem-zoom zem-home" data-home aria-label="The track shown">' + I.home + '</button>' +
       '<button class="zem-sq zem-zoom zem-night" data-night aria-pressed="' + night() + '" aria-label="Night: where it is night now" title="Night">' + I.night + '</button>' +
-      GUMBI.map(([k, name]) => '<button class="zem-sq zem-kind zem-k-' + k + '" data-kind="' + k + '" style="--vc: ' + VC[k] + '" aria-pressed="true" aria-label="' + name + '" title="' + name + '">' + I[k] + '</button>').join('') +
+      GUMBI.map(([k, en, sl]) => [k, window.Lang && Lang.cur === 'sl' ? sl : en]).map(([k, name]) => '<button class="zem-sq zem-kind zem-k-' + k + '" data-kind="' + k + '" style="--vc: ' + VC[k] + '" aria-pressed="true" aria-label="' + name + '" title="' + name + '">' + I[k] + '</button>').join('') +
       '<div class="zem-hint" aria-hidden="true">' + (coarse ? 'Drag to turn · pinch to zoom · tap a country' : 'Drag to turn · scroll to zoom · click a country') + '</div></div>' +
       '<div class="zem-pins"></div><div class="zem-load" aria-hidden="true">Loading the Earth…</div>';
     aim(el, o); o.root.appendChild(el);

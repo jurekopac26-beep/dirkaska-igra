@@ -1320,8 +1320,19 @@
     if (look === 'car' && car) { const d = wrapA(Math.atan2(car.x - _w.x, car.z - _w.z) - yaw - tl) + tl; P.torso.rotation.y += clamp(d * 0.35, -0.5, 0.5); P.head.rotation.y = clamp(d - P.torso.rotation.y, -1.1, 1.1); }
     else if (typeof look === 'number') P.head.rotation.y = look;
     if (sg.s && sg.s.tw) P.torso.rotation.y += sg.s.tw;
+    if (umik(p, P, _w.x, _w.y, _w.z, yaw, Sc)) return;
     P.root.updateMatrixWorld(true);
     write(P, show, Sc.pos, Sc.nor);
+  }
+  // out of a car's way (js/world-beg.js): whoever had to leave its place is drawn where it ran to, running (its hands empty), or not at all (gone);
+  // true: written already. (OUT: the world the scenes posed now belong to)
+  let OUT = null;
+  function umik(p, P, x, y, z, yaw, Sc, pet) {
+    const a = OUT && typeof Beg !== 'undefined' ? Beg.clovek(OUT, p, x, y, z, yaw) : null; p.zun = !!a; if (!a) return false;
+    if (a.hid) { p.uh = false; const pp = P.parts, np = pp.length; if (np) { D0 = Math.min(D0, pp[0].o); D1 = Math.max(D1, pp[np - 1].o + pp[np - 1].P.length); } for (const pt of pp) Sc.pos.fill(0, pt.o, pt.o + pt.P.length); return true; }
+    const R = P.root; let dy = 0; if (pet) dy = a.st !== 2 ? 0.07 * Math.abs(Math.sin(a.d * 3)) : 0;
+    else { p.uh = false; const J = a.st === 1 ? poseJ('run', a.d * STRIDE.run + p.ph * TAU) : a.st === 3 ? poseJ('walk', a.d * STRIDE.walk + p.ph * TAU) : poseJ('stand', 0); setJ(P, J); dy = (J.dy || 0) * P.sc; }
+    R.position.set(a.x, a.y + dy, a.z); R.rotation.set(0, a.w, 0); R.updateMatrixWorld(true); write(P, null, Sc.pos, Sc.nor); return true;
   }
   let D0 = 0, D1 = 0;   // (the span of the scene's arrays its posing wrote, every figure's parts one after the other: poseScene uploads only that)
   function write(P, show, pos, nor) {   // the joints' matrices on the baked parts
@@ -1347,7 +1358,7 @@
       else if (sg.fence && !(stay && Sc.pass >= 0)) dy = 0.05 * Math.abs(Math.sin(t * 9));   // (barking, jumping at the fence)
       placeOf(Sc, pl, _w); const fc = s.face || [0, -1]; yaw = F.yaw(fc[0], fc[1]);
       if (sg.aa != null && !s.on && t - sg.t0 < ARR_T) { const u = clamp((t - sg.t0) / ARR_T, 0, 1), y0 = F.yaw(Math.cos(sg.aa), Math.sin(sg.aa)); yaw = y0 + wrapA(yaw - y0) * u * u * (3 - 2 * u); } }
-    const P = p.P; P.root.position.set(_w.x, _w.y + dy, _w.z); P.root.rotation.set(0, yaw, 0); P.root.updateMatrixWorld(true); write(P, null, Sc.pos, Sc.nor);
+    const P = p.P; if (umik(p, P, _w.x, _w.y, _w.z, yaw, Sc, true)) return; P.root.position.set(_w.x, _w.y + dy, _w.z); P.root.rotation.set(0, yaw, 0); P.root.updateMatrixWorld(true); write(P, null, Sc.pos, Sc.nor);
   }
   // a moving camera's head on its tower: it pans slowly before the car comes, then follows it
   function poseMover(Sc, Mv, t, car) {
@@ -1397,11 +1408,12 @@
       const P = p.P, st = P.seat; if (!st) { if (P.fix) poseCam(Sc, p, fixed ? 0 : t, car); else poseWalker(Sc, p, fixed ? 0 : t, car); continue; }
       const f = standUp(Sc, p, carA, dt, fixed);
       const sig = f > 0 ? -1 : (car && carA > -60 && carA < Sc.len + 30 ? 1 : 0);
-      if (!fixed && sig === p.sig && sig >= 0 && p.wet === WET) continue; p.sig = sig; p.wet = WET;   // (still: not posed again; the rain's start or end: all again)
+      if (!fixed && sig === p.sig && sig >= 0 && p.wet === WET && !p.zun && !(p.beg && (p.beg.st || p.beg.hid))) continue; p.sig = sig; p.wet = WET;   // (still: not posed again; the rain's start or end: all again)
       const up = poseJ(st.up || (st.k < 0.55 ? 'cheer' : st.k < 0.75 ? 'jump' : st.k < 0.9 ? 'wave' : 'phoneUp'), t * 6.5 + st.k * 9), sit = poseJ(st.pose || (st.k < 0.65 ? 'sit' : 'sitLean'));
       const J = umbrella(p, mixJ(sit, up, f), null, f > 0.5 ? (st.up || '') : (st.pose || 'sit')); _w.set(st.x, st.y + (Sc.lift != null ? Sc.lift : 0.42) * f, st.z + (Sc.fwd != null ? Sc.fwd : 0.05) * f).applyMatrix4(G.m);   // (Bathurst's stand: up on the bench; the others' stands: a step forward, off it)
       P.root.position.set(_w.x, _w.y + (J.dy || 0) * P.sc, _w.z); P.root.rotation.set(0, G.yaw, 0); P.root.scale.setScalar(P.sc); setJ(P, J);
       if (sig === 1 && car) { const d = wrapA(Math.atan2(car.x - _w.x, car.z - _w.z) - G.yaw); P.head.rotation.y = clamp(d, -1.1, 1.1); }
+      if (umik(p, P, _w.x, _w.y, _w.z, G.yaw, Sc)) continue;
       P.root.updateMatrixWorld(true); write(P, P.show || null, Sc.pos, Sc.nor);
     }
   }
@@ -1417,7 +1429,7 @@
   function poseCam(Sc, p, t, car) {
     const P = p.P, F = P.fix; let yaw = F.yaw + 0.6 * Math.sin(t * 0.21 + p.ph * 6);
     if (car && Math.hypot(car.x - F.x, car.z - F.z) < 220) yaw = Math.atan2(car.x - F.x, car.z - F.z);
-    P.root.position.set(F.x, F.y, F.z); P.root.rotation.set(0, yaw, 0); P.root.scale.setScalar(P.sc); setJ(P, poseJ('cam'));
+    P.root.position.set(F.x, F.y, F.z); P.root.rotation.set(0, yaw, 0); P.root.scale.setScalar(P.sc); setJ(P, poseJ('cam')); if (umik(p, P, F.x, F.y, F.z, yaw, Sc)) return;
     P.root.updateMatrixWorld(true); write(P, P.show || null, Sc.pos, Sc.nor);
   }
   function poseWalker(Sc, p, t, car) {
@@ -1431,6 +1443,7 @@
     const pose = mv ? (w.carry ? 'carryWalk' : 'walk') : (w.carry ? 'carry' : 'stand'), J = umbrella(p, poseJ(pose, mv ? d * STRIDE.walk + p.ph * TAU : 0), null, pose);
     P.root.position.copy(_w); P.root.rotation.set(0, yaw, 0); P.root.scale.setScalar(P.sc); setJ(P, J);
     if (!mv && car) { const dh = wrapA(Math.atan2(car.x - _w.x, car.z - _w.z) - yaw); P.head.rotation.y = clamp(dh, -1.0, 1.0); }
+    if (umik(p, P, _w.x, _w.y, _w.z, yaw, Sc)) return;
     P.root.updateMatrixWorld(true); write(P, P.show || null, Sc.pos, Sc.nor);
   }
   function poseScene(Sc, t, car, fixed) {
@@ -1558,6 +1571,7 @@
     for (const Sc of W.scenes) Sc.ts = t;
   }
   function step(W, t, car, cam, rp) {
+    OUT = car ? W.o : null;
     if (!car) {   // no car (the world test): every scene in its first pose, as built (dry: no umbrellas)
       WET = false; for (const Sc of W.scenes) { reset(Sc); Sc.on = false; Sc.grp.visible = true; Sc.ppl.visible = true; poseScene(Sc, 0, null, true); }
       W.root.visible = true; smokeStep(W, 0, true); if (W.umb) { W.umb.count = 0; W.umb.visible = false; } W.cs = null; W.lt = 0; return;

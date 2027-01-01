@@ -426,7 +426,7 @@
     const SR = SR0 ? World.cesta.stranske(T, def.stranske, { tla: vrGround, rob: vergeAt, ton: edgeTone, odprta: !!T.open, drzava: drzC || undefined, barva: drzC ? undefined : false }) : null;
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SR.n; }
     const naSR = (x, z) => { if (SR) for (const k of SR.krogi) if ((x - k[0]) ** 2 + (z - k[1]) ** 2 < k[2] * k[2]) return true; return false; };
-    const off = new GB();   // (what lands on a side road: built and dropped, so the generators' sequences stay as they were)
+    const off = new GB(); off.dropped = true;   // (what lands on a side road: built and dropped, so the generators' sequences stay as they were)
     const carSR = (x, z, rot) => { if (!SR) return false; const c = Math.cos(rot), s = Math.sin(rot); for (const u of [-2.2, 0, 2.2]) for (const v of [-0.9, 0.9]) if (naSR(x + c * u - s * v, z + s * u + c * v)) return true; return false; };   // (a parked car's footprint, either way round, on a side road)
     const bendAt = new Uint8Array(N);
     if (RD.double) for (const c of T.corners) if (c.sev >= 2) for (let k = Math.max(0, c.i0 - 25); k <= Math.min(N - 1, c.i1 + 25); k++) bendAt[k] = 1;
@@ -513,7 +513,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const carCols = [[0.86, 0.86, 0.84], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.24, 0.36, 0.26], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
-    const parked = (g, x, y, z, rot, RC) => { caCar(g, x, y, z, rot, vary(carCols[Math.floor(RC() * carCols.length)], RC, 0.12)); if (SN) { const c = Math.cos(rot), s = Math.sin(rot); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 2.1, 0.08, 1.5, rot, [0.95, 0.96, 0.99]); } };
+    const parked = (g, x, y, z, rot, RC) => { const own = caCar(g, x, y, z, rot, vary(carCols[Math.floor(RC() * carCols.length)], RC, 0.12)); if (SN && !own) { const c = Math.cos(rot), s = Math.sin(rot); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 2.1, 0.08, 1.5, rot, [0.95, 0.96, 0.99]); } };
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
     const TB = World.table ? World.table.on(out, T, { alts: cpAlt, at: vergeAt, ground: vrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)
@@ -752,7 +752,7 @@
           const A = [ax, ay + 0.05, az], B = [bx, by + 0.05, bz], C = [bx, by + 1.3, bz], D = [ax, ay + 1.3, az]; g.quadO(A, B, C, D, net, [T.px[ia], ay, T.pz[ia]]); g.quadO(A, B, C, D, [0.8, 0.34, 0.06], [ax + (ax - T.px[ia]), ay, az + (az - T.pz[ia])]);
           if (i % 2 === 0) ouRod(g, [ax, ay - 0.2, az], [ax, ay + 1.45, az], 0.035, [0.3, 0.3, 0.32], 4); nNet++; } }
     }
-    const skier = S.skiers ? new IChunks(skierGeo(), matV, 600) : null;
+    const skier = S.skiers ? new IChunks(skierGeo(), matV, 600) : null; if (skier) skier.beg = true;   // (out of a car's way: js/world-beg.js)
     let nHid = 0; if (skier && SR) { const a0 = skier.add.bind(skier); skier.add = (x, y, z, ...r) => { if (naSR(x, z)) { nHid++; return; } return a0(x, y, z, ...r); }; }   // (a skier on a side road: left out, the sequence kept)
     if (S.skiers) {
       const RS = rng(S.seed * 7 + 5), jk = [[0.86, 0.12, 0.12], [0.12, 0.3, 0.7], [0.95, 0.75, 0.1], [0.1, 0.1, 0.12], [0.2, 0.62, 0.36], [0.95, 0.95, 0.95], [0.9, 0.4, 0.62], [0.36, 0.7, 0.88]];
@@ -786,11 +786,11 @@
       }
       out.skiTracks = nt;
     }
-    let skiIm = null;
+    let skiIm = null; const nic = new THREE.Vector3(0, 0, 0);
     if (SR) for (let k = skiMov.length - 1; k >= 0; k--) { const m = skiMov[k]; let hit = false; for (let q = 0; q <= 4 && !hit; q++) { const u = (q / 4 - 0.5) * m.len; hit = naSR(m.x + Math.cos(m.fall) * u, m.z + Math.sin(m.fall) * u); } if (hit) { skiMov.splice(k, 1); nSki--; } }   // (no skier's run across a side road)
     if (skiMov.length) { skiIm = new THREE.InstancedMesh(skierGeo(), matV, skiMov.length); skiIm.castShadow = true; skiIm.frustumCulled = false; const cc = new THREE.Color(); skiMov.forEach((m, k) => { cc.setRGB(m.col[0], m.col[1], m.col[2]); skiIm.setColorAt(k, cc); }); root.add(skiIm); }
-    const moveSkiers = (t) => { if (!skiIm) return; for (let k = 0; k < skiMov.length; k++) { const m = skiMov[k], u = ((t * m.v + m.ph) % m.len), x = m.x + Math.cos(m.fall) * (u - m.len / 2), z = m.z + Math.sin(m.fall) * (u - m.len / 2), y = vrGround(x, z);
-      eu.set(0, -m.fall + 0.35 * Math.sin(t * 1.6 + m.ph), 0); qt.setFromEuler(eu); v3.set(x, y, z); m4.compose(v3, qt, one); skiIm.setMatrixAt(k, m4); } skiIm.instanceMatrix.needsUpdate = true; };
+    const begOn = typeof Beg !== 'undefined', moveSkiers = (t) => { if (!skiIm) return; for (let k = 0; k < skiMov.length; k++) { const m = skiMov[k], u = ((t * m.v + m.ph) % m.len), x = m.x + Math.cos(m.fall) * (u - m.len / 2), z = m.z + Math.sin(m.fall) * (u - m.len / 2), y = vrGround(x, z);
+      eu.set(0, -m.fall + 0.35 * Math.sin(t * 1.6 + m.ph), 0); const a = begOn && Beg.clovek(out, m, x, y, z, eu.y); if (a) eu.y = a.w; qt.setFromEuler(eu); if (a) v3.set(a.x, a.y, a.z); else v3.set(x, y, z); m4.compose(v3, qt, a && a.hid ? nic : one); skiIm.setMatrixAt(k, m4); } skiIm.instanceMatrix.needsUpdate = true; };
 
     /* ---- the trees by the land cover (instanced per 96 m chunk): none on the runs, the water, the plots, the road ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), TK = S.trees.kinds;

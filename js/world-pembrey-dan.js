@@ -81,7 +81,7 @@
       st.posts++; return true;
     };
     const rescue = (x, z, rot, col, band) => {   // an intervention car: an estate in red (rescue) or white (medical), a light bar, a band
-      const y = lowY(x, z, 1.2) + 0.02, g = G(x, z); parkedCar(g, x, y, z, rot, col, 3);
+      const y = lowY(x, z, 1.2) + 0.02, g = G(x, z); parkedCar(g, x, y, z, rot, col, 3, undefined, true);
       box(g, x, y + 1.58, z, 0.22, 0.12, 1.2, rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.95], true); box(g, x, y + 0.66, z, 4.5, 0.16, 1.93, rot, band, null, true);
       claim(x, z, 2.6);
     };
@@ -95,7 +95,7 @@
       const g = G(x, z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(x, z, 2.2);
       for (const d of [-0.45, 0.45]) box(g, x + c * d, y, z + s * d, 0.62, 0.62, 2.0, rot, DARK, null, true); shade(x, z, 2.7, 1.3, rot, 0.4, 0.75);
       box(g, x, y + 0.55, z, 4.6, 0.12, 2.0, rot, STEEL, lite(STEEL, 0.9), true); box(g, x + c * 2.9, y + 0.4, z + s * 2.9, 1.4, 0.1, 0.12, rot, STEEL, null, true);
-      if (col) { const k = R(); if (k < 0.5) parkedCar(g, x, y + 0.67, z, rot, col, 0); else box(g, x, y + 0.67, z, 3.9, 1.0, 1.75, rot, [0.6, 0.62, 0.66], [0.66, 0.68, 0.72], true); }
+      if (col) { const k = R(); if (k < 0.5) parkedCar(g, x, y + 0.67, z, rot, col, 0, undefined, true); else box(g, x, y + 0.67, z, 3.9, 1.0, 1.75, rot, [0.6, 0.62, 0.66], [0.66, 0.68, 0.72], true); }
     };
     const van = (x, z, rot, col) => {   // a high van: the body, the cab's window band, the wheels
       const g = G(x, z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(x, z, 2.6) + 0.02;

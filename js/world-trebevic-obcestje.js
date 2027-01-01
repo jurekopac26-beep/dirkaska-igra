@@ -550,6 +550,8 @@
       }
     }
     AT.forEach((name, k) => { const a = new Float32Array(used * 3); for (let i = 0; i < used; i++) for (let j = 0; j < 3; j++) a[i * 3 + j] = V[i * 9 + k * 3 + j]; g.setAttribute(name, new THREE.BufferAttribute(a, 3)); });
+    // the people who run out of a car's way (js/world-beg.js): where each one's points, still one after the other, are now
+    for (const m of g.userData.beg || []) { let a = 0, b = 0; for (let i = 0; i < m[0] + m[1]; i++) { if (ix[i] >= b) b = ix[i] + 1; if (i === m[0] - 1) a = b; } m[0] = a; m[1] = b - a; }
     g.setIndex(new THREE.BufferAttribute(used > 65535 ? ix : new Uint16Array(ix), 1));
     if (g.boundingBox) g.computeBoundingBox();
     g.computeBoundingSphere();
