@@ -190,8 +190,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // Isuna), over a drop too (it never falls); what is drawn still holds a car: the rails, the concrete, the bridge's parapets (def.rock, tools/tianmen-ovire.mjs)
 {
   // [metres after the start line, side]: free (two of them over the deep drops left of the start and the finish), and drawn
-  const FREE = [[-20, -1], [1125, 1], [4180, -1], [4260, -1], [4260, 1]];
-  const HELD = [[60, -1], [450, 1], [1500, 1], [2100, -1], [3325, -1], [3325, 1], [4185, 1]];
+  const FREE = [[-25, -1], [1125, 1], [4235, -1], [4260, -1], [4260, 1]];
+  const HELD = [[0, -1], [4185, -1], [60, -1], [450, 1], [1500, 1], [2100, -1], [3325, -1], [3325, 1], [4185, 1]];
   const orig = Math.random;
   const race = (m, d, a, v, car) => {   // the player alone, its middle d metres right of the road's middle, turned by a from the road's direction
     Math.random = seeded(3);
@@ -214,7 +214,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const bank = [[1200, -1], [1250, -1], [2950, -1], [1735, 1]].map(([m, sd]) => go(m, sd, 0.5, 14));
   check('no barrier drawn, the ground rising by the road: the slope holds the car, past where the invisible fence stood', bank.every(x => x.wall > 0 && !x.put && !x.fell && x.past > 0.3 && x.out < 10), bank.map(say).join(', '));
   const held = HELD.map(([m, sd]) => go(m, sd, 0.5, 18));
-  check('what is drawn holds a car: the rails, the hairpins\' concrete, both parapets of the bridge, the walls under it, the finish\'s crowd fence', held.every(x => x.wall > 0 && !x.put && x.past < (x.m > 4170 ? 3.2 : 0.3)), held.map(say).join(', '));
+  check('what is drawn holds a car: the rails, the black and white blocks by the start and the finish (K1877), the hairpins\' concrete, both parapets of the bridge, the walls under it, the finish\'s crowd fence', held.every(x => x.wall > 0 && !x.put && x.past < (x.m > 4170 ? 3.2 : 0.3)), held.map(say).join(', '));
   // inside a hairpin the line of the upper leg's bank ends at the middle between the legs (K1771): the car does not jump up to the upper leg's height, nor is it wedged
   // between the line's two sides (it can drive away: back, forwards or back with the wheel turned). [metres, side, angle, speed, car]
   const legs = [[320, -1, 0.25, 30, 'muscle'], [550, -1, 0.25, 30, 'kaze'], [600, -1, 0.6, 22, 'formula'], [740, 1, 0.6, 22, 'formula'], [1300, -1, 0.6, 22, 'formula'], [3030, -1, 0.45, 38, 'kaze'], [3680, 1, 0.45, 38, 'kaze']].map(([m, sd, a, v, car]) => {
