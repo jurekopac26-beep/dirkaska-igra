@@ -6,7 +6,7 @@
 // @run with ^js/(garage3d|garage-klik|garage)\.js$
 import { odpri } from './garaza-klik-pomoc.mjs';
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + t); };
-const MORA = { gume: ['gume'], platisca: ['platisca'], motor: ['filter_zraka', 'turbo'], krilo: ['krilo'], aero: ['aero'], amortizerji: ['amortizerji'], zavore: ['zavore'], celjusti: ['celjusti'] };
+const MORA = { gume: ['gume'], platisca: ['platisca'], motor: ['filter_zraka', 'turbo'], krilo: ['krilo'], spojler_spredaj: ['spojler_spredaj'], amortizerji: ['amortizerji'], zavore: ['zavore'], celjusti: ['celjusti'] };
 
 // (del: this quarter of all the vehicles, null three of them; the quarters side by side)
 async function pogled(w, h, del) {
