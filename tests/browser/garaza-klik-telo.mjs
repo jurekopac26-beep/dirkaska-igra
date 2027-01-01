@@ -262,10 +262,10 @@ if (DEL === 3) {
         if (T.right > Math.min(V.right + 1, innerWidth - 4) || t.scrollWidth > t.clientWidth + 1) e.push('toggle ' + Math.round(T.right) + ' of ' + innerWidth); if (B.width && B.right > T.left + 1) e.push('buttons over each other');
         if (what !== 'closed' && (!B.width || (price && !q('.gk-gl').innerText.includes(P.num(price))))) e.push('no words or no price in the button'); if (B.width) for (const c of q('.gk-gl').children) { const z = box(c); if (z.left < B.left + 2 || z.right > B.right - 2 || z.top < B.top || z.bottom > B.bottom) e.push('words out of the button: ' + c.textContent); }
         if (H.width && N.some(b => b.width && b.left < H.right && b.right > H.left && b.top < H.bottom && b.bottom > H.top)) e.push('numbers over the hint'); if (e.length) out.push(`${S.lang} ${what}: ${e.join(', ')}`); };
-      // (the dearest thing the car can get gives the longest words; one that is locked says so instead of its price)
-      let top = [0], shut = null; for (const el in P.EL) for (const o of P.options(el)) if (P.zaklenjen(el, o.k)) shut = [0, el, o.k]; else if (P.price(el, o.k) > top[0]) top = [P.price(el, o.k), el, o.k];
+      // (the dearest thing the car can get gives the longest words)
+      let top = [0]; for (const el in P.EL) for (const o of P.options(el)) if (P.price(el, o.k) > top[0]) top = [P.price(el, o.k), el, o.k];
       for (const lang of ['sl', 'en']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); GarageKlik.draw(); await __adv(0.3, 0.1); look('closed');
-        for (const [what, t, money] of [['to buy', top, 5e6], ['too dear', top, 1], ['locked', shut, 5e6]]) if (t) { S.money = money; GarageKlik.open(t[1]); GarageKlik.M.izberi(t[2]); look(what, t[0]); GarageKlik.back(); } S.money = 5e6; }
+        for (const [what, t, money] of [['to buy', top, 5e6], ['too dear', top, 1]]) { S.money = money; GarageKlik.open(t[1]); GarageKlik.M.izberi(t[2]); look(what, t[0]); GarageKlik.back(); } S.money = 5e6; }
       document.querySelector('#g-lang').click(); return { out, n, top }; });
     seen += r.n; for (const o of r.out) bad.push(`${w}×${h} ${o}`); if (!r.top[0]) bad.push('nothing to buy'); }
   T.check('narrow phones, both languages: »Odpri meni« on the screen, the words for buying in their button, the numbers beside the hint', seen >= 42 && !bad.length, `${bad.length} of ${seen} ` + J(bad.slice(0, 5)));
@@ -321,7 +321,7 @@ if (DEL === 3) {
     for (const [id, els] of [['levs', ['celjusti', 'nalepke', 'zavore', 'luc_pod_avtom', 'zarometi', 'zadnje_luci']], ['muscle', ['zavore', 'luc_pod_avtom']]]) {
       K.back(); K.back(); if (S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.25); S.cars[id].own = true;
       for (const el of els) { S.money = 5e6; g.render(); K.open(el); if (!K.M.st.odprt) K.M.meni(); await __adv(0.3);
-        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k) && !K.P.zaklenjen(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
+        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
         while (G.busy && o.t < 25) { await __adv(0.05, 0.05); o.t = n2(o.t + 0.05); if (!o.new && has('cart.parked') && !has('old.out')) o.new = deck(); if (!o.old && has('pod.back') && D.cart.on) o.old = deck(); }
         const L = D.FIT.log.map(x => x.step), s = D.FIT.log.find(x => x.step === 'swap') || {}, i = (x) => L.indexOf(x), W = ['cart.in', 'cart.parked', 'old.out', 'swap', 'fit', 'pod.back'].map(i);
         o.real = s.old === 'real' && !!s.pod; o.log = L.join(); o.order = W.every((x, j) => x >= 0 && (!j || x > W[j - 1])); o.fits = K.P.has(el) === q.k; o.away = !D.cart.on && !G._dbg.bridge.free; out.push(o); K.back(); K.back(); } }
@@ -345,7 +345,7 @@ if (DEL === 3) {
   const at = () => page.evaluate(() => { const b = document.activeElement.closest('#g-klik [data-a]'); return b ? b.dataset.a : document.activeElement.tagName; }), now = () => page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el || '', GarageKlik.M.st.k, __garage.S.money, Garage3D.busy].join()), got = [];
   const press = async (a, want, key = 'Enter') => { if (a) await page.evaluate((a) => document.querySelector('#g-klik [data-a="' + a + '"]').focus(), a); await page.keyboard.press(key); const f = await at(), s = await now(); got.push([a || key, f, s, f === want]); return s; };
   await press('meni', 'meni'); await page.evaluate(() => GarageKlik.open('platisca'));
-  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.zaklenjen('platisca', k) && !P.owns('platisca', k)); });
+  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.owns('platisca', k)); });
   await press('k:' + k, 'k:' + k); await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.keyboard.press('Enter');
   const a = await now(); await page.evaluate(() => document.querySelector('#g-klik [data-a="meni"]').focus()); await page.keyboard.press('Enter'); const b = await now(), quiet = a === b && a.endsWith('true') && !a.includes('5000000');
   await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.evaluate(async () => { await __until(() => !Garage3D.busy, 500, 0.05); await __adv(0.2, 0.05); }); got.push(['after the show', await at(), await now(), ['k:' + k, 'meni'].includes(await at())]);

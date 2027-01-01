@@ -64,10 +64,12 @@ Odločitev Mateja `proge3-kariera`, možnost 2 (tabla #382, komentar 7164268738)
 
     | Avto (cena) | Faktor | Motor 1/2/3 | Gume | Zavore | Aerodinamika | Vse do vrha |
     |---|---|---|---|---|---|---|
-    | MRAVLJA (7.500) | ×1,00 | 580 / 1.320 / 3.070 | 400 / 850 / 1.300 | 200 / 1.500 / 9.000 | 250 / 600 / 1.100 | 14.470 |
-    | STRELA EV (160.000) | ×1,39 | 810 / 1.850 / 4.290 | 560 / 1.200 / 1.800 | 280 / 2.100 / 12.550 | 350 / 840 / 1.550 | 20.190 |
-    | TITAN (500.000) | ×2,08 | 1.220 / 2.750 / 6.350 | 830 / 1.750 / 2.700 | 420 / 3.100 / 18.750 | 520 / 1.250 / 2.300 | 30.100 |
-    | ŠKORPIJON H (1.400.000) | ×3,00 | 1.740 / 3.960 / 9.210 | 1.200 / 2.550 / 3.850 | 600 / 4.500 / 27.000 | 750 / 1.800 / 3.300 | 43.360 |
+    | MRAVLJA (7.500) | ×1,00 | 660 / 1.520 / 3.450 | 500 / 1.300 / 2.550 | 200 / 1.900 / 18.000 | 250 / 750 / 1.400 | 25.400 |
+    | STRELA EV (160.000) | ×1,39 | 920 / 2.140 / 4.830 | 700 / 1.800 / 3.550 | 280 / 2.650 / 25.100 | 350 / 1.050 / 1.950 | 35.430 |
+    | TITAN (500.000) | ×2,08 | 1.380 / 3.190 / 7.200 | 1.050 / 2.700 / 5.300 | 420 / 3.950 / 37.450 | 520 / 1.550 / 2.900 | 52.850 |
+    | ŠKORPIJON H (1.400.000) | ×3,00 | 1.980 / 4.580 / 10.350 | 1.500 / 3.900 / 7.700 | 600 / 5.700 / 54.000 | 750 / 2.250 / 4.200 | 76.250 |
+
+  - Od 1. 1. 2027 (odločitev uporabnika) so vsi deli odklenjeni, boljši pa dražji: prva skupina dela po ceni iz seznama, druga + 25 %, tretja + 50 %, četrta + 100 % (`RAZRED` v `js/garage-shop.js`); tabela je že s temi cenami.
 
   - Zakaj največ ×3: nagrade rastejo s `careerCarK` do ×5, cena nadgradenj pa za polovico te rasti. Zato nadgradnja dražjega avta nikoli ne zahteva več dirk kot pri najcenejšem.
   - Nadgradnja, kupljena v igri, vgradi dele, vredne največ toliko, kot je igralec plačal (`GarageShop.levelSet`; B665): če so manjkajoči deli dražji od plačila, gredo najmanj vredni vgrajeni deli v zameno. Vpliv stopnje na vožnjo je enak kot prej; prej shranjeni avti obdržijo svoje dele.

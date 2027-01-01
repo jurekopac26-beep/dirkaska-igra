@@ -204,7 +204,6 @@ svg { display: block; }
   box-shadow: 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.sel { background: #e9f6ff; border-color: #36aef2; box-shadow: 0 0 0 3px rgba(54, 174, 242, .25), 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.fit::after { content: '✓'; position: absolute; right: 6px; top: 4px; font: 900 13px/1 var(--f); color: #23894a; }
-.g-tl.lock { opacity: .62; }
 .g-tl .pi { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(20, 32, 51, .3)); }
 .g-tl .pi svg { width: 44px; height: 44px; }
 .g-tl .pi:has(img.pt) { width: 52px; height: 52px; margin: -4px 0; }   /* (18. 12.: the part's picture larger, on a light studio backdrop) */
@@ -360,7 +359,6 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(192px + var(--sb))); 
 #g-klik .gk-gl { min-width: 0; padding: 0 8px; flex-wrap: wrap; align-content: center; gap: 0 7px; line-height: 1.1; border: 2px solid #ffd79a; background: linear-gradient(#f0a030, #c96a10); box-shadow: 0 4px 0 #8a4708, 0 8px 18px rgba(201, 106, 16, .35); }
 #g-klik .gk-gl small { font-size: 15px; font-style: normal; font-weight: 800; display: inline-flex; align-items: center; }
 #g-klik .gk-gl:disabled { cursor: default; border-color: #6b7280; background: linear-gradient(#474d58, #353a43); box-shadow: 0 4px 0 #1b1e24; color: #c3c9d4; }
-#g-klik .gk-gl.zk { padding: 0 10px; flex-wrap: nowrap; font-size: 14px; white-space: normal; text-align: left; }
 #g-klik .gk-gl.je { border-color: #5fae7c; background: linear-gradient(#2f6b48, #234f36); box-shadow: 0 4px 0 #12291c; color: #d9f7e4; }
 #g-klik .gk-vr button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #171e2e; }
 #g-klik[data-st="zaprt"] .gk-gl, #g-klik:not([data-st="zaprt"]) .gk-nam, #g-klik:not([data-st="zaprt"]) .gk-st { display: none; }
@@ -403,7 +401,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(192px + var(--sb))); 
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
 #g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste, najdaljša beseda pri širši pisavi razširi gumb; na nizkem zaslonu ostane v eni in se razširi gumb) */
 #g-klik .gk-moz span { font-size: 12px; font-weight: 800; color: #ffd57e; display: inline-flex; align-items: center; }
-#g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span.zk { color: #b9c2d2; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
+#g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
 
 /* servis: štirje enako široki gumbi, znaki so današnji (narisani za svetlo podlago) */
 #g-klik .gk-moz.gk-sv button { flex: 1 1 0; min-width: 84px; width: auto; }

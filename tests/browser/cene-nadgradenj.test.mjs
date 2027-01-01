@@ -88,7 +88,7 @@ try {
       const tile = num(document.querySelector('.g-tl[data-tile="' + t + ',' + j + '"] i').textContent), btn = num(document.querySelector('.g-mb .buy').firstChild.textContent), m = g.S.money; g.buyMenu(); idle();
       return [tile, btn, m - g.S.money, JSON.stringify(g.S.cars[id].parts[el]) === JSON.stringify([t, j]) ? 1 : 0].join(); }); }
     o.money = g.S.money; o.career = JSON.parse(localStorage.getItem('tdgp-career')).money; return o; }, [SMALL, CARS]);
-  const want = { levs: [320, 130, 700, 300], titan: [670, 270, 1450, 620], skorpijon: [960, 390, 2100, 900] }, spent = Object.values(want).flat().reduce((a, b) => a + b, 0);
+  const want = { levs: [400, 130, 880, 380], titan: [830, 270, 1850, 790], skorpijon: [1200, 390, 2650, 1150] }, spent = Object.values(want).flat().reduce((a, b) => a + b, 0);
   T.check('battery, springs, dampers, anti-roll bars bought in the menu (LEV S, TITAN, ŠKORPIJON H): the tile, the button and the coins taken the same price, dearer on a dear car, fitted; the career has the rest',
     CARS.every(id => want[id].every((p, i) => sm[id][i] === [p, p, p, 1].join())) && sm.money === 100000 - spent && sm.career === sm.money, JSON.stringify(sm));
   const old4 = { deli: { akumulator: 5, vzmeti: 16, amortizerji: 5, stabilizatorji: 5 }, have: { akumulator: [5], vzmeti: [2, 16], amortizerji: [5], stabilizatorji: [5] } };   // (bought before B859 at the shop's price)
