@@ -148,7 +148,9 @@ const near = (a, b, e) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a
     [vr({ wxp: [{ r0: 0, r1: 0.6, at: -400, dur: 10 }, { r0: 0.6, r1: 0, at: 50, dur: 10 }] }), null],   // (a plan of more points: a later change in the run)
     [vr({ wxs: { r0: 1, r1: 0, at: -300, dur: 10 } }), 'suho'],             // (dried: 240 s per unit of rain gone)
     [vr({ wxs: { r0: 1, r1: 0, at: -200, dur: 10 } }), null],
-    [vr({ wxs: { r0: 1, r1: 1, at: 50, dur: 10 }, rain: 1 }), 'mokro']     // (no change: the header's rain)
+    [vr({ wxs: { r0: 1, r1: 1, at: 50, dur: 10 }, rain: 1 }), 'mokro'],    // (no change: the header's rain)
+    [vr({ wxu: [{ od: 0.4, do: 0.5, k: 'toca' }], wxf: [0, 0.1] }), null],  // (a day on its schedule, wxu: hail and snow change the grip)
+    [vr({ wxu: [] }), 'suho']                                                // (an empty schedule: sun all day)
   ];
   const wbad = wx.map((w, i) => (w[0] === w[1] ? '' : i + ': ' + w[0] + ' ≠ ' + w[1])).filter(Boolean);
   check('vreme vožnje: suho, mokro, zima in vreme, ki se spreminja (kot orodje)', !wbad.length, wbad.join('; '));

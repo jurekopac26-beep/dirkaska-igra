@@ -230,6 +230,9 @@ if (pB) {
   const s3 = P3.find(p => p.vreme === 'suho'), w3 = P3.find(p => p.vreme === 'mokro');
   check('a changing weather: lap 1 in the dry profile, lap 2 left out (»vreme se spreminja«), laps 4, 5, 7 in the wet one', s3 && w3 && s3.krogi.uporabljeni.map(r => r.krog).join() === '1' && P3.some(p => p.krogi.izpusceni.some(r => r.krog === 2 && r.razlog === 'vreme se spreminja')) &&
     w3.krogi.uporabljeni.map(r => r.krog).join() === '4,5,7', P3.map(p => `${p.vreme}: ${p.krogi.uporabljeni.map(r => r.krog).join()} / ${p.krogi.izpusceni.map(r => r.krog + ' ' + r.razlog).join(', ')}`).join(' | '));
+  // a whole day on the track's schedule (def.vremeUrnik, the header's wxu): hail, snow and dusk in it, none of its laps used
+  const rU = tool([save('posnetek_bathurst_20261104-1310.rrp', dry, Object.assign({}, dry.H, { wxu: [{ od: 0.4, do: 0.6, k: 'dez2' }] }))], path.join(OUT, 'urnik.json'));
+  check('a day on the schedule: none of its laps used (»vreme po urniku«)', !(rU.prof && (rU.prof.proge || []).some(p => p.krogi.uporabljeni.length)) && /vreme po urniku/.test(rU.text), `exit ${rU.code}; ${rU.text.slice(0, 400)}`);
 }
 
 // 5. Korak 2: the game's data (--js, with --k0 / --ks) from the dry Bathurst laps and a race on it: every AI car of the class steers by the
