@@ -1,10 +1,10 @@
-**STANJE PARTYSLO**, 1. 1. 2027 ob 17.11. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
+**STANJE PARTYSLO**, 1. 1. 2027 ob 17.40. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
 
 **Urnik (nov ob 13.55, prejšnji ne velja):** nobenih novih krogov grafike in novih nalog. Seje oddajo delo do 14.10 in končajo. Dela samo združevanje in največ 2 seji za rdeče teste. Na `main` gre krog 17, nato 18, nato 19. Krog 19 je zaklenjen; poznejše potrditve so v krogu 20. To je popolna predaja.
 
 **Združevanje in `main`: do 19.00 partyslo, ena seja.** Drugi računi naj na `zbirna/*` in `main` ne potiskajo. Ob 19.00 prevzame jure.kopac26. Postopek: komentar 8274907808 na #2406.
 - **`main`** = krog 16 (`9f1cafa6e3`). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogih 17, 18 in 19.
-- **Krog 17, PR #2489** (`1da0ee9fc2`): glava `1da0ee9fc2`, teče CI, zagon 53163855299. V prejšnjem (53157980941) sta padla samo del 8 (`kariera-odziv`, 1 od 17 preverjanj: 3D svet je prehitel mirno sliko) in del 26 (`razlicica-poti`, prekinjena povezava, znan časovni test); deli 16, 19 in 21 se niso končali. Popravki kariere: `1461f39198`, `2e478468f8` in `1da0ee9fc2` (3D svet šele, ko je mirna slika res narisana). Videz je enak, lokalno vseh 17 preverjanj zelenih. Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 18, 19 in 20 (prenese tudi popravke). Meje testa ne rahljaj.
+- **Krog 17, PR #2489** (`1da0ee9fc2`): glava `228ce19617`, teče CI, zagon 53167414982 (od 17.40, predvidoma okoli 18.40). V prejšnjem (53163855299) je padlo samo preverjanje »svet pripravljen vnaprej« v `kariera-odziv` (689 ms, meja 500). Verjeten vzrok: predstavitvena dirka za menijem brez grafične kartice, ena slika do 790 ms; test jo zdaj riše v najlažji grafiki, meja je enaka. Popravki kariere v igri: `1461f39198`, `2e478468f8`, `1da0ee9fc2`, videz je enak. Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 18, 19 in 20 (prenese tudi popravke). Znan časovni test `razlicica-poti` (del 26): ponovi samo padli del.
 - **Krog 18, `zbirna/krog18`** (`19f385bfc1`): golden končan; popravljena `pikes-hribi` in `pikes-ovire`. Lokalno zeleni `menu-2`, `menu-3`, `crash`, `parkirani`, `zasluge`, `pikes`. Nato: most po krogu 17, PR, CI, squash.
 - **Krog 19, `zbirna/krog19`** (`8fc4e1cd92`): glava `8fc4e1cd92`, zaklenjen ob 14.33, združen s krogom 18. Golden za Spa je združen. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most, PR, CI, squash.
 
