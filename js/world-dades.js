@@ -95,6 +95,60 @@
     c = [lerp(c[0], 0.6, gy), lerp(c[1], 0.56, gy), lerp(c[2], 0.52, gy)];
     return [lerp(c[0], 0.36, gr), lerp(c[1], 0.42, gr), lerp(c[2], 0.22, gr)];   // (the river's green strip in the valley bottoms)
   }
+  let dGT = null;
+  function dGTex() {   // the ground's two pictures (512 x 512, periodic; RGBA: tone, the relief's slope along both axes, the patches or the beds' hardness): the slopes' rubble seen from above (6 m) and the faces' bedded rock (12 m)
+    if (dGT) return dGT;
+    const S = 512, M = S - 1, R = rng(4781), fld = () => new Float32Array(S * S);
+    const vn = (n, w = n) => { const g = Array.from({ length: n * w }, () => R()); return (x, y) => { const a = x * n / S, b = y * w / S, i = Math.floor(a), j = Math.floor(b), u = sstep(0, 1, a - i), v = sstep(0, 1, b - j), q = (e, f) => g[((j + f) % w) * n + (i + e) % n]; return lerp(lerp(q(0, 0), q(1, 0), u), lerp(q(0, 1), q(1, 1), u), v); }; };
+    const pic = (H, C, Q, k) => { const d = new Uint8Array(S * S * 4), by = (v) => Math.round(clamp(v, 0, 255));
+      for (let y = 0, o = 0; y < S; y++) for (let x = 0, r = y * S, u = ((y - 1) & M) * S, w = ((y + 1) & M) * S; x < S; x++, o += 4) { d[o] = by(C[r + x] * 255); d[o + 1] = by(128 + (H[r + ((x - 1) & M)] - H[r + ((x + 1) & M)]) * k); d[o + 2] = by(128 + (H[u + x] - H[w + x]) * k); d[o + 3] = by(Q[r + x] * 255); }
+      const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+    let H = fld(), C = fld(), Q = fld(); const n6 = vn(6), n20 = vn(20), n70 = vn(70);
+    for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) { const a = n6(x, y), b = n20(x, y), c = n70(x, y); C[i] = 0.42 + 0.16 * (a - 0.5) + 0.16 * (b - 0.5) + 0.2 * (c - 0.5) + 0.12 * (R() - 0.5); H[i] = 3 * b + 2.4 * c + R() * 0.7; Q[i] = clamp(0.5 + 1.1 * (a - 0.5) + 0.5 * (b - 0.5), 0, 1); }
+    for (let k = 0; k < 1500; k++) {   // the stones, 5-60 cm, angular, each with its own tone and its top tilted its own way, dark where they lie on the ground
+      const r = 2 + 24 * Math.pow(R(), 6), cx = R() * S, cy = R() * S, n = 5 + Math.floor(R() * 3), a0 = R() * TAU, e = [], tx = (R() - 0.5) * 0.5, ty = (R() - 0.5) * 0.5, v = 0.38 + 0.36 * R(), hs = 1.5 + r * 0.32, w = Math.ceil(r * 1.4);
+      for (let q = 0; q < n; q++) { const a = a0 + (q + (R() - 0.5) * 0.5) * TAU / n, l = r * (0.7 + 0.35 * R()); e.push(Math.cos(a) / l, Math.sin(a) / l); }
+      for (let dy = -w; dy <= w; dy++) for (let dx = -w; dx <= w; dx++) { let d = 0; for (let q = 0; q < e.length; q += 2) d = Math.max(d, dx * e[q] + dy * e[q + 1]); if (d > 1.32) continue;
+        const i = ((Math.round(cy) + dy) & M) * S + ((Math.round(cx) + dx) & M); if (d > 1) { C[i] *= 0.6 + 0.4 * (d - 1) / 0.32; continue; }
+        H[i] = hs * Math.min(1, (1 - d) * 2.4) + dx * tx + dy * ty; C[i] = v + 0.07 * (R() - 0.5) + 0.08 * (n70(cx + dx & M, cy + dy & M) - 0.5); } }
+    const g = pic(H, C, Q, 22);
+    H = fld(); C = fld(); Q = fld(); const m9 = vn(9), m30 = vn(30), m110 = vn(110), fin = vn(7, 84), fin2 = vn(16, 170), bed = [], at = new Int16Array(S);
+    for (let y = 0; y < S;) { let h = Math.round(8 + 74 * Math.pow(R(), 1.5)); if (S - y - h < 9) h = S - y; const hd = R() < 0.6 ? 0.6 + 0.4 * R() : 0.3 * R(), n = Math.max(2, Math.round(S / (h * (0.9 + 1.6 * R()) + 26))), cr = [];
+      for (let q = 0; q < n; q++) cr.push((q + (R() - 0.5) * 0.85) * S / n); bed.push({ y, h, hd, v: 0.36 + 0.2 * R() + 0.1 * hd, cr, n, t: cr.map(() => [(R() - 0.5) * 0.16, (R() - 0.5) * 0.2, R() < 0.24 ? -7 - 5 * R() : 5 * R(), (R() - 0.5) * 0.9, R() < 0.4 ? 0.2 : 0.5 + 0.5 * R()]) }); at.fill(bed.length - 1, y, y + h); y += h; }
+    const p1 = R() * TAU, p2 = R() * TAU, p3 = R() * TAU;
+    for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) {   // (the beds lie one on another, the hard ones cracked, blocks fallen out of them, and standing out; the soft ones set back under them in shadow)
+      const e = m30(x, y) - 0.5, c = m110(x, y) - 0.5, un = 8 * Math.sin(x / S * TAU + p1) + 4 * Math.sin(3 * x / S * TAU + p2) + 2 * Math.sin(8 * x / S * TAU + p3) + 12 * e + 5 * c, yy = (Math.round(y + un) + S) & M, b = bed[at[yy]], up = bed[(at[yy] + 1) % bed.length], f = yy - b.y, tp = b.h - f;
+      let k = Math.floor(x / S * b.n); k = (k + b.n) % b.n; const sl = b.t[k][3] * (f - b.h / 2) + 26 * e + 8 * c, xx = (x + sl + S) % S; k = Math.floor(xx / S * b.n); if (xx < b.cr[k]) k--; else if (k + 1 < b.n && xx >= b.cr[k + 1]) k++;
+      const j = (k + b.n) % b.n, c0 = b.cr[j] - (k < 0 ? S : 0), c1 = k + 1 < b.n ? b.cr[k + 1] : b.cr[0] + S, t = b.t[j], hard = b.hd > 0.5, cr = hard ? Math.max(t[4] * clamp(1 - (xx - c0) / 3, 0, 1), b.t[(j + 1) % b.n][4] * clamp(1 - (c1 - xx) / 2.4, 0, 1)) : 0;
+      const ed = Math.min(1, f / (4 + 6 * (e + 0.5)), tp / (5 + 7 * (c + 0.5))), st = fin(x, y) - 0.5, su = fin2(x, y) - 0.5, a = m9(x, y), sh = up.hd - b.hd > 0.25 ? clamp(1 - tp / (5 + 13 * (up.hd - b.hd)), 0, 1) : 0;
+      H[i] = 15 * b.hd * (0.3 + 0.7 * ed) + (hard ? t[2] + (xx - c0) * t[1] * 0.3 : 0) - 7 * cr + 9 * e + 7 * c + 9 * st + 4 * su + R() * 0.6;
+      C[i] = (b.v + (hard ? t[0] : 0) + 0.2 * (a - 0.5) + 0.2 * st + 0.12 * su + 0.14 * c + 0.07 * (R() - 0.5)) * (1 - 0.5 * sh) * (1 - 0.45 * cr); Q[i] = clamp(b.hd + 0.5 * (a - 0.5), 0, 1); }
+    return (dGT = [g, pic(H, C, Q, 9)]);
+  }
+  function dGroundMat() {   // the shared terrain's material (js/world-pikes.js, untouched) with the gorge's own ground instead of its grit: reddish rubble on the slopes, the bedded rock coming out of it where they steepen (its beds at the walls' dip), both lit from the sun's side; the oasis without stones
+    const m = pkGroundMat(), lo = LOD.tier === 0, key = m.customProgramCacheKey(), prev = m.onBeforeCompile, t = dGTex();
+    const own = `
+  { vec3 dP = vec3( vUv.x * 10.0, vPkY, - vUv.y * 10.0 ), dN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz ), dL = vec3( 0.5, 0.7, 0.5 );
+    #if NUM_DIR_LIGHTS > 0
+      dL = normalize( ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz );
+    #endif
+    float gn = smoothstep( - 0.05, 0.03, vColor.g - vColor.r ), kx = step( 0.5, dN.x * dN.x / max( dN.x * dN.x + dN.z * dN.z, 1e-4 ) );
+    vec2 q = vec2( mix( dP.x, dP.z, kx ), dP.y + dot( dP.xz, vec2( 0.0374, 0.0252 ) ) );
+    vec4 a = texture2D( dgR, dP.xz / 6.0 ), s = texture2D( dgS, q / 12.0 );
+    ${lo ? 'vec4 b = vec4( 0.42, 0.5, 0.5, 0.5 ), c = vec4( 0.45, 0.5, 0.5, 0.5 );' : 'vec4 b = texture2D( dgR, dP.zx / 29.0 + 0.37 ), c = texture2D( dgS, q / 43.0 + 0.19 );'}
+    float k = smoothstep( 0.9, 0.7, dN.y + ( b.a - 0.5 ) * 0.22 ) * ( 1.0 - gn ); k = smoothstep( 0.34, 0.66, k + ( mix( s.a, c.a, 0.4 ) - 0.5 ) * 0.5 );
+    vec3 g = mix( ( 0.3 + 1.66 * a.r ) * ( 0.62 + 0.9 * b.r ) * mix( vec3( 1.07, 0.95, 0.88 ), vec3( 0.95, 1.02, 1.08 ), a.a ), vec3( 0.66 + 0.5 * a.r + 0.3 * b.r ), gn );
+    vec3 f = ( 0.22 + 1.8 * s.r ) * ( 0.5 + 1.15 * c.r ) * mix( vec3( 1.06, 0.93, 0.86 ), vec3( 1.0, 1.01, 1.02 ), s.a );
+    diffuseColor.rgb *= vColor * mix( g, f, k );
+    vec2 ra = ( a.gb - 0.5 ) * 2.0 + ( b.gb - 0.5 ) * 0.9, rs = ( s.gb - 0.5 ) * 2.0 + ( c.gb - 0.5 ) * 1.1;
+    pkE = mix( dot( ra, dL.xz ) * ( 1.0 - 0.85 * gn ), dot( rs, vec2( mix( dL.x, dL.z, kx ), dL.y ) ), k ) * 1.15; }
+`;
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.dgR = { value: t[0] }; sh.uniforms.dgS = { value: t[1] };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D dgR, dgS;').replace('#include <color_fragment>', own);
+      const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);   // (the shared grit's own reads off, its mean kept: as js/world-balea.js)
+      if (mean) sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = /, '\tdiffuseColor.rgb *= ' + mean[1] + ';\n#if 0\n  vec4 pkT = '); };
+    m.customProgramCacheKey = () => key + '|dades' + (lo ? 'lo' : ''); return m;
+  }
   let dWT = null;
   function dWTex() {   // the walls' texture, 9.2 x 9.2 m, running on along the wall (the vertex colours give the hue): its upper half coursed masonry with a coping, joints and weep holes, its lower half bedded limestone with cracks
     if (dWT) return dWT;
@@ -308,7 +362,7 @@
 
     /* ---- terrain tiles; the river's water where its bed lies open (a ribbon on its level, flowing: dyn.water) ---- */
     let nFar = 0, nRiver = 0;
-    const tMat = pkGroundMat();
+    const tMat = dGroundMat();
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
