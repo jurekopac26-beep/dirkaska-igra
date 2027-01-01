@@ -335,10 +335,10 @@
   DELI.calColour = (n) => Array.isArray(CAL[n]) ? CAL[n].slice() : null;   // (a brake kit's caliper in option n's colour, js/deli/bok.js; the car's paint (4, 8): null)
 
   // ================================================================ gume: the tyres' look (render.js kitBuild lays it over the wheels)
-  // { knob: the tread in blocks, tyre: its rubber's colour, band: a band round the outer wall, bandR: [r0, r1] of the tyre's radius }
+  // { knob: the tread in blocks, stud: metal studs in its raised blocks (docs/gume-spice.md), tyre: its rubber's colour, band: a band round the outer wall, bandR: [r0, r1] of the tyre's radius }
   const TYRE = { 1: { tyre: [0.1, 0.1, 0.105] }, 2: { band: [0.42, 0.43, 0.45], bandR: [0.86, 0.875] }, 3: {}, 4: { knob: true, band: [0.62, 0.7, 0.85], bandR: [0.86, 0.875] },
     5: { band: [0.75, 0.76, 0.79], bandR: [0.86, 0.875] }, 6: { knob: true, tyre: [0.075, 0.07, 0.065] }, 7: { knob: true, band: [0.2, 0.62, 0.3] }, 8: { knob: true, band: WHT },
-    9: { band: YEL, bandR: [0.85, 0.87] }, 10: { band: YEL }, 11: { knob: true, band: WHT, bandR: [0.83, 0.89] }, 12: { knob: true, band: [0.2, 0.45, 0.95] },
+    9: { band: YEL, bandR: [0.85, 0.87] }, 10: { band: YEL }, 11: { knob: true, band: WHT, bandR: [0.83, 0.89] }, 12: { knob: true, stud: true, band: [0.2, 0.45, 0.95] },
     13: { tyre: [0.045, 0.045, 0.05], band: [0.85, 0.12, 0.1] }, 14: { band: [0.2, 0.45, 0.95], bandR: [0.83, 0.89] }, 15: { tyre: [0.045, 0.045, 0.05], band: [0.85, 0.12, 0.1], bandR: [0.83, 0.89] },
     16: { tyre: [0.045, 0.045, 0.05], band: [1, 0.5, 0.08], bandR: [0.83, 0.89] } };
   DELI.tyreLook = (n) => TYRE[n] ? Object.assign({}, TYRE[n]) : {};

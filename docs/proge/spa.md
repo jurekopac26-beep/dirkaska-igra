@@ -41,7 +41,7 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Samo zapisano, ni spremenjeno: zid iz gum pri 6650–6700 m je valovit, ker sledi ograji trkov, v OpenStreetMap je raven ([slika](../slike/spa-faza-3/zid-gume-6640.webp)); ostalih ~7–8 km servisnih cest (obodna cesta za ograjo in odcepi) ni narisanih, zato se ustji pri 2600 ([slika](../slike/spa-faza-3/ustje-2600.webp)) in 4677 m desno končata v travi.
   - Meritve: vožnja je do zadnje števke enaka kot pred spremembo (vseh 7 posnetkov simulacije in 5 dirk). Klicev risanja pri nizki podrobnosti največ 192 (z 101 avtom 225), pri visoki 302 (prej 304).
 - **Krog videza 1: obrobje ceste** (27. 12. 2026; samo videz v `js/world-spa.js`, os, višine, ograje in vožnja so nespremenjene):
-  - Jeklena ograja je iz dveh valovitih odbojnikov, eden nad drugim, z režo med njima in vidnimi stebrički; na 4 m je spoj z vijaki. Betonski zid ima stike na 4 m, sledi dežja in umazano peto. Profil in dolžina odbojnika sta splošna oblika cestnih odbojnikov, ne meritev te proge.
+  - Jeklena ograja je iz treh valovitih odbojnikov, eden nad drugim (od kroga 18, prej dva), z režami med njimi in vidnimi stebrički; na 4 m je spoj z vijaki. Betonski zid ima stike na 4 m, sledi dežja in umazano peto. Profil in dolžina odbojnika sta splošna oblika cestnih odbojnikov, ne meritev te proge.
   - Rob asfalta: ozek pas obrabljene, prašne zemlje spreminjajoče se širine ob cesti in za robniki, ob peti ograje daljša, temnejša trava. Pas je ocena brez fotografije, preveri ga krog 2.
   - Robniki se na začetku in koncu dvignejo s ceste, barva je mestoma obrabljena. Narisani robovi peska so zglajeni (pesek, po katerem računa vožnja, je isti). Črta v pasu boksov teče gladko, pred garažami ni več krp trave.
 
@@ -64,7 +64,7 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Zeleni pas ob izletnih conah in prodišča se na koncih zožijo, prej so bili odrezani naravnost.
 - **Krog videza 8: deset najšibkejših mest iz kamere za avtom** (28. 12. 2026; samo videz v `js/world-spa.js`; os, višine, ograje, pesek za vožnjo in vožnja so nespremenjeni). Brez novih fotografij; toni in dolžine zaobljenih koncev so ocena:
   - Robniki so spet jasno rdeči in beli. Skupni prehod tal (`js/world-prehod.js`) jih je imel za tla in jim zmešal barvi v rožnato; zdaj imajo `userData.robnik` (popravek vseh prog, #2413).
-  - Pesek v izletnih conah je poravnan drobljenec: brez puščavskih sipin (`userData.vzm`: sipin ni, pesek pa ostane tla pod kolesi), svetlo bež namesto rumen. Konci pasov in asfaltnih con so daljši in zaobljeni, brez konic, klinov in ravnih rezov (prej pri 1000, 2400, 3200, 4400, 4800, 5200 in 6000 m).
+  - Pesek v izletnih conah je poravnan drobljenec: brez puščavskih sipin (`userData.vzm`: sipin ni, pesek pa ostane tla pod kolesi), svetlo bež namesto rumen (od kroga 18 siv). Konci pasov in asfaltnih con so daljši in zaobljeni, brez konic, klinov in ravnih rezov (prej pri 1000, 2400, 3200, 4400, 4800, 5200 in 6000 m).
   - Na cesti ni več temnih krp in razpok (`out.wearBare`, kot Lusail), ker je bil asfalt leta 2022 preplasten; med njimi je bila temna zaplata pri 500 m. Sled gume na idealni liniji ostane, v zavornih conah in ovinkih malo močnejša (`wearGum` 1,25, izbira po videzu).
   - Zeleni pas ob cesti je obrabljena barva na asfaltu in ne več neonska.
   - Zidovi ob tribunah imajo svetlejšo, malo širšo krono, temnejši strani in vidne stike na 3 m; prej so bili videti kot bež cev.
@@ -77,7 +77,7 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Drugi pregled (30. 12. 2026): šopi listja brez in bukev so bili na NIZKI od blizu videti kot svetle ploščice (3000 m); zdaj so manjši, številnejši, bolj ob krošnji in po tonu bližje jedru. VISOKA je nespremenjena.
   - Ni popravljeno: ploskve dvorišč in parkirišč (200, 400 m; stikata se servisna cesta iz `js/world.js` in parkirišče iz `js/world-stavbe.js`, skupni datoteki) in valovite proge v travi pri 400 m (niso ne sence ne normale; vzrok ni dokazan).
 - **Krog videza 11: pet najbolj vidnih razlik iz kamere za avtom** (30. 12. 2026; samo videz v `js/world-spa.js`; os, višine, širina, ograje, trki, vožnja ter število in mesta rastja so nespremenjeni). Tone smo izmerili na posnetkih Copernicus Sentinel-2 (mediana šestih jasnih dni 2023–2025, ploskve iz OSM; vsebuje spremenjene podatke Copernicus Sentinel 2023–2025). Piksel meri 10 m, zato je cesta na njem pomešana z robom:
-  - Asfalt nima več svetlih in temnih oblačnih lis in modrikastega tona. Skoraj polovica proge je bila [leta 2024 na novo preplastena](https://spa-francorchamps.be/en/news/445_the-circuit-de-spa-francorchamps-begins-resurfacing-almost-half-of-its-track-in-three-sections), satelit pa vidi nevtralno do rahlo toplo sivo (modra 0,8–0,9 zelene). Izletne cone so svetlejše in toplejše od ceste.
+  - Asfalt nima več svetlih in temnih oblačnih lis in modrikastega tona. Skoraj polovica proge je bila [leta 2024 na novo preplastena](https://spa-francorchamps.be/en/news/445_the-circuit-de-spa-francorchamps-begins-resurfacing-almost-half-of-its-track-in-three-sections), satelit pa vidi nevtralno do rahlo toplo sivo (modra 0,8–0,9 zelene). Izletne cone so od kroga 18 v tonu ceste (prej svetlejše in toplejše).
   - Travniki so zamolklo olivni namesto smaragdni: na satelitu je rdeča 0,62 in modra 0,5 zelene, v igri je bilo prej 0,41–0,50 in 0,33. Krošnje brez in bukev so temnejše (listnati gozd odbija manj kot polovico svetlobe trave).
   - Zeleni pas ob cesti se širi in oži poševno, brez stopnic in zvezdaste konice (2350 m); kosov, krajših od 24 m (ob robniku 8 m), ni več. Barva je bolj obrabljena; ton je domneva, viri ga ne opisujejo.
   - Osamljenih robnikov pod 13 m ne rišemo več (6700 m). Domneva: robnik teče vzdolž vsega ovinka. Vožnja na teh mestih še vedno čuti rob kot prej.
@@ -132,3 +132,33 @@ Prava proga v Belgiji v pravem merilu: krog meri 7,0 km (uradno 7,004 km), dva k
   - Neodvisen pregled (30. 12. 2026, 22 avtov, 5–165 s, vsaka osma sličica, 1201 sličica, seme 12345; klici / tisoč oglišč, prej → potem): VISOKA suho 299/801 → 299/801, dež 297/760 → 297/760, noč 311/699 → 311/989; NIZKA suho 267/646 → 267/639, dež 255/594 → 255/594, noč 283/656 → 283/671. Seme 777, VISOKA noč, vožnja v vseh sličicah enaka: 310/847 prej in potem, krog doda okolici največ 32 tisoč oglišč.
   - 989 tisoč je ena sama sličica (6972 m, okolica 521 tisoč); dirki se pri semenu 12345 z risanjem razideta, zato vrh prej in potem ni ista sličica. Nad 300 klicev sta ponoči 2 sličici (prej 3), okolica je v vrhu 41 klicev od 311: vzrok je v skupni kodi.
   - Vožnja brez risanja (seme 12345): lege vseh 22 avtov so prej in potem enake v vseh 1201 točkah.
+- **Krog videza 18: videz po fotografijah proge** (1. 1. 2027; samo videz v `js/world-spa.js`; potek, širina, vrste ograj za trke, pesek za vožnjo in fizika so nespremenjeni). Zgled so panorame, posnete s kolesa 15. 9. 2026, na 24 mestih kroga ([zbirka Mapillary na Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Photographs_of_circuit_de_Spa-Francorchamps_from_Mapillary_(G9rSe5ijQDBhvHVxKkI7Yg)), CC BY-SA 4.0). Fotografije so bile samo za ogled, v igri ni nobenega njihovega dela. Mesta so natančna na približno 30 m, toni so ocena (nizko večerno sonce). Pet največjih razlik in popravki:
+  - Pregrade: jeklena ograja ima tri motno sive odbojnike (prej dva srebrna), gumene stene so spete z rumenimi in rdečimi trakovi po 7 m in imajo od zgoraj vidne gume, betonski zid levo pred vzponom (1186–1244 m) je zelen.
+  - Cesta in robniki: namesto enega širokega temnega pasu je šest ozkih parov sledi gum, v zavojih in pri zaviranju izrazitejših. Na vzponu (1200–2060 m) so poševne brazde, ob beli črti odtoki (1176–1232 m levo, 3316–3392 m levo, 4150–4262 m desno), pri 4806–4898 m svetlejši popravljeni trak. Robniki so v rumenih in rdečih blokih po 2 m. Brazde so v resnici na 5,6–6,4 cm, v igri na 16 cm, ker bi ožje v daljavi migljale; na NIZKI jih ni. Smer se med 1220 in 1560 m obrne, mesto obrata ni znano (v igri 1400 m).
+  - Izletne cone in pesek: cone so v tonu ceste (prej svetlejše), zeleni pas je bolj nasičen, pesek je siv, s kamenčki in komaj vidnimi brazdami, betonski rob ob njem je čist.
+  - Trava in gozdna tla: gosti kratki šopi po 10–60 cm namesto gladke zelene ploskve. Gozdna tla imajo lise stelje, mah in tanke vejice, praprot je iz treh do štirih majhnih rastlin namesto ene velike svetle zvezde.
+  - Drevesa: krošnje smrek, bukev in brez so iz listov in vej namesto gladkih teles, debla so tanjša, senca ima obris krošnje.
+  - Meritev, test hitrosti na NIZKI (klici / tisoč oglišč, v oklepaju največ), prej → potem: sam krog 148 (200) / 332 (413) → 136–148 (181–201) / 341–348 (423–428), gneča 168 (188) / 368 (433) → 167 (193) / 361 (431). Test pri isti kodi ni ponovljiv, ker se dirka vsakič odpelje drugače. Ponovljiva meritev na 28 stalnih mestih brez tekmecev: NIZKA 101 (132) / 271 (457) → 101 (134) / 286 (483); VISOKA 85 (110) / 233 (456) → 85 (111) / 300 (498). Cel krog z 21 tekmeci na VISOKI (165 vzorcev, seme 12345), povprečje (največ): suho 163 (284) / 324 (585) → 164 (286) / 390 (750), noč 188 (315) / 372 (641) → 189 (317) / 439 (779), dež 155 (262) / 323 (628) → 155 (263) / 396 (695). Nad 300 klicev je ponoči en vzorec prej in potem (277 m, izhod iz La Source).
+  - Vrsta ograje v resnici in v igri (po fotografijah, na oko). Zamenjava vrst spremeni odziv pri trku (`js/data/ograje.js`, skupna datoteka), zato v tem krogu ni narejena:
+
+    | m | levo v resnici | levo v igri | desno v resnici | desno v igri |
+    |---|---|---|---|---|
+    | 1060 | gume | jeklo | jeklo | jeklo |
+    | 1180 | gume, naprej zelen zid | zid | gume, daleč od ceste | jeklo |
+    | 1220 | zelen zid | zelen zid | gume | jeklo |
+    | 1560–2100 | jeklo in mreža | jeklo | jeklo | jeklo |
+    | 2350 | beton, naprej jeklo | gume | beton | gume |
+    | 2700 | gume | jeklo | gume | jeklo |
+    | 3066 | ni vidno | jeklo | zelen zid | jeklo |
+    | 3350 | jeklo | jeklo | ni vidno | jeklo |
+    | 3700 | ni vidno | jeklo | gume | jeklo |
+    | 3900 | zelen zid | jeklo | gume | jeklo |
+    | 4200 | zelen zid z mrežo | jeklo | jeklo | jeklo |
+    | 4550 | zelen zid | jeklo | gume | jeklo |
+    | 4850 | gume | gume | zelen zid | jeklo |
+    | 5261–5400 | gume | jeklo | beton | jeklo |
+    | 5650 | zelen zid | jeklo | beton | jeklo |
+    | 6000 | zelen zid | jeklo | gume | jeklo |
+    | 6600 | zelen zid | gume | gume, daleč od ceste | jeklo |
+  - Testi: `spa`, `ograje` (vrste ograj enake), `gfx`, hitrost (sam krog, gneča in 101 avto) so zeleni. `world` je rdeč, ker primerja z referenčnim zapisom; na izhodišču je bil rdeč že zaradi gozdnih tal (`podrast-tla`). V `tests/golden/proge/spa.json` je treba osvežiti samo del `world`: poleg `podrast-tla` še kose brez imena, `rob`, `ao`, `vrsta-smreka`, `vrsta-bukev` in `senca`; 1254 → 1268 mrež, 2.256.848 → 2.339.978 oglišč, 52.815 → 52.819 primerkov, 104 predmeti in 393 gledalcev ostanejo.
+  - Ostane: zidovi pri 5400 m desno so videti kot sive deske, pobočja so brez golih tal in grmov (1560 in 1922 m levo, 3066 m desno), živa meja pri 2700 m levo je gladek kvader, za robniki pri 3900 in 6000 m desno manjka zelen pas z odtoki, potok pri 960 m levo je raven, izletni coni pri 1180 in 6640 m desno imata oglat zunanji rob.

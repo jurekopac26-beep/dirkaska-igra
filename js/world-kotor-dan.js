@@ -1,6 +1,6 @@
 // WORLD — Kotor, Črna gora: the race day beside the road (the pass's world, js/world-prelaz.js, PL_LOOK.kotor)
 // What a closed mountain road looks like on the day of a hill climb, as public descriptions of such races in the country and the general
-// safety rules for hill climbs describe it: the road closed at both ends by plastic barriers and an organiser's car, a rescue van and a tow
+// safety rules for hill climbs describe it: the road closed at both ends by plastic barriers, a rescue van and a tow
 // truck waiting at the start and halfway up, marshals' posts in hi-vis vests with a fire extinguisher at the hairpins, red and white tape on
 // stakes keeping the people off the outside of the bends, steel crowd fences, one-colour canopies,
 // light service vans and portable toilets at the start and the finish, a few spectators behind the tape where the ground is level.
@@ -90,7 +90,6 @@
     const lightBar = (g, p, y, rot, col) => box(g, p.x, y, p.z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], col, true);
     const rescue = (p, rot) => { const y = carY(p), g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);   // the rescue van: white, a red band, a blue light bar
       box(g, p.x, y + 0.8, p.z, 4.5, 0.16, 1.93, rot, RED, null, true); lightBar(g, p, y + 1.84, rot, BLUEL); };
-    const orgCar = (p, rot) => { const y = carY(p), g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.9, 0.9, 0.88], 0); lightBar(g, p, y + 1.47, rot, AMBER); };   // the organiser's car: an amber light bar
     const tow = (p, rot) => { const y = carY(p), g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, [0.95, 0.8, 0.22], 5);   // the tow truck: a light pick-up with a small crane on its bed
       box(g, p.x - c * 1.5, y + 1.0, p.z - s * 1.5, 0.25, 1.0, 0.25, rot, [0.3, 0.3, 0.32], null, true); box(g, p.x - c * 2.1, y + 1.85, p.z - s * 2.1, 1.4, 0.16, 0.16, rot, [0.3, 0.3, 0.32], null, true); lightBar(g, p, y + 1.55, rot, AMBER); };
     const van = (p, rot) => parkedCar(G(p.x, p.z), p.x, carY(p), p.z, rot, VANS[Math.floor(R() * VANS.length)], R() < 0.6 ? 4 : 5);
@@ -114,8 +113,7 @@
     for (const [s0, dir] of [[sStart, -1], [sFin, 1]]) {
       const fw = (a, b) => [s0 + a, s0 + b];   // (the paddock: on the first stretch after the start, after the finish; in the chase camera's view)
       const sd = flatter(...fw(6, 70), 4);
-      { const c = dir < 0 ? s0 - 34 : s0 + 72; for (let k = 0; k < 4; k++) plastic(pt(c + k * 2.05, -sd, 0.45), k); for (let k = 0; k < 3; k++) plastic(pt(c + k * 2.05, sd, 0.45), k + 1);   // the closure
-        vehicles(c - 30, c + 30, -sd, [3.5, 5, 7], 1, orgCar) || vehicles(c - 30, c + 30, sd, [3.5, 5, 7, 9], 1, orgCar); }
+      { const c = dir < 0 ? s0 - 34 : s0 + 72; for (let k = 0; k < 4; k++) plastic(pt(c + k * 2.05, -sd, 0.45), k); for (let k = 0; k < 3; k++) plastic(pt(c + k * 2.05, sd, 0.45), k + 1); }   // the closure
       { const [a, b] = fw(10, 60); vehicles(a, b, sd, [3.5, 5, 7], 1, rescue); }
       { const [a] = fw(-14, 0); for (let k = 0; k < 5; k++) { const p = pt(a + k * 3.2, k % 2 ? 1 : -1, 0.3); if (near(p.x, p.z) >= 0.25 && level(p, 1)) trafficCone(p); } }
       for (let k = 0; k < 2; k++) { const p = pt(s0 + 4 + k * 9, k ? -sd : sd, 1.6); if (free(p, 0.5, 1.2, 0.7, 1.2)) { claim(p, 0.5); marshal(p, k); extinguisher(pt(p.s + 0.8, p.side, 1.1)); } }

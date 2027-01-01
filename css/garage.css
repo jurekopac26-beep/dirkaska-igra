@@ -69,7 +69,7 @@ svg { display: block; }
 .g-chip b { font: italic 900 26px/1 var(--f); color: #fff; }
 .g-chip b em { font-style: italic; color: var(--green); }
 /* a show's bar (the plates' an_common): its stages as capsules (done ones a green tick, the one now cyan with its name), the step now as a sentence, its line, PRESKOČI */
-.g-steps { position: absolute; left: 50%; bottom: calc(176px + var(--sb)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px;
+.g-steps { position: absolute; left: 50%; bottom: calc(192px + var(--sb)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px;
   width: min(440px, calc(100% - 32px)); transition: opacity .2s, transform .2s; z-index: 4; }
 .g-steps.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .g-steps .d { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
@@ -84,7 +84,7 @@ svg { display: block; }
 .g-steps .pr i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--cyan); transition: width .25s linear; }
 .g-steps .sk { height: 36px; padding: 0 14px; border-radius: 11px; font: italic 900 13px/1 var(--f); color: #0d1626; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .g-chip small.c { margin: 7px 0 0; color: var(--gold); letter-spacing: .06em; font-size: 13px; }   /* (what it cost) */
-.g-pp { position: absolute; left: 50%; bottom: calc(176px + var(--sb)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; height: 40px; padding: 0 20px; border-radius: 12px; font: italic 900 15px/1 var(--f); letter-spacing: .08em; color: #fff; background: rgba(10, 16, 26, .82); border: 1.5px solid var(--cyan); transition: opacity .2s, transform .2s; z-index: 4; }
+.g-pp { position: absolute; left: 50%; bottom: calc(192px + var(--sb)); transform: translate(-50%, 8px); opacity: 0; pointer-events: none; height: 40px; padding: 0 20px; border-radius: 12px; font: italic 900 15px/1 var(--f); letter-spacing: .08em; color: #fff; background: rgba(10, 16, 26, .82); border: 1.5px solid var(--cyan); transition: opacity .2s, transform .2s; z-index: 4; }
 .g-pp.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .g-load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: #0d1420; transition: opacity .6s; }
 .g-load p { margin: 0; font: italic 700 13px/1 var(--f); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
@@ -93,22 +93,12 @@ svg { display: block; }
 @keyframes g-rot { to { transform: rotate(360deg); } }
 
 
-/* ---- the top: Izberi progo (light blue, as the game's Race!), the coins (the grey button, a third of the width) ---- */
+/* ---- the top: the arrow back on the left, the coins (the grey button, a third of the width) on the right ---- */
 .g-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px 0; flex: 0 0 auto; pointer-events: none; }
 .g-head > * { pointer-events: auto; }
-.g-track { flex: 1 1 auto; min-width: 0; height: 54px; border-radius: 15px; font: italic 900 clamp(19px, 6vw, 27px)/1 var(--f); text-transform: uppercase; color: #fff; letter-spacing: .01em;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, #6fd0ff, #2f9ee0); border: 2px solid #b5e8ff; box-shadow: 0 5px 0 #1b6aa0, 0 8px 20px rgba(47, 158, 224, .35); white-space: nowrap; }
-.g-track:active { transform: translateY(2px); box-shadow: 0 2px 0 #1b6aa0; }
-/* (a flag, no words: the selected track's country) */
-.g-track.flag { position: relative; overflow: hidden; padding: 0; background: #fff; border: 0; box-shadow: none; }   /* (no dark frame or plate round the flag, Matej 16. 12.) */
-.g-track .fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-/* (js/garage.js flagCut: the flag's parts, w, in their own proportions; the stretched slivers, s, fill the rest, under the parts by 1 px: no seam) */
-.g-track span.fl { display: flex; width: calc(100% + 1px); }
-.g-track .fl .w { flex: none; height: 100%; width: auto; } .g-track .fl .s { position: relative; flex: 1 1 0; min-width: 0; height: 100%; margin: 0 -1px; overflow: hidden; } .g-track .fl .x { position: absolute; left: -2px; top: 0; width: calc(100% + 4px); height: 100%; opacity: .999; }   /* (.x: one layer, or its own edge lets the colours below through) */
-/* (a car not the player's: grey, words in place of the flag: buy or rent it first) */
-.g-track.not { padding: 0 10px; font-size: clamp(13px, 3.9vw, 18px); line-height: 1.05; white-space: normal; color: #c9d2e0; text-shadow: none; background: linear-gradient(180deg, #59627a, #424a5e);
-  border-color: #79839a; box-shadow: 0 5px 0 #262b37; cursor: default; }
-.g-track.not:active { transform: none; }
+.g-btn-back { flex: 0 0 64px; height: 54px; margin-right: auto; display: grid; place-items: center; border-radius: 15px; color: #fff; background: linear-gradient(180deg, #5d636d, #454a53); border: 2px solid #8d939d; box-shadow: 0 5px 0 #262a31; }
+.g-btn-back:active { transform: translateY(2px); box-shadow: 0 2px 0 #262a31; }
+.g-btn-back svg { width: 28px; height: 28px; }
 /* (the coins: a third of the top, wider when the number needs it: the career's coins never cut off on a narrow phone) */
 .g-cr { flex: 0 0 auto; height: 54px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border-radius: 15px; min-width: 33%; max-width: 46%;
   background: linear-gradient(180deg, #5d636d, #454a53); border: 2px solid #8d939d; box-shadow: 0 5px 0 #262a31; transition: transform .2s; }
@@ -149,31 +139,41 @@ svg { display: block; }
 .g-cb:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), 0 2px 0 #171e2e; }
 .g-cb .th { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; display: block; pointer-events: none; container-type: inline-size; }
 .g-cb .th img { position: absolute; left: 50%; bottom: calc(9px - 48%); height: 152%; transform: translateX(-50%); }   /* (the car's wheels ~9 px over the foot: the car is 0.25..0.68 of its picture's height, 0.48 of its width) */
-/* (a narrow button: the picture smaller, the car (1.07 of the picture's height wide) ~2 px over its room's edges, clear of the arrow and
-   the name) */
-@supports (width: 1cqw) { .g-cb .th img { bottom: calc(9px - min(48%, 30cqw + 1px)); height: min(152%, 94cqw + 4px); } }
+/* (a narrow button: the picture smaller, the car (1.2 of the picture's height wide, a lorry 1.39) within its room, clear of the arrow
+   and the name) */
+@supports (width: 1cqw) { .g-cb .th img { bottom: calc(9px - min(48%, 24cqw)); height: min(152%, 74cqw); } }
 .g-cb b { flex: none; font: italic 900 24px/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .6); transform: translateY(-2px); }
-.g-cb .nm { flex: none; max-width: 36%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
+.g-cb .nm { flex: none; max-width: 62%; font: italic 900 12px/1.05 var(--f); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 8px rgba(0, 0, 0, .7);
   text-transform: uppercase; overflow-wrap: normal; pointer-events: none; }
 .g-cb.prev .nm { text-align: right; }
 .g-cb.next .nm { text-align: left; }
-.g-foot { display: flex; gap: 14px; }
-.g-btn { height: 62px; border-radius: 16px; display: grid; place-items: center; font: italic 900 clamp(22px, 6.6vw, 30px)/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+/* ---- the big buttons (P2, 1. 1. 2027): Izberi progo (blue, the track's flag before it) and Dirkaj (red), or Kupi with the price under it (yellow) ---- */
+.g-foot { display: flex; gap: 12px; }
+.g-btn { min-width: 0; height: 78px; padding: 0 10px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; text-transform: uppercase;
+  font: italic 900 clamp(26px, 8.2vw, 34px)/1 var(--f); color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.g-btn[hidden] { display: none; }
 .g-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #23272e; }
-.g-btn-back { width: 30%; max-width: 150px; flex: 0 0 auto; background: linear-gradient(180deg, #5d636d, #454a53); border: 2px solid #8d939d; box-shadow: 0 5px 0 #262a31; }
-.g-btn-back svg { width: 28px; height: 28px; }
+.g-btn > svg:not(.fl) { flex: none; width: .95em; height: .95em; }
+.g-btn small { display: flex; align-items: center; gap: 6px; font: 800 .68em/1 var(--f); letter-spacing: .01em; }
+.g-btn small .g-coin { width: 1.1em; height: 1.1em; }
+.g-btn-track { flex: 0 0 34%; gap: 8px; padding: 0 8px; white-space: normal; text-align: left; font-size: clamp(14px, 4.1vw, 17px); line-height: 1.02;
+  background: linear-gradient(180deg, #3aa4e6, #1f78bd); border: 2px solid #8fd0f7; box-shadow: 0 5px 0 #14527f; }
+.g-btn-track:active { box-shadow: 0 2px 0 #14527f; }
+/* (the flag whole, in its own proportions) */
+.g-btn-track .fl { flex: none; width: auto; max-height: 1.35em; max-width: 2.72em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.g-btn-track .fl:not(img) { width: 2.02em; }
+.g-btn-track.not { filter: grayscale(.85) brightness(.72); }   /* (a car not the player's: buy or rent it first) */
 .g-btn-go { flex: 1 1 auto; background: linear-gradient(180deg, #ee4b3f, #c8261d); border: 2px solid #ff7a6e; box-shadow: 0 5px 0 #8e1a14, 0 8px 22px rgba(226, 56, 45, .35); }
 .g-btn-go:active { box-shadow: 0 2px 0 #8e1a14; }
-.g-btn-go.buy { background: linear-gradient(180deg, #ffd25a, #e8a91e); border-color: #ffe7a0; color: #2a1a00; text-shadow: none; box-shadow: 0 5px 0 #97690e, 0 8px 22px rgba(245, 200, 76, .3); font-size: clamp(19px, 5.6vw, 25px); }
-.g-btn-go.lock { background: linear-gradient(180deg, #3a4456, #2a3242); border-color: #56627a; box-shadow: 0 5px 0 #161b25; color: #b9c4d8; font-size: clamp(16px, 4.6vw, 21px); }
-.g-btn-rent { flex: 1 1 auto; min-width: 0; padding: 0 8px; font-size: clamp(15px, 4.4vw, 21px); background: linear-gradient(180deg, #4f8ef0, #1c4fb3); border: 2px solid #9cc0ff; box-shadow: 0 5px 0 #12357a, 0 8px 22px rgba(28, 79, 179, .35); }
-.g-btn-rent[hidden] { display: none; }
-/* (the RENT A CAR maquette's car: rent and buy side by side, each its word over its price; the back button narrower) */
-.g-foot.two { gap: 10px; }
-.g-foot.two .g-btn-back { width: 58px; }
-.g-foot.two .g-btn-rent, .g-foot.two .g-btn-go { font-size: clamp(18px, 5.2vw, 24px); line-height: 1; align-content: center; gap: 4px; }
-.g-foot.two .g-btn small { display: block; font: 800 clamp(12px, 3.5vw, 15px)/1 var(--f); font-style: normal; letter-spacing: .01em; }
+.g-btn-go.buy { flex-direction: column; gap: 5px; background: linear-gradient(180deg, #ffd25a, #e8a91e); border-color: #ffe7a0; color: #2a1a00; text-shadow: none; box-shadow: 0 5px 0 #97690e, 0 8px 22px rgba(245, 200, 76, .3); font-size: clamp(24px, 7.3vw, 30px); }
+.g-btn-go.lock { background: linear-gradient(180deg, #3a4456, #2a3242); border-color: #56627a; box-shadow: 0 5px 0 #161b25; color: #b9c4d8; font-size: clamp(18px, 5.4vw, 24px); }
+.g-btn-rent { flex: 1 1 auto; flex-direction: column; gap: 5px; font-size: clamp(20px, 5.9vw, 24px); background: linear-gradient(180deg, #4f8ef0, #1c4fb3); border: 2px solid #9cc0ff; box-shadow: 0 5px 0 #12357a, 0 8px 22px rgba(28, 79, 179, .35); }
 .g-btn-rent:active { box-shadow: 0 2px 0 #12357a; }
+.g-btn-rent small { font-size: .8em; }
+/* (the smallest phone: the car keeps its room beside an open part) */
+@media (orientation: portrait) and (max-width: 340px) and (max-height: 580px) { .g-btn { height: 62px; } }
+/* (the RENT A CAR maquette's car: rent and buy side by side, no tracks yet) */
+.g-foot.two .g-btn-track { display: none; }
 .g-btn-go.done { background: linear-gradient(180deg, #38b56a, #23894a); border-color: #7fe0a4; box-shadow: 0 5px 0 #15562e; }
 
 /* ---- a tapped part's menu (white, at the top under the buttons there, or at the bottom when it would cover what was tapped): four
@@ -204,7 +204,6 @@ svg { display: block; }
   box-shadow: 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.sel { background: #e9f6ff; border-color: #36aef2; box-shadow: 0 0 0 3px rgba(54, 174, 242, .25), 0 3px 8px rgba(20, 32, 51, .14); }
 .g-tl.fit::after { content: '✓'; position: absolute; right: 6px; top: 4px; font: 900 13px/1 var(--f); color: #23894a; }
-.g-tl.lock { opacity: .62; }
 .g-tl .pi { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; filter: drop-shadow(0 2px 2px rgba(20, 32, 51, .3)); }
 .g-tl .pi svg { width: 44px; height: 44px; }
 .g-tl .pi:has(img.pt) { width: 52px; height: 52px; margin: -4px 0; }   /* (18. 12.: the part's picture larger, on a light studio backdrop) */
@@ -250,7 +249,7 @@ svg { display: block; }
 .g-guide .bub small { font: 700 12px/1 var(--f); color: #6f7d95; letter-spacing: .06em; }
 .g-guide .bub button { padding: 10px 18px; border-radius: 12px; font: italic 900 16px/1 var(--f); color: #fff; background: linear-gradient(180deg, #6fd0ff, #2f9ee0); border: 2px solid #b5e8ff; box-shadow: 0 3px 0 #1b6aa0; }
 
-.g-toast { position: absolute; left: 50%; bottom: calc(176px + var(--sb)); transform: translate(-50%, 10px); opacity: 0; pointer-events: none; max-width: calc(100% - 40px); padding: 11px 16px; border-radius: 12px;
+.g-toast { position: absolute; left: 50%; bottom: calc(192px + var(--sb)); transform: translate(-50%, 10px); opacity: 0; pointer-events: none; max-width: calc(100% - 40px); padding: 11px 16px; border-radius: 12px;
   background: rgba(10, 16, 26, .94); border: 1.5px solid #34445e; font: 600 14px/1.3 var(--f); color: #fff; text-align: center; transition: opacity .25s, transform .25s; z-index: 5; }
 .g-toast.on { opacity: 1; transform: translate(-50%, 0); }
 .g-toast.bad { border-color: var(--red); }
@@ -262,22 +261,25 @@ svg { display: block; }
   #g-app { max-width: none; }
   .g-demo { padding: 4px 12px; }
   .g-head { padding: 8px 12px 0; }
-  .g-track, .g-cr { height: 44px; }
-  .g-track { flex: 0 1 300px; margin-right: auto; }
+  .g-btn-back, .g-cr { height: 44px; }
   .g-cr { flex: 0 0 180px; min-width: 0; max-width: none; }
   .g-vrsta { right: 12px; top: calc(102px + var(--st)); }
   .g-demo.off ~ .g-vrsta { top: calc(59px + var(--st)); }
-  .g-steps, .g-pp { bottom: calc(74px + var(--sb)); }
+  .g-steps, .g-pp { bottom: calc(86px + var(--sb)); }
   /* (the steps of a show on the right, where the part's panel stands: the camera does not move for a show, K1388, in the middle they lay over the car) */
   .g-steps { left: auto; right: 12px; width: min(440px, 46vw); transform: translateY(8px); }
   .g-steps.on { transform: none; }
-  .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(340px, 46vw)) 1fr; align-items: end; gap: 0 12px; }
+  .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(400px, 48vw)) 1fr; align-items: end; gap: 0 12px; }
   .g-cars2 { display: contents; }
-  .g-cb { height: 50px; grid-row: 1; }
+  .g-cb { height: 50px; grid-row: 1; }   /* (lower than the buttons beside them: the part's panel stands on the right one and needs the height) */
   .g-cb.prev { grid-column: 1; }
   .g-cb.next { grid-column: 3; }
   .g-foot { grid-column: 2; grid-row: 1; }
-  .g-btn { height: 50px; }
+  .g-btn { height: 62px; font-size: 28px; }
+  .g-btn-go.buy { font-size: 25px; gap: 4px; }
+  .g-btn-go.lock { font-size: 20px; }
+  .g-btn-rent { font-size: 21px; gap: 4px; }
+  .g-btn-track { font-size: 15px; flex-basis: 40%; gap: 6px; padding: 0 6px; }
   .g-menu { left: 50%; right: auto; width: min(560px, calc(100% - 20px)); top: calc(62px + var(--st)); transform: translate(-50%, -14px) scale(.98); }
   .g-menu.d4 { transform: translate(-50%, 46px) scaleY(.35); }
   .g-menu.d4.on { transform: translate(-50%, 0); }
@@ -293,13 +295,16 @@ svg { display: block; }
 @media (orientation: landscape) and (min-height: 560.02px) {
   #g-app { max-width: none; }
   .g-demo { align-self: center; box-sizing: border-box; width: 560px; max-width: 100%; border-radius: 0 0 14px 14px; }
-  .g-track { flex: 0 1 340px; margin-right: auto; }
   .g-cr { flex: 0 0 186px; min-width: 0; max-width: none; }
-  .g-steps, .g-pp { bottom: calc(100px + var(--sb)); }
-  .g-low { display: grid; grid-template-columns: minmax(0, 290px) minmax(min(340px, 46vw), 420px) minmax(0, 290px); justify-content: space-between; align-items: end; gap: 0 14px; }
+  .g-steps, .g-pp { bottom: calc(122px + var(--sb)); }
+  .g-low { display: grid; grid-template-columns: minmax(0, 290px) minmax(min(340px, 46vw), 540px) minmax(0, 290px); justify-content: space-between; align-items: end; gap: 0 14px; }
   .g-low::before { top: -40px; background: linear-gradient(180deg, rgba(10, 14, 28, 0), rgba(10, 14, 28, .55)); }
   .g-cars2 { display: contents; }
-  .g-cb { grid-row: 1; }
+  .g-cb { height: 84px; grid-row: 1; }
+  .g-btn { height: 84px; font-size: clamp(28px, 3.1vw, 38px); }
+  .g-btn-go.buy, .g-btn-rent { font-size: clamp(26px, 2.7vw, 32px); }
+  .g-btn-go.lock { font-size: clamp(20px, 2.1vw, 26px); }
+  .g-btn-track { font-size: clamp(16px, 1.6vw, 20px); }
   .g-cb.prev { grid-column: 1; }
   .g-cb.next { grid-column: 3; }
   .g-foot { grid-column: 2; grid-row: 1; }
@@ -338,7 +343,7 @@ svg { display: block; }
 
 /* Garaža brez polic (js/garage-klik.js): klik na del avta odpre izbiro zanj; meni stoji nad gumbi garaže, ki so ostali, kakor so bili. */
 html.gk-je #g-menu, html.gk-je #g-pp { display: none !important; }
-html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); left: var(--gk-x, 50%); max-width: var(--gk-w, calc(100% - 40px)); }   /* (obvestilo nad menijem, ne na njem) */
+html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(192px + var(--sb))); left: var(--gk-x, 50%); max-width: var(--gk-w, calc(100% - 40px)); }   /* (obvestilo nad menijem, ne na njem) */
 
 #g-klik { position: fixed; z-index: 6; display: flex; flex-direction: column; gap: 8px; pointer-events: none; color: #f4f7fc; font-family: inherit; -webkit-user-select: none; user-select: none; }
 #g-klik button { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -354,7 +359,6 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik .gk-gl { min-width: 0; padding: 0 8px; flex-wrap: wrap; align-content: center; gap: 0 7px; line-height: 1.1; border: 2px solid #ffd79a; background: linear-gradient(#f0a030, #c96a10); box-shadow: 0 4px 0 #8a4708, 0 8px 18px rgba(201, 106, 16, .35); }
 #g-klik .gk-gl small { font-size: 15px; font-style: normal; font-weight: 800; display: inline-flex; align-items: center; }
 #g-klik .gk-gl:disabled { cursor: default; border-color: #6b7280; background: linear-gradient(#474d58, #353a43); box-shadow: 0 4px 0 #1b1e24; color: #c3c9d4; }
-#g-klik .gk-gl.zk { padding: 0 10px; flex-wrap: nowrap; font-size: 14px; white-space: normal; text-align: left; }
 #g-klik .gk-gl.je { border-color: #5fae7c; background: linear-gradient(#2f6b48, #234f36); box-shadow: 0 4px 0 #12291c; color: #d9f7e4; }
 #g-klik .gk-vr button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #171e2e; }
 #g-klik[data-st="zaprt"] .gk-gl, #g-klik:not([data-st="zaprt"]) .gk-nam, #g-klik:not([data-st="zaprt"]) .gk-st { display: none; }
@@ -397,7 +401,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 #g-klik .gk-moz .krog { width: 42px; height: 42px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 -8px 14px rgba(0, 0, 0, .28); }
 #g-klik .gk-moz b { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.16; text-wrap: balance; }   /* (ime je vedno celo: daljše gre v dve ali tri vrste, najdaljša beseda pri širši pisavi razširi gumb; na nizkem zaslonu ostane v eni in se razširi gumb) */
 #g-klik .gk-moz span { font-size: 12px; font-weight: 800; color: #ffd57e; display: inline-flex; align-items: center; }
-#g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span.zk { color: #b9c2d2; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
+#g-klik .gk-moz span.vg { color: #7fe0a2; } #g-klik .gk-moz span.im { color: #a9c8ff; } #g-klik .gk-moz span svg { width: 13px; height: 13px; stroke-width: 3; margin-right: 2px; }
 
 /* servis: štirje enako široki gumbi, znaki so današnji (narisani za svetlo podlago) */
 #g-klik .gk-moz.gk-sv button { flex: 1 1 0; min-width: 84px; width: auto; }
@@ -451,7 +455,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
    še nižje je slika ob imenu in ceni, da se oboje prebere (tako tudi na nizkem pokončnem; tam preklop in dodatki ostanejo na svojem mestu) */
 #g-klik[data-l="0"][data-p] .gk-moz button { height: 44px; }
 #g-klik[data-l="0"][data-p="3"] .gk-moz button { height: 38px; } #g-klik[data-l="0"][data-p="3"] .gk-vr, #g-klik[data-l="0"][data-p="3"] .gk-vr > * { height: 40px; }
-#g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -46px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
+#g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -34px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; padding: 2px 9px 2px 5px; text-align: left; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > :first-child { grid-row: 1 / 3; align-self: center; width: 36px; height: 100%; max-height: 34px; min-height: 0; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > .krog { width: var(--k, 30px); height: var(--k, 30px); justify-self: center; } #g-klik[data-p]:not([data-p="1"]) .gk-moz.gk-sv button { flex: none; }
@@ -469,3 +473,9 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(176px + var(--sb))); 
 /* med vgradnjo, servisom in barvanjem je meni skrit, dotiki gredo na avto */
 #g-klik { transition: opacity .2s; }
 #g-klik.dela { opacity: 0; } #g-klik.dela * { pointer-events: none !important; }
+
+/* ---- Dirkaj: the car drives out (js/garage.js dirkaj), nothing over the picture ---- */
+.g-head, .g-vrsta, .g-low { transition: opacity .25s; }
+.odhod .g-head, .odhod .g-vrsta, .odhod .g-low { opacity: 0; }
+.odhod .g-head *, .odhod .g-vrsta *, .odhod .g-low * { pointer-events: none; }
+.odhod .g-steps, .odhod #g-klik, .odhod #g-guide, .odhod #g-demo { display: none; }

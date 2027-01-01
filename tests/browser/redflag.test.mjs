@@ -1,14 +1,14 @@
 // The red flag in the game (Bathurst, Avstralija: the race stopped by hand after 50 s, the player on the red flag's autopilot; the queue
 // in the pit lane): the message (RDEČA ZASTAVA, red), the first time a toast, the team radio and the commentator ('red'); the flag on the
 // HUD, the autopilot's bar (AVTOPILOT · RDEČA ZASTAVA: the km to the pits, the place in the queue once standing in it, the count to the
-// restart, behind the safety car; its line only ever filling within each part) and the autopilot's sign on the touch controls; slowly in
+// new start; its line only ever filling within each part) and the autopilot's sign on the touch controls; slowly in
 // (RED.v), into the pit lane and standing in the queue, the crew staying in the garage (no stop), the pit exit's light red; meanwhile no
 // duels, places, gaps, other cars' pit stops nor the places' racing lines told, and the lap on the autopilot no clean lap.
 // Posnetek do sem in the queue: the replay has the red flag where it was out and none before it, and the race goes on with the red flag
-// as it was (and the race's own pit state for the crew, not the replay's). The hold (PONOVNI ŠTART ČEZ 7 s), the restart
-// (PONOVNI ŠTART, the radio, the commentator 'redGo', the safety car's board, the exit's light green), the hand-back once out of the lane
-// (VOZIŠ TI!: the bar and the sign gone), the safety car in and green at the line. The green flag to the player leading, over the line in
-// drawn frames as in the game: its message shown, the new lap's own (ZADNJI KROG!) only after it; no page errors.
+// as it was (and the race's own pit state for the crew, not the replay's). The hold (PONOVNI ŠTART ČEZ 12 s), the field on the grid in
+// the race order (PONOVNI ŠTART, the toast, the radio, the commentator 'redGo'; every car standing, the bar counting down), in drawn
+// frames the three start lights, one out a second, then green: the hand-back (VOZIŠ TI!: the bar and the sign gone), the commentator
+// 'green', the field away; no page errors.
 //   node tests/browser/redflag.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -20,7 +20,7 @@ try {
   await startTrack(page, 'bathurst');
   // the race's state and the HUD's
   const st = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, F = r.fl, R = F && F.red, el = (id) => document.getElementById(id), H = el('h-pit'), C = Render.crew;
-    return { t: +r.time.toFixed(1), red: R ? R.st : '-', sc: F && F.sc ? F.sc.state + (F.sc.red ? 'R' : '') : '-', rq: !!(P.fl && P.fl.rq), inPit: !!P.inPit, v: +P.speed.toFixed(1),
+    return { t: +r.time.toFixed(1), red: R ? R.st : '-', rq: !!(P.fl && P.fl.rq), inPit: !!P.inPit, v: +P.speed.toFixed(1),
       flag: el('h-flag').className + ':' + el('h-flag').textContent, pit: H.className, title: H.children[0].textContent, label: H.children[1].textContent, bar: parseFloat(H.lastElementChild.firstElementChild.style.width) || 0,
       msg: el('h-msg').className + ':' + el('h-msg').textContent, ap: el('touch').classList.contains('ap'), crew: C ? C.mode : '-', exit: C && C.exit ? C.exit.key || '' : '-', phase: g.phase }; });
   // step the race (paused, the player on the game's autopilot as given: the red flag's own drives it), then two drawn frames
@@ -84,61 +84,47 @@ try {
 
   // 3. the hold: all in, the track cleared
   const s3 = s, t3 = toldIn.slice(-6).concat(await told());
-  T.check('the hold: PONOVNI ŠTART ČEZ 7 s, the bar counts down to the restart; standing in the lane', s3.red === 'hold' && t3.includes('h-msg: PONOVNI ŠTART ČEZ 7 s') && /^Ponovni štart čez [1-7] s$/.test(s3.label) && s3.inPit && s3.v < 0.6 && s3.flag === 'on red:RDEČA ZASTAVA',
+  T.check('the hold: PONOVNI ŠTART ČEZ 12 s, the bar counts down to the restart; standing in the lane', s3.red === 'hold' && t3.includes('h-msg: PONOVNI ŠTART ČEZ 12 s') && /^Ponovni štart čez ([6-9]|1[0-2]) s$/.test(s3.label) && s3.inPit && s3.v < 0.6 && s3.flag === 'on red:RDEČA ZASTAVA',
     JSON.stringify({ s3, t3 }));
 
-  // 4. the restart behind the safety car; the hand-back once out of the lane
-  let go = null, back = null, toldGo = [], saidGo = [];
-  for (let k = 0; k < 80 && !back; k++) {
-    await sim(0.5); s = await st(); toldGo.push(...await told()); saidGo.push(...await said());
-    if (s.red === 'go' && !go) { await sim(1); go = await st(); }
-    // (let go by the queue in the last step of the chunk: the game's hand-back (redCtl: VOZIŠ TI!, the autopilot's bar and sign off) comes in the next step,
-    // so one more quarter second before the state is taken; GitHub 2. 12., bar and sign still on at the first look)
-    if (go && !s.rq) { await sim(0.25); toldGo.push(...await told()); saidGo.push(...await said()); back = await st(); }
-  }
-  T.check('the restart: PONOVNI ŠTART, the team radio, the commentator; the safety car\'s board on the HUD, the bar behind it, the exit\'s light green', !!go && toldGo.includes('h-msg: PONOVNI ŠTART') && toldGo.includes('h-teamradio: Ponovni štart za varnostnim avtom. Ogrej gume.') && saidGo.includes('redGo') &&
-    go.flag === 'on sc:VARNOSTNI AVTO' && go.label === 'Za varnostnim avtom' && go.exit[0] === 'g', JSON.stringify({ go, toldGo, saidGo }));
-  T.check('... the hand-back out of the lane: VOZIŠ TI!, the bar and the autopilot\'s sign gone', !!back && !back.inPit && toldGo.includes('h-msg: VOZIŠ TI!') && !/\bon\b/.test(back.pit) && !back.ap, JSON.stringify(back));
+  // 4. the field on the grid, in the race order
+  let go = null, toldGo = [], saidGo = [];
+  const order0 = await page.evaluate(() => window.__game.race.cars.filter(c => c.fl && c.fl.rq).sort((a, b) => b.dist - a.dist).map(c => c.id));
+  for (let k = 0; k < 160 && !go; k++) { await sim(0.25); s = await st(); toldGo.push(...await told()); saidGo.push(...await said()); if (s.red === 'grid') go = s; }
+  const grid = await page.evaluate(() => { const g = window.__game, r = g.race, T = r.track, L = T.len, Q = r.cars.filter(c => c.fl && c.fl.rq).sort((a, b) => b.dist - a.dist);
+    return { order: Q.map(c => c.id), back: Q.map(c => +((((T.startS - c.q.s) % L) + L) % L).toFixed(1)), v: Math.max(...Q.map(c => c.speed)), lane: Q.filter(c => c.inPit || c.pitState).length, off: Q.filter(c => Math.abs(c.q.d) > T.w).length, me: Q.includes(r.player) }; });
+  T.check('the new start: PONOVNI ŠTART, the toast, the team radio, the commentator; the red flag still on the HUD, the autopilot\'s bar counts the seconds on the grid', !!go && toldGo.includes('h-msg: PONOVNI ŠTART') && toldGo.some(x => /^toast: Ponovni štart: avti stojijo na štartnih mestih/.test(x)) &&
+    toldGo.includes('h-teamradio: Na štartnem mestu si. Ko ugasnejo luči, poln plin!') && saidGo.includes('redGo') && go.flag === 'on red:RDEČA ZASTAVA' && /^Ponovni štart čez [45] s$/.test(go.label) && go.ap && !go.inPit, JSON.stringify({ go, toldGo, saidGo }));
+  T.check('... every car on its grid slot on the track, standing, in the race order', grid.me && grid.v < 0.1 && !grid.lane && !grid.off && grid.order.join() === order0.join() && grid.back.every((b, i) => b < 400 && (!i || b > grid.back[i - 1])), JSON.stringify({ grid, order0 }));
 
-  // 5. on: the game's autopilot drives (the steps' own inputs are digital); the safety car in, green at the line
-  await page.evaluate(() => { window.__game.autoDrive = true; });
-  let s5 = s, toldEnd = [];
-  for (let k = 0; k < 120 && (s5.red !== '-' || s5.sc !== '-') && s5.phase === 'racing'; k++) { await sim(2); s5 = await st(); toldEnd.push(...await told()); }
-  T.check('... the safety car in, green at the line: the red flag over', s5.red === '-' && s5.sc === '-' && (toldEnd.includes('h-msg: ZELENA ZASTAVA!') || s5.phase !== 'racing'), JSON.stringify({ s5, told: toldEnd }));
+  // 5. the lights, in drawn frames: three lit, one out a second, then green; the hand-back, the field away
+  const g5 = await page.evaluate(() => new Promise(res => {
+    const g = window.__game, r = g.race, P = r.player, H = document.getElementById('h-lights'), t0 = r.time, out = { lit: [], go: null, moved: 0, frames: 0 }, Q = r.cars.filter(c => c.fl && c.fl.rq && !c.isPlayer), d0 = Q.map(c => c.dist);
+    const f = () => { out.frames++; const t = r.time - t0, R = r.fl.red, show = H.classList.contains('show'), key = show ? [...H.querySelectorAll('.on')].length + (H.querySelector('.go, .green') || H.classList.contains('go') ? 'g' : '') : '-';
+      if (out.lit[out.lit.length - 1] !== key) out.lit.push(key);
+      if (R && P.speed > 0.1) out.early = true;
+      if (!R && !out.go) out.go = { t: +t.toFixed(2), html: H.className + '|' + H.innerHTML.slice(0, 300) };
+      if (out.frames > 1500 || (out.go && t > out.go.t + 6)) { g.pause(); out.gone = Q.map((c, i) => Math.round(c.dist - d0[i])); out.v = Q.map(c => Math.round(c.speed)); out.n = Q.length; out.moved = out.gone.filter(x => x > 10).length; res(out); } else requestAnimationFrame(f); };
+    g.autoDrive = false; g.resume(); requestAnimationFrame(f); }));
+  const back = await st(), t5 = await told(), k5 = await said();
+  T.check('the lights: three lit, one out a second, then green; nobody away before them, the field away after', !g5.early && g5.lit.join().startsWith('-,3,2,1,0g') && g5.moved >= g5.n * 0.9, JSON.stringify(g5));
+  T.check('... the hand-back at the green: VOZIŠ TI!, the bar, the flag and the autopilot\'s sign gone, the commentator, the red flag over', back.red === '-' && !back.rq && !back.inPit && t5.includes('h-msg: VOZIŠ TI!') && !/\bon\b/.test(back.pit) && !back.ap && !/\bred\b/.test(back.flag) && k5.includes('green'), JSON.stringify({ back, t5, k5 }));
 
-  // 6. the green flag to the player leading: it comes in the very step that begins the player's new lap, and that lap's own message (ZADNJI KROG!,
-  // BOKSI V TEM KROGU) came in the same drawn frame's HUD, over ZELENA ZASTAVA! before it was ever seen. (Part 5 has the player leading only
-  // in some runs, and the line then nearly always in its steps, without the HUD: it failed when a drawn frame had it, GitHub 27. 12.) So here every
-  // time: the player put 40 m before the line, ahead of the field, the safety car just gone, the last lap to begin there; drawn frames only
-  const g6 = await page.evaluate(() => new Promise(res => {
-    const g = window.__game, r = g.race, P = r.player, Tr = r.track, lap = r.order[0].lap, i = Tr.idx(Tr.len - 40), e = document.getElementById('h-msg');
-    P.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) P.y = P.py = Tr.hy[i]; P.roadY = P.y;
-    P.q = Tr.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.lap = lap; P.dist = lap * Tr.len - (Tr.len - P.q.s); P.speed = 30; P.vx = Math.cos(P.h) * 30; P.vz = Math.sin(P.h) * 30;
-    r.laps = lap + 1; r.fl.sc = { car: null, state: 'gone', t: 0, lap0: lap };
-    const out = { lap, phase: g.phase, green: null, frames: 0, seen: [] };   // (seen: the message at the end of each drawn frame from the green on, n: in how many)
-    const f = () => { out.frames++; const t = +r.time.toFixed(2); if (!out.green && !r.fl.sc) out.green = { t, lap: P.lap, lead: r.order[0] === P };
-      if (out.green) { const l = out.seen[out.seen.length - 1]; if (l && l.m === e.textContent) l.n++; else out.seen.push({ m: e.textContent, t, n: 1 }); }
-      if (out.frames > 900 || (out.green && t > out.green.t + 5)) { g.pause(); res(out); } else requestAnimationFrame(f); };
-    g.resume(); requestAnimationFrame(f); }));
-  // (1.8 s of it: at least 18 drawn frames, as one counts for at most 0.1 s; in frames, as on a slow machine the race runs slower than the clock)
-  T.check('the green flag to the player leading, in the step that begins its last lap (drawn frames only): ZELENA ZASTAVA! at once and for its time, ZADNJI KROG! only then',
-    !!g6.green && g6.green.lap === g6.lap + 1 && g6.green.lead && !!g6.seen[0] && g6.seen[0].m === 'ZELENA ZASTAVA!' && g6.seen[0].n >= 15 && g6.seen.some(x => x.m === 'ZADNJI KROG!'), JSON.stringify(g6));
-
-  // 7. a car stopped on the road behind another, far from its place in the queue: the bar says the km to the pits, not "V vrsti" yet (it came up
+  // 6. a car stopped on the road behind another, far from its place in the queue: the bar says the km to the pits, not "V vrsti" yet (it came up
   // there once the car stood for a moment behind one ahead, 2/22 at 49.9 s, and stayed so all the way in; part 2 failed on it, GitHub 30. 12.)
   // (a new race: in the one above the field may be over the line by now)
   await startTrack(page, 'bathurst'); await page.evaluate(() => { window.__game.autoDrive = false; }); await sim(20);
-  const g7 = await page.evaluate(() => new Promise(res => {
+  const g6 = await page.evaluate(() => new Promise(res => {
     const g = window.__game, r = g.race, P = r.player, Tr = r.track, o = r.cars.find(c => c !== P && c.fl && !c.finished && !c.inPit && !(c.wreck && c.wreck.dnf)), lap = r.order[0].lap;
     const put = (c, s) => { const i = Tr.idx(s); c.place(Tr.px[i] + Tr.nx[i] * Tr.rl[i], Tr.pz[i] + Tr.nz[i] * Tr.rl[i], Tr.hd[i]); if (Tr.hasElev) c.y = c.py = Tr.hy[i]; c.roadY = c.y;
       c.q = Tr.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.lap = lap; c.dist = lap * Tr.len + c.q.s; c.speed = c.vx = c.vz = 0; };
-    g.autoDrive = false; r.laps = lap + 6; r.fl.sc = null; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
+    g.autoDrive = false; r.laps = lap + 6; const s0 = Tr.len * 0.4; put(P, s0); put(o, s0 + (P.m.len + o.m.len) / 2 + 1.5);
     r._redOut([r.order[0]]);
     const out = { frames: 0, stood: 0, labels: [] };
     const f = () => { out.frames++; const l = document.getElementById('h-pit').children[1].textContent; if (P.fl.rh && P.fl.rT == null && P.speed < 0.6 && !P.inPit) out.stood++;
       if (out.labels[out.labels.length - 1] !== l) out.labels.push(l); if (out.frames > 12) { g.pause(); res(out); } else requestAnimationFrame(f); };
     g.resume(); requestAnimationFrame(f); }));
-  T.check('stopped on the road behind a car on the way in: Do boksov, not V vrsti yet', g7.stood > 0 && g7.labels.some(l => /^Do boksov/.test(l)) && !g7.labels.some(l => /^V vrsti/.test(l)), JSON.stringify(g7));
+  T.check('stopped on the road behind a car on the way in: Do boksov, not V vrsti yet', g6.stood > 0 && g6.labels.some(l => /^Do boksov/.test(l)) && !g6.labels.some(l => /^V vrsti/.test(l)), JSON.stringify(g6));
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));
 } catch (e) {

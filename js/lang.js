@@ -152,6 +152,7 @@
     'Čez rdečo tablo: zaviraj takoj.': 'Past the red board: brake at once.',
     // the sheets CIRCUIT and OPEN ROADS (js/menu.js v25: the cards, the car picker)
     'Kariera · {0} % · nadaljuj': 'Career · {0} % · continue', 'Nazaj na zemljevid kariere': 'Back to the career map', '{0} pokalov · {1} prog': '{0} cups · {1} tracks', '{0}/{1} pokalov': '{0}/{1} cups',
+    'Polna različica': 'Full version', 'Ponovi pokal': 'Repeat the cup', 'Naslednja dirka {0}/{1}': 'Next race {0}/{1}', '{0}: končno {1} mesto.': '{0}: {1} place overall.', '{0}: dirka {1}/{2}.': '{0}: race {1}/{2}.',
     'mešano vreme': 'mixed weather', '1 avto': '1 car', 'izberi 2 avta': 'pick 2 cars', 'izberi 4 avte': 'pick 4 cars', 'NADALJUJ': 'CONTINUE', 'ZNOVA': 'AGAIN', 'ZAKLENJENO': 'LOCKED', 'še {0} ★': '{0} ★ to go',
     'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
     'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
@@ -306,14 +307,14 @@
     'Idealna linija je suha: dežne gume se na suhem hitro obrabijo. Zapelji v bokse po suhe gume.': 'The racing line is dry: wet tyres wear quickly on a dry road. Pit for dry tyres.',
     'ZBIL SI PEŠCA!': 'YOU HIT A PEDESTRIAN!', 'ZBIL SI KOLESARJA!': 'YOU HIT A CYCLIST!', 'TEKMEC JE ZBIL PEŠCA': 'YOUR RIVAL HIT A PEDESTRIAN', 'TEKMEC JE ZBIL KOLESARJA': 'YOUR RIVAL HIT A CYCLIST',
     'RUMENA ZASTAVA': 'YELLOW FLAG', 'Rumena zastava: pred tabo je ustavljen avto. Upočasni in ne prehitevaj, dokler je ne prevoziš.': 'Yellow flag: a car has stopped ahead. Slow down and do not overtake until you are past it.',
-    'VARNOSTNI AVTO': 'SAFETY CAR', 'Varnostni avto: ne prehitevaj in se drži avta pred sabo. Ko gre s proge, se dirka nadaljuje na ciljni črti.': 'Safety car: do not overtake and stay behind the car ahead. When it leaves the track, the race goes on from the finish line.',
-    'VARNOSTNI AVTO GRE V BOKSE': 'SAFETY CAR INTO THE PITS', 'VARNOSTNI AVTO GRE S PROGE': 'SAFETY CAR LEAVING THE TRACK', 'NE PREHITEVAJ DO CILJNE ČRTE': 'NO OVERTAKING UNTIL THE LINE', 'ZELENA ZASTAVA!': 'GREEN FLAG!',
-    'VRNI MESTO!': 'GIVE THE PLACE BACK!', 'Prehitel si pod rumeno zastavo ali za varnostnim avtom. Spusti ga nazaj pred sabo v 10 sekundah, sicer dobiš 5 sekund kazni.': 'You overtook under a yellow flag or behind the safety car. Let the car back ahead within 10 seconds, or you get a 5 second penalty.',
-    'MESTO VRNJENO': 'PLACE GIVEN BACK', 'KAZEN +5 s': 'PENALTY +5 s', 'VRNI MESTO · {0}': 'GIVE IT BACK · {0}', 'SC GRE S PROGE': 'SC LEAVING', 'NE PREHITEVAJ': 'NO OVERTAKING',
-    'RDEČA ZASTAVA': 'RED FLAG', 'PONOVNI ŠTART': 'RESTART', 'PONOVNI ŠTART ČEZ {0} s': 'RESTART IN {0} s', 'AVTOPILOT · RDEČA ZASTAVA': 'AUTOPILOT · RED FLAG', 'V vrsti: {0}/{1}': 'In the queue: {0}/{1}', 'Do boksov: {0} km': 'To the pits: {0} km', 'Do štarta: {0} km': 'To the grid: {0} km', 'Ponovni štart čez {0} s': 'Restart in {0} s', 'Za varnostnim avtom': 'Behind the safety car',
+    'ZELENA ZASTAVA!': 'GREEN FLAG!',
+    'VRNI MESTO!': 'GIVE THE PLACE BACK!', 'Prehitel si pod rumeno zastavo. Spusti ga nazaj pred sabo v 10 sekundah, sicer dobiš 5 sekund kazni.': 'You overtook under a yellow flag. Let the car back ahead within 10 seconds, or you get a 5 second penalty.',
+    'MESTO VRNJENO': 'PLACE GIVEN BACK', 'KAZEN +5 s': 'PENALTY +5 s', 'VRNI MESTO · {0}': 'GIVE IT BACK · {0}',
+    'RDEČA ZASTAVA': 'RED FLAG', 'PONOVNI ŠTART': 'RESTART', 'PONOVNI ŠTART ČEZ {0} s': 'RESTART IN {0} s', 'AVTOPILOT · RDEČA ZASTAVA': 'AUTOPILOT · RED FLAG', 'V vrsti: {0}/{1}': 'In the queue: {0}/{1}', 'Do boksov: {0} km': 'To the pits: {0} km', 'Do štarta: {0} km': 'To the grid: {0} km', 'Ponovni štart čez {0} s': 'Restart in {0} s',
     'Rdeča zastava: dirka je prekinjena. Avtopilot te počasi pripelje v bokse, kjer se avti postavijo v vrsto. Prehitevanje ni dovoljeno.': 'Red flag: the race is stopped. The autopilot takes you slowly into the pit lane, where the cars line up in a queue. No overtaking.',
     'Rdeča zastava: dirka je prekinjena. Avtopilot te počasi pripelje na štartno ravnino, kjer se avti postavijo v vrsto. Prehitevanje ni dovoljeno.': 'Red flag: the race is stopped. The autopilot takes you slowly to the start straight, where the cars line up in a queue. No overtaking.',
-    'Rdeča zastava! Počasi v bokse, za avtom pred tabo.': 'Red flag! Slowly into the pits, behind the car ahead.', 'Rdeča zastava! Počasi na štartno ravnino, za avtom pred tabo.': 'Red flag! Slowly to the start straight, behind the car ahead.', 'Ponovni štart za varnostnim avtom. Ogrej gume.': 'Restart behind the safety car. Warm up the tyres.',
+    'Rdeča zastava! Počasi v bokse, za avtom pred tabo.': 'Red flag! Slowly into the pits, behind the car ahead.', 'Rdeča zastava! Počasi na štartno ravnino, za avtom pred tabo.': 'Red flag! Slowly to the start straight, behind the car ahead.', 'Na štartnem mestu si. Ko ugasnejo luči, poln plin!': 'You are on your grid spot. When the lights go out, full throttle!',
+    'Ponovni štart: avti stojijo na štartnih mestih v vrstnem redu dirke. Ko ugasnejo luči, voziš ti.': 'Restart: the cars stand on the grid in race order. When the lights go out, you drive.',
     'DEŽ': 'RAIN', 'Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).': 'It has started to rain: the track will soon be wet. Pit for wet tyres (on the right just after the last corner before the finish straight).',
     'DEŽ JE PONEHAL': 'THE RAIN HAS STOPPED', 'Dež je ponehal: proga se suši, najprej na idealni liniji.': 'The rain has stopped: the track is drying, the racing line first.',
     'SEKTOR {0}  {1}': 'SECTOR {0}  {1}', 'BOKSI · AVTOPILOT': 'PITS · AUTOPILOT', 'LETEČI START ČEZ 3 SEKUNDE…': 'FLYING START IN 3 SECONDS…', 'LETEČI START ČEZ 2 SEKUNDI…': 'FLYING START IN 2 SECONDS…', 'LETEČI START ČEZ 1 SEKUNDO…': 'FLYING START IN 1 SECOND…', 'Sedaj lahko spustiš plin, vse bo naredil sam.': 'You can let go of the gas now, the car does everything by itself.', 'AVTOPILOT · spusti plin': 'AUTOPILOT · let go of the gas', 'Vstop': 'Pit entry', 'Boks': 'Box', 'Popravilo {0} %': 'Repair {0} %', 'Izvoz': 'Pit exit', 'Prevzameš čez {0}': 'Take over in {0}', 'VOZIŠ TI!': 'YOU DRIVE!', 'Prevzem čez {0} s': 'You drive in {0} s',
@@ -395,7 +396,6 @@
     'Suho do cilja': 'Dry to the finish', 'Dež do cilja': 'Rain to the finish', 'Dež v manj kot krogu': 'Rain within a lap', 'Suho v manj kot krogu': 'Dry within a lap',
     'Dež čez ~{0} krog': 'Rain in ~{0} lap', 'Dež čez ~{0} kroga': 'Rain in ~{0} laps', 'Dež čez ~{0} kroge': 'Rain in ~{0} laps', 'Dež čez ~{0} krogov': 'Rain in ~{0} laps',
     'Suho čez ~{0} krog': 'Dry in ~{0} lap', 'Suho čez ~{0} kroga': 'Dry in ~{0} laps', 'Suho čez ~{0} kroge': 'Dry in ~{0} laps', 'Suho čez ~{0} krogov': 'Dry in ~{0} laps',
-    'Varnostni avto! Pridi zdaj v bokse, postanek stane le okoli {0} s.': 'Safety car! Box now, the stop costs only about {0} s.',
     'Dober postanek.': 'Good stop.', 'Avto pred tabo ({0}) gre v tem krogu v bokse.': 'Car ahead ({0}) boxing this lap.', 'Ostani zunaj še en krog: overcut bi ti moral prinesti mesto.': 'Stay out one more lap: the overcut should gain you the place.',
     'Avto pred tabo ({0}) gre v naslednjem krogu v bokse. Pridi v bokse v tem krogu za undercut.': 'Car ahead ({0}) boxing next lap. Box this lap for the undercut.', 'Si {0}., {1} je {2} s pred tabo.': 'You are P{0}, {1} is {2} s ahead of you.', 'Si {0}.': 'You are P{0}.',
     'BREZ SPREMEMBE': 'NO CHANGE', 'S postankom si pridobil {0}, zdaj si {1}.': 'The stop gained you {0}, you are P{1} now.', 'S postankom si pridobil {0}, zdaj vodiš.': 'The stop gained you {0}, you are leading now.',
@@ -439,7 +439,7 @@
     '{0}: kronometer {1}/{2}': '{0}: time trial {1}/{2}', ', končno {0} mesto.': ', {0} overall.', 'brez medalje': 'no medal', 'Ta pokal je še zaklenjen.': 'This cup is still locked.',
     'Za ta pokal izberi avto njegovega razreda.': 'For this cup choose a car of its class.',
     'Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.': 'This car is not yours yet: choose a car from your garage or buy it.', 'Prvenstvo je opuščeno.': 'The championship is given up.',
-    'HITROST': 'SPEED', 'Ta proga je samo v polni različici.': 'This track is only in the full version.', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
+    'HITROST': 'SPEED', 'Ta proga je samo v polni različici.': 'This track is only in the full version.', 'Ta dogodek je samo v polni različici.': 'This event is only in the full version.', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
     'Res opustim?': 'Really give up?', 'Tapni še enkrat, če res želiš opustiti prvenstvo.': 'Tap again if you really want to give the championship up.',
     'Sredina nagiba je nastavljena.': 'The tilt centre is set.', 'Izhod iz celotnega zaslona': 'Exit full screen',
     'Na iPhonu: Deli → Dodaj na začetni zaslon. Igra se nato z ikone odpre čez cel zaslon.': 'On the iPhone: Share → Add to Home Screen. The game then opens full screen from the icon.',
@@ -633,7 +633,7 @@
     'S = serijsko. Rumena pika: še ni kupljeno. Cena stopnje 1, 2, 3: {0}, {1}, {2}.': 'S = stock. Yellow dot: not bought yet. Levels 1, 2, 3 cost {0}, {1}, {2}.',
     'Barvanje {0}': 'Paint job {0}', 'Dirkalne črte': 'Racing stripes', 'Druga barva na pokrovu in bokih · {0}': 'A second colour on the bonnet and the sides · {0}', 'Da': 'Yes',
     'Premalo kovančkov: potrebuješ {0}, imaš {1}.': 'Not enough coins: you need {0}, you have {1}.', '{0} je izbran za naslednjo dirko.': '{0} is selected for the next race.',
-    'V POLNI IGRI': 'IN THE FULL GAME', 'KOT NOV ✓': 'AS NEW ✓', 'SERVIS · {0}': 'SERVICE · {0}', '🔒 najprej športni paket': '🔒 the sport kit first', 'NAMEŠČENO ✓': 'FITTED ✓', '🔒 ZAKLENJENO': '🔒 LOCKED',
+    'V POLNI IGRI': 'IN THE FULL GAME', 'KOT NOV ✓': 'AS NEW ✓', 'SERVIS · {0}': 'SERVICE · {0}', 'NAMEŠČENO ✓': 'FITTED ✓',
     'KUPI IN NAMESTI · {0}': 'BUY AND FIT · {0}', 'premalo denarja · imaš {0}': 'not enough money · you have {0}', 'SERIJSKO': 'STOCK', 'AERO PAKET': 'AERO KIT', 'Klasične': 'Classic', 'Žive': 'Vivid', 'Kovinske': 'Metallic', 'Sveže': 'Fresh', 'nameščeno': 'fitted', 'brezplačno': 'free', 'BARVAJ · BREZPLAČNO': 'PAINT · FREE', 'dirkalna klasika': 'racing classic', 'svetla, čista': 'bright, clean', 'globoka in mirna': 'deep and calm', 'vidna od daleč': 'seen from afar', 'globok sijaj': 'deep shine', 'stara dirkalna': 'old racing green', 'topla in živa': 'warm and lively', 'drzna izbira': 'a bold choice', 'hladen kovinski sijaj': 'cool metallic shine', 'umirjena, sodobna': 'calm, modern', 'kot jasno nebo': 'like a clear sky', 'žlahtna rdečina': 'a noble red', 'morska svežina': 'fresh as the sea', 'igriva in drzna': 'playful and bold', 'kislo zelena': 'zesty green', 'topla kovina': 'warm metal', 'NAZAJ': 'BACK', 'Kovanci': 'Coins',
     'Premalo denarja: potrebuješ {0}, imaš {1}.': 'Not enough money: you need {0}, you have {1}.', 'Plačano iz kariere: {0}.': 'Paid from the career: {0}.', 'Imaš {0}.': 'You have {0}.', 'Razumem': 'Got it',
     'Drugi avti': 'Other cars', 'Spodnja gumba pokažeta prejšnji ali naslednji avto.': 'The two buttons below show the car before or after this one.',
@@ -724,7 +724,6 @@
     'LED': 'ICE',
     'BATERIJA': 'BATTERY',
     'UDAR': 'IMPACT',
-    'Varnostni avto': 'Safety car',
     'GUME': 'TYRES',
     'OVINEK': 'BEND', 'ZADNJI': 'LAST WAGON', 'LEVI': 'LEFT', 'NA CESTI': 'ON THE ROAD',
     /* ---- Zabava (js/zabava.js, js/zabava/): the elimination race, the rivals who remember, the coach, the challenges by the road, the pursuit ---- */
@@ -846,12 +845,12 @@
     // the sheets of the other places (js/menu.js kkKraj, 30. 12.)
     'V pripravi': 'In development', '{0} dirk · {1} prog': '{0} races · {1} tracks', '{0} dogodkov · {1} prog': '{0} events · {1} tracks', 'avto tega razreda': 'a car of this class', 'tovornjak iz depoja': 'the depot\'s truck', 'Pelji skozi obroče do cilja.': 'Drive through the rings to the finish.', 'odpre CIRCUIT in OPEN ROADS': 'opens CIRCUIT and OPEN ROADS',
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
-    'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
+    'Depo posodi tovornjak za vsako dirko.': 'The depot lends you a truck for every race.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
     // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
     'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
     // garaža brez polic (js/garage-klik.js)
-    'Kupi in namesti': 'Buy and fit', 'Sprednja vrata': 'Front doors', 'Zadnja vrata': 'Rear doors', 'Namesti': 'Fit', 'Prebarvaj': 'Repaint', 'Vgrajeno': 'Fitted', 'Najprej kupi avto': 'Buy the car first', 'Najprej športni paket': 'Sport kit first', 'V redu': 'OK', 'Servisiraj': 'Service it', 'Vse troje': 'All three', 'Imaš': 'Owned', 'Luči': 'Lights', 'Stekla': 'Windows', 'oprijem': 'grip', 'Odpri meni': 'Open menu', 'Zapri meni': 'Close menu', 'Klikni del na avtu': 'Tap a part of the car', 'Premalo denarja': 'Not enough money', 'Deli na avtu': 'Parts on the car', 'Tapni del na avtu: modro se obrobi in odpre se izbira z možnostmi in cenami. Izbrani del vidiš na avtu.': 'Tap a part of the car: it gets a blue outline and its choices and prices open. The part you pick shows on the car.', 'V meniju so vsi deli po skupinah, servis in barva.': 'The menu has every part by group, the service and the paint.',
+    'Kupi in namesti': 'Buy and fit', 'Sprednja vrata': 'Front doors', 'Zadnja vrata': 'Rear doors', 'Namesti': 'Fit', 'Prebarvaj': 'Repaint', 'Vgrajeno': 'Fitted', 'Najprej kupi avto': 'Buy the car first', 'V redu': 'OK', 'Servisiraj': 'Service it', 'Vse troje': 'All three', 'Imaš': 'Owned', 'Luči': 'Lights', 'Stekla': 'Windows', 'oprijem': 'grip', 'Odpri meni': 'Open menu', 'Zapri meni': 'Close menu', 'Klikni del na avtu': 'Tap a part of the car', 'Premalo denarja': 'Not enough money', 'Deli na avtu': 'Parts on the car', 'Tapni del na avtu: modro se obrobi in odpre se izbira z možnostmi in cenami. Izbrani del vidiš na avtu.': 'Tap a part of the car: it gets a blue outline and its choices and prices open. The part you pick shows on the car.', 'V meniju so vsi deli po skupinah, servis in barva.': 'The menu has every part by group, the service and the paint.',
   };
   for (const id of Object.keys(PROGE).sort()) if (!NAMED.has(id)) for (const k in PROGE[id]) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = PROGE[id][k];   // a new track (not named above): its words after the rest, a text the dictionary has keeps its English
   // words that read the same in both languages (the page check in tests/lang.test.js lets them be)
@@ -860,9 +859,11 @@
   const has = Object.prototype.hasOwnProperty;
   let cur = 'sl', REV = null;   // (REV: English -> Slovenian, for the page: a text the game wrote in English goes back)
   function tr(s, ...a) {
-    const t = cur === 'en' && has.call(EN, s) ? EN[s] : s;
-    return a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t;
+    return slots(cur === 'en' && has.call(EN, s) ? EN[s] : s, a);
   }
+  const slots = (t, a) => (a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t);
+  // always English, whatever the language is set to: the career's part of the menu, as all of the menu (the user, 1. 1. 2027)
+  const trEn = (s, ...a) => slots(has.call(EN, s) ? EN[s] : s, a);
   // a definition's own English (a track, a championship, a famous jump: o.en = { name, desc, ... }), else its Slovenian
   const of = (o, k) => (o ? (cur === 'en' && o.en && o.en[k] != null ? o.en[k] : o[k]) : '');
   // numbers: thousands (3.048 / 3,048), a decimal point (1,9 / 1.9), money (the game's only money is coins, kovančki: 12.300 🪙 /
@@ -914,7 +915,7 @@
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
   const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const api = { tr, trEn, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

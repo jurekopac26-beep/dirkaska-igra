@@ -162,6 +162,7 @@ try {
   await p10.page.evaluate(() => { window.__gl = { calls: 0, verts: 0 }; const cv = document.querySelector('canvas'), gl = cv.getContext('webgl2') || cv.getContext('webgl');
     const P = Object.getPrototypeOf(gl), wrap = (name, count) => { const f = P[name]; if (!f) return; P[name] = function (...a) { window.__gl.calls++; window.__gl.verts += count(a); return f.apply(this, a); }; };
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]); });
+  await p10.page.evaluate(() => { Core.classField = () => null; });   // (the car's own field, its rivals the older bodies with panels of their own: a Single race's are of its class, Core.classField)
   await startTrack(p10.page, 'spa');
   const pu = await p10.page.evaluate(() => { const g = window.__game, cv0 = Core.TX.cv, o = {}; Core.TX.cv = 6; g.onAction('restart'); g.pause(); const R = g.race, P = R.player;
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
@@ -199,6 +200,7 @@ try {
   // counted in: one car a frame from then on, the k-th one's dents by the 4 + k-th frame however slow the machine
   await p10.page.close();
   const p11 = await openGame(browser, srv.base + '/index.html', { ...base, carId: 'rally' }, { width: 844, height: 390 }, { seed: 12345 });
+  await p11.page.evaluate(() => { Core.classField = () => null; });   // (as in 10)
   await startTrack(p11.page, 'spa');
   const sl = await p11.page.evaluate(() => { const g = window.__game, o = {}; Core.TX.cv = 6; g.onAction('restart'); g.pause(); const R = g.race, P = R.player;
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; c.rpm = 0; }
