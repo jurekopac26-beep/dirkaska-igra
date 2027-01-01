@@ -8331,6 +8331,49 @@ const Core = (function () {
     if (B.length) { F.fieldN = Math.min.apply(null, B.map(A => A.fieldN)); if (small.length) { F.field = B.map(A => A.id); F.fill = small.map(A => A.id); } }
     return F;
   }
+  // the rivals' parts in a Single race (the user, 1. 1. 2027: »vsi avti na dirki so videti različni«): the looks the field goes through, each a
+  // set of the garage's parts, its option 1..16 (js/data/deli.js), the rims all different; the first part of each what is seen from behind.
+  // The look alone (dressOnly): a rival's pace is its model's and the difficulty's. New parts of the garage: a new number or a new set here.
+  // Only parts of the car's own body (no mesh, no material, no draw call of their own); pogoj: an element only on these categories
+  const VIDEZI = [
+    { krilo: 11, aero: 11, platisca: 12, sc: 0xf5f5f0 },
+    { krilo: 2, zarometi: 5, platisca: 6 },
+    { relijske_luci: 5, krilo: 6, aero: 3, maska: 2, platisca: 3, sc: 0xf2c230 },
+    { krilo: 9, hauba: 10, platisca: 15 },
+    { krilo: 3, maska: 6, zarometi: 4, platisca: 5 },
+    { krilo: 5, aero: 8, platisca: 7, sc: 0xf07a1a },
+    { krilo: 12, aero: 10, platisca: 13 },
+    { relijske_luci: 11, krilo: 4, aero: 6, zarometi: 6, platisca: 8, sc: 0x39d1ef },
+    { krilo: 1, hauba: 7, platisca: 10, sc: 0xdeca7c },
+    { krilo: 13, aero: 13, platisca: 16 },
+    { hauba: 6, aero: 2, platisca: 4, sc: 0xe8e8ee },
+    { krilo: 15, zarometi: 13, maska: 13, platisca: 14 }
+  ];
+  const VIDEZ_KAT = { relijske_luci: ['reli', 'teren', 'mali', 'tovornjaki', 'posebni'] };
+  const VIDEZ_MAX = [8, 21];   // (at most so many bodies with parts in a field, NIZKA / else: a bigger field goes through them again in other colours)
+  const barvaBlizu = (a, b) => a != null && b != null && Math.hypot((a >> 16) - (b >> 16), (a >> 8 & 255) - (b >> 8 & 255), (a & 255) - (b & 255)) < 70;
+  // dressField(specs, me, color, low): specs: the field's drivers { model, color }, by their roster index (the same for the same field, whatever
+  // the grid); me, color: the player's car. Each spec gets look ({ deli, sc }, as dressOnly takes it; id: its model and parts), no two of a model with the same parts;
+  // a colour too like the player's gives way to the next one nobody has. low (NIZKA): a model's first car as it is (but the player's
+  // model), the others with the set's first part and its rims
+  function dressField(specs, me, color, low) {
+    const used = new Set(), duo = new Set(), made = {}; let bodies = 0, next = specs.length;
+    specs.forEach((s, k) => {
+      const M = s.model, mine = made[M.id] || (made[M.id] = []);
+      for (let j = 0; j < AI_COLORS.length && barvaBlizu(s.color, color); j++) s.color = AI_COLORS[next++ % AI_COLORS.length];
+      const n = mine.length; mine.push(null);
+      if (low && !n && !(me && me.id === M.id)) return;
+      if (bodies >= VIDEZ_MAX[low ? 0 : 1]) { const L = mine.filter(Boolean), m = L.length; if (m) { let j = n % m; for (let q = 1; q < m && duo.has(L[j].id + s.color); q++) j = (j + 1) % m; s.look = mine[n] = L[j]; duo.add(L[j].id + s.color); } return; }   // (another colour with it)
+      const V = VIDEZI[(k + Math.floor(k / VIDEZI.length) * 5) % VIDEZI.length], d = {}; let c = 0;
+      for (const id in V) { if (id === 'sc' || (VIDEZ_KAT[id] && !VIDEZ_KAT[id].includes(M.cat))) continue; if (!low || id === 'platisca' || !c) d[id] = V[id]; if (id !== 'platisca') c++; }
+      const own = (q) => typeof DELI !== 'undefined' ? DELI.key(q, M) : Object.keys(q).map(id => id + q[id]).join('.');
+      let key = own(d); for (let j = 0; j < 15 && used.has(M.id + key); j++) { d.platisca = d.platisca % 16 + 1; key = own(d); }   // (the same parts again: other rims)
+      if (key) { if (!used.has(M.id + key)) bodies++; used.add(M.id + key); }
+      const v = { id: M.id + key, deli: typeof DELI !== 'undefined' ? DELI.clean(d, M) : d }; duo.add(v.id + s.color); if (V.sc != null && !barvaBlizu(V.sc, s.color)) v.sc = V.sc;
+      s.look = mine[n] = v;
+    });
+    return specs;
+  }
   const aiDriver = (k, pm, n) => ({ name: DRIVER_NAMES[k % DRIVER_NAMES.length], model: aiModel(k, pm, n), color: AI_COLORS[k % AI_COLORS.length] });
   // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up
   // when behind (max, from metres)]
@@ -8750,6 +8793,7 @@ const Core = (function () {
         const skill = lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012;
         aiSpecs.push(Object.assign({ skill, rk: k }, aiDriver(k, field ? FM : null, nAI), oneMake ? { model: oneMake } : null));   // (a formula race: the same drivers, in formulas)
       }
+      if (FM && FM.razred) dressField(aiSpecs, opts.playerModel, opts.playerColor, !!opts.videzLow);   // (Single race: every rival its own parts; drawn only)
       // a field with semi-trailers (model.trailer: the TITAN CISTERNA): the grid's slots further apart, a rig's tail clear of the nose of the car
       // behind it in its column (_gridBack; not a plain field: the golden references digest those)
       { let tail = 0, nose = 0, tx = 0, wid = 0; const ms = [opts.noPlayer ? null : opts.playerModel || MODELS[0]].concat(aiSpecs.map(s => s.model), RMS.map(r => r.model || MODELS[0]));
@@ -8783,6 +8827,7 @@ const Core = (function () {
         } else {
           const s = aiSpecs[order ? order[ai++] : ai++];
           c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
+          if (s.look) dressOnly(c, s.look);
           c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
           if (opts.boj && nAI === 1 && BOJ[dk] && s.model.id !== 'pico') { c.boj = BOJ[dk]; c.skill = c.boj.skill + (s.skill - diff[1]); c.skCap = c.boj.cap; }   // (a duel: BOJ)
           if (dk === 3 && s.rk < DIFF_SUP.vod.n) c.supV = 1 - s.rk / DIFF_SUP.vod.n;   // (super težka's leaders, DIFF_SUP.vod: 1, 2/3, 1/3)
@@ -11085,7 +11130,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, VIDEZI, VIDEZ_MAX, dressField, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
