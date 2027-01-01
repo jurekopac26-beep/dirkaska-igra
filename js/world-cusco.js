@@ -528,7 +528,7 @@
   let EVK = null, SENCA = 0, EVN = null; const MESTA = [], RASTE = [];   // (the tree's shape, for which tier; the places of the build that is running, and those still planted after the world's thinning)
   function evkalipt() {   // unit height; x and z are scaled by the crown's width
     if (EVK && EVN === NIZKA) return EVK;
-    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), siva = [0.68, 0.68, 0.64], list = [0.355, 0.39, 0.305], sivo = [0.365, 0.405, 0.335];
+    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), siva = [0.68, 0.68, 0.64], list = [0.395, 0.42, 0.315], sivo = [0.415, 0.435, 0.35];
     // the trunk thins out from a wide foot; brown and furrowed below, smooth and pale above
     const deblo = (a, b, p, q, n, c, d) => { const P = (o, r, t) => [o[0] + Math.cos(t) * r, o[1], o[2] + Math.sin(t) * r], N = (t) => [Math.cos(t), 0, Math.sin(t)], m = a.map((u, i) => (u + b[i]) / 2);
       for (let k = 0; k < n; k++) { const t = k / n * 6.2832, u = (k + 1) / n * 6.2832; g.quadON(P(a, p, t), P(a, p, u), P(b, q, u), P(b, q, t), N(t), N(u), N(u), N(t), m, c, c, d, d); } };
@@ -556,7 +556,7 @@
   evkalipt.mat = (cut) => razno(obeStrani(API.ouCutMat(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), cut)), 'cuList');
   evkalipt.sence = (root, mat) => { const d = razno(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.4 }), 'cuSenca'); root.traverse(m => { if (m.material !== mat) return; const g = m.geometry; m.customDepthMaterial = d;
     g.setDrawRange(0, SENCA); m.onBeforeRender = () => g.setDrawRange(0, Infinity); m.onAfterRender = () => g.setDrawRange(0, SENCA); }); };   // (the shadow from the trunk and a third of the leaves: half the vertices of the woods)
-  evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.06, 0.88, q), v * lerp(1.03, 0.99, q), v * lerp(0.9, 1.14, q) * (0.95 + 0.1 * c)]; };   // (from a greyish olive to the blue-grey of the young ones)
+  evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.13, 1, q), v * lerp(1.03, 1, q), v * lerp(0.9, 1.05, q) * (0.95 + 0.1 * c)]; };   // (from a warm olive to a grey green, after the photograph)
   World.ext.cuscoEvkalipt = evkalipt;   // (the tree rows: world-cusco-realizem.js)
   function nasadi(ctx, NAS) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
     const { out, root } = ctx, H = API.rpHash, mat = API.ownRnd(() => evkalipt.mat(out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(evkalipt(), mat, 96));
