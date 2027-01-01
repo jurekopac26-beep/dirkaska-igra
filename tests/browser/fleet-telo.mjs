@@ -82,7 +82,10 @@ try {
     // a view's own cost: its group alone minus the empty scene (what every frame draws anyway: the post pass, ...)
     const costOf = (v, target) => { const e = frameWith([], target), c = frameWith([v.grp], target); return { calls: c[0] - e[0], verts: c[1] - e[1] }; };
     const GL = [[0.1, 0.13, 0.19], [0.04, 0.05, 0.08]];
-    window.__fl = { frameWith, costOf, GL };
+    // a rival's cost near the camera (the camera on it): far from it the NIZKA tier draws a rival as one coarse mesh (Render's farStep), 3 calls
+    // and not 9, so a cost measured from the player hung on where on the grid the one rival measured stood
+    const costNear = (c) => { Render.resetCam(); Render.frame(0, 1, c, 'chase', { noFx: true }); return costOf(Render.viewOf(c), c); };
+    window.__fl = { frameWith, costOf, costNear, GL };
   });
 
   // ---- 1. the kit: every registered vehicle's build (no race) ----
@@ -584,8 +587,9 @@ try {
       Render.setDebug({ shAll: true });
       const pl = side(() => {
         Render.frame(0, 1, P, g.S.camera, {});
-        for (const c of R.cars) if (!c.isPlayer && !seen.has(c.m.id)) seen.set(c.m.id, FL.costOf(Render.viewOf(c), P));   // (one default rival's whole cost, the four averaged)
-        return FL.costOf(Render.viewOf(P), P);
+        for (const c of R.cars) if (!c.isPlayer) seen.set(c.id, FL.costNear(c));   // (the default rivals' whole costs averaged, every car's: the first of a model is
+        // the plain one, the others wear parts of their own, Core.dressField, and cost more; the first ones alone counted 35.9 rivals in view out of 21)
+        Render.resetCam(); return FL.costOf(Render.viewOf(P), P);
       });
       Render.setDebug({ shAll: false });
       const unit = [0, 0]; for (const q of seen.values()) { unit[0] += q.calls / seen.size; unit[1] += q.verts / seen.size; }
@@ -608,11 +612,12 @@ try {
       let seed = 777; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
       const R = g.race, P = R.player; Render.frame(0, 1, P, 'chase', { noFx: true });
-      const A = R.cars.find(c => !c.isPlayer && c.m === M), pc = FL.costOf(Render.viewOf(P), P), ac = A ? FL.costOf(Render.viewOf(A), P) : null, hull = !!(A && Render.viewOf(A).hull && !Render.viewOf(A).hull.visible);
-      Core.wreckCar(P); for (let i = 0; i < 6; i++) { g.sim(0.1, true); Render.frame(0.1, 1, P, 'chase', { noFx: true }); }
+      const of = (d) => R.cars.find(c => !c.isPlayer && c.m === M && !!c.deli === d), D = of(true), A = of(false) || D, pc = FL.costOf(Render.viewOf(P), P), ac = A ? FL.costNear(A) : null, dc = D ? FL.costNear(D) : ac,   // (ac: the car as it is, the vehicle's own field's; dc: with parts of its own, Core.dressField, the Single race's class field alone)
+        hull = !!(A && Render.viewOf(A).hull && !Render.viewOf(A).hull.visible);
+      Render.resetCam(); Core.wreckCar(P); for (let i = 0; i < 6; i++) { g.sim(0.1, true); Render.frame(0.1, 1, P, 'chase', { noFx: true }); }
       const mine = R.debris.filter(d => d.car === P.id && d.mesh && d.mesh.isObject3D).map(d => d.mesh), e = FL.frameWith([], P), w = FL.frameWith(mine, P);
       Render.setDebug({ shAll: false });
-      return { id, pc, ac, hull, np: mine.length, pcs: { calls: w[0] - e[0], verts: w[1] - e[1] } };
+      return { id, pc, ac, dc, hull, np: mine.length, pcs: { calls: w[0] - e[0], verts: w[1] - e[1] } };
     }), fields.map(r => r.id).concat(polnila));
     if (DEL !== 3) cap5 = await page.evaluate(() => Render.kitInfo().pieces);
     else if (cap5 === undefined) {   // (the NIZKA tier draws only the nearest of the kit's pieces on the road: three wrecks at once, more pieces than that)
@@ -638,24 +643,31 @@ try {
     const G = PERF[tid], maxC = G.maxCalls * 1.1 + 5, maxV = (G.maxKverts * 1.1 + 20) * 1000;
     // (a big vehicle's bigger race: its own fieldN, the rest its fill's cars, each at the dearest fill rival's cost; its own the ones in view)
     const est = await page.evaluate(({ rows, n }) => rows.map(r => { const M = Core.MODELS.find(m => m.id === r.id), N = Core.fieldSize(M, n), own = M.fill && M.fieldN ? Math.min(N, M.fieldN) : N;
-      return Object.assign({ n: N, own, fill: own < N ? M.fill.slice() : [] }, r); }), { rows: C5.filter(q => q.ac && svoj.has(q.id)), n: B.nAI });
-    const AC = new Map(C5.filter(q => q.ac).map(q => [q.id, q.ac]));
+      const K = Core.classField(M), cn = K ? Core.fieldSize(K, n) : n;   // (the Single race's field, its own class: a big vehicle's a few cars, each with parts of its own)
+      return Object.assign({ n: N, own, fill: own < N ? M.fill.slice() : [], cl: K && cn < n ? { n: cn, ids: K.field.concat(K.fill || []) } : null }, r); }), { rows: C5.filter(q => q.ac && svoj.has(q.id)), n: B.nAI });
+    const AC = new Map(C5.filter(q => q.ac).map(q => [q.id, q.ac])), DC = new Map(C5.filter(q => q.dc).map(q => [q.id, q.dc]));
     const rows = est.map(r => {
-      let calls = 0, verts = 0, allC = 0, allV = 0, wC = 0, wV = 0; const pc = r.np ? [r.pcs.calls / r.np, r.pcs.verts / r.np] : null;
+      let calls = 0, verts = 0, allC = 0, allV = 0, wC = 0, wV = 0, clC = 0, clV = 0; const pc = r.np ? [r.pcs.calls / r.np, r.pcs.verts / r.np] : null;
       const fl = r.fill.map(id => AC.get(id)), fc = [Math.max(0, ...fl.map(a => a ? a.calls : Infinity)), Math.max(0, ...fl.map(a => a ? a.verts : Infinity))];   // (a fill car not measured: no budget)
       const field = (n, i) => Math.min(n, r.own) * (i ? r.ac.verts : r.ac.calls) + Math.max(0, n - r.own) * fc[i];   // (n of the field in view: its own first)
       for (const q of B.s) {
         const nC = Math.min(r.n, (q.all[0] - q.base[0]) / B.unit[0]), nV = Math.min(r.n, (q.all[1] - q.base[1]) / B.unit[1]), bc = q.base[0] - B.pl.calls + r.pc.calls, bv = q.base[1] - B.pl.verts + r.pc.verts;
         calls = Math.max(calls, bc + field(nC, 0)); verts = Math.max(verts, bv + field(nV, 1)); allC = Math.max(allC, bc + field(r.n, 0)); allV = Math.max(allV, bv + field(r.n, 1));
+        if (r.cl) {   // (the class field, every car of it in view at its dearest's cost with parts)
+          const dl = r.cl.ids.map(id => DC.get(id)).filter(Boolean);
+          clC = Math.max(clC, bc + r.cl.n * Math.max(r.dc.calls, ...dl.map(a => a.calls))); clV = Math.max(clV, bv + r.cl.n * Math.max(r.dc.verts, ...dl.map(a => a.verts)));
+        }
         if (pc) { const np = Math.min(40, cap5 || 40); wC = Math.max(wC, bc + field(nC, 0) + np * pc[0]); wV = Math.max(wV, bv + field(nV, 1) + np * pc[1]); }
       }
-      return { id: r.id, n: r.n, own: r.own, calls: Math.round(calls), verts: Math.round(verts), allC, allV, pc, wC: Math.round(wC), wV: Math.round(wV) };
+      return { id: r.id, n: r.n, own: r.own, calls: Math.round(calls), verts: Math.round(verts), allC, allV, pc, wC: Math.round(wC), wV: Math.round(wV), cl: r.cl && { n: r.cl.n, calls: Math.round(clC), verts: Math.round(clV) } };
     });
     const xN = (r) => r.own < r.n ? `x${r.own}+${r.n - r.own}` : `x${r.n}`;
     const bad = rows.filter(r => r.calls > maxC || r.verts > maxV), worst = rows.slice().sort((a, b) => b.verts / maxV - a.verts / maxV).slice(0, 3);
     const drawn = B.s.map(q => ((q.all[0] - q.base[0]) / B.unit[0]).toFixed(1)).join(' ');
     T.check(`${tid}: each vehicle's own field (a big vehicle's with its fill) within the phone budget (calls <= ${Math.round(maxC)}, vertices <= ${Math.round(maxV / 1000)}k; the default race: ${Math.max(...B.s.map(q => q.all[0]))} calls, rivals drawn per sample ${drawn} of ${B.nAI})`,
       rows.length === fields.length && !bad.length, (bad.length ? bad : worst).slice(0, 4).map(r => `${r.id} ${xN(r)}: ${r.calls} calls, ${Math.round(r.verts / 1000)}k`).join(', '));
+    const big = rows.filter(r => r.cl), badC = big.filter(r => r.cl.calls > maxC || r.cl.verts > maxV), sh = (r) => `${r.id} x${r.cl.n}: ${r.cl.calls} calls, ${Math.round(r.cl.verts / 1000)}k`;
+    T.check(`${tid}: a big vehicle's Single race (the few cars of its own class, each with parts of its own, all in view) within the same budget`, !badC.length, (badC.length ? badC : big).map(sh).join(', '));
     console.log(`info ${tid}: every rival of the field drawn in full (the worst case): ` + rows.map(r => `${r.id} ${xN(r)} ${r.allC} / ${Math.round(r.allV / 1000)}k`).join(', '));
     if (tid === 'jezero') {   // the field under a wreck: the cap's 40 pieces on the road (all in view, each at its vehicle's own piece's cost: C5)
       console.log('info the NIZKA tier: per vehicle (player / rival calls, kverts; a piece of its wreck): ' + C5.filter(q => svoj.has(q.id)).map(q => `${q.id} ${q.pc.calls}/${q.ac ? q.ac.calls : '-'} ${(q.pc.verts / 1000).toFixed(1)}/${q.ac ? (q.ac.verts / 1000).toFixed(1) : '-'}; ${q.np ? (q.pcs.calls / q.np).toFixed(2) + ' calls ' + (q.pcs.verts / q.np / 1000).toFixed(2) + 'k' : '-'}`).join(', '));
