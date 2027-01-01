@@ -191,9 +191,9 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });
   T.check('no shelf in the room, no old menu; the arrows, car/truck and the way back are there', !r.shelf && !r.box && !r.old && r.prev && r.next && r.kinds && r.back, J(r));
-  // (the big screen hangs behind the camera at rest: its picture, 1680 × 352, is painted and sent to the graphics once for a car)
+  // (the big screen hangs behind the camera at rest: its picture, 1440 × 400, is painted and sent to the graphics once for a car)
   const h = await page.evaluate(async () => { const D = Garage3D._dbg, c = Garage3D.camera, made = () => !D.big.job && !!D.big.key && D.big.key === D.bigWant; await __until(made, 240, 0.25);
-    let t = null; Garage3D.scene.traverse(o => { const m = o.material && o.material.map; if (m && m.image && m.image.width === 1680) t = m; });
+    let t = null; Garage3D.scene.traverse(o => { const m = o.material && o.material.map; if (m && m.image && m.image.width === 1440) t = m; });
     const sent = (yaw) => { for (let i = 0; i < 6; i++) { const p = c.position, d = yaw - Math.atan2(p.x, p.z); D.user.yaw = Math.atan2(Math.sin(d), Math.cos(d)); Garage3D.frame(0.05); }
       const v = t.version; for (let i = 0; i < 20; i++) Garage3D.frame(0.05); return t.version - v; };   // (a second of the garage's time)
     return { made: made(), rest: sent(0.12), wall: sent(Math.PI), again: sent(0.12) }; });

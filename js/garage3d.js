@@ -1481,7 +1481,7 @@ const Garage3D = (function () {
       box(0.4, 2.0, z0 + 0.03, 1.74, 1.03, 0.08, [0.05, 0.05, 0.06]);
       if (!POST.on) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.0), new THREE.MeshBasicMaterial({ map: TX.glow, color: 0x2f8fd0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.22 })); gl.position.set(0.4, 2.5, z0 + 0.03); WALLS.back.root.add(gl); }   // (its glow: the bloom's, with the post pass)
       drawScreen(0); }
-    // (P2d, 1. 1. 2027: the big screen on the front wall, 9 x 1.9 m in a dark case: the car from below with its driven wheels lit, its
+    // (P2d, 1. 1. 2027: the big screen on the front wall, 7.2 x 2 m in a dark case: the car from below with its driven wheels lit, its
     // drive in words, the grounds it is good for; a picture that stands still, see bigG; in place of the clock and the whiteboard)
     { const c = document.createElement('canvas'); c.width = BIG.w; c.height = BIG.h; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
       big = { c, g: c.getContext('2d'), t, key: '', want: '', at: 0, F: null }; use(WALLS.front);
@@ -2861,7 +2861,7 @@ const Garage3D = (function () {
     if (M.stats.drift >= 8 && (d === 'R' || d === 'A' && (M.driftDR || P && P.pwr >= 0.1))) on.push('drift');
     return on;
   }
-  const BIG = { w: 1680, h: 352, x: 0.125, y: 1.44, W: 9.04, H: 9.04 * 352 / 1680 };   // (its picture; on the wall: between the two steel columns, from over the desk's monitors up to the windows)
+  const BIG = { w: 1440, h: 400, x: 0.95, y: 0.75, W: 7.2, H: 2.0, mid: 0.43 };   // (its picture; its place on the wall; mid: the middle of what is drawn, the desk's monitors and the roof of the car on the table stand before its lower edge)
   const bigKey = (cv) => carKey(cv.spec) + '|' + (typeof Lang !== 'undefined' ? Lang.cur : '');
   function bigStep(all) {
     const J = big && big.job; if (!J) return;
@@ -2913,18 +2913,18 @@ const Garage3D = (function () {
     else { for (const o of [-13, 13]) { g.beginPath(); g.moveTo(-40 + o * 0.4, 42); g.bezierCurveTo(-44 + o, -6, 34 + o, 20, 26 + o, -42); g.stroke(); } }
     g.restore();
   }
-  // (the screen's picture: the car in the middle as high as the screen, the drive on its left, the grounds on its right; the words as
+  // (the screen's picture: the car in the middle, the drive on its left, the grounds on its right; the words as
   // large as their column lets them, drawn narrower than the font (SQ): they are read from across the room, on a phone too)
   function* bigG(cv) {
-    const d = driveOf(cv.M), good = goodFor(cv.M), S = document.createElement('canvas'), w = S.width = BIG.w, h = S.height = BIG.h, g = S.getContext('2d'), SQ = 0.8, CAR = 560, PAD = 30;
+    const d = driveOf(cv.M), good = goodFor(cv.M), S = document.createElement('canvas'), w = S.width = BIG.w, h = S.height = BIG.h, g = S.getContext('2d'), SQ = 0.8, CAR = 500, PAD = 44, my = h * BIG.mid;
     const u = yield* underG(cv), font = (p) => { g.font = '900 ' + p + 'px Roboto, Arial, sans-serif'; }, col = (w - CAR) / 2 - PAD - 28;
     const size = (T, mw, top) => { font(100); const p = Math.min(top, Math.floor(100 * mw / SQ / Math.max(...T.map(x => g.measureText(x).width)))); font(p); return p; }, text = (x, X, Y) => { g.save(); g.translate(X, Y); g.scale(SQ, 1); g.fillText(x, 0, 0); g.restore(); };
-    const gr = g.createRadialGradient(w / 2, h / 2, 60, w / 2, h / 2, w * 0.56); gr.addColorStop(0, '#33507a'); gr.addColorStop(1, '#0a1222'); g.fillStyle = gr; g.fillRect(0, 0, w, h); yield;
-    const [a, b, c0, c1] = u.box, k = Math.min(CAR / (b - a), (h - 20) / (c1 - c0)); g.drawImage(u.c, w / 2 - (a + b) / 2 * k, h / 2 - (c0 + c1) / 2 * k, u.c.width * k, u.c.height * k);
+    const gr = g.createRadialGradient(w / 2, my, 60, w / 2, my, w * 0.56); gr.addColorStop(0, '#33507a'); gr.addColorStop(1, '#0a1222'); g.fillStyle = gr; g.fillRect(0, 0, w, h); yield;
+    const [a, b, c0, c1] = u.box, k = Math.min(CAR / (b - a), (my - 14) * 2 / (c1 - c0)); g.drawImage(u.c, w / 2 - (a + b) / 2 * k, my - (c0 + c1) / 2 * k, u.c.width * k, u.c.height * k);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff';   // (a capital is 0.71 of the font high, its caron 0.2 more)
-    const L = inLang(DRIVE_TX[d]).replace('POGON NA ', 'POGON_NA ').replace('VSA ', 'VSA_').replace('-', '- ').split(' ').map(x => x.replace('_', ' ')), three = L.length > 2, p = size(L, col, three ? 110 : 140), ld = p * (three ? 0.95 : 1.1), y0 = h / 2 + p * 0.355 - (L.length - 1) * ld / 2 + (three ? 10 : -10);   // (two lines a little higher: a tall car's roof stands before the screen's lower edge)
-    L.forEach((x, i) => text(x, PAD, y0 + i * ld)); g.fillStyle = '#ff8a1f'; g.fillRect(PAD, Math.max(8, y0 - p * (three ? 0.9 : 1.12)), 150, 12);
-    const T = good.map(x => inLang(GOOD_TX[x])), ic = 88, X = w - col - PAD, q = size(T, col - ic - 16, T.length > 2 ? 104 : 140), st = T.length > 2 ? 112 : 150; T.forEach((x, i) => { const y = h / 2 + (i - (T.length - 1) / 2) * st; g.save(); g.translate(X + ic / 2, y); goodSign(g, good[i], ic, '#8ff0a4'); g.restore(); g.fillStyle = '#fff'; text(x, X + ic + 16, y + q * 0.355); });
+    const L = inLang(DRIVE_TX[d]).replace('POGON NA ', 'POGON_NA ').replace('VSA ', 'VSA_').replace('-', '- ').split(' ').map(x => x.replace('_', ' ')), three = L.length > 2, p = size(L, col, three ? 72 : 94), ld = p * (three ? 1 : 1.12), y0 = my + p * 0.355 - (L.length - 1) * ld / 2 - (three ? 24 : 8);   // (its last line over the monitors on the desk)
+    L.forEach((x, i) => text(x, PAD, y0 + i * ld)); g.fillStyle = '#ff8a1f'; g.fillRect(PAD, y0 - p * (three ? 0.98 : 1.06), 120, 9);
+    const T = good.map(x => inLang(GOOD_TX[x])), ic = 70, X = w - col - PAD, q = size(T, col - ic - 16, T.length > 2 ? 78 : 88), st = T.length > 2 ? 88 : 104; T.forEach((x, i) => { const y = my - (T.length > 2 ? 0 : 18) + (i - (T.length - 1) / 2) * st; g.save(); g.translate(X + ic / 2, y); goodSign(g, good[i], ic, '#8ff0a4'); g.restore(); g.fillStyle = '#fff'; text(x, X + ic + 16, y + q * 0.355); });
     return S;
   }
   function drawBig(t) {   // (a picture that stands still: sent once per car, nothing in between)
