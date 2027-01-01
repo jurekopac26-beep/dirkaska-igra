@@ -8327,17 +8327,17 @@ const Core = (function () {
   // The look alone (dressOnly): a rival's pace is its model's and the difficulty's. New parts of the garage: a new number or a new set here.
   // Only parts of the car's own body (no mesh, no material, no draw call of their own); pogoj: an element only on these categories
   const VIDEZI = [
-    { krilo: 11, aero: 11, platisca: 12, sc: 0xf5f5f0 },
+    { krilo: 11, spojler_spredaj: 11, spojler_strani: 11, spojler_zadaj: 11, platisca: 12, sc: 0xf5f5f0 },
     { krilo: 14, zarometi: 5, platisca: 6 },
-    { relijske_luci: 5, krilo: 6, aero: 3, maska: 2, platisca: 3, sc: 0xf2c230 },
+    { relijske_luci: 5, krilo: 6, spojler_spredaj: 3, spojler_strani: 3, maska: 2, platisca: 3, sc: 0xf2c230 },
     { krilo: 9, hauba: 10, platisca: 15 },
     { krilo: 3, maska: 6, zarometi: 4, platisca: 5 },
-    { krilo: 5, aero: 8, platisca: 7, sc: 0xf07a1a },
-    { krilo: 12, aero: 10, platisca: 13 },
-    { relijske_luci: 11, krilo: 4, aero: 6, zarometi: 6, platisca: 8, sc: 0x39d1ef },
-    { krilo: 1, hauba: 7, platisca: 10, sc: 0xdeca7c },
-    { krilo: 13, aero: 13, platisca: 16 },
-    { hauba: 6, aero: 2, platisca: 4, sc: 0xe8e8ee },
+    { krilo: 5, spojler_spredaj: 8, spojler_strani: 8, spojler_zadaj: 8, platisca: 7, sc: 0xf07a1a },
+    { krilo: 12, spojler_spredaj: 10, spojler_strani: 10, spojler_zadaj: 10, platisca: 13 },
+    { relijske_luci: 11, krilo: 4, spojler_spredaj: 6, spojler_strani: 6, spojler_zadaj: 6, zarometi: 6, platisca: 8, sc: 0x39d1ef },
+    { krilo: 2, hauba: 7, platisca: 10, sc: 0xdeca7c },
+    { krilo: 13, spojler_spredaj: 13, spojler_strani: 13, spojler_zadaj: 13, platisca: 16 },
+    { hauba: 6, spojler_strani: 2, platisca: 4, sc: 0xe8e8ee },
     { krilo: 15, zarometi: 13, maska: 13, platisca: 14 }
   ];
   const VIDEZ_KAT = { relijske_luci: ['reli', 'teren', 'mali', 'tovornjaki', 'posebni'] };
