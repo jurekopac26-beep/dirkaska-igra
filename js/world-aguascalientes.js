@@ -332,7 +332,7 @@
   }
   API.sync.push(() => { AG_WOODS.blizu = null; API.rbLook.aguascalientes.link = null; });   // (agBuild makes them; they hold the whole world they are from: not through the other tracks)
   function agBuild(K) {
-    { const seg = agSeg(K); API.rbLook.aguascalientes.link = (x, z, m) => agNa(seg, x, z, m, -1);   // (the infield's roads: the shared builder puts no photographer on them)
+    { const seg = agSeg(K); AG_WOODS.skip = (x, z) => agNa(seg, x, z, 1.5, -1); API.rbLook.aguascalientes.link = (x, z, m) => agNa(seg, x, z, m, -1);   // (the infield's roads: the shared builder puts no tree and no photographer on them)
       for (const [ax, az, dx, dz, hw] of seg) { const l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < n; k++) { const x = ax + dx * (k + 0.5) / n, z = az + dz * (k + 0.5) / n; if (K.nrNear(x, z).dd < 14) K.CR.avoid(x, z, Math.hypot(hw + 0.5, l / n / 2)); } } }   // (nor anyone of the crowd along the fence, where a road runs behind it)
     AG_WOODS.blizu = (x, z) => { const q = K.nrNear(x, z); return q.i >= 0 && q.dd < AG_DROBNO; };
     if (!AG_MOD) return;
@@ -389,7 +389,7 @@
     const tn = K.def.tunnel;   // the service road's little tunnel under the back stretch: a concrete portal with a dark mouth at each end
     if (tn) for (const [mx, mz, ox, oz] of [[tn[0], tn[1], tn[2], tn[3]], [tn[2], tn[3], tn[0], tn[1]]]) {
       const dl = Math.hypot(mx - ox, mz - oz), dx = (mx - ox) / dl, dz = (mz - oz) / dl, px = -dz, pz = dx, g = nrGround(mx, mz);
-      const top = g + Math.min(7, Math.max(4.6, hyS(T.nearestIdx(mx, mz) * T.ds) + 0.9 - g)), CO = [0.72, 0.7, 0.66], CD = [0.6, 0.58, 0.55], DK = [0.04, 0.04, 0.045];
+      const top = g + Math.min(7, Math.max(4.6, hyS(T.nearestIdx(mx, mz) * T.ds) + 0.9 - g)), CO = [0.78, 0.754, 0.702], CD = [0.65, 0.628, 0.585], DK = [0.04, 0.04, 0.045];
       const P = (u, y, b) => [mx + px * u + dx * b, y, mz + pz * u + dz * b], g0 = scen.get(mx, mz);
       const face = (u0, u1, y0, y1, b, col, out) => g0.quadO(P(u0, y0, b), P(u1, y0, b), P(u1, y1, b), P(u0, y1, b), col, P((u0 + u1) / 2, (y0 + y1) / 2, b - out));
       // (27 December, an estimate: weathered concrete, no plain grey wedges: the rain's dark runs down from the top, the earth splashed up at the foot,
@@ -402,13 +402,13 @@
         const FG = c0.map((q) => q * 0.55), up = (p, h) => [p[0] + n[0] * 0.02, p[1] + h, p[2] + n[2] * 0.02];   // the joints: across every ~2.3 m, along at half the height
         for (let i = 1; i < nu / 2; i++) { const u = i * 2 / nu, w = 0.025 / Math.hypot(e[0], e[2]); g0.quadO(up(X(u - w, 0), 0), up(X(u + w, 0), 0), up(X(u + w, 1), 0), up(X(u - w, 1), 0), FG, inn); }
         g0.quadO(up(X(0, 0.52), -0.02), up(X(1, 0.52), -0.02), up(X(1, 0.52), 0.02), up(X(0, 0.52), 0.02), FG, inn); };
-      const VE = [0.86, 0.84, 0.79], venec = (A, B) => {   // the coping: 24 cm high, standing 6 cm over both faces, from A to B along the top
+      const VE = [0.9, 0.87, 0.81], venec = (A, B) => {   // the coping: 24 cm high, standing 6 cm over both faces, from A to B along the top
         const l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1, nx = -(B[2] - A[2]) / l, nz = (B[0] - A[0]) / l, q = (p, o, y) => [p[0] + nx * o, p[1] + y, p[2] + nz * o], c = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 - 0.05, (A[2] + B[2]) / 2];
         g0.quadO(q(A, -0.2, 0.08), q(B, -0.2, 0.08), q(B, 0.2, 0.08), q(A, 0.2, 0.08), VE, c); for (const o of [-0.2, 0.2]) g0.quadO(q(A, o, -0.16), q(B, o, -0.16), q(B, o, 0.08), q(A, o, 0.08), VE.map((v) => v * 0.9), c); };
       for (const [u0, u1] of [[-4.6, -2.6], [2.6, 4.6]]) plosca(P(u0, g - 0.3, 0), P(u1, g - 0.3, 0), P(u1, top, 0), P(u0, top, 0), 2, 4, CO, P(0, g + 2, -1.5), u0 + 20);
       for (const b of [-0.12, -2.88]) venec(P(-4.7, top, b), P(4.7, top, b)); for (const u of [-4.5, 4.5]) venec(P(u, top, -2.7), P(u, top, -0.3));
       face(-2.6, 2.6, g + 3.7, top, 0, CO, 1);
-      g0.quadO(P(-4.6, top, 0), P(4.6, top, 0), P(4.6, top, -3), P(-4.6, top, -3), [0.78, 0.76, 0.72], P(0, top - 1, -1.5));   // the roof
+      g0.quadO(P(-4.6, top, 0), P(4.6, top, 0), P(4.6, top, -3), P(-4.6, top, -3), [0.84, 0.812, 0.756], P(0, top - 1, -1.5));   // the roof (this warm concrete's shades, g/r 0.967 and b/r 0.9, are the sign for agBeton)
       face(-2.6, 2.6, g - 0.3, g + 3.7, -2.7, DK, 1);   // the dark inside, a few metres in
       { const y = Math.min(g, nrGround(mx - dx * 3, mz - dz * 3)) - 0.3; plosca(P(-4.6, y, -3), P(4.6, y, -3), P(4.6, top, -3), P(-4.6, top, -3), 5, 3, CD, P(0, g + 2, -1.5), 31); }   // closed towards the track: the back and both sides of the concrete, down to the ground
       for (const u of [-4.6, 4.6]) { const lo = (b) => { const q = P(u, 0, b); return Math.min(g, nrGround(q[0], q[2])) - 0.3; }; plosca(P(u, lo(0), 0), P(u, lo(-3), -3), P(u, top, -3), P(u, top, 0), 2, 3, CD, P(0, g + 2, -1.5), u + 50); }
@@ -811,8 +811,9 @@
         const w = excluded(x, z) || excluded(x + nx * 1.6, z + nz * 1.6) || excluded(x - nx * 1.6, z - nz * 1.6) || d < 3 || agNa(agPoti, x, z, 0.5, -1) ? 0 : m * sstep(0.2, 0.62, sum(i / 11 + se, se * 3.7)) * sstep(0, 5, Math.min(i, P.length - 1 - i));
         return [x, z, nx, nz, w, 0.5 + 0.5 * sum(i / 2.3, se + 9), 0.7 + 0.6 * sum(i / 3.7, se + 31)]; });
       for (let i = 0; i < Q.length - 1; i++) { const a = Q[i], b = Q[i + 1]; if (!a[4] && !b[4]) continue; agTal(a[0], a[1], AGs, 0.5);
-        for (const [o, h, k, f] of [[-0.8, 0.3, 1.16, 0.62], [0.8, 0.3, 1.16, 0.62], [-0.8 + 0.24, 0.1, 0.55, 0.4], [0.8 + 0.24, 0.1, 0.55, 0.4]]) { const t = (q, e) => { const x = q[0] + q[2] * e, z = q[1] + q[3] * e; return [x, gH(x, z) + 0.05, z]; }, w = f * a[4] * a[5], y = f * b[4] * b[5];
-          kr.push([[t(a, o - h * a[6]), t(a, o + h * a[6]), t(b, o + h * b[6]), t(b, o - h * b[6])], AG_TON.map((q, n) => AGs[n] * q * k * 0.5), [w, w, y, y]]); } }
+        for (const [o, h, k, f, nn] of [[-0.8, 0.3, 1.16, 0.62, [0, 2, 0]], [0.8, 0.3, 1.16, 0.62, [0, 2, 0]], [-0.8 + 0.24, 0.1, 0.55, 0.4], [0.8 + 0.24, 0.1, 0.55, 0.4]]) {   // (the normal twice as long: a rut, water stands in it in the rain)
+          const t = (q, e) => { const x = q[0] + q[2] * e, z = q[1] + q[3] * e; return [x, gH(x, z) + 0.05, z]; }, w = f * a[4] * a[5], y = f * b[4] * b[5];
+          kr.push([[t(a, o - h * a[6]), t(a, o + h * a[6]), t(b, o + h * b[6]), t(b, o - h * b[6])], AG_TON.map((q, n) => AGs[n] * q * k * 0.5), [w, w, y, y], nn]); } }
     };
     for (const [se, a, m, f] of [[3.1, 15, 7, 1], [8.7, 21, 8, 0.8], [5.3, -11, 5, 0.9]]) { const P = []; for (let i = 0; i <= N; i += 1.5) { const j = Math.floor(i) % N, q = a < 0 ? -1 : 1, o = (q > 0 ? T.br[j] : -T.bl[j]) + a + q * m * (sum(i / 31 + se, se) * 2 - 1); P.push([T.px[j] + T.nx[j] * o, T.pz[j] + T.nz[j] * o]); } sled(P, se, f); }
     { const P = [], a = [123, -158], b = [51, -73], n = 37; for (let i = 0; i <= n; i++) { const t = i / n, o = Math.sin(t * Math.PI) * 2.5; P.push([lerp(a[0], b[0], t) + o, lerp(a[1], b[1], t) + o * 0.8]); } sled(P, 12.4, 1.1); }
@@ -857,7 +858,14 @@
     const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 4], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(idx);
     const t = agBiljeTex(); out.ownTex.push(t);
     const mat = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); mat.color.setScalar(1.25);   // (the picture's tones are kept divided by 1.25)
-    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing )').join('( true )'); }; mat.customProgramCacheKey = () => 'agBilje';   // (lit as the ground they stand on, from either side)
+    const W = agMokro(mat);
+    mat.onBeforeCompile = (sh) => {   // (lit as the ground they stand on, from either side; in the rain darker with it, the sky in the water of the ruts)
+      sh.uniforms.uAgW = W;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vAgC;').replace('#include <project_vertex>', '#include <project_vertex>\nvAgC = vec4((vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz, step(1.5, length(normal)));');
+      sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing )').join('( true )').replace('#include <common>', '#include <common>\nvarying vec4 vAgC; uniform float uAgW;\n' + AG_ODSEV)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + uAgW * mix(0.14, -0.1, vAgC.w);')
+        .replace('#include <fog_fragment>', '#ifdef USE_FOG\ngl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, uAgW * vAgC.w * 0.8 * agF(vAgC.xyz));\n#endif\n#include <fog_fragment>'); };
+    mat.customProgramCacheKey = () => 'agBilje';
     // (in their order along the track, by squares of 8 x 20 m, in each of them as they were made: what lies flat first. By the angle round the oval's
     // middle the plants near that middle would stretch the run in view to half the oval)
     const ob = (x, z) => { let b = 1e9, j = 0, o = 0; for (let i = 0; i < N; i += 4) { const u = x - T.px[i], w = z - T.pz[i], d = u * u + w * w; if (d < b) { b = d; j = i; o = u * T.nx[i] + w * T.nz[i]; } } return j + (j % 8 ? -1 : 1) * Math.max(-1.8, Math.min(1.8, Math.round(o / 20) / 5)); };
@@ -896,7 +904,7 @@
   // ---- the ground up close (LK.ground): bare earth of the high plain (1 January 2027; the satellite sees no grass inside the oval in any season, an estimate close to):
   // one picture, 10 m wide, of fine grit, pebbles and small clods lit from the sun's side, harder and looser places, and few thin tufts of dry grass standing in
   // groups; laid at two scales turned against each other so that it does not repeat. Only its colour, no vertices and no draw calls; off where the ground is snow
-  let agTlaPix = null, agTlaM = 0.5;
+  let agTlaPix = null, agTlaM = 0.5, agTlaT = null;   // (agTlaT: this world's picture, for its concrete too, agBeton)
   function agTlaTex() {   // R the tone, G and B the slope along the world's x and z, A smooth patches
     const S = 512;
     if (!agTlaPix) {
@@ -926,33 +934,89 @@
     }
     const t = new THREE.DataTexture(agTlaPix, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   }
+  // how wet it is, 0 to 1, for a look of its own in the rain: render.js's applyRoad finds the materials with userData.wet and darkens their colour
+  // with the water on the road (x 0.64 at the most, from userData.dry), and from that the uniform reads the water back when it is sent
+  const agMokro = (m) => { m.userData.wet = true; return { get value() { const d = m.userData.dry; return d && d.r ? clamp((1 - m.color.r / d.r) / 0.36, 0, 1) : 0; } }; };
+  // the overcast sky in the water, by how flat it is seen (c: from the camera to the place): the fog's colour is the sky's low over the land
+  const AG_ODSEV = 'float agF(vec3 c) { float q = 1.0 - clamp(-c.y / max(length(c), 0.01), 0.0, 1.0); return 0.02 + 0.98 * q * q * q * q * q; }';
   function agTla(m, ownTex) {
-    const t = ownTex(agTlaTex()), M = agTlaM.toFixed(3), povp = new THREE.Vector3(...AG_O); m.userData.grassLook = true;   // (World's grassLook keeps off it)
+    const t = agTlaT = ownTex(agTlaTex()), M = agTlaM.toFixed(3), povp = new THREE.Vector3(...AG_O), W = agMokro(m); m.userData.grassLook = true;   // (World's grassLook keeps off it)
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uAgT = { value: t }; sh.uniforms.uAgO = { value: povp };   // (the meadow picture's mean in place of the picture: under this one it does not show, and one read fewer pays for it)
-      sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAgW; varying vec4 vAgD;')
+      sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 }); sh.uniforms.uAgW = W;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAgW; varying vec4 vAgD; varying vec4 vAgR;')
         .replace('#include <project_vertex>', `#include <project_vertex>
         vAgW = (modelMatrix * vec4(transformed, 1.0)).xz; vAgD = vec4(1.0 - smoothstep(35.0, 130.0, -mvPosition.z), 1.0 - smoothstep(120.0, 380.0, -mvPosition.z), 0.0, 0.0);
+        vAgR = vec4((vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz, smoothstep(0.985, 0.998, normalize(mat3(modelMatrix) * normal).y));   // (from the camera to it, and how flat it lies: no water stands on a slope)
         #if NUM_DIR_LIGHTS > 0
           { vec3 l = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; float ol = max(length(l.xz), 1e-3); vAgD.zw = -l.xz / ol * 1.7 * min(ol / max(l.y, 0.25), 2.0); }   // (the sun along the ground, by the vertex: the same all over)
         #endif`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAgW; varying vec4 vAgD; uniform sampler2D uAgT; uniform vec3 uAgO; uniform float uPat;').replace('#include <map_fragment>', 'diffuseColor.rgb *= uAgO;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAgW; varying vec4 vAgD; varying vec4 vAgR; uniform sampler2D uAgT; uniform vec3 uAgO; uniform float uPat, uAgW;\n' + AG_ODSEV).replace('#include <map_fragment>', 'diffuseColor.rgb *= uAgO;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-        float agE = 0.0, agK = 0.0;
+        float agE = 0.0, agK = 0.0, agV = 0.0;
         { vec3 gc = diffuseColor.rgb; float mx = max(gc.r, max(gc.g, gc.b)), k = smoothstep(0.03, 0.09, (mx - min(gc.r, min(gc.g, gc.b))) / max(mx, 0.01)) * uPat;   // (k: earth and dry grass, not snow or grey paving)
           vec4 a = texture2D(uAgT, vAgW * 0.1), b = texture2D(uAgT, vec2(vAgW.x * 0.8 - vAgW.y * 0.6, vAgW.x * 0.6 + vAgW.y * 0.8) * 0.027);
           float g = (a.r - ${M}) * vAgD.x + (b.r - ${M}) * 0.5 * vAgD.y, p = b.a, w = 1.0 - smoothstep(0.71, 0.84, gc.b / max(gc.g, 0.01));   // (p: harder, paler places against loose, darker ones; w: the patches of dry grass, the grassier land farther out)
           vec3 s = gc * (1.0 + k * ((p - 0.5) * 0.34 + g * 1.15));
           s *= mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.0), vec3(1.025, 1.0, 0.96), smoothstep(0.35, 0.65, p + (a.a - 0.5) * 0.3)), k * 0.8);   // (greyer and redder earth)
           s = mix(s, dot(gc, vec3(0.3, 0.59, 0.11)) * vec3(1.43, 1.21, 0.86) * (0.95 + g * 0.7), k * vAgD.x * smoothstep(0.67 - 0.14 * w, 0.83 - 0.14 * w, a.r) * 0.85);   // (the blades of straw)
-          diffuseColor.rgb = s;
           agE = dot((a.gb - 0.502) * vAgD.x, vAgD.zw) * k; agK = k;
-        }`).replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + agE, 0.5, 1.5 );')
+          if (uAgW > 0.0) {   // the rain: the soaked earth darker and fuller in colour (with applyRoad's x 0.64 about 0.72 of the dry one), puddles of muddy water in the hollows, a darker rim of mud round each
+            float q = p * 0.72 + a.a * 0.28 + (a.r - ${M}) * 0.12 * vAgD.x - 0.05 * w, W = uAgW * k; agV = smoothstep(0.625, 0.645, q) * vAgR.w * k * smoothstep(0.3, 0.9, uAgW);
+            float l = dot(s, vec3(0.3, 0.59, 0.11)); s = mix(s, max(vec3(0.0), mix(vec3(l), s, 1.3)) * (1.14 - 0.16 * smoothstep(0.54, 0.63, q) * vAgR.w), W);
+            s = mix(s, gc * vec3(1.06, 1.0, 0.92), agV * 0.9); agE *= 1.0 - agV;
+          }
+          diffuseColor.rgb = s;
+        }`).replace('#include <fog_fragment>', `#ifdef USE_FOG
+          if (uAgW > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, uAgW * agK * (agF(vAgR.xyz) + 0.1 * agV) * mix(0.13, 0.88, agV));
+        #endif
+        #include <fog_fragment>`).replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + agE, 0.5, 1.5 );')
         .replace('reflectedLight.indirectDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb );', `reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( dot( reflectedLight.indirectDiffuse, vec3( 0.3, 0.59, 0.11 ) ) ), 0.9 * agK ) * BRDF_Diffuse_Lambert( diffuseColor.rgb );`);   // (the light the sunlit earth throws back takes the blue sky's tint off the soil in the shade; as bright as it was)
     };
     m.customProgramCacheKey = () => 'agTlaN';   // (N: the natural grass, as the look's test counts it)
     m.needsUpdate = true;
+  }
+  // the concrete and the seats (the stands' kit of js/world-ljudje.js, and my own models' concrete in the scenery's chunks, which its colour tells: r = g = b + 0.02):
+  // dust and damp patches on what lies flat, streaks run down what stands, sun-bleached seats each a little its own shade, worn yellow paint; in the rain the concrete
+  // goes dark, the seats only a little. Only the colour, from the ground's picture: no vertices, no draw calls
+  const AG_BET = `varying vec4 vAgB; varying vec3 vAgC; uniform sampler2D uAgT; uniform float uAgW;
+    ${AG_ODSEV}
+    vec3 agBet(vec3 c, float w) {
+      float n = texture2D(uAgT, vAgB.xy).a, g = texture2D(uAgT, vAgB.xy * 3.3 + 0.37).a, q = n * 0.65 + g * 0.35, u = vAgB.z;
+      c *= mix(mix(vec3(0.75, 0.71, 0.655), vec3(0.96, 0.93, 0.88), smoothstep(0.32, 0.60, q)), mix(vec3(0.72, 0.675, 0.60), vec3(0.97, 0.935, 0.875), smoothstep(0.36, 0.60, q)), u);
+      return c * (1.0 - w * mix(0.27 + 0.13 * smoothstep(0.60, 0.40, q), 0.42, u));
+    }`;
+  function agBeton(m, t, sed) {
+    const pr = m.onBeforeCompile, kl = m.customProgramCacheKey(), W = agMokro(m);
+    m.onBeforeCompile = (sh, r) => {
+      pr.call(m, sh, r); sh.uniforms.uAgT = { value: t }; sh.uniforms.uAgW = W;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vAgB; varying vec3 vAgC;').replace('#include <project_vertex>', `#include <project_vertex>
+        { vec3 p = (modelMatrix * vec4(transformed, 1.0)).xyz; float u = step(0.5, abs(normal.y)); vAgC = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz;
+          vAgB = vec4(u > 0.5 ? p.xz * 0.11 : vec2(dot(p.xz, vec2(-normal.z, normal.x)) * 0.19, p.y * 0.03), u, p.y); }`);
+      const F = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + AG_BET);
+      sh.fragmentShader = (sed ? F.replace('diffuseColor.rgb *= mix( mix( vColor, vSeat, stK.g ), vec3( 0.92, 0.72, 0.1 ), stK.b ) * stK.r;', `
+        float agM = (1.0 - stK.g) * uAgW * vAgB.z;
+        { float d = smoothstep(110.0, 45.0, length(vAgC)), h = mix(0.5, fract(sin(floor(vUv.x * 4.0) * 12.9898 + floor(vAgB.w * 2.6) * 78.233) * 43758.5453), d);
+          vec3 s = vSeat; s = mix(s, vec3(dot(s, vec3(0.3, 0.59, 0.11))), 0.08 + 0.2 * h) * (0.9 + 0.16 * h) + 0.03; s *= 1.0 - 0.14 * uAgW;
+          vec3 k = agBet(mix(vColor, vec3(0.92, 0.72, 0.1), stK.b * 0.8), uAgW);
+          diffuseColor.rgb *= mix(k, s, stK.g) * stK.r / (1.0 - 0.36 * uAgW); }`)
+        : F.replace('#include <color_fragment>', `#include <color_fragment>
+        float agM = max(step(abs(vColor.r - vColor.g), 0.004) * step(abs(vColor.r - vColor.b - 0.02), 0.006), step(distance(vColor, vec3(0.66, 0.67, 0.69)), 0.006));
+        vec2 agD = vColor.gb / max(vColor.r, 0.01) - vec2(0.967, 0.9); float agE = dot(agD, vec2(-0.436, -0.9));
+        agM = max(agM, (1.0 - smoothstep(0.012, 0.028, abs(dot(agD, vec2(0.9, -0.436))))) * step(-0.02, agE) * (1.0 - smoothstep(0.17, 0.2, agE)));   // (the portals' warm concrete, and the earth splashed up on it)
+        diffuseColor.rgb *= mix(vec3(1.0), agBet(vec3(1.0), uAgW), agM) / (1.0 - 0.36 * uAgW); agM *= uAgW * vAgB.z;`))
+        .replace('#include <fog_fragment>', `#ifdef USE_FOG
+          if (agM > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, agM * 0.5 * agF(vAgC));
+        #endif
+        #include <fog_fragment>`);
+    };
+    m.customProgramCacheKey = () => kl + (sed ? 'agSedezi' : 'agBeton'); m.needsUpdate = true;
+  }
+  function agBetoni(w) {   // (every tier; once the stands are built)
+    const t = agTlaT, L = new Set(); agTlaT = null; if (!t) return;
+    w.root.traverse((m) => { if (m.name === 'standSteps') L.add(m.material); });
+    for (const m of L) agBeton(m, t, true);
+    if (w.matV) agBeton(w.matV, t, false);
   }
   API.rbLook.aguascalientes.build = agBuild; API.rbLook.aguascalientes.ground = agTla;
   // behind the outer wall by the grandstands: worn concrete from the wall's back to the stands' feet, on the ground as drawn (the verge lies up to
@@ -1184,7 +1248,7 @@
     return { into, meshes };
   }
   function agLahko(w, track, opts, scene) {
-    if (!(opts.tier > 0)) return null;
+    agBetoni(w); if (!(opts.tier > 0)) return null;
     return API.ownRnd(() => {
       // (agStik keeps its order: see-through layers of different colours lie on one another there, a road's asphalt under its cracks)
       const zdr = agZdruzi(w, scene), r = agRazrezi(w); r.zdr = zdr; w.root.traverse((m) => { if (/^ag(Tlak|Sence|Pas)$/.test(m.name)) agUredi(m, m.material.transparent); else if (m.name === 'standSteps') agOkno(m);
@@ -1202,7 +1266,10 @@
     if (out && API.T) { const T = API.T, a = T.startS + T.def.pit[1] - 42, L = T.len, AG_ZAP = [27, 165, 308, 428, 576, 702, 858, 1009, 1185]; out.wearBare = (s) => { const d = (((s - a + 1.5) % L) + L) % L, e = (((s - T.startS) % L) + L) % L; return (d > 35 || d % 16 > 3) && !AG_ZAP.some(z => Math.abs(e - z) < 3); }; }
     if (out && out.asphaltMat) out.asphaltMat.color.setRGB(1.085, 1, 0.965);   // (a sun-bleached warm grey, as in the satellite's pictures: the shared shade is a little blue)
     let listM = null;
-    const vListe = (m) => { if (listM) return listM; const pr = m.onBeforeCompile, kl = m.customProgramCacheKey(); listM = m.clone(); listM.onBeforeCompile = (sh, r) => { pr.call(listM, sh, r); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \)/g, '( true )'); }; listM.customProgramCacheKey = () => kl + 'agList'; listM.map = agListTex(4); out.ownTex.push(listM.map); listM.alphaTest = 0.5; listM.side = THREE.DoubleSide; listM.shadowSide = THREE.DoubleSide; return listM; };   // (the trees' own material, with the picture of the twigs)
+    const vListe = (m) => { if (listM) return listM; const pr = m.onBeforeCompile, kl = m.customProgramCacheKey(); listM = m.clone(); const W = agMokro(listM);
+      listM.onBeforeCompile = (sh, r) => { pr.call(listM, sh, r); sh.uniforms.uAgW = W; sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \)/g, '( true )').replace('#include <common>', '#include <common>\nuniform float uAgW;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= mix(1.0, vColor.r > vColor.g ? 0.55 : 0.84, uAgW) / (1.0 - 0.36 * uAgW);'); };   // (in the rain: dark wet bark, the leaves a little deeper)
+      listM.customProgramCacheKey = () => kl + 'agList'; listM.map = agListTex(4); out.ownTex.push(listM.map); listM.alphaTest = 0.5; listM.side = THREE.DoubleSide; listM.shadowSide = THREE.DoubleSide; return listM; };   // (the trees' own material, with the picture of the twigs)
     if (out && out.root) out.root.traverse((o) => {
       if (!o.isMesh) return;
       if (o.isInstancedMesh && o.geometry.attributes.uv && !o.material.map && o.material.vertexColors) o.material = vListe(o.material);
