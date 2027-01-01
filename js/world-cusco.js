@@ -456,20 +456,21 @@
   // one outcrop of bedded limestone: two beds, the upper one set back, its outline cut by the joints, the foot on the ground at every corner and
   // stained by it (zem: the ground's colour there; nag: how the beds are tilted). Sides take the lower half of the rock's picture, the beds level, tops the
   // upper one; the faces are rounded a little by the light. g: the leaves' and rock's mesh (no shadow); gs: its plain core, which casts it. Returns the foot
-  // (ena: one bed only, for the single boulders on the low tier)
+  // (ena: one bed only, for the single boulders on the low tier). On a steep bank the beds lean with it (sl; p[3]: by how much), or the block would stand
+  // below it like a pillar
   function klada(g, gs, x, z, L, W, h, a, k0, nag, zem, ena) {
     const H = API.rpHash, n = NIZKA ? 6 : 8, c = Math.cos(a), s = Math.sin(a), t0 = 0.5 + 0.11 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z], oglat = (w) => Math.sign(w) * Math.abs(w) ** 0.7;
     for (let k = 0; k < n; k++) { const t = (k + 0.5 + 0.7 * (H(k0 + k, 7) - 0.5)) * 6.2832 / n, q = 0.74 + 0.42 * H(k0 + k, 8); R0.push([oglat(Math.cos(t)) * L * q, oglat(Math.sin(t)) * W * q]); }
-    const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.4 * L, mv = (H(k0, 12) - 0.5) * 0.4 * W, b1 = 0.34 + 0.3 * H(k0, 15);   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
-    const obroc = (r, q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.24 * (H(k0 + k, 40 + r) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m, X = x + c * u - s * v, Z = z + s * u + c * v; return [X, r ? y0 + h * (y + 0.18 * (H(k0 + k, 60 + m) - 0.5)) + u * nag : vrGround(X, Z) - 0.12, Z]; });
-    const V = ena ? [obroc(0, 1.05, 0, 0), obroc(3, 0.76, 1, 0)] : [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], vr = V.length - 1, ton = ena ? [0.8, 1.04] : [0.8, 1, 0.84, 1.04], pz = ena ? [0.8, 0] : [0.8, 0.12, 0.06, 0], O = [0, 1, 2].map(j => V[vr].reduce((m, p) => m + p[j], 0) / n);
+    const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.4 * L, mv = (H(k0, 12) - 0.5) * 0.4 * W, b1 = 0.34 + 0.3 * H(k0, 15), gx = (vrGround(x + 1, z) - vrGround(x - 1, z)) / 2, gz = (vrGround(x, z + 1) - vrGround(x, z - 1)) / 2, gg = Math.hypot(gx, gz) || 1e-6, sl = 0.9 * sstep(0.4, 1.1, gg), sk = Math.hypot(1, sl * gg), hh = h * (1 + 0.6 * (sk - 1));   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
+    const obroc = (r, q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.24 * (H(k0 + k, 40 + r) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m, dx = c * u - s * v, dz = s * u + c * v, w1 = (dx * gx + dz * gz) / gg * (1 - 1 / sk) / gg, X = x + dx - gx * w1, Z = z + dz - gz * w1, t = vrGround(X, Z), d = sl * (t - y0); return [X, r ? y0 + hh * (y + 0.18 * (H(k0 + k, 60 + m) - 0.5)) + u * nag * (1 - sl) + d : t - 0.12, Z, d]; });
+    const V = ena ? [obroc(0, 1.05, 0, 0), obroc(3, 0.76, 1, 0)] : [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], vr = V.length - 1, ton = ena ? [0.8, 1.04] : [0.8, 1, 0.84, 1.04], pz = ena ? [0.8, 0] : [0.8, 0.12, 0.06, 0], O = [0, 1, 2, 3].map(j => V[vr].reduce((m, p) => m + p[j], 0) / n);
     const [K0, K1] = KAMEN, um = (K0 + K1) / 2, uk = (K1 - K0) / 3.5, vb = 0.1 + 0.08 * H(k0, 13), ku = Math.min(uk, (K1 - K0) / (2.2 * L)), kv = Math.min(0.25, 0.24 / (1.1 * W)), S = [x, y0 - 0.2 * h, z], G = [0, 1, 0];
-    const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is; a sheer face is turned up a little: limestone in the shade is lit by the sky, not black)
+    const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - p[3] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is; a sheer face is turned up a little: limestone in the shade is lit by the sky, not black)
     const bar = (r, k) => { const q = t0 * ton[r] * (0.88 + 0.24 * H(k0 + k * 3 + r, 9)); return [q, q * 0.975, q * 0.91].map((w, j) => lerp(w, zem[j] * 0.9, pz[r])); };
     const plan = (p) => [clamp(um + ((p[0] - x) * c + (p[2] - z) * s) * ku, K0, K1), clamp(0.75 + ((p[2] - z) * c - (p[0] - x) * s) * kv, 0.51, 0.99)];
     const ploskev = (A, Q, C, D, r, k, e, m) => { const w = [Q[0] - A[0], Q[1] - A[1], Q[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], f = [w[1] * v[2] - w[2] * v[1], w[2] * v[0] - w[0] * v[2], w[0] * v[1] - w[1] * v[0]], l = (Math.hypot(...f) || 1) * ((f[0] * (A[0] - S[0]) + f[1] * (A[1] - S[1]) + f[2] * (A[2] - S[2])) < 0 ? -1 : 1);
       const N = [A, Q, C, D].map(p => { const o = nor(p, m), q = [0, 1, 2].map(j => o[j] * 0.45 + f[j] / l * 0.55 + (j === 1 && !m ? 0.34 : 0)), i = Math.hypot(...q) || 1; return q.map(t => t / i); });
-      const us = Math.min(K1 - K0, Math.hypot(w[0], w[2]) * uk), u0 = K0 + H(k0 + k * 5 + r, 14) * (K1 - K0 - us), vy = (p) => clamp(vb + (p[1] - y0) / 4, 0.01, 0.49);
+      const us = Math.min(K1 - K0, Math.hypot(w[0], w[2]) * uk), u0 = K0 + H(k0 + k * 5 + r, 14) * (K1 - K0 - us), vy = (p) => clamp(vb + (p[1] - p[3] - y0) / 4, 0.01, 0.49);
       g.quadON(A, Q, C, D, N[0], N[1], N[2], N[3], noter, bar(r, k), bar(r, e), bar(r + 1, e), bar(r + 1, k), m ? [A, Q, C, D].map(plan) : [[u0, vy(A)], [u0 + us, vy(Q)], [u0 + us, vy(C)], [u0, vy(D)]]); };
     for (let r = 0; r < vr; r++) for (let k = 0; k < n; k++) { const e = (k + 1) % n; ploskev(V[r][k], V[r][e], V[r + 1][e], V[r + 1][k], r, k, e, r === 1 ? 0.8 : 0); }
     for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = V[vr][k], Q = V[vr][e]; g.triON(O, A, Q, G, nor(A, 0.6), nor(Q, 0.6), noter, bar(vr, 9), bar(vr, k), bar(vr, e), plan(O), plan(A), plan(Q)); }
@@ -651,10 +652,12 @@
     vec3 cuN = texture2D( uCuN, vCuP.xz * ${niz ? '0.029' : '0.0131'} ).rgb - 0.5, cuM = ${niz ? 'cuN.gbr' : 'texture2D( uCuN, vCuP.zx * 0.083 + 0.37 ).rgb - 0.5'};   // (the patches, 3 to 12 m; the ragged edge of them, 0.4 to 2 m)
     vec3 cuT = texture2D( uCuT, vCuP.xz * 0.1 ).rgb * 2.0;
     ${niz ? '' : 'cuT = mix( cuT, texture2D( uCuT, mat2( 0.94, 0.342, -0.342, 0.94 ) * vCuP.xz * 0.083 + 0.5 ).rgb * 2.0, smoothstep( -0.03, 0.03, cuN.b + 0.5 * cuM.r ) );'}
+    ${!ter ? 'const float cuB = 0.0;' : 'float cuB = smoothstep( 0.04, 0.55, vSteep );' + (niz ? ' cuT = mix( cuT, vec3( 1.0 ), 0.7 * cuB );' : `   // (a steep bank: the picture from the side, or it would be drawn out into fur)
+    cuT = mix( cuT, mix( texture2D( uCuT, vCuP.xy * 0.1 ), texture2D( uCuT, vCuP.zy * 0.1 ), smoothstep( 0.35, 0.65, abs( vCuN.x ) / ( abs( vCuN.x ) + abs( vCuN.z ) + 1e-4 ) ) ).rgb * 2.0, cuB );`)}
     float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
     float cuS = smoothstep( -0.02, 0.2, cuN.r + 0.5 * cuM.r + 0.12 * cuL ), cuV = smoothstep( 0.02, 0.24, cuN.g + 0.5 * cuM.g - 0.12 * cuL ), cuE = smoothstep( 0.17, 0.27, 0.5 * cuN.b + 0.8 * cuM.b - 0.3 * cuL );
     vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.0 ), vec3( 1.1, 1.05, 0.95 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.91, 0.96, 0.86 ), cuV * ( 0.3 + 0.7 * cuG ) );
-    cuC = mix( cuC, vec3( 0.5, 0.445, 0.355 ) * ( 0.5 + 0.5 * cuT ), cuE * 0.55 );
+    cuC = mix( cuC * mix( vec3( 1.0 ), vec3( 1.16, 1.08, 0.9 ), cuB ), mix( vec3( 0.5, 0.445, 0.355 ), vec3( 0.58, 0.48, 0.375 ), cuB ) * ( 0.5 + 0.5 * cuT ), mix( cuE * 0.55, 0.9 * smoothstep( -0.16, 0.06, 0.6 * cuN.b + 0.7 * cuM.b - 0.25 * cuL ), cuB ) );   // (on a bank mostly bare red-brown earth, tongues of turf in it)
     diffuseColor.rgb = mix( diffuseColor.rgb, cuC, cuK );
   }`;
   function tla(out) {
