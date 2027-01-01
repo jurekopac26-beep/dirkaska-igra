@@ -105,6 +105,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the barrier at Sokokura, 7.49-7.56 km right, close to the road's edge as the real guardrail: two legs of the road run 34 m apart there with
     // the railway's two tracks between them (10 and 14 m from the lower one, OSM), and only so they lie whole behind the barrier
     walls: [[7494, 7558, 1, 3.5, 24]],
+    visina: { oblaki: { pas: [12300, 12800] } },   // the climb to the highest part
     dem: HK.dem, lc: HK.lc,
     // roads for the look only (package Realizem E, World.cesta.stranske; tools/cesta/izvoz.py from OpenStreetMap, ODbL): the roads that
     // meet the track [m after the start line, side, class, width, one-way, end, [x, z, ...]]; nobody drives there
