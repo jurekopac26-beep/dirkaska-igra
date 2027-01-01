@@ -597,6 +597,21 @@
   });
   API.envaliraScratch = { SCR, rows: scratchRows, faces: scratchFaces };   // (tests/envalira.test.js)
   World.keep('NR', 'envalira');   // (its grids kept between its builds; World.build frees the others')
+  // the ice in the rain: water on grey-white ice, not wet asphalt. js/render.js darkens every wet road by 0.36 (display values), which is the
+  // tarmac's; the ice keeps the white of its bubbles under the film of water and is WET_ICE darker (»domneva«). Dry (no water): times 1, as it was
+  const WET_ICE = 0.12;
+  function wetIce(m) {
+    const before = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = (sh, r) => {
+      if (before) before.call(m, sh, r);
+      const C = typeof Render !== 'undefined' && Render.ext && Render.ext.cesta; if (!C) return;
+      sh.uniforms.uEnW = C.U.P;   // (x: the water on the road, 0..1: js/render-cesta.js step)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uEnW;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= ( 1.0 - ' + WET_ICE + ' * uEnW.x ) / ( 1.0 - 0.36 * uEnW.x );');
+    };
+    m.customProgramCacheKey = function () { return key.call(this) + '|enWet'; };   // (its own program: no other road gets this shader)
+  }
+
   World.ext.envalira = (scene, tex, opts) => API.extThen(World.ext.rbring(scene, tex, opts), (out) => {   // (the shared builder: js/world-rbring.js, a generator)
     if (out) {
       if (out.matV) out.matV.userData.vzm = true;
@@ -605,7 +620,7 @@
       if (GROUND) { GROUND.color.setRGB(1, 1, 1); GROUND = null; }   // (white: the builder's tint from the land cover is the meadow's)
       if (TOPS.length) out.floodMasts = TOPS.slice();   // (at night these masts glow, no others are added; the pools of light on the ice stay)
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
-      if (out.asphaltMat && out.asphaltMat.color) { const t = iceTex(); if (out.ownTex) out.ownTex.push(t); out.asphaltMat.map = t; out.asphaltMat.userData.wear = true; }   // (wear: darker in the rain and the sun's glint on it, as the asphalt: js/render.js)
+      if (out.asphaltMat && out.asphaltMat.color) { const t = iceTex(); if (out.ownTex) out.ownTex.push(t); out.asphaltMat.map = t; out.asphaltMat.userData.wear = true; wetIce(out.asphaltMat); }   // (wear: darker in the rain and the sun's glint on it, as the asphalt: js/render.js)
       if (out.asphaltMat && out.asphaltMat.color) out.asphaltMat.color.setRGB(ICE[0], ICE[1], ICE[2]);
       if (out.root && API.T.rl) out.root.add(scratches(API.T, (t) => { if (out.ownTex) out.ownTex.push(t); return t; }));
     }
