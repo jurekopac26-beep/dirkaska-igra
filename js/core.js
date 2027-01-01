@@ -1475,6 +1475,31 @@ const Core = (function () {
       this.ovr = null; this.ovire('2');
     }
 
+    // (P22) the ground the world draws (G(x, z): its height; null: none) beside a road with no barrier at its sides (def.unfenced with a reach of
+    // 10 m or more): a car off the road stands on it (offGround, offWall), and the 15 and 20 m rule holds (OFF_WARN; with none, as in the tests
+    // without a world, the reach and all else as before). rock then keeps what is drawn as a thing only: the rails, walls and
+    // parapets on the barrier line (a parapet 0.4 m past it) and a house on level ground; a cut's line, where the ground itself rises, is dropped (rock0: the track's own).
+    // offK: the samples and sides where all stays as with no ground (OFF_OLD; bit 1 the left side, 2 the right). offH (a side, a sample): where
+    // the track's own hill (Track.hill, 11. 11.: the car drives up it as far as its soft limit) holds with the ground known too: where the drawn
+    // ground has a face too steep to drive (offWall's) from the barrier line to 2 m past that limit, and the gentler gaps under 30 m between
+    // such; on a gentle hill (a meadow) the drawn ground, no unseen limit. Where offH holds the stopping lines stay, and so does the line of a
+    // wall or a rail the world draws (ogl / ogr) up to 2.5 m past the barrier line
+    setGround(G) {
+      if (this.rock0) { this.rock = this.rock0; this.rock0 = null; }
+      this.offG = G && this.unf && this.unf[0] >= 10 && this.hasElev && !this.free ? G : null;
+      const N = this.N, H = this.hill, K = this.offK = this.offG && OFF_OLD[this.def.id] ? new Uint8Array(N) : null;
+      if (K && OFF_OLD[this.def.id]) for (const o of OFF_OLD[this.def.id]) for (let i = this.idx(this.startS + o[0]), e = this.idx(this.startS + o[1]); i <= e; i++) K[i] |= o[2] > 0 ? 2 : 1;
+      const F = this.offH = this.offG && H ? [0, 1].map(si => { const f = new Uint8Array(N), on = H.on[si], lim = H.lim[si], b = si ? this.br : this.bl, sg = si ? 1 : -1, gap = Math.ceil(30 / this.ds);
+        for (let i = 0; i < N; i++) if (on[i]) for (let d = b[i] + OFF_EDGE, e = b[i] + lim[i] + 2; d <= e; d += 0.25) { const x = this.px[i] + this.nx[i] * sg * d, z = this.pz[i] + this.nz[i] * sg * d;
+          if (G(x, z) - this.hy[i] >= OFF_LIP && Math.hypot(G(x + 0.5, z) - G(x - 0.5, z), G(x, z + 0.5) - G(x, z - 0.5)) >= OFF_STEEP) { f[i] = 1; break; } }
+        for (let i = 0, a = -1; i <= N; i++) { if (i < N && on[i] && !f[i]) { if (a < 0) a = i; continue; } if (a >= 0) { if (i - a < gap && (a && f[a - 1] || i < N && f[i])) f.fill(1, a, i); a = -1; } }
+        return f; }) : null;
+      if (!this.offG || !this.rock) return;
+      const R0 = this.rock0 = this.rock;
+      this.rock = [0, 1].map(si => { const A = R0[si], B = new Float32Array(N), b = si ? this.br : this.bl, sg = si ? 1 : -1, on = F && F[si], og = si ? this.ogr : this.ogl;
+        for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || on && (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) || og && og[i] >= 0 && a - b[i] < 2.5 || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
+        return B; });
+    }
     // The solid round things beside the road that the world draws and no barrier line knows (js/data/ovire.js, made by tools/trki/ovire.js): the
     // trunks of trees, lamp posts, the legs of an arch. Only within a car's reach, none on the asphalt or less than 0.5 m from it. The trees stand
     // in other places on every level of detail, so st names the drawn world: the tier (0 to 2) and an r with the thinner forest ('2', '1r' ...);
@@ -3210,6 +3235,7 @@ const Core = (function () {
   function hillGround(c, trk) {
     const H = trk.hill, q = c.q; if (c.hl) c.hl.on = 0;
     if (q.k >= 0) { if (trk.stubs[q.k].hill) stubHillGround(c, trk, q); return; }   // (in a side road: its own hills, S.hill)
+    if (offAt(trk, q)) return;   // (P22: the ground the world draws instead, offGround)
     const a = q.a, b = Math.min(trk.N - 1, a + 1); if (!H.on[0][a] && !H.on[0][b] && !H.on[1][a] && !H.on[1][b]) return;
     const ch = Math.cos(c.h), sh = Math.sin(c.h), tw = c.tw, A = c.m.a, B = c.m.b, t = q.t; let y0 = 0, y1 = 0, y2 = 0, y3 = 0;
     for (let k = 0; k < 4; k++) {   // (the wheels as the steps' wpos: 0, 1 the front left and right, 2, 3 the rear)
@@ -3255,7 +3281,7 @@ const Core = (function () {
   }
   // roadHill: a corner past the road's barrier line where its hill is (Track.hill, the samples round q.a): its side (0 left, 1 right), else -1
   const roadHill = (trk, q) => { const H = trk.hill, si = q.d > 0 ? 1 : 0; return Math.abs(q.d) > (si ? q.br : q.bl) && (H.on[si][q.a] || H.on[si][Math.min(trk.N - 1, q.a + 1)]) ? si : -1; };
-  const _hlA = [0, 0, 0, 0], _hlB = [0, 0, 0, 0], softRoom = (c, L, wx, wz) => (L[0] - c.x - wx) * L[2] + (L[1] - c.z - wz) * L[3];   // (softRoom: the way a corner at wx, wz from the car's middle has left to the line; past it, less than 0)
+  const _hlA = [0, 0, 0, 0], _hlB = [0, 0, 0, 0], _hlO = [0, 0, 0, 0], softRoom = (c, L, wx, wz) => (L[0] - c.x - wx) * L[2] + (L[1] - c.z - wz) * L[3];   // (softRoom: the way a corner at wx, wz from the car's middle has left to the line; past it, less than 0)
   // the ground under a car's wheels past a side road's limit across on a hill beside it (S.hill; hillGround with the car's middle in the side
   // road): as the road's, each wheel's u and t along the side road from the car's; none within the road's barrier lines (near the junction)
   function stubHillGround(c, trk, q) {
@@ -3279,6 +3305,56 @@ const Core = (function () {
   // (side: a road without barriers, def.unfenced: nothing stops a car before the hill's own start, so it can come into it from its side metres past the
   // limit: back down onto it at most HILL_SIDE m/s, its speed into the hill gone at most HILL_BRK m/s2, not at once)
   const HILL_SIDE = 6, HILL_BRK = 60;
+  // (P22, def.unfenced with a reach of 10 m or more and the ground beside the road known, Track.setGround: the car's middle more than OFF_WARN metres from the asphalt's edge: OFF_CNT seconds to come back
+  // nearer (Car.offC, the game's countdown 3, 2, 1), else it is put back; more than OFF_FAR metres: put back at once. OFF_LEG: from the old reach on,
+  // half way to another piece of the road (a hairpin's other leg: no short cut), otherLeg)
+  const OFF_WARN = 15, OFF_FAR = 20, OFF_CNT = 3, OFF_LEG = 0.6;
+  // (P22, the ground the world draws beside such a road, Track.setGround (the game gives it the world's groundH; none, as in the tests without a
+  // world: all as before): past the barrier line the wheels stand on it (offGround), from OFF_EDGE metres past the line, where it meets the
+  // road's own height: from there it rises or falls no faster than OFF_RAMP metres a metre; a face steeper than OFF_STEEP (1: 45 degrees) that stands OFF_LIP metres over a corner is a wall (offWall); where the ground falls
+  // away that steeply and a wheel is OFF_DROP metres down: a fall, Car.offE, the car is put back (Race._offRoad). OFF_CUT: a line of Track.rock
+  // where the ground itself stands that high over the road is the ground's own rise, not a thing drawn: dropped, the ground decides)
+  // OFF_OLD: where water lies beside the road, which no car stands on, all stays as with no ground known ([from, to, side]: metres past the start
+  // line, 1 the right side; P14: along the reservoir of Pikes Peak the reach stays as it was; the sea on Savusavu's left and the river on Killar's left,
+  // the only other open water within 20 m of an unfenced edge that a car reached: elsewhere a drop, a rail or a parapet stands before it)
+  const OFF_OLD = { pikes: [[181, 247, 1]], pikesg: [[181, 247, 1]], savusavu: [[3351, 3391, 0], [3443, 3495, 0]], killar: [[4139, 4163, 0]] };
+  // (offAt: the ground under the point of q, or null: where all stays as with no ground, Track.offK, and on the track's own hill beside the road
+  // where it holds (Track.offH) as far as its soft limit and HILL_OUT past it; farther out the ground the world draws)
+  const offAt = (trk, q) => {
+    const G = trk.offG; if (!G) return null;
+    const si = q.d > 0 ? 1 : 0; if (trk.offK && trk.offK[q.i] & (si ? 2 : 1)) return null;
+    const F = trk.offH; if (F && !(q.k >= 0) && (F[si][q.a] || F[si][Math.min(trk.N - 1, q.a + 1)])) { const L = hillLine(trk, q, si, _hlO); if ((L[0] - q.x) * L[2] + (L[1] - q.z) * L[3] >= -HILL_OUT) return null; }
+    return G;
+  };
+  const OFF_EDGE = 0.4, OFF_RAMP = 1.5, OFF_STEEP = 1, OFF_LIP = 0.3, OFF_DROP = 0.75, OFF_CUT = 0.45, _ow = [0, 0, 0];
+  function offGround(c, trk) {
+    const q = c.q, G = offAt(trk, q); c.offE = 0;
+    if (!G || q.k >= 0) { if (!trk.hill && c.hl) c.hl.on = 0; c.offM = 0; return; }   // (in a side road: its own ground, hillGround; OFF_OLD: as with no ground)
+    if (c.hl) c.hl.on = 0;
+    const A = c.m.a, B = c.m.b, tw = c.tw;
+    if (Math.abs(q.d) + Math.max(A, B) + tw < Math.min(q.bl, q.br) + OFF_EDGE) { c.offM = 0; return; }   // (on the road: nothing)
+    const ch = Math.cos(c.h), sh = Math.sin(c.h), hd = trk.hd[q.a], tx = Math.cos(hd), tz = Math.sin(hd), yr = c.roadY, gr = c.gradeNow; let y0 = 0, y1 = 0, y2 = 0, y3 = 0, n = 0;
+    for (let k = 0; k < 4; k++) {   // (the wheels as hillGround's; each one's height over the road's own plane there)
+      const lx = k < 2 ? A : -B, ly = k & 1 ? tw : -tw, ox = lx * ch - ly * sh, oz = lx * sh + ly * ch, d = q.d + ox * q.nx + oz * q.nz, si = d > 0 ? 1 : 0, o = Math.abs(d) - (si ? q.br : q.bl) - OFF_EDGE;
+      if (o <= 0 || trk.fallAt[si][q.a]) continue;
+      const g = G(c.x + ox, c.z + oz) - yr - gr * (ox * tx + oz * tz), r = o * OFF_RAMP, y = g > r ? r : g < -r ? -r : g; n++;
+      if (k === 0) y0 = y; else if (k === 1) y1 = y; else if (k === 2) y2 = y; else y3 = y;
+    }
+    if (!n) { c.offM = 0; return; }
+    const hl = c.hl || (c.hl = { on: 0, lat: 0, lon: 0 }), lat = (y1 + y3 - y0 - y2) / (4 * tw), lon = (y0 + y1 - y2 - y3) / (2 * (A + B)), pm = c.offM || 0;
+    if (lat * lat + lon * lon > OFF_STEEP * OFF_STEEP && Math.min(y0, y1, y2, y3) < Math.min(pm, 0) - OFF_DROP) { if (!pm) hl.lat = hl.lon = 0; c.offE = 1; hl.on = 1; c.roadY += pm; return; }   // (over an edge: it keeps its height and tilt until it is put back)
+    hl.on = 1; hl.lat = lat; hl.lon = lon; c.offM = (y0 + y1 + y2 + y3) / 4; c.roadY += c.offM;
+  }
+  // (a corner at px, pz, wx, wz from the car's middle, past the barrier line: the ground there over the car's own plane (its height, the road's grade,
+  // its tilt on the ground, Car.hl) and the ground's slope over a metre; out: the wall's normal, down the slope, and how far the corner is in it)
+  function offWall(c, trk, px, pz, wx, wz, out) {
+    const G = trk.offG, hl = c.hl, ch = Math.cos(c.h), sh = Math.sin(c.h), hd = trk.hd[c.q.a];
+    const up = G(px, pz) - c.y - c.gradeNow * (wx * Math.cos(hd) + wz * Math.sin(hd)) - (hl && hl.on ? hl.lon * (wx * ch + wz * sh) + hl.lat * (wz * ch - wx * sh) : 0);
+    if (!(up >= OFF_LIP)) return false;
+    const gx = G(px + 0.5, pz) - G(px - 0.5, pz), gz = G(px, pz + 0.5) - G(px, pz - 0.5), g = Math.hypot(gx, gz);
+    if (!(g >= OFF_STEEP)) return false;
+    out[0] = -gx / g; out[1] = -gz / g; out[2] = Math.min(0.4, (up - OFF_LIP) / g + 0.02); return true;
+  }
   function softStop(c, L, wx, wz, dt, far, side) {
     const nx = L[2], nz = L[3], rem = softRoom(c, L, wx, wz);   // (the way left to the limit; past it, less than 0)
     if (rem < -far) return false;
@@ -3682,7 +3758,7 @@ const Core = (function () {
       this.flyTg = this.fuel = this.fuelD = this.fuelF = this.fuelK = this.fuelKg = this.fuelPm = this.glassK = this.glassN = this.glassReq = this.goodS = 0;
       this.grid = this.hl = this.hopH = this.hopN = this.hopT = this.hunter = this.kt = this.lamp1 = this.latR = this.lch = this.logT = 0;
       this.mxBx = this.mxBz = this.mxSl = this.net = this.netOf = this.netPG = this.num = this.nvA = this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvG = this.nvH = this.nvHb = this.nvKb = this.nvKt = this.nvP = this.nvQ = this.nvR = this.nvTi = this.nvW = this.nvWd = this.nvWo = this.nvWr = 0;
-      this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
+      this.nvSl = this.nvY = this.nvZ = this.offC = this.offE = this.offM = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
       this.rpPit = this.rpmTarget = this.rubber = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
@@ -3838,6 +3914,7 @@ const Core = (function () {
       if (trk.ground2) nvGround(this, trk);   // (a world's own ground, the driving school's: its height, slope and bend over a crest; by the car's height, under the hill in the tunnel or on it)
       if (trk.bank2 && !trk.bank) { trk.bank2(this.x, this.z, _bk2); const ob = !_bk2.sl && this.mxSl; this.bankSl = ob ? this.mxSl : _bk2.sl; this.bnx = ob ? this.mxBx : _bk2.nx; this.bnz = ob ? this.mxBz : _bk2.nz; }   // (a world's own banked bend: its height is in ground2, here its tilt and the way across it)
       if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
+      if (trk.offG) offGround(this, trk);   // (P22: off an unfenced road, on the ground the world draws, Track.setGround)
       if (this.rl) { this.xRollStep(dt); return; }   // (Razbijanje · nov način: rolling over, xRollStart)
       // (Trki med avti: a knock's push sideways, kTake, apart from the drift law: out of the speed here, scrubbed by the tyres and put back after the
       // move below; less what something else took of the speed that way since it was put there (cSr: that speed then; a wall, say), never the
@@ -4092,6 +4169,7 @@ const Core = (function () {
       if (trk.ground2) nvGround(this, trk);
       if (trk.bank2 && !trk.bank) { trk.bank2(this.x, this.z, _bk2); const ob = !_bk2.sl && this.mxSl; this.bankSl = ob ? this.mxSl : _bk2.sl; this.bnx = ob ? this.mxBx : _bk2.nx; this.bnz = ob ? this.mxBz : _bk2.nz; }
       if (trk.hill && trk.hasElev) hillGround(this, trk);   // (Chapman's Peak: on a hill's foot behind the barrier line, Track.hill)
+      if (trk.offG) offGround(this, trk);   // (P22: off an unfenced road, on the ground the world draws, Track.setGround)
       if (this.rl) { this.xRollStep(dt); return; }
       if (this.csKc) { this.w += this.csKc * K.kick; this.csKc = 0; }   // (cs's attitude kick from the traffic, debris or the police: a turn of the yaw here)
       if (this.nvAt === undefined) { this.nvAn = this.nvAr = this.nvAt = this.nvBf = this.nvBr = this.nvHb = this.nvKt = this.nvQ = this.nvTi = this.nvW = this.nvWd = this.nvWr = 0; this.nvWo = this.w; }   // (nova's own state starts here, at its first step: the constructor leaves the keys undefined, so a car of cs's never carries them; place() zeroes them only once they are)
@@ -5772,7 +5850,7 @@ const Core = (function () {
       else {
         const q = trk.def.barrier ? trk.queryRoute(px, pz, c.q.i, _q) : trk.query(px, pz, c.q.i, _q);   // (def.barrier: the road's own barrier, every side road closed)
         let br = q.br, bl = q.bl, inner = -1e9, sd = 1;
-        if (trk.hill && !(q.k >= 0)) { const H = trk.hill, si = q.d > 0 ? 1 : 0, o = Math.abs(q.d) - (si ? q.br : q.bl);   // (on a hill past the barrier line: no wall, its soft limit up the slope, Track.hill)
+        if (trk.hill && !offAt(trk, q) && !(q.k >= 0)) { const H = trk.hill, si = q.d > 0 ? 1 : 0, o = Math.abs(q.d) - (si ? q.br : q.bl);   // (on a hill past the barrier line: no wall, its soft limit up the slope, Track.hill)
           if (o > 0 && (H.on[si][q.a] || H.on[si][Math.min(trk.N - 1, q.a + 1)])) { if (hillSoft(c, trk, q, si, wx, wz, dt || 1 / 120, trk.unf ? HILL_OUT : 0) || !trk.unf) continue; } }   // (def.unfenced: a corner that has come round from beside the hill, past the limit, is not pulled back onto it: Race._offRoad)
         if ((c.isPlayer || c.pitWant || c.inPit || c.pitG) && trk.def.pit) { const pz2 = trk.pitAt(q.s); if (pz2) { sd = pz2.sd; if (sd < 0) { br = q.bl; bl = q.br; } if (pz2.gap) br = Math.max(br, pz2.lout); else if (c.inPit) { inner = pz2.inner; br = pz2.lout + (c.boxD != null ? trk.bayRoom(q.s, c.boxD) : 0); } } }   // in the pit lane: between the pit wall (the kerb in front of the stands) and the lane's outer edge (by the car's own box: out to the garages, Track.bayRoom; a lane on the left: all measured to that side, sd)
         if (trk.def.pit) { const u = trk.pitLead(q.s); if (u > 0) { const e = trk.w + 0.7 + 7 * u; if (trk.def.pit[0] > 0) br = Math.max(br, e); else bl = Math.max(bl, e); } }   // (the deceleration and acceleration lanes: open to every car, their barrier taken away out to their outer edge, Track.pitJ)
@@ -5797,6 +5875,8 @@ const Core = (function () {
               else if (th && Math.abs(c.q.s - q.s) > 10 && Math.abs(c.q.s - q.s) < trk.len - 10 && Math.hypot(c.vx, c.vz) < 8) { }
               else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; rl = Math.abs(sg * q.d - e - (sg > 0 ? q.br : q.bl)) < 0.7; } }
           }
+          if (!(pen > 0) && offAt(trk, q) && !(q.k >= 0)) { const si = q.d > 0 ? 1 : 0;   // (P22: a steep face of the ground the world draws, offWall)
+            if (Math.abs(q.d) - (si ? q.br : q.bl) > OFF_EDGE && !trk.fallAt[si][q.a] && offWall(c, trk, px, pz, wx, wz, _ow)) { nx = _ow[0]; nz = _ow[1]; pen = _ow[2]; } }
         }
         ven = trk.rockO ? c.zaO ? 0.3 : 0.6 : 1e9;   // (Rio do Rastro, Track.rockO: out of the wall over a few steps, not put metres aside in one; the move is held, not the depth: a corner crushed deeper than that would never be pushed out, and the car would drive through the wall)
         let zone = false;   // (inside a roundabout's zone: no barrier of the route's or a side road's; only its island, solid; just past the zone the circle is the wall)
@@ -10585,24 +10665,26 @@ const Core = (function () {
     // its soft limit holds the car, it comes back by itself: never put back from there
     // (beside a sheer wall down, Track.ledge, a wheel past the wall's top is too far already)
     _offRoad(c, dt) {
-      const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
+      const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq), nw = !!offAt(T, q);   // (nw, P22: the ground beside the road known, Track.setGround: the 15 and 20 m rule, OFF_WARN)
       if (!(q.i >= 0)) return;
-      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { this.rescue(c); return; }
+      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { if (c.offC) c.offC = 0; this.rescue(c); return; }
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
-        if (c.offT) c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
+        if (c.offT) c.offT = 0; if (c.offC) c.offC = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
       }
-      const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl;
-      const past = T.unf[3] && T.hill && ex > 0 && roadHill(T, q) >= 0 && softRoom(c, hillLine(T, q, sd > 0 ? 1 : 0, _hlA), 0, 0) < -HILL_OUT;   // (Pikes: come round past the hill's own soft limit: off the road)
-      if ((ex > 0 || !T.unf[3]) && T.hill && !past && T.hill.on[sd > 0 ? 1 : 0][q.i]) { if (c.offT) c.offT = 0; return; }   // (up on a hill beside the road, also where the ground falls away past it: the hill's own soft limit holds the car there)
-      if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
-      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; return; }
-      const leg = T.unf[3] && ex > 0 && otherLeg(T, c, q, T.unf[3]);   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
-      const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
-      if (leg || past || Math.abs(q.d) - T.w > T.unf[0] || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
+      const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl, far = Math.abs(q.d) - T.w;
+      const past = T.unf[3] && T.hill && !nw && ex > 0 && roadHill(T, q) >= 0 && softRoom(c, hillLine(T, q, sd > 0 ? 1 : 0, _hlA), 0, 0) < -HILL_OUT;   // (Pikes: come round past the hill's own soft limit: off the road)
+      if ((ex > 0 || !T.unf[3]) && T.hill && !nw && !past && T.hill.on[sd > 0 ? 1 : 0][q.i]) { if (c.offT) c.offT = 0; if (c.offC) c.offC = 0; return; }   // (up on a hill beside the road, also where the ground falls away past it: the hill's own soft limit holds the car there)
+      if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
+      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; if (c.offC) c.offC = 0; return; }
+      const leg = ex > 0 && (T.unf[3] ? otherLeg(T, c, q, T.unf[3]) : nw && far > 10 && otherLeg(T, c, q, OFF_LEG));   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
+      let back = false; const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
+      if (leg || past || c.offE || (nw ? far > OFF_FAR : far > T.unf[0]) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
         || (T.def.behindWall && T.rock && T.rock[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - T.rock[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
-        c.offT = (c.offT || 0) + dt; if (leg || c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
+        c.offT = (c.offT || 0) + dt; if (leg || (nw && far > OFF_FAR) || c.offT >= T.unf[1]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); back = true; } }
       else if (c.offT) c.offT = 0;
+      if (nw && far > OFF_WARN && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops)
+      else if (c.offC) c.offC = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
     // a car with a trailer jammed in a hairpin between the two legs' rails (def.unfenced's third number; Trebević 587-608 m: a trailer that cut the corner behind the
