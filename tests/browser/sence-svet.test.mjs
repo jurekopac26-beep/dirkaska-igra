@@ -34,6 +34,11 @@ const brk = async (page) => {   // a break: the pause and back
   await page.evaluate(() => { const g = window.__game; g.pause(); g.resume(); });
   return A(page);
 };
+const znova = async (page, tier) => {   // Znova after a lower tier: the new world is there with its own race, not only begun (worldTier is set at the build's first step); how many plant chunks it has and shows
+  await page.evaluate(() => { const g = window.__game; window.__was = [Render.world, g.race]; g.pause(); g.onAction('restart'); });
+  await page.waitForFunction((t) => { const g = window.__game, [w, r] = window.__was; return g.adapt.worldTier === t && Render.world !== w && g.race && g.race !== r && g.phase !== 'done' && g.screen === 'none' && document.getElementById('loading').classList.contains('off'); }, tier, { timeout: 180000 });
+  return page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => { const c = Render.world.cull || []; done({ plants: c.length, shown: c.filter(x => x.m.visible).length }); }))));
+};
 const full = async (page) => { await feed(page, 16.7, 4, 30); return brk(page); };
 
 // A. a phone, Jezero
@@ -88,12 +93,12 @@ if (on('A')) {
     T.check('A: the world on the screen stays as built', a.worldTier === tier0, JSON.stringify(a));
     a = await feed(page, 30, 20, 40);
     T.check('A: one tier a world: no further before the next build', a.tier === tier0 - 1 && a.worldTier === tier0, JSON.stringify(a));
-    await page.evaluate(() => { const g = window.__game; g.pause(); g.onAction('restart'); });
-    await page.waitForFunction((t) => { const g = window.__game; return g.adapt.worldTier === t && g.race && g.phase !== 'done' && g.screen === 'none'; }, tier0 - 1, { timeout: 180000 });
+    const w = await znova(page, tier0 - 1);
     const t0 = await page.evaluate(() => window.__game.race.time);
     await page.waitForFunction((t0) => window.__game.race.time > t0 + 0.5, t0, { timeout: 120000 });
     a = await A(page);
     T.check('A: Znova builds the world at the lower tier and the race runs', a.worldTier === tier0 - 1 && a.low === 0, JSON.stringify(a));
+    T.check('A: the new world has its plants, those near the car shown', w.plants > 0 && w.shown > 0 && w.shown <= w.plants, JSON.stringify(w));
     T.check('A: the race is on Jezero', await page.evaluate(() => window.__game.race.track.def.id) === 'jezero');
   } else T.check('A: Samodejno already at Nizka on this machine: nothing to lower', a.tier === 0 && a.worldTier === 0, JSON.stringify(a));
   T.check('A: no page errors', errors.length === 0, errors.join(' | '));
@@ -178,8 +183,7 @@ if (on('E')) {
   if (tier0 > 0) {
     a = await feed(page, 33.4, 4, 3); a = await feed(page, 28, 4, 40);
     T.check('E: 33.4 ms at first, 28 ms at the lower resolution: a tier lower', a.tier === tier0 - 1 && a.worldTier === tier0, JSON.stringify(a));
-    await page.evaluate(() => { const g = window.__game; g.pause(); g.onAction('restart'); });
-    await page.waitForFunction((t) => { const g = window.__game; return g.adapt.worldTier === t && g.race && g.phase !== 'done' && g.screen === 'none'; }, tier0 - 1, { timeout: 180000 });
+    await znova(page, tier0 - 1);
     const q1 = await q();
     T.check('E: Znova in qualifying: the world at the lower tier, the same qualifying again', q1.quali && q1.seed === q0.seed, JSON.stringify([q0, q1]));
   } else T.check('E: Samodejno already at Nizka on this machine: nothing to lower', a.tier === 0, JSON.stringify(a));

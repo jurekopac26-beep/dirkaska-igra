@@ -52,7 +52,7 @@ doslej med obiskom ni spreminjala. Zdaj:
 
 - `js/game.js`: `adaptive()` (`perf.sur`, `perf.low`, `perf.lim30`, `lowTick`), `adaptBreak()` (`'full'`), `shadowLite()`,
   `worldTier`, `ensureTrack()`, `raceAgain()`; `keepTier()`, `keptTier()`, `dropTier()` (`tdgp-raven`); za teste `window.__game.adapt` in `adaptFeed(ms, delo, oken)`.
-- `tests/browser/sence-svet.test.mjs` (62 preverjanj, Jezero in Toskana; posamezni deli: `… sence-svet.test.mjs A,E`): presežek, preklic, vklop ob premoru, vrnitev,
+- `tests/browser/sence-svet.test.mjs` (63 preverjanj, Jezero in Toskana; posamezni deli: `… sence-svet.test.mjs A,E`): presežek, preklic, vklop ob premoru, vrnitev,
   zaklep, izbira igralca, znižanje stopnje, omejitev sistema na 30, ponovna graditev ob »Znova« (tudi v
   kvalifikacijah), računalnik brez pravila; shranjena stopnja (zapis, branje po ponovnem nalaganju, izbris, nova različica igre, zapis brez
   različice, shramba, ki zavrača).
