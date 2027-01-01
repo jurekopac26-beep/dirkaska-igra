@@ -23,6 +23,10 @@ try {
         else { o.matte = [0, 1].map(k => A.aIn && v.glassTris[k].length ? v.glassTris[k].every(t => A.aIn.array[t * 3] === 192) ? 1 : 0 : 0).join('');
           o.groups = tail.groups.map(q => q.count); o.mats = Array.isArray(v.tail.material) ? v.tail.material.length : 1;
           if (v.tailMs && tail.index) { const p = tail.attributes.position.array, z = (q) => { let s = 0; for (let i = q.start; i < q.start + q.count; i++) s += p[tail.index.array[i] * 3 + 2]; return s / q.count; }; o.z = tail.groups.map(z); } }
+        // the smashed lamps' openings (v.lampM): which lamps have one (triangles on that end and side of the car, in the body's frame), how far they stand out of the lamp's glass; the lens box of an old body shown or not
+        const M = v.lampM; o.hole = [0, 0, 0, 0]; o.lens = (v.lens || []).map(m => m.visible ? 1 : 0).join('');
+        if (M && M.visible) { const p = M.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 9) { const q = (p[i] + p[i + 3] + p[i + 6]) / 3, w = (p[i + 2] + p[i + 5] + p[i + 8]) / 3; o.hole[(q > 0 ? 0 : 2) + (w > 0 ? 1 : 0)]++; }
+          o.nan = p.some(q => !isFinite(q)); o.on = !!M.parent && M.material === v.body.material; }
         return o; };
       const hit = (c, u, w) => { Core.applyDamage(c, 3.5 / Core.hitsOf(c.m) / (c.m.dmgK || 1), u * c.m.len / 2, w * c.m.wid / 2); };
       const go = (c) => { frame(c); const a = look(c); hit(c, -1, 0.9); frame(c); const b = look(c); hit(c, 1, -0.9); frame(c); const d = look(c);
@@ -37,6 +41,9 @@ try {
       if (r.b.kit) T.check(`${nm}: its right side of the tail is out, the left one not`, r.b.tail === '01', s);
       else T.check(`${nm}: the opening dark and matte; the tail's right part dark, the left lit`, r.b.matte[1] === '1' && r.b.mats === 2 && r.b.groups.length === 2 && r.b.z[0] < -0.05 && r.b.z[1] > 0.05, s);
       T.check(`${nm}: front left struck: the windscreen and the left head lamp too`, r.d.br === '1001' && r.d.win[0] === '1', s);
+      T.check(`${nm}: the smashed lamp an opening with broken glass, only there: the tail one, then the head one too (an old body's lens gone)`, r.a.hole.join() === '0,0,0,0' && r.b.on && !r.b.nan && r.b.hole[3] > 30 && r.b.hole[0] + r.b.hole[1] + r.b.hole[2] === 0
+        && !r.d.nan && r.d.hole[0] > 30 && r.d.hole[3] === r.b.hole[3] && r.d.hole[1] + r.d.hole[2] === 0 && (r.d.kit || (r.b.lens === r.a.lens && r.d.lens[0] === '0' && r.d.lens[1] === r.a.lens[1])), s);
+      T.check(`${nm}: repaired: no opening left, the lenses as before`, r.e.hole.join() === '0,0,0,0' && r.e.on === undefined && r.e.lens === r.a.lens, s);
       T.check(`${nm}: repaired: every lamp and pane back`, r.e.br === '0000' && r.e.win === '0000' && (r.e.kit ? r.e.tail === '00' : r.e.mats === 1 && r.e.matte === '00'), s);
     }
   }

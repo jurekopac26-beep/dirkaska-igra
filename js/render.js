@@ -8793,12 +8793,13 @@ const Render = (function () {
   function oldLampOut(v, k) {
     const A = v.body.geometry.attributes, p = A.position.array, a = A.color && A.color.array, L = v.lights[k], sd = k ? 1 : -1, cold = v.car && v.car.m && (v.car.m.body === 'lm' || v.car.m.body === 'ev'); if (!a) return;
     const lamp = (o) => a[o] > 0.45 && (cold ? a[o + 2] > a[o] * 1.04 : Math.abs(a[o + 1] / a[o] - 0.965) < 0.025 && a[o + 2] < a[o] * 0.9 && a[o + 2] > a[o] * 0.76);
-    let n = 0; for (let o = 0; o < a.length; o += 9) {
+    const S = (v.lampT || (v.lampT = []))[k] = { g: v.body.geometry, o: [] };   // (its triangles: lampSrc)
+    for (let o = 0; o < a.length; o += 9) {
       if (!lamp(o) || !lamp(o + 3) || !lamp(o + 6)) continue;
       const x = (p[o] + p[o + 3] + p[o + 6]) / 3, y = (p[o + 1] + p[o + 4] + p[o + 7]) / 3, z = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
       if (Math.abs(x - L.x) > 0.45 || Math.abs(y - L.y) > 0.3 || Math.abs(z - L.z) > 0.65 || z * sd < 0.05) continue;
-      for (let i = o; i < o + 9; i += 3) { const q = a[i]; for (let j = 0; j < 3; j++) a[i + j] = KIT_LENS_OUT[j] * q; } n++; }
-    if (n) A.color.needsUpdate = true;
+      for (let i = o; i < o + 9; i += 3) { const q = a[i]; for (let j = 0; j < 3; j++) a[i + j] = KIT_LENS_OUT[j] * q; } S.o.push(o); }
+    if (S.o.length) A.color.needsUpdate = true;
   }
   // one of the 11's tail lamps smashed (P23): its part of the tail mesh dark (no brake light from it), the other side's lit as ever. The mesh's
   // triangles lie in connected pieces; a piece wholly on one side is that side's lamp, one over the middle (the formula's rain light) stays
@@ -8819,15 +8820,91 @@ const Render = (function () {
     g.setIndex(lit.concat(off).flatMap(o => o.q)); g.clearGroups(); if (lit.length) g.addGroup(0, lit.length * 3, 0); if (off.length) g.addGroup(lit.length * 3, off.length * 3, 1);
     const m0 = v.tailMs ? v.tailMs[0] : Array.isArray(v.tail.material) ? v.tail.material[0] : v.tail.material; v.tailMs = [m0, vMat(v, matLensBroken)]; v.tail.material = v.tailMs;
   }
+  // a smashed lamp (P23, the user's »luč naj se dejansko razbije tako ko šipa«): its glass gone, what is left of it drawn over the dead lamp: the
+  // dark inside, its reflector bowls with the broken bulb, and along the rim jagged glass still in the frame (pale in front, red at the
+  // tail), a few bigger pieces in the corners. All a car's smashed lamps are one mesh (v.lampM) in the body's own material, so they take
+  // its dirt and soot; laid over the lamp as it is now (lampSrc: a dent, a part hanging loose), its shape the same each time (a row of
+  // its own numbers, by the car and the lamp: nothing of Math.random's). Only for a lamp smashed in a knock (v.lampX): one burnt out or gone
+  // with its part has none. lampHoles lays it again when v.lampDirty is set (updateParts)
+  function lampSrc(v, k) {   // the lamp's triangles now, in car space (nine numbers each)
+    const K = v.kit, a = v.body.geometry.attributes.position.array, T = [];
+    if (k < 2 && K) { for (const [s, e, host] of (v.body.geometry.userData.lamps || {})[k ? 'FR' : 'FL'] || []) if (!K.dead[host]) for (let i = s * 3; i < e * 3; i++) T.push(a[i]); }
+    else if (k < 2) {
+      const S = v.lampT && v.lampT[k], L = v.lens[k]; if (S && S.g === v.body.geometry) for (const o of S.o) for (let i = o; i < o + 9; i++) T.push(a[i]);
+      if (!T.length && L && L.userData.hid) { L.updateMatrix(); const g = L.geometry, q = g.attributes.position, w = new THREE.Vector3(); for (let i = 0; i < (g.index ? g.index.count : q.count); i++) { w.fromBufferAttribute(q, g.index ? g.index.array[i] : i).applyMatrix4(L.matrix); T.push(w.x, w.y, w.z); } } }
+    else if (K) { const P = K.tailP && K.tailP[k === 2 ? 'L' : 'R'], h = kitTailHost(K.E)[k === 2 ? 'L' : 'R']; if (P && !K.dead[h]) for (let i = 0; i < P.length; i++) T.push(P[i]); }
+    else if (v.tailT && v.tailG === v.tail.geometry) { const t = v.tail.geometry.attributes.position.array, w = v.tail.position; for (const o of v.tailT) if (o.k === k) for (const i of o.q) T.push(t[i * 3] + w.x, t[i * 3 + 1] + w.y, t[i * 3 + 2] + w.z); }
+    return T;
+  }
+  function lampHole(T, dir, seed, out) {   // (T: lampSrc's; dir: 1 a head lamp, -1 a tail lamp; out: the mesh's arrays)
+    let s = seed % 2147483646 + 1; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647;
+    const F = [], up = [], at = new Map(), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+    for (let o = 0; o < T.length; o += 9) {   // its faces looking out, in connected pieces
+      const ax = T[o + 3] - T[o], ay = T[o + 4] - T[o + 1], az = T[o + 5] - T[o + 2], bx = T[o + 6] - T[o], by = T[o + 7] - T[o + 1], bz = T[o + 8] - T[o + 2], nx = ay * bz - az * by, l = Math.hypot(nx, az * bx - ax * bz, ax * by - ay * bx);
+      if (l < 1e-9 || nx * dir < 0.25 * l) continue;
+      const t = F.length; F.push(o); up.push(t);
+      for (let q = o; q < o + 9; q += 3) { const key = Math.round(T[q] * 500) + ',' + Math.round(T[q + 1] * 500) + ',' + Math.round(T[q + 2] * 500); if (at.has(key)) up[root(t)] = root(at.get(key)); else at.set(key, t); } }
+    const by = new Map(); F.forEach((o, t) => { const r = root(t); if (!by.has(r)) by.set(r, []); by.get(r).push(o); });
+    const face = (L, z, y) => {   // how far out the lamp's surface is at (z, y); NaN off it
+      let b = NaN; for (const o of L) { const z0 = T[o + 2], y0 = T[o + 1], z1 = T[o + 5] - z0, y1 = T[o + 4] - y0, z2 = T[o + 8] - z0, y2 = T[o + 7] - y0, d = z1 * y2 - z2 * y1; if (Math.abs(d) < 1e-10) continue;
+        const u = ((z - z0) * y2 - z2 * (y - y0)) / d, w = (z1 * (y - y0) - (z - z0) * y1) / d; if (u < -0.02 || w < -0.02 || u + w > 1.02) continue;
+        const x = (T[o] + (T[o + 3] - T[o]) * u + (T[o + 6] - T[o]) * w) * dir; if (!(b > x)) b = x; } return b; };
+    const near = (L, z, y) => { let d = 1e9, x = 0; for (const o of L) for (let q = o; q < o + 9; q += 3) { const e = (T[q + 2] - z) ** 2 + (T[q + 1] - y) ** 2; if (e < d) { d = e; x = T[q] * dir; } } return x; };
+    const area = (H) => { let a = 0; for (let i = 0; i < H.length; i++) { const p = H[i], q = H[(i + 1) % H.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+    const hull = (L) => { const Q = []; for (const o of L) for (let q = o; q < o + 9; q += 3) Q.push([T[q + 2], T[q + 1]]); Q.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const H = [];
+      for (const R of [Q, Q.slice().reverse()]) { const n = H.length; for (const p of R) { while (H.length > n + 1 && (H[H.length - 1][0] - H[H.length - 2][0]) * (p[1] - H[H.length - 2][1]) - (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) <= 1e-9) H.pop(); H.push(p); } H.pop(); } return H; };
+    const C = [...by.values()].map(L => { const H = hull(L); return { H, A: H.length > 2 ? area(H) : 0 }; }).sort((a, b) => b.A - a.A), on = [];
+    for (const c of C) { if (on.length >= 4 || c.A < 0.0006 || c.A < C[0].A * 0.08) break; let z = 0, y = 0; for (const p of c.H) { z += p[0] / c.H.length; y += p[1] / c.H.length; }
+      if (!on.some(o => o.H.every((p, i) => { const q = o.H[(i + 1) % o.H.length]; return (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (z - p[0]) > 0; }))) on.push(Object.assign(c, { z, y })); }   // (a lamp's layers, one before another: one opening)
+    const put = (p, c, g) => { out.p.push(p[2] * dir, p[1], p[0]); out.c.push(c[0], c[1], c[2]); out.a.push(g ? 0 : 192); };
+    const tri = (a, b, c, ca, cb, cc, g) => { const d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (d * dir > 0) { const t = b; b = c; c = t; const u = cb; cb = cc; cc = u; } put(a, ca, g); put(b, cb, g); put(c, cc, g); };   // (each looking out)
+    const front = dir > 0, IN = [[0.15, 0.155, 0.17], [0.055, 0.057, 0.064], [0.03, 0.031, 0.036]];
+    for (const c of on) {
+      const pt = (z, y, d) => { let x = face(F, z, y); if (x !== x) x = near(F, z, y); return [z, y, x + d]; };
+      let per = 0; const H = c.H, E = H.map((p, i) => { const q = H[(i + 1) % H.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); per += l; return l; }), n = clamp(Math.round(per / 0.024), 16, 56), O = [];
+      for (let i = 0, j = 0, d = 0; i < n; i++) { const w = i * per / n; while (j < H.length - 1 && d + E[j] < w) d += E[j++]; const p = H[j], q = H[(j + 1) % H.length], f = clamp((w - d) / (E[j] || 1), 0, 1); let z = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f, g = 0.985;
+        while (g > 0.3 && face(F, c.z + (z - c.z) * g, c.y + (y - c.y) * g) !== face(F, c.z + (z - c.z) * g, c.y + (y - c.y) * g)) g -= 0.06; O.push([c.z + (z - c.z) * g, c.y + (y - c.y) * g]); }   // (the rim: not past the lamp where it bends in)
+      const ring = (f, d) => O.map(p => pt(c.z + (p[0] - c.z) * f, c.y + (p[1] - c.y) * f, d)), R0 = ring(1, 0.005), R1 = ring(0.72, 0.006), R2 = ring(0.36, 0.006), M0 = pt(c.z, c.y, 0.006);
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(R0[i], R0[j], R1[i], IN[0], IN[0], IN[1]); tri(R0[j], R1[j], R1[i], IN[0], IN[1], IN[1]); tri(R1[i], R1[j], R2[i], IN[1], IN[1], IN[2]); tri(R1[j], R2[j], R2[i], IN[1], IN[2], IN[2]); tri(R2[i], R2[j], M0, IN[2], IN[2], IN[2]); }
+      // the reflector bowls along its longer way, each with its bulb's stump
+      let z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of O) { z0 = Math.min(z0, p[0]); z1 = Math.max(z1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      const wide = z1 - z0 >= y1 - y0, l0 = wide ? z0 : y0, len = wide ? z1 - z0 : y1 - y0, hi = wide ? y1 - y0 : z1 - z0, nb = clamp(Math.round(len / hi * 0.7), 1, 5), A = wide ? 0 : 1;
+      for (let b = 0; b < nb; b++) { const m = l0 + len * (b + 0.5) / nb; let s0 = 1e9, s1 = -1e9; for (let i = 0; i < n; i++) { const p = O[i], q = O[(i + 1) % n]; if ((p[A] - m) * (q[A] - m) > 0 || p[A] === q[A]) continue; const w = p[1 - A] + (q[1 - A] - p[1 - A]) * (m - p[A]) / (q[A] - p[A]); s0 = Math.min(s0, w); s1 = Math.max(s1, w); }
+        const r = Math.min((s1 - s0) * 0.41, len / nb * 0.43); if (!(r > 0.008)) continue; const cz = wide ? m : (s0 + s1) / 2, cy = wide ? (s0 + s1) / 2 : m, N = 12;
+        const rim = (f, d, i) => pt(cz + Math.cos(i * 2 * Math.PI / N) * r * f, cy + Math.sin(i * 2 * Math.PI / N) * r * f, d), sh = (i, q) => { const l = q * (0.62 - 0.38 * Math.sin(i * 2 * Math.PI / N)); return front ? [l * 0.93, l * 0.96, l] : [l * 1.35, l * 0.95, l * 0.92]; };   // (a bowl lit from above: its lower half bright)
+        for (let i = 0; i < N; i++) { const a = rim(1, 0.009, i), d = rim(1, 0.009, i + 1), e = rim(0.5, 0.01, i), f = rim(0.5, 0.01, i + 1), o = pt(cz, cy, 0.01); tri(a, d, e, sh(i, 0.62), sh(i + 1, 0.62), sh(i, 0.26)); tri(d, f, e, sh(i + 1, 0.62), sh(i + 1, 0.26), sh(i, 0.26)); tri(e, f, o, sh(i, 0.26), sh(i + 1, 0.26), IN[2]); }
+        const g = r * 0.16, B = [0.52, 0.47, 0.36]; tri(pt(cz - g, cy - g, 0.012), pt(cz + g, cy - g * 0.8, 0.012), pt(cz + g * 0.3, cy + g * (1 + rnd()), 0.02), B, B, [0.8, 0.78, 0.7]); }
+      // the glass left in the frame: teeth of all lengths with gaps between them, longer in a few places
+      const gl = () => { const q = 0.72 + rnd() * 0.5; return front ? [0.62 * q, 0.74 * q, 0.8 * q] : [1.05 * q, 0.07 * q, 0.05 * q]; }, hs = hi / 2;
+      const inw = (i, d) => { const p = O[i], l = Math.hypot(c.z - p[0], c.y - p[1]) || 1, a = O[(i + n - 1) % n], b = O[(i + 1) % n], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nz = -(b[1] - a[1]) / tl, ny = (b[0] - a[0]) / tl; if (nz * (c.z - p[0]) + ny * (c.y - p[1]) < 0) { nz = -nz; ny = -ny; } return [p[0] + (nz * 0.75 + (c.z - p[0]) / l * 0.25) * d, p[1] + (ny * 0.75 + (c.y - p[1]) / l * 0.25) * d]; };
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n, u = rnd(), w = rnd(), long = rnd() < 0.24, c0 = gl(), c1 = gl(); if (u < 0.14) continue;
+        const t = inw(w < 0.5 ? i : j, hs * (long ? 0.5 + rnd() * 0.45 : 0.1 + rnd() * 0.26)), sk = (rnd() - 0.5) * per / n * 1.5; t[A] += sk;
+        tri(pt(O[i][0], O[i][1], 0.011), pt(O[j][0], O[j][1], 0.011), pt(t[0], t[1], 0.017), c0, c1, gl(), 1);
+        if (long) { const t2 = inw(j, hs * (0.2 + rnd() * 0.3)); tri(pt(O[j][0], O[j][1], 0.011), pt(t2[0], t2[1], 0.016), pt(t[0], t[1], 0.017), c1, gl(), c0, 1); } }
+    }
+  }
+  function lampHoles(v) {
+    v.lampDirty = false; const X = v.lampX || [0, 0, 0, 0], M = v.lampM;
+    if (!X.some(Boolean)) { if (M) { if (M.parent) M.parent.remove(M); M.geometry.dispose(); v.lampM = null; } return; }
+    const out = { p: [], c: [], a: [] }; for (let k = 0; k < 4; k++) if (X[k]) { const T = lampSrc(v, k); if (T.length) lampHole(T, k < 2 ? 1 : -1, ((v.car && v.car.id | 0) + 3) * 7919 + k * 104729, out); }
+    ownRnd(() => {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.c, 3)); g.setAttribute('aIn', new THREE.BufferAttribute(new Uint8Array(out.a), 1, true)); g.computeVertexNormals();
+      if (M) { M.geometry.dispose(); M.geometry = g; } else { const m = v.lampM = new THREE.Mesh(g, v.body.material); v.bodyG.add(m); }   // (the same object each time: the far body's list keeps it)
+      v.lampM.visible = out.p.length > 0; });
+  }
+  function lampsWhole(v, k) {   // (a repair: lamp k's opening gone, all four without k)
+    if (!v.lampX) return; if (k == null) v.lampX.fill(0); else v.lampX[k] = 0; lampHoles(v);
+  }
   function updateParts(v, c, x, y, z, h) {
     const rnd = v.kit ? rRnd : Math.random;   // (the kit's effects: the renderer's own random numbers; the 11's as they always were)
     // lamps
     for (let k = 0; k < 4; k++) if ((v.xt && v.xOn ? (v.xLamp && v.xLamp[k]) || (c.dmg >= 0.92 && c.lightOut[k]) || (c.lamp1 >> k & 1) : c.lightOut[k]) && !v.lightBroken[k]) {   // (the Kolibri's: by its table, xTabHit, and the one of the first knock on that end, the core's lamp1; all a wreck's)
       v.lightBroken[k] = 1;
       const L = v.lights[k];
-      if (k < 2) { if (v.kit) kitLampOut(v, k); else { v.lens[k].material = vMat(v, matLensBroken); oldLampOut(v, k); } if (v.beam) beams(v); }   // (the night beam: the head lamps left)
+      if (k < 2) { if (v.kit) kitLampOut(v, k); else { const m = v.lens[k]; m.material = vMat(v, matLensBroken); oldLampOut(v, k); if (m.visible) { m.visible = false; m.userData.hid = true; } } if (v.beam) beams(v); }   // (the night beam: the head lamps left)
       else if (v.kit) kitTailOut(v, k === 2 ? 'L' : 'R');   // (the kit's tail lamps: their side of its own tail mesh goes out)
-      else { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.3), vMat(v, matLensBroken)); m.position.set(L.x + 0.02, L.y, L.z); (v.det || v.bodyG).add(m); (v.tailCov || (v.tailCov = [])).push(m); oldTailOut(v); }   // (tailCov: taken off again by a pit repair, repLamps)
+      else { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.3), vMat(v, matLensBroken)); m.position.set(L.x + 0.02, L.y, L.z); (v.det || v.bodyG).add(m); (v.tailCov || (v.tailCov = [])).push(m); oldTailOut(v); m.visible = !v.tailT.some(o => o.k === k); }   // (tailCov: taken off again by a pit repair, repLamps)
+      (v.lampX || (v.lampX = [0, 0, 0, 0]))[k] = 1; v.lampDirty = true;   // (its glass broken: lampHoles)
       v.detDirty = true;   // (a rival's lenses and covers: its det's mesh built again, remerge)
       if (!v.kit && v.lightBroken[2] && v.lightBroken[3]) v.tailDead = true;   // (both tail lamps of one of the 11 smashed: its whole tail mesh dark, not lit round the covers)
       const ch = Math.cos(h), sh = Math.sin(h), wx = x + L.x * ch - L.z * sh, wz = z + L.x * sh + L.z * ch;
@@ -8852,6 +8929,7 @@ const Render = (function () {
     const r0 = v.roofStep, rk = XT_MIN.has(c.m.id); if (v.xOn) { const xc = v.xc || (c.roofDmg > (v.rd0 || 0) + 1e-4 ? xInit(v) : null); if (xc && xc.rf && c.roofDmg > xc.rd + 1e-4) { xRoofAdd(xc.rf, 0, 0, (c.roofDmg - xc.rd) / Math.max(1e-6, 1 - xc.rd), 3); xc.rd = c.roofDmg; xRoofApply(v, xc); } }   // (Razbijanje · nov način: the roofDmg rise into the roof field, every car's as the Kolibri's (the user's 1. 12.): a share of what is left, kind 3)
     else if (rk && v.kit && (v.xtR !== undefined || c.roofDmg > 1e-4 ? xtRoof(v) : true)) { const xr = v.xtR; if (xr && c.roofDmg > xr.rd + 1e-4) { xRoofAdd(xr.rf, 0, 0, (c.roofDmg - xr.rd) / Math.max(1e-6, 1 - xr.rd), 3); xr.rd = c.roofDmg; xRoofApply(v, xr); } }   // (the Kolibri's default body: its roof field, xtRoof, as nov način's; made here only once its roofDmg has risen, else one car a frame below or on its first knock)
     else { while (v.roofStep < 1 / ROOF_RS - 1e-6 && c.roofDmg >= (v.roofStep + 1) * ROOF_RS - 1e-9) { if (!rk) udRed(v, c, UD_STREHA); v.roofStep++; crumpleRoof(v, ROOF_RS); } }   // (in 20 steps, every car's as the Kolibri's (the user's 1. 12.): the roof a little more caved in with every 5 %)
+    if (v.lampDirty) lampHoles(v);
     if (v.roofStep !== r0 || v.crackDirty) { for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].length && (v.roofStep !== r0 || v.crackDirty[k])) ownRnd(() => crackDecal(v, k)); v.crackDirty = null; }   // (a broken pane's glass moved since its crack decal was laid (the roof sank, a dent): laid again on it, never hanging in the air)
     const crushed = v.xOn || v.xtR ? c.roofDmg >= 0.5 : v.roofStep * ROOF_RS >= 0.5 - 1e-9;   // (Razbijanje · nov način, the Kolibri's roof field: roofStep stays 0 there, the core's roofDmg itself (two old steps))
     if (crushed || c.lost.lightbar || (v.kit && c.lost[v.kit.E.body.decalPart])) roofGear(v, c, crushed);
@@ -9091,6 +9169,7 @@ const Render = (function () {
     const HL = K.hang; if (HL && H.on.length > 1) for (let j = 0; j < HL.length; j++) { const Q = HL[j]; if (Q !== H && H.on.indexOf(Q.n) > 0) { kitRot(Q.A, 0, 1, A, u, cs, sn); kitRot(Q.u, 0, 1, _h0, u, cs, sn); kitRot(Q.r, 0, 1, _h0, u, cs, sn); kitRot(Q.p, 0, 1, _h0, u, cs, sn); } }   // (a loose spoiler on a loose boot lid: its hinge goes with the lid)
     if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) { kitRot(T.position.array, H.tl[j], H.tl[j + 1], A, u, cs, sn); kitRot(T.normal.array, H.tl[j], H.tl[j + 1], _h0, u, cs, sn); } T.position.needsUpdate = T.normal.needsUpdate = true; }
     for (let j = 0; j < H.gl.length; j++) { const L = v.lights[H.gl[j]]; _hp[0] = L.x; _hp[1] = L.y; _hp[2] = L.z; kitRot(_hp, 0, 1, A, u, cs, sn); L.set(_hp[0], _hp[1], _hp[2]); }
+    for (const k of H.gl) if (v.lampX && v.lampX[k]) { const P = k > 1 && K.tailP && K.tailP[k === 2 ? 'L' : 'R']; if (P) kitRot(P, 0, P.length / 3, A, u, cs, sn); v.lampDirty = true; }   // (a smashed lamp on it)
     if (H.dec && v.dec) { const p = v.dec.position; _hp[0] = p.x; _hp[1] = p.y; _hp[2] = p.z; kitRot(_hp, 0, 1, A, u, cs, sn); p.set(_hp[0], _hp[1], _hp[2]); v.dec.quaternion.premultiply(_hq.setFromAxisAngle(_hv.set(u[0], u[1], u[2]), th)); }
     for (let k = 0; k < 4; k++) { const m = v.crack && v.crack[k], G = m && v.glassTris[k]; if (!G) continue; const P = m.geometry.attributes.position, R = RG[H.n]; if (P.count !== G.length * 3) continue; let ch = false;
       for (let j = 0; j < G.length; j++) { const i = G[j] * 3; if ((i >= R.o[0] && i < R.o[1]) || (i >= R.i[0] && i < R.i[1])) { kitRot(P.array, j * 3, j * 3 + 3, A, u, cs, sn); ch = true; } }
@@ -9215,7 +9294,8 @@ const Render = (function () {
     for (const n of H.on) { const Q = RG[n]; if (n !== H.n && K.dead[n]) continue; for (const [a, b] of [Q.o, Q.i]) if (b > a) bowPts(pa, na, a, b, F, B, dq); }
     for (const Q of K.hang || []) if (Q !== H && H.on.includes(Q.n)) bowPts(Q.A, null, 0, 1, F, B, dq);
     if (H.tl.length) { const T = v.tail.geometry.attributes; for (let j = 0; j < H.tl.length; j += 2) bowPts(T.position.array, T.normal.array, H.tl[j], H.tl[j + 1], F, B, dq); T.position.needsUpdate = T.normal.needsUpdate = true; }
-    for (const k of H.gl) { const G = v.lights[k]; _hp[0] = G.x; _hp[1] = G.y; _hp[2] = G.z; bowPts(_hp, null, 0, 1, F, B, dq); G.set(_hp[0], _hp[1], _hp[2]); }
+    for (const k of H.gl) { const G = v.lights[k]; _hp[0] = G.x; _hp[1] = G.y; _hp[2] = G.z; bowPts(_hp, null, 0, 1, F, B, dq); G.set(_hp[0], _hp[1], _hp[2]);
+      if (v.lampX && v.lampX[k]) { const P = k > 1 && K.tailP && K.tailP[k === 2 ? 'L' : 'R']; if (P) bowPts(P, null, 0, P.length / 3, F, B, dq); v.lampDirty = true; } }
     if (H.dec && v.decL && B[0]) numLay(v, v.xc);   // (folded with the bonnet: numLay)
     else if (H.dec && v.dec && B[0]) {   // (the flat start number: up on the lid as it bends and along its slope there; with a crease too deep under it, gone)
       const p = v.dec.position, hs = 0.43 * v.dec.scale.x, t = ((p.x - A[0]) * F.e[0] + (p.y - A[1]) * F.e[1] + (p.z - A[2]) * F.e[2]) / F.L, f = (x) => x > 0.5 ? 0.25 - 0.9 * (Math.min(1, x) - 0.5) : 0.5 * Math.max(0, x);
@@ -9246,7 +9326,7 @@ const Render = (function () {
   }
   // part `name` off: its live ranges copied (its piece's geometry, v.loose[name]), collapsed, its bits and sparks once where it was; what was on it goes
   function kitDetach(v, c, name, x, y, z, h, nOff) {
-    const K = v.kit, geo = v.body.geometry, U = geo.userData, R = U.ranges[name]; K.dead[name] = 1; K.ver++; if (!R) return;
+    const K = v.kit, geo = v.body.geometry, U = geo.userData, R = U.ranges[name]; K.dead[name] = 1; K.ver++; if (v.lampX) v.lampDirty = true; if (!R) return;
     const pa = geo.attributes.position.array, na = geo.attributes.normal.array, ca = geo.attributes.color.array, no = R.o[1] - R.o[0], n = no + R.i[1] - R.i[0];
     if (!n) return;
     if (XC.body && BOW[name]) kitBendOff(v, c, name);
@@ -9286,7 +9366,8 @@ const Render = (function () {
   function kitTailOut(v, s) {
     const K = v.kit; if (!K || K.tailOut[s]) return; K.tailOut[s] = 1;
     const g = v.tail.geometry, r = g.userData.tail && g.userData.tail[s]; if (!r || r[1] <= r[0]) return;
-    const a = g.attributes.position.array; for (let i = r[0] + 1; i < r[1]; i++) { a[i * 3] = a[r[0] * 3]; a[i * 3 + 1] = a[r[0] * 3 + 1]; a[i * 3 + 2] = a[r[0] * 3 + 2]; }
+    const a = g.attributes.position.array; (K.tailP || (K.tailP = {}))[s] = a.slice(r[0] * 3, r[1] * 3);   // (as it stood: lampSrc)
+    for (let i = r[0] + 1; i < r[1]; i++) { a[i * 3] = a[r[0] * 3]; a[i * 3 + 1] = a[r[0] * 3 + 1]; a[i * 3 + 2] = a[r[0] * 3 + 2]; }
     g.attributes.position.needsUpdate = true;
   }
   // both sides of the kit's tail mesh out and nothing in it but them: it draws nothing (every triangle collapsed)
@@ -9607,7 +9688,7 @@ const Render = (function () {
     if (u >= RP.wheel && v.wheelOff.some(Boolean)) kitRefit(v);   // (every frame: with the crew's tyre men, crewLogic)
     const q = Math.floor(u * REPAIR_N); if (q === R.q) return; R.q = q; const s = q / REPAIR_N;
     if (!R.glass && s >= RP.glass) { R.glass = true; repGlass(v, R); }
-    const kb = Core.sstep(RP.body[0], RP.body[1], s) * R.kmax; if (kb !== R.kb) { R.kb = kb; repBody(v, R); }
+    const kb = Core.sstep(RP.body[0], RP.body[1], s) * R.kmax; if (kb !== R.kb) { R.kb = kb; repBody(v, R); if (v.lampM) lampHoles(v); }
     while (R.pi < R.parts.length && s >= RP.parts[0] + (RP.parts[1] - RP.parts[0]) * (R.pi + 0.5) / R.parts.length) repPart(v, R, R.parts[R.pi++]);   // (evenly over the phase)
     if (!R.lamps && s >= RP.lamps) { R.lamps = true; repLamps(v); }
     if (!R.trim && s >= RP.trim) { R.trim = true; repTrim(v, R); }
@@ -9714,13 +9795,13 @@ const Render = (function () {
   function repLamps(v) {
     v.lampsOut = false; v.tailDead = false; if (v.tailMs) { v.tail.material = v.tailMs[0]; v.tailMs = null; } v.lCr = null;
     if (v.kit) kitLampsBack(v);   // (their lenses' colours: the body's, repBody)
-    else { v.lightBroken.fill(0); for (const m of v.lens) m.material = matLens; for (const m of v.tailCov || []) { m.parent.remove(m); m.geometry.dispose(); } v.tailCov = null; v.detDirty = true; ownRnd(() => beams(v)); }
+    else { v.lightBroken.fill(0); for (const m of v.lens) { m.material = matLens; if (m.userData.hid) { m.visible = true; m.userData.hid = false; } } lampsWhole(v); for (const m of v.tailCov || []) { m.parent.remove(m); m.geometry.dispose(); } v.tailCov = null; v.detDirty = true; ownRnd(() => beams(v)); }
     for (const hb of v.hubs) if (hb) hb.material = vMat(v, matWheel);
   }
   function kitLampsBack(v) {   // a kit car's lamps lit again, all but those on a part still off (repPart brings them back with it)
     const K = v.kit, LU = v.body.geometry.userData.lamps || {}, TH = kitTailHost(K.E), t = v.tail.geometry, TR = t.userData.tail || {}, e = K.E.tail.attributes, on = (h) => !K.dead[h];
-    for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).every(q => on(q[2]))) v.lightBroken[k] = 0;
-    for (const [s, k] of [['L', 2], ['R', 3]]) { if (!on(TH[s])) continue; v.lightBroken[k] = 0;
+    for (const [s, k] of [['FL', 0], ['FR', 1]]) if ((LU[s] || []).every(q => on(q[2]))) { v.lightBroken[k] = 0; lampsWhole(v, k); }
+    for (const [s, k] of [['L', 2], ['R', 3]]) { if (!on(TH[s])) continue; v.lightBroken[k] = 0; lampsWhole(v, k);
       const r = TR[s]; if (K.tailOut[s] && r && r[1] > r[0]) for (const key of ['position', 'normal']) { t.attributes[key].array.set(e[key].array.subarray(r[0] * 3, r[1] * 3), r[0] * 3); t.attributes[key].needsUpdate = true; }
       K.tailOut[s] = 0; }
     ownRnd(() => beams(v));
@@ -9771,6 +9852,7 @@ const Render = (function () {
     }
     pos.needsUpdate = true; if (col) col.needsUpdate = true;
     refacet(geo, dentTris); kitMir(v, false); if (v.kit) { v.kit.ver++; v.kit.dk++; }   // (dk: the knocks' share of ver, farStep)
+    if (v.lampX) v.lampDirty = true;
     if (v.winBroken) for (let k = 0; k < 4; k++) if (v.winBroken[k] && v.glassTris[k].some(t => dentTris.has(t))) (v.crackDirty || (v.crackDirty = [0, 0, 0, 0]))[k] = 1;   // (a broken pane under it: its crack decal laid again, updateParts)
   }
 
@@ -10368,6 +10450,7 @@ const Render = (function () {
   function xTouched(v, xc, geo, tris) {
     geo.attributes.position.needsUpdate = true; xc.ver = (xc.ver || 0) + 1; refacet(geo, tris); if (v.kit) { v.kit.ver++; v.kit.dk++; } if (xc.dk) xtCrease(v, xc); else xPaint(v, xc, tris);   // (the Kolibri's default body: its creases, xtCrease)
     if (xc.cz && v.dec && tearThin(v.car)) numLay(v, xc);   // (the start number on a folded bonnet)
+    if (v.lampX) v.lampDirty = true;
     if (v.winBroken) for (let k = 0; k < 4; k++) if (v.winBroken[k] && !(v.xGl && v.xGl[k]) && v.glassTris[k].some(t => tris.has(t))) (v.crackDirty || (v.crackDirty = [0, 0, 0, 0]))[k] = 1;   // (a frosted pane's crack decal laid again on it)
   }
   // for the tests (crashInfo): the points of the roof's own top as built (within 4 cm of it, its middle 60 %, over its footprint; what lies
@@ -10680,6 +10763,7 @@ const Render = (function () {
   // more (a rival's: its one mesh built again, remerge). A pit repair walks them back with the bodywork (repNose)
   function oldNose(v, xc) {
     const Q = xc.cz; if (v.kit || v.fp || !v.parts || !(Q || xc.cl.length)) return;
+    if (v.lampX) v.lampDirty = true;
     const B = xc.B, N = v.oNose || (v.oNose = new Map()), A = v.oAjar, soft = !((v.car.dmg || 0) >= X_SOFT_DMG), e = [0, 0, 0], o = [0, 0, 0, 0, 0]; let ch = false;
     // how far the metal at (X, Y, Z: as built, the car's frame) went, into e; d: how far the shortened nose went back there (the end's own push counted in it: xCrush)
     const at = (X, Y, Z, d) => {
@@ -10963,9 +11047,10 @@ const Render = (function () {
   function xTail(v, xc) {
     const K = v.kit; if (!K || !v.tail || xc.tab) return;
     const t = v.tail.geometry, TR = t.userData.tail, E0 = K.E.tail.attributes.position; if (!TR || E0.count !== t.attributes.position.count) return;
-    const TH = kitTailHost(K.E), Rg = v.body.geometry.userData.ranges || {}, R = xc.rest, a = v.body.geometry.attributes.position.array, e = E0.array, ta = t.attributes.position.array, T = xc.tl || (xc.tl = {}); let ch = false;
+    const TH = kitTailHost(K.E), Rg = v.body.geometry.userData.ranges || {}, R = xc.rest, a = v.body.geometry.attributes.position.array, e = E0.array, ta0 = t.attributes.position.array, T = xc.tl || (xc.tl = {}); let ch = false;
     for (const [s, k] of [['L', 2], ['R', 3]]) {
-      const r = TR[s], h = TH[s]; if (!r || r[1] <= r[0] || K.tailOut[s] || K.dead[h] || K.ajar[h]) continue;
+      const r = TR[s], h = TH[s]; if (!r || r[1] <= r[0] || (K.tailOut[s] && !(v.lampX && v.lampX[k] && K.tailP && K.tailP[s])) || K.dead[h] || K.ajar[h]) continue;
+      const ta = K.tailOut[s] ? K.tailP[s] : ta0, r1 = K.tailOut[s] ? 0 : r[0]; if (K.tailOut[s]) v.lampDirty = true;   // (a smashed one: its opening goes in with the metal, lampHoles)
       let W = T[s];
       if (!W) {   // (once a body: each lamp point's four points of the metal and their shares)
         W = T[s] = { of: [], u: [] };
@@ -10987,7 +11072,7 @@ const Render = (function () {
       }
       for (const P of W.u) { const d = P.d; d[0] = d[1] = d[2] = 0; for (const [j, w] of P.q) { d[0] += (a[j] - R[j]) * w; d[1] += (a[j + 1] - R[j + 1]) * w; d[2] += (a[j + 2] - R[j + 2]) * w; } }
       const n = W.of.length; let mx = 0, my = 0, mz = 0;
-      for (let c = 0; c < n; c++) { const j = (r[0] + c) * 3, d = W.of[c].d; ta[j] = e[j] + d[0]; ta[j + 1] = e[j + 1] + d[1]; ta[j + 2] = e[j + 2] + d[2]; mx += d[0] / n; my += d[1] / n; mz += d[2] / n; }
+      for (let c = 0; c < n; c++) { const j = (r[0] + c) * 3, o = (r1 + c) * 3, d = W.of[c].d; ta[o] = e[j] + d[0]; ta[o + 1] = e[j + 1] + d[1]; ta[o + 2] = e[j + 2] + d[2]; mx += d[0] / n; my += d[1] / n; mz += d[2] / n; }
       const L0 = v.lights0 && v.lights0[k], L = v.lights && v.lights[k]; if (L0 && L) L.set(L0.x + mx, L0.y + my, L0.z + mz); ch = true;
     }
     if (ch) t.attributes.position.needsUpdate = true;
@@ -13683,7 +13768,7 @@ const Render = (function () {
       const g = o.geometry; if (g && !geos.has(g) && g.attributes && g.attributes.position) { const a = {}; for (const n of ['position', 'color', 'normal']) if (g.attributes[n]) a[n] = g.attributes[n].array.slice(); geos.set(g, { a, dr: g.drawRange.count }); } });
     return { geos, vis, mats, kids, kit: v.kit && v.kit.deadV ? v.kit.deadV.slice() : null,
       lights: (v.lights || []).map(L => L.clone()), dec: v.dec ? [v.dec.position.clone(), v.dec.quaternion.clone()] : null,
-      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
+      f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, lampX: v.lampX ? v.lampX.slice() : null, lampM: v.lampM || null, lampDirty: false, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
   }
   function garageUndo(v) {
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
@@ -13699,7 +13784,7 @@ const Render = (function () {
     // (what a loose or lost part took with it: its lamp's glow, the start number on it; nothing hangs, no tail lamp is out, no spare swung: else
     // the next state laid on this car, as when its detailed model loads (js/garaza-detajl/osnova.js), left them as they were)
     U.lights.forEach((L, i) => v.lights[i].copy(L)); if (U.dec) { v.dec.position.copy(U.dec[0]); v.dec.quaternion.copy(U.dec[1]); }
-    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.sagV = undefined; v.kit.hang = null; if (v.kit.wob) v.kit.wob = {}; }
+    if (v.kit) { v.kit.ajar = {}; v.kit.tailOut = { L: 0, R: 0 }; v.kit.tailP = null; v.kit.sagV = undefined; v.kit.hang = null; if (v.kit.wob) v.kit.wob = {}; }
   }
   function garageState(v, s, o) {   // (o: the garage's car { m, color, num, stripe }: a garage mesh has no race car, nor the race's loose parts yet)
     if (!v || !v.body) return false; garageUndo(v); if (!s) return true;

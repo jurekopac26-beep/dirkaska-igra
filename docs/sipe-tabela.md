@@ -25,6 +25,7 @@ Popravek po posnetku (Spa, 6534 in 6573 m). Že prvi večji trk (od 3 povprečni
 Videz (`js/render.js`), enako pri igralcu in tekmecih:
 - šipa izgine v celoti, brez narisanih razpok in brez motnega stekla; v odprtini se vidi notranjost, pri starih karoserijah brez kabine temna mat odprtina z robom;
 - razbita luč ne sveti več, tudi ob zavori in ponoči; druga stran svetlobnega traku sveti naprej;
+- razbita luč **poči kot šipa** (odgovor uporabnika 1. 1. 2027): stekla ni več, ostane temna razbita odprtina z odsevnikom in ostrimi ostanki stekla ob robu (spredaj svetlimi, zadaj rdečimi), v obliki luči tega vozila; gre z upognjeno pločevino in z delom, na katerem je (`lampHoles`, `lampHole`, `lampSrc`);
 - drobci stekla in luči padejo po tleh; popravilo in »Razveljavi« v garaži vrneta vse.
 
 Testa: `tests/luci-stekla.test.js` (pravilo, vsa vozila s steklom), `tests/browser/luci-stekla.test.mjs` (videz, igralec in tekmec, vseh 16 garažnih zadnjih luči).
