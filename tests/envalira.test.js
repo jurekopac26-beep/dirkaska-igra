@@ -75,8 +75,8 @@ const race = (rain, ice) => {
   new Function('World', read('js/world-envalira-okolica.js'))(World);
   let quads = 0, broken = 0, dark = 1e9, tones = new Set(), ice = 1e9, lo = 1e9, hi = -1e9;
   const g = { quadON(...a) { quads++;
-    if (!a.flat().every(Number.isFinite)) broken++;
-    for (const c of a.slice(9)) { dark = Math.min(dark, ...c); tones.add(c[0].toFixed(3)); }   // (the corners' colours)
+    if (!a.flat(2).every(Number.isFinite)) broken++;
+    for (const c of a.slice(9, 13)) { dark = Math.min(dark, ...c); tones.add(c[0].toFixed(3)); }   // (the corners' colours)
     if (quads % 5 === 1) { const [x, , z] = a[0], q = near(x, z); ice = Math.min(ice, q.off - T.wAt(q.i)); }   // (the toe on the ice side)
     if (quads % 5 === 4) { const [x, y, z] = a[0], h = y - T.hy[near(x, z).i]; lo = Math.min(lo, h); hi = Math.max(hi, h); } } };   // (the crest)
   const st = World.ext.envaliraOkolica({ scen: { get: () => g }, excluded: () => false, gy: (x, z) => T.hy[near(x, z).i], ringD: (x, z) => near(x, z).off, T });
@@ -195,7 +195,7 @@ const race = (rain, ice) => {
   check('look: a layer of snow over the walls\' edge on every building; the ring\'s other ways a shade darker and bluer in the ground\'s own colours, not a slab on it',
     st.eaves === st.buildings && on[0] < offS[0] - 0.03 && on[0] > offS[0] - 0.1 && offS[2] - on[2] < offS[0] - on[0] && !/function snowWay/.test(src), `${st.eaves} roofs; ${on.map((v) => v.toFixed(2)).join(' ')} on ${offS.map((v) => v.toFixed(2)).join(' ')}`);
   const lum = (c) => (c[0] + c[1] + c[2]) / 3, sat = (c) => { const a = Math.max(...c), b = Math.min(...c); return (a - b) / (a + b > 1 ? 2 - a - b : a + b); }, road2 = cells.flatMap((q) => q[4]);
-  check('look: the pass road is dark where the wheels run and pale with blown snow at its edges, in colours the render\'s winter leaves alone (saturation over 0.12)', Math.min(...road2.map(lum)) < 0.48 && Math.max(...road2.map(lum)) > 0.7 && road2.every((c) => sat(c) > 0.121), `${Math.min(...road2.map(lum)).toFixed(2)} to ${Math.max(...road2.map(lum)).toFixed(2)}, saturation from ${Math.min(...road2.map(sat)).toFixed(3)}`);
+  check('look: the pass road is grey where the wheels run and pale with the ploughed snow\'s rest at its edges, in plain greys a little warm (noSeason keeps the render\'s winter off them)', Math.min(...road2.map(lum)) < 0.48 && Math.max(...road2.map(lum)) > 0.7 && road2.every((c) => c[0] >= c[2] && Math.max(...c) - Math.min(...c) < 0.05) && /attributes\.color\.noSeason = true/.test(src), `${Math.min(...road2.map(lum)).toFixed(2)} to ${Math.max(...road2.map(lum)).toFixed(2)}, saturation up to ${Math.max(...road2.map(sat)).toFixed(3)}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
