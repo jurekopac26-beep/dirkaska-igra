@@ -580,6 +580,30 @@
       '  diffuseColor.rgb = c; }', 'attribute vec4 k5E;\nvarying vec4 k5T;\nvarying vec2 k5Q;', 'varying vec4 k5T;\nvarying vec2 k5Q;');
     return nv;
   }
+  // the side roads of the map (World.cesta.stranske's strips, rows of five points across): a driveway of crushed coral as the cars leave it, two pale wheel tracks, grass
+  // and dirt between them, the grass growing in over both edges; a street of asphalt only gets a ragged edge. k5E: the ground's colour, the metres off the middle; k5F:
+  // how steep the ground is (as the terrain's own), the half width, the metres from the mouth and those left to the end. On NIZKA only the colours run over into the ground
+  function dovozi(k, fine) {
+    const M = API.pkGMean, G = new Set(); let nv = 0;
+    k.root.traverse((o) => { if (!o.isMesh || !o.userData.stranska) return;
+      const { position: P, uv: U, color: C, normal: N } = o.geometry.attributes, e = new Float32Array(P.count * 4), f = new Float32Array(P.count * 4); let end = 0;
+      for (let i = P.count - 5; i >= 0; i -= 5) { const mid = U.getX(i + 2) * 8, hw = mid - U.getX(i) * 8, s = U.getY(i + 2) * 8; if (i === P.count - 5 || U.getY(i + 7) * 8 < s) end = s;
+        for (let j = 0; j < 5; j++) { const q = i + j, t = API.plGCol(P.getX(q), P.getZ(q)), m = (j & 1 ? 0 : j === 2 ? 0.3 : 0.75) * sstep(0.5, 4, s);
+          e.set([t[0] * M, t[1] * M, t[2] * M, U.getX(q) * 8 - mid], q * 4); f.set([sstep(0.78, 0.5, N.getY(q)), hw, U.getY(q) * 8, end - U.getY(q) * 8], q * 4);
+          if (!fine && hw < 3.6) C.setXYZ(q, lerp(C.getX(q) * 0.92, t[0] * 1.2, m), lerp(C.getY(q) * 0.92, t[1] * 1.2, m), lerp(C.getZ(q) * 0.9, t[2] * 1.2, m)); } }
+      nv += P.count; C.needsUpdate = true; if (!fine) return;
+      o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); o.geometry.setAttribute('k5F', new THREE.BufferAttribute(f, 4)); G.add(o.material); });
+    for (const m of G) wrap(m, 'm', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy; k5T = k5E; k5U = k5F;', ['{ vec2 p = k5Q.xy; vec3 c = diffuseColor.rgb, t = k5T.rgb; ' + TRAVA,
+      '  float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ), e = k5N( p * 0.4 + 41.0 ), o = abs( k5T.w + 0.6 * ( k5N( vec2( k5U.z * 0.1, 3.0 ) ) - 0.5 ) ), r = k5U.y - abs( k5T.w ), m = smoothstep( 0.6, 4.0, k5U.z ), h = 0.05 + fwidth( r ), v, g;',
+      '  if ( k5U.y < 3.6 ) { float w = 1.0 - smoothstep( 0.2, 0.52, abs( o - 0.82 ) + 0.2 * ( b - 0.5 ) ), n = 1.0 - smoothstep( 14.0, 45.0, d );',
+      '    vec3 s = mix( c * ( 0.7 + 0.2 * b ), vec3( 0.47, 0.42, 0.33 ) * ( 0.75 + 0.5 * a ), 0.3 + 0.35 * e + 0.3 * ( 1.0 - smoothstep( 0.3, 1.0, r ) ) );',
+      '    s = mix( s, c * 0.9 * ( 1.0 - 0.28 * smoothstep( 0.6, 0.8, k5N( p * 0.75 + 5.0 ) ) ), w ) * ( 1.0 + n * ( 0.3 * k5H( floor( p * 15.0 ) ) - 0.15 ) ); c = mix( c, s, m );',
+      '    v = mix( 0.2, 0.3 + 0.9 * b + 0.25 * a, m ); g = m * ( 1.0 - smoothstep( 0.1, 0.34, o + 0.3 * ( a - 0.5 ) ) ) * smoothstep( 0.38, 0.56, 0.6 * b + 0.4 * e );',
+      '  } else { v = 0.14 + 0.3 * b; g = 0.0; }',
+      '  g = max( g, max( 1.0 - smoothstep( v - h, v + h, r ), 1.0 - smoothstep( 0.5, 5.0, k5U.w + 3.0 * ( b - 0.5 ) ) ) );',
+      '  if ( g > 0.002 ) { t = mix( k5Z( t, p, d ), t, k5U.x ); if ( k5U.x > 0.01 ) t = k5L( t, p, k5Q.z, k5U.x, d ); c = mix( c, t, g ); } diffuseColor.rgb = c; }'].join('\n'), 'attribute vec4 k5E;\nattribute vec4 k5F;\nvarying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;', 'varying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;');
+    return nv;
+  }
   function materials(k) {
     const { scen, P } = k, Y = P.sea, D = new Map(), cell = (x, z) => Math.floor(x / 40) * 4096 + Math.floor(z / 40), n = { streh: 0, sten: 0 };
     const all = FP.slice();
@@ -650,7 +674,7 @@
       '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
       '  else c = k5W( c.g > c.r * 1.03 ? k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ) : c * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
-    n.bankina = bankine(k, true);
+    n.bankina = bankine(k, true); n.dovozi = dovozi(k, true);
     // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes; on the steep ones
     // the mean colour alone under k5L (the shared material stretches its grit down a steep face, like the joints of granite: streaks on a bank of soil)
     wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = mix( c, vColor * ' + API.pkGMean.toFixed(3) + ', s ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
@@ -813,7 +837,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else { bankine(k, false); dovozi(k, false); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };
