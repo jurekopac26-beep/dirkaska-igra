@@ -822,7 +822,7 @@ Primerjava na 16 mestih po celi progi: tla, cesta in skale nad 4000 m ustrezajo,
 |---|---|---|
 | borovci ob drevesni meji (*Pinus flexilis*) | krogle na palicah | neenakomerna krošnja od tal, več vrhov, veje z iglicami |
 | debla borovcev ob cesti | raven tanek stožec | razširjena pri tleh, neenaka, sivo rjava |
-| smreke in borovci v senci | skoraj črni | temno zeleni: svetloba neba gre skozi krošnjo, konci vej so svetlejši |
+| smreke in borovci v senci | skoraj črni | temno zeleni: svetloba neba gre skozi krošnjo, konci vej so svetlejši; v dežju in ponoči, ko ni sonca, je dodatek skoraj nič, da se krošnje ne zlijejo s travo |
 | vednozeleni gornik (*Arctostaphylos uva-ursi*) | veliki črni listi, raztreseni po tleh | nizka preproga drobnih usnjatih listov |
 | navadni brin (*Juniperus communis*) | sivi »lokvanji« | nizek razprostrt grm drobne teksture |
 
@@ -830,6 +830,6 @@ Poskus z novimi šopi trave in grmi je bil od daleč slabši (temne krpe v oblik
 
 **Kaj je kje.** `js/world-pikes.js`: celica 2 slike rastlin v `plTex()` (kos borove krošnje), `plBor` (borovec), `plDeb` ob borovcu (deblo), `plCon` (`sv`: svetlost smrek), `plMat()` (odtenek iglic in svetloba neba v krošnji, samo `pikes`), `plMatFlat` in `plBrin` (celica 5,75: trava od zgoraj). Borovci, debla, gornik in brin veljajo tudi za `pikesg`, svetlost in odtenek iglic samo za `pikes`.
 
-**Meje risanja.** Brez novih klicev risanja; senčilnik rastlin na progi `pikes` je `pkListje8`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 135 klicev (največ 176), 457 tisoč oglišč (največ 530), `pikesg` 126 (154) in 488 tisoč (608); senčilnik rastlin na progi `pikes` je `pkListje9`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.

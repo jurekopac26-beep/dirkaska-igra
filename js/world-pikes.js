@@ -736,8 +736,12 @@
           if ( pkC > 3.5 && pkC < 6.5 ) vColor *= 1.0 + ( pkC < 4.5 ? 0.3 * pkH : pkC < 5.5 ? 0.62 + 0.28 * pkH : 0.12 * pkH ) * ( 1.0 - smoothstep( 0.35, 0.9, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) ) ); }`);
       // (P18, 4. krog) the sky's light goes on from needle to needle inside a crown: conifers in the shade are a deep green, not black
       if (red) s.vertexShader = s.vertexShader.replace('#include <lights_lambert_vertex>', `#include <lights_lambert_vertex>
-        { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 ), pkN = pkC < 1.5 ? 1.5 : pkC < 2.5 ? 1.4 : 1.0; if ( pkC < 2.5 ) { vIndirectFront *= pkN * vec3( 1.02, 1.04, 0.86 ); vIndirectBack *= pkN * vec3( 1.02, 1.04, 0.86 ); } }`); };
-    m.customProgramCacheKey = () => (red ? 'pkListje8' : 'pkListje4') + (niz ? 'n' : ''); return m;
+        { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 ), pkN = 0.0;
+        #if NUM_DIR_LIGHTS > 0
+          pkN = smoothstep( 0.5, 1.6, directionalLights[ 0 ].color.r );
+        #endif
+          if ( pkC < 2.5 ) { vec3 pkV = ( 1.06 + ( pkC < 1.5 ? 0.24 : 0.28 ) * pkN ) * vec3( 1.02, 1.04, 0.86 ); vIndirectFront *= pkV; vIndirectBack *= pkV; } }`); };
+    m.customProgramCacheKey = () => (red ? 'pkListje9' : 'pkListje4') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   const plNizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
