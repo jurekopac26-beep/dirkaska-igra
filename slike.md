@@ -16,3 +16,11 @@
 # P2g: cene delov
 
 - `P2g-cene-prej-potem.png`: tabela cen vseh delov prej in potem, cena nadgradenj do vrha in nagrade v karieri (osnutek za potrditev pred `main`)
+
+# P2h: 16 izbir v mreži 4 × 4
+
+- `P2h-mreza-pokonci-prej-potem.jpg`: meni »Vrata« na pokončnem telefonu, levo prej, desno potem (vseh 16 izbir brez drsenja)
+- `P2h-mreza-lezece-prej-potem.jpg`: enako na ležečem telefonu, zgoraj prej, spodaj potem
+- `P2h-mreza-racunalnik-prej-potem.jpg`: enako na računalniku, zgoraj prej, spodaj potem
+- `P2h-koncano-pokonci-prej-potem.jpg`: obvestilo »KONČANO« po nakupu, levo prej (odrezano), desno potem (celo)
+- `P2h-koncano-lezece-prej-potem.jpg`, `P2h-koncano-racunalnik-prej-potem.jpg`: enako, zgoraj prej, spodaj potem
