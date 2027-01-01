@@ -36,3 +36,14 @@ Prej je stanje po 2. krogu (`039f70dd0f2f`), potem stanje po 3. krogu (`746e400b
 - 3200 m: grmi ob robu gozda v zamolkli zeleni, prej živo zeleni listi. [prej](k3-m3200-prej.jpg) · [potem](k3-m3200-potem.jpg)
 - NIZKA, 2200 m: streha iz valovite pločevine, grmi brez živo zelenih trikotnikov. [prej](k3-nizka-m2200-prej.jpg) · [potem](k3-nizka-m2200-potem.jpg)
 - NIZKA, 2760 m: strehe hiš iz valovite pločevine, strnjeni grmi na desni. [prej](k3-nizka-m2760-prej.jpg) · [potem](k3-nizka-m2760-potem.jpg)
+
+## 4. krog (krog videza 13)
+
+Prej je stanje po 3. krogu (`746e400ba712`), potem stanje po 4. krogu (`f1b37a545b82`). Isti viri in ista mesta kamere.
+
+- 2060 m: mangrove stojijo na gladini ob robu ribnika desno, prej jih s ceste ni bilo videti; grmi in podrast so polni, krošnje imajo med listi temo. [prej](k4-m2060-prej.jpg) · [potem](k4-m2060-potem.jpg)
+- 3400 m: grmi so zaprte listnate kupole, prej prosojni pikčasti oblaki. [prej](k4-m3400-prej.jpg) · [potem](k4-m3400-potem.jpg)
+- Dež, 1350 m: krošnje s svetlejšimi vrhovi in temo med listi. [prej](k4-dez-m1350-prej.jpg) · [potem](k4-dez-m1350-potem.jpg)
+- Dež, 3200 m: grmi ob robu gozda so listnati tudi v dežju. [prej](k4-dez-m3200-prej.jpg) · [potem](k4-dez-m3200-potem.jpg)
+- NIZKA, 300 m: trata in pesek ob mostu z zrnom in naravnim robom, brez črtastih senc zateg na cesti. [prej](k4-nizka-m300-prej.jpg) · [potem](k4-nizka-m300-potem.jpg)
+- NIZKA, 1900 m: listi na krošnjah niso več potegnjeni, obrisi so listnati. [prej](k4-nizka-m1900-prej.jpg) · [potem](k4-nizka-m1900-potem.jpg)
