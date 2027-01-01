@@ -490,7 +490,7 @@
     const excl = [], eh = new Map(), EHC = 32;
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
-    stubExcl(exclPush);   // (nothing grows or stands on the side roads)
+    stubExcl((x, z, r) => { const e = exclPush(x, z, r); e.st = 1; return e; });   // (nothing grows or stands on the side roads but their own edge, st)
     for (const S of T.stubs || []) { const H = S.hill, ds = S.Lend / Math.max(1, S.n - 1); if (H) for (let si = 0; si < 2; si++) for (let j = 0; j < S.n; j++) if (H.on[si][j]) {   // (nor on a hill beside one, Track.hill: up to 0.6 m past its soft limit, where the cars drive)
       const sd = si ? 1 : -1, l = H.lim[si][j], u = sd * (T.stubHw(S, j * ds, sd) + S.lim + l / 2); exclPush(S.x[j] - S.tz[j] * u, S.z[j] + S.tx[j] * u, l / 2 + 1.1); } }
     for (const b of blds) exclPush(b.x, b.z, Math.hypot(b.L, b.W) / 2 + 2.5);
@@ -598,7 +598,7 @@
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
-    const SB = stubGeo({ gCol: (x, z) => { const g = chGCol(x, z); return [lerp(g[0], 0.72, 0.55), lerp(g[1], 0.74, 0.55), lerp(g[2], 0.72, 0.55)]; }, paveC: [0.8, 0.8, 0.81], gravC: [0.74, 0.88, 1], shC: [1.2, 1.62, 1.95], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder)
+    const SB = stubGeo({ gCol: (x, z) => { const g = chGCol(x, z); return [lerp(g[0], 0.72, 0.55), lerp(g[1], 0.74, 0.55), lerp(g[2], 0.72, 0.55)]; }, paveC: [0.8, 0.8, 0.81], gravC: [0.75, 0.8, 0.83], shC: [1.2, 1.62, 1.95], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder)
     // the verge's profile across the road's side, outwards: [offset from the centre line, height above the road]: the shoulder's edge, three points
     // across the (up to 11 m wide) verge (its colours: the fynbos' mosaic, not one smooth band), the barrier line, the ditch or wall, out onto the ground
     const vMid = (P5) => { const [a, b] = P5; return [a, [lerp(a[0], b[0], 0.25), lerp(a[1], b[1], 0.25)], [lerp(a[0], b[0], 0.5), lerp(a[1], b[1], 0.5)], [lerp(a[0], b[0], 0.75), lerp(a[1], b[1], 0.75)], ...P5.slice(1)]; };
@@ -622,22 +622,19 @@
         for (const u of [-S.hw - 0.6, S.hw + 0.6]) { const q = T.queryLook(p.x - p.tz * u, p.z + p.tx * u, S.i0, Q); if (!q.deep && Math.abs(q.d) < w + 0.5) return t - 1; } } return S.Lend; };
     const stubFins = (T.stubs || []).map(S => { const e = stubFin(S); if (e < S.Lend && e > S.L + 12) return [S.L + 10, 1, 1];
       return e > S.L + 12 || S.Lend < S.L + 10 ? [Math.max(e, Math.min(S.Lend, S.L + 10)), 1] : [S.Lend, 0]; });   // ([end, the ground laid over it])
-    // (its edge on the asphalt lobed, further in along the two sides, where the earth creeps in first: it was a cut as straight as a ruler)
-    const stubEnd = (S, E, g, uv, near) => { const lob = (j, u) => 0.9 - 2.6 * Math.min(1, Math.abs(u) / S.hw) ** 2 + (rpHash(S.i0 + j * 5, 17) - 0.5) * 2.4; const F = {}, Q = {}, t0 = Math.max(S.L + 1.2, E - (near ? 3 : 8)), rows = []; let nu = 0;
-      const nrm = (v) => { const a = chGround(v[0] - 1.5, v[2]) - chGround(v[0] + 1.5, v[2]), b = chGround(v[0], v[2] - 1.5) - chGround(v[0], v[2] + 1.5), l = Math.hypot(a, 3, b); return [a / l, 3 / l, b / l]; };   // (lit as the terrain round it: no bright or dark rim)
-      for (const [t, h] of [[t0, -0.04], [t0 + 0.7, 0.1], [(t0 + 0.7 + E) / 2, 0.12], [E + 0.4, 0.1], [E + 2.6, null]]) { const us = [-S.hw - 2, -S.hw - 0.8, ...[-0.92, -0.7, -0.5, -0.28, -0.08, 0.16, 0.36, 0.6, 0.78, 0.94].map(f => f * S.hw), S.hw + 0.8, S.hw + 2];
-        nu = us.length - 1; rows.push(us.map((u, j) => { const k = h === null || t > E ? 0 : t < t0 + 1 ? 1 : 0.5, a = k * lob(j, u) * (near ? 0.6 : 1), p = T.stubPt(S.k, Math.max(S.L + 0.7, t + a), F), x = p.x - p.tz * u, z = p.z + p.tx * u, e = chGround(x, z);
-          if (h === null || j === 0 || j === nu) return [x, e - 0.06, z];
-          const q = T.queryLook(x, z, T.stubHint(S.k, t), Q), y = (q.k === S.k ? T.yAt(q) : p.y) + 0.055 + h; return [x, h < 0 ? y : Math.max(y, e + 0.04), z]; })); }
-      for (let r = 0; r + 1 < rows.length; r++) for (let j = 0; j < nu; j++) { const c = [rows[r][j], rows[r][j + 1], rows[r + 1][j + 1], rows[r + 1][j]]; g.quadON(...c, ...c.map(nrm), [c[0][0], c[0][1] - 5, c[0][2]], ...c.map(v => chGCol(v[0], v[2])), c.map(uv)); } };
-    for (let si = 0; si < 2; si++) { const sd = si ? 1 : -1, V = vp[si];
-      const top = V.map((Q, i) => Q.map(([o, y]) => { let m = y; if (!onBr[i]) for (let a = Math.max(0, i - 1); a <= Math.min(N - 1, i + 1); a++) for (const d of [-0.3, 0, 0.3]) { const q = sd * (o + d); m = Math.max(m, chGround(T.px[a] + T.nx[a] * q, T.pz[a] + T.nz[a] * q) + 0.05 - T.hy[i]); } return m; }));
-      const up = (i, k, e) => { V[i][k][1] = Math.min(top[i][k], V[i][k][1] + e); };
-      for (let it = 0; it < 6; it++) for (let i = 0; i < N - 1; i++) { const j = i + 1, A = V[i], B = V[j]; if (onBr[i] || onBr[j]) continue; const K = vWall(A) || vWall(B) ? 4 : 7;
-        for (let k = 0; k < K; k++) for (const [u, v] of [[0.5, 0], [1, 0], [0.5, 0.5], [1, 0.5]]) {
-          const o = lerp(lerp(A[k][0], A[k + 1][0], u), lerp(B[k][0], B[k + 1][0], u), v), y = lerp(T.hy[i] + lerp(A[k][1], A[k + 1][1], u), T.hy[j] + lerp(B[k][1], B[k + 1][1], u), v);
-          const e = chGround(lerp(T.px[i] + T.nx[i] * sd * o, T.px[j] + T.nx[j] * sd * o, v), lerp(T.pz[i] + T.nz[i] * sd * o, T.pz[j] + T.nz[j] * sd * o, v)) + 0.02 - y; if (e <= 0) continue;
-          up(i, k + 1, e); if (v) up(j, k + 1, e); if (u < 1 && k) { up(i, k, e); if (v) up(j, k, e); } } } }
+    // (the earth over it: f < 0 none yet, 0 its edge, where a film of sand lies on the asphalt, in tongues that reach in furthest along the two sides, then gravel, then the slope's own ground.
+    // On a 0.4 m net: on the ten points across it had before, 0.7 m behind one another, its edge was a dozen straight cuts, like torn cardboard)
+    const stubEnd = (S, E, g, uv, near) => { const hi = LOD.tier > 1, F = {}, Q = {}, t0 = Math.max(S.L + 1, E - (near ? 7.5 : 10)), H = S.hw + 1.7, rows = [];
+      const nrm = (v) => { const a = chGround(v[0] - 1.5, v[2]) - chGround(v[0] + 1.5, v[2]), b = chGround(v[0], v[2] - 1.5) - chGround(v[0], v[2] + 1.5), l = Math.hypot(a, 3, b); return [a / l, 3 / l, b / l]; };
+      const nt = Math.ceil((E + 0.4 - t0) / (hi ? 0.5 : 1)), nu = Math.ceil(2 * H / (hi ? 0.4 : 0.8)), P = API.VR;
+      for (let r = 0; r <= nt + 1; r++) { const t = r > nt ? E + 2.6 : lerp(t0, E + 0.4, r / nt), p = T.stubPt(S.k, Math.max(S.L + 0.7, t), F), px = p.x, pz = p.z, tx = p.tx, tz = p.tz, py = p.y, row = [];
+        for (let j = 0; j <= nu; j++) { const u = lerp(-H, H, j / nu), x = px - tz * u, z = pz + tx * u, e = chGround(x, z), s = (t - t0) / (E - 0.8 - t0), a = Math.min(1, Math.abs(u) / S.hw), ov = Math.max(0, Math.abs(u) - S.hw);
+          let f = 1.3 * s - 0.72 + 0.34 * a * a * a - 0.45 * ov + (P.n6(x * 3.6 + 40, z * 3.6) - 0.5) * 0.8 + (P.n6(x * 11, z * 11 + 70) - 0.5) * 0.45; f = Math.max(f, (s - 0.8) * 3 - ov); if (r === 0) f = Math.min(f, -0.02);
+          let y = e - 0.07;
+          if (r <= nt && j > 0 && j < nu) { const q = T.queryLook(x, z, T.stubHint(S.k, t), Q), Y = (q.k === S.k ? T.yAt(q) : py) + 0.055; y = f < 0 ? (Math.abs(u) < S.hw ? Y + Math.max(f * 0.3, -0.06) : e - 0.07) : Math.max(Y + Math.min(f * 0.3, 0.12), e + 0.04); }
+          const G = chGCol(x, z), m = 0.94 + 0.12 * rpHash(S.i0 + j * 7, 31 + r), k1 = sstep(0, 0.16, f), k2 = sstep(0.16, 0.62, f + 0.6 * ov + (P.n6(x * 7, z * 7) - 0.5) * 0.3);
+          row.push([x, y, z, [0, 1, 2].map(c => lerp(lerp([0.5, 0.485, 0.45][c], [0.6, 0.562, 0.485][c], k1) * m, G[c], k2))]); } rows.push(row); }
+      for (let r = 0; r <= nt; r++) for (let j = 0; j < nu; j++) { const c = [rows[r][j], rows[r][j + 1], rows[r + 1][j + 1], rows[r + 1][j]]; g.quadON(...c, ...c.map(nrm), [c[0][0], c[0][1] - 5, c[0][2]], ...c.map(v => v[3]), c.map(uv)); } };
     // the hills behind the barrier line (Track.hill; the user, 11. 11. 2026: no fence and no ditch where the ground rises behind it, the cars up onto
     // the hill's foot): hillOut, how far past the line a car gets there (its soft limit, Track.hill.lim: the most within 4 m); hillIn, a point (vrNear) nearer the road than that and
     // 0.6 m (no wall, post, sign, plant, stone or spectator there: the cars would drive through it)
@@ -1418,6 +1415,18 @@
       }
     }
     {   // on the ledges of the rock walls tufts of restio, heaths and low shrubs; at their foot what fell from them
+      // the side roads (round 2 of the realism): beyond the rail the ground takes the road back, its plants stand in the gravel, thicker with every metre; and along both their edges tufts lean over the
+      // asphalt, so that it does not end on a ruled line. Only what is low: a car may get there as far as the rail
+      const RE = rng(3101), eF = {}, shut = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); return !!L && L.some(e => !e.st && (x - e.x) * (x - e.x) + (z - e.z) * (z - e.z) < e.r * e.r); };
+      (T.stubs || []).forEach((O, n) => { const E = stubFins[n][0], over = stubFins[n][1] && O.end !== 2;
+        const put = (t, u, big) => { const p = T.stubPt(O.k, t, eF), x = p.x - p.tz * u, z = p.z + p.tx * u, r1 = RE(), r2 = RE(), r3 = RE(), nn = vrNear(x, z); if (nn.dd < 1.2 || hillIn(nn) || SK.y(nn) !== null || shut(x, z) || sea(x, z)) return;
+          const y = chGround(x, z) + 0.08, q = big * (0.75 + 0.5 * r3);
+          if (r1 < 0.58) pk[0].add(x, y, z, r2 * 97, 1.15 * q, 0.95 * q, r2 < 0.4 ? [1.06, 0.87, 0.66] : [0.84 + r2 * 0.14, 0.86 + r3 * 0.1, 0.74]);
+          else if (r1 < 0.84) pk[1].add(x, y - 0.06 * q, z, r2 * 97, 1.5 * q, 1.05 * q, r3 < 0.35 ? [1.1, 1.1, 1.08] : [0.74 + r2 * 0.16, 0.8 + r2 * 0.16, 0.7 + r2 * 0.12]);
+          else if (r1 < 0.93) pk[6].add(x, y, z, r2 * 97, 1.05 * q, 0.85 * q, [0.8 + r2 * 0.14, 0.82 + r2 * 0.12, 0.74]);
+          else pk[4].add(x, y - 0.03, z, r2 * 61, 0.5 * q, 0.42 * q, [0.98, 0.94, 0.86]); };
+        for (let t = Math.max(6, O.hw * 2); t < E - 1; t += 0.8 / dens) for (const sd of [-1, 1]) { const r0 = RE(), rr = RE(); if (r0 < 0.3) continue; put(t + RE(), sd * (T.stubHw(O, t) + 0.12 + rr * rr * 1.3), 0.55 + 0.35 * rr); }
+        if (over) for (let t = Math.max(O.L + 2, E - 6); t < E + 8; t += 0.32 / dens) { const k = clamp((t - E + 6) / 8, 0, 1), r0 = RE(), ru = RE(); if (r0 > 0.15 + 0.85 * k) continue; put(t, (ru * 2 - 1) * (O.hw + 2), 0.55 + 0.75 * k); } });
       const RL = rng(3083);
       for (const L of SK.C) for (const c of L) { if (!c.q) continue;
         if (c.g) { const E = [...c.g.values()].filter(r => r.T > 0.05).sort((p, q) => p.y - q.y); for (let e = 0; e + 1 < E.length; e++) { const p = E[e], q = E[e + 1], r1 = RL(), r2 = RL(), r3 = RL(); if (q.y - p.y > 1.5 * (q.q - p.q) || r1 > 0.4 * dens || P.n6(p.p[0] * 1.7, p.p[2] * 1.7 + p.y * 1.3) < 0.47) continue;   // (the granite: where its skin lies back, in the damp clefts, a few together: spread evenly they were buttons on the wall)
