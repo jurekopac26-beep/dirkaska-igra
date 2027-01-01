@@ -102,7 +102,7 @@
   "maxCalls": 174,
   "kverts": 502,
   "maxKverts": 612,
-  "jsMs": 2.34
+  "jsMs": 2.59
  },
  "silkeborg": {
   "calls": 226,
@@ -184,9 +184,9 @@
  "gudauri": {
   "calls": 130,
   "maxCalls": 163,
-  "kverts": 400,
+  "kverts": 399,
   "maxKverts": 533,
-  "jsMs": 2.12
+  "jsMs": 1.88
  },
  "ngorongoro": {
   "calls": 136,
@@ -288,10 +288,10 @@
  },
  "killar": {
   "calls": 136,
-  "maxCalls": 158,
-  "kverts": 349,
-  "maxKverts": 429,
-  "jsMs": 2.59
+  "maxCalls": 160,
+  "kverts": 352,
+  "maxKverts": 444,
+  "jsMs": 1.93
  },
  "luanda": {
   "calls": 123,
@@ -533,7 +533,7 @@
   "maxKverts": 440,
   "seen": 1.31,
   "seenTop": 2.64,
-  "jsMs": 3.74,
+  "jsMs": 5.19,
   "quiet": 49
  },
  "spa101": {
