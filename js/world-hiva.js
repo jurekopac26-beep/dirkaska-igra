@@ -281,7 +281,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
      whose values are all equally frequent: 0.62 some 70 %), t (that noise: R wide, G small patches, B the small ones' relief in a low sun), p the
      grey verge of js/world-prehod.js ---- */
   const hvZimaNov = () => ({ on: false, k: { value: 0.62 }, t: { value: null }, p: null });
-  const HV_SNEG = 'vec3( 0.9, 0.935, 0.99 )';
+  const HV_SNEG = 'vec3( 0.9, 0.935, 0.99 )', HV_SNEGN = 'vec3( 0.735, 0.695, 0.7 )';
   function hvSnegTex() {
     const S = 256, n = S * S, a = hvLat(1901, 6, 6), b = hvLat(1902, 17, 17), c = hvLat(1903, 45, 45), e = hvLat(1904, 110, 110), A = new Float32Array(n), B = new Float32Array(n), d = new Uint8Array(n * 4);
     for (let k = 0; k < n; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S, w = c(u, v); A[k] = a(u, v) * 0.6 + b(u, v) * 0.3 + w * 0.1; B[k] = b(v, u) * 0.35 + w * 0.4 + e(u, v) * 0.25; }
@@ -311,12 +311,39 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		vec3 za = texture2D( hvZT, hvG.xy * ${nizka ? '0.055' : '0.045'} ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, hvG.xy * 0.31 + 0.37 ).rgb'};
 		float zk = hvZ - 0.62 * za.r - 0.38 * zb.g + 0.13 * sin( hvG.x * 0.037 + 1.9 * sin( hvG.y * 0.029 ) ) - 0.9 * ( 1.0 - smoothstep( 0.35, 0.8, hvG.z ) );   // (here more of it, there less)
 		float zs = 0.3 * smoothstep( -0.3, 0.0, zk ) + 0.7 * smoothstep( -0.07, 0.07, zk );   // (thin towards its edge)
-		diffuseColor.rgb = mix( mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.68 ) * 0.66, mix( ${HV_SNEG} * 0.8, ${HV_SNEG}, 0.45 * za.b + 0.55 * zb.b )${nizka ? ' * 0.86' : ''}, zs );   // (between the patches: bare, damp; after the verge's own dust, which js/world-prehod.js puts before alphamap_fragment)
+		diffuseColor.rgb = mix( mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.68 ) * 0.66, mix( ${nizka ? HV_SNEGN : HV_SNEG} * 0.8, ${nizka ? HV_SNEGN : HV_SNEG}, 0.45 * za.b + 0.55 * zb.b ), zs );   // (between the patches: bare, damp; after the verge's own dust, which js/world-prehod.js puts before alphamap_fragment)
 	}
 	#endif`);
     };
     return m;
   }
+  // the side roads in winter: trodden snow, worn through along the wheel tracks (from 5.2 m of width on a pair to each side). hvO: metres
+  // from the strip's middle, its half width (World.cesta.stranske: five vertices a row, 8 m of u)
+  function hvStranMat(m, ZI) {
+    const nizka = LOD.tier === 0;
+    m.customProgramCacheKey = () => nizka ? 'hvStranLo' : 'hvStran';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.hvZT = ZI.t; sh.uniforms.hvZ = ZI.k;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nattribute vec2 hvO; varying vec4 hvG;\n#endif')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef HV_SNEG\nhvG = vec4( ( modelMatrix * vec4( transformed, 1.0 ) ).xz, hvO );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nuniform sampler2D hvZT; uniform float hvZ; varying vec4 hvG;\n#endif')
+        .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+	#ifdef HV_SNEG
+	{
+		vec3 za = texture2D( hvZT, hvG.xy * 0.045 ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, hvG.xy * 0.31 + 0.37 ).rgb'};
+		float zo = hvG.w > 2.6 ? abs( abs( hvG.z ) - 0.5 * hvG.w ) : abs( hvG.z ), zn = 0.62 * za.r + 0.38 * zb.g;
+		float zs = smoothstep( -0.14, 0.14, hvZ + 0.06 - zn - 0.52 * ( 1.0 - smoothstep( 0.14, 0.5, abs( zo - 0.78 ) ) ) );
+		diffuseColor.rgb = mix( mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.55 ) * 0.56, ${nizka ? HV_SNEGN : HV_SNEG} * ( 0.72 + 0.2 * zb.b ), zs );
+	}
+	#endif`);
+    };
+    return m;
+  }
+  const hvStranO = (g) => {
+    const U = g.attributes.uv, n = U.count, A = new Float32Array(n * 2);
+    for (let k = 0; k + 4 < n; k += 5) { const a = U.getX(k), b = U.getX(k + 4); for (let j = 0; j < 5; j++) { A[(k + j) * 2] = (U.getX(k + j) - (a + b) / 2) * 8; A[(k + j) * 2 + 1] = Math.abs(b - a) * 4; } }
+    g.setAttribute('hvO', new THREE.BufferAttribute(A, 2));
+  };
   const HV_TILE = 6.4;
   function hvLat(seed, nx, ny) {   // value noise on a lattice that wraps (u, v 0..1 across the tile): long or tall spots by nx : ny
     const r = rng(seed), A = Float32Array.from({ length: nx * ny }, () => r());
@@ -394,7 +421,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		vec3 za = texture2D( hvZT, zq * 0.42 ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, zq * 1.9 + 0.37 ).rgb'};
 		float zn = 0.6 * za.r + 0.4 * zb.g, zu = smoothstep( 0.5, 0.75, hvN.y );
 		float zt = zu * smoothstep( -0.08, 0.08, hvZ + 0.16 - zn ), zf = ( 1.0 - zu ) * ( 1.0 - smoothstep( -0.05, 0.05, hvK.x - 0.5 * zn + 0.08 ) );
-		diffuseColor.rgb = mix( diffuseColor.rgb, ${HV_SNEG} * ( ${nizka ? '0.78' : '0.86'} + 0.16 * zb.b ), max( zt, zf ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.6 ) * 0.68, zu );   // (between its patches the clay is damp)
+		diffuseColor.rgb = mix( diffuseColor.rgb, ${nizka ? HV_SNEGN : HV_SNEG} * ( ${nizka ? '0.7' : '0.86'} + 0.16 * zb.b ), max( zt, zf ) );
 	}
 	#endif`);
     };
@@ -1048,8 +1076,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
         const m = addM(gm, melMat); if (m) m.castShadow = false;
       }
       if (SC) {   // (the side roads' strips and the orange posts across their openings in the barrier)
-        const sMat = aMat.clone();
-        for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) m.userData.stranska = 1; }
+        const sMat = hvStranMat(aMat.clone(), ZI); zimM.push(sMat);
+        for (const g of SC.asfalt(RB, API.nrGCol)) { const m = addM(g, sMat); if (m) { m.userData.stranska = 1; hvStranO(m.geometry); } }
         nPost = SC.predmeti((x, z) => scen.get(x, z)); out.stebricki = SC.stebricki;   // (where the posts stand: read by the tests)
       }
     }
