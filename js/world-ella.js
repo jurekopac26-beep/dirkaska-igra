@@ -1766,7 +1766,9 @@
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: eAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: eAtlas2(), side: THREE.FrontSide }), true); if (bm2) bm2.castShadow = false;
     crowdFinish(CR, root, out);
-    const naBetonu = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (L) for (const e of L) if (e.pot && Math.hypot(x - e.x, z - e.z) < e.r + 0.6) return true;   // (the footpaths, the steps, the footbridge)
+    const brI = [], poH = new Map(); for (let i = 0; i < N; i++) if (onBr[i]) brI.push(i); for (const [k, L] of eh) { const A = L.filter(e => e.pot); if (A.length) poH.set(k, A); }
+    const naBetonu = (x, z) => { const L = poH.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (L) for (const e of L) if (Math.hypot(x - e.x, z - e.z) < e.r + 0.6) return true;   // (the footpaths, the steps, the footbridge)
+      if (!brI.some(i => { const dx = x - T.px[i], dz = z - T.pz[i]; return dx * dx + dz * dz < 196; })) return false;   // (far from both bridges: the dear lookup, 50 us a point, is spared)
       const q = vrNear(x, z); if (q.i < 0 || Math.abs(q.lat) > 9) return false; for (let d = -2; d <= 2; d++) if (onBr[Math.max(0, Math.min(N - 1, q.i + d))]) return true; return false; };   // (a bridge's deck and its paved verge)
     API.ROCK_SMOOTH = false;   // (the shared verge's stones and cones keep their flat faces: eBlades knows them by those)
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: bkGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 || bankAt(x, z).face });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
@@ -1775,7 +1777,7 @@
        grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
        one kind for some metres, then the next, with gaps where the soil shows ---- */
     { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [1.05, 2.8, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
-      const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (!most && (excluded(x, z) || naBetonu(x, z))) || inSR(x, z) || stNear(x, z).d < 1.2) return;
+      const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (most ? inSR(x, z) : excluded(x, z) || naBetonu(x, z)) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
         const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
         L.push([RM * lerp(1, 0.42, RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
@@ -1789,8 +1791,9 @@
           some(dn * 0.5, () => tuft(k / 2 + RG() * 0.5, side * (e.P[5][0] + RG() * 0.4), e.P[5][1] - 0.08, 0.35 + RG() * 0.4, 0.3)); }
         if (!bank) some(dn * (bk[si][i] ? 0.5 : 1.5), () => { const o = bar + 0.5 + RG() * (bk[si][i] ? 0.2 : 1.3); tuft(i + RG(), side * o, vergeAt(i, side, o) - 0.05, 0.5 + RG() * 0.45, 0.25); }); }
       for (const b of P.gul) { const hw = Math.max(1.2, b.bw * 0.32), A = b.half + 4;   // (the gully's floor by the bridges: tall grass and ferns by the water, lower growth further off)
-        some(A * 132 * dn * 0.3, () => { const u = (RG() - 0.5) * 66, v = (RG() * 2 - 1) * A, x = b.x + b.nx * u + b.tx * v, z = b.z + b.nz * u + b.tz * v, n = vrNear(x, z), s = Math.abs(v) - hw, r = RG(), r2 = RG(), r3 = RG();
-          if (s < 0.1 || (n.i >= 0 && Math.abs(n.lat) < (n.lat > 0 ? T.br : T.bl)[n.i] + 0.6) || inSR(x, z) || naBetonu(x, z) || (s > 2 && P.n4(x * 2.4 + 60, z * 2.4 - 9) < 0.34 * (0.7 + 0.6 * r3))) return;
+        some(A * 132 * dn * 0.3, () => { const u = (RG() - 0.5) * 66, v = (RG() * 2 - 1) * A, x = b.x + b.nx * u + b.tx * v, z = b.z + b.nz * u + b.tz * v, s = Math.abs(v) - hw, r = RG(), r2 = RG(), r3 = RG();
+          if (s < 0.1 || (s > 2 && P.n4(x * 2.4 + 60, z * 2.4 - 9) < 0.34 * (0.7 + 0.6 * r3)) || inSR(x, z)) return;
+          const n = vrNear(x, z); if ((n.i >= 0 && Math.abs(n.lat) < (n.lat > 0 ? T.br : T.bl)[n.i] + 0.6) || naBetonu(x, z)) return;
           const k = s < 2 ? (r2 < 0.35 ? 3 : r2 < 0.5 ? 1 : 0) : r2 < 0.2 ? 1 : r2 < 0.6 ? 2 : 0, H = s < 2 ? 0.7 + 0.6 * r : 0.35 + 0.45 * r, c = 0.82 + r3 * 0.3;
           L.push([RM * lerp(1, 0.42, RG()), x, caGround(x, z) - 0.05, z, Math.max(0.6, H * 1.6), H, k, TN[k][0] * c, TN[k][1] * c, TN[k][2] * c]); }); }
       const road = []; for (let i = 0; i < N; i += 4) road.push(new THREE.Vector3(...Pt(i, 0, 2))); eRobMesh(root, out, eTravaMat(cut), L, RG, road); nPod[0] = L.length; }
@@ -1805,7 +1808,7 @@
       const g = new THREE.BufferGeometry(), cells = [], V = new THREE.Vector3(), all = new Uint32Array([].concat(...ix)), idx = new THREE.BufferAttribute(new Uint32Array(all.length), 1); let n = 0;
       for (const k in at) g.setAttribute(k, at[k]); g.setIndex(idx.setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
       for (const I of ix) { const bb = new THREE.Box3(); for (const v of I) bb.expandByPoint(V.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])); const b = bb.getBoundingSphere(new THREE.Sphere()); if (I.length) cells.push({ s: n, n: I.length, c: b.center, r: b.radius }); n += I.length; }
-      const m = new THREE.Mesh(g, eListMat(RL)); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = true; m.matrixAutoUpdate = false; m.frustumCulled = false; root.add(m);
+      const m = new THREE.Mesh(g, eListMat(RL)); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = m.userData.rob = m.userData.noVz = true; m.matrixAutoUpdate = false; m.frustumCulled = false; root.add(m);
       eBlizu(out, 8, (v) => { let k = 0; for (const e of cells) if (e.c.distanceTo(v) - e.r < RL + 8) { idx.array.set(all.subarray(e.s, e.s + e.n), k); k += e.n; } g.setDrawRange(0, k); idx.updateRange.count = k; idx.needsUpdate = true; }); }
     // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
     // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
