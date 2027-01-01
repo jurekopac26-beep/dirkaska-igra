@@ -569,6 +569,10 @@
     const QQ = [], QC = new Map(); let qn = 0;   // QC: ploščadi po celicah 16 m (hO kličejo tisočkrat)
     const hO = (x, z) => { let h = -1e9; for (; qn < QQ.length; qn++) { const a = QQ[qn][0], k = Math.floor(a[0] / 16) * 4096 + Math.floor(a[2] / 16); if (!QC.has(k)) QC.set(k, []); QC.get(k).push(QQ[qn]); }
       const k0 = Math.floor(x / 16) * 4096 + Math.floor(z / 16); for (let e = 0; e < 9; e++) for (const q of QC.get(k0 + ((e / 3 | 0) - 1) * 4096 + e % 3 - 1) || []) { const a = q[0]; if (a[0] - x > 16 || a[0] - x < -16 || a[2] - z > 16 || a[2] - z < -16) continue; for (let k = 1; k < 3; k++) { const b = q[k], c = q[k + 1], bx = b[0] - a[0], bz = b[2] - a[2], cx = c[0] - a[0], cz = c[2] - a[2], d = bx * cz - cx * bz; if (Math.abs(d) < 1e-6) continue; const u = ((x - a[0]) * cz - cx * (z - a[2])) / d, v = (bx * (z - a[2]) - (x - a[0]) * bz) / d; if (u >= 0 && v >= 0 && u + v <= 1) h = Math.max(h, a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])); } } return h; }, gv = (x, z) => Math.max(gy(x, z), hO(x, z));
+    // PO: narisane celice polnila obale in brežine (raster morja, 2 m). Ponekod leži polnilo do 10 m nad mrežo tal: gp = vidna višina, na kateri stojijo palme, svetilke in grmičevje (na strmini malo ugreznjeni)
+    const PO = new Map(), gp = (x, z) => { const y = gy(x, z), fx = (x - P.d.x0) / 2, fz = (z - P.d.z0) / 2, i = Math.floor(fx), j = Math.floor(fz), Q = PO.get(j * (P.snx + 1) + i); if (!Q) return y;
+      const u = fx - i, v = fz - j, il = (n) => (Q[0][n] * (1 - u) + Q[1][n] * u) * (1 - v) + (Q[3][n] * (1 - u) + Q[2][n] * u) * v; if (il(3) <= 0) return y;
+      return Math.max(y, il(1) - Math.min(0.4, 0.15 * (Math.max(Q[0][1], Q[1][1], Q[2][1], Q[3][1]) - Math.min(Q[0][1], Q[1][1], Q[2][1], Q[3][1])))); };
     // ULICE: trakovi po tleh. Najprej se vse izračunajo (ribbon), nato se uskladijo konci in višine, nazadnje se narišejo (risU). Ulica se zato ne konča
     // sredi ničesar: ob ograji proge se bližnji rob odmakne (RZ), daljni se do 4 m umakne (1 m na 6 m poti); kjer se ulica zlije s progo, se zoži v klin.
     // Na pobočju (30-metrski višinski model ne pozna opornih zidov) se nižji rob dvigne in dobi oporni zid (rWall).
@@ -605,7 +609,9 @@
       if (st && L[L.length - 1] > 20) for (let k = 0; k < S.length;) { if (!S[k]) { k++; continue; } let e = k; while (e + 1 < S.length && S[e + 1]) e++; if (L[e] - L[k] < 14 && (k > 0 || e < S.length - 1)) for (let q = k; q <= e; q++) S[q] = null; k = e + 1; }
       if (st) for (let k = 0; k < S.length;) { if (!S[k]) { k++; continue; } let e = k; while (e + 1 < S.length && S[e + 1]) e++; if (L[e] - L[k] < 2) for (let q = k; q <= e; q++) S[q] = null; k = e + 1; }
       UL.push({ id, w, col, st, pts, L, D2, vis, E, S }); };
-    for (const r of D.roads) ribbon(r[1], Math.max(3.2, r[0] / 10), vary([0.95, 0.95, 0.97], R, 0.05), 0.13, true);
+    // Route de la Piscine (OSM 766768153): js/data/monaco.js jo odreže 3 m pred ograjo proge; po OSM se na obeh koncih zlije s progo
+    const podalj = (f) => f[0] === 52 && f[1] === 3684 ? [45, 3579, ...f, 339, 4669] : f;
+    for (const r of D.roads) ribbon(podalj(r[1]), Math.max(3.2, r[0] / 10), vary([0.95, 0.95, 0.97], R, 0.05), 0.13, true);
     for (const r of D.steps) ribbon(r[1], Math.max(2, r[0] / 10), vary([0.95, 0.91, 0.84], R, 0.05), 0.16, false);
     // povezave, ki jih v js/data/monaco.js ni (tools/monaco/build.py opušča kose, krajše od 40 m): Avenue de La Quarantaine ob izteku ovinka (OSM 8056043)
     { const RU = rng(5519); for (const r of [[50, [-159, 5440, -225, 5406, -262, 5372, -285, 5339, -308, 5302, -358, 5224]]]) ribbon(r[1], r[0] / 10, vary([0.95, 0.95, 0.97], RU, 0.05), 0.13, true); }
@@ -754,7 +760,7 @@
         for (let j = 0; j < P.snz; j++) { let st = null; const flush = (i) => { if (st === null) return; const A = vc(st, j), B2 = vc(i, j), C2 = vc(i, j + 1), D2 = vc(st, j + 1); quay.get(A[0], A[2]).quadUp(A.slice(0, 3), B2.slice(0, 3), C2.slice(0, 3), D2.slice(0, 3), [cq, cq, cq, cq], [QU(A), QU(B2), QU(C2), QU(D2)]); st = null; };
           for (let i = 0; i < P.snx; i++) { const x = x0 + (i + 0.5) * c, z = z0 + (j + 0.5) * c;
             if (P.sm[j * P.snx + i] || !inB(x, z, 9) || dg(x, z) > 150 || (gmAt(x, z).y > 6 && !byTun(i, j, x, z))) { flush(i); continue; }
-            const Q = [vc(i, j), vc(i + 1, j), vc(i + 1, j + 1), vc(i, j + 1)]; let k = 0; for (const q of Q) if (q[3] > 0) k++;
+            const Q = [vc(i, j), vc(i + 1, j), vc(i + 1, j + 1), vc(i, j + 1)]; let k = 0; for (const q of Q) if (q[3] > 0) k++; if (k) PO.set(j * nx1 + i, Q);
             if (k === 4 && !brez(Q)) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
             flush(i); if (!k) continue; const o = [];
             for (let q = 0; q < 4; q++) { const A = Q[q], B2 = Q[(q + 1) % 4]; if (A[3] > 0) o.push(A.slice(0, 3)); if (A[3] > 0 !== B2[3] > 0) { const t = A[3] / (A[3] - B2[3]); o.push([lerp(A[0], B2[0], t), lerp(A[1], B2[1], t), lerp(A[2], B2[2], t)]); } }
@@ -882,7 +888,7 @@
     const bar = (g, a, b, w, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1, hl = Math.hypot(dx, dz), sx = hl > 0.01 ? -dz / hl : 1, sz = hl > 0.01 ? dx / hl : 0, ux = dy * sz / l, uy = (dz * sx - dx * sz) / l, uz = -dy * sx / l, o = [[sx, 0, sz], [-0.5 * sx + 0.87 * ux, 0.87 * uy, -0.5 * sz + 0.87 * uz], [-0.5 * sx - 0.87 * ux, -0.87 * uy, -0.5 * sz - 0.87 * uz]].map((p) => p.map((v) => v * w)), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
       for (let q = 0; q < 3; q++) { const p = o[q], r = o[(q + 1) % 3]; g.quadO([a[0] + p[0], a[1] + p[1], a[2] + p[2]], [a[0] + r[0], a[1] + r[1], a[2] + r[2]], [b[0] + r[0], b[1] + r[1], b[2] + r[2]], [b[0] + p[0], b[1] + p[1], b[2] + p[2]], c, m); } };
     // svetilka: podstavek, drog z obročkom, ukrivljena roka proti cesti in ploska glava (upognjen drog je v OSM: lamp_mount=bent_mast); na sprehajališčih kandelaber s tremi kroglami (ocena)
-    const lamp = (x, z) => { const g = scen.get(x, z), y = gy(x, z), n = nearest(x, z), dc = [0.13, 0.17, 0.16]; let ux = 1, uz = 0; if (n.i >= 0) { ux = T.px[n.i] - x; uz = T.pz[n.i] - z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; } excl.push({ x, z, r: 1.5 });
+    const lamp = (x, z) => { const g = scen.get(x, z), y = gp(x, z), n = nearest(x, z), dc = [0.13, 0.17, 0.16]; let ux = 1, uz = 0; if (n.i >= 0) { ux = T.px[n.i] - x; uz = T.pz[n.i] - z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; } excl.push({ x, z, r: 1.5 });
       cyl(g, x, y, z, 0.24, 0.28, 8, mul(dc, 1.3), mul(dc, 1.5), 0.2); cyl(g, x, y + 0.28, z, 0.14, 0.85, 6, dc, null, 0.11); cyl(g, x, y + 1.13, z, 0.16, 0.08, 6, mul(dc, 1.6), mul(dc, 1.6));
       if (hsh(Math.floor(x / 170), Math.floor(z / 170)) < 0.4) { cyl(g, x, y + 1.2, z, 0.075, 2.9, 6, dc, null, 0.055); for (let q = 0; q < 3; q++) { const a = Math.atan2(uz, ux) + q * TAU / 3, px = x + Math.cos(a) * 0.52, pz = z + Math.sin(a) * 0.52; bar(g, [x, y + 3.6, z], [px, y + 3.95, pz], 0.035, dc); cyl(g, px, y + 3.92, pz, 0.1, 0.07, 5, dc, dc); ico(g, px, y + 4.16, pz, 0.21, 1, [1, 0.97, 0.86], () => 0.5, 0); } tops.push([x, y + 4.2, z]); return; }
       cyl(g, x, y + 1.2, z, 0.09, 4.5, 6, dc, null, 0.06); const e = [x + ux * 0.55, y + 6.25, z + uz * 0.55], f = [x + ux * 1.5, y + 6.45, z + uz * 1.5]; bar(g, [x, y + 5.6, z], e, 0.06, dc); bar(g, e, f, 0.05, dc); box(g, x + ux * 1.85, y + 6.38, z + uz * 1.85, 0.95, 0.13, 0.34, -Math.atan2(uz, ux), [0.3, 0.33, 0.33], [0.42, 0.45, 0.45]); box(g, x + ux * 1.9, y + 6.3, z + uz * 1.9, 0.7, 0.08, 0.26, -Math.atan2(uz, ux), [1, 0.94, 0.74], [1, 0.94, 0.74]); tops.push([x + ux * 1.8, y + 6.3, z + uz * 1.8]); };
@@ -939,7 +945,7 @@
         if (s0 > P.ts0 - 20 && s0 < P.ts1 + 20) continue;
         const i = T.idx(s0), bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 2.4 + R() * 1.3), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
         if (excluded(x, z) || clr(x, z) < 1.5 || gH(x, z) < 0.8 || inBld(x, z, 0.7)) continue;
-        palm(scen.get(x, z), x, gy(x, z), z, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
+        palm(scen.get(x, z), x, gp(x, z), z, 7.5 + R() * 3); excl.push({ x, z, r: 3 }); } }
 
     /* ---- otok lasnice in oporni zid ob cesti vanjo (kot prej) ---- */
     if (MC_ISLAND) { const { cx, cz, rI } = MC_ISLAND, g = scen.get(cx, cz), y = gH(cx, cz), yr = HYi(MC_ISLAND.i);
@@ -1032,8 +1038,8 @@
         const r = 0.55 + 0.75 * v, c = vary([0.66, 0.8, 0.5], RG, 0.2); m++; ico(scen.get(x, z), x, y + r * 0.25, z, r * 0.7, 0.8, mul(c, 0.24), () => 0.5, 0); clump(x, y, z, r * 1.6, x, y + r * 0.5, z, r * 1.25, 0.75, 5, c, w * TAU, true); } }
       // nizko grmičevje v razpokah strmih skalnih brežin ob progi (ocena po naklonu tal)
       { const RG = rng(9137); let m = 0; for (let i = 0; i < T.N && m < 240; i += 2) for (const sd of [-1, 1]) for (const o of [2.5, 5, 8, 11.5, 15.5, 20]) { const u = RG(), w = RG(), v = RG(), e = sd * ((sd > 0 ? T.br[i] : T.bl[i]) + o + u * 3), x = T.px[i] + T.nx[i] * e + (w - 0.5) * 3, z = T.pz[i] + T.nz[i] * e + (v - 0.5) * 3;
-        if (u + w > 0.95 || clr(x, z) < 2.3 || overTun(x, z, 12) || !inB(x, z, 0) || inBld(x, z, 1) || excluded(x, z) || rAt(x, z, 1)) continue; const t = Math.hypot(gy(x + 1, z) - gy(x - 1, z), gy(x, z + 1) - gy(x, z - 1)) / 2; if (t < 0.8 || t > 7 || [[9, 0], [-9, 0], [0, 9], [0, -9]].some(([a, b]) => inSea(x + a, z + b))) continue;
-        const y = gy(x, z), r = 0.4 + 0.5 * v, c = vary([0.62, 0.74, 0.48], RG, 0.22); m++; clump(x, y - r * 0.3, z, r * 1.6, x, y + r * 0.25, z, r * 1.3, 0.7, 4, c, w * TAU, true); } }
+        if (u + w > 0.95 || clr(x, z) < 2.3 || overTun(x, z, 12) || !inB(x, z, 0) || inBld(x, z, 1) || excluded(x, z) || rAt(x, z, 1)) continue; const t = Math.hypot(gp(x + 1, z) - gp(x - 1, z), gp(x, z + 1) - gp(x, z - 1)) / 2; if (t < 0.8 || t > 7 || [[9, 0], [-9, 0], [0, 9], [0, -9]].some(([a, b]) => inSea(x + a, z + b))) continue;
+        const y = gp(x, z), r = 0.4 + 0.5 * v, c = vary([0.62, 0.74, 0.48], RG, 0.22); m++; clump(x, y - r * 0.3, z, r * 1.6, x, y + r * 0.25, z, r * 1.3, 0.7, 4, c, w * TAU, true); } }
       // rob obale: priveznice, lestve, priključki, obroči, vrvi (ocena); potek obale in lega čolnov iz podatkov proge
       const SE = P.sea, sb = P.sb, eB = (q) => q[0] < sb[0] + 0.5 || q[0] > sb[2] - 0.5 || q[1] < sb[1] + 0.5 || q[1] > sb[3] - 0.5, QE = []; let run = 0;
       for (let e = 0; e < SE.length; e++) { const a = SE[e], b = SE[(e + 1) % SE.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.2 || (eB(a) && eB(b))) continue; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; let nx = -uz, nz = ux; if (inSea((a[0] + b[0]) / 2 + nx * 2.5, (a[1] + b[1]) / 2 + nz * 2.5)) { nx = -nx; nz = -nz; }
