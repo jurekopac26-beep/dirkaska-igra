@@ -25,10 +25,10 @@
   const EVO_ROCK = [-5,-165,5,-165,15,-165,-5,-155,5,-155,15,-155,195,-155,5,-145,15,-145,25,-145,35,-145,185,-145,195,-145,15,-135,25,-135,35,-135,45,-135,175,-135,185,-135,195,-135,15,-125,25,-125,35,-125,195,-125,205,-125,215,-125,225,-125,135,-115,195,-115,205,-115,215,-115,225,-115,5,-105,15,-105,115,-105,125,-105,185,-105,195,-105,205,-105,215,-105,225,-105,105,-95,115,-95,175,-95,185,-95,195,-95,85,-85,95,-85,105,-85,175,-85,185,-85,195,-85,85,-75,175,-75,185,-75,195,-75,-5,-65,165,-65,175,-65,185,-65,-175,-55,-165,-55,-155,-55,165,-55,175,-55,185,-55,-185,-45,165,-45,175,-45,185,-45,155,-35,165,-35,175,-35,185,-35,-205,-25,135,-25,145,-25,165,-25,-215,-15,-205,-15,-175,-15,-15,-15,-225,-5,-235,5,155,5,165,5,135,15,145,15,85,25,95,25,135,25,145,25,85,35,95,35,125,35,105,45,115,45,125,45,105,55,85,75,95,75,45,85,55,85,45,95,65,95,75,95,35,105,45,105,5,115,15,115,25,115,35,115,45,115,55,115,5,125,15,125,25,125,35,125,-5,135,5,135,15,135,25,135,35,135,-25,145,-15,145,-5,145,5,145,15,145,25,145,35,145,-35,155,-15,155,-5,155,5,155,15,155,25,155,35,155,-45,165,-35,165,-25,165,-15,165,-5,165,5,165,15,165,25,165,35,165,-45,175,-35,175,-25,175,-15,175,-5,175,5,175,15,175,25,175,35,175,-45,185,-35,185,-25,185,-15,185,-5,185,5,185,15,185,25,185,35,185,-45,195,-35,195,-25,195,-15,195,-5,195,5,195,15,195,25,195,35,195,-35,205,-25,205,-15,205,-5,205,5,205,15,205,25,205,35,205,-5,215,5,215,15,215,25,215,35,215,-105,265,-95,265,-85,265,-75,265,-105,275,-95,275,-85,275,-75,275,-105,285,-95,285,-85,285,-75,285];
 
   const RED = [0.8, 0.07, 0.1], WHITE = [0.95, 0.95, 0.94], BLACK = [0.07, 0.07, 0.08], BACK = [0.5, 0.52, 0.55], POST = [0.56, 0.58, 0.61];
-  const TRAIL = [0.84, 0.86, 0.9], RUT = [0.76, 0.79, 0.85], SHRUB = [[0.2, 0.27, 0.15], [0.24, 0.25, 0.14], [0.17, 0.24, 0.17]], STONE = [0.47, 0.47, 0.5];
+  const TRAIL = [0.865, 0.862, 0.857], RUT = [0.79, 0.787, 0.782], SHRUB = [[0.27, 0.26, 0.19], [0.32, 0.28, 0.21], [0.24, 0.26, 0.19]], STONE = [0.43, 0.417, 0.398], RUST = [0.47, 0.39, 0.31];
   // a low lump standing in the ground, five-cornered, its edges rounded by smooth normals: five sides from the foot to the shoulder, three faces
-  // over the top (a stone with snow on it, a tuft of heath); shd: the shoulder's colour, half snow already on a stone
-  const CAP = [0.86, 0.9, 1.0], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+  // over the top (a tuft of heath with snow on it); shd: the shoulder's colour
+  const CAP = [0.95, 0.947, 0.942], mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
   const lumpOn = (gy) => (g, x, z, a, b, h, rot, col, shd, top, R, sh) => {
     const c = Math.cos(rot), s = Math.sin(rot), y = gy(x, z), tx = (R() - 0.5) * 0.5, tz = (R() - 0.5) * 0.5, F = [], S = [], NF = [], NS = [], ins = [x, y - 3, z];
     for (let k = 0; k < 5; k++) { const t = (k + (R() - 0.5) * 0.55) / 5 * Math.PI * 2, f = 0.82 + R() * 0.36, u = Math.cos(t) * a * f, v = Math.sin(t) * b * f, q = sh * (0.85 + R() * 0.3), wx = u * c - v * s, wz = u * s + v * c, l = Math.hypot(wx, wz) || 1;
@@ -53,6 +53,11 @@
     const dm = def.dem || { x0: -1e4, z0: -1e4, nx: 1e3, nz: 1e3, cell: 20 }, inDem = (x, z) => x > dm.x0 + 8 && z > dm.z0 + 8 && x < dm.x0 + dm.nx * dm.cell - 8 && z < dm.z0 + dm.nz * dm.cell - 8;
     const N = T.N, ringD = (x, z) => { let b = 1e9; for (let i = 0; i < N; i += 2) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < b) b = d; } return Math.sqrt(b); };
     const gy = (x, z) => nrGround(x, z); const lump = lumpOn(gy);
+    // the tips of a shrub's twigs over the snow: thin blades seen from both sides, leaning outwards (own random stream)
+    const RT = rng(60203), twigs = (g, x, z, a, b, h, rot, col) => { const c = Math.cos(rot), s = Math.sin(rot), y = gy(x, z);
+      for (let k = 0; k < 4; k++) { const t = (k + RT()) / 4 * 2 * Math.PI, u = Math.cos(t) * a * 0.65, v = Math.sin(t) * b * 0.65, dx = u * c - v * s, dz = u * s + v * c, q = RT() * Math.PI, e = 0.025 + RT() * 0.025, ex = Math.cos(q) * e, ez = Math.sin(q) * e, o = 1.2 + RT() * 0.5;
+        const A = [x + dx - ex, y + h * 0.5, z + dz - ez], B = [x + dx + ex, y + h * 0.5, z + dz + ez], T = [x + dx * o, y + h + 0.12 + RT() * 0.22, z + dz * o];
+        for (const i of [-1, 1]) g.triO(A, B, T, col, [x + dx - ez * 40 * i, y + h, z + dz + ex * 40 * i]); } };
     const roads = (sk.road || []).map((r) => ({ hw: r[1] / 20, P: pairs(r.slice(2)) }));
     const roadD = (x, z) => { let b = 1e9; for (const r of roads) b = Math.min(b, lineD(x, z, r.P) - r.hw); return b; };   // (to the nearest road's edge)
 
@@ -107,14 +112,29 @@
         const d = ringD(x, z); if (d < 30 || d > 230 || roadD(x, z) < 6 || lineD(x, z, TR) < 5 || onPiste(x, z) || excluded(x, z)) continue;
         for (let k = 0; k < n; k++) {
           const px = x + (R() - 0.5) * 3.2, pz = z + (R() - 0.5) * 3.2, r = 0.45 + R() * 0.6, h = 0.28 + R() * 0.22, g = scen.get(px, pz);
-          { const w = r * (0.7 + R() * 0.5), a = R() * Math.PI, c = SHRUB[Math.floor(R() * SHRUB.length)]; lump(g, px, pz, r, w, h * 1.25, a, c, c, c.map((v) => v * 1.18), R, 0.6); } st.shrubs++;
+          { const w = r * (0.7 + R() * 0.5), a = R() * Math.PI, c = SHRUB[Math.floor(R() * SHRUB.length)]; lump(g, px, pz, r * 0.85, w * 0.85, h, a, c, mix(c, CAP, 0.3), CAP, R, 0.62); if (d < 120) twigs(g, px, pz, r * 0.7, w * 0.7, h, a, c); } st.shrubs++;
         }
         if (u < 0.09) { const px = x + 1.8, pz = z - 1.2, r = 0.5 + R() * 0.7; rock(scen.get(px, pz), px, gy(px, pz) + r * 0.2, pz, r, r * 0.75, r * 0.9, R() * Math.PI, STONE, R, 0.3); st.stones++; }
       }
       // the outcrops: five cells in six, one to three low angular stones each, most of them under the snow (own random stream)
       const RR = rng(60201), RS = rng(60202);
-      // one stone: a low lump, broad at the foot, broken off level or aslant at its shoulder, snow lying on top (rock() has 28 to 33 faces: too many)
-      const crag = (g, x, z, r, rot, col) => { lump(g, x, z, r * 1.2, r * 0.85, r * (0.36 + RS() * 0.2), rot, col, mix(col, CAP, 0.45), CAP, RS, 0.66); for (let k = 0; k < 14; k++) RR(); };   // (14 numbers of the places' own stream each, as before: the stones stay where they stood)
+      // one stone: an angular block frozen into the slope, six or seven uneven corners, each side broken into two flat faces of their own tone, a
+      // cushion of snow on its top (on one in three the wind has left only a little). On the uphill side the snow reaches up to its edge. The sides
+      // turned from the sun are painted lighter: here they get no light back from the snow around them. The shape and the tones: assumed
+      const crag = (g, x, z, r, rot, col) => {
+        const sx = (gy(x + 2.5, z) - gy(x - 2.5, z)) / 5, sz = (gy(x, z + 2.5) - gy(x, z - 2.5)) / 5, m = Math.hypot(sx, sz), f = m > 0.04 ? Math.atan2(-sz, -sx) + (RS() - 0.5) * 0.8 : rot, c = Math.cos(f), s = Math.sin(f);
+        const n = RS() < 0.5 ? 6 : 7, y = gy(x, z), h = r * (0.42 + RS() * 0.34), bare = RS() < 0.34, t0 = RS() * 6.3, ins = [x, y - 0.4, z], F = [], E = [], C = [], NE = [], NC = [], top = [x, 0, z];
+        for (let k = 0; k < n; k++) { const q = t0 + (k + (RS() - 0.5) * 0.7) / n * 2 * Math.PI, l = r * (0.82 + RS() * 0.34), u = Math.cos(q) * l * 1.15, v = Math.sin(q) * l * 0.8, wx = v * c - u * s, wz = v * s + u * c, i = 0.84 + RS() * 0.14, j = i * (bare ? 0.55 : 0.8), w = Math.hypot(wx, wz);
+          const e = y + h * (0.72 + RS() * 0.42) - v * m * 0.4, a = e + (bare ? h * 0.16 : 0.07 + r * 0.07);
+          F.push([x + wx, gy(x + wx, z + wz) - 0.25, z + wz]); E.push([x + wx * i, e, z + wz * i]); C.push([x + wx * j, a, z + wz * j]); NE.push([wx / w * 0.8, 0.6, wz / w * 0.8]); NC.push([wx / w * 0.3, 0.95, wz / w * 0.3]); top[1] += (a + r * 0.03) / n; }
+        for (let k = 0; k < n; k++) { const p = (k + 1) % n, ox = (F[k][0] + F[p][0]) / 2 - x, oz = (F[k][2] + F[p][2]) / 2 - z, o = Math.hypot(ox, oz) || 1, up = (ox * c + oz * s) / o < -0.45 && m > 0.12, lift = 1 + 0.55 * Math.max(0, 0.35 - (ox * 0.6 + oz * 0.8) / o) / 1.35;
+          const tone = (q) => { const w = q * lift * (0.84 + RS() * 0.32); return mix(col, RUST, RS() * 0.55).map((v) => v * w); }, a = tone(0.94), b = tone(1.02);
+          if (up) g.quadON(F[k], F[p], E[p], E[k], NE[k], NE[p], NC[p], NC[k], ins, CAP, CAP, CAP, CAP);
+          else if ((k + n) % 2) { g.triO(F[k], F[p], E[p], a, ins); g.triO(F[k], E[p], E[k], b, ins); } else { g.triO(F[k], F[p], E[k], a, ins); g.triO(F[p], E[p], E[k], b, ins); }
+          if (bare && !up) g.quadO(E[k], E[p], C[p], C[k], tone(1.1), ins); else g.quadON(E[k], E[p], C[p], C[k], NE[k], NE[p], NC[p], NC[k], ins, CAP, CAP, CAP, CAP);
+          g.triON(C[k], C[p], top, NC[k], NC[p], [0, 1, 0], ins, CAP, CAP, CAP); }
+        for (let k = 0; k < 14; k++) RR();   // (14 numbers of the places' own stream each, as before: the stones stay where they stood)
+      };
       for (let k = 0; k + 1 < EVO_ROCK.length; k += 2) {
         const x = EVO_ROCK[k] + (RR() - 0.5) * 9, z = EVO_ROCK[k + 1] + (RR() - 0.5) * 9, u = RR(), n = 1 + Math.floor(RR() * 3), a = RR() * Math.PI;
         if (u > 0.85 || !inDem(x, z)) continue;
