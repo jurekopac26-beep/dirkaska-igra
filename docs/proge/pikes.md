@@ -856,13 +856,9 @@ Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountai
 
 ## Predaja po 5. krogu (P18; 1. 1. 2027 ob 14.10)
 
-**Narejeno:** pet krogov grafike in bolj zelena tla, koda `5946ec08`, čaka na potrditev uporabnika. Zeleni testi: stamp, pikes, pikesg, pikes-ovire, pikes-hribi, tla-nizka, ograje, gfx, perf.
+**Narejeno:** pet krogov grafike in bolj zelena tla, koda `5946ec08` in popravek ob zbiralniku, čaka na potrditev uporabnika. Zeleni testi: stamp, pikes, pikesg, pikes-ovire, pikes-hribi, tla-nizka, ograje, gfx, perf.
 
-**Napaka, ki jo je treba popraviti pred `main`:** prod ob zbiralniku (150–250 m, desno) je od popravka »bolj zelena tla« limetno zelen (`b5a2b31e`, `60c23952`, `940ce21c`, `5946ec08`). Gole krpe (`pkKrpa`, `PK.gola`) imajo v senčilniku pokritost 0/0 kot odprta tla, zato jih plast zelenja pobarva. Popravek samo za `pikes` (še ni preizkušen):
-1. `pkTileGeo`, v oklepaju `if (w) { … }`: še `if (PK_REDKO) cov[(nb + q) * 2] -= w;` (negativno = gola tla),
-2. senčilnik tal: `( 1.0 - 0.5 * vCover.x )` → `( 1.0 - 0.5 * max( vCover.x, 0.0 ) )`,
-3. `pkZm` dobi faktor `( 1.0 - smoothstep( 0.3, 0.6, -vCover.x + ( pkB - 0.5 ) * 0.8 ) )`,
-4. ključ `pkGround20` → `pkGround21`, tudi v `tests/browser/tla-nizka.test.mjs`.
+**Popravljeno po predaji: prod ob zbiralniku** (150–250 m, desno). Od popravka »bolj zelena tla« do 5. kroga (`b5a2b31e`, `60c23952`, `940ce21c`, `5946ec08`) je bil limetno zelen: gole krpe (`pkKrpa`, `PK.gola`) imajo v senčilniku pokritost 0/0 kot odprta tla, zato jih je plast zelenja pobarvala. Zdaj ima obrežje jezera pokritost pod 0 (zadnji parameter `prod` v `pkKrpa`, samo `pikes`), senčilnik tal pa tam zelenja ne nariše (`pkZm`); rob proti travi je neraven. Drugje se ne spremeni nič: pri 100 in 300 m ter na makadamski različici je slika enaka. Ključ senčilnika je `pkGround21` (obe cesti).
 
 **Načrtovano, ni začeto:**
 - šibkejši in redkejši lišaj na velikih skalah (`plSkMat()`, `skHi`, `skLi`; zdaj pri 3000 m desno preveč pisan): približno pol manjša moč, višji prag, manjše lise; ključ `pkSkala2` → `pkSkala3`; ločen commit,

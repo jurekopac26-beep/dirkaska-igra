@@ -37,7 +37,7 @@
   const crowdRun = (C, sa, sb, side, o) => !PK_REDKO ? crowdRun0(C, sa, sb, side, o) : pkVrste(C, () => crowdRun0(C, sa, sb, side, Object.assign({}, o, { strip: false })));
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
-  const pkKrpa = (K, a, b, c, d, cols, w, N) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; if (N) { K.flatAt(a[0], a[2])[0].quadON(a, b, c, d, ...N, [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ...cols.map(m), [u(a), u(b), u(c), u(d)]); return; } K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
+  const pkKrpa = (K, a, b, c, d, cols, w, N, prod) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), prod ? -w[q] : w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; if (N) { K.flatAt(a[0], a[2])[0].quadON(a, b, c, d, ...N, [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ...cols.map(m), [u(a), u(b), u(c), u(d)]); return; } K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
   API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
@@ -240,7 +240,7 @@
     }
     if (xs) { const [v, f] = xs, o = nb + na, M = 1 / +pkGMean.toFixed(3);   // (the shader's own rounding of the mean)
       pos.set(v.P, nb * 3); nor.set(v.N, nb * 3); col.set(v.C, nb * 3); uv.set(v.U, nb * 2);
-      if (cov) for (let q = 0; q < na; q++) { const x = v.P[q * 3], z = v.P[q * 3 + 2], c = pkCover(x, z, v.P[q * 3 + 1], v.N[q * 3 + 1]), d = pkNear(x, z).d - PK.vw; cov[(nb + q) * 2] = c[0] * sstep(0.1, 3.2, d); cov[(nb + q) * 2 + 1] = c[1]; const w = PK.gola && PK.gola.get(Math.fround(x) + ',' + Math.fround(z)); if (w) { cov[(nb + q) * 2] *= 1 - w; cov[(nb + q) * 2 + 1] *= 1 - w; } }   // (the verge: graded gravel by the road, the slope's own stones at its outer edge)
+      if (cov) for (let q = 0; q < na; q++) { const x = v.P[q * 3], z = v.P[q * 3 + 2], c = pkCover(x, z, v.P[q * 3 + 1], v.N[q * 3 + 1]), d = pkNear(x, z).d - PK.vw; cov[(nb + q) * 2] = c[0] * sstep(0.1, 3.2, d); cov[(nb + q) * 2 + 1] = c[1]; const g = PK.gola && PK.gola.get(Math.fround(x) + ',' + Math.fround(z)), w = Math.abs(g); if (w) { cov[(nb + q) * 2] *= 1 - w; cov[(nb + q) * 2 + 1] *= 1 - w; if (g < 0) cov[(nb + q) * 2] -= w; } }   // (the verge: graded gravel by the road, the slope's own stones at its outer edge)
       pos.set(f.P, o * 3); nor.set(f.N, o * 3); for (let q = 0; q < nf * 3; q++) col[o * 3 + q] = f.C[q] * M; stp.fill(2, o); }   // (steep 2: plain, no grit, no relief)
     const idx = nv > 65535 ? new Uint32Array(m * m * 6 + na + nf) : new Uint16Array(m * m * 6 + na + nf); k = 0;
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const p = b * n + a, q = p + 1, c = p + n, d = c + 1; idx[k++] = p; idx[k++] = c; idx[k++] = q; idx[k++] = q; idx[k++] = c; idx[k++] = d; }
@@ -290,7 +290,7 @@
     vec3 pkVc = mix( vColor, mix( vec3( 0.47, 0.43, 0.37 ), vec3( 0.9, 0.9, 0.94 ), pkSe ), pkSm );
     pkSn = mix( pkSn, pkSe, pkSm ); diffuseColor.rgb *= pkVc / max( vColor, vec3( 0.05 ) );
     float pkSp = pkSn * mix( smoothstep( 0.8, 0.95, pkSb ), 1.0, pkSm );   // (pale dry earth is not snow: no wind ridges on it)
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.68, 0.635, 0.57 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.68, 0.635, 0.57 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * max( vCover.x, 0.0 ) ) );
     // the forest floor: a brown carpet of needles, patches of pale dry grass and of green (moss, juniper mats, grouse whortleberry) between them, and bare light gravel where it wore through
     float pkFl = smoothstep( 0.35, 0.8, vCover.y ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.85 * smoothstep( 0.2, 0.6, vCover.x ) );
     if ( pkFl > 0.0 ) {   // (each kind of ground reads its own samples only where it lies: the phone's time)
@@ -384,7 +384,7 @@
       if ( pkZel > 0.0 ) {
         vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );
         float pkZa = smoothstep( 80.0, 245.0, vPkY ), pkZs = smoothstep( 0.36, 0.44, pkHt ), pkZc = ( 0.88 - 0.11 * smoothstep( 205.0, 250.0, vPkY ) + 0.1 * smoothstep( 264.0, 316.0, vPkY ) ) * ( 1.0 - 0.9 * smoothstep( 362.0, 408.0, vPkY ) ) * ( 1.0 - 0.6 * smoothstep( 0.4, 0.9, vCover.x ) ) * ( 1.0 - 0.55 * skM );
-        float pkZm = smoothstep( -0.085, 0.085, 0.5 + 0.27 * ( pkZc - 0.5 ) - pkPm * 0.85 - pkZt.b * 0.15 - ( pkK1.r - 0.7 ) * 0.2 ) * pkPo * ( 1.0 - 0.9 * pkZs ) * ( 1.0 - smoothstep( 0.46, 0.56, pkMi ) * smoothstep( 0.72, 0.84, pkSb ) ) * ( 1.0 - 0.85 * pkQ ) * ( 1.0 - pkBm ) * pkZel;
+        float pkZm = smoothstep( -0.085, 0.085, 0.5 + 0.27 * ( pkZc - 0.5 ) - pkPm * 0.85 - pkZt.b * 0.15 - ( pkK1.r - 0.7 ) * 0.2 ) * pkPo * ( 1.0 - 0.9 * pkZs ) * ( 1.0 - smoothstep( 0.46, 0.56, pkMi ) * smoothstep( 0.72, 0.84, pkSb ) ) * ( 1.0 - 0.85 * pkQ ) * ( 1.0 - pkBm ) * ( 1.0 - smoothstep( 0.3, 0.6, -vCover.x * ( 0.6 + 0.8 * pkB ) ) ) * pkZel;
         vec3 pkZh = mix( mix( vec3( 0.86, 1.115, 0.66 ), vec3( 0.96, 1.08, 0.65 ), smoothstep( 0.42, 0.58, pkZt.b * 0.35 + pkK2.r * 0.25 + pkK1.b * 0.4 ) ), mix( vec3( 0.95, 1.07, 0.67 ), vec3( 1.03, 1.04, 0.67 ), smoothstep( 0.42, 0.58, pkZt.b * 0.5 + pkK1.b * 0.5 ) ), pkZa );
         diffuseColor.rgb = mix( diffuseColor.rgb, pkZh * min( 1.0, 0.4 + 0.26 / pkLu ) * mix( pkPl, pkLu * PKMEAN * ( 1.17 - 0.11 * pkZa ), 0.75 ) * ( 0.29 + 0.95 * pkZt.a ) * ( 1.0 - 0.1 * pkZa ) / max( vColor, vec3( 0.05 ) ), 0.92 * min( pkZm, 1.0 ) ); pkE *= 1.0 - 0.5 * min( pkZm, 1.0 );
         // (P18, 5. krog: fellfield) between the trees and the block field the turf is full of stones: small ones everywhere, more and bigger ones round the worn patches, each with its own tone, light and small shadow
@@ -630,7 +630,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround20' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround21' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -1967,7 +1967,7 @@
         let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n), m = q < 2 ? 0 : 1 - (p[2] || 0), h = [gy(x - 5, z) - gy(x + 5, z), 10, gy(x, z - 5) - gy(x, z + 5)], lh = Math.hypot(...h); n = l < 1e-6 ? [0, 1, 0] : n.map(w => w / l * (n[1] < 0 ? -1 : 1));
         return plN(...n.map((w, i) => w * (1 - m) + h[i] / lh * m)); })) : null;
       for (let k = 0; k < NA; k++) { const P = ring[k], Q = ring[(k + 1) % NA], k1 = (k + 1) % NA, gl = PL && !A[k].dam && !A[k1].dam, g = K.noShadow(P[2][0][0], P[2][0][2]);   // (the shore lies on the ground: no shadow)
-        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_LEPO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs, PL ? [P[q][2] || 0, Q[q][2] || 0, Q[q + 1][2] || 0, P[q + 1][2] || 0] : null, gl ? [rN[k][q], rN[k1][q], rN[k1][q + 1], rN[k][q + 1]] : null); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
+        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_LEPO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs, PL ? [P[q][2] || 0, Q[q][2] || 0, Q[q + 1][2] || 0, P[q + 1][2] || 0] : null, gl ? [rN[k][q], rN[k1][q], rN[k1][q + 1], rN[k][q + 1]] : null, PK_REDKO); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }   // (the shore's shingle: cover below 0, so that no turf is painted on it)
       // the water: a polar grid out a little under the shore; teal, darker in the deep middle, lighter over the shallows (uv in metres: the texture scrolls, out.dyn.water)
       const wg = new GB(true), WR = [0.12, 0.35, 0.58, 0.77, 0.9, 0.96, 1.0, 1.06], NW = 60, wc = [[0.74, 0.8, 0.8], [0.76, 0.82, 0.82], [0.83, 0.88, 0.87], [0.96, 1.0, 0.95], [1.14, 1.17, 1.02], [1.23, 1.25, 1.05], [1.32, 1.33, 1.08], [1.32, 1.33, 1.08]];
       const WF = [0, 0, 0, 0, 0, 0.5, 1, 1], fm = new Map(), fk = (x, z) => x.toFixed(2) + ',' + z.toFixed(2);   // the foam line along the shore (per ring; looked up per vertex by its position)
