@@ -123,12 +123,12 @@
   // foot): two or three heads of unequal height, each of sprays of leaves from the ground up round a dark heart; the low ones (broad = false) flatter, with fern fronds standing out. On
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.156, 0.224, 0.106] : [0.166, 0.238, 0.108], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
-    if (low()) { for (const [x, z, r, h] of K) krpa(b, LM, R, x, h * 0.36, z, r * 1.36, h * 0.5, 0, 0, c.map(v => v * (1.2 + 0.3 * R()))); return LM.geo(true); }
-    for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r, h * 0.86, c.map(v => v * (0.86 + 0.22 * R())));
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.204, 0.292, 0.132] : [0.214, 0.306, 0.134], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
+    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R())), 7, true); return LM.geo(true); }
+    for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
-      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.76 + 0.46 * R()) * (0.8 + 0.32 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
-      mladika(b, LM, [x + dx * r * 0.66, h * (0.26 + 0.6 * u), z + dz * r * 0.66], D.map(e => e / dl), r * (0.88 + 0.42 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 5, R, false, true); }
+      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.9 + 0.2 * R()) * (0.88 + 0.22 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
+      mladika(b, LM, [x + dx * r * 0.66, h * (0.26 + 0.6 * u), z + dz * r * 0.66], D.map(e => e / dl), r * (0.78 + 0.2 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 7, R, false, true); }
     for (let k = 0, m = broad ? 5 : 7; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
     return grm(LM.geo(true));
   }
@@ -152,7 +152,7 @@
     const put = (u, v, h, x, k) => { const e = at(u, v, h), n = [0, 1, 2].map(j => O[j] * 0.62 + D[j] * 0.42 + (U[j] * u + V[j] * v) / r * 0.34 + (j === 1 ? 0.2 : 0)), m = Math.hypot(...n) || 1;
       return LM.m(b.v(e[0], e[1], e[2], n[0] / m, n[1] / m, n[2] / m, [c[0] * k, c[1] * k, c[2] * k]), x, (u + u0) * 10, -21 - (v + v0) * 10); };
     const mid = put((R() - 0.5) * r * 0.3, (R() - 0.5) * r * 0.3, r * 0.1, 2, 1.06), id = [];
-    for (let q = 0; q < M; q++) { const a = a0 + (q + (R() - 0.5) * 0.6) / M * TAU, e = r * (even ? 0.8 + 0.34 * R() : q & 1 ? 0.56 + 0.26 * R() : 0.94 + 0.42 * R()); id.push(put(Math.cos(a) * e, Math.sin(a) * e, -e * (even ? 0.3 + 0.46 * R() : 0.16 + 0.34 * R()), 1 + 0.22 * (q & 1) * R(), 0.84 + 0.34 * R())); }
+    for (let q = 0; q < M; q++) { const a = a0 + (q + (R() - 0.5) * (even ? 0.3 : 0.6)) / M * TAU, e = r * (even ? 0.9 + 0.16 * R() : q & 1 ? 0.56 + 0.26 * R() : 0.94 + 0.42 * R()); id.push(put(Math.cos(a) * e, Math.sin(a) * e, -e * (even ? 0.42 + 0.2 * R() : 0.16 + 0.34 * R()), 1 + 0.22 * (q & 1) * R(), even ? 0.93 + 0.14 * R() : 0.84 + 0.34 * R())); }
     for (let q = 0; q < M; q++) b.t(mid, id[q], id[(q + 1) % M], inn);
   }
   // NIZKA: a whole bough, or a bush, as one uneven shell of leaves of 15 faces: its top off the middle, five points round it, five on the rim, long and short by turns, hanging, longer the
@@ -166,16 +166,17 @@
     const t = put(T, 2, 1.1), i1 = A.map(e => put(e.p, 1.38, e.k)), i2 = B.map(e => put(e.p, 1, e.k));
     for (let q = 0; q < 5; q++) { const w = (q + 1) % 5; b.t(t, i1[q], i1[w], inn); b.t(i1[q], i2[q], i1[w], inn); b.t(i2[q], i2[w], i1[w], inn); }
   }
-  // above NIZKA a shrub's head: one uneven dome of leaves of 15 faces, widest in its middle and closed down into the ground, its sprays (mladika) standing out of it; its marks are a spray's, unrolled round its top.
-  // (until then a heart of eight faces, and where the sprays left it open its four straight sides made a dark star on the lawn)
-  function kupola(b, LM, R, x, z, r, h, c) {
-    const a0 = R() * TAU, u0 = R() * 2, v0 = R() * 2, inn = [x, h * 0.2, z], P = [];
-    for (let q = 0; q < 10; q++) { const o = q & 1; P.push([a0 + (q + (R() - 0.5) * 0.7) / 10 * TAU, r * (o ? 0.76 + 0.26 * R() : 0.8 + 0.4 * R()), h * (o ? -0.08 - 0.16 * R() : 0.34 + 0.36 * R())]); }
+  // a shrub's head: one round dome of leaves, widest in its middle and closed down into the ground, its sprays (mladika) standing out of it as soft lumps; its marks are a spray's, unrolled round its top.
+  // S sides in even rings, its plan only gently uneven (the thirteenth round's had five long and short points a ring, each of its own shade: a dark angular stone on the lawn);
+  // lo: two rings instead of three (further off, and on NIZKA)
+  function kupola(b, LM, R, x, z, r, h, c, S = 8, lo) {
+    const a0 = R() * TAU, u0 = R() * 2, v0 = R() * 2, p2 = R() * TAU, p3 = R() * TAU, inn = [x, h * 0.2, z], V = lo ? [[0.78, 0.66, 1.5, 1.02], [0.94, -0.06, 1.2, 0.84]] : [[0.62, 0.84, 1.66, 1.06], [1, 0.42, 1.34, 0.97], [0.86, -0.14, 1.2, 0.84]];
     const put = (a, e, y, s, t, k) => { const ca = Math.cos(a), sa = Math.sin(a), n = [ca * e / r, y / h * 0.9 + 0.22, sa * e / r], m = Math.hypot(...n);
       return LM.m(b.v(x + ca * e, y, z + sa * e, n[0] / m, n[1] / m, n[2] / m, c.map(w => w * k)), t, (ca * s + u0) * 10, -21 - (sa * s + v0) * 10); };
-    const t = put(R() * TAU, r * 0.2 * R(), h * (0.94 + 0.12 * R()), 0, 2, 1.12), id = P.map(([a, e, y], q) => { const f = P[(q + 9) % 10], g = P[(q + 1) % 10], e1 = (f[1] + g[1]) / 2, y1 = (f[2] + g[2]) / 2;
-      return q & 1 ? put(a, e, y, Math.hypot(e1, h - y1) + Math.hypot(e - e1, y1 - y), 1.16 + 0.1 * R(), 0.66 + 0.2 * R()) : put(a, e, y, Math.hypot(e, h - y), 1.17 + 0.14 * R(), 0.84 + 0.34 * R()); });
-    for (let q = 0; q < 10; q += 2) { const w = (q + 2) % 10; b.t(t, id[q], id[w], inn); b.t(id[q], id[q + 1], id[w], inn); b.t(id[q + 1], id[(q + 3) % 10], id[w], inn); }
+    let s = 0, e0 = 0, y0 = 1, up = null; const top = put(R() * TAU, r * 0.1 * R(), h, 0, 2, 1.1);
+    V.forEach(([e, y, t, k], i) => { s += Math.hypot((e - e0) * r, (y0 - y) * h); e0 = e; y0 = y;
+      const g = []; for (let q = 0; q < S; q++) { const a = a0 + (q + i * 0.5 + (R() - 0.5) * 0.24) / S * TAU; g.push(put(a, r * e * (1 + 0.09 * Math.sin(2 * a + p2) + 0.07 * Math.sin(3 * a + p3)), h * (y + (R() - 0.5) * 0.07), s, t, k * (0.95 + 0.1 * R()))); }
+      for (let q = 0; q < S; q++) { const w = (q + 1) % S; if (!up) b.t(top, g[q], g[w], inn); else { b.t(up[q], g[q], up[w], inn); b.t(g[q], g[w], up[w], inn); } } up = g; });
   }
   // the dark heart behind the sprays of a bough or a bush: eight faces, uneven
   function jedro(b, LM, R, x, y, z, r, h, c) {
@@ -210,11 +211,11 @@
   // lv as the crown's levels (2: the dome alone), on NIZKA one shell (krpa). Its marks as a crown's, so the crowns' material draws it
   function podrastGeo(seed, lv = 0) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 6], [4, 0.29, 4], [0, 0, 0]][lv];
-    if (low()) { krpa(b, LM, R, 0, 0.34, 0, 0.5, 0.52, 0, 0, [0.16, 0.215, 0.11]); return LM.geo(true); }
-    kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.15, 0.204, 0.102]);
+    if (low()) { kupola(b, LM, R, 0, 0, 0.5, 0.86, [0.2, 0.27, 0.13], 7, true); return LM.geo(true); }
+    kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.192, 0.262, 0.126], lv === 2 ? 6 : 8, lv === 2);
     for (let k = 0; k < N; k++) {
-      const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.78 + 0.42 * R()) * (0.68 + 0.44 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
-      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.158 * v, 0.214 * v, 0.108 * v], 5, R, false, true); }
+      const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.88 + 0.22 * R()) * (0.82 + 0.28 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
+      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.2 * v, 0.27 * v, 0.13 * v], 7, R, false, true); }
     for (let k = 0; k < m; k++) { const v = 0.85 + R() * 0.45; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.14 + R() * 0.2, 0.42 + R() * 0.25, 0.36 + R() * 0.2, 0.034 + R() * 0.016, 0.18 + R() * 0.12, [0.17 * v, 0.236 * v, 0.088 * v], k); }
     return grm(LM.geo(true));
   }
@@ -795,9 +796,9 @@
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
       // (a shrub: the light its vertices have, which FLOOR would take, by its leaves; on its rim and where it turns away only the leaves stay. k7U: the sky's light, nearly all there is in rain and in the shade,
       // falls on the leaves: without it a shrub was a black lump there. f: how fine its leaves are on the screen; a side seen aslant has them pressed together, it is not far away)
-      'else if ( k7V.z < - 150.0 ) { vec2 p = k7W * 4.4; float g = abs( dot( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ), normalize( k5C() - vOuW ) ) ), f = ( fwidth( p.x ) + fwidth( p.y ) ) * ( 0.35 + 0.65 * g ), n = 1.0 - smoothstep( 0.3, 0.9, f ), u = k5N( p * 0.58 ), x = k7V.x - 1.0, e = k7G( p, ( x * 2.6 + u * 0.8 - 0.3 ) * smoothstep( 0.06, 0.3, g ) ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), w;',
-      '  if ( g < 0.06 + ( 1.0 - n ) * 0.26 * u || n > 0.3 && e < 0.01 && ( x < 0.5 || g < 0.25 ) ) discard; e = mix( 0.9, max( e, 0.36 ), n ) * ( 0.66 + 0.56 * x ) * mix( 0.46 + 0.8 * smoothstep( 0.2, 0.66, u ), 0.9, smoothstep( 0.9, 2.0, f ) );',
-      '  w = l * e; w *= w; g = ( l * 1.5 + 0.03 ) * e; g *= g; l *= l; k7D = sqrt( sqrt( ( w * w + 0.00004 ) / ( l * l + 0.00177 ) ) ); k7U = sqrt( sqrt( ( g * g + 0.00004 ) / ( w * w + 0.00004 ) ) ); diffuseColor.rgb *= mix( vec3( 1.04, 1.0, 0.84 ), vec3( 1.24, 1.06, 0.62 ), n * smoothstep( 0.5, 1.2, e ) ); }',
+      'else if ( k7V.z < - 150.0 ) { vec2 p = k7W * 4.4; float g = abs( dot( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ), normalize( k5C() - vOuW ) ) ), f = ( fwidth( p.x ) + fwidth( p.y ) ) * ( 0.35 + 0.65 * g ), n = 1.0 - smoothstep( 0.3, 0.9, f ), u = k5N( p * 0.58 ), x = k7V.x - 1.0, s = smoothstep( 0.02, 0.36, k7V.y + ( u - 0.5 ) * 0.22 ), e = k7G( p, ( x * 2.6 + u * 0.8 - 0.1 ) * s ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), w;',
+      '  if ( k7V.y < 0.05 + 0.2 * u || n > 0.3 && e < 0.01 && ( x < 0.16 || s < 0.7 ) ) discard; e = mix( 0.94, max( e, 0.62 ), n ) * ( 0.84 + 0.3 * x ) * mix( 0.8 + 0.34 * smoothstep( 0.2, 0.66, u ), 0.96, smoothstep( 0.9, 2.0, f ) );',
+      '  w = l * e; w *= w; g = ( l * 1.5 + 0.03 ) * e; g *= g; l *= l; k7D = sqrt( sqrt( ( w * w + 0.00004 ) / ( l * l + 0.00177 ) ) ); k7U = sqrt( sqrt( ( g * g + 0.00004 ) / ( w * w + 0.00004 ) ) ); diffuseColor.rgb *= mix( vec3( 1.02, 1.01, 0.84 ), vec3( 1.14, 1.06, 0.66 ), n * smoothstep( 0.7, 1.2, e ) ); }',
       'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); bool m = k7V.x > 0.5; bool j = m && k7V.z > - 10.0; if ( n > 0.0 ) { vec3 c = k7C( diffuseColor.rgb * ( j ? 1.5 : m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( j ? 3.6 : 4.7 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 ); float q = c.g / max( diffuseColor.g, 0.001 );',
       // (on a spray's rim and where it turns away only the leaves stay: the outline is ragged; of a heart only the leaves everywhere, so that it is no smooth ball)
       '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( j || k7V.x < 1.62 || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c * mix( vec3( 1.0 ), vec3( 1.05, 1.04, 0.8 ), smoothstep( 1.1, 1.9, q ) ), m && ! j ? n * 0.8 : n ); } }', 'if ( abs( k7V.z ) > 0.5 && k7V.z > - 150.0 ) k7D = k7K( diffuseColor.rgb );'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;' + OKO, 'varying vec3 k7V;\nvarying vec2 k7W;');
