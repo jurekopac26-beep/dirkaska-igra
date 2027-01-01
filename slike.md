@@ -75,3 +75,16 @@ Za hiter pregled: `k3-kartica.jpg` (vseh šest parov: levo prej, desno potem).
 - 604 m, VISOKA: `k3-604-prej.jpg`, `k3-604-potem.jpg`: pandani z ožjimi listi, pod šopi visijo suhi, slamnato rjavi.
 - 700 m, VISOKA: `k3-700-prej.jpg`, `k3-700-potem.jpg`: kamni in kepe na plazu imajo debelino, po cesti leži listje.
 - 700 m, VISOKA, dež: `k3-dez-700-prej.jpg`, `k3-dez-700-potem.jpg`: isto mesto v dežju.
+
+## 4. krog (`k4-…`)
+
+Podrastje, debla, veje v krošnjah in banane. `…-prej.jpg` je konec 3. kroga (`0e9278614`), `…-potem.jpg` je konec 4. kroga (`08eebe2b2`), obakrat z istih mest. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 11«.
+
+Za hiter pregled: `k4-kartica.jpg` (vseh šest parov: levo prej, desno potem).
+
+- 150 m: `k4-150-prej.jpg`, `k4-150-potem.jpg`: podrastje iz celih rastlin v krpah, okrogla debla z lubjem in lišaji, banane z raztrganimi in rumenimi listi.
+- 280 m: `k4-280-prej.jpg`, `k4-280-potem.jpg`: temne veje v krošnjah, vitka siva debla, razločne rastline na obeh bregovih.
+- 850 m: `k4-850-prej.jpg`, `k4-850-potem.jpg`: podrastje po vrstah, banane z rumenimi listi.
+- 20 m, NIZKA: `k4-nizka-20-prej.jpg`, `k4-nizka-20-potem.jpg`: podrastje na bregu tudi na najnižji stopnji iz celih rastlin.
+- 604 m, NIZKA: `k4-nizka-604-prej.jpg`, `k4-nizka-604-potem.jpg`: podrastje v krpah, banane, debla.
+- 700 m, dež: `k4-dez-700-prej.jpg`, `k4-dez-700-potem.jpg`: isto v dežju.
