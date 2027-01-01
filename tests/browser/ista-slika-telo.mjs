@@ -17,7 +17,7 @@ export async function odpri(title) {
       vse.push([id, errors]); await startTrack(page, id);
       await page.evaluate(async () => {
         const g = window.__game; if (Render.world.landmarkLoad) await Render.world.landmarkLoad;
-        g.onAction('restart'); g.pause(); g.race.player.kt = null;
+        g.onAction('restart'); g.pause(); g.race.player.kt = null; Render.ext.tekmeci.join = 0;   // (the far rivals' lighter shape comes in its own time and changes single pixels: tekmeci.test.mjs looks at it by itself)
       });
       return page;
     },

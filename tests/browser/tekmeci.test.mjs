@@ -4,8 +4,10 @@
 // bodies of Detajli avtov Preproste. The same: no pixel off by more than 24 of 255, at most 30 of the 518 thousand off by more than 2 (a
 // triangle seen edge on and turned away by a hair still gave a pixel now and then; it is not sent any more). Monaco in the rain at night: the
 // fullest picture there is.
+// The far bodies with their close points drawn as one (join): not the same picture, but one that cannot be told from it; the other checks are
+// without it.
 //   node tests/browser/tekmeci.test.mjs
-// @run 150 s
+// @run 180 s
 import { odpri, postavi, primerjaj, izpis, miruje, MEJA } from './ista-slika-telo.mjs';
 
 const { T, dirka, konec } = await odpri('the rivals\' bodies and wheels with less work (js/render-tekmeci.js)');
@@ -32,6 +34,28 @@ try {
   });
   T.check('the camera on its way: every picture the same', pot.off.every((n) => n <= 30) && pot.most <= 24 && pot.moved >= 3, JSON.stringify(pot));
   T.check('the camera on its way: the lists are not made again in every frame', pot.fills.slice(0, 5).some((n) => n < 11) && pot.fills.some((n) => n > 0), JSON.stringify(pot.fills));
+  // far off the points within half a pixel as one: the lists come by themselves, a small part of the work a picture (only the bodies drawn meanwhile)
+  await postavi(page, 800);
+  const d = await page.evaluate(() => {
+    const X = Render.ext.tekmeci, G = window.__game, P = G.race.player, I = Render.info(), cv = document.querySelector('canvas'), gl = cv.getContext('webgl2') || cv.getContext('webgl'), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    const fr = (dt) => Render.frame(dt || 0, 1, P, 'chase', {}), pic = () => { fr(); const p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; }, cost = () => { I.autoReset = false; I.reset(); fr(); I.autoReset = true; return [I.render.calls, Math.round(I.render.triangles * 3 / 1000)]; };
+    const off = (a, b) => { const r = [0, 0, 0, 0]; for (let i = 0; i < a.length; i += 4) { const e = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (e > 2) r[0]++; if (e > 24) r[1]++; if (e > 64) r[2]++; if (e > r[3]) r[3] = e; } return r; };
+    const N = G.race.cars.filter((c) => c !== P), up = new Set(); for (const c of N) for (let o = Render.viewOf(c).body; o; o = o.parent) up.add(o);
+    const rest = Render.scene.children.filter((o) => !up.has(o) && o.visible), only = (yes) => { for (const o of rest) o.visible = !yes; };
+    // pictures until no list has been made for so long that none is on its way
+    const lists = () => { let n = 0, first = 0, j = X.joins, still = 0; const j0 = j; while (still < 70 && n < 1500) { fr(); n++; still++; if (X.joins !== j) { j = X.joins; still = 0; first = first || n; } } return { made: j - j0, first, n: n - still }; };
+    const r = {}, a = pic(); r.was = cost(); r.none = X.far; X.join = 0.5; only(true); r.half = lists(); only(false); r.pic = off(a, pic()); r.now = cost(); r.far = [X.far, X.bodies];
+    X.join = 0.25; fr(); r.less = [X.far, X.bodies]; X.join = 0.5; fr();
+    // the last of the field knocked: whole again at once, its new lists only after a while
+    const c = N.reduce((a, b) => Math.hypot(a.x - P.x, a.z - P.z) > Math.hypot(b.x - P.x, b.z - P.z) ? a : b), j = X.joins; only(true); fr(); const f = X.far; for (let k = 0; k < 4; k++) Core.applyDamage(c, 0.2, (k & 1 ? 1 : -1) * c.m.len / 2, (k & 2 ? 1 : -1) * c.m.wid / 2);
+    let least = f, n = 0; for (let i = 0; i < 20; i++) { fr(1 / 60); least = Math.min(least, X.far); } while (X.far < f && n < 400) { fr(1 / 60); n++; } r.knock = { f, least, n, made: X.joins - j }; only(false);
+    X.join = 0; fr(); r.zero = X.far; return Object.assign(r, { px: w * h });
+  });
+  T.check('far bodies with the close points as one: none without it, all of the field with it, fewer when less is asked', d.none === 0 && d.zero === 0 && d.far[0] >= 15 && d.less[0] < d.far[0], JSON.stringify(d));
+  T.check('their lists: one after another, each over many pictures', d.half.made >= d.far[0] && d.half.first >= 15 && d.half.n >= d.half.made * 10, JSON.stringify(d.half));
+  T.check('with them at least 20 thousand vertices fewer, as many calls', d.was[1] - d.now[1] >= 20 && d.now[0] === d.was[0], JSON.stringify([d.was, d.now]));
+  T.check('with them single pixels off, hardly any by much', d.pic[0] <= d.px * 0.002 && d.pic[1] <= 40 && d.pic[2] <= 5, JSON.stringify([d.pic, d.px]));
+  T.check('a knocked one is drawn whole at once, with the points as one after a while again', d.knock.least < d.knock.f && d.knock.n >= 15 && d.knock.n < 400 && d.knock.made >= 1, JSON.stringify(d.knock));
   // the six nearest knocked about from all four corners; wheels of the nearest in the view: a burnt one (its own material), a lost one, a squashed one, and other tyres on the next two
   await postavi(page, 800); const was = await page.evaluate(() => Render.ext.tekmeci.builds);
   const L = await page.evaluate(() => {
