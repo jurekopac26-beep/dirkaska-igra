@@ -380,9 +380,16 @@
       for (let i = 0; i < N; i++) { const u = up[e][i], b = i * PK, last = Math.min(lerp(PN[PK - 1], PV[PK - 1], u), ...lim.slice(Math.max(0, i - 3), i + 4));
         for (let k = 0; k < PK; k++) { let o = lerp(PN[k], PV[k], u); if (k > 3) o = Math.min(o, lerp(O[b + 3], last, (k - 3) / (PK - 4))); O[b + k] = o;
           const x = X(i, o), z = Z(i, o); Y[b + k] = lerp(vrGround(x, z) - T.hy[i], Math.max(-0.3, lerp(-0.3, API.vrFar(x, z) - T.hy[i], clamp((o - 7.5) / 15, 0, 1))), u); } }
+      // the start of a rock's limit (def.rock: its first ten metres come in at 1:2) where no bank stands yet: the bank's end is drawn along it, its foot just inside the limit (K: that foot, m from the
+      // road's middle, 0 elsewhere; the columns 4 on move out to it), else the car was held on a line in the open (at 722 to 732 m on the left)
+      const K = new Float32Array(N);
+      for (const [rs, m0, a] of T.def.rock || []) if (rs === sd) for (let i = 0; i < N; i++) { const f = (i * T.ds - T.startS - m0) / 2.5; if (f < -0.9 || f > 4.4 || a[0] - a[4] < 40) continue;
+        const j = Math.floor(clamp(f, 0, 3.999)), L = lerp(a[j], a[j + 1], clamp(f, 0, 4) - j) / 10, b = i * PK, z = O[b + PK - 1]; if (z < L + 4) continue;
+        K[i] = L - 0.7; for (let k = 4; k < PK; k++) O[b + k] = k < 7 ? L + [-0.7, 0.1, 1.2][k - 4] : lerp(L + 1.2, z, (k - 6) / (PK - 7)); }
       for (let i = 0; i < N; i++) { const s = i * T.ds, b = i * PK, c = C[i] = up[e][i] * (0.8 + 1.4 * zn(s / 9, 91 + e)) * (1 - sstep(0.52, 0.7, zn(s / 17, 95 + e)));
         for (let k = 0; k < PK; k++) { let m = 0, q = 0; for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) { const w = 5 - Math.abs(i - j); m += Y[j * PK + k] * w; q += w; } m /= q;
           if (k > 3) m = Math.max(m, c > 0.05 ? c - 0.3 + 0.2 * (O[b + k] - PV[4]) : -99) + (zn(s / 5.3 + k * 37, 97 + e) - 0.5) * (k < 5 ? 0.2 : 0.55) - (k > 3 ? 0.85 * struga(e, i, O[b + k], 1.7) : 0);
+          if (K[i] && k > 4) m = Math.max(m, 0.75 + 0.3 * (O[b + k] - K[i]) + 0.3 * zn(s / 2.3 + k * 11, 99 + e));
           H[b + k] = T.hy[i] + m; } }
       pasO.push(O); pasH.push(H); pasC.push(C); }
     // the grid's vertices beside the road go just under the strip, up or down

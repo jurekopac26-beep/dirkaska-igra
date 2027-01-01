@@ -385,3 +385,5 @@ Odločitev uporabnika: popoldanska luč in bale ostanejo, ograja je preveč viju
 - **Tla** (`js/world-sosnova.js`, VISOKA in SREDNJA): brez WebGL 2 se senčilo tal ni prevedlo (`dFdx` brez razširitve), zato tal ni bilo. Zdaj z WebGL 2 ostane `textureGrad`, brez njega se slika zemlje prebere pred pogojem in razširitve ne potrebuje.
 - **Stranske ceste in parkirišča** (`js/world-sosnova-obcestje.js`): slika asfalta se prebere pred `discard`.
 - Videz z WebGL 2 je enak. Slike in meritve: veja `slike/sosnova-k1250-2912`, mapa `k1250`.
+
+- **Lom ceste 280–300 m** (31. 12. 2026, K1875): lom je v osi ceste (smer −94° → −68° na 270–296 m, nato −68° → −137° na 300–320 m; širina stalna), ni napaka risanja. Os se ne spreminja, zato samo zapisano.

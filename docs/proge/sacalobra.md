@@ -106,7 +106,7 @@ Cesta na 1950–4100 m je spuščena na višinski model Copernicus GLO-30. **Vo�
 
 ## Tretja faza 23. 12. 2026 (čim bolj podobno resnici)
 
-**Preneseno 27. 12. 2026 na vejo videza** (`proge/sacalobra-faza-3-2412` @ `329661c4b`): pečine s policami in razpokami (`js/world-sacalobra.js`), slike in ta zapis; petlja vozla brez sredinske črte se vklopi v `js/world-sacalobra-videz.js`. **Še ne deluje**, dokler skupna `js/world-prelaz.js` in `js/world.js` ne dobita kljuk `L.crag` (razgibani balvani), `archSit` (stebri portalov do tal), `L.farLod` in `API.cullAdd` (manj oglišč na NIZKI); koda na strani proge je pripravljena. Številke obremenitve spodaj so z njimi.
+**Preneseno 27. 12. 2026 na vejo videza** (`proge/sacalobra-faza-3-2412` @ `329661c4b`): pečine s policami in razpokami (`js/world-sacalobra.js`), slike in ta zapis; petlja vozla brez sredinske črte se vklopi v `js/world-sacalobra-videz.js`. Kljuke `L.crag` (razgibani balvani), `archSit` (stebri portalov do tal), `L.farLod` in `API.cullAdd` (manj oglišč na NIZKI) so v skupnih `js/world-prelaz.js` in `js/world.js` priključene od 31. 12. 2026 (K1875): na NIZKI največ 754 tisoč oglišč (prej 849) in 235 klicev (prej 245). Drevesa pri 3290 m na NIZKI: izmerjeno, vsa vidna stojijo na tleh; videz lebdenja dela megla, ki tla zakrije prej kot temne krošnje. Številke obremenitve spodaj so z njimi.
 
 Prevožena vsa proga (kamera za avtom, posnetek na 50 m, obe smeri; dež in noč na 100, 850, 2050, 3500 in 4500 m), primerjava z OpenStreetMap (ODbL 1.0). Slike pred/po: `docs/slike/sacalobra-faza-3-2412/`. Os, višina, širina, meje vožnje in `def.hills` so v igri pred in po številčno enaki; obe stikali v `js/world-prelaz.js` veljata samo za Sa Calobro.
 
