@@ -59,12 +59,14 @@
   const dry = (x, z) => { const u = clamp((x + 840) / 20, 0, 52.99), v = clamp((z + 1020) / 20, 0, 80.99), i = Math.floor(u), j = Math.floor(v), at = (p, q) => DRY.charCodeAt(q * 54 + p) - 48;
     return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j) / 9; };
   const tint = (d, f) => [lerp(0.94, 1.2, d) * f, lerp(0.99, 0.96, d) * f, lerp(0.96, 1.26, d) * f];   // (over the grass picture, itself a lush green)
-  const SAND = [1.5, 1.08, 1.55];   // (the bare dune sand over the same picture; the ground's shader knows it by its red against its green)
+  const NEEDLE = [1.2, 0.73, 0.76], MOSS = [0.86, 0.7, 0.6], SAND = [1.5, 1.08, 1.55];   // (the bare dune sand over the same picture; the ground's shader knows it by its red against its green)
 
   // the unmown grass in the ground's own colours: drier, with greener hollows
   const mod0 = LK.colMod;
   LK.colMod = (P) => { const f = mod0(P); return (x, z, c, dd) => {
-    f(x, z, c, dd); const g = A.nrLCf(x, z, 0); if (g <= 0) return;
+    f(x, z, c, dd); const g = A.nrLCf(x, z, 0), fo = A.nrLCf(x, z, 1);
+    if (fo > 0.05 && c[1] > 0.84 && c[0] > c[1] * 1.1) { const t = fo * 0.9 * (1 - 0.75 * sstep(0.64, 0.8, P.n3(x * 1.4 + 70, z * 1.4 + 11))); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], NEEDLE[q], t); }   // (the wood on the dunes: its sand under needles, bare in places only)
+    if (g <= 0) return;
     const m = P.n3(x * 1.6 + 800, z * 1.6), k = 0.95 + (P.n5(x * 0.55 + 300, z * 0.55) - 0.5) * 0.14 + (m - 0.5) * 0.06, w = dd >= 0.5 && wild(x, z) ? lerp(0.3, 0.02, P.n3(x * 1.9 + 45, z * 1.9 - 12)) : 0;
     const t = tint(clamp(dry(x, z) + w, 0, 1), k), s = sstep(0.66, 0.86, P.n3(x * 0.8 - 130, z * 0.8 + 60)) * 0.55;   // (the sand of the old dunes through thin grass, where the track's own colours have it)
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(t[q], SAND[q] * k, s), g); }; };
@@ -100,13 +102,13 @@
     #endif
     vLe = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );`;
   // (chained on what the material has: World's own additions come after this and chain on it in turn)
-  function patch(m, key, frag, tex, vtx, head) {
+  function patch(m, key, frag, tex, vtx, head, att) {   // (att: the mesh's attribute aPo passed on as vPo)
     const base = m.onBeforeCompile, k0 = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) {
       if (base) base.call(this, sh, r);
       sh.uniforms.uLeaf = { value: tex };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', VAR).replace('#include <project_vertex>', vtx || VTX);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', VAR + '\nuniform sampler2D uLeaf;' + (head || '')).replace('#include <color_fragment>', '#include <color_fragment>\n{' + frag + '\n}');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', VAR + (att ? '\nattribute vec3 aPo; varying vec3 vPo;' : '')).replace('#include <project_vertex>', (vtx || VTX) + (att ? '\nvPo = aPo;' : ''));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', VAR + '\nuniform sampler2D uLeaf;' + (att ? '\nvarying vec3 vPo;' : '') + (head || '')).replace('#include <color_fragment>', '#include <color_fragment>\n{' + frag + '\n}');
     };
     m.customProgramCacheKey = function () { return k0.call(this) + key; }; m.needsUpdate = true;
   }
@@ -159,11 +161,35 @@
       float lu = clamp( vColor.g / mix( 0.93, 0.72, wd ), 0.5, 1.15 );
       diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * mix( mix( lw, sn, sd * 0.9 ), fl, wd ) * lu, su );
     }`;
-  const EDGE = `
-    float lf = texture2D( uLeaf, vLf.xz * 0.31 ).r * 0.55 + texture2D( uLeaf, vLf.zx * 0.083 ).r * 0.45;
-    diffuseColor.a = smoothstep( 0.2, 0.62, diffuseColor.a * ( 0.45 + 1.1 * lf ) ) * 0.88; diffuseColor.rgb *= 0.8 + 0.4 * lf;`;
-
-  // ---- soft patches and strips: one see-through mesh per 256 m
+  // the soft strips and patches: the same ground drawn over what lies under them, its edge eaten out by the tufts
+  const RIM = `
+    float lf = texture2D( uLeaf, vLf.xz * 0.31 ).g * 0.55 + texture2D( uLeaf, vLf.zx * 0.083 ).r * 0.45;
+    diffuseColor.a = smoothstep( 0.4, 0.6, diffuseColor.a * ( 0.35 + 1.3 * lf ) );`;
+  // the traps' gravel: grey, in clumps and hollows, harrowed along the track (vPo.x: metres from its middle; the furrows gone where they would be finer than a pixel), here and there a weed
+  const PROD = `
+    vec2 p = vLf.xz; vec3 n0 = texture2D( uLeaf, p * 0.0213 ).rgb, n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb, n3 = texture2D( uLeaf, p.yx * 0.71 ).rgb;
+    vec3 gm = texture2D( map, vUv, 12.0 ).rgb * vColor.rgb;
+    float fu = sin( ( vPo.x + ( n1.r - 0.5 ) * 0.9 ) * 13.1 ) * ( 1.0 - smoothstep( 20.0, 55.0, vLe ) ) * step( 0.1, vPo.x );
+    float k = ( 0.8 + 0.2 * n2.b + 0.2 * n3.b ) * ( 0.8 + 0.24 * n2.g + 0.16 * n3.g ) * ( 0.84 + 0.32 * n1.r ) * ( 0.9 + 0.2 * n0.r ) * ( 1.0 + 0.09 * fu );
+    vec3 gv = mix( gm, gm * vec3( 1.05, 1.0, 0.9 ), smoothstep( 0.4, 0.7, n0.r ) ) * k;
+    float we = smoothstep( 0.72, 0.84, n1.g * 0.55 + n0.r * 0.45 + ( n2.g - 0.5 ) * 0.2 );
+    diffuseColor.rgb = diffuse * mix( gv, vec3( 0.36, 0.42, 0.22 ) * ( 0.7 + 0.6 * n2.g ), we * 0.75 );`;
+  // the ways (aPo: metres from the middle, half the width, the class 0 asphalt, 1 gravel, 2 earth + how far it is gone at a cut end): two ruts and grass between them where cars drive, a path
+  // trodden in its middle, needles and litter at the sides of both; asphalt with sand and litter along its edges
+  const POT = `
+    vec2 p = vLf.xz; vec3 n0 = texture2D( uLeaf, p * 0.0213 ).rgb, n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb;
+    float cl = floor( vPo.z + 0.02 ), gone = clamp( ( vPo.z - cl ) / 0.45, 0.0, 1.0 ), h = vPo.y, o = vPo.x + ( n1.r - 0.5 ) * 0.5, tf = n1.g * 0.5 + n2.g * 0.5;
+    if ( gone > 0.03 && tf * 0.7 + n0.r * 0.3 < gone * 0.95 ) discard;
+    if ( cl > 0.5 ) {
+      float ea = step( 1.5, cl ), car = smoothstep( 1.0, 1.5, h ), rut = car * ( 1.0 - smoothstep( 0.16, 0.5, abs( abs( o ) - 0.8 ) ) ), tr = ( 1.0 - car ) * ( 1.0 - smoothstep( 0.25, 0.95, abs( o ) / max( h, 0.1 ) ) );
+      vec3 c = mix( mix( vec3( 0.5, 0.475, 0.42 ), vec3( 0.46, 0.375, 0.26 ), ea ), mix( vec3( 0.6, 0.575, 0.52 ), vec3( 0.62, 0.54, 0.41 ), ea ), max( rut, tr ) );
+      float gs = car * ( 1.0 - smoothstep( 0.12, 0.5, abs( o ) ) ) * smoothstep( 0.36, 0.56, n0.r * 0.6 + tf * 0.4 );
+      c = mix( c, vec3( 0.38, 0.41, 0.22 ), gs * 0.8 ) * ( 0.82 + 0.18 * n2.b + 0.2 * n2.g ) * ( 0.86 + 0.28 * n1.r ) * ( 1.0 - 0.2 * rut * smoothstep( 0.55, 0.75, n0.r ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * c, 1.0 - smoothstep( 0.87, 0.96, vColor.b / max( vColor.r, 0.05 ) ) );
+    } else {
+      float rim = smoothstep( h - 0.6, h - 0.05, abs( vPo.x ) + ( n1.r - 0.5 ) * 0.7 + ( n2.g - 0.5 ) * 0.4 ) * step( 0.1, h );
+      diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.86 + 0.28 * n1.r ) * ( 0.93 + 0.14 * n2.b ), diffuse * vec3( 0.47, 0.42, 0.32 ) * ( 0.75 + 0.5 * n2.g ), rim * 0.7 );
+    }`;
   function soft(name) {
     const ch = new Map(), cell = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let B = ch.get(k); if (!B) ch.set(k, B = { p: [], c: [], i: [] }); return B; };
     const put = (B, p, c, a) => { B.p.push(p[0], p[1], p[2]); B.c.push(c[0], c[1], c[2], a); return B.p.length / 3 - 1; };
@@ -179,11 +205,16 @@
       },
       done(root, mat) {
         for (const B of ch.values()) { if (!B.i.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 4)); g.setIndex(B.i);
-          const n = new Float32Array(B.p.length); for (let q = 1; q < n.length; q += 3) n[q] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+          const n = new Float32Array(B.p.length); for (let q = 1; q < n.length; q += 3) n[q] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); const u = new Float32Array(B.p.length / 3 * 2); for (let q = 0; q < u.length / 2; q++) { u[2 * q] = B.p[3 * q] / 14; u[2 * q + 1] = -B.p[3 * q + 2] / 14; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
           const m = new THREE.Mesh(g, mat); m.name = name; m.userData.rob = m.userData.lj = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); root.add(m); }
       } };
   }
-  const softMat = (lift) => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: lift, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (only the paths' edges in front of what they lie on: a patch stays under the paved strips laid over it)
+  const softMat = (lift, map) => new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: lift, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });   // (only the paths' edges in front of what they lie on: a patch stays under the paved strips laid over it)
+
+  // a patch's own colour -> the ground's kinds that its shader knows: needles, sand, moss or a little lighter or darker grass
+  const kind = (p, c) => {
+    if (c[0] > c[1] * 1.15 && c[0] < 0.66) return NEEDLE; if (c[0] > c[1] * 1.05 && c[0] > 0.6) return SAND; if (c[1] < 0.47 && c[2] < 0.26) return MOSS;
+    const g = nrGCol(p[0], p[2]), f = clamp((c[0] + c[1]) / 0.84, 0.88, 1.1); return [g[0] * f, g[1] * f, g[2] * f]; };
 
   // the seven-sided patches: through the shared hook (chaseBt.mehka) and, from js/world-realizem-bt.js's own soil, by their rim's colour
   function layExtra(all, o, S) {
@@ -191,30 +222,31 @@
     const own = (g) => { if (!g || seen.has(g)) return g; seen.add(g); const triO = g.triO;
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
         if (!(cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6)) return triO.call(this, a, b, c, col, inn, cb, cc, ...uv);
-        if (a !== c0) { c0 = a; P = []; } P.push(b); if (P.length > 2 && c === P[0]) { S.patch(a, P, col); c0 = null; } };
+        if (a !== c0) { c0 = a; P = []; } P.push(b); if (P.length > 2 && c === P[0]) { S.patch(a, P, kind(a, col)); c0 = null; } };
       return g; };
-    if (BT) BT.mehka = (ctr, Q, col) => S.patch(ctr, Q, col);
+    if (BT) BT.mehka = (ctr, Q, col) => S.patch(ctr, Q, kind(ctr, col));
     o.scen.get = function (x, z) { return own(get0.call(this, x, z)); };
     try { return all.call(LK, o); } finally { if (BT) BT.mehka = was; if (had) o.scen.get = get0; else delete o.scen.get; for (const g of seen) delete g.triO; }
   }
 
-  // the overgrown edges of the unpaved ways: along every open edge of their meshes a strip of the ground's colour, over the way and beside it
-  function edges(root, avg, S) {
+  // the overgrown edges of the unpaved ways and the traps: along every open edge of their meshes a strip of the ground itself, over the gravel and beside it
+  const isTrap = (m) => { const g = m.geometry.attributes, t = m.material.map; return !!(t && t.image && t.image.width === 128 && g.color && g.uv && Math.abs(g.uv.getX(0) - g.position.getX(0) / 2.5) < 1e-3); };
+  function edges(root, S) {
     const E = new Map(), key = (x, z) => Math.round(x * 50) + ',' + Math.round(z * 50);
     root.traverse(m => {
-      if (!m.isMesh || (m.name !== 'osmWays' && m.name !== 'poti')) return;
+      if (!m.isMesh || Array.isArray(m.material)) return; const way = m.name === 'osmWays' || m.name === 'poti'; if (!way && !isTrap(m)) return;
       const g = m.geometry, P = g.attributes.position, C = g.attributes.color, I = g.index, n = I ? I.count : P.count, at = (k) => (I ? I.getX(k) : k); if (!C) return;
       for (let k = 0; k + 2 < n; k += 3) {
         const t = [at(k), at(k + 1), at(k + 2)]; if (C.itemSize === 4 && Math.min(...t.map(v => C.getW(v))) < 0.5) continue;
-        if (!t.every(v => C.getX(v) - C.getZ(v) > 0.12)) continue;   // (gravel and earth only: asphalt's edge is an edge)
-        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)])); }
+        if (way && !t.every(v => C.getX(v) - C.getZ(v) > 0.12)) continue;   // (gravel and earth only: asphalt's edge is an edge)
+        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : way || [a, b].every(v => C.getZ(v) < C.getX(v) * 0.87) ? [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way] : null); }   // (a trap's rim is its darker lip)
       } });
     let n = 0;
     for (const e of E.values()) {
-      if (!e) continue; const [a, b, c] = e, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
+      if (!e) continue; const [a, b, c, way] = e, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
       let nx = -dz / l, nz = dx / l; if (nx * (c[0] - a[0]) + nz * (c[2] - a[2]) < 0) { nx = -nx; nz = -nz; }   // (towards the way)
-      const w = (p) => 0.12 + 0.3 * A.NR.n3(p[0] * 14, p[2] * 14), B = S.cell(a[0], a[2]), v0 = B.p.length / 3;
-      for (const p of [a, b]) { const gc = nrGCol(p[0] - nx * 0.5, p[2] - nz * 0.5), col = [gc[0] * avg[0], gc[1] * avg[1], gc[2] * avg[2]], i = w(p); S.put(B, [p[0] - nx * 0.4, p[1] + 0.012, p[2] - nz * 0.4], col, 0); S.put(B, [p[0], p[1] + 0.012, p[2]], col, 1); S.put(B, [p[0] + nx * i * 1.7, p[1] + 0.012, p[2] + nz * i * 1.7], col, 0); }
+      const w = (p) => (way ? 0.2 + 0.5 * A.NR.n3(p[0] * 14, p[2] * 14) : 0.3 + 1.2 * A.NR.n3(p[0] * 9, p[2] * 9)), dc = Math.max(0.05, nx * (c[0] - a[0]) + nz * (c[2] - a[2])), tc = ((c[0] - a[0]) * dx + (c[2] - a[2]) * dz) / (l * l), sl = (c[1] - lerp(a[1], b[1], tc)) / dc, B = S.cell(a[0], a[2]), v0 = B.p.length / 3;
+      for (const p of [a, b]) { const col = nrGCol(p[0] - nx * 0.5, p[2] - nz * 0.5).slice(0, 3), i = w(p); S.put(B, [p[0] - nx * 0.4, p[1] + 0.012, p[2] - nz * 0.4], col, 0); S.put(B, [p[0], p[1] + 0.012, p[2]], col, 1); S.put(B, [p[0] + nx * i, p[1] + 0.012 + sl * i, p[2] + nz * i], col, 0); }
       const up = -nx * dz + nz * dx > 0 ? 0 : 1;   // (which way round looks up)
       for (const q of [0, 1]) { const r = [v0 + q, v0 + q + 1, v0 + q + 4, v0 + q + 3]; B.i.push(...(up ? [r[0], r[1], r[2], r[0], r[2], r[3]] : [r[0], r[2], r[1], r[0], r[3], r[2]])); }
       n++;
@@ -244,29 +276,32 @@
   }
 
   World.ext.bikernieki = function* (scene, tex, opts, api) {
-    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), E = soft('robPoti'), all = LK.extra, ground = LK.ground; let avg = [0.35, 0.49, 0.22], pic = null, gCol = null, nStem = 0, out;
+    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), E = soft('robPoti'), all = LK.extra, ground = LK.ground; let pic = null, tla = null, map = null, gCol = null, nStem = 0, out;
     try {
-      LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); if (m.map && m.map.avgCol) avg = m.map.avgCol; pic = ownTex(leafTex()); if (cut) { m.userData.grassLook = true; patch(m, 'bkTlaN', TLA, ownTex(tlaTex()), FAR); } };   // (marked: World's grassLook would put its own shader in place of this one)
+      LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); pic = ownTex(leafTex()); if (cut) { map = m.map; tla = ownTex(tlaTex()); m.userData.grassLook = true; patch(m, 'bkTlaN', TLA, tla, FAR); } };   // (marked: World's grassLook would put its own shader in place of this one)
       LK.extra = (o) => { gCol = A.NR.G.col; const r = cut ? layExtra(all, o, S) : all.call(LK, o); if (cut) nStem = stems(o.root); return r; };
       const it = inner(scene, tex, opts, api); out = it && typeof it.next === 'function' ? yield* it : it;
     } finally { LK.extra = all; LK.ground = ground; }
     const root = out.root, st = LK.videz7 = { patches: S.n, edges: 0, stems: nStem, crowns: 0, gravel: 0 };
     yield;
-    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, avg, E); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
-    for (const [B, lift] of [[S, false], [E, true]]) { const sm = softMat(lift); patch(sm, 'bkRob', EDGE, pic); B.done(root, sm); }
+    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, E); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
+    if (cut) for (const [B, lift] of [[S, false], [E, true]]) { const sm = softMat(lift, map); sm.userData.grassLook = true; patch(sm, 'bkRobN', TLA + RIM, tla, FAR); B.done(root, sm); }
     const low = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(low, 'bkLow' + cut, LOW(cut), pic);
-    const trees = new Set(), beds = new Set(), sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
+    const trees = new Set(), beds = new Set(), ways = new Set(), T = A.T, sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
     root.traverse(m => {
       if (!m.isMesh || Array.isArray(m.material)) return;
       if (m.isInstancedMesh && m.userData.tb) trees.add(m.material);
       else if (m.name === 'woodFloor') m.material = low;
-      else if (m.material.map && m.material.map.image && m.material.map.image.width === 128 && m.geometry.attributes.color && m.geometry.attributes.uv) {   // the traps: the builder's waves taken out of the colours, low broad unevenness left
-        const { position: P, color: C, uv: U } = m.geometry.attributes; if (Math.abs(U.getX(0) - P.getX(0) / 2.5) > 1e-3) return;
-        for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), f = (0.97 + 0.08 * (A.NR.n3(x * 0.9, z * 0.9) - 0.5)) / (C.getX(k) > 0.7 ? sine(x, z) : 1); C.setXYZ(k, C.getX(k) * f, C.getY(k) * f, C.getZ(k) * f); }
-        C.needsUpdate = true; st.gravel++; beds.add(m.material);
+      else if (m.name === 'osmWays') ways.add(m.material);
+      else if (isTrap(m)) {   // the traps: the builder's waves taken out of the colours, low broad unevenness left
+        const { position: P, color: C } = m.geometry.attributes, O = new Float32Array(P.count * 3);
+        for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), f = (0.97 + 0.08 * (A.NR.n3(x * 0.9, z * 0.9) - 0.5)) / (C.getX(k) > 0.7 ? sine(x, z) : 1); C.setXYZ(k, C.getX(k) * f, C.getY(k) * f, C.getZ(k) * f);
+          if (cut) { const i = nrNear(x, z).i; if (i >= 0) O[3 * k] = Math.abs((x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]); } }   // (metres from the track's middle: the harrow's furrows run along it)
+        if (cut) m.geometry.setAttribute('aPo', new THREE.BufferAttribute(O, 3)); C.needsUpdate = true; st.gravel++; beds.add(m.material);
       }
     });
-    for (const m of beds) patch(m, 'bkPr', GRAV, pic, FAR, '\n#define uVzK ( uVzK * 0.15 )');   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
+    for (const m of beds) patch(m, 'bkPr' + cut, cut ? PROD : GRAV, cut ? tla : pic, FAR, '\n#define uVzK ( uVzK * 0.15 )', cut);   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
+    if (cut) for (const m of ways) patch(m, 'bkPot', POT, tla, FAR, '', true);
     for (const m of trees) { patch(m, 'bkKr' + cut, CROWN(cut), pic); st.crowns++; }
     return out;
   };

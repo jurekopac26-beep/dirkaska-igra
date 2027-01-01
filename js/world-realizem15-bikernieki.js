@@ -190,14 +190,16 @@
   }
   function fan(D, P, lift) {   // one part inside one of the terrain's triangles: a fan, lift over the ground (slivers skipped)
     if (P.length < 3) return;
-    const V = P.map(p => [p[0], nrGround(p[0], p[1]) + lift, p[1]]), UV = P.map(p => [p[0] / 8, -p[1] / 8]), CL = P.map(p => [p[2], p[3], p[4]]);
+    const V = P.map(p => [p[0], nrGround(p[0], p[1]) + lift, p[1]]), UV = P.map(p => [p[0] / 8, -p[1] / 8]), CL = P.map(p => [p[2], p[3], p[4]]), W = D.w || (D.w = []);
     for (let k = 1; k + 1 < P.length; k++) {
       const a2 = (P[k][0] - P[0][0]) * (P[k + 1][1] - P[0][1]) - (P[k][1] - P[0][1]) * (P[k + 1][0] - P[0][0]);
       if (Math.abs(a2) < 2e-6) continue;
       D.g.triUp(V[0], V[k], V[k + 1], [CL[0], CL[k], CL[k + 1]], [UV[0], UV[k], UV[k + 1]]); D.n++;
+      const O = D.g.P, l = O.length, same = Math.abs(O[l - 6] - V[k][0]) + Math.abs(O[l - 4] - V[k][2]) < 1e-9;   // (triUp turns a triangle that looks down)
+      for (const q of same ? [0, k, k + 1] : [0, k + 1, k]) W.push(P[q][5], P[q][6], P[q][7]);
     }
   }
-  function drape(D, P, lift) {   // P: convex, its points [x, z, r, g, b]; by the terrain's columns, then its cells, then each cell's diagonal
+  function drape(D, P, lift) {   // P: convex, its points [x, z, r, g, b, and for the look (js/world-bikernieki-videz7.js, attribute aPo): metres from the middle, half the width, the class + 0.45 × how far it has faded]; by the terrain's columns, then its cells, then each cell's diagonal
     const G = D.G, C = API.NRC || 8; let x0 = 1e9, x1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
     let rest = P;
     for (let i = Math.floor((x0 - G.x0) / C); rest.length >= 3; i++) {
@@ -337,13 +339,14 @@
     let metres = 0;
     for (const { kind, f0, f1, U, run } of all) {
       const hw = HW[kind], base = COL[kind];
-      const vtx = (p, u) => {   // a cut end fades into the ground's own colour over its last FADE m
+      const cl = base === ASPHALT ? 0 : base === GRAVEL ? 1 : 2, po = (p, c, sd, t) => [sd * Math.hypot(p[0] - c[0], p[1] - c[1]), hw, cl + 0.45 * t];
+      const vtx = (p, u, c, sd) => {   // a cut end fades into the ground's own colour over its last FADE m
         const w = clamp(Math.max(f0 ? 1 - u / FADE : 0, f1 ? 1 - (U - u) / FADE : 0), 0, 1);
-        if (w <= 0) return [p[0], p[1], base[0], base[1], base[2]];
+        if (w <= 0) return [p[0], p[1], base[0], base[1], base[2], ...po(p, c, sd, 0)];
         const gc = nrGCol(p[0], p[1]), t = w * w * (3 - 2 * w);
-        return [p[0], p[1], base[0] + (gc[0] * 1.2 - base[0]) * t, base[1] + (gc[1] * 1.2 - base[1]) * t, base[2] + (gc[2] * 1.2 - base[2]) * t];
+        return [p[0], p[1], base[0] + (gc[0] * 1.2 - base[0]) * t, base[1] + (gc[1] * 1.2 - base[1]) * t, base[2] + (gc[2] * 1.2 - base[2]) * t, ...po(p, c, sd, t)];
       };
-      for (let k = 0; k + 1 < run.length; k++) { const p = run[k], q = run[k + 1]; quad(tile(p.c[0], p.c[1]), [vtx(p.a, p.u), vtx(q.a, q.u), vtx(q.b, q.u), vtx(p.b, p.u)], LIFT[kind]); }
+      for (let k = 0; k + 1 < run.length; k++) { const p = run[k], q = run[k + 1]; quad(tile(p.c[0], p.c[1]), [vtx(p.a, p.u, p.c, -1), vtx(q.a, q.u, q.c, -1), vtx(q.b, q.u, q.c, 1), vtx(p.b, p.u, p.c, 1)], LIFT[kind]); }
       for (const s of run) keep(s.c[0], s.c[1], Math.max(hw + 1.5, 2.4));
       metres += run[run.length - 1].u - run[0].u;
     }
@@ -351,7 +354,7 @@
     const mat = new THREE.MeshLambertMaterial({ map: o.tex.asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (const D of tiles.values()) {
       if (D.g.empty) continue;
-      const m = new THREE.Mesh(D.g.geometry(), mat);
+      const m = new THREE.Mesh(D.g.geometry(), mat); m.geometry.setAttribute('aPo', new THREE.Float32BufferAttribute(D.w, 3));
       m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'osmWays'; o.root.add(m); st.osmTris += D.n; st.osmTiles++;
     }
     // the gates: five bars between two posts, closed across the way, as wide as it
