@@ -21,12 +21,15 @@ const watch = () => {
   const f0 = Render.frame, L = window.__takoj = { races: [] }; let of = null, R = null;
   Render.frame = function (dt, a, car, mode, o) {
     const out = f0.apply(this, arguments), g = window.__game, r = g && g.race;
-    if (r && of !== r) { of = r; R = { id: r.track.def.id, t: 0, n: 0, ph: [], bad: [], v: [], done: false }; L.races.push(R); }
+    if (r && of !== r) { of = r; R = { id: r.track.def.id, t: 0, rt: 0, n: 0, ph: [], bad: [], v: [], done: false }; L.races.push(R); }
     if (r && R && !R.done) {
       const P = r.player, c = Render.camera.position, d = [c.x - P.x, c.y - P.y, c.z - P.z];
       if (R.ph[R.ph.length - 1] !== g.phase) R.ph.push(g.phase);
       const go = g.phase === 'racing' && !r.flyOn;   // (START; a flying start: the player's own car)
-      if (go) R.done = true; else R.t += dt;
+      // (in the race its own clock, not the drawn frames' time: a slow machine's frame takes longer than the most the race is stepped in one
+      // (js/game.js, 1/30-1/15 s), the rest is let go on purpose; on the CI at 87 ms a frame the sum was 4.5 s for a start of 3.4 s)
+      if (g.phase !== 'racing') R.t += dt; else if (!go || R.rt) { R.t += r.time - R.rt; R.rt = r.time; }
+      if (go) R.done = true;
       R.n++; R.v.push([Math.hypot(d[0], d[2]), d[1]]);
       const M = document.getElementById('menu-host'), over = ['zb-card', 'pk-fly'].filter(i => document.getElementById(i)).concat(M && M.shadowRoot && getComputedStyle(M).display !== 'none' && M.shadowRoot.querySelector('.scr') ? ['menu'] : []);
       const why = [car !== P && 'not the player', mode !== 'chase' && 'camera ' + mode, Render.cam.shot && 'a shot', document.getElementById('hud').classList.contains('shot') && 'the HUD of a shot', g.screen !== 'none' && 'screen ' + g.screen].concat(over).filter(Boolean).join('+');
