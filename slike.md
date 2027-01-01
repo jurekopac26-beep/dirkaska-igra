@@ -19,3 +19,12 @@ Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista k
 - NIZKA, 403 m: `0403-nizka-prej.jpg`, `0403-nizka-potem.jpg`: redkejše rastje; palma in drevo levo sta vidna, ker se je skupina živali prestavila drugam
 - NIZKA, 1500 m: `1500-nizka-prej.jpg`, `1500-nizka-potem.jpg`: razpokana skala v vkopu, nizki šopi na bankini
 - NIZKA, 2692 m: `2692-nizka-prej.jpg`, `2692-nizka-potem.jpg`: brez bledih klinov, naraven potok
+
+## 2. krog (nedokončan)
+
+Posneto med delom z iste kamere, suh dan, VISOKA, 1920 × 1080; prej je končno stanje 1. kroga. Testi 2. kroga še niso tekli.
+
+- 1800 m: `k2-1800-prej.jpg`, `k2-1800-potem.jpg`: strmo gozdno pobočje levo ni več golo (commit `51f50c1db`)
+- 2350 m: `k2-2350-prej.jpg`, `k2-2350-potem.jpg`: rjavo pobočje levo zgoraj je zaraščeno (commit `51f50c1db`)
+- 3350 m: `k2-3350-prej.jpg`, `k2-3350-potem.jpg`: oporni zid iz neenakih kamnov s sledovi vode in mahom, zaraščena brežina (commit `ba6b88a45`)
+- 3606 m: `k2-3606-prej.jpg`, `k2-3606-potem.jpg`: zid med krakoma ovinka brez reže, sive krpe in temnih klinov (commit `ba6b88a45`)
