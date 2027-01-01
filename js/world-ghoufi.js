@@ -673,7 +673,7 @@
   let SIZE = 1e9; const FAR = 0.004;
   function bySize(c) {
     const n = c.z.length / 3, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => c.z[b * 3] - c.z[a * 3] || a - b), out = {};
-    for (const [k, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6], ['s', 3], ['z', 3]]) if (c[k]) { const a = new Float32Array(n * w), b = c[k]; for (let i = 0; i < n; i++) for (let q = 0; q < w; q++) a[i * w + q] = b[o[i] * w + q]; out[k] = a; }
+    for (const [k, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6], ['s', 3], ['z', 3], ['e', 3]]) if (c[k]) { const a = new Float32Array(n * w), b = c[k]; for (let i = 0; i < n; i++) for (let q = 0; q < w; q++) a[i * w + q] = b[o[i] * w + q]; out[k] = a; }
     return out;
   }
   function byDist(m, z) {
@@ -711,10 +711,10 @@
   float ghM = clamp( - vSteep, 0.0, 1.0 );   // (below zero: ${sk ? 'a slope of marl' : 'the skin cuts the beds here, none are painted'})
   vec2 ghP = vUv * 10.0;   // metres: x, -z
   vec4 ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
-  float ghSl = ${sk ? 'max( pkSt, ghM )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
+  float ghSl = ${sk ? 'max( max( pkSt, ghM ), 1.0 - smoothstep( 0.8, 0.95, ghN.y ) )' : '1.0 - smoothstep( 0.8, 0.95, ghN.y )'};
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
   vec4 ghA = vec4( 0.5 ); ${sk ? '' : 'if ( ghW > 0.22 || ghSl > 0.06 ) '}ghA = texture2D( ghT, ghP / 12.0, ${LB} );   // (level earth all the way: no slabs to look up)
-  float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * clamp( pkSt, 0.0, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
+  float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.1 * ghSl + 2.4 * clamp( pkSt, 0.0, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
   ${STONY}
   vec4 pkT = vec4( ${mean} * ( 0.52 + 0.98 * ghRu.g ) );   // (the earth: its grain, the shade at the stones' feet)`)
         .replace('#include <color_fragment>', `#include <color_fragment>
@@ -732,7 +732,8 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     
     float ghF = texture2D( ghT, vec2( abs( ghN.x ) < abs( ghN.z ) ? ghP.x : ghP.y + 3.7, vPkY ) / 12.0, ${LB} ).a;   // (one side's look-up, the way the face looks; the marl takes its rills from the same one)
     vec3 ghJ = mix( vec3( 1.06, 0.98, 0.9 ), vec3( 1.0, 1.02, 1.0 ), 0.5 ) * ( 0.55 + 0.26 * ghF + 0.2 * ghC.b + 0.46 * ghA.r );
-    ${sk ? `diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.06, 0.98 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
+    ${sk ? `float ghTr = ghSl * ( 1.0 - max( pkSt, ghM ) );   // (a leaning bed hardly out of the ground: the same as the ground's own slope beside it)
+    diffuseColor.rgb = mix( mix( mix( diffuseColor.rgb, ghV * ghJ, 0.7 * ghTr ) * mix( vec3( 1.0 ), vec3( 1.15, 1.08, 1.0 ), ghTr ), ghV * ghJ, ghM * 0.85 ), ghV * vec3( 1.11, 1.06, 0.98 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
     #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
@@ -800,21 +801,21 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       const x = v.x, z = v.z, y = gH(x, z), w = warp(x, z, v.sl), gx = (gH(x + 1.25, z) - gH(x - 1.25, z)) / 2.5, gz = (gH(x, z + 1.25) - gH(x, z - 1.25)) / 2.5, c = ctx.gCol(x, z, y, 1 / Math.hypot(gx, 1, gz), 20);
       v.y = y; v.g = y + w; v.gx = gx; v.gz = gz; v.hx = gx + (warp(x + 1, z) - w); v.hz = gz + (warp(x, z + 1) - w); v.r = c[0]; v.gr = c[1]; v.b = c[2]; };
     const KEYS = ['x', 'z', 'y', 'g', 'a', 'gx', 'gz', 'hx', 'hz', 'r', 'gr', 'b'], mix = (u, v, t) => { const o = {}; for (const k of KEYS) o[k] = u[k] + (v[k] - u[k]) * t; return o; };
-    const chunk = (x, z) => { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    const chunk = (x, z) => { const key = Math.floor(x / 32) + ',' + Math.floor(z / 32); let c = CH.get(key); if (!c) CH.set(key, c = { p: [], n: [], c: [], u: [], s: [], z: [], e: [] }); return c; };
     const sunny = (nx, ny, nz) => -0.496 * nx + 0.744 * ny - 0.449 * nz;   // how squarely the afternoon sun meets a face
     const lit = (s, k) => (1 - k * ss(0.55, 1, s)) * (1 + 0.34 * (1 - ss(0.02, 0.5, s)));   // full sun must not burn the pale rock out, and a face in shade gets the light of the sunlit ground before it
-    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); C.z.push(SIZE); };
+    const vert = (C, x, y, z, nx, ny, nz, r, g, b, s, e = 9) => { const q = lit(sunny(nx, ny, nz), s > 0.5 ? 0.46 : 0.34); r *= q; g *= q; b *= q; C.p.push(x, y, z); C.n.push(nx, ny, nz); C.c.push(r, g, b); C.u.push(x / 10, -z / 10); C.s.push(s); C.z.push(SIZE); if (C.e) C.e.push(e); };   // (e: how far it stands out of the ground, metres; see krajAll)
     const emit = (poly, k, base, part) => {
       const bd = B[k]; if (!bd.s) return; { let e = 0; for (const v of poly) e = Math.max(e, v.a * amp(k, v.x, v.z)); if (e * bd.h < 0.12) return; }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
       for (const v of poly) {
         const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1), on = cl(e * bd.h / 0.6, 0, 1), gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl;   // (gl: a face too gentle to be bare rock stays ground)
         const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl), l = (1 + (bd.l - 1) * t) * sh;
-        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl, gl]);
+        Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl, gl, e * bd.h]);
       }
       for (let q = 1; q + 1 < N; q++) {
         const a = Q[0], b = Q[q], c = Q[q + 1]; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) continue; nx /= l; ny /= l; nz /= l;
-        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65 * v[10]; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } const d = 1 - 0.2 * low[k] * ss(0.45, 0.95, sunny(px, py, pz)) * cl(v[9], 0, 1); vert(C, v[0], v[1], v[2], px, py, pz, v[6] * d, v[7] * d, v[8] * d, v[9]); }
+        for (const v of [a, b, c]) { const h = Math.hypot(v[3], 1, v[5]), w = part ? 0 : 0.65 * v[10]; let px = v[3] / h * (1 - w) + nx * w, py = (1 - w) / h + ny * w, pz = v[5] / h * (1 - w) + nz * w; { const m = Math.hypot(px, py, pz) || 1; px /= m; py /= m; pz /= m; } const d = 1 - 0.2 * low[k] * ss(0.45, 0.95, sunny(px, py, pz)) * cl(v[9], 0, 1); vert(C, v[0], v[1], v[2], px, py, pz, v[6] * d, v[7] * d, v[8] * d, v[9], v[11]); }
       }
     };
     const cut = (poly, L, lo, hi) => { for (let q = 0; q < poly.length; q++) { const u = poly[q], v = poly[(q + 1) % poly.length]; if (u.g <= L) lo.push(u); if (u.g >= L) hi.push(u); if ((u.g < L && v.g > L) || (u.g > L && v.g < L)) { const m = u.g < v.g ? mix(u, v, (L - u.g) / (v.g - u.g)) : mix(v, u, (L - v.g) / (u.g - v.g)); m.g = L; lo.push(m); hi.push(m); } } };
@@ -879,7 +880,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
   }
   function rockMeshes(ctx, SK, mat) {
     let nv = 0, nm = 0;
-    for (const [c, sh] of [...SK.CH.values()].map((c) => [bySize(c), false]).concat([...SK.SH.values()].map((c) => [bySize(c), true]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.computeBoundingSphere();
+    for (const [c, sh] of [...SK.CH.values()].map((c) => [bySize(c), false]).concat([...SK.SH.values()].map((c) => [bySize(c), true]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = sh ? 'kamni' : 'skala'; m.receiveShadow = true; m.castShadow = sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
     return { verts: nv, meshes: nm };
   }
@@ -945,14 +946,28 @@ ${EARTH}
   const TROD = [0.5, 0.48, 0.4];
   const trod = (v, dd, x, z) => { const t = ss(4, 0.6, dd) * 0.45, f = t * (0.2 + 0.8 * ss(0.34, 0.68, vn(x / 5.3 + 31.7, z / 5.3 - 12.4))); return v.map((b, j) => (b - TROD[j] * t) / (1 - t) * (1 - f) + TROD[j] * f); };
   function krajAll(ctx, gm) {
-    const A = World.api; ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
-      if (o.material !== gm && !rob && !/^(skala|kamni|rob-ceste)$/.test(o.name)) return; const p = o.geometry.attributes.position, c = o.geometry.attributes.color; if (!c) return;
+    const A = World.api, T = A.T, all = [], near = new Map(), cell = (i, j) => i * 100003 + j, CELL = 2.5;
+    ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material) || !o.geometry.attributes.color) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
+      if (o.material === gm || rob || /^(skala|kamni|rob-ceste)$/.test(o.name)) all.push([o, o.material === gm, rob]); });
+    all.sort((a, b) => b[1] - a[1]);   // (the ground first: the verge's outer edge, and the rock where it hardly stands out of the ground, take their colour, light and wide patches from it)
+    // the ground's own colour, normal and wide patches (ghVz) over (x, z), out of its triangle there
+    const at = (x, z) => { for (const [g, a, b, c] of near.get(cell(Math.floor(x / CELL), Math.floor(z / CELL))) || []) {
+      const p = g.attributes.position, x0 = p.getX(a), z0 = p.getZ(a), ux = p.getX(b) - x0, uz = p.getZ(b) - z0, vx = p.getX(c) - x0, vz = p.getZ(c) - z0, d = ux * vz - uz * vx; if (Math.abs(d) < 1e-9) continue;
+      const s = ((x - x0) * vz - (z - z0) * vx) / d, t = (ux * (z - z0) - uz * (x - x0)) / d; if (s < -1e-3 || t < -1e-3 || s + t > 1.001) continue;
+      return [g.attributes.color, g.attributes.normal, g.attributes.ghVz].map((q) => [0, 1, 2].slice(0, q.itemSize).map((j) => q.array[a * q.itemSize + j] * (1 - s - t) + q.array[b * q.itemSize + j] * s + q.array[c * q.itemSize + j] * t)); } return null; };
+    for (const [o, land, rob] of all) { const g = o.geometry, p = g.attributes.position, c = g.attributes.color, N = g.attributes.normal, out = g.userData.e; if (land || rob || out) wideAttr(g); const V = g.attributes.ghVz;
       for (let k = 0; k < p.count; k++) { if (c.itemSize === 4 && c.getW(k) < 0.999) continue; const x = p.getX(k), z = p.getZ(k), m = kraj(x, z); let v = [c.getX(k), c.getY(k), c.getZ(k)];
-        if ((rob || o.material === gm) && A.vrDist(x, z) < 18) { const n = A.vrNear(x, z); if (n.i >= 0 && n.dd < 4) v = trod(v, n.dd, x, z); }
-        c.setXYZ(k, v[0] * m[0], v[1] * m[1], v[2] * m[2]);
+        if ((rob || land) && A.vrDist(x, z) < 18) { const n = A.vrNear(x, z); if (n.i >= 0 && n.dd < 4) v = trod(v, n.dd, x, z); }
+        v = v.map((b, j) => b * m[j]);
+        if (rob || out) { const n = A.vrNear(x, z), w = out ? 1 - ss(0.12, 0.5, out[k]) : n.i < 0 ? 0 : ss(0.1, 1.75, Math.abs(n.lat) - (n.lat > 0 ? T.br[n.i] : T.bl[n.i])), E = w > 0 ? at(x, z) : null;
+          if (E) { const e = [N.getX(k), N.getY(k), N.getZ(k)].map((b, j) => b + (E[1][j] - b) * w), l = Math.hypot(...e); v = v.map((b, j) => b + (E[0][j] - b) * w); N.setXYZ(k, e[0] / l, e[1] / l, e[2] / l); N.needsUpdate = true;
+            if (V) for (let j = 0; j < 2; j++) V.array[k * 2 + j] += (E[2][j] - V.array[k * 2 + j]) * w; } }
+        c.setXYZ(k, v[0], v[1], v[2]);
         if (rob && PAD) { const n = A.vrNear(x, z), q = n.i < 0 ? 9 : past(x, z); if (q < 1 && q > -6) { const o = Math.sign(n.lat) * (1.6 - Math.min(0, q)), a = padAt(x + A.T.nx[n.i] * o, z + A.T.nz[n.i] * o) * ss(-5, -0.4, q) * 0.9;   // (beside a car park its pale trodden gravel runs out over the verge)
           if (a > 0) { const G = ctx.gColAt(x, z), v = [c.getX(k), c.getY(k), c.getZ(k)].map((b, j) => b + ((G[j] * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] - b) * a); c.setXYZ(k, v[0], v[1], v[2]); } } } }
-      c.needsUpdate = true; });
+      c.needsUpdate = true; if (!land || !g.index) continue;
+      for (let I = g.index, k = 0; k < I.count; k += 3) { const q = [I.getX(k), I.getX(k + 1), I.getX(k + 2)], X = q.map((e) => p.getX(e)), Z = q.map((e) => p.getZ(e)); if (A.vrDist(X[0], Z[0]) > 62) continue;
+        for (let i = Math.floor(Math.min(...X) / CELL); i * CELL <= Math.max(...X); i++) for (let j = Math.floor(Math.min(...Z) / CELL); j * CELL <= Math.max(...Z); j++) { const h = cell(i, j); if (!near.has(h)) near.set(h, []); near.get(h).push([g, ...q]); } } }
   }
   /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 65 m (fewer triangles outside the picture). Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
   let FT = null; const FW = 512;
