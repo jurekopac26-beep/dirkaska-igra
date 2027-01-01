@@ -12,7 +12,7 @@
 //     light the whole bonnet), and every choice has a picture: its own, or the part's icon where there is nothing to draw. A piece out of the
 //     shop, the exhaust the car is sold with and the parts of an old body open themselves wherever a finger meets them, and are lit alone.
 //  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
-//     The hologram on the wall behind the camera costs nothing while nobody can see it.
+//     The big screen on the wall behind the camera is one still picture a car: nothing is sent again, at rest or while it is seen.
 //  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
 //  7. Vehicles for rent: no tab and no sign; the buttons for changing the car bring the one that can be rented to the table, »Najemi« and its
 //     price under it, whichever car is yours; the arrows go through all the cars as before.
@@ -191,13 +191,13 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });
   T.check('no shelf in the room, no old menu; the arrows, car/truck and the way back are there', !r.shelf && !r.box && !r.old && r.prev && r.next && r.kinds && r.back, J(r));
-  // (the big hologram hangs behind the camera at rest: its picture, 1440 × 400, used to be painted and sent to the graphics eight times a second there too)
-  const h = await page.evaluate(async () => { const D = Garage3D._dbg, c = Garage3D.camera, made = () => !D.big.job && D.big.key === Garage3D.carKey(Garage3D.cur.spec); await __until(made, 240, 0.25);
+  // (the big screen hangs behind the camera at rest: its picture, 1440 × 400, is painted and sent to the graphics once for a car)
+  const h = await page.evaluate(async () => { const D = Garage3D._dbg, c = Garage3D.camera, made = () => !D.big.job && !!D.big.key && D.big.key === D.bigWant; await __until(made, 240, 0.25);
     let t = null; Garage3D.scene.traverse(o => { const m = o.material && o.material.map; if (m && m.image && m.image.width === 1440) t = m; });
     const sent = (yaw) => { for (let i = 0; i < 6; i++) { const p = c.position, d = yaw - Math.atan2(p.x, p.z); D.user.yaw = Math.atan2(Math.sin(d), Math.cos(d)); Garage3D.frame(0.05); }
       const v = t.version; for (let i = 0; i < 20; i++) Garage3D.frame(0.05); return t.version - v; };   // (a second of the garage's time)
     return { made: made(), rest: sent(0.12), wall: sent(Math.PI), again: sent(0.12) }; });
-  T.check('the hologram on the wall behind the camera: nothing of it sent to the graphics at rest, eight pictures a second while its wall is seen', h.made && h.rest === 0 && h.wall > 6 && h.again === 0, J(h));
+  T.check('the big screen on the wall behind the camera: its picture made for this car, nothing of it sent to the graphics again, at rest or while its wall is seen', h.made && h.rest === 0 && h.wall === 0 && h.again === 0, J(h));
   const from = await page.evaluate(() => Garage3D.cur.M.id), p = await page.evaluate(() => { const b = document.querySelector('#g-next').getBoundingClientRect(); __garage.hold = false; return [b.left + b.width / 2, b.top + b.height / 2]; }); await tap(p);
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
