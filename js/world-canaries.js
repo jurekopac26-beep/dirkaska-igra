@@ -470,7 +470,7 @@
      on top, no two boughs of one green; the whole lies along the slope. About as many faces as before (a ball had 20, a cone 12) ---- */
   function grm9(g, x, y0, z, r, h, col, q, nb) {   // y0: the ground at x, z; r, h: the radius and the height; q: twelve numbers of the place, 0 to 1; nb: the lower boughs
     const cl = (v) => Math.max(-1.2, Math.min(1.2, v)), sx = cl((caGround(x + 1, z) - caGround(x - 1, z)) / 2), sz = cl((caGround(x, z + 1) - caGround(x, z - 1)) / 2);
-    const n0 = g.P.length / 3, a0 = q[0] * TAU, tops = [], C = (t, w) => [col[0] * t * (1 + w * 0.5), col[1] * t, col[2] * t * (1 - w * 0.3)];
+    const n0 = g.P.length / 3, a0 = q[0] * TAU, tops = [], lim = col[1] > col[0] * 1.1 ? col[1] * 0.8 : 9, C = (t, w) => [Math.min(col[0] * (1 + w * 0.5), lim) * t, col[1] * t, col[2] * t * (1 - w * 0.3)];   // (lim: a green bush stays green also where it is warmer)
     const bough = (ox, oz, dir, w, y1, y2, n, k) => {   // its top's place, the way it leans, its reach, the heights of its top and rim, its faces, its number
       const T0 = [x + ox, y0 + y1 + sx * ox + sz * oz, z + oz], tone = 0.82 + 0.4 * q[(k * 5 + 1) % 12], warm = q[(k * 7 + 2) % 12] * 0.5, pt = [];
       for (let m = 0; m < n; m++) { const j = q[(k * 3 + m * 5 + 4) % 12], a = dir + (m + 0.5 + (j - 0.5) * 0.7) / n * TAU, out = 0.62 + 0.38 * Math.cos(a - dir), l = w * (0.55 + 0.6 * out) * (0.75 + 0.5 * q[(k + m * 7) % 12]), dx = Math.cos(a) * l, dz = Math.sin(a) * l, up = m % 2;
@@ -830,7 +830,7 @@
     vec3 caC = diffuseColor.rgb / max( diffuse, vec3( 0.2 ) ), caA = abs( vCaN.xyz );
     vec3 caS = abs( cross( dFdx( vCaP ), dFdy( vCaP ) ) );   // (round 8: the leaves' picture laid by the face itself, not its soft normal: no streaks down the steep faces)
     vec2 caQ = caA.y > max( caA.x, caA.z ) * 0.8 ? vCaP.xz : caA.x > caA.z ? vCaP.zy : vCaP.xy;
-    float caG = ${o.crown ? 'vCaK > 0.5 ? 0.0 : smoothstep( 0.02, 0.07, 1.0 - max( caC.r, caC.b ) / max( caC.g, 0.01 ) )' : 'smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 )'};
+    float caG = ${o.crown ? 'vCaK > 0.5 ? 0.0 : smoothstep( 0.02, 0.07, 1.0 - max( caC.r, caC.b ) / max( caC.g, 0.01 ) )' : aca ? 'max( smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 ), smoothstep( 0.1, 0.16, 1.0 - max( caC.r, caC.b ) / max( caC.g, 0.01 ) ) )' : 'smoothstep( 0.0, 0.05, caC.g - max( caC.r, caC.b ) * 1.02 )'};
 ${o.crown ? '    if ( vCaK > 0.5 ) caC = mix( caC, vec3( 1.04, 1.0, 0.9 ) * caC.g, 0.75 ) * 0.86;   // (bark: the crown\'s own tint is not on it)\n' : ''}    vec2 caO = caG > 0.5 ? ( caS.y > max( caS.x, caS.z ) * 0.8 ? vCaP.xz : caS.x > caS.z ? vCaP.zy : vCaP.xy ) * ${(1 / o.scale).toFixed(4)} : caUp > 0.35 ? caQ * 0.45 : vec2( ( vCaP.x + vCaP.z ) * 0.7, vCaP.y * 0.28 );
 ${o.kinds ? `    float caH = caA.x > caA.z ? vCaP.z : vCaP.x, caU = 0.0, caV = 0.0;
     if ( vCaK > 0.5 ) {
