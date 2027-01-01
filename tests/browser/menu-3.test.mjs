@@ -152,7 +152,7 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     await page.waitForFunction(() => !MenuIzbor.isOpen() && !document.getElementById('menu-host').shadowRoot.querySelector('.izb'), null, { timeout: NAV_MS });
     // the Earth (sklop 9): the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the
-    // screen, none over another or the title, the column at the left; at the top right the four kinds of tracks; a country chosen (Japan): no card, only its
+    // screen, none over another or the title, the column at the left; at the top right the five kinds of tracks; a country chosen (Japan): no card, only its
     // places named; one tap on a place (Hakone): the track step on it; the names over no button and no other
     await page.click('.thead .globe');
     const zOpen = await zem(page, 1).then(() => null).catch(async () => page.evaluate(() => { const R = MenuZemlja._R(); return { open: MenuZemlja.isOpen(), depth: MenuZemlja.depth(), quick: MenuIzbor.isOpen(), hist: history.state && history.state.nazaj, R: R && { n: R.n, moving: R.moving, d: R.d, off: R.off, offT: R.offT, nt: R.nt } }; }));
@@ -163,8 +163,8 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
           W: innerWidth, H: innerHeight };`;
       const y1 = await ev(page, EARTH), u1 = await ev(page, ZB);
       const big = (r) => !!r && r[2] - r[0] >= 43.5 && r[3] - r[1] >= 43.5, scr = (r) => !!r && r[0] >= -0.5 && r[1] >= -0.5 && r[2] <= u1.W + 0.5 && r[3] <= u1.H + 0.5, sqs = [u1.back].concat(u1.col, u1.kinds);
-      T.check(`${w}x${h}: the Earth over the whole screen; the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the screen, none over another or the title, the column at the left, the four kinds of tracks one under another at the right; the title inside the screen; the names over no button and no other, none under the hint`,
-        !!u1.hint && y1.names.every(n => !hit(n.r, u1.hint)) && u1.side === side && u1.cv[0] <= 0.5 && u1.cv[1] <= 0.5 && u1.cv[2] >= u1.W - 0.5 && u1.cv[3] >= u1.H - 0.5 && u1.col.length === 4 && u1.kinds.length === 4 && u1.kinds.every((k, i) => k[0] > u1.W - 90 && (!i || k[1] >= u1.kinds[i - 1][3])) && sqs.every(r => big(r) && scr(r)) && sqs.every((a, i) => sqs.every((b, j) => i === j || !hit(a, b))) &&
+      T.check(`${w}x${h}: the Earth over the whole screen; the back arrow and the column under it (closer, farther, the track shown, the moon) 44 px or more, inside the screen, none over another or the title, the column at the left, the five kinds of tracks one under another at the right; the title inside the screen; the names over no button and no other, none under the hint`,
+        !!u1.hint && y1.names.every(n => !hit(n.r, u1.hint)) && u1.side === side && u1.cv[0] <= 0.5 && u1.cv[1] <= 0.5 && u1.cv[2] >= u1.W - 0.5 && u1.cv[3] >= u1.H - 0.5 && u1.col.length === 4 && u1.kinds.length === 5 && u1.kinds.every((k, i) => k[0] > u1.W - 90 && (!i || k[1] >= u1.kinds[i - 1][3])) && sqs.every(r => big(r) && scr(r)) && sqs.every((a, i) => sqs.every((b, j) => i === j || !hit(a, b))) &&
         u1.col.every(r => r[1] >= u1.back[3] && r[2] < u1.W / 2) && scr(u1.tb) && scr(u1.ts) && sqs.every(r => !hit(r, u1.tb) && !hit(r, u1.ts)) && y1.names.length >= 1 && clean(y1),
         JSON.stringify({ u1, names: y1.names.map(n => n.c) }));
       await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2);
