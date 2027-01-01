@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.build || typeof THREE === 'undefined') return;
-  const CELL = 8, REACH = 78, LIFT = 3.5, UPPER = 5.5, FALL = 0.32;   // (m: a cell; how far from the road the cloud goes; the lower blanket over the ground; the upper one over the lower; and the steepest it gets)
+  const REACH = 78, LIFT = 3.5, UPPER = 5.5, FALL = 0.32, SHELF = 6;   // (m: how far from the road the cloud goes; the lower blanket over the ground; the upper one over the lower; the steepest it gets; a road this much higher or lower is another shelf)
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, fr = (v) => v - Math.floor(v);
   const sst = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const SEASON = { summer: 'poleti', autumn: 'jeseni', winter: 'pozimi' };
@@ -58,13 +58,15 @@
     out.ownTex.push(t); return t;
   }
 
-  // a piece of the road at x, y, z in the cells round it: the way to the road, its height there, RB, a surface that falls from the edges of every piece of it, and W, WY, the heights of all the pieces near by, the nearer the more
-  function near(D, RY, RB, W, WY, nx, nz, x0, z0, rc, x, y, z) {
-    const ci = Math.round((x - x0) / CELL), cj = Math.round((z - z0) / CELL), c0 = Math.max(0, ci - rc), c1 = Math.min(nx - 1, ci + rc), j1 = Math.min(nz - 1, cj + rc);
+  // a piece of the road at x, y, z in the cells round it. First: the way to the nearest piece (squared) and its height. Then, with these: W, WY the heights of
+  // the pieces on the same shelf, the nearer the more, and D2 the way to the nearest piece of another shelf (the next hairpin, a wall higher up or lower down)
+  function near(M, x, y, z, then) {
+    const { cell, nx, nz, x0, z0, rc, D, RY, D2, W, WY } = M, ci = Math.round((x - x0) / cell), cj = Math.round((z - z0) / cell), c0 = Math.max(0, ci - rc), c1 = Math.min(nx - 1, ci + rc), j1 = Math.min(nz - 1, cj + rc);
     for (let j = Math.max(0, cj - rc); j <= j1; j++) {
-      const dz = z0 + j * CELL - z, dz2 = dz * dz;
+      const dz = z0 + j * cell - z, dz2 = dz * dz;
       for (let c = c0, k = j * nx + c0; c <= c1; c++, k++) {
-        const dx = x0 + c * CELL - x, d = dx * dx + dz2, b = y - 1.6 * Math.max(0, Math.sqrt(d) - 7); if (d < D[k]) { D[k] = d; RY[k] = y; } if (b > RB[k]) RB[k] = b; const w = 1 / ((d + 40) * (d + 40)); W[k] += w; WY[k] += w * y;
+        const dx = x0 + c * cell - x, d = dx * dx + dz2;
+        if (!then) { if (d < D[k]) { D[k] = d; RY[k] = y; } } else if (Math.abs(y - RY[k]) < SHELF) { const w = 1 / ((d + 40) * (d + 40)); W[k] += w; WY[k] += w * y; } else if (d < D2[k]) D2[k] = d;
       }
     }
   }
@@ -78,7 +80,7 @@
     return o;
   }
 
-  // the same over the eight cells round it, without the ones of another shelf: a road one wall higher up or lower down keeps its own cloud
+  // the same over the eight cells round it, without the ones of another shelf
   function soft(F, nx, nz) {
     const o = new Float32Array(nx * nz);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
@@ -98,38 +100,45 @@
       A.push(x, T.hy[p], z, w); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
     }
     if (!A.length) return null;
-    const far = REACH + 3 * CELL, far2 = far * far; x0 = Math.floor((x0 - far) / CELL) * CELL; z0 = Math.floor((z0 - far) / CELL) * CELL;
-    const nx = Math.ceil((x1 + far - x0) / CELL) + 1, nz = Math.ceil((z1 + far - z0) / CELL) + 1, NN = nx * nz;
-    const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), RB = new Float32Array(NN).fill(-1e9), W = new Float64Array(NN), WY = new Float64Array(NN), G = new Float32Array(NN).fill(NaN);
-    for (let i = 0, st = Math.max(1, Math.round(6 / ds)); i < n; i += st) near(D, RY, RB, W, WY, nx, nz, x0, z0, Math.ceil(far / CELL), T.px[i], T.hy[i], T.pz[i]);
+    // 8 m cells; 4 m ones where another shelf of the road runs right beside the stretch (hairpins one above another)
+    const P0 = []; for (let i = 0, st = Math.max(1, Math.round(6 / ds)); i < n; i += st) P0.push(i);
+    let cell = 8; for (let q = 0; q < A.length && cell > 4; q += 4) for (const i of P0) if (Math.abs(T.px[i] - A[q]) < 24 && Math.abs(T.pz[i] - A[q + 2]) < 24 && Math.abs(T.hy[i] - A[q + 1]) >= SHELF) { cell = 4; break; }
+    const far = REACH + 24, far2 = far * far; x0 = Math.floor((x0 - far) / cell) * cell; z0 = Math.floor((z0 - far) / cell) * cell;
+    const nx = Math.ceil((x1 + far - x0) / cell) + 1, nz = Math.ceil((z1 + far - z0) / cell) + 1, NN = nx * nz, r = Math.round(16 / cell);
+    const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), D2 = new Float32Array(NN).fill(1e9), W = new Float64Array(NN), WY = new Float64Array(NN), G = new Float32Array(NN).fill(NaN);
+    const M = { cell, nx, nz, x0, z0, rc: Math.ceil(far / cell), D, RY, D2, W, WY };
+    for (const then of [false, true]) for (const i of P0) near(M, T.px[i], T.hy[i], T.pz[i], then);
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-      const x = x0 + i * CELL, z = z0 + j * CELL; if (D[k] > far2 || B && (x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ)) continue;
+      const x = x0 + i * cell, z = z0 + j * cell; if (D[k] > far2 || B && (x < B.minX || x > B.maxX || z < B.minZ || z > B.maxZ)) continue;
       let q = 0; while (q < A.length && (A[q] - x) * (A[q] - x) + (A[q + 2] - z) * (A[q + 2] - z) > far2) q += 4; if (q >= A.length) continue;
       const y = gH(x, z); if (isFinite(y)) G[k] = y;
     }
     // the lower blanket: the ground without its folds (two box means of 40 m), but from the road's edge on never steeper than FALL up or down: on a cliff the
-    // cloud lies level, goes into the rock above the road and hangs over the drop below it; over every piece of the road
-    const lift = O.dvig || LIFT, F = mean(mean(G, G, nx, nz, 2), G, nx, nz, 2);
-    for (let k = 0; k < NN; k++) if (G[k] === G[k]) { const y = WY[k] / W[k], f = FALL * Math.max(0, Math.sqrt(D[k]) - 10); F[k] = Math.max(clamp(Math.max(F[k], G[k] - lift * 0.3), y - f, y + f) + lift, RB[k] + 3.2); }
-    const H = soft(F, nx, nz), E = new Float32Array(NN), Y = new Float32Array(NN), at = (i, j, y) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H[j * nx + i]; return v === v ? v : y; };
+    // cloud lies level, goes into the rock above the road and hangs over the drop below it. Each shelf of the road has its own, soft to nothing half way to the next one
+    const lift = O.dvig || LIFT, F = mean(mean(G, G, nx, nz, r), G, nx, nz, r);
+    for (let k = 0; k < NN; k++) if (G[k] === G[k]) { const y = WY[k] / W[k], f = FALL * Math.max(0, Math.sqrt(D[k]) - 10); F[k] = clamp(Math.max(F[k], G[k] - lift * 0.3), y - f, y + f) + lift; }
+    const H = soft(F, nx, nz), E = new Float32Array(NN), Y = new Float32Array(NN), at = (i, j, y) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H[j * nx + i]; return Math.abs(v - y) < 5 ? v : y; };
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-      if (G[k] !== G[k]) continue; const x = x0 + i * CELL, z = z0 + j * CELL, y = H[k]; let e = 0;
+      if (G[k] !== G[k]) continue; const x = x0 + i * cell, z = z0 + j * cell, y = H[k]; let e = 0;
       for (let q = 0; q < A.length; q += 4) { const d = Math.hypot(A[q] - x, A[q + 2] - z); if (d < REACH && A[q + 3] > e) e = Math.max(e, A[q + 3] * (1 - sst(38, REACH, d)) * sst(-45, -18, y - lift - A[q + 1]) * (1 - sst(30, 60, y - lift - A[q + 1]))); }
+      for (const q of O.luknje || []) e *= sst(q[2], q[2] + 12, Math.hypot(q[0] - x, q[1] - z));   // (a house the cloud would cut)
       if (!e) continue;
-      E[k] = e * (1 - sst(0.9, 1.8, Math.hypot(at(i + 1, j, y) - at(i - 1, j, y), at(i, j + 1, y) - at(i, j - 1, y)) / (2 * CELL)));   // (none on a steep face)
-      Y[k] = clamp(y - (D[k] < 170 && RY[k] > G[k] ? RY[k] : G[k]), -12, 24);                                                       // (over the ground or over the bridge)
+      E[k] = e * sst(0, 5, (Math.sqrt(D2[k]) - Math.sqrt(D[k])) / 2) * (1 - sst(0.9, 1.8, Math.hypot(at(i + 1, j, y) - at(i - 1, j, y), at(i, j + 1, y) - at(i, j - 1, y)) / (2 * cell)));   // (none on a steep face)
+      Y[k] = clamp(y - (D[k] < 170 && RY[k] > G[k] ? RY[k] : G[k]), -12, 24);   // (over the ground or over the bridge)
     }
-    const vi = new Int32Array(NN).fill(-1), P = [], Nn = [], EA = [], Q = [], ox = Math.round(x0 + nx * CELL / 2), oz = Math.round(z0 + nz * CELL / 2);
-    const vtx = (k) => {
-      if (vi[k] >= 0) return vi[k];
-      const i = k % nx, j = (k - i) / nx, y = H[k], u = at(i - 1, j, y) - at(i + 1, j, y), v = at(i, j - 1, y) - at(i, j + 1, y), l = 1 / Math.hypot(u, 2 * CELL, v);
-      P.push(x0 + i * CELL - ox, y, z0 + j * CELL - oz); Nn.push(u * l, 2 * CELL * l, v * l); EA.push(E[k], Y[k]);
-      return (vi[k] = P.length / 3 - 1);
+    const vi = new Map(), P = [], Nn = [], EA = [], Q = [], ox = Math.round(x0 + nx * cell / 2), oz = Math.round(z0 + nz * cell / 2);
+    const vtx = (k, y) => {   // (y: the height of the next shelf's cloud. There the corner has none of it, so that one fades out over the cell and does not end in an edge)
+      const own = Math.abs(y - H[k]) < 5, id = own ? k : k + (y > H[k] ? NN : 2 * NN); if (vi.has(id)) return vi.get(id);
+      const i = k % nx, j = (k - i) / nx, h = own ? H[k] : y, u = at(i - 1, j, h) - at(i + 1, j, h), v = at(i, j - 1, h) - at(i, j + 1, h), l = 1 / Math.hypot(u, 2 * cell, v);
+      P.push(x0 + i * cell - ox, h, z0 + j * cell - oz); Nn.push(u * l, 2 * cell * l, v * l); EA.push(own ? E[k] : 0, own ? Y[k] : clamp(h - G[k], -12, 24));
+      vi.set(id, P.length / 3 - 1); return P.length / 3 - 1;
     };
+    const quad = (C, y) => { const V = C.map(k => vtx(k, y == null ? H[k] : Math.abs(H[k] - y) < 5 ? H[k] : y)); Q.push(V[0], V[2], V[3], V[0], V[3], V[1]); };
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-      const p = j * nx + i, q = p + 1, r = p + nx, s = r + 1;
-      if (G[p] !== G[p] || G[q] !== G[q] || G[r] !== G[r] || G[s] !== G[s] || Math.max(E[p], E[q], E[r], E[s]) < 0.02) continue;
-      const a = vtx(p), b = vtx(q), c = vtx(r), d = vtx(s); Q.push(a, c, d, a, d, b);
+      const p = j * nx + i, C = [p, p + 1, p + nx, p + nx + 1]; if (C.some(k => G[k] !== G[k])) continue;
+      const e = (L) => L.reduce((m, k) => Math.max(m, E[k]), 0), hs = C.map(k => H[k]), top = Math.max(...hs), low = Math.min(...hs); if (e(C) < 0.02) continue;
+      if (top - low <= 5) { quad(C); continue; }
+      for (const up of [true, false]) { const L = C.filter(k => H[k] > (top + low) / 2 === up); if (e(L) >= 0.02) quad(C, L.reduce((m, k) => m + H[k], 0) / L.length); }   // (two shelves meet here)
     }
     if (!Q.length) return null;
     const geo = new THREE.BufferGeometry();
@@ -153,7 +162,7 @@
     '  vec2 p = vP.xz, q = p + V.xz / max( s, 0.5 ) * ' + UPPER.toFixed(1) + ';',   // (the same line of sight on the upper blanket)
     '  float a = texture2D( uT, p / 70.0 + uO.xy ).r * 0.65 + texture2D( uT, p / 26.0 + uO.zw ).r * 0.35;',
     '  float b = texture2D( uT, q / 95.0 + uQ.xy ).r * 0.65 + texture2D( uT, q / 26.0 + uO.zw + 0.37 ).r * 0.35;',
-    '  float lo = 0.79 - 0.36 * e, hi = 0.96 - 0.088 * e, ca = smoothstep( lo, hi, a ) * on * 0.72, cb = smoothstep( lo, hi, b ) * on * 0.55, al = cb + ca * ( 1.0 - cb );',
+    '  float lo = 0.72 - 0.36 * e, hi = 1.04 - 0.14 * e, ca = smoothstep( lo, hi, a ) * on * 0.66, cb = smoothstep( lo, hi, b ) * on * 0.5, al = cb + ca * ( 1.0 - cb );',
     '  if ( al < 0.004 ) discard;',
     '  gl_FragColor = vec4( ( mix( uS, uL, smoothstep( 0.53, 0.98, b ) ) * cb + mix( uS, uL, smoothstep( 0.53, 0.98, a ) ) * ca * ( 1.0 - cb ) ) / al, al );',
     '  #include <fog_fragment>',
