@@ -119,19 +119,22 @@
   // a shrub's sprays by their mark (200 off: js, materials): larger leaves, and only its rim of leaves alone. Until the thirteenth round they were a crown's, small and cut out nearly to the spray's middle,
   // round a small heart cut out too: the lawn was seen through the whole shrub, and it was a cloud of dots
   const grm = (g) => { const k = g.attributes.k7L; g.userData.grm = true; if (k) for (let i = 0; i < k.count; i++) if (k.getZ(i) < -10) k.setZ(i, k.getZ(i) - 200); return g; };
+  // a shrub's height for the world's choices, the earlier shape's, so that the same plants stand in the same places: js/world.js IChunks thins the plants by the road by it (treeH), js/world-zivali.js
+  // counts by it the trees round which the animals take their places and cut their glades (visina)
+  const visok = (g, h) => { g.userData.treeH = g.attributes.position.visina = h; return g; };
   // the shrubs of the open ground and of the wood's edge, one unit tall and wide (the twelfth round: until then big single leaves lying on a smooth heart, each a flat star with a straight
   // foot): two or three heads of unequal height, each of sprays of leaves from the ground up round a dark heart; the low ones (broad = false) flatter, with fern fronds standing out. On
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.228, 0.322, 0.144] : [0.238, 0.334, 0.146], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
-    const visok = (g) => { g.userData.treeH = low() ? (broad ? 0.865138 : 0.608993) : broad ? 1.038329 : 0.930945; return g; };   // (js/world.js IChunks thins the plants by the road by this height: the earlier shape's, so that the same shrubs stand in the same places)
-    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R()))); return visok(LM.geo(true)); }
+    const H = low() ? (broad ? 0.865138 : 0.608993) : broad ? 1.038329 : 0.930945;
+    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R()))); return visok(LM.geo(true), H); }
     K.forEach(([x, z, r, h], i) => kupola(b, LM, R, x, z, r * 1.07, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())), i ? 6 : 7));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
       const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.92 + 0.18 * R()) * (0.9 + 0.2 * u), D = [dx * 0.9, 0.2 + 0.8 * u, dz * 0.9], dl = Math.hypot(...D), O = [dx, 0.1 + 0.9 * u, dz], ol = Math.hypot(...O);
       mladika(b, LM, [x + dx * r * 0.98, h * (0.34 + 0.52 * u), z + dz * r * 0.98], D.map(e => e / dl), r * (0.56 + 0.18 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 6, R, false, true); }
     for (let k = 0, m = broad ? 2 : 3; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
-    return visok(grm(LM.geo(true)));
+    return visok(grm(LM.geo(true)), H);
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
@@ -825,7 +828,7 @@
     f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( k9F < 0.999 ? t >= k9F : t < k9F - 1.0 ) discard; }' };
   // the understorey of grmicje planted: in chunks as the trees, of the trees' own material, no shadow of its own (it stands in the crowns'); nothing to hit
   function grmovje(k) { const { root, excluded: ex } = k; let m = null; root.traverse((o) => { if (!m && o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) m = o.material; }); if (!m || !grmi.length) return 0;
-    return API.ownRnd(() => { const g = podrastGeo(7371), C = new API.IChunks(g, m, 96), n0 = root.children.length; g.userData.k9 = 2; let n = 0;
+    return API.ownRnd(() => { const g = visok(podrastGeo(7371), low() ? 0.927345 : 1.062744), C = new API.IChunks(g, m, 96), n0 = root.children.length; g.userData.k9 = 2; let n = 0;
       for (const [x, z, a, w, h, c] of grmi) { if (ex(x, z) || inside(x, z, 1.5) || bare(x, z) > 0.3 || API.caSlope(x, z) > 1.1) continue; C.add(x, caGround(x, z) - 0.12 * h, z, a, w, h, c, true); n++; }
       C.addTo(root, false); for (let i = n0; i < root.children.length; i++) { const o = root.children[i]; if (o.isInstancedMesh) { o.userData.k9 = 2; o.userData.k9g = g; } } return n; }); }
   /* ---- NIZKA: the leaves of the crowns and the shrubs (the eleventh round). Their clumps are plain domes there, and without the leaves the other levels draw on them (k7C in materials) each was a smooth
