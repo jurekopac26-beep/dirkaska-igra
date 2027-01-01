@@ -30,6 +30,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d1d4, sun: 0xfff0dc, sunI: 1.18, sky: 0x8db3d6, gnd: 0x5d6b44, hemiI: 0.64, tint: [1.0, 1.01, 0.99], sat: 1.04, sunOff: [70, 92, -48], split: [[0.97, 1.0, 1.05], [1.04, 1.0, 0.94]] },   // Mã Pí Lèng: a clear late morning in the dry season, a light haze over the karst, the sun from the south-east ahead of the cars going up
     say: 'the Mã Pí Lèng pass', rainP: 0.3,
     zivali: { a: ['cowB', 'horse', 'goatW', 'pig'], t: [], open: true },
+    visina: { oblaki: { pas: [700, 1120] } },
     id: 'mapileng', name: 'Mã Pí Lèng, Vietnam', theme: 'mapileng', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     // no invisible fence (the user's decision of 31. 12. 2026): a car more than 10 m from the road's edge for 0.3 s is put back on the road, as on Killar
     // and Isuna (js/core.js Race._offRoad); only what is drawn holds a car (rock, tools/mapileng-ovire.mjs: the low parapets, the retaining walls over
