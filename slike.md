@@ -1,10 +1,11 @@
 # Slike: klik na dele avta v garaži (pred popravkom / po njem, isti pogled in isti dotik)
 - `P2l-zlatica-sprednja-prej.png` / `-potem.png`: ZLATICA, izbrana druga sprednja vrata; prej na avtu ni bilo videti razlike, potem se vidi.
 - `P2l-zlatica-zadnja-prej.png` / `-potem.png`: ZLATICA, izbrana druga zadnja vrata.
-- `P2l-zlatica-karbon-prej.png` / `-potem.png`: ZLATICA, vrata iz karbona.
+- `P2l-zlatica-karbon-prej.png` / `-potem.png`: ZLATICA, izbrana vrata z mrežo.
 - `P2m-zlatica-zadnja-stranska-prej.png` / `-potem.png`: ZLATICA, dotik zadnjih vrat; prej so se označila in odprla sprednja, potem samo zadnja.
 - `P2n-jastreb-vetrobransko-prej.png` / `-potem.png`: JASTREB, dotik vetrobranskega stekla; prej se je odprla hauba, potem šipe.
 - `P2o-vrata-prej.png` / `-potem.png`: odprta vrata od zadaj; prej šip ni bilo, potem so vidne z obeh strani.
+- `P2o-vrata-prosojne-potem.png`: ista vrata po zadnjem popravku; šipe so prosojne, skoznje se vidi ozadje (folija temni samo, če je izbrana).
 - `P2f-guma-prej.png` / `-potem.png`: dotik roba gume; prej platišča, potem gume (oznaka na gumi).
 - `P2i-perun-zadnja-luc-prej.png` / `-potem.png`: PERUN, dotik zadnje luči; oznaka se zdaj ujema z narisano lučjo.
 - `P2i-meniji-luci-prej.png` / `-potem.png`: PERUN, izbire za žaromete, zadnje luči, smernike in osvetlitev podvozja; prej 4, potem 16.
@@ -12,3 +13,7 @@
 - `P2c-rac-motor-prej.png` / `-potem.png`: računalnik, dotik motorja na stojalu; prej nič, potem meni Filter zraka, označena hauba in motor.
 - `P2c-rac-krilo-prej.png` / `-potem.png`: računalnik, dotik krila na steni; prej nič, potem meni Zadnje krilo, označeni obe krili.
 - `P2c-tel-gume-prej.png` / `-potem.png`: telefon, dotik gum v ozadju nad havbo; prej hauba, potem gume.
+- `P1-motor-tel-prej.png` / `-potem.png`: pokončni telefon, dotik havbe; prej izbire za havbo, potem odprta havba in kamera nad motorjem.
+- `P1-motor-tel-turbo-prej.png` / `-potem.png`: pokončni telefon, izbran turbo.
+- `P1-motor-lez-prej.png` / `-potem.png`: ležeči telefon, dotik havbe.
+- `P1-motor-lez-turbo-prej.png` / `-potem.png`: ležeči telefon, izbran turbo.
