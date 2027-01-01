@@ -196,3 +196,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 06.19: naročilo uporabnika »oblaki v višini« (stari oblak na Pikesu, pas na delu vsake višinske proge), veja proge/oblaki-visina-0101, seja balea; batangas in bathurst nazaj v vrsto. Spa čaka prosto mesto za 2. krog.
 
 06.20: Chapman 1. krog predan 580952a08 (ZA NALAGANJE), 2. krog teče. P22 umaknjen iz ZA NALAGANJE: breg levo ob startu Chapmana ustavi avto; seja obnovljena in popravlja. N3/N4 začasno ustavljena zaradi mesta za P22 in Spa.
+
+06.30: predaja koordinacije novi seji, glej predaja.md. Montréal b8e6db0c9 in Koror 1. krog c76f1d18e v ZA NALAGANJE; seja Montréal arhivirana. Koror 2. krog: manj okrogle krošnje.
