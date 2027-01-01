@@ -1,7 +1,7 @@
 // Pictures of Zürich's trams: the game's own still behind the car (Render.snapshot, no HUD), the car standing at a place of the lap and the race
 // with traffic run on until a tram is in sight; or the camera put anywhere (a look at the rails from above, at a tram from near).
 //   node tools/zurich/tram-slike.mjs <jobs.json> <out folder>       GAME_ROOT=<an older checkout>: the same places in another state of the game
-// a job: { id, m (the car, metres after the start), side (m right of the middle), mode: 'promet' | 'dirka', cas: 'dan' | 'noc' ..., vreme: 'dez',
+// a job: { id, m (the car, metres after the start), side (m right of the middle), mode: 'promet' | 'dirka', cas: 'dan' | 'noc' ..., vreme: 'dez', q: 'nizka' (the low quality),
 //   tram: [from, to] m before the car (wait for it; ri: only that route; mov: it must be moving), cam: { at: [x, y, z], to: [x, y, z] } | { up: m, x, z } | { tram: [ahead, right, up, toAhead, toUp] } }
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +13,7 @@ for (const j of jobs) { const k = [j.mode || 'promet', j.cas || 'dan', j.vreme |
 try {
   await Promise.all([...sets].map(async ([k, list]) => {
     const [mode, cas, vreme, q] = k.split('|');
-    const { ctx, page, errors } = await openGame(browser, `${srv.base}/index.html?proga=zurich&nacin=${mode}&vreme=${vreme}&t=3`, { quality: q, shadows: 1, camera: 'chase', difficulty: 1, tod: CAS[cas], time: CAS[cas] },
+    const { ctx, page, errors } = await openGame(browser, `${srv.base}/index.html?proga=zurich&nacin=${mode}&vreme=${vreme}&t=3`, { ...(q === 'nizka' ? { quality: 'normal', detail: 'low' } : { quality: q }), shadows: 1, camera: 'chase', difficulty: 1, tod: CAS[cas], time: CAS[cas] },
       { width: W, height: H }, { menu: true, seed: 11, context: { deviceScaleFactor: 2 } });
     await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
     for (const j of list) {

@@ -108,11 +108,11 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: a circuit's; here none, the city's streets: tests/boards.test.js)
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
     const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
-    const col = m.geometry.attributes.color;
+    const col = m.geometry.attributes.color, sheet = !!(Array.isArray(m.material) ? m.material[0] : m.material).map;   // (a side street's granite is drawn plain: slabs of the same tone with the paving's sheet are the strips' own)
     for (let t = 0; t + 2 < n; t += 3) {
       const A = at(t), B = at(t + 1), D = at(t + 2);
       if (col) { const q = ix ? ix.getX(t) : t, c = [col.getX(q), col.getY(q), col.getZ(q)];
-        if (KERB.some(K => K.every((v, k) => Math.abs(v - c[k]) < 0.012))) { const x = (A[0] + B[0] + D[0]) / 3, z = (A[2] + B[2] + D[2]) / 3, y = (A[1] + B[1] + D[1]) / 3, i = near(x, z);
+        if (KERB.some((K, j) => (j || !sheet) && K.every((v, k) => Math.abs(v - c[k]) < 0.012))) { const x = (A[0] + B[0] + D[0]) / 3, z = (A[2] + B[2] + D[2]) / 3, y = (A[1] + B[1] + D[1]) / 3, i = near(x, z);
           if (i >= 0) { const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i], o = Math.abs(lat);
             // (from 0.6 m off the race's asphalt, past the race's own kerb, to the barrier)
             if (o < bar - 0.1 && o > W.wAt(i) + 0.6 && Math.abs(y - W.hy[i]) < 1) kerbs.set(place(i, lat), o); } } }
@@ -155,6 +155,13 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
   check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
     `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
+  // (three buildings by plans of their own, docs/proge/zurich.md, the 23rd round: none of their corners nearer than a metre behind the barrier)
+  const own = out.ownB || {}, behind = P => { let m = 1e9; for (const [x, z] of P) for (let i = 0; i < W.px.length; i++) { const dx = x - W.px[i], dz = z - W.pz[i];
+    m = Math.min(m, Math.hypot(dx, dz) - (dx * W.nx[i] + dz * W.nz[i] > 0 ? W.br : W.bl)[i]); } return m; };
+  const all3 = own.rib && own.bath && own.ramp, gaps = all3 ? [own.rib, own.bath, own.ramp].map(o => behind(o.P)) : [], top = all3 ? Math.max(...own.ramp.hs.flat()) : 0;
+  check('the world: the pale block with its stone ribs, the bathing house on its piles and the spiral ramp of the car park stand, all behind the barriers',
+    all3 && own.rib.ribs >= 80 && Math.abs(own.rib.y - 38.9) < 0.3 && own.bath.wings === 5 && top >= 11 && top < 13 && gaps.every(v => v >= 1),
+    all3 ? `${own.rib.ribs} ribs, roof at ${own.rib.y.toFixed(1)} m, ${own.bath.wings} wings, ramp up to ${top.toFixed(1)} m, ${gaps.map(v => v.toFixed(1)).join(', ')} m behind the barrier` : 'missing');
   // (the user's choice, 25. 12. 2026: no sedum, no foil; the covering's texture is the one some mesh wears with the gravel's hue on every corner)
   const cov = new Map();
   scene.traverse(o => { const c = o.isMesh && o.material && o.material.map && o.geometry.attributes.color; if (!c) return;
@@ -166,6 +173,37 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   check('the world: no wall, fence or railing stands in front of the race\'s barriers (T.bl, T.br), where the cars are stopped', !front.size,
     [...front].slice(0, 12).map(([k, v]) => `${k} ${v[0].toFixed(1)} m of ${v[1].toFixed(1)}`).join(', ') + (front.size > 12 ? ` and ${front.size - 12} more` : ''));
   check('the world: no side street\'s kerb crosses the run-off in front of the race\'s barriers', !kerbs.size, [...kerbs.keys()].slice(0, 12).join(', ') + (kerbs.size > 12 ? ` and ${kerbs.size - 12} more` : ''));
+  { // the marks on the road at their measured places (tools/zurich/zurich-oznake.json), on the asphalt, each arrow in the lanes of its own direction
+    const M = out.marks, of = (k) => M.filter(m => m[0] === k), X = of('cross'), A = of('arrow'), at = (s, o) => Math.abs(o) <= W.wAt(W.idx(W.startS + s)) + 0.2;
+    const miss = ZD.cross.filter(c => !X.some(m => Math.abs(m[1] - c[0]) < 2.5)), off = M.filter(([, s, o]) => !at(s, o)), wrong = A.filter(a => A.some(b => a[3] > b[3] && Math.abs(a[1] - b[1]) < 12 && a[2] < b[2]));
+    { const H = out.hedges || [], close = H.filter(([i, a]) => !(a - W.br[i] >= 0.4)), deep = H.filter(([, a, b]) => b - a >= 1.5).length;   // (the samples' rail on the lake side)
+      // OSM's benches stand in the hedges' niches and behind them, with their backs to the leaves: no seat in the hedge itself
+      const sat = ((ZD.street || {}).bench || []).filter(([x, z]) => H.some(([i, a, b, , on]) => { const dx = x - T.px[i], dz = z - T.pz[i], o = dx * T.nx[i] + dz * T.nz[i]; return Math.abs(dx * T.nz[i] - dz * T.nx[i] - on) <= 0.8 && o > a && o < b; }));
+      check('the world: no bench of the lake promenade stands in a hedge', !sat.length, JSON.stringify(sat.slice(0, 4)));
+      check('the world: the clipped hedges between the Utoquai and the lake stand in their measured breadth behind the barrier', ZD.paint.hedges.length >= 6 && H.length > 100 && !close.length && deep > H.length * 0.9,
+        `${ZD.paint.hedges.length} hedges, ${H.length} rows, ${Math.min(...H.map(([, a, b]) => b - a)).toFixed(1)}-${Math.max(...H.map(([, a, b]) => b - a)).toFixed(1)} m deep${close.length ? '; too near the barrier: ' + JSON.stringify(close.slice(0, 4)) : ''}`); }
+    check('the world: the zebra crossings, arrows, stop lines, words and concrete slabs on the road stand where they were measured, all on the asphalt, no arrow on the left of one against it',
+      ZD.cross.length >= 55 && !miss.length && A.length >= 40 && of('stop').length >= 15 && of('word').length >= 20 && of('slab').length === ZD.paint.slabs.length && !off.length && !wrong.length,
+      `${X.length} crossings, ${A.length} arrows, ${of('stop').length} stop lines, ${of('word').length} words, ${of('slab').length} slabs${miss.length || off.length || wrong.length ? '; not right: ' + JSON.stringify([miss, off, wrong]).slice(0, 300) : ''}`);
+  }
+  check('the world: the planes of the Neumühlequai stand in a row between the road and the river (at least 12 of the measured ones)', out.stats.quayTrees >= 12, `${out.stats.quayTrees} trees`);
+  // the streets and gardens above the road (ZD.ter, docs/proge/zurich.md, the 24th round): the ground over the road as measured on swissALTI3D behind the walls, the road's own level at their foot;
+  // no wall nearer than 0.3 m behind a barrier, none higher than 1.5 m in a street's mouth (the service way at 4520-4545 m is an underpass)
+  { const over = (m, o) => { const k = Math.round(m / W.ds); return out.groundH(W.px[k] + W.nx[k] * o, W.pz[k] + W.nz[k] * o) - W.hy[k]; }, RT = out.retain || [], ST = out.stairs || [];
+    const H = [[1260, 21, 5.3], [2590, 18, 3.9], [2700, -21, 2.8], [4200, 18, 2.7], [4300, 18, 3.7], [4440, 18, 5.7], [4480, 18, 6.8]].map(([m, o, h]) => [m, over(m, o) - h, over(m, o > 0 ? 9 : -9)]);
+    const len = RT.reduce((a, r) => a + r[4], 0), near = RT.length ? behind(RT) : 0, over2 = (r, L) => { for (let q = 0; q + 3 < L.length; q += 2) { const dx = L[q + 2] - L[q], dz = L[q + 3] - L[q + 1],
+      t = Math.max(0, Math.min(1, ((r[0] - L[q]) * dx + (r[1] - L[q + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(r[0] - L[q] - dx * t, r[1] - L[q + 1] - dz * t) < 2) return true; } return false; };
+    const across = RT.filter(r => r[3] - r[2] > 1.5 && ZD.roads.some(w => !/footway|steps|path|cycleway|service/.test(w[0]) && over2(r, w.find(v => Array.isArray(v)))));
+    check('the world: the streets and gardens above the road stand at their measured heights behind stone walls, the walls behind the barriers and across no street',
+      H.every(([, d, f]) => Math.abs(d) < 0.6 && f > -0.5 && f < -0.1) && len > 900 && len < 1150 && near > 0.3 && !across.length,
+      `${RT.length} pieces, ${len.toFixed(0)} m, the nearest ${near.toFixed(2)} m behind a barrier; to the measured height ${H.map(([m, d]) => m + ' m ' + d.toFixed(2)).join(', ')}${across.length ? '; across a street: ' + JSON.stringify(across.slice(0, 4)) : ''}`);
+    const se = ST.map(([, kind, R]) => [kind, Math.min(...R.map(r => r[4] - r[3])), Math.min(...R.map(r => r[5] - r[4])), behind(R.map(r => r[1]))]);
+    check('the world: the steps and the ramp along the Seilergraben\'s wall lead from the pavement up to the street above, behind the barriers',
+      se.length === 2 && se[0][0] === 1 && se[1][0] === 0 && se.every(([, a, b, c]) => a >= 0 && a < 0.2 && b >= 0 && b < 0.2 && c > 0.3), se.map(v => v.map(q => q.toFixed(2)).join('/')).join(', ')); }
+  check('the world: both churches with a measured roof carry it, and the houses cut by the race\'s barriers keep their flat roofs', out.roofAt.has(979) && out.roofAt.has(612) && out.stats.facades.cutFlat >= 5,
+    `${out.stats.facades.cutFlat} cut houses with a flat roof`);
+  // the strips between the road and the barriers: as grey as the road on the average (measured: 0.97 of its tone, as neutral), and the lawns that reach the road never on it
+  { const V = out.verge; check('the world: the strips beside the road in the road\'s own tone, as the aerial image shows them, and the lawns along them beside the road', V.tone > 0.9 && V.tone < 1.05 && V.warm > 0.97 && V.warm < 1.05 && V.beds >= 150 && V.bedIn >= 0, `tone ${V.tone.toFixed(3)}, warmth ${V.warm.toFixed(3)}, ${V.beds} pieces of lawn, the nearest ${V.bedIn.toFixed(2)} m beside the road`); }
 }
 
 // ---- 3. the race: the field over 3 laps ----
