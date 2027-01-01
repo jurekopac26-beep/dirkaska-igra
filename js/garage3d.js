@@ -9660,23 +9660,26 @@ const Garage3D = (function () {
   }
   // P2b (1. 1. 2027): "Dirkaj": the car drives out through the right door, the camera coming round behind it (the one time it turns by
   // itself). The car stays out there, the camera behind it, till the garage is opened or shown anew (show, odpeljiKonec).
-  const OUT = { zagon: 0.35, s: 2.3, a: 4.1 };   // (the engine caught up, then rolling: seconds, m/s2)
+  const OUT = { zagon: 0.35, s: 2.3, a: 4.1, w: null };   // (the engine caught up, then rolling: seconds, m/s2)
   function* odpelji() {
     const cv = cur; if (!cv) return; speed = 1; const M = cv.M, b = REST.v, big = Math.max(0, cv.bb.max.x - cv.bb.min.x - 4.6), hi = Math.max(0, cv.bb.max.y - 1.6);
-    const d = REST.drive = Object.assign({}, b), y0 = b.yaw, y1 = -Math.PI / 2 + Math.round((b.yaw + Math.PI / 2) / (2 * Math.PI)) * 2 * Math.PI, x0 = cv.root.position.x, sp0 = cv.spin;
+    const d = REST.drive = Object.assign({}, b), y0 = b.yaw, y1 = -Math.PI / 2 + Math.round((b.yaw + Math.PI / 2) / (2 * Math.PI)) * 2 * Math.PI, x0 = cv.root.position.x, z0 = cv.root.position.z, r0 = cv.root.rotation.y, sp0 = cv.spin, w = OUT.w = WELLS.b, dz = -0.85 * TTD.z, LX = 0.5 * OUT.a * OUT.s * OUT.s;
     const to = { pitch: 0.2 - 0.03 * Math.min(1, hi), fov: 54, dist: 5.6 + big * 0.8 + hi * 0.9, ty: 0.75 + hi * 0.45 };
-    eng.locked = true; yield* tween(OUT.zagon, (k) => { eng.rev = 0.75 * k; lamps(cv, k, 0); cv.pitch = 0.006 * k; }, EZ.sine);
+    eng.locked = true; yield* tween(OUT.zagon, (k) => { eng.rev = 0.75 * k; lamps(cv, k, 0); cv.pitch = 0.006 * k; if (w) wellsAt(Object.assign({}, w, { k: w.k * Math.max(0.01, 1 - k) })); }, EZ.sine);
+    for (const o of WELLS.m) o.visible = false;   // (the colour wells sunk into the floor)
     eng.locked = false; puffSmoke(cv, 3);
     let pf = 0;
     yield* tween(OUT.s, (k, u) => {
       const t = u * OUT.s, x = 0.5 * OUT.a * t * t, v = OUT.a * t; cv.root.position.x = x0 + x; cv.spin = sp0 + x / M.rw; eng.speed = v; eng.thr = 1; eng.rev = 0;
       cv.pitch = 0.006 + 0.012 * smooth(0, 0.15, u); cv.bounce = 0; if (u - pf > 0.12) { pf = u; puffSmoke(cv, 1); }
       const c = smooth(0, 0.8, u); d.yaw = lerp(y0, y1, c); for (const f of ['pitch', 'fov', 'dist', 'ty']) d[f] = lerp(b[f], to[f], c);
-      d.ox = b.ox * (1 - c); d.oy = b.oy * (1 - c); d.tx = b.tx + x * (1 - 0.14 * c); d.tz = lerp(b.tz, TTD.z, c); shadowDirty = 2;
+      d.ox = b.ox * (1 - c); d.oy = b.oy * (1 - c); d.tx = b.tx + x * (1 - 0.14 * c); d.tz = lerp(b.tz, TTD.z + dz, c); shadowDirty = 2;
+      const g = Math.min(1, x / (LX * 0.7)), sm = g * g * (3 - 2 * g);   // (from the table to the door's middle: a slight left and right)
+      cv.root.position.z = z0 + dz * sm; cv.root.rotation.y = r0 + Math.atan(-dz * 6 * g * (1 - g) / (LX * 0.7));
     }, (u) => u);
     eng.thr = 0.6;
   }
-  function odpeljiKonec() { REST.drive = null; }
+  function odpeljiKonec() { REST.drive = null; if (OUT.w) { wellsAt(OUT.w); for (const o of WELLS.m) o.visible = true; OUT.w = null; } }
   function frame(dt, noDraw) {
     if (!ready) return; WK.still = !!noDraw;
     const gap = dt; dt = Math.min(dt, 0.05); time += dt; THB.n++;
