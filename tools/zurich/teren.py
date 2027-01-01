@@ -8,13 +8,19 @@ Output, one row a stretch: [side (1 right, -1 left), the wall's line [lap metre,
 [lap metre, 0 a slope .. 1 a wall, ...], how far the measured ground counts there [lap metre, 0 .. 1, ...], the first row's lap metre, the offsets of
 the columns, rows every 5 m: the ground's height over the road in decimetres]. In front of the wall a row repeats the height just behind it.
 STAIRS: the two ways up along Seilergraben's wall, measured on the same model: [side, 1 steps or 0 a ramp, [lap metre, front edge, back edge (metres
-from the axis), height over the road in decimetres (99: as high as the street above), ...]]."""
+from the axis), height over the road in decimetres (99: as high as the street above), ...]].
+RELIEF ('tla'): the real ground beside the whole lap, a raster of CELL metres, lifted by as much as the game's road lies above the real street there, so
+that the ground, and with it the houses, lies to the road as in Zürich. [x0, z0, cell, columns, rows, the finer nodes, [row, first column, text], ...], three characters
+a cell in base 36: the height over the lake (0.2 m steps from -10 m) and how far it counts (0..35): all of it up to NEAR metres from the axis, nothing past
+FAR, at the water, at the free side ways (js/tracks/zurich.js, prehodi) and where STRETCHES already holds the ground. The finer nodes, six characters each,
+stand half a cell apart where a step or a wall runs through a cell: the node's number in the raster of half the cell (four), its height (two)."""
 import json, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (posnetek.py beside it; -I leaves its folder off the path)
 from posnetek import HERE, HEIGHT, ROOT, Tiles
 
 STEP, COLS = 5, [8, 10, 12, 14, 17, 20, 25, 32, 40, 52]
+LAKE, CELL, NEAR, FAR = 405.7, 16, 80, 160
 STRETCHES = [
     # Kreuzbühlstrasse, right: a slope, then the wall under the terrace, the side street at 1330 m, a lower wall
     [1, [1140, 11, 1222, 11, 1230, 8.5, 1240, 8.2, 1250, 8, 1260, 7.5, 1270, 7, 1280, 8.5, 1285, 10, 1300, 9, 1320, 12, 1340, 10.5, 1345, 13.2, 1350, 8, 1360, 7.5, 1370, 7, 1380, 10.2, 1440, 10],
@@ -36,15 +42,66 @@ STAIRS = [
             4355, 9.3, 12.3, 99, 4364, 9.45, 12.3, 99]],
 ]
 
-def axis():   # the game's own axis: every 2 m of the lap the point and the normal to the right
-    js = ("const C=require(%r).loadCore();const T=new C.Track(C.TRACKS.find(t=>t.id==='zurich'));const r=[];"
-          "for(let i=0;i<T.N;i++)r.push([T.px[i],T.pz[i],T.nx[i],T.nz[i]]);process.stdout.write(JSON.stringify(r))") % os.path.join(ROOT, 'tests', 'lib', 'core.js')
-    return np.array(json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout))
+def axis():   # the game's own axis: every 2 m of the lap the point, the normal to the right, the road's height, the barriers; the free side ways' points
+    js = ("const C=require(%r).loadCore();const D=C.TRACKS.find(t=>t.id==='zurich');const T=new C.Track(D);const r=[];"
+          "for(let i=0;i<T.N;i++)r.push([T.px[i],T.pz[i],T.nx[i],T.nz[i],T.hy[i],T.bl[i],T.br[i]]);process.stdout.write(JSON.stringify([r,(D.prehodi||[]).map(w=>w[10])]))") % os.path.join(ROOT, 'tests', 'lib', 'core.js')
+    r, w = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+    return np.array(r), w
+
+step01 = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(v, float) - a) / (b - a), 0, 1))
+B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+
+def relief(TE, P, ways):
+    px, pz, nx, nz, hy, bl, br = P.T; N = len(P); o = np.arange(-2, 2.1, 0.5)
+    real = np.median(TE.at(px[:, None] + nx[:, None] * o, pz[:, None] + nz[:, None] * o)[..., 0].astype(float), 1) - LAKE
+    lift = hy - real; lift[real < 0.7] = np.nan   # (on the bridges the model shows the water)
+    win = lambda v, n, f: f(np.stack([np.roll(v, k) for k in range(-n, n + 1)]), 0)   # round the lap
+    lift = win(lift, 30, np.nanmedian); ok = ~np.isnan(lift); lift = np.interp(np.arange(N), np.flatnonzero(ok), lift[ok], period=N); lift = win(lift, 10, np.mean)
+    x0, z0 = (np.floor((np.array([px.min(), pz.min()]) - FAR) / CELL) * CELL); nc, nr = int((px.max() + FAR - x0) // CELL) + 2, int((pz.max() + FAR - z0) // CELL) + 2
+    gx, gz = (v.ravel() for v in np.meshgrid(x0 + CELL * np.arange(nc), z0 + CELL * np.arange(nr))); near = np.zeros(len(gx), bool)
+    for k in range(0, N, 8): near |= np.hypot(gx - px[k], gz - pz[k]) < FAR + 8
+    ix = np.flatnonzero(near); X, Z = gx[ix], gz[ix]
+    def ground(x, z, c):   # the model's mean over a cell of c metres
+        q = np.arange(-2, 2.1) * c * 0.2; qx, qz = (v.ravel() for v in np.meshgrid(q, q)); H = TE.at(x[:, None] + qx, z[:, None] + qz)[..., 0].astype(float) - LAKE
+        return np.nanmean(np.where((H > -20) & (H < 400), H, np.nan), 1)
+    def raised(x, z):   # by how much the game's road lies above the real street, the nearest stretch of the lap by far the most
+        out = np.zeros(len(x))
+        for a in range(0, len(x), 500):
+            dx, dz = x[a:a + 500, None] - px, z[a:a + 500, None] - pz; k = (np.maximum(0, np.hypot(dx, dz) - np.where(dx * nx + dz * nz > 0, br, bl)) + 6) ** -4.; out[a:a + 500] = (k * lift).sum(1) / k.sum(1)
+        return out
+    G = ground(X, Z, CELL); T = G + raised(X, Z)
+    f = np.arange(-60, 61, 6.); wx, wz = (v.ravel() for v in np.meshgrid(f, f)); dw = np.full(len(X), 99.)   # the water: the model's level surface of the lake and the rivers
+    for a in range(0, len(X), 500):
+        wet = TE.at(X[a:a + 500, None] + wx, Z[a:a + 500, None] + wz)[..., 0].astype(float) - LAKE < 0.7; dw[a:a + 500] = np.where(wet, np.hypot(wx, wz), 99).min(1)
+    W = np.zeros(len(X)); WP = np.array([p for w in ways for p in zip(w[0::3], w[1::3])])
+    for a in range(0, len(X), 500):
+        s = slice(a, a + 500); dx, dz = X[s, None] - px, Z[s, None] - pz; d = np.hypot(dx, dz); lat = dx * nx + dz * nz; i = d.argmin(1); r = np.arange(len(i)); m = i * 2.; side = np.where(lat[r, i] > 0, 1, -1)
+        w = (1 - step01(NEAR, FAR, d[r, i])) * step01(6, 50, dw[s]) * step01(16, 44, np.hypot(X[s, None] - WP[:, 0], Z[s, None] - WP[:, 1]).min(1))
+        for sd, line, wall, full in STRETCHES:
+            on = (side == sd) & (m >= line[0]) & (m <= line[-2]); w = np.where(on, w * (1 - np.interp(m, full[::2], full[1::2]) * (1 - step01(40, 56, d[r, i]))), w)
+        W[s] = w
+    W[np.isnan(T)] = 0; T = np.nan_to_num(T); w = np.round(W * 35).astype(int); h = np.clip(np.round((T + 10) * 5), 0, 1295).astype(int); rows = []
+    for j in range(nr):
+        c = np.flatnonzero((ix // nc == j) & (w > 0))
+        if not len(c): continue
+        i0, i1 = ix[c[0]] % nc, ix[c[-1]] % nc; t = ['000'] * (i1 - i0 + 1)
+        for n in c: t[ix[n] % nc - i0] = B36[h[n] // 36] + B36[h[n] % 36] + B36[w[n]]
+        rows.append([j, int(i0), ''.join(t)])
+    # where a step or a wall runs through a cell: the nodes half a cell apart that the mean of their neighbours misses by more than a metre (number of the node in the finer raster, height)
+    C = np.full(nc * nr, np.nan); C[ix] = np.where(W > 0, G, np.nan); C = C.reshape(nr, nc); U = np.full((2 * nr - 1, 2 * nc - 1), np.nan)
+    U[::2, ::2] = C; U[::2, 1::2] = (C[:, :-1] + C[:, 1:]) / 2; U[1::2] = (U[:-1:2] + U[2::2]) / 2; n = np.flatnonzero(~np.isnan(U.ravel()))
+    x, z = x0 + CELL / 2 * (n % (2 * nc - 1)), z0 + CELL / 2 * (n // (2 * nc - 1)); g = ground(x, z, CELL / 2); far = np.full(len(n), 1e9)
+    for k in range(0, N, 4): far = np.minimum(far, np.hypot(x - px[k], z - pz[k]))
+    on = (np.abs(g - U.ravel()[n]) > 1) & (g > 0.7) & (far < NEAR + 20); n = n[on]; v = np.clip(np.round((g[on] + raised(x[on], z[on]) + 10) * 5), 0, 1295).astype(int)
+    fine = ''.join(B36[a // 46656] + B36[a // 1296 % 36] + B36[a // 36 % 36] + B36[a % 36] + B36[b // 36] + B36[b % 36] for a, b in zip(n, v))
+    print('relief: %d finer nodes' % len(n))
+    print('relief: %d cells of %d m, the road %.1f to %.1f m (half the lap over %.1f m) above the real street' % ((w > 0).sum(), CELL, lift.min(), lift.max(), np.median(lift)))
+    return [float(x0), float(z0), CELL, nc, nr, fine] + rows
 
 def main(folder):
-    TE, P = Tiles(folder, HEIGHT('ch.swisstopo.swissalti3d', 'swissalti3d_2026'), 0.5, [1], 'tla'), axis(); out = []
+    TE, (P, ways), out = Tiles(folder, HEIGHT('ch.swisstopo.swissalti3d', 'swissalti3d_2026'), 0.5, [1], 'tla'), axis(), []
     def prof(m, o):   # the ground at the offsets o, over the road
-        x, z, nx, nz = P[int(round(m / 2)) % len(P)]; h = lambda q: TE.at(x + nx * q, z + nz * q)[..., 0].astype(float)
+        x, z, nx, nz = P[int(round(m / 2)) % len(P)][:4]; h = lambda q: TE.at(x + nx * q, z + nz * q)[..., 0].astype(float)
         return h(o) - np.median(h(np.arange(-2, 2.1, 0.5)))
     for side, line, wall, full in STRETCHES:
         rows = []
@@ -54,6 +111,6 @@ def main(folder):
             rows.append([int(v) for v in np.round(np.median(q, 0) * 10)])
         out.append([side, line, wall, full, line[0], COLS, rows])
         print('side %d, %d-%d m: the ground at %d m from the axis %.1f to %.1f m over the road' % (side, line[0], line[-2], COLS[3], min(r[3] for r in rows) / 10, max(r[3] for r in rows) / 10))
-    with open(os.path.join(HERE, 'zurich-teren.json'), 'w') as f: json.dump({'ter': out, 'stairs': STAIRS}, f, separators=(',', ':'))
+    with open(os.path.join(HERE, 'zurich-teren.json'), 'w') as f: json.dump({'ter': out, 'stairs': STAIRS, 'tla': relief(TE, P, ways)}, f, separators=(',', ':'))
 
 if __name__ == '__main__': main(sys.argv[1])

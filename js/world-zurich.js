@@ -727,13 +727,22 @@
     // runs out into the corridor's own between 52 and 84 m from the axis; a free way off the road keeps its own ground
     const lin = (a, s) => { let k = 0; while (k + 2 < a.length && a[k + 2] < s) k += 2; return k + 2 >= a.length || s <= a[k] ? a[k + 1] : lerp(a[k + 1], a[k + 3], (s - a[k]) / (a[k + 2] - a[k])); };
     const terLine = (R, i, s) => Math.max(lin(R[1], s), (R[0] > 0 ? T.br[i] : T.bl[i]) + 0.6);
+    // the real ground beside the whole lap (ZD.tla: tools/zurich/teren.py, swissALTI3D), lifted as far as the game's road lies above the real street: [x0, z0,
+    // cell, columns, rows, the finer nodes, [row, first column, three characters a cell], ...]; a raster of half the cell: RW how far a node counts, RH its height times that
+    const RLF = ZD.tla && ZD.tla.length ? ZD.tla : [0, 0, 1, 1, 1, ''], RX = 2 * RLF[3] - 1, RZ = 2 * RLF[4] - 1, RW = new Float32Array(RX * RZ), RH = new Float32Array(RX * RZ), RFN = (t, k) => parseInt(t.slice(k, k + 2), 36) / 5 - 10;
+    for (const [j, i0, t] of RLF.slice(6)) for (let k = 0; k < t.length; k += 3) { const n = 2 * (j * RX + i0 + k / 3); RW[n] = parseInt(t[k + 2], 36) / 35; RH[n] = RW[n] * RFN(t, k); }
+    for (const A of [RW, RH]) { for (let j = 0; j < RZ; j += 2) for (let n = j * RX + 1; n < (j + 1) * RX; n += 2) A[n] = (A[n - 1] + A[n + 1]) / 2; for (let j = 1; j < RZ; j += 2) for (let n = j * RX; n < (j + 1) * RX; n++) A[n] = (A[n - RX] + A[n + RX]) / 2; }
+    for (let k = 0; k < RLF[5].length; k += 6) { const n = parseInt(RLF[5].slice(k, k + 4), 36); RH[n] = RW[n] * RFN(RLF[5], k + 4); }   // (steps and walls inside a cell)
+    const trueH = (x, z, h) => { const a = (x - RLF[0]) / RLF[2] * 2, b = (z - RLF[1]) / RLF[2] * 2, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i + 1 >= RX || j + 1 >= RZ) return h;
+      const u = a - i, v = b - j, n = j * RX + i, m = n + RX, mix = A => (A[n] * (1 - u) + A[n + 1] * u) * (1 - v) + (A[m] * (1 - u) + A[m + 1] * u) * v, w = mix(RW); if (w <= 0) return h;
+      const q = nrNear(x, z); if (q.i < 0) q.dd = 999; return h + (mix(RH) - w * h) * sstep(0, 8, q.dd); };   // (from the barrier outwards)
     if (TER.length) { const pad0 = P.pad, BX = TER.map(R => { const b = [1e9, -1e9, 1e9, -1e9]; for (let s = R[4] - 16; s <= R[4] + R[6].length * 5 + 16; s += 4) { const i = Math.round(s / ds), x = T.px[i], z = T.pz[i]; b[0] = Math.min(b[0], x - 90); b[1] = Math.max(b[1], x + 90); b[2] = Math.min(b[2], z - 90); b[3] = Math.max(b[3], z + 90); } return b; });
       const terAt = (x, z, h) => { for (let r = 0; r < TER.length; r++) { const b = BX[r]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return null; }
           const R = TER[r], [sd, , gw, fw, s0, C, H] = R, o = sd * n.lat, s = i * ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (o < -12 || s < s0 - 16 || s > s0 + H.length * 5 + 11) continue;
-          const f = o - terLine(R, i, s), g = lin(gw, s), W = (g + (1 - g) * sstep(0, 6, f)) * lin(fw, s) * (1 - sstep(52, 84, o)); if (W <= 0) return [f, h, h, 0];
+          const f = o - terLine(R, i, s), g = lin(gw, s), W = (g + (1 - g) * sstep(0, 6, f)) * lin(fw, s) * (1 - sstep(52, 64, o)); if (W <= 0) return [f, h, h, 0];
           const a = clamp((s - s0) / 5, 0, H.length - 1.001), ra = Math.floor(a), oo = clamp(o, C[0], C[C.length - 1]); let c = 0; while (c + 2 < C.length && C[c + 1] < oo) c++; const fc = (oo - C[c]) / (C[c + 1] - C[c]);
           return [f, h, lerp(h, T.hy[i] + lerp(lerp(H[ra][c], H[ra][c + 1], fc), lerp(H[ra + 1][c], H[ra + 1][c + 1], fc), a - ra) / 10, W), g * lin(fw, s)]; } return null; };
-      P.pad = (x, z, h) => { const y = pad0(x, z, h), q = isWater(x, z) ? null : terAt(x, z, h); if (!q) return y; if (y !== h) { q[0] = Math.min(q[0], -0.5); q[1] = y; }
+      P.pad = (x, z, h0) => { const wet = isWater(x, z), h = wet ? h0 : trueH(x, z, h0), y = pad0(x, z, h), q = wet ? null : terAt(x, z, h); if (!q) return y; if (y !== h) { q[0] = Math.min(q[0], -0.5); q[1] = y; }
         TN.set(Math.round((x - G.x0) / NRC) * 4096 + Math.round((z - G.z0) / NRC), q); return q[0] >= 0 ? q[2] : q[1]; };
       for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s += 4) { const i = Math.round(s / ds), l = terLine(R, i, s); for (let o = l - 14; o <= l + 14; o += 4) { const p = Pt(i, R[0] * o, 0); nrG0(p[0], p[2]); } }
       // (the line runs straight from cell to cell: in a tight bend it is pushed out until the wall stands half a metre behind the barrier everywhere)
@@ -2154,10 +2163,10 @@
       for (const [a, b, c, d] of W) for (const t of [0.1, 0.5, 0.9]) { const p = mix2(mix2(a, b, t), mix2(d, c, t), 0.5); exclPush(p[0], p[1], 9); }
       own.bath = { P: all, wings: W.length };
     };
-    const spiral = () => {   // two lanes round a tree, half a turn and a quarter up the slope and on along it: the lanes' heights by the angle (0 = east, 90 = south), then by the way along the straight
-      const X = -342.9, Z = -1001.1, LO = LOD.tier === 0, g = scen.get(X, Z), CO = [0.63, 0.62, 0.59], W = 8, B = 0.25 / W, K = 0.15 / W, st = [], hs = [];
+    const spiral = () => {   // two lanes round a tree, half a turn and a quarter up the slope and on along it: the lanes' heights by the angle (0 = east, 90 = south), then by the way along the straight; UP = how far the game's ground lies above the real one there (the street above stands at 11.7 m)
+      const X = -342.9, Z = -1001.1, UP = Math.max(0, nrGround(-371, -984) - 11.7), LO = LOD.tier === 0, g = scen.get(X, Z), CO = [0.63, 0.62, 0.59], W = 8, B = 0.25 / W, K = 0.15 / W, st = [], hs = [];
       const H = [[-180, 2.6, 2.6], [-165, 2.9, 2.9], [-150, 3.3, 3.3], [-135, 3.65, 3.65], [-120, 4.1, 4.1], [-105, 4.45, 4.45], [-90, 4.75, 4.75], [-75, 5.2, 5.2], [-60, 5.5, 5.5], [-45, 5.9, 5.9], [-30, 6.25, 6.25], [-15, 6.65, 6.65], [0, 7.05, 7.05], [15, 7.5, 7.5], [30, 7.8, 8.1], [45, 8.2, 8.7], [60, 8.6, 9.2], [80, 9.15, 10.1]];
-      const put = (p, q, hi, ho) => { const P = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], gr = (u) => Math.max(...u.map(t => { const c = P(t); return nrGround(c[0], c[1]); })) + 0.1; hi = Math.max(hi, gr([0.02, 0.25, 0.48])); ho = Math.max(ho, gr([0.52, 0.75, 0.98])); const m = Math.max(hi, ho) + 0.13, a = hi + 0.85, b = ho + 0.85;
+      const put = (p, q, hi, ho) => { const P = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], gr = (u) => Math.max(...u.map(t => { const c = P(t); return nrGround(c[0], c[1]); })) + 0.1; hi = Math.max(hi + UP, gr([0.02, 0.25, 0.48])); ho = Math.max(ho + UP, gr([0.52, 0.75, 0.98])); const m = Math.max(hi, ho) + 0.13, a = hi + 0.85, b = ho + 0.85;
         st.push([[-B, hi - 0.6], [-B, a], [0, a], [0, hi], [0.5 - K, hi], [0.5 - K, m], [0.5 + K, m], [0.5 + K, ho], [1, ho], [1, b], [1 + B, b], [1 + B, ho - 0.6]].map(([t, y]) => { const c = P(t); return [c[0], y, c[1]]; })); hs.push([hi, ho]); const c = P(0.5); exclPush(c[0], c[1], 4.6); return c; };
       for (let a = -180; a <= 80; a += LO ? 10 : 5) { let k = 0; while (k < H.length - 2 && H[k + 1][0] < a) k++; const t = clamp((a - H[k][0]) / (H[k + 1][0] - H[k][0]), 0, 1), co = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180);
         const c = put([X + 8 * co, Z + 8 * si], [X + 16 * co, Z + 16 * si], lerp(H[k][1], H[k + 1][1], t), lerp(H[k][2], H[k + 1][2], t)), y = hs[hs.length - 1][0] - 0.6, yg = nrGround(c[0], c[1]);
@@ -2169,7 +2178,7 @@
         for (let j = 0; j < 11; j++) { const e = IN[j] * 0.1, c = [(a[j][0] + b[j + 1][0]) / 2 + ox * e, (a[j][1] + b[j + 1][1]) / 2 - (e ? 0 : 2), (a[j][2] + b[j + 1][2]) / 2 + oz * e]; g.quadO(a[j], b[j], b[j + 1], a[j + 1], tint(CO, SH[j] * (j === 3 || j === 7 ? 0.97 + 0.06 * crH(i, j, 9) : 1)), c); } }
       for (const a of [st[0], st[st.length - 1]]) { const o = a === st[0] ? st[1] : st[st.length - 2], n = [(o[3][0] - a[3][0]), 0, (o[3][2] - a[3][2])];   // (the parapets' ends)
         for (const j of [0, 8]) { const q = j ? [a[8], a[9], a[10], a[11]] : [a[0], a[1], a[2], a[3]]; g.quadO(q[0], q[1], q[2], q[3], CO, [q[0][0] + n[0], q[0][1], q[0][2] + n[2]]); } }
-      own.ramp = { P: st.flatMap(a => [[a[0][0], a[0][2]], [a[10][0], a[10][2]]]), hs };
+      own.ramp = { P: st.flatMap(a => [[a[0][0], a[0][2]], [a[10][0], a[10][2]]]), hs, up: UP };
     };
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (Hb < 0 || inMark(bx, bz) || isWater(bx, bz)) return;   // (height −1: no longer there)

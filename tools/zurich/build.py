@@ -380,7 +380,7 @@ def build_world():
         'roof': ROOF,
         'fac': FAC,
         'rf': RF,
-        'ter': TER.get('ter', []), 'stairs': TER.get('stairs', []),
+        'ter': TER.get('ter', []), 'stairs': TER.get('stairs', []), 'tla': TER.get('tla', []),
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)

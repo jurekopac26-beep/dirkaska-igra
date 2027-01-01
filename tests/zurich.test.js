@@ -155,13 +155,20 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
   check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
     `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
+  // (the real ground beside the lap, ZD.tla, docs/proge/zurich.md, the 25th round: no hollow behind the Bahnhofstrasse's houses, where the coarse model fell away,
+  // no hill where there is none, and no step where the shared blend of the road's samples ends, 64 m from the axis)
+  const over = (m, o) => { const i = Math.round(m / 2) % W.px.length; return out.groundH(W.px[i] + W.nx[i] * o, W.pz[i] + W.nz[i] * o) - W.hy[i]; }, lap = (a, b, f) => { const r = []; for (let m = a; m <= b; m += 10) r.push(f(m)); return r; };
+  const level = lap(5600, 6240, m => Math.min(over(m, -28), over(m, -44))), hill = lap(4700, 4760, m => over(m, 52)), step = lap(1200, 1400, m => Math.abs(over(m, 66) - over(m, 62)));
+  check('the world: the ground beside the lap is the measured one (no hollow behind the Bahnhofstrasse, no hill at 4700-4760 m right, no step 64 m from the axis)',
+    level.filter(v => v > -2).length >= level.length * 0.9 && Math.max(...hill) < 4 && Math.max(...step) < 1.2,
+    `${level.filter(v => v > -2).length} of ${level.length} no lower than 2 m under the road, at most ${Math.max(...hill).toFixed(1)} m over it, step at most ${Math.max(...step).toFixed(1)} m`);
   // (three buildings by plans of their own, docs/proge/zurich.md, the 23rd round: none of their corners nearer than a metre behind the barrier)
   const own = out.ownB || {}, behind = P => { let m = 1e9; for (const [x, z] of P) for (let i = 0; i < W.px.length; i++) { const dx = x - W.px[i], dz = z - W.pz[i];
     m = Math.min(m, Math.hypot(dx, dz) - (dx * W.nx[i] + dz * W.nz[i] > 0 ? W.br : W.bl)[i]); } return m; };
-  const all3 = own.rib && own.bath && own.ramp, gaps = all3 ? [own.rib, own.bath, own.ramp].map(o => behind(o.P)) : [], top = all3 ? Math.max(...own.ramp.hs.flat()) : 0;
+  const all3 = own.rib && own.bath && own.ramp, gaps = all3 ? [own.rib, own.bath, own.ramp].map(o => behind(o.P)) : [], top = all3 ? Math.max(...own.ramp.hs.flat()) - own.ramp.up : 0;   // (the ramp goes up with the ground, which the game's road lifts)
   check('the world: the pale block with its stone ribs, the bathing house on its piles and the spiral ramp of the car park stand, all behind the barriers',
-    all3 && own.rib.ribs >= 80 && Math.abs(own.rib.y - 38.9) < 0.3 && own.bath.wings === 5 && top >= 11 && top < 13 && gaps.every(v => v >= 1),
-    all3 ? `${own.rib.ribs} ribs, roof at ${own.rib.y.toFixed(1)} m, ${own.bath.wings} wings, ramp up to ${top.toFixed(1)} m, ${gaps.map(v => v.toFixed(1)).join(', ')} m behind the barrier` : 'missing');
+    all3 && own.rib.ribs >= 80 && Math.abs(own.rib.y - 38.9) < 0.3 && own.bath.wings === 5 && top >= 11 && top < 13 && own.ramp.up >= 0 && own.ramp.up < 5 && gaps.every(v => v >= 1),
+    all3 ? `${own.rib.ribs} ribs, roof at ${own.rib.y.toFixed(1)} m, ${own.bath.wings} wings, ramp up to ${top.toFixed(1)} m (and ${own.ramp.up.toFixed(1)} m with the ground), ${gaps.map(v => v.toFixed(1)).join(', ')} m behind the barrier` : 'missing');
   // (the user's choice, 25. 12. 2026: no sedum, no foil; the covering's texture is the one some mesh wears with the gravel's hue on every corner)
   const cov = new Map();
   scene.traverse(o => { const c = o.isMesh && o.material && o.material.map && o.geometry.attributes.color; if (!c) return;
