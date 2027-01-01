@@ -1,15 +1,15 @@
-**STANJE PARTYSLO**, 1. 1. 2027 ob 15.09. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
+**STANJE PARTYSLO**, 1. 1. 2027 ob 15.57. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
 
 **Urnik (nov ob 13.55, prejšnji ne velja):** nobenih novih krogov grafike in novih nalog. Seje oddajo delo do 14.10 in končajo. Dela samo združevanje in največ 2 seji za rdeče teste. Na `main` gre krog 17, nato 18, nato 19. Krog 19 je zaklenjen; poznejše potrditve so v krogu 20. To je popolna predaja.
 
 **Združevanje in `main`: do 19.00 partyslo, ena seja.** Drugi računi naj na `zbirna/*` in `main` ne potiskajo. Ob 19.00 prevzame jure.kopac26. Postopek: komentar 8274907808 na #2406.
 - **`main`** = krog 16 (`9f1cafa6e3`). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogih 17, 18 in 19.
-- **Krog 17, PR #2489** (`b3ac21956b`): zagon 53140192191, 2. poskus: del 12 rdeč (`garaza-zastave`, šahovska zastavica ob manjkajoči datoteki ni prišla v 10 s; v 1. poskusu je padel drug test, lokalno zelen 8 od 8, torej časovno), dela 8 in 16 se končujeta. Ko je zagon končan: ponovi samo padle dele. Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 18, 19 in 20.
+- **Krog 17, PR #2489** (`1461f39198`): prejšnji zagon je padel samo pri `kariera-odziv` (dvakrat zapored). Popravek `1461f39198`: mirna slika zemljevida je prva, 3D svet se pripravlja šele, ko slika stoji. Videz je enak, lokalno zeleno. Teče nov CI, zagon 53154880784. Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 18, 19 in 20 (prenese tudi ta popravek). Meje testa ne rahljaj.
 - **Krog 18, `zbirna/krog18`** (`19f385bfc1`): golden končan; popravljena `pikes-hribi` in `pikes-ovire`. Lokalno zeleni `menu-2`, `menu-3`, `crash`, `parkirani`, `zasluge`, `pikes`. Nato: most po krogu 17, PR, CI, squash.
-- **Krog 19, `zbirna/krog19`** (`f08ba2de90`): dodani #685, popravek spomina s testom `memory3` in potrjena meglica Mã Pí Lèng. Monaco ima 131 parkiranih avtov: parkirišče pri 2888–3059 m je bilo odstranjeno, ker je po OSM tam trg za pešce; spodnja meja testa je zato 120 namesto 140. Združen je s krogom 18. Zaklenjen ob 14.33; golden za ves krog teče (53145726428, med tem na vejo ne potiskaj). Manjka: pregled golden, most, PR, CI. **Pozor:** commit `20a3358131` vrne nepotrjena 2. in 3. krog Mã Pí Lèng. Ko bosta potrjena, najprej razveljavi ta commit (`git revert`), šele nato združi vejo proge, sicer spremembe izginejo.
+- **Krog 19, `zbirna/krog19`** (`a62bb0532c`): zaklenjen ob 14.33, združen s krogom 18. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani`. Popravek testov `a62bb0532c`: Spa (`world4`) bere stalno barvo slik, da posnetek ni odvisen od računalnika; Monaco ima 131 parkiranih avtov, spodnja meja 120 namesto 140, ker je po OSM tam trg za pešce. Teče golden samo za Spa, zagon 53154173032; med tem ne potiskaj na vejo. Manjka: `world4` za Spa, most, PR, CI, squash.
 
 **Potrjeno in že v krogu 19:** Aguascalientes 1. in 2. krog, Monaco 1. krog, lasnica in zima, Mã Pí Lèng 1. krog in meglica globoko v kanjonu, Spa 2. krog, Zürich 1. krog, Tapini 1. krog, makadam Pikes 1. krog, okvirji šip, P2, P2h, P2j, P7, P10, P22 (prvi del), P28, N2, N3, N4, velika vozila #685.
-**Krog 20, `zbirna/krog20`** (`8a8ef6b146`), sestavljen iz današnjih potrditev:
+**Krog 20, `zbirna/krog20`** (`dbdbb70f03`), sestavljen iz današnjih potrditev:
 - **Vse kartice do 110 so potrjene**; vse gre v krog 20 (`zbirna/krog20`). Združeno: P6, P11, P30, P22 (prvi del), N1, Table START, oblaki na petih progah, drobno3 in proge Buriram, Biķernieki, El Jem, Aguascalientes (luže), Caracoles, Pikes makadam 3., Bâlea, Chapman 3., Envalira, Spa 5., Monaco 3., Chamarel, Mã Pí Lèng 4., Canaries, Tapini 5., Zürich 4., Pikes 5. s popravkom proda.
 - **Potrjeno, a še brez želenega popravka:** 97 Chapman dež (`b8b1780765`): mavrica ne čez bližnjo skalo; 104 Koror (`f1b37a545b`): grmi na travi svetlejši in mehkejši; 96 Ella (`bbcc2ff149`): oranžne zaplate bolj slamnate in zelene; 108 Zürich: krošnje ob reki manj nad cesto; 110 Pikes: lišaji manj pisani.
 - 73 P2c (`2fe0aa9c22`): potrjeno, spori v 8 datotekah garaže, samostojna naloga.
@@ -57,7 +57,7 @@
 - `cesta` na krogu 19: rdeč samo Kildare, ker je test štel bela kolesa parkiranega avta za barvo na cesti; popravek testa gre na vejo po golden.
 - Fizika 2: načrt je končan, samo dokument, brez kode: https://github.com/jurekopac26-beep/dirkaska-igra/blob/fizika/fizika2-nacrt-0101/docs/fizika2.md. Odprtih je 9 odločitev (razdelek 10). Klasična in Nova ostaneta nespremenjeni, privzeta Klasična.
 
-**Želje za kasneje (ni nujno):** Mã Pí Lèng pobočja manj pegasta; Bâlea skalna stena manj črtasta; Koror grmi svetlejši in mehkejši; Zürich krošnje ob reki manj nad cesto; Ella oranžne zaplate bolj slamnate; Pikes lišaji manj pisani; mavrica ne čez skalo; temne luže na ledu in rožnat sneg; Bathurst še ni začet.
+**Želje za kasneje (ni nujno):** **P30 (kartica 72, potrjena možnost 2): mrak naj ne bo toliko rožnat, združeno brez tega popravka**; Mã Pí Lèng pobočja manj pegasta; Bâlea skalna stena manj črtasta; Koror grmi svetlejši in mehkejši; Zürich krošnje ob reki manj nad cesto; Ella oranžne zaplate bolj slamnate; Pikes lišaji manj pisani; mavrica ne čez skalo; temne luže na ledu in rožnat sneg; Bathurst še ni začet.
 
 **Znano:** `world` golden je rdeč na vseh vejah z novim videzom do osvežitve v krogu (samo `golden.yml`). Nenaloženo delo imajo še seje za santoantao, kildare, katu, trke in rastje; ostanejo odprte.
 
