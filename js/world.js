@@ -827,7 +827,8 @@ const World = (function () {
   // Kinds by measured size (l the longer side, w the shorter, h the height): a stake alone or a stake with its span of tape; a canopy on
   // four legs, a bigger tent on six, a marquee (anchored frame, stays); a barricade or what is too long for one (a row: stays).
   const P11K = { trak: (l) => l < 1.5 ? 'kol_kul' : l < 4.4 ? 'trak_kul' : l < 7.5 ? 'trak_d' : null, sotor: (l) => l <= 4.4 ? 'sotor_kul' : l <= 7.6 ? 'sotor_v' : 'trdno',
-    zapora: (l) => l <= 3.4 ? 'zapora_kul' : l <= 7 ? 'zapora_d' : 'trdno', voda: (l) => l <= 2.6 ? 'zapora_voda' : 'trdno' };
+    zapora: (l) => l <= 3.4 ? 'zapora_kul' : l <= 7 ? 'zapora_d' : 'trdno', voda: (l) => l <= 2.6 ? 'zapora_voda' : 'trdno',
+    bala: (l) => l <= 1.6 ? 'bala_kul' : l <= 2.8 ? 'bala_v' : 'trdno', gume: (l) => l <= 0.95 ? 'gume_kul' : l <= 2.6 ? 'gume_v' : 'trdno' };
   function p11Put(kind, kos, args) {
     let y0 = Infinity, y1 = -Infinity, B = null;
     for (let i = 1; i < kos.length; i += 3) { if (kos[i] < y0) y0 = kos[i]; if (kos[i] > y1) y1 = kos[i]; }

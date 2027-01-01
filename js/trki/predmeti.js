@@ -43,6 +43,8 @@ var TRKI_PREDMETI = (function () {
     { id: 'zapora_dolga', ime: 'dolga zapora ali zapornica na dveh kozah (3,4–7 m)', masa: 30, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odleti', vrsta: 'zapora_d' },
     { id: 'zapora_voda', ime: 'plastična zapora, delno napolnjena z vodo (2 m)', masa: 300, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine; avto izgubi veliko hitrosti in dobi udrtino', vrsta: 'zapora_voda' },
     { id: 'gume_kul', ime: 'narisan kup gum, povezan', masa: 27, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'gume_kul' },
+    { id: 'gume_stena', ime: 'kratka stena gum, povezana (do 2,6 m)', masa: 80, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine; avto izgubi nekaj hitrosti', vrsta: 'gume_v' },
+    { id: 'bala_velika', ime: 'velika stisnjena bala (2,2 x 1,2 x 0,9 m)', masa: 330, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine; avto izgubi veliko hitrosti in dobi udrtino', vrsta: 'bala_v' },
     { id: 'bala_kul', ime: 'narisana slamnata bala', masa: 20, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'bala_kul' },
     { id: 'vreca', ime: 'vreča s peskom', masa: 25, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine', vrsta: 'vreca_kul' },
     { id: 'sotor', ime: 'zložljiv šotor 3 × 3 m z mizo', masa: 45, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odnese', vrsta: 'sotor_kul' },
@@ -139,6 +141,8 @@ var TRKI_PREDMETI = (function () {
       zapora_voda: { kul: 1, m: 300, rh: 0.3, rb: 1.1, h0: 0.42, e: 0.05, mu: 0.9, lift: 0.03, I: 145, dmg: 1.5, vmax: 4, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 1.05, pts: boxPts(0.98, 0.42, 0.25) },
       gume_kul: { kul: 1, m: 27, rh: 0.36, rb: 0.55, h0: 0.36, e: 0.35, mu: 0.75, lift: 0.3, I: 3.3, vmax: 10, pts: cylPts(0.34, -0.36, 0.36, 8) },
       bala_kul: { kul: 1, m: 20, rh: 0.5, rb: 0.75, h0: 0.3, e: 0.12, mu: 0.9, lift: 0.3, I: 4.5, pts: boxPts(0.6, 0.3, 0.36) },
+      bala_v: { kul: 1, m: 330, rh: 0.6, rb: 1.25, h0: 0.46, e: 0.05, mu: 0.9, lift: 0.03, I: 210, dmg: 1.2, vmax: 4, legs: [[-0.8, 0], [0, 0], [0.8, 0]], reach: 1.15, pts: boxPts(1.1, 0.46, 0.58) },   // a big pressed bale (2.2 x 1.2 x 0.9 m, some 140 kg/m3: OCENA)
+      gume_v: { kul: 1, m: 80, rh: 0.36, rb: 1.1, h0: 0.36, e: 0.35, mu: 0.75, lift: 0.15, I: 40, dmg: 0.4, vmax: 8, legs: [[-0.66, 0], [0, 0], [0.66, 0]], reach: 1.0, pts: boxPts(1.0, 0.36, 0.33) },   // a short wall of old tyres, bound (three columns of three: 9 x ~9 kg)
       vreca_kul: { kul: 1, m: 25, rh: 0.3, rb: 0.45, h0: 0.16, e: 0.02, mu: 0.95, lift: 0.1, I: 2, vmax: 6, pts: boxPts(0.36, 0.16, 0.21) },
       sotor_kul: { kul: 1, m: 45, rh: 0.3, rb: 2.4, h0: 1.2, e: 0.1, mu: 0.8, lift: 0.25, I: 100, dmg: 0.3, vmax: 8, legs: [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4], [0, 0], [-0.7, 0], [0.7, 0]], reach: 2.2, pts: boxPts(1.5, 1.2, 1.5) },
       sotor_v: { kul: 1, m: 120, rh: 0.4, rb: 3.6, h0: 1.25, e: 0.08, mu: 0.8, lift: 0.12, I: 620, dmg: 0.6, vmax: 6, legs: [[-2.6, -1.3], [0, -1.3], [2.6, -1.3], [-2.6, 1.3], [0, 1.3], [2.6, 1.3], [-1.3, 0], [1.3, 0]], reach: 3.3, pts: boxPts(2.9, 1.25, 1.5) },
