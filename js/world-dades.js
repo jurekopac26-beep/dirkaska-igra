@@ -387,6 +387,8 @@
       }
       if (RV) {
         const wMat = API.waterMat(tex, { plain: true, vc: true, len: 0.5, amp: 0.55, refl: 0.3, land: 0.85, shal: 0, lap: 0.35 }), g = new GB(true), hw = 3.1;   // (silty water in its own colour: with the blue picture of water it was a sky-blue band)
+        const wp = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); wp.needsUpdate = true; out.ownTex.push(wp);   // (made for this build: freed with the track)
+        wMat.map = wp; wMat.userData.noCloud = true;   // (the animals, js/world-zivali.js, know a water by its having a picture: a white dot, so that no herd stands in the river, as in js/world-bikernieki.js)
         const wc = [[0.33, 0.41, 0.34], [0.38, 0.46, 0.38], [0.44, 0.51, 0.43]];
         for (let k = 0; k < RV.n - 1; k++) {
           const ax = RV.x[k], az = RV.z[k], bx = RV.x[k + 1], bz = RV.z[k + 1], d = vrDist((ax + bx) / 2, (az + bz) / 2); if (d > 380) continue;

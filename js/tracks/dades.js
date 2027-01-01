@@ -29,7 +29,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
     look: { fog: 0xd8cdb8, sun: 0xfff2dc, sunI: 1.3, sky: 0x8fb8e6, gnd: 0x7a5238, hemiI: 0.6, tint: [1.04, 1.0, 0.95], sat: 1.06, sunOff: [-70, 92, 58], split: [[0.97, 0.99, 1.05], [1.06, 1.0, 0.92]] },   // Dadès: a clear, dry afternoon in the High Atlas, the sun from the south-west behind the cars going up the valley (the red rock warm in it, the gorge's walls in shade), a pale dusty haze
     say: 'the Dadès Gorge', rainP: 0.12,
-    zivali: { a: ['donkey', 'sheep', 'camel'], t: [], open: true },
+    zivali: { a: ['donkey', 'sheep', 'camel'], t: [], open: true, gost: 1.2 },   // (gost: as many herds as before the rock ledges took some of their places)
     id: 'dades', pending: true, name: 'Dadès, Maroko', theme: 'dades', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 4.5,
     maxRivals: 60,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the narrow road past the line (~250 m)
     desc: 'Cesta R704 po dolini reke Dadès v Visokem Atlasu v Maroku: 3,2 km od dna doline na 1.733 m po štirih slavnih serpentinah, naloženih druga nad drugo, na sedlo na 1.830 m in nato v sotesko do reke. Gole rdeče in okraste skale, kamnita stepa, polja in topoli ob reki, nizki kamniti zidovi in razgledišča. Dirka s tekmeci, vožnja proti uri, dvoboj v prometu in beg pred policijo.',
