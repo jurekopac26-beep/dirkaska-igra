@@ -154,11 +154,11 @@
  "world": {
   "caracoles": {
    "meshes": 3474,
-   "verts": 1829830,
+   "verts": 1829990,
    "instances": 55951,
    "props": 282,
    "crowd": 423,
-   "world": "64bc81cf",
+   "world": "2e06e311",
    "propsHash": "fa5b5172",
    "floor": "b30b4d5/22736",
    "groups": {
@@ -183,8 +183,8 @@
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "vrsta-palma:MeshLambertMaterial": "80a5f3a7",
     "vrsta-grm:MeshLambertMaterial": "a9a953e5",
-    "parkirani-blizu:MeshPhongMaterial": "1647d419",
-    "parkirani-dalec:MeshPhongMaterial": "be7ca6c"
+    "parkirani-blizu:MeshPhongMaterial": "964a1e4d",
+    "parkirani-dalec:MeshPhongMaterial": "f2a8ba8e"
    }
   }
  }

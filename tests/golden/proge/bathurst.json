@@ -154,11 +154,11 @@
  "world": {
   "bathurst": {
    "meshes": 1330,
-   "verts": 1471412,
+   "verts": 1473918,
    "instances": 6836,
    "props": 103,
    "crowd": 140,
-   "world": "f2f2e561",
+   "world": "9c696022",
    "propsHash": "132d2f21",
    "floor": "7d33a137/12404",
    "groups": {
@@ -193,8 +193,8 @@
     "podrast-grmi:MeshLambertMaterial": "49867777",
     "zaslon-okvir:MeshLambertMaterial": "112ad926",
     "zaslon-slika:MeshBasicMaterial": "4a81c771",
-    "parkirani-blizu:MeshPhongMaterial": "321f907c",
-    "parkirani-dalec:MeshPhongMaterial": "91b5d6a"
+    "parkirani-blizu:MeshPhongMaterial": "61ac012d",
+    "parkirani-dalec:MeshPhongMaterial": "110517c7"
    }
   }
  }

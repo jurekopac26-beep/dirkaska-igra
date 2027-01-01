@@ -154,11 +154,11 @@
  "world": {
   "vaoala": {
    "meshes": 1248,
-   "verts": 992547,
+   "verts": 992833,
    "instances": 25629,
    "props": 61,
    "crowd": 150,
-   "world": "e40deabb",
+   "world": "5e4a58ea",
    "propsHash": "14b45d2",
    "floor": "a85a87be/4508",
    "groups": {
@@ -172,8 +172,8 @@
     "zivice0:MeshLambertMaterial": "ecf4807",
     "-:MeshBasicMaterial": "7b087133",
     "life:MeshLambertMaterial": "dc359658",
-    "parkirani-blizu:MeshPhongMaterial": "eac8f9a1",
-    "parkirani-dalec:MeshPhongMaterial": "237d0ff6"
+    "parkirani-blizu:MeshPhongMaterial": "84dc9db7",
+    "parkirani-dalec:MeshPhongMaterial": "c83c03f1"
    }
   }
  }

@@ -154,11 +154,11 @@
  "world": {
   "santoantao": {
    "meshes": 1826,
-   "verts": 1731672,
+   "verts": 1731770,
    "instances": 30994,
    "props": 71,
    "crowd": 93,
-   "world": "f40a3b4d",
+   "world": "8470b684",
    "propsHash": "cf4669b8",
    "floor": "d316dbd/10864",
    "groups": {
@@ -173,8 +173,8 @@
     "life:MeshLambertMaterial": "4e17b728",
     "lifeShadow:MeshBasicMaterial": "9a6a473c",
     "life:MeshBasicMaterial": "c24ec273",
-    "parkirani-blizu:MeshPhongMaterial": "d1bb491d",
-    "parkirani-dalec:MeshPhongMaterial": "be6a742e",
+    "parkirani-blizu:MeshPhongMaterial": "e8b9e8e1",
+    "parkirani-dalec:MeshPhongMaterial": "b99dfc3",
     "dolina:MeshLambertMaterial": "7c69e3c3"
    }
   }

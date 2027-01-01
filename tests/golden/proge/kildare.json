@@ -154,11 +154,11 @@
  "world": {
   "kildare": {
    "meshes": 244,
-   "verts": 435530,
+   "verts": 437313,
    "instances": 43754,
    "props": 65,
    "crowd": 19,
-   "world": "f3501ba",
+   "world": "72528bae",
    "propsHash": "815988ec",
    "floor": "53f545ff/2296",
    "groups": {
@@ -184,8 +184,8 @@
     "podrast-tla:MeshLambertMaterial": "28c4a3ea",
     "zaslon-okvir:MeshLambertMaterial": "1f2612ff",
     "zaslon-slika:MeshBasicMaterial": "3cce01f3",
-    "parkirani-blizu:MeshPhongMaterial": "1af8f8bb",
-    "parkirani-dalec:MeshPhongMaterial": "db436c7d"
+    "parkirani-blizu:MeshPhongMaterial": "9fd1d9f4",
+    "parkirani-dalec:MeshPhongMaterial": "b0a06429"
    }
   }
  }

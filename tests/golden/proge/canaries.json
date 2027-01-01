@@ -154,11 +154,11 @@
  "world": {
   "canaries": {
    "meshes": 2588,
-   "verts": 3447449,
+   "verts": 3447645,
    "instances": 33298,
    "props": 84,
    "crowd": 238,
-   "world": "caa06d0c",
+   "world": "a27bc9d2",
    "propsHash": "3795e5c",
    "floor": "5332f7f1/10696",
    "groups": {
@@ -174,8 +174,8 @@
     "life:MeshLambertMaterial": "5e1225ad",
     "lifeShadow:MeshBasicMaterial": "b2d70179",
     "life:MeshBasicMaterial": "74affafd",
-    "parkirani-blizu:MeshPhongMaterial": "9616d58e",
-    "parkirani-dalec:MeshPhongMaterial": "6c58c690"
+    "parkirani-blizu:MeshPhongMaterial": "ba51162b",
+    "parkirani-dalec:MeshPhongMaterial": "cf6a1add"
    }
   }
  }

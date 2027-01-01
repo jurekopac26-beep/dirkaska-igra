@@ -154,11 +154,11 @@
  "world": {
   "kotor": {
    "meshes": 1070,
-   "verts": 1767764,
+   "verts": 1767834,
    "instances": 28884,
    "props": 79,
    "crowd": 151,
-   "world": "f094c645",
+   "world": "527be127",
    "propsHash": "67c890c8",
    "floor": "1e61e89d/10696",
    "groups": {
@@ -181,8 +181,8 @@
     "vrsta-rusevje:MeshLambertMaterial": "e8f545d3",
     "vrsta-grm:MeshLambertMaterial": "314870d8",
     "podrast-trava:MeshLambertMaterial": "2d3e04fd",
-    "parkirani-blizu:MeshPhongMaterial": "2ddac3dc",
-    "parkirani-dalec:MeshPhongMaterial": "3ac84511",
+    "parkirani-blizu:MeshPhongMaterial": "8d1e91e3",
+    "parkirani-dalec:MeshPhongMaterial": "f94a7ac3",
     "gozd:MeshLambertMaterial": "67579053",
     "zlozeno:MeshLambertMaterial": "e9c90db9",
     "zlozeno:MeshPhongMaterial": "d2987ade",

@@ -154,11 +154,11 @@
  "world": {
   "tatev": {
    "meshes": 1779,
-   "verts": 1135751,
+   "verts": 1136007,
    "instances": 70382,
    "props": 146,
    "crowd": 99,
-   "world": "eeb0a2eb",
+   "world": "a317a0bd",
    "propsHash": "10ea91c3",
    "floor": "2a9c31c0/15260",
    "groups": {
@@ -173,8 +173,8 @@
     "life:MeshLambertMaterial": "48d82d40",
     "lifeShadow:MeshBasicMaterial": "e6bcb9e",
     "life:MeshBasicMaterial": "1b9928e7",
-    "parkirani-blizu:MeshPhongMaterial": "5883a1e0",
-    "parkirani-dalec:MeshPhongMaterial": "452d4c"
+    "parkirani-blizu:MeshPhongMaterial": "b51865d5",
+    "parkirani-dalec:MeshPhongMaterial": "258772d9"
    }
   }
  }

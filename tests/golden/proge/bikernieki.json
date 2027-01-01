@@ -154,11 +154,11 @@
  "world": {
   "bikernieki": {
    "meshes": 764,
-   "verts": 995184,
+   "verts": 995202,
    "instances": 17266,
    "props": 62,
    "crowd": 30,
-   "world": "74148327",
+   "world": "14b8d871",
    "propsHash": "568e801a",
    "floor": "71243260/7308",
    "groups": {
@@ -187,8 +187,8 @@
     "standSteps:MeshLambertMaterial": "19d86165",
     "zaslon-okvir:MeshLambertMaterial": "599a93eb",
     "zaslon-slika:MeshBasicMaterial": "bb4a9af7",
-    "parkirani-blizu:MeshPhongMaterial": "e3580d36",
-    "parkirani-dalec:MeshPhongMaterial": "78fb884b"
+    "parkirani-blizu:MeshPhongMaterial": "bd4aa0a8",
+    "parkirani-dalec:MeshPhongMaterial": "5a2f87df"
    }
   }
  }
