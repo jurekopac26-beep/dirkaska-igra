@@ -57,7 +57,7 @@
    }
   },
   "killar/formula/cs": {
-   "digest": "ff8bc97cbdd31262c7e81ecc",
+   "digest": "82aebd13b6b88342ee9c68e5",
    "lead": 1877.1,
    "car0": [
     -1173.75,
@@ -85,7 +85,7 @@
    }
   },
   "killar/car/cs": {
-   "digest": "e1738f7162782370515a7ffa",
+   "digest": "dd5e789ba356b6d69c5dc7a6",
    "lead": 1899,
    "car0": [
     -1139.14,
@@ -138,7 +138,7 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "d8ee18ec15d90503eb6a406c"
+   "digest": "22e8e443435100db1c4baa34"
   },
   "killar/cs/car": {
    "finished": 13,
@@ -153,16 +153,16 @@
  },
  "world": {
   "killar": {
-   "meshes": 1653,
-   "verts": 1242553,
+   "meshes": 1659,
+   "verts": 1258637,
    "instances": 79219,
    "props": 92,
    "crowd": 143,
-   "world": "c6dc8e49",
+   "world": "3ba8c2e0",
    "propsHash": "1497894e",
    "floor": "24231028/9604",
    "groups": {
-    "-:MeshLambertMaterial": "691b5fe4",
+    "-:MeshLambertMaterial": "ca0ab919",
     "-:MeshPhongMaterial": "37da6fba",
     "-:MeshBasicMaterial": "55ee6051",
     "klSence:MeshBasicMaterial": "d6e2b650",
@@ -172,10 +172,12 @@
     "rob:MeshLambertMaterial": "d07e734d",
     "dolina:MeshLambertMaterial": "944bfad2",
     "klPre:MeshLambertMaterial": "8ac5765b",
-    "ao:MeshBasicMaterial": "dd53ddc",
+    "ao:MeshBasicMaterial": "721b5326",
     "life:MeshLambertMaterial": "bdc7dcc",
     "life:MeshBasicMaterial": "74ba8f7d",
-    "visina-oblaki:ShaderMaterial": "5a2d3ce1"
+    "visina-oblaki:ShaderMaterial": "5a2d3ce1",
+    "parkirani-blizu:MeshPhongMaterial": "f9491bf7",
+    "parkirani-dalec:MeshPhongMaterial": "4f78d43b"
    }
   }
  }

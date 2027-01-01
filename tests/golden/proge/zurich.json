@@ -153,27 +153,29 @@
  },
  "world": {
   "zurich": {
-   "meshes": 612,
-   "verts": 4464748,
+   "meshes": 874,
+   "verts": 5061516,
    "instances": 4772,
    "props": 0,
    "crowd": 7,
-   "world": "44816b7a",
+   "world": "b749f409",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "dc2012f4",
-    "-:MeshBasicMaterial": "773e05e1",
+    "-:MeshLambertMaterial": "18c3e10c",
+    "-:MeshBasicMaterial": "e7a3a59b",
     "-:MeshPhongMaterial": "22f98425",
     "zhNight:ShaderMaterial": "1dcee759",
     "zhFar:MeshLambertMaterial": "5c2691a8",
     "crowd:MeshLambertMaterial": "28d67cc1",
-    "zhSenca:MeshBasicMaterial": "7b61fd8",
-    "ao:MeshBasicMaterial": "d641436c",
+    "zhSenca:MeshBasicMaterial": "30251e4a",
+    "ao:MeshBasicMaterial": "11f28ad6",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
     "roadwear:MeshLambertMaterial": "55a2b9a4",
     "vrsta-listavec:MeshLambertMaterial": "4dc58cb2",
-    "vrsta-smreka:MeshLambertMaterial": "304a9780"
+    "vrsta-smreka:MeshLambertMaterial": "304a9780",
+    "parkirani-blizu:MeshPhongMaterial": "f3ea5267",
+    "parkirani-dalec:MeshPhongMaterial": "58a04e78"
    }
   }
  }

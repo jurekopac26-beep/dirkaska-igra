@@ -57,7 +57,7 @@
     const extinguisher = (x, z) => { const y = nrGround(x, z), g = scen.get(x, z); cyl(g, x, y - 0.02, z, 0.09, 0.58, 6, RED, RED); box(g, x, y + 0.56, z, 0.08, 0.1, 0.08, 0, TYRE, null, true); };
     const wheels = (g, p, rot, y, xs, hw) => { for (const u of xs) for (const v of [-hw, hw]) { const [x, z] = at(p, rot, u, v); box(g, x, y, z, 0.9, 0.9, 0.3, rot, TYRE, null, true); } };
     const ambulance = (p, rot) => {   // a white van, a red band, the blue light bar
-      const y = lowY(p, 1.2) + 0.02, g = g0(p); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const y = lowY(p, 1.2) + 0.02, g = g0(p); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.78, p.z, 4.62, 0.2, 1.94, rot, RED, null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.25, 0.4, 1.0], true); st.vehicles++;
     };
     const fireEngine = (p, rot) => {   // red: the cab, the body with grey lockers, a white band, the light bar

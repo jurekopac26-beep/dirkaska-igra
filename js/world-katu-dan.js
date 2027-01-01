@@ -42,7 +42,7 @@
       { const [x, z] = at(p, rot, -0.55, 0); box(g, x, y + 0.42, z, 4.4, 2.3, 2.2, rot, body, null, true); box(g, x, y + 1.05, z, 4.42, 0.3, 2.22, rot, band, null, true); }
       { const [x, z] = at(p, rot, -2.76, 0); box(g, x, y + 1.0, z, 0.04, 1.1, 1.5, rot, [body[0] * 0.85, body[1] * 0.85, body[2] * 0.85], null, true); } };   // (its rear doors)
     const policeCar = (p, rot) => {   // the traffic police: a white saloon, a blue band along both flanks, blue lights on the roof
-      const g = scen.get(p.x, p.z); parkedCar(g, p.x, p.y, p.z, rot, WHITE, 0);
+      const g = scen.get(p.x, p.z); parkedCar(g, p.x, p.y, p.z, rot, WHITE, 0, undefined, true);
       const [x, z] = at(p, rot, 0, 0); box(g, x, p.y + 0.48, z, 4.3, 0.16, 1.83, rot, BLUE, null, true);
       const [bx, bz] = at(p, rot, -0.25, 0); lightBar(g, bx, p.y + 1.32, bz, rot, BLUE); st.police++; };
     const marshal = (x, z, fx, fz, ext) => {   // a marshal in an orange vest facing the road; ext: an extinguisher on the ground beside

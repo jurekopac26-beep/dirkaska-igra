@@ -71,7 +71,7 @@
    }
   },
   "hakone/lm/cs": {
-   "digest": "b410adea3de99dc800660bd7",
+   "digest": "d9fa9fa89dbba8b7836fe78d",
    "lead": 2219.6,
    "car0": [
     -1693.05,
@@ -153,16 +153,16 @@
  },
  "world": {
   "hakone": {
-   "meshes": 6904,
-   "verts": 5934109,
+   "meshes": 6907,
+   "verts": 5942166,
    "instances": 38563,
    "props": 0,
    "crowd": 55,
-   "world": "e80f77d8",
+   "world": "87ae8428",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "b67774ef",
+    "-:MeshLambertMaterial": "cc0a6238",
     "-:MeshPhongMaterial": "c94ab222",
     "-:MeshBasicMaterial": "300660a1",
     "-:PointsMaterial": "9f1f5fe5",
@@ -170,12 +170,14 @@
     "hkWires:LineBasicMaterial": "432833a8",
     "crowd:MeshLambertMaterial": "8582a268",
     "rob:MeshLambertMaterial": "b2e05d6f",
-    "ao:MeshBasicMaterial": "b18bdeef",
+    "ao:MeshBasicMaterial": "cb03304f",
     "tyremarks:MeshBasicMaterial": "d266eb89",
     "roadwear:MeshLambertMaterial": "7432d4dc",
     "life:MeshLambertMaterial": "4c361d29",
     "lifeShadow:MeshBasicMaterial": "286db9d2",
-    "life:MeshBasicMaterial": "e82eaf64"
+    "life:MeshBasicMaterial": "e82eaf64",
+    "parkirani-blizu:MeshPhongMaterial": "dffc4bd8",
+    "parkirani-dalec:MeshPhongMaterial": "bacd9f32"
    }
   }
  }

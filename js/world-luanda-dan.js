@@ -77,11 +77,11 @@
       if (ext) { const q = pt(s + 1, side, 1.4); if (nrNear(q.x, q.z).dd >= 0.8 && land(q.x, q.z, 0) && !excluded(q.x, q.z)) extinguisher(q); } return true; };
     // the police's SUV: white, a blue band along its sides, the light bar over the cab (blue and red); no emblem, no lettering
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.3) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 3); box(g, p.x, y + 0.62, p.z, 4.42, 0.14, 1.92, rot, PBLUE, null, true);
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 3, undefined, true); box(g, p.x, y + 0.62, p.z, 4.42, 0.14, 1.92, rot, PBLUE, null, true);
       box(g, p.x - c * 0.1 + s * 0.3, y + 1.62, p.z - s * 0.1 - c * 0.3, 0.2, 0.11, 0.55, rot, PBLUE, [0.3, 0.5, 1], true);
       box(g, p.x - c * 0.1 - s * 0.3, y + 1.62, p.z - s * 0.1 + c * 0.3, 0.2, 0.11, 0.55, rot, RED, [1, 0.35, 0.3], true); st.police++; };
     // the ambulance: a white van, a red band, a light bar; no emblem
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.3) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.3) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [1, 0.4, 0.35], true); st.amb++; };
     const fireEngine = (p, rot) => {   // a red fire engine: a cab, the body with its lockers, a white band, a light bar, the wheels
       const g = G(p), y = lowY(p, 2.5) + 0.02, c = Math.cos(rot), s = Math.sin(rot), atd = (d) => [p.x + c * d, p.z + s * d];

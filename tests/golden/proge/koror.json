@@ -153,33 +153,35 @@
  },
  "world": {
   "koror": {
-   "meshes": 2405,
-   "verts": 2810619,
+   "meshes": 2411,
+   "verts": 2435457,
    "instances": 15377,
    "props": 86,
    "crowd": 291,
-   "world": "1c86916b",
+   "world": "27df74e3",
    "propsHash": "63799162",
    "floor": "b749feda/8316",
    "groups": {
-    "-:MeshLambertMaterial": "5db8aff0",
-    "-:MeshPhongMaterial": "1162975d",
-    "gozd0:MeshLambertMaterial": "5a7db0c4",
-    "gozd1:MeshLambertMaterial": "ef302ab7",
-    "gozd2:MeshLambertMaterial": "4ac87918",
-    "gozd3:MeshLambertMaterial": "a2ebff77",
-    "gozd4:MeshLambertMaterial": "35c9e376",
+    "-:MeshLambertMaterial": "aedab3c3",
+    "-:MeshPhongMaterial": "1daac65d",
+    "gozd0:MeshLambertMaterial": "9baf9fc2",
+    "gozd1:MeshLambertMaterial": "44e11e48",
+    "gozd2:MeshLambertMaterial": "2606d0c3",
+    "gozd3:MeshLambertMaterial": "832e772",
+    "gozd4:MeshLambertMaterial": "81108020",
     "rob:MeshLambertMaterial": "f689c57d",
-    "rob-mehko:MeshLambertMaterial": "b4f39941",
+    "rob-mehko:MeshLambertMaterial": "b62edb75",
     "irFar:MeshLambertMaterial": "ebd6b26f",
     "crowd:MeshLambertMaterial": "1010e276",
-    "ao:MeshBasicMaterial": "159d213",
+    "ao:MeshBasicMaterial": "7849a80c",
     "tyremarks:MeshBasicMaterial": "41d99660",
     "roadwear:MeshLambertMaterial": "f9a69f53",
     "-:MeshBasicMaterial": "6d400fdd",
     "life:MeshLambertMaterial": "8f07be67",
     "lifeShadow:MeshBasicMaterial": "ed84da9",
-    "life:MeshBasicMaterial": "5cd65fbf"
+    "life:MeshBasicMaterial": "5cd65fbf",
+    "parkirani-blizu:MeshPhongMaterial": "e81cff99",
+    "parkirani-dalec:MeshPhongMaterial": "24ff8b6"
    }
   }
  }

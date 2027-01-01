@@ -81,7 +81,7 @@
       box(g, p.x, y, p.z, 0.045, 3.9, 0.045, p.rot, POLE, null, true);
       dq(g, P(0.03, 0.9), P(0.5, 1.0), P(0.7, 3.0), P(0.03, 3.0), col, n); dq(g, P(0.03, 3.0), P(0.7, 3.0), P(0.48, 3.7), P(0.03, 3.88), col, n); st.flags++; };
     // the ambulance: a white van with a red band round it and a light bar (no words, no emblem)
-    const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4);
+    const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4, undefined, true);
       for (const sd of [-1, 1]) { const ox = -p.tz * sd * 0.955, oz = p.tx * sd * 0.955; box(g, p.x + ox, y + 0.78, p.z + oz, 4.2, 0.16, 0.02, p.rot, AMB, null, true); }
       box(g, p.x + p.tx * 0.6, y + 2.02, p.z + p.tz * 0.6, 0.3, 0.1, 1.2, p.rot, RED, [0.95, 0.3, 0.26], true); st.vans++; };
 

@@ -211,7 +211,7 @@
   else {
     const ids = Core.MODELS.map(m => m.id), num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
     career.on = !!career.on; career.money = num(career.money); career.earned = num(career.earned); career.races = num(career.races); career.wins = num(career.wins);
-    Core.heirGarage(career); if (isObj(career.rent) && typeof career.rent.id === 'string') career.rent.id = heirId(career.rent.id);   // (what the garage kept of a retired model, one rented: its heir's)
+    Core.heirGarage(GarageShop.zamenjaj(career)); if (isObj(career.rent) && typeof career.rent.id === 'string') career.rent.id = heirId(career.rent.id);   // (what the garage kept of a retired model, one rented: its heir's)
     // the cars bought and their upgrades: a retired model's are the vehicle's that took its place (owned once; both bought: the better level of each part)
     const u = isObj(career.upg) ? career.upg : {}, cars = [], upg = {}, car0 = Core.CAREER.car0;
     for (const id of Array.isArray(career.cars) ? career.cars : []) {
@@ -306,7 +306,7 @@
       const c = isObj(career) ? career : {}, u = {}; for (const id of new Set(Object.keys(S.upg).concat(Object.keys(c.upg || {})))) u[id] = upgBest(S.upg[id] && upgNorm(S.upg[id]), upgNorm((c.upg || {})[id]));
       p = { v: 1, upg: u, garage: { cars: kop(isObj(c.garage) && c.garage.cars) }, skoda: Object.assign(kop(v), kop(c.skoda)) };
     }
-    const G = isObj(p.garage) ? p.garage : {}, cars = {}; if (isObj(G.cars)) for (const id of Object.keys(G.cars)) if (Core.MODELS.some(m => m.id === id) && isObj(G.cars[id])) { cars[id] = G.cars[id]; delete cars[id].izb; }
+    GarageShop.zamenjaj(p); const G = isObj(p.garage) ? p.garage : {}, cars = {}; if (isObj(G.cars)) for (const id of Object.keys(G.cars)) if (Core.MODELS.some(m => m.id === id) && isObj(G.cars[id])) { cars[id] = G.cars[id]; delete cars[id].izb; }
     prosto = { v: 1, on: false, money: 0, cars: [], upg: {}, earned: 0, races: 0, wins: 0, garage: Object.assign({}, G, { cars }), skoda: isObj(p.skoda) ? p.skoda : {} };
     Core.heirGarage({ cars: Object.keys(cars), garage: prosto.garage });
     if (isObj(p.upg)) for (const m of Core.MODELS) if (isObj(p.upg[m.id])) { const id = heirId(m.id); prosto.upg[id] = upgBest(prosto.upg[id], upgNorm(p.upg[m.id])); }
@@ -333,7 +333,7 @@
     const najem = isObj(a.rent) ? a.rent.id : a.rent;
     maketaIma = new Set([Core.CAREER.car0].concat(own).map(heirId));
     if (typeof najem === 'string' && !maketaIma.has(heirId(najem))) maketaIma.add(maketaNajem = heirId(najem));
-    Core.heirGarage({ cars: own, garage: { cars: a.cars } });
+    GarageShop.zamenjaj({ garage: { cars: a.cars } }); Core.heirGarage({ cars: own, garage: { cars: a.cars } });
     maketa = {}; for (const M of Core.MODELS) if (heirId(M.id) === M.id && isObj(a.cars[M.id])) maketa[M.id] = a.cars[M.id];   // (every car as the profile shows it, one it has not bought too: painted there, painted everywhere)
   }
   prostoLoad(); maketaLoad();
@@ -1629,7 +1629,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const R = recd; if (!R || !race || R.frames.length < 40) return null;
     const A = R.file || Render.atmos || {}, ci = (c) => R.cars.indexOf(c), F = R.file, O = race.opts || {}, X = race.wst && race.wst.wx;
     const pf = (k) => F ? (F.cars[k] && F.cars[k].pf ? { pf: F.cars[k].pf } : {}) : { pf: Object.assign({ upg: O.playerUpg || null, setup: O.playerSetup || null, deli: O.playerDeli || null, fm: O.fieldModel && !O.fieldModel.razred ? O.fieldModel.id : null, rz: O.fieldModel && O.fieldModel.razred ? 1 : undefined, as: race.player ? Core.ASSISTS.indexOf(race.player.assist) : O.assist }, race.abUsed ? { ab: 1 } : {}) };   // (ab: Samodejno zaviranje touched the pedals in this race (abStep), not just switched on at the end
-    const H = Object.assign(rpMeta(), { w: R.w, n: R.n, tt: !!race.timeTrial, rain: race.rain || 0, season: A.season || S.season, tod: A.tod || S.tod,
+    const H = Object.assign(rpMeta(), { w: R.w, n: R.n, tt: !!race.timeTrial, rain: race.rain || 0, season: A.season || S.season, tod: A.tod || S.tod, tf: (F ? F.tf : race.tf) ? 1 : undefined,   // (tf: driven in traffic, which the file leaves out: rrpOpen)
       cars: R.cars.map((c, k) => Object.assign({ m: c.m.id, name: c.name, color: c.color, num: c.num, grid: c.grid, pl: c.isPlayer ? 1 : 0, lap: c.lap || 1, lapStart: c.lapStart || 0, lapTimes: (c.lapTimes || []).slice() }, lkOf(c), c.finished ? Object.assign({ fin: 1, ft: c.finishTime }, c.busted ? { bust: 1 } : {}) : {}, c.isPlayer ? pf(k) : {})),   // (bust: arrested by the police: over the run's end, not at its finish)
       fin: race.finishOrder.map(ci).filter(k => k >= 0), ev: R.ev.map(e => Object.assign({}, e)), flags: R.flags.map(f => ({ t: f.t }))  },
       F ? { ty: F.ty, wxs: F.wxs, vnos: F.vnos, tez: F.tez } : { tez: R.tez, ty: race.wst && race.wst.tyres ? 1 : 0, wxs: X ? { at: X.at, dur: X.dur, r0: X.r0, r1: X.r1 } : undefined, vnos: typeof Vnos !== 'undefined' ? Vnos.out(race) : undefined });
@@ -1648,7 +1648,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const cars = H.cars.map((o, k) => { const c = new Core.Car(!o.pl && Core.MODELS.find(m => m.id === o.m) || modelById(o.m), { id: k + 1, isPlayer: !!o.pl, name: o.name, color: o.color, phys: physOf() });
         Object.assign(c, { num: o.num, grid: o.grid, lap: o.lap, lapStart: o.lapStart, lapTimes: o.lapTimes || [], finished: !!o.fin }); if (o.fin) c.finishTime = o.ft; Core.dressOnly(c, Core.lookRead(o.lk)); return c; });
       race = new Core.Race(track, { numAI: 0, laps: H.laps || 1, phys: physOf(), rain: H.rain || 0, damage: 0, seed: 7 });
-      race.cars = cars; race.player = cars.find(c => c.isPlayer) || cars[0]; race.timeTrial = !!H.tt; race.state = 'done'; race.time = frames[frames.length - 1][0];
+      race.cars = cars; race.player = cars.find(c => c.isPlayer) || cars[0]; race.timeTrial = !!H.tt; race.state = 'done'; race.tfOut = !!H.tf || /^traffic/.test(H.mode || '');   /* (the traffic is not in the file: no tram standing where in the race none did, Render setupRoad; an older file: by its mode) */ race.time = frames[frames.length - 1][0];
       race.finishOrder = (H.fin || []).map(k => cars[k]).filter(Boolean);
       race.fl = !track.open && cars.length > 1 ? { yel: [], ev: 0, evK: '', pev: 0, pevK: '' } : null;   // (the red flag, where it was out)
       Render.setStorm(false); Render.setLine(false); Render.setMarks(null); Render.attachRace(race); Render.resetCam();
@@ -1901,7 +1901,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('rp-info').textContent = (c.isPlayer ? tr('Ti') : c.name) + ' · ' + fmt(Math.max(0, P.t), true);
     const pc = (C ? Core.clamp(100 * (P.t - C.t0) / Math.max(1e-3, C.t1 - C.t0), 0, 100) : 100 * (P.t - F[0][0]) / Math.max(1e-3, P.t1 - F[0][0])).toFixed(1) + '%';
     $('rp-prog').style.width = pc; $('rp-knob').style.left = pc; $('rp-now').textContent = rpClock(P.t); $('rp-len').textContent = rpClock(P.t1);
-    const W = P.rpw || (P.rpw = { t: 0, k: 0, t0: F[0][0], at: (t, o) => rpAt(P.rpw.k, t, o) });   // (the spectators on the timeline: js/world-ljudje.js resim)
+    const W = P.rpw || (P.rpw = { t: 0, k: 0, t0: F[0][0], at: (t, o) => rpAt(P.rpw.k, t, o), cars: R.cars, atK: rpAt });   // (the spectators on the timeline: js/world-ljudje.js resim)
     W.t = P.t; W.k = P.k;
     BoksiPogled.posnetek(race, c, Math.max(0, P.t - t0), P.tl !== t0 || P.t < t0, P.cam === 'tv');
     P.tl = P.t; Render.frame(dt, 1, c, P.cam, { noFx: true, rdt: Math.max(0, P.t - t0), rp: W });   // (rdt: the recording's own step, dt × the speed, 0 while it stands: the pit crew and the film camera on its clock)
@@ -2187,21 +2187,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the school, a challenge, whose cars are as new)
   function careerCond(M, apart) {
     const P = race && race.player; if (apart || !P || !vKar() || !career.cars.includes(M.id) || P.m.id !== M.id) return;
-    const g = garOf(M.id); if (g && isObj(g.cond)) Core.careerWear(P, g.cond, isObj(g.wreck) ? g.wreck : null);
+    const g = race.skPred || garOf(M.id); if (g && isObj(g.cond)) Core.careerWear(P, g.cond, isObj(g.wreck) ? g.wreck : null);
   }
   // after a career race (its result): the rented car given back; the player's own keeps its knocks, its dirt and its engine's wear till
   // the garage's service (the garage's cond, 0..1): the body 1 less the damage at the finish (repaired in the pits: as the crew left it)
   // less a chip, the dirt the renderer's and some dust, the engine 1 % a race and up to 2 % more on a long one, 3 % more for a wreck
-  function careerAfter() {
+  function careerAfter(levo) {   // (levo: the race left before its finish, skodaPusti: the engine not worn)
     const P = race && race.player; if (!vKar() || !P || (mp && mp.race)) return;
     const id = P.m.id;
     if (rentId() === id) { skodaVid(P, id); delete career.rent; careerSave(); return; }
     if (race.chal || school) return;
     if (!career.cars.includes(id)) { skodaVid(P, id); return; }
-    if (race.skKar) return; race.skKar = true;   // (once a race: KONEC IGRE keeps it already, its Rezultati not again)
+    if (race.skKar) return; race.skKar = true; skodaNazaj();   // (once a race: KONEC IGRE keeps it already, its Rezultati not again)
     if (!isObj(career.garage)) career.garage = { car: id, cars: {} }; if (!isObj(career.garage.cars)) career.garage.cars = {};
     const g = career.garage.cars[id] = garOf(id) || { deli: {}, color: S.color, stripe: true, cond: {}, have: {} };
-    g.cond = condAfter(P, g.cond, true);
+    g.cond = condAfter(P, g.cond, !levo);
     const w = Core.wreckOf ? Core.wreckOf(P) : null; if (w) g.wreck = w; else delete g.wreck;   // (point 16 A: the dents, glass, lamps, parts off kept till the service)
     careerSkoda(P, id);
     careerSave(); skodaVid(P, id, career.skoda && career.skoda[id] || null);
@@ -2259,6 +2259,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const lost = Object.keys(P.lost || {}).concat(pd && Array.isArray(pd.lost) ? pd.lost.filter(n => typeof n === 'string' && n.length < 40) : []);
     const d = { k: r3(st.k), blato: r3(st.blato), scr: r3(st.scr), udarci: ud, lost: lost.filter((n, i) => lost.indexOf(n) === i).sort(), luc: b4(P.lightOut), okna: b4(Core.paneG ? Core.paneG(P) : P.winOut),
       wl: (P.wreck && P.wreck.wl | 0) | (pd ? pd.wl | 0 : 0), roof: tocno(P.roofDmg, pd && pd.roof), dmg: tocno(P.dmg, pd && pd.dmg), dz: m4(P.dz, pd && pd.dz), cd: m4(P.cd, pd && pd.cd) };
+    // (sipe: the broken panes one by one, by their names, Core.panesOf: okna has only their four groups, one rear side window broken was the whole side)
+    if (Core.panesOf) { const L0 = pd && (Array.isArray(pd.sipe) ? (q) => pd.sipe.indexOf(q.id) >= 0 : (q) => !!(pd.okna && pd.okna[q.g])); d.sipe = Core.panesOf(P.m).filter((q, i) => (P.pane ? P.pane.out[i] : P.winOut && P.winOut[q.g]) || (L0 && L0(q))).map(q => q.id); }
     if (pd) { d.luc = d.luc.map((x, k) => x || (pd.luc && pd.luc[k]) ? 1 : 0); d.okna = d.okna.map((x, k) => x || (pd.okna && pd.okna[k]) ? 1 : 0); }
     if (red.length || Array.isArray(st.red)) d.red = red.slice(0, 120); if (P.lamp1) d.lamp1 = P.lamp1 | 0; if (st.xOn) d.xOn = 1;
     // (strgi: the side scrapes, Render's xtScS: how much each side, then the stretch of each; a save from before the stretches: the whole
@@ -2278,7 +2280,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function careerSkoda(P, id, c = career) {
     if (!isObj(c.skoda)) c.skoda = {};
     const st = typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null;
-    const s = skodaOf(P, Shramba.skodaCista(c.skoda[id]), st); if (s) c.skoda[id] = s; else delete c.skoda[id];
+    if (race.skPrej === undefined) { race.skPrej = Shramba.skodaCista(c.skoda[id]) || null; race.skV = c; }   // (what it had before this race: skodaZnova)
+    const s = skodaOf(P, race.skPrej, st); if (s) c.skoda[id] = s; else delete c.skoda[id];
     if (!Object.keys(c.skoda).length) delete c.skoda;
   }
   // outside the career (Single race; the career on or not) the player's car brings its damage and dirt home into the free set (prosto), for
@@ -2288,7 +2291,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function skodaBrez() {
     const P = race && race.player; if (vKar() || !P || race.skBrez || (mp && mp.race) || race.chal || school) return;
     const id = P.m.id; if (maketa) { skodaVid(P, id); return; }
-    race.skBrez = true;
+    race.skBrez = true; skodaNazaj();
     // (its cond too: the garage's Pranje and SERVIS are offered by it, js/garage.js srvPrice; the paint, parts and number as they were)
     const G = prosto.garage.cars, g = G[id] || (G[id] = { deli: {}, color: S.color, stripe: true, cond: {}, have: {} });
     g.cond = condAfter(P, g.cond, false);
@@ -2301,23 +2304,50 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // any other reckoned here on top of what it had; once a race; not online, a challenge or the school
   const SKV = 'tdgp-skoda', skodaVidi = () => { try { const v = JSON.parse(localStorage.getItem(SKV) || 'null'); return isObj(v) ? v : {}; } catch (_) { return {}; } };
   function skodaVid(P, id, s) {
-    if (!P || race.skVid || (mp && mp.race) || race.chal || school) return; race.skVid = true;
-    const V = skodaVidi(); if (s === undefined) s = skodaOf(P, Shramba.skodaCista(V[id]), typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
+    if (!P || (race.skVid && !race.skZnova) || (mp && mp.race) || race.chal || school) return; race.skVid = true; skodaNazaj();
+    const V = skodaVidi(); if (race.skVidPrej === undefined) race.skVidPrej = Shramba.skodaCista(V[id]) || null;
+    if (s === undefined) s = skodaOf(P, race.skVidPrej, typeof Render !== 'undefined' && Render.stanjeOf ? Render.stanjeOf(P) : null);
     if (s) V[id] = s; else delete V[id]; Shramba.keep(SKV, JSON.stringify(V));
   }
   // KONEC IGRE (a wheel off: the race is over) keeps the damage as the results do, whatever is chosen there (Ponovi igro, Na naslov,
   // Rezultati: once a race); the career's rented car is given back at the results as ever, here its look alone
   function skodaKonec() { const P = race && race.player; if (!P) return; if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(); }
+  // a race left before its finish (the pause's Ponovi or Glavni meni, P1): the car comes home as it is too, when this race put a knock on it or
+  // took a part off. KONEC IGRE left: kept again as the car is now (skodaKonec kept it as the wheel came off; since then it slid on and burnt)
+  function skodaPusti(mode) {
+    const P = race && race.player; if (!P || film || typeof Render === 'undefined' || !Render.stanjeOf) return;
+    if (screen === 'over') { if (!race.skZnova && (race.skV || race.skVid)) { race.skZnova = true; skodaZnova(P); } return; }
+    if (P.finished || race.skKar || race.skBrez || race.skVid || (race.quali && mode !== 'quali')) return;   // (qualifying over: the same car goes on to the race)
+    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !(P.wreck && P.wreck.nL)) return;
+    if (!race.skPred) race.skPred = skodaPred(P.m.id); race.skPusc = true;
+    if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(true);
+  }
+  // the pause's Ponovi: the race again from its start, with the car as it was before the run left (skPred: its damage, wear and dents then).
+  // The garage shows the run left till the new one brings its own, reckoned on the same start (skodaNazaj), not on top of the run left
+  const skodaPred = (id) => { const c = vKar() ? career.cars.includes(id) ? career : null : maketa ? null : prosto, g = c && isObj(c.garage) && isObj(c.garage.cars) && c.garage.cars[id] || {};
+    return JSON.parse(JSON.stringify({ id, kar: vKar(), s: c && isObj(c.skoda) && c.skoda[id] || null, v: skodaVidi()[id] || null, cond: isObj(g.cond) ? g.cond : {}, wreck: isObj(g.wreck) ? g.wreck : null })); };
+  const skodaNaprej = () => { const z = race && !race.skDoma && screen !== 'over' && race.skPred; return z && (race.skPusc || !(race.skKar || race.skBrez || race.skVid)) ? Object.assign({}, z, { od: true }) : undefined; };
+  function skodaNazaj() {
+    const z = race.skPred; if (!z || !z.od) return; z.od = false;
+    const c = z.kar ? career.cars.includes(z.id) ? career : null : maketa ? null : prosto, g = c && isObj(c.garage) && isObj(c.garage.cars) && c.garage.cars[z.id], V = skodaVidi();
+    if (g) { g.cond = z.cond; if (z.wreck) g.wreck = z.wreck; else delete g.wreck; }
+    if (c) { if (!isObj(c.skoda)) c.skoda = {}; if (z.s) c.skoda[z.id] = z.s; else delete c.skoda[z.id]; }
+    if (z.v) V[z.id] = z.v; else delete V[z.id]; Shramba.keep(SKV, JSON.stringify(V));
+  }
+  function skodaZnova(P) {
+    const id = P.m.id, c = race.skV; if (!c) { skodaVid(P, id); return; }
+    careerSkoda(P, id, c); if (c === career) { careerSave(); if (race.skVid) skodaVid(P, id, c.skoda && c.skoda[id] || null); } else prostoSave();
+  }
   // the car screen's turntable shows it too (Render.setShowCar): the car as its last race left it, till it is repaired or washed (as the
   // garage: js/garage.js skodaJe); a car of the career its own record (with a test profile chosen too while the career is on: the race is
   // driven with that damage, js/garage.js karIn), any other the look's; outside the career the free set's, with a test profile every car the look's
-  const skodaKaze = (id) => { const c = vKar() ? career.cars.includes(id) ? career : null : maketa ? null : prosto, s = Shramba.skodaCista(c ? isObj(c.skoda) && c.skoda[id] : skodaVidi()[id]); return s && s.dirka || null; };
+  const skodaKaze = (id, z) => { const c = vKar() ? career.cars.includes(id) ? career : null : maketa ? null : prosto, s = Shramba.skodaCista(z ? c ? z.s : z.v : c ? isObj(c.skoda) && c.skoda[id] : skodaVidi()[id]); return s && s.dirka || null; };
   // outside the career the car starts a race of its own as the menu shows it: the dents and the dirt of its last race still on it (the user,
   // 24. 12. 2026: »barva, deli in poškodbe iz garaže veljajo povsod«). Drawn alone (P.dents old: no sound, no debris, not kept twice, dirkaOf;
   // P.dirt0): the car's damage, parts and driving are a new car's; in the career careerCond brings the wear itself
   function skodaVozi(M, apart) {
     const P = race && race.player; if (apart || !P || vKar() && !profilov(M.id) || P.m.id !== M.id) return;
-    const d = skodaKaze(M.id); if (!d) return;
+    const d = skodaKaze(M.id, race.skPred); if (!d) return;
     if (Number.isFinite(d.k) && d.k > 0) P.dirt0 = Math.min(1, d.k);
     if (P.dmgMode) for (const e of (Array.isArray(d.udarci) ? d.udarci : []).slice(0, 96)) if (isObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && e.amt > 0) P.dents.push(Object.assign({}, e, { old: true }));
   }
@@ -3318,6 +3348,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // (flyStep), a qualifying lap. Online the host's clock: NET_INTRO and the five lights
   function newRace(mode) {
     { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
+    skodaPusti(mode); const zPred = skodaNaprej();
     mkFlush();   // (the run before it, left before its finish (Ponovi): its tyre marks kept)
     Napake.pusti();   // (the race before, if any: kept among Zadnji posnetki when over the finish, js/napake.js)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();   // (a time trial over the finish: among Najboljše vožnje when valid, js/najboljse.js)
@@ -3374,6 +3405,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }, prviOpts(), ZB.opts(zctx)));   // (Prvič na cesti: the first race; Zabava: a novelty's mode, js/zabava.js)
     if (typeof Vnos !== 'undefined') Vnos.made(Core, race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
     if (race.player) race.player.pitCmp = S.pitCmp;
+    if (zPred && zPred.id === M.id && zPred.kar === vKar() && !(on || school || ch)) race.skPred = zPred;   // (Ponovi: the car as it was before the run left)
     skodaVozi(M, !!(on || school || ch));   // (outside the career: its last race's dents and dirt, the look alone)
     careerCond(M, !!(on || school || ch));   // (the career: the car's wear from its last races, till the garage's service)
     SO.made(race);   // (Šola vožnje: the hidden track's hooks, track.free/wall2/surf2/ground2/bank2, js/sola.js)
@@ -3408,7 +3440,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('hud').classList.toggle('sec', !!race.secBest);   // (a circuit with TV sectors)
     $('hud').classList.toggle('tt', race.timeTrial); $('hud').classList.toggle('up', track.open && !race.timeTrial); $('pause-restart').textContent = restartTxt();
     $('hud').classList.toggle('duel', !!race.tf && !on);   // (the race in the traffic: the rival's gap)
-    tfSeen = race.tf ? race.tf.ev : 0; tfHits = { ped: 0, bike: 0 }; Sfx.siren(0, 0);
+    tfSeen = race.tf ? race.tf.ev : 0; tfHits = { bike: 0 }; Sfx.siren(0, 0);
     $('pause-skip').classList.toggle('off', !quali);
     $('pause-restart').classList.toggle('off', !!on);   // (online: no restart for one)
     stRun = { drift: 0, done: false };
@@ -3482,6 +3514,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function naZemljevid() { toTitle(); if (inCareer() && window.Menu && Menu.kariera) Menu.kariera(); }
   function endPodium() { const pod = Render.world && Render.world.podium; if (pod) pod.hide(); $('podium-cap').className = ''; shotOff(); }
   function toTitle() {
+    skodaPusti('quali'); if (race) race.skDoma = true;   // (a race left for the menu: its car's damage kept)
     mkFlush();   // (a time trial left for the menu: its tyre marks kept)
     Napake.pusti();   // (Zadnji posnetki: a race over the finish kept, or kept again: js/napake.js)
     if (typeof Najboljse !== 'undefined') Najboljse.pusti();
@@ -4110,7 +4143,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('res-sub').textContent = (out ? (up ? tr('Odstop po {0} km', kmTxt(clamp(P.dist, 0, track.raceLen), 1)) : tr('Odstop v {0} krogu', Lang.ord(clamp(P.lap, 1, race.laps)))) + (best > 0 ? tr(', najboljši krog {0}', fmt(best, true)) + (newRec ? tr(' (nov rekord proge)') : '') : '')   // (retired: where, the best lap driven)
       : tr('Čas dirke {0}', fmt(tot, true)) + (res[myIdx].pen ? tr(' (s {0} s kazni)', res[myIdx].pen) : '') + (up ? '' : tr(', najboljši krog {0}', fmt(best, true))) + (newRec ? tr(' (nov rekord proge)') : '')) + tr('. Štartal si z {0} mesta.', Lang.ord(P.grid));
     ZB.resBase({ pos, n: res.length, out, res, P });   // (Zabava: the elimination race's own head)
-    if (race.tf) $('res-sub').textContent += tr(' Povoženi pešci: {0}, kolesarji: {1}', tfHits.ped, tfHits.bike) + (tfHits.ped + tfHits.bike ? tr(' (5 s kazni za vsakega)') : '') + '.';
+    if (race.tf) $('res-sub').textContent += tr(' Povoženi kolesarji: {0}', tfHits.bike) + (tfHits.bike ? tr(' (5 s kazni za vsakega)') : '') + '.';
     const fl = !up && best > 0 && race.cars.every(c => c === P || !c.lapTimes.length || Math.min(...c.lapTimes) >= best);   // (the fastest lap of the race)
     if (out) stRetired(); else stRace(pos, res.length, fl);   // (a retirement: a race, never a finish; see stRetired)
     maketaVrni(); if (!vKar()) skodaBrez();   // (outside the career: the damage for the free set's garage)
@@ -4358,17 +4391,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let fallSeen = false, offCar = null, offSeen = 0;   // (offCar, offSeen: the car and its count of times put back (Race._offRoad) last told)
 
   /* ---------------- the open road (Vršič: the race in the traffic) ---------------- */
-  // what happened on the road (race.tf.log: someone on foot or on a bicycle run over, a crash with the traffic);
+  // what happened on the road (race.tf.log: a cyclist run over, a crash with the traffic; people on foot always get out of the way);
   // the siren of the patrol car (online with friends), the horns of the traffic
-  let tfSeen = 0, tfHits = { ped: 0, bike: 0 };
+  let tfSeen = 0, tfHits = { bike: 0 };
   function roadEvent(k, c, P) {
     if (phase !== 'racing' || P.finished) return;
     const pen = race.opts.remote ? '' : ' +5 s';   // (online, beg s prijatelji: no time penalties)
     if (c === P) {
-      if (k === 'ped') { tfHits.ped++; showMsg(tr('POVOZIL SI PEŠCA!') + pen, 'slow', 2); Sfx.thud(0.8); vibrate(70); Comm.say('pedHit', null, 3); }
-      else if (k === 'bike') { tfHits.bike++; showMsg(tr('POVOZIL SI KOLESARJA!') + pen, 'slow', 2); Sfx.thud(0.9); vibrate(70); Comm.say('bikeHit', null, 3); }
+      if (k === 'bike') { tfHits.bike++; showMsg(tr('POVOZIL SI KOLESARJA!') + pen, 'slow', 2); Sfx.thud(0.9); vibrate(70); Comm.say('bikeHit', null, 3); }
       else if (k === 'crash' && Math.random() < 0.5) Comm.say('trafficCrash', null, 2);
-    } else if (c && !c.police && (k === 'ped' || k === 'bike')) showMsg(tr(k === 'ped' ? 'TEKMEC JE POVOZIL PEŠCA' : 'TEKMEC JE POVOZIL KOLESARJA') + pen, 'gold', 1.6);
+    } else if (c && !c.police && k === 'bike') showMsg(tr('TEKMEC JE POVOZIL KOLESARJA') + pen, 'gold', 1.6);
   }
   function roadSound(P) {
     let best = 1e9, pan = 0;
@@ -7271,7 +7303,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'quali-skip': qual = null; newRace(); break;
       case 'resume': resume(); break;
       case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
-      case 'over-res': finishRace(); break;
+      case 'over-res': skodaPusti(); finishRace(); break;
       case 'restart': if (depoNow() && kDepo.konec) { depoStart(kDepo.id); break; }   // (the depot's cup, its race counted: the next one)
         depoPosodi();   // (the depot's truck lent again)
         if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)

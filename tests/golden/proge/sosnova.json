@@ -43,7 +43,7 @@
    }
   },
   "sosnova/crash/cs": {
-   "digest": "977462220564b7e2c4f9444e",
+   "digest": "0baa96eb441d35256efb53d7",
    "lead": 1608.6,
    "car0": [
     85.03,
@@ -57,7 +57,7 @@
    }
   },
   "sosnova/formula/cs": {
-   "digest": "08de33865e95cf70c65a6c2e",
+   "digest": "e61367c457fa230b9c951173",
    "lead": 1764.8,
    "car0": [
     131.67,
@@ -71,7 +71,7 @@
    }
   },
   "sosnova/lm/cs": {
-   "digest": "c0cac60e5cdb2fbc5b7121e0",
+   "digest": "fcca972c3185d9e47cfae63c",
    "lead": 1745.8,
    "car0": [
     149,

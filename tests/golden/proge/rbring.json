@@ -153,16 +153,16 @@
  },
  "world": {
   "rbring": {
-   "meshes": 895,
-   "verts": 1477552,
+   "meshes": 913,
+   "verts": 1504756,
    "instances": 11379,
    "props": 78,
    "crowd": 66,
-   "world": "92bd0b22",
+   "world": "9253bfdc",
    "propsHash": "4e50fc4c",
    "floor": "176c75b2/8652",
    "groups": {
-    "-:MeshLambertMaterial": "e87e241",
+    "-:MeshLambertMaterial": "a7192102",
     "rbring-zid:MeshLambertMaterial": "824adb5",
     "rbring-gume:MeshLambertMaterial": "a3f3a2b8",
     "rbring-ograja:MeshLambertMaterial": "a23ff48c",
@@ -178,7 +178,7 @@
     "champagne:ShaderMaterial": "9d67d0bc",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "3e915151",
-    "ao:MeshBasicMaterial": "fb379049",
+    "ao:MeshBasicMaterial": "27f4aed8",
     "roadwear:MeshLambertMaterial": "1d770d6b",
     "worn:MeshLambertMaterial": "3632fd93",
     "brakeBoards:MeshLambertMaterial": "6eb5007a",
@@ -190,7 +190,9 @@
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "standSteps:MeshLambertMaterial": "c35ba168",
     "zaslon-okvir:MeshLambertMaterial": "957cda9",
-    "zaslon-slika:MeshBasicMaterial": "21085669"
+    "zaslon-slika:MeshBasicMaterial": "21085669",
+    "parkirani-blizu:MeshPhongMaterial": "f5c15a67",
+    "parkirani-dalec:MeshPhongMaterial": "66688e9f"
    }
   }
  }

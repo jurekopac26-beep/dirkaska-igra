@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[50,52,56],wet:{cs:[57,60,65]},winter:{cs:[56,59,63],wet:{cs:[68,71,76]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
-    traffic: { mix: [0.45, 0.2, 0.15, 0.08, 0.12], bike: 4000 },
+    traffic: { mix: [0.53, 0.2, 0.15, 0, 0.12], bike: 4000 },
     police: { label: 'POLISY', band: '#1e5aa8', text: '#ffffff' }, escTo: 'Do ravnine',
     hudSigns: [[1916, 1938, 'bend']],   // the corner sign (Core hudSigns: a track's own bends): the one bend of the road sharp enough, 98 m, by the Queen of Isalo (the other bends gentler than 250 m: no corner, no fast bend of 0.35 rad)
     // the flyover before the start (Render: the camera along the road, the captions at these metres after the start line)

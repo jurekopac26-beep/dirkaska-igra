@@ -883,7 +883,7 @@
     let nKombi = 0, nProd = 0, nSenc = 0;
     const MODRA = [0.5, 0.78, 0.98], BELA = [0.93, 0.93, 0.9];
     const kombi = (x, y, z, rot) => { const g = scen.get(x, z), c = Math.cos(rot), s = Math.sin(rot), at = (u) => [x + c * u, z + s * u];   // (4.6 x 1.9 m, 2.1 m high, no words)
-      API.parkedCar(g, x, y, z, rot, MODRA, 4); const [a, b] = at(-0.42); box(g, a, y + 1.6, b, 3.72, 0.46, 1.62, rot, BELA, [0.97, 0.97, 0.95], true);
+      API.parkedCar(g, x, y, z, rot, MODRA, 4, undefined, true); const [a, b] = at(-0.42); box(g, a, y + 1.6, b, 3.72, 0.46, 1.62, rot, BELA, [0.97, 0.97, 0.95], true);
       for (const u of [-1.9, -0.95, 0.1]) { const [e, f] = at(u); box(g, e, y + 0.96, f, 0.14, 0.68, 1.84, rot, BELA, null, true); }   // (the pillars between the side windows)
       nKombi++; };
     {

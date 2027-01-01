@@ -137,13 +137,13 @@
     const extinguisher = (p) => { const g = G(p.x, p.z); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.5, 6, RED, lite(RED, 1.1), 0.08); cyl(g, p.x, p.y + 0.48, p.z, 0.04, 0.1, 5, TYRE, TYRE, 0.03); nObj++; };
     const cabin = (p, col) => { const g = G(p.x, p.z), y = lowY(p, 0.7) - 0.02;   // a portable cabin: one light colour, a white roof
       box(g, p.x, y, p.z, 1.15, 2.2, 1.15, p.rot, col, lite(col, 1.08), true); box(g, p.x, y + 2.2, p.z, 1.25, 0.1, 1.25, p.rot, WHITE, null, true); nObj++; };
-    const car = (p, rot, col, kind) => { parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind); nObj++; };
+    const car = (p, rot, col, kind, stay) => { parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind, undefined, stay); nObj++; };
     // a blue light bar across the roof of a pick-up (parkedCar's kind 5: its roof is 1.58 m up, from 0.3 m behind its middle to 0.78 m
     // before it) on a grey foot; no lettering
     const blueLight = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02 + 1.58, x = p.x + Math.cos(rot) * 0.24, z = p.z + Math.sin(rot) * 0.24;
       box(g, x, y, z, 0.2, 0.05, 1.0, rot, POLE, null, true); box(g, x, y + 0.05, z, 0.28, 0.14, 1.2, rot, BLUE, lite(BLUE, 1.25), true); nLight++; };
     const rescue = (p, rot) => {   // the ambulance: a white van, an orange band, a red and white light bar
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], RED, true); box(g, p.x, y + 0.78, p.z, 4.5, 0.2, 1.93, rot, HIO, null, true); nObj++;
     };
     const fireEngine = (p, rot) => {   // a red fire engine: the cab, the body with its shutters, a white band, a light bar, dark wheels
@@ -177,7 +177,7 @@
       officer: for (const sd of [first, -first]) for (const dt of [2.2, 3.4, 4.6]) { const p = sp(S, tc + dt, sd * (edge(tc + dt, sd) + 0.55)); if (taken(p.x, p.z, 0.3)) continue;
         if (man(p.x, p.z, -p.tx, -p.tz, CELESTE, 0, true, true)) { claim(p, 0.35); break officer; } }
       if (B && S.k % 2 === 0) for (const sd of [-first, first]) { const p = sp(S, tc + 8.5, sd * (edge(tc + 8.5, sd) + 1.5));
-        if (near(p.x, p.z) < 2.4 || stub(p.x, p.z, 1.1) || taken(p.x, p.z, 2.3) || rough(p.x, p.z, 2) > 1.2) continue; claim(p, 2.3); car(p, p.rot + PI, CARS[0], 5); blueLight(p, p.rot + PI); break; }
+        if (near(p.x, p.z) < 2.4 || stub(p.x, p.z, 1.1) || taken(p.x, p.z, 2.3) || rough(p.x, p.z, 2) > 1.2) continue; claim(p, 2.3); car(p, p.rot + PI, CARS[0], 5, true); blueLight(p, p.rot + PI); break; }
       if (put) nClosed++;
     }
 

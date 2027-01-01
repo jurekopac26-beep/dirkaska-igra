@@ -43,7 +43,7 @@
    }
   },
   "dades/crash/cs": {
-   "digest": "2193cafa1865276f0da20e50",
+   "digest": "9a89e4c9d699b7ab274d8d8f",
    "lead": 1417.4,
    "car0": [
     170.29,
@@ -57,7 +57,7 @@
    }
   },
   "dades/formula/cs": {
-   "digest": "4176d67823ad14dda9cb1566",
+   "digest": "69f2af3f238024c80b9ccdcc",
    "lead": 1527.8,
    "car0": [
     168.57,
@@ -71,7 +71,7 @@
    }
   },
   "dades/lm/cs": {
-   "digest": "e9642cd03ca369c96f6babd7",
+   "digest": "9d460bf2b087ab70b00269b7",
    "lead": 1525,
    "car0": [
     167.47,

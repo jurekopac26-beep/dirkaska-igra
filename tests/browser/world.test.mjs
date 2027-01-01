@@ -39,7 +39,9 @@ try {
   // darker by the computer's processor: the hash would change from one runner to the next, 29. 12. 2026. A fixed colour here; what is on a
   // picture is not in the fingerprint anyway, only its size)
   await page.evaluate(() => { const P = CanvasRenderingContext2D.prototype, beri = P.getImageData;
-    P.getImageData = function (...a) { const r = beri.apply(this, a); if (this.canvas.width === this.canvas.height && (this.canvas.width === 8 || this.canvas.width === 32 || (this.canvas.width === 1024 && /world-ujarras-obcestje/.test(new Error().stack)))) r.data.fill(153); return r; }; });
+    P.getImageData = function (...a) { const r = beri.apply(this, a); if (this.canvas.width === this.canvas.height && (this.canvas.width === 8 || this.canvas.width === 32 || (this.canvas.width === 1024 && /world-ujarras-obcestje/.test(new Error().stack)))) r.data.fill(153);
+      else if (this.canvas.width >= 512 && /world-spa\.js/.test(new Error().stack)) for (let i = 0; i < r.data.length; i++) if (i % 4 < 3) r.data[i] = 153;   // (Spa's grass and leaves: their colours only, the leaves' shape stays; 1. 1. 2027)
+      return r; }; });
   for (const id of moje) {
     await startTrack(page, id);
     if (id === 'sacalobra' && !update) { const h = hills(await page.evaluate(saProbe, HILL_DL)), have = saFile();   // (Sa Calobra: a hill where no rail and no wall is drawn, the user's report of 13. 11. 2026)

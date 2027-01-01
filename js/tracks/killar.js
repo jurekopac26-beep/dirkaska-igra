@@ -147,7 +147,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     noRuts: [[2640, 2730]],
     // the traffic of the open road (the duel): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a cyclist every so many
     // metres each way; jeeps and pickups, motorbikes, a few lorries and buses
-    traffic: { mix: [0.42, 0.3, 0.06, 0.14, 0.08], bike: 4000 },
+    traffic: { mix: [0.56, 0.3, 0.06, 0, 0.08], bike: 4000 },
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [
       {"n":"Killar","d":10.0,"say":["Off we go from Killar, deep in the Pangi Valley!","Leaving Killar behind, onto the cliff road!","Out of the village of Killar, and the drop starts right away!"]},
