@@ -65,7 +65,9 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec2 vGw; uniform float uPat;
       float gHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-      float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+      float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y); }`)
+        .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('vUv', '( vUv.x > 300.0 ? vec2( vGw.x, - vGw.y ) / 14.0 : vUv )'))   // (the verge's picture by the place itself)
+        .replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 gc = diffuseColor.rgb; float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);
         float sv = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * vGw / 61.0).g / ${av} - 1.0;
         float dz = smoothstep(0.45, 0.56, vColor.g) * smoothstep(1.45, 1.7, vColor.r / max(vColor.g, 0.01));
@@ -92,8 +94,8 @@
           vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
           float vl = dot(vq, vd), vn = abs(dot(vq, vec2(-vd.y, vd.x)) + 0.05 * sin(vl * 6.0));
           gc *= 1.0 + gz * gb * step(0.5, h2) * (1.0 - smoothstep(0.22 + 0.2 * h1, 0.5, abs(vl))) * (1.0 - smoothstep(0.014, 0.045, vn)) * (h1 > 0.5 ? 0.55 : -0.45); }
-        if (vUv.x > 300.0) {   // the verge (its picture's coordinates are ${ROBU}.0 on from the tiles'): where the strip by the asphalt is worn through, bare earth with small stones between tufts of thin grass (2114 m, September)
-          float T = clamp((vColor.b - 1.16) / 0.9, 0.0, 1.0);   // how worn: the blue above what any grass or slope has (cols of the verge)
+        if (vUv.x > 300.0) {   // the verge (its picture's coordinates are ${ROBU}.0 on from the tiles', the second one moved by how worn the strip is): where the strip by the asphalt is worn through, bare earth with small stones between tufts of thin grass (2114 m, September)
+          float T = clamp(vUv.y + vGw.y / 14.0, 0.0, 1.0);
           if (T > 0.0) {
             gc.b = mix(gc.b, min(gc.b, gc.r * 0.72), smoothstep(0.0, 0.08, T));
             float a1 = gNoise(vGw * 1.15 + 5.1), a2 = gNoise(vGw * 3.7 + 1.7), a3 = gNoise(vGw * 11.0 + 8.3);
@@ -355,7 +357,7 @@
      G, 6.4 m across by 128 m along: the tyre lines, narrow pairs side by side that start, wander and end;
      Z, 1.28 m square: the diagonal grooves sawn into the climb (drawn wider apart than the real 6 cm, or they would only shimmer). */
   function spaCestaTex(T, brk, N, ds, aniso) {
-    const n = 2048, hd = T.hd, rl = T.gl || T.rl, w = T.w, st = [], L = new Uint8Array(n * 4), G = new Uint8Array(128 * 1024 * 4), Z = new Uint8Array(128 * 128 * 4), rnd = World.api.rng(4421);
+    const n = 2048, hd = T.hd, rl = T.gl || T.rl, w = T.w, st = [], L = new Uint8Array(n * 4), G = new Uint8Array(128 * 1024 * 4), SR = 0.3595, rnd = World.api.rng(4421);
     for (let k = 0; k < n; k++) { const i = Math.floor((k + 0.5) / n * N), a = hd[(i + 4) % N] - hd[(i + N - 4) % N], c = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (8 * ds); st.push(Math.min(1, 0.22 + 0.62 * brk[i] + 0.6 * Math.min(1, c / 0.012))); }
     for (let k = 0; k < n; k++) {
       const f = (k + 0.5) / n * N, i = Math.floor(f), o = rl[i] + (rl[(i + 1) % N] - rl[i]) * (f - i); let g = 0; for (let q = -6; q <= 6; q++) g += st[(k + q + n) % n] / 13;
@@ -370,9 +372,12 @@
       }
     }
     for (let k = 0; k < v.length; k++) { G[k * 4] = G[k * 4 + 1] = G[k * 4 + 2] = Math.round(v[k] * 255); G[k * 4 + 3] = 255; }
-    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const k = (y * 128 + x) * 4, a = Math.pow(0.5 + 0.5 * Math.sin((5 * x + 6 * y) / 128 * 2 * Math.PI), 2.2); Z[k] = Z[k + 1] = Z[k + 2] = Math.round(a * 255); Z[k + 3] = 255; }
+    const Zm = [1, 0.5, 0.1, 0, 0, 0, 0, 0].map((m, l) => {   // the grooves of the climb, 1.28 m, with their own smaller pictures: gone to the even tone by the time one is under some five points of the screen wide (the picture's own averaging kept them to one and a half, a slanting mesh)
+      const W = 128 >> l, d = new Uint8Array(W * W * 4); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4; d[k] = d[k + 1] = d[k + 2] = Math.round(127.5 + 127.5 * m * (Math.pow(0.5 + 0.5 * Math.sin((5 * (x + 0.5) + 6 * (y + 0.5)) / W * 2 * Math.PI), 2.2) - SR)); d[k + 3] = 255; }
+      return { data: d, width: W, height: W }; });
     const dt = (d, W, H, mip, cl) => { const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.wrapS = cl ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; if (mip) t.anisotropy = aniso || 1; t.needsUpdate = true; return t; };
-    return { L: dt(L, n, 1, false), G: dt(G, 128, 1024, true, true), Z: dt(Z, 128, 128, true) };
+    const tZ = dt(Zm[0].data, 128, 128, true); tZ.mipmaps = Zm; tZ.generateMipmaps = false;
+    return { L: dt(L, n, 1, false), G: dt(G, 128, 1024, true, true), Z: tZ };
   }
   function spaRobnikTex() {   // the kerbs, 8 m (four blocks of 2 m, yellow and red) by the whole width, with the green strip along their back and its toothed edge in the soil: concrete where the paint has worn off along the road side, dark rubber rubbed on lengthwise, dirt towards the grass
     const W = 128, H = 1024, B = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4521);
@@ -843,7 +848,7 @@
         diffuseColor.rgb *= 1.0 - (1.0 - spg) * spq.g * 0.62;
         ${brazde ? `float spb = smoothstep(1196.0, 1204.0, vSp.y) * (1.0 - smoothstep(1985.0, 2060.0, vSp.y));
         vec2 spz = vSp / 1.28; if (vSp.y < 1400.0) spz.x = -spz.x;
-        diffuseColor.rgb *= 1.0 + spb * (0.05 - 0.3 * texture2D(uSpZ, spz).r);` : ''}
+        diffuseColor.rgb *= 1.0 - spb * (0.058 + 0.28 * spg * (texture2D(uSpZ, spz).r - 0.5));` : ''}
         float spk = smoothstep(4806.0, 4806.1, vSp.y) * (1.0 - smoothstep(4898.0, 4898.1, vSp.y)) * smoothstep(2.3, 2.36, vSp.x) * (1.0 - smoothstep(4.1, 4.16, vSp.x));
         diffuseColor.rgb *= 1.0 + 0.16 * spk;
       }`);
@@ -1802,12 +1807,12 @@
               const m = 0.1 + 0.8 * sstep(0.55, 1, nz) * sstep(0.25, 0.6, P.n4(pts[0][0] * 1.7, pts[0][2] * 1.7)), gr = cols[1], ma = (t) => mesaj(gr, vZ, t), kr = ro || kerb[si][i] ? 0 : sstep(0.64, 0.8, P.n4(pts[0][0] + 91, pts[0][2] - 17));   // (worn through only in places, elsewhere the grass grows to the asphalt)
               if (ro || !kerb[si][i]) { vst(pr[1][0], 1, cols[1]); vst(ro ? w : w + 0.18 + 0.42 * nz, 0, ro ? cols[1] : ma(0.8 * m)); if (!ro) cols[0] = ma(0.25 + 0.7 * m);
                 if (kr > 0) {   // here and there worn through to the earth, 1.5 to 2.5 m wide (seen at 2114 m; the other places are an estimate): the point between the lip and the lawn marks its outer edge, the shader draws it
-                  const o = clamp(w + 1.3 + (0.3 + 0.9 * P.n7(pts[0][0] * 1.3, pts[0][2] * 1.3)) * kr, pr[3][0], pr[4][0]), t = (o - pr[3][0]) / Math.max(1e-6, pr[4][0] - pr[3][0]), h = lerp(pr[3][1], pr[4][1], t), zk = (q) => mesaj(gr, [vZ[0], vZ[1], vZ[1] * 2.5], q);
-                  pr[3] = [o, h]; pts[3] = Pt(i, side * o, h); cols[0] = mesaj(cols[0], zk(1), Math.min(1, kr * 1.5)); cols[1] = mesaj(cols[1], zk(1), Math.min(1, kr * 1.2)); cols[2] = zk(0.95 * kr * kr); } }
+                  const o = clamp(w + 1.3 + (0.3 + 0.9 * P.n7(pts[0][0] * 1.3, pts[0][2] * 1.3)) * kr, pr[3][0], pr[4][0]), t = (o - pr[3][0]) / Math.max(1e-6, pr[4][0] - pr[3][0]), h = lerp(pr[3][1], pr[4][1], t), cn = (c) => c.concat(c[2]), zk = (q) => mesaj(cn(gr), [vZ[0] * 0.76, vZ[1] * 0.78, vZ[2] * 0.82, vZ[1] * 2.5], q);   // (the tone of the earth the grass picture draws there, so that the road's own strip of dust beside the asphalt fits it; the fourth number: how worn, see the row below)
+                  pr[3] = [o, h]; pts[3] = Pt(i, side * o, h); cols[0] = mesaj(cn(cols[0]), zk(1), Math.min(1, kr * 1.5)); cols[1] = mesaj(cn(cols[1]), zk(1), Math.min(1, kr * 1.2)); cols[2] = zk(0.95 * kr * kr); } }
               else { vst(e0 + 0.35 + 0.6 * nz, 1, cols[1]); vst(e0, 1, ma(m)); cols[1] = cols[0] = ma(m); }
             }
             const ordered = side > 0 ? { p: pts, c: cols } : { p: pts.slice().reverse(), c: cols.slice().reverse() };   // rows run left -> right
-            const rv = gv.row(ordered.p, ordered.c, ordered.p.map(p => [p[0] / 14 + ROBU, -p[2] / 14]));   // (the terrain tiles' grass scale: no seam)
+            const rv = gv.row(ordered.p, ordered.c, ordered.p.map((p, k) => { const c = ordered.c[k]; return [p[0] / 14 + ROBU, -p[2] / 14 + ((c.length > 3 ? c[3] : c[2]) - 1.16) / 0.9]; }));   // (the terrain tiles' grass scale; the second number also carries how worn the strip is, above 0 only there: spaTrava takes it out again. Not in the colours: js/world-prehod.js reads the land's colour from them)
             const ow = side > 0 ? pr.map(e => e[0]) : pr.map(e => e[0]).reverse(), qw = pw[si];
             if (pv[si] >= 0) for (let k = 0; k < ow.length - 1; k++) if (Math.abs(ow[k + 1] - ow[k]) > 1e-3 || Math.abs(qw[k + 1] - qw[k]) > 1e-3) gv.link(pv[si], rv, k, k + 1);   // (not a strip of no width)
             pv[si] = rv; pw[si] = ow;
