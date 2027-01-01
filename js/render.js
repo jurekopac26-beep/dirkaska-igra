@@ -5962,6 +5962,7 @@ const Render = (function () {
       if (curTrack && world && sandy(curTrack)) rutSet();   // (the wheels' ruts, hidden till a wheel is in the sand: made only then, theirs was compiled in the frame a car first went into a gravel trap)
     }
     try { renderer.compile(scene, camera); } catch (_) { }
+    if (curRace && curRace.vreme && curTrack && curTrack.open && !frozenT()) { farL.visible = !farL.visible; try { renderer.compile(scene, camera); } catch (_) { } farShow(); }   // (a day on a schedule goes from dawn to day and on to the night: every lit shader with the head lamps' far light and without it, both now; without this 25 of them came in the one frame of the race in which the dawn ends)
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
@@ -6545,7 +6546,7 @@ const Render = (function () {
     particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudAsk(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
     if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
-    if (race.wst && race.wst.med) { dryLine(race, true); puddles(race, true); precompile(); }   // (a changing day: the dry line and the puddles made now, hidden, their shaders compiled at the start, not as the rain comes)
+    if (race.wst && race.wst.med) { dryLine(race, true); puddles(race, true); ownRnd(() => { if (window.VremeUcinki) VremeUcinki.prep(race); if (EXT.vreme) EXT.vreme.prep({ THREE, scene, T: curTrack, race }); }); precompile(); }   // (a changing day: the dry line, the puddles and the schedule's snow and hail made now, hidden, their shaders compiled at the start, not as the rain comes)
   }
 
   /* ---------------- Pikes Peak: the car gathers dust on the climb, the low morning sun glints on the paint ----------------

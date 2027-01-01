@@ -2,8 +2,8 @@
 // new race; docs/vprasanja.md, vreme-nad-10km, chosen A):
 //  - snow on the road in three depths (sneg1 a dusting, the road shows through; sneg2 a layer; sneg3 deep) with the tyre tracks of the cars
 //    before: two grey bands of packed snow on the racing line (the wheels of the left and right side), the snow light between them and
-//    beside them, thinner at the edges. One mesh over the race's road (one draw call), built the first time snow or hail falls; its
-//    opacity follows the depth and the piece's strength (it comes and goes with the snow). A dusting is white along both edges and thin
+//    beside them, thinner at the edges. A mesh over the race's road in pieces (ROWS: only the ones in view are drawn), made hidden at the
+//    start of such a race (prep), not in the frame the snow or hail begins; its opacity follows the depth and the piece's strength (it comes and goes with the snow). A dusting is white along both edges and thin
 //    where the cars drive (LAY), a little patchy; hail lies on the road as white stones (no tracks): their grain is the mesh's alphaMap.
 //    A layer and deep snow hide the road's centre line (a strip of the mesh over it, its alpha raised by the depth: COVER); a dusting
 //    and hail leave it showing through, as the road.
@@ -16,12 +16,16 @@
   // the alpha by the depth (0: hail) at a place on the road's width, times the mesh's opacity: outside the road, at its edge, half way in, beside
   // the line, on a track, between the tracks; the centre line's strip is COVER's
   const LAY = [[0, 0, 0, 0], [0.8, 2, 0.8, 0.8], [1, 1.5, 0.95, 1], [1, 0.75, 1, 1], [0.9, 0.4, 0.9, 0.9], [1, 0.65, 1, 1]], STRIP = 6, TILE = 2.4;   // (TILE: the grain's tile, m)
-  let mesh = null, crack = null, cracked = false, covered = -1, grains = null;
-  function cover(M, d) {   // the alphas and the grain for the depth d
-    const c = M.geometry.attributes.color, K = M.userData.kind, mid = d > 0 ? COVER[d] / DEPTH[d] : 1;
-    for (let v = 0; v < K.length; v++) c.setW(v, K[v] === STRIP ? mid : LAY[K[v]][d]);
-    c.needsUpdate = true; M.material.alphaMap = grains[d > 1 ? 2 : d]; covered = d;
+  const VR = 14, ROWS = 96;   // the vertices of a row across the road; the rows of a piece
+  let mesh = null, crack = null, cracked = false, covered = -1, grains = null;   // (mesh: the group of the pieces)
+  function cover(M, d, at) {   // the grain and the alphas for the depth d: a few pieces a step, the one with the row `at` (the car's) first, then on ahead
+    const P = M.children, mid = d > 0 ? COVER[d] / DEPTH[d] : 1; M.userData.m.alphaMap = grains[d > 1 ? 2 : d]; covered = d;
+    for (let j = 0, k = 4; j < P.length && k; j++) { const p = P[(Math.floor(at / ROWS) + j) % P.length], K = p.userData.kind, c = p.geometry.attributes.color; if (p.userData.d === d) continue;
+      for (let v = 0; v < K.length; v++) c.setW(v, K[v] === STRIP ? mid : LAY[K[v]][d]);
+      c.needsUpdate = true; p.userData.d = d; k--; }
   }
+  function show(on) { if (mesh.visible !== on) { mesh.visible = on; for (const p of mesh.children) p.visible = on; } }   // (the pieces too: render.js warmStep sends the hidden ones last)
+  function stale(T, world, scene) { if (mesh && (mesh.userData.T !== T || mesh.userData.world !== world)) { scene.remove(mesh); for (const p of mesh.children) p.geometry.dispose(); mesh.userData.m.dispose(); mesh = null; } }   // (another road's or world's)
   function grain(k) {   // the alpha map's tile: 0 the hail's stones, 1 a dusting's patches, 2 a layer: even
     const THREE = root.THREE, n = k > 1 ? 2 : 256, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = n;
     let sd = 11 + k; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, g = v => 'rgb(' + v + ',' + v + ',' + v + ')';
@@ -33,7 +37,7 @@
   }
   function reset() {
     cracked = false; if (crack) crack.style.display = 'none';
-    if (mesh) mesh.visible = false;
+    if (mesh) show(false);
   }
   function build(T, world, scene) {
     const THREE = root.THREE, N = T.N, st = Math.max(1, Math.ceil(N / 6000)), n = Math.ceil(N / st) + (T.open ? 0 : 1);
@@ -58,8 +62,13 @@
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g.computeVertexNormals();
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, alphaMap: grains[2], transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    const M = new THREE.Mesh(g, m); M.name = 'vreme-sneg'; M.receiveShadow = true; M.renderOrder = 2.5; M.matrixAutoUpdate = false; M.userData = { T, world, kind };
-    scene.add(M); return M;
+    const M = new THREE.Group(), A = g.attributes, I = {}; M.name = 'vreme-sneg'; M.matrixAutoUpdate = false; M.visible = false; M.userData = { T, world, m, st, verts: kind.length };
+    for (let a = 0; a < n - 1; a += ROWS) {   // the pieces: each up to the next one's first row, the same triangles
+      const b = Math.min(n - 1, a + ROWS), r = b - a, q = new THREE.BufferGeometry(), cut = (k, s) => q.setAttribute(k, new THREE.BufferAttribute(A[k].array.slice(a * VR * s, (b + 1) * VR * s), s));
+      cut('position', 3); cut('normal', 3); cut('color', 4); cut('uv', 2); q.setIndex(I[r] || (I[r] = new THREE.BufferAttribute(new Uint16Array(idx.slice(0, r * (VR - 1) * 6)), 1))); q.computeBoundingSphere();
+      const p = new THREE.Mesh(q, m); p.name = 'vreme-sneg'; p.receiveShadow = true; p.renderOrder = 2.5; p.matrixAutoUpdate = false; p.visible = false; p.userData = { kind: kind.slice(a * VR, (b + 1) * VR), d: -1 }; M.add(p);
+    }
+    scene.add(M); covered = -1; return M;
   }
   function drawCrack() {   // a stone's hit: a small star of short cracks and longer ones running out of it, branching, rings between them
     const c = document.createElement('canvas'), W = 320, H = 240, x = c.getContext('2d');
@@ -87,12 +96,16 @@
     const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world;
     if (!T || !scene || !w) return;
     const s = Math.max(0, Math.min(1, +w.s || 0)), d = depthOf(w), op = d ? DEPTH[d] * s : w.hail ? HAIL * s : 0;   // (d: the whole depth, not w.snow: a fraction on a piece's ramp)
-    if (mesh && (mesh.userData.T !== T || mesh.userData.world !== world)) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
-    if (op > 0.01 && !mesh && root.THREE) { mesh = build(T, world, scene); covered = -1; }
-    if (mesh && op > 0.01 && covered !== d) cover(mesh, d);
-    if (mesh) { mesh.visible = op > 0.01; mesh.material.opacity = op; }
+    stale(T, world, scene); if (op > 0.01 && !mesh && root.THREE) mesh = build(T, world, scene);
+    if (mesh) { const on = op > 0.01, q = race.player && race.player.q; if (on) cover(mesh, d, q && q.i > 0 ? q.i / mesh.userData.st : 0); show(on); mesh.userData.m.opacity = op; }
     if (w.hail && s > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
   }
-  const api = { DEPTH, HAIL, COVER, reset, step, get info() { return { snow: !!mesh && mesh.visible, opacity: mesh ? +mesh.material.opacity.toFixed(3) : 0, mid: mesh && covered > 0 ? +(COVER[covered] / DEPTH[covered] * mesh.material.opacity).toFixed(3) : 0, verts: mesh ? mesh.geometry.attributes.position.count : 0, crack: cracked }; } };
+  // the start of a race on a schedule with snow or hail (render.js attachRace): the mesh made now, hidden, its shader compiled with the others', its points sent little by little (warmStep)
+  function prep(race) {
+    const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world, U = race && race.vreme && race.vreme.U;
+    if (!T || !scene || !U || !root.THREE || !U.some(p => /^(sneg|toca)/.test(p.k))) return;
+    stale(T, world, scene); if (!mesh) mesh = build(T, world, scene);
+  }
+  const api = { DEPTH, HAIL, COVER, reset, prep, step, get info() { const m = mesh && mesh.userData.m; return { snow: !!mesh && mesh.visible, opacity: m ? +m.opacity.toFixed(3) : 0, mid: m && covered > 0 ? +(COVER[covered] / DEPTH[covered] * m.opacity).toFixed(3) : 0, verts: mesh ? mesh.userData.verts : 0, crack: cracked }; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VremeUcinki = api;
 })(typeof window !== 'undefined' ? window : this);

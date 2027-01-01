@@ -5,8 +5,8 @@
      on the road, the snow with the tyre tracks in it and the hail's crack: js/vreme-ucinki.js)
    - the wind carries leaves and needles: a few before and in the rain, many in a thunderstorm
    (the sky closing before a dry thunderstorm, its far lightning and the falling snow: js/render.js darkStep, strike, Snow)
-   Two draw calls at most (the hail, the leaves), each only while it shows.
-   Render.ext.vreme: { step(o) (every frame), info() (the tests) }
+   Two draw calls at most (the hail, the leaves), each only while it shows; made hidden at the start of such a race (prep).
+   Render.ext.vreme: { prep(o) (attachRace), step(o) (every frame), info() (the tests) }
    ========================================================================= */
 (function () {
   'use strict';
@@ -90,6 +90,12 @@
   function free(o) {
     for (const k of ['hail', 'leaf', 'flake']) { const M = S[k]; if (M) { if (M.parent) M.parent.remove(M); M.geometry.dispose(); M.material.dispose(); S[k] = null; } }
   }
+  const made = (o, k) => S[k] || (S[k] = k === 'hail' ? stones(o, 1300) : pts(o, k === 'flake' ? 4200 : 700, k));
+  function prep(o) {   // what the schedule will show, made hidden: its shaders compiled with the others' at the start, not in the frame it begins
+    const U = (o.race && o.race.vreme && o.race.vreme.U) || [], has = (re) => U.some(p => re.test(p.k));
+    if (o.T !== S.T) { free(o); S.T = o.T; }
+    if (has(/^toca/)) made(o, 'hail'); if (has(/^sneg/)) made(o, 'flake'); if (has(/^(?!sneg)/)) made(o, 'leaf');
+  }
   function step(o) {
     const T = o.T, W = o.race ? o.W : null;
     if (T !== S.T) { free(o); S.T = T; }
@@ -97,20 +103,20 @@
     const dt = Math.min(0.1, o.dt || 0);
     // the falling hail
     const hw = W ? clamp(W.hail || 0, 0, 1) : 0; S.h += (hw - S.h) * Math.min(1, dt * 2);
-    if (S.h > 0.01 && !S.hail) S.hail = stones(o, 1300);
+    if (S.h > 0.01) made(o, 'hail');
     if (S.hail) { ptsStep(S.hail, o, 0.95 * Math.min(1, S.h * 2), S.h, [36, 22, 36]); if (S.hail.visible) ground(o); }
     // the falling snow: as strong as the piece (render.js vSn shows the winter's flakes with it)
     const sn = W ? clamp(W.snow || 0, 0, 1) : 0;
-    if (sn > 0 && !S.flake) S.flake = pts(o, 4200, 'flake');
+    if (sn > 0) made(o, 'flake');
     if (S.flake) ptsStep(S.flake, o, 0.95 * Math.min(1, sn * 2), sn, [46, 20, 46]);
     // the wind's leaves and needles: a few before and in the rain, many in a thunderstorm (none in the snow)
     const lw = W && !(W.snow > 0) ? Math.max(W.k === 'nevihta' || W.k === 'dez3' ? W.s : W.k ? 0.3 * W.s : 0, 0.55 * (W.prep || 0)) : 0;
     S.lf += (lw - S.lf) * Math.min(1, dt * 0.7);
-    if (S.lf > 0.01 && !S.leaf) S.leaf = pts(o, 700, 'leaf');
+    if (S.lf > 0.01) made(o, 'leaf');
     if (S.leaf) ptsStep(S.leaf, o, Math.min(1, S.lf * 3), 0.12 + 0.88 * S.lf, [46, 14, 46]);
   }
   Render.ext.vreme = {
-    step,
+    prep, step,
     info: () => ({ hail: +S.h.toFixed(3), leaves: +S.lf.toFixed(3) }),
   };
 })();
