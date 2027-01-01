@@ -184,3 +184,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 05.49: P20 predano e018a7c15 (ZA NALAGANJE), seja arhivirana; garažni del špic (nakup, prikaz v js/garage3d.js) naredi seja P2 po P2h. P6 in P8 zagnana v eni seji. Naprej P10, P7, N1 do N4.
 
 05.51: P21 testi zeleni; P2+P2b+P2g predano 0b203ee2c (ZA NALAGANJE). Zdaj #685, P2c in P2j združijo P2; P2 dela P2h, nato špice v garaži, nato P9. Mã Pí Lèng P14 in P26 končana (ec74ab184), 1. krog teče.
+
+05.52: P2d predano 76d116b30, seja arhivirana; P7 in P10 zagnana v eni seji. Naprej N1 do N4, nato proge (bikernieki, buriram, canaries, caracoles, chamarel ...), nato motorji P2e.
