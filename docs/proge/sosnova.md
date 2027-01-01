@@ -387,3 +387,7 @@ Odločitev uporabnika: popoldanska luč in bale ostanejo, ograja je preveč viju
 - Videz z WebGL 2 je enak. Slike in meritve: veja `slike/sosnova-k1250-2912`, mapa `k1250`.
 
 - **Lom ceste 280–300 m** (31. 12. 2026, K1875): lom je v osi ceste (smer −94° → −68° na 270–296 m, nato −68° → −137° na 300–320 m; širina stalna), ni napaka risanja. Os se ne spreminja, zato samo zapisano.
+
+## Sneg na travi (1. 1. 2027)
+
+- **Pozimi je trava ostala zelena**, grmi in drevesa pa so bili beli. Barvo tal računa senčilnik proge (`js/world-sosnova.js`, `soGround`), ki Renderjeve slike snega ni bral. Zdaj je pozimi osnova tal bela, gola prst se kaže šibkeje (15 %), steptana mesta ob robnikih ostanejo rjava. Velja na vseh stopnjah; poletna slika, klici in oglišča so enaki. Test: `tests/browser/zima-trava.test.mjs`.
