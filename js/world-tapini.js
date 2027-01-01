@@ -318,12 +318,14 @@
   /* A shrub (1. 1. 2027): clumps of leaves, each a card that leans back from the car that comes down the road (the camera behind it looks down on them), dark at the foot and light on top; as a dome of six faces a shrub
      was a smooth dark ball. P: its foot, h: its height, r: half its width, f: towards the oncoming car, n: how many clumps, k: the picture, c: its colour; N: how many of R's numbers it uses up, as the domes did, so
      that no other plant moves */
-  const kup = (g, R, P, h, r, f, n, k, c, N) => { const Z = () => { N--; return R(); }, W = nrm(kri(GOR, f)), D = nrm(vs(f, 0.8, GOR, 0.62)), V = nrm(vs(GOR, 1, D, -D[1])), a0 = Z() * TAU;
-    for (let j = 0; j < n; j++) { const v = j === 0, a = a0 + (j + (Z() - 0.5) * 0.7) / Math.max(1, n - 1) * TAU, u = Z(), d = v ? 0 : r * (0.62 - 0.24 * u), q = r * (v ? 0.6 + 0.16 * u : 0.46 + 0.22 * u), y = h * (v ? 0.68 : 0.26 + 0.3 * Z()), l = (v ? 1.04 : 0.8) + 0.3 * Z(), m = (u * 16) % 1 < 0.5, O = [Math.cos(a), 0, Math.sin(a)],
-        M = [P[0] + O[0] * d, P[1] + y, P[2] + O[2] * d], e = nrm([O[0] * (v ? 0 : 0.6), 1, O[2] * (v ? 0 : 0.6)]), B = vs(M, 1, V, -q);
+  const kup = (g, R, P, h, r, f, n, k, c, N, tN) => { const Z = () => { N--; return R(); }, t = tN ? clamp((0.88 - tN[1]) / 0.4, 0, 1) : 0, L = nrm(vs(GOR, 1 - t, tN || GOR, t)), a0 = Z() * TAU;
+    // every clump is turned its own way, and on a steep slope it lies over the ground: parallel clumps made one flat sheet that the slope cut off in a straight line
+    for (let j = 0; j < n; j++) { const v = j === 0, a = a0 + (j + (Z() - 0.5) * 0.7) / Math.max(1, n - 1) * TAU, u = Z(), d = v ? 0 : r * (0.62 - 0.24 * u), q = r * (v ? 0.6 + 0.16 * u : 0.46 + 0.22 * u), y = h * (v ? 0.68 : 0.26 + 0.3 * Z()), l = (v ? 1.04 : 0.8) + 0.3 * Z(), m = (u * 16) % 1 < 0.5, b = ((u * 7) % 1 - 0.5) * 1.1, w = ((u * 11) % 1 - 0.5) * 0.9, o = -L[0] * Math.cos(a) - L[2] * Math.sin(a), O = [Math.cos(a) + L[0] * o, L[1] * o, Math.sin(a) + L[2] * o],
+        D = nrm(vs([f[0] * Math.cos(b) + f[2] * Math.sin(b), 0, f[2] * Math.cos(b) - f[0] * Math.sin(b)], 0.8, [L[0] * t, 0.62 + L[1] * t, L[2] * t], 1)), W0 = nrm(kri(GOR, D)), V0 = kri(D, W0), W = vs(W0, Math.cos(w), V0, Math.sin(w)), V = vs(V0, Math.cos(w), W0, -Math.sin(w)),
+        M = vs(vs(P, 1, O, d), 1, L, y), e = nrm(vs(vs(O, v ? 0 : 0.6, L, 0.3), 1, GOR, 1)), B = vs(M, 1, V, -q);
       stirk(g, B, mul3(W, q * (1 + 0.3 * u)), mul3(V, 2 * q), k, m, e, mul3(c, l * 0.66), mul3(c, l * 1.1)); }
     while (N-- > 0) R(); };
-  const grm = (g, R, x, y, z, h, c) => { const i = vrNear(x, z).i, p = i < 0 ? null : crAt(Math.max(0, i * T.ds - 24)), f = p ? nrm([p.px - x, 0, p.pz - z]) : [0, 0, 1]; kup(g, R, [x, y, z], h * 1.3, h * 0.78, f, 6, 'krA', c, 30); };
+  const grm = (g, R, x, y, z, h, c) => { const i = vrNear(x, z).i, p = i < 0 ? null : crAt(Math.max(0, i * T.ds - 24)), f = p ? nrm([p.px - x, 0, p.pz - z]) : [0, 0, 1]; kup(g, R, [x, y, z], h * 1.3, h * 0.78, f, 6, 'krA', c, 30, nrm([vrGround(x - 1, z) - vrGround(x + 1, z), 2, vrGround(x, z - 1) - vrGround(x, z + 1)])); };
   /* What grows on the trunks (28. 12. 2026): the boles stood bare like poles. In New Guinea's hill forest climbers and climbing ferns wrap them and ferns sit on them higher up (docs/proge/tapini.md; on which trees and how high here: an assumption).
      oblec(): a shaggy sleeve of leaves round the bole from the ground up to h metres, each side ending at its own height, and n nest ferns above it. r: the bole's radius at its foot, H: the tree's height. */
   function oblec(g, R, x, y, z, r, H, h, n, c) {
@@ -381,7 +383,7 @@
         if (excluded(x, z) || vrWater(x, z).e > -4) continue;
         const sl = vrSlope(x, z), steep = sl > STEEP; if (steep && (young || !wood || hd > 60 || r1 > p * 0.7 || sl > MAX || onSlopeT(x, z))) continue;
         const y = (young ? tla : vrGround)(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
-        if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
+        if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, [cl[0] * 0.9, cl[1], cl[2]]); continue; }
         // Sizes and tones as in the real canopy (docs/proge/tapini.md: crowns from 3 to 18 m across, trees from 6 to 31 m high): single giants over the roof, small ones between; pale, yellow-green and bronze crowns among the green. By a hash, so that no other tree moves; the sizes only out of the car's reach
         const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = TONI(hb);
         let w2 = wid, h2 = hgt; if (Math.min(hd, near ? nn.d : 99) > 14.2) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
