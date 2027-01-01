@@ -85,7 +85,14 @@ try {
     // a rival's cost near the camera (the camera on it): far from it the NIZKA tier draws a rival as one coarse mesh (Render's farStep), 3 calls
     // and not 9, so a cost measured from the player hung on where on the grid the one rival measured stood
     const costNear = (c) => { Render.resetCam(); Render.frame(0, 1, c, 'chase', { noFx: true }); return costOf(Render.viewOf(c), c); };
-    window.__fl = { frameWith, costOf, costNear, GL };
+    // each vehicle's race from a whole car: no race here keeps its damage. The game brings a car's damage home, also out of a race left half-way
+    // (js/game.js skodaBrez, once a race: skBrez), and draws it on the same car's next race, so a wreck of one section would be dented in
+    // the next. (old: the cars that came with dents of an earlier race all the same)
+    const old = [], start = (g) => {
+      g.race.skBrez = true; g.onAction('restart'); g.pause(); g.race.skBrez = true;
+      const P = g.race.player; if (P.dents.some(d => d.old) || P.dirt0 > 0) old.push(P.m.id);
+    };
+    window.__fl = { frameWith, costOf, costNear, GL, start, old };
   });
 
   // ---- 1. the kit: every registered vehicle's build (no race) ----
@@ -216,7 +223,7 @@ try {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
       let seed = 777; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.indexOf(M); window.__fl.start(g);
       const R = g.race, P = R.player; Render.frame(0, 1, P, 'chase', { noFx: true });
       const v = Render.viewOf(P), E = Render.kitInfo(id), why = [];
       // the player's cost, its wheels on the hubs, the crew's dims, the outer shell only, the materials, the glass colours, the number
@@ -322,7 +329,7 @@ try {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), PT = Core.partsOf(M), LO = [0.22, 0.23, 0.25];
       let seed = 991; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.indexOf(M); window.__fl.start(g);
       // (the frames draw only the lights, the cars and what is added meanwhile (the pieces): the world hidden, every frame cheap; what is
       // checked here is the car's own state, the same either way)
       const S = Render.scene, saved = S.children.map(o => [o, o.visible]); for (const o of S.children) o.visible = !!o.isLight;
@@ -458,7 +465,7 @@ try {
     const r = await page.evaluate((id) => {
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl;
       let seed = 5150; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.S.wheelOver = M.kit ? 1 : 0; g.onAction('restart'); g.pause();   // (a car without parts that come off: »Odpadlo kolo: Dirka teče naprej«, see below)
+      g.S.car = Core.MODELS.indexOf(M); g.S.wheelOver = M.kit ? 1 : 0; window.__fl.start(g);   // (a car without parts that come off: »Odpadlo kolo: Dirka teče naprej«, see below)
       const R = g.race, P = R.player, S = Render.scene, world = S.children.filter(o => !o.isLight && !o.isPoints && !R.cars.some(c => Render.viewOf(c) && Render.viewOf(c).grp === o));
       const tl0 = P.tl; P.tl = null;   // (a semi-trailer's rig: its trailer off for the pictures (Render's tlDraw hides it): from behind its tank hides the tractor's fire, docs/titan-cisterna.md)
       const vis0 = world.map(o => o.visible); for (const o of world) o.visible = false;   // (the world hidden throughout; the cars, their pieces, the effects (points) drawn)
@@ -526,7 +533,7 @@ try {
     //          three spots half as many flames again (render.js: 38 x 1.5 a second): at most 60 of those ----
     const FI = await page.evaluate((id) => {
       const g = window.__game; let seed = 2024; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.findIndex(m => m.id === id); window.__fl.start(g);
       const R = g.race, P = R.player, step = (n) => { for (let i = 0; i < n; i++) { for (let j = 0; j < 12; j++) { for (const c of R.cars) { c.vx = 0; c.vz = 0; c.w = 0; } R.step(1 / 120); } Render.frame(0.1, 1, P, 'chase', {}); } };
       step(2); for (const c of R.cars) { Core.wreckCar(c); R.retire(c); c.wreck.stop = true; }   // (each out and parked: only then on fire, render.js stood)
       step(20);   // (2 s: the bits of the wrecks over, every fire up)
@@ -574,7 +581,7 @@ try {
       const g = window.__game, FL = window.__fl; let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       const side = (f) => { const keep = Math.random; let t = 777; Math.random = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; try { return f(); } finally { Math.random = keep; } };
       const sh0 = Render.cam.shOn; Render.cam.shOn = { hit: 1, land: 1, kerb: 1, mis: 1 };   // (perf.test.mjs's SHAKE)
-      g.onAction('restart'); g.pause();
+      window.__fl.start(g);
       const R = g.race, P = R.player, s = [], seen = new Map();
       R.lch = null; for (const c of R.cars) c.lch = null;   // (the start's reaction off: the field where perf.test.mjs measures its budget)
       P.kt = null;   // (the player's own tyres off too, as perf.test.mjs: their wear changes the grip and so the car's way round the lap, its spots)
@@ -607,7 +614,7 @@ try {
     if (!C5) C5 = await page.evaluate((ids) => ids.map(id => {   // (each vehicle on the NIZKA tier: Jezero's world, its own field)
       const g = window.__game, M = Core.MODELS.find(q => q.id === id), FL = window.__fl; Render.setDebug({ shAll: true });   // (with its shadow whatever the field's size: the unit's measure above)
       let seed = 777; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+      g.S.car = Core.MODELS.indexOf(M); window.__fl.start(g);
       const R = g.race, P = R.player; Render.frame(0, 1, P, 'chase', { noFx: true });
       const of = (d) => R.cars.find(c => !c.isPlayer && c.m === M && !!c.deli === d), D = of(true), A = of(false) || D, pc = FL.costOf(Render.viewOf(P), P), ac = A ? FL.costNear(A) : null, dc = D ? FL.costNear(D) : ac,   // (ac: the car as it is, the vehicle's own field's; dc: with parts of its own, Core.dressField, the Single race's class field alone)
         hull = !!(A && Render.viewOf(A).hull && !Render.viewOf(A).hull.visible);
@@ -620,7 +627,7 @@ try {
     else if (cap5 === undefined) {   // (the NIZKA tier draws only the nearest of the kit's pieces on the road: three wrecks at once, more pieces than that)
       const PC = await page.evaluate((id) => {
         const g = window.__game, M = Core.MODELS.find(q => q.id === id); let seed = 31; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-        g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); g.pause();
+        g.S.car = Core.MODELS.indexOf(M); window.__fl.start(g);
         const R = g.race, P = R.player; for (const c of R.cars.slice(0, 3)) Core.wreckCar(c);
         for (let i = 0; i < 8; i++) { g.sim(0.1, true); Render.frame(0.1, 1, P, 'chase', { noFx: true }); }
         const cap = Render.kitInfo().pieces, cp = Render.camera.position, K = R.debris.filter(d => d.mesh && d.mesh.isObject3D && d.mesh.userData.kit), d2 = (d) => (d.x - cp.x) ** 2 + (d.z - cp.z) ** 2;
@@ -681,7 +688,7 @@ try {
     const RT = await page.evaluate(() => {
       const g = window.__game, R5 = Core.MODELS[5], L = Core.MODELS.find(m => m.id === 'levs');
       Render.setShowCar(L, 0xd81f2a, 7); const bL = Render.showBox(); Render.setShowCar(R5, 0xd81f2a, 7); const bR = Render.showBox();
-      g.S.car = 5; g.onAction('restart'); g.pause(); g.sim(1, true);
+      g.S.car = 5; window.__fl.start(g); g.sim(1, true);
       const P = g.race.player, v = Render.viewOf(P); Render.frame(1 / 60, 1, P, 'chase', {});
       const out = { retired: !!R5.retired, model: P.m.id, look: v && v.kit ? v.kit.E.M.id : null, wheels: v ? v.wf.concat(v.wr).map(w => [+w.position.x.toFixed(3), +w.position.y.toFixed(3)]) : [], same: !!bL && JSON.stringify(bL) === JSON.stringify(bR) };
       Core.wreckCar(P); g.sim(0.5, true); for (let i = 0; i < 3; i++) Render.frame(1 / 60, 1, P, 'chase', {});
@@ -696,6 +703,8 @@ try {
       JSON.stringify(RT));
   }
 
+  const OLD = await page.evaluate(() => window.__fl.old);
+  T.check('every race above from a whole car: no dents and no dirt of an earlier section on it', !OLD.length, OLD.slice(0, 8).join(', '));
   T.check('no page errors, no warnings (but the place-holders\' fallback)', !errors.length && !warns.length, errors.concat(warns).slice(0, 5).join(' | '));
   console.log(`info ${kits.length} vehicles in ${((Date.now() - t0) / 1000).toFixed(0)} s; per vehicle (player / rival calls, kverts): ` + R4.map(r => `${r.id} ${r.pc.calls}/${r.ac.calls} ${(r.pc.verts / 1000).toFixed(1)}/${(r.ac.verts / 1000).toFixed(1)}`).join(', '));
 } catch (e) {
