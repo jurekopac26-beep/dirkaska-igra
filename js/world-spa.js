@@ -29,22 +29,55 @@
      yellow kerbs (Wallonia's colours, since 2022), verges in one mown green (no source for stripes), concrete walls, tyre walls and catch fences, slate-roofed houses, grandstands with coloured
      seats; the pits, the support pits behind their wall, the Eau Rouge brook, the TV towers, the big screens and the
      marshals in orange. */
-  function spaGrassTex(aniso) {   // the Ardennes pasture under the vertex colours (256 px = 14 m, tileable): grazed short, clover, daisies, a few buttercups
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4501);
-    const n1 = nrPN(8, 4502), n2 = nrPN(24, 4503), n3 = nrPN(64, 4504);
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {   // (fine detail only: the vertex colours make the patches)
-      const u = i / S, v = j / S, n = n1(u, v) * 0.3 + n2(u, v) * 0.4 + n3(u, v) * 0.3, k = 0.86 + n * 0.26 + (r() - 0.5) * 0.12, y = n2(u + 0.31, v + 0.57) - 0.5, o = (j * S + i) * 4;
-      d[o] = clamp((64 + y * 10) * k, 0, 255); d[o + 1] = clamp((126 + y * 6) * k, 0, 255); d[o + 2] = clamp((62 + y * 4) * k, 0, 255); d[o + 3] = 255;
+  /* The Ardennes pasture and the mown verges under the vertex colours (14 m, tileable; round 18, after the photographs): short, dense grass in
+     tufts of 10 to 60 cm with the shade between them, blades lying their own way in every tuft, clover, a few dry stalks, no flowers (late
+     August). The mean stays the one the vertex colours were measured with (avgCol) */
+  function spaGrassTex(aniso, S) {
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(4501), z = S / 512;
+    const n2 = nrPN(24, 4503), n3 = nrPN(60, 4504), n4 = nrPN(S > 256 ? 140 : 110, 4505), CILJ = [63.4, 124.8, 61.4];
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const u = i / S, v = j / S, a = n3(u, v), b = n4(u, v), m = n2(u, v), g = a * 0.58 + b * 0.42, y = a - m, o = (j * S + i) * 4;
+      const k = (0.86 + m * 0.07 + g * 0.2 + (r() - 0.5) * 0.14) * (g < 0.4 ? 1 - (0.4 - g) * 0.6 : 1);
+      d[o] = clamp((64 + y * 9) * k, 0, 255); d[o + 1] = clamp((126 + y * 7) * k, 0, 255); d[o + 2] = clamp((62 + y * 2) * k, 0, 255); d[o + 3] = 255;
     }
-    x.putImageData(img, 0, 0); const avg = pixAvg(d);
-    x.lineWidth = 1;
-    for (const [st, n] of [['rgba(38,74,34,0.45)', 800], ['rgba(138,178,112,0.35)', 480]]) {   // blades (drawn across the edges too: tileable)
+    x.putImageData(img, 0, 0); x.lineWidth = Math.max(1, 1.1 * z);
+    for (let k = 0; k < 150; k++) { const px = r() * S, py = r() * S, rr = (3 + r() * 6) * z; x.fillStyle = k % 3 ? 'rgba(40,92,44,0.3)' : 'rgba(120,138,70,0.22)'; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { x.beginPath(); x.ellipse(px + a * S, py + b * S, rr, rr * 0.7, k, 0, 7); x.fill(); } }   // clover, drier spots
+    for (const [st, n] of [['rgba(32,64,26,0.34)', 3200], ['rgba(62,120,46,0.36)', 2200], ['rgba(134,176,96,0.28)', 2800], ['rgba(186,182,120,0.24)', 380]]) {   // blades (drawn across the edges too: tileable)
       x.strokeStyle = st; x.beginPath();
-      for (let k = 0; k < n; k++) { const px = r() * S, py = r() * S, dx = (r() - 0.5) * 2, dy = -(1.2 + r() * 2.4);
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const qx = px + a * S, qy = py + b * S; if (qx > -6 && qx < S + 6 && qy > -6 && qy < S + 6) { x.moveTo(qx, qy); x.lineTo(qx + dx, qy + dy); } } }
+      for (let k = 0; k < n * z * z; k++) { const px = r() * S, py = r() * S, a = n2(px / S, py / S) * 9 + (r() - 0.5) * 1.5, l = (2.4 + r() * 3.6) * z, dx = Math.cos(a) * l, dy = Math.sin(a) * l;
+        for (let a = px < 8 ? 0 : px > S - 8 ? -1 : 0; a <= (px < 8 ? 1 : 0); a++) for (let b = py < 8 ? 0 : py > S - 8 ? -1 : 0; b <= (py < 8 ? 1 : 0); b++) { x.moveTo(px + a * S, py + b * S); x.lineTo(px + a * S + dx, py + b * S + dy); } }
       x.stroke(); }
-    for (const [st, n, sz] of [['rgba(46,92,42,0.55)', 90, 3], ['#f2f2ea', 70, 1], ['#e6d24a', 24, 1]]) { x.fillStyle = st; for (let k = 0; k < n; k++) x.fillRect(Math.floor(r() * (S - sz)), Math.floor(r() * (S - sz)), sz, sz); }   // clover, daisies, buttercups
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso || 4; t.grassPic = true; t.avgCol = avg; return t;
+    const e = x.getImageData(0, 0, S, S), q = e.data, sum = [0, 0, 0]; for (let k = 0; k < q.length; k += 4) for (let m = 0; m < 3; m++) sum[m] += q[k + m];
+    const f = sum.map((v, m) => CILJ[m] / (v / (S * S))); for (let k = 0; k < q.length; k += 4) for (let m = 0; m < 3; m++) q[k + m] = clamp(Math.round(q[k + m] * f[m]), 0, 255);
+    x.putImageData(e, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso || 4; t.grassPic = true; t.avgCol = pixAvg(q); return t;
+  }
+  /* The grass's own shader, in place of js/world.js's grassLook (Spa does not mow in stripes): the same large patches, drier places and natural
+     green, so the measured tones stay; the clumps come from the grass picture itself, turned and laid 4.4 times as large (tufts and hollows of half
+     a metre to seven), not from a smooth noise, which made the meadows look like velvet. One picture read in place of two noises */
+  function spaTrava(m, nat) {
+    const av = m.map.avgCol[1].toFixed(4); m.userData.grassLook = true;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uPat = m.userData.uPat || (m.userData.uPat = { value: 1 });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;').replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vGw; uniform float uPat;
+      float gHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 gc = diffuseColor.rgb; float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);
+        float sv = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * vGw / 61.0).g / ${av} - 1.0;
+        if (gg > 0.0) {
+          float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);
+          gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);
+          gc = mix(gc, gc * vec3(1.12, 1.04, 0.7), gg * smoothstep(0.62, 0.95, n2 + sv * 0.3) * 0.6 * uPat);
+          gc *= 1.0 + gg * clamp(sv * 0.55, -0.13, 0.13);
+          gc.b = mix(gc.b, min(gc.b, gc.r * 0.88), gg);   // no patch bluer than the grass measured on Sentinel-2 (0x4c5143)
+          float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.04, 0.96, 0.86), gg * ${nat.toFixed(3)});
+        }
+        gc *= 1.0 + (1.0 - gg) * clamp(sv * 0.6, -0.16, 0.16);
+        diffuseColor.rgb = gc; }`);
+    };
+    m.customProgramCacheKey = () => 'spaTrava';
   }
   const { AB, aPuff, aTier, aTrunk } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
   /* The near trees' leaves: one picture of four parts (512 px), drawn here: a bunch of beech leaves, a birch's hanging twigs, a spruce bough seen
@@ -233,11 +266,39 @@
         x.fillStyle = 'rgb(' + v + ',' + Math.round(v - m * 0.4) + ',' + Math.round(v - m) + ')'; x.beginPath(); x.arc(px + a, py + b, rr, 0, 7); x.fill();
       }
     }
-    for (let k = 0; k < 16; k++) {   // the furrows, a quarter of a metre apart
-      const p = r() * 6.28, p2 = r() * 6.28, d = 0.7 + r() * 0.6;
+    for (let k = 0; k < 46; k++) {   // stones lying a little higher or lower: soft lighter and darker places
+      const px = r() * W, py = r() * H, rr = 14 + r() * 34, t = k % 2 ? '30,28,26' : '236,233,226', al = 0.05 + r() * 0.07;
+      for (const a of [-W, 0, W]) for (const b of [-H, 0, H]) { if (px + a < -rr || px + a > W + rr || py + b < -rr || py + b > H + rr) continue; const q = x.createRadialGradient(px + a, py + b, 0, px + a, py + b, rr); q.addColorStop(0, `rgba(${t},${al.toFixed(3)})`); q.addColorStop(1, `rgba(${t},0)`); x.fillStyle = q; x.fillRect(px + a - rr, py + b - rr, 2 * rr, 2 * rr); }
+    }
+    for (let k = 0; k < 16; k++) {   // the furrows, a quarter of a metre apart, worn almost flat
+      const p = r() * 6.28, p2 = r() * 6.28, d = 0.16 + r() * 0.3;
       for (let y = 0; y < H; y += 4) { const a = k * 16 + 2 + 1.6 * Math.sin(6.2832 * y / H + p) + 0.8 * Math.sin(6.2832 * 3 * y / H + p2), q = d * (0.75 + 0.25 * Math.sin(6.2832 * 2 * y / H + p2)); for (const [o, l, t] of [[0, 7, 'rgba(28,26,25,' + (0.1 * q).toFixed(3) + ')'], [2, 3, 'rgba(28,26,25,' + (0.13 * q).toFixed(3) + ')'], [8, 6, 'rgba(255,252,244,' + (0.09 * q).toFixed(3) + ')']]) { x.fillStyle = t; x.fillRect(a + o, y, l, 4); if (a + o + l > W) x.fillRect(a + o - W, y, l, 4); } }
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  /* The road close up (round 18, after the photographs of September 2026): three small pictures for the shader in the road builder.
+     L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning);
+     G, 6.4 m across by 128 m along: the tyre lines, narrow pairs side by side that start, wander and end;
+     Z, 1.28 m square: the diagonal grooves sawn into the climb (drawn wider apart than the real 6 cm, or they would only shimmer). */
+  function spaCestaTex(T, brk, N, ds, aniso) {
+    const n = 2048, hd = T.hd, rl = T.gl || T.rl, w = T.w, st = [], L = new Uint8Array(n * 4), G = new Uint8Array(128 * 1024 * 4), Z = new Uint8Array(128 * 128 * 4), rnd = World.api.rng(4421);
+    for (let k = 0; k < n; k++) { const i = Math.floor((k + 0.5) / n * N), a = hd[(i + 4) % N] - hd[(i + N - 4) % N], c = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (8 * ds); st.push(Math.min(1, 0.22 + 0.62 * brk[i] + 0.6 * Math.min(1, c / 0.012))); }
+    for (let k = 0; k < n; k++) {
+      const f = (k + 0.5) / n * N, i = Math.floor(f), o = rl[i] + (rl[(i + 1) % N] - rl[i]) * (f - i); let g = 0; for (let q = -6; q <= 6; q++) g += st[(k + q + n) % n] / 13;
+      L[k * 4] = Math.round(Math.max(0, Math.min(1, (o + w) / (2 * w))) * 255); L[k * 4 + 1] = Math.round(g * 255); L[k * 4 + 3] = 255;
+    }
+    const v = new Float32Array(128 * 1024).fill(1);
+    for (const par of [-1.15, -0.62, -0.2, 0.16, 0.55, 1.05]) for (let kos = 0; kos < 2; kos++) {   // (each car leaves two lines 1.66 m apart; two stretches per car in every 128 m)
+      const zac = rnd() * 1024, dol = 260 + rnd() * 380, moc = 0.3 + rnd() * 0.42, f1 = rnd() * 6.28, am = 0.05 + rnd() * 0.12, hw = 0.085 + rnd() * 0.045;
+      for (let q = 0; q < dol; q++) {
+        const y = Math.floor(zac + q) % 1024, rob = Math.min(1, q / 90, (dol - q) / 130), xc = par + am * Math.sin(q / dol * 5 + f1);
+        for (const sd of [-0.83, 0.83]) { const c = (xc + sd) / 0.05 + 64, h = hw / 0.05; for (let x = Math.max(1, Math.floor(c - h - 2)); x <= Math.min(126, Math.ceil(c + h + 2)); x++) { const t = Math.max(0, Math.min(1, h + 0.8 - Math.abs(x + 0.5 - c))); v[y * 128 + x] *= 1 - moc * rob * t * (sd < 0 ? 1 : 0.85); } }
+      }
+    }
+    for (let k = 0; k < v.length; k++) { G[k * 4] = G[k * 4 + 1] = G[k * 4 + 2] = Math.round(v[k] * 255); G[k * 4 + 3] = 255; }
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const k = (y * 128 + x) * 4, a = Math.pow(0.5 + 0.5 * Math.sin((5 * x + 6 * y) / 128 * 2 * Math.PI), 2.2); Z[k] = Z[k + 1] = Z[k + 2] = Math.round(a * 255); Z[k + 3] = 255; }
+    const dt = (d, W, H, mip, cl) => { const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.wrapS = cl ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; if (mip) t.anisotropy = aniso || 1; t.needsUpdate = true; return t; };
+    return { L: dt(L, n, 1, false), G: dt(G, 128, 1024, true, true), Z: dt(Z, 128, 128, true) };
   }
   function spaRobnikTex() {   // the kerbs, 8 m (four blocks of 2 m, yellow and red) by the whole width, with the green strip along their back and its toothed edge in the soil: concrete where the paint has worn off along the road side, dark rubber rubbed on lengthwise, dirt towards the grass
     const W = 128, H = 1024, B = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4521);
@@ -581,7 +642,7 @@
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (let k = 0; k < Lc.length; k++) { const e = Lc[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
 
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
-    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(spaGrassTex(tex.grass.anisotropy)), vertexColors: true }), tiles = [];
+    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(spaGrassTex(tex.grass.anisotropy, opts && opts.tier === 0 ? 256 : 512)), vertexColors: true }), tiles = []; spaTrava(gMat, def.grassNat || 0);
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
     /* ---- road: asphalt (resurfaced in 2022: even, the rubbered line darker, more so in the braking zones), white edge lines, red and white
@@ -610,7 +671,27 @@
     const CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     const brk = new Float32Array(N);
     for (const c of T.corners) if (c.sev >= 2) for (let k = -70; k <= 6; k++) { const i = (c.i0 + k + N) % N, f = k < -10 ? sstep(-70, -12, k) : sstep(6, -10, k); if (f > brk[i]) brk[i] = f; }
-    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.8 - (0.13 + 0.1 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k * 1.045, k * 1.03, k * 0.985]; };   // (a neutral grey, a touch warm: Sentinel-2 sees no blue in it)
+    const shade = (i, o) => { const rl = (T.gl || T.rl)[i]; let k = 0.79 - (0.08 + 0.07 * brk[i]) * Math.exp(-((o - rl) * (o - rl)) / 5); if (Math.abs(o) > w * 0.92) k -= 0.03; return [k * 1.045, k * 1.03, k * 0.985]; };   // (a neutral grey, a touch warm: Sentinel-2 sees no blue in it)
+    /* ---- the road close up (round 18): the shader part for the road itself (js/world-cesta.js clones this material for it and marks the
+       clone 'asfalt'; the pit lane, the run-offs and the service roads stay as they are). uv * 8 = metres from the left edge, metres round the lap ---- */
+    const cT = World.api.ownRnd(() => spaCestaTex(T, brk, N, ds, tex.asphalt.anisotropy)), brazde = !(opts && opts.tier === 0); for (const k in cT) ownTex(cT[k]);
+    aMat.onBeforeCompile = function (sh) {
+      if (this.userData.cesta !== 'asfalt') return;
+      sh.uniforms.uSpL = { value: cT.L }; sh.uniforms.uSpG = { value: cT.G }; sh.uniforms.uSpZ = { value: cT.Z };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSp;').replace('#include <project_vertex>', '#include <project_vertex>\nvSp = uv * 8.0;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSpL, uSpG, uSpZ;\nvarying vec2 vSp;').replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec4 spq = texture2D(uSpL, vec2(vSp.y / ${(N * ds).toFixed(2)}, 0.5));
+        float spg = texture2D(uSpG, vec2((vSp.x - spq.r * ${(2 * w).toFixed(2)}) / 6.4 + 0.5, vSp.y / 128.0)).r;
+        diffuseColor.rgb *= 1.0 - (1.0 - spg) * spq.g * 0.62;
+        ${brazde ? `float spb = smoothstep(1196.0, 1204.0, vSp.y) * (1.0 - smoothstep(1985.0, 2060.0, vSp.y));
+        vec2 spz = vSp / 1.28; if (vSp.y < 1400.0) spz.x = -spz.x;
+        diffuseColor.rgb *= 1.0 + spb * (0.05 - 0.3 * texture2D(uSpZ, spz).r);` : ''}
+        float spk = smoothstep(4806.0, 4806.1, vSp.y) * (1.0 - smoothstep(4898.0, 4898.1, vSp.y)) * smoothstep(2.3, 2.36, vSp.x) * (1.0 - smoothstep(4.1, 4.16, vSp.x));
+        diffuseColor.rgb *= 1.0 + 0.16 * spk;
+      }`);
+    };
+    aMat.customProgramCacheKey = () => 'spaCesta' + (brazde ? 1 : 0);
     for (let c0 = 0; c0 < N; c0 += CH) {
       const gr = new RB(true), gl = new RB(), gk = new RB(true);
       let pr = -1, pl = -1; const pk = [-1, -1];
@@ -632,6 +713,20 @@
         }
       }
       addM(gr, aMat); addM(gl, lMat); addM(gk, cMat);
+    }
+    /* ---- drains along the edge line (round 18, where the photographs show them): concrete, a dark slot with cross bars, concrete ---- */
+    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]], [4150, 4262, 1, 0.34, 0.07, 0.15, 0.07, [0.5, 0.5, 0.49]]]) {
+      const go = new RB(), si = side2(side), rob = [0, b1, b1, b1 + g, b1 + g, b1 + g + b2], red = side > 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0]; let pr = -1;
+      for (let i = Math.round(a / ds); i <= Math.round(b / ds); i++) {
+        if (kerb[si][i % N]) { pr = -1; continue; }
+        const r = go.row(red.map(q => Pt(i % N, side * (w + o0 + rob[q]), 0.05)), red.map(q => { const k = (q === 2 || q === 3) ? 0.2 : 0.94 + 0.1 * crH(i, q, 71); return ton.map(c => c * k); }));
+        if (pr >= 0) { go.link(pr, r, 0, 1); go.link(pr, r, 2, 3); go.link(pr, r, 4, 5); } pr = r;
+        if (!kerb[si][(i + 1) % N] && i < Math.round(b / ds)) for (let q = 0; q < 6; q++) {   // (the cross bars, three to the metre)
+          const t = [0, 1].map(e => go.row((side > 0 ? [0, 1] : [1, 0]).map(u => { const f = (q + 0.5) / 6 + e * 0.035, A = Pt(i % N, side * (w + o0 + b1 + u * g), 0.056), B = Pt((i + 1) % N, side * (w + o0 + b1 + u * g), 0.056); return A.map((x, m) => x + (B[m] - x) * f); }), [0, 1].map(() => ton.map(c => c * 0.8))));
+          go.link(t[0], t[1], 0, 1);
+        }
+      }
+      addM(go, lMat);
     }
     /* ---- the access roads for the look (package Realizem E, js/world-cesta.js; def.stranske: OpenStreetMap's service roads that meet the
        circuit, for the marshals and the rescuers; nobody drives there): a strip through an opening in the barrier with a row of orange posts
@@ -753,7 +848,7 @@
       rc.addTo(root, mirno(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true })), false, true);
       if (GS) {
         const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.99 * k, (0.97 + v * 0.4) * k, (0.91 + v) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
-          pcA = (i, si) => { const k = 0.5 + 0.12 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, gp = new GB();
+          pcA = (i, si) => { const k = 0.55 + 0.05 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, gp = new GB();
         for (const side of [-1, 1]) {
           const S2 = GS[side2(side)], S0 = G0 && G0[side2(side)], bar = side > 0 ? T.br : T.bl, o0 = w + T.curbW, U = UP[side2(side)];
           for (let i = 0; i < N; i++) {
