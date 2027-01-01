@@ -4823,6 +4823,11 @@ const Garage3D = (function () {
     // (what a tap runs, run once on the car shown, all shut again in the same step, so nothing of it is drawn: a tap's look for the part,
     // then a door open a hair and shut (the body's bytes as they were))
     yield 1; if (!cur || busy) return; pick(innerWidth / 2, innerHeight / 2);
+    // (the glass of an open door from behind (hrbtMat): its program linked ahead too, by a triangle of no size in one picture)
+    yield 1; if (!cur || busy) return; { const U = cur.v.body && cur.v.body.geometry.userData;
+      if (U) { const h = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) h.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3));
+        const q = new THREE.Mesh(h, hrbtMat(cur, U.__hrbt || (U.__hrbt = { on: {}, mesh: null, ck: null, hid: [] }))); q.raycast = () => {}; q.frustumCulled = false;
+        try { scene.add(mainOnly(q)); yield 1; } finally { scene.remove(q); h.dispose(); } } }
     yield 1; if (!cur || busy || OPN.cv) return; const L = hinged(cur, 'doorL'); if (L) { L.set(0.01); L.close(); }
   }
   function tapMark(blue, orange, car, only) { tapMarkOff(); DIM.only = car && only || null;   // (25. 12.: a part of the car tapped: the shelf's things of its menu marked too)

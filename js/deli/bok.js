@@ -154,7 +154,7 @@
         if (!rear) band([[xa - 0.006, 0], [xa + 0.006, 0], [xa + 0.006, 1], [xa - 0.006, 1]], D, 0.013); }
       if (O.sheen && K.hi) for (let i = 0; i < 3; i++) { const u = xa + 0.16 + i * 0.36;   // (the weave catching the light: three bands across, slanting)
         side([[u, ya], [u + 0.07, ya], [u + 0.21, yb], [u + 0.14, yb]].map(([px, py]) => [Math.max(xa, Math.min(xb, px)), py]), O.sheen, 0.004); }
-      if (O.brush && K.hi) for (let i = 0; i < 6; i++) { const y = ya + 0.06 + i * (yb - ya - 0.1) / 5; side([[xa, y], [xb, y], [xb, y + 0.004], [xa, y + 0.004]], AL2, 0.004); }
+      if (O.brush && K.hi) for (let i = 0, n = rear ? 3 : 5; i <= n; i++) { const y = ya + 0.06 + i * (yb - ya - 0.1) / n; side([[xa, y], [xb, y], [xb, y + 0.004], [xa, y + 0.004]], AL2, 0.004); }
       if (O.crease) for (const y of m.crease || [0.6, 0.72]) { side([[xa, y], [xb, y], [xb, y + 0.01], [xa, y + 0.01]], K.shade(P, 0.5), 0.0045); side([[xa, y - 0.006], [xb, y - 0.006], [xb, y], [xa, y]], K.shade(P, 1.3), 0.0045); }   // (pressed lines: their shadow, their light edge under them)
       if (O.trim) side([[xa, yb - 0.02], [xb, yb - 0.02], [xb, yb - 0.004], [xa, yb - 0.004]], O.trim, 0.0045);
       if (O.mould) { const [r0, r1, r2, r3, rm] = m.rub != null ? [m.rub - 0.035, m.rub - 0.006, m.rub + 0.006, m.rub + 0.035, m.rub] : [0.56, 0.589, 0.601, 0.63, 0.595];   // (rub: its middle's height)

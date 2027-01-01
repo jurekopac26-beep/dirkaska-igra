@@ -230,7 +230,7 @@ window.GarageKlik = (() => {
       const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-nazaj') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
       lez = !a.width; visok = lez && VISOK.matches; const sir = Math.min(visok ? 460 : 330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
       nacin = visok || d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = visok ? 2 : lez ? 1 : 0;
-      s.left = c.left + 'px'; s.width = c.width + 'px'; s.setProperty('--bo', innerHeight - c.top + (lez && !visok ? 4 + Math.max(0, n.top - (okvir('g-go') || n).top) : 9) + 'px'); s.setProperty('--x', r.right + 14 + 'px'); s.setProperty('--w', Math.min(348, d - 28) + 'px'); s.setProperty('--y', v.top + 'px'); s.setProperty('--b', innerHeight - f.bottom + 'px');
+      s.left = c.left + 'px'; s.width = c.width + 'px'; s.setProperty('--bo', innerHeight - c.top + (lez && !visok ? 2 + Math.max(0, n.top - (okvir('g-go') || n).top) : 9) + 'px'); s.setProperty('--x', r.right + 14 + 'px'); s.setProperty('--w', Math.min(348, d - 28) + 'px'); s.setProperty('--y', v.top + 'px'); s.setProperty('--b', innerHeight - f.bottom + 'px');
       // (možnosti so mreža 4 × 4 brez pomikanja. Na telefonu sega odprta ploskev zato do spodnjega roba današnjih gumbov, ti se medtem umaknejo (preklop());
       // ploscica(): kako visoka je ena. Nizek ležeč zaslon: pod preklopom avto/kamion ni prostora zanje, zato se ob odprti ploskvi umakne
       // tudi preklop in ploskev dobi še njegovo višino. Gumba za nakup in meni stojita ležeče levo pod avtom, da sega mreža do dna)
@@ -280,7 +280,7 @@ window.GarageKlik = (() => {
     const kam = (s) => { const S = okna(), o = prostor(S), c = G.renderer.domElement, r = c.getBoundingClientRect(), a = $('g-app'), k = r.height / c.clientHeight, px = (n, x) => a.style.setProperty(n, Math.round(x) + 'px');
       px('--gk-t', innerHeight - r.top - o[3] * k); px('--gk-x', r.left - a.getBoundingClientRect().left + (o[0] + o[2]) / 2 * k); px('--gk-w', (o[2] - o[0]) * k);   // (obvestilo stoji v prosti sliki, ne na meniju)
       const rob = 4 * c.clientHeight / Math.max(1, r.height);   // (tla: kje na tleh so barvni krogi: pod avtom, nad ploskvijo izbranega dela oziroma levo od nje; kjer je tam premalo višine, nad gumbom zaprtega menija; leže stojijo levo od gumbov, zato smejo do vrstice s številkami avta)
-      G.look(Object.assign({ rect: o, rects: S.concat([o]), tla: [rob, 0, lez ? S[2][2] + 6 : c.clientWidth - rob, (lez ? Math.min(Math.max(S[0][3], S.st - 11), S[2][3]) : Math.min(S[1][3], S[2][3])) + 7].concat(lez ? [] : [S[1][3] + 7, S[0][3] + 7]) }), s == null ? 0.6 : s); if (st.mot) naMotor(); };
+      G.look(Object.assign({ rect: o, rects: S.concat([o]), tla: [rob, 0, lez ? S[2][2] + 6 : c.clientWidth - rob, (lez ? Math.min(Math.max(S[0][3], S.st - 4), S[2][3]) : Math.min(S[1][3], S[2][3])) + 7].concat(lez ? [] : [S[1][3] + 7, S[0][3] + 7]) }), s == null ? 0.6 : s); if (st.mot) naMotor(); };
 
     // klik na kolo: v glavi ploskve izbira »Platišča | Gume« (samo če ima trgovina za ta avto oboje); zadnja izbira velja do odhoda iz garaže
     // (P2l: enako »Sprednja vrata | Zadnja vrata« pri avtu z dvema paroma bočnih vrat)
