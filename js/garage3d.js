@@ -7534,12 +7534,13 @@ const Garage3D = (function () {
       bx.copy(g.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(Wi); bx.getCenter(cc); const z = T.box;
       if (cc.x < z[0] || cc.x > z[1] || cc.y < z[2] || cc.y > z[3]) return; o.updateMatrix();
       car.push({ o, m: o.matrix.clone(), auto: o.matrixAutoUpdate, rel: new THREE.Matrix4().copy(o.parent.matrixWorld).invert().multiply(b.matrixWorld) }); });
+    const RS = []; for (const i of I) { const q = RS[RS.length - 1]; if (q && q[1] === i) q[1]++; else RS.push([i, i + 1]); }   // (I as runs, hrbtSet's)
     const L = { th: 0, tilt: T, G, Mb, n: I.length, car, hx: A[0], fx: T.x0, z: U.kit.hw || 1.2, yb: T.y0, ye: T.hinge[1],
       loc: (x, y, z) => new V3(x, y, z).applyMatrix4(Mb),
       set(th) { if ((th > 0) !== (L.th > 0) || !th) paint(th > 0); L.th = th; back(); const cs = Math.cos(th), sn = Math.sin(th);
         if (th > 0) for (let k = 0; k < I.length; k++) { const j = I[k] * 3, x = pa[j] - A[0], y = pa[j + 1] - A[1], nx = na[j], ny = na[j + 1];
           pa[j] = A[0] + x * cs + y * sn; pa[j + 1] = A[1] - x * sn + y * cs; na[j] = nx * cs + ny * sn; na[j + 1] = -nx * sn + ny * cs; }
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); G.computeBoundingSphere(); G.boundingBox = null;
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); G.computeBoundingSphere(); G.boundingBox = null; hrbtSet(cv, 'hood', th > 0 ? RS : null);   // (its glass from the cabin's side too, as an open door's)
         const Tm = new THREE.Matrix4().makeTranslation(A[0], A[1], 0).multiply(new THREE.Matrix4().makeRotationAxis(Uz, -th)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], 0));
         for (const q of car) { const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.matrix.copy(q.rel).multiply(Tm).multiply(new THREE.Matrix4().copy(q.rel).invert()).multiply(q.m); o.matrixWorldNeedsUpdate = true; }
           else { o.matrix.copy(q.m); o.matrixAutoUpdate = q.auto; o.matrixWorldNeedsUpdate = true; } } },

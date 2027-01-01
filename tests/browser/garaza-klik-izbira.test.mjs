@@ -16,7 +16,7 @@
 //     while any other work in steps is waiting.
 // (Which part a finger on the car opens: garaza-klik.)
 //   node tests/browser/garaza-klik-izbira.test.mjs
-// @run 200 s
+// @run 100 s
 // @run with ^js\/(garage|garage3d|garage-klik|garage-shop)\.js$
 import { serve, launch, checker } from './lib.mjs';
 
