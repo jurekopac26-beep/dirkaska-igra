@@ -79,6 +79,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summit: ["At the top in {time}, {delta} seconds off your best.", "Across the line before the gallery. {time}, just {delta} short of the record.", "That's the top of Gudauri. {time}. {delta} seconds to find next time."],
     },
     start: [0, 0],
+    prehod: 0.9,   // the strip of bare earth between the asphalt and the grass, m (js/world-prehod.js): half a metre to a metre on photographs of this road (docs/proge/gudauri.md)
     // ---- podatki (tools/proga) ----
     alt: [1953,2207],
     realKm: 4.77,

@@ -105,7 +105,10 @@
      drawn here. No geometry and no draw call: where the vertex colour is green or straw it is grass, where it is grey it is bare ground, on a
      steep face rock (projected from the side); beside the asphalt a gravel shoulder with a ragged edge. Soft patches of drier and lusher grass
      by a slow noise. Late summer, the end of August: the hue stays the satellite's (Sentinel-2, 31. 8. 2025, def.col) ---- */
-  const TLA = { near: 0.41, mid: 0.067, wide: 0.0113, rock: 0.092, gravel: [0.44, 0.43, 0.405], lush: [0.86, 0.97, 0.9], dry: [1.13, 1.0, 0.98] };
+  const TLA = { near: 0.41, mid: 0.067, wide: 0.0113, rock: 0.092, gravel: [0.44, 0.43, 0.405], 
+    // (the meadow's three kinds, factors of the land's own colour; the bare ground beside them; the earth along the asphalt. Measured against the sunlit asphalt on photographs of this road: docs/proge/gudauri.md)
+    trava: [0.52, 0.54, 0.43], seme: [0.50, 0.475, 0.43], zel: [0.33, 0.38, 0.27], tema: 0.58, rob: [0.34, 0.335, 0.325], zima: 2.4 };
+  const VRSTE = (w, b) => { const r = sstep(0.4, 0.54, w + 0.55 * (b - 0.5)); return [r, sstep(0.5, 0.6, b + 0.3 * (0.5 - w)) * (1 - 0.7 * r)]; };   // (how much grass in seed and how many dark herbs, by the two slow noises: as in groundShader())
   function noiseTile(S, R, oct) {   // a seamless noise, 0..1: value noise of oct[k] cells to the tile, each octave as strong as given
     const a = new Float32Array(S * S), I0 = new Int32Array(S), I1 = new Int32Array(S), W = new Float64Array(S); let sum = 0;
     for (const [n, k] of oct) {
@@ -139,16 +142,30 @@
     };
     return { o, bilka, pega };
   }
-  function tex3(S, r, g, b) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }
-    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = [r, g, b].map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
-    for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = 255; }
-    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
+  function tex3(S, r, g, b, a) {   // three grey pictures in one texture -> { t, mean: [r, g, b] }; with a fourth (a) it is kept as numbers: a canvas would multiply the others by it
+    const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), D = im.data, m = (a ? [r, g, b, a] : [r, g, b]).map((a) => { let s = 0; for (let q = 0; q < a.length; q++) s += a[q]; return s; });
+    for (let q = 0, p = 0; q < S * S; q++, p += 4) { D[p] = 255 * r[q]; D[p + 1] = 255 * g[q]; D[p + 2] = 255 * b[q]; D[p + 3] = a ? 255 * a[q] : 255; }
+    let t; if (a) { t = new THREE.DataTexture(new Uint8Array(D.buffer), S, S, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } else { x.putImageData(im, 0, 0); t = new THREE.CanvasTexture(c); }
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
   }
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
   function listPic(S) {   // leaves on a crown: tufts of them one over another, the upper ones lighter, dark gaps between (r); each with its own tint (g)
     const R = API.rng(5209), li = platno(S, 0.1), ti = platno(S, 0.5), n = 420;
     for (let q = 0; q < n; q++) { const x = R() * S, y = R() * S, a = R() * 6.283, w = (0.028 + 0.03 * R()) * S, v = 0.2 + 0.62 * q / n + 0.18 * (R() - 0.5); li.pega(x, y, w * 1.25, w * 0.8, a, v * 0.55); li.pega(x - w * 0.12, y - w * 0.16, w, w * 0.56, a, v); ti.pega(x, y, w * 1.25, w * 0.8, a, R()); }
     return tex3(S, li.o, ti.o, li.o);
+  }
+  // the turf from a car's height: tussocks 8 to 50 cm wide, each a tuft of blades bent out from its middle (bright at the tips), one over another, the dark between them
+  function rusaPic(S) {
+    const R = API.rng(7417), k = S / 512, o = new Float32Array(S * S), W = (v) => ((v % S) + S) % S;
+    for (let q = 0; q < o.length; q++) o[q] = 0.16 + 0.12 * (R() - 0.5);
+    for (let q = 0; q < 4200; q++) {
+      const x = R() * S, y = R() * S, r = (4 + 9 * Math.pow(R(), 2)) * k, h = 0.4 + 0.5 * R(), n = Math.round(7 + 0.9 * r / k), w = R() * 6.283;
+      for (let j = 0; j < n; j++) {
+        const t = w + (j + R() * 0.8) / n * 6.283, l = r * (0.45 + 0.75 * R()), c = Math.cos(t), e = Math.sin(t), v = h * (0.62 + 0.5 * R()), u = (R() - 0.5) * 0.9;
+        for (let d = 0; d < l; d += 0.8) { const b = d * d / l * 0.35 * u, p = W(Math.floor(y + e * d + c * b)) * S + W(Math.floor(x + c * d - e * b)); o[p] += 0.75 * (v * (0.7 + 0.45 * d / l) - o[p]); }
+      }
+    }
+    for (let q = 0; q < o.length; q++) o[q] = Math.min(1, o[q]); return o;
   }
   function grassPic(S) {
     const R = API.rng(7411), k = S / 512;
@@ -162,7 +179,7 @@
       const w = (0.8 + 5.4 * Math.pow(R(), 4)) * k, e = 0.6 + 0.4 * R(), a = R() * 3.14, v = 0.3 + 0.5 * R(), x = R() * S, y = R() * S;
       st.pega(x + w * 0.25, y + w * 0.3, w * 1.12, w * e * 1.12, a, 0.2); st.pega(x, y, w, w * e, a, v);
     }
-    return tex3(S, gr.o, st.o, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]));
+    return tex3(S, gr.o, st.o, noiseTile(S, R, [[5, 1], [11, 0.8], [23, 0.55], [47, 0.35], [97, 0.2]]), rusaPic(S));
   }
   // irregular cells on a tile: cells(n, sx, sy, warp) -> (x, y, o) -> [the cell's own number, the tilt of its face, how far from the joint, how open the joint]
   function cellsOf(S, R, big, fine) {
@@ -203,16 +220,17 @@
   // NIZKA (low; the frame's time there, docs/proge/gudauri.md): one picture of the grass near and one far instead of three to seven, a steep face from the one side it
   // faces most, the broad patches by the vertex; and the shared material's own readings of its map, whose colour is replaced here, left out
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
-    const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS] = G.a.mean, mK = G.k.mean[0], c = TLA.gravel.map(f3).join(', ');
+    const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS, , mT] = G.a.mean, mK = G.k.mean[0], v3 = (a) => 'vec3( ' + a.map(f3).join(', ') + ' )', c = TLA.gravel.map(f3).join(', ');
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t }; sh.uniforms.gdW = G.w;
-      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '');
+      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying vec3 vGdU;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '');
       { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); 
         else sh.fragmentShader = F.replace(/float slR = [^\n]*\n/, '').replace(/diffuseColor\.rgb \*= mix\( slR,[^\n]*\n/, '').replace('#include <map_fragment>', ''); }   // (the ground's own grey: written over below)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) { float gdF = -1e5 - uv.x; vGdN = vec3( vec2( cos( gdF ), sin( gdF ) ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy; }') +
           (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
-      if (verge) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nif ( gdW > 0.5 ) vColor = vec3( 0.45, 0.5, 0.5 );\n#endif');   // (the shared rim along the asphalt, js/world-prehod.js, takes the land's colour from here: under snow it stayed a green and yellow band; now grit and slush)
+      // (the land's own colour goes to this shader in vGdU. The shared rim along the asphalt, js/world-prehod.js, takes the land's colour from vColor: of the grass's it made a band of straw, and under snow a green and yellow one. It gets the earth's and the slush's)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvGdU = vColor;\nif ( gdW < 0.5 ) vColor = ' + v3(TLA.rob) + ';' + (verge ? ' else vColor = vec3( 0.45, 0.5, 0.5 );' : '') + '\n#else\nvGdU = vec3( 1.0 );\n#endif');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
@@ -220,15 +238,15 @@
         '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );' + (low ? '' : ' float ga1 = length( dFdx( gp ) ), ga2 = length( dFdy( gp ) ), gz = min( ga1, ga2 ) * 7.0;'),
         ...(low ? [
         '  float gx = step( abs( gn.z ), abs( gn.x ) ), gv = smoothstep( 0.8, 0.6, gn.y ); vec2 gq0 = gv < 0.5 ? gp : gx > 0.5 ? vGdP.zy + 0.31 : vGdP.xy;',
-        '  vec3 g1 = texture2D( gdA, gq0 * ' + f3(TLA.near) + ' ).rgb, g2 = texture2D( gdA, vec2( gq0.y, -gq0.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb;',
+        '  vec3 g1 = texture2D( gdA, gq0 * ' + f3(TLA.near) + ' ).rgb; vec4 g2 = texture2D( gdA, vec2( gq0.y, -gq0.x ) * ' + f3(TLA.mid) + ' + 0.37 );',
         '  float gw = vGdB, gN = g2.b * 0.55 + gw * 0.45;'] : [
         '  float gx = smoothstep( 0.35, 0.65, abs( gn.x ) / ( abs( gn.x ) + abs( gn.z ) + 1e-4 ) ), gv = smoothstep( 0.8, 0.6, gn.y );',
-        '  vec3 g1 = vec3( 0.0 ), g2 = vec3( 0.0 ); vec2 ga = vGdP.xy, gb = vGdP.zy + 0.31;',   // (each of the three sides is read only where it has a share)
+        '  vec3 g1 = vec3( 0.0 ); vec4 g2 = vec4( 0.0 ); vec2 ga = vGdP.xy, gb = vGdP.zy + 0.31;',   // (each of the three sides is read only where it has a share)
         '  if ( gv <= 0.01 ) gv = 0.0;',
-        '  if ( gv < 1.0 ) { g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb * ( 1.0 - gv ); g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ).rgb * ( 1.0 - gv ); }',
+        '  if ( gv < 1.0 ) { g1 = texture2D( gdA, gp * ' + f3(TLA.near) + ' ).rgb * ( 1.0 - gv ); g2 = texture2D( gdA, vec2( gp.y, -gp.x ) * ' + f3(TLA.mid) + ' + 0.37 ) * ( 1.0 - gv ); }',
         '  if ( gv > 0.0 ) {',   // (a steep face takes its pictures from the side: from above they were drawn out into a curtain)
-        '    if ( gx < 1.0 ) { g1 += texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb * ( gv * ( 1.0 - gx ) ); g2 += texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ).rgb * ( gv * ( 1.0 - gx ) ); }',
-        '    if ( gx > 0.0 ) { g1 += texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb * ( gv * gx ); g2 += texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ).rgb * ( gv * gx ); }',
+        '    if ( gx < 1.0 ) { g1 += texture2D( gdA, ga * ' + f3(TLA.near) + ' ).rgb * ( gv * ( 1.0 - gx ) ); g2 += texture2D( gdA, vec2( ga.y, -ga.x ) * ' + f3(TLA.mid) + ' ) * ( gv * ( 1.0 - gx ) ); }',
+        '    if ( gx > 0.0 ) { g1 += texture2D( gdA, gb * ' + f3(TLA.near) + ' ).rgb * ( gv * gx ); g2 += texture2D( gdA, vec2( gb.y, -gb.x ) * ' + f3(TLA.mid) + ' ) * ( gv * gx ); }',
         '  }',
         '  #if __VERSION__ >= 300',   // (the broad patches need no anisotropic reading)
         '  float gw = textureLod( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11, 0.5 * log2( max( ga1 * ga2, 1e-8 ) ) + ' + Math.log2(G.a.t.image.width * TLA.wide).toFixed(3) + ' ).b;',
@@ -236,16 +254,17 @@
         '  float gw = texture2D( gdA, gp * ' + TLA.wide.toFixed(4) + ' + 0.11 ).b;',
         '  #endif',
         '  float gN = g2.b * 0.55 + gw * 0.45;']),
-        '  vec3 gU = vColor;',   // (the summer's colour in every season: ground() keeps seasonWorld() off it)
+        '  vec3 gU = vGdU; float gD = gdW > 0.5 ? 1.0 : ' + f3(TLA.tema) + ';',   // (the summer's colour in every season: ground() keeps seasonWorld() off it)
         '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, gU.g - gU.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
         '  gk *= 1.0 - smoothstep( 0.72, 0.5, gn.y ) * smoothstep( 0.36, 0.56, gN + 0.25 * ( g1.b - 0.5 ) );',   // (the rock comes through the turf on the steepest faces)
-        '  vec3 gV = mix( gU, vec3( 0.42, 0.405, 0.385 ), smoothstep( 0.03, 0.12, gU.g - gU.b ) );',
+        '  vec3 gV = mix( gU, vec3( 0.42, 0.405, 0.385 ), smoothstep( 0.03, 0.12, gU.g - gU.b ) ) * gD;',
         '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
         '  float gy = 0.0; if ( gdW < -0.5 ) { gy = 0.18; gU = mix( gU, vec3( 0.77 * gU.g, 0.885 * gU.g, 0.93 * gU.b ), smoothstep( 0.03, 0.12, gU.g - gU.b ) ); }',   // (the autumn: a meadow of straw and olive, as seasonCol() in js/render.js paints the land around)
-        '  vec3 gG = gU * mix( vec3( ' + TLA.lush + ' ), vec3( ' + TLA.dry + ' ), smoothstep( 0.3, 0.75, gN + gy ) ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
-        '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.6 + 0.4 * g2.r / ' + f3(mG) + ' ) * ( 0.84 + 0.32 * gw );',
-        '  if ( gdW > 0.5 ) gG = dot( gG, vec3( 0.4, 0.5, 0.1 ) ) * vec3( 1.1, 1.0, 0.78 );',   // (last year's grass)
-        '  vec3 gS = mix( gV, vec3( ' + c + ' ), max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
+        '  float gRj = smoothstep( 0.4, 0.54, gw + 0.55 * ( g2.b - 0.5 ) + gy ), gZe = smoothstep( 0.5, 0.6, g2.b + 0.3 * ( 0.5 - gw ) ) * ( 1.0 - 0.7 * gRj );',   // (grass in seed, rusty, in patches of several metres; dark clumps of herbs: VRSTE())
+        '  vec3 gG = gU * mix( mix( ' + v3(TLA.trava) + ', ' + v3(TLA.seme) + ', gRj ), ' + v3(TLA.zel) + ', gZe ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
+        '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.42 + 0.58 * g2.a / ' + f3(mT) + ' ) * ( 0.84 + 0.32 * gw );',
+        '  if ( gdW > 0.5 ) gG = dot( gG, vec3( 0.4, 0.5, 0.1 ) ) * ' + f3(TLA.zima) + ' * vec3( 1.1, 1.0, 0.78 );',   // (last year's grass)
+        '  vec3 gS = mix( gV, vec3( ' + c + ' ) * gD, max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk ), gq = 0.0;',
         '  if ( gr > 0.01 ) {',
@@ -253,7 +272,7 @@
         '    vec3 k1 = vec3( 0.0 ); if ( gx < 1.0 ) k1 = texture2D( gdK, vGdP.xy * ' + f3(TLA.rock) + ' ).rgb * ( 1.0 - gx ); if ( gx > 0.0 ) k1 += texture2D( gdK, vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 ).rgb * gx;',
         '    float gl = smoothstep( 0.4, 0.62, gN + 0.35 * ( k1.b - 0.5 ) + 0.5 * ( gn.y - 0.62 ) + 0.18 * k1.g );',   // (ledges and gullies between the outcrops: earth, scree and thin grass)
         '    vec3 gR = gV * mix( vec3( 0.86, 0.87, 0.89 ), vec3( 1.02, 0.86, 0.76 ), smoothstep( 0.5, 0.85, k1.b ) * 0.7 ) * ( 0.12 + 0.88 * k1.r / ' + f3(mK) + ' );',   // (dark grey; some of it weathered reddish)
-        '    vec3 gT = mix( gS, vec3( 0.37, 0.39, 0.2 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), smoothstep( 0.42, 0.62, g2.b + 0.4 * ( gn.y - 0.62 ) ) );',
+        '    vec3 gT = mix( gS, vec3( 0.37, 0.39, 0.2 ) * ( gdW > 0.5 ? 1.0 : 0.45 ) * ( 0.3 + 0.7 * g1.r / ' + f3(mG) + ' ), smoothstep( 0.42, 0.62, g2.b + 0.4 * ( gn.y - 0.62 ) ) );',
         '    gC = mix( gC, mix( gR, gT, gl ), gr ); gq = gl * gr * 0.9;',
         '  }',
         '  if ( gdW > 0.5 ) {',   // (snow lies wherever it is level enough and on the ledges of the rock, the rock's edges stay bare; the plough's grit in it by the asphalt)
@@ -268,6 +287,7 @@
           '      vec3 g3 = texture2D( gdA, ( gp + gL.xz / max( gl, 1e-3 ) * 0.022 ) * ' + f3(TLA.near) + ' ).rgb;',
           '      ' + (verge ? 'gdE' : 'pkE') + ' = mix( g1.g - g3.g, g1.r - g3.r, gk * ( 1.0 - gs ) ) * 1.1 * gm * ( 1.0 - smoothstep( 0.7, 1.0, gz ) );',
           '    }',
+          '    gz *= 0.36; if ( gm > 0.01 && gz < 1.0 && gk > 0.05 ) { vec2 gt = gp + gL.xz / max( gl, 1e-3 ) * 0.12; ' + (verge ? 'gdE' : 'pkE') + ' += ( g2.a - texture2D( gdA, vec2( gt.y, -gt.x ) * ' + f3(TLA.mid) + ' + 0.37 ).a ) * 0.7 * gm * gk * ( 1.0 - gs ) * ( 1.0 - smoothstep( 0.6, 1.0, gz ) ); }',   // (and of the tussocks, as long as a pixel is smaller than they are)
           '  #endif'].join('\n')),
         '}',
         '#endif'].join('\n'));
@@ -406,7 +426,7 @@
   }
   function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z)
     const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
-    return (x, z) => { const n = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37) * 0.55 + at(x * TLA.wide + 0.11, z * TLA.wide + 0.11) * 0.45, t = sstep(0.3, 0.75, n); return [0, 1, 2].map(k => lerp(TLA.lush[k], TLA.dry[k], t) * (0.94 + 0.12 * n)); };
+    return (x, z) => { const m = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37), w = at(x * TLA.wide + 0.11, z * TLA.wide + 0.11), [r, h] = VRSTE(w, m), n = m * 0.55 + w * 0.45; return [0, 1, 2].map(k => lerp(lerp(TLA.trava[k], TLA.seme[k], r), TLA.zel[k], h) * (0.94 + 0.12 * n)); };
   }
   // blades and leaves do not show how soft the edge of a shade on them is: five readings of the shadow map to a pixel (as with the cheaper shadows, js/render.js) instead of seventeen
   const senca5 = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#ifdef SHADOWMAP_TYPE_PCF\n#define GD_PCF\n#undef SHADOWMAP_TYPE_PCF\n#endif\n#include <shadowmap_pars_fragment>\n#ifdef GD_PCF\n#define SHADOWMAP_TYPE_PCF\n#endif'); };
@@ -669,9 +689,10 @@
       } };
   }
 
+  const robBarva = (R, c) => { for (let q = 0; q < R.G.length; q++) R.G[q] = c[q % 3]; };   // (the colour of the land the asphalt's own rim is made of, all along)
   function zima(o, w) {   // the season as seasonWorld() (js/render.js) has it, for groundShader(): 1 under snow, -1 in the autumn, 0 in summer; true under snow
     return () => { const k = o.out.seasonKey; w.value = k === 'winter' ? 1 : k === 'autumn' ? -1 : 0;
-      const R = o.out.prehod; if (R && !R.gudauri) { const b = R.barve; R.gudauri = true; World.prehod.zimski(o.root, w); R.sea = null; R.barve = () => { b(); if (o.out.seasonKey === 'winter') for (let q = 0; q < R.G.length; q++) R.G[q] = [0.31, 0.34, 0.34][q % 3]; }; }   // (the asphalt's own rim likewise: js/world-prehod.js reads the land's summer colour, kept in every season)
+      const R = o.out.prehod; if (R && !R.gudauri) { const b = R.barve; R.gudauri = true; World.prehod.zimski(o.root, w); R.sea = null; R.barve = () => { b(); robBarva(R, o.out.seasonKey === 'winter' ? [0.31, 0.34, 0.34] : TLA.rob); }; }   // (the asphalt's own rim likewise: js/world-prehod.js reads the land's summer colour, kept in every season)
       return w.value > 0; };
   }
 
@@ -831,6 +852,7 @@
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
+    { const R = o.out.prehod; if (R) { robBarva(R, TLA.rob); for (const v of R.vrste) v.pisi(); } }   // (the asphalt's own rim: dust and earth, not the meadow's colour)
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
     { let m = null, n = 0; const K = KROSNJE ? [...KROSNJE] : [], L = K.map(() => []); for (const q of o.root.children) { const k = q.isInstancedMesh && K.length && q.geometry.attributes.position.count < 3000 ? K.indexOf(obseg(q.geometry.attributes.position)) : -1; if (k < 0) continue; m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; L[k].push(q); }
       if (m) { povrsina(m, G, true, low, o.out.ownTex || []); if (!low) { KRO = { L, c: { value: new THREE.Vector2(1e9, 1e9) } }; pasovi(m, KRO.c); } } st.grmi = n; KROSNJE = null; }
