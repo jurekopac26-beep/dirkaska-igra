@@ -54,7 +54,7 @@ Stavbe in tla, ki so po 2. krogu najbolj odstopali od javnega zračnega posnetka
 
 | Mesto | Kaj je novo | Prej | Potem |
 |---|---|---|---|
-| Hirschengraben, 3800 m | svetla stavba s kamnitimi rebri namesto pisarn z izložbami | ![prej](k3-3800-prej.jpg) | ![potem](k3-3800-potem.jpg) |
+| za Heimplatzom, 3800 m | svetla stavba s kamnitimi rebri namesto pisarn z izložbami | ![prej](k3-3800-prej.jpg) | ![potem](k3-3800-potem.jpg) |
 | Utoquai, 325 m | leseno kopališče na kolih v jezeru | ![prej](k3-0325-prej.jpg) | ![potem](k3-0325-potem.jpg) |
 | Neumühlequai, 4848 m | betonska plošča v vozišču | ![prej](k3-4848-prej.jpg) | ![potem](k3-4848-potem.jpg) |
 | Uraniastrasse, 5410 m | polžasta klančina parkirne hiše med drevesi (levo) | ![prej](k3-5410-prej.jpg) | ![potem](k3-5410-potem.jpg) |
