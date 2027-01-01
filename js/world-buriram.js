@@ -447,9 +447,10 @@
   // tables with a row every few metres of the lap, s numbers a row (brGl: their corners rounded)
   const brKl = (K, s, m, c) => { const n = K.length / s; let q = 0; while (q < n - 2 && m > K[(q + 1) * s]) q++; return lerp(K[q * s + c], K[(q + 1) * s + c], clamp((m - K[q * s]) / (K[(q + 1) * s] - K[q * s]), 0, 1)); };
   const brGl = (K, s, m, c) => (brKl(K, s, m - 6, c) + brKl(K, s, m - 3, c) + brKl(K, s, m, c) + brKl(K, s, m + 3, c) + brKl(K, s, m + 6, c)) / 5;
-  // the painted fields on the run-offs: [side, strip of BARVE, the strip's inner line, then: m after the line, from, to (metres from the centre line)]
+  // the painted fields on the run-offs: [side, strip of BARVE, the strip's inner line, then: m after the line, from, to (metres from the centre line)]; the first one
+  // starts 10 m late: the builder paints the name of a place there (2517.6-2521.3 m) and the field would cover half of it
   const BR_POLJA = [
-    [1, 'turk', 10.5, 2512, 10.8, 13.5, 2520, 10.6, 18, 2532, 10.6, 22.5, 2544, 10.8, 23, 2556, 10.8, 22, 2564, 11, 21.5],
+    [1, 'turk', 10.5, 2521.7, 10.6, 18.7, 2532, 10.6, 22.5, 2544, 10.8, 23, 2556, 10.8, 22, 2564, 11, 21.5],
     [1, 'turk', 10.5, 2576, 13.5, 23, 2588, 14, 23, 2604, 13.5, 22.5, 2620, 12, 21, 2640, 11, 20.5, 2664, 11, 21, 2680, 10.8, 22.5, 2696, 10.7, 20.5, 2708, 10.7, 18.5]];
   // Turn 1, left, behind the barrier: the blue's outer limit, and the paved ground's (the paddock beside the first 280 m, then the asphalt up to the gravel); only to be seen
   const BR_MODRA = [224, 10.9, 228, 11, 240, 14, 252, 14, 264, 15, 276, 16, 288, 18, 300, 21, 312, 22.5, 324, 23.5, 336, 25, 348, 26, 360, 27, 372, 26.5, 384, 24.5, 396, 22, 408, 20, 420, 18, 432, 15, 444, 13, 452, 11];
