@@ -426,7 +426,7 @@
     const SR = SR0 ? World.cesta.stranske(T, def.stranske, { tla: vrGround, rob: vergeAt, ton: edgeTone, odprta: !!T.open, drzava: drzC || undefined, barva: drzC ? undefined : false }) : null;
     if (SR) { out.cestaRob = (out.cestaRob || []).concat(SR.ustja); for (const k of SR.krogi) exclPush(k[0], k[1], k[2]).sc = 1; out.stranske = SR.n; }
     const naSR = (x, z) => { if (SR) for (const k of SR.krogi) if ((x - k[0]) ** 2 + (z - k[1]) ** 2 < k[2] * k[2]) return true; return false; };
-    const off = new GB();   // (what lands on a side road: built and dropped, so the generators' sequences stay as they were)
+    const off = new GB(); off.dropped = true;   // (what lands on a side road: built and dropped, so the generators' sequences stay as they were)
     const carSR = (x, z, rot) => { if (!SR) return false; const c = Math.cos(rot), s = Math.sin(rot); for (const u of [-2.2, 0, 2.2]) for (const v of [-0.9, 0.9]) if (naSR(x + c * u - s * v, z + s * u + c * v)) return true; return false; };   // (a parked car's footprint, either way round, on a side road)
     const bendAt = new Uint8Array(N);
     if (RD.double) for (const c of T.corners) if (c.sev >= 2) for (let k = Math.max(0, c.i0 - 25); k <= Math.min(N - 1, c.i1 + 25); k++) bendAt[k] = 1;
@@ -513,7 +513,7 @@
       const e = exclPush(x, z, Math.max(L1, L2) + 6); crSoft.add(e); return [x, y, z, i];
     };
     const carCols = [[0.86, 0.86, 0.84], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.16, 0.16, 0.18], [0.5, 0.52, 0.55], [0.24, 0.36, 0.26], [0.76, 0.66, 0.5], [0.94, 0.94, 0.92]];
-    const parked = (g, x, y, z, rot, RC) => { caCar(g, x, y, z, rot, vary(carCols[Math.floor(RC() * carCols.length)], RC, 0.12)); if (SN) { const c = Math.cos(rot), s = Math.sin(rot); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 2.1, 0.08, 1.5, rot, [0.95, 0.96, 0.99]); } };
+    const parked = (g, x, y, z, rot, RC) => { const own = caCar(g, x, y, z, rot, vary(carCols[Math.floor(RC() * carCols.length)], RC, 0.12)); if (SN && !own) { const c = Math.cos(rot), s = Math.sin(rot); box(g, x - c * 0.35, y + 1.67, z - s * 0.35, 2.1, 0.08, 1.5, rot, [0.95, 0.96, 0.99]); } };
     const fmtAlt = (m) => String(Math.round(m)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' m';
     const cpAlt = T.cpS.map(s => fmtAlt(T.altAt(T.hy[T.idx(s)])));
     const TB = World.table ? World.table.on(out, T, { alts: cpAlt, at: vergeAt, ground: vrGround }) : null;   // (the frames over the road: js/world-table.js; null = the plain ones below)

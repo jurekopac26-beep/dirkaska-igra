@@ -18,7 +18,7 @@
   const DALEC = [240, 420, 600];          // not drawn past this (nor past the fog's end)
   const NEAR = 30, WHOLE = [1, 2, 2];     // a hit car whole (with its damage, as a race car) when among the nearest WHOLE within NEAR m
   const SHY = 0.042, TILT = 0.3;
-  const debug = { on: null };             // (0, 1: the harness and the tests; null: as the track says, TRKI_PARKIRANI.PROGE)
+  const debug = { on: null };             // (0, 1: the harness and the tests; null: as the track says, TRKI_PARKIRANI.velja)
   let root = null, world = null, race = null, park = null, groups = [], byCar = [], mat_ = null, shMat = null, nHit = 0;
   const st = new Map(), bits = [], mine = new Set(), _q = { i: -1 };
   const VO = () => g.SolaVozila, ID0 = () => (typeof TRKI_PARKIRANI !== 'undefined' ? TRKI_PARKIRANI.ID0 : 2000);

@@ -90,9 +90,9 @@
     };
     const lights = (g, x, y, z, rot, col) => box(g, x, y, z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], col, true);
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;   // white with a blue band, the blue light bar
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 0); box(g, p.x, y + 0.62, p.z, 4.42, 0.16, 1.82, rot, BLUE, null, true); lights(g, p.x, y + 1.44, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 0, undefined, true); box(g, p.x, y + 0.62, p.z, 4.42, 0.16, 1.82, rot, BLUE, null, true); lights(g, p.x, y + 1.44, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
     const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;   // a white van, a red band, the blue light bar
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 4); box(g, p.x, y + 0.74, p.z, 4.62, 0.18, 1.93, rot, RED, null, true); lights(g, p.x, y + 1.84, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true); box(g, p.x, y + 0.74, p.z, 4.62, 0.18, 1.93, rot, RED, null, true); lights(g, p.x, y + 1.84, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
     const truck = (p, rot, col, flat) => {   // the fire engine (red, a closed body) or the tow truck (orange, a flat bed): cab ahead, +x along rot
       const g = G(p), y = lowY(p, 3) + 0.02, c = Math.cos(rot), s = Math.sin(rot), at = (d) => [p.x + c * d, p.z + s * d];
       for (const d of [-2.2, 2.3]) { const [x, z] = at(d); box(g, x, y, z, 1.0, 1.0, 2.36, rot, TYRE, null, true); }

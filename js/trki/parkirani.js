@@ -15,8 +15,9 @@
    Avto prijatelja po spletu (net) parkiranega na tem telefonu ne premakne (kot v šoli); posnetek dirke parkiranih ne hrani. */
 var TRKI_PARKIRANI = (function () {
   'use strict';
-  // the tracks whose parked cars are the race's own (the rest keep the simple ones until they are checked: the draw limits on NIZKA)
-  const PROGE = { pikes: 1, chapman: 1, mapileng: 1, ngorongoro: 1, monaco: 1 };
+  // every track's parked cars are the race's own, but a frozen track's (test, pending: its world is not touched) and those named here
+  // (a track kept with the simple ones: none now)
+  const BREZ = {};
   const MU = 0.75, GR = 9.81;          // four locked tyres (the school's numbers)
   const LEAD = 0.12, MARGIN = 0.35;    // woken this many seconds and metres before the touch
   const BACK = 3, REST = 1;            // asleep again: still for REST s and no race car within BACK m more
@@ -33,7 +34,7 @@ var TRKI_PARKIRANI = (function () {
   ];
   const KRATKI = ['pmalix', 'pobli', 'pokrogli', 'pmestni'];   // where the kind's own do not fit beside a neighbour
 
-  const velja = (id) => !!PROGE[id];
+  const velja = (id) => { const d = id && !BREZ[id] && typeof TRACK_DEFS !== 'undefined' ? TRACK_DEFS.find(x => x.id === id) : null; return !!d && !d.test && !d.pending; };
   const reach = (m) => Math.hypot(m.len, m.wid) / 2;
   const hex = (c) => typeof c === 'number' ? c : (Math.round(Math.min(1, Math.max(0, c[0])) * 255) << 16) | (Math.round(Math.min(1, Math.max(0, c[1])) * 255) << 8) | Math.round(Math.min(1, Math.max(0, c[2])) * 255);
   const hash = (x, z) => { let h = (Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
@@ -65,12 +66,11 @@ var TRKI_PARKIRANI = (function () {
     for (const p of places) {
       if (list.some(q => Math.abs(q.x - p.x) < 0.6 && Math.abs(q.z - p.z) < 0.6)) continue;   // (a place written down twice: one car)
       const ids = (VRSTE[p.kind] || VRSTE[0]).concat(KRATKI), h = hash(p.x, p.z), n = (VRSTE[p.kind] || VRSTE[0]).length; let m = null;
-      for (let k = 0; k < ids.length && !m; k++) {
+      for (const gap of [0.12, 0.02]) for (let k = 0; k < ids.length && !m; k++) {   // (a hand apart; where none fits so, a finger)
         const c = M.get(k < n ? ids[(h + k) % n] : ids[k]); if (!c) continue;
-        if (!list.some(q => boxes(p.x, p.z, p.rot, c.len, c.wid, q.x, q.z, q.a, q.m.len, q.m.wid, 0.12))) m = c;
+        if (!list.some(q => boxes(p.x, p.z, p.rot, c.len, c.wid, q.x, q.z, q.a, q.m.len, q.m.wid, gap))) m = c;
       }
-      if (!m && p.far) continue;   // (a distant one that fits beside its neighbours with no model: left out)
-      if (!m) m = M.get('pmestni') || C.MODELS[0];
+      if (!m) continue;   // (one that fits beside its neighbours with no model: left out; the simple cars stood into one another there)
       const r = reach(m), g = T.query(p.x, p.z, -1, { i: -1 }), sl = g.s + (g.over || 0), ry = T.yAt(g), lim = g.d > 0 ? g.br : g.bl;
       const past = T.open ? (sl < 0.5 ? 0.5 - sl : sl > T.len - 0.5 ? sl - (T.len - 0.5) : 0) : 0;
       // where no car of the race comes: past the end of an open road, on another level, too far from a road without barriers (Race._offRoad)
@@ -171,5 +171,5 @@ var TRKI_PARKIRANI = (function () {
     return { list, act, hit, step, ID0, track: T };
   }
 
-  return { PROGE, VRSTE, ID0, velja, nova, reach, hex, boxes };
+  return { BREZ, VRSTE, ID0, velja, nova, reach, hex, boxes };
 })();

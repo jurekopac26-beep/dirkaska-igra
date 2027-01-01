@@ -34,7 +34,10 @@ for (const [id, least] of [['pikes', 60], ['chapman', 20], ['mapileng', 6], ['ng
 }
 {
   const frozen = C.TRACKS.filter(d => d.test || d.pending), on = frozen.filter(d => PA.velja(d.id));
-  check('no frozen track is one of them', on.length === 0 && Object.keys(PA.PROGE).every(id => C.TRACKS.some(d => d.id === id)), `${frozen.length} frozen` + (on.length ? ': ' + on.map(d => d.id).join(',') : ''));
+  check('no frozen track is one of them', frozen.length >= 5 && on.length === 0 && Object.keys(PA.BREZ).every(id => C.TRACKS.some(d => d.id === id)), `${frozen.length} frozen` + (on.length ? ': ' + on.map(d => d.id).join(',') : ''));
+  check('every other track is', C.TRACKS.filter(d => !d.test && !d.pending && !PA.BREZ[d.id]).every(d => PA.velja(d.id)) && C.TRACKS.filter(d => PA.velja(d.id)).length >= 65, C.TRACKS.filter(d => PA.velja(d.id)).length + ' tracks');
+  const W = buildWorld(C, 'jezero', { parked: true, tier: 0 });
+  check('a frozen track\'s world builds its simple cars even when asked', !W.out.parked);
 }
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(bad ? 1 : 0);

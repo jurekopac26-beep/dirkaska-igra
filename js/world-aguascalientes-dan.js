@@ -109,7 +109,7 @@
       for (const v of [-0.5, 0.5]) { const [px, pz] = F(0, v); box(g, px, y + 0.05, pz, 0.26, 0.13, 0.6, rot, [0.3, 0.14, 0.05].map((q, i) => k % 2 ? 0.42 : q), null, true); } };   // (the forklift's slots)
     const trafficCone = (x, z) => { const g = G(x, z), y = gy(x, z); box(g, x, y, z, 0.36, 0.04, 0.36, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, x, y + 0.3, z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
     const ambulance = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 2.4) + 0.02, F = frame(x, z, rot);   // white, a red band, the light bar
-      parkedCar(g, x, y, z, rot, WHITE, 4); onSides(g, F, y, -2.1, 1.95, 0.74, 0.9, 0.97, RED); onSides(g, F, y, -2.1, 0.9, 1.05, 1.72, 0.9, WHITE); onSides(g, F, y, -2.1, 0.9, 1.6, 1.66, 0.91, RED); for (const u of [-0.75, 0.55]) onSides(g, F, y, u - 0.015, u + 0.015, 0.5, 1.7, 0.975, [0.5, 0.5, 0.5]); const [lx, lz] = F(1.2, 0); lightBar(g, lx, y + 1.95, lz, rot, 1.3); };
+      parkedCar(g, x, y, z, rot, WHITE, 4, undefined, true); onSides(g, F, y, -2.1, 1.95, 0.74, 0.9, 0.97, RED); onSides(g, F, y, -2.1, 0.9, 1.05, 1.72, 0.9, WHITE); onSides(g, F, y, -2.1, 0.9, 1.6, 1.66, 0.91, RED); for (const u of [-0.75, 0.55]) onSides(g, F, y, u - 0.015, u + 0.015, 0.5, 1.7, 0.975, [0.5, 0.5, 0.5]); const [lx, lz] = F(1.2, 0); lightBar(g, lx, y + 1.95, lz, rot, 1.3); };
     const fireTruck = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 3.5) + 0.02, F = frame(x, z, rot);   // red, the lockers' silver doors, a white band, the light bar
       for (const u of [-2.6, 2.6]) axle(g, F, y, rot, u, 0.52, 1.265);
       { const [bx, bz] = F(-1.1, 0); box(g, bx, y + 0.75, bz, 5.2, 2.35, 2.5, rot, RED, lite(RED, 1.1)); box(g, bx, y + 1.0, bz, 4.6, 1.4, 2.54, rot, [0.72, 0.74, 0.76], null, true); box(g, bx, y + 2.4, bz, 5.0, 0.18, 2.52, rot, WHITE, null, true); }
@@ -120,7 +120,7 @@
         const [lx, lz] = F(2.6, 0); lightBar(g, lx, y + 3.0, lz, rot, 2.0); }
     };
     const civil = (x, z, rot) => { const g = G(x, z), y = lowY(x, z, 2.4) + 0.02, F = frame(x, z, rot), [lx, lz] = F(0.35, 0);   // the civil protection's orange pick-up, its light bar
-      parkedCar(g, x, y, z, rot, [0.95, 0.5, 0.12], 5); box(g, lx, y + 1.62, lz, 0.24, 0.12, 1.3, rot, [0.9, 0.9, 0.92], ORANGE, true); };
+      parkedCar(g, x, y, z, rot, [0.95, 0.5, 0.12], 5, undefined, true); box(g, lx, y + 1.62, lz, 0.24, 0.12, 1.3, rot, [0.9, 0.9, 0.92], ORANGE, true); };
 
     // the recovery truck: a flatbed with a white cab, steel deck and bulkhead, the winch, an amber beacon bar; front +u along rot
     const AMBER = [0.98, 0.6, 0.08], DECK = [0.5, 0.52, 0.55];
@@ -140,7 +140,7 @@
       onEnd(g, F, y, 4.4, 1, -1.1, 1.1, 0.42, 0.66, STEEL); for (const v of [-0.85, 0.85]) onEnd(g, F, y, 4.38, 1, v - 0.16, v + 0.16, 0.85, 1.06, [0.95, 0.95, 0.88]);
       { const [cx, cz] = F(2.2, 0); box(g, cx, y + 2.47, cz, 0.28, 0.13, 1.5, rot, AMBER, lite(AMBER, 1.1), true); } };
     const medical = (x, z, rot) => { const g = G(x, z), F = frame(x, z, rot), y = lowY(x, z, 2) + 0.02;   // the medical car: a white estate on high wheels, a red band and a thin yellow line, the light bar
-      parkedCar(g, x, y, z, rot, WHITE, 3); onSides(g, F, y, -1.95, 1.9, 0.6, 0.76, 0.965, RED); onSides(g, F, y, -1.95, 1.9, 0.79, 0.84, 0.965, [0.95, 0.8, 0.12]); const [lx, lz] = F(-0.1, 0); lightBar(g, lx, y + 1.62, lz, rot, 1.1); };
+      parkedCar(g, x, y, z, rot, WHITE, 3, undefined, true); onSides(g, F, y, -1.95, 1.9, 0.6, 0.76, 0.965, RED); onSides(g, F, y, -1.95, 1.9, 0.79, 0.84, 0.965, [0.95, 0.8, 0.12]); const [lx, lz] = F(-0.1, 0); lightBar(g, lx, y + 1.62, lz, rot, 1.1); };
 
     /* ---- the recovery truck and the medical car, after Turns 1 and 3 behind the outer wall (the places of the shared builder's, LK.recov) ---- */
     for (const k of [0, 2]) { const t = (def.turns || [])[k]; if (!t) continue;

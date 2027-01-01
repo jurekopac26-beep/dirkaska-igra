@@ -299,7 +299,7 @@ const World = (function () {
     if (!lite && !PC_STARO) col = pcPaint(col);
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
     const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6, hv = crH(x, z, 78), own = (cc) => lite ? [-cc[0] - 0.002, -cc[1] - 0.002, -cc[2] - 0.002] : cc;
-    if (PARKED && !stay) { const cc = lite ? pcPaint(col) : col; PARKED.push({ x, y, z, rot, col: [cc[0], cc[1], cc[2]], kind: k, far: lite ? 1 : 0 }); return; }   // (P12: one of the race's own cars stands here instead, js/trki/parkirani.js; stay: a car with gear built onto it, as it was; far: a distant one, drawn as ours and never hit)
+    if (PARKED && !stay) { if (g && g.dropped) return true; const cc = lite ? pcPaint(col) : col; PARKED.push({ x, y, z, rot, col: [cc[0], cc[1], cc[2]], kind: k, far: lite ? 1 : 0 }); return true; }   // (P12: one of the race's own cars stands here instead, js/trki/parkirani.js; stay: a car with gear built onto it, as it was; far: a distant one, drawn as ours and never hit)
     const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hx = L / 2, hw = W / 2, yb = k >= 3 ? 0.36 : 0.3, yt = k >= 3 ? 0.98 : 0.8;
     const top = [Math.min(1, col[0] * 1.1 + 0.03), Math.min(1, col[1] * 1.1 + 0.03), Math.min(1, col[2] * 1.1 + 0.035)], side = [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9];   // (the paint: lighter on top)
     let gb, gt, h = 0.52;   // the glasshouse's feet and roof along x (rear, front)

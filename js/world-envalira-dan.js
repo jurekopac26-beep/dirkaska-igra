@@ -72,7 +72,7 @@
     // two recovery pick-ups beyond the banks, facing along the ring, an orange beacon on the cab; a marshal beside each
     for (const f of [0.36, 0.86]) { let p = null; for (let t = 0; t < 8 && !p; t++) { const q = at(Math.round(f * N + t * 4 / ds), 14.5); if (ok(q, 3)) p = q; }
       if (!p) continue; const g = scen.get(p.x, p.z), y = foot(p.x, p.z, 5, 2, p.rot) + 0.02, c = Math.cos(p.rot), s = Math.sin(p.rot);
-      parkedCar(g, p.x, y, p.z, p.rot, pick(VANS), 5);
+      parkedCar(g, p.x, y, p.z, p.rot, pick(VANS), 5, undefined, true);
       box(g, p.x + c * 0.2, y + 1.57, p.z + s * 0.2, 0.2, 0.13, 0.9, p.rot, BEACON, BEACON, true);
       box(g, p.x - c * 2.6, y + 0.5, p.z - s * 2.6, 0.14, 0.14, 0.9, p.rot, STEEL, null, true);   // (the tow bar at its back)
       keep(p.x, p.z, 3.4); st.recov++;
@@ -90,7 +90,7 @@
       let nv = 0, nt = 0, wc = null;
       for (const [x, z] of spots) {
         if (nv < 6) { const rot = rot0(x, z), c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z), vx = x + c * 2.6, vz = z + s * 2.6, y = foot(vx, vz, 5, 2, rot) + 0.02;
-          parkedCar(g, vx, y, vz, rot, pick(VANS), 4);
+          parkedCar(g, vx, y, vz, rot, pick(VANS), 4, undefined, true);
           const tx = x - c * 2.4, tz = z - s * 2.4, ty = foot(tx, tz, 4, 2, rot), tc = pick(TARP);   // the trailer: a flat deck, a car under a tarp
           box(g, tx, ty + 0.35, tz, 4.0, 0.12, 1.9, rot, STEEL, STEEL, true); box(g, tx, ty, tz, 1.3, 0.36, 1.7, rot, POLE, null, true);
           box(g, tx, ty + 0.47, tz, 3.7, 0.55, 1.75, rot, tc, lite(tc, 1.08), true); box(g, tx - c * 0.2, ty + 1.02, tz - s * 0.2, 1.8, 0.4, 1.5, rot, tc, lite(tc, 1.12), true);

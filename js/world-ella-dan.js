@@ -94,7 +94,7 @@
       box(g, p.x, p.y - 0.02, p.z, 1.8, 0.74, 0.7, p.rot, [0.9, 0.9, 0.88], null, true);   // a table under it
       st.canopies++;
     };
-    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);   // white, a red band, a light bar
+    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);   // white, a red band, a light bar
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.85, 0.2, 0.15], true); box(g, p.x, y + 0.8, p.z, 4.5, 0.18, 1.93, rot, RED, null, true); st.vehicles++; };
     const vehicles = (sa, n, side, ex, kinds) => { let m = 0;   // in a row parallel to the road
       for (let s = sa, k = 0; k < n * 4 && m < n; k++, s += 6.2) { const p = pt(s, side, ex); if (!free(p, 2.4, 2.8, 0.9)) continue; claim(p, 2.4, true);

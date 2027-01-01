@@ -3,7 +3,7 @@
 // knock (Core.carCollide, not a wall), stops on its locked tyres, sleeps where it stopped and is hit there again; a drive that touches
 // none is bit for bit the drive without them; the ones no race car can reach never compute; a barrier holds the one inside it.
 //   node tests/parkirani.test.js
-// @run with ^js/trki/parkirani\.js$|^js/core\.js$|^index\.html$
+// @run with ^js/trki/parkirani\.js$|^index\.html$
 // @run 60 s
 'use strict';
 const { coreSource } = require('./lib/core.js');
@@ -27,7 +27,7 @@ const aim = (race, q, from, v) => { const P = race.player, h = Math.atan2(q.z - 
 
 // ---- the tracks and the models
 check('Pikes and Chapman have the race\'s cars beside the road', PA.velja('pikes') && PA.velja('chapman'));
-check('a frozen or unknown track keeps its simple ones', !PA.velja('giza') && !PA.velja(''));
+check('a frozen or unknown track keeps its simple ones', !PA.velja('giza') && !PA.velja('') && !PA.velja('jezero') && !PA.velja('suzuka') && !PA.velja('dades'));
 check('every model of every kind is one of the game\'s', PA.VRSTE.every(a => a.every(id => C.MODELS.some(m => m.id === id))), PA.VRSTE.map(a => a.length).join(','));
 check('ids clear of the race, the school and the traffic', PA.ID0 >= 1000);
 
