@@ -83,8 +83,9 @@
   // a palm's feathered frond from the crown (cx, cy, cz) out in the direction a: it leaves at the angle e0 above the level and bends over by bend on its way
   // (len the length along it, wd the half breadth of its leaflets). Above NIZKA in three lengths, its two rows of leaflets hanging a little from the midrib
   // and cut from close by (LM: its number above 100, k7P in materials); on NIZKA a plain kite
+  const lok = (e0, bend, len) => (t) => { let x = 0, y = 0; for (let q = 0; q < 6; q++) { const e = e0 - bend * Math.pow((q + 0.5) / 6 * t, 1.25); x += Math.cos(e) * len * t / 6; y += Math.sin(e) * len * t / 6; } return [x, y, e0 - bend * Math.pow(t, 1.25)]; };   // (the arc of a frond)
   function feather(b, LM, cx, cy, cz, a, e0, bend, len, wd, col, tip, id) {
-    const ux = Math.cos(a), uz = Math.sin(a), at = (t) => { let x = 0, y = 0; for (let q = 0; q < 6; q++) { const e = e0 - bend * Math.pow((q + 0.5) / 6 * t, 1.25); x += Math.cos(e) * len * t / 6; y += Math.sin(e) * len * t / 6; } return [x, y, e0 - bend * Math.pow(t, 1.25)]; };
+    const ux = Math.cos(a), uz = Math.sin(a), at = lok(e0, bend, len); (b.veje || (b.veje = [])).push([cx, cy, cz, ux, uz, at, wd]);
     const S = low() ? [[0, 0], [0.5, 1], [1, 0]] : [[0, 0.3], [0.24, 0.9], [0.62, 1], [1, 0]], rows = S.map(([t, w]) => {
       const [x, y, e] = at(t), c = [0, 1, 2].map(q => lerp(col[q], tip[q], t)), nx = -Math.sin(e) * 0.7 + 0.3, ny = Math.max(0.25, Math.cos(e)), X = cx + ux * x, Y = cy + y, Z = cz + uz * x, h = w * wd, dn = h * 0.42;
       const m = LM.m(b.v(X, Y, Z, ux * nx, ny, uz * nx, c), t, 0, id); if (!w) return [m];
@@ -100,7 +101,7 @@
     for (let k = 0; k < N; k++) { const g = (k + 0.5) / N, dry = k >= N - (low() ? 1 : 2), v = (1.08 - 0.34 * g) * (0.9 + 0.2 * R()), o = dry ? 0 : sstep(0.6, 0.88, g);   // (o: the oldest live fronds turn yellow and orange before they dry)
       feather(b, LM, lean, 0.915, 0, k * 2.39996 + (R() - 0.5) * 0.5, dry ? -0.75 - R() * 0.3 : 1.25 - 1.55 * g + (R() - 0.5) * 0.2, dry ? 0.7 : 1.1 + R() * 0.45, dry ? 0.28 : 0.36 + R() * 0.08, dry ? 0.026 : low() ? 0.05 : 0.042,
         dry ? [0.34, 0.26, 0.15] : [0.16 * v + 0.2 * o, 0.29 * v + 0.05 * o, 0.085 * v], dry ? [0.42, 0.33, 0.2] : [0.27 * v + 0.2 * o, 0.38 * v + 0.03 * o, 0.13 * v], 100 + k); }
-    const g = LM.geo(); g.userData.open = true; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
+    const g = LM.geo(); g.userData.open = true; g.userData.veje = b.veje; return g;   // (open: single fronds, their shadow without holes, js/render-senca.js)
   }
   /* ---- the scrub: the shared world's two low plants are the Alps' (dwarf pine, juniper: dark flat mats); here two shapes of the tropical shore instead ---- */
   // one unit tall, one unit wide: a low dark heart and leaves over it in rings that lean out, light at the tips. broad: a rounded shrub of broad
@@ -142,6 +143,7 @@
       const row = []; for (let q = 0; q < M; q++) { const a = a0 + (q + h * 0.5 + (R() - 0.5) * 0.35) / M * TAU, m = e * (0.86 + 0.28 * R()); row.push(put(Math.cos(a) * m, h + (R() - 0.5) * 0.18, Math.sin(a) * m, k * (0.9 + 0.2 * R()))); }
       for (let q = 0; q < M; q++) { const q1 = (q + 1) % M; if (!up) b.t(top, row[q], row[q1], inn); else { b.t(up[q], row[q], row[q1], inn); b.t(up[q], row[q1], up[q1], inn); } }
       up = row; }
+    return up;   // (its lowest ring)
   }
   function crownGeo(seed, open, lv = 0) {
     const b = new API.AB(), LM = leafMarks(b), bark = [0.36, 0.32, 0.26], fk = open ? 0.4 : 0.3, sy = open ? 0.56 : 0.78, [N, M, rings, S, EL] = low() ? LV0 : LV[lv];
@@ -152,15 +154,17 @@
     tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, lv > 1 ? 3 : 5, bark);
     K.forEach(([x, y, z, r], q) => { const R = rng(seed + 97 * q), v = (low() ? 1.04 : 0.8) + 0.36 * R(), w = R(), c = [0.152 * v * (0.84 + 0.34 * w), 0.27 * v, 0.098 * v * (1.12 - 0.26 * w)];   // (every clump of its own green)
       if (lv < 2 && (q & 1 || !low())) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
-      if (N < 2) gruca(b, LM, x, y, z, r, sy, c, M, rings, R);
+      if (N < 2) { const g = gruca(b, LM, x, y, z, r, sy, c, M, rings, R);
+        // (the shadow map draws the faces turned away from the sun: without a floor a clump cast only its far inner wall, a thin crescent, and the crown's shadow was a few curls)
+        if (lv === 4) { const f = b.v(x, y - r * sy * 0.46, z, 0, -1, 0, c), ov = [x, y + r, z]; for (let i = 0; i < M; i++) b.t(f, g[i], g[(i + 1) % M], ov); } }
       else for (let k = 0; k < N; k++) { const h = 1 - (k + 0.3) / N * 1.3, a = k * 2.39996 + q * 1.7 + R() * 0.6, s = Math.sqrt(1 - h * h) * r, e = (0.8 + 0.26 * R()) * (0.9 + 0.16 * h), g = N > 3 ? 1 : 1.18;   // (a golden spiral over the clump's upper side)
         gruca(b, LM, x + Math.cos(a) * s * 0.6, y + h * r * sy * 0.56, z + Math.sin(a) * s * 0.6, r * (0.46 + 0.2 * R()) * g, sy * (0.9 + 0.3 * R()), [c[0] * e * (0.88 + 0.24 * R()), c[1] * e, c[2] * e], M, rings, R); }
       for (let k = 0; k < S; k++) {   // the sprays: round the clump's upper side (a golden spiral), out along it and a little up, each a leaf of leaflets
         const h = 0.9 - (k + 0.5) / S * 0.95, a = k * 2.39996 + q + R() * 0.7, s = Math.sqrt(1 - h * h), t = a + (R() - 0.5) * 1.2, dx = Math.cos(a) * s, dz = Math.sin(a) * s, nx = Math.cos(t), nz = Math.sin(t), l = r * 0.36 * EL * (0.75 + R() * 0.5), w = l * (0.32 + R() * 0.1);
         const X = x + dx * r * 0.9, Y = y + h * r * sy * 0.94, Z = z + dz * r * 0.9, e = (1.05 + R() * 0.5) * (0.8 + 0.3 * h), up = 0.1 + 0.35 * h + R() * 0.2, c1 = c.map(u => u * e), c2 = [c1[0] * 1.24, c1[1] * 1.16, c1[2] * 1.1], id = k * 3 + q * 7;
-        const at = (f, o, u, col) => b.v(X + nx * l * f - nz * o, Y + l * u, Z + nz * l * f + nx * o, dx * 0.7, 0.5 + 0.5 * h, dz * 0.7, col), i0 = at(-0.1, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.45, w, up * 0.7, c1), i2 = at(0.45, -w, up * 0.7, c1), i3 = at(1, 0, up * 0.8, c2), un = [X, Y - 1, Z];
+        const at = (f, o, u, col) => b.v(X + nx * l * f - nz * o, Y + l * u, Z + nz * l * f + nx * o, dx * 0.7, 0.5 + 0.5 * h, dz * 0.7, col), i0 = at(-0.1, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.45, w, up * 0.7, c1), i2 = at(0.45, -w, up * 0.7, c1), i3 = at(1, 0, up * 0.8, c2), un = [X, Y + (lv === 4 ? 1 : -1), Z];
         LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); } });
-    return LM.geo(true);
+    const g = LM.geo(true); g.userData.kepe = K; return g;   // (kepe: senceLo)
   }
   // the wood's understorey (the eleventh round), one unit tall and wide: low domes of leaves down to the ground, fern fronds and broad leaves standing out of them; lv as the crown's levels (2: one dome alone), on NIZKA one plain dome
   function podrastGeo(seed, lv = 0) {
@@ -187,7 +191,7 @@
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed);
     tube(b, [0, -0.02, 0], [0.01, 0.76, 0], 0.011, 0.009, 4, [0.58, 0.57, 0.5]); tube(b, [0.01, 0.76, 0], [0.01, 0.86, 0], 0.014, 0.009, 4, [0.3, 0.45, 0.17]);
     for (let k = 0; k < 8; k++) feather(b, LM, 0.01, 0.86, 0, k * 2.39996 + R() * 0.4, 1.3 - 0.13 * k, 0.9 + R() * 0.3, 0.2 + R() * 0.03, 0.044, k % 2 ? [0.13, 0.28, 0.08] : [0.17, 0.33, 0.1], [0.26, 0.4, 0.14], 100 + k);
-    const g = LM.geo(); g.userData.open = true; return g;
+    const g = LM.geo(); g.userData.open = true; g.userData.veje = b.veje; return g;
   }
   const crown = (k) => { const g = crownGeo(7361 + k, k === 1); g.userData.k9 = k; return g; };
   const geo0 = L.treeGeo, tree0 = L.tree; let first = 0;
@@ -337,14 +341,14 @@
   function palms(k) {   // groups of coconut palms on low open ground, 7-45 m beyond the road's edge: the trees' own places miss the shore, the lawns and the islet
     const T = API.T, R = rng(7349), Y = k.out.sea, put = []; let n = 0, mat = null;
     if (!low()) k.root.traverse(o => { if (!mat && o.isInstancedMesh && o.userData.tb) mat = o.material; });   // (the trees' own material: with the ground's the fronds carried the grass's patches)
-    const IC = new API.IChunks(palmGeo(7343, 0.2), mat || k.tMat, 700);
+    const pg = palmGeo(7343, 0.2), IC = new API.IChunks(pg, mat || k.tMat, 700), n0 = k.root.children.length;
     for (let s = 20; s < T.len - 20; s += 9) for (const side of [-1, 1]) {
       const i = T.idx(s), a = R(), b = R(), c = R(), d = R(), e = R(), o = side * (T.w + 7 + 36 * a * a), x = T.px[i] + T.nx[i] * o + (b - 0.5) * 8, z = T.pz[i] + T.nz[i] * o + (c - 0.5) * 8, gy = caGround(x, z), y = L.laidGround ? L.laidGround(x, z) : gy, laid = y > gy + 0.05, up = y - Y;
       if (up < 0.7 || up > 9 || vrDist(x, z) < 6 || (laid ? L.laidWay(x, z) < 4 || L.laidTaken(x, z) || Math.hypot(x + 585.2, z - 222.6) < 19 : k.excluded && k.excluded(x, z)) || (!laid && k.inLake && k.inLake(x, z)) || blds.some(q => Math.hypot(x - q.x, z - q.z) < Math.max(q.L, q.W) * 0.6 + 2)) continue;
       if (d > (laid ? 0.4 : up < 3.5 ? 0.75 : nearHouse(x, z) ? 0.6 : 0.16) || put.some(q => Math.hypot(q[0] - x, q[1] - z) < 5)) continue;
       put.push([x, z]); const h = 7 + 7 * e; IC.add(x, y - 0.1, z, b * TAU, h, h, [0.92 + c * 0.16, 0.94 + d * 0.12, 0.9 + a * 0.12]); n++;
     }
-    if (n) IC.addTo(k.root, true);
+    if (n) IC.addTo(k.root, true); for (let i = n0; i < k.root.children.length; i++) k.root.children[i].userData.pal = pg;   // (pal: senceLo)
   }
 
   /* ---- the houses by the road ---- */
@@ -761,6 +765,37 @@
     wrap(k.matV, 'v', '', '\nif ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );',
       'if ( dot( normal, normal ) > 8100.0 ) { vec3 n = normalize( vec3( normal.x, abs( normal.y ), normal.z ) ); k5V = vec4( n, 2.0 + dot( n, normalize( cameraPosition - ( modelMatrix * vec4( position, 1.0 ) ).xyz ) ) ); }');
   }
+  /* ---- the trees' shadows (the eleventh round) ---- */
+  // above NIZKA: a palm's frond is a whole kite, cut into leaflets by the material (k7P); its shadow was not, and each palm lay on the road as a star of thick spikes. Here the
+  // shadow map cuts it as well, into fewer and wider leaflets than the picture (a texel there is 8 to 16 cm)
+  let perjeM = null;
+  function sencePalm(root) {
+    if (!perjeM) { perjeM = API.ownRnd(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })); perjeM.customProgramCacheKey = () => 'k5-perje';
+      perjeM.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 k7L;\nvarying vec3 k5L;').replace('#include <project_vertex>', 'k5L = k7L;\n#include <project_vertex>');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 k5L;').replace('#include <logdepthbuf_fragment>', '#include <logdepthbuf_fragment>\n' +
+          'if ( k5L.z > 100.5 ) { float e = abs( k5L.y ), q = k5L.x * 13.0 - e * 1.6 + ( k5L.y > 0.0 ? 0.5 : 0.0 ) + floor( k5L.z + 0.5 ) * 0.37; if ( e > 0.12 && abs( fract( q ) - 0.5 ) * 2.0 > 1.02 - 0.5 * e ) discard; }'); }; }
+    root.traverse((o) => { if (o.isInstancedMesh && o.castShadow && !o.customDepthMaterial && o.geometry.attributes.k7L && o.userData.tb && o.userData.tb.userData.open) o.customDepthMaterial = perjeM; });
+  }
+  // on NIZKA: the shared world's stand-in for a tree's shadow is one eight-sided lump (js/world.js treeShadow), a hard angular patch on the ground. Here the crown's own clumps, each
+  // a flat uneven patch with light between them, and a palm's fronds with their leaflets: the same matrices, not one draw call more
+  function senceLo(root) {
+    const by = new Map(), made = new Map(), TR = [[0, 0.5], [0.14, 0.9], [0.28, 1], [0.42, 1], [0.56, 0.94], [0.7, 0.8], [0.84, 0.56]];
+    root.traverse((m) => { if (m.isInstancedMesh && m.visible && (m.userData.tb || m.userData.pal)) by.set(m.instanceMatrix, m); });   // (the stand-ins are hidden but for the shadow map)
+    const shape = (u) => { const A = [], I = [], R = rng(4421), v = (x, y, z) => A.push(x, y, z) / 3 - 1;
+      const stem = (x, y, z, w) => { for (const [p, q] of [[w, 0], [0, w]]) { const a = v(-p, 0, -q), b = v(p, 0, q), c = v(x - p * 0.7, y, z - q * 0.7), d = v(x + p * 0.7, y, z + q * 0.7); I.push(a, b, d, a, d, c); } };
+      if (u.kepe) { stem(0.01, 0.6, 0, 0.026);
+        for (const [x, y, z, r] of u.kepe) { const a0 = R() * TAU, n = A.length / 3; for (let q = 0; q < 8; q++) { const a = a0 + (q + (R() - 0.5) * 0.5) / 8 * TAU, e = r * ((q & 1 ? 1 : 0.76) + 0.14 * R()); v(x + Math.cos(a) * e, y + r * (q & 2 ? 0.2 : -0.2), z + Math.sin(a) * e); } for (let q = 1; q < 7; q++) I.push(n, n + q, n + q + 1); } }
+      else { const [x0, y0, z0] = u.veje[0]; stem(x0, y0, z0, 0.015);
+        for (const [cx, cy, cz, ux, uz, at, wd] of u.veje) { const p = (t, o, dn) => { const [x, y] = at(t); return v(cx + ux * x - uz * o, cy + y - dn, cz + uz * x + ux * o); };
+          const a = p(0, 0.007, 0), b = p(0, -0.007, 0), c = p(0.5, 0.006, 0), d = p(0.5, -0.006, 0), e = p(1, 0, 0); I.push(a, b, c, b, d, c, c, d, e);
+          for (const [t, w] of TR) for (const s of [1, -1]) I.push(p(t, 0, 0), p(t + 0.085, 0, 0), p(t + 0.15, s * w * wd * 1.1, wd * 0.4)); } }
+      return [new THREE.Float32BufferAttribute(A, 3), new THREE.Uint16BufferAttribute(I, 1)]; };
+    root.traverse((m) => { const g = m.isInstancedMesh && m.geometry, t = g && by.get(m.instanceMatrix); if (!t || t === m || m.visible) return;
+      const tb = t.userData.tb || t.userData.pal; if (!tb.userData.kepe && !tb.userData.veje) return; if (!made.has(tb)) made.set(tb, shape(tb.userData));
+      const [P, I] = made.get(tb); g.setAttribute('position', P); g.setIndex(I); });
+    return made.size;
+  }
   function gozd(root, out) {
     const own = API.ownRnd, kinds = new Map(), Q = [];
     root.traverse((o) => { const k = o.isInstancedMesh ? o.userData.k9 || (o.userData.tb && o.userData.tb.userData.k9) : null; if (k != null) { if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(o); } });   // (0, 1: the crowns; 2: the understorey, grmovje)
@@ -901,7 +936,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); }   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); sencePalm(root); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); senceLo(root); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };
