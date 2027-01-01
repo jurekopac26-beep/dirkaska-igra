@@ -819,7 +819,7 @@
     const excluded = (x, z) => { const Lc = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!Lc) return false; for (let k = 0; k < Lc.length; k++) { const e = Lc[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
 
     /* ---- terrain tiles: which ones (they are built at the end, when the trees have darkened the ground under them) ---- */
-    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(spaGrassTex(tex.grass.anisotropy, opts && opts.tier === 0 ? 256 : 512)), vertexColors: true }), tiles = []; spaTrava(gMat, def.grassNat || 0);
+    const gMat = new THREE.MeshLambertMaterial({ map: ownTex(spaGrassTex(tex.grass.anisotropy, opts && opts.tier === 0 ? 256 : 512)), vertexColors: true }), tiles = []; spaTrava(gMat, def.grassNat || 0); gMat.userData.vzm = true;   // (vzm: js/vzmetenje.js draws no relief on a circuit's rolled grass, but it took the grass between a gravel trap and the barrier for the raked gravel and laid its ridges over it)
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
     /* ---- road: asphalt (resurfaced in 2022: even, the rubbered line darker, more so in the braking zones), white edge lines, red and white
