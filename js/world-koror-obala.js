@@ -124,12 +124,12 @@
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.228, 0.322, 0.144] : [0.238, 0.334, 0.146], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
-    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R())), 7, true); return LM.geo(true); }
-    for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())));
+    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R()))); return LM.geo(true); }
+    K.forEach(([x, z, r, h], i) => kupola(b, LM, R, x, z, r * 1.07, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())), i ? 6 : 7));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
       const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.92 + 0.18 * R()) * (0.9 + 0.2 * u), D = [dx * 0.9, 0.2 + 0.8 * u, dz * 0.9], dl = Math.hypot(...D), O = [dx, 0.1 + 0.9 * u, dz], ol = Math.hypot(...O);
-      mladika(b, LM, [x + dx * r * 0.98, h * (0.34 + 0.52 * u), z + dz * r * 0.98], D.map(e => e / dl), r * (0.54 + 0.18 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 7, R, false, true); }
-    for (let k = 0, m = broad ? 3 : 4; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
+      mladika(b, LM, [x + dx * r * 0.98, h * (0.34 + 0.52 * u), z + dz * r * 0.98], D.map(e => e / dl), r * (0.56 + 0.18 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 6, R, false, true); }
+    for (let k = 0, m = broad ? 2 : 3; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
     return grm(LM.geo(true));
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
@@ -167,10 +167,9 @@
     for (let q = 0; q < 5; q++) { const w = (q + 1) % 5; b.t(t, i1[q], i1[w], inn); b.t(i1[q], i2[q], i1[w], inn); b.t(i2[q], i2[w], i1[w], inn); }
   }
   // a shrub's head: one round dome of leaves, widest in its middle and closed down into the ground, its sprays (mladika) standing out of it as soft lumps; its marks are a spray's, unrolled round its top.
-  // S sides in even rings, its plan only gently uneven (the thirteenth round's had five long and short points a ring, each of its own shade: a dark angular stone on the lawn);
-  // lo: two rings instead of three (further off, and on NIZKA)
-  function kupola(b, LM, R, x, z, r, h, c, S = 8, lo) {
-    const a0 = R() * TAU, u0 = R() * 2, v0 = 0.3 + R() * 1.7, p2 = R() * TAU, p3 = R() * TAU, inn = [x, h * 0.2, z], V = lo ? [[0.78, 0.66, 1.5, 1.02], [0.94, -0.06, 1.1, 0.84]] : [[0.62, 0.84, 1.66, 1.06], [1, 0.42, 1.34, 0.97], [0.86, -0.14, 1.08, 0.84]];
+  // S sides in two even rings, its plan only gently uneven (the thirteenth round's had five long and short points a ring, each of its own shade: a dark angular stone on the lawn)
+  function kupola(b, LM, R, x, z, r, h, c, S = 7) {
+    const a0 = R() * TAU, u0 = R() * 2, v0 = 0.3 + R() * 1.7, p2 = R() * TAU, p3 = R() * TAU, inn = [x, h * 0.2, z], V = [[0.78, 0.66, 1.5, 1.02], [0.94, -0.06, 1.1, 0.84]];
     const put = (a, e, y, s, t, k) => { const ca = Math.cos(a), sa = Math.sin(a), n = [ca * e / r, y / h * 0.9 + 0.06, sa * e / r], m = Math.hypot(...n);
       return LM.m(b.v(x + ca * e, y, z + sa * e, n[0] / m, n[1] / m, n[2] / m, c.map(w => w * k)), t, (ca * s + u0) * 10, -21 - (sa * s + v0) * 10); };
     let s = 0, e0 = 0, y0 = 1, up = null; const top = put(R() * TAU, r * 0.1 * R(), h, 0, 2, 1.1);
@@ -210,12 +209,12 @@
   // the wood's understorey (the eleventh round), one unit tall and wide: a dome of leaves down into the ground (kupola), sprays and fern fronds standing out of it;
   // lv as the crown's levels (2: the dome alone), on NIZKA one shell (krpa). Its marks as a crown's, so the crowns' material draws it
   function podrastGeo(seed, lv = 0) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 4], [4, 0.29, 3], [0, 0, 0]][lv];
-    if (low()) { kupola(b, LM, R, 0, 0, 0.5, 0.86, [0.214, 0.29, 0.138], 7, true); return LM.geo(true); }
-    kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.206, 0.282, 0.134], lv === 2 ? 6 : 8, lv === 2);
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 3], [4, 0.29, 2], [0, 0, 0]][lv];
+    if (low()) { kupola(b, LM, R, 0, 0, 0.5, 0.86, [0.214, 0.29, 0.138]); return LM.geo(true); }
+    kupola(b, LM, R, 0, 0, 0.44, 0.8, [0.206, 0.282, 0.134], lv ? 6 : 7);
     for (let k = 0; k < N; k++) {
       const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.88 + 0.22 * R()) * (0.82 + 0.28 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
-      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.214 * v, 0.29 * v, 0.138 * v], 7, R, false, true); }
+      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.214 * v, 0.29 * v, 0.138 * v], 6, R, false, true); }
     for (let k = 0; k < m; k++) { const v = 0.85 + R() * 0.45; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.14 + R() * 0.2, 0.42 + R() * 0.25, 0.36 + R() * 0.2, 0.034 + R() * 0.016, 0.18 + R() * 0.12, [0.17 * v, 0.236 * v, 0.088 * v], k); }
     return grm(LM.geo(true));
   }
