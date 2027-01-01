@@ -631,7 +631,7 @@
         'if ( vKrE.y < 50.0 ) { float krA = texture2D( krDt, vKrE.zw * 0.07 ).b, krB = texture2D( krDt, vKrE.zw * 0.31 + 0.3 ).r, krO = vKrE.y - abs( vKrE.x ) - ' + (trak ? '0.75 * krA - 0.3 * ( krB - 0.5 )' : '0.9 * krA - 0.45 * ( krB - 0.5 )') + ';\n' +
         (trak ? 'float krT = max( smoothstep( 0.1, -0.06, krO ), 0.8 * smoothstep( 0.6, 0.0, krO ) * smoothstep( 0.38, 0.62, krB ) );\n' :
         'if ( krO < 0.0 ) discard;\nfloat krT = smoothstep( 0.75, 0.0, krO ) * smoothstep( 0.38, 0.62, krB );\n') +
-        'diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.8 + 0.3 * krA ), mix( vec3( 0.3, 0.33, 0.17 ), vec3( 0.36, 0.32, 0.21 ), max( krLc.x, 0.5 * krLc.y ) ) * ( 0.6 + 0.8 * krB ), krT ); }'); };
+        'diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.8 + 0.3 * krA ), mix( vec3( 0.245, 0.275, 0.155 ), vec3( 0.33, 0.295, 0.2 ), max( krLc.x, 0.5 * krLc.y ) ) * ( 0.6 + 0.8 * krB ), krT ); }'); };
     m.customProgramCacheKey = () => 'krPot' + (trak ? 1 : 0);
   }
   function krPlosTex() {   // the paved area round the memorial (def.plazas): cast concrete in bays of 4 m, each of a slightly different grey, the faint joints between them (strong ones drew the ground's folds) with
