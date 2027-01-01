@@ -3035,8 +3035,9 @@ const Render = (function () {
   // behind the cabin: the R7's black louvres, the LM's bodywork): group 1 of theirs is empty, their panes W, L, D (Core, model.panes)
   const GLASS_BLUE = { rally: 1, lm: 1 };
   function findGlass(v) {
-    const geo = v.body.geometry, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, groups = [[], [], [], []];
+    const geo = v.body.geometry, p = geo.attributes.position.array, W = geo.userData && geo.userData.__win; let c = geo.attributes.color && geo.attributes.color.array; const groups = [[], [], [], []];
     if (!c || (v.fp && !v.fp.lm)) return groups;   // (the ORKAN: its body has no glass, only bare carbon near the glass's colour; its panes are the two mirrors', fMirStep)
+    if (W && W.c0) { c = c.slice(); W.gl.forEach((i, j) => c.set(W.c0.subarray(j * 3, j * 3 + 3), i * 3)); }   // (the garage's: its film has darkened the panes (Garage3D's winTint): by their colour as built, else a broken pane behind a film showed no cracks)
     const blue = v.car && v.car.m && GLASS_BLUE[v.car.m.body] ? 0.025 : -1;
     const isGlass = (i) => c[i + 2] - c[i] > blue && ((Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02));
     // a door's glass is side glass of its side whichever way a triangle of it faces: the wedge of a door window's warped front quad faces up or

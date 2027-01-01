@@ -7645,7 +7645,7 @@ const Garage3D = (function () {
             a[i] = o[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = o[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = o[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; }, O = [0, 0, 0];
           for (const [a, e] of C.rs) for (let i = a; i < e; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); }
           mv = (a, i, n) => turn(a, i, n ? O : A); if (R.cut) R.cut.mov[name] = mv; }   // (R.slide, a sliding door: out 11 cm, then back along the car)
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv); hrbtSet(cv, name, th > 0 ? C.rs : null);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
     return st ? stareLid(cv, L, st, name) : L;
@@ -8083,6 +8083,48 @@ const Garage3D = (function () {
     for (let i = 0; i < D.n; i++) { const f = D.own[i] && S.mov[D.own[i]]; if (f) { f(P.array, i * 3, 0); f(N.array, i * 3, 1); } }
     P.needsUpdate = true; N.needsUpdate = true; shadowDirty = 2;
   }
+  /* (P2o: the glass of an open door, hatch or lid from behind. The body draws its outer faces only, so an open door's pane was gone when looked
+     at from the cabin's side. While a lid is open its glass is drawn once more turned over, 3 mm in, by one mesh, the body's child and material
+     (so the film, the tint, the sheen are the pane's own); the two faces are never both towards the eye: nothing drawn twice, no flicker. A
+     cracked pane's cracks (v.crack: laid on the shut car) go with the door too, on both faces. All shut: both gone, no draw call more) */
+  function hrbtSet(cv, name, rs) {
+    const b = cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; const S = U.__hrbt || (U.__hrbt = { on: {}, mesh: null, ck: null, hid: [] });
+    if (S.b !== b) { S.b = b; S.on = {}; }   // (a second view of the same car, a picture of it, shares the geometry: only the one whose lids turn has this mesh)
+    if (rs) S.on[name] = rs; else delete S.on[name]; hrbtMesh(cv);
+  }
+  function hrbtMesh(cv) {
+    const b = cv.v.body, G = b && b.geometry, U = G && G.userData, S = U && U.__hrbt; if (!S || S.b !== b) return; const W = Object.keys(S.on).length ? winOf(cv) : null, A = G.attributes;
+    for (const q of S.hid) q.visible = true; S.hid = [];
+    const off = (k) => { const m = S[k]; if (m) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); S[k] = null; } }; if (S.mesh && S.mesh.parent !== b) { off('mesh'); off('ck'); }
+    if (!W || !W.gl.length) { off('mesh'); off('ck'); return; }
+    if (!W.gt) { W.gt = new Uint8Array(A.position.count / 3 | 0); for (const i of W.gl) W.gt[i / 3 | 0] = 1; }
+    const X = U.__cut && U.__cut.on ? U.__cut : null, T = [], C = [], seen = new Set(), lim = G.drawRange.count;   // (T: the lids' whole triangles, C: their cut pieces)
+    for (const n in S.on) for (const [a, e] of S.on[n]) for (let t = Math.ceil(a / 3); t * 3 + 2 < e; t++) if (W.gt[t] && !seen.has(t) && t * 3 < lim && !(X && X.ix.has(t))) { seen.add(t); T.push(t); }
+    if (X) for (let i = 0; i < X.T.length; i++) if (X.own[i] && S.on[X.own[i]] && W.gt[X.src[X.T[i]]]) { C.push(i); seen.add(X.src[X.T[i]]); }
+    const n = (T.length + C.length) * 3; if (!n) { off('mesh'); off('ck'); return; }
+    S.src = T.concat(C.map(i => -1 - i)); let m = S.mesh;
+    if (m && m.geometry.attributes.position.count !== n) { off('mesh'); m = null; }
+    if (!m) { const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, new THREE.BufferAttribute(new A[k].array.constructor(n * A[k].itemSize), A[k].itemSize, A[k].normalized)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
+      m = S.mesh = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = b.receiveShadow; m.renderOrder = b.renderOrder; m.layers.mask = b.layers.mask; m.userData.hrbet = true;
+      m.raycast = (rc, out) => { const o = []; THREE.Mesh.prototype.raycast.call(m, rc, o); for (const h of o) { const q = S.src[h.faceIndex], x = U.__cut && U.__cut.mesh; h.object = q >= 0 || !x ? b : x; h.faceIndex = q >= 0 ? q : x ? -1 - q : U.__cut.src[U.__cut.T[-1 - q]]; out.push(h); } };   // (a tap on it: the pane's own triangle)
+      m.onBeforeRender = () => { if (m.material !== b.material) m.material = b.material; if (S.cv !== A.color.version) hrbtMesh(cv); }; b.add(m); }
+    if (m.material !== b.material) m.material = b.material; S.cv = A.color.version; const B = m.geometry.attributes, P = B.position.array, N = B.normal.array;
+    for (let j = 0; j < S.src.length; j++) { const t = S.src[j]; for (let q = 0; q < 3; q++) { const w = j * 3 + 2 - q;   // (the corners the other way round: its back is its front)
+      for (const k in A) { const z = A[k].itemSize, from = t >= 0 ? A[k].array : k === 'position' ? X.pos : k === 'normal' ? X.nor : k === 'color' ? X.col : k === 'aIn' ? X.ain : null, o = ((t >= 0 ? t : -1 - t) * 3 + q) * z; if (from) for (let d = 0; d < z; d++) B[k].array[w * z + d] = from[o + d]; }
+      const l = Math.hypot(N[w * 3], N[w * 3 + 1], N[w * 3 + 2]) || 1; for (let d = 0; d < 3; d++) { const v = -N[w * 3 + d]; N[w * 3 + d] = v; P[w * 3 + d] += v / l * 0.003; } } }
+    for (const k in B) B[k].needsUpdate = true;
+    // (the cracks of the panes that turn: drawn here on both faces, the decal laid on the shut car hidden meanwhile)
+    const cr = cv.v.crack || [], KP = [], KU = [], KM = []; let x = null;
+    for (let k = 0; k < cr.length; k++) { const q = cr[k], L = q && q.visible && cv.v.glassTris && cv.v.glassTris[k], uv = L && q.geometry.attributes.uv; if (!uv || uv.count !== L.length * 3 || !L.some(t => seen.has(t))) continue;
+      x = x || q; KM.push([KP.length / 3, q.material]); q.visible = false; S.hid.push(q);
+      L.forEach((t, j) => { const put = (p, o, u) => { const e = [0, 1, 2].map(d => p[o + 3 + d] - p[o + d]), f = [0, 1, 2].map(d => p[o + 6 + d] - p[o + d]), c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(c[0], c[1], c[2]); if (!(l > 1e-9)) return;
+          for (const g of [0.014, -0.014]) for (let i = 0; i < 3; i++) { for (let d = 0; d < 3; d++) KP.push(p[o + i * 3 + d] + c[d] / l * g); KU.push(u[i * 2], u[i * 2 + 1]); } };
+        const u = uv.array.subarray(j * 6, j * 6 + 6), y = X && X.ix.get(t); if (y == null) return put(A.position.array, t * 9, u);
+        for (const i of X.by[y]) put(X.pos, i * 9, [0, 1, 2].flatMap(c => [0, 1].map(d => X.W[i * 9 + c * 3] * u[d] + X.W[i * 9 + c * 3 + 1] * u[2 + d] + X.W[i * 9 + c * 3 + 2] * u[4 + d]))); }); }
+    off('ck'); if (!KP.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(KP, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(KU, 2));
+    KM.forEach((m, i) => g.addGroup(m[0], (KM[i + 1] ? KM[i + 1][0] : KP.length / 3) - m[0], i));
+    const c = S.ck = new THREE.Mesh(g, KM.map(m => m[1])); c.frustumCulled = false; c.raycast = () => {}; c.renderOrder = x.renderOrder; c.layers.mask = x.layers.mask; x.parent.add(c);
+  }
   // (a tap on a cut triangle, whole in the body or its piece in that mesh: its pane, its door, or the triangle it was cut from (['src', t]))
   function odpHit(cv, hit) {
     if (typeof GarOdp === 'undefined' || hit.faceIndex == null) return null; winOf(cv); const b = cv.v.body, X = b && b.geometry && b.geometry.userData.__cut; if (!X) return null;
@@ -8095,7 +8137,7 @@ const Garage3D = (function () {
     const W = winOf(cv); if (!W || !W.gl.length) return; const n = cv.spec && cv.spec.deli && cv.spec.deli.zatemnitev;
     const f = n && typeof DELI !== 'undefined' && DELI.effect ? DELI.effect('zatemnitev', n) : null, k = 1 - 0.8 * Math.min(1, Math.max(0, (f && f.tint) || 0));
     const c = cv.v.body.geometry.attributes.color; for (let j = 0; j < W.gl.length; j++) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
-    c.needsUpdate = true; cv.winTint = +(1 - k).toFixed(3);
+    c.needsUpdate = true; cv.winTint = +(1 - k).toFixed(3); hrbtMesh(cv);
   }
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)
   function winTap(sd) {
