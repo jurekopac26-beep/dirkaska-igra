@@ -163,13 +163,14 @@
       '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), ' + (steep ? 'steep > 2.5 ? 1.0 : steep > 1.5 ? 0.0 : ' : '') + 'smoothstep( 0.07, 0.12, ( color.r - color.g ) / max( color.r, 0.02 ) ) * smoothstep( ' + gr.toFixed(1) + ', ' + (gr + 10).toFixed(1) + ', w.y ) );',   // (the skin says itself which rock it is, 2 granite and 3 sandstone: granite too has rusty faces. Elsewhere the red in the colour, and only above the height gr: granite with some of the slope's yellow soil in its colour had the sandstone's thin pale layers, a row of planks along the foot of every granite wall)
       '  vK3t = vec4( mix( color, vec3( 0.25, 0.25, 0.14 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), d ); }'].join('\n')); };
   const K3_COMMON = [
-    'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0, k3V = 1.0; vec2 k3Ua, k3Ub, k3Ug, k3R0, k3R1, k3B0, k3B1;',
+    'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0, k3V = 1.0, k3Sd = 0.0; vec2 k3Ua, k3Ub, k3Ug, k3R0, k3R1, k3B0, k3B1;',
     // where the pictures are read (q metres on the ground, p metres on the rock): called before any condition, for every pixel. A coordinate made inside one has no
     // value in the pixels beside it that skip the condition, so the picture's level there was anybody's guess: a stray light or dark dot, another one every frame
     'void k3SoilAt( vec2 q ) { k3Ua = q / 12.0; k3Ub = vec2( - q.y, q.x ) / 31.0 + 0.37; k3Ug = q / 6.0; }',
     'void k3RockAt( vec2 p ) { k3R1 = p / 16.0; k3R0 = p / 14.0; k3B1 = vec2( p.x + p.y * 0.2, p.y ) / 83.0 + 0.23; k3B0 = vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31; }',
     // the ground: c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants
     'vec3 k3Soil( float c, float d, vec3 bare, vec3 plant ) {',
+    '  c *= mix( 0.3 + 1.95 * texture2D( k3Fy, k3Ua * 0.13 + 0.61 ).a, 1.0, smoothstep( 0.45, 0.9, c ) );',   // (where the ground is half bare the plants stand in groups, with open sand between: single ones all over it, one as far from the next as the other, were spots)
     '  float fr = smoothstep( 26.0, 100.0, d ), k3Fa = 0.1 + 0.2 * fr + 0.7 * smoothstep( 180.0, 700.0, d ), k3Nr = 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ), t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / k3Fa + 0.5, 0.0, 1.0 ); k3Al = a.a;',
@@ -201,8 +202,9 @@
   // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 2 granite, 3 sandstone, uv = metres of rock / 10)
   const K3_GROUND = [
     'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.x < -0.01 ? vK3a.y * 2.3 : vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = clamp( vK3a.x, 0.0, 1.0 ); vec3 k3C;',
-    'k3SoilAt( vK3n.y < ( vK3a.x < -0.01 ? 0.72 : 0.62 ) ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
-    'if ( vK3a.x > 1.5 ) k3C = vColor * k3Rock( vK3a.w, true );',
+    'k3Sd = vK3a.x > 1.5 || vK3n.y < ( vK3a.x < -0.01 ? 0.72 : 0.62 ) ? 1.0 : 0.0; k3SoilAt( k3Sd > 0.5 && vK3a.x < 1.5 ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
+    'if ( vK3a.x > 1.5 ) { k3C = vColor * k3Rock( vK3a.w, true );',
+    '  if ( vK3a.x < 1.98 ) { float t = clamp( ( vK3a.x - 1.6 ) * 2.5, 0.0, 1.0 ), rk = k3Al; vec3 so = k3Soil( 0.72, k3D, vec3( 0.36, 0.3, 0.2 ), vec3( 0.25, 0.25, 0.14 ) * ( 0.84 + 0.32 * vK3n.w ) ); k3St = smoothstep( 0.42, 0.6, t + ( rk - k3Al ) * 3.2 * t * ( 1.0 - t ) ); k3C = mix( so, k3C, k3St ); } }',   // (steep 1.6 .. 2: the border of the skin, where it goes into the ground: overgrown from there, with a ragged edge)
     'else { vec3 so = vec3( 0.0 ), ro = so; float af = 0.5;',   // (one face, one projection: two blended draw a lattice; along +x or +z the painted sun falls from the side the real one does)
     '  if ( k3St < 0.97 ) { so = k3Soil( vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
     '  if ( k3St > 0.03 ) { ro = mix( mix( vec3( 0.4, 0.383, 0.352 ), vec3( 0.34, 0.25, 0.19 ), vK3a.w ), vColor, smoothstep( 0.55, 0.95, k3St ) ) * k3Rock( vK3a.w, false ); af = ( k3Al - af ) * 0.45; k3V = smoothstep( 60.0, 200.0, k3D ); k3St = smoothstep( 0.5 - 0.2 * k3V, 0.68 + 0.14 * k3V, k3St + af ); }',   // (where the rock ends and the ground begins: a ragged edge, not a long blend of the two; and there the rock has its own colour, not half the dark bush's: the corners' colour is a mixture)

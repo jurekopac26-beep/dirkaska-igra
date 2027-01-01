@@ -162,7 +162,7 @@
     const V = [['attribute float steep;', 'attribute float steep; varying float vChG; varying vec3 vChD;'],
       ['d *= 1.0 + 1.2 * g;', '{ float f = abs( dot( transformedNormal, mvPosition.xyz ) ) / d; vec3 e = mvPosition.xyz * mat3( viewMatrix ); vChD = vec3( e.x, - e.z, f ); vChG = ( 1.0 - smoothstep( 0.2, 0.7, f ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); } d *= 1.0 + 1.2 * g;']];
     const F = [['uniform float k3Wet;', 'varying float vChG; varying vec3 vChD; uniform float k3Wet;'],
-      ['vec3 k3Soil( float c, float d,', ['vec4 chLong( vec2 q ) { vec2 e = normalize( vChD.xy ), s = e * e, u = s.x > s.y ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 ), v = vec2( 0.7071, e.x * e.y > 0.0 ? 0.7071 : -0.7071 );',
+      ['vec3 k3Soil( float c, float d,', ['vec4 chLong( vec2 q ) { vec2 e = k3Sd > 0.5 ? vec2( 1.0, 0.0 ) : normalize( vChD.xy ), s = e * e, u = s.x > s.y ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 ), v = vec2( 0.7071, e.x * e.y > 0.0 ? 0.7071 : -0.7071 );',
         '  float w = abs( s.x - s.y ); w = smoothstep( 0.3, 0.7, w / ( w + 2.0 * abs( e.x * e.y ) ) );',
         '  return mix( texture2D( k3Fy, ( q - v * dot( q, v ) * 0.714 ) / 17.0 + 0.37 ), texture2D( k3Fy, ( q - u * dot( q, u ) * 0.714 ) / 17.0 ), w ); }', 'vec3 k3Soil( float c, float d,'].join('\n')],
       ['k3Nr = 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ),', 'k3Ex = vChG * ( 1.0 - smoothstep( 0.05, 0.16, vChD.z ) ), k3Nr = ( 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ) ) * ( 1.0 - ' + ex + ' ),'],
@@ -1160,7 +1160,7 @@
       const quad = (M, P4, n4, col, m4, uv4, st) => {
         const [a, b, , d] = P4, e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], n0 = n4[0], v0 = M.p.length / 3;
         const k = (e[1] * f[2] - e[2] * f[1]) * n0[0] + (e[2] * f[0] - e[0] * f[2]) * n0[1] + (e[0] * f[1] - e[1] * f[0]) * n0[2];
-        for (let q = 0; q < 4; q++) { const nn = n4[q], l = Math.hypot(nn[0], nn[1], nn[2]) || 1; M.p.push(P4[q][0], P4[q][1], P4[q][2]); M.n.push(nn[0] / l, nn[1] / l, nn[2] / l); { const cl = col[0].length ? col[q] : col; M.c.push(cl[0] * m4[q], cl[1] * m4[q], cl[2] * m4[q]); } M.t.push(uv4[q][0] / 10, uv4[q][1] / 10); M.s.push(st); }
+        for (let q = 0; q < 4; q++) { const nn = n4[q], l = Math.hypot(nn[0], nn[1], nn[2]) || 1; M.p.push(P4[q][0], P4[q][1], P4[q][2]); M.n.push(nn[0] / l, nn[1] / l, nn[2] / l); { const cl = col[0].length ? col[q] : col; M.c.push(cl[0] * m4[q], cl[1] * m4[q], cl[2] * m4[q]); } M.t.push(uv4[q][0] / 10, uv4[q][1] / 10); M.s.push(st.length ? st[q] : st); }
         if (k > 0) M.i.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); else M.i.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); };
       for (let si = 0; si < 2; si++) {
         const sd = si ? 1 : -1, B = si ? T.br : T.bl, L = SK.C[si]; let u = 0;
@@ -1231,7 +1231,7 @@
           for (let k = 0; k < n - 1; k++) { const ca = L[k], cb = L[k + 1]; if (!wall(k) || !ca.g || !cb.g) continue; const M = chunk(ca, si);
             for (let j = Math.min(ca.j0, cb.j0); j < Math.max(ca.j1, cb.j1); j++) { const A = gp(k, j), B = gp(k + 1, j), C = gp(k + 1, j + 1), D = gp(k, j + 1); if (Math.max(A.T, B.T, C.T, D.T) < 0 || (C.y - B.y < 0.02 && D.y - A.y < 0.02)) continue;
               const E = [A, B, C, D], X = [B.p[0] - D.p[0], B.p[1] - D.p[1], B.p[2] - D.p[2]], V = [C.p[0] - A.p[0], C.p[1] - A.p[1], C.p[2] - A.p[2]]; let N = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]]; const s = N[0] * ca.nx + N[2] * ca.nz > 0 ? -1 : 1, l = Math.hypot(...N) || 1; N = N.map(v => v * s / l);
-              quad(M, E.map(r => r.p), [[k, j], [k + 1, j], [k + 1, j + 1], [k, j + 1]].map(([a, b]) => gn(a, b).map((v, i) => 0.45 * v + 0.55 * N[i])), E.map(weath), E.map(r => r.m), E.map(r => [r.u, r.y]), 2); } }
+              quad(M, E.map(r => r.p), [[k, j], [k + 1, j], [k + 1, j + 1], [k, j + 1]].map(([a, b]) => gn(a, b).map((v, i) => 0.45 * v + 0.55 * N[i])), E.map(weath), E.map(r => r.m), E.map(r => [r.u, r.y]), E.map(r => 1.6 + 0.4 * clamp(r.T / 0.7, 0, 1))); } }   // (steep 1.6 .. 2: where the skin goes into the ground the bushes grow over it, js/world-realizem3.js; its bare border was a cut-out plate, 3080 m)
           for (const c of L) if (c.g && c.q) for (let e = 0; e < c.q.length; e++) if (bed(c.r0 + e) <= c.line - 1) c.q[e] = NaN; }
         // the faces
         for (let a = 0; a < n - 1; a++) { const ca = L[a]; if (!ca.q) continue;
@@ -1256,9 +1256,9 @@
             const brow = (v) => { let i = 0; while (i + 2 < S.length && v > S[i + 1].v) i++; const p = S[i], r = S[i + 1], w = (v - p.v) / (r.v - p.v || 1); return p.t.map((x, j) => lerp(x, r.t[j], w)); };
             if (Math.min(ea, eb) - cq > 0.9) for (let k = a; k < b; k++) {   // (a column at a time, or the bank would be a plank again)
               const P = [k, k + 1].map(e => { const c = L[e], v = (c.u - ca.u) / (cb.u - ca.u || 1), y0 = lerp(ta, tb, v), h = rise(c, R, (open ? lerp(ea, eb, v) : up) - q), y = y0 + h, z = open ? Math.max(lerp(ea, eb, v), lim(c, y) + 0.6) : up, f = brow(v), b = pt(c, z + 0.1, y, R + 1);
-                return { f, b, m: [lerp(f[0], b[0], 0.4), y0 + bank(c, R, h, 0.4), lerp(f[2], b[2], 0.4)], h, c, w: nz(c.u / 3.4, R * 1.7, 66) }; }), G = [P[0].f, P[1].f, P[1].b, P[0].b], deep = hi && Math.min(ea, eb) - cq > 1.5;
-              // (its edge is bare sand, behind it the plants in patches, w: where the corners are as dark as a bush the ground grows over completely, from edge to edge, and is a green lid)
-              const g = chCol((G[0][0] + G[2][0]) / 2, (G[0][2] + G[2][2]) / 2, ta, 1, 999), mixc = (a, b, k, f) => a.map((x, i) => lerp(x, b[i], k) * f), BUSH = [0.365, 0.37, 0.23], e = P.map(p => mixc([0.56, 0.495, 0.395], [0.49, 0.4, 0.305], 0.7 * hs(p.c.k, R, 62), 0.94 + 0.14 * hs(p.c.k, R, 63))), t = P.map(p => mixc(mixc(g, [0.47, 0.42, 0.28], 0.5, 1), BUSH, 0.2 + 0.7 * sstep(0.3, 0.65, p.w), 1)), md1 = P.map(p => mixc([0.53, 0.47, 0.365], BUSH, 0.85 * sstep(0.38, 0.72, p.w), 0.94 + 0.12 * hs(p.c.k, R, 64)));
+                return { f, b, m: [lerp(f[0], b[0], 0.4), y0 + bank(c, R, h, 0.4), lerp(f[2], b[2], 0.4)], h, c, w: nz(c.u / 8, R * 1.7, 66) }; }), G = [P[0].f, P[1].f, P[1].b, P[0].b], deep = hi && Math.min(ea, eb) - cq > 1.5;
+              // (its edge is half bare, behind it the plants in groups some 8 m long, w; the shader makes their ragged outline. Patches a column wide were a row of pale teeth, 3800 and 4400 m)
+              const g = chCol((G[0][0] + G[2][0]) / 2, (G[0][2] + G[2][2]) / 2, ta, 1, 999), mixc = (a, b, k, f) => a.map((x, i) => lerp(x, b[i], k) * f), BUSH = [0.365, 0.37, 0.23], e = P.map(p => mixc(mixc([0.5, 0.44, 0.34], [0.45, 0.37, 0.28], 0.7 * hs(p.c.k, R, 62), 1), BUSH, 0.25 + 0.5 * sstep(0.3, 0.7, p.w), 1)), t = P.map(p => mixc(mixc(g, [0.47, 0.42, 0.28], 0.5, 1), BUSH, 0.55 + 0.4 * sstep(0.25, 0.65, p.w), 1)), md1 = P.map(p => mixc([0.5, 0.44, 0.34], BUSH, 0.45 + 0.5 * sstep(0.25, 0.65, p.w), 1));
               const nb = (p) => { const l = Math.max(0.5, Math.hypot(p.b[0] - p.f[0], p.b[2] - p.f[2])); return [-p.c.nx * p.h / l, 1, -p.c.nz * p.h / l]; };
               if (deep) { const g1 = [P[0].f, P[1].f, P[1].m, P[0].m], g2 = [P[0].m, P[1].m, P[1].b, P[0].b], n2 = (p, f) => { const r = nb(p); return [r[0] * f, 1, r[2] * f]; }; quad(M, g1, [n2(P[0], 1.3), n2(P[1], 1.3), nb(P[1]), nb(P[0])], [e[0], e[1], md1[1], md1[0]], [1, 1, 1, 1], g1.map(p => [p[0], -p[2]]), 0); quad(M, g2, [nb(P[0]), nb(P[1]), nb(P[1]), nb(P[0])], [md1[0], md1[1], t[1], t[0]], [1, 1, 0.84, 0.84], g2.map(p => [p[0], -p[2]]), 0); }
               else quad(M, G, [nb(P[0]), nb(P[1]), nb(P[1]), nb(P[0])], [e[0], e[1], t[1], t[0]], [1, 1, 0.84, 0.84], G.map(p => [p[0], -p[2]]), 0);
