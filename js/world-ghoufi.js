@@ -572,6 +572,23 @@
       }
     }
   }
+  /* The stony ground (1. 1.): broken limestone of every size over the earth, thick here and thin there, drawn into the free channels of a tile L m wide:
+     g its light without the sun's direction (each stone's own tone, the shade at its foot, the grain of the earth), a how far it stands out of the earth.
+     The shaders (STONY) light its sides by the sun of the hour and let the earth cover the low ones. */
+  function debris(d, n, L, R, at) {
+    const q = n / L, S = [], g1 = tileNoise(R, 128), g2 = tileNoise(R, 300), A = World.api;
+    for (let k = 0; k < n * n; k++) { const u = (k % n + 0.5) / n, v = ((k / n | 0) + 0.5) / n; d[k * 4 + 1] = 255 * (0.5 + (g1(u, v) - 0.5) * 0.14 + (g2(u, v) - 0.5) * 0.2); d[k * 4 + 3] = 0; }
+    for (let k = 0; k < 11000; k++) { const u = R(), v = R(), r = 0.016 / Math.sqrt(1 - R() * 0.9936), a = R() * 6.283, e = R(), t = R(), m = 5 + (R() * 3 | 0), cut = []; for (let i = 0; i < m; i++) { const w = (i + R() * 0.75) / m * 6.283 + a; cut.push([Math.cos(w), Math.sin(w), 0.7 + 0.3 * R()]); }
+      const s = { u, v, r, c: Math.cos(a), s: Math.sin(a), el: 0.6 + 0.4 * e, t, b: 0.25 + 0.5 * R(), x: R() - 0.5, y: R() - 0.5, cut }; if (R() < at(u, v)) S.push(s); }
+    S.sort((a, b) => a.r - b.r);
+    for (const s of S) { const r = s.r * q, w = Math.ceil(r * 1.7) + 1, cx = s.u * n, cy = s.v * n, H = Math.pow(s.r * 5 * (0.6 + 0.7 * s.t), 0.6), tone = 0.5 * (0.9 + 0.44 * s.t);
+      for (let y = Math.floor(cy - w); y <= cy + w; y++) for (let x = Math.floor(cx - w); x <= cx + w; x++) {
+        const o = (((y % n) + n) % n * n + ((x % n) + n) % n) * 4, dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, p = dx * s.c + dy * s.s, l = (dy * s.c - dx * s.s) / s.el; let f = 0; for (const e of s.cut) f = Math.max(f, (p * e[0] + l * e[1]) / e[2]);
+        const aa = A.clamp((1 - f) * r + 0.5, 0, 1), up = Math.min(1, (1 - f) / s.b);   // (up: its sides lean, its top is flat and a little askew)
+        if (aa > 0) { d[o + 1] += (Math.min(255, tone * (0.86 + 0.14 * up) * 255) - d[o + 1]) * aa; d[o + 3] += (Math.min(255, 255 * H * (0.3 + 0.7 * up) * (1 + 0.5 * (s.x * p + s.y * l))) - d[o + 3]) * aa; }
+        else if (f < 1.6) d[o + 1] *= 1 - 0.5 * (1.6 - f) * Math.min(1, r / 3); }
+    }
+  }
   function rockTex() {
     if (GT) return GT;
     const A = World.api, R = A.rng(4181), ss = A.sstep, n = 512, L = 12, d = new Uint8Array(n * n * 4);
@@ -618,6 +635,7 @@
     for (let k = 0; k < n * n; k++) { const u = (k % n + 0.5) / n, v = ((k / n | 0) + 0.5) / n, so = h8(u, v) * 0.5 + h20(u, v) * 0.3 + h60(u, v) * 0.2; e4[k * 4] = 255 * A.clamp(0.45 + (h60(u, v) - 0.5) * 0.2 + (h256(u, v) - 0.5) * 0.14, 0, 1); e4[k * 4 + 2] = 255 * A.clamp(0.5 + (so - 0.5) * 1.5, 0, 1); }
     rubble(e4, n, GRUS, R, 1000, 0.03, 0.17, 0.52, (u, v) => 0.25 + 0.75 * ss(0.4, 0.62, h8(u, v) * 0.6 + h20(u, v) * 0.4));
     for (let k = 0; k < n * n; k++) mr += e4[k * 4] / (n * n); for (let k = 0; k < n * n; k++) e4[k * 4] = A.clamp(e4[k * 4] + 0.45 * 255 - mr, 0, 255);
+    debris(e4, n, GRUS, A.rng(4195), (u, v) => 0.3 + 0.7 * ss(0.35, 0.65, h8(u, v) * 0.6 + h20(u, v) * 0.4));
     return (GT = { t: mk(d, n, n), g: mk(e4, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
   }
   /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
@@ -665,13 +683,28 @@
   const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   // a face turned from the sun gets no direct light: its shadow need not be looked up (the same picture, a good part of the time of the canyon's shaded slopes)
   const SUNLIT = ['reflectedLight.directDiffuse *=', 'if ( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) > 0.0 ) reflectedLight.directDiffuse *='];
+  /* The stony ground beside the road (1. 1.), one text for the ground and for the verge, so that neither the stones nor the colour break at the seam between the two meshes.
+     STONY looks the stones up (debris()): ghRu, the earth's level among them ghEl, where a stone stands out ghEs; the wide patches bend the tile a little, so
+     that it does not come back in rows. EARTH is their colour: diffuseColor the earth, ghV the bare vertex colour, ghK the slabs of rock (ghA) in it. */
+  const STONY = `vec2 ghEp = ghP / ${GRUS.toFixed(1)} + 0.21 + 0.1 * ( vGh.yx - 0.5 );
+  vec4 ghRu = texture2D( ghG0, ghEp, ${LB} );
+  float ghEl = mix( 0.44, 0.1, smoothstep( 0.32, 0.66, vGh.y * 0.6 + vGh.x * 0.4 ) ), ghEs = smoothstep( ghEl, ghEl + 0.09, ghRu.a );`;
+  const EARTH = `  diffuseColor.rgb *= mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
+  vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
+  ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
+  diffuseColor.rgb = mix( diffuseColor.rgb, ghR * ( 0.55 + 0.9 * ghRu.g ), ghK );
+  diffuseColor.rgb = mix( diffuseColor.rgb, ghV * vec3( 1.06, 1.07, 1.08 ) * ( 0.42 + 1.16 * ghRu.g ), ghEs );   // (the loose stones, a little paler and greyer than the earth, lie on the slabs too)`;
+  // (how much of the sun's light a stone's side gets more than the level earth: its height here less that 3.4 cm towards the sun, ghTo; ghRe the sun's slant)
+  const LIFT = `( max( ghRu.a, ghEl ) - max( texture2D( ghG0, ghEp + ghTo * 0.0046, ${LB} ).a, ghEl ) ) * 1.15 * min( ghRe, 1.5 ) * ghNo`;
+  // the wind's ripples the shared relief (js/vzmetenje.js) draws beside the road are dunes' ones; this ground is stony: a third of them is left to be seen
+  const CALM = '\n#define uVzK ( uVzK * 0.3 )';
   function rockMat(m, sk) {
     const f0 = m.onBeforeCompile, X = rockTex();
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
-      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; if (!sk) sh.uniforms.ghZ = { value: X.w };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + '\nuniform sampler2D ghT; uniform sampler2D ghS;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
+      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; sh.uniforms.ghG0 = { value: X.g }; if (!sk) sh.uniforms.ghZ = { value: X.w };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + CALM + '\nuniform sampler2D ghT; uniform sampler2D ghS; uniform sampler2D ghG0;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace(...SUNLIT)
         .replace('vec4 pkT = texture2D( map, vUv );', `  vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
@@ -682,21 +715,18 @@
   float ghW = ghB.b * 0.55 + ghC.b * 0.45;   // the wide patches: earth and bare rock
   vec4 ghA = vec4( 0.5 ); ${sk ? '' : 'if ( ghW > 0.22 || ghSl > 0.06 ) '}ghA = texture2D( ghT, ghP / 12.0, ${LB} );   // (level earth all the way: no slabs to look up)
   float ghK = smoothstep( 0.52, 0.6, ghW * 0.7 + ghA.g * 0.36 + ${sk ? '0.05 + 2.4 * clamp( pkSt, 0.0, 0.1 )' : '0.1 * ghSl'} );   // (the higher slabs come out of the earth first)
-  vec4 pkT = vec4( ${mean} ); if ( ghK < 1.0 ) pkT = texture2D( map, vUv );   // (bare rock all the way: the earth's look-up would not be seen)`)
+  ${STONY}
+  vec4 pkT = vec4( ${mean} * ( 0.52 + 0.98 * ghRu.g ) );   // (the earth: its grain, the shade at the stones' feet)`)
         .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   pkSt = max( pkSt, 0.0 );
   float ghOn = vGo.x;   // how much of the day's sun there is: 1 by day, about a half in the evening, 0 in the rain, at dawn (from the other side) and at night
   vec3 ghV = vColor.rgb * ${mean};
-  diffuseColor.rgb *= mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 0.98 + 0.5 * ( ghC.b - 0.5 ) );
-  vec3 ghR = ghV * vec3( 1.05, 1.04, 1.0 ) * ( 0.48 + 1.1 * ghA.r ) * ( 0.94 + 0.3 * ( ghC.b - 0.5 ) );
-  ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
-  diffuseColor.rgb = mix( diffuseColor.rgb, ghR, ghK );${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
+${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leaning face shows its broken top like the slabs around it, only an upright one its layers)' : ''}
   #if NUM_DIR_LIGHTS > 0
     float ghRe = min( pkOl / max( pkL.y, 0.2 ), 2.5 ), ghNo = ( 1.0 - max( pkSt, ghSl ) ) * ( 1.0 - smoothstep( 18.0, 36.0, fogDepth ) ); vec2 ghTo = pkO / max( pkOl, 1e-3 );
     if ( ghNo > 0.02 && dot( vLightFront, vec3( 1.0 ) ) > 0.0 && dot( directionalLights[ 0 ].color, vec3( 1.0 ) ) > 0.3 ) {   // (the relief works on the sun's light only: in the rain, 0.08 of it, nothing to see)
-      if ( ghK > 0.5 ) pkE = ( ghA.g - texture2D( ghT, ( ghP + ghTo * 0.09 ) / 12.0, ${LB} ).g ) * 0.8 * min( ghRe, 1.15 ) * ( 2.0 * ghK - 1.0 ) * ghNo;
-      else pkE = ( pkT.g - texture2D( map, vUv + ghTo * 0.008 ).g ) * 1.6 * ghRe * ( 1.0 - 2.0 * ghK ) * ghNo; }
+      pkE = ${LIFT}; }
   #endif
   if ( ghSl > 0.06 ) {
     
@@ -876,15 +906,20 @@
     ctx.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || m.polygonOffset || o.userData.stranska) return;
       if (!mat) { mat = m.clone();
         mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
-          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace(...SUNLIT).replace('#include <color_fragment>', `#include <color_fragment>
+          sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;' + CALM).replace(SUNLIT[0], SUNLIT[1] + ' ghRl *').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
+  float ghRl = 1.0;
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
-  vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y ), ghE = texture2D( ghG0, ghP / ${GRUS.toFixed(1)} + 0.21, ${LB} );
-  diffuseColor.rgb *= vec3( 1.02, 0.98, 0.93 ) * mix( vec3( 1.02, 0.97, 0.91 ), vec3( 1.02, 1.04, 1.05 ), smoothstep( 0.3, 0.7, ghB.b ) ) * ( 1.0 + 0.26 * ( ghC.b - 0.5 ) + 0.12 * ( ghE.b - 0.5 ) );
+  ${STONY}
+  vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
-  diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * vec3( 1.04, 1.02, 0.97 ) * mix( 0.46 + 1.06 * ghA.r, 0.92, 0.6 * smoothstep( 0.42, 0.3, ghA.r ) ), ghK * 0.45 );
-  float ghG = smoothstep( 0.5, 0.66, ghE.b * 0.6 + ghC.b * 0.4 ) * ( 1.0 - ghK );
-  diffuseColor.rgb *= 1.0 + ( 0.6 + 0.2 * ghG ) * ( ghE.r - 0.45 ) * 1.2;   // (loose stones all over, thick in the drifts)
+  vec3 ghV = diffuse * vColor.rgb * 0.911;
+  diffuseColor.rgb = ghV * ( 0.52 + 0.98 * ghRu.g ) * mix( 1.0, 0.7 + 0.6 * ghC.g, 0.55 );   // (as the ground's own shader does it)
+${EARTH}
+  #if NUM_DIR_LIGHTS > 0
+    vec3 ghL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float ghLo = length( ghL.xz ), ghRe = ghLo / max( ghL.y, 0.2 ), ghNo = 1.0 - smoothstep( 18.0, 36.0, fogDepth ); vec2 ghTo = vec2( ghL.x, -ghL.z ) / max( ghLo, 1e-3 );
+    if ( ghNo > 0.02 && dot( directionalLights[ 0 ].color, vec3( 1.0 ) ) > 0.3 ) ghRl = clamp( 1.0 + ${LIFT}, 0.12, 2.2 );
+  #endif
   diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, ${GSAT} );
 #endif`); wideVert(sh); };
         mat.customProgramCacheKey = () => 'ghoufi-rob-lo'; }
