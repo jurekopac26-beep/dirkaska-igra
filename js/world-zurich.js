@@ -926,6 +926,12 @@
         run += l; } };
     for (const R0 of PT.red || []) { const R = R0.map(([s, o]) => [sAt(s), o]), side = (e) => R.map(([s, o], k) => { const a = R[Math.max(0, k - 1)], b = R[Math.min(R.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [s - (b[1] - a[1]) / l * e, o + (b[0] - a[0]) / l * e]; });
       strip(R, 0.65, REDL, 0.03); for (const e of [-0.74, 0.74]) strip(side(e), 0.06, YEL, 0.037, [2.7, 1.4]); }
+    for (const [pale, ...R] of PT.slabs || []) { const w = wid(sAt(R[0][1])) - 0.06, col = pale ? [0.33, 0.345, 0.355] : [0.235, 0.245, 0.255], O = [];   // the tram stops' pale concrete by the rails and in the roadway, and the strip of paving across the road (measured on the same picture): [o, from s, to s] with straight edges between
+      const at = (o, j) => { let k = 1; while (k < R.length - 1 && o > R[k][0]) k++; const p = R[k - 1], q = R[k]; return p[j] + (q[j] - p[j]) * (o - p[0]) / (q[0] - p[0]); };
+      for (let k = 0; k + 1 < R.length; k++) { const a = clamp(R[k][0], -w, w), b = clamp(R[k + 1][0], -w, w), n = Math.ceil((b - a) / 2 - 1e-6); for (let e = 0; e < n; e++) O.push([a + (b - a) * e / n, a + (b - a) * (e + 1) / n]); }
+      for (const [u, v] of O) { const n = Math.ceil(Math.max(at(u, 2) - at(u, 1), at(v, 2) - at(v, 1)) / 2), S = (o, e) => at(o, 1) + (at(o, 2) - at(o, 1)) * e / n;
+        for (let e = 0; e < n; e++) { const c = S(u, e); mark(sAt(c), 0, 1, [[[0, u], [S(v, e) - c, v], [S(u, e + 1) - c, u], [S(v, e + 1) - c, v]]], col, 0.033); } }
+      MS.push(['slab', R[0][1], (O[0][0] + O[O.length - 1][1]) / 2, 1]); }
     for (const [side, a, b, kind, X] of PT.yellow || []) { const s0 = sAt(a), s1 = sAt(b), g = side === 'L' ? -1 : 1, ed = (s, d) => g * (wid(s) - 1 - d), run = (p, q, d) => { const R = []; for (let s = p; s < q; s += 4) R.push([s, ed(s, d)]); R.push([q, ed(q, d)]); return R; }, line = (R, dash) => strip(R, 0.065, YEL, 0.037, dash);
       if (kind === 'd') line(run(s0, s1, 0), [3, 1.5]);
       else if (kind === 'c') { let p = s0; for (const x0 of X) { const x = sAt(x0); if (x - 0.5 > p) line(run(p, x - 0.5, 0)); for (const e of [-1, 1]) line([[x - 0.4, ed(x, 0) - 0.4 * e], [x + 0.4, ed(x, 0) + 0.4 * e]]); p = x + 0.5; } if (s1 > p) line(run(p, s1, 0)); }
