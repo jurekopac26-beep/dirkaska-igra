@@ -5,10 +5,16 @@
 // count of 3 s runs (the game: »Vrni se na progo: 3, 2, 1«) and stops when the car comes back inside; it is put back when the count ends, at once
 // past 20 m, or on a true fall. A rail, wall or parapet that is drawn still stops it; an unseen line in front of a bank or wood does not. With
 // no ground known (the track tests with no world) all stays as it was. Against the ground the world draws (tests/lib/svet.js).
-//   node tests/s-ceste.test.js [chapman|pikes|mapileng]
-// @run 200 s
+// The tall things the world draws farther out than the tracks' own lines were measured (houses, walls: js/data/s-ceste.js, made by
+// tools/s-ceste-ovire.js) stop the car too, where the ground is known: Savusavu's house on the left at 1300 m.
+// The tracks' own lines open outwards past the end of a rail or a house (so that a car behind them slides along); where such a line runs over
+// level ground and nothing is drawn beside it, it is gone with the ground known (the same file, p): Koror on the left at 1540 m.
+//   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu|koror]
+// @run 240 s
 // @run with ^js/core\.js$
-// @run with ^js/world-(chapman|pikes|mapileng)
+// @run with ^js/world-(chapman|pikes|mapileng|savusavu|koror)
+// @run with ^js/data/s-ceste\.js$
+// @run with ^tools/s-ceste-ovire\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
@@ -87,6 +93,17 @@ if (want('chapman')) {
   // the last sample of a drawn wall or rail holds where the line opens outwards (702, 1092, 1512, 1600, 2302 m right, 1600 m left)
   let ends = 0, drawn = 0; for (let si = 0; si < 2; si++) { const og = si ? T.ogr : T.ogl; if (og) for (let j = 0; j < T.N; j++) { const r0 = T0.rock[si][j]; if (og[j] >= 0 && r0 > 0 && r0 - (si ? T0.br[j] : T0.bl[j]) < 2.5) { drawn++; if (T.rock[si][j] !== r0) ends++; } } }
   check('chapman: every sample of a drawn wall or rail keeps its stopping line, the ends too', drawn > 500 && ends === 0, `${drawn} samples, ${ends} without`);
+  // the parked coach on the lay-by at 4268 to 4280 m on the right (a measured wall, js/data/s-ceste.js): def.behindWall goes by the track's own lines
+  const ib = T.idx(T.startS + 4274), eb = ride(T, G, { m: 4264, side: 1, turn: 1.25, v: 14, sec: 1.6 }), ec = ride(T, G, { m: 4270, side: 1, turn: 1.3, v: 12, sec: 2.5 });
+  check('chapman: the coach on the lay-by at 4274 m has a line; a car driven past its end is not put back for being behind it', T.rock[1][ib] - T.w > 10 && T.rock[1][ib] - T.w < 12.5 && !!T.rockB && !(T.rockB[1][ib] > 0) && eb.max > 13 && !(eb.put && eb.pPut < 14.5), `line ${f1(T.rock[1][ib] - T.w)} m; ` + txt(eb));
+  check('chapman: a car driven at the coach is stopped by it', !!ec.wall && ec.wall.past > 8 && ec.max < 12 && !ec.put, txt(ec));
+  // round the end of the low wall at 2200 m and through the gap of the lay-by at 2440 m on the right: the car's middle comes behind a wall's line,
+  // on drawn ground it can stand on. With the ground known it is not put back for that (def.behindWall, the parapet beside a drop), only by the
+  // 15 and 20 m rule; with no ground known as before
+  const w1 = ride(T, G, { m: 2200, side: 1, turn: 0.5, v: 18, sec: 5 }), w2 = ride(T, G, { m: 2440, side: 1, turn: 0.5, v: 18, sec: 5 }), w20 = ride(T0, null, { m: 2440, side: 1, turn: 0.5, v: 18, sec: 5 });
+  check('chapman 2200 m right: a car that came round the wall\'s end onto the drawn slope is not put back, and stands on the drawn ground (over the crest of the knoll its middle is lower than the crest)', w1.put === 0 && w1.max > 8 && w1.gap < 0.9, `${txt(w1)}, at most ${f2(w1.gap)} m from the ground`);
+  check('chapman 2440 m right: through the lay-by\'s gap it is put back only at 20 m, standing on the drawn ground till then', w2.put === 1 && w2.pPut > 19.5 && w2.pPut < 21 && w2.gap < 0.6, `${txt(w2)}, at most ${f2(w2.gap)} m from the ground`);
+  check('chapman 2440 m right: with no ground known it is put back behind the wall as before', w20.put === 1 && w20.pPut < 19, txt(w20));
   // setGround(null): all as before
   T.setGround(null);
   check('chapman: with the ground taken away the stopping lines are the track\'s own again', !T.offG && !T.rock0 && !T.offH && g1 >= 0 && T.rock[gs][g1] === T0.rock[gs][g1] && T.rock[gs][g1] > 0);
@@ -163,6 +180,35 @@ if (want('mapileng')) {
   };
   const A = run(false), B = run(true);
   check('on the road: eight cars for 20 s drive the same with the ground known as without, to the bit', A.s === B.s && A.off === B.off, `sum ${A.s}, ${A.off} car steps past the asphalt`);
+}
+
+// ---- the tall drawn things past the tracks' own lines (js/data/s-ceste.js): the file fits the tracks; Savusavu's house on the left at 1300 m,
+// its wall 17.7 m and more from the asphalt (the track's own line ends 11.5 m out): the car drove through it to the 20 m limit ----
+if (want('savusavu')) {
+  const D = require('../tools/s-ceste-ovire.js').beri(), ids = Object.keys(D), wrong = [];
+  for (const id of ids) { const d = C.TRACKS.find(x => x.id === id), T = d && !d.test && !d.pending && d.unfenced && d.unfenced[0] >= 10 ? new C.Track(d) : null;
+    if (!T || T.N !== D[id].n || !T.rock || D[id].c.some(([sd, i, v]) => (sd !== 1 && sd !== -1) || i < 0 || i + v.length > T.N || v.some((x, u) => !(x / 10 > (sd > 0 ? T.br : T.bl)[i + u])))
+      || (D[id].p || []).some(([sd, i, k]) => (sd !== 1 && sd !== -1) || i < 0 || !(k >= 3) || i + k > T.N || !T.rock[sd > 0 ? 1 : 0].subarray(i, i + k).every(x => x > 0))) wrong.push(id); }
+  check('the measured walls and empty stretches fit their tracks: an unfenced track that is not frozen, the same count of samples, each line past the barrier line, each empty stretch on a line of the track', ids.length > 0 && !wrong.length, `${ids.length} tracks${wrong.length ? ', wrong: ' + wrong.join(' ') : ''}`);
+  const G = world('savusavu'), T = track('savusavu', G), T1 = track('savusavu'), R1 = T1.rock; T1.setGround(G, true);
+  const i = T.idx(T.startS + 1310), a = T.rock[0][i] - T.w, b = T1.rock[0][i];
+  check('savusavu: the house on the left at 1310 m has a line 17 to 21 m from the asphalt with the ground known; the track alone has none there', a > 17 && a < 21 && !(b > 0), `${f1(a)} m, the track's own ${f1(b)}`);
+  const o = { m: 1300, side: -1, turn: 1.3, v: 12, thr: 0.5, sec: 8 }, e = ride(T, G, o), e1 = ride(T1, G, o);
+  check('savusavu: a car driven at that house is stopped by its wall and stands there; put back when the count of 3 s ends', !!e.wall && e.wall.past > 13 && e.max < 17.5 && e.put === 1 && e.tPut > 3.5 && e.cnt >= 2.9, txt(e));
+  check('savusavu: with the track\'s own lines only it drove through the wall to the 20 m limit (as before)', !e1.wall && e1.max > 19.5 && e1.put === 1 && e1.tPut < 2, txt(e1));
+  T1.setGround(null);
+  check('savusavu: with no ground known the track\'s own lines are back, untouched', T1.rock === R1 && !T1.rock0 && !T1.offG);
+}
+
+if (want('koror')) {
+  const G = world('koror'), T = track('koror', G), T1 = track('koror'); T1.setGround(G, true);
+  const i = T.idx(T.startS + 1540), a = T.rock[0][i], b = T1.rock[0][i] - T1.w;
+  check('koror: the line on the left at 1540 m (past the end of a drawn thing, nothing drawn beside it) is gone with the ground known', !(a > 0) && b > 2 && b < 11.5, `${f1(a)} m, the track's own ${f1(b)} m from the asphalt`);
+  const o = { m: 1520, side: -1, turn: 0.5, v: 18, thr: 0.6, sec: 3 }, e = ride(T, G, o), e1 = ride(T1, G, o);
+  check('koror: a car that leaves the road there drives on over the level ground, no knock against nothing', !e.wall && e.max > 12 && e.dmg === 0, txt(e));
+  check('koror: with the track\'s own lines only it knocked against the unseen line (as before)', !!e1.wall && e1.wall.past < 9, txt(e1));
+  const h = { m: 2700, side: -1, turn: 0.5, v: 18, thr: 0.6, sec: 3 }, r = ride(T, G, h), r1 = ride(T1, G, h);
+  check('koror: a drawn house beside the road (left, 2700 m) stops the car as before', !!r.wall && !!r1.wall && Math.abs(r.wall.past - r1.wall.past) < 0.3 && r.max < 12, `${txt(r)}; the track's own lines: ${txt(r1)}`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
