@@ -367,13 +367,14 @@
   /* the crowns were smooth green lumps and the stones smooth grey ones: their own materials (one each to this build) take a small picture (the leaves their own, the stones the ground's rock) over the
      surface, projected from above and from the side in metres: leaves with dark gaps between them, their outline ragged where the crown turns away; grain and
      lighter lichen on the stones. No geometry or draw call more */
+  const GPO = 'fract( instanceMatrix[ 3 ].xyz * 0.37 )';   // (where a plant's pattern starts: by its place in its chunk; gpO: js/perf-rastje.js, whose plants are not in chunks, hands it over)
   function povrsina(mat, G, list, low, OWN) {
     const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(128) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = list ? '0.4' : '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
     if (list) { OWN.push(pic.t); pic.t.anisotropy = 1; }   // (the crown is ragged where it turns away: nothing there to read finer)
     mat.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t }; if (list) sh.uniforms.gdW = G.w; if (!low) senca5(sh);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + V).replace('#include <begin_vertex>', ['#include <begin_vertex>',
-        '#ifdef USE_INSTANCING', '  mat3 gpM = mat3( instanceMatrix ); vGpP = gpM * position + fract( instanceMatrix[ 3 ].xyz * 0.37 ); vGpN = gpM * ( normal / vec3( dot( gpM[ 0 ], gpM[ 0 ] ), dot( gpM[ 1 ], gpM[ 1 ] ), dot( gpM[ 2 ], gpM[ 2 ] ) ) );',
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (low ? '' : 'attribute vec3 gpO;\n') + V).replace('#include <begin_vertex>', ['#include <begin_vertex>',
+        '#ifdef USE_INSTANCING', '  mat3 gpM = mat3( instanceMatrix ); vGpP = gpM * position + ' + (low ? GPO : '( gpO.x > 1.5 ? gpO - 2.0 : ' + GPO + ' )') + '; vGpN = gpM * ( normal / vec3( dot( gpM[ 0 ], gpM[ 0 ] ), dot( gpM[ 1 ], gpM[ 1 ] ), dot( gpM[ 2 ], gpM[ 2 ] ) ) );',
         '#else', '  vGpP = position; vGpN = normal;', '#endif'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gpT;\n' + (list ? 'uniform float gdW;\n' : '') + V).replace('#include <color_fragment>', ['#include <color_fragment>', '{',
         '  vec3 gn = normalize( vGpN ); float gt = smoothstep( 0.45, 0.75, abs( gn.y ) ), gx = step( abs( gn.z ), abs( gn.x ) );',
@@ -385,7 +386,7 @@
         list ? '  if ( gdW > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.2, 0.165, 0.125 ), vec3( 0.13, 0.155, 0.09 ), gk.g ) * ( 0.35 + 0.65 * gl ), vec3( 0.75, 0.775, 0.83 ) * ( 0.8 + 0.2 * gl ), smoothstep( 0.3, 0.75, gn.y + 0.7 * ( gk.g - 0.5 ) + 0.25 * ( gl - 1.0 ) ) );' : '',   // (bare twigs and a few dark leaves, snow on what faces up: the painter's mint green is written over)
         '}'].join('\n'));
     };
-    const key = key0 + '|gudauriPov' + (list ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+    const key = key0 + '|gudauriPov' + (list ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true; mat.userData.gpO = !low;
   }
   let KROSNJE = null;   // the extents of this file's own crowns: by them their instanced meshes are known in the finished root (the builder welds the corners into new arrays)
   const obseg = (a) => { const b = [9, 9, 9, -9, -9, -9], p = a.array; for (let k = 0; k < p.length; k++) { const j = k % 3; if (p[k] < b[j]) b[j] = p[k]; if (p[k] > b[j + 3]) b[j + 3] = p[k]; } return b.map(v => v.toFixed(4)).join(); };
@@ -441,7 +442,7 @@
   }
   function tufts(o, G, S) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [], naCrp = out.gudauriRoadside && out.gudauriRoadside.na || (() => false);
-    if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
+    if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava'; grp.userData.far = TUFT.far - 8;
     const P = [], U = [], C = [], N = [], I = [];
     for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
     const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };
