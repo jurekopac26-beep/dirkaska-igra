@@ -101,3 +101,16 @@ Za hiter pregled: `k5-kartica.jpg` (vseh šest parov: levo prej, desno potem).
 - 280 m, NIZKA: `k5-nizka-280-prej.jpg`, `k5-nizka-280-potem.jpg`: daljno pobočje iz posameznih krošenj, brez raztegnjenih lis.
 - 430 m, NIZKA: `k5-nizka-430-prej.jpg`, `k5-nizka-430-potem.jpg`: pobočje nad reko brez prog, krošnje do reke.
 - 700 m, dež: `k5-dez-700-prej.jpg`, `k5-dez-700-potem.jpg`: isto v dežju.
+
+## 6. krog (`k6-…`)
+
+Gola glina in skrilavec na plazovih in vsekih, plošče in grude, grmi na strmini, praproti. `…-prej.jpg` je konec 5. kroga (`a80300a62`), `…-potem.jpg` je konec 6. kroga (`3bddba032`), obakrat z istih mest. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 13«.
+
+Za hiter pregled: `k6-kartica.jpg` (vseh šest parov: levo prej, desno potem).
+
+- 517 m: `k6-517-prej.jpg`, `k6-517-potem.jpg`: glina ni več gladka ploskev, ima brazde od vode in plasti skrilavca.
+- 337 m: `k6-337-prej.jpg`, `k6-337-potem.jpg`: plaz z brazdami po strmini, plošče namesto okroglih kep.
+- 700 m, dež: `k6-dez-700-prej.jpg`, `k6-dez-700-potem.jpg`: mokra glina in oglate grude ob vznožju plazu.
+- 485 m: `k6-485-prej.jpg`, `k6-485-potem.jpg`: praproti in grmi v strmini so različno veliki in niso več ploske zvezde.
+- 430 m, NIZKA: `k6-nizka-430-prej.jpg`, `k6-nizka-430-potem.jpg`: grmi na strmini so okrogli; stena skrilavca ob cesti je ena razpokana ploskev.
+- 700 m, NIZKA: `k6-nizka-700-prej.jpg`, `k6-nizka-700-potem.jpg`: isti plaz na NIZKI.
