@@ -931,7 +931,8 @@
        trees over them, palms, tree ferns in the gullies, bamboo at the edges); on the plateau's grassland the araucarias, alone and in groves, and
        shrubs. Right up to the ditch, thinner and bigger farther out, none on the cliffs ---- */
     const leafT = rrLeafTex(); out.ownTex.push(leafT); const tMatT = rrLeafMat(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), leafT);
-    const arL = rrArauc(rrTreeGeo(4)), tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(k === 4 ? arL.geo : rrTreeGeo(k), tMatT, k === 4 ? 48 : 96));
+    const arL = rrArauc(rrTreeGeo(4)); arL.geo.userData.drevo = 1.05;   // (a tree for world.js ZALET, its height; not mostly green, so treeGeo does not know it)
+    const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(k === 4 ? arL.geo : rrTreeGeo(k), tMatT, k === 4 ? 48 : 96));
     let nTrees = 0, nArauc = 0, nCvet = 0;
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(100000 * dens), RT = rng(3341), SP = 4.5 / Math.sqrt(dens);
