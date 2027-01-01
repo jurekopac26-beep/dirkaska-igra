@@ -8013,13 +8013,15 @@ const Garage3D = (function () {
   function odpSkoda(cv) {
     const G = cv && cv.v && cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !(U.__win || U.__hg)) return null;
     const W = U.__win, op = [], wi = [];
-    if (OPN.cv === cv) for (const n in OPN.P) { const L = OPN.P[n].L; if (L.th > 0) { op.push([L, L.th / (L.akuK || 1)]); L.set(0); } }
+    // (a model with no kit keeps one mesh for every car of it built: the doors open may still be the last one's, the new one not yet shown)
+    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === G) for (const n in OPN.P) { const L = OPN.P[n].L; if (L.th > 0) { op.push([L, L.th / (L.akuK || 1)]); L.set(0); } }
     if (W) for (const n in W.s) { const a = W.s[n].a; if (a) { wi.push([n, a]); winSet(cv, n, 0); } }
     return () => {
       const A = cv.v.body.geometry.attributes, p = A.position.array, q = A.normal && A.normal.array;   // (read again: the first damage gives the car its own copy of the mesh, render.js garageState)
       if (W) for (const n in W.s) { const S = W.s[n]; for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3; S.y[j] = p[i + 1]; if (S.x) S.x[j] = p[i]; if (S.z) S.z[j] = p[i + 2]; } }
       if (U.__hg && q) for (const n in U.__hg) for (const r of U.__hg[n].rs) { r[2] = p.slice(r[0] * 3, r[1] * 3); r[3] = q.slice(r[0] * 3, r[1] * 3); }
-      for (const [n, a] of wi) winSet(cv, n, a); for (const [L, th] of op) L.set(th);
+      for (const [n, a] of wi) winSet(cv, n, a);
+      if (cv.v.body.geometry === G) for (const [L, th] of op) L.set(th); else if (op.length) openShut();   // (its own copy since: the old hinges turn the old mesh)
     };
   }
   /* (24. 12., doors cut out of the shell, garage only: GarOdp cuts the triangles a door's edge crosses once a geometry (U.__cut). While such a

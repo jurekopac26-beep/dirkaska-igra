@@ -141,7 +141,7 @@
     for (const l of gd.crte) { if (l.parent) l.parent.remove(l); l.geometry.dispose(); l.material.dispose(); } gd.crte = [];
     // osnovni model: udrtine, potem skriti deli
     const geo = v.body && v.body.geometry;
-    const poS = cv.predSkodo ? cv.predSkodo() : null;   // (garaža: odprto se za hip zapre, nova mera šip in vrat šele po škodi, garage3d.js)
+    const poS = cv.predSkodo && (s || d || gd.dirka || geo && geo.userData.gdP) ? cv.predSkodo() : null;   // (garaža: odprto se za hip zapre, nova mera šip in vrat šele po škodi, garage3d.js)
     if (geo && geo.attributes.position && geo.userData.gdP && d) udri(THREE, geo, null, K, null, null);
     const RS = typeof Render !== 'undefined' && Render.garageState ? Render.garageState : null;
     let ok = false;   // (ok: posnetek dirke je na avtu; če ga osnovni model ne zna ponoviti, ostane približek po conah)
