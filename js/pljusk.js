@@ -123,9 +123,9 @@ void main() {
     const e = (1 - 0.58 * sst(0.025, 0.08, Math.abs(T.hy[at(i + 2)] - T.hy[at(i - 2)]) / (4 * T.ds))) * (0.5 + 0.5 * low);
     return on * Math.max(1.3 * hole * Math.min(1, 0.5 + e), 0.95 * kol * sst(0.3, 0.72, N2[0]) * Math.min(1, 2 * e), 1.1 * sst(0.55, 0.95, e));
   }
-  // does the road's shader draw a puddle at this place (js/render-cesta.js LUZE, WET); gravel: the road's surface there
+  // does the road's shader draw a puddle at this place (js/render-cesta.js LUZE, WET); gravel: the road's surface there; under winter's snow it draws none (its step())
   function drawnAt(T, q, x, z, gravel) {
-    const E = Render.ext.cesta, w = E && E.U.P.value.x; if (!(w > 0.1) || (World.api && World.api.LOD && World.api.LOD.tier === 0)) return false;
+    const E = Render.ext.cesta, w = E && E.U.P.value.x; if (!(w > 0.1) || !(E.K.cesta.uT.value.w > 0) || (World.api && World.api.LOD && World.api.LOD.tier === 0)) return false;
     const dt = E.detail(); if (!ok(dt)) return false;
     if (gravel ? !Z.prod : !Z.road && !Z.plain) return false;
     tex(dt, x / 5.2, z / 5.2, A);

@@ -252,11 +252,12 @@
     if (!cam || !car) { m.visible = false; S.geo.setDrawRange(0, 0); C.at = null; C.n = 0; return; }   // (no camera: the world test's pose, nothing drawn)
     const at = typeof Render !== 'undefined' && Render.atmos || {}, sh = pick(O.gostota == null ? 0.35 : O.gostota, seasonNow(out)), dt = clamp(t - C.last, 0, 0.1); C.last = t;
     const rain = clamp(race ? +race.rain || 0 : 0, 0, 1); C.rain = !C.at ? rain : C.rain + clamp(rain - C.rain, -dt * 0.25, dt * 0.25);
+    const day = DAY[at.tod] || 1, noc = at.tod === 'night' ? 0.25 : 1; C.day = !C.at ? day : C.day + clamp(day - C.day, -dt * 0.02, dt * 0.02); C.noc = !C.at ? noc : C.noc + clamp(noc - C.noc, -dt * 0.1, dt * 0.1);   // (the time of day moves on in a race: its name changes at once, the cover and the shade in some seconds)
     if (!(sh > 0)) { m.visible = false; return; }
-    const share = Math.min(0.9, sh * (DAY[at.tod] || 1) * (1 + 0.6 * C.rain) + 0.08 * C.rain), w = O.veter || [3.2, -2.5], k = U.uK.value, o = U.uO.value, f = U.uF.value, r = U.uR.value;
+    const share = Math.min(0.9, sh * C.day * (1 + 0.6 * C.rain) + 0.08 * C.rain), w = O.veter || [3.2, -2.5], k = U.uK.value, o = U.uO.value, f = U.uF.value, r = U.uR.value;
     const wx = -(w[0] * r.x + w[1] * r.y) / D1, wz = -(w[1] * r.x - w[0] * r.y) / D1;
     o.set(fr(t * wx), fr(t * wz), fr(-t * w[0] * 0.62 / D2 + t * 0.0011), fr(-t * w[1] * 0.62 / D2 - t * 0.0008));
-    k.x = thr(share); f.x = car.x - S.ox; f.y = car.z - S.oz; U.uC.value.z = 0.24 * (1 - C.rain) * (at.tod === 'night' ? 0.25 : 1);
+    k.x = thr(share); f.x = car.x - S.ox; f.y = car.z - S.oz; U.uC.value.z = 0.24 * (1 - C.rain) * C.noc;
     const a = C.at; if (!a || (car.x - a[0]) * (car.x - a[0]) + (car.z - a[1]) * (car.z - a[1]) > STEP * STEP) {
       C.at = [car.x, car.z]; const ix = S.geo.index, b = ix.array, R = SHOW * SHOW, q = S.QC, Q = S.Q; let n = 0;
       for (let i = 0, e = q.length; i < e; i += 2) { const dx = q[i] - car.x, dz = q[i + 1] - car.z; if (dx * dx + dz * dz > R || n + 6 > b.length) continue; const p = i * 3; b[n] = Q[p]; b[n + 1] = Q[p + 1]; b[n + 2] = Q[p + 2]; b[n + 3] = Q[p + 3]; b[n + 4] = Q[p + 4]; b[n + 5] = Q[p + 5]; n += 6; }
