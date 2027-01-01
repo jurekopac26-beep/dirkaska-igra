@@ -52,6 +52,7 @@
     // the first free place for a thing of radius r between sa and sb, on the side given (0: either, the right first), at the offsets exs
     const spot = (sa, sb, side, exs, r, dd) => { for (let s = sa; s <= sb; s += 3) for (const sd of side ? [side] : [1, -1]) for (const ex of exs) { const p = pt(s, sd, ex); if (free(p, r, dd)) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, vrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const ok = (p, dd) => vrNear(p.x, p.z).dd >= dd && !excluded(p.x, p.z) && !(vrStubAt && vrStubAt(p.x, p.z, 1));   // (a thin thing: a post, a cone)
     // (the crowd line: a tape or a fence between the barrier and the builder's own spectators at the start and the finish, who stand from 2.6 m
     // beyond it: inside their circles is free for it, nothing else of the world's is)
@@ -72,24 +73,25 @@
       const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5);
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, BAND, null, true); lightBar(g, p.x + Math.cos(rot) * 0.4, y + 1.62, p.z + Math.sin(rot) * 0.4, rot, [0.2, 0.4, 0.9]); st.police++;
     };
-    const tCone = (p) => { if (!ok(p, 1.2)) return; const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const water = (p, k) => { if (!ok(p, 1.6)) return; const g = G(p), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); };
-    const steelFence = (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet
+    const tCone = P11('stozec_kul', (p) => { if (!ok(p, 1.2)) return; const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
+    const water = P11('voda', (p, k) => { if (!ok(p, 1.6)) return; const g = G(p), c = k % 2 ? WHITE : ORANGE; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.96, 0.55, 0.5, p.rot, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.96, 0.3, 0.3, p.rot, c, null, true); });   // P11
+    const steelFence = P11('zapora', (p) => {   // a crowd fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.03, 0.86, 0.03, p.rot, STEEL, null, true);
       st.fence++;
-    };
+    });   // P11
     // red and white tape on thin posts every 4 m from sa to sb at ex (the strips: short flat boxes in the two colours in turn)
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 4) { const p = pt(s, side, ex); if (!okLine(p)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.15, 0.05, p.rot, WHITE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.1, p.z, 0.05, 1.15, 0.05, p.rot, WHITE, null, true);   // P11
         if (a && Math.hypot(p.x - a.x, p.z - a.z) < 6) { const dx = p.x - a.x, dz = p.z - a.z, len = Math.hypot(dx, dz), r = Math.atan2(dz, dx), y0 = (a.y + p.y) / 2 + 0.92;
           for (let k = 0; k < 4; k++) { const t = (k + 0.5) / 4; box(g, a.x + dx * t, y0, a.z + dz * t, len / 4, 0.07, 0.01, r, k % 2 ? WHITE : RED, null, true); } st.tape++; }
+        });   // P11
         a = p; } };
     // a 3 x 3 m gazebo: four legs, the roof (a low four-sided cone), a table under it with water bottles (and fruit at the water point)
-    const gazebo = (p, food) => {
+    const gazebo = P11('sotor', (p, food) => {   // P11
       const g = G(p), y = lowY(p, 1.6), c = Math.cos(p.rot), s = Math.sin(p.rot), col = pick(CLOTH);
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [-1.45, 1.45], [1.45, 1.45]]) box(g, p.x + c * u - s * v, y, p.z + s * u + c * v, 0.05, 2.15, 0.05, p.rot, STEEL, null, true);
       box(g, p.x, y + 2.05, p.z, 3.0, 0.22, 3.0, p.rot, col, null, true); cone(g, p.x, y + 2.27, p.z, 2.12, 0.62, 4, col, col, p.rot + PI / 4);
@@ -97,7 +99,7 @@
       for (let k = 0; k < 5; k++) { const u = -0.7 + k * 0.35; cyl(g, p.x + c * u, y + 0.75, p.z + s * u, 0.04, 0.24, 5, [0.62, 0.8, 0.92], [0.2, 0.4, 0.8], 0); }
       if (food) box(g, p.x - s * 0.18, y + 0.75, p.z + c * 0.18, 0.5, 0.14, 0.3, p.rot, FRUIT, null, true);
       st.tent++;
-    };
+    });   // P11
     const nose = (p) => Math.atan2(-p.oz, -p.ox) + (R() - 0.5) * 0.3;   // (a vehicle nose to the road: out in a moment)
 
     /* ---- the start and the finish: police closing the side ground, an ambulance, (A, C) tape, fences, a gazebo ---- */

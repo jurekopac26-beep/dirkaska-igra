@@ -53,29 +53,31 @@
     const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     /* ---- the pieces ---- */
     const man = (x, z, fx, fz, col, pose) => { if (near(x, z) < 0.5) return false; const ok = crowdPut(K.CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1); if (ok) nPeople++; return ok; };
     const marshal = (p, k) => man(p.x, p.z, -p.ox + p.tx * 0.3, -p.oz + p.tz * 0.3, k % 3 === 2 ? HIY : HIO, 0);
     const officer = (p) => man(p.x, p.z, -p.ox, -p.oz, PYEL, 0);
     const fan = (p) => man(p.x, p.z, -p.ox, -p.oz, pick(K.fans), R() < 0.15 ? 6 : R() < 0.5 ? 0 : 4);
-    const extinguisher = (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, POLE, null, true); };
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, POLE, null, true); });   // P11
     // a plastic water-filled barrier, 1.2 m along the road, 0.8 m high, wider at the foot (orange and white in turn)
-    const barrier = (p, k) => { const g = G(p), y = lowY(p, 0.7) - 0.04, col = WB[k % 2];
-      box(g, p.x, y, p.z, 1.2, 0.5 + p.y - y, 0.55, p.rot, col, null, true); box(g, p.x, p.y + 0.5, p.z, 1.12, 0.3, 0.36, p.rot, col, lite(col, 1.06), true); };
-    const trafficCone = (p) => { const g = G(p); box(g, p.x, p.y - 0.02, p.z, 0.36, 0.04, 0.36, p.rot, HIO, null, true); cone(g, p.x, p.y + 0.02, p.z, 0.14, 0.66, 6, HIO, WHITE, 0); };
+    const barrier = P11('voda', (p, k) => { const g = G(p), y = lowY(p, 0.7) - 0.04, col = WB[k % 2];   // P11
+      box(g, p.x, y, p.z, 1.2, 0.5 + p.y - y, 0.55, p.rot, col, null, true); box(g, p.x, p.y + 0.5, p.z, 1.12, 0.3, 0.36, p.rot, col, lite(col, 1.06), true); });   // P11
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p); box(g, p.x, p.y - 0.02, p.z, 0.36, 0.04, 0.36, p.rot, HIO, null, true); cone(g, p.x, p.y + 0.02, p.z, 0.14, 0.66, 6, HIO, WHITE, 0); });   // P11
     // red and white tape at ~1 m on thin steel posts every 3 m, broken where a post would stand off the ground or on another leg
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!byRoad(p, 0.4, 1.3)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.04, 1.2, 0.04, p.rot, POLE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.04, 1.2, 0.04, p.rot, POLE, null, true);   // P11
         if (a) for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 + p.ox, p.y + 0.95, (a.z + p.z) / 2 + p.oz]);
           g.quadO(L(t0, 0.93), L(t1, 0.93), L(t1, 1.0), L(t0, 1.0), c, [(a.x + p.x) / 2 - p.ox, p.y + 0.95, (a.z + p.z) / 2 - p.oz]); }
+        });   // P11
         a = p; } };
-    const canopy = (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // 3 m x 3 m, four legs, a table under it
+    const canopy = P11('sotor', (p, col) => { const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // 3 m x 3 m, four legs, a table under it   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.05, 2.12 + p.y - y, 0.05, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.05, p.z, 3.04, 0.26, 3.04, p.rot, col, null, true); cone(g, p.x, p.y + 2.31, p.z, 2.15, 0.7, 4, col, lite(col, 1.1), p.rot + PI / 4);
-      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, POLE, null, true); };
+      box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, POLE, null, true); });   // P11
     // the traffic police's patrol car: white, blue stripes along its sides (no lettering), the light bar (blue and red)
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
       parkedCar(g, p.x, y, p.z, rot, WHITE, 0); box(g, p.x, y + 0.52, p.z, 4.42, 0.1, 1.83, rot, PBLUE, null, true); box(g, p.x, y + 0.36, p.z, 4.42, 0.06, 1.83, rot, PBLUE, null, true);
@@ -91,8 +93,8 @@
       for (const d of [-0.62, 0.62]) { const [wx, wz] = at(d); box(g, wx, y, wz, 0.52, 0.52, 0.1, rot, TYRE, null, true); }
       box(g, x, y + 0.3, z, 1.1, 0.34, 0.26, rot, col, lite(col, 1.08), true); const [sx, sz] = at(-0.18); box(g, sx, y + 0.64, sz, 0.62, 0.1, 0.26, rot, DARK, null, true);
       const [hx, hz] = at(0.5); box(g, hx, y + 0.5, hz, 0.12, 0.5, 0.14, rot, col, null, true); box(g, hx, y + 0.98, hz, 0.06, 0.04, 0.62, rot, DARK, null, true); };
-    const toilet = (p, col) => { const g = G(p), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);
-      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.24, 0.1, 1.24, r, WHITE, null, true); };
+    const toilet = P11('wc_kul', (p, col) => { const g = G(p), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // P11
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.24, 0.1, 1.24, r, WHITE, null, true); });   // P11
     const along = (p, flip) => p.rot + (flip ? PI : 0);
 
     /* ---- groups ---- */

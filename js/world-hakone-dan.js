@@ -58,23 +58,24 @@
     const spot = (sa, sb, side, exs, r, dd, mr) => { for (let s = sa; s <= sb; s += 2.5) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, dd, mr)) return claim(p, r); } return null; };
     const lowY = (p, r) => Math.min(p.y, gy(p.x + r, p.z), gy(p.x - r, p.z), gy(p.x, p.z + r), gy(p.x, p.z - r));
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const along = (p, flip) => p.rot + (flip ? PI : 0);
     const named = (n) => { const q = (T.names || []).find(o => o.n === n); return q ? at(q.d) : null; };
 
     /* ---- the pieces ---- */
     const man = (x, z, fx, fz, col, pose, fan) => { if (near(x, z) < 0.6) return false; const ok = crowdPut(CR, x, gy(x, z), z, fx, fz, fan ? { col, pose: pose || 0 } : { col, staff: true, pose: pose || 0 }, 1); if (ok) nPeople++; return ok; };
     const marshal = (p) => man(p.x, p.z, -p.ox + p.tx * 0.3, -p.oz + p.tz * 0.3, HIO, 0);
-    const extinguisher = (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); };
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p); cyl(g, p.x, p.y - 0.02, p.z, 0.09, 0.55, 6, RED, lite(RED, 1.1)); box(g, p.x, p.y + 0.53, p.z, 0.08, 0.08, 0.08, p.rot, STEEL, null, true); });   // P11
     // the red traffic cone of Japan's roadworks: a square rubber foot, the cone, a white reflective band
-    const tCone = (g, x, y, z) => { box(g, x, y, z, 0.38, 0.04, 0.38, 0, RUBBER, null, true); cone(g, x, y + 0.04, z, 0.15, 0.68, 6, CONE, lite(CONE, 1.1), 0);
-      cyl(g, x, y + 0.36, z, 0.096, 0.12, 6, WHITE, WHITE, 0.08); };
+    const tCone = P11('stozec_kul', (g, x, y, z) => { box(g, x, y, z, 0.38, 0.04, 0.38, 0, RUBBER, null, true); cone(g, x, y + 0.04, z, 0.15, 0.68, 6, CONE, lite(CONE, 1.1), 0);   // P11
+      cyl(g, x, y + 0.36, z, 0.096, 0.12, 6, WHITE, WHITE, 0.08); });   // P11
     // a cone bar from one cone's top to the next: red and white blocks
     const coneBar = (g, a, b, y) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), r = Math.atan2(dz, dx), n = Math.max(2, Math.round(l / 0.4));
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; box(g, a[0] + dx * t, y, a[1] + dz * t, l / n, 0.06, 0.06, r, k % 2 ? WHITE : RED, null, true); } };
     // the A-frame barricade: two A legs, two boards in red and white blocks
-    const aFrame = (g, x, y, z, r) => { const c = Math.cos(r), s = Math.sin(r);
+    const aFrame = P11('zapora', (g, x, y, z, r) => { const c = Math.cos(r), s = Math.sin(r);   // P11
       for (const d of [-0.55, 0.55]) box(g, x + c * d, y, z + s * d, 0.05, 0.95, 0.45, r, STEEL, null, true);
-      for (const h of [0.5, 0.78]) for (let k = 0; k < 4; k++) { const d = (k - 1.5) * 0.3; box(g, x + c * d, y + h, z + s * d, 0.3, 0.16, 0.04, r, k % 2 ? WHITE : RED, null, true); } };
+      for (const h of [0.5, 0.78]) for (let k = 0; k < 4; k++) { const d = (k - 1.5) * 0.3; box(g, x + c * d, y + h, z + s * d, 0.3, 0.16, 0.04, r, k % 2 ? WHITE : RED, null, true); } });   // P11
     // the police motorcycle: white, its two wheels, the fairing, the red lamp over the front
     const motorbike = (g, x, y, z, rot) => { const c = Math.cos(rot), s = Math.sin(rot);
       for (const d of [-0.72, 0.72]) box(g, x + c * d, y, z + s * d, 0.62, 0.62, 0.12, rot, RUBBER, null, false);
@@ -99,18 +100,19 @@
       box(g, p.x, y + 0.4, p.z, 10.5, 2.6, 2.45, rot, body, lite(body, 1.03), true); box(g, p.x, y + 1.7, p.z, 10.52, 0.95, 2.47, rot, [0.42, 0.52, 0.6], null, true);
       box(g, p.x, y + 1.1, p.z, 10.54, 0.18, 2.49, rot, [0.2, 0.46, 0.66], null, true); };
     // a portable toilet: a light blue cabin, the white roof
-    const loo = (p) => { const g = G(p), y = lowY(p, 0.7) - 0.03, r = Math.atan2(-p.oz, -p.ox); box(g, p.x, y, p.z, 1.15, 2.25 + p.y - y, 1.15, r, LOO, null, true); box(g, p.x, p.y + 2.22, p.z, 1.25, 0.12, 1.25, r, WHITE, null, true); };
+    const loo = P11('wc_kul', (p) => { const g = G(p), y = lowY(p, 0.7) - 0.03, r = Math.atan2(-p.oz, -p.ox); box(g, p.x, y, p.z, 1.15, 2.25 + p.y - y, 1.15, r, LOO, null, true); box(g, p.x, p.y + 2.22, p.z, 1.25, 0.12, 1.25, r, WHITE, null, true); });   // P11
     // a one-person folding chair: the seat, the back, the legs
-    const chair = (p, col) => { const g = G(p), r = Math.atan2(-p.oz, -p.ox), c = Math.cos(r), s = Math.sin(r);
+    const chair = P11('stol_kul', (p, col) => { const g = G(p), r = Math.atan2(-p.oz, -p.ox), c = Math.cos(r), s = Math.sin(r);   // P11
       box(g, p.x, p.y + 0.4, p.z, 0.45, 0.04, 0.45, r, col, null, true); box(g, p.x - c * 0.22, p.y + 0.42, p.z - s * 0.22, 0.04, 0.42, 0.45, r, col, null, true);
-      for (const d of [-0.18, 0.18]) box(g, p.x - s * d, p.y - 0.02, p.z + c * d, 0.42, 0.42, 0.03, r, STEEL, null, true); };
+      for (const d of [-0.18, 0.18]) box(g, p.x - s * d, p.y - 0.02, p.z + c * d, 0.42, 0.42, 0.03, r, STEEL, null, true); });   // P11
     // red and white tape at ~1 m on thin white posts every 3 m, broken where a post would stand off the ground, in the water or on another leg
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (!byRoad(p, 0.6, 1.3) || taken(p.x, p.z, 0.2)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.2, 0.05, p.rot, WHITE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.2, 0.05, p.rot, WHITE, null, true);   // P11
         if (a) for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4, P = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u], c = k % 2 ? WHITE : RED;
           g.quadO(P(t0, 0.93), P(t1, 0.93), P(t1, 1.0), P(t0, 1.0), c, [(a.x + p.x) / 2 + p.ox, p.y + 0.95, (a.z + p.z) / 2 + p.oz]);
           g.quadO(P(t0, 0.93), P(t1, 0.93), P(t1, 1.0), P(t0, 1.0), c, [(a.x + p.x) / 2 - p.ox, p.y + 0.95, (a.z + p.z) / 2 - p.oz]); }
+        });   // P11
         a = p; } };
 
     /* ---- groups ---- */

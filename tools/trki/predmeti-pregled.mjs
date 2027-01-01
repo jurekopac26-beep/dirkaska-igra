@@ -33,7 +33,9 @@ function look(vse) {
     k.kosov++; k.oglisc += od; k.najdenih += n; if (n > od) k.vec = (k.vec || 0) + 1;   // (sovpadajoča oglišča sosednjega ali dvojnega izrisa: premaknejo se skupaj, ni napaka)
     { let r = 0; for (let j = 0; j < b.kos.length; j += 3) r = Math.max(r, Math.hypot(b.kos[j] - b.x, b.kos[j + 2] - b.z)); const rb = (KV[b.kind] || {}).rb || 1, rh = (KV[b.kind] || {}).rh || 0.3;   // (narisan kos precej večji ali manjši od vrste v tabeli: napačna vrsta)
       if (r > rb * 1.6 + 0.4 || r < rh * 0.2) { const a = at(b.x, b.z); veliki.push({ kind: b.kind, m: a.m, d: a.d, r: +r.toFixed(2), rb }); } }
-    if (n < od) { const a = at(b.x, b.z); slabi.push({ kind: b.kind, m: a.m, d: a.d, najdenih: n, od }); } b.y = y0[i]; });
+    { const U = new Set(), V = new Set(), F = new Float32Array(b.kos); for (let j = 0; j < F.length; j += 3) U.add(F[j] + ',' + F[j + 1] + ',' + F[j + 2]);   // (svet z indeksiranimi ploskvami ima manj oglišč, kot jih je bilo zgrajenih: šteje, ali je najdeno vsako zgrajeno mesto)
+      for (const r of b.kosR || []) for (let j = 0; j < r.P0.length; j += 3) V.add(r.P0[j] + ',' + r.P0[j + 1] + ',' + r.P0[j + 2]);
+      if (V.size < U.size) { const a = at(b.x, b.z); slabi.push({ kind: b.kind, m: a.m, d: a.d, najdenih: V.size, od: U.size }); } } b.y = y0[i]; });
   Render.frame(1 / 120, 1, P, 'chase', {});
   return { proga: T.def && T.def.id, dolzina: Math.round(T.len), sirina: +(2 * T.w).toFixed(1), predmetov: (R.props || []).length, vrste, trdnih, trdnih_dosegljivih: trdDoseg, kulise: kos, slabi: slabi.slice(0, 30), slabih: slabi.length, neskladni: veliki.slice(0, 12), neskladnih: veliki.length, premaknjeni: ušli.slice(0, 12), premaknjenih: ušli.length, mesta: vse ? mesta : undefined, trdna_mesta: vse ? trd : undefined, tla: !!R.propTla };
 }
