@@ -284,6 +284,7 @@ const World = (function () {
   // lite: the car parks' instanced car (hundreds in view, one shape, a colour each): the same body and glasshouse, the wheels' outer faces, no
   // rims, bumpers, lights or shadow (~170 vertices, not ~330); what is not paint has its colour given negative (-c - 0.002), which the car
   // parks' material (carParkMat) keeps, not tinted by the instance's colour
+  let PARKED = null;   // (P12, opts.parked: the parked cars' places written down instead of built, out.parked; the renderer draws the race's cars there and the race moves them: js/trki/parkirani.js)
   let PC_STARO = false;   // (a frozen track's world: its cars as they were, with their black roofs and dark paints; set by build)
   // a paint darker than about a third grey, lighter in its own hue (black: graphite): brighter first, then the rest of the way towards white
   function pcPaint(c) {
@@ -291,10 +292,14 @@ const World = (function () {
     const f = Math.max(1, Math.min(0.35 / Math.max(l0, 0.01), 0.7 / Math.max(c[0], c[1], c[2], 0.01))), b = c.map((v) => v * f), t = Math.max(0, (0.35 - lum(b)) / (1 - lum(b)));
     return b.map((v) => v + (1 - v) * t);
   }
-  function parkedCar(g, x, y, z, rot, col, kind, lite) {
+  // (P12) a parked car of a track's own shape (its builder's, not parkedCar): where the race's own cars stand instead, its place is taken down
+  // and the builder draws nothing
+  function parkedOwn(x, y, z, rot, col, kind) { if (!PARKED) return false; const c = pcPaint(col); PARKED.push({ x, y, z, rot, col: [c[0], c[1], c[2]], kind }); return true; }
+  function parkedCar(g, x, y, z, rot, col, kind, lite, stay) {
     if (!lite && !PC_STARO) col = pcPaint(col);
     const c = Math.cos(rot), s = Math.sin(rot), P = (lx, ly, lz) => [x + lx * c - lz * s, y + ly, z + lx * s + lz * c];
     const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6, hv = crH(x, z, 78), own = (cc) => lite ? [-cc[0] - 0.002, -cc[1] - 0.002, -cc[2] - 0.002] : cc;
+    if (PARKED && !stay) { if (g && g.dropped) return true; const cc = lite ? pcPaint(col) : col; PARKED.push({ x, y, z, rot, col: [cc[0], cc[1], cc[2]], kind: k, far: lite ? 1 : 0 }); return true; }   // (P12: one of the race's own cars stands here instead, js/trki/parkirani.js; stay: a car with gear built onto it, as it was; far: a distant one, drawn as ours and never hit)
     const L = k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, W = k >= 3 ? 1.9 : 1.8, hx = L / 2, hw = W / 2, yb = k >= 3 ? 0.36 : 0.3, yt = k >= 3 ? 0.98 : 0.8;
     const top = [Math.min(1, col[0] * 1.1 + 0.03), Math.min(1, col[1] * 1.1 + 0.03), Math.min(1, col[2] * 1.1 + 0.035)], side = [col[0] * 0.9, col[1] * 0.9, col[2] * 0.9];   // (the paint: lighter on top)
     let gb, gt, h = 0.52;   // the glasshouse's feet and roof along x (rear, front)
@@ -1354,6 +1359,7 @@ const World = (function () {
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
+    PARKED = opts && opts.parked && !PC_STARO ? [] : null;
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
     for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
@@ -4387,7 +4393,7 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+  function* finish(o, tex) { if (PARKED) { o.parked = PARKED; PARKED = null; } if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
      o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
@@ -5242,7 +5248,7 @@ const World = (function () {
   const API = {
     isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
-    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
+    campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, parkedOwn, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
     nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,

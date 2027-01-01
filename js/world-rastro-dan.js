@@ -78,11 +78,11 @@
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, WHITE, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, WHITE, lite(WHITE, 1.05), p.rot + PI / 4);
     };
     const fire = (p, rot) => {   // the fire brigade's pick-up: solid red, a light bar
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, RED, 5);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, RED, 5, undefined, true);
       box(g, p.x, y + 1.42, p.z, 0.22, 0.12, 1.2, rot, [0.9, 0.9, 0.92], [0.9, 0.2, 0.15], true);
     };
     const ambulance = (p, rot) => {   // the ambulance: a white van with a red band and an orange one, a light bar
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.78, p.z, 4.5, 0.16, 1.93, rot, RED, null, true); box(g, p.x, y + 0.6, p.z, 4.5, 0.1, 1.93, rot, ORANGE, null, true);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.9, 0.2, 0.15], true);
     };
