@@ -473,6 +473,11 @@
       const side = si ? 1 : -1, S = wCut(q, si), at = (o, Y) => Pt(q, side * o, Y - T.hy[q]), c = [0, 1, 2].map(e => lerp(masC[e] * 0.8, S.gc[e], S.t)), D = 0.45, u = S.u / WP, v = Math.max(0.503, 0.998 - (S.yT - S.yM) / WP);
       if (S.yT - S.yM > 0.02) g.quadO(at(S.oT - D, S.yT), at(S.oT, S.yT), at(S.oM, S.yM), at(S.oM - D, S.yM), c, Pt(q - d, side * (S.oT - D / 2), (S.yT + S.yM) / 2 - T.hy[q]), [[u + D / WP, 0.998], [u, 0.998], [u, v], [u + D / WP, v]]);
       if (S.yM - S.yF > 0.8) wRock(gr, d > 0 ? S : wBack(S, -1), d > 0 ? wBack(S, 1) : S, si); };
+    const vNc = [], vN = (i, si, k) => {   // the verge's normal at a point of its cross-section, from its neighbours along and across (no facets on the inside of the hairpins)
+      const key = (i * 5 + k) * 2 + si; if (vNc[key] !== undefined) return vNc[key];
+      const at = (q, e) => { q = clamp(q, 0, N - 2); const v = vp[si][q][clamp(e, 0, 4)]; return Pt(q, (si ? 1 : -1) * v[0], v[1]); }, a = at(i - 1, k), b = at(i + 1, k), c = at(i, k - 1), d = at(i, k + 1);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0], l = Math.hypot(x, y, z) * (y < 0 ? -1 : 1);
+      return vNc[key] = Math.abs(l) > 0.05 ? [x / l, y / l, z / l] : null; };
     let nWall = 0;
     {
       const offs = [-w, -w + 0.55, -w * 0.45, 0, w * 0.45, w - 0.55, w], tileL = 8;
@@ -487,7 +492,8 @@
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gl = new GB(), gv = new GB(true), gw = new GB(true), vS = [];
-        const vq = (a, b, c, d, cols, st) => { const p = gv.P; let q = p.length; while (vS.length < q / 3) vS.push(1); gv.quadUp(a, b, c, d, cols, [wuv(a), wuv(b), wuv(c), wuv(d)]); for (; q < p.length; q += 3) vS.push(st[[a, b, c, d].findIndex(e => e[0] === p[q] && e[1] === p[q + 1] && e[2] === p[q + 2])]); };   // (a quad of the verge with its share of gravel: 1 none, 2 all gravel, 3 to 4 tongues of it running out over the asphalt)
+        const vq = (a, b, c, d, cols, st, ns) => { const p = gv.P, n = gv.N; let q = p.length; while (vS.length < q / 3) vS.push(1); gv.quadUp(a, b, c, d, cols, [wuv(a), wuv(b), wuv(c), wuv(d)]);
+          for (; q < p.length; q += 3) { const e = [a, b, c, d].findIndex(e => e[0] === p[q] && e[1] === p[q + 1] && e[2] === p[q + 2]), m = ns && ns[e]; vS.push(st[e]); if (m && m[0] * n[q] + m[1] * n[q + 1] + m[2] * n[q + 2] > 0.5) { n[q] = m[0]; n[q + 1] = m[1]; n[q + 2] = m[2]; } } };   // (a quad of the verge with its share of gravel: 1 none, 2 all gravel, 3 to 4 tongues of it running out over the asphalt)
         for (let i = c0; i < Math.min(c0 + 60, N - 1); i++) {
           const j = i + 1, v0 = i * T.ds / tileL, v1 = j * T.ds / tileL;
           for (let c = 0; c < offs.length - 1; c++) { const o0 = offs[c], o1 = offs[c + 1];
@@ -498,7 +504,7 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             for (const [o0, y0, t0, o1, y1, t1] of [[w - 0.22, 0.034, 4, w + 0.05, 0.03, 3], [w + 0.05, 0.03, 3, w + sw, -0.02, 2]]) vq(Pt(i, side * o0, y0), Pt(i, side * o1, y1), Pt(j, side * o1, y1), Pt(j, side * o0, y0), [dC, dC, dC, dC], [t0, t1, t1, t0]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              const gi = W[si][i] ? 2 : gS[k], gi1 = W[si][i] ? 2 : gS[k + 1], gj = W[si][j] ? 2 : gS[k], gj1 = W[si][j] ? 2 : gS[k + 1]; vq(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [gi, gi1, gj1, gj]); }
+              const gi = W[si][i] ? 2 : gS[k], gi1 = W[si][i] ? 2 : gS[k + 1], gj = W[si][j] ? 2 : gS[k], gj1 = W[si][j] ? 2 : gS[k + 1]; vq(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [gi, gi1, gj1, gj], [vN(i, si, k), vN(i, si, k + 1), vN(j, si, k + 1), vN(j, si, k)]); }
             const bi = bk[si][i], bj = bk[si][j], wi = W[si][i], wj = W[si][j];
             if (wNx[si][i]) wFace(gw, gv, i, wNx[si][i], si);
             if (bi && bj) { const D = Pt(i, side * (bi.p[1][0] - 0.8), bi.hl - T.hy[i] - 0.32), C = Pt(j, side * (bj.p[1][0] - 0.8), bj.hl - T.hy[j] - 0.32), E = Pt(i, side * bi.o1, bi.hl - T.hy[i] - 0.32), F = Pt(j, side * bj.o1, bj.hl - T.hy[j] - 0.32), ca = wCut(i, si).gc, cb = wCut(j, si).gc;   // the shelf from the foot out to the lower leg's barrier
@@ -804,7 +810,7 @@
     }
     const FAR = API.irFar ? API.irFar(dFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
-    for (const [g, v] of vergeG) { const m = addM(g, gMat); if (m) { const a = new Float32Array(g.P.length / 3).fill(1); a.set(v); m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(a, 1)); } }   // (the verges; on NIZKA the rock ledges are in them)
+    for (const [g, v] of vergeG) { const m = addM(g, gMat); if (m) { m.userData.noAO = true; const a = new Float32Array(g.P.length / 3).fill(1); a.set(v); m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(a, 1)); } }   // (the verges; on NIZKA the rock ledges are in them)
     for (const g of wallG) { const m = addM(g, wMat, true); if (m) m.userData.noAO = true; }   // (no shared contact strip on the faces: the rubble at their foot has its own shade)
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: dAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
