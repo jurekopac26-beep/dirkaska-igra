@@ -935,17 +935,27 @@ const World = (function () {
         const S = (u1 - u0) * (v1 - v0); if (!B || S < B.S - 1e-9) B = { S, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
       const dol = B.lu >= B.lv; return { x: B.u * B.c - B.v * B.s, z: B.u * B.s + B.v * B.c, a: dol ? B.a : B.a + Math.PI / 2, l: dol ? B.lu : B.lv, w: dol ? B.lv : B.lu }; };
     const deb = (C) => C.w >= 0 ? C.w : (C.w = okvir([C]).w);   // (a primitive's thickness)
+    // (a flat board that leans back, such as a corner board on two posts: seen from above it is as deep as it leans, so its thickness is measured across its own plane. Only a piece of at most 8 corners
+    // that stands steeper than 45 degrees; a sloping roof or a tarp stays what it was)
+    const deb3 = (C) => { const w = deb(C); if (w <= 0.1 || C.u > 8 || C.h < w) return w; if (C.w3 === undefined) { const P = C.P, O = C.ord, a = C.a, e = C.a + C.n, i0 = O[a], x0 = P[3 * i0], y0 = P[3 * i0 + 1], z0 = P[3 * i0 + 2];
+      let i1 = i0, m = 0; for (let j = a; j < e; j++) { const i = O[j], d = (P[3 * i] - x0) ** 2 + (P[3 * i + 1] - y0) ** 2 + (P[3 * i + 2] - z0) ** 2; if (d > m) { m = d; i1 = i; } }
+      const ax = P[3 * i1] - x0, ay = P[3 * i1 + 1] - y0, az = P[3 * i1 + 2] - z0; let nx = 0, ny = 0, nz = 0; m = 0;
+      for (let j = a; j < e; j++) { const i = O[j], bx = P[3 * i] - x0, by = P[3 * i + 1] - y0, bz = P[3 * i + 2] - z0, cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx, d = cx * cx + cy * cy + cz * cz; if (d > m) { m = d; nx = cx; ny = cy; nz = cz; } }
+      if (m < 1e-8) C.w3 = w; else { m = Math.sqrt(m); let lo = 0, hi = 0; for (let j = a; j < e; j++) { const i = O[j], d = ((P[3 * i] - x0) * nx + (P[3 * i + 1] - y0) * ny + (P[3 * i + 2] - z0) * nz) / m; if (d < lo) lo = d; if (d > hi) hi = d; } C.w3 = hi - lo; } }
+      return Math.min(w, C.w3); };
     const GC = 2, grid = new Map(), gk = (a, b) => (a + 8192) * 16384 + b + 8192;
     for (const C of K) for (let a = Math.floor(C.x0 / GC); a <= Math.floor(C.x1 / GC); a++) for (let b = Math.floor(C.z0 / GC); b <= Math.floor(C.z1 / GC); b++) { const k = gk(a, b); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(C); }
     const ob = (C, F) => { const e = 0.025, S = new Set(); for (let a = Math.floor((C.x0 - e) / GC); a <= Math.floor((C.x1 + e) / GC); a++) for (let b = Math.floor((C.z0 - e) / GC); b <= Math.floor((C.z1 + e) / GC); b++) { const L = grid.get(gk(a, b)); if (L) for (const c of L) {
       if (c === C || S.has(c) || c.x0 > C.x1 + e || c.x1 < C.x0 - e || c.z0 > C.z1 + e || c.z1 < C.z0 - e || c.y0 > C.y1 + e || c.y1 < C.y0 - e) continue; S.add(c); F(c); } } };
     // 2. seeds and their things
+    // (a thing stands where a car can come if its foot is at the road's level there, or on the ground itself: a tree on a bank above the road is hit by a car that has left the road, a sign on top of a wall is not)
+    const gH0 = typeof o.groundH === 'function' ? o.groundH : null, naTleh = (y0, x, z, i) => { const Y = T.hy[i]; if (y0 <= Y + 0.8 && y0 >= Y - 3) return true; const g = gH0 ? gH0(x, z) : NaN; return Number.isFinite(g) && y0 <= g + 0.8 && y0 >= g - 1.5; };
     const kand = [];
     for (const s of K) {
       if (s.rab || s.u < 8 || !((s.ex <= 0.3 && s.h >= 0.45) || (s.ex <= 0.95 && s.h >= 2.5)) || deb(s) < 0.025) continue;
-      const G = doseg(s.cx, s.cz); if (!G) continue; const Y = T.hy[G.i]; if (s.y0 > Y + 0.8 || s.y0 < Y - 3) continue;
+      const G = doseg(s.cx, s.cz); if (!G || !naTleh(s.y0, s.cx, s.cz, G.i)) continue;
       const base = s.y0, M = [s], in_ = new Set(M), osi = [s]; let slabo = 0;
-      const tanek = (c) => deb(c) <= 0.15, naOsi = (c) => osi.some(p => Math.hypot(p.cx - c.cx, p.cz - c.cz) < 0.6);
+      const tanek = (c) => deb3(c) <= 0.15, naOsi = (c) => osi.some(p => Math.hypot(p.cx - c.cx, p.cz - c.cz) < 0.6);
       for (let k = 0; k < M.length && !slabo; k++) { const m = M[k], mt = tanek(m); ob(m, (c) => {
         if (slabo || in_.has(c)) return;
         if (c.y1 <= base + 0.35 && c.h <= 0.35) return;   // (a slab, a kerb, a mark on the ground)
@@ -963,12 +973,12 @@ const World = (function () {
       let je = 0; if (imajo.size) for (const c of M) { const P = c.P, O = c.ord; for (let j = c.a, e = c.a + c.n; j < e; j++) { const i = O[j]; if (imajo.has(P[3 * i] + ',' + P[3 * i + 1] + ',' + P[3 * i + 2])) { je = 1; break; } } if (je) break; }
       for (const c of M) c.rab = 1;
       if (je || blizu(R.x, R.z, 1.2) || noge.some(c => blizu(c.cx, c.cz, 0.8))) continue;
-      const plosca = M.some(c => noge.indexOf(c) < 0 && deb(c) <= 0.1 && c.y0 >= lo + 0.25 * h && Math.max(c.ex, c.h) >= 0.25), krosnja = M.some(c => deb(c) > 0.15 && c.ex >= 0.6 && c.y1 > lo + 0.6 * h);
+      const plosca = M.some(c => noge.indexOf(c) < 0 && deb3(c) <= 0.1 && c.y0 >= lo + 0.25 * h && Math.max(c.ex, c.h) >= 0.25), krosnja = M.some(c => deb3(c) > 0.15 && c.ex >= 0.6 && c.y1 > lo + 0.6 * h), nagnjena = M.some(c => deb(c) > 0.1 && deb3(c) <= 0.1);
       const pt = Math.max.apply(null, noge.map(c => c.ex)), tanke = noge.every(c => c.ex <= 0.22 && c.h >= 0.55 * h);
       let kind = null;
       const drog = noge.length === 1 && pt <= 0.105 && h > 1.6 && R.l <= 2.5 ? TRKI_PREDMETI.drevesce(h, 0.1) : null;   // (a thin mast: a flagpole, a pole of a pennant line, a post under a tarp. Up to 10 cm it snaps like a small tree, what it carries overhead stays)
       if (R.l <= 0.2 && noge.length === 1 && M.length <= 3) kind = h <= 1.6 ? 'kol_kul' : drog || 'stebri';   // (a lone pole: low it flies off, tall and over 10 cm thick it stands fast)
-      else if (plosca && tanke && noge.length <= 3 && R.w <= 0.6 && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
+      else if (plosca && tanke && noge.length <= 3 && R.w <= (nagnjena ? 1.3 : 0.6) && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
       else if (krosnja && noge.length === 1 && noge[0].ex <= 0.95 && h >= 1.5) kind = TRKI_PREDMETI.drevesce(h, noge[0].ex) || 'stebri';
       else if (noge.length <= 2 && h >= 2.5) kind = drog || 'stebri';
       if (!kind) continue;
@@ -1008,7 +1018,7 @@ const World = (function () {
         if (!sec) { sec = []; rez.set(yk, sec); for (let i = 0; i + 2 < nI; i += 3) for (let a = 0; a < 3; a++) { const p = (ix ? ix[i + a] : i + a) * 3, r = (ix ? ix[i + (a + 1) % 3] : i + (a + 1) % 3) * 3, ya = P[p + 1] - yq, yb = P[r + 1] - yq; if (ya * yb < 0) { const f = ya / (ya - yb); sec.push(Math.hypot(P[p] + (P[r] - P[p]) * f, P[p + 2] + (P[r + 2] - P[p + 2]) * f)); } } }
         let S = 0, c = 0, d = 0; for (const rr of sec) { if (rr * sx < 0.3) { S += rr; c++; } else if (rr * sx < 0.7) d++; }
         t.S += S * sx; t.c += c; t.deb += d; } }
-    for (const t of na.values()) { const h = t.y1 - t.y0; if (h < 2 || t.w > 1.6 * h) continue; const G = doseg(t.x, t.z); if (!G) continue; const Y = T.hy[G.i]; if (t.y0 > Y + 0.8 || t.y0 < Y - 3) continue;
+    for (const t of na.values()) { const h = t.y1 - t.y0; if (h < 2 || t.w > 1.6 * h) continue; const G = doseg(t.x, t.z); if (!G || !naTleh(t.y0, t.x, t.z, G.i)) continue;
       const r = t.c >= 3 ? t.S / t.c : t.deb >= 3 ? 0.45 : 0; if (!r && h >= 3.5) continue;   // (no trunk found, and tall: a big bush, a palm's skirt. It stays scenery)
       const kind = TRKI_PREDMETI.drevesce(h, 2 * r) || (h < 3 ? 'drevesce_2' : null);   // (under 3 m the section 0.6 m up is a bush's foliage, not a trunk: it gives way like a small tree)
       if (!kind) { trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h, 1); continue; }
