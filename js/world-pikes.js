@@ -383,10 +383,10 @@
       // the floor of the forest and the turf above the trees, with the needles, the gravel and the stones showing through it: least of it in the belt of gravel at ~3600-3750 m, next to none below the summit
       if ( pkZel > 0.0 ) {
         vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );
-        float pkZa = smoothstep( 80.0, 245.0, vPkY ), pkZc = ( 0.84 - 0.1 * smoothstep( 205.0, 250.0, vPkY ) + 0.1 * smoothstep( 264.0, 316.0, vPkY ) ) * ( 1.0 - 0.9 * smoothstep( 362.0, 408.0, vPkY ) ) * ( 1.0 - 0.6 * smoothstep( 0.4, 0.9, vCover.x ) ) * ( 1.0 - 0.55 * skM );
-        float pkZm = smoothstep( -0.085, 0.085, 0.5 + 0.27 * ( pkZc - 0.5 ) - pkPm * 0.85 - pkZt.b * 0.15 - ( pkK1.r - 0.7 ) * 0.2 ) * pkPo * ( 1.0 - 0.85 * pkQ ) * ( 1.0 - pkBm ) * pkZel;
-        vec3 pkZh = mix( mix( vec3( 0.8, 1.14, 0.72 ), vec3( 0.95, 1.085, 0.68 ), smoothstep( 0.42, 0.58, pkZt.b * 0.35 + pkK2.r * 0.25 + pkK1.b * 0.4 ) ), mix( vec3( 0.92, 1.085, 0.7 ), vec3( 1.03, 1.04, 0.69 ), smoothstep( 0.42, 0.58, pkZt.b * 0.5 + pkK1.b * 0.5 ) ), pkZa );
-        diffuseColor.rgb = mix( diffuseColor.rgb, pkZh * pkPl * ( 0.5 + 0.66 * pkZt.r ) * ( 1.0 - 0.1 * pkZa ) / max( vColor, vec3( 0.05 ) ), 0.92 * min( pkZm, 1.0 ) ); pkE *= 1.0 - 0.5 * min( pkZm, 1.0 );
+        float pkZa = smoothstep( 80.0, 245.0, vPkY ), pkZs = smoothstep( 0.36, 0.44, pkHt ), pkZc = ( 0.88 - 0.11 * smoothstep( 205.0, 250.0, vPkY ) + 0.1 * smoothstep( 264.0, 316.0, vPkY ) ) * ( 1.0 - 0.9 * smoothstep( 362.0, 408.0, vPkY ) ) * ( 1.0 - 0.6 * smoothstep( 0.4, 0.9, vCover.x ) ) * ( 1.0 - 0.55 * skM );
+        float pkZm = smoothstep( -0.085, 0.085, 0.5 + 0.27 * ( pkZc - 0.5 ) - pkPm * 0.85 - pkZt.b * 0.15 - ( pkK1.r - 0.7 ) * 0.2 ) * pkPo * ( 1.0 - 0.9 * pkZs ) * ( 1.0 - smoothstep( 0.46, 0.56, pkMi ) * smoothstep( 0.72, 0.84, pkSb ) ) * ( 1.0 - 0.85 * pkQ ) * ( 1.0 - pkBm ) * pkZel;
+        vec3 pkZh = mix( mix( vec3( 0.86, 1.115, 0.66 ), vec3( 0.96, 1.08, 0.65 ), smoothstep( 0.42, 0.58, pkZt.b * 0.35 + pkK2.r * 0.25 + pkK1.b * 0.4 ) ), mix( vec3( 0.95, 1.07, 0.67 ), vec3( 1.03, 1.04, 0.67 ), smoothstep( 0.42, 0.58, pkZt.b * 0.5 + pkK1.b * 0.5 ) ), pkZa );
+        diffuseColor.rgb = mix( diffuseColor.rgb, pkZh * min( 1.0, 0.4 + 0.26 / pkLu ) * mix( pkPl, pkLu * PKMEAN * ( 1.17 - 0.11 * pkZa ), 0.75 ) * ( 0.29 + 0.95 * pkZt.a ) * ( 1.0 - 0.1 * pkZa ) / max( vColor, vec3( 0.05 ) ), 0.92 * min( pkZm, 1.0 ) ); pkE *= 1.0 - 0.5 * min( pkZm, 1.0 );
       }
       diffuseColor.rgb *= 1.0 - 0.15 * smoothstep( 310.0, 390.0, vPkY ) * ( 1.0 - smoothstep( 0.82, 0.95, pkSb ) );   // (P18: bare gravel near the summit is darker than it was drawn: Sentinel-2 luma 102-112 against 130 in the valley; snow keeps its white)
       #if NUM_DIR_LIGHTS > 0
@@ -394,9 +394,17 @@
       #endif
     }
   }`;
-  function pkRubTex() {   // (asphalt road) broken rock, 8 m, tileable: r the stones' tone, g their height (angular stones 0.2-1.2 m, the big ones lying on the small), b soft blotches (where litter, grass or tundra shows)
+  function pkTrava(S) {   // (P18) grass seen from above, tileable, mean 0.7: tufts of short blades, their tips light, the gaps between them dark
+    const T = new Float32Array(S * S), r = rng(1929800931); let m = 0;
+    for (let k = 0; k < S * S; k++) T[k] = 0.46 + r() * 0.12;
+    for (let q = 0; q < 1500; q++) { const cx = r() * S, cy = r() * S, R = 6 + r() * 9, t = 0.58 + r() * 0.26, n = 7 + Math.floor(r() * 7), h = r() * TAU;
+      for (let b = 0; b < n; b++) { const a = h + (r() + r() - 1) * 1.5, l = R * (0.5 + r() * 0.5), w = (r() - 0.5) * 1.1, u = t * (0.84 + r() * 0.32);
+        for (let e = 0; e < l; e += 0.7) { const f = e / l, X = Math.floor(cx + Math.cos(a + w * f) * e + S) % S, Y = Math.floor(cy + Math.sin(a + w * f) * e + S) % S; T[Y * S + X] = u * (0.74 + 0.62 * f - 0.3 * f * f); } } }
+    for (let k = 0; k < S * S; k++) m += T[k]; m = 0.7 * S * S / m; for (let k = 0; k < S * S; k++) T[k] *= m; return T;
+  }
+  function pkRubTex() {   // (asphalt road) broken rock, 8 m, tileable: r the stones' tone, g their height (angular stones 0.2-1.2 m, the big ones lying on the small), b soft blotches (where litter, grass or tundra shows), a grass seen from above (pkTrava)
     if (pkRTex) return pkRTex;
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(7751);
+    const S = 256, d = new Uint8ClampedArray(S * S * 4), r = rng(7751), T = pkTrava(S);
     const A = new Float32Array(S * S), H = new Float32Array(S * S);
     for (let k = 0; k < S * S; k++) { A[k] = 0.5 + r() * 0.16; H[k] = 0.04 + r() * 0.1; }   // grit between the stones
     for (const [n, r0, r1, h] of [[3600, 0.8, 2.2, 0.16], [700, 1.8, 4.2, 0.32], [60, 3, 5.5, 0.5], [5, 5, 8, 0.7]]) for (let q = 0; q < n; q++) {   // three sizes of stone, each an angular outline with a tilted flat top and broken edges, a dark line along its foot
@@ -408,9 +416,8 @@
     const B = new Float32Array(S * S), rb = rng(1929800795);   // (the blotches' own stream, continuing where round 16's stones left it: grass and tundra stay where they were measured)
     for (const [n, a] of [[4, 0.42], [9, 0.3], [21, 0.18], [50, 0.1]]) { const V = Array.from({ length: n * n }, () => rb()), w = S / n;
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const u = i / w, v = j / w, a0 = Math.floor(u), b0 = Math.floor(v), f = sstep(0, 1, u - a0), g = sstep(0, 1, v - b0), P = (p, q) => V[(q % n) * n + p % n]; B[j * S + i] += a * lerp(lerp(P(a0, b0), P(a0 + 1, b0), f), lerp(P(a0, b0 + 1), P(a0 + 1, b0 + 1), f), g); } }
-    for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(B[k], 0, 1) * 255; d[o + 3] = 255; }
-    x.putImageData(img, 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = pkFilt(); t.anisotropy = PK_NIZ ? 4 : 8;
+    for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(A[k], 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(B[k], 0, 1) * 255; d[o + 3] = clamp(T[k], 0, 1) * 255; }
+    const t = new THREE.DataTexture(new Uint8Array(d.buffer), S, S, THREE.RGBAFormat); t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = pkFilt(); t.magFilter = THREE.LinearFilter; t.anisotropy = PK_NIZ ? 4 : 8; t.needsUpdate = true;
     return (pkRTex = t);
   }
   let pkBTex = null;
@@ -473,7 +480,7 @@
     ['float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;', 'float pkSh = 0.0, pkSg = 0.0; if ( pkSn > 0.0 ) { pkSg = 0.5; if ( pkBd > 0.0 ) pkSg = mix( pkSg, texture2D( pkRub, pkSv ).b, pkBd ); pkSh = texture2D( pkRub, pkSu ).b * 0.7 + pkSg * 0.3; }'],
     ['float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;',
       'float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - pkSg * 0.3; if ( pkBl > 0.0 ) pkSd += pkBl * 0.3 * ( pkSg - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b );'],
-    ['vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );', 'vec4 pkZt = vec4( 0.7, 0.2, 0.5, 1.0 ); if ( pkBl > 0.0 ) pkZt = mix( pkZt, texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 ), pkBl );'],
+    ['vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );', 'vec4 pkZt = vec4( 0.7, 0.2, 0.5, 0.7 ); if ( pkBl > 0.0 ) pkZt = mix( pkZt, texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 ), pkBl );'],
     ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBd > 0.0 ) {'],
     ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBd, pkQ ); }'],
     ['vec4 skR = texture2D( pkRub, skU * 1.09 ), skR2 = texture2D( pkRub, skU * mat2( 0.37, 0.22, -0.22, 0.37 ) + 0.37 );', 'vec4 skR = pkK1, skR2 = pkK2;'],
