@@ -48,10 +48,13 @@
     const pos = (i, sd, off, a) => [T.px[i] + T.nx[i] * sd * off + T.tx[i] * a, T.pz[i] + T.nz[i] * sd * off + T.tz[i] * a];
     const step = Math.max(1, Math.round(5 / T.ds));
     const L = World.ext.pikesListje && World.ext.pikesListje.zivo() ? World.ext.pikesListje : null;   // (clumps of needles and leaves: cards of the leaf atlas, js/world-pikes.js)
-    // with the atlas the shared builder draws every bush and tuft as three upright cards: from the chase camera, right above them, a flat star. So the junipers, cinquefoils and cushions are low domes of small clusters
-    // and the sedges small tussocks, two or three together (each still takes exactly one number from R, as the shared builder does; the rest comes from the place)
-    const leaf = !!(L && BT.snop && BT.bush), no = () => 0, mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
-    const dome = (x, y, z, rh, rv, sz, col, n, seed) => { R(); L.krosnja(x, y, z, rh, rv, sz, mul(col, 1.5), n, L.H(x, z, seed)); };
+    // with the atlas the shared builder draws every bush and tuft as three cards: from the chase camera, right above them, one large flat star. So each plant is a few small clumps close together, the middle ones taller;
+    // they go in with the roadside's own tufts, so without a draw call of their own (each plant still takes exactly one number from R, as the shared builder does; the rest comes from the place)
+    const leaf = !!(L && BT.snop && BT.bush), no = () => 0, niz = API.LOD && API.LOD.tier === 0;
+    const grm = (draw, x, z, r, w, h, col, n, seed) => {
+      R(); if (niz) { n = Math.ceil(n / 2); w *= 1.25; } const H = L.H(x, z, seed), a0 = H() * tau;
+      for (let q = 0; q < n; q++) { const u = Math.sqrt((q + 0.25) / n), a = a0 + q * 2.4, X = x + Math.cos(a) * r * u, Z = z + Math.sin(a) * r * u, e = (1.12 - 0.4 * u) * (0.85 + 0.3 * H()), b = 0.9 + 0.2 * H(); draw(null, X, gH(X, Z), Z, w * (0.85 + 0.3 * H()), h * e, [col[0] * b, col[1] * b, col[2] * b], no); }
+    };
     // the dusty plants and the gravel fans are the gravel road's; the paved 'pikes' takes only the ponderosa pines below (Matej, Odločitve 6. 12.)
     if (T.def.id === 'pikesg') for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br[i] : T.bl[i];
@@ -65,14 +68,14 @@
         const d = 0.45 * Math.exp(-(off - bar) / 7);   // the dust on the leaves: heavy by the road, gone by ~20 m
         const g = soft.get(x, z);
         if (c === 1 || c === 2) {
-          if (r3 < 0.45) { const s = 0.7 + R() * 0.9, h = s * (c === 2 ? 0.35 : 0.5), col = dusted(R, C.juniper, d); if (leaf) dome(x, y + h * 0.66, z, s * 0.82, h * 0.48, 0.26 + s * 0.2, col, 12, 6471); else cushion(g, x, y, z, s, h, col, R); st.brin++; }
+          if (r3 < 0.45) { const s = 0.7 + R() * 0.9, h = s * (c === 2 ? 0.35 : 0.5), col = dusted(R, C.juniper, d); if (leaf) grm(BT.bush, x, z, s * 0.52, 0.2 + s * 0.12, 0.26 + h * 0.3, col, 7, 6471); else cushion(g, x, y, z, s, h, col, R); st.brin++; }
           else if (r3 < 0.75) { soil(soft, gH, x, z, 0.8 + R() * 0.7, dusted(R, C.kinni, d * 0.8), R, 0.04); st.medvednica++; }
-          else { const s = 0.45 + R() * 0.35, col = dusted(R, C.cinque, d); if (leaf) dome(x, y + s * 0.52, z, s * 0.6, s * 0.42, 0.23, col, 10, 6473); else tuft(g, x, y, z, s, s * 1.3, col, R, 6); st.petoprstnik++; }
+          else { const s = 0.45 + R() * 0.35, col = dusted(R, C.cinque, d); if (leaf) grm(BT.bush, x, z, s * 0.34, s * 0.36, s * 0.62, col, 4, 6473); else tuft(g, x, y, z, s, s * 1.3, col, R, 6); st.petoprstnik++; }
         } else {
-          if (r3 < 0.5) { const s = 0.25 + R() * 0.25, col = dusted(R, C.campion, d * 0.7); if (leaf) dome(x, y + s * 0.2, z, s * 0.55, s * 0.14, 0.17, col, 7, 6475); else cushion(g, x, y, z, s, s * 0.32, col, R); st.blazinice++; }
+          if (r3 < 0.5) { const s = 0.25 + R() * 0.25, col = dusted(R, C.campion, d * 0.7); if (leaf) grm(BT.bush, x, z, s * 0.42, s * 0.3, s * 0.36, col, 3, 6475); else cushion(g, x, y, z, s, s * 0.32, col, R); st.blazinice++; }
           else { const s = 0.2 + R() * 0.15, col = dusted(R, C.sedge, d * 0.6); st.sasi++;
             if (!leaf) tuft(g, x, y, z, s, s * 1.8, col, R, 5);
-            else { R(); const H = L.H(x, z, 6477); for (let q = H() < 0.5 ? 2 : 3; q--;) { const a = H() * tau, r = q * 0.3, f = 0.45 + 0.3 * H(), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; BT.snop(g, X, gH(X, Z), Z, s * f, s * 1.5 * f, col, no); } } }
+            else grm(BT.snop, x, z, 0.4, s * 0.55, s * 0.85, col, 3, 6477); }
         }
       }
       // a fan of washed-off gravel below the road, where the ground at ~6 m out lies well under it (every ~70 m a side, at random)
