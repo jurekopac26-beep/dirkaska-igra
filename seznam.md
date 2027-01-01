@@ -168,3 +168,5 @@ Vrstni red ob prostem mestu: table mešano, P25, P28, P29, P6, P7, P8, P10, N1 d
 Končano: P19 (6cd5624f3), P2k (c6f47e3bf).
 
 M0, dodatna zahteva uporabnika: motor in deli v karoseriji pod pokrovom pri vseh vozilih, brez lebdeče police; slike SUPERKOMBI, PERUN, MEDVED in avto z motorjem zadaj pred začetkom P2e pokazati uporabniku.
+
+Za P28: `tests/sola-telesa-svet.test.js`, strel pri 100 m/s v parkiran avto v mestu (520.57, 182.90) gre 0,488 m v telo (meja okoli 0,41 m), tudi na krog16; meje ne dvigni, popravi trk.
