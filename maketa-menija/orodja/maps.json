@@ -1,0 +1,1128 @@
+[
+ [
+  "aguascalientes",
+  "top",
+  "top-aguascalientes",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "batangas",
+  "top",
+  "top-batangas",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "bikernieki",
+  "top",
+  "top-bikernieki",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "buriram",
+  "top",
+  "top-buriram",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "canaries",
+  "top",
+  "top-canaries",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "cusco",
+  "top",
+  "top-cusco",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "eljem",
+  "top",
+  "top-eljem",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "ella",
+  "top",
+  "top-ella",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "vrsic",
+  "top",
+  "top-vrsic",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "pikes",
+  "top",
+  "top-pikes",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "ouninpohja",
+  "top",
+  "top-ouninpohja",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "gora",
+  "top",
+  "top-gora",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "jezero",
+  "top",
+  "top-jezero",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "riviera",
+  "top",
+  "top-riviera",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "monaco",
+  "top",
+  "top-monaco",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "rbring",
+  "top",
+  "top-rbring",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "suzuka",
+  "top",
+  "top-suzuka",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "spa",
+  "top",
+  "top-spa",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "nring",
+  "top",
+  "top-nring",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "izoard",
+  "top",
+  "top-izoard",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "kanaba",
+  "top",
+  "top-kanaba",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "koli",
+  "top",
+  "top-koli",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "isuna",
+  "top",
+  "top-isuna",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "medvode",
+  "top",
+  "top-medvode",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "baldy",
+  "top",
+  "top-baldy",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "beartooth",
+  "top",
+  "top-beartooth",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "bigsur",
+  "top",
+  "top-bigsur",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "detroit",
+  "top",
+  "top-detroit",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "maunakea",
+  "top",
+  "top-maunakea",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "moki",
+  "top",
+  "top-moki",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "longford",
+  "top",
+  "top-longford",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "newcastle",
+  "top",
+  "top-newcastle",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0,
+   "skirt": false
+  }
+ ],
+ [
+  "townsville",
+  "top",
+  "top-townsville",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "chapman",
+  "top",
+  "top-chapman",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true,
+   "skirt": false
+  }
+ ],
+ [
+  "koror",
+  "top",
+  "top-koror",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "kotor",
+  "top",
+  "top-kotor",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "llogara",
+  "top",
+  "top-llogara",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "lombok",
+  "top",
+  "top-lombok",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "luanda",
+  "top",
+  "top-luanda",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "lusail",
+  "top",
+  "top-lusail",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "mapileng",
+  "top",
+  "top-mapileng",
+  {
+   "hide": [
+    "meglica"
+   ],
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "sani",
+  "top",
+  "top-sani",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "marrakesh",
+  "top",
+  "top-marrakesh",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "montreal",
+  "top",
+  "top-montreal",
+  {
+   "keepWide": [
+    "mtWater"
+   ],
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "toronto",
+  "top",
+  "top-toronto",
+  {
+   "keepWide": true,
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "troisrivieres",
+  "top",
+  "top-troisrivieres",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "greatalpine",
+  "top",
+  "top-greatalpine",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "hotham",
+  "top",
+  "top-hotham",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "monterey",
+  "top",
+  "top-monterey",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "mulholland",
+  "top",
+  "top-mulholland",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "palomar",
+  "top",
+  "top-palomar",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "riverside",
+  "top",
+  "top-riverside",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "uncompahgre",
+  "top",
+  "top-uncompahgre",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "medeu",
+  "top",
+  "top-medeu",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "mombasa",
+  "top",
+  "top-mombasa",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "ngorongoro",
+  "top",
+  "top-ngorongoro",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "pembrey",
+  "top",
+  "top-pembrey",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "portobelo",
+  "top",
+  "top-portobelo",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "portomoniz",
+  "top",
+  "top-portomoniz",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "quezaltepeque",
+  "top",
+  "top-quezaltepeque",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "iroha",
+  "top",
+  "top-iroha",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "harju",
+  "top",
+  "top-harju",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "caracoles",
+  "top",
+  "top-caracoles",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "rastro",
+  "top",
+  "top-rastro",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "katu",
+  "top",
+  "top-katu",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "tianmen",
+  "top",
+  "top-tianmen",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "bangsaen",
+  "top",
+  "top-bangsaen",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "balea",
+  "top",
+  "top-balea",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "bathurst",
+  "top",
+  "top-bathurst",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "livorno",
+  "top",
+  "top-livorno",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "furka",
+  "top",
+  "top-furka",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "gudauri",
+  "top",
+  "top-gudauri",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "ghoufi",
+  "top",
+  "top-ghoufi",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "hakone",
+  "top",
+  "top-hakone",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "riohondo",
+  "top",
+  "top-riohondo",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sakhir",
+  "top",
+  "top-sakhir",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sepang",
+  "top",
+  "top-sepang",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sosnova",
+  "top",
+  "top-sosnova",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "seoul",
+  "top",
+  "top-seoul",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sacalobra",
+  "top",
+  "top-sacalobra",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "santoantao",
+  "top",
+  "top-santoantao",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "savusavu",
+  "top",
+  "top-savusavu",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "ujarras",
+  "top",
+  "top-ujarras",
+  {
+   "hide": [
+    "ujDolina"
+   ],
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "vaoala",
+  "top",
+  "top-vaoala",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "chamarel",
+  "top",
+  "top-chamarel",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "isalo",
+  "top",
+  "top-isalo",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "killar",
+  "top",
+  "top-killar",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "krasnahorka",
+  "top",
+  "top-krasnahorka",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "envalira",
+  "top",
+  "top-envalira",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "hiva",
+  "top",
+  "top-hiva",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "kagerod",
+  "top",
+  "top-kagerod",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "kildare",
+  "top",
+  "top-kildare",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "silkeborg",
+  "top",
+  "top-silkeborg",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "tapini",
+  "top",
+  "top-tapini",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "tatev",
+  "top",
+  "top-tatev",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "trebevic",
+  "top",
+  "top-trebevic",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "tuzla",
+  "top",
+  "top-tuzla",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "zandvoort",
+  "top",
+  "top-zandvoort",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "zurich",
+  "top",
+  "top-zurich",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "pikesg",
+  "top",
+  "top-pikesg",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "london",
+  "top",
+  "top-london",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "sipka",
+  "top",
+  "top-sipka",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "rio",
+  "top",
+  "top-rio",
+  {
+   "W": 1100,
+   "H": 830,
+   "wet": true,
+   "pad": 1.0
+  }
+ ],
+ [
+  "dades",
+  "top",
+  "top-dades",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "hafit",
+  "top",
+  "top-hafit",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "kudowa",
+  "top",
+  "top-kudowa",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ],
+ [
+  "sogeri",
+  "top",
+  "top-sogeri",
+  {
+   "W": 824,
+   "H": 620,
+   "wet": true
+  }
+ ]
+]

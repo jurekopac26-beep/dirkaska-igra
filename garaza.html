@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0e1626">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<meta name="darkreader-lock">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Real Roads Atlas · Garaža</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/garage.css">
+<script src="js/sence.js"></script>
+</head>
+<body>
+<!-- The garage: opened from the menu's "Tvoj avto" card (joined with the menu later). The car on the turntable in the workshop above,
+     its upgrades, service and paint below; each change plays its animation on the car. -->
+<div id="g-app">
+  <div id="g-demo" class="g-demo">
+    <span class="g-demo-l">MOCKUP</span>
+    <small class="g-ver" id="g-ver" hidden></small>
+    <div class="g-modes" id="g-modes"><button data-mode="game">Kariera</button><button data-mode="free">Brezplačno</button><button data-mode="full">Polna igra</button><button data-mode="vet">Veteran</button></div>
+    <button class="g-ico" data-act="reset" aria-label="Ponastavi"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3.5v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="g-ico g-lang" data-act="lang" id="g-lang">EN</button>
+    <button class="g-ico" data-act="demo-off" aria-label="Skrij"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  </div>
+
+  <!-- the workshop over the whole screen (the picture raised a little: Garage3D.shift), the page's buttons over it: Izberi progo and the
+       coins at the top; the cars before and after it (their names in them; the car's own name only for the ear), back and Izberi at the bottom; a tapped part's menu (g-menu) -->
+  <div class="g-stage" id="g-stage">
+    <canvas id="g-gl"></canvas>
+    <div class="g-chip" id="g-chip"></div>
+    <div class="g-steps" id="g-steps"><span class="d"></span><div class="bx"><b class="l"></b><span class="pr"><i></i></span></div><button class="sk" data-act="skip">PRESKOČI ›</button></div>   <!-- (a show's bar as it runs (the plates' an_common): its stages, the step now as a sentence and its line; PRESKOČI: to its end at once) -->
+    <button class="g-popravi" id="g-popravi" data-act="popravi" hidden>Popravi</button>   <!-- (the car came from a race damaged: the bodywork service from here) -->
+    <button class="g-pp" id="g-pp" data-act="pp">PREJ</button>   <!-- (PREJ/POTEM after a part or the paint: the car before, then again now) -->
+    <div class="g-load" id="g-load"><div class="g-spin"></div><p>Odpiram garažo …</p></div>
+  </div>
+
+  <header class="g-head">
+    <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
+    <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
+  </header>
+  <div class="g-vrsta" id="g-vrsta" role="group" aria-label="Vrsta vozil">
+    <button data-act="osebna" aria-label="Osebna vozila" aria-pressed="true"><svg viewBox="0 0 28 20"><path d="M1.5 14.5v-4l4-1.2L9 4.6h8.6l4.2 4.6 4.7 1.2v4.1h-2.3a3 3 0 0 0-6 0h-8a3 3 0 0 0-6 0z" fill="currentColor"/><path d="M10 6.2h3v3H7.9zM14.4 6.2h2.5l2.7 3h-5.2z" fill="var(--bg)"/><circle cx="7.2" cy="14.8" r="2.1" fill="currentColor"/><circle cx="21.2" cy="14.8" r="2.1" fill="currentColor"/></svg></button>
+    <button data-act="velika" aria-label="Velika vozila" aria-pressed="false"><svg viewBox="0 0 28 20"><path d="M1 2.5h16v12h-2a3 3 0 0 0-6 0H1zM18 5.5h4.6l3.9 4.6v4.4h-1.3a3 3 0 0 0-6 0H18z" fill="currentColor"/><path d="M19.6 7.1h2.2l2.3 2.9h-4.5z" fill="var(--bg)"/><circle cx="12" cy="14.8" r="2.1" fill="currentColor"/><circle cx="22.2" cy="14.8" r="2.1" fill="currentColor"/></svg></button>
+  </div>
+
+  <div class="g-low" id="g-low">
+    <div class="g-namerow"><h2 id="g-name">LEV S</h2><small id="g-sub"></small></div>
+    <div class="g-cars2">
+      <button class="g-cb prev" data-act="prev" id="g-prev" aria-label="Prejšnji avto"><b>«</b><span class="th"></span><i class="nm"></i></button>
+      <button class="g-cb next" data-act="next" id="g-next" aria-label="Naslednji avto"><i class="nm"></i><span class="th"></span><b>»</b></button>
+    </div>
+    <footer class="g-foot">
+      <button class="g-btn g-btn-back" data-act="back" aria-label="Nazaj"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="g-btn g-btn-rent" id="g-rent" data-act="rent" hidden>Najemi</button>
+      <button class="g-btn g-btn-go" id="g-go" data-act="go">Izberi</button>
+    </footer>
+  </div>
+  <div class="g-menu" id="g-menu" aria-live="polite"></div>
+  <div class="g-guide" id="g-guide"></div>
+  <div class="g-toast" id="g-toast"></div>
+</div>
+
+<script src="js/vendor/three.r128.min.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/data/deli.js"></script>
+<script src="js/deli.js"></script>
+<script src="js/deli/spredaj.js"></script>
+<script src="js/deli/zadaj.js"></script>
+<script src="js/deli/streha.js"></script>
+<script src="js/deli/bok.js"></script>
+<script src="js/deli/barve.js"></script>
+<script src="js/deli/skriti.js"></script>
+<script src="js/deli/stara.js"></script>
+<script src="js/cars/miska.js"></script>
+<script src="js/cars/kolibri.js"></script>
+<script src="js/cars/raketa.js"></script>
+<script src="js/cars/jezek.js"></script>
+<script src="js/cars/sokol.js"></script>
+<script src="js/cars/panter.js"></script>
+<script src="js/cars/jelen.js"></script>
+<script src="js/cars/lisica.js"></script>
+<script src="js/cars/perun.js"></script>
+<script src="js/cars/skorpijon.js"></script>
+<script src="js/cars/modras.js"></script>
+<script src="js/cars/jastreb.js"></script>
+<script src="js/cars/gad.js"></script>
+<script src="js/cars/blisk.js"></script>
+<script src="js/cars/lev.js"></script>
+<script src="js/cars/zmaj.js"></script>
+<script src="js/cars/pescenjak.js"></script>
+<script src="js/cars/medved.js"></script>
+<script src="js/cars/hrosc.js"></script>
+<script src="js/cars/gozdar.js"></script>
+<script src="js/cars/kozorog.js"></script>
+<script src="js/cars/tiger.js"></script>
+<script src="js/cars/tornado.js"></script>
+<script src="js/cars/strelica.js"></script>
+<script src="js/cars/mravlja.js"></script>
+<script src="js/cars/bizon.js"></script>
+<script src="js/cars/titan.js"></script>
+<script src="js/cars/kamen.js"></script>
+<script src="js/cars/superkombi.js"></script>
+<script src="js/cars/predsednik.js"></script>
+<script src="js/cars/goljat.js"></script>
+<script src="js/cars/levs.js"></script>
+<script src="js/cars/levk.js"></script>
+<script src="js/cars/osa.js"></script>
+<script src="js/cars/sakal.js"></script>
+<script src="js/cars/gams.js"></script>
+<script src="js/cars/orel.js"></script>
+<script src="js/cars/merjasec.js"></script>
+<script src="js/cars/kuna.js"></script>
+<script src="js/cars/ris.js"></script>
+<script src="js/cars/vidra.js"></script>
+<script src="js/cars/tur.js"></script>
+<script src="js/cars/vran.js"></script>
+<script src="js/cars/cisterna.js"></script>
+<script src="js/cars/zrcalni.js"></script>
+<script src="js/cars/kondor.js"></script>
+<script src="js/cars/zlatica.js"></script>
+<script src="js/cars/mrmot.js"></script>
+<script src="js/cars/skobec.js"></script>
+<script src="js/cars/mrozdirka.js"></script>
+<script src="js/cars/sovadirka.js"></script>
+<script src="js/cars/hudournik.js"></script>
+<script src="js/cars/srsen.js"></script>
+<script src="js/cars/los4x4.js"></script>
+<script src="js/cars/mamut.js"></script>
+<script src="js/cars/nosorogmt.js"></script>
+<script src="js/cars/slonmt.js"></script>
+<script src="js/data/ograje.js"></script>
+<script src="js/data/ovire.js"></script>
+<script src="js/trki/snovi.js"></script>
+<script src="js/trki/celo.js"></script>
+<script src="js/trki/drsenje.js"></script>
+<script src="js/trki/potisk.js"></script>
+<script src="js/trki/stik.js"></script>
+<script src="js/trki/pristanek-nova.js"></script>
+<script src="js/trki/splet.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tex.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/garage-anim-deli.js"></script>
+<script src="js/garaza-detajl/seznam.js"></script>
+<script src="js/garaza-detajl/osnova.js"></script>
+<script src="js/garage-odpiranje.js"></script>
+<script src="js/garage-odpiranje-stare.js"></script>
+<script src="js/garage3d.js"></script>
+<script src="js/garage-shop.js"></script>
+<script src="js/shramba.js"></script>
+<script src="js/denar.js"></script>
+<script src="js/tester.js"></script>
+<script src="js/garage-klik.js"></script>
+<script src="js/garage.js"></script>
+</body>
+</html>

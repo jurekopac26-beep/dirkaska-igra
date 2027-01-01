@@ -1,0 +1,909 @@
+/* =========================================================================
+   WORLD — Tapini, Papua Nova Gvineja (theme 'tapini'): the data-driven builder of the short roads (World.gore, js/world-gore.js) with this road's style;
+   the tanker's road 5: the grey-brown earth road along the steep forested valley side, grass on the spurs; the hill rainforest above and below it, the Loloipa in the gorge (def.riverBeds); parrots. No drop at the road's edge (no def.drops): the ground falls into the gorge
+   from ~10-20 m off the road; no guardrails, poles, posts or signs. Made by tools/nova-proga.mjs, the style by hand.
+   Its own, since 25. 12. 2026 (docs/proge/tapini.md, "Videz"): the drawn mud, ruts, puddles and logs of the road (cesta), the bank with its cut in the clay (breg, usek), the undergrowth
+   (podrast), trees with leaves (gozd), and on higher quality the forest to the far side of the gorge (dalec) and the river (reka), with a longer view (out.fogAt). All drawn: no collision, no physics.
+   ========================================================================= */
+(function () {
+  'use strict';
+  if (typeof World === 'undefined' || !World.gore) return;
+  const API = World.api, { clamp, crAt, lerp, rng, rpHash, sstep, vrDist, vrGround, vrLC, vrLCf, vrNear, vrSlope, vrWater } = API;
+  let T; API.sync.push(() => { ({ T } = API); });
+  const TAU = Math.PI * 2;
+  const EDGE = 0.7;           // no leaf of the roadside plants nearer to the road's edge (Track.wAt) than this (the road's earth edge ends 0.6 m past it)
+  const SLOPE = [472, 560];   // the half-overgrown slope left of the road, metres after the start (docs/proge/tapini.md, "Rob ceste in pobočje")
+
+  /* The road's edge and the slope (the Odločitve cards of 22. 12. 2026: "rob gozda" 1, "pobočje" 3). Static scenery, no collision; the plants in chunks of their own (65 m), which cast no
+     shadow on the lowest quality (the phone's budget); nothing on the road or on its earth edge, which ends 0.6 m past the road's edge (no leaf nearer than EDGE).
+     - the forest's edge: thick undergrowth and ferns right up to the road on both sides (podrast(), on the bank's strip of usek());
+     - the slope at 472-560 m on the left: bare brown earth in patches between the grass, here (draped on the terrain's own triangles, 7 cm above them; beside the road the strip shows
+       the same earth itself), and young growth on it (podrast()).
+     Own random stream: the builder's is not drawn from. */
+  function rob(ctx, LC) {
+    if (!T || !T.def || T.def.id !== 'tapini') return;
+    const st = World.ext.tapini.stats = { ferns: 0, shrubs: 0, saplings: 0, patchTris: 0, slopePlants: 0, trees: 0, steepTrees: 0, young: 0 }, R = rng(50577), { scen, excluded, CR } = ctx;
+    const s0 = T.startS, sMax = (T.N - 3) * T.ds, G = API.VR.G, VRC = API.VRC;
+    const hsh = (i, j) => rpHash(i + 7919, j - 10473), vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+      return lerp(lerp(hsh(i, j), hsh(i + 1, j), a), lerp(hsh(i, j + 1), hsh(i + 1, j + 1), a), b); };
+    const people = (x, z, r) => { for (let a = Math.floor((x - r) / 0.8); a <= Math.floor((x + r) / 0.8); a++) for (let b = Math.floor((z - r) / 0.8); b <= Math.floor((z + r) / 0.8); b++) if (CR.sp.has(a + ',' + b)) return true; return false; };
+    const busy = (x, z, r) => excluded(x, z) || people(x, z, r) || vrLCf(x, z, 5) > 0.2 || vrLCf(x, z, 3) > 0.4;
+
+    /* ---- the slope's bare earth: which sub-triangles of the terrain's cells are brown ---- */
+    const cl = []; for (let s = s0 + SLOPE[0] - 16; s <= s0 + SLOPE[1] + 16; s += 2) { const q = crAt(clamp(s, 2, sMax)); cl.push([q.px, q.pz, q.nx, q.nz, s - s0, q.bl]); }
+    // (x, z) on the slope: 0 off it, to 1 well inside (left of the road, beyond the verge's strip, to ~65 m out, the ends and the far edge ragged)
+    const onSlope = (x, z) => { let b = null, bd = 1e9; for (const c of cl) { const d = (x - c[0]) ** 2 + (z - c[1]) ** 2; if (d < bd) { bd = d; b = c; } }
+      const lat = -((x - b[0]) * b[2] + (z - b[1]) * b[3]), e = 14 * (vn(x / 9 + 3.7, z / 9 - 8.1) - 0.5);
+      if (lat < b[5] + 2.0 || lat > 74) return 0;
+      return sstep(SLOPE[0] - 9, SLOPE[0] + 6, b[4] + e) * sstep(SLOPE[1] + 9, SLOPE[1] - 6, b[4] + e) * sstep(70, 52, lat + e) * sstep(b[5] + 2.0, b[5] + 3.2, lat); };
+    onSlopeT = (x, z) => onSlope(x, z) > 0.2;
+    const bare = (x, z) => 0.58 * vn(x / 6.2, z / 6.2) + 0.3 * vn(x / 2.7 + 31, z / 2.7 - 17) + 0.12 * vn(x / 1.1, z / 1.1);   // (~0.5 on average)
+    const bareF = (x, z) => { const f = onSlope(x, z); return f > 0 ? bare(x, z) - (1 - f) * 0.5 - 0.53 : -1; }, isBare = (x, z) => bareF(x, z) > 0;   // (bare where positive: a little under half of the slope)
+    {
+      const EARTH = [0.47, 0.36, 0.26], n = 5, d = VRC / n, LIFT = 0.07;
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cl) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); z0 = Math.min(z0, c[1]); z1 = Math.max(z1, c[1]); }
+      const i0 = Math.max(1, Math.floor((x0 - 80 - G.x0) / VRC)), i1 = Math.min(G.nx - 3, Math.ceil((x1 + 80 - G.x0) / VRC)), j0 = Math.max(1, Math.floor((z0 - 80 - G.z0) / VRC)), j1 = Math.min(G.nz - 3, Math.ceil((z1 + 80 - G.z0) / VRC));
+      const vtx = (x, z) => { const h = vrGround(x, z), nx = -(vrGround(x + 2.5, z) - vrGround(x - 2.5, z)) / 5, nz = -(vrGround(x, z + 2.5) - vrGround(x, z - 2.5)) / 5, l = Math.hypot(nx, 1, nz);
+        const k = 0.8 + 0.3 * vn(x / 3.1 - 5, z / 3.1 + 2) + 0.12 * vn(x / 0.9, z / 0.9), t = 0.5 * vn(x / 5 + 11, z / 5);   // (lighter and darker earth; here and there greyer, drier)
+        return { p: [x, h + LIFT, z], n: [nx / l, 1 / l, nz / l], c: [EARTH[0] * k * (1 - 0.06 * t), EARTH[1] * k, EARTH[2] * k * (1 + 0.18 * t)], f: bareF(x, z) }; };
+      // the point on the edge A-B where the patch ends (still in the plane of the terrain's triangle)
+      const cut = (A, B) => { const t = A.f / (A.f - B.f), m = (k, q) => lerp(A[q][k], B[q][k], t); return { p: [m(0, 'p'), m(1, 'p'), m(2, 'p')], n: [m(0, 'n'), m(1, 'n'), m(2, 'n')], c: [m(0, 'c'), m(1, 'c'), m(2, 'c')], f: 0 }; };
+      const put = (A, B, C) => { const mx = (A.p[0] + B.p[0] + C.p[0]) / 3, mz = (A.p[2] + B.p[2] + C.p[2]) / 3; scen.get(mx, mz).triON(A.p, B.p, C.p, A.n, B.n, C.n, [mx, A.p[1] - 5, mz], A.c, B.c, C.c); st.patchTris++; };
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const cx = G.x0 + i * VRC, cz = G.z0 + j * VRC; if (onSlope(cx + VRC / 2, cz + VRC / 2) <= 0 && onSlope(cx, cz) <= 0 && onSlope(cx + VRC, cz + VRC) <= 0 && onSlope(cx + VRC, cz) <= 0 && onSlope(cx, cz + VRC) <= 0) continue;
+        if (excluded(cx + VRC / 2, cz + VRC / 2)) continue; const nr = vrNear(cx + VRC / 2, cz + VRC / 2); if (nr.i >= 0 && nr.lat < 0 && nr.d < pasO[0][nr.i * PK + PK - 1] - 5) continue;   // (beside the road the strip shows the earth itself)
+        let V = null; const at = (a, b) => { V = V || []; const k = b * (n + 1) + a; return V[k] || (V[k] = vtx(cx + a * d, cz + b * d)); };
+        // each cell is two triangles of the terrain's mesh (the diagonal from (1,0) to (0,1), as tileGeo); the small triangles lie within them,
+        // and the patch's outline cuts them where the noise crosses zero (a smooth edge, not the grid's teeth)
+        for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) for (const [u0, v0, u1, v1, u2, v2] of [[a, b, a, b + 1, a + 1, b], [a + 1, b, a, b + 1, a + 1, b + 1]]) {
+          const P = [at(u0, v0), at(u1, v1), at(u2, v2)], k = (P[0].f > 0) + (P[1].f > 0) + (P[2].f > 0); if (!k) continue;
+          if (k === 3) { put(P[0], P[1], P[2]); continue; }
+          const o = k === 1 ? P.findIndex((v) => v.f > 0) : P.findIndex((v) => !(v.f > 0)), A = P[o], B = P[(o + 1) % 3], C = P[(o + 2) % 3], ab = cut(A, B), ac = cut(A, C);   // (A: the odd one out)
+          if (k === 1) put(A, ab, ac); else { put(ab, B, C); put(ab, C, ac); } }
+      }
+    }
+    usek(ctx, onSlope, bareF); kepe(LC); podrast(LC, R, busy, onSlope, bareF, vn, st); potoki(LC); skrilavec(LC); pandani(LC, busy, onSlope);
+  }
+
+  /* How deep a tree's foot goes (24. 12. 2026; for the trees of gozd()): the canopy tree ('rain') stands on buttresses 0.1 of its crown's width out from the
+     bole (up to 1.8 m), and on a slope those on its lower side hung in the air, by over 0.3 m at 1600 of 4000 trees. The foot goes down to the lowest
+     ground under its rim, so no root ends over the ground; on the flat 0.15 m, as the builder's. */
+  const foot = (x, z, kind, wid) => {
+    const r = wid * (kind === 'rain' ? 0.1 : 0.035), h = vrGround(x, z); let lo = h;
+    for (let k = 0; k < 8; k++) lo = Math.min(lo, vrGround(x + Math.cos(k * TAU / 8) * r, z + Math.sin(k * TAU / 8) * r));
+    return h - lo + 0.15;
+  };
+
+  /* The contact shading (World's aoWorld) takes every upright face for a wall and lays a dark strip at its foot. Here the cut's own steep ground and
+     its bare earth are such faces, and from the car the strips stood out of the bank as dark ledges with a sharp edge (at 0-50 and ~500 m, left).
+     The strips on ground steeper than 0.9 are left out: nothing built stands there. (On Katu and Bâlea the same: js/world-realizem4.js) */
+  function brezPolic(root) {
+    if (!T || !T.def || T.def.id !== 'tapini') return;
+    const st = World.ext.tapini.stats, own = Object.prototype.hasOwnProperty.call(root, 'add'), add0 = root.add; let on = false; st.aoSteep = 0;
+    root.add = function (...objs) {
+      for (const o of objs) if (o && o.isMesh && o.name === 'ao' && o.geometry && o.geometry.index) {
+        if (!on) { on = true; Promise.resolve().then(() => { if (own) root.add = add0; else delete root.add; }); }   // (aoWorld adds all its cells at once)
+        const P = o.geometry.attributes.position.array, I = o.geometry.index.array, keep = [];
+        for (let i = 0; i + 5 < I.length; i += 6) { const n = I[i] * 3; if (vrSlope((P[n] + P[n + 3]) / 2, (P[n + 2] + P[n + 5]) / 2) > 0.9) st.aoSteep++; else for (let k = 0; k < 6; k++) keep.push(I[i + k]); }   // (a strip: 6 indices, the first its foot's corner n, then n + 1)
+        if (keep.length < I.length) { o.geometry.setIndex(new THREE.BufferAttribute(new I.constructor(keep), 1)); if (!keep.length) o.visible = false; }
+      }
+      return add0.apply(this, objs);
+    };
+  }
+
+  /* ---- the leaves (25. 12. 2026): one drawn picture for all the plants of this track ----
+     The crowns and the undergrowth were plain coloured faces and read from the car as cut paper. Now every plant is a few faces that carry a drawn picture
+     with a cut-out edge: leaves in rosettes, fern fronds with their pinnae, blades of grass, bark. The picture is drawn here, leaf by leaf, from fixed random numbers
+     (no photograph, no foreign file), once: 1024 by 1024, on the lowest quality 512. LP: its parts, in 1024ths: x, y, wide, high (v grows upwards):
+     krA a crown's tuft of broad leaves from outside, krB one of small dark leaves, prap a fern from the side, list a shrub's big leaves on their stems,
+     skr broken slate (its thin layers, cracks, moss), gol a calm tone for the small faces that take one point of it (lumps, stones, stems), trava a tuft of grass, vis tall grass, zel low broad-leaved herbs, roza a tree fern's crown from above, lub bark, ban a wild banana's leaf. */
+  const LP = { krA: [0, 0, 512, 512], krB: [512, 0, 512, 512], prap: [0, 512, 512, 256], list: [512, 512, 256, 256], trava: [768, 512, 256, 256], roza: [0, 768, 256, 256], vis: [256, 768, 256, 256], zel: [512, 768, 256, 256], lub: [768, 768, 128, 132], skr: [768, 900, 128, 92], gol: [768, 992, 128, 32], ban: [896, 768, 128, 256] };
+  const luv = (k, u, v) => { const q = LP[k]; return [(q[0] + q[2] * u) / 1024, (q[1] + q[3] * v) / 1024]; };
+  const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  /* The drawn textures are kept for the next race on this track, one set for each detail tier's size; the graphics card's copies are freed when the track is left (out.ownTex: js/render.js), a disposed one is sent up again when it is next used. */
+  const listT = {};
+  /* The leaves' picture is read once per point, from the nearest of its smaller copies (28. 12. 2026: before that from two copies, twice each: a tenth of the whole frame at 280 m).
+     Read so it would come out a little softer, so the copies are made here and their colours sharpened by OSTRI: the picture is then as crisp as before (NIZKA read it once per point already: no sharpening there). The cut-out (alpha) is a plain mean, as the card makes it. */
+  const OSTRI = 0.35;
+  function manjse(t, ostri) {
+    let n = t.image.width, P = t.image.data; t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = false; t.mipmaps = [{ data: P, width: n, height: n }];
+    while (n > 1) {
+      const m = n >> 1, w = m - 1, Q = new Float32Array(m * m * 4), B = new Uint8Array(m * m * 4), r = n * 4;
+      for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) for (let c = 0, o = (y * m + x) * 4, p = (y * n + x) * 8; c < 4; c++) Q[o + c] = (P[p + c] + P[p + 4 + c] + P[p + r + c] + P[p + r + 4 + c]) / 4;
+      for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) { const o = (y * m + x) * 4, a = x ? -4 : 0, b = x < w ? 4 : 0, d = y ? -m * 4 : 0, e = y < w ? m * 4 : 0;
+        for (let c = 0; c < 4; c++) { const q = Q[o + c]; B[o + c] = clamp(Math.round(c < 3 ? q + ostri * (q - (Q[o + a + c] + Q[o + b + c] + Q[o + d + c] + Q[o + e + c]) / 4) : q), 0, 255); } }
+      t.mipmaps.push({ data: B, width: m, height: m }); P = Q; n = m;
+    }
+  }
+  function listje(low) {
+    if (listT[+low]) return listT[+low];
+    const N = low ? 512 : 1024, K = N / 1024, F = new Float32Array(N * N * 4), R = rng(50631);   // (F: the colour times its cover, and the cover)
+    let w0 = 0, w1 = 0, h0 = 0, h1 = 0;   // the part being drawn: nothing goes over its edge
+    const part = (k) => { const q = LP[k]; w0 = q[0] * K + 1; h0 = q[1] * K + 1; w1 = (q[0] + q[2]) * K - 2; h1 = (q[1] + q[3]) * K - 2; return q; };
+    const dot = (i, j, c, q, k) => { const n = (j * N + i) * 4, o = 1 - k; q *= k; F[n] = F[n] * o + c[0] * q; F[n + 1] = F[n + 1] * o + c[1] * q; F[n + 2] = F[n + 2] * o + c[2] * q; F[n + 3] = F[n + 3] * o + k; };
+    // a leaf: its foot at (x, y), along the angle a, L long, W wide; one half lighter than the other, darker at the foot, a light midrib
+    const leaf = (x, y, a, L, W, c) => { x *= K; y *= K; L *= K; W *= K;
+      const ca = Math.cos(a), sa = Math.sin(a), m = W * 0.55 + 1, x2 = x + ca * L, y2 = y + sa * L, i1 = Math.min(w1, Math.ceil(Math.max(x, x2) + m)), j1 = Math.min(h1, Math.ceil(Math.max(y, y2) + m)), rib = W * 0.05 + 0.2, i0 = Math.max(w0, Math.floor(Math.min(x, x2) - m));
+      for (let j = Math.max(h0, Math.floor(Math.min(y, y2) - m)); j <= j1; j++) { const dy = j + 0.5 - y, X = x - 0.5; let e0 = i0, e1 = i1;   // (e0 to e1: this row's points between the leaf's ends and on its strip)
+        if (ca) { const p = -dy * sa / ca, q = p + L / ca; e0 = Math.max(e0, Math.floor(X + Math.min(p, q))); e1 = Math.min(e1, Math.ceil(X + Math.max(p, q))); }
+        if (sa) { const p = (dy * ca - m) / sa, q = (dy * ca + m) / sa; e0 = Math.max(e0, Math.floor(X + Math.min(p, q))); e1 = Math.min(e1, Math.ceil(X + Math.max(p, q))); }
+        for (let i = e0; i <= e1; i++) {
+        const dx = i + 0.5 - x, u = dx * ca + dy * sa; if (u <= 0 || u >= L) continue;
+        const t = u / L, s = dy * ca - dx * sa, as = Math.abs(s), k = W * 1.3 * Math.sqrt(t) * (1 - t) - as + 0.5; if (k <= 0) continue;
+        dot(i, j, c, (s > 0 ? 1.12 : 0.86) * (0.7 + 0.42 * t) + (as < rib ? 0.16 : 0), k < 1 ? k : 1); } } };
+    // a blade, a stem: a curve that thins out from w to wt; c at its foot, c2 at its tip; it bends by 'bend' over its length
+    const blade = (x, y, a, L, w, wt, c, c2, bend) => { const n = Math.max(2, Math.ceil(L * K / 1.6)), d = L * K / n; let px = x * K, py = y * K;
+      for (let k = 0; k <= n; k++) { const t = k / n, r = Math.max(0.35, lerp(w, wt, t) * K * 0.5), col = mix3(c, c2, t);
+        for (let j = Math.max(h0, Math.floor(py - r - 0.5)); j <= Math.min(h1, Math.ceil(py + r)); j++) for (let i = Math.max(w0, Math.floor(px - r - 0.5)); i <= Math.min(w1, Math.ceil(px + r)); i++) { const q = r + 0.5 - Math.hypot(i + 0.5 - px, j + 0.5 - py); if (q > 0) dot(i, j, col, 1, q < 1 ? q : 1); }
+        px += Math.cos(a) * d; py += Math.sin(a) * d; a += bend / n; } };
+    // a fern's frond: a bent rib with n pairs of pinnae, the longest (W) a third of the way along
+    const frond = (x, y, a, L, W, bend, c, n) => { const d = L / n, c2 = [c[0] * 1.35, c[1] * 1.2, c[2] * 1.1], x0 = x, y0 = y, a0 = a;
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, l = W * (0.25 + 1.95 * Math.sqrt(t) * (1 - t)), cc = mul3(mix3(c, c2, t), 0.8 + R() * 0.4);
+        for (const s of [-1, 1]) leaf(x, y, a + s * (1.2 - 0.45 * t), l * (0.9 + R() * 0.2), Math.max(l * 0.3, d * 1.05), s > 0 ? cc : mul3(cc, 0.8));
+        x += Math.cos(a) * d; y += Math.sin(a) * d; a += bend / n; }
+      leaf(x, y, a, W * 0.45, W * 0.16, c2); blade(x0, y0, a0, L, 3.2, 1, [0.2, 0.19, 0.08], c2, bend); };
+    const G0 = [0.06, 0.122, 0.045], G1 = [0.125, 0.245, 0.08], G2 = [0.25, 0.41, 0.135], G3 = [0.4, 0.55, 0.22], tone = (t) => t < 0.4 ? mix3(G0, G1, t / 0.4) : t < 0.8 ? mix3(G1, G2, (t - 0.4) / 0.4) : mix3(G2, G3, (t - 0.8) / 0.2);
+    // a crown's tuft from outside: a dark ground of leaves, on it rosettes from the low dark ones to the light ones on top, each with its shadow; the edge ragged
+    const krosnja = (k, nb, nr, L, wr, dk) => { const q = part(k), cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2, p1 = R() * TAU, p2 = R() * TAU, rim = (a) => q[2] * 0.5 * (0.8 + 0.055 * Math.sin(a * 5 + p1) + 0.04 * Math.sin(a * 11 + p2));
+      for (let n = 0; n < nb; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.8), l = L * (0.8 + R() * 0.5); leaf(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a + (R() - 0.5) * 3, l, l * wr, mul3(tone(0.16 + R() * 0.32), dk)); }
+      for (let n = 0; n < nr; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.75), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, m = 8 + Math.floor(R() * 5), t = clamp(0.3 + 0.6 * n / nr + (R() - 0.5) * 0.3, 0, 1), a0 = R() * TAU, wm = 0.9 + R() * 0.25;
+        for (let j = 0; j < m; j++) { const l = L * (0.95 + R() * 0.3); leaf(x + 2, y - 3, a0 + j / m * TAU + (R() - 0.5) * 0.4, l * 1.12, l * wr * 1.3, mul3(tone(0.17), dk)); }
+        for (let j = 0; j < m; j++) { const l = L * (0.62 + R() * 0.42), c = tone(clamp(t + (R() - 0.5) * 0.16, 0, 0.84)); leaf(x, y, a0 + j / m * TAU + (R() - 0.5) * 0.5, l, l * wr, [c[0] * dk * wm, c[1] * dk, c[2] * dk]); } } };
+    krosnja('krA', 2000, 520, 23, 0.42, 1); krosnja('krB', 2400, 640, 18, 0.4, 0.9);   // (27. 12. 2026: leaves two thirds as long as before: from the car the crowns read as a few big stars)
+    { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
+      const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
+      for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.1, 0.23, 0.065], [0.25, 0.42, 0.13], t), 22); } }
+    { const q = part('list'), cx = q[0] + 128, y = q[1] + 4;   // a shrub of big leaves, alternate on a few bent stems
+      for (let k = 0; k < 9; k++) { const u = ((k * 5) % 9 + 0.5) / 9 * 2 - 1, L = 142 + R() * 40 - Math.abs(u) * 34, b = -u * 0.4; let a = Math.PI / 2 - u * 0.6, x = cx + u * 12, yy = y; blade(x, yy, a, L, 4, 1.5, [0.2, 0.2, 0.1], [0.24, 0.34, 0.12], b);
+        for (let j = 0; j < 9; j++) { const t = j / 9; x += Math.cos(a) * L / 9; yy += Math.sin(a) * L / 9; a += b / 9; const l = 36 + R() * 19; leaf(x, yy, a + (j % 2 ? 1 : -1) * (0.9 + R() * 0.4), l, l * 0.56, mul3(tone(0.42 + 0.4 * t + (R() - 0.5) * 0.24), 1)); } } }
+    { const q = part('trava'), cx = q[0] + 128, y = q[1] + 3;   // a tuft of grass, a few dry blades in it
+      for (let k = 0; k < 95; k++) { const u = R() * 2 - 1, dry = R() < 0.16, c = dry ? [0.34, 0.31, 0.14] : mix3([0.09, 0.17, 0.05], [0.18, 0.3, 0.085], R()), c2 = dry ? [0.6, 0.55, 0.32] : mix3([0.24, 0.4, 0.12], [0.45, 0.56, 0.22], R()); blade(cx + u * 44, y, Math.PI / 2 - u * 0.36 - (R() - 0.5) * 0.3, 80 + R() * 125, 6.5, 1.2, c, c2, -(u * 0.62 + (R() - 0.5) * 0.6)); } }
+    { const q = part('vis'), cx = q[0] + 128, y = q[1] + 3;   // tall grass: long blades that bend over at the tip
+      for (let k = 0; k < 70; k++) { const u = R() * 2 - 1, dry = R() < 0.2, c = dry ? [0.36, 0.32, 0.15] : mix3([0.1, 0.18, 0.055], [0.19, 0.3, 0.09], R()), c2 = dry ? [0.62, 0.56, 0.34] : mix3([0.27, 0.42, 0.14], [0.47, 0.56, 0.25], R()); blade(cx + u * 38, y, Math.PI / 2 - u * 0.2 - (R() - 0.5) * 0.14, 145 + R() * 98, 7, 1.3, c, c2, -(Math.sign(u) * (0.15 + R() * 0.95))); } }
+    { const q = part('zel'), cx = q[0] + 128, y = q[1];   // low herbs with round leaves
+      for (let k = 0; k < 260; k++) { const v = k / 260, u = (R() * 2 - 1), h = (1 - v) * 150 * (1 - u * u * 0.75) * (0.75 + R() * 0.25), l = 20 + R() * 15; leaf(cx + u * 92, y + 6 + h, Math.PI / 2 - u * 1.1 + (R() - 0.5) * 2.2, l, l * 0.72, mul3(tone(0.2 + 0.5 * R() + 0.2 * (1 - v)), 1)); } }
+    { const q = part('roza'), cx = q[0] + 128, cy = q[1] + 128;   // a tree fern's crown from above: two rounds of fronds, the lower ones darker
+      for (let k = 0; k < 19; k++) { const lo = k < 10, a = (lo ? k / 10 : (k - 10) / 9 + 0.03) * TAU + (R() - 0.5) * 0.22; frond(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, a, lo ? 121 : 98 + R() * 14, 21, (R() - 0.5) * 0.5, lo ? [0.085, 0.18, 0.055] : [0.18, 0.34, 0.1], 18); } }
+    { const vn = (sd, cu) => { const hs = (i, j) => rpHash(((i % cu) + cu) % cu + sd, j + 977); return (u, v) => { u *= cu; const i = Math.floor(u), j = Math.floor(v), p = u - i, r = v - j, a = p * p * (3 - 2 * p), b = r * r * (3 - 2 * r); return lerp(lerp(hs(i, j), hs(i + 1, j), a), lerp(hs(i, j + 1), hs(i + 1, j + 1), a), b); }; };
+      const na = vn(311, 16), nb = vn(351, 8), nc = vn(391, 8), nd = vn(431, 32), ne = vn(471, 5), slika = (k, f) => { const q = LP[k]; for (let j = Math.floor(q[1] * K); j < (q[1] + q[3]) * K; j++) for (let i = Math.floor(q[0] * K); i < (q[0] + q[2]) * K; i++) dot(i, j, f((i / K - q[0]) / q[2], (j / K - q[1]) / q[3]), 1, 1); };
+      // bark: long furrows with a sharp dark bottom, cross cracks, pale crusts of lichen with an edge, moss at the foot and in streaks above it
+      slika('lub', (u, v) => { const w = u + 0.05 * (ne(u, v * 4) - 0.5), fu = na(w, v * 5), br = 1 - Math.abs(2 * fu - 1), raz = sstep(0.8, 0.97, br) * (0.45 + 0.55 * nd(u, v * 9)), poc = sstep(0.8, 0.95, 1 - Math.abs(2 * nb(u, v * 26) - 1)) * 0.3, li = sstep(0.62, 0.68, nb(u, v * 9) * 0.8 + nd(u, v * 40) * 0.2), mo = sstep(0.46, 0.66, nc(u, v * 10) * 0.75 + nd(u, v * 44) * 0.25 + 0.7 * (1 - v * 3) * (v < 0.34 ? 1 : 0) - (v < 0.34 ? 0 : 0.12));
+        return mix3(mix3(mul3([0.52, 0.47, 0.385], (0.74 + 0.42 * nd(u, v * 30)) * (1 - 0.66 * raz) * (1 - poc)), [0.72, 0.73, 0.64], li * 0.72), mul3([0.17, 0.26, 0.085], 0.7 + 0.6 * nd(u, v * 60)), mo * 0.85); });
+      slika('gol', (u, v) => mix3(mul3([0.5, 0.46, 0.38], 0.62 + 0.62 * na(u, 2 + v * 2)), [0.66, 0.65, 0.57], sstep(0.55, 0.8, nb(u, 5 + v * 4)) * 0.6));
+      // broken slate: thin layers of uneven tone, dark gaps between them, cracks across, a rusty film and moss that starts in the gaps
+      slika('skr', (u, v) => { const y = v * 11 + 0.5 * (ne(u, v * 3) - 0.5), l = Math.floor(y), f = y - l, t = rpHash(l + 71, 503), g = sstep(0.3, 0, Math.min(f, 1 - f) + 0.12 * nd(u, v * 20)), pk = sstep(0.93, 0.985, 1 - Math.abs(2 * nb(u, l * 1.7 + 0.3) - 1)), m = sstep(0.55, 0.72, nb(u, v * 5) * 0.7 + nd(u, v * 34) * 0.3 + 0.08 * g), rj = sstep(0.55, 0.8, nc(u, v * 4));
+        return mix3(mul3(mix3([0.5, 0.52, 0.53], [0.52, 0.42, 0.3], rj * 0.5), (0.7 + 0.32 * t + 0.35 * (nd(u, v * 36) - 0.5)) * (1 - 0.5 * g) * (1 - 0.5 * pk)), mul3([0.24, 0.31, 0.14], 0.6 + 0.8 * nd(u, v * 50)), m * 0.6); }); }
+    { const q = part('ban'), Z = [[], []];   // a banana's leaf from its stalk (below) to its tip: a pale midrib, fine veins across, torn by the wind into strips
+      for (const z of Z) for (let k = 0; k < 9; k++) z.push([0.12 + R() * 0.8, 0.15 + R() * 0.6, 0.004 + R() * 0.012]);
+      for (let j = h0; j <= h1; j++) for (let i = w0; i <= w1; i++) { const v = (j / K - q[1]) / q[3], u = ((i + 0.5) / K - q[0]) / q[2] * 2 - 1, au = Math.abs(u), w = 0.95 * sstep(0, 0.13, v) * Math.sqrt(Math.max(0, 1 - ((v - 0.45) / 0.55) ** 2));
+        const rib = au < 0.05 * (1.2 - v); if (!rib && (au > w || Z[u > 0 ? 1 : 0].some(([a, b, e]) => au > b * w && Math.abs(v - a - 0.1 * au) < e * (au - b * w) / w * 3 + 0.002))) continue;
+        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.5, 0.6, 0.26] : mix3(mul3([0.22, 0.42, 0.11], l), [0.46, 0.4, 0.16], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
+    // the colour back from its cover; where nothing is drawn the part's mean colour, so that the smaller copies get no dark edge
+    const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
+    for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub' && k !== 'skr' && k !== 'gol') for (let e = 0; e < 4; e++) S[e] += m[e];
+      for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) { const n = (j * N + i) * 4, a = F[n + 3]; for (let e = 0; e < 3; e++) D[n + e] = clamp(Math.round((a > 0.02 ? F[n + e] / a : m[e] / m[3]) * 255), 0, 255); D[n + 3] = Math.round(clamp(a, 0, 1) * 255); } }
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; manjse(t, low ? 0 : OSTRI); t.needsUpdate = true;
+    t.avgCol = [S[0] / S[3], S[1] / S[3], S[2] / S[3]]; return (listT[+low] = t);   // (the leaves' mean colour, 0..1: a shared code that asks for the land's colour beside the road gets the right green)
+  }
+  /* The plants' material: the picture above on the faces, cut out where nothing is drawn (in the shader, so that the shared coarse shadow of a tree still works; the edge is kept
+     in the smaller copies of the picture too, otherwise far crowns would thin out), both faces lit as the outer one: a leaf lets the light through. */
+  // NIZKA: a leaf's or the bank's shadow from the shared shader's five samples (its cheaper shadows: render.js) in place of seventeen; on leaves the difference does not show
+  const senca5 = (f) => f.replace('#include <shadowmap_pars_fragment>', '#undef SHADOWMAP_TYPE_PCF\n#include <shadowmap_pars_fragment>');
+  // the plants, then the bank, ahead of the ground they cover (the sky is at -100): the ground's costly shader then runs only where it is seen; the picture is the same
+  const RED = { list: -3, breg: -2 }, vrstniRed = (out, root, LM) => { const K = [];
+    root.traverse((m) => { const r = m.isMesh && m.material === LM ? RED.list : m.name === 'tapini-breg' || m.name === 'tapini-dalec' ? RED.breg : 0; if (!r) return; m.renderOrder = r; const g = m.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const b = g.boundingSphere, c = b.center; K.push([m, r, m.position.x + c.x, m.position.y + c.y, m.position.z + c.z, b.radius]); });
+    // the chunks of each kind from the nearest to the farthest by their near edge (three.js sorts by their middles, and long chunks have it far off): fewer points are drawn twice, the picture is the same
+    const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const p = cam.position; for (const k of K) { const x = k[2] - p.x, y = k[3] - p.y, z = k[4] - p.z; k[0].renderOrder = k[1] + clamp(Math.sqrt(x * x + y * y + z * z) - k[5], 0, 1500) / 3000; } }; };
+  /* The light under the trees (round 3): the sun comes through a crown in many small gaps, so a tree's shadow on the ground has a leafy edge and round flecks of sun in it, not the straight
+     edges of the shadow's coarse model. sonce() adds that to a material: one look into a small picture (pege(): red and green push the place the shadow is read from, blue the flecks), by the
+     point's place in the world, so the road, the mud on it and the bank have the same flecks. Not under the car (its own shadow stays whole). dno: how much of the sun a shadow lets
+     through; the leaves (list) are also lit a little round to their shaded side: light goes through a leaf. */
+  const PEGE = 7.4, PNP = 128; let pegeT = null, avto = null;   // (avto: this world's uniforms with the car's place; the bank is built before them)
+  function pege() {
+    if (pegeT) return pegeT;
+    const R = rng(50901), D = new Uint8Array(PNP * PNP * 4), W = (v) => ((v % PNP) + PNP) % PNP, grid = (c) => { const g = new Float32Array(c * c); for (let k = 0; k < g.length; k++) g[k] = R();
+      return (i, j) => { const a = i / PNP * c, b = j / PNP * c, m = a | 0, n = b | 0, u = a - m, v = b - n, p = u * u * (3 - 2 * u), q = v * v * (3 - 2 * v), m1 = (m + 1) % c, n1 = (n + 1) % c; return lerp(lerp(g[n * c + m], g[n * c + m1], p), lerp(g[n1 * c + m], g[n1 * c + m1], p), q); }; };
+    const E = [[grid(6), grid(17), grid(43)], [grid(6), grid(17), grid(43)]], F = new Float32Array(PNP * PNP), gost = grid(4), px = PNP / PEGE;
+    for (let k = 0; k < 330; k++) { const x = R() * PNP, y = R() * PNP; if (gost(x, y) < 0.3 + R() * 0.45) continue;   // (the flecks in groups: images of the sun, rounder the higher the gap)
+      const r = (0.07 + 0.17 * R() * R()) * px, e = 1 + R() * 0.7, a = R() * TAU, ca = Math.cos(a), sa = Math.sin(a), l = 0.45 + R() * 0.55, q = Math.ceil(r * e + 2);
+      for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) { const u = (i * ca + j * sa) / e, v = j * ca - i * sa, t = 1 - sstep(r - 0.9, r + 0.9, Math.hypot(u, v)), o = W(Math.floor(y) + j) * PNP + W(Math.floor(x) + i); if (t > 0) F[o] = Math.max(F[o], l * t); } }
+    for (let j = 0; j < PNP; j++) for (let i = 0; i < PNP; i++) { const o = j * PNP + i; for (let e = 0; e < 2; e++) D[o * 4 + e] = 255 * (E[e][0](i, j) * 0.5 + E[e][1](i, j) * 0.3 + E[e][2](i, j) * 0.2); D[o * 4 + 2] = 255 * F[o]; D[o * 4 + 3] = 255; }
+    const t = new THREE.DataTexture(D, PNP, PNP, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (pegeT = t);
+  }
+  const GETS = /getShadow\( directionalShadowMap\[ i \],([^?:;]*)vDirectionalShadowCoord\[ i \] \)/;
+  /* In the rain (28. 12. 2026): the sky is closed, the sun behind it weak (js/render.js' theme: 0.38 of its light), so there are no flecks of sun and no fine edge to a shadow: the shadows on the ground let half of it through; one look into the shadow map
+     in place of five or seventeen. tpJ is the shared cloud shadows' own strength (out.dyn.clouds.K: js/render.js applyWeather sets it to 0 under the rain's overcast). */
+  const TPG = '#ifdef USE_SHADOWMAP\nfloat tpG( sampler2D m, vec2 s, float b, float r, vec4 c ) {\n#ifndef TP_ENA\nif ( tpJ > TPJ ) return getShadow( m, s, b, r, c );\n#endif\nvec3 q = c.xyz; q.z += b; ' +   // (the sun's map: c.w is 1)
+    'if ( min( min( q.x, q.y ), min( 1.0 - q.x, 1.0 - q.y ) ) < 0.0 || q.z > 1.0 ) return 1.0; return texture2DCompare( m, q.xy, q.z ); }\n#endif';
+  let oblD = null, obl = null; const oblSence = () => { if (!obl && oblD && oblD.clouds) { obl = oblD.clouds; oblD = null; } return obl; };   // (js/world.js' one uniform for every world; the world itself is not held on to)
+  /* The light of js/render-svetloba.js lifts every surface darker than its FLOOR to it, point by point: the dark gaps between the leaves of a drawn picture lay under it whole and the crowns came out in one flat green. Here the surface as a whole is lifted
+     (its own colour times m, the picture's mean brightness) and the picture stays on it with all its lights and darks. On NIZKA there is no floor (SV_LOW), so nothing to do. */
+  const SRED = { list: 0.3, breg: 0.21, dalec: 0.6 };   // (the leaves' picture 0.23, a little more for its bright parts, stones and bare trunks; the ground's 0.21; the far crowns set by eye: they are the forest's dark roof)
+  // (that file's own lift, which this one replaces whole, is taken out: MRTVO)
+  const MRTVO = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
+  const vzorec = (f, m, c = 'vColor.rgb') => f.replace(MRTVO, '$1').replace('#include <emissivemap_fragment>', 'vec3 tpV = diffuseColor.rgb;\n#include <emissivemap_fragment>')
+    .replace('#include <lightmap_fragment>', '#if defined( SV_LAM ) && ! defined( SV_LOW )\nif ( uSvF > 0.0 ) { float tpL = dot( ' + c + ', vec3( 0.299, 0.587, 0.114 ) ) * ' + m.toFixed(3) + ' + 0.002, tpQ = tpL * tpL; diffuseColor.rgb = tpV * ( sqrt( sqrt( tpQ * tpQ + uSvF ) ) / tpL ); }\n#endif\n#include <lightmap_fragment>');
+  const sonce = (m, U, { dno = 0, list = 0, nebo = 0, kljuc }) => {
+    const ena = kljuc !== 'glina' && API.LOD.tier === 1, prej = m.onBeforeCompile, C = THREE.ShaderChunk, mask = (t) => t.replace(GETS, 'tpS( tpG( directionalShadowMap[ i ],$1vDirectionalShadowCoord[ i ]' + (list ? '' : ' + tpO') + ' ) )');
+    m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); let f = sh.fragmentShader, v = sh.vertexShader; const ob = oblSence(); sh.uniforms.tpJ = ob ? ob.K : { value: 1 };
+      if (list) { const L = C.lights_lambert_vertex, k = L.lastIndexOf('vLightFront += saturate( dotNL )'); v = v.replace('#include <lights_lambert_vertex>', () => L.slice(0, k) + L.slice(k).replace('saturate( dotNL )', 'saturate( dotNL * ' + (1 - list).toFixed(3) + ' + ' + list.toFixed(3) + ' )')); }
+      else { sh.uniforms.tpN = { value: pege() }; sh.uniforms.tpCar = U.uCar; v = 'varying vec2 vTpW;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTpW = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
+        f = 'uniform sampler2D tpN;\nuniform vec3 tpCar;\nvarying vec2 vTpW;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif\n' + f.replace('void main() {', 'void main() {\n#if NUM_DIR_LIGHT_SHADOWS > 0\nif ( tpJ > TPJ ) { vec3 tpT = texture2D( tpN, vTpW / ' + PEGE.toFixed(1) +
+          ' ).rgb; float tpD = smoothstep( 2.2, 4.2, distance( vTpW, tpCar.xz ) ); vec2 tpX = ( tpT.rg - 0.5 ) * 1.7 * tpD; tpO = directionalShadowMatrix[ 0 ] * vec4( tpX.x, 0.0, tpX.y, 0.0 ); tpP = tpT.b * 0.62 * tpD; }\n#endif'); }
+      if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + nebo.toFixed(2) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
+      f = f.replace('#include <shadowmask_pars_fragment>', () => mask(C.shadowmask_pars_fragment)).replace('#include <lights_fragment_begin>', () => mask(C.lights_fragment_begin));
+      f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + (ena || list ? '#define TP_ENA\n' : kljuc !== 'glina' && kljuc !== 'cesta' && API.LOD.tier === 2 ? '#ifdef SHADOWMAP_TYPE_BASIC\n#define TP_ENA\n#endif\n' : '') + TPG);   // (leaves take one look on every quality, K1590; ena: SREDNJA's leaves and bank, whose own pattern hides a shadow's hard edge, take one look at the shadow map in place of five or seventeen; on VISOKA so with the cheaper shadows)
+      sh.fragmentShader = f; f = World.cesta.sence6(sh).fragmentShader;   // (the mud's and the road's soft edge: the rest of its look-ups only where there is an edge)
+      sh.fragmentShader = '#define TPJ ' + (ob ? ob.k0 * 0.5 : 0.5).toFixed(5) + '\nuniform float tpJ;\nvec4 tpO = vec4( 0.0 );\nfloat tpP = 0.0;\nfloat tpS( float s ) { return mix( tpJ > TPJ ? ' + dno.toFixed(3) + ' : ' + Math.max(dno, list ? 0 : 0.5).toFixed(3) + ', 1.0, max( s, tpP ) ); }\n' + f; sh.vertexShader = v; };
+    m.customProgramCacheKey = () => 'tapiniSonce|' + (ena ? 'ena|' : '') + kljuc; return m;
+  };
+  const listMat = (out, low) => {
+    const m = API.ownRnd(() => API.ouCutMat(new THREE.MeshLambertMaterial({ map: listje(low), vertexColors: true, side: THREE.DoubleSide }), out.dyn.ouCut)), cut = m.onBeforeCompile, N = low ? '512.0' : '1024.0';
+    m.onBeforeCompile = (sh, r) => { if (cut) cut.call(m, sh, r);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 lsT = mapTexelToLinear(texture2D(map, vUv)); vec2 lsX = dFdx(vUv) * ' + N + ', lsY = dFdy(vUv) * ' + N + '; float lsL = 0.5 * log2(max(max(dot(lsX, lsX), dot(lsY, lsY)), 1.0));\n' +
+        'if (lsT.a * (1.0 + lsL * 0.25) < 0.5) discard;\ndiffuseColor.rgb *= lsT.rgb;').replace(/\( gl_FrontFacing \) \? (v\w+Front) : v\w+Back/g, '$1'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.list)
+        .replace(/float ouU = clamp[^\n]*\n/, 'float ouK = dot( ouD, ouD ), ouU = dot( vOuW - ouCam, ouD );\nif ( ouU < 0.97 * ouK ) { ouU = clamp( ouU / max( ouK, 1.0 ), 0.0, 1.0 );\n').replace('vec2 ouQ = mod(', 'if ( ouF > 0.0 ) { vec2 ouQ = mod(').replace('/ 16.0 ) discard;', '/ 16.0 ) discard; } }')   // (js/world.js' see-through dots: worked out only in front of the car, where there are any)
+        .replace('* getShadowMask();', '* ( vLightFront.g > 0.0 ? getShadowMask() : 1.0 );')   // (a leaf turned away from the sun gets no light to take)
+        .replace('void main() {', '#define vVz vec3( 0.0 )\nvoid main() {');
+      const ena = '#if NUM_SPOT_LIGHTS == 0\n#undef DOUBLE_SIDED\n#endif\n'; sh.fragmentShader = ena + sh.fragmentShader; sh.vertexShader = ena + sh.vertexShader; };   // (vVz: the drawn relief of the ground, js/vzmetenje.js, is not for leaves; ena: by day the light on a leaf's back, which nothing reads, is not worked out)
+    m.extensions = { derivatives: true }; m.userData.prehod = true; m.userData.noVz = true; return sonce(m, out.dyn.ouCut, { dno: 0.33, list: 0.38, nebo: 1.3, kljuc: 'list' + (low ? 1 : 0) });   // (userData.prehod: the soft edge of the road, js/world-prehod.js, paints the ground, not the leaves that stand on it; noVz: nor do the wheels climb on them, js/vzmetenje.js)
+  };
+  const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
+  const cop = (g, R, C, A, r, sag, k, c) => {
+    A = nrm(A); const U = Math.abs(A[1]) > 0.97 ? [1, 0, 0] : nrm([A[2], 0, -A[0]]), V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]];
+    const a0 = R() * TAU, t0 = R() * TAU, cr = [c[0] * 0.62, c[1] * 0.68, c[2] * 0.7], P = [], M = [], Q = [], m = luv(k, 0.5, 0.5);
+    for (let j = 0; j < 6; j++) { const a = a0 + j / 6 * TAU, p = Math.cos(a), s = Math.sin(a), q = r * (0.92 + R() * 0.16), d = r * sag * (0.75 + R() * 0.5), x = U[0] * p + V[0] * s, y = U[1] * p + V[1] * s, z = U[2] * p + V[2] * s;
+      P.push([C[0] + x * q - A[0] * d, C[1] + y * q - A[1] * d, C[2] + z * q - A[2] * d]); M.push(nrm([A[0] + x * 0.9, A[1] + y * 0.9 + 0.3, A[2] + z * 0.9])); Q.push(luv(k, 0.5 + 0.5 * Math.cos(a + t0), 0.5 + 0.5 * Math.sin(a + t0))); }
+    for (let j = 0; j < 6; j++) { const e = (j + 1) % 6; g.triN(C, P[j], P[e], A, M[j], M[e], c, cr, cr, m, Q[j], Q[e]); }
+  };
+  // a bole with bark on its sides, from the point A (radius ra) up to B (rb)
+  const deblo = (g, R, A, ra, B, rb, n, c) => { const a0 = R() * TAU;
+    for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, b = a0 + (j + 1) / n * TAU, na = [Math.cos(a), 0, Math.sin(a)], nb = [Math.cos(b), 0, Math.sin(b)], pt = (P, k, r) => [P[0] + k[0] * r, P[1], P[2] + k[2] * r], a1 = pt(A, na, ra), a2 = pt(A, nb, ra), b1 = pt(B, na, rb), b2 = pt(B, nb, rb);
+      const p = luv('lub', j / n, 0.02), q = luv('lub', (j + 1) / n, 0.02), s = luv('lub', j / n, 0.98), t = luv('lub', (j + 1) / n, 0.98); g.triN(a1, b1, a2, na, na, nb, c, c, c, p, s, q); g.triN(a2, b1, b2, nb, na, nb, c, c, c, q, s, t); } };
+  // a tree's shape, one high and one wide, as the instances stretch it; W: how wide it is for its height, so that its tufts and their normals come out right
+  const drevo = (W, seed, build) => { const g = new API.GB(true); build(g, rng(seed)); const q = g.geometry(), p = q.attributes.position.array, n = q.attributes.normal.array;
+    for (let i = 0; i < p.length; i += 3) { p[i] /= W; p[i + 2] /= W; const v = nrm([n[i] * W, n[i + 1], n[i + 2] * W]); n[i] = v[0]; n[i + 1] = v[1]; n[i + 2] = v[2]; } q.attributes.color.noSeason = true; return q; };
+  const siva = (k) => [k, k, k];
+  const DREVESA = [
+    // the canopy tree: an umbrella of six tufts on a pale bole that stands on buttresses
+    { kind: 'rain', w: [0.44, 0.16], geo: () => drevo(0.5, 71, (g, R) => {
+      deblo(g, R, [0, 0, 0], 0.024, [0.01, 0.84, 0], 0.012, 4, siva(0.95));
+      for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + R(), c = Math.cos(a), s = Math.sin(a), n = [-s, 0.2, c], q = luv('lub', 0.3 * j + 0.1, 0.05); g.triN([c * 0.01, 0.16, s * 0.01], [c * 0.052, 0, s * 0.052], [0, 0, 0], n, n, n, siva(0.8), null, null, luv('lub', 0.3 * j + 0.1, 0.5), q, q); }
+      for (let j = 0; j < 5; j++) { const a = j / 5 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a), q = 0.12 + R() * 0.025; cop(g, R, [c * q, 0.77 + R() * 0.1, s * q], [c * 0.6, 1, s * 0.6], 0.14 + R() * 0.02, 0.55, 'krA', siva(0.88 + R() * 0.2)); }
+      cop(g, R, [0, 0.965, 0], [0.1, 1, 0], 0.15, 0.5, 'krA', siva(1.12)); }) },
+    // a tree of the closed wood below it: a high dome of small dark leaves in two rounds
+    { kind: 'broad', w: [0.45, 0.2], geo: () => drevo(0.45, 72, (g, R) => {
+      deblo(g, R, [0, 0, 0], 0.018, [0, 0.8, 0.01], 0.01, 3, siva(0.72));
+      for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * 0.105, 0.57 + R() * 0.07, s * 0.105], [c * 1.25, 1, s * 1.25], 0.15, 0.55, 'krB', siva(0.8)); }
+      for (let j = 0; j < 3; j++) { const a = (j + 0.5) / 3 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * 0.075, 0.78 + R() * 0.05, s * 0.075], [c * 0.6, 1, s * 0.6], 0.145, 0.55, 'krB', siva(1.0)); }
+      cop(g, R, [0, 0.965, 0], [0, 1, 0.1], 0.13, 0.55, 'krB', siva(1.15)); }) }];
+  // the same two for the slopes over DALEC m from the road, seen only from above and from afar: a crown of three larger tufts, no bole (a third of the triangles)
+  const DALEC = 60, DALJNA = [['krA', 0.8, 0.19, 0.12], ['krB', 0.72, 0.19, 0.1]].map(([k, y, r, o], m) => () => drevo(m ? 0.45 : 0.5, 73 + m, (g, R) => {
+    for (let j = 0; j < 2; j++) { const a = (j + R() * 0.3) * Math.PI, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * o, y + R() * 0.06, s * o], [c * 0.7, 1, s * 0.7], r, 0.7, k, siva(0.9)); }
+    cop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.12)); }));
+  // young growth, merged into the undergrowth's pieces: a tree fern on its stem, a bush of big leaves in two tufts; c: its colour
+  const drevPraprot = (g, R, x, y, z, h, c) => { const lx = (R() - 0.5) * 0.2 * h, lz = (R() - 0.5) * 0.2 * h; deblo(g, R, [x, y - 0.2, z], 0.13, [x + lx, y + h, z + lz], 0.085, 3, [0.5, 0.42, 0.34]); cop(g, R, [x + lx, y + h + 0.12, z + lz], [lx / h, 1, lz / h], 1.25 + h * 0.14 + R() * 0.3, 0.34, 'roza', c); };
+  const grm = (g, R, x, y, z, h, c) => { const a = R() * TAU, dx = Math.cos(a), dz = Math.sin(a), r = h * (0.62 + R() * 0.12); cop(g, R, [x, y + h, z], [dx * 0.2, 1, dz * 0.2], r, 1.05, 'krA', c); cop(g, R, [x + dx * r * 0.75, y + h * 0.62, z + dz * r * 0.75], [dx * 0.6, 1, dz * 0.6], r * 0.8, 0.95, 'krA', mul3(c, 0.86)); };
+  /* What grows on the trunks (28. 12. 2026): the boles stood bare like poles. In New Guinea's hill forest climbers and climbing ferns wrap them and ferns sit on them higher up (docs/proge/tapini.md; on which trees and how high here: an assumption).
+     oblec(): a shaggy sleeve of leaves round the bole from the ground up to h metres, each side ending at its own height, and n nest ferns above it. r: the bole's radius at its foot, H: the tree's height. */
+  function oblec(g, R, x, y, z, r, H, h, n, c) {
+    const st = World.ext.tapini.stats, S = 5, a0 = R() * TAU, up = 0.55; st.climbers = (st.climbers || 0) + 1;
+    for (let j = 0; j < S; j++) { const a = a0 + (j + (R() - 0.5) * 0.4) / S * TAU, d = [Math.cos(a), 0, Math.sin(a)], w = [-d[2], 0, d[0]], t = h * (0.5 + 0.5 * R()), b = r * 1.05 + 0.24 + 0.2 * R(), hw = b * 0.98, N = nrm([d[0], up, d[2]]), l = 0.8 + R() * 0.45, k0 = mul3(c, l * 0.85), k1 = mul3(c, l * 1.5), u = 0.3 + R() * 0.4, e = (s, yy, q) => [x + d[0] * q + w[0] * hw * s, y + yy, z + d[2] * q + w[2] * hw * s];
+      const L = Math.max(2, Math.round(t / 2.2)); let p = null;   // (pieces of ~2 m, or the leaves would be drawn out along the bole; the last one runs over the picture's ragged edge)
+      for (let i = 0; i <= L; i++) { const f = i / L, q = b * (1 - 0.35 * f) + (i % 2 ? 0.16 : 0), v = i === L ? 0.97 : i % 2 ? 0.66 : 0.34, A = e(-1, t * f - 0.4, q), B = e(1, t * f - 0.4, q), k = mix3(k0, k1, f), o = { A, B, k, a: luv('krA', u - 0.15, v), b: luv('krA', u + 0.15, v) };
+        if (p) { g.triN(p.A, p.B, o.B, N, N, N, p.k, p.k, k, p.a, p.b, o.b); g.triN(p.A, o.B, o.A, N, N, N, p.k, k, k, p.a, o.b, o.a); } p = o; } }
+    for (let j = 0; j < n; j++) { const a = R() * TAU, f = 0.36 + 0.34 * R(), q = r * (1 - 0.5 * f) + 0.2; cop(g, R, [x + Math.cos(a) * q, y + H * f, z + Math.sin(a) * q], [Math.cos(a) * 0.55, 1, Math.sin(a) * 0.55], 0.8 + R() * 0.55, 0.5, 'roza', mul3(c, 1.5 + R() * 0.35)); st.epiphytes = (st.epiphytes || 0) + 1; }
+  }
+  // a woody liana: it hangs from the crown (A) to the ground (B) in a slack bow, two narrow crossed strips of bark
+  function lijana(g, R, A, B, c) {
+    const st = World.ext.tapini.stats, n = 7, w = 0.04 + R() * 0.03, sl = 1.6 + R() * 2, a = R() * TAU, P = []; st.lianas = (st.lianas || 0) + 1;
+    for (let i = 0; i <= n; i++) { const f = i / n, q = Math.sin(f * Math.PI) * sl * (1 + 0.5 * Math.sin(f * 9 + a)); P.push([lerp(A[0], B[0], 1 - (1 - f) * (1 - f)) + Math.cos(a) * q * 0.4, lerp(A[1], B[1], f), lerp(A[2], B[2], 1 - (1 - f) * (1 - f)) + Math.sin(a) * q * 0.4]); }
+    for (const [dx, dz] of [[w, 0], [0, w]]) for (let i = 0; i < n; i++) { const p = P[i], q = P[i + 1], N = nrm([dz, 0.5, dx]), v = 0.35 + 0.08 * i, k = (o, s) => [o[0] + dx * s, o[1], o[2] + dz * s], u0 = luv('lub', 0.3, v), u1 = luv('lub', 0.42, v), u2 = luv('lub', 0.42, v + 0.08), u3 = luv('lub', 0.3, v + 0.08);
+      g.triN(k(p, -1), k(p, 1), k(q, 1), N, N, N, c, c, c, u0, u1, u2); g.triN(k(p, -1), k(q, 1), k(q, -1), N, N, N, c, c, c, u0, u2, u3); }
+  }
+  /* The forest (25. 12. 2026). The builder's trees were big faceted crowns, a third of everything drawn here; these cost less than half and carry leaves, so its own are left out (style: trees.omit) and planted
+     here by the same rules: tree cover from ESA WorldCover, the style's density, the distance from the road by the crown's width (no crown over the road), nothing in the water or in the exclusions. On ground over
+     1.2 (50 degrees), where the builder plants nothing, they stand to 60 m from the road, a little thinner, the foot sunk deeper (since 23. 12. 2026: the steep left slope at 400-470 m).
+     How tall: the canopy height map (docs/proge/tapini.md): median ~20 m by the start, ~21 m left of the road at 400-470 m, 10-16 m elsewhere; the crowns are narrow, as in the small-crowned hill forest of the region. */
+  // a chunk of whole trees that lies more than BLIZU m from the camera is drawn in the far trees' shape, at the same places and heights: two thirds of its triangles less (at the start two thirds of the trees in view are that far)
+  const BLIZU = 130;
+  function lazje(out, M, tk) {
+    const F = [], L = [0, 1].map((k) => { const b = tk[k + 2].base, p = b.attributes.position.clone(); p.applyMatrix4(new THREE.Matrix4().makeScale(1.12, 1, 1.12)); return { at: tk[k].base.attributes.position, b, p }; });
+    for (const m of M) { const l = m.isInstancedMesh && L.find((q) => q.at === m.geometry.attributes.position); if (!l) continue;
+      const g = new THREE.BufferGeometry(), b = m.geometry.boundingSphere; for (const a in l.b.attributes) g.setAttribute(a, a === 'position' ? l.p : l.b.attributes[a]); if (l.b.index) g.setIndex(l.b.index); g.boundingSphere = b;
+      F.push([m, m.position.x, m.position.z, (b.radius + BLIZU) ** 2, m.geometry, g]);
+      let z = 0; for (const [q, r] of [[g, m.geometry], [m.geometry, g]]) q.addEventListener('dispose', () => { if (!z) { z = 1; r.dispose(); z = 0; } }); }   // (the world's teardown frees only the shape a mesh holds then: the other one goes with it)
+    const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].geometry = f[4 + (dx * dx + dz * dz > f[3])]; } };
+  }
+
+  function gozd(ctx, TR, dens, LM, LC) {
+    const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), O = rng(50613), OV = API.LOD.tier === 0 ? [30, 0.7] : [42, 0.84], G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, low = API.LOD.tier === 0, REACH = low ? 190 : 120;   // (on higher quality dalec() draws the crowns further out)
+    const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map((geo, k) => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, low || k < 2 ? 96 : 192)); t.th = 0; return t; });
+    const iz = [], z0 = G.z0, zi = (z) => clamp(Math.round((z - z0) / 10), 0, iz.length - 1);   // the road sample across from a place far from the road
+    for (let z = z0; z < z0 + G.ntz * Lt; z += 10) { let b = 0, bd = 1e9; for (let i = 0; i < T.N; i += 4) { const d = Math.abs(T.pz[i] - z); if (d < bd) { bd = d; b = i; } } iz.push(b); }
+    const visina = (i, left) => { const s = i * T.ds - T.startS; return Math.max(lerp(20, 13, sstep(130, 210, s)), left ? lerp(13, 21, sstep(370, 400, s) * (1 - sstep(470, 500, s))) : 0); };
+    for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
+      if (!G.on[tj * G.ntx + ti]) continue;
+      const xa = G.x0 + ti * Lt, za = z0 + tj * Lt;
+      for (let zz = za; zz < za + Lt - 0.01; zz += SP) for (let xx = xa; xx < xa + Lt - 0.01; xx += SP) {
+        const x = xx + (R() - 0.5) * SP * 0.9, z = zz + (R() - 0.5) * SP * 0.9, r1 = R(), r2 = R(), r3 = R(), r4 = R(), hd = vrDist(x, z);
+        if (hd > REACH || (hd > DALEC && (low ? (Math.floor(xx / SP) + Math.floor(zz / SP)) & 1 : (Math.floor(xx / SP) | Math.floor(zz / SP)) & 1))) continue;
+        const c = vrLC(x, z), wood = c === 1 || c === 2, p = c === 1 ? TR.forest : c === 2 ? TR.forest * 0.25 : c === 0 ? TR.open : c === 3 ? TR.open * 1.2 : 0;
+        let young = r1 > p && hd < 50 && c !== 6 && c !== 5 && r1 < p + TR.young * (wood ? 2 : 1);
+        if (r1 > p && !young) continue;
+        const nn = vrNear(x, z), near = nn.i >= 0; if (near && ((nn.lat < 0 && plaz(0, nn.i, nn.d) > 0.05) || (nn.d < 45 && struga(nn.lat < 0 ? 0 : 1, nn.i, nn.d, 1.6) > 0) || nn.dd < TR.near || (nn.dd < 6 && r2 < 0.3))) continue;
+        const d = DREVESA[r3 < 0.58 ? 0 : 1], i = near ? nn.i : iz[zi(z)], hgt = visina(i, near ? nn.lat < 0 : x < T.px[i]) * (0.7 + r4 * 0.6), wid = Math.max(4.6, hgt * (d.w[0] + d.w[1] * r2));
+        if (!young && near && nn.dd < TR.near + TR.nearK * wid) young = true;
+        if (excluded(x, z) || vrWater(x, z).e > -4) continue;
+        const sl = vrSlope(x, z), steep = sl > STEEP; if (steep && (young || !wood || hd > 60 || r1 > p * 0.7 || sl > MAX || onSlopeT(x, z))) continue;
+        const y = (young ? tla : vrGround)(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
+        if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
+        if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * wid, hgt, hgt * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
+          for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + hgt * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
+        const far = hd > DALEC ? low ? 1.18 : 1.25 : 1; if (steep) st.steepTrees++; st.trees++;
+        tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, wid), 0.15 + 0.02 * hgt + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, wid)), z, r1 * 70, wid * far, hgt * far, [lit * (0.8 + warm * 0.5), lit * (0.92 + warm * 0.2), lit * (0.98 - warm * 0.2)]);
+      }
+    }
+    const n0 = root.children.length; API.ownRnd(() => { for (const t of tk) t.addTo(root, true); lazje(out, root.children.slice(n0), tk); });
+  }
+
+  /* ---- The bank and the verges (26. 12. 2026) ----
+     Beside the road lies a strip of ground of its own, from the road's edge out to 16 m (a falling side) or 27 m (a rising one) from its middle: ten columns at every sample of the road.
+     The terrain's 5 m grid cannot follow the road there: it made folds and a flat green shelf. The strip carries a drawn surface: leaves and ferns where it is overgrown, clay with stones and
+     roots where the road was cut into the hill. The user's choice B of 24. 12. 2026 (docs/proge/tapini.md): an even bank from the road's edge up to the real terrain, here from 7.5 m to 22.5 m from the
+     road's middle; at its foot now a cut in the clay, 0.8-2.2 m, overgrown on a third of the way (a bulldozer built the road; how high its cut is, no source says: an estimate).
+     The grid under the strip is moved just below it, before anything reads it; the road, its heights and its barrier's line (js/core.js, which reads no terrain) stay. No triangle of the grid may come
+     up through the road: at every metre of it, from barrier to barrier, the raised vertices of the triangle there are held down until it is CLEAR m under the road (or as it was, where it was already higher). */
+  const PK = 10, PV = [5, 5.7, 6.5, 7.3, 8.05, 10, 13, 17, 22, 27.5], PN = [5, 5.7, 6.5, 7.4, 8.5, 9.8, 11.2, 12.8, 14.4, 16.4];   // (the columns: m from the road's middle on a rising and on a falling side)
+  let bregUp = null, pasO = null, pasH = null, pasC = null;   // (per side, 0 left and 1 right: how much of a bank there is, 0..1; the columns' offsets and heights; the cut's height)
+  const zn = (x, k) => { const a = Math.floor(x), f = x - a; return lerp(rpHash(a, k), rpHash(a + 1, k), f * f * (3 - 2 * f)); };   // (value noise along the road, 0..1)
+  // the strip's height o m from the road's middle on the side e, at the sample a (a fraction lies between two)
+  const pasAt = (e, a, o) => { const i = clamp(Math.floor(a), 0, T.N - 2), O = pasO[e], H = pasH[e];
+    const one = (m) => { m *= PK; let k = 1; while (k < PK - 1 && O[m + k] < o) k++; return lerp(H[m + k - 1], H[m + k], clamp((o - O[m + k - 1]) / (O[m + k] - O[m + k - 1]), 0, 1)); };
+    return lerp(one(i), one(i + 1), clamp(a - i, 0, 1)); };
+  const vzdolz = (i, x, z) => i + ((x - T.px[i]) * T.nz[i] - (z - T.pz[i]) * T.nx[i]) / T.ds;   // (the sample across from the point, i the nearest whole one)
+  // the ground as it is drawn: the terrain, and beside the road the strip over it
+  const tla = (x, z) => { const g = vrGround(x, z), n = pasH ? vrNear(x, z) : { i: -1 }; if (n.i < 0) return g; const e = n.lat > 0 ? 1 : 0; return n.d < pasO[e][n.i * PK] || n.d > pasO[e][n.i * PK + PK - 1] ? g : Math.max(g, pasAt(e, vzdolz(n.i, x, z), n.d)); };
+  function breg() {
+    const G = API.VR.G, VRC = API.VRC, CLEAR = 0.1, N = T.N, st = World.ext.tapini.breg = { raised: 0, most: 0, lowered: 0 };
+    // how much each side of the road is an uphill one: the real terrain 23 m past its edge, its mean along ~20 m (no knoll on the valley's side)
+    const up = [-1, 1].map((sd) => { const a = new Float32Array(N), b = new Float32Array(N);
+      for (let i = 0; i < N; i++) { const o = sd * (T.wAt(i) + 23); a[i] = sstep(5, 12, API.vrDem(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o) - T.hy[i]); }
+      for (let i = 0; i < N; i++) { let m = 0, c = 0; for (let k = Math.max(0, i - 5); k <= Math.min(N - 1, i + 5); k++) { m += a[k]; c++; } b[i] = m / c; }
+      return b; });
+    World.ext.tapini.tla = tla;   // (the race day stands on the drawn bank, not on the terrain under it)
+    bregUp = up; pasO = []; pasH = []; pasC = [];
+    for (const e of [0, 1]) { const sd = e ? 1 : -1, O = new Float32Array(N * PK), Y = new Float32Array(N * PK), H = new Float32Array(N * PK), C = new Float32Array(N), lim = [];
+      const X = (i, o) => T.px[i] + T.nx[i] * o * sd, Z = (i, o) => T.pz[i] + T.nz[i] * o * sd;
+      for (let i = 0; i < N; i++) { let o = 8; for (; o < 28; o += 0.5) { const n = vrNear(X(i, o), Z(i, o)); if (n.i >= 0 && n.d < o - 0.4) break; } lim.push(o); }   // (inside a bend: only as far as this part of the road is the nearest)
+      for (let i = 0; i < N; i++) { const u = up[e][i], b = i * PK, last = Math.min(lerp(PN[PK - 1], PV[PK - 1], u), ...lim.slice(Math.max(0, i - 3), i + 4));
+        for (let k = 0; k < PK; k++) { let o = lerp(PN[k], PV[k], u); if (k > 3) o = Math.min(o, lerp(O[b + 3], last, (k - 3) / (PK - 4))); O[b + k] = o;
+          const x = X(i, o), z = Z(i, o); Y[b + k] = lerp(vrGround(x, z) - T.hy[i], Math.max(-0.3, lerp(-0.3, API.vrFar(x, z) - T.hy[i], clamp((o - 7.5) / 15, 0, 1))), u); } }
+      // the start of a rock's limit (def.rock: its first ten metres come in at 1:2) where no bank stands yet: the bank's end is drawn along it, its foot just inside the limit (K: that foot, m from the
+      // road's middle, 0 elsewhere; the columns 4 on move out to it), else the car was held on a line in the open (at 722 to 732 m on the left)
+      const K = new Float32Array(N);
+      for (const [rs, m0, a] of T.def.rock || []) if (rs === sd) for (let i = 0; i < N; i++) { const f = (i * T.ds - T.startS - m0) / 2.5; if (f < -0.9 || f > 4.4 || a[0] - a[4] < 40) continue;
+        const j = Math.floor(clamp(f, 0, 3.999)), L = lerp(a[j], a[j + 1], clamp(f, 0, 4) - j) / 10, b = i * PK, z = O[b + PK - 1]; if (z < L + 4) continue;
+        K[i] = L - 0.7; for (let k = 4; k < PK; k++) O[b + k] = k < 7 ? L + [-0.7, 0.1, 1.2][k - 4] : lerp(L + 1.2, z, (k - 6) / (PK - 7)); }
+      for (let i = 0; i < N; i++) { const s = i * T.ds, b = i * PK, c = C[i] = up[e][i] * (0.8 + 1.4 * zn(s / 9, 91 + e)) * (1 - sstep(0.52, 0.7, zn(s / 17, 95 + e)));
+        for (let k = 0; k < PK; k++) { let m = 0, q = 0; for (let j = Math.max(0, i - 4); j <= Math.min(N - 1, i + 4); j++) { const w = 5 - Math.abs(i - j); m += Y[j * PK + k] * w; q += w; } m /= q;
+          if (k > 3) m = Math.max(m, c > 0.05 ? c - 0.3 + 0.2 * (O[b + k] - PV[4]) : -99) + (zn(s / 5.3 + k * 37, 97 + e) - 0.5) * (k < 5 ? 0.2 : 0.55) - (k > 3 ? 0.85 * struga(e, i, O[b + k], 1.7) : 0);
+          if (K[i] && k > 4) m = Math.max(m, 0.75 + 0.3 * (O[b + k] - K[i]) + 0.3 * zn(s / 2.3 + k * 11, 99 + e));
+          H[b + k] = T.hy[i] + m; } }
+      pasO.push(O); pasH.push(H); pasC.push(C); }
+    // the grid's vertices beside the road go just under the strip, up or down
+    const add = new Map(), at = (i, j) => add.get(j * G.nx + i) || 0;
+    for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
+      const x = G.x0 + i * VRC, z = G.z0 + j * VRC; if (vrDist(x, z) > 40) continue;
+      const n = vrNear(x, z); if (n.i < 0 || n.d < 7.3 || n.d > 28) continue;
+      const e = n.lat > 0 ? 1 : 0, u = up[e][n.i], a = (pasAt(e, vzdolz(n.i, x, z), n.d) - 0.12 - API.vrGH(i, j)) * (1 - sstep(lerp(11.5, 20.5, u), lerp(16, 28, u), n.d));
+      if (Math.abs(a) > 0.02) add.set(j * G.nx + i, a);
+    }
+    const tri = (x, z) => { const gx = (x - G.x0) / VRC, gz = (z - G.z0) / VRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;   // (the same two triangles of a cell as vrGround: vertices and their shares)
+      return u + v <= 1 ? [[i, j, 1 - u - v], [i + 1, j, u], [i, j + 1, v]] : [[i + 1, j + 1, u + v - 1], [i, j + 1, 1 - u], [i + 1, j, 1 - v]]; };
+    for (let s = 0; s < (N - 1) * T.ds; s += 0.5) { const q = crAt(s), k = T.idx(s), y = T.hy[k] + T.grade[k] * (s - k * T.ds);
+      for (let o = -T.bl[k]; o <= T.br[k] + 0.01; o += 0.5) { const V = tri(q.px + q.nx * o, q.pz + q.nz * o);
+        let pos = 0, neg = 0, old = 0; for (const [a, b, c] of V) { const e = c * at(a, b); if (e > 0) pos += e; else neg += e; old += c * API.vrGH(a, b); }
+        const room = Math.max(0, y - CLEAR - old); if (pos <= 0 || pos + neg <= room) continue;
+        for (const [a, b] of V) { const e = at(a, b); if (e > 0) add.set(b * G.nx + a, e * clamp((room - neg) / pos, 0, 1)); }
+      } }
+    for (const [k, a] of add) { G.h[k] += a; if (a > 0) { st.raised++; st.most = Math.max(st.most, a); } }
+    for (let pass = 0; pass < 4; pass++) for (const e of [0, 1]) for (let i = 0; i < N; i++) for (let o = 6, sd = e ? 1 : -1, z = pasO[e][i * PK + PK - 2]; o <= z; o += 0.5) {   // (what still comes up through the strip goes down)
+      const px = T.px[i] + T.nx[i] * o * sd, pz = T.pz[i] + T.nz[i] * o * sd, d = vrGround(px, pz) - pasAt(e, i, o) + lerp(0.35, 0.05, sstep(z - 3, z - 0.5, o)); if (d <= 0) continue;
+      const V = tri(px, pz), q = V.reduce((m, v) => m + v[2] * v[2], 0); for (const [a, b, c] of V) G.h[b * G.nx + a] -= d * c / q; st.lowered++; }
+    // (between those samples a steep cell's edge still came through as a long thin pole, at 477 m on the left: once more, eight times as dense)
+    for (let pass = 0; pass < 3; pass++) for (const e of [0, 1]) for (let i = 0; i < N - 1; i += 0.25) { const q = crAt(i * T.ds), sd = e ? 1 : -1, z = lerp(pasO[e][(i | 0) * PK + PK - 2], pasO[e][((i | 0) + 1) * PK + PK - 2], i % 1); for (let o = 6; o <= z; o += 0.25) {
+      const px = q.px + q.nx * o * sd, pz = q.pz + q.nz * o * sd, d = vrGround(px, pz) - pasAt(e, i, o) + 0.02; if (d <= 0) continue;
+      const V = tri(px, pz), w = V.reduce((m, v) => m + v[2] * v[2], 0); for (const [a, b, c] of V) G.h[b * G.nx + a] -= d * c / w; st.dense = (st.dense || 0) + 1; } }
+  }
+
+  /* The strip's two pictures, 6 m wide and periodic: the overgrown ground (the plants' own picture from above, tuft over tuft on dark litter; its alpha says how high the leaves stand, so that the
+     clay shows between them first) and the bare clay with stones, roots and the rills of the rain. */
+  const tlaT = {};
+  function tlaSliki(low) {
+    if (tlaT[+low]) return tlaT[+low];
+    const N = low ? 256 : 512, PX = N / 6, src = listje(low).image, SN = src.width / 4, S = new Float32Array(SN * SN * 4), R = rng(50641);
+    for (let j = 0; j < src.width; j++) for (let i = 0; i < src.width; i++) { const n = (j * src.width + i) * 4, m = ((j >> 2) * SN + (i >> 2)) * 4, a = src.data[n + 3] / 255 / 16; for (let k = 0; k < 3; k++) S[m + k] += src.data[n + k] / 255 * a; S[m + 3] += a; }   // (the leaves at a quarter of their size: colour times cover, and the cover)
+    const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array(cu * cv); for (let k = 0; k < g.length; k++) g[k] = q();
+      return (i, j) => { const a = i / N * cu, b = j / N * cv, m = a | 0, n = b | 0, fu = a - m, fv = b - n, u = fu * fu * (3 - 2 * fu), v = fv * fv * (3 - 2 * fv), m1 = (m + 1) % cu, n1 = (n + 1) % cv; return lerp(lerp(g[n * cu + m], g[n * cu + m1], u), lerp(g[n1 * cu + m], g[n1 * cu + m1], u), v); }; };
+    const F = new Float32Array(N * N * 4), E = new Float32Array(N * N * 4), n1 = vn(4, 4, 50642), n2 = vn(13, 13, 50643), n3 = vn(44, 44, 50644), n4 = vn(150, 150, 50645), ril = vn(24, 4, 50646), W = (v) => ((v % N) + N) % N;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, a = n1(i, j), b = n2(i, j), c = n3(i, j), d = n4(i, j), l = 0.6 + b * 0.4 + c * 0.5, r = sstep(0.62, 0.82, ril(i, j) + (c - 0.5) * 0.3), k = 0.72 + a * 0.2 + b * 0.18 + c * 0.2 + (d - 0.5) * 0.22 - 0.26 * r, w = b * 0.6 + a * 0.4;
+      F[o] = 0.1 * l; F[o + 1] = 0.085 * l; F[o + 2] = 0.045 * l; F[o + 3] = 0.12 + 0.2 * c;
+      E[o] = lerp(0.46, 0.39, w) * k; E[o + 1] = lerp(0.315, 0.3, w) * k; E[o + 2] = lerp(0.19, 0.215, w) * k; E[o + 3] = 1; }
+    const zig = (part, cx, cy, r, a, ton, h) => { const q = LP[part], ca = Math.cos(a) / (2 * r), sa = Math.sin(a) / (2 * r), K = SN / 1024;
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ca + dy * sa + 0.5, v = dy * ca - dx * sa + 0.5; if (u < 0.01 || v < 0.01 || u > 0.99 || v > 0.99) continue;
+        const m = (Math.floor((q[1] + q[3] * v) * K) * SN + Math.floor((q[0] + q[2] * u) * K)) * 4, s = S[m + 3]; if (s < 0.3) continue;
+        const t = Math.min(1, (s - 0.3) * 2.4), o = (W(y) * N + W(x)) * 4; for (let k = 0; k < 3; k++) F[o + k] += (S[m + k] / s * ton * (k === 2 ? 0.92 : 1) - F[o + k]) * t; F[o + 3] += (h - F[o + 3]) * t; } };
+    for (let j = 0, n = 330; j < n; j++) { const t = j / n, p = R(); zig(p < 0.42 ? 'krA' : p < 0.68 ? 'krB' : 'roza', R() * N, R() * N, (0.3 + R() * 0.38) * PX, R() * TAU, (0.5 + 0.75 * t) * (0.85 + R() * 0.3), 0.3 + 0.65 * t); }
+    const dot = (cx, cy, r, c, a) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; const o = (W(y) * N + W(x)) * 4, t = a * Math.min(1, (r - d) * 1.6 + 0.35); for (let k = 0; k < 3; k++) E[o + k] = lerp(E[o + k], c[k], t); } };
+    for (let j = 0; j < 22; j++) { let x = R() * N, y = R() * N, a = Math.PI / 2 + (R() - 0.5) * 1.6; const l = (0.5 + R() * 1.3) * PX, w = (0.012 + R() * 0.018) * PX + 0.3; for (let k = 0; k < l; k++) { dot(x + 1, y - 1, w * 1.1, [0.15, 0.1, 0.065], 0.5); dot(x, y, w, [0.3, 0.22, 0.145], 0.8); x += Math.cos(a); y += Math.sin(a); a += (R() - 0.5) * 0.24; } }   // (roots)
+    for (let j = 0; j < 420; j++) { const x = R() * N, y = R() * N, r = (0.012 + 0.08 * Math.pow(R(), 4)) * PX + 0.3, t = 0.25 + R() * 0.17, a = R() * TAU, dx = Math.cos(a) * r * 0.6, dy = Math.sin(a) * r * 0.6; if (n2(x | 0, y | 0) < 0.48) continue;   // (stones in drifts, each of two or three lumps, dusted with the clay)
+      dot(x + r * 0.3, y - r * 0.45, r * 1.2, [0.18, 0.125, 0.08], 0.5); dot(x + dx, y + dy, r * 0.75, [t * 1.12, t * 0.95, t * 0.76], 0.8); dot(x, y, r, [t * 1.16, t, t * 0.82], 0.8); dot(x - r * 0.2, y + r * 0.3, r * 0.45, [t + 0.09, t + 0.07, t + 0.04], 0.5); }
+    const mean = [0, 0, 0], tex = (Q) => { const D = new Uint8Array(N * N * 4); for (let k = 0; k < D.length; k++) D[k] = clamp(Math.round(Q[k] * 255), 0, 255);
+      const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; return t; };
+    for (let k = 0; k < F.length; k += 4) for (let q = 0; q < 3; q++) mean[q] += F[k + q] / (N * N);
+    return (tlaT[+low] = API.ownRnd(() => { const t = { F: tex(F), E: tex(E), mean }; t.F.avgCol = mean; return t; }));
+  }
+
+  /* The strip's material: the overgrown picture over the bare one; the vertices' aGoz says how much is overgrown (a number of its own: the colour stays a plain rgb, as the shared shaders over the ground read it), the leaves' height in the picture where the clay shows first. */
+  function basMat(low) {
+    const q = tlaSliki(low), m = new THREE.MeshLambertMaterial({ map: q.F, vertexColors: true }); m.userData.wet = true;
+    m.onBeforeCompile = (sh) => { sh.uniforms.tG = { value: q.E };
+      sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGoz = aGoz;');   // (ahead of the lines that place the points: those stay three.js's own, so js/perf-mesta.js draws only the part in view)
+      sh.fragmentShader = 'uniform sampler2D tG;\nvarying float vGoz;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', 'vec4 zF = mapTexelToLinear(texture2D(map, vUv)), zG = texture2D(tG, vUv); float zk = smoothstep(0.38, 0.62, vGoz + (zF.a - 0.5) * 0.9); diffuseColor.rgb *= mix(zG.rgb, zF.rgb, zk);')
+        .replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, zk);'); sh.fragmentShader = vzorec(senca5(sh.fragmentShader), SRED.breg); };
+    return sonce(m, { get uCar() { return avto.uCar; } }, { dno: 0.26, nebo: 1.3, kljuc: 'breg' + (low ? 1 : 0) });
+  }
+  // the tone of the drawn undergrowth away from the road: in patches, on open land the paler, yellower green of tall grass
+  const odten = (x, z) => { const l = 0.74 + 0.26 * (zn(x / 11, 63) + zn(z / 9, 64)), f = sstep(0.15, 0.6, vrLCf(x, z, 1) + vrLCf(x, z, 2)); return [lerp(1.3, 1, f) * l, lerp(1.2, 1, f) * l, lerp(0.8, 1, f) * l]; };
+  // the strip itself: both sides in one mesh per ~120 m, over the shared builder's verge (its thin dark ditch line is under it)
+  function usek(ctx, onSlope, bareF) {
+    const { vergeY, root } = ctx, low = API.LOD.tier === 0, mat = basMat(low), N = T.N, ROW = 60, STEP = low ? 2 : 1, st = World.ext.tapini.pas = { tris: 0, meshes: 0 };
+    const X = (e, i, k) => { const o = pasO[e][i * PK + k] * (e ? 1 : -1); return [T.px[i] + T.nx[i] * o, pasH[e][i * PK + k], T.pz[i] + T.nz[i] * o]; };
+    for (const e of [0, 1]) for (let i = 0; i < N; i++) { const sd = e ? 1 : -1, b = i * PK, O = pasO[e], H = pasH[e];
+      H[b] = vergeY(i, sd, O[b]) + 0.03; H[b + 1] = vergeY(i, sd, O[b + 1]) + 0.05; H[b + 2] = Math.max(vergeY(i, sd, 6.65) + 0.1, T.hy[i] - 0.26); H[b + 3] = Math.max(H[b + 3], vergeY(i, sd, 7.3) + 0.06);
+      const p = X(e, i, PK - 1); H[b + PK - 1] = vrGround(p[0], p[2]) - 0.4; }
+    for (let r0 = 0; r0 < N - 1; r0 += ROW) { const P = [], Q = [], U = [], C = [], A = [], I = [], rows = []; for (let i = r0; i <= Math.min(N - 1, r0 + ROW); i += STEP) rows.push(i);
+      for (const e of [0, 1]) { const sd = e ? 1 : -1, b0 = P.length / 3;
+        for (const i of rows) { const s = i * T.ds, cs = clamp(pasC[e][i] / 0.6, 0, 1); let arc = 0, pre = null;
+          for (let k = 0; k < PK; k++) { const p = X(e, i, k), a = X(e, Math.max(0, i - 1), k), b = X(e, Math.min(N - 1, i + 1), k), c = X(e, i, Math.max(0, k - 1)), d = X(e, i, Math.min(PK - 1, k + 1));
+            const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [(d[0] - c[0]) * sd, (d[1] - c[1]) * sd, (d[2] - c[2]) * sd]; let n = nrm([w[1] * t[2] - w[2] * t[1], w[2] * t[0] - w[0] * t[2], w[0] * t[1] - w[1] * t[0]]); if (n[1] < 0) n = mul3(n, -1);
+            if (k < PK - 2) n = nrm([n[0] * 0.6, n[1] * 0.6 + 0.45, n[2] * 0.6]);
+            if (pre) arc += Math.hypot(p[0] - pre[0], p[1] - pre[1], p[2] - pre[2]); pre = p;
+            const z1 = zn(s / 4.7 + k * 13, 61 + e), z2 = zn(s / 11 + k * 7, 63 + e), f = bareF && e === 0 && k > 3 ? onSlope(p[0], p[2]) : 0;
+            let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.34 * cs : k === 3 ? lerp(0.92, 0.02 + 0.16 * z1, cs) : k === 4 ? lerp(0.95, 0.12 + 0.34 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
+            const pl = k > 2 ? plaz(e, i, pasO[e][i * PK + k]) : 0; if (pl > 0) al = lerp(al, 0.04, pl); const vo = struga(e, i, pasO[e][i * PK + k]); al = lerp(al, 0, vo);
+            const l = (0.84 + 0.32 * z2) * lerp(1, 0.72 + 0.75 * zn(s / 2.1 + k * 5, 88), pl) * lerp(1, 0.5, vo), g = k > PK - 3 ? odten(p[0], p[2]) : null;
+            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : l); A.push(al); } }
+        for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
+      const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
+      at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 3); at('aGoz', A, 1); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = 'tapini-breg'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); st.tris += I.length / 3; st.meshes++; }
+  }
+
+  /* ---- The undergrowth (26. 12. 2026) ----
+     The user's choice 1 (dense undergrowth and ferns down to the road) and 3 (the half-overgrown slope), now of cards with drawn leaves (`listje`) in place of single-coloured facets: every card
+     turns to the car that comes and leans back, a fern is its crown seen from above and one frond card. Low tufts and herbs at the road's edge, ferns and shrubs from 6 m, larger ones and
+     tree ferns past 9 m; on open ground tall grass. Species: ferns are in the sources; tall grass (Imperata, Saccharum) and big-leaved shrubs (Piper) are only known from the region (an assumption). */
+  const kri = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], vs = (a, i, b, j) => [a[0] * i + b[0] * j, a[1] * i + b[1] * j, a[2] * i + b[2] * j], GOR = [0, 1, 0];
+  // a picture on a four-cornered card: the middle of its foot, half its width and its height as vectors
+  const stirk = (g, P, W, U, k, m, N, lo, hi) => { const l = m ? 1 : 0, r = 1 - l, a = vs(P, 1, W, -1), b = vs(P, 1, W, 1), c = vs(b, 1, U, 1), d = vs(a, 1, U, 1), A = luv(k, l, 0), C = luv(k, r, 1);
+    g.triN(a, b, c, N, N, N, lo, lo, hi, A, luv(k, r, 0), C); g.triN(a, c, d, N, N, N, lo, hi, hi, A, C, luv(k, l, 1)); };
+  // P the foot on a ground with the normal n, hw half the width, h the height, f the level direction it faces, lean how far it leans back
+  const karta = (g, R, P, k, hw, h, f, lean, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), W = nrm(kri(G, f)), q = kri(W, G);
+    stirk(g, P, mul3(W, hw), vs(G, Math.cos(lean) * h, q, -Math.sin(lean) * h), k, R() < 0.5, nrm([n[0] * 0.3 + f[0] * 0.15, n[1] * 0.3 + 0.8, n[2] * 0.3 + f[2] * 0.15]), mul3(c, 0.62), mul3(c, 1.1)); };
+  const obrni = (f, a) => [f[0] * Math.cos(a) - f[2] * Math.sin(a), 0, f[0] * Math.sin(a) + f[2] * Math.cos(a)];
+  const praprot = (g, R, P, L, f, n, c) => { const G = nrm(vs(n, 0.7, GOR, 0.7)), m = nrm(vs(G, 1, f, 0.2 + R() * 0.15)), a = R() * TAU, W = nrm(kri(m, f)), V = kri(m, W), X = vs(W, Math.cos(a), V, Math.sin(a)), Y = vs(V, Math.cos(a), W, -Math.sin(a));
+    karta(g, R, P, 'prap', L, L * 0.95, f, 0.3, n, mul3(c, 0.92)); stirk(g, vs(vs(P, 1, G, 0.36 * L), 1, Y, -L), mul3(X, L), mul3(Y, 2 * L), 'roza', false, nrm(vs(n, 0.35, GOR, 0.85)), c, mul3(c, 1.06)); };
+  const grmic = (g, R, P, h, f, n, c) => { const a = 0.55 + R() * 0.35; karta(g, R, P, 'list', h * 0.56, h, obrni(f, a), 0.22, n, c); karta(g, R, P, 'list', h * 0.5, h * 0.9, obrni(f, -a), 0.3, n, mul3(c, 0.9)); };
+  // a wild banana: a green false stem, long torn leaves that rise and bend over; h its height without them
+  const banana = (g, R, P, h, c) => { const T0 = [P[0] + (R() - 0.5) * 0.3 * h, P[1] + h, P[2] + (R() - 0.5) * 0.3 * h], n = 7, a0 = R() * TAU; deblo(g, R, [P[0], P[1] - 0.2, P[2]], 0.15, T0, 0.08, 3, [0.62 * c[0], 0.72 * c[1], 0.4 * c[2]]);
+    for (let k = 0; k < n; k++) { const a = a0 + k * 2.4, f = [Math.cos(a), 0, Math.sin(a)], W = [-f[2], 0, f[0]], L = h * (0.72 + R() * 0.3), hw = L * (0.15 + R() * 0.03), l = mul3(c, k < 2 ? 1.12 : 0.8 + R() * 0.26); let el = k < 2 ? 1.35 : 0.95 - R() * 0.35, A = T0;
+      for (let j = 0; j < 3; j++) { const d = vs(f, Math.cos(el), GOR, Math.sin(el)), B = vs(A, 1, d, L / 3), N = nrm([f[0] * 0.25, 1, f[2] * 0.25]), v0 = j / 3, v1 = (j + 1) / 3, q = [vs(A, 1, W, -hw), vs(A, 1, W, hw), vs(B, 1, W, hw), vs(B, 1, W, -hw)];
+        g.triN(q[0], q[1], q[2], N, N, N, l, l, l, luv('ban', 0, v0), luv('ban', 1, v0), luv('ban', 1, v1)); g.triN(q[0], q[2], q[3], N, N, N, l, l, l, luv('ban', 0, v0), luv('ban', 1, v1), luv('ban', 0, v1)); A = B; el -= 0.62; } } };
+  /* Fresh slips on the bank over the road (27. 12. 2026): after rain the soil and the trees on it slide down onto this road (The National, docs/proge/tapini.md; where, how many and how big here: an assumption).
+     A tongue of bare clay from the bank's foot to 24 m from the road's middle, half as wide at its head; on it and at its foot, past the barrier, lumps of clay, stones and a trunk. [metres after the start, half its width] */
+  const PLAZ = [[108, 6.5], [337, 8], [690, 6]];
+  const plaz = (e, i, o) => { if (e || !bregUp) return 0; const s = i * T.ds - T.startS; let m = 0; for (const [c, w] of PLAZ) { const d = Math.abs(s - c + (o - 6) * 0.12); if (d > w + 4) continue; const h = w * lerp(1, 0.45, clamp((o - 6) / 18, 0, 1)) + 5 * (zn(o / 2.3 + c, s > c ? 84 : 85) - 0.5); m = Math.max(m, sstep(h + 0.7, h - 0.7, d) * (1 - sstep(22, 25, o + 2 * zn(s / 2, 86)))); } return m * sstep(0.2, 0.5, bregUp[0][clamp(Math.round(i), 0, T.N - 1)]); };
+  /* Two streams over the road (28. 12. 2026, the character of the place). Where: the flow of water over the elevation model (GLO-30, each 16 m cell to its lowest neighbour) crosses the road's slope at 97 m
+     (1.9 ha above it) and at 605 m (5.6 ha). That such a road has no culvert and the water runs over it: rivers and slips cut this road (docs/proge/tapini.md); the streams' width and look: an assumption.
+     Drawn only: the road's height and grip stay. [metres after the start, half the wet bed's width] */
+  const POTOKI = [[96, 1.15], [604, 1.6]];
+  const osP = (c) => 2 * Math.round((c + T.startS) / T.ds / 2);   // (its sample: an even one, so that NIZKA's half as dense strip has it too)
+  const vij = (c, o) => (zn(o / 5 + c, 121) - 0.5) * 1.3 * sstep(6, 11, Math.abs(o));   // (how far along the road the bed wanders, o m from the middle, left negative)
+  const struga = (e, i, o, k = 1) => { let m = 0; for (const [c, w] of POTOKI) { const d = Math.abs((i - osP(c)) * T.ds - vij(c, e ? o : -o)); if (d < w * 3 * k) m = Math.max(m, 1 - sstep(w * 0.8 * k, w * 1.9 * k, d)); } return m; };
+  function kepe(LC) {   // the lumps, the stones and the trunks of the slips
+    const R = rng(50671), st = World.ext.tapini.stats; st.slipStones = 0;
+    const kepa = (g, P, r, c) => { const a0 = R() * TAU, V = [], up = [P[0] + (R() - 0.5) * r * 0.5, P[1] + r * (0.55 + R() * 0.35), P[2] + (R() - 0.5) * r * 0.5], uv = luv('gol', 0.1 + R() * 0.8, 0.15 + R() * 0.7), k2 = mul3(c, 0.62); for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.3, P[2] + Math.sin(a) * q]); }
+      for (let j = 0; j < 5; j++) { const A = V[j], B = V[(j + 1) % 5], n = nrm([(A[0] + B[0]) / 2 - P[0], r * 0.7, (A[2] + B[2]) / 2 - P[2]]); g.triN(up, A, B, n, n, n, c, k2, k2, uv, uv, uv); } st.slipStones++; };
+    for (const [s0, w] of PLAZ) { const at = (s, o) => { const q = crAt(s + T.startS); return [q.px - q.nx * o, pasAt(0, (s + T.startS) / T.ds, o), q.pz - q.nz * o]; }, bl = T.bl[T.idx(s0 + T.startS)];
+      for (let k = 0; k < 85; k++) { const foot = k < 48, s = s0 + (R() + R() - 1) * w * 1.05, o = foot ? bl + 0.55 + R() * R() * 2.6 : lerp(bl + 2, 21, R()), P = at(s, o); if (plaz(0, (s + T.startS) / T.ds, o) < 0.3) continue;
+        const sto = R() < 0.4, r = (foot ? 0.16 : 0.12) + 0.42 * Math.pow(R(), 3); kepa(LC.get(P[0], P[2]), P, r, sto ? mul3([0.7, 0.7, 0.72], 0.8 + R() * 0.4) : mul3([0.82, 0.58, 0.36], 0.75 + R() * 0.4)); }
+      // the trunk that came down with it, its root end lower
+      const A = at(s0 - w * 0.55, bl + 1.5), B = at(s0 + w * 0.25, bl + 5.6), g = LC.get(A[0], A[2]), d = nrm(vs(B, 1, A, -1)), U = nrm(kri(d, GOR)), Y = kri(U, d), n = 5; A[1] += 0.34; B[1] += 0.24;
+      for (let j = 0; j < n; j++) { const p = (q, C, r) => vs(C, 1, vs(U, Math.cos(q), Y, Math.sin(q)), r), a = j / n * TAU, b = (j + 1) / n * TAU, na = vs(U, Math.cos(a), Y, Math.sin(a)), nb = vs(U, Math.cos(b), Y, Math.sin(b)), c = [0.78, 0.62, 0.46], q = [p(a, A, 0.42), p(b, A, 0.42), p(b, B, 0.27), p(a, B, 0.27)], k = [luv('gol', j / n, 0.1), luv('gol', (j + 1) / n, 0.1), luv('gol', (j + 1) / n, 0.95), luv('gol', j / n, 0.95)];
+        g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
+      for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('gol', 0.5, 0.5), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
+  }
+  /* The beds of the two streams, beside the road: a strip of dark wet rock in steps, stones on it, and the water in threads that part and join over it: dark on the level, white where it falls. */
+  function potoki(LC) {
+    const R = rng(50911), st = World.ext.tapini.stats, uvS = () => luv('gol', 0.1 + R() * 0.8, 0.15 + R() * 0.7), low = API.LOD.tier === 0; st.streams = 0; st.streamStones = 0;
+    const kamen = (P, r, c) => { const g = LC.get(P[0], P[2]), a0 = R() * TAU, V = [], W = [], n = low ? 5 : 6, h = r * (0.5 + R() * 0.4), k2 = mul3(c, 0.5), t = [P[0] + (R() - 0.5) * r * 0.5, P[1] + h, P[2] + (R() - 0.5) * r * 0.5], u = uvS();
+      for (let j = 0; j < n; j++) { const a = a0 + j / n * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.4, P[2] + Math.sin(a) * q]); W.push([P[0] + Math.cos(a) * q * 0.7, P[1] + h * (0.55 + R() * 0.3), P[2] + Math.sin(a) * q * 0.7]); }
+      const nn = (j, y) => nrm([Math.cos(a0 + j / n * TAU), y, Math.sin(a0 + j / n * TAU)]);   // (water-worn: the light runs round them)
+      for (let j = 0; j < n; j++) { const e = (j + 1) % n, m = nn(j, 0.2), m2 = nn(e, 0.2), v = nn(j, 0.9), v2 = nn(e, 0.9); g.triN(W[j], V[j], V[e], v, m, m2, c, k2, k2, u, u, u); g.triN(W[j], V[e], W[e], v, m2, v2, c, k2, c, u, u, u); g.triN(t, W[j], W[e], GOR, v, v2, mul3(c, 1.3), c, c, u, u, u); } st.streamStones++; };
+    for (const [c, w] of POTOKI) { const i0 = osP(c), s0 = i0 * T.ds; st.streams++;
+      for (const e of [0, 1]) { const sd = e ? 1 : -1, last = pasO[e][i0 * PK + PK - 1] - 0.5, END = e ? 24 : 46, bl = (e ? T.br : T.bl)[i0];
+        const at = (o, d) => { const q = crAt(s0 + vij(c, o * sd) + d), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; return [x, o < 4.9 ? T.hy[i0] + 0.045 : o < last ? pasAt(e, i0 + (vij(c, o * sd) + d) / T.ds, o) + 0.06 : tla(x, z) + 0.1, z]; };
+        // the steps: the bed goes level for a while and then drops; stop(o) is how far o lies from the even slope, in metres of height
+        const kor = 2.1 + 0.7 * (c % 3), stop = (o) => o < 7 ? 0 : (0.45 + 0.4 * Math.sin(o * kor + 1.4 * Math.sin(o * 0.9))) * sstep(7, 9, o), pada = (o) => sstep(-0.35, 0.6, Math.cos(o * kor + 1.4 * Math.sin(o * 0.9)));
+        const NB = 5, B = []; for (let o = 4.9, r = 0; o < END; o += low ? 1 : 0.6, r++) { const y = Math.max(at(o, -0.4 * w)[1], at(o, 0.4 * w)[1]), L = []; for (let k = 0; k < NB; k++) { const f = k / (NB - 1) * 2 - 1, d = f * w * (1.25 + 0.7 * (zn(o / 1.4 + (f > 0 ? 50 : 0), 135) - 0.5)) * (o < 6 ? 0.75 : 1), P = at(o, d); P[1] = Math.abs(f) > 0.9 ? P[1] - 0.15 : Math.max(P[1], y) + stop(o) + 0.14 * (R() - 0.5); const v = o * 0.31 % 2; L.push({ p: P, u: luv('gol', 0.04 + 0.23 * k, 0.1 + 0.8 * (v > 1 ? 2 - v : v)), c: mul3(mix3([0.6, 0.57, 0.51], [0.4, 0.5, 0.28], 0.7 * sstep(0.55, 0.8, zn(o / 2.6 + k * 5, 144))), (0.62 + 0.62 * zn(o / 1.1 + k * 7, 143)) * (Math.abs(f) > 0.9 ? 0.6 : 1)) }); } B.push(L); }
+        // (the colours run on from place to place and the normals are shared by the faces that meet: no separate facets)
+        for (let r = 0; r < B.length; r++) for (let k = 0; k < NB; k++) { const n = nrm(kri(vs(B[r][Math.min(NB - 1, k + 1)].p, 1, B[r][Math.max(0, k - 1)].p, -1), vs(B[Math.min(B.length - 1, r + 1)][k].p, 1, B[Math.max(0, r - 1)][k].p, -1))); B[r][k].n = nrm(vs(n[1] < 0 ? mul3(n, -1) : n, 1, GOR, 0.5)); }
+        for (let r = 1; r < B.length; r++) for (let k = 0; k + 1 < NB; k++) { const a = B[r - 1][k], b = B[r - 1][k + 1], d = B[r][k], f = B[r][k + 1], g = LC.get(a.p[0], a.p[2]); g.triN(a.p, b.p, f.p, a.n, b.n, f.n, a.c, b.c, f.c, a.u, b.u, f.u); g.triN(a.p, f.p, d.p, a.n, f.n, d.n, a.c, f.c, d.c, a.u, f.u, d.u); }
+        const n = nrm([0, 1, 0]), ST = low ? 0.7 : 0.45;
+        for (const [d0, wf, z0] of low ? [[-0.1, 0.3, 0], [0.35, 0.16, 9]] : [[-0.12, 0.26, 0], [0.38, 0.14, 9], [-0.5, 0.12, 21]]) { let pre = null; for (let o = 4.35; o < END; o += ST) { const f = pada(o + 0.12 * d0), sv = zn(o / 1.7 + z0, 137), je = o < 8 || d0 < 0.3 && d0 > -0.3 || sv > 0.36; if (!je) { pre = null; continue; }
+          const m = w * (d0 + 0.55 * (zn(o / 1.5 + z0, 131) - 0.5)), hw = w * wf * (0.45 + 0.9 * zn(o / 0.8 + z0, 133)) * lerp(1.25, 0.75, f), a = at(o, m - hw), b = at(o, m + hw), y = Math.max(a[1], b[1], at(o, 0)[1]) + stop(o) + 0.1; a[1] = b[1] = o < 4.9 ? a[1] : y;
+          const bel = clamp(f * (0.6 + 0.9 * zn(o * 2.3 + z0, 139)) + 0.18 - (o < 8 ? 0.5 : 0), 0, 1), k = mix3([0.3, 0.36, 0.38], [1.5, 1.65, 1.75], bel), cur = { a, b, k, m: vs(a, 0.5, b, 0.5), e: mix3(k, [0.42, 0.42, 0.38], 0.72) }; cur.m[1] += 0.03;
+          if (pre) { const g = LC.get(a[0], a[2]), v0 = 0.15 + 0.5 * (o * 0.37 % 1), q = [luv('gol', 0.15, v0), luv('gol', 0.6, v0), luv('gol', 0.6, v0 + 0.2), luv('gol', 0.15, v0 + 0.2)]; for (const s of ['a', 'b']) { g.triN(pre[s], pre.m, cur.m, n, n, n, pre.e, pre.k, k, q[0], q[1], q[2]); g.triN(pre[s], cur.m, cur[s], n, n, n, pre.e, k, cur.e, q[0], q[2], q[3]); } }
+          pre = cur; } }
+        for (let k = 0, m = (e ? 30 : 62) * (low ? 0.6 : 1); k < m; k++) { const o = lerp(bl + 0.6, e ? 17 : 38, Math.pow(R(), 1.25)), side = R() < 0.6 ? (R() < 0.5 ? -1 : 1) * w * (0.95 + R() * 0.6) : (R() - 0.5) * w * 1.3, r = (0.14 + 0.5 * Math.pow(R(), 1.8)) * (o > 7.5 ? 1.2 : 0.7), t = 0.55 + R() * 0.55, P = at(o, side); P[1] += stop(o); kamen(P, r, R() < 0.3 ? [0.34 * t, 0.5 * t, 0.28 * t] : [0.5 * t, 0.53 * t, 0.55 * t]); } } }
+  }
+  /* The rock of the cut (28. 12. 2026): the Kagi metamorphics, thin-bedded slate, phyllite and schist (docs/proge/tapini.md). Thin beds one on another, all tilted the same way, stand out of the clay where the cut is
+     highest; dark grey, moss on some (as the Odločitve card "skale" 1). Where and how big they are, and which way they dip: an assumption. */
+  function skrilavec(LC) {
+    const R = rng(50921), st = World.ext.tapini.stats; st.slate = 0; let prej = -99;
+    for (let i = 12; i < T.N - 12; i++) { const s = i * T.ds - T.startS, c = pasC[0][i]; if (c < 0.8 || s - prej < 14 + 14 * zn(i / 7, 141) || c < pasC[0][i + 1] || [-4, 0, 4].some((d) => plaz(0, i + d, 7) > 0) || struga(0, i, 7, 3) > 0) continue; prej = s;
+      const q0 = crAt(i * T.ds), dol = nrm([q0.tx, -0.16 - 0.2 * R(), q0.tz]), ven = [q0.nx, 0, q0.nz], N = nrm(vs(kri(ven, dol), 1, GOR, 0)), n = N[1] < 0 ? mul3(N, -1) : N, L = 2.2 + R() * 2.6, y0 = pasAt(0, i, 6.7) - 0.15, M = Math.round((c + 0.6) / 0.13), sred = R() * 0.6 - 0.3; let o = 6.75;   // (dol: along the road, down the bedding; n: across the beds)
+      for (let k = 0; k < M; k++) { const h = 0.06 + R() * R() * 0.22, y = y0 + k * 0.13 + 0.09 * (R() - 0.5), f = 1 - 0.75 * Math.pow(k / M, 1.6), ton = (0.58 + R() * 0.2) * (R() < 0.25 ? 0.8 : 1), Sk = [1.12 * ton, 1.08 * ton, 1.0 * ton], Gl = [1.0 * ton, 0.74 * ton, 0.5 * ton]; while (o < 11 && pasAt(0, i, o) < y) o += 0.1; let u = -L * f * (0.6 + R() * 0.55) + sred * k * 0.2;
+        const konec = L * f * (0.6 + R() * 0.55) + sred * k * 0.2; while (u < konec) { const l = 0.2 + R() * R() * 1.6; if (R() < 0.36) { u += l * 0.6; continue; } const C = mix3(Sk, Gl, R() < 0.4 ? 0.35 + 0.6 * R() : 0.15 * R()), out = 0.45 * R() * R() - 0.05, base = vs(vs([q0.px, y, q0.pz], 1, [q0.nx, 0, q0.nz], -o), 1, dol, u), v = (a, w, z) => vs(vs(base, 1, dol, a), 1, vs(ven, w, n, z), 1), g = LC.get(base[0], base[2]), k2 = mul3(C, 0.55), mah = R() < 0.5 + 0.4 * k / M ? [0.95 * ton, 1.12 * ton, 0.72 * ton] : mul3(C, 1.25), u0 = 0.03 + R() * 0.9 * (1 - Math.min(1, l / 1.3)), u1 = Math.min(0.97, u0 + l / 1.3), v0 = 0.04 + R() * 0.66, uq = [luv('skr', u0, v0), luv('skr', u1, v0), luv('skr', u1, v0 + 0.25), luv('skr', u0, v0 + 0.25)];
+          const A = [v(0, out, 0), v(l, out * (0.1 + R() * 1.3), 0), v(l - 0.3 * l * R(), out * (0.1 + R() * 0.9), h * (0.6 + 0.6 * R())), v(0.3 * l * R(), out * (0.2 + R() * 0.8), h), v(l, -0.8, h), v(0, -0.8, h), v(l, -0.8, 0), v(0, -0.8, 0)], quad = (a, b, c, d, m, c1, c2) => { g.triN(A[a], A[b], A[c], m, m, m, c1, c1, c2, uq[0], uq[1], uq[2]); g.triN(A[a], A[c], A[d], m, m, m, c1, c2, c2, uq[0], uq[2], uq[3]); };
+          quad(0, 1, 2, 3, nrm(vs(ven, 1, GOR, 0.25)), k2, C); quad(3, 2, 4, 5, n, mah, C); quad(0, 3, 5, 7, mul3(dol, -1), k2, C); quad(1, 2, 4, 6, dol, k2, C); st.slate++; u += l + 0.03; } } }
+  }
+  /* Screw pines (Pandanus): slender pale stems on a cone of stilt roots, forked, every branch with a tuft of long narrow leaves that bend over. In clearings of Papua's rainforest they stand with wild bananas and Macaranga
+     (docs/proge/tapini.md); that they stand here, and where: an assumption. h: the height of the fork over the ground. */
+  const PND = [0.52, 1.0, 0.4];
+  function pandan(g, R, P, h, c) {
+    const st = World.ext.tapini.stats, uv = luv('gol', 0.4, 0.5), low = API.LOD.tier === 0, sk = [0.86, 0.8, 0.68], zr = Math.min(1.3, h * 0.28), V = [P[0] + (R() - 0.5) * 0.14 * h, P[1] + h, P[2] + (R() - 0.5) * 0.14 * h], v = R() * TAU, m = 3 + Math.floor(R() * 2.2);
+    deblo(g, R, [P[0], P[1] + zr * 0.75, P[2]], 0.11, V, 0.075, 4, sk);
+    for (let k = 0, n = low ? 4 : 6; k < n; k++) { const a = v + k / n * TAU, r = zr * (0.5 + R() * 0.25); deblo(g, R, [P[0] + Math.cos(a) * r, P[1] - 0.25, P[2] + Math.sin(a) * r], 0.035, [P[0] + Math.cos(a) * 0.05, P[1] + zr * (0.8 + R() * 0.4), P[2] + Math.sin(a) * 0.05], 0.045, 3, mul3(sk, 0.8)); }
+    for (let k = 0; k < m; k++) { const a = v + k / m * TAU + R() * 0.5, l = h * (0.16 + R() * 0.14) + 0.35, H = [V[0] + Math.cos(a) * l * 0.8, V[1] + l * (0.55 + R() * 0.55), V[2] + Math.sin(a) * l * 0.8]; deblo(g, R, V, 0.06, H, 0.05, 3, sk);
+      const n = low ? 11 : 17, L = 1.15 + R() * 0.45, a0 = R() * TAU; for (let j = 0; j < n; j++) { const b = a0 + j * 2.4, f = [Math.cos(b), 0, Math.sin(b)], W = [-f[2], 0, f[0]], t = j / n, el = lerp(1.25, 0.1, t), q = L * (0.8 + R() * 0.35), hw = 0.062, A = vs(H, 1, f, 0.05), M = vs(A, 1, vs(f, Math.cos(el), GOR, Math.sin(el)), q * 0.55), E = vs(M, 1, vs(f, Math.cos(el - 1.15), GOR, Math.sin(el - 1.15)), q * 0.6);
+        const N = nrm([f[0] * 0.4, 1, f[2] * 0.4]), l1 = 1.15 - 0.45 * t + R() * 0.2, c1 = [PND[0] * c[0] * l1, PND[1] * c[1] * l1, PND[2] * c[2] * l1], c0 = mul3(c1, 0.55), c2 = mul3(c1, 1.3), a1 = vs(A, 1, W, -hw * 0.7), a2 = vs(A, 1, W, hw * 0.7), m1 = vs(M, 1, W, -hw), m2 = vs(M, 1, W, hw);
+        g.triN(a1, a2, m2, N, N, N, c0, c0, c1, uv, uv, uv); g.triN(a1, m2, m1, N, N, N, c0, c1, c1, uv, uv, uv); g.triN(m1, m2, E, N, N, N, c1, c1, c2, uv, uv, uv); } }
+    st.pandans = (st.pandans || 0) + 1;
+  }
+  function pandani(LC, busy, onSlope) {   // in groups of two to four: by the streams, and along the road in between
+    const R = rng(50931), M = []; for (const [c] of POTOKI) M.push([c - 7, 0, 11], [c + 8, 0, 14], [c - 5, 1, 10.5], [c + 9, 1, 12]); for (let s = 30; s < T.finishS - T.startS - 15; s += 26 + R() * 34) M.push([s, R() < 0.4 ? 0 : 1, 9.6 + R() * 4]);
+    for (const [s0, e, o0] of M) for (let k = 0, n = 2 + Math.floor(R() * 2.4); k < n; k++) { const s = s0 + (R() - 0.5) * 7, o = Math.max(9.2, o0 + (R() - 0.5) * 4), h = 2.6 + 3.8 * R(), a = (s + T.startS) / T.ds, q = crAt(s + T.startS), sd = e ? 1 : -1, x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd, w = 0.85 + R() * 0.3;
+      if (busy(x, z, 1.4) || (e === 0 && (onSlope(x, z) > 0.2 || plaz(0, a, o) > 0.05)) || struga(e, a, o, 1.3) > 0 || vrWater(x, z).e > -4 || vrNear(x, z).d < 8.8) continue; pandan(LC.get(x, z), R, [x, tla(x, z), z], h, [w * (0.9 + R() * 0.25), w, w]); }
+  }
+  // the leaves' chunks more than FAR m from the camera (NIZKA 100, else 250: there a bush is 4 px high) are not drawn
+  // the leaves' equal corners made one, by an index (as World's weldGeo does with the trees' shapes, but quick enough for ~700k corners): the triangles and the picture stay the same, about half
+  // the corners are worked out. Before that the triangles are laid along the road, in steps of 3 m in the direction of the drive (poVrsti): the nearer leaves are drawn before the farther ones,
+  // and js/perf-mesta.js can leave out the part of a chunk that is out of view (World.perfMesta.markOne; of ~64k triangles sent at 280 m only 19k were in the picture)
+  function poVrsti(g) {
+    if (!g.boundingSphere) g.computeBoundingSphere(); const c = g.boundingSphere.center, n = vrNear(c.x, c.z), i = Math.max(0, n.i), a = Math.max(0, i - 3), b = Math.min(T.px.length - 1, i + 3), dx = T.px[b] - T.px[a], dz = T.pz[b] - T.pz[a], l = Math.hypot(dx, dz) || 1, P = g.attributes.position.array, t = P.length / 9;
+    const K = new Int32Array(t), O = new Uint32Array(t); for (let k = 0; k < t; k++) { K[k] = Math.floor(((P[k * 9] + P[k * 9 + 3] + P[k * 9 + 6]) * dx + (P[k * 9 + 2] + P[k * 9 + 5] + P[k * 9 + 8]) * dz) / (9 * l)); O[k] = k; }
+    O.sort((x, y) => K[x] - K[y] || x - y);
+    for (const k in g.attributes) { const at = g.attributes[k], z = at.itemSize * 3, src = at.array, arr = new src.constructor(src.length); for (let j = 0; j < t; j++) arr.set(src.subarray(O[j] * z, O[j] * z + z), j * z); at.array = arr; }
+  }
+  function zvari(g) {
+    if (g.index) return; poVrsti(g); const K = Object.keys(g.attributes), A = K.map((k) => g.attributes[k]), n = A[0].count, W = A.map((a) => { const f = new Float32Array(a.array.length); f.set(a.array); return new Uint32Array(f.buffer); }), S = A.map((a) => a.itemSize), nA = A.length;
+    let cap = 16; while (cap < n * 2) cap *= 2; const H = new Int32Array(cap).fill(-1), idx = new Uint32Array(n), keep = new Uint32Array(n); let c = 0;
+    for (let i = 0; i < n; i++) {
+      let h = 0; for (let a = 0; a < nA; a++) for (let q = i * S[a], e = q + S[a]; q < e; q++) { h = Math.imul(h ^ W[a][q], 0x9E3779B1); h ^= h >>> 15; }
+      for (h &= cap - 1; ; h = (h + 1) & (cap - 1)) { const t = H[h]; if (t < 0) { H[h] = c; idx[i] = c; keep[c++] = i; break; }
+        let ok = true; for (let a = 0, j = keep[t]; ok && a < nA; a++) for (let q = 0; q < S[a]; q++) if (W[a][i * S[a] + q] !== W[a][j * S[a] + q]) { ok = false; break; }
+        if (ok) { idx[i] = t; break; } }
+    }
+    if (c > n * 0.8) return;
+    K.forEach((k, a) => { const z = S[a], src = A[a].array, arr = new src.constructor(c * z); for (let i = 0; i < c; i++) for (let q = 0; q < z; q++) arr[i * z + q] = src[keep[i] * z + q]; g.setAttribute(k, new THREE.BufferAttribute(arr, z, A[a].normalized)); });
+    g.setIndex(new THREE.BufferAttribute(c > 65535 ? idx : new Uint16Array(idx), 1));
+  }
+  function skrij(out, M, FAR) { const F = M.map((m) => { if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; return [m, b.center.x, b.center.z, b.radius + FAR]; }), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
+  function podrast(LC, R, busy, onSlope, bareF, vn, st) {
+    const D = API.LOD.tier === 0 ? 0.5 : 1, ds = T.ds, OUT = 72;
+    const ton = (a) => { const k = a * (0.8 + R() * 0.4), w = R() * 0.26; return [k * (0.9 + w), k, k * (1.04 - w)]; }, num = (n) => { const k = n * ds * D; return Math.floor(k) + (R() < k % 1 ? 1 : 0); };
+    const cov = (x, z) => clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
+    const fern = (g, P, f, n, a, b) => { praprot(g, R, P, lerp(a, b, Math.pow(R(), 1.4)), f, n, ton(1.32)); st.ferns++; }, shr = (g, P, f, n, a, b) => { grmic(g, R, P, lerp(a, b, Math.pow(R(), 1.3)), f, n, ton(1.22)); st.shrubs++; };
+    const zel = (g, P, f, n, a, b) => karta(g, R, P, 'zel', lerp(a, b, R()) * 0.75, lerp(a, b, R()), f, 0.4, n, ton(1.3)), tra = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'trava', h * (0.7 + R() * 0.4), h, f, 0.25, n, ton(1.12)); };
+    const vis = (g, P, f, n, a, b) => { const h = lerp(a, b, R()); karta(g, R, P, 'vis', h * (0.55 + R() * 0.35), h, f, 0.16, n, ton(1.12)); };
+    for (const e of [0, 1]) for (let i = 2; i < T.N - 3; i++) { const sd = e ? 1 : -1, last = pasO[e][i * PK + PK - 1] - 0.6, u = bregUp[e][i], cs = clamp(pasC[e][i] / 0.6, 0, 1);
+      const zone = (o0, o1, n, put) => { for (let j = num(n); j > 0; j--) { const a = i + R(), o = lerp(o0, o1, R()), th = 0.3 + (R() - 0.5) * 1.2; if (o > last || (e === 0 && o > 6 && plaz(0, a, o) > 0.35) || struga(e, a, o, 0.8) > 0.5) continue;
+        const q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd; if (busy(x, z, 0.6) || (e === 0 && onSlope(x, z) > 0.2) || (e && vrWater(x, z).e > -4)) continue;
+        const gs = (pasAt(e, a + 0.5, o) - pasAt(e, a - 0.5, o)) / ds, go = (pasAt(e, a, o + 0.4) - pasAt(e, a, o - 0.4)) / 0.8 * sd, c = Math.cos(th), s = -Math.sin(th) * sd;
+        put(LC.get(x, z), [x, pasAt(e, a, o) - 0.06, z], [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], nrm([-(q.tx * gs + q.nx * go), 1, -(q.tz * gs + q.nz * go)]), o, cov(x, z), vn(x / 11.5 + 40, z / 11.5)); } };
+      zone(4.9, 5.95, 1.9, (g, P, f, n) => (R() < 0.62 ? tra(g, P, f, n, 0.2, 0.46) : zel(g, P, f, n, 0.2, 0.42)));
+      zone(5.95, 8.9, 3, (g, P, f, n, o, c, v) => { if (cs > 0.5 && o < 8.2 && R() < (o > 6.9 ? 0.93 : 0.55)) return; const p = R();
+        if (o < 6.6) return p < 0.4 ? zel(g, P, f, n, 0.28, 0.55) : p < 0.7 ? tra(g, P, f, n, 0.3, 0.6) : fern(g, P, f, n, 0.32, 0.5);
+        if (R() > c + 0.35) return p < 0.7 ? vis(g, P, f, n, 0.8, 1.4) : shr(g, P, f, n, 0.6, 1.1);
+        return p < 0.34 + 0.4 * v ? fern(g, P, f, n, 0.45, 0.9) : p < 0.84 ? shr(g, P, f, n, 0.6, 1.3) : zel(g, P, f, n, 0.35, 0.7); });
+      if (cs > 0.4) zone(8.2, 8.9, 1.1 * cs, (g, P, f, n) => fern(g, P, f, n, 0.4, 0.7));   // (over the cut's upper edge)
+      const big = (g, P, f, n, o, c, v) => { const p = R(); if (R() > c + 0.3) return p < 0.78 ? vis(g, P, f, n, 1.1, 1.9) : shr(g, P, f, n, 0.8, 1.7);
+        if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.25)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(1.2)); st.shrubs++; return; }
+        return p < 0.3 + 0.4 * v ? fern(g, P, f, n, 0.6, 1.15) : p < 0.88 ? shr(g, P, f, n, 0.8, 2) : zel(g, P, f, n, 0.5, 0.9); };
+      zone(8.9, 17.5, 4, big);
+      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(1.25)); st.bananas = (st.bananas || 0) + 1; });   // (in groves)
+      if (u > 0.5) zone(17.5, 27, 3, big);
+      // past the strip: the half-overgrown slope on the left and the open, grassy spurs
+      const inS = e === 0 && i * ds - T.startS > SLOPE[0] - 10 && i * ds - T.startS < SLOPE[1] + 10, o0 = inS ? 7.6 : last;
+      for (let j = num((OUT - o0) / 3); j > 0; j--) { const a = i + R(), o = lerp(o0, OUT, R()), th = 0.3 + (R() - 0.5) * 1.2, q = crAt(a * ds), x = q.px + q.nx * o * sd, z = q.pz + q.nz * o * sd, on = inS && onSlope(x, z) > 0.2;
+        if (on ? R() > (bareF(x, z) > 0 ? 0.1 : 0.92) : o < last || (vrLC(x, z) !== 0 && vrLC(x, z) !== 3)) continue; if (busy(x, z, 0.6) || (e && vrWater(x, z).e > -4)) continue;
+        const gx = (vrGround(x + 2.5, z) - vrGround(x - 2.5, z)) / 5, gz = (vrGround(x, z + 2.5) - vrGround(x, z - 2.5)) / 5; if (gx * gx + gz * gz > 25) continue;
+        const c = Math.cos(th), s = -Math.sin(th) * sd, f = [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], n = nrm([-gx, 1, -gz]), g = LC.get(x, z), P = [x, tla(x, z) - 0.06, z], p = R(); st.slopePlants++;
+        if (on) p < 0.42 ? vis(g, P, f, n, 0.8, 1.6) : p < 0.56 ? tra(g, P, f, n, 0.3, 0.7) : p < 0.78 ? fern(g, P, f, n, 0.45, 0.95) : p < 0.95 ? shr(g, P, f, n, 0.6, 1.5) : grm(g, R, x, P[1], z, 1.2 + R() * 1.2, ton(1.2));
+        else p < 0.8 ? vis(g, P, f, n, 1.1, 2) : p < 0.92 ? shr(g, P, f, n, 0.8, 1.8) : fern(g, P, f, n, 0.6, 1); } }
+  }
+
+  /* The forest seen from above (26. 12. 2026): the roof of the forest as one surface over the real elevation model, from 62 m off the road to the far side of the gorge, the trees of gozd() standing out of it to
+     120 m, with a clearing where the river lies open (reka()); and nearer, from where the bank's plants end, a low roof of undergrowth between the trees. Its crowns are a picture of their own, light on top, dark between them. Open where the land cover has no
+     trees, low along the river. No collision, no shadow; the longer view (out.fogAt) shows it. The lowest quality keeps the short view and has the undergrowth only. How the crowns look from afar is drawn, not measured. */
+  let kroT = null;
+  function krosnje() {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
+    if (kroT) return kroT;
+    const N = 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => v & (N - 1), KU = [];
+    for (let k = 0; k < N * N; k++) { C[k * 3] = 0.032; C[k * 3 + 1] = 0.052; C[k * 3 + 2] = 0.026; }
+    const dome = ([cx, cy, r, top, c, p1]) => { for (let y = Math.floor(cy - r * 1.15); y <= cy + r * 1.15; y++) for (let x = Math.floor(cx - r * 1.15); x <= cx + r * 1.15; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, k = W(y) * N + W(x), w = 1 - (dx * dx + dy * dy) / (1.2769 * r * r); if (w <= 0 || top - r * (1 - Math.sqrt(w)) <= Z[k]) continue;   // (off the dome at its widest, 1.13 r, or under a higher one: most of them)
+      const q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
+      const h = top - r * (1 - Math.sqrt(1 - q * q)); if (h <= Z[k]) continue; Z[k] = h; const g = 0.58 + 0.42 * Math.pow(1 - q, 0.5); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };
+    for (let j = 0; j < 430; j++) { const r = (1.7 + 4.2 * Math.pow(R(), 1.7)) * PX, w = R(), l = 0.78 + R() * 0.5, pale = R() < 0.03, cx = R() * N, cy = R() * N, top = r + R() * 4 * PX, c = pale ? [0.155 * l, 0.2 * l, 0.1 * l] : [lerp(0.085, 0.135, w) * l, lerp(0.158, 0.186, w) * l, lerp(0.08, 0.068, w) * l];   // (a crown: a dome of lumps, the upper ones lighter)
+      for (let k = 0, n = 7 + Math.round(r * 0.5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.78, up = Math.sqrt(1 - u * u), t = 0.6 + 0.55 * up * up; KU.push([cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * (0.3 + R() * 0.16), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU]); } }
+    KU.sort((a, b) => b[3] - a[3]).forEach(dome);
+    for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
+    let zm = 0; for (let k = 0; k < N * N; k++) zm = Math.max(zm, Z[k]);
+    for (let k = 0; k < N * N; k++) { for (let i = 0; i < 3; i++) D[k * 4 + i] = clamp(Math.round(C[k * 3 + i] * L[k] * 255), 0, 255); D[k * 4 + 3] = clamp(Math.round((Z[k] / zm) * 255), 0, 255); }
+    return (kroT = API.ownRnd(() => { const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { t, M }; }));
+  }
+  /* The Loloipa. The shared code digs its bed (def.riverBeds, OSM) but draws water in lakes only. WorldCover has open water, or ground without trees, beside its line on about an eighth of its length;
+     the longest such piece, 160 m, lies ~150 m right of the road across from 640-860 m and is seen from 340 m on. There: water with rapids (the bed falls ~40 m in the first kilometre of the height
+     model) between stony banks; everywhere else the crowns close over it. Its width (12 m), its colour and the banks' are assumptions. Gives how open the forest is at a place, 0..1. */
+  function reka(root, gm, M) {
+    const a = (T.def.riverBeds || [])[0], O = []; if (!a) return () => 0;
+    const n = (a.length - 1) / 2, p = (k) => { k = clamp(k, 0, n - 1); const i = Math.min(n - 2, Math.floor(k)), f = k - i; return [lerp(a[1 + 2 * i], a[3 + 2 * i], f), lerp(a[2 + 2 * i], a[4 + 2 * i], f)]; };
+    const nr = (k) => { const q = p(k - 1.5), r = p(k + 1.5), l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1; return [-(r[1] - q[1]) / l, (r[0] - q[0]) / l]; }, od = [];
+    for (let k = 0; k < n; k++) { const [x, z] = p(k), [u, v] = nr(k); let o = 0; for (let q = -24; q <= 24; q += 4) { const c = vrLC(x + u * q, z + v * q); if (c === 5 || c === 4 || c === 0) o = 1; } od.push(o); if (o) O.push([x, z]); }
+    const OFF = [-26, -17, -11, -7.6, -6.2, -3.8, -1.3, 1.3, 3.8, 6.2, 7.6, 11, 17, 26], NC = OFF.length, P = [], Q = [], C = [], I = [], J = [], h = (k, o) => rpHash(Math.round(k * 2) * 7 + 401, Math.round(o * 3) * 11 - 77);
+    const lev = (k) => { const q = p(k), w = vrWater(q[0], q[1]); return w.h; };
+    for (let k0 = 0; k0 < n; k0++) { if (!od[k0] || (k0 && od[k0 - 1])) continue; let k1 = k0; while (k1 + 1 < n && od[k1 + 1]) k1++;
+      const b0 = P.length / 3, A = Math.max(0, k0 - 3), B = Math.min(n - 1, k1 + 3); let r = 0;
+      for (let k = A; k <= B + 0.01; k += 0.5, r++) { const kon = sstep(0, 4.5, Math.min(k - A, B - k)), q = p(k), [u, v] = nr(k), y = lev(k), hitro = clamp((lev(Math.max(0, k - 2)) - lev(Math.min(n - 1, k + 2))) / 32 * 14, 0.15, 1), w = 1.4 * (zn(k / 2.3, 71) - 0.5);
+        for (const o0 of OFF) { const voda = Math.abs(o0) < 6.5, gozd = Math.abs(o0) > 12, o = (o0 + (gozd ? 5 * (h(k, o0) - 0.5) : w + 1.2 * (h(k, o0) - 0.5))) * lerp(0.35, 1, kon), x = q[0] + u * o, z = q[1] + v * o, e = h(k + 90, o0), e2 = h(k - 60, o0 + 5);
+          P.push(x, voda ? y + 0.12 + 0.25 * e * hitro : Math.max(y - 0.1, vrGround(x, z) + (gozd ? (u * o0 < 0 ? 0.3 + 1.2 * e : 10.6 + 5 * e) : 0.25 + 0.7 * e)), z); Q.push(...nrm([(e - 0.5) * 0.5, 1, (e2 - 0.5) * 0.5]));
+          const c = voda ? mix3([0.115, 0.13, 0.095], [0.62, 0.66, 0.62], sstep(0.62, 0.9, e * 0.6 + 0.4 * zn(k / 1.7 + o0 * 3, 73) + 0.25 * hitro)) : Math.abs(o0) < 12 ? mul3(mix3([0.2, 0.185, 0.15], [0.42, 0.4, 0.35], e * e), 0.8 + 0.4 * e2) : Array(3).fill(0.95 + 0.45 * e); C.push(...c); }
+        if (r) for (let c = 0; c + 1 < NC; c++) { const s = b0 + r * NC + c, t = s - NC; (c < 2 || c > NC - 4 ? J : I).push(t, t + 1, s, t + 1, s + 1, s); } } }
+    if (I.length) API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (m, v) => g.setAttribute(m, new THREE.Float32BufferAttribute(v, 3)); at('position', P); at('normal', Q); at('color', C); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'tapini-reka'; m.matrixAutoUpdate = false; root.add(m);
+      // (the forest's edge on both banks, on the side away from the road as tall as the crowns: it hides where the shared mist is cut off; over the same points: the far crowns' own picture)
+      const f = new THREE.BufferGeometry(), n = P.length / 3; for (const q of ['position', 'normal', 'color']) f.setAttribute(q, g.attributes[q]); f.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: n * 2 }, (v, i) => i % 2 ? 0 : 1 / M), 2)); f.setAttribute('aGoz', new THREE.Float32BufferAttribute(new Float32Array(n).fill(1), 1)); f.setIndex(J); f.computeBoundingSphere();
+      const e = new THREE.Mesh(f, gm); e.name = 'tapini-reka-rob'; e.matrixAutoUpdate = false; root.add(e); World.ext.tapini.reka = { tris: I.length / 3, open: O.length }; });
+    return (x, z) => { let b = 1e9; for (const q of O) b = Math.min(b, (q[0] - x) ** 2 + (q[1] - z) ** 2); return 1 - sstep(20, 24, Math.sqrt(b)); };
+  }
+  function dalec(ctx) {
+    const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 };
+    const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
+    // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
+    // shadows, and bar(x, z, f, d, i, j): a vertex's uv, colour and aGoz
+    const streha = (K, od, D1, up, mt, sen, bar) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4), OD = new Float32Array(W * (nz + 1)).fill(-1);
+      for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * K, z = z0 + j * K, k = j * W + i, d = DD[k] = vrDist(x, z), o = OD[k] = d > D1 + 3 * K ? -1 : od(x, z, d); if (o < -3 * K || d > D1 + 3 * K) continue;
+        const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); }
+      for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], D = [], I = [], id = new Map();
+        const v = (i, j) => { const k = j * W + i; if (id.has(k)) return id.get(k); const f = A[k], h = H[k], hl = i > 0 && H[k - 1] ? H[k - 1] : h, hr = i < nx && H[k + 1] ? H[k + 1] : h, hu = j > 0 && H[k - W] ? H[k - W] : h, hd = j < nz && H[k + W] ? H[k + W] : h;
+          const x = x0 + i * K, z = z0 + j * K, b = bar(x, z, f, DD[k], i, j); P.push(x, h, z); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(b[0], b[1]); C.push(b[2], b[3], b[4]); D.push(b[5]); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
+        for (let j = r0; j < Math.min(nz, r0 + PAS); j++) for (let i = 0; i < nx; i++) { const k = j * W + i, o = Math.min(OD[k], OD[k + 1], OD[k + W], OD[k + W + 1]), dm = Math.max(DD[k], DD[k + 1], DD[k + W], DD[k + W + 1]); if (o < 0 || dm > D1) continue;
+          const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1); I.push(a, c, b, b, c, e); }
+        if (!I.length) continue;
+        API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (n, a, c) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, c)); at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 3); at('aGoz', D, 1); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
+          const q = new THREE.Mesh(g, mt); q.name = 'tapini-dalec'; q.receiveShadow = sen; q.matrixAutoUpdate = false; root.add(q); st.tris += I.length / 3; st.meshes++; }); } };
+    // the undergrowth between the trees, from under the strip's outer edge on, with the strip's own picture (tall grass where no forest stands); at its end the terrain's colour
+    const T0 = tlaSliki(low).mean;
+    // (all the ground here falls towards +x, to the river: its height moves the picture along, so that it is not drawn out into streaks on the steep side)
+    streha(5, (x, z, d) => { const n = vrNear(x, z); return n.i < 0 ? d - 21 : n.d - pasO[n.lat > 0 ? 1 : 0][n.i * PK + PK - 1] + 7; }, DALEC + 18, (o, r, f) => lerp(-1.6, lerp(0.35, 0.8 + 1.5 * r, sstep(0.1, 0.6, f)), sstep(0, 8, o)), basMat(low), true,
+      (x, z, f, d) => { const c = odten(x, z), g = ctx.gColAt(x, z), w = sstep(DALEC + 2, DALEC + 16, d); return [(x - 0.9 * vrGround(x, z)) / 5, z / 6, ...[0, 1, 2].map((j) => lerp(c[j], clamp(g[j] / T0[j], 0.3, 3), w)), 1]; });
+    if (low) return;
+    // the crowns (a forest ends with a step, not a ramp; over the shared mist sheets, which lie 2, 6 and 10 m over the ground: a sloping roof cut them into pale shards)
+    // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
+    const { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }); m.userData.wet = true;
+    const odp = reka(root, m, M), ena = API.LOD.tier === 1;
+    m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness; ena: on SREDNJA one reading, from the side the face turns to)
+      sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvKP = position * uv.x; vKN = normal; vGoz = aGoz;');
+      sh.fragmentShader = 'varying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', ena ? 'vec3 kn = normalize(vKN); kn *= kn; diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, kn.y * 1.5 > max(kn.x, kn.z) ? vKP.xz : kn.x > kn.z ? vKP.zy + 0.37 : vKP.xy + 0.71).rgb, vGoz);' : 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vGoz);'); sh.fragmentShader = vzorec(sh.fragmentShader, SRED.dalec); };
+    m.customProgramCacheKey = () => 'tapiniDalec' + (ena ? 1 : '');
+    streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
+      (x, z, f, d, i, j) => { const q = 0.88 + 0.24 * hs(i * 12 >> 5, j * 12 >> 5); return [1 / M, 0, lerp(0.66, 1, f) * q, lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q, lerp(0.75, 1, f)]; });
+    out.fogAt = () => 3.4; oblaki(root);
+  }
+
+  /* Shreds of cloud on the gorge's far side (28. 12. 2026): sheets that lie on the slope across the Loloipa, over its crowns, one mesh. After rain such cloud hangs on the forested slopes of wet mountains;
+     no source tells of it at Tapini itself: an assumption. Lit like the land, so it is grey at dusk. */
+  let oblT = null;
+  function oblak() { if (oblT) return oblT; const W = 256, H = 64, D = new Uint8Array(W * H * 4), f = (x, y, k) => { const a = Math.floor(x), b = Math.floor(y), p = x - a, q = y - b, u = p * p * (3 - 2 * p), v = q * q * (3 - 2 * q), h = (i, j) => rpHash(i * 7 + k, j * 13 - k); return lerp(lerp(h(a, b), h(a + 1, b), u), lerp(h(a, b + 1), h(a + 1, b + 1), u), v); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / W * 2 % 1, k = i * 2 < W ? 151 : 171, v = j / H, n = f(u * 7, v * 3, k) * 0.5 + f(u * 15, v * 6, k + 1) * 0.3 + f(u * 31, v * 13, k + 2) * 0.2, e = 1 - Math.hypot((u - 0.5) * 2, (v - 0.42) * (v > 0.42 ? 1.75 : 2.4)), o = (j * W + i) * 4; D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = 255 * sstep(0.3, 1.15, n + e * 0.75 - 0.12) * sstep(0, 0.3, e); }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return (oblT = t); }
+  function oblaki(root) {
+    const R = rng(50941), G = API.VR.G, X1 = G.x0 + (G.nx - 1) * API.VRC - 20, Z1 = G.z0 + (G.nz - 1) * API.VRC - 20, P = [], U = [], I = [], NU = 10, NV = 4, inn = (x, z) => x > G.x0 + 20 && z > G.z0 + 20 && x < X1 && z < Z1, st = World.ext.tapini.oblaki = { n: 0 };
+    // where the camera behind the car sees that slope: a ray from it, to the right and down, meets the land beyond the river (seen from the road the slope above it is out of the picture)
+    for (const [sm, vb, dol] of [[330, 30, 0.26], [410, 27, 0.27], [450, 24, 0.22], [560, 32, 0.27], [640, 27, 0.25], [690, 24, 0.24], [735, 30, 0.3], [795, 25, 0.23], [850, 30, 0.28]]) { const s = T.startS + sm; if (s > T.len - 10) break; const q = crAt(s), y0 = T.hy[T.idx(s)] + 9, a0 = vb * Math.PI / 180, dx = q.tx * Math.cos(a0) + q.nx * Math.sin(a0), dz = q.tz * Math.cos(a0) + q.nz * Math.sin(a0);
+      let L = 0, l0 = 70, hd = 1e9; for (let l = 40; l < 480; l += 5) { const x = q.px + dx * l, z = q.pz + dz * l; if (!inn(x, z)) break; const y = API.vrDem(x, z); if (y < hd) { hd = y; l0 = l; } }   // (l0: the river)
+      for (let l = l0 + 5; l < 480; l += 5) { const x = q.px + dx * l, z = q.pz + dz * l; if (!inn(x, z)) break; if (API.vrDem(x, z) + 14 > y0 - dol * l) { L = l; break; } } if (!L) continue;
+      const cx = q.px + dx * L, cz = q.pz + dz * L; const nn = vrNear(cx, cz); if (nn.i >= 0 && nn.d < 110) continue; const e = 12, gx = API.vrDem(cx + e, cz) - API.vrDem(cx - e, cz), gz = API.vrDem(cx, cz + e) - API.vrDem(cx, cz - e), gl = Math.hypot(gx, gz) || 1, ux = gx / gl, uz = gz / gl;
+      const hw = L * (0.2 + R() * 0.1), up = L * (0.13 + R() * 0.05), b = P.length / 3, k = R() < 0.5 ? 0 : 0.5, m = R() < 0.5; let ok = true; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const a = (i / NU * 2 - 1) * hw, o = (j / NV - 0.5) * up, x = cx + ux * o - uz * a, z = cz + uz * o + ux * a; if (!inn(x, z)) ok = false; P.push(x, API.vrDem(x, z) + 27 + 3 * Math.sin(i * 1.3 + s), z); U.push(k + 0.5 * (0.02 + 0.96 * (m ? 1 - i / NU : i / NU)), 0.02 + 0.96 * j / NV); }
+      if (!ok) { P.length = b * 3; U.length = b * 2; continue; } for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; I.push(a, a + 1, c, a + 1, c + 1, c); } st.n++; }
+    if (!I.length) return; API.ownRnd(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => +(i % 3 === 1)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: oblak(), color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide })); m.name = 'tapini-oblaki'; m.matrixAutoUpdate = false; root.add(m); });
+  }
+
+  /* ---- The road's surface (25. 12. 2026). The road was cut by a bulldozer and never paved (docs/proge/tapini.md): the trucks' wheels have worn two
+     deep ruts into the clay, the mud squeezed out of them dries as a paler rim, a dry ridge with stones and a little grass stays between them; beside
+     them loose earth, and grass and leaf litter creep in over the road's edge. The worst mud is bridged with logs laid across. Colour and low scenery
+     only: the road's height, width and grip stay the game's (the dips in which the water stands are the track's own def.bumps). No source says how
+     deep the ruts are nor what colour the mud is: an estimate, in the grey-brown of the Odločitve card "barva ceste" 2. ---- */
+  const RUT = 0.95, TILE = 17.6, WR = 2.2, WE = 3;   // (m: a wheel's rut from the line the trucks drive, the texture's length along the road, the half width of its rutted half, the width of its edge half)
+  const CLAY = [0.335, 0.29, 0.235], DRY = [0.45, 0.39, 0.31], WET = [0.19, 0.155, 0.115], LITTER = [0.24, 0.16, 0.09], BLADE = [0.27, 0.36, 0.13], STRAW = [0.42, 0.4, 0.2];
+  const glinaT = {};
+  function glina(low) {   // one texture with alpha: its left half the ruts (4.4 m wide), its right half the road's ragged edge (3 m, from inside to outside); it repeats along the road
+    if (glinaT[+low]) return glinaT[+low];
+    const H = low ? 512 : 1024, W = H / 2, HW = W / 2, D = new Uint8Array(W * H * 4), PX = H / TILE;
+    const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array((cu + 1) * cv); for (let k = 0; k < g.length; k++) g[k] = q();   // (value noise, cu x cv cells over a half, periodic along the road)
+      return (i, j) => { const a = i / HW * cu, b = j / H * cv, m = a | 0, n = b | 0, fu = a - m, fv = b - n, su = fu * fu * (3 - 2 * fu), sv = fv * fv * (3 - 2 * fv), p = n * (cu + 1) + m, r = ((n + 1) % cv) * (cu + 1) + m;
+        const t = g[p] + (g[p + 1] - g[p]) * su; return t + (g[r] + (g[r + 1] - g[r]) * su - t) * sv; }; };
+    const line = (cv, seed) => { const f = vn(1, cv, seed), a = new Float32Array(H); for (let j = 0; j < H; j++) a[j] = f(0, j); return a; };
+    let R = 0, G = 0, B = 0; const mix = (c, t) => { R += (c[0] - R) * t; G += (c[1] - G) * t; B += (c[2] - B) * t; };
+    const set = (i, j, a) => { const o = (j * W + i) * 4; D[o] = clamp(R * 255, 0, 255); D[o + 1] = clamp(G * 255, 0, 255); D[o + 2] = clamp(B * 255, 0, 255); D[o + 3] = clamp(a * 255, 0, 255); };
+    const n1 = vn(3, 9, 50801), n2 = vn(14, 56, 50802), n3 = vn(60, 240, 50803), n4 = vn(8, 22, 50804), n5 = vn(128, 120, 50805);
+    const l1 = line(7, 50811), l2 = line(23, 50812), l3 = line(6, 50813), l4 = line(19, 50814), l5 = line(11, 50815), l6 = line(41, 50816);
+    const wa = [new Float32Array(H), new Float32Array(H)];   // (the ruts' wander left and right: the puddles lie in them)
+    for (let j = 0; j < H; j++) { wa[0][j] = (l1[j] - 0.5) * 0.3 + (l2[j] - 0.5) * 0.12; wa[1][j] = (l1[j] - 0.5) * 0.22 + (l4[j] - 0.5) * 0.14; }
+    const vis = new Float32Array(HW * H), trav = new Float32Array(HW * H), suho = new Float32Array(HW * H);   // (round 5: how high the clay stands, where the grass grows and where the clay has dried, for the passes below)
+    for (let j = 0; j < H; j++) for (let i = 0; i < HW; i++) {
+      const big = n1(i, j), n = n2(i, j), f = n3(i, j), m = n4(i, j), fine = n5(i, j);
+      {   // the ruts
+        const x = (i + 0.5) / HW * 2 * WR - WR, sg = x < 0 ? 0 : 1, e = Math.abs(x - (sg ? RUT : -RUT) - wa[sg][j]), hw = 0.23 + 0.19 * (sg ? l3[j] : l5[j]), en = e + (n - 0.5) * 0.2 + (f - 0.5) * 0.09, ax = Math.abs(x), path = 1 - sstep(0.3, 1, e + (big - 0.5) * 0.5 + (n - 0.5) * 0.3);
+        const deep = 1 - sstep(hw * 0.55, hw * 1.2, en), rim = sstep(hw * 0.95, hw * 1.35, en) * (1 - sstep(hw * 1.5, hw * 2.9, en)) * sstep(0.2, 0.7, m), k = 0.8 + big * 0.18 + n * 0.12 + f * 0.14 + (fine - 0.5) * 0.14;
+        R = CLAY[0] * k; G = CLAY[1] * k; B = CLAY[2] * k;
+        const mid = 1 - sstep(0.22, 0.5, ax + (n - 0.5) * 0.3); mix(WET, path * 0.42);
+        mix(DRY, Math.max(rim * 0.62, mid * 0.3 * (0.5 + f))); mix(WET, deep * (0.62 + 0.36 * sstep(0.3, 0.65, m)));
+        const luz = deep * sstep(0.56, 0.74, m * 0.7 + n * 0.3); mix([0.36, 0.34, 0.31], luz * (0.2 + 0.3 * sstep(0.45, 0.7, f)));   // (the wet clay's shine in the deepest places)
+        { const o = j * HW + i; vis[o] = 1.5 * rim - 1.7 * deep + (0.25 + 0.75 * rim + 0.5 * deep * (1 - luz)) * (0.9 * Math.abs(2 * f - 1) + 0.5 * fine) + 0.5 * n; trav[o] = mid * sstep(0.5, 0.62, m * 0.6 + n * 0.25 + f * 0.15); suho[o] = clamp(Math.max(rim, 0.9 * sstep(0.5, 0.66, big * 0.5 + m * 0.5)) * (1 - sstep(0.05, 0.3, deep)) - trav[o], 0, 1); }
+        if (deep > 0.2 && l6[j] > 0.35) { const t = Math.sin(TAU * (j / PX / 0.15 + e * 3)) * 0.13 * deep; R *= 1 + t; G *= 1 + t; B *= 1 + t; }   // (the tyres' tread pressed into the clay)
+        const g = 0.6 * mid * sstep(0.53, 0.64, m * 0.6 + n * 0.25 + f * 0.15); if (g > 0) { mix([0.15, 0.17, 0.08], g * 0.85); const t = 0.7 + fine * 0.5; R += (R * t - R) * g; G += (G * t - G) * g; B += (B * t - B) * g; }
+        set(i, j, 0.94 * (1 - sstep(1.32, 2.12, ax + (big - 0.5) * 0.6 + (n - 0.5) * 0.35)));
+      }
+      {   // the edge: x from 3.4 m off the road's middle outwards (the road's edge at 1.1, the drawn verge from 1.7, its ditch at 2.5)
+        const x = (i + 0.5) / HW * WE, ob = 2.02 + (l1[j] - 0.5) * 0.9 + (l2[j] - 0.5) * 0.4, k = 0.82 + big * 0.2 + n * 0.14 + f * 0.16 + (fine - 0.5) * 0.18;
+        const inn = sstep(0.12, 0.95, x + (big - 0.5) * 0.8 + (n - 0.5) * 0.4), out = 1 - sstep(ob - 0.1, ob + 0.1, x + (n - 0.5) * 0.5 + (f - 0.5) * 0.4);
+        R = CLAY[0] * k; G = CLAY[1] * k; B = CLAY[2] * k;
+        mix(DRY, 0.4 * sstep(0.5, 1.1, x) * (1 - sstep(1.5, 1.9, x)) * sstep(0.35, 0.7, n)); mix(WET, 0.5 * sstep(1.75, 2.35, x));
+        mix(LITTER, sstep(0.64, 0.74, f * 0.7 + fine * 0.3) * 0.7 * sstep(0.7, 1.3, x));
+        const g = sstep(0.55, 0.64, m * 0.62 + n * 0.24 + f * 0.14 + (x - 1.32) * 0.17) * sstep(0.35, 0.75, x); if (g > 0) { mix(f > 0.7 ? STRAW : BLADE, g * 0.9); const t = 0.5 + fine * 0.8; R += (R * t - R) * g; G += (G * t - G) * g; B += (B * t - B) * g; }
+        set(i + HW, j, inn * out * 0.96);
+      }
+    }
+    // (round 5) the relief of the pressed clay: the banks, the clods and the tread, lit from the same side as the stones; the dried clay cracked into plates (not on the lowest quality: thinner than its points)
+    { const CE = 0.21 * PX, cx = Math.round(HW / CE), cy = Math.round(H / CE), sx = HW / cx, sy = H / cy, qc = rng(50817), P = new Float32Array(cx * cy * 2); for (let k = 0; k < P.length; k++) P[k] = qc();
+      for (let j = 0; j < H; j++) for (let i = 1; i < HW - 1; i++) { const o = j * HW + i, up = ((j + 1) % H) * HW + i; let l = clamp(1 + (low ? 0.2 : 0.32) * (vis[o] - vis[o + 1] + vis[up] - vis[o]) * 1.4, 0.62, 1.42);
+        if (!low && suho[o] > 0.15) { let d1 = 99, d2 = 99; const a = Math.floor(i / sx), b = Math.floor(j / sy); for (let y = b - 1; y <= b + 1; y++) for (let x = Math.max(0, a - 1); x <= Math.min(cx - 1, a + 1); x++) { const k = ((((y % cy) + cy) % cy) * cx + x) * 2, d = Math.hypot((x + P[k]) * sx - i, (y + P[k + 1]) * sy - j); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+          l *= 1 - 0.42 * suho[o] * sstep(0.35, 0.6, n4(i, j)) * (1 - sstep(0.4, 1.5, d2 - d1)); }
+        const e = (j * W + i) * 4; for (let k = 0; k < 3; k++) D[e + k] = clamp(D[e + k] * l, 0, 255); } }
+    // stones: grey, each with its light upper and its shaded lower side, few in the ruts (pressed in), most between them and along the road's edge
+    const q = rng(50820), dot = (cx, cy, r, c, a) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r || x < 0 || x >= W) continue;
+      const o = (((y % H) + H) % H * W + x) * 4, t = a * Math.min(1, (r - d) * 1.6 + 0.35); for (let k = 0; k < 3; k++) D[o + k] = clamp(lerp(D[o + k], c[k] * 255, t), 0, 255); } };
+    for (let k = 0; k < 1150; k++) { const edge = k > 420, x = edge ? HW + (0.12 + 0.55 * q()) * HW : q() * HW, y = q() * H, r = (0.012 + 0.05 * Math.pow(q(), 3)) * PX * (low ? 1.2 : 1), t = 0.32 + q() * 0.2, c = [t * 1.03, t, t * 0.94];
+      if (!edge && r > 0.9) { const xm = Math.abs(x / HW * 2 * WR - WR); if (Math.abs(xm - RUT) < 0.4) continue; }
+      dot(x + r * 0.35, y - r * 0.35, r * 1.15, [0.13, 0.11, 0.085], 0.6); dot(x, y, r, c, 0.95); dot(x - r * 0.25, y + r * 0.25, r * 0.5, [t + 0.14, t + 0.13, t + 0.11], 0.7); }
+    // fallen leaves and twigs (round 3): big leaves of the forest, brown and yellow, most along the road's edges, a few pressed in between the ruts; each with its shadow
+    const LI = [[0.4, 0.25, 0.11], [0.52, 0.36, 0.14], [0.33, 0.19, 0.1], [0.56, 0.45, 0.2], [0.3, 0.3, 0.13]], pack = (x, y, a, l, w, c, al) => { const ca = Math.cos(a), sa = Math.sin(a), m = Math.ceil(l);
+      for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const u = (i * ca + j * sa) / l, v = (j * ca - i * sa) / w, d = u * u + Math.abs(v), X = Math.floor(x) + i; if (d > 1 || X < 0 || X >= W || (X < HW) !== (x < HW)) continue;
+        const o = (((Math.floor(y) + j) % H + H) % H * W + X) * 4, t = al * Math.min(1, (1 - d) * 2.4 + 0.2), k = Math.abs(v) < 0.16 ? 1.18 : v > 0 ? 1.05 : 0.86; for (let e = 0; e < 3; e++) D[o + e] = clamp(lerp(D[o + e], c[e] * k * 255, t), 0, 255); } };
+    for (let k = 0; k < 760; k++) { const edge = k > 150, x = edge ? HW + (0.3 + 0.42 * Math.sqrt(q())) * HW : q() * HW, y = q() * H, l = (0.055 + 0.075 * q()) * PX, a = q() * TAU, c = mul3(LI[Math.floor(q() * 5)], 0.75 + q() * 0.4);
+      if (!edge && Math.abs(Math.abs(x / HW * 2 * WR - WR) - RUT) < 0.35 && q() < 0.7) continue; const w = Math.max(l * (0.36 + q() * 0.16), 0.9); pack(x + l * 0.22, y - l * 0.22, a, l * 1.1, w * 1.15, [0.12, 0.095, 0.07], 0.55); pack(x, y, a, Math.max(l, 1.3), w, c, 0.92); }
+    for (let k = 0; k < 70; k++) { const x = HW + (0.3 + 0.4 * q()) * HW, y = q() * H, l = (0.12 + 0.3 * q()) * PX, a = q() * TAU, w = Math.max(0.55, 0.012 * PX); pack(x + 1, y - 1, a, l, w * 1.4, [0.11, 0.085, 0.06], 0.5); pack(x, y, a, l, w, [0.36, 0.29, 0.21], 0.85); }
+    // the grass between the ruts and at the road's edge blade by blade (round 5), dark at the foot, some of it dry
+    for (let k = 0, n = low ? 9000 : 26000; k < n; k++) { const x = q() * HW, y = q() * H, d = q(), a0 = q() * TAU, l = (0.06 + 0.1 * q()) * PX, su = q() < 0.24, b = q(); if (trav[Math.floor(y) * HW + Math.floor(x)] < 0.1 + 0.6 * d) continue;
+      const c0 = su ? [0.3, 0.28, 0.14] : [0.12, 0.18, 0.06], c1 = su ? [0.62, 0.58, 0.33] : mix3([0.3, 0.44, 0.14], [0.46, 0.57, 0.22], b); for (let e = 0; e <= l; e++) { const X = Math.floor(x + Math.cos(a0) * e), Y = ((Math.floor(y + Math.sin(a0) * e) % H) + H) % H; if (X < 0 || X >= HW) break; const o = (Y * W + X) * 4; for (let i = 0; i < 3; i++) D[o + i] = lerp(D[o + i], lerp(c0[i], c1[i], e / l) * 255, 0.85); } }
+    const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat);
+    t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 2; t.needsUpdate = true;
+    return (glinaT[+low] = { t, wa, H });
+  }
+  const HLODI = [[493.5, 9], [638, 8], [746.5, 10]];   // the corduroy: metres after the start and its length, over the track's own dips there (def.bumps); its places are an assumption
+  function cesta(ctx) {
+    const { root, vergeY } = ctx; if (!T || !T.def || T.def.id !== 'tapini' || !vergeY) return;
+    const low = API.LOD.tier === 0, { t: map, wa, H } = glina(low), N = T.N, L = T.len, st = {};
+    const DIPS = (T.def.bumps || []).filter(b => b.h < -0.085).map(b => ({ s: clamp(b.at, 0, 1) * L, h: -b.h, w: b.w }));   // (where the road itself dips: there the water stands)
+    const damp = (s) => { let m = 0; for (const d of DIPS) m = Math.max(m, clamp(d.h / 0.16, 0.4, 1) * Math.exp(-Math.pow((s - d.s) / (d.w * 2.4), 2))); return m; };
+    const lineR = (s) => { const i = T.idx(s), w = T.wAt(i); return clamp(T.rl[i] + (zn(s / 23, 71) - 0.5) * 0.7, 2.3 - w, w - 2.3); };
+    // a point of the drawn road (the builder's flat strips between the samples), o metres right of the middle
+    const at = (s, o, up) => { const i = Math.min(N - 2, T.idx(s)), f = clamp(s / T.ds - i, 0, 1), j = i + 1; return [lerp(T.px[i] + T.nx[i] * o, T.px[j] + T.nx[j] * o, f), lerp(T.hy[i], T.hy[j], f) + up, lerp(T.pz[i] + T.nz[i] * o, T.pz[j] + T.nz[j] * o, f)]; };
+    // the road in pieces of ~120 m, one mesh each: the older ruts, the ruts, both edges, the mud, the water, painted in this order (no depth written)
+    const PC = 60, KOS = []; for (let a = 1; a < N - 2; a += PC) KOS.push({ a, z: Math.min(N - 2, a + PC), p: [], n: [], t: [], c: [], i: [], v: [] });
+    const vtx = (M, i, o, y, u, v, k, a) => { const g = T.grade[i] || 0, q = 1 / Math.hypot(1, g), d = crAt(i * T.ds); M.p.push(T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o); M.n.push(-d.tx * g * q, q, -d.tz * g * q); M.t.push(u, v); M.c.push(k, k, k, a); };
+    const net = (M, b, rows, K) => { for (let r = 0; r < rows - 1; r++) for (let k = 0; k < K - 1; k++) { const a = b + r * K + k, c = a + K; M.i.push(a, a + 1, c, a + 1, c + 1, c); } };
+    const OR = [-WR, WR], OE = [3.4, 4.5, 5.1, 5.7, 6.4];
+    const yE = (i, side, o) => (o <= 4.5 ? T.hy[i] + 0.034 : o < 5.1 ? T.hy[i] + 0.03 : pasAt(side > 0 ? 1 : 0, i, o) + 0.03);
+    // a second, older pair of ruts on the road's free side, wandering and crossing the first: the trucks go round the worst mud (an assumption)
+    const lineB = (s) => { const w = T.wS(s), c = lineR(s); return clamp(c + clamp(-c * 0.9 + (zn(s / 37, 81) - 0.5) * 2.6, -1, 1) * 2.9, 1.9 - w, w - 1.9); };
+    for (const M of KOS) { const { a, z } = M, rows = z - a + 1;
+      const pas = (cR, al, k0 = 1) => { const b = M.p.length / 3; for (let i = a; i <= z; i++) { const s = i * T.ds, c = cR(s), k = k0 * (1.06 - 0.3 * damp(s)) + (zn(s / 13, 72) - 0.5) * 0.22, f = al(s); for (const o of OR) vtx(M, i, clamp(c + o, -4.45, 4.45), T.hy[i] + 0.034, (o + WR) / (2 * WR) / 2, s / TILE, k, f); } net(M, b, rows, OR.length); };
+      pas(lineB, (s) => 0.3 + 0.6 * zn(s / 21, 82), 1.08);
+      pas(lineR, (s) => 0.8 + 0.2 * zn(s / 9, 73));
+      for (const side of [-1, 1]) { const b = M.p.length / 3, C = side > 0 ? OE : OE.slice().reverse();
+        for (let i = a; i <= z; i++) { const s = i * T.ds, sh = (zn(s / 19, 78 + side) - 0.5) * 0.7, k = 1.02 - 0.16 * damp(s) + (zn(s / 11, 74 + side) - 0.5) * 0.24; for (const o of C) vtx(M, i, side * o, yE(i, side, o), 0.5 + clamp(o - 3.4 + sh, 0.01, WE - 0.01) / WE / 2, (side > 0 ? s : 311 - s) / TILE, k, 1); }
+        net(M, b, rows, C.length); } }
+    // mud and water: an uneven patch, its rim fading out; in the ruts long narrow puddles, in the road's dips mud holes across both ruts
+    // (each in the piece its far end lies in: that one is painted after the piece before it)
+    const RP = rng(50831), n = low ? 9 : 14;
+    const flat = (water, s, d, hl, hw, F, up, sk, luz) => { const M = KOS[clamp(Math.floor((T.idx(s + hl * 1.1) - 1) / PC), 0, KOS.length - 1)], I = water ? M.v : M.i, w3 = RP() * TAU, w2 = RP() * TAU, b = M.p.length / 3;
+      const put = (x, z, c, a) => { M.p.push(...at(s + x, clamp(d + z, -4.4, 4.4), up)); M.n.push(0, 1, 0); M.t.push(water ? 3 : 2, 0); M.c.push(c[0], c[1], c[2], a); };
+      put(0, 0, F[0][1], F[0][2]);
+      for (const [f, c, a] of F) for (let k = 0; k < n; k++) { const t = k / n * TAU, r = f * (0.8 + 0.13 * Math.sin(3 * t + w3) + 0.1 * Math.sin(2 * t + w2) + 0.05 * Math.sin(7 * t + w2)); const ct = Math.cos(t), st = Math.sin(t), e = luz ? Math.sign(ct) * Math.pow(Math.abs(ct), 0.72) : ct, nb = luz && water ? sstep(-0.6, 0.9, Math.sin(t + w3)) * (f < 0.7 ? 1 : 0.4) : 0; put(e * hl * r + st * hw * r * sk, st * hw * r, nb ? mix3(c, NEBO, nb) : c, a); }
+      for (let k = 0; k < n; k++) I.push(b, b + 1 + (k + 1) % n, b + 1 + k); for (let r = 1; r < F.length; r++) for (let k = 0; k < n; k++) { const p = b + 1 + (r - 1) * n + k, q = b + 1 + (r - 1) * n + (k + 1) % n; I.push(p, q, p + n, q, q + n, p + n); } };
+    const BLATO = [0.2, 0.163, 0.12], ROB = [0.15, 0.12, 0.088], VODA = [0.1, 0.08, 0.058], PLIT = [0.14, 0.113, 0.08], NEBO = [0.2, 0.205, 0.195];   // (wet clay, the puddle's soaked rim, the water milky with clay: its colour is an assumption; its shallow edge, where the clay shows through; the bright sky between the crowns that lies on one side of it)
+    const rutAt = (s, sg) => lineR(s) + (sg ? RUT : -RUT) + wa[sg][Math.floor(((s / TILE) % 1 + 1) % 1 * H) % H];
+    const luza = (s, d, hl, hw, sk) => { if (POTOKI.some(([c, w]) => Math.abs(s - T.startS - c) < 4 * w)) { RP(); RP(); RP(); RP(); return; } flat(false, s, d, hl * 1.45, hw * 1.55, [[0.68, ROB, 0.92], [1, BLATO, 0]], 0.037, sk, true); flat(true, s, d, hl, hw, [[0.55, VODA, 0.94], [0.9, PLIT, 0.85], [1.1, PLIT, 0]], 0.039, sk, true); };
+    const free = (s) => s > T.startS + 6 && s < T.finishS - 5 && !HLODI.some(([h, l]) => Math.abs(s - T.startS - h) < l / 2 + 1.5);
+    for (const d of DIPS) { if (!free(d.s)) continue; const k = clamp(d.h / 0.18, 0.55, 1.2), c = lineR(d.s) + (RP() - 0.5) * 1.2, sk = (RP() - 0.5) * 0.8;
+      flat(false, d.s, c, (1.9 + RP()) * k * 1.6, (1.5 + RP() * 0.6) * k * 1.35, [[0.5, BLATO, 0.85], [1, BLATO, 0]], 0.036, sk);
+      if (d.h > 0.14) luza(d.s, c, (1 + RP() * 0.6) * k, (1.05 + RP() * 0.55) * k, sk); else for (const sg of [0, 1]) if (RP() < 0.75) luza(d.s + RP() - 0.5, rutAt(d.s, sg), (0.7 + RP() * 0.6) * k, 0.29 + RP() * 0.12, 0); }
+    for (let s = T.startS + 9; s < T.finishS - 6; s += 7 + RP() * 17) { const sg = RP() < 0.5 ? 0 : 1, hl = 0.45 + RP() * RP() * 1.1, hw = 0.25 + RP() * 0.11; if (free(s) && damp(s) < 0.5) luza(s, rutAt(s, sg), hl, hw, 0); }
+    // the logs of the corduroy: trunks of the forest beside it, laid across close together and sunk into the mud, worn and muddy where the wheels run
+    const RL = rng(50833), LES = [0.44, 0.4, 0.33], lesM = new THREE.MeshLambertMaterial({ map: listje(low), vertexColors: true }); lesM.userData.wet = true; let lg = null, logs = 0;
+    const debla = (s, o0, o1, r, up, sk) => { const m = low ? 3 : 6, tone = 0.6 + RL() * 0.6, ub = 0.03 + RL() * 0.5, uL = (k, e) => luv('lub', ub + e * 0.15, 0.36 + 0.6 * k / m), J = [], E = [-1.25, -0.42, 0.42, 1.25], c = lineR(s);
+      for (let k = 0; k <= m; k++) { const o = lerp(o0, o1, k / m), t = (k / m - 0.5) * sk, a = at(s + t, clamp(o, -4.9, 4.9), 0), f = 1 - 0.12 * k / m, d = crAt(clamp(s + t, 0, L)), y = Math.abs(o) > 4.5 ? Math.max(a[1], vrGround(a[0], a[2])) : a[1], wh = Math.max(1 - sstep(0.15, 0.6, Math.abs(o - c - RUT)), 1 - sstep(0.15, 0.6, Math.abs(o - c + RUT)));
+        J.push(E.map((e) => { const l = 1.75 * lerp(tone * (0.72 + 0.28 * Math.cos(e)), 0.62, wh * 0.5); return { p: [a[0] + d.tx * Math.sin(e) * r * f, y + up + (Math.cos(e) - 1) * r * f, a[2] + d.tz * Math.sin(e) * r * f], n: [d.tx * Math.sin(e), Math.cos(e), d.tz * Math.sin(e)], c: [lerp(LES[0], BLATO[0] * 1.25, wh * 0.75) * l, lerp(LES[1], BLATO[1] * 1.25, wh * 0.75) * l, lerp(LES[2], BLATO[2] * 1.25, wh * 0.75) * l] }; })); }
+      const low1 = [J[0][0].p[0], J[0][0].p[1] - 9, J[0][0].p[2]];
+      for (let k = 0; k < m; k++) for (let e = 0; e < 3; e++) { const a = J[k][e], b = J[k + 1][e], c1 = J[k + 1][e + 1], d = J[k][e + 1]; lg.triON(a.p, b.p, c1.p, a.n, b.n, c1.n, low1, a.c, b.c, c1.c, uL(k, e), uL(k + 1, e), uL(k + 1, e + 1)); lg.triON(a.p, c1.p, d.p, a.n, c1.n, d.n, low1, a.c, c1.c, d.c, uL(k, e), uL(k + 1, e + 1), uL(k, e + 1)); }
+      for (const [q, sg] of [[J[0], -1], [J[m], 1]]) { const h = q.map(v => v.p), inn = J[sg < 0 ? 1 : m - 1][1].p, col = [1, 0.82, 0.56], uc = uL(m, 1.5); lg.triON(h[0], h[1], h[2], q[0].n, q[1].n, q[2].n, inn, col, col, col, uc, uc, uc); lg.triON(h[0], h[2], h[3], q[0].n, q[2].n, q[3].n, inn, col, col, col, uc, uc, uc); }   // (the sawn ends)
+      logs++; };
+    for (const [h, l] of HLODI) { const s0 = T.startS + h, c0 = lineR(s0); lg = new API.GB(true);
+      flat(false, s0, c0, l * 0.66, 3.5, [[0.7, ROB, 0.92], [0.88, BLATO, 0.75], [1.1, BLATO, 0]], 0.036, 0);
+      for (let s = s0 - l / 2, r = 0.15; s < s0 + l / 2;) { const c = lineR(s), rob = sstep(0, 0.9, Math.min(s - s0 + l / 2, s0 + l / 2 - s)), hl = 1.9 + 0.5 * rob + RL() * 0.9, od = (RL() - 0.5) * 1.1; debla(s, c - hl + od, c + hl + od * 0.5, r, lerp(0.03, 0.08, rob) + RL() * 0.04, (RL() - 0.5) * 0.55); const q = 0.09 + RL() * 0.1; s += r + q + 0.01 + RL() * RL() * 0.16; r = q; }   // (the first and the last lie deeper in the mud; thin and thick ones, none quite square to the road)
+      const lm = new THREE.Mesh(lg.geometry(), lesM); lm.name = 'tapini-hlodi'; lm.receiveShadow = true; lm.matrixAutoUpdate = false; root.add(lm); }
+    // the streams over the road: soaked clay, the pale gravel they leave on it, and the water in threads that run aslant to the valley's side (hw past the road's edge: `flat` cuts them there, at their full width)
+    const PROD = [0.36, 0.34, 0.3], TOK = [0.15, 0.135, 0.11], PENA = [0.4, 0.39, 0.36]; for (const [c, w] of POTOKI) { const s0 = osP(c) * T.ds; flat(false, s0, 0, 3.4 * w, 4.9, [[0.42, ROB, 0.9], [0.72, BLATO, 0.7], [1.08, BLATO, 0]], 0.036, 0.1);
+      for (const [d, o, hl, hw, sk] of [[2.1, 2, 0.9, 2.6, 0.3], [-1.9, -1.8, 0.7, 2.2, -0.2], [1.6, -2.6, 0.5, 1.3, 0.1], [-1.3, 2.9, 0.6, 1.5, 0.25]]) flat(false, s0 + d * w, o, hl * w, hw, [[0.4, PROD, 0.85], [1, PROD, 0]], 0.0365, sk);
+      for (const [d, o, hl, hw, sk] of [[0, 0, 0.8, 5.6, 0.1], [1.15, 1.6, 0.42, 3.4, 0.22], [-0.95, -1.2, 0.36, 4.5, -0.12], [0.5, 3.4, 0.7, 2.6, 0.3]]) flat(true, s0 + d * w, o, hl * w, hw, [[0.4, TOK, 0.85], [0.7, TOK, 0.6], [1.1, TOK, 0]], 0.039, sk);
+      for (let k = 0; k < 9; k++) flat(true, s0 + (RP() - 0.5) * 1.5 * w, -4.2 + k + RP() * 0.6, 0.045 + RP() * 0.05, 0.5 + RP() * 0.7, [[0.5, PENA, 0.7], [1, PENA, 0]], 0.0395, (RP() - 0.5) * 0.3); }   // (and the light ripples on it)
+    // drawn on the road like js/world.js' ragged gravel edge; the first number of the uv says what it is: under 1 the texture, 2 mud and 3 water (flat colours). The water
+    // is muddy brown when looked down into and has the sky's light at a low angle (the fog's colour is the horizon's: by day, at dusk and in the rain)
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); mat.userData.wet = true;   // (darker in the rain with the road: Render)
+    // (washboard in the ruts' clay too, as on the gravel beside it (js/world-cesta.js, 30. 12. 2026): the look alone, from the texture's own metres; gone before its waves get thinner than the picture's rows)
+    const VALOVI = '\nif ( vUv.x < 0.5 ) { float glS = vUv.y * ' + TILE.toFixed(2) + ', glX = vUv.x * ' + (4 * WR).toFixed(2) + '; float glK = smoothstep( 0.0, 0.08, vUv.x ) * smoothstep( 0.5, 0.42, vUv.x ) * smoothstep( -0.7, 0.9, sin( glS * 0.31 + 2.1 * sin( glS * 0.117 ) + 1.7 * sin( glX * 1.3 + glS * 0.19 ) ) ) * ( 1.0 - smoothstep( 0.16, 0.42, fwidth( glS ) ) );\n' +
+      '  diffuseColor.rgb *= 1.0 - glK * ( 0.22 * cos( glS * 5.24 + 0.5 * glX + 1.5 * sin( glS * 0.41 + glX * 0.8 ) + 0.7 * sin( glX * 2.3 - glS * 0.67 ) ) - 0.03 ); }';
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying float vPl;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvPl = dot(normalize(-mvPosition.xyz), viewMatrix[1].xyz);');   // (how steeply it is looked down at: 1 from above; three r128 gives a Lambert material no cameraPosition)
+      sh.fragmentShader = 'varying float vPl;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 glT = mapTexelToLinear(texture2D(map, vUv)); diffuseColor *= mix(glT, vec4(1.0), step(1.5, vUv.x));' + VALOVI + '\nif ( diffuseColor.a * vColor.a < 0.002 ) discard;')
+        .replace('#include <fog_fragment>', '#ifdef USE_FOG\n{ float luF = 1.0 - clamp(vPl, 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, step(2.5, vUv.x) * (0.05 + 0.6 * luF * luF * luF * luF)); }\n#endif\n#include <fog_fragment>'); };
+    // the leafy shadows and the flecks of sun on the mud and on the road under it (the builder's gravel, this world's own material)
+    sonce(mat, ctx.out.dyn.ouCut, { kljuc: 'glina' }); { const seen = new Set(); root.traverse((o) => { const c = o.isMesh && o.material; if (c && c.isMeshPhongMaterial && c.map && c.bumpMap && !seen.has(c)) { seen.add(c); sonce(c, ctx.out.dyn.ouCut, { kljuc: 'cesta' }); } }); }
+    for (const M of KOS) { const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k); for (const x of M.v) M.i.push(x);
+      g.setAttribute('position', f(M.p, 3)); g.setAttribute('normal', f(M.n, 3)); g.setAttribute('uv', f(M.t, 2)); g.setAttribute('color', f(M.c, 4)); g.setIndex(M.i); g.attributes.color.noSeason = true;
+      const m = new THREE.Mesh(g, mat); m.name = 'tapini-glina'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; root.add(m); }
+    st.kosov = KOS.length; st.ogl = KOS.reduce((q, M) => q + M.i.length, 0); st.hlodi = logs; World.ext.tapini.cesta = st;
+  }
+
+  let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
+  API.sync.push(() => { onSlopeT = () => false; delete tlaT[0]; delete tlaT[1]; kroT = null; });   // (the last build's holds that whole world; the soil and the crowns, 3 MB, are quickly painted again)
+
+  World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
+    seed: 505, snow: 'none',
+    ground: { grass: [0.42, 0.52, 0.24], forest: [0.16, 0.3, 0.12], shrub: [0.3, 0.42, 0.18], built: [0.52, 0.46, 0.38], rock: [0.36, 0.38, 0.25], dry: [0.56, 0.41, 0.28] },   // (rock: the steep slopes over the road, too steep for the trees of the builder, are overgrown too: ferns and scrub, not bare grey rock)
+    road: { line: 'none', gravel: [0.55, 0.6, 0.66], shoulder: [0.49, 0.525, 0.56] }, dust: [0.62, 0.56, 0.48],   // (the Odločitve card "barva ceste" 2: grey-brown. The earth texture is a warm brown itself (js/tex.js, makadam), so the tint over it is cool: on the screen ~(0.31, 0.28, 0.24). The road's edge the same earth, a little darker, not the builder's grey of a sealed road's shoulder)
+    relief: { rut: [0.39, 0.34, 0.28], mud: [0.31, 0.27, 0.22], log: [0.46, 0.35, 0.24], gap: [0.2, 0.14, 0.09], hole: [0.34, 0.3, 0.25], water: [0.32, 0.24, 0.16] },   // (nothing reads it: the ruts, the mud and the logs are drawn by cesta(), above)
+    // the hill rainforest of the Owen Stanley Range's southern side (docs/proge/tapini.md): a closed evergreen canopy 10-26 m high (kept 3 m off the road's edge for the camera) where ESA
+    // WorldCover has tree cover, young trees and shrubs of the regrowth at the road's edges and on the old gardens of the spurs, few trees on the grass
+    trees: { kinds: ['rain', 'rain', 'broad'], forest: 0.55, open: 0.05, h: [10, 26], young: 0.16, near: 3.2, nearK: 0.46, omit: () => true, youngKinds: [['fern', 2.2, 2.6], ['young', 1.1, 2.0]] },   // (omit: the builder plants
+    // none; gozd() plants trees with leaves by the shares and distances here: tall pale boles on buttresses, no crown over the road for the camera, tree ferns and the regrowth's shrubs at the forest's edge)
+    rocks: { cols: [[0.29, 0.3, 0.27], [0.27, 0.27, 0.24], [0.32, 0.32, 0.29], [0.25, 0.26, 0.24]], moss: [0.11, 0.19, 0.07] },   // (the Odločitve card "skale" 1: dark, wet, mossy boulders that do not stand out of the forest; the colours are an estimate)
+    rails: false, poles: null, posts: false, signs: null, skiers: 0, nets: false, snowbanks: false, lifts: false,
+    boards: { banner: 'TIME TRIAL' },
+    pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
+    fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
+    animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
+    extra: (c) => { avto = c.out.dyn.ouCut; oblD = obl ? null : c.out.dyn; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); for (let i = n0; i < c.root.children.length; i++) { const m = c.root.children[i]; zvari(m.geometry); if (World.perfMesta) World.perfMesta.markOne(m, c.scene || scene, 300); } skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); if (World.perfMesta) for (const m of c.root.children) if (/^tapini-(breg|dalec|glina|hlodi|reka)/.test(m.name)) World.perfMesta.markOne(m, c.scene || scene, 300); vrstniRed(c.out, c.root, LM);
+      const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t, oblak()); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
+  });
+})();
