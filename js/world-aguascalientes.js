@@ -59,6 +59,7 @@
       }
     });
   }
+  const AG_HUI = 1.0007;   // (the near huizache's height: its mark too, for the shade below it, agSencaMat)
   function agTreeGeo(kind, far, drobno) {
     const g = new GB(), R = rng(8641 + kind * 7 + (far ? 1 : 0));
     if (kind === 0) {   // a mesquite: the trunk forks at a quarter of the height, the limbs bend out to a crown wider than the tree is tall
@@ -116,7 +117,7 @@
       const n0 = far ? 2 : 3;
       for (let k = 0; k < n0; k++) grow([0, 0.27, 0], k / n0 * Math.PI + R() * 0.6, (k - (n0 - 1) / 2) * 0.5 + (R() - 0.5) * 0.3, 0.22 + R() * 0.03, 0);
     }
-    const geo = g.geometry(); geo.computeBoundingSphere(); if (!far && kind === 0) geo.userData.treeH = 0; if (!far && kind === 0) geo.attributes.position.agKr = 1; return geo;   // (treeH: the roadside mesquites all stand, whatever their mean colour; IChunks thins green shapes by the road)
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (!far && kind === 0) geo.userData.treeH = 0; if (!far && kind === 0) geo.attributes.position.agKr = 1; if (!far && kind === 1) geo.userData.treeH = AG_HUI; return geo;   // (treeH: the roadside mesquites all stand, whatever their mean colour; IChunks thins green shapes by the road)
   }
   // on the land cover (0 the grass and the fields, 1 the trees, 2 the scrub, 3 the villages and the car parks): the few groves mesquites; the
   // scrub huizaches and nopal with a mesquite here and there; on the grassland lone huizaches and mesquites, a nopal; round the houses mesquites
@@ -165,12 +166,12 @@
   const AG_TLA = { x: -240, z: -490, n: 72, m: 66, c: 10,
     p: '786c617b6e647972647d71667e72628272638173687f756783746584776a81796d87796c897d6e867f738c81718f847590877a94867692877e968a79958a80968c849a8c7c988c82998d859c8f7f9a8f889d90879a92869d92819d918aa19384a0938b9e9488a194889e9590a69587a3968da29887a49890a5998ba79a90a89b8ca19c99a99e8fab9d94ae9d8dada192aea197b0a394b2a59bbca58eb5a797b7a99dbaaca0c2ae9cbcafa4bfb0a2c1b3a7c7b5a5c6b8accfb9a8cfbfb1d7c6b6',
     t: 'LJKMx88+ycYXXXXYgw11ywieYVVYchiifVSSUOJJGDDDDDDGJGGIGDDDDHGHHGDCKQccYSj4JJHGWyy4weehbYXXXYbilpgaYYYaebibXUSSQNGLGGDBBDDGGGGGGDBDDBDECBBHNTQQihcoJJJLOWRTYUagegeYVYYYblgYYaaeabYYXUUSQMJLJJGDDDBDGGDDDDDDHBBDCACKQWNCOPOOGJJMRfZROMPXaaeaVVVgnlleaabbYXVVVUUUPLLLGGGBBBBDGJGBABDGGDGGHCCrrrOCHLMMHGLOZsuqWPRWZPXcYenwtongeeaYXUUVVVUUNJLLJJGDBBBDGGDBABHHDGDDDDDjjjQCHJJLJJJRssw1vZfvwsqdOUsphonaaeaVXVVVVVUSMLLLLGGDBABBBBBBBDDJGDBDDDDUcSKHHJHJJJHZxdf06soomstpddkZPPSSXhbVVVVVVVVQMMLLJGDDDDBBAAAAACDJGDBDDDDDDHHGLMHJDEHdsTWv5vfWRTZqmovqhZRQSYbXXVVVVYXPMMLJJGBDDDBBBABAADJHDDDABBBCCCHKKKHJDHJZfTTovfZTWWdqmZdfs2vZTTRTUUVVVXUOMMLLJGBBBDBBBBBABIJDABBACCCCCCHKKHCGLJLTZWTdmZZWdhoxsqqmx62241voTOPSUUQOMLLLJJJGDDBABBBCGJJBAAABHHHCCCCKKHEELHLWomTTdZZovx1x068201wx48++1mRMMJMMLJJJGGGGHGBABBBHLIDAAACJNNNNCCCKKEEELHOmwsWZddmvsqqo0xoZWWQWWfv541sdQLMMLIHGDDHHGHDBBDJLLGDBAADNNNNNCCCKEEEEMJThooZdZZomqshWTOPWmtpvvpkkkv1yxsWOMMLJIGJJHHIGGLLMMGDGEJKNNNNNCCCHEEEELHTdxwZTTZmZqmOMQlt1vtpvvpkkksqv58vOMPOOOLJLJJJMOLJLMLGJNNKKKKKFECCHEEEEJHTo51ZTWmqmTLMgw2y10bpttw41ksqxx76hZTUQPNMMMJJMLGLLLLLNNHCCCCCFFEEEEEEEJLfx62ddmsxhJMn1862iiblttw4yw44vvq1spohSNOPPMCCOLILLJMPNHHCCCCFFFFFFEEEBLTs075svx1sOMo1+87ibibYblsppw4288qvisvZRUQTTJAObZRROMNNGGHCCCFFFFFFFFEBBLdvx676102dLb1++iiiYhnggw42yooy864qissTPOMUQKPWWmqsZOKGGGHCCFFFFFFFFFFEBMd0v172s1yPQw88ggbpvpphclw172pbp4186pohTPPYOixWWow0lOLGGGGDDFFFFFFFFFIIFOT0200qk0oOn678ggpttgjnjjehy21oZiw864oosgcSm40iotwypZODDDDDBDFFFFFIIIIIFORm2xmZkxPQ1++ooqtehnwyywtjgpwymXXp421pttmS6812y11ywlPDDDDBBBFFFFIIIIIIFEHOqwZZvvLT48+oownety1442yneYYgslSVg1y8ttpSx6851yfiibUMLJGBBBBFFIIIIIIIFDAJWxfZ0mLi888ppten1128985gYaVXggSSVgw888pTW22ytfmpibbSJGDBBBBBIIIIIIIIFHHMW0ssyWPy++glplany58///8lYeYUYXQSVagw888Wdmgms12wnlgUMDDDBBBBIIIIIIIIFMOOZ2y5xMT4++bbohelw6+//+1hYeYVVUQSVabbx886dfdpy12phmoYOLJGBBBBBIIIIIIIFOPTx567oHd4//ZZieenw57+92lXaeYUUVVVYegoot742opwtx2ssvmbQMMJBBBBBBIIIIIIFOM08++5TKi4//ZZihejky251qYUeeYXXUUYbnpootv1yytwwv2773qXXOMJDBBBBBIIIIIFFPd59/9uOMV2//eelgajebotpbUXjeYaXSUagtspxvfWyw4wttqx3zudbQMLGDDBBBIIIIIFIhmv7/2TNMY2//eebbbjjYYejeYenaUXVVVeansyymZiiw421tqqzzzubSMMLLJJJJIIIIIIIpdm2+wPNPo5//bbbbbajjjejnjjgYYVYYYjXivwwvvvqtk111v07zzzZQRMJJJJJJJIIIIIIhUp56sQJTs6+++00neYXeejnjeabejjeYanggp2y1yxwpbg1yy333zzkRTMLLLLLLLLIIIIITUm11WOMZv68++88xgYVXYYegebaglgaYaltn66uxw0tggjnywt333zuWSOLJJJJJJGGIIIIPTToqPHPpy66++865ngbYYXXeebeglleaegyy8+vw1vgejjjettt333zuTQLJJJJJJGGDIGGRTWmZODmx754++6421tgbeeYYYbegglllipw26+yttbajaVUUVppt3zzzdTQLJJJJJGDDHNNWRZlTORu595y882yy1pnbnngbXYegllnpvtyyp22licejUVVSSVtttzzzuTUOJJJJJDBBBAKdWZdRPZ7+/6w488lltpptinlgbYbglpttv1ypnpynheegYYYXVSUtwwzzzdTUOLJJGBBBBADmoZZTPZ2+8611++llllttviiggeYbbntt22qqnlngebaaeaYaYUSXwy133vZUUMGGGBBBBADqsddZPTq5121166lllgptwyiilgabebn44vtuqlllbXYageaaaYSQa12322vQTSMGGBBBAADvomfmRRW01121246gggpptylligaYgg66ttyxtpiglbYbgbYaeaVQSl44222fPSQMGBBBAADomvdkZRTs2152166ggggnlpopsllbbtwtgntwwtnlnplbeebYeaYUUXw1255vPOSQLGDBAADZmvZZdORd52571246gggellgtw1yww1yggggnppwtnpngbgneaaYVUUg44662WPTSNGDBAABWmsZRfRPT042552668gggelepw6+882ieggggglwypllgYYgeYYYVVSVyy665fZWRQLDBAAAddmZRWfRRm51155188ggglgYpp2+//2lelggbbglpnngbYUXbaYVVVSSww666oZdRUPGBAADZdmdPRkWOOx21252466ppjjegpp4/++yhgngbbbbegngYYYaaaaVVVSQtt11yffvWTSMGDDDTdsmPPZfOMT511255666lgrrggnny461llllggbbbegeXbgeaaaVYVSQww110smsRWXOMJGDTWosZORfTOOx21155266jjjrjntjenw11lggllgbbegabeeeeaYYaVSSww556xidPTXMJJGBTTfxsQOZmWOd011452266jjeejrYYnltyylagnllebgebaaeeaaaeYSYnt888xdZPOROLJHBTTWsxWNTmqTPqx22665224jgnajjVUgltynpeellgXbgYYYYaYaeeXSll89+7vTRMHMRPMDBRZZmkZQPWqmTdx144676448lnejraUYllpttwhglgYYaXYYaYXeeYSStt77+5oROPORYZTOHTddWZhdTRZqmWox566+865866jjjaYegllwwy1ppneYXXXXYYYeYSSgp45770dRYpchlkkdLWTWZqqhdTRkuffvv7+/+866664jjeggllnwwy46tgeYXXYYaaaYUSnln2220qWQhlhrlnfoOdZdpwwmddTTkvqssv+//+7664444gglnnnpwt16wwlbYVVVaeYUUppn5551oWRVccrwhptybfhotvxvomoRRkxqxmx+//+88644466nnptpnttywy2wptcQUXYgYpp2256vTPZifprtjwyyihnvvsx2211kPWqxvymx8///+87666466ptpntttt46+886wptlgb112251ZOWoqkqktpy0vihnstsv15510fRWv0xsTv+//+88884464264ntttt68+886wptp4621252mOOcoovxx00200qloqqqqx57331kTZuqsUR07++446+86422624888558+886w244464y05vQMQUVVn0379921kmooomv1597773dPfbooWfx2764267622yyy48875521ywtty44441pssTNPVVVacp79997vWfmooq27799777kWZTZiiffx0056422144yy25555521ywttpw11yplnfRPShhaccl99999xkfdfmq59999972uvZTTWbikqvvu156421111551xuqomoidimqwvsoimbUXalaaccv999995yfddhox7999+7uuvWTTTYbblv0xmo27654222yxqiffddWZooqvsoZfhOPhhhaaccx9999971dffddf399+/7xxqWTTTXaYclkkoddox1564viiddiquxsopkmmZQThPKQhhhaacc09999975Zfqfff0++//97ufXWWTUVVVYXScoiTZZfvmZffdqx001xpidZZPPdUHNOhhhaacc33333337dfxux009//+9950fQTWUUUUUUUUbpkfTTWWiqqqx0xuuvpZTRQOQTOMNNhhhaach13333301sfx52203+/979971fWWUVUSQSSQTfkpokofquvsqqqkqsiWPPPQPROMNNhhhaamovvywsomsqmu001737979997750sXUSSSQOPPPOWfkspoiffqvskqqfWWTNPPPOONNhhhlqoovv1ywpZiqomq039977779999950iidUSQWqqdRMOORTWTRWffiZdfku0krcUQOONNhlsssqovv22yibb' };
-  const AG_O = [0.35, 0.49, 0.22], AG_TON = [1.02, 1, 1.07], AG_SV = 0.4;   // (the meadow picture's mean, which the ground's shader takes in place of the picture: the vertex colours are divided by it; the infield's brightness)
+  const AG_O = [0.35, 0.49, 0.22], AG_TON = [1.02, 1, 1.055], AG_SV = 0.4;   // (the meadow picture's mean, which the ground's shader takes in place of the picture: the vertex colours are divided by it; the infield's brightness)
   const AG_ZEM = [1.085, 0.985, 1.0].map((v, q) => v * AG_SV / AG_O[q]);
   const AG_RB = [1.03, 0.94, 0.89];   // (the earth at the roads' edges, drawn with the asphalt's picture)
   // the oval's asphalt keeps the builder's road (null, js/world-cesta.js): old, even and bleached by the sun; the shared wear would lay pale clouds
   // 1 to 3 m wide on it. Its seams, sections, cracks and repairs are its own (agTlak)
-  if (World.cesta && World.cesta.PROGE && !('aguascalientes' in World.cesta.PROGE)) World.cesta.PROGE.aguascalientes = null;
+  if (World.cesta && World.cesta.PROGE && !('aguascalientes' in World.cesta.PROGE)) Object.defineProperty(World.cesta.PROGE, 'aguascalientes', { value: null, writable: true, configurable: true });   // (not a row of the table: it isn't listed)
   let agBarve = null;
   function agTal(x, z, o, s) {   // the soil's colour at a place into o (the infield's middle = 1); beyond the map the plain: tan earth and thin dry grass by s (0..1)
     const M = AG_TLA;
@@ -436,7 +437,7 @@
           if (n.i >= 0 && n.dd < 0.05) return -1;
           const w = 0.93 + 0.07 * Math.min(1, Math.abs(o) / hw), kk = k * w;
           pos.push(px, nrGround(px, pz) + (e ? 0.05 : 0.1), pz); if (kr < 2) col.push(...AG_RB, e || agNa(seg, px, pz, -0.2, np) ? 0 : end * (0.3 + 0.95 * agSum(v * 3.1 + o * 7)));   // (none where it runs over another road's asphalt)
-          else col.push(kk * 1.06, kk, kk * 0.95, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
+          else col.push(kk * 1.095, kk, kk * 0.97, end); uv.push((o + hw) / 8, v); return pos.length / 3 - 1; }) };
         if (pr) for (let q = 0; q + 1 < O.length; q++) { const A = pr.at[q], B = pr.at[q + 1], C = row.at[q], D = row.at[q + 1]; if (A < 0 || B < 0 || C < 0 || D < 0) continue; idx.push(A, B, C, B, D, C); }
         pr = row;
       });
@@ -491,7 +492,7 @@
         const a = R(n + 20) < 0.45 ? -hw * R(n + 40) * 0.7 : -hw + 0.2, b = R(n + 60) < 0.45 ? hw * R(n + 80) * 0.8 + 1 : hw - 0.2, fa = a < -hw + 0.3, fb = b > hw - 0.3;
         for (const P of agRazpoka(n, a, b, R, fa, fb, 0.05 + 0.03 * R(n + 5), 0.62)) { let pl = -1, pr = -1; P.forEach(([o, e, w, al], q) => { const l = v(d + e - w, o, TAR, al), r = v(d + e + w, o, TAR, al); if (q) quad(pr, pl, r, l); pl = l; pr = r; }); }
         if (R(n + 140) < 0.3) {   // a mended square
-          const l = 2.5 + 6 * R(n + 160), o0 = R(n + 180) < 0.5 ? -hw + 0.35 : 0.1, o1 = o0 + hw - 0.5, k = R(n + 200) < 0.6 ? 0.52 : 0.98, c = [k, k, k * 1.02], d1 = Math.min(len - 1, d + 2 + l); let pa = -1, pb = -1;
+          const l = 2.5 + 6 * R(n + 160), o0 = R(n + 180) < 0.5 ? -hw + 0.35 : 0.1, o1 = o0 + hw - 0.5, k = R(n + 200) < 0.6 ? 0.6 : 0.94, c = [k * 1.13, k, k * 0.9], d1 = Math.min(len - 1, d + 2 + l); let pa = -1, pb = -1;
           for (let q = 0; q <= 1; q++) { const e = d + 2 + (d1 - d - 2) * q, x = v(e, o0, c, 0.62), y = v(e, o1, c, 0.62); if (q) quad(pa, pb, x, y); pa = x; pb = y; } }
         if (R(n + 220) < 0.32) {   // two wheels' marks, bending off
           const l = 9 + 14 * R(n + 240), o0 = (R(n + 260) - 0.5) * hw * 0.8, bend = (R(n + 280) - 0.5) * 0.045; if (d + l > len - 1) continue;
@@ -531,7 +532,7 @@
           const spot = 0.96 + 0.05 * Math.sin(s * 0.061) + 0.03 * Math.sin(s * 0.23 + 1.3) + (side < 0 ? 0.13 * (agSum(Math.floor(i / 3) + 400) - 0.5) : 0);   // (weathered in long patches; inside slab by slab)
           O.forEach((o, q) => {
             const [x, z] = at(o), k = (side > 0 ? 0.98 : [1.2, 1.3, 1.32, 1.22, 0.92][q]) * spot;   // (dirt gathers at the wall's foot)
-            pos.push(x, T.hy[i] + h(o) + 0.03, z); col.push(k * 1.075, k * 0.99, k * 0.935); uv.push(o / 8, s / 8);
+            pos.push(x, T.hy[i] + h(o) + 0.03, z); col.push(k * 1.1, k, k * 0.98); uv.push(o / 8, s / 8);
           });
           if (pr >= 0) for (let q = 0; q + 1 < O.length; q++) { const a = pr + q, b = row + q; if (side > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); }
           pr = row;
@@ -1088,8 +1089,9 @@
     if (out && out.asphaltMat) out.asphaltMat.color.setRGB(1.085, 1, 0.965);   // (a sun-bleached warm grey, as in the satellite's pictures: the shared shade is a little blue)
     if (out && out.root) out.root.traverse((o) => {
       if (!o.isMesh) return;
+      const am = o.material; if (am.map && am.map === tex.asphalt && am !== out.asphaltMat && am.polygonOffsetFactor === -1 && !o.name) am.color.setRGB(1.095, 1, 0.95);   // (the infield's and the pits' roads: older, dusty asphalt, warmer than the oval's)
       if (out.agMreza && (o.name === 'agMrezaVrh' || o.material.map && o.material.map === tex.fence)) { o.material = out.agMreza; o.castShadow = false; o.renderOrder = 1; }   // (the chain-link fence, drawn after the plants behind it)
-      else if (o.isInstancedMesh && o.castShadow && !o.customDepthMaterial && o.geometry.attributes.position.agKr) o.customDepthMaterial = agSencaMat();
+      else if (o.isInstancedMesh && o.castShadow && !o.customDepthMaterial && (o.geometry.attributes.position.agKr || o.userData.th === AG_HUI)) o.customDepthMaterial = agSencaMat();
     });
     if (out) out.air = null;   // (no jets' intro over the grid on so short an oval: the camera's own flights before the start; the helicopter's pass stays, dyn.air)
     // winter without snow (render.js's snowy(): out.noSnow, as js/world-chapman.js): the plain's winter is its dry season, sunny with frosty
