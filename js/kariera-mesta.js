@@ -31,7 +31,7 @@
   const kraj = (s) => String(s || '').split(',')[0].trim();
 
   /* ---- TRUCK DEPOT: the first five and the Start Cup (DEPO_PRVIH), then the races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths; the laps DEPO_KROGI, the shorter race first ---- */
-  function depo(tracks, zaprta) {   // (zaprta(def): a track the open edition does not race, MENU.zaklenjena: its race x.polna, locked)
+  function depo(tracks, zaprta) {   // (zaprta(def): a track the free edition does not race, MENU.zaklenjena: there every race x.polna, locked)
     const T = (tracks || []).filter(d => K.prava(d) && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(d.id));
     const L = new Map(T.map(d => [d.id, K.km(d)]));
     const pool = T.filter(d => L.get(d.id) < K.DOLGA).sort((a, b) => L.get(a.id) - L.get(b.id) || (a.id < b.id ? -1 : 1));
@@ -61,7 +61,7 @@
       dirke.unshift(...prvih);
     }
     const L1 = K.lestvica(dirke.length); dirke.forEach((x, k) => { x.n = k + 1; x.prag = L1[k]; });
-    if (zaprta) dirke.forEach(x => { if (x.tracks.some(id => zaprta(Z.get(id)))) x.polna = true; });
+    if (K.vProsti(tracks, zaprta)) dirke.forEach(x => { x.polna = true; });   // (none of them is in the free game, Kariera.BREZPLACNO)
     return { id: 'depo', name: 'TRUCK DEPOT', dirke, stare, max: dirke.reduce((a, x) => a + naj(x), 0) };
   }
   const naj = (x) => x.zv ? x.zv[0] : 3;   // (an event's most stars)
@@ -69,10 +69,11 @@
   const mesto = (p, x) => { const a = num(p[x.id]), b = x.prej ? num(p[x.prej]) : 0; return a && b ? Math.min(a, b) : a || b; };
   // an event opens by the depot's stars (prag, Kariera.lestvica); one with a place stays open, and in a career begun before that (pot.prejRed) the old rule
   // opens it too: the race before it in the old list has a star. manjka: the stars still missing; done: the races of a cup on the way
+  const depoZvezdice = (pokali, D) => D.dirke.reduce((a, x) => a + K.zvezdice(x, mesto(pokali || {}, x)), 0);   // (the depot's stars: for the career's total, Kariera.pot's opt.depo)
   function depoView(car, D, P) {
     const p = (isObj(car) && isObj(car.pot) && isObj(car.pot.pokali)) ? car.pot.pokali : {};
     const pot = (isObj(car) && isObj(car.pot)) ? car.pot : {}, tek = isObj(pot.depo) && Array.isArray(pot.depo.mesta) ? pot.depo : null;
-    const zvOf = (x) => K.zvezdice(x, mesto(p, x)), z = D.dirke.reduce((a, x) => a + zvOf(x), 0);
+    const zvOf = (x) => K.zvezdice(x, mesto(p, x)), z = depoZvezdice(p, D);
     const prejOdprt = (x) => { const k = pot.prejRed ? (D.stare || []).indexOf(x.id) : -1; return k === 0 || k > 0 && zvOf(D.dirke.find(e => e.id === D.stare[k - 1])) >= 1; };
     const dirke = D.dirke.map(x => {
       const best = mesto(p, x), zv = K.zvezdice(x, best), odprt = z >= (x.prag || 0) || best >= 1 || prejOdprt(x);
@@ -147,7 +148,7 @@
     return { career: c, nagrade: placaj(c, 'snemanje:' + id, snemanjeX, zPrej, zZdaj, P, 'Letališče · TV snemanje · ' + o.odstotek + ' %', 'Airfield · TV filming · ' + o.odstotek + ' %'), ocena: o, zvezdice: { prej: zPrej, zdaj: zZdaj } };
   }
 
-  const api = { ODLOCITVE, DEPO_N, DEPO_STOPNJE, DEPO_CAT, DEPO_PRVIH, DEPO_START, KADER, SNEMANJE_S, OKVIR, LETALA, depo, depoView, poDepoju, vKadru, stevec, ocena, letalisceView, poSnemanju, snemanjeId };
+  const api = { ODLOCITVE, DEPO_N, DEPO_STOPNJE, DEPO_CAT, DEPO_PRVIH, DEPO_START, KADER, SNEMANJE_S, OKVIR, LETALA, depo, depoView, depoZvezdice, poDepoju, vKadru, stevec, ocena, letalisceView, poSnemanju, snemanjeId };
   if (typeof window !== 'undefined') window.KarieraMesta = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

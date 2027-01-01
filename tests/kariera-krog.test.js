@@ -29,7 +29,8 @@ check('a cup\'s tracks longest first (but a place set by hand, and the start cup
 const eu = R.pokali.find(c => c.id === 'k-europe');
 check('Europe: Envalira the 4th race; its laps by the rule (no laps set by hand)', eu.tracks[3] === 'envalira' && K.KROG_POKALI.every(c => !c.krogi), eu.tracks.join() + ' ' + eu.krogi.join());
 // 17. 12. (the user): a cup's race 3–7 minutes at the class' speed (120 km/h; 2 km/min), a lap over 7 min: 1 lap; World as before (7–10 min)
-check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+check('each cup race 3–7 minutes (1 lap if a lap is longer than 7 min, with pits 2 at least); World 7–10', R.pokali.every(c => c.tracks.every((t, j) => { const m = c.kmKrog[j] / 2, lap = len(t) / 2;
+  if (byId.get(t).pit && c.krogi[j] === 2 && K.pokalKrogi(len(t), (K.KROG_HITROST[c.cat] || K.KROG_HITROST.def) / 60, c.id === 'k-world') === 1) return true;
   return c.id === 'k-world' ? (m >= 7 && m <= 10.01) || (c.krogi[j] === 1 && m > 10) : lap > 7 ? c.krogi[j] === 1 : m >= 3 - 1e-9 && m <= 7 + 1e-9 || (lap * 2 > 7 && m < 3); })),
   R.pokali.map(c => c.krogi.join(',')).join(' | '));
 check('the rule at 2 km/min: 2 km 5 laps, 1 km 10, 3,1 km 3, 13 km 1, 16 km (8 min) 1', [2, 1, 3.1, 13, 16].map(l => K.pokalKrogi(l, 2)).join() === '5,10,3,1,1',
@@ -189,6 +190,41 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
   const fs = require('fs'), path = require('path'), R0 = path.join(__dirname, '..'), L = /KV_SLIKE = new Set\('([^']+)'/.exec(fs.readFileSync(path.join(R0, 'js', 'menu.js'), 'utf8'))[1].split(' ');
   const no = C.MODELS.filter(m => !m.retired && !(m.def && m.def.traffic) && !L.includes(m.id)).map(m => m.id).concat(fs.readdirSync(path.join(R0, 'js', 'cars')).map(f => f.replace(/\.js$/, '')).filter(id => !/-x$|^promet$/.test(id) && !L.includes(id))), gone = L.filter(id => !fs.existsSync(path.join(R0, 'assets', 'menu', 'kariera', 'avti', id + '.webp')));
   check('the car picker: every car has its picture', !no.length && !gone.length, L.length + (no.length ? ', not listed: ' + no.join(' ') : '') + (gone.length ? ', no file: ' + gone.join(' ') : ''));
+}
+
+// every race of a cup can be finished: the tank (KROG_REZERVOAR of the race) lasts over a lap, and there is a lap to stop on
+{
+  const dirke = P.krog.pokali.concat(P.cesta.pokali).flatMap(c => c.tracks.map((t, j) => ({ c, t, laps: c.krogi[j] })));
+  const sami = dirke.filter(x => !C.ways(byId.get(x.t)).includes('race') || !(x.c.n > 0));
+  check('no cup has a track without rivals (a time trial alone)', !sami.length, sami.map(x => x.c.id + ':' + x.t).join(', '));
+  const suhi = P.krog.vse.concat(P.cesta.vse).filter(c => c.n > 0).flatMap(c => c.tracks.map((t, j) => ({ c, t, laps: c.krogi[j] }))).filter(x => byId.get(x.t).pit && !byId.get(x.t).open && !(x.laps >= 2 && K.KROG_REZERVOAR * x.laps > 1.1));
+  check('the fuel lasts to the finish in every race with pits, with the stops', !suhi.length, suhi.map(x => x.c.id + ':' + x.t + ' ' + x.laps).join(', '));
+  // the longest lap with the fewest laps, driven: Spa of the Europe Cup
+  const j = eu.tracks.indexOf('spa'), { DT, seeded } = require('./lib/sim.js'); Math.random = seeded(7);
+  const r = new C.Race(new C.Track(byId.get('spa')), { numAI: eu.n, playerGrid: 12, laps: eu.krogi[j], playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 5, difficulty: 1, damage: 0,
+    fuel: true, fuelTank: K.KROG_REZERVOAR, fuelDnf: true, tyres: true, compounds: true, flags: true, slip: true, champ: true });
+  const ai = r.cars.filter(c => c !== r.player); let t = 0; r.start();
+  while (t < 700 && !ai.every(c => c.finished)) { C.aiControl(r.player, r, DT); r.step(DT); t += DT; r.player.hitCar = r.player.hitWall = 0; }
+  check('Spa of the Europe Cup: all 21 rivals reach the finish, none out of fuel', ai.length === 21 && ai.every(c => c.finished && c.fuel > 0), ai.filter(c => c.finished && c.fuel > 0).length + '/21, ' + eu.krogi[j] + ' laps, ' + t.toFixed(0) + ' s');
+}
+
+// the map's counter (stevec): every star, CIRCUIT, OPEN ROADS, the depot and SCHOOL too; the stages open by the same stars
+{
+  const own = C.CATS.map(c => c.id), car = (pokali) => ({ v: 2, on: true, pot: Object.assign(K.novaPot(), { pokali }) }), vid = (e) => e.id === P.vse[0].id;
+  const M = require('../js/kariera-mesta.js'), KD = M.depo(C.TRACKS), PD = K.pot(C.TRACKS, C.CATS, null, { depo: (pot) => M.depoZvezdice(pot.pokali, KD) });
+  const st = (pokali, depo) => { const v = K.view(car(pokali), P, own); return Object.assign(K.stevec(v, depo, vid), { v }); };
+  const a = st({}), b = st({ 'k-start': 1, 'o-asia': 1, [P.vse[0].id]: 1 }, { zvezdice: 4, max: 40 }), h = st({ [P.vse[1].id]: 1 });
+  check('the counter: CIRCUIT, OPEN ROADS, the depot, SCHOOL and the events on the map', a.zvezdice === 0 && a.max === P.krog.max + P.cesta.max + 3 + 1 && b.zvezdice === 10 + 10 + 3 + 4 && b.max === a.max + 40, b.zvezdice + '/' + b.max);
+  check('the counter: an event not on the map counts what was won in it', h.zvezdice === 3 && h.max === a.max + 3);
+  for (const sola of [[], K.SOLA.map(() => 100)]) {
+    const c = car({ 'k-start': 1, 'o-dirka-chapman': 2, [KD.dirke[0].id]: 1, [P.vse[1].id]: 1 }); c.pot.sola = sola;
+    const v = K.view(c, PD, own), d = M.depoView(c, KD, PD), s = K.stevec(v, d, vid);
+    check('the stages open by the counter\'s stars' + (sola.length ? ', SCHOOL\'s too' : ''), s.zvezdice === 10 + 2 + 3 + 3 + (sola.length ? 1 : 0) && v.napredek.done === s.zvezdice && v.atlas.zvezdice === s.zvezdice && v.stopnja === 2, JSON.stringify([s, v.napredek, v.stopnja]));
+  }
+  { // a cup of CIRCUIT over a threshold: the stage opens and its gift is paid; a stage once open stays open
+    const r = K.poPokalu(car({}), 'k-start', 1, PD, own); check('a cup\'s stars over the threshold: the new stage and its gift', r.stopnja.prej === 1 && r.stopnja.zdaj === 2 && r.nagrade.some(g => g.id === 'stopnja:2') && r.career.pot.stopnja === 2, JSON.stringify(r.stopnja));
+    const c = car({}); c.pot.stopnja = 4; check('a stage open before stays open', K.odprta(c.pot, PD) === 4);
+  }
 }
 
 console.log(`\n${n - bad}/${n} OK`);

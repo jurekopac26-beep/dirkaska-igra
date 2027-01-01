@@ -79,7 +79,7 @@ try {
   T.check('nor a link to it', await still() && (await see()).ime === 'FREE', await page.evaluate(() => __game.phase));
   await page.goto(srv.base + '/index.html'); await ready(); o = await see();
   T.check('free: the quick race on a free track', F.includes(o.track), o.track);
-  T.check('free: Truck Depot starts on free tracks, the paid ones locked', await page.evaluate(() => { const L = __game.kariera().mesta.depo.dirke; return L.slice(0, 3).every(x => MENU.PROSTE.includes(x.tracks[0])) && L.every(x => MENU.PROSTE.includes(x.tracks[0]) || x.polna && x.stanje === 'zaklenjen'); }));
+  T.check('free: seven events of the career, all the others (Truck Depot\'s too) locked for the full edition', await page.evaluate(() => { const k = __game.kariera(), L = k.stopnje.flatMap(s => s.dogodki).concat(k.krog.dogodki, k.cesta.dogodki, k.mesta.depo.dirke), F = L.filter(x => !x.polna); return F.map(x => x.id).sort().join() === Kariera.BREZPLACNO.slice().sort().join() && F.every(x => x.tracks.every(id => MENU.PROSTE.includes(id))) && L.every(x => !x.polna || x.stanje === 'zaklenjen'); }));
   await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.money = 6100; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await tap(); o = await see();
   T.check('back in the full edition: the career goes on with what the free one earned', o.ime === 'FULL' && (await list()).length === all && await page.evaluate(() => __game.career.money) === 6100 && o.zac === zacFull);
