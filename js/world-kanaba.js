@@ -563,9 +563,9 @@
       const i = T.idx(T.startS + m), bar = sd > 0 ? T.br[i] : T.bl[i], i2 = T.idx(T.startS + m + 14), i0 = T.idx(T.startS + m - 14), turn = Math.atan2(T.tx[i0] * T.tz[i2] - T.tz[i0] * T.tx[i2], T.tx[i0] * T.tx[i2] + T.tz[i0] * T.tz[i2]), inner = (T.tx[i] * T.nz[i] - T.tz[i] * T.nx[i]) * sd * turn > 0.12;
       const e = R(), f = R(), g = R(), edge = Math.min(1, (m - 1480) / 90, (2330 - m) / 40); if (n2(T.px[i] * 0.9 + sd * 70, T.pz[i] * 0.9 + 15) < 0.4 - 0.1 * edge || f > 0.35 + 0.65 * edge) continue;
       const row = (inner ? 2 : 0) + e * (g < 0.5 ? 1.2 : 4.5), at = (o) => [T.px[i] + T.nx[i] * o * sd, T.pz[i] + T.nz[i] * o * sd], ok = (x, z) => { const c = (LOOK.lcAt || API.vrLC)(x, z); return (c === 1 || c === 2) && clear(x, z, i, 2.2); };
-      let [x, z] = at(bar + 2.5 + row); if (!ok(x, z)) continue;
-      if (API.IChunks.zalet(x, z) === 1) { const q = at(T.wAt(i) + API.IChunks.zaletM + 0.3 + row); if (ok(q[0], q[1]) && API.IChunks.zalet(q[0], q[1]) !== 1) [x, z] = q; }   // (1. 1. 2027, N1: the row set back behind the belt a car flies into; where it has no room there IChunks.add leaves it out)
-      const h = (inner ? 3.4 : 5) + f * 2.6, a = R(); bam.add(x, top(x, z) - 0.05, z, R() * TAU, h * (0.95 + g * 0.3), h, [0.86 + a * 0.3, 0.88 + a * 0.2, 0.8 + R() * 0.25], true); nb++;
+      let [x, z] = at(bar + 2.5 + row), od = true; if (!ok(x, z)) continue;
+      if (API.IChunks.zalet(x, z) === 1) { const q = at(T.wAt(i) + API.IChunks.zaletM + 0.3 + row); if (ok(q[0], q[1]) && API.IChunks.zalet(q[0], q[1]) !== 1) { od = [x, z]; [x, z] = q; } }   // (1. 1. 2027, N1: the row set back behind the belt a car flies into; where it has no room there IChunks.add leaves it out)
+      const h = (inner ? 3.4 : 5) + f * 2.6, a = R(); bam.add(x, top(x, z) - 0.05, z, R() * TAU, h * (0.95 + g * 0.3), h, [0.86 + a * 0.3, 0.88 + a * 0.2, 0.8 + R() * 0.25], od); nb++;
     }
     // the crops on the terraces within sight of the road, by the kind of the strip (FIELDS: tilled with young potatoes, beans, maize, ripe sorghum, stubble, vegetables), elephant grass along the banks' edge (V8)
     const TINT = [[1, 0.98, 0.9], [1.12, 1.12, 0.85], [0.95, 1.08, 0.85], [1.75, 1.25, 0.8], [1.9, 1.35, 0.95], [0.9, 1.02, 0.95]], HT = [0.32, 0.45, 1.75, 1.5, 0.28, 0.5];

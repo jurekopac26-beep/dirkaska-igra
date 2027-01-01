@@ -1349,7 +1349,7 @@ const World = (function () {
 
   /* ---------------- BUILD ---------------- */
   function* buildG(scene, track, tex, opts) {   // (a generator: it pauses (yield) between its heavy pieces, so a build can run over several frames, World.begin/step; build() runs it whole)
-    LOD = makeLOD(opts.tier); THIN.n = 0;   // the graphics detail tier for this build (every builder below consults the shared LOD)
+    LOD = makeLOD(opts.tier); THIN.n = 0; THIN.pas = [];   // the graphics detail tier for this build (every builder below consults the shared LOD)
     CULLM = [];                 // fresh list of distance-cullable vegetation for this build
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
@@ -4714,7 +4714,7 @@ const World = (function () {
   // grafike«): on a real track a tree (an instanced plant mostly green, at least 3.2 m tall) within 35 m of the barrier is planted only by its
   // place's hash, half of them to 12 m, seven in ten beyond (no random draws: the builders' own as ever); a chunk left empty still takes the
   // names its meshes would have (Math.random: a seeded race as before). THIN.n: how many left out (stats.thinned)
-  const THIN = { n: 0, near: 12, far: 35, keepNear: 0.5, keepFar: 0.72, h: 3.2, gx: NaN, gz: NaN };
+  const THIN = { n: 0, near: 12, far: 35, keepNear: 0.5, keepFar: 0.72, h: 3.2, gx: NaN, gz: NaN, pas: [] };
   // the forest away from the road thinned too, track by track (Odločitve, funkcije-0612, 6. 12. 2026: »Redčenje gozda zmanjša število oglišč«):
   // most of a wooded track's tree vertices are of trees 60 m and more from the camera, where a crown is a few pixels. THIN_FAR[id] = [from, keep,
   // wide]: of the trees `from` metres and more beyond the barrier `keep` are planted (by the place's hash, as by the road: no random draws), and
@@ -4758,17 +4758,20 @@ const World = (function () {
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
       this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.dr = base.userData.drevo != null ? base.userData.drevo : this.th; this.zal = this.dr ? zalet() : null; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
-    add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
+    add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map; [x, z]: the same, and set back from there out of the belt)
       if (this.sop && World.podrast && World.podrast.sop(this.sopV, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
       if (this.listi) World.podrast.sop(0, x, y + 0.03, z, 0.62 * sxz, sy, this.listi, rot);   // (the flowers stand in a clump of grass)
-      const f = this.tf, zv = this.zal && this.dr * sy >= THIN.h ? vZaletu(x, z, this.zal) : 0, tall = !zv && this.th && this.th * sy >= THIN.h;
-      if (zv === 1) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }
+      const f = this.tf, zv = this.zal && this.dr * sy >= THIN.h ? vZaletu(x, z, this.zal) : 0, tall = this.th && this.th * sy >= THIN.h; let out = false;   // (out: the rule by the road, THIN, leaves it out)
       if (!keep && (tall || f)) { const c = clearance(x, z);   // (THIN_FAR thins the low trees of the forest's understorey too: far from the road they stand behind the tall ones)
-        if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
+        out = c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1];
         if (f && c >= f[0]) sxz *= f[2]; }   // (THIN_FAR: the trees left stand broader)
-      let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
+      if (zv ? zv === 1 : out) { THIN.n++; THIN.gx = x; THIN.gz = z; if (!out) THIN.pas.push(x, z); (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
+      let L = this.map.get(k); if (!L) this.map.set(k, L = []);
+      if (Array.isArray(keep)) { THIN.pas.push(keep[0], keep[1]); out = true; } if (out) (L.nov || (L.nov = new Set())).add(L.length / 9);   // (nov, THIN.pas: what the belt put there and what it took away; the herds and the things on the glades stay where they were, js/world-zivali.js)
+      L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
     static get zaletM() { const Z = zalet(); return Z ? Z[0] : 0; }   // (the belt for the builders: its width, 0 on a track without one; and vZaletu of a place)
     static zalet(x, z) { const Z = zalet(); return Z ? vZaletu(x, z, Z) : 0; }
+    static get vzeta() { return THIN.pas; }   // (the places of the trees the belt took away: x, z by turns)
     addTo(group, cast, loAll) {   // (loAll: a look whose plants cast their shadows from the coarser copy on every tier, as NIZKA's: Tatev's dense forest, under ~900k vertices)
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), bs = this.base.boundingSphere || (this.base.computeBoundingSphere(), this.base.boundingSphere);
       let n = 0;
@@ -4792,7 +4795,7 @@ const World = (function () {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
-        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
+        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext); if (L.nov) im.userData.nov = L.nov;
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
