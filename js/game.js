@@ -704,8 +704,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function showMsg(txt, cls, dur) {
     const el = $('h-msg'); el.textContent = txt; el.className = 'show ' + (cls || ''); msgT = dur || 1.6;
   }
-  // the green flag's message still on. To the leader it comes in the very step that begins the new lap, and that lap's own big messages (BOKSI V
-  // TEM KROGU, ZADNJI KROG!) came in the same frame's HUD, over it before it was ever drawn: they wait until it has had its time
+  // the green flag's message still on: the lap's own big messages (BOKSI V TEM KROGU, ZADNJI KROG!) wait until it has had its time
   const greenMsg = () => msgT > 0 && $('h-msg').textContent === tr('ZELENA ZASTAVA!');
   function vibrate(ms) { if (S.vibrate) Input.vibrate(ms); }
   function hap(k) { if (S.vibrate) Input.buzz(k); }   // (a pattern of Core.HAPTIC by its name: the pits' moments, pitHap)
@@ -1234,7 +1233,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- replay: the race recorded (every car 20 times a second, from the start to the results), watched after the finish
      with the camera the player drove with (then the TV cameras beside the track, behind a car, from above); any car followed, played
      faster or slower ---------------- */
-  const REC_DT = 0.05, REC_W = 7, REC_TL = 8, REC_TL2 = 9, REC_MAX = 20 * 60 * 20;   // (per car: x, y, z, h, vl, front wheel angle, bits: 1 braking, 2 put back on the road since the last sample (Race.putBack), 4 not racing (in the pit lane, finished, retired); the safety car's: 2 there, 4 its lamps on, 8 the red flag out (the race stopped, the queue; with or without the safety car), 16 the red flag's restart behind it; 20 min at most)
+  const REC_DT = 0.05, REC_W = 7, REC_TL = 8, REC_TL2 = 9, REC_MAX = 20 * 60 * 20;   // (per car: x, y, z, h, vl, front wheel angle, bits: 1 braking, 2 put back on the road since the last sample (Race.putBack), 4 not racing (in the pit lane, finished, retired); after the cars one place more, of which only the bits' number is used: 8 the red flag out (the race stopped: the queue, the grid); 20 min at most)
   // (a race with semi-trailers, Core c.tl (docs/titan-cisterna.md): REC_TL numbers a car, the 8th its trailer's angle to the tractor (rad, c.tl.rel;
   // none: 0), the replay poses the trailer on the kingpin (Core.tlPose); recd.w the recording's own width, a file's H.w: the older ones 7;
   // a race with a road train (c.tl.next, docs/zrcalni-vlak.md): REC_TL2, the 9th its second tank's angle to the first one)
@@ -1273,8 +1272,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       else { f[o] = c.x; f[o + 1] = c.y || 0; f[o + 2] = c.z; f[o + 3] = c.h; }
       f[o + 4] = c.vl || 0; f[o + 5] = c.delta || 0; f[o + 6] = bits; if (W > REC_W) f[o + 7] = c.tl ? c.tl.rel : 0; if (W > REC_TL) f[o + 8] = c.tl && c.tl.next ? c.tl.next.rel : 0; };
     for (let k = 0; k < n; k++) { const c = R.cars[k]; put(c, 1 + k * W, (c.inBrk > 0.08 && c.vl > 0.5 ? 1 : 0) + (race.putT && race.putT.get(c) > R.prev ? 2 : 0) + (c.inPit || race.isOut(c) ? 4 : 0) + (c.rl ? rlBits(c.rl) : 0)); if (c.fall && c.fall.b) recFall(f, 1 + k * W, c.fall.b); }   // (2 and 4: Orodje za napake's flags of its own, js/napake.js zaznaj; a falling body: its turn in the sample, recFall)
-    const S = race.fl && race.fl.sc, Rd = race.fl && race.fl.red, rb = Rd && Rd.st !== 'go' ? 8 : 0;
-    if (S && S.car) put(S.car, 1 + n * W, 2 + (S.state === 'out' ? 4 : 0) + rb + (S.red ? 16 : 0)); else if (rb) f[1 + n * W + 6] = rb;
+    if (race.fl && race.fl.red) f[1 + n * W + 6] = 8;
     R.frames.push(f); recExt(R); recPit(R); R.prev = race.time;
     if (!race.timeTrial && !(mp && mp.race)) recPasses(R);
   }
@@ -1342,13 +1340,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     L.push({ t: race.time, inPit, st, done, ap, cf, nb, t0: race.time - (c.pitT || 0), dur: c.pitDur || 0, n: c.repairN || 0, apT: c.pitApT, cfT: c.pitCfT, bxT: c.pitBoxT, keep: Core.keepTyres(c, c.pitPlan), tn: c.ty ? c.ty.n || 0 : 0 });   // (keep: the stop without new tyres as the race had it then: the replay's crew, Render crewLogic keepTy; no entry more for it. tn: the sets of new tyres fitted so far, Core's ty.n: the stack of used ones by the garage, P8)
   }
   /* the highlights (Najboljši trenutki): the best moments noted as they happen - the overtakes (a car behind another at the last sample is
-     ahead of it now, both racing close together: not in the pits, not under the safety car) and the heavy crashes - then played as a
+     ahead of it now, both racing close together: not in the pits, not under the red flag) and the heavy crashes - then played as a
      programme: the start, the best four (the player's first, the fights at the front, passes in the corners, back-and-forth battles; apart
      from each other), the finish; each on the replay's camera (the player's own, until the viewer picks another), the car of the moment
      followed, a caption, the commentator */
   function recPasses(R) {
     const t = race.time, T = race.track, cars = R.cars, n = R.n, pos = cars.map(c => c.pos);
-    if (R.pos && !(race.fl && (race.fl.sc || race.fl.red))) for (let ja = 0; ja < n; ja++) {
+    if (R.pos && !(race.fl && race.fl.red)) for (let ja = 0; ja < n; ja++) {
       const a = cars[ja], p0 = R.pos[ja]; if (!(a.pos < p0) || a.inPit || a.finished || a.pitWant || a.speed < 8) continue;
       for (let jb = 0; jb < n; jb++) {
         const b = cars[jb]; if (jb === ja || !(R.pos[jb] < p0 && b.pos > a.pos) || b.inPit || b.finished || b.pitWant || Math.abs(a.dist - b.dist) > 25) continue;
@@ -1427,7 +1425,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (kept) for (const [c, K] of kept) rpBack1(c, K);   // (a car that was falling behind the results when the replay began, rpOwn: as the race left it, its body with it; the race steps its fall on)
     Render.crewSnap();   // (the player's crew as the race has it again)
     hlvStop();   // (the best moment's video: done)
-    if (race && race.fl) race.fl.sc = race.fl.red = null;
+    if (race && race.fl) race.fl.red = null;
     showScreen('results');
     Napake.konec();   // (Orodje za napake: the moments kept, to share or save)
   }
@@ -1439,7 +1437,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   /* Posnetek do sem (the pause's button, the key I while racing; never online, where the race goes on): the race stands on the pause and
      its replay so far is watched. The replay poses the race's own cars (rpPose), so each car's own fields are kept first (where it is on
-     the track and its wheels as copies) with the safety car's state, and put back at Nazaj v dirko; then 3 · 2 · 1 and the race goes on
+     the track and its wheels as copies) with the red flag's state, and put back at Nazaj v dirko; then 3 · 2 · 1 and the race goes on
      from exactly there */
   const rpHereOk = () => !!(race && bg === 'race' && !(mp && mp.race) && (phase === 'racing' || phase === 'finish') && recd && recd.frames.length >= 40 && !replay && !photo);
   function rpHere() {
@@ -1451,7 +1449,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   const rpKeep1 = (c) => ({ o: Object.assign({}, c), q: c.q && Object.assign({}, c.q), ws: c.ws && Array.from(c.ws), tl: c.tl && Object.assign({}, c.tl), tl2: c.tl && c.tl.next && Object.assign({}, c.tl.next) });   // (one car's; tl: its semi-trailer, which the replay poses: Core.tlPose)
   function rpKeep() {
-    return { cars: recd.cars.map(rpKeep1), sc: race.fl ? race.fl.sc : null, red: race.fl ? race.fl.red : null };
+    return { cars: recd.cars.map(rpKeep1), red: race.fl ? race.fl.red : null };
   }
   function rpBack1(c, K1) {
     const { o, q, ws, tl, tl2 } = K1;
@@ -1462,7 +1460,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function rpBack(K) {
     recd.cars.forEach((c, j) => rpBack1(c, K.cars[j]));
-    if (race.fl) { race.fl.sc = K.sc; race.fl.red = K.red; }
+    if (race.fl) race.fl.red = K.red;
   }
   function rpRace() {   // Nazaj v dirko: the cars back, the HUD and the controls back, then the count
     const P = replay; if (!P || !P.here) return;
@@ -1550,7 +1548,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   // what a loop drawn over the replay circles (Orodje za napake, v_krogu): each thing a few points projected on the screen as the replay
   // shows it now (the camera of its last frame), in any of the loops (0..1 of the screen). The names as in the code: ti, tekmec#n
-  // (recd.cars[n], race.cars[n]), varnostni_avto, predmet:<kind>#j (race.props[j], the knockable props of World.build), kraj:<name>
+  // (recd.cars[n], race.cars[n]), predmet:<kind>#j (race.props[j], the knockable props of World.build), kraj:<name>
   // (track.names: def.names), boksi (def.pit), cesta:i0-i1 (the track's samples i, track.px[i] ..., 2 m apart)
   const IN_ROAD = 700, IN_PROPS = 8;   // (m: the road no further from the camera; at most so many props named, then +n)
   function rpInLoops(loops) {
@@ -1566,7 +1564,6 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       let n = 0; for (const [a, b] of [[2.1, 0.9], [2.1, -0.9], [-2.1, 0.9], [-2.1, -0.9]]) if (inn(c.x + ch * a - sh * b, y, c.z + sh * a + ch * b) && ++n >= 2) { out.push(name); return; }
     };
     recd.cars.forEach((c, k) => car(c, c.isPlayer ? 'ti' : 'tekmec#' + k));
-    if (race.fl && race.fl.sc && race.fl.sc.car) car(race.fl.sc.car, 'varnostni_avto');
     const props = []; (race.props || []).forEach((b, j) => { if (!b.dead && !b.hidden && inn(b.x, b.y, b.z)) props.push('predmet:' + b.kind + '#' + j); });
     out.push(...props.slice(0, IN_PROPS)); if (props.length > IN_PROPS) out.push('+' + (props.length - IN_PROPS) + ' predmetov');
     const near = (i) => { const dx = T.px[i] - cx, dz = T.pz[i] - cz; return dx * dx + dz * dz < IN_ROAD * IN_ROAD; }, hy = (i) => (T.hy ? T.hy[i] : 0) + 0.1;
@@ -1616,7 +1613,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       race = new Core.Race(track, { numAI: 0, laps: H.laps || 1, phys: physOf(), rain: H.rain || 0, damage: 0, seed: 7 });
       race.cars = cars; race.player = cars.find(c => c.isPlayer) || cars[0]; race.timeTrial = !!H.tt; race.state = 'done'; race.time = frames[frames.length - 1][0];
       race.finishOrder = (H.fin || []).map(k => cars[k]).filter(Boolean);
-      race.fl = !track.open && cars.length > 1 ? { yel: [], ev: 0, evK: '', sc: null, scUsed: false, pev: 0, pevK: '' } : null;   // (the safety car, where it was out)
+      race.fl = !track.open && cars.length > 1 ? { yel: [], ev: 0, evK: '', pev: 0, pevK: '' } : null;   // (the red flag, where it was out)
       Render.setStorm(false); Render.setLine(false); Render.setMarks(null); Render.attachRace(race); Render.resetCam();
       bg = 'race'; phase = 'done'; phaseT = 0; paused = false; school = null; qual = null; champRun = false;
       recd = { cars, n: cars.length, w: W, frames, next: Infinity, prev: -1, ev: H.ev || [], pos: null, last: new Map(), bytes: 0, out: race.time, flags: H.flags || [], file: H };
@@ -1826,7 +1823,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     o.pitEnd = null; if (e.ap) for (let m = i + 1; m < L.length; m++) if (!L[m].ap || !L[m].inPit) { o.pitEnd = L[m].t; break; }   // (the hand-back)
     if (e.ap) for (let m = j; m < L.length && L[m].ap; m++) if (L[m].st === 'repair') { const b = L[m].bxT != null ? L[m].bxT : L[m].t0; if (t >= b) o.pitBoxT = b; break; }   // (the box: from the stop's repair entry, also a moment before it when the car braked into its box)
   }
-  // every recorded car (and the safety car, where it was out) where the recording has it at time t; i: a sample near it to search from
+  // every recorded car where the recording has it at time t; i: a sample near it to search from
   function rpAt(k, t, out) {   // where car k was at time t (between the recording's frames): x, z and its speed, for the people by the road
     const F = recd.frames, i = rpIdx(F, t), A = F[i], B = F[Math.min(i + 1, F.length - 1)], u = B[0] > A[0] ? Core.clamp((t - A[0]) / (B[0] - A[0]), 0, 1) : 0, o = 1 + k * recd.w;   // (recd.w: the recording's own width, with the trailers' angles 8)
     out.x = A[o] + (B[o] - A[o]) * u; out.z = A[o + 2] + (B[o + 2] - A[o + 2]) * u;
@@ -1850,12 +1847,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     for (let k = 0; k < R.n; k++) { const c = R.cars[k], o = 1 + k * R.w, xo = k * REC_XW; if (c.fall && !c.fall.rp) rpOwn(c); if (A[o + 6] >= REC_FB || B[o + 6] >= REC_FB || (c.fall && (c.fall.rp || c.fall.b))) rpFall(c, F, i, o, u, R.w, X, Y, xo); else rpPose(c, A, B, o, u, R.w, X, Y, xo); }   // (a body falling down a slope: as it turns, rpFall)
     rpTf(i, u, t);   // (the road's traffic, its people and its trams)
     rpPit(t);   // (the player's pit stop where the recording has it, for the crew and the film camera)
-    const o = 1 + R.n * R.w, scOn = (A[o + 6] & 2) !== 0;   // (the safety car, where it was out: its own car, posed like the others)
-    if (race.fl) {
-      if (scOn) { if (!P.sc) P.sc = new Core.Car(Core.MODELS[1], { id: 0, name: 'Varnostni avto', color: 0xdfe3e8, phys: physOf() }); P.sc.sc = true; P.sc.num = 0; rpPose(P.sc, A, B[o + 6] & 2 ? B : A, o, u); race.fl.sc = { car: P.sc, state: A[o + 6] & 4 ? 'out' : 'in', red: !!(A[o + 6] & 16) }; }
-      else race.fl.sc = null;
-      race.fl.red = A[o + 6] & 8 ? P.red || (P.red = { st: 'in' }) : null;   // (the red flag: the race stopped, for the pit exit's light, render.js crewExitStep; the replay's own, the race's kept: rpKeep)
-    }
+    if (race.fl) race.fl.red = A[1 + R.n * R.w + 6] & 8 ? P.red || (P.red = { st: 'in' }) : null;   // (the red flag: the race stopped, for the pit exit's light, render.js crewExitStep; the replay's own, the race's kept: rpKeep)
     return i;
   }
   function replayFrame(dt) {
@@ -3371,7 +3363,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     lastLapCount = 0; lastLapQ = false; prevGear = 1; prevAir = 0; jmp = { air: false, x: 0, z: 0, s: 0, best: 0, rec: 0, n: 0 }; msgT = 0; splitT = 0; pitHint = false; pitFree(null, false); Input.buzzOff(); fly.on = false; fly.n = 0; flyHUD(0); drsN = 0; secN = 0; towOn = false; wxSeen = race.wst ? race.wst.ev : 0; dryHint = false; tyreKey = '-'; fcKey = '-'; flSeen = flPSeen = 0; flKey = '-'; flTold = {}; rap.on = false; rap.st = ''; rap.k = 0;
     wreckKey = '-'; retireT = 0; hudWl = 0; hudFix = race.player && race.player.wreck ? race.player.wreck.fix : 0; hudWheelTold = false;
     $('h-msg').className = ''; $('h-split').className = ''; $('h-split').textContent = ''; $('h-note').className = ''; lastNote = ''; noteForce = null; track.hudSigns(); $('h-react').className = ''; reactT = 0; reactOn = 0; $('h-rx').className = ''; rxT = 0;   // (the corner signs)
-    $('h-lights').className = ''; setLights(0, false);
+    $('h-lights').className = ''; setLights(0, false); rlN = 0;
     if (!on) $('h-lights').classList.add('cd3');   // (three amber lights going out, not online's five)
     $('h-tot').textContent = quali ? '' : '/' + race.cars.length; $('hud').classList.toggle('f3', !quali && race.cars.length >= 100);   // (f3: three digits, the place smaller: style.css)
     $('hud').classList.toggle('drs', !!race.drsLast); $('h-drs').className = '';   // (a circuit with DRS zones)
@@ -4311,7 +4303,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (P.pitEv) { const e = P.pitEv; P.pitEv = null; pitEvent(e); }
     pitBar(P); pitHap(P, dt); pitTipStep(P, dt);
     if (race.wst && race.wst.ev !== wxSeen) { wxSeen = race.wst.ev; wxEvent(race.wst.evK, P); }
-    if (race.fl) { const F = race.fl; if (F.ev !== flSeen) { flSeen = F.ev; flagEvent(F.evK, P); } if (F.pev !== flPSeen) { flPSeen = F.pev; flagPlayer(F.pevK); } }
+    if (race.fl) { const F = race.fl; if (F.ev !== flSeen) { flSeen = F.ev; flagEvent(F.evK, P); } if (F.pev !== flPSeen) { flPSeen = F.pev; flagPlayer(F.pevK); } redLights(); }
     if (race.tf) { const L = race.tf; if (L.ev !== tfSeen) { for (const e of L.log) if (e.n > tfSeen) roadEvent(e.k, e.c, P); tfSeen = L.ev; } roadSound(P); }   // (the traffic's events in order: two in one step both heard)
     if (race.chr && race.chr.q.length) for (const e of race.chr.q.splice(0)) chrEvent(e.k, e.c, P);
     if (track.def.pit && race.cars.length > 1) { aiPitHUD(P); pitSwingHUD(P); pitFightStep(P); pitOutStep(P); }
@@ -4361,43 +4353,49 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const PIT_OUT = 3, pa = { st: null, t: 0, n: 0, stop: false, go: false, b: null, d0: 0, e0: 0, k: 0, out: false, bv: 1, bi: 0 };   // (go: a stop ahead at the way in: the progress bar, b its box, d0 the way to it, e0 from it to the way out, k the bar)
   // a changing weather (Race opts weather) and tyres (opts tyres): the rain starts or stops (race.wst.ev), the tyres on the HUD
   let wxSeen = 0, dryHint = false, tyreKey = '';
-  // flags (Race opts flags): a yellow flag where a car has stopped, the safety car after a heavy crash, the player overtaking under them
+  // flags (Race opts flags): a yellow flag where a car has stopped, the red flag after a pile-up with its new start from the grid (redLights), the player overtaking under them
   let flSeen = 0, flPSeen = 0, flKey = '', flTold = {};
   function flagEvent(k, P) {
     if (phase !== 'racing' || P.finished) return;
     const F = race.fl;
-    if ((k === 'scIn' || k === 'scGone') && F.red && F.red.st !== 'go') return;   // (a safety car out a moment before the red flag, going in: the race stopped, nothing to tell)
     if (k === 'red') {   // (the red flag: the race stopped, the field to the queue on the autopilot, redCtl)
       showMsg(tr('RDEČA ZASTAVA'), 'warn', 2.8); Sfx.beep(440, 0.3, 0.14); setTimeout(() => Sfx.beep(440, 0.3, 0.14), 380); vibrate(80);
       if (!flTold.red) { flTold.red = true; toast(tr(F.red.pit ? 'Rdeča zastava: dirka je prekinjena. Avtopilot te počasi pripelje v bokse, kjer se avti postavijo v vrsto. Prehitevanje ni dovoljeno.' : 'Rdeča zastava: dirka je prekinjena. Avtopilot te počasi pripelje na štartno ravnino, kjer se avti postavijo v vrsto. Prehitevanje ni dovoljeno.'), 5600); }
       Comm.say('red', null, 4); if (trd && !race._inStop(P)) trd.pit = false;   // (through the lane in the queue: no stop to tell of after it)
       if (trd && race.mk && S.radio) teamRadioSay(tr(F.red.pit ? 'Rdeča zastava! Počasi v bokse, za avtom pred tabo.' : 'Rdeča zastava! Počasi na štartno ravnino, za avtom pred tabo.'), 3, F.red.pit ? 'radioRedPit' : 'radioRedGrid');
     }
-    else if (k === 'redHold') showMsg(tr('PONOVNI ŠTART ČEZ {0} s', Core.RED.hold), 'gold', 2.2);   // (all in the queue, the track cleared)
-    else if (k === 'redGo') { showMsg(tr('PONOVNI ŠTART'), 'gold', 2); Sfx.beep(660, 0.14, 0.12); Comm.say('redGo', null, 3); if (trd && race.mk && S.radio) teamRadioSay(tr('Ponovni štart za varnostnim avtom. Ogrej gume.'), 3, 'radioRedGo'); }
+    else if (k === 'redHold') showMsg(tr('PONOVNI ŠTART ČEZ {0} s', Core.RED.hold + Core.RED.grid), 'gold', 2.2);   // (all in the queue, the track cleared)
+    else if (k === 'redGo') { Render.resetCam(); showMsg(tr('PONOVNI ŠTART'), 'gold', 1.8); if (!flTold.go) { flTold.go = true; toast(tr('Ponovni štart: avti stojijo na štartnih mestih v vrstnem redu dirke. Ko ugasnejo luči, voziš ti.'), 4600); } Comm.say('redGo', null, 3); if (trd && race.mk && S.radio) teamRadioSay(tr('Na štartnem mestu si. Ko ugasnejo luči, poln plin!'), 3, 'radioRedGo'); }
     else if (k === 'yellow') {   // (a car stopped ahead: the zone before it)
       const y = F.yel[F.yel.length - 1]; if (!y || y.car === P || F.red) return;   // (under the red flag: the race stopped, no zone to tell)
       let d = y.s - P.q.s; d = ((d % track.len) + track.len) % track.len;
       if (d < 700) { showMsg(tr('RUMENA ZASTAVA'), 'gold', 1.8); if (!flTold.y) { flTold.y = true; toast(tr('Rumena zastava: pred tabo je ustavljen avto. Upočasni in ne prehitevaj, dokler je ne prevoziš.'), 4200); } Comm.say('yellow', null, 2); }
-    } else if (k === 'sc') { showMsg(tr('VARNOSTNI AVTO'), 'gold', 2.6); Sfx.beep(520, 0.2, 0.12); if (!flTold.sc) { flTold.sc = true; toast(tr('Varnostni avto: ne prehitevaj in se drži avta pred sabo. Ko gre s proge, se dirka nadaljuje na ciljni črti.'), 5200); } Comm.say('sc', null, 3); }
-    else if (k === 'scIn') { showMsg(tr(F.sc && F.sc.pit ? 'VARNOSTNI AVTO GRE V BOKSE' : 'VARNOSTNI AVTO GRE S PROGE'), 'gold', 2.2); Comm.say('scIn', null, 2); }
-    else if (k === 'scGone') { showMsg(tr('NE PREHITEVAJ DO CILJNE ČRTE'), 'gold', 2.2); }
-    else if (k === 'green') { showMsg(tr('ZELENA ZASTAVA!'), 'fast', 1.8); Sfx.beep(990, 0.12, 0.12); setTimeout(() => Sfx.beep(1320, 0.16, 0.12), 140); Comm.say('green', null, 3); }
+    }
+    else if (k === 'green') { if (!rap.on) showMsg(tr('ZELENA ZASTAVA!'), 'fast', 1.8); Comm.say('green', null, 3); }   // (the lights: redLights; the player's car in the queue: VOZIŠ TI!, redCtl)
+  }
+  // the start lights of the red flag's new start: as at the race's start the three amber ones in the last CD_N steps of CD_S s on the grid
+  // (RED.grid), one out at each, then green; n: how many are lit (0 none, -1 green)
+  let rlN = 0;
+  function redLights() {
+    const R = race.fl && race.fl.red, left = R && R.st === 'grid' ? Core.RED.grid - R.t : Infinity, n = left <= CD_N * CD_S ? Math.max(1, Math.ceil(left / CD_S - 1e-6)) : 0;
+    if (n > 0 && n !== rlN) { rlN = n; $('h-lights').classList.add('show', 'cd3'); setLights(n, false); Sfx.beep(520, 0.16, 0.14); }
+    else if (rlN > 0 && !R) {
+      rlN = -1; setLights(0, true); Sfx.beep(1040, 0.42, 0.16);
+      setTimeout(() => { if (rlN === -1) { rlN = 0; $('h-lights').classList.remove('show'); setLights(0, false); } }, 1100);
+    }
   }
   function flagPlayer(k) {
-    if (k === 'passWarn') { showMsg(tr('VRNI MESTO!'), 'slow', 2.6); vibrate(60); toast(tr('Prehitel si pod rumeno zastavo ali za varnostnim avtom. Spusti ga nazaj pred sabo v 10 sekundah, sicer dobiš 5 sekund kazni.'), 5200); Comm.say('passWarn', null, 3); }
+    if (k === 'passWarn') { showMsg(tr('VRNI MESTO!'), 'slow', 2.6); vibrate(60); toast(tr('Prehitel si pod rumeno zastavo. Spusti ga nazaj pred sabo v 10 sekundah, sicer dobiš 5 sekund kazni.'), 5200); Comm.say('passWarn', null, 3); }
     else if (k === 'passOk') showMsg(tr('MESTO VRNJENO'), 'gold', 1.4);
     else if (k === 'pen') { showMsg(tr('KAZEN +5 s'), 'slow', 2.6); vibrate(80); Comm.say('penalty', null, 3); }
   }
-  // the flag on the HUD: red (the race stopped), yellow (in or before a yellow zone), the safety car board, the countdown to give a place back
+  // the flag on the HUD: red (the race stopped), yellow (in or before a yellow zone), the countdown to give a place back
   function flagHUD(P) {
     const F = race.fl; let key = '', txt = '';
     if (F && !P.finished) {
-      const owe = P.fl && P.fl.owe, S = F.sc;
-      if (F.red && F.red.st !== 'go') { key = 'red'; txt = tr('RDEČA ZASTAVA'); }   // (the race stopped: the queue; at the restart the safety car's board)
+      const owe = P.fl && P.fl.owe;
+      if (F.red) { key = 'red'; txt = tr('RDEČA ZASTAVA'); }   // (the race stopped: the queue, the grid)
       else if (owe) { key = 'owe'; txt = tr('VRNI MESTO · {0}', Math.ceil(owe.t)); }
-      else if (S && S.state !== 'gone') { key = S.state === 'in' ? 'scin' : 'sc'; txt = tr(S.state === 'in' ? 'SC GRE S PROGE' : 'VARNOSTNI AVTO'); }
-      else if (S) { key = 'restart'; txt = tr('NE PREHITEVAJ'); }
       else if (F.yel.length && race._yelAt(P.q.s)) { key = 'yel'; txt = tr('RUMENA ZASTAVA'); }
     }
     if (key + txt === flKey) return; flKey = key + txt;
@@ -4551,7 +4549,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- the team radio (Nastavitve · Radio ekipe; race.mk: Core's Race.gap, pitLoss, plan) ---------------- */
   // the engineer: each lap the gaps to the cars ahead and behind; when a stop is needed (fuel, worn tyres, the wrong ones for the weather,
   // a cut or burst one, worn out, heavy damage) the window for it, and on the lap it must be made "box this lap" with where the stop puts the player; rain on
-  // the radar a minute before it comes, and its end; behind the safety car a cheap stop; the forecast at the way in (fcRadio); "go, go, go"
+  // the radar a minute before it comes, and its end; the forecast at the way in (fcRadio); "go, go, go"
   // at the hand-back (pitFree); after the stop the place. A box at the top of the HUD with a radio's click, one message at a time (an urgent
   // one first); the calls also in the engineer's voice (Nastavitve · Glas inženirja, with the sound on: in English whatever the page's
   // language, the radio's squelch opening as he starts and its roger beep after him instead of the click, teamRadioVoice)
@@ -4561,7 +4559,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const NEED_TXT = { fuel: 'Gorivo ne bo zdržalo do cilja.', tyres: 'Gume ne bodo zdržale do cilja.', wet: 'Proga je mokra, potrebuješ dežne gume.', dry: 'Idealna linija je suha, potrebuješ suhe gume.', tyre: 'Imaš predrto gumo.', worn: 'Gume so izrabljene.', damage: 'Avto je močno poškodovan.' };
   const CMP_WORD = { S: 'mehke', M: 'srednje', H: 'trde' };
   const needTxt = (why, P) => tr(why === 'fuel' && P && P.m.ev ? 'Baterija ne bo zdržala do cilja.' : NEED_TXT[why]);   // (why a stop: an electric car's battery)
-  function teamRadioReset() { trd = { lap: 0, q: [], cur: null, t: 0, win: '', box: -1, urg: {}, rain: false, sc: false, pit: false, ahead: new Set(), log: [], vo: null, voT: 0, voOn: false }; $('h-teamradio').classList.remove('on', 'wait'); }   // (vo: the engineer's line said, teamRadioVoice)
+  function teamRadioReset() { trd = { lap: 0, q: [], cur: null, t: 0, win: '', box: -1, urg: {}, rain: false, pit: false, ahead: new Set(), log: [], vo: null, voT: 0, voOn: false }; $('h-teamradio').classList.remove('on', 'wait'); }   // (vo: the engineer's line said, teamRadioVoice)
   function teamRadioSay(text, prio, voice, vars) {
     if (!trd || !text) return;
     const m = { text, prio, voice, vars };
@@ -4612,9 +4610,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       trd.rain = true; const wet = wx.r1 > wx.r0;
       teamRadioSay(tr(wet ? 'Na radarju je dež: začel bo čez približno minuto.' : 'Na radarju se dež umika: kmalu bo ponehal.'), 2, wet ? 'radioRain' : 'radioRainStop');
     }
-    // the safety car out with a stop due anyway: a cheap one now
-    const SC = race.fl && race.fl.sc, red = !!(race.fl && race.fl.red);   // (the red flag: no calls to the pits, the queue drives through them)
-    if (pl && SC && SC.state === 'out' && !SC.red && !red && !trd.sc && pl.from != null && pl.from <= pl.cur + 1 && !P.inPit) { trd.sc = true; teamRadioSay(tr('Varnostni avto! Pridi zdaj v bokse, postanek stane le okoli {0} s.', Math.round(pl.loss)), 3, 'radioSC'); }
+    const red = !!(race.fl && race.fl.red);   // (the red flag: no calls to the pits, the queue drives through them)
     // an urgent stop (the wrong tyres, a cut or burst one, worn out, heavy damage): at once, not at the line (a tyre's once the message about
     // it, PREDRTA GUMA! / POČILA GUMA! / GUME IZRABLJENE, has had its time)
     if (pl && pl.box && !P.inPit && !red && trd.box !== P.lap) { const now = pl.need.find(k => k !== 'fuel' && k !== 'tyres');   // (each told twice at most: once, and once more a lap on)
@@ -4625,7 +4621,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       teamRadioSay(tr('Dober postanek.') + ' ' + (A ? (ga != null ? tr('Si {0}., {1} je {2} s pred tabo.', P.pos, A.name, fmtS(ga)) : tr('Si {0}.', P.pos)) : tr('Vodiš.')), 2, 'radioGood', { pos: P.pos }); }
     // at the line: once a lap (from the second; the green flag there: once its message has had its time)
     if (P.lap !== trd.lap && !greenMsg()) { const first = !trd.lap; trd.lap = P.lap; if (!first && P.lap >= 2 && P.lap <= race.laps) teamRadioLap(P, pl); }
-    if (!(SC && SC.state === 'out') && !red && P.lap >= 2) aheadRadio(P, pl);   // (the car ahead in for its stop, 104; as the gaps, from the second lap)
+    if (!red && P.lap >= 2) aheadRadio(P, pl);   // (the car ahead in for its stop, 104; as the gaps, from the second lap)
   }
   // the car right ahead in for its stop (104; its plan, Core Race.pitNext: it has asked for the pits, or its strategy has the stop on this
   // lap) and close enough to fight for the place (AHEAD.gap s at most): from the second lap, once for each car and lap (trd.ahead), while
@@ -5030,17 +5026,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     return !p1 || (p1.gap && p1.o <= p1.wall + 1);
   }
   // the red flag (Race opts flags, Core Race._redOut): while the queue has the player's car in its charge (P.fl.rq), the autopilot drives
-  // it there at the queue's pace behind the car ahead (into the pit lane or onto the grid: Core's pitWant), stands in it and sets off again
-  // at the restart; the brake slows it as through the pits, never into reverse. A stop of its own under way: the pit autopilot (pitCtl)
-  // until the work is done. Let go by the queue (out of the lane, or off the grid at speed: Race._redStep), VOZIŠ TI! behind the safety
-  // car. Stuck on the way (a wreck against a wall): back on the road, as an AI car. rap.on: driving; st, k: the bar's part and fill (pitBar)
+  // it there at the queue's pace behind the car ahead (into the pit lane or onto the grid: Core's pitWant), stands in it and on the
+  // grid until the lights go out; the brake slows it as through the pits, never into reverse. A stop of its own under way: the pit autopilot (pitCtl)
+  // until the work is done. Let go at the new start (Race._redStart): VOZIŠ TI! Stuck on the way (a wreck against a wall): back on the road, as an AI car. rap.on: driving; st, k: the bar's part and fill (pitBar)
   const rap = { on: false, st: '', k: 0, u0: 0 };
   function redCtl(P) {
     const ok = phase === 'racing' && !autoDrive && !P.finished, on = ok && !!(race.fl && race.fl.red && P.fl && P.fl.rq) && !(P.inPit && (P.pitState === 'stop' || P.pitState === 'repair'));
     if (on && !rap.on) { rap.on = true; rap.st = ''; rap.k = 0; if (pa.st || P.pitAP) pitFree(P, false); hap('pitAP'); }
     else if (!on && rap.on) { rap.on = false; P.noReverse = false;
-      if (ok && !(P.fl && P.fl.rq)) { showMsg(tr('VOZIŠ TI!'), 'fast', 1.4); Sfx.beep(1040, 0.42, 0.16); hap('handBack'); teamRadioGo(); } }   // (let go by the queue; a stop of its own: the pit autopilot's hand-back at its end)
-    if (rap.on && (P.stuckT > 3.5 || P.wrongT > 3) && !(P.wreck && (P.wreck.dnf || P.wreck.hold > 0))) race.rescue(P);
+      if (ok && !(P.fl && P.fl.rq)) { showMsg(tr('VOZIŠ TI!'), 'fast', 1.4); hap('handBack'); teamRadioGo(); } }   // (the new start, its beep with the lights: redLights; a stop of its own: the pit autopilot's hand-back at its end)
+    if (rap.on && race.fl.red.st === 'in' && (P.stuckT > 3.5 || P.wrongT > 3) && !(P.wreck && (P.wreck.dnf || P.wreck.hold > 0))) race.rescue(P);
     return rap.on;
   }
   // the flying start of a race up an open road (Race opts.flying = FLY_T): the race already under way, the cars in a line ~10 s long (Race._flyColumn),
@@ -5086,14 +5081,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function pitBar(P) {
     const el = $('h-pit'), Rd = rap.on && race.fl && race.fl.red; let k = -1, lbl = '', ttl = tr('AVTOPILOT · spusti plin');
-    if (Rd) {   // (the red flag: the way to the queue, then the queue filling up, the hold's seconds to the restart, the restart; its bar from 0 in each part)
-      const f = P.fl, L = race.track.len, inQ = Rd.st === 'in' && (rap.st === 'q' || (f.rh && f.rT != null && P.speed < 0.6)), part = Rd.st === 'in' ? (inQ ? 'q' : 'in') : Rd.st;   // (once standing in it, its place in it set, as the core counts it: the queue's count from then on; stopped behind a car on the road is not in it yet)
+    if (Rd) {   // (the red flag: the way to the queue, then the queue filling up, the seconds to the restart, the hold's and the grid's; its bar from 0 in each part)
+      const f = P.fl, L = race.track.len, inQ = Rd.st === 'in' && (rap.st === 'q' || (f.rh && f.rT != null && P.speed < 0.6)), part = Rd.st === 'in' ? (inQ ? 'q' : 'in') : 'hold';   // (once standing in it, its place in it set, as the core counts it: the queue's count from then on; stopped behind a car on the road is not in it yet)
       if (part !== rap.st) { rap.st = part; rap.k = 0; rap.u0 = 0; }
       ttl = tr('AVTOPILOT · RDEČA ZASTAVA');
       if (part === 'in') { const u = Math.max(0, f.rT != null ? f.rT - P.dist : (((Rd.H - P.q.s) % L) + L) % L); rap.u0 = Math.max(rap.u0, u, 1); k = 1 - u / rap.u0; lbl = tr(Rd.pit ? 'Do boksov: {0} km' : 'Do štarta: {0} km', kmTxt(u, 1)); }   // (the m to its place in the queue: to the head until it is set)
-      else if (part === 'q') { const n = Rd.left, m = Math.max(0, n - Rd.wait); k = n > 0 ? m / n : 0; lbl = tr('V vrsti: {0}/{1}', m, n); }
-      else if (Rd.st === 'hold') { k = clamp(Rd.t / Core.RED.hold, 0, 1); lbl = tr('Ponovni štart čez {0} s', Math.max(1, Math.ceil(Core.RED.hold - Rd.t - 1e-6))); }
-      else { k = 1; lbl = tr('Za varnostnim avtom'); }
+      else if (part === 'q') { const n = race.cars.filter(c => c.fl && c.fl.rq).length, m = Math.max(0, n - Rd.wait); k = n > 0 ? m / n : 0; lbl = tr('V vrsti: {0}/{1}', m, n); }
+      else { const H = Core.RED.hold, G = Core.RED.grid, u = Rd.st === 'grid' ? G - Rd.t : Math.max(1, H - Rd.t) + G; k = clamp(1 - u / (H + G), 0, 1); lbl = tr('Ponovni štart čez {0} s', Math.max(1, Math.ceil(u - 1e-6))); }
       k = rap.k = Math.max(rap.k, k);
     }
     else if (pa.st === 'lane' && pa.go && pa.b != null) {
@@ -5347,10 +5341,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       g.fillStyle = hexCss(c.color); g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1 * d;
       g.beginPath(); g.arc(x, y, 2.6 * d, 0, 6.2832); g.fill(); g.stroke();
     }
-    if (race.fl) {   // flags: a yellow zone (the stopped car: a yellow ring), the safety car (an orange square), the red flag's pile-up (a red ring, until the restart)
-      const Rd = race.fl.red; if (Rd && Rd.st !== 'go' && Rd.x != null) { const x = Rd.x * mm.sc + mm.ox, y = Rd.z * mm.sc + mm.oz; g.strokeStyle = '#ff3b2e'; g.lineWidth = 2.5 * d; g.beginPath(); g.arc(x, y, 8 * d, 0, 6.2832); g.stroke(); }
+    if (race.fl) {   // flags: a yellow zone (the stopped car: a yellow ring), the red flag's pile-up (a red ring, until the restart)
+      const Rd = race.fl.red; if (Rd && Rd.x != null) { const x = Rd.x * mm.sc + mm.ox, y = Rd.z * mm.sc + mm.oz; g.strokeStyle = '#ff3b2e'; g.lineWidth = 2.5 * d; g.beginPath(); g.arc(x, y, 8 * d, 0, 6.2832); g.stroke(); }
       for (const yl of race.fl.yel) { const c = yl.car, x = c.x * mm.sc + mm.ox, y = c.z * mm.sc + mm.oz; g.strokeStyle = '#ffd21f'; g.lineWidth = 2 * d; g.beginPath(); g.arc(x, y, 5.5 * d, 0, 6.2832); g.stroke(); }
-      const X = race.fl.sc && race.fl.sc.car; if (X) { const x = X.x * mm.sc + mm.ox, y = X.z * mm.sc + mm.oz; g.fillStyle = '#ffa21a'; g.strokeStyle = '#111'; g.lineWidth = 1 * d; g.fillRect(x - 3 * d, y - 3 * d, 6 * d, 6 * d); g.strokeRect(x - 3 * d, y - 3 * d, 6 * d, 6 * d); }
     }
     const x = P.x * mm.sc + mm.ox, y = P.z * mm.sc + mm.oz;
     g.fillStyle = '#ffd23f'; g.strokeStyle = '#111'; g.lineWidth = 1.6 * d;
@@ -5633,7 +5626,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const prev = st.said[k], heard = !!(prev && prev.item && prev.item.spoken && !prev.item.cut);
     let r = '';
     if (heard && (race.laps < 3 || lap - prev.lap < 2 || Math.random() > 0.35)) r = 'heard';
-    else if (race.fl && race.fl.red && race.fl.red.st !== 'go') r = 'red';   // (the race stopped: no racing lines on the slow way to the queue)
+    else if (race.fl && race.fl.red) r = 'red';   // (the race stopped: no racing lines on the slow way to the queue)
     else if (race.time - st.lastT < (race.laps > 1 ? PLACE_GAP : PLACE_GAP_ONE)) r = 'gap';
     else if (race.timeTrial && track.cpDist.some(c => c > P.dist && c - P.dist < 150)) r = 'cp';   // a checkpoint split is about to be called
     else if ((track.open ? track.raceLen : race.laps * track.len) - P.dist < 200) r = 'finish';   // the finish call would cut it off
@@ -5813,7 +5806,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the weather)
   const MSG_IC = [['star', /REKORD|RECORD|ZMAGA|VICTORY|ZLATO|GOLD|SREBRO|SILVER|BRON|PREMAGAN|BEATEN|OPRAVLJENA|ACCOMPLISHED|POBEGNIL|ESCAPED|DOBLJEN|DUEL WON|NAJHITREJŠI|FASTEST/],
     ['vs', /DVOBOJ|DUEL/],
-    ['warn', /PREDRT|PREBIT|PUNCTURE|IZRABLJEN|TYRES WORN|POČIL|POČEN|BURST|FLAT TYRE|BATTERY FLAT|ZAVOR|BRAKE|MOTOR|ENGINE|PREGREVA|OVERHEAT|NAPAČNA|WRONG|ODPADLO|WHEEL OFF|GORIV|FUEL|PRAZNA|EMPTY|KAZEN|PENALTY|RUMENA ZASTAVA|YELLOW FLAG|RDEČA ZASTAVA|RED FLAG|VARNOSTNI|SAFETY|NAPAKA|MISTAKE|UDAREC|KNOCK|HLODI|LOGS|BODIČAST|SPIKE|ZASEDA|AMBUSH|POVOZIL|RAN OVER|ZBIL|VRNI MESTO|GIVE THE PLACE|PREHITEVAJ|OVERTAKING|POLICIJ|POLICE|ZAPORA|ROADBLOCK|HELIKOPTER|HELICOPTER|ARETIRAN|ARRESTED|ULOVLJEN|BUSTED|PREPAD|OVER THE EDGE|NEUSPEŠNO|FAILED|BREZ MEDALJE|NO MEDAL|SPET TE|SEEN YOU AGAIN|NEOZNAČENA|UNMARKED/],
+    ['warn', /PREDRT|PREBIT|PUNCTURE|IZRABLJEN|TYRES WORN|POČIL|POČEN|BURST|FLAT TYRE|BATTERY FLAT|ZAVOR|BRAKE|MOTOR|ENGINE|PREGREVA|OVERHEAT|NAPAČNA|WRONG|ODPADLO|WHEEL OFF|GORIV|FUEL|PRAZNA|EMPTY|KAZEN|PENALTY|RUMENA ZASTAVA|YELLOW FLAG|RDEČA ZASTAVA|RED FLAG|NAPAKA|MISTAKE|UDAREC|KNOCK|HLODI|LOGS|BODIČAST|SPIKE|ZASEDA|AMBUSH|POVOZIL|RAN OVER|ZBIL|VRNI MESTO|GIVE THE PLACE|PREHITEVAJ|OVERTAKING|POLICIJ|POLICE|ZAPORA|ROADBLOCK|HELIKOPTER|HELICOPTER|ARETIRAN|ARRESTED|ULOVLJEN|BUSTED|PREPAD|OVER THE EDGE|NEUSPEŠNO|FAILED|BREZ MEDALJE|NO MEDAL|SPET TE|SEEN YOU AGAIN|NEOZNAČENA|UNMARKED/],
     ['go', /^START|^GO!|ZELENA|GREEN|VOZIŠ TI|YOU DRIVE|POPOLN IZHOD|PERFECT EXIT|POLNI PLIN|FLAT OUT/],
     ['wrench', /POPRAVIL|POPRAVLJEN|REPAIR|GUME|TYRES|POLNO|POLNA|FULL|NOVO KOLO|NEW WHEEL|DOLITO|TOPPED UP|NAPOLNJENO|CHARGED|POSTANEK OPRAVLJEN|STOP DONE/],
     ['pit', /BOKS|PIT|BOX|^[+\u2212]\d+ (MEST|PLACE)|^BREZ SPREMEMBE$|^NO CHANGE$/]];   // (a stop's places: +2 MESTI, −1 MESTO; not the finish's CILJ! 3. MESTO)
@@ -5841,7 +5834,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (M.classList.contains('show') && hcol.fit !== M.textContent + '@' + m.width) { hcol.fit = M.textContent + '@' + m.width; hcol.f = fitMsg(M, M.dataset.ic === 'pit' ? 15 : 22, MSG_MIN); }   // (the pits: smaller, heavier letters)
     if (P.classList.contains('on')) {   // (the progress bar's label: one size for all of them, the longest on one line; the title on one line down to 8 px, else in two)
       const S2 = P.children[1], c = hcol.cx || (hcol.cx = document.createElement('canvas').getContext('2d')); c.font = '700 12px ' + getComputedStyle(S2).fontFamily;
-      const lw = Math.max(...(P.classList.contains('red') ? [tr('Do boksov: {0} km', kmTxt(9999, 1)), tr('Do štarta: {0} km', kmTxt(9999, 1)), tr('V vrsti: {0}/{1}', 30, 30), tr('Ponovni štart čez {0} s', Core.RED.hold), tr('Za varnostnim avtom')] : [tr('Prevzameš čez {0}', 3), tr('Prevzem čez {0} s', Lang.dec('28.8'))]).map(t => c.measureText(t).width));   // (the red flag's labels, pitBar)
+      const lw = Math.max(...(P.classList.contains('red') ? [tr('Do boksov: {0} km', kmTxt(9999, 1)), tr('Do štarta: {0} km', kmTxt(9999, 1)), tr('V vrsti: {0}/{1}', 30, 30), tr('Ponovni štart čez {0} s', Core.RED.hold + Core.RED.grid)] : [tr('Prevzameš čez {0}', 3), tr('Prevzem čez {0} s', Lang.dec('28.8'))]).map(t => c.measureText(t).width));   // (the red flag's labels, pitBar)
       S2.style.fontSize = clamp(12 * (S2.clientWidth - 2) / lw, 9, 12).toFixed(1) + 'px';
       const B = P.firstElementChild; B.classList.remove('wrap'); B.style.fontSize = '';
       if (B.scrollWidth > B.clientWidth) { const f = Math.floor(parseFloat(getComputedStyle(B).fontSize) * (B.clientWidth - 1) / B.scrollWidth * 10) / 10; if (f >= 8) B.style.fontSize = f + 'px'; else B.classList.add('wrap'); } }

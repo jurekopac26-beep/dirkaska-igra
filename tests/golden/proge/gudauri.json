@@ -153,12 +153,12 @@
  },
  "world": {
   "gudauri": {
-   "meshes": 1709,
-   "verts": 983381,
+   "meshes": 1710,
+   "verts": 1004904,
    "instances": 54853,
    "props": 122,
    "crowd": 139,
-   "world": "1dcac331",
+   "world": "fb24bcd",
    "propsHash": "bb6f7fc7",
    "floor": "dbe9b23f/10248",
    "groups": {
@@ -177,7 +177,8 @@
     "tyremarks:MeshBasicMaterial": "af9ebf1f",
     "roadwear:MeshLambertMaterial": "2b6a7cd8",
     "-:MeshBasicMaterial": "b5b18b15",
-    "podrast-trava:MeshLambertMaterial": "beed4583"
+    "podrast-trava:MeshLambertMaterial": "beed4583",
+    "visina-oblaki:ShaderMaterial": "62c89a2e"
    }
   }
  }

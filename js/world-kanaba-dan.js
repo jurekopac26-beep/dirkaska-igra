@@ -3,11 +3,10 @@
    (docs/proge/kanaba-dan-dirke.md): at both ends the white pickup of the police with its blue band and light bar, red-and-white steel trestles
    across the shoulders and painted oil drums; marshals in orange and yellow vests with a fire extinguisher at their posts; red-and-white tape
    on stakes of eucalyptus where people may stand; a white ambulance van with a red band (no emblem) at the start, in the village and at the
-   finish; the safety car of the caravan (a pickup with two loudspeaker horns on a frame over its cab) waiting at the start; plain one-colour
-   canopies for the timekeepers. No lettering, no emblems, as few spectators as possible. All static, in the builder's chunks (no new
+   finish; plain one-colour canopies for the timekeepers. No lettering, no emblems, as few spectators as possible. All static, in the builder's chunks (no new
    material, no new draw call), beyond the barrier line: nothing here collides. The people go into the builder's crowd as staff; own random
    stream. Three options (docs/vprasanja.md, dd-kanaba): A modest (the closures, the marshals' posts, the ambulances), B middle (A, the tape at
-   the start, the finish, the viewpoint and the village, a marshal at each tight bend, the canopies, the safety car), C full (B, the crews'
+   the start, the finish, the viewpoint and the village, a marshal at each tight bend, the canopies), C full (B, the crews'
    minibuses, boda-bodas parked by the village, more canopies and a few small groups behind the tape). On since the »ok« of 9. 12. 2026 (KD_ON, C);
    ?dan=A|B|C shows one for the pictures, ?dan=0 none. */
 (function () {
@@ -104,12 +103,6 @@
     const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.03, 1.48, rot, WHITE, null, true);
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.4, 0.5, 1], true); };
-    // the caravan's safety car: a light pickup, a frame over the cab with two loudspeaker horns and an orange beacon
-    const caravan = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot), col = [0.9, 0.88, 0.82];
-      parkedCar(g, p.x, y, p.z, rot, col, 5, undefined, true); box(g, p.x + c * 0.5, y + 1.84, p.z + s * 0.5, 0.08, 0.08, 1.5, rot, STEEL, null, true);
-      for (const d of [-0.42, 0.42]) { const hx = p.x + c * 0.62 - s * d, hz = p.z + s * 0.62 + c * d;
-        box(g, hx, y + 1.9, hz, 0.42, 0.2, 0.2, rot, [0.86, 0.86, 0.84], null, false); box(g, hx + c * 0.24, y + 1.86, hz + s * 0.24, 0.06, 0.3, 0.3, rot, [0.7, 0.7, 0.7], null, false); }
-      box(g, p.x + c * 0.3, y + 1.9, p.z + s * 0.3, 0.16, 0.12, 0.16, rot, HIO, [1, 0.7, 0.2], true); };
     // a boda-boda on its stand: two wheels, the frame, the tank, the long seat, the handlebar (boxes only)
     const boda = (p, rot, col) => { const g = G(p), y = lowY(p, 0.6), c = Math.cos(rot), s = Math.sin(rot), tyre = [0.2, 0.2, 0.21];
       for (const d of [-0.66, 0.66]) box(g, p.x + c * d, y, p.z + s * d, 0.6, 0.6, 0.1, rot, tyre, null, false);
@@ -122,7 +115,7 @@
     const closure = (s, k) => { for (const side of [-1, 1]) { const p = pt(s, side, 0.5); if (byRoad(p, 0.5, 1.4) && !taken(p.x, p.z, 1)) { claim(p, 1); trestle(p); }
       for (const d of [-1.6, 1.6]) { const q = pt(s + d, side, 0.4); if (byRoad(q, 0.4, 1.4) && !taken(q.x, q.z, 0.35)) { claim(q, 0.35); drum(q, k++); } } } };
     const vehicle = (sa, sb, side, kind) => { const p = spot(sa, sb, side, [3.6, 5, 6.5], 2.8, 2.6, 0.9); if (!p) return false;
-      if (kind === 'police') police(p, along(p, R() < 0.5)); else if (kind === 'amb') ambulance(p, along(p, false)); else if (kind === 'caravan') caravan(p, along(p, false));
+      if (kind === 'police') police(p, along(p, R() < 0.5)); else if (kind === 'amb') ambulance(p, along(p, false));
       else parkedCar(G(p), p.x, lowY(p, 1.2) + 0.02, p.z, along(p, R() < 0.4), pick(CARS), kind === 'bus' ? 4 : 2 + Math.floor(R() * 2)); return true; };
     const either = (sa, sb, side, kind) => vehicle(sa, sb, side, kind) || vehicle(sa, sb, -side, kind);
     const tents = (sa, sb, side, n, k0) => { for (let k = 0, s = sa; k < n && s < sb; k++) { const p = spot(s, sb, side, [5, 6.5, 8], 2.3, 3.2, 0.8); if (!p) return; canopy(p, TENTS[(k0 + k) % TENTS.length]); s = p.s + 4; } };
@@ -131,12 +124,12 @@
     const group = (sa, sb, side, n) => { for (let k = 0; k < n * 4 && n > 0; k++) { const p = pt(sa + R() * (sb - sa), side, 2.4 + R() * 2.2); if (!byRoad(p, 1.8, 1.4) || taken(p.x, p.z, 0.4)) continue; if (fan(p)) n--; } };
     const at = (pre) => { const q = (T.names || []).find(n => n.n.startsWith(pre)); return q ? sStart + q.d : null; };
 
-    /* ---- the start, in the Echuya forest: the road closed behind the cars, the ambulance, the safety car, the timekeepers' canopies ---- */
+    /* ---- the start, in the Echuya forest: the road closed behind the cars, the ambulance, the timekeepers' canopies ---- */
     {
       const s0 = sStart, sd = level(s0 - 70, s0 - 10, 5);
       closure(Math.max(6, s0 - 95), 0); either(s0 - 90, s0 - 66, sd, 'police');
       either(s0 + 36, s0 + 90, sd, 'amb'); post(s0 + 4, -sd, 0, true); post(s0 + 6, sd, 1, false); post(s0 + 95, -sd, 2, false);
-      if (B) { for (const side of [-1, 1]) tape(s0 - 30, s0 + 66, side, 1.0); tents(s0 + 8, s0 + 34, sd, 2, 0); either(s0 - 60, s0 - 30, -sd, 'caravan'); }
+      if (B) { for (const side of [-1, 1]) tape(s0 - 30, s0 + 66, side, 1.0); tents(s0 + 8, s0 + 34, sd, 2, 0); }
       if (C) { tents(s0 + 12, s0 + 44, -sd, 2, 2); for (let k = 0; k < 3; k++) vehicle(s0 - 150 + k * 14, s0 - 100, sd, k === 1 ? 'car' : 'bus'); }
     }
 
