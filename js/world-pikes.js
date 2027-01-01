@@ -9,7 +9,7 @@
   const API = World.api;
   const {
     Chunks, GB, ICO1, ICO_F, ICO_V, TAU, atSf, box, parkedCar, clamp, cone, crAt, crH, crowdAt, crowdCtx, crowdFinish, crowdMat, crowdPut: crowdPut0, crowdRun: crowdRun0, cyl, gable,
-    hex, ico: ico0, lerp, pikesProps, predmet, predmetiTla, rng, rock: rock0, sstep, valueNoise2, vary, waterMat
+    hex, ico: ico0, kos, kulisa, lerp, pikesProps, predmet, predmetiTla, rng, rock: rock0, sstep, trdno, valueNoise2, vary, waterMat
   } = API;
   let T, LOD;   // (World's, for the build under way)
   /* the thinner crowd between 2700 and 3450 m of the race (the user's choice of 24. 12. 2026, docs/proge/pikes.md; the paved road only, the gravel one
@@ -37,7 +37,7 @@
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
   const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
-  API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
+  API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PKOUT = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
      An open 6.3 km mountain road (s = 0 at the bottom, T.len at the summit) that climbs ~440 m. Only a corridor around the road is built.
@@ -699,7 +699,7 @@
     }
   }
   function plTo(group, T, hp) {   // the finished chunks into the scenery group
-    plPodnozja(); plNizko(T, hp);
+    plPodnozja(); const kz = pkKosPrej(); plNizko(T, hp); pkKosPotem(kz);   // (P11: plNizko drops and lowers cards, so the knockable trees' cards are found again after it)
     const m = plMat(), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: PK_NIZ ? plSTex() : plTex(), alphaTest: 0.45 }), k = group.children.length;
     PL.a.addTo(group, m, true, true); for (let i = k; i < group.children.length; i++) group.children[i].customDepthMaterial = dm;
     const b = new THREE.Group(); PL.b.addTo(b, m, false, true); PL.r.addTo(group, plSkMat(), true, true); const q = b.children.length; PL.s.addTo(b, plSenMat(), false, false); for (let i = q; i < b.children.length; i++) b.children[i].renderOrder = 1; PL = null; return b;
@@ -861,7 +861,29 @@
   }
   // nothing solid (a trunk, a pole, a post) stands within PKCLR_R of the line where a car drives up a hill (def.hillAt); set by the build below
   const PKCLR_R = 2.7; let PKCLR = null;
-  function pkPine(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
+  // (P11, js/trki/predmeti.js) the trees a car can reach (within PK_DOSEG of the road's middle, as REACH of tools/pikes-ovire.mjs) are known to the race: a thick trunk is a solid
+  // post (World.trdno: 0.012 of its height across the radius, 0.12-0.45 m, as tools/trki/ovire.js measures them), a young tree with a stem up to 10 cm a piece of the scenery
+  // that a car knocks down (World.kulisa: its own vertices move with it). Krummholz is old and stout for its height (OCENA: a stem of 0.05 of its height). No draws from R.
+  const PK_DOSEG = 18; let PKOUT = null, PKKOS = [];
+  // The cards of a knockable tree ([item, chunk, first vertex, end vertex]) are written down only when the chunks are finished: plNizko removes the cards that
+  // would hide the road's limit and lowers others, in place and in order. pkKosPrej keeps the chunks' positions as they were, pkKosPotem walks both in step
+  // (a kept card has the x and z it had) and gives each tree the run that is left of its cards.
+  const pkKosPrej = () => { const M = new Map(); for (const q of PKKOS) if (!M.has(q[1])) M.set(q[1], q[1].P.slice()); return M; };
+  const pkKosPotem = (M) => { const N = new Map();
+    for (const [g, P0] of M) { const P = g.P, nk = P0.length / 18, nov = new Int32Array(nk + 1); let w = 0;
+      for (let c = 0; c < nk; c++) { nov[c] = w; let ista = w * 3 + 18 <= P.length; for (let k = 0; ista && k < 18; k += 3) ista = P[w * 3 + k] === P0[c * 18 + k] && P[w * 3 + k + 2] === P0[c * 18 + k + 2]; if (ista) w += 6; }
+      nov[nk] = w; N.set(g, nov); }
+    for (const [it, g, v0, v1] of PKKOS) { const nov = N.get(g), a = nov[v0 / 6], e = nov[Math.min(v1 / 6, nov.length - 1)], P = g.P; kos(it, g, a, e); }
+    PKKOS = []; };
+  const pkOb = (x, z) => { if (!PKOUT || typeof TRKI_PREDMETI === 'undefined') return -1; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 && q.d < PK_DOSEG && !(PKCLR && PKCLR(x, z)) ? q.i : -1; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };
+  const pkDeblo = (x, z, r) => { if (pkOb(x, z) >= 0) trdno(PKOUT, x, z, r); };
+  function pkPine(g, x, y, z, h, col, R, far, sp) {
+    const i = far ? -1 : pkOb(x, z), kind = i >= 0 ? TRKI_PREDMETI.drevesce(h, sp === 5 ? 0.05 * h : 0) : null;
+    if (!kind) { if (i >= 0) trdno(PKOUT, x, z, clamp(0.012 * h, 0.12, 0.45)); return pkPine0(g, x, y, z, h, col, R, far, sp); }
+    const it = kulisa(PKOUT, kind, x, y, z, 0, i), b = PL ? PL.a.get(x, z) : null, n0 = g.P.length / 3, n1 = b ? b.P.length / 3 : 0;
+    pkPine0(g, x, y, z, h, col, R, far, sp); kos(it, g, n0); if (b && b.P.length / 3 > n1) PKKOS.push([it, b, n1, b.P.length / 3]);
+  }
+  function pkPine0(g, x, y, z, h, col, R, far, sp) {   // dark conifer: thin trunk (not on the far ones) + three stacked tiers (51-60 vertices); far 2: two tiers (33 vertices), 3: one cone (the same draws from R)
     const hid = PKCLR && !far && PKCLR(x, z); if (hid) g = new GB();   // (not drawn there; its draws from R are made as before)
     // sp (species; always the same 4 draws from R, the rest hashed from where it stands): 1 Engelmann spruce (narrow, pointed, dark blue-green), 2 Douglas fir (fuller),
     // 3 limber pine (rounder, lighter), 4 a dead grey snag, 5 krummholz (wind-stunted flag tree at the treeline: the branches stream east, away from the west wind)
@@ -1046,6 +1068,7 @@
         const gv = grove(x, z), pa = y < 150 && y < tl - 35 ? (gv > 0.56 ? lerp(0.5, 0.82, sstep(0.56, 0.7, gv)) : 0.03) * sstep(150, 135, y) : 0;
         const pb = y > tl - 30 ? 0.5 * sstep(tl - 30, tl - 18, y) : 0, q = A();
         if (q < pa || q > 1 - pb) { R(); R(); R(); R();   // (the draws pkPine would have made)
+          if (!far) pkDeblo(x, z, q < pa ? 0.14 : 0.25);   // (P11: a solid trunk)
           if (q < pa) aspen(g, x, yp, z, h * (0.62 + A() * 0.2), far); else bristle(g, x, yp, z, h * (0.75 + A() * 0.3)); }
         else {   // mixed conifers (own stream S): Douglas fir low down, Engelmann spruce and limber pine higher up, grey snags here and there, krummholz at the treeline
           const u = S(), rel = y - tl + 8 * P.n2(x * 2.3, z * 2.3), vis = PK_LEPO && (nn.i < 0 || nn.dd > 14) ? sstep(120, 150, y) : 0, sp = rel > -10 ? (u < 0.08 ? 4 : u < 0.2 ? 1 : 5) : u < 0.05 ? 4 : y < 120 ? (u < 0.5 ? 2 : u < 0.78 ? 1 : u < 0.9 ? 3 : 0) : u < 0.52 ? 1 : u < 0.76 ? 3 : u < 0.88 ? 2 : 0;
@@ -4775,7 +4798,7 @@
     const HW = T.def.hillAt ? [new Uint8Array(N), new Uint8Array(N)] : null;   // (per side: 1 inside a named stretch)
     if (HW) for (const [a, b, sd] of T.def.hillAt) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) HW[sd > 0 ? 1 : 0][i] = 1;
     const hOn = out.pkHill = (i, side) => { const si = side > 0 ? 1 : 0; return !!(HW && T.hill && HW[si][i] && T.hill.on[si][i]); };
-    PKCLR = HW ? (x, z) => { const q = pkNear(x, z), dd = q.dd, i = q.i, sd = q.lat > 0 ? 1 : -1; return i >= 0 && dd < PKCLR_R && (hOn(i, sd) || hOn(Math.max(0, i - 2), sd) || hOn(Math.min(N - 1, i + 2), sd)); } : null;
+    PKOUT = out; PKKOS = []; PKCLR = HW ? (x, z) => { const q = pkNear(x, z), dd = q.dd, i = q.i, sd = q.lat > 0 ? 1 : -1; return i >= 0 && dd < PKCLR_R && (hOn(i, sd) || hOn(Math.max(0, i - 2), sd) || hOn(Math.min(N - 1, i + 2), sd)); } : null;
     // flat ground: the paddock below the start, the car park at the summit (behind the road's end), the summit house's plot
     P.pads.push({ x: T.px[0] - T.tx[0] * 18, z: T.pz[0] - T.tz[0] * 18, r: 30, h: T.hy[0] - 0.3 });
     const padE = { x: T.px[iE] + T.tx[iE] * 30, z: T.pz[iE] + T.tz[iE] * 30, r: 28, b: 36, h: T.hy[iE] - 0.3 }; P.pads.push(padE);

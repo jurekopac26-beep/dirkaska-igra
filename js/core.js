@@ -5859,7 +5859,7 @@ const Core = (function () {
     // (P11: the trackside things that stand fast, rc.trdni: a thick trunk always; a post, a bolted bin until a blow above its K.trdV frees it,
     // TRKI_PREDMETI.drzi, and propCarHit knocks it over in this same step)
     if (rc && rc.trdni && c.circles) { const L = rc.trdni.get(Math.floor(c.x / 8) * 65536 + Math.floor(c.z / 8));
-      if (L) for (const R of L) { if (R.off) continue;
+      if (L) for (const R of L) { if (R.off || (R.b && R.b.trd.off)) continue;
         for (let i = 0; i < c.circles.length; i++) {
           const ox = ch * c.circles[i], oz = sh * c.circles[i], ex = c.x + ox - R.x, ez = c.z + oz - R.z, d = Math.hypot(ex, ez) || 1e-6, pen = R.mid + c.rad - d; if (pen <= 0) continue;
           const nx = ex / d, nz = ez / d, wx = ox - nx * c.rad, wz = oz - nz * c.rad, lx = wx * ch + wz * sh, lz = -wx * sh + wz * ch;
@@ -9412,9 +9412,10 @@ const Core = (function () {
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
         if (it.prosto) { b.out = 1; b.tint = it.tint || null; const ty = floor && floor.tla ? floor.tla(it.x, it.z) : gy; if (it.podR > 0 && it.y != null) b.pod = [it.y - ty, it.x, it.z, it.podR]; }   // (P11: it stands in the country, on the ground the world gives, floor.tla, or on a slab, it.podR across)
-        if (K.trdV && typeof TRKI_PREDMETI !== 'undefined') b.trd = trd({ x: it.x, z: it.z, mid: K.rh, b });
+        if (K.trdV && typeof TRKI_PREDMETI !== 'undefined') { b.trd = trd({ x: it.x, z: it.z, mid: K.rh, b }); if (K.legs) for (const l of K.legs) { const o = qRot(b, l[0], 0, l[1], _r3); if (o[0] || o[2]) trd({ x: it.x + o[0], z: it.z + o[2], mid: K.rh, b }); } }   // (a board: a post at each of its legs, all let go together, b.trd.off)
         if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
-        if (K.home) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
+        if (it.kos) b.kos = it.kos;   // (P11: a piece of the drawn scenery, World.kulisa: Render moves its vertices from the pose it stood in)
+        if (K.home || it.kos) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
         b.slot = slots[it.kind] = (slots[it.kind] || 0); slots[it.kind]++; cap[it.kind] = (cap[it.kind] || 0) + 1; props.push(b);
         if (K.breaks) b.parts = K.parts.map((_, k) => { const pk = Array.isArray(K.breaks) ? K.breaks[k] : K.breaks, pb = mkProp(pk, it.x, gy, it.z, 0); pb.hidden = true; pb.dead = true; pb.col = b.col; pb.out = b.out; pb.tint = b.tint; pb.pod = b.pod; cap[pk] = (cap[pk] || 0) + 1; props.push(pb); return pb; });   // (breaks: one kind for all its parts, or one per part)
       }

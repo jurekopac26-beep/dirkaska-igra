@@ -41,7 +41,7 @@ const dirka = (v, o) => { Math.random = seeded(3); const r = new C.Race(T, opts(
   return { r, P, i, h, x: P.x + Math.cos(h) * 9, z: P.z + Math.sin(h) * 9 }; };
 // vožnja brez predmeta: višina ceste na mestu predmeta in hitrost na koncu (mera)
 const vozi = (v, kind, o, cas) => { const D = dirka(v, o), { r, P } = D; let y = 0, near = 1e9, hit = 0, vmin = 1e9; const koraki = Math.ceil((cas || Math.max(1.6, 16 / v)) / DT);
-  if (kind) { const tla = () => kind.y, F = () => 0; F.tla = tla; r.setProps(kind.kind === 'trdno' ? [{ kind: 'trdno', x: D.x, z: D.z, r: kind.r }] : [{ kind: kind.kind, x: D.x, y: kind.y, z: D.z, yaw: D.h + (kind.yaw || 0), prosto: kind.prosto !== false, i: D.i }], F); }
+  if (kind) { const tla = () => kind.y, F = () => 0; F.tla = tla; r.setProps(kind.kind === 'trdno' ? [{ kind: 'trdno', x: D.x, z: D.z, r: kind.r }] : [{ kind: kind.kind, x: D.x - Math.sin(D.h) * (kind.lat || 0), y: kind.y, z: D.z + Math.cos(D.h) * (kind.lat || 0), yaw: D.h + (kind.yaw || 0), prosto: kind.prosto !== false, i: D.i, kos: kind.kos }], F); }
   const b = kind && r.props[0], x0 = b ? b.x : 0, z0 = b ? b.z : 0;
   for (let k = 0; k < koraki; k++) { Math.random = seeded(100 + k); P.inThr = 0; P.inBrk = 0; P.inSteer = 0; P.hitWall = 0; r.step(DT); const d = Math.hypot(P.x - D.x, P.z - D.z); if (d < near) { near = d; y = P.y; } if (P.hitWall > hit) hit = P.hitWall; vmin = Math.min(vmin, Math.hypot(P.vx, P.vz)); }
   Math.random = orig;
@@ -73,6 +73,21 @@ for (const [kind, poc, hit] of [['zar', 3, 6], ['kos_medved', 5, 12], ['steber_l
   check(`${kind} pri ${Math.round(poc * 3.6)} km/h: trden, stoji na mestu, avto se zaleti in obstane pred njim`, a.away < 0.02 && !a.b.trd.off && a.hit > 0 && a.mimo < 0 && a.vmin < 0.5 * poc, `premik ${a.away.toFixed(3)} m, udarec ${a.hit.toFixed(2)}, avto ${a.mimo.toFixed(1)} m pred njim`);
   const b = vozi(hit, { kind, y: Y }), q = prazno[hit];
   check(`${kind} pri ${Math.round(hit * 3.6)} km/h: se sprosti in pade, avto gre naprej počasneje (ne pod 60 %)`, b.b.trd.off && b.away > 0.3 && b.mimo > 2 && b.v < q.v - 0.1 && b.v > 0.6 * q.v, `premik ${b.away.toFixed(1)} m, avto ${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+}
+
+// ---- kulise (narisani kosi pokrajine, World.kulisa): majhno drevo se podre, tabla na stebrih drži počasi in popusti hitro
+{ const a = vozi(5, { kind: 'drevesce_3', y: Y, kos: [0, 0, 0, 0, 3, 0, 1, 0, 0] }), p = prazno[5];
+  check('drevesce (3 m) pri 18 km/h: se podre, avto gre naprej skoraj enako hitro (nad 85 %)', a.b.trd.off && a.away > 0.3 && a.mimo > 2 && a.v > 0.85 * p.v, `premik ${a.away.toFixed(1)} m, avto ${a.v.toFixed(2)} namesto ${p.v.toFixed(2)} m/s`);
+  check('kulisa: jedro hrani izhodiščno lego in sledi oglišč za izris (b.home, b.kos)', Array.isArray(a.b.home) && a.b.home.length === 5 && a.b.kos && a.b.kos.length === 9);
+  const b = vozi(12, { kind: 'drevesce_4', y: Y }), q = prazno[12];
+  check('drevesce (4 m) pri 43 km/h: se podre, avto izgubi malo hitrosti (ne pod 80 %)', b.b.trd.off && b.away > 0.3 && b.mimo > 3 && b.v < q.v && b.v > 0.8 * q.v, `avto ${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+  const c = vozi(3, { kind: 'tabla_4', y: Y });
+  check('tabla na stebrih (4 m) pri 11 km/h: drži, avto obstane pred njo', c.away < 0.02 && !c.b.trd.off && c.hit > 0 && c.mimo < 0, `premik ${c.away.toFixed(3)} m`);
+  const d = vozi(12, { kind: 'tabla_4', y: Y });
+  check('tabla na stebrih (4 m) pri 43 km/h: popusti, avto gre naprej počasneje (ne pod 60 %)', d.b.trd.off && d.away > 0.3 && d.mimo > 2 && d.v < q.v - 0.1 && d.v > 0.6 * q.v, `avto ${d.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+  const e = vozi(3, { kind: 'tabla_4', y: Y, lat: 1.5 }), f = vozi(3, { kind: 'tabla_1', y: Y, lat: 1.5 });
+  check('tabla drži po vsej širini (stebri med robovoma), ozka tabla ob strani pa avta ne ustavi', !e.b.trd.off && e.hit > 0 && e.mimo < 0 && f.mimo > 2, `široka ${e.mimo.toFixed(1)} m, ozka ${f.mimo.toFixed(1)} m`);
+  check('izbira po višini: do 4 m drevesce (deblo do 10 cm), višje in krivenčasto drevje trdno', S.drevesce(2) === 'drevesce_2' && S.drevesce(3) === 'drevesce_3' && S.drevesce(4) === 'drevesce_4' && S.drevesce(4.5) === null && S.drevesce(2.5, 0.125) === null);
 }
 
 // ---- debelo deblo ('trdno'): ustavi avto pri vsaki hitrosti, v vseh načinih trkov

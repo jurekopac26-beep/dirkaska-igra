@@ -4285,6 +4285,7 @@ const Render = (function () {
   // mesh, rotated and moved as the prop is from where it stood: no draw call of its own, the number on it as it was. Only when its pose
   // changed (L.at: the pose last drawn per slot; L.moved: the slots away from home, put back for the next race)
   const PROP_INWORLD = new Set(['bboard', 'bboards']);
+  const PROPK_KUL = (() => { const o = {}; if (typeof TRKI_PREDMETI !== 'undefined') { const V = TRKI_PREDMETI.vrste(() => [], () => []); for (const k in V) if (V[k].kul) o[k] = 1; } return o; })();   // (P11: the kinds drawn by the world's own meshes, kosPose)
   const _bq = new THREE.Quaternion(), _bq0 = new THREE.Quaternion(), _bm = new THREE.Matrix4(), _bmT = new THREE.Matrix4(), _bv = new THREE.Vector3(), _b1 = new THREE.Vector3(1, 1, 1);
   function bbHome() {
     const L = world && world.bbLoose; if (!L) return;
@@ -4306,13 +4307,59 @@ const Render = (function () {
     for (let i = v[0] * 3; i < v[1] * 3; i += 3) { _bv.fromArray(P0, i).applyMatrix4(_bm).toArray(PA, i); _bv.fromArray(N0, i).applyQuaternion(_bq).toArray(NA, i); }
     ga.position.needsUpdate = true; ga.normal.needsUpdate = true;
   }
+  // P11, a piece of the world's drawn scenery that stands as a prop (World.kulisa: a small tree, a board on posts; b.kos: the places of
+  // its vertices as the world built them, x y z each): once it moves, its vertices are found in the world's meshes by their places (kosFind:
+  // a world may have merged its chunks or laid the triangles out anew since, so neither the mesh nor the order is known) and moved with
+  // it from the pose it stood in (b.home), as a braking board above; only the part of the buffer between the first and the last of them
+  // goes to the card again (kosUp). kosMoved: the ones away from home, put back for the next race
+  let kosMoved = [];
+  function kosUp(A, a, n) { const u = A.updateRange, s = A.itemSize, o = a * s, e = o + n * s;
+    if (u.count === -1) { u.offset = o; u.count = e - o; } else { const o1 = Math.min(u.offset, o), e1 = Math.max(u.offset + u.count, e); u.offset = o1; u.count = e1 - o1; }   // (r128 sets count back to -1 once it is sent)
+    A.needsUpdate = true; }
+  function kosFind(b) {
+    const F = new Float32Array(b.kos), R = [], h = b.home, set = new Set(), seen = new Set(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < F.length; i += 3) { const x = F[i], y = F[i + 1], z = F[i + 2]; set.add(x + ',' + y + ',' + z); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    scene.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return;
+      const g = o.geometry, A = g && g.attributes && g.attributes.position, N = A && g.attributes.normal; if (!N || !A.array || A.isInterleavedBufferAttribute || N.isInterleavedBufferAttribute || seen.has(A)) return;
+      const bs = g.boundingSphere, me = o.matrixWorld.elements; if (me[12] || me[13] || me[14] || me[0] !== 1 || me[5] !== 1) return;
+      if (bs) { const dx = h[0] - bs.center.x, dy = h[1] - bs.center.y, dz = h[2] - bs.center.z, r = bs.radius + 12; if (dx * dx + dy * dy + dz * dz > r * r) return; }
+      seen.add(A); const arr = A.array, I = [];
+      for (let i = 0, e = A.count * 3; i < e; i += 3) { const x = arr[i]; if (x < x0 || x > x1) continue; const z = arr[i + 2]; if (z < z0 || z > z1) continue; const y = arr[i + 1]; if (y < y0 || y > y1 || !set.has(x + ',' + y + ',' + z)) continue; I.push(i / 3); }
+      if (!I.length) return;
+      const n = I.length, P0 = new Float32Array(n * 3), N0 = new Float32Array(n * 3), sw = g.attributes.aSway || null, S0 = sw ? new Float32Array(n) : null, na = N.array;
+      for (let k = 0; k < n; k++) { const i = I[k] * 3; P0[k * 3] = arr[i]; P0[k * 3 + 1] = arr[i + 1]; P0[k * 3 + 2] = arr[i + 2]; N0[k * 3] = na[i]; N0[k * 3 + 1] = na[i + 1]; N0[k * 3 + 2] = na[i + 2]; if (sw) S0[k] = sw.array[I[k]]; }
+      R.push({ g, P: A, N, I, a: I[0], n: I[n - 1] - I[0] + 1, P0, N0, S: sw, S0 });
+    });
+    return R;
+  }
+  function kosHome() {
+    for (const b of kosMoved) { for (const r of b.kosR || []) { const I = r.I, PA = r.P.array, NA = r.N.array;
+      for (let k = 0; k < I.length; k++) { const i = I[k] * 3, j = k * 3; PA[i] = r.P0[j]; PA[i + 1] = r.P0[j + 1]; PA[i + 2] = r.P0[j + 2]; NA[i] = r.N0[j]; NA[i + 1] = r.N0[j + 1]; NA[i + 2] = r.N0[j + 2]; if (r.S) r.S.array[I[k]] = r.S0[k]; }
+      kosUp(r.P, r.a, r.n); kosUp(r.N, r.a, r.n); if (r.S) kosUp(r.S, r.a, r.n); } b.kosR = null; b.kosAt = null; }
+    kosMoved = [];
+  }
+  function kosPose(b) {
+    const h = b.home; let p = b.kosAt;
+    if (!p) { if (b.x === h[0] && b.y === h[1] && b.z === h[2] && b.qy === h[3] && b.qw === h[4] && !b.qx && !b.qz) return;   // (it stands as built: nothing to do)
+      p = b.kosAt = [h[0], h[1], h[2], 0, h[3], 0, h[4]]; b.kosR = kosFind(b); kosMoved.push(b);
+      for (const r of b.kosR) if (r.S) { for (let k = 0; k < r.I.length; k++) r.S.array[r.I[k]] = 0; kosUp(r.S, r.a, r.n); } }   // (a felled tree no longer sways)
+    if (p[0] === b.x && p[1] === b.y && p[2] === b.z && p[3] === b.qx && p[4] === b.qy && p[5] === b.qz && p[6] === b.qw) return;
+    p[0] = b.x; p[1] = b.y; p[2] = b.z; p[3] = b.qx; p[4] = b.qy; p[5] = b.qz; p[6] = b.qw;
+    _bq.set(b.qx, b.qy, b.qz, b.qw).multiply(_bq0.set(0, -h[3], 0, h[4]));
+    _bm.compose(_bv.set(b.x, b.y, b.z), _bq, _b1).multiply(_bmT.makeTranslation(-h[0], -h[1], -h[2]));
+    for (const r of b.kosR) { const PA = r.P.array, NA = r.N.array, P0 = r.P0, N0 = r.N0, I = r.I;
+      for (let k = 0, j = 0; k < I.length; k++, j += 3) { const o = I[k] * 3; _bv.fromArray(P0, j).applyMatrix4(_bm).toArray(PA, o); _bv.fromArray(N0, j).applyQuaternion(_bq).toArray(NA, o); }
+      kosUp(r.P, r.a, r.n); kosUp(r.N, r.a, r.n);
+      const bs = r.g.boundingSphere; if (bs) { const d = Math.hypot(b.x - bs.center.x, b.y - bs.center.y, b.z - bs.center.z) + b.K.rb; if (d > bs.radius) bs.radius = d; } }   // (thrown out of its chunk: still drawn)
+  }
   function setupProps(race) {
-    bbHome();   // (the braking boards, drawn in the world's own mesh: all standing where they were built for the new race)
+    bbHome(); kosHome();   // (the braking boards, drawn in the world's own mesh: all standing where they were built for the new race)
     if (!race || !race.props) { for (const k in propMeshes) propMeshes[k].visible = false; return; }
     if (!propMat) { propMat = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatTyre = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex.tyreTex }); propMatFar = new THREE.MeshLambertMaterial({ vertexColors: true }); propMatFar.defines = { FAR_FULL: '' }; }
     const cap = race.propCap || {}, rg = (race.track && race.track.def && race.track.def.propRegion) || '';
     for (const kind in cap) {
-      if (PROP_INWORLD.has(kind)) continue;   // (no instanced mesh of its own: see bbPose)
+      if (PROP_INWORLD.has(kind) || (PROPK_KUL && PROPK_KUL[kind])) continue;   // (no instanced mesh of its own: see bbPose, kosPose)
       let m = propMeshes[kind];
       const atlas = RS_KINDS.has(kind) ? world && world.rsAtlas : null;   // (the open roads' signs: on this world's atlas)
       if (!m || m.userData.cap < cap[kind] || m.userData.rg !== rg || (m.userData.atlas || null) !== atlas) { propRg = rg;
@@ -4348,6 +4395,7 @@ const Render = (function () {
     for (const k in propMeshes) propMeshes[k].userData.n = 0;
     for (const b of curRace.props) {
       if (b.hidden || b.slot < 0) continue;
+      if (b.kos) { kosPose(b); continue; }   // (P11: a piece of the drawn scenery)
       if (b.home) { bbPose(b); continue; }   // (a braking board: its part of the world's mesh, wherever the view is)
       const m = propMeshes[b.kind]; if (!m) continue;
       const dx = b.x - cx, dz = b.z - cz; if (dx * dx + dz * dz > R2) continue;

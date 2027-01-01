@@ -30,8 +30,8 @@ var TRKI_PREDMETI = (function () {
     { id: 'klop', ime: 'lahka klop', masa: 6, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'bench' },
     { id: 'miza', ime: 'lesena piknik miza s klopema', masa: 80, pritrditev: 'prosto', razred: 'popusti', izid: 'pod 25 km/h jo odrine, nad tem razpade na ploščo, klopi in noge', vrsta: 'miza' },
     { id: 'znak', ime: 'prometni znak na cevi 60 mm', masa: 14, pritrditev: 'zabito', razred: 'popusti', izid: 'podre', vrsta: 'sign' },
-    { id: 'tabla', ime: 'tabla ali plakat na lesenih stebrih do 10 cm', masa: 45, pritrditev: 'zabito', razred: 'popusti', izid: 'razpade na tablo in stebra', vrsta: null },
-    { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm', masa: 60, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: null },
+    { id: 'tabla', ime: 'tabla ali plakat na lesenih stebrih do 10 cm (1–4 m široka: 15–90 kg)', masa: 35, pritrditev: 'zabito', razred: 'popusti', izid: 'stebri se zlomijo, tabla pade', vrsta: 'tabla_2' },
+    { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm (2–4 m visoko: 8–45 kg)', masa: 20, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: 'drevesce_3' },
     // pogojno
     { id: 'zar', ime: 'žar na jekleni cevi', masa: 40, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 15 km/h trdno, nad tem ga izruje', vrsta: 'zar' },
     { id: 'kos_medved', ime: 'jeklen koš, varen pred medvedi', masa: 150, pritrditev: 'vijaki', razred: 'pogojno', izid: 'pod 20 km/h trdno, nad tem ga odtrga s plošče', vrsta: 'kos_medved' },
@@ -72,9 +72,24 @@ var TRKI_PREDMETI = (function () {
       miza_n: { m: 14, rh: 0.5, rb: 0.9, h0: 0.36, e: 0.12, mu: 0.8, lift: 0.3, I: 3.2, pts: boxPts(0.045, 0.36, 0.81) },
       zar: { m: 40, rh: 0.25, rb: 0.75, h0: 0.48, e: 0.1, mu: 0.8, lift: 0.25, I: 4, dmg: 0.8, vmax: 6, trdV: 4.2, lomE: 3000, pts: boxPts(0.31, 0.48, 0.22) },
       kos_medved: { m: 150, rh: 0.5, rb: 0.8, h0: 0.525, e: 0.08, mu: 0.8, lift: 0.1, I: 30, dmg: 1.2, vmax: 4, trdV: 5.6, lomE: 6000, pts: boxPts(0.425, 0.525, 0.35) },
-      steber_les: { m: 49, rh: 0.14, rb: 1.25, h0: 1.225, e: 0.1, mu: 0.8, lift: 0.1, I: 25, dmg: 1.5, vmax: 6, trdV: 8.3, lomE: 12000, pts: boxPts(0.1, 1.225, 0.1) }
+      steber_les: { m: 49, rh: 0.14, rb: 1.25, h0: 1.225, e: 0.1, mu: 0.8, lift: 0.1, I: 25, dmg: 1.5, vmax: 6, trdV: 8.3, lomE: 12000, pts: boxPts(0.1, 1.225, 0.1) },
+      /* Kulise (kul): kos narisane kulise proge, ki ga avto lahko podre. Svoje oblike nima: izris premakne njegova oglišča v mreži sveta
+         (World.kulisa, World.kos; js/render.js, kosPose), zato je videti natanko tak, kot je stal. Vrste so razredi velikosti.
+         Drevesca: deblo do 10 cm (višina do ~4,2 m po razmerju premer = 0,024 x višina, tools/trki/ovire.js). Masa svežega iglavca z
+         vejami ~8 kg pri 2 m, ~20 kg pri 3 m, ~45 kg pri 4 m; energija zloma debla 0,2 / 0,8 / 2,5 kJ (OCENA: raste s tretjo potenco
+         premera; pri 10 cm ~3 kJ, mehki les, upogibna trdnost ~40 MPa). Table: lesene na stebrih 10-14 cm (OCENA: steber 14 cm ~4 kJ,
+         po tretji potenci premera od stebra 20 cm zgoraj); legs: točke vzdolž table (krajevni z), kjer se avto zaleti vanjo. */
+      drevesce_2: { kul: 1, m: 8, rh: 0.05, rb: 1.3, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.15, I: 3, dmg: 0, vmax: 12, trdV: 0.6, lomE: 200, pts: drevoPts(2) },
+      drevesce_3: { kul: 1, m: 20, rh: 0.06, rb: 1.8, h0: 1.5, e: 0.1, mu: 0.8, lift: 0.12, I: 15, dmg: 0.2, vmax: 10, trdV: 1.15, lomE: 800, pts: drevoPts(3) },
+      drevesce_4: { kul: 1, m: 45, rh: 0.07, rb: 2.3, h0: 2.0, e: 0.1, mu: 0.8, lift: 0.1, I: 60, dmg: 0.5, vmax: 8, trdV: 2.0, lomE: 2500, pts: drevoPts(4) },
+      tabla_1: { kul: 1, m: 15, rh: 0.08, rb: 1.2, h0: 0.9, e: 0.1, mu: 0.8, lift: 0.2, I: 5, dmg: 0.3, vmax: 10, trdV: 1.8, lomE: 2000, pts: boxPts(0.05, 0.9, 0.5) },
+      tabla_2: { kul: 1, m: 35, rh: 0.1, rb: 1.7, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.15, I: 18, dmg: 0.6, vmax: 8, trdV: 2.9, lomE: 5000, legs: [[0, -1], [0, 0], [0, 1]], reach: 1.2, pts: boxPts(0.06, 1.0, 1.1) },
+      tabla_4: { kul: 1, m: 90, rh: 0.1, rb: 2.5, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.1, I: 150, dmg: 1.0, vmax: 6, trdV: 3.65, lomE: 8000, legs: [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2]], reach: 2.2, pts: boxPts(0.08, 1.0, 2.2) }
     };
   }
+  function drevoPts(h) { var r = 0.22 * h, y = -0.2 * h, k = 0.7 * r; return [[0, -h / 2, 0], [0, h / 2, 0], [r, y, 0], [-r, y, 0], [0, y, r], [0, y, -r], [k, y, k], [-k, y, k], [k, y, -k], [-k, y, -k]]; }
+  /* Vrsta kulise za drevo z višino h (m) in premerom debla d (m); nič: deblo je debelejše od 10 cm, drevo je trdno (World.trdno). */
+  function drevesce(h, d) { return (d > 0 ? d : 0.024 * h) > 0.10 ? null : h < 2.5 ? 'drevesce_2' : h < 3.5 ? 'drevesce_3' : 'drevesce_4'; }
 
   /* Oblike za izris (js/render.js, propGeometry): kvadri [cx, spodnji y, cz, sx, sy, sz, zasuk, barva, barva vrha] v legi predmeta
      (izhodišče v njegovi sredini, h0 nad tlemi; +x vzdolž predmeta). senca: ali meče senco. Barvo posameznega kosa množi barva
@@ -97,7 +112,7 @@ var TRKI_PREDMETI = (function () {
   function drzi(c, R, nx, nz) {
     var b = R.b; if (!b) return true;
     var K = b.K, vn = -(c.vx * nx + c.vz * nz); if (!(vn >= K.trdV)) return true;
-    R.off = true;
+    R.off = true; if (b.trd) b.trd.off = true;
     var m = c.m && c.m.mass || 1200, v2 = c.vx * c.vx + c.vz * c.vz, f = Math.sqrt(Math.max(0.25, 1 - 2 * (K.lomE || 0) / (m * v2)));
     c.vx *= f; c.vz *= f;
     return false;
@@ -110,5 +125,5 @@ var TRKI_PREDMETI = (function () {
     return R;
   }
 
-  return { TABELA: TABELA, razred: razred, vrste: vrste, OBLIKE: OBLIKE, drzi: drzi, vpisi: vpisi };
+  return { TABELA: TABELA, razred: razred, vrste: vrste, OBLIKE: OBLIKE, drzi: drzi, vpisi: vpisi, drevesce: drevesce };
 })();
