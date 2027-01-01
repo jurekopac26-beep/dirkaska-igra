@@ -935,7 +935,7 @@ const World = (function () {
         const S = (u1 - u0) * (v1 - v0); if (!B || S < B.S - 1e-9) B = { S, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
       const dol = B.lu >= B.lv; return { x: B.u * B.c - B.v * B.s, z: B.u * B.s + B.v * B.c, a: dol ? B.a : B.a + Math.PI / 2, l: dol ? B.lu : B.lv, w: dol ? B.lv : B.lu }; };
     const deb = (C) => C.w >= 0 ? C.w : (C.w = okvir([C]).w);   // (a primitive's thickness)
-    // (a flat board that leans back, such as a corner board on two posts: seen from above it is as deep as it leans, so its thickness is measured across its own plane. Only a piece of at most 8 corners
+    // (a flat board that leans back, such as a corner board on two tall posts at the back and two short ones in front: seen from above it is as deep as it leans, so its thickness is measured across its own plane. Only a piece of at most 8 corners
     // that stands steeper than 45 degrees; a sloping roof or a tarp stays what it was)
     const deb3 = (C) => { const w = deb(C); if (w <= 0.1 || C.u > 8 || C.h < w) return w; if (C.w3 === undefined) { const P = C.P, O = C.ord, a = C.a, e = C.a + C.n, i0 = O[a], x0 = P[3 * i0], y0 = P[3 * i0 + 1], z0 = P[3 * i0 + 2];
       let i1 = i0, m = 0; for (let j = a; j < e; j++) { const i = O[j], d = (P[3 * i] - x0) ** 2 + (P[3 * i + 1] - y0) ** 2 + (P[3 * i + 2] - z0) ** 2; if (d > m) { m = d; i1 = i; } }
@@ -978,7 +978,7 @@ const World = (function () {
       let kind = null;
       const drog = noge.length === 1 && pt <= 0.105 && h > 1.6 && R.l <= 2.5 ? TRKI_PREDMETI.drevesce(h, 0.1) : null;   // (a thin mast: a flagpole, a pole of a pennant line, a post under a tarp. Up to 10 cm it snaps like a small tree, what it carries overhead stays)
       if (R.l <= 0.2 && noge.length === 1 && M.length <= 3) kind = h <= 1.6 ? 'kol_kul' : drog || 'stebri';   // (a lone pole: low it flies off, tall and over 10 cm thick it stands fast)
-      else if (plosca && tanke && noge.length <= 3 && R.w <= (nagnjena ? 1.3 : 0.6) && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
+      else if (plosca && (nagnjena ? noge.length <= 4 && noge.every(c => c.ex <= 0.22) && noge.some(c => c.h >= 0.55 * h) : tanke && noge.length <= 3) && R.w <= (nagnjena ? 1.3 : 0.6) && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
       else if (krosnja && noge.length === 1 && noge[0].ex <= 0.95 && h >= 1.5) kind = TRKI_PREDMETI.drevesce(h, noge[0].ex) || 'stebri';
       else if (noge.length <= 2 && h >= 2.5) kind = drog || 'stebri';
       if (!kind) continue;
