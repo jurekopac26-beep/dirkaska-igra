@@ -8649,7 +8649,7 @@ const Render = (function () {
   function fMirStep(v, c, x, y, z, h) {
     const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, B = v.fMirB || (v.fMirB = {});
     for (let i = 0; i < PL.length; i++) { const id = PL[i].id, name = id === 'ML' ? 'mirrorL' : id === 'MR' ? 'mirrorR' : null, m = name && v.parts[name], n0 = m && m.geometry.userData.mg;
-      if (n0 == null) continue; const out = !!((po && po[i]) || c.winOut[PL[i].g]); if (out === !!B[id]) continue; B[id] = out;
+      if (n0 == null) continue; const out = !!(po ? po[i] : c.winOut[PL[i].g]); if (out === !!B[id]) continue; B[id] = out;
       const col = m.geometry.attributes.color;
       for (let t = 0; t < 8; t++) { const q = !out ? KIT_MIRROR : F_MIR.out[t] ? F_MIR.hole : F_MIR.frost; for (let j = 0; j < 3; j++) col.setXYZ(n0 + t * 3 + j, q[0], q[1], q[2]); }
       col.needsUpdate = true; v.detDirty = true;
@@ -8908,14 +8908,14 @@ const Render = (function () {
     }
     xLampCrack(v, c);
     if (v.kit) { kitParts(v, c, x, y, z, h); kitSpare(v, c); kitLod(v, c); } else if (c.wreck) oldWheels(v, c, x, y, z, h);   // (the kit: the wheels off, parts loose, parts lost, the spare wheels wobbling: before the glass (a door's goes with it) and the roof; the draw range for them)
-    // the panes (Core.PANE: one whole pane a big knock, c.pane.out; a group broken the old way, c.winOut: all its panes; a car object with no
-    // pane, the garage's: by its winOut alone). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
+    // the panes (Core.PANE: one whole pane a big knock, the last one when the car is destroyed: c.pane.out alone; a car object with no pane,
+    // the garage's: by its groups, winOut). The pane pictures (v.xp): the pane's own picture (its k; without one its group's); the
     // frosted glass: its group's with the first of its panes; with Razbijanje · nov način too: the core's panes are the only way glass breaks.
     // A car just put back on the road after a fall over the edge (c.falls): quietly, for what the fall cost it broke on the way down, so no
     // shards on the road where it stands now (the numbers drawn all the same)
     const bk = (c.falls || 0) > (v.falls0 || 0), pm0 = bk && particles.mute, xq0 = xQuiet; v.falls0 = c.falls || 0; if (bk) particles.mute = xQuiet = true;
     { const PL = Core.panesOf(c.m), po = c.pane && c.pane.out, pb = v.paneB || (v.paneB = []);
-      for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !((po && po[i]) || c.winOut[g])) continue; pb[i] = 1;
+      for (let i = 0; i < PL.length; i++) { const g = PL[i].g; if (pb[i] || !(po ? po[i] : c.winOut[g])) continue; pb[i] = 1;
         if (v.xp) { v.winBroken[g] = 1; (v.xGl || (v.xGl = [0, 0, 0, 0]))[g] = 1; const K = v.xpK || (v.xpK = {}); for (const key of PL[i].k ? [PL[i].k] : XP_KEYS[g]) K[key] = g; }
         else if (!v.winBroken[g]) { v.winBroken[g] = 1; breakWindow(v, g, c, x, y, z, h); } } }   // (a body with no cabin: the frosted pane)
     if (v.fp) fMirStep(v, c, x, y, z, h);   // (the ORKAN: its two mirrors' glass, K209)
