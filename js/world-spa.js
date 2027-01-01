@@ -1403,15 +1403,16 @@
        stands over the ground: the even parapet round the ramp, closed across its deep end, and the ramp's floor going dark between its walls ---- */
     if (def.portals) {
       const cw = [0.66, 0.66, 0.64], ct = [0.76, 0.76, 0.73], sw = [0.36, 0.37, 0.31], st = [0.55, 0.55, 0.5], dk = [0.2, 0.21, 0.22], gp = new Chunks(256), ge = new Chunks(256, true), uvg = (p) => [p[0] / 14, -p[2] / 14];
+      const niz = opts.tier === 0;   // (longer pieces of wall without the streaks and the joints, no grass against the walls by the service roads)
       // a length of concrete wall from A to B ([x, ground, z]), its top at tA and tB: left out in the weather, darker at the foot and in streaks under the pale cap, which is a little wider
       // than the wall and throws the rain off; a thin joint where the next length begins. k0: its tone; e0, e1: an end to close
       const kos = (A, B, tA, tB, k0, e0, e1) => {
-        const dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, ex = -dz / l * 0.15, ez = dx / l * 0.15, I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], g = gp.get(I[0], I[2]), nS = Math.max(1, Math.round(l / 1.4));
+        const dx = B[0] - A[0], dz = B[2] - A[2], l = Math.hypot(dx, dz) || 1, ex = -dz / l * 0.15, ez = dx / l * 0.15, I = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], g = gp.get(I[0], I[2]), nS = niz ? 1 : Math.max(1, Math.round(l / 1.4));
         const v = (e, s, h) => { const u = h > 1 ? 1.5 : h < 0 ? 1.06 : 1, k = h < 0 ? -1 - h : h; return [A[0] + dx * e + ex * s * u, k ? lerp(tA, tB, e) - (k === 1 || k === 2 ? 0.14 : 0) : lerp(A[1], B[1], e) - 0.5, A[2] + dz * e + ez * s * u]; };   // h: 0 the foot, 1 under the cap, 2 and 3 the cap's lower and upper edge (-1, -2: the foot and under the cap, a finger before the face)
         const ca = (e, h) => { const w = crH(A[0] + dx * e, A[2] + dz * e, 78), k = k0 * (h ? 0.68 - 0.2 * w * w : 0.44 + 0.06 * w); return [cw[0] * k * 1.03, cw[1] * k * (h ? 1 : 1.03), cw[2] * k * (h ? 0.95 : 0.88)]; }, t = ct.map(q => q * k0 * 0.92), u = ct.map(q => q * k0 * 0.74), fu = cw.map(q => q * k0 * 0.3), jw = 0.035 / l;
         for (const s of [-1, 1]) {
           for (let q = 0; q < nS; q++) { const a = q / nS, b = (q + 1) / nS; g.quadO(v(a, s, 0), v(b, s, 0), v(b, s, 1), v(a, s, 1), cw, I, null, [ca(a, 0), ca(b, 0), ca(b, 1), ca(a, 1)]); }
-          if (!e0) g.quadO(v(0, s, -1), v(jw, s, -1), v(jw, s, -2), v(0, s, -2), fu, I);
+          if (!e0 && !niz) g.quadO(v(0, s, -1), v(jw, s, -1), v(jw, s, -2), v(0, s, -2), fu, I);
           g.quadO(v(0, s, 2), v(1, s, 2), v(1, s, 3), v(0, s, 3), u, I);
         }
         g.quadUp(v(0, -1, 3), v(1, -1, 3), v(1, 1, 3), v(0, 1, 3), [t, t, t, t]);
@@ -1425,7 +1426,7 @@
           box(g, x - ux * 0.25, y1 - 0.5, z - uz * 0.25, W + 1, y + op + 0.7 - y1 + 0.5, 0.5, ang, sw, st); box(g, x + ux * 0.02, y - 0.3, z + uz * 0.02, W, op + 0.3, 0.06, ang, dk, dk);
         }
         // the walls: one even top from end to end, falling to the ground where the ramp comes up to it
-        const ht = (o) => lerp(y, yL, o / L) + (open ? lerp(op + 0.7, 0.5, o / L) : 1.05 - 0.6 * sstep(L - 3, L, o)), nL = open ? 3 : 4, nW = Math.max(2, Math.round(W / 3.4));
+        const ht = (o) => lerp(y, yL, o / L) + (open ? lerp(op + 0.7, 0.5, o / L) : 1.05 - 0.6 * sstep(L - 3, L, o)), nL = niz ? 2 : open ? 3 : 4, nW = niz ? 1 : Math.max(2, Math.round(W / 3.4));
         for (const e of [-hs, hs]) for (let q = 0; q < nL; q++) { const A = at(L * q / nL, e), B = at(L * (q + 1) / nL, e); kos(A, B, Math.max(ht(L * q / nL), A[1] + 0.35), Math.max(ht(L * (q + 1) / nL), B[1] + 0.35), tonZ(A), open && !q, q === nL - 1); }
         if (!open) for (let q = 0; q < nW; q++) { const A = at(0, lerp(-hs, hs, q / nW)), B = at(0, lerp(-hs, hs, (q + 1) / nW)), t = ht(0) + 0.01; kos(A, B, t, t, tonZ(A), !q, q === nW - 1); }
         // its floor, darker towards the mouth: laid on the ground, and where a fold of the ground would come through a piece of it, the piece lies as much higher
@@ -1457,11 +1458,11 @@
       // lies against them on the higher side up to a hand under the cap and runs out over 4 m (round 21: bare on both sides they stood in the meadow like a board fence)
       for (const L of def.zidovi || []) {
         const Q = [];
-        for (let k = 0; k < L.length - 2; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, n = Math.max(1, Math.round(Math.hypot(dx, dz) / 3.8)); for (let m = 0; m < n; m++) Q.push([ax + dx * m / n, 0, az + dz * m / n]); }
+        for (let k = 0; k < L.length - 2; k += 2) { const ax = L[k], az = L[k + 1], dx = L[k + 2] - ax, dz = L[k + 3] - az, n = Math.max(1, Math.round(Math.hypot(dx, dz) / (niz ? 7.6 : 3.8))); for (let m = 0; m < n; m++) Q.push([ax + dx * m / n, 0, az + dz * m / n]); }
         Q.push([L[L.length - 2], 0, L[L.length - 1]]); for (const p of Q) p[1] = nrGround(p[0], p[2]);
-        const nQ = Q.length, top = Q.map((p, k) => { let v = 0, c = 0; const h = Math.min(8, k, nQ - 1 - k); for (let e = -h; e <= h; e++) { const o = Q[k + e]; v += o[1] * (h + 1 - Math.abs(e)); c += h + 1 - Math.abs(e); } return clamp(v / c + 1, p[1] + 0.5, p[1] + 1.9); });
+        const nQ = Q.length, top = Q.map((p, k) => { let v = 0, c = 0; const h = Math.min(niz ? 4 : 8, k, nQ - 1 - k); for (let e = -h; e <= h; e++) { const o = Q[k + e]; v += o[1] * (h + 1 - Math.abs(e)); c += h + 1 - Math.abs(e); } return clamp(v / c + 1, p[1] + 0.5, p[1] + 1.9); });
         for (let m = 0; m < nQ - 1; m++) kos(Q[m], Q[m + 1], top[m], top[m + 1], tonZ(Q[m]), !m, m === nQ - 2);
-        if (Q.some(p => pitZone(p[0], p[2]))) continue;
+        if (niz || Q.some(p => pitZone(p[0], p[2]))) continue;
         const nor = Q.map((p, k) => { const a = Q[Math.max(0, k - 1)], b = Q[Math.min(nQ - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [-(b[2] - a[2]) / l, (b[0] - a[0]) / l]; });
         let hi = 0; Q.forEach((p, k) => { const [nx, nz] = nor[k], a = [p[0] + nx * 4, p[2] + nz * 4], b = [p[0] - nx * 4, p[2] - nz * 4]; hi += nrGround(...a) - nrGround(...b) + 0.04 * (nrNear(...a).dd - nrNear(...b).dd); });   // (level ground: on the side away from the road)
         const sb = hi < 0 ? -1 : 1, E = Q.map((p, k) => {
