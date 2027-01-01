@@ -95,5 +95,20 @@ check('the tyres of a level as before on every car (1.: Premium, 2.: semi-slick,
   check(`parts bought, taken off, put back, levels bought between (${runs} picks, ${free} free, ${traded} parts in exchange): each pick its level, a free one keeps all parts, a part given in exchange is no longer the car's, all parts never worth more than was paid`, ok && runs > 1000 && free > 50 && traded > 50, why);
   check('a broken record of a car: no crash, nothing free', [{ deli: 5, have: 'x' }, { deli: { cip: 99, constructor: 3, nic: 1 }, have: { cip: 'a', turbo: [0, 17, null], __proto__: [1] } }].every(g => K.every(k => G.ownLevel(G.ownCar(g, L0, 'levs'), k, 3, 'levs').price === G.levelPrice(k, 3, 'levs')))); }
 
+// (P2h, the user's choice 1. 1. 2027: sixteen choices of every element, the car's own among them; what is no longer sold is changed for the nearest better one)
+// (not here: the lamps, four kinds of their own, and the paint, the game's sixteen colours: both js/garage.js)
+{ const els = Object.keys(G.EL).filter(el => !['zarometi', 'zmigavci', 'zadnje_luci', 'luc_pod_avtom', 'barva'].includes(el)), at = (n) => [(n - 1) >> 2, (n - 1) & 3], num = els.filter(el => 1 + G.EL[el].c.reduce((s, [, L], t) => s + L.filter((o, j) => !(G.EL[el].s && !t && !j) && !G.ni(el, t, j)).length, 0) !== 16);
+  check('every element: sixteen choices with the car\'s own', els.length >= 28 && !num.length, num.join());
+  const gone = Object.entries(G.NI).filter(([el]) => G.EL[el] && !G.EL[el].s), bad = gone.filter(([el, [n, m]]) => m && (m < n || m > 16 || G.price(el, ...at(m), 'levs') < G.price(el, ...at(n), 'levs')));
+  check('a part no longer sold: a better one in its stead (the third ordinary tyres: the car\'s own)', !bad.length && gone.filter(([, v]) => !v[1]).map(v => v[0]).join() === 'gume', JSON.stringify(bad));
+  const lost = [], K4 = () => ({ motor: 0, gume: 0, zavore: 0, aero: 0 });
+  for (const [el, [n, m]] of gone) { const c = { upg: { levs: K4() }, garage: { cars: { levs: { deli: { [el]: n }, have: { [el]: [n] } } } } }; G.zamenjaj(c); const g = c.garage.cars.levs, h = (g.have[el] || []);
+    if ((g.deli[el] || 0) !== m || h.includes(n) || (m && !h.includes(m))) lost.push(el + ' ' + JSON.stringify(c)); const a = JSON.stringify(c); G.zamenjaj(c); if (JSON.stringify(c) !== a) lost.push(el + ' again');
+    if (!m || m === 16) continue; const d = { garage: { cars: { levs: { deli: {}, have: { [el]: [n, m] } } } } }; G.zamenjaj(d); if (d.garage.cars.levs.have[el].length !== 2) lost.push(el + ' both'); }
+  check('… fitted and owned on every car that had it, once; who had that one too gets the next', !lost.length, lost.slice(0, 3).join(' | '));
+  const raise = []; for (const el of Object.keys(G.EL).filter(el => G.EL[el].k && el !== 'gume' && G.NI[el])) { const k = G.EL[el].k, l = (n) => lvOf(k, { [el]: at(n) }), [n, m] = G.NI[el], c = { upg: { levs: Object.assign(K4(), { [k]: l(n) }) }, garage: { cars: { levs: { deli: { [el]: n }, have: { [el]: [n] } } } } }; G.zamenjaj(c); if (c.upg.levs[k] !== l(m) || l(m) < l(n)) raise.push(el); }
+  check('… and its level never lower, higher where the better one gives more', !raise.length, raise.join());
+  check('a broken record: no crash', [null, {}, { garage: 1 }, { garage: { cars: { levs: null, x: { deli: 3, have: [] } } } }].every(c => { G.zamenjaj(c); return true; })); }
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `all ${n} checks OK`);
 process.exit(bad ? 1 : 0);
