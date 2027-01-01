@@ -346,7 +346,8 @@
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the wall's coping, then the bank)
       if (gAt(bar + 0.45) < -2.6) { dr[side > 0 ? 1 : 0][i] = dropW(i, side, bar + 0.42, gAt); return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]]; }   // (a wall over a drop: the same coping)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.1), lift(bar + 0.72, -0.16), [bar + 1.15, gAt(bar + 1.15) + 0.05], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (a level shoulder that carries the parapet, then down onto the ground as it is: a ditch there lay under the terrain, which cut through it in a jagged line, and its outer lip stood in the air over the slopes)
+      const s3 = lift(bar + 0.72, -0.16), h5 = gAt(bar + 2.3) + 0.03, s4 = lift(bar + 1.45, lerp(s3[1], h5, 0.46));
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.1), s3, s4, [bar + 2.3, h5]]; };   // (a level shoulder that carries the parapet, then evenly down onto the ground as it is: a ditch there lay under the terrain, which cut through it in a jagged line, and its outer lip stood in the air over the slopes)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     /* ---- the walls' faces (bk, dr), drawn between stations 4 m apart: masonry under the coping, standing on the rock, which goes down in beds at
@@ -425,7 +426,7 @@
             if (!wi !== !wj) wSide(gw, wi ? i : j, si, wi ? 1 : -1);   // (a wall's end: its side closed back into the hill)
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, wMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); { const m = addM(gw, wMat); if (m) m.userData.noAO = true; }   // (no shared contact strip on the faces: the rubble at their foot has its own shade)
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -563,11 +564,12 @@
           for (const q of views.concat(parks)) { const dx = q.x - T.px[i], dz = q.z - T.pz[i]; if (Math.hypot(dx, dz) < q.r + 4 && (dx * T.nx[i] + dz * T.nz[i]) * side > 0) { pad[i] = 1; rb[i] = 0; } } }
         for (let i = 1, last = -1; i < N; i++) { if (pad[i]) last = -1; if (rb[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) rb[k] = 1; last = i; } }
         const seg = (a, b) => { const p = Q(a, 0), q = Q(b, 0); return Math.hypot(p[0] - q[0], p[2] - q[2]); };
+        const ft = (i) => { const p = Q(i, 0, 0.45), h = caGround(p[0], p[2]) - T.hy[i]; return h > -1.6 ? Math.min(-0.6, h - 0.6) : -0.6; };   // (its back's foot, well under the ground)
         for (let i = 0; i < N;) { if (!rb[i]) { i++; continue; } const r = []; let j = i, len = 0;   // (its line: only the samples that lie ahead of the last one on their own way; round the inside of a hairpin the offset line folds back, and a piece that would be long or come onto a road ends the line there)
           for (; j < N && rb[j]; j++) { const q = r[r.length - 1]; if (r.length) { const a = Q(q, 0), b = Q(j, 0); if ((b[0] - a[0]) * T.tx[j] + (b[2] - a[2]) * T.tz[j] < 0.45) continue; if (seg(q, j) > 9 || vrNear((a[0] + b[0]) / 2, (a[2] + b[2]) / 2).dd < -1.2) break; len += seg(q, j); } r.push(j); }
           i = j; if (len < 8) continue; nRail += r.length; let u = 0;
           for (let n = 0; n + 1 < r.length; n++) { const k = r[n], m = r[n + 1], L = seg(k, m), g = scen.get(T.px[k], T.pz[k]), inn = Q(k, 0.2, 0.22);
-            const a = Q(k, -0.2), b = Q(m, -0.2), c = Q(m, 0.55), d = Q(k, 0.55), a2 = Q(k, -0.6, 0.45), b2 = Q(m, -0.6, 0.45), c2 = Q(m, 0.55, 0.45), d2 = Q(k, 0.55, 0.45);
+            const a = Q(k, -0.6), b = Q(m, -0.6), c = Q(m, 0.55), d = Q(k, 0.55), a2 = Q(k, ft(k), 0.45), b2 = Q(m, ft(m), 0.45), c2 = Q(m, 0.55, 0.45), d2 = Q(k, 0.55, 0.45);
             const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], cut = [0];
             for (let e = (Math.floor(u / 2 + 0.05) + 1) * 2; e < u + L - 0.1; e += 2) cut.push((e - u) / L); cut.push(1);
             for (let h = 0; h + 1 < cut.length; h++) { const t0 = cut[h], t1 = cut[h + 1], cc = Math.floor((u + (t0 + t1) / 2 * L) / 2) % 2 ? red : white;
