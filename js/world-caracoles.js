@@ -340,13 +340,13 @@
     m.onBeforeCompile = (sh, q) => { ob(sh, q);
       sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float ac = fract( vBr.x * 0.5 ) * 2.0, u = abs( ac * 2.0 - 1.0 ), a = bn( vBw.xz * 0.55 ), b = bn( vBw.xz * 1.9 + 7.0 ), e = 0.55 + 0.45 * a + 0.12 * ( b - 0.5 );\n' +
         '  if ( u > e ) discard;\n' +
-        '  float fd = 1.0 - smoothstep( 40.0, 140.0, length( cameraPosition - vBw ) ), fl = vBr.y - uT * 1.1, w1 = bn( vec2( ac * 5.0 + a * 2.0, fl * 0.35 ) ), w2 = bn( vec2( ac * 15.0 + b * 1.5, fl * 0.9 ) ), rs = bn( vBw.xz * 2.1 + 31.0 );\n' +
-        '  float mid = 1.0 - smoothstep( 0.0, 0.75 * e, u ), white = 0.8 * smoothstep( 0.58, 0.74, rs ) * smoothstep( 0.35, 0.65, w2 ) + 0.5 * smoothstep( 0.58, 0.82, w1 * 0.45 + w2 * 0.55 );\n' +
+        '  float fd = 1.0 - smoothstep( 40.0, 140.0, length( cameraPosition - vBw ) ), fl = vBr.y - uT * 1.1, w1 = bn( vec2( ac * 5.0 + a * 2.0, fl * 0.35 ) ), w2 = bn( vec2( ac * 15.0 + b * 1.5, fl * 0.9 ) ), rs = bn( vBw.xz * 2.1 + 31.0 ), w3 = bn( vec2( ac * 27.0 + a * 3.0, fl * 1.5 ) );\n' +
+        '  float mid = 1.0 - smoothstep( 0.0, 0.75 * e, u ), white = ( 0.8 * smoothstep( 0.5, 0.78, rs ) * smoothstep( 0.25, 0.65, w2 ) + 0.95 * smoothstep( 0.4, 0.78, w1 * 0.45 + w2 * 0.55 ) ) * ( 0.45 + 0.95 * w3 );\n' +
         '  diffuseColor.rgb *= mix( 1.0, 0.62 + 0.55 * w1 + 0.3 * w2, fd ) * ( 1.08 - 0.3 * mid );\n' +
-        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.66, 0.7, 0.68 ), min( 1.0, white ) * mix( 0.25, 0.8, fd ) );\n' +
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.78, 0.8, 0.78 ), min( 1.0, white ) * mix( 0.4, 0.85, fd ) );\n' +
         '  float caS = 0.9 * smoothstep( 0.77, 0.82, rs ) * fd; diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.25, 0.235, 0.21 ) * ( 0.7 + 0.6 * b ), max( caS, 0.8 * smoothstep( e - 0.22, e, u ) ) ); }')
         .replace(/\bcameraPosition\b/g, 'caC').replace('void main() {', 'void main() {\nvec3 caC = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz;'); };
-    m.customProgramCacheKey = () => 'brookCa3';
+    m.customProgramCacheKey = () => 'brookCa5';
     return m;
   }
   function blokMesh(n) {   // the directions of an octahedron split n times on each edge: { v, f }
@@ -612,7 +612,7 @@
     CAT = null; CAT = caRastje(def);   // (Realizem G: the game's own colours measured first, then every tile takes the measured hue)
 
     /* ---- terrain tiles, the lakes (the Laguna del Inca's emerald water, two greener ponds by the river) ---- */
-    const niz = NAS ? caZidTla() : null; let nFar = 0; const mouths = [];   // (the culverts' mouths [x, z, the stream's way out of it])
+    const niz = NAS ? caZidTla() : null; let nFar = 0; const mouths = [], recni = [];   // (the culverts' mouths [x, z, the stream's way out of it])
     const tMat = caGrusMat(API.pkGroundMat(), 'pkE', 'pkW', 'pkSt'), SL = API.sled(T, { ground: niz ? (x, z) => caNizG(x, z, niz) : caGround, gCol: caGCol }), gMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true });   // (SL: the verge where no barrier stands, js/world-sled.js)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -627,7 +627,7 @@
         return API.vrWater(x, z).e > -r; };
       const siltMat = API.waterMat(tex, { plain: true, vc: true, len: 0.6, amp: 0.6, refl: 0.3, land: 0.9, shal: 0, lap: 0.4 });   // (the river and its ponds: turbid, the colour alone)
       for (const L of P.lakes) {   // a 4 m grid near the road, 8 m farther out, only where the corridor is built
-        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.27, 0.31, 0.285], shal = big ? [0.24, 0.58, 0.54] : [0.36, 0.385, 0.35], sky = big ? [0.5, 0.64, 0.76] : [0.32, 0.36, 0.34];   // (the ponds by the river: its milky grey green, no blue picture)
+        const big = L.area > 50000, deep = big ? [0.04, 0.26, 0.32] : [0.265, 0.285, 0.262], shal = big ? [0.24, 0.58, 0.54] : [0.345, 0.36, 0.33], sky = big ? [0.5, 0.64, 0.76] : [0.315, 0.34, 0.32];   // (the ponds by the river: its milky grey green, no blue picture)
         const g = new GB(true), uv = (q) => [q[0] / 14, -q[2] / 14], cc = new Map();
         const wc = (x, z) => { const key = Math.round(x) + ',' + Math.round(z); let c = cc.get(key); if (c) return c;
           const e = API.vrWater(x, z).e, ks = 0.4 * sstep(0.55, 0.8, P.n2(x * 2.2, z * 2.2)); c = [0, 1, 2].map(k => lerp(lerp(shal[k], deep[k], sstep(2, big ? 40 : 14, e)), sky[k], ks)); cc.set(key, c); return c; };
@@ -644,7 +644,7 @@
       // the Juncalillo and the streams on their lines (STRUGE): a strip of wet gravel and the water on it, draped on the ground; the dry beds the
       // gravel alone. The river passes under the road's bridge down the middle of its gully (P.gul); at the road's verge a stream ends in its culvert
       // (mouths: built with the scenery below). OpenStreetMap gives no widths: ~4 m for the river, ~1.4 m for a stream are assumptions
-      const GG = [0, 1, 2, 3].map(() => [new GB(true), new GB(true)]), cW = [0.31, 0.35, 0.325], cF = [0.42, 0.465, 0.44], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
+      const GG = [0, 1, 2, 3].map(() => [new GB(true), new GB(true)]), cW = [0.3, 0.318, 0.292], cF = [0.44, 0.458, 0.432], cB = [0.5, 0.47, 0.42], cD = [0.66, 0.63, 0.57];
       STRUGE.forEach(([kind, ends, ...q], si) => {
         const pts = [], step = kind ? 3 : 6, [gB, gW] = GG[q[0] < 500 ? 0 : q[0] < 1300 ? 1 : q[1] < -1760 ? 3 : 2];
         for (let k = 0; k + 3 < q.length; k += 2) { const n = Math.max(1, Math.ceil(Math.hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / step));
@@ -673,6 +673,11 @@
           for (const k of [0, 1]) { const Q = [A.bed[k], A.bed[k + 1], B.bed[k + 1], B.bed[k]], V = [A.wat[k], A.wat[k + 1], B.wat[k + 1], B.wat[k]];   // (the bed's edges in the ground's own colour: it fades into the scree)
             gB.quadUp(...Q, k ? [A.b, A.e[1], B.e[1], B.b] : [A.e[0], A.b, B.b, B.e[0]], Q.map(uv));
             if (kind < 2) gW.quadUp(...V, [A.c, A.c, B.c, B.c], [[A.sl + k / 2, v0], [A.sl + k / 2 + 0.499, v0], [A.sl + k / 2 + 0.499, v1], [A.sl + k / 2, v1]]); } }
+        if (kind < 2) { const RK = rng(60118 + si);   // dark boulders along the water and in it (photographs of the valley on Wikimedia Commons as the example, docs/proge/caracoles.md; how many and how big is an estimate): drawn with the plants' stones, no mesh more
+          for (let i = 0; i + 1 < S.length; i++) for (let q = 0; q < (kind ? 4 : 15); q++) { const [u, a, b, c, d, e, f] = [RK(), RK(), RK(), RK(), RK(), RK(), RK()]; if (!ok[i] || !ok[i + 1] || LOD.tier === 0 && q % 2) continue;
+            const A = S[i].wat, B = S[i + 1].wat, h = a < 0.5 ? 0 : 2, t = b < 0.36 ? 0.1 + 0.75 * c : 0.85 + 0.6 * c, [x, y, z] = [0, 1, 2].map(k => lerp(lerp(A[1][k], A[h][k], t), lerp(B[1][k], B[h][k], t), u)), n = API.vrNear(x, z);
+            const r = kind ? 0.2 + 0.35 * d * d : 0.28 + (t < 0.8 ? 0.5 : 0.95) * d * d * d; if (n.i >= 0 && n.dd < 0.9 + r || excluded(x, z, true)) continue;
+            const g = (e < 0.76 ? 0.66 + 0.5 * e : 1.3 + 1.4 * (e - 0.76)) * (t < 0.8 ? 0.82 : 1); recni.push([x, (t > 1 ? Math.max(caGround(x, z), y - 0.25) : y) - 0.12 * r, z, f * TAU, r, r * (0.55 + 0.4 * c), [0.72 * g, 0.725 * g, 0.73 * g]]); } }
         for (const [i, j] of [[cut0, cut0 + 1], [cut1, cut1 - 1]]) if (i >= 0 && pts[j]) { const l = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) || 1; mouths.push([pts[i][0], pts[i][1], (pts[j][0] - pts[i][0]) / l, (pts[j][1] - pts[i][1]) / l]); }
         if (kind < 2) for (let i = 0; i < pts.length; i++) if (ok[i]) wets.push([pts[i][0], pts[i][1], kind ? 1 : 2.4]);
       });
@@ -1250,7 +1255,8 @@
           const f = 1 - 0.18 * q, e = q * (0.34 + 0.2 * r3), dx = Math.cos(a + q * 2.2) * e, dz = Math.sin(a + q * 2.2) * e; if (o + side * (dx * T.nx[i] + dz * T.nz[i]) < w + 0.1) continue;
           nb.add(x + dx, y - 0.05, z + dz, a + q * 1.3, (0.8 + r2 * 0.45) * f, (0.6 + r3 * 0.35) * f, [k, k * (0.97 + r5 * 0.05), k * (0.92 + r2 * 0.1)]); nS++; } }
       }
-      out.sopiRob = [nS, nG];
+      for (const q of recni) pk[3].add(...q);
+      out.sopiRob = [nS, nG]; out.recni = recni.length;
     }
     for (const t of pk) t.addTo(root, false);
 
