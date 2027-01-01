@@ -274,7 +274,6 @@ const RELATED = [
   [/^js\/napake\.js$|^tools\/voznja\.mjs$/, ['najboljse.test.js', 'browser/najboljse.test.mjs']],   // (Najboljše vožnje, docs/najboljse-voznje.md: the runs packed by js/napake.js, checked as tools/voznja.mjs checks a run, its file read by it)
   [/^js\/game\.js$|^index\.html$|^css\/style\.css$/, ['browser/najboljse.test.mjs']],   // (a time trial over the finish kept, NV_HOOKS; the list in the settings)
   [/^js\/najboljse\.js$/, ['lang.test.js']],   // (the list's words in English)
-  [/^js\/game\.js$/, ['browser/vreme-posnetek.test.mjs']],   // (a changing day: wxPlanOf, the weather in the replay so far, docs/vreme-med-dirko.md)
   [/^js\/game\.js$|^tools\/voznja\.mjs$/, ['browser/napake-posnetek.test.mjs']],   // (the recording's header for tools/voznja.mjs, js/game.js rrpOf: the player's car, the tyres, the weather)   // (the recording as a file, opened for Claude)   // (F and the pad's Select: a flag; O: Prikaz za razvijalca)
   [/\.md$/, ['fleet.test.js']],
   [/^README\.md$/, ['viri.test.js', 'zasluge.test.js']],   // (the credits of every real track)

@@ -2420,17 +2420,19 @@ const Core = (function () {
   const wxSet = (c, ty, w, g, rk) => { const X = c.wx || (c.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 }); X.r = wxGrip(ty, w * rk, 1); X.rb = wxBrk(ty, w * rk, 1); X.k = X.r * g; X.b = X.rb * g; X.w = w; };
   // a changing weather's plan (Race opts.weather: one { at, dur, to } or a list of them, in time order): each point { at, dur, r0, r1 }, r0 the
   // rain it starts from (the last one's r1, the race's own rain for the first); a point starting before the last one ends waits for it.
-  // null: no change. A list is a changing day (Race.wst.med: the user's six tracks, game.js WX_MED): the slower water, the AI's pace and stops
+  // null: no change. A list is a changing day (Race.wst.med: a road's schedule, js/vreme-urnik.js dez, whose points are in shares of the race: f, fd; E the race's usual time, _wxShare): the slower water, the AI's pace and stops
   // by the plan and the picture's overcast and wet patches are its own; one { at, dur, to }: the weather as ever.
   // WXW: a changing day's water's rise, dt (0.3 + r)² / WXW a step (0.6: two minutes, a downpour of 1 about 95 s, a drizzle of 0.3 some 130 s)
   const WXW = 160;
+  // WXD: a schedule's day is as wet in a short race as in one of this many seconds (its water comes and goes WXD / the race's time quicker, _wxShare)
+  const WXD = 1800;
   // PROF_DT: the AI's speed profile (Race._prof, a walk over the whole track) follows the grip on the line at most every 2 s of a changing day's race
   const PROF_DT = 2;
   // WX_STAY: an AI car on slicks does not go in for rain tyres when the plan's shower stops within this many seconds (Race._wxDryIn)
   const WX_STAY = 60;
-  function wxPlan(X, r) {
+  function wxPlan(X, r, E) {
     if (!X) return null; const L = (Array.isArray(X) ? X : [X]).filter(p => p && typeof p === 'object'); if (!L.length) return null;
-    let t = 0; return L.map(p => { const at = Math.max(t, +p.at || 0), dur = Math.max(1, +p.dur || 60), r1 = clamp(+p.to || 0, 0, 1), q = { at, dur, r0: r, r1 }; r = r1; t = at + dur; return q; });
+    let t = 0; return L.map(p => { const S = p.f != null, at = Math.max(t, S ? p.f * E : +p.at || 0), dur = S ? Math.max(0.001, p.fd * E) : Math.max(1, +p.dur || 60), r1 = clamp(+p.to || 0, 0, 1), q = { at, dur, r0: r, r1 }; if (S) { q.f = +p.f; q.fd = +p.fd; } r = r1; t = at + dur; return q; });
   }
   const tlWxB = (c, trk, sf) => (c.wx ? c.wx.b : 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.rb : 1) : 1);   // a trailer's brakes: what its car's weather leaves them (and the snow on a stage's gravel under it)
   const tyreFor = (w) => w > 0.3 ? 'wet' : 'dry';   // the tyres to fit for a road with this much water
@@ -8804,10 +8806,11 @@ const Core = (function () {
       // two minutes to a shower's 0.6, quicker in a downpour; dry in about four, the racing line twice as fast); a car's grip
       // follows its tyres (c.ty = { k: 'dry' | 'wet', wear }), the water where it drives (on the line or off it) and the wear (see _weather).
       // wst.ev / evK: 'rain' when it starts to rain, 'dry' when it stops, 'heavy' / 'ease' when a wet point strengthens or eases it (evP: that point); wk: x the tyres' wear (a strategy race's, _stratOn)
-      const WX = opts.weather && !opts.remote ? opts.weather : null;
+      const WX = opts.weather && !opts.remote ? opts.weather : null, E0 = (track.open ? track.raceLen || track.len : this.laps * track.len) / 38;   // (E0: the race's usual time, s)
       this.wst = { on: !!(opts.tyres || WX), tyres: !!opts.tyres, water: this.rain, line: this.rain, profW: (this.rain ? 1 - (1 - WET) * this.rain * this.cold.rk : 1) * this.cold.gk, profB: wxBrk(null, this.rain * this.cold.rk, this.cold.gk), ev: 0, evK: '', wk: 1,
-        plan: wxPlan(WX, this.rain), k: 0, wx: null, evP: -1, med: Array.isArray(WX) };
+        plan: wxPlan(WX, this.rain, E0), k: 0, wx: null, evP: -1, med: Array.isArray(WX) };
       this.wst.wx = this.wst.plan ? this.wst.plan[0] : null;   // (the point under way, or the next one: its at, dur, r0, r1)
+      if (this.wst.plan && this.wst.plan[0].f != null) Object.assign(this.wst, { day: true, E0, E: E0, f: 0, wq: clamp(WXD / E0, 1, 12) });   // (a schedule's day: _wxShare)
       if (opts.tyres) for (const c of this.cars) { c.ty = { k: c.isPlayer && (opts.playerTyre === 'dry' || opts.playerTyre === 'wet') ? opts.playerTyre : tyreFor(this.rain), wear: 0 }; tyreSet(c, 0); }   // (ty.n, bp, bw: the set's burst point, see TYRE_CLIFF)
       // compounds (opts.compounds): every car's slicks one of TYRE_CMP (the rain tyres have none): the player's choice (opts.playerCmp, else by
       // the race's length), the AI's by the race's length and the grid slot (no random draw); new ones at a stop as the car asks (c.pitCmp) or
@@ -8885,19 +8888,34 @@ const Core = (function () {
       M.lv = 1 - Math.exp(-M.d / (MARB.n * T.len)); M.rb = 1 - Math.exp(-M.d / (RUB.n * T.len));
       if (M.lv > 0.001) for (const c of this.cars) if (!c.net && !c.pitG && !c.inPit && c.q && c.q.i >= 0 && !(c.q.k >= 0)) { const m = T.marbleAt(c.q.i, c.q.d), u = T.rubberAt(c.q.i, c.q.d); if (m > 0) c.wet *= 1 - MARB.g * M.lv * m; if (u > 0) c.wet *= 1 + RUB.g * M.rb * u; }   // (not on the pit road: the autopilot's, swept clean)
     }
+    // a schedule's plan (js/vreme-urnik.js dez: points in shares of the race): the player's share (no player: the leader's) moves the points'
+    // times every step, so a point starts when the share gets there, whatever the pace; those to come are estimates by the pace so far (the AI's
+    // tyres, the forecast, the radio), one that is over keeps its real times. wq: the water's clock, quicker in a race shorter than WXD
+    _wxShare() {
+      const W = this.wst, T = this.track, L = T.open ? T.raceLen || T.len : this.laps * T.len, P = this.player, t = this.time; let d = 0;
+      if (P) d = P.finished ? L : P.dist; else for (const c of this.cars) d = Math.max(d, c.finished ? L : c.dist);
+      const f = W.f = Math.max(W.f, clamp(d / L, 0, 1)), E = W.E = (t + 0.1 * W.E0) / (f + 0.1); W.wq = clamp(WXD / E, 1, 12);
+      for (const p of W.plan) {
+        if (p.end) continue;
+        if (f >= p.f && p.t0 == null) p.t0 = t;
+        if (f >= p.f + p.fd) { p.end = true; p.dur = Math.max(0.001, t - p.t0); p.at = t - p.dur; }
+        else { p.at = t + (p.f - f) * E; p.dur = p.fd * E; }
+      }
+    }
     // the rain on its schedule, the water on the road, every car's grip (with tyres); the AI's speed profile follows the grip on the line
     _weather(dt) {
       const W = this.wst, X = W.wx, T = this.track, rk = this.cold.rk;   // (rk: 0 on a road packed with snow, the rain's water does not count for the grip there)
       if (X && this.state === 'racing') {
+        if (W.day) this._wxShare();
         while (W.k < W.plan.length - 1 && this.time >= W.plan[W.k + 1].at) W.wx = W.plan[++W.k];
         const Y = W.wx, r = Y.r0 + (Y.r1 - Y.r0) * clamp((this.time - Y.at) / Y.dur, 0, 1);
         if (this.rain === 0 && r > 0) { W.ev++; W.evK = 'rain'; } else if (this.rain > 0 && r === 0) { W.ev++; W.evK = 'dry'; }
         else if (W.evP !== W.k && this.time >= Y.at && Y.r0 > 0 && Y.r1 > 0 && Math.abs(Y.r1 - Y.r0) >= 0.2) { W.evP = W.k; W.ev++; W.evK = Y.r1 > Y.r0 ? 'heavy' : 'ease'; }   // (a wet point that strengthens or eases the rain: once, at its start)
         this.rain = r;
       }
-      const r = this.rain;
-      if (W.water < r) { W.water = Math.min(r, W.water + (W.med ? dt * (0.3 + r) * (0.3 + r) / WXW : dt / 45 * (0.3 + r))); W.line = W.water; }
-      else { W.water = Math.max(r, W.water - dt / 240); W.line = Math.min(W.water, Math.max(r, W.line - dt / 120)); }
+      const r = this.rain, dw = W.day ? dt * W.wq : dt;   // (dw: the water's clock)
+      if (W.water < r) { W.water = Math.min(r, W.water + (W.med ? dw * (0.3 + r) * (0.3 + r) / WXW : dt / 45 * (0.3 + r))); W.line = W.water; }
+      else { W.water = Math.max(r, W.water - dw / 240); W.line = Math.min(W.water, Math.max(r, W.line - dw / 120)); }
       for (const c of this.cars) { if (c.net) continue;   // (the water where it drives: the racing line dries first)
         const ty = c.ty; let cg = 1;   // (cold tyres after a stop: TCOLD)
         if (ty && ty.cold > 0) { if (c.inPit) ty.co = c.dist; ty.cold = 1 - sstep(0, TCOLD.d * T.len, c.dist - ty.co); if (!c.kt && W.tyres) cg = 1 - TCOLD.g * ty.cold; }
