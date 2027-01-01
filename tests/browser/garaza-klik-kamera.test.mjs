@@ -19,8 +19,8 @@ try {
     // (where the camera stands, where it looks, how the picture is shifted)
     window.__cam = () => { const c = G.camera; c.updateMatrixWorld(true); return [...c.position.toArray(), ...c.quaternion.toArray(), ...c.projectionMatrix.elements]; };
     window.__diff = (a, b) => +Math.max(...a.map((x, i) => Math.abs(x - b[i]))).toFixed(5);
-    // (a point of every kind of part as it is seen now: the middle one of those a grid over the car finds)
-    window.__points = () => { const o = K.P.okvir(), F = {}; for (let y = o[1]; y <= o[3]; y += (o[3] - o[1]) / 24) for (let x = o[0]; x <= o[2]; x += (o[2] - o[0]) / 40) { const h = K.P.partAt(x, y); if (h) (F[h.el || 'sam'] = F[h.el || 'sam'] || []).push([x, y]); }
+    // (a point of every kind of part as it is seen now: the middle one of those a grid over the car finds; not where a colour circle on the floor is under the finger itself)
+    window.__points = () => { const o = K.P.okvir(), F = {}; for (let y = o[1]; y <= o[3]; y += (o[3] - o[1]) / 24) for (let x = o[0]; x <= o[2]; x += (o[2] - o[0]) / 40) { const h = K.P.partAt(x, y), c = G.pick(x, y); if (h && !(c && c.kind === 'col' && !c.near)) (F[h.el || 'sam'] = F[h.el || 'sam'] || []).push([x, y]); }
       return Object.entries(F).map(([e, a]) => [e, ...a[a.length >> 1]]); };
   });
 
@@ -29,10 +29,12 @@ try {
       // 1. A tap on the car: the camera, its look and the picture's shift the same 2 s later, at the first tap, the second, and with the menu open.
       const r = await page.evaluate(async (id) => { const g = __garage, G = Garage3D, K = GarageKlik, o = { id: await __car(id), n: {}, bad: [] };
         for (const [yaw, open] of [[0, false], [1.9, false], [2.2, true]]) { K.back(); K.back(); if (yaw) G._dbg.user.yaw = yaw; if (open) K.M.meni(); await __adv(2.5); const P = __points();
-          for (const [e, x, y] of P) for (const t of ['first', 'second']) { const a = __cam(), h = K.P.partAt(x, y); g.onTap(x, y); await __adv(2); const d = __diff(a, __cam()); o.n[e] = (o.n[e] || 0) + 1; if (d > 1e-4 || (!h && t === 'first')) o.bad.push([e, yaw, open, t, d]); }
+          // (the bonnet alone takes it over the engine, as the user wants it; a tap anywhere else brings it back to the very place, the bonnet shut)
+          const M = P.find(q => q[0] === 'motor'); if (M) { const a = __cam(); g.onTap(M[1], M[2]); await __adv(3); const went = __diff(a, __cam()), mot = K.M.st.mot, c = [[6, 140], [innerWidth - 6, 140], [6, innerHeight / 2]].find(q => !K.P.delMotorja(...q)); if (c) g.onTap(...c); await __adv(3); const d = __diff(a, __cam()); o.mot = (o.mot || []).concat([[went, d]]); if (!mot || went < 0.5 || d > 1e-4 || K.M.st.mot || G.isOpen('hood')) o.bad.push(['motor', yaw, open, mot, went, d, !!c]); if (open && !K.M.st.odprt) K.M.meni(); await __adv(1); }
+          for (const [e, x, y] of P) if (e !== 'motor') for (const t of ['first', 'second']) { const a = __cam(), h = K.P.partAt(x, y); if (h && h.el === 'motor') continue; /* (an open door has left the bonnet under the finger) */ g.onTap(x, y); await __adv(2); const d = __diff(a, __cam()); o.n[e] = (o.n[e] || 0) + 1; if (d > 1e-4 || (!h && t === 'first')) o.bad.push([e, yaw, open, t, d]); }
           const a = __cam(); K.M.zapri(); await __adv(2); const d = __diff(a, __cam()); if (d > 1e-4) o.bad.push(['closing', yaw, open, d]); }
         G.openPart(null); await __adv(2); return o; }, id);
-      T.check(`${w}×${h} ${id}: a tap on any part of the car does not move the camera`, r.id === id && ['vrata', 'zatemnitev', 'platisca'].every(e => Object.keys(r.n).includes(e) || (e === 'platisca' && r.n.gume)) && Object.keys(r.n).length >= 6 && !r.bad.length, J(r));
+      T.check(`${w}×${h} ${id}: a tap on any part of the car does not move the camera, but for the bonnet: over the engine and back`, r.id === id && ['vrata', 'zatemnitev', 'platisca'].every(e => Object.keys(r.n).includes(e) || (e === 'platisca' && r.n.gume)) && Object.keys(r.n).length >= 6 && !r.bad.length, J(r));
 
       // 2. The circles on the floor: whole in the picture, with no button over them, nor the small panel (on a phone under 640 px high with the menu shut); the finger finds each; the car before them.
       const c = await page.evaluate(async (id) => { const G = Garage3D, K = GarageKlik, o = { bad: [], min: 1e9 }; await __car(id); await __home();
@@ -53,15 +55,15 @@ try {
       const w = K.P.kolesa()[1], q = K.P.toScreen(w.p), pick = G.pick; G.pick = (x, y) => pick(x, y); const h = K.P.partAt(q[0], q[1]); o.car = h && h.el; return o; }, id);
     T.check(`${id}: a tap on a circle paints the car at once, free, in the chamber, with no menu, the camera as before it; »Barva« in the menu calls the same show`, r.id === id && r.now && r.busy && !r.menu && r.calls === 1 && r.calls2 === 2 && r.menuSame && r.free && r.cam < 1e-4 && r.cam2 < 1e-4, J(r)); }
 
-  // 4. A wheel: »Platišča | Gume«. Buying the tyres leaves the rims, buying the rims leaves the tyres; the last choice kept until the garage is left.
+  // 4. A wheel: »Platišča | Gume«. Buying the tyres leaves the rims, buying the rims leaves the tyres; the tap says which is open (P2f).
   for (const id of ['levs', 'truck']) { const r = await page.evaluate(async (id) => { const g = __garage, G = Garage3D, K = GarageKlik, P = K.P, o = { id: await __car(id) }; K.back(true); await __adv(1);
-      const at = () => __points().find(q => ['platisca', 'gume'].includes(q[0])), tap = async () => { const q = at(); g.onTap(q[1], q[2]); await __adv(1); }, B = () => [...document.querySelectorAll('#g-klik .gk-glava [data-a^="kolo:"]')], sel = () => B().filter(b => b.classList.contains('on')).map(b => b.dataset.a).join();
+      const tap = async (guma) => { G.frame(0.03); const f = G.rimOf(G.cur), w = P.kolesa().find(w => P.faces(w) > 0.3), q = P.toScreen(w.p.clone().add({ x: 0, y: -w.r * (guma ? (1 + f) / 2 : f / 2), z: 0 })); g.onTap(q[0], q[1]); await __adv(1); }, B = () => [...document.querySelectorAll('#g-klik .gk-glava [data-a^="kolo:"]')], sel = () => B().filter(b => b.classList.contains('on')).map(b => b.dataset.a).join();
       await tap(); o.first = K.M.st.el; o.names = B().map(b => b.textContent.trim()); o.sel = sel(); const a = __cam(); const own = (e) => P.has(e);
       const other = (e) => { for (let k = 1; k < 13; k++) if (k !== own(e) && P.owns(e, k) === false) return k; for (let k = 1; k < 13; k++) if (k !== own(e)) return k; };
       const buy = async (e) => { B().find(b => b.dataset.a === 'kolo:' + e).click(); await __adv(1); if (K.M.st.el !== e) K.M.act('kolo', e); const before = [own('platisca'), own('gume')], k = other(e); K.M.izberi(k); await __adv(1); K.M.kupi(); await __quiet(); return { k, before, after: [own('platisca'), own('gume')], el: K.M.st.el, vg: !!document.querySelector('#g-klik .gk-list .vg') }; };
-      o.gume = await buy('gume'); o.plat = await buy('platisca'); o.cam = __diff(a, __cam()); K.M.act('kolo', 'gume'); await __adv(1); K.back(); K.back(); await tap(); o.kept = K.M.st.el; o.keptSel = sel(); K.back(true); await __adv(0.5); await tap(); o.anew = K.M.st.el; K.back(true); K.open('hauba'); await __adv(0.5); o.elsewhere = B().length; K.back(); K.back(); return o; }, id);
-    T.check(`${id}: a wheel offers »Platišča | Gume«, the rims first; tyres and rims are bought each on its own; the last choice is kept until the garage is left; the camera still`, r.id === id && r.first === 'platisca' && r.names.join('|') === 'Platišča|Gume' && r.sel === 'kolo:platisca'
-      && r.gume.after[1] === r.gume.k && r.gume.after[0] === r.gume.before[0] && r.plat.after[0] === r.plat.k && r.plat.after[1] === r.plat.before[1] && r.kept === 'gume' && r.keptSel === 'kolo:gume' && r.anew === 'platisca' && !r.elsewhere && r.cam < 1e-4, J(r)); }
+      o.gume = await buy('gume'); o.plat = await buy('platisca'); o.cam = __diff(a, __cam()); K.M.act('kolo', 'gume'); await __adv(1); K.back(); K.back(); await tap(); o.rim = K.M.st.el; o.rimSel = sel(); K.back(true); await __adv(0.5); await tap(true); o.tyre = K.M.st.el; o.tyreSel = sel(); K.back(true); K.open('krilo'); await __adv(0.5); o.elsewhere = B().length; K.back(); K.back(); return o; }, id);
+    T.check(`${id}: a wheel offers »Platišča | Gume«; tyres and rims are bought each on its own; a tap on the rim opens the rims, on the tyre the tyres, whatever was chosen last; the camera still`, r.id === id && r.first === 'platisca' && r.names.join('|') === 'Platišča|Gume' && r.sel === 'kolo:platisca'
+      && r.gume.after[1] === r.gume.k && r.gume.after[0] === r.gume.before[0] && r.plat.after[0] === r.plat.k && r.plat.after[1] === r.plat.before[1] && r.rim === 'platisca' && r.rimSel === 'kolo:platisca' && r.tyre === 'gume' && r.tyreSel === 'kolo:gume' && !r.elsewhere && r.cam < 1e-4, J(r)); }
   // 5. Only the finger and the mouse move the camera: its place, look and the picture's shift the same before, during and after painting, fitting a
   // wheel and an engine, the service, choosing a part in the menu, opening and closing it, and another car; at the view the player left it in. (The user's decision: one distance for all the cars, another for all the trucks.)
   for (const [w, h] of [[412, 915], [844, 390]]) { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => __adv(1));

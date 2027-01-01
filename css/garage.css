@@ -434,6 +434,12 @@ html.gk-polno .g-low { visibility: hidden; } html.gk-mir .g-low * { pointer-even
 #g-klik .gk-vec button.on { background: #ffac30; color: #20160a; }
 #g-klik .gk-vec button.br { padding: 0; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); } #g-klik .gk-vec button.br.on { box-shadow: 0 0 0 1.5px #14110a, 0 0 0 4px #ffac30; margin: 4px 3px; height: 30px; min-width: 30px; }
 
+/* prst: vsak gumb ploskve ima vsaj 44 px visoko površino za dotik, videti je enak (vrstici z vodoravnim pomikanjem bi rob odrezali, zato imata odmik in enako velik negativni rob) */
+#g-klik .gk-cip, #g-klik .gk-vec { padding-block: 7px; margin-block: -7px; } #g-klik .gk-vec:empty { margin-block: 0; padding-block: 0; }
+#g-klik .gk-cip button, #g-klik .gk-vec button, #g-klik .gk-glava button, #g-klik .gk-vr button { position: relative; } #g-klik .gk-cip button { min-width: 44px; }
+#g-klik .gk-cip button::before, #g-klik .gk-vec button::before, #g-klik .gk-glava button::before, #g-klik .gk-vr button::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+#g-klik[data-n="nizko"] .gk-glava button::before { margin-top: -1px; }
+
 /* majhen telefon: brez vrstice skupin (deli vseh skupin so v eni vrstici, pred vsako skupino je njena ikona), nižje možnosti */
 #g-klik[data-n="nizko"] { gap: 7px; }
 #g-klik[data-n="nizko"] .gk-sk { display: none; }

@@ -1960,13 +1960,15 @@ const Render = (function () {
       kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); };
     const spoilerOn = (id) => !!(kx.deli && kx.deli[id] && M.def && M.def.mounts && M.def.mounts[id]);
     K.stock = (id, fn) => { if (!spoilerOn(id)) own(id, fn); };
-    K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
+    // ('vrata2', the rear doors: the front ones' option unless deli.vrata2 says its own (0: stock), on mounts.vrata.zadaj; K.deliN: the option an element shows)
+    K.deliN = (id) => { const d = kx.deli || {}; return (id === 'vrata2' && d.vrata2 == null ? d.vrata : d[id]) || 0; };
+    K.deli = (id, stock, around) => { const n = K.deliN(id), mo = M.def && M.def.mounts, r2 = id === 'vrata2', fm = mo && mo.vrata, m = r2 ? fm && fm.zadaj && Object.assign({}, fm, { split: null, frame: null, lexOut: 0 }, fm.zadaj) : mo && mo[id]; let ok = false;
       (kx.drawn || (kx.drawn = {}))[id] = 1;
       if (id === 'aero' && typeof DELI !== 'undefined' && DELI.SPOJLERJI) { const T = DELI.SPOJLERJI.slice(0, 3), at = (x) => T[x > 0.55 * M.a ? 0 : x < -0.55 * M.b ? 2 : 1];
         for (const t of T) kx.scope('cut', (x) => at(x) !== t, () => K.stock(t, stock));
         for (const t of T) if (spoilerOn(t)) K.deli(t, () => {});
         return 0; }
-      if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
+      if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, r2 ? 'vrata' : id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
       if (!ok) own(id, stock);
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
@@ -3202,8 +3204,9 @@ const Render = (function () {
   // behind the cabin: the R7's black louvres, the LM's bodywork): group 1 of theirs is empty, their panes W, L, D (Core, model.panes)
   const GLASS_BLUE = { rally: 1, lm: 1 };
   function findGlass(v) {
-    const geo = v.body.geometry, p = geo.attributes.position.array, c = geo.attributes.color && geo.attributes.color.array, groups = [[], [], [], []];
+    const geo = v.body.geometry, p = geo.attributes.position.array, W = geo.userData && geo.userData.__win; let c = geo.attributes.color && geo.attributes.color.array; const groups = [[], [], [], []];
     if (!c || (v.fp && !v.fp.lm)) return groups;   // (the ORKAN: its body has no glass, only bare carbon near the glass's colour; its panes are the two mirrors', fMirStep)
+    if (W && W.c0) { c = c.slice(); W.gl.forEach((i, j) => c.set(W.c0.subarray(j * 3, j * 3 + 3), i * 3)); }   // (the garage's: its film has darkened the panes (Garage3D's winTint): by their colour as built, else a broken pane behind a film showed no cracks)
     const blue = v.car && v.car.m && GLASS_BLUE[v.car.m.body] ? 0.025 : -1;
     const isGlass = (i) => c[i + 2] - c[i] > blue && ((Math.abs(c[i] - 0.1) < 0.02 && Math.abs(c[i + 1] - 0.13) < 0.02 && Math.abs(c[i + 2] - 0.19) < 0.02) || (Math.abs(c[i] - 0.04) < 0.02 && Math.abs(c[i + 1] - 0.05) < 0.02 && Math.abs(c[i + 2] - 0.08) < 0.02));
     // a door's glass is side glass of its side whichever way a triangle of it faces: the wedge of a door window's warped front quad faces up or

@@ -70,7 +70,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       prtljaznik: { x: [-3.05, -3.05], face: [-3.048, 0.82, 1.34], w: 0.78, part: 'tailgate' },
       // (js/deli/bok.js) the mirrors on the doors' front corners; the doors from the B-pillar to the fender
       ogledala: { x: 1.32, y: 1.64, z: 1.14, w: 0.18, h: 0.24, d: 0.15, z0: 1.015 },
-      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25] },
+      vrata: { x: [0.08, 1.45], y: [0.93, 1.33], handle: [0.3, 1.3, 1.058, 0.16, 0.035], win: [[0.14, 0.04], [1.3, 0.04], [0.86, 0.9], [0.14, 0.9]], frame: [0.02, 0.14, 0.9, 1.0], netIn: 0.003, rub: 0.84, crease: [0.98, 1.25],
+        zadaj: { host: ['body', 'body'], x: [-0.68, 0.08], handle: [-0.52, 1.3, 1.058, 0.16, 0.035], win: [[-0.64, 0.04], [0.01, 0.04], [0.01, 0.9], [-0.64, 0.9]], frame: [-0.68, -0.64, 0.9, 1.0], rubSide: true } },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.1, 0.18], a: [70, 125] },
       // (js/deli/barve.js) the looks; the stripes over the bonnet and the cab's roof (not over the open bed); the decals over the number's
       // height on the doors, on the fenders, on the bed's sides, the bonnet and the roof; the fuel cap on the right behind the cab's door
@@ -129,6 +130,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.number(0.8, 1.06, sd * 1.06, 0.36, { dir: f, host: door });
           K.hinge(door, [1.45, 0.8, sd * 1.05], [1.45, 1.36, sd * 1.05]);
         }
+        K.deli('vrata2', () => {});   // (the rear doors: stock none of their own; mounts.vrata.zadaj)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.3, 1.3, sd * 1.058, 0.16, 0.035, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });
         // the dark flares over all six wheels, the mud flaps behind the last ones, the steps under the doors
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.56, 0.64, sd * 1.0, sd * 1.1, DK);

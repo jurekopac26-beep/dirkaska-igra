@@ -47,7 +47,7 @@ try {
       const r = await page.evaluate(async ([id, open]) => { const g = __garage, G = Garage3D, K = GarageKlik, o = { id: await __car(id), parts: {}, bad: [] };
         const doors = ['doorL', 'doorR', 'door2L', 'door2R'], wins = Object.keys(G.winState || {}).filter(k => k !== 'tint'), hit = (h) => { const p = G.pick; G.pick = () => Object.assign({ kind: 'car' }, h); try { g.onTap(0, 0); } finally { G.pick = p; } };
         const has = (n) => { const was = Object.keys(G.openAll); const y = G.openPart(n); if (y) G.openPart(n); return !!y || was.includes(n); };
-        const L = [...doors.map(n => ['vrata', n, { key: 'car:door', part: n }]), ['hauba', 'hood', { key: 'car:hood', part: 'hood' }], ['prtljaznik', 'trunk', { key: 'car:trunk', part: 'trunk' }], ['prtljaznik', 'tailgate', { key: 'car:trunk', part: 'tailgate' }]].filter(q => has(q[1])); await __adv(2); G.openPart(null); await __adv(2);
+        const L = [...doors.map(n => ['vrata', n, { key: 'car:door', part: n }]), ['prtljaznik', 'trunk', { key: 'car:trunk', part: 'trunk' }], ['prtljaznik', 'tailgate', { key: 'car:trunk', part: 'tailgate' }]].filter(q => has(q[1])); await __adv(2); G.openPart(null); await __adv(2);
         const w0 = JSON.stringify(G.winState), all = () => Object.keys(G.openAll).filter(k => G.openAll[k] > 0.95).sort().join(), d0 = __at().d;
         if (open) { K.open('platisca'); K.M.meni(); await __adv(1); } const d1 = __at().d;
         const see = (el, n, what) => { const s = K.M.st, d = __at().d; if (g.shows(el, id) && (s.el !== el || !G._dbg.dim)) o.bad.push([n, what, 'not chosen', s.el]); if (d < Math.min(d0, d1) - 0.03) o.bad.push([n, what, 'nearer', d, d0, d1]); };
@@ -55,8 +55,10 @@ try {
         for (const [el, n, h] of L) { if (K.M.st.el === el && el !== 'vrata') { } hit(h); await __adv(2.5); up.splice(up.indexOf(n), 1); see(el, n, 'next'); if (all() !== up.slice().sort().join()) o.bad.push([n, 'next touch', all(), up.join()]); }
         for (const n of wins) { const a = JSON.parse(JSON.stringify(G.winState)); hit({ key: 'car:win', part: n }); await __adv(2.5); const b = G.winState; o.parts['win ' + n] = 1; see('zatemnitev', n, 'window'); if (Math.abs(b[n] - a[n]) < 0.5 || wins.some(k => k !== n && b[k] !== a[k])) o.bad.push([n, 'window, first', a, b]); if (all()) o.bad.push([n, 'a door with the window', all()]);
           hit({ key: 'car:win', part: n }); await __adv(2.5); if (Math.abs(G.winState[n] - a[n]) > 0.01) o.bad.push([n, 'window, next', a, G.winState]); }
+        // (the bonnet opens and the camera goes over the engine; the next touch beside it shuts it and the camera is back where it was)
+        if (has('hood')) { G.openPart(null); K.back(); K.back(); await __adv(3); const c = () => G.camera.position.toArray(), a = c(); hit({ key: 'car:hood', part: 'hood' }); await __adv(3); o.parts.hood = 1; if (all() !== 'hood' || !K.M.st.mot || !G.bayCamOn) o.bad.push(['hood', 'first touch', all(), K.M.st.mot]); hit({ key: 'car:door', part: 'doorR' }); await __adv(3); const b = c(); if (all() || K.M.st.mot || K.M.st.el || a.some((v, i) => Math.abs(v - b[i]) > 0.01)) o.bad.push(['hood', 'next touch', all(), K.M.st.el, a, b]); }
         o.same = JSON.stringify(G.winState) === w0; K.back(); K.back(); return o; }, [id, open]);
-      const n = Object.keys(r.parts); T.check(`${id}, the menu ${open ? 'open' : 'shut'}: every door, window, bonnet and boot opens at the first touch and is chosen, the next one shuts it, nothing else moves, the camera no nearer`, r.id === id && n.length >= 4 && n.includes('hood') && !r.bad.length, J(r)); } }
+      const n = Object.keys(r.parts); T.check(`${id}, the menu ${open ? 'open' : 'shut'}: every door, window and boot opens at the first touch and is chosen, the next one shuts it, nothing else moves, the camera no nearer; the bonnet opens with the camera over the engine`, r.id === id && n.length >= 4 && n.includes('hood') && !r.bad.length, J(r)); } }
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally { await browser.close(); await srv.close(); }
 T.done();

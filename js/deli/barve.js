@@ -367,11 +367,12 @@
     12: { spec: 1.4, env: 1.2, jambs: true }, 13: { spec: 1.5, pearl: 1, env: 1.2 }, 14: { spec: 1.5, cham: 1.25, env: 1.2 }, 15: { spec: 1.8, env: 1.4 }, 16: { spec: 2, env: 1.5, metal: 0.3 } };
   // crte: the stripes' sheen (spec, metal, pearl, refl: they glow back at night)
   const SFIN = { 7: { spec: 1.3, metal: 0.8 }, 8: { refl: 1 }, 9: { spec: 1.3 }, 10: { spec: 1.3 }, 11: { spec: 1.4, metal: 0.9 }, 12: { spec: 1.4, pearl: 1 }, 13: { spec: 1.3 }, 15: { spec: 1.6 }, 16: { spec: 1.8, metal: 0.4 } };
-  // zatemnitev: the glass's tint colour and how much of it, mirror (its sky), cham (a hue turning with the angle)
+  // zatemnitev: the glass's tint colour and how much of it, mirror (its glint; the sky in it, which multiplies the colour under it, held
+  // back (cgD): a blue or a silver mirror came out black under a dark ceiling), cham (a hue turning with the angle)
   const TINT = { 1: { c: [0.03, 0.035, 0.04], a: 0.35 }, 2: { c: [0.03, 0.035, 0.04], a: 0.65 }, 3: { c: [0.015, 0.015, 0.02], a: 0.9 }, 4: { c: [0.18, 0.34, 0.62], a: 0.6, mirror: 1 },
-    5: { c: [0.1, 0.1, 0.11], a: 0.4, mirror: 0.4 }, 6: { c: [0.06, 0.06, 0.07], a: 0.7, mirror: 0.4 }, 7: { c: [0.55, 0.57, 0.6], a: 0.65, mirror: 1.2 }, 8: { c: [0.02, 0.02, 0.025], a: 0.9, mirror: 0.4 },
-    9: { c: [0.04, 0.04, 0.04], a: 0.35 }, 10: { c: [0.03, 0.03, 0.03], a: 0.65 }, 11: { c: [0.01, 0.01, 0.012], a: 0.9 }, 12: { c: [0.32, 0.16, 0.42], a: 0.55, mirror: 0.6, cham: 1 },
-    13: { c: [0.08, 0.1, 0.14], a: 0.12 }, 14: { c: [0.04, 0.05, 0.07], a: 0.35 }, 15: { c: [0.03, 0.035, 0.05], a: 0.65 }, 16: { c: [0.012, 0.014, 0.02], a: 0.9 } };
+    5: { c: [0.24, 0.24, 0.26], a: 0.5, mirror: 0.4 }, 6: { c: [0.14, 0.14, 0.155], a: 0.7, mirror: 0.4 }, 7: { c: [0.55, 0.57, 0.6], a: 0.8, mirror: 1.2 }, 8: { c: [0.05, 0.05, 0.057], a: 0.9, mirror: 0.4 },
+    9: { c: [0.1, 0.085, 0.065], a: 0.6 }, 10: { c: [0.055, 0.046, 0.034], a: 0.75 }, 11: { c: [0.014, 0.011, 0.008], a: 0.92 }, 12: { c: [0.32, 0.16, 0.42], a: 0.55, mirror: 0.6, cham: 1 },
+    13: { c: [0.13, 0.22, 0.3], a: 0.5 }, 14: { c: [0.07, 0.14, 0.19], a: 0.55 }, 15: { c: [0.03, 0.07, 0.1], a: 0.7 }, 16: { c: [0.008, 0.02, 0.032], a: 0.92 } };
   // luc_pod_avtom: the colours (hex), the mode (steady, duo: front and rear, brake: brighter red when braking, breath, cycle, rainbow, run:
   // the colours running round the car, blink: amber at the sides when it turns), rings (in the wheels too), k (how bright)
   const GLOW = { 1: { c: [0x2a6dff] }, 2: { c: [0x18e0d0] }, 3: { c: [0xa040ff] }, 4: { c: [0xff2a2a] }, 5: { c: [0x20d0ff, 0xff30c0], mode: 'duo' }, 6: { c: [0x20d0ff, 0xff30c0], mode: 'duo', brake: true },
@@ -400,7 +401,7 @@
           'float dlPe = uDlA.w * dlP + uDlS.z * dlS; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.55 + vec3(0.45, 0.4, 0.47), clamp(dlPe * dlF * dlF * 1.6, 0.0, 1.0));',
           '#ifdef USE_COLOR', 'float dlGl = 1.0 - step(0.05, min(distance(vColor.rgb, vec3(0.1, 0.13, 0.19)), distance(vColor.rgb, vec3(0.04, 0.05, 0.08))));', '#else', 'float dlGl = 0.0;', '#endif',
           '{ vec3 gc = mix(diffuseColor.rgb, uDlG.rgb, uDlG.a); if (uDlG2.y > 0.0) gc = max(dlHue(gc, dlF * 3.0 * uDlG2.y), vec3(0.0)); diffuseColor.rgb = mix(diffuseColor.rgb, gc, dlGl); }'].join('\n'))
-        .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, uDlA.y * dlP);')
+        .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength *= mix(1.0, uDlA.x, dlP) * mix(1.0, uDlS.x, dlS) * mix(1.0, uDlG2.x > 0.0 ? 1.0 + uDlG2.x * 1.5 : 1.0 - 0.7 * uDlG.a, dlGl);\ncgD = max(cgD, max(uDlA.y * dlP, uDlG2.x > 0.0 ? 0.9 * dlGl : 0.0));')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uDlB.y * dlS + dlR) * uDlN * 0.7;');
     };
     mat.customProgramCacheKey = () => key0 + '|DL';

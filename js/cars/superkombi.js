@@ -77,7 +77,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // net's and the light glass's window from the B-pillar, raked short of the glass's twist: between the sections at 0.38 and 1.31 its
       // left side bulges up to 15 mm out of the window band they lie on); the brakes through the slicks' spokes, the centre-lock nut
       ogledala: { x: 1.1, y: 1.12, z: 0.92, w: 0.1, h: 0.08, d: 0.13, z0: 0.86 },
-      vrata: { x: [-0.06, 1.12], y: [0.34, 0.99], handle: [-0.02, 0.9, 0.907, 0.14, 0.03], win: [[-0.03, 0.07], [0.85, 0.07], [0.55, 0.9], [-0.03, 0.9]], frame: [-0.06, -0.03, 0.9, 0.93] },
+      vrata: { x: [-0.06, 1.12], y: [0.34, 0.99], handle: [-0.02, 0.9, 0.907, 0.14, 0.03], win: [[-0.03, 0.07], [0.85, 0.07], [0.55, 0.9], [-0.03, 0.9]], frame: [-0.06, -0.03, 0.9, 0.93],
+        zadaj: { host: ['quarterL', 'quarterR'], x: [-0.99, -0.06], handle: [-0.88, 0.9, 0.907, 0.14, 0.03], win: [[-0.95, 0.07], [-0.13, 0.07], [-0.13, 0.9], [-0.95, 0.9]], frame: [-0.99, -0.95, 0.9, 0.93], rubSide: true } },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2, lock: true },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet and the roof in place of the livery's twin ones (the side band
       // stays); the decals above the side band on the doors and the sliding door, on the bonnet beside the stripes and the roof; the sun
@@ -174,6 +175,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.hinge(sd < 0 ? 'doorL' : 'doorR', [1.1, 0.3, sd * 0.9], [1.1, 0.95, sd * 0.9]);
         }
         // (the handles and the mirrors; the garage's doors and mirrors in their place: K.deli, mounts.vrata, ogledala)
+        K.deli('vrata2', () => {});   // (the rear doors: stock none of their own; mounts.vrata.zadaj)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.02, 0.9, sd * 0.913, 0.14, 0.03, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(1.1, 1.12, sd * 0.92, { col: B, w: 0.1, h: 0.08, d: 0.13 }); });
         // ---- the nose: rectangular lamps in a black band, the slot between them; the deep front spoiler (the loft's end under the bumper's

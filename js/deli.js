@@ -399,6 +399,8 @@ var DELI = (function () {
     deli = split(deli);
     const mounts = M && M.def && M.def.mounts;
     for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= (SPOJLERJI.includes(id) ? 2 : 1) && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
+    // (vrata2: the rear doors' own option beside the front ones' (vrata), 0 = stock; none of its own: they show the front ones')
+    if (deli.vrata2 != null) { const n = Math.round(+deli.vrata2); if (n >= 0 && n <= 16 && n !== (out.vrata || 0) && (!M || (mounts && mounts.vrata && mounts.vrata.zadaj))) out.vrata2 = n; }
     return out;
   }
   // the drawn parts' key (render.js: a car with parts has a body of its own, cached by it): '' when nothing of them shows on M

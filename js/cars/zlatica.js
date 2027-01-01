@@ -68,7 +68,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -0.8, z: 0.45, fin: [-1.4, 0], front: [0.1, 0.45] },
       zaluzije: { x0: -1.92, y0: 0.85, x1: -1.78, y1: 1.30, w: 0.56 },
       ogledala: { x: 0.70, y: 0.97, z: 0.86, w: 0.09, h: 0.08, d: 0.13, z0: 0.78, fwd: 0.06, up: 0.02, sail: [[0.79, 0], [0.62, 0], [0.66, 0.24], [0.76, 0.14]] },
-      vrata: { x: [-0.22, 0.79], y: [0.32, 0.92], handle: [-0.10, 0.86, 0.85, 0.13, 0.026], win: [[-0.18, 0.07], [0.62, 0.07], [0.36, 0.93], [-0.18, 0.93]], frame: [-0.22, -0.185, 0.9, 0.98] },
+      vrata: { x: [-0.22, 0.79], y: [0.32, 0.92], handle: [-0.10, 0.86, 0.85, 0.13, 0.026], win: [[-0.18, 0.07], [0.62, 0.07], [0.36, 0.93], [-0.18, 0.93]], frame: [-0.22, -0.185, 0.9, 0.98],
+        zadaj: { host: ['quarterL', 'quarterR'], x: [-0.97, -0.22], handle: [-0.85, 0.86, 0.873, 0.13, 0.026], win: [[-0.91, 0.07], [-0.25, 0.07], [-0.25, 0.93], [-0.91, 0.93]], frame: [-0.97, -0.925, 0.9, 0.98], rubSide: true } },
       zavore: { s: 1 }, matice: { k: 4, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.26, 0.45], x: [[-1.70, 0.36], [0.88, 1.88]] },   // (the roof and the bonnet only: not over the bumpers' tops and the lamps' face)
@@ -187,9 +188,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // ---- the doors: the start numbers on the front doors, the handles ----
         const nums = (handles) => { for (const sd of [-1, 1]) { const f = sd < 0 ? '-z' : 'z', h = sd < 0 ? 'doorL' : 'doorR';
             K.number(0.3, 0.66, sd * (pr(0.3, 'w') + 0.01), 0.2, { dir: f, w: 0.34, host: h });
-            if (handles) { K.rect(-0.10, 0.86, sd * (pr(-0.10, 'w') + 0.008), 0.13, 0.026, B, { dir: f, host: h });
-              K.rect(-0.85, 0.86, sd * (pr(-0.85, 'w') + 0.008), 0.13, 0.026, B, { dir: f, host: 'body' }); } } };
+            if (handles) { K.rect(-0.10, 0.86, sd * (pr(-0.10, 'w') + 0.008), 0.13, 0.026, B, { dir: f, host: h }); } } };
         K.deli('vrata', () => nums(true), (n) => { if (n) nums(false); });
+        K.deli('vrata2', () => { for (const sd of [-1, 1]) K.rect(-0.85, 0.86, sd * (pr(-0.85, 'w') + 0.008), 0.13, 0.026, B, { dir: sd < 0 ? '-z' : 'z', host: 'body' }); });   // (the rear doors': mounts.vrata.zadaj)
         // ---- the nose: two round lamps a side in the face (it leans back 0.092); the outer one larger, in a frame in paint ----
         const fx = (y) => 1.925 - 0.092 * (y - 0.596), HL = (sd) => (sd < 0 ? 'headL' : 'headR');
         const circ = (z, y, r, n, dx) => { const p = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2, yy = y + Math.sin(a) * r; p.push([fx(yy) + dx, yy, z + Math.cos(a) * r]); } return p; };

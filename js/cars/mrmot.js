@@ -68,7 +68,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -0.68, z: 0.32, fin: [-1.02, -0.35], side: true, front: [-0.17, 0.45] },
       zaluzije: { x0: -1.6, y0: 1.01, x1: -1.1, y1: 1.33, w: 0.5 },
       ogledala: { x: 0.6, y: 0.97, z: 0.87, w: 0.09, h: 0.08, d: 0.14, z0: 0.8, fwd: 0.06, up: 0.02, sail: [[0.69, 0], [0.52, 0], [0.56, 0.24], [0.66, 0.14]] },
-      vrata: { x: [-0.19, 0.79], y: [0.32, 0.9], handle: [-0.08, 0.82, 0.85, 0.13, 0.026], win: [[-0.17, 0.07], [0.62, 0.07], [0.02, 0.93], [-0.17, 0.93]], frame: [-0.2, -0.165, 0.9, 0.98] },
+      vrata: { x: [-0.19, 0.79], y: [0.32, 0.9], handle: [-0.08, 0.82, 0.85, 0.13, 0.026], win: [[-0.17, 0.07], [0.62, 0.07], [0.02, 0.93], [-0.17, 0.93]], frame: [-0.2, -0.165, 0.9, 0.98],
+        zadaj: { host: ['quarterL', 'quarterR'], x: [-0.82, -0.2], handle: [-0.72, 0.82, 0.856, 0.15, 0.028], win: [[-0.79, 0.07], [-0.24, 0.07], [-0.24, 0.93], [-0.77, 0.93]], frame: [-0.82, -0.79, 0.9, 0.98], rubSide: true } },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 }, barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.26, 0.45], x: [[-1.08, 0.0], [0.82, 1.88]] },
       nalepke: { side: [[-0.15, 0.75], [0.92, 1.52], [-1.6, -0.95]], y: [0.62, 0.84], hood: { x: [1.66, 1.86], z: [0.06, 0.4] }, roof: { x: [-1.0, -0.45] } },
@@ -162,7 +163,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.number(0.3, 0.66, sd * (pr(0.3, 'w') + 0.01), 0.22, { dir: f, w: 0.36, host: h });
           if (handles) K.rect(-0.08, 0.82, sd * (pr(-0.08, 'w') + 0.008), 0.15, 0.028, B, { dir: f, host: h }); } };
         const vrata = K.deli('vrata', () => nums(true), (n) => { if (n) nums(false); });
-        for (const sd of [-1, 1]) K.rect(-0.72, 0.82, sd * (pr(-0.72, 'w') + 0.008), 0.15, 0.028, B, { dir: sd < 0 ? '-z' : 'z' });
+        K.deli('vrata2', () => { for (const sd of [-1, 1]) K.rect(-0.72, 0.82, sd * (pr(-0.72, 'w') + 0.008), 0.15, 0.028, B, { dir: sd < 0 ? '-z' : 'z' }); });
         for (const id of ['crte', 'nalepke', 'celjusti', 'zamasek', 'streha']) K.deli(id, () => {});   // (stock: none; the garage's over the livery, the fuel cap, the roof)
 
         // ---- the nose: the rounded-rectangle head lamps (a dark bezel, the glass, two equal round lenses in each), the narrow orange

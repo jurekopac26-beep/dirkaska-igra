@@ -375,16 +375,17 @@
       const s = dir[0] === '-' ? -1 : 1, ax = dir.slice(-1), outS = Math.sign(z) || 1, at = (u, v, du, dv, col) => {   // (u: along it, out from the car's middle (front, rear) or forward (a side))
         const uu = ax === 'x' ? outS * u : s * u; pane(ax === 'x' ? x : x + uu, y + v, ax === 'x' ? z + uu : z, du, dv, col, dir, o, 0.002); };
       if (L.seq) { const k = L.seq; for (let i = 0; i < k; i++) { const t = (i + 0.5) / k, c = [AMB2[0] + (AMB[0] - AMB2[0]) * t, AMB2[1] + (AMB[1] - AMB2[1]) * t, AMB2[2] + (AMB[2] - AMB2[2]) * t];
-        at(-w / 2 + w * t, L.drl ? -h * 0.18 : 0, w / k * 0.8, L.drl ? h * 0.42 : h * 0.62, c); } }
+        const q = L.drl ? 0.42 : L.grow ? 0.22 + 0.6 * t : L.low ? 0.3 : 0.62;   // (grow: the segments taller outwards, low: a slim line of them)
+        at(-w / 2 + w * t, L.drl ? -h * 0.18 * L.drl : 0, w / k * 0.8, h * q, c); } }
       else if (L.leds) { const k = L.leds; for (let i = 0; i < k; i++) at(-w / 2 + w * (i + 0.5) / k, 0, Math.min(h * 0.5, w / k * 0.6), h * 0.5, L.dot || AMB); }
       else if (L.bulb) at(w * 0.1, 0, h * 0.62, h * 0.62, L.bulb);
-      if (L.drl) at(0, h * 0.3, w * 0.94, h * 0.2, WHITE); };
+      if (L.drl) at(0, h * 0.3 * L.drl, w * 0.94, h * 0.2, WHITE); };   // (drl 1: the white line over the amber, -1: under it)
     // the option: the front's look, the repeater's (on the fenders, or on the mirrors), the rear's (k: segments; null: none)
     const looks = [
       { lens: AMB, rib: true }, { lens: CLEAR, bulb: AMB }, { lens: SMK, bulb: AMB2 }, { lens: AMB, frame: CH },
       { lens: CLEAR, leds: 4 }, { lens: SMK, leds: 4 }, { lens: CLEAR, leds: 4, mirror: true }, { lens: CLEAR, leds: 4, frame: CH },
-      { lens: [0.14, 0.14, 0.15], seq: 5 }, { lens: SMK, seq: 5 }, { lens: [0.14, 0.14, 0.15], seq: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true },
-      { lens: CLEAR, leds: 5, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: true, rear: true }, { lens: SMK, seq: 6, drl: true, rear: true, mirror: true, frame: CH }];
+      { lens: [0.14, 0.14, 0.15], seq: 5 }, { lens: [0.3, 0.3, 0.33], seq: 5, low: true }, { lens: [0.14, 0.14, 0.15], seq: 3, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, drl: 1 },
+      { lens: CLEAR, leds: 7, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 6, grow: true, rear: true }, { lens: [0.14, 0.14, 0.15], seq: 4, drl: -1, rear: true }, { lens: SMK, seq: 6, drl: 1, rear: true, mirror: true, frame: CH }];
     const L = looks[n - 1]; if (!L) return;
     const seqLike = L.seq || L.leds, fw = seqLike ? F.w * 1.12 : F.w, fh = L.drl ? F.h * 1.2 : seqLike ? F.h * 0.8 : F.h;
     for (const sd of [-1, 1]) {

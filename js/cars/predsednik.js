@@ -89,7 +89,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // chrome to the A-pillar's, its rubbing strip on the chrome line; the rear doors keep theirs). No brakes (zavore) nor nuts (matice):
       // the stock wheels are full chrome hubcaps, a cone over the whole face (render.js 'retro'), that hide them
       ogledala: { x: 1.1, y: 1.0, z: 0.975, w: 0.07, h: 0.075, d: 0.09, z0: 0.88 },
-      vrata: { x: [0.194, 1.226], y: [0.3, 0.928], handle: [0.33, 0.83, 0.979, 0.17, 0.035], win: [[0.2, 0.05], [1.236, 0.05], [1.236, 0.145], [0.8, 0.9], [0.8, 0.945], [0.2, 0.945]], rub: 0.611, crease: [0.48, 0.76], netIn: 0.003 },
+      vrata: { x: [0.194, 1.226], y: [0.3, 0.928], handle: [0.33, 0.83, 0.979, 0.17, 0.035], win: [[0.2, 0.05], [1.236, 0.05], [1.236, 0.145], [0.8, 0.9], [0.8, 0.945], [0.2, 0.945]], rub: 0.611, crease: [0.48, 0.76], netIn: 0.003,
+        zadaj: { host: ['door2L', 'door2R'], x: [-1.55, -0.54], handle: [-1.42, 0.83, 0.979, 0.17, 0.035], win: [[-1.52, 0.05], [-0.58, 0.05], [-0.58, 0.945], [-1.52, 0.945]], rubSide: true } },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet, the roof and the boot lid (not over the glass), the side ones
       // over the chrome line (dy); the decals on the front doors, the wings ahead of them and the rear doors, on the bonnet and the
       // roof; the sun strip on the windscreen's top; the fuel cap on the right rear wing; the calipers
@@ -169,10 +170,11 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const zm = K.deli('zmigavci', () => D2.side([[2.84, 0.66], [2.95, 0.66], [2.95, 0.7], [2.84, 0.7]], AMB, null, 0.006));
         D2.side([[-2.95, 0.68], [-2.84, 0.68], [-2.84, 0.72], [-2.95, 0.72]], RED, null, 0.006);
         // the door handles (chrome; the front doors' in the garage's door skins: K.deli, mounts.vrata, vr flags the right one)
-        let vr = 0;
+        let vr = 0, vr2 = 0;
         for (const sd of [-1, 1]) { const f = sd < 0 ? '-z' : 'z', s = sd < 0 ? 'L' : 'R', fh = () => K.rect(0.33, 0.83, sd * 0.979, 0.17, 0.035, CH, { dir: f, host: 'door' + s });
           if (sd < 0) vr = K.deli('vrata', fh); else if (!vr) fh();
-          K.rect(-1.42, 0.83, sd * 0.979, 0.17, 0.035, CH, { dir: f, host: 'door2' + s }); }
+          const rh = () => K.rect(-1.42, 0.83, sd * 0.979, 0.17, 0.035, CH, { dir: f, host: 'door2' + s });
+          if (sd < 0) vr2 = K.deli('vrata2', rh); else if (!vr2) rh(); }
         // the mirrors (small, chrome; the garage's in their place: mounts.ogledala), the wipers on the windscreen's foot
         K.deli('ogledala', () => { for (const sd of [-1, 1]) K.mirror(1.1, 1.0, sd * 0.975, { col: CH, arm: CH, w: 0.07, h: 0.075, d: 0.09 }); });
         for (const z of [-0.4, 0.3]) K.bar([1.21, 1.045, z - 0.28], [1.19, 1.065, z + 0.28], 0.009, B, { n: 3, part: 'wiperFront' });

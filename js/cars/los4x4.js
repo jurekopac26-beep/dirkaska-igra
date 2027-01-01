@@ -51,7 +51,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -2.2, z: 0.7, fin: [-1.0, 0], front: [0.3, 0.5], whip: -0.6, part: 'body' },
       zaluzije: { x0: -2.593, y0: 1.43, x1: -2.593, y1: 1.81, w: 0.58, part: 'tailgate' },
       ogledala: { x: 0.78, y: 1.33, z: 0.97, w: 0.07, h: 0.15, d: 0.1, z0: 0.92 },
-      vrata: { x: [-0.16, 0.82], y: [0.68, 1.2], handle: [0.54, 1.1, 0.922, 0.12, 0.03], win: [[-0.1, 0.03], [0.6, 0.03], [0.5, 0.95], [-0.1, 0.95]], frame: [-0.12, -0.08, 0.95, 1.0], rub: 0.8, crease: [0.74, 1.02], rubSide: true },
+      vrata: { x: [-0.16, 0.82], y: [0.68, 1.2], handle: [0.54, 1.1, 0.922, 0.12, 0.03], win: [[-0.1, 0.03], [0.6, 0.03], [0.5, 0.95], [-0.1, 0.95]], frame: [-0.12, -0.08, 0.95, 1.0], rub: 0.8, crease: [0.74, 1.02], rubSide: true,
+        zadaj: { host: ['doorL', 'doorR'], x: [-1.12, -0.16], handle: [-0.44, 1.1, 0.932, 0.12, 0.03], win: [[-1.07, 0.03], [-0.2, 0.03], [-0.2, 0.95], [-1.07, 0.95]], frame: [-1.12, -1.07, 0.95, 1.0] } },
       zamasek: { x: -1.85, y: 1.06, z: 0.92, r: 0.06 },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.12, 0.2], a: [70, 125] },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
@@ -106,7 +107,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const x of [0.82, -0.16, -1.12]) DC.side([[x - 0.008, 0.68], [x + 0.008, 0.68], [x + 0.008, 1.2], [x - 0.008, 1.2]], DK, null, 0.008);
         DC.side([[-2.5, 0.86], [2.3, 0.86], [2.3, 0.92], [-2.5, 0.92]], S, null, 0.01);      // (a stripe along the side)
         const handles = (X) => { for (const sd of [-1, 1]) for (const x of X) K.rect(x, 1.1, sd * 0.922, 0.12, 0.03, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); };
-        K.deli('vrata', () => handles([0.54, -0.44]), (n) => { if (n) handles([-0.44]); });
+        K.deli('vrata', () => handles([0.54])); K.deli('vrata2', () => handles([-0.44]));
         // ---- the narrow black flares ----
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, A.r + 0.01, A.r + 0.07, sd * 0.9, sd * 1.06, DK, { n: 4 });
         // ---- the nose: the square grille, the round lamps in its corners (each a part of its own), the indicators under them ----

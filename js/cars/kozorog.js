@@ -74,7 +74,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       prtljaznik: { x: [-1.95, -1.53], w: 0.74, part: 'trunk' },
       // (sklop 2 · bok) the mirrors, the front doors (no glass of the garage's: the stock ones' in the loft), the brakes, the centre lock
       ogledala: { x: 0.6, y: 1.0, z: 0.965, w: 0.1, h: 0.07, d: 0.11 },
-      vrata: { x: [-0.25, 0.78], y: [0.3, 0.86], handle: [-0.12, 0.83, 0.915, 0.14, 0.025], win: null },
+      vrata: { x: [-0.25, 0.78], y: [0.3, 0.86], handle: [-0.12, 0.83, 0.915, 0.14, 0.025], win: null,
+        zadaj: { host: ['door2L', 'door2R'], x: [-0.88, -0.25], handle: [-0.74, 0.83, 0.918, 0.14, 0.025], rubSide: true } },
       zavore: { s: 1 }, matice: { lock: true },
       // (sklop 3 · barve) the stripes over the boot lid and the bonnet beside the vent; the decals on the doors ahead of the number, on the
       // front wings and the rear quarters (under the shoulder band), on the bonnet ahead of the vent; the sun strip in place of the stock
@@ -240,7 +241,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.part('body', () => { K.deli('zaluzije', () => {}); K.deli('streha', () => {}); K.deli('stresna_zajemalka', () => {}); });
         K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (K115: none stock)
           // (the garage's louvres on the rear glass: none stock)
-        for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
+        for (const id of ['zmigavci', 'relijske_luci', 'lovilci_blata', 'vrata', 'vrata2', 'crte', 'nalepke', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         K.bar([0.8, 0.915, -0.5], [0.74, 0.94, 0.3], 0.01, B, { n: 4, part: 'wiperFront' });
         // the dashboard's top up to the windscreen's base as the driver sees it (the outer shell: the cockpit draws no cabin): no seeing
         // under the bonnet through the car

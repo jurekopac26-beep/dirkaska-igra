@@ -83,7 +83,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // from the B-pillar to the A-pillar's foot (the quarter-light under the windscreen's edge: the band's decals off its long triangles), its handle (the rear door's stays), the rubbing strip on its own height (the stock one
       // goes with the garage's doors)
       ogledala: { x: 0.95, y: 1.33, z: 0.97, w: 0.08, h: 0.17, d: 0.12, z0: 0.925 },
-      vrata: { x: [-0.86, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true, split: 0.01, parts: ['doorL', 'doorR', 'door2L', 'door2R'] },
+      vrata: { x: [0.01, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true,
+        zadaj: { host: ['door2L', 'door2R'], x: [-0.86, 0.01], handle: [-0.72, 1.06, 0.942, 0.17, 0.035], win: [[-0.83, 0.01], [-0.03, 0.01], [-0.03, 0.99], [-0.83, 0.99]], frame: [-0.86, -0.83, 0.95, 1.0] } },
       zavore: { s: 1 },
       matice: { k: 6, r: 0.2 },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet between its bulge and the vents (the roof in the stripe colour, under
@@ -163,9 +164,10 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const [z0, z1] of [[-0.865, -0.33], [-0.33, 0.33], [0.33, 0.865]]) LD.top([[0.8, z0], [0.835, z0], [0.835, z1], [0.8, z1]], P, 0.006);   // (its header)
         // the side: a black rubbing strip along the doors, the shut lines, the handles
         for (const x of [0.01, -0.86, 1.05]) LD.side([[x - 0.008, 0.58], [x + 0.008, 0.58], [x + 0.008, 1.19], [x - 0.008, 1.19]], DK, null, 0.01);
-        K.deli('vrata', () => { LD.side([[-0.84, 0.8], [1.02, 0.8], [1.02, 0.87], [-0.84, 0.87]], B, null, 0.008);   // (the strip and the front doors' handles: the garage's doors in their place, mounts.vrata)
+        const strip = (a, b) => LD.side([[a, 0.8], [b, 0.8], [b, 0.87], [a, 0.87]], B, null, 0.008), n1 = K.deliN('vrata'), n2 = K.deliN('vrata2');
+        K.deli('vrata', () => { strip(n2 ? 0.01 : -0.84, 1.02);   // (the strip and the front doors' handles: the garage's doors in their place, mounts.vrata)
           for (const sd of [-1, 1]) K.rect(0.16, 1.06, sd * 0.942, 0.17, 0.035, CH, { dir: sd < 0 ? '-z' : 'z' }); });
-        for (const sd of [-1, 1]) K.rect(-0.72, 1.06, sd * 0.942, 0.17, 0.035, CH, { dir: sd < 0 ? '-z' : 'z' });   // (the rear doors' handles)
+        K.deli('vrata2', () => { if (n1) strip(-0.84, 0.01); for (const sd of [-1, 1]) K.rect(-0.72, 1.06, sd * 0.942, 0.17, 0.035, CH, { dir: sd < 0 ? '-z' : 'z' }); });   // (the rear doors' handles)
         K.deli('zamasek', () => K.rect(-1.76, 1.02, 0.938, 0.11, 0.11, DK, { dir: 'z' }));   // the fuel filler's flap (right quarter; the garage's cap: mounts.zamasek)
         // ---- the flares over the big tyres (black), the arch's ledge under them ----
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.44, 0.54, sd * 0.86, sd * 0.995, D, { n: 5 });

@@ -67,7 +67,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // (js/deli/bok.js) the mirrors, the doors over the ice-blue line (the sill's graphite stays; the window from the B-pillar to the
       // windscreen's slant), the brakes, the nuts
       ogledala: { x: 1.47, y: 1.36, z: 1.08, w: 0.16, h: 0.18, d: 0.16, z0: 1.0 },
-      vrata: { x: [0.02, 1.48], y: [0.85, 1.22], handle: [0.25, 1.2, 1.038, 0.14, 0.025], win: [[0.09, 0.04], [1.46, 0.04], [1.46, 0.14], [0.92, 0.88], [0.09, 0.88]], frame: [0.02, 0.08, 0.9, 0.98], netIn: -0.003, rub: 0.9, crease: [0.88, 1.16] },
+      vrata: { x: [0.02, 1.48], y: [0.85, 1.22], handle: [0.25, 1.2, 1.038, 0.14, 0.025], win: [[0.09, 0.04], [1.46, 0.04], [1.46, 0.14], [0.92, 0.88], [0.09, 0.88]], frame: [0.02, 0.08, 0.9, 0.98], netIn: -0.003, rub: 0.9, crease: [0.88, 1.16],
+        zadaj: { host: ['body', 'body'], x: [-0.74, 0], handle: [-0.6, 1.2, 1.038, 0.14, 0.025], win: [[-0.7, 0.04], [-0.05, 0.04], [-0.05, 0.88], [-0.7, 0.88]], frame: [-0.74, -0.7, 0.9, 0.98], rubSide: true } },
       zavore: { s: 1 },
       matice: { k: 6, r: 0.2 },
       // (js/deli/barve.js) the stripes over the bonnet and the cab's roof, not over the open bed; the decals on the doors ahead of the number
@@ -131,6 +132,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.hinge(door, [1.5, 0.66, sd * 1.03], [1.5, 1.24, sd * 1.03]);
         }
         // (K.deli: the garage's parts in the stock ones' places, or where the car has none: mounts)
+        K.deli('vrata2', () => {});   // (the rear doors: stock none of their own; mounts.vrata.zadaj)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.25, 1.2, sd * 1.038, 0.14, 0.025, D, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });
         K.part('body', () => { for (const id of ['krilo', 'streha', 'stresna_zajemalka', 'antena', 'zaluzije']) K.deli(id, () => {}); });
         K.part('hood', () => K.deli('hauba', () => {}));
