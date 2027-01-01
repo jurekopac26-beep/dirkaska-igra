@@ -276,7 +276,7 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    min_height, height, roof code as roof's, roof:height, [x, z, ...]] (tools/zurich/parts.py); street: OSM's street furniture
    within 150 m {bench: [[x, z, angle]], fount: [[x, z, angle]], canopy, hang: the lamps on span wires [[x, z, the street's angle]], sig, boll, bike, plat} (tools/zurich/street.py); fac: what OSM says of the facades {q: the quarter a
    digit a bld row, lv: building:levels a character a bld row (0 untagged, a = 10), rl: roof:levels as lv, yr: {bld: start_date}, col: {bld:
-   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades]} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
+   building:colour}, rcol: {bld: roof:colour}, mat: {bld: building:material code}, rmat: {bld: roof:material code}, arc: [[x, z, ...] the arcades], rc: the roofs' own colours, two characters a bld row (tools/zurich/posnetek.py)} (tools/zurich/facade.py); side: the side streets whole from OSM within 230 m, each on to 250 m (tools/zurich/side.py) {ways: [highway,
    lanes, width, surface code as roads', flags: 1 one way, 2 bridge, 4 cycle lane left, 8 right, 16 bus lane, 32 service aisle or driveway, lanes
    backward (-1 untagged), [x, z, ...], [the marked crossings, m along]], foot: [0 footway or path, 1 cycleway, 2 steps, width (0 untagged), surface,
    [x, z, ...]] (within 160 m), ped: [surface, [x, z, ...] ring] (the pedestrian areas), portal: [x, z, dx, dz into the tunnel, half width], lamps: [x, z] (within 150 m), trees: [x, z,
@@ -327,6 +327,8 @@ def build_world():
     sp = os.path.join(HERE, 'zurich-street.json'); STREET = json.load(open(sp)) if os.path.exists(sp) else {}   # (tools/zurich/street.py: benches, drinking fountains, open roofs, hung lamps, signals, bollards, bicycle stands, platforms)
     fp = os.path.join(HERE, 'zurich-facade.json'); FAC = json.load(open(fp)) if os.path.exists(fp) else {}   # (tools/zurich/facade.py: the facades' tags, quarters, arcades)
     if len(FAC.get('q', '')) != len(J['bld']): FAC = {}
+    rp = os.path.join(HERE, 'zurich-strehe.json'); RC = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/posnetek.py: the roofs' colours)
+    if FAC and len(RC) == 2 * len(J['bld']): FAC['rc'] = RC
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
