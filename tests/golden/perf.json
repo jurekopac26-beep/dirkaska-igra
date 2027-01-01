@@ -291,7 +291,7 @@
   "maxCalls": 155,
   "kverts": 351,
   "maxKverts": 487,
-  "jsMs": 3.24
+  "jsMs": 1.87
  },
  "luanda": {
   "calls": 123,
@@ -476,11 +476,11 @@
   "jsMs": 1.07
  },
  "hafit": {
-  "calls": 110,
-  "maxCalls": 137,
-  "kverts": 466,
-  "maxKverts": 663,
-  "jsMs": 2.06
+  "calls": 111,
+  "maxCalls": 139,
+  "kverts": 462,
+  "maxKverts": 661,
+  "jsMs": 2.22
  },
  "kudowa": {
   "calls": 128,
@@ -497,11 +497,11 @@
   "jsMs": 1.27
  },
  "dades": {
-  "calls": 110,
-  "maxCalls": 133,
-  "kverts": 209,
-  "maxKverts": 246,
-  "jsMs": 2
+  "calls": 109,
+  "maxCalls": 132,
+  "kverts": 211,
+  "maxKverts": 249,
+  "jsMs": 1.6
  },
  "gneca-nring": {
   "cars": 101,
@@ -533,7 +533,7 @@
   "maxKverts": 455,
   "seen": 1.41,
   "seenTop": 2.61,
-  "jsMs": 4.77,
+  "jsMs": 5.09,
   "quiet": 49
  },
  "spa101": {
