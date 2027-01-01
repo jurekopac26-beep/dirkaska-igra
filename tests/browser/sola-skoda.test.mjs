@@ -3,9 +3,10 @@
 // look kept of the same car from a race (tdgp-skoda) is not brought onto it. A wheel knocked off (the wheel rule) or Odstopi ends the drive
 // with the school's own results, »Šola ni opravljena« and why, never a race's KONEC IGRE or results. Nothing is kept: tdgp-skoda,
 // tdgp-prosto and tdgp-career are the same to the letter after every drive; with the career on SCHOOL is not done by such a drive.
-// The driving by itself, the grade and the rule in numbers: tests/sola-trki.test.js.
+// The lot's vehicles knocked show the race's damage, whole again in a new drive. The driving by itself, the grade and the rule in numbers:
+// tests/sola-trki.test.js.
 //   node tests/browser/sola-skoda.test.mjs   (SHOTS=<folder>: pictures; GAME_ROOT=<an older copy>: what that one does, the checks then fail)
-// @run 130 s
+// @run 170 s
 // @run with ^js/sola\.js$|^js/sola/(izid|do-cilja|vodenje|parkirani|telesa|mesto)\.js$|^css/sola\.css$
 import { serve, launch, openGame, checker, NAV_MS } from './lib.mjs';
 
@@ -77,6 +78,20 @@ try {
   await page.evaluate(() => window.__sk.start());
   const c3 = await page.evaluate(() => window.__sk.car());
   T.check('»Ponovi«: the car whole again', c3.dmg === 0 && c3.dz === 0 && !c3.look && c3.off === 0 && !c3.out && !c3.rule, JSON.stringify(c3));
+  // (the lot's vehicles take the race's damage too: the bus on its own mesh, the cars nearest as whole vehicles of the race's, the others on theirs)
+  const lot = await page.evaluate(async () => { const s = window.__sk, g = window.__game, P = g.race.player, PA = Sola.ctx.parts.parkirani, L = Sola.ctx.parts['svet-parkirisce'].layout(g.race.track), hl = P.m.len / 2; Sola.info();   // (the first call starts the count)
+    const ram = async (x, z, a, len, v) => { const d = len / 2 + hl + 0.5 + v / 60 * 3; P.place(x - Math.cos(a) * d, z - Math.sin(a) * d, a); P.vx = Math.cos(a) * v; P.vz = Math.sin(a) * v; P.w = 0; P.steer = 0;
+      g.sim(0.4, false, 0, 0, 0); for (let i = 0; i < 8; i++) { g.sim(0.5, false, 0, 0, Math.abs(P.speed) > 0.5 ? 1 : 0); await s.frame(); } };
+    const t = L.trucks.find((q) => q.id === 'bus'); await ram(t.x, t.z, 0, t.len, 25);
+    const c0 = L.cars[Math.floor(L.cars.length / 2)], row = L.cars.slice().sort((a, b) => Math.hypot(a.x - c0.x, a.z - c0.z) - Math.hypot(b.x - c0.x, b.z - c0.z)).slice(0, 5);
+    for (const c of row) await ram(c.x, c.z, c.a, c.L || c.len || 4.4, 15);
+    const mx = row.reduce((q, c) => q + c.x, 0) / 5, mz = row.reduce((q, c) => q + c.z, 0) / 5;
+    P.place(mx - Math.cos(c0.a) * 11, mz - Math.sin(c0.a) * 11, c0.a); P.vx = P.vz = P.w = 0; for (let i = 0; i < 12; i++) { g.sim(0.25, false, 0, 0, 0); await s.frame(); }
+    const K = PA.knocked(), bus = K.find((q) => q.id === 'bus');
+    return { bus: bus && { look: bus.look, view: bus.view, dents: bus.car.dents.length }, cars: K.filter((q) => !q.big).map((q) => (q.view ? 'w' : q.look && (q.look.bent || !q.car.dents.some((d) => !d.top)) ? 'p' : '-') + q.car.dents.length).join(' '), cnt: PA.count(), info: Sola.info() }; });
+  await page.waitForTimeout(300); await shot('parkirisce');
+  T.check('the lot knocked: the bus dented on its own mesh (pressed in 3 to 55 cm), up to four cars nearest as whole vehicles of the race\'s, every other dented on its mesh; at most 300 draw calls and 900 thousand vertices',
+    !!lot.bus && !lot.bus.view && !!lot.bus.look && lot.bus.look.bent > 40 && lot.bus.look.deep > 0.03 && lot.bus.look.deep < 0.55 && lot.cnt.hit >= 6 && lot.cnt.whole >= 1 && lot.cnt.whole <= 4 && !/-/.test(lot.cars) && /p[1-9]/.test(lot.cars) && lot.info.calls > 0 && lot.info.calls <= 300 && lot.info.verts <= 900000, JSON.stringify(lot));
   const o = await page.evaluate(async () => { const s = window.__sk, g = window.__game; let k = 0;
     while (k < 60 && g.race.player.dmg < 0.98) { s.knock(28); k++; }
     for (let i = 0; i < 20 && Math.abs(g.race.player.speed) > 0.5; i++) { g.sim(0.5, false, 0, 0, 1); await s.frame(); }
@@ -102,6 +117,8 @@ try {
   await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: NAV_MS });
   const kar = (s) => { try { const c = JSON.parse(s); return JSON.stringify([c.pot, c.money, c.skoda || null, c.cond || null]); } catch (_) { return String(s); } };
   const q0 = await keys();
+  const l0 = await page.evaluate(() => Sola.ctx.parts.parkirani.count());
+  T.check('a new drive: every vehicle of the lot whole again', l0.hit === 0 && l0.whole === 0 && l0.plain === 0, JSON.stringify(l0));
   const z = await page.evaluate(async () => { const s = window.__sk, g = window.__game; for (let i = 0; i < 60 && g.phase !== 'racing'; i++) { g.sim(0.5, false, 0, 0, 0); await s.frame(); }
     let k = 0; while (k < 40 && !document.getElementById('sola-izid')) { s.knock(28); k++; for (let i = 0; i < 12 && g.race.player.wreck && g.race.player.wreck.nL && !document.getElementById('sola-izid'); i++) { g.sim(0.5, false, 0, 0, 0); await s.frame(); } }
     return { k, izid: !!document.getElementById('sola-izid'), h: (document.querySelector('#sola-izid h2') || {}).textContent, out: g.race.isOut(g.race.player) }; });

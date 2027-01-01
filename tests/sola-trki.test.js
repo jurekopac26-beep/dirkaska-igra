@@ -23,7 +23,7 @@ global.Lang = require(path.join(ROOT, 'js', 'lang.js'));
 const S = global.Sola = require(path.join(ROOT, 'js', 'sola.js'));
 for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script[^>]*\bsrc="(js\/sola\/[^"?]+\.js)/g)) require(path.join(ROOT, m[1]));
 S.ctx.parts.vozila.nastavi({ promet: false });
-const B = global.SolaTelesa, PA = global.SolaParkirani, LOT = S.ctx.parts['svet-parkirisce'], BIG = ['bus', 'gasilsko', 'cisterna', 'zrcalni'];
+const B = global.SolaTelesa, PA = global.SolaParkirani, LOT = S.ctx.parts['svet-parkirisce'], BIG = ['bus', 'gasilsko', 'cisterna', 'zrcalni'], OWN = ['bus', 'gasilsko'];
 const isWorld = (p) => Array.isArray(p.bodies) || ['wall', 'surf', 'ground', 'bank'].some(k => typeof p[k] === 'function');
 const ALLPARTS = S.parts.slice();
 function parts(keep) { S.parts.length = 0; for (const p of ALLPARTS) if (isWorld(p) || keep.includes(p)) S.parts.push(p); }
@@ -106,6 +106,9 @@ function carGap(c, b) {
     if (q) { const c = q.car; o.hit = 1; o.far = Math.hypot(c.x - q.x0, c.z - q.z0); o.turn = Math.abs(c.h - q.a0); o.dents = c.dents.length; o.dmg = c.dmg;
       const b = B.at(c.x, c.z, 0); o.body = !q.on && !!b && Math.abs(b.hx - t.len / 2) < 1e-9 && Math.abs(b.hz - t.w / 2) < 1e-9; o.still = !c.vx && !c.vz && !c.w;
       for (const k of H) if (k !== q && !k.on) o.pen = Math.max(o.pen, carGap(c, { x: k.car.x, z: k.car.z, hx: k.car.m.len / 2, hz: k.car.m.wid / 2, a: k.car.h })); }
+    // (what is drawn of it: the lot's own mesh with the damage on; the bus's and the fire engine's are built without the renderer)
+    if (q && OWN.includes(id)) { const s = PA.shape(q.i), c = q.car; o.look = { n0: s.n0, n: s.P.length / 3, tris: s.I.length / 3, bent: s.bent, dark: s.dark, deep: s.deep, out: c.lightOut.join('') + ' ' + c.winOut.join(''), some: c.lightOut.some(Boolean) || c.winOut.some(Boolean),
+      fin: s.P.every(Number.isFinite) && s.N.every(Number.isFinite) && s.C.every(v => v >= 0 && v <= 1) && s.I.every(i => i < s.P.length / 3) }; }
     o.others = H.length - o.hit; o.pdmg = P.dmg; return o;
   }
   const row = (a) => a.map(o => `${o.id} ${f3(o.far)} m`).join(', ');
@@ -115,6 +118,14 @@ function carGap(c, b) {
     check(`a car at ${v} m/s into the nose: all four move and are dented, the heavier the less`, a.every(o => o.hit && o.far > 0.01 && o.dents > 0 && o.peak > 0) && order.every((o, i) => !i || o.far > order[i - 1].far) && a.slice(0, 4).every(o => o.far < (v > 20 ? 1.5 : 0.25)),
       row(order) + '; ' + order.map(o => (kg[o.id] / 1000) + ' t').join(', '));
     check(`a car at ${v} m/s: none lifted off the ground, none turned round, at rest a solid body again where it stands`, a.every(o => o.lift === 0 && o.turn < 0.2 && o.body && o.still), a.map(o => `${o.id} ${f2(o.turn * 180 / Math.PI)}°`).join(', '));
+  }
+  // the damage is seen, not the move alone (the user, 1. 1.): the knock's dents pressed into the sheet cut finer there, its broken panes and lamps dark
+  { const a = []; for (const id of OWN) for (const v of [15, 40]) a.push(ram('kaze', id, v, 0));
+    const whole = OWN.map(id => global.SolaVozila.geo(id));
+    check('the bus and the fire engine knocked: the race\'s damage on the mesh (dents pressed in 3 to 55 cm, the sheet cut finer there, panes or lamps out)', a.every(o => o.look && o.look.fin && o.look.n > o.look.n0 + 40 && o.look.bent > 40 && o.look.deep > 0.03 && o.look.deep < 0.55 && o.look.tris < 60000 && (!o.look.some || o.look.dark > 0)) && a.some(o => o.look.dark > 0),
+      a.map(o => `${o.id} ${o.v} m/s: ${o.look.bent} points bent to ${f3(o.look.deep)} m, ${o.look.dark} dark (${o.look.out}), ${o.look.n0} -> ${o.look.n} points`).join('; '));
+    const r = drive('kaze'); stepS(r, 0, 0);
+    check('a new drive: every vehicle of the lot whole again, the whole mesh as it was', PA.knocked().length === 0 && PA.count().hit === 0 && PA.shape(0) === null && OWN.every((id, k) => global.SolaVozila.geo(id) === whole[k] && whole[k].n === a[k * 2].look.n0), JSON.stringify(PA.count()));
   }
   // a 7 t lorry at 144 km/h, straight on and across a front corner: pushed to the fence behind it and no farther, in no house, lamp or fence
   const hard = []; for (const id of BIG) for (const turn of [0, 0.5, -0.5]) hard.push(ram('kamen', id, 40, turn));
