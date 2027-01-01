@@ -6,7 +6,9 @@ data on https://data.geo.admin.ch; Source: Federal Office of Topography swisstop
 STRETCHES: the walls as measured on the same model: the steepest step beside the road every 5-20 m of the lap, and OpenStreetMap's walls for the turns.
 Output, one row a stretch: [side (1 right, -1 left), the wall's line [lap metre, metres from the axis, ...], how far the step is upright there
 [lap metre, 0 a slope .. 1 a wall, ...], how far the measured ground counts there [lap metre, 0 .. 1, ...], the first row's lap metre, the offsets of
-the columns, rows every 5 m: the ground's height over the road in decimetres]. In front of the wall a row repeats the height just behind it."""
+the columns, rows every 5 m: the ground's height over the road in decimetres]. In front of the wall a row repeats the height just behind it.
+STAIRS: the two ways up along Seilergraben's wall, measured on the same model: [side, 1 steps or 0 a ramp, [lap metre, front edge, back edge (metres
+from the axis), height over the road in decimetres (99: as high as the street above), ...]]."""
 import json, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # (posnetek.py beside it; -I leaves its folder off the path)
@@ -23,9 +25,15 @@ STRETCHES = [
     # Bergstrasse, left: gardens that climb from the pavement, one short wall
     [-1, [2606, 8.5, 2870, 8.5], [2606, 0, 2632, 0, 2637, 1, 2650, 1, 2655, 0, 2870, 0], [2606, 0, 2618, 1, 2850, 1, 2870, 0]],
     # Seilergraben, right: the long wall under the upper street, at Central the high one behind the square's corner
-    [1, [4080, 11, 4104, 12.5, 4120, 12, 4140, 12.2, 4160, 11.8, 4180, 11.8, 4200, 11.2, 4220, 10.8, 4240, 12, 4260, 11.8, 4280, 11.5, 4300, 11.8, 4320, 12.2, 4340, 10.5, 4352, 9.7, 4360, 9.5, 4380, 9.2, 4400, 9.2,
+    [1, [4080, 11, 4104, 12.5, 4120, 12, 4140, 12.2, 4160, 11.8, 4180, 11.8, 4200, 11.2, 4216, 11.3, 4219, 13.3, 4229, 13.3, 4231, 12.2, 4240, 12, 4260, 11.8, 4280, 11.5, 4300, 11.8, 4320, 12.2, 4328, 12.4, 4350, 12.4, 4357, 9.4, 4360, 9.5, 4380, 9.2, 4400, 9.2,
          4420, 9, 4440, 9.2, 4460, 8.8, 4480, 9, 4500, 9, 4520, 9.8, 4530, 9.4, 4538, 13.2, 4550, 14, 4554, 16.8, 4558, 19.5, 4564, 24, 4568, 25.8, 4580, 27, 4588, 25.5, 4592, 30, 4596, 42, 4604, 84],
      [4080, 0, 4108, 0, 4116, 1, 4604, 1], [4080, 0, 4100, 1, 4604, 1]],
+]
+
+STAIRS = [
+    [1, 1, [4208, 11.3, 13.2, 99, 4217.5, 11.3, 13.2, 99, 4218, 11.3, 13.2, 29, 4220, 11.25, 13.2, 26.5, 4222, 11.25, 13.2, 18.5, 4224, 11.25, 13.2, 12.5, 4226, 11.25, 13.2, 6.5, 4228, 11.25, 13.2, 1, 4229, 11.25, 13.2, -2]],
+    [1, 0, [4326, 9.9, 12.3, -2, 4328, 9.8, 12.3, 2, 4331, 9.7, 12.3, 6, 4334, 9.7, 12.3, 11, 4337, 9.6, 12.3, 15, 4340, 9.55, 12.3, 20, 4343, 9.5, 12.3, 25, 4346, 9.4, 12.3, 30, 4349, 9.3, 12.3, 34, 4352, 9.2, 12.3, 39,
+            4355, 9.3, 12.3, 99, 4364, 9.45, 12.3, 99]],
 ]
 
 def axis():   # the game's own axis: every 2 m of the lap the point and the normal to the right
@@ -46,6 +54,6 @@ def main(folder):
             rows.append([int(v) for v in np.round(np.median(q, 0) * 10)])
         out.append([side, line, wall, full, line[0], COLS, rows])
         print('side %d, %d-%d m: the ground at %d m from the axis %.1f to %.1f m over the road' % (side, line[0], line[-2], COLS[3], min(r[3] for r in rows) / 10, max(r[3] for r in rows) / 10))
-    with open(os.path.join(HERE, 'zurich-teren.json'), 'w') as f: json.dump(out, f, separators=(',', ':'))
+    with open(os.path.join(HERE, 'zurich-teren.json'), 'w') as f: json.dump({'ter': out, 'stairs': STAIRS}, f, separators=(',', ':'))
 
 if __name__ == '__main__': main(sys.argv[1])

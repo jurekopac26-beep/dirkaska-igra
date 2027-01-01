@@ -341,7 +341,7 @@ def build_world():
     tp = os.path.join(HERE, 'zurich-drevesa.json'); TMS = json.load(open(tp)) if os.path.exists(tp) else [0, 0, '']   # (tools/zurich/posnetek.py: the trees as measured)
     lp = os.path.join(HERE, 'zurich-tla.json'); TLS = json.load(open(lp)) if os.path.exists(lp) else [0, 0, 1, '']   # (the same: where the ground is paved and where it is grass)
     rb = os.path.join(HERE, 'zurich-rob.json'); ROB = json.load(open(rb)) if os.path.exists(rb) else {'ton': '', 'trate': []}   # (the road's edge as measured on the aerial image: the strips' tone, the lawns that reach the road)
-    ep = os.path.join(HERE, 'zurich-teren.json'); TER = json.load(open(ep)) if os.path.exists(ep) else []   # (tools/zurich/teren.py: the ground above the retaining walls)
+    ep = os.path.join(HERE, 'zurich-teren.json'); TER = json.load(open(ep)) if os.path.exists(ep) else {}   # (tools/zurich/teren.py: the ground above the retaining walls, the stairs along them)
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
@@ -372,7 +372,7 @@ def build_world():
         'roof': ROOF,
         'fac': FAC,
         'rf': RF,
-        'ter': TER,
+        'ter': TER.get('ter', []), 'stairs': TER.get('stairs', []),
     }
     src = HEAD + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     path = os.path.join(ROOT, 'js', 'data', 'zurich.js'); open(path, 'w').write(src)

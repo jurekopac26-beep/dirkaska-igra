@@ -592,6 +592,11 @@
     // they are drawn and asked for in two pieces, each at its own height, with the wall between them. TLV 1 or 2: the lower or upper height alone
     // (a strip of paving whose edge reaches over the line stays on the side of its middle)
     const TER = ZD.ter || [], TN = new Map(), TC = new Map(); let TLV = 0;
+    // the stairs and the ramp up along such a wall (ZD.stairs: [side, 1 steps or 0 a ramp, [lap metre, front edge, back edge, height over the road in
+    // decimetres, ...]]); STR: with their cross-sections, every metre (filled once the ground is there)
+    const STR = [], strAt = (L, s) => { let k = 0; while (k + 8 < L.length && L[k + 4] < s) k += 4; const u = clamp((s - L[k]) / (L[k + 4] - L[k]), 0, 1); return [1, 2, 3].map(q => L[k + q] + (L[k + 4 + q] - L[k + q]) * u); },
+      strIn = (x, z, e0, e1) => { if (!STR.length) return false; const n = nrNear(x, z), i = n.i; if (i < 0) return false; const s = i * T.ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], l = n.lat;
+        return STR.some(([sd, , L]) => { if (s < L[0] || s > L[L.length - 4]) return false; const q = strAt(L, s); return sd * l > q[0] - e0 && sd * l < q[1] + e1; }); };
     const terF = (x, z) => { const G = API.NR.G, gx = (x - G.x0) / NRC, gz = (z - G.z0) / NRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, lo = u + v <= 1, k = i * 4096 + j;
       const a = TN.get(lo ? k : k + 4097), b = a && TN.get(lo ? k + 4096 : k + 1), d = b && TN.get(lo ? k + 1 : k + 4096); if (!d) return null;   // (TN's four values at a place: metres behind the wall's line, the land below it and above it, 1 by a wall, 0 by a slope)
       const wb = lo ? u : 1 - u, wd = lo ? v : 1 - v, wa = 1 - wb - wd; return [a[0] * wa + b[0] * wb + d[0] * wd, a[1] * wa + b[1] * wb + d[1] * wd, a[2] * wa + b[2] * wb + d[2] * wd, a[3] * wa + b[3] * wb + d[3] * wd]; };
@@ -731,10 +736,19 @@
         TN.set(Math.round((x - G.x0) / NRC) * 4096 + Math.round((z - G.z0) / NRC), q); return q[0] >= 0 ? q[2] : q[1]; };
       for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s += 4) { const i = Math.round(s / ds), l = terLine(R, i, s); for (let o = l - 14; o <= l + 14; o += 4) { const p = Pt(i, R[0] * o, 0); nrG0(p[0], p[2]); } }
       // (the line runs straight from cell to cell: in a tight bend it is pushed out until the wall stands half a metre behind the barrier everywhere)
-      for (let n = 0; n < 3; n++) for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s++) { const i = Math.round(s / ds) % T.N, p = Pt(i, R[0] * ((R[0] > 0 ? T.br[i] : T.bl[i]) + 0.5), 0), q = terF(p[0], p[2]); if (!q || q[0] <= 0 || q[2] - q[1] < 0.03) continue;
-        const gx = (p[0] - G.x0) / NRC, gz = (p[2] - G.z0) / NRC, a = Math.floor(gx), b = Math.floor(gz), k = a * 4096 + b; for (const m of gx - a + gz - b <= 1 ? [k, k + 4096, k + 1] : [k + 4097, k + 1, k + 4096]) { const e = TN.get(m), up = e[0] >= 0; e[0] -= q[0] + 0.02; if (up && e[0] < 0) G.h[m % 4096 * G.nx + Math.floor(m / 4096)] = e[1]; } }
+      const back = (i, o) => { const p = Pt(i, o, 0), q = terF(p[0], p[2]); if (!q || q[0] <= 0 || q[2] - q[1] < 0.03) return;
+        const gx = (p[0] - G.x0) / NRC, gz = (p[2] - G.z0) / NRC, a = Math.floor(gx), b = Math.floor(gz), k = a * 4096 + b; for (const m of gx - a + gz - b <= 1 ? [k, k + 4096, k + 1] : [k + 4097, k + 1, k + 4096]) { const e = TN.get(m), up = e[0] >= 0; e[0] -= q[0] + 0.02; if (up && e[0] < 0) G.h[m % 4096 * G.nx + Math.floor(m / 4096)] = e[1]; } };
+      // (and behind the stairs and the ramp that run up along it)
+      for (let n = 0; n < 3; n++) { for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s++) { const i = Math.round(s / ds) % T.N; back(i, R[0] * ((R[0] > 0 ? T.br[i] : T.bl[i]) + 0.5)); }
+        for (const [sd, , L] of ZD.stairs || []) for (let s = L[0]; s <= L[L.length - 4]; s++) { const q = strAt(L, s); if (q[2] < 90) back(Math.round(s / ds) % T.N, sd * (q[1] + 0.1)); } }
       for (const k of TN.keys()) { const e = [TN.get(k), TN.get(k + 4096), TN.get(k + 1), TN.get(k + 4097)], mix = (a, b, c) => a && b && c && !((a[0] >= 0) === (b[0] >= 0) && (a[0] >= 0) === (c[0] >= 0)) && Math.max(Math.abs(a[2] - a[1]), Math.abs(b[2] - b[1]), Math.abs(c[2] - c[1])) > 0.03;
-        const lo = mix(e[0], e[1], e[2]), up = mix(e[3], e[2], e[1]); if (lo || up) TC.set(k, [lo, up]); } }
+        const lo = mix(e[0], e[1], e[2]), up = mix(e[3], e[2], e[1]); if (lo || up) TC.set(k, [lo, up]); }
+      const lev = (p, v) => { TLV = v; const y = nrGround(p[0], p[1]); TLV = 0; return y; };
+      for (const [sd, kind, L] of ZD.stairs || []) { const at = [L[0]], R = []; for (let j = 4; j < L.length; j += 4) { const a = L[j - 4], n = Math.ceil((L[j] - a) / 3); for (let m = 1; m <= n; m++) at.push(a + (L[j] - a) * m / n); }
+        for (const s of at) { const [f, k, h] = strAt(L, s), q = s / ds, i = Math.floor(q) % T.N, i1 = (i + 1) % T.N, u = q - Math.floor(q), v = (A) => A[i] + (A[i1] - A[i]) * u,
+            X = v(T.px), Z = v(T.pz), NX = v(T.nx) * sd, NZ = v(T.nz) * sd, P = (o) => [X + NX * o, Z + NZ * o], F = P(f), B = P(k), C = P(k + 3), lo = lev(F, 1), hi = lev(B, 2) + 0.04;
+          R.push({ s, F, B, C, lo, hi, hc: lev(C, 2) + 0.04, y: clamp(v(T.hy) + h / 10, lo, hi), n: [-NX, -NZ] }); }
+        STR.push([sd, kind, L, R]); } }
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
       return lat > -(Math.max(T.bl[i] + 1.2, deckL[i])) && lat < Math.max(T.br[i] + 1.2, deckR[i]) ? hn - 0.05 : null; } return null; };
     const groundH = (x, z) => { const g = nrGround(x, z), d = BRC.length ? deckH(x, z) : null; return d != null ? Math.max(g, d) : g; };
@@ -2534,7 +2548,7 @@
           const [ax, az] = pts[k], [bx, bz] = pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len, us = sf ? us0 : uvAlong(ax, az, tx, tz, sA + ss, 1.7);
           for (let t = 0, h = 4; t < len; t += h) { const t1 = Math.min(len, t + h), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-            const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz) || (kd !== 2 && inSq(mx, mz))) continue;
+            const dl = nrDist(mx, mz); if (dl > FD || isWater(mx, mz) || nrNear(mx, mz).dd < 3.5 || inBld(mx, mz) || (kd !== 2 && inSq(mx, mz)) || strIn(mx, mz, 0.6, 0.6)) continue; TLV = terLv(mx, mz);
             const na = lerpN(VN[k], VN[k + 1], t / len), nb = lerpN(VN[k], VN[k + 1], t1 / len), NN = [na[0], na[1], nb[0], nb[1]];
             if (kd === 2) { band(gk.get(mx, mz), x0, z0, x1, z1, NN, [W, -W], 0.035, [STEP], 0, surfY); const nd = dl > FS ? 1.05 : 0.35;
               for (let e = Math.ceil(ss + t / nd) * nd - ss; e < t1; e += nd) { const ex = ax + tx * e, ez = az + tz * e, n2 = lerpN(VN[k], VN[k + 1], e / len); band(gk.get(mx, mz), ex, ez, ex + tx * 0.07, ez + tz * 0.07, [n2[0], n2[1], n2[0], n2[1]], [W, -W], 0.045, [NOSE], 0, surfY); } }
@@ -2543,11 +2557,16 @@
               if (!offStreets(qd(0, t1 - t))) band(g, x0, z0, x1, z1, NN, [W, -W], 0.1, [col], us, surfY);
               else for (let u = 0, m = Math.ceil((t1 - t) / 1.01), e = (t1 - t) / m; u < m; u++) { const Q = qd(u * e, (u + 1) * e);   // (by a street in 1 m pieces, each cut at its kerb)
                 for (const R of offStreets(Q) || [Q]) { const P = R.map(([x, z]) => [x, surfY(x, z, 0.1), z]); for (let q = 1; q + 1 < P.length; q++) tUp(g, P[0], P[q], P[q + 1], col, col, col, us); } } }
-            drew = true; }
+            drew = true; TLV = 0; }
           ss += len;
         }
         if (drew) nFoot++;
       }
+      // the stairs and the ramp along the retaining wall (ZD.stairs): their tops, and from their back edge a strip of the upper pavement over to the wall's line
+      for (const [, kind, , R] of STR) for (let j = 0; j + 1 < R.length; j++) { const A = R[j], B = R[j + 1], mx = (A.F[0] + B.B[0]) / 2, mz = (A.F[1] + B.B[1]) / 2, g = ga.get(mx, mz), q3 = (p, y) => [p[0], y, p[1]],
+          l = Math.hypot(B.F[0] - A.F[0], B.F[1] - A.F[1]), us = uvAlong(A.F[0], A.F[1], (B.F[0] - A.F[0]) / l, (B.F[1] - A.F[1]) / l, A.s, 1.7), st = kind && Math.max(A.hi - A.y, B.hi - B.y) > 0.05;
+        qUp(st ? gk.get(mx, mz) : g, [q3(A.F, A.y), q3(B.F, B.y), q3(B.B, B.y), q3(A.B, A.y)], st ? STEP : FCOL, st ? 0 : us); qUp(g, [q3(A.B, A.hi), q3(B.B, B.hi), q3(B.C, B.hc), q3(A.C, A.hc)], FCOL, us);
+        if (st) for (let e = Math.ceil(A.s / 0.35) * 0.35; e < B.s; e += 0.35) { const at = (d) => { const u = (d - A.s) / (B.s - A.s), y = lerp(A.y, B.y, u) + 0.012; return [q3(lerpN(A.F, B.F, u), y), q3(lerpN(A.B, B.B, u), y)]; }, [a, b] = at(e), [d, c] = at(e + 0.07); qUp(gk.get(mx, mz), [a, d, c, b], NOSE, 0); } }
       // the pedestrian areas: OSM's rings in their surface, filled in 4 m cells (each cut to the ring), on the ground
       const clipC = (R, ax, az, bx, bz) => { let P = R; for (const [cx, cz, v] of [[1, 0, ax], [-1, 0, -bx], [0, 1, az], [0, -1, -bz]]) { const Q = [];
         for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], fa = a[0] * cx + a[1] * cz - v, fb = b[0] * cx + b[1] * cz - v; if (fa >= 0) Q.push(a);
@@ -3013,28 +3032,38 @@
       out.retain = [];
       { const LOW = LOD.tier === 0, CH = LOW ? 1.5 : 0.75, BL = LOW ? 4.4 : 2.2, PO = LOW ? 5 : 2.5, G = API.NR.G, mid = (a, b, u) => a.map((v, q) => v + (b[q] - v) * u);
         const along = (x, z) => { const i = nrNear(x, z).i; return i < 0 ? null : i * ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; };
+        // one piece of wall from A to B ([x, z, foot, top], s from sa to sb), n to the side it is seen from; cap: with its coping and, over a metre high, the railing
+        const stone = (A, B, sa, sb, nx, nz, cap) => { const len = Math.hypot(B[0] - A[0], B[1] - A[1]), mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2, g = scen.get(mx, mz);
+          const jmp = (A[3] - A[2] + B[3] - B[2]) / 2, pt = (u, y, o) => [A[0] + (B[0] - A[0]) * u + nx * o, y, A[1] + (B[1] - A[1]) * u + nz * o], foot = (u) => A[2] + (B[2] - A[2]) * u - 0.3, top = (u) => A[3] + (B[3] - A[3]) * u, ins = pt(0.5, top(0.5) - 1, -3);
+          if (jmp < 0.3) { g.quadO(pt(0, foot(0), 0), pt(1, foot(1), 0), pt(1, top(1), 0), pt(0, top(0), 0), stD2, ins); return; }
+          for (let r = Math.floor(Math.min(foot(0), foot(1)) / CH), r1 = Math.max(top(0), top(1)) / CH; r < r1; r++) { const off = r & 1 ? 0.5 : 0;
+            for (let q = Math.floor(sa / BL - off); (q + off) * BL < sb; q++) { const u0 = Math.max(0, ((q + off) * BL - sa) / (sb - sa)), u1 = Math.min(1, ((q + 1 + off) * BL - sa) / (sb - sa)); if (u1 - u0 < 1e-3) continue;
+              const b0 = Math.max(r * CH, foot(u0)), b1 = Math.max(r * CH, foot(u1)), t0 = Math.max(b0, Math.min((r + 1) * CH, top(u0))), t1 = Math.max(b1, Math.min((r + 1) * CH, top(u1))); if (t0 - b0 < 0.01 && t1 - b1 < 0.01) continue;
+              const h = crH(q, r, 211), e = crH(q, r, 212), v = (0.87 + 0.2 * h) * (0.84 + 0.16 * clamp((r + 0.5) * CH - foot(u0), 0, 2) / 2);   // (each stone its own tone, damp and darker by the foot)
+              g.quadO(pt(u0, b0, 0), pt(u1, b1, 0), pt(u1, t1, 0), pt(u0, t0, 0), [(0.58 + 0.07 * e) * v, (0.56 + 0.05 * e) * v, (0.5 + 0.03 * e) * v], ins); } }
+          if (!cap) return; const e = 0.06 / len, cA = top(0) + 0.24, cB = top(1) + 0.24, cop = [0.72, 0.7, 0.65];   // (the coping, 0.5 m wide)
+          g.quadO(pt(-e, cA - 0.3, 0.08), pt(1 + e, cB - 0.3, 0.08), pt(1 + e, cB, 0.08), pt(-e, cA, 0.08), [0.62, 0.6, 0.55], ins); g.quadUp(pt(-e, cA, 0.08), pt(1 + e, cB, 0.08), pt(1 + e, cB, -0.42), pt(-e, cA, -0.42), [cop, cop, cop, cop]);
+          if (jmp < 1) return; const RL2 = [0.3, 0.32, 0.32], H = 0.95, gn = scenN.get(mx, mz);
+          gn.quadO(pt(0, cA + H - 0.06, -0.12), pt(1, cB + H - 0.06, -0.12), pt(1, cB + H, -0.12), pt(0, cA + H, -0.12), RL2, ins); gn.quadUp(pt(0, cA + H, -0.12), pt(1, cB + H, -0.12), pt(1, cB + H, -0.18), pt(0, cA + H, -0.18), [RL2, RL2, RL2, RL2]);
+          if (!LOW) gn.quadO(pt(0, cA + H * 0.5, -0.14), pt(1, cB + H * 0.5, -0.14), pt(1, cB + H * 0.5 + 0.04, -0.14), pt(0, cA + H * 0.5 + 0.04, -0.14), RL2, ins);
+          for (let q = Math.ceil(sa / PO); q * PO < sb; q++) { const u = (q * PO - sa) / (sb - sa), y = top(u) + 0.2, d = 0.06 / len;   // (its posts: the two faces the camera behind the car can see)
+            gn.quadO(pt(u, y, -0.12), pt(u + d, y, -0.12), pt(u + d, y + H, -0.12), pt(u, y + H, -0.12), RL2, ins); gn.quadO(pt(u, y, -0.12), pt(u, y, -0.18), pt(u, y + H, -0.18), pt(u, y + H, -0.12), RL2, pt(u + d, y, -0.15)); }
+        };
         for (const [k, c] of TC) for (let t = 0; t < 2; t++) { if (!c[t]) continue;
           const V = (t ? [k + 4097, k + 1, k + 4096] : [k, k + 4096, k + 1]).map(q => { const e = TN.get(q); return [G.x0 + Math.floor(q / 4096) * NRC, G.z0 + q % 4096 * NRC, e[1], e[2], e[0]]; }), X = [];
           for (let q = 0; q < 3; q++) { const a = V[q], b = V[(q + 1) % 3]; if ((a[4] >= 0) !== (b[4] >= 0)) X.push(mid(a, b, a[4] / (a[4] - b[4]))); }
           // from A to B: [x, z, foot, top]; n points to the road's side, s runs with the lap
           let [A, B] = X, sa = along(A[0], A[1]), sb = along(B[0], B[1]); const len = Math.hypot(B[0] - A[0], B[1] - A[1]); if (len < 0.02) continue;
           if (sa === null || sb === null || Math.abs(sb - sa) < len * 0.5) { sa = 0; sb = len; } if (sa > sb) { [A, B] = [B, A]; [sa, sb] = [sb, sa]; }
-          const dx = (B[0] - A[0]) / len, dz = (B[1] - A[1]) / len, F = V.find(v => v[4] < 0), w = (F[0] - A[0]) * -dz + (F[1] - A[1]) * dx >= 0 ? 1 : -1, nx = -dz * w, nz = dx * w, g = scen.get((A[0] + B[0]) / 2, (A[1] + B[1]) / 2);
-          const jmp = (A[3] - A[2] + B[3] - B[2]) / 2, pt = (u, y, o) => [A[0] + (B[0] - A[0]) * u + nx * o, y, A[1] + (B[1] - A[1]) * u + nz * o], foot = (u) => A[2] + (B[2] - A[2]) * u - 0.3, top = (u) => A[3] + (B[3] - A[3]) * u, ins = pt(0.5, top(0.5) - 1, -3);
-          if (jmp < 0.3) { g.quadO(pt(0, foot(0), 0), pt(1, foot(1), 0), pt(1, top(1), 0), pt(0, top(0), 0), stD2, ins); continue; }
-          out.retain.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, (A[3] + B[3]) / 2, len]);
-          for (let r = Math.floor(Math.min(foot(0), foot(1)) / CH), r1 = Math.max(top(0), top(1)) / CH; r < r1; r++) { const off = r & 1 ? 0.5 : 0;
-            for (let q = Math.floor(sa / BL - off); (q + off) * BL < sb; q++) { const u0 = Math.max(0, ((q + off) * BL - sa) / (sb - sa)), u1 = Math.min(1, ((q + 1 + off) * BL - sa) / (sb - sa)); if (u1 - u0 < 1e-3) continue;
-              const b0 = Math.max(r * CH, foot(u0)), b1 = Math.max(r * CH, foot(u1)), t0 = Math.max(b0, Math.min((r + 1) * CH, top(u0))), t1 = Math.max(b1, Math.min((r + 1) * CH, top(u1))); if (t0 - b0 < 0.01 && t1 - b1 < 0.01) continue;
-              const h = crH(q, r, 211), e = crH(q, r, 212), v = (0.87 + 0.2 * h) * (0.84 + 0.16 * clamp((r + 0.5) * CH - foot(u0), 0, 2) / 2);   // (each stone its own tone, damp and darker by the foot)
-              g.quadO(pt(u0, b0, 0), pt(u1, b1, 0), pt(u1, t1, 0), pt(u0, t0, 0), [(0.58 + 0.07 * e) * v, (0.56 + 0.05 * e) * v, (0.5 + 0.03 * e) * v], ins); } }
-          const e = 0.06 / len, cA = top(0) + 0.24, cB = top(1) + 0.24, cop = [0.72, 0.7, 0.65];   // (the coping, 0.5 m wide)
-          g.quadO(pt(-e, cA - 0.3, 0.08), pt(1 + e, cB - 0.3, 0.08), pt(1 + e, cB, 0.08), pt(-e, cA, 0.08), [0.62, 0.6, 0.55], ins); g.quadUp(pt(-e, cA, 0.08), pt(1 + e, cB, 0.08), pt(1 + e, cB, -0.42), pt(-e, cA, -0.42), [cop, cop, cop, cop]);
-          if (jmp < 1) continue; const RL2 = [0.3, 0.32, 0.32], H = 0.95, gn = scenN.get((A[0] + B[0]) / 2, (A[1] + B[1]) / 2);
-          gn.quadO(pt(0, cA + H - 0.06, -0.12), pt(1, cB + H - 0.06, -0.12), pt(1, cB + H, -0.12), pt(0, cA + H, -0.12), RL2, ins); gn.quadUp(pt(0, cA + H, -0.12), pt(1, cB + H, -0.12), pt(1, cB + H, -0.18), pt(0, cA + H, -0.18), [RL2, RL2, RL2, RL2]);
-          if (!LOW) gn.quadO(pt(0, cA + H * 0.5, -0.14), pt(1, cB + H * 0.5, -0.14), pt(1, cB + H * 0.5 + 0.04, -0.14), pt(0, cA + H * 0.5 + 0.04, -0.14), RL2, ins);
-          for (let q = Math.ceil(sa / PO); q * PO < sb; q++) { const u = (q * PO - sa) / (sb - sa), y = top(u) + 0.2, d = 0.06 / len;   // (its posts: the two faces the camera behind the car can see)
-            gn.quadO(pt(u, y, -0.12), pt(u + d, y, -0.12), pt(u + d, y + H, -0.12), pt(u, y + H, -0.12), RL2, ins); gn.quadO(pt(u, y, -0.12), pt(u, y, -0.18), pt(u, y + H, -0.18), pt(u, y + H, -0.12), RL2, pt(u + d, y, -0.15)); } } }
+          const dx = (B[0] - A[0]) / len, dz = (B[1] - A[1]) / len, F = V.find(v => v[4] < 0), w = (F[0] - A[0]) * -dz + (F[1] - A[1]) * dx >= 0 ? 1 : -1, nx = -dz * w, nz = dx * w;
+          if (A[3] - A[2] + B[3] - B[2] >= 0.6) out.retain.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, (A[3] + B[3]) / 2, len]);
+          const cut = [0, 1]; for (const [, , L] of STR) for (const s of [L[0], L[L.length - 4]]) if (s > sa && s < sb) cut.push((s - sa) / (sb - sa)); cut.sort((a, b) => a - b);   // (behind the stairs and the ramp without coping and railing: those stand on their own walls)
+          for (let q = 0; q + 1 < cut.length; q++) { const a = mid(A, B, cut[q]), b = mid(A, B, cut[q + 1]); stone(a, b, lerp(sa, sb, cut[q]), lerp(sa, sb, cut[q + 1]), nx, nz, !strIn((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0, 5)); } }
+        // the walls of the stairs and the ramp: under their front edge, behind them up to the street above, and across at both ends
+        out.stairs = STR.map(([sd, kind, L, R]) => { const w = (a, b, a0, a1, b0, b1, s0, s1, n, cap) => { if (a1 - a0 > 0.05 || b1 - b0 > 0.05) stone([a[0], a[1], a0, Math.max(a0, a1)], [b[0], b[1], b0, Math.max(b0, b1)], s0, s1, n[0], n[1], cap); };
+          for (let j = 0; j + 1 < R.length; j++) { const A = R[j], B = R[j + 1]; w(A.F, B.F, A.lo, A.y, B.lo, B.y, A.s, B.s, A.n, true); w(A.B, B.B, A.y, A.hi, B.y, B.hi, A.s, B.s, A.n, true); }
+          for (const [A, q] of [[R[0], -1], [R[R.length - 1], 1]]) { const i = Math.round(A.s / ds) % T.N, n = [T.tx[i] * q, T.tz[i] * q], d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]); w(A.F, A.B, A.lo, A.y, A.lo, A.y, 0, d(A.F, A.B), n, false); w(A.B, A.C, A.lo, A.hi, A.lo, A.hc, 0, d(A.B, A.C), n, false); }
+          return [sd, kind, R.map(r => [r.s, r.F, r.B, r.lo, r.y, r.hi])]; }); }
       /* ---- the clipped hedges between the Utoquai and the lake (ZD.paint.hedges, measured on swisstopo's aerial picture and surface model): blocks 2-6 m
          deep right behind the rail, cut flat at 1.1-1.7 m, where OSM has one line; their leaves lighter and darker as the other hedges' ---- */
       out.hedges = [];
