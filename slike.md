@@ -15,4 +15,13 @@ Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista k
 - 5300 m: `5300-prej.jpg`, `5300-potem.jpg`: svetle plošče v travi so izginile, šopi so svetlejši od tal
 - 5900 m: `5900-prej.jpg`, `5900-potem.jpg`: pod vrhom polje zaobljenih granitnih blokov namesto gladkega svetlega pobočja
 
-Za 2. krog (podrobnosti) ostane: obrežje in gladina zbiralnika (200 m), brini kot temne zvezde na brežini (2600 m), listje trepetlik, kamenčki v visokogorski travi, robovi snežnih zaplat.
+## 2. krog (podrobnosti)
+
+Videz mora potrditi uporabnik. Prej: 1. krog (`a460fce4`). Potem: 2. krog (`6ae7fabe`). Ista mesta in kamera, suh dan, VISOKA, 1920 × 1080. Fizika, širina in potek ceste nespremenjeni; zbiralnik je še vedno 11 m od ceste.
+
+- 200 m: `k2-0200-prej.jpg`, `k2-0200-potem.jpg`: zbiralnik ima plitvino z vidnim dnom, svetel pas golega proda ob vodi in drobno valovanje; prej širok temen val in trava v vodi
+- 1500 m: `k2-1500-prej.jpg`, `k2-1500-potem.jpg`: debla stojijo v tleh brez rjavih škatel ob vznožju
+- 2600 m: `k2-2600-prej.jpg`, `k2-2600-potem.jpg`: vkopana brežina brez narisanih razpok; brin je razpršen nizek grm, ne temna zvezda
+- 3100 m: `k2-3100-prej.jpg`, `k2-3100-potem.jpg`: brežina iz razpadlega granita, drobir namesto mreže črt
+
+Za 3. krog ostane: krošnje in debla trepetlik, kamenčki in blazine v visokogorski trati, snežne zaplate, skale pod vrhom.
