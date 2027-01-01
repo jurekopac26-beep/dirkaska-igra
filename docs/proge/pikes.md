@@ -833,3 +833,23 @@ Poskus z novimi šopi trave in grmi je bil od daleč slabši (temne krpe v oblik
 **Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 135 klicev (največ 176), 454 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnik rastlin na progi `pikes` je `pkListje10`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.
+
+## Nad gozdno mejo (P18, 5. krog; 1. 1. 2027, ista veja)
+
+Primerjava na 12 mestih po celi progi, tudi v dežju, ponoči in na šibki napravi: po popravkih v gozdu so največje razlike ostale med gozdno mejo in 5300 m proge (ruša brez kamnov, prečiste skale, okrogle nizke smreke).
+
+| Kaj | Prej | Zdaj, kot v resnici |
+|---|---|---|
+| ruša nad gozdno mejo | gladka zelena ploskev | v rušo vdelani kamni v skupinah, več na melišču, manj v gosti travi |
+| granitne skale | čist, enakomeren kamen | temno sive skorje lišajev in rumeno zelen zemljevidni lišaj (*Rhizocarpon geographicum*), vedno več od gozdne meje navzgor |
+| nizke smreke ob gozdni meji (krummholz), dlje od ceste | okrogli grmi | nizke goste žive meje, na vetrni strani nižje, nekatere z enostranskim vrhom |
+| posušena debla | rjav stožec s tremi palicami | srebrno siv les z odlomljenim vrhom in kratkimi golimi vejami |
+| rob snega na strmem bregu | raven | nazobčan, kot na položnem |
+
+Nizke smreke tik ob cesti (do 30 m) ostanejo kot v 4. krogu: nova oblika je bila od blizu videti kot ostri listi.
+
+**Kaj je kje.** `js/world-pikes.js`: senčilnik tal (`pkKa`, `pkKc`, `pkKw`: kamni v ruši iz slike `pkBlokTex`; `pkSm`: rob snega), `plSkMat()` (`skHi`, `skLi`: lišaji), `pkPine` (nizke smreke pri `far` ≥ 1, posušena debla s `plDeb`). Vse velja samo za `pikes` (`pkZel`, `PK_REDKO`), makadamska različica je enaka na točko natančno.
+
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 134 klicev (največ 176), 456 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnika sta `pkGround20` (obe cesti) in `pkSkala2` (samo `pikes`). Na šibki napravi kamni nimajo sence in lišaj ne bere dodatne slike. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+
+Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountain), Colorado State University in Colorado College za gozdno mejo in krummholz, Journal of Glaciology in BLM za lišaje na granitu.
