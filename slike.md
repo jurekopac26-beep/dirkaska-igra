@@ -42,3 +42,14 @@ Po odločitvah uporabnika z dne 1. 1. 2027. Zgoraj prej (1. krog), spodaj zdaj.
 - `monaco-lasnica-1265m.jpg`: sredina lasnice; ograja je 8,8 m od sredine ceste, cesta natančno po OpenStreetMap.
 - `monaco-lasnica-1265m-od-zgoraj.jpg`: isto mesto od zgoraj.
 - `monaco-zima-330m.jpg`, `monaco-zima-700m.jpg`, `monaco-zima-2960m.jpg`: pozimi dežuje, snega ni, rastje je zeleno.
+
+## Grafika, 2. krog
+
+Zgoraj prej (potrjena lasnica in zima), spodaj zdaj.
+
+- `k2-predor-1700m-noc-dez.jpg`: predor ponoči; luči svetijo enakomerno, prej so bile na cesti temne lise.
+- `k2-zid-1885m.jpg`: izhod iz predora; ulica desno pride iz svojega predora ob visokem podpornem zidu, prej se je končala na travi pod skalami.
+- `k2-stavba-1960m.jpg`: velika stavba tik ob progi, prej skalnato pobočje.
+- `k2-obala-2240m.jpg`: ulica in podporni zid z oboki ob pristanišču, prej travnato pobočje.
+- `k2-obala-2300m.jpg`: isti zid in stavbe ob ulici.
+- `k2-obala-2300m-noc-dez.jpg`: isto mesto ponoči v dežju.
