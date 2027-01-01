@@ -142,11 +142,18 @@
   function spaKrosnja(b, UV, L, n, w, col, R, few, u0) {
     const nag = few ? 0.45 : 0.8, visi = u0 > 0.5;
     const lo = Math.min(...L.map(l => l[2] - l[3] * l[4])), hi = Math.max(...L.map(l => l[2] + l[3] * l[4])), sum = L.reduce((a, l) => a + l[3] * l[3], 0);
-    for (const [a, o, y, r, sy] of L) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * 0.8, sy, col, R, 0.3, few ? 0.46 : 0.24, few ? 0.78 : 0.5);
-    for (const [a, o, y, r, sy] of L) for (let k = 0, m = Math.round(n * r * r / sum), f = R(); k < m; k++) {
-      const v = 1 - 2 * (k + 0.5) / m, u = Math.sqrt(1 - v * v), q = (k * 0.618 + f) * TAU, D = [Math.cos(q) * u, v, Math.sin(q) * u], rr = r * (0.9 + 0.16 * R()), C = [0.01 + Math.cos(a) * o + D[0] * rr, y + v * rr * sy, 0.01 + Math.sin(a) * o + D[2] * rr];
+    for (const [a, o, y, r, sy] of L) if (r > 0.07) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * (visi && !few ? 0.5 : 0.8), sy, col, R, 0.3, few ? 0.46 : visi ? 0.4 : 0.22, few ? 0.78 : visi ? 0.7 : 0.38);
+    // (no card where another lobe covers it, nor on the underside, which the camera never sees: the n cards all lie on the skin that shows)
+    const Z = L.map(([a, o, y, r, sy]) => [0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r, r * sy]), M = [];
+    for (const [j, l] of Z.entries()) for (let k = 0, m = Math.round(2.6 * n * l[3] * l[3] / sum), f = R(); k < m; k++) {
+      const v = 1 - 2 * (k + 0.5) / m, u = Math.sqrt(1 - v * v), q = (k * 0.618 + f) * TAU, D = [Math.cos(q) * u, v, Math.sin(q) * u], rr = 0.9 + 0.16 * R(), C = [l[0] + D[0] * rr * l[3], l[1] + v * rr * l[4], l[2] + D[2] * rr * l[3]];
+      if (v > -0.55 && !Z.some((e, i) => i !== j && Math.hypot((C[0] - e[0]) / e[3], (C[1] - e[1]) / e[4], (C[2] - e[2]) / e[3]) < 0.86)) M.push([v, u, q, D, C]);
+    }
+    while (M.length > n) {   // (too many: of the two that lie closest together one goes, so the rest cover the skin evenly)
+      let d0 = 9, c = 0; for (let i = 1; i < M.length; i++) for (let j = 0; j < i; j++) { const e = M[i][4], h = M[j][4], d = Math.hypot(e[0] - h[0], e[1] - h[1], e[2] - h[2]); if (d < d0) { d0 = d; c = i; } } M.splice(c, 1); }
+    for (const [v, u, q, D, C] of M) {
       // (its own axes: E round the crown, one way or the other, F up along its skin, both turned and tipped a little at random)
-      const g = (R() - 0.5) * (visi ? 0.8 : 1.3), T = [-Math.sin(q), 0, Math.cos(q)], U = [-D[0] * v, u, -D[2] * v], z = w * (0.8 + 0.5 * R()), t1 = (R() - 0.5) * nag, t2 = (R() - 0.5) * nag;
+      const g = (R() - 0.5) * (visi ? 0.45 : 1.3), T = [-Math.sin(q), 0, Math.cos(q)], U = visi ? [-D[0] * v * 0.3, 1, -D[2] * v * 0.3] : [-D[0] * v, u, -D[2] * v], z = w * (0.8 + 0.5 * R()), t1 = (R() - 0.5) * nag, t2 = (R() - 0.5) * nag;
       const zr = R() < 0.5 ? -z : z, E = [0, 1, 2].map(e => (T[e] * Math.cos(g) + U[e] * Math.sin(g) + D[e] * t1) * zr), F = [0, 1, 2].map(e => (U[e] * Math.cos(g) - T[e] * Math.sin(g) + D[e] * t2) * z);
       const h = (C[1] - lo) / (hi - lo), ton = (0.66 + 0.46 * h) * (0.84 + 0.32 * R()), nl = Math.hypot(D[0], v + 0.5, D[2]), N = [D[0] / nl, (v + 0.5) / nl, D[2] / nl], cc = (k2) => [col[0] * ton * k2 * (1 + 0.1 * h), col[1] * ton * k2, col[2] * ton * k2];
       spaKarta(b, UV, C, E, F, N, cc(0.84), cc(1.14), u0, 0.25, [C[0] - D[0], C[1] - D[1], C[2] - D[2]]);
@@ -164,7 +171,7 @@
       }
       T([-0.011, -0.02, 0], [0.011, -0.02, 0], [0, 0.5, 0]);
     } else {
-      const [y0, ry, rw] = kind === 3 ? [0.69, 0.235, 0.285] : [0.66, 0.31, 0.165], n = few ? 8 : 13;
+      const [y0, ry, rw] = kind === 3 ? [0.62, 0.34, 0.285] : [0.65, 0.33, 0.18], n = few ? 8 : 13;
       for (const [u, v] of few ? [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]]] : [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]], [[0.8, 0.25, 0.6], [-0.6, 0.25, 0.8]]]) {
         const at = (a, k) => { const x = Math.cos(a) * k, y = Math.sin(a) * k; return [(u[0] * x + v[0] * y) * rw, y0 + (u[1] * x + v[1] * y) * ry, (u[2] * x + v[2] * y) * rw]; }, O = [];
         for (let k = 0; k < n; k++) O.push(at((k + 0.6 * (r() - 0.5)) / n * Math.PI * 2, k % 2 ? 0.98 + 0.14 * r() : (few ? 0.8 : 0.66) + 0.16 * r()));
@@ -181,7 +188,7 @@
       aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1); return b.geometry();
     }
     if (kind === 0) {
-      aTrunk(b, 0, -0.02, 0, 0.0135, 0.4, few ? 3 : 5, [0.3, 0.21, 0.155], 0.0105);
+      aTrunk(b, 0, -0.02, 0, 0.0135, 0.4, few ? 3 : 5, [0.285, 0.243, 0.2], 0.0105);
       aTier(b, 0, 0.2, 0, 0.042, 0.73, 4, sh(sp, 0.3), sh(sp, 0.56), 0.3);   // (the deep shade by the trunk, narrow and nearly black-green)
       for (let t = 0, W = few ? 3 : 4; t < W; t++) {   // boughs hanging steeply round it: needles close the crown between the whorls and not a smooth cone
         const y1 = lerp(0.16, 0.66, t / (W - 1)), y0 = y1 + (few ? 0.27 : 0.22), r1 = 0.128 * Math.pow(1 - (y1 - 0.1) / 0.92, 0.9), m = few ? 3 : 5, w = Math.PI * r1 / m * 1.22;
@@ -200,11 +207,13 @@
           b.t(P[0], P[1], P[2], [C[0], C[1] - 1, C[2]]);
         }
       }
-    } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk, a broad crown of four boughs
-      aTrunk(b, 0, -0.02, 0, 0.018, 0.6, 5, [0.42, 0.4, 0.36], 0.013); spaKrosnja(b, UV, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 42 : 96, few ? 0.108 : 0.08, [0.225, 0.345, 0.13], R, few, 0.25);
+    } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk with a broad foot, a deep crown of boughs of unequal size that starts low, its widest part below the middle, one shoulder higher than the other
+      const S = [0.4, 0.38, 0.34]; if (!few) aTrunk(b, 0, -0.02, 0, 0.033, 0.07, 5, sh(S, 0.8), 0.022); aTrunk(b, 0, few ? -0.02 : 0.05, 0, few ? 0.026 : 0.022, few ? 0.5 : 0.43, 5, S, 0.013);
+      const L = [[0.4, 0.03, 0.7, 0.2, 1.24], [1.2, 0.145, 0.56, 0.155, 1], [3.2, 0.155, 0.5, 0.16, 0.92], [4.9, 0.145, 0.6, 0.145, 1], [5.9, 0.17, 0.41, 0.115, 0.85], [2.2, 0.16, 0.36, 0.1, 0.8]];
+      spaKrosnja(b, UV, few ? L.slice(0, 4) : L, few ? 42 : 94, few ? 0.108 : 0.084, [0.225, 0.345, 0.13], R, few, 0.25);
     } else {
-      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.015, 0.0135], [0.07, 0.17, 0.9, 0.0135, 0.0125], [0.24, 0.025, 0.22, 0.013, 0.013], [0.265, 0.13, 0.94, 0.0125, 0.0115], [0.395, 0.02, 0.26, 0.012, 0.012], [0.415, 0.225, 0.9, 0.0115, 0.0095]]) aTrunk(b, 0, y, 0, a, h, 4, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
-      spaKrosnja(b, UV, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 32 : 50, few ? 0.079 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
+      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.015, 0.0135], [0.07, 0.17, 0.9, 0.0135, 0.0125], [0.24, 0.025, 0.22, 0.013, 0.013], [0.265, 0.13, 0.94, 0.0125, 0.0115], [0.395, 0.02, 0.26, 0.012, 0.012], [0.415, 0.45, 0.9, 0.0115, 0.004]]) aTrunk(b, 0, y, 0, a, h, 4, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
+      spaKrosnja(b, UV, few ? [[0.8, 0.02, 0.8, 0.095, 1.7], [3.9, 0.05, 0.56, 0.135, 1.3]] : [[0.8, 0.012, 0.87, 0.06, 1.9], [0.6, 0.075, 0.71, 0.085, 1.4], [3.7, 0.085, 0.62, 0.1, 1.3], [5.4, 0.125, 0.48, 0.09, 1.15], [2.2, 0.12, 0.43, 0.085, 1.15]], few ? 32 : 50, few ? 0.079 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
     }
     const g = b.geometry(), P = g.attributes.position, K = g.attributes.color, uv = new Float32Array(P.count * 2), sos = [], vg = [], VOG = [[0.51, 0.51], [0.99, 0.51], [0.99, 0.74], [0.51, 0.74], [0.75, 0.62]];
     for (let k = 0; k < b.I.length; k += 3) for (let e = 0; e < 3; e++) { const p = b.I[k + e], q = b.I[k + (e + 1) % 3]; (sos[p] = sos[p] || []).push(q); (sos[q] = sos[q] || []).push(p); }
@@ -1564,11 +1573,13 @@
     const kTex = World.api.ownRnd(() => ownTex(spaListTex())), kMat = World.api.ownRnd(() => tMat.clone()); kMat.color = tMat.color; kMat.map = kTex; kMat.side = THREE.DoubleSide; listje(kMat, false, false);
     { const prej = kMat.onBeforeCompile, gl = (v) => (1 / v).toFixed(3), LI = '{ float liK = 1.0 - smoothstep( 35.0, 90.0, vLi.w );';
       kMat.onBeforeCompile = (sh, r) => {
-        prej(sh, r);
+        prej(sh, r); sh.vertexShader = sh.vertexShader.replace('vLi.w = - mvPosition.z;', 'vLi.w = - mvPosition.z;\nvLj = mvPosition.xyz;');
         sh.fragmentShader = sh.fragmentShader.replace(LI, `bool liZ = vColor.g > vColor.r * 1.12; diffuseColor.rgb *= liZ ? ${gl(kTex.avg)} : ${gl(kTex.avgB)};\n{ float liK = 0.5 - 0.5 * smoothstep( 35.0, 90.0, vLi.w );`)
+          // (a card seen nearly from its edge is a streak, not leaves: left out, those beside it face the camera)
+          .replace('#include <alphatest_fragment>', '#if __VERSION__ >= 300 || defined( GL_OES_standard_derivatives )\nif ( vUv.y < 0.5 ) diffuseColor.a *= smoothstep( 0.06, 0.34, abs( dot( normalize( cross( dFdx( vLj ), dFdy( vLj ) ) ), normalize( vLj ) ) ) );\n#endif\n#include <alphatest_fragment>')
           .replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( liZ ? vIndirectFront * 1.2 : vIndirectFront )').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( liZ ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront )');
       };
-      kMat.customProgramCacheKey = () => 'spaKarte'; }
+      kMat.customProgramCacheKey = () => 'spaKarte'; kMat.extensions = Object.assign({}, kMat.extensions, { derivatives: true }); }
     const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), kMat, 128), new IChunks(spaTreeGeo(3, few), kMat, 128), new IChunks(spaTreeGeo(2, few), kMat, 128)];   // near the road (casting shadows): spruce, beech, birch
     const tf = [new IChunks(spaTreeGeo(1), sMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // farther out: spruce, broadleaf
     let nTrees = 0, nRows = 0;
