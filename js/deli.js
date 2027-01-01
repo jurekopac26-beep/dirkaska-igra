@@ -51,7 +51,7 @@ var DELI = (function () {
     const Y0 = RY(X(0.04), 0);
     // (a lid with a ducktail fitted on the same panel, its lip across where the legs would stand, a short lid's: the wing's legs, necks and
     // fin stand behind the lip, XF: no foot further forward than its rear edge; the lip as it is alone, both on the car)
-    const lm = M && M.def && M.def.mounts && M.def.mounts.prtljaznik, lipX = lm && !lm.face && lm.part === m.part && [2, 6, 8, 10, 14, 16].includes(K.fitted && K.fitted.prtljaznik) ? lm.x[0] + (lm.x[1] - lm.x[0]) * 0.97 - 0.075 : null;
+    const lm = M && M.def && M.def.mounts && M.def.mounts.prtljaznik, lipX = lm && lm.x && !lm.face && lm.part === m.part && [2, 6, 8, 10, 14, 16].includes(K.fitted && K.fitted.prtljaznik) ? lm.x[0] + (lm.x[1] - lm.x[0]) * 0.97 - 0.075 : null;
     const XF = (a) => lipX != null && lipX > X(0.12) && lipX < X(a) ? lipX : X(a);
     // an inverted airfoil (downforce): its leading edge (xl, yl), the chord c back (towards -x), its trailing edge a degrees up, t thick
     const foil = (xl, yl, c, a, t) => { const ca = Math.cos(rad(a)), sa = Math.sin(rad(a)), at = (s, nn) => [xl - ca * c * s + sa * nn * t, yl + sa * c * s + ca * nn * t];
