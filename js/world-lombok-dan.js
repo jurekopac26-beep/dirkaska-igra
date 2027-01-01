@@ -59,7 +59,7 @@
       if (R() < 0.8) man(p.x - fx * 0.2, p.z - fz * 0.2, -p.ox, -p.oz, pick(SHIRTS), 0);
     };
     const ambulance = (p, rot) => {   // white van, a red band, a light bar
-      const y = lowY(p, 1.2) + 0.02, g = scen.get(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const y = lowY(p, 1.2) + 0.02, g = scen.get(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.85, 0.12, 0.1], true); box(g, p.x, y + 0.82, p.z, 4.5, 0.18, 1.93, rot, RED, null, true); st.vans++;
     };
     const scooter = (x, z, rot, col) => {   // a parked two-wheeler: wheels, the floor, the seat, the front shield and handlebar

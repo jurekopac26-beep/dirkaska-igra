@@ -88,9 +88,9 @@
     };
     const carY = (p) => lowY(p, 1.2) + 0.02;
     const lightBar = (g, p, y, rot, col) => box(g, p.x, y, p.z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], col, true);
-    const rescue = (p, rot) => { const y = carY(p), g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);   // the rescue van: white, a red band, a blue light bar
+    const rescue = (p, rot) => { const y = carY(p), g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);   // the rescue van: white, a red band, a blue light bar
       box(g, p.x, y + 0.8, p.z, 4.5, 0.16, 1.93, rot, RED, null, true); lightBar(g, p, y + 1.84, rot, BLUEL); };
-    const tow = (p, rot) => { const y = carY(p), g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, [0.95, 0.8, 0.22], 5);   // the tow truck: a light pick-up with a small crane on its bed
+    const tow = (p, rot) => { const y = carY(p), g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, [0.95, 0.8, 0.22], 5, undefined, true);   // the tow truck: a light pick-up with a small crane on its bed
       box(g, p.x - c * 1.5, y + 1.0, p.z - s * 1.5, 0.25, 1.0, 0.25, rot, [0.3, 0.3, 0.32], null, true); box(g, p.x - c * 2.1, y + 1.85, p.z - s * 2.1, 1.4, 0.16, 0.16, rot, [0.3, 0.3, 0.32], null, true); lightBar(g, p, y + 1.55, rot, AMBER); };
     const van = (p, rot) => parkedCar(G(p.x, p.z), p.x, carY(p), p.z, rot, VANS[Math.floor(R() * VANS.length)], R() < 0.6 ? 4 : 5);
     const scaffold = (p) => {   // a camera scaffold: a 2 m deck at 2.5 m with a rail, the camera on its stand, its operator

@@ -87,15 +87,15 @@
     };
     const car = (p, rot, col, kind) => parkedCar(G(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, rot, col, kind);
     const police = (p, rot) => {   // the police car: white, a blue band low along its side, a blue light bar (no lettering, no badge)
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 0);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 0, undefined, true);
       box(g, p.x, y + 0.36, p.z, 4.25, 0.2, 1.84, rot, [0.11, 0.31, 0.6], null, true); box(g, p.x, y + 1.46, p.z, 0.22, 0.12, 1.1, rot, [0.86, 0.86, 0.9], [0.2, 0.36, 0.9], true);
     };
     const guard = (p, rot) => {   // the National Guard's car: white, an olive band along its side, a red light bar
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 5);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 5, undefined, true);
       box(g, p.x, y + 0.6, p.z, 4.65, 0.2, 1.94, rot, GUARD, null, true); box(g, p.x, y + 1.5, p.z, 0.22, 0.12, 1.1, rot, [0.86, 0.86, 0.9], [0.86, 0.14, 0.1], true);
     };
     const rescue = (p, rot) => {   // the Civil Protection's ambulance: red, a yellow band at the sills of the windows, a light bar (no lettering)
-      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.84, 0.1, 0.08], 4);
+      const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.84, 0.1, 0.08], 4, undefined, true);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); box(g, p.x, y + 0.9, p.z, 4.5, 0.18, 1.93, rot, AMBER, null, true);
     };
     const crew = (p) => man(p.x, p.z, -p.ox, -p.oz, VEST, 0);   // the ambulance's crew: navy with a red vest (the shirt: the vest)

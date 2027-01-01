@@ -567,6 +567,7 @@
   }
   function ngSafari(g, x, y, z, rot, col) {   // a safari vehicle (generic: no make, no names on it): a long-wheelbase 4x4, its roof raised on posts for the game
     // viewing, a spare wheel at the back, a bull bar; its long side along rot
+    if (API.parkedOwn(x, y, z, rot, col, 3)) return;   // (P12: one of the race's own off-roaders stands here, js/trki/parkirani.js)
     const c = Math.cos(rot), s = Math.sin(rot), at = (u) => [x + u * c, z + u * s], dk = [0.1, 0.1, 0.11], win = [0.16, 0.19, 0.22], rf = [0.78, 0.73, 0.6];
     box(g, x, y + 0.42, z, 4.8, 0.92, 1.95, rot, col);
     { const [px, pz] = at(-0.35); box(g, px, y + 1.34, pz, 3.7, 0.72, 1.9, rot, win, col); for (const u of [-1.6, -0.2, 1.2]) { const [qx, qz] = at(-0.35 + u); box(g, qx, y + 1.34, qz, 0.1, 0.72, 1.92, rot, col); } }

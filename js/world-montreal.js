@@ -415,17 +415,15 @@
 
   /* ---- the circuit: asphalt (the racing line rubbered in, darker in the braking zones), white edge lines, red and white kerbs, the verges
      inside the barriers (grass, or asphalt run-off where the barrier stands far out; the junctions' mouths paved), the start line and the grid ---- */
-  // where OpenStreetMap has a rolled kerb (metres after the start, side: 1 right): the bends' insides and the exits' outsides. Drawn only: what
-  // the tyres feel stays the shared model's (T.curb)
-  const MT_KERBS = [[436, 480, -1], [502, 592, 1], [616, 672, -1], [914, 946, 1], [962, 1006, -1], [978, 1068, 1], [1436, 1490, -1], [1496, 1544, 1],
-    [1600, 1640, -1], [2202, 2232, 1], [2246, 2296, -1], [2868, 2930, 1], [2974, 3034, -1], [4094, 4112, 1], [4120, 4146, -1], [4174, 4220, 1]];
+  // the kerbs: where OpenStreetMap has a rolled kerb, the track's own table (js/tracks/montreal.js KERBS -> Track.kerbLR [left, right] per sample):
+  // drawn on the very samples where the tyres feel them
   function mtRoad(C) {
     const { T, N, w, ds, tex, Pt, addM } = C, CH = 128, offs = [-w, -w * 2 / 3, -w / 3, 0, w / 3, w * 2 / 3, w], tileL = 8;
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); C.out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: tex.curb, vertexColors: true }), gMat = new THREE.MeshLambertMaterial({ map: tex.grass, vertexColors: true });
     C.aMat = aMat; C.lMat = lMat;
     const kerb = [new Uint8Array(N), new Uint8Array(N)];
-    for (const [a, b, side] of MT_KERBS) for (let d = a; d <= b; d += 1) kerb[side > 0 ? 1 : 0][T.idx(C.sAt(d))] = 1;
+    if (T.kerbLR) for (const h of [0, 1]) kerb[h].set(T.kerbLR[h]);
     K.pitKerbs(kerb);   // (none on the pit lane's side where it joins the circuit)
     const rise = (a, i) => { let f = 1; for (const q of [-2, -1, 1, 2]) if (!a[(i + q + N) % N]) f = Math.min(f, Math.abs(q) < 2 ? 0.25 : 0.65); return f; };   // (a kerb rises out of the verge over its first 4 m and sinks into it again)
     const brk = new Float32Array(N);

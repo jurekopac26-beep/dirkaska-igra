@@ -99,22 +99,22 @@ for (const [id, tid] of RACES) for (const phys of ['cs', 'nova']) {
   } finally { Math.random = orig; }
 }
 
-// ---- the coach's nose and tail: someone on foot in its outline is hit there too (Traffic._hitPeds: its reach was 4 m from a vehicle's middle, the
-// coach's nose is at 6), nobody beside or beyond it; a car's reach stays the 4 m (its corners are nearer) ----
+// ---- the coach's nose and tail: someone on foot inside its outline is out of it after the step, unhurt, as beside a car (Traffic._dodge: nobody on
+// foot is run over; the coach's nose is 6 m from its middle), nobody behind it or beside it stirs ----
 { const T = new C.Track(C.TRACKS.find(x => x.id === 'caracoles'));   // (an open road: the people are the traffic's)
   const stand = (id, along, across) => { const orig = Math.random; Math.random = S.seeded(7); try {
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: M(id), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, traffic: true }); r.start();
     const P = r.player, tf = r.tf; for (const q of tf.veh) q.off = true; for (const q of tf.ped) q.off = true;
     const p = tf._ped(0, P.q.s + 60, 1, 'walk'), i = T.idx(p.s), h = Math.atan2(T.tz[i], T.tx[i]), ch = Math.cos(h), sh = Math.sin(h);
     P.x = P.px = p.x - ch * along + sh * across; P.z = P.pz = p.z - sh * along - ch * across; P.h = P.ph = h; P.vx = ch * 15; P.vz = sh * 15; P.w = 0;
-    tf.cl.length = 0; tf.cl.push(P); tf._hitPeds(); return p.st !== 'walk';
+    tf.cl.length = 0; tf.cl.push(P); tf._dodge(1 / 60);
+    const rx = p.x - P.x, rz = p.z - P.z, m = P.m; return { in: Math.abs(rx * ch + rz * sh) < m.len / 2 && Math.abs(-rx * sh + rz * ch) < m.wid / 2, hurt: ['fly', 'down', 'hit', 'dead'].includes(p.st), stir: p.st !== 'walk' };
   } finally { Math.random = orig; } };
   const hl = COACH.len / 2, hw = COACH.wid / 2, IN = [[hl - 0.1, 0], [hl - 0.1, hw - 0.1], [hl - 0.1, 0.1 - hw], [4.5, 0], [0, 0], [-4.5, 0], [0.1 - hl, 0], [0.1 - hl, hw - 0.1], [0.1 - hl, 0.1 - hw]];
-  const OUT = [[hl + 0.4, 0], [-hl - 0.4, 0], [hl - 0.1, hw + 0.4], [0.1 - hl, -hw - 0.4], [0, hw + 0.4]], miss = IN.filter(a => !stand('lastovka', ...a)), ghost = OUT.filter(a => stand('lastovka', ...a));
-  check('lastovka: someone on foot at its nose, tail and four corners is hit, nobody 0.4 m beyond its outline', !miss.length && !ghost.length, `missed ${JSON.stringify(miss)}, hit outside ${JSON.stringify(ghost)}`);
-  const R = M('rally'), rl = R.len / 2; check('rally: the same at a car\'s nose and tail', stand('rally', rl - 0.1, 0) && stand('rally', 0.1 - rl, 0) && !stand('rally', rl + 0.4, 0) && !stand('rally', -rl - 0.4, 0));
-  const far = C.MODELS.filter(m => Math.hypot(m.len / 2 + 0.22, (m.wid || 1.9) / 2 + 0.22) > 4).map(m => m.id);
-  check('only the coach reaches further than 4 m (every other model as before)', same(far, ['lastovka']), far.join(', ')); }
+  const OUT = [[-hl - 0.4, 0], [hl - 0.1, hw + 1], [0.1 - hl, -hw - 1], [0, hw + 1]], bad = (id) => (a) => { const q = stand(id, ...a); return q.in || q.hurt; };
+  const miss = IN.filter(bad('lastovka')), ghost = OUT.filter(a => stand('lastovka', ...a).stir);
+  check('lastovka: someone on foot at its nose, tail and four corners gets out of its outline unhurt, nobody behind or 1 m beside it stirs', !miss.length && !ghost.length, `still in it or hurt ${JSON.stringify(miss)}, stirred ${JSON.stringify(ghost)}`);
+  const R = M('rally'), rl = R.len / 2, rb = [[rl - 0.1, 0], [0.1 - rl, 0]].filter(bad('rally')); check('rally: the same at a car\'s nose and tail', !rb.length && !stand('rally', -rl - 0.4, 0).stir, JSON.stringify(rb)); }
 
 // ---- a field of coaches on the grid: no two bodies overlap (a slot's step is 7.5 m, two columns; where the road is too narrow for two abreast or
 // bends, the slot further back: Race._tlSlots); where they stood clear already, the usual step; a field of any other single vehicle never takes those slots ----

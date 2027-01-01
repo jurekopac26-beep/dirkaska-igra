@@ -289,8 +289,9 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     await ctx.close();
   }));
 
-  // 4d3. the four kinds of tracks at the top right: all on at each opening; one off: its countries neither named nor tapped, the line under
-  //      WORLD counts what is shown; the last one stays on; a country of two kinds (Japan) only with its places of the kind shown
+  // 4d3. the five kinds of tracks at the top right: all on at each opening; one off: its countries neither named nor tapped, the line under
+  //      WORLD counts what is shown; the last one stays on; a country of two kinds (Japan) only with its places of the kind shown;
+  //      the dark roads' own button (P29): only the six of them
   {
     const { ctx, page, errors } = await open({ track: 'spa' });
     await ready(page);
@@ -300,14 +301,19 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     const press = async (k) => { await page.click('.zem-kind[data-kind="' + k + '"]'); await zem(page, await page.evaluate(() => MenuZemlja.depth())); };
     const n0 = (v) => v.title.match(/\|(\d+) tracks? · (\d+) countr(y|ies)$/).slice(1, 3).map(Number);
     const k0 = await kinds(), a0 = await st(), ice = await page.evaluate(() => Core.TRACKS.filter(d => d.ice).map(d => d.id + ' ' + MenuZemlja.vrsta(d.id))), alg = a0.names.find(n => n.c === 'Algeria');
-    T.check('the Earth\'s four kinds of tracks (blue, green, yellow, white), all on; the line under WORLD counts every track and country; a track of ice is a white one',
-      k0 === 'dirkalisce:true trava:true mivka:true sneg:true' && ice.length && ice.every(t => / sneg$/.test(t)) && n0(a0)[1] === a0.R.countries.length && n0(a0)[0] === a0.R.pins && !!alg, JSON.stringify({ k0, ice, t: a0.title, pins: a0.R.pins }));
+    T.check('the Earth\'s five kinds of tracks (blue, green, yellow, white, black), all on; the line under WORLD counts every track and country; a track of ice is a white one',
+      k0 === 'dirkalisce:true trava:true mivka:true sneg:true nevarne:true' && ice.length && ice.every(t => / sneg$/.test(t)) && n0(a0)[1] === a0.R.countries.length && n0(a0)[0] === a0.R.pins && !!alg, JSON.stringify({ k0, ice, t: a0.title, pins: a0.R.pins }));
     await press('mivka'); const a1 = await st();
     await page.mouse.click((alg.r[0] + alg.r[2]) / 2, (alg.r[1] + alg.r[3]) / 2); await zem(page, 1); const a2 = await st();
     T.check('the sand off: Algeria neither named nor tapped, fewer tracks and countries counted', !a1.R.countries.includes('Algeria') && !a1.names.some(n => n.c === 'Algeria') && !a2.R.sel && a2.depth === 1 && n0(a1)[0] < n0(a0)[0] && n0(a1)[1] === a1.R.countries.length && clean(a1), JSON.stringify({ t: a1.title, sel: a2.R.sel }));
-    await press('trava'); await press('sneg'); const a3 = await st();
+    await press('nevarne'); const b1 = await st();
+    T.check('the dark roads off, the green on: the countries with no other track not named (Bhutan, Vietnam, China, India, Russia), Papua New Guinea (Sogeri) and France still there', !['Bhutan', 'Vietnam', 'China', 'India', 'Russia'].some(c => b1.R.countries.includes(c)) && ['Papua New Guinea', 'France'].every(c => b1.R.countries.includes(c)) && n0(b1)[0] === n0(a1)[0] - 6 && clean(b1), JSON.stringify({ t: b1.title, c: b1.R.countries }));
+    await press('nevarne'); await press('trava'); await press('sneg'); await press('dirkalisce'); const b2 = await st(), b3 = await kinds();
+    const dark = await page.evaluate(() => Core.TRACKS.filter(d => MenuZemlja.vrsta(d.id) === 'nevarne').map(d => d.id).sort().join(' '));
+    T.check('only the dark roads: six tracks in six countries, pinned and named, none over another', b3 === 'dirkalisce:false trava:false mivka:false sneg:false nevarne:true' && dark === 'isuna katu killar mapileng tapini tianmen' && n0(b2).join() === '6,6' && b2.R.pins === 6 && [...b2.R.countries].sort().join() === 'Bhutan,China,India,Papua New Guinea,Russia,Vietnam' && clean(b2), JSON.stringify({ b3, dark, t: b2.title, c: b2.R.countries }));
+    await press('dirkalisce'); await press('nevarne'); const a3 = await st();
     await page.click('.zem-kind[data-kind="dirkalisce"]', { force: true }); const k4 = await kinds(), a4 = await st();
-    T.check('only the circuits: Belgium named, France not; the last one on stays on', k4 === 'dirkalisce:true trava:false mivka:false sneg:false' && a4.title === a3.title && n0(a3)[0] === a3.R.pins && a3.R.countries.includes('Belgium') && !a3.R.countries.includes('France') && clean(a3), JSON.stringify({ k4, t: a4.title }));
+    T.check('only the circuits: Belgium named, France not; the last one on stays on', k4 === 'dirkalisce:true trava:false mivka:false sneg:false nevarne:false' && a4.title === a3.title && n0(a3)[0] === a3.R.pins && a3.R.countries.includes('Belgium') && !a3.R.countries.includes('France') && clean(a3), JSON.stringify({ k4, t: a4.title }));
     await ev(page, 'root.querySelector(".zl.c[data-c=\\"Japan\\"]").click();'); await zem(page, 2); const a5 = await st();
     await press('trava'); const a6 = await st();
     T.check('Japan (a circuit and a road): only its circuit (Suzuka) pinned and named, with the green on both pinned', a5.R.sel === 'Japan' && a5.pn.length === 1 && a5.names.filter(n => n.t).map(n => n.t).join() === 'suzuka' && a6.R.sel === 'Japan' && a6.pn.length === 2, JSON.stringify([a5, a6].map(v => [v.pn.length, v.names.map(n => n.t || n.c)])));
@@ -316,7 +322,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the chosen country\'s kinds all off: no country chosen; the track shown (Spa) of a kind off: only its place', !a7.R.sel && a7.depth === 1 && !a8.R.sel && !a8.names.some(n => n.c === 'Belgium' || n.t), JSON.stringify([a7, a8].map(v => [v.R.sel, v.depth, v.title])));
     await page.keyboard.press('Escape'); await zem(page, 0);
     await page.click('.thead .globe'); await zem(page, 1); const k9 = await kinds();
-    T.check('the Earth opened again: all four on; no page errors', k9 === k0 && !real(errors).length, k9 + ' ' + real(errors).join(' | '));
+    T.check('the Earth opened again: all five on; no page errors', k9 === k0 && !real(errors).length, k9 + ' ' + real(errors).join(' | '));
     await ctx.close();
   }
 

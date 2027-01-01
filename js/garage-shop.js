@@ -50,6 +50,13 @@
   const AIR = {}; for (const e of DATA.elementi) AIR[e.id] = e.kategorije.map(k => k.moznosti.map(m => { const s = ((m.ime || '') + ' · ' + (m.kaj_nudi || '')).toLowerCase();
     return ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));
   const zrak = (el, t, j) => !!(AIR[el] && AIR[el][t] && AIR[el][t][j]);   // (el: the element, t: its tab, j: its place)
+  // sixteen choices of every element, the car's own among them (the user, 1. 1. 2027, P2h): of an element's sixteen the one most like another
+  // is no longer sold. element: [its number, the number of the nearest better one a car that has it gets]; 0: the car's own (the same
+  // tyres). The numbers of the rest stay (the saves); an element whose own list begins with the car's own part (s) keeps all its sixteen
+  const NI = { gume: [3, 0], platisca: [13, 14], celjusti: [5, 9], zavore: [2, 3], matice: [1, 2], hauba: [3, 4], vrata: [13, 16], aero: [12, 13], krilo: [4, 5], maska: [13, 15], ogledala: [5, 6],
+    prtljaznik: [10, 14], streha: [15, 16], stresna_zajemalka: [7, 8], lovilci_blata: [11, 12], relijske_luci: [1, 2], zatemnitev: [5, 9], soncni_pas: [14, 16], zaluzije: [9, 10], crte: [5, 9], nalepke: [1, 5],
+    antena: [8, 11], vlecne_kljuke: [1, 4], dim_gum: [3, 4], auspuh: [10, 11], filter_zraka: [9, 10], turbo: [5, 6], cip: [10, 11], akumulator: [7, 8], zamasek: [5, 6], vzmeti: [6, 7], amortizerji: [2, 3], stabilizatorji: [1, 2] };
+  const ni = (el, t, j) => !!NI[el] && !EL[el].s && NI[el][0] === t * 4 + j + 1;
   // the service's four (the menu's tiles): [sl, en] name, what it is ([sl, en])
   const SERVICE = [[['Pranje', 'Wash'], ['Pena, voda, vosek', 'Foam, water, wax']], [['Karoserija', 'Bodywork'], ['Praske in udrtine', 'Scratches and dents']],
     [['Motor in olje', 'Engine and oil'], ['Olje, filtri, svečke', 'Oil, filters, spark plugs']], [['Popoln servis', 'Full service'], ['Vse troje, −15 %', 'All three, −15 %']]];
@@ -80,12 +87,12 @@
   function cheapest(k, n, id, own, on) {
     const at = (el, t, j) => own && own(el, t, j) ? 0 : price(el, t, j, id), same = (el, v) => { const w = on && on[el]; return !on || (v ? !!w && w[0] === v[0] && w[1] === v[1] : !w); };
     let best = null; const take = (q) => { if (!best || q.cost < best.cost || (q.cost === best.cost && q.ch < best.ch)) best = q; };
-    if (k === 'gume') { if (EL.gume && EL.gume.c[n]) EL.gume.c[n][1].forEach((o, j) => take({ cost: at('gume', n, j), ch: same('gume', [n, j]) ? 0 : 1, parts: { gume: [n, j] } })); return best; }
+    if (k === 'gume') { if (EL.gume && EL.gume.c[n]) EL.gume.c[n][1].forEach((o, j) => ni('gume', n, j) || take({ cost: at('gume', n, j), ch: same('gume', [n, j]) ? 0 : 1, parts: { gume: [n, j] } })); return best; }
     if (!LV[k] || LV[k][n - 1] == null) return null;
     let st = new Map([[0, { cost: 0, ch: 0, parts: {} }]]);   // (the numbers' sum, in tenths → the cheapest parts that give it)
     for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map();
       const put = (sum, a, v, p) => { const q = { cost: a.cost + p, ch: a.ch + (same(el, v) ? 0 : 1) }, w = nx.get(sum); if (w && (w.cost < q.cost || (w.cost === q.cost && w.ch <= q.ch))) return; q.parts = v ? Object.assign({}, a.parts, { [el]: v }) : a.parts; nx.set(sum, q); };
-      for (const [sum, a] of st) { put(sum, a, null, 0); EL[el].c.forEach((c, t) => c[1].forEach((o, j) => put(sum + Math.round(o[3] * 10), a, [t, j], at(el, t, j)))); }
+      for (const [sum, a] of st) { put(sum, a, null, 0); EL[el].c.forEach((c, t) => c[1].forEach((o, j) => ni(el, t, j) || put(sum + Math.round(o[3] * 10), a, [t, j], at(el, t, j)))); }
       st = nx; }
     for (const [sum, a] of st) if (sum >= LV[k][n - 1] * 10 && !(sum >= LV[k][n] * 10)) take(a);
     return best;
@@ -113,7 +120,7 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, RAZRED, razred, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, NI, ni, ZRAK, zrak, PROMO, LV, FLAT, RAZRED, razred, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
 /* The parts a car already has, in the game's upgrade screen (the user's answer d14-cene-ponovno, A, 25. 12. 2026: a part or an upgrade once
    bought, taken off and put back, is fitted free; the first purchase at the full price). Which parts are the car's: the garage's list of
@@ -164,5 +171,17 @@
   }
   // and fitted: what the career keeps of the car (g) changed to it, its other parts and the rest as they were
   function ownFit(g, car, k, q) { put(car, k, q.parts, q.out); g.deli = {}; for (const el in car.parts) g.deli[el] = num(car.parts[el]); g.have = car.have; }
-  Object.assign(S, { ownCar, ownLevel, ownFit });
+  // what is no longer sold (S.NI), off a career's garage (c.garage.cars[id] = { deli, have }; c.upg: the levels), changed in place: in its
+  // stead the nearest better one, free, the next one too if the car has that; a level it gives more goes into the career's levels
+  function zamenjaj(c) {
+    const gc = isO(c) && isO(c.garage) && isO(c.garage.cars) ? c.garage.cars : {}, K = ['motor', 'gume', 'zavore', 'aero'];
+    for (const id of Object.keys(gc)) { const g = gc[id], D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
+      const ravni = () => { const car = { parts: {} }; for (const el of Object.keys(D)) if (known(el, D[el])) car.parts[el] = at(D[el]); return K.map(k => levelOf(car, k)); }, prej = ravni(); let je = false;
+      for (const el in S.NI) { const [n, m] = S.NI[el], h = H[el]; if (!EL[el] || EL[el].s) continue;
+        if (Array.isArray(h) && h.includes(n)) { H[el] = h.filter(x => x !== n); let x = m; while (x && x < 16 && (H[el].includes(x) || x === n)) x++; if (x && !H[el].includes(x)) H[el].push(x); if (!H[el].length) delete H[el]; }
+        if (D[el] === n) { je = true; if (m) D[el] = m; else delete D[el]; } }
+      const U = isO(c.upg) && isO(c.upg[id]) ? c.upg[id] : null; if (je && U) ravni().forEach((v, i) => { if (v > prej[i] && U[K[i]] === prej[i]) U[K[i]] = v; }); }
+    return c;
+  }
+  Object.assign(S, { ownCar, ownLevel, ownFit, zamenjaj });
 })();

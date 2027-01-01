@@ -826,7 +826,7 @@ try {
   // 8c. lying down (640 × 360, 915 × 412; odlocitve 8. 11.: »4«, the cars' buttons at the bottom as upright): the car whole between the page's buttons
   // (the arrow back at the top, the car's menu button, the cars' buttons and Izberi progo at the bottom, their names in them, whole), every one of them free to tap; the
   // walls have nothing to tap any more (till 29. 12. 2026 the regal, the maquettes, SERVICE, the colour circles, the drawers). The car's own panel
-  // open: beside the car, whole in the window, over the cars' buttons
+  // open: beside the car, whole in the window; the 4 × 4 choices take the height of the cars' buttons too, those hidden meanwhile (html.gk-polno, P2h)
   if (DEL === 4 && VSE) {
     const R = [];
     for (const [w, h] of [[640, 360], [915, 412]]) {
@@ -838,17 +838,17 @@ try {
         const free = (s) => { const e = document.querySelector(s), b = e.getBoundingClientRect(), o = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2); return !!o && e.contains(o); };
         const bb = Garage3D.bodyBox(), g = Garage3D.renderer.domElement.getBoundingClientRect(), X = [], Y = [], nm = [...document.querySelectorAll('.g-cb .nm')];
         for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).project(Garage3D.camera); X.push(g.left + (v.x + 1) / 2 * g.width); Y.push(g.top + (1 - v.y) / 2 * g.height); }
-        return { id: Garage3D.info.car, st: K.dataset.st, part: GarageKlik.M.st.el, car: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), back: r('#g-nazaj'), prev: r('#g-prev'), tog: r('#g-klik .gk-tog'), klik: r('#g-klik'), free: ['#g-nazaj', '#g-track', '#g-prev', '#g-go', '#g-next', part ? '#g-klik .gk-gl' : '#g-klik .gk-tog'].map(s => +free(s)).join(''),
+        return { id: Garage3D.info.car, st: K.dataset.st, part: GarageKlik.M.st.el, car: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(Math.round), back: r('#g-nazaj'), prev: r('#g-prev'), tog: r('#g-klik .gk-tog'), klik: r('#g-klik'), polno: document.documentElement.classList.contains('gk-polno') && getComputedStyle(document.getElementById('g-low')).visibility === 'hidden', free: ['#g-nazaj', '#g-track', '#g-prev', '#g-go', '#g-next', part ? '#g-klik .gk-gl' : '#g-klik .gk-tog'].map(s => +free(s)).join(''),
           names: nm.map(n => n.textContent), whole: nm.length > 0 && nm.every(n => n.textContent.length > 1 && n.scrollWidth <= n.clientWidth + 1), row: document.querySelector('.g-namerow').getBoundingClientRect().width }; }, part);
       const z = await lay(), d = await lay('turbo');
-      R.push({ ...z, ok: z.st !== 'del' && z.car[0] >= 0 && z.car[1] >= z.back[3] && z.car[2] <= w && z.car[3] <= z.tog[1] && z.tog[3] <= z.prev[1] && z.prev[3] <= h && z.free === '111111' && z.whole && z.row <= 1 });
-      R.push({ ...d, ok: d.st === 'del' && d.part === 'turbo' && d.klik[0] >= d.car[2] && d.klik[1] >= 0 && d.klik[2] <= w && d.klik[3] <= d.prev[1] && d.car[0] >= 0 && d.car[1] >= 0 && d.car[3] <= d.prev[1] && d.free === '111111' });
+      R.push({ ...z, ok: z.st !== 'del' && !z.polno && z.car[0] >= 0 && z.car[1] >= z.back[3] && z.car[2] <= w && z.car[3] <= z.tog[1] && z.tog[3] <= z.prev[1] && z.prev[3] <= h && z.free === '111111' && z.whole && z.row <= 1 });
+      R.push({ ...d, ok: d.st === 'del' && d.part === 'turbo' && d.klik[0] >= d.car[2] && d.klik[1] >= 0 && d.klik[2] <= w && d.klik[3] <= h && d.polno && d.car[0] >= 0 && d.car[1] >= 0 && d.car[3] <= d.prev[1] && d.free === '100001' });
       // (the guide's last step: a ring round each of the buttons for the other cars, its bubble beside them, clear of them)
       R.push(await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); __garage.guide(3); const el = document.getElementById('g-guide'), rings = [...el.querySelectorAll('.ring')].map(e => e.getBoundingClientRect()), bub = el.querySelector('.bub').getBoundingClientRect(); __garage.guide(4);
         return { rings: rings.map(r => [Math.round(r.left), Math.round(r.top), Math.round(r.width)]), bub: [Math.round(bub.left), Math.round(bub.top), Math.round(bub.width), Math.round(bub.bottom)], ok: rings.length === 2 && rings.every(r => r.width > 60 && bub.bottom <= r.top) }; }));
     }
     await viewport(412, 915, 600);
-    T.check('lying down (640 × 360, 915 × 412): the car whole between the page\'s buttons (the arrow back at the top, its menu\'s button, the cars\' buttons and Izberi progo at the bottom, their names in them), every button free to tap; its panel open beside it, whole in the window over the cars\' buttons, its main button free to tap; the guide\'s rings round the buttons for the other cars, its bubble beside them', R.every(x => x.ok), JSON.stringify(R));
+    T.check('lying down (640 × 360, 915 × 412): the car whole between the page\'s buttons (the arrow back at the top, its menu\'s button, the cars\' buttons and Izberi progo at the bottom, their names in them), every button free to tap; its panel open beside it, whole in the window, the cars\' buttons hidden under it, its main button free to tap; the guide\'s rings round the buttons for the other cars, its bubble beside them', R.every(x => x.ok), JSON.stringify(R));
   }
 
   // 8d. no zoom (the user's wish, #1766, 19. 12.; it replaces 30. 10.): the mouse's wheel up and down, two fingers apart: the camera's

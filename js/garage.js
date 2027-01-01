@@ -224,7 +224,7 @@
     if (!s || s.v !== 2 || !s.g || s.mode === 'game' || (typeof Denar !== 'undefined' && Denar.set)) { const d = fromCareer(); if (s && s.v === 2) pageOwn(d, s); else if (s && s.lang === 'en') d.lang = 'en'; return d; }
     if (!s.cars || !s.mode) { const d = profile(s.mode || 'full'); if (s.lang === 'en') d.lang = 'en'; return d; }
     const d = profil0(s.mode);
-    const own = Object.keys(s.cars).filter(id => s.cars[id] && s.cars[id].own), owns = new Set(own.map(heirId)); Core.heirGarage({ cars: own, garage: { cars: s.cars } });   // (a retired model's: its heir's)
+    const own = Object.keys(s.cars).filter(id => s.cars[id] && s.cars[id].own), owns = new Set(own.map(heirId)); GarageShop.zamenjaj({ garage: { cars: s.cars } }); Core.heirGarage({ cars: own, garage: { cars: s.cars } });   // (a retired model's: its heir's)
     for (const id of ORDER) { const c = s.cars[id], o = d.cars[id]; if (!c || typeof c !== 'object') continue; o.own = owns.has(id); carFrom(o, c); }
     d.money = Number.isFinite(s.money) ? Math.max(0, Math.round(s.money)) : d.money; d.car = ORDER.includes(heirId(s.car)) ? heirId(s.car) : d.car; pageOwn(d, s);
     if (d.mode === 'vet' && s.vm !== VET_V) d.money = Math.max(d.money, vetMoney());   // (a veteran saved before 9. 11. 2026: the new test money)
@@ -246,7 +246,7 @@
     let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); } catch (_) { c = null; }
     // (v 1 and v 2: the career with the path of 1.0, career.pot of js/kariera.js; kept as it is, toCareer writes back only its own fields;
     // what the garage kept of a retired model: its heir's, Core.heirGarage)
-    return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? Core.heirGarage(c) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
+    return c && typeof c === 'object' && (c.v === 1 || c.v === 2) ? Core.heirGarage(GarageShop.zamenjaj(c)) : { v: 1, on: false, money: Core.CAREER.start, cars: [CAR0], upg: {}, earned: 0, races: 0, wins: 0 };
   }
   // (a car's four levels in the career: its own (a retired model's: its heir's; both: the better of each), 0 .. 3)
   function careerUpg(c, id) { const L = { motor: 0, gume: 0, zavore: 0, aero: 0 }, U = c.upg && typeof c.upg === 'object' ? c.upg : {};
@@ -686,7 +686,13 @@
     cond: '<svg viewBox="0 0 32 32"><path d="M20.5 4.5a6.5 6.5 0 0 0-6 9L5 23v4h4l9.5-9.5a6.5 6.5 0 0 0 9-6l-4 1.5-3-3 1.5-4z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>' };
   let lastChip = null;
   function chip(small, big, icon, cost) { const el = $('g-chip'); lastChip = { small, big: big.replace(/<[^>]+>/g, ''), icon: icon || '', cost: cost || '' };   // (cost: what it cost, under it)
-    el.innerHTML = '<small>' + (icon ? '<i>' + CHIP_I[icon] + '</i>' : '') + esc(small) + '</small><b>' + big + '</b>' + (cost ? '<small class="c">' + esc(cost) + '</small>' : ''); el.className = 'g-chip on'; clearTimeout(chipT); chipT = setTimeout(() => { el.className = 'g-chip'; }, 2400); }
+    el.innerHTML = '<small>' + (icon ? '<i>' + CHIP_I[icon] + '</i>' : '') + esc(small) + '</small><b>' + big + '</b>' + (cost ? '<small class="c">' + esc(cost) + '</small>' : ''); el.className = 'g-chip on'; chipKam(); clearTimeout(chipT); chipT = setTimeout(() => { el.classList.remove('on'); }, 2400); }
+  // (its place: between the back button and what stands on the right (the coins, the car / lorry switch, the open parts), never under any of them; an upright phone: under the back button, beside the switch)
+  function chipKam() { const el = $('g-chip'), R = (q) => { const e = document.querySelector(q), b = e && getComputedStyle(e).visibility !== 'hidden' ? e.getBoundingClientRect() : null; return b && b.width ? b : null; };
+    const W = innerWidth, pod = W < 700 && innerHeight > W, N = R('#g-nazaj'), V = R('#g-vrsta'), D = R('#g-cr'), L = pod ? null : R('#g-klik:not([data-st="zaprt"]) .gk-list');
+    const l = pod || !N ? 12 : N.right + 8, r = Math.min(W - 4, ...[V, pod ? null : D, L].filter(b => b && b.left > W / 3).map(b => b.left)) - 8, c = L || pod ? (l + r) / 2 : W / 2, w = Math.round(2 * Math.min(c - l, r - c));
+    el.style.setProperty('--cl', Math.round(c) + 'px'); el.style.setProperty('--cw', w + 'px'); el.style.setProperty('--ct', (N ? Math.round(N.bottom) + 7 : 120) + 'px'); el.classList.toggle('pod', pod); el.classList.toggle('ozek', w < 330);
+    const M = pod && R('#g-klik:not([data-st="zaprt"]) .gk-list'); el.classList.remove('nizko'); if (M && N && el.offsetHeight > M.top - N.bottom - 11) el.classList.add('nizko'); }   // (a very short phone: smaller, above the open parts)
   function premalo(p, ima) { const el = $('g-cr'); el.classList.remove('poor'); void el.offsetWidth; el.classList.add('poor'); setTimeout(() => el.classList.remove('poor'), 500); toast(tr('Premalo denarja: potrebuješ {0}, imaš {1}.', eur(p), eur(ima)), true); return false; }
   function pay(p) {
     if (S.money < p) return premalo(p, S.money);
@@ -1159,7 +1165,7 @@
       run = false; if (G.warmRest) G.warmRest(true); G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { COLORS, D4, offer, doStripe, doNum, numOf, imam, denarZa, zastonj, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, fitNames, render, REGAL, DRAWER,
+    window.__garage = { COLORS, chipKam, D4, offer, doStripe, doNum, numOf, imam, denarZa, zastonj, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, fitNames, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); bayRoom(); if (klik()) GarageKlik.step(); } };
     if (window.GarageKlik) { GarageKlik.start(window.__garage); GarageKlik.draw(); }
   }

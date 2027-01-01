@@ -167,7 +167,7 @@ check('finish: my time on the shared clock replaces the local one, the order fol
     let none = !!v;
     if (v) for (let k = 0; k < 1 / DT; k++) { put(B2, F, v.s - v.dir * 45, v.d, v.dir, v.v + 10); C.aiControl(B2.player, B2, DT); B2.step(DT); if (v.yl) none = false; }
     const u = v && pick(B2);
-    if (u) { put(B2, F, u.s + u.dir * 35, u.d, u.dir, 0); C.aiControl(B2.player, B2, DT); B2.step(DT); }
+    if (u) { put(B2, F, u.s + u.dir * 35, u.d, u.dir, 0); for (let k = 0; k < 30; k++) { C.aiControl(B2.player, B2, DT); B2.step(DT); } }   // (a quarter of a second: a bus builds its braking up)
     check('beg B2: on the patrol\'s phone no pulling over for the car running from it, the traffic brakes for it in its lane', none && !!u && u.gap < 35 && u.acc < -1,
       u ? `pulled over for it: ${!none}; standing 35 m ahead: gap ${u.gap.toFixed(1)} m, ${u.acc.toFixed(1)} m/s2` : 'no vehicle'); }
 }

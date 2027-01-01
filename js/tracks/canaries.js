@@ -44,7 +44,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {cs:[165,174,187],wet:{cs:[200,210,225]},winter:{cs:[194,203,218],wet:{cs:[239,250,269]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // island's coast road: the minibuses between the villages, cars and pickups, a few lorries and motorbikes, now and then a cyclist
-    traffic: { mix: [0.42, 0.34, 0.04, 0.06, 0.14], bike: 3000 },
+    traffic: { mix: [0.48, 0.34, 0.04, 0, 0.14], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d2f5e', text: '#f4f6f0' }, escTo: 'Do Anse La Raye',   // (and the results of an escape: 'Do Anse La Raye v ...')
     // the course flyover before a fresh time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]; the
