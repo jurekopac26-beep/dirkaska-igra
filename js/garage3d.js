@@ -4456,7 +4456,7 @@ const Garage3D = (function () {
   // glowing in its colour), a tap paints the car at once. They lie before the camera at rest, clear of the car, the buttons and a part's panel
   // (goal.tla: the floor's part of the picture, js/garage-klik.js): with a long car or on a small screen, where the camera stands far off,
   // larger, so that a finger finds each (k, 44 px where there is room). Three draws: the rims, the discs, their rings
-  const WELLS = { on: false, b: null, a: null, q: null, s: 0, t: 1, items: [], m: [], N: 8 };
+  const WELLS = { on: false, b: null, a: null, q: null, s: 0, t: 1, z: 1, items: [], m: [], N: 8 };
   function buildWells() { const F = WELLS, ORD = [1, 4, 3, 6, 0, 7, 2, 5], im = (g, m) => { const o = new THREE.InstancedMesh(g, m, F.N); o.frustumCulled = false; scene.add(o); F.m.push(o); return o; }, c = new THREE.Color();
     const rim = im(new THREE.TorusGeometry(0.189, 0.022, 8, 36).rotateX(Math.PI / 2).translate(0, 0.008, 0), new THREE.MeshPhongMaterial({ color: new THREE.Color(0.8, 0.82, 0.86), shininess: 80, specular: 0x8a8a8a })); rim.receiveShadow = true;
     const flat = (r0, r1, y) => mainOnly(im(new THREE.RingGeometry(r0, r1, 32).rotateX(-Math.PI / 2).translate(0, y, 0), new THREE.MeshBasicMaterial()));
@@ -4466,9 +4466,11 @@ const Garage3D = (function () {
     F.on = true; wellsAt({ k: 1, d: 0, x: TTD.x, z: TTD.z }); }
   // (the circle i of them k large, d m nearer the car: how far aside and how far before the car's middle)
   const wellUV = (i, k, d) => { const q = (i - 3.5) / 3.5; return [q * 1.645 * k, 2.309 - d + 0.211 * k - (0.58 - 0.6 * d) * q * q]; };
-  function wellsAt(q) { const F = WELLS, m = new THREE.Matrix4(), s = Math.sin(REST.home.yaw), c = Math.cos(REST.home.yaw); F.b = q;
-    for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, q.k, q.d), x = q.x + u * c + v * s, z = q.z - u * s + v * c, it = F.items[i]; m.makeScale(q.k, 1, q.k).setPosition(x, 0, z); for (const o of F.m) o.setMatrixAt(i, m);
-      for (let j = 0; j < it.P.length; j += 3) { it.P[j] = F.P[j] * q.k + x; it.P[j + 1] = F.P[j + 1]; it.P[j + 2] = F.P[j + 2] * q.k + z; } const w = 0.211 * q.k; it.box.min.set(x - w, 0, z - w); it.box.max.set(x + w, 0.03, z + w); }
+  // (z: shrunk away while the camera is over the open engine: there a tap beside the engine shuts the bonnet, and the circles would stand under the buttons)
+  function wellsZ(z) { const F = WELLS; if (F.z === z) return; F.z = z; if (F.on && F.b) wellsAt(F.b); }
+  function wellsAt(q) { const F = WELLS, kz = q.k * F.z, m = new THREE.Matrix4(), s = Math.sin(REST.home.yaw), c = Math.cos(REST.home.yaw); F.b = q;
+    for (let i = 0; i < F.N; i++) { const [u, v] = wellUV(i, q.k, q.d), x = q.x + u * c + v * s, z = q.z - u * s + v * c, it = F.items[i]; m.makeScale(kz, 1, kz).setPosition(x, 0, z); for (const o of F.m) o.setMatrixAt(i, m);
+      for (let j = 0; j < it.P.length; j += 3) { it.P[j] = F.P[j] * kz + x; it.P[j + 1] = F.P[j + 1]; it.P[j + 2] = F.P[j + 2] * kz + z; } const w = 0.211 * kz; it.box.min.set(x - w, 0, z - w); it.box.max.set(x + w, 0.03, z + w); }
     for (const o of F.m) o.instanceMatrix.needsUpdate = true; }
   // (their size by the camera at home: as in the regal's garage (1), larger up to 44 px wide; where the picture is low nearer the car, smaller only if that is not enough; under 34 px wide they go lower, where the panel of a chosen part covers them, whole with the menu shut)
   function wellsFit(s) { const F = WELLS, R = REST; if (!F.on || !R.goal || !cur) return; const h = R.home, b = restFit(Object.assign({}, R.goal, { yaw: h.yaw, pitch: h.pitch, fov: h.fov })), t = R.goal.tla || [4, 0, W - 4, H], a = W / H, f = H / 2 / (Math.tan(h.fov * Math.PI / 360) * (a < AREF ? AREF / a : 1)), cp = Math.cos(b.pitch), sp = Math.sin(b.pitch);
@@ -8019,6 +8021,7 @@ const Garage3D = (function () {
     const cv = CAMB.bay, HQ = opnHood(), ok = !!(BAYC.on && cv && cv === cur && HQ && HQ.L.bay && HQ.to > 0 && !busy);
     if (!ok) BAYC.on = false; else BAYC.L = HQ.L;
     BAYC.k = cv === cur || (REST.goal && BAYC.f) ? clamp(BAYC.k + (ok ? dt / 1.5 : -dt / 0.7), 0, 1) : 0;   // (#1766: in slowly, 1.5 s, at once and smooth (sine); out as before)
+    wellsZ(1 - EZ.sine(Math.min(1, BAYC.k * 2)));
     if (BAYC.k <= 0 && !ok) { CAMB.bay = null; BAYC.L = null; BAYC.b = 0; BAYC.f = 0; return; }
     if (!BAYC.L) return; if (cv === cur) bayView(cv, dt);
     const e = EZ.sine(BAYC.k); camera.position.lerp(BAYC.p, e); camera.quaternion.slerp(BAYC.q, e); camera.fov = lerp(camera.fov, BAYC.f, e); camera.updateProjectionMatrix();
