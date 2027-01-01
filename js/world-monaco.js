@@ -44,7 +44,7 @@
   const tunK = (s) => sstep(P.ts0 - 30, P.ts0, s) * sstep(P.ts1 + 30, P.ts1, s);   // 1 v predoru, 0 zunaj
   // brežina med zgornjo in pristaniško cesto pri 2200–2350 m: tla ob spodnji cesti (v 8-metrski mreži bi sicer obveljala zgornja cesta), nad njimi stojijo stavbe (DOD)
   const POD = [[274, 37.2], [300, 39.2], [331, 38], [331, 42], [322, 46], [300, 46], [274, 42]];
-  // nabrežna cesta (Avenue J. F. Kennedy, OSM 699218006) med spodnjo in zgornjo cesto: v resnici je v višini obale, višinski model ima tu strmino do zgornje ceste
+  // nabrežna cesta (OSM 699218006) med spodnjo in zgornjo cesto: v resnici je v višini obale, višinski model ima tu strmino do zgornje ceste
   const AVK = [[58, 22.2], [152, 22.5], [153, 30.5], [215.5, 30.5], [215.5, 36], [147, 36], [90, 31], [66, 31.5], [58, 30]];
   // ulica ob progi za predorom teče v višini proge pod opornim zidom in stavbo (BLV); pod strehama stavb nad njo so tla v višini spodnje etaže (STR), da breg ne gleda skozi streho
   const BLV = [[429, 29], [533, 29], [533, 20], [560, 20], [560, 36.4], [549, 39.2], [534, 42.6], [511, 47.9], [496, 51], [480, 53], [424, 54], [424, 37], [429, 37]],
@@ -1379,8 +1379,8 @@
     const mF = new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), mV = new THREE.MeshLambertMaterial({ vertexColors: true });
     const grp = new THREE.Group(); root.add(grp); if (tema) grp.add(tema);
     /* kosi: trikotniki enega materiala v malo kosih namesto v mreži enakih celic (enaka slika, precej manj klicev risanja). Kam rezati, odloči cena kosa = število mest na progi, s katerih je v sliki
-       kamere za avtom (OKO: os na 24 m, ~110 m naprej), krat (KLIC + oglišča); rez ostane, samo če je cena obeh polovic manjša. at: { ime: [polje, velikost] } brez kazala */
-    const OKO = [], KLIC = 7000; for (let k = 0, st = Math.max(1, Math.round(24 / T.ds)); k < T.N; k += st) { const j = (k + 2) % T.N, dx = T.px[j] - T.px[k], dz = T.pz[j] - T.pz[k], q = Math.hypot(dx, dz) || 1; OKO.push(T.px[k], T.pz[k], dx / q, dz / q); }
+       kamere za avtom (OKO: os na 24 m, ~110 m naprej), krat (KLIC + oglišča; VISOKA ima oglišč več v zalogi, zato klic dražji); rez ostane, samo če je cena obeh polovic manjša. at: { ime: [polje, velikost] } brez kazala */
+    const OKO = [], KLIC = LOW ? 7000 : 8500; for (let k = 0, st = Math.max(1, Math.round(24 / T.ds)); k < T.N; k += st) { const j = (k + 2) % T.N, dx = T.px[j] - T.px[k], dz = T.pz[j] - T.pz[k], q = Math.hypot(dx, dz) || 1; OKO.push(T.px[k], T.pz[k], dx / q, dz / q); }
     const vid = (x0, x1, z0, z1, hy) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = Math.hypot(x1 - x0, z1 - z0, hy) / 2 + 2; let n = 0.02; for (let k = 0; k < OKO.length; k += 4) { const dx = cx - OKO[k], dz = cz - OKO[k + 1], u = dx * OKO[k + 2] + dz * OKO[k + 3] + 8; if (u > -r && u < 110 + r && Math.abs(dz * OKO[k + 2] - dx * OKO[k + 3]) < Math.max(0, u) * 1.1 + 4 + r * 1.45) n++; } return n; };
     const kosi = (at, mk) => { const p = at.position[0], n = p.length / 9, X = new Float32Array(n), Z = new Float32Array(n), all = new Uint32Array(n); let y0 = 1e9, y1 = -1e9;
       const O = [1e9, -1e9, 1e9, -1e9], BI = new Uint8Array(n); for (let t = 0, k = 0; t < n; t++, k += 9) { X[t] = (p[k] + p[k + 3] + p[k + 6]) / 3; Z[t] = (p[k + 2] + p[k + 5] + p[k + 8]) / 3; all[t] = t; const x = X[t], z = Z[t]; if (x < O[0]) O[0] = x; if (x > O[1]) O[1] = x; if (z < O[2]) O[2] = z; if (z > O[3]) O[3] = z; if (p[k + 1] < y0) y0 = p[k + 1]; if (p[k + 1] > y1) y1 = p[k + 1]; }
