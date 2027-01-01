@@ -28,8 +28,11 @@
      the ground that worked its relief out in every pixel took 40 percent of the frame. The colours stay those of the terrain (chCol, chGCol): a tile's
      mean is 1. ==== */
   const K3M = [14, 16, 12, 4, 6];   // (the tiles' sides, m: granite, sandstone, fynbos, masonry, gravel)
-  // the beds of the sandstone tile from the foot up: [thickness m, 0 massive, 1 blocky, 2 thin, 3 shale]; together 16 m
-  const K3_BED = [[1.9, 0], [0.24, 2], [0.95, 1], [0.13, 3], [0.7, 1], [0.32, 2], [2.3, 0], [0.2, 2], [0.16, 3], [0.3, 2], [1.15, 1], [0.6, 1], [0.14, 3], [1.55, 0], [0.36, 2], [0.22, 2], [0.85, 1], [0.12, 3], [2.05, 0], [0.4, 2], [0.76, 1], [0.6, 1]];
+  // the beds of the sandstone tile from the foot up: [thickness m, 0 thick, 1 blocky, 2 thin, 3 shale]; together 16 m. Beds of 10 to 60 cm, as the
+  // cuttings of the road show them; the partings of js/world-chapman.js's ledges (BED) are all among them
+  const K3_BED = [[0.42, 1], [0.18, 2], [0.5, 1], [0.26, 2], [0.54, 0], [0.24, 2], [0.46, 1], [0.2, 2], [0.29, 2], [0.13, 3], [0.44, 1], [0.26, 2], [0.32, 2], [0.55, 0], [0.22, 2], [0.48, 1], [0.16, 2], [0.61, 0], [0.28, 2],
+    [0.2, 2], [0.16, 3], [0.3, 2], [0.52, 0], [0.2, 2], [0.43, 1], [0.24, 2], [0.36, 2], [0.14, 3], [0.5, 1], [0.21, 2], [0.56, 0], [0.28, 2], [0.36, 2], [0.22, 2], [0.45, 1], [0.4, 1], [0.12, 3], [0.58, 0], [0.24, 2], [0.47, 1],
+    [0.19, 2], [0.57, 0], [0.4, 1], [0.34, 2], [0.42, 1], [0.22, 2], [0.38, 2]];
   const k3Tex = (kind, S) => {
     const r = Core.rng(9100 + kind), M = K3M[kind], px = M / S, m = S - 1, N = S * S, H = new Float32Array(N), C = new Float32Array(N * 3), A = new Float32Array(N);
     const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mod = (x, q) => x - q * Math.floor(x / q);
@@ -88,16 +91,19 @@
     // a crack: a broken line across the courses
     const crack = (x, y, an, L, d, w) => { let a = an; for (let t = 0; t < L; t += px * 0.7) { if (r() < px * 2.2) a = an + (r() - 0.5) * 1.1; x += Math.cos(a) * px * 0.7; y += Math.sin(a) * px * 0.7; const n = w * (0.5 + r() * 0.6) / px; for (let j = -n / 2; j <= n / 2; j++) { const k = (Math.round(y / px) & m) * S + (Math.round(x / px + j) & m); H[k] = Math.min(H[k], G[k] - d); for (let c = 0; c < 3; c++) C[k * 3 + c] *= 0.93; } } };
     let G = null; const wall = () => { let a = 9, b = -9; for (const h of H) { if (h < a) a = h; if (h > b) b = h; } const q = a + (b - a) * 0.35; for (let k = 0; k < N; k++) A[k] = Math.max(0, Math.min(1, (H[k] - q) / (b - q))); };
-    if (kind === 1) {   // the sandstone: thick beds of large blocks, thin ones between, partings of red shale (the rows from the foot up, K3_BED)
-      courses(K3_BED.map(([h, t]) => t === 0 ? [h, 3.6, 0.14, 0.34, 1, 0.1] : t === 1 ? [h, 1.9, 0.05, 0.34, 0.97, 0.25] : t === 2 ? [h, 1.1, -0.05, 0.2, 0.9, 0.4] : [h, 0.7, -0.13, 0.16, 0.68, 0.9]), { p1: [20, 30], p2: [54, 76], os: 0.7, f1: 0.11, f2: 0.03, even: 0.12, out: 0.05, shut: 0.45, tone: 0.2, fresh: 0.08, tilt: 0.2, lean: 0.5, warp: 0.2, wob: 0.16, chip: 0.13, gap: 0.018, R: 0.1, rd: 0.09, dep: 0.07, ro: 0.08, lam: 0.007, run: 0.8, iron: 0.6, mor: 0.14 });
-      G = H.slice(); for (let k = 0; k < 9; k++) crack(r() * M, r() * M, 1.57 + (r() - 0.5) * 0.3, 1.5 + r() * 4, 0.05, 0.018); for (let k = 0; k < 10; k++) crack(r() * M, r() * M, r() * 6.3, 0.4 + r(), 0.03, 0.014);
-      wall(); lift = 0.5; sun = [-0.36, 0.62, 0.7]; amb = 0.4; far = 0.9; soft = 0.05;
+    if (kind === 1) {   // the sandstone: thin beds of squared blocks, partings of red shale between (the rows from the foot up, K3_BED)
+      const bt = K3_BED.map(() => r());   // (each bed its own tone and its own red, as they were laid down)
+      courses(K3_BED.map(([h, t], i) => t === 0 ? [h, 3.4, 0.05, 0.16, 0.92 + 0.2 * bt[i], 0.25 * bt[i]] : t === 1 ? [h, 2.1, 0.02, 0.16, 0.86 + 0.22 * bt[i], 0.1 + 0.6 * bt[(i + 5) % 47]] : t === 2 ? [h, 1.3, -0.03, 0.14, 0.8 + 0.2 * bt[i], 0.2 + 0.8 * bt[(i + 9) % 47]] : [h, 0.7, -0.08, 0.1, 0.68, 1.1]), { p1: [30, 52], p2: [70, 110], os: 0.6, f1: 0.05, f2: 0.02, even: 0.08, out: 0.012, shut: 0.66, tone: 0.14, fresh: 0.05, tilt: 0.1, lean: 0.5, warp: 0.2, wob: 0.11, chip: 0.09, gap: 0.013, R: 0.06, rd: 0.05, dep: 0.035, ro: 0.05, lam: 0.005, run: 0.5, iron: 0.5, mor: 0.14 });
+      G = H.slice(); for (let k = 0; k < 11; k++) crack(r() * M, r() * M, 1.57 + (r() - 0.5) * 0.34, 0.6 + r() * 2, 0.045, 0.03);   // (upright fractures through several beds)
+      wall(); lift = 0.42; sun = [-0.36, 0.62, 0.7]; amb = 0.44; far = 0.3; soft = 0.04;
     }
-    if (kind === 0) {   // the granite: great rounded blocks with few joints, coarse grain, rust under the joints and dark runs of water
-      courses([[3.1, 5, 0.1, 0.5, 1, 0.1], [2.2, 3.6, 0, 0.4, 0.96, 0.15], [3.7, 4.6, 0.12, 0.6, 1.03, 0.1], [1.7, 2.6, -0.05, 0.4, 0.92, 0.25], [3.3, 4.2, 0.08, 0.5, 1, 0.1]], { p1: [9, 11], p2: [30, 36], os: 0.22, f1: 0.24, f2: 0.045, even: 0.2, out: 0, shut: 0.55, tone: 0.14, fresh: 0, tilt: 0.4, lean: 1.2, warp: 1.3, wob: 0.2, chip: 0.12, gap: 0.016, R: 0.34, rd: 0.13, dep: 0.06, ro: 0.11, lam: 0, run: 1, iron: 0.8, mor: 0.12, st: 44 });
-      for (let k = 0; k < N; k++) { const g = r(), t = g < 0.07 ? 1.3 : g > 0.94 ? 0.66 : 0.92 + g * 0.16; C[k * 3] *= t; C[k * 3 + 1] *= t; C[k * 3 + 2] *= t; }
-      G = H.slice(); for (let k = 0; k < 6; k++) crack(r() * M, r() * M, (r() < 0.6 ? 1.35 : 0.3) + (r() - 0.5) * 0.5, 1.5 + r() * 4, 0.05, 0.018); for (let k = 0; k < 4; k++) crack(r() * M, r() * M, r() * 6.3, 0.5 + r() * 1.3, 0.03, 0.014);
-      wall(); lift = 0.5; sun = [-0.36, 0.62, 0.7]; amb = 0.42; far = 1; soft = 0.06;
+    if (kind === 0) {   // the granite: tall steep blocks with rounded edges and few joints, coarse grain, fluted by the water that runs down it; some faces rusty
+      courses([[8.3, 2.9, 0.06, 0.34, 1, 0.05], [5.7, 3.6, 0, 0.3, 1.02, 0.05]], { p1: [7, 5], p2: [18, 9], os: 0.25, f1: 0.2, f2: 0.03, even: 0.25, out: 0, shut: 0.7, tone: 0.18, fresh: 0.1, tilt: 0.34, lean: 0.24, warp: 0.7, wob: 0.12, chip: 0.05, gap: 0.014, R: 0.34, rd: 0.1, dep: 0.045, ro: 0.075, lam: 0, run: 0.45, iron: 0.12, mor: 0.1, st: 44 });
+      const fl = noise(26, 2), f0 = noise(8, 2), ru = noise(6, 3), rs = noise(30, 4), li = noise(20, 14);
+      for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) { const k = v * S + u, g = r(), a = fl(u, v), q = f2(u, v), w = sm(0.4, 0.85, ru(u, v) * 0.5 + rs(u, v) * 0.3 + q * 0.2), l = sm(0.6, 0.85, li(u, v)) * (1 - w), t = (g < 0.06 ? 1.22 : g > 0.95 ? 0.74 : 0.94 + g * 0.12) * (1 - 0.14 * l);
+        H[k] += (a - 0.5) * 0.12 * sm(0.3, 0.7, q) + (f0(u, v) - 0.5) * 0.2; C[k * 3] *= t * (1 + 0.07 * w); C[k * 3 + 1] *= t * (1 - 0.06 * w); C[k * 3 + 2] *= t * (1 - 0.2 * w - 0.05 * l); }
+      G = H.slice(); for (let k = 0; k < 4; k++) crack(r() * M, r() * M, 1.5 + (r() - 0.5) * 0.3, 1 + r() * 3, 0.04, 0.03);
+      wall(); lift = 0.4; sun = [-0.36, 0.62, 0.7]; amb = 0.46; far = 0.4; soft = 0.08;
     }
     if (kind === 3) {   // the wall by the sea: dressed stones in rough courses
       const w = []; let y = 0; while (y < M - 0.36) { const h = 0.17 + r() * 0.16; w.push([h, 0.3 + r() * 0.24, 0, 0.05, 0.82 + r() * 0.3, r() * 0.5]); y += h; } w.push([M - y, 0.4, 0, 0.05, 1, 0.2]);
@@ -154,7 +160,7 @@
       '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.4, 0.62, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );' + (steep ? '' : ' c *= smoothstep( 0.13, 0.19, ( color.r - color.b ) / max( color.r, 0.02 ) );'),   // (beside the road plain grey is concrete: nothing grows on it)
       '  float d = length( mvPosition.xyz );' + (steep ? ' { float g = 1.0 - smoothstep( 0.15, 0.62, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ); c += 0.4 * g * smoothstep( 0.12, 0.35, c ); d *= 1.0 + 1.2 * g; }' : ''),   // (a slope seen along itself: the bushes hide the sand between them, and a flat picture of them would be drawn out into streaks)
       '  vK3n.w = 0.5 + 0.28 * sin( w.x * 0.13 + 2.1 * sin( w.z * 0.071 ) ) + 0.22 * sin( w.z * 0.21 + 1.7 * sin( w.x * 0.093 ) );',
-      '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',
+      '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), ' + (steep ? 'steep > 2.5 ? 1.0 : steep > 1.5 ? 0.0 : ' : '') + 'smoothstep( 0.1, 0.22, ( color.r - color.b ) / max( color.r, 0.02 ) ) );',   // (the skin says itself which rock it is, 2 granite and 3 sandstone: granite too has rusty faces)
       '  vK3t = vec4( mix( color, vec3( 0.34, 0.36, 0.255 ), 0.75 * ( 1.0 - min( c, 1.0 ) ) ) * ( 0.84 + 0.32 * vK3n.w ), d ); }'].join('\n')); };
   const K3_COMMON = [
     'uniform float k3Wet; uniform sampler2D k3Gr; uniform sampler2D k3Sa; uniform sampler2D k3Fy; uniform sampler2D k3Mz; uniform sampler2D k3Gv; varying vec4 vK3a, vK3t, vK3n; float k3Al = 0.5, k3St = 0.0; vec2 k3Ua, k3Ub, k3Ug, k3R0, k3R1, k3B0, k3B1;',
@@ -189,7 +195,7 @@
     '  return step( 0.5, h.x ) * a * step( 0.4, k3H( X * 3.1 + S * 17.0 ) ) * smoothstep( 0.0, 0.2, fs ) * ( 1.0 - smoothstep( 0.8, 1.0, fs ) ) * ( 1.0 - smoothstep( 60.0, 200.0, dist ) );',
     '}'].join('\n');
   const k3Uni = (sh, K3W) => { const t = K3W.maps; sh.uniforms.k3Wet = K3W; ['k3Gr', 'k3Sa', 'k3Fy', 'k3Mz', 'k3Gv'].forEach((n, k) => { sh.uniforms[n] = { value: t[k] }; }); };
-  // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 3, uv = metres of rock / 10)
+  // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 2 granite, 3 sandstone, uv = metres of rock / 10)
   const K3_GROUND = [
     'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = min( vK3a.x, 1.0 ); vec3 k3C;',
     'k3SoilAt( vK3n.y < 0.62 ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
@@ -209,7 +215,7 @@
       mat.onBeforeCompile = function (sh) {
         k3Uni(sh, K3W); k3Vert(sh, true);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + K3_COMMON + '\n' + K3_STREAK).replace('#include <map_fragment>', '').replace('#include <color_fragment>', K3_GROUND)
-          .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.5 * k3St;');   // (a cut face out of the sun is lit by the sky, the sea and the road before it: with the ground's ambient light alone the face at 1.1-1.5 km stood nearly black beside the sunlit verge)
+          .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\nreflectedLight.indirectDiffuse *= 1.0 + 0.8 * k3St;');   // (a cut face out of the sun is lit by the sky, the sea and the road before it: with the ground's ambient light alone the face at 1.1-1.5 km stood nearly black beside the sunlit verge)
       };
       mat.customProgramCacheKey = () => 'pkGround2k3'; mat.needsUpdate = true; n++;
     }
