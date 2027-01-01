@@ -679,7 +679,7 @@
 
   /* ---- the ground seen from the chase camera (the user, 25. 12. 2026: »čim bolj podobna resničnemu kraju«): the terrain, the verges and the
      banks take one own tiling picture, drawn here from numbers (no photograph, no canvas: the Node test builds it too), instead of the shared grey
-     grit: R turf in tussocks (blades out of a dark foot), G the schist's flat, angular fragments (gravel, scree), B the schist in a face (beds
+     grit: R turf in tussocks (single blades out of a dark foot, a little straw), G the schist's flat, angular fragments (gravel, scree), B the schist in a face (beds
      along the contour, each broken by joints, the lit edge on top, the shade under it), A large soft patches. What lies where is still the
      ground's own colour (the land cover, the verge, the banks: js/world-prelaz.js): green = turf, grey = fragments, a steep face = the rock
      coming out through the turf. Relief: the picture's height against its height a hand towards the sun, on the sun's light only. Snow (near
@@ -698,20 +698,17 @@
     const out = (ch, k0, k1) => { for (let k = 0; k < F.length; k++) D[k * 4 + ch] = Math.max(0, Math.min(255, (k0 + F[k] * k1) * 255)); F.fill(0); };
     // A: the patches (four octaves)
     put(4, 0.62); put(8, 0.34); put(16, 0.2); put(48, 0.1); out(3, 0.5, 1);
-    // R: the turf (4 m across the picture): low heaps 15-45 cm across (what the camera sees of mat-grass) and the leaves combed down their sides: a noise smeared along
-    // the heaps' own slopes, all leaning a little one way. Half the resolution: finer does not show. Its mean is set to 0.35 (the colours below reckon with it)
-    { const h = S / 2, w = h - 1, H = new Float32Array(h * h), A = new Float32Array(h * h), B = new Float32Array(h * h), X = new Float32Array(h * h), Y = new Float32Array(h * h);
-      put(12, 0.8); put(19, 0.95); put(34, 0.5); for (let j = 0; j < h; j++) for (let i = 0; i < h; i++) H[j * h + i] = F[j * 2 * S + i * 2];
-      F.fill(0); for (let k = 0; k < A.length; k++) A[k] = R();
-      for (let j = 0; j < h; j++) for (let i = 0; i < h; i++) { const k = j * h + i, r = j * h + (i + 1 & w), d = (j + 1 & w) * h + i;
-        B[k] = (A[k] + A[r] + A[d] + A[(j + 1 & w) * h + (i + 1 & w)]) / 4;
-        const u = H[j * h + (i + 3 & w)] - H[j * h + (i - 3 & w)] - 0.1, v = H[(j + 3 & w) * h + i] - H[(j - 3 & w) * h + i] - 0.16, l = 1 / (Math.hypot(u, v) + 1e-4); X[k] = u * l; Y[k] = v * l; }
-      let m = 0;
-      for (let j = 0; j < h; j++) for (let i = 0; i < h; i++) { let s = 0; for (const e of [1, -1]) { let x = i + 0.5, y = j + 0.5; for (let q = 0; q < 9; q++) { const k = (y & w) * h + (x & w); s += B[k]; x += X[k] * e; y += Y[k] * e; } }
-        const k = j * h + i, c = Math.min(1, Math.max(0, H[k] * 0.95 + 0.6)); A[k] = Math.max(0.04, (0.5 + 0.75 * c * c * (3 - 2 * c)) * (1 + 2.6 * (s / 18 - 0.5))); m += A[k]; }
-      m = 0.35 * A.length / m; put(170, 0.16);
-      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const a = i >> 1, b = j >> 1, a1 = a + (i & 1) & w, b1 = b + (j & 1) & w; D[(j * S + i) * 4] = Math.max(0, Math.min(1, (A[b * h + a] + A[b * h + a1] + A[b1 * h + a] + A[b1 * h + a1]) / 4 * m * (1 + F[j * S + i]))) * 255; }
-      F.fill(0); }
+    // R: the turf (4 m across the picture), blade by blade: 1800 tussocks 10-25 cm across, each a sheaf of bent blades that rise from a dark foot to a lit tip, all leaning a little
+    // one way, every sheaf of its own tone; the last few are last year's straw (over 0.45: tlaFrag lets it through in patches only). Its mean is set to 0.35 (the colours below reckon with it)
+    { const r = rng(4477), H = new Float32Array(S * S), N = 1800; for (let k = 0; k < H.length; k++) H[k] = 0.13 + 0.16 * r();
+      for (let t = 0; t < N; t++) {
+        const s = t >= N - 34, cx = r() * S, cy = r() * S, L = s ? 13 + 15 * r() : 8 + 15 * r() * r() + 4 * r(), tone = 0.55 + 0.9 * r(), n = Math.round(L * (s ? 0.9 : 1.3));
+        for (let q = 0; q < n; q++) {
+          const a = r() * 6.2832, l = L * (0.45 + 0.65 * r()), v = s ? 1.5 + 0.9 * r() : tone * (0.62 + 0.8 * r()), b = (r() - 0.5) * 0.07;
+          let x = cx + (r() - 0.5) * L * 0.5, y = cy + (r() - 0.5) * L * 0.5, u = Math.cos(a) + 0.35, w = Math.sin(a) + 0.5; const d = 1 / (Math.hypot(u, w) + 0.01); u *= d; w *= d;
+          for (let e = 0; e < l; e++) { const f = e / l, k = (Math.floor(y) & W) * S, h = v * (0.2 + 0.8 * f), o = u; H[k + (Math.floor(x) & W)] = h; if (f < 0.7) H[k + (Math.floor(x + 1) & W)] = h * 0.9; x += u; y += w; u -= w * b; w += o * b; } } }
+      let m = 0; for (let k = 0; k < H.length; k++) m += Math.min(H[k], 2.4); m = 0.35 * H.length / m;
+      for (let k = 0; k < H.length; k++) D[k * 4] = Math.min(1, H[k] * m) * 255; }
     // G: the fragments: flat angular pieces (5-6 straight sides), the big ones last, over grit
     { const H = new Float32Array(S * S);
       put(128, 0.24); put(200, 0.2); for (let k = 0; k < H.length; k++) H[k] = 0.24 + F[k];
@@ -752,7 +749,7 @@
 		vec3 P = ${own ? 'bgP' : 'vec3( vUv.x * 10.0, vPkY, -vUv.y * 10.0 )'}, N = normalize( ${own ? 'bgN' : '( vec4( vPkN, 0.0 ) * viewMatrix ).xyz'} ), c = vColor;
 		float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sn = smoothstep( 0.76, 0.9, mn ), g = ${own ? 'smoothstep( 0.13, 0.33, ( mx - mn ) / max( mx, 0.001 ) )' : 'smoothstep( 0.1, 0.22, ( mx - mn ) / max( mx, 0.001 ) ) * smoothstep( - 0.05, 0.0, ( c.g - c.r ) / max( mx, 0.001 ) )'};
 		vec4 md = texture2D( bgT, vec2( P.z, - P.x ) * 0.071 );
-		${few ? '' : 'vec2 lw = P.xz + ( md.ar - vec2( 0.5, 0.35 ) ) * vec2( 26.0, 30.0 ); '}vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'vec4( 0.14 + 0.72 * ( abs( fract( lw.x * 0.0113 + lw.y * 0.0041 ) - 0.5 ) + abs( fract( lw.y * 0.0154 - lw.x * 0.0059 + 0.3 ) - 0.5 ) ) )'};
+		${few ? '' : 'vec2 lw = P.xz + ( md.a - 0.5 ) * vec2( 26.0, 30.0 ); '}vec4 lo = ${few ? 'vec4( 0.24 + 0.52 * ( abs( fract( P.x * 0.0113 + P.z * 0.0041 ) - 0.5 ) + abs( fract( P.z * 0.0154 - P.x * 0.0059 + 0.3 ) - 0.5 ) ) )' : 'vec4( 0.14 + 0.72 * ( abs( fract( lw.x * 0.0113 + lw.y * 0.0041 ) - 0.5 ) + abs( fract( lw.y * 0.0154 - lw.x * 0.0059 + 0.3 ) - 0.5 ) ) )'};
 		vec2 q = P.xz * 0.25 + ( lo.a - 0.5 ) * ${few ? '0.8' : '0.2'};${few ? '' : `
 		vec2 sl = bL.xz / max( bL.y, 0.3 ) * 0.02;
 `}		float kx = step( 0.5, N.x * N.x / max( N.x * N.x + N.z * N.z, 0.0001 ) + ( md.a - 0.5 ) * 0.6 ), tp = ${own ? 'smoothstep( 0.62, 0.7, N.y ) * ( 1.0 - step( 0.5, bgD ) ) * ( 1.0 - g )' : '0.0'};
@@ -778,14 +775,15 @@ ${own ? `		// (gr: the asphalt's gravel; where it runs out over the meadow's she
 		c = mix( c, mix( vec3( 0.42, 0.46, 0.29 ), vec3( 0.42, 0.385, 0.29 ), bgW ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.5, 0.74, lo.a + ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
 		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); float lm = dot( cm, vec3( 0.3, 0.59, 0.11 ) ); cm = mix( mix( vec3( lm ), cm, 0.56 ), lm * ${own ? 'vec3( 0.93, 0.98, 0.76 )' : 'vec3( 0.99, 1.04, 0.88 )'}, ${own ? '0.6' : '0.8'} * ( 1.0 - bgW ) * ( 1.0 - led ) );
-		vec3 cG = cm * mix( vec3( 0.79, 0.86, 0.7 ), vec3( 1.01, 0.95, 0.78 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.83 + 0.49 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
-${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.r - 0.35 ) * 0.3 ) * g; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.45 + 1.5 * md.r ) * ( 0.5 + 1.4 * a.r ), hp * 0.7 );
+		float sw = 0.8 - 0.8 * smoothstep( 0.44, 0.66, md.a * 0.55 + lo.a * 0.45 ), ar = a.r - max( a.r - 0.44, 0.0 ) * sw;   // (ar: the turf; its straw only in patches)
+		vec3 cG = cm * mix( vec3( 0.79, 0.86, 0.7 ), vec3( 1.01, 0.95, 0.78 ), dry ) * ( 0.38 + 1.46 * ar ) * ( 0.84 + 0.32 * md.a ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.16, 1.03, 0.95 ), smoothstep( 0.4, 0.75, ar ) );
+${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 0.5 ) * 0.3 ) * g; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.5 + 0.95 * md.a ) * ( 0.5 + 1.4 * ar ), hp * 0.7 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
 		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
-		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) );' : ''} `}bgR *= 1.0 - sn;
+		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) );' : ''} `}bgR *= 1.0 - sn;
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
