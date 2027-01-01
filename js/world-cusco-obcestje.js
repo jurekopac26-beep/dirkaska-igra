@@ -76,7 +76,7 @@
     [111.0, -714.7, 102.6, -677.4, 109.1, -674.2],
     [119.5, -707.4, 128.8, -705.0, 126.7, -697.9, 117.7, -699.9]];   // w480271229, w480271236, w480271226, w480271233 (right of 1277-1347 m)
   // the ways' kinds: half width, the soft edge beyond it, colour (times the map), on the asphalt map, metres drawn from the way's start
-  const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.15, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.5, [0.45, 0.42, 0.33], 0, 200],
+  const WK = [[1.7, 0.45, [0.74, 0.73, 0.7], 1, 150], [0.8, 0.3, [0.56, 0.555, 0.52], 0, 200], [0.6, 0.5, [0.45, 0.42, 0.33], 0, 200],
     [0.5, 0.5, [0.45, 0.41, 0.32], 0, 130], [1.5, 0.7, [0.45, 0.42, 0.34], 0, 130],
     [3, 0.45, [0.62, 0.61, 0.59], 1, 190], [1.3, 0.7, [0.46, 0.42, 0.33], 0, 140], [3.5, 0.45, [0.6, 0.6, 0.6], 1, 190]];
   // the hedges: their cross-section (across -1..1, up 0..1), height, width, how much the size wanders
@@ -199,19 +199,20 @@
     // a free end (not on another way) short of the asphalt but within 8 m of the road's middle (OSM's node is off the road's line):
     // carried on to the middle, so it is cut at the asphalt's edge like the others and does not fade out on the verge
     const toRoad = (W, x, z) => { if (joined(W, x, z)) return null; const nr = vrNear(x, z); return nr.i >= 0 && nr.d >= R0 && nr.d < 8 ? [x - T.nx[nr.i] * nr.lat, z - T.nz[nr.i] * nr.lat] : null; };
-    // the mouth's rounded corner on the way's side sg: E, where the way's edge leaves the asphalt's, A 8 m on along the way, B 8 m along the
+    const obCesti = (W, d) => { const t = sm((d - R0) / 12); return W[0] ? t : 0.6 + 0.4 * t; };   // how much of its own colour an asphalt way keeps at d from the road's middle (the old lane is lighter than the road up to its mouth)
+    // the mouth's rounded corner on the way's side sg: E, where the way's edge leaves the asphalt's, A 8 m (the narrow lane: 3.5 m) on along the way, B as far along the
     // road, the curve A-B bent towards E; a fan with a soft rim, over the verge with the fill's side under it
     const mouth = (W, Q, F, s, n, sg) => {
-      const [hw, e, col] = WK[W[0]], at = (k) => [Q[2 * k] + F[k].nx * hw * sg, Q[2 * k + 1] + F[k].nz * hw * sg];
+      const [hw, e, col] = WK[W[0]], rc = W[0] ? 8 : 3.5, hi = (hw - 0.35) * sg, at = (k) => [Q[2 * k] + F[k].nx * hi, Q[2 * k + 1] + F[k].nz * hi];   // (begun 35 cm inside the way, whose own edge is uneven)
       let k = 0; while (k < n && !hard(...at(k))) k++; while (k < n && hard(...at(k))) k++; if (k >= n || k < 1) return;
       const [x0, z0] = at(k - 1), [x1, z1] = at(k); let t = 0; while (t < 1 && hard(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) t += 0.05;
       const E = [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t], nr = vrNear(E[0], E[1]); if (nr.i < 0) return;
-      let ka = k; while (ka < n - 1 && s[ka] < s[k] + 8) ka++;
+      let ka = k; while (ka < n - 1 && s[ka] < s[k] + rc) ka++;
       const A = at(ka), side = nr.lat > 0 ? 1 : -1, d = (T.tx[nr.i] * F[k].nx + T.tz[nr.i] * F[k].nz) * sg > 0 ? 1 : -1;
-      const ib = clamp(nr.i + d * Math.round(8 / T.ds), 0, T.px.length - 1), rw = side * (R0 - 0.05), B = [T.px[ib] + T.nx[ib] * rw, T.pz[ib] + T.nz[ib] * rw];
-      const m = 8, C = [], S1 = [], cM = (x, z) => { const q = vrNear(x, z), u = q.i < 0 ? 1 : sm((q.d - R0) / 12), c = tone(col, x, z); return [0, 1, 2].map((j) => ROAD[j] + (c[j] - ROAD[j]) * u); };
+      const ib = clamp(nr.i + d * Math.round(rc / T.ds), 0, T.px.length - 1), rw = side * (R0 - 0.05), B = [T.px[ib] + T.nx[ib] * rw, T.pz[ib] + T.nz[ib] * rw];
+      const m = 8, C = [], S1 = [], cM = (x, z) => { const q = vrNear(x, z), u = q.i < 0 ? 1 : obCesti(W, q.d), c = tone(col, x, z); return [0, 1, 2].map((j) => ROAD[j] + (c[j] - ROAD[j]) * u); };
       for (let j = 0; j <= m; j++) { const u = j / m, a = (1 - u) * (1 - u), b = u * u, c = 2 * u * (1 - u); C.push([A[0] * a + E[0] * c + B[0] * b, A[1] * a + E[1] * c + B[1] * b]); }
-      const V = (x, z, al) => { const h = ground(x, z), c = cM(x, z); return { p: [x, h[0], z], vb: h[1], c: [c[0], c[1], c[2], al], uv: [x / 3, z / 3] }; };
+      const V = (x, z, al) => { const h = ground(x, z), c = cM(x, z); return { p: [x, h[0] + 0.006, z], vb: h[1], c: [c[0], c[1], c[2], al], uv: [x / 3, z / 3] }; };
       for (let j = 0; j <= m; j++) { const a = C[Math.max(0, j - 1)], b = C[Math.min(m, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
         if (nx * (C[j][0] - E[0]) + nz * (C[j][1] - E[1]) < 0) { nx = -nx; nz = -nz; } const r = j === m ? 0 : e; S1.push(V(C[j][0] + nx * r, C[j][1] + nz * r, 0)); }
       const c0 = V(E[0], E[1], 1), g = gbAt(E[0], E[1], 1, 0), gf = gbAt(E[0], E[1], 1, 1), half = (q) => V((q[0] + E[0]) / 2, (q[1] + E[1]) / 2, 1), P1 = C.map((q) => V(q[0], q[1], 1)), H1 = C.map(half);
@@ -252,11 +253,11 @@
         for (let j = 1; j <= 6 && !dir && !obl; j++) { if (k - j >= 0 && H[k - j]) { dir = 1; pull = j === 1; } else if (k + j < n && H[k + j]) { dir = -1; pull = j === 1; } }
         let c3 = tone(col, x, z);
         if (W[0] === 0) { const pf = patch(x * 2.3 + 71, z * 2.3) > 0.7 ? 0.84 : 1; c3 = [c3[0] * pf, c3[1] * pf, c3[2] * pf]; }   // the patches on the worn asphalt
-        if (obl) { const nr = vrNear(x, z), t = nr.i < 0 ? 1 : sm((nr.d - R0) / 12); c3 = [0, 1, 2].map((q) => ROAD[q] + (c3[q] - ROAD[q]) * t); }   // by the road as worn as the road
+        if (asph) { const nr = vrNear(x, z), t = nr.i < 0 ? 1 : obCesti(W, nr.d); c3 = [0, 1, 2].map((q) => ROAD[q] + (c3[q] - ROAD[q]) * t); }   // by the road as worn as the road
         const p = [], cl = [], uv = [], vb = [];
         for (let q = 0; q < OF.length; q++) {
-          const wv = obl ? (patch(x * 4 + q * 37, z * 4) - 0.5) * 0.5 * (OF[q] < 0 ? -1 : OF[q] > 0 ? 1 : 0) : 0;   // (the edge of the asphalt worn uneven)
-          const wz = zem && OF[q] ? ((patch(x * 5 + q * 37, z * 5) - 0.5) * 0.9 + (patch(x * 13 + 7, z * 13 + q * 53) - 0.5) * 0.5) * (Math.abs(OF[q]) > hw ? 1.25 : 0.8) * Math.min(1, hw) * Math.sign(OF[q]) : 0;   // (nobody cut its edge: it wanders, and the soft rim more than the trodden middle)
+          const wv = asph ? (patch(x * 4 + q * 37, z * 4) - 0.5) * 0.5 * (OF[q] < 0 ? -1 : OF[q] > 0 ? 1 : 0) : 0;   // (the edge of the asphalt worn uneven)
+          const wz = (zem || W[0] === 1) && OF[q] ? (zem ? 1 : 0.28) * ((patch(x * 5 + q * 37, z * 5) - 0.5) * 0.9 + (patch(x * 13 + 7, z * 13 + q * 53) - 0.5) * 0.5) * (Math.abs(OF[q]) > hw ? 1.25 : 0.8) * Math.min(1, hw) * Math.sign(OF[q]) : 0;   // (nobody cut its edge: it wanders, and the soft rim more than the trodden middle)
           const o = clamp(OF[q] * (W[0] === 1 ? Math.min(1.2, f.mi) : f.mi) * (zem ? 0.5 + 0.5 * aL : 1) + wv + wz, oa, ob), ed = o === oa || o === ob; let vx = x + f.nx * o, vz = z + f.nz * o;
           if (dir) {
             const ux = f.tx * dir * 0.1, uz = f.tz * dir * 0.1;
@@ -296,7 +297,7 @@
         st.wayM += Math.hypot(r1.x - r0.x, r1.z - r0.z); drawn = true;
       }
       if (drawn) st.ways++;
-      if (obl) for (const sg of [-1, 1]) mouth(W, Q, F, s, n, sg);
+      if (asph) for (const sg of [-1, 1]) mouth(W, Q, F, s, n, sg);
     }
     // the speed bump: a painted strip across the asphalt, yellow and dark bars (the paint is assumed); the road under it stays flat
     { const s0 = T.startS + BUMP, i = T.idx(s0), e = (T.wAt ? T.wAt(i) : T.w) - 0.25, n = 12, g = gbAt(T.px[i], T.pz[i], 0, 0);
@@ -304,9 +305,19 @@
       for (let q = 0; q < n; q++) { const o0 = -e + 2 * e * q / n, o1 = -e + 2 * e * (q + 1) / n, c = q % 2 ? [0.2, 0.2, 0.2] : [0.86, 0.68, 0.14];
         g.quadUp(at(-0.6, o0), at(0.6, o0), at(0.6, o1), at(-0.6, o1), [c, c, c, c], [[o0 / 3, 0], [o0 / 3, 0.4], [o1 / 3, 0.4], [o1 / 3, 0]]); } st.bump = 1; }
     const mats = {};
+    // trodden earth and worn concrete: lighter and darker patches by place, a little redder or greyer (the soft noise of js/world-cusco.js, out.cuLisa).
+    // uVzK 0: the relief that js/vzmetenje.js lays over the ground draws even dark stripes across a narrow way; the rest of it (fog, rain, clouds) stays
+    const teptano = (m) => { const E = World.ext.cuscoEvkalipt, nz = !!(E && E.nizka());
+      m.onBeforeCompile = (sh) => { sh.uniforms.uCuP = { get value() { return ctx.out.cuLisa || null; } };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCuP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCuP = position.xz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define uVzK 0.0\nuniform sampler2D uCuP; varying vec2 vCuP;').replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 pA = texture2D( uCuP, vCuP * 0.11 ).rgb - 0.5, pB = texture2D( uCuP, vCuP.yx * 0.43 + 0.3 ).rgb - 0.5, pC = ${nz ? 'vec3( 0.0 )' : 'texture2D( uCuP, vCuP * 1.7 + 0.6 ).rgb - 0.5'};
+    diffuseColor.rgb *= ( 1.0 + 0.35 * pA.r + 0.4 * pB.g + 0.3 * pC.b ) * ( 1.0 + vec3( 0.05, 0.0, -0.07 ) * ( 2.0 * pA.g + pB.b ) ); }`); };
+      m.customProgramCacheKey = () => 'cuPot' + (nz ? 'n' : ''); return m; };
     const mat = (asph, fade) => { const key = (asph ? 'a' : 'g') + (fade ? 'f' : 'o');
-      return mats[key] || (mats[key] = new THREE.MeshLambertMaterial(Object.assign({ map: asph ? asphT : grit, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 },
-        fade ? { transparent: true, depthWrite: false } : {}))); };
+      if (mats[key]) return mats[key];
+      const m = mats[key] = new THREE.MeshLambertMaterial(Object.assign({ map: asph ? asphT : grit, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }, fade ? { transparent: true, depthWrite: false } : {}));
+      return asph ? m : teptano(m); };
     CO.gritT = grit;
     for (const t of tiles.values()) {
       if (t.g.empty) continue;

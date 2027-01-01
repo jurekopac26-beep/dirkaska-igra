@@ -374,6 +374,30 @@
     if (CO && CO.robovi) CO.robovi((x, z, tx, tz, hw, asf) => { if (!blizu(x, z, NIZKA ? 20 : 45)) return;
       for (const sd of [1, -1]) { const h = H(Math.round(x * 4) + sd, Math.round(z * 4)); if (h > 0.75) continue; const o = sd * (hw + 0.2 + 0.2 * h), px = x - tz * o, pz = z + tx * o, n = API.vrNear(px, pz); if (n.i >= 0 && n.d < T.w + 2.4) continue;
         lisa(px, pz, asf ? 1.5 + 1.2 * h : 0.9 + 0.6 * h, asf ? 0.6 + 0.6 * h : 0.4, Math.atan2(tz, tx), zemlja(px, pz), 1, 5, 0.05, 0.7, CO.vrh); st.rob++; } });
+    // the edges of the drivable side roads: one band of earth, then grass, over the brown strip and down to the ground, its inner edge uneven
+    const Q = {}, vz = (x, z, S, dy) => { const q = T.queryLook(x, z, S.i0, Q); return T.yAt(q) + dy; };
+    for (const { S, R } of uvozi()) { let pr = null;
+      R.forEach(([x, z, ox, oz, b], k) => { const h = H(k * 7 + S.k, 31), h2 = H(k * 5 + 3, S.k + 17), m = k === 0 || k === R.length - 1 ? 0 : 1, V = [], K = [], g0 = ctx.gColAt(x + ox * b, z + oz * b), ze = zemlja(x, z);
+        [[-0.08 - 0.5 * h * h, 0, 0], [0.1 + 0.3 * h2, m, 0.15 + 0.3 * h], [b, m, 0.75], [b + 0.7 + 0.6 * h2, 0, 1]].forEach(([o, a, t], j) => { const px = x + ox * o, pz = z + oz * o, tl = tla(px, pz) + 0.05;
+          V.push([px, j === 3 ? tl : j === 2 ? Math.max(tl, vz(px, pz, S, 0.075)) : vz(px, pz, S, 0.085), pz]); K.push([...ze.map((v, i) => lerp(v, g0[i], t)), a]); });
+        if (pr) { const g = kos(x, z); for (let j = 0; j < 3; j++) { const P = [pr.V[j], V[j], V[j + 1], pr.V[j + 1]]; g.quadUp(...P, [pr.K[j], K[j], K[j + 1], pr.K[j + 1]], P.map(uv)); } st.uvoz = (st.uvoz || 0) + 1; }
+        pr = { V, K }; }); }
+  }
+  /* the side roads that cars can drive into: js/world-vrsic.js ends their asphalt with an even brown strip 0.6 m wide and cuts the grass off as with a ruler. uvozi: the line of every such edge from
+     VIDNO m out to the road, [x, z, out x, out z, how far out the earth lies thick]; rob sets tufts along it, stiki lays earth and grass over it. At 1490 m the road leaves at so sharp an angle
+     that the shared arc misses the main road and a corner of asphalt sticks out of the meadow (ROGELJ: there the edge runs on in one bend and the earth covers the corner) */
+  const VIDNO = 42, ROGELJ = [[130.9, -879.7, 1.3], [132.2, -879.6, 2], [133.4, -879.6, 2.9], [134.5, -879.75, 2.6], [135.6, -880.05, 1.7], [136.6, -880.5, 0.7], [137.4, -881.1, 0.4]];
+  function uvozi() {
+    const T = API.T, F = {}, OUT = [], ds = NIZKA ? 3 : 1.4;
+    for (const S of T.stubs || []) for (const c of [0, 1]) {
+      const sg = c ? 1 : -1, r = S.cr, a0 = S.tv[c] + S.lt[c], n = Math.max(3, Math.ceil((Math.PI - S.th[c]) / 0.2)), L = [], at = (t, e) => { const p = T.stubPt(S.k, t, F), u = sg * (S.hw + e); return [p.x - p.tz * u, p.z + p.tx * u, 0.8]; };
+      const oster = Math.abs(S.th[c] - 0.82) < 0.05 && S.hw > 2.5 && c === 1;
+      for (let t = Math.min(NIZKA ? 26 : VIDNO, S.L - 2); t > a0 + 0.5; t -= ds) L.push(at(t, 0));
+      for (let m = 0; m <= n; m += NIZKA ? 2 : 1) { const ph = -Math.PI / 2 - (Math.PI - S.th[c]) * m / n, P = at(a0 + r * Math.cos(ph), r + r * Math.sin(ph)), q = API.vrNear(P[0], P[1]); if (oster && P[0] > 130) break; if (q.i >= 0 && q.d < T.w + 0.1) break; L.push(P); }
+      if (oster) for (const p of ROGELJ) L.push(p);
+      if (L.length > 3) OUT.push({ S, R: L.map((p, k) => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [p[0], p[1], sg * dz / l, -sg * dx / l, p[2]]; }) });
+    }
+    return OUT;
   }
   let KRPE = null;   // (their material; the ground's picture goes over it too: tla)
   function mehkeKrpe(ctx) {
@@ -697,6 +721,10 @@
     for (const [x, z, sz] of (CO && CO.balvani) || []) { const H = (m) => API.rpHash(Math.round(x * 7) + m, Math.round(z * 7)), zem = ctx.gColAt(x, z).slice(0, 3), i = Math.max(0, API.vrNear(x, z).i);
       const F = klada(ch.get(x, z), ctx.scen.get(x, z), x, z, sz * (0.85 + 0.25 * H(1)), sz * (0.62 + 0.28 * H(2)), sz * (0.5 + 0.3 * H(3)), H(4) * 6.2832, Math.round(x * 5) + Math.round(z * 3), 0.3 * (H(5) - 0.5), zem, NIZKA); CO.skale.push([x, z, sz * 0.65]); st.balvani++;
       if (!NIZKA) for (let k = 0; k < F.length; k++) { const e = F[(k + 1) % F.length], t = R(), hh = (0.16 + 0.2 * R()) * Math.min(1, 0.5 + sz * 0.5), f = 1.03 + 0.1 * R(), gx = x + (lerp(F[k][0], e[0], t) - x) * f, gz = z + (lerp(F[k][2], e[2], t) - z) * f; karta(gx, vrGround(gx, gz), gz, i, hh * 2, hh, barva(gx, gz, 0.6)); } }
+    // short grass along the paths and along the edges of the side roads, where neither feet nor wheels tread it
+    const obpot = (x, z, v) => { const n = API.vrNear(x, z); if (n.i < 0 || n.dd > (NIZKA ? 14 : 45) || n.d < T.w + 1.3 || (NIZKA && R() > 0.4)) return; const h = 0.13 + 0.2 * R() * R(); karta(x, v(x, z), z, n.i, h * (1.1 + 0.7 * R()), h, barva(x, z, 0.55)); st.obpot = (st.obpot || 0) + 1; };
+    if (CO && CO.robovi) CO.robovi((x, z, tx, tz, hw) => { for (let j = NIZKA ? 1 : 4; j--;) for (const sd of [1, -1]) { const o = sd * (hw + 0.06 + 0.5 * R() * R()), a = (R() - 0.5) * 3; obpot(x + tx * a - tz * o, z + tz * a + tx * o, CO.vrh); } });
+    for (const { R: U } of uvozi()) for (const [x, z, ox, oz, b] of U) for (let j = NIZKA ? 1 : 4; j--;) { const o = b - 0.35 + 1.1 * R(), a = (R() - 0.5) * 1.5; obpot(x + ox * o - oz * a, z + oz * o + ox * a, vrGround); }
     if (kos) stiki(ctx, kos, GRMI);
     const mat = evkalipt.listje(), grp = new THREE.Group();
     ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);
