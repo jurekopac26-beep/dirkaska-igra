@@ -242,7 +242,7 @@
   if (!clamp || !lerp || !sstep || !valueNoise2 || !API.sync) return;
   let T, edge = null; API.sync.push(() => { ({ T } = API); });
 
-  const LOW = [0.58, 0.45, 0.36], HIGH = [0.56, 0.475, 0.42];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
+  const LOW = [0.57, 0.455, 0.375], HIGH = [0.56, 0.475, 0.405];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
   const DUST = [0.86, 0.79, 0.71];   // the cloud behind the cars: the same granite, ground fine (pale, pinkish; not the yellow of a clay road)
   const key = (x, z) => Math.round(Math.fround(x) * 4096) * 67108864 + Math.round(Math.fround(z) * 4096);
   const nA = valueNoise2(6113, 1), nB = valueNoise2(6127, 1), nC = valueNoise2(6131, 1);
@@ -286,6 +286,7 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
+    if (strips.length) shade(strips[0].material, '', '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );');
     const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (Math.abs(o) > 7.2) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.7); } } };
     each((g, v, si, i, crest) => { if (crest) top[si][i] = g.position.getY(v) - T.hy[i]; });
     each((g, v, si, i, crest) => {
@@ -328,32 +329,46 @@
   };
 
   // the ground's own grid beyond the verge (5 m) and the side roads' mouths laid on it: the same bare grus, and loose granite stones in it
+  // Two things the built materials miss at the edge, added to their shaders (pgWet: how wet it is, 0 in the dry; vGr: how bare the ground is).
+  // The rain: the game darkens the road through its material's colour (js/render.js, applyRoad), the ground beside it stayed bone dry, so the pale edge shone along a dark road. The ground takes the same call, but only
+  // hands it on to its shader (ground: true): loose gravel takes the water in as the road does, turf and rock under half as much; the windrow, outside the wheels' film of water, darkens a little more than the road's colour.
+  // The colour: the ground's shader strews tundra and grass over everything in its own soft blotches, so the gravel turned green next to the windrow: where the ground is bare it keeps its own hue
+  const shade = (mt, vert, frag, ground) => {
+    if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
+    if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
+    mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying float vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag); };
+    mt.customProgramCacheKey = function () { return k.call(this) + 'w'; };
+  };
+  const GROUND = ['attribute float aGr;\nvarying float vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( dot( vColor, pgK ), 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.2 ) * dot( diffuseColor.rgb, pgK ), smoothstep( 0.1, 0.75, vGr ) * ( 1.0 - pkW ) );
+    diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
     const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
     ctx.root.traverse(m => {
-      const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return;
-      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep;
+      const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return; shade(m.material, ...GROUND, true);
+      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count); let any = false;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
-        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]);
+        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]);
         const w = wa.at(x, z); let b = 0, st2 = 0;
         if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < 17) { const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
           b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
         if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
         const q = grus(x, y, z); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
-        cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b));
+        cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b)); gr[v] = Math.max(gr[v], b); any = true;
       }
-      c.needsUpdate = cv.needsUpdate = true;
+      c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 1));
     });
     // the verge's outer row (a point every 2 m) ends on that grid (every 5 m): it takes over the grid's own colour, cover and light at its place, or a straight line shows all along it
     for (const [a, v] of outer) {
       const u = (a.position.getX(v) - G.x0) / 5, w = (a.position.getZ(v) - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
-      if (!A || !B || !C) continue; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f, mix = (n, k) => { const at = (q) => q[0][n].array[q[1] * q[0][n].itemSize + k]; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+      if (!A || !B || !C) continue; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f, mix = (n, k) => { const at = (q) => q[0][n] ? q[0][n].array[q[1] * q[0][n].itemSize + k] : 0; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
       const q = [0, 1, 2].map(k => mix('color', k)); if (Math.min(...q) * gm > 0.5 || Math.min(a.color.getX(v), a.color.getY(v), a.color.getZ(v)) * gm > 0.62) continue;   // (snow stays as it is)
       const n = [0, 1, 2].map(k => mix('normal', k)), L = Math.hypot(...n) || 1;
-      a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true;
+      a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; if (a.aGr) a.aGr.setX(v, mix('aGr', 0));
     }
   };
 
