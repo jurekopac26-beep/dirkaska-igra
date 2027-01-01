@@ -12,8 +12,10 @@ Pred spremembo: osnova `zbirna/krog16`. Po spremembi: veja `trki/predmeti-P11-01
 
 ## Velika drevesa in skale (dopolnitev)
 
-Te tri pare je avto vozil s sproščenim robom proge (`--prosto`), kot bo veljalo z nalogo P22 (vožnja s ceste); na sami veji P11 avto na teh mestih do dreves še ne pride.
+Te pare je avto vozil s sproščenim robom proge (`--prosto`), kot bo veljalo z nalogo P22 (vožnja s ceste); na sami veji P11 avto na teh mestih do dreves še ne pride.
 
 - Pikes, velika smreka 14 m od sredine ceste pri 1500 m: `pikes-velikodrevo-prej-3.png` (avto pelje skozi deblo, 52 km/h) → `pikes-velikodrevo-potem-3.png` (avto se ob deblu ustavi, 1 km/h, drevo stoji).
 - Pikes, skala ob cesti pri 5440 m (posneto s spojeno vejo P22): `pikes-skala-prej-3.png` (avto pelje skozi skalo, 52 km/h) → `pikes-skala-potem-3.png` (avto se ob skali ustavi).
 - Hakone, drevo iz splošnega gozda 10 m od sredine ceste pri 9522 m: `hakone-velikodrevo-prej-4.png` (avto pelje skozi drevo naprej, 53 km/h) → `hakone-velikodrevo-potem-4.png` (avto stoji ob deblu, 0 km/h, škoda na avtu).
+- Ngorongoro, veliko drevo iz splošnega rastja 12 m od ceste pri 2561 m: `ngorongoro-velikodrevo-prej-3.png` (avto pelje skozi drevo) → `ngorongoro-velikodrevo-potem-3.png` (avto se ob deblu ustavi, drevo stoji).
+- Medeu, majhna smrečica iz splošnega gozda 12 m od ceste pri 518 m: `medeu-drevesce-prej-3.png` (avto pelje skozi drevesce, 51 km/h) → `medeu-drevesce-potem-3.png` (drevesce se podre pred avtom, avto obdrži 50 km/h, brez škode).
