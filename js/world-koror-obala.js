@@ -50,7 +50,7 @@
   }
 
   /* ---- the ground ---- */
-  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37];
+  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37], BLATO = [0.2, 0.185, 0.18];   // (BLATO: the grey-brown tidal mud under the mangroves, the tenth round)
   L.satL = 0.36;   // (the look's own satellite picture, a single scene, has clouds in it: white ground by the road; its brightness capped)
   // the blocks by the road and the ground's own rock: Koror's hills are weathered volcanic breccia and tuff with deep soils over them (docs/proge/koror.md,
   // »Šesti krog«), not bare pale limestone: one brownish grey in seven strengths (its exact proportion marks the blocks for materials(), below)
@@ -62,6 +62,7 @@
     const P = API.VR;
     if (c[1] > c[0] * 1.04 && c[1] > c[2] * 1.1) {   // the green: one family of olive and deep greens for the grass, the scrub's and the wood's floor (it was a bright even green, away from the verges')
       const m = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, u = P.n3(x * 0.35 + 5, z * 0.35 - 9), k = 0.8; c[0] = lerp(c[0], m * lerp(0.86, 1.04, u), k); c[1] = lerp(c[1], m * lerp(1.17, 1.12, u), k); c[2] = lerp(c[2], m * lerp(0.56, 0.5, u), k); }
+    const w = L.mang10 ? L.mang10(x, z) * sstep(1.5, 4, dd) : 0; if (w > 0) { const k = w * lerp(0.75, 0.95, P.n3(x * 0.8 + 3, z * 0.8 - 21)), t = lerp(0.82, 1.2, P.n3(x * 0.3 - 40, z * 0.3 + 15)); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], BLATO[q] * t, k); if (w > 0.5) return; }
     const b = bare(x, z) * lerp(0.25, 1, sstep(3, 13, dd)); if (b < 0.06) return;
     const k = 0.88 * sstep(0.3, 0.68, b + (P.n2(x * 0.9 + 11, z * 0.9 - 7) - 0.5) * 0.5), m = P.n3(x + 31, z - 17);
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(GRAVEL2[q], GRAVEL[q], m), k);
@@ -550,7 +551,7 @@
     ' return vec2( e < 0.05 ? 1.0 : t < 0.09 ? -1.0 : 1.02 - 0.62 * e * ( 0.8 + 0.4 * h ) - f, e < 0.05 ? 1.45 : mix( 0.95, 0.68 + 0.55 * h, n ) * ( 1.0 - 0.25 * n * f ) ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 5600.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
@@ -603,7 +604,9 @@
       n.skal += I.length; }
     wrap(k.matV, 's', 'k5V = dot( normal, normal ) > 8100.0 ? vec3( normal.x, abs( normal.y ), normal.z ) : normal;', ['float k5M = length( k5V );', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n );',
-      '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb * 1.5, vOuW, 2.1 ), n );',
+      '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k5V.y < - 3.9; vec3 c = k7C( diffuseColor.rgb * 1.5, vOuW, m ? 3.3 : 2.1 );',
+      // (the clumps of a mangrove's crown, js/world-koror.js: at their foot and where they turn away only the leaves stay, so their outline is ragged)
+      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.78 && ( k5V.y > - 17.0 || dot( vec3( k5V.x, - k5V.y, k5V.z ), normalize( k5C() - vOuW ) ) < 0.36 * k5M ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, n ); }',
       '} else if ( k5M > 1.5 ) {',
       '  vec3 n = k5V / k5M, p = vOuW, W = fwidth( vOuW ), c = diffuseColor.rgb; float d = length( p - k5C() ), g = dot( c, vec3( 0.3, 0.55, 0.15 ) );',
       '  if ( k5M > 8.0 ) {',   // rock by the road: rough, cracked, stained red by the soil over it at its sides and foot, moss and small plants on what faces up
