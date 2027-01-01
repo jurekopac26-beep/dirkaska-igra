@@ -119,3 +119,30 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | vaoala | `proge/vaoala-P18-0101` |  | še ni ustvarjena |
 | vrsic | `proge/vrsic-P18-0101` | P4 (veja proge/vrsic-crte-K1856-3112) | še ni ustvarjena |
 | zandvoort | `proge/zandvoort-P18-0101` |  | še ni ustvarjena |
+
+## Starejše delo, ki ga seja naloge pregleda in prenese, kar je uporabno
+
+Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
+
+| naloga | veja in commit |
+|---|---|
+| P7 | PR #1365 `test/tapini` (nastavitve cisterne) |
+| P10 | PR #1275 `zamrznjene-ven` 832fca5 |
+| portomoniz | `popravek/portomoniz-p307-2412` 50bb7e94f, `proge/portomoniz-faza-3-2412` c10ce4d |
+| ella | `proge/ella-videz2-2512` |
+| santoantao | `proge/santoantao-videz2-2512` |
+| ghoufi | `proge/ghoufi-videz-2512` (preveri, kaj je novejše) |
+| envalira | `proge/envalira-videz-2512` |
+| llogara | `proge/llogara-faza-3-2412` |
+| rastro | `dodelava/rastro-faza-3` |
+| nring | `popravek/zivali-gorske-2312` |
+| zandvoort | `claude/zandvoort-sencilniki-11-12` |
+
+## Dodatno v vrsti za popravki (P10), nihče ne dela
+
+1. N1: redčenje gozda v izletni coni, `claude/izletna-gozd-11-12` 8647d26c1 (chamarel, tianmen, kanaba, rastro, katu)
+2. N2: obroči OSM v orodju, PR #2114 `popravek/raba-tal-krogi` (2 commita)
+3. N3: telefon, polne sence in zapomnjena nižja raven, PR #1877 `telefon/sence-svet` (najprej primerjaj z #2063 in main)
+4. N4: optimizacije 16 prog, PR #2063 `zbirna/svezenj-p2-skupna-koda` (prenos po delih)
+
+Čaka na uporabnika: ostanki grafike za avtom (PR #1585), hot lap (PR #1191).
