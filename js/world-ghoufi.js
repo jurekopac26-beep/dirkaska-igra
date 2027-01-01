@@ -677,7 +677,7 @@
     g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(I) : I, 1));
   }
   /* What is too small to be seen from afar is not drawn there: every triangle carries the size of its stone or plant (SIZE while it is laid out, 1e9 = always
-     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels; the lowest step draws fewer pixels, there it is twice FAR).
+     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels; the lowest step draws fewer pixels, there it is three times FAR).
      up: from the smallest to the largest, and the range begins there: the ledges' blocks are drawn before the slope that they cover, so it is not shaded twice
      (not the mesh kamni: of two solid stones in one place tools/trki/ovire.js keeps the first, the larger). */
   let SIZE = 1e9; const FAR = 0.0044;
@@ -687,7 +687,7 @@
     return out;
   }
   function byDist(m, z, up) {
-    if (!((up ? z[0] : z[z.length - 1]) < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length, far = World.api.LOD.tier > 0 ? FAR : 2 * FAR;
+    if (!((up ? z[0] : z[z.length - 1]) < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length, far = World.api.LOD.tier > 0 ? FAR : 3 * FAR;
     m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * far; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim === !up) a = k + 1; else b = k; } if (up) m.geometry.setDrawRange(a * 3, n - a * 3); else m.geometry.setDrawRange(0, a * 3); };
   }
   const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)

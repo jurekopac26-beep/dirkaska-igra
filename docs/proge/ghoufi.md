@@ -189,19 +189,23 @@ Obremenitev na NIZKI (`tests/browser/perf.test.mjs`, šest mest; meja je 193 kli
 | Klici, prej → zdaj | 137 → 140 | 156 → 159 | 155 → 164 | 169 → 176 | 138 → 143 | 176 → 181 |
 | Oglišča (tisoč), prej → zdaj | 217 → 226 | 196 → 204 | 204 → 207 | 196 → 214 | 142 → 151 | 150 → 163 |
 
-Zadnji zagon testa je zelen: največ 176 klicev in 230 tisoč oglišč.
+Tabela je iz časa pred zadnjim zmanjšanjem risanja na daleč (spodaj). Zadnji zagon testa (`PERF_ONLY=ghoufi`) je zelen: največ 174 klicev in 218 tisoč oglišč.
 
-Čas slike na NIZKI glede na osnovo (844×390, programsko risanje, mediana 20 do 24 izmeničnih parov; cilj 1,08):
+Čas slike na NIZKI glede na osnovo (844×390, programsko risanje, mediana 20 do 24 izmeničnih parov; cilj 1,08; pri 660 m v dežju in pri 960 m merjeno po zadnjem zmanjšanju, drugod pred njim):
 
 | | 100 m | 460 m | 660 m | 960 m | 1300 m | 1560 m | 1960 m | 2600 m |
 |---|---|---|---|---|---|---|---|---|
-| suho | 1,06 | 1,06 | 1,08 | **1,12** | 1,02 | 1,06 | 0,99 | 1,04 |
-| dež | | 1,08 | 1,09 | **1,13** | | | | |
+| suho | 1,06 | 1,06 | 1,08 | **1,09** | 1,02 | 1,06 | 0,99 | 1,04 |
+| dež | | 1,08 | 1,06 | **1,10** | | | | |
 
-Šum je 3–5 %. Pri 960 m je največ polic (skala ima tam v sliki okoli 14 tisoč oglišč več kot prej) in cilj je presežen; programsko risanje računa oglišča dražje od grafične kartice. Na telefonu ni merjeno. Da se čas ne poveča bolj, se najmanjši kamni, rastline in deli polic na NIZKI nehajo risati na polovici razdalje kot na SREDNJI in VISOKI.
+Šum je 3–5 %. Pri 960 m je največ polic in cilj je še malo presežen (pred zmanjšanjem v istih meritvah 1,13 in 1,14); programsko risanje računa oglišča dražje od grafične kartice. Na telefonu ni merjeno. Da se čas ne poveča bolj, se najmanjši kamni, rastline in deli polic na NIZKI nehajo risati na tretjini razdalje kot na SREDNJI in VISOKI (prej na polovici). Na mirujoči sliki NIZKE se zaradi tega spremeni 0,3 do 1,1 % točk (660, 960, 1560 m); med vožnjo prehod ni posebej preverjen. SREDNJA in VISOKA sta nespremenjeni.
 
-Golden posnetki niso osveženi. Spremenijo se: `tests/golden/perf.json` (`maxCalls` 171 → okoli 176 do 181, `maxKverts` 225 → okoli 226 do 230) in `tests/golden/proge/ghoufi.json`, del `world` (mreže 1041 → 1150, oglišča 925.860 → 1.255.964, prstni odtis). Primerki (67), predmeti (106), gledalci (67), `sim` in `races` so isti.
+Golden posnetki niso osveženi. Spremenijo se: `tests/golden/perf.json` (`maxCalls` 171 → okoli 174, `maxKverts` 225 → okoli 218) in `tests/golden/proge/ghoufi.json`, del `world` (mreže 1041 → 1150, oglišča 925.860 → 1.255.964, prstni odtis). Primerki (67), predmeti (106), gledalci (67), `sim` in `races` so isti.
 
 Odprto: skupni relief ob cesti (`js/vzmetenje.js`) v ovinkih proge z `offSurface: 'gravel'` riše vetrne brazde kot na pesku; tu so zato oslabljene v materialu proge. Splošna svetlost in nasičenost tal proti satelitu ostajata odločitev uporabnika (308/309). 
 
-**Še manjka**: slike prej/potem z istih osmih mest in uporabnikov »ok«.
+Slike prej/potem z istih osmih mest (VISOKA, suho, dan) so na veji `slike/ghoufi-P18-0101`.
+
+Testi (`PROGE=ghoufi node tests/run.js --related --brskalnik`): 16 od 17 zelenih, tudi `gfx2`–`gfx6` in `world2`–`world4` (tam ghoufi nima svojega dela, celoto preverita `gfx` in `world`). Rdeč je `browser/world.test.mjs`, eno preverjanje od štirih: referenca `world` za ghoufi, ker golden ni osvežen. Celoten krog z vsemi progami ni bil zagnan do konca.
+
+**Še manjka**: osvežitev golden (`perf.json`, `proge/ghoufi.json`), uporabnikov »ok« za videz, čas na telefonu in cilj 1,08 pri 960 m.
