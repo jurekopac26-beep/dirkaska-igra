@@ -961,7 +961,7 @@
      only: the road's height, width and grip stay the game's (the dips in which the water stands are the track's own def.bumps). No source says how
      deep the ruts are nor what colour the mud is: an estimate, in the grey-brown of the Odločitve card "barva ceste" 2. ---- */
   const RUT = 0.95, TILE = 17.6, WR = 2.2, WE = 3;   // (m: a wheel's rut from the line the trucks drive, the texture's length along the road, the half width of its rutted half, the width of its edge half)
-  const CLAY = [0.335, 0.29, 0.235], DRY = [0.45, 0.39, 0.31], WET = [0.19, 0.155, 0.115], LITTER = [0.24, 0.16, 0.09], BLADE = [0.27, 0.36, 0.13], STRAW = [0.42, 0.4, 0.2];
+  const CLAY = [0.335, 0.29, 0.235], DRY = [0.45, 0.39, 0.31], WET = [0.19, 0.155, 0.115], LITTER = [0.205, 0.16, 0.108], BLADE = [0.17, 0.215, 0.095], STRAW = [0.3, 0.28, 0.16];
   const glinaT = {};
   function glina(low) {   // one texture with alpha: its left half the ruts (4.4 m wide), its right half the road's ragged edge (3 m, from inside to outside); it repeats along the road
     if (glinaT[+low]) return glinaT[+low];
@@ -976,7 +976,7 @@
     const l1 = line(7, 50811), l2 = line(23, 50812), l3 = line(6, 50813), l4 = line(19, 50814), l5 = line(11, 50815), l6 = line(41, 50816);
     const wa = [new Float32Array(H), new Float32Array(H)];   // (the ruts' wander left and right: the puddles lie in them)
     for (let j = 0; j < H; j++) { wa[0][j] = (l1[j] - 0.5) * 0.3 + (l2[j] - 0.5) * 0.12; wa[1][j] = (l1[j] - 0.5) * 0.22 + (l4[j] - 0.5) * 0.14; }
-    const vis = new Float32Array(HW * H), trav = new Float32Array(HW * H), suho = new Float32Array(HW * H);   // (round 5: how high the clay stands, where the grass grows and where the clay has dried, for the passes below)
+    const vis = new Float32Array(HW * H), trav = new Float32Array(HW * H), travR = new Float32Array(HW * H), suho = new Float32Array(HW * H);   // (round 5: how high the clay stands, where the grass grows and where the clay has dried, for the passes below)
     for (let j = 0; j < H; j++) for (let i = 0; i < HW; i++) {
       const big = n1(i, j), n = n2(i, j), f = n3(i, j), m = n4(i, j), fine = n5(i, j);
       {   // the ruts
@@ -996,8 +996,9 @@
         const inn = sstep(0.12, 0.95, x + (big - 0.5) * 0.8 + (n - 0.5) * 0.4), out = 1 - sstep(ob - 0.1, ob + 0.1, x + (n - 0.5) * 0.5 + (f - 0.5) * 0.4);
         R = CLAY[0] * k; G = CLAY[1] * k; B = CLAY[2] * k;
         mix(DRY, 0.4 * sstep(0.5, 1.1, x) * (1 - sstep(1.5, 1.9, x)) * sstep(0.35, 0.7, n)); mix(WET, 0.5 * sstep(1.75, 2.35, x));
-        mix(LITTER, sstep(0.64, 0.74, f * 0.7 + fine * 0.3) * 0.7 * sstep(0.7, 1.3, x));
-        const g = sstep(0.55, 0.64, m * 0.62 + n * 0.24 + f * 0.14 + (x - 1.32) * 0.17) * sstep(0.35, 0.75, x); if (g > 0) { mix(f > 0.7 ? STRAW : BLADE, g * 0.9); const t = 0.5 + fine * 0.8; R += (R * t - R) * g; G += (G * t - G) * g; B += (B * t - B) * g; }
+        // (1. 1. 2027: the litter lies in drifts, and the grass stands in tufts of its own blades on dark feet, in some places well into the road, in others not at all)
+        mix(LITTER, sstep(0.5, 0.72, f * 0.5 + fine * 0.2 + big * 0.3 + (l2[j] - 0.5) * 0.25) * 0.72 * sstep(0.6, 1.25, x));
+        const g = sstep(0.52, 0.66, m * 0.5 + n * 0.3 + f * 0.1 + l4[j] * 0.1 + (l5[j] - 0.5) * 0.34 + (x - 1.32) * 0.2) * sstep(0.35, 0.75, x); travR[j * HW + i] = g * inn * out; if (g > 0) { mix(f > 0.72 ? STRAW : BLADE, g * 0.8); const t = 0.5 + fine * 0.8; R += (R * t - R) * g; G += (G * t - G) * g; B += (B * t - B) * g; }
         set(i + HW, j, inn * out * 0.96);
       }
     }
@@ -1014,15 +1015,18 @@
       if (!edge && r > 0.9) { const xm = Math.abs(x / HW * 2 * WR - WR); if (Math.abs(xm - RUT) < 0.4) continue; }
       dot(x + r * 0.35, y - r * 0.35, r * 1.15, [0.13, 0.11, 0.085], 0.6); dot(x, y, r, c, 0.95); dot(x - r * 0.25, y + r * 0.25, r * 0.5, [t + 0.14, t + 0.13, t + 0.11], 0.7); }
     // fallen leaves and twigs (round 3): big leaves of the forest, brown and yellow, most along the road's edges, a few pressed in between the ruts; each with its shadow
-    const LI = [[0.4, 0.25, 0.11], [0.52, 0.36, 0.14], [0.33, 0.19, 0.1], [0.56, 0.45, 0.2], [0.3, 0.3, 0.13]], pack = (x, y, a, l, w, c, al) => { const ca = Math.cos(a), sa = Math.sin(a), m = Math.ceil(l);
+    const LI = [[0.35, 0.265, 0.165], [0.43, 0.345, 0.205], [0.27, 0.205, 0.14], [0.48, 0.42, 0.265], [0.27, 0.275, 0.15]], pack = (x, y, a, l, w, c, al) => { const ca = Math.cos(a), sa = Math.sin(a), m = Math.ceil(l);
       for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const u = (i * ca + j * sa) / l, v = (j * ca - i * sa) / w, d = u * u + Math.abs(v), X = Math.floor(x) + i; if (d > 1 || X < 0 || X >= W || (X < HW) !== (x < HW)) continue;
         const o = (((Math.floor(y) + j) % H + H) % H * W + X) * 4, t = al * Math.min(1, (1 - d) * 2.4 + 0.2), k = Math.abs(v) < 0.16 ? 1.18 : v > 0 ? 1.05 : 0.86; for (let e = 0; e < 3; e++) D[o + e] = clamp(lerp(D[o + e], c[e] * k * 255, t), 0, 255); } };
-    for (let k = 0; k < 760; k++) { const edge = k > 150, x = edge ? HW + (0.3 + 0.42 * Math.sqrt(q())) * HW : q() * HW, y = q() * H, l = (0.055 + 0.075 * q()) * PX, a = q() * TAU, c = mul3(LI[Math.floor(q() * 5)], 0.75 + q() * 0.4);
+    for (let k = 0; k < 760; k++) { const edge = k > 150, x = edge ? HW + (0.3 + 0.42 * Math.sqrt(q())) * HW : q() * HW, y = (edge ? (Math.floor(q() * 31) + 0.5 + 0.45 * Math.pow(q() * 2 - 1, 3) + 0.3 * q()) / 31 : q()) * H, l = (0.055 + 0.075 * q()) * PX, a = q() * TAU, c = mul3(LI[Math.floor(q() * 5)], 0.75 + q() * 0.4);
       if (!edge && Math.abs(Math.abs(x / HW * 2 * WR - WR) - RUT) < 0.35 && q() < 0.7) continue; const w = Math.max(l * (0.36 + q() * 0.16), 0.9); pack(x + l * 0.22, y - l * 0.22, a, l * 1.1, w * 1.15, [0.12, 0.095, 0.07], 0.55); pack(x, y, a, Math.max(l, 1.3), w, c, 0.92); }
     for (let k = 0; k < 70; k++) { const x = HW + (0.3 + 0.4 * q()) * HW, y = q() * H, l = (0.12 + 0.3 * q()) * PX, a = q() * TAU, w = Math.max(0.55, 0.012 * PX); pack(x + 1, y - 1, a, l, w * 1.4, [0.11, 0.085, 0.06], 0.5); pack(x, y, a, l, w, [0.36, 0.29, 0.21], 0.85); }
     // the grass between the ruts and at the road's edge blade by blade (round 5), dark at the foot, some of it dry
     for (let k = 0, n = low ? 9000 : 26000; k < n; k++) { const x = q() * HW, y = q() * H, d = q(), a0 = q() * TAU, l = (0.06 + 0.1 * q()) * PX, su = q() < 0.24, b = q(); if (trav[Math.floor(y) * HW + Math.floor(x)] < 0.1 + 0.6 * d) continue;
       const c0 = su ? [0.3, 0.28, 0.14] : [0.12, 0.18, 0.06], c1 = su ? [0.62, 0.58, 0.33] : mix3([0.3, 0.44, 0.14], [0.46, 0.57, 0.22], b); for (let e = 0; e <= l; e++) { const X = Math.floor(x + Math.cos(a0) * e), Y = ((Math.floor(y + Math.sin(a0) * e) % H) + H) % H; if (X < 0 || X >= HW) break; const o = (Y * W + X) * 4; for (let i = 0; i < 3; i++) D[o + i] = lerp(D[o + i], lerp(c0[i], c1[i], e / l) * 255, 0.85); } }
+    { const p = rng(50771); for (let k = 0, n = low ? 420 : 1500; k < n; k++) { const x = p() * HW, y = p() * H, d = p(), s = (0.1 + 0.2 * p() * p()) * PX, su = p() < 0.2, z = 0.8 + 0.4 * p(), g = travR[Math.floor(y) * HW + Math.floor(x)]; if (g < 0.12 + 0.75 * d) continue;
+      for (let b = low ? 9 : 20; b--;) { const r = p() * TAU, l = s * (0.45 + 0.55 * p()), w = (p() - 0.5) * 0.9, h = p(), c0 = su ? [0.25, 0.23, 0.12] : [0.085, 0.125, 0.045], c1 = (su ? mix3([0.5, 0.46, 0.27], [0.6, 0.57, 0.36], h) : mix3([0.24, 0.345, 0.115], [0.41, 0.5, 0.2], h)).map((v) => v * z);
+        for (let e = 0; e <= l; e++) { const u = e / l, t = r + w * u, X = Math.floor(x + Math.cos(t) * e), Y = ((Math.floor(y + Math.sin(t) * e) % H) + H) % H; if (X < 1 || X >= HW) break; const o = (Y * W + X + HW) * 4; for (let i = 0; i < 3; i++) D[o + i] = lerp(D[o + i], lerp(c0[i], c1[i], u) * 255, 0.9); D[o + 3] = Math.max(D[o + 3], 235 * sstep(0.1, 0.9, x / HW * WE)); } } } }
     const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat);
     t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 2; t.needsUpdate = true;
     return (glinaT[+low] = { t, wa, H });
