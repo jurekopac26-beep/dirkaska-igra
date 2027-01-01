@@ -169,6 +169,7 @@
   }
   function pkSlope(x, z) { const a = pkGround(x - 2.5, z), b = pkGround(x + 2.5, z), c = pkGround(x, z - 2.5), d = pkGround(x, z + 2.5); return Math.hypot(b - a, d - c) / 5; }
   function pkTreeline(x, z) { return 186 + 34 * (PK.n1(x * 1.7, z * 1.7) - 0.5); }   // ~45 % of the climb, ragged
+  const pkPesek = (x, z, y) => { if (!PK_REDKO) return 0; const tl = pkTreeline(x, z); return 1 - sstep(tl - 70, tl - 20, y); };   // (F1, the paved road below the trees) how much of the road's shoulder is the pale pink grus of the Pikes Peak granite: all of it in the forest, none from just under the treeline up (the strip of the 11th round and the snow stay as they were)
   const SNE = [0.3, 0.1, 0.91, 0.12, 0.09];   // the snow fields' edge (pkCol): how far the 9 m and the 60 m noise push it, the middle and the half width of its band (it was 0, 0, 0.76, 0.04: as much snow, +1.1 %); krog 16: the last, how much more of it lies towards the summit (it was 0.36: closed sheets; Sentinel-2 sees scattered patches there; krog 17: 0.83, 0.16 before: about 4 % of the ground above 4000 m, 8-60 m from the road, it was 16)
   function pkCol(x, z, h, ny, dd, plants) {   // ground colour: forest floor (rust needle litter in patches), then pinkish granite gravel with olive grass and green-brown tundra, bare granite on steep slopes,
     // snow fields near the top (old snow lying on in the hollows, dirty wind-packed edges)
@@ -5152,7 +5153,7 @@
       // verge colours per cross-section point = the ground's there (dusty near the road; the outer edge takes the terrain mesh's colour there, snow patches included, so no seam)
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, sl = k === 2 ? pkSlope(x, z) : 0; if (k === 3) return pkGCol(x, z); const c = pkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice();
-          if (k === 0) for (let q = 0; q < 3; q++) c[q] = lerp(c[q], [0.56, 0.45, 0.35][q], 0.35);   // (gravel dust spilt onto the verge's inner edge: a soft transition)
+          if (k === 0) { const ps = pkPesek(x, z, T.hy[i]); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp([0.56, 0.45, 0.35][q], [0.64, 0.54, 0.45][q], ps), 0.35 + 0.5 * ps); }   // (gravel dust spilt onto the verge's inner edge: a soft transition)
           return c; })); } return a; });
       // (the paved road) the verge's normals: smooth along and across it, the outer edge's the terrain's own, so its strips are not lit triangle by triangle beside the smooth ground
       const vN = !PK_REDKO ? null : [-1, 1].map((side, si) => { const a = [], W = (i, k) => { const q = vp[si][i][k]; return Pt(i, side * q[0], q[1]); };
@@ -5236,8 +5237,8 @@
               pp.push([decal(gl, [[a, o0], [a, o1], [b, o1], [b, o0]], [ca, ca, cb, cb], 0.016, null, 0.004), 1 - 0.5 * Math.max(fi, fj)]); } });   // (pp: [vertices, paint] per piece of line)
           for (const side of [-1, 1]) {
             const ci = vc[side > 0 ? 1 : 0][i], cj = vc[side > 0 ? 1 : 0][j];
-            const gR = (n, c) => { const a = gv(n, side); if (!PK_REDKO) return a; const f = 0.8 + 0.2 * nF(n * T.ds / 4, 60 + side); return a.map((v, m) => lerp(v, c[0][m] * pkGMean / mkM[m], f)); }, gK = PK_REDKO ? [0.8, 0.8, 0.8] : gIn.map(v => v * 1.15);   // (the paved road: the strip runs out into the ground, its earth and its snow, not a brown ribbon with a sharp edge)
-            const ga = gR(i, ci), gb = gR(j, cj), gai = ga.map((v, m) => v * gK[m]), gbi = gb.map((v, m) => v * gK[m]);   // (coarse: the texture's stones ~5-25 cm)
+            const gR = (n, c) => { const a = gv(n, side); if (!PK_REDKO) return a; const f = 0.8 + 0.2 * nF(n * T.ds / 4, 60 + side); return a.map((v, m) => lerp(v, c[0][m] * pkGMean / mkM[m], f)); }, gK = PK_REDKO ? [0.8, 0.8, 0.8] : gIn.map(v => v * 1.15), gP = (n) => 1 + 0.21 * pkPesek(T.px[n], T.pz[n], T.hy[n]);   // (the paved road: the strip runs out into the ground, its earth and its snow, not a brown ribbon with a sharp edge)
+            const ga = gR(i, ci), gb = gR(j, cj), pI = gP(i), pJ = gP(j), gai = ga.map((v, m) => v * gK[m] * pI), gbi = gb.map((v, m) => v * gK[m] * pJ);   // (coarse: the texture's stones ~5-25 cm)
             if (mk) {   // (the gravel: the grader's light windrow at the roadway's edge, a low ridge of the road's own loose gravel in the road's material, not a flat strip of coarse stones)
               const oc = w + 0.4, hi = wrH(i, side), hj = wrH(j, side), ei = shade(i, side * w), ej = shade(j, side * w), ti = wrC(i, side, 1), tj = wrC(j, side, 1), di = wrG(i, side, ci[0]), dj = wrG(j, side, cj[0]);
               const ru = (o) => (side * o + w) / tileL;
@@ -5468,6 +5469,9 @@
 
     /* ---- the real course's landmarks and race-day details (each in its own function above, on its own random stream: R is not drawn from) ---- */
     PK.gola = new Map();
+    if (PK_REDKO) for (let i = 0; i < N; i++) for (const side of [-1, 1]) {   // (F1) the shoulder's outer edge: no grass on it, and the grass comes in over the first ~0-1.2 m of the verge with a ragged edge (the ground shader's own noise), not at a ruled line
+      const p = Pt(i, side * P.vw, -0.02), ps = pkPesek(p[0], p[2], T.hy[i]), W = P.vp[side > 0 ? 1 : 0][i][1][0] - P.vw;
+      if (ps > 0.02) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), -ps * clamp(0.45 / Math.max(0.05, 1 - 0.45 / W), 0.45, 1)); }
     const K = { krpa: (...a) => pkKrpa(K, ...a), vrste: (fn) => pkVrste(CR, fn), root, out, tex, dens, N, w, P, scen, noShadow, flatAt, matV, txt, excl, crSoft, excluded, onSide, carPk, tent, fans, CR, sStart, sFin, iE, padE, padH, osmV, mk,
       mats: { tMat, aMat, sMat, matV },
       putPerson: (x, z, ro, col, staff) => crowdPut(CR, x, pkGround(x, z), z, -Math.sin(ro), Math.cos(ro), { col, staff }, 1) };   // (staff: a marshal or a photographer, kept on the real tracks: World's fansOn)   // a spectator facing ro (no draws from R)
