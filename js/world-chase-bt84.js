@@ -45,7 +45,9 @@
     // the ground): the patches go on it, not under it
     const gV = (x, z) => { const q = nrNear(x, z), g = nrGround(x, z) + 0.06; if (q.i < 0) return g; const e = q.d - w;
       return Math.max(g, T.hy[q.i] + (e <= 0 ? 0 : e <= 1.2 ? -0.04 * e / 1.2 : -0.04 - 0.06 * Math.min(1, (e - 1.2) / 0.6))); };
-    // the worn edge: past the asphalt's edge (no kerb there), a flat patch of the sand through the mown grass
+    // the worn edge: past the asphalt's edge (no kerb there), a flat patch of the sand through the mown grass. Not laid any more: round spots of one colour each, they read as stones; the verge is worn
+    // in its own colours now (js/world-bikernieki-videz7.js, LK.verge). The numbers are still drawn: what stands behind the barriers stays where it was
+    const meh = BT.mehka; BT.mehka = () => {};
     for (let i = 0; i < N; i += Math.max(1, Math.round(2.6 / T.ds))) for (const sd of [-1, 1]) {
       if (R() > 0.6) continue;
       let kk = false; for (let d = -3; d <= 3 && !kk; d++) kk = kerb(((i + d) % N + N) % N, sd);
@@ -55,6 +57,7 @@
       const q = nrNear(x, z); if (q.i < 0 || Math.abs(q.i - i) * T.ds > 6 || q.d < w + r * 0.7 || q.dd > 0 || ex(x, z)) continue;
       soil(scen, gV, x, z, r, R() < 0.55 ? BKC.worn(R) : BKC.sand(R), R, 0.02); st.rob++;
     }
+    BT.mehka = meh;
     // behind the barriers, ~2 to ~60 m: what stands in the woods and the wet hollows
     for (let i = 0; i < N; i += Math.max(1, Math.round(3.2 / T.ds))) for (const sd of [-1, 1]) {
       if (pit(i * T.ds, sd)) continue;
