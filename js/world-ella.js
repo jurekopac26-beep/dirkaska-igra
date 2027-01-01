@@ -536,6 +536,39 @@
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return (eLisT = t);
   }
+  // the bed of a mountain stream from above, a square of 6 m, v along the flow: r the light on the stones, g their height, b strands of foam, a soft noise
+  let ePotT = null;
+  function ePotTex() {
+    if (ePotT) return ePotT;
+    const n = 256, R = rng(5923), H = new Float32Array(n * n), d = new Uint8ClampedArray(n * n * 4), W = (v) => ((v % n) + n) % n;
+    const kam = (cx, cy, rx, ry, a, h) => { const m = Math.ceil(Math.max(rx, ry)), ca = Math.cos(a), sa = Math.sin(a);
+      for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const s = Math.pow(Math.abs(i * ca + j * sa) / rx, 2.6) + Math.pow(Math.abs(j * ca - i * sa) / ry, 2.6); if (s >= 1) continue;
+        const k = W(Math.round(cy) + j) * n + W(Math.round(cx) + i); H[k] = Math.max(H[k], h * Math.pow(1 - s, 0.45)); } };
+    for (let k = 0; k < 420; k++) { const r = 3.5 + 5 * R() * R(); kam(R() * n, R() * n, r, r * (0.6 + 0.4 * R()), R() * 3.2, 0.12 + 0.2 * R()); }
+    for (let k = 0; k < 46; k++) { const r = 8 + 15 * R() * R(); kam(R() * n, R() * n, r, r * (0.6 + 0.35 * R()), R() * 3.2, 0.4 + 0.6 * R()); }
+    const gr = (a, b) => { const G = new Float32Array(a * b).map(() => R()), q = (p, r) => G[(r % b) * a + p % a];
+      return (x, y) => { const u = x / n * a, v = y / n * b, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, e = f * f * (3 - 2 * f), h = g * g * (3 - 2 * g); return lerp(lerp(q(i, j), q(i + 1, j), e), lerp(q(i, j + 1), q(i + 1, j + 1), e), h); }; };
+    const s1 = gr(28, 7), s2 = gr(56, 16), m1 = gr(6, 6), m2 = gr(15, 15);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, h = H[k], l = H[y * n + W(x - 1)] - H[y * n + W(x + 1)] + H[W(y - 1) * n + x] - H[W(y + 1) * n + x];
+      d[k * 4] = 255 * clamp(0.42 + 0.35 * h + 0.55 * l + 0.22 * (m2(x, y) - 0.5) + 0.1 * (R() - 0.5), 0, 1); d[k * 4 + 1] = 255 * h;
+      d[k * 4 + 2] = 255 * (0.62 * s1(x, y) + 0.38 * s2(x, y)); d[k * 4 + 3] = 255 * (0.65 * m1(x, y) + 0.35 * m2(x, y)); }
+    return (ePotT = eDatTex(d, n));
+  }
+  function ePotMat(U) {   // (uv: across and along in squares of 6 m; ePo: how steep 0 … 1, across -1 … 1 to the bed's edge; one speed everywhere, or the pattern would shear with time)
+    const m = new THREE.MeshLambertMaterial({ map: eAni(ePotTex()), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+    m.onBeforeCompile = (sh) => { sh.uniforms.uT = U.uT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ePo; varying vec2 vPo;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvPo = ePo;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT; varying vec2 vPo;').replace('#include <map_fragment>', `
+	vec4 k = texture2D( map, vUv ), f = texture2D( map, vec2( vUv.x * 1.6 + 0.31, vUv.y * 0.5 - uT * 0.14 ) );
+	float st = vPo.x, q = abs( vPo.y ) + ( k.a - 0.5 ) * 0.55; if ( q > 0.95 ) discard;
+	float de = 0.6 - 0.8 * q * q - 0.2 * st - k.g, wa = smoothstep( - 0.04, 0.05, de );
+	float fo = wa * smoothstep( 0.55, 1.0, f.b + st * 0.24 + ( 1.0 - smoothstep( 0.0, 0.26, de ) ) * 0.13 + ( k.a - 0.5 ) * 0.5 );
+	vec3 sto = mix( vec3( 0.13, 0.115, 0.09 ), vec3( 0.58, 0.535, 0.46 ), k.r ) * mix( 0.55, 1.0, smoothstep( 0.0, 0.3, - de ) );
+	vec3 wat = mix( vec3( 0.33, 0.28, 0.18 ) * ( 0.45 + 0.8 * k.r ), vec3( 0.115, 0.11, 0.068 ), smoothstep( 0.04, 0.45, de ) );
+	wat = mix( wat, vec3( 0.4, 0.41, 0.375 ), st * 0.6 * ( 0.6 + 0.8 * f.b ) );
+	diffuseColor.rgb = mix( mix( sto, wat, wa ), vec3( 0.85, 0.87, 0.85 ), fo * 0.88 );`); };
+    m.customProgramCacheKey = () => 'ellaPot'; return m;
+  }
   function eListMat() {   // (eLi: light, how much of it lies there)
     const m = new THREE.MeshLambertMaterial({ map: eListTex(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     m.onBeforeCompile = (sh) => {
@@ -835,18 +868,23 @@
           if (k % 2 === 0) exclPush(ax, az, 1.4);
         }
       }
-      for (const b of P.gul) {   // under each bridge: the water across the gully's floor (only where the floor is level across: not up its banks)
-        const hw = Math.max(1.2, b.bw * 0.32); let prev = null;
-        for (let u = -34, q = 0; u <= 34; u += 2, q++) { const x = b.x + b.nx * u, z = b.z + b.nz * u, y = caGround(x, z) + 0.1;
-          const flat = Math.abs(caGround(x + b.tx * hw, z + b.tz * hw) - caGround(x - b.tx * hw, z - b.tz * hw)) < 0.6;
-          if (prev && prev[3] && flat && Math.abs(y - prev[2]) < 1.2) {   // (over the gneiss in one white, broken fall, its width uneven: an estimate)
-            const W = (q) => hw * (0.52 + 0.13 * Math.sin(q * 1.9) + 0.08 * Math.sin(q * 3.7 + 1)), V = (c, y, w) => [c[0] + b.tx * w, y, c[1] + b.tz * w], g = wg.get(x, z), c0 = [prev[0], prev[1]], c1 = [x, z], w0 = W(q - 1), w1 = W(q), d0 = (u - 2) * 0.35, d1 = u * 0.35;
-            g.quadUp(V(c0, prev[2], -w0), V(c0, prev[2], 0), V(c1, y, 0), V(c1, y, -w1), [cShal, cDeep, cDeep, cShal], [[12, d0], [12.5, d0], [12.5, d1], [12, d1]]);
-            g.quadUp(V(c0, prev[2], 0), V(c0, prev[2], w0), V(c1, y, w1), V(c1, y, 0), [cDeep, cShal, cShal, cDeep], [[12.5, d0], [13, d0], [13, d1], [12.5, d1]]); nWater++; }
-          prev = [x, z, y, flat]; }
+      out.dyn.brook = { uT: { value: 0 } };
+      const pM = P.gul.length ? ePotMat(out.dyn.brook) : null;
+      for (const b of P.gul) {   // under each bridge: the stream's bed across the gully and on the slopes beside it (its width, pools and steps: an estimate)
+        const hw = Math.max(1.2, b.bw * 0.32), C = 5, pos = [], nor = [], uv = [], po = [], ix = [], up = b.tz * b.nx - b.tx * b.nz > 0;
+        const at = (u, v) => [b.x + b.nx * u + b.tx * v, b.z + b.nz * u + b.tz * v], hA = (u) => { const p = at(u, 0); return caGround(p[0], p[1]); }, dir = hA(-30) > hA(30) ? 1 : -1;
+        for (let q = 0; q <= 68; q++) { const u = q - 34, sl = Math.abs(hA(u + 1) - hA(u - 1)) / 2, st = clamp(sstep(0.06, 0.5, sl) + 0.5 * sstep(0.6, 0.95, 0.5 + 0.5 * Math.sin(u * 0.9 + b.x)), 0, 1);
+          const B = hw * (0.85 + 0.2 * Math.sin(u * 0.61 + 1) + 0.12 * Math.sin(u * 1.37)), o = 0.5 * Math.sin(u * 0.23 + 2) + 0.25 * Math.sin(u * 0.57);
+          for (let c = 0; c < C; c++) { const t = c / (C - 1) * 2 - 1, p = at(u, o + B * t), y = caGround(p[0], p[1]), gx = caGround(p[0] + 0.5, p[1]) - caGround(p[0] - 0.5, p[1]), gz = caGround(p[0], p[1] + 0.5) - caGround(p[0], p[1] - 0.5), l = Math.hypot(gx, 1, gz);
+            pos.push(p[0] - gx / l * 0.1, y + 0.1 / l, p[1] - gz / l * 0.1); nor.push(-gx / l, 1 / l, -gz / l); uv.push((o + B * t) / 6, dir * u / 6); po.push(st, t);
+            if (q && c) { const k = q * C + c, a = k - C - 1, e = k - C, f = k - 1; ix.push(...(up ? [a, e, f, e, k, f] : [a, f, e, e, f, k])); } }
+          if (q % 2) nWater++; }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setAttribute('ePo', new THREE.Float32BufferAttribute(po, 2)); g.setIndex(ix);
+        const m = new THREE.Mesh(g, pM); m.name = 'ella-potok'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; root.add(m);
         exclPush(b.x, b.z, b.half + 4);
       }
-      out.dyn.brook = { uT: { value: 0 } }; const bM = brookMat(out.dyn.brook), pB = bM.onBeforeCompile;   // (the shared brook's water, but its foam in long soft strands and the water between them dark over the rock)
+      const bM = brookMat(out.dyn.brook), pB = bM.onBeforeCompile;   // (the shared brook's water, but its foam in long soft strands and the water between them dark over the rock)
       bM.onBeforeCompile = (sh, r) => { pB.call(bM, sh, r); sh.fragmentShader = sh.fragmentShader.replace('smoothstep(0.3, 0.8, st) * smoothstep(0.42, 0.7, n2)', 'smoothstep(0.2, 0.7, st) * smoothstep(0.22, 0.86, n2 * 0.6 + n1 * 0.4 + (bn(vec2(u * 11.0, fl * 0.9)) - 0.5) * 0.45)').replace('+ vec3(0.9, 0.85, 0.75) * rip * 0.12', '+ vec3(0.9, 0.85, 0.75) * rip * 0.04'); };
       bM.customProgramCacheKey = () => 'ellaPotok';
       wg.addTo(root, bM, false, true);
@@ -905,6 +943,12 @@
           if (k === 5) return eGCol(x, z);
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - w - sw)).slice(); })); } return a; });
       const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
+      // where a bridge's deck or a retaining wall ends, its last station is drawn for the strip beyond with the verge's own points (their colours read off its own surface, so no seam),
+      // then the face straight down to the ground (its coping run on to the verge's grass and ditch made a pale fan)
+      const dEnd = (si, i, q) => { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], e = w + sw, z = q[2][0] - q[1][0] < 0.01, o1 = z ? bar + 0.2 : Math.max(e + 0.1, Math.min(q[1][0], bar - 0.2)), o2 = z ? bar + 0.2 : Math.max(o1 + 0.05, bar - 0.7);
+        const c = vc[si][i], v = 0.92 + 0.12 * rpHash(i >> 2, 51 + si), f = side * (bar + 1.9), on = (o) => { const t = clamp((o - e) / (bar + 0.1 - e), 0, 1); return c[0].map((u, k) => lerp(u, c[1][k], t)); }, cope = copeC.map(u => u * v);
+        return { p: [[e, -0.02], [o1, -0.035], [o2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]],
+          c: [c[0], on(o1), z ? cope : on(o2), cope, wallC.map(u => u * 0.7 * v), eGCol(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f)] }; };
       const gS = (i, si) => { const q = P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11), l = 0.6 * sstep(0.5, 0.75, q), v = 0.84 + 0.3 * rpHash(i, 41 + si); return [lerp(gc[0], 0.36, l) * v, lerp(gc[1], 0.25, l) * v, lerp(gc[2], 0.17, l) * v]; };   // (the shoulder: gravel, in places dead leaves and damp soil against the asphalt)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const wS = [-1, 1].map((side, si) => { const a = [0]; for (let i = 1; i < N; i++) { const o = side * (vp[si][i][3][0]), p = Pt(i - 1, o, 0), q = Pt(i, o, 0); a.push(a[i - 1] + Math.hypot(q[0] - p[0], q[2] - p[2])); } return a; });   // (along the walls' faces: their stones' coordinate)
@@ -923,11 +967,12 @@
             if (!SC) for (const sd of [-1, 1]) { const a = sd * (w - 0.32), b = sd * (w - 0.2); gl.quadUp(Pt(i, Math.min(a, b), 0.034), Pt(i, Math.max(a, b), 0.034), Pt(j, Math.max(a, b), 0.034), Pt(j, Math.min(a, b), 0.034), [wht, wht, wht, wht]); }
           }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, end = !bk[si][i] !== !bk[si][j], ei = end && vEnd[si][i], ej = end && vEnd[si][j], ci = ei ? cEnd(si, i, ei) : vc[si][i], cj = ej ? cEnd(si, j, ej) : vc[si][j], qi = ei || vp[si][i], qj = ej || vp[si][j];
+            const si = side > 0 ? 1 : 0, end = !bk[si][i] !== !bk[si][j], ei = end && vEnd[si][i], ej = end && vEnd[si][j], di = deck(i, side), tp = (q) => deck(q, side) ? 2 : bk[si][q] ? -1 : vp[si][q].zid ? 1 : 0, ti = tp(i), tj = tp(j), dx = ti !== tj && ti + tj > 0, dI = ti > tj, dE = dx && dEnd(si, dI ? i : j, vp[si][dI ? j : i]);
+            const ci = dx && dI ? dE.c : ei ? cEnd(si, i, ei) : vc[si][i], cj = dx && !dI ? dE.c : ej ? cEnd(si, j, ej) : vc[si][j], qi = dx && dI ? dE.p : ei || vp[si][i], qj = dx && !dI ? dE.p : ej || vp[si][j];
             { const a = Pt(i, side * w, 0.012), b = Pt(i, side * (w + sw), -0.02), c = Pt(j, side * (w + sw), -0.02), d = Pt(j, side * w, 0.012); gv.quadUp(a, b, c, d, [gS(i, si), ci[0], cj[0], gS(j, si)], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the worn shoulder runs out into the verge's grass)
             for (let k = 0; k < 5; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 3 && (qi.zid || qj.zid || end) && (end || !bk[si][i]) && !deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
-              else if (k >= 3 && deck(i, side)) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
+              if (k === 3 && (qi.zid || qj.zid || end || dx) && (end || dx || !bk[si][i]) && (dx || !di)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
+              else if (k >= 3 && di && !dx) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
               else gv.quadUp(a, b, c, d, [ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
@@ -1485,7 +1530,7 @@
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
     const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 38;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
     const spN = eSprayMat(cut), spF = eSprayMat(cut, true), shB = eTreeGeo(10);   // (boughs of leaves near and far; shB: the crown of the coarse shadows)
-    out.ownTex.push(eSprayTex(), eGndTex(), eKrpTex(), eSkalTex(), eTravaTex(), eListTex());
+    out.ownTex.push(eSprayTex(), eGndTex(), eKrpTex(), eSkalTex(), eTravaTex(), eListTex(), ePotTex());
     const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k > 7 ? plM : k < 2 ? spF : k === 4 || k > 5 ? spN : tMatT, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
@@ -1715,7 +1760,7 @@
     { const RG = rng(5911), L = [], RM = [50, 76, 94][LOD.tier], dn = [1.8, 3, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
       const tuft = (f, o, y, h, gap) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || excluded(x, z) || inSR(x, z) || naBetonu(x, z) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
-        const k = sh ? (t < 0.4 ? 3 : t < 0.66 ? 1 : 0) : t < 0.36 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
+        const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
         L.push([RM * lerp(1, 0.42, RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
       const some = (n, fn) => { for (; n > 0; n--) { const r = RG(); if (n >= 1 || r < n) fn(); } };
       for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; if (deck(i, side)) continue; let bank = false;
@@ -1724,6 +1769,11 @@
           some(dn * 0.7, () => { const o = e.P[0][0] - 0.3 + RG() * 0.42; tuft(k / 2 + RG() * 0.5, side * o, Math.min(e.P[0][1], vergeAt(i, side, o)) - 0.04, 0.38 + RG() * 0.5, 0.3); });
           some(dn * 0.5, () => tuft(k / 2 + RG() * 0.5, side * (e.P[5][0] + RG() * 0.4), e.P[5][1] - 0.08, 0.35 + RG() * 0.4, 0.3)); }
         if (!bank) some(dn * (bk[si][i] ? 0.5 : 1.5), () => { const o = bar + 0.5 + RG() * (bk[si][i] ? 0.2 : 1.3); tuft(i + RG(), side * o, vergeAt(i, side, o) - 0.05, 0.5 + RG() * 0.45, 0.25); }); }
+      for (const b of P.gul) { const hw = Math.max(1.2, b.bw * 0.32), A = b.half + 4;   // (the gully's floor by the bridges: tall grass and ferns by the water, lower growth further off)
+        some(A * 132 * dn * 0.3, () => { const u = (RG() - 0.5) * 66, v = (RG() * 2 - 1) * A, x = b.x + b.nx * u + b.tx * v, z = b.z + b.nz * u + b.tz * v, n = vrNear(x, z), s = Math.abs(v) - hw, r = RG(), r2 = RG(), r3 = RG();
+          if (s < 0.1 || (n.i >= 0 && Math.abs(n.lat) < (n.lat > 0 ? T.br : T.bl)[n.i] + 0.6) || inSR(x, z) || naBetonu(x, z) || (s > 2 && P.n4(x * 2.4 + 60, z * 2.4 - 9) < 0.34 * (0.7 + 0.6 * r3))) return;
+          const k = s < 2 ? (r2 < 0.35 ? 3 : r2 < 0.5 ? 1 : 0) : r2 < 0.2 ? 1 : r2 < 0.6 ? 2 : 0, H = s < 2 ? 0.7 + 0.6 * r : 0.35 + 0.45 * r, c = 0.82 + r3 * 0.3;
+          L.push([RM * lerp(1, 0.42, RG()), x, caGround(x, z) - 0.05, z, Math.max(0.6, H * 1.6), H, k, TN[k][0] * c, TN[k][1] * c, TN[k][2] * c]); }); }
       eRobMesh(root, out, eTravaMat(cut), L, RG); nPod[0] = L.length; }
     // The strip of dead leaves and grit on both edges of the asphalt: most under the trees, little in the built-up stretches, none on the bridges and in the mouths of the side roads
     { const lis = eListMat(), pos = [], nor = [], uv = [], li = [], ix = [[], []], OO = [w - 0.18, w + 0.02, w + sw, w + sw + 0.5], LY = [0.014, 0.018, -0.008];
