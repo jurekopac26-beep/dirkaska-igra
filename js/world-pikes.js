@@ -334,10 +334,11 @@
     if ( skM > 0.01 ) {
       float skX = smoothstep( 0.35, 0.65, abs( skN.x ) / ( abs( skN.x ) + abs( skN.z ) + 1e-4 ) ); vec2 skU = mix( vec2( vUv.x, vPkY * 0.115 ), vec2( -vUv.y, vPkY * 0.115 ), step( 0.5, skX ) ) * 1.15;
       vec4 skT = texture2D( uSk, skU ), skT2 = texture2D( uSk, skU * 0.31 + 0.4 );
+      vec4 skR = texture2D( pkRub, skU * 1.09 ), skR2 = texture2D( pkRub, skU * mat2( 0.37, 0.22, -0.22, 0.37 ) + 0.37 );   // (the broken stones and the blotches from the side too: from above they ran down the cut in long streaks)
       skM *= smoothstep( 0.0, 0.3, skM + ( skT.g - 0.5 ) * 0.7 );
       float skH = smoothstep( 190.0, 280.0, vPkY );
-      vec3 skc = mix( mix( vec3( 1.13, 1.0, 0.82 ), vec3( 1.16, 0.965, 0.845 ), skH ), mix( vec3( 0.95, 0.89, 0.75 ), vec3( 0.93, 0.83, 0.765 ), skH ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.42 + 0.82 * mix( 0.7, skT2.r, 0.3 ) ) * ( 0.42 + 0.92 * mix( pkK1.r, pkK2.r, 0.45 ) );   // (pinkish-buff granite in PKS2's hue, weathered darker in patches, its broken stones over it: it was orange and smooth)
-      skc = mix( skc, mix( vec3( 0.3, 0.235, 0.14 ), vec3( 0.205, 0.215, 0.115 ), smoothstep( 0.45, 0.6, pkK2.b ) ) * ( 0.45 + 0.75 * pkK1.r ), smoothstep( 0.46, 0.58, pkB * 0.65 + ( 1.0 - skT.g ) * 0.35 ) * 0.72 * vCover.y );   // (in the forest needles, moss and grass lie on its ledges)
+      vec3 skc = mix( mix( vec3( 1.13, 1.0, 0.82 ), vec3( 1.16, 0.965, 0.845 ), skH ), mix( vec3( 0.95, 0.89, 0.75 ), vec3( 0.93, 0.83, 0.765 ), skH ), smoothstep( 0.46, 0.68, skT2.b ) * 0.7 ) * dot( pkBc, vec3( 0.299, 0.587, 0.114 ) ) * mix( 0.76, skT.r, 0.8 ) * ( 0.42 + 0.82 * mix( 0.7, skT2.r, 0.3 ) ) * ( 0.42 + 0.92 * mix( skR.r, skR2.r, 0.45 ) );   // (pinkish-buff granite in PKS2's hue, weathered darker in patches, its broken stones over it: it was orange and smooth)
+      skc = mix( skc, mix( vec3( 0.27, 0.235, 0.175 ), vec3( 0.205, 0.205, 0.145 ), smoothstep( 0.45, 0.6, skR2.b ) ) * ( 0.45 + 0.75 * skR.r ), smoothstep( 0.46, 0.58, ( skR2.b * 0.6 + skR.b * 0.4 ) * 0.65 + ( 1.0 - skT.g ) * 0.35 ) * 0.72 * vCover.y );   // (in the forest needles, moss and grass lie on its ledges)
       diffuseColor.rgb = mix( diffuseColor.rgb, skc / max( vColor, vec3( 0.05 ) ), skM );
       #if NUM_DIR_LIGHTS > 0
         vec2 skO = vec2( mix( pkL.x, pkL.z, step( 0.5, skX ) ), pkL.y ) * 0.012;
@@ -347,15 +348,15 @@
     // (krog 14) three belts of the climb, plain to see from the car: rust-brown needles with green mats of moss and kinnikinnick under the trees, brown-green alpine tundra above them where the real slope has it (krog 16),
     // broken by the stones, and between and above it Pikes Peak's own granite gravel, in the hue Sentinel-2 sees beside the road. The ground keeps its light and shade, only its cover changes; the bedrock's faces and the merged scenery stay. In daylight the snow is a touch warmer (it was as blue as a puddle)
     { vec3 pkPv = diffuseColor.rgb * vColor; float pkPl = dot( pkPv, vec3( 0.299, 0.587, 0.114 ) ), pkPo = ( 1.0 - pkSc ) * ( 1.0 - pkSn ), pkPf = smoothstep( 0.35, 0.8, vCover.y ), pkPm = pkK2.b * 0.65 + pkK1.b * 0.35;
-      vec3 pkPg = mix( vec3( 1.15, 0.97, 0.75 ), vec3( 0.98, 1.02, 0.7 ), smoothstep( 0.42, 0.6, pkPm ) );
-      vec3 pkPt = mix( vec3( 1.15, 0.99, 0.66 ), vec3( 1.03, 1.02, 0.67 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
+      vec3 pkPg = mix( vec3( 1.13, 0.975, 0.8 ), vec3( 1.02, 1.01, 0.78 ), smoothstep( 0.42, 0.6, pkPm ) );
+      vec3 pkPt = mix( vec3( 1.12, 0.985, 0.78 ), vec3( 1.05, 1.01, 0.76 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.6 + 0.4 * pkK1.r );
       // (krog 16) how much of the ground is tundra at each height as ESA WorldCover sees it beside the real road: half of it at the treeline, next to none in the gravel above (~3750 m), most of it from ~3900 to 4080 m, none on the summit;
       // no terraces (no source has them on this mountain) but the tundra's "freckles": round patches of taller, darker cushions of herbs in the short brown grass (the spots are the mountain's own, their size a guess)
       float pkTd = ( 0.16 + 0.44 * smoothstep( 266.0, 236.0, vPkY ) + 0.64 * smoothstep( 282.0, 334.0, vPkY ) ) * smoothstep( 408.0, 364.0, vPkY );
       float pkPu = smoothstep( -0.05, 0.05, pkPm - 0.64 + 0.29 * pkTd ) * smoothstep( 0.0, 0.12, pkTd ) * ( 1.0 - 0.75 * skM ) * ( 1.0 - 0.85 * smoothstep( 0.3, 0.5, pkHt ) * smoothstep( 0.3, 0.6, vCover.x ) );
       float pkTf = pkPu * smoothstep( 232.0, 250.0, vPkY ) * smoothstep( 0.56, 0.63, pkK1.b * 0.8 + pkK2.r * 0.2 );
-      pkPt = mix( mix( pkPt, mix( vec3( 1.14, 0.985, 0.76 ), vec3( 1.09, 0.995, 0.77 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.62 + 0.4 * pkK1.r ), smoothstep( 215.0, 245.0, vPkY ) ), vec3( 0.9, 0.86, 0.58 ) * ( 0.52 + 0.42 * pkK1.r ), pkTf * 0.8 );
-      vec3 pkPa = mix( mix( pkPv, vec3( 1.135, 0.98, 0.85 ) * pkPl, 0.8 * smoothstep( 225.0, 300.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
+      pkPt = mix( mix( pkPt, mix( vec3( 1.125, 0.98, 0.81 ), vec3( 1.08, 0.995, 0.8 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.62 + 0.4 * pkK1.r ), smoothstep( 215.0, 245.0, vPkY ) ), vec3( 0.93, 0.87, 0.66 ) * ( 0.52 + 0.42 * pkK1.r ), pkTf * 0.8 );
+      vec3 pkPa = mix( mix( pkPv, vec3( 1.135, 0.98, 0.85 ) * pkPl, 0.7 + 0.1 * smoothstep( 225.0, 300.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
       #if NUM_DIR_LIGHTS > 0
       diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.1, 1.045, 0.985 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
@@ -367,7 +368,7 @@
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(7751);
     const A = new Float32Array(S * S), H = new Float32Array(S * S);
     for (let k = 0; k < S * S; k++) { A[k] = 0.5 + r() * 0.16; H[k] = 0.04 + r() * 0.1; }   // grit between the stones
-    for (const [n, r0, r1, h] of [[3600, 0.8, 2.2, 0.16], [700, 1.8, 4.2, 0.32], [60, 4, 8, 0.55], [5, 9, 14, 0.8]]) for (let q = 0; q < n; q++) {   // three sizes of stone, each an angular outline with a tilted flat top and broken edges, a dark line along its foot
+    for (const [n, r0, r1, h] of [[3600, 0.8, 2.2, 0.16], [700, 1.8, 4.2, 0.32], [60, 3, 5.5, 0.5], [5, 5, 8, 0.7]]) for (let q = 0; q < n; q++) {   // three sizes of stone, each an angular outline with a tilted flat top and broken edges, a dark line along its foot
       const cl = r() * TAU, cd = r() * r() * S * 0.42, cc = Math.floor(r() * 5), cx = ((cc * 0.37 % 1) * S + Math.cos(cl) * cd + S) % S, cy = ((cc * 0.61 % 1) * S + Math.sin(cl) * cd + S) % S, R = lerp(r0, r1, r() * r()), m = 5 + Math.floor(r() * 3), ph = r() * TAU, pl = Array.from({ length: m }, (_, i) => { const a = ph + (i + (r() - 0.5) * 0.7) / m * TAU; return [Math.cos(a), Math.sin(a), R * (0.68 + r() * 0.32)]; }), t = 0.6 + r() * 0.3, as = 0.62 + r() * 0.38, gx = (r() - 0.5) * 0.7, gy = (r() - 0.5) * 0.7, hh = h * (0.75 + r() * 0.25), e = Math.ceil(R / as + 2);   // (krog 17: most of it finger- to fist-sized gravel, few big stones, none of them round: as)
       for (let j = -e; j <= e; j++) for (let i = -e; i <= e; i++) { let d = 1e9; for (const [c, s, w] of pl) d = Math.min(d, w - i * as * c - j * s);
         if (d < -1.4) continue; const k = (((Math.floor(cy) + j) % S + S) % S) * S + ((Math.floor(cx) + i) % S + S) % S;
@@ -423,6 +424,7 @@
       'float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - pkSg * 0.3; if ( pkBl > 0.0 ) pkSd += pkBl * 0.3 * ( pkSg - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b );'],
     ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBd > 0.0 ) {'],
     ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBd, pkQ ); }'],
+    ['vec4 skR = texture2D( pkRub, skU * 1.09 ), skR2 = texture2D( pkRub, skU * mat2( 0.37, 0.22, -0.22, 0.37 ) + 0.37 );', 'vec4 skR = pkK1, skR2 = pkK2;'],
     ['pkE = mix( pkE, ( skT.g - texture2D( uSk, skU + skO ).g ) * 2.5 +', 'float skK = 0.0; if ( pkBd > 0.0 ) skK = pkBd * ( skT.g - texture2D( uSk, skU + skO ).g );\n        pkE = mix( pkE, skK * 2.5 +']],
     // the rocks: a side of them with next to no weight is not read, the joints' relief and the fine grain only near by
     pkNizkaS = [
@@ -554,7 +556,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround13' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround14' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -613,7 +615,8 @@
       for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
     cell(4, () => { for (let k = 0; k < 26; k++) { const a = 0.25 + H() * 2.64, r = 0.4 + H() * 0.4; ln(0.5 + (H() - 0.5) * 0.2, 0, 0.5 + Math.cos(a) * r * 0.55, Math.sin(a) * r, 1.9, 0.8, 0.42, 0.6); }   // a shrub from the side
       for (let k = 0; k < 620; k++) { const a = H() * Math.PI, r = Math.sqrt(H()) * (0.86 + 0.1 * Math.sin(a * 11)), y = 0.02 + Math.sin(a) * r * 0.86; leaf(0.5 + Math.cos(a) * r * 0.45, y, 0.013 + H() * 0.008, 0.38 + 0.2 * k / 620 + 0.32 * y + H() * 0.2); } });
-    cell(5, () => { for (let k = 0; k < 62; k++) { const u = H() - 0.5, x = 0.5 + u * 0.34, d = u * 1.25 + (H() - 0.5) * 0.4, l = (0.34 + 0.62 * H()) * (1 - 0.55 * Math.abs(u)), s = 0.72 + H() * 0.28, mx = x + d * 0.24, my = l * 0.62; ln(x, 0, mx, my, 2.1, 1.6, s * 0.74, s * 0.92); ln(mx, my, mx + d * 0.36, l * (1 - 0.12 * Math.abs(d)), 1.6, 0.5, s * 0.92, s); } });   // grass (krog 17: a bunch of thin blades fanning out of one foot, of uneven length, gaps between them)
+    cell(5, () => { for (let k = 0; k < 248; k++) H(); const G = rng(77905);   // grass (P18: 190 blades half as wide, standing close over a broad foot, their tips parting into single hairs; the 62 broad ones of krog 17 closed into one pointed lobe, three of them into a maple leaf; its own draws, cells 6 and 7 keep theirs)
+      for (let k = 0; k < 190; k++) { const u = G() - 0.5, x = 0.5 + u * 0.5, d = u * 0.5 + (G() - 0.5) * 0.44, l = (0.3 + 0.67 * Math.pow(G(), 0.8)) * (1 - 1.3 * u * u), s = 0.6 + G() * 0.4, mx = x + d * 0.16, my = l * 0.6; ln(x, 0, mx, my, 1.15, 0.85, s * 0.62, s * 0.88); ln(mx, my, mx + d * 0.3, l * (1 - 0.14 * Math.abs(d)), 0.85, 0.25, s * 0.88, s); } });
     cell(6, () => { for (let k = 0; k < 520; k++) { const a = H() * TAU, r = Math.sqrt(H()) * (0.42 + 0.05 * Math.sin(a * 6)); leaf(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.012 + H() * 0.01, 0.5 + 0.3 * k / 520 + H() * 0.22); } });   // a low mat from above
     cell(7, () => { const br = (x, y, a, l, w) => { if (l < 0.03) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; ln(x, y, X, Y, w, w * 0.65, 0.55, 0.85); br(X, Y, a + 0.25 + H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); br(X, Y, a - 0.25 - H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); }; for (let k = 0; k < 5; k++) br(0.5, 0, 0.7 + k * 0.43, 0.22 + H() * 0.08, 2.6); });
     // the mip levels: averaged, each cell keeping the share of pixels past the cut (else the crowns thin out with distance); the colour goes on under the clear pixels
@@ -739,11 +742,11 @@
     const c0 = plK(col, (far ? 1.0 : 0.72) * v), c1 = snw(plK(col, (far ? 1.9 : 1.3) * v), 0.5), y0 = y + h * (lo - 0.06), hh = h * (1.03 - lo + 0.06), wd = rr * (far ? 1.12 : 0.92);
     for (let i = 0; i < ns; i++) { const a = a0 + i * Math.PI / ns, ca = Math.cos(a), sa = Math.sin(a); plQ(b, 1, [x, y0, z], [ca * wd, 0, sa * wd], [0, hh, 0], [-ca * 0.86, 0.5, -sa * 0.86], [ca * 0.86, 0.5, sa * 0.86], plN(ca * 0.5, 0.85, sa * 0.5), plN(-ca * 0.5, 0.85, -sa * 0.5), c0, c0, c1, c1, H() < 0.5); }
     if (far > 1) return;
-    const nW = far ? 3 : nb ? (ozka ? 9 : 8) : ozka ? 7 : 6, m = far ? 4 : ozka ? (nb ? 5 : 4) : nb ? 6 : 5;   // (ozka: a spire: more whorls of fewer, shorter boughs, the same number of cards)
+    const ml = far === 1 && h < 2.8, nW = ml ? 4 : far ? 3 : nb ? (ozka ? 9 : 8) : ozka ? 7 : 6, m = ml ? 6 : far ? 4 : ozka ? (nb ? 5 : 4) : nb ? 6 : 5;   // (ozka: a spire: more whorls of fewer, shorter boughs, the same number of cards; ml, P18: a seedling or a krummholz leader, seen close from above: six narrow boughs a whorl, four broad ones read as a maple leaf)
     for (let i = 0; i < nW; i++) {
       const f = (i + (far ? 0.25 : 0)) / nW, yb = y + h * (lo + (0.95 - lo) * Math.pow(f, 0.9)), l0 = rr * (Math.pow(1 - f, 0.78) * 1.12 + 0.07), k = i > nW - 3 && !far ? m - 1 : m, w0 = H() * TAU;
       for (let q = 0; q < k; q++) {
-        const a = w0 + (q + (H() - 0.5) * 0.6) / k * TAU, ca = Math.cos(a), sa = Math.sin(a), l = l0 * (0.82 + H() * 0.36), dr = 0.3 + 0.38 * (1 - f) + (H() - 0.5) * 0.3, cd = Math.cos(dr) * l, sd = Math.sin(dr) * l, w = l * (far ? 0.62 : 0.5) + 0.12, rl = (H() - 0.5) * 0.9, e = 0.85 + H() * 0.32;
+        const a = w0 + (q + (H() - 0.5) * 0.6) / k * TAU, ca = Math.cos(a), sa = Math.sin(a), l = l0 * (0.82 + H() * 0.36), dr = 0.3 + 0.38 * (1 - f) + (H() - 0.5) * 0.3, cd = Math.cos(dr) * l, sd = Math.sin(dr) * l, w = l * (ml ? 0.34 : far ? 0.62 : 0.5) + (ml ? 0.03 : 0.12), rl = (H() - 0.5) * 0.9, e = 0.85 + H() * 0.32;
         const cb = plK(col, 0.62 * e), ct = snw(plK(col, 1.75 * e), 0.9), nb0 = [ca * 0.8, 0.6, sa * 0.8], nt = [ca * 0.53, 0.85, sa * 0.53];
         plQ(b, 0, [x, yb + l * 0.16 + (H() - 0.5) * h * 0.03, z], [-sa * w, rl * w * 0.6, ca * w], [ca * cd, -sd, sa * cd], nb0, nb0, nt, nt, cb, cb, ct, ct, H() < 0.5);
       }
@@ -771,7 +774,7 @@
   }
   function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {   // cards standing in a tuft (grass, a shrub), leaning out so that they show from above too
     const a0 = H() * TAU, tr = cl === 5; if (tr) col = plSlama(col);
-    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), l = lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, (tr ? 0.95 : 0.7) * e), ct = plK(col, (tr ? 1.35 : 1.5) * e), o = w * 0.16;
+    for (let i = 0; i < n; i++) { const a = a0 + (i + (H() - 0.5) * 0.4) / n * (tr ? Math.PI : TAU), ca = Math.cos(a), sa = Math.sin(a), l = tr ? lean * (H() - 0.5) * 0.9 : lean * (0.6 + H() * 0.8), hh = h * (0.8 + H() * 0.4), ww = w * (0.85 + H() * 0.3), e = 0.88 + H() * 0.26, cb = plK(col, (tr ? 0.95 : 0.7) * e), ct = plK(col, (tr ? 1.35 : 1.5) * e), o = tr ? 0 : w * 0.16;   // (P18: grass: the cards cross at the foot, barely leaning: leaning out all round they read from above as the lobes of one big leaf)
       plQ(b, cl, [x + ca * o, y - h * 0.05, z + sa * o], [-sa * ww, 0, ca * ww], [ca * l * hh, hh, sa * l * hh], [ca * 0.6, 0.8, sa * 0.6], [ca * 0.6, 0.8, sa * 0.6], plN(ca * 0.45, 0.9, sa * 0.45), plN(ca * 0.45, 0.9, sa * 0.45), cb, cb, ct, ct, H() < 0.5); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
