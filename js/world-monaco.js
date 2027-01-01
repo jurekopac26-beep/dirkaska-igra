@@ -72,6 +72,13 @@
   const naX = (L, x) => { let i = 0; while (i < L.length - 2 && x > L[i + 1][0]) i++; const a = L[i], b = L[i + 1]; return lerp(a[1], b[1], Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0])))); }, antY = (x) => 5.8 + 0.028 * (x + 5);
   const nabP = (x, z) => x > -5.5 && x < 80 && z > 531 && z < 565 && z < naX(ANT, x) + 5 && z > (x < 68.3 ? naX(NBZ, x) : 547.5);   // plošča ceste nad opornim zidom
   const nab = (x, z) => x > -5 && x < 330 && z > 522 && z < 570 && (Math.abs(z - naX(ANT, x)) < 3.2 || x > 67.5 && x < 305 && z > 529.5 - 0.027 * (x - 68) && z < 557);   // cesta in stavba: tam ni rastlin
+  // KRIŽIŠČE POD SKALO OB ZADNJIH OVINKIH (x −175…−4, z 486…560): ulici 166558481 in 8056043 se po OSM končata na cesti proge (vozlišče pri −36, 522), 30-metrski model višin pa je
+  // tu zaradi bližine Skale do 13 m previsok. Tla se zato od vozlišča dvigajo s 12,5 % (proti nabrežju s 5,5 %), naprej strmeje do višine modela (nagibi so ocena); ulica 4227242
+  // leži pred ustjem predora (80378485) v useku USK.
+  const USK = [-54.2, 528.9, -48, 524, -43, 518], usk = (x, z) => { let d = 1e9; for (let i = 0; i < 4; i += 2) { const ax = USK[i], az = USK[i + 1], bx = USK[i + 2] - ax, bz = USK[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz))); d = Math.min(d, Math.hypot(x - ax - t * bx, z - az - t * bz)); } return d; };
+  const rskY = (x, z) => { const r = Math.hypot(x + 36, z - 522); return 4.95 + lerp(0.125, 0.055, sstep(-42, -16, x)) * Math.min(r, 36) + 0.14 * Math.max(0, Math.min(r, 64) - 36) + 0.2 * Math.max(0, Math.min(r, 96) - 64) + 0.22 * Math.max(0, r - 96); };
+  const rsk = (x, z, h0) => { const zn = 511 + 0.5 * Math.min(0, x + 100), zj = 546.5 + 0.47 * Math.min(0, x + 95), w = sstep(-172, -118, x) * (1 - sstep(-12, -4, x)) * sstep(zn, zn + 10, z) * (1 - sstep(zj, zj + 13, z));
+    if (w <= 0) return h0; const y = lerp(h0, rskY(x, z), w); return x > -66 && x < -36 && z > 510 && z < 541 ? Math.min(y, lerp(4.4, y, sstep(3.2, 8, usk(x, z)))) : y; };
   function H(x, z) {
     if (x > 761 && x < 789 && z > -253 && z < -212) return 10 + 2 * Math.max(0, Math.min(1, (z + 252) / 36));   // klančina v predor (OSM 176334446) in odsek viadukta pred portalom
     if (!P) prep();
@@ -85,10 +92,10 @@
     if (x > -4 && x < 330 && z > 496 && z < 578) { const a = naX(ANT, x), k = sstep(300, 330, x);
       if (z > (x < 72 ? 551.6 : 547) && z < a + 12) return lerp(antY(x) - (x < 72 ? 0.3 : 0), d0, k);
       if (x > 62 && z <= 547) d0 = lerp(2.3, d0, k); }
-    const n = nearest(x, z);
-    if (n.i < 0) return d0;
-    const dist = Math.max(0, Math.abs(n.lat) - n.bar), hy = T.hy[n.i], tk = tunK(n.i * T.ds);
-    return Math.max(1.4, lerp(hy, d0, lerp(sstep(6, 60, dist), sstep(4, 34, dist), tk)));
+    const n = nearest(x, z), RS = x < -4 && x > -172 && z > 474 && z < 560;
+    if (n.i < 0) return RS ? rsk(x, z, d0) : d0;
+    const dist = Math.max(0, Math.abs(n.lat) - n.bar), hy = T.hy[n.i], tk = tunK(n.i * T.ds), y = Math.max(1.4, lerp(hy, d0, lerp(sstep(6, 60, dist), sstep(4, 34, dist), tk)));
+    return RS ? rsk(x, z, y) : y;
   }
 
   /* ---- čolni in jahte: pet vrst po dolžini, tri stopnje podrobnosti po razdalji do proge ----
