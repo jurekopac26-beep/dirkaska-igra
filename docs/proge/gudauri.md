@@ -260,7 +260,7 @@ Moja presoja (OSM tega ne pove): barva ploščadi in pločnika, oblika črpalk i
 
 NIZKA: ploščad ima redkejšo mrežo, mreža skal je 2 m (krog 3: 1,7 m), iskanje hiš najprej izloči oddaljene (velja za vse nastavitve, izid je enak).
 
-Ni narisano: oblaki in sneg na višini (delo računa partyslo, `js/world-visina.js`), pomladni videz, kilometrske številke, stranišča (v OSM ležijo v tlorisu hiše), druga zapornica (njena cesta ni narisana).
+Ni narisano: oblaki in sneg na višini (delo računa partyslo, `js/world-visina.js`; pas oblaka leži od 1. 1. 2027 čez cesto med 2980 in 3440 m proge, na 2121–2148 m višine), pomladni videz, kilometrske številke, stranišča (v OSM ležijo v tlorisu hiše), druga zapornica (njena cesta ni narisana).
 
 Mediane (gradnja sveta: 7 izmeničnih zagonov na vsako stran; čas sličice: kot v tabeli zgoraj):
 

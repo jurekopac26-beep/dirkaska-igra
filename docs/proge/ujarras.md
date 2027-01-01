@@ -136,7 +136,7 @@ Spremenjen je samo `js/world-ujarras-obcestje.js`; pot, višine, širine, fizika
 
 - **Gunera** (*Gunnera insignis*, »sombrilla de pobre«, vir 17): 830 rastlin v skupinah na gozdnatih brežinah, okrogli krpati listi, široki približno 1 do 2,5 m, na rdečkastih pecljih. Višina proge (1026 do 1314 m) je v razponu, ki ga za vrsto navajajo viri. **Domneva**: da raste prav ob cesti 224, kje natanko in kako gosto.
 - **Bromelije na drevesih** (vir 18): na 553 večjih drevesih po več skupaj, na deblu in vejah; približno tretjina rdečkastih. Raziskava, po kateri so razporejene, je iz okolice Monteverdeja na podobni višini, ne iz Ujarrása. **Domneva**: delež dreves, število, velikost in barva.
-- Oblakov ali megle na določeni višini ni dodanih, ker vira za Ujarrás ni.
+- Oblakov ali megle na določeni višini ni dodanih, ker vira za Ujarrás ni. (Od 1. 1. 2027 po naročilu uporabnika leži pas oblaka čez cesto med 2540 in 2860 m proge, na 1262–1283 m višine, `js/world-visina.js`; lega je izbrana za videz, ne izmerjena; snega ni.)
 - Na NIZKA ima gunera štiri ravne liste brez pecljev, bromelije pa so tri na drevo.
 - **Gozdna tla na strmini, NIZKA**: strme ploskve berejo sliko tal s strani (kot na višjih stopnjah), zato pri 300 m ni več dolgih rjavih prog.
 

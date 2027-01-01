@@ -66,7 +66,7 @@ Kratka proga v dolini reke Paro Chhu v Butanu, po cesti od Chuzoma proti Paru (P
   - **Skalni izdanki** na strmih pobočjih: police plastnate kamnine, zložene ena nad drugo v smeri plastnic, pod njimi nekaj odpadlih kamnov. Vrsta kamnine (Paro Formation: kvarcit, skrilavec, marmor) je po USGS, Open-File Report 2010-1099. **Domneva:** lege, velikost in nagib plasti; OSM na tem odseku nima zapisanih skal, zato stojijo tam, kjer je pobočje po višinskem modelu najbolj strmo. Vsi so za črto trka, stran od stranskih cest, vode in hiš.
   - **Grmi** ostanejo, kot so na `main`: dve ločeni vrsti sta bili odstranjeni, ker za vrste grmov ob tej cesti ni preverljivega vira.
   - **Čili, ki se suši na pločevinastih strehah** dela kmečkih hiš: jesenski običaj, ki se ujema z že požetimi polji. Viri: FAO, BBS in potopisi. Domneva: katere hiše in koliko.
-  - **Izpuščeno, ker za ta odsek ni vira:** vrbe, topoli, sadovnjaki, zidki ob njivah, nove molilne zastave. Oblakov in snega na višini tu ni: skupna veja za višinsko vreme je drugje, cesta pa leži na 2135–2174 m.
+  - **Izpuščeno, ker za ta odsek ni vira:** vrbe, topoli, sadovnjaki, zidki ob njivah, nove molilne zastave. Oblakov in snega na višini tu ni: skupna veja za višinsko vreme je drugje, cesta pa leži na 2135–2174 m. (Od 1. 1. 2027 po naročilu uporabnika leži pas oblaka čez cesto med 2620 in 3080 m proge, na 2154–2169 m višine, `js/world-visina.js`; lega je izbrana za videz, ne izmerjena; snega ni.)
   - **Čili v dežju:** ob mokri cesti ga na strehah ni (pred dežjem ga pospravijo), na suhi spet leži (`out.dyn.wet` v `js/world-isuna-kraj.js`).
   - **Meritve** (844 × 390, avto stoji, računalnik brez grafične kartice, `main` `091b87aa` in ta krog izmenoma, mediana, 7 krogov):
 

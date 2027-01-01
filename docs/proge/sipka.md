@@ -86,7 +86,7 @@ Veja `proge/sipka-videz-2512` (izhodišče `main` 9b109cb92), slike prej in pote
 - **Shojene steze** čez sedlo in po grebenu do vrha, po OSM (`highway=path` in `footway`; po njih teče označena pot Kom–Emine, relacija `osmc:symbol=red:white:red_bar`, na w30089946 in stari cesti w78415331): 1089 m, zemljate, z mehkim robom in neenakomerno širino, do asfalta. Pozimi so pod snegom. Obraba in barva sta ocena; w750316342 (12 stopnic) je risana kot steza.
 - **Dolge stopnice** iznad sedla (OSM w82651302, `highway=steps`): svetel obrabljen kamen; širina 2,4 m je ocena.
 - **Tabla z zemljevidom** in **smerokaz** (OSM `tourism=information`): na tabli ni besedila, na smerokazu samo oznaka poti, brez izmišljenih krajev. Tabla je okrog 1 m bolj od ceste kot v OSM.
-- **Ni dodano:** avtobusna postaja, stranišče, okrepčevalnica in trgovina s spominki (v OSM samo točke, velikost ni znana); oblaki in sneg na višini (vir za poletni sneg na 1063–1307 m ni znan, višinsko vreme je v skupni kodi, veja `grafika/visinsko-vreme-2612`).
+- **Ni dodano:** avtobusna postaja, stranišče, okrepčevalnica in trgovina s spominki (v OSM samo točke, velikost ni znana); oblaki in sneg na višini (vir za poletni sneg na 1063–1307 m ni znan, višinsko vreme je v skupni kodi, veja `grafika/visinsko-vreme-2612`; pas oblaka je od 1. 1. 2027, glej »Oblaki pod prelazom« spodaj).
 - **Hitrost na VISOKI** je na ravni `main` (krošnje iz kroga 3 so bile na 150 m šestkrat dražje). Krošnje in trava samo na VISOKI, tla na obeh; gostota dreves je ista:
   - krošnje: na daljavo preprostejša oblika iz istega seznama oglišč (drevesa od 50 in 130 m, grmi od 25 in 75 m, po kosih); listnate sence mečejo samo bukve do 12 m od ceste, polno obliko sence drevesa do 30 m od ceste, drugi preprosto;
   - trava: vidna do 78 m (prej 130 m), v kosih po 40 m, tretja ploskev šopa samo blizu;
@@ -169,7 +169,7 @@ Pozimi trava in cvetovi izginejo, sneg leži na tleh, drevesih in grmih. Krošnj
 
 - Delež iglavcev ob cesti, višina robnika, gradivo opornih zidov ob cesti, asfalt štirih parkirišč, smer topov: ocena.
 - Odbojne ograje: OSM ob cesti nima nobene (`barrier=guard_rail`); ostale so, kjer so bile (del trkov).
-- Oblaki pod prelazom in sneg v višinah: vir zanju ni najden, zato vnosa ni; poleti snega na tej višini (1063–1307 m) ni.
+- Oblaki pod prelazom in sneg v višinah: vir zanju ni najden, zato vnosa ni; poleti snega na tej višini (1063–1307 m) ni. (Od 1. 1. 2027 po naročilu uporabnika leži pas oblaka čez cesto med 3760 in 4200 m proge, na 1220–1267 m višine, `js/world-visina.js`; lega je izbrana za videz, ne izmerjena; snega ni.)
 - Klopi, pokopališče, znamenje, kratki dovozi: ostajajo zunaj igre (odločitev 24. 12.).
 
 ### Meritve
