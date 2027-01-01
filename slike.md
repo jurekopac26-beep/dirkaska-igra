@@ -47,3 +47,16 @@ Talne oznake, pasovi, rob ceste in trate po javnem zračnem posnetku; prej = 1. 
 | ovinek pred Uraniastrasse, 5350 m | črta za ustavljanje pred prehodom, odtenek roba ceste | ![prej](k2-5350-prej.jpg) | ![potem](k2-5350-potem.jpg) |
 | Bürkliplatz, 6530 m | trate ob cesti namesto tlaka | ![prej](k2-6530-prej.jpg) | ![potem](k2-6530-potem.jpg) |
 | Utoquai, 6915 m | trata ob cesti, puščice in pasovi | ![prej](k2-6915-prej.jpg) | ![potem](k2-6915-potem.jpg) |
+
+## P18: 3. krog
+
+Stavbe in tla, ki so po 2. krogu najbolj odstopali od javnega zračnega posnetka; prej = 2. krog.
+
+| Mesto | Kaj je novo | Prej | Potem |
+|---|---|---|---|
+| Hirschengraben, 3800 m | svetla stavba s kamnitimi rebri namesto pisarn z izložbami | ![prej](k3-3800-prej.jpg) | ![potem](k3-3800-potem.jpg) |
+| Utoquai, 325 m | leseno kopališče na kolih v jezeru | ![prej](k3-0325-prej.jpg) | ![potem](k3-0325-potem.jpg) |
+| Neumühlequai, 4848 m | betonska plošča v vozišču | ![prej](k3-4848-prej.jpg) | ![potem](k3-4848-potem.jpg) |
+| Uraniastrasse, 5410 m | polžasta klančina parkirne hiše med drevesi (levo) | ![prej](k3-5410-prej.jpg) | ![potem](k3-5410-potem.jpg) |
+| Utoquai, 180 m | široka ravno strižena živa meja v dveh vrstah | ![prej](k3-0180-prej.jpg) | ![potem](k3-0180-potem.jpg) |
+| start, 5 m | široka živa meja z nišo za klopi | ![prej](k3-0005-prej.jpg) | ![potem](k3-0005-potem.jpg) |
