@@ -247,8 +247,9 @@
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
+    void getComputedStyle(e).opacity; e.classList.add('on'); R.odprt = performance.now();   // (the fade begins with the first frame, not the second: on a slow machine a frame is a third of a second)
     requestAnimationFrame(() => {
-      if (el !== e) return; e.classList.add('on'); R.odprt = performance.now();
+      if (el !== e) return;
       const pripni = () => { if (el !== e || !R || R.s || S !== s) return; if (stoji()) pritrdi(s); else setTimeout(pripni, 40); };
       if (s.done && !R.s) setTimeout(pripni, 260);   // (the world made ahead joins once the picture stands: its graphics context can hold a slow machine for a second)
     });
