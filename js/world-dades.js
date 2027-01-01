@@ -269,7 +269,7 @@
       }
     }
 
-    /* ---- the road: asphalt with a dashed white centre line (solid through the hairpins), a gravel shoulder, then the verge out to a ditch past the
+    /* ---- the road: asphalt with white edge lines and a dashed white centre line (solid through the hairpins), a gravel shoulder, then the verge out to a ditch past the
        barrier line; where the ground falls far below, the stone retaining wall that holds the road (its face out over the drop); by a leg below,
        the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -306,6 +306,7 @@
             gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
           if (i * T.ds > 3 && j < N - 2 && dashOn(i * T.ds)) gl.quadUp(Pt(i, -0.07, 0.036), Pt(i, 0.07, 0.036), Pt(j, 0.07, 0.036), Pt(j, -0.07, 0.036), [wht, wht, wht, wht]);
           for (const side of [-1, 1]) {
+            if (i * T.ds > 3 && j < N - 2) gl.quadUp(Pt(i, side * (w - 0.45), 0.036), Pt(i, side * (w - 0.3), 0.036), Pt(j, side * (w - 0.3), 0.036), Pt(j, side * (w - 0.45), 0.036), [wht, wht, wht, wht]);   // (the edge line, as the other passes' in js/world-prelaz.js)
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
@@ -363,14 +364,14 @@
         const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) lo = Math.min(lo, caGround(b.x + c * u - s * v, b.z + s * u + c * v));
         const g = scen.get(b.x, b.z), col = vary(earth[Math.floor(RB() * earth.length)], RB, 0.06), dk = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86], fl = b.L * b.W > 300 ? 3 : 2, H = fl * 3.1;
-        box(g, b.x, lo - 1.5, b.z, b.L, H + 1.5, b.W, -b.ang, col, dk);
-        box(g, b.x, lo + H, b.z, b.L, 0.6, b.W, -b.ang, dk, dk);   // (the parapet's band round the roof)
+        box(g, b.x, lo - 1.5, b.z, b.L, H + 1.5, b.W, b.ang, col, dk);
+        box(g, b.x, lo + H, b.z, b.L, 0.6, b.W, b.ang, dk, dk);   // (the parapet's band round the roof)
         for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -b.L / 2 + 2.2; u < b.L / 2 - 1.5; u += 3.6) {   // the windows: small, deep-set
           const px = b.x + c * u - s * (sd * (b.W / 2 + 0.02)), pz = b.z + s * u + c * (sd * (b.W / 2 + 0.02));
-          box(g, px, lo + 1.1 + f * 3.1, pz, 0.8, 1.1, 0.12, -b.ang, win, win, true); }
+          box(g, px, lo + 1.1 + f * 3.1, pz, 0.8, 1.1, 0.12, b.ang, win, win, true); }
         if (b.L * b.W > 250) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {   // the corner towers
           const px = b.x + c * u * (b.L / 2 - 1.6) - s * v * (b.W / 2 - 1.6), pz = b.z + s * u * (b.L / 2 - 1.6) + c * v * (b.W / 2 - 1.6);
-          box(g, px, lo - 0.5, pz, 3.6, H + 3.4, 3.6, -b.ang, col, dk); box(g, px, lo + H + 2.9, pz, 3.9, 0.5, 3.9, -b.ang, dk, dk); }
+          box(g, px, lo - 0.5, pz, 3.6, H + 3.4, 3.6, b.ang, col, dk); box(g, px, lo + H + 2.9, pz, 3.9, 0.5, 3.9, b.ang, dk, dk); }
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
     }
@@ -424,7 +425,7 @@
       for (const v of views) {
         const g = scen.get(v.x, v.z), y = v.h, rx = v.x - T.px[v.i], rz = v.z - T.pz[v.i], rl = Math.hypot(rx, rz) || 1, oa = Math.atan2(rz / rl, rx / rl), rr = v.r;
         for (let k = -5; k <= 5; k++) { const a = oa + k / 5 * 1.3, px = v.x + Math.cos(a) * rr, pz = v.z + Math.sin(a) * rr; if (vrNear(px, pz).dd < 1.2) continue;
-          box(g, px, y - 0.4, pz, 0.5, 1.0, 1.6, -a, st, top); }
+          box(g, px, y - 0.4, pz, 0.5, 1.0, 1.6, a, st, top); }
         for (let k = 0; k < 3; k++) { const a = oa + (R() - 0.5) * 1.6, d = rr - 1 - R(); const px = v.x + Math.cos(a) * d, pz = v.z + Math.sin(a) * d; if (vrNear(px, pz).dd < 1.5) continue;
           crowdPut(CR, px, y + 0.05, pz, Math.cos(a), Math.sin(a), { col: fans[Math.floor(R() * fans.length)] }, 1); }
         CR.block(v.x, v.z, 2 * rr, 2 * rr, 0);
