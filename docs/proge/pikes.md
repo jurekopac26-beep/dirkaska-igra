@@ -723,15 +723,17 @@ Izhodišče `zbirna/krog16`. Novejšega dela na drugih vejah proge ni. Poteka, �
 | tla v gozdu (500–2600 m) | rumeno zelena z mehkimi zaplatami | rjavkasto siva; iglice in gol pesek v raztrganih zaplatah | barva Sentinel-2 (1,10 / 0,98 / 0,84) |
 | vkopane brežine (2600–3100 m) | vzorec raztegnjen po strmini | vzorec vzet s strani, brez raztega | – |
 | bori *Pinus aristata* ob gozdni meji (2600–3100 m) | gladke zaobljene krošnje | neenaki gosti šopi iglic okrog koncev vej in debla, med njimi vrzeli | oblika ocena |
-| trava in grmi ob cesti | šopi kot veliki zeleni listi | strnjeni šopi iz tankih bilk, nizki grmi z drobnimi listi | barva po Sentinel-2, oblika ocena |
+| smreke ob cesti | veje kot gladki veliki listi | stranske vejice s kratkimi iglicami, med njimi vrzeli | oblika ocena |
+| trava ob cesti | šopi kot veliki zeleni listi | neenaki nizki šopi iz tankih bilk, tudi v senci svetlejši od tal (ne sivi kot kamni) | barva po Sentinel-2, oblika ocena |
+| nizki grmi pod gozdno mejo | temni, kot prepognjeni listi, spodaj odrezani s tlemi | okrogle sivozelene kopice iz drobnih šopov | oblika ocena |
 | asfalt (samo `pikes`) | izrazite svetle in temne lise, debele razpoke | bledejše lise, tanjše razpoke | razmeroma nov asfalt (2011) |
 | zadnjih 1100 m pod vrhom | oglate skale na skoraj belih tleh (svetlost ob cesti pri 5900 m 192–196) | zaobljene granitne skale vseh velikosti, med njimi grob pesek (165–171) | cilj 165–170: svetlost Sentinel-2 in svetloba v igri; opis skalnega polja |
 | šopi nad gozdno mejo (4100–5300 m) | temno zeleni, nekateri na snegu | rumenkasto olivni in svetlejši (isti šop pri 5300 m: svetlost 66 → 103); na snegu jih ni, razen v pasu, kjer lahko zapelje avto | barva Sentinel-2 (1,11 / 0,97 / 0,85) |
 
 Modri kanal tal ob cesti (povprečje kanalov = 1), prej → zdaj: 500 m 0,55 → 0,61; 2600 m (desno) 0,70 → 0,79; 3100 m 0,74 → 0,80; 4500 m 0,73 → 0,78; 5300 m 0,80 → 0,83. V gozdu je pri topli jutranji svetlobi pravi cilj okoli 0,65.
 
-**Kaj je kje.** Vse je v `js/world-pikes.js`: tla (`pkGround16`), asfalt (`pkRoad11`), rastje (`plTex`, `plTuft`, `plMat`, ključ `pkListje4`), skalno polje (`pkBlokTex`, `plBloki`). Odtenki rastja so v senčniku in ne v barvah točk, ker `tools/pikes-hribi.mjs` po barvi točk loči liste od ovir; `def.hills` je zato ostal enak. Makadamska različica `pikesg` dobi ista tla, oblike rastja in skale; asfalta in svetlejših šopov nad gozdno mejo ne.
+**Kaj je kje.** Vse je v `js/world-pikes.js`: tla (`pkGround16`), asfalt (`pkRoad11`), rastje (`plTex`, `plTuft`, `plMat`, ključ `pkListje5`; drobno rastje `pkVeg`, ključ `pkVegL4`), skalno polje (`pkBlokTex`, `plBloki`). Odtenki rastja so v senčniku in ne v barvah točk, ker `tools/pikes-hribi.mjs` po barvi točk loči liste od ovir; `def.hills` je zato ostal enak. Makadamska različica `pikesg` dobi ista tla, oblike rastja in skale; asfalta in rumenkastega odtenka šopov nad gozdno mejo ne (svetlejši šopi so tudi tam).
 
 **Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176 (enako kot v golden); oglišč 433 → 453 tisoč, največ 519 → 531 tisoč. Golden vrednosti `kverts` in `maxKverts` za `pikes` ter odtis sveta v `world.test.mjs` bo treba osvežiti.
 
-**Ostane za 2. krog** (podrobnosti): iglice smrek od blizu, zaključene razpoke na vkopanih brežinah, obrežje in gladina zbiralnika, listje trepetlik, enakomerno raztreseni kamenčki v visokogorski travi in ostri robovi snežnih zaplat.
+**Ostane za 2. krog** (podrobnosti): zaključene razpoke na vkopanih brežinah, obrežje in gladina zbiralnika, listje trepetlik, enakomerno raztreseni kamenčki v visokogorski travi in ostri robovi snežnih zaplat.
