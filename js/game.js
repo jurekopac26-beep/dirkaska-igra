@@ -211,7 +211,7 @@
   else {
     const ids = Core.MODELS.map(m => m.id), num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
     career.on = !!career.on; career.money = num(career.money); career.earned = num(career.earned); career.races = num(career.races); career.wins = num(career.wins);
-    Core.heirGarage(career); if (isObj(career.rent) && typeof career.rent.id === 'string') career.rent.id = heirId(career.rent.id);   // (what the garage kept of a retired model, one rented: its heir's)
+    Core.heirGarage(GarageShop.zamenjaj(career)); if (isObj(career.rent) && typeof career.rent.id === 'string') career.rent.id = heirId(career.rent.id);   // (what the garage kept of a retired model, one rented: its heir's)
     // the cars bought and their upgrades: a retired model's are the vehicle's that took its place (owned once; both bought: the better level of each part)
     const u = isObj(career.upg) ? career.upg : {}, cars = [], upg = {}, car0 = Core.CAREER.car0;
     for (const id of Array.isArray(career.cars) ? career.cars : []) {
@@ -306,7 +306,7 @@
       const c = isObj(career) ? career : {}, u = {}; for (const id of new Set(Object.keys(S.upg).concat(Object.keys(c.upg || {})))) u[id] = upgBest(S.upg[id] && upgNorm(S.upg[id]), upgNorm((c.upg || {})[id]));
       p = { v: 1, upg: u, garage: { cars: kop(isObj(c.garage) && c.garage.cars) }, skoda: Object.assign(kop(v), kop(c.skoda)) };
     }
-    const G = isObj(p.garage) ? p.garage : {}, cars = {}; if (isObj(G.cars)) for (const id of Object.keys(G.cars)) if (Core.MODELS.some(m => m.id === id) && isObj(G.cars[id])) { cars[id] = G.cars[id]; delete cars[id].izb; }
+    GarageShop.zamenjaj(p); const G = isObj(p.garage) ? p.garage : {}, cars = {}; if (isObj(G.cars)) for (const id of Object.keys(G.cars)) if (Core.MODELS.some(m => m.id === id) && isObj(G.cars[id])) { cars[id] = G.cars[id]; delete cars[id].izb; }
     prosto = { v: 1, on: false, money: 0, cars: [], upg: {}, earned: 0, races: 0, wins: 0, garage: Object.assign({}, G, { cars }), skoda: isObj(p.skoda) ? p.skoda : {} };
     Core.heirGarage({ cars: Object.keys(cars), garage: prosto.garage });
     if (isObj(p.upg)) for (const m of Core.MODELS) if (isObj(p.upg[m.id])) { const id = heirId(m.id); prosto.upg[id] = upgBest(prosto.upg[id], upgNorm(p.upg[m.id])); }
@@ -333,7 +333,7 @@
     const najem = isObj(a.rent) ? a.rent.id : a.rent;
     maketaIma = new Set([Core.CAREER.car0].concat(own).map(heirId));
     if (typeof najem === 'string' && !maketaIma.has(heirId(najem))) maketaIma.add(maketaNajem = heirId(najem));
-    Core.heirGarage({ cars: own, garage: { cars: a.cars } });
+    GarageShop.zamenjaj({ garage: { cars: a.cars } }); Core.heirGarage({ cars: own, garage: { cars: a.cars } });
     maketa = {}; for (const M of Core.MODELS) if (heirId(M.id) === M.id && isObj(a.cars[M.id])) maketa[M.id] = a.cars[M.id];   // (every car as the profile shows it, one it has not bought too: painted there, painted everywhere)
   }
   prostoLoad(); maketaLoad();
