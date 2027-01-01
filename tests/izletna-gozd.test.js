@@ -1,7 +1,7 @@
 // Izletna cona brez dreves (js/world.js ZALET, 1. 1. 2027, N1): na progah brez ograje ob cesti ne stoji drevo tam, kamor avto zleti s ceste.
 // Doseg avta je tu izračunan drugače kot v svetu: ravne poti s ceste so prehojene po korakih četrt metra, do stene ali roba cone. Drevesa za
-// steno morajo ostati, gozd za cono pa gost. Od 35 m za ograjo je gozd redkejši, drevesa pa širša (THIN_FAR). Svet je sestavljen v Node,
-// brez brskalnika (tests/lib/svet.js).
+// steno morajo ostati, gozd za cono pa gost. Od 35 m za ograjo je gozd redkejši, drevesa pa širša (THIN_FAR); ob progi ostanejo v svojem
+// merilu, ker se premer debla bere iz njega (trki). Svet je sestavljen v Node, brez brskalnika (tests/lib/svet.js).
 //   node tests/izletna-gozd.test.js [id ...]
 // @run 110 s
 // @run with ^js/world\.js$|^js/(tracks|world-)[^.]*(chamarel|tianmen|kanaba|rastro|katu)|^js/world-prelaz\.js$
@@ -43,8 +43,9 @@ for (const id of ids.length ? ids : Object.keys(NAJMANJ)) {
       if ((B.max.y - B.min.y) * sy >= VISOKO) V.push([x, z, (this.map.get(k) || []).length > n, this.dr * sy >= VISOKO, this.base.userData.drevo === 0, this.th && !a[1] ? ((this.map.get(k) || []).length > n ? this.map.get(k)[n + 4] / sxz : 0) : null]); return r; };
   } });
   console.log = say; console.warn = warn;
-  const q = {}, N = NAJMANJ[id]; let mest = 0, zaSteno = 0, rob = 0, robVse = 0, dlje = 0, trava = 0, zadaj = 0, zadajVse = 0, siroka = 0; const ostala = [];
+  const q = {}, N = NAJMANJ[id]; let mest = 0, zaSteno = 0, rob = 0, robVse = 0, dlje = 0, trava = 0, zadaj = 0, zadajVse = 0, siroka = 0, sirokaOb = 0; const ostala = [], dolga = T.open ? T.finishS - T.startS : T.len;
   for (const [x, z, stoji, drevo, sop, krat] of V) { T.query(x, z, -1, q); const o = Math.abs(q.d) - T.wAt(q.i); if (q.k >= 0 || o < 0) continue;   // (o: m od asfalta najbližjega kraka; stranske ceste ne štejejo)
+    if (o < 35 && krat > 1 + 1e-6 && q.s - T.startS > -40 && q.s - T.startS < dolga + 40) sirokaOb++;
     if (o >= 35) { if (krat != null && Math.abs(q.d) - (q.d > 0 ? q.br : q.bl) >= 45) { zadajVse++; if (stoji) { zadaj++; if (Math.abs(krat - 1.4) < 1e-6) siroka++; } } continue; }
     if (!drevo) { if (sop && stoji && o < PAS) trava++; }
     else if (o < PAS) { if (doseg(T, x, z, PAS)) { mest++; if (stoji) ostala.push(`(${x.toFixed(0)}, ${z.toFixed(0)}) ${o.toFixed(1)} m`); } else if (stoji) zaSteno++; }
@@ -56,6 +57,7 @@ for (const id of ids.length ? ids : Object.keys(NAJMANJ)) {
   check(`${id}: rob gozda za cono je gost`, rob >= robVse * N[2], `${rob} od ${robVse}`);
   check(`${id}: gozd za robom stoji`, dlje >= N[3], String(dlje));
   check(`${id}: gozd zadaj je redkejši, drevesa 1,4-krat širša`, zadajVse >= N[4] && Math.abs(zadaj / zadajVse - 0.45) < 0.05 && siroka === zadaj, `${zadaj} od ${zadajVse}, širših ${siroka}`);
+  check(`${id}: drevesa do 35 m od asfalta so v svojem merilu`, !sirokaOb, `${sirokaOb} razširjenih`);
   if (id === 'kanaba') check('kanaba: slonova trava ni drevo in ostane tudi v coni', trava > 0, String(trava));
 }
 process.exit(bad ? 1 : 0);
