@@ -241,11 +241,13 @@
       noAds: true, fence: { sides: [1], col: [0.88, 0.74, 0.6], post: [0.5, 0.42, 0.34], top: 4.1 },
       wallLook: (s, side) => {
         const Wt = [0.93, 0.93, 0.9], Wd = [0.8, 0.8, 0.77], G = [0.08, 0.46, 0.36], R = [0.78, 0.13, 0.13];
-        if (side < 0) return AG_VRATA.some(([a, b]) => s >= a && s <= b) ? { h: 0.8, c: [[0.4, 0.41, 0.42], [0.5, 0.51, 0.53], [0.56, 0.57, 0.59], [0.62, 0.63, 0.65], [0.5, 0.51, 0.53]] } : { h: 0.8, c: [G, G, Wt, [0.95, 0.95, 0.92], Wd] };   // (grey sheet metal at the gates)
+        // (the paint bleached by the sun and dulled by the dust, here more and there less; the cap's top dirtier than its face)
+        const n1 = agSum(s / 17 + side * 9 + 40), n2 = agSum(s / 5.3 + side * 5 + 90), Z = (c, q) => c.map((v, n) => lerp(v, [0.6, 0.57, 0.5][n], q)), q1 = 0.05 + 0.3 * n1 * n2, KP = Z([0.74, 0.735, 0.705], 0.1 + 0.8 * sstep(0.25, 0.8, 0.5 * n2 + 0.5 * agSum(s / 23 + side * 3)));
+        if (side < 0) return AG_VRATA.some(([a, b]) => s >= a && s <= b) ? { h: 0.8, c: [[0.4, 0.41, 0.42], [0.5, 0.51, 0.53], [0.56, 0.57, 0.59], [0.62, 0.63, 0.65], [0.5, 0.51, 0.53]] } : { h: 0.8, c: [Z(G, 0.3 + 0.3 * n2), Z(G, q1), Z(Wt, q1), KP, KP] };   // (grey sheet metal at the gates)
         const k = Math.floor(((s % 1339.3) + 1339.3) % 1339.3 / 48) % 6, F = k === 2 ? G : k === 5 ? R : Wt, Fd = F.map((v) => v * 0.8);
         // (the corners' exits: the outer wall rubbed dark by the cars that ran wide, in long streaks below its top)
         const x = ((s % 1339.3) + 1339.3) % 1339.3, z = Math.max(...AG_DRG.map(([a, b]) => sstep(a, a + 40, x) * (1 - sstep(b - 50, b, x)))), d = Math.min(0.8, z * (0.24 + 0.34 * agSum(x / 9) + 0.5 * agSum(x / 4.3 + 11) * agSum(x / 31 + 7))), Q = (c, q) => c.map((v) => v * (1 - q) + 0.1 * q);
-        return { h: 1.1, c: [Q(Fd, Math.max(d, 0.3 + 0.18 * agSum(x / 13 + 3))), Q(F, d), Q(F, d * 0.7), [0.95, 0.95, 0.92], Wd] };   // (its foot grey with the dust and the rubber thrown against it)
+        return { h: 1.1, c: [Q(Z(Fd, 0.35), Math.max(d, 0.3 + 0.18 * agSum(x / 13 + 3))), Q(Z(F, q1), d), Q(Z(F, q1), d * 0.7), KP, KP] };   // (its foot grey with the dust and the rubber thrown against it)
       },
       // an oval's wear (25 December): one broad dark groove over the lower half, where the cars run wheel to wheel, and the pale
       // grey-white surface with the rubber crumbs above it (only the colour: the grip is the same all over)
@@ -757,7 +759,7 @@
     const T = API.T, N = T.N, gH = API.nrGround, lo = API.LOD.tier === 0, R = rng(51701), pos = [], nor = [], col = [], uv = [], idx = [], SX = -0.888, SZ = -0.459;   // (SX, SZ: along the ground towards the sun, the look's sunOff)
     const H = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
     const sum = (x, z) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return lerp(lerp(H(i, j), H(i + 1, j), u), lerp(H(i, j + 1), H(i + 1, j + 1), u), v); };
-    const list = (c, P, k, a, v) => { const n = pos.length / 3, u0 = c / 8 + 0.002, u1 = (c + 1) / 8 - 0.002; P.forEach((p, q) => { pos.push(p[0], p[1], p[2]); nor.push(0, 1, 0); col.push(k[0], k[1], k[2], a.length ? a[q] : a); uv.push(q === 1 || q === 2 ? u1 : u0, v || (q > 1 ? 1 : 0)); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    const list = (c, P, k, a, v, nn) => { const n = pos.length / 3, u0 = c / 8 + 0.002, u1 = (c + 1) / 8 - 0.002; P.forEach((p, q) => { pos.push(p[0], p[1], p[2]); if (nn) nor.push(nn[0], nn[1], nn[2]); else nor.push(0, 1, 0); col.push(k[0], k[1], k[2], a.length ? a[q] : a); uv.push(v < 0 ? (u0 + u1) / 2 : q === 1 || q === 2 ? u1 : u0, v < 0 ? 0.5 : v || (q > 1 ? 1 : 0)); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     // one plant: its kind (the picture's square), width and height, its colour and number of leaves; y: no lower than that
     const rastlina = (x, z, c, W, h, k, n, y) => {
       const tla = (u, v) => Math.max(gH(u, v), y) + 0.07, r = W * (c === 2 ? 0.62 : 0.55), sx = x - SX * h * 0.35, sz = z - SZ * h * 0.35, g = tla(x, z) - 0.05, a0 = R() * TAU;
@@ -808,8 +810,29 @@
     };
     for (const [se, a, m, f] of [[3.1, 15, 7, 1], [8.7, 21, 8, 0.8], [5.3, -11, 5, 0.9]]) { const P = []; for (let i = 0; i <= N; i += 1.5) { const j = Math.floor(i) % N, q = a < 0 ? -1 : 1, o = (q > 0 ? T.br[j] : -T.bl[j]) + a + q * m * (sum(i / 31 + se, se) * 2 - 1); P.push([T.px[j] + T.nx[j] * o, T.pz[j] + T.nz[j] * o]); } sled(P, se, f); }
     { const P = [], a = [123, -158], b = [51, -73], n = 37; for (let i = 0; i <= n; i++) { const t = i / n, o = Math.sin(t * Math.PI) * 2.5; P.push([lerp(a[0], b[0], t) + o, lerp(a[1], b[1], t) + o * 0.8]); } sled(P, 12.4, 1.1); }
+    // the barriers' wear, a hand's breadth before their faces: earth splashed up at the foot; panels (6 m) painted anew or dulled; the black marks
+    // of tyres and of the cars' sides, most where the corners open; the streaks the rain has drawn down from the cap
+    const RZ = rng(51703), zP = (se, u, y) => { const i = Math.floor(u), f = u - i, a = ((i % N) + N) % N, q = (k) => { const o = se * ((se > 0 ? T.br[k] : T.bl[k]) + 0.06); return [T.px[k] + T.nx[k] * o, T.hy[k] + y, T.pz[k] + T.nz[k] * o]; }, A = q(a), B = q((a + 1) % N); return A.map((v, k) => lerp(v, B[k], f)); };
+    // (from u to w along the wall; y, h and v, g: the heights at its start and its end; the strength at the four corners; t: soft across (0.5) or even (-1))
+    const zid = (se, u, w, y, h, v, g, k, a, t) => { const i = ((Math.floor(u) % N) + N) % N; kr.push([[zP(se, u, y), zP(se, u, h), zP(se, w, g), zP(se, w, v)], k, a, [-se * T.nx[i], 0, -se * T.nz[i]], t]); };
+    for (const se of [1, -1]) {
+      const vrh = se > 0 ? 1.17 : 0.87, pit = (i) => se < 0 && (T.pitAt((i % N) * T.ds) || T.pitLead((i % N) * T.ds) >= 0);
+      const nog = (k) => { const i = k % N; return [0.4 + 0.6 * sum(i / 4.1, 20 + se), 0.35 + 0.6 * sstep(0.15, 0.8, 0.6 * sum(i / 9.3, 31 + se) + 0.4 * sum(i / 2.1, 41 + se))]; }; let pl = 0;
+      for (let i = 0; i < N; i++) { if (pit(i) || pit(i + 1)) continue;
+        const a = nog(i), b = nog(i + 1), s = i * T.ds, iz = se > 0 ? Math.max(...AG_DRG.map(([u, v]) => sstep(u, u + 40, s) * (1 - sstep(v - 50, v, s)))) : 0.1;
+        zid(se, i, i + 1, -0.08, a[0], -0.08, b[0], [0.55, 0.47, 0.37], [a[1], 0, 0, b[1]], -1);
+        if (i % 3 === 0) { const q = RZ(); pl = q < 0.22 ? 0.1 + 0.2 * RZ() : q > 0.7 ? -0.12 - 0.22 * RZ() : 0; }
+        if (pl) zid(se, i, i + 1, 0.02, vrh - 0.1, 0.02, vrh - 0.1, pl > 0 ? [0.92, 0.92, 0.88] : [0.34, 0.31, 0.27], Array(4).fill(Math.abs(pl)), -1);
+        for (let n = Math.floor(0.55 + RZ() * 1.1); n > 0; n--) { const u = i + RZ(), w = (0.035 + 0.13 * RZ() * RZ()) / T.ds, h = (0.35 + 0.65 * RZ()) * vrh, k = 0.25 + 0.4 * RZ(), B = ((i % N) + N) % N;
+          kr.push([[zP(se, u - w, vrh), zP(se, u + w, vrh), zP(se, u + w * 0.7, vrh - h), zP(se, u - w * 0.7, vrh - h)], [0.25, 0.21, 0.17], [k, k, 0, 0], [-se * T.nx[B], 0, -se * T.nz[B]], 0.5]); }
+        if (RZ() > (se > 0 ? 0.16 + 0.4 * iz : 0.1)) continue;
+        const L = 0.8 + (2.5 + 5 * iz) * RZ() * RZ(), y = vrh * (0.26 + 0.5 * RZ()), g = (RZ() - 0.5) * 0.05 * L, h = 0.05 + 0.13 * RZ() * RZ(), m = 0.4 + 0.45 * RZ();
+        for (let n = 0, e = RZ() < 0.45 ? 2 : 1; n < e; n++) for (let q = 0, f = (t) => m * (n ? 0.6 : 1) * sstep(0, 0.2, t) * (1 - sstep(0.4, 1, t)), o = y + n * (0.12 + 0.1 * RZ()); q < 4; q++) {
+          const A = o + g * q / 4, B = o + g * (q + 1) / 4, r = f(q / 4), t = f((q + 1) / 4); zid(se, i + L * q / 4, i + L * (q + 1) / 4, A - h, A + h, B - h, B + h, [0.055, 0.053, 0.055], [r, r, t, t], 0.5); }
+      }
+    }
     for (let i = kr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), q = kr[i]; kr[i] = kr[j]; kr[j] = q; }
-    for (const q of kr) if (q.length > 3) krpa(...q); else list(3, q[0], q[1], q[2], 0.5);
+    for (const q of kr) if (q.length > 5) krpa(...q); else list(3, q[0], q[1], q[2], q[4] || 0.5, q[3]);
     for (let gz = z0 - 74; gz < z1 + 74; gz += KV) for (let gx = x0 - 74; gx < x1 + 74; gx += KV) {
       const x = gx + KV * R(), z = gz + KV * R(), [i, o] = kje(x, z), d = Math.abs(o) - (o > 0 ? T.br[i] : T.bl[i]); if (d < 2.2 || (o > 0 && d > 62)) continue;
       const g = sk(x, z), jarek = o > 0 ? sstep(38, 46, d) : 0;   // (jarek: by the ditch)
