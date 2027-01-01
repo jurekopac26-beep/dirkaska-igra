@@ -180,3 +180,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 05.40: P21 oddan 0ea7ad46c (preverjam); P20 oddan c35727ca6 (združuje M0, garaža po P2h); Tapini in razbite luči potrjeni, predaja po testih; Aguascalientes 1. krog e73706265, čaka izbiro tal; P24 trki s tramvaji delujejo zunaj roba (7ab3e7471). P25 in P29 zagnana 05.41 v eni seji. Ob prostem mestu: P28, P6, P7, P8, P10, N1 do N4.
 
 05.43: P3c do P3i predano 645700487 (ZA NALAGANJE), seja arhivirana; P28 zagnan. Naprej P6, P7, P8, P10, N1 do N4. Neizmerjeno iz P3c: ali je začetni avto dovolj hiter za medalje na TT.
+
+05.49: P20 predano e018a7c15 (ZA NALAGANJE), seja arhivirana; garažni del špic (nakup, prikaz v js/garage3d.js) naredi seja P2 po P2h. P6 in P8 zagnana v eni seji. Naprej P10, P7, N1 do N4.
