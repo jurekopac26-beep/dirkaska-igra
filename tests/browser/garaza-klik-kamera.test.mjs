@@ -19,9 +19,9 @@ try {
     // (where the camera stands, where it looks, how the picture is shifted)
     window.__cam = () => { const c = G.camera; c.updateMatrixWorld(true); return [...c.position.toArray(), ...c.quaternion.toArray(), ...c.projectionMatrix.elements]; };
     window.__diff = (a, b) => +Math.max(...a.map((x, i) => Math.abs(x - b[i]))).toFixed(5);
-    // (a point of every kind of part as it is seen now: the middle one of those a grid over the car finds; not where a colour circle on the floor is under the finger itself)
-    window.__points = () => { const o = K.P.okvir(), F = {}; for (let y = o[1]; y <= o[3]; y += (o[3] - o[1]) / 24) for (let x = o[0]; x <= o[2]; x += (o[2] - o[0]) / 40) { const h = K.P.partAt(x, y), c = G.pick(x, y); if (h && !(c && c.kind === 'col' && !c.near)) (F[h.el || 'sam'] = F[h.el || 'sam'] || []).push([x, y]); }
-      return Object.entries(F).map(([e, a]) => [e, ...a[a.length >> 1]]); };
+    // (a point of every kind of part as it is seen now: the middle one of those a grid over the car finds; not where a colour circle on the floor is under the finger itself; on the part itself, where it can be, not up to 24 px beside it, which a hair's breadth can miss)
+    window.__points = () => { const o = K.P.okvir(), F = {}; for (let y = o[1]; y <= o[3]; y += (o[3] - o[1]) / 24) for (let x = o[0]; x <= o[2]; x += (o[2] - o[0]) / 40) { const h = K.P.partAt(x, y), c = G.pick(x, y); if (h && !(c && c.kind === 'col' && !c.near)) (F[h.el || 'sam'] = F[h.el || 'sam'] || []).push([x, y, !!c && c.kind === 'car']); }
+      return Object.entries(F).map(([e, a]) => { const na = a.filter(q => q[2]), b = na.length ? na : a; return [e, ...b[b.length >> 1].slice(0, 2)]; }); };
   });
 
   for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => __adv(1));
