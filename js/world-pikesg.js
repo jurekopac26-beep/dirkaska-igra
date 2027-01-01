@@ -302,7 +302,7 @@
       const u = (e * d - f * c) / D, w = (a * f - b * e) / D; if (u > -1e-3 && w > -1e-3 && u + w < 1.001) h = Math.max(h === null ? -1e9 : h, t[1] + u * (t[4] - t[1]) + w * (t[7] - t[1])); } return h; };
     const onLane = (si, i, o) => { const y = top[si][i] < 0.03 ? lane(X(si, i, o), Z(si, i, o)) : null; return y === null ? null : y - T.hy[i]; };
     each((g, v, si, i, r) => {
-      if (!r) { const y = onLane(si, i, T.w + 0.04); if (y !== null) g.position.setY(v, T.hy[i] + y + 0.015); return; }
+      if (!r) { g.color.setZ(v, g.color.getZ(v) * lerp(0.97, 0.94, up(T.hy[i]))); const y = onLane(si, i, T.w + 0.04); if (y !== null) g.position.setY(v, T.hy[i] + y + 0.015); return; }
       const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5, u = up(T.hy[i]), out = 0.3 * nA(s / 5.3, si * 19 + 6), hl = onLane(si, i, T.w + 0.4 + out), h = top[si][i] >= 0.03 ? top[si][i] : hl === null ? 0.04 : hl + 0.035;
       if (r === 1) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
         g.position.setXYZ(v, X(si, i, o), T.hy[i] + h, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8); return; }
@@ -397,9 +397,10 @@
     float pgK = uCgK.w * uCgT.w * smoothstep( 0.45, 1.15, vCgE.z * 8.0 ) * smoothstep( 0.3, 0.62, pgN.b + 0.25 * ( ceNz.b - 0.5 ) ) * ( 0.45 + 0.55 * pgT ) * ( 1.0 - smoothstep( 0.16, 0.42, fwidth( vCgS ) ) );
     float pgX = dot( uCgS.xz, vCgE.xy * 2.0 - 1.0 ) / max( uCgS.y, 0.35 ); pgX = ( step( 0.0, pgX ) * 2.0 - 1.0 ) * clamp( abs( pgX ), 0.45, 1.3 );
     diffuseColor.rgb *= 1.0 + 0.6 * pgT * pgF * pgK * ( 0.14 * ( 0.5 - 0.5 * sin( pgP ) ) + 0.27 * cos( pgP ) * pgX );   // (most of the shared washboard's light and shade taken back in the tracks)
-    float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) );
-    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * mix( 1.12 + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 ) ), 0.85 * pgU ); }
-  ` : '') + TONE;
+    float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( 0.85 * pgU, 0.75 * pgQ ) );
+    diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) ); }
+  ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n') + TONE;
   const SHADOW = `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
     reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.29, 0.235, 0.15 ), vec3( 0.08, 0.055, 0.0 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
