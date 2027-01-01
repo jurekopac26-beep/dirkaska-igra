@@ -18,7 +18,7 @@
   World.ext.katuDan = function (o) {
     if (!DAN_DIRKE) return null;
     const { def, scen, CR, excl, crSoft, exclPush, onSide, bannerQ, ban2, sStart, gH, near, riv, slope } = o;
-    const P11 = World.api.p11(scen, ban2, gH);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
+    const P11 = World.api.p11 ? World.api.p11(scen, ban2, gH) : Object.assign((k, f) => f, { trak: (f) => f(), kos: (k, f) => f() });   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const st = { amb: 0, police: 0, marshals: 0, signs: 0, tape: 0 };
     const HIO = [0.98, 0.5, 0.08], LEMON = [0.97, 0.88, 0.16], RED = [0.84, 0.13, 0.1], WHITE = [0.95, 0.95, 0.93], BLUE = [0.14, 0.32, 0.8],
       GLASS = [0.16, 0.2, 0.26], TYRE = [0.09, 0.09, 0.1], DARK = [0.2, 0.2, 0.22], STAKE = [0.72, 0.6, 0.42];
