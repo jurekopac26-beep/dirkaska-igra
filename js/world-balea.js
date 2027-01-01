@@ -1463,9 +1463,9 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
 	vBgU = vec4( bgU.xy * length( instanceMatrix[ 0 ].xyz ) * 0.39 + fract( instanceMatrix[ 3 ].xz * 0.371 ), bgU.zw );
 	#endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vBgU;').replace('#include <color_fragment>', `#include <color_fragment>
-	{ float q = texture2D( bgT, vBgU.xy ).r, d = dot( vBgU.zw, vBgU.zw ), sn = smoothstep( 0.3, 0.6, min( vColor.r, min( vColor.g, vColor.b ) ) );
-	if ( q < 0.95 * smoothstep( 0.2, 1.1, d ) ) discard;
-	diffuseColor.rgb *= mix( ( 0.05 + 2.3 * q ) * ( 1.2 - 0.6 * d ) * mix( vec3( 1.0, 0.98, 1.0 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.2, 0.9, q ) ), vec3( 0.8 + 0.5 * q ), sn ); }`); };
+	{ float q = texture2D( bgT, vBgU.xy, - 0.7 ).r, d = dot( vBgU.zw, vBgU.zw ), sn = smoothstep( 0.3, 0.6, min( vColor.r, min( vColor.g, vColor.b ) ) );
+	if ( q < 0.9 * smoothstep( 0.5, 1.15, d ) ) discard;
+	diffuseColor.rgb *= mix( ( 0.06 + 2.5 * q ) * ( 1.2 - 0.5 * d ) * mix( vec3( 1.0, 0.98, 1.0 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.2, 0.9, q ) ), vec3( 0.8 + 0.5 * q ), sn ); }`); };
     m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
   }
   function winterAndShade(out) {
