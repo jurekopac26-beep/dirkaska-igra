@@ -853,3 +853,21 @@ Nizke smreke tik ob cesti (do 30 m) ostanejo kot v 4. krogu: nova oblika je bila
 **Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 134 klicev (največ 176), 456 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnika sta `pkGround20` (obe cesti) in `pkSkala2` (samo `pikes`). Na šibki napravi kamni nimajo sence in lišaj ne bere dodatne slike. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountain), Colorado State University in Colorado College za gozdno mejo in krummholz, Journal of Glaciology in BLM za lišaje na granitu.
+
+## Predaja po 5. krogu (P18; 1. 1. 2027 ob 14.10)
+
+**Narejeno:** pet krogov grafike in bolj zelena tla, koda `5946ec08`, čaka na potrditev uporabnika. Zeleni testi: stamp, pikes, pikesg, pikes-ovire, pikes-hribi, tla-nizka, ograje, gfx, perf.
+
+**Napaka, ki jo je treba popraviti pred `main`:** prod ob zbiralniku (150–250 m, desno) je od popravka »bolj zelena tla« limetno zelen (`b5a2b31e`, `60c23952`, `940ce21c`, `5946ec08`). Gole krpe (`pkKrpa`, `PK.gola`) imajo v senčilniku pokritost 0/0 kot odprta tla, zato jih plast zelenja pobarva. Popravek samo za `pikes` (še ni preizkušen):
+1. `pkTileGeo`, v oklepaju `if (w) { … }`: še `if (PK_REDKO) cov[(nb + q) * 2] -= w;` (negativno = gola tla),
+2. senčilnik tal: `( 1.0 - 0.5 * vCover.x )` → `( 1.0 - 0.5 * max( vCover.x, 0.0 ) )`,
+3. `pkZm` dobi faktor `( 1.0 - smoothstep( 0.3, 0.6, -vCover.x + ( pkB - 0.5 ) * 0.8 ) )`,
+4. ključ `pkGround20` → `pkGround21`, tudi v `tests/browser/tla-nizka.test.mjs`.
+
+**Načrtovano, ni začeto:**
+- šibkejši in redkejši lišaj na velikih skalah (`plSkMat()`, `skHi`, `skLi`; zdaj pri 3000 m desno preveč pisan): približno pol manjša moč, višji prag, manjše lise; ključ `pkSkala2` → `pkSkala3`; ločen commit,
+- snežne krpe 4400–6100 m: ravni odrezani robovi in peščene lise ob njih (sneg je utež na 5-metrski mreži); rob naj da zglajeno polje s šumom, ob njem ozek temen moker pas,
+- skalno polje pod vrhom 5350–6117 m: zdaj je kot tlak iz ploščatih kamnov; bloki naj bodo do 1–2 m, gostejši, s temnejšimi režami, granit rožnato siv (`pkBlokTex`),
+- stari bori 2300–2900 m (`bristle`): tanjše in bolj sivo rjavo deblo, 2–3 vidne veje, krošnja od četrtine višine; samo več kot 8,5 m od ceste, ker se bregovi za fiziko merijo z narisanih oglišč.
+
+**Testi, ki niso tekli:** `gfx2`–`gfx6`, spomin s `pikes`, čas nalaganja. Golden `world` bo rdeč (pričakovana sprememba videza).
