@@ -746,5 +746,20 @@ Izhodišče je stanje po 1. krogu (`a460fce4`). Potek, širina, fizika, `def.hil
 |---|---|---|---|
 | zbiralnik (200 m): obrežje | raven siv pas z ostrimi trikotniki, skale enake velikosti, trstje in šop rumenih stožcev | gladka brežina: ob vodi moker temen pesek, nad njim svetel grušč, ki preide v tla; ob vodi drobni in večji granitni kamni; trstja ni | pas nad gladino (nihanje vode v vodnem zbiralniku) je ocena |
 | zbiralnik: gladina | enaka modra ploskev z redkimi črtami | valovanje v več smereh s sunki vetra; ob bregu se vidi dno, globlje temnejša; pod majhnim kotom odseva nebo | ocena |
+| vkopane brežine (1500–2600 m) | sklenjene temne razpoke, kot razpokano blato, ponekod kot narisan obris | droben rjavkast grušč in pesek; razpokana skala samo tam, kjer je brežina zares strma | granit Pikes Peaka razpada v grob gramoz (USFS) |
+| debla (smreka, bor, trepetlika) | ob tleh oglata svetlorjava škatla, lubje rumenkasto | deblo gre v tla brez škatle, lubje sivorjavo | ocena |
+| stari bori *Pinus aristata* ob gozdni meji | gladko, enakomerno deblo | neravno deblo z golim sivim lesom in pasovi lubja | ocena |
+| brin v podrasti | nekaj velikih zelenih listov iz ene točke | nizek razprostrt grm iz igličastih poganjkov, v sredini najvišji; na strmih brežinah ga ni | FEIS: nizek polegel grm z igličastimi listi, do 1,5 m visok in 2–4 m širok |
+| preproge vednozelenega gornika | velike svetle krpe | temnejše, iz drobnejših listov | ocena |
 
 Obris jezera, pregrada, napis, potok in ribiča so na istih mestih. Kjer trikotniki tal (mreža 5 m) segajo nad brežino, se ta dvigne za višino gube (`zg` v `js/world-pikes.js`), zato skoznjo ne gledajo več rjavi robovi. Obrežje dobi tudi makadamska različica `pikesg`.
+
+**Zakaj so bile škatle ob deblih.** Skupna senca ob stiku (`aoWorld` v `js/world.js`) se riše samo ob telesih, katerih spodnji rob je od −0,45 do +0,25 m od tal. Debla se zdaj začnejo 1 m pod tlemi, zato je ob njih ni; skupna koda ostane enaka.
+
+**Kaj je kje.** `js/world-pikes.js`: strma plast tal (`skV`, `skP` v senčniku tal, ključ `pkGround17`; isti vrstici sta tudi v zamenjavah za NIZKO), debla `plDeb`, brin `plBrin`. Ovire in `def.hills` so enake: vse novo stoji več kot 6,5 m za odbojno ograjo ali ohrani stare vogale.
+
+**Viri.** Brin: research.fs.usda.gov/feis/species-reviews/juncom. Granit in tla: www.fs.usda.gov/wildflowers/regions/Rocky_Mountain/PikesPeak (povzetka iskanja, strani nista bili odprti).
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
+
+**Ostane za 3. krog:** krošnje in debla trepetlik, rumenkasto zeleni kamenčki in svetle blazine v visokogorski trati, gladki beli vrhovi skal pod vrhom, vrbe ob cesti nad gozdno mejo.
