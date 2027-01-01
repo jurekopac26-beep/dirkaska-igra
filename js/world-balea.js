@@ -721,17 +721,26 @@
           const dx = u - cx, dy = v - cy; let d = 0; for (let q = 0; q < n; q++) d = Math.max(d, (dx * nx[q] + dy * ny[q]) * ir[q]); if (d >= 1) continue;
           const k = (v & W) * S + (u & W), h = tone * (1 + tilt * (dx * nx[0] + dy * ny[0]) / r) * Math.min(1, 0.35 + (1 - d) / e * 0.65); H[k] = d < 0.8 ? h : Math.min(H[k], h) * 0.62; } }
       for (let k = 0; k < H.length; k++) D[k * 4 + 1] = Math.max(0, Math.min(1, H[k])) * 255; }
-    // B: the face (5 m wide, 5 m high): beds 5-40 cm thick, waving a little, each cut by joints into blocks of its own tone
-    { const wv = new Float32Array(S), a1 = R() * 6, a2 = R() * 6, a3 = R() * 6; for (let i = 0; i < S; i++) { const u = i / S * 6.2832; wv[i] = 9 * Math.sin(u + a1) + 5 * Math.sin(2 * u + a2) + 2.6 * Math.sin(5 * u + a3); }
-      const bed = new Int16Array(S), top = [], thk = [], jn = []; let y = 0;
-      while (y < S) { let h = 5 + Math.floor(R() * R() * 34); if (S - y - h < 6) h = S - y; const js = []; let x = R() * 60; while (x < S - 14) { js.push(x); x += 16 + R() * R() * 130; } for (let q = y; q < y + h; q++) bed[q] = top.length; top.push(y); thk.push(h); jn.push(js.map((v) => [v, 0.6 + R() * 0.4, (R() - 0.5) * 0.9])); y += h; }
-      put(24, 0.2, 1, 5); put(40, 0.16, 1, 6); put(150, 0.12);
-      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-        const w = Math.floor(j + wv[i] + F[j * S + i] * 7 + S * 4) & W, b = bed[w], f = (w - top[b] + 0.5) / thk[b], js = jn[b];   // (f: 0 at the bed's foot, 1 at its top: the picture's v runs up)
-        let tone = js.length ? js[js.length - 1][1] : 0.8, gap = 1; for (const q of js) { const d = i - q[0] - (w - top[b]) * q[2]; if (d >= 0) tone = q[1]; if (Math.abs(d) < 1.7) gap = Math.min(gap, 0.35 + Math.abs(d) * 0.38); }
-        const px = f * thk[b], up = thk[b] - px, led = up < 2.6 ? 1.22 : 1, und = px < 2.4 ? 0.42 + px * 0.2 : 1;
-        const h = (0.66 * tone + F[j * S + i] * 0.75 + 0.06 * f) * led * und * gap;
-        D[(j * S + i) * 4 + 2] = Math.max(0, Math.min(1, h)) * 255; } }
+    // B: the face (5 m wide, 5 m high) of a layered schist, worked out as a relief in the light from above: slabs split along the layers, in two sizes, each standing out or back a little
+    // and leaning its own way, open cracks between some of them, the layers' own long thin lines, and under what stands out its shadow. Its mean is set to 0.54 (tlaFrag reckons with it)
+    { const r = rng(6229), H = new Float32Array(S * S), E = new Float32Array(S * S).fill(1), T = new Float32Array(S * S);
+      const slabs = (nx, ny, amp, lean, gap) => {
+        const n = nx * ny, X = new Float32Array(n), Y = new Float32Array(n), p = new Float32Array(n), u = new Float32Array(n), v = new Float32Array(n), o = new Float32Array(ny);
+        for (let b = 0; b < ny; b++) o[b] = r();
+        for (let k = 0; k < n; k++) { X[k] = o[(k / nx) | 0] + r() * 0.95; Y[k] = r() * 0.95; p[k] = (r() - 0.5) * 2 * amp; u[k] = (r() - 0.5) * lean; v[k] = (r() - 0.5) * lean; }
+        for (let j = 0; j < S; j++) { const y = j / S * ny, b0 = Math.floor(y);
+          for (let i = 0; i < S; i++) { const x = i / S * nx; let d1 = 9, d2 = 9, k1 = 0, k2 = 0, ax = 0, ay = 0;
+            for (let b = b0 - 1; b <= b0 + 1; b++) { const br = (b + ny) % ny, a0 = Math.floor(x - o[br]); for (let a = a0 - 1; a <= a0 + 1; a++) { const k = br * nx + (a + nx) % nx, dx = x - a - X[k], dy = y - b - Y[k], d = dx * dx + dy * dy; if (d < d1) { d2 = d1; k2 = k1; d1 = d; k1 = k; ax = dx; ay = dy; } else if (d < d2) { d2 = d; k2 = k; } } }
+            const q = j * S + i, e = 1 - (Math.sqrt(d2) - Math.sqrt(d1)) * 10; H[q] += p[k1] + ax * u[k1] + ay * v[k1]; if (e > 0) { const c = (k1 + k2) * 0.618; E[q] *= 1 - gap * e * Math.max(0, Math.min(1, (c - Math.floor(c)) * 1.7 - 0.45)); } } } };
+      slabs(3, 9, 8, 9, 0.9); slabs(7, 30, 3.6, 5, 0.75);
+      put(4, 2.6, 1, 16); put(9, 2.2, 1, 14); put(128, 0.9);
+      for (let k = 0; k < H.length; k++) H[k] += F[k]; F.fill(0);
+      let m = 0;
+      for (let i = 0; i < S; i++) { let occ = -99; for (let j = 2 * S - 1; j >= 0; j--) { const jj = j & W, q = jj * S + i, h = H[q]; occ = Math.max(occ - 1.1, h); if (j < S) {
+        const sl = (H[((jj - 1) & W) * S + i] - H[((jj + 1) & W) * S + i]) * 0.5, sd = (H[jj * S + ((i + 1) & W)] - H[jj * S + ((i - 1) & W)]) * 0.5;
+        T[q] = Math.max(0.04, Math.min(1.8, (1 + 0.8 * sl + 0.35 * sd) / Math.sqrt(1 + sl * sl + sd * sd) * (1 - 0.6 * Math.min(1, (occ - h) / 2.6)) * E[q] * (0.96 + 0.016 * h))); m += T[q]; } } }
+      m = 0.54 * S * S / m;
+      for (let i = 0; i < S; i++) { const w = Math.round(7 * Math.sin(i / S * 6.2832 + 1.3) + 3.4 * Math.sin(2 * i / S * 6.2832 + 0.4) + 1.2 * Math.sin(5 * i / S * 6.2832)) + S; for (let j = 0; j < S; j++) D[(j * S + i) * 4 + 2] = Math.min(1, T[((j + w) & W) * S + i] * m) * 255; } }
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = tlaAni(); t.needsUpdate = true;
     return (tlaTex = t);
   }
@@ -760,7 +769,8 @@
 	#endif
 		q = mix( q, vec2( abs( G.x ) > abs( G.z ) ? P.z : P.x, P.y * 1.15 ) * 0.25 + ( lo.a - 0.5 ) * 0.2, step( abs( G.y ) + ( md.a - 0.5 ) * 0.22, 0.77 ) );   // (a steep bank's turf laid on its face, not drawn out down it from above)
 ${few || mid ? '' : `		vec4 a = texture2D( bgT, q );
-`}		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y ), P.xz, step( 0.5, tp ) ); rk.y += rk.x * 0.21 + ( lo.a - 0.5 ) * 2.0 + ( md.a - 0.5 ) * 0.3;
+`}		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y + P.x * 0.2 + P.z * 0.11 ), P.xz, step( 0.5, tp ) );   // (the layers: planes that dip one way, so that they run on round a corner, in broad folds)
+		rk.y += 0.6 * sin( P.x * 0.19 + P.z * 0.13 + P.y * 0.23 ) + 0.17 * sin( P.z * 0.61 - P.x * 0.43 + P.y * 0.3 );
 ${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );
 		vec4 a = texture2D( bgT, mix( q, rk * 0.2, up ) ), s = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
 ` : `		float uq = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );   // (one read: the face's large beds, or the turf again a little towards the sun)
@@ -769,7 +779,7 @@ ${mid ? `		vec4 a = texture2D( bgT, mix( q, rk * 0.2, uq ) ), s = a, b = a, S = 
 		vec4 s = texture2D( bgT, rk * 0.2 ), b = texture2D( bgT, mix( q + sl, rb, uq ) ), S = mix( vec4( 0.35, 0.29, 0.54, 0.5 ), b, uq );
 `}`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.4, 0.62, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.4, 0.38, 0.325 ), 0.85 * bgW * g ); }
 		float dry = clamp( ( md.a - 0.5 ) * 0.8 + ( lo.a - 0.5 ) * 1.0 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
-		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.76, fc ), kg = mix( 1.54, 0.31, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
+		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.86, fc ), kg = mix( 1.54, 0.12, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
 ${own ? `		// (gr: the asphalt's gravel; where it runs out over the meadow's sheet it is gravel there too, not fragments in the grass's own green)
 		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0.5 ? 0.0 : ' : 'step( 0.5, bgS.z ) * '}smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
 		c = mix( c, vec3( 0.5, 0.5, 0.47 ), gr * smoothstep( 0.015, 0.05, c.g - max( c.r, c.b ) ) );
