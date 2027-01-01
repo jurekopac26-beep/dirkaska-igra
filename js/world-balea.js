@@ -333,26 +333,29 @@
   // the cable's top station is drawn here: the shared builder leaves out its plain box there (js/world-prelaz.js, the cable car's ends)
   LOOK.ownSt = (x, z) => Math.hypot(x - STN.end[0], z - STN.end[1]) < 15;
 
-  /* ---- the plants' own shapes (js/world-prelaz.js places them: L.treeGeo's kinds and its tufts' mesh). shootGeo: a unit shrub, 1 high and 1
-     wide: a low dark dome with an uneven outline and a skirt into the ground, out of it n three-sided shoots in a spiral, dark at the foot and
-     light at the tip (the dwarf pine's upright shoots; lower and finer the juniper and the alpine rose). tuftGeo: a unit tussock of the
-     mat-grass and the fescue (Nardus stricta, Festuca airoides: the valley's meadows), n stiff thin blades from one foot, one triangle each and
-     seen from both sides, a third of them last year's straw ---- */
+  /* ---- the plants' own shapes (js/world-prelaz.js places them: L.treeGeo's kinds and its tufts' mesh). brushGeo: a unit shrub, 1 high and 1
+     wide, as the camera sees a thicket of dwarf pine: low domes grown into one another, each of overlapping sprays of shoots, the rim and the top
+     uneven, dark in the hollows and at the foot, a skirt into the ground; the shoots themselves are the picture's (iglMap, needles). tuftGeo: a unit tussock of the mat-grass and the fescue
+     (Nardus stricta, Festuca airoides: the valley's meadows), n stiff thin blades from one foot, one triangle each and seen from both sides, a
+     third of them last year's straw ---- */
   const geoOf = (p, n, c) => { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3)); return g; };
   const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-  function shootGeo(n, seed, dome, up, dark, mid, tip) {
-    const R = rng(seed), p = [], nn = [], cc = [], TA = Math.PI * 2, l = [0, 1, 2, 3].map(() => R() * TA);
-    const tri = (V, Q, C) => { const [a, b, c] = V, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], m = Q[0].map((q, i) => q + Q[1][i] + Q[2][i]);
-      const k = (u[1] * v[2] - u[2] * v[1]) * m[0] + (u[2] * v[0] - u[0] * v[2]) * m[1] + (u[0] * v[1] - u[1] * v[0]) * m[2] < 0 ? [0, 2, 1] : [0, 1, 2];   // (the face out, to the side of its normals)
-      for (const i of k) { p.push(...V[i]); nn.push(...Q[i]); cc.push(...C[i]); } };
-    const edge = t => 0.5 * (1 + 0.17 * Math.sin(2 * t + l[0]) + 0.11 * Math.sin(3 * t + l[1]) + 0.07 * Math.sin(5 * t + l[2])), hd = (r, t) => dome * Math.max(0, 1 - Math.pow(r / edge(t), 2.6)) * (0.88 + 0.12 * Math.sin(3 * t + l[3] + r * 8));
-    const M = 8, rg = (k, f, y) => { const t = k / M * TA, r = edge(t) * f; return [[Math.cos(t) * r, y == null ? hd(r, t) : y, Math.sin(t) * r], unit([Math.cos(t) * (f > 0.9 ? 1 : 0.5), f > 0.9 ? 0.35 : 1, Math.sin(t) * (f > 0.9 ? 1 : 0.5)])]; };
-    for (let k = 0; k < M; k++) { const a = rg(k, 0.7), b = rg(k + 1, 0.7), c = rg(k, 1, -0.5), d = rg(k + 1, 1, -0.5), o = [[0, hd(0, 0), 0], [0, 1, 0]];
-      tri([o[0], a[0], b[0]], [o[1], a[1], b[1]], [dark, mid, mid]); tri([a[0], c[0], b[0]], [a[1], c[1], b[1]], [mid, dark, mid]); tri([b[0], c[0], d[0]], [b[1], c[1], d[1]], [mid, dark, dark]); }
-    for (let k = 0; k < n; k++) { const t = k * 2.39996 + R() * 0.3, f = Math.sqrt((k + 0.4) / n) * 0.97, r = edge(t) * f, y = hd(r, t) - 0.07, c = Math.cos(t), s = Math.sin(t), rb = 0.6 / Math.sqrt(n) * (0.85 + 0.4 * R()), h = up * (0.65 + 0.5 * R()) * (1 - 0.3 * f), w = 0.05 + 0.2 * f, a0 = R() * TA;
-      const q = 0.8 + 0.4 * R(), tp = tip.map(v => v * q), top = [c * (r + w * 0.6), y + h, s * (r + w * 0.6)], B = [0, 1, 2].map(i => { const a = a0 + i * TA / 3; return [[c * r + Math.cos(a) * rb, y - f * 0.06, s * r + Math.sin(a) * rb], unit([Math.cos(a) * 0.8 + c * f * 0.6, 0.75, Math.sin(a) * 0.8 + s * f * 0.6])]; }), nt = unit([c * f * 0.5, 1, s * f * 0.5]);
-      for (let i = 0; i < 3; i++) { const u = B[i], v = B[(i + 1) % 3]; tri([u[0], v[0], top], [u[1], v[1], nt], [dark, dark, tp]); } }
-    return geoOf(p, nn, cc);
+  // one shrub (1 across, -0.5 to `hi` high): B = its domes [x, z, radius, height, sprays]. In each a dark cone, over it the sprays like shingles: a branch's
+  // end lifted off the dome, two faces, lit round like a cushion; its rim is cut out of the picture of shoots (needles below), so no edge is a line.
+  // bgU: the place on that picture (in widths) and in the spray (-1 to 1; 0, 0: never cut)
+  function brushGeo(B, seed, hi, dark, mid, tip) {
+    const R = rng(seed), p = [], nn = [], cc = [], uu = [], TA = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    const put = (...L) => { for (const [v, n, c, u] of L) { p.push(...v); nn.push(...n); cc.push(...c); uu.push(...u); } }, at = ([bx, bz, r, h], x, z) => h * (1 - Math.pow(Math.min(1, Math.hypot(x - bx, z - bz) / r), 2.6));
+    B.forEach((D, j) => { const [bx, bz, r, h, n] = D, a0 = R() * TA, foot = k => { const a = a0 + k / 6 * TA, c = Math.cos(a), s = Math.sin(a); return [[bx + c * r * 0.84, -0.5, bz + s * r * 0.84], unit([c, 0.5, s]), dark, [c * r, s * r, 0, 0]]; };
+      for (let k = 0; k < 6; k++) put([[bx, h * 0.84, bz], [0, 1, 0], dark, [0, 0, 0, 0]], foot(k + 1), foot(k));
+      for (let k = 0; k < n; k++) { const f = Math.sqrt((k + 0.35) / n), t = a0 + k * 2.39996 + 0.6 * (R() - 0.5), d = r * f, c = Math.cos(t), s = Math.sin(t), x = bx + c * d, z = bz + s * d, y = at(D, x, z), w = r * (1.75 / Math.sqrt(n)) * (0.8 + 0.45 * R()), q = R() * TA, lv = 0.82 + 0.36 * R(), o = [R() * 8, R() * 8];
+        const over = Math.max(0, ...B.map((E, i) => i === j ? 0 : at(E, x, z) - y)); if (over > 0.16) continue;   // (inside another dome)
+        const m = -h * 2.6 * Math.pow(f, 1.6) / r * (0.5 + 0.25 * R()), T1 = unit([c, m * 0.33, s]), T2 = [-s, 0, c], N = [T1[1] * -c, Math.hypot(T1[0], T1[2]), T1[1] * -s], C = mix(mid, tip, Math.max(0, Math.min(1, (y / h - 0.35) * 1.5))), low = Math.min(1, over * 5 + Math.max(0, 0.25 - y) * 1.6);
+        const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const a = u * Math.cos(q) - v * Math.sin(q), b = u * Math.sin(q) + v * Math.cos(q);   // (a: outwards, b: across)
+          return [[x + (T1[0] * a + T2[0] * b) * w, y + 0.03 + T1[1] * a * w * 3, z + (T1[2] * a + T2[2] * b) * w], unit([N[0] + 0.95 * (T1[0] * a + T2[0] * b), N[1] + 0.12, N[2] + 0.95 * (T1[2] * a + T2[2] * b)]), mix(C, dark, Math.min(1, 0.7 * low + Math.max(0, -0.6 * a))).map(v => v * lv), [o[0] + u * w, o[1] + v * w, u, v]]; });
+        put(P[0], P[2], P[1], P[0], P[3], P[2]); } });
+    let top = 0; for (let k = 1; k < p.length; k += 3) top = Math.max(top, p[k]); for (let k = 1; k < p.length; k += 3) p[k] = p[k] > 0 ? p[k] * hi / top : Math.max(-0.5, p[k]);   // (exactly `hi` high: js/world.js IChunks and js/world-zivali.js take the shrubs over 3.2 m for trees, the herds' glades hang on that)
+    const g = geoOf(p, nn, cc); g.setAttribute('bgU', new THREE.BufferAttribute(new Float32Array(uu), 4)); return g;
   }
   // one tussock of mat-grass: broad blades, each a hand-wide bunch of leaves (the camera sees ~28 pixels a metre by the car: a single leaf not at all),
   // the inner ones upright, the outer lying, dark at the foot, the tips green or straw
@@ -417,7 +420,8 @@
   /* ---- the trees: the shared kinds and, for the shrubs, the shapes above. Low in the valley, below ~1780-1820 m, the last spruces, stunted
      (the forest's edge is below the track's start); above them the dwarf pine (Pinus mugo) in wide low mats; the shrubs juniper and, a
      few, the alpine rose (Rhododendron myrtifolium) in a redder green. No random draws of its own: the shared draws (r2-r4) ---- */
-  LOOK.treeGeo = () => [shootGeo(30, 41, 0.6, 0.5, [0.06, 0.1, 0.06], [0.14, 0.23, 0.12], [0.31, 0.42, 0.21]), shootGeo(22, 43, 0.52, 0.46, [0.1, 0.14, 0.09], [0.2, 0.28, 0.18], [0.37, 0.44, 0.3])];
+  LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.022, 0.028, 0.018], [0.094, 0.12, 0.07], [0.168, 0.21, 0.122]),
+    brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.032, 0.04, 0.029], [0.12, 0.149, 0.1], [0.198, 0.24, 0.16])];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const alt = caGround(x, z) + PP.D.base;
     if (sp === 0) {
@@ -1436,14 +1440,42 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     for (let k = 0; k < N; k++) { const n = (k + 1) % N; I.push(0, 1 + n, 1 + k); for (let q = 0; q < 2; q++) { const a = 1 + q * N + k, b = 1 + q * N + n; I.push(a, b, a + N, b, b + N, a + N); } }
     return [new THREE.BufferAttribute(new Float32Array(P), 3), new THREE.BufferAttribute(new Uint16Array(I), 1)];
   }
+  // the shrubs' shoots from above (2.56 m across, 1 cm a texel): every ~32 cm the end of one branch, a star of shoots light in the middle and dark at its
+  // rim, under them a darker layer and black between (~28 pixels a metre: each is a dozen pixels across). And their material: that picture on brushGeo's
+  // sprays, the outline of shoots instead of a line; no draw call (the light shapes of NIZKA's far chunks carry the same coordinates: treeLod)
+  let iglTex = null;
+  function iglMap() {
+    if (iglTex) return iglTex;
+    const S = 256, W = S - 1, M = 8, H = new Float32Array(S * S).fill(0.04), R = rng(9377), D = new Uint8Array(S * S * 4);
+    for (let q = 0; q < 2; q++) for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {   // (q 0: the dark layer under)
+      const x = (i + (j & 1) * 0.5 + 0.9 * (R() - 0.5)) * S / M, y = (j + 0.9 * (R() - 0.5)) * S / M, r = 17 + 10 * R(), lev = (0.62 + 0.38 * R()) * (q ? 1 : 0.42), a = R() * 6.2832, n = 9 + Math.floor(R() * 5), b = R() * 6.2832;
+      for (let v = -28; v < 29; v++) for (let u = -28; u < 29; u++) { const d = Math.hypot(u, v), t = Math.atan2(v, u) - a, s = Math.abs(Math.cos(t * n / 2)), e = r * (0.48 + 0.52 * s) * (0.84 + 0.16 * Math.cos(t * 2 + b)); if (d >= e) continue;
+        const k = ((Math.floor(y) + v) & W) * S + ((Math.floor(x) + u) & W), f = d / e, h = lev * (1 - 0.72 * Math.pow(f, 1.3)) * (d < 3 ? 0.9 : 0.66 + 0.34 * s * s) * (0.9 + 0.2 * R()); if (h > H[k]) H[k] = h; } }
+    let m = 0; for (const v of H) m += v; m = 0.36 * H.length / m; for (let k = 0; k < H.length; k++) { D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = Math.min(255, H[k] * m * 255); D[k * 4 + 3] = 255; }   // (its mean: 0.36)
+    const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return (iglTex = t);
+  }
+  function needles(m0) {
+    const m = m0.clone(), t = iglMap(); m.userData = {};
+    m.onBeforeCompile = (sh, r) => { m0.onBeforeCompile.call(m, sh, r); sh.uniforms.bgT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bgU;\nvarying vec4 vBgU;').replace('#include <project_vertex>', `#include <project_vertex>
+	#ifdef USE_INSTANCING
+	vBgU = vec4( bgU.xy * length( instanceMatrix[ 0 ].xyz ) * 0.39 + fract( instanceMatrix[ 3 ].xz * 0.371 ), bgU.zw );
+	#endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec4 vBgU;').replace('#include <color_fragment>', `#include <color_fragment>
+	{ float q = texture2D( bgT, vBgU.xy ).r, d = dot( vBgU.zw, vBgU.zw ), sn = smoothstep( 0.3, 0.6, min( vColor.r, min( vColor.g, vColor.b ) ) );
+	if ( q < 0.95 * smoothstep( 0.2, 1.1, d ) ) discard;
+	diffuseColor.rgb *= mix( ( 0.05 + 2.3 * q ) * ( 1.2 - 0.6 * d ) * mix( vec3( 1.0, 0.98, 1.0 ), vec3( 1.07, 1.0, 0.9 ), smoothstep( 0.2, 0.9, q ) ), vec3( 0.8 + 0.5 * q ), sn ); }`); };
+    m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
+  }
   function winterAndShade(out) {
     const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), CU = new Map();
     out.root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const G = o.geometry, m = o.material, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
       if (o.isInstancedMesh && o.castShadow && G.attributes.position.count === 6) { if (!G.boundingBox) G.computeBoundingBox(); const q = G.boundingBox, h = q.max.y, k = [h, q.min.x, q.max.x].map(v => v.toFixed(3)).join(); if (h < 1.6) { let cu = CU.get(k); if (!cu) CU.set(k, cu = cushion(q)); st.blazine = (st.blazine || 0) + 1; G.setAttribute('position', cu[0]); G.setIndex(cu[1]); for (const a in G.attributes) if (a !== 'position') G.deleteAttribute(a); } return; }
       if (o.isInstancedMesh && /ouCut/.test(key) && G.attributes.color) { if (!G.boundingBox) G.computeBoundingBox(); if (G.boundingBox.max.y > 1.6) return;
         G.attributes.color.noSeason = true; if (o.instanceColor) o.instanceColor.noSeason = true;
-        if (!SM.has(m)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = {}; SM.set(m, winterize(c, w, 'baleaGrm', `
-	{ float bh = fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor = mix( vColor, mix( vColor * vec3( 0.8, 0.86, 0.86 ), ${SNEG}, 0.92 * smoothstep( 0.72, 1.0, normal.y * 0.8 + ( bh - 0.5 ) * 0.7 + position.y * 0.22 ) ), bgZ ); }`)); }
+        if (!SM.has(m)) SM.set(m, winterize(needles(m), w, 'baleaGrm', `
+	{ float bh = fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor = mix( vColor, mix( vColor * vec3( 0.8, 0.86, 0.86 ), ${SNEG}, 0.92 * smoothstep( 0.72, 1.0, normal.y * 0.8 + ( bh - 0.5 ) * 0.7 + position.y * 0.22 ) ), bgZ ); }`));
         o.material = SM.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
       if (key === 'tuftWindCut') winterize(m, w, 'baleaSop', '', `	diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.76, 0.79, 0.83 ), vec3( 0.56, 0.52, 0.43 ), smoothstep( 0.3, 0.8, vBgZ ) ), bgZ );`);
       else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`); });
