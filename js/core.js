@@ -1731,7 +1731,7 @@ const Core = (function () {
     brakeBoards() {
       if (this._bb) return this._bb;
       const def = this.def, N = this.N, ds = this.ds, L = this.len, k = this.k, W = (i) => ((i % N) + N) % N, out = this._bb = [];
-      if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false) return out;
+      if (this.open || def.test || def.rally || def.descent || def.brakeBoards === false || def.ringTf && !def.brakeBoards) return out;   // (a ring of everyday streets, RING_ROADS: no boards, no circuit; Monaco's own list: in its closed race only, Race.noBoards)
       const v = this.speedProfile(CSK.aiLatA, CSK.aiBrakeA, 85, CSK.aiWmax, 0, 0.9), vl = this.speedProfile(CSK.aiLatA, 1e9, 85, CSK.aiWmax, 0, 0.9);   // (vl: the corners' own limit, no braking)
       const dS = (s) => ((s - this.startS) % L + L) % L;
       const conflict = (s, side) => Math.abs(k[this.idx(s)]) > 1 / 160 || this._bbNo(s, side), board = (d, s, side) => this._bbAt(d, s, side);   // (a bend; where none may stand)
@@ -9396,11 +9396,14 @@ const Core = (function () {
     // trackside props from the scenery builder: [{ kind, x, z, yaw, col }]; stacks get their tyres / bales ready (hidden) for when they burst.
     // floor(q): the verge's height relative to the road there (from the world builder; worlds whose verge drops away from the road edge).
     // it.y: the height it stands at as the builder drew it (a braking board: the foot of its plates' frame; it lands on the floor once knocked)
+    // the race in the traffic on a ring of everyday streets (Monaco): an open road, so none of its closed race's braking boards, neither drawn
+    // (Render.setupProps) nor to be hit (setProps)
+    get noBoards() { return !!(this.tf && this.track.def.ringTf); }
     setProps(list, floor) {
       const T = this.track, props = [], slots = {}, cap = {};
       this.propFloor = floor || null;
       for (const it of list) {
-        const K = PROPK[it.kind]; if (!K) continue;
+        const K = PROPK[it.kind]; if (!K || K.home && this.noBoards) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
         if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
