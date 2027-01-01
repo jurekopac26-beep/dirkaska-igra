@@ -374,7 +374,12 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     cel(6, () => streha(0.8, 2)); cel(7, () => streha(1.5, 3)); cel(24, () => streha(1.2, 0)); cel(25, () => streha(2, 4));
     cel(26, () => { pol('#cfc4b2', 0, 0, S, S); for (let a = 0; a < S; a += 21) for (let b = 0; b < S; b += 21) { const g = 178 + r() * 44; pol(`rgb(${g},${g * 0.93},${g * 0.83})`, a + 0.8, b + 0.8, 19.6, 19.6); } lise(14, 0.35, 0.7); ejCez(x, relS, 0, 0, S, S, 0.6); });
     cel(27, () => { omet(0.8); x.fillStyle = 'rgba(120,104,84,.4)'; x.beginPath(); x.moveTo(70, 214); x.lineTo(70, 110); x.arc(128, 110, 58, Math.PI, 0); x.lineTo(186, 214); x.fill(); x.fillStyle = '#dcd8cf'; x.beginPath(); x.moveTo(78, 214); x.lineTo(78, 114); x.arc(130, 114, 52, Math.PI, 0); x.lineTo(186, 214); x.fill(); });
-    for (let k = 28; k < 32; k++) cel(k, () => omet(1));
+    // the bare walls of unfinished storeys, as on the photographs of the town (docs/proge/eljem.md, round 9): grey concrete block and red hollow brick between concrete posts, each plain and with a window not yet put in
+    const zidak = (w, h, fuga, barve) => { pol(fuga, 0, 0, S, S); for (let b = 0, q = 0; b < S; b += h, q++) for (let a = q % 2 ? -w / 2 : 0; a < S; a += w) { const t = barve[r() < 0.16 ? 1 : 0], g = 0.88 + 0.24 * r(); pol(`rgb(${t.map(v => Math.round(v * g)).join()})`, a + 0.9, b + 0.9, w - 1.8, h - 1.8); pol('rgba(255,248,236,.14)', a + 0.9, b + 0.9, w - 1.8, 1.5); pol('rgba(44,30,20,.2)', a + 0.9, b + h - 2.6, w - 1.8, 1.7); } lise(9, 0.26, 0.6, 50); ejCez(x, relS, 0, 0, S, S, 0.5); };
+    const beton = (a, b, w, h) => { pol('#a8a194', a, b, w, h); pol('rgba(255,250,240,.2)', a, b, w, 2); pol('rgba(50,38,28,.25)', a, b + h - 2, w, 2); };
+    const odprtina = () => { const g = x.createLinearGradient(0, 62, 0, 176); g.addColorStop(0, '#1b1716'); g.addColorStop(1, '#3d342e'); beton(70, 46, 116, 16); x.fillStyle = g; x.fillRect(84, 62, 88, 114); pol('rgba(190,172,148,.55)', 166, 62, 6, 114); beton(78, 176, 100, 8); };
+    const siv = () => zidak(32, 16, '#b3ab9c', [[164, 157, 145], [146, 138, 126]]), ope = () => { zidak(24, 16, '#ab9884', [[172, 110, 84], [148, 96, 76]]); beton(0, 0, S, 17); beton(0, 0, 9, S); beton(S - 9, 0, 9, S); };
+    cel(28, siv); cel(29, () => { siv(); odprtina(); }); cel(30, ope); cel(31, () => { ope(); odprtina(); });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
   const ejUV = (n, a, b) => [(n % 8 + 0.014 + a * 0.972) / 8, 1 - (Math.floor(n / 8) + 0.986 - b * 0.972) / 4];   // a place in the cell n: a to the right, b upwards
@@ -635,8 +640,10 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
 
     /* ---- the buildings (OSM footprints within 60 m): houses and blocks whitewashed or in sandstone, almost all with a
        flat roof and its parapet, the shutters blue or brown; the shops and the public buildings in three or four floors ---- */
-    const SV = [0.8, 0.79, 0.9], svet = (c) => c.map((v, k) => v * SV[k]);   // (the day's light is warm and above one: the tones as on the photograph, held back by it)
-    const WALL = [[0.95, 0.94, 0.91], [0.94, 0.9, 0.82], [0.87, 0.79, 0.68], [0.91, 0.85, 0.75], [0.96, 0.95, 0.93], [0.79, 0.71, 0.61], [0.85, 0.8, 0.72]].map(svet);
+    const SV = [0.8, 0.79, 0.86], svet = (c) => c.map((v, k) => v * SV[k]);   // (the day's light is warm and above one: the tones as on the photograph, held back by it)
+    const WALL = [[0.96, 0.97, 0.99], [0.95, 0.95, 0.94], [0.97, 0.98, 1], [0.9, 0.9, 0.89], [0.94, 0.9, 0.8], [0.93, 0.85, 0.68], [0.78, 0.75, 0.7], [0.86, 0.79, 0.69], [0.68, 0.64, 0.59], [0.94, 0.94, 0.92]].map(svet);   // (white above all, some cream and yellow, some greyed plaster: as on the two photographs, docs/proge/eljem.md, round 9)
+    // the bare walls wear their own picture (rubble stone, block, brick), so their colour is the light alone; GT: the same tone for the faces without a picture
+    const GOL = svet([0.95, 0.94, 0.93]), GT = [null, [0.78, 0.68, 0.57], [0.7, 0.68, 0.64], [0.69, 0.5, 0.41]].map(t => t && t.map((v, k) => v * GOL[k])), GC = [0, 4, 28, 30], GO = [0, 13, 29, 31];
     // One house on its footprint (OSM: the outline only). As on the aerial photograph of the town (docs/proge/eljem.md): one or two storeys, flat roofs at uneven heights
     // behind parapets, a long footprint in several parts, a room or a stairhead on the roof, a yard inside the bigger ones. Bays of about 3.2 m, the windows and the
     // doors are an approximation (no source for single facades)
@@ -648,10 +655,12 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
       const kvad = (p, c, uv, notr, c1) => g.quadO(p[0], p[1], p[2], p[3], c, notr, uv, c1);
       const celica = (n, m) => m ? [ejUV(n, 1, 0), ejUV(n, 0, 0), ejUV(n, 0, 1), ejUV(n, 1, 1)] : [ejUV(n, 0, 0), ejUV(n, 1, 0), ejUV(n, 1, 1), ejUV(n, 0, 1)], B4 = celica(3).map(() => ejUV(3, 0.5, 0.5));
       const tip = Math.floor(H(1) * 4), okA = 8 + [0, 3, 4, 2][tip] + (H(2) > 0.8 ? 1 : 0), okB = 8 + [1, 5, 7, 6][Math.floor(H(3) * 4)], vr = 16 + [0, 1, 2, 3, 0, 6][Math.floor(H(4) * 6)], lokal = blizu && H(5) < 0.34, gol = H(6) < 0.16;
+      // what the walls are made of: most houses plastered, some of rubble stone (1), some of bare grey block (2) or with an unfinished storey or roof room of red brick (3). Both photographs of the town show all four; which house has which is an assumption
+      const sn = crH(bx, bz, 301), snov = sn < 0.1 ? 1 : sn < 0.23 ? 2 : sn < 0.37 ? 3 : 0, goli = (q, n) => snov === 1 ? 1 : snov === 2 ? (q || n === 1 ? 2 : 0) : snov === 3 && q && q === n - 1 ? 3 : 0;
       // the wall from A to B (u, v), its outward normal, storeys n from yb, the picture of each bay by izb(bay, storey, bays)
       const stena = (A, B, nu, nv, n, c, izb, prag) => {
-        const len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(len / 3.2)), notr = M((A[0] + B[0]) / 2 - nu * 2, yb + 1, (A[1] + B[1]) / 2 - nv * 2), P2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), dno = [c[0] * 0.8, c[1] * 0.765, c[2] * 0.72];
-        for (let k = 0; k < m; k++) for (let q = 0; q < n; q++) { const y = yb + q * HS, cc = q ? c : dno; kvad([P2(k / m, y), P2((k + 1) / m, y), P2((k + 1) / m, y + HS), P2(k / m, y + HS)], c, celica(len < 1.8 ? 0 : izb(k, q, m), crH(k + bx, q + bz, 211) > 0.5), notr, [cc, cc, c, c]); }
+        const len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(len / 3.2)), notr = M((A[0] + B[0]) / 2 - nu * 2, yb + 1, (A[1] + B[1]) / 2 - nv * 2), P2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), nizje = (c) => [c[0] * 0.8, c[1] * 0.765, c[2] * 0.72], dno = nizje(c), gd = nizje(GOL);
+        for (let k = 0; k < m; k++) for (let q = 0; q < n; q++) { const y = yb + q * HS, go = goli(q, n), cz = go ? GOL : c, cc = q ? cz : go ? gd : dno; kvad([P2(k / m, y), P2((k + 1) / m, y), P2((k + 1) / m, y + HS), P2(k / m, y + HS)], cz, celica(len < 1.8 ? GC[go] : izb(k, q, m, go), crH(k + bx, q + bz, 211) > 0.5), notr, [cc, cc, cz, cz]); }
         kvad([P2(0, y0 - 0.6), P2(1, y0 - 0.6), P2(1, yb), P2(0, yb)], dno, B4, notr);
         if (prag && len >= 1.8) {   // the step before the door in the middle bay: its top and front
           const t0 = ((m >> 1) + 0.5) / m, dt = 0.75 / len, q = (t, o, y) => { const p = [lerp(A[0], B[0], t) + nu * o, lerp(A[1], B[1], t) + nv * o]; return M(p[0], y, p[1]); }, yt = yb + 0.16, cp = [0.47, 0.44, 0.45], cq = [0.3, 0.27, 0.27];
@@ -659,34 +668,36 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
           kvad([q(t0 - dt, 0.42, y0 - 0.3), q(t0 + dt, 0.42, y0 - 0.3), q(t0 + dt, 0.42, yt), q(t0 - dt, 0.42, yt)], cq, B4, notr);
         }
       };
-      const zunaj = (spredaj) => (k, q, m) => {
+      const zunaj = (spredaj) => (k, q, m, go) => {
         const h = crH(bx + k * 5.3, bz + q * 7.1 + (spredaj ? 3 : 0), 212);
-        if (spredaj && q === 0) { if (k === m >> 1) return vr; if (lokal && h < 0.6) return 20 + (H(7) > 0.6 ? 1 : 0); return h < 0.6 ? okA : h < 0.8 ? 0 : h < 0.9 ? 1 : 23; }
+        if (spredaj && q === 0) { if (k === m >> 1) return vr; if (lokal && h < 0.6) return 20 + (H(7) > 0.6 ? 1 : 0); if (!go) return h < 0.6 ? okA : h < 0.8 ? 0 : h < 0.9 ? 1 : 23; }
+        if (go) return h < (q ? 0.46 : spredaj ? 0.42 : 0.24) ? GO[go] : GC[go];
         if (gol && !spredaj) return h < 0.18 ? 13 : h < 0.75 ? 4 : 5;
         return h < (q ? 0.5 : 0.34) ? okA : h < (q ? 0.62 : 0.44) ? okB : h < 0.78 ? 0 : h < 0.88 ? 2 : h < 0.96 ? 1 : 23;
       };
       // a block of the house: the walls, the parapet, the sunken roof, a yard in the middle where it is wide enough
       const RT = 0.22, SR4 = [6, 7, 24, 25];
-      const blok = (u0, u1, v0, v1, n, yz, c, zun, sm, hp) => {   // yz: the foot (yb, or the roof below), zun: which sides are outer walls (v0, u1, v1, u0)
-        const yr = yz + n * HS, yt = yr + hp, ci = (u0 + u1) / 2, cj = (v0 + v1) / 2, sr = M(ci, yz + 1, cj), K = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], ct = c.map(v => v * 0.96), cr = c.map(v => Math.min(0.86, v * 1.06)), cs0 = c.map(v => v * 0.66);   // (cs0: the foot on the roof below, in the shade)
+      const blok = (u0, u1, v0, v1, n, yz, cO, zun, sm, hp, nad) => {   // (nad: what the room on the roof is made of) yz: the foot (yb, or the roof below), zun: which sides are outer walls (v0, u1, v1, u0)
+        const yr = yz + n * HS, yt = yr + hp, ci = (u0 + u1) / 2, cj = (v0 + v1) / 2, sr = M(ci, yz + 1, cj), K = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], go = nad === undefined ? goli(n - 1, n) : nad, c = go ? GT[go] : cO, ct = c.map(v => v * 0.96), cr = c.map(v => Math.min(0.86, v * 1.06)), cs0 = c.map(v => v * 0.66);   // (cs0: the foot on the roof below, in the shade)
         for (let k = 0; k < 4; k++) {
           const A = K[k], B = K[(k + 1) % 4], [nu, nv] = N4[k];
-          if (zun[k] && yz === yb) stena(A, B, nu, nv, n, c, zunaj(k === fk), k === fk);
+          if (zun[k] && yz === yb) stena(A, B, nu, nv, n, cO, zunaj(k === fk), k === fk);
+          else if (zun[k] && go) { const mb = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 3.2)), b0 = GOL.map(v => v * 0.66), vb = n * HS < 3 ? 0.9 : 1; for (let f = 0; f < mb; f++) { const W2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), e0 = f / mb, e1 = (f + 1) / mb, cb = k === fk && f === mb >> 1 ? GO[go] : GC[go]; kvad([W2(e0, yz), W2(e1, yz), W2(e1, yr), W2(e0, yr)], GOL, [ejUV(cb, 0, 1 - vb), ejUV(cb, 1, 1 - vb), ejUV(cb, 1, 1), ejUV(cb, 0, 1)], sr, [b0, b0, GOL, GOL]); } }
           else { const h = crH(bx + k, bz, sm), y = zun[k] ? yz : y0; kvad([M(A[0], y, A[1]), M(B[0], y, B[1]), M(B[0], yr, B[1]), M(A[0], yr, A[1])], c, celica(!zun[k] ? 2 : k === fk ? okA : h < 0.4 ? 0 : h < 0.7 ? okB : 18, h > 0.5), sr, [cs0, cs0, c, c]); }
           const mp = blizu ? Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 3.2)) : 0;   // (by the road the parapet has its plaster too, bay by bay: the top of the wall's picture, with the runs of water)
-          for (let f = 0; f < mp; f++) { const W2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), e0 = f / mp, e1 = (f + 1) / mp, h = crH(bx + f, bz + k, 213), n1 = h < 0.35 ? 2 : 0, a0 = f & 1, w = 1 - hp / HS; kvad([W2(e0, yr), W2(e1, yr), W2(e1, yt), W2(e0, yt)], ct, [ejUV(n1, a0, w), ejUV(n1, 1 - a0, w), ejUV(n1, 1 - a0, 1), ejUV(n1, a0, 1)], sr); }
+          for (let f = 0; f < mp; f++) { const W2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), e0 = f / mp, e1 = (f + 1) / mp, h = crH(bx + f, bz + k, 213), n1 = go ? GC[go] : h < 0.35 ? 2 : 0, a0 = f & 1, w = 1 - hp / HS; kvad([W2(e0, yr), W2(e1, yr), W2(e1, yt), W2(e0, yt)], go ? GOL : ct, [ejUV(n1, a0, w), ejUV(n1, 1 - a0, w), ejUV(n1, 1 - a0, 1), ejUV(n1, a0, 1)], sr); }
           if (!mp) kvad([M(A[0], yr, A[1]), M(B[0], yr, B[1]), M(B[0], yt, B[1]), M(A[0], yt, A[1])], ct, B4, sr);
           if (preprosto) continue;
           const a = [A[0] - nu * RT + (nv ? (A[0] === u0 ? RT : -RT) : 0), A[1] - nv * RT + (nu ? (A[1] === v0 ? RT : -RT) : 0)], b = [B[0] - nu * RT + (nv ? (B[0] === u0 ? RT : -RT) : 0), B[1] - nv * RT + (nu ? (B[1] === v0 ? RT : -RT) : 0)];
           g.quadUp(M(A[0], yt, A[1]), M(B[0], yt, B[1]), M(b[0], yt, b[1]), M(a[0], yt, a[1]), [cr, cr, cr, cr], B4);
           const cn = c.map(v => v * 0.82), cn0 = c.map(v => v * 0.56); kvad([M(a[0], yr - 0.1, a[1]), M(b[0], yr - 0.1, b[1]), M(b[0], yt, b[1]), M(a[0], yt, a[1])], cn, B4, M(ci + nu * 200, yr, cj + nv * 200), [cn0, cn0, cn, cn]);
         }
-        const cel = SR4[Math.floor(crH(bx, bz, sm + 1) * 4)], ob = crH(bx, bz, sm + 2), k = 0.92 + 0.16 * crH(bx, bz, sm + 3), belkast = crH(bx, bz, sm + 4) < 0.4 ? [0.72, 0.7, 0.76] : rc, cs = belkast.map(v => v * k), yp = preprosto ? yt : yr + 0.04;
+        const cel = SR4[Math.floor(crH(bx, bz, sm + 1) * 4)], ob = crH(bx, bz, sm + 2), k = 0.92 + 0.16 * crH(bx, bz, sm + 3), belkast = crH(bx, bz, sm + 4) < 0.22 ? [0.62, 0.6, 0.64] : rc, cs = belkast.map(v => v * k), yp = preprosto ? yt : yr + 0.04;
         const ru = (u, v) => { const a = (u - u0) / (u1 - u0), b = (v - v0) / (v1 - v0); return ob < 0.25 ? ejUV(cel, a, b) : ob < 0.5 ? ejUV(cel, 1 - a, b) : ob < 0.75 ? ejUV(cel, b, a) : ejUV(cel, b, 1 - a); };
         const ploskev = (a, b, p, q) => { if (b - a > 0.05 && q - p > 0.05) g.quadUp(M(a, yp, p), M(b, yp, p), M(b, yp, q), M(a, yp, q), [cs, cs, cs, cs], [ru(a, p), ru(b, p), ru(b, q), ru(a, q)]); };
         const du = u1 - u0, dv = v1 - v0;
         if (!preprosto && yz === yb && Math.min(du, dv) > 8.6 && crH(bx, bz, sm + 5) < 0.75) {   // the yard: open to the sky, its own walls and floor
-          const a = u0 + du * (0.3 + 0.1 * crH(bx, bz, sm + 6)), b = a + Math.min(du * 0.42, 9), p = v0 + dv * (0.3 + 0.1 * crH(bx, bz, sm + 7)), q = p + Math.min(dv * 0.42, 9), yf = yb + 0.06, cd = c.map(v => v * 0.9);
+          const a = u0 + du * (0.3 + 0.1 * crH(bx, bz, sm + 6)), b = a + Math.min(du * 0.42, 9), p = v0 + dv * (0.3 + 0.1 * crH(bx, bz, sm + 7)), q = p + Math.min(dv * 0.42, 9), yf = yb + 0.06, cd = cO.map(v => v * 0.9);
           ploskev(u0, u1, v0, p); ploskev(u0, u1, q, v1); ploskev(u0, a, p, q); ploskev(b, u1, p, q);
           const J = [[a, p], [b, p], [b, q], [a, q]]; for (let w = 0; w < 4; w++) { const A = J[w], B = J[(w + 1) % 4], [nu, nv] = N4[w], len = Math.hypot(B[0] - A[0], B[1] - A[1]), m = Math.max(1, Math.round(len / 3.2)); for (let f = 0; f < m; f++) for (let e = 0; e < n; e++) { const h = crH(bx + f * 3 + w, bz + e, sm + 8), P2 = (t, y) => M(lerp(A[0], B[0], t), y, lerp(A[1], B[1], t)), y = yf + e * (yr - yf) / n, y2 = yf + (e + 1) * (yr - yf) / n + (e === n - 1 ? 0.25 : 0), c0 = cd.map(v => v * (e ? 0.9 : 0.7)); kvad([P2(f / m, y), P2((f + 1) / m, y), P2((f + 1) / m, y2), P2(f / m, y2)], cd, celica(h < 0.3 ? 17 : h < 0.6 ? okA : 0), M((A[0] + B[0]) / 2 + nu * 3, y, (A[1] + B[1]) / 2 + nv * 3), [c0, c0, cd, cd]); } }
           const cf = [0.5, 0.45, 0.42]; g.quadUp(M(a, yf, p), M(b, yf, p), M(b, yf, q), M(a, yf, q), [cf, cf, cf, cf], celica(26));
@@ -719,7 +730,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
         const [u0, u1, v0, v1] = dolgi ? [a, b, -Q / 2, Q / 2] : [-Q / 2, Q / 2, a, b], zun = dolgi ? [1, k === nd - 1, 1, k === 0] : [k === 0, 1, k === nd - 1, 1], sm = 220 + k * 10, yp = blok(u0, u1, v0, v1, n, yb, c, zun, sm, hp), s2 = crH(bx + k, bz + k, 219), du = u1 - u0, dv = v1 - v0;
         if (n < 3 && Math.min(du, dv) > 5 && s2 < 0.62 && !(Math.min(du, dv) > 8.6 && s2 > 0.3)) {   // a room on the roof (or only the head of the stairs)
           const velika = s2 < 0.34, w = velika ? Math.min(4.6, du * 0.45) : 2.4, e = velika ? Math.min(5.5, dv * 0.6) : 2.7, l = crH(bx, bz + k, 208) < 0.5, m = crH(bx + k, bz, 209) < 0.5, x0 = l ? u0 + 0.24 : u1 - 0.24 - w, z0 = m ? v0 + 0.24 : v1 - 0.24 - e;
-          blok(x0, x0 + w, z0, z0 + e, velika ? 0.9 : 0.75, yp - 0.04, c.map(v => Math.min(0.84, v * 1.03)), [1, 1, 1, 1], sm + 5, 0.22);
+          blok(x0, x0 + w, z0, z0 + e, velika ? 0.9 : 0.75, yp - 0.04, c.map(v => Math.min(0.84, v * 1.03)), [1, 1, 1, 1], sm + 5, 0.22, snov);
         }
         if (blizu && Math.min(du, dv) > 4.4) naStrehi(u0, u1, v0, v1, yp, crH(bx, bz + k, 208) < 0.5, crH(bx + k, bz, 209) < 0.5, sm + 9);
       }
@@ -736,7 +747,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
       if (clash || sea || Lb < 2.2 || Wb < 2.2) continue;
       const g = scen.get(bx, bz), hk = crH(bx, bz, 11), area = Lb * Wb, big = k0 === 5 || k0 === 6 || k0 === 9 || area > 240;
       const nf = Hb ? Math.max(1, Math.round(Hb / 3.1)) : area < 45 || k0 === 4 ? 1 : big ? (hk < 0.75 ? 2 : 1) : hk < 0.5 ? 1 : 2;   // (one or two storeys, as on the aerial photograph; OSM gives almost no heights)
-      { const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), rc = vary([0.68, 0.64, 0.655], R, 0.05); hisa(g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc); }
+      { const wc = vary(WALL[Math.floor(crH(bx, bz, 12) * WALL.length)], R, 0.05), rc = vary([0.5, 0.462, 0.46], R, 0.05); hisa(g, bx, bz, Lb, Wb, ang, y0, nf, wc, rc); }
       nBld++; HI.push([bx, bz, (Lb + Wb) / 2, [0, 1, 3, 2].map(k => corners[k])]); senLiki.push([[0, 1, 3, 2].map(k => corners[k]), 3.2, 1]); CR.block(bx, bz, Lb, Wb, ang); exclPush(bx, bz, Math.max(Lb, Wb) / 2 + 2);
     }
     // (no houses where OpenStreetMap has no footprints: only what is in the map)
