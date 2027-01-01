@@ -52,7 +52,7 @@
         if (!dry) { const w = 0.008, c = [0.6, 0.6, 0.46], f = [800, 0]; g.triON(v3([S0[0] * w, ty, S0[2] * w]), v3([-S0[0] * w, ty, -S0[2] * w]), v3(o), n3(U), n3(U), n3(U), v3(ad([0, ty, 0], [U, -1])), c, c, c, f, f, f); }
       }
     } else if (kind === 1) {
-      cyl(g, 0, -0.02, 0, 0.04, 0.45, 5, [0.36, 0.3, 0.26], null, 0.028);
+      cyl(g, 0, -0.02, 0, 0.04, 0.45, 5, [0.33, 0.315, 0.3], null, 0.028);   // (thick grey bark)
       // (the crown: a dark core and five leafy lumps round and on it, each of its own green, so its outline is broken as a real crown's is)
       ico(g, 0, 0.62, 0, 0.33, 0.62, [0.2, 0.25, 0.145], R, 0.2);
       for (let k = 0; k < 5; k++) { const a = k * 1.257 + R() * 0.5, d = k === 4 ? 0.04 : 0.2 + R() * 0.05, u = (k === 4 ? 1.04 : 0.8) + R() * 0.22; nrLump(g, Math.cos(a) * d, k === 4 ? 0.82 : 0.66 + R() * 0.09, Math.sin(a) * d, 0.2 + R() * 0.05, 0.72, [0.255 * u, 0.305 * u, 0.185 * u], R, 0.34); }   // (dull, dark green: the leathery leaves of the tapia, Uapaca bojeri)
@@ -127,6 +127,21 @@
     const P = API.NR, G = P.G;
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
+    // (a cheap 3D value noise for the looks worked out in the shader: rock, crowns, termite mounds)
+    const SUM = 'float lfH( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\n' +
+      'float lfQ( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( lfH( i ), lfH( i + vec3( 1, 0, 0 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 0 ) ), lfH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( lfH( i + vec3( 0, 0, 1 ) ), lfH( i + vec3( 1, 0, 1 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 1 ) ), lfH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }';
+    // the sandstone near the road (uv.x = 1, skala): uneven beds with dark partings and thin laminae in them, ochre and pink by turns, hollows and lumps lit from the sun, a grey crust on the tops and in patches on the walls,
+    // dark streaks of water down them; everything else in this material has uv.x = 0 and stays as it is
+    matV.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk;\nvarying vec4 vSl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSk = vec4( position, uv.x );\nvSl = vec4( 0.0, 1.0, 0.0, objectNormal.y );\n' +
+        '#if NUM_DIR_LIGHTS > 0\nvSl.xyz = inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vSk;\nvarying vec4 vSl;\n' + SUM).replace('#include <color_fragment>', '#include <color_fragment>\nif ( vSk.w > 0.5 ) {\nvec3 p = vec3( mod( vSk.x, 64.0 ), vSk.y, mod( vSk.z, 64.0 ) );\n' +
+        'float n = lfQ( p * 2.6 ), up = clamp( vSl.w, 0.0, 1.0 ), y = p.y + 0.16 * n + 0.05 * p.x, bd = lfQ( vec3( 0.5, y * 4.2, 0.5 ) ), lm = lfQ( vec3( 3.5, y * 15.0, 0.5 ) );\n' +
+        'vec3 c = diffuseColor.rgb * mix( vec3( 1.05, 0.99, 0.88 ), vec3( 1.0, 0.9, 0.87 ), bd ) * ( 0.8 + 0.3 * bd + 0.22 * lm ) * ( 0.66 + 0.34 * smoothstep( 0.0, 0.07, abs( bd - 0.47 ) + up ) );\n' +
+        'c *= max( 0.5, 1.0 + 1.3 * ( n - lfQ( ( p + vSl.xyz * 0.12 ) * 2.6 ) ) );\n' +
+        'float cr = smoothstep( 0.36, 0.64, lfQ( p * 0.9 + 9.0 ) * 0.65 + lfQ( p * 6.0 ) * 0.35 ) * ( 0.3 + 0.6 * up ), st = smoothstep( 0.55, 0.8, lfQ( vec3( p.x * 1.9, p.y * 0.22, p.z * 1.9 ) ) ) * ( 1.0 - up ) * 0.38;\n' +
+        'diffuseColor.rgb = mix( c, dot( c, vec3( 0.3333 ) ) * vec3( 0.9, 0.88, 0.84 ), cr ) * ( 1.0 - st );\n}');
+    };
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const W1 = [1, 1, 1];
@@ -317,7 +332,7 @@
     }
     { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kindAt(i) ? 1 : -1; out.barKind = (i) => bk[i]; }   // (Render: what stands on the barrier line at sample i: 1 the white wall at the start and the finish, -1 the low earth bank: a wall strike breaks grit off the wall only)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
-    const scen = new Chunks(128);
+    const scen = new Chunks(128, true);
     for (let d = 140; d < L - sStart - 2; d += 25) if (d < dFin - 100 || d > finA) for (const side of [-1, 1]) {   // the white marker posts on the bank (a red band on top)
       const i = T.idx(sAt(d)), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, g = scen.get(x, z), y = T.hy[i] + 0.5;
       if (naSR(x, z) || (SR && SR.rez[side > 0 ? 1 : 0][i] & 1)) continue;
@@ -377,6 +392,7 @@
           const sc = (p, m) => tlaC(p[0], p[2], m ? 0.1 : 1).map((v, q) => v * TEXM[q] * (m ? 1 : 0.9));
           for (let k = 0; k < K; k++) { const a = sk(k, 0), b = sk(k + 1, 0), d = sk(k + 1, 1), e = sk(k, 1), ca = sc(a, 0), cb = sc(b, 0), cd = sc(d, 1), ce = sc(e, 1); g.quadO(a, b, d, e, ca, [x, beds[0][0] - r0 * 3, z], null, [ca, cb, cd, ce]); }
         }
+        g.dUV = [1, 0];   // (rock from here on: its beds, crust and streaks are drawn by the material)
         const ring = (r, y, ox, oz, q) => out1.map(([u, v], k) => { const f = r * (1 + (crH(x + k, z + q, 106) - 0.5) * 0.07), px = x + ox + (u * cr - v * sr) * f, pz = z + oz + (u * sr + v * cr) * f; return [px, q < 0 ? nrGround(px, pz) - 0.35 : y, pz]; });
         const mixC = (a, b, t, k) => [0, 1, 2].map(q => (a[q] + (b[q] - a[q]) * t) * k);
         beds.forEach(([y0, y1, r, ox, oz], b) => {
@@ -392,6 +408,7 @@
           }
           if (b === beds.length - 1 || beds[b + 1][2] < r) { cap(below, y1, 0.65); below = null; }   // (its flat top; the next block stands on it)
         });
+        g.dUV = null;
       };
       const Lt = NRC * 32; let nR = 0, nTow = 0;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -463,20 +480,26 @@
         '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\n#else\nfloat wPh = 0.0;\n#endif\n' +
         'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
-    // the leaves: over the crowns' green a pattern of leaf clusters (0.15 and 0.06 m, fading out with the distance; in the camera's space, a Lambert material has no cameraPosition), and at a crown's outline the
-    // gaps between them, so a crown is leafy and not a smooth lump (no vertices of its own; the trunks and the dry leaves stay as they are)
-    tMat.onBeforeCompile = (sh) => { windSh(sh);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying float vLfN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
-        '#ifdef USE_INSTANCING\nvec3 lfS = vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) );\nvec3 lfW = ( instanceMatrix * vec4( position, 1.0 ) ).xyz;\n' +
-        'vec3 lfV = - ( modelViewMatrix * vec4( lfW, 1.0 ) ).xyz;\nvLf = vec4( position * lfS + instanceMatrix[3].xyz * 0.37, smoothstep( 170.0, 70.0, length( lfV ) ) );\nvLfN = dot( normalize( normalMatrix * ( mat3( instanceMatrix ) * ( objectNormal / ( lfS * lfS ) ) ) ), normalize( lfV ) );\n' +
-        '#else\nvLf = vec4( 0.0 );\nvLfN = 1.0;\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying float vLfN;\n' +
-        'float lfH( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\n' +
-        'float lfQ( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( lfH( i ), lfH( i + vec3( 1, 0, 0 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 0 ) ), lfH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( lfH( i + vec3( 0, 0, 1 ) ), lfH( i + vec3( 1, 0, 1 ) ), f.x ), mix( lfH( i + vec3( 0, 1, 1 ) ), lfH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif ( vLf.w > 0.0 && vColor.g > vColor.r * 1.06 && vColor.g > vColor.b * 1.35 ) {\n' +
-          'float lq = lfQ( vLf.xyz * 6.8 ) * 0.36 + lfQ( vLf.xyz * 17.0 ) * 0.64;\nif ( vLfN < ( lq - 0.3 ) * 0.9 * vLf.w ) discard;\ndiffuseColor.rgb *= mix( 1.0, 0.62 + 0.66 * smoothstep( 0.2, 0.8, lq ), vLf.w );\n}');
+    // the leaves and the earth of the termite mounds (no vertices of their own; fading out with the distance; in the camera's space, a Lambert material has no cameraPosition). Over a crown's green clumps of leafy twigs, 0.13 m,
+    // lit on the sun's side and dark in the gaps between, with the leaves in them, 5 cm, and its outline cut by them, so it is leafy and not a smooth lump; the green of leathery leaves is dull and greyish (the trunks stay as they are).
+    // A mound is rough in the same way: washed-out hollows and lumps of hard earth
+    const grudSh = (earth) => (sh) => { windSh(sh);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying vec4 vLs;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+        '#ifdef USE_INSTANCING\nmat3 lfM = mat3( instanceMatrix );\nvec3 lfS = vec3( dot( lfM[0], lfM[0] ), dot( lfM[1], lfM[1] ), dot( lfM[2], lfM[2] ) ), lfV = - ( modelViewMatrix * ( instanceMatrix * vec4( position, 1.0 ) ) ).xyz;\n' +
+        'vLf = vec4( lfM * position + mod( instanceMatrix[3].xyz * 0.37, 16.0 ), smoothstep( 170.0, 70.0, length( lfV ) ) );\nvLs = vec4( 0.0, 1.0, 0.0, dot( normalize( normalMatrix * ( lfM * ( objectNormal / lfS ) ) ), normalize( lfV ) ) );\n' +
+        '#if NUM_DIR_LIGHTS > 0\nvLs.xyz = inverseTransformDirection( directionalLights[ 0 ].direction, viewMatrix );\n#endif\n#else\nvLf = vec4( 0.0 );\nvLs = vec4( 0.0, 1.0, 0.0, 1.0 );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLf;\nvarying vec4 vLs;\n' +
+        SUM)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (earth ?
+          'if ( vLf.w > 0.0 ) {\nfloat lc = lfQ( vLf.xyz * 5.0 ), lt = lc - lfQ( ( vLf.xyz + vLs.xyz * 0.08 ) * 5.0 ), lq = lfQ( vLf.xyz * 16.0 );\nif ( vLs.w < ( lc * 0.6 + lq * 0.4 - 0.36 ) * 1.5 * vLf.w ) discard;\n' +
+          'diffuseColor.rgb *= mix( 1.0, max( 0.3, 0.74 + 0.34 * lc + 1.2 * lt ) * ( 0.84 + 0.32 * lq ), vLf.w );\n}' :
+          'if ( vColor.g > vColor.r * 1.06 && vColor.g > vColor.b * 1.35 ) {\ndiffuseColor.rgb *= vec3( 1.1, 0.98, 1.12 );\nif ( vLf.w > 0.0 ) {\n' +
+          'float lc = lfQ( vLf.xyz * 7.5 ), lt = lc - lfQ( ( vLf.xyz + vLs.xyz * 0.05 ) * 7.5 ), lq = lfQ( vLf.xyz * 23.0 );\nif ( vLs.w < ( lc * 0.6 + lq * 0.4 - 0.33 ) * 1.9 * vLf.w ) discard;\n' +
+          'diffuseColor.rgb *= mix( vec3( 1.0 ), max( 0.3, 0.7 + 0.5 * smoothstep( 0.22, 0.72, lc ) + 0.75 * lt ) * ( 0.62 + 0.76 * lq ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.05, 1.0, 0.94 ), lc ), vLf.w );\n}\n}'));
     };
+    tMat.onBeforeCompile = grudSh(false);
     tMat.customProgramCacheKey = () => 'isTreeWind';
+    const zMat = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); zMat.onBeforeCompile = grudSh(true); zMat.customProgramCacheKey = () => 'isTreeWindEarth';
     const gsMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });   // (the grass: a blade is one triangle, both its faces lit as the front)
     gsMat.onBeforeCompile = (sh) => { windSh(sh);   // (the light of the back faces is never used, so it is not worked out either: '#undef' drops it)
       sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSt;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
@@ -515,7 +538,7 @@
       im.onBeforeRender = (rr, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.max(0, Math.hypot(e[12] - C.x, e[14] - C.z) - R), f = clamp((d - GLOD.d0) / (GLOD.d1 - GLOD.d0), 0, 1);
         im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); };
       im.onAfterRender = () => { im.count = all; im.geometry.setDrawRange(0, Infinity); }; };   // (whole again after it is drawn: who counts the world, counts the same one every time)
-    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 0 ? pMat : k === 2 ? gsMat : tMat, k === 2 ? 30 : 256));
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 0 ? pMat : k === 2 ? gsMat : k === 5 ? zMat : tMat, k === 2 ? 30 : 256));
     const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
     const NEAR = 60;
