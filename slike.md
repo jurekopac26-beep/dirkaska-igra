@@ -22,3 +22,5 @@ Levo prej (osnova veje `9f1cafa6`), desno potem (koda za izris `eff04efe`; pozne
 - `koncno-<m>m.jpg`: dan, VISOKA (60, 482, 1236, 1262, 1278, 1492, 2042, 2566 in 2640 m)
 - `koncno-nizka-<m>m.jpg`: NIZKA (60, 1262 in 1492 m)
 - `koncno-dez-<m>m.jpg`, `koncno-noc-<m>m.jpg`: dež in noč (482, 1262 in 2640 m)
+- stavbe od blizu, prosta kamera, samo potem: `koncno-hisa-1250m.jpg`, `koncno-kasba-1238m.jpg`, `koncno-hisa-soteska-2650m.jpg`, na NIZKI
+  `koncno-nizka-…`. Kasba stoji ~55 m od ceste pod robom; njen vogal proti hribu je zasut s pobočjem (lega je ista kot prej).
