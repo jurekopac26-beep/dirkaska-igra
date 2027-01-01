@@ -243,7 +243,6 @@
   let T, LOD, edge = null; API.sync.push(() => { ({ T, LOD } = API); });
 
   const LOW = [0.57, 0.455, 0.375], HIGH = [0.56, 0.475, 0.405];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
-  const DUST = [0.86, 0.79, 0.71];   // the cloud behind the cars: the same granite, ground fine (pale, pinkish; not the yellow of a clay road)
   const key = (x, z) => Math.round(Math.fround(x) * 4096) * 67108864 + Math.round(Math.fround(z) * 4096);
   const nA = valueNoise2(6113, 1), nB = valueNoise2(6127, 1), nC = valueNoise2(6131, 1);
   const up = (y) => sstep(150, 290, y);   // 0 in the forest, 1 above the treeline
@@ -489,7 +488,7 @@
 
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
     const r = gr.call(this, ctx, rid, o);
-    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out) ctx.out.dust = DUST; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
+    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out && T.def.dust) ctx.out.dust = T.def.dust.col; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
     return r;
   };
   if (gr) { Object.assign(wr, gr); World.ext.goreRob = wr; }
