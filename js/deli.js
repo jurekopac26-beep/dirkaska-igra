@@ -45,6 +45,7 @@ var DELI = (function () {
   // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it),
   // legs: a wing's legs no further in than this |z| (a top in two halves, a prototype's pontoon tails: 16 on two legs then, no fin in the middle) }
   function krilo(K, n, m, M) {
+    if (m.v && DELI.krila && DELI.krila[m.v]) return DELI.krila[m.v](K, n, m, M);   // (an off-roader's roof, a pick-up's bed: js/deli/spojlerji.js)
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
     const TOP = m.top, at = (q, z) => q.length > 2 ? q[2] + q[3] * Math.min(1, Math.max(0, (q[1] - Math.abs(z || 0)) / (q[1] * 0.62))) : q[1];   // ([x, wt, yt, cr]: crowned across as a loft's section)
     const RY = (x, z) => { if (!TOP) return K.topY(x, z || 0); if (x <= TOP[0][0]) return at(TOP[0], z); for (let i = 1; i < TOP.length; i++) if (x <= TOP[i][0]) { const a = TOP[i - 1], b = TOP[i], ya = at(a, z); return ya + (at(b, z) - ya) * (x - a[0]) / (b[0] - a[0]); } return at(TOP[TOP.length - 1], z); };
@@ -371,11 +372,30 @@ var DELI = (function () {
   const seg = (K, k) => K.hi ? k : Math.max(6, Math.round(k * 0.6));   // (a round shape's segments: fewer on Normalni)
   const has = (id) => !!BUILD[id] || id === 'platisca';
   function build(K, id, n, m, M) { const b = BUILD[id]; if (!b || !m) return false; b(K, n, m, M); return true; }
+  // THE FOUR SPOILERS (1. 1. 2027, P2j): the aero kit is three elements (the front, the side and the lower rear spoiler), the wing the fourth;
+  // the first of their 16 options is the stock part (never kept: the element is left out). Who has the kit or the old wing 1 (an older save,
+  // peer or replay; a number: fitted, a list: bought) has the same parts one by one, their effect and worth the same; what is there of the
+  // three already stays. Nothing of the old in it: o as it is
+  const AERO3 = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], SPOJLERJI = AERO3.concat('krilo');
+  const AERO_IZ = (n) => n === 1 ? [2, 0, 0] : n === 2 ? [0, 2, 0] : n === 3 ? [3, 3, 0] : n === 4 ? [0, 0, 4] : [n, n, n];   // (the kit's option → the three's)
+  function split(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const w = o.krilo, w1 = Array.isArray(w) ? w.includes(1) : +w === 1; if (o.aero === undefined && !w1) return o;
+    const out = Object.assign({}, o), a = o.aero, one = (L) => L.filter((n, i) => n && L.indexOf(n) === i); delete out.aero;
+    if (w1) out.krilo = Array.isArray(w) ? one(w.map(n => n === 1 ? 2 : n)) : 2;
+    if (a === undefined) return out;
+    AERO3.forEach((id, i) => {
+      if (Array.isArray(a)) { const L = one((Array.isArray(out[id]) ? out[id] : []).concat(a.map(n => AERO_IZ(n)[i]))); if (L.length) out[id] = L; }
+      else if (!(out[id] >= 1) && +a >= 1 && AERO_IZ(+a)[i]) out[id] = AERO_IZ(+a)[i];
+    });
+    return out;
+  }
   // a car's fitted parts as a vehicle can show them: an object of the elements DELI knows, options 1..16 (M: only those it has a mount for)
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
+    deli = split(deli);
     const mounts = M && M.def && M.def.mounts;
-    for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= 1 && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
+    for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= (SPOJLERJI.includes(id) ? 2 : 1) && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
     return out;
   }
   // the drawn parts' key (render.js: a car with parts has a body of its own, cached by it): '' when nothing of them shows on M
@@ -401,5 +421,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, split, SPOJLERJI, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

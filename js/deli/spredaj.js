@@ -58,11 +58,13 @@
     if (K.hi) { disc(K, add3(c, ax, 0.0028), ax, r * 0.42, Math.max(6, k - 4), [Math.min(1, lens[0] * 0.8 + 0.2), Math.min(1, lens[1] * 0.8 + 0.2), Math.min(1, lens[2] * 0.8 + 0.2)], o);
       disc(K, add3(c, ax, 0.0036), ax, r * 0.14, 6, [1, 0.98, 0.9], o); } };
 
-  // ================================================================ aero: the kit round the car's foot (the bumpers' lips, the skirts, the
-  // diffuser, the arches' flares), in place of the stock lips under the bumpers
-  DELI.skirts = (n) => !!n && n !== 1 && n !== 4;   // (the aero options with skirts along the sills: lovilci_blata's front flaps ahead of them)
-  DELI.frontLip = (n) => !!n && n !== 2 && n !== 4;   // (the aero options with a lip or a splitter under the front: vlecne_kljuke's behindLip)
-  function aero(K, n, m, M) {
+  // ================================================================ the spoilers round the car's foot, each an element of its own, in place of
+  // the stock part there: spojler_spredaj (the front bumper's lip, splitter, canards), spojler_strani (the skirts along the sills, the
+  // arches' flares), spojler_zadaj (the rear bumper's corner lips, the diffuser). The option of the same number on all three is one kit; the
+  // first option is the stock part (never drawn here). The mounts of all three: mounts.aero (DELI.mesta, js/deli/spojlerji.js)
+  DELI.skirts = (n) => !!n;   // (skirts fitted along the sills: lovilci_blata's front flaps ahead of them)
+  DELI.frontLip = (n) => !!n;   // (a lip or a splitter fitted under the front: vlecne_kljuke's behindLip)
+  function spojler(K, n, m, M, el) {
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
     const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
@@ -92,14 +94,16 @@
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
     const WR = m.wr || W;   // (wr: the tail's half width where it is not the nose's: a single-seater's diffuser)
-    const rearLips = (col) => { for (const sd of [-1, 1]) { let zb = WR * 0.985;
+    const rearLips = (col, k = 1, edge) => { for (const sd of [-1, 1]) { let zb = WR * 0.985;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
-      const za = sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36, ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028, yr - 0.02], [xr - 0.02, yr - 0.045], [xr + 0.12, yr - 0.04]].map(([x, y]) => [x, y, sd * z]);
-      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], col, col, col, oR); } };
+      let za = m.lipZ != null ? m.lipZ : sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36; if (zb - za < 0.03 && m.lipZ == null) za = 0;   // (lipZ: where they begin on a narrow tail, LISICA's; a tail narrower still: one lip across it)
+      const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * k, yr - 0.02], [xr - 0.02 * k, yr - 0.02 - 0.025 * k], [xr + 0.12, yr - 0.015 - 0.025 * k]].map(([x, y]) => [x, y, sd * z]);
+      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], (q, e) => e === 2 && edge ? edge : col, col, col, oR); } };   // (k: how deep and far out; edge: its foot's colour)
     // (round a centre exit a gap g in the valance, the plate and the fins: its tips and cut-out between them, fins along its edges)
-    const diffuser = (col, k, fin) => { const D = Math.min(0.36, ez), y = yr - 0.05, g = cx && cx + 0.006 < D - 0.05 ? cx + 0.006 : 0, V = WR - 0.075;
+    const diffuser = (col, k, fin, w = 1) => { const D0 = Math.min(0.36, ez), g = cx && cx + 0.006 < D0 - 0.05 ? cx + 0.006 : 0, D = g ? D0 : D0 * w, y = yr - 0.05, V = WR - 0.075; if (g) k = Math.min(k, 4);   // (w: how wide; round a middle pipe as wide as ever, its fins clear of it)
       const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02, y + 0.075, z1], [xr - 0.02, y + 0.075, z0]], 0.01, col, oR);
-      const fin_ = (z) => K.endplate([[xr + 0.17, y - 0.002], [xr + 0.04, y - 0.03], [xr - 0.026, y - 0.03], [xr - 0.02, y + 0.072]], z, 0.008, fin || col, oR);
+      const fin_ = (z) => { if (m.finIn && !g && Math.abs(Math.abs(z) - m.finIn[0]) < m.finIn[1]) z = Math.sign(z) * m.finIn[2];   // (finIn: a pipe or a tow strap at ±z, half its room, where a fin there goes instead)
+        K.endplate([[xr + 0.17, y - 0.002], [xr + 0.04, y - 0.03], [xr - 0.026, y - 0.03], [xr - 0.02, y + 0.072]], z, 0.008, fin || col, oR); };
       if (!g) { K.box(xr + 0.06, y + 0.035, 0, 0.13, 0.045, 2 * V, 0, BP, null, false, oR);   // (the valance: the diffuser's channel set into it)
         plate(-D, D); for (let i = 0; i < k; i++) fin_(-D * 0.82 + 2 * D * 0.82 * i / (k - 1)); return; }
       if (m.valY != null) { K.box(xr + 0.06, m.valY, 0, 0.13, 0.045, 2 * V, 0, BP, null, false, oR);   // (valY: the valance's foot over the tips, one across: JASTREB's twin pipes under the middle)
@@ -112,25 +116,47 @@
     const flares = (col, out) => { if (m.flares === false) return; for (const A of K.arches) for (const sd of [-1, 1]) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws);   // (wsF, wsR: the front, the rear arch's side)
       K.flare(A.x, A.r - (m.archIn != null ? m.archIn : 0.012), A.r + 0.07, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' });   // (archIn: its inner edge into the arch; a small arch round its tyre: less)
       if (K.hi) for (let i = 0; i < 5; i++) { const a = 0.35 + (Math.PI - 0.7) * i / 4, r = A.r + 0.035; K.rect(A.x + Math.cos(a) * r / K.sx, A.y + Math.sin(a) * r, sd * (wa + out + 0.001), 0.012, 0.012, [0.8, 0.81, 0.84], { dir: sd < 0 ? '-z' : 'z', part: 'body' }); } } };
-    const keepF = () => m.lipF && stock(m.lipF, oF), keepR = () => m.lipR && stock(m.lipR, oR);   // (a car without a stock lip there: none)
-    const D2 = K.shade(P, 0.5);
-    switch (n) {
-      case 1: lip(BP, 0.035, 0.035); keepR(); break;                                   // sprednji spojler
-      case 2: keepF(); if (m.sill) skirts(BP, 0.022, 0.012); else rearLips(BP); keepR(); break;   // pragovi (a car without sills: the tail's corner lips)
-      case 3: lip(BP, 0.035, 0.035); if (m.sill) skirts(BP, 0.022, 0.012); else rearLips(BP); keepR(); break;   // spojler in pragovi
-      case 4: keepF(); diffuser(BP, 4, GR); break;                                      // difuzor
-      case 5: case 6: { const c = n === 6 ? P : GR;                                    // cestni (lakiran: in the body's paint)
-        lip(c, 0.045, 0.045); skirts(c, 0.03, 0.02); rearLips(c); keepR(); break; }
-      case 7: case 8: { const c = n === 8 ? P : GR;                                    // športni: a deeper lip with a black blade, the skirts' step, a diffuser
-        lip(c, 0.06, 0.055, { edge: BP }); skirts(c, 0.038, 0.03, BP); rearLips(c); diffuser(BP, 3); break; }
-      case 9: splitter(BP, 0.09, BP); canards(BP, 1); skirts(BP, 0.04, 0.03); diffuser(BP, 4, GR); break;   // dirkalni
-      case 10: lip(BP, 0.045, 0.045); skirts(BP, 0.075, 0.02); flares(BP, 0.075); rearLips(BP); keepR(); break;   // široki
-      case 11: case 12: { const c = n === 12 ? P : BP;                                 // paket GT (lakiran: the blades black)
-        lip(c, 0.05, 0.03); splitter(BP, 0.11, c); canards(c, 2); skirts(c, 0.045, 0.035, n === 12 ? BP : null); diffuser(BP, 4, n === 12 ? D2 : GR); break; }
-      case 13: lip(CF, 0.045, 0.045); skirts(CF, 0.03, 0.02); rearLips(CF); keepR(); break;                          // karbonski cestni
-      case 14: splitter(CF, 0.11, CF2); canards(CF, 2); skirts(CF, 0.045, 0.035); diffuser(CF, 4, CF2); break;      // karbonski GT
-      case 15: lip(CF, 0.05, 0.045); skirts(CF, 0.075, 0.025); flares(CF, 0.075); diffuser(CF, 3, CF2); break;      // karbonski široki
-      case 16: splitter(CF, 0.12, CF2, RED); canards(CF, 2); skirts(CF, 0.075, 0.035, RED); flares(CF, 0.075); diffuser(CF, 3, CF2); break;   // karbonski dirkalni
+    const keepR = () => m.lipR && stock(m.lipR, oR);   // (a car without a stock lip there: none)
+    const D2 = K.shade(P, 0.5), body = (bare) => n % 2 ? bare : P;   // (the lacquered kits: in the body's paint)
+    if (el === 0) switch (n) {
+      case 2: lip(BP, 0.035, 0.035); break;                                            // spodnji rob
+      case 3: lip(BP, 0.045, 0.03, { edge: GR }); break;                                // ostri rob
+      case 4: lip(BP, 0.04, 0.035); canards(BP, 1); break;                             // rob s krilci
+      case 5: case 6: lip(body(GR), 0.045, 0.045); break;                              // cestni (lakiran)
+      case 7: case 8: lip(body(GR), 0.06, 0.055, { edge: BP }); break;                 // športni: a deeper lip with a black blade
+      case 9: splitter(BP, 0.09, BP); canards(BP, 1); break;                           // dirkalni
+      case 10: lip(BP, 0.05, 0.05, { edge: AL }); break;                                           // široki
+      case 11: case 12: lip(body(BP), 0.05, 0.03); splitter(BP, 0.11, body(BP)); canards(body(BP), 2); break;   // GT (lakiran: the blade black)
+      case 13: lip(CF, 0.045, 0.045); break;                                           // karbonski cestni
+      case 14: splitter(CF, 0.11, CF2); canards(CF, 2); break;                         // karbonski GT
+      case 15: lip(CF, 0.05, 0.05, { edge: AL }); break;                                            // karbonski široki
+      case 16: splitter(CF, 0.12, CF2, RED); canards(CF, 2); break;                    // karbonski dirkalni
+    } else if (el === 1) switch (n) {
+      case 2: skirts(BP, 0.022, 0.012); break;                                         // pragovi
+      case 3: skirts(BP, 0.042, 0.012); break;                                         // ostri pragovi
+      case 4: skirts(BP, 0.03, 0.022, GR); break;                                      // pragovi z robom
+      case 5: case 6: skirts(body(GR), 0.03, 0.02); break;
+      case 7: case 8: skirts(body(GR), 0.038, 0.03, BP); break;
+      case 9: skirts(BP, 0.04, 0.03, P); break;
+      case 10: skirts(BP, 0.075, 0.02); flares(BP, 0.075); break;
+      case 11: case 12: skirts(body(BP), 0.045, 0.035, n === 12 ? BP : AL); break;
+      case 13: skirts(CF, 0.03, 0.02); break;
+      case 14: skirts(CF, 0.045, 0.035, AL); break;
+      case 15: skirts(CF, 0.075, 0.025); flares(CF, 0.075); break;
+      case 16: skirts(CF, 0.075, 0.035, RED); flares(CF, 0.075); break;
+    } else switch (n) {
+      case 2: rearLips(BP); keepR(); break;                                            // zadnji rob
+      case 3: diffuser(BP, 2, BP, 0.7); break;                                                  // mali difuzor
+      case 4: diffuser(BP, 4, GR); break;                                              // difuzor
+      case 5: case 6: rearLips(body(GR)); keepR(); break;
+      case 7: case 8: rearLips(body(GR)); diffuser(BP, 3); break;
+      case 9: diffuser(BP, 5, RED); break;
+      case 10: rearLips(BP, 1.25, GR); keepR(); break;
+      case 11: case 12: rearLips(body(BP)); diffuser(BP, 5, n === 12 ? D2 : AL); break;
+      case 13: rearLips(CF); keepR(); break;
+      case 14: diffuser(CF, 4, CF2); break;
+      case 15: rearLips(CF, 1.25, CF2); diffuser(CF, 3, CF2); break;
+      case 16: rearLips(CF, 1.25, RED); diffuser(CF, 5, RED); break;
     }
   }
 
@@ -386,7 +412,8 @@
     }
   }
 
-  DELI.add('aero', aero);
+  // (m.v: the vehicles without a car's foot, js/deli/spojlerji.js)
+  ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'].forEach((id, el) => DELI.add(id, (K, n, m, M) => (DELI.noga && DELI.noga[m.v] || spojler)(K, n, m, M, el)));
   DELI.add('hauba', hauba);
   DELI.add('maska', maska);
   DELI.add('zmigavci', zmigavci);

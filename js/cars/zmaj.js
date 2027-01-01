@@ -178,8 +178,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const ring = (x, y0, y1, zw, c) => [[x, y0, -zw + c], [x, y0, zw - c], [x, y0 + c, zw], [x, y1 - c, zw], [x, y1, zw - c], [x, y1, -zw + c], [x, y1 - c, -zw], [x, y0 + c, -zw]];
         K.part('bumperF', () => {
           K.skin([ring(1.7, 0.17, 0.47, 0.87, 0.04), ring(2.02, 0.15, 0.52, 0.87, 0.05), ring(2.08, 0.17, 0.5, 0.8, 0.05)], P, B, P);
-          // (the garage's kit in place of the splitter, its end plates and dive planes: mounts.aero; the second and the fourth keep them)
-          const ae = K.deli('aero', () => {}), keepA = !ae || ae === 2 || ae === 4;
+          // (the garage's kit in place of the splitter, its end plates and dive planes: mounts.aero; a kit without a front spoiler keeps them)
+          K.deli('aero', () => {}); const keepA = !(K.fitted && K.fitted.spojler_spredaj);
           if (keepA) K.wingPlank(2.16, 0.12, 1.84, 0.13, 0.024, -0.86, 0.86, B);
           K.rect(2.081, 0.19, 0, 1.5, 0.04, B);
           K.rect(2.083, 0.335, 0, 0.88, 0.25, B);   // (the opening the radiator fills: black once the grille is gone)
@@ -226,7 +226,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin([ring(-2.12, 0.21, 0.47, 0.8, 0.04), ring(-2.07, 0.19, 0.5, 0.87, 0.05), ring(-1.84, 0.21, 0.48, 0.87, 0.04)], P, P, B);
           // the tow eye (the garage's tow points in its place: mounts.vlecne_kljuke; over the garage's diffuser with its kit)
           const vk = K.deli('vlecne_kljuke', () => {});
-          if (!vk) K.box(-2.12, K.fitted && K.fitted.aero ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
+          if (!vk) K.box(-2.12, K.fitted && K.fitted.spojler_zadaj ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
         }, { hinge: [[-2.0, 0.48, -0.75], [-2.0, 0.48, 0.75]] });
         K.deli('auspuh', () => K.exhaust(-2.15, 0.2, -0.52, 0.05, 0.3, { part: 'body', n: 6 }));   // (the garage's in its place: mounts.auspuh, mirrored)
         K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's on the boot lid: mounts.prtljaznik)

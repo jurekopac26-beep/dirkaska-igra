@@ -163,7 +163,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the dive planes on the bumper's corners (two a side, their trailing edges up: thin, a face over and one under)
         const fin = (pts, col, o) => { K.face(pts, col, o); K.face(pts.slice().reverse().map(p => [p[0], p[1] - 0.01, p[2]]), col, o); };
         // (a garage's kit with canards of its own: these make room for them)
-        K.part('bumperF', () => { if (K.fitted && [9, 11, 12, 14, 16].includes(K.fitted.aero)) return; for (const s of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.46, 0.38, 2.28, 0.43], [2.48, 0.25, 2.3, 0.31]]) {
+        K.part('bumperF', () => { if (K.fitted && [4, 9, 11, 12, 14, 16].includes(K.fitted.spojler_spredaj)) return; for (const s of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.46, 0.38, 2.28, 0.43], [2.48, 0.25, 2.3, 0.31]]) {
           const q = [[x0, y0, s * 0.86], [x1, y1, s * 0.93], [x1, y1, s * 1.0], [x0, y0, s * 0.97]]; fin(s < 0 ? q.slice().reverse() : q, B);
         } }, { hinge: [[2.24, 0.45, -0.8], [2.24, 0.45, 0.8]] });
         // the splitter under the nose (its top, its underside, its leading edge)
