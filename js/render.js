@@ -13019,7 +13019,7 @@ const Render = (function () {
   }
   function bowStep(dt) {
     if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
-    bowMesh();
+    bowMesh(); bow.mesh.material.depthTest = true;   // (it stands in the sky, behind the land: a rock by the road, a hillside or a car in front hides it)
     bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
     bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
     const m = bow.mesh, D = camera.far * 0.7, sl = Math.hypot(sunOff[0], sunOff[2]), el = Math.min(Math.atan2(sunOff[1], sl), 0.35);
