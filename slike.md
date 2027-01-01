@@ -8,3 +8,8 @@ Veja `grafika/meje-P6-0101`. Kamera za avtom, 22 avtov, 1280 × 720 z deviceScal
 - `seoul-1600-prej.jpg`, `seoul-1600-potem.jpg`: Seul, 1600 m, gneča (284 / 909 → 237 / 770)
 - `monaco-800-nocdez-prej.jpg`, `monaco-800-nocdez-potem.jpg`: Monako, 800 m, noč in dež, gneča (322 / 872 → 282 / 872)
 - `pembrey-0-prej.jpg`, `pembrey-0-potem.jpg`: Pembrey, štart s polno mrežo in boksi (286 / 952 → 233 / 703)
+
+Združeno s krogom 17, kjer ima vsak tekmec svoje dele (prej: krog 17 brez te veje; potem: z njo):
+
+- `gudauri-900-krog17-prej.jpg`, `gudauri-900-krog17-potem.jpg`: Gudauri, 900 m (331 / 1657 → 180 / 853)
+- `monaco-800-nocdez-krog17-prej.jpg`, `monaco-800-nocdez-krog17-potem.jpg`: Monako, 800 m, noč in dež (334 / 991 → 231 / 872)
