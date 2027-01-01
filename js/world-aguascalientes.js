@@ -961,10 +961,10 @@
           s *= mix(vec3(1.0), mix(vec3(0.985, 1.0, 1.0), vec3(1.025, 1.0, 0.96), smoothstep(0.35, 0.65, p + (a.a - 0.5) * 0.3)), k * 0.8);   // (greyer and redder earth)
           s = mix(s, dot(gc, vec3(0.3, 0.59, 0.11)) * vec3(1.43, 1.21, 0.86) * (0.95 + g * 0.7), k * vAgD.x * smoothstep(0.67 - 0.14 * w, 0.83 - 0.14 * w, a.r) * 0.85);   // (the blades of straw)
           agE = dot((a.gb - 0.502) * vAgD.x, vAgD.zw) * k; agK = k;
-          if (uAgW > 0.0) {   // the rain: the soaked earth darker and fuller in colour (with applyRoad's x 0.64 about 0.72 of the dry one), puddles of muddy water in the hollows, a darker rim of mud round each
-            float q = p * 0.72 + a.a * 0.28 + (a.r - ${M}) * 0.12 * vAgD.x - 0.05 * w, W = uAgW * k; agV = smoothstep(0.625, 0.645, q) * vAgR.w * k * smoothstep(0.3, 0.9, uAgW);
-            float l = dot(s, vec3(0.3, 0.59, 0.11)); s = mix(s, max(vec3(0.0), mix(vec3(l), s, 1.3)) * (1.14 - 0.16 * smoothstep(0.54, 0.63, q) * vAgR.w), W);
-            s = mix(s, gc * vec3(1.06, 1.0, 0.92), agV * 0.9); agE *= 1.0 - agV;
+          if (uAgW > 0.0) {   // the rain: the soaked earth darker and fuller in colour (with applyRoad's x 0.64 about 0.72 of the dry one), puddles of muddy water in the hollows: shallow and clear at the edge, the ground shows through, muddier towards the middle; a darker belt of soaked mud round each
+            float q = p * 0.72 + a.a * 0.28 + (a.r - ${M}) * 0.2 * vAgD.x - 0.05 * w, W = uAgW * k; agV = smoothstep(0.598, 0.69, q) * vAgR.w * k * smoothstep(0.3, 0.9, uAgW);
+            float l = dot(s, vec3(0.3, 0.59, 0.11)); s = mix(s, max(vec3(0.0), mix(vec3(l), s, 1.3)) * (1.14 - 0.24 * smoothstep(0.52, 0.63, q) * vAgR.w), W);
+            s = mix(s, gc * vec3(1.06, 1.0, 0.92), agV * 0.85); agE *= 1.0 - agV;
           }
           diffuseColor.rgb = s;
         }`).replace('#include <fog_fragment>', `#ifdef USE_FOG
