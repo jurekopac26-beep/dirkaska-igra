@@ -14,7 +14,7 @@ vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'data', 'de
 let n = 0, bad = 0;
 const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const EL = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'krilo'], TRI = EL.slice(0, 3), only = process.argv.slice(2);
-const FLEET = C.MODELS.filter(m => !m.retired && m.def && m.def.mounts && (!only.length || only.includes(m.id)));
+const FLEET = require('./lib/avti.js').samoAvti(C.MODELS.filter(m => !m.retired && m.def && m.def.mounts && (!only.length || only.includes(m.id))));   // (AVTI: only the changed cars)
 
 // ---- the shop
 const opts = {}; for (const el of EL) opts[el] = DATA.elementi.find(e => e.id === el).kategorije.flatMap(k => k.moznosti);
@@ -67,6 +67,6 @@ for (const M of FLEET) { const mo = DELI.mesta ? DELI.mesta(M) || M.def.mounts :
   for (const el of EL) { if (!mo[el] && !M.def.mounts[el]) { none.push(`${M.id} ${el}`); continue; }
     const pic = []; for (let k = 2; k <= 16; k++) { const g = Render.deliMesh(M, el, k, undefined, true), L = g ? mesh(g) : []; if (!L.some(l => l.P.length)) none.push(`${M.id} ${el} ${k}`); pic.push(picture(L, VIEW[el])); }
     for (let i = 0; i < 15; i++) for (let j = 0; j < i; j++) { const d = differ(pic[i], pic[j]); if (!least[el] || d < least[el][0]) least[el] = [d, `${M.id} ${j + 2}/${i + 2}`]; if (d < 1) same.push(`${M.id} ${el} ${j + 2}/${i + 2} ${d.toFixed(1)}`); } } }
-check(`a place for each of the four and all 15 drawn, on every one of ${FLEET.length} vehicles`, !none.length && (only.length || FLEET.length === 76), none.slice(0, 12).join('; '));
+check(`a place for each of the four and all 15 drawn, on every one of ${FLEET.length} vehicles`, !none.length && (only.length || process.env.AVTI || FLEET.length === 76), none.slice(0, 12).join('; '));
 check('no two of a vehicle\'s 15 alike: at least 1 dm² of the picture differs', !same.length, same.length ? `${same.length}: ${same.slice(0, 30).join('; ')}` : 'least ' + Object.entries(least).map(([k, [d, id]]) => `${k} ${d.toFixed(1)} ${id}`).join(', '));
 console.log(`\n${bad ? 'FAIL' : 'OK'}: ${n - bad}/${n} checks (${((Date.now() - t0) / 1000).toFixed(1)} s)`); process.exit(bad ? 1 : 0);

@@ -75,7 +75,9 @@
     // the front lip under the bumper's face: d out in front of it, h under its foot (ends drawn back and thinner)
     const LI = m.lipIn != null ? m.lipIn : 0.12, lip = (col, d, h, o2) => { o2 = o2 || {}; const ring = (z, k) => [[xf - LI, yf + 0.004], [xf + 0.004, yf + 0.03], [xf + d * k, yf - h * 0.35], [xf + d * k - 0.006, yf - h * k], [xf - LI, yf - h * k + 0.008]].map(([x, y]) => [x, y, z]);   // (LI: how far in under the bumper, lipIn)
       const zs = K.hi ? [-W, -W * 0.9, -W * 0.5, W * 0.5, W * 0.9, W] : [-W, -W * 0.88, W * 0.88, W], ks = K.hi ? [0.45, 1, 1, 1, 1, 0.45] : [0.45, 1, 1, 0.45];
-      K.skin(zs.map((z, i) => ring(z * 0.985, ks[i])), (k, e) => e === 2 && o2.edge ? o2.edge : col, col, col, oF); };
+      K.skin(zs.map((z, i) => ring(z * 0.985, ks[i])), (k, e) => e === 2 && o2.edge ? o2.edge : col, col, col, oF);
+      if (o2.edge) { const y0 = yf + 0.03, y1 = yf - h * 0.35, at = (q) => [xf + 0.004 + (d - 0.004) * q + 0.0012, y0 + (y1 - y0) * q + 0.0012], a = at(1 - 0.016 / Math.hypot(d, y0 - y1)), b = at(0.99), z = W * 0.88;   // (edge: a 15 mm strip along the top of the blade's edge too, seen from above)
+        fc(K, [[a[0], a[1], -z], [a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], -z]], o2.edge, [0.6, 0.8, 0], oF); } };
     // a flat splitter blade under the bumper, d out in front, with the face down to it; endplates
     const splitter = (col, d, ep, edge) => { const y = yf - 0.06, Wz = W + 0.015;
       K.plate([[xf - 0.12, y, -Wz], [xf - 0.12, y, Wz], [xf + d, y, Wz - 0.05], [xf + d, y, -Wz + 0.05]], 0.012, col, oF);
@@ -123,7 +125,7 @@
       case 3: lip(BP, 0.07, 0.025, { edge: AL }); break;                                // ostri rob
       case 4: lip(BP, 0.055, 0.035, { edge: RED }); canards(BP, 1); break;                             // rob s krilci
       case 5: case 6: lip(body(GR), 0.045, 0.045); break;                              // cestni (lakiran)
-      case 7: case 8: lip(body(GR), 0.06, 0.055, { edge: BP }); break;                 // športni: a deeper lip with a black blade
+      case 7: case 8: lip(body(GR), 0.06, 0.055, { edge: RED }); break;                 // športni: a deeper lip with a red edge
       case 9: splitter(BP, 0.09, BP); canards(BP, 1); break;                           // dirkalni
       case 10: splitter(BP, 0.075, BP, AL); break;                                   // široki
       case 11: case 12: lip(body(BP), 0.05, 0.03); splitter(BP, 0.11, body(BP)); canards(body(BP), 2); break;   // GT (lakiran: the blade black)
@@ -134,13 +136,13 @@
     } else if (el === 1) switch (n) {
       case 2: skirts(BP, 0.022, 0.012); break;                                         // pragovi
       case 3: skirts(BP, 0.042, 0.012, AL); break;                                         // ostri pragovi
-      case 4: skirts(BP, 0.03, 0.022, GR); break;                                      // pragovi z robom
-      case 5: case 6: skirts(body(GR), 0.03, 0.02); break;
-      case 7: case 8: skirts(body(GR), 0.038, 0.03, BP); break;
+      case 4: skirts(BP, 0.03, 0.022, RED); break;                                      // pragovi z robom
+      case 5: case 6: skirts(body(GR), 0.05, 0.034); break;
+      case 7: case 8: skirts(body(GR), 0.038, 0.03, RED); break;
       case 9: skirts(BP, 0.04, 0.03, P); break;
       case 10: skirts(BP, 0.075, 0.02); flares(BP, 0.075); break;
       case 11: case 12: skirts(body(BP), 0.045, 0.035, n === 12 ? BP : AL); break;
-      case 13: skirts(CF, 0.055, 0.03); break;
+      case 13: skirts(CF, 0.055, 0.03, P); break;
       case 14: skirts(CF, 0.065, 0.035, AL); break;
       case 15: skirts(CF, 0.075, 0.025, AL); flares(CF, 0.075); break;
       case 16: skirts(CF, 0.075, 0.035, RED); flares(CF, 0.075); break;
