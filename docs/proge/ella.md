@@ -278,4 +278,4 @@ Na NIZKI in SREDNJI je šop nizek dežnik (5 oglišč, 4 trikotniki) z rastlinam
 **Manjka**:
 - njive pri 1668 in 2000 m (šopi na goli zemlji; ideja: nizka greda temne zemlje z rozetami listov v istem `IChunks`; na NIZKI je vseh šopov 689, na VISOKI 2465); deblo brez krošnje pri 1668 m (vzrok ni najden);
 - testi (`gfx`, `ograje`, `perf`, `world`, povezani v Node), čas sličice na vseh treh ravneh, živali, dež in noč na novih zidovih;
-- slike prej/potem 2. kroga na `slike/ella-P18-0101` (tam je samo 1. krog). Barve suhega rastja pri 1100 m čakajo na odločitev uporabnika.
+- slike prej/potem 2. kroga: na `slike/ella-P18-0101` so štirje pari z vmesnih pregledov (`k2-…`: 1800, 2350, 3350, 3606 m), ostala mesta in NIZKA manjkajo. Barve suhega rastja pri 1100 m čakajo na odločitev uporabnika.
