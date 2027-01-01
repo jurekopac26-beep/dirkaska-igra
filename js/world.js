@@ -4723,22 +4723,32 @@ const World = (function () {
   const THIN_FAR = { canaries: TF_B, ella: TF_B, koror: TF_B, savusavu: TF_B, medeu: TF_B, llogara: TF_B };
   const thinFar = () => { const d = T && T.def; if (!d || d.test || d.pending) return null; return THIN_FAR[d.id] || null; };
   // (1. 1. 2027, N1) no tree where a car that flies off the road comes to: on these tracks no barrier holds it (def.unfenced), it is put back 10 m
-  // from the road's edge. ZALET[id]: metres from the asphalt's edge in which no tree stands, a tree asked for by its place on the map (keep)
-  // neither. A tree behind a wall or a rail (T.rock) stays; a car comes behind a rail from its beginning, so the wall runs on from 30 m before
-  // the tree (three times its distance from the asphalt, if that is more: a car leaving the road at 18 degrees) to 6 m past it. In the ZALET_ROB
-  // metres beyond, the trees the rule by the road (THIN) leaves out are planted after all: the edge of the forest, drawn back, is as close as it
-  // grows. What is a tree: as THIN has it; a shape's userData.drevo (its height; 0: none) says otherwise
-  const ZALET = { chamarel: 15, tianmen: 15, kanaba: 15, rastro: 15, katu: 15 }, ZALET_ROB = 5;
-  const zalet = () => { const d = T && T.def; return !d || d.test || d.pending ? 0 : ZALET[d.id] || 0; };
+  // from the road's edge. ZALET[id] = [metres from the asphalt's edge in which no tree stands, a tree asked for by its place on the map (keep)
+  // neither; metres beyond them in which the trees the rule by the road (THIN) leaves out are planted after all: the edge of the forest, drawn
+  // back, is as close as it grows (Kanaba: none, its bamboo drawn back makes the edge)]. A tree behind a wall or a rail (T.rock) stays if
+  // it stops a car on every straight way to the tree, from the road's edge up to ZALET_POT metres away (past a rail's beginning, across
+  // the inside of a bend: mimoStene). What is a tree: as THIN has it; a shape's userData.drevo (its height; 0: none) says otherwise
+  const ZALET = { chamarel: [15, 5], tianmen: [15, 5], kanaba: [15, 0], rastro: [15, 5], katu: [15, 5] }, ZALET_POT = 55;
+  const zalet = () => { const d = T && T.def; return !d || d.test || d.pending ? null : ZALET[d.id] || null; };
+  // a car's way to (x, z), abeam of sample i on side s (1 right, -1 left) of the road, past the wall A there; true too where the wall ends within 6 m past the place
+  function mimoStene(x, z, i, s, A) {
+    const a = Math.max(0, i - Math.round(2 * ZALET_POT / T.ds)), b = Math.min(T.N - 1, i + Math.round(6 / T.ds)), W = [];
+    for (let j = a; j <= b; j++) { if (j >= i && !(A[j] > 0)) return true; W.push(T.px[j] + s * T.nx[j] * A[j], T.pz[j] + s * T.nz[j] * A[j]); }
+    for (let k = i; k >= a; k--) { const w = s * T.wAt(k), X = T.px[k] + T.nx[k] * w, Z = T.pz[k] + T.nz[k] * w, dx = x - X, dz = z - Z; if (dx * dx + dz * dz > ZALET_POT * ZALET_POT || s * (dx * T.nx[k] + dz * T.nz[k]) <= 0) continue;   // (the way leads off the road)
+      let stop = false;
+      for (let j = Math.max(a, k - 1), q = (j - a) * 2; j < b && !stop; j++, q += 2) { if (!(A[j] > 0 && A[j + 1] > 0)) continue; const ex = W[q + 2] - W[q], ez = W[q + 3] - W[q + 1];   // (the way and the wall from sample to sample cross)
+        stop = (dx * (W[q + 1] - Z) - dz * (W[q] - X)) * (dx * (W[q + 3] - Z) - dz * (W[q + 2] - X)) <= 0 && (ex * (Z - W[q + 1]) - ez * (X - W[q])) * (ex * (z - W[q + 1]) - ez * (x - W[q])) <= 0; }
+      if (!stop) return true; }
+    return false;
+  }
   // where a place lies to the road, every leg abeam of it (hairpins): 1 in the belt and in a car's reach, 2 in the forest's edge behind it, 0 neither
-  function vZaletu(x, z, D) {
-    const H = hash, cx = Math.floor(x / HC) - H.c0, cz = Math.floor(z / HC) - H.r0, q = Math.ceil((D + ZALET_ROB + T.w + 2) / HC), R = T.rock0 || T.rock, n = Math.round(6 / T.ds);
+  function vZaletu(x, z, Z) {
+    const D = Z[0], E = D + Z[1], H = hash, cx = Math.floor(x / HC) - H.c0, cz = Math.floor(z / HC) - H.r0, q = Math.ceil((E + T.w + 2) / HC), R = T.rock0 || T.rock;
     let e = 0;
     for (let a = Math.max(0, cx - q); a <= Math.min(H.nc - 1, cx + q); a++) for (let b = Math.max(0, cz - q); b <= Math.min(H.nr - 1, cz + q); b++) for (const i of H.cells[b * H.nc + a] || []) {
       const j = Math.min(i + 1, T.N - 1), dx = x - T.px[i], dz = z - T.pz[i]; if (dx * T.tx[i] + dz * T.tz[i] < 0 || (x - T.px[j]) * T.tx[j] + (z - T.pz[j]) * T.tz[j] >= 0) continue;   // (between the normals of two samples: abeam)
-      const lat = dx * T.nx[i] + dz * T.nz[i], d = Math.abs(lat), o = d - T.wAt(i), A = R && R[lat > 0 ? 1 : 0]; if (o >= D + ZALET_ROB || (e && o >= D)) continue;
-      let wall = !!A; for (let k = Math.max(0, i - Math.round(Math.max(30, 3 * o) / T.ds)); wall && k <= Math.min(T.N - 1, i + n); k++) wall = A[k] > 0 && d > A[k];
-      if (!wall) { if (o < D) return 1; e = 2; } }
+      const lat = dx * T.nx[i] + dz * T.nz[i], d = Math.abs(lat), o = d - T.wAt(i), A = R && R[lat > 0 ? 1 : 0]; if (o >= E || (e && o >= D)) continue;
+      if (!A || !(A[i] > 0) || d <= A[i] || mimoStene(x, z, i, lat > 0 ? 1 : -1, A)) { if (o < D) return 1; e = 2; } }
     return e;
   }
   const treeGeo = (g) => { if (g.userData.treeH != null) return g.userData.treeH;   // (decided once, on its first build: a shared shape the season (render.js seasonWorld) has painted since is still a tree)
@@ -4747,7 +4757,7 @@ const World = (function () {
     return (g.userData.treeH = gg > r * 1.08 && gg > b * 1.08 ? y1 - y0 : 0); };   // (its height if it is green: a tree's crown, a bush; else 0)
   class IChunks {
     constructor(base, mat, size) { const th = treeGeo(base), w = th > 0 && !base.index ? weldGeo(base) : null;   // (a tree's shape indexed: weldGeo)
-      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.dr = base.userData.drevo != null ? base.userData.drevo : this.th; this.zal = this.dr ? zalet() : 0; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
+      this.base = w || base; this.mat = mat; this.size = size || 256; this.map = new Map(); this.th = fewFans() ? th : 0; this.gone = null; this.tf = this.th ? thinFar() : null; this.dr = base.userData.drevo != null ? base.userData.drevo : this.th; this.zal = this.dr ? zalet() : null; this.sop = base.sop; this.sopV = base.sopV || 0; this.sopB = base.sopB; this.listi = base.listi; }
     add(x, y, z, rot, sxz, sy, col, keep) { const k = Math.floor(x / this.size) + ',' + Math.floor(z / this.size);   // (keep: planted whatever the thinning, a tree the user asked for by its place on the map)
       if (this.sop && World.podrast && World.podrast.sop(this.sopV, x, y, z, this.sop * sxz, sy * 0.85, !col ? this.sopB || [0.5, 0.55, 0.3] : this.sopB ? col.map((c, i) => c * this.sopB[i]) : col, rot)) { (this.gone || (this.gone = new Set())).add(k); return; }   // (gone: the chunk's names are drawn all the same)
       if (this.listi) World.podrast.sop(0, x, y + 0.03, z, 0.62 * sxz, sy, this.listi, rot);   // (the flowers stand in a clump of grass)
@@ -4757,8 +4767,8 @@ const World = (function () {
         if (c < THIN.far ? tall && crH(x, z, 7.7) >= (c < THIN.near ? THIN.keepNear : THIN.keepFar) : !!f && c >= f[0] && crH(x, z, 3.3) >= f[1]) { THIN.n++; THIN.gx = x; THIN.gz = z; (this.gone || (this.gone = new Set())).add(k); return; }   // (THIN.gx/gz: nrShade leaves its crown's shade out)
         if (f && c >= f[0]) sxz *= f[2]; }   // (THIN_FAR: the trees left stand broader)
       let L = this.map.get(k); if (!L) this.map.set(k, L = []); L.push(x, y, z, rot, sxz, sy, col ? col[0] : 1, col ? col[1] : 1, col ? col[2] : 1); }
-    static get zaletM() { return zalet(); }   // (the belt for the builders: its width, 0 on a track without one; and vZaletu of a place)
-    static zalet(x, z) { const D = zalet(); return D ? vZaletu(x, z, D) : 0; }
+    static get zaletM() { const Z = zalet(); return Z ? Z[0] : 0; }   // (the belt for the builders: its width, 0 on a track without one; and vZaletu of a place)
+    static zalet(x, z) { const Z = zalet(); return Z ? vZaletu(x, z, Z) : 0; }
     addTo(group, cast, loAll) {   // (loAll: a look whose plants cast their shadows from the coarser copy on every tier, as NIZKA's: Tatev's dense forest, under ~900k vertices)
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), bs = this.base.boundingSphere || (this.base.computeBoundingSphere(), this.base.boundingSphere);
       let n = 0;
