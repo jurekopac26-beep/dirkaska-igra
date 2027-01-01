@@ -554,19 +554,41 @@
        (the old kasbahs' way, as the hotels at the top of the hairpins are built) ---- */
     let nBld = 0;
     {
-      const RB = rng(4721), earth = [[0.72, 0.5, 0.36], [0.68, 0.47, 0.34], [0.76, 0.56, 0.42], [0.66, 0.44, 0.33]], win = [0.16, 0.12, 0.1];
+      // (rammed earth: the walls in lifts of slightly different tones, dustier at the foot; a flat earth roof behind a parapet with stepped corners;
+      //  small windows with a pale surround; the big house with four towers, narrower to the top, a row of slits under their tops)
+      const RB = rng(4721), earth = [[0.72, 0.5, 0.36], [0.68, 0.47, 0.34], [0.76, 0.56, 0.42], [0.66, 0.44, 0.33]], win = [0.2, 0.14, 0.11], lime = [0.86, 0.75, 0.61], dust = [0.8, 0.63, 0.47], few = LOD.tier < 1;
+      const mixC = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], mulC = (p, k) => [p[0] * k, p[1] * k, p[2] * k];
       for (const b of blds) {
         const c = Math.cos(b.ang), s = Math.sin(b.ang); let lo = 1e9;
         for (const [u, v] of [[-b.L / 2, -b.W / 2], [b.L / 2, -b.W / 2], [b.L / 2, b.W / 2], [-b.L / 2, b.W / 2], [0, 0]]) lo = Math.min(lo, caGround(b.x + c * u - s * v, b.z + s * u + c * v));
-        const g = scen.get(b.x, b.z), col = vary(earth[Math.floor(RB() * earth.length)], RB, 0.06), dk = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86], fl = b.L * b.W > 300 ? 3 : 2, H = fl * 3.1;
-        box(g, b.x, lo - 1.5, b.z, b.L, H + 1.5, b.W, b.ang, col, dk);
-        box(g, b.x, lo + H, b.z, b.L, 0.6, b.W, b.ang, dk, dk);   // (the parapet's band round the roof)
-        for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -b.L / 2 + 2.2; u < b.L / 2 - 1.5; u += 3.6) {   // the windows: small, deep-set
-          const px = b.x + c * u - s * (sd * (b.W / 2 + 0.02)), pz = b.z + s * u + c * (sd * (b.W / 2 + 0.02));
-          box(g, px, lo + 1.1 + f * 3.1, pz, 0.8, 1.1, 0.12, b.ang, win, win, true); }
-        if (b.L * b.W > 250) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {   // the corner towers
-          const px = b.x + c * u * (b.L / 2 - 1.6) - s * v * (b.W / 2 - 1.6), pz = b.z + s * u * (b.L / 2 - 1.6) + c * v * (b.W / 2 - 1.6);
-          box(g, px, lo - 0.5, pz, 3.6, H + 3.4, 3.6, b.ang, col, dk); box(g, px, lo + H + 2.9, pz, 3.9, 0.5, 3.9, b.ang, dk, dk); }
+        const g = scen.get(b.x, b.z), col = vary(earth[Math.floor(RB() * earth.length)], RB, 0.06), big = b.L * b.W > 250, fl = b.L * b.W > 300 ? 3 : 2, H = fl * 3.1, hl = b.L / 2, hw = b.W / 2;
+        const at = (u, v, y) => [b.x + c * u - s * v, y, b.z + s * u + c * v], pale = mixC(col, lime, 0.62), roof = mixC(col, dust, 0.55), cap = mixC(col, dust, 0.3);
+        const mass = (cu, cv, hu, hv, slim, y0, y1, lifts) => {   // four walls, narrower to the top by slim, in lifts
+          const inn = at(cu, cv, (y0 + y1) / 2), Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+          for (let k = 0; k < lifts; k++) {
+            const t0 = k / lifts, t1 = (k + 1) / lifts, e0 = 1 - slim * t0, e1 = 1 - slim * t1, tone = k === lifts - 1 ? 0.9 : 0.95 + RB() * 0.09, cl = k ? mulC(col, tone) : mixC(col, dust, 0.35);
+            for (let q = 0; q < 4; q++) { const A = Q[q], B = Q[(q + 1) % 4], P = (Z, e, t) => at(cu + Z[0] * hu * e, cv + Z[1] * hv * e, y0 + (y1 - y0) * t);
+              g.quadO(P(A, e0, t0), P(B, e0, t0), P(B, e1, t1), P(A, e1, t1), cl, inn); }
+          } };
+        const top = (cu, cv, hu, hv, y, th, deep) => {   // the parapet's top, its inner faces and the flat roof behind it
+          const Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]], low = at(cu, cv, y - 9), o = (Z, yy) => at(cu + Z[0] * hu, cv + Z[1] * hv, yy), n = (Z, yy) => at(cu + Z[0] * (hu - th), cv + Z[1] * (hv - th), yy);
+          for (let q = 0; q < 4; q++) { const A = Q[q], B = Q[(q + 1) % 4]; g.quadO(o(A, y), o(B, y), n(B, y), n(A, y), cap, low); g.quadO(n(A, y), n(B, y), n(B, y - deep), n(A, y - deep), mulC(col, 0.92), at(cu + (A[0] + B[0]) * hu, cv + (A[1] + B[1]) * hv, y - deep / 2)); }
+          g.quadO(n(Q[0], y - deep), n(Q[1], y - deep), n(Q[2], y - deep), n(Q[3], y - deep), roof, low); };
+        const horns = (cu, cv, hu, hv, y, w) => { for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (let k = 0; k < (few ? 1 : 2); k++) {   // the stepped corners
+          const z = w * (1 - k * 0.45), q = at(cu + u * (hu - z / 2), cv + v * (hv - z / 2), y + k * w * 0.6); box(g, q[0], q[1], q[2], z, w * 0.6, z, b.ang, k ? cap : col, cap, true); } };
+        const pane = (u, v, nu, nv, w, h, y, cl, off) => { const du = nv ? w / 2 : 0, dv = nu ? w / 2 : 0, U = u + nu * off, V = v + nv * off; g.quadO(at(U - du, V - dv, y), at(U + du, V + dv, y), at(U + du, V + dv, y + h), at(U - du, V - dv, y + h), cl, at(U - nu * 2, V - nv * 2, y)); };
+        const hole = (u, v, nu, nv, w, h, y) => { pane(u, v, nu, nv, w + 0.44, h + 0.4, y - 0.16, pale, 0.05); pane(u, v, nu, nv, w, h, y, win, 0.09); };
+        const Ht = H + 0.75; mass(0, 0, hl, hw, 0, lo - 1.5, lo + Ht, few ? 4 : 3 * fl + 1); top(0, 0, hl, hw, lo + Ht, 0.38, 0.7); if (!big) horns(0, 0, hl, hw, lo + Ht, 0.95);
+        const near = vrNear(b.x, b.z).i, front = near >= 0 && (T.px[near] - b.x) * -s + (T.pz[near] - b.z) * c < 0 ? -1 : 1, mid = Math.round((b.L - 3.7) / 3.6 / 2);
+        for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let u = -hl + 2.2, k = 0; u < hl - 1.5; u += 3.6, k++) {
+          if (!f && sd === front && k === mid) { pane(u, sd * hw, 0, sd, 2.1, 2.7, lo - 0.1, pale, 0.05); pane(u, sd * hw, 0, sd, 1.45, 2.3, lo - 0.1, [0.36, 0.24, 0.15], 0.09); continue; }   // (the door, towards the road)
+          hole(u, sd * hw, 0, sd, f ? 0.72 : 0.56, f ? 1 : 0.72, lo + 1.25 + f * 3.1); }
+        for (let f = 0; f < fl; f++) for (const sd of [-1, 1]) for (let v = -hw + 2; !few && v < hw - 1.4; v += 3.4) hole(sd * hl, v, sd, 0, 0.6, 0.85, lo + 1.25 + f * 3.1);
+        if (big) for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {   // the corner towers
+          const cu = u * (hl - 1.5), cv = v * (hw - 1.5), ty = lo + H + 3.6, ht = 2.05, ts = 0.14, hn = ht * (1 - ts);
+          mass(cu, cv, ht, ht, ts, lo - 1.5, ty, few ? 3 : 8); top(cu, cv, hn, hn, ty, 0.34, 0.5); horns(cu, cv, hn, hn, ty, 0.9);
+          if (!few) for (const [nu, nv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const k of [-1, 0, 1]) pane(cu + nu * hn + (nv ? k * 0.95 : 0), cv + nv * hn + (nu ? k * 0.95 : 0), nu, nv, 0.3, 0.85, ty - 2, win, 0.1); }
+        for (const [u, v, w, h] of [[-0.36, 0.1, 2.3, 1.9], [0.22, -0.2, 0.7, 0.8], [0.4, 0.22, 0.7, 0.8]]) { const q = at(u * b.L, v * b.W, lo + H); box(g, q[0], q[1], q[2], w, h, Math.min(w, b.W * 0.4), b.ang, mulC(col, 1.03), cap, true); }   // (the stairs' head and two chimneys on the roof)
         CR.block(b.x, b.z, b.L + 1, b.W + 1, b.ang); nBld++;
       }
     }
