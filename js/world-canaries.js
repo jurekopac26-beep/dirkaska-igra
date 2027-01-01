@@ -141,8 +141,14 @@
   const mehkeZaplate = (extra) => function (k) {
     const map = TLA; if (!map || !map.size || !k.scen) return extra.call(this, k);
     const m = gritMean(), seen = new Set(), Ch = API.Chunks, S0 = k.scen, near = (c, t, f) => [t[0] + (c[0] - t[0]) * f, t[1] + (c[1] - t[1]) * f, t[2] + (c[2] - t[2]) * f];
-    const mehka = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO;
+    // (P18) the tall grass of js/world-realizem8.js is a five-sided cone, 0.9-1.7 m, its tip in this look's own grassDry: in the undergrowth they stood
+    // like little tents. Here one tuft (among the houses a low one) for the cone's five faces, which share one colour
+    let zad = null; const DRY9 = LOOK.grassDry, visoka = (g, a, top, col) => { if (col === zad) return; zad = col; const x = top[0], z = top[2], h = top[1] - a[1], q = hh(Math.round(x * 50), Math.round(z * 50)), dom = nearHouse(x, z);
+      tuft(g, x, a[1], z, dom ? h * 0.5 : h, q, dom); if (!dom) tuft(g, x + 0.3 * Math.cos(q * 40), a[1], z + 0.3 * Math.sin(q * 40), h * 0.8, q + 0.05, false); };
+    const mehka = (g) => { if (seen.has(g)) return g; seen.add(g); const triO = g.triO, triON = g.triON;
+      g.triON = function (a, b, c, na, nb, nc, inn, ca, cb, cc, ...uv) { return cb === DRY9 && cc === ca ? visoka(this, a, b, ca) : triON.call(this, a, b, c, na, nb, nc, inn, ca, cb, cc, ...uv); };
       g.triO = function (a, b, c, col, inn, cb, cc, ...uv) {
+        if (cb === DRY9 && cc === col) return visoka(this, a, b, col);
         if (cb && cb === cc && Math.abs(cb[0] - col[0] * 0.9 - 0.05) + Math.abs(cb[1] - col[1] * 0.9 - 0.07) + Math.abs(cb[2] - col[2] * 0.9 - 0.03) < 1e-6) {
           if (vPasu(a[0], a[2])) return;   // (a patch there hid the strip's earth, grass and litter under one flat colour)
           const t = tlaBarva(a[0], a[2], m), u = tlaBarva(b[0], b[2], m), v = tlaBarva(c[0], c[2], m); if (t && u && v) return triO.call(this, a, b, c, near(col, t, 0.18), inn, u, v, ...uv); }
@@ -151,7 +157,7 @@
     API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
     k.scen = { __proto__: S0, get: (x, z) => mehka(S0.get(x, z)) };
     const BT = API.chaseBt, bush0 = BT && BT.bush, snop0 = BT && BT.snop; if (BT) { BT.bush = blazina; BT.snop = snop9; }   // (round 9: the roadside files' low shrubs; P18: their tufts of grass)
-    try { return extra.call(this, k); } finally { calmRob(k.root); if (BT) { BT.bush = bush0; BT.snop = snop0; } API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
+    try { return extra.call(this, k); } finally { calmRob(k.root); if (BT) { BT.bush = bush0; BT.snop = snop0; } API.Chunks = Ch; k.scen = S0; for (const g of seen) { delete g.triO; delete g.triON; } TLA = null; }
   };
 
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
