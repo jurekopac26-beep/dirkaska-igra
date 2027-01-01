@@ -351,12 +351,12 @@
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag);
-      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK *', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) *`);
+      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( vec3( 1.12, 1.0, 0.84 ), vec3( 0.97, 0.61, 0.33 ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) )`);
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
   // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
-  // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun nothing changes.
+  // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun the light thrown back keeps its strength low down; higher up, on open granite, it is as warm as the granite it comes from and weaker: a shoulder turned from the sun no longer comes out paler and bluer than the road.
   const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
   const SHADOW = `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
@@ -401,7 +401,7 @@
     }
     #endif
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.79 ), pgR ) * pgT, pgB );${low ? `
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.99, 0.975 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.985, 0.95 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
     const ground = GROUND(LOD.tier === 0);
