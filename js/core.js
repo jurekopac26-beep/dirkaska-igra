@@ -10553,7 +10553,7 @@ const Core = (function () {
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq), nw = !!offAt(T, q);   // (nw, P22: the ground beside the road known, Track.setGround: the 15 and 20 m rule, OFF_WARN)
       if (!(q.i >= 0)) return;
-      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { c.offC = 0; this.rescue(c); return; }
+      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { if (c.offC) c.offC = 0; this.rescue(c); return; }
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
         if (c.offT) c.offT = 0; if (c.offC) c.offC = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
@@ -10561,15 +10561,15 @@ const Core = (function () {
       const sd = q.d > 0 ? 1 : -1, ex = sd > 0 ? q.d - q.br : -q.d - q.bl, far = Math.abs(q.d) - T.w;
       const past = T.unf[3] && T.hill && !nw && ex > 0 && roadHill(T, q) >= 0 && softRoom(c, hillLine(T, q, sd > 0 ? 1 : 0, _hlA), 0, 0) < -HILL_OUT;   // (Pikes: come round past the hill's own soft limit: off the road)
       if ((ex > 0 || !T.unf[3]) && T.hill && !nw && !past && T.hill.on[sd > 0 ? 1 : 0][q.i]) { if (c.offT) c.offT = 0; if (c.offC) c.offC = 0; return; }   // (up on a hill beside the road, also where the ground falls away past it: the hill's own soft limit holds the car there)
-      if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
-      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = c.offC = 0; return; }
+      if (ex > 0 && T.unf[2] && T.fallAt[sd > 0 ? 1 : 0][q.i]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); return; }   // (def.unfenced's third number: no car falls there; one come round the parapet's end is put back on the road at once)
+      if (ex > 0 && T.fallAt[sd > 0 ? 1 : 0][q.i]) { const nx = -sd * q.nx, nz = -sd * q.nz; overEdge(c, nx, nz, -(c.vx * nx + c.vz * nz)); c.offT = 0; if (c.offC) c.offC = 0; return; }
       const leg = ex > 0 && (T.unf[3] ? otherLeg(T, c, q, T.unf[3]) : nw && far > 10 && otherLeg(T, c, q, OFF_LEG));   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
       let back = false; const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
       if (leg || past || c.offE || (nw ? far > OFF_FAR : far > T.unf[0]) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
         || (T.def.behindWall && T.rock && T.rock[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - T.rock[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
-        c.offT = (c.offT || 0) + dt; if (leg || (nw && far > OFF_FAR) || c.offT >= T.unf[1]) { c.offT = c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); back = true; } }
+        c.offT = (c.offT || 0) + dt; if (leg || (nw && far > OFF_FAR) || c.offT >= T.unf[1]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); back = true; } }
       else if (c.offT) c.offT = 0;
-      if (nw && far > OFF_WARN && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops)
+      if (nw && far > OFF_WARN && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops)
       else if (c.offC) c.offC = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
     }
