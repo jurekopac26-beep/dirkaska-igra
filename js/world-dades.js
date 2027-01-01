@@ -475,14 +475,25 @@
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || nearPad(i) || bk[si][i]) nd[i] = 0;
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
-        nRail += nd.reduce((a, b) => a + b, 0);
-        const Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        // (where it stands: also on the walls between the legs, never across a parking place of its own side, closed over short gaps, no piece under 8 m)
+        const rb = nd.slice(), pad = new Uint8Array(N), Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
+        for (let i = 0; i < N; i++) { const b = bk[si][i]; if (b && i >= iS0 && i <= iS1 && T.hy[i] - b.hl > 1.5) rb[i] = 1;
+          for (const q of views.concat(parks)) { const dx = q.x - T.px[i], dz = q.z - T.pz[i]; if (Math.hypot(dx, dz) < q.r + 4 && (dx * T.nx[i] + dz * T.nz[i]) * side > 0) { pad[i] = 1; rb[i] = 0; } } }
+        for (let i = 1, last = -1; i < N; i++) { if (pad[i]) last = -1; if (rb[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) rb[k] = 1; last = i; } }
+        const seg = (a, b) => { const p = Q(a, 0), q = Q(b, 0); return Math.hypot(p[0] - q[0], p[2] - q[2]); };
+        for (let i = 0; i < N;) { if (!rb[i]) { i++; continue; } const r = []; let j = i, len = 0;   // (its line: only the samples that lie ahead of the last one; round the inside of a hairpin the offset line folds back)
+          for (; j < N && rb[j]; j++) { const q = r[r.length - 1]; if (r.length) { const a = Q(q, 0), b = Q(j, 0); if ((b[0] - a[0]) * (T.tx[q] + T.tx[j]) + (b[2] - a[2]) * (T.tz[q] + T.tz[j]) < 0.9) continue; len += seg(q, j); } r.push(j); }
+          i = j; if (len < 8) continue; nRail += r.length; let u = 0;
+          for (let n = 0; n + 1 < r.length; n++) { const k = r[n], m = r[n + 1], L = seg(k, m), g = scen.get(T.px[k], T.pz[k]), inn = Q(k, 0.2, 0.22);
+            const a = Q(k, -0.2), b = Q(m, -0.2), c = Q(m, 0.55), d = Q(k, 0.55), a2 = Q(k, -0.6, 0.45), b2 = Q(m, -0.6, 0.45), c2 = Q(m, 0.55, 0.45), d2 = Q(k, 0.55, 0.45);
+            const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t], cut = [0];
+            for (let e = (Math.floor(u / 2 + 0.05) + 1) * 2; e < u + L - 0.1; e += 2) cut.push((e - u) / L); cut.push(1);
+            for (let h = 0; h + 1 < cut.length; h++) { const t0 = cut[h], t1 = cut[h + 1], cc = Math.floor((u + (t0 + t1) / 2 * L) / 2) % 2 ? red : white;
+              g.quadO(mix(a, b, t0), mix(a, b, t1), mix(d, c, t1), mix(d, c, t0), cc, inn); g.quadO(mix(d, c, t0), mix(d, c, t1), mix(d2, c2, t1), mix(d2, c2, t0), cc, inn);   // (its face to the road and its top painted in 2 m blocks, the back the bare stone)
+              if (!n && !h) g.quadO(a, a2, d2, d, cc, Q(m, 0.2, 0.22)); if (n + 2 === r.length && h + 2 === cut.length) g.quadO(b, b2, c2, c, cc, inn); }
+            g.quadO(a2, b2, c2, d2, stone, inn); u += L; } }
         for (let i = 0; i < N - 1; i++) {
-          if (nd[i] && nd[i + 1]) {   // the parapet: its face to the road and its top painted in 2 m blocks, the back the bare stone
-            const g = scen.get(T.px[i], T.pz[i]), cc = Math.floor(i * T.ds / 2) % 2 ? red : white, a = Q(i, -0.2), b = Q(i + 1, -0.2), c = Q(i + 1, 0.55), d = Q(i, 0.55);
-            const a2 = Q(i, -0.6, 0.45), b2 = Q(i + 1, -0.6, 0.45), c2 = Q(i + 1, 0.55, 0.45), d2 = Q(i, 0.55, 0.45), inn = Q(i, 0.2, 0.22);
-            g.quadO(a, b, c, d, cc, inn); g.quadO(a2, b2, c2, d2, stone, inn); g.quadO(d, c, c2, d2, cc, inn);
-          } else if (!nd[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
+          if (!nd[i] && !rb[i] && i % 25 === 0 && i > 2 && i < iE - 2 && !bk[si][i]) mkPosts.push([i, side]);
         }
       }
       const kp = dProps(out, mkPosts, (i, side) => vp[side > 0 ? 1 : 0][i]).spots;
