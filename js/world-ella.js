@@ -492,9 +492,9 @@
   }
   // Upright growth of the verge (P18, first round): a 512 px atlas of four rows of two clumps, 256 x 128 px each, the foot closed, the top loose. Rows from the
   // top: 0 fresh grass, 1 herbs with leaves on stems, 2 tall grass gone to seed, half dry, 3 ferns. r light, g leaf or gap, b tone (0 warm, 1 blue)
-  const eTrvT = [];   // (LOW's own, the other levels')
+  const eTrvT = [], eNizko = () => LOD.tier < 2;   // (LOW and MEDIUM: low umbrellas with the plants seen from above; HIGH: upright cards)
   function eTravaTex() {
-    const lo = LOD.tier > 0 ? 1 : 0; if (eTrvT[lo]) return eTrvT[lo];
+    const lo = eNizko() ? 0 : 1; if (eTrvT[lo]) return eTrvT[lo];
     const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), R = rng(9981), by = (v) => Math.round(clamp(v, 0, 1) * 255);
     g.fillStyle = 'rgb(108,0,128)'; g.fillRect(0, 0, n, n);
     const ink = (v, h) => { g.fillStyle = 'rgb(' + by(v) + ',255,' + by(h) + ')'; g.beginPath(); };
@@ -503,7 +503,7 @@
       for (let j = 1; j <= 5; j++) { const t = j / 5, p = x + s * t * t, q = y - l * (t - 0.1 * t * t * Math.min(1, Math.abs(s) / 40)), e = w * Math.pow(1.02 - t, 0.6); ink(v * (0.34 + 0.66 * t), h); g.moveTo(a - d, b + 0.8); g.lineTo(a + d, b + 0.8); g.lineTo(p + e, q); g.lineTo(p - e, q); g.fill(); a = p; b = q; d = e; } return [a, b]; };
     const foot = (x0, y0, hh) => { for (let k = 0; k < 46; k++) { const u = (k + 0.5) / 23 - 1; blade(x0 + 128 + u * 112, y0 + 127, hh * (1 - 0.72 * u * u) * (0.7 + R() * 0.6), (R() - 0.5) * 14, 5, 0.2, 0.55); } };   // (the closed dark foot)
     // (LOW: the same four from above, in each cell a clump of four small plants, each a star of blades, leaves or fronds, for the tufts there, see eRobGeo)
-    if (!LOD.tier) for (let m = 0; m < 32; m++) { const k = m >> 3, x0 = ((m >> 2) & 1) * 256, a0 = (m & 3) * 1.57 + R(), d0 = (m & 3 ? 34 : 12) + 20 * R(), r0 = (116 - d0) * (0.72 + 0.28 * R()) / 116;
+    if (eNizko()) for (let m = 0; m < 32; m++) { const k = m >> 3, x0 = ((m >> 2) & 1) * 256, a0 = (m & 3) * 1.57 + R(), d0 = (m & 3 ? 34 : 12) + 20 * R(), r0 = (116 - d0) * (0.72 + 0.28 * R()) / 116;
       const star = (N, fn) => { for (let i = 0; i < N; i++) { g.save(); g.rotate(i * 2.4 + R() * 0.6); fn(i / N); g.restore(); } };
       g.save(); g.beginPath(); g.rect(x0, k * 128, 256, 128); g.clip(); g.translate(x0 + 128, k * 128 + 64); g.scale(1, 0.5); g.translate(Math.cos(a0) * d0, Math.sin(a0) * d0); g.scale(r0, r0);
       star(14, () => blade(0, 0, 50 + R() * 40, 0, 10, 0.16, 0.5));
@@ -591,33 +591,37 @@
     m.customProgramCacheKey = () => 'ellaList' + RL; return m;
   }
   function eTravaMat(cut) {   // that growth: both faces lit from above like the ground under them; farther off than its own range (eRv: row of the atlas, metres) a tuft sinks into the ground
-    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: LOD.tier > 0 ? THREE.DoubleSide : THREE.FrontSide }), cut), pre = m.onBeforeCompile, k = LOD.tier > 0 ? 'ellaRob' : 'ellaRobN';
+    const lo = eNizko(), m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: lo ? THREE.FrontSide : THREE.DoubleSide }), cut), pre = m.onBeforeCompile, k = lo ? 'ellaRobN' : 'ellaRob';
     m.onBeforeCompile = (sh, r) => {
       pre(sh, r); sh.uniforms.eSpr = { value: eAni(eTravaTex()) };
-      sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;' + (LOD.tier > 0 ? '' : '\nvUv.x += 0.5 * step( 0.5, fract( instanceMatrix[ 3 ].x * 3.7 ) );'))
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat eS = 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );\ntransformed.y = transformed.y * eS' + (LOD.tier > 0 ? '' : ' - 0.7 * ( 1.0 - eS )') + ';');
+      sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;' + (lo ? '\nvUv.x += 0.5 * step( 0.5, fract( instanceMatrix[ 3 ].x * 3.7 ) );' : ''))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat eS = 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );\ntransformed.y = transformed.y * eS' + (lo ? ' - 0.7 * ( 1.0 - eS )' : '') + ';');
       sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         '#include <color_fragment>',
         'vec3 esT = texture2D( eSpr, vUv ).rgb;',
-        LOD.tier > 0 ? 'if ( esT.g < mix( 0.4, 0.16, smoothstep( 4.0, 55.0, length( vOuW - ouCam ) ) ) ) discard;' : 'if ( esT.g < 0.23 ) discard;',
+        lo ? 'if ( esT.g < 0.23 ) discard;' : 'if ( esT.g < mix( 0.4, 0.16, smoothstep( 4.0, 55.0, length( vOuW - ouCam ) ) ) ) discard;',
         'diffuseColor.rgb *= ( 0.62 + esT.r * 0.85 ) * ( gl_FrontFacing ? 1.0 : 0.88 ) * mix( vec3( 1.14, 1.02, 0.75 ), vec3( 0.86, 0.98, 1.15 ), esT.b );',
         'diffuseColor.rgb += vec3( 0.06, 0.065, 0.035 ) * smoothstep( 0.7, 0.95, esT.r );'].join('\n'));
     };
     m.customProgramCacheKey = () => k; return m;
   }
-  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle, leaning out a little, so that it has no bare axis from above; LOW: a low umbrella with the plants seen from above (4 triangles, its time goes by their number)
+  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle, leaning out a little, so that it has no bare axis from above; LOW and MEDIUM: a low umbrella with the plants seen from above (4 triangles, the time goes by their number)
     const g = new THREE.BufferGeometry(), pos = [], uv = [], col = [], nor = [], ix = [];
-    if (!LOD.tier) for (let j = 0; j < 5; j++) { const a = j * Math.PI / 2 - Math.PI / 4, x = j < 4 ? Math.cos(a) * Math.SQRT1_2 : 0, z = j < 4 ? Math.sin(a) * Math.SQRT1_2 : 0, v = j < 4 ? 0.74 : 1.02;
+    if (eNizko()) for (let j = 0; j < 5; j++) { const a = j * Math.PI / 2 - Math.PI / 4, x = j < 4 ? Math.cos(a) * Math.SQRT1_2 : 0, z = j < 4 ? Math.sin(a) * Math.SQRT1_2 : 0, v = j < 4 ? 0.74 : 1.02;
       pos.push(x * 1.25, j < 4 ? -0.15 : 0.85, z * 1.25); nor.push(x, 1, z); col.push(v, v, v); uv.push(0.25 + x * 0.49, 0.5 + z); if (j < 4) ix.push(4, (j + 1) % 4, j); }
     else for (let j = 0; j < 3; j++) { const a = j * Math.PI / 1.5 + 0.2, dx = Math.cos(a), dz = Math.sin(a);
       for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push((j % 2) * 0.5 + 0.25 + s * (j > 1 ? -0.49 : 0.49), h); }
       ix.push(j * 4, j * 4 + 1, j * 4 + 3, j * 4, j * 4 + 3, j * 4 + 2); }
     for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(ix); return g;
   }
-  // What lies along the whole road but shows only near the camera (the tufts, the litter) is ONE mesh each: fill(p) puts in what is near p, again after every G metres
+  // What lies along the whole road but shows only near the camera (the tufts, the litter) is ONE mesh each: fill(p, vis) puts in what is near p and in the view, again
+  // after every G metres, 10 degrees of a turn or a new lens; vis(c, r, d): may the sphere (centre, radius, d metres from p) come into the view until then
   function eBlizu(out, G, fill) {
-    const at = new THREE.Vector3(1e9, 0, 0), prev = out.dyn.afterCam;
-    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (at.distanceToSquared(cam.position) > G * G) fill(at.copy(cam.position)); };
+    const at = new THREE.Vector3(1e9, 0, 0), q = new THREE.Quaternion(0, 0, 0, 0), F = new THREE.Frustum(), M = new THREE.Matrix4(), prev = out.dyn.afterCam; let f = 1;
+    const vis = (c, r, d) => { const m = -(r + G + d * 0.18); for (let i = 0; i < 4; i++) if (F.planes[i].distanceToPoint(c) < m) return false; return true; };
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const e = cam.projectionMatrix.elements, k = e[0] + e[5];
+      if (Math.abs(q.dot(cam.quaternion)) > 0.9962 && at.distanceToSquared(cam.position) < G * G && Math.abs(k / f - 1) < 0.02) return;
+      q.copy(cam.quaternion); f = k; cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); fill(at.copy(cam.position), vis); };
   }
   // The tufts q = [own range, x, y, z, width, height, row, r, g, b]: kept in squares of 16 m, each sorted by the range; those in range are copied into one instanced mesh
   // (beyond its range a tuft has sunk into the ground, so nothing jumps when they change). road: points along the road, to find how many it has to hold
@@ -634,8 +638,8 @@
     for (const t of to) t.setUsage(THREE.DynamicDrawUsage);
     im.instanceColor = to[1]; im.instanceColor.noSeason = true; g.setAttribute('eRv', to[2]); im.count = 0; im.frustumCulled = false;
     im.name = 'ella-rob'; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData = { rob: true, lj: true, noAO: true }; root.add(im);
-    eBlizu(out, G, (v) => { let k = 0;
-      for (const e of cells) { const a = Math.min(near(e, v), cap - k); if (a > 0) { to.forEach((t, j) => t.array.set(src[j].subarray(e.s * t.itemSize, (e.s + a) * t.itemSize), k * t.itemSize)); k += a; } }
+    eBlizu(out, G, (v, vis) => { let k = 0;
+      for (const e of cells) { const a = vis(e.c, e.r + 1, e.c.distanceTo(v)) ? Math.min(near(e, v), cap - k) : 0; if (a > 0) { to.forEach((t, j) => t.array.set(src[j].subarray(e.s * t.itemSize, (e.s + a) * t.itemSize), k * t.itemSize)); k += a; } }
       im.count = k; for (const t of to) { t.updateRange.count = k * t.itemSize; t.needsUpdate = true; } });
     return im;
   }
@@ -1787,7 +1791,7 @@
     /* ---- the verge's tufts (P18, 1. 1. 2027; Commons photographs Madolsima_srilanka_01, Riverston_road, Misty_scenery_at_Ohiya): grass, herbs, ferns and tall
        grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
        one kind for some metres, then the next, with gaps where the soil shows ---- */
-    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 2.8, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
+    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 1.1, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
       const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (most ? inSR(x, z) : excluded(x, z) || naBetonu(x, z)) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
         const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
@@ -1820,7 +1824,7 @@
       for (const k in at) g.setAttribute(k, at[k]); g.setIndex(idx.setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
       for (const I of ix) { const bb = new THREE.Box3(); for (const v of I) bb.expandByPoint(V.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2])); const b = bb.getBoundingSphere(new THREE.Sphere()); if (I.length) cells.push({ s: n, n: I.length, c: b.center, r: b.radius }); n += I.length; }
       const m = new THREE.Mesh(g, eListMat(RL)); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = m.userData.rob = m.userData.noVz = true; m.matrixAutoUpdate = false; m.frustumCulled = false; root.add(m);
-      eBlizu(out, 8, (v) => { let k = 0; for (const e of cells) if (e.c.distanceTo(v) - e.r < RL + 8) { idx.array.set(all.subarray(e.s, e.s + e.n), k); k += e.n; } g.setDrawRange(0, k); idx.updateRange.count = k; idx.needsUpdate = true; }); }
+      eBlizu(out, 8, (v, vis) => { let k = 0; for (const e of cells) { const d = e.c.distanceTo(v); if (d - e.r < RL + 8 && vis(e.c, e.r, d)) { idx.array.set(all.subarray(e.s, e.s + e.n), k); k += e.n; } } g.setDrawRange(0, k); idx.updateRange.count = k; idx.needsUpdate = true; }); }
     // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
     // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
     if (!(LOD.tier > 0)) { const SQ = 450, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
