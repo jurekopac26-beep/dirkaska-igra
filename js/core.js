@@ -5166,6 +5166,10 @@ const Core = (function () {
       rbale:  { m: 26, rh: 0.62, rb: 0.75, h0: 0.43,  e: 0.15, mu: 0.8,  lift: 0.3,  I: 4.6,  pts: (() => { const p = []; for (const x of [-0.62, 0.62]) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; p.push([x, Math.cos(a) * 0.43, Math.sin(a) * 0.43]); } return p; })() },   // round straw bale lying on its side (Toskana)
       rbstack: { m: 78, rh: 0.9, rb: 1.1,  h0: 0.85,  breaks: 'rbale', parts: [[-0.66, -0.425, 0], [0.66, -0.425, 0], [0, 0.425, 0]], pf: [[1.1, 0.6], [1.0, 0.9], [0.8, 2.4]] },
       post:   { m: 4,  rh: 0.14, rb: 0.62, h0: 0.55,  e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: boxPts(0.07, 0.55, 0.07) },   // roadside post (stebriček): light, snaps over and cartwheels away
+      // Rio do Rastro (js/world-rastro.js, js/world-rastro-dan.js): the orange-and-white post across a side road's mouth, a 2.5 m stretch of the red-and-white tape on its thin post, the race day's sawhorse barricade
+      ustje:  { m: 4,  rh: 0.14, rb: 0.6,  h0: 0.5,   e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: cylPts(0.1, -0.5, 0.5, 6) },
+      trak:   { m: 2,  rh: 0.9,  rb: 1.4,  h0: 0.55,  e: 0.1,  mu: 0.8,  lift: 0.3,  I: 1.2,  pts: [[0, -0.55, 0], [0, 0.47, 0], [-1.25, 0.39, 0], [1.25, 0.39, 0]] },
+      zapora: { m: 6,  rh: 0.7,  rb: 0.95, h0: 0.49,  e: 0.15, mu: 0.7,  lift: 0.35, I: 2.4,  pts: boxPts(0.78, 0.49, 0.24) },
       gpost:  { m: 4,  rh: 0.14, rb: 0.62, h0: 0.55,  e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: boxPts(0.07, 0.55, 0.07) },   // an Australian guide post (the Great Alpine Road): as the roadside post
       // Medvode's small roadside things (the scenery builder puts them in out.props; the models: Render.propGeometry; tbollard, mlamp, msign: its own kinds,
       // the street circuits' bollard, lamp and sign below are others): a yellow triangular bollard in front of the
@@ -9312,6 +9316,7 @@ const Core = (function () {
         const K = PROPK[it.kind]; if (!K) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
+        if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
         if (K.home) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
         b.slot = slots[it.kind] = (slots[it.kind] || 0); slots[it.kind]++; cap[it.kind] = (cap[it.kind] || 0) + 1; props.push(b);
         if (K.breaks) b.parts = K.parts.map((_, k) => { const pk = Array.isArray(K.breaks) ? K.breaks[k] : K.breaks, pb = mkProp(pk, it.x, gy, it.z, 0); pb.hidden = true; pb.dead = true; pb.col = b.col; cap[pk] = (cap[pk] || 0) + 1; props.push(pb); return pb; });   // (breaks: one kind for all its parts, or one per part)
@@ -10402,6 +10407,7 @@ const Core = (function () {
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
+      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { this.rescue(c); return; }
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
         if (c.offT) c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
@@ -10418,6 +10424,15 @@ const Core = (function () {
         c.offT = (c.offT || 0) + dt; if (leg || c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
+    }
+    // a car with a trailer jammed in a hairpin between the two legs' rails (def.unfenced's third number; Trebević 587-608 m: a trailer that cut the corner behind the
+    // rail is held there, wallCollide, its car in front of it): 10 s on a pedal within 4 m, a part of it off the road: put back on the road, no damage. No other car jams there
+    _tlStuck(c, dt) {
+      const w = this.track.w, R = c.tl, A = c.tlA, off = Math.abs(c.q.d) > w || Math.abs(R.q.d) > w || (R.next && Math.abs(R.next.q.d) > w);
+      if (!A || !off || c.finished || (c.wreck && c.wreck.dnf) || Math.hypot(c.x - A[0], c.z - A[1]) > 4) { c.tlA = off ? [c.x, c.z, 0] : null; return false; }
+      if (c.inThr > 0.3 || c.inBrk > 0.3) A[2] += dt;
+      if (A[2] < 10) return false;
+      c.tlA = null; return true;
     }
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)
