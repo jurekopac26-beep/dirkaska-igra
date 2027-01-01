@@ -816,14 +816,20 @@ Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zel
 
 ## Podrast in drevesa v gozdu (P18, 4. krog; 1. 1. 2027, ista veja)
 
-**V delu, koda še ni naložena.** Primerjava na 16 mestih po celi progi: tla, cesta in skale nad 4000 m ustrezajo, največje razlike so v gozdu in na njegovem zgornjem robu (skoraj polovica proge).
+Primerjava na 16 mestih po celi progi: tla, cesta in skale nad 4000 m ustrezajo, največje razlike so bile v gozdu in na njegovem zgornjem robu (skoraj polovica proge).
 
-| Kaj | Zdaj | V resnici |
+| Kaj | Prej | Zdaj, kot v resnici |
 |---|---|---|
-| šopi trave | gladke svetle krpe brez bilk | šopaste trave (arizonska bilnica): kupčki dolgih bilk z vrzelmi |
-| grmi | gladke »cvetače« | drobni listi, pokončni poganjki, raztrgan rob (grmasti petoprstnik, ribez, vrba) |
-| vednozeleni gornik | črni listi, raztreseni po tleh | nizka preproga usnjatih temno zelenih listov, do 15 cm visoka |
-| navadni brin | temno sivi listi | nizek razprostrt grm modrikasto zelenih iglic |
-| borovci ob drevesni meji (*Pinus flexilis*) | krogle na palicah | neenakomerna krošnja od tal, pogosto več vrhov |
+| borovci ob drevesni meji (*Pinus flexilis*) | krogle na palicah | neenakomerna krošnja od tal, več vrhov, veje z iglicami |
+| debla borovcev ob cesti | raven tanek stožec | razširjena pri tleh, neenaka, sivo rjava |
+| smreke in borovci v senci | skoraj črni | temno zeleni: svetloba neba gre skozi krošnjo, konci vej so svetlejši |
+| vednozeleni gornik (*Arctostaphylos uva-ursi*) | veliki črni listi, raztreseni po tleh | nizka preproga drobnih usnjatih listov |
+| navadni brin (*Juniperus communis*) | sivi »lokvanji« | nizek razprostrt grm drobne teksture |
+
+Poskus z novimi šopi trave in grmi je bil od daleč slabši (temne krpe v obliki lista), zato ostanejo kot v 3. krogu.
+
+**Kaj je kje.** `js/world-pikes.js`: celica 2 slike rastlin v `plTex()` (kos borove krošnje), `plBor` (borovec), `plDeb` ob borovcu (deblo), `plCon` (`sv`: svetlost smrek), `plMat()` (odtenek iglic in svetloba neba v krošnji, samo `pikes`), `plMatFlat` in `plBrin` (celica 5,75: trava od zgoraj). Borovci, debla, gornik in brin veljajo tudi za `pikesg`, svetlost in odtenek iglic samo za `pikes`.
+
+**Meje risanja.** Brez novih klicev risanja; senčilnik rastlin na progi `pikes` je `pkListje8`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.
