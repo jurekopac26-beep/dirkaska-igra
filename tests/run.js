@@ -58,7 +58,7 @@ const SECS = {
   'browser/kerb.test.mjs': 222, 'browser/zastave.test.mjs': 217, 'browser/online4.test.mjs': 310, 'browser/look.test.mjs': 213,
   'browser/telefon.test.mjs': 200, 'browser/pitjoin.test.mjs': 201, 'browser/zaslon.test.mjs': 200, 'browser/marks.test.mjs': 300, 'browser/radio.test.mjs': 193,
   'browser/quali.test.mjs': 185, 'browser/look2.test.mjs': 182, 'browser/school.test.mjs': 30, 'browser/onchamp.test.mjs': 171,
-  'browser/ljudje.test.mjs': 240, 'browser/pitrain.test.mjs': 151, 'browser/pad.test.mjs': 150, 'browser/sound.test.mjs': 148,
+  'browser/ljudje.test.mjs': 240, 'browser/gledalci-beg.test.mjs': 600, 'browser/pitrain.test.mjs': 151, 'browser/pad.test.mjs': 150, 'browser/sound.test.mjs': 148,
   'browser/zgumirana-linija.test.mjs': 146, 'browser/app.test.mjs': 144, 'browser/share.test.mjs': 144, 'browser/darktip.test.mjs': 143,
   'browser/tester.test.mjs': 200, 'browser/pits.test.mjs': 141, 'browser/flystart.test.mjs': 139, 'browser/replay.test.mjs': 139,
   'browser/sledi.test.mjs': 200, 'browser/sky.test.mjs': 137, 'browser/napake-zadnji.test.mjs': 131, 'browser/chal.test.mjs': 126,
@@ -203,6 +203,7 @@ const RELATED = [
   [/^js\/game\.js$|^index\.html$/, ['lang.test.js', 'browser/quick.test.mjs', 'browser/repro.test.mjs', 'browser/lang.test.mjs', 'browser/nova.test.mjs', 'browser/teza.test.mjs']],
   [/^js\/(world[\w-]*|render|tex)\.js$/, ['browser/world.test.mjs', 'browser/world2.test.mjs', 'browser/world3.test.mjs', 'browser/world4.test.mjs', 'browser/gfx.test.mjs', 'browser/gfx2.test.mjs', 'browser/gfx3.test.mjs', 'browser/gfx4.test.mjs', 'browser/gfx5.test.mjs', 'browser/gfx6.test.mjs']],
   [/^js\/world-ljudje[23]?\.js$|^js\/tracks\/|^tools\/ljudje\/|^tests\/lib\/ulice\.js$/, ['ljudje-mesta.test.js', 'browser/ljudje.test.mjs']],   // (the people's scenes and their places: the side roads, the streets, the pit lanes)
+  [/^js\/(world[\w-]*|render|game)\.js$|^js\/tracks\//, ['browser/gledalci-beg.test.mjs']],   // (the people by the road run out of a car's way, it touches nobody: js/world-beg.js)
   [/^js\/core\.js$/, ['ljudje-mesta.test.js']],   // (the places on Core's track: its side roads, its barriers)
   [/^js\/(core|game|lestvica)\.js$/, ['kronometer.test.js']],   // (Kronometer na vseh progah: every track's ways, Core.ways; a circuit's time trial, the frozen tracks' race)
   [/^js\/core\.js$/, ['sovoznik.test.js', 'rally.test.js', 'katu.test.js']],   // (the co-driver's notes of every real open road, a rally stage's and a gravel descent's: Track.paceNotes, docs/sovoznik.md)

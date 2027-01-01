@@ -752,7 +752,7 @@
           const A = [ax, ay + 0.05, az], B = [bx, by + 0.05, bz], C = [bx, by + 1.3, bz], D = [ax, ay + 1.3, az]; g.quadO(A, B, C, D, net, [T.px[ia], ay, T.pz[ia]]); g.quadO(A, B, C, D, [0.8, 0.34, 0.06], [ax + (ax - T.px[ia]), ay, az + (az - T.pz[ia])]);
           if (i % 2 === 0) ouRod(g, [ax, ay - 0.2, az], [ax, ay + 1.45, az], 0.035, [0.3, 0.3, 0.32], 4); nNet++; } }
     }
-    const skier = S.skiers ? new IChunks(skierGeo(), matV, 600) : null;
+    const skier = S.skiers ? new IChunks(skierGeo(), matV, 600) : null; if (skier) skier.beg = true;   // (out of a car's way: js/world-beg.js)
     let nHid = 0; if (skier && SR) { const a0 = skier.add.bind(skier); skier.add = (x, y, z, ...r) => { if (naSR(x, z)) { nHid++; return; } return a0(x, y, z, ...r); }; }   // (a skier on a side road: left out, the sequence kept)
     if (S.skiers) {
       const RS = rng(S.seed * 7 + 5), jk = [[0.86, 0.12, 0.12], [0.12, 0.3, 0.7], [0.95, 0.75, 0.1], [0.1, 0.1, 0.12], [0.2, 0.62, 0.36], [0.95, 0.95, 0.95], [0.9, 0.4, 0.62], [0.36, 0.7, 0.88]];
@@ -786,11 +786,11 @@
       }
       out.skiTracks = nt;
     }
-    let skiIm = null;
+    let skiIm = null; const nic = new THREE.Vector3(0, 0, 0);
     if (SR) for (let k = skiMov.length - 1; k >= 0; k--) { const m = skiMov[k]; let hit = false; for (let q = 0; q <= 4 && !hit; q++) { const u = (q / 4 - 0.5) * m.len; hit = naSR(m.x + Math.cos(m.fall) * u, m.z + Math.sin(m.fall) * u); } if (hit) { skiMov.splice(k, 1); nSki--; } }   // (no skier's run across a side road)
     if (skiMov.length) { skiIm = new THREE.InstancedMesh(skierGeo(), matV, skiMov.length); skiIm.castShadow = true; skiIm.frustumCulled = false; const cc = new THREE.Color(); skiMov.forEach((m, k) => { cc.setRGB(m.col[0], m.col[1], m.col[2]); skiIm.setColorAt(k, cc); }); root.add(skiIm); }
-    const moveSkiers = (t) => { if (!skiIm) return; for (let k = 0; k < skiMov.length; k++) { const m = skiMov[k], u = ((t * m.v + m.ph) % m.len), x = m.x + Math.cos(m.fall) * (u - m.len / 2), z = m.z + Math.sin(m.fall) * (u - m.len / 2), y = vrGround(x, z);
-      eu.set(0, -m.fall + 0.35 * Math.sin(t * 1.6 + m.ph), 0); qt.setFromEuler(eu); v3.set(x, y, z); m4.compose(v3, qt, one); skiIm.setMatrixAt(k, m4); } skiIm.instanceMatrix.needsUpdate = true; };
+    const begOn = typeof Beg !== 'undefined', moveSkiers = (t) => { if (!skiIm) return; for (let k = 0; k < skiMov.length; k++) { const m = skiMov[k], u = ((t * m.v + m.ph) % m.len), x = m.x + Math.cos(m.fall) * (u - m.len / 2), z = m.z + Math.sin(m.fall) * (u - m.len / 2), y = vrGround(x, z);
+      eu.set(0, -m.fall + 0.35 * Math.sin(t * 1.6 + m.ph), 0); const a = begOn && Beg.clovek(out, m, x, y, z, eu.y); if (a) eu.y = a.w; qt.setFromEuler(eu); if (a) v3.set(a.x, a.y, a.z); else v3.set(x, y, z); m4.compose(v3, qt, a && a.hid ? nic : one); skiIm.setMatrixAt(k, m4); } skiIm.instanceMatrix.needsUpdate = true; };
 
     /* ---- the trees by the land cover (instanced per 96 m chunk): none on the runs, the water, the plots, the road ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut), TK = S.trees.kinds;

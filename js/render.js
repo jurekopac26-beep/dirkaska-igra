@@ -6470,12 +6470,13 @@ const Render = (function () {
     for (let k = 0; k < n; k++) {
       const y = Y[k], i = T.idx(y.s - 110), br = T.br ? T.br[i] : T.w, d = br + 1.6, j = (i + 1) % T.N;
       const yaw = -Math.atan2(T.pz[j] - T.pz[i], T.px[j] - T.px[i]) + Math.PI / 2;
-      _fp.set(T.px[i] + T.nx[i] * d, (T.hasElev && T.hy ? T.hy[i] : 0), T.pz[i] + T.nz[i] * d); _fe.set(0, yaw, 0); _flq.setFromEuler(_fe); _fm.compose(_fp, _flq, _fs); men.setMatrixAt(k, _fm);
-      _fe.set(0, yaw + Math.sin(time * 7 + k) * 0.9, Math.sin(time * 5.3 + k) * 0.25, 'YXZ'); _flq.setFromEuler(_fe); _fp.y += 1.95; _fm.compose(_fp, _flq, _fs); cloth.setMatrixAt(k, _fm);   // (waving)
+      _fp.set(T.px[i] + T.nx[i] * d, (T.hasElev && T.hy ? T.hy[i] : 0), T.pz[i] + T.nz[i] * d); _fe.set(0, yaw, 0); _flq.setFromEuler(_fe); const a = typeof Beg !== 'undefined' ? Beg.clovek(world, flagMan[k], _fp.x, _fp.y, _fp.z, yaw) : null, fs = a && a.hid ? _f0 : _fs; if (a) { _fp.set(a.x, a.y, a.z); _fe.set(0, a.w, 0); _flq.setFromEuler(_fe); }   // (a marshal runs out of a car's way too)
+      _fm.compose(_fp, _flq, fs); men.setMatrixAt(k, _fm);
+      _fe.set(0, (a ? a.w : yaw) + Math.sin(time * 7 + k) * 0.9, Math.sin(time * 5.3 + k) * 0.25, 'YXZ'); _flq.setFromEuler(_fe); _fp.y += 1.95; _fm.compose(_fp, _flq, fs); cloth.setMatrixAt(k, _fm);   // (waving)
     }
     men.instanceMatrix.needsUpdate = true; cloth.instanceMatrix.needsUpdate = true;
   }
-  const _fp = new THREE.Vector3(), _flq = new THREE.Quaternion(), _fe = new THREE.Euler(), _fm = new THREE.Matrix4(), _fs = new THREE.Vector3(1, 1, 1);
+  const _fp = new THREE.Vector3(), _flq = new THREE.Quaternion(), _fe = new THREE.Euler(), _fm = new THREE.Matrix4(), _fs = new THREE.Vector3(1, 1, 1), _f0 = new THREE.Vector3(0, 0, 0), flagMan = [{}, {}, {}, {}];
   function attachRace(race) {
     scDrop();
     const old = views;
@@ -7219,10 +7220,12 @@ const Render = (function () {
     add(new THREE.CylinderGeometry(0.06 * EX_S, 0.07 * EX_S, 2.7 * EX_S, 6).translate(0, 1.35 * EX_S, 0), [0.25, 0.26, 0.28], M4.compose(new THREE.Vector3(lx, y, lz), q, new THREE.Vector3(1, 1, 1)));
     add(new THREE.BoxGeometry(0.52 * EX_S, 1.15 * EX_S, 0.26 * EX_S).translate(0, 2.5 * EX_S, 0.02 * EX_S), [0.07, 0.07, 0.08], M4.compose(new THREE.Vector3(lx, y, lz), q, new THREE.Vector3(1, 1, 1)));
     const ym = yAt(s + 3), qm = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw + 0.5 * sd, 0));   // the marshal: as the yellow flag's (orange overalls, the pole), turned to the lane
+    const man0 = pos.length / 3;
     add(new THREE.CylinderGeometry(0.2 * EX_S, 0.24 * EX_S, 1.55 * EX_S, 8).translate(0, 0.78 * EX_S, 0), [1, 0.48, 0.1], M4.compose(new THREE.Vector3(mx, ym, mz), qm, new THREE.Vector3(1, 1, 1)));
     add(new THREE.SphereGeometry(0.14 * EX_S, 8, 6).translate(0, 1.7 * EX_S, 0), [0.95, 0.95, 0.95], M4.compose(new THREE.Vector3(mx, ym, mz), qm, new THREE.Vector3(1, 1, 1)));
     const body = new THREE.BufferGeometry(); body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); body.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); body.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); body.computeBoundingSphere();
     const post = new THREE.Mesh(body, new THREE.MeshLambertMaterial({ vertexColors: true })); post.name = 'pitExit';
+    const man = typeof Beg === 'undefined' ? null : Beg.dodaj(world, 'izvoz', Beg.kos(body.attributes.position, [man0, pos.length / 3 - man0], mx, ym, mz, yaw + 0.5 * sd));   // (he runs out of a car's way; the cloth comes with him)
     // the lamps (two discs as squares on the housing's face) and the cloth (a quad off the marshal's hand, its far edge waving)
     const fx = Math.sin(yaw), fz = Math.cos(yaw), F = 0.16 * EX_S, lamp = (yc) => { const h = 0.18 * EX_S, cx = lx + fx * F, cz = lz + fz * F, rx = fz, rz = -fx; return [cx - rx * h, y + yc - h, cz - rz * h, cx + rx * h, y + yc - h, cz + rz * h, cx - rx * h, y + yc + h, cz - rz * h, cx + rx * h, y + yc + h, cz + rz * h]; };
     const lp = new Float32Array(4 * 3 * 2 + 4 * 3), lc = new Float32Array(lp.length);
@@ -7231,7 +7234,7 @@ const Render = (function () {
     g.setIndex([0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7, 8, 9, 10, 10, 9, 11]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3((lx + mx) / 2, y + 2 * EX_S, (lz + mz) / 2), 5 * EX_S);
     const lm = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); lm.name = 'pitExitLamps'; const eg = new THREE.Group(); eg.add(post, lm); scene.add(eg);   // (a group of its own, not the crew's: in sight from near the exit too, without the whole crew drawn from there)
     const hand = [mx + nx * 0.3 * EX_S, ym + 1.55 * EX_S, mz + nz * 0.3 * EX_S];   // (his hand out towards the lane)
-    return { x: lx, z: lz, grp: eg, lm, lp, lc, hand, tx, tz, nx, nz, d, J, sd, red: -1, blue: 0, wave: 0, key: '' };
+    return { x: lx, z: lz, grp: eg, lm, lp, lc, hand, man, tx, tz, nx, nz, d, J, sd, red: -1, blue: 0, wave: 0, key: '' };
   }
   function crewExitStep(c, dt, near) {
     const E = c.exit, R = curRace; if (!E || !R) return;
@@ -7248,11 +7251,11 @@ const Render = (function () {
     E.wave += dt; E.blue = blue ? Math.min(1, E.blue + dt * 4) : Math.max(0, E.blue - dt * 3);
     near = near || Math.hypot(cam.vcx - E.x, cam.vcz - E.z) < EX_NEAR; if (E.grp.visible !== near) E.grp.visible = near;
     if (!near) return;
-    const key = (red ? 'r' : 'g') + (E.blue > 0 ? Math.round(E.wave * 20) : 'n');
-    if (key === E.key) return; E.key = key;
+    const key = (red ? 'r' : 'g') + (E.blue > 0 ? Math.round(E.wave * 20) : 'n'), M = E.man && (E.man.st || E.man.hid) ? E.man : null;
+    if (key === E.key && !M) return; E.key = M ? '' : key;
     const C = E.lc, set = (o, r, g, b) => { for (let i = 0; i < 4; i++) { C[o + i * 3] = r; C[o + i * 3 + 1] = g; C[o + i * 3 + 2] = b; } };
     set(0, red ? 1 : 0.22, red ? 0.12 : 0.04, red ? 0.08 : 0.04); set(12, red ? 0.03 : 0.2, red ? 0.12 : 1, red ? 0.05 : 0.35); set(24, 0.05, 0.3, 0.95);
-    const Pp = E.lp, [hx, hy, hz] = E.hand, b = E.blue;   // the cloth: 0.95 x 0.62 off the hand, out over the lane and swinging (folded away when not shown)
+    const Pp = E.lp, hx = E.hand[0] + (M ? M.x - M.x0 : 0), hy = E.hand[1] + (M ? M.y - M.y0 : 0), hz = E.hand[2] + (M ? M.z - M.z0 : 0), b = M && M.hid ? 0 : E.blue;   // the cloth: 0.95 x 0.62 off the hand, out over the lane and swinging (folded away when not shown)
     const sw = Math.sin(E.wave * 7) * 0.9, ux = E.tx * Math.cos(sw) - E.nx * Math.sin(sw) * 0.6, uz = E.tz * Math.cos(sw) - E.nz * Math.sin(sw) * 0.6, Lf = 0.95 * EX_S * b, Hf = 0.62 * EX_S * b;
     Pp.set([hx, hy, hz, hx + ux * Lf, hy + Math.sin(E.wave * 5.3) * 0.12 * EX_S * b, hz + uz * Lf, hx, hy - Hf, hz, hx + ux * Lf, hy - Hf + Math.sin(E.wave * 5.3) * 0.12 * EX_S * b, hz + uz * Lf], 24);
     const g = E.lm.geometry; g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;

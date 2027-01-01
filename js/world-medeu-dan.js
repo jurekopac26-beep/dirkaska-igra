@@ -63,14 +63,14 @@
 
     /* ---- the pieces ---- */
     const person = (p, fx, fz, shirt, legs) => {   // a standing figure: legs, the body, the head (about 1.75 m), facing (fx, fz)
-      const g = G(p), r = Math.atan2(fz, fx), y = p.y - 0.03;
+      const g = G(p), r = Math.atan2(fz, fx), y = p.y - 0.03, n0 = g.P.length / 3;
       box(g, p.x, y, p.z, 0.24, 0.84, 0.36, r, legs || JEANS, null, true); box(g, p.x, y + 0.82, p.z, 0.28, 0.62, 0.46, r, shirt, null, true);
-      box(g, p.x, y + 1.46, p.z, 0.2, 0.24, 0.2, r, SKIN, lite(SKIN, 0.7), true); claim(p, 0.4);
+      box(g, p.x, y + 1.46, p.z, 0.2, 0.24, 0.2, r, SKIN, lite(SKIN, 0.7), true); claim(p, 0.4); API.begMark(g, n0, p.x, p.y, p.z, Math.atan2(fx, fz));
     };
     const marshal = (p) => {   // a marshal: the orange vest, a yellow flag furled on its stick, the red extinguisher at the feet
       person(p, -p.ox, -p.oz, ORANGE); st.marshals++;
       const g = G(p), hx = p.x + p.tx * 0.32, hz = p.z + p.tz * 0.32, hy = caGround(hx, hz);
-      box(g, hx, hy + 0.55, hz, 0.03, 1.0, 0.03, p.rot, POLE, null, true); box(g, hx, hy + 1.18, hz, 0.04, 0.34, 0.12, p.rot, YELLOW, null, true);
+      box(g, hx, hy + 0.55, hz, 0.03, 1.0, 0.03, p.rot, POLE, null, true); box(g, hx, hy + 1.18, hz, 0.04, 0.34, 0.12, p.rot, YELLOW, null, true); { const m = g.beg[g.beg.length - 1]; if (G(p) === g) m[1] = g.P.length / 3 - m[0]; }   // (the flag goes with its marshal)
       const ex = p.x - p.tx * 0.45 + p.ox * 0.2, ez = p.z - p.tz * 0.45 + p.oz * 0.2; cyl(g, ex, caGround(ex, ez) - 0.02, ez, 0.09, 0.52, 6, RED, RED);
     };
     // red-and-white tape on wooden stakes, 1 m up, the stripes half a metre each
