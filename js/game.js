@@ -4365,7 +4365,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (trd && race.mk && S.radio) teamRadioSay(tr(F.red.pit ? 'Rdeča zastava! Počasi v bokse, za avtom pred tabo.' : 'Rdeča zastava! Počasi na štartno ravnino, za avtom pred tabo.'), 3, F.red.pit ? 'radioRedPit' : 'radioRedGrid');
     }
     else if (k === 'redHold') showMsg(tr('PONOVNI ŠTART ČEZ {0} s', Core.RED.hold + Core.RED.grid), 'gold', 2.2);   // (all in the queue, the track cleared)
-    else if (k === 'redGo') { showMsg(tr('PONOVNI ŠTART'), 'gold', 1.8); if (!flTold.go) { flTold.go = true; toast(tr('Ponovni štart: avti stojijo na štartnih mestih v vrstnem redu dirke. Ko ugasnejo luči, voziš ti.'), 4600); } Comm.say('redGo', null, 3); if (trd && race.mk && S.radio) teamRadioSay(tr('Na štartnem mestu si. Ko ugasnejo luči, poln plin!'), 3, 'radioRedGo'); }
+    else if (k === 'redGo') { Render.resetCam(); showMsg(tr('PONOVNI ŠTART'), 'gold', 1.8); if (!flTold.go) { flTold.go = true; toast(tr('Ponovni štart: avti stojijo na štartnih mestih v vrstnem redu dirke. Ko ugasnejo luči, voziš ti.'), 4600); } Comm.say('redGo', null, 3); if (trd && race.mk && S.radio) teamRadioSay(tr('Na štartnem mestu si. Ko ugasnejo luči, poln plin!'), 3, 'radioRedGo'); }
     else if (k === 'yellow') {   // (a car stopped ahead: the zone before it)
       const y = F.yel[F.yel.length - 1]; if (!y || y.car === P || F.red) return;   // (under the red flag: the race stopped, no zone to tell)
       let d = y.s - P.q.s; d = ((d % track.len) + track.len) % track.len;
