@@ -1,16 +1,16 @@
 # Garaža: nov zaslon v ozadju (P2d), izveden predlog A
 
-Koda: veja `garaza/zaslon-P2d-0101`, `de977080`. Popravek po mnenju uporabnika: zaslon ima spet velikost in lego kot prej, napisi so manjši; vsebina je ista. Na vsaki sliki: levo prej, desno potem, isto mesto kamere (obrnjena proti steni z zaslonom).
+Koda: veja `garaza/zaslon-P2d-0101`, `76d116b3`. Zaslon je 25 cm višje kot prej (spodnji rob 1,0 m namesto 0,75 m), da ga visoka vozila manj zakrijejo; velikost in manjši napisi so ostali. Na vsaki sliki: levo prej, desno potem, isto mesto kamere (obrnjena proti steni z zaslonom).
 
 - `par-racunalnik-burja.png`: računalnik, pogon na vsa štiri; cesta, makadam, drift.
-- `par-racunalnik-medved.png`: računalnik, visoko vozilo; makadam. Streha vozila na mizi zakrije spodnji rob zaslona.
+- `par-racunalnik-medved.png`: računalnik, visoko vozilo; makadam. Nad streho so vidni napisi, zakrita sta spodnja polovica podvozja in konec besede »ŠTIRI«.
 - `par-racunalnik-vihar-en.png`: računalnik, angleško, zadnji pogon; cesta, drift.
 - `par-telefon-lezece-burja.png`, `par-telefon-lezece-medved.png`, `par-telefon-lezece-vihar-en.png`: ista vozila na ležečem telefonu.
 - `par-telefon-pokonci-burja.png`: pokončni telefon.
 
 Okvir »Najprej kupi ali najemi avto« zgoraj levo je na slikah prej in potem skrit: z novimi gumbi (P2, predlog A) ga ne bo več, njihova veja pa še ni objavljena. Dokler je okvir v igri, lahko prekriva del zaslona.
 
-Omejitev: zaslon je spet nižje, zato pri pogledu naravnost v steno visoko vozilo na mizi zakrije njegov spodnji del (MEDVED: del podvozja in konec napisa), velikani (npr. MAMUT) večino; z zasukom pogleda se vidi.
+Omejitev: višje ne gre, ker bi bila na širokem zaslonu (1920×1080) prva vrstica že odrezana. Zato MEDVED pri pogledu naravnost še zakrije del podvozja in konec besede »ŠTIRI«, na širokem zaslonu približno polovico vsebine; velikani (GOLJAT, MAMUT) večino. Z zasukom pogleda se vidi vse. Na računalniku z nizkim ali širokim oknom del podvozja prekriva tudi začasna vrstica MOCKUP (zapre se s ×).
 
 # Prejšnji korak: 3 predlogi
 
