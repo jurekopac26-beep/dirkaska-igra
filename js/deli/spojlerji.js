@@ -11,22 +11,23 @@
   const TRI = DELI.SPOJLERJI.slice(0, 3);
   // three sizes of each, in the colours of the same options of a car: the main one, the second one, the edge (bare: a vehicle whose middle size
   // is of bare aluminium where a car's is painted)
-  const VRSTE = { 2: [0, BP_, GR_, GR_], 3: [0, BP_, GR_, AL_], 4: [0, BP_, GR_, RED_], 5: [0, GR_, BP_, AL_], 6: [0, 'p', BP_, AL_], 7: [1, GR_, BP_, AL_], 8: [1, 'p', BP_, AL_], 9: [1, BP_, GR_, RED_],
-    10: [1, BP_, GR_, AL_], 11: [2, BP_, GR_, AL_], 12: [2, 'p', BP_, AL_], 13: [0, CF_, CF2_, AL_], 14: [2, CF_, CF2_, AL_], 15: [1, CF_, CF2_, AL_], 16: [2, CF_, CF2_, RED_] };
+  // (the last number: how much of that size, so that two in near the same colours differ in shape too)
+  const VRSTE = { 2: [0, BP_, GR_, GR_, 0.7], 3: [0, BP_, GR_, AL_, 0.82], 4: [0, BP_, GR_, RED_, 0.94], 5: [0, GR_, BP_, BP_, 0.9], 6: [0, 'p', BP_, BP_, 0.9], 7: [1, GR_, BP_, BP_, 0.84], 8: [1, 'p', BP_, BP_, 0.84], 9: [1, BP_, GR_, RED_, 0.9],
+    10: [1, BP_, GR_, AL_, 0.82], 11: [2, BP_, GR_, AL_, 0.86], 12: [2, 'p', BP_, AL_, 0.86], 13: [0, CF_, CF2_, AL_, 1], 14: [2, CF_, CF2_, AL_, 0.95], 15: [1, CF_, CF2_, AL_, 1], 16: [2, CF_, CF2_, RED_, 1] };
   function barve(K, n, teren) {
-    const [s, a, b, e] = VRSTE[n] || VRSTE[16], c = a === 'p' ? K.paint : a;
-    return s === 0 ? { s, P: c, BP: c, GR: b, AL: e, CF: c, CF2: b, RED: e } : s === 1 ? teren ? { s, P: c, AL: c, GR: e, BP: b, CF: c, CF2: b, RED: e } : { s, P: c, BP: b, GR: b, AL: e, CF: c, CF2: b, RED: e } : { s, P: c, CF: c, CF2: b, BP: b, GR: GR_, AL: AL_, RED: e };
+    const [s, a, b, e, k] = VRSTE[n] || VRSTE[16], c = a === 'p' ? K.paint : a;
+    return s === 0 ? { s, k, E: e, P: c, BP: c, GR: b, AL: e, CF: c, CF2: b, RED: e } : s === 1 ? teren ? { s, k, E: e, P: c, AL: c, GR: n < 9 ? AL_ : e, BP: b, CF: c, CF2: b, RED: e } : { s, k, E: e, P: c, BP: b, GR: b, AL: e, CF: c, CF2: b, RED: e } : { s, k, E: e, P: c, CF: c, CF2: b, BP: b, GR: GR_, AL: AL_, RED: e };
   }
   const fc = (K, pts, col, out, o) => { const [a, b, c] = pts, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const nn = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; K.face(nn[0] * out[0] + nn[1] * out[1] + nn[2] * out[2] < 0 ? pts.slice().reverse() : pts, col, o); };
 
   // ---- off the road: a skid plate under the bumper (front, rear), rock sliders along the sills ----
   function smuci(K, x, dir, y, W, B, o, lim, f = 1, lb = 9, so = 0, fd = 0, ob = 0) {   // (lb: how far back behind the bumper's face it may reach: the tyres' room; so: it stands off the bumper on two brackets that long, clear of the hook; ob: it hangs that far below it on two straps)
-    const { s, BP, AL, GR, CF, CF2, RED } = B;
-    const h = Math.min([0.11, 0.17, 0.23][s] * f, y - 0.12), d = [0.06, 0.1, 0.15][s] * f + fd, L = Math.min([0.22, 0.31, 0.39][s] * f, d + lb), w = Math.min(W * [0.82, 0.92, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
+    const { s, k: u, E, BP, AL, GR, CF, CF2 } = B;
+    const h = Math.min([0.11, 0.17, 0.23][s] * f, y - 0.12) * u, d = [0.06, 0.1, 0.15][s] * f * u + fd, L = Math.min([0.22, 0.31, 0.39][s] * f, d + lb), w = Math.min(W * [0.82, 0.92, 1][s], lim), c = [BP, AL, CF][s], X = (u) => x + dir * u;
     const ring = (z, k) => [[X(-Math.min(0.1, lb + 0.05)), y + 0.004], [X(-0.004), y + 0.022], [X(d * k), y - 0.008], [X(Math.max(d * k - L, -lb)), y - 0.018 - h * k]].map(([a, b]) => [a, b, z]);
     K.skin([[-w, 0.6], [-w * 0.84, 1], [w * 0.84, 1], [w, 0.6]].map(([z, k]) => ring(z, k)), c, c, c, o);
-    const r = [0, 0.026, 0.036][s], xe = X(s ? d + 2 * r - 0.007 : d + 0.002), v = w * [0.84, 0.7, 0.7][s]; if (!s) K.box(X(d - 0.004), y - 0.05, 0, 0.018, 0.046, 2 * v, 0, AL, null, false, o); else fc(K, [[xe, y - 0.01, -v], [xe, y - 0.01, v], [xe, y - 0.028, v], [xe, y - 0.028, -v]], s === 1 ? AL : RED, [dir, 0, 0], o);
+    const r = [0, 0.026, 0.036][s], xe = X(s ? d + 2 * r - 0.007 : d + 0.002), v = w * [0.84, 0.7, 0.7][s]; if (!s) K.box(X(d - 0.004), y - 0.05, 0, 0.018, 0.046, 2 * v, 0, AL, null, false, o); else fc(K, [[xe, y - 0.01, -v], [xe, y - 0.01, v], [xe, y - 0.028, v], [xe, y - 0.028, -v]], E, [dir, 0, 0], o);
     if (ob) for (const sd of [-1, 1]) K.box(X(-so / 2 - 0.03), y - 0.012, sd * w * 0.4, so + 0.03, ob + 0.03, 0.05, 0, GR, null, false, o);
     if (so) for (const sd of [-1, 1]) K.box(X(-so / 2), y - 0.012, sd * w * 0.4, so + 0.02, 0.032, 0.05, 0, GR, null, false, o);
     if (!s) return;
@@ -35,7 +36,7 @@
     if (s === 2) for (const sd of [-1, 1]) K.endplate([[X(d - 0.02), y - 0.018], [X(d - L), y - 0.018 - h], [X(d - L), y - h - 0.065], [X(d * 0.5), y - 0.018 - Math.max(0.06, (h + 0.047) * (d * 0.5 - 0.02) / (L - 0.02) + 0.012)]], sd * w * 0.4, 0.012, CF2, o);
   }
   function teren(K, n, m, M, el) {
-    const B = barve(K, n, true), { s, BP, AL, GR, CF, CF2, RED } = B;
+    const B = barve(K, n, true), { s, k: u9, E, BP, AL, GR, CF, CF2 } = B;
     if (el === 0) return smuci(K, m.xf, 1, m.yf, m.w, B, { part: m.partF || 'bumperF' }, 9, m.k, m.lb, 0, m.fd);
     if (el === 2) {   // (clear of the exhaust's tips)
       const ex = K.fitted && K.fitted.auspuh, ma = M && M.def && M.def.mounts.auspuh, T = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [m.exh] : [];
@@ -44,25 +45,25 @@
       return smuci(K, m.xr, -1, y1, m.w, B, { part: m.partR || 'bumperR' }, Math.min(m.lim || 9, ...T.filter(t => Math.abs(t[0]) >= 0.15).map(t => Math.abs(t[0]) - t[1] - 0.03)), m.k, m.lb, m.so, m.fd, (m.ob || 0) + m.yr - y1);
     }
     // rock sliders: a step board on brackets, a tube along its edge (2, 3), a red line (3)
-    const [a, b] = m.sill, f = m.k || 1, out = [0.09, 0.14, 0.2][s] * f, yb = m.ys - [0.06, 0.105, 0.155][s] * f, t = [0.042, 0.04, 0.045][s] * f, c = [BP, AL, CF][s], o = { part: 'body' }, bi = m.bi || 0;   // (bi: the brackets reach that much further in, where the sill lies behind the flares)
+    const [a, b] = m.sill, f = m.k || 1, out = [0.09, 0.14, 0.2][s] * f * u9, yb = m.ys - [0.06, 0.105, 0.155][s] * f * (1 + u9) / 2, t = [0.042, 0.04, 0.045][s] * f, c = [BP, AL, CF][s], o = { part: 'body' }, bi = m.bi || 0;   // (bi: the brackets reach that much further in, where the sill lies behind the flares)
     for (const sd of [-1, 1]) {
       const Z = (q) => sd * (m.ws + q), z = Z(out + 0.001);
-      K.box((a + b) / 2, yb, Z(out / 2 - 0.02), b - a, t, out + 0.04, 0, c, null, false, o); fc(K, [[a, yb, z], [b, yb, z], [b, yb + t * (s ? 1 : 0.45), z], [a, yb + t * (s ? 1 : 0.45), z]], [AL, GR, RED][s], [0, 0, sd], o);
+      K.box((a + b) / 2, yb, Z(out / 2 - 0.02), b - a, t, out + 0.04, 0, c, null, false, o); fc(K, [[a, yb, z], [b, yb, z], [b, yb + t * (s ? 1 : 0.45), z], [a, yb + t * (s ? 1 : 0.45), z]], [AL, GR, E][s], [0, 0, sd], o);
       for (const k of [0.15, 0.5, 0.85]) K.box(a + (b - a) * k, yb + t, Z(-0.055 - bi / 2), 0.06, Math.max(0.02, m.ys - yb - t + 0.06), 0.05 + bi, 0, s ? GR : BP, null, true, o);
       if (!s) continue;
       K.bar([a + 0.03, yb + t + 0.02, Z(out)], [b - 0.03, yb + t + 0.02, Z(out)], s === 1 ? 0.026 : 0.034, s === 1 ? GR : CF2, o);
       // (a plate from the board up to the sill: no gap over it any more; its ends slanted in)
       const u = 0.06 * f, p = [[a + u, m.ys + 0.02, Z(0.004)], [b - u, m.ys + 0.02, Z(0.004)], [b, yb + t, Z(out * 0.62)], [a, yb + t, Z(out * 0.62)]], q = [Z(-0.05), yb + t];
       fc(K, p, c, [0, 0.4, sd], o); for (const [i, j, x, dx] of [[0, 3, a, -1], [1, 2, b, 1]]) fc(K, [p[i], p[j], [x, q[1], q[0]], [p[i][0], p[i][1], q[0]]], K.shade(c, 0.8), [dx, 0, 0], o);
-      if (s === 2) fc(K, [[a + u, m.ys + 0.022, Z(0.008)], [b - u, m.ys + 0.022, Z(0.008)], [b - u * 0.8, m.ys, Z(0.014 + out * 0.1)], [a + u * 0.8, m.ys, Z(0.014 + out * 0.1)]], RED, [0, 0.4, sd], o);
+      if (s === 2) fc(K, [[a + u, m.ys + 0.022, Z(0.008)], [b - u, m.ys + 0.022, Z(0.008)], [b - u * 0.8, m.ys, Z(0.014 + out * 0.1)], [a + u * 0.8, m.ys, Z(0.014 + out * 0.1)]], E, [0, 0.4, sd], o);
     }
   }
 
   // ---- trucks and tankers: an air dam under the bumper, fairings between the axles, a deflector under the tail ----
   function tovornjak(K, n, m, M, el) {
-    const { s, P, BP, AL, GR, CF, CF2, RED } = barve(K, n), c = [BP, P, CF][s], e = [AL, BP, RED][s];
+    const { s, k: u9, E: e, P, BP, AL, GR, CF, CF2 } = barve(K, n), c = [BP, P, CF][s];   // (e: its edge)
     if (el === 1) {
-      const [a, b] = m.sill, y0 = m.ys - [0.05, 0.1, 0.15][s], y1 = m.ys + [0.2, 0.34, 0.48][s], out = [0.03, 0.05, 0.08][s], o = { part: 'body' };
+      const [a, b] = m.sill, y0 = m.ys - [0.05, 0.1, 0.15][s] * u9, y1 = m.ys + [0.2, 0.34, 0.48][s] * u9, out = [0.03, 0.05, 0.08][s], o = { part: 'body' };
       for (const sd of [-1, 1]) {
         const Z = (q) => sd * (m.ws + q), z = Z(out + 0.0015), q = (x0, x1, ya, yb, col) => fc(K, [[x0, ya, z], [x1, ya, z], [x1, yb, z], [x0, yb, z]], col, [0, 0, sd], o);
         K.skin([a, b].map(x => [[-0.03, y1], [out, y1 - 0.04], [out, y0 + 0.02], [out - 0.02, y0], [-0.08, y0 + 0.004]].map(([w, y]) => [x, y, Z(w)])), c, c, c, o);
@@ -71,7 +72,7 @@
       return;
     }
     const F = el === 0, dir = F ? 1 : -1, x = F ? m.xf : m.xr, y = F ? m.yf : m.yr, W = m.w, o = { part: F ? m.partF || 'bumperF' : m.partR || 'bumperR' }, X = (u) => x + dir * u;
-    const h = Math.min([0.12, 0.23, 0.34][s] * (m.h || 1), (y - 0.05) * [0.34, 0.66, 0.96][s]), d = [0.03, 0.06, 0.1][s], y0 = y - h, W9 = W * 0.9, xe = X(d + 0.002);
+    const h = Math.min([0.12, 0.23, 0.34][s] * (m.h || 1), (y - 0.05) * [0.34, 0.66, 0.96][s]) * u9, d = [0.03, 0.06, 0.1][s], y0 = y - h, W9 = W * 0.9, xe = X(d + 0.002);
     const yt = F ? y : y - 0.09, ring = (z, k) => [[X(-0.06), yt + 0.01], [X(0.008), yt + 0.05], [X(d * k), y0 + 0.03], [X(d * k), y0], [X(-0.06), y0 + 0.01]].map(([a, b]) => [a, b, z]);   // (at the tail under the tow hook, on two brackets)
     if (m.ob) for (const sd of [-1, 1]) K.box(X(-0.03), y - 0.01, sd * W * 0.6, 0.03, m.ob + 0.03, 0.09, 0, BP, BP, false, o);
     if (!F) for (const sd of [-1, 1]) K.box(X(-0.03), y0 + 0.02, sd * W * 0.6, 0.03, y - y0 + 0.03, 0.09, 0, BP, BP, false, o);
@@ -91,7 +92,7 @@
       for (let i = 0; i < N; i++) K.endplate([[X(D - 0.01), y0 + up], [X(-0.1), y0 - 0.005], [X(-0.07), y0 - 0.09], [X(D - 0.05), y0 - [0, 0.07, 0.1][s]]], (i / (N - 1) * 2 - 1) * W * 0.94, 0.014, s === 1 ? GR : CF2, o);
     }
     const yb = F ? y0 : y0 + [0, 0.05, 0.1][s], xb = X(D + 0.0015), wb = F ? Wb : W * 0.96;   // (the blade's edge)
-    fc(K, [[xb, yb - 0.008, -wb], [xb, yb - 0.008, wb], [xb, yb + 0.008, wb], [xb, yb + 0.008, -wb]], s === 1 ? GR : RED, [dir, 0, 0], o);
+    fc(K, [[xb, yb - 0.008, -wb], [xb, yb - 0.008, wb], [xb, yb + 0.008, wb], [xb, yb + 0.008, -wb]], e, [dir, 0, 0], o);
   }
 
   // ---- an open racer (a cigar, a boat tail, a kart): everything hung on its narrow hull, ahead of, between and behind its bare wheels ----
@@ -99,37 +100,37 @@
   // nose; a carbon wing across under it. The sides (ws: the hull's foot, zi: how far in they hold on, wo: how far out the third goes):
   // a strip; a painted board; a carbon floor with fins. The rear (xr, yr, w, wm): a lip under the tail; a diffuser; a wide one of carbon
   function odprt(K, n, m, M, el) {
-    const { s, P, BP, AL, GR, CF, CF2, RED } = barve(K, n), o = { part: el === 1 ? 'body' : el ? m.partR || 'bumperR' : m.partF || 'bumperF' }, pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, Math.min(z0, z1), Math.max(z0, z1), col, o);
+    const { s, k: u9, E, P, BP, AL, GR, CF, CF2 } = barve(K, n), o = { part: el === 1 ? 'body' : el ? m.partR || 'bumperR' : m.partF || 'bumperF' }, pl = (x0, y0, x1, y1, th, z0, z1, col) => K.wingPlank(x0, y0, x1, y1, th, Math.min(z0, z1), Math.max(z0, z1), col, o);
     const both = (f) => { for (const sd of [-1, 1]) f((pts, z, th, col) => K.endplate(pts, sd * z, th, col, o), (a, b, y, h, z0, z1, col) => K.box((a + b) / 2, y, sd * (z0 + z1) / 2, b - a, h, z1 - z0, 0, col, null, false, o), (z) => sd * z); };
     if (el === 0) {
-      const x = m.xf, y = m.yf, w = m.w, W = m.wm, ny = m.ny || y + 0.06, nw = m.nw || w, zh = m.zh || nw * 0.5;   // (ny, nw: the winglets' height and the nose's half width there, sy: the stays' tops, zh: clear of a tow hook)
+      const x = m.xf, y = m.yf, w = m.w, W = m.w + (m.wm - m.w) * u9, ny = m.ny || y + 0.06, nw = m.nw || w, zh = m.zh || nw * 0.5;   // (ny, nw: the winglets' height and the nose's half width there, sy: the stays' tops, zh: clear of a tow hook)
       both(e => e([[x, y - 0.03], [x - 0.08, y - 0.024], [x - 0.2, m.sy || ny], [x - 0.1, m.sy || ny]], nw * 0.5, 0.014, [BP, BP, AL][s]));   // (two stays up into the nose)
-      if (s === 0) { pl(x + 0.07, y - 0.036, x - 0.1, y - 0.016, 0.018, -w - 0.06, w + 0.06, BP); pl(x + 0.082, y - 0.04, x + 0.066, y - 0.04, 0.028, -w - 0.06, w + 0.06, AL); both(e => e([[x + 0.07, y - 0.038], [x - 0.12, y - 0.022], [x - 0.12, y + 0.07], [x - 0.03, y + 0.07]], w + 0.065, 0.014, BP)); }
+      if (s === 0) { pl(x + 0.07, y - 0.036, x - 0.1, y - 0.016, 0.018, -w - 0.06, w + 0.06, BP); pl(x + 0.082, y - 0.04, x + 0.066, y - 0.04, 0.028, -w - 0.06, w + 0.06, AL); both(e => e([[x + 0.07, y - 0.038], [x - 0.12, y - 0.022], [x - 0.12, y + 0.07 * u9], [x - 0.03, y + 0.07 * u9]], w + 0.065, 0.014, BP)); if (n > 9) pl(x - 0.092, y - 0.004, x - 0.108, y + 0.046, 0.014, -w - 0.06, w + 0.06, E); }
       else if (s === 1) {
         pl(x + 0.09, y - 0.036, x - 0.1, y - 0.014, 0.018, -w - 0.02, w + 0.02, BP);
-        both((e, b, z) => { const we = w + (W - w) * 0.66; pl(x + 0.03, ny - 0.03, x - 0.15, ny + 0.03, 0.018, z(nw - 0.05), z(we), P); pl(x - 0.14, ny + 0.045, x - 0.16, ny + 0.085, 0.012, z(nw - 0.04), z(we), BP); e([[x + 0.07, ny - 0.06], [x - 0.16, ny - 0.04], [x - 0.18, ny + 0.11], [x - 0.05, ny + 0.09]], we + 0.006, 0.016, BP); });
+        both((e, b, z) => { const we = w + (W - w) * 0.66; pl(x + 0.03, ny - 0.03, x - 0.15, ny + 0.03, 0.018, z(nw - 0.05), z(we), P); pl(x - 0.14, ny + 0.045, x - 0.16, ny + 0.085, 0.012, z(nw - 0.04), z(we), E); e([[x + 0.07, ny - 0.06], [x - 0.16, ny - 0.04], [x - 0.18, ny + 0.11], [x - 0.05, ny + 0.09]], we + 0.006, 0.016, BP); });
       } else {
-        pl(x + 0.17, y - 0.045, x - 0.07, y - 0.022, 0.018, -W, W, CF); pl(x + 0.182, y - 0.047, x + 0.166, y - 0.047, 0.022, -W, W, RED);
-        both((e, b, z) => { pl(x + 0.04, y + 0.005, x - 0.1, y + 0.07, 0.016, z(zh), z(W), CF2); pl(x - 0.06, y + 0.1, x - 0.14, y + 0.18, 0.014, z(Math.max(zh, nw * 0.9)), z(W), RED); e([[x + 0.19, y - 0.055], [x - 0.13, y - 0.055], [x - 0.155, y + 0.21], [x - 0.02, y + 0.2], [x + 0.13, y + 0.03]], W + 0.008, 0.018, CF); });
+        pl(x + 0.17, y - 0.045, x - 0.07, y - 0.022, 0.018, -W, W, CF); pl(x + 0.182, y - 0.047, x + 0.166, y - 0.047, 0.022, -W, W, E);
+        both((e, b, z) => { pl(x + 0.04, y + 0.005, x - 0.1, y + 0.07, 0.016, z(zh), z(W), CF2); pl(x - 0.06, y + 0.1, x - 0.14, y + 0.18, 0.014, z(Math.max(zh, nw * 0.9)), z(W), E); e([[x + 0.19, y - 0.055], [x - 0.13, y - 0.055], [x - 0.155, y + 0.21], [x - 0.02, y + 0.2], [x + 0.13, y + 0.03]], W + 0.008, 0.018, CF); });
       }
     } else if (el === 1) {
-      const [x0, x1] = m.sill, y = m.ys, ws = m.ws, zi = m.zi, q = m.wo || 0.2, xm = (x0 + x1) / 2, L = x1 - x0;
+      const [x0, x1] = m.sill, y = m.ys, ws = m.ws, zi = m.zi, q = (m.wo || 0.2) * u9, xm = (x0 + x1) / 2, L = x1 - x0;
       both((e, b, z) => {
-        if (s === 0) { b(x0, x1, y - 0.014, 0.018, zi, ws + 0.17 * q, BP); e([[x0, y - 0.01], [x1, y - 0.01], [x1 - 0.05, y + 0.085], [x0 + 0.05, y + 0.085]], ws + 0.17 * q, 0.014, BP); b(x0 + 0.03, x1 - 0.03, y + 0.022, 0.018, ws + 0.17 * q + 0.004, ws + 0.17 * q + 0.011, AL); }
-        else if (s === 1) { b(x0 - 0.02, x1 + 0.02, y - 0.02, 0.02, zi, ws + 0.56 * q, BP); e([[x0 - 0.02, y - 0.004], [x1 + 0.02, y - 0.004], [x1 - 0.12, y + 0.14], [x0 + 0.05, y + 0.14]], ws + 0.5 * q, 0.016, P); b(xm - L * 0.22, xm + L * 0.22, y + 0.045, 0.03, ws + 0.5 * q + 0.006, ws + 0.5 * q + 0.013, BP); }
+        if (s === 0) { b(x0, x1, y - 0.014, 0.018, zi, ws + 0.17 * q, BP); e([[x0, y - 0.01], [x1, y - 0.01], [x1 - 0.05, y + 0.1 * u9 - 0.005], [x0 + 0.05, y + 0.1 * u9 - 0.005]], ws + 0.17 * q, 0.014, BP); b(x0 + 0.03, x1 - 0.03, y + 0.022, 0.018, ws + 0.17 * q + 0.004, ws + 0.17 * q + 0.011, AL); }
+        else if (s === 1) { b(x0 - 0.02, x1 + 0.02, y - 0.02, 0.02, zi, ws + 0.56 * q, BP); e([[x0 - 0.02, y - 0.004], [x1 + 0.02, y - 0.004], [x1 - 0.12, y + 0.14 * u9], [x0 + 0.05, y + 0.14 * u9]], ws + 0.5 * q, 0.016, P); b(xm - L * 0.22, xm + L * 0.22, y + 0.045, 0.03, ws + 0.5 * q + 0.006, ws + 0.5 * q + 0.013, E); }
         else {
-          const zo = ws + q; b(x0 - 0.03, x1 + 0.03, y - 0.026, 0.018, zi, zo, CF); b(x0 - 0.03, x1 + 0.03, y - 0.03, 0.026, zo, zo + 0.012, RED);
+          const zo = ws + q; b(x0 - 0.03, x1 + 0.03, y - 0.026, 0.018, zi, zo, CF); b(x0 - 0.03, x1 + 0.03, y - 0.03, 0.026, zo, zo + 0.012, E);
           e([[x0 - 0.03, y - 0.012], [x0 + 0.42 * L, y - 0.012], [x0 + 0.12 * L, y + 0.22], [x0 - 0.03, y + 0.24]], zo - 0.012, 0.016, CF2); e([[x1 - 0.42 * L, y - 0.012], [x1 + 0.03, y - 0.012], [x1 - 0.02, y + 0.13], [x1 - 0.12 * L, y + 0.18]], zo - 0.012, 0.016, CF2);
           e([[xm - 0.2 * L, y - 0.012], [xm + 0.2 * L, y - 0.012], [xm + 0.1 * L, y + 0.09], [xm - 0.14 * L, y + 0.09]], ws + 0.55 * q, 0.012, CF);
         }
       });
     } else {
-      const x = m.xr, y = m.yr, w = m.w, W = m.wm, u = w + (W - w) * 0.5, fin = (x0, x1, h, dy, z, col) => K.endplate([[x0, y - 0.03], [x1, y - 0.03], [x1, y + dy], [x0, y - h]], z, 0.012, col, o);
+      const x = m.xr, y = m.yr, w = m.w, W = m.w + (m.wm - m.w) * u9, u = w + (W - w) * 0.5, fin = (x0, x1, h, dy, z, col) => K.endplate([[x0, y - 0.03], [x1, y - 0.03], [x1, y + dy], [x0, y - h]], z, 0.012, col, o);
       both(e => e([[x + 0.13, y - 0.025], [x + 0.02, y - 0.01], [x + 0.08, y + (m.sy || 0.1)], [x + 0.2, y + (m.sy || 0.1)]], w * 0.6, 0.014, s === 2 ? AL : BP));   // (its stays up into the tail)
-      if (s === 0) { pl(x + 0.14, y - 0.016, x - 0.1, y + 0.012, 0.016, -w - 0.07, w + 0.07, BP); pl(x - 0.096, y + 0.024, x - 0.106, y + 0.052, 0.014, -w - 0.07, w + 0.07, AL); both(e => e([[x + 0.12, y - 0.045], [x - 0.09, y - 0.035], [x - 0.11, y + 0.045], [x + 0.12, y - 0.004]], w + 0.07, 0.014, BP)); }
-      else if (s === 1) { pl(x + 0.16, y - 0.03, x - 0.2, y + 0.045, 0.018, -u, u, BP); both(e => { e([[x + 0.16, y - 0.055], [x - 0.2, y - 0.045], [x - 0.23, y + 0.13], [x + 0.08, y + 0.01]], u + 0.004, 0.018, P); e([[x + 0.12, y - 0.05], [x - 0.18, y - 0.03], [x - 0.19, y + 0.045], [x + 0.12, y - 0.018]], u * 0.36, 0.012, GR); }); }
+      if (s === 0) { pl(x + 0.14, y - 0.016, x - 0.1, y + 0.012, 0.016, -w - 0.07, w + 0.07, BP); pl(x - 0.096, y + 0.024, x - 0.106, y + (n > 4 ? 0.08 : 0.046), 0.014, -w - 0.07, w + 0.07, n === 5 || n === 6 ? P : AL); both(e => e([[x + 0.12, y - 0.045], [x - 0.09, y - 0.035], [x - 0.11, y + 0.06 * u9 - 0.015], [x + 0.12, y - 0.004]], w + 0.07, 0.014, BP)); }
+      else if (s === 1) { pl(x + 0.16, y - 0.03, x - 0.2, y + 0.045, 0.018, -u, u, BP); both(e => { e([[x + 0.16, y - 0.055], [x - 0.2, y - 0.045], [x - 0.23, y + 0.13], [x + 0.08, y + 0.01]], u + 0.004, 0.018, P); e([[x + 0.12, y - 0.05], [x - 0.18, y - 0.03], [x - 0.19, y + 0.045], [x + 0.12, y - 0.018]], u * 0.36, 0.012, GR); }); if (n > 8) pl(x - 0.196, y + 0.056, x - 0.206, y + (u9 < 1 ? 0.078 : 0.1), 0.014, -u, u, E); }
       else {
-        pl(x + 0.2, y - 0.045, x - 0.32, y + 0.075, 0.018, -W, W, CF); pl(x - 0.312, y + 0.088, x - 0.33, y + 0.135, 0.016, -W, W, RED);
+        pl(x + 0.2, y - 0.045, x - 0.32, y + 0.075, 0.018, -W, W, CF); pl(x - 0.312, y + 0.088, x - 0.33, y + 0.135, 0.016, -W, W, E);
         both(e => { e([[x + 0.2, y - 0.055], [x - 0.32, y - 0.045], [x - 0.36, y + 0.2], [x - 0.2, y + 0.2], [x + 0.1, y + 0.03]], W + 0.004, 0.018, CF2); for (const k of [0.3, 0.66]) e([[x + 0.16, y - 0.055], [x - 0.29, y - 0.03], [x - 0.3, y + 0.075], [x + 0.16, y - 0.034]], W * k, 0.012, CF2); });
       }
     }
@@ -137,29 +138,29 @@
 
   // an off-roader's: a visor over the rear edge of its roof (x, y; w: half its width), (2) with cheeks, (3) with a second wing on stays
   function stresni(K, n, m) {
-    const { s, P, BP, AL, CF, CF2, RED } = barve(K, n), o = { part: m.part || 'body' }, c = [BP, P, CF][s], e = [AL, BP, RED][s], x = m.x, y = m.y, W = m.w, L = [0.24, 0.4, 0.5][s], up = [0.05, 0.13, 0.17][s], th = [0.032, 0.038, 0.042][s], xe = x - L, ye = y + up;
+    const { s, k: u9, E: e, P, BP, AL, CF, CF2 } = barve(K, n), o = { part: m.part || 'body' }, c = [BP, P, CF][s], x = m.x, y = m.y, W = m.w, L = [0.24, 0.4, 0.5][s] * u9, up = [0.05, 0.13, 0.17][s] * u9, th = [0.032, 0.038, 0.042][s], xe = x - L, ye = y + up;
     K.wingPlank(x + 0.06, y + 0.012, xe, ye, th, -W, W, c, o);
     K.box(xe - 0.004, ye - 0.006, 0, 0.016, th + [0.02, 0.012, 0.012][s], 2 * W - 0.02, 0, e, null, false, o);
     for (const sd of [-1, 1]) K.endplate([[x + 0.05, y - 0.03], [x - 0.02, y - [0.06, 0.13, 0.19][s]], [x - L * 0.8, ye - [0.06, 0.12, 0.17][s]], [xe, ye + 0.012], [x + 0.05, y + 0.03]], sd * (W + 0.01), 0.02, s === 1 ? BP : c, o);
     if (!s) return;
     K.box(xe + 0.03, ye - 0.019, 0, 0.03, 0.024, W * 0.7, 0, LUC, null, false, o);   // (a brake lamp under it)
     if (s < 2) return;
-    K.wingPlank(x + 0.02, ye + 0.09, xe - 0.08, ye + 0.17, 0.034, -W * 0.98, W * 0.98, CF2, o); K.box(xe - 0.085, ye + 0.158, 0, 0.014, 0.032, W * 1.94, 0, RED, null, false, o);
+    K.wingPlank(x + 0.02, ye + 0.09, xe - 0.08, ye + 0.17, 0.034, -W * 0.98, W * 0.98, CF2, o); K.box(xe - 0.085, ye + 0.158, 0, 0.014, 0.032, W * 1.94, 0, e, null, false, o);
     for (const sd of [-1, 1]) { K.endplate([[x - 0.05, ye - 0.05], [x - 0.2, ye - 0.03], [x - 0.24, ye + 0.13], [x - 0.12, ye + 0.11]], sd * W * 0.45, 0.02, AL, o); K.endplate([[x + 0.05, ye + 0.02], [xe - 0.1, ye + 0.06], [xe - 0.1, ye + 0.21], [x + 0.02, ye + 0.13]], sd * (W * 0.98 + 0.01), 0.018, CF, o); }
   }
   // a race pickup's: over its bed, between end plates on a pylon on each of its rails (x: the pylons' middle, y: the rails' top, yd: the first plane's height, z: the pylons, w: half the first width); one plane, a plane with a flap, two planes
   function keson(K, n, m) {
-    const { s, P, BP, AL, GR, CF, CF2, RED } = barve(K, n), o = { part: m.part || 'wing' }, c = [BP, P, CF][s], x = m.x, w = m.w + [0, 0.05, 0.1][s], T = m.yd + [0.12, 0.28, 0.5][s], xf = x + [0.4, 0.46, 0.5][s], xr = x - [0.44, 0.5, 0.56][s];
+    const { s, k: u9, E, P, BP, AL, GR, CF, CF2 } = barve(K, n), o = { part: m.part || 'wing' }, c = [BP, P, CF][s], x = m.x, w = m.w + [0, 0.05, 0.1][s], T = m.yd + [0.12, 0.28, 0.5][s], xf = x + [0.4, 0.46, 0.5][s] * u9, xr = x - [0.44, 0.5, 0.56][s] * u9;
     const pl = (x0, y0, x1, y1, th, col) => K.wingPlank(x0, y0, x1, y1, th, -w, w, col, o), R = [0.1, 0.12, 0.13][s], xa = xf - 0.06, xb = xr + [0.02, 0.18, 0.14][s], at = (a) => m.yd + R * (xa - a) / (xa - xb) + 0.016;   // (at: in the first plane's thickness)
     for (const sd of [-1, 1]) {
       K.endplate([[x - 0.14, m.y - 0.01], [x - 0.2, at(x - 0.2)], [x + 0.06, at(x + 0.06)], [x + 0.14, m.y - 0.01]], sd * m.z, 0.03, [GR, BP, AL][s], o);
       K.endplate([[xf - 0.06, m.yd - 0.12], [xr, m.yd - [0.1, 0.13, 0.17][s]], [xr, T + 0.04], [x - 0.05, T + 0.02], [xf, m.yd + [0.06, 0.12, 0.2][s]]], sd * (w + 0.012), 0.022, c, o);
       const z = sd * (w + 0.0245), q = (xa, xb, ya, yb, col) => fc(K, [[xa, ya, z], [xb, ya, z], [xb, yb, z], [xa, yb, z]], col, [0, 0, sd], o);
-      q(xr + 0.04, xf - 0.1, m.yd - 0.07, m.yd - [0.05, 0.01, 0.04][s], [AL, BP, RED][s]); if (s === 2) for (let i = 0; i < 3; i++) q(xr + 0.06, x - 0.1, m.yd + 0.1 + i * 0.1, m.yd + 0.135 + i * 0.1, AL);
+      q(xr + 0.04, xf - 0.1, m.yd - 0.07, m.yd - [0.05, 0.01, 0.04][s], E); if (s === 2) for (let i = 0; i < 3; i++) q(xr + 0.06, x - 0.1, m.yd + 0.1 + i * 0.1, m.yd + 0.135 + i * 0.1, AL);
     }
     pl(xa, m.yd, xb, m.yd + R, 0.04, c); if (!s) return K.box(xr + 0.012, m.yd + 0.082, 0, 0.016, 0.05, 2 * w - 0.02, 0, AL, null, false, o);
-    if (s === 1) { pl(xr + 0.22, m.yd + 0.15, xr + 0.02, T - 0.03, 0.026, BP); return K.box(xr + 0.012, T - 0.04, 0, 0.016, 0.05, 2 * w - 0.02, 0, RED, null, false, o); }
-    pl(x + 0.1, T - 0.14, xr + 0.02, T - 0.02, 0.034, CF2); K.box(xr + 0.012, T - 0.035, 0, 0.016, 0.06, 2 * w - 0.02, 0, RED, null, false, o);
+    if (s === 1) { pl(xr + 0.22, m.yd + 0.15, xr + 0.02, T - 0.03, 0.026, BP); return K.box(xr + 0.012, T - 0.04, 0, 0.016, 0.05, 2 * w - 0.02, 0, E, null, false, o); }
+    pl(x + 0.1, T - 0.14, xr + 0.02, T - 0.02, 0.034, CF2); K.box(xr + 0.012, T - 0.035, 0, 0.016, 0.06, 2 * w - 0.02, 0, E, null, false, o);
     for (const sd of [-1, 1]) K.endplate([[x + 0.08, m.yd + 0.04], [x - 0.3, m.yd + 0.09], [x - 0.34, T - 0.06], [x - 0.02, T - 0.11]], sd * w * 0.4, 0.018, AL, o);
   }
   DELI.noga = { teren, tovornjak, odprt };   // (by the mount's v: js/deli/spredaj.js)

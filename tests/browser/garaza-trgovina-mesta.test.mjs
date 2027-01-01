@@ -98,7 +98,7 @@ try {
       const open = () => { g.closeMenu(); g.openMenu({ el: e, key: null, car: true }); return !!g.menu && g.menu.el === e; };
       if (!open()) { o.bad.push(e + ': no menu'); return; } if (!g.D4[e]) click('[data-tab="0"]');
       click(g.D4[e] ? '[data-d4="2"]' : '[data-tile="0,2"]'); click('.buy'); await settle(); const v = c.parts[e]; if (!v || own && !v[0] && !v[1]) { o.bad.push(e + ': not changed'); return; }
-      if (!open()) { o.bad.push(e + ': no menu after'); return; } if (g.D4[e]) { click('[data-d4="0"]'); click('.buy'); } else click('[data-mact="stock"]'); await settle();
+      if (!open()) { o.bad.push(e + ': no menu after'); return; } if (g.D4[e]) { click('[data-d4="0"]'); click('.buy'); } else if (!click('[data-mact="stock"]')) { click('[data-tab="0"]'); click('[data-tile="0,0"]'); click('.buy'); } await settle();   // (the spoilers and the tyres: Serijsko is their first choice)
       if (c.parts[e]) o.bad.push(e + ': not back to stock'); };
     for (const e of VSI.split(' ')) await change(e, false);
     c.parts = {}; o.hid = Object.keys(EL).filter(e => e !== 'barva' && !g.shows(e, id)); for (const e of o.hid) await change(e, true);

@@ -1,5 +1,5 @@
 // The garage's parts (js/deli.js, js/data/deli.js; docs/deli.md) in Node:
-//  - the list: 40 elements, 16 options each (1 the cheapest .. 16 the dearest), DELI.option / element; out of range: null
+//  - the list: 42 elements (the kit's three spoilers each its own, 1. 1. 2027), 16 options each (1 the cheapest .. 16 the dearest), DELI.option / element; out of range: null
 //  - DELI.effect: every option's kaj_nudi read into numbers (finite; every part of it with a number understood: kg, moč %, oprijem %,
 //    km/h, % zavorne moči, nižje / višje za cm, prepusti % svetlobe, the tyres' suho / mokro / sneg / makadam), a few by hand
 //  - DELI.clean / key: unknown elements, options outside 1..16 and elements the vehicle has no mount for left out
@@ -36,7 +36,7 @@ const D = (() => { const ctx = { console, Math, JSON, Object, Array, Number, Str
   for (const f of ['js/data/deli.js', 'js/deli.js'].concat(GROUPS)) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   return vm.runInContext('DELI', ctx); })();
 const EL = D.DATA.elementi;
-check('the list: 40 elements with unique ids', EL.length === 40 && new Set(EL.map(e => e.id)).size === 40, EL.length + ' elements');
+check('the list: 42 elements with unique ids, the four spoilers\' among them, the first choice of each Serijsko', EL.length === 42 && new Set(EL.map(e => e.id)).size === 42 && D.SPOJLERJI.length === 4 && D.SPOJLERJI.every(id => D.option(id, 1).serijsko && !D.option(id, 2).serijsko), EL.length + ' elements');
 const counts = EL.map(e => { let k = 0; while (D.option(e.id, k + 1)) k++; return k; });
 check('16 options each, 1 .. 16 (none past them)', counts.every(c => c === 16) && EL.every(e => !D.option(e.id, 0) && !D.option(e.id, 17)), EL.filter((e, i) => counts[i] !== 16).map(e => e.id).join(' ') || 'all 16');
 check('DELI.element / option: the names, unknown ids null', D.element('krilo').id === 'krilo' && D.option('krilo', 10).ime === 'GT krilo' && D.element('nic') === null && D.option('nic', 1) === null);
@@ -48,7 +48,7 @@ for (const e of EL) for (let k = 1; k <= 16; k++) {
   for (const key of ['kg', 'power', 'grip', 'kmh', 'brake', 'lower', 'tint']) if (!Number.isFinite(f[key])) nonFinite.push(e.id + k + '.' + key);
   if (f.tyre) for (const key in f.tyre) if (!Number.isFinite(f.tyre[key])) nonFinite.push(e.id + k + '.tyre.' + key);
 }
-check('every option\'s effect in finite numbers', !nonFinite.length, nonFinite.slice(0, 5).join(', ') || '640 options');
+check('every option\'s effect in finite numbers', !nonFinite.length, nonFinite.slice(0, 5).join(', ') || '672 options');
 check('every part of kaj_nudi with a number understood', !unread.length, unread.slice(0, 5).join(' | ') || 'none left over');
 const e16 = D.effect('krilo', 16), p15 = D.effect('platisca', 15), z16 = D.effect('zavore', 16), a16 = D.effect('auspuh', 16);
 const v12 = D.effect('vzmeti', 12);
@@ -122,8 +122,9 @@ const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortiz
 const SWAPS = { skobec: ['vzmeti', 'amortizerji', 'stabilizatorji'], bizon: ['filter_zraka'] };   // (BIZON: a filter fitted takes the eight open stacks' place)
 for (const M of MOUNTED) { const S0 = R.kitInfo(M.id), mo = M.def.mounts;
   for (const id of Object.keys(mo).filter(id => D.has(id))) for (let k = 1; k <= 16; k++) {   // (every element drawn that it has a mount for: sklop 2's too)
-    const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k, swap = (SWAPS[M.id] || []).includes(id), shell = (n, n0) => swap ? n <= n0 : n === n0;
-    if (I.status !== 'ok' || I.deli !== id + k || (I.hi && I.hi.status !== 'ok')) { fails.push(tag + ' ' + I.status + ' ' + I.deli); continue; }
+    const I = R.kitInfo(M.id, { [id]: k }), tag = M.id + ' ' + id + k, swap = (SWAPS[M.id] || []).includes(id), own = (D.option(id, k) || {}).serijsko, shell = (n, n0) => swap ? n <= n0 : n === n0;
+    if (own && id === 'krilo') { rows.push([tag, 0]); continue; }   // (krilo 1 is an old save's ducktail: krilo 2 now)
+    if (I.status !== 'ok' || I.deli !== (own ? '' : id + k) || (I.hi && I.hi.status !== 'ok')) { fails.push(tag + ' ' + I.status + ' ' + I.deli); continue; }
     rows.push([tag, I.tris.outer - S0.tris.outer]);
     const room = HIDDEN.includes(id) && !mo[id].out   // (a vehicle without an engine bay draws its filter and turbo in the shell, `out`: the outer room, as a drawn part; (sklop 3's hidden parts: only in the inner block, <= + 300, Normalni and Visoki, the shell unchanged, or smaller by a stock part left out, SWAPS; as tests/deli-barve.test.js)
       ? !shell(I.tris.outer, S0.tris.outer) || I.tris.inner > S0.tris.inner + 300 || (I.hi && S0.hi && (!shell(I.hi.tris.outer, S0.hi.tris.outer) || I.hi.tris.inner > S0.hi.tris.inner + 300))
@@ -165,8 +166,10 @@ check('Render.deliMesh: the wing alone on the roof\'s rear edge, the lamps on th
 { let w = [0, 0, '']; for (let p = 1; p <= 16; p++) { const I = R.kitInfo('kolibri', { platisca: p, zavore: 15, matice: 16 }), t = I.wheels.hi[0] + I.wheels.still[0];
     if (t > w[0]) w = [t, w[1], 'platisca ' + p]; w[1] = Math.max(w[1], I.hi.wheels[0]); }
   check('the rims, the brakes and the nuts together: a wheel <= 800 triangles (Visoki 1150)', w[0] <= 800 && w[1] <= 1150, `most ${w[0]} (${w[2]}), Visoki ${w[1]}`); }
-const other = C.MODELS.find(m => m.kit && m.id !== 'kolibri' && !(m.def.mounts && m.def.mounts.krilo));   // (every vehicle of the kit has mounts now: one without the wing's, MEDVED's roof rack, a kart)
-check('a vehicle without the mount: no part drawn (deliMesh null, its body the stock one)', !!other && R.deliMesh(other, 'krilo', 3) === null && R.kitInfo(other.id, { krilo: 3 }).deli === '', other ? other.id : 'none');
+const noAt = (m) => EL.map(e => e.id).find(id => !(m.def.mounts && m.def.mounts[id]));   // (every vehicle of the kit has the four spoilers' places now, DELI.mesta; some have no place for another part: a truck's bonnet, a kart's mirrors)
+const other = C.MODELS.find(m => m.kit && m.id !== 'kolibri' && noAt(m)), otherEl = other && noAt(other);
+check('every vehicle of the kit has the four spoilers\' places', C.MODELS.filter(m => m.kit).every(m => D.SPOJLERJI.every(id => m.def.mounts && m.def.mounts[id])), C.MODELS.filter(m => m.kit && !D.SPOJLERJI.every(id => m.def.mounts && m.def.mounts[id])).map(m => m.id).join(' ') || 'all');
+check('a vehicle without the mount: no part drawn (deliMesh null, its body the stock one)', !!other && R.deliMesh(other, otherEl, 3) === null && R.kitInfo(other.id, { [otherEl]: 3 }).deli === '', other ? other.id + ' ' + otherEl : 'none');
 // a car's own lamp (mounts.zarometi.shape): every option within its outline (PANTER's triangles on the wings' noses, JASTREB's lamps
 // the noses of their glass domes), its lens bulging out (in front of the face by more than the flat lens' 4 mm)
 const shapeBad = [];
