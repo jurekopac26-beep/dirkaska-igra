@@ -753,6 +753,17 @@
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.plocnikMat = sMat;   // (the edge strips, pavements and decks: the asphalt's grain, their tones in the vertex colours)
+    /* the edge strip is the road's covered gutter, as along Japan's mountain roads: concrete lids 60 cm long with two hand holes at each joint, every 17th a
+       steel grating, dirt along the outer edge and moss under the trees. Told by the strip's own uv (0 to 1 across it: hkZ; metres along: v * 8), the kerb by its brightness */
+    const zMat = sMat.clone(); zMat.customProgramCacheKey = () => 'hkZleb'; zMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `float hkN = diffuseColor.g;
+#include <color_fragment>
+{ float hkZ = vUv.x > 0.7 ? ( vUv.x - 1.375 ) / 0.075 : - vUv.x / 0.075; if ( hkZ > 0.0 && hkZ < 1.0 && vColor.r < 1.45 ) {
+  float s = vUv.y * 13.3333, q = fract( s ), b = floor( s ), px = fwidth( s ), pz = fwidth( hkZ ), h = fract( sin( b * 12.9898 ) * 43758.5453 ), g = step( mod( b, 17.0 ), 0.5 ), e = 0.5 - abs( q - 0.5 );
+  float jo = smoothstep( 0.03 + px, 0.0, e ) * min( 1.0, 0.06 / px ), ho = smoothstep( 0.085 + px, 0.05, e ) * smoothstep( 0.09 + pz, 0.05, abs( abs( hkZ - 0.5 ) - 0.2 ) ) * min( 1.0, 0.15 / px );
+  float ri = smoothstep( 0.07 + pz, 0.03, hkZ ), di = smoothstep( 0.62, 1.05, hkZ + ( 0.5 - hkN ) * 0.9 + 0.12 * h ), fo = smoothstep( 1.13, 1.03, vColor.g );
+  vec3 c = diffuseColor.rgb * ( 0.9 + 0.2 * h ) * ( 1.0 - 0.62 * max( jo, ho ) );
+  float ba = 0.5 + 0.5 * cos( q * 62.83 ); c = mix( c, vec3( 0.2, 0.2, 0.21 ) * ( 0.75 + 1.1 * mix( 0.5, ba, clamp( 1.3 - px * 9.0, 0.0, 1.0 ) ) ), g * smoothstep( 0.0, 0.04 + px, e - 0.02 ) * smoothstep( 0.1, 0.16, hkZ ) * smoothstep( 0.9, 0.84, hkZ ) );
+  c *= 1.0 - 0.45 * ri; diffuseColor.rgb = c * mix( vec3( 1.0 ), mix( vec3( 0.62, 0.58, 0.48 ), vec3( 0.5, 0.56, 0.34 ), fo ), di * ( 0.55 + 0.4 * fo ) ); } }`); };
     const addM = (g, mat, cast, grp) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; (grp || root).add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     for (const [a, b] of HK_BR) for (let s = sStart + a; s <= sStart + b; s += ds / 2) onBr[T.idx(s)] = 1;
@@ -787,7 +798,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       // (the tones over the asphalt map, whose mean is ~0.41: the edge strip a light neutral grey, a pavement of asphalt or of concrete, its kerb line, a bridge's deck)
-      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.26, 1.2, 1.12], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47], YARD = [1.03, 1.03, 1.02];
+      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.2, 1.19, 1.16], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47], YARD = [1.03, 1.03, 1.02];
       const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], mulC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
       const hsAt = new Map(), hsB = HK_DATA.bld;   // (OpenStreetMap's houses in 40 m cells: the land cover's »built-up« is also the road itself, so a hairpin or a viaduct without a house beside it is not a town)
       for (let k = 0; k < hsB.length; k += 7) { const key = Math.floor(hsB[k] / 400) * 65536 + Math.floor(hsB[k + 1] / 400), L = hsAt.get(key); if (L) L.push(k); else hsAt.set(key, [k]); }
@@ -874,7 +885,7 @@
         }
         if (SC) for (const [si, o0, o1] of [[1, w - 0.45, w - 0.3], [0, -(w - 0.3), -(w - 0.45)]]) for (const run of SC.tek(si, 2, c0, cE)) for (let k = 0; k + 1 < run.length; k++) gl.quadUp(PtF(run[k], o0, 0.036), PtF(run[k], o1, 0.036), PtF(run[k + 1], o1, 0.036), PtF(run[k + 1], o0, 0.036), [wht, wht, wht, wht]);
         if (SL) SL.tla(gv, vp, c0, cE);
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gs, zMat); addM(gv, gMat);
         const mk = addM(gk, tMat); if (mk) mk.geometry.setAttribute('steep', new THREE.BufferAttribute(new Float32Array(mk.geometry.attributes.position.count).fill(1), 1));
       }
       // the side roads' verges (each blends into the ground) and their asphalt, ~512 m to a mesh
