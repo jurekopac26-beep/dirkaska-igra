@@ -167,3 +167,23 @@ Stena kanjona je torej za 1–6 L svetlejša, za 2 C manj nasičena in nič bolj
 - **Barva**: bela. Gradivo Univerze v Tlemcenu (Alžirija) o označbah na cestišču: https://elearn.univ-tlemcen.dz/mod/resource/view.php?id=20803 navaja belo barvo ter polne, prekinjene in opozorilne prekinjene črte. Prebran je samo povzetek iskalnika, stran sama iz oblaka ni bila dosegljiva; to je učno gradivo, ne predpis.
 - **Vzorec je predpostavka**: besedila alžirskega predpisa z merami nismo našli. Uporabljen je francoski vzorec (3 m črte in 10 m presledka, opozorilna 3 m in 1,33 m): https://equipementsdelaroute.cerema.fr/IMG/pdf/iisr_7epartie_vc_20250404.pdf. Da velja tudi v Alžiriji, je domneva.
 - **Za to cesto** ni vira, ali so črte na njej in kje so polne: robni črti, polna sredinska črta v ovinkih in obraba so predpostavka po odločitvi uporabnika »vse ceste naj imajo črte«.
+
+## Grafika kot v resnici, P18, 1. krog (1. 1. 2027)
+Sprememba je samo v `js/world-ghoufi.js`. Osem mest (100, 460, 660, 960, 1300, 1560, 1960 in 2600 m) je primerjanih z viri; številke v oglatih oklepajih so viri zgoraj in spodaj. Fotografij kraja tudi tokrat iz seje ni bilo mogoče odpreti (strežnik slik Wikimedia iz oblaka ni dovoljen), zato so viri besedila, OSM in satelit.
+
+| | V resnici, po virih | Zdaj v igri |
+|---|---|---|
+| Tla ob cesti | gola okrasta kamnita tla z redkim grmičevjem (ESA WorldCover 2021; [1][4][5]), suha kamnita step [17] | zemlja z ostrim drobirjem vseh velikosti namesto mehkih brazd s temnimi progami; stiki bankine, terena in nizke skale brez šiva |
+| Rastje | trava alfa, beli pelin in feničanski brin [17]; šop alfe je visok okoli 70 cm in širok 67 do 76 cm [24] | alfa iz tankih bilk s staro slamnato travo, pelin kot siva blazina, suhi grmički iz vejic, brin iz pokončnih gruč, drobni šopi ob cesti |
+| Skalne police | vodoravne plasti peščenjaka in laporja [12], vidne tudi na pobočjih [1] | bloki z navpičnimi razpokami, odlomljeni kosi pod njimi, mehak prehod v tla |
+| Stena kanjona | skoraj navpične stene iz apnenca in mehkega peščenjaka [2][4], vodoravni pasovi [12][22] | pasovi se lomijo, tanjšajo in izginjajo, čez njih tečejo žlebovi |
+| Počivališči | parkirišči 1130863924 in 1130863920 [3] | prod se neenakomerno izgubi v pobočje |
+
+**Domneve (vira ni)**: velikost in gostota drobirja; oblika in velikost blokov, navpične razpoke, koliko blokov je odlomljenih; gostota šopov alfe ob cesti (gostota iz [24] velja za drugo pokrajino, zato ni uporabljena); oblika pelina, suhih grmičkov in brina; oblika in razmik žlebov v steni; rob proda na počivališčih.
+
+**Ni narisano**: indijska smokva (opuncija). Naslov ene od fotografij v [25] kaže, da v Ghoufiju raste, a slike in njene licence ni bilo mogoče preveriti.
+
+**Dodatna vira** (samo izvleček iskalnika oziroma seznam naslovov; 1. 1. 2027):
+
+24. Alžirska naloga o rastju alfe v stepi pri mestu Laghouat (šopi visoki okoli 70 cm, premer 67 do 76 cm, okoli 2140 šopov na hektar); verjetni naslov, ki ni bil odprt: https://dspace.lagh-univ.dz/bitstreams/e8923f3f-6e5d-432c-8822-a590b1a656d8/download
+25. Wikimedia Commons, kategorija »Ghoufi« (278 fotografij; prebrani so bili samo naslovi, nobena slika ni uporabljena): https://commons.wikimedia.org/wiki/Category:Ghoufi

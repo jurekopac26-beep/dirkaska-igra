@@ -171,3 +171,37 @@ Na telefonu ni merjeno.
 Šum je 3–5 %. Ponovitev pri 460 m na NIZKI, sam, 2 × 200 parov: suho 1,06 in 1,09, dež 1,05 in 1,06; suho je torej tik ob cilju 1,08. Pri 2600 m na NIZKI je bilo razmerje pred popravkom enako (44 parov: suho prej 1,14, zdaj 1,13; dež prej 1,08, zdaj 1,03). Na telefonu ni merjeno.
 
 **Senčilo hiš v vasi (29. 12. 2026; `js/world-ghoufi.js`, `vasMat`; samo grafika).** Slika kamna se zdaj prebere enkrat, pred pogojem stena/streha, zato je njena raven podrobnosti določena na vsaki grafični kartici in tudi v WebGL 1. Napaka je bila tu samo možna, ne vidna: vseh 15.352 trikotnikov vasi ima eno samo normalo in eno vrsto, pogoj se torej znotraj trikotnika ni menjal. Izris je enak: 0 razlik v pikah pri 460, 700 in 900 m (NIZKA, NIZKA + cenejše sence, VISOKA; poleti in pozimi, suho in dež). Čas (mediana 20 izmeničnih parov, 700 in 900 m) je med −1 in +1 %, enkrat +7 % (NIZKA, zima, 900 m, ko je hkrati tekla še druga meritev). Na telefonu ni merjeno.
+
+**Grafika kot v resnici, P18, 1. krog (1. 1. 2027; `js/world-ghoufi.js`; samo grafika; čaka uporabnikov »ok«).** Osem mest (100, 460, 660, 960, 1300, 1560, 1960 in 2600 m) je bilo na sliki s kamere za avtom primerjanih z viri ([raziskava](ghoufi-raziskava.md), »Grafika kot v resnici, P18, 1. krog«). Popravljenih je pet največjih razlik:
+
+- **Tla ob cesti**: prej kot sipine s temnimi progami, zdaj zemlja z ostrim apnenčastim drobirjem vseh velikosti (1,6 do 20 cm). Skupne vetrne brazde so tu samo na tretjini. Bankina, teren in nizka skala imajo ob stiku isto barvo, normalo in lise, zato med njimi ni ravnega šiva.
+- **Rastje**: alfa iz tankih bilk s slamnato staro travo, pelin kot siva blazina, suhi grmički iz vejic, feničanski brin iz 4 do 6 pokončnih gruč, drobni šopi (16 do 46 cm) tudi tik ob cesti; vse s senco na strani proč od sonca.
+- **Skalne police**: bloki z navpičnimi razpokami, izmaknjeni in odlomljeni bloki, kamenje pod njimi ter mehka senca ob vznožju; vrh in vznožje se izgubita v tleh.
+- **Stena kanjona**: meje plasti so bolj neenakomerne, plasti se lomijo in izginjajo, čez njih tečejo žlebovi z osončeno in senčno stranjo. To velja samo za strmino, ki je od ceste dlje od okoli 44 m.
+- **Počivališči** (vidno pri 1960 m): prod se mehko in neenakomerno izgubi v pobočje, kamni v njem so isti kot v tleh.
+
+Potek, širina, višine, podlage in ograje so isti. Trdne ovire so iste na vseh šestih stopnjah kakovosti (419 = 419, primerjava z osnovo `zbirna/krog16`). Veliki balvani so na istih mestih in enako veliki, samo odtenek temnejši.
+
+Obremenitev na NIZKI (`tests/browser/perf.test.mjs`, šest mest; meja je 193 klicev in 267 tisoč oglišč):
+
+| Mesto | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Klici, prej → zdaj | 137 → 140 | 156 → 159 | 155 → 164 | 169 → 176 | 138 → 143 | 176 → 181 |
+| Oglišča (tisoč), prej → zdaj | 217 → 226 | 196 → 204 | 204 → 207 | 196 → 214 | 142 → 151 | 150 → 163 |
+
+Zadnji zagon testa je zelen: največ 176 klicev in 230 tisoč oglišč.
+
+Čas slike na NIZKI glede na osnovo (844×390, programsko risanje, mediana 20 do 24 izmeničnih parov; cilj 1,08):
+
+| | 100 m | 460 m | 660 m | 960 m | 1300 m | 1560 m | 1960 m | 2600 m |
+|---|---|---|---|---|---|---|---|---|
+| suho | 1,06 | 1,06 | 1,08 | **1,12** | 1,02 | 1,06 | 0,99 | 1,04 |
+| dež | | 1,08 | 1,09 | **1,13** | | | | |
+
+Šum je 3–5 %. Pri 960 m je največ polic (skala ima tam v sliki okoli 14 tisoč oglišč več kot prej) in cilj je presežen; programsko risanje računa oglišča dražje od grafične kartice. Na telefonu ni merjeno. Da se čas ne poveča bolj, se najmanjši kamni, rastline in deli polic na NIZKI nehajo risati na polovici razdalje kot na SREDNJI in VISOKI.
+
+Golden posnetki niso osveženi. Spremenijo se: `tests/golden/perf.json` (`maxCalls` 171 → okoli 176 do 181, `maxKverts` 225 → okoli 226 do 230) in `tests/golden/proge/ghoufi.json`, del `world` (mreže 1041 → 1150, oglišča 925.860 → 1.255.964, prstni odtis). Primerki (67), predmeti (106), gledalci (67), `sim` in `races` so isti.
+
+Odprto: skupni relief ob cesti (`js/vzmetenje.js`) v ovinkih proge z `offSurface: 'gravel'` riše vetrne brazde kot na pesku; tu so zato oslabljene v materialu proge. Splošna svetlost in nasičenost tal proti satelitu ostajata odločitev uporabnika (308/309). 
+
+**Še manjka**: slike prej/potem z istih osmih mest in uporabnikov »ok«.
