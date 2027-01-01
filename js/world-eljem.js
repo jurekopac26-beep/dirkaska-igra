@@ -233,41 +233,31 @@
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   }
 
-  // The ground close up (512 px = 8 m, tileable), four grey layers for the ground's shader: r the soil's dust and crumbs, g a stone's light (0 none), b the
-  // blades of dry grass, a the stone's order (the shader takes more or fewer of them by the place)
+  // The ground close up (512 px = 16 m, tileable) for the ground's shader: r the soil's dust, crumbs and clods; over it what lies and grows on it, stones and tufts of dry grass: g its
+  // light, its own shade on the side away from the sun (which stands over -x and +z) with it, b its kind (0 stone, 1 grass), a its order (the shader takes more or fewer by the place)
   function ejTla() {
-    const S = 512, r = rng(771), d = new Uint8Array(S * S * 4), F = new Float32Array(S * S);
-    let sum = 0;
-    for (const [p, amp] of [[7, 0.4], [19, 0.5], [47, 0.8], [113, 1], [211, 0.9]]) {
-      const g = new Float32Array(p * p).map(() => r()), sm = t => t * t * (3 - 2 * t);
-      for (let j = 0; j < S; j++) {
-        const v = j / S * p, j0 = Math.floor(v), sv = sm(v - j0), a = (j0 % p) * p, b = ((j0 + 1) % p) * p;
-        for (let i = 0; i < S; i++) { const u = i / S * p, i0 = Math.floor(u), su = sm(u - i0), i1 = (i0 + 1) % p, k = i0 % p; F[j * S + i] += amp * lerp(lerp(g[a + k], g[a + i1], su), lerp(g[b + k], g[b + i1], su), sv); }
-      }
-      sum += amp;
-    }
-    const E = ejVisine(S, [[73, 1], [128, 1.2], [230, 1]], 2945);   // (the crumbs and the small clods: lit like the stones, so that the soil has a relief and not only blotches)
-    for (let k = 0; k < S * S; k++) d[k * 4] = clamp(((F[k] / sum - 0.5) * 1.6 + 0.5 + ejNaklon(E, S, k) * 0.34) * 255, 0, 255);
-    const at = (i, j) => (((j % S) + S) % S * S + ((i % S) + S) % S) * 4;
-    for (let n = 0; n < 2300; n++) {   // the stones (2 to 10 cm, a few up to 15): lit from one side, a dark rim on the other
-      const cx = r() * S, cy = r() * S, R0 = 0.65 + 2.5 * r() ** 3 + (n % 50 === 0 ? 2.2 : 0), sp = 0.6 + 0.4 * r(), ro = r() * 3.14, c = Math.cos(ro), q = Math.sin(ro), red = 0.06 + 0.94 * r(), sv = 0.3 + 0.7 * r();
-      for (let j = Math.floor(cy - R0 - 2); j <= cy + R0 + 2; j++) for (let i = Math.floor(cx - R0 - 2); i <= cx + R0 + 2; i++) {
-        const x = i - cx, y = j - cy, u = (x * c + y * q) / R0, v = (-x * q + y * c) / (R0 * sp), e = Math.hypot(u, v) + 0.12 * Math.sin(Math.atan2(v, u) * 5 + n), o = at(i, j);
-        if (e < 1) { d[o + 1] = clamp((sv + (x + y) / R0 * -0.2) * 255, 1, 255); d[o + 3] = red * 255; }
-        else if (x + y > 0 && e < 1.7) d[o] *= 0.45;   // (its shadow on the soil)
+    const S = 512, r = rng(771), d = new Uint8Array(S * S * 4), F = ejVisine(S, [[5, 0.2], [13, 0.12], [37, 0.22], [97, 0.8], [211, 1]], 771), E = ejVisine(S, [[73, 1], [128, 1.2], [230, 1]], 2945);
+    const at = (i, j) => ((j % S) + S) % S * S + ((i % S) + S) % S, pika = (i, j, g, b, a) => { const k = at(i, j) * 4; d[k + 1] = clamp(g * 255, 0, 255); d[k + 2] = b * 255; d[k + 3] = a * 255; };
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) d[at(i, j) * 4] = clamp(((F[at(i, j)] / 2.34 - 0.5) * 1.3 + 0.5 + ((E[at(i + 1, j)] - E[at(i - 1, j)]) * 0.87 - (E[at(i, j + 1)] - E[at(i, j - 1)]) * 0.5) * 0.3) * 255, 0, 255);
+    for (let n = 0; n < 2600; n++) {   // the stones (4 to 18 cm, every fortieth up to 35)
+      const cx = r() * S, cy = r() * S, R0 = 0.6 + 2.3 * r() ** 3 + (n % 40 === 0 ? 2.4 : 0), sp = 0.6 + 0.4 * r(), ro = r() * 3.14, c = Math.cos(ro), q = Math.sin(ro), red = 0.06 + 0.94 * r(), sv = 0.45 + 0.35 * r();
+      for (let j = Math.floor(cy - R0 * 1.6 - 1); j <= cy + R0 * 1.6 + 1; j++) for (let i = Math.floor(cx - R0 * 1.6 - 1); i <= cx + R0 * 1.6 + 1; i++) {
+        const x = i - cx, y = j - cy, u = (x * c + y * q) / R0, v = (-x * q + y * c) / (R0 * sp), e = Math.hypot(u, v) + 0.12 * Math.sin(Math.atan2(v, u) * 5 + n), l = (y * 0.5 - x * 0.87) / R0;
+        if (e < 1) pika(i, j, sv + l * 0.32, 0, red); else if (l < 0 && e < 1.6) pika(i, j, 0.05, 0, red);
       }
     }
-    for (let n = 0; n < 150; n++) {   // the tufts of dry grass, lying flat: strokes out of one foot
-      const cx = r() * S, cy = r() * S, D = 7 + 13 * r();
-      for (let k = 26 + r() * 16; k > 0; k--) { const a = r() * 6.283, l = D * (0.45 + 0.55 * r()), b0 = 0.45 + 0.55 * r(), kr = (r() - 0.5) * 0.09;
-        for (let t = 1; t < l; t += 0.7) { const w = a + kr * t, o = at(Math.round(cx + Math.cos(w) * t), Math.round(cy + Math.sin(w) * t)); d[o + 2] = Math.max(d[o + 2], 255 * b0 * (0.55 + 0.45 * t / l)); } }
+    for (let n = 0; n < 420; n++) {   // the tufts (10 to 45 cm from the foot): the shade under them, over it the blades
+      const cx = r() * S, cy = r() * S, D = 3 + 11 * r() ** 2, red = 0.06 + 0.94 * r(), f = r() * 6.28;
+      for (let j = -Math.ceil(D); j <= D; j++) for (let i = -Math.ceil(D); i <= D; i++) if (Math.hypot(i - D * 0.2, j + D * 0.12) / D + 0.14 * Math.sin(Math.atan2(j, i) * 3 + f) + 0.1 * Math.sin(Math.atan2(j, i) * 7 + f) < 0.74) pika(Math.round(cx) + i, Math.round(cy) + j, 0.06 + 0.12 * r(), 1, red);
+      for (let k = 22 + D * 5; k > 0; k--) { const a = r() * 6.283, l = D * (0.35 + 0.65 * r()), b0 = 0.5 + 0.5 * r(), kr = (r() - 0.5) * 0.14;
+        for (let t = D * 0.3 * r(); t < l; t += 0.7) pika(Math.round(cx + Math.cos(a + kr * t) * t), Math.round(cy + Math.sin(a + kr * t) * t), b0 * (0.5 + 0.5 * t / l), 1, red); }
     }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
   // The ground's material: the vertex colours are the soil's own tone, the shader adds what is seen from close by: crumbs, stones, dry grass, the furrows and the
   // balks of the parcels (P the parcels' table 32 x 32, uEjR their direction and size). aMix: field, dry grass, stones, the dust beside the asphalt
   // uSen, uSenR: the soft shade at the foot of the houses and under the crowns (ejSenca), its place on the ground [x0, z0, 1 / width, 1 / depth]
-  // What changes slowly (the large blotches, the dust) is worked out once at the vertices when the track is built (dodajMesaj), the grain is read once a pixel, the parcels
+  // What changes slowly (the large blotches, the dust) is worked out once at the vertices when the track is built (dodajMesaj), the grain is read once a pixel (polno: once more, 84 m wide and blurred: patches of 5 to 17 m), the parcels
   // and the shade only where there are any; polno (not on the lowest tier): the furrows wander and the fields have their own slow blotches, from the vertices too (28. 12. 2026)
   // (eS: under the warm sun the soil's hue is held between Sentinel-2's grey (July to October) and the warmer sand of the open photographs, under the rain's neutral light
   // it is warmed a little: the user, 28. 12. 2026: the new look with warmer colours; docs/proge/eljem.md, round 8)
@@ -279,7 +269,7 @@
       sh.vertexShader = 'attribute vec4 aMix; attribute float aLisa; uniform vec4 uEjR, uEjSr; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   {
     vec2 eW = position.xz; float eFar = smoothstep(30.0, 110.0, -mvPosition.z);
-    vEjA = vec4(eW * 0.125, (eW - uEjSr.xy) * uEjSr.zw);
+    vEjA = vec4(eW * 0.0625, (eW - uEjSr.xy) * uEjSr.zw);
     vEjB = vec4(aMix.x, aMix.y * 2.2 - 0.6, mix(0.96 - aMix.z, 1.2, eFar), 1.0 - smoothstep(25.0, 75.0, -mvPosition.z));
     vEjL = aLisa;
 #if NUM_DIR_LIGHTS > 0
@@ -289,7 +279,7 @@
   }`);
       sh.fragmentShader = 'uniform sampler2D uEjT, uEjP, uEjS; uniform vec4 uEjR; varying vec4 vEjA, vEjB, vEjQ; varying float vEjL;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
   {
-    vec4 eA = texture2D(uEjT, vEjA.xy${ostro ? ', -0.6' : ''}); float eH = eA.r - 0.5, eG = vEjB.y; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z);
+    vec4 eA = texture2D(uEjT, vEjA.xy${ostro ? ', -0.6' : ''}); float eH = eA.r - 0.5, eL = ${polno ? 'texture2D(uEjT, vEjA.yx * 0.19 + 0.37, 5.0).r - 0.5' : '0.0'}, eG = vEjB.y + eL * 1.1; vec3 c = diffuseColor.rgb * (1.0 + eH * vEjQ.z + eL * 0.7);
 ${njive ? `    if (vEjB.x > 0.01) {
       vec2 eQ = vEjQ.xy; float eRow = floor(eQ.y / uEjR.w); eQ.x += uEjR.z * fract(eRow * 0.382);
       vec2 eI = floor(eQ / uEjR.zw), eF = eQ - eI * uEjR.zw; vec4 eP = texture2D(uEjP, (mod(eI, 32.0) + 0.5) / 32.0); float eB = ${polno ? 'vEjL' : '0.0'};
@@ -298,8 +288,7 @@ ${njive ? `    if (vEjB.x > 0.01) {
       c *= 1.0 + eK * eP.r * vEjB.w * (cos((mix(eF.y, eF.x, eP.g) + eH * 0.55 + eB * 0.45) * 8.976) * 0.5 - 0.05) * 0.3;
       eG += vEjB.x * (eP.a * 0.35 + eBd * 0.6);
     }` : ''}
-    c = mix(c, vec3(0.55, 0.5, 0.43) * (0.5 + 0.8 * eA.b), clamp((eG - 0.45) * 3.33, 0.0, 1.0) * clamp((eA.b - 0.12) * 4.35, 0.0, 1.0) * 0.85 * vEjQ.w);
-    c = mix(c, vec3(0.67, 0.6, 0.52) * (0.42 + 0.88 * eA.g), clamp((eA.a - vEjB.z) * 12.5, 0.0, 1.0) * vEjQ.w);
+    c = mix(c, mix(vec3(0.8, 0.74, 0.67), mix(vec3(0.74, 0.64, 0.44), vec3(0.44, 0.43, 0.3), clamp(0.45 + eL * 4.0, 0.0, 1.0)), eA.b) * (0.24 + 0.96 * eA.g), clamp((eA.a - mix(vEjB.z, 1.0 - eG, eA.b)) * 8.0, 0.0, 1.0) * vEjQ.w);
 ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0) c *= vec3(1.0) - texture2D(uEjS, vEjA.zw).r * (0.8 + 0.4 * eA.r) * vec3(0.6, 0.63, 0.65);` : ''}
     diffuseColor.rgb = c;
   }`);
@@ -430,16 +419,16 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     // patches, the shade under the trees, the trodden dust of the town, the bare banks
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), me = mesto(x, z);
-      let r = 0.8 + (m - 0.5) * 0.1, g = 0.67 + (m - 0.5) * 0.09 + (q - 0.5) * 0.03, b = 0.515 + (m - 0.5) * 0.06 + (q - 0.5) * 0.05;
-      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.5 * (1 - me); r = lerp(r, 0.7, gr); g = lerp(g, 0.63, gr); b = lerp(b, 0.43, gr);   // (dry grass)
-      r = lerp(r, 0.62, sc * 0.5); g = lerp(g, 0.57, sc * 0.5); b = lerp(b, 0.4, sc * 0.5);
+      let r = 0.69 + (m - 0.5) * 0.08, g = 0.575 + (m - 0.5) * 0.07 + (q - 0.5) * 0.02, b = 0.45 + (m - 0.5) * 0.05 + (q - 0.5) * 0.03;
+      const gr = sstep(0.5, 0.85, P.n2(x, z)) * 0.5 * (1 - me); r = lerp(r, 0.61, gr); g = lerp(g, 0.545, gr); b = lerp(b, 0.385, gr);   // (dry grass)
+      r = lerp(r, 0.54, sc * 0.5); g = lerp(g, 0.495, sc * 0.5); b = lerp(b, 0.36, sc * 0.5);
       const cv = clamp(cov, 0, 1), can = fo * (1 - cv);
-      r = lerp(r, 0.5, can * 0.6); g = lerp(g, 0.45, can * 0.6); b = lerp(b, 0.32, can * 0.6);
-      r = lerp(r, 0.5, cv * 0.8); g = lerp(g, 0.42, cv * 0.8); b = lerp(b, 0.31, cv * 0.8);
-      const k = 0.96 + (q - 0.5) * 0.14 + (m - 0.5) * 0.12; r = lerp(r, 0.77 * k, me * 0.85); g = lerp(g, 0.665 * k, me * 0.85); b = lerp(b, 0.545 * k, me * 0.85);
+      r = lerp(r, 0.46, can * 0.6); g = lerp(g, 0.41, can * 0.6); b = lerp(b, 0.3, can * 0.6);
+      r = lerp(r, 0.46, cv * 0.8); g = lerp(g, 0.39, cv * 0.8); b = lerp(b, 0.295, cv * 0.8);
+      const k = 0.98 + (q - 0.5) * 0.1 + (m - 0.5) * 0.1; r = lerp(r, 0.59 * k, me * 0.9); g = lerp(g, 0.52 * k, me * 0.9); b = lerp(b, 0.455 * k, me * 0.9);
       const rk = sstep(0.9, 0.66, ny) * 0.95;
-      r = lerp(r, 0.76 + q * 0.06, rk); g = lerp(g, 0.65 + q * 0.05, rk); b = lerp(b, 0.5 + q * 0.04, rk);
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.79, t); g = lerp(g, 0.685, t); b = lerp(b, 0.55, t); }
+      r = lerp(r, 0.66 + q * 0.05, rk); g = lerp(g, 0.56 + q * 0.04, rk); b = lerp(b, 0.445 + q * 0.03, rk);
+      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.62, t); g = lerp(g, 0.545, t); b = lerp(b, 0.465, t); }
       o[0] = r * 0.82; o[1] = g * 0.825; o[2] = b * 0.9; return o; };   // (the day's light here is warm and above one: held back, so that the soil comes out as on the photographs)
     const uSen = { value: null }, uSenR = { value: new THREE.Vector4(0, 0, 1, 1) }, senLiki = [], senKrogi = [];   // (the shade at the foot of what stands on the ground: filled as it is built, drawn before the ground)
     const tlaT = ownTex(ejTla()), tlaMat = {};   // (the nearest mipmap, read a little sharper instead of along the slope: a quarter cheaper on the open fields)
@@ -454,10 +443,10 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     // the shader's mix at a place: dd metres beyond the barrier, e metres from the asphalt's edge
     const mesaj = (x, z, dd, e) => { const me = mesto(x, z), fo = nrLCf(x, z, 1), n = P.n2(x, z), pr = 1 - sstep(1, 9, dd); return [(1 - me) * sstep(1.5, 7, dd) * (1 - fo * 0.6), lerp(0.16 + 0.5 * n + pr * 0.16, 0.04 + 0.26 * n, me), clamp(0.2 + 0.22 * P.n4(x, z) + pr * 0.22 + me * 0.1 + sstep(3, 0.4, e) * 0.35, 0, 1), sstep(2.6, 0.1, e)]; };
     // the blotches and the dust into the vertex's colour, the field's edge and the grass (as (v + 0.6) / 2.2) into the mix, once
-    const DUST = [0.69, 0.6, 0.49], lise = (col, k, v, x, z) => {
+    const DUST = [0.54, 0.475, 0.415], lise = (col, k, v, x, z) => {
       const I = tlaT.image, N = I.width, c = (q) => ((Math.floor(q * N) % N) + N) % N, b = I.data[(c(x * 0.0213 + 0.37) * N + c(z * 0.0213 + 0.37)) * 4] / 255 - 0.5, t = clamp((clamp(v[0], 0, 1) + b * 0.5 - 0.35) / 0.3, 0, 1), w = clamp(v[3], 0, 1) * 0.5;
       v[0] = t * t * (3 - 2 * t); v[1] = (clamp(v[1], 0, 1) + b * 1.1 + 0.6) / 2.2;
-      if (col) { const m = (1 + b * lerp(0.42, 0.34, v[0])) * (1 - w); col.setXYZ(k, col.getX(k) * m + DUST[0] * w, col.getY(k) * m + DUST[1] * w, col.getZ(k) * m + DUST[2] * w); }
+      if (col) { const m = (1 + b * (nizka ? 0.24 : 0.1)) * (1 - w); col.setXYZ(k, col.getX(k) * m + DUST[0] * w, col.getY(k) * m + DUST[1] * w, col.getZ(k) * m + DUST[2] * w); }
     };
     const dodajMesaj = (geo, f) => { const p = geo.attributes.position, d = new Uint8Array(p.count * 4); for (let k = 0; k < p.count; k++) { const v = f(k, p.getX(k), p.getZ(k)); lise(geo.attributes.color, k, v, p.getX(k), p.getZ(k)); for (let c = 0; c < 4; c++) d[k * 4 + c] = clamp(v[c], 0, 1) * 255; } geo.setAttribute('aMix', new THREE.BufferAttribute(d, 4, true)); if (!nizka) geo.setAttribute('aLisa', new THREE.BufferAttribute(Float32Array.from({ length: p.count }, (_, k) => { const x = p.getX(k), z = p.getZ(k); return 0.16 * Math.sin(x * 0.31 + 1.7 * Math.sin(z * 0.13)) + 0.13 * Math.sin(z * 0.37 + 1.9 * Math.sin(x * 0.11)) + 0.07 * Math.sin((x + z) * 0.73); }), 1)); return geo; };   // (aLisa: the fields' slow blotches, once here instead of at each vertex in every picture)
     const tiles = [];
@@ -956,7 +945,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
     /* ---- the far land beyond the corridor (200 m cells): the olive groves and the plain, a little lower so its edge hides under the near tiles ---- */
     {
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
-      const colF = (h, x, z) => { const t = clamp(h / 120, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return [lerp(0.78, 0.6, t) * k, lerp(0.7, 0.58, t) * k, lerp(0.52, 0.42, t) * k]; };
+      const colF = (h, x, z) => { const t = clamp(h / 120, 0, 1), k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15; return [lerp(0.62, 0.52, t) * k, lerp(0.53, 0.48, t) * k, lerp(0.44, 0.37, t) * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
@@ -991,7 +980,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
       };
       for (let k = 0; k < tiles.length; k += 3) { const tg = dodajMesaj(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), (n, x, z) => mesaj(x, z, G.dd[clamp(Math.round((z - G.z0) / NRC), 0, G.nz - 1) * G.nx + clamp(Math.round((x - G.x0) / NRC), 0, G.nx - 1)], 9)), fini = !nizka && tiles[k + 2] === 1;
         for (const g of fini ? cetrt(tg) : [tg]) { const m = new THREE.Mesh(g, gMatZa(g)); m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = 1; grp.add(m); } nTiles++; }
-      const vg = [0.645, 0.56, 0.49], dirt = [0.59, 0.495, 0.41];
+      const vg = [0.505, 0.45, 0.43], dirt = [0.445, 0.385, 0.35];
       const robZ = [-1, 1].map(side => [2, 3, 4].map(k => zanke(side, (i) => vergeRow(i, side)[k][0])));
       // (drawn over the row of heights: the dust blown over the asphalt's edge up to its line, uneven and none at a side road's mouth, and one line more 1.1 m before the barrier, so that
       // the shade at its foot stays narrow)
