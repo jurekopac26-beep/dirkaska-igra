@@ -736,15 +736,22 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, 0.85 * ghSl * ( 1.0 - pkSt ) ), ghV * vec3( 1.085, 1.045, 0.995 ) * ( 0.55 + 1.22 * ghF ) * ( 0.8 + 0.4 * ghC.b ), pkSt );
     #if NUM_DIR_LIGHTS > 0
       pkE = mix( pkE, ( ghF - 0.5 ) * 0.6, pkSt );
-    #endif` : `float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 0.5 + ( ghA.b - 0.5 ) * 0.16;
+    #endif` : `// The canyon's wall: runnels down the slope (a soft noise drawn out downwards and, for the light on their sides, its slope
+    // along the wall) wear the beds back unevenly, so that no bed runs along the wall like a line on a map.
+    bool ghAl = abs( ghN.x ) < abs( ghN.z ); vec2 ghGu = vec2( 0.5, 0.0 );
+    if ( ghM < 0.99 ) {
+      vec2 ghGa = vec2( ghAl ? ghP.x : ghP.y + 3.7, vPkY / 4.15 ) / 41.0; ghGu.x = texture2D( ghT, ghGa, ${LB} ).b;
+      ghGu.y = ghGu.x - texture2D( ghT, ghGa + vec2( 0.0317, 0.0 ), ${LB} ).b; }
+    float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 1.8 + ( ghA.b - 0.5 ) * 1.4 + ( ghGu.x - 0.5 ) * 3.0 + ( ghF - 0.5 ) * 0.5;
     vec4 ghD = texture2D( ghZ, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
-    ghD.g *= ( 0.35 + 0.65 * smoothstep( 0.3, 0.55, ghC.b * 0.6 + ghA.b * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
-    vec3 ghU = mix( mix( vec3( 1.1, 1.0, 0.89 ), vec3( 1.09, 1.07, 1.02 ), ghD.b ) * ( 0.81 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
-    diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.42 + 1.1 * ghF ), ghSl * ghD.g ) * mix( 1.0, ghD.a, ghSl * ( 0.35 + 0.6 * ghA.b ) * ( 1.0 - ghM ) );
+    ghD.g *= ( 0.04 + 0.96 * smoothstep( 0.38, 0.52, ghC.b * 0.3 + ghA.b * 0.3 + ghGu.x * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
+    vec3 ghU = mix( mix( vec3( 1.045, 1.0, 0.95 ), vec3( 1.06, 1.05, 1.02 ), ghD.b ) * ( 0.81 + 0.54 * ghD.r ), vec3( 1.0 ), ghM );
+    diffuseColor.rgb = mix( mix( diffuseColor.rgb, ghV * ghJ, ghSl * ( 0.7 + 0.15 * ghM ) ) * mix( vec3( 1.0 ), ghU, ghSl ), ghV * ghU * ( 0.56 + 0.98 * ghF ), ghSl * ghD.g )
+      * mix( 1.0, ghD.a * 0.9 + 0.1, ghSl * smoothstep( 0.42, 0.6, ghA.b * 0.3 + ghC.b * 0.3 + ghGu.x * 0.4 ) * ( 0.6 + 0.8 * ghF ) * ( 1.0 - ghM ) );
     #if NUM_DIR_LIGHTS > 0
       vec2 ghG = normalize( ghN.xz + vec2( 1e-4 ) ); float ghQ = max( dot( ghN, pkL ), 0.12 );
       float ghE = mix( max( pkL.y, 0.0 ), max( dot( normalize( vec3( ghG.x, 0.35, ghG.y ) ), pkL ), 0.0 ), ghD.g ) / ghQ - 1.0;
-      pkE = mix( pkE, clamp( ghE, -0.45, 0.36 ) + ( ghF - 0.5 ) * 0.6 * ghD.g, ghSl * 0.85 * ( 1.0 - ghM ) );
+      pkE = mix( pkE, clamp( ghE + ghGu.y * 8.0 * ( ghAl ? pkL.x : - pkL.z ), -0.5, 0.45 ) + ( ghF - 0.5 ) * ( 0.25 + 0.6 * ghD.g ), ghSl * 0.85 * ( 1.0 - ghM ) );
     #endif`}
   }
   // the light of the day's sun is in the vertices' colours (lit(): full sun softer, the shade lit from the sunlit ground); without that sun it comes off again
