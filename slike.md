@@ -1,1 +1,4 @@
 - `obrobe-pregled.webp`: obrobe delov pod pokrovom (P2k): ZDAJ in predlogi 1, 2, 3; zgoraj od blizu, spodaj običajen pogled v igri. Območje za prst je pri vseh enako kot zdaj. Priporočilo: 2.
+- `obrobe-superkombi-prej-potem.webp`: SUPERKOMBI, izbrani predlog 1 v igri: levo PREJ, desno POTEM; zgoraj od blizu, spodaj običajen pogled. Črta 1 cm brez sija, barve iste, območje za prst isto.
+- `obrobe-perun-prej-potem.webp`: PERUN, isto.
+- `obrobe-dotik-prej-potem.webp`: cel zaslon po dotiku turba: odpre se isti meni kot prej, obrobe delov so ožje.
