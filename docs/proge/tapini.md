@@ -528,7 +528,7 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki s
 
 **Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 5. kroga → zdaj): VISOKA pri 20 m 213/973 → 212/990, 100 m 147/775 → 147/812, 280 m 184/831 → 184/862, 517 m 182/863 → 182/889, 850 m 129/588 → 129/608; SREDNJA pri 20 m 213/973 → 212/990, 430 m 172/751 → 172/770; NIZKA pri 20 m 171/606 → 171/609, 100 m 131/469 → 131/480, 280 m 145/515 → 145/522, 430 m 164/514 → 164/515, 700 m 142/479 → 142/487, 930 m 137/367 → 137/377; dež pri 20 m 203/925 → 203/953, 700 m 161/736 → 161/763. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 162 klicev na sliko, največ 182, 511 tisoč oglišč, največ 561 tisoč (meja testa 196 klicev in 713 tisoč oglišč).
 
-**Čas slike na NIZKI** (programsko risanje, v parih z izhodiščem pred nalogo P18): pri 280 m +8 %, pri 430 m +11 do +15 %; v isti meritvi je 6. krog proti 5. pri 280 m +3 %, pri 430 m +1 %. Meritev niha za okrog 5 %.
+**Čas slike na NIZKI** (programsko risanje, v parih z izhodiščem pred nalogo P18; prva številka je delo procesorja, druga čas po uri): pri 280 m +8 % in +20 %, pri 430 m +15 % in +11 %; v isti meritvi je 6. krog proti 5. pri 280 m +4 % in +3 %, pri 430 m +7 % in +1 %. Meritev niha za okrog 5 %, pri 280 m po uri bolj. Na telefonu ni merjeno.
 
 **Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m; ostri robovi tudi pri 700 in 930 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
 
