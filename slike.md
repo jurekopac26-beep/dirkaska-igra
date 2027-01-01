@@ -54,3 +54,13 @@ Videz mora potrditi uporabnik. Prej: 3. krog z zelenimi tlemi (`60c23952`). Pote
 - 1500 m: `k4-1500-prej.jpg`, `k4-1500-potem.jpg`: nizki bori ob cesti z razmršeno krošnjo namesto krogel na palici
 - 2000 m: `k4-2000-prej.jpg`, `k4-2000-potem.jpg`: smreke v senci z vidnimi vejami; brin in gornik kot nizka preproga
 - 2300 m: `k4-2300-prej.jpg`, `k4-2300-potem.jpg`: bori ob drevesni meji z več vrhovi in debli, ki se ožijo
+
+## 5. krog
+
+Videz mora potrditi uporabnik. Prej: 4. krog (`940ce21c`; nad gozdno mejo je enak 3. krogu). Potem: 5. krog (`5946ec08`). Ista mesta in kamera, suh dan, VISOKA, 1920 × 1080. Makadamska različica je nespremenjena.
+
+- 1500 m: `k5-1500-prej.jpg`, `k5-1500-potem.jpg`: posušeno deblo srebrno sivo, z odlomljenim vrhom in vejami
+- 3000 m: `k5-3000-prej.jpg`, `k5-3000-potem.jpg`: lišaji na velikih granitnih skalah
+- 3700 m: `k5-3700-prej.jpg`, `k5-3700-potem.jpg`: v rušo vdelani kamni, lišaji na skalah
+- 4500 m: `k5-4500-prej.jpg`, `k5-4500-potem.jpg`: kamni v skupinah namesto gladke trave
+- 5300 m: `k5-5300-prej.jpg`, `k5-5300-potem.jpg`: kamni in nazobčan rob snega na bregu
