@@ -719,13 +719,120 @@
     const m = new THREE.Mesh(g, M); m.name = 'gudauriNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; o.root.add(m); return ix.length / 3;
   }
 
+  /* ---- what one picture draws (from SREDNJA up; NIZKA has the shared lighter trees, js/world-prelaz.js treeLod): the crowns on the slopes and the far mountains were
+     two thirds of the 1.3 million vertices at 900 m and at 4400 m. The crowns' chunks stay as they are (the season paints them, the cull asks about them), but on a
+     layer no camera draws: each picture's plants come out of them into one mesh a kind and level, the whole crown near the road, a plain shell of the same outline and
+     colours further off, a shell for the shadows. Of the mountains only the blocks before the camera, without the faces turned from every point of the road. Made at the
+     first picture, so the world without a camera is as it was ---- */
+  // pas: where a level begins and ends, m from the camera [in from, in to, out from, out to]: in between both stand there and share the pixels, so nothing jumps
+  const VID = { plast: 29, pas: [[0, 0, 85, 110], [85, 110, 210, 250], [210, 250, 0, 0]], move: 3, turn: 0.05 };
+  const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
+  // a crown's plainer body: rows of n points round its middle (rows: their heights as angles), each where a ray from there leaves the whole crown, with the colour and the
+  // slope it has there; k: so much larger that its outline covers as much as the crown's. steb: the crown's last triangles, the stems (kept: as they are)
+  function lupina(geo, n, rows, k, steb, kept) {
+    const A = geo.attributes, at = (a, v) => [a.getX(v), a.getY(v), a.getZ(v)], I = geo.index, nT = I.count / 3, nL = nT - steb, tri = []; let lo = [9, 9, 9], hi = [-9, -9, -9];
+    for (let t = 0; t < nL; t++) { const v = [0, 1, 2].map(e => I.getX(t * 3 + e)), p = v.map(q => at(A.position, q)); for (const q of p) { lo = lo.map((w, e) => Math.min(w, q[e])); hi = hi.map((w, e) => Math.max(w, q[e])); } tri.push([p[0], V3.sub(p[1], p[0]), V3.sub(p[2], p[0]), v]); }
+    const M = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2], h = [0, 1, 2].map(e => (hi[e] - lo[e]) / 2), P = [], N = [], C = [], ix = [];
+    const put = (az, el) => { const d = [Math.cos(az) * Math.cos(el) * h[0], Math.sin(el) * h[1], Math.sin(az) * Math.cos(el) * h[2]]; let far = 0.5, w = null;
+      for (const [a, e1, e2, v] of tri) { const pv = V3.x(d, e2), D = V3.dot(e1, pv); if (Math.abs(D) < 1e-9) continue; const tv = V3.sub(M, a), u = V3.dot(tv, pv) / D; if (u < -1e-6 || u > 1 + 1e-6) continue;
+        const qv = V3.x(tv, e1), g = V3.dot(d, qv) / D; if (g < -1e-6 || u + g > 1 + 1e-6) continue; const s = V3.dot(e2, qv) / D; if (s > far) { far = s; w = [v, [1 - u - g, u, g]]; } }
+      const mix = (a) => [0, 1, 2].map(e => w[0].reduce((s, v, j) => s + at(a, v)[e] * w[1][j], 0)), l = Math.hypot(d[0] / h[0], d[1] / h[1], d[2] / h[2]);
+      const nr = w ? mix(A.normal) : d.map(v => v / l), c = w ? mix(A.color) : [0, 1, 2].map(e => tri.reduce((s, q) => s + at(A.color, q[3][0])[e], 0) / nL * 0.7), L = Math.hypot(...nr) || 1;
+      P.push(M[0] + d[0] * far * k, M[1] + d[1] * far * k, M[2] + d[2] * far * k); N.push(nr[0] / L, nr[1] / L, nr[2] / L); C.push(...c); return P.length / 3 - 1; };
+    const face = (a, b, c) => { const q = [a, b, c].map(v => P.slice(v * 3, v * 3 + 3)), m = V3.x(V3.sub(q[1], q[0]), V3.sub(q[2], q[0])); if (V3.dot(m, V3.sub(q[0], M)) < 0) ix.push(a, c, b); else ix.push(a, b, c); };
+    const R = rows.map((el, r) => Array.from({ length: n }, (_, j) => put((j + (r % 2) * 0.5) / n * 6.28319, el))), top = put(0, 1.5708), bot = put(0, -1.5708);
+    for (let j = 0; j < n; j++) { const q = (j + 1) % n; face(top, R[0][j], R[0][q]); face(bot, R[R.length - 1][j], R[R.length - 1][q]);
+      for (let r = 0; r + 1 < R.length; r++) { const a = R[r], b = R[r + 1]; if (r % 2) { face(a[j], a[q], b[q]); face(a[j], b[j], b[q]); } else { face(a[j], a[q], b[j]); face(a[q], b[j], b[q]); } } }
+    if (kept) for (let t = nL * 3; t < nT * 3; t++) { const v = I.getX(t); P.push(...at(A.position, v)); N.push(...at(A.normal, v)); C.push(...at(A.color, v)); ix.push(P.length / 3 - 1); }
+    const g = new THREE.BufferGeometry(); for (const [name, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(ix); return g;
+  }
+  const PAS = { v: 'float gdD = length( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz - gdC ), gdA = gdL.y > 0.0 ? smoothstep( gdL.x, gdL.y, gdD ) : 1.0; gdF = gdA < 1.0 ? gdA : gdL.z > 0.0 ? 1.0 + smoothstep( gdL.z, gdL.w, gdD ) : 1.0;',
+    f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( gdF < 0.999 ? t >= gdF : t < gdF - 1.0 ) discard; }' };
+  function pasovi(m, uC) {   // the crowns' material: a level fades in and out over its belt, pixel by pixel (a mesh without gdL, as the chunks themselves: whole)
+    const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.gdC = uC;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 gdL;\nuniform vec2 gdC;\nvarying float gdF;').replace('#include <project_vertex>', PAS.v + '\n#include <project_vertex>');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float gdF;').replace('#include <color_fragment>', PAS.f + '\n#include <color_fragment>'); };
+    m.customProgramCacheKey = function () { return key.call(this) + '|gdPas'; }; m.needsUpdate = true;
+  }
+  function vidno(out, F, kinds, uC) {   // kinds: the crowns' chunks, one list a shape (the birch, the mat, the bush)
+    const own = API.ownRnd, root = out.root, Q = [], fr = new THREE.Frustum(), PV = new THREE.Matrix4(), S = new THREE.Sphere(), d = new THREE.Vector3(), d0 = new THREE.Vector3(), c0 = new THREE.Vector3(1e9, 0, 0), t0 = new THREE.Vector3(1e9, 0, 0);
+    const D = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), last = [], { move: MOVE, turn: TURN } = VID, PAD = MOVE + 1; let sun = null, tied = false, ring = null;
+    const pool = (src, n, g, z, name) => { if (z) { const nv = g.attributes.position.count, a = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) a.set(z, i * 4); g.setAttribute('gdL', new THREE.BufferAttribute(a, 4)); }
+      const im = new THREE.InstancedMesh(g, src[0].material, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const a of [im.instanceMatrix, im.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
+      im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !!z; im.castShadow = !z; im.count = 0; im.visible = false; im.name = name; im.userData.poKameri = true; if (!z) { im.userData.th = src[0].userData.th; if (src[0].customDepthMaterial) im.customDepthMaterial = src[0].customDepthMaterial; } root.add(im); return im; };
+    const cel = (g) => { const q = new THREE.BufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); return q; };   // (the whole crown's own buffers)
+    function tie() {   // at the first picture: the season has painted the chunks, the shared shadow code has given them their leafy shadows
+      tied = true; own(() => { kinds.forEach((src, k) => { if (!src.length) return; let n = 0; for (const o of src) { n += o.count; o.layers.set(VID.plast); }
+        const g = src[0].geometry, A = g.attributes.position; let lo = 9, hi = -9, r = 0; for (let v = 0; v < A.count; v++) { lo = Math.min(lo, A.getY(v)); hi = Math.max(hi, A.getY(v)); } const cy = (lo + hi) / 2;
+        for (let v = 0; v < A.count; v++) r = Math.max(r, Math.hypot(A.getX(v), A.getY(v) - cy, A.getZ(v)));   // (a chunk's sphere is the whole chunk's: the plant's own from its corners)
+        const steb = k ? 0 : 18, sh = [cel(g), lupina(g, 9, [0.85, 0.25, -0.4], 1.04, steb, true), lupina(g, 6, [0.6, -0.3], 1.08, steb, false)];
+        Q.push({ src, cy, r, lv: VID.pas.map((z, i) => pool(src, n, sh[i], z, 'gudauriKrosnje' + i)), sh: pool(src, n, lupina(g, 8, [0.75, 0.1, -0.5], 1.04, steb, true), null, 'gudauriKrosnjeS') }); }); });
+      for (const q of Q) (out.shadowLo || (out.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]);
+      for (let r = root; r; r = r.parent) if (!r.parent) r.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; });
+      if (F) ring = obroc(F);
+    }
+    const put = (im, e, i, o, c) => { const n = im.count++, a = im.instanceMatrix.array, w = n * 16, p = o.position; for (let q = 0; q < 16; q++) a[w + q] = e[i * 16 + q]; a[w + 12] += p.x; a[w + 13] += p.y; a[w + 14] += p.z; const C = im.instanceColor.array; C[n * 3] = c[i * 3]; C[n * 3 + 1] = c[i * 3 + 1]; C[n * 3 + 2] = c[i * 3 + 2]; };
+    // the lists hold for a camera up to MOVE m and TURN on from where they were made: PAD and the turn's share of the distance are added to every plant's reach
+    function fill(cam) {
+      fr.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z, pas = VID.pas;
+      const on = sun && sun.castShadow, T0 = on && sun.target.position, sc = on && sun.shadow.camera; if (on) { D.subVectors(sun.position, T0).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); }
+      const sl = P.map(p => -p.normal.dot(D)), tx = on ? T0.dot(X) : 0, ty = on ? T0.dot(Y) : 0, bw = on ? Math.max(-sc.left, sc.right, -sc.bottom, sc.top) : 0;   // (sl: how fast a shadow nears each plane on its way down from the sun)
+      for (const q of Q) { for (const im of q.lv) im.count = 0; q.sh.count = 0;
+        for (const o of q.src) { if (!o.visible && !o.userData.ov) continue;
+          const b = o.geometry.boundingSphere; S.center.copy(b.center).add(o.position); S.radius = b.radius;
+          const pc = S.radius + PAD + (Math.hypot(S.center.x - px, S.center.y - py, S.center.z - pz) + S.radius) * TURN; let see = true; for (const p of P) if (p.distanceToPoint(S.center) < -pc) { see = false; break; }
+          const box = on && Math.abs(S.center.dot(X) - tx) < bw + S.radius + PAD && Math.abs(S.center.dot(Y) - ty) < bw + S.radius + PAD; if (!see && !box) continue;
+          const e = o.instanceMatrix.array, c = o.instanceColor.array, ox = o.position.x, oy = o.position.y, oz = o.position.z;
+          for (let i = 0, a = 0; i < o.count; i++, a += 16) {
+            const sy = e[a + 5], x = e[a + 12] + ox, z = e[a + 14] + oz, y = e[a + 13] + oy + q.cy * sy, r = q.r * Math.max(sy, Math.hypot(e[a], e[a + 2])), dh = Math.hypot(x - px, z - pz), pad = r + PAD + dh * TURN;
+            if (see) { let v = true; for (const p of P) if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -pad) { v = false; break; }
+              if (v) for (let l = 0; l < pas.length; l++) { const w = pas[l]; if (dh > w[0] - MOVE && (!w[2] || dh < w[3] + MOVE)) put(q.lv[l], e, i, o, c); } }
+            if (box) { const u = x * X.x + y * X.y + z * X.z - tx, v = x * Y.x + y * Y.y + z * Y.z - ty, pd = r + PAD; if (u < sc.left - pd || u > sc.right + pd || v < sc.bottom - pd || v > sc.top + pd) continue;
+              const far = (sy + 25) / Math.max(D.y, 0.2); let s = true; for (let k = 0; k < 6; k++) { const p = P[k]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant + Math.max(0, sl[k]) * far < -pad) { s = false; break; } }
+              if (s) put(q.sh, e, i, o, c); } } }
+        for (const im of [...q.lv, q.sh]) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
+    }
+    const prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (!tied) tie();
+      cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); uC.value.set(cam.position.x, cam.position.z); cam.getWorldDirection(d); if (ring) ring(cam, d);
+      let n = 0, ch = false; const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; }; is(cam.projectionMatrix.elements[0]); is(cam.projectionMatrix.elements[5]);
+      if (sun) { const s = sun.shadow.camera; is(Math.round(s.left / 2)); is(Math.round(s.right / 2)); is(Math.round(s.top / 2)); is(Math.round(s.bottom / 2)); is(sun.castShadow); }
+      for (const q of Q) for (const o of q.src) { is(o.visible || !!o.userData.ov); is(o.instanceColor.version); }
+      if (!ch && c0.distanceTo(cam.position) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && (!sun || t0.distanceTo(sun.target.position) < MOVE)) return;
+      c0.copy(cam.position); d0.copy(d); if (sun) t0.copy(sun.target.position); fill(cam); };
+    out.gudauriVid = { Q, VID, again() { last.length = 0; } };
+  }
+  /* the far mountains (update()): every node stands in its own direction from the eye, only nearer, so a block of them at its own place is before the camera exactly when it
+     is on the inner side of the planes through the eye, and a face turned from every point of the road stays turned. The mesh keeps its buffers; its index holds the
+     blocks seen, made again when the camera has turned or moved on. Away from the road (no camera of the race) it is whole */
+  function obroc(F) {
+    const g = F.mesh.geometry, P = F.P0, I = g.index.array, whole = g.index, eyes = [], map = new Map(), T_ = API.T, far = 60; let top = -1e9;
+    for (let i = 0; i < T_.N; i += Math.max(1, Math.round(40 / T_.ds))) { eyes.push([T_.px[i], T_.hy[i] + 3, T_.pz[i]]); top = Math.max(top, T_.hy[i]); }
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, A = [P[a], P[a + 1], P[a + 2]], n = V3.x([P[b] - A[0], P[b + 1] - A[1], P[b + 2] - A[2]], [P[c] - A[0], P[c + 1] - A[1], P[c + 2] - A[2]]), l = Math.hypot(...n) || 1;
+      let on = false; for (const e of eyes) if (V3.dot(n, V3.sub(e, A)) / l > -far) { on = true; break; } if (!on) continue;
+      const x = (A[0] + P[b] + P[c]) / 3, z = (A[2] + P[b + 2] + P[c + 2]) / 3, w = Math.hypot(x - eyes[0][0], z - eyes[0][2]) < 9000 ? 1000 : 4000, k = w + ',' + Math.floor(x / w) + ',' + Math.floor(z / w); let q = map.get(k); if (!q) map.set(k, q = []); q.push(I[t], I[t + 1], I[t + 2]); }
+    const B = []; let n = 0; for (const q of map.values()) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const v of q) for (let e = 0; e < 3; e++) { const p = P[v * 3 + e]; if (p < lo[e]) lo[e] = p; if (p > hi[e]) hi[e] = p; }
+      const c = lo.map((v, e) => (v + hi[e]) / 2); let r = 0; for (const v of q) r = Math.max(r, Math.hypot(P[v * 3] - c[0], P[v * 3 + 1] - c[1], P[v * 3 + 2] - c[2])); B.push({ c, r, ix: I.constructor.from(q) }); n += q.length; }
+    const part = API.ownRnd(() => new THREE.BufferAttribute(new I.constructor(n), 1)), c0 = new THREE.Vector3(1e9, 0, 0), d0 = new THREE.Vector3(), R = new THREE.Vector3(), U = new THREE.Vector3(), N = new THREE.Vector3(); part.setUsage(THREE.DynamicDrawUsage); let ex = 0, ey = 0;
+    const MOVE = 25, TURN = 0.07;
+    return (cam, d) => { const E = cam.projectionMatrix.elements, p = cam.position; if (c0.distanceTo(p) < MOVE && d.dot(d0) > 1 - TURN * TURN / 2 && Math.abs(E[0] / ex - 1) < 0.02 && Math.abs(E[5] / ey - 1) < 0.02) return;
+      c0.copy(p); d0.copy(d); ex = E[0]; ey = E[5]; let by = false; for (const e of eyes) if (Math.hypot(e[0] - p.x, e[1] - p.y, e[2] - p.z) < far - MOVE + 20) { by = true; break; }
+      if (!by) { if (g.index !== whole) { g.setIndex(whole); g.setDrawRange(0, Infinity); } return; }
+      const m = cam.matrixWorld.elements, ax = 1 / ex * 1.03, ay = 1 / ey * 1.03, pl = []; R.set(m[0], m[1], m[2]); U.set(m[4], m[5], m[6]);   // (the planes through the eye: the sides', and the one across it)
+      for (const [V, k] of [[R, ax], [U, ay]]) for (const s of [-1, 1]) { N.copy(d).multiplyScalar(k).addScaledVector(V, s).normalize(); pl.push(N.toArray()); } pl.push(d.toArray());
+      let o = 0; for (const b of B) { const q = [b.c[0] - p.x, b.c[1] - p.y, b.c[2] - p.z], pad = b.r + MOVE + Math.hypot(...q) * TURN; let on = true; for (const k of pl) if (V3.dot(k, q) < -pad) { on = false; break; } if (on) { part.array.set(b.ix, o); o += b.ix.length; } }
+      part.updateRange.offset = 0; part.updateRange.count = o; part.needsUpdate = true; if (g.index !== part) g.setIndex(part); g.setDrawRange(0, o); };
+  }
+
   const OWN = LK.extra;   // the track's own furniture and houses (world-gudauri-obcestje.js, world-gudauri-stavbe.js), before the shared edge files chain theirs on
-  let LOD, T, SOP = null; API.sync.push(() => { ({ LOD, T } = API); });
+  let LOD, T, SOP = null, KRO = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
     const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
-    { let m = null, n = 0; for (const q of o.root.children) if (q.isInstancedMesh && KROSNJE && q.geometry.attributes.position.count < 3000 && KROSNJE.has(obseg(q.geometry.attributes.position))) { m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; } if (m) povrsina(m, G, true, low, o.out.ownTex || []); st.grmi = n; KROSNJE = null; }
+    { let m = null, n = 0; const K = KROSNJE ? [...KROSNJE] : [], L = K.map(() => []); for (const q of o.root.children) { const k = q.isInstancedMesh && K.length && q.geometry.attributes.position.count < 3000 ? K.indexOf(obseg(q.geometry.attributes.position)) : -1; if (k < 0) continue; m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; L[k].push(q); }
+      if (m) { povrsina(m, G, true, low, o.out.ownTex || []); if (!low) { KRO = { L, c: { value: new THREE.Vector2(1e9, 1e9) } }; pasovi(m, KRO.c); } } st.grmi = n; KROSNJE = null; }
     st.potok = potok(o, G.w); st.skale = skale(o); st.poti = poti(o, G); st.nasip = nasip(o, G); o.root.traverse((q) => { const M = q.isMesh && q.material; if (M && M.customProgramCacheKey && !M.transparent && M.customProgramCacheKey().startsWith('gudauriTla|')) q.renderOrder = M === o.tMat && q.name !== 'gudauriSkala' ? 0.1 : 0.09; });   // (the ground after all that stands on it, the terrain after the verge and the rock that lie over it: its costly pixels only where nothing hides them)
     SOP = tufts(o, G, S); SOP.sence = S.done(); st.sence = SOP.sence.n; st.sopi = SOP.sum; SOP.zima = zima(o, G.w);
   }
@@ -735,6 +842,7 @@
       extra(o) { const r = OWN ? OWN.call(this, o) : null; rob(o); return r; } });
     const out = API.buildPrelaz(scene, tex, opts, look), FAR = out && out.dyn && out.dyn.irFar;
     if (FAR && KAVKAZ && API.T && API.T.def.farDem) { const s = kavkaz(FAR, API.T, API.VR.D.base, opts && opts.tier === 0); const G = SOP; SOP = null; FAR.upd = (F, cam) => { update(F, cam); if (G) G.upd(cam); }; if (out.stats) out.stats.kavkazVerts = s.verts; }
+    const K = KRO; KRO = null; if (K && out && out.dyn && out.root) vidno(out, FAR, K.L, K.c);
     return out;
   };
 })();
