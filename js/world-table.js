@@ -181,18 +181,20 @@
   const half = (E) => Math.min(6.4, -E.aL - 0.5, E.aR - 0.5);
   // ---------------------------------------------------------------- a checkpoint on a road: two round poles held by guy ropes, the cloth between them on ropes
   // a stay's peg: outwards (o), along the road where the ground falls away or rises there (a), else short ones: s, outwards, or t, along the road. The first that is clear
-  // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
-  const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
+  // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it);
+  // two letters: the one before the line and the one after it (katu 1R: the arch's rope after the line would go through the timing hut)
+  const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '1R': 'a-', '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
   // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL, aR = the left and the right leg (an arch's: at least so far out)
   // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach; Bathurst, Biķernieki, Kågeröd: the officials' desk and chairs right behind the barrier; Koror: spectators right behind the leg; Pembrey: the catch fence farther out than elsewhere)
   const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, bikernieki: { 0: { aL: -10.6 } }, kagerod: { 0: { aR: 10.6 } }, koror: { 1: { r: 0.6 } }, pembrey: { 0: { aL: -12.9 } } };
   const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
+  const stay = (E, sd, z) => { const h = (STAY[E.id] || {})[E.k + (sd < 0 ? 'L' : 'R')]; return h && h[z > 0 ? h.length - 1 : 0]; };
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
     const at = { o: () => [a + sd * 2.3, z * 1.8], a: () => [E.out(a + sd * 0.1, z * 3.4, 0.12), z * 3.4], s: () => [a + sd * 0.9, z * 1.2], t: () => [E.out(a + sd * 0.1, z * 2.2, 0.12), z * 2.2] };
-    const y0 = E.gr(...at.o()), h = (STAY[E.id] || {})[E.k + (sd < 0 ? 'L' : 'R')];
-    for (const c of h ? h[z > 0 ? h.length - 1 : 0] : y0 > b + 1.2 || y0 < b - 2.6 || E.bank(sd) ? 'ats' : 'oast') { if (c === '-') return null; const [x, w] = at[c](); if (E.clear(x, w, 0.1)) return [x, w, E.gr(x, w)]; }
+    const y0 = E.gr(...at.o()), h = stay(E, sd, z);
+    for (const c of h || (y0 > b + 1.2 || y0 < b - 2.6 || E.bank(sd) ? 'ats' : 'oast')) { if (c === '-') return null; const [x, w] = at[c](); if (E.clear(x, w, 0.1)) return [x, w, E.gr(x, w)]; }
     return null;
   };
   const cloth = (g, E) => {
@@ -245,7 +247,7 @@
     for (let j = 0; j + 1 < ring.length; j++) { const A = ring[j], B = ring[j + 1], beam = A[5] !== undefined && B[5] !== undefined;
       for (const [P, side] of [[FR, 0], [BK, 1], [LW, 2]]) for (let k = 0; k + 1 < P.length; k++) { const id = []; for (const [R, ph] of [[A, P[k]], [B, P[k]], [B, P[k + 1]], [A, P[k + 1]]]) { const [p, m] = at(R, ph), sh = (R[6] && !lo ? 0.8 : 1) * (side === 2 ? 0.7 : 1), w = beam && side < 2; id.push(g.vert(p, m, w ? [sh, sh, sh] : [REDL[0] * sh, REDL[1] * sh, REDL[2] * sh], w ? mix(q.u0, q.u1, side ? 1 - R[5] : R[5]) : undefined, w ? tex(ph, side) : undefined, w ? 0.95 : 0.7)); } g.tri(id[0], id[1], id[2]); g.tri(id[0], id[2], id[3]); } }
     for (const [a, sd] of [[aL, -1], [aR, 1]]) for (const z of [-1, 1]) { const d = z * (r + 0.17), m = E.min(a, d, 0.2); g.box(a, m - 0.05, d, 0.95 * r, E.gr(a, d) - m + 0.41, 0.4, SAND, { rot: 0.07 * z, top: [0.56, 0.57, 0.59] }); if (lo) continue;   // bags of ballast on the skirt, a rope to a peg
-      const w = z * (E.edge[sd] ? 2.25 : 3.3), x = E.out(a, w, 0.12), y = E.gr(x, w); if (!E.clear(x, w, 0.12)) continue; g.tube([a, 3.7, z * r * 0.97], [x, y, w], 0.022, ROPE, 3); g.box(x, y - 0.12, w, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, REDL); }
+      const w = z * (E.edge[sd] ? 2.25 : 3.3), x = E.out(a, w, 0.12), y = E.gr(x, w); if (stay(E, sd, z) === '-' || !E.clear(x, w, 0.12)) continue; g.tube([a, 3.7, z * r * 0.97], [x, y, w], 0.022, ROPE, 3); g.box(x, y - 0.12, w, 0.08, 0.32, 0.08, STEEL2); g.box(a, 3.62, z * r * 0.98, 0.3, 0.2, 0.04, REDL); }
     if (!lo) { const z = r + 1, x = E.out(aR + 0.3, z, 0.31), y = E.gr(x, z); if (E.clear(x, z, 0.35)) { g.box(x, y, z, 0.62, 0.55, 0.5, [0.8, 0.62, 0.12], { top: [0.86, 0.7, 0.2] }); g.tube([x, y + 0.28, z - 0.2], [aR + 0.15, y + 0.3, r * 0.9], 0.13, CASE, 6); } }   // the blower
     E.low = Math.min(bL, bR); E.sh.push(['box', aL, 0, 1.8 * r, u], ['box', aR, 0, 1.8 * r, u], ['beam', aL + 0.6, aR - 0.6, u - 0.9 * r, 1.8 * r, 1.8 * r]);
   };
