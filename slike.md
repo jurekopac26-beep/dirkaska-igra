@@ -62,3 +62,13 @@ Ista mesta, poletje, suho, VISOKA. V igri je zdaj možnost A.
 - `k3-2432-prej.jpg` / `k3-2432-potem.jpg`: razgledišče, čistejše bližnje pobočje, meglica globoko v kanjonu.
 - `k3-2350-prej.jpg` / `k3-2350-potem.jpg`: pogled v kanjon brez mlečne lise, apnenec med terasami.
 - `k3-855-prej.jpg` / `k3-855-potem.jpg`: mirnejša bankina ob ploščadi, levi rob brez ravne črte.
+
+## P18, 4. krog: hiši na prelazu, visoka trava in grmovje
+
+»prej« je konec 3. kroga, »potem« konec 4. kroga; ista mesta, poletje, suho, VISOKA, kamera za avtom.
+
+- `k4-872-prej.jpg` / `k4-872-potem.jpg`: muzej s kamnitim podstavkom, vrati, okni in strešniki; grmovje v več odtenkih zelene.
+- `k4-855-prej.jpg` / `k4-855-potem.jpg`: trata pod ploščadjo brez ravne ostre črte; muzej zadaj z okni in strešniki.
+- `k4-632-prej.jpg` / `k4-632-potem.jpg`: polica pod zidom med krakoma ovinka je travnata, zid je nespremenjen; brez oranžnih poganjkov.
+- `k4-2200-prej.jpg` / `k4-2200-potem.jpg`: grmovje v umirjenih olivnih odtenkih, brez rdečih in oranžnih poganjkov na pobočju desno.
+- `k4-2432-prej.jpg` / `k4-2432-potem.jpg`: razgledišče; grmovje v umirjenih odtenkih, na travi manj enakomerne svetline.
