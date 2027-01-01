@@ -238,4 +238,26 @@ Meritev: 844 × 390, isti računalnik brez grafične kartice, kamera za avtom, r
 | VISOKA | suho | 1053 | 331,3 → 261,4 | −21,7 % | 288 → 260 | 2255 → 848 |
 | VISOKA | suho | 2600 | 392,0 → 307,6 | −21,9 % | 358 → 326 | 2673 → 1030 |
 
+## Grafika P18, prvi krog (1. 1. 2027, veja `proge/chamarel-P18-0101`)
+
+Spremenjena je samo datoteka videza `js/world-chamarel.js`. Potek, širina, fizika, črte trka, predmeti ob progi in gledalci so enaki (ograja za gledalce pri CP4 je ločena odločitev, glej zgoraj). Proga je primerjana z viri na 28 mestih med 20 in 4960 m; popravljenih je pet največjih razlik:
+
+- **Pobočja**: drugi krog je vsa strma tla narisal kot golo skalo, zato so bila cela pobočja oranžno rjava (npr. pri 2400 in 4800 m). Zdaj so naravna pobočja porasla, gola skala ostane samo tam, kjer je najbolj strmo.
+- **Useki**: nad stebri bazalta je preperela plast s prstjo in grmičjem, police so bolj porasle. Bazalt je bolj siv, prst nima več živo rdečih lis, protierozijska mreža (938 do 985 m) je po odtenku bližja fotografiji. Skala v senci dobi več odbite svetlobe.
+- **Trava ob cesti**: pokošeni pas ima spet svojo sliko trave. Od 26. 12. 2026, ko so bankine dobile skupno snov `sled1`, se ni več risala. Slika je izenačena, zato so temne proge čez pas precej manj vidne.
+- **Gozdna tla**: namesto gole rjave ploskve listje, nizko zelenje in šopi, na vseh treh stopnjah grafike. V prvih ~10 m za bankino ob gozdnem robu so še pravi šopi in grmi (na polni gostoti 9615 rastlin, od tega 1255 grmov; nobena ne stoji na cesti, parkirišču ali strehi, od asfalta so vse vsaj 1,2 m).
+- **Posamezne skale**: sivi celi bloki z nagnjenim vrhom in ozkimi razpokami namesto ravnih oranžno rjavih miz (npr. pri 4800 m).
+
+**Po virih**: gozd na pobočjih, svetlejša trava ob vasi ter prst samo v brežinah in usekih (ESA WorldCover, Sentinel-2 4. 9. 2025); stebri, preperela plast z grmičjem, siva barva in mreža (B104.jpg); gosto nizko rastje v več odtenkih zelene (Végétation luxuriante à Chamarel). Fotografij tudi v tem krogu ni bilo mogoče znova odpreti, ker je strežnik omejil prenose; delano je po njihovih opisih zgoraj.
+
+**Domneve**: gostota, vrsta in mesto rastlin na gozdnih tleh, oblika šopov, natančni odtenki, oblika skal in naklon, pri katerem se začne gola skala.
+
+**Meje risanja**: telefon (`perf.test.mjs`) 157 klicev (največ 221) in 375 tisoč oglišč (največ 534 tisoč), enako kot prej. Čas slike (`cas-slike.mjs`, računalnik brez grafične kartice, suho, prej → zdaj): nizka 119 → 124 ms (+4 %), srednja 203 → 212 ms (+5 %), visoka 246 → 253 ms (+3 %); v dežju 121 → 126, 202 → 215 in 242 → 258 ms (+6 %). Klicev je na vseh stopnjah enako (152, 177, 179), oglišč na visoki 730 → 748 tisoč (meja 900 tisoč). Na pravem telefonu ni merjeno.
+
+**Golden**: spremeni se samo odtis sveta (`world.chamarel`: 2871 → 2876 mrež, 1 237 701 → 1 251 147 oglišč, 149 339 → 158 954 ponovljenih predmetov, skupini `-:MeshLambertMaterial` in `ao:MeshBasicMaterial`); predmeti (122), gledalci (188), tla predmetov, simulacija in poraba na telefonu so enaki.
+
+**Ostaja drugače**: višina stene v usekih (v resnici 12 do 20 m) in vzorec črt na cesti. V skupni kodi, zato tu ni spremenjeno: svetle plasti megle imajo na strmih pobočjih raven rob (960, 2190, 2870, 4800 m; `cloudMist` v `js/render.js`), na najbolj strmih tleh ni dreves, v gozdu je malo podrasti.
+
+**Slike prej in potem**: veja `slike/chamarel-P18-0101` (`slike.md`).
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py chamarel --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
