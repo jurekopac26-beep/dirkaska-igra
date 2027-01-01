@@ -50,11 +50,12 @@
     const sh = vrLCf(x, z, 2) * 0.75; R = lerp(R, 0.225, sh); G = lerp(G, 0.295, sh); B = lerp(B, 0.128, sh);
     const se = vrLCf(x, z, 3) * 0.55; R = lerp(R, 0.52, se); G = lerp(G, 0.37, se); B = lerp(B, 0.26, se);
     const te = vrLCf(x, z, 6); if (te > 0) { const rw = 0.5 + 0.5 * Math.sin(A * 1.3 + P.n2(x, z) * 2); R = lerp(R, lerp(0.16, 0.3, rw), te); G = lerp(G, lerp(0.22, 0.39, rw), te); B = lerp(B, lerp(0.085, 0.165, rw), te); }
-    const fl = vrLCf(x, z, 7) * 0.85; if (fl > 0) { const pt = P.c5(x * 1.4, z * 1.4); R = lerp(R, lerp(0.42, 0.52, pt), fl); G = lerp(G, lerp(0.36, 0.38, pt), fl); B = lerp(B, lerp(0.19, 0.24, pt), fl); }   // (the red-brown tilled earth between the rows)
+    const fs = vrLCf(x, z, 7), fw = sstep(0.55, 0.78, ny), fl = fs * 0.85 * fw, gr = Math.min(1, fo + sh + fs); if (gr > 0 && fw < 1) { const k = gr * (1 - fw) * 0.9; R = lerp(R, 0.18, k); G = lerp(G, 0.25, k); B = lerp(B, 0.104, k); }   // (the steep slopes of the forest and the scrub are grown over; no field lies there)
+    if (fl > 0) { const pt = P.c5(x * 1.4, z * 1.4); R = lerp(R, lerp(0.42, 0.52, pt), fl); G = lerp(G, lerp(0.36, 0.38, pt), fl); B = lerp(B, lerp(0.19, 0.24, pt), fl); }   // (the red-brown tilled earth between the rows)
     const ba = Math.max(vrLCf(x, z, 4), sstep(0.7, 0.9, m) * 0.25); R = lerp(R, 0.42, ba); G = lerp(G, 0.4, ba); B = lerp(B, 0.37, ba);
     R += (f - 0.5) * 0.07; G += (f - 0.5) * 0.07; B += (f - 0.5) * 0.04;
     const sc = sstep(0.8, 0.92, P.n4(x * 1.7 + 31, z * 1.7 - 17)) * sstep(0.975, 0.9, ny) * (1 - fo) * 0.8; R = lerp(R, 0.47, sc); G = lerp(G, 0.33, sc); B = lerp(B, 0.23, sc);   // (the small red-brown scars of bare earth on the open slopes)
-    const st = sstep(0.62, 0.36, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.85 * fo);   // the steep faces: red earth of the cuts, the grey rock showing through
+    const st = sstep(0.62, 0.36, ny) * (dd < 30 ? 0.9 : 0.5) * (1 - 0.96 * gr);   // the steep faces: red earth of the cuts, the grey rock showing through
     if (st > 0) { const gn = sstep(0.5, 0.8, P.c3(x, z)), k = 0.9 + 0.12 * P.n2(x * 2, z * 2);
       R = lerp(R, lerp(0.47, 0.4, gn) * k, st); G = lerp(G, lerp(0.345, 0.38, gn) * k, st); B = lerp(B, lerp(0.245, 0.35, gn) * k, st); }
     if (dd < 6) {   // the verge outwards from the asphalt: trodden earth with crushed stone in a strip of uneven width (here and there none), low grass, then what grows there
@@ -1673,7 +1674,7 @@
     }
     /* ---- the low growth (second round, 26. 12. 2026; Commons photographs Way_to_ella, Ella_Rock_Inside_Forest, Through_the_Ella_Gap): leafy growth to the waist from the barrier on to the trees and under them, hanging over the banks' lips, small dark
        round bushes strewn over the open grass. Its own random numbers: the trees, the rocks and the animals stay where they were ---- */
-    const pod = new IChunks(eTreeGeo(13), spN, 96), nPod = [0, 0, 0, 0];   // (the verge's tufts, growth, over the lips, bushes)
+    const pod = new IChunks(eTreeGeo(13), spN, 96), nPod = [0, 0, 0, 0, 0];   // (the verge's tufts, growth, over the lips, bushes, the steep slopes)
     { const RU = rng(5893), dU = dens * (LOD.tier > 0 ? 0.5 : 0.45), tone = (a, b, k0) => { const k = k0 * (0.8 + a * 0.4), u = (b - 0.5) * 0.26; return [k * (1 + u), k, k * (1 - u * 1.2)]; };
       for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i]; if (deck(i, side)) continue;
         for (let n = 5 * dU; n > 0; n--) { const r1 = RU(), r2 = RU(), r3 = RU(), r4 = RU(); if (n < 1 && r1 > n) continue;
@@ -1692,6 +1693,16 @@
         for (let zz = za; zz < za + Lt - 0.01; zz += SB) for (let xx = xa; xx < xa + Lt - 0.01; xx += SB) { const r1 = RU(), r2 = RU(), r3 = RU(), r4 = RU(), x = xx + r1 * SB, z = zz + r2 * SB, hd = vrDist(x, z); if (hd > LOD.radius(150) || vrLC(x, z) !== 0) continue;
           if (r3 > 0.8 * sstep(0.34, 0.66, P.n3(x * 1.7 + 40, z * 1.7 - 12)) || excluded(x, z) || inSR(x, z) || stNear(x, z).d < 1.6 || caSlope(x, z) > 1.7) continue; const nn = vrNear(x, z), b = bankAt(x, z); if (nn.i < 0 || nn.dd < 2.4 || b.face) continue;
           const h = 0.45 + r4 * r4 * 1.1, k = 0.62 + r2 * 0.24; tk[4].add(x, caGround(x, z) + b.up - 0.1, z, r1 * 90, h * (1.25 + r3 * 0.5), h, [k * 1.04, k, k * 0.94]); nPod[3]++; } } }
+    {   // the steep slopes by the road, where no tree takes root: shrubs, ferns and creepers close together, the bare earth only in patches between them
+      const G = P.G, Lt = VRC * VRT, RS = rng(5903), SS = [5.2, 2.7, 2.3][LOD.tier];
+      for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { if (!G.on[tj * G.ntx + ti]) continue; const xa = G.x0 + ti * Lt, za = G.z0 + tj * Lt;
+        for (let zz = za; zz < za + Lt - 0.01; zz += SS) for (let xx = xa; xx < xa + Lt - 0.01; xx += SS) { if (vrDist(xx, zz) > LOD.radius(64) + SS) continue; const s0 = caSlope(xx + SS / 2, zz + SS / 2); if (s0 < 0.7) continue;
+         for (let n = Math.hypot(1, Math.min(s0, 3)) * 0.62; n > 0; n--) { const r1 = RS(), r2 = RS(), r3 = RS(), r4 = RS(); if (n < 1 && r4 > n) continue;   // (as many as its surface asks for, not its plan)
+          const x = xx + r1 * SS, z = zz + r2 * SS, hd = vrDist(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (hd > LOD.radius(64) || sl < 0.95 || sl > 3.6 || (c !== 1 && c !== 2 && c !== 7)) continue;
+          if (r3 > sstep(0.13, 0.27, P.n4(x * 1.5 + 11, z * 1.5 - 5)) * sstep(0.95, 1.25, sl) * (hd > 42 ? 0.7 : 1) || excluded(x, z) || inSR(x, z) || stNear(x, z).d < 1.6) continue;
+          const nn = vrNear(x, z), b = bankAt(x, z); if (b.face || (nn.i >= 0 && nn.dd < 3) || (LOD.tier < 1 && !pod.map.has(Math.floor(x / 96) + ',' + Math.floor(z / 96)))) continue;   // (on the lowest tier no square more to draw)
+          const h = (1 + r4 * r4 * 1.7) * (0.5 + 0.5 * sstep(3, 11, hd)), w = h * (1.6 + r2 * 0.7), k = 0.4 + r1 * r1 * 0.44, u = -0.14 + r2 * 0.2;
+          pod.add(x, caGround(x, z) + b.up - 0.1 - 0.09 * w * Math.min(sl, 2), z, RS() * 70, w, h * 1.2, [k * (1 + u), k, k * (1 - u * 0.8)]); nPod[4]++; } } } }
     { const n0 = root.children.length; pod.addTo(root, false); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; m.name = 'ella-podrast'; m.userData.rob = true; } }   // (rob: the animals go through it)
     const PALMS = LOD.tier > 0 ? [8, 9] : [];   // (above NIZKA the palms cast the shade of their own fronds)
     {   // every other tree casts the shadow of one coarse crown (IChunks' shadow copy, 8 faces), all kinds together in one mesh per square instead of one per kind (some 30 calls fewer in the hairpins); the shrubs and the tufts cast none
