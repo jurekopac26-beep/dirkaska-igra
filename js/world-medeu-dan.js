@@ -57,6 +57,7 @@
     const claim = (p, r) => { mine.push([p.x, p.z, r]); return p; };
     const spot = (sa, sb, side, exs, r, maxRough) => { for (let s = sa; s <= sb; s += 3) for (const ex of exs) { const p = pt(s, side, ex); if (free(p, r, maxRough)) return claim(p, r); } return null; };
     const G = (p) => scen.get(p.x, p.z);
+    const P11 = API.p11(scen, caGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     // two faces of one flat quad (n: roughly its normal, x and z)
     const dq = (g, a, b, c, d, col, n) => { const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2];
       g.quadO(a, b, c, d, col, [m[0] - n[0], m[1], m[2] - n[1]]); g.quadO(a, b, c, d, lite(col, 0.86), [m[0] + n[0], m[1], m[2] + n[1]]); };
@@ -78,27 +79,28 @@
       let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex);
         if (!clear(p, 0.1)) { a = null; continue; }
-        const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.2, 0.05, p.rot, STAKE, null, true);
+        P11.trak(() => { const g = G(p); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.2, 0.05, p.rot, STAKE, null, true);   // P11
         if (a && Math.hypot(p.x - a.x, p.z - a.z) < 4.5) for (let k = 0; k < 6; k++) { const L = (u) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u, a.z + (p.z - a.z) * u];
           const A = L(k / 6), B = L((k + 1) / 6); dq(g, [A[0], A[1] + 0.92, A[2]], [B[0], B[1] + 0.92, B[2]], [B[0], B[1] + 1.0, B[2]], [A[0], A[1] + 1.0, A[2]], k % 2 ? WHITE : RED, [p.ox, p.oz]); }
+        });   // P11
         a = p; st.tape++; }
     };
-    const bale = (p, up) => { const g = G(p), y = lowY(p, 0.6) - 0.04 + (up ? 0.44 : 0), r = p.rot + (R() - 0.5) * 0.12, c = R() < 0.5 ? STRAW : STRAW2;   // a small square bale, 1.0 x 0.45 x 0.5
-      box(g, p.x, y, p.z, 1.0, 0.46 + (up ? 0 : p.y - lowY(p, 0.6)), 0.5, r, c, lite(c, 1.06), true); st.bales++; };
-    const tyres = (p, n) => { const g = G(p), y = lowY(p, 0.35) - 0.03;   // a stack of n car tyres, bolted together
-      cyl(g, p.x, y, p.z, 0.33, 0.21 * n + p.y - y, 8, TYRE, [0.1, 0.1, 0.11], 0.33); st.tyres++; };
-    const plastic = (p, k) => { const g = G(p), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.9, 0.82 + p.y - lowY(p, 0.8), 0.45, p.rot, c, lite(c, 1.04), true); st.barriers++; };   // water-filled, red and white in turn
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+    const bale = P11('bala', (p, up) => { const g = G(p), y = lowY(p, 0.6) - 0.04 + (up ? 0.44 : 0), r = p.rot + (R() - 0.5) * 0.12, c = R() < 0.5 ? STRAW : STRAW2;   // a small square bale, 1.0 x 0.45 x 0.5   // P11
+      box(g, p.x, y, p.z, 1.0, 0.46 + (up ? 0 : p.y - lowY(p, 0.6)), 0.5, r, c, lite(c, 1.06), true); st.bales++; });   // P11
+    const tyres = P11('gume', (p, n) => { const g = G(p), y = lowY(p, 0.35) - 0.03;   // a stack of n car tyres, bolted together   // P11
+      cyl(g, p.x, y, p.z, 0.33, 0.21 * n + p.y - y, 8, TYRE, [0.1, 0.1, 0.11], 0.33); st.tyres++; });   // P11
+    const plastic = P11('voda', (p, k) => { const g = G(p), c = k % 2 ? WHITE : RED; box(g, p.x, lowY(p, 0.8) - 0.03, p.z, 1.9, 0.82 + p.y - lowY(p, 0.8), 0.45, p.rot, c, lite(c, 1.04), true); st.barriers++; });   // water-filled, red and white in turn   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = G(p), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.24, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.32, p.z, 2.16, 0.7, 4, col, lite(col, 1.1), p.rot + PI / 4); st.canopies++;
-    };
-    const table = (p) => { const g = G(p); box(g, p.x, p.y - 0.02, p.z, 1.6, 0.74, 0.7, p.rot, WHITE, WHITE, true); };
-    const hut = (p) => {   // the timing hut: a white box on blocks, its window towards the road
+    });   // P11
+    const table = P11('miza_zl', (p) => { const g = G(p); box(g, p.x, p.y - 0.02, p.z, 1.6, 0.74, 0.7, p.rot, WHITE, WHITE, true); });   // P11
+    const hut = P11('trdno', (p) => {   // the timing hut: a white box on blocks, its window towards the road   // P11
       const g = G(p), y = lowY(p, 1.2) - 0.05, r = p.rot; box(g, p.x, y, p.z, 2.2, 2.4 + p.y - y, 1.9, r, WHITE, lite(WHITE, 0.96), true);
       box(g, p.x - p.ox * 0.96, p.y + 1.15, p.z - p.oz * 0.96, 1.6, 0.6, 0.04, r, [0.3, 0.38, 0.46], null, true);
       box(g, p.x, p.y + 2.4, p.z, 2.4, 0.1, 2.1, r, [0.6, 0.6, 0.62], null, true);
-    };
+    });   // P11
     const lights = (g, x, y, z, rot, col) => box(g, x, y, z, 0.22, 0.12, 1.1, rot, [0.9, 0.9, 0.92], col, true);
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02;   // white with a blue band, the red-and-blue light bar
       parkedCar(g, p.x, y, p.z, rot, WHITE, 0); box(g, p.x, y + 0.62, p.z, 4.42, 0.16, 1.82, rot, BLUE, null, true); lights(g, p.x, y + 1.44, p.z, rot, [0.25, 0.4, 0.95]); st.vehicles++; };
