@@ -158,7 +158,7 @@
    "instances": 4740,
    "props": 67,
    "crowd": 63,
-   "world": "799f625a",
+   "world": "c2a992da",
    "propsHash": "343b19f7",
    "floor": "cb4f29c2/4676",
    "groups": {
@@ -176,7 +176,7 @@
     "flags:MeshLambertMaterial": "d66919a2",
     "robnik-mera:MeshLambertMaterial": "d18115cc",
     "ao:MeshBasicMaterial": "bc7e1537",
-    "roadwear:MeshLambertMaterial": "513cf693",
+    "roadwear:MeshLambertMaterial": "37360ae3",
     "brakeBoards:MeshLambertMaterial": "c4a3e84f",
     "people:MeshLambertMaterial": "f28129d8",
     "umbrellas:MeshLambertMaterial": "80253bfd",

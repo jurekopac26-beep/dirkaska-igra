@@ -26,8 +26,6 @@
   "assets/geo/l3-suzuka.webp": "9dd7445227e15902",
   "assets/geo/l3-vrsic-h.png": "4fbc660367ac717c",
   "assets/geo/l3-vrsic.webp": "b0d0fc55efc85c51",
-  "assets/maps/corner-suzuka.webm": "27df73a632877fef",
-  "assets/maps/corner-suzuka.webp": "e922152e93010ccf",
   "assets/maps/corner-vrsic.webm": "db0456903c9eeca4",
   "assets/maps/corner-vrsic.webp": "a016d6a4b0b898bd",
   "assets/maps/fly-jezero.webm": "2cd4852cad898995",
@@ -105,7 +103,7 @@
   "docs/proge/sogeri.md": "28256b5ba8a356af",
   "docs/proge/suzuka.md": "d93c214397c73eb5",
   "docs/proge/toskana.md": "48f9e7e8dd76e500",
-  "docs/proge/vrsic.md": "5b4ab7f5701e2e0a",
+  "docs/proge/vrsic.md": "d2de9dfb7c945d9b",
   "docs/slike/makadam-relief-2412-ouninpohja.webp": "ba4bc0eb13748af8",
   "docs/slike/ouninpohja/hassintie-9500m-po.webp": "74532ef8892ed126",
   "docs/slike/ouninpohja/hassintie-9500m-pred.webp": "cd6797a07026bc48",
@@ -187,7 +185,7 @@
   "js/tracks/toskana.js": "b045ae7f1c07312e",
   "js/tracks/vrsic.js": "0f6c56cd951a3c80",
   "js/world-rio.js": "3bbc5875a75dd9e2",
-  "js/world-suzuka.js": "218fd81eced89da6",
+  "js/world-suzuka.js": "90044a035745df3b",
   "maketa-menija/assets/geo/l2-jezero-h.png": "c7c66c6c4237210b",
   "maketa-menija/assets/geo/l2-jezero.webp": "add0e0a5270ff4ae",
   "maketa-menija/assets/geo/l2-ouninpohja-h.png": "8d0a178e4333bb71",
@@ -599,6 +597,16 @@
    "datum": "2026-12-31",
    "proga": "sogeri",
    "razlog": "uporabnik 31. 12. 2026: Sogeri »spremeni na 11m« (kartica d19-sogeri9m-main)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "vrsic",
+   "razlog": "uporabnik 30. 12. 2026: vrsic odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (890 A)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "suzuka",
+   "razlog": "uporabnik 30. 12. 2026: suzuka odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (892 A)"
   }
  ]
 }
