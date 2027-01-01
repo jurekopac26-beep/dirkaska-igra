@@ -123,13 +123,13 @@
   // foot): two or three heads of unequal height, each of sprays of leaves from the ground up round a dark heart; the low ones (broad = false) flatter, with fern fronds standing out. On
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.204, 0.292, 0.132] : [0.214, 0.306, 0.134], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.228, 0.322, 0.144] : [0.238, 0.334, 0.146], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
     if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R())), 7, true); return LM.geo(true); }
     for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
-      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.9 + 0.2 * R()) * (0.88 + 0.22 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
-      mladika(b, LM, [x + dx * r * 0.66, h * (0.26 + 0.6 * u), z + dz * r * 0.66], D.map(e => e / dl), r * (0.78 + 0.2 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 7, R, false, true); }
-    for (let k = 0, m = broad ? 5 : 7; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
+      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.92 + 0.18 * R()) * (0.9 + 0.2 * u), D = [dx * 0.9, 0.2 + 0.8 * u, dz * 0.9], dl = Math.hypot(...D), O = [dx, 0.1 + 0.9 * u, dz], ol = Math.hypot(...O);
+      mladika(b, LM, [x + dx * r * 0.98, h * (0.34 + 0.52 * u), z + dz * r * 0.98], D.map(e => e / dl), r * (0.54 + 0.18 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 7, R, false, true); }
+    for (let k = 0, m = broad ? 3 : 4; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
     return grm(LM.geo(true));
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
@@ -170,8 +170,8 @@
   // S sides in even rings, its plan only gently uneven (the thirteenth round's had five long and short points a ring, each of its own shade: a dark angular stone on the lawn);
   // lo: two rings instead of three (further off, and on NIZKA)
   function kupola(b, LM, R, x, z, r, h, c, S = 8, lo) {
-    const a0 = R() * TAU, u0 = R() * 2, v0 = R() * 2, p2 = R() * TAU, p3 = R() * TAU, inn = [x, h * 0.2, z], V = lo ? [[0.78, 0.66, 1.5, 1.02], [0.94, -0.06, 1.2, 0.84]] : [[0.62, 0.84, 1.66, 1.06], [1, 0.42, 1.34, 0.97], [0.86, -0.14, 1.2, 0.84]];
-    const put = (a, e, y, s, t, k) => { const ca = Math.cos(a), sa = Math.sin(a), n = [ca * e / r, y / h * 0.9 + 0.22, sa * e / r], m = Math.hypot(...n);
+    const a0 = R() * TAU, u0 = R() * 2, v0 = 0.3 + R() * 1.7, p2 = R() * TAU, p3 = R() * TAU, inn = [x, h * 0.2, z], V = lo ? [[0.78, 0.66, 1.5, 1.02], [0.94, -0.06, 1.1, 0.84]] : [[0.62, 0.84, 1.66, 1.06], [1, 0.42, 1.34, 0.97], [0.86, -0.14, 1.08, 0.84]];
+    const put = (a, e, y, s, t, k) => { const ca = Math.cos(a), sa = Math.sin(a), n = [ca * e / r, y / h * 0.9 + 0.06, sa * e / r], m = Math.hypot(...n);
       return LM.m(b.v(x + ca * e, y, z + sa * e, n[0] / m, n[1] / m, n[2] / m, c.map(w => w * k)), t, (ca * s + u0) * 10, -21 - (sa * s + v0) * 10); };
     let s = 0, e0 = 0, y0 = 1, up = null; const top = put(R() * TAU, r * 0.1 * R(), h, 0, 2, 1.1);
     V.forEach(([e, y, t, k], i) => { s += Math.hypot((e - e0) * r, (y0 - y) * h); e0 = e; y0 = y;
@@ -210,12 +210,12 @@
   // the wood's understorey (the eleventh round), one unit tall and wide: a dome of leaves down into the ground (kupola), sprays and fern fronds standing out of it;
   // lv as the crown's levels (2: the dome alone), on NIZKA one shell (krpa). Its marks as a crown's, so the crowns' material draws it
   function podrastGeo(seed, lv = 0) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 6], [4, 0.29, 4], [0, 0, 0]][lv];
-    if (low()) { kupola(b, LM, R, 0, 0, 0.5, 0.86, [0.2, 0.27, 0.13], 7, true); return LM.geo(true); }
-    kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.192, 0.262, 0.126], lv === 2 ? 6 : 8, lv === 2);
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 4], [4, 0.29, 3], [0, 0, 0]][lv];
+    if (low()) { kupola(b, LM, R, 0, 0, 0.5, 0.86, [0.214, 0.29, 0.138], 7, true); return LM.geo(true); }
+    kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.206, 0.282, 0.134], lv === 2 ? 6 : 8, lv === 2);
     for (let k = 0; k < N; k++) {
       const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.88 + 0.22 * R()) * (0.82 + 0.28 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
-      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.2 * v, 0.27 * v, 0.13 * v], 7, R, false, true); }
+      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.214 * v, 0.29 * v, 0.138 * v], 7, R, false, true); }
     for (let k = 0; k < m; k++) { const v = 0.85 + R() * 0.45; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.14 + R() * 0.2, 0.42 + R() * 0.25, 0.36 + R() * 0.2, 0.034 + R() * 0.016, 0.18 + R() * 0.12, [0.17 * v, 0.236 * v, 0.088 * v], k); }
     return grm(LM.geo(true));
   }
@@ -526,30 +526,36 @@
     const d0 = Math.hypot(...D), d = D.map(v => v / d0), l = Math.hypot(d[0], d[2]) || 1, U = [-d[2] / l, 0, d[0] / l], V = [-d[1] * U[2], d[2] * U[0] - d[0] * U[2], d[1] * U[0]], z = low(), inn = P.map((v, i) => v - d[i] * 3), a0 = hash(1) * TAU;
     const at = (u, v, w) => [0, 1, 2].map(i => P[i] + U[i] * u + V[i] * v + d[i] * w - (i === 1 ? 0.12 * Math.hypot(u, v) : 0));
     const nr = (p, m) => { const x = (p[0] - C[0]) / r + d[0] * 0.5, y = (p[1] - C[1]) / h + d[1] * 0.5 + 0.35, q = (p[2] - C[2]) / r + d[2] * 0.5, k = m / (Math.hypot(x, y, q) || 1); return [x * k, -Math.max(y * k, 4.5), q * k]; };
-    const hue = (p, e) => { const t = clamp((p[1] - C[1]) / h * 0.5 + 0.5, 0, 1); return [0, 1, 2].map(i => col[i] * lerp(0.46, [1.2, 1.15, 1.04][i], t) * e); };
-    const mid = at(0, 0, ro * 0.12), rim = []; for (let i = 0; i < M; i++) { const a = a0 + (i + 0.6 * (hash(10 + i) - 0.5)) / M * TAU, o = ro * (i & 1 ? 0.56 + 0.28 * hash(20 + i) : 0.94 + 0.42 * hash(20 + i)); rim.push(at(Math.cos(a) * o, Math.sin(a) * o, -o * (0.16 + 0.32 * hash(30 + i)))); }
-    const nm = nr(mid, z ? 200 : 88), cm = hue(mid, 1.05), nq = rim.map(p => nr(p, z ? 160 : 70)), cq = rim.map((p, i) => hue(p, 0.82 + 0.32 * hash(40 + i)));
+    const hue = (p, e) => { const t = clamp((p[1] - C[1]) / h * 0.5 + 0.5, 0, 1); return [0, 1, 2].map(i => col[i] * lerp(0.78, [1.2, 1.15, 1.04][i], t) * e); };
+    const mid = at(0, 0, ro * 0.12), rim = []; for (let i = 0; i < M; i++) { const a = a0 + (i + 0.6 * (hash(10 + i) - 0.5)) / M * TAU, o = ro * (0.86 + 0.24 * hash(20 + i)); rim.push(at(Math.cos(a) * o, Math.sin(a) * o, -o * (0.4 + 0.2 * hash(30 + i)))); }
+    const nm = nr(mid, z ? 200 : 88), cm = hue(mid, 1.05), nq = rim.map(p => nr(p, z ? 160 : 70)), cq = rim.map((p, i) => hue(p, 0.93 + 0.14 * hash(40 + i)));
     for (let i = 0; i < M; i++) { const k = (i + 1) % M; triON(mid, rim[i], rim[k], nm, nq[i], nq[k], inn, cm, cq[i], cq[k]); } };
+  // a small bush in the same material (its marks: scit) as one soft mound of leaves down into the ground: S sides, its plan only gently uneven, its colour even round it. V: its rings [reach, height, shade]
+  const kopa = (triON, C, r, h, col, hash, S, V) => {
+    const z = low(), a0 = hash(51) * TAU, p = hash(52) * TAU, inn = [C[0], C[1] + h * 0.2, C[2]], put = (x, y, w, m, k) => { const n = [x / r, y / h * 0.9 + 0.1, w / r], q = m / (Math.hypot(...n) || 1); return { p: [C[0] + x, C[1] + y, C[2] + w], n: [n[0] * q, -Math.max(n[1] * q, 4.5), n[2] * q], c: col.map(v => v * k) }; };
+    const tri = (a, b, c) => triON(a.p, b.p, c.p, a.n, b.n, c.n, inn, a.c, b.c, c.c), T = put((hash(53) - 0.5) * r * 0.2, h, (hash(54) - 0.5) * r * 0.2, z ? 200 : 88, 1.14); let up = null;
+    V.forEach(([e, y, k], i) => { const g = []; for (let q = 0; q < S; q++) { const a = a0 + (q + i * 0.5 + 0.24 * (hash(60 + i * S + q) - 0.5)) / S * TAU, l = r * e * (1 + 0.12 * Math.sin(2 * a + p) + 0.1 * (hash(90 + i * S + q) - 0.5)); g.push(put(Math.cos(a) * l, h * y, Math.sin(a) * l, i === V.length - 1 ? (z ? 160 : 70) : z ? 186 : 82, k * (0.95 + 0.1 * hash(75 + i * S + q)))); }
+      for (let q = 0; q < S; q++) { const w = (q + 1) % S; if (!up) tri(T, g[q], g[w]); else { tri(up[q], g[q], up[w]); tri(g[q], g[w], up[w]); } } up = g; }); };
   const ZEL = [0.17, 0.226, 0.108];   // (the green of Koror's shore bush in the sun: docs/proge/koror.md, the eleventh round's measures)
-  // a low plant of the verge: two or three small shields of leaves leaning apart (until the twelfth round broad single leaves, a star of light green)
-  const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), k0 = API.rpHash(ix, iz), c = col.map((v, i) => lerp(v, ZEL[i], 0.75) * (0.86 + 0.34 * k0)), n = low() ? 2 : 3, C = [x, y, z], r = w * 1.05, H = h * 1.15;
-    for (let k = 0; k < n; k++) { const f = (q) => API.rpHash(ix + 7 * k + q, iz - 3 * q + k), a = rot + k / n * TAU + (f(2) - 0.5), ca = Math.cos(a), sa = Math.sin(a), o = w * (0.3 + 0.2 * f(3)); scit((...t) => g.triON(...t), [x + ca * o, y + H * (0.42 + 0.34 * f(4)), z + sa * o], [ca * 0.7, 0.75, sa * 0.7], w * (0.62 + 0.3 * f(5)), C, r, H, c, f, 5); } };
-  // the verge's own bushes (js/world-realizem8.js) and the yards' (yard), which come as smooth lumps of twenty faces: shields of leaves round a dark heart and a few young leaves standing
-  // out (the twelfth round: until then broad single leaves like shingles, of a green far from the forest's), on NIZKA the lump itself, its corners drawn in and out, under the leaves of
+  // a low plant of the verge: a small round mound of leaves, and above NIZKA a softer lump on its side (until the thirteenth round two or three shields leaning apart, dark between them)
+  const lowBush = (g, x, y, z, w, h, col, R) => { const rot = R() * TAU, ix = Math.round(x * 7), iz = Math.round(z * 7), k0 = API.rpHash(ix, iz), c = col.map((v, i) => lerp(v, ZEL[i], 0.75) * (1.1 + 0.3 * k0)), f = (q) => API.rpHash(ix + q, iz - 3 * q), tri = (...t) => g.triON(...t), r = w * (0.92 + 0.2 * f(3)), H = h * (1.05 + 0.2 * f(4)), C = [x, y - 0.04, z], ca = Math.cos(rot), sa = Math.sin(rot);
+    kopa(tri, C, r, H, c, f, low() ? 5 : 7, [[0.74, 0.7, 1.02], [0.98, -0.04, 0.86]]);
+    if (!low()) scit(tri, [x + ca * r * 0.62, y + H * 0.56, z + sa * r * 0.62], [ca * 0.8, 0.6, sa * 0.8], r * (0.56 + 0.16 * f(5)), C, r, H, c, f, 6); };
+  // the verge's own bushes (js/world-realizem8.js) and the yards' (yard), which come as smooth lumps of twenty faces: a round mound of leaves, soft lumps on it and a few young leaves standing
+  // out (the twelfth round: until then broad single leaves like shingles, of a green far from the forest's), on NIZKA the lump itself, only gently uneven, under the leaves of
   // listi; the same places and sizes, no draw of chance
   const leafBush = (triO, triON, F) => {
     const C = F[0][4], [cx, cy, cz] = C; let r = 0, h = 0; for (const f of F) for (let q = 0; q < 3; q++) { r = Math.max(r, Math.hypot(f[q][0] - cx, f[q][2] - cz)); h = Math.max(h, f[q][1] - cy); }
-    const ix = Math.round(cx * 7), iz = Math.round(cz * 7), k0 = API.rpHash(ix, iz), col = F[0][3].map((v, i) => lerp(v, ZEL[i], 0.8) * (0.84 + 0.34 * k0)), foot = cy - h * 0.6;
+    const ix = Math.round(cx * 7), iz = Math.round(cz * 7), k0 = API.rpHash(ix, iz), col = F[0][3].map((v, i) => lerp(v, ZEL[i], 0.8) * (1.08 + 0.3 * k0)), foot = cy - h * 0.6;
     if (low()) {
-      const P = (p) => { const a = [(p[0] - cx) / r, (p[1] - cy) / h, (p[2] - cz) / r], k = 0.7 + 0.62 * API.rpHash(ix + Math.round(a[0] * 40) + 3 * Math.round(a[1] * 40), iz + Math.round(a[2] * 40)); return [cx + a[0] * r * k, cy + a[1] * h * k, cz + a[2] * r * k]; };
-      const nr = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / h + 0.3, z = (p[2] - cz) / r, k = 100 / (Math.hypot(x, y, z) || 1); return [x * k, -Math.max(y * k, 4.5), z * k]; }, hue = (p) => { const t = clamp((p[1] - cy) / h * 0.5 + 0.5, 0, 1); return col.map((v, i) => v * lerp(0.5, [1.2, 1.15, 1.06][i], t)); };
+      const P = (p) => { const a = [(p[0] - cx) / r, (p[1] - cy) / h, (p[2] - cz) / r], k = 0.92 + 0.2 * API.rpHash(ix + Math.round(a[0] * 40) + 3 * Math.round(a[1] * 40), iz + Math.round(a[2] * 40)); return [cx + a[0] * r * k, cy + a[1] * h * k, cz + a[2] * r * k]; };
+      const nr = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / h + 0.3, z = (p[2] - cz) / r, k = 100 / (Math.hypot(x, y, z) || 1); return [x * k, -Math.max(y * k, 4.5), z * k]; }, hue = (p) => { const t = clamp((p[1] - cy) / h * 0.5 + 0.5, 0, 1); return col.map((v, i) => v * lerp(0.76, [1.2, 1.15, 1.06][i], t)); };
       for (const f of F) { if (Math.max(f[0][1], f[1][1], f[2][1]) < foot) continue; const t = [P(f[0]), P(f[1]), P(f[2])]; triON(...t, ...t.map(nr), C, ...t.map(hue)); } return; }
-    { const q = [0, 1, 2, 3].map(k => { const a = (k + 0.4 * API.rpHash(ix + k, iz + 31)) / 4 * TAU, e = 0.58 + 0.2 * API.rpHash(ix + k, iz + 37); return [cx + Math.cos(a) * r * e, cy - h * 0.1, cz + Math.sin(a) * r * e]; }), T = [cx, cy + h * 0.6, cz], B = [cx, cy - h * 0.8, cz], dk = col.map(v => v * 0.34), nr = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / h + 0.3, z = (p[2] - cz) / r, k = 86 / (Math.hypot(x, y, z) || 1); return [x * k, -Math.max(y * k, 4.5), z * k]; };
-      for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; triON(T, a, b, nr(T), nr(a), nr(b), C, dk, dk, dk); triON(B, a, b, nr(B), nr(a), nr(b), C, dk, dk, dk); } }
-    for (let k = 0; k < 8; k++) { const f = (q) => API.rpHash(ix + 7 * k + q, iz + k - 5 * q), u = 1 - (k + 0.35) / 8 * 1.12, a = k * 2.39996 + k0 * 6 + 0.7 * (f(2) - 0.5), s = Math.sqrt(Math.max(0, 1 - u * u)), c = Math.cos(a) * s, d = Math.sin(a) * s, e = 0.56 + 0.34 * f(3), v = 0.8 + 0.36 * f(4);
-      scit(triON, [cx + c * r * e, cy + (u * 0.8 - 0.1) * h * (0.5 + 0.55 * e), cz + d * r * e], [c * 0.85, 0.34 + 0.6 * Math.max(u, 0), d * 0.85], r * (0.44 + 0.24 * f(5)), C, r, h, [col[0] * v * (0.92 + 0.2 * f(6)), col[1] * v, col[2] * v], f, 5); }
-    for (let k = 0; k < 7; k++) {   // (the way along a leaf and across it in its normal's length, for its cut: materials)
-      const q = API.rpHash(ix + 7 * k, iz + k), p = API.rpHash(iz + 3 * k, ix - 5 * k), u = 0.95 - k / 7 * 0.8, a = k * 2.39996 + k0 * 9, s = Math.sqrt(1 - u * u), c = Math.cos(a), d = Math.sin(a), T0 = (q - 0.5) * 0.9, nx = c - d * T0, nz = d + c * T0, l = r * (0.34 + 0.24 * p), w = l * 0.3, X = cx + c * s * r * 0.74, Y = cy + u * h * 0.74, Z = cz + d * s * r * 0.74, v = 0.95 + 0.4 * q;
+    kopa(triON, [cx, foot - 0.04, cz], r, cy + h - foot, col, (q) => API.rpHash(ix + q, iz - 3 * q), 8, [[0.62, 0.84, 1.06], [1, 0.42, 0.98], [0.88, -0.02, 0.84]]);
+    for (let k = 0; k < 4; k++) { const f = (q) => API.rpHash(ix + 7 * k + q, iz + k - 5 * q), u = 0.86 - k * 0.2, a = k * 2.39996 + k0 * 6 + 0.7 * (f(2) - 0.5), s = Math.sqrt(1 - u * u), c = Math.cos(a) * s, d = Math.sin(a) * s, v = 0.96 + 0.18 * f(4);
+      scit(triON, [cx + c * r * 0.97, foot + (cy + h - foot) * (0.42 + 0.56 * u), cz + d * r * 0.97], [c * 0.9, 0.2 + 0.8 * u, d * 0.9], r * (0.5 + 0.18 * f(5)), C, r, h, [col[0] * v * (0.94 + 0.16 * f(6)), col[1] * v, col[2] * v], f, 6); }
+    for (let k = 0; k < 4; k++) {   // (the way along a leaf and across it in its normal's length, for its cut: materials)
+      const q = API.rpHash(ix + 7 * k, iz + k), p = API.rpHash(iz + 3 * k, ix - 5 * k), u = 0.95 - k / 4 * 0.7, a = k * 2.39996 + k0 * 9, s = Math.sqrt(1 - u * u), c = Math.cos(a), d = Math.sin(a), T0 = (q - 0.5) * 0.9, nx = c - d * T0, nz = d + c * T0, l = r * (0.34 + 0.24 * p), w = l * 0.3, X = cx + c * s * r * 0.74, Y = cy + u * h * 0.74, Z = cz + d * s * r * 0.74, v = 0.95 + 0.4 * q;
       const lt = col.map(e => e * v), dk = lt.map(e => e * 0.6), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.1], n = (t, o) => [c * (100 + 40 * t), -200 - 50 * o, d * (100 + 40 * t)], at = (t, y, o) => [X + nx * l * t - nz * o, Y + y * l, Z + nz * l * t + nx * o], a0 = at(-0.1, 0, 0), a1 = at(0.45, 0.4, w), a2 = at(0.45, 0.4, -w), a3 = at(1, 0.3, 0), un = [X, Y - 2, Z];
       triON(a0, a1, a2, n(0, 0), n(0.5, 1), n(0.5, -1), un, dk, lt, lt); triON(a1, a3, a2, n(0.5, 1), n(1, 0), n(0.5, -1), un, lt, tp, lt); }
   };
@@ -796,8 +802,8 @@
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
       // (a shrub: the light its vertices have, which FLOOR would take, by its leaves; on its rim and where it turns away only the leaves stay. k7U: the sky's light, nearly all there is in rain and in the shade,
       // falls on the leaves: without it a shrub was a black lump there. f: how fine its leaves are on the screen; a side seen aslant has them pressed together, it is not far away)
-      'else if ( k7V.z < - 150.0 ) { vec2 p = k7W * 4.4; float g = abs( dot( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ), normalize( k5C() - vOuW ) ) ), f = ( fwidth( p.x ) + fwidth( p.y ) ) * ( 0.35 + 0.65 * g ), n = 1.0 - smoothstep( 0.3, 0.9, f ), u = k5N( p * 0.58 ), x = k7V.x - 1.0, s = smoothstep( 0.02, 0.36, k7V.y + ( u - 0.5 ) * 0.22 ), e = k7G( p, ( x * 2.6 + u * 0.8 - 0.1 ) * s ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), w;',
-      '  if ( k7V.y < 0.05 + 0.2 * u || n > 0.3 && e < 0.01 && ( x < 0.16 || s < 0.7 ) ) discard; e = mix( 0.94, max( e, 0.62 ), n ) * ( 0.84 + 0.3 * x ) * mix( 0.8 + 0.34 * smoothstep( 0.2, 0.66, u ), 0.96, smoothstep( 0.9, 2.0, f ) );',
+      'else if ( k7V.z < - 150.0 ) { vec2 p = k7W * 4.4; float g = abs( dot( normalize( cross( dFdx( vOuW ), dFdy( vOuW ) ) ), normalize( k5C() - vOuW ) ) ), f = ( fwidth( p.x ) + fwidth( p.y ) ) * ( 0.35 + 0.65 * g ), n = 1.0 - smoothstep( 0.3, 0.9, f ), u = k5N( p * 0.58 ), x = k7V.x - 1.0, s = smoothstep( 0.03, 0.6, k7V.y + ( u - 0.5 ) * 0.24 ), e = k7G( p, min( x * 2.6 + u * 0.8 - 0.1, 1.15 ) * s ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), w;',
+      '  if ( k7V.y < 0.04 + 0.14 * u || n > 0.3 && e < 0.01 && ( x < 0.16 || s < 0.76 ) ) discard; e = mix( 0.94, max( e, 0.68 ), n ) * ( 0.8 + 0.36 * x ) * mix( 0.78 + 0.38 * smoothstep( 0.2, 0.66, u ), 0.97, smoothstep( 0.9, 2.0, f ) );',
       '  w = l * e; w *= w; g = ( l * 1.5 + 0.03 ) * e; g *= g; l *= l; k7D = sqrt( sqrt( ( w * w + 0.00004 ) / ( l * l + 0.00177 ) ) ); k7U = sqrt( sqrt( ( g * g + 0.00004 ) / ( w * w + 0.00004 ) ) ); diffuseColor.rgb *= mix( vec3( 1.02, 1.01, 0.84 ), vec3( 1.14, 1.06, 0.66 ), n * smoothstep( 0.7, 1.2, e ) ); }',
       'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); bool m = k7V.x > 0.5; bool j = m && k7V.z > - 10.0; if ( n > 0.0 ) { vec3 c = k7C( diffuseColor.rgb * ( j ? 1.5 : m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( j ? 3.6 : 4.7 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 ); float q = c.g / max( diffuseColor.g, 0.001 );',
       // (on a spray's rim and where it turns away only the leaves stay: the outline is ragged; of a heart only the leaves everywhere, so that it is no smooth ball)
