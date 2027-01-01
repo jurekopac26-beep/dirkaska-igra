@@ -146,6 +146,25 @@ Sedmi krog; lege, trasa, višine, širine in vožnja so nespremenjene. Koda: `js
 - **Domneve**: podlaga igrišč (OSM je ne navaja), velikost kamnov v temeljih, okna na čelih, podzidek, odtenki in nihanje žive meje.
 - **Že popravljeno v osnovi**: raztrgan rob ustja pri 1475–1500 m levo na slikah ni več viden.
 
+## Videz bližje resničnemu kraju (naloga P18, 1. krog; 1. 1. 2027, `proge/cusco-P18-0101`)
+
+Samo videz; potek, višine, širina ceste in vožnja so nespremenjeni. Uporabnik ga še ni potrdil. Koda: `js/world-cusco.js`, `js/world-cusco-obcestje.js`, `js/world-cusco-realizem.js`. Slike prej in potem: veja `slike/cusco-P18-0101`. Viri: fotografije z odprto licenco z Wikimedia Commons (`docs/zasluge/cusco.md`), lege iz OSM kot prej.
+
+- **Evkalipti**: krošnja iz desetih prekrivajočih se gruč, viseči ozki listi, tanjše deblo s široko nogo, vsako drevo svoje oblike. Odtenek je olivno siv: razmerje rdeče in zelene 0,92–1,00 (prej 0,77–0,91, na fotografiji 0,99).
+- **Tla od blizu**: popasena trava s slamo, šopi ichuja s temnim vznožjem, lise svetle prsti in drobci apnenca namesto enakega grušča; povprečna barva ostane po Sentinel-2. Razpon odtenkov je manjši, brez modrikastih lis.
+- **Strmi bregovi**: rdečkasto rjava zemlja z jeziki ruše, prej enobarvna temna ploskev.
+- **Apnenec**: izdanki so plastoviti sivobež bloki, ki se spodaj zlijejo s travo; posamezni balvani so na istih mestih iz istega kamna, prej beli in oglati.
+- **Grmi in ichu**: raztrgani okrogli šopi namesto skoraj črnih krp; ichu raste v rozetah, visok 0,5–1 m, v gostejših sestojih.
+- **Žive meje (870–1480 m)**: vrsta zraščenih grmov, vsak svoje višine, širine in tona, z listi do trave; prej gladka cev z listi.
+- **Podporna zidova pred ciljem**: neenake vrste klesanega apnenca s temnimi fugami in krovnimi kamni, konca se iztečeta v tla, za njima je zemlja, ki se izteče v 12 m. Višina 2 m in potek po OSM.
+- **Inkovski zidovi**: tretji zid je bil v modelu obrnjen s hrbtom proti cesti; zdaj ga riše proga sama, iz modela je vzet. Za vsemi tremi je nasuta zemlja, kamen ima sledi dežja, lišaj in obrabo.
+- **Poti in priključki**: brez prečnih prog, mehki in neravni robovi, pokrit asfaltni rogelj pri 1490 m, širše ustje ozke poti pri 540 m.
+- **Igrišča za odbojko (2618 m)**: obrabljene črte in shojena zemlja. **Rob pri 2400 m**: stopnica je pod travo.
+- **Domneve**: višina evkaliptov (12–20 m), mere in obraba črt na igriščih, natančne lege klad, grmov in šopov. Fotografije kažejo okolico Cusca, ne posameznih mest ob cesti.
+- **Meritev**: NIZKA 117 klicev risanja (največ 131), 401 tisoč oglišč (največ 493 tisoč), JS 2,6 ms, brez napak strani. VISOKA: še teče.
+- **Testi**: povezani Node (stamp, viri, zasluge, cusco, razdelitev, spoji-main, fleet) zeleni. Brskalniški (gfx do gfx6, ograje, world do world4): še tečejo.
+- **Manjka**: slike v dežju, ponoči in na NIZKI, izid brskalniških testov, preizkus na pravem telefonu, potrditev videza. Golden ni osvežen.
+
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
 Dodelava na raven Pikes Peaka (O-28-6, O-28-7, O-28-17; merila `docs/dodelava-prog.md`). Viri: OpenStreetMap (API `map` za okvir 13,5130–13,5035° J, 71,9875–71,9790° Z, prenos 28. 11. 2026; © OpenStreetMap contributors, ODbL 1.0), Copernicus GLO-30 in ESA WorldCover 2021 (že v uvozu proge). Spletni opisi (Wikipedija, UNESCO) v tej seji niso bili dosegljivi: dejstva od tam so označena »za preverbo« in v igri niso uporabljena kot številke.
