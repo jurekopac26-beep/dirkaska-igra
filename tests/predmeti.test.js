@@ -144,7 +144,14 @@ C.setTest(null);
     Object.entries(N.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {})).map(e => e.join(' ')).join(', '))
   const VE = (W && W.out.p11Velike) || [];
   check('svet: hiše in skale v dosegu avtov so trdne (visoke vsaj 1 m, dolge največ 20 m, ne na cesti)', VE.length > 0 && VE.every(v => { W.T.query(v.x, v.z, -1, q); return v.h >= 1 && v.l <= 20 && Math.abs(q.d) > W.T.w + 0.5; }) && VE.some(v => v.n > 0),
-    VE.length + ' velikih, ' + VE.reduce((a, v) => a + v.n, 0) + ' krogov'); }
+    VE.length + ' velikih, ' + VE.reduce((a, v) => a + v.n, 0) + ' krogov');
+  // isti svet, drevesa skupne mreže brana od zadnjega proti prvemu: vsako drevo mora dati isti izid (izmerjeni premer debla ne sme biti odvisen od tega, katero drevo je bilo na vrsti prej)
+  const drev = (w) => { const p = (w && w.out.props) || [], m = (w && w.out.p11Svet) || 0; return p.slice(p.length - m).filter(b => b.drevo || (b.kos && b.kos.inst)).map(b => b.kind + ' ' + b.x.toFixed(2) + ' ' + b.z.toFixed(2) + (b.r ? ' ' + b.r.toFixed(3) : '')).sort(); };
+  const IM = W && W.THREE.InstancedMesh.prototype, g0 = IM && IM.getMatrixAt; let W2 = null;
+  if (IM) { IM.getMatrixAt = function (i, m) { return g0.call(this, this.count - 1 - i, m); }; console.log = () => {}; console.warn = () => {};
+    try { W2 = buildWorld(C, 'ngorongoro', { density: 1, tier: 2, pred: (ctx) => vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/trki/predmeti.js'), 'utf8') + '\n;globalThis.TRKI_PREDMETI = TRKI_PREDMETI;', ctx) }); } catch (e) { W2 = null; } finally { IM.getMatrixAt = g0; console.log = say; console.warn = warn; } }
+  const d1 = drev(W), d2 = drev(W2);
+  check('svet: ista drevesa v obrnjenem vrstnem redu dajo isti izid (trdno ali drevesce, isti premer)', d1.length > 10 && d1.length === d2.length && d1.every((x, i) => x === d2[i]), d1.length + ' / ' + d2.length + ' dreves, razlik ' + (d1.filter(x => !d2.includes(x)).length + d2.filter(x => !d1.includes(x)).length)); }
 
 // vožnja v svetu proge (tools/trki/predmeti-proge.js, vse proge: `node tools/trki/predmeti-proge.js`): zid ob cesti ustavi avto, tabla ob njem se razbije
 { const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'tools/trki/predmeti-proge.js'), 'sacalobra'], { encoding: 'utf8', timeout: 240000 });

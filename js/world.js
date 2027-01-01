@@ -1004,13 +1004,14 @@ const World = (function () {
         const key = Math.round(e[12] * 500) + ',' + Math.round(e[13] * 500) + ',' + Math.round(e[14] * 500); let t = na.get(key); if (!t) na.set(key, t = { x: e[12], y: e[13], z: e[14], y0: Infinity, y1: -Infinity, w: 0, S: 0, c: 0, deb: 0 });
         t.y0 = Math.min(t.y0, e[13] + sy * B.min.y); t.y1 = Math.max(t.y1, e[13] + sy * B.max.y); t.w = Math.max(t.w, sx * gw);
         const yy = 0.6 / sy; if (yy < B.min.y || yy > B.max.y) continue;
-        const yk = Math.round(yy * 40); let sec = rez.get(yk);   // (the section of this geometry at that height: [sum of radii, their count])
-        if (!sec) { sec = [0, 0, 0]; rez.set(yk, sec); for (let i = 0; i + 2 < nI; i += 3) for (let a = 0; a < 3; a++) { const p = (ix ? ix[i + a] : i + a) * 3, r = (ix ? ix[i + (a + 1) % 3] : i + (a + 1) % 3) * 3, ya = P[p + 1] - yy, yb = P[r + 1] - yy; if (ya * yb < 0) { const f = ya / (ya - yb), rr = Math.hypot(P[p] + (P[r] - P[p]) * f, P[p + 2] + (P[r + 2] - P[p + 2]) * f); if (rr * sx < 0.3) { sec[0] += rr; sec[1]++; } else if (rr * sx < 0.7) sec[2]++; } } }
-        t.S += sec[0] * sx; t.c += sec[1]; t.deb += sec[2]; } }
+        const yk = Math.round(yy * 40), yq = yk / 40 + 0.0037; let sec = rez.get(yk);   // (the section of this geometry at that height, rounded to 25 mm and a hair off any ring of vertices: the radii alone, as drawn in the geometry. Each tree then judges them by its own size: the same tree gives the same trunk whatever stood before it in the row)
+        if (!sec) { sec = []; rez.set(yk, sec); for (let i = 0; i + 2 < nI; i += 3) for (let a = 0; a < 3; a++) { const p = (ix ? ix[i + a] : i + a) * 3, r = (ix ? ix[i + (a + 1) % 3] : i + (a + 1) % 3) * 3, ya = P[p + 1] - yq, yb = P[r + 1] - yq; if (ya * yb < 0) { const f = ya / (ya - yb); sec.push(Math.hypot(P[p] + (P[r] - P[p]) * f, P[p + 2] + (P[r + 2] - P[p + 2]) * f)); } } }
+        let S = 0, c = 0, d = 0; for (const rr of sec) { if (rr * sx < 0.3) { S += rr; c++; } else if (rr * sx < 0.7) d++; }
+        t.S += S * sx; t.c += c; t.deb += d; } }
     for (const t of na.values()) { const h = t.y1 - t.y0; if (h < 2 || t.w > 1.6 * h) continue; const G = doseg(t.x, t.z); if (!G) continue; const Y = T.hy[G.i]; if (t.y0 > Y + 0.8 || t.y0 < Y - 3) continue;
       const r = t.c >= 3 ? t.S / t.c : t.deb >= 3 ? 0.45 : 0; if (!r && h >= 3.5) continue;   // (no trunk found, and tall: a big bush, a palm's skirt. It stays scenery)
-      const kind = TRKI_PREDMETI.drevesce(h, 2 * r);
-      if (!kind) { if (h >= 3) trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h, 1); continue; }
+      const kind = TRKI_PREDMETI.drevesce(h, 2 * r) || (h < 3 ? 'drevesce_2' : null);   // (under 3 m the section 0.6 m up is a bush's foliage, not a trunk: it gives way like a small tree)
+      if (!kind) { trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h, 1); continue; }
       if (G.d < T.w + 0.1 || blizu(t.x, t.z, 1.2)) continue; const kos = []; kos.inst = [t.x, t.y, t.z]; nove.push({ kind, x: t.x, y: t.y0, z: t.z, yaw: 0, i: -1, prosto: true, kos }); }
     // 4. the big things that stand fast: a house, a wall, a rock. What stands on the ground on its whole footprint and is as high as a car's body
     // (1 m over the ground), by its outline at that height: round posts along its sides, a car cannot pass between two. Not: what is thinner than a
