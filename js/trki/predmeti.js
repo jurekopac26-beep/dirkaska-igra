@@ -39,6 +39,8 @@ var TRKI_PREDMETI = (function () {
     { id: 'kol', ime: 'količek za trak (les ali plastika do 5 cm)', masa: 2, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti', vrsta: 'kol_kul' },
     { id: 'trak', ime: 'količek s poljem traku ali letve do njega', masa: 3, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti, trak gre z njim', vrsta: 'trak_kul' },
     { id: 'zapora_jeklo', ime: 'prenosna jeklena ograja za gledalce, policijska zapora (2,3–2,5 m)', masa: 18, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odleti', vrsta: 'zapora_kul' },
+    { id: 'trak_dolg', ime: 'količek z dolgim poljem traku (4,4–7,5 m)', masa: 4, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti, trak gre z njim', vrsta: 'trak_d' },
+    { id: 'zapora_dolga', ime: 'dolga zapora ali zapornica na dveh kozah (3,4–7 m)', masa: 30, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odleti', vrsta: 'zapora_d' },
     { id: 'zapora_voda', ime: 'plastična zapora, delno napolnjena z vodo (2 m)', masa: 300, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine; avto izgubi veliko hitrosti in dobi udrtino', vrsta: 'zapora_voda' },
     { id: 'gume_kul', ime: 'narisan kup gum, povezan', masa: 27, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'gume_kul' },
     { id: 'bala_kul', ime: 'narisana slamnata bala', masa: 20, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'bala_kul' },
@@ -131,7 +133,9 @@ var TRKI_PREDMETI = (function () {
       stozec_kul: { kul: 1, m: 3, rh: 0.24, rb: 0.42, h0: 0.17, e: 0.3, mu: 0.75, lift: 0.6, I: 0.22, pts: stozecPts(cylPts) },
       kol_kul: { kul: 1, m: 2, rh: 0.1, rb: 0.65, h0: 0.6, e: 0.3, mu: 0.6, lift: 0.8, I: 0.35, pts: boxPts(0.03, 0.6, 0.03) },
       trak_kul: { kul: 1, m: 3, rh: 0.12, rb: 1.7, h0: 0.6, e: 0.1, mu: 0.8, lift: 0.35, I: 3, legs: [[-1.2, 0], [-0.6, 0], [0, 0], [0.6, 0], [1.2, 0]], reach: 1.4, pts: boxPts(1.5, 0.6, 0.03) },
+      trak_d: { kul: 1, m: 4, rh: 0.12, rb: 2.9, h0: 0.6, e: 0.1, mu: 0.8, lift: 0.3, I: 12, legs: [[-2.4, 0], [-1.8, 0], [-1.2, 0], [-0.6, 0], [0, 0], [0.6, 0], [1.2, 0], [1.8, 0], [2.4, 0]], reach: 2.7, pts: boxPts(2.7, 0.6, 0.03) },   // a long span of tape with its stake (4.4–7.5 m)
       zapora_kul: { kul: 1, m: 18, rh: 0.28, rb: 1.35, h0: 0.55, e: 0.15, mu: 0.7, lift: 0.3, I: 13, dmg: 0.3, vmax: 10, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.3, pts: boxPts(1.2, 0.55, 0.3) },
+      zapora_d: { kul: 1, m: 30, rh: 0.28, rb: 2.6, h0: 0.55, e: 0.15, mu: 0.7, lift: 0.25, I: 80, dmg: 0.3, vmax: 9, legs: [[-2.2, 0], [-1.5, 0], [-0.75, 0], [0, 0], [0.75, 0], [1.5, 0], [2.2, 0]], reach: 2.5, pts: boxPts(2.4, 0.55, 0.3) },   // a long barricade or boom on two trestles (3.4–7 m)
       zapora_voda: { kul: 1, m: 300, rh: 0.3, rb: 1.1, h0: 0.42, e: 0.05, mu: 0.9, lift: 0.03, I: 145, dmg: 1.5, vmax: 4, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 1.05, pts: boxPts(0.98, 0.42, 0.25) },
       gume_kul: { kul: 1, m: 27, rh: 0.36, rb: 0.55, h0: 0.36, e: 0.35, mu: 0.75, lift: 0.3, I: 3.3, vmax: 10, pts: cylPts(0.34, -0.36, 0.36, 8) },
       bala_kul: { kul: 1, m: 20, rh: 0.5, rb: 0.75, h0: 0.3, e: 0.12, mu: 0.9, lift: 0.3, I: 4.5, pts: boxPts(0.6, 0.3, 0.36) },

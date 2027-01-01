@@ -824,6 +824,10 @@ const World = (function () {
   const P11L = []; let P11T = null, P11D = 0;
   function p11Reset() { P11L.length = 0; P11T = null; P11D = 0; }
   function p11Flush(o) { if (P11L.length) { const L = o.props || (o.props = []); for (const it of P11L) L.push(it); } if (P11T && o.props && !o.props.tla) predmetiTla(o, P11T); p11Reset(); }
+  // Kinds by measured size (l the longer side, w the shorter, h the height): a stake alone or a stake with its span of tape; a canopy on
+  // four legs, a bigger tent on six, a marquee (anchored frame, stays); a barricade or what is too long for one (a row: stays).
+  const P11K = { trak: (l) => l < 1.5 ? 'kol_kul' : l < 4.4 ? 'trak_kul' : l < 7.5 ? 'trak_d' : null, sotor: (l) => l <= 4.4 ? 'sotor_kul' : l <= 7.6 ? 'sotor_v' : 'trdno',
+    zapora: (l) => l <= 3.4 ? 'zapora_kul' : l <= 7 ? 'zapora_d' : 'trdno', voda: (l) => l <= 2.6 ? 'zapora_voda' : 'trdno' };
   function p11Put(kind, kos, args) {
     let y0 = Infinity, y1 = -Infinity, B = null;
     for (let i = 1; i < kos.length; i += 3) { if (kos[i] < y0) y0 = kos[i]; if (kos[i] > y1) y1 = kos[i]; }
@@ -831,6 +835,7 @@ const World = (function () {
       for (let i = 0; i < kos.length; i += 3) { const u = kos[i] * c + kos[i + 2] * s, v = kos[i + 2] * c - kos[i] * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
       const A = (u1 - u0) * (v1 - v0); if (!B || A < B.A - 1e-6) B = { A, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
     const x = B.u * B.c - B.v * B.s, z = B.u * B.s + B.v * B.c, dol = B.lu >= B.lv, yaw = dol ? B.a : B.a + Math.PI / 2, l = dol ? B.lu : B.lv, w = dol ? B.lv : B.lu;
+    if (typeof kind === 'string' && P11K[kind]) kind = P11K[kind];
     if (typeof kind === 'function') kind = kind(l, w, y1 - y0, args);
     if (!kind) return;
     if (kind === 'trdno') { const r = Math.max(0.25, w * 0.55), n = Math.max(1, Math.ceil((l - 2 * r) / (1.4 * r)) + 1), cx = Math.cos(yaw), sx = Math.sin(yaw);
@@ -841,14 +846,18 @@ const World = (function () {
   function p11() {
     const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (typeof a === 'function') P11T = a; }
     const len = new Map();
-    return (kind, fn) => function () {
+    const W = (kind, fn) => function () {
       if (P11D) return fn.apply(this, arguments);
-      for (const s of S) for (const g of s.map.values()) len.set(g, g.P.length);
+      for (const s of S) for (const g of s.map.values()) { if (g.izlij) g.izlij(); len.set(g, g.P.length); }   // (izlij: a world that holds triangles back for a while, Koror's shore, lets them out first, so each lands with its own thing)
       P11D++; let r; try { r = fn.apply(this, arguments); } finally { P11D--; }
+      for (const s of S) for (const g of s.map.values()) if (g.izlij) g.izlij();
       const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.get(g) || 0; i < P.length; i++) kos.push(P[i]); }
       if (kos.length) p11Put(kind, kos, arguments);
       return r;
     };
+    W.trak = W('trak', (f) => f());   // (inside a loop: P11.trak(() => { the stake and its span of tape }))
+    W.kos = (kind, f) => W(kind, f)();
+    return W;
   }
   // Pikes Peak: its marker posts become knockable where they fit (spots: [[i, side]] where buildPikes wanted one; the orange snow poles up
   // high too), tyre walls at the hairpin exits. Only within w + 2 (farther out the verge falls away from the road), on level verge; the

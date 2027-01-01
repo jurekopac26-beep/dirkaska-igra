@@ -35,6 +35,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
@@ -60,27 +61,28 @@
     // plain yellow warning tape on wooden stakes, about 0.9 m up; it breaks where something else is
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3.2) { const p = pt(s, side, ex); if (near(p.x, p.z).dd < 0.4 || hard(p.x, p.z) || slope(p.x, p.z) > 1.1) { a = null; continue; }
-        const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.12, 0.05, p.rot, STAKE, null, true);
+        P11.trak(() => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.05, 1.12, 0.05, p.rot, STAKE, null, true);   // P11
         if (a && Math.hypot(p.x - a.x, p.z - a.z) < 5) dq(g, [a.x, a.y + 0.86, a.z], [p.x, p.y + 0.86, p.z], [p.x, p.y + 0.93, p.z], [a.x, a.y + 0.93, a.z], YEL, [p.ox, p.oz]);
+        });   // P11
         a = p; }
     };
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
     const conesRow = (sa, n, side, ex, step) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * step, side, ex); if (near(p.x, p.z).dd >= 0.3) trafficCone(p); } };
     // a barricade of orange and white bands on two trestles, across the verge beyond the barrier line on 'side' (the closed road's mouth)
-    const boom = (p, len) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, len / 2) - 0.03;
+    const boom = P11('zapora', (p, len) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, len / 2) - 0.03;   // P11
       for (const d of [-len / 2 + 0.3, len / 2 - 0.3]) { const x = p.x + c * d, z = p.z + s * d; box(g, x, y, z, 0.08, 1.0 + p.y - y, 0.7, p.rot, STEEL, null, true); box(g, x, y, z, 0.3, 0.05, 0.8, p.rot, STEEL, null, true); }
       const n = Math.max(3, Math.round(len / 0.6)); for (let k = 0; k < n; k++) { const d = -len / 2 + (k + 0.5) * len / n; box(g, p.x + c * d, p.y + 0.95, p.z + s * d, len / n, 0.2, 0.06, p.rot, k % 2 ? WHITE : ORANGE, null, true); }
-    };
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+    });   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4);
-    };
-    const table = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + Math.cos(p.rot) * d, p.y - 0.03, p.z + Math.sin(p.rot) * d, 0.05, 0.76, 0.6, p.rot, POLE, null, true); };
-    const umbrella = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.04, 2.05, 0.04, 0, POLE, null, true); cone(g, p.x, p.y + 1.82, p.z, 1.2, 0.38, 8, col, lite(col, 1.12), 0); };
-    const toilet = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);
+    });   // P11
+    const table = P11('miza_zl', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + Math.cos(p.rot) * d, p.y - 0.03, p.z + Math.sin(p.rot) * d, 0.05, 0.76, 0.6, p.rot, POLE, null, true); });   // P11
+    const umbrella = P11('soncnik_kul', (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.05, p.z, 0.04, 2.05, 0.04, 0, POLE, null, true); cone(g, p.x, p.y + 1.82, p.z, 1.2, 0.38, 8, col, lite(col, 1.12), 0); });   // P11
+    const toilet = P11('wc_kul', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);   // P11
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, WC, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
-      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(WC, 1.25), null, true); };
+      box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(WC, 1.25), null, true); });   // P11
     const lightBar = (g, p, y, rot, len) => box(g, p.x, y, p.z, 0.22, 0.13, len, rot, [0.86, 0.2, 0.18], [0.3, 0.45, 0.9], true);
     const police = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, POLICE, 5); box(g, p.x, y + 1.72, p.z, 0.22, 0.12, 1.1, rot, [0.2, 0.36, 0.9], [0.3, 0.5, 1], true);
       box(g, p.x, y + 0.55, p.z, 2.4, 0.42, 1.93, rot, BAND, null, true); };   // white pick-up, a dark band on the doors, a blue light bar
@@ -88,12 +90,12 @@
       box(g, p.x, y + 0.78, p.z, 4.65, 0.16, 1.95, rot, RED, null, true); };
     const fire = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, RED, 4); lightBar(g, p, y + 1.84, rot, 1.2);
       box(g, p.x, y + 0.6, p.z, 4.65, 0.08, 1.95, rot, [0.92, 0.9, 0.6], null, true); };   // the firemen's red van, a pale reflective band
-    const fence = (p) => {   // a steel crowd fence, 2.2 m x 1.1 m of galvanised tube on two feet
+    const fence = P11('zapora', (p) => {   // a steel crowd fence, 2.2 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.2, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.2, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.07, 1.07]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) { const d = k * 0.28, x0 = p.x + c * (d - 0.02), z0 = p.z + s * (d - 0.02), x1 = p.x + c * (d + 0.02), z1 = p.z + s * (d + 0.02);
-        dq(g, [x0, y + 0.2, z0], [x1, y + 0.2, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [p.ox, p.oz]); } };
+        dq(g, [x0, y + 0.2, z0], [x1, y + 0.2, z1], [x1, y + 1.06, z1], [x0, y + 1.06, z0], STEEL, [p.ox, p.oz]); } });   // P11
     const fences = (sa, n, side, ex) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * 2.26, side, ex); if (near(p.x, p.z).dd >= 0.3 && !hard(p.x, p.z) && slope(p.x, p.z) < 0.6) fence(p); } };
     const uphill = (s, ex) => (pt(s, 1, ex).y >= pt(s, -1, ex).y ? 1 : -1);   // the side whose ground is higher (the people stand on the slope above the road)
     const vehicle = (sa, sb, side, exs, fn) => { const p = spot(sa, sb, side, exs, 2.6, 2.4, 1.0); if (!p) return null; fn(p, p.rot + (R() < 0.5 ? PI : 0)); return p; };
