@@ -32,11 +32,11 @@
     mapileng: {
       seed: 5311, dan: 'mapilengDan', dust: [0.56, 0.52, 0.45],
       // (round 2 of the look, by openly licensed photographs of the pass: a deep green under dense scrub, not a dry meadow; the bank: the raw cut behind the ditch)
-      pal: { grass: [0.31, 0.385, 0.26], dry: [0.43, 0.45, 0.32], soil: [0.45, 0.4, 0.32], shrub: [0.215, 0.305, 0.195], tree: [0.175, 0.27, 0.165], bank: [0.53, 0.5, 0.42],
+      pal: { grass: [0.335, 0.387, 0.246], dry: [0.43, 0.45, 0.32], soil: [0.465, 0.385, 0.29], shrub: [0.215, 0.305, 0.195], tree: [0.175, 0.27, 0.165], bank: [0.53, 0.5, 0.42],
         field: [0.37, 0.44, 0.27], field2: [0.5, 0.49, 0.35], wall: [0.62, 0.62, 0.6], built: [0.6, 0.58, 0.54], bare: [0.6, 0.6, 0.58],
         rock: [0.64, 0.64, 0.62], rock2: [0.5, 0.51, 0.5], path: [0.56, 0.5, 0.4], verge: [0.5, 0.47, 0.41], karst: 0.5, scrub: 0.75 },
       sopi: { rob: 0.85, odmik: 1.1, siv: 0.62, zunaj: 2.8, strmo: 1.7, suha: 0.13, barve: [[0.5, 0.47, 0.29], [0.34, 0.44, 0.25], [0.39, 0.475, 0.25], [0.3, 0.4, 0.23]] },
-      vrstaG: ['grm', 0.78], scrub: { sp: 3, near: 62, share: 0.7, bare: 0.17, h: [0.6, 1.3] },   // (the dense low scrub by the road, over the mix below: a 3 m grid, its share in the closed patches and between them)
+      vrstaG: ['grm', 0.78], scrub: { sp: 3, near: 62, share: 0.9, bare: 0.05, h: [0.6, 1.3] },   // (the dense low scrub by the road, over the mix below: a 3 m grid, its share in the closed patches and between them)
       far: (A, sl, q) => { const rk = Math.min(1, sstep(0.42, 0.85, sl) * 0.75), wood = sstep(1250, 1600, A) * 0.4;
         let c = [0.32 + q * 0.05, 0.42 + q * 0.04, 0.27 + q * 0.03]; c = [lerp(c[0], 0.21, wood), lerp(c[1], 0.31, wood), lerp(c[2], 0.2, wood)];
         return [lerp(c[0], 0.6 + q * 0.06, rk), lerp(c[1], 0.6 + q * 0.05, rk), lerp(c[2], 0.57 + q * 0.04, rk)]; },
@@ -66,7 +66,7 @@
       det: { list: [0.45, 1.5, 0.62], skala: [0.34, 1.7], proge: [0.5, 0.78], trava: [0.02, 0.24, [1.1, 1.16, 0.76]] },
       // (round 6: the slopes' cover in the ground's shader, krPob: grm [how dense the scrub, how much it changes from place to place], temno the scrub's tint, svetlo the open grass between, prst the bare red earth, police the old strips' edges;
       // zid: how much of the terraces' walls is overgrown, and its green; dalec: the contrast on the far canyon sides)
-      stranska: [0.98, 0.95, 0.86], kanjon: [0.68, 0.75, 0.65, 0.32], pob: { apnenec: [0.88, 0.7, 0.43], kamen: [0.43, 0.43, 0.405], grm: [0.5, 1.8], temno: [0.74, 0.8, 0.68], svetlo: [1.08, 1.04, 0.98], prst: [0.5, 0.4, 0.31], police: 0.3, zid: [0.5, 0.74], zel: [0.3, 0.375, 0.21], dalec: 0.75, trava: [0.85, [1.08, 1.14, 0.74], 40, 90, 0.62], skale: [0.94, 0.78], skala: [0.6, 0.6, 0.56], police13: [5.2, [0.17, 0.25, 0.115], [0.49, 0.5, 0.485]] },
+      stranska: [0.98, 0.95, 0.86], kanjon: [0.68, 0.75, 0.65, 0.32], pob: { apnenec: [0.88, 0.7, 0.43], kamen: [0.43, 0.43, 0.405], grm: [0.5, 1.8], temno: [0.74, 0.8, 0.68], svetlo: [1.08, 1.04, 0.98], prst: [0.5, 0.4, 0.31], police: 0.3, zid: [0.42, 0.62], zel: [0.36, 0.405, 0.22], dalec: 0.75, trava: [0.85, [1.08, 1.14, 0.74], 40, 90, 0.62], skale: [0.94, 0.78], skala: [0.6, 0.6, 0.56], police13: [5.2, [0.17, 0.25, 0.115], [0.49, 0.5, 0.485]] },
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       tint: { shrub: [0.92, 0.87, 0.97], broad: [0.92, 0.88, 0.97], maize: [0.98, 0.92, 1.03] },   // (round 10: the plants' greens as muted as the slopes')
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
@@ -433,7 +433,7 @@
           'vec3 krT = mix( texture2D( krTr, krU ).rgb, texture2D( krTr, mat2( 0.8, 0.6, -0.6, 0.8 ) * krU * 0.61 ).rgb, smoothstep( 0.4, 0.6, krVl ) ); float krA = dot( krT, vec3( 0.34 ) );\n' +
           'float krW = smoothstep( -0.2, 0.2, krG * 0.9 - 0.28 + ( krVl - 0.5 ) * 2.0 + ( krA - 0.5 ) * 0.9 );\n' +
           'float krL = dot( diffuseColor.rgb, vec3( 0.34 ) ), krB = dot( vColor.rgb, vec3( 0.34 ) ) * ' + num(m.map === kRobTex ? 0.812 : 0.909) + ';\n' +
-          'diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( krL, krB, 0.3 ) * ( 0.6 + 0.8 * krA ) * vec3( 1.28, 1.19, 0.92 ), krB * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * mix( vec3( 1.0 ), krT * 2.0, 0.72 ) * ( 0.82 + krVl * 0.36 ), krW ), min( 1.0, krG * 4.0 ) ); }\n' +
+          'diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( krL, krB, 0.3 ) * ( 0.6 + 0.8 * krA ) * vec3( 1.28, 1.19, 0.92 ), krB * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * mix( vec3( 1.0 ), krT * 2.0, 0.72 ) * ( 0.82 + krVl * 0.36 )' + (sled ? ' * mix( vec3( 1.0 ), vec3( 0.86, 0.9, 0.95 ), vSled )' : '') + ', krW ), min( 1.0, krG * 4.0 ) ); }\n' +
           'if ( krLc.x > 0.0 ) { vec2 krU = vUv * ' + num(m.map === kRobTex ? 1 : 2.5) + '; float krS = texture2D( krDt, krU * 0.23 ).b * 0.6 + texture2D( krDt, krU * 1.7 ).b * 0.4;\n' +   // (winter: the shoulder under trodden snow, the gravel through it in places)
           'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.9, 0.96 ), smoothstep( 0.25, 0.65, krS ) * 0.7 ); }';
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\n' + (kind === 'trava' ? 'uniform sampler2D krTr;\n' : '') + (U ? 'uniform vec2 krLc;\n' : '') + own).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
@@ -527,7 +527,10 @@
       'diffuseColor.rgb = mix( diffuseColor.rgb, ' + v3(D.police13[1]) + ' * ( 0.5 + krW2 ), krTr * krU2 * 0.85 ); }' : ''))) +
       '\nif ( krLc.x > 0.0 ) diffuseColor.rgb = mix( mix( krP, vec3( 0.7, 0.74, 0.8 ) * ( 0.85 + krA.x * 0.3 ), krV * 0.85 ), vec3( 0.4, 0.41, 0.38 ) * ( 0.5 + krA.x ), krS * krD * krV * ' + (far ? '0.35' : '0.8') + ' );' +
       (kind === 'terase' ? '\nif ( vKrZ > 0.01' + vid + ' ) { ' + (lo ? 'vec4 krT1 = texture2D( krDt, krF * 0.36 ); float krT = krT1.b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = krT1.r;\n' :
-      'float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n') +
+      'float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n' +
+      'vec2 krKm = vec2( krF.x * 2.1 + krH * 0.25, krF.y * 3.9 + krH * 0.3 ); krKm.x += 0.5 * mod( floor( krKm.y ), 2.0 ) + 0.3 * sin( floor( krKm.y ) * 2.7 ); vec2 krKi = floor( krKm ), krKf = abs( krKm - krKi - 0.5 );\n' +
+      'float krKt = fract( sin( dot( krKi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), krKr = 1.0 - smoothstep( 0.36, 0.5, max( krKf.x * 0.94, krKf.y ) );\n' +
+      'diffuseColor.rgb *= mix( 1.0, ( 0.72 + 0.62 * krKt ) * ( 0.42 + 0.66 * krKr ), 1.0 - krD );\n') +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
     m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc;
       if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;\nvarying float vKrNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;\nvKrNy = abs( normal.y );');
@@ -1415,6 +1418,7 @@
             if (sir > 0.5) for (let q = 0, m = Math.floor(sir * T.ds * SO.rob * 2.4 * Math.pow(clamp((gost - 0.34) / 0.4, 0, 1), 1.5) + 0.9 * H(i, 1100 + si)); q < m && q < 40; q++) { const u = H(i, 2000 + si * 100 + q), v = H(i, 2200 + si * 100 + q);
               da(0, q, T.w + SO.odmik + sir * Math.pow(u, 0.6), 0.2 + 0.09 * v, 0.14 + (0.1 + 0.3 * u) * v, false); }
             if (H(i, 1102 + si) < SO.siv * (0.5 + gost)) { const v = H(i, 1104 + si); da(0, 50, b - 0.12 - 0.3 * H(i, 1106 + si), 0.27 + 0.1 * v, 0.62 + 0.3 * v, false); }
+            for (let q = 52; q < 54; q++) if (H(i, 2600 + si * 100 + q) < 0.3 + 0.5 * gost) { const v = H(i, 2200 + si * 100 + q); da(0, q, b + 1.75 + 0.35 * H(i, 2000 + si * 100 + q), 0.28 + 0.14 * v, 0.64 + 0.36 * v, false); }   // (over the line where the ribbon meets the slope)
             for (let q = 60, m = 60 + Math.floor(SO.zunaj * (0.4 + 1.2 * gost) + H(i, 1108 + si)); q < m && q < 90; q++) { const u = H(i, 2000 + si * 100 + q), v = H(i, 2200 + si * 100 + q), k = H(i, 2400 + si * 100 + q);
               if (k < 0.6) da(0, q, b + 1.7 + 5.2 * u, 0.28 + 0.12 * v, 0.66 + 0.34 * v, true); else da(0, q, b + 1.7 + 5.2 * u, 0.24 + 0.05 * v, 0.3 + 0.2 * v, true); } } }
         out.sopi = nSop; }
