@@ -70,7 +70,7 @@ try {
       await new Promise(r => setTimeout(r, 0)); } while (Garage3D.busy && t < 200);
     return { t, ang, low: +low.toFixed(3), ax: +ax.toFixed(3), az: +az.toFixed(3) }; });
   const ui = () => page.evaluate(() => ({ money: document.getElementById('g-money').textContent, name: document.getElementById('g-name').textContent, go: document.getElementById('g-go').textContent.replace(/\u00a0/g, ' ').trim(),
-    track: document.getElementById('g-track').getAttribute('aria-label'), flag: !!document.querySelector('#g-track svg.fl'), info: Garage3D.info, S: JSON.parse(JSON.stringify(__garage.S)) }));
+    track: document.getElementById('g-track').textContent.trim(), flag: !!document.querySelector('#g-track svg.fl'), coin: !!document.querySelector('#g-go small .g-coin'), info: Garage3D.info, S: JSON.parse(JSON.stringify(__garage.S)) }));
   // (a part by the name it had on the shelves (gone since 29. 12. 2026), opened in the page's own menu, the shop the new panel buys and fits by
   // (js/garage.js; the panel's own test: garaza-klik): the menu it opened, shown on the next frame: waited for)
   const REGAL = { SNOW: ['gume', 'Snow'], 'TRACK SLICK': ['gume', 'Track Slick'], TURBO: ['turbo', 'Turbo'], 'FUEL CAP': ['zamasek', 'Anodised red'] };
@@ -226,7 +226,7 @@ try {
   if (DEL === 1 && VSE) {
     await page.evaluate(() => { __garage.pickCar('kaze'); }); await run();
     const u = await ui(), cab1 = await page.evaluate(() => __garage.cabinet()[1]);   // (the car that can be rented: the second car not owned after the player's in the garage's order; a newer car may stand between, then the KAZE RS is a plain one)
-    T.check('another car: the KAZE RS on the table in the LEV S\'s place, its price in coins under its name and on the go button (the car that can be rented: its word over its price; any other car: one line, Kupi · price)', u.info.car === 'kaze' && u.name === 'KAZE RS' && Math.abs(u.info.ang) < 0.01 && (cab1 === 'kaze' ? /^Kupi62\.000\s🪙$/ : /^Kupi\s·\s62\.000\s🪙$/).test(u.go), JSON.stringify({ car: u.info.car, go: u.go, cab1 }));
+    T.check('another car: the KAZE RS on the table in the LEV S\'s place, its price in coins under its name and on the go button (its word over its price, the gold coin drawn)', u.info.car === 'kaze' && u.name === 'KAZE RS' && Math.abs(u.info.ang) < 0.01 && u.go === 'Kupi62.000' && u.coin, JSON.stringify({ car: u.info.car, go: u.go, coin: u.coin, cab1 }));
     await page.evaluate(() => __garage.buy());
     const u2 = await ui(), toast = await page.evaluate(() => document.getElementById('g-toast').textContent);
     T.check('too little money for it: refused, the money unchanged', u2.money === '11.500' && !u2.S.cars.kaze.own && /Premalo denarja/.test(toast), toast);
@@ -625,7 +625,7 @@ try {
     await page.evaluate(k => { __garage.closeMenu(); __garage.S.cars.kozorog = JSON.parse(k); __garage.pickCar('muscle'); }, kz0); await run();
     // renting (since 29. 12. no cabinet with its three maquettes: the cars come with « and », and with the buttons of the two halves, cars and large
     // vehicles): of the cars not owned the second one after the player's own is the one for rent. From the muscle car to the first one not owned: for
-    // sale only (Kupi · its price in one line, no Najemi); to the second one (its half's button first, if it is in the other half): Najemi with its rent
+    // sale only (Kupi over its price, no Najemi); to the second one (its half's button first, if it is in the other half): Najemi with its rent
     // (5 % of its price, at least 1.000 🪙) beside Kupi with its price
     const cab = await page.evaluate(() => { const S = __garage.S, O = __garage.ORDER, i0 = O.indexOf('muscle'), free = []; for (let k = 1; k < O.length && free.length < 2; k++) { const id = O[(i0 + k) % O.length]; if (!S.cars[id].own) free.push(id); }
       return { free, rent: __garage.rentOf(free[1]), c: __garage.cabinet() }; });
@@ -635,7 +635,7 @@ try {
     const btns = () => page.evaluate(() => { const b = document.getElementById('g-rent'), g = document.getElementById('g-go'), t = e => e.textContent.replace(/\u00a0/g, ' ').trim(); return { car: __garage.S.car, shown: Garage3D.info.car, rent: !b.hidden && b.offsetWidth > 0 ? t(b) : null, two: b.parentElement.classList.contains('two'), go: t(g), act: g.dataset.act }; });
     const n1 = await next(cab.free[0]), b1 = await btns(), n2 = await next(cab.free[1]), b2 = await btns(), cost = +b2.go.replace(/[^0-9]/g, '');
     T.check('from the muscle car with » (and the buttons of the two halves): the first car not owned drives onto the table, for sale only (Kupi with its price, no Najemi); the second one not owned: Najemi with its rent (5 % of its price, at least 1.000 🪙) beside Kupi with its price',
-      cab.free.length === 2 && cab.c.join() === ['muscle', cab.free[1], cab.free[0]].join() && b1.car === cab.free[0] && b1.shown === cab.free[0] && b1.rent === null && !b1.two && b1.act === 'buy' && /^Kupi · [\d.]+ 🪙$/.test(b1.go)
+      cab.free.length === 2 && cab.c.join() === ['muscle', cab.free[1], cab.free[0]].join() && b1.car === cab.free[0] && b1.shown === cab.free[0] && b1.rent === null && !b1.two && b1.act === 'buy' && /^Kupi[\d.]+$/.test(b1.go)
       && b2.car === cab.free[1] && b2.shown === cab.free[1] && b2.two && b2.act === 'buy' && /^Najemi/.test(b2.rent) && /^Kupi/.test(b2.go) && cab.rent >= 1000 && b2.rent.replace(/[^0-9]/g, '') === String(cab.rent) && cab.rent === Math.max(1000, Math.round(cost * 0.05 / 50) * 50), JSON.stringify({ cab, n1, b1, n2, b2 }));
     // Najemi: the rent paid, the car the player's for one race (Dirkaj), NAJET ZA ENO DIRKO; back to the muscle car
     const r0 = await ui();
@@ -710,7 +710,7 @@ try {
   if (DEL === 3 && VSE) {
     await page.evaluate(() => __garage.onAct('lang'));
     await tap('rgl:TURBO'); const d = await menuDom();
-    const t = await page.evaluate(() => ({ go: document.getElementById('g-go').textContent, track: document.getElementById('g-track').getAttribute('aria-label'), html: document.documentElement.lang }));
+    const t = await page.evaluate(() => ({ go: document.getElementById('g-go').textContent, track: document.getElementById('g-track').textContent.trim(), html: document.documentElement.lang }));
     T.check('English: Race, Choose a track; the turbo\'s menu: REPLACEMENT, HYBRID, KITS, TWIN TURBO; Turbo · power +14 %; BUY AND FIT · 4,800 🪙 (for the rally car, B665; the coins as the game writes them)', t.go === 'Race' && t.track === 'Choose a track' && t.html === 'en' && d.tabs.map(q => q[0]).join() === 'REPLACEMENT,HYBRID,KITS,TWIN TURBO' && d.tiles[1].n === 'Turbo' && /BUY AND FIT · 4,800 🪙/.test(d.buy) && d.tabs[0][1] === '960–3,050 🪙', JSON.stringify({ t, d }));
     await page.evaluate(() => { __garage.closeMenu(); __garage.onAct('lang'); });
     const sl = await page.evaluate(() => document.getElementById('g-go').textContent);
