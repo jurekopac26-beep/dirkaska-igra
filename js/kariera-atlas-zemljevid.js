@@ -68,18 +68,18 @@
   }
   // the difficulty: a button by the stage's name, its list the four of Settings (o.tez: { zdaj(), set(i) }, js/menu.js dolina; without it only the name).
   // Only the setting changes, so the career's money, cars and stars stay; it holds from the next race (js/game.js karieraStart)
-  const TEZ = ['Lahka', 'Srednja', 'Težka', 'Super težka'], sl = () => typeof Lang !== 'undefined' && Lang.cur === 'sl', tezIme = (i) => (typeof Lang !== 'undefined' ? Lang.tr(TEZ[i]) : TEZ[i]);
+  // (in English in both languages, as the whole menu: Single race's names)
+  const TEZ = ['Easy', 'Medium', 'Hard', 'Super hard'];
   const crte = (i) => '<span class="dsh d' + i + '" aria-hidden="true">' + TEZ.map((_, j) => '<i' + (j <= i ? ' class="on"' : '') + '></i>').join('') + '</span>';
   function tezHtml(st) {
     if (!o.tez) return '<small>' + st + '</small>';
-    const i = o.tez.zdaj(), w = sl() ? 'Težavnost' : 'Difficulty';
-    return '<button type="button" class="atl-tez' + (st.length + tezIme(i).length > 15 ? ' v2' : '') + '" data-tez aria-haspopup="dialog" aria-expanded="false" aria-label="' + w + ': ' + tezIme(i) + '"><small>' + st + '</small><span>' + tezIme(i) + '</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    const i = o.tez.zdaj();
+    return '<button type="button" class="atl-tez' + (st.length + TEZ[i].length > 15 ? ' v2' : '') + '" data-tez aria-haspopup="dialog" aria-expanded="false" aria-label="Difficulty: ' + TEZ[i] + '"><small>' + st + '</small><span>' + TEZ[i] + '</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
   }
   function tezOdpri() {
-    shut(); const i = o.tez.zdaj(), w = sl() ? 'Težavnost' : 'Difficulty', d = document.createElement('div'); d.className = 'atl-over atl-tezo';
-    d.innerHTML = '<div class="atl-list" role="dialog" aria-label="' + w + '"><header><b>' + w.toUpperCase() + '</b><small></small><button type="button" class="atl-x" data-x aria-label="' + (sl() ? 'Zapri' : 'Close') + '">×</button></header><div role="radiogroup" aria-label="' + w + '">' +
-      TEZ.map((_, k) => '<button type="button" role="radio" aria-checked="' + (k === i) + '" data-tezi="' + k + '"><b>' + tezIme(k) + '</b>' + crte(k) + '</button>').join('') + '</div><p>' +
-      (sl() ? 'Velja od naslednje dirke; že začet pokal obdrži svojo. Napredek, denar in avti ostanejo.' : 'From your next race; a cup you are already racing keeps its own. Progress, money and cars stay.') + '</p></div>';
+    shut(); const i = o.tez.zdaj(), d = document.createElement('div'); d.className = 'atl-over atl-tezo';
+    d.innerHTML = '<div class="atl-list" role="dialog" aria-label="Difficulty"><header><b>DIFFICULTY</b><small></small><button type="button" class="atl-x" data-x aria-label="Close">×</button></header><div role="radiogroup" aria-label="Difficulty">' +
+      TEZ.map((t, k) => '<button type="button" role="radio" aria-checked="' + (k === i) + '" data-tezi="' + k + '"><b>' + t + '</b>' + crte(k) + '</button>').join('') + '</div><p>From your next race; a cup you are already racing keeps its own. Progress, money and cars stay.</p></div>';
     el.querySelector('.atl-ui').appendChild(d); R.over = d; el.querySelector('.atl-tez').setAttribute('aria-expanded', 'true');
     d.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
   }

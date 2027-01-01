@@ -2,7 +2,7 @@
 //   1. on a computer, a phone on its side and upright, small phones and a tablet: Back has Single race's look, size and place; the stage's
 //      name is a button (44 px to a finger), off the capsules and the coins, with the longest names too; its list is whole on the screen
 //   2. a tap on it: the four difficulties, the current marked; Escape closes the list and leaves the map; a pick is kept over a reload, and the
-//      career's money, cars and stars stay as they were; the next race (a CIRCUIT cup) is at the picked one; both languages
+//      career's money, cars and stars stay as they were; the next race (a CIRCUIT cup) is at the picked one; the words are English with the game in either language, as the whole menu
 // Run: node tests/browser/kariera-tezavnost.test.mjs      KJE=racunalnik,lezece,pokonci,mala,malo,lezece2,pokonci2,visok,sirok,tablica: only these
 // @run 250 s
 // @run with ^js/kariera-atlas-zemljevid\.js$|^js/menu\.js$|^css/menu\.css$
@@ -43,14 +43,14 @@ async function zaslon(k) {
   // the list
   await klik(page, '.atl-tez');
   const L = await page.evaluate(() => { const e = MenuAtlas.root(), l = e.querySelector('.atl-tezo .atl-list'), r = l.getBoundingClientRect(), R = [...l.querySelectorAll('[role="radio"]')]; return { r: R.map(x => x.querySelector('b').textContent + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join(', '), h: Math.round(Math.min(...R.map(x => x.getBoundingClientRect().height))), inn: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, vse: l.scrollHeight - l.clientHeight }; });
-  T.check(`${k}: the four difficulties, the current marked, on the screen`, L.r === (lang === 'en' ? 'Easy, Medium*, Hard, Super hard' : 'Lahka, Srednja*, Težka, Super težka') && L.h >= 44 && L.inn, J(L));
+  T.check(`${k}: the four difficulties, the current marked, on the screen`, L.r === 'Easy, Medium*, Hard, Super hard' && L.h >= 44 && L.inn, J(L));
   await page.keyboard.press('Escape');
   T.check(`${k}: Escape closes the list, the map stays`, await page.evaluate(() => MenuAtlas.isOpen() && !MenuAtlas.root().querySelector('.atl-tezo') && MenuAtlas.root().querySelector('.atl-tez').getAttribute('aria-expanded') === 'false'));
   // a pick: saved, the career as it was
   const kar = () => page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); return JSON.stringify([c.money, c.cars, c.pot, c.upg, c.races]); }), prej = await kar();
   await klik(page, '.atl-tez'); await klik(page, '[data-tezi="3"]');
   const po = await page.evaluate(() => [window.__game.S.difficulty, MenuAtlas.isOpen(), !!MenuAtlas.root().querySelector('.atl-tezo'), MenuAtlas.root().querySelector('.atl-tez span').textContent]);
-  T.check(`${k}: a pick: the setting, the list closed, the button's name; money, cars and stars stay`, J(po) === J([3, true, false, lang === 'en' ? 'Super hard' : 'Super težka']) && await kar() === prej, J(po));
+  T.check(`${k}: a pick: the setting, the list closed, the button's name; money, cars and stars stay`, J(po) === J([3, true, false, 'Super hard']) && await kar() === prej, J(po));
   await page.evaluate(() => { const b = MenuAtlas.root().querySelector('.atl-tez'); b.querySelector('small').textContent = 'CONTINENTAL'; b.classList.add('v2'); });
   const p2 = await prosto(page); T.check(`${k}: the longest names: still free of the rest`, !p2.bad.length, J(p2));
   if (k === 'racunalnik') {   // kept over a reload; the next race at the picked one
