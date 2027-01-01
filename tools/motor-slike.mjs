@@ -34,7 +34,8 @@ try {
         const c = sred(); if (Q) for (let i = Q.o[0]; i < Q.o[1]; i++) bb.expandByPoint(v.fromBufferAttribute(A, i)); const vel = Q ? Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) : 1.3, t = [c.x, c.y - 0.05, 0], sg0 = Math.sign(c.x) || 1;
         G.openPart('hood'); g.advance(1.6); cv.root.updateMatrixWorld(true);
         const dx = Q ? sred().x - c.x : 0, sg = Math.abs(dx) > 0.05 ? -Math.sign(dx) : sg0;   // (kamera na strani, kjer se hauba odpre)
-        slike[kdaj + '-odprta'] = snap(b, [sg, 0.95, 0.75], t, vel * 1.2 + 1.5); slike[kdaj + '-zgoraj'] = snap(b, [sg * 0.62, 1.25, 0.02], t, vel * 1.1 + 1.2);
+        slike[kdaj + '-odprta'] = snap(b, sg === sg0 ? [sg, 0.95, 0.75] : [sg * 0.12, 1.15, 1.1], t, vel * 1.2 + 1.5);   // (tečaj na nosu: z boka, sicer kabina zakrije motor)
+        slike[kdaj + '-zgoraj'] = snap(b, [sg * 0.62, 1.25, 0.02], t, vel * 1.1 + 1.2);
         let d = null, kosov = 0; G.scene.traverse(m => { if (!d && (m.userData.bayEl || m.userData.bayDec)) { d = m; while (d.parent && d.parent !== b.parent) d = d.parent; } });
         const kop = d && d.clone(true); if (kop) { const ven = []; kop.traverse(m => { if (m.userData.hull) ven.push(m); else if (m.isMesh) { m.visible = true; kosov++; } }); for (const m of ven) m.parent.remove(m); }
         G.openPart(null); g.advance(1.6); cv.root.updateMatrixWorld(true);

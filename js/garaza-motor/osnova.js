@@ -292,10 +292,10 @@
   // cevi in kabli med postavljenimi deli
   function cevi(M, deli, f) {
     const n = (i) => deli.find(q => q.ime === i), m = n('motor'), h = n('hladilnik'), t = n('turbo'), fi = n('filter_zraka'), a = n('akumulator'), c = n('cip'), ev = M.vrsta === 'ev';
-    if (m && h) for (const s of [1, -1]) M.cev('guma', [[h.x - f * 0.05, h.vrh - 0.07, s * 0.14], [(h.x + m.x) / 2, Math.min(h.vrh, m.vrh) - 0.03, s * 0.17], [m.x + f * 0.1, m.vrh - 0.1, s * 0.12]], 0.018);
-    if (t && fi) M.cev('temna', [[fi.x, fi.y, fi.z + Math.sign(t.z - fi.z) * 0.07], [(fi.x + t.x) / 2 + f * 0.05, Math.max(fi.y, t.y), (fi.z + t.z) / 2], [t.x, t.y, t.z - Math.sign(t.z - fi.z) * 0.06]], 0.022);
-    if (a && m) { M.cev('rdeca', [[a.x + f * 0.06, a.vrh - 0.02, a.z * 0.9], [(a.x + m.x) / 2, Math.max(a.vrh, m.vrh) - 0.02, a.z * 0.6], [m.x, m.vrh - 0.05, a.z * 0.3]], 0.008); }
-    if (c && m) M.cev(ev ? 'oranzna' : 'modra', [[c.x + f * 0.08, c.y, c.z * 0.9], [(c.x + m.x) / 2, Math.max(c.y, m.vrh) - 0.01, c.z * 0.6], [m.x, m.vrh - 0.03, c.z * 0.25]], 0.008);
+    if (m && h) for (const s of [1, -1]) M.cev('guma', [[h.x - f * 0.05, h.vrh - 0.07, s * 0.14], [(h.x + m.x) / 2, Math.min(h.vrh, m.vrh) - 0.03, s * 0.17], [m.x + f * 0.1, m.vrh - 0.1, s * 0.12]], 0.018, { silno: true });
+    if (t && fi) M.cev('temna', [[fi.x, fi.y, fi.z + Math.sign(t.z - fi.z) * 0.07], [(fi.x + t.x) / 2 + f * 0.05, Math.max(fi.y, t.y), (fi.z + t.z) / 2], [t.x, t.y, t.z - Math.sign(t.z - fi.z) * 0.06]], 0.022, { silno: true });
+    if (a && m) { M.cev('rdeca', [[a.x + f * 0.06, a.vrh - 0.02, a.z * 0.9], [(a.x + m.x) / 2, Math.max(a.vrh, m.vrh) - 0.02, a.z * 0.6], [m.x, m.vrh - 0.05, a.z * 0.3]], 0.008, { silno: true }); }
+    if (c && m) M.cev(ev ? 'oranzna' : 'modra', [[c.x + f * 0.08, c.y, c.z * 0.9], [(c.x + m.x) / 2, Math.max(c.y, m.vrh) - 0.01, c.z * 0.6], [m.x, m.vrh - 0.03, c.z * 0.25]], 0.008, { silno: true });
   }
 
   /* ---------- pregled (test in orodje): kaj sega iz odprtine, kaj manjka, kaj se ne vidi od zgoraj ---------- */
