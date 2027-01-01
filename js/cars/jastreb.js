@@ -98,6 +98,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // tailgate (the fastback's glass in its frame) and the nose and tail ends (bumpers: the mouth, the chrome blades); the windows and their
     // chrome are strips on the window band; the livery: the paint, a centre stripe in the stripe colour, the start number in white roundels
     look: {
+      frames: { max: 34 },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 4.45, wid: 1.66, roofY: 1.22, lamps: [[2.1, 0.59, 0.49], [-2.226, 0.545, 0.37]],   // (the glow: the head lamps' noses, the tail lamps)
         // (the sections at 0.95 .. 1.71 and -1.49 .. -0.73 sit exactly where the wheel arches cut the shell: they shape the bonnet's wings and
         // the fastback over the wheels at no extra cost; the sill there 0.33, the hub's height: the arches' half length is their radius)

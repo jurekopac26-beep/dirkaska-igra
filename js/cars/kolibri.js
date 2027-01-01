@@ -106,6 +106,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // it shows the cabin; its crack decal lies on glass only). The roof spoiler, the bonnet's scoop, the bumpers' details in
     // their parts; the tail lamps, the number plate, the wipers and the aerial parts of their own; the start number on the roof
     look: {
+      frames: { unseen: '790,866,-743 790,867,-742 790,902,-718 160,1323,-627 160,1333,-625 160,1355,-620 790,866,743 790,867,742 790,902,718 160,1323,627 160,1333,625 160,1355,620' },   // (room for the panes' frames: tools/okvirji-sip.js)
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, and the tyres in 64)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin: the dashboard with its dials, the wheel, the buckets, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off)
       body: { len: 3.39, wid: 1.47, door: [0.79, -0.35], bumpY: [0.535, 0.535],
