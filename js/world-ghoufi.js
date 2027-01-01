@@ -916,7 +916,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       const tri = (a, b, d, k, st) => { let nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); const h = Math.hypot(nx, ny, nz); if (h < 1e-6) return;
         const sg = nx * (a[0] - M[0]) + ny * (a[1] - M[1]) + nz * (a[2] - M[2]) < 0 ? -1 : 1; nx *= sg / h; ny *= sg / h; nz *= sg / h;
         for (const p of sg > 0 ? [a, b, d] : [a, d, b]) { const ex = p[0] - M[0], ey = p[1] - M[1], ez = p[2] - M[2], w = 0.24 / (Math.hypot(ex, ey, ez) || 1), q = p[3] * k, g = p[4]; if (g) vert(C, p[0], p[1], p[2], 0, 1, 0, g[0], g[1], g[2], 0); else vert(C, p[0], p[1], p[2], nx * 0.76 + ex * w, ny * 0.76 + ey * w, nz * 0.76 + ez * w, col[0] * q, col[1] * q, col[2] * q, st); } };
-      const T = O.map((p, q) => { const w = c && (vis[q] || vis[(q + m - 1) % m]) ? c * 1.5 / (Math.hypot(M[0] - p[0], M[2] - p[1]) || 1) : 0; return [mix(p[0], M[0], w), p[2], mix(p[1], M[2], w), 1, p[4]]; }), U = O.map((p) => [p[0], p[2] - c, p[1], 1]), F = O.map((p) => [p[0], p[3], p[1], 0.66]);
+      const T = O.map((p, q) => { const w = c && !p[4] && (vis[q] || vis[(q + m - 1) % m]) ? c * 1.5 / (Math.hypot(M[0] - p[0], M[2] - p[1]) || 1) : 0; return [mix(p[0], M[0], w), p[2], mix(p[1], M[2], w), 1, p[4]]; }), U = O.map((p) => [p[0], p[2] - c, p[1], 1]), F = O.map((p) => [p[0], p[3], p[1], 0.66]);
       for (let q = 0; q < m; q++) if (vis[q]) { const e = (q + 1) % m; tri(F[q], U[q], U[e], 0.95, 0.85); tri(F[q], U[e], F[e], 0.95, 0.85); if (c) { tri(U[q], T[q], T[e], 1.08, 0.3); tri(U[q], T[e], U[e], 1.08, 0.3); } }
       for (let q = 1; q + 1 < m; q++) tri(T[0], T[q], T[q + 1], 1.06, 0.1);
       n++;
@@ -935,16 +935,16 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
         const fa = cl(a.w / w, 0.5, 1.6) * Math.min(1, 1.25 * a.e / Math.max(a.e, b.e) + 0.15), fb = cl(b.w / w, 0.5, 1.6) * Math.min(1, 1.25 * b.e / Math.max(a.e, b.e) + 0.15), lx = b.x - a.x, lz = b.z - a.z, nar = ((b.dx * fb - a.dx * fa) * lx + (b.dz * fb - a.dz * fa) * lz) / (lx * lx + lz * lz + 1e-6);   // (how much it narrows per metre outwards)
         const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14), nar < 0 ? -0.6 / nar : 9), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], one = Math.max(a.e, b.e) > E * 1.35, step = !one && Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (one: ends of very different height, a single block; step: broken, its upper block well back; a column left out would bare the flat face behind it)
         if (step) ds.push(Hv * (0.3 + 0.35 * q[8])); else if (!one && J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (!step && !one && J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
-        const kind = step ? 0.7 : q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
+        const kind = step ? 0.7 : q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? Math.min(0.13, H * 0.25) : 0);
         for (let i = 0; i < ds.length; i++) { if (!i && ds.length > 1 && kind > 0.84) continue; bl.push([ds[i] - (i ? 0 : up), i + 1 < ds.length ? ds[i + 1] + 0.04 : 9, u * (i + 1 < ds.length ? kind < 0.58 ? 0.94 + (q[8] - 0.5) * 0.1 : 0.4 + q[2] * 0.3 : 1), i]); }
-        col.push({ a, b, bl, q, fa, fb });
+        col.push({ a, b, bl, q, fa, fb, u, gap, ex: lx / (Math.hypot(lx, lz) || 1), ez: lz / (Math.hypot(lx, lz) || 1) });
       }
       col.forEach((c, i) => { if (!c) return; if (!col[i - 1]) c.fa *= 0.5; if (!col[i + 1]) c.fb *= 0.5; });   // (beside a gap and at the ledge's end a block reaches less far out)
       const front = (c, d, f) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2] * c[f]; return -9; };
-      col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb } = c, ti = TINT[Math.floor(q[6] * 5)], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; let W = null;   // (W: the column's shadow)
+      col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb, gap, ex, ez } = c, ti = TINT[Math.floor(q[6] * 5)], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; let W = null;   // (W: the column's shadow, a little wider than the column, so that no light falls through the joints)
         for (const [d0, d1, u, j] of c.bl) {
-          const dz = (q[7] - 0.5) * 0.12, P = (p, v, h) => [p.x + p.dx * v, p.z + p.dz * v, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.12 - q[9] * 0.2, BA = P(a, back, 0), BB = P(b, back, 0), FA = P(a, u * fa + dz, (q[1] - 0.5) * 0.07), FB = P(b, u * fb - dz, (q[2] - 0.5) * 0.07);
-          if (!j) for (const [p, o] of [[BA, a], [BB, b]]) { p[2] = Math.min(p[2], SKIN.h(p[0], p[1]) - 0.03); p[4] = [o.r, o.g, o.b]; }   // (the bench's earth runs out over the slab)
+          const dz = (q[7] - 0.5) * 0.12, P = (p, v, h, t = 0) => [p.x + p.dx * v + ex * t, p.z + p.dz * v + ez * t, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.12 - q[9] * 0.2, BA = P(a, back, 0, j ? 0 : -gap), BB = P(b, back, 0, j ? 0 : gap), FA = P(a, u * fa + dz, (q[1] - 0.5) * 0.07), FB = P(b, u * fb - dz, (q[2] - 0.5) * 0.07);
+          if (!j) for (const [p, o] of [[BA, a], [BB, b]]) { p[2] = SKIN.h(p[0], p[1]) - 0.03; p[4] = [o.r, o.g, o.b]; }   // (the bench's earth runs out over the slab and closes the joints)
           for (const [p, y] of [[BA, a.y], [BB, b.y], [FA, a.y], [FB, b.y]]) p[3] = Math.min(d1 > 8 ? gH(p[0], p[1]) - 0.12 : y - d1, p[2] - 0.12);
           const D = Math.min(d0 + 0.25, (d0 + Math.min(d1, 2.5)) / 2), O = [BA], vis = [front(col[i - 1], D, 'fb') < u * fa - 0.06], ch = (p, r, v) => [mix(p[0], r[0], v), mix(p[1], r[1], v), mix(p[2], r[2], v) - 0.015, mix(p[3], r[3], v)], cut = !far && q[0] < 0.42, v = 0.1 + q[5] * 0.22;
           if (cut && q[0] < 0.21) { O.push(ch(FA, BA, v * 0.7), ch(FA, FB, v)); vis.push(true, true); } else { O.push(FA); vis.push(true); }
@@ -953,7 +953,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
           const li = 0.93 + q[3] * 0.14 - (j ? 0.04 : 0), cc = [(a.r + b.r) / 2 * ti[0] * li, (a.g + b.g) / 2 * ti[1] * li, (a.b + b.b) / 2 * ti[2] * li];
           block(chunk(mx, mz), O, vis, cc, cl((FA[2] - FA[3] + FB[2] - FB[3]) * 0.65, 0.4, far ? 1.4 : 0.8), worn ? 0.05 + q[4] * 0.04 : 0);
           const V = [vis[0], true, vis[vis.length - 2], false]; if (W && Math.abs(W.u - u) < 0.2) { [BA, FA, FB, BB].forEach((p, e) => { W.O[e][3] = Math.min(W.O[e][3], p[3]); W.V[e] = W.V[e] || V[e]; }); continue; }
-          if (W) sen(W.O, W.V); W = casts(mx, mz, (a.y + b.y) / 2 - d0) ? { u, V, O: [BA, FA, FB, BB].map((p) => p.slice(0, 4)) } : null;
+          if (W) sen(W.O, W.V); W = casts(mx, mz, (a.y + b.y) / 2 - d0) ? { u, V, O: [BA, FA, FB, BB].map((p, e) => [p[0] + ex * (e < 2 ? -0.1 : 0.1), p[1] + ez * (e < 2 ? -0.1 : 0.1), p[2], p[3]]) } : null;
         } if (W) sen(W.O, W.V); });
       // broken off and lying below, in heaps; no higher than 0.38 m where a car gets to
       if (!far) for (let s = 0.4; s < len - 0.2; s += 0.45 + R() * 0.8) {
@@ -963,10 +963,14 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
         const O = [[-1, -0.9 + 0.3 * q[1]], [0.75 + 0.2 * q[2], -1], [1, 0.5 * q[9]], [0.5, 1], [-0.95 + 0.35 * q[5], 0.9]].map(([a, b]) => { const px = x + a * l * ct - b * w * st, pz = z + a * l * st + b * w * ct, g = SKIN.h(px, pz); return [px, pz, mix(y, g, 0.7) + h * (1 + a * (q[9] - 0.5) * 0.5 + b * (q[4] - 0.5) * 0.5), Math.min(g, y) - 0.08]; });
         const V = [true, true, true, true, true]; block(chunk(x, z), O, V, [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], Math.min(l * 2, h * 1.3), dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++; if (l > 0.28 && casts(x, z, y + h)) sen(O, V);
       }
-      // the shade at their foot, running out on the ground
-      if (far) continue; const m = Math.ceil(len / 1.7), Q = []; for (let i = 0; i <= m; i++) { const o = at(len * i / m), f = ss(0.2, 0.55, o.e), u1 = o.w + 0.45 + 0.35 * Math.max(0, o.dx * 0.741 + o.dz * 0.671), x0 = o.x + o.dx * (o.w - 0.06), z0 = o.z + o.dz * (o.w - 0.06), x1 = o.x + o.dx * u1, z1 = o.z + o.dz * u1; Q.push([[x0, gH(x0, z0) + 0.05, z0, 1 - 0.46 * f, 9], [x1, gH(x1, z1) + 0.03, z1, 1, 0], o, f]); }
-      for (let i = 0; i < m; i++) { const [a, b, o, f] = Q[i], [c, d, , g] = Q[i + 1]; if (f + g < 0.02) continue; const gx = o.dx * o.H / o.w * 0.5, gz = o.dz * o.H / o.w * 0.5, h = Math.hypot(gx, 1, gz), G = chunk(a[0], a[2]), [p0, p1, p2, p3] = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]) < 0 ? [a, b, c, d] : [a, c, b, d];
-        for (const p of [p0, p1, p2, p2, p1, p3]) vert(G, p[0], p[1], p[2], gx / h, 1 / h, gz / h, o.r * p[3], o.g * p[3], o.b * p[3], 0, p[4]); }
+      // the shade at their foot, running out on the ground: before every column from under its block outwards
+      if (!far) col.forEach((c, i) => { if (!c) return; const { a, b, u, gap, ex, ez } = c, gx = (a.dx + b.dx) * a.H / a.w * 0.25, gz = (a.dz + b.dz) * a.H / a.w * 0.25, h = Math.hypot(gx, 1, gz), Q = [];
+        for (const [o, f, t, nb] of [[a, c.fa, -gap - 0.03, col[i - 1]], [b, c.fb, gap + 0.03, col[i + 1]]]) {
+          const X = o.x + ex * t, Z = o.z + ez * t, v = u * f * 0.9 - 0.05, w = o.w + 0.45 + 0.35 * Math.max(0, o.dx * 0.741 + o.dz * 0.671), x = X + o.dx * w, z = Z + o.dz * w, k = 1 - 0.46 * ss(0.2, 0.55, o.e) * (nb ? 1 : 0.25);
+          Q.push([X + o.dx * v, o.y - o.H * v / o.w + 0.04, Z + o.dz * v, k, 9], [x, gH(x, z) + 0.03, z, 1, 0]);
+        }
+        const [p, q, r, s] = Q, G = chunk(p[0], p[2]); if (p[3] + r[3] > 1.98) return;
+        for (const e of (q[0] - p[0]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[0] - p[0]) < 0 ? [p, q, r, r, q, s] : [p, r, q, q, r, s]) vert(G, e[0], e[1], e[2], gx / h, 1 / h, gz / h, a.r * e[3], a.g * e[3], a.b * e[3], 0, e[4]); });
     }
     SIZE = 1e9; return [n - fallen, fallen];
   }
