@@ -1345,6 +1345,7 @@
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
     const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
+    API.ownRnd(() => pk.push(new IChunks(pk[1].base, pMat, 120)));   // (8: the tall thicket, the same shrub grown to a small tree, in chunks of its own: js/render-senca.js lets a chunk with a tree by the road cast whole, and the low shrubs' shadows are only crumbs)
     let nPlants = 0;
     // stone pines: at Hout Bay and in the two wooded ravines (Blackburn Kloof, Watervalletjie) as the photographs show; the open slopes carry none
     const grove = (x, z, r) => { let b = 1e9, m = 0; for (let i = 0; i < T.N; i += 6) { const a = T.px[i] - x, c = T.pz[i] - z, d = a * a + c * c; if (d < b) { b = d; m = i * T.ds - sStart; } }
@@ -1378,6 +1379,7 @@
           const tint = [0.6 + r2 * 0.16, 0.62 + r3 * 0.12, 0.57 + r4 * 0.13];   // (the bushes of the photographs are dark: a third of the ground's light)
           const cp = kind !== 3 && kind !== 5 && carpetAt(x, z) > 0.5, cr = x * 7.31 + z * 3.17; if (cp && cr - Math.floor(cr) < 0.7) continue; const yb = y0 + (cp ? 0.22 : 0);   // (the carpet carries most of the bushes there; the single ones stand out of it)
           if (kind === 0) pk[0].add(x, yb - 0.05, z, r2 * TAU, 0.5 + r3 * 0.5, 0.5 + r4 * 0.5, tint);
+          else if (scrub && r4 < 0.72 && !(nn.i >= 0 && nn.dd < 3)) pk[8].add(x, y0 - 0.5, z, r2 * TAU, 3.7 + r3 * 1.6, 4.1 + r4 * 2.3, [0.46 + r2 * 0.1, 0.52 + r3 * 0.1, 0.46 + r4 * 0.08], true);   // (3.3 to 4.6 m high)
           else if (scrub) pk[1].add(x, y0 - 0.5, z, r2 * TAU, 2.1 + r3 * 1.3, 1.5 + r4 * 1.1, [0.46 + r2 * 0.1, 0.52 + r3 * 0.1, 0.46 + r4 * 0.08]);
           else if (kind === 1) pk[1].add(x, yb - (below ? 0.4 : 0.1) - 0.25 * sstep(0.45, 0.9, sl), z, r2 * TAU, 0.8 + r3 * 1.1, 0.6 + r4 * 0.8, sl > 0.5 ? [0.7 + r3 * 0.2, 0.72 + r2 * 0.12, 0.66] : r2 < 0.16 ? [0.9 + r3 * 0.1, 0.96, 0.9] : r2 < 0.55 ? [0.5, 0.56, 0.49] : tint);   // (some greyer and silvery, some darker)
           else if (kind === 6) pk[6].add(x, yb - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
@@ -1501,25 +1503,25 @@
               else if (r3 < 0.72) pk[1].add(x, y + h - 0.12, z, r2 * 97, 1.6 * s, 1.0 * s, [0.66 + r4 * 0.16, 0.72 + r4 * 0.16, 0.62 + r4 * 0.12]);
               else pk[6].add(x, y + h - 0.08, z, r2 * 97, 1.7 * s, 0.85 * s, [0.68 + r4 * 0.14, 0.72 + r4 * 0.12, 0.62]); nPlants++; } } } } }
     if (World.rastje) {   // (Realizem G: the measured hue on the plants' green vertices, each kind by its own measured class; the flowers, the stems' tips, the trunks and the stones stay)
-      const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
+      const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7], pk[8]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
     { // the chunks farther than LOD.radius(70) m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
       const sw = [], D = LOD.tier > 1 ? [40, 105] : [LOD.radius(70), LOD.radius(170)], v = new THREE.Vector3();
-      pk.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, false); if (k !== 3 || LOD.tier > 1) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask }); });
+      pk.forEach((t, k) => { const n0 = root.children.length; if (k === 8) API.ownRnd(() => t.addTo(root, false)); else t.addTo(root, false); if (k !== 3 || LOD.tier > 1) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask }); });
       // (the pines beyond 170 m in the least shape)
       const pine = LOD.tier > 1 ? API.ownRnd(() => chPlantFar(5, true, true)) : null, leastOf = (b, bs) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = bs; return f; };
-      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7].map(k => k === 3 ? (LOD.tier > 1 ? [chPlantFar(3)] : []) : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
+      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7, 1].map(k => k === 3 ? (LOD.tier > 1 ? [chPlantFar(3)] : []) : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } if (LOD.tier > 1) for (const e of sw) if (e.k === 5) e.least = leastOf(pine, e.g[0].boundingSphere); });
       const late = new THREE.Group(); late.matrixAutoUpdate = false;   // (the meshes made on the way, below: one for each shape of each kind)
       // (VISOKA alone: the plants are drawn not chunk by chunk but shape by shape: one mesh for each shape of each kind, holding the plants of all the 40 m patches that stand in that shape and in
       // the picture. Twenty meshes at most instead of fifty to sixty, and a patch of 40 m takes the shape of its own distance, where a chunk of 120 m took it by its nearest edge. A mesh is filled
       // anew when a patch it lacks comes into the picture (with a rim of 10 m round it, so that this is not every picture) or when a sixth of it is no longer seen. The lower tiers draw the chunks:
       // Render's cull hides the far ones one by one)
-      const CELL = 40, RIM = 10, BD = [D, D, D, [130], [D[0]], [D[0], 85, 170], D, D];   // (BD: where each kind goes over to its next shape; a pine 85 m from its patch's edge, the least one at 170; a boulder at 130)
+      const CELL = 40, RIM = 10, BD = [D, D, D, [130], [D[0]], [D[0], 85, 170], D, D, D];   // (BD: where each kind goes over to its next shape; a pine 85 m from its patch's edge, the least one at 170; a boulder at 130)
       let sets = null, cells = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
       const share = (b) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); return f; };
-      const patches = () => { const u = new THREE.Sphere(), m4 = new THREE.Matrix4(); sets = []; cells = [0, 1, 2, 3, 4, 5, 6, 7].map(() => []);
+      const patches = () => { const u = new THREE.Sphere(), m4 = new THREE.Matrix4(); sets = []; cells = pk.map(() => []);
         for (const e of sw) { const A = e.m.instanceMatrix.array, X = e.m.position, by = new Map(), bs = pk[e.k].base.boundingSphere || (pk[e.k].base.computeBoundingSphere(), pk[e.k].base.boundingSphere), G = e.k === 5 ? [...e.g, e.least] : e.g;
           if (!sets[e.k]) sets[e.k] = G.map(b => { const g = share(b), m = new THREE.InstancedMesh(g, e.m.material, 1); m.matrixAutoUpdate = false; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.count = 0; late.add(m); return { m, nv: (b.index || b.attributes.position).count, n: 0, use: 0, see: 0, up: 0, dirty: false, has: [] }; });
           for (let i = 0; i < e.m.count; i++) { const q = Math.floor((A[i * 16 + 12] + X.x) / CELL) + ',' + Math.floor((A[i * 16 + 14] + X.z) / CELL); (by.get(q) || by.set(q, []).get(q)).push(i); }

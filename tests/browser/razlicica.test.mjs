@@ -17,7 +17,7 @@ try {
     const g = window.__game, k = g.kariera(), b = q.querySelector('.raz'), x = b.getBoundingClientRect(), hit = q.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2);
     return { ime: b.querySelector('b').textContent, n: b.querySelector('small').textContent, raz: R('.raz'), fs: R('.fs-corner'), me: R('.money'), logo: [...q.querySelectorAll('.logo span')].flatMap(e => { const n = document.createRange(); n.selectNodeContents(e); return [...n.getClientRects()]; }).map(r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })), panel: R('.title-panel'), w: innerWidth, hit: !!hit && !!hit.closest('.raz'),
       key: __careerKey(), track: Core.TRACKS[0] && g.S ? g.S.track : null, first: k && k.cesta.dogodki[0].id, proge: k ? [...new Set([].concat(...k.krog.dogodki.concat(k.cesta.dogodki, k.mesta.depo.dirke).filter(e => !e.polna).map(e => e.tracks)))] : null,
-      zac: k ? JSON.stringify([k.krog.dogodki.slice(0, 4), k.cesta.dogodki.slice(0, 1), k.mesta.depo.dirke.slice(0, 3)]) : null };
+      zac: k ? JSON.stringify([k.krog.dogodki.slice(0, 3), k.cesta.dogodki.slice(0, 3)]) : null };
   });
   const over = (a, b) => !!a && !!b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
   const clean = (o) => o.hit && o.raz.w >= 42 && o.raz.h >= 42 && o.raz.r <= o.w && ![o.fs, o.me, o.panel].concat(o.logo).some(x => over(o.raz, x)) && ![o.fs, o.panel].concat(o.logo).some(x => over(o.me, x));
@@ -29,7 +29,7 @@ try {
   const all = await page.evaluate(() => Core.TRACKS.filter(d => !d.variantOf && !d.hidden && !MENU.stanje(d)).length);
   let o = await see();
   T.check('a new device: the full edition with the number of its tracks', o.ime === 'FULL' && o.n === all + ' tracks' && o.key === 'tdgp-career', JSON.stringify(o));
-  T.check('full: the career begins with the Start Cup', o.first === 'o-start', o.first); const zacFull = o.zac;
+  T.check('full: the career begins with the first free road\'s race', o.first === 'o-dirka-chapman', o.first); const zacFull = o.zac;
   for (const [w, h] of [[412, 915], [360, 640], [320, 568], [844, 390], [667, 375], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(350); if (process.env.SLIKE) await page.screenshot({ path: process.env.SLIKE + '/full-' + w + 'x' + h + '.png' }); const s = await see();
     T.check('the button is free of the others at ' + w + '×' + h, clean(s), JSON.stringify(s));
@@ -49,7 +49,7 @@ try {
   await save('tdgp-career', 5300); await page.reload(); await ready(); o = await see();
   const F = await page.evaluate(() => MENU.PROSTE);
   T.check('free: the button says so', o.ime === 'FREE' && o.n === F.length + ' tracks' && F.length === 8, JSON.stringify([o.ime, o.n]));
-  T.check('free: the career begins as the full one\'s, with the Start Cup; only the free tracks are not locked for the full edition', o.first === 'o-start' && o.zac === zacFull && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
+  T.check('free: the career begins as the full one\'s, with the same race; only the free tracks are not locked for the full edition', o.first === 'o-dirka-chapman' && o.zac === zacFull && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
   T.check('free: an event of a paid track does not start', await page.evaluate(() => __game.kariera().krog.dogodki.find(e => e.id === 'k-europe').gumb.en === 'FULL VERSION' && Menu && !__game.race));
   T.check('free: the menu has every track, all but the free ones locked', (await list()).length === all && await page.evaluate(() => { const L = Menu.debug().tracks, z = L.filter(id => MENU.zaklenjena(Core.TRACKS.find(d => d.id === id))); return z.length === L.length - MENU.PROSTE.length && !z.some(id => MENU.PROSTE.includes(id)); }));
   // a locked track in the menu: its flyover plays (the film goes on), Race!, the pad's start, the quick list and the game's own ways do not race it
@@ -79,7 +79,7 @@ try {
   T.check('nor a link to it', await still() && (await see()).ime === 'FREE', await page.evaluate(() => __game.phase));
   await page.goto(srv.base + '/index.html'); await ready(); o = await see();
   T.check('free: the quick race on a free track', F.includes(o.track), o.track);
-  T.check('free: Truck Depot starts on free tracks, the paid ones locked', await page.evaluate(() => { const L = __game.kariera().mesta.depo.dirke; return L.slice(0, 3).every(x => MENU.PROSTE.includes(x.tracks[0])) && L.every(x => MENU.PROSTE.includes(x.tracks[0]) || x.polna && x.stanje === 'zaklenjen'); }));
+  T.check('free: seven events of the career, all the others (Truck Depot\'s too) locked for the full edition', await page.evaluate(() => { const k = __game.kariera(), L = k.stopnje.flatMap(s => s.dogodki).concat(k.krog.dogodki, k.cesta.dogodki, k.mesta.depo.dirke), F = L.filter(x => !x.polna); return F.map(x => x.id).sort().join() === Kariera.BREZPLACNO.slice().sort().join() && F.every(x => x.tracks.every(id => MENU.PROSTE.includes(id))) && L.every(x => !x.polna || x.stanje === 'zaklenjen'); }));
   await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.money = 6100; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await tap(); o = await see();
   T.check('back in the full edition: the career goes on with what the free one earned', o.ime === 'FULL' && (await list()).length === all && await page.evaluate(() => __game.career.money) === 6100 && o.zac === zacFull);
