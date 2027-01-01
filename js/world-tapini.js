@@ -394,7 +394,7 @@
         const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = TONI(hb);
         let w2 = wid, h2 = hgt; if (Math.min(hd, near ? nn.d : 99) > 14.2) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
         if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * w2, h2, h2 * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
-          for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
+          for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.35, 0.35, 0.31], lit)); } }
         const far = hd > DALEC ? 1.25 : 1; if (low && hd > DALEC && (hd > 120 || (Math.floor(xx / SP) | Math.floor(zz / SP)) & 1)) continue; if (steep) st.steepTrees++; st.trees++;   // (the lowest quality: thinned as on the others, dalec()'s roof stands there now; here, after the random numbers, so that no tree by the road moves)
         tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, w2), 0.15 + 0.02 * h2 + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, w2)), z, r1 * 70, w2 * far, h2 * far, krosTon(lit, warm, ton));
       }
@@ -804,7 +804,7 @@
         if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.1)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(0.98)); st.shrubs++; return; }
         return p < 0.3 + 0.4 * v ? fern(g, P, f, n, 0.6, 1.15) : p < 0.88 ? shr(g, P, f, n, 0.8, 2) : zel(g, P, f, n, 0.5, 0.9); };
       zone(8.9, 17.5, 4, big);
-      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(1.02)); st.bananas = (st.bananas || 0) + 1; });   // (in groves)
+      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(0.88)); st.bananas = (st.bananas || 0) + 1; });   // (in groves)
       if (u > 0.5) zone(17.5, 27, 3, big);
       // past the strip: the half-overgrown slope on the left and the open, grassy spurs
       const inS = e === 0 && i * ds - T.startS > SLOPE[0] - 10 && i * ds - T.startS < SLOPE[1] + 10, o0 = inS ? 7.6 : last;
