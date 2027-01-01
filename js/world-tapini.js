@@ -547,7 +547,7 @@
             let al = k === 0 ? 0.3 + 0.35 * z1 : k === 1 ? 0.42 + 0.4 * z1 : k === 2 ? 0.5 + 0.35 * z1 - 0.34 * cs : k === 3 ? lerp(0.92, 0.02 + 0.16 * z1, cs) : k === 4 ? lerp(0.95, 0.12 + 0.34 * z1, cs) : 1 - 0.3 * z1; if (f > 0) al = lerp(al, clamp(0.5 - 2.5 * bareF(p[0], p[2]), 0, 1), f);
             const pl = k > 2 ? plaz(e, i, pasO[e][i * PK + k]) : 0; if (pl > 0) al = lerp(al, 0.04, pl); const vo = struga(e, i, pasO[e][i * PK + k]); al = lerp(al, 0, vo);
             const l = (0.84 + 0.32 * z2) * lerp(1, 0.72 + 0.75 * zn(s / 2.1 + k * 5, 88), pl) * lerp(1, 0.5, vo), g = k > PK - 3 ? odten(p[0], p[2]) : null, zt = k > 3 && !g ? zapTon(p[0], p[2]) : null;   // (zt: the clay's own shade is their mean, see basMat)
-            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 6, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : zt ? l * lerp(1, zt[j], k > 4 ? 1 : 0.5) : l); A.push(al); } }
+            P.push(p[0], p[1], p[2]); Q.push(n[0], n[1], n[2]); U.push(s / 8.4, arc / 6); for (let j = 0; j < 3; j++) C.push(g ? g[j] : zt ? l * lerp(1, zt[j], k > 4 ? 1 : 0.5) : l); A.push(al); } }
         for (let r = 0; r + 1 < rows.length; r++) for (let k = 0; k + 1 < PK; k++) { const a = b0 + r * PK + k, c = a + PK; if (e) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1); } }
       const g = new THREE.BufferGeometry(), at = (n, v, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
       at('position', P, 3); at('normal', Q, 3); at('uv', U, 2); at('color', C, 3); at('aGoz', A, 1); g.attributes.color.noSeason = true; g.setIndex(I); g.computeBoundingSphere();
@@ -859,17 +859,34 @@
     API.ownRnd(() => { for (const t of tk) t.addTo(root, false); }); const M = root.children.slice(n0), prev = out.dyn.afterCam;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const v = cam.position.z < -40; for (const m of M) m.visible = v; };
   }
+  /* Where the undergrowth's picture lies on the net of K m (1. 1. 2027). Laid on from straight above it was drawn out down the steep right side, on the screen mostly four to one and up to eleven to one. Here every node's place in the
+     picture (in metres) is sought so that along each edge it moves on by the edge's true length on the slope; along the line of sight of the camera that comes down the road (24.7 m above it, some 30 m before the place) by up to RAZ
+     times less, for it sees the slope at a low angle. Weighted least squares over the triangles (weight: how far each one faces the camera), relaxed from the plan. H: heights, ok: the nodes in use */
+  function razgrni(K, x0, z0, W, H, ok) { const RAZ = 4, U = new Float32Array(H.length), V = new Float32Array(H.length), E = new Float32Array(H.length * 6), L = [];   // (E: at each node its edges to k + 1 and to k + W: weight, weight x dU, weight x dV)
+    for (let k = W; k < H.length - W; k++) if (ok[k]) { L.push(k); U[k] = x0 + k % W * K; V[k] = z0 + Math.floor(k / W) * K; }
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], brez = (a, t, k) => { const d = k * dot(a, t); return [a[0] - d * t[0], a[1] - d * t[1], a[2] - d * t[2]]; };
+    for (const k of L) { const m = k + 1, n = k + W; if (!ok[m] || !ok[n] || !ok[n + 1]) continue;
+      const x = U[k] + K / 2, z = V[k] + K / 2, r = vrNear(x, z), c = r.i < 0 ? -1 : Math.max(0, r.i - Math.round((30 + 0.7 * Math.abs(r.lat)) / T.ds)), v = c < 0 ? null : nrm([x - T.px[c], (H[m] + H[n]) / 2 - T.hy[c] - 24.7, z - T.pz[c]]);
+      for (const [gx, gz, p, o] of [[(H[m] - H[k]) / K, (H[n] - H[k]) / K, k, k], [(H[n + 1] - H[n]) / K, (H[n + 1] - H[m]) / K, n, m]]) {   // (the cell's two triangles: their slope and the nodes their two edges start from)
+        const s = Math.hypot(gx, gz), q = 1 / Math.sqrt(1 + s * s), wx = s > 1e-4 ? gx / s : 1, wz = s > 1e-4 ? gz / s : 0, e = wx * wz * (q - 1); let a = [wz * wz + wx * wx * q, wx * s * q, e], b = [e, wz * s * q, wx * wx + wz * wz * q], w = 1;   // (the slope's own two directions, laid flat)
+        if (v) { const h = [-gx * q, q, -gz * q], l = dot(v, h), t = nrm(brez(v, h, 1)), y = 1 - Math.max(Math.abs(l), 1 / RAZ); a = brez(a, t, y); b = brez(b, t, y); w = Math.max(0.04, -l); }
+        const add = (i, u, v) => { E[i] += w; E[i + 1] += w * K * u; E[i + 2] += w * K * v; }; add(p * 6, a[0] + a[1] * gx, b[0] + b[1] * gx); add(o * 6 + 3, a[2] + a[1] * gz, b[2] + b[1] * gz); } }
+    for (let r = 0; r < 160; r++) for (const k of L) { const a = k * 6, b = a - 6, c = a + 3, d = (k - W) * 6 + 3, w = E[a] + E[b] + E[c] + E[d]; if (!w) continue;
+      U[k] += 1.94 * ((E[a] * U[k + 1] - E[a + 1] + E[b] * U[k - 1] + E[b + 1] + E[c] * U[k + W] - E[c + 1] + E[d] * U[k - W] + E[d + 1]) / w - U[k]);
+      V[k] += 1.94 * ((E[a] * V[k + 1] - E[a + 2] + E[b] * V[k - 1] + E[b + 2] + E[c] * V[k + W] - E[c + 2] + E[d] * V[k - W] + E[d + 2]) / w - V[k]); }
+    return [U, V]; }
   function dalec(ctx, LM) {
     const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 };
     const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
     // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
-    // shadows, and bar(x, z, f, d, i, j): a vertex's uv, colour and aGoz
-    const streha = (K, od, D1, up, mt, sen, bar) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4), OD = new Float32Array(W * (nz + 1)).fill(-1);
+    // shadows (then its picture is unfolded onto the slope: razgrni), and bar(x, z, f, d, i, j): a vertex's uv, colour and aGoz
+    const streha = (K, od, D1, up, mt, sen, bar) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4), OD = new Float32Array(W * (nz + 1)).fill(-1), ok = new Uint8Array(W * (nz + 1));
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * K, z = z0 + j * K, k = j * W + i, d = DD[k] = vrDist(x, z), o = OD[k] = d > D1 + 3 * K ? -1 : od(x, z, d); if (o < -3 * K || d > D1 + 3 * K) continue;
-        const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); }
+        const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); ok[k] = 1; }
+      const uv = sen && razgrni(K, x0, z0, W, H, ok);
       for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], D = [], I = [], id = new Map();
         const v = (i, j) => { const k = j * W + i; if (id.has(k)) return id.get(k); const f = A[k], h = H[k], hl = i > 0 && H[k - 1] ? H[k - 1] : h, hr = i < nx && H[k + 1] ? H[k + 1] : h, hu = j > 0 && H[k - W] ? H[k - W] : h, hd = j < nz && H[k + W] ? H[k + W] : h;
-          const x = x0 + i * K, z = z0 + j * K, b = bar(x, z, f, DD[k], i, j); P.push(x, h, z); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(b[0], b[1]); C.push(b[2], b[3], b[4]); D.push(b[5]); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
+          const x = x0 + i * K, z = z0 + j * K, b = bar(x, z, f, DD[k], i, j); P.push(x, h, z); Q.push(...nrm([hl - hr, 2 * K, hu - hd])); U.push(uv ? uv[0][k] / 6 : b[0], uv ? uv[1][k] / 6 : b[1]); C.push(b[2], b[3], b[4]); D.push(b[5]); id.set(k, P.length / 3 - 1); return P.length / 3 - 1; };
         for (let j = r0; j < Math.min(nz, r0 + PAS); j++) for (let i = 0; i < nx; i++) { const k = j * W + i, o = Math.min(OD[k], OD[k + 1], OD[k + W], OD[k + W + 1]), dm = Math.max(DD[k], DD[k + 1], DD[k + W], DD[k + W + 1]); if (o < 0 || dm > D1) continue;
           const a = v(i, j), b = v(i + 1, j), c = v(i, j + 1), e = v(i + 1, j + 1); I.push(a, c, b, b, c, e); }
         if (!I.length) continue;
@@ -877,9 +894,9 @@
           const q = new THREE.Mesh(g, mt); q.name = 'tapini-dalec'; q.receiveShadow = sen; q.matrixAutoUpdate = false; root.add(q); st.tris += I.length / 3; st.meshes++; }); } };
     // the undergrowth between the trees, from under the strip's outer edge on, with the strip's own picture (tall grass where no forest stands); at its end the terrain's colour
     const T0 = tlaSliki(low).mean;
-    // (all the ground here falls towards +x, to the river: its height moves the picture along, so that it is not drawn out into streaks on the steep side)
-    streha(5, (x, z, d) => { const n = vrNear(x, z); return n.i < 0 ? d - 21 : n.d - pasO[n.lat > 0 ? 1 : 0][n.i * PK + PK - 1] + 7; }, DALEC + 18, (o, r, f) => lerp(-1.6, lerp(0.35, 0.8 + 1.5 * r, sstep(0.1, 0.6, f)), sstep(0, 8, o)), basMat(low), true,
-      (x, z, f, d) => { const c = odten(x, z), g = ctx.gColAt(x, z), w = sstep(DALEC + (low ? 2 : 10), DALEC + (low ? 16 : 24), d); return [(x - 0.9 * vrGround(x, z)) / 5, z / 6, ...[0, 1, 2].map((j) => lerp(c[j], clamp(g[j] / T0[j], 0.3, 3), w)), 1]; });
+    // (a cell is left out as soon as one of its corners lies before the net's beginning, so it begins anywhere within the first 5 to 7 m: it stays 1.6 m under the ground that far, 9 m before the bank's end on the right and 11 m on the left)
+    streha(5, (x, z, d) => { const n = vrNear(x, z); return n.i < 0 ? d - 21 : n.d - pasO[n.lat > 0 ? 1 : 0][n.i * PK + PK - 1] + (n.lat > 0 ? 9 : 11); }, DALEC + 18, (o, r, f) => lerp(-1.6, lerp(0.35, 0.8 + 1.5 * r, sstep(0.1, 0.6, f)), sstep(1.2, 8.8, o)), basMat(low), true,
+      (x, z, f, d) => { const c = odten(x, z), g = ctx.gColAt(x, z), w = sstep(DALEC + (low ? 2 : 10), DALEC + (low ? 16 : 24), d); return [0, 0, ...[0, 1, 2].map((j) => lerp(c[j], clamp(g[j] / T0[j], 0.3, 3), w)), 1]; });
     if (low) return;
     // the crowns (a forest ends with a step, not a ramp; over the shared mist sheets, which lie 2, 6 and 10 m over the ground: a sloping roof cut them into pale shards)
     // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
