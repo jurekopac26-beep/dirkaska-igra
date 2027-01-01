@@ -35,3 +35,13 @@ Prej je stanje po 2. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
 - 2160 m: gola zemlja ob asfaltu v senci dreves. [prej](k3-prej-2160.jpg) · [potem](k3-potem-2160.jpg)
 - 4130 m: krošnje dreves levo in desno zgoraj, zemlja za zelenim pasom. [prej](k3-prej-4130.jpg) · [potem](k3-potem-4130.jpg)
 - 6479 m: grmovje na strmi brežini levo, krošnja drevesa desno. [prej](k3-prej-6479.jpg) · [potem](k3-potem-6479.jpg)
+
+## 4. krog (krog videza 21)
+
+Prej je stanje po 3. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
+
+- 60 m: makadamska pot levo ima kolesnice in travo na sredini (prej rjav trak). [prej](k4-prej-60.jpg) · [potem](k4-potem-60.jpg)
+- 950 m: kamni v potoku levo. [prej](k4-prej-950.jpg) · [potem](k4-potem-950.jpg)
+- 5350 m: pot s kolesnicama desno, betonski zid s kapo, trava sega do zidu. [prej](k4-prej-5350.jpg) · [potem](k4-potem-5350.jpg)
+- 5430 m: pot do hišice desno, betonski zidovi. [prej](k4-prej-5430.jpg) · [potem](k4-potem-5430.jpg)
+- 6790 m: pot levo, ustji podhodov levo in desno z betonskimi zidovi in ravnimi tlemi. [prej](k4-prej-6790.jpg) · [potem](k4-potem-6790.jpg)
