@@ -39,7 +39,8 @@ def game_line():
 #      climb from the lake up the hill (~78 m); only the lakeside quay kept at least 2.4 m above the lake (the surface model dips into the water there),
 #      the two bridges over the water (Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake) level at 2.6 m above it ----
 BRIDGES = [[a, b] for a, b in J['bridges'] if b - a > 20]   # (the short ones are culverts: no parapets)
-PRE = json.load(open(os.path.join(HERE, 'zurich-prehodi.json')))   # (the free ways across the rails, user 1. 1. 2027 (P26): rows of def.prehodi, each along the middle of the tracks' opening in the barrier, its height the drawn ground's)
+PRE = json.load(open(os.path.join(HERE, 'zurich-prehodi.json')))
+OZN = json.load(open(os.path.join(HERE, 'zurich-oznake.json')))   # talne oznake (metri kroga igre), izmerjene na swisstopo SWISSIMAGE 10 cm   # (the free ways across the rails, user 1. 1. 2027 (P26): rows of def.prehodi, each along the middle of the tracks' opening in the barrier, its height the drawn ground's)
 def game_heights(Pn):
     s0 = np.arange(NP) * STEP
     hs = ndimage.gaussian_filter1d(H, 6, mode='wrap')
@@ -62,7 +63,7 @@ TRAM = [[1475, 2080], [3210, 4700], [4765, 4970, -1.0], [5765, 6315], [6800, 692
 #      relative: lanes on the left (against the race), on the right (with it), flags: L / R a cycle lane on the race's left / right, B a bus
 #      lane on the left, D a divided road (two carriageways, a traffic island between them); the junctions and squares without lanes left out ----
 LANES = [  # [from, to, left, right, flags] (s on the tool's line)
-    (0, 330, 2, 3, ''), (330, 657, 2, 2, ''),                                   # Utoquai
+    (0, 9, 2, 3, ''), (9, 330, 1, 3, ''), (330, 657, 2, 2, ''),                                   # Utoquai
     (657, 1344, 1, 1, ''), (1344, 1444, 1, 1, 'R'), (1444, 1475, 0, 1, 'R'),     # Feldeggstrasse, Zollikerstrasse
     (1489, 1538, 0, 1, ''), (1538, 1588, 2, 2, 'L'), (1588, 1667, 1, 2, ''), (1667, 1850, 1, 1, ''), (1850, 1984, 1, 1, 'R'),   # Klosbachstrasse
     (1984, 2064, 0, 1, ''), (2064, 2203, 1, 1, 'R'), (2203, 2295, 1, 1, ''), (2295, 2377, 1, 1, 'R'), (2377, 2429, 1, 1, ''),
@@ -84,11 +85,6 @@ LANES = [  # [from, to, left, right, flags] (s on the tool's line)
 ]
 LFLAG = {'L': 1, 'R': 2, 'B': 4, 'D': 16}
 
-# ---- the marked pedestrian crossings over the course (OSM's highway=crossing nodes on its ways with crossing=marked / zebra / uncontrolled /
-#      traffic_signals or crossing:markings, 14. 12. 2026; s on the tool's line) ----
-CROSS = [8, 115, 342, 667, 1112, 1137, 1352, 1434, 1467, 1499, 1657, 1679, 1732, 1747, 1804, 1872, 1892, 1994, 2044, 2087, 2219, 2269, 2419,
-         2444, 2511, 2921, 2941, 3116, 3200, 3285, 3310, 3570, 3817, 4017, 4180, 4297, 4390, 4635, 4660, 4710, 4748, 4762, 4940, 4969, 5014,
-         5040, 5127, 5345, 5500, 5637, 5677, 5737, 6778, 6943, 6988, 7053]
 
 # ---- half widths by road (metres after the start line): the streets as wide as a race needs, the narrow streets of the town and the hill
 #      narrower, the quays, Central, Bahnhofstrasse and the Quaibrücke the widest ----
@@ -298,6 +294,12 @@ var ZH_DATA = """
 
 def build_world():
     P, Ln = game_line(); M = 700; sc = Ln / L
+    A_ = np.asarray(P, float)[:, :2]; D_ = np.roll(A_, -1, axis=0) - A_; l_ = np.hypot(D_[:, 0], D_[:, 1]); S_ = np.concatenate([[0], np.cumsum(l_)])[:-1]; f_ = Ln / l_.sum()
+    def lap(s):   # mesto na črti orodja -> metri kroga igre: najbližja točka končne črte (ovinki so prirezani, en sam faktor zgreši do 50 m)
+        if s <= 0: return 0.0
+        if s >= L: return Ln
+        q = LINE[sidx(s)][:2]; t = np.clip(((q - A_) * D_).sum(1) / np.maximum(l_ * l_, 1e-9), 0, 1); e = np.hypot(*(A_ + D_ * t[:, None] - q).T); m = (S_ + t * l_) * f_
+        e[np.abs((m - s * sc + Ln / 2) % Ln - Ln / 2) > 80] = 1e9; return float(m[int(e.argmin())])
     x0 = math.floor((P[:, 0].min() - M) / 32) * 32; z0 = math.floor((P[:, 1].min() - M) / 32) * 32
     x1 = P[:, 0].max() + M; z1 = P[:, 1].max() + M
     gd, ad = grid('dem'); c = 32; nx = int(math.ceil((x1 - x0) / c)) + 1; nz = int(math.ceil((z1 - z0) / c)) + 1
@@ -360,8 +362,8 @@ def build_world():
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],
-        'lanes': [[round(a_ * sc, 1), round(min(b_, L) * sc, 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
-        'cross': [round(c_ * sc, 1) for c_ in CROSS],
+        'lanes': [[round(lap(a_), 1), round(lap(min(b_, L)), 1), nl, nr, sum(LFLAG[c] for c in fl)] for a_, b_, nl, nr, fl in LANES],
+        'cross': OZN['prehodi'], 'paint': {'arrows': OZN['puscice'], 'stops': OZN['stop'], 'words': OZN['napisi'], 'rings': OZN['krogi'], 'ramps': OZN['klancine'], 'red': OZN['rdece'], 'yellow': OZN['rumene']},
         'parts': [p[:5] + [p[5:]] for p in PARTS if p[0] < len(J['landmarks'])],
         'street': STREET,
         'roof': ROOF,
