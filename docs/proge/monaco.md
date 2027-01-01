@@ -279,6 +279,7 @@ Proga je primerjana z OpenStreetMap, 30-metrskim višinskim modelom in ESA World
 - Na strmih brežinah ob progi raste okoli 140 nizkih grmov; lega je ocena po naklonu. Drevesa in njihove vrste so že po OpenStreetMap, zato niso spremenjena.
 - Palme, svetilke in grmi stojijo na narisani brežini. Deset palm ob ograji, ki so stale na robu stranskih ulic, stoji na tlakovanem pasu ob ograji.
 - Temna okolica predora je prerez za kamero nad cesto; vožnje, luči in kapljic ne spremeni.
+- Med 2010 in 2900 m pred ograjo ni več ozkega peščenega pasu: tlak obale gre tik za ograjo pod asfalt.
 
 Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 222 klicev in 677 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 322 klicev in 791 tisoč oglišč (prej 317 in 791).
 

@@ -755,7 +755,9 @@
         const sdAt = (i, j) => SD[Math.min(P.snz - 1, j) * P.snx + Math.min(P.snx - 1, i)], byTun = (i, j, x, z) => { if (sdAt(i, j) > 26) return false; const n = nearest(x, z), st = n.i * T.ds; return n.i >= 0 && st > P.ts0 - 4 && st < P.ts1; };
         // desno od proge (nad 26 m od morja) je ploskev ravna v višini ceste, brežina se dvigne iz nje: višinski model bi jo nagnil po pobočju
         // tik ob bankini (pod 2,2 m) meja razdalje do morja šteje desetkrat bolj: sicer bi odrezala kos ob ograji in skozi vrzel bi se videlo morje
-        const vc = (i, j) => { const key = j * nx1 + i; let v = VC.get(key); if (v) return v; const x = x0 + i * c, z = z0 + j * c, hr = H(x, z), yg = inB(x, z, 9) ? gmAt(x, z).y : -9, sd = sdAt(i, j), cx = clr(x, z), pad = sd > 26 && cx < 16 && (sd > 34 || hr - yg > 1.5), y = Math.min(Math.max(1.4, hr) + 0.02, pad ? HYi(nearest(x, z).i) + 0.12 : 1e9), lm = 0.06 + 0.34 * clamp((26 - sdAt(i, j)) / 8, 0, 1); if (yg > 3 && byTun(i, j, x, z)) { VC.set(key, v = [x, Math.max(y, yg + 0.15), z, Math.min(clr(x, z) - 0.1, (20 - sdAt(i, j)) * 0.05 + 0.01)]); return v; } VC.set(key, v = [x, yg < y + lm ? Math.max(y, yg + 0.04) : y, z, yg > -9 ? Math.min(y - yg + lm, clr(x, z) - 0.1, ((pad && cx < 9 && hr - yg > 1.5 ? 52 : 34) - sd) * (cx < 2.2 ? 0.5 : 0.05)) : -1]); return v; };
+        // rob ob cesti (do 0,45 m za črto ograje, kamor še sega asfalt) gre pod asfalt: pred ograjo ni peščenega pasu, za njo ostane ploskev ravna, obris je isti
+        const podAsf = (p) => { const n = nearest(p[0], p[2]); if (n.i >= 0) p[1] = Math.min(p[1], HYi(n.i) - 0.6); };
+        const vc = (i, j) => { const key = j * nx1 + i; let v = VC.get(key); if (v) return v; const x = x0 + i * c, z = z0 + j * c, hr = H(x, z), yg = inB(x, z, 9) ? gmAt(x, z).y : -9, sd = sdAt(i, j), cx = clr(x, z), pad = sd > 26 && cx < 16 && (sd > 34 || hr - yg > 1.5), y = Math.min(Math.max(1.4, hr) + 0.02, pad ? HYi(nearest(x, z).i) + 0.12 : 1e9), lm = 0.06 + 0.34 * clamp((26 - sdAt(i, j)) / 8, 0, 1); if (yg > 3 && byTun(i, j, x, z)) { VC.set(key, v = [x, Math.max(y, yg + 0.15), z, Math.min(cx - 0.1, (20 - sdAt(i, j)) * 0.05 + 0.01), cx - 0.45]); return v; } VC.set(key, v = [x, yg < y + lm ? Math.max(y, yg + 0.04) : y, z, yg > -9 ? Math.min(y - yg + lm, cx - 0.1, ((pad && cx < 9 && hr - yg > 1.5 ? 52 : 34) - sd) * (cx < 2.2 ? 0.5 : 0.05)) : -1, cx - 0.45]); return v; };
         const flat = (p, q, r, t) => Math.abs(p[1] + (r[1] - p[1]) * t - q[1]) < 0.06;
         // stopnja med zgornjo in spodnjo cesto je brežina (zemlja, skala in rastje), ne postavljena plošča
         const brez = (L) => { let a = 1e9, b = -1e9; for (const q of L) { a = Math.min(a, q[1]); b = Math.max(b, q[1]); } return b - a > 1; };
@@ -763,10 +765,13 @@
           for (let i = 0; i < P.snx; i++) { const x = x0 + (i + 0.5) * c, z = z0 + (j + 0.5) * c;
             if (P.sm[j * P.snx + i] || !inB(x, z, 9) || dg(x, z) > 150 || (gmAt(x, z).y > 6 && !byTun(i, j, x, z))) { flush(i); continue; }
             const Q = [vc(i, j), vc(i + 1, j), vc(i + 1, j + 1), vc(i, j + 1)]; let k = 0; for (const q of Q) if (q[3] > 0) k++; if (k) PO.set(j * nx1 + i, Q);
-            if (k === 4 && !brez(Q)) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
+            if (k === 4 && !brez(Q) && Q.every((q) => q[4] >= 0)) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
             flush(i); if (!k) continue; const o = [];
-            for (let q = 0; q < 4; q++) { const A = Q[q], B2 = Q[(q + 1) % 4]; if (A[3] > 0) o.push(A.slice(0, 3)); if (A[3] > 0 !== B2[3] > 0) { const t = A[3] / (A[3] - B2[3]); o.push([lerp(A[0], B2[0], t), lerp(A[1], B2[1], t), lerp(A[2], B2[2], t)]); } }
-            const br = brez(o), g = (br ? grs : quay).get(x, z), cb = br ? [0.95, 1.02, 0.82] : cq, UV = br ? (p) => [p[0] / 6, -p[2] / 6] : QU; for (let q = 1; q + 1 < o.length; q += 2) { const d = o[q + 2] || o[q + 1]; g.quadUp(o[0], o[q], o[q + 1], d, [cb, cb, cb, cb], [UV(o[0]), UV(o[q]), UV(o[q + 1]), UV(d)]); } }
+            for (let q = 0; q < 4; q++) { const A = Q[q], B2 = Q[(q + 1) % 4]; if (A[3] > 0) o.push([A[0], A[1], A[2], A[4]]); if (A[3] > 0 !== B2[3] > 0) { const t = A[3] / (A[3] - B2[3]); o.push([lerp(A[0], B2[0], t), lerp(A[1], B2[1], t), lerp(A[2], B2[2], t), lerp(A[4], B2[4], t)]); } }
+            const br = brez(o), g = (br ? grs : quay).get(x, z), cb = br ? [0.95, 1.02, 0.82] : cq, UV = br ? (p) => [p[0] / 6, -p[2] / 6] : QU, za = [], pod = [];
+            for (let q = 0; q < o.length; q++) { const A = o[q], B2 = o[(q + 1) % o.length]; (A[3] >= 0 ? za : pod).push(A); if (A[3] >= 0 !== B2[3] >= 0) { const t = A[3] / (A[3] - B2[3]), p = [lerp(A[0], B2[0], t), lerp(A[1], B2[1], t), lerp(A[2], B2[2], t)]; za.push(p); pod.push(p); } }
+            for (const p of pod) if (p[3] < 0) podAsf(p);
+            for (const L of [za, pod]) for (let q = 1; q + 1 < L.length; q += 2) { const d = L[q + 2] || L[q + 1]; g.quadUp(L[0], L[q], L[q + 1], d, [cb, cb, cb, cb], [UV(L[0]), UV(L[q]), UV(L[q + 1]), UV(d)]); } }
           flush(P.snx); } }
       let prev = null;
       for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n]; if (onB(a) && onB(b)) { prev = null; continue; }
