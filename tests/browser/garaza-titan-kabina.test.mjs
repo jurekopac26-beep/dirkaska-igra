@@ -2,7 +2,7 @@
 // js/garage3d.js cabTilt):
 // 1. A tap on the engine's place tips the cab about its front hinge: the cab's vertices move forward and up, none below the floor, the inner
 //    block is drawn, the budget holds (300 draw calls, 900 thousand vertices).
-// 2. It comes back exactly: on closing, on quick opening and closing, on the menu's exit and on a change of car (positions bit for bit, the draw range).
+// 2. It comes back exactly: on closing, on quick opening and closing, on the second tap and on a change of car (positions bit for bit, the draw range).
 // 3. The other cars are as before (no flag: the bonnet's own way).
 // 4. Every bought part, in all options of its place, is whole on the cab or whole on the frame (the review of 24. 12.).
 // 5. CISTERNA, AVTOVOZ and VETRNICA tip their cabs the same way (the user's decision of 24. 12.): the same checks, 4. too.
@@ -57,18 +57,19 @@ try {
     await page.evaluate(() => { const G = __garage.G; for (let i = 0; i < 5; i++) { G.openPart('hood'); G.bayCam(true); G.openPart('hood', false); G.bayCam(false); } G.openPart('hood'); G.openPart('hood', false); });
     await down(); s = await same();
     T.check('after quick taps the cab is back exactly', s.n === 0 && s.dr === s.outer, JSON.stringify(s));
-    // (the tap's own way: js/garage.js onTap opens it, the menu's exit (closeMenu → hoodOff) brings it back. The camera home first (on a
-    // busy machine it was still on its way when the cab stood shut) and the tap in the same step as the search: found from a moving
-    // camera, the point was the lift's by the time of the tap (B742))
-    const hit = await page.evaluate(() => { const G = __garage.G; __garage.advance(2); const c = G.renderer.domElement.getBoundingClientRect();
+    // (the tap's own way, js/garage-klik.js: the first tap on the cab tips it, the next one on it, where it now is, brings it back, as every car's
+    // bonnet. The camera home first and the tap in the same step as the search: found from a moving camera, the point was the lift's by the
+    // time of the tap (B742))
+    const tapCab = () => page.evaluate(() => { const G = __garage.G; __garage.advance(2); const c = G.renderer.domElement.getBoundingClientRect();
       for (let y = 0.2; y < 0.8; y += 0.02) for (let x = 0.1; x < 0.9; x += 0.04) { const h = G.pick(c.left + c.width * x, c.top + c.height * y); if (h && h.key === 'car:hood' && h.part === 'hood') { const at = [c.left + c.width * x, c.top + c.height * y]; __garage.onTap(...at); return { at, open: G.isOpen('hood') }; } } return null; });
+    const hit = await tapCab();
     T.check('a tap on the cab finds the engine\'s part', !!hit, JSON.stringify(hit));
     if (hit) {
       T.check('the tap tips the cab', hit.open === true, JSON.stringify(hit));
-      await page.waitForFunction(() => __garage.G.cabUp > 0.2, null, { timeout: 60000 });
-      await page.evaluate(() => __garage.closeMenu());
+      await page.waitForFunction(() => __garage.G.cabUp === 1, null, { timeout: 60000 });
+      const off = await tapCab(); T.check('a tap on the tipped cab shuts it', !!off && off.open === false, JSON.stringify(off));
       await down(); s = await same();
-      T.check('the exit brings the cab back exactly', s.n === 0 && s.dr === s.outer, JSON.stringify(s));
+      T.check('after it the cab is back exactly', s.n === 0 && s.dr === s.outer, JSON.stringify(s));
     }
     await page.evaluate(() => { const G = __garage.G; G.openPart('hood'); G.bayCam(true); });
     await page.waitForFunction(() => __garage.G.cabUp > 0.3, null, { timeout: 60000 });
