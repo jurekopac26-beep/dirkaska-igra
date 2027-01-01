@@ -29,7 +29,7 @@ try {
   const all = await page.evaluate(() => Core.TRACKS.filter(d => !d.variantOf && !d.hidden && !MENU.stanje(d)).length);
   let o = await see();
   T.check('a new device: the full edition with the number of its tracks', o.ime === 'FULL' && o.n === all + ' tracks' && o.key === 'tdgp-career', JSON.stringify(o));
-  T.check('full: the career begins with the Start Cup', o.first === 'o-start', o.first); const zacFull = o.zac;
+  T.check('full: the career begins with the first free road\'s race', o.first === 'o-dirka-chapman', o.first); const zacFull = o.zac;
   for (const [w, h] of [[412, 915], [360, 640], [320, 568], [844, 390], [667, 375], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(350); if (process.env.SLIKE) await page.screenshot({ path: process.env.SLIKE + '/full-' + w + 'x' + h + '.png' }); const s = await see();
     T.check('the button is free of the others at ' + w + '×' + h, clean(s), JSON.stringify(s));
@@ -49,7 +49,7 @@ try {
   await save('tdgp-career', 5300); await page.reload(); await ready(); o = await see();
   const F = await page.evaluate(() => MENU.PROSTE);
   T.check('free: the button says so', o.ime === 'FREE' && o.n === F.length + ' tracks' && F.length === 8, JSON.stringify([o.ime, o.n]));
-  T.check('free: the career begins as the full one\'s, with the Start Cup; only the free tracks are not locked for the full edition', o.first === 'o-start' && o.zac === zacFull && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
+  T.check('free: the career begins as the full one\'s, with the same race; only the free tracks are not locked for the full edition', o.first === 'o-dirka-chapman' && o.zac === zacFull && o.proge.every(id => F.includes(id)), JSON.stringify([o.first, o.proge]));
   T.check('free: an event of a paid track does not start', await page.evaluate(() => __game.kariera().krog.dogodki.find(e => e.id === 'k-europe').gumb.en === 'FULL VERSION' && Menu && !__game.race));
   T.check('free: the menu has every track, all but the free ones locked', (await list()).length === all && await page.evaluate(() => { const L = Menu.debug().tracks, z = L.filter(id => MENU.zaklenjena(Core.TRACKS.find(d => d.id === id))); return z.length === L.length - MENU.PROSTE.length && !z.some(id => MENU.PROSTE.includes(id)); }));
   // a locked track in the menu: its flyover plays (the film goes on), Race!, the pad's start, the quick list and the game's own ways do not race it

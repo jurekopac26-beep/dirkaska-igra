@@ -46,7 +46,7 @@ try {
   await reload(old);
   const a = await page.evaluate(() => { const g = window.__game; return { v: g.career.v, pot: g.career.pot, disk: localStorage.getItem('tdgp-career'), view: g.kariera() }; });
   T.check('a career of before 1.0 (v 1, no path): the path added in stage 1, nothing won; still v 1 in memory, the save on the disk as it was',
-    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [], zac: 1 }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
+    a.v === 1 && canon(a.pot) === canon({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [], zac: 1, red: 1 }) && a.disk === JSON.stringify(old), JSON.stringify({ v: a.v, pot: a.pot, disk: a.disk }));
   const va = a.view;
   const ev1 = (v, n) => v.stopnje[n - 1].pokali.filter(c => c.kind !== 'razred');
   T.check('its view: stage 1 open (its events open, none won; 9★ open the next), stage 2 locked (its class cup Športni avti too, the kaze owned); stage 1\'s class cups by the cars owned (Mali avti: the LEV S; no racing car), Superavti locked; the money; no first win',
