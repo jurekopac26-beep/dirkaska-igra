@@ -18,3 +18,18 @@ Kamera za avtom, VISOKA, podnevi, suho. Številka v imenu so metri od štartne �
 ## Plošče trga ob spomeniku (prenos K1665)
 - `K1665-840-prej.jpg` / `K1665-840-potem.jpg`: trg od daleč.
 - `K1665-855-prej.jpg` / `K1665-855-potem.jpg`: trg od blizu.
+
+## P18, 1. krog: videz po virih
+»prej« je stanje pred krogom (s popravki P14 in P26), »potem« konec 1. kroga.
+- `P18-1-0-prej.jpg` / `P18-1-0-potem.jpg`: štart; rob ceste s travo in golimi zaplatami namesto gladke preproge, skladi apnenca na pobočju desno.
+- `P18-1-300-prej.jpg` / `P18-1-300-potem.jpg`: oba roba ceste (trava, pesek, prst) in pobočje desno.
+- `P18-1-585-prej.jpg` / `P18-1-585-potem.jpg`: trava in goli pesek ob cesti, grmi z listi, skladi na skalah.
+- `P18-1-1000-prej.jpg` / `P18-1-1000-potem.jpg`: pobočje kanjona levo zgoraj, skladi apnenca desno.
+- `P18-1-1196-prej.jpg` / `P18-1-1196-potem.jpg`: razgledišče; peščena tla ploščadi, grmi z listi namesto oglatih krogel.
+- `P18-1-1400-prej.jpg` / `P18-1-1400-potem.jpg`: odcep levo, terase desno.
+- `P18-1-1700-prej.jpg` / `P18-1-1700-potem.jpg`: široka bankina in prehod v pobočje.
+- `P18-1-1900-prej.jpg` / `P18-1-1900-potem.jpg`: druga stran kanjona levo, skladi apnenca desno.
+- `P18-1-2200-prej.jpg` / `P18-1-2200-potem.jpg`: skale ob robu, kanjon levo.
+- `P18-1-2432-prej.jpg` / `P18-1-2432-potem.jpg`: razgledišče nad prepadom (peščena tla desno), kanjon po Sentinel-2.
+- `P18-1-2600-prej.jpg` / `P18-1-2600-potem.jpg`: kanjon levo brez sivega roba, skladi apnenca desno.
+- `P18-1-2800-prej.jpg` / `P18-1-2800-potem.jpg`: pobočje desno.
