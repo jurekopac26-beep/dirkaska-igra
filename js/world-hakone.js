@@ -321,18 +321,24 @@
   const HKAT = 0.42;   // (the leaves' alpha test)
   function hkLeafTex() {
     const S = 512, C = 256, px = new Uint8Array(S * S * 4), R = rng(8101);
-    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 185;   // (between the leaves their mean grey: no dark rims)
+    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 104;   // (between the leaves their mean grey: no dark rims)
     const leaf = (cell, x, y, a, l, w, v, lance) => {   // (from its stem x, y along a; l long, w wide, of the grey v, one half of it in shade)
       const X0 = (cell % 2) * C, Y0 = (cell >> 1) * C, ca = Math.cos(a), sa = Math.sin(a), r = l * C + 1;
       for (let j = Math.max(3, Math.floor(y * C - r)); j <= Math.min(C - 4, y * C + r); j++) for (let i = Math.max(3, Math.floor(x * C - r)); i <= Math.min(C - 4, x * C + r); i++) {
         const dx = i / C - x, dy = j / C - y, u = (dx * ca + dy * sa) / l, t = (dy * ca - dx * sa) / w * 2; if (u < 0 || u > 1) continue;
         const hw = lance ? Math.min(1, u * 7) * Math.pow(1 - u, 0.8) : Math.pow(Math.sin(Math.PI * u), 0.75); if (Math.abs(t) > hw) continue;
         const k = ((Y0 + j) * S + X0 + i) * 4, q = Math.min(255, v * (Math.abs(t) < 0.12 ? 1.1 : t > 0 ? 1 : 0.86) * (0.82 + 0.18 * u)); px[k] = q * 0.98; px[k + 1] = q; px[k + 2] = q * 0.9; px[k + 3] = 255; } };
-    for (let k = 0; k < 620; k++) { const a = R() * TAU, d = (0.36 + 0.06 * Math.sin(a * 5 + 1)) * Math.sqrt(R()); leaf(0, 0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, a + (R() - 0.5) * 2.6, 0.048 + R() * 0.024, 0.028 + R() * 0.011, 115 + 130 * k / 620 + R() * 12, false); }
-    for (let b = 0; b < 11; b++) { const bx = 0.04 + 0.92 * (b + 0.2 + R() * 0.6) / 11, ye = 0.05 + R() * 0.24, ln = (R() - 0.5) * 0.12;
-      for (let y = 0.95; y > ye; y -= 0.017) { const f = (0.95 - y) / 0.9; for (const sd of [-1, 1]) leaf(1, bx + ln * f, y, -Math.PI / 2 + sd * (0.35 + R() * 0.35), 0.085 + R() * 0.03, 0.03, 105 + 130 * f + R() * 14, true); } }
-    for (let k = 0; k < 260; k++) { const a = R() * TAU, d = (0.38 + 0.05 * Math.sin(a * 5)) * Math.sqrt(R()), x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d, o = R() * TAU, v = 125 + 115 * k / 260 + R() * 12;
-      for (let q = -2; q <= 2; q++) leaf(2, x, y, o + q * 0.62, 0.046 - Math.abs(q) * 0.006, 0.02, v, true); }
+    /* (1. 1. 2027) leaves half the size they were, in lit clumps over dark ones: the crown's depth lies in the picture itself, as behind a gap of one card another as bright
+       as itself stands; the cedar's round bunches of needles, each dark at its heart and light at its tips */
+    const clump = (x, y, o) => 0.5 + 0.25 * (Math.sin(x * 23 + y * 9 + o) + Math.sin(y * 25 - x * 12 + o * 2.3)), rag = (a) => 0.365 + 0.045 * Math.sin(a * 5 + 1) + 0.035 * Math.sin(a * 11 + 2);   // (clump: 0-1, patches of about a seventh of the picture)
+    for (let k = 0; k < 520; k++) { const a = R() * TAU, d = rag(a) * Math.sqrt(R()); leaf(0, 0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, a + (R() - 0.5) * 2.8, 0.045 + R() * 0.015, 0.028 + R() * 0.01, 34 + R() * 26, false); }
+    for (let k = 0; k < 1700; k++) { const a = R() * TAU, d = rag(a) * 1.04 * Math.sqrt(R()), x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d, q = k / 1700, n = clump(x, y, 1), a1 = a + (R() - 0.5) * 2.8, l = 0.034 + R() * 0.018, w = 0.022 + R() * 0.009, j = R(); if (n < 0.3 + q * 0.3) continue;
+      leaf(0, x, y, a1, l, w, 60 + 165 * q * (0.45 + 0.75 * n) + j * 34, false); }
+    for (let k = 0; k < 420; k++) { const y = 0.97 - R() * 0.84; leaf(1, 0.02 + R() * 0.96, y, -Math.PI / 2 + (R() - 0.5) * 0.9, 0.1 + R() * 0.05, 0.03, 30 + R() * 20, true); }
+    for (let r = 0; r < 8; r++) for (let b = 0; b < 7; b++) { const y = 0.9 - r * 0.106 + (R() - 0.5) * 0.06, x = 0.02 + 0.96 * (b + (r % 2) * 0.5 + 0.1 + R() * 0.5) / 7.3, s = 1 + R() * 0.5, tn = 0.7 + R() * 0.45;
+      for (let k = 0; k < 26; k++) { const q = k / 26, sp = (1 - q * 0.45) * 1.2; leaf(1, x + (R() - 0.5) * 0.06 * s, y + (0.02 - q * 0.02) * s, -Math.PI / 2 + (R() - 0.5) * 2 * sp, (0.1 - q * 0.034) * s * (0.8 + R() * 0.4), 0.019 + R() * 0.008, Math.min(252, (48 + 205 * Math.pow(q, 1.2) + R() * 16) * tn), true); } }
+    for (let u = 0; u < 2; u++) for (let k = 0; k < (u ? 520 : 260); k++) { const a = R() * TAU, d = (rag(a) + 0.02) * Math.sqrt(R()), x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d, o = R() * TAU, n = clump(x, y, 4), q = k / 520, v = u ? 66 + 160 * q * (0.5 + 0.7 * n) + R() * 30 : 36 + R() * 24; if (u && n < 0.25 + q * 0.3) continue;
+      for (let i = -2; i <= 2; i++) leaf(2, x, y, o + i * 0.62, (u ? 0.036 : 0.05) - Math.abs(i) * 0.005, u ? 0.017 : 0.028, v, true); }
     for (let k = 0; k < 150; k++) leaf(3, 0.5 + (R() - 0.5) * 0.66, 0.04 + R() * 0.68, Math.PI / 2 + (R() - 0.5) * 2.7, 0.17 + R() * 0.09, 0.032 + R() * 0.014, 110 + 130 * k / 150 + R() * 12, true);
     for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const k = (j * S + i) * 4; px[k] = px[k + 1] = px[k + 2] = px[k + 3] = 255; }
     const cov = (p, m) => { let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] * m > HKAT * 255) n++; return n * 4 / p.length; }, c0 = cov(px, 1), mips = [{ data: px, width: S, height: S }];
@@ -412,13 +418,13 @@
      hydrangea (a mound of dark leaves under pale flower heads, the instance colour tints them blue, violet or pink), 5 sasa (lance leaves) ---- */
   function hkPlantGeo(kind) {
     const g = new GB(true), R = rng(930 + kind), rs = API.ROCK_SMOOTH, su = HKS; g.dUV = [6 / 512, 6 / 512];
-    const uvc = (c) => { const u = (c % 2) * 0.5 + 0.006, v = (c >> 1) * 0.5 + 0.006, d = 0.488; return [[u, v], [u + d, v], [u + d, v + d], [u, v + d]]; };
+    const uvc = (c) => { const e = c ? 0.006 : 0.03, u = (c % 2) * 0.5 + e, v = (c >> 1) * 0.5 + e, d = 0.5 - 2 * e; return [[u, v], [u + d, v], [u + d, v + d], [u, v + d]]; };
     const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k], nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
     // a crown of lobes round E (one on top, nl round it, their bottoms in the shade): each four cards of leaves lying on it like shingles, lit half as the lobe and half as the whole crown
     const crown = (E, rx, ry, nl, cell, h, c) => {
       const Q = uvc(cell), H = [E[0], E[1] - ry * 0.35, E[2]], a0 = R() * TAU;
       for (let l = 0; l <= nl; l++) {
-        const la = a0 + l / nl * TAU + (R() - 0.5) * 0.5, up = l === 0 ? 0.52 : (l % 2 ? 0.12 : -0.2) + R() * 0.16, q0 = l === 0 ? 0.06 : (l % 2 ? 0.56 : 0.7) + R() * 0.16, o = [E[0] + Math.cos(la) * q0 * rx, E[1] + up * ry, E[2] + Math.sin(la) * q0 * rx], tone = l === 0 ? 1.08 : 0.8 + R() * 0.36, hl = l === 0 ? h * 1.32 : h;
+        const la = a0 + l / nl * TAU + (R() - 0.5) * 0.5, up = l === 0 ? 0.52 : (l % 2 ? 0.12 : -0.2) + R() * 0.16, q0 = l === 0 ? 0.06 : (l % 2 ? 0.56 : 0.7) + R() * 0.16, o = [E[0] + Math.cos(la) * q0 * rx, E[1] + up * ry, E[2] + Math.sin(la) * q0 * rx], tone = l === 0 ? 1.08 : 0.74 + R() * 0.48, hl = l === 0 ? h * 1.32 : h;
         for (let k = 0; k < 4; k++) {
           const a = la + (k ? (k - 2) * 1.5 + (l === 0 ? k * 0.6 : 0) + (R() - 0.5) * 0.5 : 0), dy = k ? 0.25 + R() * 0.25 : 0.96, q = Math.sqrt(1 - dy * dy), rl = hl * (l === 0 ? (k ? 0.72 : 0.6) : 0.78 + R() * 0.3), m = [Math.cos(a) * q, dy, Math.sin(a) * q], p = [o[0] + m[0] * rl, o[1] + m[1] * rl * 0.8, o[2] + m[2] * rl];
           const t1 = nrm([m[2], 0, -m[0] + 1e-4]), t2 = [m[1] * t1[2] - m[2] * t1[1], m[2] * t1[0] - m[0] * t1[2], m[0] * t1[1] - m[1] * t1[0]], w = R() * TAU, cw = Math.cos(w), sw = Math.sin(w), tl = (R() - 0.5) * 0.9;
@@ -428,20 +434,34 @@
           const L = K.map(v => mul(c, tone * lerp(0.42, 1.22, clamp((v[1] - o[1] + h * 0.9) / (2 * h), 0, 1)) * lerp(0.75, 1.1, clamp((v[1] - E[1] + ry) / (2 * ry), 0, 1))));
           g.quadON(K[0], K[1], K[2], K[3], N[0], N[1], N[2], N[3], H, L[0], L[1], L[2], L[3], Q); } } };
     API.ROCK_SMOOTH = true;
+    /* the trees from close by (1. 1. 2027). Until now a cedar was five smooth skirts, a cone of plastic; a broadleaf stood on a square, pale post of up to 1.2 m, and from the
+       side the dark heart of its crown showed a smooth facet with a hard edge. Now a cedar's boughs lie like shingles round a dark heart, each with its own reach, droop and
+       tone; a broadleaf's trunk is round, as thin as in the woods, with three limbs, and leaves hang over the crown's lower edge. S: draws of their own, so the crowns keep theirs */
+    const S = rng(9310 + kind), heart = (y, r, h0, h1, c, a) => { const lo = mul(c, 0.3), mi = mul(c, 0.36), hi = mul(c, 0.5), I = [0, y, 0], rim = [0, 1, 2, 3, 4].map(i => { const b = a + i / 5 * TAU, q = r * (0.88 + S() * 0.24); return [Math.cos(b) * q, y + (S() - 0.5) * 0.05, Math.sin(b) * q]; });
+      const n = (p) => nrm([p[0] - I[0], (p[1] - I[1]) * 1.5, p[2] - I[2]]), W = [g.dUV, g.dUV, g.dUV], top = [0, y + h1, 0], bot = [0, y - h0, 0];
+      for (let i = 0; i < 5; i++) { const p = rim[i], q = rim[(i + 1) % 5]; g.triON(p, q, top, n(p), n(q), [0, 1, 0], I, mi, mi, hi, W[0], W[1], W[2]); g.triON(p, q, bot, n(p), n(q), [0, -1, 0], I, mi, mi, lo, W[0], W[1], W[2]); } };
+    const bole = (r, h, r2, lo, hi) => { const I = [0, h / 2, 0], W = g.dUV, moss = [lo[0] * 0.86, lo[1] * 0.98, lo[2] * 0.72];   // (moss at its foot)
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, b = (i + 1) / 5 * TAU, P = (w, q, y) => [Math.cos(w) * q, y, Math.sin(w) * q], na = P(a, 1, 0), nb = P(b, 1, 0);
+        g.quadON(P(a, r, -0.02), P(b, r, -0.02), P(b, r2, h), P(a, r2, h), na, nb, nb, na, I, moss, moss, hi, hi, [W, W, W, W]); } };
+    const limbs = (r, y0, y1, reach, col) => { for (let i = 0; i < 3; i++) { const a = (i + S() * 0.5) / 3 * TAU, ca = Math.cos(a), sa = Math.sin(a), y = y0 + i * 0.035, w = r * 0.75, e = [ca * reach, y1 + S() * 0.05, sa * reach], N = nrm([-sa, 0.3, ca]), W = g.dUV;
+      g.quadON([0, y - w, 0], [0, y + w, 0], [e[0], e[1] + w * 0.35, e[2]], [e[0], e[1] - w * 0.35, e[2]], N, N, N, N, [sa, y - 0.5, -ca], col, col, col, col, [W, W, W, W]); } };
+    const skirt = (y, r, h, cell, c) => { const Q = uvc(cell), a0 = S() * TAU; for (let i = 0; i < 6; i++) { const a = a0 + (i + (S() - 0.5) * 0.5) / 6 * TAU, ca = Math.cos(a), sa = Math.sin(a), q = r * (0.9 + S() * 0.25), yy = y + (S() - 0.5) * 0.06, w = h * (1.15 + S() * 0.3), tone = 0.8 + S() * 0.35, lo = mul(c, 0.5 * tone), hi = mul(c, 0.92 * tone);
+      const P = (s, u) => { const qq = q + u * h * 0.34; return [ca * qq - sa * s * w, yy + u * h, sa * qq + ca * s * w]; }, N = (s, u) => nrm([ca - sa * s * 0.6, 0.15 + u * 0.35, sa + ca * s * 0.6]);
+      g.quadON(P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), N(-1, -1), N(1, -1), N(1, 1), N(-1, 1), [0, yy, 0], lo, lo, hi, hi, Q); } };
     if (kind === 0) {
-      cyl(g, 0, -0.02, 0, 0.02, 0.34, 4, [0.36, 0.24, 0.17], null, 0.016);
-      const c = [0.15, 0.235, 0.135], Q = uvc(1); cone(g, 0, 0.26, 0, 0.19, 0.66, 5, mul(c, 0.35), mul(c, 0.5), 0.3);
-      [[0.22, 0.38, 0.27], [0.37, 0.34, 0.26], [0.52, 0.28, 0.24], [0.66, 0.2, 0.21], [0.79, 0.12, 0.21]].forEach(([y, r, h], k) => { const a0 = k * 0.66, rim = [];
-        for (let i = 0; i < 5; i++) rim.push([r * (0.84 + R() * 0.32), y + (R() - 0.5) * 0.05]);
-        for (let i = 0; i < 5; i++) { const A = a0 + i / 5 * TAU, B = a0 + (i + 1) / 5 * TAU, ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), p = rim[i], q = rim[(i + 1) % 5], rt = r * 0.1, tone = 0.88 + R() * 0.24;
-          const na = nrm([ca, 0.55, sa]), nb = nrm([cb, 0.55, sb]), lo = mul(c, 1.3 * tone), hi = mul(c, 0.72 * tone);
-          g.quadON([ca * p[0], p[1], sa * p[0]], [cb * q[0], q[1], sb * q[0]], [cb * rt, y + h, sb * rt], [ca * rt, y + h, sa * rt], na, nb, nb, na, [0, y, 0], lo, lo, hi, hi, Q); } });
+      bole(0.034, 0.36, 0.024, [0.27, 0.235, 0.205], [0.245, 0.205, 0.175]);
+      const c = [0.37, 0.44, 0.285], [[u0, v0], , [u1, v1]] = uvc(1), um = (u0 + u1) / 2; cone(g, 0, 0.25, 0, 0.16, 0.69, 5, mul(c, 0.22), mul(c, 0.3), 0.3);
+      [[0.2, 0.35, 0.25, 5], [0.31, 0.36, 0.24, 5], [0.43, 0.325, 0.23, 5], [0.56, 0.27, 0.21, 4], [0.68, 0.2, 0.2, 3], [0.79, 0.13, 0.19, 2]].forEach(([y, r, h, n], k) => { const a0 = k * 0.66 + S() * 0.3;
+        for (let i = 0; i < n; i++) { const a = a0 + (i + (S() - 0.5) * 0.4) / n * TAU, w = Math.PI / n * (n < 3 ? 0.8 : 1.12 + S() * 0.3), rr = r * (0.7 + S() * 0.55), yy = y + (S() - 0.5) * 0.08, tone = 0.72 + S() * 0.5, P = (b, q, yq) => [Math.cos(b) * q, yq, Math.sin(b) * q];
+          const A = P(a - w, rr * 0.8, yy + h * 0.16), M = P(a, rr * 1.08, yy), B = P(a + w, rr * 0.8, yy + h * 0.16), C = P(a, rr * 0.06, yy + h * 1.08), N = (b, u) => nrm([Math.cos(b), u, Math.sin(b)]);
+          const e = mul(c, 1.05 * tone), m = mul(c, 1.5 * tone), d = mul(c, 0.5 * tone), I = [0, yy - 0.3, 0];
+          g.triON(A, M, C, N(a - w * 1.5, 0.35), N(a, 0.8), N(a, 0.9), I, e, m, d, [u0, v0], [um, v0], [um, v1]); g.triON(M, B, C, N(a, 0.8), N(a + w * 1.5, 0.35), N(a, 0.9), I, m, e, d, [um, v0], [u1, v0], [um, v1]); } });
     } else if (kind === 1) {
-      const c = su ? [0.24, 0.35, 0.145] : [0.7, 0.46, 0.15];
-      cyl(g, 0, -0.02, 0, 0.03, 0.42, 4, [0.4, 0.36, 0.3], null, 0.022); ico(g, 0, 0.55, 0, 0.29, 0.74, mul(c, 0.5), R, 0.3); crown([0, 0.6, 0], 0.36, 0.3, 5, 0, 0.165, c);
+      const c = su ? [0.435, 0.52, 0.3] : [0.7, 0.46, 0.15], bark = [0.25, 0.225, 0.195];
+      bole(0.0175, 0.46, 0.011, [0.29, 0.265, 0.23], bark); limbs(0.012, 0.3, 0.5, 0.24, bark); for (let i = 0; i < 12; i++) R(); heart(0.58, 0.28, 0.2, 0.2, c, 0.4); crown([0, 0.6, 0], 0.36, 0.3, 5, 0, 0.165, c); skirt(0.46, 0.27, 0.11, 0, c);
     } else if (kind === 2) {
-      const c = su ? [0.29, 0.42, 0.155] : [0.86, 0.17, 0.08];
-      cyl(g, 0, -0.02, 0, 0.026, 0.32, 4, [0.3, 0.24, 0.2], null, 0.02); ico(g, 0, 0.53, 0, 0.35, 0.4, mul(c, 0.5), R, 0.3); crown([0, 0.58, 0], 0.45, 0.24, 5, 2, 0.185, c);
+      const c = su ? [0.5, 0.6, 0.31] : [0.86, 0.17, 0.08], bark = [0.25, 0.225, 0.2];
+      bole(0.016, 0.44, 0.01, [0.28, 0.255, 0.225], bark); limbs(0.011, 0.22, 0.46, 0.3, bark); for (let i = 0; i < 12; i++) R(); heart(0.54, 0.33, 0.12, 0.13, c, 0.9); crown([0, 0.58, 0], 0.45, 0.24, 5, 2, 0.185, c); skirt(0.45, 0.36, 0.1, 2, c);
     } else if (kind === 3) {
       const culm = su ? [0.42, 0.52, 0.22] : [0.56, 0.6, 0.3], leaf = su ? [0.36, 0.5, 0.18] : [0.5, 0.56, 0.22], Q = uvc(3);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.6, d = k ? 0.05 + R() * 0.05 : 0, lean = 0.06 + R() * 0.08, x0 = Math.cos(a) * d, z0 = Math.sin(a) * d, x1 = x0 + Math.cos(a) * lean, z1 = z0 + Math.sin(a) * lean, h = 0.82 + R() * 0.18;
@@ -1086,7 +1106,10 @@
     yield;
     // the plants: one material of leaves (hkLeafTex), their shadows cut out like them
     const leafT = hkLeafTex(); out.ownTex.push(leafT, RKT.tex);
-    const leafMk = () => ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
+    /* (1. 1. 2027) js/render-svetloba.js lifts every surface darker than its FLOOR to it, point by point: the needles' darks and lights lay under it whole and a cedar came out in one
+       flat green. The leaves' own floor is some 0.45 of that (its fourth power 0.04): the gaps in a crown stay dark, not black; on NIZKA there is none, so the colours are the same there */
+    const leafMk = () => { const m = ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'ouCut|hkList';
+      m.onBeforeCompile = (sh, rr) => { f.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * 0.04'); }; return m; }, leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
     leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn, nor the hydrangeas'; leafB: bamboo and sasa, seen from both sides)
     const leafF = leafMk(); leafF.side = THREE.FrontSide; const hyd = new IChunks(hkPlantGeo(4), leafF, 96);   // (a material of their own: out.treeMat is the trees')
     if (rail.length) {
@@ -1416,6 +1439,8 @@
       const treeNear = (x, z, r) => { const i0 = Math.floor(x / TC), j0 = Math.floor(z / TC);
         for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const Lq = TH.get(i * 65536 + j); if (!Lq) continue; for (const k of Lq) { const dx = H.tx[k] - x, dz = H.tz[k] - z; if (dx * dx + dz * dz < r * r) return true; } }
         return false; };
+      // (1. 1. 2027) the broadleaves' greens: dark evergreen oaks (half the wood below some 600 m, few above), then four kinds that shed their leaves, from bluish to yellowish
+      const LIST = [[0.7, 0.8, 0.76], [0.88, 0.97, 0.94], [1, 1, 1], [1.13, 1.06, 0.95], [0.97, 0.94, 1.0]];
       const plant = (x, z, h0) => {   // (h0: the model's height, null for a tree of the fill)
         const r1 = rpHash(x * 1.7, z * 1.3), r2 = rpHash(z * 0.9, x * 2.1), r3 = rpHash(x + z, x - z), r4 = rpHash(x * 0.37 + 11, z * 0.53 - 7);
         const nn = vrNear(x, z); if (nn.i < 0) return false; const dd = nn.dd;
@@ -1433,8 +1458,8 @@
         else sp = 1;
         const hm = h0 == null ? (sp === 0 ? 13 + r3 * 7 : sp === 1 ? 9 + r3 * 6 : 7 + r3 * 4) : h0;
         let hg, wd, col;
-        if (sp === 0) { hg = avenue ? clamp(hm * 2.1, 26, 40) : clamp(hm * 1.75, 14, 38); wd = hg * (0.26 + r2 * 0.07); col = [0.88 + r1 * 0.2, 0.92 + r3 * 0.14, 0.9]; }
-        else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? (r1 < 0.3 ? [0.86, 1.02, 0.9] : r1 < 0.7 ? [1, 1, 1] : [1.1, 1.08, 1.0]) : (r1 < 0.35 ? [1.2, 1.25, 1.1] : r1 < 0.7 ? [1, 1, 1] : [0.8, 0.7, 0.8]); }
+        if (sp === 0) { hg = avenue ? clamp(hm * 2.1, 26, 40) : clamp(hm * 1.75, 14, 38); wd = hg * (0.26 + r2 * 0.07); const q = 0.84 + r4 * 0.36; col = [(0.95 + r1 * 0.13) * q, (0.96 + r3 * 0.05) * q, 0.93 * q]; }
+        else if (sp === 1) { hg = clamp(hm * 1.3, 7, 24); wd = hg * (0.82 + r2 * 0.3); col = su ? LIST[A < 600 ? (r1 < 0.5 ? 0 : 1 + Math.floor((r1 - 0.5) * 10)) : r1 < 0.16 ? 0 : 1 + Math.floor((r1 - 0.16) * 5.95)] || LIST[2] : (r1 < 0.35 ? [1.2, 1.25, 1.1] : r1 < 0.7 ? [1, 1, 1] : [0.8, 0.7, 0.8]); }
         else if (sp === 2) { hg = clamp(hm * 0.9, 5, 11); wd = hg * (1.0 + r2 * 0.25); col = MAPLE[Math.floor(r3 * 997) % MAPLE.length]; }
         else { hg = 8 + r2 * 7; wd = hg * (0.42 + r1 * 0.12); col = [0.95 + r1 * 0.1, 1, 0.95]; }
         if ((sp === 1 || sp === 2) && hg > 9 && dd < 20 && nn.i * ds > hp0 && nn.i * ds < hp1) return false;   // (the hairpin at 7560 m: its largest crowns stood right before the camera and filled a fifth of the picture; the wood goes on behind them)
