@@ -25,3 +25,18 @@ Nova vozila v dirki na Jezeru, kamera za avtom (slike »prej« ni, vozil še ni 
 - HRAST: `dirka-hrast-start.jpg` (start) / `dirka-hrast-voznja.jpg` (po 14 s)
 - LASTOVKA: `dirka-lastovka-start.jpg` (start) / `dirka-lastovka-voznja.jpg` (po 14 s)
 - GASILEC: `dirka-gasilec-start.jpg` (start) / `dirka-gasilec-voznja.jpg` (po 14 s)
+
+## Predaja za P28 (trki v šoli)
+
+`tests/sola-telesa-svet.test.js` je na `avti/velika-vozila-685-0101` rdeč (1 od 23), test je nespremenjen. Napaka je stara: isti strel da 0,488 m tudi na `zbirna/krog16` (dcbe58f71), meja je 0,413 m. Nova vozila na parkirišču samo zamaknejo vrstni red strelov, zato ga test zdaj izbere.
+
+Mesto: parkirani avto v mestu na x 520,57, z 182,90 (polovici 1,98 in 0,89 m). Strel s točke x 516,07, z 182,87, smer 6,29 rad, 100 m/s, v sredino avta. Pri 10, 30 in 60 m/s je globina 0. Na koncu strela avto ne ostane v telesu.
+
+Ponovitev v korenu repozitorija (ne spremeni nobene datoteke):
+
+```sh
+node -e '
+const fs = require("fs"), f = "tests/sola-telesa-svet.test.js", k = "  const beside = ALL.filter(";
+const s = fs.readFileSync(f, "utf8").replace(k, () => "  { const b = ALL.find(q => Math.hypot(q.x - 520.57, q.z - 182.90) < 0.02), R = shot(at(b, [b.x, b.z], b.a + Math.PI, 100, 0, 0)); console.log(\"v telesu\", R.pen.toFixed(3), \"m, meja\", (TOL + SLIP * 100 * DT).toFixed(3)); process.exit(0); }\n" + k);
+module.paths.unshift(process.cwd() + "/tests"); const M = new module.constructor(process.cwd() + "/" + f); M.filename = process.cwd() + "/" + f; M.paths = module.paths; M._compile(s, M.filename);'
+```
