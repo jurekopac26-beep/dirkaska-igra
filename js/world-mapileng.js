@@ -494,6 +494,13 @@
     const pr = m.onBeforeCompile, ky = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { pr.call(m, sh, r); sh.fragmentShader = krMegF(sh.fragmentShader); }; m.customProgramCacheKey = () => ky + '|mg'; return m;
   }
+  // (a maize leaf lets the light through: the far clumps' thin leaves are lit as the ground they stand on, on both their sides and a little weaker, as the near ones are on the whole; those turned from the sun were black triangles on sticks)
+  function krList(m) {
+    const pr = m.onBeforeCompile, ky = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { pr.call(m, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize( objectNormal * 0.35 + vec3( 0.0, 1.0, 0.0 ) );')
+      .replace('#include <lights_lambert_vertex>', '#include <lights_lambert_vertex>\nvLightFront *= 0.7; vIndirectFront *= 0.7;\n#ifdef DOUBLE_SIDED\nvLightBack = vLightFront; vIndirectBack = vIndirectFront;\n#endif'); };
+    m.customProgramCacheKey = () => ky + '|kl'; return m;
+  }
   // (render-svetloba's lift of dark colours to a least brightness, point by point, made the far slopes' dark scrub as light as the grass round it: there the slope is lifted as a whole, by its mean, as Tapini's pictures are)
   const KRDVIG = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
   // (near by the map's greens drawn together to one: its deepest ones were teal beside the slope's own; its bare ground duller, or it lay there as pale sheets)
@@ -617,7 +624,7 @@
       'float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n' +
       'vec2 krKm = vec2( krF.x * 2.1 + krH * 0.25, krF.y * 3.9 + krH * 0.3 ); krKm.x += 0.5 * mod( floor( krKm.y ), 2.0 ) + 0.3 * sin( floor( krKm.y ) * 2.7 ); vec2 krKi = floor( krKm ), krKf = abs( krKm - krKi - 0.5 );\n' +
       'float krKt = fract( sin( dot( krKi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), krKr = 1.0 - smoothstep( 0.36, 0.5, max( krKf.x * 0.94, krKf.y ) );\n' +
-      'diffuseColor.rgb *= mix( 1.0, ( 0.72 + 0.62 * krKt ) * ( 0.42 + 0.66 * krKr ), 1.0 - krD );\n') +
+      'diffuseColor.rgb *= mix( 1.0, ( 0.72 + 0.62 * krKt ) * ( 0.42 + 0.66 * krKr ), ( 1.0 - krD ) * smoothstep( 0.15, 0.85, vKrZ ) );\n') +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
     m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc; if (kt || ko) for (const k of ['krKan', 'krKo', 'krKb']) sh.uniforms[k] = U[k]; if (kt && !nz) sh.uniforms.krGrp = { value: krZlTex() };
       if (!far) sh.fragmentShader = krMegF(sh.fragmentShader);
@@ -1785,7 +1792,7 @@
     }
     const kM = KN.indexOf('maize'), MZ = [10, 16, 22];   // (the maize by its distance from the road: diamond leaves beyond MZ[0] m, and fewer and no shadow beyond MZ[1] m; those
     // chunks made under World's own numbers, a chunk left empty near the road its names drawn as ever, IChunks.gone: a seeded race runs as before)
-    const mzLv = kM >= 0 && tk[kM].map.size ? API.ownRnd(() => { const m2 = krMegla(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut)); return [1, 2].map(l => new IChunks(krTreeGeo('maize', l), m2, 96)); }) : null;
+    const mzLv = kM >= 0 && tk[kM].map.size ? API.ownRnd(() => { const m2 = krList(krMegla(ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut))); return [1, 2].map(l => new IChunks(krTreeGeo('maize', l), m2, 96)); }) : null;
     if (mzLv) { const src = tk[kM];
       for (const [key, L] of [...src.map]) { const keep = [];
         for (let k = 0; k < L.length; k += 9) { const d = vrDist(L[k], L[k + 2]), D = d > MZ[1] ? mzLv[1].map : d > MZ[0] ? mzLv[0].map : null, out = D ? (D.get(key) || (D.set(key, []), D.get(key))) : keep; for (let u = 0; u < 9; u++) out.push(L[k + u]); }
