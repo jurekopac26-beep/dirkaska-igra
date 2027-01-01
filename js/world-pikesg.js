@@ -252,6 +252,9 @@
   const bare = (d, r) => 1 - sstep(r - 0.8, r + 2.2, d);
   // how many loose stones lie there (the ground shader's own granite stones): close together at the windrow, scattered where the gravel ends
   const stones = (x, z, d, r) => lerp(0.78, 0.3, sstep(0, r + 1.5, d)) * (0.86 + 0.28 * nB(x / 6, z / 6));
+  // the snow drifts beside the road stay whole, their thin rims too (darker than the snow, but never as warm as the gravel): 1 = snow
+  const snow = (r, g, b) => { const m = Math.min(r, g, b); return Math.max(sstep(0.58, 0.64, m), sstep(0.46, 0.58, m) * sstep(0.8, 0.88, b / r)); };
+  const DAMP = [0.8, 0.84, 0.85];   // the gravel a melting drift keeps wet
   // ... and the cut banks above the road and the side-cast fill below it, patchy, fading out 5 to 17 m from the roadway (sl: the slope)
   const bank = (x, z, d, sl) => sstep(0.24, 0.5, sl) * (1 - sstep(5, 17, d)) * (0.45 + 0.55 * sstep(0.3, 0.62, nC(x / 7, z / 7)));
 
@@ -271,16 +274,14 @@
         let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const L = Math.hypot(n[0], n[1], n[2]) || 1, f = n[1] < 0 ? -1 / L : 1 / L; n = n.map(h => h * f);
         if (di && !k) { const t = 0.28 * di, M = Math.hypot(n[0] + T.nx[i] * sd * t, n[1], n[2] + T.nz[i] * sd * t); n = [(n[0] + T.nx[i] * sd * t) / M, n[1] / M, (n[2] + T.nz[i] * sd * t) / M]; }
         const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[2], d, sl) : 0) : 1;
-        const wet = k === 1 ? 1 - 0.15 * di : 1; at.set(key(p[0], p[2]), { n, g, c: grus(p[0], p[1], p[2]).map(v => v * wet), st: stones(p[0], p[2], d, r0), si, i, k });
+        const wet = k === 1 ? 1 - 0.15 * di : 1; at.set(key(p[0], p[2]), { n, g, g0: g, c: grus(p[0], p[1], p[2]).map(v => v * wet), st: stones(p[0], p[2], d, r0), si, i, k });
         tiles.add(K.flatAt(p[0], p[2])[0]);
       }
     }
     for (const q of tiles) for (let o = 0; o < q.P.length; o += 3) {
       const e = at.get(key(q.P[o], q.P[o + 2])); if (!e) continue;
-      if (!(Math.min(q.C[o], q.C[o + 1], q.C[o + 2]) * gm > 0.62)) {   // (snow stays snow)
-        for (let m = 0; m < 3; m++) q.C[o + m] = lerp(q.C[o + m], e.c[m] / gm, e.g);
-        if (e.g > 0) P.gola.set(Math.fround(q.P[o]) + ',' + Math.fround(q.P[o + 2]), e.g);
-      }
+      const g = e.g = e.g0 * (1 - snow(q.C[o] * gm, q.C[o + 1] * gm, q.C[o + 2] * gm));
+      if (g > 0) { for (let m = 0; m < 3; m++) q.C[o + m] = lerp(q.C[o + m], e.c[m] / gm, g); P.gola.set(Math.fround(q.P[o]) + ',' + Math.fround(q.P[o + 2]), g); }
       (foot[e.si][e.i] || (foot[e.si][e.i] = []))[e.k] = [q.C[o] * gm, q.C[o + 1] * gm, q.C[o + 2] * gm];
       for (let m = 0; m < 3; m++) q.N[o + m] = e.n[m];
     }
@@ -347,8 +348,15 @@
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
     const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
-    ctx.root.traverse(m => {
-      const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return; shade(m.material, ...GROUND, true);
+    // where snow lies on the grid, read before anything is repainted: the gravel right beside it is damp from the melt, darker and greyer (and the snow's edge stays where it was)
+    const drift = new Map(), tiles = []; ctx.root.traverse(m => { const a = m.geometry && m.geometry.attributes; if (a && a.cover && a.steep) tiles.push(m); });
+    for (const { geometry: { attributes: { position: p, color: c, steep: st } } } of tiles) for (let v = 0; v < p.count; v++) {
+      if (p.getY(v) < 322 || st.getX(v) > 1.5) continue; const i = node(p.getX(v), G.x0), j = node(p.getZ(v), G.z0); if (i < 0 || j < 0) continue;
+      const w = snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); if (w) drift.set(j * 1e5 + i, w);
+    }
+    const melt = (x, z) => { const i = Math.floor((x - G.x0) / 5 - 0.5), j = Math.floor((z - G.z0) / 5 - 0.5); let w = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) w = Math.max(w, drift.get((j + b) * 1e5 + i + a) || 0); return w; };
+    tiles.forEach(m => {
+      const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...GROUND, true);
       const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count); let any = false;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
@@ -356,8 +364,8 @@
         const w = wa.at(x, z); let b = 0, st2 = 0;
         if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < 17) { const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
           b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
-        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
-        const q = grus(x, y, z); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
+        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02) continue; b *= 1 - snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); if (b < 0.02) continue;
+        const q = grus(x, y, z), me = y > 322 && drift.size ? melt(x, z) : 0; if (me) DAMP.forEach((d, k) => { q[k] *= lerp(1, d, me); }); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
         cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b)); gr[v] = Math.max(gr[v], b); any = true;
       }
       c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 1));
