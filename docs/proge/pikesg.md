@@ -171,7 +171,7 @@ Podrobnosti na istih 13 mestih kot v 1. krogu, dodatno vožnja s prahom (1640 m)
 1. **Površina ceste**: rebra (»washboard«) skupnega makadama so bila najmočnejša prav v kolesnicah in so bila videti kot sled traktorja; zdaj so tam šibkejša. Raztreseni kamni imajo odtenek ceste (prej sivo vijolični). Na zunanji strani ovinkov leži droben nasut pesek (splošna lastnost makadamskih cest, brez vira prav za to cesto), ton ceste se na 15–60 m rahlo menja.
 2. **Nasip in bankina**: nasip grederja je brez svetlega pasu in vijolične črte, njegovo vznožje in bankina imata barvo ceste, tudi na senčni strani in pod vrhom. Drobir ob cesti je drobnejši, ob ustjih stranskih poti je gramoz neenakomerno razsut.
 3. **Klanci**: gola pobočja segajo do 32 m od ceste in imajo žlebiče dežja, skala v vkopih ima barvo granita. Pod strmimi vkopi ležijo odpadle granitne plošče, velike 22–60 cm (547 na VISOKI, 290 na NIZKI; brez trkov). Snežne zaplate nimajo več trdega svetlega roba.
-4. **Sence** dreves in avta so enako temne na cesti, nasipu in bankini.
+4. **Sence** dreves in avta so enako temne na cesti, nasipu in bankini (na NIZKI šele od 4. kroga, glej tam).
 5. **Prah** ima barvo preperelega granita (prej rumenkasto zelen), je večji in se počasneje razkadi; samo videz (`dust`).
 6. **Dež**: moker makadam, nasip in bankina imajo isti odtenek (prej moder), voda v udarnih jamah in kolesnicah je blatna (prej skoraj črna).
 
@@ -181,12 +181,26 @@ Potek, širina, višine, prečni profil, fizika in trki so nespremenjeni. Na NIZ
 
 Največja preostala razlika: cesta je bila z višine kamere videti kot preorana njiva (globoke brazde, grude, prečna rebra po celi širini, bleščeči kamni v sencah). Greder tako cesto zgladi in utrdi, promet pa jo zvozi v svetlejšo sled (FHWA, priročnik za makadamske ceste 2015; EPA, »Gravel Roads Maintenance and Design Manual«; Michigan Tech, »Gravel PASER Manual«). Primerjano na istih 13 mestih, suho, v dežju, ponoči ter na SREDNJI in NIZKI. Popravljeno:
 
-1. **Površina**: zglajen, utrjen makadam z drobnimi vzdolžnimi progami grederja in čisto zvoženo sledjo; grude so skoraj ravne, rebra ostanejo samo v ovinkih (v resnici nastajajo tam, kjer vozila močno zavirajo in pospešujejo). Drobir je rahel le ob robu in na bankini.
+1. **Površina**: zglajen, utrjen makadam z drobnimi vzdolžnimi progami grederja in čisto zvoženo sledjo; grude so skoraj ravne, rebra ostanejo samo v ovinkih (v resnici nastajajo tam, kjer vozila močno zavirajo in pospešujejo). Drobir je rahel le ob robu in na bankini. (Ravnejše grude in rebra samo v ovinkih veljajo v igri šele od 4. kroga, glej tam.)
 2. **Sence** na cesti so mirnejše in toplejše, kamni v njih se ne svetijo več; mehke temne lise skupne »neravne podlage« so na cesti in ob njej šibkejše.
-3. **Dež**: enakomerno rjav moker makadam brez svetlih prog; voda je v kratkih, plitvih in blatnih lužah namesto v dolgih trakovih.
+3. **Dež**: enakomerno rjav moker makadam brez svetlih prog; voda je v kratkih, plitvih in blatnih lužah namesto v dolgih trakovih. (Kratke luže veljajo v igri šele od 4. kroga.)
 4. **NIZKA**: ista zglajena cesta, drobnejši kamenčki, brez močnih prečnih prog; odtenek je enak bankini, nad gozdno mejo bolj siv.
 
 Spremenjen je samo videz ploskve v `js/world-pikesg.js`: brez novih oglišč, slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. `tests/pikesg.test.js` na novo preveri, da so vrstice skupnih senčilnikov, na katere se ta videz naslanja, še na svojem mestu. V `tests/golden/proge/pikesg.json` se glede na 2. krog ne spremeni nobeno število oglišč ali mrež. Na NIZKI (`tools/obremenitev.mjs`) enako kot po 2. krogu: največ 157 klicev risanja in 552 tisoč oglišč. Videz čaka na potrditev uporabnika.
+
+## P18, 4. krog videza (1. 1. 2027, veja `proge/pikesg-P18-0101`)
+
+Primerjano z istimi viri na 9 mestih po celi progi (420, 1150, 1900, 2350, 3100, 3800, 4900, 5650 in 6100 m od starta), na startni vrsti in kontrolnih točkah, med vožnjo, v dežju, ponoči, ponoči v dežju ter na SREDNJI in NIZKI. Popravljeno:
+
+1. **Prah** za avtom ni več raven enobarven trak: dviga se od koles, se odpre v mehak oblak barve suhega granitnega peska in je ponoči tako temen kot cesta pod njim (samo videz, `dust`).
+2. **Klanci**: žlebiči dežja na golih brežinah tečejo naravnost navzdol po strmini, vsak s svojo širino in globino; prej so bili narisani po plastnicah in so bili videti kot letnice v lesu.
+3. **Črte** na startu, cilju in kontrolnih točkah so obrabljene in narisane v površino makadama: robovi so natrgani, v kolesnicah je barva skoraj zbrisana, skoznjo gledajo kamni (splošna lastnost barve na makadamu, brez vira prav za to cesto). Prej so bile čiste, ostre ploskve.
+4. **Površina in dež**: grude so skoraj ravne, rebra so samo v ovinkih, luže so blatne, kratke in nepravilnih oblik, brez črnega obrisa; moker rob ob nasipu ni več trda temna črta.
+5. **NIZKA**: cesta, nasip in bankina imajo po vsej progi isti ton kot na VISOKI (v gozdu topel, nad gozdno mejo sivkast), v dežju ni več svetlega nazobčanega pasu ob robu, sence tečejo čez cesto in bankino kot ena.
+
+**Popravek prejšnjih zapisov**: dve stvari iz 2. in 3. kroga v igri nista prijeli, čeprav sta bili opisani kot narejeni. Umiritev skupne plasti makadama (grude, rebra, kratke luže) se ni vstavila, ker se skupna plast na material ceste položi šele na koncu gradnje sveta; zdaj se vstavi za njo. Popravek senc ob cesti na NIZKI ni prijel, ker skupni senčilnik NIZKE senco prebere drugače kot VISOKA. Oboje je zdaj preverjeno v končnem senčilniku, `tests/pikesg.test.js` pa lovi vrstni red in obe besedili.
+
+Spremenjen je samo videz v `js/world-pikesg.js` in `dust` v `js/tracks/pikesg.js`: brez novih slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. V `tests/golden/proge/pikesg.json` se glede na 3. krog spremenita prstni odtis sveta in skupini `-:MeshLambertMaterial` (2 mreži in 12 oglišč manj, karirana trakova starta in cilja) in `-:MeshPhongMaterial` (24 oglišč manj, ravni beli trakovi kontrolnih točk). Na NIZKI (`tools/obremenitev.mjs`) enako kot po 3. krogu: največ 157 klicev risanja in 551,7 tisoč oglišč (`perf`: največ 154 klicev in 627 tisoč oglišč od dovoljenih 176 in 655 tisoč). Videz čaka na potrditev uporabnika.
 
 ## Vir
 

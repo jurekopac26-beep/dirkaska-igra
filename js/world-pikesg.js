@@ -388,8 +388,7 @@
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; const key = mt.customProgramCacheKey(), full = /cestaProdT?\|/.test(key), low = /cestaProdN/.test(key), U = mt.userData.ceProd || mt.userData.ceProdN;
       if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); if (low) for (const [a, b] of FINE) sh.fragmentShader = sh.fragmentShader.replace(a, b);
-        sh.uniforms.pgSF = { value: new THREE.Vector2(T.startS, T.finishS) }; sh.uniforms.pgCp = { value: new THREE.Vector4(...[0, 1, 2, 3].map(q => T.cpS[q] || -99)) };   // (the lines, drawn in LINES below; the builder's flat white strips at the checkpoints fold away)
-        sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( paint > 0.5 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );'); }
+        sh.uniforms.pgSF = { value: new THREE.Vector2(T.startS, T.finishS) }; sh.uniforms.pgCp = { value: new THREE.Vector4(...[0, 1, 2, 3].map(q => T.cpS[q] || -99)) };; }   // (the lines, drawn in LINES below)
       if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (ground ? '' : 'uniform vec2 pgSF; uniform vec4 pgCp;\n') + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
       if (ground) { const lo = sh.fragmentShader.includes('pkSj = getShadowMask();'), hi = '* mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE';   // (lo, NIZKA: the shared shader reads the shadow once, into pkSj, and only where the sun reaches at all; its shade is darker and needs more)
@@ -552,8 +551,11 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
     ctx.out.pikesgZameti = [white.size, nd];
   };
 
-  const strips = (ctx) => { for (const i of [T.startIdx, T.finishIdx]) for (const m of ctx.root.children.slice()) { const p = m.isMesh && m.material && m.material.map && m.geometry.attributes.position;   // (the builder's chequered strips: six corners across the start and the finish)
-    if (p && p.count === 6 && [0, 1, 2, 3, 4, 5].every(k => Math.hypot(p.getX(k) - T.px[i], p.getZ(k) - T.pz[i]) < 7.2 && Math.abs(p.getY(k) - T.hy[i]) < 0.5)) ctx.root.remove(m); } };
+  // the builder's flat lines off the road (LINES draws them in its surface): the chequered strips, six corners across the start and the finish, and the white ones at the checkpoints, the last corners of a piece of
+  // road. Off the meshes, not folded away in the shader: a shader that moves its points takes the whole road out of the game's own test of what is in the view (js/render.js, stillList)
+  const strips = (ctx) => { for (const m of ctx.root.children.slice()) { const g = m.isMesh && m.geometry, p = g && m.material && m.material.map && g.attributes.position, a = g && !g.index && g.attributes.paint; if (!p) continue;
+    if (p.count === 6 && [T.startIdx, T.finishIdx].some(i => [0, 1, 2, 3, 4, 5].every(k => Math.hypot(p.getX(k) - T.px[i], p.getZ(k) - T.pz[i]) < 7.2 && Math.abs(p.getY(k) - T.hy[i]) < 0.5))) { ctx.root.remove(m); continue; }
+    if (a) { let n = a.count; while (n && a.getX(n - 1) > 0.5) n--; if (n && n < a.count) for (const k of Object.keys(g.attributes)) { const q = g.attributes[k]; g.setAttribute(k, new THREE.BufferAttribute(q.array.slice(0, n * q.itemSize), q.itemSize, q.normalized)); } } } };
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
     const r = gr.call(this, ctx, rid, o);
     try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out && T.def.dust) ctx.out.dust = T.def.dust.col; strips(ctx); banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
