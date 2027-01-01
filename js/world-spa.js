@@ -149,7 +149,7 @@
       }
       T([-0.011, -0.02, 0], [0.011, -0.02, 0], [0, 0.5, 0]);
     } else {
-      const [y0, ry, rw] = kind === 3 ? [0.69, 0.235, 0.285] : [0.66, 0.31, 0.165], n = few ? 12 : 13;
+      const [y0, ry, rw] = kind === 3 ? [0.69, 0.235, 0.285] : [0.66, 0.31, 0.165], n = few ? 8 : 13;
       for (const [u, v] of few ? [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]]] : [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]], [[0.8, 0.25, 0.6], [-0.6, 0.25, 0.8]]]) {
         const at = (a, k) => { const x = Math.cos(a) * k, y = Math.sin(a) * k; return [(u[0] * x + v[0] * y) * rw, y0 + (u[1] * x + v[1] * y) * ry, (u[2] * x + v[2] * y) * rw]; }, O = [];
         for (let k = 0; k < n; k++) O.push(at((k + 0.6 * (r() - 0.5)) / n * Math.PI * 2, k % 2 ? 0.98 + 0.14 * r() : (few ? 0.8 : 0.66) + 0.16 * r()));
@@ -166,23 +166,30 @@
       aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1); return b.geometry();
     }
     if (kind === 0) {
-      aTrunk(b, 0, -0.02, 0, 0.0135, 0.4, 5, [0.3, 0.21, 0.155], 0.0105);
-      aTier(b, 0, 0.15, 0, 0.1, 0.5, 5, sh(sp, few ? 0.7 : 0.42), sh(sp, few ? 1.1 : 0.72), 0.3); aTier(b, 0, 0.48, 0, 0.062, 0.48, 5, sh(sp, few ? 0.8 : 0.5), sh(sp, few ? 1.25 : 0.9), 1.1);
+      aTrunk(b, 0, -0.02, 0, 0.0135, 0.4, few ? 3 : 5, [0.3, 0.21, 0.155], 0.0105);
+      aTier(b, 0, 0.2, 0, 0.042, 0.73, 4, sh(sp, 0.3), sh(sp, 0.56), 0.3);   // (the deep shade by the trunk, narrow and nearly black-green)
+      for (let t = 0, W = few ? 3 : 4; t < W; t++) {   // boughs hanging steeply round it: needles close the crown between the whorls and not a smooth cone
+        const y1 = lerp(0.16, 0.66, t / (W - 1)), y0 = y1 + (few ? 0.27 : 0.22), r1 = 0.128 * Math.pow(1 - (y1 - 0.1) / 0.92, 0.9), m = few ? 3 : 5, w = Math.PI * r1 / m * 1.22;
+        for (let k = 0; k < m; k++) { const a = t * 0.7 + (k + 0.3 * (R() - 0.5)) / m * TAU, c = Math.cos(a), s = Math.sin(a), k2 = 0.72 + 0.2 * t / (W - 1) + 0.16 * R(), yd = (R() - 0.5) * 0.03;
+          const P = [[-0.52, 0], [1.01, -1.276], [1.01, 1.276]].map(([e, f]) => { const q = 0.012 + (r1 * 1.12 - 0.012) * e, g = f * w, i = b.v(c * q - s * g, lerp(y0, y1, e) + yd, s * q + c * g, c * 0.7, 0.71, s * 0.7, sh(sp, k2 * (0.55 + 0.57 * e))); UV.set(i, [0.01 + 0.48 * e, 0.75 + f * 0.243]); return i; });
+          b.t(P[0], P[1], P[2], [0, y1, 0]); }
+      }
       for (let t = 0, W = few ? 6 : 9; t < W; t++) {
-        const q = t / (W - 1), y = 0.17 + 0.77 * q, l0 = 0.2 * Math.pow(1 - 0.77 * q / 0.85, 0.8), m = Math.round(lerp(few ? 5 : 8, few ? 3 : 5, q));
+        const q = t / (W - 1), y = 0.17 + 0.77 * q, l0 = 0.2 * Math.pow(1 - 0.77 * q / 0.85, 0.8), m = Math.round(lerp(few ? 4.6 : 7, few ? 2.6 : 4, q));
         for (let k = 0; k < m; k++) {
           const a = t * 2.4 + (k + 0.36 * (R() - 0.5)) / m * TAU, l = l0 * (0.84 + 0.32 * R()), d = l * lerp(0.7 * (0.35 + 0.3 * R()), -0.35, q * q), c = Math.cos(a), s = Math.sin(a), y0 = y + 0.012 * (R() - 0.5), zv = (R() - 0.5) * 0.5, k2 = (0.8 + 0.3 * q) * (0.86 + 0.28 * R());
           // (E: half the bough from the trunk out, F: half its width, rolled a little; the picture's trunk side is its left)
           const E = [c * l / 2, -d / 2, s * l / 2], F = [-s * l * 0.4, l * 0.4 * zv, c * l * 0.4], nl = Math.hypot(c * 0.45, 1, s * 0.45), N = [c * 0.45 / nl, 1 / nl, s * 0.45 / nl], C = [E[0], y0 + E[1], E[2]];
-          const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([e, f]) => { const i = b.v(C[0] + E[0] * e + F[0] * f, C[1] + E[1] * e + F[1] * f, C[2] + E[2] * e + F[2] * f, N[0], N[1], N[2], sh(e > 0 ? spT : sp, k2 * (e > 0 ? 1.15 : 0.78))); UV.set(i, [0.25 + e * 0.246, 0.75 + f * 0.243]); return i; }), inn = [C[0], C[1] - 1, C[2]];
-          b.t(P[0], P[1], P[2], inn); b.t(P[0], P[2], P[3], inn);
+          const c0 = sh(sp, k2 * 0.78), c1 = sh(spT, k2 * 1.15);   // (one triangle a bough: its point lies beyond the trunk, where the picture is empty; half the cost of a card)
+          const P = [[-2.04, 0], [1, -1.276], [1, 1.276]].map(([e, f]) => { const i = b.v(C[0] + E[0] * e + F[0] * f, C[1] + E[1] * e + F[1] * f, C[2] + E[2] * e + F[2] * f, N[0], N[1], N[2], c0.map((v, j) => Math.max(0, v + (c1[j] - v) * (e + 1) / 2))); UV.set(i, [0.25 + e * 0.246, 0.75 + f * 0.243]); return i; });
+          b.t(P[0], P[1], P[2], [C[0], C[1] - 1, C[2]]);
         }
       }
     } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk, a broad crown of four boughs
-      aTrunk(b, 0, -0.02, 0, 0.018, 0.6, 5, [0.42, 0.4, 0.36], 0.013); spaKrosnja(b, UV, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 58 : 96, few ? 0.092 : 0.08, [0.225, 0.345, 0.13], R, few, 0.25);
+      aTrunk(b, 0, -0.02, 0, 0.018, 0.6, 5, [0.42, 0.4, 0.36], 0.013); spaKrosnja(b, UV, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 42 : 96, few ? 0.108 : 0.08, [0.225, 0.345, 0.13], R, few, 0.25);
     } else {
       for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.015, 0.0135], [0.07, 0.17, 0.9, 0.0135, 0.0125], [0.24, 0.025, 0.22, 0.013, 0.013], [0.265, 0.13, 0.94, 0.0125, 0.0115], [0.395, 0.02, 0.26, 0.012, 0.012], [0.415, 0.225, 0.9, 0.0115, 0.0095]]) aTrunk(b, 0, y, 0, a, h, 4, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
-      spaKrosnja(b, UV, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 38 : 50, few ? 0.072 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
+      spaKrosnja(b, UV, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 32 : 50, few ? 0.079 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
     }
     const g = b.geometry(), P = g.attributes.position, K = g.attributes.color, uv = new Float32Array(P.count * 2), sos = [], vg = [], VOG = [[0.51, 0.51], [0.99, 0.51], [0.99, 0.74], [0.51, 0.74], [0.75, 0.62]];
     for (let k = 0; k < b.I.length; k += 3) for (let e = 0; e < 3; e++) { const p = b.I[k + e], q = b.I[k + (e + 1) % 3]; (sos[p] = sos[p] || []).push(q); (sos[q] = sos[q] || []).push(p); }
@@ -863,7 +870,7 @@
           }
         }
         const gsM = new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true }); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
-        gs.addTo(root, gsM, false, true); addM(gp, lMat);
+        gs.addTo(root, gsM, false, true); const gpM = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); gpM.userData.vzm = true; addM(gp, gpM);   // (the concrete edge is smooth too: js/vzmetenje.js drew grey smudges on it)
       }
     }
     // chequered start / finish line and the grid boxes (a box for every car, staggered)
