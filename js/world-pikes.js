@@ -286,7 +286,7 @@
     float pkMi = min( vColor.r, min( vColor.g, vColor.b ) ), pkSb = vColor.b / max( vColor.r, 0.05 ), pkSn = smoothstep( 0.46, 0.64, pkMi );
     // the edge of the snow: between two corners of the ground's mesh it ran straight, into sharp points; it melts out along the hollows instead (snow is bluish, bare ground is not)
     float pkSw = smoothstep( 0.8, 1.0, pkSb ) * smoothstep( 0.44, 0.52, pkMi ), pkLo = 1.0 - smoothstep( 336.0, 362.0, vPkY ), pkSe = smoothstep( 0.4, 0.6, pkSw + ( pkB - 0.5 ) * ( 1.5 + pkLo ) - 0.38 * pkLo ), pkSm = min( 1.0, 5.0 * pkSw * ( 1.0 - pkSw ) + pkLo * pkSw ) * pkOn;   // (pkLo: the lowest snow, below ~360 m, lies in broken patches, stones and earth melted out all through it)
-    vec3 pkVc = mix( vColor, mix( vec3( 0.55, 0.485, 0.42 ), vec3( 0.9, 0.9, 0.94 ), pkSe ), pkSm );
+    vec3 pkVc = mix( vColor, mix( vec3( 0.47, 0.43, 0.37 ), vec3( 0.9, 0.9, 0.94 ), pkSe ), pkSm );
     pkSn = mix( pkSn, pkSe, pkSm ); diffuseColor.rgb *= pkVc / max( vColor, vec3( 0.05 ) );
     float pkSp = pkSn * mix( smoothstep( 0.8, 0.95, pkSb ), 1.0, pkSm );   // (pale dry earth is not snow: no wind ridges on it)
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( mix( vec3( 0.88, 0.93, 0.74 ), vec3( 0.92, 0.85, 0.72 ), smoothstep( 0.4, 0.52, vColor.g ) ), vec3( 0.94, 0.92, 0.86 ), smoothstep( 250.0, 340.0, vPkY ) ), vec3( 0.68, 0.635, 0.57 ), vCover.y ), smoothstep( 0.42, 0.66, pkB ) * pkOn * ( 1.0 - pkSn ) * ( 1.0 - 0.5 * vCover.x ) );
@@ -302,34 +302,38 @@
     }
     // (krog 11) the earth between the stones and under the trees took its hue from three warm factors, one on another: a rust-red ribbon along the road above the trees, orange and bright green smears under them.
     // Above the trees the graded verge is the slope's own granite broken small: its hue is the scree's, its grains paler and darker (a little darker than the slope, not charcoal: the edge of the gravel road stays plain to see); under them litter and grass keep their brightness and lose half of their colour
+    float pkTa = smoothstep( 236.0, 282.0, vPkY ) * ( 1.0 - smoothstep( 0.35, 0.8, vCover.y ) ), pkTs = pkK1.r; vec4 pkTk = pkK1;   // (P18, 3. krog: the alpine turf. Its grass took the tone of the stones' picture and showed every pebble through it, like terrazzo: here the grass has a fine grain of its own)
+    if ( pkTa > 0.0 ) { pkTk = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 ); pkTs = mix( pkTs, 0.7 + ( pkTk.b * 0.6 + pkK1.b * 0.4 - 0.5 ) * 2.2, pkTa ); }
     { vec3 pkQv = diffuseColor.rgb * vColor; float pkQl = dot( pkQv, vec3( 0.299, 0.587, 0.114 ) ), pkVe = pkOn * ( 1.0 - pkSn ), pkVf = smoothstep( 0.35, 0.8, vCover.y );
-      vec3 pkQa = vec3( 1.11, 0.985, 0.905 ) * pkQl * ( 0.56 + 0.46 * pkK1.r ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
-      diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( pkQv, pkQa, 0.72 ), pkQb, pkVf ) / max( vColor, vec3( 0.05 ) ), pkVe ); }
+      vec3 pkQa = mix( vec3( 1.11, 0.985, 0.905 ), mix( vec3( 1.02, 1.01, 0.92 ), vec3( 1.2, 0.965, 0.9 ), smoothstep( 0.38, 0.62, pkTk.b * 0.6 + pkK2.b * 0.4 ) ), pkTa ) * pkQl * ( 0.56 + 0.46 * pkTs ), pkQb = mix( pkQv, vec3( 1.1, 0.99, 0.78 ) * pkQl, 0.5 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( pkQv, pkQa, 0.72 ), pkQb, pkVf ) / max( vColor, vec3( 0.05 ) ), pkVe ); pkE *= 1.0 - 0.7 * pkTa * pkVe; }
     #if NUM_DIR_LIGHTS > 0   // (sunlit snow burnt out to flat white; rain and night keep their own white)
       vec3 pkLs = directionalLights[ 0 ].color;
       diffuseColor.rgb *= min( vec3( 1.0 ), mix( vec3( 1.0 ), vec3( 0.775, 0.745, 0.748 ), smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) ) / max( pkVc, vec3( 0.05 ) ) );
-      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.79, 0.82 ), smoothstep( 0.62, 0.95, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * pkSn );   // (a bank of snow facing the low sun keeps its relief too)
+      diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.72, 0.715, 0.745 ), smoothstep( 0.62, 0.95, dot( normalize( vPkN ), directionalLights[ 0 ].direction ) ) * pkSn );   // (a bank of snow facing the low sun keeps its relief too)
     #endif
     // wind-packed snow: long low ridges (sastrugi) across it, their sun side lit, and hollows a little greyer with blown grit; the grit's own pebbles do not show through
     vec2 pkSu = vUv * mat2( 0.26, 0.09, -0.2, 0.58 ), pkSv = vUv * mat2( 0.8, 0.28, -0.5, 1.5 ) + 0.23;
     float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.89, 0.885, 0.89 ), vec3( 1.03 ), smoothstep( 0.3, 0.66, pkSh ) ), pkSp );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.74, 0.735, 0.75 ), vec3( 1.04 ), smoothstep( 0.3, 0.64, pkSh * 0.45 + pkK1.b * 0.55 ) ) * mix( vec3( 1.0 ), vec3( 0.93, 0.9, 0.86 ), smoothstep( 0.48, 0.64, pkK2.b ) ), pkSp );
     float pkHt = max( pkK1.g * 0.62, pkK2.g );
-    float pkQ = smoothstep( 0.3, 0.62, vCover.x + ( 0.5 - pkB ) * 0.8 ) * pkOn * smoothstep( pkSp * 1.02 - 0.22, pkSp * 1.02 - 0.06, pkHt );
+    float pkQs = vCover.x + ( 0.5 - pkB ) * 0.8, pkQt = mix( 0.64, 0.3, smoothstep( 0.25, 0.95, pkQs ) ), pkTg = smoothstep( 0.36, 0.6, pkQs + ( pkTk.g - 0.2 ) * 0.5 ) * pkTa * pkOn * ( 1.0 - pkSp );   // (up in the turf the stones come out of it by their height, the tallest first; where the turf wore through lies the granite's fine gravel, pkTg)
+    float pkQ = mix( smoothstep( 0.3, 0.62, pkQs ), smoothstep( pkQt - 0.05, pkQt + 0.05, pkK1.g ), pkTa ) * pkOn * smoothstep( pkSp * 1.02 - 0.22, pkSp * 1.02 - 0.06, pkHt );
     float pkZ = mix( pkK1.r, pkK2.r, 0.35 + 0.4 * smoothstep( 0.3, 0.5, pkK2.g ) );
     vec3 pkBc = min( vColor, vec3( 0.66, 0.6, 0.55 ) ); float pkLu = dot( pkBc, vec3( 0.299, 0.587, 0.114 ) );
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSp ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.12, 0.98, 0.88 ) * pkLu, 0.85 ) * mix( 0.7, pkTk.r, 0.5 ) * PKMEAN * 1.5 / max( vColor, vec3( 0.05 ) ), pkTg );
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkBc, vec3( 1.08, 0.99, 0.93 ) * pkLu, 0.55 + 0.3 * pkTa ) * pkZ * PKMEAN * 1.5 * ( 1.0 - 0.45 * pkSp ) / max( vColor, vec3( 0.05 ) ), pkQ );   // (the vertex colour is multiplied in after this)
     #if NUM_DIR_LIGHTS > 0
       vec2 pkOd = pkO / max( pkOl, 1e-3 );
       if ( pkSn > 0.0 ) {
       vec2 pkSo = pkOd * 0.03; float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;
-      pkE = mix( pkE, pkSd * 1.3 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSp * 0.9 ); }
+      pkE = mix( pkE, pkSd * 2.1 * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkSp * 0.9 ); }
       if ( pkQ > 0.0 ) {
       float pkD = ( pkK1.g - texture2D( pkRub, vUv * 1.25 + pkOd * 0.008 ).g ) * 0.8 + ( pkK2.g - texture2D( pkRub, ( vUv + pkOd * 0.016 ) * mat2( 0.42, 0.25, -0.25, 0.42 ) + 0.37 ).g ) * 1.0;
       pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }
     #endif
     // the block field below the summit: rounded granite blocks over one another, the big ones standing out of the gravel first, where there is less of it; each with its lit and its far side, the gaps dark
-    float pkVr = smoothstep( 386.0, 414.0, vPkY ), pkBm = pkOn * ( 1.0 - pkSp ) * smoothstep( 0.5 - 0.22 * pkVr, 1.0 - 0.28 * pkVr, vCover.x + ( 0.5 - pkB ) * 1.3 ) * mix( 0.5, 0.88, pkVr );
+    float pkVr = smoothstep( 386.0, 414.0, vPkY ), pkBm = pkOn * ( 1.0 - pkSp ) * smoothstep( 0.5 - 0.22 * pkVr, 1.0 - 0.28 * pkVr, vCover.x + ( 0.5 - pkB ) * 1.3 ) * mix( 0.5, 0.88, pkVr ) * smoothstep( 384.0, 398.0, vPkY );
     if ( pkBm > 0.01 ) {
       mat2 pkBr = mat2( 0.7, 0.3, -0.3, 0.7 ); vec2 pkBu = pkBr * vUv + 0.13; vec4 pkBt = texture2D( pkKamT, pkBu );
       float pkKv = 0.95 - pkBm, pkBw = smoothstep( pkKv - 0.03, pkKv + 0.03, pkBt.g );
@@ -432,8 +436,8 @@
       const u = i / S, v = j / S, wx = (w1(u, v) - 0.5) * 0.12 + (w3(u, v) - 0.5) * 0.03, wy = (w2(u, v) - 0.5) * 0.09 + (w3(v, u) - 0.5) * 0.03, a = A(u + wx, v + wy), b = B(u + wx * 1.4, v + wy * 1.4), q = w1(v, u);
       let jz = 0; for (const [ja, jb, jc, jn] of J) { const e = ja * (u + wx * 0.45) + jb * (v + wy * 0.45) + jc, f = Math.abs(e - Math.floor(e) - 0.5) / Math.hypot(ja, jb); jz = Math.max(jz, (1 - sstep(0.001, 0.012, f)) * sstep(0.42, 0.62, jn(u, v))); }
       const pr = zv(u, v), ca = Math.max((1 - sstep(0.004, 0.05, a[0])) * sstep(0.45, 0.7, pr) * 0.8, jz), cb = (1 - sstep(0.0, 0.1, b[0])) * sstep(0.45, 0.75, q), g = H(), ff = f1(u, v), blo = bl(u, v) * 0.65 + b2(u, v) * 0.35;
-      const t = 0.74 + (a[1] - 0.5) * 0.09 + (blo - 0.5) * 0.16 + (b[1] - 0.5) * 0.09 * sstep(0.2, 0.6, q) + (g > 0.93 ? -0.2 : g < 0.08 ? 0.14 : (g - 0.5) * 0.1) + (ff - 0.5) * 0.12 - ca * (0.1 + 0.24 * sstep(0.35, 0.7, blo)) - cb * 0.15 - sstep(0.55, 0.85, st(u, v)) * 0.12, o = (j * S + i) * 4;
-      d[o] = clamp(t, 0, 1) * 255; d[o + 1] = clamp(0.5 + (a[1] - 0.5) * 0.18 + a[2] * 0.4 + (w3(u, v) - 0.5) * 0.3 + (b[1] - 0.5) * 0.14 + b[2] * 0.2 + (ff - 0.5) * 0.16 + (g - 0.5) * 0.05 - ca * 0.34 - cb * 0.18, 0, 1) * 255; d[o + 2] = clamp(blo, 0, 1) * 255; d[o + 3] = 255;
+      const t = 0.74 + (a[1] - 0.5) * 0.09 + (blo - 0.5) * 0.16 + (b[1] - 0.5) * 0.09 * sstep(0.2, 0.6, q) + (g > 0.93 ? -0.2 : g < 0.08 ? 0.14 : (g - 0.5) * 0.1) + (ff - 0.5) * 0.12 - ca * (0.06 + 0.15 * sstep(0.35, 0.7, blo)) - cb * 0.1 - sstep(0.55, 0.85, st(u, v)) * 0.12, o = (j * S + i) * 4;
+      d[o] = clamp(t, 0, 1) * 255; d[o + 1] = clamp(0.5 + (a[1] - 0.5) * 0.18 + a[2] * 0.4 + (w3(u, v) - 0.5) * 0.3 + (b[1] - 0.5) * 0.14 + b[2] * 0.2 + (ff - 0.5) * 0.16 + (g - 0.5) * 0.05 - ca * 0.2 - cb * 0.13, 0, 1) * 255; d[o + 2] = clamp(blo, 0, 1) * 255; d[o + 3] = 255;
     }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = pkFilt(); t.magFilter = THREE.LinearFilter; t.anisotropy = PK_NIZ ? 1 : 4; t.needsUpdate = true;
     return (pkSTex = t);
@@ -520,7 +524,7 @@
     for (const [p, u, v, q, t, w] of [[a, 0, 0, b, 1, 0], [b, 1, 0, c, 1, 1], [c, 1, 1, d, 0, 1], [d, 0, 1, a, 0, 0]]) for (const [o, e, f] of [[q, t, w], [p, u, v], [m, 0.5, 0.5]]) { g.P.push(o[0], o[1], o[2]); g.N.push(0, 1, 0); g.C.push(K, K, K); g.U.push(e, f); }
   }
   const plH3 = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); }, plGry = (c) => { const m = (c[0] + c[1] + c[2]) / 3; return [lerp(c[0], m * 1.09, 0.55), lerp(c[1], m * 0.975, 0.55), lerp(c[2], m * 0.92, 0.55)]; };   // (weathered Pikes Peak granite: grey with a reddish cast)
-  const plKapa = (x, y, z) => { const h = plH3(x, z, 5); return h < 0.6 ? sstep(335, 352, y) * (0.65 + 0.55 * h) : 0; },   // old snow on the tops of some of the rocks above ~335 m
+  const plKapa = (x, y, z) => { const h = plH3(x, z, 5); return h < 0.24 ? sstep(335, 352, y) * (0.6 + 0.9 * h) : 0; },   // old snow on the tops of some of the rocks above ~335 m
     plVrh = (c, k, up, ex, h) => { if (!k) return c; const a = k * sstep(0.42, 0.86, up + ex * 0.16 + (h - 0.5) * 0.34); return [lerp(c[0], 0.86, a), lerp(c[1], 0.88, a), lerp(c[2], 0.92, a)]; },
     plSc = (p, yb, yt, c, up) => { const t = clamp((p[1] - yb) / Math.max(0.2, yt - yb), 0, 1), k = 0.74 + 0.36 * t, h = plH3(Math.round(p[0] * 0.9), Math.round(p[2] * 0.9), Math.round(p[1])), o = up > 0 ? (h > 0.86 ? 0.22 : 0) * t : 0, e = up > -0.2 && h < 0.22 ? 0.3 : 0;   // (darker at the foot; a little orange and sage lichen)
       return [lerp(lerp(c[0], 0.6, o), 0.44, e) * k, lerp(lerp(c[1], 0.4, o), 0.47, e) * k, lerp(lerp(c[2], 0.2, o), 0.38, e) * k]; };
@@ -593,7 +597,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround17' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround18' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -650,8 +654,12 @@
     cell(2, () => { for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ln(0.5, 0.45, 0.5 + Math.cos(a) * 0.3, 0.45 + Math.sin(a) * 0.3, 2.2, 1, 0.4, 0.45); }   // pine: a cluster of needle stars
       for (let k = 0; k < 34; k++) { const r = 0.37 * Math.sqrt((34 - k) / 34), a = k * 2.39996; tuft(0.5 + Math.cos(a) * r, 0.49 + Math.sin(a) * r, 0.105, 0.62 + 0.3 * k / 34 + Math.sin(a) * r * 0.4, 30); } });
     const leaf = (x, y, r, s, J = H) => { const a = J() * TAU, e = 0.25 + J() * 0.5; ln(x - Math.cos(a) * r * e, y - Math.sin(a) * r * e, x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, r * S * 0.75, r * S * 0.55, s, s * 1.08); };
-    cell(3, () => { for (let k = 0; k < 11; k++) { const a = H() * TAU, r = 0.36 + H() * 0.08; ln(0.5, 0.4, 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 1.8, 0.7, 0.6, 0.7); }   // aspen: small round leaves with gaps
-      for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
+    cell(3, () => { for (let k = 0; k < 2542; k++) H(); const G = rng(77903), cl = [];   // aspen (P18, 3. krog: 34 small clusters of round leaves, each with its own light, over a dark backing; the five-lobed outline read as one big maple leaf)
+      for (let k = 0; k < 11; k++) { const a = G() * TAU, r = 0.3 + G() * 0.13; ln(0.5, 0.42, 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 1.8, 0.8, 0.42, 0.55); }
+      for (let k = 0; k < 260; k++) { const a = G() * TAU, r = 0.33 * Math.sqrt(G()); leaf(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.013 + G() * 0.006, 0.4 + G() * 0.14, G); }
+      for (let k = 0; k < 34; k++) { const a = k * 2.39996 + G() * 0.8, r = 0.4 * Math.sqrt((k + 0.5) / 34) * (0.9 + G() * 0.2); cl.push([0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.045 + G() * 0.03, 0.55 + G() * 0.5]); }
+      cl.sort((p, q) => q[1] - p[1]);
+      for (const [x, y, q, t] of cl) { const n = 14 + Math.floor(G() * 7); for (let k = 0; k < n; k++) { const a = G() * TAU, r = q * Math.sqrt(G()); leaf(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.012 + G() * 0.006, t * (0.8 + 0.2 * k / n + G() * 0.25) + 0.12 * (y - 0.4), G); } } });
     // P18: cells 4 and 5, a shrub and a clump of bunchgrass, each drawn twice in its cell: the lower half from the side (it stands on the cell's edge), the upper half from above. Closed in the middle and ragged only along
     // the rim: at 20 to 30 pixels on the screen, leaves and blades drawn apart join into one big lobed leaf
     cell(4, () => { for (let k = 0; k < 3798; k++) H(); const G = rng(77904), gr = (x, y, rx, ry, s, m, up) => { const f = G() * TAU, n = 3 + Math.floor(G() * 3); for (let k = 0; k < m; k++) { const a = up ? G() * Math.PI : G() * TAU, q = Math.sqrt(G()) * (0.9 + 0.12 * Math.sin(a * n + f) + G() * 0.16), dx = Math.cos(a) * rx * q, dy = Math.sin(a) * ry * q; leaf(x + dx, Math.max(0.012, y + dy), 0.009 + G() * 0.008, s * (0.6 + 0.2 * k / m + 0.24 * dy / ry + G() * 0.28), G); } };
@@ -666,8 +674,8 @@
         for (let k = 0; k < n; k++) { const t = (k + 0.5 + (G() - 0.5) * 0.6) / n * 2 - 1, l = h * (1 - 0.34 * t * t) * (0.7 + G() * 0.32); bl(x + t * r * 0.25, 0.004, Math.atan2(h, t * r * 1.15), l, s * (k & 1 ? 0.7 + G() * 0.16 : 0.96 + G() * 0.2), 1.9, 0.5); } }
       for (const [x, y, g, s] of [[0.27, 0.74, 0.17, 0.8], [0.73, 0.73, 0.18, 0.88], [0.5, 0.83, 0.15, 0.94], [0.5, 0.69, 0.16, 0.82], [0.41, 0.77, 0.14, 1], [0.62, 0.79, 0.13, 0.98]]) { for (let k = 0; k < 60; k++) { const b = G() * TAU, l = g * (0.35 + G() * 0.3); bl(x, y, b, l * (1 - 0.2 * Math.abs(Math.sin(b))), s * (0.68 + G() * 0.3), 1.6, 0.7); } for (let k = 0; k < 19; k++) { const b = (k + G() * 0.7) / 19 * TAU, l = g * (0.68 + G() * 0.4); bl(x + Math.cos(b) * 0.012, y + Math.sin(b) * 0.012, b, l * (1 - 0.2 * Math.abs(Math.sin(b))), s * (k & 1 ? 0.7 : 1) * (0.86 + G() * 0.2), 1.9, 0.45); } } });
     cell(6, () => { for (let k = 0; k < 3120; k++) H(); const G = rng(77906), lb = [];   // a low mat from above (P18: nine cushions of tiny leaves, each its own size and shade, bare gaps between them; the 520 big leaves in a six-lobed ring read as one clover)
-      for (let k = 0; k < 9; k++) { const a = k * 2.39996 + G() * 0.9, r = 0.33 * Math.sqrt((k + 0.2) / 9); lb.push([0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.065 + G() * 0.075, 0.6 + G() * 0.26]); }
-      for (let k = 0; k < 1500; k++) { const q = lb[Math.floor(G() * 9)], a = G() * TAU, r = q[2] * Math.sqrt(G()) * (0.85 + 0.35 * G()); leaf(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, 0.006 + G() * 0.006, q[3] * (0.78 + 0.25 * (1 - r / q[2]) + G() * 0.3), G); } });
+      for (let k = 0; k < 24; k++) { const a = G() * TAU, r = 0.36 * Math.sqrt(G()), x = Math.cos(a) * r, y = Math.sin(a) * r; lb.push([0.5 + x + y * 0.25, 0.5 + y * 0.8, 0.03 + G() * G() * 0.06, 0.55 + G() * 0.45]); }
+      for (let k = 0; k < 1800; k++) { const q = lb[Math.floor(G() * 24)], a = G() * TAU, r = q[2] * Math.sqrt(G()) * (0.85 + 0.35 * G()); leaf(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, 0.006 + G() * 0.006, q[3] * (0.78 + 0.25 * (1 - r / q[2]) + G() * 0.3), G); } });
     cell(7, () => { const br = (x, y, a, l, w) => { if (l < 0.03) return; const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; ln(x, y, X, Y, w, w * 0.65, 0.55, 0.85); br(X, Y, a + 0.25 + H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); br(X, Y, a - 0.25 - H() * 0.45, l * (0.6 + H() * 0.2), w * 0.65); }; for (let k = 0; k < 5; k++) br(0.5, 0, 0.7 + k * 0.43, 0.22 + H() * 0.08, 2.6); });
     // the mip levels: averaged, each cell keeping the share of pixels past the cut (else the crowns thin out with distance); the colour goes on under the clear pixels
     const mips = []; let w = W, h = HH, l = L, a = A; const cov = new Array(8).fill(0);
@@ -696,12 +704,13 @@
       // P18: the greens muted towards their own brightness, by the atlas cell (the satellite's tree class along this road is 75/73/62, a grey olive; the crowns were 0.59 : 1 : 0.73). Here and not in the vertex colours: tools/pikes-hribi.mjs tells leaves and grass from things by those. Old snow stays white
       s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
         { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
+          ${red ? 'if ( pkC > 3.5 && pkC < 4.5 && position.y > 236.0 ) vUv = vec2( uv.x + 0.5, 0.503 + 0.492 * ( uv.y - ( uv.y < 0.75 ? 0.503 : 0.756 ) ) / 0.239 );' : ''}   // (P18, 3. krog: the willows above the trees are low mats of small leaves, the picture of cell 6: the shrub of cell 4 lying there read as a lobed leaf)
           float pkH = ${red ? 'smoothstep( 170.0, 250.0, position.y )' : '0.0'};
-          vec4 pkU = pkC < 1.5 ? vec4( 0.94, 1.04, 0.84, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( mix( vec3( 0.98, 1.03, 0.82 ), vec3( 1.06, 1.0, 0.7 ), pkH ), mix( 0.4, 0.82, pkH ) ) : pkC < 5.5 ? mix( vec4( 1.0, 1.035, 0.77, 0.75 ), vec4( 1.07, 1.005, 0.74, 0.85 ), smoothstep( 150.0, 240.0, position.y ) ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
+          vec4 pkU = pkC < 1.5 ? vec4( 0.94, 1.04, 0.84, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( mix( vec3( 0.98, 1.03, 0.82 ), vec3( 1.01, 1.01, 0.8 ), pkH ), mix( 0.4, 0.82, pkH ) ) : pkC < 5.5 ? mix( vec4( 1.0, 1.035, 0.77, 0.75 ), vec4( 1.07, 1.005, 0.74, 0.85 ), smoothstep( 150.0, 240.0, position.y ) ) : pkC < 6.5 ? vec4( 1.03, 1.0, 0.8, 0.6 ) : vec4( 0.0 );
           vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) );
           // above the trees the tufts, mats and willows are pale and dry, about as light as the gravel they stand in (plSlama keeps their vertex colours dark, for the same tool)
-          if ( pkC > 3.5 && pkC < 6.5 ) vColor *= 1.0 + ( pkC < 4.5 ? 0.5 * pkH : pkC < 5.5 ? 0.62 + 0.28 * pkH : 0.55 * pkH ) * ( 1.0 - smoothstep( 0.35, 0.9, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) ) ); }`); };
-    m.customProgramCacheKey = () => (red ? 'pkListje5' : 'pkListje3') + (niz ? 'n' : ''); return m;
+          if ( pkC > 3.5 && pkC < 6.5 ) vColor *= 1.0 + ( pkC < 4.5 ? 0.3 * pkH : pkC < 5.5 ? 0.62 + 0.28 * pkH : 0.12 * pkH ) * ( 1.0 - smoothstep( 0.35, 0.9, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) ) ); }`); };
+    m.customProgramCacheKey = () => (red ? 'pkListje6' : 'pkListje4') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   const plNizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
@@ -876,9 +885,9 @@
   // the rocks of the older groups (the tors of Devil's Playground, the marmots' rocks, the lake's shore, the cairn): chunky faceted boulders everywhere else, on Pikes Peak (PL) the round granite of plSkala
   // in the same place and of the same size; the old shape goes into plSlep, so its random draws, and with them everything built after it, stay as they were. By a bank a car drives up (T.hill) the old shape stands (plStara): its limit was measured on it
   const rock = (g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides) => { if (!PL) return rock0(g, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides);
-    if (plHrib(cx, cz, 4)) return plStara(cx, cy, cz, Math.max(rx, rz), col, (q) => rock0(q, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides));
+    if (plHrib(cx, cz, 4) && plDd(cx, cz) < 6.7 + 1.3 * Math.max(rx, rz)) return plStara(cx, cy, cz, Math.max(rx, rz), col, (q) => rock0(q, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides));
     rock0(plSlep, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides); plSkala(cx, cy - 0.4 * ry, cz, rx, 0.54 * (0.4 + (flat == null ? 0.6 : flat)) * ry, rz, rot, col, null, 0.45, Math.max(rx, ry, rz) < 0.6 ? 1 : 0); };
-  const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL) return ico0(g, x, y, z, r, sy, col, R, jit); if (plHrib(x, z, 4)) return plStara(x, y, z, r, col, (q) => ico0(q, x, y, z, r, sy, col, R, jit)); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
+  const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL) return ico0(g, x, y, z, r, sy, col, R, jit); if (plHrib(x, z, 4) && plDd(x, z) < 6.7 + 1.3 * r) return plStara(x, y, z, r, col, (q) => ico0(q, x, y, z, r, sy, col, R, jit)); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
   const plSneg = (x, z) => Math.min(...pkGCol(x, z)) > 0.56 && pkNear(x, z).dd > 7.2;   // the ground there is under snow (the strip the car can drive up keeps its tufts: def.hills was measured on them)
   function plMatFlat(x, z, rr, col, n, H) {   // a low mat of herbs: cards lying on the ground, each tilted with it
     const b = PL.b.get(x, z);
@@ -1129,7 +1138,7 @@
     };
     const aspen = (g, x, y, z, h, far) => {   // quaking aspen: one slender whitish trunk (dark at the foot, a dark band where it enters the crown), a rounded crown, fresh green, some lighter (krog 17: not pkLT, which is measured on conifers and turned them yellow; golden only off Pikes Peak: its race is in late June), some with a second lobe
       const a0 = A() * TAU, rb = 0.1 + h * 0.012, gd = A() < 0.12, col = vary(gd ? gold : aspC[Math.floor(A() * 3)], A, 0.12);
-      if (!far) spike(g, [x, y - (PL ? 1 : 0.3), z], rb, [x, y + h * 0.8, z], a0, knotA, barkA);
+      if (!far) spike(g, [x, y - (PL ? 1 : 0.3), z], rb, [x, y + h * 0.8, z], a0, PL ? [0.66, 0.655, 0.6] : knotA, barkA);
       if (PL) { const H = plH(x, z, 5171), b = (far > 1 ? PL.b : PL.a).get(x, z), nb = !far && pkBliz(x, z); { const c = PK_LEPO ? [col[0] * 0.86, col[1] * 0.8, col[2] * 0.92] : plK(col, 0.9); if (far > 1) plBall(b, 3, x, y + h * 0.7, z, h * 0.18, h * 0.3, h * 0.17, c, 5, H, 0); else plRogl(b, 3, x, y + h * 0.68, z, h * 0.2, h * 0.32, h * (nb ? 0.135 : 0.165), c, nb ? 20 : far ? 9 : 13, H, 0, nb ? 5 : far ? 3 : 4, 0.55); } g = { triO() {}, triON() {} }; }
       const nr = !PL && PK_REDKO && !far && pkBliz(x, z);   // (within 15 m of the road on Pikes Peak: the crown of tufts; the plain one goes into a dummy, so stream A keeps its place)
       if (nr) { const H = rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ 5171); pkCrown(g, x, y + h * 0.7, z, h * 0.19, h * 0.3, col, H, 8, 0); g = { triO() {}, triON() {} }; }
@@ -3465,7 +3474,7 @@
     const pkVG = (c) => PKVG ? [c[0] * PKVG[0], c[1] * PKVG[1], c[2] * PKVG[2]] : c;   // (Realizem G: the grass in its measured hue, the shrubs in the leaves')
     const grassB = PL ? [0.5, 0.49, 0.335] : pkVG([0.3, 0.4, 0.16]), grassA = PL ? [0.485, 0.46, 0.335] : pkVG([0.44, 0.45, 0.23]), strawB = PL ? [0.66, 0.56, 0.4] : [0.68, 0.56, 0.3], strawA = PL ? [0.57, 0.475, 0.36] : [0.62, 0.47, 0.3], shrubB = PL ? [0.255, 0.295, 0.205] : pkLT([0.17, 0.3, 0.12]), willow = PL ? [0.405, 0.388, 0.283] : pkLT([0.3, 0.38, 0.19]);
     const shrubAut = [[0.64, 0.26, 0.1], [0.74, 0.5, 0.13], [0.55, 0.2, 0.12]], aspS = PL ? [0.25, 0.315, 0.17] : [0.27, 0.41, 0.14], aspA = [[0.93, 0.72, 0.13], [0.95, 0.62, 0.1], [0.88, 0.76, 0.2]];
-    const petals = [[0.58, 0.32, 0.8], [0.97, 0.8, 0.14], [0.96, 0.96, 0.92], [0.92, 0.46, 0.66], [0.38, 0.52, 0.92]], flStem = [0.28, 0.4, 0.17];
+    const petals = [[0.58, 0.32, 0.8], [0.97, 0.8, 0.14], [0.96, 0.96, 0.92], [0.92, 0.46, 0.66], [0.38, 0.52, 0.92]], flStem = PL ? [0.36, 0.37, 0.235] : [0.28, 0.4, 0.17];
     const nK = [0, 0, 0, 0, 0];
     const piece = (x, z, big) => {   // one plant at (x, z) (big: a meadow's centre), false where none may grow
       const nn = pkNear(x, z), dd = nn.dd, hn = nn.hn, vg = dd < 1.8; if (nn.i < 0 || dd > 42 || vg && nn.d < K.w + 1.7) return false;   // (vg: inside the barrier line, on the verge beyond the gravel: grass only)
@@ -3546,14 +3555,18 @@
         .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');   // (both sides of a blade lit alike)
     };
     if (plV) { const f0 = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uPl = { value: plTex() };
-      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.84 + 0.3 * pkH ) + vec3( 0.04, 0.035, 0.02 ) * pkH')
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nvarying vec4 vPlP;').replace('iA, smoothstep( 0.5, 0.85, pkH ) * pkFl )', 'iA, 0.0 )').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.84 + 0.3 * pkH ) + vec3( 0.04, 0.035, 0.02 ) * pkH')
         .replace('float pkH = mix( aB.x, aQ.w, pkF ), pkC = cos( iP.w ), pkS = sin( iP.w );', 'vec2 pkRt = normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) ); float pkH = aB.x, pkYw = ( fract( iP.w * 3.7 ) - 0.5 ) * 0.7, pkC = pkRt.x * cos( pkYw ) - pkRt.y * sin( pkYw ), pkS = pkRt.x * sin( pkYw ) + pkRt.y * cos( pkYw );')   // (P18: turned to the camera: crossed cards were seen from above as the arms of a star)
         .replace('transformed += iP.xyz;', [
         'transformed += iP.xyz;',
-        'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? 4.0 : pkK < 2.5 ? 5.0 : pkK < 3.5 ? 3.0 : 4.0;   // (grass, shrub, flower spikes, suckers and cushions)',
-        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( pkK > 2.5 && pkK < 3.5 ? 0.09 + 0.88 * aB.x : plC < 4.5 ? 1.52 + 0.47 * aB.x : 1.006 + 0.478 * aB.x ) / 2.0 ); if ( plC > 3.5 && plC < 4.5 ) transformed.y += 0.28 * iS.x * pkVis;   // (the cell\'s lower half: the plant from the side; P18: the low shrubs and cushions the upper one, the patch from above, lifted clear of the ground that cut them off in a straight line; the suckers the round crown of cell 3; every other one mirrored)'].join('\n'));
-      sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', 'vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; diffuseColor.rgb *= vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );'); }; }
-    mat.customProgramCacheKey = () => plV ? 'pkVegL4' : 'pkVeg';
+        'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? ( iP.y > 236.0 ? 6.0 : 4.0 ) : pkK < 2.5 ? 5.0 : pkK < 3.5 ? 3.0 : 6.0;   // (grass, shrub, above the trees a low mat of willow, flower spikes, suckers and cushions)',
+        'vPlP = vec4( mix( vec3( dot( iA, vec3( 0.33 ) ) ), iA, 0.85 ), pkK > 3.5 ? 2.0 : pkFl * pkH );   // (P18, 3. krog: the petals, and where on the plant they sit)',
+        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( pkK > 2.5 && pkK < 3.5 ? 0.09 + 0.88 * aB.x : plC < 4.5 ? 1.52 + 0.47 * aB.x : plC > 5.5 ? 1.01 + 0.98 * aB.x : 1.006 + 0.478 * aB.x ) / 2.0 ); if ( plC > 3.5 && plC < 4.5 || plC > 5.5 ) transformed.y += 0.28 * iS.x * pkVis;   // (the cell\'s lower half: the plant from the side; P18: the low shrubs and cushions the upper one, the patch from above, lifted clear of the ground that cut them off in a straight line; the suckers the round crown of cell 3; every other one mirrored)'].join('\n'));
+      sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nvarying vec4 vPlP;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', ['vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; vec3 plB = vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );',
+        'if ( vPlP.a > 0.35 ) { vec2 plG = vPlU * vec2( 4.0, 2.0 ) * ( vPlP.a > 1.5 ? 2.6 : 3.6 ), plD = floor( plG ); float plR = fract( sin( dot( plD, vec2( 12.9898, 78.233 ) ) ) * 437.585 );',
+        '  plB = mix( plB, vPlP.rgb * ( 0.75 + 0.35 * plT.r ), ( 1.0 - smoothstep( 0.3, 0.44, length( fract( plG ) - 0.5 - 0.4 * ( vec2( plR, fract( plR * 17.0 ) ) - 0.5 ) ) ) ) * step( 0.12, plR ) * smoothstep( 0.35, 0.5, vPlP.a ) ); }   // (small heads among the leaves: the whole top of a card in the petals\' colour stood there like a violet bird)',
+        'diffuseColor.rgb *= plB;'].join('\n')); }; }
+    mat.customProgramCacheKey = () => plV ? 'pkVegL5' : 'pkVeg';
     const mesh = new THREE.Mesh(base, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'pkVeg'; root.add(mesh);
     // refill when the point the camera looks at (its ray to the ground; not far ahead of a low camera) is 5 m from the last refill's; the new pieces are drawn from
     // the next frame (their buffers go up to the GPU before it draws: count and data stay in step), the shrinking from where the camera looks in every frame

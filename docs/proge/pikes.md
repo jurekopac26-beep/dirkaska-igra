@@ -763,3 +763,21 @@ Obris jezera, pregrada, napis, potok in ribiča so na istih mestih. Kjer trikotn
 **Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
 
 **Ostane za 3. krog:** krošnje in debla trepetlik, rumenkasto zeleni kamenčki in svetle blazine v visokogorski trati, gladki beli vrhovi skal pod vrhom, vrbe ob cesti nad gozdno mejo.
+
+## Enaindvajseti krog videza: visokogorska trata, sneg, trepetlike (P18, 3. krog; 1. 1. 2027, ista veja)
+
+Izhodišče je stanje po 2. krogu (`6ae7fabe`). Potek, širina, fizika, ovire, `def.hills`, predmeti ob progi in barva tal (po Sentinelu-2) ostanejo enaki.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| trata nad gozdno mejo (3700–5300 m) | po vsej površini enako gosti rumenkasto zeleni kamenčki, kot teraco | sklenjena suha trata ostrice z drobnim šumom; vmes obrabljene krpe z drobnim granitnim peskom, večji kamni redki | USGS: suha trata ostrice na položnih pobočjih; na izpostavljenem rastje pokrije le 15–50 % tal, drugo je gramoz |
+| skalno polje | ploščati kamni že v trati | samo pod vrhom (začne se pri približno 5350 m proge) | višina kot v 1. krogu |
+| snežne zaplate | gladka bela ploskev z ostrim robom | umazan, stanjšan rob, plitve kotanje in prah; bok proti soncu toplejši od boka v senci | ocena |
+| skale ob cesti | nad približno 4600 m bela kapa na 6 od 10 skal, del skal z oglatimi ploskvami, temne črte razpok | kapa na približno četrtini skal; zaobljen granit povsod, kjer skala ne stoji v merjeni brežini; razpoke mehkejše | NPS in Blockfield: zaobljeni granitni balvani |
+| vrbe in blazine nad gozdno mejo | nekaj svetlih rebrastih listov | nizke blazine iz drobnih listov | ocena |
+| cvetje | cel vrh rastline v barvi cveta, kot vijolična ptica | posamezni drobni cvetovi na sivo zeleni rastlini | ocena |
+| trepetlike (100–1500 m) | krošnja iz velikih oglatih krp, ob tleh temno deblo | krošnja iz skupin drobnih okroglih listov s presledki; deblo svetlo do tal | FEIS in Silvics: gladko zelenkasto belo do sivo lubje, skoraj okrogli listi 3–8 cm |
+
+**Kaj je kje.** `js/world-pikes.js`: trata in sneg v senčniku tal (`pkTa`, `pkTg`, `pkQ`, ključ `pkGround18`), slike listov (celici 3 in 6 v `plTex`, ključa `pkListje6` in za `pikesg` `pkListje4`), cvetje (`vPlP`, ključ `pkVegL5`), kape `plKapa`, skale `rock` in `ico`. Nad gozdno mejo senčnik tal prebere eno sliko več (drobni pesek), tudi na NIZKI. Spremembe veljajo tudi za makadamsko različico `pikesg`; sliko drobnih listov dobijo vrbe iz `plMat` samo na asfaltni.
+
+**Viri.** Trepetlika: research.fs.usda.gov/feis/species-reviews/poptre, research.fs.usda.gov/silvics/quaking-aspen. Trata: www1.usgs.gov/csas/nvcs/unitDetails/857556 (povzetki iskanja, strani niso bile odprte; podatka samo za Pikes Peak ni bilo).
