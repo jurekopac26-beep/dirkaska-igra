@@ -807,7 +807,7 @@ ${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
 		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) * ( 0.5 + 0.5 * by ) );' : ''} `}bgR *= 1.0 - sn;
-		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
+		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = bgC = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   /* ---- no shadow through the hill: the terrain casts none in the game's one shadow map (js/render.js), so whatever stands on a crest, or sticks out of
      the slope's far side, drew its shadow through the whole hill, a black wedge on a sunny meadow with nothing above it. Every spot of the ground knows
@@ -855,7 +855,11 @@ float bgMask() {
         if (own) { if (!m.transparent && !m.alphaTest) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); }
         else if (mean) sh.fragmentShader = sh.fragmentShader.replace(/#ifdef USE_MAP\n  vec4 pkT = /, '\tdiffuseColor.rgb *= ' + mean[1] + ';\n#if 0\n  vec4 pkT = '); }
       // (winter: the earth and dust that js/world-prehod.js lays along the asphalt's rim, bleached pink by the shared winter: under the snow the plough threw there)
-      if (own) sh.fragmentShader = sh.fragmentShader.replace('#include <specularmap_fragment>', `	if ( bgW > 0.5 && bgD > 0.5 && bgD < 2.6 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.755, 0.8 ) * ( 0.7 + 0.45 * zl ), smoothstep( 0.02, 0.09, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ) * ( 1.0 - smoothstep( 1.8, 2.6, bgD ) ) ); }
+      // (and further out nothing of it: its tufts' rims and dust stood in the clean snow as brown blots)
+      if (own) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvec3 bgC;').replace('#include <specularmap_fragment>', `	if ( bgW > 0.5 && bgD > 0.5 && bgD < 2.6 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.755, 0.8 ) * ( 0.7 + 0.45 * zl ), smoothstep( 0.02, 0.09, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ) * ( 1.0 - smoothstep( 1.8, 2.6, bgD ) ) ); }
+#ifdef PR_KNJ
+	if ( bgW > 0.5 ) diffuseColor.rgb = mix( diffuseColor.rgb, bgC, smoothstep( 1.1, 2.0, bgD ) );
+#endif
 #include <specularmap_fragment>`);
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
       hillSun(sh);
