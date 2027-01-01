@@ -226,7 +226,7 @@
     R.marks = CAPS.map(c => ({ c, top: A && A.tops[c.id], el: e.querySelector('[data-cap="' + c.id + '"]') })).filter(m => m.el);
     const s = zacni(R.narrow);
     R.still = slika(R.narrow); if (R.still) { R.still.classList.remove('off'); e.insertBefore(R.still, e.firstChild); }   // (the picture on the screen at once, until the world's first frame)
-    if (s.done) pritrdi(s); else { kick(); if (s.g) setTimeout(() => nadaljuj(0), 30); }
+    if (s.done && !R.still) pritrdi(s); else if (!s.done) { kick(); if (s.g) setTimeout(() => nadaljuj(0), 30); }
     e.addEventListener('click', onClick);
     e.addEventListener('pointerdown', (ev) => { if (!R || !R.s || ev.target !== R.cv) return; R.drag = { x: ev.clientX, y: ev.clientY, cx: R.cx, cz: R.cz, t: performance.now(), px: ev.clientX, py: ev.clientY }; R.vx = R.vz = 0; });
     R.onMove = (ev) => {
@@ -244,7 +244,10 @@
     R.onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); back(); } };
     addEventListener('pointermove', R.onMove); addEventListener('pointerup', R.onUp); addEventListener('pointercancel', R.onUp); addEventListener('resize', R.onSize);
     document.addEventListener('keydown', R.onKey, true);
-    requestAnimationFrame(() => { if (el === e) { e.classList.add('on'); R.odprt = performance.now(); } });
+    requestAnimationFrame(() => {
+      if (el !== e) return; e.classList.add('on'); R.odprt = performance.now();
+      if (s.done && !R.s) setTimeout(() => { if (el === e && R && !R.s && S === s) pritrdi(s); }, 260);   // (the world made ahead joins once the picture stands: its graphics context can hold a slow machine for a second)
+    });
     kick();
   }
   function turn() {   // (the map built again after a turn of the screen; an open place's window closes with it)
