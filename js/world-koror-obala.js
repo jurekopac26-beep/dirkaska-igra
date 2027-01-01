@@ -509,7 +509,7 @@
 
   /* ---- the materials from close by (above NIZKA; all in the shaders of the scenery and of the verges, no picture, no draw call more) ---- */
   // Which surface a face is stands in the length of its normal, which the light does not see (it takes the normal's direction only):
-  // 2-2.9 a tin roof (the decimals: how rusty), 3-3.9 a painted wall (the decimals: the height over the floor, -10 to 10 m), 4.2 stone, 4.6 concrete, 5 a mown lawn,
+  // 2-2.9 a tin roof (the decimals: how rusty), 3-3.9 a painted wall (the decimals: the height over the floor, -10 to 10 m), 4.2 stone, 4.6 concrete, 5 a mown lawn, 7.6 a bank of dumped stones,
   // 40 a block of rock by the road (far above the others: its normals are rounded, so between the corners the length falls).
   // Palau 2012, the census: houses of concrete blocks or on concrete foundations under metal roofs (docs/proge/koror.md, »Peti krog«)
   const FP = L.stavbe5 = [];   // (the footprints of the halls and of the park's houses: { x, z, L, W, ang, y0, y1 }, js/world-koror.js and js/world-realizem15-koror.js)
@@ -518,6 +518,8 @@
   const K5 = ['vec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }',
     'float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
     'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
+    // (stones lying close together: how far it is to the gap, the stone's number, how much its side here faces the sun, look.sunOff of the track)
+    'vec3 k5S( vec2 p ) { vec2 i = floor( p ), f = p - i, w = vec2( 0.0 ); float d = 8.0, e = 8.0, s = 0.0; for ( int a = -1; a < 2; a ++ ) for ( int b = -1; b < 2; b ++ ) { vec2 g = vec2( float( a ), float( b ) ), r = g + 0.12 + 0.76 * vec2( k5H( i + g ), k5H( i + g + 37.0 ) ) - f; float q = dot( r, r ) - 0.34 * k5H( i + g + 13.0 ); if ( q < d ) { e = d; d = q; w = r; s = k5H( i + g + 71.0 ); } else if ( q < e ) e = q; } return vec3( sqrt( e + 0.34 ) - sqrt( d + 0.34 ), s, dot( w, vec2( 0.78, 0.62 ) ) ); }',
     // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
     'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 32.0, 100.0, d );',
     '  c *= ( 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n ) ) * mix( vec3( 0.8, 0.88, 0.86 ), vec3( 1.2, 1.1, 1.06 ), k5N( p * 0.045 + 2.0 ) );',
@@ -619,6 +621,10 @@
       '    c = mix( c, vec3( 0.36, 0.23, 0.14 ) * ( 0.6 + 0.8 * b ), 0.7 * smoothstep( 0.42, 0.7, 0.6 * k5N( u * vec2( 1.3, 0.35 ) + 9.0 ) + 0.4 * a ) );',
       '    c *= 1.0 - 0.5 * ( 1.0 - smoothstep( 0.0, 0.045, r ) );',
       '    c = mix( c, vec3( 0.17, 0.25, 0.08 ) * ( 0.6 + 0.5 * e + 0.4 * b ), 0.9 * smoothstep( 0.45, 0.72, 0.55 * n.y + 0.45 * k5N( p.xz * 0.9 + 4.0 ) + 0.18 * ( b - 0.5 ) ) );',
+      '  } else if ( k5M > 6.0 ) {',   // the bank of dumped stones: each its own grey, lighter on its side to the sun, dark gaps between them, dark and green where the tide wets them
+      '    vec3 s = k5S( p.xz * 2.5 + 0.5 * vec2( k5N( p.xz * 2.3 ), k5N( p.xz * 2.3 + 5.0 ) ) ); float a = k5N( p.xz * 9.0 ), f = 1.0 - smoothstep( 30.0, 80.0, d ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( s.y - 0.5 );',
+      '    c *= mix( vec3( 0.76 ), ( 0.62 + 0.52 * s.y ) * ( 1.0 + 0.7 * s.z ) * mix( 0.3, 1.0, smoothstep( 0.015, 0.13, s.x ) ) * ( 0.8 + 0.4 * a ) * mix( vec3( 1.0 ), vec3( 1.03, 0.97, 0.88 ), step( 0.6, fract( s.y * 7.0 ) ) ), f );',
+      '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.03, 0.2, t ) ) );',
       '  } else if ( k5M < 2.95 ) {',   // the sheets of the roof (0.9 m broad, 2.6 m long, each with its own fading), their ribs, laps and screws' rust, streaks of rust and dirt down the slope
       '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, q = u / 0.9, i = floor( q ), r = v / 2.6 + 0.5 * mod( i, 2.0 ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c = mix( c, vec3( g ) * vec3( 1.12, 1.08, 1.02 ) + 0.03, 0.12 + 0.4 * w * k5N( p.xz * 0.45 ) );',
