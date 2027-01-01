@@ -129,7 +129,7 @@
   // covered the clumps and every tree was a stack of drooping umbrellas). open: flat clumps in storeys with sky between them (as a sea almond's); else a dense dome (a mango's)
   // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again for further off: 1 plainer, 2 and 3 the clumps alone; 4 what casts its shadow
   // LV: [the lumps a clump is heaped of, a lump's sides, its rings, the clump's sprays, their size]
-  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 2, 1.5], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 4, 2, 3, 1.9];   // (LV0: on NIZKA)
+  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 0, 1], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 4, 2, 3, 1.9];   // (LV0: on NIZKA)
   const VENCI = [[[0.74, 0.62, 0.98], [0.14, 1, 0.66], [-0.5, 0.84, 0.3]], [[0.42, 0.9, 0.86], [-0.46, 0.86, 0.34]]];   // (the rings of a clump: [height, reach, shade])
   // a clump: a dome of M sides; c its leaves' colour. Its mark (leafMarks): 1 at its foot to 2 on its top, in the heart's place: the material draws leaves on it
   function gruca(b, LM, x, y, z, r, sy, c, M, rings, R) {
