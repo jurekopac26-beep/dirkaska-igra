@@ -236,7 +236,7 @@
           (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
       // (the land's own colour goes to this shader in vGdU. The shared rim along the asphalt, js/world-prehod.js, takes the land's colour from vColor: of the grass's it made a band of straw, and under snow a green and yellow one. It gets the earth's and the slush's)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvGdU = vColor;\nif ( gdW < 0.5 ) vColor = ' + v3(TLA.rob) + ';' + (verge ? ' else vColor = vec3( 0.45, 0.5, 0.5 );' : '') + '\n#else\nvGdU = vec3( 1.0 );\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n#define uVzK ( uVzK * ( gdW > 0.5 ? 1.0 : 0.1 ) )\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
         '{',
@@ -260,7 +260,7 @@
         '  #endif',
         '  float gN = g2.b * 0.55 + gw * 0.45;']),
         '  vec3 gU = vGdU; float gD = gdW > 0.5 ? 1.0 : ' + f3(TLA.tema) + ';',   // (the summer's colour in every season: ground() keeps seasonWorld() off it)
-        '  float gk = smoothstep( 0.32, 0.68, smoothstep( 0.05, 0.17, gU.g - gU.b ) + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.3 );',   // (grass or bare ground)
+        '  float gk = smoothstep( 0.42, 0.58, smoothstep( 0.05, 0.17, gU.g - gU.b ) * 0.9 + 0.05 + ( g2.b - 0.5 ) * 0.8 + ( g1.b - 0.5 ) * 0.25 + ( g1.r - ' + f3(mG) + ' ) * 0.35 );',   // (grass or bare ground: the turf ends blade by blade, not in a haze)
         '  gk *= 1.0 - smoothstep( 0.72, 0.5, gn.y ) * smoothstep( 0.36, 0.56, gN + 0.25 * ( g1.b - 0.5 ) );',   // (the rock comes through the turf on the steepest faces)
         '  vec3 gV = mix( gU, vec3( 0.42, 0.405, 0.385 ), smoothstep( 0.03, 0.12, gU.g - gU.b ) ) * gD;',
         '  float ge = 0.5 + 1.5 * ( g2.b - 0.42 ) + 0.9 * ( g1.b - 0.5 ), gs = smoothstep( ge + 0.3, ge - 0.22, vGdO + ( g1.g - 0.5 ) * 0.35 );',   // (the shoulder's gravel: a ragged edge half a metre from the asphalt, more or less)
@@ -269,7 +269,8 @@
         '  vec3 gG = gU * mix( mix( ' + v3(TLA.trava) + ', ' + v3(TLA.seme) + ', gRj ), ' + v3(TLA.zel) + ', gZe ) * mix( vec3( 0.92, 0.98, 0.88 ), vec3( 1.08, 1.02, 1.06 ), g1.r );',
         '  gG *= ( 0.22 + 0.78 * g1.r / ' + f3(mG) + ' ) * ( 0.42 + 0.58 * g2.a / ' + f3(mT) + ' ) * ( 0.84 + 0.32 * gw );',
         '  if ( gdW > 0.5 ) gG = dot( gG, vec3( 0.4, 0.5, 0.1 ) ) * ' + f3(TLA.zima) + ' * vec3( 1.1, 1.0, 0.78 );',   // (last year's grass)
-        '  vec3 gS = mix( gV, vec3( ' + c + ' ) * gD, max( gs, 0.45 ) ) * ( 0.25 + 0.75 * g1.g / ' + f3(mS) + ' ) * ( 0.8 + 0.4 * g2.b ) * mix( 1.0, clamp( 0.42 + 0.58 * g2.g / ' + f3(mS) + ', 0.6, 1.4 ), ( 1.0 - gs * 0.75 ) * ( 0.3 + 0.7 * smoothstep( 0.42, 0.6, gw ) ) );',   // (and stones of 5 to 35 cm, in patches with finer grit between: the same picture, six times as large)
+        '  float gj = smoothstep( 0.42, 0.58, g2.b + 0.6 * ( g1.b - 0.5 ) + 0.5 * ( gw - 0.5 ) );',   // (what lies bare: packed earth 0, rough gravel 1)
+        '  vec3 gS = mix( gV * vec3( 1.06, 1.0, 0.94 ), vec3( ' + c + ' ) * gD, max( gs, 0.2 + 0.8 * gj ) ) * ( mix( 0.5, 0.2, gj ) + mix( 0.5, 0.8, gj ) * g1.g / ' + f3(mS) + ' ) * mix( 1.1, 1.2, gj ) * mix( 1.0, clamp( 0.5 + 0.5 * g2.g / ' + f3(mS) + ', 0.88, 1.35 ), ( 1.0 - gs * 0.75 ) * gj );',   // (and stones of 5 to 35 cm in the gravel: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk ), gq = 0.0;',
         '  if ( gr > 0.01 ) {',
@@ -435,7 +436,7 @@
   }
   function tint(G) {   // the ground shader's slow patches, read here: [r, g, b] factors of the grass's colour at (x, z), and how much of it is grass in seed and how much herbs
     const { b, S } = G.a, at = (u, v) => b[(((Math.floor(v * S) % S) + S) % S) * S + ((Math.floor(u * S) % S) + S) % S];
-    return (x, z) => { const m = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37), w = at(x * TLA.wide + 0.11, z * TLA.wide + 0.11), [r, h] = VRSTE(w, m), n = m * 0.55 + w * 0.45; return [...[0, 1, 2].map(k => lerp(lerp(TLA.trava[k], TLA.seme[k], r), TLA.zel[k], h) * (0.94 + 0.12 * n)), r, h]; };
+    return (x, z) => { const m = at(z * TLA.mid + 0.37, -x * TLA.mid + 0.37), w = at(x * TLA.wide + 0.11, z * TLA.wide + 0.11), [r, h] = VRSTE(w, m), n = m * 0.55 + w * 0.45; return [...[0, 1, 2].map(k => lerp(lerp(TLA.trava[k], TLA.seme[k], r), TLA.zel[k], h) * (0.94 + 0.12 * n)), r, h, m]; };
   }
   // blades and leaves do not show how soft the edge of a shade on them is: five readings of the shadow map to a pixel (as with the cheaper shadows, js/render.js) instead of seventeen
   const senca5 = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', '#ifdef SHADOWMAP_TYPE_PCF\n#define GD_PCF\n#undef SHADOWMAP_TYPE_PCF\n#endif\n#include <shadowmap_pars_fragment>\n#ifdef GD_PCF\n#define SHADOWMAP_TYPE_PCF\n#endif'); };
@@ -492,8 +493,9 @@
         const w = T.wAt(i) + e, x = lerp(T.px[i], T.px[i + 1], t) + T.nx[i] * s * w, z = lerp(T.pz[i], T.pz[i + 1], t) + T.nz[i] * s * w, g = API.plGCol(x, z); if (sstep(0.05, 0.15, g[1] - g[2]) < 0.12 + 0.6 * q1) continue;   // (bare ground, rock)
         const B = okoli(x, z); if (!B.length) continue; const off = odRoba(B, x, z) - (W ? W[NAJ.l > 0 ? 1 : 0][NAJ.i] * 1.05 + 0.1 : 0.6); if (off < 0 || excluded(x, z) || inLake && inLake(x, z) || naCrp(x, z) || slab.some(p => Math.hypot(x - p[0], z - p[1]) < p[2])) continue;   // (not on the bare strip along the asphalt)
         const h0 = cg(x, z), y = vrh(o.vp, h0, x, z); if (!(y > -1e5)) continue; const a = NAJ.v ? NAJ.gx : (cg(x + 0.7, z) - h0) / 0.7, b = NAJ.v ? NAJ.gz : (cg(x, z + 0.7) - h0) / 0.7, ny = 1 / Math.sqrt(1 + a * a + b * b); if (!(ny > 0.6)) continue;   // (the face of a wall, a step)
-        const k = tn(x, z), near = sstep(0, 1.6, off), cl = q2 < k[4] ? 2 : q2 < k[4] + (1 - k[4]) * k[3] ? 1 : 0, kd = q3 > 0.25 + near ? 0 : cl === 2 ? (q4 < 0.62 ? 1 : q4 < 0.84 ? 3 : 0) : cl === 1 ? (q4 < 0.72 ? 2 : 0) : q4 < 0.82 ? 0 : q4 < 0.91 ? 1 : 3;
-        const wd = (kd === 0 ? 0.95 + 0.4 * q5 : 0.85 + 0.35 * q5) * lerp(0.68, 1, near), h = lerp(...[[0.45, 0.65], [0.5, 0.75], [0.6, 0.92], [0.65, 1]][kd], q6) * lerp(0.65, 1, near), v = [1.75, 1.6, 1.8, 1.6][kd] * (0.86 + 0.28 * q1);
+        const k = tn(x, z), tr = sstep(0.42, 0.58, sstep(0.05, 0.17, g[1] - g[2]) * 0.9 + 0.05 + (k[5] - 0.5) * 0.8); if (tr < 0.15 + 0.6 * q3) continue;   // (the shader's turf: on the bare patches between it a clump as wide as on the meadow looked like a board stuck in the earth)
+        const near = sstep(0, 1.6, off), cl = q2 < k[4] ? 2 : q2 < k[4] + (1 - k[4]) * k[3] ? 1 : 0, kd = q3 > 0.25 + near ? 0 : cl === 2 ? (q4 < 0.62 ? 1 : q4 < 0.84 ? 3 : 0) : cl === 1 ? (q4 < 0.72 ? 2 : 0) : q4 < 0.82 ? 0 : q4 < 0.91 ? 1 : 3;
+        const wd = (kd === 0 ? 0.95 + 0.4 * q5 : 0.85 + 0.35 * q5) * lerp(0.68, 1, near) * lerp(0.5, 1, sstep(0.3, 0.9, tr)), h = lerp(...[[0.45, 0.65], [0.5, 0.75], [0.6, 0.92], [0.65, 1]][kd], q6) * lerp(0.65, 1, near), v = [1.75, 1.6, 1.8, 1.6][kd] * (0.86 + 0.28 * q1);
         L.push([x - x0, y - y0, z - z0, wd, h, g[0] * k[0] * v, g[1] * k[1] * v, g[2] * k[2] * v, kd + (q5 < 0.5 ? 0 : 4) + (q6 * 7 % 1 < 0.5 ? 0 : 8), -a * ny, -b * ny]);
       }
       if (!L.length) continue;
