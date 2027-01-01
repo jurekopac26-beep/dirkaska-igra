@@ -39,8 +39,8 @@ try {
         go(0, {}, 0); out[k] = best; } }
     return res; }, [PARTS, CARS]);
   const gar = gars.levs, sum3 = (id) => PARTS.reduce((s, k) => s + gars[id][k][3], 0);
-  T.check('the garage (the career\'s profile): every level of the four upgrades has its cheapest parts, dearer level by level; all four at the top level 14.470 on the LEV S, 30.100 on the TITAN, 43.360 on the ŠKORPIJON H',
-    gars.mode === 'game' && CARS.every(id => PARTS.every(k => { const q = gars[id][k]; return q[1] > 0 && q[2] > q[1] && q[3] > q[2] && Number.isFinite(q[3]); })) && CARS.map(sum3).join() === '14470,30100,43360', JSON.stringify(gars));
+  T.check('the garage (the career\'s profile): every level of the four upgrades has its cheapest parts, dearer level by level; all four at the top level 25.400 on the LEV S, 52.850 on the TITAN, 76.250 on the ŠKORPIJON H',
+    gars.mode === 'game' && CARS.every(id => PARTS.every(k => { const q = gars[id][k]; return q[1] > 0 && q[2] > q[1] && q[3] > q[2] && Number.isFinite(q[3]); })) && CARS.map(sum3).join() === '25400,52850,76250', JSON.stringify(gars));
 
   // 2. the game: the upgrade screen of three cars, each level from stock (the career's car screen, champ-car: a Single race's upgrades are free)
   await page.goto(srv.base + '/index.html');
@@ -88,7 +88,7 @@ try {
       const tile = num(document.querySelector('.g-tl[data-tile="' + t + ',' + j + '"] i').textContent), btn = num(document.querySelector('.g-mb .buy').firstChild.textContent), m = g.S.money; g.buyMenu(); idle();
       return [tile, btn, m - g.S.money, JSON.stringify(g.S.cars[id].parts[el]) === JSON.stringify([t, j]) ? 1 : 0].join(); }); }
     o.money = g.S.money; o.career = JSON.parse(localStorage.getItem('tdgp-career')).money; return o; }, [SMALL, CARS]);
-  const want = { levs: [320, 130, 700, 300], titan: [670, 270, 1450, 620], skorpijon: [960, 390, 2100, 900] }, spent = Object.values(want).flat().reduce((a, b) => a + b, 0);
+  const want = { levs: [400, 130, 880, 380], titan: [830, 270, 1850, 790], skorpijon: [1200, 390, 2650, 1150] }, spent = Object.values(want).flat().reduce((a, b) => a + b, 0);
   T.check('battery, springs, dampers, anti-roll bars bought in the menu (LEV S, TITAN, ŠKORPIJON H): the tile, the button and the coins taken the same price, dearer on a dear car, fitted; the career has the rest',
     CARS.every(id => want[id].every((p, i) => sm[id][i] === [p, p, p, 1].join())) && sm.money === 100000 - spent && sm.career === sm.money, JSON.stringify(sm));
   const old4 = { deli: { akumulator: 5, vzmeti: 16, amortizerji: 5, stabilizatorji: 5 }, have: { akumulator: [5], vzmeti: [2, 16], amortizerji: [5], stabilizatorji: [5] } };   // (bought before B859 at the shop's price)
