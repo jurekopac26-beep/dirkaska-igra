@@ -708,9 +708,9 @@
   // of the clumps, four blades each. The clumps: eight blades leaning out, lit like the ground
   function btFoot(o, st) {
     const { root, naCesti, vergeAt } = o, T = API.T, P = BT_P, low = API.LOD && API.LOD.tier === 0, R = rng(6173), NP = 8, RUN = 14, step = low ? 2.4 : 0.5, bs = low ? 6 : 2.5; if (!P) return;
-    const gs = Array.from({ length: NP }, () => [new GB(false, true), new GB(false, true)]), n1 = Math.floor(T.len / step), D = [0.3, 0.22, 0.14];
+    const gs = Array.from({ length: NP }, () => [new GB(false, true), new GB(!low, true)]), n1 = Math.floor(T.len / step), D = [0.3, 0.22, 0.14];
     st.foot = 0;
-    const cuts = low ? null : gs.map(() => new Map());   // (above NIZKA the clumps in runs of 14 m of the lap, both sides together: btPogled draws those near the camera)
+    const cuts = low ? null : gs.map(() => new Map()), tuftAt = (s) => { const M = cuts[Math.min(NP - 1, Math.floor(s / T.len * NP))], rk = Math.floor(s / RUN); let g = M.get(rk); if (!g) M.set(rk, g = new GB(true, true)); return g; };   // (above NIZKA the clumps in runs of 14 m of the lap, both sides together: btPogled draws those near the camera)
     for (const side of [-1, 1]) {
       const br = side > 0 ? T.br : T.bl, pt = (i, d, up) => { const l = side * (br[i] + d); return [T.px[i] + T.nx[i] * l, T.hy[i] + vergeAt(i, side, br[i] + d) + up, T.pz[i] + T.nz[i] * l]; };
       const ok = (i) => { const l = side * br[i], x = T.px[i] + T.nx[i] * l, z = T.pz[i] + T.nz[i] * l; return !btByPit(x, z) && !naCesti(x, z, 0.5); };
@@ -727,23 +727,48 @@
         if (r1 > 0.12 + 0.88 * w || !ok(i)) continue;
         const d = r2 < 0.62 ? -0.32 + 0.3 * r3 : 0.15 + 0.45 * r3, b = pt(i, d, -0.02), h = (0.26 + 0.4 * w) * (0.7 + 0.6 * R()), sz = (low ? 1.4 : 1) * (0.3 + 0.2 * w + 0.16 * R()), a0 = R() * TAU, dry = clamp(btDryF(b[0], b[2]) * 0.7 + 0.45 * R(), 0, 1), v = 0.8 + 0.4 * R();
         b[0] += T.tx[i] * (R() - 0.5) * 2; b[2] += T.tz[i] * (R() - 0.5) * 2;
-        const lo = [lerp(0.2, 0.32, dry) * v, lerp(0.25, 0.27, dry) * v, lerp(0.08, 0.13, dry) * v, 1], hi = [lerp(0.32, 0.55, dry) * v, lerp(0.42, 0.5, dry) * v, lerp(0.13, 0.27, dry) * v, 1], pt8 = Math.min(NP - 1, Math.floor((s % T.len) / T.len * NP)), rk = Math.floor((s % T.len) / RUN); let g = gs[pt8][1];
-        if (cuts && !(g = cuts[pt8].get(rk))) cuts[pt8].set(rk, g = new GB(false, true));
-        for (let k = 0, n = low ? 4 : 8; k < n; k++) {   // (its face up: the camera is always above it)
+        const lo = [lerp(0.2, 0.32, dry) * v, lerp(0.25, 0.27, dry) * v, lerp(0.08, 0.13, dry) * v, 1], hi = [lerp(0.32, 0.55, dry) * v, lerp(0.42, 0.5, dry) * v, lerp(0.13, 0.27, dry) * v, 1], pt8 = Math.min(NP - 1, Math.floor((s % T.len) / T.len * NP)), g = gs[pt8][1];
+        if (cuts) { btTuft(tuftAt(s % T.len), b, h, sz, a0, 4, btTuftC(dry, v), R); st.foot++; continue; }
+        for (let k = 0, n = 4; k < n; k++) {   // (its face up: the camera is always above it)
           const a = a0 + k / n * TAU + (R() - 0.5) * 1.1, c = Math.cos(a), e = Math.sin(a), wd = sz * (low ? 0.28 : 0.17), hh = h * (0.7 + 0.6 * R()), t = 0.45 + 0.6 * R(), ox = b[0] + (R() - 0.5) * sz * 1.1, oz = b[2] + (R() - 0.5) * sz * 1.1, tn = 0.8 + 0.4 * R();
           g.tri([ox - e * wd, b[1] + h * 0.1, oz + c * wd], [ox + c * sz * t, b[1] + hh, oz + e * sz * t], [ox + e * wd, b[1] + h * 0.1, oz - c * wd], lo, [hi[0] * tn, hi[1] * tn, hi[2] * tn, 1], lo);
         }
         st.foot++;
       }
     }
-    const mb = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mt = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (cuts) btField(o, st, tuftAt);
+    const mb = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mt = low ? new THREE.MeshLambertMaterial({ vertexColors: true }) : btTuftMat();
     st.footV = 0;
-    if (cuts) cuts.forEach((M, k) => { const g = gs[k][1]; g.runs = []; for (const [, a] of [...M].sort((p, q) => p[0] - q[0])) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (let q = 0; q < a.P.length; q += 3) b.expandByPoint(v.set(a.P[q], a.P[q + 1], a.P[q + 2])); g.runs.push({ b, s: g.P.length / 3, n: a.P.length / 3 }); for (const q of ['P', 'N', 'C']) for (let i = 0; i < a[q].length; i++) g[q].push(a[q][i]); } });
+    if (cuts) cuts.forEach((M, k) => { const g = gs[k][1]; g.runs = []; for (const [, a] of [...M].sort((p, q) => p[0] - q[0])) { const b = new THREE.Box3(), v = new THREE.Vector3(); for (let q = 0; q < a.P.length; q += 3) b.expandByPoint(v.set(a.P[q], a.P[q + 1], a.P[q + 2])); g.runs.push({ b, s: g.P.length / 3, n: a.P.length / 3 }); for (const q of ['P', 'N', 'C', 'U']) for (let i = 0; i < a[q].length; i++) g[q].push(a[q][i]); } });
     gs.forEach((pr, k) => pr.forEach((g, j) => {
       if (!g.P.length) return;
       const geo = g.geometry(), N = geo.attributes.normal; for (let q = 0; q < N.count; q++) N.setXYZ(q, 0, 1, 0);
       const m = new THREE.Mesh(geo, j ? mt : mb); m.name = j ? 'batangas long grass' : 'batangas barrier foot'; if (!j) m.renderOrder = -1; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); if (g.runs) m.userData.btRuns = g.runs; st.footV += g.P.length / 3;
     }));
+  }
+
+  const btTuftC = (dry, v) => [lerp(0.35, 0.57, dry) * v, lerp(0.43, 0.5, dry) * v, lerp(0.22, 0.34, dry) * v, 1];
+  // one tussock: n of the pictures (btTuftPix) leaning out of one root all round, c the colour at the tips
+  function btTuft(g, b, h, sz, a0, n, c, R) {
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k + 0.5 * (R() - 0.5)) / n * TAU, x = Math.cos(a), z = Math.sin(a), w = sz * (0.95 + 0.3 * R()), t = sz * (0.5 + 0.45 * R()), hh = h * (0.95 + 0.5 * R()), q = Math.floor(R() * 4), u0 = (q & 1) / 2 + 0.006, v0 = (q >> 1) / 2, f = R() < 0.5, ua = f ? u0 + 0.488 : u0, ub = f ? u0 : u0 + 0.488;
+      const y = b[1] - 0.02, l = 0.86 + 0.28 * R() + 0.1 * (x * 0.85 + z * 0.5), C = [c[0] * l, c[1] * l, c[2] * l, 1], x0 = b[0] + x * 0.06 * sz, z0 = b[2] + z * 0.06 * sz;
+      const A = [x0 - z * w, y, z0 + x * w], B = [x0 + z * w, y, z0 - x * w], D = [A[0] + x * t, y + hh, A[2] + z * t], E = [B[0] + x * t, y + hh, B[2] + z * t];
+      g.tri(A, D, E, C, C, C, [ua, v0], [ua, v0 + 0.49], [ub, v0 + 0.49]); g.tri(A, E, B, C, C, C, [ua, v0], [ub, v0 + 0.49], [ub, v0]);
+    }
+  }
+  // the grass nobody mows, standing: tussocks in drifts over the first metres beyond the barrier, closer towards it (where the ground's picture has it:
+  // BT_M); on the floor of the closed woods low dark weeds here and there. Clear of the roads, the buildings and of every other part of the circuit
+  function btField(o, st, at) {
+    const { naCesti, excluded } = o, T = API.T, P = BT_P, D = BT_M.value && BT_M.value.image, O = BT_MO.value, R = rng(9341), n = Math.floor(T.len * (API.LOD && API.LOD.tier === 1 ? 1.5 : 2.7)); st.field = 0; if (!D || !O) return;
+    const mask = (x, z, k) => { const i = Math.floor((x - O.x) * O.z * D.width), j = Math.floor((z - O.y) * O.w * D.height); return i < 1 || j < 1 || i > D.width - 2 || j > D.height - 2 ? 0 : D.data[(j * D.width + i) * 4 + k] / 255; };
+    for (const side of [-1, 1]) for (let q = 0; q < n; q++) {
+      const s = (q + R()) / n * T.len % T.len, i = T.idx(s), r1 = R(), r2 = R(), d = 0.8 + 7.2 * r2 * r2, l = side * ((side > 0 ? T.br[i] : T.bl[i]) + d), f = (R() - 0.5) * T.ds, x = T.px[i] + T.nx[i] * l + T.tx[i] * f, z = T.pz[i] + T.nz[i] * l + T.tz[i] * f;
+      const wood = mask(x, z, 1) > 0.5, w = sstep(0.36, 0.64, P.n4(x * 1.7 + 91, z * 1.7 - 37)); if (r1 > (wood ? 0.3 * w : mask(x, z, 0) * (0.1 + 0.9 * w) * (1.1 - 0.06 * d))) continue;
+      if (btByPit(x, z) || naCesti(x, z, 0.9) || excluded(x, z) || nrNear(x, z).dd < 0.6) continue;
+      const dry = clamp(btDryF(x, z) * 0.6 + 0.55 * R(), 0, 1), v = (wood ? 0.62 : 0.84) + 0.3 * R(), h = wood ? 0.3 + 0.2 * R() : (0.42 + 0.36 * w) * (0.75 + 0.5 * R());
+      btTuft(at(s), [x, nrGround(x, z), z], h, wood ? 0.34 + 0.14 * R() : 0.4 + 0.24 * R(), R() * TAU, 3, wood ? [0.33 * v, 0.42 * v, 0.22 * v, 1] : btTuftC(dry, v), R); st.field++;
+    }
   }
 
   // K1593: the crews' watchers at the pit wall sit on something: by each team's box a table and two chairs on the strip behind the wall, facing the track (where js/render.js seats them:
@@ -771,7 +796,6 @@
     btWays(o, sk.svc || [], 2.5, [0.92, 0.82, 0.74], tex.asphalt, 'batangas service roads', st, (rb) => { btTrench(o, rb, st); btApronEnds(rb); });
     btWays(o, sk.trk || [], 1.75, [0.7, 0.55, 0.58], tex.sand, 'batangas dirt tracks', st, (rb) => btYard(rb), true);
     btLink(o, st);
-    btFoot(o, st);
     btRoof(o, st);
     const b6 = sk.bld || [];
     for (let k = 0; k < b6.length; k += 6) {
@@ -787,6 +811,7 @@
       btHouse(scen.get(x, z), x, y, z, L, W, h, rot, true, face);
       exclPush(x, z, Math.hypot(L, W) / 2 + 2); CR.avoid(x, z, Math.hypot(L, W) / 2 + 1); st.buildings++;
     }
+    btFoot(o, st);
     if (API.T.def.far && API.rsFar) { out.dyn.far = btFar(root, API.T.def.far); st.far = 1; }   // (World.update: no car, back where it was built)
     return st;
   }
@@ -872,13 +897,29 @@
     }
     let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k]; n = 115 * S * S / n; for (let k = 0; k < d.length; k += 4) { d[k] = Math.min(255, d[k] * n); d[k + 3] = 255; } return d;   // (the mean 0.45)
   }
+  // a tussock of the tall grass from the side (four of them, 1 m each, drawn by numbers as well): long blades out of one root, arching over, dark at the
+  // foot and dry towards the tips; in the second the cogon's pale plumes, the third mostly dry
+  function btTuftPix(S) {
+    const d = new Uint8Array(S * S * 4), R = rng(5219), h = S / 2, q8 = (v) => v < 0 ? 0 : v > 255 ? 255 : v;
+    for (let k = 0; k < d.length; k += 4) { d[k] = 150; d[k + 1] = 155; d[k + 2] = 122; }   // (under the blades' edges no dark rim)
+    for (let c = 0; c < 4; c++) for (let b = 0; b < 54; b++) {
+      const f = (R() - 0.5) * 2, len = h * (0.55 + 0.5 * R()), dry = R() < [0.22, 0.4, 0.75, 0.3][c], lt = 0.66 + 0.42 * R(), pl = c === 1 && R() < 0.24, bend = (pl ? 0.3 : 0.9) * (f * 0.9 + (R() - 0.5) * 0.9);
+      let x = h / 2 + f * h * 0.17, y = 0, a = f * 0.5 + (R() - 0.5) * 0.2;
+      for (let q = 0; q < len; q += 0.5) {
+        const e = q / len, pu = pl && e > 0.72, w = pu ? 2.6 : 1.5 - 0.8 * e, l = 255 * lt * (0.4 + 0.66 * sstep(0, 0.55, e)), C = pu ? [1, 0.96, 0.95] : dry ? [1, 0.9, 0.78] : [lerp(0.7, 0.95, e * e), lerp(0.84, 0.93, e * e), lerp(0.62, 0.78, e * e)];
+        for (let u = -w; u <= w; u += 0.5) { const X = Math.floor(x + u), Y = Math.floor(y); if (X < 2 || X > h - 3 || Y < 0 || Y > h - 4) continue; const k = (((c >> 1) * h + Y) * S + (c & 1) * h + X) * 4; for (let j = 0; j < 3; j++) d[k + j] = q8(l * C[j]); d[k + 3] = 255; }
+        x += Math.sin(a) * 0.5; y += Math.cos(a) * 0.5; a += bend / len * (0.4 + 1.2 * e);
+      }
+    }
+    return d;
+  }
   function btPixTex(f, S) {
     const t = new THREE.DataTexture(f(S), S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   }
   const btFieldTex = () => btPixTex(btFieldPix, API.LOD && API.LOD.tier === 0 ? 256 : 512);
   // what stands where (3 m a cell, by the world's place; the ground's tiles and the mown verge share one material): r the grass nobody mows, from the
   // barrier's service strip on; g the floor of the woods (the canopy map of def.sk.ch). Villages, stands and the pits' side stay trodden and short
-  const BT_M = { value: null }, BT_MO = { value: null }, BT_F = { value: null }, BT_K = { value: null }, BT_MC = 3, BT_ME = 96;
+  const BT_M = { value: null }, BT_MO = { value: null }, BT_F = { value: null }, BT_K = { value: null }, BT_T = { value: null }, BT_MC = 3, BT_ME = 96;
   function btMaskTex() {
     const T = API.T, c = (T.def.sk || {}).ch, N = T.N, bb = [1e9, 1e9, -1e9, -1e9], r = Math.ceil(66 / BT_MC), ps = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0;
     for (let i = 0; i < N; i++) { bb[0] = Math.min(bb[0], T.px[i]); bb[1] = Math.min(bb[1], T.pz[i]); bb[2] = Math.max(bb[2], T.px[i]); bb[3] = Math.max(bb[3], T.pz[i]); }
@@ -1016,6 +1057,11 @@
       float w = 0.24 + 0.1 * a.g, sh = 1.0 - smoothstep(n - 0.05, n + 0.34, al); vec3 so = vec3(0.34, 0.25, 0.165) * (0.8 + 0.4 * c.g);
       g = mix(g, so * mix(1.0, 0.66, uBtR), sh * 0.85 * near); g = mix(g, g * vec3(1.3, 1.17, 1.04) + vec3(0.03, 0.024, 0.016), uBtR * (0.5 + 0.5 * b.r));${dirt ? '\n      g *= mix(vec3(1.0), vec3(0.6, 0.585, 0.56) * (0.9 + 0.2 * a.g), uBtR);' : ''}
       diffuseColor = vec4(g, mix(al, smoothstep(n - w, n + w, al), near));`);
+  // the standing tussocks: both sides of a picture lit as the ground they stand on, its dark foot kept (as the crowns': the shared lift by the whole's tone), greener and darker in the rain
+  const btTon = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('float svL = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002', 'float svL = ( btT > 0.0 ? btT : dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) + 0.002'); };
+  const btTuftMat = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: BT_T.value, alphaTest: 0.4, side: THREE.DoubleSide }); m.color.setScalar(1.05);
+    btLook(m, 'btTuft', BT_VW, '', `
+      btT = dot(diffuse * vColor.rgb, vec3(0.299, 0.587, 0.114)) * 0.62; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.72, 0.8, 0.66), uBtR);`, 'float btT = -1.0;', (sh) => { btTon(sh); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? (\w+) : \w+/g, '$1'); }); return m; };
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
   // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
@@ -1378,7 +1424,7 @@ ${low ? '        bough = mix(0.74, 1.06, smoothstep(0.0, 0.5, b.b));' : `       
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
       pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.2, mowB: 0, vg: BT_VG, edge: [1.15, 0.92, 1.1], wear: [0, 3600, 1.8],
-      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); BT_F.value = btOwn(() => ownTex(btFieldTex())); BT_K.value = btOwn(() => ownTex(btPixTex(btCrownPix, 256))); BT_M.value = btOwn(() => ownTex(btMaskTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
+      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); BT_F.value = btOwn(() => ownTex(btFieldTex())); BT_K.value = btOwn(() => ownTex(btPixTex(btCrownPix, 256))); BT_T.value = API.LOD && API.LOD.tier === 0 ? null : btOwn(() => ownTex(btPixTex(btTuftPix, 256))); BT_M.value = btOwn(() => ownTex(btMaskTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
       road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.05 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.04 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
       // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
       // apart: btExtra; fainter mowing stripes; no farms by the circuit)
