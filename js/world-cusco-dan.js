@@ -82,11 +82,11 @@
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, WC, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
       box(g, p.x - p.ox * 0.58, p.y + 0.12, p.z - p.oz * 0.58, 0.04, 1.85, 0.72, r, lite(WC, 1.25), null, true); };
     const lightBar = (g, p, y, rot, len) => box(g, p.x, y, p.z, 0.22, 0.13, len, rot, [0.86, 0.2, 0.18], [0.3, 0.45, 0.9], true);
-    const police = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, POLICE, 5); box(g, p.x, y + 1.72, p.z, 0.22, 0.12, 1.1, rot, [0.2, 0.36, 0.9], [0.3, 0.5, 1], true);
+    const police = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, POLICE, 5, undefined, true); box(g, p.x, y + 1.72, p.z, 0.22, 0.12, 1.1, rot, [0.2, 0.36, 0.9], [0.3, 0.5, 1], true);
       box(g, p.x, y + 0.55, p.z, 2.4, 0.42, 1.93, rot, BAND, null, true); };   // white pick-up, a dark band on the doors, a blue light bar
-    const ambulance = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4); lightBar(g, p, y + 1.84, rot, 1.2);
+    const ambulance = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true); lightBar(g, p, y + 1.84, rot, 1.2);
       box(g, p.x, y + 0.78, p.z, 4.65, 0.16, 1.95, rot, RED, null, true); };
-    const fire = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, RED, 4); lightBar(g, p, y + 1.84, rot, 1.2);
+    const fire = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, RED, 4, undefined, true); lightBar(g, p, y + 1.84, rot, 1.2);
       box(g, p.x, y + 0.6, p.z, 4.65, 0.08, 1.95, rot, [0.92, 0.9, 0.6], null, true); };   // the firemen's red van, a pale reflective band
     const fence = (p) => {   // a steel crowd fence, 2.2 m x 1.1 m of galvanised tube on two feet
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;

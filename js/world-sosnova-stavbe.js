@@ -169,6 +169,8 @@
     const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; A.soLah(t); t.needsUpdate = true; return t;
   }
 
+  // three.js names its objects with Math.random: what is added here beside the fence's pieces draws from a generator of its own, so that all built later stays as it was
+  const svojUu = { s: 40961 }, svojRnd = (fn) => { const r = Math.random; Math.random = () => (svojUu.s = (svojUu.s * 48271) % 2147483647) / 2147483647; try { return fn(); } finally { Math.random = r; } };
   class Og {   // (indexed, small attributes; q: a quad turned to its first corner's normal)
     constructor() { this.P = []; this.N = []; this.C = []; this.U = []; this.L = [[], [], [], []]; }   // (0 the near form alone, 1 both, 2 the far one alone, 3 the shadow's)
     v(p, n, c, u, v) { this.P.push(p[0], p[1], p[2]); this.N.push(n[0] * 127, n[1] * 127, n[2] * 127); this.C.push(c[0] * 180, c[1] * 180, c[2] * 180); this.U.push(u, v); return this.P.length / 3 - 1; }
@@ -177,14 +179,21 @@
     q(l, a, b, c, d) { this.t(l, a, b, c); this.t(l, a, c, d); }
     mesh(mat, R) {
       if (!this.P.length) return null;
-      const g = new THREE.BufferGeometry(), [J, B, F, X3] = this.L, n = this.P.length / 3, I = J.concat(B, F, X3), sen = () => (X3.length ? g.setDrawRange(J.length + B.length + F.length, X3.length) : set(false));
+      const g = new THREE.BufferGeometry(), [J, B, F] = this.L, n = this.P.length / 3, I = J.concat(B, F), sen = () => set(false);
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.N), 3, true));
       g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(this.C, (v) => clamp(v, 0, 255)), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.U), 2));
       g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere();
       g.computeBoundingBox(); const m = new THREE.Mesh(g, mat), X = g.boundingBox, set = (near) => g.setDrawRange(near ? 0 : J.length, near ? J.length + B.length : B.length + F.length);
       sen(); m.onBeforeRender = (_r, _s, cam) => { const e = cam.matrixWorld.elements; set(Math.hypot(Math.max(X.min.x - e[12], e[12] - X.max.x, 0), Math.max(X.min.z - e[14], e[14] - X.max.z, 0)) < R); };
-      m.onAfterRender = sen;   // (the shadow pass before the next frame draws the outlines alone; the buildings have none: their simple shapes)
+      m.onAfterRender = sen;   // (the shadow pass before the next frame: the buildings' simple shapes; the fence's outlines are a mesh of their own, senca)
       m.name = 'so-ograja'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
+    }
+    senca(mat) {   // the shadow's outlines of several pieces in one mesh: one draw call into the shadow map instead of one per piece, nothing in the picture itself
+      const I = this.L[3], n = this.P.length / 3; if (!I.length) return null;
+      const g = new THREE.BufferGeometry(), m = new THREE.Mesh(g, mat);
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.P), 3)); g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.computeBoundingSphere();
+      m.onBeforeRender = () => g.setDrawRange(0, 0); m.onAfterRender = () => g.setDrawRange(0, Infinity);
+      m.name = 'so-ograja-senca'; m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
     }
   }
 
@@ -436,14 +445,14 @@
 
     const tM = soOgrTex(), tF = soMrezaTex(); out.ownTex.push(tM, tF);
     const mat = new THREE.MeshLambertMaterial({ map: tM, vertexColors: true, shadowSide: THREE.DoubleSide }); mat.color.setScalar(255 / 180);   // (one side drawn: what is seen from behind has faces of its own; short pieces, so that few are drawn in the near form, on NIZKA long ones for fewer draw calls)
-    const fence = new A.GB(true), CH = Math.max(8, Math.round((tier ? 24 : 48) / ds)), R = [11, 12, 13][tier]; let stak = 0;
+    const fence = new A.GB(true), CH = Math.max(8, Math.round((tier ? 24 : 48) / ds)), R = [11, 12, 13][tier], SK = CH * (tier ? 6 : 3); let stak = 0, sg = null;   // (sg: the shadows of ~144 m of both sides together)
     for (let c0 = 0; c0 < N; c0 += CH) {
-      const g = new Og(), c1 = Math.min(c0 + CH, N);
+      const g = new Og(), c1 = Math.min(c0 + CH, N); if (c0 % SK === 0) sg = new Og();
       for (const side of [-1, 1]) { const si = side > 0 ? 1 : 0;
         // the shadows' outlines, 4 m at a time: the rails, the middle of a wall, the tyres with their top, the debris fence's top tube
         for (let i = c0; i < c1;) { const k = kind(i, side), o = Tof[si][i], dva = i + 1 < c1 && kind(i + 1, side) === k && Tof[si][i + 1] === o, kj = kind(mod(i + (dva ? 2 : 1)), side), S0 = st(i, side), S1 = st(i + (dva ? 2 : 1), side);
-          if (k === 0) { obris(g, S0, S1, 0.16, 0.32, 0.16, 0.63); obris(g, S0, S1, 0.16, 0.64, 0.16, 0.95); } else if (k === 1) obris(g, S0, S1, 0.28, -0.3, 0.28, 1.1); else if (k === 2) { obris(g, S0, S1, 0.6 + o, -0.1, 0.6 + o, 0.93); obris(g, S0, S1, 0.13 + o, 0.93, 1.05 + o, 0.93); }
-          if ((k === 1 || k === 2) && kj > 0) { const e = k === 2 ? 1.25 + o : 0.55; obris(g, S0, S1, e - 0.022, 4.158, e + 0.022, 4.202); }
+          if (k === 0) { obris(sg, S0, S1, 0.16, 0.32, 0.16, 0.63); obris(sg, S0, S1, 0.16, 0.64, 0.16, 0.95); } else if (k === 1) obris(sg, S0, S1, 0.28, -0.3, 0.28, 1.1); else if (k === 2) { obris(sg, S0, S1, 0.6 + o, -0.1, 0.6 + o, 0.93); obris(sg, S0, S1, 0.13 + o, 0.93, 1.05 + o, 0.93); }
+          if ((k === 1 || k === 2) && kj > 0) { const e = k === 2 ? 1.25 + o : 0.55; obris(sg, S0, S1, e - 0.022, 4.158, e + 0.022, 4.202); }
           i += dva ? 2 : 1; }
         for (let i = c0; i < c1; i++) { const k = kind(i, side), kj = kind(mod(i + 1), side); if (k < 0 || k > 2) continue;
           const S0 = st(i, side), S1 = st(i + 1, side), pl = Math.floor(i / 2) + si * 977, u0 = (i % 2) / 4 + hs(pl, 21) * 0, u1 = u0 + 0.25, uu = (pl % 2) * 0.5, to = 0.9 + hs(pl, 22) * 0.16;
@@ -451,7 +460,7 @@
             const de = (q) => (hs(mod(q) + si * 5000, 23) < 0.09 ? [0.03 + hs(mod(q), 24) * 0.07, -0.02] : [0, 0]), w0 = de(i), w1 = de(i + 1), cz = [to * 0.99, to, to * 1.01], cs = [to * 0.93, to * 0.9, to * 0.85];
             pas(g, 0, S0, S1, W1, uu + u0, uu + u1, 'jek', cs, cs, true, w0, w1); pas(g, 0, S0, S1, W2, uu + u0, uu + u1, 'jek', cz, cz, true, w0, w1);
             for (const Z of [Z1, Z2]) pas(g, 1, S0, S1, Z, uu + u0, uu + u1, 'jek', bruto(cz, 0.8), bruto(cz, 0.8), true); pas(g, 2, S0, S1, F1, uu + u0, uu + u1, 'jek', bruto(cs, 0.9), bruto(cs, 0.9), true); pas(g, 2, S0, S1, F2, uu + u0, uu + u1, 'jek', bruto(cz, 0.93), bruto(cz, 0.93), true);
-            const pc = bruto([0.92, 0.92, 0.9], 0.8 + hs(i, 25) * 0.25); skat(g, 0, S0, 0.2 + w0[0], 0.31 + w0[0], 0.38, 0.9, 0.045, 'kov', pc, 'szt'); skat(g, 0, S0, 0.31 + w0[0], 0.41 + w0[0], -0.3, 0.99, 0.055, 'kov', bruto(pc, 0.86), 'rzst'); skat(g, 2, S0, 0.3, 0.4, -0.3, 0.97, 0.055, 'kov', bruto(pc, 0.8), 'rzt'); steber(g, S0, 0.35, -0.3, 0.97, 0.055);
+            const pc = bruto([0.92, 0.92, 0.9], 0.8 + hs(i, 25) * 0.25); skat(g, 0, S0, 0.2 + w0[0], 0.31 + w0[0], 0.38, 0.9, 0.045, 'kov', pc, 'szt'); skat(g, 0, S0, 0.31 + w0[0], 0.41 + w0[0], -0.3, 0.99, 0.055, 'kov', bruto(pc, 0.86), 'rzst'); skat(g, 2, S0, 0.3, 0.4, -0.3, 0.97, 0.055, 'kov', bruto(pc, 0.8), 'rzt'); steber(sg, S0, 0.35, -0.3, 0.97, 0.055);
           } else if (k === 1) {   // the wall: elements of 4 m, each a little higher, lower, lighter
             const w = [hs(pl, 31) * 0.022, (hs(pl, 32) - 0.5) * 0.03], c = [to, to * 0.995, to * 0.98], ct = bruto(c, 1.02);
             pas(g, 0, S0, S1, BET, uu + u0, uu + u1, 'bet', c, c, false, w, w); pas(g, 1, S0, S1, BVR, uu + u0, uu + u1, 'vrh', ct, ct, false, w, w); pas(g, 0, S0, S1, BZA, uu + u0, uu + u1, 'bet', c, c, false, w, w); pas(g, 2, S0, S1, BD, uu + u0, uu + u1, 'bet', c, c); pas(g, 2, S0, S1, BDZ, uu + u0, uu + u1, 'bet', c, c);
@@ -460,7 +469,7 @@
           // the debris fence behind the walls and the tyres: tubes every 4 m, a tube along the top, two tension wires
           if (k > 0 && kj > 0) { const e = (k === 2 ? 1.25 : 0.55) + (k === 2 ? Tof[si][i] : 0), ej = (kj === 2 ? 1.25 : 0.55) + (kj === 2 ? Tof[si][mod(i + 1)] : 0), a = S0.p(e, 0.96), b = S1.p(ej, 0.96), cc = S1.p(ej, 4.2), d = S0.p(e, 4.2), x0 = i * ds * 10, x1 = (i + 1) * ds * 10;
             fence.quadO(a, b, cc, d, SIV, S0.p(-4, 2), [[x0, 0], [x1, 0], [x1, 32.4], [x0, 32.4]]);
-            if (i % 2 === 0) { skat(g, 0, S0, e - 0.03, e + 0.03, -0.1, 4.26, 0.03, 'kov', [0.95, 0.96, 0.96], 'rzst'); skat(g, 2, S0, e - 0.03, e + 0.03, 0.8, 4.24, 0.035, 'kov', [0.9, 0.91, 0.92], 'rzs'); steber(g, S0, e, -0.1, 4.24, 0.035); }
+            if (i % 2 === 0) { skat(g, 0, S0, e - 0.03, e + 0.03, -0.1, 4.26, 0.03, 'kov', [0.95, 0.96, 0.96], 'rzst'); skat(g, 2, S0, e - 0.03, e + 0.03, 0.8, 4.24, 0.035, 'kov', [0.9, 0.91, 0.92], 'rzs'); steber(sg, S0, e, -0.1, 4.24, 0.035); }
             for (const [y, r, l] of [[4.18, 0.022, 1], [3.1, 0.006, 0], [2.05, 0.006, 0]]) { const w0 = [e, 0], w1 = [ej, 0], pr = l ? [[-r, y - r, 0.2], [-r, y + r, 0.8], [r, y + r, 0.2]] : [[-r, y - r, 0.2], [r, y + r, 0.8]]; pas(g, l, S0, S1, pr, 0, 0.25, 'kov', SIV, SIV, false, w0, w1); } }   // (only what the road's side and the camera above see: 4 cm and 1 cm thick)
         }
         // the stacks, one every 63 cm along the whole track's line, so that they stand on where a stretch ends
@@ -473,11 +482,12 @@
           const u0 = Q.blok ? (k * 5 % 6) * 166 / 1024 + 0.004 : (k % 4) / 4 + 0.004, u1 = u0 + (Q.blok ? 158 : 248) / 1024, b = Q.blok ? 'blok' : 'pla';
           const PR = Q.blok ? [[0.02, -0.12, 0], [0.02, 0.36, 0.5], [0.05, 0.39, 0.52], [0.05, 0.43, 0.55], [0.025, 0.46, 0.58], [0.04, 0.73, 0.94], [0.1, 0.8, 1]] : [[0, -0.12, 0], [0, 0.17, 0.2], [0.08, 0.32, 0.34], [0.11, 0.95, 0.96], [0.14, 1, 1]], TP = Q.blok ? [[0.1, 0.8, 0.1], [0.6, 0.8, 0.9]] : [[0.14, 1, 0.1], [0.22, 1, 0.9]], BK = Q.blok ? [[0.6, 0.8, 1], [0.67, 0.72, 0.9], [0.68, -0.12, 0]] : [[0.22, 1, 1], [0.25, 0.95, 0.96], [0.28, 0.32, 0.34], [0.36, 0.17, 0.2], [0.36, -0.12, 0]];
           pas(g, 1, S0, S1, PR, u0, u1, b, c, c, false, w, w2); pas(g, 1, S0, S1, TP, u0, u1, 'bela', c, c, false, w, w2); pas(g, 1, S0, S1, BK, u0, u1, b, dk, dk, false, w, w2);
-          if (Q.blok) { obris(g, S0, S1, 0.34, -0.12, 0.34, 0.79); obris(g, S0, S1, 0.1, 0.79, 0.6, 0.79); } else obris(g, S0, S1, 0.18, -0.12, 0.18, 0.99);
+          if (Q.blok) { obris(sg, S0, S1, 0.34, -0.12, 0.34, 0.79); obris(sg, S0, S1, 0.1, 0.79, 0.6, 0.79); } else obris(sg, S0, S1, 0.18, -0.12, 0.18, 0.99);
           for (const [S, e, ww] of [[S0, -1, w], [S1, 1, w2]]) { const P = PR.concat(BK), ce = g.v(S.p(0.3 + ww[0], 0.3 + ww[1]), [S.tx * e, 0, S.tz * e], dk, u0 + 0.01, vP('bela', 0.5)), K = P.map(q => g.v(S.p(q[0] + ww[0], q[1] + ww[1]), [S.tx * e, 0, S.tz * e], dk, u0 + 0.02, vP('bela', 0.5))); for (let q = 0; q + 1 < K.length; q++) g.t(0, ce, K[q], K[q + 1]); }
           for (const q of Q.blok ? [0.26, 0.74] : [0.5]) skat(g, 0, st(lerp(fa, fb, q), -1), (Q.blok ? 0.29 : 0.145) + w[0], (Q.blok ? 0.41 : 0.215) + w[0], (Q.blok ? 0.78 : 0.98) + w[1], (Q.blok ? 0.83 : 1.03) + w[1], Q.blok ? 0.06 : 0.05, 'bela', bruto(c, 0.62), 'rzst');
         } }
-      const m = g.mesh(mat, R); if (m) root.add(m);
+      const m = g.mesh(mat, R); if (m) { m.castShadow = false; root.add(m); }
+      if (c1 === N || c1 % SK === 0) { const ms = svojRnd(() => sg.senca(mat)); if (ms) root.add(ms); }
     }
     const mF = new THREE.MeshLambertMaterial({ map: tF, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     root.traverse((q) => {   // the fences out of the map (js/world-realizem13.js, a 2.5 m lattice): the same chain link, 5 cm meshes

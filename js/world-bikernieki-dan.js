@@ -77,7 +77,7 @@
     };
     const ambulance = (p, rot) => {   // a yellow van (no lettering), its blue light bar
       const g = scen.get(p.x, p.z), y = lowY(p, 2.5);
-      parkedCar(g, p.x, y, p.z, rot, AMB, 4);
+      parkedCar(g, p.x, y, p.z, rot, AMB, 4, undefined, true);
       const c = Math.cos(rot), s = Math.sin(rot); box(g, p.x + c * 0.9, y + 2.0, p.z + s * 0.9, 0.22, 0.12, 1.2, rot, [0.25, 0.4, 0.9], null, true);
       st.vehicles++;
     };

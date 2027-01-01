@@ -4,29 +4,42 @@
    own (Core.carCollide: the push, the dents, the glass, the parts), it slides on its four locked tyres, pushes the next one and is stopped by
    the fence and the lamp posts. At rest and with nobody near it is a solid body again, where it stands. Knocked it leaves the merged mesh
    and is drawn whole (Render.garageCar with the race's dents), the nearest few; the others as one dented mesh each (one draw call).
-   The player's own driving is not touched: nothing is swapped until a car is at arm's length. Not moved (no model of that length in the
-   game): the bus, the fire engine and the two with a semi-trailer.
-   - knocked(): the cars knocked so far [{ i, car, x0, z0, a0 }]; count(): active, whole meshes, plain meshes (tests, measurements) */
+   The player's own driving is not touched: nothing is swapped until a car is at arm's length. The four the game has no model as long as
+   (the bus, the fire engine and the two with a semi-trailer, P28) move too, each as one stiff box of its own length and weight in the same
+   knock: a car's push moves 12 to 35 t by a hand's breadth, a lorry's by more; always drawn as the lot's own mesh with the race's damage laid
+   on it (the dents pressed in and creased, the paint scraped, the panes and the lamps the knock broke), as are the cars past the nearest few.
+   - knocked(): the cars knocked so far [{ i, car, x0, z0, a0 }]; count(): active, whole meshes, plain meshes (tests, measurements);
+     shape(i, far): the mesh of the knocked vehicle `i` with its damage on, as the plain copy draws it (tests) */
 (function () {
   'use strict';
   const g = typeof window !== 'undefined' ? window : globalThis, S = g.Sola;
   if (!S || !S.add) return;
-  const MU = 0.75, GR = 9.81, LEAD = 0.12, MARGIN = 0.35, BACK = 3, REST = 1, FAR = 170, NEAR = 30, BLIZU = 45, WHOLE = 2, ID0 = 300;
+  const MU = 0.75, GR = 9.81, LEAD = 0.12, MARGIN = 0.35, BACK = 3, REST = 1, FAR = 170, NEAR = 40, BLIZU = 45, WHOLE = 4, ID0 = 300;
   let race = null, list = [], act = [], hit = [], bits = [], back = [], L = null, root = null, api = null, rs = 1;
   const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };   // (the thrown parts' own numbers: the race's stay as they were)
   const T7 = () => g.SolaTelesa || (S.ctx && S.ctx.parts && S.ctx.parts.telesa);
   const lot = () => S.ctx && S.ctx.parts && S.ctx.parts['svet-parkirisce'];
   const reach = (m) => Math.hypot(m.len, m.wid) / 2;
 
-  // the lot's vehicles that can move: those the game has a model of as long as the one that stands there
+  // one the game has no model as long as: a lorry's model (its own tractor's, where it has one) stretched to the vehicle's own box, with
+  // the whole vehicle's weight (kg; the semi-trailer's as the game has it, full) and a turning mass that grows with the length. One stiff
+  // box: the trailer does not fold
+  const TEZA = { bus: 12500, gasilsko: 14000 }, VLEK = 'kamen';
+  function heavy(c, M, len, wid) {
+    const own = M.get(c.id), b = own || M.get(VLEK); if (!b || !(len > 0) || !(wid > 0)) return null;
+    const m = Object.assign({}, b, { len, wid, mass: (TEZA[c.id] || b.mass) + (own && own.trailer ? own.trailer.mass : 0), kI: b.kI * len / b.len });
+    delete m.trailer; return m;
+  }
+  // the lot's vehicles that can move: those the game has a model of as long as the one that stands there, the others as one heavy box
   function build() {
     const P = lot(), T = race && race.track; list = []; act = []; hit = []; L = null;
     if (!P || !P.layout || !T || !T.px || typeof Core === 'undefined' || !P.bodies.length) return;
     L = P.layout(T);
     const M = new Map(); for (const m of Core.MODELS) M.set(m.id, m);
     L.cars.concat(L.trucks).forEach((c, i) => {
-      const m = M.get(c.id), len = c.L || c.len; if (!m || m.len < len - 0.4) return;
-      list.push({ i, src: c, m, body: P.bodies[i], x: c.x, z: c.z, a: c.a, r: reach(m), car: null, on: false, moved: false, still: 0, view: null, one: null, nd: 0, dt: 0 });
+      const len = c.L || c.len; let m = M.get(c.id), big = false;
+      if (!m || m.len < len - 0.4) { m = heavy(c, M, len, c.W || c.w); big = true; if (!m) return; }
+      list.push({ i, src: c, m, big, body: P.bodies[i], x: c.x, z: c.z, a: c.a, r: reach(m), car: null, on: false, moved: false, still: 0, view: null, one: null, nd: 0, dt: 0 });
     });
   }
 
@@ -34,7 +47,7 @@
   function wake(q, P) {
     const t = T7(); if (!t || !q.body || !t.remove(q.body)) return false;
     if (!q.car) {
-      const c = q.car = new Core.Car(q.m, { id: ID0 + q.i, name: '', color: q.src.col, phys: P.phys }); c.dmgMode = Math.max(1, P.dmgMode);   // (the school's own car takes no damage, damage: 0; the parked ones do)
+      const c = q.car = new Core.Car(q.m, { id: ID0 + q.i, name: '', color: q.src.col, phys: P.phys }); c.dmgMode = Math.max(1, P.dmgMode);   // (dented whatever Nastavitve say; the school's own car as a race's, P28)
       c.locked = true;
       if (P.q) Object.assign(c.q, P.q);
     }
@@ -87,7 +100,7 @@
       const q = act[i], c = q.car, go = c.vx || c.vz || c.w;
       if (go) C.wallCollide(c, race.track, false, null, dt);
       if (!q.moved && (go || c.x !== q.x || c.z !== q.z || c.dents.length || c.dmg > 0)) { q.moved = true; hit.push(q); }
-      if (c.detach.length) { if (race.spawnDebris) for (const n of c.detach) race.spawnDebris(c, n, rnd); c.detach.length = 0; }
+      if (c.detach.length) { if (race.spawnDebris && !q.big) for (const n of c.detach) race.spawnDebris(c, n, rnd); c.detach.length = 0; }   // (a heavy one is drawn with all its parts on: none lies beside it)
       if (go) { q.still = 0; q.x = c.x; q.z = c.z; q.a = c.h; }
       else {
         q.x = c.x; q.z = c.z; q.a = c.h; q.still += dt;
@@ -98,17 +111,92 @@
 
   /* ---------------- the look ---------------- */
   const glass = (c) => c.winOut.slice();
-  // a plain copy of one car, its knocks pressed in (one draw call); far: as the lot's own cells from BLIZU on, the coarse one with no shadow
-  function plain(q, far) {
-    const VO = g.SolaVozila, m = VO.mreza([{ id: q.m.id, x: 0, z: 0, a: 0, col: q.src.col }], mat(), far), p = m.geometry.attributes.position, hl = q.m.len / 2, hw = q.m.wid / 2;
+  // a plain copy of one vehicle with the race's damage on it (one draw call; far: the coarse copy from BLIZU on, no shadow). What the knock
+  // left on the car (Core.carCollide: its dents, panes, lamps) is laid on the lot's own mesh: the sheet cut finer round a dent (a bus's side
+  // is one panel: nothing to bend), pressed in and creased, its normals anew (the light shows the hollow), the paint scraped to the metal,
+  // the panes there broken (a hole with pale splinters) and the lamps of a broken corner dark. The heavy ones are always drawn so (P28)
+  const rgb = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+  const EDGE = 0.26, TRIS = 60000, BARE = [0.47, 0.48, 0.5], HOLE = [0.05, 0.06, 0.07], SHARD = [0.8, 0.84, 0.86], DEAD = [0.13, 0.11, 0.11];
+  const noise = (x, y, z) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; return s - Math.floor(s); };
+  // the dents as the mesh takes them: the centre on the box's edge, the reach and the depth by the knock (a heavy one's sheet gives more)
+  function dentsOf(q) {
+    const hl = q.m.len / 2, hw = q.m.wid / 2, D = [];
     for (const d of q.car.dents) {
-      if (d.top) continue; const l = Math.hypot(d.lx / hl, d.lz / hw) || 1, side = Math.abs(d.lx) / hl < Math.abs(d.lz) / hw, R = 0.55 + d.amt, D = Math.min(0.32, d.amt * 0.6), cx = d.lx / l * Math.min(1.1, l), cz = d.lz / l * Math.min(1.1, l);
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), z = p.getZ(i), k = 1 - Math.hypot(x - cx, z - cz) / R; if (k <= 0) continue;
-        if (side) p.setZ(i, z - Math.sign(cz) * D * k); else p.setX(i, x - Math.sign(cx) * D * k);
-      }
+      if (d.top || !(d.amt > 0)) continue; const l = Math.hypot(d.lx / hl, d.lz / hw) || 1, k = Math.min(1.1, l) / l;
+      D.push({ x: d.lx * k, z: d.lz * k, side: Math.abs(d.lx) / hl < Math.abs(d.lz) / hw, R: q.big ? Math.min(1.5, 0.7 + d.amt * 2) : 0.55 + d.amt, D: q.big ? Math.min(0.42, 0.06 + d.amt * 2.2) : Math.min(0.32, 0.03 + d.amt * 0.6), a: d.amt });
     }
-    m.castShadow = !far; m.receiveShadow = true; m.name = 'sola-park-zadet'; return m;
+    return D;
+  }
+  // the triangles with an edge longer than EDGE within a dent's reach cut in two at that edge, till none is left (an edge is cut the same
+  // in both triangles that share it: no slit between them)
+  function cut(P, N, C, W, I, D) {
+    const mid = new Map(), out = [], st = I.slice();
+    const reach = (a, b) => {
+      const ax = P[a * 3], az = P[a * 3 + 2], bx = P[b * 3], bz = P[b * 3 + 2], dy = P[b * 3 + 1] - P[a * 3 + 1], L2 = (bx - ax) * (bx - ax) + dy * dy + (bz - az) * (bz - az); if (L2 <= EDGE * EDGE) return 0;
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2, h = Math.hypot(bx - ax, bz - az) / 2;
+      for (const d of D) if (Math.hypot(mx - d.x, mz - d.z) < d.R + h) return L2;
+      return 0;
+    };
+    const half = (a, b) => {
+      const k = a < b ? a * 2097152 + b : b * 2097152 + a; let v = mid.get(k); if (v !== undefined) return v;
+      v = W.length; mid.set(k, v); W.push((W[a] + W[b]) / 2);
+      for (let e = 0; e < 3; e++) { P.push((P[a * 3 + e] + P[b * 3 + e]) / 2); N.push((N[a * 3 + e] + N[b * 3 + e]) / 2); C.push((C[a * 3 + e] + C[b * 3 + e]) / 2); }
+      return v;
+    };
+    while (st.length) {
+      const t2 = st.pop(), t1 = st.pop(), t0 = st.pop(), e0 = reach(t0, t1), e1 = reach(t1, t2), e2 = reach(t2, t0), m = Math.max(e0, e1, e2);
+      if (!m || out.length + st.length > TRIS * 3) { out.push(t0, t1, t2); continue; }
+      const a = m === e0 ? t0 : m === e1 ? t1 : t2, b = m === e0 ? t1 : m === e1 ? t2 : t0, o = m === e0 ? t2 : m === e1 ? t0 : t1, v = half(a, b);
+      st.push(a, v, o, v, b, o);
+    }
+    return out;
+  }
+  // the mesh of `q` as it is after its knocks: { P, N, C (0..1), I, n0 (the points of the whole one), bent (points moved), dark (points of panes and lamps out), deep (m, the deepest) }
+  function shape(q, far) {
+    const G = g.SolaVozila.geo(q.src.id, far), c = q.car, hl = q.m.len / 2, col = rgb(q.src.col), n0 = G.n, D = dentsOf(q); let bent = 0, dark = 0, deep = 0;
+    const P = Array.from(G.p), N = Array.from(G.nr), W = Array.from(G.w), C = new Array(n0 * 3); let I = Array.from(G.i);
+    for (let i = 0; i < n0; i++) for (let e = 0; e < 3; e++) C[i * 3 + e] = Math.min(1, G.c[i * 3 + e] + G.w[i] * col[e]);
+    if (D.length) {
+      I = cut(P, N, C, W, I, D);
+      const n = W.length, moved = new Uint8Array(n), X = P.slice(), CAP = q.big ? 0.5 : 0.38, lerp3 = (i, to, t) => { for (let e = 0; e < 3; e++) C[i * 3 + e] += (to[e] - C[i * 3 + e]) * t; };
+      for (let i = 0; i < n; i++) {
+        const x = X[i * 3], y = X[i * 3 + 1], z = X[i * 3 + 2], r = C[i * 3], gr = C[i * 3 + 1], b = C[i * 3 + 2], nx = N[i * 3], nz = N[i * 3 + 2];
+        // (what the point is: the paint, a pane (dark, bluish, over the wheels), a lamp at an end)
+        const paint = W[i] > 0.5, pane = !paint && W[i] < 0.2 && y > 1.05 && Math.max(r, gr, b) < 0.56 && b > r + 0.03, lamp = !paint && W[i] < 0.3 && y > 0.3 && y < 1.7 && Math.abs(x) > hl - 0.45 && (x > 0 ? Math.min(r, gr) > 0.8 : r > 0.6 && gr < 0.4);
+        const win = pane ? c.winOut[nx > 0.6 ? 0 : nx < -0.6 ? 1 : nz < 0 ? 2 : 3] : 0; let s1 = 0, brk = 0, px = 0, pz = 0;
+        for (const d of D) {
+          const l = Math.hypot(x - d.x, z - d.z), k = 1 - l / d.R;
+          if (pane && l < d.R + (win ? 1.3 : 0.3)) brk = 1;
+          if (k <= 0) continue;
+          const s = k * k * (3 - 2 * k), push = d.D * s * (0.75 + 0.5 * noise(x, y, z));   // (creased: no two points alike)
+          if (d.side) pz -= Math.sign(d.z) * push; else px -= Math.sign(d.x) * push;
+          if (!moved[i]) { moved[i] = 1; bent++; } s1 = Math.max(s1, s * Math.min(1, 0.45 + d.a));
+        }
+        if (moved[i]) {   // (many knocks on one place: no deeper than the sheet has room to go)
+          const l = Math.hypot(px, pz), k = l > CAP ? CAP / l : 1; P[i * 3] += px * k; P[i * 3 + 2] += pz * k; if (l * k > deep) deep = l * k;
+        }
+        if (brk) { lerp3(i, noise(z, x, y) > 0.86 ? SHARD : HOLE, 0.92); dark++; }
+        else if (s1 > 0) { if (paint) lerp3(i, BARE, Math.min(0.85, s1 * (noise(y, z, x) > 0.3 ? 1 : 0.3))); for (let e = 0; e < 3; e++) C[i * 3 + e] *= 1 - 0.22 * s1; }
+        if (lamp && c.lightOut[(x > 0 ? 0 : 2) + (z < 0 ? 0 : 1)]) { lerp3(i, DEAD, 1); dark++; }
+      }
+      // the normals of what moved: its triangles', turned as the sheet's own were
+      const A = new Float32Array(n * 3);
+      for (let t = 0; t < I.length; t += 3) {
+        const a = I[t], b = I[t + 1], o = I[t + 2]; if (!(moved[a] | moved[b] | moved[o])) continue;
+        const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[o * 3] - P[a * 3], vy = P[o * 3 + 1] - P[a * 3 + 1], vz = P[o * 3 + 2] - P[a * 3 + 2];
+        let fx = uy * vz - uz * vy, fy = uz * vx - ux * vz, fz = ux * vy - uy * vx;
+        if (fx * (N[a * 3] + N[b * 3] + N[o * 3]) + fy * (N[a * 3 + 1] + N[b * 3 + 1] + N[o * 3 + 1]) + fz * (N[a * 3 + 2] + N[b * 3 + 2] + N[o * 3 + 2]) < 0) { fx = -fx; fy = -fy; fz = -fz; }
+        for (const i of [a, b, o]) { A[i * 3] += fx; A[i * 3 + 1] += fy; A[i * 3 + 2] += fz; }
+      }
+      for (let i = 0; i < n; i++) { if (!moved[i]) continue; const l = Math.hypot(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]); if (l > 1e-9) for (let e = 0; e < 3; e++) N[i * 3 + e] = A[i * 3 + e] / l; }
+    }
+    return { P, N, C, I, n0, bent, dark, deep };
+  }
+  function plain(q, far) {
+    const THREE = g.THREE, S = shape(q, far), B = new THREE.BufferGeometry();
+    B.setAttribute('position', new THREE.Float32BufferAttribute(S.P, 3)); B.setAttribute('normal', new THREE.Float32BufferAttribute(S.N, 3));
+    B.setAttribute('color', new THREE.Float32BufferAttribute(S.C, 3)); B.setIndex(S.I); B.computeBoundingSphere();
+    const m = new THREE.Mesh(B, mat()); m.castShadow = !far; m.receiveShadow = true; m.name = 'sola-park-zadet'; m.userData.skoda = { n0: S.n0, n: S.P.length / 3, bent: S.bent, dark: S.dark, deep: S.deep }; return m;
   }
   let mat_ = null; const mat = () => mat_ || (mat_ = g.SolaVozila.mat());
   // the dark patch under a car (as the lot's own, svet-parkirisce.js: that one goes with its place in the merged mesh)
@@ -141,8 +229,9 @@
     const p = cam.position, y = api && api.y != null ? api.y : 0, now = g.performance ? g.performance.now() : 0, P = lot(), K = WHOLE;
     for (const q of hit) q.d = Math.hypot(q.x - p.x, q.z - p.z);
     const order = hit.slice().sort((a, b) => a.d - (a.view ? 4 : 0) - (b.d - (b.view ? 4 : 0))); let made = false;   // (one with a view keeps it unless another is 4 m nearer: no swapping back and forth)
-    order.forEach((q, k) => {
-      const c = q.car, near = k < K && q.d < NEAR + (q.view ? 8 : 0), m0 = mark(c);
+    let k = 0;
+    order.forEach((q) => {
+      const c = q.car, near = !q.big && k < K && q.d < NEAR + (q.view ? 8 : 0) && ++k > 0, m0 = mark(c);   // (the nearest K of those with a model of the race's; a heavy one takes no place among them)
       if (!near && q.view) noView(q);
       if (near && !q.view && !made) made = whole(q);   // (one a frame)
       if (q.view) { if (q.nd !== m0 && (q.nd < 0 || now - q.dt > 150)) { dress(q); q.nd = m0; q.dt = now; } if (q.one) { drop(q.one); q.one = null; } }
@@ -185,7 +274,8 @@
     stop() { clear(); race = null; },
     step(dt, P) { if (race && !list.length && !L) build(); step(dt, P); },
     world(r, tex, a) { clear(); root = r; api = a || null; mat_ = null; shMat = null; return { frame }; },
-    knocked: () => hit.map(q => ({ i: q.i, id: q.m.id, car: q.car, x0: q.src.x, z0: q.src.z, a0: q.src.a, on: q.on })),
+    knocked: () => hit.map(q => ({ i: q.i, id: q.src.id, big: q.big, car: q.car, x0: q.src.x, z0: q.src.z, a0: q.src.a, on: q.on, view: !!q.view, look: q.one ? q.one.userData.skoda : null })),
+    shape: (i, far) => { const q = hit.find(k => k.i === i); return q ? shape(q, !!far) : null; },
     count: () => ({ list: list.length, act: act.length, hit: hit.length, whole: hit.filter(q => q.view).length, plain: hit.filter(q => q.one).length, bits: bits.length })
   };
   g.SolaParkirani = del;

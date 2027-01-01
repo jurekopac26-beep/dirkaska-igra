@@ -43,11 +43,11 @@
    }
   },
   "chapman/crash/cs": {
-   "digest": "128175640b5afd7dfd13b5c7",
-   "lead": 2030.8,
+   "digest": "8edd540aa8ef234e43aaac53",
+   "lead": 2031.5,
    "car0": [
-    897.71,
-    1595.3
+    892.89,
+    1581.63
    ],
    "cover": {
     "dmg": 1,
@@ -57,15 +57,15 @@
    }
   },
   "chapman/formula/cs": {
-   "digest": "a6d377e6c1b5273e5d3f9ce5",
-   "lead": 2424.8,
+   "digest": "acb5e58fe6cff936335db6b2",
+   "lead": 2413.2,
    "car0": [
-    814.67,
-    1927.39
+    825.97,
+    1889.48
    ],
    "cover": {
-    "dmg": 0.67,
-    "loose": 2,
+    "dmg": 1,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
@@ -153,32 +153,32 @@
  },
  "world": {
   "chapman": {
-   "meshes": 1640,
-   "verts": 2753625,
-   "instances": 97917,
-   "props": 199,
+   "meshes": 1567,
+   "verts": 2865435,
+   "instances": 98684,
+   "props": 177,
    "crowd": 26,
-   "world": "ea30749a",
-   "propsHash": "72fb11",
+   "world": "2d45f398",
+   "propsHash": "2f13fa7a",
    "floor": "3a8b333a/10808",
    "groups": {
-    "-:MeshLambertMaterial": "c4ec46f",
-    "-:MeshPhongMaterial": "dfa75a14",
+    "-:MeshLambertMaterial": "7c2f2223",
+    "-:MeshPhongMaterial": "e01eab52",
     "-:MeshBasicMaterial": "73824e4c",
-    "chMouth:MeshLambertMaterial": "7408870a",
+    "chMouth:MeshLambertMaterial": "f487a49a",
     "chTollNight:MeshBasicMaterial": "5571f528",
     "chTollLamps:MeshBasicMaterial": "b46b39eb",
-    "chCarpet:MeshLambertMaterial": "ebc69e6",
+    "chCarpet:MeshLambertMaterial": "30a221a4",
     "crowd:MeshLambertMaterial": "644c23e7",
-    "rob:MeshLambertMaterial": "a1017043",
-    "chSkin:MeshLambertMaterial": "db7da2c8",
-    "chVerge:MeshLambertMaterial": "c51cf05a",
+    "rob:MeshLambertMaterial": "7978f6d",
+    "chSkin:MeshLambertMaterial": "9c1ac557",
+    "chVerge:MeshLambertMaterial": "44c22ac9",
     "realizem-s4:MeshLambertMaterial": "940d166c",
     "tyremarks:MeshBasicMaterial": "7b39af58",
-    "life:MeshLambertMaterial": "368151dc",
+    "life:MeshLambertMaterial": "69003482",
     "lifeShadow:MeshBasicMaterial": "9cc7bb35",
-    "life:MeshBasicMaterial": "c339077a",
-    "ao:MeshBasicMaterial": "cd7d57c5",
+    "life:MeshBasicMaterial": "fd897ca5",
+    "ao:MeshBasicMaterial": "74496ece",
     "roadwear:MeshLambertMaterial": "12066db8"
    }
   }

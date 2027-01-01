@@ -64,9 +64,9 @@
       box(g, p.x, y, p.z, 1.2, 0.5 + p.y - y, 0.42, r, c, null, true); box(g, p.x, p.y + 0.5, p.z, 1.2, 0.32, 0.24, r, c, lite(c, 1.05), true); nI++; };
     const lightbar = (x, y, z, rot) => box(G(x, z), x, y, z, 0.22, 0.12, 1.2, rot, [0.88, 0.88, 0.9], BLUE, true);
     const patrol = (p, rot) => {   // the police: a white saloon with a blue band along its flanks and a blue light bar, no lettering
-      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 0);
+      const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 0, undefined, true);
       box(g, p.x, y + 0.5, p.z, 4.42, 0.14, 1.83, rot, BLUE, BLUE, true); lightbar(p.x, y + 1.43, p.z, rot); nI++; };
-    const ambulance = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);   // a white van with a red band
+    const ambulance = (p, rot) => { const g = G(p.x, p.z), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);   // a white van with a red band
       box(g, p.x, y + 0.72, p.z, 4.9, 0.16, 1.98, rot, RED, RED, true); box(G(p.x, p.z), p.x, y + 2.02, p.z, 0.22, 0.12, 1.3, rot, [0.88, 0.88, 0.9], RED, true); nI++; };
     const canopy = (p, col, sz) => {   // a one-colour 3 x 3 m (or 3 x 4.5) pop-up canopy: four legs, a flat roof with a valance, a table under it
       const g = G(p.x, p.z), y = lowY(p, 1.6), a = sz || 3, b = 3, ca = Math.cos(p.rot), sa = Math.sin(p.rot);

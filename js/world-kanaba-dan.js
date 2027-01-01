@@ -96,11 +96,11 @@
       box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.7, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + c * d, p.y - 0.02, p.z + s * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); };
     // the police pickup: white, a blue band along its sides, the light bar over the cab (blue and red)
     const police = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, p.x, y, p.z, rot, WHITE, 5); box(g, p.x, y + 0.6, p.z, 5.0, 0.14, 1.9, rot, PBLUE, null, true);
+      parkedCar(g, p.x, y, p.z, rot, WHITE, 5, undefined, true); box(g, p.x, y + 0.6, p.z, 5.0, 0.14, 1.9, rot, PBLUE, null, true);
       box(g, p.x + c * 0.5 + s * 0.3, y + 1.86, p.z + s * 0.5 - c * 0.3, 0.2, 0.11, 0.55, rot, PBLUE, [0.3, 0.5, 1], true);
       box(g, p.x + c * 0.5 - s * 0.3, y + 1.86, p.z + s * 0.5 + c * 0.3, 0.2, 0.11, 0.55, rot, RED, [1, 0.35, 0.3], true); };
     // the ambulance: a white van, a red band, a light bar; no emblem
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.03, 1.48, rot, WHITE, null, true);
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.4, 0.5, 1], true); };
     // a boda-boda on its stand: two wheels, the frame, the tank, the long seat, the handlebar (boxes only)
