@@ -257,9 +257,21 @@ Popravki po pregledu uporabnika; spremenjen je samo izris (`js/world-monaco.js`)
 - **Stranske ceste** (646, 928, 2958 m in drugod): vse ulice ob progi so primerjane z OpenStreetMap. Ne končajo se več sredi ničesar, ampak tečejo do ograje proge ali do sosednje ulice; konci se ujemajo po višini. Kjer je višinski model prenizek (30 m, ne pozna opornih zidov), stoji cesta na kamnitem zidu. Tlakovane ulice in poti v parkih niso več asfaltne s črtami. Dodani sta manjkajoči povezavi: na rampo ob predzadnjem ovinku (pot 8056043) in med predorom in šikano (1912–2003 m desno, pot 92627418; v resnici prehod pod stavbo, glej 3. predlog spodaj). Ulica ob pristanišču (pot 766768153, 2740–2844 m levo) se na obeh koncih zlije s progo.
 - **2888–3059 m**: parkirišča, motorjev in parkirnih črt ni več. V OpenStreetMap je tam trg za pešce (območje 941748453), parkirišči sta samo pod zemljo.
 - **2062 m (šikana)**: ograja se v ostrih notranjih vogalih ne prepogne več v kljuko, rob pločnika teče po isti čisti črti. Pred ograjo sta na obeh straneh šikane (2071–2121 m) dve vrsti zloženih varnostnih gum: rdeče-bela spredaj, temna zadaj.
-- **1265 m (Velika lasnica)**: cesta se z OpenStreetMap ujema do 0,8 m, zunanja ograja pa je 14,2 m od sredine ceste, drugod ob progi večinoma 8,8 m. Predlog s sliko (A pustimo, B bližja ograja, C bližja ograja in cesta natančno po OpenStreetMap) čaka na odločitev; v igri še ni spremembe.
+- **1265 m (Velika lasnica)**: cesta se je z OpenStreetMap ujemala do 0,8 m, zunanja ograja pa je bila 14,2 m od sredine ceste. Popravljeno po odločitvi uporabnika, glej naslednji razdelek.
 
 Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 223 klicev in 688 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 324 klicev in 803 tisoč oglišč (prej 317 in 791).
+
+## Velika lasnica po OpenStreetMap in zima brez snega (1. 1. 2027)
+
+Odločitvi uporabnika z dne 1. 1. 2027: pri 1265 m možnost C (ograja na 8,8 m in cesta natančno po OpenStreetMap), zima brez snega.
+
+- **Cesta** teče v lasnici natančno po OpenStreetMap: premik osi je v lasnici največ 0,84 m, drugod do 0,27 m. Širina ceste in enačbe vožnje so enake. Proga je dolga 3313,6 m (prej 3311,6), višine ceste se razlikujejo za največ 1,7 cm, ustji predora za največ 0,12 m.
+- **Zunanja ograja** je med 1196 in 1322 m 8,8 m od sredine ceste (prej do 14,2 m) in se na obeh straneh zvezno priključi (`walls` v `js/tracks/monaco.js`). Z njo se premakne tudi trk.
+- **Časi**: nov ključ `monaco3`; časi in duh stare ceste ostanejo shranjeni pod `monaco2`. Medalje ostanejo enake (suho 193, 203, 218 s, dež 228, 239, 258 s): serijski relijski avto na samodejnih komandah odpelje dva kroga v 191,63 s (prej 191,19), v dežju v 225,77 s (prej 225,52).
+- **Meni**: dolžina, oblika in mere proge v `js/menu-data.js` so na novo izračunane (`node tools/menu-lens.js`); spremenijo se samo vnosi Monaca.
+- **Zima**: namesto snega dežuje, tla in rastje ostanejo zeleni (`noSnow` v `js/world-monaco.js`, kot pri progah `chapman`, `koror` in `lombok`). Letni čas ostane v meniju, oprijem pozimi je enak kot prej. `noWinter`, ki zimo skrije v meniju, ni uporabljen, ker bi igralcem nepovratno izbrisal shranjene zimske čase in duhove.
+
+Pri osveževanju golden posnetkov se spremenijo: `tests/golden/proge/monaco.json` (vožnje), `tests/golden/testne-proge.json`, `tests/golden/perf.json` in slika sveta (`tests/browser/world.test.mjs`).
 
 ## Grafika P18, 1. krog (1. 1. 2027)
 

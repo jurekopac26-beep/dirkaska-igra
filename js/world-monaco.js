@@ -362,7 +362,7 @@
       for (let i = 0; i < N; i++) { const a = (i + N - 1) % N; if (!bad[i] || bad[a]) continue; let e = i; while (bad[e % N]) e++; const b = e % N, x = (X[a] + X[b]) / 2, z = (Z[a] + Z[b]) / 2; for (let k = i; k < e; k++) { X[k % N] = x; Z[k % N] = z; } }
       return { X, Z, bad }; };
     // zaporne gume pred ograjo na obeh zavojih šikane pri pristanišču: [stran, od, do] v metrih po štartni črti; lice gum stoji na meji proge, ograja se umakne za njih
-    const GUME = [[1, 2083, 2121], [-1, 2071, 2102]], UM = 1.1, umik = (i, side) => { let u = 0; for (const [sd, a, b] of GUME) if (sd === side) { const m = i * T.ds - T.startS; u = Math.max(u, UM * (1 - sstep(0, 5, Math.max(a - m, m - b)))); } return u; };
+    const GUME = [[1, 2085, 2123], [-1, 2073, 2104]], UM = 1.1, umik = (i, side) => { let u = 0; for (const [sd, a, b] of GUME) if (sd === side) { const m = i * T.ds - T.startS; u = Math.max(u, UM * (1 - sstep(0, 5, Math.max(a - m, m - b)))); } return u; };
     // skupni pločnik pred ograjo je v ostrih notranjih vogalih omejen s polmerom zavoja, zato se je na konici otočka prepognil (temna stopnica): rob gre na isto čisto črto kot ograja
     { const MV = [];   // [stari x, z, novi x, z, razlika višine, začetek kosa]
       for (const side of [-1, 1]) { const N = T.N, bar = side > 0 ? T.br : T.bl, L = crta(side, (i) => bar[i] + 0.45), E = [], sp = (i) => L.bad[i] || E[i] < bar[i] + 0.44;
@@ -972,6 +972,7 @@
         g.quadO(Q(i, ob, yi + 1.0), Q(j, obj, yj + 1.0), Q(j, obj + sgn * 0.6, yj + 1.0), Q(i, ob + sgn * 0.6, yi + 1.0), [0.86, 0.82, 0.74], Q(i, ob, yi - 3)); } }
 
     /* ---- dan dirke ob progi (js/world-monaco-dan.js): zapore stranskih ulic, redarji, nadstreški; za ograjo, brez trkov ---- */
+    out.noSnow = true;   // (winter without snow, as js/world-chapman.js: js/render.js, snowy(); it rains instead, the ground and the plants stay green; the winter's grip as it was. The user's decision of 1. 1. 2027)
     if (World.monaco.dan) out.monacoDan = World.monaco.dan({ scen, CR: ctx.CR, D, excl, excluded, inBld, gy, clr, nearest, ts0: P.ts0, ts1: P.ts1, island: MC_ISLAND });
     // oprema ploščadi: prehodi, vrtovi pred lokali, parkirišča za motorje in kolesa, ekološki otoki in zapornice stojijo, kjer so v OpenStreetMap (© avtorji OpenStreetMap, ODbL; dm);
     // videz predmetov in vrste klopi, korit, živih mej in motorjev med njimi so ocena
