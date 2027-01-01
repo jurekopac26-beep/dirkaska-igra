@@ -95,6 +95,13 @@ if (want('chapman')) {
   const ib = T.idx(T.startS + 4274), eb = ride(T, G, { m: 4264, side: 1, turn: 1.25, v: 14, sec: 1.6 }), ec = ride(T, G, { m: 4270, side: 1, turn: 1.3, v: 12, sec: 2.5 });
   check('chapman: the coach on the lay-by at 4274 m has a line; a car driven past its end is not put back for being behind it', T.rock[1][ib] - T.w > 10 && T.rock[1][ib] - T.w < 12.5 && !!T.rockB && !(T.rockB[1][ib] > 0) && eb.max > 13 && !(eb.put && eb.pPut < 14.5), `line ${f1(T.rock[1][ib] - T.w)} m; ` + txt(eb));
   check('chapman: a car driven at the coach is stopped by it', !!ec.wall && ec.wall.past > 8 && ec.max < 12 && !ec.put, txt(ec));
+  // round the end of the low wall at 2200 m and through the gap of the lay-by at 2440 m on the right: the car's middle comes behind a wall's line,
+  // on drawn ground it can stand on. With the ground known it is not put back for that (def.behindWall, the parapet beside a drop), only by the
+  // 15 and 20 m rule; with no ground known as before
+  const w1 = ride(T, G, { m: 2200, side: 1, turn: 0.5, v: 18, sec: 5 }), w2 = ride(T, G, { m: 2440, side: 1, turn: 0.5, v: 18, sec: 5 }), w20 = ride(T0, null, { m: 2440, side: 1, turn: 0.5, v: 18, sec: 5 });
+  check('chapman 2200 m right: a car that came round the wall\'s end onto the drawn slope is not put back, and stands on the drawn ground (over the crest of the knoll its middle is lower than the crest)', w1.put === 0 && w1.max > 8 && w1.gap < 0.9, `${txt(w1)}, at most ${f2(w1.gap)} m from the ground`);
+  check('chapman 2440 m right: through the lay-by\'s gap it is put back only at 20 m, standing on the drawn ground till then', w2.put === 1 && w2.pPut > 19.5 && w2.pPut < 21 && w2.gap < 0.6, `${txt(w2)}, at most ${f2(w2.gap)} m from the ground`);
+  check('chapman 2440 m right: with no ground known it is put back behind the wall as before', w20.put === 1 && w20.pPut < 19, txt(w20));
   // setGround(null): all as before
   T.setGround(null);
   check('chapman: with the ground taken away the stopping lines are the track\'s own again', !T.offG && !T.rock0 && !T.offH && g1 >= 0 && T.rock[gs][g1] === T0.rock[gs][g1] && T.rock[gs][g1] > 0);
