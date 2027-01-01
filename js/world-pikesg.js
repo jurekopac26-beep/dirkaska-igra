@@ -232,8 +232,8 @@
    The edge of the gravel (pikesg only; P18, docs/proge/pikesg.md). The old road had no edge line: the graders pulled a light windrow to the side, traffic and
    storms threw the loose gravel over it, and the granite beside the road weathers into the same pinkish grus the road was made of. So the windrow is as light
    as the road and runs out raggedly over the verge, and the ground next to it is bare grus, from a hand's width to several metres (wider below the road), and
-   only then the forest floor or the tundra. Only what is already built changes (colours, normals, bare-ground weights, the windrow's outer foot): no new
-   triangle, no draw call, none of the builder's random numbers; the roadway's shape and everything a car touches stay as they are.
+   only then the forest floor or the tundra. Only what is already built changes (colours, normals, bare-ground weights, the windrow's outer foot); the one thing
+   added, the slabs fallen from the steep cuts, goes into the scenery's own chunks. No draw call more, none of the builder's random numbers; the roadway's shape and everything a car touches stay as they are.
    ========================================================================= */
 (function () {
   'use strict';
