@@ -66,6 +66,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // paint, a stripe along the top from the nose to the tail and round the intake (the stripe colour), louvres in the cover, white number
     // roundels on the flanks and the start number on the cover
     look: {
+      frames: { unseen: '-1790,314,40 -1790,314,-40 250,447,-129 265,471,-135 226,387,-70 238,401,-94' },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: {
         //       x      w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-1.79, 0.06, 0.27, 0.32, 0.048, 0.365, 0.022, 'b', 0.03],   // the tail's tip

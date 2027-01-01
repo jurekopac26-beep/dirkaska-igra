@@ -79,6 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the look (KIT API v1, render.js; look units = metres: the centre of mass at x 0, the axles at 1.28 / -1.34): one loft, the standard
     // regions split it into the parts. Seen from the chase camera: the big wing, the black roof and its scoop, the overfenders, the pipe
     look: {
+      frames: { unseen: '-287,1379,79 -293,1380,-79 -2100,247,-503 -2100,203,-497 -2100,247,-253 -2100,203,-247 -2100,247,247 -2100,203,253 -2100,247,497 -2100,203,503' },   // (room for the panes' frames: tools/okvirji-sip.js)
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small things under the bonnet, at the end of build)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin, its engine bay and its underbody share the inner block's limits, 1400 / 1750 as KOLIBRI's: Normal draws their big shapes, High their own parts; drawn only once a door opens, a pane breaks or a part is off, and from below on the garage's lift)
       body: { len: 4.45, wid: 2.0, roofY: 1.38, engine: [1.55, 0.84],   // (engine: where a hurt engine smokes, over the four's cover)

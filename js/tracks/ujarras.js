@@ -25,7 +25,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (tools/nova-proga.mjs --medalje)
     medals: {cs:[91,95,103],wet:{cs:[109,115,123]},winter:{cs:[106,111,119],wet:{cs:[132,138,149]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck]
-    traffic: { mix: [0.62, 0.18, 0.06, 0.1, 0.04] },
+    traffic: { mix: [0.72, 0.18, 0.06, 0, 0.04] },
     police: { label: 'POLICE', band: '#16181c', text: '#f4f6f0' }, escTo: 'Do cilja',
     // the look of the light and the haze (render's theme for this road: js/render.js reads def.look when it has none of its own)
     look: { fog: 0xbecddb, sun: 0xffecc8, sunI: 1.5, sky: 0xa9caf6, gnd: 0x6a7044, hemiI: 0.66, tint: [1.0, 1.0, 1.0], sat: 1.08, sunOff: [-76, 90, -66], split: [[0.96, 0.99, 1.06], [1.04, 1.0, 0.95]] },

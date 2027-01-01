@@ -46,7 +46,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // main road over the Caucasus to the border: cars, minibuses and coaches of the ski village and the tourists, many long-distance trucks, a few
     // motorbikes, hardly a cyclist
-    traffic: { mix: [0.47, 0.17, 0.07, 0.06, 0.23], bike: 3000 },
+    traffic: { mix: [0.53, 0.17, 0.07, 0, 0.23], bike: 3000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d3f7a', text: '#f4f6f0' }, escTo: 'Do galerije',   // (and the results of an escape: 'Do galerije v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)

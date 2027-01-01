@@ -7111,10 +7111,10 @@ const Core = (function () {
   // cyclist hit by a race car is run over and lies dead, the bicycle knocked a few metres away. Vehicles leaving the top of the road come
   // back at the bottom and the other way round (a group of cyclists together), out of sight of the race, so the traffic stays as dense.
   // People: walkers on the sidewalks of Kranjska Gora and Jasna (alone or in groups of two to eight, two abreast; some with a dog on a
-  // leash; up and down, now and then over a zebra crossing when it is safe; the traffic stops for them, the race cars do not), people
+  // leash; up and down, now and then over a zebra crossing when it is safe; the traffic stops for them), people
   // waiting at the bus stops, hikers at the road's edge by the huts, crossing now and then. Someone who sees a car coming at them runs (or
-  // dives, when it is close) out of its path, square to it; someone a race car hits is run over (no flying: shoved along the road under
-  // it) and lies there dead for good, the blood spreading round them; the car barely slows. Only the people within 420 m of a race car move.
+  // dives, when it is close) out of its path, square to it, and always gets clear: nobody on foot is run over, by the race cars or by the
+  // traffic, at any speed (_dodge). Only the people within 420 m of a race car move.
   const TFK = [   // len, wid (m), mass (kg), desired speed (m/s: min, max), side grip in the bends (m/s^2), accel, comfortable braking (m/s^2), lane (x half width), sideways speed
     { len: 4.3, wid: 1.8, mass: 1300, v0: [13, 17.5], lat: 2.1, acc: 1.5, dec: 2.6, lane: 0.46, dl: 1.4 },     // 0 car
     { len: 5.3, wid: 2.0, mass: 2400, v0: [12, 15.5], lat: 1.85, acc: 1.1, dec: 2.4, lane: 0.48, dl: 1.2 },    // 1 van
@@ -7164,8 +7164,8 @@ const Core = (function () {
     const pmCab = (w, d) => [{ id: 'W', g: 0, lx: w, lz: 0 }, { id: 'VL', g: 2, lx: d, lz: -1 }, { id: 'VD', g: 3, lx: d, lz: 1 }];
     PM_GEN[2].panes = [{ id: 'W', g: 0, lx: 0.98, lz: 0 }, { id: 'R', g: 1, lx: -0.98, lz: 0 }].concat(pmSide(2, -1), [{ id: 'VL', g: 2, lx: 0.83, lz: -1 }], pmSide(3, 1), [{ id: 'VD', g: 3, lx: 0.81, lz: 1 }]);
     PM_GEN[5].panes = pmCab(0.96, 0.9); PM_GEN[6].panes = pmCab(1, 0.86); }
-  const TF_PED = 75;   // kg: a person
-  const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on foot or on a bicycle
+  const TF_DG = { t: 0.5, tv: 0.3, w: 0.25, v: 9 };   // nobody on foot is run over (Traffic._dodge): how far ahead they look at a race car or a loose vehicle, at one driving (s), the room they leave it (m), their fastest (m/s)
+  const TF_HIT_PEN = 5;   // s: the time penalty in the duel for running over someone on a bicycle
   const TF_VMAX = 19.4, TF_VTOWN = 13.9;   // m/s: the traffic's top speed, 70 km/h on the open road, 50 km/h in the villages
   const TF_ROW = 0.95, TF_COL = 0.6, TF_PACE = 2.6;   // m: a group on foot, the rows (two abreast) and the two side by side; a group of cyclists, one behind the other
   const TF_DOGS = [0x3a2414, 0x8a5a2b, 0xd8b070, 0x1a1a1a, 0xe8e4dc, 0x6b6b6b, 0xb04a1c];   // a dog's coat (the game draws it)
@@ -7195,7 +7195,7 @@ const Core = (function () {
       this.stops = (T.def.stops || []).map(([d, side]) => ({ s: T.startS + d, side }));
       this.sig = (T.def.tfSignals || []).map(([d, cyc, off, line]) => ({ s: T.startS + d, cyc: cyc || TF_SIG.cyc, off: off || 0, line: line != null ? line : TF_SIG.line }));   // (see TF_SIG)
       this.s0 = T.startS + 30; this.s1 = T.def.trafficEnd != null ? T.startS + T.def.trafficEnd : T.len - 20; if (T.def.ringTf) { this.s0 += 120; this.s1 -= 130; }   // the stretch the vehicles use: from just past the start line to the far end over the pass (def.trafficEnd: a dead end's own, metres after the start line: none on Medvode's castle road)
-      // the events for the game and the police ('ped', 'bike': someone run over; 'crash'): log, in order, { n, k, c (the car), x, z } (the
+      // the events for the game and the police ('bike': a cyclist run over; 'crash'): log, in order, { n, k, c (the car), x, z } (the
       // last 24; n counts them, = ev); ev / evK / evCar / evX / evZ: the last one
       this.ev = 0; this.evK = ''; this.evCar = null; this.evX = 0; this.evZ = 0; this.log = [];
       this.cl = []; this.up = []; this.dn = []; this.hz = []; this.onRoad = [];   // (per step: the race cars; the moving vehicles of each way in order; things standing in the way; people on the road)
@@ -7206,6 +7206,10 @@ const Core = (function () {
         for (let k = 1; k < n; k++) cum[k] = cum[k - 1] + Math.hypot(P[k * 3] - P[k * 3 - 3], P[k * 3 + 1] - P[k * 3 - 2]);
         const o = A.open || [0, 1], e = ((T.def.altHw || 2.4) + (T.def.edgeBar != null ? T.def.edgeBar : 0.4)) / Math.max(1, cum[n - 1]);   // (in sight on the lane's open part and out to the fence round its end)
         return { a: T.startS + A.a, b: T.startS + A.b, P, n, cum, L: cum[n - 1], fade: A.fade || 0, f0: o[0] > 0 ? o[0] - e : -1, f1: o[1] < 1 ? o[1] + e : 2 }; });
+      // the lanes' middles where the road has more of them than one each way, or its dividing line isn't in the middle (def.traffic.pas:
+      // [[metres after the start line, right, left], ...], each from there on: the middle of the lane the traffic of that side keeps to, a share of
+      // the half width, + to the right): per sample, moving over within ~50 m; null: one lane each way (TFK's lane)
+      this.pas = this._pasovi((T.def.traffic && T.def.traffic.pas) || null);
       this._prof(); this._populate(dens || 1);
       this.trams = typeof Tramvaj !== 'undefined' && Tramvaj.NET[T.def.id] && race.opts && race.opts.traffic ? new Tramvaj.Net(this) : null;   // (trams on their rails, js/tramvaj.js: Zürich)
     }
@@ -7223,15 +7227,24 @@ const Core = (function () {
       for (let i = 1; i < N; i++) dn[i] = Math.min(dn[i], Math.sqrt(dn[i - 1] * dn[i - 1] + 3 * ds));
       this.vp = [dn, up];
     }
+    _pasovi(P) {
+      if (!P) return null;
+      const T = this.T, N = T.N, m = Math.round(25 / T.ds), out = [new Float32Array(N), new Float32Array(N)];
+      for (let j = 0; j < 2; j++) {
+        const at = (i) => { const d = i * T.ds - T.startS; let v = P[0][1 + j]; for (const q of P) { if (q[0] > d) break; v = q[1 + j]; } return v; }, V = Float32Array.from({ length: N }, (_, i) => at(i));
+        for (let i = 0; i < N; i++) { let q = 0; for (let k = -m; k <= m; k++) q += V[T.open ? clamp(i + k, 0, N - 1) : (i + k + N) % N]; out[j][i] = q / (2 * m + 1); }
+      }
+      return out;
+    }
     sigState(S) { const u = ((this.t + S.off) % S.cyc + S.cyc) % S.cyc, g = S.cyc * TF_SIG.g; return u < g ? 0 : u < g + TF_SIG.a ? 1 : u < S.cyc - TF_SIG.ra ? 2 : 3; }   // (TF_SIG: 0 green, 1 amber, 2 red, 3 red and amber)
     _dn(dir) { return this.T.def.descent ? dir > 0 : dir < 0; }   // a cyclist riding downhill: against the road's way, or along it on a descent (def.descent: Sa Calobra)
     _vpAt(v, s = v.s) { return Math.min(this.vM, this.vp[v.dir > 0 ? 1 : 0][this.T.idx(s)] * Math.sqrt(TFK[v.p].lat / 2.1)) * (v.kind === 4 && this._dn(v.dir) ? 0.8 : 1); }
-    _lane(v) { const od = v.vo ? v.vo.od : 0; const w = this.T.wS(v.s), sd = v.ln || v.dir * this.sd; return v.kind === 4 ? sd * (w - 0.7) : sd * w * TFK[v.p].lane + od; }   // (od: how its driver keeps to the lane, js/promet-voznja.js)
+    _lane(v) { const od = v.vo ? v.vo.od : 0; const w = this.T.wS(v.s), sd = v.ln || v.dir * this.sd; return v.kind === 4 ? sd * (w - 0.7) : (this.pas ? w * this.pas[sd > 0 ? 0 : 1][this.T.idx(v.s)] : sd * w * TFK[v.p].lane) + od; }   // (od: how its driver keeps to the lane, js/promet-voznja.js)
     _edge(v) { const sg = v.ln || v.dir * this.sd, T = this.T; let e = T.wS(v.s) - (v.kind === 4 ? 0.35 : v.wid / 2 + 0.3);   // (pulled over: the asphalt's edge of its side, less half its width and 0.3 m; a bicycle right at the edge)
       const po = T.def.pullOff; if (po && v.kind !== 4) { const i = T.idx(v.s), bar = (sg > 0 ? T.br[i] : T.bl[i]) - v.wid / 2 - 0.4; e = Math.max(e, Math.min(e + po, bar)); }   // (def.pullOff: a narrow road's, onto the shoulder that far, short of the barrier)
       return sg * e; }
 
-    // the vehicles (uphill one every ~290 m, downhill one every ~250 m; a one-way road: one every ~200 m, all going up; one in 14 a bus, one in 6 a van, one in 12 a motorbike, one in 25 a box truck, or the road's own
+    // the vehicles (uphill one every ~195 m, downhill one every ~165 m; a one-way road: one every ~135 m, all going up; one in 14 a bus, one in 6 a van, one in 25 a box truck, no motorbikes: a mix's share of them goes to the cars, or the road's own
     // mix, def.traffic [car, van, bus, motorbike, truck, box truck (optional)]: Los Caracoles' trucks; the cyclists every ~2.4 km each way (def.traffic.bike: a cyclist every so many metres instead of
     // ~650; 0: none, Ngorongoro's crater), a quarter of them alone, the rest training groups of 3-7 in single file; the first 180 m past the start line
     // clear of uphill traffic) and the people (def.traffic.foot 0: nobody on foot by the road, Ngorongoro's: the animals'). As many vehicles
@@ -7239,11 +7252,11 @@ const Core = (function () {
     _populate(dens) {
       const T = this.T, R = this.R, CO = this.race.opts.tfCars, M = CO ? { mix: CO } : T.def.traffic, PK = [0, 1, 2, 3, 5, 6];   // (opts.tfCars: a race's own mix [car, van, bus, motorbike, truck, box truck], no bicycles and nobody on foot)
       for (const dir of this.ow ? [1] : [1, -1]) {
-        const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 200 : 290) : 250) * dens)), nb = M && M.bike === 0 ? 0 : Math.max(1, Math.round(L / (2400 * (M && M.bike ? M.bike / 650 : 1)) * dens));
+        const a = dir > 0 ? T.startS + 180 : this.s0 + 60, L = this.s1 - 30 - a, n = Math.max(1, Math.round(L / (dir > 0 ? (this.ow ? 135 : 195) : 165) * dens)), nb = M && M.bike === 0 ? 0 : Math.max(1, Math.round(L / (2400 * (M && M.bike ? M.bike / 650 : 1)) * dens));
         const n0 = this.veh.length;
         for (let k = 0; k < n; k++) { const u = R();
-          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q]; this._veh(dir, p >= 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck, a box truck: kind 2 on its own figures)
-          else { const p = u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.32 ? 3 : u < 0.36 ? 6 : 0; this._veh(dir, p === 6 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); } }
+          if (M) { let q = 0, c = M.mix[0]; while (q < M.mix.length - 1 && u >= c) c += M.mix[++q]; const p = PK[q] === 3 ? 0 : PK[q]; this._veh(dir, p >= 5 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); }   // (a truck, a box truck: kind 2 on its own figures)
+          else { const p = u < 0.07 ? 2 : u < 0.24 ? 1 : u < 0.28 ? 6 : 0; this._veh(dir, p === 6 ? 2 : p, a + (k + 0.15 + 0.7 * R()) * L / n, p); } }
         if (this.pv) this.pv.kolone(this, dir, n0, a, L);   // (the same vehicles: some in platoons behind a slower one, free road between)
         for (let k = 0; k < nb && !CO; k++) {
           const s = a + (k + 0.1 + 0.8 * R()) * L / nb, m = R() < 0.25 ? 1 : 3 + Math.floor(R() * 5), g = m > 1 ? { m: [] } : null;
@@ -7283,7 +7296,7 @@ const Core = (function () {
       const K = TFK[p], R = this.R;
       const v = { id: ++this.nid, kind, p, dir, s, d: 0, dT: 0, v: 0, v0: lerp(K.v0[0], K.v0[1], R()) * (kind === 4 && this._dn(dir) ? 2.1 : 1), len: K.len, wid: K.wid, mass: K.mass,
         col: R(), st: 0, t: 0, x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, w: 0, i: 0, k: 0, brake: false, horn: 0, off: false, q: { i: -1 }, stopT: 0, stopS: -99, wait: 0, pass: null, rider: null, lean: 0,
-        sv: 0, acc: 0, gap: 1e9, sdT: 0, sdD: 0, yl: 0, yS: 0, yT: 0, ind: 0, nc: 0, hb: 0, grp: null, gi: 0, ln: 0, pm: null, pc: 0, vo: null, kol: null };   // (hb: hit so hard that it lost a part, but still on its lane (a truck, a bus): s it stands once it has braked to a stop; sv: its sideways speed; sdT, sdD: moving over from one alongside; yl: pulling over for the police (1), back into the lane (2), yS the stop, yT the wait; ind: the indicator, -1 / 1 across the road; nc: no contact for a moment after a knock)
+        sv: 0, acc: 0, gap: 1e9, sdT: 0, sdD: 0, yl: 0, yS: 0, yT: 0, ind: 0, nc: 0, hb: 0, grp: null, gi: 0, ln: 0, pm: null, pc: 0, vo: null, kol: null, wreck: 0, dmg: 0 };   // (hb: hit so hard that it lost a part, but still on its lane (a truck, a bus): s it stands once it has braked to a stop; sv: its sideways speed; sdT, sdD: moving over from one alongside; yl: pulling over for the police (1), back into the lane (2), yS the stop, yT the wait; ind: the indicator, -1 / 1 across the road; nc: no contact for a moment after a knock)
       if (this.ow) v.ln = kind === 4 || kind === 2 || R() < 0.75 ? this.sd : -this.sd;
       if (kind === 0 && this.pm.length) {   // (a traffic-only vehicle by its id, its paint one of its own: no draw of the numbers)
         const M = v.pm = this.pm[Math.floor(tfHash(v.id) * this.pm.length) % this.pm.length], C = M.colors;
@@ -7295,7 +7308,7 @@ const Core = (function () {
     }
     _ped(kind, s, side, st) {   // kind: 0 a local, 1 a hiker, 2 a child, 3 a rider thrown off a bicycle or a motorbike
       const R = this.R, p = { id: ++this.nid, kind, s, d: 0, side, pdir: R() < 0.5 ? 1 : -1, v: (kind === 1 ? 1.1 : kind === 2 ? 0.95 : 1.2) + R() * 0.3, st, t: R() * 5,
-        x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, vy: 0, look: R(), re: 0.14 + R() * 0.26, fear: 0, fx: 0, fz: 0, fsd: 0, ft: 0, dive: 0, dd: 0, a0: s, a1: s, zi: -1, zc: -1, dT: 0,
+        x: 0, y: 0, z: 0, h: 0, vx: 0, vz: 0, vy: 0, look: R(), re: 0.14 + R() * 0.26, fear: 0, dg: 0, dgo: null, dgs: 0, fx: 0, fz: 0, fsd: 0, ft: 0, dive: 0, dd: 0, a0: s, a1: s, zi: -1, zc: -1, dT: 0,
         roll: 0, spin: 0, q: { i: -1 }, hike: 0, off: false, xT: 0, grp: null, gi: 0, row: 0, col: 0, dog: null, bl: 0, bt: 0 };   // (grp: the group they walk with, their row and side in it; bl: the blood round them, bt its time)
       p.d = p.dT = this._pedLane(p); this._pedPose(p); this.ped.push(p); return p;
     }
@@ -7352,7 +7365,7 @@ const Core = (function () {
       this._people(dt);
       for (const c of cl) for (const v of this.veh) if (!v.off && !v.hid) this._hitVeh(c, v);
       for (const v of this.pmCars) this._pmSync(v);
-      this._hitPeds();
+      this._dodge(dt);
       for (const v of this.veh) if (v.st !== 0) this._vv(v);   // (one off its lane, touched in this step: its speed after the touch)
     }
     // the moving vehicles of each way in order along the road, and the things standing in the way (wrecks, people on the road)
@@ -7376,7 +7389,8 @@ const Core = (function () {
       const od = a.vo ? a.vo.od : 0, over = (d, w) => Math.abs(d - a.d + od) < (w + a.wid) / 2 + 0.25, pv = this.pv;   // (od: its driver's place in the lane, not counted here)   // (a bus pulling out of its stop into its lane: in its way already)
       for (let j = k + 1; j < L.length; j++) { const b = L[j], g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g > 160) break; if (g < 0 && a.grp && b.grp === a.grp && a.grp.m.indexOf(b) > a.grp.m.indexOf(a)) continue; if (over(b.d, b.wid) || (pv && b.kind === 2 && over(b.dT, b.wid))) { cand(g, b.v, b, false); pace = !!a.grp && b.grp === a.grp; break; } }   // (one of its own group on top of it, behind it in the line (a group bunched up to a stop): not in its way, else each waits for the other for good)
       for (const b of this.hz) { const g = (b.s - a.s) * dir - (a.len + b.len) / 2; if (g > -1 && g < 160 && over(b.d, b.wid)) cand(g, 0, b, true); }
-      if (!a.alt) for (const p of this.onRoad) { const g = (p.s - a.s) * dir - a.len / 2 - (p.len || 1) / 2; if (g > -0.5 && g < 60 && over(p.d, p.wid || 0.8)) cand(g, 0, p, p.st !== 'cross' && p.st !== 'xcross' && p.st !== 'flee'); }
+      if (!a.alt) for (const p of this.onRoad) { if (p.st === 'flee' && p.dgo === a) continue;   // (someone at the edge just stepping out of its own way, _dodge: clear of it in a moment, no slamming on the brakes)
+        const g = (p.s - a.s) * dir - a.len / 2 - (p.len || 1) / 2; if (g > -0.5 && g < 60 && over(p.d, p.wid || 0.8)) cand(g, 0, p, p.st !== 'cross' && p.st !== 'xcross' && p.st !== 'flee'); }
       // the race cars: one coming up fast close behind makes it give a little room; one coming at it on its side, due within 3 s, makes it
       // move toward its edge and sound the horn; one alongside, a little away from it once (no sliding away from it all along). The
       // police very close with their sirens (see _yield): over to the edge and stop
@@ -7396,6 +7410,11 @@ const Core = (function () {
       else if (fromBehind) dT += (fromBehind === true ? sd : fromBehind) * 0.4;
       if (side && !(a.sdT > 0)) { a.sdT = 1; a.sdD = a.d + side * 0.5; }
       if (a.sdT > 0) { a.sdT -= dt; dT = a.sdD; }
+      // a lane near the edge (def.traffic.pas): round the cyclists on its side with half a metre between, as far as the other lane leaves it room;
+      // where it can't, it doesn't move over any nearer to one beside it (one ahead in its way: behind it, as above)
+      if (this.pas && a.kind !== 4) { const ot = T.wS(a.s) * this.pas[sd > 0 ? 1 : 0][T.idx(a.s)], room = sd * ot + hw + 1.6;
+        for (const q of [1, -1]) for (let j = k + q; j >= 0 && j < L.length; j += q) { const b = L[j], g = (b.s - a.s) * dir, al = (a.len + b.len) / 2; if (g > al + 45 || g < -al - 12) break; if (b.kind !== 4) continue;
+          const y = sd * b.d - (b.wid + a.wid) / 2 - 0.5; if (sd * dT > y) dT = sd * (Math.abs(g) < al + 2 ? Math.min(sd * dT, Math.max(y, Math.min(room, sd * a.d))) : Math.min(sd * dT, Math.max(y, room))); } }
       // a traffic signal ahead (TF_SIG): on red, and on amber when it can still stop at its comfortable braking, it stops at the stop line
       if (!a.alt) for (const S of this.sig) { const g = (S.s - a.s) * dir - S.line - a.len / 2; if (g < -0.5 || g > 120) continue; const st = this.sigState(S);
         if (st >= 2 || (st === 1 && g > a.v * a.v / (2 * K.dec) + 1)) cand(Math.max(0, g), 0, S, false); }
@@ -7420,7 +7439,8 @@ const Core = (function () {
       const yld = this._yield(a, pol, dt); if (yld) { dT = this._edge(a); a.pass = null; }
       // going round something standing in its lane (a wreck, a car pulled up): when it has waited 2 s and the other half is clear 90 m ahead
       if (a.pass) { const o = a.pass, os = o.m ? o.q.s : o.s, od = o.m ? o.q.d : o.d, ow = o.m ? o.m.wid : o.wid || 0.8, ol = o.m ? o.m.len : o.len || 0.6;
-        if ((a.s - os) * dir > (a.len + ol) / 2 + 3 || o.off || (a.t += dt) > 20) { a.pass = null; a.t = 0; } else dT = od - sd * (ow / 2 + hw + 0.6); }
+        if ((a.s - os) * dir > (a.len + ol) / 2 + 3 || o.off || (a.t += dt) > 20) { a.pass = null; a.t = 0; } else { dT = od - sd * (ow / 2 + hw + 0.6);
+          if (still && lead !== o && gap < 12 && a.v < 0.3 && a.t > 3) { a.pass = lead; a.t = 0; } } }   // (another thing lying there beside or behind it: round that one too)
       else if ((still || (lead && lead.kind === 2 && lead.stopT > 0)) && lead && gap < 12 && a.v < 0.5 && !a.yl && (a.wait += dt) > 2) {   // (a wreck, a race car standing, a bus at its stop)
         let clear = true; const other = dir > 0 ? this.dn : this.up;
         for (const b of other) { const g = (b.s - a.s) * dir; if (g > -10 && g < 90) { clear = false; break; } }
@@ -7452,7 +7472,7 @@ const Core = (function () {
       // never more than ~10 degrees off the road; 0.45 x going round something), so it never slides sideways; the indicator while it moves
       // over (or waits pulled over)
       const wa = T.wS(a.s); a.dT = clamp(dT, -wa + hw + 0.05, wa - hw - 0.05);
-      const e = a.dT - a.d, cap = Math.min(K.dl, a.v * (a.pass ? 0.45 : 0.18)), want = Math.sign(e) * Math.min(cap, Math.sqrt(2 * Math.abs(e)), 2 * Math.abs(e));
+      const e = a.dT - a.d, cap = Math.min(K.dl, Math.max(a.v * (a.pass ? 0.45 : 0.18), a.kind === 4 && a.pass ? 0.4 : 0)), want = Math.sign(e) * Math.min(cap, Math.sqrt(2 * Math.abs(e)), 2 * Math.abs(e));
       a.sv += clamp(want - a.sv, -1.5 * dt, 1.5 * dt); a.sv = clamp(a.sv, -cap, cap);
       const dd = a.sv * dt; a.d += dd;
       a.ind = a.kind === 4 ? 0 : a.yl === 1 ? sd : Math.abs(e) > 0.6 && !meet ? Math.sign(e) : pre;   // (pre: before it pulls out)
@@ -7962,6 +7982,7 @@ const Core = (function () {
     // away from the road, unless the car itself comes along out there (a dive at first when it is close); they keep running while it comes on
     _fear(p, dt) {
       if (p.st === 'fly' || p.st === 'down' || p.st === 'up' || p.st === 'hit' || p.st === 'dead') return;
+      if (p.dg > 0) { p.dg -= dt; return; }   // (already on the way out of a car's path, _dodge)
       const T = this.T; let best = null, bt = 1e9, bdc = 0;
       for (const c of this.cl) {
         const sp = c.speed; if (sp < 3.5) continue;
@@ -7973,7 +7994,7 @@ const Core = (function () {
       }
       if (!best) { p.fear = 0; return; }
       p.fear += dt;
-      if (p.st !== 'flee' && p.fear < p.re) return;   // (the moment it takes to see it)
+      if (p.st !== 'flee' && p.fear < p.re && bt > 0.7) return;   // (the moment it takes to see it; none when it is that close)
       const pw = this.T.wS(p.s), off = Math.abs(p.d) > pw - 0.2; let sd = p.d >= bdc ? 1 : -1;
       if (off && sd !== Math.sign(p.d) && Math.abs(bdc) < pw + 0.3) sd = Math.sign(p.d);
       if (p.st !== 'flee') { this._leaveZebra(p); p.fsd = sd; p.dive = bt * best.speed < 7 && Math.abs(p.d - bdc) < 1.8 ? 0.45 : 0; p.st = 'flee'; p.t = 0; }
@@ -7999,49 +8020,54 @@ const Core = (function () {
       const ox = hl - Math.abs(lx), oz = hw - Math.abs(lz);
       if (oz < ox) { p.x += -sh * Math.sign(lz || 1) * oz; p.z += ch * Math.sign(lz || 1) * oz; } else { p.x += ch * Math.sign(lx) * ox; p.z += sh * Math.sign(lx) * ox; }
     }
-    // the race cars against the people: someone inside a car's outline (a little margin) is run over by it (below 2 m/s just pushed aside);
-    // the car loses a little speed (~0.06 v + 0.4 m/s) and is jolted, the game hears of it (tf.log); nobody is hit twice. A loose vehicle
-    // sliding into someone runs them over too; one driving only ever nudges them aside (it stops for people)
-    _hitPeds() {
+    // nobody on foot is ever run over (the user, 1. 1. 2027: they always get out of the car's way, at any speed). What comes at each of them, a race
+    // car (the player's, a rival's, the police's, a friend's) or a vehicle of the traffic, sliding loose or driving: when its body is going to
+    // sweep over them within TF_DG.t s they run square out of its path, as fast as it takes to be clear in time ('flee', _people; p.dg: this way
+    // out holds for a moment, _fear leaves it alone): the side they are already on; the other one when a barrier is in the way there and they can
+    // still make it; else over the barrier. What is left inside an outline at the end (two cars side by side, a car turning into them) is put
+    // beside it. The car feels nothing and the traffic's random numbers are not drawn: no speed lost, no penalty, no blood. Below 2 m/s just
+    // pushed aside. (A cyclist: _runBike, as before)
+    _dodge(dt) {
       for (const p of this.ped) {
-        if (p.off || p.st === 'fly' || p.st === 'down' || p.st === 'hit' || p.st === 'dead') continue;
-        for (const c of this.cl) {
-          const rx = p.x - c.x, rz = p.z - c.z; if (rx * rx + rz * rz > 16) continue;
-          const ch = Math.cos(c.h), sh = Math.sin(c.h), lx = rx * ch + rz * sh, lz = -rx * sh + rz * ch, hl = c.m.len / 2 + 0.22, hw = c.m.wid / 2 + 0.22;
-          if (Math.abs(lx) > hl || Math.abs(lz) > hw) continue;
-          if (c.speed < 2) { this._nudge(p, ch, sh, lx, lz, hl, hw); continue; }
-          if (krOn(c) && !c.net) { this._hitPedR(c, p, KC, rx, rz); break; }   // (Realistična: by the two weights, as the traffic there)
-          const sp = c.speed, f = 1 - Math.min(sp, 0.06 * sp + 0.4) / sp, vx = c.vx * f, vz = c.vz * f;
-          if (!c.net) { c.vx = vx; c.vz = vz; } if (!c.air) { const kc = clamp((c.csKc || 0) + (this.R() - 0.5) * 0.12, -CSK.tapMax, CSK.tapMax); if (!c.net) c.csKc = kc; }   // (a friend's car online: its own phone slows it; the same draws as there)
-          this._runOver(p, vx, vz, 0.35);
-          fxSrc(c, null, 2); c.fxCar = Math.max(c.fxCar || 0, 2);
-          this._event(p.kind === 3 ? 'bike' : 'ped', c, p.x, p.z); if (p.kind !== 3) this._penalty(c);
-          break;
-        }
-      }
-      for (const v of this.veh) {
-        if (v.off || Math.hypot(v.vx, v.vz) < (v.st ? 3 : 0.5)) continue;
-        for (const p of this.ped) {
-          if (p.off || p.st === 'fly' || p.st === 'down' || p.st === 'hit' || p.st === 'dead' || p === v.rider) continue;
-          const rx = p.x - v.x, rz = p.z - v.z; if (rx * rx + rz * rz > 49) continue;
-          const ch = Math.cos(v.h), sh = Math.sin(v.h), lx = rx * ch + rz * sh, lz = -rx * sh + rz * ch, hl = v.len / 2 + 0.2, hw = v.wid / 2 + 0.2;
-          if (Math.abs(lx) >= hl || Math.abs(lz) >= hw) continue;
-          if (v.st) { this._runOver(p, v.vx, v.vz, 0.4); if (KR) { const k = TF_PED / v.mass; v.vx -= p.vx * k; v.vz -= p.vz * k; } }   // (Realistična: the wreck gives what they take)
-          else this._nudge(p, ch, sh, lx, lz, hl, hw);
-        }
+        if (p.off || p.st === 'fly' || p.st === 'down' || p.st === 'up' || p.st === 'hit' || p.st === 'dead') continue;
+        let n = 0;
+        for (const c of this.cl) n += this._dodge1(p, c, c.m.len / 2 + 0.22, c.m.wid / 2 + 0.22, TF_DG.t, dt);
+        for (const v of this.veh) { const rx = p.x - v.x, rz = p.z - v.z; if (rx * rx + rz * rz > 2500) continue;   // (50 m: farther than anything here reaches in TF_DG.t; the cheap test first)
+          if (!v.off && !v.hid && p !== v.rider && Math.hypot(v.vx, v.vz) > 0.5) n += this._dodge1(p, v, v.len / 2 + 0.2, v.wid / 2 + 0.2, v.st ? TF_DG.t : TF_DG.tv, dt); }
+        if (!n) continue;
+        for (let k = 0; k < 6 && n; k++) { n = 0;   // (out of every outline: beside what moves, the short way from what hardly does; still between two of them: on over both, outward)
+          const out = k > 2 ? (p.d >= 0 ? 1 : -1) : 0;
+          for (const c of this.cl) n += this._aside(p, c, c.m.len / 2 + 0.22, c.m.wid / 2 + 0.22, out);
+          for (const v of this.veh) if (!v.off && !v.hid && p !== v.rider && Math.hypot(v.vx, v.vz) > 0.5) n += this._aside(p, v, v.len / 2 + 0.2, v.wid / 2 + 0.2, out); }
+        this._track(p);
       }
     }
-    // ... someone run over in Realistična (the rules of _hitPeds: on the ground under the car at 0.35 of its speed, dead on the road; the same
-    // draws): the car gives exactly the momentum they take, TF_PED kg x their speed, at the place they stood against it (kTake: a heavy car hardly
-    // feels it, a light one more; off its middle line its nose is turned a little). Before: 0.06 v + 0.4 m/s whatever the car weighs, 3-4 times
-    // what they took
-    _hitPedR(c, p, K, rx, rz) {
-      const ma = (c.m.mass + (c.fuelKg || 0)) * (c.isPlayer ? K.pm : 1), Ia = c.I * ma / c.m.mass, f = ma / (ma + 0.35 * TF_PED);   // (f: the car's speed after, the two as one push along its way)
-      if (!c.air) this.R();   // (the old rule's draw, so the traffic's numbers stay in step; the turn comes from where they stood: kTake)
-      this._runOver(p, c.vx * f, c.vz * f, 0.35);
-      kTake(c, -TF_PED * p.vx, -TF_PED * p.vz, rx, rz, ma, Ia, K, null);
-      fxSrc(c, null, 2); c.fxCar = Math.max(c.fxCar || 0, 2);
-      this._event(p.kind === 3 ? 'bike' : 'ped', c, p.x, p.z); if (p.kind !== 3) this._penalty(c);
+    // ... one body (o, half its length and width with a margin) against one of them, looking t s ahead: 1 when it concerns them
+    _dodge1(p, o, hl, hw, t, dt) {
+      const rx = p.x - o.x, rz = p.z - o.z, sp = Math.hypot(o.vx, o.vz), R = hl + hw + sp * t; if (rx * rx + rz * rz > R * R) return 0;
+      const ch = Math.cos(o.h), sh = Math.sin(o.h);
+      if (sp < 2) return Math.abs(rx * ch + rz * sh) < hl && Math.abs(-rx * sh + rz * ch) < hw ? 1 : 0;
+      const ux = o.vx / sp, uz = o.vz / sp, cs = Math.abs(ch * ux + sh * uz), sn = Math.abs(ch * uz - sh * ux), W = hw * cs + hl * sn + TF_DG.w, L = hl * cs + hw * sn;   // (the swath it sweeps: a sliding car's wider than the car)
+      const a = rx * ux + rz * uz, b = -rx * uz + rz * ux; if (a < -L || a > L + sp * t || Math.abs(b) >= W) return 0;
+      const T = this.T, left = Math.max(dt, (a - L) / sp), free = (sd) => { const m = W - sd * b, q = T.query(p.x - uz * sd * m, p.z + ux * sd * m, p.q.i, p.qd || (p.qd = {})); return T.wall(q, 0.3, _wn) <= 0; };
+      let sd = b >= 0 ? 1 : -1;
+      if (p.dg > 0 && p.dgo === o) sd = p.dgs; else if (!free(sd) && (W + Math.abs(b)) / left < 7 && free(-sd)) sd = -sd;   // (the way once chosen is kept)
+      const run = p.st === 'flee' ? p.v2 : 0;   // (so much they have already run in this step, _people)
+      if (p.st !== 'flee') { this._leaveZebra(p); p.st = 'flee'; p.t = 0; }
+      const v = Math.min(TF_DG.v, (W - sd * b) / left), fx = -uz * sd, fz = ux * sd, i = T.idx(p.s);
+      p.fx = fx; p.fz = fz; p.fsd = fx * T.nx[i] + fz * T.nz[i] >= 0 ? 1 : -1; p.ft = 0.6; p.dive = Math.max(p.dive, v > 5 ? 0.3 : 0); p.dg = 0.35; p.dgo = o; p.dgs = sd;
+      const m = clamp((v - run) * dt, 0, W - sd * b); p.x += fx * m; p.z += fz * m; p.h = Math.atan2(fz, fx); p.v2 = Math.max(4.4, v);
+      return 1;
+    }
+    _aside(p, o, hl, hw, out) {   // ... out of its outline: 1 when they were in it
+      const rx = p.x - o.x, rz = p.z - o.z, ch = Math.cos(o.h), sh = Math.sin(o.h), lx = rx * ch + rz * sh, lz = -rx * sh + rz * ch;
+      if (Math.abs(lx) >= hl || Math.abs(lz) >= hw) return 0;
+      const sp = Math.hypot(o.vx, o.vz);
+      if (out) { const T = this.T, i = T.idx(p.s), m = hl + hw; p.x += T.nx[i] * out * m; p.z += T.nz[i] * out * m; return 1; }
+      if (sp < 2) { this._nudge(p, ch, sh, lx, lz, hl + 0.01, hw + 0.01); return 1; }
+      const ux = o.vx / sp, uz = o.vz / sp, W = hw * Math.abs(ch * ux + sh * uz) + hl * Math.abs(ch * uz - sh * ux) + 0.01, b = -rx * uz + rz * ux, sd = p.dg > 0 && p.dgo === o ? p.dgs : b >= 0 ? 1 : -1, m = W - sd * b;
+      if (m > 0.3) { this._nudge(p, ch, sh, lx, lz, hl + 0.01, hw + 0.01); return 1; }   // (a car suddenly sideways: the short way out of it, they run on in the next steps, no jump)
+      p.x -= uz * sd * m; p.z += ux * sd * m; return 1;
     }
 
     // for the AI (and the autopilot): the corridor across the road it may drive in over the next stretch, from the vehicles and the people near

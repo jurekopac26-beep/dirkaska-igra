@@ -89,6 +89,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // outer slopes, the bumpers) and the racing parts drawn on: the splitter, the dive planes, the diffuser, the wing on its swan necks.
     // Seen from the chase camera: the duct on the spine, the louvres, the number on the roof, the wing's endplates, the talon lamps
     look: {
+      frames: { unseen: '980,513,-996 1566,745,1007 980,513,996 200,970,-819 200,1070,-683 200,970,819 200,1070,683', max: 35 },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 4.62, wid: 2.04, wz: 0.2,
         //       x      w     yb    ybelt  wt    yt     cr     kind  tuck
         secs: [[-2.13, 0.95, 0.24, 0.8, 0.88, 0.89, 0.005, 'b', 0.1],    // the tail panel (the cap): the talon lamps, the mesh, the exhausts
