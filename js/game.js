@@ -7311,7 +7311,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function karieraMesta() {
     const M = window.KarieraMesta; if (!M) return null;
     if (!KMD) KMD = M.depo(Core.TRACKS, (window.MENU || {}).zaklenjena);
-    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), start: (id) => depoStart(id), film: (v) => filmStart(v) };
+    return { depo: M.depoView(career, KMD, KP), letalisce: M.letalisceView(career), posojen: (Core.MODELS[depoTruck()] || {}).id || '', start: (id) => depoStart(id), film: (v) => filmStart(v) };
   }
   // the depot's truck: the cheapest of the class on sale (not retired); -1 none
   function depoTruck() {

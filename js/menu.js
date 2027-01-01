@@ -1434,9 +1434,6 @@
     return '<button class="k-cup ' + c.stanje + '" data-act="kcup:' + esc(c.id) + '"' + (c.stanje === 'zaklenjen' ? ' aria-disabled="true"' : '') + '><span class="kc-tx"><b>' + esc(c.en.name) + '</b><small>' + esc(meta) + '</small><span class="kc-tr">' + esc(names.join(' · ')) + '</span></span>' + chip + '</button>';
   }
   // the class cup as a card (kariera-pokali-kartice-1612, option 2): the class's name big and faint, its cars in a row, the nature of its tracks' lands behind
-  const KCLS_AVTI = { tovornjaki: ['titan', 'kamen', 'cisterna', 'zrcalni'], teren: ['medved', 'pescenjak', 'hrosc', 'truck'], klasika: ['muscle', 'jastreb', 'gad', 'blisk'],
-    elektricni: ['ev', 'jezek', 'vidra'], posebni: ['goljat', 'predsednik', 'superkombi', 'vran'], reli: ['rally', 'lev', 'zmaj'], super: ['strega', 'perun', 'skorpijon'],
-    dirkalni: ['formula', 'lm', 'kozorog'], sportni: ['kaze', 'vortex', 'sokol'], mali: ['pico', 'miska'] };
   function kClassRow(r) {
     const goals = r.cilji.map(g => '<span class="kg' + (g.done ? ' done' : '') + '">' + (g.done ? I.check : '') + (g.need > 1 && !g.done ? num(g.progress) + ' / ' : '') + esc(g.en) + '</span>').join('');
     const lk = r.stanje === 'zaklenjen', cls = String(r.en.name).replace(/^Class Cup · /, '');
@@ -1445,7 +1442,7 @@
     // (the right: a corner of the cup's own tracks, else one copied from another track of the class's lands, fading into the dark left; kariera 19. 12.)
     const ct = tr.find(hasCorner) || TR.filter(hasCorner).find(t => tr.some(u => countryOf(u) === countryOf(t))) || TR.filter(hasCorner)[(r.stopnja | 0) % Math.max(1, TR.filter(hasCorner).length)];
     const bg = '<i style="background-image:url(' + esc(ct ? 'assets/maps/corner-' + ct.id + '.webp' : tr[0] ? trackImg(tr[0]) : '') + ')"></i>';
-    const cars = (KCLS_AVTI[r.cat] || []).reduce((o, x, i, A) => i ? o : [0, 1, 2, 3].map(j => A[j % A.length]), []).map(id => '<span class="kcar"><img src="assets/menu/kariera/avti/' + id + '.webp" alt="" loading="lazy"></span>').join('');
+    const cars = kAvVrsta(kAvSez(r.cat), 4, 0, '').map(kAvSl).join('');   // (the cars of its class its picker lists, the player's own first)
     const zs = Math.min(3, r.zvezdice | 0), stars = [0, 1, 2].map(i => '<i' + (i < zs ? ' class="on"' : '') + '>★</i>').join('');
     const chip = lk ? '<em class="chip lk">' + I.lock('currentColor') + 'LOCKED</em>' : '<em class="chip gold">' + (r.best ? 'BEST P' + r.best : 'OPEN') + '</em>';
     return '<div class="k-cls"><button class="k-ccard ' + r.stanje + '" data-act="kcup:' + esc(r.id) + '"' + (lk ? ' aria-disabled="true"' : '') + '><span class="kcc-bg" aria-hidden="true">' + bg + '</span>' +
@@ -1555,7 +1552,7 @@
     return '<svg class="kk-alt" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="' + ar + '"/><path class="ln" d="' + d + '"/></svg>';
   }
   const kkLen = (d) => kkKat !== 'krog' && d.laps === 1 ? (d.km).toFixed(2) + ' km' : d.laps + (d.laps === 1 ? ' lap' : ' laps') + ' × ' + (d.km / d.laps).toFixed(2) + ' km';   // (a road's one run: its length only, 17. 12.)
-  function kkCard(e) {   // (v19t: the name with its flags, the count of races and its prize in one row (17. 12.: no row of its own above), the weather and time, the stars; a lock in a badge top right)
+  function kkCard(e, av) {   // (v19t: the name with its flags, the count of races and its prize in one row (17. 12.: no row of its own above), the weather and time, the stars; a lock in a badge top right)
     if (e.pl) return '<div class="kk-card kk-pl ' + e.stanje + '"><span class="kk-open"><span class="kk-plp">' + e.img + '</span><span class="kk-nm"><b>' + esc(e.name) + '</b><small>' + esc(e.sub) + '</small></span>' + kkStars(e.zvezdice, e.max) + '</span>' +
       '<button class="go kk-go" data-act="kkgo:' + esc(e.id) + '">' + esc(e.lab) + '</button></div>';
     const cup = e.kind === 'pokal', d0 = e.dirke[0], t = kkTr(d0.track), lk = e.stanje === 'zaklenjen', K = kkV() || { dogodki: [] };
@@ -1564,7 +1561,7 @@
     const chips = kkVr(e) + '<em class="chip">' + (cup ? '~' + kkMin(e) + ' min' : kkKat !== 'krog' && d0.laps === 1 ? kkKm(d0.km) + ' km' : d0.laps + (d0.laps === 1 ? ' lap' : ' laps')) + '</em>';
     const why = lk && e.need && e.odklep && e.odklep.done < e.odklep.of ? 'Unlock: finish ' + e.need.map(id => { const x = K.dogodki.find(y => y.id === id) || {}; return (x.en && x.en.name) || x.name || id; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' (' + e.odklep.done + '/' + e.odklep.of + ')' : '';
     return '<div class="kk-card ' + e.stanje + (cup ? ' cup' : '') + '">' + (lk ? '<i class="kk-lkb" aria-label="locked">' + I.lock('currentColor') + '</i>' : '') + '<button class="kk-open" data-act="kkev:' + esc(e.id) + '">' +
-      '<span class="kk-nm">' + name + top + '<em class="chip gold kk-prz">' + I.coin + num(e.nagrada) + '</em></span><span class="kk-ch">' + chips + '</span>' + kkStars(e.zvezdice, e.max) + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
+      '<span class="kk-nm">' + name + top + '<em class="chip gold kk-prz">' + I.coin + num(e.nagrada) + '</em></span><span class="kk-ch">' + chips + '</span><span class="kk-sta">' + kkStars(e.zvezdice, e.max) + (av || '') + '</span>' + (kkKat === 'cesta' ? kkAlt(e.dirke.map(d => d.track), 320, 30) : '') + '</button>' +
       (why && !e.zs ? '<div class="kk-lk">' + esc(why) + '</div>' : '') + (e.zs ? '' : kkBtn(e)) + '</div>';
   }
   // an event's window (v19t): the championship (its field, points, prizes by place, the rules), the winner's prize, weather, distance; the cars
@@ -1645,7 +1642,7 @@
     const i0 = L.findIndex(e => e.stanje !== 'zaklenjen' && (e.zvezdice | 0) < e.max);   // (the first open one not yet full: in the middle at the start)
     if (kkIdx >= L.length || kkIdx < 0) kkIdx = 0;
     if (!kkCarHtml.k || kkCarHtml.k !== kkKat) { kkCarHtml.k = kkKat; kkIdx = Math.max(0, i0); }
-    return '<div class="kk-car" role="group" aria-label="Events">' + L.map((e, i) => '<div class="kk-cs">' + kkCard(e) + '<button class="kk-pick" data-act="kkcar:' + i + '" aria-label="' + esc(kkNm(e)) + '"></button></div>').join('') +
+    return '<div class="kk-car" role="group" aria-label="Events">' + L.map((e, i) => '<div class="kk-cs">' + kkCard(e, kvCars(e, i, L)) + '<button class="kk-pick" data-act="kkcar:' + i + '" aria-label="' + esc(kkNm(e)) + '"></button></div>').join('') +
       (L.length > 1 ? '<button class="kk-ar l" data-act="kkcar:m" aria-label="Previous">‹</button><button class="kk-ar r" data-act="kkcar:p" aria-label="Next">›</button>' : '') + '<span class="kk-car-n"></span></div>';
   }
   // the diorama behind it: its own renderer on one canvas kept across the renders (moved into each new sheet), gone with the sheet
@@ -1700,14 +1697,19 @@
      coins), the gold flag with CIRCUIT and the plan's stars (a card 3, a cup 3, World 20: 98), tall cards with the track's picture and its car,
      blue races, turquoise time trials, gold cups, World last; locked: the lock and a grey button. Lying keeps v24.
      OPEN ROADS (17. 12., maketa »Kariera open roads«): the hut in 3D, the mountain road's icon, its six cups' pictures, World last */
-  const KV_SLIKE = new Set('blisk cisterna ev formula gad goljat hrosc jastreb jezek kamen kaze kozorog lev lm medved miska muscle perun pescenjak pico predsednik rally skorpijon sokol strega superkombi titan truck vidra vortex vran zmaj zrcalni'.split(' '));   // (the cars with a picture in assets/menu/kariera/avti; the others in the picker: the name only, no 404)
+  const KV_SLIKE = new Set('bizon blisk cisterna ev formula gad gams goljat gozdar hrosc hudournik jastreb jelen jezek kamen kaze kolibri kondor kozorog kuna lev levk levs lisica lm los4x4 mamut medved merjasec miska modras mravlja mrmot mrozdirka muscle nosorogmt orel osa panter perun pescenjak pico predsednik raketa rally ris sakal skobec skorpijon slonmt sokol sovadirka srsen strega strelica superkombi tiger titan tornado truck tur vidra vortex vran zlatica zmaj zrcalni'.split(' '));   // (the cars with a picture in assets/menu/kariera/avti: every car of the picker, tests/kariera-krog.test.js; one without: the name only, no 404)
   const KV = 'assets/menu/kariera/', KV_CUP = { 'k-asia': 'asia', 'k-america': 'america', 'k-europe': 'europe', 'k-world': 'world', 'k-electric': 'electric',
     'o-europe': 'o-europe', 'o-asia': 'o-asia', 'o-oceania': 'o-oceania', 'o-america': 'o-americas', 'o-africa': 'o-africa', 'o-start': 'o-africa', 'o-world': 'o-world', 'td-start': 'europe' };
-  // the card's car (19. 12., the user: every card its own car): a class's event one of its class, the rest by the event's place in the list
-  // over the menu's pictures (a class each in turn); two cards side by side never the same car, the same every time the sheet opens
-  const kvAvti = (L) => { let p = ''; return L.map((e, i) => { const A = KCLS_AVTI[e.cls || e.cat] || [], B = A.length ? A : KV_POOL;
-    let c = B[i % B.length]; for (let j = 1; c === p; j++) { const D = A.length > j ? A : KV_POOL; c = D[(i + j) % D.length]; }
-    return (p = c); }); }, KVA = new WeakMap();
+  // the cards' cars (P3e, 1. 1.; the confirmed mock-up): a cup 4, a race 2, a time trial 1, all from the picker's own list (kAvSez); half of them
+  // the player's, the rest still to be bought (kcar ni: greyed); the first car never the same as the card before, the same every time the sheet
+  // opens. The depot: the truck it lends, then the others of the class
+  const kvAvti = (L) => { let p = ''; const M = new Map(), A = (c) => M.get(c) || M.set(c, kAvSez(c)).get(c);
+    return L.map((e, i) => { if (e.pl) return [];
+      const n = kAvN(e); let S = A(e.posoja ? e.cls : kAvCat(e));
+      if (e.posoja) { const d = (G.kariera() || {}).mesta || {}; return S.filter(c => c.id === d.posojen).map(c => Object.assign({}, c, { own: true })).concat(S.filter(c => c.id !== d.posojen).map(c => Object.assign({}, c, { own: false }))).slice(0, n); }
+      if (e.cat && S.some(c => c.c === e.cat)) S = S.filter(c => c.c === e.cat);   // (the Electric Cup: any car may drive it, its card shows its class)
+      const V = kAvVrsta(S, n, i, p); p = V.length ? V[0].id : ''; return V; }); }, KVA = new WeakMap();
+  const kvCars = (e, i, L) => { const A = L ? (KVA.get(L) || KVA.set(L, kvAvti(L)).get(L))[i] : []; return A.length ? '<span class="kv-cars" aria-hidden="true">' + A.map(kAvSl).join('') + '</span>' : ''; };
   const kvMax = (e) => e.pl || e.kraj ? e.max : e.kind === 'pokal' ? (e.id === 'k-world' || e.id === 'o-world' ? 20 : 10) : 3;   // (19. 12., the user: a cup's 10 ★ to win, World 20, as KROG_ZV)
   const kvZv = (e) => Math.min(kvMax(e), Math.round((e.zvezdice || 0) / (e.max || 1) * kvMax(e)));
   const KVG = '<defs><linearGradient id="kvg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a400"/></linearGradient></defs>';
@@ -1731,9 +1733,6 @@
     ea: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 18 29 7c1.500 0 1.500 2 0 3l-8 4-2 13h-3l-2-10-6 3-1 4H5l-1-5z" fill="#1a1300"/></svg>',
     ei: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#1a1300"><path d="M6 4h3v25H6z"/><path d="M9 5h18l-3 6 3 6H9z" opacity=".35"/><path d="M9 5h4.5v4H9zM18 5h4.5v4H18zM13.5 9H18v4h-4.5zM22.5 9H26l-1 4h-2.5zM9 13h4.5v4H9zM18 13h4.5v4H18z"/></g></svg>',
   };
-  const KV_AVTI = ['muscle', 'kaze', 'pico', 'rally', 'sokol', 'vortex', 'jastreb', 'lev', 'ev', 'miska', 'blisk', 'zmaj'];
-  const KV_POOL = [0, 1, 2, 3].flatMap(j => ['sportni', 'dirkalni', 'super', 'reli', 'klasika', 'mali', 'elektricni', 'teren', 'posebni', 'tovornjaki']
-    .map(k => KCLS_AVTI[k][j]).filter(Boolean));   // (all 33 pictures, the classes interleaved, the racing ones first: 19. 12., the user)
   // (v25's words: Slovenian as the mock-up, in the English game by js/lang.js' dictionary)
   const tr = (t, ...a) => Lang.tr(t, ...a), kvKm = (x) => Lang.dec((Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, ''));
   function kvVr(e) {
@@ -1755,19 +1754,17 @@
     const kp = !window.Kariera || window.Kariera.KROG_PROGE.includes(d0.track), art = KV + (cup ? 'pokali/' + (KV_CUP[e.id] || 'world') : kp ? 'proge/' + d0.track : 'pokali/o-world') + '.webp';
     // (19. 12., the user: option 1 for every card, maketa c1/r1: dark left with flags and a car, the corner fading in on the right, cars per event in a pill)
     const ct = e.tracks.map(id => trackById(id === 'pikesg' ? 'pikes' : id)).find(hasCorner), bg = ct ? 'assets/maps/corner-' + ct.id + '.webp' : art;
-    const car = L ? (KVA.get(L) || KVA.set(L, kvAvti(L)).get(L))[i] : '', cimg = car ? '<span class="kv-cars"><span class="kcar kv-own"><img src="' + KV + 'avti/' + car + '.webp" alt="" loading="lazy"></span></span>' : '';   // (19. 12.: every card its own car, kvAvti)
-    const nav = cup ? 4 : tt ? 1 : 2, avt = '<span class="kv-avt">' + tr(e.posoja ? 'tovornjak iz depoja' : nav === 1 ? '1 avto' : nav === 2 ? 'izberi 2 avta' : 'izberi 4 avte') + '</span>';
     const kd = cup && e.kraj ? /^(.+) · (.+)$/.exec(kkNm(e)) : null;   // (a stage's cup: »Pokal razreda · Reli« in two lines)
     const nm = kd ? esc(kd[2]) : cup ? esc(kkNm(e)) : esc(t.name) + (t.country ? ', ' + esc(t.country) : '');
     const lap = cup ? e.dirke.length + KVI.races : d0.laps + KVI.lap;
     const lab = g.tip === 'nadaljuj' ? tr('NADALJUJ') : g.tip === 'znova' ? tr('ZNOVA') : 'START';
-    const btn = lk ? '<i class="kv-bigl">' + KVI.lock + '</i><div class="kv-go need" aria-disabled="true">' + KVI.lock + esc(kkLk(e)) + '</div>'
+    const btn = lk ? '<div class="kv-go need" aria-disabled="true">' + KVI.lock + esc(kkLk(e)) + '</div>'
       : '<button class="kv-go" data-act="kkgo:' + esc(e.id) + '">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.go) + lab + ' <span class="dt">·</span> <span class="km">' + kvKm(e.km) + ' km</span></button>';
     return '<div class="kv-card n1 ' + (cup ? 'cup' : tt ? 'tt' : 'tr') + (lk ? ' lkd' : '') + (e.id === 'k-world' || e.id === 'o-world' ? ' world' : '') + (/^o-(oceania|africa)$/.test(e.id) ? ' hi' : '') + ' rw' + '" data-id="' + esc(e.id) + '">' +
-      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i>' + cimg +
+      '<i class="kv-art" style="background-image:url(' + bg + ')"></i><i class="kv-fade"></i>' + kvCars(e, i, L) +
       '<button class="kv-hit" data-act="kkev:' + esc(e.id) + '" aria-label="' + nm + '"></button>' +
       '<span class="kv-top">' + fl + '</span><span class="kv-tro">' + (cup ? KVI.cup : tt ? KVI.stop : KVI.flag) + '</span>' +
-      avt + '<span class="kv-inf"><span class="kv-lap">' + lap + '</span><span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span></span>' +   // (19. 12., the user: laps, coins and minutes under the badge, in one shared box)
+      '<span class="kv-inf"><span class="kv-lap">' + lap + '</span><span class="kv-prz">' + KVI.coin + num(e.nagrada) + '</span><span class="kv-min">~' + kkMin(e) + ' min</span></span>' +   // (19. 12., the user: laps, coins and minutes under the badge, in one shared box)
       '<span class="kv-btm"><i class="ln"></i><span>' + (kd ? '<small class="kv-vrs">' + esc(kd[1]) + '</small>' : cup ? '' : '<small class="kv-vrs' + (tt ? ' tt' : '') + '">' + (tt ? 'TIME TRIAL' : 'SINGLE RACE') + '</small>') + '<b class="kv-nm' + (cup && (kd ? kd[2] : kkNm(e)).length > 9 ? ' dolg' : '') + '">' + nm + '</b><span class="kv-sb">' + kvVr(e) + kvSt(kvZv(e), kvMax(e)) + '</span></span></span>' + btn + '</div>';
   }
   function kvHead(k, zap) {
@@ -1803,18 +1800,35 @@
   /* the player's cars for an event (19. 12., the user): time trial 1, single race 2, cup 4 different own cars; the races go by turns
      (1st race the 1st car, ...; a single race the 2nd car at a repeat); opponents stay as they are. A cup going on: no picker. */
   let kAv = null;
-  const kAvL = (cat) => kkAvL().filter(c => c.own && (!cat || c.c === cat));
+  const kAvN = (e) => e.kind === 'pokal' ? 4 : e.vrsta === 'tt' ? 1 : 2, kAvCat = (e) => e.kraj && e.cat ? e.cat : null;   // (how many cars an event takes; the class it asks for, null: any)
+  // the one list of an event's cars, the picker's and the cards' (P3e): the class's (or every) car, the player's own first, each part a class in turn
+  function kAvSez(cat) {
+    const A = kkAvL().filter(c => !cat || c.c === cat), po = (L) => { const K = [...new Set(L.map(c => c.c))].map(k => L.filter(c => c.c === k)), o = []; for (let j = 0; o.length < L.length; j++) for (const q of K) if (q[j]) o.push(q[j]); return o; };
+    return po(A.filter(c => c.own)).concat(po(A.filter(c => !c.own)));
+  }
+  // n of them for the i-th card: half the player's own (more, if there are no others), another start on every card; the first one not p
+  function kAvVrsta(S, n, i, p) {
+    const O = S.filter(c => c.own), N = S.filter(c => !c.own), k = Math.min(O.length, Math.max(Math.ceil(n / 2), n - N.length)), od = (L, m, z) => Array.from({ length: Math.min(m, L.length) }, (_, j) => L[(z + j) % L.length]);
+    let V = od(O, k, i).concat(od(N, n - k, i * 3));
+    if (V.length && V[0].id === p) { const x = V.findIndex(c => c.id !== p); if (x > 0) V = V.slice(x).concat(V.slice(0, x)); else if (S.length > 1) V = [N.length ? N[(i * 3) % N.length] : O[(i + 1) % O.length]]; }
+    return V;
+  }
+  const kAvSl = (c) => '<span class="kcar' + (c.own ? '' : ' ni') + '" data-car="' + esc(c.id) + '">' + (KV_SLIKE.has(c.id) ? '<img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" width="58" height="33" loading="lazy" decoding="async">' : '') + '</span>';
   function kAvOdpri(id, n, cat) {
     if (G.karieraTece && G.karieraTece(id)) return false;
-    const L = kAvL(cat); if (!L.length) return false;
-    const cur = L.find(c => c.sel); kAv = { id, n, cat, ret: sheet, sel: cur ? [cur.id] : [L[0].id] }; sheet = kAvSheet; render(true); return true;
+    const L = kAvSez(cat).filter(c => c.own); if (!L.length) return false;
+    const cur = L.find(c => c.sel) || L[0]; kAv = { id, n, cat, ret: sheet, sel: [cur.id], prvi: cur.id }; sheet = kAvSheet; render(true); return true;
   }
+  // the window (P3f, docs/kariera-p862/3-izbira-avtov.webp): cards with the car's picture and name, the picked ones blue with their turn; the car
+  // driven last first, then the player's others; the cars not bought yet after them, greyed, with their price and no tap
   function kAvSheet() {
     if (!kAv) return '';
-    const n = kAv.n, S0 = kAv.sel, w = tr(n === 1 ? 'Izberi 1 avto' : n === 2 ? 'Izberi 2 avta' : 'Izberi 4 avte');
+    const n = kAv.n, S0 = kAv.sel, w = tr(n === 1 ? 'Izberi 1 avto' : n === 2 ? 'Izberi 2 avta' : 'Izberi 4 avte'), L = kAvSez(kAv.cat), sl = (c) => KV_SLIKE.has(c.id) ? '<img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" width="96" height="54" loading="lazy" decoding="async">' : '';
     return '<div class="sheet-bg" data-act="kav-x"><div class="sheet kav" role="dialog" aria-label="' + tr('Izberi avte') + '"><h2>' + w + '</h2>' +
       '<p class="kav-n">' + tr(n === 1 ? 'Vozil boš en avto.' : 'Dirke voziš po vrsti z izbranimi avti.') + ' <b>' + S0.length + ' / ' + n + '</b></p><div class="kav-list">' +
-      kAvL(kAv.cat).map(c => { const i = S0.indexOf(c.id); return '<button class="kav-c' + (i >= 0 ? ' on' : '') + '" data-act="kav-t:' + esc(c.id) + '">' + (KV_SLIKE.has(c.id) ? '<img src="assets/menu/kariera/avti/' + esc(c.id) + '.webp" alt="" loading="lazy">' : '') + '<span>' + esc(c.name) + '</span>' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + '</button>'; }).join('') +
+      L.filter(c => c.id === kAv.prvi).concat(L.filter(c => c.id !== kAv.prvi)).map(c => { const i = S0.indexOf(c.id);
+        return c.own ? '<button class="kav-c' + (i >= 0 ? ' on' : '') + '" aria-pressed="' + (i >= 0) + '" data-act="kav-t:' + esc(c.id) + '">' + sl(c) + '<span>' + esc(c.name) + '</span>' + (i >= 0 ? '<b>' + (i + 1) + '</b>' : '') + '</button>'
+          : '<div class="kav-c ni" aria-disabled="true">' + sl(c) + '<span>' + esc(c.name) + '</span><small>' + I.lock('currentColor') + num(c.price) + '</small></div>'; }).join('') +
       '</div><div class="row"><button data-act="kav-x">' + tr('Nazaj') + '</button><button class="go" data-act="kav-go"' + (S0.length ? '' : ' disabled') + '>START</button></div></div></div>';
   }
   function creditsSheet() {   // where the menu's pictures of the Earth and its land come from, as their licences ask
@@ -1952,7 +1966,7 @@
   const VIEWS = { title: vTitle, track: vTrack };
   function render(keepScroll) {
     if (!app) return;
-    const sc = $('.scroll', app), top = keepScroll && sc ? sc.scrollTop : 0, prev = [...app.querySelectorAll('#track-stage .dio')];   // (the stage's views: kept or faded over, stageViews)
+    const sc = $('.scroll', app), top = keepScroll && sc ? sc.scrollTop : 0, kl = keepScroll && $('.kav-list', app), kt = kl ? kl.scrollTop : 0, prev = [...app.querySelectorAll('#track-stage .dio')];   // (the stage's views: kept or faded over, stageViews)
     for (const n of [...app.children]) if (!n.classList.contains('toast') && !n.classList.contains('izb') && !n.classList.contains('zem') && !n.classList.contains('wxl')) n.remove();   // (the intro, if there is one, stays over everything; the quick list and the Earth over the screen; the weather's canvases: js/menu-vreme.js)
     rested = null;
     app.classList.toggle('on-title', screen === 'title');
@@ -1967,7 +1981,7 @@
     if (ts) M.on(ts, wxLook(), { entering: shown !== 'track', tap: wxTap, app }); else if (M) M.off();
     wxTap = null;
     shown = screen;
-    if (sheet) { app.insertAdjacentHTML('beforeend', typeof sheet === 'function' ? sheet() : sheet); if (sheetOn) $('.sheet-bg', app).classList.add('still'); if (sheet === twSheet) twPlace(); }
+    if (sheet) { app.insertAdjacentHTML('beforeend', typeof sheet === 'function' ? sheet() : sheet); if (sheetOn) $('.sheet-bg', app).classList.add('still'); if (sheet === twSheet) twPlace(); if (kt && sheet === kAvSheet) $('.kav-list', app).scrollTop = kt; }
     if (sheet === krogSheet) { kkCarPos(); kk3On(); kkAvPaint(); } else if (KK3.cv) kk3Off();
     sheetOn = !!sheet;
     const chip = $('.chips [aria-pressed="true"]', app); if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -2046,9 +2060,9 @@
       case 'kkgo': { const kv = kkV(), e = kv && kv.dogodki.find(x => x.id === v); if (!e || kkZap()) break;   // (before SCHOOL: no race)
         if (e.pl || e.posoja) { const m = (G.kariera() || {}).mesta || {};   // (the SCHOOL drive, the TV filming, the depot's race in its lent truck)
           if (e.pl === 'school' ? G.karieraSola && G.karieraSola(0) : e.pl ? m.film && m.film(v) : m.start && m.start(v)) { if (NZ()) NZ().clear(); sheet = null; render(true); } break; }
-        if (e.stanje !== 'zaklenjen' && kAvOdpri(v, e.kind === 'pokal' ? 4 : e.vrsta === 'tt' ? 1 : 2, e.kraj && e.cat ? e.cat : null)) break;
+        if (e.stanje !== 'zaklenjen' && kAvOdpri(v, kAvN(e), kAvCat(e))) break;
         if (G.karieraStart(v)) { sheet = null; render(true); } break; }
-      case 'kav-t': { const S0 = kAv && kAv.sel; if (!S0) break; const i = S0.indexOf(v);   // (the picker: a tap picks or drops; one car: the tap swaps it)
+      case 'kav-t': { const S0 = kAv && kAv.sel; if (!S0 || !kAvSez(kAv.cat).some(c => c.own && c.id === v)) break; const i = S0.indexOf(v);   // (the picker: a tap picks or drops; one car: the tap swaps it)
         if (i >= 0) S0.splice(i, 1); else if (S0.length < kAv.n) S0.push(v); else if (kAv.n === 1) S0[0] = v; render(true); break; }
       case 'kav-go': if (kAv && kAv.sel.length && G.karieraStart(kAv.id, undefined, kAv.sel.slice())) { kAv = null; sheet = null; render(true); } break;
       case 'kav-x': if (kAv) { sheet = kAv.ret; kAv = null; render(true); } break;   // (locked: the game's toast says why)

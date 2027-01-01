@@ -184,5 +184,12 @@ check('a v1 save still migrates', K.migrate({ v: 1, on: true, money: 1 }).v === 
       && kr.length > 0 && kr.every(c => c.krog && Array.isArray(c.krogi) && c.krogi.length === c.tracks.length && c.krogi.every(x => x >= 1)), st.length + ' + ' + kr.length);
 }
 
+// the car picker of a cup (js/menu.js KV_SLIKE): a picture for every car it can list (game.js karieraAvti: all but the traffic's; js/cars: those the game loads later)
+{
+  const fs = require('fs'), path = require('path'), R0 = path.join(__dirname, '..'), L = /KV_SLIKE = new Set\('([^']+)'/.exec(fs.readFileSync(path.join(R0, 'js', 'menu.js'), 'utf8'))[1].split(' ');
+  const no = C.MODELS.filter(m => !m.retired && !(m.def && m.def.traffic) && !L.includes(m.id)).map(m => m.id).concat(fs.readdirSync(path.join(R0, 'js', 'cars')).map(f => f.replace(/\.js$/, '')).filter(id => !/-x$|^promet$/.test(id) && !L.includes(id))), gone = L.filter(id => !fs.existsSync(path.join(R0, 'assets', 'menu', 'kariera', 'avti', id + '.webp')));
+  check('the car picker: every car has its picture', !no.length && !gone.length, L.length + (no.length ? ', not listed: ' + no.join(' ') : '') + (gone.length ? ', no file: ' + gone.join(' ') : ''));
+}
+
 console.log(`\n${n - bad}/${n} OK`);
 process.exit(bad ? 1 : 0);
