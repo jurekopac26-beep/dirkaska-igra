@@ -921,7 +921,13 @@
       for (const [x0, z0] of OSM.voda || []) { const p = spot(x0, z0, 0.5); if (!p) continue; const [x, z, hd] = p, g = scen.get(x, z); box(g, x, chGround(x, z) - 0.2, z, 0.5, 1.15, 0.45, hd, conc, steel, true); }
       for (const [x0, z0] of OSM.drevo || []) { const p = spot(x0, z0, 0.6); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // the lone tree: low and broad in the wind
         cyl(g, x, y - 0.3, z, 0.2, 2.9, 6, [0.36, 0.28, 0.2], null, 0.13); for (const [u, h, v, r] of [[0, 2.1, 0, 1.9], [0.9, 2.5, 0.5, 1.4], [-0.8, 2.4, -0.6, 1.3]]) { cone(g, x + u, y + h, z + v, r, 1.5, 7, [0.2, 0.3, 0.14], [0.32, 0.42, 0.2]); } }
-      for (const [x0, z0, L, W, a] of OSM.omare || []) { const p = spot(x0, z0, Math.max(L, W) / 2); if (!p) continue; const [x, z] = p; box(scen.get(x, z), x, chGround(x, z) - 0.4, z, L, 1.8, W, a, [0.5, 0.56, 0.5], [0.6, 0.64, 0.6], true); osmStats.omare++; }
+      for (const [x0, z0, L, W, a] of OSM.omare || []) { const p = spot(x0, z0, Math.max(L, W) / 2); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z), c = Math.cos(a), s = Math.sin(a);
+        // a street cabinet: grey sheet steel on a concrete plinth, a lid that reaches out over the doors, the gaps between the doors and a vent under the lid. The map gives the footprint, no height
+        // and no colour (an approximation: the small ones to the hip, the long one to the shoulder)
+        const h = L * W < 0.5 ? 1 : L * W < 2.4 ? 1.25 : 1.55, nd = L < 1 ? 1 : L < 2.2 ? 2 : 3, dark = [0.2, 0.22, 0.22];
+        box(g, x, y - 0.4, z, L + 0.14, 0.52, W + 0.14, a, conc, [0.74, 0.72, 0.67], true); box(g, x, y + 0.12, z, L, h, W, a, [0.55, 0.57, 0.55], null, true); box(g, x, y + 0.12 + h, z, L + 0.1, 0.06, W + 0.1, a, [0.46, 0.48, 0.47], [0.62, 0.64, 0.63], true);
+        for (let k = 1; k < nd; k++) { const u = (k / nd - 0.5) * L; box(g, x + c * u, y + 0.18, z + s * u, 0.025, h - 0.12, W + 0.016, a, dark, null, true); }
+        box(g, x, y + h - 0.08, z, L - 0.16, 0.1, W + 0.016, a, [0.3, 0.32, 0.32], null, true); osmStats.omare++; }
       for (const [x0, z0] of OSM.vetrnik || []) { const p = spot(x0, z0, 0.4); if (!p) continue; const [x, z] = p, y = chGround(x, z), g = scen.get(x, z);   // a windsock: a sleeve of five bands, orange and white, drooping a little (the map has no colours: an approximation)
         cyl(g, x, y - 0.3, z, 0.07, 5.4, 6, [0.82, 0.83, 0.82], null, 0.05); const a = 0.5, q = (k) => [x + Math.cos(a) * (0.1 + k * 0.42), y + 5 - k * k * 0.022, z + Math.sin(a) * (0.1 + k * 0.42), 0.27 - k * 0.028];
         for (let k = 0; k < 5; k++) { const A = q(k), B = q(k + 1), mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], col = k % 2 ? [0.93, 0.92, 0.88] : [0.93, 0.42, 0.12], at = (Q, t) => [Q[0] - Math.sin(a) * Math.cos(t) * Q[3], Q[1] + Math.sin(t) * Q[3], Q[2] + Math.cos(a) * Math.cos(t) * Q[3]];
