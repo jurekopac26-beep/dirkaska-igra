@@ -986,9 +986,9 @@
         const nd = need[side > 0 ? 1 : 0], bar = side > 0 ? T.br : T.bl;
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || onBr[i] || vAt[i] === (side > 0 ? 2 : 1)) nd[i] = 0;
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
+        if (side > 0) for (let i = 0; i < N; i++) if (!onBr[i] && vAt[i] !== 2) nd[i] = 1;   // (the edge towards the sea: the low wall all along, from the road's one end to the other, the user's decision of 31. 12. 2026; open only where the car may drive up a slope, across the side roads and at the lay-bys, which have a wall of their own at their outer edge)
         if (T.hill) for (let i = 0; i < N; i++) if (T.hill.on[side > 0 ? 1 : 0][i]) nd[i] = 0;   // (none on a hill: Track.hill)
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 5) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
-        if (side > 0) for (let i = T.idx(sStart - 321); i <= T.idx(sStart - 135); i++) if (!onBr[i]) nd[i] = 1;   // (before the start line, where the line of the barrier holds a car, def.rock: the low wall there too)
         stubRails(nd, side);   // (open across the side roads' mouths)
         nWall += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
