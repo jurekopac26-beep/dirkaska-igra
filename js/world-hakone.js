@@ -366,24 +366,43 @@
     const m = API.ownRnd(() => new THREE.MeshBasicMaterial({ shadowSide: THREE.FrontSide }));   // (a closed shape: its sunny side alone casts the same shadow, at half the work of World's two-sided copies)
     for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setIndex(ix); o.material = m; }
   }
-  /* the forest's floor from close by: needles, fallen leaves, moss and damp gaps between them, 5.5 x 5.5 m, repeats both ways; twice its colour times the ground's.
-     Laid only where the ground's own colour is the dark one of the woods, so not on the meadows, the yards and the lakes' shores */
+  /* the forest's floor and the road's verges from close by (1. 1. 2027), 5.5 x 5.5 m, repeats both ways: RGB the litter in its own colours (soil, moss, needles,
+     fallen leaves of 3-11 cm, a few pebbles), A the low weeds over it, blade by blade, the tallest the brightest. The ground's own colour says how much of the
+     litter the weeds cover (hkTlaOn), so bare ground and green cover come of one look-up. The litter is laid only where that colour is the dark one of the woods
+     and the verges, the weeds on every green ground, neither on the yards and the lakes' shores */
   let HKTL = null;
   function hkTla() {
     if (HKTL) return HKTL;
-    const S = 512, R = rng(6211), cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d');
-    cx.fillStyle = 'rgb(116,118,112)'; cx.fillRect(0, 0, S, S);
-    const at = (x, y, r, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (x + i > -r && x + i < S + r && y + j > -r && y + j < S + r) { cx.save(); cx.translate(x + i, y + j); f(); cx.restore(); } };
-    for (let k = 0; k < 90; k++) { const x = R() * S, y = R() * S, r = 16 + R() * 46, c = R() < 0.5 ? '70,112,40' : '66,58,50', q = 0.5 + R() * 0.5, a = R() * TAU;
-      at(x, y, r, () => { cx.rotate(a); cx.scale(1, q); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${c},0.85)`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); }); }
-    for (let k = 0; k < 2600; k++) { const x = R() * S, y = R() * S, a = R() * TAU, l = 4 + R() * 9, v = 80 + R() * 95; at(x, y, l, () => { cx.rotate(a); cx.strokeStyle = `rgba(${v * 1.08 | 0},${v * 0.94 | 0},${v * 0.76 | 0},0.6)`; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(-l, 0); cx.lineTo(l, 0); cx.stroke(); }); }
-    for (let k = 0; k < 620; k++) { const x = R() * S, y = R() * S, a = R() * TAU, l = 4 + R() * 7, v = 135 + R() * 115, gr = R() < 0.3;
-      at(x, y, l + 2, () => { cx.rotate(a); cx.fillStyle = 'rgba(40,38,34,0.45)'; cx.beginPath(); cx.ellipse(1.5, 2, l, l * 0.5, 0, 0, TAU); cx.fill(); cx.fillStyle = gr ? `rgb(${v * 0.78 | 0},${v | 0},${v * 0.6 | 0})` : `rgb(${v * 1.03 | 0},${v * 0.92 | 0},${v * 0.7 | 0})`; cx.beginPath(); cx.ellipse(0, 0, l, l * 0.48, 0, 0, TAU); cx.fill(); }); }
-    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; hkAniso(t); return (HKTL = t);
+    const S = 512, R = rng(6211), page = (c) => { const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = c; cx.fillRect(0, 0, S, S); return cx; };
+    const at = (cx, x, y, r, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (x + i > -r && x + i < S + r && y + j > -r && y + j < S + r) { cx.save(); cx.translate(x + i, y + j); f(); cx.restore(); } };
+    const col = (v, r, g, b, a) => `rgba(${Math.min(255, v * r) | 0},${Math.min(255, v * g) | 0},${Math.min(255, v * b) | 0},${a})`;
+    const cx = page('rgb(92,80,66)');
+    const blot = (n, r0, r1, c, al, hard) => { for (let k = 0; k < n; k++) { const r = r0 + R() * r1, q = 0.5 + R() * 0.5, a = R() * TAU;
+      at(cx, R() * S, R() * S, r, () => { cx.rotate(a); cx.scale(1, q); const g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${c},${al})`); g.addColorStop(hard, `rgba(${c},${al * 0.8})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); }); } };
+    blot(64, 14, 40, '40,33,27', 0.9, 0.5); blot(30, 14, 30, '150,130,103', 0.75, 0.4); blot(40, 12, 30, '80,104,42', 0.95, 0.7);
+    const fleck = (l, w, f) => { cx.fillStyle = 'rgba(16,12,8,0.6)'; cx.beginPath(); cx.ellipse(1, 1.6, l, w, 0, 0, TAU); cx.fill(); cx.fillStyle = f; cx.beginPath(); cx.ellipse(0, 0, l, w, 0, 0, TAU); cx.fill(); };
+    for (let k = 0; k < 70; k++) { const a = R() * TAU, l = 1.8 + R() * R() * 5, v = 105 + R() * 75; at(cx, R() * S, R() * S, l + 2, () => { cx.rotate(a); fleck(l, l * 0.75, col(v, 1.02, 1, 0.94, 1)); }); }
+    for (let k = 0; k < 420; k++) { const a = R() * TAU, l = 7 + R() * 11, v = 70 + R() * 120, b = (R() - 0.5) * 6; at(cx, R() * S, R() * S, l + 5, () => { cx.rotate(a); cx.strokeStyle = col(v, 1.1, 0.9, 0.7, 0.85); cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(-l, 0); cx.quadraticCurveTo(0, b, l, 0); cx.stroke(); cx.lineWidth = 1; cx.beginPath(); for (let q = -l + 2; q < l; q += 2.6) { const y = b * 0.5 * (1 - q * q / l / l); cx.moveTo(q, y - 3); cx.lineTo(q - 1.6, y); cx.lineTo(q, y + 3); } cx.stroke(); }); }   // (the cedars' brown twigs)
+    for (let k = 0; k < 1250; k++) { const a = R() * TAU, l = 2.6 + R() * 4.6, u = R(), v = 62 + R() * 128 + (u > 0.94 ? 40 : 0), w = R(); at(cx, R() * S, R() * S, l + 2, () => { cx.rotate(a); fleck(l, l * (0.4 + 0.22 * w), w < 0.1 ? col(v, 0.9, 0.95, 0.6, 1) : w < 0.3 ? col(v, 1, 0.94, 0.84, 1) : col(v, 1.12, 0.91, 0.7, 1)); }); }
+    for (let k = 0; k < 16; k++) { const a = R() * TAU, l = 16 + R() * 30, b = (R() - 0.5) * 16, v = 90 + R() * 70; at(cx, R() * S, R() * S, l + 9, () => { cx.rotate(a); for (const [f, y, lw] of [['rgba(16,12,8,0.6)', 1.6, 3], [col(v, 1.04, 0.97, 0.86, 1), 0, 2]]) { cx.strokeStyle = f; cx.lineWidth = lw; cx.beginPath(); cx.moveTo(-l, y); cx.quadraticCurveTo(0, b + y, l, y); cx.stroke(); } }); }   // (fallen branches)
+    // (the weeds: clumps of sasa, 12-35 cm lance leaves round a stem, and between them round leaves and grass)
+    const cw = page('#000'), bl = [];
+    for (let k = 0; k < 330; k++) { const x = R() * S, y = R() * S, o = k % 3, n = o ? 7 + R() * 6 | 0 : 12, h = 0.35 + 0.65 * R(), a0 = R() * TAU; for (let q = 0; q < n; q++) bl.push([h * (80 + 175 * R()) | 0, x + (R() - 0.5) * (o ? 6 : 22), y + (R() - 0.5) * (o ? 6 : 22), a0 + q / n * TAU + (R() - 0.5) * 0.9, o ? 11 + R() * 19 : R() < 0.5 ? 2.5 + R() * 3.5 : 7 + R() * 10, o ? 1.9 + R() * 1.5 : 0]); }
+    bl.sort((p, q) => p[0] - q[0]);
+    for (const [v, x, y, a, l, o] of bl) at(cw, x, y, l + 2, () => { const m = o || (l < 6 ? l * 0.7 : 1); cw.rotate(a); cw.fillStyle = `rgb(${v},${v},${v})`; cw.beginPath(); if (!o && l < 6) cw.ellipse(0, 0, l, m, 0, 0, TAU); else { cw.moveTo(0, -0.5); cw.quadraticCurveTo(l * 0.35, -2 * m, l, 0); cw.quadraticCurveTo(l * 0.35, 2 * m, 0, 0.5); } cw.fill(); if (o) { cw.strokeStyle = `rgba(0,0,0,0.3)`; cw.lineWidth = 0.9; cw.beginPath(); cw.moveTo(0, 0); cw.lineTo(l * 0.9, 0); cw.stroke(); } });
+    const px = cx.getImageData(0, 0, S, S).data, pw = cw.getImageData(0, 0, S, S).data, d = new Uint8Array(S * S * 4), H = new Float64Array(257);
+    for (let i = 0; i < d.length; i += 4) H[pw[i] + 1]++; for (let v = 0; v < 256; v++) H[v + 1] += H[v];   // (every height of the weeds as frequent as any other: a threshold then covers just its share of the ground, and the smaller copies of the picture keep it)
+    for (let i = 0; i < d.length; i += 4) { const v = pw[i]; d[i] = px[i]; d[i + 1] = px[i + 1]; d[i + 2] = px[i + 2]; d[i + 3] = 255 * (H[v] + H[v + 1]) / 2 / (S * S); }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    hkAniso(t); return (HKTL = t);
   }
+  // (litter: its own colour at the ground's brightness; weeds: the ground's colour, dark between the blades. hkO: the open green ground beyond the woods, sasa and tall grass and not a lawn)
   const hkTlaOn = (sh, steep) => { sh.uniforms.hkTl = { value: hkTla() };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hkTl;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float hkF = smoothstep( 0.34, 0.25, vColor.g )' + (steep ? ' * ( 1.0 - 0.45 * hkM )' : '') + '; if ( hkF > 0.01 ) diffuseColor.rgb *= mix( vec3( 1.0 ), texture2D( hkTl, vUv * 1.8 ).rgb * 2.3, hkF ); }'); };
+      .replace('#include <color_fragment>', '#include <color_fragment>\n{ float hkF = smoothstep( 0.34, 0.25, vColor.g )' + (steep ? ' * ( 1.0 - 0.45 * hkM )' : '') + `, hkO = ( 1.0 - hkF ) * 0.75 * smoothstep( 0.02, 0.07, vColor.g - vColor.r ); if ( hkF + hkO > 0.01 ) {
+  vec4 hkT = texture2D( hkTl, vUv * 1.8 ); float hkG = smoothstep( -0.03, 0.07, vColor.g - vColor.r ), hkW = smoothstep( 0.72 - hkG, 1.22 - hkG, hkT.a );
+  vec3 hkB = mix( vec3( 0.3, 0.34, 0.36 ), vec3( 1.72, 1.66, 1.3 ), hkT.a * hkT.a * 0.6 + hkT.a * 0.4 );
+  diffuseColor.rgb *= mix( mix( vec3( 1.0 ), hkB * 1.12, hkO ), mix( hkT.rgb * mix( vec3( 1.0 ), dot( vColor, vec3( 0.3333 ) ) / max( vColor, vec3( 0.02 ) ), 0.75 ) * 2.7, hkB, hkW ), hkF ); } }`); };
   /* a shared picture's anisotropy a single look-up, unless HK_LEPO */
   const hkAniso = t => { const q = hkFast() ? 1 : 4; if (t.anisotropy !== q) { t.anisotropy = q; t.needsUpdate = true; } };
 
@@ -692,8 +711,8 @@
       if (hkFast()) sh.fragmentShader = sh.fragmentShader.replace('float pkR = mix( texture2D( map, vec2( vUv.x * 0.45, vPkY * 0.16 ) ).r, texture2D( map, vec2( vUv.y * 0.45 + 0.5, vPkY * 0.16 ) ).r, pkWx );', 'float pkR = pkT.r;')
         .replace(/hkR = mix\( texture2D\( hkRk,[^;]*;/, 'hkR = texture2D( hkRk, vec2( ( pkWx > 0.5 ? vUv.y : vUv.x ) * 1.6667, vPkY * 0.16667 ) ).rgb;')
         .replace(/pkE = \( pkT\.g - texture2D[^;]*;/, ''); };   // (nor the grit's relief towards the sun, 28. 12. 2026: at 844 x 390 it cost a tenth of the frame)
-    { const lo = hkFast(), f0 = tMat.onBeforeCompile; tMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 1); }; tMat.customProgramCacheKey = () => (lo ? 'hkGroundLo' : 'hkGround'); }
-    { const f0 = gMat.onBeforeCompile, k0 = SL ? gMat.customProgramCacheKey() : ''; gMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 0); }; gMat.customProgramCacheKey = () => 'hkVerge' + k0; }
+    { const lo = hkFast(), f0 = tMat.onBeforeCompile; tMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 1); }; tMat.customProgramCacheKey = () => (lo ? 'hkGround2Lo' : 'hkGround2'); }
+    { const f0 = gMat.onBeforeCompile, k0 = SL ? gMat.customProgramCacheKey() : ''; gMat.onBeforeCompile = (sh, rr) => { f0(sh, rr); hkTlaOn(sh, 0); }; gMat.customProgramCacheKey = () => 'hkVerge2' + k0; }
     yield;
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
@@ -778,7 +797,7 @@
         for (let i = 0; i < N; i++) { let a = 0, b = 0, c = 0; for (let k = -4; k <= 4; k++) { a += f[W(i + k)]; b += h[W(i + k)]; c += v[W(i + k)]; } F[i] = a / 9; H[i] = b / 9; V[i] = c / 9; }
         return { F, H, V }; });
       const strip = (i, si, x, z) => { const P = API.VR, k = 1 + (P.n3(x, z) - 0.5) * 0.3, lt = sstep(0.35, 0.7, P.n6(x * 1.7, z * 1.7));   // the ground between the edge strip and the barrier (times the grit map)
-        const op = HKS ? mulC(mixC([0.29, 0.335, 0.165], [0.3, 0.285, 0.18], lt * 0.45), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mixC([0.19, 0.24, 0.11], [0.265, 0.255, 0.15], lt * 0.75) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);
+        const op = HKS ? mulC(mixC([0.235, 0.295, 0.125], [0.285, 0.27, 0.17], lt * 0.55), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mulC(mixC(mixC([0.165, 0.215, 0.085], [0.2, 0.245, 0.1], lt), [0.225, 0.195, 0.14], sstep(0.4, 0.58, P.n5(x * 1.15 + 31, z * 1.15))), k) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);   // (under the trees moss, weeds and bare litter in patches of a few metres, in the open rough grass)
         return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.47 * k, 0.485 * k, 0.5 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.9 * zone[si].V[i]); };
       // (in the towns the ground up to the houses is paved, worn asphalt and concrete in patches, lighter than the road: the land cover knows only »built-up«, the kind of paving is assumed)
       const paved = (i, si) => !onBr[i] && zone[si].H[i] > 0.42 && zone[si].V[i] > 0.5, yardC = (p) => { const P = API.VR; return mulC(YARD, 0.8 + 0.26 * P.n3(p[0] * 1.4, p[2] * 1.4) + 0.2 * sstep(0.52, 0.6, P.n6(p[0] * 0.9, p[2] * 0.9))); };
@@ -799,11 +818,11 @@
           const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
       yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
-      // the verge between the edge strip and the barrier: grit and needles blown against the strip, a ragged edge of the turf 0.25-1.1 m from it, then turf and bare earth
-      // in patches of a metre or two (its colour at two more points across; NIZKA: one)
-      const VE = hkFast() ? 1 : 2, GRIT = [0.4, 0.375, 0.31], vPt = (p, q, i, si) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3), o = [[p, mixC(strip(i, si, p[0], p[2]), GRIT, 0.75)]];
-        for (let k = 1; k <= VE; k++) { const m = L3(p, q, Math.min(0.9, k === 1 ? u / l : 0.6)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, [0.33, 0.29, 0.2], sstep(0.55, 0.75, g) * 0.55), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
-      const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const A = vPt(a, b, i, si), D = vPt(d, c, j, si); A.push([b, cb]); D.push([c, cc]);
+      // the verge between the edge strip and the barrier: grit and needles blown against the strip (under the trees dark litter), a ragged edge of the weeds
+      // 0.25-1.1 m from it, then weeds, moss and bare earth in patches of a metre or two (its colour at more points across where it is wider than 3.6 m)
+      const GRIT = [0.4, 0.375, 0.31], DUFF = [0.27, 0.235, 0.175], vPt = (p, q, i, si, n) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = Math.min(0.5 * l, 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3)), F = zone[si].F[i], o = [[p, mixC(strip(i, si, p[0], p[2]), mixC(GRIT, DUFF, F), 0.75)]];
+        for (let k = 1; k <= n; k++) { const m = L3(p, q, k === 1 ? u / l : lerp(u / l, 1, (k - 1 + 0.5 * (P.n5(p[0] * 1.9 + k * 13, p[2] * 1.9) - 0.5)) / n)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, mixC([0.33, 0.29, 0.2], DUFF, F), sstep(0.55, 0.75, g) * 0.55 + (k === 1 ? 0.3 * F : 0)), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
+      const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const n = Math.max(Math.hypot(b[0] - a[0], b[2] - a[2]), Math.hypot(c[0] - d[0], c[2] - d[2])) > 3.6 ? 3 : hkFast() ? 1 : 2, A = vPt(a, b, i, si, n), D = vPt(d, c, j, si, n); A.push([b, cb]); D.push([c, cc]);
         for (let k = 0; k + 1 < A.length; k++) g.quadUp(A[k][0], A[k + 1][0], D[k + 1][0], D[k][0], [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(A[k][0]), wuv(A[k + 1][0]), wuv(D[k + 1][0]), wuv(D[k][0])]); };
       /* the steep faces right past the barrier line (between two legs of the hairpins, over a cutting): not the turf drawn out down them but a face of soil and
          andesite in five rows, each point a little out of line, so its facets catch the light; turf hangs over the top edge, moss in the seams. How far
