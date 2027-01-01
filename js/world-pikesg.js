@@ -318,6 +318,32 @@
     for (const m of K.root.children) { const a = m.geometry && m.geometry.attributes; if (!a || !a.paint || !a.color || !m.material || !m.material.userData.wear) continue;
       for (let v = 0; v < a.color.count; v++) { const u = up(a.position.getY(v)) * (1 - a.paint.getX(v)); if (u > 0) a.color.setZ(v, a.color.getZ(v) * (1 - 0.05 * u)); } }
     edge = { at, reach };
+    fallen(K, fn, (si, i) => top[si][i] < 0.03);
+  };
+
+  // What the steep cuts let go of lies at their foot: sharp slabs of the same granite, a foot to two across, thick against the bank and thinner towards the windrow, in spells along the road (a slope gives way here
+  // and there) and not at the side roads' mouths. (Anything smaller is in the ground's own picture already.) They lie along the slope, go into the scenery's chunks that are there anyway (no draw call more) and stand no
+  // higher than 0.25 m: a car may drive up these banks
+  const fallen = (K, fn, mouth) => {
+    const R = API.rng(73037), gH = fn.pkGround, N = T.px.length, few = LOD.tier === 0; let n = 0;
+    for (let i = 2; i < N - 2; i++) for (const sd of [-1, 1]) {
+      const b = sd > 0 ? T.br[i] : T.bl[i], at = (o, l) => [T.px[i] + T.nx[i] * sd * o - T.nz[i] * l, T.pz[i] + T.nz[i] * sd * o + T.nx[i] * l], h = (o) => { const p = at(o, 0); return gH(p[0], p[1]); };
+      let ft = 0, sl = 0; for (let o = b + 0.5; o < b + 8 && !ft; o += 1) { sl = (h(o + 2) - h(o)) / 2; if (sl > 0.42) ft = o; }
+      if (!ft || mouth(sd > 0 ? 1 : 0, i)) continue;
+      const w = sstep(0.42, 0.75, sl) * sstep(0.8, 2.6, h(ft + 4) - h(ft)) * (0.2 + 1.6 * sstep(0.45, 0.72, nA(i * T.ds / 9, 31 + sd)));
+      for (let k = (few ? 1.8 : 3.4) * w; k > R(); k--) {
+        const r = 0.13 + 0.17 * Math.pow(R(), 2), u = R(), [x, z] = at(Math.max(b + 0.9, ft + 1.6 - 3.4 * u * u - 4 * r * R()), (R() - 0.5) * 2 * T.ds), q = fn.pkNear(x, z);
+        const g = K.scen.map.get(Math.floor(x / K.scen.size) + ',' + Math.floor(z / K.scen.size)); if (q.d < 8.3 || !g || g.empty || K.excluded(x, z)) continue;
+        const y = gH(x, z), gx = gH(x + 0.5, z) - gH(x - 0.5, z), gz = gH(x, z + 0.5) - gH(x, z - 0.5), hg = Math.min(0.25, r * (0.55 + 0.5 * R())), e = 0.6 + 0.4 * R(), a0 = R() * 6.283, ca = Math.cos(a0), sa = Math.sin(a0);
+        const c0 = grus(x, y, z), l = (c0[0] + c0[1] + c0[2]) / 3, m = R() < 0.3 ? 0.45 : 0.12 * R(), f = 0.96 + 0.34 * R(), c = [1.05, 1, 0.92].map((v, s) => lerp(c0[s], l, m) * f * v), cB = c.map(v => v * 0.72), cT = c.map(v => v * 1.08), nk = few ? 4 : 5, B = [], M = [];
+        const pt = (a, p, v) => { const px = Math.cos(a) * p, pz = Math.sin(a) * p * e, dx = px * ca - pz * sa, dz = px * sa + pz * ca; return [x + dx, y + gx * dx + gz * dz + v, z + dz]; };
+        for (let s = 0; s < nk; s++) { const a = (s + 0.6 * R()) / nk * 6.283; B.push(pt(a, r * (0.95 + 0.25 * R()), -0.06)); M.push(pt(a + 0.25 * (R() - 0.3), r * (0.62 + 0.3 * R()), hg * (0.7 + 0.3 * R()))); }
+        const tp = pt(R() * 6.283, r * 0.3 * R(), hg), inn = [x, y - 0.1, z];
+        for (let s = 0; s < nk; s++) { const s2 = (s + 1) % nk; g.quadO(B[s], B[s2], M[s2], M[s], null, inn, null, [cB, cB, c, c]); g.triO(M[s], M[s2], tp, cT, inn, cT, cT); }
+        n++;
+      }
+    }
+    K.out.pikesgKamni = n;
   };
 
   // the gravel the summer storms washed off the road (the erosion that had it paved): every 45 to 130 m a tongue of it from the road's low edge down the steepest way, broader and thinner as it goes, up to 45 m long
@@ -373,14 +399,14 @@
         float pgH = smoothstep( 0.3, 0.7, abs( pgQ - pgK2.x ) ); pgK2 *= 0.39269908; vec2 pgSi = sin( pgK2 ), pgCo = cos( pgK2 ), pgX = pgP.y * pgCo - pgP.x * pgSi;
         #define PGRILB( u ) abs( texture2D( pkRub, vec2( u, pgY.y ) ).b - 0.5 )
         #define PGRILD( b ) smoothstep( 0.0, 0.05, min( b, abs( b - 0.1 ) * 2.0 ) )
-        float pgI = mix( PGRILB( pgX.x ), PGRILB( pgX.y ), pgH ), pgJ = PGRILD( pgI ); pgT *= mix( 1.0, 0.82 + 0.24 * pgJ, pgR );${low ? '' : `
+        float pgI = mix( PGRILB( pgX.x ), PGRILB( pgX.y ), pgH ), pgJ = PGRILD( pgI ); pgT *= mix( 1.0, 0.82 + 0.24 * pgJ, pgR ); pgH2 = pgR * ( 1.0 - 0.8 * pgJ );${low ? '' : `
         #if NUM_DIR_LIGHTS > 0
         if ( pgZ > 0.0 ) { vec2 pgO2 = pgX + ( pkL.z * pgCo - pkL.x * pgSi ) * 0.014; pgI = mix( PGRILB( pgO2.x ), PGRILB( pgO2.y ), pgH ); pkE += ( pgJ - PGRILD( pgI ) ) * 0.8 * pgR * pgZ; }
         #endif`}
       }`;
   const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0;
   { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0; pgFl = pgB;
+    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB;
     diffuseColor.rgb = mix( diffuseColor.rgb, vColor / max( pgL, 0.05 ) * pgT, smoothstep( 0.05, 0.5, vGr.y ) * ( 1.0 - pkW ) );
     #ifdef USE_MAP
     float pgG = pgB * ( 1.0 - pkSc );
@@ -400,7 +426,7 @@
       #endif`}${RILLS(low)}
     }
     #endif
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.79 ), pgR ) * pgT, pgB );${low ? `
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), vec3( 0.95, 0.86, 0.79 ), pgH2 ) * pgT, pgB );${low ? `
     diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.985, 0.95 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
