@@ -124,36 +124,40 @@
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
-  // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
-  // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
-  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again, spray for spray, for further off: 1 one kite for every two sprays, 2 one for every
-  // LV[2][0] sprays, larger, 3 the hearts alone; 4 what casts its shadow. LV: [every how many sprays, their size, the hearts' size, how much of the leaves' colour they take]
-  const LV = [[1, 1, 0.74, 0], [2, 1.36, 0.78, 0.12], [6, 2, 0.86, 0.45], [99, 1, 1, 0.75], [3, 1.6, 0.78, 0]];
+  // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and the crown a heap of rounded clumps (gruca), as the island's wood looks from
+  // above on the photographs: lit on top, dark in the creases between them, a few sprays of leaves standing out of each (the tenth round; before, long hanging sprays
+  // covered the clumps and every tree was a stack of drooping umbrellas). open: flat clumps in storeys with sky between them (as a sea almond's); else a dense dome (a mango's)
+  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again for further off: 1 plainer, 2 and 3 the clumps alone; 4 what casts its shadow
+  // LV: [the lumps a clump is heaped of, a lump's sides, its rings, the clump's sprays, their size]
+  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 2, 1.5], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 4, 2, 3, 1.9];   // (LV0: on NIZKA)
+  const VENCI = [[[0.74, 0.62, 0.98], [0.14, 1, 0.66], [-0.5, 0.84, 0.3]], [[0.42, 0.9, 0.86], [-0.46, 0.86, 0.34]]];   // (the rings of a clump: [height, reach, shade])
+  // a clump: a dome of M sides; c its leaves' colour. Its mark (leafMarks): 1 at its foot to 2 on its top, in the heart's place: the material draws leaves on it
+  function gruca(b, LM, x, y, z, r, sy, c, M, rings, R) {
+    const a0 = R() * TAU, inn = [x, y - r * sy * 0.3, z], put = (dx, h, dz, k) => { const l = Math.hypot(dx, h / sy, dz) || 1, t = clamp(h * 0.5 + 0.5, 0, 1);
+      return LM.m(b.v(x + dx * r, y + h * r * sy, z + dz * r, dx / l, Math.max(h / sy / l, -0.2) + 0.12, dz / l, [c[0] * k * (0.94 + 0.14 * t), c[1] * k, c[2] * k * (1.12 - 0.2 * t)]), 1.3 + 0.7 * h, 0, -2); };
+    let up = null; const top = put((R() - 0.5) * 0.2, 1, (R() - 0.5) * 0.2, 1.22);
+    for (const [h, e, k] of VENCI[3 - rings]) {
+      const row = []; for (let q = 0; q < M; q++) { const a = a0 + (q + h * 0.5 + (R() - 0.5) * 0.35) / M * TAU, m = e * (0.86 + 0.28 * R()); row.push(put(Math.cos(a) * m, h + (R() - 0.5) * 0.18, Math.sin(a) * m, k * (0.9 + 0.2 * R()))); }
+      for (let q = 0; q < M; q++) { const q1 = (q + 1) % M; if (!up) b.t(top, row[q], row[q1], inn); else { b.t(up[q], row[q], row[q1], inn); b.t(up[q], row[q1], up[q1], inn); } }
+      up = row; }
+  }
   function crownGeo(seed, open, lv = 0) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
-    const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
-      : [[0, 0.78, 0, 0.22], [0.24, 0.62, 0.1, 0.21], [-0.08, 0.6, 0.26, 0.21], [-0.26, 0.6, -0.04, 0.21], [0.06, 0.61, -0.25, 0.22]];
-    const [EV, EL, HR, HM] = LV[lv];
+    const b = new API.AB(), LM = leafMarks(b), bark = [0.36, 0.32, 0.26], fk = open ? 0.4 : 0.3, sy = open ? 0.56 : 0.78, [N, M, rings, S, EL] = low() ? LV0 : LV[lv];
+    const K = (open ? [[0.03, 0.89, 0.02, 0.15], [0.2, 0.8, 0.09, 0.16], [-0.17, 0.81, 0.12, 0.16], [-0.03, 0.78, -0.2, 0.165], [0.3, 0.67, -0.12, 0.16], [0.1, 0.66, 0.31, 0.16], [-0.31, 0.68, -0.08, 0.165], [-0.2, 0.64, 0.32, 0.14],
+      [0.16, 0.6, -0.34, 0.14], [0.37, 0.55, 0.16, 0.13], [-0.27, 0.55, -0.31, 0.13]]
+      : [[0.02, 0.83, -0.01, 0.18], [0.2, 0.74, 0.08, 0.17], [-0.05, 0.73, 0.2, 0.17], [-0.2, 0.75, -0.03, 0.175], [0.04, 0.73, -0.21, 0.17], [0.31, 0.6, -0.11, 0.155], [0.2, 0.6, 0.27, 0.155], [-0.23, 0.62, 0.23, 0.155],
+        [-0.31, 0.58, -0.15, 0.15], [-0.14, 0.59, -0.32, 0.145], [0.21, 0.57, -0.3, 0.145]]).slice(0, lv === 3 ? 9 : 11);
     tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, lv > 1 ? 3 : 5, bark);
-    const N = low() ? 8 : open ? 42 : 46;
-    K.forEach(([x, y, z, r], q) => {
-      if (lv < 2) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
-      LM.core(() => API.aPuff(b, x, y, z, r * (low() ? 0.96 : HR), 0.76, low() ? [0.16, 0.285, 0.092] : dark.map((v, i) => lerp(v, [0.2, 0.31, 0.11][i], HM)), R, 0.3, 0.6, 1.25));
-      for (let k = 0; k < N; k++) {   // the sprays, evenly round the clump (a golden spiral), none straight under it
-        const h = 1 - (k + 0.5) / N * 1.45, a = k * 2.39996 + q + R() * 0.5, s = Math.sqrt(Math.max(0, 1 - h * h)), dx = Math.cos(a) * s, dz = Math.sin(a) * s, tx = -Math.sin(a), tz = Math.cos(a);
-        const l = r * (low() ? 0.8 : 0.52 * EL) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
-        // each lies along the clump like a shingle, pointing out and down its slope, turned a little to one side, its tip hanging
-        const T0 = (R() - 0.5) * 1.3; if ((k + q) % EV) continue; const nx = dx * 0.75 + tx * T0 * 0.7, nz = dz * 0.75 + tz * T0 * 0.7, dn = h > 0.55 ? 0.1 : -0.35 * s, px = -nz, pz = nx, c1 = [0.185 * v, 0.29 * v, 0.1 * v], c2 = [0.24 * v, 0.345 * v, 0.125 * v], ny = 0.5 + 0.6 * Math.max(0, h);
-        const at = (f, u, o, c, q) => b.v(X + nx * l * f + px * o, Y + u, Z + nz * l * f + pz * o, dx * 0.7 + px * q, ny, dz * 0.7 + pz * q, c), under = [x, y - r, z];
-        if (!low() && !lv) {   // a spray of three pointed leaves
-          const ft = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.66), 0);
-          for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.5, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.5, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2), id = k * 3 + q * 7 + e * 10;
-            LM.m(ft, 0, 0, id); LM.m(a1, 0.5, 1, id); LM.m(a2, 0.5, -1, id); LM.m(a3, 1, 0, id);
-            b.t(ft, a1, a2, under); b.t(a1, a3, a2, under); }
-          continue; }
-        const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0), id = k * 3 + q * 7;
-        LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id);
-        b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
+    K.forEach(([x, y, z, r], q) => { const R = rng(seed + 97 * q), v = (low() ? 1.04 : 0.8) + 0.36 * R(), w = R(), c = [0.142 * v * (0.84 + 0.34 * w), 0.27 * v, 0.104 * v * (1.16 - 0.3 * w)];   // (every clump of its own green)
+      if (lv < 2 && (q & 1 || !low())) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
+      if (N < 2) gruca(b, LM, x, y, z, r, sy, c, M, rings, R);
+      else for (let k = 0; k < N; k++) { const h = 1 - (k + 0.3) / N * 1.3, a = k * 2.39996 + q * 1.7 + R() * 0.6, s = Math.sqrt(1 - h * h) * r, e = (0.8 + 0.26 * R()) * (0.9 + 0.16 * h), g = N > 3 ? 1 : 1.18;   // (a golden spiral over the clump's upper side)
+        gruca(b, LM, x + Math.cos(a) * s * 0.6, y + h * r * sy * 0.56, z + Math.sin(a) * s * 0.6, r * (0.46 + 0.2 * R()) * g, sy * (0.9 + 0.3 * R()), [c[0] * e * (0.88 + 0.24 * R()), c[1] * e, c[2] * e], M, rings, R); }
+      for (let k = 0; k < S; k++) {   // the sprays: round the clump's upper side (a golden spiral), out along it and a little up, each a leaf of leaflets
+        const h = 0.9 - (k + 0.5) / S * 0.95, a = k * 2.39996 + q + R() * 0.7, s = Math.sqrt(1 - h * h), t = a + (R() - 0.5) * 1.2, dx = Math.cos(a) * s, dz = Math.sin(a) * s, nx = Math.cos(t), nz = Math.sin(t), l = r * 0.36 * EL * (0.75 + R() * 0.5), w = l * (0.32 + R() * 0.1);
+        const X = x + dx * r * 0.9, Y = y + h * r * sy * 0.94, Z = z + dz * r * 0.9, e = (1.05 + R() * 0.5) * (0.8 + 0.3 * h), up = 0.1 + 0.35 * h + R() * 0.2, c1 = c.map(u => u * e), c2 = [c1[0] * 1.24, c1[1] * 1.16, c1[2] * 1.1], id = k * 3 + q * 7;
+        const at = (f, o, u, col) => b.v(X + nx * l * f - nz * o, Y + l * u, Z + nz * l * f + nx * o, dx * 0.7, 0.5 + 0.5 * h, dz * 0.7, col), i0 = at(-0.1, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.45, w, up * 0.7, c1), i2 = at(0.45, -w, up * 0.7, c1), i3 = at(1, 0, up * 0.8, c2), un = [X, Y - 1, Z];
+        LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); } });
     return LM.geo();
   }
   // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
@@ -188,7 +192,7 @@
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
-    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, [0.8 + r2 * 0.5 - r4 * 0.12, 0.8 + r4 * 0.26, 0.8 + r3 * 0.4]];
+    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.82 + r2 * 0.28), v, v * (0.82 + r3 * 0.42)])(0.82 + r4 * 0.36)];
     if (dd < 7) return sp === 0 ? leaf() : [sp, hgt, wid, col];
     if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) {
       if (c !== 0 && r4 > 0.45 && nearHouse(x, z)) { const h = 7 + r3 * 5; return [own + first + 6, h, h, [0.94 + r2 * 0.2, 0.96 + r3 * 0.1, 0.94]]; }   // the gardens' betel palms among the coconuts
@@ -643,9 +647,13 @@
     wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
-    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+    for (const m of TM) wrap(m, 'l', ['k7V = k7L;', '#ifdef USE_INSTANCING',   // (a crown's clump, gruca: its second mark becomes how much it faces the eye; k7W: its dome unrolled flat, so that the leaves on its sides do not stretch)
+      'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { vec3 n = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vec4 w = modelMatrix * instanceMatrix * vec4( transformed, 1.0 ); float h = acos( clamp( n.y, - 1.0, 1.0 ) );',
+      '  k7W = w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * length( instanceMatrix[ 0 ].xyz ) * ( h - sin( h ) ); k7V.y = dot( n, normalize( cameraPosition - w.xyz ) ); }', '#endif'].join('\n'), ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
-      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb, vOuW, 1.15 ), n ); }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;', 'varying vec3 k7V;');
+      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k7V.x > 0.5; vec3 c = k7C( diffuseColor.rgb * ( m ? 1.45 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? 3.6 : 1.15 );',
+      // (at a clump's foot and where it turns away only the leaves stay: its outline is ragged)
+      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( k7V.x < 1.3 || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, m ? n * 0.8 : n ); } }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;', 'varying vec3 k7V;\nvarying vec2 k7W;');
     n.listi = TM.size;
     k.out.snovi5 = { ...n, stavbe: all.length };
   }
