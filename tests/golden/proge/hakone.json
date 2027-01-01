@@ -154,15 +154,15 @@
  "world": {
   "hakone": {
    "meshes": 6905,
-   "verts": 5930967,
+   "verts": 5935459,
    "instances": 38563,
    "props": 15,
    "crowd": 55,
-   "world": "bfed5f07",
+   "world": "c19e6d76",
    "propsHash": "360ab95",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "8cb41c82",
+    "-:MeshLambertMaterial": "b67774ef",
     "-:MeshPhongMaterial": "c94ab222",
     "-:MeshBasicMaterial": "300660a1",
     "-:PointsMaterial": "9f1f5fe5",
@@ -170,7 +170,7 @@
     "hkWires:LineBasicMaterial": "432833a8",
     "crowd:MeshLambertMaterial": "8582a268",
     "rob:MeshLambertMaterial": "b2e05d6f",
-    "ao:MeshBasicMaterial": "d1221c06",
+    "ao:MeshBasicMaterial": "b18bdeef",
     "tyremarks:MeshBasicMaterial": "d266eb89",
     "roadwear:MeshLambertMaterial": "7432d4dc",
     "brakeBoards:MeshLambertMaterial": "301496a6",

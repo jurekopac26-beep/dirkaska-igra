@@ -153,12 +153,12 @@
  },
  "world": {
   "killar": {
-   "meshes": 1652,
-   "verts": 1217782,
+   "meshes": 1653,
+   "verts": 1242553,
    "instances": 79219,
    "props": 92,
    "crowd": 143,
-   "world": "94fcb6d2",
+   "world": "fd36ce16",
    "propsHash": "1497894e",
    "floor": "24231028/9604",
    "groups": {
@@ -174,7 +174,8 @@
     "klPre:MeshLambertMaterial": "8ac5765b",
     "ao:MeshBasicMaterial": "dd53ddc",
     "life:MeshLambertMaterial": "bdc7dcc",
-    "life:MeshBasicMaterial": "74ba8f7d"
+    "life:MeshBasicMaterial": "74ba8f7d",
+    "visina-oblaki:ShaderMaterial": "96a82980"
    }
   }
  }
