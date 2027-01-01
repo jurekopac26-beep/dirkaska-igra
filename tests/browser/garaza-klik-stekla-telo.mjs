@@ -6,8 +6,8 @@
 import { checker } from './lib.mjs';
 import { odpri } from './garaza-klik-pomoc.mjs';
 export const DELOV = 4;
-// (the vehicles without a windscreen: an open one-seater, an open body of its own, one without glass)
-const BREZ = ['formula', 'mravlja', 'srsen', 'hudournik'];
+// (the vehicles without a windscreen: an open one-seater, an open body of its own, one without glass, the coach: its glass is painted, only the side panes are their own)
+const BREZ = ['formula', 'mravlja', 'srsen', 'hudournik', 'lastovka'];
 // (DEL: 1 .. DELOV; AVTI=id,id: only these)
 export async function stekla(DEL) {
 const T = checker(DEL === 1 ? 'garaza-klik-stekla' : 'garaza-klik-stekla-' + DEL), J = JSON.stringify, H = await odpri(), { page } = H;
@@ -19,7 +19,7 @@ await page.evaluate(() => {
   window.__panes = () => { const w = W(); return w ? [...new Set([...Object.keys(w.s), ...Object.keys(w.fp || {})])].filter(n => !rol(n)) : []; };
   // (every pane seen in this view: the point with the most of its own round it)
   window.__see = () => { G.frame(0.03); const b = G.cur.v.body, g = b.geometry, p = g.attributes.position, w = W(); if (!w) return {}; const v = new V3(), R = [1e9, 1e9, -1e9, -1e9], c = G.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false);
-    for (const i of [...w.gl, ...Object.values(w.fp || {}).flat()]) { v.fromBufferAttribute(p, i).applyMatrix4(b.matrixWorld).project(G.camera); const x = c.left + (v.x + 1) / 2 * c.width, y = c.top + (1 - v.y) / 2 * c.height; R[0] = Math.min(R[0], x); R[1] = Math.min(R[1], y); R[2] = Math.max(R[2], x); R[3] = Math.max(R[3], y); }
+    for (const i of [...w.gl, ...Object.values(w.fp || {}).flat(), ...Object.keys(w.s).filter(n => w.s[n].pl && !rol(n)).flatMap(n => { const B = w.s[n].box; return [0, 1, 2, 3, 4, 5, 6, 7].map(k => [B[k & 1], B[2 + (k >> 1 & 1)], B[4 + (k >> 2)]]); })]) { /* (a pane cut out of a painted side has no glass of its own: its box) */ (Array.isArray(i) ? v.fromArray(i) : v.fromBufferAttribute(p, i)).applyMatrix4(b.matrixWorld).project(G.camera); const x = c.left + (v.x + 1) / 2 * c.width, y = c.top + (1 - v.y) / 2 * c.height; R[0] = Math.min(R[0], x); R[1] = Math.min(R[1], y); R[2] = Math.max(R[2], x); R[3] = Math.max(R[3], y); }
     const K = 5, at = new Map(), out = {}; for (let y = Math.max(1, R[1]); y < Math.min(innerHeight, R[3]); y += K) for (let x = Math.max(1, R[0]); x < Math.min(innerWidth, R[2]); x += K) { const h = __hit(x, y), n = h && name(h); if (n) at.set(Math.round((x - R[0]) / K) + ',' + Math.round((y - R[1]) / K), [n, x, y]); }
     for (const [k, [n, x, y]] of at) { const [i, j] = k.split(',').map(Number); let q = 0; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const e = at.get((i + a) + ',' + (j + b)); if (e && e[0] === n) q++; } if (!out[n] || q > out[n][2]) out[n] = [x, y, q]; }
     return out; };
