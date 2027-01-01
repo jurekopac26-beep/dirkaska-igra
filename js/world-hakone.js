@@ -319,15 +319,28 @@
      in its corner for the parts without leaves), 1 fronds of the Japanese cedar (row 0: their hanging rim), 2 leaves of the Japanese maple, 3
      lance leaves of sasa and bamboo (their stems at row 0). The smaller sizes keep the leaves' share of the area, so far crowns do not thin out ---- */
   const HKAT = 0.42;   // (the leaves' alpha test)
-  function hkLeafTex() {
-    const S = 512, C = 256, px = new Uint8Array(S * S * 4), R = rng(8101);
-    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 104;   // (between the leaves their mean grey: no dark rims)
-    const leaf = (cell, x, y, a, l, w, v, lance) => {   // (from its stem x, y along a; l long, w wide, of the grey v, one half of it in shade)
+  // the pen of the leaf pictures: one leaf from its stem x, y along a (in cells, two by two to a picture; l long, w wide), of the grey v, one half of it in shade
+  const hkPen = (px, S) => { const C = S / 2; return (cell, x, y, a, l, w, v, lance) => {
       const X0 = (cell % 2) * C, Y0 = (cell >> 1) * C, ca = Math.cos(a), sa = Math.sin(a), r = l * C + 1;
       for (let j = Math.max(3, Math.floor(y * C - r)); j <= Math.min(C - 4, y * C + r); j++) for (let i = Math.max(3, Math.floor(x * C - r)); i <= Math.min(C - 4, x * C + r); i++) {
         const dx = i / C - x, dy = j / C - y, u = (dx * ca + dy * sa) / l, t = (dy * ca - dx * sa) / w * 2; if (u < 0 || u > 1) continue;
         const hw = lance ? Math.min(1, u * 7) * Math.pow(1 - u, 0.8) : Math.pow(Math.sin(Math.PI * u), 0.75); if (Math.abs(t) > hw) continue;
-        const k = ((Y0 + j) * S + X0 + i) * 4, q = Math.min(255, v * (Math.abs(t) < 0.12 ? 1.1 : t > 0 ? 1 : 0.86) * (0.82 + 0.18 * u)); px[k] = q * 0.98; px[k + 1] = q; px[k + 2] = q * 0.9; px[k + 3] = 255; } };
+        const k = ((Y0 + j) * S + X0 + i) * 4, q = Math.min(255, v * (Math.abs(t) < 0.12 ? 1.1 : t > 0 ? 1 : 0.86) * (0.82 + 0.18 * u)); px[k] = q * 0.98; px[k + 1] = q; px[k + 2] = q * 0.9; px[k + 3] = 255; } }; };
+  // a picture of leaves with its smaller copies, each as full of leaves as the picture itself (so that a far plant does not thin out)
+  function hkMips(px, S) {
+    const cov = (p, m) => { let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] * m > HKAT * 255) n++; return n * 4 / p.length; }, c0 = cov(px, 1), mips = [{ data: px, width: S, height: S }];
+    for (let s = S / 2, p0 = px; s >= 1; s /= 2) {
+      const q = new Uint8Array(s * s * 4), w = s * 8; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 4; c++) { const i = y * 2 * w + x * 8 + c; q[(y * s + x) * 4 + c] = (p0[i] + p0[i + 4] + p0[i + w] + p0[i + w + 4]) / 4; }
+      let lo = 1, hi = 4; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (cov(q, m) < c0) lo = m; else hi = m; }
+      const o = q.slice(); for (let i = 3; i < o.length; i += 4) o[i] = Math.min(255, o[i] * hi); mips.push({ data: o, width: s, height: s }); p0 = q; }
+    const t = new THREE.DataTexture(px, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
+    if (hkFast()) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (one look-up per leaf)
+    return t;
+  }
+  function hkLeafTex() {
+    const S = 512, C = 256, px = new Uint8Array(S * S * 4), R = rng(8101);
+    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 104;   // (between the leaves their mean grey: no dark rims)
+    const leaf = hkPen(px, S);
     /* (1. 1. 2027) leaves half the size they were, in lit clumps over dark ones: the crown's depth lies in the picture itself, as behind a gap of one card another as bright
        as itself stands; the cedar's round bunches of needles, each dark at its heart and light at its tips */
     const clump = (x, y, o) => 0.5 + 0.25 * (Math.sin(x * 23 + y * 9 + o) + Math.sin(y * 25 - x * 12 + o * 2.3)), rag = (a) => 0.365 + 0.045 * Math.sin(a * 5 + 1) + 0.035 * Math.sin(a * 11 + 2);   // (clump: 0-1, patches of about a seventh of the picture)
@@ -341,19 +354,50 @@
       for (let i = -2; i <= 2; i++) leaf(2, x, y, o + i * 0.62, (u ? 0.036 : 0.05) - Math.abs(i) * 0.005, u ? 0.017 : 0.028, v, true); }
     for (let k = 0; k < 150; k++) leaf(3, 0.5 + (R() - 0.5) * 0.66, 0.04 + R() * 0.68, Math.PI / 2 + (R() - 0.5) * 2.7, 0.17 + R() * 0.09, 0.032 + R() * 0.014, 110 + 130 * k / 150 + R() * 12, true);
     for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const k = (j * S + i) * 4; px[k] = px[k + 1] = px[k + 2] = px[k + 3] = 255; }
-    const cov = (p, m) => { let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] * m > HKAT * 255) n++; return n * 4 / p.length; }, c0 = cov(px, 1), mips = [{ data: px, width: S, height: S }];
-    for (let s = S / 2, p0 = px; s >= 1; s /= 2) {
-      const q = new Uint8Array(s * s * 4), w = s * 8; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 4; c++) { const i = y * 2 * w + x * 8 + c; q[(y * s + x) * 4 + c] = (p0[i] + p0[i + 4] + p0[i + w] + p0[i + w + 4]) / 4; }
-      let lo = 1, hi = 4; for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (cov(q, m) < c0) lo = m; else hi = m; }
-      const o = q.slice(); for (let i = 3; i < o.length; i += 4) o[i] = Math.min(255, o[i] * hi); mips.push({ data: o, width: s, height: s }); p0 = q; }
-    const t = new THREE.DataTexture(px, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; t.needsUpdate = true;
-    if (hkFast()) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }   // (one look-up per leaf)
-    return t;
+    return hkMips(px, S);
   }
   /* HK_LEPO: the choice between a fast frame and the finer light on the middle and the high setting (the user's, pictures A/B of 28. 12. 2026). false: every
      setting draws as the low one does (coarse shadows of the trees, crowns that take no shadows, single look-ups for the leaves, the bank and the facades);
      true: the shadows of the leaves themselves, at about twice the time of the frame */
   const HK_LEPO = false, hkFast = () => LOD.tier === 0 || !HK_LEPO;
+  /* ---- the undergrowth (1. 1. 2027): a fern's rosette, sasa's fans of lance leaves, a tuft of grass and round-leaved weeds, each a picture of its leaves from above (the camera behind
+     the car looks down on them) on a low crumpled hexagon of six faces; one mesh to 128 m. They stand in for the faceted domes of the shared roadside packages and grow on the verge too.
+     Which plants grow by such a road is general knowledge; their shares and places are assumed ---- */
+  function hkPodTex() {
+    const S = 512, px = new Uint8Array(S * S * 4), R = rng(8202), leaf = hkPen(px, S);
+    for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 88;
+    for (const [n, L, g, o] of [[8, 0.42, 92, 0.5], [9, 0.4, 176, 0]]) for (let k = 0; k < n; k++) {   // (0, a fern: the old fronds dark under the young ones, each of some eighteen pairs of pinnae)
+      const a = (k + o + (R() - 0.5) * 0.45) / n * TAU, l = L * (0.66 + R() * 0.34), v = g * (0.84 + R() * 0.32), bow = (R() - 0.5) * 0.5;
+      for (let u = 0.1; u < 0.98; u += 0.05) { const b = a + bow * u, x = 0.5 + Math.cos(b) * l * u, y = 0.5 + Math.sin(b) * l * u, pl = l * 0.25 * Math.sin(Math.PI * Math.pow(u, 0.75)) + 0.012;
+        for (const sd of [1, -1]) leaf(0, x, y, b + sd * 1.1, pl, 0.03, v * (0.72 + 0.45 * u) * (sd > 0 ? 1 : 0.84), true); } }
+    for (const [n, g] of [[17, 76], [15, 126], [11, 192]]) for (let k = 0; k < n; k++) {   // (1, sasa: fans of five to seven leaves at the ends of the culms, in three storeys)
+      const a = R() * TAU, d = 0.225 * Math.sqrt(R()), x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d, m = 5 + Math.floor(R() * 3), o = R() * TAU, v = g * (0.84 + R() * 0.32);
+      for (let j = 0; j < m; j++) leaf(1, x, y, o + (j / m + (R() - 0.5) * 0.09) * TAU, 0.19 * (0.72 + R() * 0.28), 0.047, v * (0.82 + R() * 0.36), true); }
+    for (let k = 0; k < 140; k++) leaf(2, 0.5 + (R() - 0.5) * 0.12, 0.5 + (R() - 0.5) * 0.12, R() * TAU, 0.2 + R() * 0.16, 0.017 + R() * 0.009, 72 + 128 * k / 140 + R() * 22, true);   // (2, grass: its blades outwards from the foot)
+    for (let k = 0; k < 40; k++) { const a = R() * TAU, d = 0.25 * Math.sqrt(R()), r = 0.085 + R() * 0.075; leaf(3, 0.5 + Math.cos(a) * d, 0.5 + Math.sin(a) * d, a + (R() - 0.5) * 1.8, r * 1.02, r, 74 + 118 * k / 40 + R() * 20, false); }   // (3, butterbur, dock and the like)
+    return hkMips(px, S);
+  }
+  function hkPods(root, mat) {
+    const P = [0, 0.6, 0], N = [0, 1, 0], C = [0.76, 0.76, 0.76], U = [0.25, 0.25], I = [], map = new Map(); let n = 0;
+    for (let k = 0; k < 6; k++) { const c = Math.cos(k / 6 * TAU), s = Math.sin(k / 6 * TAU); P.push(c * 1.16, k % 2 ? 0.74 : 0.14, s * 1.16); N.push(c * 0.5, 0.866, s * 0.5); C.push(1, 1, 1); U.push(0.25 + c * 0.2436, 0.25 + s * 0.2436); I.push(0, 1 + (k + 1) % 6, 1 + k); }
+    const at = { position: [P, 3], normal: [N, 3], color: [C, 3], uv: [U, 2] }; for (const k in at) at[k] = new THREE.Float32BufferAttribute(at[k][0], at[k][1]); at.color.noSeason = true;
+    return {
+      // a plant of the kind k (0-3) with its foot at x, y, z, w its reach and h its height, turned by a, on ground that rises gx and gz to the metre
+      put: (k, x, y, z, w, h, a, gx, gz, col) => { const q = Math.floor(x / 128) + ',' + Math.floor(z / 128); let L = map.get(q); if (!L) map.set(q, L = []); L.push(k, x, y, z, w, h, a, gx, gz, col[0], col[1], col[2]); n++; },
+      count: () => n,
+      done: () => { for (const L of map.values()) {
+        const m = L.length / 12; let cx = 0, cz = 0, y0 = 1e9, y1 = -1e9, r = 0; for (let j = 0; j < L.length; j += 12) { cx += L[j + 1]; cz += L[j + 3]; y0 = Math.min(y0, L[j + 2]); y1 = Math.max(y1, L[j + 2] + L[j + 5]); } cx /= m; cz /= m;
+        for (let j = 0; j < L.length; j += 12) r = Math.max(r, Math.hypot(L[j + 1] - cx, L[j + 3] - cz) + L[j + 4] * 1.2);
+        const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(I);
+        const kos = new Float32Array(m * 2), im = new THREE.InstancedMesh(g, mat, m), M = im.instanceMatrix.array, Q = new Float32Array(m * 3);
+        for (let t = 0, j = 0; t < m; t++, j += 12) { const k = L[j], w = L[j + 4], c = Math.cos(L[j + 6]) * w, s = Math.sin(L[j + 6]) * w, gx = L[j + 7], gz = L[j + 8], o = t * 16;   // (sheared to the slope, not turned: the plants stand upright on it)
+          M[o] = c; M[o + 1] = gx * c + gz * s; M[o + 2] = s; M[o + 5] = L[j + 5]; M[o + 8] = -s; M[o + 9] = -gx * s + gz * c; M[o + 10] = c; M[o + 12] = L[j + 1] - cx; M[o + 13] = L[j + 2]; M[o + 14] = L[j + 3] - cz; M[o + 15] = 1;
+          kos[t * 2] = (k & 1) * 0.5; kos[t * 2 + 1] = (k >> 1) * 0.5; Q[t * 3] = L[j + 9]; Q[t * 3 + 1] = L[j + 10]; Q[t * 3 + 2] = L[j + 11]; }
+        g.setAttribute('aKos', new THREE.InstancedBufferAttribute(kos, 2)); im.instanceColor = new THREE.InstancedBufferAttribute(Q, 3);
+        g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), Math.hypot(r, (y1 - y0) / 2 + 1)); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = false; im.receiveShadow = true; im.name = 'hkPodrast';
+        root.add(im); if (API.cullAdd) API.cullAdd(im, cx, cz, g.boundingSphere.radius); } },
+    };
+  }
   /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) */
   const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = hkFast(); if (lo) m.alphaTest = 0; const n0 = root.children.length; t.addTo(root, true, lo); m.alphaTest = at; hkCrownSh(t.base, root.children.slice(n0)); };
   /* the crown's shadow (28. 12. 2026): World's coarse copy of a tree is an octahedron, and its shadow on the road was a square standing on its corner. Here two
@@ -814,6 +858,7 @@
     const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske.filter(r => !onBoard(r)).map(r => (r[2] >= 2 ? [r[0], r[1], 1].concat(r.slice(3)) : r)), { tla: vrGround, rob: vergeAt, ton: edgeTone, drzava: 'Japonska' }) : null;
     if (SC) { out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; for (const k of SC.krogi) exclPush(k[0], k[1], k[2]).sc = 1; }
     const PtF = (f, o, y) => { const a = Math.floor(f), t = f - a; if (t < 1e-4) return Pt(W(a), o, y); const p = Pt(W(a), o, y), q = Pt(W(a + 1), o, y); return [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)]; };
+    let vG = null;   // (the forest's share and the paved places by the road, for the undergrowth on the verge)
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
@@ -831,6 +876,7 @@
         const op = HKS ? mulC(mixC([0.235, 0.295, 0.125], [0.285, 0.27, 0.17], lt * 0.55), k) : [0.56 * k, 0.48 * k, 0.28 * k], fl = HKS ? mulC(mixC(mixC([0.165, 0.215, 0.085], [0.2, 0.245, 0.1], lt), [0.225, 0.195, 0.14], sstep(0.4, 0.58, P.n5(x * 1.15 + 31, z * 1.15))), k) : mixC([0.3, 0.27, 0.14], [0.46, 0.31, 0.17], lt);   // (under the trees moss, weeds and bare litter in patches of a few metres, in the open rough grass)
         return mixC(mixC(op, fl, sstep(0.25, 0.7, zone[si].F[i])), [0.47 * k, 0.485 * k, 0.5 * k], sstep(0.3, 0.75, zone[si].H[i]) * 0.9 * zone[si].V[i]); };
       // (in the towns the ground up to the houses is paved, worn asphalt and concrete in patches, lighter than the road: the land cover knows only »built-up«, the kind of paving is assumed)
+      vG = { F: [zone[0].F, zone[1].F], paved: (i, si) => !onBr[i] && (zone[si].H[i] > 0.3 && zone[si].V[i] > 0.4) };
       const paved = (i, si) => !onBr[i] && zone[si].H[i] > 0.42 && zone[si].V[i] > 0.5, yardC = (p) => { const P = API.VR; return mulC(YARD, 0.8 + 0.26 * P.n3(p[0] * 1.4, p[2] * 1.4) + 0.2 * sstep(0.52, 0.6, P.n6(p[0] * 0.9, p[2] * 0.9))); };
       // (the paved ground's share of the strip: at a town's end it narrows to the road over 10 m, round as a driveway's mouth; at a bridge it meets the deck)
       // (a bridge's deck: asphalt from the edge strip to the kerb under the parapet, a shade lighter than the road; within 14 m of its end the ground takes on its tone, and the paving outside a town runs out there in a round mouth)
@@ -1108,6 +1154,14 @@
     const leafT = hkLeafTex(); out.ownTex.push(leafT, RKT.tex);
     /* (1. 1. 2027) js/render-svetloba.js lifts every surface darker than its FLOOR to it, point by point: the needles' darks and lights lay under it whole and a cedar came out in one
        flat green. The leaves' own floor is some 0.45 of that (its fourth power 0.04): the gaps in a crown stay dark, not black; on NIZKA there is none, so the colours are the same there */
+    const podT = hkPodTex(), podM = new THREE.MeshLambertMaterial({ map: podT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }); out.ownTex.push(podT); podM.customProgramCacheKey = () => 'hkPodrast';
+    podM.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec2 aKos;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n  vUv += aKos;'); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * 0.04'); };
+    const POD = hkPods(root, podM), PODC = HKS ? [[0.64, 0.73, 0.36], [0.62, 0.73, 0.44], [0.74, 0.77, 0.4], [0.59, 0.72, 0.38]] : [[0.78, 0.6, 0.32], [0.6, 0.69, 0.42], [0.84, 0.74, 0.46], [0.72, 0.66, 0.36]];   // (fern, sasa, grass, round leaves; in autumn the ferns rust, the grass turns to straw, the sasa stays green)
+    const podH = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };   // (a plant's own numbers from its place: the packages' random draws stay in step)
+    const pod = (k, x, y, z, w, h, a, gx, gz, col) => { const c = col || PODC[k], q = 0.84 + podH(x, z, 1) * 0.32, e = (podH(x, z, 2) - 0.5) * 0.12; POD.put(k, x, y, z, w, h, a, gx, gz, [c[0] * q * (1 + e), c[1] * q, c[2] * q * (1 - e)]); };
+    const podG = (k, x, y, z, w, h, a, col) => pod(k, x, y, z, w, h, a, clamp((vrGround(x + 0.6, z) - y) / 0.6, -1.2, 1.2), clamp((vrGround(x, z + 0.6) - y) / 0.6, -1.2, 1.2), col);
+    // (which plant grows at a place: in colonies some ten metres across; in the woods ferns, sasa and butterbur, on the open ground grass and weeds)
+    const podK = (x, z, wood) => { const P = API.VR, n = P.n6(x * 0.23 + 7, z * 0.23 - 11) * 0.7 + P.n3(x * 0.6, z * 0.6) * 0.3, r = podH(x, z, 3); if (r < 0.14) return 3; return wood ? (n < 0.47 ? 0 : n < 0.6 || r < 0.6 ? 1 : 2) : n < 0.36 ? 0 : n < 0.42 ? 3 : 2; };
     const leafMk = () => { const m = ouCutMat(new THREE.MeshLambertMaterial({ map: leafT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }), cut), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'ouCut|hkList';
       m.onBeforeCompile = (sh, rr) => { f.call(m, sh, rr); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * 0.04'); }; return m; }, leafB = leafMk(), leafM = leafMk(), leafD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: HKAT });
     leafM.side = THREE.FrontSide;   // (the crowns' cards lie on their lobes and face outwards: the far side's backs are hidden, so they are not drawn, nor the hydrangeas'; leafB: bamboo and sasa, seen from both sides)
@@ -1486,7 +1540,8 @@
         const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 0.7 || excluded(x, z, 1) || inRect(x, z) || vrSlope(x, z) > 1.1 || vrWater(x, z).e > -1 || hkRailD(x, z) < 3.2) continue;
         const sz = 0.9 + RS() * 0.8, sa = RS() * TAU, scol = [0.9 + RS() * 0.2, 0.95 + RS() * 0.15, 0.9];
         if (out.r15x && out.r15x(x, z)) continue;   // (after RS: the clumps that follow stay where they were)
-        if (!excluded(x, z)) { tk[4].add(x, vrGround(x, z) - 0.08, z, sa, sz * 1.3, sz * 0.75, scol); nSasa++; }   // (none on a side road)
+        if (!excluded(x, z)) { tk[4].add(x, vrGround(x, z) - 0.08, z, sa, sz * 1.05, sz * 0.52, scol); nSasa++;
+          for (let q = 0, n = 4 + Math.floor(podH(x, z, 5) * 3); q < n; q++) { const b = sa + (q + podH(x, z, 6 + q) * 0.7) / n * TAU, d = sz * (0.75 + podH(z, x, 6 + q) * 0.9), px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d; if (!excluded(px, pz, 0.6) && !inRect(px, pz)) podG(1, px, vrGround(px, pz) - 0.03, pz, sz * (0.55 + podH(x, z, 12 + q) * 0.3), sz * (0.4 + podH(x, z, 18 + q) * 0.25), b * 3); } }   // (none on a side road)
       }
     }
     for (const t of tk) hkPlant(t, root);
@@ -1509,7 +1564,30 @@
         const q = side * o; return vrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; } };
     crowdFinish(CR, root, out);
     yield;
-    if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js; without `prof`, so that the older flat patches of js/world-chase-bt32.js do not lie over the forest floor and the river banks outside the barrier, 25. 12. 2026)
+    // the shared packages' ferns, sasa and grass (js/world-chase-bt10.js and after it) stand as the plants of hkPods, in colonies; their leaf litter with a soft edge and the ground's grain
+    const BT = API.chaseBt, bt0 = BT && [BT.snop, BT.bush, BT.mehka], LJ = new Map();
+    if (BT) {
+      BT.bush = (g, x, y, z, bw, bh, col, R) => { const a = R() * TAU, k = podK(x, z, true), r = podH(x, z, 4); podG(k, x, y, z, bw * (k === 1 ? 1.0 : k === 3 ? 0.72 : 0.86) * (0.8 + r * 0.4), bh * (k === 1 ? 1.15 : k === 3 ? 0.7 : 0.9), a); return true; };
+      BT.snop = (g, x, y, z, bw, bh, col, R) => { const a = R() * TAU, pl = col[2] > col[0] * 0.63; if (pl && HKS) return; podG(2, x, pl ? y - bh * 0.3 : y, z, bw * (pl ? 1.3 : bh > 0.88 ? 1.7 : 1.5), bh * (pl ? 0.9 : bh > 0.88 ? 0.95 : 0.75), a, pl ? [0.95, 0.88, 0.72] : null); };   // (the pampas grass: its plumes only in autumn)
+      BT.mehka = (c, P, col) => { const key = Math.floor(c[0] / 256) + ',' + Math.floor(c[2] / 256); let g = LJ.get(key); if (!g) LJ.set(key, g = new GB(true, true)); const G = hkGCol(c[0], c[2]), m = [0, 1, 2].map(k => lerp(G[k] * 0.84, col[k], 0.3)), C = [m[0], m[1], m[2], 0.85], E = [m[0], m[1], m[2], 0], uv = (p) => [p[0] / 3, p[2] / 3], O = P.map(p => [p[0], vrGround(p[0], p[2]) + 0.06, p[2]]);
+        for (let q = 0; q < O.length; q++) { const a = O[q], b = O[(q + 1) % O.length]; g.triUp(c, a, b, [C, E, E], [uv(c), uv(a), uv(b)]); } };
+    }
+    try {
+      if (World.ext.hakoneRob) out.rob = World.ext.hakoneRob({ excluded: (x, z) => vrNear(x, z).dd < 0.05 || excluded(x, z) || inRect(x, z), railD: hkRailD, root, matV, summer: HKS, out });   // (the roadside ground from the camera behind the car: js/world-chase-bt10.js; without `prof`, so that the older flat patches of js/world-chase-bt32.js do not lie over the forest floor and the river banks outside the barrier, 25. 12. 2026)
+    } finally { if (BT) [BT.snop, BT.bush, BT.mehka] = bt0; }
+    if (LJ.size) { const m = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+      for (const g of LJ.values()) { const o = new THREE.Mesh(g.geometry(), m); o.name = 'hkListje'; o.receiveShadow = true; o.renderOrder = 1; o.matrixAutoUpdate = false; o.updateMatrix(); root.add(o); } }
+    // the verge itself, between the gutter and the barrier: low ferns, sasa, butterbur and weeds in patches, thicker towards the barrier's foot (nothing solid: a car drives through them)
+    { const RV = rng(8210), hf = w + 1.3, ds = T.ds; let nRob = 0;
+      for (let s = 1; s < L - 1; s += LOD.tier === 0 ? 1.1 : 0.45) for (const side of [-1, 1]) {
+        const u = RV(), q = RV(), r = RV(), a = RV() * TAU, f = s / ds, i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f), si = side > 0 ? 1 : 0, b = Math.min(side > 0 ? T.br[i] : T.bl[i], side > 0 ? T.br[j] : T.bl[j]) - 0.35;
+        if (b < hf + 0.3 || onBr[i] || onBr[j] || onWalk[si][i] || onWalk[si][j] || (SC && ((SC.rez[si][i] | SC.rez[si][j]) & 1)) || vG.paved(i, si) || vG.paved(j, si)) continue;
+        const k0 = Math.sqrt(u), o = lerp(hf, b, k0), x = lerp(T.px[i] + T.nx[i] * o * side, T.px[j] + T.nx[j] * o * side, t), z = lerp(T.pz[i] + T.nz[i] * o * side, T.pz[j] + T.nz[j] * o * side, t), wood = vG.F[si][i] > 0.3;
+        const P = API.VR, n = P.n6(x * 0.31 + 3, z * 0.31 + 5) * 0.65 + P.n3(x * 1.1, z * 1.1) * 0.35; if (q > sstep(0.37, 0.56, n) * (0.35 + 0.65 * k0) * (wood ? 1 : 0.85)) continue;
+        if (excluded(x, z, 1) || inRect(x, z) || hkRailD(x, z) < 3.2 || (out.r15x && out.r15x(x, z))) continue; const nn = vrNear(x, z), di = nn.i < 0 ? 0 : Math.min((nn.i - i + N) % N, (i - nn.i + N) % N); if (di > 12 || vrWater(x, z).e > -0.5) continue;
+        const ya = T.hy[i] + vergeAt(i, side, o), yb = T.hy[j] + vergeAt(j, side, o), y = lerp(ya, yb, t), al = (yb - ya) / ds, ac = clamp((vergeAt(i, side, o + 0.3) - vergeAt(i, side, o - 0.3)) / 0.6, -1, 1) * side, tx = (T.px[j] - T.px[i]) / ds, tz = (T.pz[j] - T.pz[i]) / ds;
+        const k = podK(x, z, wood && r < 0.82), sz = (0.34 + 0.4 * r) * (0.75 + 0.35 * k0) * (k === 1 ? 1.15 : 1); pod(k, x, y - 0.02, z, sz, sz * (k === 2 ? 0.95 : 0.72), a, al * tx + ac * T.nx[i], al * tz + ac * T.nz[i]); nRob++; }
+      POD.done(); out.podrast = [POD.count(), nRob]; }
     // the shared packages draw the ferns, sasa and grass as bright faceted domes: here their greens come down to the plants' own (hkPlantGeo) and the facets' normals towards the vertical
     root.traverse(o => { if (!o.isMesh || o.name !== 'rob' || !o.userData.rob) return; const c = o.geometry.attributes.color, n = o.geometry.attributes.normal; if (!c || !n) return;
       for (let i = 0; i < c.count; i++) { const cr = c.getX(i), cg = c.getY(i), x = n.getX(i) * 0.4, y = n.getY(i) * 0.4 + 0.6, z = n.getZ(i) * 0.4, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l);
