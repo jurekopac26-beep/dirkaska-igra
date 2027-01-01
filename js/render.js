@@ -3203,7 +3203,7 @@ const Render = (function () {
     if (oS) {   // (the band of the compound on the garage's rims as on the stock wheels; the formula's and the prototype's always one)
       const F = M.body === 'formula', LM = M.body === 'lm', H = oldHub(M), hi = !!car.isPlayer || !!(opts && opts.show), rims = oldHasRims(oD), b0 = F || LM ? tyreCol(car) : band;
       if (F) fp = fPartMeshes(car, bodyG); else if (LM) fp = lmPartMeshes(car, bodyG);
-      if (oD) { const gar = !!(opts && opts.noOld), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
+      if (oD) { const gar = !!(opts && (opts.noOld || opts.gar)), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
         if (fp) oldLooseOn(M, fp, oD, X);
         else if (Object.keys(X).length) { pieceMat = bodyMat === matCar ? matCar : cgMat(matCar.clone(), false, 'carCg'); oPiece = oldPieceOn(M, X, pieceMat, bodyG);
           for (const n in oPiece) { const m = oPiece[n]; m.castShadow = !gar && (!!car.isPlayer || tierNow > 0); if (gar) { m.raycast = () => {}; m.userData.oldDeli = true; } } } }   // (in the garage a tap goes through to the body, as with the parts over it)
@@ -13653,6 +13653,9 @@ const Render = (function () {
     if (v.charU && v.charU.value.w > 0) { v.charU.value.w = 0; try { charParts(v, 0); } catch (e) { /* (no parts to clean) */ } v.lampsOut = false; }   // (the soot off, before the materials go back)
     if (v.oAjar) for (const n of Object.keys(v.oAjar)) oldShut(v, n);   // (a lid or a door ajar, oldAjar: back in its place)
     if (v.hitU) { for (const q of v.hitU.value) q.w = 0; if (v.hitN) v.hitN.value = 0; } if (v.scrS) v.scrS.value.x = v.scrS.value.y = 0;   // (the knocks' marks and the side scrapes off the paint)
+    // (the broken panes' mesh off: its points and normals are the body's own, let go first, else dispose freed the body's buffers with it)
+    if (v.xtO) { const O = v.xtO; if (O.mesh.parent) O.mesh.parent.remove(O.mesh); O.g.deleteAttribute('position'); O.g.deleteAttribute('normal'); O.g.dispose(); O.mesh.material.dispose(); O.tex.dispose(); v.xtO = null; }
+    v.xtP = v.xtCut = v.xGl = null; if (v.gsXp) { v.xp = v.gsXp = false; if (v.kit) v.kit.xGlass = false; }
     const add = []; v.grp.traverse(o => { if (!U.kids.has(o)) add.push(o); });
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
@@ -13678,8 +13681,14 @@ const Render = (function () {
     if (v.loft && v.loft.lid && v.oPiece && v.oPiece.hood && v.det) v.loft.lid.visible = !v.det.visible;   // (a bought bonnet: the garage's lid, or the piece the race left)
     const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: a4(s.dz) || [0, 0, 0, 0], cd: a4(s.cd) || a4(s.dz) || [0, 0, 0, 0], roofDmg: s.roof || 0,
       lost, lightOut: a4(s.luc) || [0, 0, 0, 0], lamp1: s.lamp1 | 0, winOut: a4(s.okna) || [0, 0, 0, 0], wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
+    // (a kit car's broken panes drawn as the race draws them, makeView's xPane: holes with shards along the frame, the inside behind them, not
+    // the old frosted pane; the cut in the paint only from the first broken one on, a whole car's material as it was. sipe: the panes out one
+    // by one, by their names, skodaZapis; an older save: whole groups)
+    const PL = Core.panesOf(M), sip = Array.isArray(s.sipe) ? s.sipe : null, xp = xPane(c) && !!v.kit && !!v.glassTris && v.body.material !== matCar && (!!(sip && sip.length) || c.winOut.some(Boolean));
+    if (sip && xPane(c)) { const out = PL.map(q => sip.indexOf(q.id) >= 0 ? 1 : 0); c.pane = { out, n: 0 }; c.winOut = c.winOut.map((x, g) => x && !PL.some((q, i) => q.g === g && out[i]) ? 1 : 0); }   // (a group noted broken with no pane of it named: the whole group)
     const car0 = v.car; v.car = c;
     try {
+      if (xp) { const m = v.body.material; v.xp = v.gsXp = true; if (!(m.defines && 'XT_CUT' in m.defines)) { m.defines = Object.assign({}, m.defines, { XT_CUT: '' }); m.needsUpdate = true; } xtPanes(v); }   // (the panes' planes as built, before the knocks)
       const red = Array.isArray(s.red) ? s.red : [], cd = c.cd, rn = v.kit ? v.body.geometry.userData.ranges || {} : {}; let ri = 0;
       if (Array.isArray(s.red) && M.aero) { c.aeroK0 = M.aero; c.wings = { z: [0, 0, 0, 0] }; }   // (a part that carries downforce goes by its own zones, Core.partDz, not kept: loose as the order says, not by the car's)
       const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
@@ -13688,7 +13697,9 @@ const Render = (function () {
       (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) { xtRoofKnock(v, d); if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); } });   // (its roof field drawn after each knock, as the race's frame does)
       doRed(Infinity);
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
-      ownRnd(() => updateParts(v, c, 0, 0, 0, 0));
+      const q0 = xQuiet; xQuiet = true; try { ownRnd(() => updateParts(v, c, 0, 0, 0, 0)); } finally { xQuiet = q0; }   // (no shards on the ground here)
+      if (xp && v.xtP) { for (let n = 0; n < XT_KEYS.length && XT_KEYS.some(k => v.xtP[k] && v.xtP[k].dirty); n++) xtFlush(v); kitLod(v, c);   // (every pane's picture at once: no frame after this one draws them; the inside behind the holes)
+        if (v.xtO) { const m = v.xtO.mesh.material, b = v.body.material; if (b.envMap) m.envMap = b.envMap; m.clippingPlanes = b.clippingPlanes; } }   // (the room's reflection and the lift's cut, as the body's)
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
     v.car = car0;
     if (v.dirtU && Number.isFinite(s.k)) v.dirtU.value = s.k; if (v.dirtW && Number.isFinite(s.blato)) v.dirtW.value = s.blato;
@@ -13719,7 +13730,7 @@ const Render = (function () {
   }
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck
   function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
-  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit)
+  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over && over !== 2, gar: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit; 2: in the body as in the race, for a car the race damaged: they dent and leave with it, garageState)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
   function* garagePrep(M, deli, pic) { if (!M || !M.kit) return; kitDeliMax = 24; const E = yield* kitEntryG(M, pic || carHi, deli); yield; kitWheels(E, true); yield; }

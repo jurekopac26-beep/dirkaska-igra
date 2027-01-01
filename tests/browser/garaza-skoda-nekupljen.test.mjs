@@ -5,8 +5,9 @@
 //  1. a new player (no career, the car not bought): a real crash, the finish -> the free set (tdgp-prosto) has the car, no career made; the game's car
 //     screen draws it damaged; the garage shows it, Popravi (no price) -> whole, the money and the cars as they were; the dirt stays until Pranje
 //  2. the garage's Veteran profile (its own cars and money, no career): the lightest touch (below a hundredth) is kept and offered too
-//  3. left in the middle (Ponovi dirko, Glavni meni): nothing kept; KONEC IGRE (a wheel torn off): kept at once, whichever button follows,
-//     once a race (Rezultati after it changes nothing)
+//  3. left in the middle (Ponovi dirko, Glavni meni): kept too, as the car was (P1, 1. 1. 2027), the new race whole; KONEC IGRE (a wheel torn
+//     off): kept at once, whichever button follows, in place of the race left, not on top of it; Rezultati after it: the same wreck, as the car
+//     is by then (it slid and burnt on)
 //  4. a career on, its own car wrecked in a Single race: the career untouched, the wreck in the free set
 //  5. the menu's yard (the car in 3D beside the track): the race's damage of 1. on it; the record changed while the menu is open (repaired):
 //     the car built again, whole; the KOLIBRI, KAZE RS, TITAN and MRAVLJA too
@@ -46,6 +47,10 @@ const klik = async (page) => { await page.click('#g-popravi'); await page.evalua
 const diff = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return a.length === b.length ? m : -1; };
 const seen = (page) => page.evaluate(() => { let a = null; try { a = JSON.parse(localStorage.getItem('apex-garage')); } catch (e) { /* none */ }   // (the garage's guide seen)
   localStorage.setItem('apex-garage', JSON.stringify(Object.assign(a || { v: 2, g: 1, mode: 'game', car: 'levs', lang: 'sl', sound: false, demo: false, flag: '' }, { guide: 1 }))); });
+// (the wreck at KONEC IGRE, b, and after its Rezultati, c: the wheels off, the parts lost and every knock of b still there in order)
+const isti = (b, c) => !!(b.vid && c.vid) && J(c.vid.kolesa) === J(b.vid.kolesa) && b.vid.lost.every(x => c.vid.lost.includes(x)) && c.vid.dmg >= b.vid.dmg && c.vid.dmg <= 1
+  && b.vid.dirka.udarci.every((u, i) => { const w = c.vid.dirka.udarci[i]; return w && w.lx === u.lx && w.lz === u.lz; }) && c.n <= b.n + 3;
+const raz = (b, c) => [b, c].map(q => q.vid ? JSON.stringify({ dmg: q.vid.dmg, n: q.n, kolesa: q.vid.kolesa, lost: q.vid.lost.length }) : 'none').join(' -> ');
 const srv = await serve();
 const browser = await launch();
 let zapis = null;   // (the record of 1., for 5.)
@@ -104,7 +109,7 @@ try {
     T.check('2. no errors on the pages', errors.length === 0, errors.slice(0, 3).join(' | '));
     await page.context().close(); }
 
-  // 3. left in the middle: nothing; KONEC IGRE: kept at once, once
+  // 3. left in the middle: kept, the new race whole; KONEC IGRE: kept at once, in its place
   const over = (page) => page.evaluate(async () => { const g = window.__game, P = g.race.player, fr = () => new Promise(r => requestAnimationFrame(r));
     g.pause(); for (let k = 0; k < 4; k++) g.sim(1, true); await fr();
     P.dmg = 0.79; Core.applyDamage(P, 0.03, P.m.len * 0.5, 0); Core.applyDamage(P, 0.03, P.m.len * 0.5, 0);   // (two knocks: a tyre on fire, its wheel off at the next, Core ktHit)
@@ -116,7 +121,9 @@ try {
     await page.evaluate(() => window.__game.onAction('restart'));
     await page.waitForFunction(() => window.__game.race && window.__game.race.player.dmg === 0, null, { timeout: 60000 }).catch(() => {});
     const a = await kept(page);
-    T.check('3. Ponovi dirko in the middle of a race: nothing kept (the race not finished)', kn.dmg > 0.08 && !a.vid && !a.kar, JSON.stringify([kn.dmg, a.raw, a.kar]));
+    const nova = await page.evaluate(() => { const P = window.__game.race.player; return { dmg: P.dmg, dents: (P.dents || []).length }; });
+    T.check('3. Ponovi dirko in the middle of a race: the car left kept with its knocks, no career made', kn.dmg > 0.08 && a.vid && a.n === kn.n && Math.abs(a.vid.dmg - kn.dmg) < 0.006 && !a.kar, JSON.stringify([kn, a.n, a.kar, (a.raw || '').slice(0, 200)]));
+    T.check('3. Ponovi dirko: the new race with the car as it was before the one left (whole)', nova.dmg === 0 && nova.dents === 0, JSON.stringify(nova));
     await page.waitForFunction(() => { const g = window.__game; return g.race && (g.phase === 'race' || g.phase === 'grid' || g.phase === 'count'); }, null, { timeout: 60000 }).catch(() => {});
     const o = await over(page);
     const b = await kept(page);
@@ -125,7 +132,7 @@ try {
     await page.evaluate(() => window.__game.onAction('over-res'));
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 30000 }).catch(() => {});
     const c = await kept(page);
-    T.check('3. Rezultati after KONEC IGRE: the same record (once a race)', c.raw === b.raw && !c.kar, (c.raw || '').slice(0, 120));
+    T.check('3. Rezultati after KONEC IGRE: the same wreck (nothing mended, nothing counted twice)', isti(b, c) && !c.kar, raz(b, c));
     await seen(page);
     await garaza(page);
     const g0 = await gst(page);
@@ -141,7 +148,7 @@ try {
     await page.evaluate(() => window.__game.onAction('over-res'));
     await page.waitForFunction(() => window.__game.screen === 'results', null, { timeout: 30000 }).catch(() => {});
     const c = await kept(page);
-    T.check('4. Rezultati after KONEC IGRE: the same record, the career\'s money, races, wear and cars as they were', c.raw === b.raw && !c.kar.sk && c.kar.money === 5000 && !c.kar.races && JSON.stringify(c.kar.cond) === JSON.stringify(b.kar.cond) && c.kar.cars.length === 2, JSON.stringify([b.kar.cond, c.kar.cond, c.kar.money, c.kar.races, c.kar.cars]));
+    T.check('4. Rezultati after KONEC IGRE: the same wreck, the career\'s money, races, wear and cars as they were', isti(b, c) && !c.kar.sk && c.kar.money === 5000 && !c.kar.races && JSON.stringify(c.kar.cond) === JSON.stringify(b.kar.cond) && c.kar.cars.length === 2, raz(b, c) + JSON.stringify([b.kar.cond, c.kar.cond, c.kar.money, c.kar.races, c.kar.cars]));
     T.check('4. no errors on the pages', errors.length === 0, errors.slice(0, 3).join(' | '));
     await page.context().close(); }
 
