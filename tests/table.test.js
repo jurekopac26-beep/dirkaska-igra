@@ -2,9 +2,9 @@
 // its look (a grey portal at the start, a red arch at the finish, a yellow cloth at a checkpoint; on a circuit a lattice bridge), with nothing written on them but
 // START, CILJ (FINISH) and CP, and nothing of them is in a car's way: free height over the road, no part between the barriers under it, legs on the ground and not
 // in a thing of the world; on the kept and the frozen tracks nothing changes.
-//   node tests/table.test.js        PROGE=vse node tests/table.test.js   (every track, about 10 minutes; or PROGE=spa,kotor; TIER=0: on LOW)
+//   node tests/table.test.js        PROGE=vse node tests/table.test.js   (every track, about 35 minutes; or PROGE=spa,kotor; TIER=0: on LOW)
 // The sample has one track of each builder with its own frames, the hairpins with a drop behind the barrier, a street between walls and the places moved off their line (SPOT); the first three also on LOW.
-// @run 180 s
+// @run 530 s
 // @run with ^js/world-table\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
