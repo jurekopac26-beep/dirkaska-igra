@@ -2341,7 +2341,7 @@ const Core = (function () {
     strega: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.76, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.14, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.14, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.31, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.31, lz: 1, k: 'QR' }],
     p206: [{ id: 'W', g: 0, lx: 0.31, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.81, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.45, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.45, lz: 1, k: 'QR' }],
     muscle: [{ id: 'W', g: 0, lx: 0.11, lz: 0 }, { id: 'R', g: 1, lx: -0.63, lz: 0 }, { id: 'L', g: 2, lx: -0.13, lz: -1 }, { id: 'D', g: 3, lx: -0.13, lz: 1 }],
-    ev: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.27, lz: 0 }, { id: 'L', g: 2, lx: -0.08, lz: -1 }, { id: 'D', g: 3, lx: -0.08, lz: 1 }],
+    ev: [{ id: 'W', g: 0, lx: 0.32, lz: 0 }, { id: 'R', g: 1, lx: -0.35, lz: 0 }, { id: 'L', g: 2, lx: -0.08, lz: -1 }, { id: 'D', g: 3, lx: -0.08, lz: 1 }],
     truck: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.33, lz: 0 }, { id: 'L', g: 2, lx: 0, lz: -1 }, { id: 'D', g: 3, lx: 0, lz: 1 }],
   };
     for (const M of MODELS) if (SIPE11[M.id] && !M.panes) M.panes = SIPE11[M.id]; }

@@ -84,7 +84,7 @@ Vozil: 264, šip: 1535. Mesto: lx (delež polovice dolžine, 1 nos, -1 rep). Odm
 | formula | FORMULA ORKAN | 2 | ML 0.13, MR 0.13 | ML MR – |
 | lm | TAIFUN LM | 3 | W 0.3, L 0.07, D 0.07 |  |
 | muscle | VIHAR V8 | 4 | W 0.11, R -0.63, L -0.13, D -0.13 |  |
-| ev | STRELA EV | 4 | W 0.26, R -0.27, L -0.08, D -0.08 |  |
+| ev | STRELA EV | 4 | W 0.32, R -0.35, L -0.08, D -0.08 |  |
 | truck | SAMUM 4x4 | 4 | W 0.26, R -0.33, L 0, D 0 |  |
 | miska | MIŠKA | 6 | W 0.3, R -0.53, DL 0.09, DR 0.09, QL -0.32, QR -0.32 | DR 0.05 |
 | kolibri | KOLIBRI | 6 | W 0.3, R -0.95, DL 0.05, DR 0.05, QL -0.55, QR -0.55 | QL 0.05 |
