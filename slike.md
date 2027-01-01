@@ -24,3 +24,14 @@ Isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080.
 - 2720 m: `k2-2720-prej.jpg`, `k2-2720-zdaj.jpg`: na pobočju so listnati grmi, prej gladke kepe.
 - 3420 m: `k2-3420-prej.jpg`, `k2-3420-zdaj.jpg`: police v peščenjaku imajo prst in grme, prej so bile škatle z ravnim zelenim pokrovom.
 - 4400 m: `k2-4400-prej.jpg`, `k2-4400-zdaj.jpg`: police brez temne luknje, rastje v razpokah.
+
+## 3. krog (koda `ad577e9d5`, prej je 2. krog `55c7fd164`)
+
+Isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080.
+
+- 860 m: `k3-0860-prej.jpg`, `k3-0860-zdaj.jpg`: pobočje proti morju gosto poraslo z grmi in temnimi vrzelmi, prej gladka rjava ploskev s kroglami.
+- 2060 m: `k3-2060-prej.jpg`, `k3-2060-zdaj.jpg`: ob cesti skupine grmov z golim peskom vmes, prej ravne vrste zelenih blazin.
+- 3080 m: `k3-3080-prej.jpg`, `k3-3080-zdaj.jpg`: desno raztrgana skala med grmi, prej velika gladka plošča.
+- 3290 m: `k3-3290-prej.jpg`, `k3-3290-zdaj.jpg`: rob granita in police peščenjaka zarasli, desna bankina brez vrst.
+- 3600 m: `k3-3600-prej.jpg`, `k3-3600-zdaj.jpg`: na pobočju okrogli grmi, prej proge v smeri pogleda.
+- 3800 m: `k3-3800-prej.jpg`, `k3-3800-zdaj.jpg`: pobočje enakomerno poraslo, oranžne plošče ni več.
