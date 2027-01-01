@@ -249,7 +249,7 @@
     const ch = new Map(), cell = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let B = ch.get(k); if (!B) ch.set(k, B = { p: [], c: [], i: [] }); return B; };
     const put = (B, p, c, a) => { B.p.push(p[0], p[1], p[2]); B.c.push(c[0], c[1], c[2], a); return B.p.length / 3 - 1; };
     return {
-      n: 0, put, cell,
+      n: 0, want: [], put, cell,   // (want: whose colour is still to be taken from the ground beside them)
       patch(ctr, P, col) {
         if (LK.onWay && LK.onWay(ctr[0], ctr[2], 0.9)) return;   // (not over a path or a service road)
         const B = cell(ctr[0], ctr[2]), v0 = put(B, ctr, col, 1.6), k = P.length;   // (over 1 in the middle: solid out to about three quarters, without a second ring)
@@ -284,28 +284,77 @@
     try { return all.call(LK, o); } finally { if (BT) BT.mehka = was; if (had) o.scen.get = get0; else delete o.scen.get; for (const g of seen) delete g.triO; }
   }
 
-  // the overgrown edges of the unpaved ways and the traps: along every open edge of their meshes a strip of the ground itself, over the gravel and beside it
+  // the overgrown edges of the unpaved ways: along every open edge of their meshes a strip of the ground itself, over the gravel and beside it
   const isTrap = (m) => { const g = m.geometry.attributes, t = m.material.map; return !!(t && t.image && t.image.width === 128 && g.color && g.uv && Math.abs(g.uv.getX(0) - g.position.getX(0) / 2.5) < 1e-3); };
   function edges(root, S) {
     const E = new Map(), key = (x, z) => Math.round(x * 50) + ',' + Math.round(z * 50);
     root.traverse(m => {
-      if (!m.isMesh || Array.isArray(m.material)) return; const way = m.name === 'osmWays' || m.name === 'poti'; if (!way && !isTrap(m)) return;
+      if (!m.isMesh || Array.isArray(m.material) || (m.name !== 'osmWays' && m.name !== 'poti')) return;
       const g = m.geometry, P = g.attributes.position, C = g.attributes.color, H = g.attributes.aPo, I = g.index, n = I ? I.count : P.count, at = (k) => (I ? I.getX(k) : k); if (!C) return;
       for (let k = 0; k + 2 < n; k += 3) {
         const t = [at(k), at(k + 1), at(k + 2)]; if (C.itemSize === 4 && Math.min(...t.map(v => C.getW(v))) < 0.5) continue;
-        if (way && !t.every(v => C.getX(v) - C.getZ(v) > (m.name === 'poti' ? 0.05 : 0.12))) continue;   // (gravel and earth only: asphalt's edge is an edge)
-        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way ? Math.max(0.3, H ? H.getY(a) : 0.35) : 0, way || [a, b].some(v => C.getZ(v) < C.getX(v) * 0.87)]); }   // (a trap's rim: where its grey has turned to earth)
+        if (!t.every(v => C.getX(v) - C.getZ(v) > (m.name === 'poti' ? 0.05 : 0.12))) continue;   // (gravel and earth only: asphalt's edge is an edge)
+        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), Math.max(0.3, H ? H.getY(a) : 0.35)]); }
       } });
     let n = 0;
     for (const e of E.values()) {
-      if (!e) continue; const [a, b, c, hw, sure] = e, way = hw > 0, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
+      if (!e) continue; const [a, b, c, hw] = e, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); if (l < 0.15) continue;
       let nx = -dz / l, nz = dx / l; if (nx * (c[0] - a[0]) + nz * (c[2] - a[2]) < 0) { nx = -nx; nz = -nz; }   // (towards the way)
-      const w = (p) => (way ? 0.2 + Math.min(1, 0.35 * hw) * A.NR.n3(p[0] * 14, p[2] * 14) : 0.4 + 1.7 * A.NR.n3(p[0] * 9, p[2] * 9)), dc = Math.max(0.05, nx * (c[0] - a[0]) + nz * (c[2] - a[2])); if (!sure && (dc < 0.6 || l < 0.6)) continue;   // (the ruts in a trap have open edges too: narrow)
-      const tc = ((c[0] - a[0]) * dx + (c[2] - a[2]) * dz) / (l * l), sl = (c[1] - lerp(a[1], b[1], tc)) / dc, B = S.cell(a[0], a[2]), v0 = B.p.length / 3;
-      for (const p of [a, b]) { const col = nrGCol(p[0] - nx * 0.5, p[2] - nz * 0.5).slice(0, 3), i = w(p); S.put(B, [p[0] - nx * 0.4, p[1] + 0.012, p[2] - nz * 0.4], col, 0); S.put(B, [p[0], p[1] + 0.012, p[2]], col, 1); S.put(B, [p[0] + nx * i, p[1] + 0.012 + sl * i, p[2] + nz * i], col, 0); }
-      const up = -nx * dz + nz * dx > 0 ? 0 : 1;   // (which way round looks up)
-      for (const q of [0, 1]) { const r = [v0 + q, v0 + q + 1, v0 + q + 4, v0 + q + 3]; B.i.push(...(up ? [r[0], r[1], r[2], r[0], r[2], r[3]] : [r[0], r[2], r[1], r[0], r[3], r[2]])); }
-      n++;
+      const w = (p) => 0.2 + Math.min(1, 0.35 * hw) * A.NR.n3(p[0] * 14, p[2] * 14), dc = Math.max(0.05, nx * (c[0] - a[0]) + nz * (c[2] - a[2]));
+      const tc = ((c[0] - a[0]) * dx + (c[2] - a[2]) * dz) / (l * l), sl = (c[1] - lerp(a[1], b[1], tc)) / dc, B = S.cell(a[0], a[2]), R = [];
+      for (const p of [a, b]) { const col = nrGCol(p[0] - nx * 0.5, p[2] - nz * 0.5).slice(0, 3), i = w(p); R.push([S.put(B, [p[0] - nx * 0.4, p[1] + 0.012, p[2] - nz * 0.4], col, 0), S.put(B, [p[0], p[1] + 0.012, p[2]], col, 1), S.put(B, [p[0] + nx * i, p[1] + 0.012 + sl * i, p[2] + nz * i], col, 0)]); S.want.push([B, R[R.length - 1], p[0] - nx * 0.5, p[2] - nz * 0.5]); }
+      band(B, R[0], R[1]); n++;
+    }
+    return n;
+  }
+  const band = (B, r, t) => { for (let q = 0; q + 1 < r.length; q++) { const [a, b, c, d] = [r[q], r[q + 1], t[q + 1], t[q]], X = (k) => B.p[3 * k], Z = (k) => B.p[3 * k + 2], up = (Z(b) - Z(a)) * (X(c) - X(a)) - (X(b) - X(a)) * (Z(c) - Z(a)) + (Z(c) - Z(a)) * (X(d) - X(a)) - (X(c) - X(a)) * (Z(d) - Z(a)) > 0;   // (two rows of a strip joined, its faces up whichever way round it runs)
+    B.i.push(...(up ? [a, b, c, a, c, d] : [a, c, b, a, d, c])); } };
+
+  // what is drawn at (x, z): the highest triangle there of the meshes that pass, as [height, r, g, b] (near: only these cells of 4 m are kept)
+  const cell4 = (x, z) => Math.floor(x / 4) * 8192 + Math.floor(z / 4);
+  function drawn(root, pass, near) {
+    const H = new Map();
+    root.traverse(m => {
+      if (!m.isMesh || m.isInstancedMesh || Array.isArray(m.material) || !pass(m)) return; const P = m.geometry.attributes.position, C = m.geometry.attributes.color, I = m.geometry.index, c = I ? I.count : P.count;
+      for (let k = 0; k + 2 < c; k += 3) {
+        const v = [0, 1, 2].map(q => (I ? I.getX(k + q) : k + q)), X = v.map(q => P.getX(q)), Z = v.map(q => P.getZ(q)), i1 = Math.max(...X) / 4, j0 = Math.floor(Math.min(...Z) / 4), j1 = Math.max(...Z) / 4; let t = null;
+        for (let i = Math.floor(Math.min(...X) / 4); i <= i1; i++) for (let j = j0; j <= j1; j++) { const id = i * 8192 + j; if (near && !near.has(id)) continue; t = t || [X, Z, v, P, C]; const L = H.get(id); L ? L.push(t) : H.set(id, [t]); }
+      } });
+    return (x, z) => { let o = null;
+      for (const [X, Z, v, P, C] of H.get(cell4(x, z)) || []) { const d = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2]); if (Math.abs(d) < 1e-6) continue;
+        const a = ((Z[1] - Z[2]) * (x - X[2]) + (X[2] - X[1]) * (z - Z[2])) / d, b = ((Z[2] - Z[0]) * (x - X[2]) + (X[0] - X[2]) * (z - Z[2])) / d; if (a < -0.01 || b < -0.01 || a + b > 1.01) continue;
+        const mix = (f) => a * f(v[0]) + b * f(v[1]) + (1 - a - b) * f(v[2]), y = mix(q => P.getY(q)); if (!o || y > o[0]) o = [y, mix(q => C.getX(q)), mix(q => C.getY(q)), mix(q => C.getZ(q))]; }
+      return o; };
+  }
+  // the strips in the colour of the ground drawn beside them: along the track that is the broad verge, and not the terrain under it, whose colour they were laid in
+  function asGround(root, S, mat) {
+    const at = drawn(root, m => m.material === mat, new Set(S.want.map(w => cell4(w[2], w[3]))));
+    for (const [B, ks, x, z] of S.want) { const c = at(x, z); if (c) for (const k of ks) for (let q = 0; q < 3; q++) B.c[4 * k + q] = c[q + 1]; }
+    S.want.length = 0;
+  }
+
+  // the traps' edges: OpenStreetMap draws a trap with straight lines and sharp corners. The ground grows over it from outside, a hand's breadth along the track and the barriers, in bays of up to a metre and a half at
+  // the ends, and the corners are round. For the look only: T.sand, the figures the cars drive on, stays as it is
+  function trapEdges(root, S) {
+    const T = A.T, N = T.px.length, n3 = A.NR.n3, bed = drawn(root, isTrap), yAt = (x, z, y0) => { const h = bed(x, z); return h ? h[0] : y0; }; let n = 0;   // (the drawn heights, the ruts' too)
+    for (const side of [-1, 1]) {
+      const G = T.sand[side > 0 ? 1 : 0], br = side > 0 ? T.br : T.bl, o1 = (i) => Math.min(G[2 * i + 1], br[i] - 0.1), o0 = (i) => Math.min(G[2 * i], o1(i)), on = (i) => { const j = (i + 1) % N; return o1(i) > 0 && o1(j) > 0 && (o1(i) > o0(i) || o1(j) > o0(j)); };
+      let s = 0; while (s < N && on(s)) s++;
+      for (let t = 0; t < N; t++) {
+        if (!on((s + t) % N)) continue; const Q = []; let k = t; while (k < N && on((s + k) % N)) Q.push((s + k++) % N); Q.push((s + k) % N); t = k;
+        // its outline, a point every ~0.8 m (the corners among them): x, z, how much it runs across the track
+        const V = [...Q.map(i => [i, o0(i)]), ...Q.slice().reverse().map(i => [i, o1(i)])].map(([i, o]) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o, i]), O = [];
+        V.forEach((a, q) => { const b = V[(q + 1) % V.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = Math.max(1, Math.round(l / 0.8)); if (l < 0.05) return; const x = Math.abs((b[0] - a[0]) * T.nx[a[2]] + (b[1] - a[1]) * T.nz[a[2]]) / l; for (let g = 0; g < c; g++) O.push([lerp(a[0], b[0], g / c), lerp(a[1], b[1], g / c), sstep(0.2, 0.55, x)]); });
+        const M = O.length, sm = (L) => L.map((p, q) => p.map((v, c) => { let r = 0; for (let e = -2; e <= 2; e++) r += L[(q + e + M) % M][c]; return r / 5; })), F = sm(sm(sm(O)));   // (a mean over ~2 m each way: the corners round)
+        let ar = 0; O.forEach((p, q) => { const r = O[(q + 1) % M]; ar += p[0] * r[1] - r[0] * p[1]; }); const inw = ar > 0 ? 1 : -1, B = S.cell(O[0][0], O[0][1]), R = [];
+        for (let q = 0; q < M; q++) {
+          const [x, z] = O[q], [fx, fz, e] = F[q], a = F[(q + M - 1) % M], b = F[(q + 1) % M], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * inw, nz = (b[0] - a[0]) / l * inw;
+          const big = n3(x * 12, z * 12), fine = n3(x * 34 + 90, z * 34), d = Math.max(lerp(0.3 * fine, 1.5 * big * big + 0.5 * fine, e), 0.05 - ((fx - x) * nx + (fz - z) * nz)), g = 0.35 + 0.5 * fine, y = yAt(x, z, T.hy ? T.hy[0] : 0);
+          const col = nrGCol(x - nx * 0.5, z - nz * 0.5).slice(0, 3), at = (px, pz, al) => S.put(B, [px, yAt(px, pz, y) + 0.012, pz], col, al);
+          R.push([at(x - nx * 0.4, z - nz * 0.4, 0), at(x, z, 1), at(fx + nx * d, fz + nz * d, 1), at(fx + nx * (d + g), fz + nz * (d + g), 0)]); S.want.push([B, R[q], x - nx * 0.5, z - nz * 0.5]);
+        }
+        for (let q = 0; q < M; q++) band(B, R[q], R[(q + 1) % M]); n += M;
+      }
     }
     return n;
   }
@@ -332,15 +381,15 @@
   }
 
   World.ext.bikernieki = function* (scene, tex, opts, api) {
-    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), E = soft('robPoti'), all = LK.extra, ground = LK.ground; let pic = null, tla = null, map = null, gCol = null, nStem = 0, out;
+    const cut = !opts || opts.tier !== 0, S = soft('robMehki'), E = soft('robPoti'), all = LK.extra, ground = LK.ground; let pic = null, tla = null, map = null, tlaMat = null, gCol = null, nStem = 0, out;
     try {
-      LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); pic = ownTex(leafTex()); if (cut) { map = m.map; tla = ownTex(tlaTex()); m.userData.grassLook = true; patch(m, 'bkTlaN', TLA, tla, FAR); } };   // (marked: World's grassLook would put its own shader in place of this one)
+      LK.ground = (m, ownTex) => { if (ground) ground(m, ownTex); pic = ownTex(leafTex()); if (cut) { tlaMat = m; map = m.map; tla = ownTex(tlaTex()); m.userData.grassLook = true; patch(m, 'bkTlaN', TLA, tla, FAR); } };   // (marked: World's grassLook would put its own shader in place of this one)
       LK.extra = (o) => { gCol = A.NR.G.col; const r = cut ? layExtra(all, o, S) : all.call(LK, o); if (cut) nStem = stems(o.root); return r; };
       const it = inner(scene, tex, opts, api); out = it && typeof it.next === 'function' ? yield* it : it;
     } finally { LK.extra = all; LK.ground = ground; }
     const root = out.root, st = LK.videz7 = { patches: S.n, edges: 0, stems: nStem, crowns: 0, gravel: 0 };
     yield;
-    const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, E); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
+    const G = A.NR.G; G.col = gCol; if (cut) { st.edges = edges(root, E); st.trapEdges = trapEdges(root, E); asGround(root, E, tlaMat); } G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
     if (cut) for (const [B, lift] of [[S, false], [E, true]]) { const sm = softMat(lift, map); sm.userData.grassLook = true; patch(sm, 'bkRobN', TLA + RIM, tla, FAR); B.done(root, sm); }
     const low = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(low, 'bkLow' + cut, LOW(cut), pic);
     const trees = new Set(), beds = new Set(), ways = new Set(), paths = new Set(), T = A.T, sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
