@@ -711,3 +711,27 @@ Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
 Po vsej progi (suho, VISOKA in NIZKA, 260 s) največ 740 tisoč oglišč. Pot vseh 22 avtov je v prvih 60 s enaka kot na `main`. Slike kroga s popravkom in brez njega so enake (8 mest, 0 % razlike), utripanja ni (premik kamere po 1 cm). Številke `main` → zdaj vsebujejo tudi kroge 16–18. `world.test.mjs` je na veji rdeč samo pri referenci sveta (na `main` zelen): po združitvi jo posodobi `golden.yml`.
 
 Oblika krošenj: nepravilna, pogosto večdebelna krošnja je potrjena še pri kanadskem gozdnem uradu (»crown irregular«) in v popisu vrst Britanske Kolumbije (»wide and irregular«); gostota ostaja ocena.
+
+## Devetnajsti krog videza: tla, rastje po višini, asfalt in skalno polje pod vrhom (P18, 1. krog; 1. 1. 2027, veja `proge/pikes-P18-0101`)
+
+Izhodišče `zbirna/krog16`. Novejšega dela na drugih vejah proge ni. Poteka, širine in fizike ta krog ne spreminja; ob zbiralniku ostane 11 m.
+
+**Viri.** Barve tal in gozda: Sentinel-2 po razredih ESA WorldCover ob resnični cesti (`tools/pikes/cover.json`), razmerja med barvnimi kanali, pomnožena z izmerjeno jutranjo svetlobo v igri. Opisi (povzetki iskanja, izvirnih strani iz te seje ni bilo mogoče odpreti): polje zaobljenih granitnih skal pod vrhom, rožnat granit, ki razpada v grob pesek, zadnji del ceste asfaltiran do oktobra 2011. Prostih fotografij tudi ta krog ni bilo mogoče odpreti, zato so oblike in velikosti skal, trav in grmov ocena. Barve v igri so merjene v končni sliki (pas ob cesti), ne v kodi.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| tla v gozdu (500–2600 m) | rumeno zelena z mehkimi zaplatami | rjavkasto siva; iglice in gol pesek v raztrganih zaplatah | barva Sentinel-2 (1,10 / 0,98 / 0,84) |
+| vkopane brežine (2600–3100 m) | vzorec raztegnjen po strmini | vzorec vzet s strani, brez raztega | – |
+| bori *Pinus aristata* ob gozdni meji (2600–3100 m) | gladke zaobljene krošnje | neenaki gosti šopi iglic okrog koncev vej in debla, med njimi vrzeli | oblika ocena |
+| trava in grmi ob cesti | šopi kot veliki zeleni listi | strnjeni šopi iz tankih bilk, nizki grmi z drobnimi listi | barva po Sentinel-2, oblika ocena |
+| asfalt (samo `pikes`) | izrazite svetle in temne lise, debele razpoke | bledejše lise, tanjše razpoke | razmeroma nov asfalt (2011) |
+| zadnjih 1100 m pod vrhom | oglate skale na skoraj belih tleh (svetlost ob cesti pri 5900 m 192–196) | zaobljene granitne skale vseh velikosti, med njimi grob pesek (165–171) | cilj 165–170: svetlost Sentinel-2 in svetloba v igri; opis skalnega polja |
+| šopi nad gozdno mejo (4100–5300 m) | temno zeleni, nekateri na snegu | rumenkasto olivni in svetlejši (isti šop pri 5300 m: svetlost 66 → 103); na snegu jih ni, razen v pasu, kjer lahko zapelje avto | barva Sentinel-2 (1,11 / 0,97 / 0,85) |
+
+Modri kanal tal ob cesti (povprečje kanalov = 1), prej → zdaj: 500 m 0,55 → 0,61; 2600 m (desno) 0,70 → 0,79; 3100 m 0,74 → 0,80; 4500 m 0,73 → 0,78; 5300 m 0,80 → 0,83. V gozdu je pri topli jutranji svetlobi pravi cilj okoli 0,65.
+
+**Kaj je kje.** Vse je v `js/world-pikes.js`: tla (`pkGround16`), asfalt (`pkRoad11`), rastje (`plTex`, `plTuft`, `plMat`, ključ `pkListje4`), skalno polje (`pkBlokTex`, `plBloki`). Odtenki rastja so v senčniku in ne v barvah točk, ker `tools/pikes-hribi.mjs` po barvi točk loči liste od ovir; `def.hills` je zato ostal enak. Makadamska različica `pikesg` dobi ista tla, oblike rastja in skale; asfalta in svetlejših šopov nad gozdno mejo ne.
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176 (enako kot v golden); oglišč 433 → 453 tisoč, največ 519 → 531 tisoč. Golden vrednosti `kverts` in `maxKverts` za `pikes` ter odtis sveta v `world.test.mjs` bo treba osvežiti.
+
+**Ostane za 2. krog** (podrobnosti): iglice smrek od blizu, zaključene razpoke na vkopanih brežinah, obrežje in gladina zbiralnika, listje trepetlik, enakomerno raztreseni kamenčki v visokogorski travi in ostri robovi snežnih zaplat.
