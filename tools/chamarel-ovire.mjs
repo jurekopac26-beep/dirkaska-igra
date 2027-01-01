@@ -2,6 +2,7 @@
 // Race._offRoad in js/core.js; the user's decision of 31. 12. 2026: no invisible fence where there is none in reality, a car too far off the road
 // is put back on it, as on Killar and Isuna). Only what is drawn holds a car:
 //   - the steel guard rails (js/data/ograje.js, kind 0), on the barrier's line (bl / br);
+//   - the crowd barriers in front of the spectators at CP4 (js/world-chamarel.js cpFence), where the road's normal meets them, every 2.5 m;
 //   - the rock cuts, the retaining walls of the three hairpins and the houses of the village, measured in the running game: rays across the road every
 //     0.5 m at 0.5, 0.8 and 1.1 m above it against the drawn meshes (js/world-chamarel.js, js/world-prelaz.js), the nearest within half a step;
 //   - what is too small or too low for the rays, as rows of round posts (def.pillars [[x, z, radius], ...], Core's fixed round solids), where the world puts
@@ -9,7 +10,8 @@
 //     the timing hut by the start, the stone plinth of the board past the finish.
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, the rest 1 in 2), so that a car behind it slides along and does not jump.
 //   node tools/chamarel-ovire.mjs            writes the lines rock: [...] and pillars: [...] in js/tracks/chamarel.js (the browser: Playwright's Chromium)
-//   node tools/chamarel-ovire.mjs --pillars  only the line pillars, without the browser (with --check: tests/chamarel.test.js)
+//   node tools/chamarel-ovire.mjs --pillars  only the line pillars, without the browser (with --check: tests/chamarel.test.js; also that the crowd barriers at CP4
+//                                            are held by the line rock and that the people there stand behind them)
 //   node tools/chamarel-ovire.mjs --check    only compares it (exit 1 if it differs)
 //   node tools/chamarel-ovire.mjs --rails    without the browser: every sample of a drawn rail is held on the barrier's line or before it (tests/chamarel.test.js)
 import fs from 'node:fs';
@@ -20,6 +22,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/chamarel.js'), STEP = 2.5, FINE = 0.5, INF = 1e9;
 const require = createRequire(import.meta.url), { loadCore } = require('../tests/lib/core.js'), CHECK = process.argv.includes('--check');
 const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'chamarel')), S0 = T.startS, REACH = T.w + 18;   // (REACH: a car is put back 0.3 s after 10 m, by then up to 17 m beyond the asphalt)
+
+const lin = (A, s) => { const f = s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))); return A[i] + (A[i + 1] - A[i]) * (f - i); };
+const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => lin(k ? T.br : T.bl, s);
+const CP4 = [0, 1].map(() => new Float64Array(n).fill(INF));   // the crowd barriers at CP4, [left, right]: the distance from the road's middle every STEP
 
 if (process.argv.includes('--rails')) {
   let miss = 0, all = 0;
@@ -59,6 +65,19 @@ const put = (name, value) => {
     let far = null, end = null; for (const a of Q) for (const b of Q) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!far || d > far[2]) far = [a, b, d]; if (Math.abs(d - 11.6) < 0.01) end = [a, b]; }
     if (!end || Math.abs(far[2] - Math.hypot(11.6, 0.66)) > 0.01) return;
     walls++; row('parapet', (far[0][0] + far[1][0]) / 2, (far[0][1] + far[1][1]) / 2, Math.atan2(end[1][1] - end[0][1], end[1][0] - end[0][0]), 10.9, 0.25, 0.4); });
+  // the crowd barriers at CP4: each [ax, az, bx, bz]; a row's free end (shared with no other) goes on for a step, so that the line opens as the turned panels do
+  const F = W.out.chamarel.cpFence || []; if (F.length < 20) { console.error('js/world-chamarel.js draws no crowd barriers at CP4: the tool has to follow'); process.exit(2); }
+  for (const [ax, az, bx, bz] of F) { const g = F.some(f => f[0] === bx && f[1] === bz) ? 1 : 1 + STEP / Math.hypot(bx - ax, bz - az), ex = (bx - ax) * g, ez = (bz - az) * g;
+    for (let j = 0; j < n; j++) for (const o of [-STEP / 4, 0, STEP / 4]) {   // (the nearest within a quarter of a step: where a row turns outwards the line cuts the corner by 0.4 m at most, not past the people behind it)
+      const s = j * STEP + o, nx = lin(T.nx, s), nz = lin(T.nz, s), x = ax - lin(T.px, s), z = az - lin(T.pz, s), c = nx * ez - nz * ex, d = (x * ez - z * ex) / c, u = (x * nz - z * nx) / c;
+      if (u >= 0 && u <= 1 && Math.abs(d) < REACH) { const k = d > 0 ? 1 : 0; CP4[k][j] = Math.min(CP4[k][j], Math.abs(d) - 0.05); } } }
+  if (CHECK) {
+    let loose = 0, front = 0, men = 0; const w = (k, s) => { const j = Math.floor(s / STEP), a = CP4[k][j], b = CP4[k][j + 1]; return Math.max(a, b) < INF ? a + (b - a) * (s / STEP - j) : 0; }, q = {};
+    for (const k of [0, 1]) for (let i = 0; i < T.N; i++) { const a = w(k, i * T.ds); if (a && !(T.rock[k][i] > 0 && Math.abs(T.rock[k][i] - a) < 0.2)) loose++; }
+    W.scene.traverse((o) => { if (!o.isInstancedMesh || o.name !== 'crowd') return; o.updateWorldMatrix(true, false); const e = o.instanceMatrix.array;
+      for (let i = 0; i < o.count; i++) { V.set(e[i * 16 + 12], e[i * 16 + 13], e[i * 16 + 14]).applyMatrix4(o.matrixWorld); T.query(V.x, V.z, -1, q); const a = w(q.d > 0 ? 1 : 0, q.s); if (Math.abs(q.s - T.cpS[3]) < 24 && Math.abs(q.d) < 24) { men++; if (!(a && Math.abs(q.d) > a + 0.3)) front++; } } });
+    const ok = !loose && men > 0 && !front; console.log(ok ? 'OK the crowd barriers at CP4' : `FAIL the crowd barriers at CP4: ${loose} samples not held by the line rock, ${front} of ${men} people not behind them`); if (!ok) process.exitCode = 1;
+  }
   const count = {}, posts = [], q = {}; for (const t of things) {   // only what a car can reach: before the line of def.rock, not past where it is put back
     const free = t.P.some(([x, z, r]) => { T.query(x, z, -1, q); const d = Math.abs(q.d), w = T.rock ? T.rock[q.d > 0 ? 1 : 0][q.i] : 0; return d - r < REACH && !(w > 0 && d - r > w); });
     if (!free) continue;
@@ -111,7 +130,6 @@ try {
   }, [FINE, REACH]);
 } finally { await browser.close(); await srv.close(); }
 
-const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => { const A = k ? T.br : T.bl, f = s / T.ds, i = Math.min(T.N - 2, Math.floor(f)); return A[i] + (A[i + 1] - A[i]) * (f - i); };
 // the rails
 const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr];
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP, i = Math.floor(s / T.ds); if ([i - 1, i, i + 1, i + 2].some(q => Math.abs(q * T.ds - s) < STEP && kind[k][q] === 0)) R[k][j] = bar(k, s); }   // (a step past both ends: the last post too)
@@ -126,7 +144,7 @@ seen.forEach((S, what) => S.forEach((D, k) => {
 ease(H[0], 0.5); ease(H[1], 0.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j], CP4[k][j]);
   if (w <= REACH) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
 for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2) runs.splice(j, 1);
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');

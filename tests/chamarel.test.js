@@ -187,8 +187,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 }
 
 // no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on
-// Killar and Isuna); what is drawn still holds a car: the guard rails, the rock cuts, the hairpins' walls, the houses (def.rock), the parked cars, the side roads'
-// barriers, the gantries' poles, the viewpoint's parapet (def.pillars; both tools/chamarel-ovire.mjs)
+// Killar and Isuna); what is drawn still holds a car: the guard rails, the rock cuts, the hairpins' walls, the houses, the crowd barriers at CP4 (def.rock), the
+// parked cars, the side roads' barriers, the gantries' poles, the viewpoint's parapet (def.pillars; both tools/chamarel-ovire.mjs)
 {
   const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
   const race = (s, d, turn, v, trk = T) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
@@ -211,11 +211,11 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   };
   const stand = (m, off) => { const { r, P } = race(T.startS + m, off < 0 ? off - T.w : T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
   const name = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
-  const free = [[20, -1], [120, -1], [380, -1], [3400, -1], [3700, -1], [4000, 1], [4150, -1], [4650, 1]].map(([m, sd]) => go(m, sd));
+  const free = [[20, -1], [120, -1], [380, -1], [3400, -1], [3700, -1], [4032, 1], [4150, -1], [4650, 1]].map(([m, sd]) => go(m, sd));
   check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${name(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put === 1 ? '' : ' not put back'}`).join(', '));
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [3700, 4150].every(m => stand(m, -9) === 0 && stand(m, -11) >= 1));
-  const held = [[540, 1], [745, 1], [1020, 1], [2170, -1], [2300, 1], [2690, -1], [3835, 1]].map(([m, sd]) => go(m, sd));
-  check('what is drawn holds a car: the guard rails, the rock cuts, a hairpin\'s wall, a house', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${name(x)} ${x.wall ? x.past.toFixed(1) + ' m' : 'no wall'}`).join(', '));
+  const held = [[540, 1], [745, 1], [1020, 1], [2170, -1], [2300, 1], [2690, -1], [3835, 1], [3985, -1], [4003, -1], [3962, 1]].map(([m, sd]) => go(m, sd));
+  check('what is drawn holds a car: the guard rails, the rock cuts, a hairpin\'s wall, a house, the crowd barriers at CP4 on both sides', held.every(x => x.wall > 0 && x.past < 1), held.map(x => `${name(x)} ${x.wall ? x.past.toFixed(1) + ' m' : 'no wall'}`).join(', '));
   // the other way along the road, off it: where the line opens outwards past the last house or cut the car is held too, not let in behind it (K1805)
   const back = [[1885, -1, 13.6], [2980, -1, 13], [3675, 1, 15.4], [2768, -1, 14.9], [4348, 1, 15.4], [3620, -1, 13]].flatMap(([m, sd, d]) => [18, 45, 80].map(v => {
     const { r, P } = race(T.startS + m, sd * d, Math.PI, v); let past = -1e9;
@@ -230,16 +230,16 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       jump = Math.max(jump, Math.hypot(P.x - x, P.z - z) - Math.hypot(P.vx, P.vz) * DT); const w = at(P.q), e = Math.abs(P.q.d) - w; if (!w) front = false; else if (e <= 0) front = true; else if (front) past = Math.max(past, e); }
     Math.random = orig; return { m, sd, v, past, jump }; });
   check('fast past the start of a house or a cut, either way: not through the line, moved by under a metre a step', fast.every(x => x.past < 1 && x.jump < 1), fast.map(x => `${x.m}${x.sd > 0 ? 'R' : 'L'} ${x.v}: ${x.past.toFixed(1)}, ${x.jump.toFixed(2)}`).join('; '));
-  // (without def.pillars the same run goes through: how deep, metres)
-  const bare = new C.Track(Object.assign({}, T.def, { pillars: undefined })), small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
-    .map(([what, m, sd, turn]) => ({ what, on: go(m, sd, turn), off: go(m, sd, turn, bare) }));
+  // (without def.pillars the same run goes through: how deep, metres; the pole of CP4 without the crowd barriers of def.rock, 0.6 m behind it: they would hold the car as well)
+  const cut = (o) => new C.Track(Object.assign({}, T.def, o)), bare = cut({ pillars: undefined }), rock = T.def.rock.filter(q => !(q[1] > 3975 && q[1] < 3990)), cp4 = [cut({ rock }), cut({ rock, pillars: undefined })], small = [['a parked car', 4370, 1, 0.35], ['a side road\'s barriers', 700, 1, 0.6], ['a side road\'s barriers', 3590, -1, 0.6], ['a pole of CP1', 970, 1, 0.35], ['a pole of CP4', 3980, 1, 0.2, cp4], ['the viewpoint\'s parapet', 2840, 1, 0.6], ['the timing hut', -22, -1, 0.35]]
+    .map(([what, m, sd, turn, [on, off] = [T, bare]]) => ({ what, on: go(m, sd, turn, on), off: go(m, sd, turn, off) }));
   check('the small things hold a car as drawn (def.pillars), without them it goes through', small.every(x => x.on.wall > 0 && x.on.post < 0.3 && x.off.post > 0.5), small.map(x => `${name(x.on)} ${x.what}: ${x.on.post.toFixed(1)} m in it, without ${x.off.post.toFixed(1)}`).join(', '));
   const all = []; for (let m = 0; m < 5000; m += 50) for (const sd of [-1, 1]) all.push(go(m, sd));
   check('the whole road, both sides: no wall where nothing is drawn, whoever is put back stands on the road along it', all.every(x => (!x.wall || x.line > 0) && (!x.put || (x.put === 1 && x.on && x.along > -20))), `${all.filter(x => x.put).length} of ${all.length} put back, ${all.filter(x => x.wall).length} held${all.filter(x => (x.wall && !x.line) || (x.put && !x.on)).map(x => ', ' + name(x)).join('')}`);
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/chamarel-ovire.mjs'), '--rails'], { encoding: 'utf8' });
   check('def.rock holds every sample of a drawn guard rail (tools/chamarel-ovire.mjs --rails)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
   const u = spawnSync(process.execPath, [path.join(__dirname, '../tools/chamarel-ovire.mjs'), '--pillars', '--check'], { encoding: 'utf8' });
-  check('def.pillars stand where the world draws the things (tools/chamarel-ovire.mjs --pillars --check)', u.status === 0, u.status ? (u.stdout + u.stderr).trim().split('\n').pop() : '');
+  check('def.pillars stand where the world draws the things, the crowd barriers at CP4 are in def.rock and every spectator there stands behind them (tools/chamarel-ovire.mjs --pillars --check)', u.status === 0, u.status ? (u.stdout + u.stderr).trim().split('\n').pop() : '');
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
