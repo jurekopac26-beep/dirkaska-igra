@@ -5,7 +5,7 @@
 // be near the player: here only the player is behind them, and it is ~10 s back). On the first lap these two badly damaged (~450 m before the
 // way in, before the run-up to it): they come in at its end and are repaired; a big message as the first comes in, by the driver's name as the
 // team radio gives it (ŠVIGAR V BOKSIH, the pit icon), none for the second (one every 5 s at most). On the next lap, in English, the first of the
-// first three and a car five places from the player: only the former's (… IN THE PITS); messages only for the first three and the cars up
+// first three and a car far from the player: only the former's (… IN THE PITS); messages only for the first three and the cars up
 // to three places from the player. The longest of them in both languages fits the column under the map upright and on its side, three
 // lines at most.
 //   node tests/browser/aipits.test.mjs
@@ -20,7 +20,7 @@ const toRacing = (page) => page.evaluate(() => { const g = window.__game; g.paus
 // the race on (paused, a quarter of a second at a time on autopilot, the HUD after each) until the rivals hit have come in and out again.
 // Each hit: at(g, P, dE, o) (dE: a car's metres to the way in along the lap; o.lap0 the player's lap as the wave starts) says when, who the
 // rivals by their places then ('top' the first of the first three that is not the player; 'p-1', 'p-2' the cars just ahead of the player;
-// 'far' five places behind it, else five ahead), each badly damaged (0.8) there while it is still more than 320 m from the way in (before
+// 'far' the last one: the player gains places and a car slowing for the way in loses some, so it is still more than three places away as it comes in; the fifth, if the player is among the last four), each badly damaged (0.8) there while it is still more than 320 m from the way in (before
 // the run-up to it: in at the end of this lap; the other rivals' damage only for the looks, damage 1, so that the hit ones alone come in).
 // Every big message (seen: each text it is given, as an observer of it records them; msgs: as it shows after each step, { t, txt, ic }),
 // each hit car's damage at the way in and leaving the lane, the log of the rivals in (the game's: places, when shown)
@@ -33,7 +33,7 @@ const wave = (page, hits, en, max) => page.evaluate(async ([hits, en, max]) => {
   for (const c of R.cars) if (!c.isPlayer && !c.pitWant && !c.inPit) c.dmgMode = 1;
   for (let k = 0; k < max; k++) {
     for (const h of H) if (!h.cars && h.at(g, P, dE, o)) {
-      const O = R.order, pi = O.indexOf(P), cs = h.who.map(w => w === 'top' ? O.slice(0, 3).find(c => !c.isPlayer) : w === 'p-1' ? O[pi - 1] : w === 'p-2' ? O[pi - 2] : O[pi + 5] || (pi - 5 >= 3 ? O[pi - 5] : null));
+      const O = R.order, pi = O.indexOf(P), cs = h.who.map(w => w === 'top' ? O.slice(0, 3).find(c => !c.isPlayer) : w === 'p-1' ? O[pi - 1] : w === 'p-2' ? O[pi - 2] : O.length - 1 - pi > 3 ? O[O.length - 1] : O[4]);
       if (cs.every(c => c && !c.isPlayer && !c.inPit && !c.pitWant && !c.finished && dE(c) > 320)) {   // (one on its way in already or too near the way in: a moment later, or the next lap)
         h.cars = cs; for (const c of cs) { c.dmgMode = 2; c.dmg = 0.8; out.hit.push({ n: c.name, w: h.who[cs.indexOf(c)], i: O.indexOf(c), pi, c, inn: null, out: null, lane: false }); }
       }
@@ -77,12 +77,12 @@ try {
   T.check('a big message as such a rival comes in, at once: ŠVIGAR V BOKSIH (the driver\'s name in capitals, the pit icon); for the second of the two (coming in less than 5 s after it): none',
     aShown.length >= 1 && !aBad.length && !!pair, JSON.stringify({ bad: aBad, log: a.log, seen: a.seen.filter(t => / V BOKSIH$/.test(t)) }));
 
-  // 2. the next lap, in English: the first of the first three (not the player) and a car five places from the player (more than three as
+  // 2. the next lap, in English: the first of the first three (not the player) and a car far from the player (the last; more than three places as
   // it comes in, not in the first three)
   const b = await wave(page, [{ at: (g, P, dE, o) => { const c = g.race.order.slice(0, 3).find(x => !x.isPlayer); return c.lap > o.lap0 && dE(c) < 480; }, who: ['top'] },
     { at: (g, P, dE, o) => P.lap > o.lap0 && dE(P) < 480, who: ['far'] }], true, 1600);
   const top = b.hit[0] && b.log.find(e => e.n === b.hit[0].n && e.t > a.t), far = b.hit[1] && b.log.find(e => e.n === b.hit[1].n && e.t > a.t), bBad = b.ok ? wrongNotes(b, ' IN THE PITS', a.t) : ['not through'];
-  T.check('in English: the first of the first three ŠVIGAR IN THE PITS; the one five places from the player: no message',
+  T.check('in English: the first of the first three ŠVIGAR IN THE PITS; the one far from the player: no message',
     !!b.ok && !!top && !!far && near(top) && top.shown != null && !near(far) && far.shown == null && !bBad.length && !b.seen.some(t => / IN THE PITS$/.test(t) && t.includes(far.n.toUpperCase())),   // (a pit notice for it: the duel's and mistake's messages name rivals too)
     JSON.stringify({ bad: bBad, hit: b.hit, top, far, seen: b.seen.filter(t => / IN THE PITS$/.test(t)) }));
   const all = a.log.concat(b.log.filter(e => e.t > a.t)).filter(e => e.shown != null);

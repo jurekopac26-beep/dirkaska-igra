@@ -199,7 +199,8 @@ void main() {
       c.vx = Math.cos(o.h) * o.v; c.vz = Math.sin(o.h) * o.v; c.q.i = o.i; car(v, c, r, o.x, o.z, o.h, dt, wet, under);
     }
   }
-  const api = { car, traffic, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
+  function warm(T) { if (!T || T.snowK) return null; if (!mesh) own(make); return mesh.parent ? null : mesh; }   // (js/render.js precompile: the shader made behind the loading screen, not in the first puddle of the race)
+  const api = { car, traffic, warm, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
   if (typeof Render !== 'undefined' && Render.ext) {
     const S = Render.ext.sledi, was = S && S.car; Render.ext.pljusk = api;
     if (was) S.car = (v, c, race, x, z, h, dt, wet) => { was(v, c, race, x, z, h, dt, wet); car(v, c, race, x, z, h, dt, wet); };

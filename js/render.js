@@ -5878,7 +5878,7 @@ const Render = (function () {
   // and back to the day before anything is drawn: the floodlights', the pits' lights', the headlight beams', the lit windows' and the glow's
   // (bloomPass) programs compiled now, not in the one frame of the race they come on in (setTodK, 64-133 ms on a phone); the beams stay
   // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
-  let pcDum = null, pcNight = null;
+  let pcDum = null, pcNight = null, pcGlass = null;
   function nightRehearsal() {
     const k0 = todK; setTodK(1);
     return () => { const keep = [];   // (after the compile)
@@ -5900,15 +5900,19 @@ const Render = (function () {
         { const g3 = g.clone(); g3.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); const o = new THREE.Mesh(g3, new THREE.MeshLambertMaterial({ vertexColors: true })); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (a car's underside, xUnder, and its engine under the open bonnet: made in the hit that shows them; on Killar nothing else is drawn with this shader, so it was compiled in that frame. Its colours are of three numbers, not four: three.js makes another program for four)
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
+        ownRnd(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const o = pcGlass = new THREE.Mesh(g, xtGlassMat(new THREE.CanvasTexture(cv))); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a car's broken glass, xtInit: on a track without traffic it was compiled in the frame of the hit that broke the first pane)
         ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)
       }
       if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
+      pcGlass.material.envMap = envTex;
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
       if (curRace && !pud && pudOk(curRace.track)) pud = ownRnd(() => buildPuddles(curRace.track));   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
       if (curTrack && world && sandy(curTrack)) rutSet();   // (the wheels' ruts, hidden till a wheel is in the sand: made only then, theirs was compiled in the frame a car first went into a gravel trap)
     }
+    const pj = tex && scene && curRace && EXT.pljusk ? EXT.pljusk.warm(curRace.track) : null; if (pj) scene.add(pj);   // (the splash from a puddle, js/pljusk.js: in the scene only for the compile)
     try { renderer.compile(scene, camera); } catch (_) { }
+    if (pj) scene.remove(pj);
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
