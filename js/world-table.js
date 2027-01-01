@@ -186,7 +186,7 @@
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
   // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL = the left leg at least so far out
   // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach)
-  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } } };
+  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, kagerod: { 0: { aR: 10.6 } } };
   const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
@@ -308,7 +308,7 @@
     const { O } = tb, lo = O.tier === 0, ring = !!O.ring, LOOK = { portal, arch, cloth, bridge }, cells = [];
     for (const f of tb.fr) { const own = (SPOT[T.def.id] || {})[f.k] || {}; if (own.l0) f.l0 = own.l0; let p = place(T, f.i, f.l0); f.look = ring ? 'bridge' : ['portal', 'arch'][f.k] || 'cloth';
       if (ring) { const pit = T.pitAt ? T.pitAt(f.i * T.ds) : null;   // each leg of the bridge right behind its own barrier and the fence on it where the world has it farther out; not in the pit lane, and on the pit wall where the world puts it there
-        for (const [q, sd] of [['aL', -1], ['aR', 1]]) { const sl = near(T, f, sd), a = p.out(0, 0, sl ? 0.42 : 1.2, sd, 0.9); if (f.wall !== sd && Math.abs(a) < Math.abs(f[q]) && p.clear(O, a, 0, sl ? 0.4 : 0.7) && !(pit && pit.sd === sd && Math.abs(Math.abs(a) - pit.o) < 4.3)) f[q] = a; } }
+        for (const [q, sd] of [['aL', -1], ['aR', 1]]) { if (own[q]) { f[q] = own[q]; continue; } const sl = near(T, f, sd), a = p.out(0, 0, sl ? 0.42 : 1.2, sd, 0.9); if (f.wall !== sd && Math.abs(a) < Math.abs(f[q]) && p.clear(O, a, 0, sl ? 0.4 : 0.7) && !(pit && pit.sd === sd && Math.abs(Math.abs(a) - pit.o) < 4.3)) f[q] = a; } }
       else if (f.look === 'arch') { const most = near(T, f, -1) || near(T, f, 1) ? 0.5 : own.r || f.r || 0.95;   // its tube as thick as there is room for on both sides (the caller's r: at most so much)
         let ok = false;
         for (const [r, e] of [[0.95, 0.7], [0.95, 0.1], [0.8, 0.7], [0.8, 0.1], [0.6, 0.1], [0.5, 0.1]]) { if (ok || r > most) continue; f.r = r; f.l0 = own.l0 || -r - 0.2; p = place(T, f.i, f.l0); ok = true;
