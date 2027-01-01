@@ -36,3 +36,4 @@
 - `P9-pokonci-320-prej-potem.jpg`: ozek pokončni telefon (320 px), pari prej/potem za titan, mamut in kamen: streha ni več pod gumbom za tovorna vozila
 - `P9-pokonci-375-prej-potem.jpg`: nizek pokončni telefon (375 × 553), enaki pari: prekrivanje je manjše, pri titanu in kamnu še ostane
 - `P9-racunalnik-prej-potem.jpg`: računalnik, levo prej, desno potem
+- `P9-stekla-od-blizu.jpg`: stranska stekla od blizu (od zgoraj muscle, truck, panter), stanje zdaj: med steklom in okvirjem ni vidne reže, zato stekla niso spremenjena
