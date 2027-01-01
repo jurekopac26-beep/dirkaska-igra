@@ -830,6 +830,6 @@ Poskus z novimi šopi trave in grmi je bil od daleč slabši (temne krpe v oblik
 
 **Kaj je kje.** `js/world-pikes.js`: celica 7 slike rastlin v `plTex()` (kos borove krošnje; visoki bori ostanejo pri celici 2), `plBor` (borovec), `plDeb` ob borovcu (deblo), `plCon` (`sv`: svetlost smrek), `plMat()` (odtenek iglic in svetloba neba v krošnji, samo `pikes`), `plMatFlat` in `plBrin` (celica 5,75: trava od zgoraj). Vse velja samo za `pikes` (`PK_REDKO`), makadamska različica je nespremenjena.
 
-**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 135 klicev (največ 176), 457 tisoč oglišč (največ 530), `pikesg` 126 (154) in 488 tisoč (608); senčilnik rastlin na progi `pikes` je `pkListje10`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 135 klicev (največ 176), 454 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnik rastlin na progi `pikes` je `pkListje10`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
 
 Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.
