@@ -952,28 +952,40 @@ ${EARTH}
   }
   /* Own plants: one texture drawn here (blades, twigs, leaves, fronds), one mesh per 65 m (fewer triangles outside the picture). Sources name the kinds of the Aures' southern slope (esparto grass, white wormwood, Phoenician juniper) and of its oases (oleander, tamarisk, fruit trees), not their places at Ghoufi: number and places are an assumption (on the canyon's floor their density follows the satellite: GREEN). */
   let FT = null; const FW = 512;
-  const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96] };
+  const FL = { alfa: [0, 0, 128, 128], alfa2: [128, 0, 128, 128], armoise: [256, 0, 128, 128], sec: [384, 0, 128, 128], laurier: [0, 128, 128, 128], tamaris: [128, 128, 128, 128], fruit: [256, 128, 128, 128], genevrier: [384, 128, 128, 128], palme: [0, 256, 512, 96], seche: [0, 352, 512, 64], tronc: [0, 416, 256, 96], brins: [256, 416, 128, 96], paille: [384, 416, 128, 96] };
   function floraTex() {
     if (FT) return FT;
     const R = World.api.rng(4185), cv = document.createElement('canvas'); cv.width = cv.height = FW; const g = cv.getContext('2d', { willReadFrequently: true }); g.lineCap = 'round';
     const ink = (h, s, l) => `hsl(${h.toFixed(0)},${s.toFixed(0)}%,${Math.max(4, Math.min(92, l)).toFixed(0)}%)`;
     const cell = (k, f) => { const [x, y, w, h] = FL[k]; g.save(); g.beginPath(); g.rect(x + 1, y + 1, w - 2, h - 2); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
-    // blades rising from one foot and bending over: thin, of very different length, grey-green among straw
-    const tuft = (n, old, l) => (w, h) => { for (let k = 0; k < n; k++) { const a = (R() - 0.5) * 2, len = 0.42 + 0.58 * Math.sqrt(R()), x0 = w * (0.5 + (R() - 0.5) * 0.2), x1 = w * (0.5 + a * 0.49 * (0.5 + 0.5 * len)), y1 = h * (1 - len * (0.97 - 0.55 * a * a)), b = 1.1 + R() * 0.8, X = x0 + (x1 - x0) * 0.24, Y = y1 - h * 0.1 * len; g.fillStyle = R() < old ? ink(40 + R() * 7, 27, l * (0.95 + 0.5 * R())) : ink(60 + R() * 14, 16 + R() * 6, l * (0.55 + 0.6 * R())); g.beginPath(); g.moveTo(x0 - b, h); g.quadraticCurveTo(X - b, Y, x1, y1); g.quadraticCurveTo(X + b, Y + b, x0 + b, h); g.fill(); } };
-    // many thin upright shoots, feathery towards their tips
-    const shoots = (n, hue, sat, l) => (w, h) => { for (let k = 0; k < n; k++) { const a = (R() - 0.5) * 2, len = (0.5 + 0.5 * R()) * (1 - 0.3 * a * a), x0 = w * (0.5 + a * 0.2), x1 = w * (0.5 + a * 0.45), y1 = h * (1 - 0.95 * len), li = l * (0.66 + 0.5 * k / n); g.strokeStyle = ink(34, 16, l * 0.6); g.lineWidth = 1.7; g.beginPath(); g.moveTo(x0, h); g.quadraticCurveTo(x0, (h + y1) / 2, x1, y1); g.stroke();
-      for (let e = 0; e < 9; e++) { const t = 0.3 + 0.7 * e / 8, x = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * x0 + t * t * x1, y = (1 - t) * (1 - t) * h + t * (1 - t) * (h + y1) + t * t * y1, d = e % 2 ? 1 : -1, q = 3 + R() * 4; g.strokeStyle = ink(hue + (R() - 0.5) * 16, sat, li * (0.8 + 0.3 * R())); g.lineWidth = 2.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + d * q * 0.7, y - q); g.stroke(); } } };
+    /* The low plants are seen from above (the chase camera looks down on the verge), so their pictures are too: needles and twigs from the heart outwards, one
+       pixel (about a centimetre) wide, the long old ones lowest. Esparto grass: thin rolled leaves, grey-green among straw. */
+    const Q = World.api.rng(4196);
+    const needle = (x0, y0, xm, ym, x1, y1, b, hue, sat, l, tip) => { const G = g.createLinearGradient(x0, y0, x1, y1); G.addColorStop(0, ink(hue - 8, sat, l * 0.42)); G.addColorStop(0.42, ink(hue, sat, l)); G.addColorStop(1, ink(hue - tip, sat + 3, l * 1.16)); g.strokeStyle = G; g.lineWidth = b; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(xm, ym, x1, y1); g.stroke(); };
+    const straw = (d) => (d ? [41 + Q() * 6, 22, 1.2, 2] : [57 + Q() * 15, 14 + Q() * 5, 1, 9]);
+    const mop = (n, old, l) => (w) => { const f = Q() * 6.28, c = w / 2;
+      for (let k = 0; k < n; k++) { const t = k / n, a = Q() * 6.283, L = c * (0.87 + 0.08 * Math.sin(a * 3 + f) + 0.05 * Math.sin(a * 7 + 2 * f)) * (1 - 0.66 * Math.pow(t, 1.3)) * (0.7 + 0.3 * Q()), r0 = c * (0.05 + 0.2 * Q()) * (1 - 0.5 * t), e = a + (Q() - 0.5) * 0.9, m = a + (e - a) * 0.25, q = (r0 + L) * 0.55, [hue, sat, li, tip] = straw(Q() < old * (1.5 - t));
+        needle(c + Math.cos(a) * r0, c + Math.sin(a) * r0, c + Math.cos(m) * q, c + Math.sin(m) * q, c + Math.cos(e) * L, c + Math.sin(e) * L, 1.5 * (1.1 - 0.45 * t) * (0.75 + 0.5 * Q()), hue, sat, l * li * (0.62 + 0.5 * t) * (0.72 + 0.56 * Q()), tip); } };
+    // the same needles from the side: a fan from one foot, the outer ones bending over
+    const fan = (n, old, l) => (w, h) => { for (let k = 0; k < n; k++) { const a = Q() + Q() - 1, L = h * (0.5 + 0.47 * Math.sqrt(Q())) * (1 - 0.3 * a * a), x0 = w * (0.5 + a * 0.13 + (Q() - 0.5) * 0.06), x1 = w * (0.5 + a * 0.47), [hue, sat, li, tip] = straw(Q() < old);
+      needle(x0, h, x0 + (x1 - x0) * 0.3, h - L * 0.8, x1, h - L * (1 - 0.34 * a * a), 1.4 * (0.6 + 0.5 * Q()), hue, sat, l * li * (0.7 + 0.36 * k / n) * (0.78 + 0.44 * Q()), tip); } };
+    // white wormwood from above: a low cushion of fine shoots set with tiny grey leaves
+    const cushion = (n, hue, sat, l) => (w) => { const f = Q() * 6.28, c = w / 2;
+      for (let k = 0; k < n; k++) { const t = k / n, a = Q() * 6.283, L = c * (0.82 + 0.09 * Math.sin(a * 4 + f) + 0.07 * Math.sin(a * 9 + f)) * (1 - 0.86 * Math.pow(t, 1.2)) * (0.75 + 0.3 * Q()), e = a + (Q() - 0.5) * 0.5, x0 = c + Math.cos(a) * L * 0.3, y0 = c + Math.sin(a) * L * 0.3, x1 = c + Math.cos(e) * L, y1 = c + Math.sin(e) * L, li = l * (0.6 + 0.42 * t) * (0.78 + 0.44 * Q());
+        g.strokeStyle = ink(36, 16, l * 0.5); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        for (let i = 0; i < 8; i++) { const u = 0.25 + 0.8 * i / 7, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, d = e + (i % 2 ? 1 : -1) * (0.5 + Q() * 0.5), m = 1.8 + Q() * 2.2; g.strokeStyle = ink(hue + (Q() - 0.5) * 20, sat, li * (0.72 + 0.46 * u) * (0.82 + 0.36 * Q())); g.lineWidth = 1.15; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(d) * m, y + Math.sin(d) * m); g.stroke(); } } };
+    // a dry shrub from above: thin forked twigs, the ground seen between them, a few leaves left
+    const twigs = (n, l) => (w) => { const c = w / 2, go = (x, y, a, L, b, d, li) => { const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; g.strokeStyle = ink(32 + Q() * 9, 15, li); g.lineWidth = b; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.25) * L * 0.5, y + Math.sin(a + 0.25) * L * 0.5, x1, y1); g.stroke();
+        if (d) for (let e = 0, m = 2 + (Q() < 0.5); e < m; e++) go(x1, y1, a + (Q() - 0.5) * 1.5, L * (0.5 + 0.35 * Q()), b * 0.72, d - 1, li * (1.02 + 0.16 * Q())); else if (Q() < 0.42) { g.fillStyle = ink(52 + Q() * 14, 17, l * (0.84 + 0.3 * Q())); g.beginPath(); g.ellipse(x1, y1, 1.8, 1.1, a, 0, 6.3); g.fill(); } };
+      for (let k = 0; k < n; k++) { const t = k / n, a = k * 2.4 + Q() * 0.8; go(c + Math.cos(a) * 3 * Q(), c + Math.sin(a) * 3 * Q(), a, c * (0.43 - 0.2 * t) * (0.8 + 0.4 * Q()), 1.9, 2, l * (0.52 + 0.55 * t) * (0.85 + 0.3 * Q())); } };
     // foliage in m clumps, each light above and dark below, with gaps between them; the lower ones stand in front
     const leaves = (m, n, hue, sat, l, dab) => (w, h) => { const K = []; for (let k = 0; k < m; k++) { const a = R() * 6.283, r = Math.sqrt(R()) * 0.34; K.push([w * (0.5 + Math.cos(a) * r), h * (0.5 + Math.sin(a) * r), w * (0.09 + R() * 0.08)]); }
       K.sort((a, b) => a[1] - b[1]); for (const [cx, cy, cr] of K) { const P = []; for (let k = 0; k < n; k++) { const a = R() * 6.283, r = Math.pow(R(), 0.6) * cr * (0.9 + 0.35 * Math.sin(a * 5 + cx)); P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85, 0.5 - 0.5 * Math.sin(a) * r / cr]); }
         P.sort((a, b) => a[2] - b[2]).forEach((p) => { g.fillStyle = ink(hue + (R() - 0.5) * 14, sat, l * (0.44 + 0.74 * p[2] + 0.26 * (R() - 0.5))); g.beginPath(); g.ellipse(p[0], p[1], dab * (0.6 + R() * 0.8), dab * 0.45, R() * 3.14, 0, 6.3); g.fill(); }); } };
-    // a dry shrub: twigs with few leaves
-    const twiggy = (n, hue, sat, l) => (w, h) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI, r = 0.55 + 0.45 * R(), x1 = w * (0.5 + Math.cos(a) * r * 0.46), y1 = h * (0.98 - Math.sin(a) * r * 0.92), x0 = w * (0.5 + (R() - 0.5) * 0.12), X = x0 + (x1 - x0) * 0.3, Y = (h + y1) / 2 - 4; g.strokeStyle = ink(30 + R() * 8, 20, l * (0.55 + 0.65 * R())); g.lineWidth = 2.1 - k / n; g.beginPath(); g.moveTo(x0, h); g.quadraticCurveTo(X, Y, x1, y1); g.stroke();
-      for (let e = 0; e < 4; e++) { const t = 0.55 + 0.45 * R(), x = x0 * (1 - t) * (1 - t) + 2 * t * (1 - t) * X + t * t * x1, y = h * (1 - t) * (1 - t) + 2 * t * (1 - t) * Y + t * t * y1, b = a + (R() - 0.5) * 1.8, q = 5 + R() * 8; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * q, y - Math.sin(b) * q); g.stroke(); if (R() < 0.5) { g.fillStyle = ink(hue + R() * 14, sat, l * (0.8 + 0.4 * R())); g.beginPath(); g.ellipse(x + Math.cos(b) * q, y - Math.sin(b) * q, 2.6, 1.7, b, 0, 6.3); g.fill(); } } } };
     const frond = (hue, sat, l, gap, ragged) => (w, h) => {
       for (let x = 34; x < w - 4; x += gap) for (const sd of [-1, 1]) { if (R() < ragged) continue; const q = x / w, L = h * 0.5 * Math.pow(Math.sin(Math.PI * (0.13 + 0.8 * q)), 0.55) * (0.86 + R() * 0.18); g.strokeStyle = ink(hue + (R() - 0.5) * 14, sat, l * (0.62 + 0.62 * R()) * (sd < 0 ? 1.12 : 0.9)); g.lineWidth = 3.6; g.beginPath(); g.moveTo(x, h / 2); g.quadraticCurveTo(x + L * 0.45, h / 2 + sd * L * 0.62, x + L * (0.75 + 0.2 * R()), h / 2 + sd * L); g.stroke(); }
       g.strokeStyle = ink(hue - 14, sat, l * 1.35); g.lineWidth = 5; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w - 10, h / 2); g.stroke(); };
-    cell('alfa', tuft(120, 0.25, 40)); cell('alfa2', tuft(105, 0.62, 43)); cell('armoise', shoots(58, 76, 10, 52)); cell('sec', twiggy(46, 50, 20, 42));
+    cell('alfa', mop(330, 0.22, 37)); cell('alfa2', mop(290, 0.66, 40)); cell('armoise', cushion(230, 70, 9, 47)); cell('sec', twigs(26, 44)); cell('brins', fan(95, 0.2, 39)); cell('paille', fan(85, 0.68, 42));
     cell('laurier', leaves(11, 60, 92, 30, 36, 6)); cell('tamaris', leaves(12, 70, 80, 22, 44, 4.4)); cell('fruit', leaves(12, 56, 88, 30, 38, 6)); cell('genevrier', leaves(12, 80, 80, 17, 31, 4));
     cell('palme', frond(82, 34, 40, 5.5, 0.02)); cell('seche', frond(36, 38, 46, 7, 0.22));
     cell('tronc', (w, h) => { g.fillStyle = ink(30, 24, 36); g.fillRect(0, 0, w, h); for (let y = 0, r = 0; y < h + 12; y += 9, r++) for (let x = (r % 2) * 11 - 11; x < w + 11; x += 22) { g.fillStyle = ink(31, 26, 40 + R() * 20); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y - 9); g.lineTo(x + 20, y); g.lineTo(x + 10, y + 5); g.fill(); g.strokeStyle = ink(26, 26, 20); g.lineWidth = 1.6; g.stroke(); } });
@@ -1003,12 +1015,22 @@ ${EARTH}
   const stand = (x, z, y = SKIN.h(x, z)) => { const q = 0.4, f = (a, b) => Math.max(-1, Math.min(1, (a - b) / (2 * q))); return { C: FLORA.chunk(x, z), x, z, y, dx: f(SKIN.h(x + q, z), SKIN.h(x - q, z)), dz: f(SKIN.h(x, z + q), SKIN.h(x, z - q)) }; };
   function leaf(Q, X, Y, Z, ux, uz, vx, vy, vz, k, lo, hi, N) { const P = (a, b) => { const p = X + ux * a + vx * b, q = Z + uz * a + vz * b; return [Q.x + p, Q.y + Y + vy * b + p * Q.dx + q * Q.dz, Q.z + q]; }; FLORA.quad(Q.C, P(-1, 0), P(1, 0), P(1, 1), P(-1, 1), k, lo, hi, N); }
   const shade = (c, k) => c.map((v) => v * k);
-  // a tussock s wide: n pictures bending outwards from its foot and one upright; twigs = the same without bending
-  function tussock(Q, s, h, k, tint, R, n = 4, bend = 1) {
-    FOOT.push([Q.x, Q.y, Q.z, s * (bend ? 0.78 : 0.6), Q.dx, Q.dz]);
-    const a0 = R() * 6.28, b = 0.84 + R() * 0.3, lo = shade(tint, b * 0.6), hi = shade(tint, b);
+  // the picture k seen from above, laid over a low pyramid: half its side e, its rim y0 and its heart y1 above the ground, turned by a
+  function pile(Q, e, y0, y1, k, a, lo, hi, lean) {
+    const [x, y, w] = FL[k], m = (x + w / 2) / FW, n = (y + w / 2) / FW, r = (w / 2 - 1.5) / FW, C = Q.C, V = [];
+    for (let i = 0; i < 4; i++) { const u = i === 1 || i === 2 ? 1 : -1, v = i > 1 ? 1 : -1, c = Math.cos(a), d = Math.sin(a), p = (u * c - v * d) * e, q = (u * d + v * c) * e; V.push([p, q, m + u * r, n + v * r]); }
+    const put = (p, q, h, u, v, c, N) => { C.p.push(Q.x + p, Q.y + h + p * Q.dx + q * Q.dz, Q.z + q); C.n.push(N[0], N[1], N[2]); C.c.push(c[0], c[1], c[2]); C.u.push(u, v); C.z.push(SIZE); };
+    for (let i = 0; i < 4; i++) { put(lean[0], lean[1], y1, m, n, hi, [0, 1, 0]); for (const P of [V[i], V[(i + 1) % 4]]) put(P[0], P[1], y0, P[2], P[3], lo, [P[0] / e * 0.5, 0.7, P[1] / e * 0.5]); }
+  }
+  // a tussock or a low shrub s wide and h tall: two such pyramids, the upper one smaller and turned, and for the grass n fans of upright needles
+  const FAN = { alfa: 'brins', alfa2: 'paille' };
+  function tussock(Q, s, h, k, tint, R, n = 3) {
+    FOOT.push([Q.x, Q.y, Q.z, s * (FAN[k] ? 0.6 : 0.52), Q.dx, Q.dz, h]);
+    const a0 = R() * 6.28, b = 0.86 + R() * 0.28, e = s * 0.56, L = [(R() - 0.5) * 0.2 * s, (R() - 0.5) * 0.2 * s];
     SIZE = Math.max(h, s * 0.6) * 1.2;
-    for (let e = 0; e <= n; e++) { const a = a0 + e * 6.283 / n, c = Math.cos(a), d = Math.sin(a), up = e === n || !bend, o = up ? 0 : s * 0.44 * bend; leaf(Q, 0, -0.05, 0, -d * s * 0.5, c * s * 0.5, c * o, h * (up ? 1 : 0.62 + R() * 0.24), d * o, k, lo, hi, [c * 0.5, 0.86, d * 0.5]); }
+    pile(Q, e, -0.03, h * 0.66, k, a0, shade(tint, b * 0.7), shade(tint, b * 0.86), L);
+    if (n) pile(Q, e * 0.7, h * 0.3, h, k, a0 + 0.785, shade(tint, b * 0.84), shade(tint, b * 1.08), L);
+    if (FAN[k]) for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n + (R() - 0.5) * 0.5, c = Math.cos(a), d = Math.sin(a), w = s * 0.46; leaf(Q, c * s * 0.06, -0.04, d * s * 0.06, -d * w, c * w, c * s * 0.24, h * (1.12 + R() * 0.2), d * s * 0.24, FAN[k], shade(tint, b * 0.66), shade(tint, b * 1.06), [c * 0.5, 0.86, d * 0.5]); }
     SIZE = 1e9;
   }
   // a crown of leaves, a bush when y0 = 0: n pictures lying over a dome r wide and h tall, light above and dark below
@@ -1021,7 +1043,7 @@ ${EARTH}
     SIZE = 1e9;
   }
   function plants(ctx) {
-    const A = World.api, T = A.T, R = A.rng(4186), W = [1, 1, 1], DRY = [1.16, 1.09, 0.96]; let n = 0;
+    const A = World.api, T = A.T, R = A.rng(4186), W = [1, 1, 1], DRY = [1.05, 1.02, 0.97]; let n = 0;
     const free = (x, z) => { const nr = A.vrNear(x, z); return nr.i >= 0 && nr.dd > 2.1 && !ctx.excluded(x, z) && padAt(x, z) < 0.05 && !(RL && bedOut(x, z) < 1) && A.vrSlope(x, z) < 0.8 ? nr.dd : -1; };
     for (let s = T.startS - 70; s < T.finishS + 110 && s < T.len - 4; s += 2.4) for (const side of [-1, 1]) {
       const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], many = A.sstep(0.3, 0.72, vn(s / 21 + side * 7, 9.3));
@@ -1029,10 +1051,10 @@ ${EARTH}
         if (R() > 0.12 + many * 0.52) continue;
         const o = bar + 2.4 + Math.pow(R(), 1.35) * 34, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o, d = free(x, z); if (d < 0) continue;
         const r = R(), dry = R() < 0.35;
-        if (r < 0.56) for (let e = 0, m = 1 + Math.floor(R() * 4); e < m; e++) { const a = R() * 6.28, w = e ? 0.7 + R() * 1.1 : 0, X = x + Math.cos(a) * w, Z = z + Math.sin(a) * w; if (free(X, Z) < 0) continue; const v = 0.8 + R() * 0.8; tussock(stand(X, Z), v, v * (0.52 + R() * 0.2), dry ? 'alfa2' : 'alfa', dry ? DRY : W, R); n++; }
-        else if (r < 0.8) { const v = 0.5 + R() * 0.7; tussock(stand(x, z), v, v * (0.62 + R() * 0.26), 'armoise', W, R, 3, 0.62); n++; }
-        else if (r < 0.94 || d < 7) { const v = 0.7 + R() * 0.8; tussock(stand(x, z), v, v * 0.7, 'sec', W, R, 2, 0.35); n++; }
-        else { const v = 0.6 + R() * 0.6; { const Q = stand(x, z); FOOT.push([x, Q.y, z, v * 1.35, Q.dx, Q.dz]); crown(Q, v, v * (1.5 + R() * 0.7), 0, 'genevrier', [1, 1, 0.92], R, 10); n++; } }
+        if (r < 0.56) for (let e = 0, m = 1 + Math.floor(R() * 4); e < m; e++) { const a = R() * 6.28, w = e ? 0.7 + R() * 1.1 : 0, X = x + Math.cos(a) * w, Z = z + Math.sin(a) * w; if (free(X, Z) < 0) continue; const v = 0.7 + R() * 0.7; tussock(stand(X, Z), v, v * (0.5 + R() * 0.2), dry ? 'alfa2' : 'alfa', dry ? DRY : W, R); n++; }
+        else if (r < 0.8) { const v = 0.45 + R() * 0.55; tussock(stand(x, z), v, v * (0.42 + R() * 0.16), 'armoise', W, R); n++; }
+        else if (r < 0.94 || d < 7) { const v = 0.6 + R() * 0.7; tussock(stand(x, z), v, v * 0.52, 'sec', W, R); n++; }
+        else { const v = 0.6 + R() * 0.6; { const Q = stand(x, z); FOOT.push([x, Q.y, z, v * 1.35, Q.dx, Q.dz, v]); crown(Q, v, v * (1.5 + R() * 0.7), 0, 'genevrier', [1, 1, 0.92], R, 10); n++; } }
       }
       // low dry tufts at the verge's outer edge, on the road's side of the barrier line (the verge's own height); nothing nearer to the asphalt
       for (let q = 0; q < 2; q++) { const p = R(), e = R(), v = 0.32 + R() * 0.34, g = R(); if (p > 0.1 + many * 0.5) continue;
@@ -1113,9 +1135,10 @@ ${EARTH}
       if (k < full.length) from = full[k][1]; }
     for (const side of [-1, 1]) { let s = 0; for (const [a, b] of SR.filter((u) => !u[2] || u[2] === side).map((u) => [u[0] - 1, u[1] + 1]).sort((p, q) => p[0] - q[0]).concat([[END, END]])) { if (a > s) line(s, Math.min(a, END), 0.68, 0.5, side); s = Math.max(s, b); } }
     const DARK = [0.13, 0.105, 0.075];
-    for (const [x, y, z, r, dx, dz] of FOOT) { const nr = A.vrNear(x, z); if (nr.i < 0 || Math.abs(nr.lat) > 38) continue;   // (farther out it is a pixel or two)
-      const C = chunk(nr.i), m = Math.hypot(dx, 1, dz), N = [-dx / m, 1 / m, -dz / m], R0 = [];
-      for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const X1 = a * r, Z1 = b * r; R0.push(put(C, x + X1, y + 0.045 + X1 * dx + Z1 * dz, z + Z1, N, DARK, r < 0.75 ? 0.48 : 0.62)); C.u[C.u.length - 2] = a; C.u[C.u.length - 1] = b; }
+    // (the shade under a plant lies a little away from the day's sun, by a quarter of the plant's height, and is that much longer)
+    for (const [x, y, z, r, dx, dz, h] of FOOT) { const nr = A.vrNear(x, z); if (nr.i < 0 || Math.abs(nr.lat) > 38) continue;   // (farther out it is a pixel or two)
+      const C = chunk(nr.i), m = Math.hypot(dx, 1, dz), N = [-dx / m, 1 / m, -dz / m], R0 = [], lg = r + h * 0.25;
+      for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const o = a * lg + h * 0.28, X1 = 0.741 * o - 0.671 * b * r, Z1 = 0.671 * o + 0.741 * b * r; R0.push(put(C, x + X1, y + 0.045 + X1 * dx + Z1 * dz, z + Z1, N, DARK, r < 0.75 ? 0.48 : 0.62)); C.u[C.u.length - 2] = a; C.u[C.u.length - 1] = b; }
       C.I.push(R0[0], R0[1], R0[2], R0[0], R0[2], R0[3]); }
     FOOT = [];
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
