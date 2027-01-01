@@ -142,33 +142,33 @@
         for (const s of [-1, 1]) leaf(x, y, a + s * (1.2 - 0.45 * t), l * (0.9 + R() * 0.2), Math.max(l * 0.3, d * 1.05), s > 0 ? cc : mul3(cc, 0.8));
         x += Math.cos(a) * d; y += Math.sin(a) * d; a += bend / n; }
       leaf(x, y, a, W * 0.45, W * 0.16, c2); blade(x0, y0, a0, L, 3.2, 1, [0.2, 0.19, 0.08], c2, bend); };
-    const G0 = [0.06, 0.122, 0.045], G1 = [0.125, 0.245, 0.08], G2 = [0.25, 0.41, 0.135], G3 = [0.4, 0.55, 0.22], tone = (t) => t < 0.4 ? mix3(G0, G1, t / 0.4) : t < 0.8 ? mix3(G1, G2, (t - 0.4) / 0.4) : mix3(G2, G3, (t - 0.8) / 0.2);
-    // a crown's tuft from outside: a dark ground of leaves, on it rosettes from the low dark ones to the light ones on top, each with its shadow; the edge ragged
-    const krosnja = (k, nb, nr, L, wr, dk) => { const q = part(k), cx = q[0] + q[2] / 2, cy = q[1] + q[3] / 2, p1 = R() * TAU, p2 = R() * TAU, rim = (a) => q[2] * 0.5 * (0.8 + 0.055 * Math.sin(a * 5 + p1) + 0.04 * Math.sin(a * 11 + p2));
-      for (let n = 0; n < nb; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.8), l = L * (0.8 + R() * 0.5); leaf(cx + Math.cos(a) * r, cy + Math.sin(a) * r, a + (R() - 0.5) * 3, l, l * wr, mul3(tone(0.16 + R() * 0.32), dk)); }
-      for (let n = 0; n < nr; n++) { const a = R() * TAU, r = Math.sqrt(R()) * (rim(a) - L * 0.75), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, m = 8 + Math.floor(R() * 5), t = clamp(0.3 + 0.6 * n / nr + (R() - 0.5) * 0.3, 0, 1), a0 = R() * TAU, wm = 0.9 + R() * 0.25;
-        for (let j = 0; j < m; j++) { const l = L * (0.95 + R() * 0.3); leaf(x + 2, y - 3, a0 + j / m * TAU + (R() - 0.5) * 0.4, l * 1.12, l * wr * 1.3, mul3(tone(0.17), dk)); }
-        for (let j = 0; j < m; j++) { const l = L * (0.62 + R() * 0.42), c = tone(clamp(t + (R() - 0.5) * 0.16, 0, 0.84)); leaf(x, y, a0 + j / m * TAU + (R() - 0.5) * 0.5, l, l * wr, [c[0] * dk * wm, c[1] * dk, c[2] * dk]); } } };
-    krosnja('krA', 2000, 520, 23, 0.42, 1); krosnja('krB', 2400, 640, 18, 0.4, 0.9);   // (27. 12. 2026: leaves two thirds as long as before: from the car the crowns read as a few big stars)
+    const G0 = [0.075, 0.1, 0.066], G1 = [0.19, 0.245, 0.155], G2 = [0.36, 0.445, 0.265], G3 = [0.55, 0.63, 0.39], tone = (t) => t < 0.4 ? mix3(G0, G1, t / 0.4) : t < 0.8 ? mix3(G1, G2, (t - 0.4) / 0.4) : mix3(G2, G3, (t - 0.8) / 0.2);
+    // a crown's tuft from outside: shoots, clumps of small leaves (L long) of very different sizes, the later over the earlier ones; each has its own tone and a light side, between them shows the dark inside of the crown or a hole, and its rim has deep bays; here and there a yellow or a bronze leaf. n: how many shoots, s0 and s1: the smallest and the largest (of the half width)
+    const krosnja = (k, seed, n, s0, s1, L, wr, dk) => { const q = part(k), H = q[2] / 2, cx = q[0] + H, cy = q[1] + H, r = rng(seed), C = [], p = r() * TAU, e = r() * TAU;
+      for (let t = 0; t < 4000 && C.length < n; t++) { const a = r() * TAU, s = lerp(s0, s1, r() ** 1.7), d = Math.sqrt(r()) * (0.92 * (0.9 + 0.1 * Math.sin(a * 3 + p) + 0.06 * Math.sin(a * 5 + e)) - s * 0.8), x = Math.cos(a) * d, y = Math.sin(a) * d, f = r() * TAU; if (C.every(o => Math.hypot(o.x - x, o.y - y) > Math.max(o.s, s) * 0.8)) C.push({ x, y, s, t: (r() - 0.5) * 0.34, w: 0.97 + r() * 0.08, u: Math.cos(f) * 0.45, v: Math.sin(f) * 0.45 }); }
+      const list = (o, a, d, l, t) => { const c = tone(clamp(t, 0, 0.95)), y = r(), b = a + (r() - 0.5) * 2; leaf(cx + (o.x + Math.cos(a) * d) * H - Math.cos(b) * l * 0.5, cy + (o.y + Math.sin(a) * d) * H - Math.sin(b) * l * 0.5, b, l, l * wr, y < 0.006 ? [0.44 * dk, 0.41 * dk, 0.19 * dk] : y < 0.01 ? [0.34 * dk, 0.27 * dk, 0.16 * dk] : [c[0] * dk * o.w, c[1] * dk, c[2] * dk * (2 - o.w)]); };
+      for (const o of C) for (let i = 0, m = 2600 / n; i < m; i++) list(o, r() * TAU, Math.sqrt(r()) * (o.s + 0.05), L * (0.9 + r() * 0.4), 0.05 + r() * 0.2);
+      for (const o of C) { const m = Math.round(9 * (o.s * H / L) ** 2) + 6; for (let i = 0; i < m; i++) { const d = Math.sqrt(1 - i / m) * (0.9 + r() * 0.2), a = r() * TAU, h = Math.min(1, Math.hypot(Math.cos(a) * d - o.u, Math.sin(a) * d - o.v)); list(o, a, d * o.s, L * (0.7 + r() * 0.5), lerp(0.84, 0.28, h) + o.t + (r() - 0.5) * 0.24); } } };
+    krosnja('krA', 75, 62, 0.08, 0.27, 15, 0.42, 1); krosnja('krB', 76, 90, 0.07, 0.2, 12, 0.42, 0.92);
     { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
       const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
-      for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.1, 0.23, 0.065], [0.25, 0.42, 0.13], t), 22); } }
+      for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.13, 0.205, 0.1], [0.325, 0.42, 0.21], t), 22); } }
     { const q = part('list'), cx = q[0] + 128, y = q[1] + 4;   // a shrub of big leaves, alternate on a few bent stems
       for (let k = 0; k < 9; k++) { const u = ((k * 5) % 9 + 0.5) / 9 * 2 - 1, L = 142 + R() * 40 - Math.abs(u) * 34, b = -u * 0.4; let a = Math.PI / 2 - u * 0.6, x = cx + u * 12, yy = y; blade(x, yy, a, L, 4, 1.5, [0.2, 0.2, 0.1], [0.24, 0.34, 0.12], b);
         for (let j = 0; j < 9; j++) { const t = j / 9; x += Math.cos(a) * L / 9; yy += Math.sin(a) * L / 9; a += b / 9; const l = 36 + R() * 19; leaf(x, yy, a + (j % 2 ? 1 : -1) * (0.9 + R() * 0.4), l, l * 0.56, mul3(tone(0.42 + 0.4 * t + (R() - 0.5) * 0.24), 1)); } } }
     { const q = part('trava'), cx = q[0] + 128, y = q[1] + 3;   // a tuft of grass, a few dry blades in it
-      for (let k = 0; k < 95; k++) { const u = R() * 2 - 1, dry = R() < 0.16, c = dry ? [0.34, 0.31, 0.14] : mix3([0.09, 0.17, 0.05], [0.18, 0.3, 0.085], R()), c2 = dry ? [0.6, 0.55, 0.32] : mix3([0.24, 0.4, 0.12], [0.45, 0.56, 0.22], R()); blade(cx + u * 44, y, Math.PI / 2 - u * 0.36 - (R() - 0.5) * 0.3, 80 + R() * 125, 6.5, 1.2, c, c2, -(u * 0.62 + (R() - 0.5) * 0.6)); } }
+      for (let k = 0; k < 95; k++) { const u = R() * 2 - 1, dry = R() < 0.16, c = dry ? [0.34, 0.31, 0.16] : mix3([0.125, 0.165, 0.085], [0.225, 0.285, 0.145], R()), c2 = dry ? [0.6, 0.55, 0.36] : mix3([0.3, 0.385, 0.2], [0.5, 0.555, 0.325], R()); blade(cx + u * 44, y, Math.PI / 2 - u * 0.36 - (R() - 0.5) * 0.3, 80 + R() * 125, 6.5, 1.2, c, c2, -(u * 0.62 + (R() - 0.5) * 0.6)); } }
     { const q = part('vis'), cx = q[0] + 128, y = q[1] + 3;   // tall grass: long blades that bend over at the tip
-      for (let k = 0; k < 70; k++) { const u = R() * 2 - 1, dry = R() < 0.2, c = dry ? [0.36, 0.32, 0.15] : mix3([0.1, 0.18, 0.055], [0.19, 0.3, 0.09], R()), c2 = dry ? [0.62, 0.56, 0.34] : mix3([0.27, 0.42, 0.14], [0.47, 0.56, 0.25], R()); blade(cx + u * 38, y, Math.PI / 2 - u * 0.2 - (R() - 0.5) * 0.14, 145 + R() * 98, 7, 1.3, c, c2, -(Math.sign(u) * (0.15 + R() * 0.95))); } }
+      for (let k = 0; k < 70; k++) { const u = R() * 2 - 1, dry = R() < 0.2, c = dry ? [0.36, 0.32, 0.17] : mix3([0.135, 0.175, 0.09], [0.235, 0.29, 0.15], R()), c2 = dry ? [0.62, 0.56, 0.38] : mix3([0.325, 0.405, 0.215], [0.515, 0.555, 0.345], R()); blade(cx + u * 38, y, Math.PI / 2 - u * 0.2 - (R() - 0.5) * 0.14, 145 + R() * 98, 7, 1.3, c, c2, -(Math.sign(u) * (0.15 + R() * 0.95))); } }
     { const q = part('zel'), cx = q[0] + 128, y = q[1];   // low herbs with round leaves
       for (let k = 0; k < 260; k++) { const v = k / 260, u = (R() * 2 - 1), h = (1 - v) * 150 * (1 - u * u * 0.75) * (0.75 + R() * 0.25), l = 20 + R() * 15; leaf(cx + u * 92, y + 6 + h, Math.PI / 2 - u * 1.1 + (R() - 0.5) * 2.2, l, l * 0.72, mul3(tone(0.2 + 0.5 * R() + 0.2 * (1 - v)), 1)); } }
     { const q = part('roza'), cx = q[0] + 128, cy = q[1] + 128;   // a tree fern's crown from above: two rounds of fronds, the lower ones darker
-      for (let k = 0; k < 19; k++) { const lo = k < 10, a = (lo ? k / 10 : (k - 10) / 9 + 0.03) * TAU + (R() - 0.5) * 0.22; frond(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, a, lo ? 121 : 98 + R() * 14, 21, (R() - 0.5) * 0.5, lo ? [0.085, 0.18, 0.055] : [0.18, 0.34, 0.1], 18); } }
+      for (let k = 0; k < 19; k++) { const lo = k < 10, a = (lo ? k / 10 : (k - 10) / 9 + 0.03) * TAU + (R() - 0.5) * 0.22; frond(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, a, lo ? 121 : 98 + R() * 14, 21, (R() - 0.5) * 0.5, lo ? [0.11, 0.165, 0.085] : [0.245, 0.34, 0.17], 18); } }
     { const vn = (sd, cu) => { const hs = (i, j) => rpHash(((i % cu) + cu) % cu + sd, j + 977); return (u, v) => { u *= cu; const i = Math.floor(u), j = Math.floor(v), p = u - i, r = v - j, a = p * p * (3 - 2 * p), b = r * r * (3 - 2 * r); return lerp(lerp(hs(i, j), hs(i + 1, j), a), lerp(hs(i, j + 1), hs(i + 1, j + 1), a), b); }; };
       const na = vn(311, 16), nb = vn(351, 8), nc = vn(391, 8), nd = vn(431, 32), ne = vn(471, 5), slika = (k, f) => { const q = LP[k]; for (let j = Math.floor(q[1] * K); j < (q[1] + q[3]) * K; j++) for (let i = Math.floor(q[0] * K); i < (q[0] + q[2]) * K; i++) dot(i, j, f((i / K - q[0]) / q[2], (j / K - q[1]) / q[3]), 1, 1); };
       // bark: long furrows with a sharp dark bottom, cross cracks, pale crusts of lichen with an edge, moss at the foot and in streaks above it
       slika('lub', (u, v) => { const w = u + 0.05 * (ne(u, v * 4) - 0.5), fu = na(w, v * 5), br = 1 - Math.abs(2 * fu - 1), raz = sstep(0.8, 0.97, br) * (0.45 + 0.55 * nd(u, v * 9)), poc = sstep(0.8, 0.95, 1 - Math.abs(2 * nb(u, v * 26) - 1)) * 0.3, li = sstep(0.62, 0.68, nb(u, v * 9) * 0.8 + nd(u, v * 40) * 0.2), mo = sstep(0.46, 0.66, nc(u, v * 10) * 0.75 + nd(u, v * 44) * 0.25 + 0.7 * (1 - v * 3) * (v < 0.34 ? 1 : 0) - (v < 0.34 ? 0 : 0.12));
-        return mix3(mix3(mul3([0.52, 0.47, 0.385], (0.74 + 0.42 * nd(u, v * 30)) * (1 - 0.66 * raz) * (1 - poc)), [0.72, 0.73, 0.64], li * 0.72), mul3([0.17, 0.26, 0.085], 0.7 + 0.6 * nd(u, v * 60)), mo * 0.85); });
+        return mix3(mix3(mul3([0.52, 0.47, 0.385], (0.74 + 0.42 * nd(u, v * 30)) * (1 - 0.66 * raz) * (1 - poc)), [0.72, 0.73, 0.64], li * 0.72), mul3([0.2, 0.245, 0.125], 0.7 + 0.6 * nd(u, v * 60)), mo * 0.85); });
       slika('gol', (u, v) => mix3(mul3([0.5, 0.46, 0.38], 0.62 + 0.62 * na(u, 2 + v * 2)), [0.66, 0.65, 0.57], sstep(0.55, 0.8, nb(u, 5 + v * 4)) * 0.6));
       // broken slate: thin layers of uneven tone, dark gaps between them, cracks across, a rusty film and moss that starts in the gaps
       slika('skr', (u, v) => { const y = v * 11 + 0.5 * (ne(u, v * 3) - 0.5), l = Math.floor(y), f = y - l, t = rpHash(l + 71, 503), g = sstep(0.3, 0, Math.min(f, 1 - f) + 0.12 * nd(u, v * 20)), pk = sstep(0.93, 0.985, 1 - Math.abs(2 * nb(u, l * 1.7 + 0.3) - 1)), m = sstep(0.55, 0.72, nb(u, v * 5) * 0.7 + nd(u, v * 34) * 0.3 + 0.08 * g), rj = sstep(0.55, 0.8, nc(u, v * 4));
@@ -177,7 +177,7 @@
       for (const z of Z) for (let k = 0; k < 9; k++) z.push([0.12 + R() * 0.8, 0.15 + R() * 0.6, 0.004 + R() * 0.012]);
       for (let j = h0; j <= h1; j++) for (let i = w0; i <= w1; i++) { const v = (j / K - q[1]) / q[3], u = ((i + 0.5) / K - q[0]) / q[2] * 2 - 1, au = Math.abs(u), w = 0.95 * sstep(0, 0.13, v) * Math.sqrt(Math.max(0, 1 - ((v - 0.45) / 0.55) ** 2));
         const rib = au < 0.05 * (1.2 - v); if (!rib && (au > w || Z[u > 0 ? 1 : 0].some(([a, b, e]) => au > b * w && Math.abs(v - a - 0.1 * au) < e * (au - b * w) / w * 3 + 0.002))) continue;
-        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.5, 0.6, 0.26] : mix3(mul3([0.22, 0.42, 0.11], l), [0.46, 0.4, 0.16], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
+        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.55, 0.6, 0.36] : mix3(mul3([0.3, 0.42, 0.185], l), [0.46, 0.4, 0.2], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
     // the colour back from its cover; where nothing is drawn the part's mean colour, so that the smaller copies get no dark edge
     const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
     for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub' && k !== 'skr' && k !== 'gol') for (let e = 0; e < 4; e++) S[e] += m[e];
@@ -250,10 +250,11 @@
   };
   const nrm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   // a tuft of leaves: a cap of six faces, its middle at C and turned along A, the rim 'sag' of its radius r lower; the part k of the picture on it, turned at random; c its colour (light in the middle)
-  const cop = (g, R, C, A, r, sag, k, c) => {
+  // (e: how irregular its outline is: 0 a shrub's, 1 a tree's)
+  const cop = (g, R, C, A, r, sag, k, c, e = 0) => {
     A = nrm(A); const U = Math.abs(A[1]) > 0.97 ? [1, 0, 0] : nrm([A[2], 0, -A[0]]), V = [A[1] * U[2] - A[2] * U[1], A[2] * U[0] - A[0] * U[2], A[0] * U[1] - A[1] * U[0]];
-    const a0 = R() * TAU, t0 = R() * TAU, cr = [c[0] * 0.62, c[1] * 0.68, c[2] * 0.7], P = [], M = [], Q = [], m = luv(k, 0.5, 0.5);
-    for (let j = 0; j < 6; j++) { const a = a0 + j / 6 * TAU, p = Math.cos(a), s = Math.sin(a), q = r * (0.92 + R() * 0.16), d = r * sag * (0.75 + R() * 0.5), x = U[0] * p + V[0] * s, y = U[1] * p + V[1] * s, z = U[2] * p + V[2] * s;
+    const a0 = R() * TAU, t0 = R() * TAU, cr = [c[0] * (0.62 + 0.1 * e), c[1] * (0.68 + 0.08 * e), c[2] * (0.7 + 0.08 * e)], P = [], M = [], Q = [], m = luv(k, 0.5, 0.5);
+    for (let j = 0; j < 6; j++) { const a = a0 + j / 6 * TAU, p = Math.cos(a), s = Math.sin(a), q = r * (0.92 - 0.1 * e + R() * (0.16 + 0.24 * e)), d = r * sag * (0.75 - 0.35 * e + R() * (0.5 + 0.7 * e)), x = U[0] * p + V[0] * s, y = U[1] * p + V[1] * s, z = U[2] * p + V[2] * s;
       P.push([C[0] + x * q - A[0] * d, C[1] + y * q - A[1] * d, C[2] + z * q - A[2] * d]); M.push(nrm([A[0] + x * 0.9, A[1] + y * 0.9 + 0.3, A[2] + z * 0.9])); Q.push(luv(k, 0.5 + 0.5 * Math.cos(a + t0), 0.5 + 0.5 * Math.sin(a + t0))); }
     for (let j = 0; j < 6; j++) { const e = (j + 1) % 6; g.triN(C, P[j], P[e], A, M[j], M[e], c, cr, cr, m, Q[j], Q[e]); }
   };
@@ -270,18 +271,20 @@
     { kind: 'rain', w: [0.44, 0.16], geo: () => drevo(0.5, 71, (g, R) => {
       deblo(g, R, [0, 0, 0], 0.024, [0.01, 0.84, 0], 0.012, 4, siva(0.95));
       for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + R(), c = Math.cos(a), s = Math.sin(a), n = [-s, 0.2, c], q = luv('lub', 0.3 * j + 0.1, 0.05); g.triN([c * 0.01, 0.16, s * 0.01], [c * 0.052, 0, s * 0.052], [0, 0, 0], n, n, n, siva(0.8), null, null, luv('lub', 0.3 * j + 0.1, 0.5), q, q); }
-      for (let j = 0; j < 5; j++) { const a = j / 5 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a), q = 0.12 + R() * 0.025; cop(g, R, [c * q, 0.77 + R() * 0.1, s * q], [c * 0.6, 1, s * 0.6], 0.14 + R() * 0.02, 0.55, 'krA', siva(0.88 + R() * 0.2)); }
-      cop(g, R, [0, 0.965, 0], [0.1, 1, 0], 0.15, 0.5, 'krA', siva(1.12)); }) },
+      // an umbrella in storeys: flat tufts of different sizes at different heights, each on its bough from the fork (one face), with gaps between them: [angle, distance from the bole, height, radius]
+      for (const [a, q, y, r] of [[0.3, 0.15, 0.78, 0.15], [1.7, 0.11, 0.9, 0.14], [3.1, 0.16, 0.73, 0.145], [4.7, 0.125, 0.84, 0.175]]) { const c = Math.cos(a), s = Math.sin(a), n = [c * 0.6, 0.5, s * 0.6], w = luv('lub', 0.3, 0.9);
+        g.triN([0.01 - s * 0.009, 0.62, c * 0.009], [c * q, y - 0.01, s * q], [0.01 + s * 0.009, 0.66, -c * 0.009], n, n, n, siva(0.8), siva(0.6), siva(0.8), luv('lub', 0.3, 0.2), w, luv('lub', 0.6, 0.2)); cop(g, R, [c * q, y, s * q], [c * 0.45, 1, s * 0.45], r, 0.42, 'krA', siva(0.9 + 0.5 * (y - 0.73)), 1); }
+      cop(g, R, [-0.02, 0.965, 0.02], [0.1, 1, -0.1], 0.155, 0.45, 'krA', siva(1.1), 1); }) },
     // a tree of the closed wood below it: a high dome of small dark leaves in two rounds
     { kind: 'broad', w: [0.45, 0.2], geo: () => drevo(0.45, 72, (g, R) => {
       deblo(g, R, [0, 0, 0], 0.018, [0, 0.8, 0.01], 0.01, 3, siva(0.72));
-      for (let j = 0; j < 3; j++) { const a = j / 3 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * 0.105, 0.57 + R() * 0.07, s * 0.105], [c * 1.25, 1, s * 1.25], 0.15, 0.55, 'krB', siva(0.8)); }
-      for (let j = 0; j < 3; j++) { const a = (j + 0.5) / 3 * TAU + R() * 0.5, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * 0.075, 0.78 + R() * 0.05, s * 0.075], [c * 0.6, 1, s * 0.6], 0.145, 0.55, 'krB', siva(1.0)); }
-      cop(g, R, [0, 0.965, 0], [0, 1, 0.1], 0.13, 0.55, 'krB', siva(1.15)); }) }];
+      // a dense crown, lopsided: three tufts hang low round it, three above them, one on top
+      for (const [a, q, y, r, t, k] of [[0.2, 0.1, 0.55, 0.15, 1.25, 0.82], [2.1, 0.115, 0.66, 0.165, 1.1, 0.86], [4.5, 0.095, 0.6, 0.135, 1.3, 0.8], [1.3, 0.07, 0.83, 0.14, 0.6, 1], [3.2, 0.085, 0.76, 0.135, 0.7, 0.96], [5.3, 0.075, 0.8, 0.16, 0.6, 1]]) { const c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * q, y, s * q], [c * t, 1, s * t], r, 0.58, 'krB', siva(k), 1); }
+      cop(g, R, [0.025, 0.965, -0.01], [0.1, 1, 0.1], 0.125, 0.55, 'krB', siva(1.1), 1); }) }];
   // the same two for the slopes over DALEC m from the road, seen only from above and from afar: a crown of three larger tufts, no bole (a third of the triangles)
   const DALEC = 60, DALJNA = [['krA', 0.8, 0.19, 0.12], ['krB', 0.72, 0.19, 0.1]].map(([k, y, r, o], m) => () => drevo(m ? 0.45 : 0.5, 73 + m, (g, R) => {
-    for (let j = 0; j < 2; j++) { const a = (j + R() * 0.3) * Math.PI, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * o, y + R() * 0.06, s * o], [c * 0.7, 1, s * 0.7], r, 0.7, k, siva(0.9)); }
-    cop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.12)); }));
+    for (let j = 0; j < 2; j++) { const a = (j + R() * 0.3) * Math.PI, c = Math.cos(a), s = Math.sin(a); cop(g, R, [c * o, y + R() * 0.06, s * o], [c * 0.7, 1, s * 0.7], r, 0.7, k, siva(0.9), 1); }
+    cop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.1), 1); }));
   // young growth, merged into the undergrowth's pieces: a tree fern on its stem, a bush of big leaves in two tufts; c: its colour
   const drevPraprot = (g, R, x, y, z, h, c) => { const lx = (R() - 0.5) * 0.2 * h, lz = (R() - 0.5) * 0.2 * h; deblo(g, R, [x, y - 0.2, z], 0.13, [x + lx, y + h, z + lz], 0.085, 3, [0.5, 0.42, 0.34]); cop(g, R, [x + lx, y + h + 0.12, z + lz], [lx / h, 1, lz / h], 1.25 + h * 0.14 + R() * 0.3, 0.34, 'roza', c); };
   const grm = (g, R, x, y, z, h, c) => { const a = R() * TAU, dx = Math.cos(a), dz = Math.sin(a), r = h * (0.62 + R() * 0.12); cop(g, R, [x, y + h, z], [dx * 0.2, 1, dz * 0.2], r, 1.05, 'krA', c); cop(g, R, [x + dx * r * 0.75, y + h * 0.62, z + dz * r * 0.75], [dx * 0.6, 1, dz * 0.6], r * 0.8, 0.95, 'krA', mul3(c, 0.86)); };
@@ -339,10 +342,13 @@
         const sl = vrSlope(x, z), steep = sl > STEEP; if (steep && (young || !wood || hd > 60 || r1 > p * 0.7 || sl > MAX || onSlopeT(x, z))) continue;
         const y = (young ? tla : vrGround)(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
         if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
-        if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * wid, hgt, hgt * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
-          for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + hgt * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
+        // Sizes and tones as in the real canopy (docs/proge/tapini.md: crowns from 3 to 18 m across, trees from 6 to 31 m high): single giants over the roof, small ones between; pale, yellow-green and bronze crowns among the green. By a hash, so that no other tree moves; the sizes only out of the car's reach
+        const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = hb < 0.13 ? [1.18, 1.14, 1.24] : hb < 0.22 ? [1.16, 1.12, 0.8] : hb < 0.25 ? [1.22, 0.97, 0.88] : hb < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
+        let w2 = wid, h2 = hgt; if (hd > 12) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
+        if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * w2, h2, h2 * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
+          for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
         const far = hd > DALEC ? low ? 1.18 : 1.25 : 1; if (steep) st.steepTrees++; st.trees++;
-        tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, wid), 0.15 + 0.02 * hgt + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, wid)), z, r1 * 70, wid * far, hgt * far, [lit * (0.8 + warm * 0.5), lit * (0.92 + warm * 0.2), lit * (0.98 - warm * 0.2)]);
+        tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, w2), 0.15 + 0.02 * h2 + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, w2)), z, r1 * 70, w2 * far, h2 * far, [lit * (0.84 + warm * 0.2) * ton[0], lit * (0.95 + warm * 0.1) * ton[1], lit * (1.04 - warm * 0.14) * ton[2]]);
       }
     }
     const n0 = root.children.length; API.ownRnd(() => { for (const t of tk) t.addTo(root, true); lazje(out, root.children.slice(n0), tk); });
