@@ -1,11 +1,11 @@
 {
  "sim": {
   "trebevic/race/cs": {
-   "digest": "0d360cf9f83d3abd9687a8b1",
-   "lead": 1378.3,
+   "digest": "ea3b29ce54543a5af6146518",
+   "lead": 1384.5,
    "car0": [
-    -473.71,
-    724.56
+    -474.4,
+    755.17
    ],
    "cover": {
     "dmg": 0,
@@ -145,10 +145,10 @@
    "cars": 13,
    "winner": 151.21,
    "spins": 1,
-   "walls": 1,
+   "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "b259161de83b68be8ba22c1b"
+   "digest": "6668f1dbd3cf11eeb483734e"
   }
  },
  "world": {

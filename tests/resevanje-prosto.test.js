@@ -82,7 +82,7 @@ for (const phys of ['nova', 'cs']) {
   check(`${ime}: rešeni avto nima nobenega novega polja (zgledi, posnetki, splet)`, p.zdaj.polja);
   zaseden('na mestu stoji prikolica vlačilca', 'jezero', { opts: { fieldModel: M('cisterna') } }, (r) => { postavi(r, ai(r)[0], S0 + 9, na(r)); });
   zaseden('vlačilec: na mestu njegove prikolice stoji avto', 'jezero', { opts: { playerModel: M('cisterna') } }, (r) => { postavi(r, ai(r)[0], S0 - 9, na(r)); });
-  zaseden('ozka cesta (7 m), na njej vštric dva avta: prostor je samo nazaj', 'kudowa', {}, (r) => { postavi(r, ai(r)[0], S0, -1.7); postavi(r, ai(r)[1], S0, 1.7); });
+  zaseden('ozka cesta (9 m), na njej vštric dva avta: prostor je samo nazaj', 'kudowa', {}, (r) => { postavi(r, ai(r)[0], S0, -1.7); postavi(r, ai(r)[1], S0, 1.7); });
   zaseden('na mestu stoji vozilo iz prometa', 'trebevic', { opts: { numAI: 1, playerGrid: 2, traffic: true } }, (r) => { const v = r.tf.veh.find(v => v.len > 3.5 && v.wid > 1.5), T = r.track, i = T.idx(S0);
     Object.assign(v, { x: T.px[i] + T.nx[i] * na(r), z: T.pz[i] + T.nz[i] * na(r), y: T.hy[i], h: T.hd[i], vx: 0, vz: 0, off: false, hid: false }); });
   zaseden('na mestu stoji varnostni avto', 'jezero', {}, (r) => { const T = r.track, i = T.idx(S0); r.fl = { sc: { car: { x: T.px[i] + T.nx[i] * na(r), z: T.pz[i] + T.nz[i] * na(r), y: 0, h: T.hd[i], vx: 0, vz: 0, m: M('vortex') } } }; });
@@ -128,7 +128,7 @@ for (const phys of ['nova', 'cs']) {
   { const q = par(prizor('jezero', { opts: { numAI: 7 } }, (r, P) => { postavi(r, P, 4, 0); pregrada(r, 4); })), z = par(prizor('jezero', { opts: { numAI: 7 } }, (r, P) => { postavi(r, P, 60, 0); pregrada(r, 60); })), a = par(prizor('kudowa', {}, (r, P) => { postavi(r, P, 9, 0); postavi(r, ai(r)[0], 9, -1.7); postavi(r, ai(r)[1], 9, 1.7); }));
     check(`${ime}: tik za črto je vsa širina zasedena: ne gre čez črto nazaj, ostane kot prej`, q.prej.pen > 0.5 && enako(q));
     check(`${ime}: ista pregrada sredi kroga: prvo prosto mesto za njo`, z.prej.pen > 0.5 && dobro(z.zdaj) && z.zdaj.nazaj > 3, opis(z));
-    check(`${ime}: začetek odprte ceste: nikoli pod začetek`, a.zdaj.race.track.idx(a.zdaj.c.q.s) >= 3 && a.zdaj.dd <= 0 && !a.zdaj.nan); }
+    check(`${ime}: začetek odprte ceste: nikoli pod začetek`, a.zdaj.race.track.idx(a.zdaj.c.q.s) >= 3 && a.zdaj.dd < 0.01 && !a.zdaj.nan); }   // (isto mesto: na vzorec ceste poravnan do 1 mm naprej)
   { const q = par(prizor('jezero', { opts: { playerModel: M('cisterna'), fieldModel: M('cisterna') } }, (r) => { ai(r).forEach((c, k) => postavi(r, c, S0 + 2 - 12 * k, 6, 0, Math.PI / 2)); }));
     check(`${ime}: vlačilec, 50 m ceste zapirajo drugi vlačilci počez: ni prostora, ostane kot prej`, q.prej.pen > 0.5 && enako(q)); }
 

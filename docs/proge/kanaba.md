@@ -20,7 +20,12 @@ Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom 
 - **Hiše**: obrisi iz OpenStreetMap ob cesti, generične, s pločevinastimi strehami (sive in rjave); brez imen in napisov.
 - **Obzorje**: onstran pasu ob cesti pravi teren ~9 km naokoli (Copernicus DEM, mreža 250 m).
 - **Cesta**: rumena prekinjena sredinska črta (v ostrih ovinkih neprekinjena), bele robne črte (po priročniku ministrstva *Traffic Signs Manual*, zv. 1, julij 2004: ločilne črte M01–M03 rumene, robna črta M21 bela; odločitev #1627), jeklene varnostne ograje, kjer teren pada; obrabljen asfalt z rdečim prahom ob robu (`world-cesta.js`, vrstica `kanaba`).
-- **Padec čez rob**: ograja (vidna ali nevidna) zadrži vsak avto na cesti (padec čez rob je samo na Killarju).
+- **Padec čez rob**: ga ni (samo na Killarju); vidna ograja avto zadrži, nevidne ni več.
+- **Brez nevidne ograje** (31. 12. 2026, K1724, odločitev uporabnika): ob robu ceste ni več nevidne pregrade. Avto, ki je več kot 10 m od roba asfalta dlje kot 0,3 s, se vrne na cesto v smeri vožnje (`unfenced: [10, 0.3, 1]`, enako kot Isuna in Killar). Avto še vedno ustavi, kar je narisano: jeklene ograje, brežine vkopov, hiše, kioski in ograja razgledišča (`rock`, zapiše ga `tools/kanaba-ovire.mjs`). Prosto je 1,3 km levo in 2,3 km desno od 5,0 km dirke.
+  - **Vira**: OSM (API, branje 31. 12. 2026, 1351 poti ob progi) nima nobene oznake `barrier`, `embankment` ali `cutting`, torej ne pove, kje resnična ograja stoji; narisane jeklene ograje ostanejo po prejšnjih odločitvah. Teren 10 m za robom je, kjer ograje ni, od −1,7 do +2,8 m glede na cesto (mediana −0,3 m), zato globokega padca ni.
+  - **Med krakoma serpentine** (K1782): avto, ki je s spodnjega kraka (d 4360–4592) hitro zapeljal levo v breg, je zapeljal skozi narisani podporni zid in prišel od spodaj za ograjo zgornjega kraka (d ~4150–4320), ker je bila njegova najbližja cesta še spodnja. Meja `rock` zdaj na spodnjem kraku upošteva tudi ta zid z ograjo; nove nevidne pregrade ni.
+  - **Desno pri 2380 m** (K1782): konec ograje se je na notranji strani ovinka prepognil za 3,5 m nazaj (ista kljuka kot pri 4330 m); ograja se zdaj konča pri d ≈ 2377 m (`railLess`).
+  - **Ni trdno**: stebrički v ustju 4700 D (samo `?dan=0`) in oprema dneva dirke. Fizika vožnje je enaka.
 - **Živali**: nekaj tropov drobnice s pastirjem ob cesti; v gozdu modre opice, gvereze in babuni (gl. »Narejeno 9. 12.«).
 - **Dirka**: start z lučmi, kontrolne točke, cilj z rjavo tablo KANABA, transparent KIGEZI / KANABA GAP · 2343 M (samo zemljepisna imena), redki gledalci.
 
@@ -167,7 +172,7 @@ Veja `dodelava/kanaba-faza-3` nad `zbirna/faza-2b-2312`, brez PR. Izvedena sta o
 
 Veja `dodelava/kanaba-odgovori-2312` nad `dodelava/kanaba-faza-3`, brez PR. Izvedena je odločitev uporabnika `kanaba-mesta` A (vprašanja B, C in D iz »Druge faze«): mesta zgladimo, vožnja enaka. Os, širina, meja vožnje, višine ceste in `stepCS` so nespremenjeni; tla so drugačna samo za ograjo.
 
-- **Mesto 2, 4300 L (ograja)**: ograja na levi teče brez prekinitve do vrha serpentine (`railMore`, d 4300–4336); pod njo je zid do konca planote (d ≈ 4326, prej do 4306), tako da se ograja in zid končata skupaj. **Ostane**: v jami na notranji strani zavoja (R ≈ 8 m) se svetle plošče roba bankine še križajo; to riše skupni graditelj za vse prelaze in ga tu nismo spreminjali.
+- **Mesto 2, 4300 L (ograja)**: ograja na levi teče brez prekinitve do vrha serpentine (`railMore`, d 4300–4336); pod njo je zid do konca planote (d ≈ 4326, prej do 4306), tako da se ograja in zid končata skupaj. **Od K1764 (31. 12.)** se ograja konča pri d ≈ 4322, tik pred mestom, kjer se njena črta v ostrem zavoju prepogne nazaj (`railLess`, d 4325–4345): tam je bila kljuka, v kateri se je avto zagozdil ali prišel za ograjo. **Ostane**: v jami na notranji strani zavoja (R ≈ 8 m) se svetle plošče roba bankine še križajo; to riše skupni graditelj za vse prelaze in ga tu nismo spreminjali.
 - **Mesto 3, 4400 L (brežina in zid)**: med krakoma je zdaj en sam zid po vsej dolžini (prag strmine za zid 0,3 namesto 1,2 na d 4255–4345, `bkMore`); temne nazobčane brežine na koncu zidu ni več.
 - **Mesto 4, 4600 D (pobočje)**: pod cesto je enakomeren nasip z naklonom ~0,95 : 1 (d 4500–4650, do 110 m od ograje; tla se samo dvignejo, `fillFix` v `js/world-kanaba-obcestje.js`); temne stene ni več. Ograja, gledalci, hiši in stranska cesta pri 4700 so na istem mestu.
 - **Skupna koda**: `js/world-prelaz.js` ima dve novi stikali (`bkMore`, `railMore`), vklopljeni samo za Kanabo; druge proge ostanejo enake.

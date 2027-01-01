@@ -43,57 +43,57 @@
    }
   },
   "canaries/crash/cs": {
-   "digest": "924c32160e680ca92e95ad50",
+   "digest": "e3586d264503ac7494cf839a",
    "lead": 1602.7,
    "car0": [
-    778.07,
-    -70.97
+    824.29,
+    -79.94
    ],
    "cover": {
-    "dmg": 0.9,
+    "dmg": 0.94,
     "loose": 3,
-    "rescues": 1,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/formula/cs": {
-   "digest": "3ba4dd7e271db9b5274bf7d7",
+   "digest": "0245ed766bd717254b14181c",
    "lead": 1788.2,
    "car0": [
-    868.56,
-    -81.69
+    834.87,
+    -81.27
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 8,
+    "dmg": 0.59,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/lm/cs": {
-   "digest": "642a120b83b6ba84c33de44d",
+   "digest": "caa70ac18deb09fc682881fd",
    "lead": 1748.7,
    "car0": [
-    929.79,
-    -79.85
+    934.1,
+    -82.68
    ],
    "cover": {
-    "dmg": 0.39,
+    "dmg": 0.5,
     "loose": 1,
-    "rescues": 1,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "canaries/car/cs": {
-   "digest": "de2e89ca3752a026e7c7e552",
-   "lead": 1602.5,
+   "digest": "3463b051fefc91fddf901cd2",
+   "lead": 1602.4,
    "car0": [
-    860.12,
-    -81.47
+    723.4,
+    -72.63
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 5,
+    "dmg": 0.99,
+    "loose": 3,
     "rescues": 0,
     "repairs": 0
    }
@@ -144,25 +144,25 @@
    "finished": 13,
    "cars": 13,
    "winner": 173.7,
-   "spins": 1,
+   "spins": 0,
    "walls": 4,
    "rescues": 0,
    "nan": false,
-   "digest": "e64a662c3236770ce172762f"
+   "digest": "88562dbc167d054ea8e9d60d"
   }
  },
  "world": {
   "canaries": {
    "meshes": 2586,
-   "verts": 3437670,
+   "verts": 3435948,
    "instances": 33298,
    "props": 84,
    "crowd": 238,
-   "world": "8484ee6a",
+   "world": "68636e51",
    "propsHash": "3795e5c",
    "floor": "5332f7f1/10696",
    "groups": {
-    "-:MeshLambertMaterial": "24173aa2",
+    "-:MeshLambertMaterial": "4a66064e",
     "-:MeshPhongMaterial": "c94957a6",
     "rob:MeshLambertMaterial": "eae75444",
     "irFar:MeshLambertMaterial": "992f168e",

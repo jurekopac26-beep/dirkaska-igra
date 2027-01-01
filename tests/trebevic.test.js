@@ -146,5 +146,59 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+// no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar
+// and Isuna); what is drawn still holds a car: the guard rails, the bob track's trough, the houses (def.rock, tools/trebevic-ovire.mjs)
+{
+  const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side, turn = 0.8) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit, put back or not and how it stands then
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * turn, 18); let out = -1e9, wall = 0, past = -1e9;
+    for (let k = 0; k < 480 && !P.offN; k++) {
+      Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0;
+      if (!P.offN) { const q = P.q, R = T.rock[side > 0 ? 1 : 0][q.i]; out = Math.max(out, side * q.d - T.w); if (R > 0) past = Math.max(past, side * q.d - R); }
+    }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, along: q.s - s, dmg: P.dmg, fall: !!P.fall };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const say = (a, f) => a.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x[f].toFixed(1)} m${x.wall ? ' wall' : ''}`).join(', ');
+  const free = [[60, 1], [200, -1], [1550, 1], [1880, -1], [2400, -1], [2700, 1], [2850, 1], [3480, 1], [4050, -1], [4100, 1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall and no fall; put back on the road, along it, undamaged', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), say(free, 'out'));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [2700, 3500].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
+  const held = [[60, -1], [285, -1], [550, -1], [990, -1], [1070, -1], [1230, -1], [1600, -1], [3130, -1], [3660, -1], [730, 1], [1360, 1], [1770, 1], [1985, 1]].map(([m, sd]) => go(m, sd, 0.5));
+  check("what is drawn holds a car: the guard rails, the bob track's trough", held.every(x => x.wall > 0 && x.past < 1), say(held, 'past'));
+  // (the car's middle never through a rail's last piece: past it, or held by it, or put back; K1778: the line stopped up to 2.5 m short of the rail's end)
+  const ends = [[95, -1, 1.3], [430, 1, 1.3], [460, -1, 1.3], [665, -1, 1.3], [860, 1, 0.8], [1455, 1, 1.3], [1885, 1, 1.3], [3275, 1, 1.3]].map(([m, sd, turn]) => {
+    const O = sd > 0 ? T.ogr : T.ogl, B = sd > 0 ? T.br : T.bl, at = (i) => [T.px[i] + T.nx[i] * sd * B[i], T.pz[i] + T.nz[i] * sd * B[i]], side = (A, D, x, z) => (D[0] - A[0]) * (z - A[1]) - (D[1] - A[1]) * (x - A[0]);
+    const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, 12); let through = 0;
+    for (let k = 0; k < 360 && !P.offN; k++) { const x = P.x, z = P.z; Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      for (let i = T.idx(T.startS + m - 10); i < T.idx(T.startS + m + 40); i++) if (O[i] === 0 && O[i + 1] === 0) { const A = at(i), D = at(i + 1); if (side(A, D, x, z) * side(A, D, P.x, P.z) < 0 && side([x, z], [P.x, P.z], ...A) * side([x, z], [P.x, P.z], ...D) < 0) through++; } }
+    Math.random = orig; return { m, side: sd, through }; });
+  check('no car through the end of a guard rail', ends.every(x => !x.through), say(ends, 'through'));
+  // (a house a few metres past those 10 m: a car steered at its front does not get into its rooms before it is put back, K1778)
+  const homes = [[4400, 1], [350, -1], [212, -1], [220, -1], [170, 1], [980, 1]].map(([m, sd]) => { const s = T.startS + m; let far = 0, W = 0;
+    for (const v of [16, 24]) { const { r, P } = race(s, sd * (T.w - 1.5), sd * 0.45, v); for (let k = 0; k < 360 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      const a = T.rock[sd > 0 ? 1 : 0][P.q.i]; if (a > 0 && a < 21) { W++; far = Math.max(far, P.q.d * sd - a); } } }
+    Math.random = orig; return { m, side: sd, far: +far.toFixed(2), W }; });
+  check('a house past the 10 m holds a car as well', homes.every(x => x.W && x.far < 0.5), say(homes, 'far'));
+  // (a car that slides along a house: the house's corner came into its side, between the two corners that are checked, and it drove 3-5 m into the rooms;
+  // the fourth one a house past the line's old reach; K1813; the last four the wrong way down the road: where the line closes in on a fast car a corner was
+  // past the thin line in one step, and a house behind the start, K1821. The houses as they are drawn: [x, z, length, width, angle])
+  const rooms = [[-71, -1, 40, 0.8, [-43.16, -16.27, 10.32, 11.3, -1.24]], [-83, -1, 24, 0.65, [-43.16, -16.27, 10.32, 11.3, -1.24]], [409, -1, 24, 1.3, [-86.1, 338.3, 11.6, 8.1, 2.45]], [349, -1, 40, 1.3, [-55.2, 295.9, 9.2, 7.9, -0.7]],
+    [51.4, 1, 13, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [53.7, 1, 20, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [49.1, 1, 28, 2.54, [-43.16, -16.27, 10.32, 11.3, -1.24]], [-146.3, -1, 40, 1.8416, [-128.1, -79.8, 10.1, 9.8, -1.54]]].map(([m, sd, v, turn, [x, z, L, W, g]]) => {
+    const { r, P } = race(T.startS + m, sd * (T.w - 1.5), sd * turn, v), cg = Math.cos(g), sg = Math.sin(g); let deep = 0;
+    for (let k = 0; k < 420 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); if (P.offN) break;
+      const c = Math.cos(P.h), s = Math.sin(P.h); for (const p of [[0, 0], ...P.corners]) { const dx = P.x + p[0] * c - p[1] * s - x, dz = P.z + p[0] * s + p[1] * c - z; deep = Math.max(deep, Math.min(L / 2 - Math.abs(dx * cg + dz * sg), W / 2 - Math.abs(dz * cg - dx * sg))); } }
+    Math.random = orig; return { m, side: sd, deep: +deep.toFixed(2) }; });
+  check('no car slides or flies into a house', rooms.every(x => x.deep < 0.5), say(rooms, 'deep'));
+  const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/trebevic-ovire.mjs'), '--check'], { encoding: 'utf8' });
+  check('def.rock follows the rails, the trough and the houses (tools/trebevic-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

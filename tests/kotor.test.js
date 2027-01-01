@@ -143,9 +143,49 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
     `dry ${M.cs.join('/')} s, wet ${M.wet.cs.join('/')} s, autopilot ${P.finishTime ? P.finishTime.toFixed(1) : '-'} s`);
 }
 
+const W0 = require('./lib/svet.js').buildWorld(C, 'kotor');
+
+// ---- no invisible fence (the user's decision of 31. 12. 2026): def.unfenced, a car too far off the road is put back on it (Race._offRoad, as on Killar
+// and Isuna); what is drawn still holds a car: the stone parapets, the walls and banks between the legs, the houses (def.rock, tools/kotor-ovire.mjs) ----
+{
+  const orig = Math.random, i0 = T.idx(T.startS), i1 = T.idx(T.startS + T.raceLen);
+  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+    Math.random = seeded(3);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();
+    const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    return { r, P };
+  };
+  const go = (m, side) => {   // off the road at 18 m/s for up to 4 s: how far out, the hit (and how far out the line is there), put back or not and how it stands then; left standing off the road: can it back away
+    const s = T.startS + m, { r, P } = race(s, side * (T.w - 1.5), side * 0.35, 18); let out = -1e9, wall = 0, line = 0, past = -1e9, fell = false, free = true;
+    const step = (thr, brk) => { P.inThr = thr; P.inBrk = brk; P.inSteer = 0; r.step(DT); };
+    for (let k = 0; k < 480 && !P.offN; k++) {
+      Math.random = seeded(100 + k); step(0.6, 0); if (P.fall) fell = true; if (P.offN) break;
+      const o = Math.abs(P.q.d), A = T.rock[P.q.d > 0 ? 1 : 0], i = P.q.i, R = [-3, 0, 3].map(e => A[Math.max(0, Math.min(T.N - 1, i + e))]).find(v => v > 0) || 0;
+      if (P.hitWall > wall) { wall = P.hitWall; line = R; } P.hitWall = 0; out = Math.max(out, o - T.w);
+      const f = P.q.s / T.ds, j = Math.min(T.N - 2, Math.floor(f)); if (A[j] > 0 && A[j + 1] > 0) past = Math.max(past, o - (A[j] + (A[j + 1] - A[j]) * (f - j)));   // (the line right beside the car)
+    }
+    const q = T.query(P.x, P.z, P.q.i, {}), on = Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99;
+    if (!P.offN && Math.abs(q.d) > T.w && P.speed < 1) { const x = P.x, z = P.z; free = false;   // (the brake let go once it stands, then pressed again: the reverse gear)
+      for (let k = 0; k < 720 && !free; k++) { Math.random = seeded(900 + k); step(0, k < 60 || (k > 70 && k < 130) || k > 140 ? 1 : 0); free = !!P.offN || Math.hypot(P.x - x, P.z - z) > 2; } }
+    Math.random = orig;
+    return { m, side, out, past, wall, line, fell, free, put: P.offN || 0, on, along: q.s - s, dmg: P.dmg };
+  };
+  const stand = (m, off) => { const { r, P } = race(T.startS + m, off < 0 ? off - T.w : T.w + off, 0, 0); for (let k = 0; k < 120; k++) { Math.random = seeded(700 + k); P.inThr = 0; P.inBrk = 1; P.inSteer = 0; r.step(DT); } Math.random = orig; return P.offN || 0; };
+  const name = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'}`;
+  const free = [[320, 1], [900, 1], [1880, -1], [2480, -1], [2660, -1], [2940, 1], [3360, -1], [4100, 1], [4500, -1], [4720, -1]].map(([m, sd]) => go(m, sd));
+  check('no invisible fence: off the road where nothing is drawn, no wall; put back on the road, along it, undamaged', T.unf && free.every(x => !x.wall && x.put === 1 && x.on && !x.dmg && x.out >= 10 && x.along > -5), free.map(x => `${name(x)} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put === 1 ? '' : ' not put back'}`).join(', '));
+  check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [2480, 4500].every(m => stand(m, -9) === 0 && stand(m, -11) >= 1));
+  let par = 0, open = 0; const { barKind } = W0.out; for (let i = i0; i <= i1; i++) for (const k of [0, 1]) if (barKind(i, k ? 1 : -1) >= 0) { par++; if (!(T.rock[k][i] > 0 && T.rock[k][i] <= (k ? T.br : T.bl)[i] + 0.5)) open++; }
+  check('every drawn stone parapet stands on the line that holds a car (def.rock)', par > 1000 && open === 0, `${par} samples, ${open} without`);
+  const all = []; for (let m = 0; m < 4990; m += 40) for (const sd of [-1, 1]) all.push(go(m, sd));
+  const held = all.filter(x => x.wall > 0 && !x.put), bad = all.filter(x => (x.wall && !x.line) || x.fell || !x.free || (x.put && !(x.put === 1 && x.on && x.along > -20)));
+  check('the whole road, both sides: no wall where nothing is drawn, no fall, nobody gets stuck, whoever is put back stands on the road along it', !bad.length, `${all.filter(x => x.put).length} of ${all.length} put back, ${held.length} held${bad.map(x => ', ' + name(x)).join('')}`);
+  check('what is drawn holds a car: none gets more than 1 m past the line', held.length > 100 && held.every(x => x.past < 1), `${held.length} held, the farthest ${Math.max(...held.map(x => x.past)).toFixed(2)} m`);
+}
+
 // ---- the drawn ground (P307, 24. 12. 2026; the world built here, tests/lib/svet.js): the very steep fill at ~4120 m and the gully's walls at ~4806 m ----
 {
-  const { T: W, out, ctx } = require('./lib/svet.js').buildWorld(C, 'kotor'), A = ctx.World.api, VG = A.VR.G, n = A.VRT + 1, V = new Map(), tiles = out.ground.children.filter(m => m.isMesh);
+  const { T: W, out, ctx } = W0, A = ctx.World.api, VG = A.VR.G, n = A.VRT + 1, V = new Map(), tiles = out.ground.children.filter(m => m.isMesh);
   let walls = 0, light = 0, rough = 0;
   for (const m of tiles) { const a = m.geometry.attributes, p = a.position.array, c = a.color.array, N = a.normal.array, full = a.position.count === n * n || m.geometry.userData.kotorGully;
     if (full && Math.abs(p[3] - p[0] - A.VRC) < 0.01) for (let q = 0; q < n * n; q++) V.set(Math.round((p[q * 3] - VG.x0) / A.VRC) + ',' + Math.round((p[q * 3 + 2] - VG.z0) / A.VRC), [p[q * 3 + 1], c[q * 3], c[q * 3 + 1], c[q * 3 + 2], N[q * 3], N[q * 3 + 1], N[q * 3 + 2]]);

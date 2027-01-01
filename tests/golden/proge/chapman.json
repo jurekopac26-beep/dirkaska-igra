@@ -43,11 +43,11 @@
    }
   },
   "chapman/crash/cs": {
-   "digest": "6dd264acfaa26f87663abb07",
-   "lead": 2030.1,
+   "digest": "128175640b5afd7dfd13b5c7",
+   "lead": 2030.8,
    "car0": [
-    882.85,
-    1565.56
+    897.71,
+    1595.3
    ],
    "cover": {
     "dmg": 1,
@@ -57,15 +57,15 @@
    }
   },
   "chapman/formula/cs": {
-   "digest": "cb202a902c0f4fdd85ac832b",
-   "lead": 2419.8,
+   "digest": "a6d377e6c1b5273e5d3f9ce5",
+   "lead": 2424.8,
    "car0": [
-    815.03,
-    1918.31
+    814.67,
+    1927.39
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 3,
+    "dmg": 0.67,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
@@ -85,11 +85,11 @@
    }
   },
   "chapman/car/cs": {
-   "digest": "dd9d2ae65c5ef1430e91be71",
-   "lead": 2057.8,
+   "digest": "6b2929316304bafe42845270",
+   "lead": 2057.6,
    "car0": [
-    934.31,
-    1664.15
+    933.46,
+    1662.58
    ],
    "cover": {
     "dmg": 0.53,

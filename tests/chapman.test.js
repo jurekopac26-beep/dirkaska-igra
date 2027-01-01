@@ -5,7 +5,7 @@
 // Vršič's traffic still keeps right. A whole race up to the view point (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the top and
 // the traffic keeps moving, on its own (left) half. The medal times of the time trial: the stock rally car on the autopilot. The hills behind the
-// barrier line (def.hills): a car up onto their foot, put back from them; the sea side's wall as it was. The start's hill beside the old road
+// barrier line (def.hills): a car up onto their foot, put back from them; the sea side's low walls hold it. The start's hill beside the old road
 // (def.hills.S, the report of 11. 11. 2026): the car driven into it from the report's point climbs it, no knock, still in the race. Across
 // the side roads' mouths on the mountain side: a soft stop up the hill past their far edge, never one at once.
 //   node tests/chapman.test.js
@@ -117,7 +117,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // and 60° to the road (the height and the tilt set the limit at 521 m, a rockfall net at 3000 m, the right side at 2050 m) climbs it: higher,
 // tilted, never past the soft limit (short of the net), no wall's knock (no damage, no sparks), never a stop at once (the even stop the room
 // leaves: at most 20 g over a tenth of a second, a wall takes it in a step), not rolled over; down from the hill again (the slope's pull), or held
-// against it with the throttle, stuck and put back (the button, Race.rescue). On the sea side the wall stays; no other track has hills
+// against it with the throttle, stuck and put back (the button, Race.rescue). On the sea side the low wall holds; no other track has hills
 // but Sa Calobra (where no wall is drawn: tests/sacalobra.test.js), Shipka (the bank at 4446 to 4488 m: tests/sipka.test.js) and Livorno
 // (no rail where the hill is: tests/livorno.test.js)
 {
@@ -158,8 +158,8 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       all.every(x => x.g10 <= (hard(x) ? 20 : 10) && x.g1 <= (hard(x) ? 25 : 13)), `the hardest over 0.1 s ${f(worst('g10').g10)} g (${say(worst('g10'))}), in a step ${f(worst('g1').g1)} g (${say(worst('g1'))})`);
     check('hills: down from the hill again, or held against it stuck and put back (the button) within 6 s',
       all.every(x => x.back != null || (x.resc && Math.abs(x.resc.d) < T.w && Math.abs(x.resc.dy) < 0.05)), `back ${all.filter(x => x.back != null).length}, put back ${all.filter(x => x.resc).length} of ${all.length}` + all.filter(x => x.back == null && !x.resc).map(x => `; neither: ${say(x)}`).join(''));
-    const sea = drive(893, 1, 20, 15, 0.3, 3), held = drive(521, -1, 70, 6, 0.8, 8);
-    check('hills: at 893 m on the sea side the wall stays at the barrier line (no hill, the car not lifted)', sea.past < 0.05 && sea.lift < 0.02, `its corner ${f(sea.past, 2)} m past the line, up ${f(sea.lift, 2)} m`);
+    const sea = drive(840, 1, 20, 15, 0.3, 1.5), held = drive(521, -1, 70, 6, 0.8, 8);
+    check('hills: at 840 m on the sea side the low wall drawn there holds at the barrier line (no hill, the car not lifted)', sea.past < 0.05 && sea.lift < 0.02, `its corner ${f(sea.past, 2)} m past the line, up ${f(sea.lift, 2)} m`);
     check('hills: a car held against the hill with the throttle is stuck within 4 s and put back on the road (the button, Race.rescue)', held.resc && held.resc.t < 4 && Math.abs(held.resc.d) < T.w && Math.abs(held.resc.dy) < 0.05,
       held.resc ? `put back after ${f(held.resc.t)} s, ${f(held.resc.d)} m from the middle, ${f(held.resc.dy, 2)} m from the road` : 'never stuck');
   }
@@ -221,6 +221,34 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   const all = [75, 2700, 2725].map(mouth), f = (x, k) => x.toFixed(k == null ? 1 : k);
   check('the side roads\' mouths on the mountain side (75, 2700, 2725 m) driven across at 115 km/h, 30°: no stop at once (a step at most 40 g), no knock, no damage',
     all.every(x => x.onK && x.g1 <= 40 && x.wall <= 1 && x.dmg === 0), all.map(x => `${x.sR} m: ${f(x.g1)} g${x.wall ? ', touch ' + f(x.wall) + ' m/s' : ''}${x.dmg ? ', damage ' + f(x.dmg, 2) : ''}${x.onK ? '' : ', not in the side road'}`).join('; '));
+}
+
+// 9. no invisible fence (the user's decision of 31. 12. 2026: none where the real road has none): def.unfenced, a car too far off the road is put
+// back on it (Race._offRoad, as on Killar and Isuna); what is there still holds a car: the low walls, the rail, the bridge's parapets, a cut in the
+// slope, the edge of the drop before the start (def.rock, tools/chapman-ovire.mjs)
+{
+  const orig = Math.random, near = [T.bl, T.br], drawn = [T.ogl, T.ogr];
+  const go = (m, side, turn, v) => {   // off the road, turned by turn, at v m/s for up to 5 s: the hit, how far out, put back or not and how it stands then
+    Math.random = seeded(3);
+    const r = new C.Race(T, opts({ tt: true, numAI: 0, playerGrid: 1, damage: 2 })), P = r.player, i = T.idx(T.startS + m), h = T.hd[i] + side * turn, d = side * (T.w - 1.5); r.start();
+    P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+    let out = -1e9, past = -1e9, wall = 0, fall = false;
+    for (let k = 0; k < 600 && !P.offN; k++) { Math.random = seeded(100 + k); P.inThr = 0.6; P.inBrk = 0; P.inSteer = 0; r.step(DT); wall = Math.max(wall, P.hitWall || 0); P.hitWall = 0; if (P.fall) fall = true;
+      if (!P.offN) { out = Math.max(out, side * P.q.d - T.w); past = Math.max(past, side * P.q.d - (side > 0 ? P.q.br : P.q.bl)); } }
+    Math.random = orig; const q = T.query(P.x, P.z, P.q.i, {});
+    return { m, side, out, past, wall, fall, put: P.offN || 0, on: Math.abs(q.d) < T.w && Math.cos(P.h - T.hd[q.i]) > 0.99, dmg: P.dmg };
+  };
+  const say = (x) => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.out.toFixed(1)} m${x.wall ? ' WALL' : ''}${x.put ? '' : ' not put back'}`;
+  let gap = 0, bare = [0, 0], fence = 0;
+  for (const k of [0, 1]) for (let i = 0; i < T.N; i++) { const a = T.rock[k][i], m = i * T.ds - T.startS;
+    if (!a && !T.hill.on[k][i]) bare[k] += T.ds;
+    if (drawn[k][i] >= 0) { fence++; if (!(a > 0 && a < near[k][i] + 2.5)) gap++; }
+    if (m >= def.bridges[0][0] && m <= def.bridges[0][1] && !(a > 0 && a < near[k][i] + 1)) gap++; }
+  check('no invisible fence: over 1000 m of the sea side open; every drawn wall, the rail and the bridge on the line that holds', T.unf && bare[1] > 1000 && fence > 600 && gap === 0, `open left ${bare[0].toFixed(0)} m, right ${bare[1].toFixed(0)} m; drawn ${fence} samples, ${gap} without a hold`);
+  const free = [[70, 1], [850, 1], [925, 1], [2160, 1], [2545, 1], [2800, 1], [2860, 1], [4660, 1], [4740, 1]].map(([m, sd]) => go(m, sd, 0.5, 18));
+  check('no invisible fence: off the road where nothing is drawn, no wall, no fall; put back on the road, along it, undamaged, at once past the 10 m (the ground breaks off there: the car would hang over it or stand in the slope)', free.every(x => !x.wall && !x.fall && x.put === 1 && x.on && !x.dmg && x.out > 9.5 && x.out < 11.5), free.map(say).join(', '));
+  const held = [[120, 1], [170, 1], [530, 1], [670, 1], [1000, 1], [1350, 1], [1603, 1], [1603, -1], [2960, 1], [3700, 1], [-280, 1]].flatMap(([m, sd]) => [15, 40].map(v => go(m, sd, m > 1600 && m < 1610 ? 1.1 : 0.6, v)));
+  check('what is there holds a car, also a fast one: the low walls, the rail, both parapets of the bridge (no fall), the edge of the drop before the start', held.every(x => x.wall > 0 && x.past < 2 && !x.fall), held.map(x => `${x.m}${x.side > 0 ? 'R' : 'L'} ${x.past.toFixed(1)} m${x.wall ? "" : " no wall"}${x.fall ? " FALL" : ""}`).join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

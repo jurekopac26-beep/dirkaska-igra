@@ -43,58 +43,58 @@
    }
   },
   "ngorongoro/crash/cs": {
-   "digest": "234934417719b85d846c1065",
-   "lead": 1862.4,
+   "digest": "b5c8ec975efd5a23592f4a92",
+   "lead": 1864.2,
    "car0": [
-    611.85,
-    1052.48
+    614.07,
+    1047.39
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 2,
-    "rescues": 0,
+    "dmg": 0.71,
+    "loose": 3,
+    "rescues": 1,
     "repairs": 0
    }
   },
   "ngorongoro/formula/cs": {
-   "digest": "1f662468f56313a03ef85145",
-   "lead": 2027.9,
+   "digest": "d44bf53c3efae0b70e6fe5bd",
+   "lead": 2028.1,
    "car0": [
-    604.17,
-    1111.97
+    615.5,
+    1064.83
    ],
    "cover": {
-    "dmg": 0.63,
-    "loose": 1,
-    "rescues": 1,
+    "dmg": 0.75,
+    "loose": 3,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "ngorongoro/lm/cs": {
-   "digest": "37ee2bb06e5d93f36239af2e",
+   "digest": "7faa60690e619260de9b3013",
    "lead": 1990.7,
    "car0": [
-    604.82,
-    1108.25
+    633.39,
+    1145.46
    ],
    "cover": {
-    "dmg": 0.57,
-    "loose": 1,
-    "rescues": 1,
+    "dmg": 0.87,
+    "loose": 4,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "ngorongoro/car/cs": {
-   "digest": "31cd45ba8a5797f8b16222f3",
-   "lead": 1862.6,
+   "digest": "cad05c7e55be28946e4dba50",
+   "lead": 1864.2,
    "car0": [
-    550.59,
-    947.96
+    594.52,
+    985.95
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 5,
-    "rescues": 0,
+    "dmg": 0.71,
+    "loose": 3,
+    "rescues": 1,
     "repairs": 0
    }
   }

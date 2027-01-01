@@ -43,7 +43,7 @@
    }
   },
   "balea/crash/cs": {
-   "digest": "6fb83b777ed706d52584193b",
+   "digest": "fd9f93f983151b2791e1c549",
    "lead": 1694.6,
    "car0": [
     6.77,
@@ -57,11 +57,11 @@
    }
   },
   "balea/formula/cs": {
-   "digest": "e9ee9e2e1639dcbe929127da",
+   "digest": "5689324d0e3458c98b0fbbda",
    "lead": 1821.5,
    "car0": [
-    -51.86,
-    72.58
+    -110.92,
+    57.05
    ],
    "cover": {
     "dmg": 1,
@@ -71,28 +71,28 @@
    }
   },
   "balea/lm/cs": {
-   "digest": "37ea9a215cddaf3dd8a29a4a",
+   "digest": "73dc3efab9c005be6167ee59",
    "lead": 1786.4,
    "car0": [
-    -143.47,
-    47.37
+    -149.89,
+    45.21
    ],
    "cover": {
     "dmg": 0.57,
     "loose": 2,
-    "rescues": 1,
+    "rescues": 0,
     "repairs": 0
    }
   },
   "balea/car/cs": {
-   "digest": "91640244281f8dacb695fe2c",
+   "digest": "5579a5306f7e0afb814b1df1",
    "lead": 1694.1,
    "car0": [
-    24.74,
-    89.47
+    37.11,
+    89.9
    ],
    "cover": {
-    "dmg": 0.78,
+    "dmg": 0.77,
     "loose": 3,
     "rescues": 1,
     "repairs": 0

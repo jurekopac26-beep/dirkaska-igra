@@ -43,57 +43,57 @@
    }
   },
   "ujarras/crash/cs": {
-   "digest": "782fa6de4c650d246569f412",
-   "lead": 2088.7,
+   "digest": "1b1580a2c6799f35bee5b481",
+   "lead": 2088.8,
    "car0": [
-    -1163.09,
-    -172.64
+    -1116.91,
+    -206.33
    ],
    "cover": {
-    "dmg": 0.34,
-    "loose": 1,
+    "dmg": 0.78,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/formula/cs": {
-   "digest": "b9d3f3a559705434ea748260",
-   "lead": 2549.4,
+   "digest": "7f4d7220bec18ac3fb1a86aa",
+   "lead": 2538.3,
    "car0": [
-    -1486.48,
-    -411.44
+    -1472.52,
+    -349.74
    ],
    "cover": {
-    "dmg": 0.68,
-    "loose": 1,
+    "dmg": 0.37,
+    "loose": 4,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/lm/cs": {
-   "digest": "d7da17694b96fca36d8232f7",
-   "lead": 2532.1,
+   "digest": "1c247c4f920fb4dad8edc8cc",
+   "lead": 2499.6,
    "car0": [
-    -1488.81,
-    -415
+    -1434.89,
+    -227.9
    ],
    "cover": {
-    "dmg": 0.58,
-    "loose": 1,
+    "dmg": 0.49,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "ujarras/car/cs": {
-   "digest": "2a10084dc9050871d54177f4",
+   "digest": "560a605fa9c6c3fa4742049d",
    "lead": 2088.6,
    "car0": [
-    -1019.16,
-    -176.36
+    -1044.99,
+    -185.09
    ],
    "cover": {
-    "dmg": 1,
-    "loose": 4,
+    "dmg": 0.57,
+    "loose": 1,
     "rescues": 0,
     "repairs": 0
    }
