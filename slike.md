@@ -52,3 +52,14 @@ Prej je stanje po 4. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
 
 - 1770 m: ob zunanjem robu bele črte levo ni več vijoličaste črte, na asfaltu pred avtom ni več poševne mreže. [prej](k4p-prej-1770.jpg) · [potem](k4p-potem-1770.jpg)
 - 2160 m: ob zunanjem robu bele črte levo ni več vijoličaste črte. [prej](k4p-prej-2160.jpg) · [potem](k4p-potem-2160.jpg)
+
+## 5. krog (krog videza 22)
+
+Prej je stanje po 4. krogu s popravkoma (9bd9bb60f). Kamera za avtom, suho, čez dan, 2560×1440.
+
+- 900 m: izletna cona desno ima ton steze (prej je bila svetlejša), levo za ograjo so zaplate suhe trave. [prej](k5-prej-900.jpg) · [potem](k5-potem-900.jpg)
+- 1300 m: breze imajo tanka, rahlo ukrivljena debla (prej ravne belo-črne palice), desno je suha trava. [prej](k5-prej-1300.jpg) · [potem](k5-potem-1300.jpg)
+- 2290 m: izletna cona levo je temnejša od steze, kot na fotografiji, čez stezo zavije dvojna sled gum. [prej](k5-prej-2290.jpg) · [potem](k5-potem-2290.jpg)
+- 4880 m: posamezna dvojna sled gum pred avtom, desno za ograjo suha trava. [prej](k5-prej-4880.jpg) · [potem](k5-potem-4880.jpg)
+- 5640 m: čez travo med peskom in ograjo levo ne tečejo več svetle in temne proge. [prej](k5-prej-5640.jpg) · [potem](k5-potem-5640.jpg)
+- 6585 m: izletna cona levo ima ton steze. [prej](k5-prej-6585.jpg) · [potem](k5-potem-6585.jpg)
