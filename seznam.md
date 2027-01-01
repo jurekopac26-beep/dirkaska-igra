@@ -1,6 +1,6 @@
 # Seznam nalog partyslo, 1. 1. 2027
 
-Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pred zagonom.
+Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pred zagonom. Račun dovoli hkrati 30 sej (29 in koordinacija); popravki imajo prednost pred grafiko.
 
 ## Popravki, osnova motorjev, pregled
 | Naloga | Veja | Datoteke |
@@ -38,84 +38,84 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | P2e | 80 vozil po M0, dva vala po 40 |
 
 ## Grafika prog (P18), datoteke samo svoje proge
-| Proga | Veja | Popravki iste proge |
-|---|---|---|
-| chapman | `proge/chapman-P18-0101` | P14 |
-| monaco | `proge/monaco-P18-0101` | P26 |
-| pikes | `proge/pikes-P18-0101` |  |
-| pikesg | `proge/pikesg-P18-0101` |  |
-| zurich | `proge/zurich-P18-0101` | P26 |
-| koror | `proge/koror-P18-0101` | P14 |
-| tapini | `proge/tapini-P18-0101` |  |
-| spa | `proge/spa-P18-0101` |  |
-| mapileng | `proge/mapileng-P18-0101` | P14, P26 |
-| aguascalientes | `proge/aguascalientes-P18-0101` |  |
-| balea | `proge/balea-P18-0101` |  |
-| batangas | `proge/batangas-P18-0101` |  |
-| bathurst | `proge/bathurst-P18-0101` |  |
-| bikernieki | `proge/bikernieki-P18-0101` |  |
-| buriram | `proge/buriram-P18-0101` |  |
-| canaries | `proge/canaries-P18-0101` | P14 |
-| caracoles | `proge/caracoles-P18-0101` | P14 |
-| chamarel | `proge/chamarel-P18-0101` |  |
-| cusco | `proge/cusco-P18-0101` |  |
-| dades | `proge/dades-P18-0101` | P4 (veja proge/dades-crte-K1854-3112) |
-| eljem | `proge/eljem-P18-0101` |  |
-| ella | `proge/ella-P18-0101` |  |
-| envalira | `proge/envalira-P18-0101` |  |
-| ghoufi | `proge/ghoufi-P18-0101` |  |
-| gudauri | `proge/gudauri-P18-0101` | P6 (samo Gudauri) |
-| hafit | `proge/hafit-P18-0101` |  |
-| hakone | `proge/hakone-P18-0101` |  |
-| hiva | `proge/hiva-P18-0101` |  |
-| isalo | `proge/isalo-P18-0101` |  |
-| isuna | `proge/isuna-P18-0101` | P14 |
-| izoard | `proge/izoard-P18-0101` |  |
-| kagerod | `proge/kagerod-P18-0101` |  |
-| kanaba | `proge/kanaba-P18-0101` | P5 |
-| katu | `proge/katu-P18-0101` |  |
-| kildare | `proge/kildare-P18-0101` |  |
-| killar | `proge/killar-P18-0101` | P27 |
-| koli | `proge/koli-P18-0101` |  |
-| kotor | `proge/kotor-P18-0101` | P5 |
-| krasnahorka | `proge/krasnahorka-P18-0101` | P5 |
-| kudowa | `proge/kudowa-P18-0101` |  |
-| livorno | `proge/livorno-P18-0101` |  |
-| llogara | `proge/llogara-P18-0101` | P14 |
-| lombok | `proge/lombok-P18-0101` |  |
-| london | `proge/london-P18-0101` |  |
-| luanda | `proge/luanda-P18-0101` |  |
-| lusail | `proge/lusail-P18-0101` |  |
-| medeu | `proge/medeu-P18-0101` |  |
-| mombasa | `proge/mombasa-P18-0101` |  |
-| montreal | `proge/montreal-P18-0101` |  |
-| ngorongoro | `proge/ngorongoro-P18-0101` | P14 |
-| nring | `proge/nring-P18-0101` |  |
-| ouninpohja | `proge/ouninpohja-P18-0101` |  |
-| pembrey | `proge/pembrey-P18-0101` |  |
-| portobelo | `proge/portobelo-P18-0101` |  |
-| portomoniz | `proge/portomoniz-P18-0101` | P5 |
-| quezaltepeque | `proge/quezaltepeque-P18-0101` |  |
-| rastro | `proge/rastro-P18-0101` |  |
-| rbring | `proge/rbring-P18-0101` |  |
-| rio | `proge/rio-P18-0101` | P4 (veja proge/rio-crte-K1853-3112) |
-| riohondo | `proge/riohondo-P18-0101` |  |
-| sacalobra | `proge/sacalobra-P18-0101` |  |
-| sakhir | `proge/sakhir-P18-0101` |  |
-| santoantao | `proge/santoantao-P18-0101` |  |
-| savusavu | `proge/savusavu-P18-0101` |  |
-| seoul | `proge/seoul-P18-0101` |  |
-| sepang | `proge/sepang-P18-0101` | P8 (samo Sepang) |
-| silkeborg | `proge/silkeborg-P18-0101` |  |
-| sipka | `proge/sipka-P18-0101` |  |
-| sogeri | `proge/sogeri-P18-0101` |  |
-| sosnova | `proge/sosnova-P18-0101` |  |
-| suzuka | `proge/suzuka-P18-0101` | P4 (veja proge/suzuka-crte-K1852-3112) |
-| tatev | `proge/tatev-P18-0101` |  |
-| tianmen | `proge/tianmen-P18-0101` |  |
-| trebevic | `proge/trebevic-P18-0101` |  |
-| tuzla | `proge/tuzla-P18-0101` |  |
-| ujarras | `proge/ujarras-P18-0101` |  |
-| vaoala | `proge/vaoala-P18-0101` |  |
-| vrsic | `proge/vrsic-P18-0101` | P4 (veja proge/vrsic-crte-K1856-3112) |
-| zandvoort | `proge/zandvoort-P18-0101` |  |
+| Proga | Veja | Popravki iste proge | Stanje |
+|---|---|---|---|
+| chapman | `proge/chapman-P18-0101` | P14 | teče |
+| monaco | `proge/monaco-P18-0101` | P26 | teče |
+| pikes | `proge/pikes-P18-0101` |  | teče |
+| pikesg | `proge/pikesg-P18-0101` |  | teče |
+| zurich | `proge/zurich-P18-0101` | P26 | teče |
+| koror | `proge/koror-P18-0101` | P14 | teče |
+| tapini | `proge/tapini-P18-0101` |  | teče |
+| spa | `proge/spa-P18-0101` |  | teče |
+| mapileng | `proge/mapileng-P18-0101` | P14, P26 | teče |
+| aguascalientes | `proge/aguascalientes-P18-0101` |  | teče |
+| balea | `proge/balea-P18-0101` |  | teče |
+| batangas | `proge/batangas-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| bathurst | `proge/bathurst-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| bikernieki | `proge/bikernieki-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| buriram | `proge/buriram-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| canaries | `proge/canaries-P18-0101` | P14 | ustvarjena, čaka prosto mesto |
+| caracoles | `proge/caracoles-P18-0101` | P14 | ustvarjena, čaka prosto mesto |
+| chamarel | `proge/chamarel-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| cusco | `proge/cusco-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| dades | `proge/dades-P18-0101` | P4 (veja proge/dades-crte-K1854-3112) | ustvarjena, čaka prosto mesto |
+| eljem | `proge/eljem-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| ella | `proge/ella-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| envalira | `proge/envalira-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| ghoufi | `proge/ghoufi-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| gudauri | `proge/gudauri-P18-0101` | P6 (samo Gudauri) | ustvarjena, čaka prosto mesto |
+| hafit | `proge/hafit-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| hakone | `proge/hakone-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| hiva | `proge/hiva-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| isalo | `proge/isalo-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| isuna | `proge/isuna-P18-0101` | P14 | še ni ustvarjena |
+| izoard | `proge/izoard-P18-0101` |  | še ni ustvarjena |
+| kagerod | `proge/kagerod-P18-0101` |  | še ni ustvarjena |
+| kanaba | `proge/kanaba-P18-0101` | P5 | še ni ustvarjena |
+| katu | `proge/katu-P18-0101` |  | še ni ustvarjena |
+| kildare | `proge/kildare-P18-0101` |  | še ni ustvarjena |
+| killar | `proge/killar-P18-0101` | P27 | še ni ustvarjena |
+| koli | `proge/koli-P18-0101` |  | še ni ustvarjena |
+| kotor | `proge/kotor-P18-0101` | P5 | še ni ustvarjena |
+| krasnahorka | `proge/krasnahorka-P18-0101` | P5 | še ni ustvarjena |
+| kudowa | `proge/kudowa-P18-0101` |  | še ni ustvarjena |
+| livorno | `proge/livorno-P18-0101` |  | še ni ustvarjena |
+| llogara | `proge/llogara-P18-0101` | P14 | še ni ustvarjena |
+| lombok | `proge/lombok-P18-0101` |  | še ni ustvarjena |
+| london | `proge/london-P18-0101` |  | še ni ustvarjena |
+| luanda | `proge/luanda-P18-0101` |  | še ni ustvarjena |
+| lusail | `proge/lusail-P18-0101` |  | še ni ustvarjena |
+| medeu | `proge/medeu-P18-0101` |  | še ni ustvarjena |
+| mombasa | `proge/mombasa-P18-0101` |  | še ni ustvarjena |
+| montreal | `proge/montreal-P18-0101` |  | še ni ustvarjena |
+| ngorongoro | `proge/ngorongoro-P18-0101` | P14 | še ni ustvarjena |
+| nring | `proge/nring-P18-0101` |  | še ni ustvarjena |
+| ouninpohja | `proge/ouninpohja-P18-0101` |  | še ni ustvarjena |
+| pembrey | `proge/pembrey-P18-0101` |  | še ni ustvarjena |
+| portobelo | `proge/portobelo-P18-0101` |  | še ni ustvarjena |
+| portomoniz | `proge/portomoniz-P18-0101` | P5 | še ni ustvarjena |
+| quezaltepeque | `proge/quezaltepeque-P18-0101` |  | še ni ustvarjena |
+| rastro | `proge/rastro-P18-0101` |  | še ni ustvarjena |
+| rbring | `proge/rbring-P18-0101` |  | še ni ustvarjena |
+| rio | `proge/rio-P18-0101` | P4 (veja proge/rio-crte-K1853-3112) | še ni ustvarjena |
+| riohondo | `proge/riohondo-P18-0101` |  | še ni ustvarjena |
+| sacalobra | `proge/sacalobra-P18-0101` |  | še ni ustvarjena |
+| sakhir | `proge/sakhir-P18-0101` |  | še ni ustvarjena |
+| santoantao | `proge/santoantao-P18-0101` |  | še ni ustvarjena |
+| savusavu | `proge/savusavu-P18-0101` |  | še ni ustvarjena |
+| seoul | `proge/seoul-P18-0101` |  | še ni ustvarjena |
+| sepang | `proge/sepang-P18-0101` | P8 (samo Sepang) | še ni ustvarjena |
+| silkeborg | `proge/silkeborg-P18-0101` |  | še ni ustvarjena |
+| sipka | `proge/sipka-P18-0101` |  | še ni ustvarjena |
+| sogeri | `proge/sogeri-P18-0101` |  | še ni ustvarjena |
+| sosnova | `proge/sosnova-P18-0101` |  | še ni ustvarjena |
+| suzuka | `proge/suzuka-P18-0101` | P4 (veja proge/suzuka-crte-K1852-3112) | še ni ustvarjena |
+| tatev | `proge/tatev-P18-0101` |  | še ni ustvarjena |
+| tianmen | `proge/tianmen-P18-0101` |  | še ni ustvarjena |
+| trebevic | `proge/trebevic-P18-0101` |  | še ni ustvarjena |
+| tuzla | `proge/tuzla-P18-0101` |  | še ni ustvarjena |
+| ujarras | `proge/ujarras-P18-0101` |  | še ni ustvarjena |
+| vaoala | `proge/vaoala-P18-0101` |  | še ni ustvarjena |
+| vrsic | `proge/vrsic-P18-0101` | P4 (veja proge/vrsic-crte-K1856-3112) | še ni ustvarjena |
+| zandvoort | `proge/zandvoort-P18-0101` |  | še ni ustvarjena |
