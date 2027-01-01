@@ -893,35 +893,61 @@
        fence over them all the way round ---- */
     const rMat = ordM(zhSurf(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'wall'), 0.04, 512, true);
     const CON = [0.74, 0.74, 0.72], COND = [0.58, 0.58, 0.57], RED = [0.78, 0.18, 0.16], WHT = [0.92, 0.92, 0.9];
-    /* where a tram's track leaves the race road through the barrier (js/tramvaj.js): these pieces of the blocks and the fence are meshes of their own; a race
-       with traffic hides them and shows a gate that opens for the tram (js/render.js, Render's road). In every other race they stand as all the others. */
-    const TV = typeof Tramvaj !== 'undefined' ? Tramvaj : null, tramL = TV && TV.NET[T.def.id] ? TV.lay(T, TV.NET[T.def.id]) : null, gateAt = [new Uint8Array(N), new Uint8Array(N)], tramG = new THREE.Group(); root.add(tramG); out.tramGates = tramG;
-    if (tramL) for (const g of tramL.gates) for (let i = g.i0; i < g.i1; i++) gateAt[g.sd > 0 ? 1 : 0][i % N] = 1;
-    const addG = (g, mat, cast) => { if (g.empty) return; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; tramG.add(m); };
+    /* where tram tracks leave the race road through the barrier nothing stands over the rails, in any race (user 1. 1. 2027, P26): the routes' own gates
+       (js/tramvaj.js) and every other drawn track that crosses the barrier's line at 24 degrees or more (a track that only runs along under it stays
+       fenced). The blocks and the fence end at both sides of the opening (closed ends, the last two blocks red and white, a post at the fence's end), and
+       across the ground lies only a red and white sill 10 cm high, open at each rail: the cars' limit is still there (Core's T.bl, T.br). Render's trams
+       draw no boards of their own then, only the posts with the warning lamps at the opening's ends (out.tramSill; js/tramvaj.js, view). */
+    const TV = typeof Tramvaj !== 'undefined' ? Tramvaj : null, tramL = TV && TV.NET[T.def.id] ? TV.lay(T, TV.NET[T.def.id]) : null, openAt = [new Uint8Array(N), new Uint8Array(N)];
+    if (tramL) for (const g of tramL.gates) for (let i = g.i0; i < g.i1; i++) openAt[g.sd > 0 ? 1 : 0][i % N] = 1;
+    const RAILG = new Map(), rKey = (x, z) => Math.floor(x / 24) * 4096 + Math.floor(z / 24), railsAt = (x, z) => RAILG.get(rKey(x, z)) || [];   // (the tracks' middles by cells of 24 m)
+    for (const f of (ZD.trams || []).concat(ZH7.cross.map(p => p.map(v => v / 10)))) for (let q = 0; q + 3 < f.length; q += 2) { const r = [f[q], f[q + 1], f[q + 2], f[q + 3]], c = new Set();
+      for (let t = 0, n = Math.ceil(Math.hypot(r[2] - r[0], r[3] - r[1]) / 8) + 1; t <= n; t++) for (const [ex, ez] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) c.add(rKey(lerp(r[0], r[2], t / n) + ex, lerp(r[1], r[3], t / n) + ez));
+      for (const k of c) { if (!RAILG.has(k)) RAILG.set(k, []); RAILG.get(k).push(r); } }
+    for (const side of [-1, 1]) { const O = openAt[side > 0 ? 1 : 0], B = side > 0 ? T.br : T.bl;
+      for (let i = 0; i < N; i++) { const a = Pt(i, side * (B[i] + 0.35), 0), b = Pt((i + 1) % N, side * (B[(i + 1) % N] + 0.35), 0), ux = b[0] - a[0], uz = b[2] - a[2], l = Math.hypot(ux, uz) || 1;
+        for (const [x0, z0, x1, z1] of railsAt(a[0], a[2])) { const vx = x1 - x0, vz = z1 - z0, D = ux * vz - uz * vx, lv = Math.hypot(vx, vz) || 1, sn = Math.abs(D) / (l * lv); if (sn < 0.4) continue;
+          const t = ((x0 - a[0]) * vz - (z0 - a[2]) * vx) / D, u = ((x0 - a[0]) * uz - (z0 - a[2]) * ux) / D; if (t < 0 || t >= 1 || u < -0.001 || u > 1.001) continue;
+          const w = (1.35 + 0.25 * Math.sqrt(1 - Math.min(1, sn * sn))) / sn / ds; for (let k = Math.floor(i + t - w); k < i + t + w; k++) O[(k + N) % N] = 1; } }   // (a tram's half width, along the barrier)
+      for (let i = 0, last = -99; i < N; i++) if (O[i]) { if (i - last > 1 && i - last <= 4) for (let k = last + 1; k < i; k++) O[k] = 1; last = i; } }   // (no single blocks left between two openings)
+    if (tramL) out.tramSill = (g) => { const O = openAt[g.sd > 0 ? 1 : 0]; let a = g.i0, b = g.i1; while (O[(a - 1 + N) % N]) a--; while (O[b % N]) b++; return { i0: a, i1: b }; };   // (a route's gate: its opening's ends)
+    const railD = (x, z, [ax, az, bx, bz]) => { const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1); return Math.hypot(x - ax - ux * t, z - az - uz * t); };
+    const sill = (g, i, j, side) => {   // (one sample's 2 m: pieces of a metre, red and white in turn, none within 17 cm of a rail's middle)
+      const [mx, , mz] = Pt(i, side * (side > 0 ? T.br[i] : T.bl[i]), 0), near = railsAt(mx, mz).filter(r => railD(mx, mz, r) < 5), bi = side > 0 ? T.br[i] : T.bl[i], bj = side > 0 ? T.br[j] : T.bl[j], n = 20;
+      const at = (t, o, y) => { const p = Pt(i, side * (bi + o), y), q = Pt(j, side * (bj + o), y); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; };
+      const free = (k) => { const c = at((k + 0.5) / n, 0.35, 0); return !near.some(r => Math.abs(railD(c[0], c[2], r) - 0.5) < 0.17); };
+      const prof = (t) => { const c = at(t, 0.35, 0), h = Math.max(0, nrGround(c[0], c[2]) + 0.06 - c[1]); return [at(t, 0.2, h - 0.1), at(t, 0.25, h + 0.1), at(t, 0.45, h + 0.1), at(t, 0.5, h - 0.1)]; };
+      for (let k = 0; k < n;) { if (!free(k)) { k++; continue; } const e = k < n / 2 ? n / 2 : n; let m = k; while (m < e && free(m)) m++;
+        const A = prof(k / n), B = prof(m / n), c = k < n / 2 ? RED : WHT, C4 = [c, c, c, c], r0 = g.row(A, C4), r1 = g.row(B, C4); g.link(r0, r1, 0, 3);
+        for (const q of [A, B]) { const u = g.row([q[0], q[1]], C4), v = g.row([q[3], q[2]], C4); g.link(u, v, 0, 1); } k = m; } };
     const bend = new Uint8Array(N); for (let i = 0; i < N; i++) { const a = T.hd[i], b = T.hd[(i + 4) % N]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[(i + k + N) % N] = 1; }
     for (let c0 = 0; c0 < N; c0 += RC) {
-      const gb = new RB(), gg = new RB();
+      const gb = new RB();
       for (const side of [-1, 1]) for (let ii = c0; ii < Math.min(c0 + RC, N); ii++) {
-        const i = ii % N, j = (ii + 1) % N, s0 = ii * ds, blk = Math.floor(s0 / 2) % 2, bi = side > 0 ? T.br[i] : T.bl[i], bj = side > 0 ? T.br[j] : T.bl[j];
-        const top = bend[i] ? (blk ? RED : WHT) : (blk ? CON : CON.map(v => v * 0.93)), face = bend[i] ? top : (blk ? COND : COND.map(v => v * 0.95));
+        const i = ii % N, j = (ii + 1) % N, s0 = ii * ds, blk = Math.floor(s0 / 2) % 2, bi = side > 0 ? T.br[i] : T.bl[i], bj = side > 0 ? T.br[j] : T.bl[j], G = openAt[side > 0 ? 1 : 0];
+        if (G[i]) { sill(gb, i, j, side); continue; }
+        const end0 = G[(i - 1 + N) % N], end1 = G[j], rw = bend[i] || end0 || end1 || G[(i - 2 + N) % N] || G[(i + 2) % N];   // (beside an opening: its ends are seen from afar)
+        const top = rw ? (blk ? RED : WHT) : (blk ? CON : CON.map(v => v * 0.93)), face = rw ? top : (blk ? COND : COND.map(v => v * 0.95));
         let p = [Pt(i, side * (bi + 0.1), -0.4), Pt(i, side * (bi + 0.1), 0.82), Pt(i, side * (bi + 0.6), 0.82)], q = [Pt(j, side * (bj + 0.1), -0.4), Pt(j, side * (bj + 0.1), 0.82), Pt(j, side * (bj + 0.6), 0.82)];
+        for (const [e, k, b, r] of [[end0, i, bi, p], [end1, j, bj, q]]) if (e) {   // (the block's closed end and the post the fence ends on)
+          const u = gb.row([r[0], r[1]], [face, face]), v = gb.row([Pt(k, side * (b + 0.6), -0.4), r[2]], [face, face]); gb.link(u, v, 0, 1);
+          const o = side * (b + 0.35), dx = T.tx[k] * 0.05, dz = T.tz[k] * 0.05, ring = (y) => [[1, 0.05], [1, -0.05], [-1, -0.05], [-1, 0.05], [1, 0.05]].map(([f, w]) => { const c = Pt(k, o + w, y); return [c[0] + dx * f, c[1], c[2] + dz * f]; }), S5 = [0, 0, 0, 0, 0].map(() => [0.5, 0.52, 0.54]);
+          const a = gb.row(ring(0.8), S5), c = gb.row(ring(3.44), S5); gb.link(a, c, 0, 4); }
         if (side < 0) { p = p.reverse(); q = q.reverse(); }
         const c = side < 0 ? [top, face, face] : [face, face, top];
-        const gr = gateAt[side > 0 ? 1 : 0][i] ? gg : gb, ra = gr.row(p, c), rb = gr.row(q, c); gr.link(ra, rb, 0, 2);
+        const ra = gb.row(p, c), rb = gb.row(q, c); gb.link(ra, rb, 0, 2);
       }
-      addM(gb, rMat, true); addG(gg, rMat, true);
+      addM(gb, rMat, true);
     }
     {
       const fMat = ordM(new THREE.MeshLambertMaterial({ map: tex.fence, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 0.06);
-      for (let c0 = 0; c0 < N; c0 += RC) { const gf = new RB(true), gg = new RB(true);
-        for (const side of [-1, 1]) { let pr = -1, pg = -1;
+      for (let c0 = 0; c0 < N; c0 += RC) { const gf = new RB(true);
+        for (const side of [-1, 1]) { const G = openAt[side > 0 ? 1 : 0]; let pr = -1;
           for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) { const i = ii % N, bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + 0.35), acc = ii * ds;
+            if (G[i] && pr < 0) continue;   // (in an opening: none)
             let p = [Pt(i, o, 0.8), Pt(i, o, 3.4)]; if (side < 0) p = p.reverse();
-            const G = gateAt[side > 0 ? 1 : 0], here = G[i], was = ii > c0 && G[(i - 1 + N) % N], to = ii < Math.min(c0 + RC, N), uv = [[acc / 3, 0], [acc / 3, 1]];   // (a gate's piece in a mesh of its own)
-            if (pg >= 0 || (here && to)) { const r = gg.row(p, [W1, W1], uv); if (pg >= 0) gg.link(pg, r, 0, 1); pg = here && to ? r : -1; }
-            if (here && !was && pr < 0) continue; if (was && here) continue;
-            const r = gf.row(p, [W1, W1], uv); if (pr >= 0) gf.link(pr, r, 0, 1); pr = here ? -1 : r; } }
-        addM(gf, fMat); addG(gg, fMat); }
+            const r = gf.row(p, [W1, W1], [[acc / 3, 0], [acc / 3, 1]]); if (pr >= 0) gf.link(pr, r, 0, 1); pr = G[i] ? -1 : r; } }
+        addM(gf, fMat); }
     }
 
     /* ---- the verges between the asphalt, the blocks and the pavements (paving, lifted onto the ground where it rises) ---- */
@@ -2959,10 +2985,10 @@
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
     out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, lcTrees: nLcT, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, wallHooks: nHook, stops: nStop, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
-    for (const g of [tramG, out.tramStand]) root.remove(g);   // (hidden and shown on their own, out.tramShow: not joined with the rest)
+    root.remove(out.tramStand);   // (hidden and shown on its own, out.tramShow: not joined with the rest)
     out.stats.lapMeshes = lapOrder(root, ORD, LOD.tier > 0);
-    for (const g of [tramG, out.tramStand]) root.add(g);
-    if (tramL) out.tramShow = (moving) => { tramG.visible = out.tramStand.visible = !moving; uTram.value = moving ? 0 : 1; };   // (a race with trams in motion, Render: their own gates in the barrier; no tram standing on a route)
+    root.add(out.tramStand);
+    if (tramL) out.tramShow = (moving) => { out.tramStand.visible = !moving; uTram.value = moving ? 0 : 1; };   // (a race with trams in motion, Render: no tram standing on a route)
     if (World.perfMesta) World.perfMesta.BY.zurich = markFar;   // (only the stretch in view)
     return out;
   }

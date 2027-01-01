@@ -402,7 +402,8 @@ var Tramvaj = (function () {
     for (let i = 0; i < 4; i++) { const x0 = -0.5 + i / 4, x1 = x0 + 0.25, c = i % 2 ? wht : red; quad([x0, 0, 0.5], [x1, 0, 0.5], [x1, 1, 0.5], [x0, 1, 0.5], [0, 0, 1], c); quad([x1, 0, -0.5], [x0, 0, -0.5], [x0, 1, -0.5], [x1, 1, -0.5], [0, 0, -1], c); quad([x0, 1, 0.5], [x1, 1, 0.5], [x1, 1, -0.5], [x0, 1, -0.5], [0, 1, 0], c); }
     quad([0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, -0.5], [0.5, 1, 0.5], [1, 0, 0], wht); quad([-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0.5], [-0.5, 1, -0.5], [-1, 0, 0], red);
     const GL = [], at = (i, o) => { i = (i + T.N) % T.N; return [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o]; };
-    for (const g of net.gates) { const A = [], b = g.sd > 0 ? T.br : T.bl; for (let i = g.i0; i <= g.i1; i++) A.push(at(i, g.sd * (b[(i + T.N) % T.N] + 0.35))); GL.push({ g, A, x: A[A.length >> 1][0], z: A[A.length >> 1][2] }); }
+    const sill = world && world.tramSill;   // (the world leaves the barrier open there, with a low sill on the ground, and gives the opening's ends: only the posts stand, no boards; js/world-zurich.js)
+    for (const g of net.gates) { const A = [], b = g.sd > 0 ? T.br : T.bl, r = sill ? sill(g) : g; for (let i = r.i0; i <= r.i1; i++) A.push(at(i, g.sd * (b[(i + T.N) % T.N] + 0.35))); GL.push({ g, A, x: A[A.length >> 1][0], z: A[A.length >> 1][2] }); }
     const boards = inst(geo(G, false), mF, GL.reduce((n, q) => n + q.A.length + 1, 0));
     const M = new THREE.Matrix4(), e = M.elements, BK = []; for (let k = 0, u = 0; k < NS; k++) { BK.push(u + lenOf(k) / 2); u += lenOf(k); }   // (the sections' middles, m behind the nose)
     const V = [], st = { near: 0, far: 0, calls: 0 };
@@ -424,7 +425,7 @@ var Tramvaj = (function () {
       for (const n of near) n.m.visible = !!n.t; far.count = nf; far.visible = nf > 0; if (nf) far.instanceMatrix.needsUpdate = true;
       let nb = 0; for (const q of GL) { if (Math.hypot(q.x - o.cx, q.z - o.cz) > 300) continue; const op = q.g.o, h = 0.98 - 0.82 * op * op * (3 - 2 * op), A = q.A;   // (open: 16 cm of it stay in sight, under the tram's floor: the barrier is still there for a car)
         const put = (ax, ay, az, bx, by, bz, hh, w) => { const l = Math.hypot(bx - ax, bz - az) || 1, c = (bx - ax) / l, s = (bz - az) / l; e[0] = bx - ax; e[1] = by - ay; e[2] = bz - az; e[3] = 0; e[4] = 0; e[5] = hh; e[6] = 0; e[7] = 0; e[8] = -s * w; e[9] = 0; e[10] = c * w; e[11] = 0; e[12] = (ax + bx) / 2; e[13] = (ay + by) / 2; e[14] = (az + bz) / 2; e[15] = 1; boards.setMatrixAt(nb++, M); };
-        for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
+        if (!sill) for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
         for (const p of [A[0], A[A.length - 1]]) { put(p[0] - 0.09, p[1], p[2], p[0] + 0.09, p[1], p[2], 1.75, 0.18); if (o.glows && (q.g.w || op > 0) && (o.time * 1.6 + (p === A[0] ? 0 : 0.5)) % 1 < 0.5) o.glows.add(p[0], p[1] + 1.8, p[2], 1.9, 1, 0.1, 0.05, 1); } }
       boards.count = nb; boards.visible = nb > 0; if (nb) boards.instanceMatrix.needsUpdate = true;
       st.near = nn; st.far = nf / NS; st.boards = nb;

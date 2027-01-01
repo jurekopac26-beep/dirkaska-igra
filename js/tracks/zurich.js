@@ -26,9 +26,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
     en: { name: 'Zürich, Switzerland', desc: "A city race from the lake up the hill and through the town: the start on the Utoquai by the lake of Z\u00fcrich, left along Feldeggstrasse to Kreuzplatz, up Klosbachstrasse and Bergstrasse almost 80 m above the lake, down Dolderstrasse and Hottingerstrasse to Heimplatz, down Seilergraben to Central, along the Limmat and over the Walchebr\u00fccke, down the Bahnhofquai, Bahnhofstrasse and Fraum\u00fcnsterstrasse to the lake and over the Quaibr\u00fccke back onto the Utoquai. Street-race barriers, 7.0 km." },
     start: [0, 0], runoff: 0.32, inner: 1.6, side: 1.6, offSurface: 'paving', noGravel: true, runoffTarmac: true, gradeForce: true, elevSmooth: 14, noBirds: true, realKm: 7.03,
     rivals: 11,
+    // the barrier's own line on the right at Central: behind the tram tracks that swing out of the road on the inside of the bend and come back (13.1 m from the road's middle at 4572 m)
+    rob: [[1, [4538, 12.5, 4574, 15, 4586, 14.1, 4600, 12.7, 4606, 12.5]]],
     // the race with traffic on a circuit (Core.ways): both ways round, none by the start line; the city's mix, no bicycles or people on the road
     ringTf: true, traffic: { mix: [0.62, 0.24, 0.03, 0.05, 0.06], bike: 0, foot: 0 },
-    comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. When a gate in the fence drops, a tram is coming through!'],
+    comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. Where the rails run through the fence, a tram may be coming!'],
       goTraffic: ["And they're off! Watch the traffic and the trams!", 'Away they go! And remember, a tram never swerves!'] },
     elev: ZH_H.map((h, i) => [i / ZH_H.length, h / 10]),
     widths: [[0, 6.0], [648, 6.0], [672, 5.6], [1468, 5.6], [1492, 5.6], [2418, 5.6], [2442, 5.4], [3208, 5.4], [3232, 5.6], [3828, 5.6], [3852, 5.8], [4653, 5.8], [4677, 6.0], [4763, 6.0], [4787, 5.6], [5018, 5.6], [5042, 6.0], [5538, 6.0], [5562, 5.6], [5753, 5.6], [5777, 6.0], [6323, 6.0], [6347, 5.4], [6768, 5.4], [6792, 6.0], [7032.8, 6.0]],
