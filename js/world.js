@@ -918,7 +918,8 @@ const World = (function () {
       let poln = !!mt && !mt.transparent && mt.visible !== false && !(mt.opacity < 1); for (let p = m.parent; p && poln; p = p.parent) if (p.visible === false) poln = false;   // (drawn, and not drawn through)
       for (let c = 0; c < nc; c++) { const k = 6 * c, n = cnt[c + 1] - cnt[c], dx = bb[k + 1] - bb[k], dz = bb[k + 5] - bb[k + 4]; if (un[c] < 3 || n > 3000 || dx > 40 || dz > 40) continue;
         const C = { P, ord, a: cnt[c], n, u: un[c], x0: bb[k], x1: bb[k + 1], y0: bb[k + 2], y1: bb[k + 3], z0: bb[k + 4], z1: bb[k + 5], h: bb[k + 3] - bb[k + 2], ex: Math.max(dx, dz), cx: (bb[k] + bb[k + 1]) / 2, cz: (bb[k + 4] + bb[k + 5]) / 2, w: -1, rab: 0 };
-        if (dx <= 8 && dz <= 8) K.push(C); if (poln && C.u >= 6 && C.h >= 1 && C.ex >= 0.6) { C.ime = m.name || (m.parent && m.parent.name) || ''; if (!/skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(C.ime)) { C.col = CA; V.push(C); } } }   // (P11: deli tal z imenom niso predmeti)
+        C.ime = m.name || (m.parent && m.parent.name) || ''; C.poln = poln;
+        if (dx <= 8 && dz <= 8) K.push(C); if (poln && C.u >= 6 && C.h >= 1 && C.ex >= 0.6) { if (!/skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(C.ime)) { C.col = CA; V.push(C); } } }   // (P11: deli tal z imenom niso predmeti)
     });
     // the smallest rectangle around a list of primitives, seen from above: l the longer side, w the shorter, a the longer side's heading
     const okvir = (L, ya, yb) => { let B = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
@@ -965,6 +966,22 @@ const World = (function () {
       const kos = []; for (const c of M) { const P = c.P, O = c.ord; for (let j = c.a, e = c.a + c.n; j < e; j++) { const i = O[j]; kos.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); } }
       kand.push({ kind, x: R.x, y: lo, z: R.z, yaw: /^tabla/.test(kind) ? R.a - Math.PI / 2 : 0, i: -1, prosto: true, kos, h });
     }
+    // 2b. a trunk that is no seed because it is wider than 0.95 m from above: it leans (all of it lies along one straight line from its foot to its top), or its boughs
+    // are drawn in one piece with it (one foot, at least 16 cm thick, the piece widens only higher up). Over 10 cm at the foot it stands fast, like any big tree
+    const gH2 = typeof o.groundH === 'function' ? o.groundH : null, debla = [];
+    for (const s of K) {
+      if (s.rab || !s.poln || s.u < 8 || s.h < 2.5 || s.ex <= 0.95 || /skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(s.ime)) continue;
+      const P = s.P, O = s.ord, ya = s.y0 + 0.7, yb = s.y1 - 1.2; let a0 = Infinity, a1 = -Infinity, a2 = Infinity, a3 = -Infinity, na = 0, b0 = Infinity, b1 = -Infinity, b2 = Infinity, b3 = -Infinity;
+      for (let j = s.a, e = s.a + s.n; j < e; j++) { const i = O[j], x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
+        if (y <= ya) { na++; if (x < a0) a0 = x; if (x > a1) a1 = x; if (z < a2) a2 = z; if (z > a3) a3 = z; } else if (y >= yb) { if (x < b0) b0 = x; if (x > b1) b1 = x; if (z < b2) b2 = z; if (z > b3) b3 = z; } }
+      const da = Math.max(a1 - a0, a3 - a2), db = Math.max(b1 - b0, b3 - b2); if (na < 3 || !(da >= 0.1 && da <= 0.95)) continue;
+      const fx = (a0 + a1) / 2, fz = (a2 + a3) / 2; let ravno = db <= 0.95 && s.ex <= 0.95 + 0.45 * s.h;
+      if (ravno) { const tx = (b0 + b1) / 2, tz = (b2 + b3) / 2; for (let j = s.a, e = s.a + s.n; j < e && ravno; j++) { const i = O[j], f = (P[3 * i + 1] - s.y0) / s.h; if (Math.hypot(P[3 * i] - fx - (tx - fx) * f, P[3 * i + 2] - fz - (tz - fz) * f) > 0.5) ravno = false; } }
+      if (!ravno && (da < 0.16 || s.h < 3)) continue;
+      const G = doseg(fx, fz); if (!G) continue; let Y = gH2 ? gH2(fx, fz) : T.hy[G.i]; if (!Number.isFinite(Y)) Y = T.hy[G.i]; if (s.y0 > Y + 0.8 || s.y0 < Y - 3) continue;
+      s.rab = 1; const n0 = nove.length; trd(fx, fz, Math.max(0.06, Math.min(0.45, da / 2)), s.h, 1); if (nove.length > n0) debla.push({ x: fx, z: fz, d: da, h: s.h, ravno, ime: s.ime });
+    }
+    o.p11Debla = debla;
     // (posts in a row, three and more within 4.5 m of one another: a fence or a railing whose rail was drawn in one long piece. They stay)
     for (const a of kand) { if (a.kind !== 'kol_kul') continue; let n = 0; for (const b of kand) if (b !== a && b.kind === 'kol_kul' && Math.abs(b.h - a.h) < 0.15 && Math.hypot(b.x - a.x, b.z - a.z) < 4.5) n++; if (n >= 2) a.vrsta = 1; }
     for (const a of kand) if (!a.vrsta) { delete a.h; nove.push(a); }
