@@ -149,14 +149,14 @@
       for (let t = 0; t < 9000 && C.length < n; t++) { const a = r() * TAU, s = lerp(s0, s1, r() ** 1.6), d = Math.sqrt(r()) * (0.97 - s), x = Math.cos(a) * d, y = Math.sin(a) * d; if (C.every(o => Math.hypot(o.x - x, (o.y - y) * 1.3) > (o.s + s) * 0.5)) C.push({ x, y, s, t: (r() - 0.5) * 0.2, w: 0.94 + r() * 0.12, p: r() * TAU, e: r() * TAU, f: (r() - 0.5) * 0.8 }); }
       C.sort((a, b) => b.y - a.y);
       const list = (o, x, y, b, l, t) => { const c = tone(clamp(t, 0, 0.95)), z = r(); leaf(cx + x * H - Math.cos(b) * l * 0.5, cy + y * H - Math.sin(b) * l * 0.5, b, l, l * wr, z < 0.004 ? [0.44 * dk, 0.41 * dk, 0.19 * dk] : z < 0.007 ? [0.34 * dk, 0.27 * dk, 0.16 * dk] : [c[0] * dk * o.w, c[1] * dk, c[2] * dk * (2 - o.w)]); };
-      const na = (o, a, d) => { const m = d * (0.84 + 0.2 * Math.sin(a * 2 + o.p) + 0.14 * Math.sin(a * 3 + o.e) + 0.1 * Math.sin(a * 7 + o.p)), x = Math.cos(a) * m * 1.04, y = Math.sin(a) * m * (Math.sin(a) > 0 ? 0.9 : 0.78); return [x, y + x * o.f]; };   // (a bunch's outline: wider than high, flatter below, never a ball)
+      const na = (o, a, d) => { const m = d * (0.82 + 0.2 * Math.sin(a * 2 + o.p) + 0.16 * Math.sin(a * 3 + o.e) + 0.2 * Math.sin(a * 7 + o.p) + 0.14 * Math.sin(a * 11 + o.e)), x = Math.cos(a) * m * 1.04, y = Math.sin(a) * m * (Math.sin(a) > 0 ? 0.9 : 0.78); return [x, y + x * o.f]; };   // (a bunch's outline: wider than high, flatter below, never a ball)
       for (let i = 0, m = 5 * (H / L) ** 2; i < m; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 0.74; list({ w: 1 }, Math.cos(a) * d, Math.sin(a) * d, r() * TAU, L * (0.8 + r() * 0.5), 0.02 + r() * 0.1); }   // (the dark inside behind them)
       for (const o of C) { const u = (o.s * H / L) ** 2, P = [];
         for (let i = 0, m = 10 * u; i < m; i++) { const [x, y] = na(o, r() * TAU, Math.sqrt(r()) * 0.98); list(o, o.x + x * o.s, o.y + y * o.s - 0.02, r() * TAU, L * (0.9 + r() * 0.4), 0.06 + r() * 0.15 + 0.1 * y); }
         for (let i = 0, m = 3 * u; i < m; i++) { const [x, y] = na(o, r() * TAU, Math.sqrt(r()) * (0.88 + r() * 0.24)); P.push([x, y, r()]); }
         P.sort((a, b) => a[1] - b[1] + (a[2] - b[2]) * 0.6);
-        for (const [x, y, z] of P) { const h = sstep(-0.8, 0.8, y - x * o.f + (z - 0.5) * 0.8), e = L / H * (0.5 + z * 0.35), g = r() * TAU; for (let i = 0; i < 6; i++) { const b = g + (i + r() * 0.7) / 6 * TAU, up = Math.sin(b); list(o, o.x + x * o.s + Math.cos(b) * e, o.y + y * o.s + up * e, b + (r() - 0.5) * 0.7, L * (0.7 + r() * 0.45), lerp(0.12, 0.7, h) + o.t + up * 0.1 + (r() - 0.5) * 0.18); } } } };
-    krosnja('krA', 75, 20, 0.17, 0.46, 15, 0.42, 0.97); krosnja('krB', 76, 28, 0.14, 0.38, 12, 0.42, 0.9);
+        for (const [x, y, z] of P) { const h = sstep(-1.15, 0.5, y - x * o.f + (z - 0.5) * 0.9), e = L / H * (0.5 + z * 0.35), g = r() * TAU; for (let i = 0; i < 6; i++) { const b = g + (i + r() * 0.7) / 6 * TAU, up = Math.sin(b); list(o, o.x + x * o.s + Math.cos(b) * e, o.y + y * o.s + up * e, b + (r() - 0.5) * 0.7, L * (0.7 + r() * 0.45), lerp(0.12, 0.7, h) + o.t + up * 0.1 + (r() - 0.5) * 0.18); } } } };
+    krosnja('krA', 75, 15, 0.15, 0.66, 20, 0.44, 0.97); krosnja('krB', 76, 22, 0.13, 0.52, 15, 0.42, 0.9);
     { const q = part('prap'), cx = q[0] + 256, y = q[1] + 6;   // a fern: the fronds rise from one foot, the outer ones bend to the ground
       const fr = []; for (let k = 0; k < 13; k++) { const u = (k + 0.5) / 13 * 2 - 1; fr.push([u + (R() - 0.5) * 0.1, Math.abs(u)]); } fr.sort((a, b) => b[1] - a[1]);
       for (const [u] of fr) { const L = 238 - 40 * (1 - Math.abs(u)) * R() - 26 * (1 - Math.abs(u)), t = 0.32 + 0.42 * R(); frond(cx + u * 14, y, Math.PI / 2 - u * 1.12, L, 34, -u * 1.05, mix3([0.13, 0.205, 0.1], [0.325, 0.42, 0.21], t), 22); } }
@@ -366,8 +366,8 @@
   }
 
   // (pale, blue-green, yellow-green and bronze crowns among the green ones; h: chance)
-  const TONI = (h) => h < 0.13 ? [1.17, 1.14, 1.08] : h < 0.22 ? [1.16, 1.12, 0.8] : h < 0.25 ? [1.1, 0.96, 0.82] : h < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
-  const krosTon = (lit, warm, t) => [lit * (0.84 + warm * 0.2) * t[0], lit * (0.95 + warm * 0.1) * t[1], lit * (1.04 - warm * 0.14) * t[2]];
+  const TONI = (h) => h < 0.13 ? [1.12, 1.15, 1.16] : h < 0.25 ? [1.12, 1.1, 0.82] : h < 0.27 ? [1.06, 0.96, 0.86] : h < 0.5 ? [0.85, 0.87, 0.9] : [1, 1, 1];
+  const krosTon = (lit, warm, t) => [lit * (1.01 + warm * 0.2) * t[0], lit * (1.0 + warm * 0.07) * t[1], lit * (1.02 - warm * 0.14) * t[2]];
   function gozd(ctx, TR, dens, LM, LC) {
     const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), O = rng(50613), OV = API.LOD.tier === 0 ? [30, 0.7] : [42, 0.84], G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, low = API.LOD.tier === 0, REACH = low ? 190 : 120;   // (on higher quality dalec() draws the crowns further out)
     const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map((geo, k) => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, low || k < 2 ? 96 : 192)); t.th = 0; return t; });
