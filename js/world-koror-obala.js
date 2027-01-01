@@ -124,13 +124,14 @@
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.228, 0.322, 0.144] : [0.238, 0.334, 0.146], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
-    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R()))); return LM.geo(true); }
+    const visok = (g) => { g.userData.treeH = low() ? (broad ? 0.865138 : 0.608993) : broad ? 1.038329 : 0.930945; return g; };   // (js/world.js IChunks thins the plants by the road by this height: the earlier shape's, so that the same shrubs stand in the same places)
+    if (low()) { for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r * 1.2, h * 0.96, c.map(v => v * (1.1 + 0.16 * R()))); return visok(LM.geo(true)); }
     K.forEach(([x, z, r, h], i) => kupola(b, LM, R, x, z, r * 1.07, h * 0.86, c.map(v => v * (0.94 + 0.12 * R())), i ? 6 : 7));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
       const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.92 + 0.18 * R()) * (0.9 + 0.2 * u), D = [dx * 0.9, 0.2 + 0.8 * u, dz * 0.9], dl = Math.hypot(...D), O = [dx, 0.1 + 0.9 * u, dz], ol = Math.hypot(...O);
       mladika(b, LM, [x + dx * r * 0.98, h * (0.34 + 0.52 * u), z + dz * r * 0.98], D.map(e => e / dl), r * (0.56 + 0.18 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 6, R, false, true); }
     for (let k = 0, m = broad ? 2 : 3; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
-    return grm(LM.geo(true));
+    return visok(grm(LM.geo(true)));
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
