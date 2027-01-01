@@ -249,3 +249,17 @@ Fotografije z Wikimedia Commons so samo zgled za videz, nobena ni v igri, avtorj
 | Konci zidov, parapetov in mostov (750, 1310, 2692, 3606, 3880 m) | bledi trikotni klini, ravni šivi, rjav pravokotnik pred mostom | zid se zapre do tal, krona se konča pri zidu, bankina je en sam trak trave do parapeta, zemlja na mostu se izteče | napaka izdelave, ne podatek o kraju |
 
 Kamera za avtom vidi tla šele od približno 32 m naprej, zato šopi na NIZKI segajo do 90 m in so redkejši, namesto gosti in blizu. Rastje in listje sta po ena mreža za vso progo (`ella-rob`, `ella-list`), ki se med vožnjo dopolnjuje na 5 oziroma 8 m.
+
+Na NIZKI je šop nizek dežnik (5 oglišč, 4 trikotniki) z rastlinami, narisanimi od zgoraj, ker so pokončne ploskve od tam videti kot izrezane pahljače; na koncu dosega se pogrezne v tla. SREDNJA in VISOKA imata pokončne šope.
+
+**Hitrost** (NIZKA, programsko risanje, vrstni red prej, zdaj, zdaj, prej): suho 112,3 → 113,4 ms na sličico, dež 112,6 → 112,8 ms, kar je manj od razlike med ponovitvama (do 10 ms). `perf.test.mjs`: 164 klicev na sličico (največ 232, meja 235), 482 tisoč oglišč (največ 671, meja 705). Dopolnjevanje rastja stane okoli 0,08 ms na sličico na NIZKI in 0,15 ms na VISOKI, gradnja rastja ob nalaganju 0,3 s in 0,8 s.
+
+**Zlati posnetki.** Fizika: vseh 7 primerov enakih. Videz se namerno spremeni v `tests/golden/proge/ella.json` (`world.ella`): mreže 3261 → 3198, oglišča 1.699.520 → 1.764.288, primerki 67.551 → 63.677; 81 predmetov ob progi in 86 gledalcev ostane. `perf.json` ostane.
+
+**Živali.** Skupna koda (`occGrid` v `js/world-zivali.js`) po 24 ogliščih vsake mreže presodi, ali je prostor zaseden, zato se ob vsaki spremembi mrež nekaj živali prestavi. VISOKA 18 v 9 skupinah → 17 v 8 (čaplji pri 518 in 652 m nista več tam, nov je makak pri 3824 m); NIZKA 13 v 7 → 12 v 6 (bivol s 402 na 2408 m, brez čaplje pri 1500 m in kapelice pri 1520 m).
+
+**Še odprto** (za 2. krog):
+- 2000 m: vrste posevka so majhni šopi na goli zemlji;
+- 3205 m: pravilen vzorec kamnov na opornem zidu;
+- 2350 m: gladko rjavo pobočje;
+- 60 m: velika gladka zaplata zemlje ostane zaradi odločitve `ella-krpe` B.
