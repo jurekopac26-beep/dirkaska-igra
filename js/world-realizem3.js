@@ -257,7 +257,7 @@
      farther off the leaves run together into one plain green, there the painting stands for the boughs, at nearly three times its size.
      js/render-svetloba.js lifts whatever is darker than its FLOOR to it, point by point: a dark bush's leaves and gaps all lay under it and came out as
      one smooth green ball (1. 1. 2027). So the bush is lifted as a whole, by its colour times LF, and the painting over LF goes on after that
-     (on NIZKA, which has no floor, the two make the same as before). LF: the painting's mean, set by eye so that a bush is as bright as it was. */
+     (NIZKA has no floor of its own: the same lift stands here, before the painting). LF: the painting's mean, set by eye so that a bush is as bright as it was. */
   const leaves = (out, K3W) => {
     const seen = new Set();
     out.root.traverse((o) => {
@@ -278,6 +278,27 @@
     });
     return seen.size;
   };
+  /* the boulders, the stones and the crags on the slopes (js/world-chapman.js: stoneMat, 'chStone'): the granite of the walls laid over them from the side each point looks to, its blocks at under half
+     their size and its grain once more, finer; darker where a face hangs over, and in the rain all over. Bare, they lay on the slope as smooth pale eggs. No vertices, two reads. */
+  const stones = (out, K3W) => {
+    const seen = new Set();
+    out.root.traverse((o) => {
+      const mat = o.material; if (!mat || Array.isArray(mat) || seen.has(mat) || mat.name !== 'chStone') return;
+      seen.add(mat); const prev = mat.onBeforeCompile;
+      mat.onBeforeCompile = function (sh, r) {
+        prev.call(this, sh, r); if (sh.vertexShader.indexOf('vOuW') < 0) return; sh.uniforms.k3Gr = { value: K3W.maps[0] }; sh.uniforms.k3Wet = K3W;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vK3n; uniform sampler2D k3Gr; uniform float k3Wet;')
+          .replace('#include <color_fragment>', ['#include <color_fragment>\nvec3 k3Lf;', '{ vec3 n = normalize( vK3n ), m = abs( n ); vec2 q = m.y > max( m.x, m.z ) ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy;',
+            '  vec3 a = texture2D( k3Gr, q / 4.3 ).rgb * 2.0, b = texture2D( k3Gr, q.yx / 1.57 + 0.37 ).rgb * 2.0;',
+            '  k3Lf = mix( vec3( 1.0 ), a, 0.9 ) * mix( vec3( 1.0 ), b, 0.55 ) * ( 0.84 + 0.22 * smoothstep( -0.3, 0.7, n.y ) ) * ( 1.0 - 0.3 * k3Wet );',
+            '  float l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ); k3Lf *= mix( 1.0, 0.36 / max( l, 0.36 ), 0.8 ); }'].join('\n'))   // (no stone is chalk-white in the sun)
+          .replace('#include <lightmap_fragment>', 'diffuseColor.rgb *= k3Lf;\n#include <lightmap_fragment>');
+      };
+      mat.customProgramCacheKey = () => 'ouCutK3s'; mat.needsUpdate = true;
+    });
+    return seen.size;
+  };
   // Render's water into the uniform (render.js applyRoad: W.ground.color.setScalar(1 - 0.2 * w), the rest of it on stand-ins)
   const wetHook = (out, K3W) => {
     if (!out.dyn || out.dyn.wet) return false;   // (a world with its own: leave it)
@@ -290,6 +311,6 @@
   wrap('chapman', (out, T, opts) => {
     const VR = World.api && World.api.VR, K3W = { value: 0, maps: k3Maps(opts.tier > 1), gr: VR && VR.D ? 85 - VR.D.base : -1e4 };   // (gr: the height in the game's world, 85 m above the sea, below which there is granite only: js/world-chapman.js, chCol)
     (out.ownTex = out.ownTex || []).push(...K3W.maps);
-    (out.stats = out.stats || {}).kamera3 = { skala: rockFace(out, K3W), rob: wetVerge(out, K3W), mokro: wetHook(out, K3W), listje: leaves(out, K3W), zid: K3W.zid || 0 };
+    (out.stats = out.stats || {}).kamera3 = { skala: rockFace(out, K3W), rob: wetVerge(out, K3W), mokro: wetHook(out, K3W), listje: leaves(out, K3W), kamni: stones(out, K3W), zid: K3W.zid || 0 };
   });
 })();

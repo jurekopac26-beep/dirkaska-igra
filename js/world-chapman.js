@@ -747,7 +747,7 @@
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
-    const scen = new Chunks(LOD.tier > 1 ? 320 : 160), fac = new Chunks(LOD.tier > 1 ? 480 : 240, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];
+    const scen = new Chunks(LOD.tier > 1 ? 320 : 160), crg = new Chunks(LOD.tier > 1 ? 480 : 240), fac = new Chunks(LOD.tier > 1 ? 480 : 240, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
     // (a place beside the road between the centre line's points: onSide takes the nearest of them, 2 m apart, and plants sown by it stood in straight rows across the verge; o from the centre line)
     const chSide = (s, side, o) => { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1, q = side * o; return [lerp(T.px[i] + T.nx[i] * q, T.px[j] + T.nx[j] * q, t), lerp(T.pz[i] + T.nz[i] * q, T.pz[j] + T.nz[j] * q, t), i, t]; };
@@ -1363,9 +1363,10 @@
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
+    const stoneMat = API.ownRnd(() => ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); stoneMat.name = 'chStone';   // (the boulders', the stones' and the crags': their grain, js/world-realizem3.js)
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
+    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : k === 3 || k === 4 ? stoneMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
     API.ownRnd(() => pk.push(new IChunks(chPlantGeo(8), pMat, 120)));   // (8: the tall thicket, in chunks of its own: js/render-senca.js lets a chunk with a tree by the road cast whole, and the low shrubs' shadows are only crumbs)
     let nPlants = 0;
     // stone pines: at Hout Bay and in the two wooded ravines (Blackburn Kloof, Watervalletjie) as the photographs show; the open slopes carry none
@@ -1600,7 +1601,7 @@
         if (RV() < 0.35) continue;
         const [x, z] = onSide(s, side, 6 + RV() * 60); if (excluded(x, z) || vrNear(x, z).dd < 5 || sea(x, z)) continue;
         const sl = chSlope(x, z); if (sl < 0.75) continue;
-        const y = chGround(x, z), A = y + base, L = rockOf(x, z, A), g = scen.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(L[Math.floor(RV() * L.length)], RV, 0.08);
+        const y = chGround(x, z), A = y + base, L = rockOf(x, z, A), g = crg.get(x, z), n = 2 + Math.floor(RV() * 3), b0 = vary(L[Math.floor(RV() * L.length)], RV, 0.08);
         for (let q = 0; q < n; q++) { let r0 = 1.1 + RV() * 2.2; const kS = 0.6 + RS() * 0.55, s0 = RS(), qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = chGround(qx, qz), nq = vrNear(qx, qz); if (nq.dd < r0 + 1 || SK.y(nq) !== null || sea(qx, qz)) continue;
           // (on a cut face, steeper than ~48 degrees, a crag is a knob of the face itself: just over half the size, pushed into the face until only its nose stands out, and of the
           // face's own colour at that place; full-sized grey lumps stood out of the banded wall at the finish as blocks laid on it)
@@ -1711,6 +1712,7 @@
     /* ---- finish the meshes (the gulls over the sea: the render's flock, def.sea) ---- */
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true);
+    API.ownRnd(() => crg.addTo(sceneryGroup, stoneMat, true, true));   // (the crags, with the boulders' grain)
     fac.addTo(sceneryGroup, ouCutMat(new THREE.MeshLambertMaterial({ map: tex.facade, vertexColors: true }), cut), true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: chAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
     const bm2 = addM(ban2, new THREE.MeshLambertMaterial({ map: chAtlas2(), emissive: 0x262626, emissiveMap: chAtlas2(), side: THREE.FrontSide }), true);   // (reflective sheeting: the boards and signs read in the cliffs' shade too)
