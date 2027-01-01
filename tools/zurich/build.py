@@ -340,6 +340,7 @@ def build_world():
     if FAC and len(RC) == 2 * len(J['bld']): FAC['rc'] = RC
     tp = os.path.join(HERE, 'zurich-drevesa.json'); TMS = json.load(open(tp)) if os.path.exists(tp) else [0, 0, '']   # (tools/zurich/posnetek.py: the trees as measured)
     lp = os.path.join(HERE, 'zurich-tla.json'); TLS = json.load(open(lp)) if os.path.exists(lp) else [0, 0, 1, '']   # (the same: where the ground is paved and where it is grass)
+    rb = os.path.join(HERE, 'zurich-rob.json'); ROB = json.load(open(rb)) if os.path.exists(rb) else {'ton': '', 'trate': []}   # (the road's edge as measured on the aerial image: the strips' tone, the lawns that reach the road)
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
@@ -359,6 +360,7 @@ def build_world():
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'tm': TMS,
         'tl': TLS,
+        'vt': ROB['ton'], 'gr': ROB['trate'],
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],

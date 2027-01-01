@@ -3053,7 +3053,7 @@
       // sample and side over +-15 m): asphalt in the race's asphalt (Zurich's pavements, OSM: almost all), setts (the hill's lanes, OSM:
       // s ~2000-2750 m), slabs, concrete in the ground's paving; where OSM maps none within 40 m, asphalt
       const VSC = [[0.9, 0.888, 0.872], [0.735, 0.72, 0.655], ...GCOL.slice(2, 4), [0.75, 0.75, 0.735]];   // (OSM's setts beside the road in granite's grey; a gravel path beside the race's road: the run-off before the blocks is asphalt, def.runoffTarmac)
-      const vsf = [new Uint8Array(N), new Uint8Array(N)];
+      const vsf = [new Uint8Array(N), new Uint8Array(N)]; let nBed = 0, bedIn = 9; const vtS = [0, 0, 0];
       {
         const vote = [new Float32Array(N * 5), new Float32Array(N * 5)];
         for (const [kd, , sf, pf] of (ZD.side && ZD.side.foot) || []) { if (kd === 2) continue;
@@ -3073,6 +3073,14 @@
             for (let q = 1; f < 0 && q <= WF; q++) { const a = has[(i + q) % N], b = has[(i - q + N) % N]; f = a >= 0 ? a : b; }
             vsf[si][i] = f < 0 ? 0 : f; nVs[f < 0 ? 0 : f]++; } }
       }
+      // the strips' tone as the aerial image shows it (ZD.vt, tools/zurich/zurich-rob.json): per 4 m and side the inner and the outer half, against the
+      // road's own tone (8 steps of brightness, 8 of red to blue); between the cells' middles in a straight line. The strips are as grey as the road
+      const VT = ZD.vt || '', vtN = VT.length >> 2, vtC = (c, q) => { const h = VT.charCodeAt(((c % vtN) + vtN) % vtN * 4 + q), v = h > 92 ? h - 36 : h - 35, b = 0.7 + 0.08 * (v >> 3), r = Math.sqrt(0.9 + 0.25 / 7 * (v & 7)); return [b * r, b, b / r]; };
+      const vTone = (i, q) => { if (!vtN) return [1, 1, 1]; const a = vtC((i - 1) >> 1, q), b = i & 1 ? a : vtC(i >> 1, q); return a.map((x, k) => (x + b[k]) / 2); };
+      // the lawns that reach the road's edge (ZD.gr, the same image): flat, a kerb of granite along the road, in the ground's own sheet
+      const beds = (ZD.gr || []).map(([sd, R]) => { const a = Math.ceil(R[0][0] / ds), b = Math.floor(R[R.length - 1][0] / ds), q = new Map();
+        for (let i = a, k = 0; i <= b; i++) { while (k < R.length - 2 && i * ds > R[k + 1][0]) k++; const [s0, a0, a1] = R[k], [s1, b0, b1] = R[k + 1], t = clamp((i * ds - s0) / (s1 - s0), 0, 1); q.set(i % N, [lerp(a0, b0, t), lerp(a1, b1, t)]); }
+        return [sd, q]; });
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), ga = roadG[c0 / RC], pv = [null, null];   // (the asphalt's pavements: aMat, in the road's own piece; the others: the ground's paving, gMat)
         for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) {
@@ -3080,15 +3088,24 @@
           for (const side of [-1, 1]) {
             const si = side > 0 ? 1 : 0, vr = vergeRow(i, side), pts = vr.map(([o, h]) => Pt(i, side * o, h)), ordered = side > 0 ? pts : pts.slice().reverse();
             const uA = vr.map(([o]) => [(side * o + T.wAt(i)) / tileL, ii * ds / tileL]);   // (the asphalt's sheet runs on from the road's: its seams along the kerb)
-            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], cols = vr.map((_, k) => k === 0 && f ? [c[0] * 0.88, c[1] * 0.88, c[2] * 0.88] : c);
+            const tn = [vTone(i, si * 2), vTone(i, si * 2 + 1)], k0 = 0.765 * secT[i]; for (const q of tn) { vtS[0] += q[1]; vtS[1] += q[0] / q[2]; vtS[2]++; }
+            const put = (f) => { const g = f === 0 ? ga : gv, c = VSC[f], cols = vr.map((_, k) => { const q = tn[k < 2 ? 0 : 1]; if (!f) return [k0 * q[0], k0 * q[1], k0 * 1.02 * q[2]]; const m = clamp(q[1] / 1.13, 0.75, 1.1) * (k ? 1 : 0.88); return [c[0] * m, c[1] * m, c[2] * m]; });
               return [g, g.row(ordered, side > 0 ? cols : cols.reverse(), f ? ordered.map(p => [p[0] / 14, -p[2] / 14]) : side > 0 ? uA : uA.slice().reverse()), f]; };
             const f = vsf[si][i], P = pv[si];
             if (P && P[2] !== f) { const r = put(P[2]); P[0].link(P[1], r[1], 0, 4); pv[si] = null; }   // (the old surface up to this sample, the new one on)
             const r = put(f); if (pv[si] && ii > c0 && vsf[si][ip] === f) r[0].link(pv[si][1], r[1], 0, 4); pv[si] = r;
           }
         }
+        for (const [sd, Q] of beds) { let pr = null, pe = null;
+          for (let ii = c0; ii <= Math.min(c0 + RC, N); ii++) { const i = ii % N, e = Q.get(i); if (!e) { pr = pe = null; continue; }
+            const vr = vergeRow(i, sd), yA = (o) => { let k = 0; while (k < 3 && o > vr[k + 1][0]) k++; const [p0, h0] = vr[k], [p1, h1] = vr[k + 1]; return lerp(h0, h1, clamp((o - p0) / Math.max(0.01, p1 - p0), 0, 1)) + 0.045; };
+            const rw = (O, C) => { const p = O.map(o => Pt(i, sd * o, yA(o))), c = C.slice(), u = (a) => a.map(v => [v[0] / 14, -v[2] / 14]); if (sd < 0) { p.reverse(); c.reverse(); } return gv.row(p, c, u(p)); };
+            const n = 0.94 + 0.12 * crH(i, 7, 43), gr = [0.474 * n, 0.54 * n, 0.395 * n], k = [0.9, 0.9, 0.885], m = (e[0] + 0.18 + e[1]) / 2, w = T.wAt(i), kb = e[0] < (sd > 0 ? T.br[i] : T.bl[i]);
+            const r = rw([e[0] + (kb ? 0.18 : 0), m, e[1]], [gr, gr, gr]), s = kb ? rw([e[0], e[0] + 0.18], [k, k]) : null;
+            if (pr) { gv.link(pr, r, 0, 2); nBed++; } if (pe && s) gv.link(pe, s, 0, 1); pr = r; pe = s; bedIn = Math.min(bedIn, e[0] - w); } }
         addM(gv, gMat); addM(ga, aMat);
       }
+      out.verge = { tone: vtS[0] / vtS[2], warm: vtS[1] / vtS[2], beds: nBed, bedIn };   // (the test checks them)
       const gp = sideGp;
       for (const q4 of quayStrips) gp.get(q4[0][0], q4[0][2]).quadUp(q4[0], q4[1], q4[2], q4[3], q4.map(p => API.nrGCol(p[0], p[2]).slice()), q4.map(p => [p[0] / 14, -p[2] / 14]));
       joinQ(gp); gp.addTo(root, gMat, false, true);

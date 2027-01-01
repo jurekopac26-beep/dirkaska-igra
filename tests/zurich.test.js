@@ -108,11 +108,11 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: every circuit's, hung over the barrier)
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
     const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
-    const col = m.geometry.attributes.color;
+    const col = m.geometry.attributes.color, sheet = !!(Array.isArray(m.material) ? m.material[0] : m.material).map;   // (a side street's granite is drawn plain: slabs of the same tone with the paving's sheet are the strips' own)
     for (let t = 0; t + 2 < n; t += 3) {
       const A = at(t), B = at(t + 1), D = at(t + 2);
       if (col) { const q = ix ? ix.getX(t) : t, c = [col.getX(q), col.getY(q), col.getZ(q)];
-        if (KERB.some(K => K.every((v, k) => Math.abs(v - c[k]) < 0.012))) { const x = (A[0] + B[0] + D[0]) / 3, z = (A[2] + B[2] + D[2]) / 3, y = (A[1] + B[1] + D[1]) / 3, i = near(x, z);
+        if (KERB.some((K, j) => (j || !sheet) && K.every((v, k) => Math.abs(v - c[k]) < 0.012))) { const x = (A[0] + B[0] + D[0]) / 3, z = (A[2] + B[2] + D[2]) / 3, y = (A[1] + B[1] + D[1]) / 3, i = near(x, z);
           if (i >= 0) { const lat = (x - W.px[i]) * W.nx[i] + (z - W.pz[i]) * W.nz[i], bar = lat > 0 ? W.br[i] : W.bl[i], o = Math.abs(lat);
             // (from 0.6 m off the race's asphalt, past the race's own kerb, to the barrier)
             if (o < bar - 0.1 && o > W.wAt(i) + 0.6 && Math.abs(y - W.hy[i]) < 1) kerbs.set(place(i, lat), o); } } }
@@ -174,6 +174,8 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
       `${X.length} crossings, ${A.length} arrows, ${of('stop').length} stop lines, ${of('word').length} words${miss.length || off.length || wrong.length ? '; not right: ' + JSON.stringify([miss, off, wrong]).slice(0, 300) : ''}`);
   }
   check('the world: the planes of the Neumühlequai stand in a row between the road and the river (at least 9 of the measured ones)', out.stats.quayTrees >= 9, `${out.stats.quayTrees} trees`);
+  // the strips between the road and the barriers: as grey as the road on the average (measured: 0.97 of its tone, as neutral), and the lawns that reach the road never on it
+  { const V = out.verge; check('the world: the strips beside the road in the road\'s own tone, as the aerial image shows them, and the lawns along them beside the road', V.tone > 0.9 && V.tone < 1.05 && V.warm > 0.97 && V.warm < 1.05 && V.beds >= 150 && V.bedIn >= 0, `tone ${V.tone.toFixed(3)}, warmth ${V.warm.toFixed(3)}, ${V.beds} pieces of lawn, the nearest ${V.bedIn.toFixed(2)} m beside the road`); }
 }
 
 // ---- 3. the race: the field over 3 laps ----
