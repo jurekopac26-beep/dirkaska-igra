@@ -158,7 +158,7 @@
    "instances": 82905,
    "props": 81,
    "crowd": 334,
-   "world": "8e5ea233",
+   "world": "18af0d8b",
    "propsHash": "5cf80b25",
    "floor": "39db9b13/11648",
    "groups": {
@@ -179,7 +179,7 @@
     "lifeShadow:MeshBasicMaterial": "45dba73e",
     "life:MeshBasicMaterial": "c81e3fa7",
     "vrsta-smreka:MeshLambertMaterial": "cbf7cd28",
-    "visina-oblaki:ShaderMaterial": "8447b5a3"
+    "visina-oblaki:ShaderMaterial": "41786a6b"
    }
   }
  }
