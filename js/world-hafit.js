@@ -132,7 +132,7 @@
   // road (Wikimedia Commons; only looked at, nothing of them is in the game). The map's cliffs, the crags on the steep ground (L.crag) and the blocks at the foot of the cuts
   // share one material: a seamless picture of SKM metres of rock times the corners' own tone. Everything lies in SK, its own chunks, made in L.pre and handed over at the end of L.extra
   const SKM = 5.2, CRAG_R = 2.3;   // m: the picture's side; from this half-length on a block is an outcrop in beds
-  let SK = null, OUT = [];   // (the chunks and the places of the outcrops while the world is being built)
+  let SK = null, OUT = [], OLD = null;   // (the chunks, the places of the outcrops and the corners of the shared builder's shapes while the world is being built)
   const noiseGrid = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny); for (let k = 0; k < L.length; k++) L[k] = r();   // (a soft noise that runs on over the picture's edges)
     return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), i0 = ((i % nx) + nx) % nx, i1 = (i0 + 1) % nx, j0 = ((j % ny) + ny) % ny, j1 = (j0 + 1) % ny;
       return (L[j0 * nx + i0] * (1 - a) + L[j0 * nx + i1] * a) * (1 - b) + (L[j1 * nx + i0] * (1 - a) + L[j1 * nx + i1] * a) * b; }; };
@@ -204,11 +204,12 @@
     const B = ring(yb, 0.9, 0), M = ring(yb + (yt - yb) * 0.66, 0.9, 0.36), U = ring(yt, 0.58, 0.24), t = [cx + (R() - 0.5) * rx * 0.5, yt + 0.06 * ry, cz + (R() - 0.5) * rz * 0.5], lo = shade(col, 0.68), me = shade(col, 0.99), up = shade(col, 1.06);
     for (let k = 0; k < n; k++) { const j = (k + 1) % n; rockFace(g, B[k], B[j], M[j], M[k], inn, lo, lo, me, me); rockFace(g, M[k], M[j], U[j], U[k], inn, me, me, up, up); rockFace(g, U[k], U[j], t, null, inn, up, up, up); }
   }
-  // the shared builder's crags and blocks in this rock. The numbers it would have drawn are drawn first, so everything set after them stays where it was; a block it leaves out (g is not on the ground's list) is not drawn
-  const drawn = (r_) => { const q = []; for (let k = 0; k < 63; k++) q.push(r_()); let i = 0; return () => q[i++ % 63]; };
-  function small(g, cx, cy, cz, rx, ry, rz, rot, col, r_) { const R = drawn(r_); if (g.tla) block(cx, cy, cz, rx, ry, rz, rot, shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.92 + 0.16 * hsh(cz, cx)), R); }
-  function crag(g, cx, cy, cz, rx, ry, rz, rot, col, r_) {
-    const R = drawn(r_), tone = shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.95 + 0.1 * hsh(cz, cx)); if (!g.tla) return;
+  // the shared builder's crags and blocks in this rock. The numbers it would have drawn are drawn first, so everything set after them stays where it was; a block it leaves out (g is not on the ground's list) is not drawn.
+  // Its own shape goes on the list of cells taken (OLD: brezSkal in js/world-zivali.js), so the herds stay where they stood
+  const drawn = (g, cx, cy, cz, rx, ry, rz, rot, col, r_, jag) => { const q = []; for (let k = 0; k < 63; k++) q.push(r_()); let i = 0; const R = () => q[i++ % 63]; if (g.tla) API.rock(OLD, cx, cy, cz, rx, ry, rz, rot, col, R, jag); i = 0; return R; };
+  function small(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jag) { const R = drawn(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jag); if (g.tla) block(cx, cy, cz, rx, ry, rz, rot, shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.92 + 0.16 * hsh(cz, cx)), R); }
+  function crag(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jag) {
+    const R = drawn(g, cx, cy, cz, rx, ry, rz, rot, col, r_, jag), tone = shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.95 + 0.1 * hsh(cz, cx)); if (!g.tla) return;
     if (OUT.some(o => Math.hypot(o[0] - cx, o[1] - cz) < o[2] + rx * 0.5)) { const q = 0.5 + 0.9 * R(), y = Math.min(caGround(cx + q, cz), caGround(cx - q, cz), caGround(cx, cz + q), caGround(cx, cz - q)); block(cx, y + q * 0.35, cz, q * 1.25, q * 1.15, q, rot, tone, R); return; }   // (beside an outcrop: a block broken off it)
     const e = 3.5, gx = (caGround(cx + e, cz) - caGround(cx - e, cz)) / (2 * e), gz = (caGround(cx, cz + e) - caGround(cx, cz - e)) / (2 * e), sl = Math.hypot(gx, gz), nx = sl > 0.15 ? -gx / sl : Math.cos(rot), nz = sl > 0.15 ? -gz / sl : Math.sin(rot);
     const L = Math.min(rx, 6.5) * 0.95, m = Math.max(4, Math.round(2 * L / (LOD.tier === 0 ? 2.1 : 1.35))), H = clamp(0.5 * ry + sl * 1.1, 0.9, 3.4), V = [];
@@ -330,7 +331,7 @@
     };
     m.customProgramCacheKey = () => 'hafitPale'; return m;
   }
-  const lay = (C, root, mat) => { C.addTo(root, mat, true, true); for (const m of root.children) if (m.material === mat) m.userData.noAO = true; };   // (noAO: without the shared dark strips at the foot of upright faces, which lie a metre off on a frozen track)
+  const lay = (C, root, mat, rob) => { C.addTo(root, mat, true, true); for (const m of root.children) if (m.material === mat) { m.userData.noAO = true; if (rob) m.userData.rob = true; } };   // (noAO: without the shared dark strips at the foot of upright faces, which lie a metre off on a frozen track)
 
   /* ---- the road's barrier: pale concrete along both edges of the whole road, without a gap, as the photographs of the mountain road show it. Its slope to the road, top and back stand
      round the steel rail of the shared builder, which is no longer seen; the barrier's line, the posts and the driving are untouched (js/data/ograje.js counts this barrier as concrete) ---- */
@@ -399,7 +400,7 @@
      shared builder's huts taken over (the flat-roofed houses: L.extra). No viewpoint of the game's own (till 24. 12. 2026 a parapet and a shade
      stood at 3750 m, where the map has none: OpenStreetMap's tourism=viewpoint is by the lower car park, ~895 m, and beyond the finish) ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
-    SK = new Chunks(420, true); OUT = [];
+    SK = new Chunks(420, true); OUT = []; OLD = new GB();
     HOUSES = blds.splice(0, blds.length);
     const lc = P.lc; LC0 = Uint8Array.from(lc);
     for (let k = 0; k < lc.length; k++) { if (lc[k] === 1) lc[k] = 2; else if (lc[k] === 6) lc[k] = 4; }
@@ -665,11 +666,11 @@
       tl.addTo(root, true); ta.addTo(root, true);
     }
     API.ownRnd(() => {   // the rock, the loose stones, the barrier, the dry plants and the ground's picture (no number of the race's own stream; nothing of them stays behind in the module)
-      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st);
+      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM, true); looseStones(root, skM, st);
       const td = dust(); out.ownTex.push(td); flatLook(fMat, ground(root, out), td);
-      const C = new Chunks(420, true), tx = beton(); out.ownTex.push(tx); barrier(C, st); dryPlants(C, clear, vergeAt, dens, st); lay(C, root, paleMat(tx, true));
+      const C = new Chunks(420, true), tx = beton(); out.ownTex.push(tx); barrier(C, st); dryPlants(C, clear, vergeAt, dens, st); lay(C, root, paleMat(tx, true), true);
     });
-    SK = null; OUT = [];
+    root.userData.brezSkal = OLD; SK = OLD = null; OUT = [];
     out.hafit = st;   // (what was built: the tests)
   };
 
