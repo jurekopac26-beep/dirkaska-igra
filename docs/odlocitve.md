@@ -766,3 +766,9 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 
 - Vprašanje: »Robniki so zdaj narisani samo tam, kjer so v resnici, gume pa jih še čutijo na starih mestih. Pri 8. in 9. ovinku je v resnici ob cesti asfalt, v igri pa večinoma trava.« Uporabnik je izbral: »Da, gume čutijo robnike samo na pravih mestih, ob 8. in 9. ovinku je asfalt z več oprijema.«
 - To je potrjena izjema od pravila »fizika vožnje se ne spreminja«, **samo za Montréal in samo v teh dveh točkah**: robniki se čutijo tam, kjer so narisani (16 poti iz OpenStreetMap), pas ob progi 2192–2296 m je asfalt. Potek, širina, zidovi in vse druge proge ostanejo enaki do bita. Meritve prej in potem, časi kroga in spremembe goldna: `docs/proge/montreal.md`, »Robniki in asfalt ob 8. in 9. ovinku«.
+
+## Odločitve 1. 1. 2027, kariera (po odločitvi uporabnika)
+
+- **Videz kariere (P3c do P3h)** je potrjen: kartice CIRCUIT in drugih prizorišč, slike avtov, okno za izbiro avtov in kapsula *Career*.
+- **Napisi kariere so vedno angleški**, kot ves meni, ne glede na nastavitev jezika: kartice, gumbi, vreme, okno za izbiro avtov, kapsula *Career · … · continue*, tudi decimalna pika. Napisi v dirki in v nastavitvah ostanejo po izbranem jeziku.
+- **Brezplačni del (P3i)** ima sedem dogodkov: tri CIRCUIT, tri OPEN ROADS in en RALLY. Pragovi stopenj štejejo skupni števec zvezdic (stopnje, CIRCUIT, OPEN ROADS, TRUCK DEPOT in šola); kar je že odprto, ostane odprto.

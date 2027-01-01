@@ -82,6 +82,8 @@ async function races() {
   const { page, ctx, errors, map, st, click, career, pic } = await karieraVoznika({ width: 844, height: 390 }, 2);
   const cup = async () => {   // OPEN ROADS on the map, the first cup, its cars, START
     await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="openroads"]').click()); await page.waitForTimeout(400);
+    // (the start cup is the list's sixth, P3c: lying down one card at a time, › to it)
+    for (let i = 0; i < 8 && !(await page.locator('[data-act="kkgo:o-start"] >> visible=true').count()); i++) { await click('[data-act="kkcar:p"]'); await page.waitForTimeout(500); }
     await click('[data-act="kkgo:o-start"]'); await page.waitForTimeout(400);
     for (let i = 0; i < 4; i++) { await page.evaluate((k) => { const L = document.getElementById('menu-host').shadowRoot.querySelectorAll('.kav-c'); if (L[k]) L[k].click(); }, i); await page.waitForTimeout(100); }
     await click('[data-act="kav-go"]');
