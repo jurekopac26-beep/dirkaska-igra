@@ -169,10 +169,10 @@ async function saved() {
     const gar = async (zem) => {
       if (zem) await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="garage"]').click()); else { await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('to-car'); g.onAction('car-garage'); }, tuj); }
       const f = await (await page.waitForSelector('#garaza:not(.off)', { state: 'attached', timeout: NAV_MS })).contentFrame(); await f.waitForFunction(() => window.__garage && window.__garageEmbed && window.__garageEmbed.shown && Garage3D.ready, null, { timeout: NAV_MS });
-      return f.evaluate((id) => { const G = window.__garage; G.pickCar(id); G.advance(6); const go = document.getElementById('g-go'), t = document.getElementById('g-track'); return { own: G.S.cars[id].own, act: go.dataset.act, cena: document.getElementById('g-sub').textContent, najem: !document.getElementById('g-rent').hidden, proga: !t.disabled }; }, tuj); };
+      return f.evaluate((id) => { const G = window.__garage; G.pickCar(id); G.advance(6); const go = document.getElementById('g-go'), t = document.getElementById('g-track'); return { own: G.S.cars[id].own, act: go.dataset.act, cena: document.getElementById('g-sub').textContent, najem: !document.getElementById('g-rent').hidden, proga: t.getAttribute('aria-disabled') !== 'true' }; }, tuj); };
     const a = await gar(false); await pic('garaza-single'); await page.evaluate(() => document.getElementById('garaza').contentWindow.__garageEmbed.back());
     await page.waitForFunction(() => document.getElementById('garaza').classList.contains('off'), null, { timeout: NAV_MS });
-    T.check('the garage from Single race: a car not bought is free (Izberi, no price, no rent, the track button)', a.own && a.act === 'go' && !a.cena && !a.najem && a.proga, JSON.stringify(a));
+    T.check('the garage from Single race: a car not bought is free (Dirkaj, no price, no rent, the track button)', a.own && a.act === 'dirkaj' && !a.cena && !a.najem && a.proga, JSON.stringify(a));
     await page.evaluate((id) => { const g = window.__game; g.S.car = Core.MODELS.findIndex(m => m.id === id); g.onAction('start'); }, tuj);
     const v = await page.waitForFunction((id) => { const r = window.__game.race; return r && r.player && r.player.m.id === id; }, tuj, { timeout: NAV_MS }).then(() => true, () => false), s = await st();
     T.check('Single race with it: it starts, the career as it was', v && kept(s.c, c) && !s.c.cars.includes(tuj), JSON.stringify([v, s.c]));

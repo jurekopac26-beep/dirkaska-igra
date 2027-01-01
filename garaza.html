@@ -42,7 +42,7 @@
   </div>
 
   <header class="g-head">
-    <button class="g-track" data-act="track" id="g-track">Izberi progo</button>
+    <button class="g-btn-back" id="g-nazaj" data-act="back" aria-label="Nazaj"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="g-cr" id="g-cr" data-act="coins" aria-label="Kovanci"><i class="g-coin"></i><b id="g-money">0</b></button>
   </header>
   <div class="g-vrsta" id="g-vrsta" role="group" aria-label="Vrsta vozil">
@@ -57,9 +57,9 @@
       <button class="g-cb next" data-act="next" id="g-next" aria-label="Naslednji avto"><i class="nm"></i><span class="th"></span><b>»</b></button>
     </div>
     <footer class="g-foot">
-      <button class="g-btn g-btn-back" data-act="back" aria-label="Nazaj"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="g-btn g-btn-track" id="g-track" data-act="track">Izberi progo</button>
       <button class="g-btn g-btn-rent" id="g-rent" data-act="rent" hidden>Najemi</button>
-      <button class="g-btn g-btn-go" id="g-go" data-act="go">Izberi</button>
+      <button class="g-btn g-btn-go" id="g-go" data-act="dirkaj">Dirkaj</button>
     </footer>
   </div>
   <div class="g-menu" id="g-menu" aria-live="polite"></div>
@@ -153,6 +153,8 @@
 <script src="js/garage-anim-deli.js"></script>
 <script src="js/garaza-detajl/seznam.js"></script>
 <script src="js/garaza-detajl/osnova.js"></script>
+<script src="js/garaza-motor/seznam.js"></script>
+<script src="js/garaza-motor/osnova.js"></script>
 <script src="js/garage-odpiranje.js"></script>
 <script src="js/garage-odpiranje-stare.js"></script>
 <script src="js/garage3d.js"></script>

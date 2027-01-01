@@ -398,62 +398,46 @@
     return [mineId, free[1] || null, free[0] || null];
   }
 
-  /* ---------------- the IZBERI PROGO button: the flag of the selected track's country, no words (odlocitve 30. 10.); the country from the
-     game (index.html opens the garage with &drzava=, kept in the profile); none known: a chequered flag ---------------- */
-  // The menu's own drawings (assets/flags, to the official rules; until 26. 12. 2026 about 20 simplified ones here, the Slovenian arms wrong),
-  // whole and in their own proportions, the button's rest filled by thin slivers of the flag stretched: [the file; where: its share of the
-  // width (0 the hoist, 1 the far edge), the sliver's share of the rest, ...], always where the flag has plain stripes, so no emblem, cross
-  // or star is ever stretched. No places given: at the far edge (as the menu's buttons). MID: half at each end, the flag in the middle;
-  // VT: an upright tricolour, its three stripes alike
-  const MID = [0, 0.5, 1, 0.5], VT = [1 / 6, 1 / 3, 0.5, 1 / 3, 5 / 6, 1 / 3];
+  /* ---------------- the IZBERI PROGO button (P2, 1. 1. 2027: beside Dirkaj): its words, before them the flag of the selected track's country,
+     whole and in its own proportions (assets/flags, to the official rules); the country from the game (index.html opens the garage with &drzava=,
+     kept in the profile); none known: a chequered flag ---------------- */
   const FLAGS = {
-    'Albanija': ['albania', MID], 'Alžirija': ['algeria', MID], 'Andora': ['andorra', [0.16, 0.32, 0.36, 0.18, 0.64, 0.18, 0.84, 0.32]], 'Anglija': ['england', MID], 'Angola': ['angola', MID], 'Argentina': ['argentina', MID],
-    'Armenija': ['armenia'], 'Avstralija': ['australia'], 'Avstrija': ['austria'], 'Bahrajn': ['bahrain'], 'Belgija': ['belgium', VT], 'Bolgarija': ['bulgaria'], 'Bosna in Hercegovina': ['bosnia-and-herzegovina'],
-    'Brazilija': ['brazil', MID], 'Butan': ['bhutan', MID], 'Češka': ['czechia'], 'Čile': ['chile'], 'Črna gora': ['montenegro', [0.17, 0.5, 0.83, 0.5]], 'Danska': ['denmark'], 'Egipt': ['egypt', MID], 'Fidži': ['fiji'],
-    'Filipini': ['philippines', [0, 0.12, 1, 0.88]], 'Finska': ['finland'], 'Francija': ['france', VT], 'Gruzija': ['georgia', MID], 'Indija': ['india', MID], 'Indonezija': ['indonesia'], 'Irska': ['ireland', VT], 'Italija': ['italy', VT],
-    'Jamajka': ['jamaica', MID], 'Japonska': ['japan', MID], 'Južna Afrika': ['south-africa'], 'Južna Koreja': ['south-korea', MID], 'Kanada': ['canada', [0.12, 0.25, 0.28, 0.25, 0.72, 0.25, 0.88, 0.25]], 'Katar': ['qatar'],
-    'Kazahstan': ['kazakhstan', [0.24, 0.5, 0.88, 0.5]], 'Kenija': ['kenya', MID], 'Kitajska': ['china'], 'Kostarika': ['costa-rica'], 'Latvija': ['latvia'], 'Madagaskar': ['madagascar'], 'Malezija': ['malaysia'],
-    'Maroko': ['morocco', MID], 'Mavricij': ['mauritius'], 'Mehika': ['mexico', [1 / 6, 1 / 3, 0.354, 1 / 6, 0.645, 1 / 6, 5 / 6, 1 / 3]], 'Monako': ['monaco'], 'Nemčija': ['germany'], 'Nizozemska': ['netherlands'], 'Norveška': ['norway'],
-    'Palau': ['palau', MID], 'Panama': ['panama', MID], 'Papua Nova Gvineja': ['papua-new-guinea', MID], 'Peru': ['peru', VT], 'Poljska': ['poland'], 'Portugalska': ['portugal', [0.1, 0.4, 0.8, 0.6]], 'Romunija': ['romania', VT],
-    'Rusija': ['russia'], 'Salvador': ['el-salvador'], 'Samoa': ['samoa'], 'Slovaška': ['slovakia'], 'Slovenija': ['slovenia'], 'Sveta Lucija': ['saint-lucia', MID], 'Španija': ['spain'], 'Šrilanka': ['sri-lanka', [0.095, 0.25, 0.22, 0.25, 0.3229, 0.25, 0.959, 0.25]],
-    'Švedska': ['sweden'], 'Švica': ['switzerland', MID], 'Tajska': ['thailand'], 'Tanzanija': ['tanzania', MID], 'Tunizija': ['tunisia', MID], 'Turčija': ['turkey'], 'Uganda': ['uganda', MID], 'Uzbekistan': ['uzbekistan'],
-    'Vietnam': ['vietnam', MID], 'Wales': ['wales', MID], 'ZDA': ['usa'], 'Združeni arabski emirati': ['united-arab-emirates'], 'Zelenortski otoki': ['cape-verde'],
+    'Albanija': 'albania', 'Alžirija': 'algeria', 'Andora': 'andorra', 'Anglija': 'england', 'Angola': 'angola', 'Argentina': 'argentina', 'Armenija': 'armenia', 'Avstralija': 'australia', 'Avstrija': 'austria', 'Bahrajn': 'bahrain',
+    'Belgija': 'belgium', 'Bolgarija': 'bulgaria', 'Bosna in Hercegovina': 'bosnia-and-herzegovina', 'Brazilija': 'brazil', 'Butan': 'bhutan', 'Češka': 'czechia', 'Čile': 'chile', 'Črna gora': 'montenegro', 'Danska': 'denmark',
+    'Egipt': 'egypt', 'Fidži': 'fiji', 'Filipini': 'philippines', 'Finska': 'finland', 'Francija': 'france', 'Gruzija': 'georgia', 'Indija': 'india', 'Indonezija': 'indonesia', 'Irska': 'ireland', 'Italija': 'italy',
+    'Jamajka': 'jamaica', 'Japonska': 'japan', 'Južna Afrika': 'south-africa', 'Južna Koreja': 'south-korea', 'Kanada': 'canada', 'Katar': 'qatar', 'Kazahstan': 'kazakhstan', 'Kenija': 'kenya', 'Kitajska': 'china',
+    'Kostarika': 'costa-rica', 'Latvija': 'latvia', 'Madagaskar': 'madagascar', 'Malezija': 'malaysia', 'Maroko': 'morocco', 'Mavricij': 'mauritius', 'Mehika': 'mexico', 'Monako': 'monaco', 'Nemčija': 'germany',
+    'Nizozemska': 'netherlands', 'Norveška': 'norway', 'Palau': 'palau', 'Panama': 'panama', 'Papua Nova Gvineja': 'papua-new-guinea', 'Peru': 'peru', 'Poljska': 'poland', 'Portugalska': 'portugal', 'Romunija': 'romania',
+    'Rusija': 'russia', 'Salvador': 'el-salvador', 'Samoa': 'samoa', 'Slovaška': 'slovakia', 'Slovenija': 'slovenia', 'Sveta Lucija': 'saint-lucia', 'Španija': 'spain', 'Šrilanka': 'sri-lanka', 'Švedska': 'sweden',
+    'Švica': 'switzerland', 'Tajska': 'thailand', 'Tanzanija': 'tanzania', 'Tunizija': 'tunisia', 'Turčija': 'turkey', 'Uganda': 'uganda', 'Uzbekistan': 'uzbekistan', 'Vietnam': 'vietnam', 'Wales': 'wales', 'ZDA': 'usa',
+    'Združeni arabski emirati': 'united-arab-emirates', 'Zelenortski otoki': 'cape-verde',
   };
   const CHECK = '<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="20" fill="#fff"/>' + Array.from({ length: 30 }, (_, i) => (i % 10 + (i / 10 | 0)) % 2 ? '' : '<rect x="' + (i % 10) * 3 + '" y="' + (i / 10 | 0) * 6.67 + '" width="3" height="6.67" fill="#111"/>').join('') + '</svg>';
-  // (a flag's drawing cut at those places: its parts in their proportions, between them the slivers; inline, js/sence.js)
-  function flagCut(txt, at) {
-    const vb = /viewBox="([^"]+)"/.exec(txt)[1].trim().split(/[\s,]+/).map(Number), body = txt.slice(txt.indexOf('>', txt.indexOf('<svg')) + 1, txt.lastIndexOf('</svg>')).replace(/<title>[^]*?<\/title>|<!--[^]*?-->/g, '');
-    const [x, y, w, h] = vb, part = (a, b, css, cls) => '<svg class="' + cls + '" viewBox="' + [x + a * w, y, (b - a) * w, h].join(' ') + '" preserveAspectRatio="none" style="' + css + '">' + body + '</svg>';
-    let o = '', a = 0; const whole = (b) => { if (b - a > 0.01) o += part(a, b, 'aspect-ratio:' + (b - a) * w + '/' + h, 'w'); a = b; };
-    for (let i = 0; i < at.length; i += 2) { const c = Math.min(0.9975, Math.max(0.0025, at[i])); whole(c); o += '<span class="s" style="flex-grow:' + at[i + 1] + '">' + part(c - 0.0025, c + 0.0025, '', 'x') + '</span>'; }
-    whole(1); return '<span class="fl" aria-hidden="true">' + o + '</span>';
-  }
-  function flagButton() {
-    const b = $('g-track'), k = FLAGS[S.flag] ? S.flag : ''; b.setAttribute('aria-label', tr('Izberi progo')); b.title = tr('Izberi progo'); if (b.dataset.flag === k && b.firstElementChild) return;
-    b.dataset.flag = k; b.classList.add('flag');
-    if (!k) { b.innerHTML = CHECK; return; }
-    const put = (h) => { if (b.dataset.flag === k && b.classList.contains('flag')) b.innerHTML = h; };   // (another flag, or the words, meanwhile: theirs)
-    b.innerHTML = '<span class="fl"></span>';
-    fetch('assets/flags/' + FLAGS[k][0] + '.svg').then(r => (r.ok ? r.text() : Promise.reject())).then(t => put(flagCut(t, FLAGS[k][1] || [1, 1]))).catch(() => put(CHECK));
+  function flagButton(moj) {   // (moj: the player's car, or one rented, or free here: else dimmed, a tap says to buy or rent it first)
+    const b = $('g-track'), k = FLAGS[S.flag] ? S.flag : ''; b.classList.toggle('not', !moj); b.setAttribute('aria-disabled', moj ? 'false' : 'true');
+    const sig = k + '|' + Lang.cur; if (b.dataset.sig === sig) return; b.dataset.sig = sig; b.dataset.flag = k;
+    b.innerHTML = (k ? '<img class="fl" src="assets/flags/' + FLAGS[k] + '.svg" alt="">' : CHECK) + '<span>' + esc(tr('Izberi progo')) + '</span>';
+    const im = b.querySelector('img'); if (im) im.onerror = () => { im.outerHTML = CHECK; };
   }
 
   /* ---------------- the page's buttons: the money, the car's name, the cars before and after it, the go button ---------------- */
   let thumbs = {}, thumbQ = [], near = null;
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z" fill="currentColor"/></svg>', cenaG = (v) => '<small><i class="g-coin"></i>' + esc(num(v)) + '</small>';   // (a button's price: under its word, never broken)
+  const moj = () => C().own || S.rent === S.car || (PROSTO && !locked(S.car));   // (a car that can race now)
   function head() {
     const Mm = M(), c = C(), own = c.own, rented = S.rent === S.car, prost = PROSTO && !own && !rented && !locked(S.car), cab = cabinet();
     $('g-money').textContent = num(S.money); $('g-cr').style.visibility = zastonj() ? 'hidden' : '';   // (nothing to pay: no coins)
     $('g-name').textContent = Mm.name;
     $('g-sub').textContent = own || prost ? '' : rented ? tr('NAJET ZA ENO DIRKO') : locked(S.car) ? tr('V POLNI IGRI') : eur(PRICE[S.car] || 0);
-    // the go button: choose this car (the player's, or rented), buy it, or it comes with the full game; the RENT A CAR maquette's car
+    // the go button: race in this car (the player's, or rented; DANA: choose it for the race given), buy it, or it comes with the full game; the RENT A CAR maquette's car
     // can be rented for one race too (its own button before it)
     const pb = $('g-popravi'); if (pb) { const je = skodaJe(c), cena = je && imam(c) ? svcCost(c, ['body']).p : 0; pb.hidden = !je && !umazanJe(c); if (!pb.hidden) pb.innerHTML = esc(tr(je ? 'Popravi' : 'Pranje')) + (cena ? '<small>' + esc(eur(cena)) + '</small>' : ''); }
     const go = $('g-go'), rb = $('g-rent'), rentable = !own && !rented && !prost && !locked(S.car) && cab[1] === S.car; go.className = 'g-btn g-btn-go';
     rb.hidden = !rentable; rb.parentElement.classList.toggle('two', rentable);
-    if (rentable) rb.innerHTML = esc(tr('Najemi')) + '<small>' + esc(eur(rentOf(S.car))) + '</small>';   // (two buttons: each its word over its price)
-    if (own || rented || prost) { go.textContent = tr('Izberi'); go.dataset.act = 'go'; }
-    else if (rentable) { go.innerHTML = esc(tr('Kupi')) + '<small>' + esc(eur(PRICE[S.car] || 0)) + '</small>'; go.className += ' buy'; go.dataset.act = 'buy'; }
+    if (rentable) rb.innerHTML = esc(tr('Najemi')) + cenaG(rentOf(S.car));
+    if (own || rented || prost) { if (DANA) go.textContent = tr('Izberi'); else go.innerHTML = PLAY + esc(tr('Dirkaj')); go.dataset.act = DANA ? 'go' : 'dirkaj'; }
     else if (locked(S.car)) { go.textContent = tr('V polni igri'); go.className += ' lock'; go.dataset.act = 'locked'; }
-    else { go.textContent = tr('Kupi · {0}', eur(PRICE[S.car] || 0)); go.className += ' buy'; go.dataset.act = 'buy'; }
+    else { go.innerHTML = esc(tr('Kupi')) + cenaG(PRICE[S.car] || 0); go.className += ' buy'; go.dataset.act = 'buy'; }
     // the cars before and after it: their pictures (as they stand in their colour, half a metre further back), their names to the ear
     const R = row(S.car), i = R.indexOf(S.car), pv = R[(i - 1 + R.length) % R.length], nx = R[(i + 1) % R.length];
     // (a button's picture missing: drawn even over a show; the car shown and the cars two before and after drawn ahead, when nothing moves: there at the next tap)
@@ -470,10 +454,7 @@
     fitNames(); queueThumbs([S.car, at(2), at(-2)]);
     if (G.ahead) G.ahead((back ? [pv, nx] : [nx, pv]).filter(id => id !== S.car).map(spec));   // (built beforehand: there at the next tap)
     if (G.warm) { const R = row(S.car), i = R.indexOf(S.car), d = (id) => { const a = Math.abs(R.indexOf(id) - i); return R.includes(id) ? Math.min(a, R.length - a) : 100; }; G.warm([].concat(...ROWS).filter(id => id !== S.car).sort((a, b) => d(a) - d(b)).map(spec)); }   // (K1819: the other cars' bodies, the nearest first)
-    // IZBERI PROGO: the flag, for the player's car or one rented; else grey, its words: buy or rent the car first (answer 3 of 2. 11.)
-    const tb = $('g-track');
-    if (own || rented || prost) { tb.disabled = false; tb.classList.remove('not'); flagButton(); }
-    else { tb.disabled = true; tb.classList.remove('flag'); tb.classList.add('not'); tb.dataset.flag = '-'; tb.textContent = tr('Najprej kupi ali najemi avto'); tb.removeAttribute('aria-label'); tb.title = ''; }
+    flagButton(own || rented || prost);
     // the cabinet: the three cars' maquettes, the lamps over the one on the table (none: another car), the one for sale locked, the
     // tags' prices (the rent, the car's price)
     const on = cab.indexOf(S.car);
@@ -770,7 +751,7 @@
     const c = C(); if (!c || !COLORS[col]) return; izbral(c, col); if (col === c.color) return;
     ppOff(); c.color = col; save(); render(); queueThumbs([S.car]); G.reshow(spec(S.car));
   }
-  // (Izberi leaves the garage, so the second tap of a double tap on Kupi or Najemi, which falls on it, is not taken: MIR ms after the purchase)
+  // (the second tap of a double tap on Kupi or Najemi falls on the button that takes its place, Dirkaj or Izberi progo: not taken for MIR ms)
   const MIR = 700; let mirDo = 0;
   function buy() {
     const id = S.car, p = PRICE[id] || 0;
@@ -806,11 +787,27 @@
   const DRV = { AWD: ['AWD', 'vsa štiri kolesa'], FR: ['FR', 'zadaj, motor spredaj'], FF: ['FF', 'spredaj'], MR: ['MR', 'zadaj, motor v sredini'], RR: ['RR', 'zadaj, motor zadaj'] };
   // the game's track screen with the car shown, when it is the player's (owned or rented)
   function naProge() {
-    if (!C().own && S.rent !== S.car && !(PROSTO && !locked(S.car))) return;
+    if (performance.now() < mirDo) return;
+    if (!moj()) { toast(tr('Najprej kupi ali najemi avto')); return; }
     if (EMB) { embClose(S.car, 'proga'); return; }
     location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=proga';
   }
+  // "Dirkaj" (P2b, 1. 1. 2027): the car drives out, the game loads the race meanwhile (js/game.js __garageDirka), then the picture passes softly
+  // into its start; no track selected, or one that comes with the full game: on to the tracks. A tap meanwhile: the drive out at once
+  let odhod = false, odhodT = 0;
+  function dirkaj() {
+    if (performance.now() < mirDo || odhod || !moj()) return;
+    if (!PROGA || (EMB && parent.__garageDirka && !parent.__garageDirka({ car: S.car }))) { naProge(); return; }
+    odhod = true; odhodT = performance.now(); closeMenu(); ppDrop(); if (klik()) GarageKlik.back(true); document.body.classList.add('odhod'); save();
+    if (G.busy) G.skip();
+    const kam = () => { if (!odhod) return; if (EMB) parent.__garageOdpeljan(); else location.href = 'index.html?zaslon=avto&avto=' + encodeURIComponent(S.car) + '&naprej=dirka'; };
+    G.odpelji().then(kam, kam);
+  }
+  function odhodKonec() { odhod = false; document.body.classList.remove('odhod'); }
+  document.addEventListener('pointerdown', () => { if (odhod && performance.now() - odhodT > 700) G.skip(); }, true);
+  addEventListener('pageshow', (e) => { if (e.persisted && odhod) { odhodKonec(); G.show(spec(S.car)); } });   // (the browser's Back to the page as it was left: the car in again)
   function onAct(act) {
+    if (odhod) return;
     G.sound(S.sound);
     switch (act) {
       case 'prev': step(-1); break;
@@ -819,9 +816,9 @@
       case 'rent': rent(); break;
       case 'popravi': popravi(); break;
       case 'locked': toast(tr('{0} je na voljo v polni igri.', M().name)); break;
-      // Izberi (the user, 29. 12. 2026: »izbere vozilo in odpre izbiro proge«): the car shown and on to the tracks, as Izberi progo; a race whose
-      // track is given (DANA: the career's map, a championship) is not left for them: the word that the car is chosen, as before
-      case 'go': { if (performance.now() < mirDo) break; if (!DANA) { naProge(); break; } const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
+      case 'dirkaj': dirkaj(); break;
+      // (a race whose track is given (DANA: the career's map, a championship): Izberi, the word that the car is chosen)
+      case 'go': { if (performance.now() < mirDo) break; const go = $('g-go'); go.classList.add('done'); go.textContent = tr('Izbran ✓'); toast(tr('{0} je izbran za naslednjo dirko.', M().name)); setTimeout(() => head(), 1600); break; }
       case 'osebna': vrsta(0); break;
       case 'velika': vrsta(1); break;
       case 'back': if (klik() && GarageKlik.back()) break; if (EMB) { embClose(GAME_CAR ? S.car : null, ''); break; } location.href = 'index.html?zaslon=avto' + (GAME_CAR ? '&avto=' + encodeURIComponent(S.car) : ''); break;   // (the game's car screen, on the car shown)
@@ -1019,11 +1016,13 @@
   function markMode() { document.querySelectorAll('#g-modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode)); $('g-demo').classList.toggle('game', S.mode === 'game'); }   // (the real profile: no reset)
   // the picture over the whole page, raised a little (its foot under the buttons): the regal's top under the buttons at the top, the plan
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
-  // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))
-  function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'); n.style.fontSize = ''; for (let f = 12; f > 8 && n.scrollWidth > n.clientWidth + 0.5; ) n.style.fontSize = --f + 'px'; } }
+  // (the cars' names in their buttons, always whole and clear of the picture: in one line where the car keeps its room, else a word per
+  // line, and the letters smaller till the car has 56 px)
+  function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'), th = el.querySelector('.th'); n.style.cssText = 'width:max-content';
+    if (th.clientWidth < 72) n.style.width = 'min-content'; for (let f = 12; f > 9 && th.clientWidth < 56; ) n.style.fontSize = --f + 'px'; } }
   function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
     const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
-    const a = $('g-track').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
+    const a = $('g-nazaj').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
     G.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.2e6 / (r.width * r.height)))));   // (the room from edge to edge on a computer: at most 4.2 million points, but never fewer than the window's own; a phone and 1280 x 800 at 2 keep all of theirs)
     // (19. 12., odločitev B »Trak ostane«: the MOCKUP row stays, the picture fitted as without it (the garage as big; the row and the
     // buttons under it over the regal's top))
@@ -1034,7 +1033,7 @@
 
   // opened from the game's car screen (a tap on its car: garaza.html?car=<id>&color=<rrggbb>): that car on the table in that colour (a
   // retired model's: its heir); the money and the cars stay the profile's (the real one: the career's). Without them: the profile's car
-  let GAME_CAR = null, DANA = false;   // (DANA: progaDana=1, opened where the race's track is given, js/game.js garageOpen)
+  let GAME_CAR = null, PROGA = false, DANA = false;   // (DANA: progaDana=1, opened where the race's track is given, js/game.js garageOpen)
   let PROSTO = false;   // (opened from Single race, p.prosto: every car driven free, nothing to buy or rent for it; the player's own garage: the free set, zastonj; set before the profile is read)
   const PKEY = 'apex-garage-poster'; let POSTER = null; try { POSTER = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (_) { }
   function posterShow() { const q = POSTER; G.poster(q && q.id ? { id: q.id, name: (S.lang === 'en' && q.en) || q.ime, rain: !!q.dez } : null); }
@@ -1043,7 +1042,7 @@
     if (!P) try { P = new URLSearchParams(location.search); } catch (_) { return; }
     DANA = P.get('progaDana') === '1';
     // (P848: the selected track's poster on the back wall: its id, its name »Kraj, Država« (in English too), the rain; kept for the page opened alone)
-    { const pid = (P.get('progaId') || '').trim(); if (/^[a-z0-9_-]{1,40}$/.test(pid)) { POSTER = { id: pid, ime: (P.get('progaIme') || '').trim().slice(0, 60), en: (P.get('progaEn') || '').trim().slice(0, 60), dez: P.get('dez') === '1' }; try { localStorage.setItem(PKEY, JSON.stringify(POSTER)); } catch (_) { } } posterShow(); }
+    { const pid = (P.get('progaId') || '').trim(); PROGA = /^[a-z0-9_-]{1,40}$/.test(pid); if (PROGA) { POSTER = { id: pid, ime: (P.get('progaIme') || '').trim().slice(0, 60), en: (P.get('progaEn') || '').trim().slice(0, 60), dez: P.get('dez') === '1' }; try { localStorage.setItem(PKEY, JSON.stringify(POSTER)); } catch (_) { } } posterShow(); }
     const id = heirId((P.get('car') || '').trim().toLowerCase()); if (!ORDER.includes(id)) return;
     GAME_CAR = id; S.car = id;
     // (the game's colour only for a car the garage has not painted: its own paint kept, the garage's is the one on the car in the race,
@@ -1128,7 +1127,7 @@
   // (the coin of the prices laid out once behind the loading sign, unseen, in each style that shows it (under the name, on the buttons):
   // the browser looks for an emoji's font at its first use in a style, which held up the first change of car)
   function coins() {
-    const c = '<small>1 🪙</small>', b = (k) => '<b class="g-btn ' + k + '">1 🪙' + c + '</b>', f = (k) => '<div class="g-foot' + k + '">' + b('g-btn-rent') + b('g-btn-go buy') + '</div>', d = document.createElement('div');
+    const c = '<small>1 🪙</small>', b = (k) => '<b class="g-btn ' + k + '">' + cenaG(1) + '</b>', f = (k) => '<div class="g-foot' + k + '">' + b('g-btn-rent') + b('g-btn-go buy') + '</div>', d = document.createElement('div');
     d.style.cssText = 'position:absolute;visibility:hidden'; d.innerHTML = '<div class="g-namerow">' + c + '</div>' + f('') + f(' two') + '<b class="g-popravi">' + c + '</b>';
     $('g-go').parentElement.parentElement.appendChild(d); void d.offsetWidth; d.remove();
   }
@@ -1168,24 +1167,25 @@
 
   /* ---------------- in the game's page (stran Odločitve, Matej 13. 11. 2026: the garage opens without loading) ---------------- */
   // garaza.html?vgrajena=1 in a frame over the game (js/game.js garPre): built once, kept; open(p) shows it on the game's car (p: car,
-  // color, drzava, as the address has them), its Nazaj, Izberi and Izberi progo hide it again (the game's __garageClose: the car, naprej); the
+  // color, drzava, as the address has them), its Nazaj and Izberi progo hide it again (the game's __garageClose: the car, naprej), Dirkaj
+  // passes into the race (dirkaj, rest); the
   // phone's Back is its Nazaj (back). Hidden: the loop stopped, the sound off, a show cut short run to its end (what it does is saved)
   const EMB = window.parent !== window && /[?&]vgrajena=1\b/.test(location.search);
   function ppDrop() { pp = null; $('g-pp').classList.remove('on'); }   // (PREJ/POTEM of the garage shown before: not on this one)
   function embOpen(p) {
-    ppDrop(); if (klik()) GarageKlik.back(true);
+    odhodKonec(); ppDrop(); if (klik()) GarageKlik.back(true);
     { const P = new URLSearchParams(p || {}); prostoIz(P); S = load(); GAME_CAR = null; fromGame(P); } Lang.set(S.lang);
     $('g-demo').classList.remove('off'); markMode();
     closeMenu(); G.show(spec(S.car)); setLang(); resize(); G.sound(S.sound);
     if (G.warmRest) G.warmRest(false); run = true; kick();
     if (!S.guide && !hold) setTimeout(() => guide(0), 400);   // (the guide not seen to its end: from its start, as on the page loaded)
   }
-  function embClose(car, naprej) {
+  function embClose(car, naprej) { embRest(); try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { } }
+  function embRest() {
     run = false; G.sound(false); closeMenu(); ppDrop(); if (klik()) GarageKlik.back();
     if (G.busy) { G.skip(); for (let i = 0; i < 900 && G.busy; i++) G.frame(1 / 30, true); }
     if (G.warmRest) G.warmRest(true);   // (hidden: the other cars' bodies wait, the menu and the race have the time)
     save();
-    try { parent.__garageClose({ car: car || '', naprej: naprej || '' }); } catch (_) { }
   }
   // (garaza.html?vgrajena=1&lahka=1, a weak phone, or the game in a race, parent.__garageMay: the scripts only, the scene on open or build)
   function boot() {
@@ -1199,6 +1199,6 @@
   }
   // (open before the scene is built: Odpiram garažo painted first, then built and shown)
   const embShow = (p) => { if (built) { embOpen(p); return; } run = true; requestAnimationFrame(() => setTimeout(() => { if (!built) start(); embOpen(p); }, 0)); };
-  if (EMB) window.__garageEmbed = { open: embShow, build: startSoon, back: () => onAct('back'), get shown() { return run; } };
+  if (EMB) window.__garageEmbed = { open: embShow, build: startSoon, back: () => onAct('back'), rest: embRest, get shown() { return run; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

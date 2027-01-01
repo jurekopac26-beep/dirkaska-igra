@@ -16,13 +16,13 @@ const cars = Core.MODELS.filter(m => !m.retired).map(m => m.id).sort((a, b) => C
 const lp = (id) => K.map(k => [1, 2, 3].map(l => G.levelPrice(k, l, id)));
 
 // 1. the prices
-check('the cars up to 50.000: the shop\'s prices (580/1.320/3.070, 400/850/1.300, 200/1.500/9.000, 250/600/1.100)', cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => JSON.stringify(lp(id)) === '[[580,1320,3070],[400,850,1300],[200,1500,9000],[250,600,1100]]'), JSON.stringify(lp('levs')));
+check('the cars up to 50.000: the shop\'s prices (660/1.520/3.450, 500/1.300/2.550, 200/1.900/18.000, 250/750/1.400)', cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => JSON.stringify(lp(id)) === '[[660,1520,3450],[500,1300,2550],[200,1900,18000],[250,750,1400]]'), JSON.stringify(lp('levs')));
 { let ok = true, why = '';
   cars.forEach((id, i) => { const f = G.carK(id), a = lp(id), b = i ? lp(cars[i - 1]) : null;
     if (!(f >= 1 && f <= 3 && f <= Core.careerCarK(id) + 1e-9)) { ok = false; why = id + ' ' + f; }
     a.forEach((L, k) => L.forEach((p, l) => { if (l && p <= L[l - 1]) { ok = false; why = id + ' ' + K[k] + ' ' + L; } if (b && p < b[k][l]) { ok = false; why = id + ' under ' + cars[i - 1] + ' ' + K[k] + l; } })); });
   check('every car: x1 .. x3, no more than its prizes grow; each level dearer than the one below, no car cheaper than a cheaper car', ok, why); }
-check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPrice('motor', 3, 'skorpijon') === 9210, JSON.stringify(lp('skorpijon')));
+check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPrice('motor', 3, 'skorpijon') === 10350, JSON.stringify(lp('skorpijon')));
 // (B718: the looks grow with the car by the same carK as the upgrades' parts; the shop's own prices up to 50.000 coins)
 { const SMALL = ['akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji'], looks = Object.keys(G.EL).filter(el => !G.EL[el].k && !SMALL.includes(el)), all = (f) => looks.every(el => G.EL[el].c.every((c, t) => c[1].every((o, j) => f(el, t, j, o[1]))));
   check('the looks (' + looks.length + ' elements) of the cars up to 50.000: the shop\'s own prices', looks.length > 20 && cars.filter(id => Core.CAREER.car[id] <= 50000).every(id => all((el, t, j, p) => G.price(el, t, j, id) === p)));
@@ -33,8 +33,12 @@ check('the ŠKORPIJON H (1.400.000): x3', G.carK('skorpijon') === 3 && G.levelPr
   check('the four small parts (battery, springs, dampers, anti-roll bars; no level), all 64, on every car: the shop\'s price up to 50.000 coins, over it grown by the car\'s carK and rounded as the looks, no car cheaper than a cheaper car',
     SMALL.every(el => !G.EL[el].k) && cars.every((id, i) => { const f = G.carK(id); return small((el, t, j, p) => { const q = G.price(el, t, j, id); return q === G.full(el, t, j, id) && q === (Core.CAREER.car[id] <= 50000 ? p : Math.max(p, G.round(p * f))) && (!i || q >= G.price(el, t, j, cars[i - 1])); }); }));
   const four = (id) => [G.price('akumulator', 1, 0, id), G.price('vzmeti', 0, 1, id), G.price('amortizerji', 1, 0, id), G.price('stabilizatorji', 1, 0, id)].join();
-  check('the small parts of the LEV S, the TITAN, the ŠKORPIJON H: 320/130/700/300, 670/270/1.450/620, 960/390/2.100/900', four('levs') === '320,130,700,300' && four('titan') === '670,270,1450,620' && four('skorpijon') === '960,390,2100,900', ['levs', 'titan', 'skorpijon'].map(four).join(' | '));
-  check('the upgrades\' parts as before B718 (the same factor, the levels\' prices of the ŠKORPIJON H)', JSON.stringify(lp('skorpijon')) === '[[1740,3960,9210],[1200,2550,3850],[600,4500,27000],[750,1800,3300]]', JSON.stringify(lp('skorpijon'))); }
+  check('the small parts of the LEV S, the TITAN, the ŠKORPIJON H: 400/130/880/380, 830/270/1.850/790, 1.200/390/2.650/1.150', four('levs') === '400,130,880,380' && four('titan') === '830,270,1850,790' && four('skorpijon') === '1200,390,2650,1150', ['levs', 'titan', 'skorpijon'].map(four).join(' | '));
+  check('the upgrades\' parts by the same factor: the levels\' prices of the ŠKORPIJON H', JSON.stringify(lp('skorpijon')) === '[[1980,4580,10350],[1500,3900,7700],[600,5700,54000],[750,2250,4200]]', JSON.stringify(lp('skorpijon'))); }
+
+// (P2g, the user's choice 1. 1. 2027: nothing is locked, the better classes dearer than in the list: +0, +25, +50, +100 %)
+check('every part: the list\'s price (js/data/deli.js), its class +0, +25, +50, +100 %, rounded (to 5 under 100, to 10 under 1.000, to 50 over it); in an element no part dearer in the list is as cheap as the one before', vm.runInThisContext('DELI_DATA').elementi.filter(e => G.EL[e.id]).every(e => { let p = 0, l = 0;
+  return e.kategorije.every((k, t) => k.moznosti.every((m, j) => { const q = G.EL[e.id].c[t][1][j][1], x = m.cena_eur * [1, 1.25, 1.5, 2][t], ok = q === (t ? x < 100 ? Math.round(x / 5) * 5 : G.round(x) : x) && (m.cena_eur > l ? q > p : q >= p); if (!ok) console.log(e.id, t, j, m.cena_eur, p, q); p = q; l = m.cena_eur; return ok; })); }));
 
 // 2. the parts
 const lvOf = (k, parts) => { if (k === 'gume') return parts.gume ? parts.gume[0] : 0; let s = 0; for (const el in parts) s += G.EL[el].c[parts[el][0]][1][parts[el][1]][3]; return G.LV[k].filter(v => s >= v).length; };
@@ -80,7 +84,7 @@ check('the tyres of a level as before on every car (1.: Premium, 2.: semi-slick,
     for (let r = 0; r < 40; r++) { const g = { deli: {}, have: {} }; let paid = 0, U = L0;   // (a car's life: levels bought in the game, parts bought, taken off and put back in the garage)
       for (let s = 0; s < 14; s++) {
         if (rnd(2)) { const el = els[rnd(els.length)], t = rnd(G.EL[el].c.length), j = rnd(G.EL[el].c[t][1].length), n = t * 4 + j + 1, a = g.have[el] || [];
-          if (rnd(3)) delete g.deli[el]; else if (!(k === 'gume' && !t)) { if (!a.includes(n)) { paid += G.price(el, t, j, id); g.have[el] = a.concat(n); } g.deli[el] = n; }
+          if (rnd(3)) delete g.deli[el]; else if (!(k === 'gume' && !t) && !(G.EL[el].s && n === 1)) { if (!a.includes(n)) { paid += G.price(el, t, j, id); g.have[el] = a.concat(n); } g.deli[el] = n; }
           U = L({ [k]: lvOf(k, Object.fromEntries(Object.entries(g.deli).map(([e, m]) => [e, [(m - 1) >> 2, (m - 1) & 3]]))) }); continue; }
         if (U[k] === 3) continue;
         const to = U[k] + 1 + rnd(3 - U[k]), c = G.ownCar(g, U, id), q = G.ownLevel(c, k, to, id), before = JSON.stringify(c.have); G.ownFit(g, c, k, q); paid += q.price; U = L({ [k]: to }); runs++; free += q.own; traded += q.out.length;
