@@ -1014,8 +1014,10 @@
   function markMode() { document.querySelectorAll('#g-modes button').forEach(b => b.classList.toggle('sel', b.dataset.mode === S.mode)); $('g-demo').classList.toggle('game', S.mode === 'game'); }   // (the real profile: no reset)
   // the picture over the whole page, raised a little (its foot under the buttons): the regal's top under the buttons at the top, the plan
   // chest down to the cars' buttons (Garage3D.fitShift; lying down the whole regal, odlocitve 8. 11.)
-  // (the cars' names in their buttons: a word not broken, the letters smaller till the longest fits (a narrow button: lying down))
-  function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'); n.style.fontSize = ''; for (let f = 12; f > 8 && n.scrollWidth > n.clientWidth + 0.5; ) n.style.fontSize = --f + 'px'; } }
+  // (the cars' names in their buttons, always whole and clear of the picture: in one line where the car keeps its room, else a word per
+  // line, and the letters smaller till the car has 56 px)
+  function fitNames() { for (const el of [$('g-prev'), $('g-next')]) { const n = el.querySelector('.nm'), th = el.querySelector('.th'); n.style.cssText = 'width:max-content';
+    if (th.clientWidth < 72) n.style.width = 'min-content'; for (let f = 12; f > 9 && th.clientWidth < 56; ) n.style.fontSize = --f + 'px'; } }
   function resize() { if (stG && !stUp) return;   // (the scene still built in steps, startSoon: sized at their end)
     const st = $('g-stage'), r = st.getBoundingClientRect(); fitNames();
     const a = $('g-nazaj').getBoundingClientRect(), b = $('g-prev').getBoundingClientRect();
