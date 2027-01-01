@@ -266,6 +266,6 @@ Na nastavitvi NIZKA ostanejo preprosta tla in drevesa, pasti imajo ravne konce; 
 
 **Zasluge** (vrstica za `README.md`, v ločenem PR; WorldCover, OSM, višine in krošnje so tam že): »Barve trat Biķerniekov (`js/world-bikernieki-videz7.js`): Contains modified Copernicus Sentinel data (2024, 2026): Sentinel-2 L2A, posnetka 27. 6. 2024 in 7. 6. 2026 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).«
 
-**Ostane:** gozdna tla so jeseni toplo oranžno rjava; ozki pasovi trave v gozdu imajo privzeto srednjo suhost; oblika dreves, zaplat in kolesnic ni preverjena s fotografijami.
+**Ostane:** gozdna tla so jeseni toplo oranžno rjava; breze imajo pozimi še liste (tako je bilo že prej); ozki pasovi trave v gozdu imajo privzeto srednjo suhost; oblika dreves, zaplat in kolesnic ni preverjena s fotografijami.
 
 Varuje `tests/browser/bikernieki-videz7.test.mjs` (suha trata ob startu in zelena v zadnjih zavojih, podlaga tal, pasti in poti, zaraščeni robovi gledajo navzgor v barvi tal, pasti so ob robu zaraščene in v sredini gole, oblike bližnjih dreves, zeleni iglavci, oznake iglic, listja in lubja za jesen, enako močan sneg na robovih, krpah in poteh kot na tleh, NIZKA ostane preprosta, druga proga nespremenjena).
