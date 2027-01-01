@@ -498,7 +498,7 @@
           row.push([x, h.hid ? h.y : h.b + 0.07, z, h.hid, k]); }
         rows.push(row); }
       // where the ground's folds between the corners would stand over the slab, the corners up to clear them
-      const lift = (a, b) => { const x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, e = hAt(x, z, 0.07), d = e.b + 0.05 - (a[1] + b[1]) / 2; if (!e.hid && d > 0) { a[1] += d; b[1] += d; } };
+      const lift = (a, b) => { for (const t of [0.5, 0.25, 0.75]) { const e = hAt(a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t, 0.07), d = e.b + 0.05 - a[1] - (b[1] - a[1]) * t; if (!e.hid && d > 0) { a[1] += d; b[1] += d; } } };
       for (let j = 0; j < rows.length; j++) for (let m = 0; m <= NX; m++) { if (m < NX) lift(rows[j][m], rows[j][m + 1]); if (j + 1 < rows.length) { lift(rows[j][m], rows[j + 1][m]); if (m < NX) { lift(rows[j][m], rows[j + 1][m + 1]); lift(rows[j][m + 1], rows[j + 1][m]); } } }
       st.fuel = 0; let sM = null; root.traverse((q) => { if (q.isMesh && q.userData.stranska) sM = q.material; });
       const at = new Map(), V = [], U = [], C = [], D = [], I = [], seg = (x, z, p, q) => { const u = q[0] - p[0], v = q[1] - p[1], t = Math.min(1, Math.max(0, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v))); return Math.hypot(p[0] + u * t - x, p[1] + v * t - z); };

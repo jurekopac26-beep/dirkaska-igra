@@ -240,7 +240,7 @@
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvGdU = vColor;\nif ( gdW < 0.5 ) vColor = ' + v3(TLA.rob) + ';' + (verge ? ' else vColor = vec3( 0.45, 0.5, 0.5 );' : '') + '\n#else\nvGdU = vec3( 1.0 );\n#endif');
       const KJE = cesta ? '#include <alphamap_fragment>' : '#include <color_fragment>';   // (the side roads' own surface comes after the road's shared grain, js/render-cesta.js, and in its place)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n#define uVzK ( uVzK * ( gdW > 0.5 ? 1.0 : 0.1 ) )\n' + V).replace(KJE, [KJE,
-        (verge ? 'float gdE = 0.0;' : ''),
+        (verge ? 'float gdE = 0.0;' : '') + (cesta ? ' float gdMo = 1.0;' : ''),   // (gdMo: how much of it is asphalt, which alone is dark and mirrors in the rain)
         '#ifdef USE_COLOR',
         '{',
         '  vec2 gp = vGdP.xz; vec3 gn = normalize( vGdN );' + (low ? '' : ' float ga1 = length( dFdx( gp ) ), ga2 = length( dFdy( gp ) ), gz = min( ga1, ga2 ) * 7.0;'),
@@ -291,7 +291,7 @@
         (cesta ? '    gq *= 1.0 - cS;' : ''),
         '    gC = mix( gC, vec3( 0.655, 0.682, 0.748 ) * ( 0.86 + 0.18 * gw + 0.1 * g2.b ) * ' + (cesta ? 'mix( 1.0 - 0.3 * gs * ( 0.5 + g2.b ), 0.92 - 0.16 * cT * ( 0.5 + g2.b ), cA ) * mix( vec3( 1.0 ), vec3( 0.97, 0.965, 0.955 ), cA )' : '( 1.0 - 0.3 * gs * ( 0.5 + g2.b ) )') + ', gq );',
         '  } else gq = 0.0;',
-        '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
+        '  diffuseColor.rgb = ' + (cesta ? 'mix( vec3( 1.0 ), diffuse, gdMo )' : 'diffuse') + ' * gC * ' + f3(G.mean) + ';',
         (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',   // (the relief of the grass and the gravel: read only where it is not nought, and not where 2 cm are far less than a pixel)
           '    vec3 gL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float gl = length( gL.xz ), gm = min( gl / max( gL.y, 0.2 ), 2.0 ) * ( 1.0 - gr ) * ( 1.0 - gv ) * ( 1.0 - 0.9 * gq );',
           '    if ( gm > 0.01 && gz < 1.0 ) {',
@@ -303,6 +303,7 @@
         (cesta ? '  diffuseColor.rgb *= clamp( 1.0 + 0.7 * gdE * ( 1.0 - 0.8 * cA * ( 1.0 - cP ) ), 0.5, 1.5 );' : ''),
         '}',
         '#endif'].join('\n'));
+      if (cesta) sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#define dzW ( dzW * gdMo )\n#include <fog_fragment>');   // (the film of water, js/world-dez.js, comes in between: on the asphalt only)
       if (verge && !cesta) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
     };
     const key = 'gudauriTla|' + (verge ? +verge : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
@@ -322,7 +323,7 @@
     '  cB = mix( cB, gS, ( gdW > 0.5 ? 0.0 : 0.45 ) * smoothstep( 0.55, 0.0, cR ) );',
     '  vec3 cG = ' + v3(CESTE.pesek) + ' * ( gdW > 0.5 ? vec3( 0.62, 0.64, 0.68 ) : vec3( ' + f3(TLA.tema) + ' ) ) * ( mix( 0.35, 0.78, cT ) + mix( 0.65, 0.22, cT ) * g1.g / ' + f3(mS) + ' ) * ( 1.0 + 0.1 * cT ) * ( 0.9 + 0.2 * smoothstep( 0.35, 0.65, gw ) );',
     '  cG = mix( cG, gG, 0.85 * ( cW < 4.5 ? 1.0 - smoothstep( 0.12, 0.45, abs( cM ) ) : 0.0 ) * smoothstep( 0.5, 0.6, g2.b + 0.3 * ( g1.b - 0.5 ) ) );',   // (the strip of turf between the tracks of a narrow one)
-    '  gC = mix( gC, mix( cB, cG, cP ), cA ); gk *= 1.0 - cA;',
+    '  gC = mix( gC, mix( cB, cG, cP ), cA ); gk *= 1.0 - cA; gdMo = cA * ( 1.0 - 0.7 * cP );',
     '  float cS = cA * max( 0.9 * ( 1.0 - smoothstep( 0.5, 5.0, vGdC.z + cN * 4.0 ) ), 0.45 * cT * smoothstep( 0.3, 0.62, gw + 0.35 * ( g2.b - 0.5 ) ) );'   // (the winter: trodden snow, the asphalt bare at the mouth, the tracks showing through in places)
   ];   // (winter: the mouth driven bare, two dark tracks in the packed snow)
   function blizu(X, Z, r) {
