@@ -57,7 +57,7 @@
    }
   },
   "spa/formula/cs": {
-   "digest": "fa416bbcb1e2a10f392ee702",
+   "digest": "db5856161c00a793e48f0813",
    "lead": 13675.9,
    "car0": [
     -331.41,
@@ -153,22 +153,22 @@
  },
  "world": {
   "spa": {
-   "meshes": 1268,
-   "verts": 2339978,
+   "meshes": 1313,
+   "verts": 2376129,
    "instances": 52819,
    "props": 104,
    "crowd": 393,
-   "world": "3380440e",
+   "world": "fa83cd32",
    "propsHash": "43887e4e",
    "floor": "3440f2a7/14000",
    "groups": {
-    "-:MeshLambertMaterial": "f1dee91f",
+    "-:MeshLambertMaterial": "cb29e6fd",
     "-:MeshBasicMaterial": "9cbf30ee",
     "rob:MeshLambertMaterial": "cfc9e80a",
     "-:MeshPhongMaterial": "49460112",
     "crowd:MeshLambertMaterial": "ab49c50",
     "flags:MeshLambertMaterial": "e4dbbacd",
-    "ao:MeshBasicMaterial": "fe363cd7",
+    "ao:MeshBasicMaterial": "37793514",
     "tyremarks:MeshBasicMaterial": "9cf8d483",
     "roadwear:MeshLambertMaterial": "89ee2baf",
     "zivice0:MeshLambertMaterial": "a7d727d4",
@@ -185,9 +185,11 @@
     "vrsta-bukev:MeshLambertMaterial": "cf76c16b",
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "podrast-tla:MeshLambertMaterial": "59b587c1",
-    "senca:MeshLambertMaterial": "887ed989",
+    "senca:MeshLambertMaterial": "c9f905eb",
     "zaslon-okvir:MeshLambertMaterial": "ea4f80ce",
-    "zaslon-slika:MeshBasicMaterial": "7629d9ef"
+    "zaslon-slika:MeshBasicMaterial": "7629d9ef",
+    "parkirani-blizu:MeshPhongMaterial": "f0a591e5",
+    "parkirani-dalec:MeshPhongMaterial": "e91cafa5"
    }
   }
  }

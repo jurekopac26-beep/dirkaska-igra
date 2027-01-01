@@ -71,7 +71,7 @@
    }
   },
   "eljem/lm/cs": {
-   "digest": "7053513d648886b45598a5ed",
+   "digest": "92c1b3b72bef7da21b6623ed",
    "lead": 3431.8,
    "car0": [
     1078.22,
@@ -153,25 +153,27 @@
  },
  "world": {
   "eljem": {
-   "meshes": 761,
-   "verts": 772332,
+   "meshes": 764,
+   "verts": 775276,
    "instances": 632,
    "props": 0,
    "crowd": 113,
-   "world": "9737af8e",
+   "world": "40ecabaa",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "db48b7e",
+    "-:MeshLambertMaterial": "a4a8d956",
     "crowd:MeshLambertMaterial": "33d68aba",
     "flags:MeshLambertMaterial": "d7c6c94b",
-    "ao:MeshBasicMaterial": "c1f28db2",
+    "ao:MeshBasicMaterial": "998f646d",
     "tyremarks:MeshBasicMaterial": "273c9a85",
     "roadwear:MeshLambertMaterial": "8d0f16a",
     "zivice2:MeshLambertMaterial": "4723c4e0",
     "-:MeshBasicMaterial": "e942a26b",
     "life:MeshLambertMaterial": "81e235fc",
-    "life:MeshBasicMaterial": "cbce228d"
+    "life:MeshBasicMaterial": "cbce228d",
+    "parkirani-blizu:MeshPhongMaterial": "687901e",
+    "parkirani-dalec:MeshPhongMaterial": "e0c2d1a6"
    }
   }
  }

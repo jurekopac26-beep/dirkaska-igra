@@ -153,16 +153,16 @@
  },
  "world": {
   "monaco": {
-   "meshes": 1100,
-   "verts": 2408498,
+   "meshes": 1172,
+   "verts": 2609253,
    "instances": 1515,
    "props": 173,
    "crowd": 31,
-   "world": "5ee5b1a1",
+   "world": "4e08093e",
    "propsHash": "7fe60748",
    "floor": "c9749a4e/6636",
    "groups": {
-    "-:MeshLambertMaterial": "92ac9ce3",
+    "-:MeshLambertMaterial": "17564588",
     "-:MeshBasicMaterial": "77ce1586",
     "rsFar:MeshBasicMaterial": "fe8c3857",
     "-:MeshPhongMaterial": "69ac0976",
@@ -172,9 +172,11 @@
     "vrsta-makija:MeshLambertMaterial": "9a6cbc14",
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "podrast-grmi:MeshLambertMaterial": "49867777",
-    "ao:MeshBasicMaterial": "da489451",
+    "ao:MeshBasicMaterial": "dc4bd96",
     "tyremarks:MeshBasicMaterial": "6b65f8f2",
-    "roadwear:MeshLambertMaterial": "88b17982"
+    "roadwear:MeshLambertMaterial": "88b17982",
+    "parkirani-blizu:MeshPhongMaterial": "205eacf5",
+    "parkirani-dalec:MeshPhongMaterial": "fd48d4b3"
    }
   }
  }

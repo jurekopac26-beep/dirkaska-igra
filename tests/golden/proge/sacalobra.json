@@ -57,7 +57,7 @@
    }
   },
   "sacalobra/formula/cs": {
-   "digest": "5511b97887c845147bca313d",
+   "digest": "6011353669667e8b53eefe4d",
    "lead": 1551.9,
    "car0": [
     -154.09,
@@ -71,7 +71,7 @@
    }
   },
   "sacalobra/lm/cs": {
-   "digest": "d56f1af70506d2686b2e75ad",
+   "digest": "c670560bc4727ba094990ad7",
    "lead": 1534.5,
    "car0": [
     -135.53,
@@ -153,21 +153,21 @@
  },
  "world": {
   "sacalobra": {
-   "meshes": 1788,
-   "verts": 1290003,
+   "meshes": 1792,
+   "verts": 1301854,
    "instances": 37582,
    "props": 14,
    "crowd": 296,
-   "world": "563357cd",
+   "world": "6bfc5486",
    "propsHash": "39b5ae9e",
    "floor": "5d8a0fa8/10556",
    "groups": {
-    "-:MeshLambertMaterial": "b43e84f9",
+    "-:MeshLambertMaterial": "c0d15d0b",
     "rob:MeshLambertMaterial": "2528553b",
     "robVidez:MeshLambertMaterial": "4ee88fd8",
     "irFar:MeshLambertMaterial": "e555884",
     "crowd:MeshLambertMaterial": "15020ce",
-    "ao:MeshBasicMaterial": "c9e0986a",
+    "ao:MeshBasicMaterial": "8393d109",
     "tyremarks:MeshBasicMaterial": "657931c0",
     "roadwear:MeshLambertMaterial": "294b8d3b",
     "nogeOdra:MeshLambertMaterial": "d400e211",
@@ -175,6 +175,8 @@
     "life:MeshLambertMaterial": "40458982",
     "lifeShadow:MeshBasicMaterial": "10cb6698",
     "life:MeshBasicMaterial": "7337fdc2",
+    "parkirani-blizu:MeshPhongMaterial": "206112b5",
+    "parkirani-dalec:MeshPhongMaterial": "c75a2b34",
     "dolina:MeshLambertMaterial": "71ebd2f8"
    }
   }

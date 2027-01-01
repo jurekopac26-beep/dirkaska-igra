@@ -153,16 +153,16 @@
  },
  "world": {
   "cusco": {
-   "meshes": 589,
-   "verts": 1241813,
+   "meshes": 591,
+   "verts": 1242980,
    "instances": 2318,
    "props": 125,
    "crowd": 126,
-   "world": "c47c0f3a",
+   "world": "1053efb6",
    "propsHash": "71a91174",
    "floor": "3a6600b0/6580",
    "groups": {
-    "-:MeshLambertMaterial": "2567d420",
+    "-:MeshLambertMaterial": "54d41de9",
     "-:MeshPhongMaterial": "54a41505",
     "okna:MeshBasicMaterial": "e526144e",
     "rob:MeshLambertMaterial": "e33b46e6",
@@ -170,10 +170,12 @@
     "crowd:MeshLambertMaterial": "fcb15bc1",
     "irFar:MeshLambertMaterial": "669bb43f",
     "flags:MeshLambertMaterial": "15ab656b",
-    "ao:MeshBasicMaterial": "26e73dc",
+    "ao:MeshBasicMaterial": "337ca52d",
     "tyremarks:MeshBasicMaterial": "cb12855c",
     "roadwear:MeshLambertMaterial": "6eafa78c",
     "-:MeshBasicMaterial": "a35e03a7",
+    "parkirani-blizu:MeshPhongMaterial": "8731bdd0",
+    "parkirani-dalec:MeshPhongMaterial": "d81c12b7",
     "dolina:MeshLambertMaterial": "9762b29f"
    }
   }

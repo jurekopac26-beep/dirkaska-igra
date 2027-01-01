@@ -153,16 +153,16 @@
  },
  "world": {
   "quezaltepeque": {
-   "meshes": 576,
-   "verts": 789954,
+   "meshes": 586,
+   "verts": 828223,
    "instances": 4687,
    "props": 51,
    "crowd": 38,
-   "world": "8bfab7ed",
+   "world": "20fd398f",
    "propsHash": "f08c4af7",
    "floor": "1c399604/6440",
    "groups": {
-    "-:MeshLambertMaterial": "bccf73ad",
+    "-:MeshLambertMaterial": "861ec6d8",
     "osmFences:MeshLambertMaterial": "4a81e2f5",
     "quezaltepeque service roads:MeshLambertMaterial": "13cb90e3",
     "quezaltepeque dirt tracks:MeshLambertMaterial": "b07c2444",
@@ -178,7 +178,7 @@
     "crowd:MeshLambertMaterial": "43aa2d39",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "b87a2d8",
-    "ao:MeshBasicMaterial": "c9276d48",
+    "ao:MeshBasicMaterial": "dc9cbc59",
     "roadwear:MeshLambertMaterial": "88bc4247",
     "-:MeshBasicMaterial": "9e7b5a41",
     "worn:MeshLambertMaterial": "349f06b4",
@@ -188,7 +188,9 @@
     "standSteps:MeshLambertMaterial": "c2330013",
     "vrsta-palma:MeshLambertMaterial": "94d74c96",
     "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
-    "zaslon-slika:MeshBasicMaterial": "2b45a683"
+    "zaslon-slika:MeshBasicMaterial": "2b45a683",
+    "parkirani-blizu:MeshPhongMaterial": "3fa5c60d",
+    "parkirani-dalec:MeshPhongMaterial": "d78aefb"
    }
   }
  }

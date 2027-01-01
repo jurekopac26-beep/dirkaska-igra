@@ -71,7 +71,7 @@
    }
   },
   "ghoufi/lm/cs": {
-   "digest": "de4d0b161922df5b280b968e",
+   "digest": "81f67cd68f42e6d651031f32",
    "lead": 2343.9,
    "car0": [
     -599.66,
@@ -153,16 +153,16 @@
  },
  "world": {
   "ghoufi": {
-   "meshes": 1041,
-   "verts": 925860,
+   "meshes": 1046,
+   "verts": 936503,
    "instances": 67,
    "props": 106,
    "crowd": 67,
-   "world": "169f7bc4",
+   "world": "464a2402",
    "propsHash": "69d77a3f",
    "floor": "5926755f/6328",
    "groups": {
-    "-:MeshLambertMaterial": "695c02eb",
+    "-:MeshLambertMaterial": "856fb6c3",
     "-:MeshPhongMaterial": "2db8b924",
     "prod:MeshLambertMaterial": "d1d52d4a",
     "struga:MeshPhongMaterial": "13bf4843",
@@ -173,10 +173,12 @@
     "vas:MeshLambertMaterial": "d49cb18e",
     "crowd:MeshLambertMaterial": "50eeeca5",
     "flags:MeshLambertMaterial": "4d980d93",
-    "ao:MeshBasicMaterial": "68abf5b",
+    "ao:MeshBasicMaterial": "af8cd715",
     "tyremarks:MeshBasicMaterial": "d5f1e6b3",
     "roadwear:MeshLambertMaterial": "138e7243",
-    "-:MeshBasicMaterial": "417e2149"
+    "-:MeshBasicMaterial": "417e2149",
+    "parkirani-blizu:MeshPhongMaterial": "5e0d2ef7",
+    "parkirani-dalec:MeshPhongMaterial": "aec8a75f"
    }
   }
  }
