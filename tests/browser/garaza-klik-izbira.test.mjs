@@ -82,13 +82,9 @@ async function open(q, store) {
   { await go('crte'); const a = await see(); await car('kaze', true); await go('nalepke'); const b = await see(); await car('panter', false); await go('nalepke'); const c = await see();
     T.check('the racing stripes have the colour alone, a body without stripes the number alone, a car not bought neither', a.el === 'crte' && a.crte > 8 && !a.stev && b.el === 'nalepke' && !b.crte && b.stev === 2 && c.el === 'nalepke' && !c.crte && !c.stev, J([[a.el, a.crte, a.stev], [b.el, b.crte, b.stev], [c.el, c.crte, c.stev]])); }
 
-  // 3. The locked kits.
-  { await car('levs'); await page.evaluate(() => { __garage.S.money = 50000; }); await go('aero'); const locks = () => page.evaluate(() => [...document.querySelectorAll('#g-klik .gk-moz button')].filter(b => b.querySelector('.zk')).map(b => +b.dataset.a.slice(2)).join());
-    const L = await locks(); await tap('k:9'); const a = await see(), past = await page.evaluate(() => { document.querySelector('#g-klik .gk-gl').click(); return GarageKlik.P.buy('aero', 9); }), b = await see();
-    T.check('without the sport kit the racing and the carbon kits have a lock, and the button says why', L === '9,10,11,12,13,14,15,16' && a.dead && a.but === 'Najprej športni paket', J([L, a.dead, a.but]));
-    T.check('… and cannot be bought past the button', past === false && b.money === 50000 && !b.aero, J([past, b.money, b.aero]));
-    await page.evaluate(async () => { GarageKlik.back(); __garage.fit('aero', [1, 2]); await __until(() => Garage3D.busy, 40); Garage3D.skip(); await __until(() => !Garage3D.busy && !Garage3D.moving, 900, 0.1); }); await go('aero'); const M = await locks(); await tap('k:9'); const c = await see(), d = await press();
-    T.check('with the sport kit on they are open and can be bought', M === '' && !c.dead && /^Kupi in namesti/.test(c.but) && d.show && J(d.aero) === '[2,0]' && d.money < 50000, J([M, c.but, d.show, d.aero, d.money])); }
+  // 3. No part is locked (P2g): the racing kit without the sport one.
+  { await car('levs'); await page.evaluate(() => { __garage.S.money = 50000; }); await go('aero'); const n = await page.evaluate(() => document.querySelectorAll('#g-klik .gk-moz .zk, #g-klik .gk-gl.zk').length); await tap('k:9'); const c = await see(), d = await press();
+    T.check('without the sport kit the racing kit has no lock and can be bought', n === 0 && !c.dead && /^Kupi in namesti/.test(c.but) && d.show && J(d.aero) === '[2,0]' && d.money < 50000, J([n, c.dead, c.but, d.show, d.aero, d.money])); }
 
   // 5. The outline with the menu open and shut.
   { await car('levs'); await page.evaluate(() => GarageKlik.back()); await tap('meni'); await tap('sk:0');

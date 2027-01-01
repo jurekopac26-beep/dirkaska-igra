@@ -220,5 +220,14 @@ check(`tr(): all ${keysUsed.size} texts of the game have their English`, !missin
     row && def && words, JSON.stringify({ row, def, words }));
 }
 
+// 9. the career's part of the menu (Lang.trEn) in English whatever the language setting (the user, 1. 1. 2027); the rest of the game follows it
+{
+  const r = ['sl', 'en'].map(l => { Lang.set(l); return [Lang.trEn('izberi 4 avte'), Lang.trEn('še {0} ★', 3), Lang.trEn('Kariera · {0} % · nadaljuj', 12), Lang.tr('izberi 4 avte')]; }); Lang.set('sl');
+  check('the career\'s words in English in both languages, the other texts by the setting',
+    r.every(x => x[0] === 'pick 4 cars' && x[1] === '3 ★ to go' && x[2] === 'Career · 12 % · continue') && r[0][3] === 'izberi 4 avte' && r[1][3] === 'pick 4 cars', JSON.stringify(r));
+  const src = noComments(read('js/menu.js')), left = src.match(/Lang\.(?:tr|dec|cur|of|thou|eur|ord|place)\b/g) || [];
+  check('js/menu.js: no text by the language setting', !left.length, left.join(' '));
+}
+
 console.log(`\n${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);
