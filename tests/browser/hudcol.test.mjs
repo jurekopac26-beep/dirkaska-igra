@@ -36,8 +36,8 @@ const PIT = { sl: { msg: 'MEHKE GUME · POPRAVLJENO · POLNO', toast: TOAST, rad
 // a big message of each kind (in Slovenian, as the game has it; tr() for English) and its icon
 const KINDS = [[['ZADNJI KROG!'], 'flag'], [['POPRAVILO {0} %', 45], 'wrench'], [['START!'], 'go'], [['PREDRTA GUMA!'], 'warn'], [['ZAVORE SE PREGREVAJO'], 'warn'], [['MOTOR SE PREGREVA'], 'warn'],
   [['DVOBOJ V PROMETU!'], 'vs'], [['NOV REKORD!'], 'star'], [['BOKSI · AVTOPILOT'], 'pit']];
-// the longest big messages of the game (the safety car's restart, the walkers run over), in both languages
-const LONG = ['NE PREHITEVAJ DO CILJNE ČRTE', 'NO OVERTAKING UNTIL THE LINE', 'POVOZIL SI PEŠCA! +5 s', 'YOU RAN OVER SOMEONE ON FOOT! +5 s', 'TEKMEC JE POVOZIL KOLESARJA +5 s', 'YOUR RIVAL RAN OVER SOMEONE ON FOOT +5 s',
+// the longest big messages of the game (the red flag's new start, the walkers run over), in both languages
+const LONG = ['PONOVNI ŠTART ČEZ 12 s', 'RESTART IN 12 s', 'POVOZIL SI PEŠCA! +5 s', 'YOU RAN OVER SOMEONE ON FOOT! +5 s', 'TEKMEC JE POVOZIL KOLESARJA +5 s', 'YOUR RIVAL RAN OVER SOMEONE ON FOOT +5 s',
   'CHAMPIONSHIP · RACE 3/8', PIT.sl.msg, PIT.en.msg];
 
 // the column's texts: without the tower (upright the first in it, right under the map)
@@ -162,7 +162,7 @@ try {
   // the longest big messages on the narrowest phone upright (360 px: the column 97 px wide) and on its side: at most three lines, no word out of its box
   const long = [];
   for (const k of ['port', 'land']) { await turn(page, OR[k]); for (const msg of LONG) { const o = await texts(page, msg, { toast: null, radio: null }); long.push({ k, msg, bad: wrong(o), lines: o.lines, out: o.out, fs: o.fs, icm: await page.evaluate(() => document.getElementById('h-msg').dataset.icm || 'left') }); await clear(page); } }
-  T.check('the longest big messages (NE PREHITEVAJ DO CILJNE ČRTE, YOUR RIVAL RAN OVER SOMEONE ON FOOT, MISSION ACCOMPLISHED! ...) at 360x640 and 640x360: at most three lines, no word out of the box',
+  T.check('the longest big messages (PONOVNI ŠTART ČEZ 12 s, YOUR RIVAL RAN OVER SOMEONE ON FOOT, MISSION ACCOMPLISHED! ...) at 360x640 and 640x360: at most three lines, no word out of the box',
     long.length === LONG.length * 2 && long.every(o => !o.bad.length && o.lines >= 1 && o.lines <= 3), JSON.stringify(long.filter(o => o.bad.length || o.lines > 3).concat(long.filter(o => o.k === 'port').map(o => o.msg.slice(0, 12) + ' ' + o.lines + '@' + o.fs + ' ' + o.icm))));
   // no handbrake button on the screen (ROČNA, HANDBRAKE) in any steering mode, either way the phone is held: the brake and the gas side by side,
   // as tall as each other, apart; a touch where ROČNA was (above the brake) brakes, no handbrake

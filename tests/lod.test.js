@@ -9,9 +9,9 @@
 //      in a step of several: the time taken where the line was crossed inside it
 //   2. Sosnová (a short circuit), 34 cars, the lights, one lap to the finish, the player last on the grid: every car home, each lap time
 //      from the line to the line, the times of the far cars on the steps of 1/120 s inside their longer steps, the order of the finish by the time
-//   3. Nürburg, 100 cars, two laps, the safety car out after 10 s: LOD on behind it (the full rate within LOD.r m of it), no NaN, the
-//      safety car and the leader on the way (the queue further back stops behind a stopped car or in a pack two abreast and is rescued
-//      as often at the full rate: not checked here)
+//   3. Nürburg, 100 cars, the red flag out after 10 s: LOD on under it, no NaN, no faster than RED.v once slowed, the leader on
+//      the way (the queue further back stops behind a stopped car or in a pack two abreast and is rescued as often at the full rate: not
+//      checked here)
 //   4. A 22-car race: no LOD at all
 //   5. Nürburg, 100 cars as the game has them (the flying start, the player at the back), 90 s, with the default knock (Simulacija), with
 //      the old one (Trki med avti: Stara) and with the default knock as the far cars were worked out till 29. 11. (LOD.kn 1: the quick
@@ -27,8 +27,8 @@
 //      at 15 Hz touched on extrapolated places, spun and closed the corners: 23-30 rivals stood 3 s or more, 12-19 rescued, the player
 //      still 235-280 m behind the line after 40 s (four seeds; on Trois-Rivières, the shortest circuit, a pile-up stays in some races)
 //   8. Spa, 101 cars from the grid (the lights), the player 50th, three seeds, 45 s, LOD on and off: the first corner does not stall the
-//      field (the three races together: no safety car, no rivals in reverse by the dozen, the median of the field's distances as with LOD off). The stall: a jam in the first corner,
-//      a yellow, the safety car, the field brakes to a stop behind it and backs away. With the cars over LOD.r2 m ahead at 15 Hz (k2 8)
+//      field (the three races together: no rivals in reverse by the dozen, the median of the field's distances as with LOD off). The stall: a jam in the first corner,
+//      a yellow, the field brakes to a stop behind it and backs away. With the cars over LOD.r2 m ahead at 15 Hz (k2 8)
 //      in all three of these races (35-57 rivals in reverse at once, the field 52-85 km on instead of 128 km) and in 6 of 20 after 30 s
 //      (seeds 1-20); at 30 Hz there (k2 4) in none of the three and in 1 of 20; with LOD off in 1 of 20 too (another seed): the jam
 //      itself is not the LOD's, the 15 Hz stage made it six times as common
@@ -63,12 +63,11 @@ function race(id, numAI, extra) {
 // a run: k steps (the player on the autopilot, Math.random seeded as tests/lib/sim.js does); `each` after every step, with the cars'
 // dist, lap and place before it (B)
 function drive(r, steps, each) {
-  const orig = Math.random, N = r.cars.length, B = { d: new Float64Array(N), l: new Int32Array(N), x: new Float64Array(N), z: new Float64Array(N), sc: null };
+  const orig = Math.random, N = r.cars.length, B = { d: new Float64Array(N), l: new Int32Array(N), x: new Float64Array(N), z: new Float64Array(N) };
   try {
     for (let k = 1; k <= steps; k++) {
       Math.random = seeded(1000 + k);
       for (let i = 0; i < N; i++) { const c = r.cars[i]; B.d[i] = c.dist; B.l[i] = c.lap; B.x[i] = c.x; B.z[i] = c.z; }
-      const X = r.fl && r.fl.sc && r.fl.sc.car; B.sc = X ? { x: X.x, z: X.z } : null;   // (the safety car, where it was when the step began)
       C.aiControl(r.player, r, DT); r.step(DT);
       if (each(k, B.d, B.l, B) === false) break;
     }
@@ -157,26 +156,25 @@ const tLin = (t, x, d0, d1, m) => t - DT * m * (d1 - x) / (d1 - d0);
   check('the finish in the order of the times, the places 1..34', ord, F.slice(0, 6).map(c => c.finishTime.toFixed(3)).join(' '));
 }
 
-// ---- 3. Nürburg, 100 cars, two laps, the safety car out: LOD on behind it ----
+// ---- 3. Nürburg, 100 cars, the red flag out: LOD on under it ----
 {
-  const t0 = Date.now(), r = race('nring', 99, { flying: 3, playerGrid: 99, laps: 2 }), P = r.player, N = r.cars.length;
+  const t0 = Date.now(), r = race('nring', 99, { flying: 3, playerGrid: 99, laps: 6 }), N = r.cars.length;
   let resc = 0; const orig = r.rescue; r.rescue = function (c) { resc++; return orig.call(this, c); };
   r.start();
-  let nan = 0, scN = 0, lodN = 0, nearN = 0, nearBad = 0, out = false, scD0 = 0; const seen = { 1: 0, 4: 0, 8: 0 }, start = new Float64Array(N);
-  drive(r, Math.round(45 / DT), (k, d0, l0, B) => {
-    if (k === Math.round(10 / DT)) { r._scOut(r.order.find(c => !c.finished)); out = true; r.cars.forEach((c, i) => { start[i] = c.dist; }); scD0 = r.fl.sc.car.dist; return; }   // (out after 10 s, ahead of the leader)
-    const D = r._lod, S = r.fl && r.fl.sc;
-    for (let i = 0; i < N; i++) { const c = r.cars[i]; if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.h + c.dist + (c.y || 0))) nan++; }
-    if (!out || !S || !B.sc) return;
-    scN++; if (D && D.on && D.kk.some(x => x > 1)) lodN++;
-    for (let i = 0; i < N; i++) { const c = r.cars[i]; if (D && D.on) seen[D.kk[i]] = (seen[D.kk[i]] || 0) + 1; const dx = B.x[i] - B.sc.x, dz = B.z[i] - B.sc.z; if (c !== P && dx * dx + dz * dz <= L.r * L.r) { nearN++; if (D && D.on && !D.st[i]) nearBad++; } }
+  let nan = 0, redN = 0, lodN = 0, vMax = 0; const seen = { 1: 0, 4: 0, 8: 0 }, start = new Float64Array(N);
+  drive(r, Math.round(45 / DT), (k) => {
+    if (k === Math.round(10 / DT)) { r._redOut([r.order[0]]); r.cars.forEach((c, i) => { start[i] = c.dist; }); return; }   // (out after 10 s)
+    const D = r._lod, R = r.fl && r.fl.red;
+    for (let i = 0; i < N; i++) { const c = r.cars[i]; if (!Number.isFinite(c.x + c.z + c.vx + c.vz + c.h + c.dist + (c.y || 0))) nan++; if (R && R.t > 15) vMax = Math.max(vMax, c.speed); }
+    if (!R) return;
+    redN++; if (D && D.on && D.kk.some(x => x > 1)) lodN++;
+    for (let i = 0; i < N; i++) if (D && D.on) seen[D.kk[i]] = (seen[D.kk[i]] || 0) + 1;
   });
-  const S = r.fl.sc, lead = r.order[0], i0 = r.cars.indexOf(lead);
-  check('Nürburg, 100 cars, two laps, the safety car out after 10 s: no NaN, LOD on behind it (cars at 30 and 15 Hz, not the whole field at the full rate)',
-    nan === 0 && scN > 3000 && lodN === scN && seen[L.k] > 0 && seen[L.k2] > 0, `${nan} bad values, ${scN} steps with the safety car out, ${lodN} with LOD, ${JSON.stringify(seen)}; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  check(`every car within ${L.r} m of the safety car: worked out every step`, nearN > 1000 && nearBad === 0, `${nearBad} of ${nearN} car-steps`);
-  check('the safety car and the leader behind it on the way (over 300 m in 35 s)', !!(S && S.car) && S.car.dist - scD0 > 300 && lead.dist - start[i0] > 300,
-    `the leader ${(lead.dist - start[i0]).toFixed(0)} m, the safety car ${S && S.car ? (S.car.dist - scD0).toFixed(0) + ' m, ' + S.state : 'gone'}; ${resc} rescues behind it (the queue, as at the full rate)`);
+  const lead = r.order[0], i0 = r.cars.indexOf(lead);
+  check('Nürburg, 100 cars, the red flag out after 10 s: no NaN, LOD on under it (cars at 30 Hz, not the whole field at the full rate)',
+    nan === 0 && redN > 3000 && lodN === redN && seen[L.k] > 0, `${nan} bad values, ${redN} steps under the red flag, ${lodN} with LOD, ${JSON.stringify(seen)}; ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check('the field slowed (36 m/s and a little over downhill, from 15 s on), the leader on the way (over 300 m in 35 s)', vMax < C.RED.v + 4 && lead.dist - start[i0] > 300,
+    `the fastest ${vMax.toFixed(1)} m/s, the leader ${(lead.dist - start[i0]).toFixed(0)} m; ${resc} rescues`);
 }
 
 // ---- 4. a 22-car race: the full rate ----
@@ -194,7 +192,7 @@ for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}
   let far = 0, hard = 0, nrN = 0, nrBad = 0, nrLow = 0, tcN = 0, tcBad = 0, tcFar = 0, hitN = 0, hitBad = 0, tl = false;
   {
     const r = race('nring', 99, { flying: 3, playerGrid: 999, seed }), P = r.player, N = r.cars.length, p = r.cars.indexOf(P), nr0 = new Uint8Array(N), tc0 = new Uint8Array(N);
-    tl = r.cars.some(c => c.tl);   // (a semi-trailer knocks the cars outside the loop over the pairs, as the safety car does: none in this field)
+    tl = r.cars.some(c => c.tl);   // (a semi-trailer knocks the cars outside the loop over the pairs: none in this field)
     r.start();
     drive(r, Math.round(90 / DT), (k, d, l, B) => {
       const D = r._lod, on = D && D.on && r.state === 'racing';
@@ -204,9 +202,9 @@ for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}
           nrN++; if (full ? D.kk[i] !== 1 || !D.st[i] : D.kk[i] === 1 ? !D.st[i] : D.kk[i] !== L.kn || (D.n % L.kn === 0 && !D.st[i])) nrBad++; else if (D.kk[i] > 1) nrLow++;
         }
         if (on && !full && tc0[i] && !c.finished) {   // (touched another car lately, its count running when the step began: at the full rate)
-          tcN++; if (D.kk[i] !== 1 || !D.st[i]) tcBad++; else if (c !== P && !B.sc && !nearP(B, i, p)) tcFar++;
+          tcN++; if (D.kk[i] !== 1 || !D.st[i]) tcBad++; else if (c !== P && !nearP(B, i, p)) tcFar++;
         }
-        if (on && !full && c.hitCar > 0 && !(r.fl && r.fl.sc)) { hitN++; if (D.tc[i] !== L.tc) hitBad++; }   // (knocked by another car in this step: its count set)
+        if (on && !full && c.hitCar > 0) { hitN++; if (D.tc[i] !== L.tc) hitBad++; }   // (knocked by another car in this step: its count set)
         nr0[i] = D && D.nr ? D.nr[i] : 0; tc0[i] = D && D.tc ? D.tc[i] : 0;
         if (k > 600 && c !== P && c.speed > 3 && c.dist - P.dist > L.r2) { far += DT / 60; if (c.hitCar > 3.5) hard++; }
         c.hitCar = 0;
@@ -233,8 +231,7 @@ for (const [name, tx, lim, seed, full] of [['the default knock (Simulacija)', {}
 
 // ---- 7. Spa, 100 cars from the grid (the lights), the player last: no pile-up in the first corners ----
 for (const seed of [9, 1]) {   // (the longest a rival stood: 0.2 and 0.1 s; before LOD.nr 5.7-9.1 s. The second seed was 7 till 29. 11.: with the common
-  // steps (LOD.kn) that start is one of those in which the first corner jams and the safety car comes out (the stall of 8: a rival stood 3.5 s, the
-  // safety car out at 21 s). This check fails so in 15 of 96 starts with the common steps, in 15 of 96 without them (LOD.kn 1, other seeds) and in 5 of
+  // steps (LOD.kn) that start is one of those in which the first corner jams (the stall of 8: a rival stood 3.5 s). This check fails so in 15 of 96 starts with the common steps, in 15 of 96 without them (LOD.kn 1, other seeds) and in 5 of
   // 48 with LOD off (docs/zatikanje-start.md): the two seeds here pass all three ways, the check is for the pile-up every start had before LOD.nr)
   const r = race('spa', 100, { flying: 0, playerGrid: 999, laps: 3, seed }), P = r.player, st = new Float64Array(r.cars.length);
   C.setTest({ pull: 0 });   // (»Samo moj avto«: this is about LOD at the start; with the steering pull on the rivals too (the default since 17. 11. 2026, Poškodbe: Vklop)
@@ -252,27 +249,27 @@ for (const seed of [9, 1]) {   // (the longest a rival stood: 0.2 and 0.1 s; bef
 
 // ---- 8. Spa, 101 cars from the grid (the lights), the player 50th: the first corner does not stall the field ----
 {
-  // a race of 45 s: the most rivals in reverse at once, the safety car out or not, how far the field got (the sum of dist), where the player is
+  // a race of 45 s: the most rivals in reverse at once, how far the field got (the sum of dist), where the player is
   const run = (seed, off) => {
-    L.off = off; const r = race('spa', 100, { playerGrid: 50, laps: 3, seed }), P = r.player; let rev = 0, sc = false;
+    L.off = off; const r = race('spa', 100, { playerGrid: 50, laps: 3, seed }), P = r.player; let rev = 0;
     r.start();
     drive(r, Math.round(45 / DT), () => {
       let m = 0; for (const c of r.cars) if (c !== P && c.gear === -1 && c.vl < -0.5) m++;
-      if (m > rev) rev = m; if (r.fl && r.fl.sc) sc = true;
+      if (m > rev) rev = m;
     });
     L.off = false;
-    return { rev, sc, km: r.cars.reduce((a, c) => a + c.dist, 0) / 1000, p: P.dist, lod: !!(r._lod && r._lod.on), n: r.cars.length };
+    return { rev, km: r.cars.reduce((a, c) => a + c.dist, 0) / 1000, p: P.dist, lod: !!(r._lod && r._lod.on), n: r.cars.length };
   };
   // The three races together (the user's decision of 23. 12.): the jam in La Source comes in a few races with LOD off as well (seeds 1-60: the field
   // under 122 km in 5 with LOD on and in 5 with it off), so one race alone says nothing about the LOD. The medians of the three distances are
-  // compared; the safety car or more than 5 rivals in reverse at once is a stall when it comes in two of the three.
-  // (k2 8, till 29. 11.: the safety car out in all three, 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
+  // compared; more than 5 rivals in reverse at once is a stall when it comes in two of the three.
+  // (k2 8, till 29. 11.: 35-57 in reverse, 52.9, 51.6 and 84.7 km; k2 4: 128.7, 128.2, 129.9 km; off: 127.5, 127.9, 128.1 km)
   const seeds = [9, 10, 11], on = seeds.map((s) => run(s, false)), off = seeds.map((s) => run(s, true));
   const median = (rs) => rs.map((r) => r.km).sort((x, y) => x - y)[1], count = (f) => on.filter(f).length;
-  const kmOn = median(on), kmOff = median(off), sc = count((r) => r.sc), rev = count((r) => r.rev > 5);
-  const say = (r) => `${r.km.toFixed(1)} km${r.sc ? ', the safety car out' : ''}, most in reverse ${r.rev}, the player at ${r.p.toFixed(0)} m`;
-  check(`Spa, 101 cars from the grid, the player 50th, seeds ${seeds.join(', ')}, 45 s: no stall in the first corner (the safety car in at most one of the three, more than 5 rivals in reverse at once in at most one, the median of the field's distances at least 0.95 of the one with LOD off)`,
-    on.every((r) => r.n === 101 && r.lod) && off.every((r) => !r.lod) && sc < 2 && rev < 2 && kmOn > 0.95 * kmOff,
+  const kmOn = median(on), kmOff = median(off), rev = count((r) => r.rev > 5);
+  const say = (r) => `${r.km.toFixed(1)} km, most in reverse ${r.rev}, the player at ${r.p.toFixed(0)} m`;
+  check(`Spa, 101 cars from the grid, the player 50th, seeds ${seeds.join(', ')}, 45 s: no stall in the first corner (more than 5 rivals in reverse at once in at most one of the three, the median of the field's distances at least 0.95 of the one with LOD off)`,
+    on.every((r) => r.n === 101 && r.lod) && off.every((r) => !r.lod) && rev < 2 && kmOn > 0.95 * kmOff,
     `the median LOD on ${kmOn.toFixed(1)} km, off ${kmOff.toFixed(1)} km; ` + seeds.map((s, k) => `seed ${s} on: ${say(on[k])}; off: ${say(off[k])}`).join('; '));
 }
 
