@@ -7559,7 +7559,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     },
     // the career's car picker (CIRCUIT, OPEN ROADS; maketa P862 v19t, 17. 12.): every vehicle of every class (no traffic), any in every cup;
     // own: bought (else locked, its price), col: its colour's index (PLAYER_COLORS); karieraAvto: the car chosen (and its colour, k)
-    karieraAvti: () => vKarieri(() => ORDER.filter(i => cOf(Core.MODELS[i]) !== 'promet').map(i => { const M = Core.MODELS[i]; return { id: M.id, name: M.name, cat: catName(M), c: M.cat, own: bought(M.id), price: priceOf(M.id), col: colOf(M.id), sel: i === S.car }; })),
+    karieraAvti: () => vKarieri(() => ORDER.filter(i => cOf(Core.MODELS[i]) !== 'promet').map(i => { const M = Core.MODELS[i]; return { id: M.id, name: M.name, cat: Lang.trEn(catName(M)), c: M.cat, own: bought(M.id), price: priceOf(M.id), col: colOf(M.id), sel: i === S.car }; })),
     karieraBarve: () => PLAYER_COLORS.slice(),
     karieraAvto(id, k) {
       const i = Core.MODELS.findIndex(m => m.id === id); if (i < 0) return false;

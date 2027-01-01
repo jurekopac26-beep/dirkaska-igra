@@ -457,6 +457,7 @@
     if (svet) { let l = Math.max(1, Math.round(8.5 * v / len)); while (l > 1 && l * len / v > 10) l--; while (l * len / v < 7) l++; return l; }
     let l = Math.max(1, Math.round(5 * v / len)); while (l > 1 && l * len / v > 7) l--; while (l * len / v < 3 && (l + 1) * len / v <= 7) l++; return l; };
   const kmf = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+  const kmEn = (x) => String(Math.round(x * 100) / 100);   // (the English label's)
   // the cards' list, CIRCUIT's and OPEN ROADS': a fixed shuffle; the cups before the cards at their places (mesta), the rest after the last
   // (World); each card the stars it needs, in the list's order (pragovi)
   function mesaj(kart) { let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -770,8 +771,8 @@
       o.diff = done && Number.isInteger(tek.diff) && tek.diff >= 0 && tek.diff <= 3 ? tek.diff : x.diff;
       o.gumb = x.polna ? { tip: 'zaklenjen', text: 'SAMO V POLNI RAZLIČICI', en: 'FULL VERSION' } : st.stanje === 'zaklenjen' ? (pokalov ? { tip: 'zaklenjen', text: 'ZAKLENJENO · ' + o.odklep.done + '/' + o.odklep.of + ' pokalov', en: 'LOCKED · ' + o.odklep.done + '/' + o.odklep.of + ' cups' }
         : { tip: 'zaklenjen', prag, manjka, text: 'še ' + manjka + ' ★', en: manjka + ' ★ to go' })
-        : done ? (() => { const kd = Math.round(dirke.slice(0, done).reduce((a, r) => a + r.km, 0) * 100) / 100; return Object.assign({ tip: 'nadaljuj', done, kmDone: kd, text: 'NADALJUJ · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km', en: 'CONTINUE · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km' }, Number.isInteger(tek.mesto) ? { tocke: tek.tocke | 0, mesto: tek.mesto } : null); })()   // (its points and place so far)
-        : st.best >= 1 ? { tip: 'znova', text: 'ZNOVA · ' + kmf(x.km) + ' km', en: 'AGAIN · ' + kmf(x.km) + ' km' } : { tip: 'start', text: 'START · ' + kmf(x.km) + ' km', en: 'START · ' + kmf(x.km) + ' km' };
+        : done ? (() => { const kd = Math.round(dirke.slice(0, done).reduce((a, r) => a + r.km, 0) * 100) / 100; return Object.assign({ tip: 'nadaljuj', done, kmDone: kd, text: 'NADALJUJ · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km', en: 'CONTINUE · ' + kmEn(kd) + ' km / ' + kmEn(x.km) + ' km' }, Number.isInteger(tek.mesto) ? { tocke: tek.tocke | 0, mesto: tek.mesto } : null); })()   // (its points and place so far)
+        : st.best >= 1 ? { tip: 'znova', text: 'ZNOVA · ' + kmf(x.km) + ' km', en: 'AGAIN · ' + kmEn(x.km) + ' km' } : { tip: 'start', text: 'START · ' + kmf(x.km) + ' km', en: 'START · ' + kmEn(x.km) + ' km' };
       return o;
     });
     return { kat: kat === 'open' ? 'open' : 'circuit', kategorije: P.krog.kategorije.map(k => ({ id: k.id, name: k.name, on: k.on, proge: k.tracks.length })), tezavnosti: KROG_TEZAVNOSTI.map(t => Object.assign({}, t)), zvezdice: { done: z, max: K.max, procent: K.max ? Math.round(100 * z / K.max) : 0 },

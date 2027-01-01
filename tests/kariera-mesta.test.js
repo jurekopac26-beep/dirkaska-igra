@@ -85,7 +85,7 @@ check('the view: ' + lv.zvezdice + '/' + lv.max, lv.zvezdice === (M.ODLOCITVE.le
   delete require.cache[require.resolve('../js/kariera-mesta-priklop.js')]; require('../js/kariera-mesta-priklop.js');
   const view = { mesta: { depo: M.depoView({}, D, P), letalisce: M.letalisceView({}), start: () => false, film: () => false } };
   acts.truck && acts.truck({ root: null, view, close() {} });
-  check('the capsule TRUCK DEPOT opens its window; AIRFIELD off the map (17. 12.), no action', wins.length === 1 && wins[0][0] === 'depo' && wins[0][1].view.max === 40 && wins[0][1].sl === true && !acts.airfield);
+  check('the capsule TRUCK DEPOT opens its window, in English in the Slovenian game too (1. 1. 2027); AIRFIELD off the map (17. 12.), no action', wins.length === 1 && wins[0][0] === 'depo' && wins[0][1].view.max === 40 && wins[0][1].sl === false && !acts.airfield);
   check('a depot race the bridge does not start (locked, a championship on): the window stays', wins[0][1].start('td-1') === false);
   const asked = []; view.mesta.start = (id) => (asked.push(id), true);
   check('a depot race started: the window told, the bridge asked for that race', wins[0][1].start('td-2') === true && asked.join() === 'td-2');

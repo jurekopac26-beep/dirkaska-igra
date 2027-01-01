@@ -861,9 +861,11 @@
   const has = Object.prototype.hasOwnProperty;
   let cur = 'sl', REV = null;   // (REV: English -> Slovenian, for the page: a text the game wrote in English goes back)
   function tr(s, ...a) {
-    const t = cur === 'en' && has.call(EN, s) ? EN[s] : s;
-    return a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t;
+    return slots(cur === 'en' && has.call(EN, s) ? EN[s] : s, a);
   }
+  const slots = (t, a) => (a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t);
+  // always English, whatever the language is set to: the career's part of the menu, as all of the menu (the user, 1. 1. 2027)
+  const trEn = (s, ...a) => slots(has.call(EN, s) ? EN[s] : s, a);
   // a definition's own English (a track, a championship, a famous jump: o.en = { name, desc, ... }), else its Slovenian
   const of = (o, k) => (o ? (cur === 'en' && o.en && o.en[k] != null ? o.en[k] : o[k]) : '');
   // numbers: thousands (3.048 / 3,048), a decimal point (1,9 / 1.9), money (the game's only money is coins, kovančki: 12.300 🪙 /
@@ -915,7 +917,7 @@
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
   const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const api = { tr, trEn, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
