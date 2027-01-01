@@ -163,14 +163,18 @@
     if (!S || S.snow || !(w * S.L.sheen > 0.1)) return false;   // (under a tenth of the look the puddle does not show yet)
     return 0.6 * nB(x * 0.13 + 3.7, z * 0.13 + 3.7) + 0.4 * nB(x * 0.41 + 7.1, z * 0.41 + 7.1) > 0.74 - 0.14 * MOKRO[1] + 0.025;   // (the middle of the outline's soft edge)
   }
-  function patch(m) {
+  function patch(m, pod) {   // (pod: render.js's EXT.streha on a track with galleries: under their roof no puddle and no drop's ring)
     if (m.userData.dez || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return;
-    const prev = m.onBeforeCompile, key = 'dez|' + m.customProgramCacheKey(); m.userData.dez = true;   // (on top of world.js's cloud shadows: its own programs)
+    const prev = m.onBeforeCompile, key = (pod ? 'dez-pod|' : 'dez|') + m.customProgramCacheKey(); m.userData.dez = true;   // (on top of world.js's cloud shadows: its own programs)
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
       sh.uniforms.dzW = U.dzW; sh.uniforms.dzQ = U.dzQ; sh.uniforms.dzSky = U.dzSky; sh.uniforms.dzC = U.dzC; sh.uniforms.dzS = U.dzS;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', VS).replace('#include <project_vertex>', VB);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FS).replace('#include <fog_fragment>', FB);
+      if (!pod) return;
+      Object.assign(sh.uniforms, pod.U);
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 dzU;', 'varying vec3 dzU;\nvarying float dzKr;\n' + pod.GL).replace('dzU = dot(', 'dzKr = streha( dzP ); dzU = dot(');
+      sh.fragmentShader = sh.fragmentShader.replace('varying vec3 dzU;', 'varying vec3 dzU;\nvarying float dzKr;').replace('dzL = dzQ.y', 'dzL = dzKr * dzQ.y').replace('dzO = dzQ.z', 'dzO = dzKr * dzQ.z');
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
@@ -193,12 +197,12 @@
     S = null; U.dzW.value = 0; lightsOf = null;   // (the lights looked up again: a new world may bring its own)
     if (!L || !o || !o.root || !o.dyn) return o;
     const st = S = { o, L, scene, sea: [], r: 0, w: 0, snow: !!(opts && opts.season === 'winter' && !o.noSnow) };   // (snow: render.js's snowy())
-    const maps = [tex.asphalt, tex.paving, tex.curb, tex.makadam].filter(Boolean);   // (the road as render.js's applyRoad finds it: its wet materials)
+    const pod = track.def.galleries && Render.ext.streha, maps = [tex.asphalt, tex.paving, tex.curb, tex.makadam].filter(Boolean);   // (the road as render.js's applyRoad finds it: its wet materials)
     o.root.traverse(n => { for (const m of n.material ? (Array.isArray(n.material) ? n.material : [n.material]) : []) {
-      if (m.color && (maps.includes(m.map) || m.userData.wear)) patch(m);   // (the see-through wear too: the same sheen over it and under it, so it blends as on a dry road)
+      if (m.color && (maps.includes(m.map) || m.userData.wear)) patch(m, pod);   // (the see-through wear too: the same sheen over it and under it, so it blends as on a dry road)
       else if (L.sea && tex.water && m.map === tex.water && m.color && !st.sea.includes(m)) st.sea.push(m);
     } });
-    if (o.asphaltMat && o.asphaltMat.color && !maps.includes(o.asphaltMat.map)) patch(o.asphaltMat);   // (a road with its own picture: Katu-Jaryk's gravel)
+    if (o.asphaltMat && o.asphaltMat.color && !maps.includes(o.asphaltMat.map)) patch(o.asphaltMat, pod);   // (a road with its own picture: Katu-Jaryk's gravel)
     hook(scene);
     return o;
   };

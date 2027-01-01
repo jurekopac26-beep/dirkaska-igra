@@ -107,7 +107,7 @@ void main() {
     if (fr(H * 7.13) >= 0.5) u = 1 - u; if (fr(H * 31.7) >= 0.5) v = 1 - v;
     tex(U.uCeR.value, u + (N1[0] - 0.5) * 0.006, (v + (fr(H * 113.3) >= 0.5 ? 1 : 0)) * 0.5 + (N1[1] - 0.5) * 0.01, C);
     const lane = mix(ao - W * 0.5, ao, X.y), wt = Math.abs(lane) - 0.8, ex = Math.max(1 - 4 * wt * wt, 0), kol = (1 - a.y) * ex * ex, vr = W - 0.25 - ao;
-    return Math.max((o < 0 ? VD[0] : VD[1]) * Math.exp(-vr * vr / 0.4) * (0.45 + 0.9 * N2[3]), VD[2] * Math.max(C[3] * (0.72 + 0.4 * X.x), 0.75 * kol * sst(0.3, 0.7, N2[0])));
+    return Math.max((o < 0 ? VD[0] : VD[1]) * Math.exp(-vr * vr / 0.4) * (0.45 + 0.9 * N2[3]), VD[2] * Math.max(C[3] * (0.72 + 0.4 * X.x), 0.75 * kol * sst(0.3, 0.7, N2[0]))) - 2 * VD[3];
   }
   // the same on gravel (PROD_FRAG): the holes and the wheels' tracks; the place's numbers as prod() gives them to the vertices
   const _b = { dy: 0, sl: 0 };
@@ -136,7 +136,9 @@ void main() {
   const Q = { i: -1 }, lisa = (x, z) => { const D = typeof World !== 'undefined' && World.dez; return !!D && D.lisa(x, z, wetN); }; let wetN = 0;   // (wetN: the water on the road, this car's frame)
   // (x, z) a place on the road, y about its height, w the race's surface there: 0 no puddle, 1 one on hard road, 2 a muddy one
   function at(T, x, y, z, w, i) {
-    if (w === 6) return 2; if (w !== 0 && w !== 1 && w !== 4 && w !== 5) return 0; if (inMesh(x, y, z)) return 1; if (lisa(x, z)) return w === 5 ? 2 : 1;
+    if (w === 6) return 2; if (w !== 0 && w !== 1 && w !== 4 && w !== 5) return 0; if (inMesh(x, y, z)) return 1;
+    if (T.def && T.def.galleries && Render.ext.streha && Render.ext.streha.pod(T, T.query(x, z, i, Q).s)) return 0;   // (a gallery's road: no puddle under the roof, js/render.js)
+    if (lisa(x, z)) return w === 5 ? 2 : 1;
     if (!Z.road && !Z.plain && !Z.prod) return 0; T.query(x, z, i, Q); return drawnAt(T, Q, x, z, w === 5) ? (w === 5 ? 2 : 1) : 0;
   }
 

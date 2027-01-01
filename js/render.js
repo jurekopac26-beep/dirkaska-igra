@@ -3841,6 +3841,44 @@ const Render = (function () {
   function marksRec(on) { if (skids) skids.log = on ? [] : null; }
   function marksTake() { const L = skids && skids.log; if (skids) skids.log = null; return L && L.length ? L : null; }   // (the run's log; packed later, marksPack: not in the finish's own frame)
 
+  /* ---------------- under a roof (World's dyn.tunnel: a tunnel, an avalanche gallery) it neither rains nor snows and no puddle stands: the
+     covered stretches in m along the lap, those of 50 m and more (not a bridge over the road). For the shaders streha(p): 1 in the open,
+     0 under the roof, over it as much as the roof is drawn (it fades for the followed car and the rain on it with it) ---------------- */
+  const KR_N = 13, krU = { uKn: { value: 0 }, uKp: { value: new Float32Array(KR_N * 4) }, uKa: { value: new THREE.Vector4(9, 9, 6.4, 1) } }, krQ = {};   // (uKn: is a roof near; uKp: the road round the view's centre every 20 m: x, z, how deep in (m along it, below 0 outside), height; uKa: half the width between the walls, the same with what lies beside them, the roof's height over the road, how much of it is drawn)
+  const KR_GL = ['uniform float uKn; uniform vec4 uKp[' + KR_N + ']; uniform vec4 uKa;',
+    'float streha(vec3 p){',
+    '  if (uKn < 0.5) return 1.0;',
+    '  float m = 1e9, k = -1.0, y = 0.0;',
+    '  for (int i = 0; i < ' + (KR_N - 1) + '; i++) {',
+    '    vec4 a = uKp[i], e = uKp[i + 1] - a; vec2 d = p.xz - a.xy; float t = clamp(dot(d, e.xy) / max(dot(e.xy, e.xy), 1e-4), 0.0, 1.0);',
+    '    d -= e.xy * t; float q = dot(d, d); if (q < m) { m = q; k = a.z + e.z * t; y = a.w + e.w * t; }',
+    '  }',
+    '  if (k <= 0.0) return 1.0;',
+    '  m = sqrt(m);',
+    '  return m < uKa.x && p.y < y + uKa.z ? 0.0 : m < uKa.y ? uKa.w : 1.0;',
+    '}'].join('\n');
+  let krS = null;
+  function krito(T) {
+    const tn = T && world && world.dyn ? world.dyn.tunnel : null; if (!tn) { krS = null; return null; }   // (krS let go: its tunnel would keep the old world in memory)
+    if (!krS || krS.tn !== tn || krS.T !== T) {
+      let R = tn.ranges || [[tn.s0, tn.s1]], w = 0;
+      if (tn.test) { R = []; for (let s = Math.floor(tn.s0), on = false; s <= tn.s1 + 1; s++) { const k = !!tn.test({ q: { s } }, 0); if (k && !on) R.push([s, s]); if (k) R[R.length - 1][1] = s; on = k; } }
+      R = R.filter(([a, b]) => b - a >= 50); for (const [a, b] of R) for (let s = a; s < b; s += T.ds) { const i = T.idx(s); w = Math.max(w, T.bl[i], T.br[i]); }
+      krS = { T, tn, L: R.length ? R : null, w: w + 0.6 };
+    }
+    return krS.L;
+  }
+  const podStreho = (L, s0, s1) => !!L && L.some(([a, b]) => s1 > a && s0 < b);
+  function krStep(target) {
+    const T = curTrack, L = target && target.q ? krito(T) : null, P = krU.uKp.value; krU.uKn.value = 0; if (!L) return;
+    const s0 = T.query(cam.vcx || 0, cam.vcz || 0, target.q.a >= 0 ? target.q.a : -1, krQ).s;
+    for (let j = 0; j < KR_N; j++) {
+      const i = T.idx(s0 + (j - (KR_N - 1) / 2) * 20), s = i * T.ds, o = j * 4; let k = -1e4; for (const [a, b] of L) k = Math.max(k, Math.min(s - a, b - s));
+      P[o] = T.px[i]; P[o + 1] = T.pz[i]; P[o + 2] = k; P[o + 3] = T.hy ? T.hy[i] : 0; if (k > 0) krU.uKn.value = 1;
+    }
+    const tn = krS.tn; krU.uKa.value.set(krS.w, tn.min === 0 ? 60 : krS.w, 6.4, tn.mat.opacity);   // (a roof that fades away whole, Monaco's: the dark hill 60 m either side is dry with it; a gallery's open side keeps its rain)
+  }
+
   /* ---------------- rain: streaks falling in a box around the view centre. The shader wraps each drop into the box (its place
      moves only with the time), so nothing is updated per drop; the box fades out towards its sides, top and bottom ---------------- */
   class Rain {
@@ -3849,14 +3887,14 @@ const Render = (function () {
       for (let i = 0; i < n; i++) { const x = Math.random(), y = Math.random(), z = Math.random(); P.set([x, y, z, x, y, z], i * 6); E[i * 2 + 1] = 1; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aEnd', new THREE.BufferAttribute(E, 1));
       this.mat = new THREE.ShaderMaterial({
-        uniforms: { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(80, 36, 80) }, uV: { value: new THREE.Vector3(1.8, -13, 1.1) },
-          uLen: { value: 0.075 }, uA: { value: 0.5 }, uCol: { value: new THREE.Color(0xe2e8ee) } },
+        uniforms: Object.assign({ uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(80, 36, 80) }, uV: { value: new THREE.Vector3(1.8, -13, 1.1) },
+          uLen: { value: 0.075 }, uA: { value: 0.5 }, uCol: { value: new THREE.Color(0xe2e8ee) } }, krU),
         vertexShader: [
-          'attribute float aEnd; uniform float uT; uniform vec3 uC; uniform vec3 uBox; uniform vec3 uV; uniform float uLen; varying float vA;',
+          'attribute float aEnd; uniform float uT; uniform vec3 uC; uniform vec3 uBox; uniform vec3 uV; uniform float uLen; varying float vA;', KR_GL,
           'void main(){',
-          '  vec3 o = uC - 0.5 * uBox, p = o + mod(position * uBox + uV * uT - o, uBox) - uV * (uLen * aEnd);',   // the head wrapped into the box, the tail up along the fall
+          '  vec3 o = uC - 0.5 * uBox, h = o + mod(position * uBox + uV * uT - o, uBox), p = h - uV * (uLen * aEnd);',   // the head wrapped into the box, the tail up along the fall
           '  vec3 d = abs(p - uC) / (0.5 * uBox);',
-          '  vA = (1.0 - smoothstep(0.55, 1.0, max(d.x, d.z))) * (1.0 - smoothstep(0.6, 1.0, d.y)) * (1.0 - 0.75 * aEnd);',
+          '  vA = (1.0 - smoothstep(0.55, 1.0, max(d.x, d.z))) * (1.0 - smoothstep(0.6, 1.0, d.y)) * (1.0 - 0.75 * aEnd) * streha(h);',
           '  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);',
           '}'].join('\n'),
         fragmentShader: 'uniform vec3 uCol; uniform float uA; varying float vA; void main(){ gl_FragColor = vec4(uCol, uA * vA); }',
@@ -4057,6 +4095,7 @@ const Render = (function () {
   /* ---------------- module state ---------------- */
   let envTex = null, renderer, scene, camera, sun, hemi, farL, tex, world = null, sparkP = null, glows = null, curTrack = null, curRace = null, offTrk = null;
   const EXT = {};   // (other files' parts of the renderer: EXT.vecer, the evening races' lights, js/render-vecer.js)
+  EXT.streha = { U: krU, GL: KR_GL, pod: (T, s) => podStreho(krito(T), s, s) };   // (js/world-dez.js, js/pljusk.js: is it dry under a roof there)
   const DUST0 = { rate: 1, life: 1, size: 1, s0: 1, rise: 1, alpha: 1, drag: 1, col: [0.84, 0.69, 0.48] };
   const SNOW_DUST = [0.93, 0.95, 0.99];   // (winter: the powder snow off a gravel road)   // the dust cloud off gravel and dirt (a track's def.dust overrides it)
   let dust = null;
@@ -4859,7 +4898,7 @@ const Render = (function () {
   }
 
   // the rain's splashes (Splashes) on the road round the view's centre: so many drops a second as it rains, where they fall on the road
-  // and in the pits (the track's own height there); not in the snow. Their places from a generator of their own (Math.random is left to the race)
+  // and in the pits (the track's own height there); not in the snow, nor under a roof. Their places from a generator of their own (Math.random is left to the race)
   const _bk = { dy: 0, sl: 0 }, _sq = {}; let spR = 91, pitSp = 0;   // (pitSp: the drops in the pits so far, for the tests)
   const spRnd = () => (spR = (spR * 16807) % 2147483647) / 2147483647;
   function rainFx(dt, target) {
@@ -4868,10 +4907,11 @@ const Render = (function () {
     const U = splash.mat.uniforms, R = lastMode === 'chase' ? 22 : 30, cx = cam.vcx || 0, cz = cam.vcz || 0;
     U.uT.value = time; U.uScale.value = particles.mat.uniforms.uScale.value; U.uA.value = 0.62 * Math.min(1, wet * 1.5) * (atmos.tod === 'night' ? 0.55 : atmos.tod === 'dusk' ? 0.8 : 1);
     splash.acc = Math.min(40, splash.acc + dt * 300 * Math.min(1, wet * 1.3) * (R / 22) ** 2);
-    const hint = target.q && target.q.a >= 0 ? target.q.a : -1;
+    const hint = target.q && target.q.a >= 0 ? target.q.a : -1, K = krito(T);
     for (; splash.acc >= 1; splash.acc -= 1) {
       const x = cx + (spRnd() - 0.5) * 2 * R, z = cz + (spRnd() - 0.5) * 2 * R, q = T.query(x, z, hint, _sq);
       const road = Math.abs(q.d) <= T.w + 0.6; if (!road && !pitDrop(T, q)) continue;   // (on the road only, and in the pits: the lane, the apron)
+      if (podStreho(K, q.s, q.s)) continue;
       let y = T.hasElev && T.hy ? T.hy[q.a] : 0; if (T.bank && road) y += T.bankAt(q.s, q.d, _bk).dy; if (!road) pitSp++;
       splash.put(x, y + 0.04, z, time);
     }
@@ -4879,7 +4919,7 @@ const Render = (function () {
   }
   // puddles on a circuit's tarmac in the rain: along the edges (the water runs off the camber) and now and then in a dip, a sheet of water
   // mirroring the sky (light by day, dark at night: the lights' reflections do the rest), growing in as the road gets wetter and gone when
-  // it dries. One mesh along the whole lap, built the first time the road is wet enough; not on a gravel road (Ouninpohja: its own). On a
+  // it dries; none in a tunnel. One mesh along the whole lap, built the first time the road is wet enough; not on a gravel road (Ouninpohja: its own). On a
   // track with pits the pits' in the same mesh (pitPuddles)
   let pudTex = null;
   function puddleTex() {   // four puddle shapes (a 2 x 2 atlas): a ragged edge, a little lighter towards it
@@ -4893,9 +4933,11 @@ const Render = (function () {
   }
   function buildPuddles(T) {
     const pos = [], uv = [], idx = [], rl = [], pw = [], P = (s, o) => { const i = T.idx(s); let y = (T.hasElev && T.hy ? T.hy[i] : 0) + 0.035; if (T.bank) y += T.bankAt(s, o, _bk).dy; pos.push(T.px[i] + T.nx[i] * o, y, T.pz[i] + T.nz[i] * o); rl.push(T.rl ? o - T.rl[i] : 99); pw.push(1, 0); };   // (rl: across from the racing line, for the dry line)
+    const K = krito(T);
     for (let s = 7; s < T.len - 7; s += 8) {
       const h = hash3(s * 0.137 + 5); if (h < 0.45) continue;
       const mid = hash3(s * 0.71 + 3) < 0.12, sd = hash3(s * 0.29 + 1) < 0.5 ? -1 : 1, L = 1.8 + 4 * hash3(s * 0.53 + 7), W = Math.min(0.8 + 1.4 * hash3(s * 0.91 + 2), T.w * 0.5);
+      if (podStreho(K, s - L / 2, s + L / 2)) continue;   // (the others' places stay as they are: each from its own s)
       const o = mid ? (hash3(s * 0.37 + 9) - 0.5) * T.w * 0.7 : sd * (T.w - 0.25 - W / 2 - 0.8 * hash3(s * 0.43 + 4)), b = pos.length / 3, k = Math.floor(hash3(s * 0.19 + 8) * 4), cu = (k & 1) * 0.5, cv = (k >> 1) * 0.5;
       P(s - L / 2, o - W / 2); P(s - L / 2, o + W / 2); P(s + L / 2, o + W / 2); P(s + L / 2, o - W / 2);
       uv.push(cu, cv, cu + 0.5, cv, cu + 0.5, cv + 0.5, cu, cv + 0.5);
@@ -5701,12 +5743,12 @@ const Render = (function () {
       const P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = Math.random();
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
       this.mat = new THREE.ShaderMaterial({
-        uniforms: { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(80, 36, 80) }, uA: { value: 0.9 }, uScale: { value: 400 } },
-        vertexShader: ['uniform float uT; uniform vec3 uC; uniform vec3 uBox; uniform float uScale; varying float vA;',
+        uniforms: Object.assign({ uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(80, 36, 80) }, uA: { value: 0.9 }, uScale: { value: 400 } }, krU),
+        vertexShader: ['uniform float uT; uniform vec3 uC; uniform vec3 uBox; uniform float uScale; varying float vA;', KR_GL,
           'void main(){',
           '  vec3 v = vec3(0.7 + 0.8 * sin(position.x * 40.0 + uT * 0.6), -1.7, 0.5 + 0.7 * cos(position.z * 37.0 + uT * 0.5));',
           '  vec3 o = uC - 0.5 * uBox, p = o + mod(position * uBox + v * uT - o, uBox);',
-          '  vec3 d = abs(p - uC) / (0.5 * uBox); vA = (1.0 - smoothstep(0.55, 1.0, max(d.x, d.z))) * (1.0 - smoothstep(0.6, 1.0, d.y));',
+          '  vec3 d = abs(p - uC) / (0.5 * uBox); vA = (1.0 - smoothstep(0.55, 1.0, max(d.x, d.z))) * (1.0 - smoothstep(0.6, 1.0, d.y)) * streha(p);',
           '  vec4 mv = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(uScale * 0.09 / -mv.z, 1.0, 9.0);',
           '}'].join('\n'),
         fragmentShader: 'uniform float uA; varying float vA; void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; gl_FragColor = vec4(0.96, 0.97, 1.0, uA * vA * (1.0 - r * 3.2)); }',
@@ -13755,6 +13797,7 @@ const Render = (function () {
     if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1.25 : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
     else if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
     if (birds.mesh.visible && !birds.off && target && world) birds.update(Math.min(dt, 0.1), cam.vcx || 0, cam.vcz || 0, world.groundH || (() => 0));
+    krStep(target);
     if (snow.mesh.visible) { const U = snow.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [80, 36, 80]; U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600; U.uA.value = 0.9 * Math.min(1, wet * 1.5); U.uScale.value = particles.mat.uniforms.uScale.value; }
     if (rain.mesh.visible) {   // the box of streaks around the view centre (the TV cameras see more ground than the camera behind the car)
       const U = rain.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [86, 38, 86];

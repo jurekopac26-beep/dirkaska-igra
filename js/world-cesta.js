@@ -278,7 +278,7 @@
      the road. With an edge (rob: robData's) twice the texels and a second row: [the shoulder's tint there (RGB, / TMAX), how broken the
      asphalt's edge is left and right (4 bits each; 0: the edge as the builder's)]: over a texel's samples the tint's mean and the least
      broken (a bridge shorter than a texel keeps its clean edge), eased in and out over 4 texels. On a live track one row more, the
-     water's (prostorVode in finish): [by the left edge, by the right one, in the wheels' tracks and the dips] ---- */
+     water's (prostorVode in finish): [by the left edge, by the right one, in the wheels' tracks and the dips, 1 under a gallery's roof: none at all] ---- */
   const TMAX = 1.5;
   function profil(T, cfg, seed, rob, voda, pr) {
     const NP = rob ? 2 * NP1 : NP1, N = T.N, ds = T.ds, len = T.len, open = T.open, H = pr ? (rob ? 8 : 4) : voda ? (rob ? 4 : 2) : rob ? 2 : 1, D = new Uint8Array(NP * 4 * H), at = (k) => (open ? clamp(k, 0, N - 1) : ((k % N) + N) % N);
@@ -313,7 +313,7 @@
         for (let si = 0; si < 2; si++) for (let d = 1 - M; d < M; d++) if (!raw[si][tk(k + d)]) e[si] = Math.min(e[si], Math.round(Math.abs(d) / M * 15));
         D[(NP + k) * 4 + 3] = e[0] * 16 + e[1]; if (pr) D[k * 4] = D[(NP + k) * 4 + 3]; }   // (an open road reads no racing line: with the land's rows, which stand for the shoulder's tint, the edge comes with the first row, one read less)
     }
-    if (voda) for (let k = 0, q = (rob ? 2 : 1) * NP * 4; k < NP; k++, q += 4) { const e = voda(at(Math.round((k + 0.5) / NP * len / ds))); for (let c = 0; c < 3; c++) D[q + c] = Math.round(clamp(e[c], 0, 1) * 255); }
+    if (voda) for (let k = 0, q = (rob ? 2 : 1) * NP * 4; k < NP; k++, q += 4) { const e = voda(at(Math.round((k + 0.5) / NP * len / ds))); for (let c = 0; c < 4; c++) D[q + c] = Math.round(clamp(e[c] || 0, 0, 1) * 255); }
     const zem = pr ? pr.vrsti(D, NP, rob ? 3 : 2, null) : null, t = new THREE.DataTexture(D, NP, H, THREE.RGBAFormat); if (zem) zem.t = t;   // (the land beside the road, left and right: js/world-prehod.js)
     t.wrapS = open ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
     return { tex: t, data: D, brk };
@@ -386,7 +386,7 @@ ${V.hitro ? '\n  vec4 ceHt = 1.0 - abs( fract( vec4( 0.021168, -0.014483, 0.0186
   if ( uCeV.x > 0.01 ) {
     vec4 ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) );
     float ceVr = ceW - 0.25 - ceAo;
-    ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceN2.a ), ceVd.b * max( ceC.a * ( 0.72 + 0.4 * uCeX.x ), 0.75 * ceKol * smoothstep( 0.3, 0.7, ceN2.r ) ) );
+    ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceN2.a ), ceVd.b * max( ceC.a * ( 0.72 + 0.4 * uCeX.x ), 0.75 * ceKol * smoothstep( 0.3, 0.7, ceN2.r ) ) ) - 2.0 * ceVd.a;
   }
 `;
   const roadFrag = (V) => `
@@ -444,7 +444,7 @@ if ( uCeV.x > 0.01 ) {
   float ceS = vCe.x;
   vec4 ceP = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, 0)} ) ), ceVd = texture2D( uCeP, vec2( ceS * uCeA.x, ${vrsta(V, V.rob ? 2 : 1)} ) ), ceN1 = ceNz;
   float ceW = ceP.a * ${WMAX.toFixed(1)}, ceO = vCe.y - ceW, ceVr = ceW - 0.25 - abs( ceO );${PLOSCICA}
-  ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceNz.a ), ceVd.b * ceC.a );
+  ceVoda = max( ( ceO < 0.0 ? ceVd.r : ceVd.g ) * exp( - ceVr * ceVr / 0.4 ) * ( 0.45 + 0.9 * ceNz.a ), ceVd.b * ceC.a ) - 2.0 * ceVd.a;
 }`;
   function vodaMat(m, R, V) {   // (on the builder's own material, in place; R: the road's uniforms)
     if (m.userData.ceVoda) return; m.userData.ceVoda = true;
@@ -855,8 +855,9 @@ if ( vCgN.z > 0.0 ) {
     /* where the rain stays, sample by sample: from the surface as built (a banked bend's or a crowned road's lower side) and the road's fall
        along; where the model is flat across, a road's usual shape: straight on a crown (both edges low), in a bend its inside low (a guess,
        »domneva«). On a slope the water runs off: less of it from 2 % on, a third from 7 %; in a dip of the road (its height against 24 m
-       either way) it gathers */
-    const prostorVode = (i) => { const w = T.wAt(i), a = roadY(i, -0.9 * w), b = roadY(i, 0.9 * w), m = Math.max(1, Math.round(24 / ds)), j = (q) => (open ? clamp(q, 0, N - 1) : (q + N) % N), c = (b - a) / (1.8 * w), kr = T.k ? clamp(T.k[i] * 45, -1, 1) : 0;   // (c > 0: the left side is the lower)
+       either way) it gathers. Under a gallery's roof (def.galleries) none */
+    const gal = (T.def.galleries || []).map(([a, b]) => [(T.startS || 0) + a, (T.startS || 0) + b]);
+    const prostorVode = (i) => { if (gal.some(([a, b]) => i * ds > a && i * ds < b)) return [0, 0, 0, 1]; const w = T.wAt(i), a = roadY(i, -0.9 * w), b = roadY(i, 0.9 * w), m = Math.max(1, Math.round(24 / ds)), j = (q) => (open ? clamp(q, 0, N - 1) : (q + N) % N), c = (b - a) / (1.8 * w), kr = T.k ? clamp(T.k[i] * 45, -1, 1) : 0;   // (c > 0: the left side is the lower)
       const n = clamp(c * 22 + (Math.abs(c) < 0.008 ? -kr : 0), -1, 1), g = Math.abs(T.hy[j(i + m)] - T.hy[j(i - m)]) / (2 * m * ds), stoji = 1 - 0.58 * sstep(0.025, 0.08, g), kot = sstep(0.12, 0.7, (T.hy[j(i + m)] + T.hy[j(i - m)]) / 2 - T.hy[i]);
       return [clamp((0.62 + 0.38 * n) * stoji + 0.4 * kot, 0, 1), clamp((0.62 - 0.38 * n) * stoji + 0.4 * kot, 0, 1), clamp((1 - 0.55 * sstep(0.02, 0.06, Math.abs(c))) * stoji + 0.4 * kot, 0, 1)]; };
     if (live) for (const m of road) info.tuji = (info.tuji || 0) + tuji(m.geometry);
