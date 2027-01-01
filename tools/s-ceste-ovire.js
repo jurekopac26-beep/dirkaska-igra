@@ -14,7 +14,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile } = require('child_process');
 const ROOT = path.join(__dirname, '..'), FILE = path.join(ROOT, 'js', 'data', 's-ceste.js');
 const { loadCore } = require(path.join(ROOT, 'tests/lib/core.js')), { seeded } = require(path.join(ROOT, 'tests/lib/sim.js')), { buildWorld } = require(path.join(ROOT, 'tests/lib/svet.js'));
-const DALEC = 11, DO = 20.5, KOS = 0.6, PAS = 0.5, NIZ = [0.5, 1.4], VIS = [2, 3], MIN_DOLZ = 4, STRMO = 0.08, SIROKO = 2, SPREDAJ = 1, POLOZNO = 0.72, STOJI = [0.3, 3], PRIMEREK = 0.5, PRED = 1.5, MERA = 11.5;
+const DALEC = 11, DO = 20.5, KOS = 0.6, PAS = 0.5, NIZ = [0.5, 1.4], VIS = [2, 3], MIN_DOLZ = 4, STRMO = 0.08, SIROKO = 2, SPREDAJ = 1, POLOZNO = 0.72, STOJI = [0.3, 3], PRIMEREK = 0.5, PRED = 1.5, ZA = 3;
 // proge, kjer velja pravilo znanih narisanih tal (def.unfenced z dosegom vsaj 10 m); zamrznjenih ni
 const proge = C => C.TRACKS.filter(d => d.unfenced && d.unfenced[0] >= 10 && !d.test && !d.pending).map(d => d.id);
 
@@ -51,7 +51,11 @@ function meri(C, id) {   // -> { n, c: [[stran, prvi vzorec, [odmik od sredine c
   // (za prazne dele črt šteje vse, kar je narisano, tudi prosojno in ponovljeni primerki, visoki vsaj 0,5 m: kjer karkoli stoji, črta ostane)
   const bx = new THREE.Box3(), mx = new THREE.Matrix4(), primerki = m => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     for (let u = 0; u < m.count; u++) { m.getMatrixAt(u, mx); mx.premultiply(m.matrixWorld); bx.copy(m.geometry.boundingBox).applyMatrix4(mx); if (!isFinite(bx.min.x) || near((bx.min.x + bx.max.x) / 2, (bx.min.z + bx.max.z) / 2, OUT + 8) < 0) continue;
-      for (let a = 0; a <= 2; a++) for (let b = 0; b <= 2; b++) { const x = bx.min.x + (bx.max.x - bx.min.x) * a / 2, z = bx.min.z + (bx.max.z - bx.min.z) * b / 2, g = G(x, z); if (bx.max.y - g >= PRIMEREK && bx.min.y - g <= STOJI[1]) tocka(x, g + Math.max(STOJI[0], Math.min(STOJI[1], bx.min.y - g)), z); } } };
+      // (1. 1. 2027: ploskve primerka same, ne vogali njegovega okvira: pod vogalom okvira krošnje ne stoji nič, črta ob njem je bila nevidna ograja)
+      const cx = (bx.min.x + bx.max.x) / 2, cz = (bx.min.z + bx.max.z) / 2, g = G(cx, cz); if (!(bx.max.y - g >= PRIMEREK)) continue;
+      const p = m.geometry.attributes.position, ix = m.geometry.index, c = ix ? ix.count : p.count;
+      for (let t = 0; t + 2 < c; t += 3) { for (let q = 0; q < 3; q++) v[q].fromBufferAttribute(p, ix ? ix.getX(t + q) : t + q).applyMatrix4(mx);
+        e1.subVectors(v[1], v[0]); e2.subVectors(v[2], v[0]); e1.cross(e2); if (e1.lengthSq() < 1e-6) continue; e1.normalize(); if (Math.abs(e1.y) > POLOZNO) continue; rez(v[0], v[1], v[2], 0, tocka); } } };
   scene.traverse(m => { if (!m.isMesh || !viden(m) || /^(rob|ao)/.test(m.name || '') || !m.geometry || !m.geometry.attributes.position) return; if (m.isInstancedMesh) { primerki(m); return; }
     const soft = mehko(m), p = m.geometry.attributes.position, ix = m.geometry.index, c = ix ? ix.count : p.count; if (!soft) mi++; const q0 = [].concat(m.material)[0] || {}; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
     if (!soft) mreze.push((m.name || m.parent && m.parent.name || '?') + ', ' + (c / 3 | 0) + ' trik., ' + (bb.max.x - bb.min.x).toFixed(0) + ' x ' + (bb.max.y - bb.min.y).toFixed(0) + ' x ' + (bb.max.z - bb.min.z).toFixed(0) + ' m, ' + (q0.map ? 'slika' : q0.vertexColors ? 'barve oglišč' : q0.color ? '#' + q0.color.getHexString() : '?'));
@@ -62,11 +66,12 @@ function meri(C, id) {   // -> { n, c: [[stran, prvi vzorec, [odmik od sredine c
       if (Math.max(Math.hypot(v[0].x - v[1].x, v[0].z - v[1].z), Math.hypot(v[1].x - v[2].x, v[1].z - v[2].z), Math.hypot(v[2].x - v[0].x, v[2].z - v[0].z)) < SIROKO) continue;
       rez(v[0], v[1], v[2], 0, kos); } });
   // prazni deli črt prog: črta stvari na ravnih tleh (ne ograja na črti ograje, ne breg proge, ne vodni odsek), ob kateri od 1,5 m pred njo do
-  // meje meritve orodij prog (11,5 m od asfalta) na 4 m vzdolž ceste ne stoji nič narisanega (črte se na koncih ograj in hiš odpirajo navzven)
+  // 3 m za njo na 4 m vzdolž ceste ne stoji nič narisanega (črte se na koncih ograj in hiš odpirajo navzven; 1. 1. 2027: prej do 11,5 m od
+  // asfalta, zato je drevo ali grm daleč za črto držal črto sredi praznega; hiša ali zid za opuščeno črto dobi svojo izmerjeno črto, c)
   const p = [];
   for (const k of [0, 1]) { const A = T.rock[k], E = new Uint8Array(N);
     for (let i = 0; i < N; i++) { const a = A[i]; if (!crta(k, i)) continue;
-      let je = false; for (let u = Math.max(0, i - 2); u <= Math.min(N - 1, i + 2) && !je; u++) for (let n = Math.max(0, Math.floor((a - PRED) / PAS)), m = Math.min(63, Math.floor(Math.max(a + 2, T.w + MERA) / PAS)); n <= m; n++) if (stoji.has((k * N + u) * 64 + n)) { je = true; break; }
+      let je = false; for (let u = Math.max(0, i - 2); u <= Math.min(N - 1, i + 2) && !je; u++) for (let n = Math.max(0, Math.floor((a - PRED) / PAS)), m = Math.min(63, Math.floor((a + ZA) / PAS)); n <= m; n++) if (stoji.has((k * N + u) * 64 + n)) { je = true; break; }
       if (!je) E[i] = 1; }
     for (let i = 0; i < N;) { if (!E[i]) { i++; continue; } let j = i; while (j + 1 < N && E[j + 1]) j++; if (j - i + 1 >= 3) { p.push([k ? 1 : -1, i, j - i + 1]); A.fill(0, i, j + 1); } i = j + 1; } }
   // črta: na vzorec in stran najbližja visoka stvar, pred katero avta nič ne ustavi in pred katero tla niso višja (avto ne pride nanjo od zgoraj)
