@@ -387,7 +387,7 @@
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; const key = mt.customProgramCacheKey(), full = /cestaProdT?\|/.test(key), low = /cestaProdN/.test(key), U = mt.userData.ceProd || mt.userData.ceProdN;
-      if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); for (const [a, b] of full ? CALM : low ? FINE : []) sh.fragmentShader = sh.fragmentShader.replace(a, b);
+      if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); if (low) for (const [a, b] of FINE) sh.fragmentShader = sh.fragmentShader.replace(a, b);
         sh.uniforms.pgSF = { value: new THREE.Vector2(T.startS, T.finishS) }; sh.uniforms.pgCp = { value: new THREE.Vector4(...[0, 1, 2, 3].map(q => T.cpS[q] || -99)) };   // (the lines, drawn in LINES below; the builder's flat white strips at the checkpoints fold away)
         sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( paint > 0.5 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );'); }
       if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
@@ -556,6 +556,14 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
     return r;
   };
   if (gr) { Object.assign(wr, gr); World.ext.goreRob = wr; }
+  // (the shared gravel layer is laid over the road's material only at the end of the build, outside shade: its text is not there before, so CALM has a step of its own after it)
+  const end = World.cesta && World.cesta.finish;
+  if (end) World.cesta.finish = function (o, tex, T) {
+    const r = end.apply(this, arguments), M = new Set(); if (!T || !T.def || T.def.id !== 'pikesg' || !o || !o.root) return r;
+    o.root.traverse(q => { const m = q.material; if (m && m.userData && m.userData.pgWet && m.userData.ceProd) M.add(m); });
+    for (const m of M) { const f = m.onBeforeCompile, k = m.customProgramCacheKey() + '|pgC'; m.customProgramCacheKey = () => k; m.onBeforeCompile = (sh, g) => { f.call(m, sh, g); for (const [a, b] of CALM) sh.fragmentShader = sh.fragmentShader.replace(a, b); }; }
+    return r;
+  };
   const base = World.ext.pikesgDan;
   World.ext.pikesgDan = function (K, fn) { try { rob(K, fn); } catch (e) { console.error('world-pikesg (edge):', e); } return base.call(this, K, fn); };
 })();
