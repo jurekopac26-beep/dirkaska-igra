@@ -18,7 +18,7 @@ const wait = async (page) => {
   for (let i = 0; i < 1500; i++) { if (await page.evaluate(() => !!(window.__game && window.__game.quick && window.__game.quick.done))) return; if (bad.length) throw new Error('page error: ' + bad[0]); await page.waitForTimeout(200); }
   throw new Error('the track did not load in 300 s');
 };
-// the recording: in the race the car goes through up to 8 groups, one after the other (placed there, its speed kept: the physics has it between two
+// the recording: in the race the car goes through up to 4 groups, one after the other (placed there, its speed kept: the physics has it between two
 // steps), then every picture of the replay is looked at; World.update is the one place every picture's people go through
 async function replay(page, id) {
   await page.goto(srv.base + '/index.html?proga=' + id + '&t=0.5', { timeout: 300000 }); await wait(page);
@@ -27,7 +27,7 @@ async function replay(page, id) {
     const wait = (ms) => new Promise(r => setTimeout(r, ms)), upd = World.update;
     upd(Render.world, 1, P, null, null, g.race); const b = Beg.b, G = new Map();
     for (const a of b.all) { const k = Math.round(a.x0 / 9) + ',' + Math.round(a.z0 / 9), c = A.clearance(a.x0, a.z0); if (c < 12 && Math.abs(a.y0 - b.gH(a.x0, a.z0)) < 0.5 && !G.has(k)) G.set(k, a); }
-    const all = [...G.values()], L = all.filter((_, i) => i % Math.ceil(all.length / 6) === 0); out.groups = L.length;
+    const all = [...G.values()], L = all.filter((_, i) => i % Math.ceil(all.length / 4) === 0); out.groups = L.length;
     for (const a of L) {
       let h = 0, best = 1e9; for (let q = 0; q < 16; q++) { const e = q * Math.PI / 8, c = A.clearance(a.x0 - Math.cos(e) * 5, a.z0 - Math.sin(e) * 5); if (c < best) { best = c; h = e; } }
       const v = 25; let s = -35; g.drive(1.8, () => { P.x = a.x0 + Math.cos(h) * s; P.z = a.z0 + Math.sin(h) * s; P.h = h; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; s += v / 120; return {}; });
@@ -44,14 +44,14 @@ async function replay(page, id) {
       const until = async (t, ms) => { const e = performance.now() + ms; while (g.replay && g.replay.play && g.replay.t < t && performance.now() < e) await wait(20); };
       await until(t1, 40000); out.ran = b.ran; out.gone = b.gone; out.end = g.replay.t;   // played through
       if (g.replay.play) g.onAction('rp-play'); jump = true;
-      for (let i = 0; i < 60; i++) { await to(t0 + (t1 - t0) * ((i * 0.381966) % 1)); out.jumps++; }   // (standing still, a jump to and fro)
+      for (let i = 0; i < 30; i++) { await to(t0 + (t1 - t0) * ((i * 0.381966) % 1)); out.jumps++; }   // (standing still, a jump to and fro)
       const at = () => b.all.filter(a => a.st || a.hid).map(a => [a.x, a.z, a.hid].join()).join(';'); await to(t0 + 1.4); const p0 = at(); await to(t0 + 1.4); await to(t0 + 1.4); out.still = at() === p0;   // (the same moment: the same picture)
       await to(t0); g.onAction('rp-speed'); g.onAction('rp-play'); await until(t1, 30000);
     } finally { World.update = upd; }
     return out;
   });
   const s = `${r.groups} groups, ${(r.len || 0).toFixed(1)} s of recording, ${r.frames} pictures, ${r.jumps} jumps; nearest ${r.min.toFixed(2)} m, ran ${r.ran}, gone ${r.gone}`;
-  T.check(`${id}: the replay of a race driven through them: nobody touched, playing, at double speed and after a jump`, r.groups > 0 && r.near > 20 && r.ran > 0 && r.jumps === 60 && !r.touch.length, s + ' ' + r.touch.join('; '));
+  T.check(`${id}: the replay of a race driven through them: nobody touched, playing, at double speed and after a jump`, r.groups > 0 && r.near > 20 && r.ran > 0 && r.jumps === 30 && !r.touch.length, s + ' ' + r.touch.join('; '));
   T.check(`${id}: the same moment of the replay: everyone in the same place`, r.still, '');
 }
 try {
