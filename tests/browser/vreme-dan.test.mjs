@@ -21,8 +21,8 @@ try {
 
   // 1. the race: a probe every 6 s; after the first one each frame is drawn until the dawn is over (share 0.08 and half a transition more): the head lamps' far light goes
   // off there, so every lit shader is another one; all of them must have been made before the start (js/render.js precompile)
-  const dawnEnd = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, len = r.track.raceLen || r.track.len, m = Render.scene.getObjectByName('vreme-sneg'), progs = () => Render.info().programs;
-    const o = { ready: !!m && !m.visible, dawn: !!r.vreme.dawn, made: [] }, had = new Set(progs().map(p => p.id)); let n = 0;
+  const dawnEnd = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, len = r.track.raceLen || r.track.len, m = Render.scene.getObjectByName('vreme-sneg'), progs = () => Render.info().programs, fl = Render.scene.getObjectByName('floodPools');
+    const o = { ready: !!m && !m.visible, dawn: !!r.vreme.dawn, flood: fl ? fl.uuid + ' ' + fl.visible : 'none', made: [] }, had = new Set(progs().map(p => p.id)); let n = 0;
     while (P.dist < (0.09 + r.vreme.R.w / 2) * len && n++ < 700) { g.sim(0.1, true); g.hud(); Render.frame(0.1, 1, P, 'chase', {}); for (const p of progs()) if (!had.has(p.id)) { had.add(p.id); if (/^Mesh/.test(p.name)) o.made.push([+(P.dist / len).toFixed(3), p.name]); } }
     o.after = !!r.vreme.dawn; return o; });
   const L = []; let D = null;
@@ -31,6 +31,8 @@ try {
     const q = await st(); L.push(q); if (q.f >= 0.95) break; if (!n) D = await dawnEnd();
   }
   T.check('the race: the dawn ends without a new shader, the snow and the hail lie ready and hidden', D.ready && D.dawn && !D.after && !D.made.length, JSON.stringify([D.ready, D.dawn, D.after, D.made.length, D.made.slice(0, 3)]));
+  const fl = await page.evaluate(() => { const p = Render.scene.getObjectByName('floodPools'); return p ? p.uuid + ' ' + p.visible : 'none'; });
+  T.check('the race: the floodlights made at the start and hidden by day, the same ones on at night', / false$/.test(D.flood) && fl === D.flood.replace('false', 'true'), JSON.stringify([D.flood, fl]));
   const P = await page.evaluate(() => { const d = Core.TRACKS.find(t => t.id === 'pikes'); return { U: d.vremeUrnik, pts: VremeUrnik.dez(VremeUrnik.urnik(d)).length, plan: window.__game.race.wst.plan.length }; });
   const inK = (k) => { const w = P.U.find(x => x.k === k), m = (w.od + w.do) / 2; return L.filter(x => x.k === k).sort((a, b) => Math.abs(a.f - m) - Math.abs(b.f - m))[0]; };   // (the probe nearest the middle of a piece: at its edges the replay may be in the next one)
   const seen = L.map(x => x.k).filter((k, i, a) => k && k !== a[i - 1]), last = L[L.length - 1];
@@ -63,8 +65,8 @@ try {
   // 4. the next race, dry: nothing of the day is left
   await page.evaluate(() => { window.__game.onAction('to-title'); window.__game.S.weather = 'dry'; window.__game.S.tod = 'day'; }); await page.waitForTimeout(300);
   await startTrack(page, 'pikes'); await page.evaluate(() => { const g = window.__game; g.pause(); g.sim(8, true); g.hud(); });
-  const N = await page.evaluate(() => { const r = window.__game.race, M = ['vreme-hail', 'vreme-leaf'].map(n => Render.scene.getObjectByName(n)); return { vreme: !!r.vreme, tod: Render.atmos.tod, rain: r.rain, gk: r.cold ? r.cold.gk : null, seen: M.filter(m => m && m.visible).length, V: Render.vreme, bow: Render.bow && Render.bow.k }; });
-  T.check('the next race, dry: no schedule, day, no hail or leaves, the usual grip', !N.vreme && N.tod === 'day' && N.rain === 0 && N.gk === g0 && N.seen === 0 && !N.V.dark && !N.V.hail && !(N.bow > 0), JSON.stringify([N, g0]));
+  const N = await page.evaluate(() => { const r = window.__game.race, M = ['vreme-hail', 'vreme-leaf'].map(n => Render.scene.getObjectByName(n)); return { vreme: !!r.vreme, tod: Render.atmos.tod, rain: r.rain, gk: r.cold ? r.cold.gk : null, seen: M.filter(m => m && m.visible).length, flood: !!Render.scene.getObjectByName('floodPools'), V: Render.vreme, bow: Render.bow && Render.bow.k }; });
+  T.check('the next race, dry: no schedule, day, no hail or leaves, no floodlights, the usual grip', !N.vreme && N.tod === 'day' && N.rain === 0 && N.gk === g0 && N.seen === 0 && !N.flood && !N.V.dark && !N.V.hail && !(N.bow > 0), JSON.stringify([N, g0]));
   T.check('no page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
