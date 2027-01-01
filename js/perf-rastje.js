@@ -171,5 +171,6 @@
   };
   // pick: which meshes (vb: the shared builder's chunks of plants and stones, cut by the view already); lod: the lighter shapes from here on, m from the camera; far: the far view
   BY.gudauri = { lod: 200, pick: (m) => !!m.userData.vb, far: (w) => w.dyn && w.dyn.irFar };
+  BY.seoul = { pick: (m) => !!m.userData.vb && !!m.material.userData.vrste };   // (the far pictures of its oaks and pines; the other trees have a pool of their own: js/world-seoul.js, vidnaDrevesa)
   World.perfRastje = PR;
 })();

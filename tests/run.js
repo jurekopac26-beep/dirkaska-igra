@@ -221,8 +221,9 @@ const RELATED = [
   [/^js\/render\.js$/, ['browser/soj.test.mjs']],   // (the night's light laid on a banked road: the lamps' pools, the car's beam)
   [/^js\/render(-svetloba)?\.js$/, ['browser/svetloba.test.mjs', 'browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the light as in reality: js/render-svetloba.js)
   [/^js\/render(-red|-ostrina)?\.js$/, ['browser/red.test.mjs']],   // (NIZKA: the ground drawn last and its picture read once: js/render-red.js, js/render-ostrina.js)
-  [/^js\/render-ekipa\.js$/, ['pits.test.js', 'aipits.test.js', 'browser/crew.test.mjs']],   // (SREDNJA, VISOKA: the pit crews' men in the view only)
-  [/^js\/render-gneca\.js$/, ['gneca.test.js', 'browser/carcull.test.mjs', 'browser/senca.test.mjs']],   // (SREDNJA, VISOKA: the rivals' shadows in one draw)
+  [/^js\/perf-rastje\.js$/, ['gudauri.test.js', 'seoul.test.js', 'lod-dreves.test.js', 'browser/rastje.test.mjs']],   // (SREDNJA, VISOKA: the plants and the far view in the view only)
+  [/^js\/render-ekipa\.js$/, ['pits.test.js', 'aipits.test.js', 'browser/crew.test.mjs', 'browser/ekipa.test.mjs']],   // (SREDNJA, VISOKA: the pit crews' men in the view only)
+  [/^js\/render-gneca\.js$/, ['gneca.test.js', 'browser/carcull.test.mjs', 'browser/senca.test.mjs', 'browser/gneca-sence.test.mjs']],   // (SREDNJA, VISOKA: the rivals' shadows in one draw)
   [/^js\/render(-stik|-senca)?\.js$/, ['browser/stik.test.mjs']],   // (the contact shade under the cars: js/render-stik.js; the trees' shadows on Chapman)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
@@ -286,6 +287,7 @@ const RELATED = [
   [/^tools\/golden-(seznam|pretvori|deli)\.js$|^tools\/golden-casi\.json$|^tests\/lib\/(golden|krog)\.js$|^\.github\/workflows\/golden(-deli)?\.yml$/, ['golden-orodja.test.js', 'ci-zascite.test.js']],   // (golden.yml's check of the tracks listed, the refresh in parts, the move to the per-track files in a merge)
   [/^tests\/run\.js$|^tests\/lib\/nabor\.js$|^\.github\/workflows\//, ['shards.test.js', 'krog.test.js']],
   [/^tests\/lib\/avti\.js$/, ['shards.test.js', 'deli.test.js', 'deli-2.test.js', 'deli-3.test.js', 'deli-4.test.js', 'deli-5.test.js', 'deli-6.test.js', 'fleet.test.js', 'browser/garage.test.mjs', 'browser/garage-2.test.mjs', 'browser/garage-3.test.mjs', 'browser/garage-4.test.mjs', 'browser/garage-5.test.mjs']],   // (AVTI: the tests over every car only on the changed ones)
+  [/^tests\/browser\/ista-slika-telo\.mjs$/, ['browser/rastje.test.mjs', 'browser/ekipa.test.mjs', 'browser/gneca-sence.test.mjs']],   // (the same picture with fewer vertices or draw calls: their helper)
   [/^tests\/lib\/fleet-deli\.js$|^tests\/browser\/(fleet|garage|crash|garaza-klik)-telo\.mjs$/, ['shards.test.js']],   // (the parts of the browser fleet, garage and crash tests: each vehicle and each check in one part; the parts themselves: by their name)
   [/^tests\/lib\/(krog|sim)\.js$/, ['krog.test.js']],   // (the sorting of a change for GitHub's tests, PROGE)
   [/^js\/zabava(\.js$|\/)|^css\/zabava\.css$/, ['zabava.test.js', 'browser/zabava.test.mjs', 'lang.test.js']],   // (Zabava: the novelties, docs/zabava.md)
