@@ -420,8 +420,8 @@
   /* ---- the trees: the shared kinds and, for the shrubs, the shapes above. Low in the valley, below ~1780-1820 m, the last spruces, stunted
      (the forest's edge is below the track's start); above them the dwarf pine (Pinus mugo) in wide low mats; the shrubs juniper and, a
      few, the alpine rose (Rhododendron myrtifolium) in a redder green. No random draws of its own: the shared draws (r2-r4) ---- */
-  LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.16, 0.2, 0.12], [0.19, 0.24, 0.142], [0.262, 0.32, 0.186]),
-    brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.18, 0.22, 0.15], [0.215, 0.262, 0.18], [0.285, 0.34, 0.232])];
+  LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.16, 0.2, 0.12], [0.198, 0.24, 0.146], [0.272, 0.32, 0.192]),
+    brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.18, 0.22, 0.15], [0.222, 0.262, 0.184], [0.294, 0.34, 0.238])];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     const alt = caGround(x, z) + PP.D.base;
     if (sp === 0) {
@@ -744,7 +744,7 @@
   // patches from two folded lines, the face's large beds, the wet streaks and the relief towards the sun left out; the winter's and the concrete's part only where there is any
   // mid (SREDNJA): as few, two reads; the large patches, the turf that hangs on the ledges and the face's relief towards the sun stay
   const tlaFrag = (own, few, mid) => `
-	float bgE = 0.0, bgR = 0.0;
+	float bgE = 0.0, bgR = 0.0, bgK = 1.0;
 	{	vec3 bL = vec3( 0.0, 1.0, 0.0 );
 	#if NUM_DIR_LIGHTS > 0
 		bL = normalize( ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz );
@@ -783,8 +783,8 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.r - 0.35 ) *
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
-		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn ); `}bgR *= 1.0 - sn;
-		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
+		bgE = mix( ( a.g - b.g ) * 1.1, ( a.r - b.r ) * 1.7, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) );' : ''} `}bgR *= 1.0 - sn;
+		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
     const key = m.customProgramCacheKey(), prev = /^sled/.test(key) ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
@@ -804,6 +804,8 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.r - 0.35 ) *
       if (own) sh.fragmentShader = sh.fragmentShader.replace('#include <specularmap_fragment>', `	if ( bgW > 0.5 && bgD > 0.5 && bgD < 2.6 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.755, 0.8 ) * ( 0.7 + 0.45 * zl ), smoothstep( 0.02, 0.09, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ) * ( 1.0 - smoothstep( 1.8, 2.6, bgD ) ) ); }
 #include <specularmap_fragment>`);
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
+      // (the cracks are shade, not colour: js/render-svetloba.js lifts every colour to a fifth, so a crack drawn in the colour alone stays grey)
+      if (own && !few) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '\toutgoingLight *= bgK;\n#include <envmap_fragment>');
       // the light: the sun a little warm (not on the winter's snow), the sky's a little blue and only as much of it as the place sees (shade() below; bgA missing: open)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgA;\nvarying float vBgA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBgA = bgA;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBgA;')
@@ -935,21 +937,28 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
      its walls. In the scenery's batches: no draw calls of their own ---- */
   const CAP = [0.37, 0.44, 0.27], FOOT = [0.42, 0.66];
   function crag(g, x, z, len, wid, hgt, ang, col, R) {
-    const G = caGround, c = Math.cos(ang), s = Math.sin(ang), vx = -s, vz = c, y0 = G(x, z), near = vrDist(x, z) < 45;
-    const gu = (G(x + c * 2, z + s * 2) - G(x - c * 2, z - s * 2)) / 4, gv = (G(x + vx * 2, z + vz * 2) - G(x - vx * 2, z - vz * 2)) / 4, up = gv > 0 ? 1 : -1;
-    const nL = near ? Math.max(3, Math.min(5, Math.round(hgt / 0.5))) : 2, n = near ? 9 : 6, ph = R() * 6.2832, F = [], dip = 0.42 + R() * 0.16, ru = (R() - 0.5) * 0.16;
-    for (let k = 0; k < n; k++) F.push([ph + (k + (R() - 0.5) * 0.6) / n * 6.2832, 0.72 + R() * 0.5]);
-    const at = (u, v, h) => [x + c * u + vx * v, y0 + h + gu * u + dip * gv * v + ru * u, z + s * u + vz * v];   // (a bed's plane: flatter than the slope, so it comes out of the turf on the downhill side and dives under it uphill)
-    let prev = -0.9 - hgt * 0.3;
-    for (let i = 0; i < nL; i++) {
-      const top = hgt * ((i + 0.75 + R() * 0.35) / nL - 0.12), sc = 1 - i * (0.42 / nL) - R() * 0.06, ou = (R() - 0.5) * len * 0.22, ov = up * wid * i * (0.5 / nL), A = [], B = [];
-      for (const [a, f] of F) { const q = f * sc * (0.9 + R() * 0.2), u = Math.cos(a) * len * q + ou, v = Math.sin(a) * wid * q + ov, j = (R() - 0.5) * 0.1; A.push(at(u * 1.03, v * 1.03, prev - 0.15)); B.push(at(u, v, top + j)); }
-      const m0 = at(ou, ov, top + 0.05), cen = at(ou, ov, (prev + top) / 2 - 0.3), t0 = 0.9 + R() * 0.2, last = i === nL - 1, gr = last && R() < 0.7, top1 = [col[0] * t0 * 1.1, col[1] * t0 * 1.1, col[2] * t0 * 1.07];
-      const turf = (q) => top1.map((v, i) => v + (CAP[i] - v) * q), e0 = gr ? turf(0.5) : top1, E = F.map(([a]) => gr ? turf(Math.max(0, Math.min(1, 0.45 + 0.9 * up * Math.sin(a)))) : top1);   // (the slope's turf comes over it from uphill, its edge ragged by the picture's own noise; the downhill rim bare)
-      for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = t0 * (0.8 + R() * 0.26), d = [col[0] * f, col[1] * f, col[2] * f], w = i ? FOOT[1] : FOOT[0], e = d.map(v => v * w);   // (the shade in the corner with the turf, less of it under each bed)
-        g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [e, e, d, d]); g.triO(m0, B[k], B[m], e0, cen, E[k], E[m]); }
-      prev = top;
-    }
+    const G = caGround, c = Math.cos(ang), s = Math.sin(ang), vx = -s, vz = c, near = vrDist(x, z) < 45, r = rng(Math.abs(Math.round(x * 31 + z * 57)) + 7);
+    const gv = (G(x + vx * 2, z + vz * 2) - G(x - vx * 2, z - vz * 2)) / 4, up = gv > 0 ? 1 : -1, n = near ? 9 : 6, ru = (r() - 0.5) * 0.3, run = 0.5 / Math.max(0.3, Math.abs(gv) - 0.1 - r() * 0.25);
+    for (let k = 4 + 2 * n + (near ? Math.max(3, Math.min(5, Math.round(hgt / 0.5))) : 2) * (4 + 3 * n); k > 0; k--) R();   // (the places' own numbers: the next ones stay where they stood)
+    // a bed of the schist: its broken face stands downhill, its top runs back flatter than the slope until the turf covers it (run: how far, for its height).
+    // a, b: half its length and depth, h: the face's height
+    const bed = (u0, v0, a, b, h, tw, t0) => {
+      b = Math.max(0.3, Math.min(b, h * run));
+      const ct = Math.cos(tw), st = Math.sin(tw), F = [], B = [], A = [], lean = 0.05 + r() * 0.25, J = [-1, -0.34 + (r() - 0.5) * 0.4, 0.34 + (r() - 0.5) * 0.4, 1];
+      const pt = (u, v) => { const p = u0 + u * ct - v * st, q = v0 + u * st + v * ct; return [x + c * p + vx * q, z + s * p + vz * q]; };
+      const y1 = G(...pt(0, -up * b)) + h, tv = (G(...pt(0, up * b)) - 0.12 - y1) / 2;   // (the top's plane: from the face's upper edge down into the turf)
+      J.forEach((j, k) => { const e = (k & 1 ? -0.3 : 0.25) * r() + (k % 3 ? 0 : 0.25), [fx, fz] = pt(j * a * (0.86 + r() * 0.18), -up * b * (1 - e)), [bx, bz] = pt(j * a * (0.62 + r() * 0.4), up * b * (0.72 + r() * 0.5));
+        const gy = G(fx, fz), y = Math.max(gy + h * 0.25, Math.min(gy + h * 1.25, y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h)), dx = -vx * up * lean * h, dz = -vz * up * lean * h;
+        F.push([fx, y, fz]); A.push([fx + dx, Math.min(gy, G(fx + dx, fz + dz)) - 0.25, fz + dz]); B.push([bx, G(bx, bz) - 0.08 - r() * 0.1, bz]); });
+      const cen = pt(0, 0), I = [cen[0], y1 - h * 2 - 1, cen[1]], m = (v, f) => v.map(q => q * f), top = [col[0] * t0, col[1] * t0, col[2] * t0 * 0.98], turf = r() < 0.75, E = J.map(() => turf ? top.map((v, i) => v + (CAP[i] - v) * (0.7 + 0.3 * r())) : m(top, 0.8));
+      for (let k = 0; k < 3; k++) { const d = m(col, t0 * (0.72 + r() * 0.24)), w = m(d, FOOT[1]);
+        g.quadO(A[k], A[k + 1], F[k + 1], F[k], null, I, null, [w, w, d, d]); g.triO(F[k], B[k], F[k + 1], top, I, E[k], top); g.triO(F[k + 1], B[k], B[k + 1], top, I, E[k], E[k + 1]); }
+      for (const k of [0, 3]) { const d = m(col, t0 * (0.66 + r() * 0.24)), w = m(d, FOOT[1]), q = [B[k][0], B[k][1] - 0.3, B[k][2]]; g.quadO(A[k], q, B[k], F[k], null, I, null, [w, w, d, d]); }
+    };
+    // side by side along the slope and a little one above another, as the turf lets them through; in front of them lower ones that broke down
+    const q = near ? 2 + Math.floor(r() * 2) : 2; let u = -len;
+    for (let k = 0; k < q; k++) { const a = len / q * (0.7 + r() * 0.6); u += a * (k ? 0.9 : 1); bed(u, up * wid * ((k & 1 ? 0.3 : -0.3) + (r() - 0.5) * 0.5), a, wid * (0.5 + r() * 0.35), hgt * (0.35 + 0.4 * r()), (r() - 0.5) * 0.5, 0.96 + r() * 0.24); u += a * 0.9; }
+    if (near) for (let k = 0, e = 1 + Math.floor(r() * 2); k < e; k++) bed((r() - 0.5) * 1.6 * len, -up * wid * (0.6 + r() * 0.5), len * (0.14 + r() * 0.16), wid * (0.22 + r() * 0.2), hgt * (0.18 + r() * 0.2), (r() - 0.5) * 0.9, 0.9 + r() * 0.25);
     // what broke off it: a few slabs lying on the turf below
     if (near) for (let k = 0, q = 2 + Math.floor(R() * 4); k < q; k++) { const u = (R() - 0.5) * 2 * len, v = -up * (wid * (1 + R() * 0.8) + R() * 2.5), px = x + c * u + vx * v, pz = z + s * u + vz * v; if (vrNear(px, pz).dd < 7.6 + 1) continue;
       slab(g, px, G(px, pz), pz, 0.2 + R() * R() * 0.7, 0.12 + R() * 0.3, 0.15 + R() * 0.4, R() * 3.14, (R() - 0.5) * 0.7, vary(col, R, 0.06), R); }
@@ -1467,7 +1476,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
 	{ float q = texture2D( bgT, vBgU.xy, - 0.7 ).r, d = dot( vBgU.zw, vBgU.zw ), sn = smoothstep( 0.3, 0.6, min( vColor.r, min( vColor.g, vColor.b ) ) );
 	if ( q < 0.9 * smoothstep( 0.5, 1.15, d ) ) discard;
 	diffuseColor.rgb *= mix( mix( vec3( 0.94, 0.98, 0.98 ), vec3( 1.1, 1.04, 0.92 ), smoothstep( 0.2, 0.8, q ) ), vec3( 1.0 ), sn );
-	bgL = vBgS * mix( mix( 0.3, 1.25, smoothstep( 0.0, 0.7, q ) ) * ( 1.1 - 0.35 * d ), 0.8 + 0.5 * q, sn ); }`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
+	bgL = vBgS * mix( mix( 0.42, 1.2, smoothstep( 0.02, 0.62, q ) ) * ( 1.1 - 0.35 * d ), 0.8 + 0.5 * q, sn ); }`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
   }
   function winterAndShade(out) {
