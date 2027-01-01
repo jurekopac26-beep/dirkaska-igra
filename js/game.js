@@ -1103,6 +1103,36 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const o = garCtx; garCtx = null; garageBack({ o, avto: r && r.car, naprej: r && r.naprej });
     garTap = performance.now() + 3000; requestAnimationFrame(() => setTimeout(() => { garTap = performance.now() + 400; }, 0));
   };
+  // "Dirkaj" in the garage (P2b, 1. 1. 2027, js/garage.js dirkaj): the selected track loads at once, behind the car driving out; the car out
+  // (__garageOdpeljan), the garage's picture passes softly into the race's start, or into the loading screen when the track is not ready yet.
+  // false: a track that comes with the full game (the garage goes to the tracks)
+  let garOdh = null;   // ({ gone: the car is out, ready: the track is loaded })
+  window.__garageDirka = (r) => {
+    if (!garOn || zaklj(S.track)) return false;
+    careerLoad(); potZamenjaj(); prostoLoad(); maketaLoad();
+    const k = Core.MODELS.findIndex(m => m.id === (r && r.car)); if (ORDER.includes(k) && k !== S.car) { S.car = k; save(); }
+    if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null;
+    const o = garOdh = { gone: false, ready: false };
+    setTimeout(() => ensureTrack(S.track, () => { if (garOdh !== o) { startRace(); return; } o.ready = true; if (o.gone) garDirka(); }), 0);
+    return true;
+  };
+  window.__garageOdpeljan = () => {
+    const o = garOdh; if (!garOn || !o) return;
+    o.gone = true; garWant = null; clearTimeout(garT); garCtx = null; carFrom = 'title';
+    if (window.MenuIzbor) MenuIzbor.nazaj.drop('garaza');
+    Sfx.resume(); last = performance.now(); garTap = last + 700;
+    if (o.ready) { garDirka(); return; }
+    bg = 'show'; if (!menuOn) buildTrackScreen(); showScreen('track');   // (under the loading screen; there when the track does not load)
+    if (!ldBusy && !ldWait && $('loading').classList.contains('off')) { garOdh = null; toast(tr('Proge ni bilo mogoče naložiti. Preveri povezavo.'), 3000); }
+    garMehko();
+  };
+  function garDirka() { garOdh = null; startRace(); if (garOn) garMehko(); }
+  // (the garage's last picture fades over what is there now: its first picture drawn under it, then half a second)
+  function garMehko() {
+    garOn = false; garF.setAttribute('aria-hidden', 'true'); garF.classList.add('stran'); try { window.focus(); } catch (_) { }
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!garF.classList.contains('stran')) return; garF.classList.add('mehko');
+      setTimeout(() => { if (!garF.classList.contains('mehko')) return; garF.classList.add('off'); garF.classList.remove('stran', 'mehko'); try { garF.contentWindow.__garageEmbed.rest(); } catch (_) { } }, 560); }));
+  }
   // (the garage left by Izberi, Izberi progo or Nazaj: the second tap of a double tap falls on a button of the screen now there, upright on
   // Race!: not taken, till 0.4 s after that screen's first picture; by the tap's own time; the keys' and the gamepad's clicks are no taps)
   let garTap = 0;
@@ -1130,7 +1160,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (carFrom === 'champ' || o.zem) p.progaDana = '1';   // (the championship, the career's map: the race's track is given, the garage's Izberi stays in it)
     garPre(true);
     if (garF && !garOn) {
-      garCtx = o; garOn = true; garF.classList.remove('off'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
+      garCtx = o; garOn = true; garF.classList.remove('off', 'stran', 'mehko'); garF.removeAttribute('aria-hidden'); try { garF.focus(); } catch (_) { }
       // (the phone's Back that only left the view from below (back() true): the garage still open, so it waits for the next one; put back
       // after the step's own handler, which would else take it off again)
       const garNazaj = () => { let still = false; try { still = garF.contentWindow.__garageEmbed.back() === true; } catch (_) { window.__garageClose({}); }
@@ -1179,6 +1209,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (step) { showScreen('track'); return; }   // (the new menu's track step, the same track: its Back the title as before the garage)
     if (zem) { naZemljevid(); return; }   // (opened from the career's map: back to it)
     bg = 'show'; buildCarScreen(); showScreen('car');
+    if (next === 'dirka' && !ch && k >= 0) { if (!menuOn) buildTrackScreen(); showScreen('track'); onAction('start'); return; }   // (Dirkaj of the garage's own page)
     if (next === 'proga' && (!ch || kupljen(Core.MODELS[S.car].id))) {   // (from the championship's car: back to it, as the car screen's Izberi)
       if (ch) { carFrom = 'title'; save(); toTitle(); openChamp(); } else { if (!menuOn) buildTrackScreen(); showScreen('track'); } }
   }

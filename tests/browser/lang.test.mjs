@@ -176,7 +176,7 @@ try {
     });
     await gctx.close();
     T.check('the garage in English: Career / Free, Choose a track, "Previous car", no Slovenian word or label on the page, no Slovenian through tr()', g9.lang === 'en' && /Career/.test(g9.modes) && /Free/.test(g9.modes) &&
-      !/Kariera|Brezplačno/.test(g9.modes) && !/Izberi/.test(g9.track + g9.go) && /car/i.test(g9.prev || '') && !g9.sl.length && !g9.labels.length && !g9.miss.length && !gerr.length, JSON.stringify({ g9, gerr: gerr.slice(0, 3) }));
+      !/Kariera|Brezplačno/.test(g9.modes) && !/Izberi|Dirkaj/.test(g9.track + g9.go) && /car/i.test(g9.prev || '') && !g9.sl.length && !g9.labels.length && !g9.miss.length && !gerr.length, JSON.stringify({ g9, gerr: gerr.slice(0, 3) }));
   }
 
   T.check('no page errors', errors.length === 0, errors.slice(0, 5).join(' | '));

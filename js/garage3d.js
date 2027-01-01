@@ -5121,6 +5121,7 @@ const Garage3D = (function () {
   function camFit(cv, now) { CAM.kw = 1; CAM.dyw = 0; const b = rbox(); if (b !== _half) { _half = b; if (REST.goal) restLook(REST.goal, now ? 0 : 0.6); }
     if (now) { CAM.k = CAM.kw; CAM.dy = CAM.dyw; } }
   function placeCamera(dt) {
+    if (REST.drive) user.yaw = user.vy = 0;   // (P2b: the car driving out: the finger turns nothing meanwhile)
     if (!user.drag) { user.yaw += user.vy * dt; user.vy *= Math.exp(-dt * 3); }
     const rest = !!REST.goal; if (rest) restStep(dt);
     { const e = 1 - Math.exp(-dt * 2.5); CAM.k += (CAM.kw - CAM.k) * e; CAM.dy += (CAM.dyw - CAM.dy) * e; }
@@ -5130,7 +5131,7 @@ const Garage3D = (function () {
     camera.fov = fov; camera.aspect = aspect; camera.updateProjectionMatrix();
     const oy = SHIFT.y - SHIFT.dn; if (oy) camera.setViewOffset(W, H, 0, oy, W, H); else if (camera.view) camera.clearViewOffset();   // (the picture raised: the page's buttons cover its foot; not in the plain view from below)
     const ty = rig.ty + CAM.dy + Math.sin(time * 0.31) * 0.012;
-    if (rest) { const v = REST.v, D = v.dist, cp = Math.cos(v.pitch); camera.fov = Math.atan(Math.tan(v.fov * Math.PI / 360) * (aspect < AREF ? AREF / aspect : 1)) * 360 / Math.PI;
+    if (rest) { const v = REST.drive || REST.v, D = v.dist, cp = Math.cos(v.pitch); camera.fov = Math.atan(Math.tan(v.fov * Math.PI / 360) * (aspect < AREF ? AREF / aspect : 1)) * 360 / Math.PI;
       if (Math.abs(v.ox) + Math.abs(v.oy) > 0.5) camera.setViewOffset(W, H, v.ox, v.oy, W, H); else { if (camera.view) camera.clearViewOffset(); camera.updateProjectionMatrix(); }
       camera.position.set(v.tx + Math.sin(v.yaw) * cp * D, Math.max(0.18, v.ty + Math.sin(v.pitch) * D), v.tz + Math.cos(v.yaw) * cp * D); camera.lookAt(v.tx, v.ty, v.tz); return; }
     camera.position.set(rig.tx + Math.sin(yaw) * Math.cos(pitch) * d, ty + Math.sin(pitch) * d, rig.tz + Math.cos(yaw) * Math.cos(pitch) * d);
@@ -9686,11 +9687,33 @@ const Garage3D = (function () {
     if (PP.job) { PP.job.stop(); PP.job = null; }   // (back home at once)
     PP.real = null; openShut(); svcStop(); if (!fxParked()) fxRest();   // (the robots parked: the tools in their nests, folded over their carriages; what they held back on the old car first)
     if (cur && sw) fadeHold(); else FADE.k = 0;   // (shown anew, not swapped: no fade left from before)
-    if (cur) freeCar(cur);
+    if (cur) freeCar(cur); odpeljiKonec();
     cur = nw || makeCar(spec); tt.add(cur.root); shadowDirty = 2; svcForget(); camFit(cur, !sw); idleOn(cur); motPre(cur);
     renderer.compile(scene, camera);   // (the shaders of what is hidden for now too: the lamps' glows, the sparks; no stutter when they show)
     planAhead(cur);
   }
+  // P2b (1. 1. 2027): "Dirkaj": the car drives out through the right door, the camera coming round behind it (the one time it turns by
+  // itself). The car stays out there, the camera behind it, till the garage is opened or shown anew (show, odpeljiKonec).
+  const OUT = { zagon: 0.35, s: 2.3, a: 4.1, w: null };   // (the engine caught up, then rolling: seconds, m/s2)
+  function* odpelji() {
+    const cv = cur; if (!cv) return; speed = 1; const M = cv.M, b = REST.v, big = Math.max(0, cv.bb.max.x - cv.bb.min.x - 4.6), hi = Math.max(0, cv.bb.max.y - 1.6);
+    const d = REST.drive = Object.assign({}, b), y0 = b.yaw, y1 = -Math.PI / 2 + Math.round((b.yaw + Math.PI / 2) / (2 * Math.PI)) * 2 * Math.PI, x0 = cv.root.position.x, z0 = cv.root.position.z, r0 = cv.root.rotation.y, sp0 = cv.spin, w = OUT.w = WELLS.b, dz = -0.85 * TTD.z, LX = 0.5 * OUT.a * OUT.s * OUT.s;
+    const to = { pitch: 0.2 - 0.03 * Math.min(1, hi), fov: 54, dist: 5.6 + big * 0.8 + hi * 0.9, ty: 0.75 + hi * 0.45 };
+    eng.locked = true; yield* tween(OUT.zagon, (k) => { eng.rev = 0.75 * k; lamps(cv, k, 0); cv.pitch = 0.006 * k; if (w) wellsAt(Object.assign({}, w, { k: w.k * Math.max(0.01, 1 - k) })); }, EZ.sine);
+    for (const o of WELLS.m) o.visible = false;   // (the colour wells sunk into the floor)
+    eng.locked = false; puffSmoke(cv, 3);
+    let pf = 0;
+    yield* tween(OUT.s, (k, u) => {
+      const t = u * OUT.s, x = 0.5 * OUT.a * t * t, v = OUT.a * t; cv.root.position.x = x0 + x; cv.spin = sp0 + x / M.rw; eng.speed = v; eng.thr = 1; eng.rev = 0;
+      cv.pitch = 0.006 + 0.012 * smooth(0, 0.15, u); cv.bounce = 0; if (u - pf > 0.12) { pf = u; puffSmoke(cv, 1); }
+      const c = smooth(0, 0.8, u); d.yaw = lerp(y0, y1, c); for (const f of ['pitch', 'fov', 'dist', 'ty']) d[f] = lerp(b[f], to[f], c);
+      d.ox = b.ox * (1 - c); d.oy = b.oy * (1 - c); d.tx = b.tx + x * (1 - 0.14 * c); d.tz = lerp(b.tz, TTD.z + dz, c); shadowDirty = 2;
+      const g = Math.min(1, x / (LX * 0.7)), sm = g * g * (3 - 2 * g);   // (from the table to the door's middle: a slight left and right)
+      cv.root.position.z = z0 + dz * sm; cv.root.rotation.y = r0 + Math.atan(-dz * 6 * g * (1 - g) / (LX * 0.7));
+    }, (u) => u);
+    eng.thr = 0.6;
+  }
+  function odpeljiKonec() { REST.drive = null; if (OUT.w) { wellsAt(OUT.w); for (const o of WELLS.m) o.visible = true; OUT.w = null; } }
   function frame(dt, noDraw) {
     if (!ready) return; WK.still = !!noDraw;
     const gap = dt; dt = Math.min(dt, 0.05); time += dt; THB.n++;
@@ -9934,6 +9957,7 @@ const Garage3D = (function () {
     partsPreview, get previewing() { return !!PP.real; }, get pvLit() { return { n: PVL.over.length, t: PVL.t, a: PVL.mat ? +PVL.mat.opacity.toFixed(3) : 0 }; },
     fitPart(el, spec, o) { return play(function* () { WIND.want = !!(o && o.wind); if (GAD && GAD.film(el)) yield* GAD.show(GX, el, spec, o || {}); else yield* fitPart(el, spec, o || {}); yield* windTail(); }); }, fitQuick(el, spec) { return play(function* () { yield* fitQuick(el, spec); }); }, get tapState() { return { dim: DIM.on, lit: DIM.lit, marks: TAPM.list.length, wheels: +WOUT.k.toFixed(3), wout: [WOUT.want, !!WOUT.cv, WOUT.cv === cur], drw: TAPM.list.filter(o => o.userData.drw != null).length, own: DIM.own.length, only: !!DIM.only }; }, thumb, view: setView, sfx: (k) => { if (SFX[k]) SFX[k](); },
     set onHud(f) { const g = f || (() => {}); hud = (k, d) => { if (k === 'done') fitEnd = true; g(k, d); }; }, set onTap(f) { onTap = f || (() => {}); },
+    odpelji() { return play(odpelji, true, true); },   // (P2b: a promise: the car out through the door)
     skip() { if (busy) speed = 14; },   // (PRESKOČI: the show runs to its end at once, the same end)
     // (the page: the picture raised by px (lying down: free, the part of its height free between the page's buttons); what a tap hits;
     // the marks; the parts seen through on the car; a thing's box on the screen ('car': the car on the table);
