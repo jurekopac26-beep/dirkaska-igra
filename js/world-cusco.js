@@ -280,6 +280,7 @@
       for (const sd of [1, -1]) { const h = H(Math.round(x * 4) + sd, Math.round(z * 4)); if (h > 0.75) continue; const o = sd * (hw + 0.2 + 0.2 * h), px = x - tz * o, pz = z + tx * o, n = API.vrNear(px, pz); if (n.i >= 0 && n.d < T.w + 2.4) continue;
         lisa(px, pz, asf ? 1.5 + 1.2 * h : 0.9 + 0.6 * h, asf ? 0.6 + 0.6 * h : 0.4, Math.atan2(tz, tx), zemlja(px, pz), 1, 5, 0.05, 0.7, CO.vrh); st.rob++; } });
   }
+  let KRPE = null;   // (their material; the ground's picture goes over it too: tla)
   function mehkeKrpe(ctx) {
     const B = API.chaseBt, grit = typeof API.vrGritTex === 'function' ? API.vrGritTex() : null, map = new Map(), TILE = 256;
     if (!B || !ctx.root) return () => {};
@@ -292,7 +293,7 @@
     };
     const konec = () => {
       B.mehka = null;
-      const mat = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grp = new THREE.Group();
+      const mat = KRPE = new THREE.MeshLambertMaterial({ map: grit, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), grp = new THREE.Group();
       for (const g of map.values()) { const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.renderOrder = 1; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'rob'; m.userData.rob = m.userData.lj = true; grp.add(m); }
       if (grp.children.length) ctx.root.add(grp); World.ext.cuscoKrpe = grp.children.length;
     };
@@ -550,6 +551,72 @@
     ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);
   }
 
+  /* ---- the ground from close up (P18; no vertices, no draw calls): the shared grit is 8 cm to a point and the same every 10 m, so from the chase
+     camera the meadow was one flat colour with a dark speckle. Over the terrain's and the verge's own shaders comes a picture painted here after the
+     photographs named in docs/zasluge/cusco.md: grazed turf with straw in it, tussocks of ichu with a dark foot, spots of tan earth, chips of
+     limestone. It is kept as a ratio to its own mean, so on average the ground stays the colour the satellite gives it (js/world-realizem9.js);
+     1 cm to a point, 10 m to a repeat, in two copies that change places in patches, so that no repeat is seen ---- */
+  // n × m random values over the whole picture, soft between them and without a seam at its edges
+  const polje = (S, n, m, R) => { const G = Float32Array.from({ length: n * m }, () => R()), os = (k) => Array.from({ length: S }, (_, i) => { const u = i / S * k, a = u | 0, f = u - a; return [a, (a + 1) % k, f * f * (3 - 2 * f)]; }), X = os(n), Y = os(m);
+    return (i, j) => { const [a, b, f] = X[i], [p, q, g] = Y[j], P = p * n, Q = q * n, u = G[P + a] + (G[P + b] - G[P + a]) * f, v = G[Q + a] + (G[Q + b] - G[Q + a]) * f; return u + (v - u) * g; }; };
+  function travaTex() {
+    const S = NIZKA ? 512 : 1024, P = S / 10, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const x = cv.getContext('2d'), R = rng(8117), b = (c, q, a) => 'rgba(' + c.map((v) => clamp(v * q * 255, 0, 255) | 0).join(',') + ',' + a + ')';
+    const vsi = (X, Y, r, f) => { for (const i of [-S, 0, S]) for (const j of [-S, 0, S]) if (X + i > -r && X + i < S + r && Y + j > -r && Y + j < S + r) f(X + i, Y + j); };   // (what reaches over an edge comes in again at the other one)
+    const TEMNA = [0.31, 0.325, 0.215], TRAVA = [0.4, 0.42, 0.32], SVETLA = [0.48, 0.49, 0.365], SLAMA = [0.63, 0.585, 0.42], ZEMLJA = [0.46, 0.41, 0.275];
+    // the sward: how high it stands (tufts of 60, 23 and 9 cm, blades combed one way or the other), its colour by the height (dark between the tufts, straw at the tips), earth where it is thin; lit from the left and below on the canvas, as the sun stands
+    const D = x.createImageData(S, S), d = D.data, H = new Float32Array(S * S), F = [[16, 16, 0.2], [43, 43, 0.33], [110, 110, 0.34]].map(([n, m, q]) => [polje(S, n, m, R), q]), V1 = polje(S, 150, 400, R), V2 = polje(S, 400, 150, R), Vs = polje(S, 11, 11, R), Sl = polje(S, 7, 7, R), Z1 = polje(S, 9, 9, R), Z2 = polje(S, 31, 31, R), Zr = polje(S, 260, 260, R);
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const s = sstep(0.4, 0.6, Vs(i, j)); let h = 0.3 * lerp(V1(i, j), V2(i, j), s) - 0.1; for (const [f, q] of F) h += q * f(i, j); H[k] = h; }
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const h = H[k], lu = clamp(1 + 1.5 * (H[((j || S) - 1) * S + (i + 1) % S] - H[(j + 1) % S * S + (i || S) - 1]), 0.72, 1.24);
+      const t1 = sstep(0.24, 0.46, h), t2 = sstep(0.44, 0.62, h), t3 = sstep(0.52, 0.78, h) * (0.25 + 0.75 * sstep(0.35, 0.7, Sl(i, j))), e = 0.85 * sstep(0.56, 0.66, 0.62 * Z1(i, j) + 0.38 * Z2(i, j) + 0.5 * (0.5 - h)), z = 0.84 + 0.32 * Zr(i, j);
+      for (let c = 0; c < 3; c++) { let v = lerp(TEMNA[c], TRAVA[c], t1); v = lerp(v, SVETLA[c], t2); v = lerp(v, SLAMA[c], t3); d[k * 4 + c] = clamp(lerp(v * lu, ZEMLJA[c] * z * (0.5 + 0.5 * lu), e) * 255, 0, 255); } d[k * 4 + 3] = 255; }
+    x.putImageData(D, 0, 0); x.lineCap = 'round';
+    for (let k = 0; k < 110; k++) { const r = P * (0.01 + 0.045 * R() * R() * R()), n = 5 + (R() * 3 | 0), t = R() * 6.28, q = 0.86 + 0.28 * R(), O = Array.from({ length: n }, (_, e) => { const a = t + (e + 0.5 * R()) / n * 6.28, m = r * (0.75 + 0.4 * R()); return [Math.cos(a) * m, Math.sin(a) * m * 0.75]; });   // (chips of limestone, 2 to 10 cm, the shade beside them)
+      vsi(R() * S, R() * S, r * 2, (X, Y) => { const lik = (dx, dy, s, c) => { x.fillStyle = c; x.beginPath(); O.forEach((p, e) => x[e ? 'lineTo' : 'moveTo'](X + dx + p[0] * s, Y + dy + p[1] * s)); x.closePath(); x.fill(); };
+        lik(r * 0.35, -r * 0.3, 1.1, b(TEMNA, 0.7, 0.7)); lik(0, 0, 1, b([0.5, 0.49, 0.45], q, 1)); lik(-r * 0.12, r * 0.1, 0.72, b([0.63, 0.62, 0.57], q, 1)); }); }
+    // a tussock of ichu from above: its shade (to the right and up on the canvas), dark blades first, the lit straw over them; they stand in groups
+    const sop = (X0, Y0, h) => { const l0 = R() * 6.28, L = Array.from({ length: NIZKA ? 44 : 84 }, (_, k, n = NIZKA ? 44 : 84) => { const a = R() * 6.28, l = h * (0.45 + 0.6 * R()) * (1 + 0.3 * Math.cos(a - l0)), s = (R() - 0.5) * 0.9; return [Math.cos(a) * l, Math.sin(a) * l, s, k < n * 0.4 ? [0.33, 0.33, 0.21] : k < n * 0.75 ? [0.53, 0.5, 0.33] : SLAMA, 0.84 + 0.3 * R()]; });
+      vsi(X0, Y0, h * 1.9, (X, Y) => { x.fillStyle = b(TEMNA, 0.66, 0.5); x.beginPath(); x.ellipse(X + h * 0.36, Y - h * 0.32, h * 0.95, h * 0.6, -0.75, 0, 7); x.fill();
+        for (const [u, v, s, c, q] of L) { x.strokeStyle = b(c, q * (1 - 0.16 * (u - v) / h), 0.85); x.lineWidth = P * 0.012; x.beginPath(); x.moveTo(X + u * 0.1, Y + v * 0.1); x.quadraticCurveTo(X + u * 0.6 - v * s, Y + v * 0.6 + u * s, X + u, Y + v); x.stroke(); } }); };
+    for (let k = 0; k < 13; k++) { const X0 = R() * S, Y0 = R() * S, n = 2 + R() * 5 | 0; for (let e = 0; e < n; e++) { const a = R() * 6.28, q = P * (0.2 + 0.8 * R()); sop(X0 + Math.cos(a) * q, Y0 + Math.sin(a) * q, P * (0.09 + 0.13 * R())); } }
+    const E = x.getImageData(0, 0, S, S), o = E.data, m = [0, 0, 0]; for (let i = 0; i < o.length; i += 4) { m[0] += o[i]; m[1] += o[i + 1]; m[2] += o[i + 2]; }
+    for (let i = 0; i < o.length; i += 4) { const v = m.map((q, c) => o[i + c] * 127.5 * S * S / q), l = 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]; for (let c = 0; c < 3; c++) o[i + c] = clamp(lerp(l, v[c], 0.6), 0, 255); } x.putImageData(E, 0, 0);   // (0.5: the ground's own colour; its hue belongs to the ground, the picture only leans from it)
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = NIZKA ? 1 : 8; return t;
+  }
+  function lisaTex() {   // three soft noises that repeat without a seam, each with the mean 0.5 and the spread 0.16: r straw, g moist, b trodden earth
+    const S = 128, d = new Uint8Array(S * S * 4).fill(255), R = rng(8118), V = new Float32Array(S * S);
+    for (let c = 0; c < 3; c++) { const L = [6, 13, 29].map((n) => polje(S, n, n, R)); let m = 0, q = 0;
+      for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k++) { const v = V[k] = L[0](i, j) + L[1](i, j) / 2 + L[2](i, j) / 4; m += v; q += v * v; }
+      m /= S * S; q = Math.sqrt(q / S / S - m * m); for (let i = 0; i < S * S; i++) d[i * 4 + c] = clamp(127.5 + 40 * (V[i] - m) / q, 0, 255); }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  const TLA = (ter, niz) => `#include <color_fragment>
+  {
+    float cuK = ( 1.0 - smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) ) )${ter ? ' * ( 1.0 - step( 1.5, vSteep ) )' : ''};
+    vec3 cuN = texture2D( uCuN, vCuP.xz * ${niz ? '0.029' : '0.0131'} ).rgb - 0.5, cuM = ${niz ? 'cuN.gbr' : 'texture2D( uCuN, vCuP.zx * 0.083 + 0.37 ).rgb - 0.5'};   // (the patches, 3 to 12 m; the ragged edge of them, 0.4 to 2 m)
+    vec3 cuT = texture2D( uCuT, vCuP.xz * 0.1 ).rgb * 2.0;
+    ${niz ? '' : 'cuT = mix( cuT, texture2D( uCuT, mat2( 0.94, 0.342, -0.342, 0.94 ) * vCuP.xz * 0.083 + 0.5 ).rgb * 2.0, smoothstep( -0.03, 0.03, cuN.b + 0.5 * cuM.r ) );'}
+    float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
+    float cuS = smoothstep( -0.02, 0.2, cuN.r + 0.5 * cuM.r + 0.12 * cuL ), cuV = smoothstep( 0.02, 0.24, cuN.g + 0.5 * cuM.g - 0.12 * cuL ), cuE = smoothstep( 0.17, 0.27, 0.5 * cuN.b + 0.8 * cuM.b - 0.3 * cuL );
+    vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.0 ), vec3( 1.1, 1.05, 0.95 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.91, 0.96, 0.86 ), cuV * ( 0.3 + 0.7 * cuG ) );
+    cuC = mix( cuC, vec3( 0.5, 0.445, 0.355 ) * ( 0.5 + 0.5 * cuT ), cuE * 0.55 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, cuC, cuK );
+  }`;
+  function tla(out) {
+    const U = { uCuT: { value: travaTex() }, uCuN: { value: lisaTex() }, uCuZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, niz = NIZKA, grit = API.vrGritTex(), done = new Set(); if (out.ownTex) out.ownTex.push(U.uCuT.value, U.uCuN.value);
+    const na = (m, ter, krpa) => { if (!m || done.has(m)) return; done.add(m); const prej = m.onBeforeCompile;
+      m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); Object.assign(sh.uniforms, U);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCuP = position; vCuN = normal;');
+        let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCuT;\nuniform sampler2D uCuN;\nuniform float uCuZ;\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <color_fragment>', TLA(ter, niz));
+        f = f.replace(/float pkG = pkT\.r \* mix\([^;]*?\/ ([\d.]+), 0\.55 \);/, 'float pkG = mix( $1, pkT.r, 0.4 );').replace(/slG = slR \* mix\([^;]*?\/ ([\d.]+), 0\.55 \);/, 'slG = mix( $1, slR, 0.4 );').replace(/\.g \) \* 1\.6 \*/, '.g ) * 0.6 *');   // (the grit: without its large copy, and quieter)
+        if (krpa) f = f.replace('#include <map_fragment>', 'diffuseColor.rgb *= ' + API.pkMean().toFixed(3) + ';');   // (the grit's mean: on the soft patches only the picture of the ground, so that they lie in it without an edge)
+        sh.fragmentShader = niz && ter ? f.replace(/^\s*pkE = \( pkT\.g .*$/m, '') : f; };
+      m.customProgramCacheKey = () => (ter ? 'cuTla' : krpa ? 'cuKrpa' : 'cuRob') + (niz ? 'n' : ''); m.needsUpdate = true; };
+    const ter = out.ground && out.ground.children[0] && out.ground.children[0].material; if (ter && /^pkGround2/.test(ter.customProgramCacheKey())) na(ter, true);
+    na(KRPE, false, true); KRPE = null;
+    out.root.traverse((o) => { const m = o.isMesh && o.material; if (m && m.isMeshLambertMaterial && m.vertexColors && !m.transparent && m.map && m.map === grit && /^sled1/.test(m.customProgramCacheKey())) na(m, false); });
+  }
+
   World.ext.cusco = (scene, tex, opts) => { MESTA.length = HISE.length = 0; NIZKA = opts.tier === 0; OKNA = new API.GB(true); const out = World.gore.build(scene, tex, opts, {
     seed: 2121, snow: 'none', ownHouse: () => true,   // (the houses: hise)
     ground: { rock: [0.6, 0.55, 0.42], woodSteep: 0.7 }, rocks: { cols: [[0.56, 0.55, 0.51], [0.5, 0.5, 0.47], [0.62, 0.6, 0.55], [0.47, 0.46, 0.43]] },
@@ -573,6 +640,7 @@
   });
     /* the view beyond the corridor (def.farDem: the basin of Cusco below, the ridges round it; irFar, World.update moves it with the camera) */
     if (out.stats) out.stats.trees = MESTA.length / 2;
+    if (out.ground && out.root) tla(out);
     const FAR = API.irFar ? API.irFar(cFarCol) : null; if (FAR) { FAR.mesh.visible = false; out.root.add(FAR.mesh); out.dyn.irFar = FAR; }
     return out; };
 })();
