@@ -87,6 +87,11 @@ var TRACK_DEFS = TRACK_DEFS || [];
       summitEven: ["At the view point in {time}. That is your record to the thousandth!", "{time} at the top, dead level with your best!"],
       summit: ["At the view point in {time}, {delta} seconds off your best.", "Across the line at the top. {time}, just {delta} short of the record.", "That's Chapman's Peak. {time}. {delta} seconds to find next time."],
     },
+    // the changing day (»Changing«, js/vreme-urnik.js): a winter's day at the Cape, where the rain comes with the cold fronts from the north-west
+    // (Cape Town's airport, normals 1991–2020: 493 mm a year on 65 days, June 92 mm on 10 days, January 9 mm on 2; under the mountains about twice
+    // as much). The race's share f is the hour 6 + 16 f: the front comes in over the sea at noon (rain 12.05–14.00, from the toll plaza to
+    // Watervalletjie) and goes by (light rain to 15.17, past the lay-by with the benches), the sun under it and a rainbow. Rain 20 % of the race
+    vremeUrnik: [{ od: 0.38, do: 0.50, k: 'dez2' }, { od: 0.50, do: 0.58, k: 'dez1' }],
     // the side roads (OpenStreetMap via Overture Maps, © OpenStreetMap contributors, ODbL 1.0: the streets, service roads, driveways and tracks that
     // meet this road within the race; footpaths, the car parks of the pull-outs and roads under construction left out), as Vršič's def.sideRoads:
     // [metres after the start line, side (-1 left, 1 right), angle to the road (deg, 0 straight on), kind (0 street, 1 service road or driveway,
