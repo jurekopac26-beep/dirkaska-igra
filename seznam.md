@@ -5,7 +5,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 ## Popravki, osnova motorjev, pregled
 | Naloga | Veja | Datoteke |
 |---|---|---|
-| P19 | `popravek/rrp-zastavice-P19-0101` | js/napake.js, tools/posnetek.mjs |
+| P19, na main (#2488) | `popravek/rrp-zastavice-P19-0101` | js/napake.js, tools/posnetek.mjs |
 | pregled nedokončanih sej | `koordinacija/nedokoncane-0101` | samo docs; nato po ugotovitvah |
 | M0 | `garaza/motorji-osnova-M0-0101` | js/garaza-detajl/ (osnova, seznam, motorji), del motorja v js/garage3d.js |
 | P1 | `popravek/garaza-razbit-P1-0101` | js/game.js (dirkaOf, skodaKonec), js/render.js (garageState), js/garaza-detajl/osnova.js, js/garage3d.js (carSteps) |
@@ -16,7 +16,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | P24 | `promet/pasovi-P24-0101` | js/core.js (Traffic), js/render.js (vozila prometa), js/game.js, js/promet* |
 | P2l, P2m, P2n, P2o, P2f, P2i, P2c | `garaza/kliki-P2c-0101` | js/garage-klik.js, oznake in stekla v js/garage3d.js |
 | P2d | `garaza/zaslon-P2d-0101` | zaslon v ozadju v js/garage3d.js (najprej samo predlogi) |
-| P2k | `garaza/obrobe-P2k-0101` | obrobe delov motorja v js/garage3d.js (najprej samo predlogi) |
+| P2k, na main (#2488) | `garaza/obrobe-P2k-0101` | obrobe delov motorja v js/garage3d.js (najprej samo predlogi) |
 | P2j | `garaza/spojlerji-P2j-0101` | spojlerji v js/garage-klik.js, js/garage3d.js, podatki delov, shranjevanje |
 | P3c, P3d, P3e, P3f, P3g, P3h | `kariera/vsebina-P3c-0101` | podatki kariere, kartice, js/menu.js (kariera), css/menu.css |
 | P11 | `trki/predmeti-P11-0101` | skupna tabela predmetov, trki s predmeti v js/core.js, predmeti v svetovih prog |
@@ -27,7 +27,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 ## Čaka na prosto mesto
 | Naloga | Datoteke |
 |---|---|
-| P17 | predano: `trki/prikolica-P17-0101` cff544134 |
+| P17 | sprejeto, gre s krogom 16: `trki/prikolica-P17-0101` cff544134 |
 | P20 | teče: `fizika/gume-spice-P20-0101`; garaža šele za P2h |
 | P21 | teče: `popravek/varnostni-avto-P21-0101` |
 | P25 | bboards |
