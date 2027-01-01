@@ -4327,10 +4327,16 @@ const Render = (function () {
       seen.add(A); const arr = A.array, I = [];
       for (let i = 0, e = A.count * 3; i < e; i += 3) { const x = arr[i]; if (x < x0 || x > x1) continue; const z = arr[i + 2]; if (z < z0 || z > z1) continue; const y = arr[i + 1]; if (y < y0 || y > y1 || !set.has(x + ',' + y + ',' + z)) continue; I.push(i / 3); }
       if (!I.length) return;
+      if (I.length > F.length / 3) {   // (more than it was built of: a neighbour's vertices at the very same places, e.g. the next span of tape at a shared pole. Its own were written in one run: keep the longest runs)
+        const runs = []; for (let k = 0, a0 = 0; k <= I.length; k++) if (k === I.length || (k && I[k] !== I[k - 1] + 1)) { runs.push([a0, k]); a0 = k; }
+        runs.sort((u, v) => (v[1] - v[0]) - (u[1] - u[0])); const keep = []; let m = 0; for (const r of runs) { if (m >= F.length / 3) break; keep.push(r); m += r[1] - r[0]; }
+        keep.sort((u, v) => u[0] - v[0]); const J = []; for (const r of keep) for (let k = r[0]; k < r[1]; k++) J.push(I[k]); I.length = 0; for (const j of J) I.push(j); }
       const n = I.length, P0 = new Float32Array(n * 3), N0 = new Float32Array(n * 3), sw = g.attributes.aSway || null, S0 = sw ? new Float32Array(n) : null, na = N.array;
       for (let k = 0; k < n; k++) { const i = I[k] * 3; P0[k * 3] = arr[i]; P0[k * 3 + 1] = arr[i + 1]; P0[k * 3 + 2] = arr[i + 2]; N0[k * 3] = na[i]; N0[k * 3 + 1] = na[i + 1]; N0[k * 3 + 2] = na[i + 2]; if (sw) S0[k] = sw.array[I[k]]; }
       R.push({ g, P: A, N, I, a: I[0], n: I[n - 1] - I[0] + 1, P0, N0, S: sw, S0 });
     });
+    for (let m = R.reduce((q, r) => q + r.I.length, 0); R.length > 1 && m > F.length / 3;) { let k = 0; for (let q = 1; q < R.length; q++) if (R[q].I.length < R[k].I.length) k = q;   // (the same in a neighbouring mesh)
+      if (m - R[k].I.length < F.length / 3) break; m -= R[k].I.length; R.splice(k, 1); }
     return R;
   }
   function kosHome() {

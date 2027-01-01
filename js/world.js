@@ -814,6 +814,42 @@ const World = (function () {
   function kulisa(out, kind, x, y, z, yaw, i) { const it = { kind, x, y, z, yaw: yaw || 0, i: i >= 0 ? i : -1, prosto: true, kos: [] }; out.props.push(it); return it; }
   function kos(it, g, n0, n1) { const P = g.P, e = (n1 >= 0 ? n1 : P.length / 3) * 3; for (let i = n0 * 3; i < e; i++) it.kos.push(P[i]); }   // (the places of the piece's vertices: see kosFind in js/render.js)
   function predmetiTla(out, tla) { (out.props || (out.props = [])).tla = tla; (out.propFloor || (out.propFloor = () => 0)).tla = tla; }   // (the ground under those things when they fall: the world's own, (x, z) -> y)
+  // P11, the loose things of a race day and other small things a world draws with a helper of its own (a cone, a stake, a barricade, a
+  // canopy): W = p11(scen, ..., tla) once per world (its chunk stores; tla: its ground (x, z) -> y, for when they fall), then each helper is
+  // wrapped where it is defined, name = W('<kind>', (args) => { ... }): whatever one call of it draws into those stores becomes one kulisa
+  // of that kind (its place, foot and heading are measured from the vertices drawn: the smallest rectangle around them, +x along its
+  // longer side), or with kind 'trdno' a row of solid posts along it (a concrete block, a scaffold). kind may be a function
+  // (length, width, height, args) -> kind or null (left as scenery). A wrapped helper called inside another belongs to the outer one.
+  // The list waits in P11L and joins the world's props in finish().
+  const P11L = []; let P11T = null, P11D = 0;
+  function p11Reset() { P11L.length = 0; P11T = null; P11D = 0; }
+  function p11Flush(o) { if (P11L.length) { const L = o.props || (o.props = []); for (const it of P11L) L.push(it); } if (P11T && o.props && !o.props.tla) predmetiTla(o, P11T); p11Reset(); }
+  function p11Put(kind, kos, args) {
+    let y0 = Infinity, y1 = -Infinity, B = null;
+    for (let i = 1; i < kos.length; i += 3) { if (kos[i] < y0) y0 = kos[i]; if (kos[i] > y1) y1 = kos[i]; }
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (let i = 0; i < kos.length; i += 3) { const u = kos[i] * c + kos[i + 2] * s, v = kos[i + 2] * c - kos[i] * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+      const A = (u1 - u0) * (v1 - v0); if (!B || A < B.A - 1e-6) B = { A, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
+    const x = B.u * B.c - B.v * B.s, z = B.u * B.s + B.v * B.c, dol = B.lu >= B.lv, yaw = dol ? B.a : B.a + Math.PI / 2, l = dol ? B.lu : B.lv, w = dol ? B.lv : B.lu;
+    if (typeof kind === 'function') kind = kind(l, w, y1 - y0, args);
+    if (!kind) return;
+    if (kind === 'trdno') { const r = Math.max(0.25, w * 0.55), n = Math.max(1, Math.ceil((l - 2 * r) / (1.4 * r)) + 1), cx = Math.cos(yaw), sx = Math.sin(yaw);
+      for (let k = 0; k < n; k++) { const t = n > 1 ? (k / (n - 1) - 0.5) * (l - 2 * r) : 0; P11L.push({ kind: 'trdno', x: x + cx * t, z: z + sx * t, r }); }
+      return; }
+    P11L.push({ kind, x, y: y0, z, yaw, i: -1, prosto: true, kos });
+  }
+  function p11() {
+    const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (typeof a === 'function') P11T = a; }
+    const len = new Map();
+    return (kind, fn) => function () {
+      if (P11D) return fn.apply(this, arguments);
+      for (const s of S) for (const g of s.map.values()) len.set(g, g.P.length);
+      P11D++; let r; try { r = fn.apply(this, arguments); } finally { P11D--; }
+      const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.get(g) || 0; i < P.length; i++) kos.push(P[i]); }
+      if (kos.length) p11Put(kind, kos, arguments);
+      return r;
+    };
+  }
   // Pikes Peak: its marker posts become knockable where they fit (spots: [[i, side]] where buildPikes wanted one; the orange snow poles up
   // high too), tyre walls at the hairpin exits. Only within w + 2 (farther out the verge falls away from the road), on level verge; the
   // start and summit areas keep their fixed posts. The props stand on the verge's own height. Drawn out to 150 m (a long open view).
@@ -4399,7 +4435,7 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+  function* finish(o, tex) { if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6)); p11Flush(o);   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
      o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
@@ -5251,13 +5287,14 @@ const World = (function () {
      loads), the state that changes (getters, and setters where a world sets it: API.<name>), the per-build state copied into each file's own
      bindings at each build (SYNC, before the builders run); each such file adds what this file uses of it (API.<name>) ---- */
   const SYNC = [];
+  SYNC.push(p11Reset);   // (P11: the list of wrapped things starts empty at each build)
   const API = {
     isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
-    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, predmet, predmetiTla, trdno, kulisa, kos, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
+    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, predmet, predmetiTla, trdno, kulisa, kos, p11, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
   Object.defineProperties(API, {

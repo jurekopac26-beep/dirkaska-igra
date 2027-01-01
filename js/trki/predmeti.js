@@ -34,6 +34,24 @@ var TRKI_PREDMETI = (function () {
     { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm (2–4 m visoko: 8–45 kg)', masa: 20, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: 'drevesce_3' },
     { id: 'miza_kul', ime: 'narisana lesena piknik miza s klopema (v enem kosu)', masa: 110, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'miza_kul' },
     { id: 'kos_beton', ime: 'betonski koš za smeti', masa: 180, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne; avto dobi udrtino', vrsta: 'kos_beton' },
+    // predmeti dneva dirke (narisani v pokrajini, World.p11; mase: OCENA iz razpona podobnih izdelkov)
+    { id: 'stozec_kul', ime: 'narisan prometni stožec', masa: 3, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'stozec_kul' },
+    { id: 'kol', ime: 'količek za trak (les ali plastika do 5 cm)', masa: 2, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti', vrsta: 'kol_kul' },
+    { id: 'trak', ime: 'količek s poljem traku ali letve do njega', masa: 3, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti, trak gre z njim', vrsta: 'trak_kul' },
+    { id: 'zapora_jeklo', ime: 'prenosna jeklena ograja za gledalce, policijska zapora (2,3–2,5 m)', masa: 18, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odleti', vrsta: 'zapora_kul' },
+    { id: 'zapora_voda', ime: 'plastična zapora, delno napolnjena z vodo (2 m)', masa: 300, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine; avto izgubi veliko hitrosti in dobi udrtino', vrsta: 'zapora_voda' },
+    { id: 'gume_kul', ime: 'narisan kup gum, povezan', masa: 27, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'gume_kul' },
+    { id: 'bala_kul', ime: 'narisana slamnata bala', masa: 20, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'bala_kul' },
+    { id: 'vreca', ime: 'vreča s peskom', masa: 25, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine', vrsta: 'vreca_kul' },
+    { id: 'sotor', ime: 'zložljiv šotor 3 × 3 m z mizo', masa: 45, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne, odnese', vrsta: 'sotor_kul' },
+    { id: 'sotor_velik', ime: 'večji šotor ali stojnica (do 6 m)', masa: 120, pritrditev: 'prosto', razred: 'popusti', izid: 'podre, odrine', vrsta: 'sotor_v' },
+    { id: 'wc', ime: 'prenosno stranišče', masa: 90, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne; avto dobi udrtino', vrsta: 'wc_kul' },
+    { id: 'gasilnik', ime: 'gasilni aparat', masa: 9, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'gasilnik_kul' },
+    { id: 'miza_zl', ime: 'zložljiva miza', masa: 12, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'miza_zl' },
+    { id: 'stol', ime: 'zložljiv stol', masa: 3, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'stol_kul' },
+    { id: 'soncnik', ime: 'sončnik s podstavkom', masa: 15, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne', vrsta: 'soncnik_kul' },
+    { id: 'zastava', ime: 'zastava na upogljivem drogu s podstavkom', masa: 8, pritrditev: 'prosto', razred: 'popusti', izid: 'prevrne', vrsta: 'zastava_kul' },
+    { id: 'sod', ime: 'prazen sod', masa: 18, pritrditev: 'prosto', razred: 'popusti', izid: 'odleti', vrsta: 'sod_kul' },
     // pogojno
     { id: 'zar', ime: 'žar na jekleni cevi', masa: 40, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 15 km/h trdno, nad tem ga izruje', vrsta: 'zar' },
     { id: 'kos_medved', ime: 'jeklen koš, varen pred medvedi', masa: 150, pritrditev: 'vijaki', razred: 'pogojno', izid: 'pod 20 km/h trdno, nad tem ga odtrga s plošče', vrsta: 'kos_medved' },
@@ -47,6 +65,8 @@ var TRKI_PREDMETI = (function () {
     { id: 'skala', ime: 'skala', masa: 2000, pritrditev: 'prosto', razred: 'trdno', izid: 'avto se zaleti', vrsta: null },
     { id: 'zid', ime: 'betonski ali kamnit zid', masa: 5000, pritrditev: 'temelj', razred: 'trdno', izid: 'avto se zaleti', vrsta: null },
     { id: 'hisa', ime: 'hiša, koča, nadstrešek kot celota', masa: 50000, pritrditev: 'temelj', razred: 'trdno', izid: 'ostane na mestu, avto se zaleti', vrsta: null },
+    { id: 'blok', ime: 'betonski blok (2 m: ~2 t)', masa: 2000, pritrditev: 'prosto', razred: 'trdno', izid: 'avto se zaleti', vrsta: 'trdno' },
+    { id: 'oder', ime: 'oder za kamero, zaslon, tribuna', masa: 500, pritrditev: 'prosto', razred: 'trdno', izid: 'avto se zaleti', vrsta: 'trdno' },
     { id: 'steber_jeklo', ime: 'jeklen steber nad 115 mm v betonu', masa: 300, pritrditev: 'beton', razred: 'trdno', izid: 'avto se zaleti', vrsta: 'trdno' },
     { id: 'avto', ime: 'parkiran avto', masa: 1200, pritrditev: 'prosto', razred: 'P12', izid: 'naloga P12', vrsta: null }
   ];
@@ -102,9 +122,32 @@ var TRKI_PREDMETI = (function () {
       kos_kul: { kul: 1, m: 28, rh: 0.3, rb: 0.6, h0: 0.425, e: 0.2, mu: 0.65, lift: 0.4, I: 2, dmg: 0, vmax: 10, pts: cylPts(0.3, -0.425, 0.425, 8) },
       kos_beton: { kul: 1, m: 180, rh: 0.3, rb: 0.6, h0: 0.425, e: 0.05, mu: 0.9, lift: 0.05, I: 14, dmg: 1.5, vmax: 8, pts: cylPts(0.3, -0.425, 0.425, 8) },
       klop_kul: { kul: 1, m: 40, rh: 0.12, rb: 1.0, h0: 0.25, e: 0.12, mu: 0.8, lift: 0.25, I: 11, dmg: 0.4, vmax: 7, trdV: 2.8, lomE: 2000, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 0.95, pts: boxPts(0.9, 0.25, 0.22) },
-      ograja_kul: { kul: 1, m: 25, rh: 0.06, rb: 1.3, h0: 0.75, e: 0.1, mu: 0.8, lift: 0.15, I: 9, dmg: 0.4, vmax: 8, trdV: 2.8, lomE: 2500, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.15, pts: boxPts(1.0, 0.75, 0.04) }
+      ograja_kul: { kul: 1, m: 25, rh: 0.06, rb: 1.3, h0: 0.75, e: 0.1, mu: 0.8, lift: 0.15, I: 9, dmg: 0.4, vmax: 8, trdV: 2.8, lomE: 2500, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.15, pts: boxPts(1.0, 0.75, 0.04) },
+      /* Predmeti dneva dirke, narisani v pokrajini (World.p11: en klic risanja = en kos; +x vzdolž daljše stranice). Stojijo prosto ali so
+         zabiti kot tanek količek: vsi popustijo. legs: točke vzdolž predmeta, kjer se ga avto dotakne (polmer rh). Mase: OCENA
+         (stožec 3 kg, ograja za gledalce 2,5 m 15-20 kg, zložljiv šotor 3 x 3 m z utežmi in mizo 45 kg, prenosno stranišče 90 kg, gasilni
+         aparat 6 kg polnila 9 kg, slamnata bala 15-25 kg, vreča peska 25 kg, plastična zapora 2 m prazna 15 kg, polna 400 kg: delno
+         polna 300 kg). */
+      stozec_kul: { kul: 1, m: 3, rh: 0.24, rb: 0.42, h0: 0.17, e: 0.3, mu: 0.75, lift: 0.6, I: 0.22, pts: stozecPts(cylPts) },
+      kol_kul: { kul: 1, m: 2, rh: 0.1, rb: 0.65, h0: 0.6, e: 0.3, mu: 0.6, lift: 0.8, I: 0.35, pts: boxPts(0.03, 0.6, 0.03) },
+      trak_kul: { kul: 1, m: 3, rh: 0.12, rb: 1.7, h0: 0.6, e: 0.1, mu: 0.8, lift: 0.35, I: 3, legs: [[-1.2, 0], [-0.6, 0], [0, 0], [0.6, 0], [1.2, 0]], reach: 1.4, pts: boxPts(1.5, 0.6, 0.03) },
+      zapora_kul: { kul: 1, m: 18, rh: 0.28, rb: 1.35, h0: 0.55, e: 0.15, mu: 0.7, lift: 0.3, I: 13, dmg: 0.3, vmax: 10, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.3, pts: boxPts(1.2, 0.55, 0.3) },
+      zapora_voda: { kul: 1, m: 300, rh: 0.3, rb: 1.1, h0: 0.42, e: 0.05, mu: 0.9, lift: 0.03, I: 145, dmg: 1.5, vmax: 4, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 1.05, pts: boxPts(0.98, 0.42, 0.25) },
+      gume_kul: { kul: 1, m: 27, rh: 0.36, rb: 0.55, h0: 0.36, e: 0.35, mu: 0.75, lift: 0.3, I: 3.3, vmax: 10, pts: cylPts(0.34, -0.36, 0.36, 8) },
+      bala_kul: { kul: 1, m: 20, rh: 0.5, rb: 0.75, h0: 0.3, e: 0.12, mu: 0.9, lift: 0.3, I: 4.5, pts: boxPts(0.6, 0.3, 0.36) },
+      vreca_kul: { kul: 1, m: 25, rh: 0.3, rb: 0.45, h0: 0.16, e: 0.02, mu: 0.95, lift: 0.1, I: 2, vmax: 6, pts: boxPts(0.36, 0.16, 0.21) },
+      sotor_kul: { kul: 1, m: 45, rh: 0.3, rb: 2.4, h0: 1.2, e: 0.1, mu: 0.8, lift: 0.25, I: 100, dmg: 0.3, vmax: 8, legs: [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4], [0, 0], [-0.7, 0], [0.7, 0]], reach: 2.2, pts: boxPts(1.5, 1.2, 1.5) },
+      sotor_v: { kul: 1, m: 120, rh: 0.4, rb: 3.6, h0: 1.25, e: 0.08, mu: 0.8, lift: 0.12, I: 620, dmg: 0.6, vmax: 6, legs: [[-2.6, -1.3], [0, -1.3], [2.6, -1.3], [-2.6, 1.3], [0, 1.3], [2.6, 1.3], [-1.3, 0], [1.3, 0]], reach: 3.3, pts: boxPts(2.9, 1.25, 1.5) },
+      wc_kul: { kul: 1, m: 90, rh: 0.6, rb: 1.3, h0: 1.15, e: 0.1, mu: 0.75, lift: 0.1, I: 60, dmg: 1.0, vmax: 6, pts: boxPts(0.57, 1.15, 0.57) },
+      gasilnik_kul: { kul: 1, m: 9, rh: 0.12, rb: 0.32, h0: 0.28, e: 0.25, mu: 0.6, lift: 0.5, I: 0.35, dmg: 0.2, pts: cylPts(0.09, -0.28, 0.28, 6) },
+      miza_zl: { kul: 1, m: 12, rh: 0.4, rb: 0.95, h0: 0.37, e: 0.15, mu: 0.7, lift: 0.4, I: 4.3, dmg: 0.1, legs: [[-0.5, 0], [0, 0], [0.5, 0]], reach: 0.95, pts: boxPts(0.8, 0.37, 0.38) },
+      stol_kul: { kul: 1, m: 3, rh: 0.25, rb: 0.5, h0: 0.42, e: 0.2, mu: 0.7, lift: 0.6, I: 0.3, pts: boxPts(0.22, 0.42, 0.22) },
+      soncnik_kul: { kul: 1, m: 15, rh: 0.2, rb: 1.3, h0: 1.1, e: 0.1, mu: 0.8, lift: 0.3, I: 10, dmg: 0.1, vmax: 8, pts: boxPts(0.2, 1.1, 0.2).concat([[1.1, 0.9, 0], [-1.1, 0.9, 0], [0, 0.9, 1.1], [0, 0.9, -1.1]]) },
+      zastava_kul: { kul: 1, m: 8, rh: 0.2, rb: 2.1, h0: 1.9, e: 0.1, mu: 0.8, lift: 0.25, I: 14, vmax: 8, pts: boxPts(0.25, 1.9, 0.25) },
+      sod_kul: { kul: 1, m: 18, rh: 0.3, rb: 0.55, h0: 0.44, e: 0.3, mu: 0.6, lift: 0.4, I: 2.2, dmg: 0.4, vmax: 10, pts: cylPts(0.29, -0.44, 0.44, 8) }
     };
   }
+  function stozecPts(cylPts) { var p = cylPts(0.2, -0.17, -0.17, 6).slice(0, 6); p.push([0, 0.52, 0]); return p; }
   function drevoPts(h) { var r = 0.22 * h, y = -0.2 * h, k = 0.7 * r; return [[0, -h / 2, 0], [0, h / 2, 0], [r, y, 0], [-r, y, 0], [0, y, r], [0, y, -r], [k, y, k], [-k, y, k], [k, y, -k], [-k, y, -k]]; }
   /* Vrsta kulise za drevo z višino h (m) in premerom debla d (m); nič: deblo je debelejše od 10 cm, drevo je trdno (World.trdno). */
   function drevesce(h, d) { return (d > 0 ? d : 0.024 * h) > 0.10 ? null : h < 2.5 ? 'drevesce_2' : h < 3.5 ? 'drevesce_3' : 'drevesce_4'; }

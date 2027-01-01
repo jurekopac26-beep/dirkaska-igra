@@ -29,7 +29,12 @@ const SC = {
   'chapman-kos': { proga: 'chapman', m: 4270, vrsta: 'kos_', zalet: 22, kmh: 45, casi: [1.0, 1.6, 2.0, 3.0] },
   'chapman-znak': { proga: 'chapman', m: 162, vrsta: 'tabla_1', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
-  'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] }
+  'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ella-gume': { proga: 'ella', m: 1000, vrsta: 'gume_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ella-stozec': { proga: 'ella', m: 1010, vrsta: 'stozec_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ella-zapora': { proga: 'ella', m: 2000, vrsta: 'zapora_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ella-sotor': { proga: 'ella', m: 4400, vrsta: 'sotor_kul', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] }
 };
 
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; };
