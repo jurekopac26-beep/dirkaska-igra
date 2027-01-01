@@ -96,6 +96,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // sunroof or scoop a hard top in its place, the crown in the paint), the rear window
     // the crown of its segment with glass strips on the edges; the start number on the front lid, roundels on the doors
     look: {
+      frames: { unseen: '-584,1247,-247 -584,1227,-308 -556,1254,-247 -570,1230,-308 -584,1247,247 -584,1227,308 -556,1254,247 -570,1230,308' },   // (room for the panes' frames: tools/okvirji-sip.js)
       budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin, its engine bay and the floor's underside: the dash with its dial, the wheel, the seats, the doors' cards: the inner block over a car's 800 / 1200; drawn only once a door opens, a pane breaks or a part is off. The outer: as js/avti-realizem.js gave it before the car had a budget of its own: 1400 + 80 for the reflectors, the plate and the mirror)
       body: { len: 2.97, wid: 1.32, roofY: 1.33, wz: 0.07,
         //       x       w      yb     ybelt  wt     yt     cr     kind  tuck

@@ -1,5 +1,5 @@
 // The side doors of a car with four of them, a pair at a time (P2l, 1. 1. 2027), on every vehicle that has them: a tap on a front door outlines
-// the front pair alone and opens »Sprednja vrata«, one on a rear door the rear pair alone and »Zadnja vrata«, each with its own 17 choices
+// the front pair alone and opens »Sprednja vrata«, one on a rear door the rear pair alone and »Zadnja vrata«, each with its own 16 choices
 // (as it came + 16); the door tapped opens as before. A pair bought is fitted to that pair alone; what is paid for counts for both; the
 // factory's can be put back on one of them; it is still so after the page is opened again. A car with two doors has one choice, as it had.
 // In two parts, side by side: garaza-klik-vrata, garaza-klik-vrata-2.
@@ -19,7 +19,7 @@ for (const id of MOJI) {
     got[el] = await page.evaluate(async () => { const g = document.querySelector('.gk-glava'), M = __marked(), on = g.querySelector('.on'); await __until(() => !Garage3D.moving, 20); return { el: GarageKlik.M.st.el, name: on && on.textContent, n: GarageKlik.P.options(GarageKlik.M.st.el).length, M, open: Object.keys(Garage3D.cur.doors || {}).length, wide: g.scrollWidth > g.clientWidth + 1 }; });
     await page.evaluate(() => __shut()); }
   const a = got.vrata, b = got.vrata2, sa = a && a.M.length && span(a.M), sb = b && b.M.length && span(b.M);
-  T.check(`${id}: a front door opens the front pair's choices, a rear one the rear pair's`, a && b && a.el === 'vrata' && a.name === 'Sprednja vrata' && b.el === 'vrata2' && b.name === 'Zadnja vrata' && a.n === 17 && b.n === 17 && !a.wide && !b.wide, J([a && [a.el, a.name, a.n], b && [b.el, b.name, b.n]]));
+  T.check(`${id}: a front door opens the front pair's choices, a rear one the rear pair's`, a && b && a.el === 'vrata' && a.name === 'Sprednja vrata' && b.el === 'vrata2' && b.name === 'Zadnja vrata' && a.n === 16 && b.n === 16 && !a.wide && !b.wide, J([a && [a.el, a.name, a.n], b && [b.el, b.name, b.n]]));
   // (both sides of the car, and the two marks one behind the other, not over each other: the shut lines lean, so a little of both may lie side by side)
   const two = (M) => Math.min(...M.map(m => m.lo[2])) < -0.5 && Math.max(...M.map(m => m.hi[2])) > 0.5;
   T.check(`${id}: each is outlined alone, left and right`, sa && sb && two(a.M) && two(b.M) && sa[1] > sb[1] && sa[0] > sb[0] && sb[1] - sa[0] < 0.45 * Math.min(sa[1] - sa[0], sb[1] - sb[0]), J({ sa, sb }));

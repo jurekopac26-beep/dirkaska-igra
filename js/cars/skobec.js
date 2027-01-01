@@ -65,6 +65,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vzmeti: { in: 0.15, top: 0.75 }, amortizerji: { in: 0.15, top: 0.75 }, stabilizatorji: { in: 0.15, floor: 0.26 }, dim_gum: {},
     },
     look: {
+      frames: { unseen: '-2143,595,845 -2143,595,-845 1106,751,875 1298,742,875 1234,823,875 1298,884,819 1234,900,764 1298,806,-875 1234,751,-875 1456,861,817 1409,874,761 1409,678,-875 1521,858,759 2077,648,840 2077,648,-840 -1282,377,37 -1311,393,-37 364,232,278 457,231,252 2077,503,840 2100,507,-835 2154,350,-278 2154,390,-262 2154,350,262 2154,390,278 -2145,517,845 -1725,593,-866 -1725,597,-866', max: 44 },   // (room for the panes' frames: tools/okvirji-sip.js)
       hi: true,
       budget: { outer: 1650, inner: 1400 }, budgetHi: { outer: 3250, inner: 1750 },   // (outer over 1400 / 2400: the underside for the lift, sub-range 'dno'; Visoki 2726, with the garage's heaviest part 3218)
       body: { len: 4.35, wid: 1.77, engine: [1.5, 0.72], door: [0.765, -0.28], bumpY: [0.585, 0.595],

@@ -87,7 +87,108 @@ const Render = (function () {
   function rearWheel(g, w, fn) { const a = g.P.length / 3; fn(); (g.wr || (g.wr = [])).push(Object.assign(w, { a, b: g.P.length / 3 })); }
   // an exhaust drawn in the body: the geometry's userData.ex keeps where its triangles are ([a, b]: its vertices), so the garage's arm can draw it out
   function exIn(g, fn) { const a = g.P.length / 3; fn(); (g.ex || (g.ex = [])).push([a, g.P.length / 3]); }
+  const oldFrames = (g, o) => glassFrames([{ g, tag: null }], o);   // (a body of no kit, a traffic's shell: its panes' frames at the end of it)
   const withWr = (g) => { const geo = g.geometry(); if (g.wr) geo.userData.wr = g.wr; if (g.ex) geo.userData.ex = g.ex; if (g.hood) geo.userData.hood = g.hood; return geo; };
+
+  // ---- the frames round the panes ("vse šipe naj imajo okoli ogrodje"): every pane of every vehicle ends at a pillar or a seal. glassFrames goes over
+  // a body's outer buckets ({ g: a GB, tag: a kit's paint list or null }) before they become a geometry, finds its panes (glass triangles that meet at
+  // under 25 degrees, across the parts), and lays, on the glass itself, along each edge that has no frame yet:
+  //  - a pillar in the paint beside it where two panes meet at an edge (the windscreen and the side glass): FR.pil wide on both of them
+  //  - a thin black seal along every other edge (the roof, the belt, the post behind), FR.seal wide
+  // mitred in the corners, in the bucket of the glass it lies on (so it goes with the door, dents with the body and stays when the pane breaks:
+  // its colours are never glass). An edge under a pillar, a trim or a decal already, or beside a dark one, is left as it is. FR.max: the most
+  // triangles a body gets (the pillars first, then the longest edges). Returns the panes that had an edge without a frame (tools, tests)
+  const FR = { pil: 0.046, seal: 0.017, max: 110, out: 0.004, up: 0.012, in: 0.0105, col: [0.02, 0.02, 0.022] };
+  function glassFrames(bufs, o) {
+    const pil = (o && o.pil) || FR.pil, sea = (o && o.seal) || FR.seal, max = o && o.max != null ? o.max : FR.max, blue = 0.025, gl = (o && o.gl) || null, T = [], ids = new Map();
+    const near = (a, b) => Math.abs(a - b) < 0.02, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
+    const isG = (C, i) => C[i + 2] - C[i] > blue && ((gl && near(C[i], gl[0]) && near(C[i + 1], gl[1]) && near(C[i + 2], gl[2])) || (near(C[i], 0.1) && near(C[i + 1], 0.13) && near(C[i + 2], 0.19)) || (near(C[i], 0.04) && near(C[i + 1], 0.05) && near(C[i + 2], 0.08)));
+    const vid = (p) => { const k = Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); let i = ids.get(k); if (i == null) ids.set(k, i = ids.size); return i; };
+    bufs.forEach((B, b) => { const P = B.g.P, C = B.g.C;
+      for (let q = 0; q < P.length; q += 9) {
+        const v = [[P[q], P[q + 1], P[q + 2]], [P[q + 3], P[q + 4], P[q + 5]], [P[q + 6], P[q + 7], P[q + 8]]], u = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], w = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]];
+        const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = len(n); if (l < 1e-7) continue;
+        T.push({ b, q, v, n: [n[0] / l, n[1] / l, n[2] / l], area: l / 2, g: isG(C, q) && isG(C, q + 3) && isG(C, q + 6), id: null, p: -1 });
+      } });
+    const G = T.filter(t => t.g); if (!G.length) return [];
+    for (const t of G) t.id = t.v.map(vid);
+    // the panes: joined over the edges they share
+    const E = new Map(), ek = (a, b) => a < b ? a + '_' + b : b + '_' + a, up = G.map((t, i) => i), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+    G.forEach((t, i) => { for (let e = 0; e < 3; e++) { const a = t.id[e], b = t.id[(e + 1) % 3]; if (a === b) continue; const k = ek(a, b); let L = E.get(k); if (!L) E.set(k, L = []); for (const j of L) if (dot(G[j].n, t.n) > 0.9) up[root(i)] = root(j); L.push(i); } });
+    // a cabin with rounded corners: its windscreen (or rear glass) and its side glass one band of small turns: parted where the glass turns to the side
+    const fs = new Map(), side = (t) => Math.abs(t.n[2]) > 0.27;
+    G.forEach((t, i) => { const r = root(i), z = Math.abs(t.n[2]); let q = fs.get(r); if (!q) fs.set(r, q = [0, 0]); if (z < 0.27) q[0] += t.area; else if (z > 0.55) q[1] += t.area; });
+    const wrap = G.map((t, i) => { const q = fs.get(root(i)); return q[0] > 0.05 && q[1] > 0.05; });
+    if (wrap.some(x => x)) { G.forEach((t, i) => { up[i] = i; }); for (const L of E.values()) for (let x = 1; x < L.length; x++) for (let y = 0; y < x; y++) if (dot(G[L[x]].n, G[L[y]].n) > 0.9 && !(wrap[L[x]] && side(G[L[x]]) !== side(G[L[y]]))) up[root(L[x])] = root(L[y]); }
+    const pane = new Map();
+    G.forEach((t, i) => { const r = root(i); let p = pane.get(r); if (!p) pane.set(r, p = { area: 0, lo: [9, 9, 9], hi: [-9, -9, -9], bare: 0 }); t.p = r; p.area += t.area; for (const v of t.v) for (let c = 0; c < 3; c++) { p.lo[c] = Math.min(p.lo[c], v[c]); p.hi[c] = Math.max(p.hi[c], v[c]); } });
+    for (const p of pane.values()) { p.long = Math.hypot(p.hi[0] - p.lo[0], p.hi[1] - p.lo[1], p.hi[2] - p.lo[2]); p.thin = p.area / p.long; p.ok = p.area > 0.03 && p.thin > 0.05; }
+    // what lies over a point of a pane (x + n s, s in s0..s1): the topmost triangle there that faces the same way
+    const solid = T.filter(t => !t.g), over = (x, n, s0, s1, L) => {
+      let best = null, bs = -9;
+      for (const t of L) { const d = dot(t.n, n); if (d < 0.15) continue; const a = t.v[0], s = ((a[0] - x[0]) * t.n[0] + (a[1] - x[1]) * t.n[1] + (a[2] - x[2]) * t.n[2]) / d; if (s < s0 || s > s1 || s <= bs) continue;
+        const h = [x[0] + n[0] * s, x[1] + n[1] * s, x[2] + n[2] * s]; let ok = true;
+        for (let e = 0; e < 3 && ok; e++) { const p = t.v[e], q = t.v[(e + 1) % 3], u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w = [h[0] - p[0], h[1] - p[1], h[2] - p[2]]; if ((u[1] * w[2] - u[2] * w[1]) * t.n[0] + (u[2] * w[0] - u[0] * w[2]) * t.n[1] + (u[0] * w[1] - u[1] * w[0]) * t.n[2] < -1e-7) ok = false; }
+        if (ok) { best = t; bs = s; } }
+      return best; };
+    // the edges: a: a pane's own triangle's, its inside on the left; kind 2 a pillar, 1 a seal, 0 framed already
+    const ed = [], at = new Map();
+    for (const [k, L] of E) for (const i of L) {
+      const t = G[i], p = pane.get(t.p); if (!p.ok || L.some(j => j !== i && G[j].p === t.p && dot(G[j].n, t.n) > 0.5)) continue;
+      const e = [0, 1, 2].find(c => ek(t.id[c], t.id[(c + 1) % 3]) === k), A = t.v[e], B = t.v[(e + 1) % 3], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = len(u); if (l < 1e-4) continue;
+      const d = [(t.n[1] * u[2] - t.n[2] * u[1]) / l, (t.n[2] * u[0] - t.n[0] * u[2]) / l, (t.n[0] * u[1] - t.n[1] * u[0]) / l];
+      const m = L.map(j => G[j]).find(q => q.p !== t.p && pane.get(q.p).ok && dot(q.n, t.n) > -0.5), F = { t, a: t.id[e], b: t.id[(e + 1) % 3], A, B, u: [u[0] / l, u[1] / l, u[2] / l], l, d, kind: m ? 2 : 1, m: m || null, w: 0, w0: 0 };
+      const close = (S) => S.filter(q => { for (let c = 0; c < 3; c++) { const lo = Math.min(q.v[0][c], q.v[1][c], q.v[2][c]), hi = Math.max(q.v[0][c], q.v[1][c], q.v[2][c]); if (lo > Math.max(A[c], B[c]) + 0.1 || hi < Math.min(A[c], B[c]) - 0.1) return false; } return true; });
+      const nS = close(solid); let cov = 0, dark = 0, glass = 0;
+      for (const f of [0.2, 0.5, 0.8]) {
+        const x = (w) => [A[0] + u[0] * f + d[0] * w, A[1] + u[1] * f + d[1] * w, A[2] + u[2] * f + d[2] * w];
+        if (over(x(Math.min(m ? 0.02 : 0.01, p.thin * 0.2)), t.n, 0.002, 0.09, nS)) { cov++; continue; }
+        if (m) continue;
+        const y = over(x(-0.012), t.n, -0.03, 0.06, nS);   // (what the pane ends at)
+        if (y) { const C = bufs[y.b].g.C, q = y.q, paint = bufs[y.b].tag && ((C[q + 1] === 0 && C[q] === C[q + 2] && C[q] > 0) || (C[q] === 0 && C[q + 2] === 0 && C[q + 1] > 0)); if (!paint && C[q] * 0.3 + C[q + 1] * 0.59 + C[q + 2] * 0.11 < 0.24) dark++; }
+        else if (over(x(-0.012), t.n, -0.012, 0.012, close(G.filter(z => z !== t && pane.get(z.p).ok && dot(z.n, t.n) > 0.9)))) glass++;   // (the same pane, its edge cut elsewhere there)
+      }
+      if (cov > 1 || dark > 1 || glass > 1) F.kind = 0; else p.bare += l;
+      F.w0 = F.kind === 2 ? Math.min(pil, p.thin * 0.3) : F.kind ? Math.min(sea, p.thin * 0.16) : 0;
+      ed.push(F); for (const v of [F.a, F.b]) { const q = t.p + ':' + v; if (!at.has(q)) at.set(q, []); at.get(q).push(F); }
+    }
+    // straight runs of one bucket made one edge
+    for (const [q, L] of at) { if (L.length !== 2) continue; let [X, Y] = L; if (X.b !== +q.split(':')[1]) [X, Y] = [Y, X];
+      if (X === Y || X.b !== Y.a || X.a === Y.b || X.kind !== Y.kind || X.t.b !== Y.t.b || dot(X.u, Y.u) < 0.9995 || dot(X.t.n, Y.t.n) < 0.9995 || (X.kind === 2 && (X.m.p !== Y.m.p || dot(X.m.n, Y.m.n) < 0.9995))) continue;
+      const Z = at.get(X.t.p + ':' + Y.b); X.b = Y.b; X.B = Y.B; X.l += Y.l; Y.kind = -1; Z[Z.indexOf(Y)] = X; L.length = 0; }
+    let D = ed.filter(F => F.kind > 0); const bare = [...pane.values()].filter(p => p.ok && p.bare > 0.08);
+    const P2 = D.filter(F => F.kind === 2), P1 = D.filter(F => F.kind === 1).sort((x, y) => y.l - x.l);
+    D = P2.concat(P1.slice(0, Math.max(0, (max >> 1) - P2.length))); for (const F of D) F.w = F.w0;
+    // the pillars' paint: of the body at their ends (the roof's, the scuttle's), never a dark one; none there: the paint
+    const tint = (F) => {
+      const n = new Map(); let best = null;
+      for (const H of P2) if ((H.t.p === F.t.p && H.m.p === F.m.p) || (H.t.p === F.m.p && H.m.p === F.t.p)) for (const V of [H.A, H.B]) for (const t of solid) for (let e = 0; e < 3; e++) if (Math.abs(t.v[e][0] - V[0]) + Math.abs(t.v[e][1] - V[1]) + Math.abs(t.v[e][2] - V[2]) < 0.002) {
+        const B = bufs[t.b], C = B.g.C, q = t.q + e * 3, c = [C[q], C[q + 1], C[q + 2]], pk = B.tag && c[1] === 0 && c[0] === c[2] && c[0] > 0, sk = B.tag && c[0] === 0 && c[2] === 0 && c[1] > 0;
+        if (pk ? c[0] < 0.8 : sk ? c[1] < 0.8 : c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 0.25) continue;
+        const k = c.join(), r = n.get(k) || { c, tag: pk ? [0, c[0]] : sk ? [1, c[1]] : null, s: 0 }; r.s += pk ? 3 : 1; n.set(k, r); if (!best || r.s > best.s) best = r; }
+      if (best) return best;
+      if (bufs.some(B => B.tag && B.tag.length)) return { c: [1, 0, 1], tag: [0, 1] };
+      for (const t of solid) { const C = bufs[t.b].g.C, c = [C[t.q], C[t.q + 1], C[t.q + 2]]; if (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 0.25) continue; const k = c.join(), r = n.get(k) || { c, tag: null, s: 0 }; r.s += t.area; n.set(k, r); if (!best || r.s > best.s) best = r; }
+      return best || { c: FR.col, tag: null }; };
+    const inset = (F, v, V) => {   // (the frame's inner edge at a corner: FR.in over the glass, each side's width from its own edge)
+      const L = at.get(F.t.p + ':' + v) || [F], H = L.find(q => q !== F && Math.abs(dot(q.d, F.d)) < 0.985), d = F.d; let x = [d[0] * F.w, d[1] * F.w, d[2] * F.w];
+      if (H) { const c = dot(H.d, d), D2 = 1 - c * c, a = (F.w - H.w * c) / D2, b = (H.w - F.w * c) / D2; x = [d[0] * a + H.d[0] * b, d[1] * a + H.d[1] * b, d[2] * a + H.d[2] * b]; const l = len(x), m = 3 * Math.max(F.w, H.w); if (l > m) x = x.map(z => z * m / l);
+        const q = dot(x, F.u) * (v === F.a ? -1 : 1), over = q - F.w * (F.kind === 2 ? 0.35 : 1); if (over > 0) x = x.map((z, c) => z + F.u[c] * over * (v === F.a ? 1 : -1));
+        const e = dot(x, F.t.n), f = e - Math.max(-0.3 * F.w, Math.min(0.1 * F.w, e)); if (f) x = x.map((z, c) => z - F.t.n[c] * f); }   // (never far past the edge's end or off the glass: a point in the air)
+      const n = F.t.n; return [V[0] + x[0] + n[0] * FR.in, V[1] + x[1] + n[1] * FR.in, V[2] + x[2] + n[2] * FR.in]; };
+    const outer = (F, v, V) => {
+      const H = F.kind === 2 ? F : (at.get(F.t.p + ':' + v) || []).find(q => q.kind === 2 && q.w), n = F.t.n; if (!H) return [V[0] + n[0] * FR.out, V[1] + n[1] * FR.out, V[2] + n[2] * FR.out];
+      const a = H.t.n, b = H.m.n, k = FR.up / Math.max(0.45, 1 + dot(a, b)); return [V[0] + (a[0] + b[0]) * k, V[1] + (a[1] + b[1]) * k, V[2] + (a[2] + b[2]) * k]; };
+    const memo = new Map();
+    for (const F of D) {
+      let c = { c: FR.col, tag: null }; if (F.kind === 2) { const k = Math.min(F.t.p, F.m.p) + '_' + Math.max(F.t.p, F.m.p); c = memo.get(k); if (!c) memo.set(k, c = tint(F)); }
+      const B = bufs[F.t.b], g = B.g, q = [outer(F, F.a, F.A), outer(F, F.b, F.B), inset(F, F.b, F.B), inset(F, F.a, F.A)], n0 = g.P.length / 3;
+      if (B.fr == null) B.fr = n0;
+      g.tri(q[0], q[1], q[2], c.c, c.c, c.c); g.tri(q[0], q[2], q[3], c.c, c.c, c.c);
+      if (c.tag && B.tag) for (let i = 0; i < 6; i++) B.tag.push(n0 + i, c.tag[0], c.tag[1]);
+    }
+    return bare.map(p => ({ x: [p.lo[0], p.hi[0]], y: [p.lo[1], p.hi[1]], z: [p.lo[2], p.hi[2]], bare: p.bare, n: D.length * 2 }));
+  }
 
   // (band: the compound's band on the sidewalls (tyreBand), the outer one only for a wheel in the body (cz off the car's middle), else both)
   function wheelInto(g, cx, cy, cz, r, wd, tire, rim, band) {
@@ -266,7 +367,7 @@ const Render = (function () {
       const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.26, k: 0.68 }, () => wheelInto(g, rx, r, z, r, 0.26, [0.07, 0.07, 0.08], [0.93, 0.93, 0.9], band));
       for (const wxp of [fx, rx]) World.box(g, wxp - 0.44, 0.17, sd * (M.wid * 0.5 - 0.08), 0.03, 0.26, 0.2, 0, K);
     }
-    return withWr(g);
+    oldFrames(g); return withWr(g);
   }
   /* ---------------- formula car: open wheels, wings, halo ----------------
      x forward from the centre of mass, y up, z right; the axles at M.a / -M.b. The body mesh is the tub (chassis, cockpit, airbox), the
@@ -541,7 +642,7 @@ const Render = (function () {
     exIn(g, () => { for (const sd of [-1, 1]) for (const z of [0.5, 0.62]) tubeX(g, rear.x + 0.25, rear.x - 0.07, 0.31, sd * z, 0.042, 8, CH, [0.04, 0.04, 0.045]); });
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.68 }, () => muscleWheelInto(g, rx, r, z, r, 0.3, band)); }   // (the rear wheels in the body; the fronts are meshes of their own)
-    return withWr(g);
+    oldFrames(g); return withWr(g);
   }
   function muscleWheelInto(g, cx, cy, cz, r, wd, band) { wheelInto(g, cx, cy, cz, r, wd, [0.07, 0.07, 0.08], [0.8, 0.81, 0.84], band); }
 
@@ -575,7 +676,7 @@ const Render = (function () {
     for (let i = -2; i <= 2; i++) World.box(g, rear.x + 0.12, 0.13, i * 0.3, 0.3, 0.2, 0.025, 0, K);
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.8 }, () => aeroWheelInto(g, rx, r, z, r, 0.3, band)); }
-    return withWr(g);
+    oldFrames(g); return withWr(g);
   }
   // the electric car's wheel: a low tyre, a silver rim lip, a dark aero disc with five swept cyan blades (the spin shows), a centre lock
   function aeroWheelInto(g, cx, cy, cz, r, wd, band) {
@@ -644,7 +745,7 @@ const Render = (function () {
     for (let i = 0; i < 6; i++) World.box(g, 0.325, 1.815, (i - 2.5) * 0.25, 0.012, 0.08, 0.19, 0, [1, 0.96, 0.82]);
     for (const sd of [-1, 1]) fRod(g, [0.24, 1.77, sd * 0.6], [0.24, 1.8, sd * 0.6], 0.05, K);
     fRod(g, [1.0, 1.22, M.wid * 0.5 - 0.1], [0.62, 1.8, M.wid * 0.5 - 0.2], 0.1, K); World.box(g, 0.6, 1.76, M.wid * 0.5 - 0.2, 0.14, 0.12, 0.12, 0, K);
-    return withWr(g);
+    oldFrames(g); return withWr(g);
   }
   // a wheel-arch flare: a thick arc over the wheel (centre cx, cy) from radius r0 to r1, from z0 (in) to z1 (out)
   function flareInto(g, cx, cy, r0, r1, z0, z1, col) {
@@ -1292,6 +1393,7 @@ const Render = (function () {
   }
   const kitRegionsOut = (kx, R) => R.map(r => Object.assign({}, r, { x: [r.x[0] / kx.sx, r.x[1] / kx.sx] }));   // (metres -> look units: what K.regions(fn) gets)
 
+  const kitMid = (a, b, c) => [0, 1, 2].map(k => Math.round((a[k] + b[k] + c[k]) * 1000 / 3)).join();   // (a triangle's middle, mm)
   // ---- one vehicle's build: the context (K is its face) ----
   function kitCtx(M, look, body, fb) {
     const sx = M.len / body.len, sz = M.wid / body.wid, PT = Core.partsOf(M);
@@ -1307,10 +1409,14 @@ const Render = (function () {
       let t = kx.B.get(key); if (!t) { t = { part, sub, inner, nc, nd, dl, g: new GB(), tag: [] }; if (bay) { t.bay = true; kx.ownBay = true; } kx.B.set(key, t); kx.order.push(t); }
       return t;
     };
+    // (look.frames.unseen: triangles inside their own part that no side sees, by their middles, tools/okvirji-sip.js: not drawn, so the panes' frames
+    // (glassFrames) fit the same budget)
+    const un = look && look.frames && look.frames.unseen, skip = un ? new Set(un.split(' ')) : null; kx.skipped = 0;
     kx.emit = (a, b, c, ca, cb, cc, nn) => {
       const A = [a[0] * sx, a[1], a[2] * sz], Bv = [b[0] * sx, b[1], b[2] * sz], C = [c[0] * sx, c[1], c[2] * sz];
       if (![...A, ...Bv, ...C].every(Number.isFinite)) kitFail('a point is not a number (NaN)');
-      const t = kx.target(), g = t.g, n0 = g.P.length / 3, qa = kitColour(ca), qb = kitColour(cb), qc = kitColour(cc);
+      const t = kx.target(); if (skip && !t.inner && !t.dl && !t.sub && skip.has(kitMid(A, Bv, C))) { kx.skipped++; return; }
+      const g = t.g, n0 = g.P.length / 3, qa = kitColour(ca), qb = kitColour(cb), qc = kitColour(cc);
       if (nn) { const f = (n) => { const x = n[0] / sx, y = n[1], z = n[2] / sz, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }; g.triN(A, Bv, C, f(nn[0]), f(nn[1]), f(nn[2]), qa, qb, qc); }
       else g.tri(A, Bv, C, qa, qb, qc);
       if (qa.kt) t.tag.push(n0, qa.kt === 's' ? 1 : 0, qa.kk); if (qb.kt) t.tag.push(n0 + 1, qb.kt === 's' ? 1 : 0, qb.kk); if (qc.kt) t.tag.push(n0 + 2, qc.kt === 's' ? 1 : 0, qc.kk);
@@ -2047,6 +2153,7 @@ const Render = (function () {
     const order = ['body'].concat(kx.ghost ? [] : Object.keys(kx.PT).filter(k => kx.PT[k].wh == null && !kx.PT[k].tl)), P = [], N = [], Cl = [], ranges = {}, pI = [], pK = [], sI = [], sK = [], lamps = {}, noCrush = [], noDent = [], deli = {}, stock = {};
     for (const name of order) ranges[name] = { o: [0, 0], i: [0, 0], subs: [] };
     for (const t of kx.order) if (order.indexOf(t.part) < 0) kitFail('part "' + t.part + '" not in the part table');
+    const bare = kx.ghost ? [] : glassFrames(kx.order.filter(t => !t.inner && !t.sub), kx.look && kx.look.frames); yield;   // (the panes' pillars and seals; look.frames: { pil, seal, max } a vehicle's own)
     // the inner block's front: what lies ahead of the windscreen's foot (the main loft's first section past its 'gf' run, metres) comes first,
     // the parts there (their lining) and the body's triangles there (the bay's floor, the engine, the front's lining), so a prefix of the
     // inner block (U.engN vertices) is the engine bay; none without a windscreen, but for a car that marks its
@@ -2068,7 +2175,7 @@ const Render = (function () {
       const front = order.filter(n => n !== 'body' && cx(n) > xBay);
       innerOrder.length = 0; innerOrder.push(...front, 'body', ...order.filter(n => n !== 'body' && front.indexOf(n) < 0));
     }
-    let outerN = 0, engN = 0;
+    let outerN = 0, engN = 0; const frames = [];
     for (const inner of [false, true]) {
       for (const name of inner ? innerOrder : order) {
         const R = ranges[name], start = P.length / 3, rank = (t) => (t.bay ? 0 : 2) + (t.sub || t.nc || t.nd ? 1 : 0);
@@ -2079,6 +2186,7 @@ const Render = (function () {
           for (let i = 0; i < t.tag.length; i += 3) { if (t.tag[i + 1]) { sI.push(s0 + t.tag[i]); sK.push(t.tag[i + 2]); } else { pI.push(s0 + t.tag[i]); pK.push(t.tag[i + 2]); } }
           if (t.num) for (const q of t.num) kx.nums[q[2]].slots[q[3]][q[4]] = [s0 + q[0], s0 + q[1]];   // (K.number's segments: where they ended up)
           const s1 = P.length / 3; if (t.bay) engN = s1 - outerN;
+          if (t.fr != null && !inner) frames.push([s0 + t.fr, s1]);   // (the panes' frames: glassFrames)
           if (t.dl && s1 > s0) (deli[t.dl] || (deli[t.dl] = [])).push([s0, s1]);   // (a garage part's own triangles: where they ended up)
           if (t.st) for (const [id, a, e] of t.st) (stock[id] || (stock[id] = [])).push([s0 + a, s0 + e]);   // (a factory part's)
           if ((t.sub || t.nc || t.nd) && s1 > s0) { R.subs.push({ name: t.sub || '', o: inner ? null : [s0, s1], i: inner ? [s0, s1] : null, noCrush: t.nc, noDent: t.nd });
@@ -2112,7 +2220,7 @@ const Render = (function () {
     const twin = new Int32Array(total - outerN).fill(-1), kM = (x, y, z) => Math.round(x * 1e5) + ',' + Math.round(y * 1e5) + ',' + Math.round(z * 1e5);
     if (kx.twins.size && total > outerN) { const idx = new Map(); for (let i = 0; i < outerN; i++) { const k = kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (!idx.has(k)) idx.set(k, i); }
       for (let i = outerN; i < total; i++) { const o = kx.twins.get(kM(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); if (o) { const j = idx.get(kM(o[0], o[1], o[2])); if (j != null) twin[i - outerN] = j; } } }
-    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, stock, ownBay: !!kx.ownBay };
+    geo.userData = { kit: true, outerN, N: total, engN, ranges, order, paint: { i: Uint32Array.from(pI), k: Float32Array.from(pK) }, strp: { i: Uint32Array.from(sI), k: Float32Array.from(sK) }, lamps, noCrush, noDent, twin, tris, budget: B, nums: kx.nums.length ? kx.nums : null, deli, stock, ownBay: !!kx.ownBay, frames, bare, unseen: kx.skipped };
     yield;
     // the tail lamps: their own mesh (lit when braking), the left ones then the right ones
     const tl = kx.tails, tg = new GB(); for (const s of ['L', 'R']) { const T = tl[s]; for (let i = 0; i < T.P.length; i++) { tg.P.push(T.P[i]); tg.N.push(T.N[i]); tg.C.push(T.C[i]); } }
@@ -2714,12 +2822,17 @@ const Render = (function () {
   }
   // (kitInfo) a burning engine's seat (body.engine, metres) and the top of the shell over it the car whole (null: none: the flames from the seat)
   function kitFireOf(M, E) { const S = [E.body.engine[0] * M.len / E.body.len, E.body.engine[1], 0], t = kitFireTop(E.geo, S, M.wid, null); return { seat: S, top: t > -1e8 ? t : null }; }
+  // ranges of vertices without the panes' frames in them (glassFrames: a strip 1 cm over the glass says nothing of where the panel is or how thick)
+  function kitNoFrames(U, rs) {
+    for (const [f0, f1] of U.frames || []) rs = rs.flatMap(r => f1 <= r[0] || f0 >= r[1] ? [r] : [[r[0], Math.max(r[0], f0)], [Math.min(r[1], f1), r[1]]].filter(q => q[1] > q[0]));
+    return rs;
+  }
   function kitInfo(id, deli) {   // (deli: the body with the garage's parts on it, car.deli)
     if (id == null) return { models: kitCache.size, hi: kitCacheHi.size, deli: kitDeliCache.size, wheels: kitWheelCache.size, show: kitShowLRU.length, legacy: geoCache.size, pieces: tierNow === 0 ? KIT_PIECES : null };   // (the caches: one body per model built, its wheels, the showroom's two; the 11's per-colour bodies; pieces: how many the tier draws, null: all)
     const M = Core.MODELS.find(m => m.id === id); if (!M || !M.kit) return null;
     const E = kitEntry(M, false, deli), U = E.geo.userData, wh = kitWheels(E, true), wl = kitWheels(E, false), rg = {};
     const pa = E.geo.attributes.position.array;
-    for (const n in U.ranges) { const R = U.ranges[n], c = [0, 0, 0]; let k = 0; for (const [a, b] of [R.o, R.i]) for (let i = a; i < b; i++, k++) for (let j = 0; j < 3; j++) c[j] += pa[i * 3 + j];
+    for (const n in U.ranges) { const R = U.ranges[n], c = [0, 0, 0]; let k = 0; for (const [a, b] of kitNoFrames(U, [R.o, R.i])) for (let i = a; i < b; i++, k++) for (let j = 0; j < 3; j++) c[j] += pa[i * 3 + j];
       rg[n] = { o: R.o.slice(), i: R.i.slice(), subs: R.subs.map(s => Object.assign({}, s)), hinge: R.hinge || null, c: k ? c.map(v => v / k) : null }; }   // (c: the range's centroid, metres)
     return { id, status: E.status, deli: E.deli || '', tris: Object.assign({}, U.tris), budget: Object.assign({}, U.budget), outerN: U.outerN, N: U.N, engN: U.engN, ranges: rg, paint: U.paint.i.length, strp: U.strp.i.length, lamps: U.lamps,
       wheels: { style: E.W.style, hi: [wh.f.userData.tris, wh.r.userData.tris], still: [wh.f, wh.r].map(g => g.userData.still ? g.userData.still.userData.tris : 0), lo: [wl.f.userData.tris, wl.r.userData.tris], hw: E.body.hw, mid: E.W.xm }, body: JSON.parse(JSON.stringify(E.body)), regions: E.regions, std: E.std, tail: E.tail.userData.tail, tubs: E.tubs, openings: E.openings,
@@ -2804,7 +2917,7 @@ const Render = (function () {
     // rear wheels
     const r = M.rw, wx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: wx, y: r, z, r, wd: 0.24, k: 0.68 }, () => wheelInto(g, wx, r, z, r, 0.24, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68], band)); }
-    return done(smoothNormals(withWr(g), 38));
+    oldFrames(g); return done(smoothNormals(withWr(g), 38));
   }
   let wheelGeo = null, tailGeoCache = new Map();
   let wheelGeoW = null;
@@ -3206,7 +3319,7 @@ const Render = (function () {
     if (oS) {   // (the band of the compound on the garage's rims as on the stock wheels; the formula's and the prototype's always one)
       const F = M.body === 'formula', LM = M.body === 'lm', H = oldHub(M), hi = !!car.isPlayer || !!(opts && opts.show), rims = oldHasRims(oD), b0 = F || LM ? tyreCol(car) : band;
       if (F) fp = fPartMeshes(car, bodyG); else if (LM) fp = lmPartMeshes(car, bodyG);
-      if (oD) { const gar = !!(opts && opts.noOld), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
+      if (oD) { const gar = !!(opts && (opts.noOld || opts.gar)), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
         if (fp) oldLooseOn(M, fp, oD, X);
         else if (Object.keys(X).length) { pieceMat = bodyMat === matCar ? matCar : cgMat(matCar.clone(), false, 'carCg'); oPiece = oldPieceOn(M, X, pieceMat, bodyG);
           for (const n in oPiece) { const m = oPiece[n]; m.castShadow = !gar && (!!car.isPlayer || tierNow > 0); if (gar) { m.raycast = () => {}; m.userData.oldDeli = true; } } } }   // (in the garage a tap goes through to the body, as with the parts over it)
@@ -7637,6 +7750,7 @@ const Render = (function () {
   const rdPanes = {}, rdPaneL = (v) => rdPanes[v.p] || (rdPanes[v.p] = Core.PM.GEN[v.p].panes.map(q => Object.assign({ part: rdPaneK(q.id) }, q)));
   const rdPaneMask = (v, m) => { let o = 0; if (m) rdPaneL(v).forEach((q, i) => { if (m >> i & 1) o += 2 ** (q.part - RD_WS); }); return o; };
   const rdPt = (g, k, f) => { const a = g.P.length / 3; f(); (g.rdA || (g.rdA = [])).push([a, g.P.length / 3, k]); };   // (what f adds to g: part k)
+  const rdFrames = (g, o) => rdPt(g, RD_TR, () => oldFrames(g, o));   // (a shared shell's panes: their pillars and seals, a trim)
   // a shell with its parts marked and points enough to be crushed: every edge longer than its limit halved (finest at the front, 0.6 m, then
   // the tail; coarse along the middle), by the edge alone, so its two triangles agree; the wheels as they are. hl: its half length
   function rdHitShell(g, hl) {
@@ -7704,24 +7818,44 @@ const Render = (function () {
       g.triO([cx, cy, cz - zo], p(a0, -zo, r), p(a1, -zo, r), K, [cx, cy, cz + sd]); }
   }
   // Promet JA (docs/promet-juzna-amerika.md): a traffic-only vehicle near (its kit body's outer shell, the paint colour-coded, four plain
-  // wheels; at most PM_NEAR of them, the nearest) and far (a few boxes of its size); hit, it is a full view of its Car (updateRoad)
-  // (PM_TRIS: a near vehicle's triangles at the most, body and wheels; its kit body is 2-2.5 thousand, so it is made coarser, rdPmCoarse)
-  const PM_NEAR = 4, PM_NEAR_D = 45, PM_TRIS = 1400;
-  function rdPmGeo(M) {
+  // wheels; PM_NEAR of a model at most) and far (the same shell in its own colours, only coarser, so that it does not change its shape or its
+  // paint as one comes up to it); hit, it is a full view of its Car (updateRoad)
+  // (PM_TRIS, PM_FAR_TRIS: a near and a far vehicle's triangles at the most, body and wheels; its kit body is 2-2.5 thousand, so it is made
+  // coarser, rdPmCoarse)
+  const PM_NEAR = 8, PM_NEAR_D = 45, PM_TRIS = 1400, PM_FAR_TRIS = 720;
+  function rdPmGeo(M) {   // ([near, far])
     const E = kitEntry(M), b = kitRecolour(E.geo.clone(), 0xff00ff, false), n = b.drawRange.count, g = new GB(), hw = E.body.hw, lw = M.def && M.def.look && M.def.look.wheels, ww = lw && lw.w || 0.2;
     for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) wheelInto(g, x, M.rw, sd * hw, M.rw, ww, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68]);
     const wg = g.geometry(), wt = (wg.index ? wg.index.count : wg.attributes.position.count) / 3;
-    const cut = rdPmCoarse(b, Math.min(n, b.attributes.position.count), PM_TRIS - 20 - wt);
-    b.dispose(); return rdMerge([cut, wg]);
+    const cut = rdPmCoarse(b, Math.min(n, b.attributes.position.count), PM_TRIS - 20 - wt, 0, E.geo.userData.frames);
+    b.dispose(); return [rdMerge([cut, wg]), rdPmFarGeo(M, cut, hw, ww)];
+  }
+  function rdPmFarGeo(M, body, hw, ww) {
+    const g = new GB(), K = [0.08, 0.08, 0.09], H = [0.42, 0.43, 0.46], S = 8, r = M.rw;
+    for (const x of [M.a, -M.b]) for (const sd of [-1, 1]) { const zo = sd * (hw + ww / 2), zi = sd * (hw - ww / 2), c = [x, r, sd * hw], o = [x, r, zi];
+      const p = (i, z, q) => [x + Math.cos(i / S * Math.PI * 2) * q, r + Math.sin(i / S * Math.PI * 2) * q, z];
+      for (let i = 0; i < S; i++) { g.quadO(p(i, zi, r), p(i, zo, r), p(i + 1, zo, r), p(i + 1, zi, r), K, c); g.quadO(p(i, zo, r * 0.62), p(i, zo, r), p(i + 1, zo, r), p(i + 1, zo, r * 0.62), K, o); g.triO([x, r, zo], p(i, zo, r * 0.62), p(i + 1, zo, r * 0.62), H, o); } }
+    const wg = g.geometry(), wt = (wg.index ? wg.index.count : wg.attributes.position.count) / 3;
+    // (of the panes' frames only the pillars, in the paint's code: a seal is under a pixel there)
+    const N = body.attributes.position.count, n0 = N - (body.userData.kept || 0), C = body.attributes.color.array; let n1 = n0;
+    if (n1 < N) { const at = ['position', 'normal', 'color'].map(a => body.attributes[a].array); body = body.clone(); const to = ['position', 'normal', 'color'].map(a => body.attributes[a].array);
+      for (let i = n0; i < N; i += 3) if (C[i * 3] + C[i * 3 + 1] > 0.5) { at.forEach((A, k) => to[k].set(A.subarray(i * 3, i * 3 + 9), n1 * 3)); n1 += 3; } }
+    return rdMerge([rdPmCoarse(body, n1, PM_FAR_TRIS - wt, 0.05, n1 > n0 ? [[n0, n1]] : null), wg]);
   }
   // a kit body's outer shell (its first n vertices, non-indexed) in at most max triangles: its vertices of one colour in one cell of a grid
   // made one (their mean place and normal; colours never mixed: the paint's code, the glass, the lamps stay theirs), the triangles left
-  // flat or twice dropped; the cell grows from 1 cm until it fits
-  function rdPmCoarse(b, n, max) {
+  // flat or twice dropped; the cell grows from h0 (1 cm) until it fits
+  // (keep: [[a, b]] vertices that stay as they are, the panes' frames (glassFrames): laid after the rest, userData.kept how many)
+  function rdPmCoarse(b, n, max, h0, keep) {
+    if (keep && keep.length) {
+      const inK = (i) => keep.some(r => i >= r[0] && i < r[1]), pick = (f) => { const o = new THREE.BufferGeometry(), I = []; for (let i = 0; i < n; i++) if (f(i)) I.push(i);
+        for (const a of ['position', 'normal', 'color']) { const A = b.attributes[a].array, q = new Float32Array(I.length * 3); I.forEach((v, j) => { q[j * 3] = A[v * 3]; q[j * 3 + 1] = A[v * 3 + 1]; q[j * 3 + 2] = A[v * 3 + 2]; }); o.setAttribute(a, new THREE.BufferAttribute(q, 3)); } return [o, I.length]; };
+      const [K, k] = pick(inK), [R, r] = pick(i => !inK(i)), o = rdMerge([rdPmCoarse(R, r, max - k / 3, h0), K]); K.dispose(); R.dispose(); o.userData.kept = k; return o;
+    }
     const P = b.attributes.position.array, N = b.attributes.normal.array, C = b.attributes.color.array, cut = (a) => a.slice(0, n * 3);
     const mk = (p, nn, c) => { const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); o.setAttribute('color', new THREE.BufferAttribute(c, 3)); return o; };
     if (n / 3 <= max) return mk(cut(P), cut(N), cut(C));
-    for (let h = 0.01; h < 1; h *= 1.15) {
+    for (let h = h0 || 0.01; h < 1; h *= 1.15) {
       const cell = new Map(), acc = [], id = new Int32Array(n);
       for (let i = 0; i < n; i++) { const j = i * 3, k = Math.floor(P[j] / h) + ',' + Math.floor(P[j + 1] / h) + ',' + Math.floor(P[j + 2] / h) + ',' + C[j].toFixed(3) + ',' + C[j + 1].toFixed(3) + ',' + C[j + 2].toFixed(3);
         let q = cell.get(k); if (q === undefined) { q = acc.length / 10; cell.set(k, q); acc.push(0, 0, 0, 0, 0, 0, C[j], C[j + 1], C[j + 2], 0); }
@@ -7736,10 +7870,6 @@ const Render = (function () {
       return mk(p, nn, c);
     }
     return mk(cut(P), cut(N), cut(C));
-  }
-  function rdPmFarGeo(M) {
-    const g = new GB(), K = [0.08, 0.08, 0.09], B = RD_MG, L = M.len, W = M.wid, bx = (x, y, z, sx, sy, sz, col, top) => World.box(g, x, y, z, sx, sy, sz, 0, col, top || col, true);
-    bx(0, 0, 0, L * 0.78, 0.4, W * 0.94, K); bx(0, 0.24, 0, L, 0.54, W, B); bx(-L * 0.07, 0.78, 0, L * 0.48, 0.5, W * 0.84, GLASS, B); return g.geometry();
   }
   // the pieces off the traffic-only vehicles that are drawn on their shells (their Cars no views, updateRoad): two instanced meshes for all of
   // them, a buckled panel and a wheel, so forty cost what one does. RD_BIT: a panel's length along its car and its width across it (in the
@@ -7870,7 +8000,7 @@ const Render = (function () {
     if (k === 0) { World.box(g, xr - 0.03, S[r0].yt + S[r0].cr * 0.6, 0, 0.2, 0.04, S[r0].wt * 1.72, 0, B);   // (the hatch: the roof's spoiler, the aerial)
       rdRod(g, [xr + 0.1, S[r0].yt + S[r0].cr, 0], [xr - 0.14, S[r0].yt + S[r0].cr + 0.27, 0], 0.016, K); }
     if (k === 2) for (const sd of [-1, 1]) World.box(g, (xr + xw) / 2, top.yt + top.cr * 0.6 + 0.012, sd * top.wt * 0.84, xw - xr - 0.5, 0.04, 0.04, 0, [0.62, 0.64, 0.68]);   // (the SUV's roof rails)
-    return g.geometry();
+    rdFrames(g); return g.geometry();
   }
   // a body of sections (rdSecs): the shell of 12 points round each (the sill, the lower side, the belt, the roof's edge, its shoulder and
   // crown, mirrored: the sill's band in a darker tone, o.B2; the glass over a 'gf' or 'gr' stretch between the shoulders, the pillars in
@@ -7983,7 +8113,7 @@ const Render = (function () {
     g.quadO([xe - 0.016, 1.0, 0.03], [xe - 0.016, 1.0, 0.065], [xe - 0.016, 1.16, 0.065], [xe - 0.016, 1.16, 0.03], CH, [0, 1.1, 0]); });
     for (let i = 0; i < 5; i++) World.box(g, -2.2 + i * 0.62, 2.03, 0, 0.05, 0.03, 1.6, 0, B.map(c => c * 0.9), B, true);   // (the roof's ribs)
     rdAxles(g, S, [1.75, -1.85], 0.36, 0.24);
-    return hit ? rdHitShell(g, 2.65) : g.geometry();
+    rdFrames(g); return hit ? rdHitShell(g, 2.65) : g.geometry();
   }
   // a coach (11.8 x 2.5 m): a long band of windows in one dark frame, the raked windscreen with its divider and a blank panel over it, the
   // door on the right, the driver's window, the luggage bays' doors along the sides, the mirrors on their arms, the roof's unit with its
@@ -8011,7 +8141,7 @@ const Render = (function () {
     for (const x of [-2.0, -0.4]) g.quadO([x - 0.5, 3.386, -0.6], [x + 0.5, 3.386, -0.6], [x + 0.5, 3.386, 0.6], [x - 0.5, 3.386, 0.6], [0.3, 0.31, 0.34], [x, 3, 0]);
     for (const x of [2.6, -4.2]) World.box(g, x, 3.2, 0, 0.8, 0.05, 0.7, 0, LG, LG, true);
     rdAxles(g, S, [3.55, -3.0, -4.25], 0.52, 0.32, true);
-    return hit ? rdHitShell(g, 5.9) : g.geometry();
+    rdFrames(g); return hit ? rdHitShell(g, 5.9) : g.geometry();
   }
   // a truck and its semi-trailer (16.5 x 2.55 m: Los Caracoles' traffic): the cab-over cab in its colour with the roof's deflector, the
   // windscreen under a visor with its marker lamps, the doors with their handles and steps, the grille's bars, the bumper with its lamps
@@ -8061,7 +8191,7 @@ const Render = (function () {
     g.quadO([-8.206, 1.18, -0.02], [-8.206, 1.18, 0.02], [-8.206, 3.9, 0.02], [-8.206, 3.9, -0.02], K, [-7, 2.5, 0]);
     World.box(g, -8.15, 0.42, 0, 0.12, 0.16, W - 0.3, 0, AL);   // (the underrun bar, the plate over it)
     g.quadO([-8.262, 0.88, -0.26], [-8.262, 0.88, 0.26], [-8.262, 1.0, 0.26], [-8.262, 1.0, -0.26], PL, [0, 0.9, 0]); });
-    return hit ? rdHitShell(g, 8.25) : g.geometry();
+    rdFrames(g); return hit ? rdHitShell(g, 8.25) : g.geometry();
   }
   function rdBoxTruckGeo(hit) {   // a box truck (8.0 x 2.45 m, 7.5 t): the cab in its colour, the windscreen and side windows, the grille and bumper, lights, the
     // white-grey box behind, the front wheels and the twin rear ones
@@ -8075,7 +8205,7 @@ const Render = (function () {
       rdPt(g, R.wheelFL + r, () => wheelInto(g, 3.0, 0.48, sd * (hw - 0.2), 0.48, 0.3, K, [0.6, 0.62, 0.65])); rdPt(g, R.wheelRL + r, () => wheelInto(g, -1.7, 0.48, sd * (hw - 0.25), 0.48, 0.44, K, [0.6, 0.62, 0.65])); }
     World.box(g, -0.9, 1.0, 0, 6.2, 2.6, W, 0, TR, [0.82, 0.82, 0.8]); World.box(g, -0.9, 0.82, 0, 6.2, 0.18, W - 0.1, 0, [0.22, 0.22, 0.24]);
     rdPt(g, R.bumperR, () => World.box(g, -4.05, 0.32, 0, 0.12, 0.26, W - 0.1, 0, K));   // (the rear bumper)
-    return hit ? rdHitShell(g, 4.0) : g.geometry();
+    rdFrames(g, { gl: GL }); return hit ? rdHitShell(g, 4.0) : g.geometry();
   }
   function rdMotoGeo(col) {   // a motorbike: two wheels, the tank in its colour, the seat, the engine, the fork and bars, the lights; col: its paint (else the colour code)
     const g = new GB(), B = col || RD_MG, K = [0.08, 0.08, 0.09], S = [0.62, 0.64, 0.68];
@@ -8139,7 +8269,7 @@ const Render = (function () {
     return out;
   }
   function setupRoad(race) {
-    const trm = !!(race && race.tf && race.tf.trams && world && world.tramShow); if (world && world.tramShow) world.tramShow(trm);
+    const trm = !!(race && race.tf && race.tf.trams && world && world.tramShow); if (world && world.tramShow) { const out = !!(race && race.tfOut); world.tramShow(trm || out); if (out && !trm && world.tramGates) world.tramGates.visible = true; }   // (tfOut: the opened recording of a race in traffic: no standing trams, as in that race; the barrier's gaps shut)
     if (road) { if (road.trams) road.trams.dispose(); scene.remove(road.grp); for (const m of road.meshes) { m.geometry.dispose(); if (m.dispose) m.dispose(); } road.mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
       road = null; }
     if (!race || !race.tf) return;
@@ -8155,15 +8285,14 @@ const Render = (function () {
     // (the cars: one mesh for each of the traffic's kit types, js/cars/promet.js, rdKitTypes; drawn only when one of it is in view; none built:
     // the three old ones)
     const KT = rdKitTypes(), nk = KT.length;
-    const V = { car: nk ? KT.map((t, i) => mk(rdKitGeo(t.M), 20, matP, true)) : [mk(rdCarGeo(0), 40, matP, true), mk(rdCarGeo(1), 40, matP, true), mk(rdCarGeo(2), 24, matP, true)],
-      van: mk(rdVanGeo(), 24, matP, true), bus: mk(rdBusGeo(), 8, matP, true), truck: mk(rdTruckGeo(), 20, matP, true), box: mk(rdBoxTruckGeo(), 12, matP, true), moto: mk(rdMotoGeo(), 12, matP, true), bike: mk(rdBikeGeo(), 64, matP, false) };
+    const V = { car: nk ? KT.map((t, i) => mk(rdKitGeo(t.M), 30, matP, true)) : [mk(rdCarGeo(0), 40, matP, true), mk(rdCarGeo(1), 40, matP, true), mk(rdCarGeo(2), 24, matP, true)],
+      van: mk(rdVanGeo(), 36, matP, true), bus: mk(rdBusGeo(), 14, matP, true), truck: mk(rdTruckGeo(), 30, matP, true), box: mk(rdBoxTruckGeo(), 18, matP, true), moto: mk(rdMotoGeo(), 12, matP, true), bike: mk(rdBikeGeo(), 64, matP, false) };
     // (the damaged vans, buses and trucks: a mesh of each kind's finer shell, rdHitShell; the whole ones on their plain one, so the road without a
     // crash costs nothing more; drawn empty once, their points on the graphics card before the first crash)
-    const VH = new Map([[V.van, mk(rdVanGeo(0, true), 24, matP, true)], [V.bus, mk(rdBusGeo(true), 8, matP, true)], [V.truck, mk(rdTruckGeo(true), 20, matP, true)], [V.box, mk(rdBoxTruckGeo(true), 12, matP, true)]]);
+    const VH = new Map([[V.van, mk(rdVanGeo(0, true), 36, matP, true)], [V.bus, mk(rdBusGeo(true), 14, matP, true)], [V.truck, mk(rdTruckGeo(true), 30, matP, true)], [V.box, mk(rdBoxTruckGeo(true), 18, matP, true)]]);
     for (const im of VH.values()) im.onAfterRender = () => { im.userData.up = true; };
-    // (far: one mesh for all of them, a unit box scaled to each vehicle's length and width: one draw call however many models are in view)
-    const pmL = race.tf.pm || [], pmFar = pmL.length ? mk(rdPmFarGeo({ len: 1, wid: 1 }), Math.max(8, race.tf.veh.filter(v => v.pm).length), matP, true) : null;
-    const PM = new Map(pmL.map(M => [M, { near: mk(rdPmGeo(M), PM_NEAR, matP, true), far: pmFar }]));   // (the traffic-only vehicles: Core Traffic's pm)
+    // (the traffic-only vehicles: Core Traffic's pm; far: as many as there are of the model, an empty mesh is no draw call)
+    const PM = new Map((race.tf.pm || []).map(M => { const [a, b] = rdPmGeo(M); return [M, { near: mk(a, PM_NEAR, matP, true), far: mk(b, Math.max(1, race.tf.veh.filter(v => v.pm === M).length), matP, true) }]; }));
     const NP = 140, PG = pedGeos();
     PG.trunk.setAttribute('crewSkin', new THREE.InstancedBufferAttribute(new Float32Array(NP * 3), 3)); PG.head.setAttribute('crewSkin', new THREE.InstancedBufferAttribute(new Float32Array(NP * 3), 3));
     PG.farm.setAttribute('crewSkin', new THREE.InstancedBufferAttribute(new Float32Array(NP * 6), 3));
@@ -8176,7 +8305,7 @@ const Render = (function () {
     BL.renderOrder = 2;
     const bits = ownRnd(() => ({ L: [], m: [mk(rdBitGeo(), RD_BIT_N, matP, true), mk(rdBitWheelGeo(), RD_BIT_N, matP, true)] })); for (const im of bits.m) im.visible = false;   // (the pieces of the vehicles drawn on their shells: rdBits)
     scene.add(grp);
-    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, VH, KT, PM, pmFar, bits, pmV: new Map(), pmW: new Set(), P, NP, DG, DL, LS, BL, men: new Map(), hit: new Map(), n: { veh: 0, ped: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0 } };
+    road = { grp, meshes, mats: [matP, mat, matS, matL, matLs, matB], V, VH, KT, PM, bits, pmV: new Map(), pmW: new Set(), P, NP, DG, DL, LS, BL, men: new Map(), hit: new Map(), n: { veh: 0, ped: 0, grp: 0, cgrp: 0, yld: 0, ind: 0, dead: 0 } };
     if (trm) { road.trams = Tramvaj.view(THREE, race, world); grp.add(road.trams.grp); }
     rdWarm();
   }
@@ -8293,8 +8422,7 @@ const Render = (function () {
       return true; };
     const up = (im) => { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; const g = im.geometry.attributes; if (g.aCrush) { g.aCrush.needsUpdate = true; g.aDim.needsUpdate = true; if (g.aPane) g.aPane.needsUpdate = true; } };
     const sw = (im, v) => (v.dmg > 0 || rdSeen(v)) && Q.VH.has(im) ? Q.VH.get(im) : im;   // (hit, or its face pushed in: the finer shell)
-    const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc);   // (a traffic-only vehicle: near its shell, far the shared box at its size)
-      _rs.set(v.pm.len, 1, v.pm.wid); const r = put(q.far, v, v.pc); _rs.set(1, 1, 1); return r; };
+    const pmPut = (q, v, d2) => { if (d2 < PM_NEAR_D * PM_NEAR_D && (cnt.get(q.near) || 0) < PM_NEAR) return put(q.near, v, v.pc); return put(q.far, v, v.pc); };   // (a traffic-only vehicle: near its shell, far the same one coarser)
     if (Q.trams) Q.trams.update({ cx, cz, night: winU.value, wet: wetW, glows, rl, time });   // (the trams on their rails and their gates)
     for (const v of tf.veh) {
       if (v.off || v.hid || v.tram) continue; const dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > far) continue;
@@ -8400,7 +8528,7 @@ const Render = (function () {
     if (N) L.forEach((q, i) => { if (!(N[0] >> i & 1) || N[1] >> i & 1) return; N[1] |= 1 << i; if (W[q.part] && did.indexOf(q.part) < 0) fall(q.part, W[q.part]); });
   }
   function roadInfo() { const sh = (w) => { const m = road.VH.get(w), A = m.geometry.attributes, a = A.aDim.array, c = A.aCrush.array, o = { whole: w.count, n: m.count, pts: A.position.count, parts: A.aPart ? new Set(A.aPart.array).size : 0, lost: [], deep: 0, eye: [0, 0], gone: 0, panes: [], box: m.geometry.userData.panes }; for (let i = 0; i < m.count; i++) { if (A.aPane) o.panes.push(A.aPane.array[i]); const z = a[i * 4 + 2]; o.lost.push(z % RD_EYE); const e = Math.floor(z / RD_EYE) - 1, q = Math.floor(e / 31), u = (q - q % 2) / 100; if (e >= 0 && u > o.eye[0]) { o.eye = [u, (e % 31) / 15 - 1]; o.gone = q % 2; } for (let k = 0; k < 4; k++) o.deep = Math.max(o.deep, c[i * 4 + k]); } return o; };
-    return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: road.pmFar ? road.pmFar.count : 0, tris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }),
+    return road ? { sh: { van: sh(road.V.van), bus: sh(road.V.bus), truck: sh(road.V.truck), box: sh(road.V.box) }, veh: road.n.veh, ped: road.n.ped, pm: [...road.PM.values()].reduce((o, q) => (o.near += q.near.count, o.far += q.far.count, o.ftris = Math.max(o.ftris, q.far.geometry.attributes.position.count / 3), o.tris = Math.max(o.tris, q.near.geometry.attributes.position.count / 3), o), { near: 0, far: 0, tris: 0, ftris: 0, views: road.pmV.size, crush: road.n.crush || 0, bits: road.n.bits || 0, old: road.V.car.reduce((n, m) => n + m.count, 0) }),
     bikes: road.V.bike.count, boxes: road.V.box.count + road.VH.get(road.V.box).count, blood: road.BL.count, dead: road.n.dead, dogs: road.DG.count, leashes: road.LS.count / 2, groups: road.n.grp, cycGroups: road.n.cgrp, yielding: road.n.yld, indicators: road.n.ind } : null; }   // (tests)
 
   // the crowd's excitement (World's spectators and grandstands: they cheer, jump and put flags up): the lights going out, an overtake by the
@@ -9471,8 +9599,8 @@ const Render = (function () {
   }
   function kitLayH0(E) {
     const U = E.geo.userData, pa = E.geo.attributes.position.array, H = {};
-    for (const nm in U.ranges) { if (nm === 'body') continue; const R = U.ranges[nm], no = R.o[1] - R.o[0], n = no + R.i[1] - R.i[0]; if (!n) continue;
-      const P = new Float32Array(n * 3); let j = 0; for (const [a, b] of [R.o, R.i]) { if (b > a) { P.set(pa.subarray(a * 3, b * 3), j * 3); j += b - a; } }
+    for (const nm in U.ranges) { if (nm === 'body') continue; const R = U.ranges[nm], O = kitNoFrames(U, [R.o]), no = O.reduce((m, r) => m + r[1] - r[0], 0), n = no + R.i[1] - R.i[0]; if (!n) continue;
+      const P = new Float32Array(n * 3); let j = 0; for (const [a, b] of O.concat([R.i])) { if (b > a) { P.set(pa.subarray(a * 3, b * 3), j * 3); j += b - a; } }
       const cen = [0, 0, 0]; for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) cen[q] += P[i * 3 + q] / n;
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
       const q = kitLayQ(g, cen, no), w = new THREE.Vector3(); let lo = Infinity, hi = -Infinity;
@@ -13656,6 +13784,9 @@ const Render = (function () {
     if (v.charU && v.charU.value.w > 0) { v.charU.value.w = 0; try { charParts(v, 0); } catch (e) { /* (no parts to clean) */ } v.lampsOut = false; }   // (the soot off, before the materials go back)
     if (v.oAjar) for (const n of Object.keys(v.oAjar)) oldShut(v, n);   // (a lid or a door ajar, oldAjar: back in its place)
     if (v.hitU) { for (const q of v.hitU.value) q.w = 0; if (v.hitN) v.hitN.value = 0; } if (v.scrS) v.scrS.value.x = v.scrS.value.y = 0;   // (the knocks' marks and the side scrapes off the paint)
+    // (the broken panes' mesh off: its points and normals are the body's own, let go first, else dispose freed the body's buffers with it)
+    if (v.xtO) { const O = v.xtO; if (O.mesh.parent) O.mesh.parent.remove(O.mesh); O.g.deleteAttribute('position'); O.g.deleteAttribute('normal'); O.g.dispose(); O.mesh.material.dispose(); O.tex.dispose(); v.xtO = null; }
+    v.xtP = v.xtCut = v.xGl = null; if (v.gsXp) { v.xp = v.gsXp = false; if (v.kit) v.kit.xGlass = false; }
     const add = []; v.grp.traverse(o => { if (!U.kids.has(o)) add.push(o); });
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
@@ -13681,8 +13812,14 @@ const Render = (function () {
     if (v.loft && v.loft.lid && v.oPiece && v.oPiece.hood && v.det) v.loft.lid.visible = !v.det.visible;   // (a bought bonnet: the garage's lid, or the piece the race left)
     const c = { m: M, id: 0, isPlayer: true, vx: 0, vz: 0, speed: 0, dmg: s.dmg || 0, dz: a4(s.dz) || [0, 0, 0, 0], cd: a4(s.cd) || a4(s.dz) || [0, 0, 0, 0], roofDmg: s.roof || 0,
       lost, lightOut: a4(s.luc) || [0, 0, 0, 0], lamp1: s.lamp1 | 0, winOut: a4(s.okna) || [0, 0, 0, 0], wreck: { wl, fix: 0 }, detach: [], dents: [], repairN: 0, pitState: null, color: base.color, stripe: base.stripe, num: base.num || 0 };
+    // (a kit car's broken panes drawn as the race draws them, makeView's xPane: holes with shards along the frame, the inside behind them, not
+    // the old frosted pane; the cut in the paint only from the first broken one on, a whole car's material as it was. sipe: the panes out one
+    // by one, by their names, skodaZapis; an older save: whole groups)
+    const PL = Core.panesOf(M), sip = Array.isArray(s.sipe) ? s.sipe : null, xp = xPane(c) && !!v.kit && !!v.glassTris && v.body.material !== matCar && (!!(sip && sip.length) || c.winOut.some(Boolean));
+    if (sip && xPane(c)) { const out = PL.map(q => sip.indexOf(q.id) >= 0 ? 1 : 0); c.pane = { out, n: 0 }; c.winOut = c.winOut.map((x, g) => x && !PL.some((q, i) => q.g === g && out[i]) ? 1 : 0); }   // (a group noted broken with no pane of it named: the whole group)
     const car0 = v.car; v.car = c;
     try {
+      if (xp) { const m = v.body.material; v.xp = v.gsXp = true; if (!(m.defines && 'XT_CUT' in m.defines)) { m.defines = Object.assign({}, m.defines, { XT_CUT: '' }); m.needsUpdate = true; } xtPanes(v); }   // (the panes' planes as built, before the knocks)
       const red = Array.isArray(s.red) ? s.red : [], cd = c.cd, rn = v.kit ? v.body.geometry.userData.ranges || {} : {}; let ri = 0;
       if (Array.isArray(s.red) && M.aero) { c.aeroK0 = M.aero; c.wings = { z: [0, 0, 0, 0] }; }   // (a part that carries downforce goes by its own zones, Core.partDz, not kept: loose as the order says, not by the car's)
       const doRed = (i) => { for (; ri < red.length && red[ri][0] <= i; ri++) { const [, n, b] = red[ri];   // (udRed: what came loose, the roof's steps before knock i)
@@ -13691,7 +13828,9 @@ const Render = (function () {
       (Array.isArray(s.udarci) ? s.udarci : []).forEach((d, i) => { doRed(i); if (!d || !Number.isFinite(d.lx) || !Number.isFinite(d.lz)) return; applyDent(v, d); if (!d.old && XT_MIN.has(M.id) && v.kit) { xtRoofKnock(v, d); if (v.xtR && v.xtR.rf.due) xRoofApply(v, v.xtR); } });   // (its roof field drawn after each knock, as the race's frame does)
       doRed(Infinity);
       for (let k = 0; k < 4; k++) if (wl >> k & 1) v.wheelOff[k] = 1;
-      ownRnd(() => updateParts(v, c, 0, 0, 0, 0));
+      const q0 = xQuiet; xQuiet = true; try { ownRnd(() => updateParts(v, c, 0, 0, 0, 0)); } finally { xQuiet = q0; }   // (no shards on the ground here)
+      if (xp && v.xtP) { for (let n = 0; n < XT_KEYS.length && XT_KEYS.some(k => v.xtP[k] && v.xtP[k].dirty); n++) xtFlush(v); kitLod(v, c);   // (every pane's picture at once: no frame after this one draws them; the inside behind the holes)
+        if (v.xtO) { const m = v.xtO.mesh.material, b = v.body.material; if (b.envMap) m.envMap = b.envMap; m.clippingPlanes = b.clippingPlanes; } }   // (the room's reflection and the lift's cut, as the body's)
     } catch (e) { if (window.console) console.warn('garageState: ' + e.message); }
     v.car = car0;
     if (v.dirtU && Number.isFinite(s.k)) v.dirtU.value = s.k; if (v.dirtW && Number.isFinite(s.blato)) v.dirtW.value = s.blato;
@@ -13722,7 +13861,7 @@ const Render = (function () {
   }
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck
   function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
-  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit)
+  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over && over !== 2, gar: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit; 2: in the body as in the race, for a car the race damaged: they dent and leave with it, garageState)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
   function* garagePrep(M, deli, pic) { if (!M || !M.kit) return; kitDeliMax = 24; const E = yield* kitEntryG(M, pic || carHi, deli); yield; kitWheels(E, true); yield; }

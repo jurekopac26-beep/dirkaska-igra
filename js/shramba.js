@@ -232,6 +232,7 @@ const Shramba = (function () {
     const d = r.dirka = Object.assign({}, r.dirka); st(d, ['k', 'blato', 'scr', 'wl', 'roof', 'dmg', 'lamp1', 'xOn']); po4(d, ['luc', 'okna', 'dz', 'cd', 'char']); imena(d);
     if ('udarci' in d) d.udarci = Array.isArray(d.udarci) ? d.udarci.map(e => jeObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && Number.isFinite(e.amt) ? e : {}) : [];   // (a broken knock empty, not gone: red counts them)
     if ('red' in d) { if (Array.isArray(d.red)) d.red = d.red.filter(q => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && typeof q[1] === 'string' && q[1].length < 40); else delete d.red; }
+    if ('sipe' in d) { if (Array.isArray(d.sipe)) d.sipe = d.sipe.filter(n => typeof n === 'string' && n.length < 40); else delete d.sipe; }
     if ('strgi' in d && !(Array.isArray(d.strgi) && d.strgi.every(Number.isFinite))) delete d.strgi;
     return r;
   }

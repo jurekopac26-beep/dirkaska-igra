@@ -50,7 +50,7 @@
   }
 
   /* ---- the ground ---- */
-  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37];
+  const GRAVEL = [0.6, 0.56, 0.47], GRAVEL2 = [0.49, 0.45, 0.37], BLATO = [0.2, 0.185, 0.18];   // (BLATO: the grey-brown tidal mud under the mangroves, the tenth round)
   L.satL = 0.36;   // (the look's own satellite picture, a single scene, has clouds in it: white ground by the road; its brightness capped)
   // the blocks by the road and the ground's own rock: Koror's hills are weathered volcanic breccia and tuff with deep soils over them (docs/proge/koror.md,
   // »Šesti krog«), not bare pale limestone: one brownish grey in seven strengths (its exact proportion marks the blocks for materials(), below)
@@ -62,6 +62,7 @@
     const P = API.VR;
     if (c[1] > c[0] * 1.04 && c[1] > c[2] * 1.1) {   // the green: one family of olive and deep greens for the grass, the scrub's and the wood's floor (it was a bright even green, away from the verges')
       const m = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, u = P.n3(x * 0.35 + 5, z * 0.35 - 9), k = 0.8; c[0] = lerp(c[0], m * lerp(0.86, 1.04, u), k); c[1] = lerp(c[1], m * lerp(1.17, 1.12, u), k); c[2] = lerp(c[2], m * lerp(0.56, 0.5, u), k); }
+    const w = L.mang10 ? L.mang10(x, z) * sstep(1.5, 4, dd) : 0; if (w > 0) { const k = w * lerp(0.75, 0.95, P.n3(x * 0.8 + 3, z * 0.8 - 21)), t = lerp(0.82, 1.2, P.n3(x * 0.3 - 40, z * 0.3 + 15)); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], BLATO[q] * t, k); if (w > 0.5) return; }
     const b = bare(x, z) * lerp(0.25, 1, sstep(3, 13, dd)); if (b < 0.06) return;
     const k = 0.88 * sstep(0.3, 0.68, b + (P.n2(x * 0.9 + 11, z * 0.9 - 7) - 0.5) * 0.5), m = P.n3(x + 31, z - 17);
     for (let q = 0; q < 3; q++) c[q] = lerp(c[q], lerp(GRAVEL2[q], GRAVEL[q], m), k);
@@ -123,36 +124,40 @@
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
-  // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and each clump a dark heart under sprays of leaves that stand out of it.
-  // open: loose clumps in storeys with sky between them; else a dense dome (as a mango's)
-  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again, spray for spray, for further off: 1 one kite for every two sprays, 2 one for every
-  // LV[2][0] sprays, larger, 3 the hearts alone; 4 what casts its shadow. LV: [every how many sprays, their size, the hearts' size, how much of the leaves' colour they take]
-  const LV = [[1, 1, 0.74, 0], [2, 1.36, 0.78, 0.12], [6, 2, 0.86, 0.45], [99, 1, 1, 0.75], [3, 1.6, 0.78, 0]];
+  // a broadleaf, one unit tall and wide: a short trunk, boughs into every clump, and the crown a heap of rounded clumps (gruca), as the island's wood looks from
+  // above on the photographs: lit on top, dark in the creases between them, a few sprays of leaves standing out of each (the tenth round; before, long hanging sprays
+  // covered the clumps and every tree was a stack of drooping umbrellas). open: flat clumps in storeys with sky between them (as a sea almond's); else a dense dome (a mango's)
+  // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again for further off: 1 plainer, 2 and 3 the clumps alone; 4 what casts its shadow
+  // LV: [the lumps a clump is heaped of, a lump's sides, its rings, the clump's sprays, their size]
+  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 0, 1], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 4, 2, 3, 1.9];   // (LV0: on NIZKA)
+  const VENCI = [[[0.74, 0.62, 0.98], [0.14, 1, 0.66], [-0.5, 0.84, 0.3]], [[0.42, 0.9, 0.86], [-0.46, 0.86, 0.34]]];   // (the rings of a clump: [height, reach, shade])
+  // a clump: a dome of M sides; c its leaves' colour. Its mark (leafMarks): 1 at its foot to 2 on its top, in the heart's place: the material draws leaves on it
+  function gruca(b, LM, x, y, z, r, sy, c, M, rings, R) {
+    const a0 = R() * TAU, inn = [x, y - r * sy * 0.3, z], put = (dx, h, dz, k) => { const l = Math.hypot(dx, h / sy, dz) || 1, t = clamp(h * 0.5 + 0.5, 0, 1);
+      return LM.m(b.v(x + dx * r, y + h * r * sy, z + dz * r, dx / l, Math.max(h / sy / l, -0.2) + 0.12, dz / l, [c[0] * k * (0.94 + 0.14 * t), c[1] * k, c[2] * k * (1.06 - 0.14 * t)]), 1.3 + 0.7 * h, 0, -2); };
+    let up = null; const top = put((R() - 0.5) * 0.2, 1, (R() - 0.5) * 0.2, 1.22);
+    for (const [h, e, k] of VENCI[3 - rings]) {
+      const row = []; for (let q = 0; q < M; q++) { const a = a0 + (q + h * 0.5 + (R() - 0.5) * 0.35) / M * TAU, m = e * (0.86 + 0.28 * R()); row.push(put(Math.cos(a) * m, h + (R() - 0.5) * 0.18, Math.sin(a) * m, k * (0.9 + 0.2 * R()))); }
+      for (let q = 0; q < M; q++) { const q1 = (q + 1) % M; if (!up) b.t(top, row[q], row[q1], inn); else { b.t(up[q], row[q], row[q1], inn); b.t(up[q], row[q1], up[q1], inn); } }
+      up = row; }
+  }
   function crownGeo(seed, open, lv = 0) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), bark = [0.36, 0.32, 0.26], dark = [0.115, 0.215, 0.07], fk = open ? 0.4 : 0.3;
-    const K = open ? [[0.02, 0.86, 0, 0.17], [0.27, 0.7, 0.08, 0.17], [-0.2, 0.74, 0.18, 0.16], [-0.18, 0.62, -0.23, 0.18], [0.14, 0.56, -0.27, 0.15], [0.12, 0.52, 0.29, 0.15]]
-      : [[0, 0.78, 0, 0.22], [0.24, 0.62, 0.1, 0.21], [-0.08, 0.6, 0.26, 0.21], [-0.26, 0.6, -0.04, 0.21], [0.06, 0.61, -0.25, 0.22]];
-    const [EV, EL, HR, HM] = LV[lv];
+    const b = new API.AB(), LM = leafMarks(b), bark = [0.36, 0.32, 0.26], fk = open ? 0.4 : 0.3, sy = open ? 0.56 : 0.78, [N, M, rings, S, EL] = low() ? LV0 : LV[lv];
+    const K = (open ? [[0.03, 0.89, 0.02, 0.15], [0.2, 0.8, 0.09, 0.16], [-0.17, 0.81, 0.12, 0.16], [-0.03, 0.78, -0.2, 0.165], [0.3, 0.67, -0.12, 0.16], [0.1, 0.66, 0.31, 0.16], [-0.31, 0.68, -0.08, 0.165], [-0.2, 0.64, 0.32, 0.14],
+      [0.16, 0.6, -0.34, 0.14], [0.37, 0.55, 0.16, 0.13], [-0.27, 0.55, -0.31, 0.13]]
+      : [[0.02, 0.83, -0.01, 0.18], [0.2, 0.74, 0.08, 0.17], [-0.05, 0.73, 0.2, 0.17], [-0.2, 0.75, -0.03, 0.175], [0.04, 0.73, -0.21, 0.17], [0.31, 0.6, -0.11, 0.155], [0.2, 0.6, 0.27, 0.155], [-0.23, 0.62, 0.23, 0.155],
+        [-0.31, 0.58, -0.15, 0.15], [-0.14, 0.59, -0.32, 0.145], [0.21, 0.57, -0.3, 0.145]]).slice(0, lv === 3 ? 9 : 11);
     tube(b, [0, -0.03, 0], [0.01, fk, 0.01], 0.034, 0.024, lv > 1 ? 3 : 5, bark);
-    const N = low() ? 8 : open ? 42 : 46;
-    K.forEach(([x, y, z, r], q) => {
-      if (lv < 2) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
-      LM.core(() => API.aPuff(b, x, y, z, r * (low() ? 0.96 : HR), 0.76, low() ? [0.16, 0.285, 0.092] : dark.map((v, i) => lerp(v, [0.2, 0.31, 0.11][i], HM)), R, 0.3, 0.6, 1.25));
-      for (let k = 0; k < N; k++) {   // the sprays, evenly round the clump (a golden spiral), none straight under it
-        const h = 1 - (k + 0.5) / N * 1.45, a = k * 2.39996 + q + R() * 0.5, s = Math.sqrt(Math.max(0, 1 - h * h)), dx = Math.cos(a) * s, dz = Math.sin(a) * s, tx = -Math.sin(a), tz = Math.cos(a);
-        const l = r * (low() ? 0.8 : 0.52 * EL) * (0.8 + R() * 0.5), w = l * (0.34 + R() * 0.12), g = r * 0.6, X = x + dx * g, Y = y + h * g * 0.8, Z = z + dz * g, v = (0.76 + R() * 0.5) * (0.92 + 0.2 * h + 0.25 * (y - 0.6));
-        // each lies along the clump like a shingle, pointing out and down its slope, turned a little to one side, its tip hanging
-        const T0 = (R() - 0.5) * 1.3; if ((k + q) % EV) continue; const nx = dx * 0.75 + tx * T0 * 0.7, nz = dz * 0.75 + tz * T0 * 0.7, dn = h > 0.55 ? 0.1 : -0.35 * s, px = -nz, pz = nx, c1 = [0.185 * v, 0.29 * v, 0.1 * v], c2 = [0.24 * v, 0.345 * v, 0.125 * v], ny = 0.5 + 0.6 * Math.max(0, h);
-        const at = (f, u, o, c, q) => b.v(X + nx * l * f + px * o, Y + u, Z + nz * l * f + pz * o, dx * 0.7 + px * q, ny, dz * 0.7 + pz * q, c), under = [x, y - r, z];
-        if (!low() && !lv) {   // a spray of three pointed leaves
-          const ft = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.66), 0);
-          for (const [f, o, e] of [[1, 0.1 * w, 1], [0.78, 1.25 * w, 0.88], [0.74, -1.2 * w, 1.1]]) { const e2 = c2.map(q => q * e), sd = Math.sign(o), a1 = at(0.5 * f, l * (0.2 + dn * 0.4), o * 0.55 + w * 0.5, c1, 0.35), a2 = at(0.5 * f, l * (0.17 + dn * 0.4), o * 0.55 - w * 0.5, c1, -0.35), a3 = at(f, l * (dn - 0.12), o, e2, sd * 0.2), id = k * 3 + q * 7 + e * 10;
-            LM.m(ft, 0, 0, id); LM.m(a1, 0.5, 1, id); LM.m(a2, 0.5, -1, id); LM.m(a3, 1, 0, id);
-            b.t(ft, a1, a2, under); b.t(a1, a3, a2, under); }
-          continue; }
-        const i0 = at(-0.15, 0.02 * l, 0, c1.map(e => e * 0.72), 0), i1 = at(0.45, l * (0.2 + dn * 0.4), w, c1, 0.35), i2 = at(0.45, l * (0.2 + dn * 0.4), -w, c1, -0.35), i3 = at(1, l * (dn - 0.12), 0, c2, 0), id = k * 3 + q * 7;
-        LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id);
-        b.t(i0, i1, i2, under); b.t(i1, i3, i2, under); } });
+    K.forEach(([x, y, z, r], q) => { const R = rng(seed + 97 * q), v = (low() ? 1.04 : 0.8) + 0.36 * R(), w = R(), c = [0.152 * v * (0.84 + 0.34 * w), 0.27 * v, 0.098 * v * (1.12 - 0.26 * w)];   // (every clump of its own green)
+      if (lv < 2 && (q & 1 || !low())) tube(b, [0.01, fk - 0.02, 0.01], [x * 0.9, y - r * 0.35, z * 0.9], 0.016, 0.008, 3, bark);
+      if (N < 2) gruca(b, LM, x, y, z, r, sy, c, M, rings, R);
+      else for (let k = 0; k < N; k++) { const h = 1 - (k + 0.3) / N * 1.3, a = k * 2.39996 + q * 1.7 + R() * 0.6, s = Math.sqrt(1 - h * h) * r, e = (0.8 + 0.26 * R()) * (0.9 + 0.16 * h), g = N > 3 ? 1 : 1.18;   // (a golden spiral over the clump's upper side)
+        gruca(b, LM, x + Math.cos(a) * s * 0.6, y + h * r * sy * 0.56, z + Math.sin(a) * s * 0.6, r * (0.46 + 0.2 * R()) * g, sy * (0.9 + 0.3 * R()), [c[0] * e * (0.88 + 0.24 * R()), c[1] * e, c[2] * e], M, rings, R); }
+      for (let k = 0; k < S; k++) {   // the sprays: round the clump's upper side (a golden spiral), out along it and a little up, each a leaf of leaflets
+        const h = 0.9 - (k + 0.5) / S * 0.95, a = k * 2.39996 + q + R() * 0.7, s = Math.sqrt(1 - h * h), t = a + (R() - 0.5) * 1.2, dx = Math.cos(a) * s, dz = Math.sin(a) * s, nx = Math.cos(t), nz = Math.sin(t), l = r * 0.36 * EL * (0.75 + R() * 0.5), w = l * (0.32 + R() * 0.1);
+        const X = x + dx * r * 0.9, Y = y + h * r * sy * 0.94, Z = z + dz * r * 0.9, e = (1.05 + R() * 0.5) * (0.8 + 0.3 * h), up = 0.1 + 0.35 * h + R() * 0.2, c1 = c.map(u => u * e), c2 = [c1[0] * 1.24, c1[1] * 1.16, c1[2] * 1.1], id = k * 3 + q * 7;
+        const at = (f, o, u, col) => b.v(X + nx * l * f - nz * o, Y + l * u, Z + nz * l * f + nx * o, dx * 0.7, 0.5 + 0.5 * h, dz * 0.7, col), i0 = at(-0.1, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.45, w, up * 0.7, c1), i2 = at(0.45, -w, up * 0.7, c1), i3 = at(1, 0, up * 0.8, c2), un = [X, Y - 1, Z];
+        LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); } });
     return LM.geo();
   }
   // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
@@ -187,7 +192,7 @@
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
-    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, [0.8 + r2 * 0.5 - r4 * 0.12, 0.8 + r4 * 0.26, 0.8 + r3 * 0.4]];
+    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.86 + r2 * 0.34), v, v * (0.84 + r3 * 0.24)])(0.82 + r4 * 0.36)];
     if (dd < 7) return sp === 0 ? leaf() : [sp, hgt, wid, col];
     if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) {
       if (c !== 0 && r4 > 0.45 && nearHouse(x, z)) { const h = 7 + r3 * 5; return [own + first + 6, h, h, [0.94 + r2 * 0.2, 0.96 + r3 * 0.1, 0.94]]; }   // the gardens' betel palms among the coconuts
@@ -504,7 +509,7 @@
 
   /* ---- the materials from close by (above NIZKA; all in the shaders of the scenery and of the verges, no picture, no draw call more) ---- */
   // Which surface a face is stands in the length of its normal, which the light does not see (it takes the normal's direction only):
-  // 2-2.9 a tin roof (the decimals: how rusty), 3-3.9 a painted wall (the decimals: the height over the floor, -10 to 10 m), 4.2 stone, 4.6 concrete, 5 a mown lawn,
+  // 2-2.9 a tin roof (the decimals: how rusty), 3-3.9 a painted wall (the decimals: the height over the floor, -10 to 10 m), 4.2 stone, 4.6 concrete, 5 a mown lawn, 7.6 a bank of dumped stones,
   // 40 a block of rock by the road (far above the others: its normals are rounded, so between the corners the length falls).
   // Palau 2012, the census: houses of concrete blocks or on concrete foundations under metal roofs (docs/proge/koror.md, »Peti krog«)
   const FP = L.stavbe5 = [];   // (the footprints of the halls and of the park's houses: { x, z, L, W, ang, y0, y1 }, js/world-koror.js and js/world-realizem15-koror.js)
@@ -513,6 +518,8 @@
   const K5 = ['vec3 k5C() { return - vec3( dot( viewMatrix[ 0 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 1 ].xyz, viewMatrix[ 3 ].xyz ), dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz ) ); }',
     'float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
     'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
+    // (stones lying close together: how far it is to the gap, the stone's number, how much its side here faces the sun, look.sunOff of the track)
+    'vec3 k5B( vec2 p ) { vec2 i = floor( p ), f = p - i, w = vec2( 0.0 ); float d = 8.0, e = 8.0, s = 0.0; for ( int a = -1; a < 2; a ++ ) for ( int b = -1; b < 2; b ++ ) { vec2 g = vec2( float( a ), float( b ) ), r = g + 0.12 + 0.76 * vec2( k5H( i + g ), k5H( i + g + 37.0 ) ) - f; float q = dot( r, r ) - 0.34 * k5H( i + g + 13.0 ); if ( q < d ) { e = d; d = q; w = r; s = k5H( i + g + 71.0 ); } else if ( q < e ) e = q; } return vec3( sqrt( e + 0.34 ) - sqrt( d + 0.34 ), s, dot( w, vec2( 0.78, 0.62 ) ) ); }',
     // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
     'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 32.0, 100.0, d );',
     '  c *= ( 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n ) ) * mix( vec3( 0.8, 0.88, 0.86 ), vec3( 1.2, 1.1, 1.06 ), k5N( p * 0.045 + 2.0 ) );',
@@ -529,11 +536,13 @@
     '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ), p, d );',
     '  if ( s < 0.998 ) b = c.r > c.b * 1.12 ? k5S( mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ), p, d ) : c * ( 0.84 + 0.32 * k5N( p * 6.0 ) );',
     '  return mix( b, g, s ); }',
-    // the slopes under the forest (q: how steep, 0–1): the grass thinner, brown litter and bare red-brown clay between the ferns, darker hollows and little ledges washed out across the fall
-    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec2 u = p + h * vec2( 0.62, 0.48 ); float a = k5N( u * 6.0 ), b = k5N( u * 1.5 + 17.0 ), e = k5N( u * 0.4 + 29.0 ), w = k5N( u * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5N( u * vec2( 15.0, 11.0 ) + 9.0 );',
-    '  vec3 g = c * ( 0.74 + 0.34 * b + 0.3 * n * ( a - 0.5 ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
-    '  vec3 l = mix( vec3( 0.21, 0.19, 0.105 ), vec3( 0.29, 0.225, 0.135 ), w ) * ( 0.62 + 0.5 * a + 0.4 * n * ( f - 0.5 ) );',
-    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * abs( fract( h * 0.55 + 1.6 * e ) - 0.5 ) ) ), q ); }',
+    // the same noise in space (on a steep bank a pattern laid out in plan runs into long streaks down the fall)
+    'float k5D( vec3 p ) { float i = floor( p.z ), f = p.z - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( k5N( p.xy + i * vec2( 37.0, 17.0 ) ), k5N( p.xy + ( i + 1.0 ) * vec2( 37.0, 17.0 ) ), f ); }',
+    // the slopes under the forest (q: how steep, 0–1): the grass thinner, and between the ferns the bare reddish-brown soil of the island's weathered breccia, with its lumps, darker hollows and little ledges washed out across the fall
+    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec3 u = vec3( p, h ); float a = k5D( u * 5.0 ), b = k5D( u * 1.5 + 17.0 ), e = k5D( u * vec3( 0.4, 0.4, 0.5 ) + 29.0 ), w = k5N( p * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5D( u * vec3( 13.0, 13.0, 9.0 ) + 9.0 ), t = abs( fract( h * 0.55 + 1.6 * e ) - 0.5 );',
+    '  vec3 g = c * ( 0.74 + 0.34 * b + n * ( 0.34 * ( a - 0.5 ) + 0.3 * ( f - 0.5 ) ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
+    '  vec3 l = mix( vec3( 0.24, 0.17, 0.105 ), vec3( 0.335, 0.235, 0.15 ), w ) * ( 0.6 + 0.5 * a + 0.4 * n * ( f - 0.5 ) ); l = mix( l, vec3( 0.27, 0.25, 0.2 ) * ( 0.7 + 0.6 * f ), 0.8 * smoothstep( 0.62, 0.72, b ) ) * ( 0.8 + 0.2 * smoothstep( 0.0, 0.3, t * 2.0 ) );',
+    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * t ) ), q ); }',
     // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
     'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 );',
     '  c = mix( c, vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
@@ -550,8 +559,8 @@
     ' return vec2( e < 0.05 ? 1.0 : t < 0.09 ? -1.0 : 1.02 - 0.62 * e * ( 0.8 + 0.4 * h ) - f, e < 0.05 ? 1.45 : mix( 0.95, 0.68 + 0.55 * h, n ) * ( 1.0 - 0.25 * n * f ) ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace('#include <color_fragment>', '#include <color_fragment>\n' + fs); };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 5600.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs])); };   // (m: after the asphalt's own tone, which would tint the grass as well)
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
@@ -569,6 +578,30 @@
       '  c = k5Z( c, p, d );',
       '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob) +
       '  diffuseColor.rgb = c; }', 'attribute vec4 k5E;\nvarying vec4 k5T;\nvarying vec2 k5Q;', 'varying vec4 k5T;\nvarying vec2 k5Q;');
+    return nv;
+  }
+  // the side roads of the map (World.cesta.stranske's strips, rows of five points across): a driveway of crushed coral as the cars leave it, two pale wheel tracks, grass
+  // and dirt between them, the grass growing in over both edges; a street of asphalt only gets a ragged edge. k5E: the ground's colour, the metres off the middle; k5F:
+  // how steep the ground is (as the terrain's own), the half width, the metres from the mouth and those left to the end. On NIZKA only the colours run over into the ground
+  function dovozi(k, fine) {
+    const M = API.pkGMean, G = new Set(); let nv = 0;
+    k.root.traverse((o) => { if (!o.isMesh || !o.userData.stranska) return;
+      const { position: P, uv: U, color: C, normal: N } = o.geometry.attributes, e = new Float32Array(P.count * 4), f = new Float32Array(P.count * 4); let end = 0;
+      for (let i = P.count - 5; i >= 0; i -= 5) { const mid = U.getX(i + 2) * 8, hw = mid - U.getX(i) * 8, s = U.getY(i + 2) * 8; if (i === P.count - 5 || U.getY(i + 7) * 8 < s) end = s;
+        for (let j = 0; j < 5; j++) { const q = i + j, t = API.plGCol(P.getX(q), P.getZ(q)), m = (j & 1 ? 0 : j === 2 ? 0.3 : 0.75) * sstep(0.5, 4, s);
+          e.set([t[0] * M, t[1] * M, t[2] * M, U.getX(q) * 8 - mid], q * 4); f.set([sstep(0.78, 0.5, N.getY(q)), hw, U.getY(q) * 8, end - U.getY(q) * 8], q * 4);
+          if (!fine && hw < 3.6) C.setXYZ(q, lerp(C.getX(q) * 0.92, t[0] * 1.2, m), lerp(C.getY(q) * 0.92, t[1] * 1.2, m), lerp(C.getZ(q) * 0.9, t[2] * 1.2, m)); } }
+      nv += P.count; C.needsUpdate = true; if (!fine) return;
+      o.geometry.setAttribute('k5E', new THREE.BufferAttribute(e, 4)); o.geometry.setAttribute('k5F', new THREE.BufferAttribute(f, 4)); G.add(o.material); });
+    for (const m of G) wrap(m, 'm', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy; k5T = k5E; k5U = k5F;', ['{ vec2 p = k5Q.xy; vec3 c = diffuseColor.rgb, t = k5T.rgb; ' + TRAVA,
+      '  float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ), e = k5N( p * 0.4 + 41.0 ), o = abs( k5T.w + 0.6 * ( k5N( vec2( k5U.z * 0.1, 3.0 ) ) - 0.5 ) ), r = k5U.y - abs( k5T.w ), m = smoothstep( 0.6, 4.0, k5U.z ), h = 0.05 + fwidth( r ), v, g;',
+      '  if ( k5U.y < 3.6 ) { float w = 1.0 - smoothstep( 0.2, 0.52, abs( o - 0.82 ) + 0.2 * ( b - 0.5 ) ), n = 1.0 - smoothstep( 14.0, 45.0, d );',
+      '    vec3 s = mix( c * ( 0.7 + 0.2 * b ), vec3( 0.47, 0.42, 0.33 ) * ( 0.75 + 0.5 * a ), 0.3 + 0.35 * e + 0.3 * ( 1.0 - smoothstep( 0.3, 1.0, r ) ) );',
+      '    s = mix( s, c * 0.9 * ( 1.0 - 0.28 * smoothstep( 0.6, 0.8, k5N( p * 0.75 + 5.0 ) ) ), w ) * ( 1.0 + n * ( 0.3 * k5H( floor( p * 15.0 ) ) - 0.15 ) ); c = mix( c, s, m );',
+      '    v = mix( 0.2, 0.3 + 0.9 * b + 0.25 * a, m ); g = m * ( 1.0 - smoothstep( 0.1, 0.34, o + 0.3 * ( a - 0.5 ) ) ) * smoothstep( 0.38, 0.56, 0.6 * b + 0.4 * e );',
+      '  } else { v = 0.14 + 0.3 * b; g = 0.0; }',
+      '  g = max( g, max( 1.0 - smoothstep( v - h, v + h, r ), 1.0 - smoothstep( 0.5, 5.0, k5U.w + 3.0 * ( b - 0.5 ) ) ) );',
+      '  if ( g > 0.002 ) { t = mix( k5Z( t, p, d ), t, k5U.x ); if ( k5U.x > 0.01 ) t = k5L( t, p, k5Q.z, k5U.x, d ); c = mix( c, t, g ); } diffuseColor.rgb = c; }'].join('\n'), 'attribute vec4 k5E;\nattribute vec4 k5F;\nvarying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;', 'varying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;');
     return nv;
   }
   function materials(k) {
@@ -603,7 +636,9 @@
       n.skal += I.length; }
     wrap(k.matV, 's', 'k5V = dot( normal, normal ) > 8100.0 ? vec3( normal.x, abs( normal.y ), normal.z ) : normal;', ['float k5M = length( k5V );', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n );',
-      '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb * 1.5, vOuW, 2.1 ), n );',
+      '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k5V.y < - 3.9; vec3 c = k7C( diffuseColor.rgb * 1.5, vOuW, m ? 3.3 : 2.1 );',
+      // (the clumps of a mangrove's crown, js/world-koror.js: at their foot and where they turn away only the leaves stay, so their outline is ragged)
+      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.78 && ( k5V.y > - 17.0 || dot( vec3( k5V.x, - k5V.y, k5V.z ), normalize( k5C() - vOuW ) ) < 0.36 * k5M ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, n ); }',
       '} else if ( k5M > 1.5 ) {',
       '  vec3 n = k5V / k5M, p = vOuW, W = fwidth( vOuW ), c = diffuseColor.rgb; float d = length( p - k5C() ), g = dot( c, vec3( 0.3, 0.55, 0.15 ) );',
       '  if ( k5M > 8.0 ) {',   // rock by the road: rough, cracked, stained red by the soil over it at its sides and foot, moss and small plants on what faces up
@@ -612,16 +647,20 @@
       '    c = mix( c, vec3( 0.36, 0.23, 0.14 ) * ( 0.6 + 0.8 * b ), 0.7 * smoothstep( 0.42, 0.7, 0.6 * k5N( u * vec2( 1.3, 0.35 ) + 9.0 ) + 0.4 * a ) );',
       '    c *= 1.0 - 0.5 * ( 1.0 - smoothstep( 0.0, 0.045, r ) );',
       '    c = mix( c, vec3( 0.17, 0.25, 0.08 ) * ( 0.6 + 0.5 * e + 0.4 * b ), 0.9 * smoothstep( 0.45, 0.72, 0.55 * n.y + 0.45 * k5N( p.xz * 0.9 + 4.0 ) + 0.18 * ( b - 0.5 ) ) );',
-      '  } else if ( k5M < 2.95 ) {',   // the sheets of the roof (0.9 m broad, 2.6 m long, each with its own fading), their ribs, laps and screws' rust, streaks of rust and dirt down the slope
-      '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, q = u / 0.9, i = floor( q ), r = v / 2.6 + 0.5 * mod( i, 2.0 ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
+      '  } else if ( k5M > 6.0 ) {',   // the bank of dumped stones: each its own grey, lighter on its side to the sun, dark gaps between them, dark and green where the tide wets them
+      '    vec3 s = k5B( p.xz * 2.5 + 0.5 * vec2( k5N( p.xz * 2.3 ), k5N( p.xz * 2.3 + 5.0 ) ) ); float a = k5N( p.xz * 9.0 ), f = 1.0 - smoothstep( 30.0, 80.0, d ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( s.y - 0.5 );',
+      '    c *= mix( vec3( 0.76 ), ( 0.62 + 0.52 * s.y ) * ( 1.0 + 0.7 * s.z ) * mix( 0.3, 1.0, smoothstep( 0.015, 0.13, s.x ) ) * ( 0.8 + 0.4 * a ) * mix( vec3( 1.0 ), vec3( 1.03, 0.97, 0.88 ), step( 0.6, fract( s.y * 7.0 ) ) ), f );',
+      '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.03, 0.2, t ) ) );',
+      '  } else if ( k5M < 2.95 ) {',   // the corrugated sheets of the roof, running straight down the slope (0.8 m broad, 5.2 m long, each a little differently faded), their fine waves, the laps and the rust below them, streaks of rust and dirt down the slope
+      '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, i = floor( u / 0.8 ), r = v / 5.2, f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c = mix( c, vec3( g ) * vec3( 1.12, 1.08, 1.02 ) + 0.03, 0.12 + 0.4 * w * k5N( p.xz * 0.45 ) );',
-      '    c *= 0.965 + 0.07 * k5H( vec2( i, floor( r ) ) );',
-      '    float e = abs( fract( u / 0.45 ) - 0.5 ) * 2.0; c *= 1.0 + f * ( 1.0 - smoothstep( 0.18, 0.5, dot( W.xz, abs( h.yx ) ) / 0.45 ) ) * ( 0.2 * smoothstep( 0.62, 0.8, e ) - 0.3 * smoothstep( 0.4, 0.62, e ) * ( 1.0 - smoothstep( 0.62, 0.8, e ) ) );',
-      '    c *= 1.0 - f * 0.2 * smoothstep( 0.965, 0.985, fract( r ) );',
+      '    c *= 0.975 + 0.05 * k5H( vec2( i, floor( r ) ) );',
+      '    c *= 1.0 + f * 0.15 * cos( u * 31.416 ) * ( 1.0 - smoothstep( 0.16, 0.45, dot( W.xz, abs( h.yx ) ) / 0.2 ) );',
+      '    c *= 1.0 - f * ( 0.12 * smoothstep( 0.975, 0.99, fract( r ) ) + 0.13 * ( 1.0 - smoothstep( 0.1, 0.35, dot( W.xz, abs( h.yx ) ) / 0.8 ) ) * smoothstep( 0.9, 0.97, fract( u / 0.8 ) ) );',
       '    float s = k5N( vec2( u * 2.6, v * 0.28 ) ), t = k5N( p.xz * 0.6 + 9.0 );',
       '    c *= 1.0 - 0.13 * smoothstep( 0.5, 0.85, s ); c *= 0.94 + 0.12 * k5N( p.xz * 0.8 + 21.0 );',
-      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.25 + 0.4 * w ) * smoothstep( 0.74 - 0.12 * w, 0.92 - 0.12 * w, 0.42 * k5N( vec2( u * 5.2, v * 0.55 + 3.0 ) ) + 0.4 * t + 0.18 * k5N( p.xz * 6.0 ) ) );',
-      '    c = mix( c, vec3( 0.34, 0.2, 0.12 ), 0.3 * w * f * smoothstep( 0.84, 0.98, fract( r ) ) * step( 0.45, k5H( vec2( i, floor( r ) + 7.0 ) ) ) );',
+      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * w ) * smoothstep( 0.69 - 0.1 * w, 0.95 - 0.12 * w, 0.36 * k5N( vec2( u * 2.6, v * 0.45 + 3.0 ) ) + 0.42 * t + 0.22 * k5N( p.xz * 5.0 ) ) );',
+      '    c = mix( c, vec3( 0.34, 0.2, 0.12 ), 0.3 * w * f * ( 1.0 - smoothstep( 0.0, 0.16, fract( r ) ) ) * smoothstep( 0.45, 0.8, k5N( vec2( u * 1.7, floor( r ) * 7.0 ) ) ) );',
       '  } else if ( k5M < 3.95 ) {',   // the painted wall: patchy, dark and damp at its foot, streaks under the eaves, the mildew of the wet tropics
       '    float h = ( k5M - 3.0 ) / 0.9 * 20.0 - 10.0, u = dot( p.xz, vec2( -n.z, n.x ) ), a = k5N( vec2( u, p.y ) * 1.3 ), b = k5N( vec2( u * 3.1, p.y * 0.35 ) ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c *= 0.9 + 0.2 * a;',
@@ -635,14 +674,19 @@
       '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
       '  else c = k5W( c.g > c.r * 1.03 ? k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ) : c * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
-    n.bankina = bankine(k, true);
-    // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes
-    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
+    n.bankina = bankine(k, true); n.dovozi = dovozi(k, true);
+    // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes; on the steep ones
+    // the mean colour alone under k5L (the shared material stretches its grit down a steep face, like the joints of granite: streaks on a bank of soil)
+    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = mix( c, vColor * ' + API.pkGMean.toFixed(3) + ', s ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
-    for (const m of TM) wrap(m, 'l', 'k7V = k7L;', ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+    for (const m of TM) wrap(m, 'l', ['k7V = k7L;', '#ifdef USE_INSTANCING',   // (a crown's clump, gruca: its second mark becomes how much it faces the eye; k7W: its dome unrolled flat, so that the leaves on its sides do not stretch)
+      'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { vec3 n = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vec4 w = modelMatrix * instanceMatrix * vec4( transformed, 1.0 ); float h = acos( clamp( n.y, - 1.0, 1.0 ) );',
+      '  k7W = w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * length( instanceMatrix[ 0 ].xyz ) * ( h - sin( h ) ); k7V.y = dot( n, normalize( cameraPosition - w.xyz ) ); }', '#endif'].join('\n'), ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
-      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) diffuseColor.rgb = mix( diffuseColor.rgb, k7C( diffuseColor.rgb, vOuW, 1.15 ), n ); }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;', 'varying vec3 k7V;');
+      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k7V.x > 0.5; vec3 c = k7C( diffuseColor.rgb * ( m ? 1.45 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? 3.6 : 1.15 );',
+      // (at a clump's foot and where it turns away only the leaves stay: its outline is ragged)
+      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( k7V.x < 1.3 || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, m ? n * 0.8 : n ); } }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;', 'varying vec3 k7V;\nvarying vec2 k7W;');
     n.listi = TM.size;
     k.out.snovi5 = { ...n, stavbe: all.length };
   }
@@ -793,7 +837,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else bankine(k, false);   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else { bankine(k, false); dovozi(k, false); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };

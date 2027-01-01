@@ -36,7 +36,7 @@ for (const real of [0, 1]) {
     for (const o of tf.veh) if (o !== v) o.nc = 1e9;   // (the others out of the touch)
     for (const c of r.cars) if (c !== P) { c.place(v.x - 600, v.z - 600, 0); c.vx = c.vz = 0; }
     v.v = 60 * KMH; tf._pose(v, 0);
-    touch(tf, P, v, 'front', 60 * KMH);   // (head-on at 60 + 60 km/h: knocked off its lane; a car a wreck)
+    touch(tf, P, v, 'front', 150 * KMH);   // (head-on at 150 + 60 km/h (at 60 + 60 two cars as heavy as each other just stop): knocked off its lane; a car a wreck)
     check(`${tag}, ${name}: knocked off its lane`, v.st === 1, `st ${v.st}, wreck ${v.wreck | 0}, ${f2(sp(v))} m/s`);
     // sliding: v.v its real speed
     let worst = 0, seen = 0, vmax = 0;

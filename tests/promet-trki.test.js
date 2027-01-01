@@ -78,10 +78,11 @@ for (const real of [0, 1]) {
 // a loose vehicle into a motorbike and a bicycle, slow and fast: the rider always comes off, also when the knock alone makes a wreck of it
 // (Traffic._dent knocks it loose itself then); a car knocked that hard gets its spin too
 {
+  const moto = (tf, a) => { if (!a) return null; const v = tf._veh(1, 3, a.s + 200, 3); tf.veh.push(v); return v; };   // (no race has motorbikes in its traffic any more (P24): one put there)
   const into = (k, u) => {
     for (const id of [TRACK, 'cusco', 'caracoles', 'rastro', 'riohondo']) {
       if (!C.TRACKS.some(d => d.id === id)) continue;
-      const tf = race(id).tf, a = tf.veh.find(isCar), b = tf.veh.find(o => o !== a && kind(k)(o)); if (!a || !b) continue;
+      const tf = race(id).tf, a = tf.veh.find(isCar), b = k === 3 ? moto(tf, a) : tf.veh.find(o => o !== a && kind(k)(o)); if (!a || !b) continue;
       b.v = 0; tf._pose(b, 0); b.w = 0; tf._knock(a);
       const ch = Math.cos(b.h), sh = Math.sin(b.h), d = (a.len + b.len) / 2 - 0.15;
       a.x = b.x + ch * d; a.z = b.z + sh * d; a.h = b.h + Math.PI; a.vx = -ch * u; a.vz = -sh * u; a.w = 0;
@@ -177,7 +178,7 @@ for (const real of [0, 1]) {
   const DT = 1 / 120, PL = 12, u = 200 * KMH, L = [];
   C.setTest({ cv: 6 });
   const r = race(TRACK), tf = r.tf, P = r.player;
-  for (const [name, pick] of [['car', isCar], ['bus', kind(2)]]) {
+  for (const [name, pick] of [['car', isCar], ['bus', (v) => v.p === 2 && v.kind === 2]]) {
     const v = tf.veh.find(pick); if (!v) continue;
     for (const o of tf.veh) o.nc = o === v ? 0 : 1e9;
     const s0 = v.s, d0 = v.d, m = v.mass;

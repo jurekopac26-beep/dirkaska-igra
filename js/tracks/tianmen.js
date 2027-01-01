@@ -67,7 +67,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     curves: [[-542.1,736,1,54],[-442.1,745,-1,55],[-401.1,748,1,56],[-338.2,755,-1,57],[-255.3,765,1,58],[-196.4,771,-1,59],[-84.5,783,1,60],[-44.2,787,-1,61],[104.9,801,1,62],[197.3,811,1,63],[297.3,821,1,64],[360.2,827,-1,65],[484.1,839,1,66],[661.3,858,-1,67],[805.2,873,1,68],[929.4,885,-1,69],[986.3,891,-1,70],[1109.2,903,1,71],[1207.4,913,-1,72],[1286.6,921,-1,73],[1360.7,928,-1,74],[1435.6,935,1,75],[1503.3,942,1,76],[1676,961,-1,77],[1804,974,1,78],[1934.2,986,1,79],[2034,996,-1,80],[2109.7,1005,1,81],[2197.5,1014,1,82],[2295.5,1025,-1,83],[2346.4,1030,1,84],[2415.3,1035,-1,85],[2534.2,1046,1,86],[2734.2,1067,-1,87],[2870.2,1082,1,88],[3062.3,1102,-1,89],[3280.3,1123,1,90],[3343,1130,-1,91],[3464.9,1143,1,92],[3566.8,1153,-1,93],[3724.9,1169,1,94],[3851.1,1182,1,95],[3910.1,1188,1,96],[3953.8,1191,-1,97],[4113.7,1207,1,98],[4255.6,1222,1,99]],
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a
     // cyclist every so many metres each way; on the real road almost only the scenic area's buses and vans
-    traffic: { mix: [0.1, 0.32, 0.56, 0.02, 0], bike: 30000 },
+    traffic: { mix: [0.12, 0.32, 0.56, 0, 0], bike: 30000 },
     // the police of the run (their patrol cars: the word on the band along both sides, its colour, the body's)
     police: { label: 'POLICE', band: '#1f4aa8', text: '#f4f6fa' }, escTo: 'Do Tianmenske jame',   // (and the results of an escape: 'Do Tianmenske jame v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English, Zhangjiajie spelt so an
