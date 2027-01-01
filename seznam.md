@@ -176,3 +176,5 @@ Za P2e: pogodba `docs/motorji.md` na veji M0 (seje izhajajo iz nje, dokler M0 ni
 Odgovori 05.21: P15 pribitek tekmecev pri vseh težavnostih; Zürich prosta pot čez tire (P22 pravilo, trki P24); Chapman 1. krog potrjen. P22 @ c105a6b63: testi zeleni, čaka pregled vode.
 
 Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c x P1, P21 x P12, P11 x P12 (index.html), P15 x P24 (game.js), P20/P23/P11/#685 v tests/shards.test.js. Ob vsaki predaji povej naslednji seji, katero vejo naj združi.
+
+05.40: P21 oddan 0ea7ad46c (preverjam); P20 oddan c35727ca6 (združuje M0, garaža po P2h); Tapini in razbite luči potrjeni, predaja po testih; Aguascalientes 1. krog e73706265, čaka izbiro tal; P24 trki s tramvaji delujejo zunaj roba (7ab3e7471). Ob prostem mestu: P25, P28, P29.
