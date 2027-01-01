@@ -681,6 +681,11 @@
       a.setXYZ(k, r + (R[0] + q - r) * w, gg + (R[1] + q - gg) * w, b + (R[2] + q - b) * w); m++;
     }
     a.needsUpdate = true; if (st) st.farRock = m;
+    // the valley's floor goes into the haze over a longer way than the ridges do (js/world-iroha.js: 800 to 1400 m from the road): past the hairpins
+    // its nearest corner stood over the railing as a dark wedge with a hard edge
+    if (F.rim) for (let k = 0; k < n; k++) { const x = P0[k * 3], y = P0[k * 3 + 1], z = P0[k * 3 + 2]; if (y > 150 || F.rim[k] >= 1) continue; let q = 1e12;
+      for (let i = 0; i < T.N; i += 40) { const dx = x - T.px[i], dz = z - T.pz[i], d = dx * dx + dz * dz; if (d < q) q = d; }
+      F.rim[k] = Math.max(F.rim[k], sstep(150, -150, y) * sstep(7000, 2200, Math.sqrt(q))); }
   };
 
   /* ---- the ground seen from the chase camera (the user, 25. 12. 2026: »čim bolj podobna resničnemu kraju«): the terrain, the verges and the
@@ -1648,5 +1653,25 @@ vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue(
       else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`, ROB('bgZ', 1)); });
   }
   let TEXA = null;
-  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
+  // ---- the valley: on a dry day the air up here is clear, and the road is known for what is seen from its hairpins, the serpentines far
+  // below. The haze closed at 231 m and left a flat grey past the barrier. The two higher tiers see further now, in the rain as before; the
+  // small things are not drawn past their own distance, where they are a pixel or less. NIZKA keeps the near haze: it has no draw calls to spare ----
+  const VIEW = [1, 2, 2.5];   // (times the haze's distance, by tier)
+  const FAR_D = [[/baleaSop|baleaGrm/, 190], [/baleaKam|cestaBarva|ouCut$|aoFoot/, 260], [/baleaIgl/, 420]];   // (m from the camera to a cell's near edge, the last that fits: tufts and flowers; the pasture's stones, the lines painted on the road, the railings, the shade at the foot of things; the dwarf pines)
+  function farView(out) {
+    const V = VIEW[API.LOD.tier]; if (!(V > 1)) return;
+    let L = null;
+    const list = () => { L = [];   // (at the first frame: the shared code adds to the world after this file has had its turn)
+      out.root.traverse(m => { const mt = m.material, k = !m.isMesh || Array.isArray(mt) ? '' : m.name === 'roadwear' || m.name === 'tyremarks' ? 'cestaBarva' : mt.customProgramCacheKey ? mt.customProgramCacheKey() : '';
+        let D = 0; for (const [re, d] of FAR_D) if (re.test(k)) D = d; if (!D) return;
+        const g = m.geometry; if (!g.boundingSphere) { if (m.isInstancedMesh) return; g.computeBoundingSphere(); }
+        const b = g.boundingSphere, d = D + b.radius, c = { x: m.position.x + b.center.x, z: m.position.z + b.center.z, q: d * d, far: false };
+        let on = m.visible; L.push(c);   // (the mesh's own switch stays Render's, its culling by distance and by view sets it every frame: 'far' stands beside it)
+        Object.defineProperty(m, 'visible', { configurable: true, enumerable: true, get: () => on && !c.far, set: (v) => { on = v; } }); }); };
+    out.fogAt = (px, pz) => { const S = World.dez && World.dez.S, r = S && S.o === out ? Math.min(1, Math.max(0, S.r)) : 0; if (!L) list();
+      for (const c of L) { const dx = c.x - px, dz = c.z - pz; c.far = dx * dx + dz * dz > c.q; }
+      return V + (1 - V) * r; };
+  }
+
+  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; farView(out); WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
 })();
