@@ -1425,19 +1425,22 @@
           const y1 = Math.min(y, nrGround(x + vx * W / 2, z + vz * W / 2), nrGround(x - vx * W / 2, z - vz * W / 2));
           box(g, x - ux * 0.25, y1 - 0.5, z - uz * 0.25, W + 1, y + op + 0.7 - y1 + 0.5, 0.5, ang, sw, st); box(g, x + ux * 0.02, y - 0.3, z + uz * 0.02, W, op + 0.3, 0.06, ang, dk, dk);
         }
+        // the floor, darker towards the mouth: one even slab, straight from wall to wall; along each wall it lies as much above the straight ramp between its ends (C: the ground at its corners)
+        // as the folds of the ground under it ask for (R; the widest of two steps each way, then evened out: never under the ground); its outer edge is closed down to the ground
+        const nO = Math.round(L / 1.1), N = 4 * nO, C = [at(0, -W / 2)[1], at(0, W / 2)[1], at(L, W / 2)[1], at(L, -W / 2)[1]], c = (a) => { const k = lerp(0.16, 0.6, sstep(0, nO * 0.8, a)); return [k * 1.03, k * 1.01, k * 0.96]; };
+        const ba = (r, s) => lerp(lerp(C[0], C[1], s), lerp(C[3], C[2], s), r), R = [], F = [];
+        for (let a = 0; a <= N; a++) { const u = (s) => Math.max(0, at(L * a / N, (s - 0.5) * W)[1] - ba(a / N, s)), h = [u(0), u(1)]; let m = 0; for (let b = 1; b < 12; b++) m = Math.max(m, u(b / 12) - lerp(h[0], h[1], b / 12)); R.push(h.map(v => v + m)); }
+        for (let a = 0; a <= nO; a++) F.push([0, 1].map(s => {
+          const p = at(L * a / nO, (s - 0.5) * W), j0 = Math.max(0, 4 * a - 4), j1 = Math.min(N, 4 * a + 4); let h = 0;
+          for (let j = j0; j <= j1; j++) { let m = 0; for (let i = Math.max(0, j - 8); i <= Math.min(N, j + 8); i++) m = Math.max(m, R[i][s]); h += m / (j1 - j0 + 1); }
+          p[1] = ba(a / nO, s) + h + 0.05; return p; }));
+        for (let a = 0; a < nO; a++) g.quadUp(F[a][0], F[a][1], F[a + 1][1], F[a + 1][0], [c(a), c(a), c(a + 1), c(a + 1)]);
+        { const [A, B] = F[nO], k = c(nO), u = k.map(v => v * 0.7); g.quadO([A[0], C[3] - 0.4, A[2]], [B[0], C[2] - 0.4, B[2]], B, A, cw, at(L / 2, 0), null, [u, u, k, k]); }
         // the walls: one even top from end to end, falling to the ground where the ramp comes up to it
         const ht = (o) => lerp(y, yL, o / L) + (open ? lerp(op + 0.7, 0.5, o / L) : 1.05 - 0.6 * sstep(L - 3, L, o)), nL = niz ? 2 : open ? 3 : 4, nW = niz ? 1 : Math.max(2, Math.round(W / 3.4));
-        for (const e of [-hs, hs]) for (let q = 0; q < nL; q++) { const A = at(L * q / nL, e), B = at(L * (q + 1) / nL, e); kos(A, B, Math.max(ht(L * q / nL), A[1] + 0.35), Math.max(ht(L * (q + 1) / nL), B[1] + 0.35), tonZ(A), open && !q, q === nL - 1); }
-        if (!open) for (let q = 0; q < nW; q++) { const A = at(0, lerp(-hs, hs, q / nW)), B = at(0, lerp(-hs, hs, (q + 1) / nW)), t = ht(0) + 0.01; kos(A, B, t, t, tonZ(A), !q, q === nW - 1); }
-        // its floor, darker towards the mouth: laid on the ground, and where a fold of the ground would come through a piece of it, the piece lies as much higher
-        const nE = Math.max(2, Math.round(W / 2)), nO = Math.round(L / 1.1), F = [], f = (a, b) => F[a * (nE + 1) + b], c = (a) => { const k = lerp(0.16, 0.6, sstep(0, nO * 0.8, a)); return [k * 1.03, k * 1.01, k * 0.96]; };
-        for (let a = 0; a <= nO; a++) for (let b = 0; b <= nE; b++) { const p = at(L * a / nO, (b / nE - 0.5) * W); p[1] += 0.05; F.push(p); }
-        for (let a = 0; a < nO; a++) for (let b = 0; b < nE; b++) {
-          const q = [f(a, b), f(a, b + 1), f(a + 1, b + 1), f(a + 1, b)]; let d = 0;
-          for (const r of [0.2, 0.5, 0.8]) for (const s of [0.2, 0.5, 0.8]) d = Math.max(d, at(L * (a + r) / nO, ((b + s) / nE - 0.5) * W)[1] + 0.04 - lerp(lerp(q[0][1], q[1][1], s), lerp(q[3][1], q[2][1], s), r));
-          for (const p of q) p[1] += d;
-        }
-        for (let a = 0; a < nO; a++) for (let b = 0; b < nE; b++) g.quadUp(f(a, b), f(a, b + 1), f(a + 1, b + 1), f(a + 1, b), [c(a), c(a), c(a + 1), c(a + 1)]);
+        const tp = (r, p, e) => { const a = Math.min(nO - 1, Math.floor(r * nO)), s = e > 0 ? 1 : 0; return Math.max(ht(L * r), p[1] + 0.35, lerp(F[a][s][1], F[a + 1][s][1], r * nO - a) + 0.35); };
+        for (const e of [-hs, hs]) for (let q = 0; q < nL; q++) { const A = at(L * q / nL, e), B = at(L * (q + 1) / nL, e); kos(A, B, tp(q / nL, A, e), tp((q + 1) / nL, B, e), tonZ(A), open && !q, q === nL - 1); }
+        if (!open) for (let q = 0; q < nW; q++) { const A = at(0, lerp(-hs, hs, q / nW)), B = at(0, lerp(-hs, hs, (q + 1) / nW)), t = Math.max(tp(0, A, -hs), tp(0, B, hs)) + 0.01; kos(A, B, t, t, tonZ(A), !q, q === nW - 1); }
         if (open) {   // the earth over the tunnel, from the front's top back to where the ground is as high (else the front stood bare on the bank)
           let p0 = null, qc = 0; const c = W / 2 + 0.5;
           // (where a service road of def.yard crosses over the tunnel, the earth comes down to the ground by its edge: the road lies on the ground, not under the earth)
