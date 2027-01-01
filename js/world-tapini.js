@@ -3,7 +3,7 @@
    the tanker's road 5: the grey-brown earth road along the steep forested valley side, grass on the spurs; the hill rainforest above and below it, the Loloipa in the gorge (def.riverBeds); parrots. No drop at the road's edge (no def.drops): the ground falls into the gorge
    from ~10-20 m off the road; no guardrails, poles, posts or signs. Made by tools/nova-proga.mjs, the style by hand.
    Its own, since 25. 12. 2026 (docs/proge/tapini.md, "Videz"): the drawn mud, ruts, puddles and logs of the road (cesta), the bank with its cut in the clay (breg, usek), the undergrowth
-   (podrast), trees with leaves (gozd), and on higher quality the forest to the far side of the gorge (dalec) and the river (reka), with a longer view (out.fogAt). All drawn: no collision, no physics.
+   (podrast), trees with leaves (gozd), the forest to the far side of the gorge (dalec) and the river (reka), with a longer view (out.fogAt); on higher quality also the trees of the forest's edge (obronek) and the clouds (oblaki). All drawn: no collision, no physics.
    ========================================================================= */
 (function () {
   'use strict';
@@ -389,7 +389,7 @@
         let w2 = wid, h2 = hgt; if (Math.min(hd, near ? nn.d : 99) > 14.2) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
         if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * w2, h2, h2 * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
           for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
-        const far = hd > DALEC ? low ? 1.18 : 1.25 : 1; if (steep) st.steepTrees++; st.trees++;
+        const far = hd > DALEC ? 1.25 : 1; if (low && hd > DALEC && (hd > 120 || (Math.floor(xx / SP) | Math.floor(zz / SP)) & 1)) continue; if (steep) st.steepTrees++; st.trees++;   // (the lowest quality: thinned as on the others, dalec()'s roof stands there now; here, after the random numbers, so that no tree by the road moves)
         tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, w2), 0.15 + 0.02 * h2 + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, w2)), z, r1 * 70, w2 * far, h2 * far, krosTon(lit, warm, ton));
       }
     }
@@ -786,11 +786,11 @@
 
   /* The forest seen from above (26. 12. 2026): the roof of the forest as one surface over the real elevation model, from 62 m off the road to the far side of the gorge, the trees of gozd() standing out of it to
      120 m, with a clearing where the river lies open (reka()); and nearer, from where the bank's plants end, a low roof of undergrowth between the trees. Its crowns are a picture of their own, light on top, dark between them. Open where the land cover has no
-     trees, low along the river. No collision, no shadow; the longer view (out.fogAt) shows it. The lowest quality keeps the short view and has the undergrowth only. How the crowns look from afar is drawn, not measured. */
+     trees, low along the river. No collision, no shadow; the longer view (out.fogAt) shows it. The lowest quality has them too since 1. 1. 2027 (beyond the road there was a blank pale surface), from a smaller picture, and for that fewer trees beyond 120 m. How the crowns look from afar is drawn, not measured. */
   let kroT = null;
-  function krosnje() {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
-    if (kroT) return kroT;
-    const N = 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => v & (N - 1), KU = [];
+  function krosnje(low) {   // rgb the crowns from above, alpha their height: where two projections meet on a steep slope, the higher crown covers the lower one
+    if (kroT && kroT.low === low) return kroT;
+    const N = low ? 256 : 512, M = 72, PX = N / M, R = rng(50651), Z = new Float32Array(N * N), C = new Float32Array(N * N * 3), L = new Float32Array(N * N).fill(0.8), D = new Uint8Array(N * N * 4), W = (v) => v & (N - 1), KU = [];
     for (let k = 0; k < N * N; k++) { C[k * 3] = 0.05; C[k * 3 + 1] = 0.066; C[k * 3 + 2] = 0.037; }
     const dome = ([cx, cy, r, top, c, p1]) => { for (let y = Math.floor(cy - r * 1.15); y <= cy + r * 1.15; y++) for (let x = Math.floor(cx - r * 1.15); x <= cx + r * 1.15; x++) {
       const dx = x + 0.5 - cx, dy = y + 0.5 - cy, k = W(y) * N + W(x), w = 1 - (dx * dx + dy * dy) / (1.2769 * r * r); if (w <= 0 || top - r * (1 - Math.sqrt(w)) <= Z[k]) continue;   // (off the dome at its widest, 1.13 r, or under a higher one: most of them)
@@ -801,10 +801,10 @@
     for (let j = 0; j < 560; j++) { const v = R(), rm = v < 0.7 ? 1.3 + 1.6 * R() : v < 0.94 ? 2.6 + 2.2 * R() : 4.6 + 4 * R(), r = rm * PX, w = R(), l = 0.78 + R() * 0.46, cx = R() * N, cy = R() * N, top = r + (R() * 4 + (v < 0.94 ? 0 : 3 + 5 * R())) * PX, c = mix3(LI[w < 0.45 ? 0 : w < 0.7 ? 1 : w < 0.88 ? 2 : w < 0.99 ? 3 : 4], LI[0], v < 0.7 ? 0.65 : 0), rk = lerp(0.42, 0.23, sstep(1.6, 7, rm));   // (a crown: a dome of lumps, the upper ones lighter)
       for (let k = 0, n = 8 + Math.round(rm * 5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.8, up = Math.sqrt(1 - u * u), t = (0.62 + 0.5 * up * up) * l * (0.88 + 0.24 * R()); KU.push([cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * rk * (0.8 + R() * 0.5), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU]); } }
     KU.sort((a, b) => b[3] - a[3]).forEach(dome);
-    for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
+    for (let j = 0; j < (low ? 7500 : 30000); j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
     let zm = 0; for (let k = 0; k < N * N; k++) zm = Math.max(zm, Z[k]);
     for (let k = 0; k < N * N; k++) { for (let i = 0; i < 3; i++) D[k * 4 + i] = clamp(Math.round(C[k * 3 + i] * L[k] * 255), 0, 255); D[k * 4 + 3] = clamp(Math.round((Z[k] / zm) * 255), 0, 255); }
-    return (kroT = API.ownRnd(() => { const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { t, M }; }));
+    return (kroT = API.ownRnd(() => { const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { t, M, low }; }));
   }
   /* The Loloipa. The shared code digs its bed (def.riverBeds, OSM) but draws water in lakes only. WorldCover has open water, or ground without trees, beside its line on about an eighth of its length;
      the longest such piece, 160 m, lies ~150 m right of the road across from 640-860 m and is seen from 340 m on. There: water with rapids (the bed falls ~40 m in the first kilometre of the height
@@ -927,18 +927,18 @@
     // (a cell is left out as soon as one of its corners lies before the net's beginning, so it begins anywhere within the first 5 to 7 m: it stays 1.6 m under the ground that far, 9 m before the bank's end on the right and 11 m on the left)
     streha(5, (x, z, d) => { const n = vrNear(x, z); return n.i < 0 ? d - 21 : n.d - pasO[n.lat > 0 ? 1 : 0][n.i * PK + PK - 1] + (n.lat > 0 ? 9 : 11); }, DALEC + 18, (o, r, f) => lerp(-1.6, lerp(0.35, 0.8 + 1.5 * r, sstep(0.1, 0.6, f)), sstep(1.2, 8.8, o)), basMat(low), true,
       (x, z, f, d) => { const c = odten(x, z), g = ctx.gColAt(x, z), w = sstep(DALEC + (low ? 2 : 10), DALEC + (low ? 16 : 24), d); return [0, 0, ...[0, 1, 2].map((j) => lerp(c[j], clamp(g[j] / T0[j], 0.3, 3), w)), 1]; });
-    if (low) return;
     // the crowns (a forest ends with a step, not a ramp; over the shared mist sheets, which lie 2, 6 and 10 m over the ground: a sloping roof cut them into pale shards)
     // (open land within the mist's reach lies as high as the crowns for the same reason; over the river's open pieces the roof goes under the ground)
-    const { t, M } = krosnje(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });   // (no userData.wet: leaves do not darken in the rain as the ground does, and the real trees in front of this roof do not either)
-    const odp = reka(root, m, M), ena = API.LOD.tier === 1;
+    const { t, M } = krosnje(low), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true });   // (no userData.wet: leaves do not darken in the rain as the ground does, and the real trees in front of this roof do not either)
+    const odp = reka(root, m, M), ena = API.LOD.tier < 2;
     m.onBeforeCompile = (sh) => {   // (uv.x: turns of the picture per metre; three projections, for a slope of any steepness; ena: on SREDNJA one reading, from the side the face turns to)
       sh.vertexShader = 'attribute float aGoz;\nvarying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvKP = position * uv.x; vKN = normal; vGoz = aGoz;');
       sh.fragmentShader = 'varying float vGoz; varying vec3 vKP; varying vec3 vKN;\n' + sh.fragmentShader.replace('#include <map_fragment>', ena ? 'vec3 kn = normalize(vKN); kn *= kn; diffuseColor.rgb *= mix(vec3(1.0), texture2D(map, kn.y * 1.5 > max(kn.x, kn.z) ? vKP.xz * vec2(1.0, -1.0) : kn.x > kn.z ? vKP.zy + 0.37 : vKP.xy + 0.71).rgb, vGoz);' : 'vec3 kn = normalize(vKN); kn *= kn; vec4 ka = texture2D(map, vKP.xz * vec2(1.0, -1.0)), kb = texture2D(map, vKP.zy + 0.37), kc = texture2D(map, vKP.xy + 0.71); vec3 kh = (vec3(ka.a, kb.a, kc.a) + 0.2) * vec3(kn.y * 1.5, kn.x, kn.z);\ndiffuseColor.rgb *= mix(vec3(1.0), kh.x > max(kh.y, kh.z) ? ka.rgb : kh.y > kh.z ? kb.rgb : kc.rgb, vGoz);'); sh.fragmentShader = vzorec(sh.fragmentShader, SRED.dalec); };
     m.customProgramCacheKey = () => 'tapiniDalec' + (ena ? 1 : '');
-    streha(12, (x, z, d) => d - DALEC + 15, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(17, 41, o)), -6, odp(x, z)), m, false,   // (the first 17 m lie under the ground: no corner of a cell hangs over it)
+    streha(low ? 24 : 12, (x, z, d) => d - DALEC + 15, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(17, 41, o)), -6, odp(x, z)), m, false,   // (the first 17 m lie under the ground: no corner of a cell hangs over it)
       (x, z, f) => { const c = (API.vrDem(x - 30, z) + API.vrDem(x + 30, z) + API.vrDem(x, z - 30) + API.vrDem(x, z + 30)) / 4 - API.vrDem(x, z), w = clamp(-c / 5, 0, 1), q = (0.84 + 0.32 * sum2(x / 70, z / 70)) * (0.9 + 0.2 * sum2(x / 27 + 57, z / 27)) * (1 - 0.26 * clamp(c / 4, -0.8, 1)); return [1 / M, 0, lerp(0.66, 1.06, f) * q * lerp(0.97, 1.05, w), lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q * lerp(1.02, 0.94, w), lerp(0.75, 1, f)]; });   // (c: metres the slope lies under its surroundings: gullies darker, spurs lighter and yellower; it had squares of 32 m)
-    obronek(out, root, LM, odp); out.fogAt = () => 3.4; oblaki(root);
+    out.fogAt = () => 3.4; if (low) return;
+    obronek(out, root, LM, odp); oblaki(root);
   }
 
   /* Shreds of cloud on the gorge's far side (28. 12. 2026): sheets that lie on the slope across the Loloipa, over its crowns, one mesh. After rain such cloud hangs on the forested slopes of wet mountains;
