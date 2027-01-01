@@ -74,7 +74,7 @@
   ];
   const SHORE = 0.35, LAWN = 1.4, DEEP = -1.8, RISE = 5, SKIRT = 6, WAY = 2.2;
   const GRASS = [0.31, 0.43, 0.2], DRY = [0.38, 0.46, 0.23], SAND = [0.58, 0.53, 0.4], WET = [0.36, 0.34, 0.27], ASPH = [0.36, 0.36, 0.35];
-  const DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36];
+  const DEEPG = [0.2, 0.34, 0.13], WORN = [0.55, 0.49, 0.36], CORAL = [0.54, 0.49, 0.39];
   const WOOD = [0.5, 0.36, 0.22], WOOD_TOP = [0.6, 0.45, 0.3], CONC = [0.66, 0.64, 0.6], CONC_TOP = [0.74, 0.72, 0.68], POST = [0.8, 0.78, 0.74],
     WALL = [0.86, 0.84, 0.78], STEEL = [0.66, 0.68, 0.7], DOOR = [0.34, 0.52, 0.6], GLASS = [0.14, 0.17, 0.2];
   const WATER = [0.2, 0.31, 0.32], GLINT = [0.36, 0.48, 0.48], EARTH = [0.45, 0.35, 0.27], MUD = [0.27, 0.22, 0.17];   // (the stream's water, its paler ripples, its banks, the wet earth at its edge)
@@ -119,11 +119,13 @@
       const k = i + ',' + j; if (!TRI.has(k)) TRI.set(k, []); TRI.get(k).push([a, b, c]);
     }
   }
-  function drawn(x, z) {
+  function drawn(x, z, col) {   // (col: gets the laid ground's own colour there)
     let y = caGround(x, z);
     for (const [a, b, c] of TRI.get(cell(x, z)) || []) {
       const D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]), u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D;
-      if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * a[1] + v * b[1] + (1 - u - v) * c[1]);
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const w = 1 - u - v, h = u * a[1] + v * b[1] + w * c[1]; if (h <= y) continue;
+      y = h; if (col) for (let i = 0; i < 3; i++) col[i] = u * a.c[i] + v * b.c[i] + w * c.c[i];
     }
     return y;
   }
@@ -131,18 +133,19 @@
 
   // the laid ground on a 5 m grid over each ring and the skirt beyond it, where it stands above the game's
   function land(scen) {
-    const S = 5, snov = (a, n, l) => { if (L.snov && API.LOD.tier > 0) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
+    const snov = (a, n, l) => { if (L.snov && API.LOD.tier > 0) L.snov(scen.get(a[0], a[2]), n, l); }; TRI.clear(); let EDGE0 = 0; while (EDGE0 > -SKIRT && lerp(SHORE, DEEP, sstep(0, SKIRT, -EDGE0)) > 0) EDGE0 -= 0.05;   // (where the skirt goes under the water)
     for (const R of LAND) {
+      const S = R === LAND[2] ? 2.5 : 5;   // (the islet is small and close to the road: the edge of its lawn is seen from ten metres)
       const X = R.p.filter((_, i) => !(i & 1)), Z = R.p.filter((_, i) => i & 1), x0 = Math.min(...X) - SKIRT - S, z0 = Math.min(...Z) - SKIRT - S;
       const nx = Math.ceil((Math.max(...X) + SKIRT + S - x0) / S) + 1, nz = Math.ceil((Math.max(...Z) + SKIRT + S - z0) / S) + 1, V = [];
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-        let x = x0 + i * S + (rpHash(i, j) - 0.5) * 1.5, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 1.5, sd = shore(R, x, z);
+        let x = x0 + i * S + (rpHash(i, j) - 0.5) * 0.3 * S, z = z0 + j * S + (rpHash(j, i + 50) - 0.5) * 0.3 * S, sd = shore(R, x, z);
         // a corner of the grid near the waterline is moved onto it: the water's edge then runs along the grid's sides, not in 5 m teeth across them
         if (Math.abs(sd - EDGE0) < S * 0.62) { const gx = shore(R, x + 0.5, z) - shore(R, x - 0.5, z), gz = shore(R, x, z + 0.5) - shore(R, x, z - 0.5), g = Math.hypot(gx, gz); if (g > 0.5) { x -= gx / g * (sd - EDGE0); z -= gz / g * (sd - EDGE0); sd = shore(R, x, z); } }
         const v = [x, 0, z]; V.push(v); v.sd = sd;
         if (sd < -SKIRT - 9) continue;   // (out in the water)
         const n = vrNear(x, z); v[1] = landY(R, x, z, sd); v.over = v[1] > caGround(x, z) + 0.05 && !(n.i >= 0 && n.dd < 1);
-        const k = 0.9 + 0.2 * rpHash(i + 9, j + 4), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
+        const k = 1 + (S < 5 && sd < 4 ? 0.05 : 0.2) * (rpHash(i + 9, j + 4) - 0.5), c = sd < 0 ? mix(SAND, WET, sstep(0, 4, -sd)) : mix(SAND, GRASS, sstep(1, 5, sd)), q = sd > 4 ? 0.7 * rpHash(Math.floor(x / 17) + 3, Math.floor(z / 17) + 7) * rpHash(i + 31, j + 17) : 0; v.c = mix(c, DRY, q).map(a => a * k);
         // the lawn is worn: greener and drier parts of 15-40 m, bare sandy earth in small spots and along the service roads (where exactly is in no source)
         if (sd > 3) { const a = Math.sin(x * 0.11 + 1.3) + Math.sin(z * 0.13 + x * 0.05) + 0.8 * Math.sin((x - z) * 0.19), w = Math.max(sstep(0.62, 0.95, rpHash(i + 71, j + 29)) * sstep(0.4, 1.4, a), 0.6 * sstep(6, 2.5, L.laidWay(x, z)) * rpHash(i + 5, j + 61)); v.c = mix(mix(v.c, a > 0 ? DRY : DEEPG, 0.6 * sstep(0.2, 1.8, Math.abs(a))), WORN, 0.75 * w * sstep(3, 6, sd)); }
       }
@@ -160,12 +163,16 @@
   function paths(scen) {
     const fine = API.LOD.tier > 0;
     for (const p of PATHS) for (let k = 0; k + 3 < p.length; k += 2) {
-      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine ? 1.5 : 5)), ux = dx / len, uz = dz / len;
-      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return (fine ? [-WAY, 0, WAY] : [-WAY, WAY]).map(w => { const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f; return [a, fine ? drawn(a, b) + (w ? 0.07 : 0.11) : ground(a, b) + 0.09, b]; }); };
+      // the islet's way: two wheel tracks of crushed coral in the grass, as the mouths are drawn (dovozi in js/world-koror-obala.js), dying out in the lawn; what it is made of is in no source
+      const coral = p === PATHS[4], W = coral ? [-2, -1.2, -0.45, 0, 0.45, 1.2, 2] : fine ? [-WAY, 0, WAY] : [-WAY, WAY];
+      const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], len = Math.hypot(dx, dz), n = Math.ceil(len / (fine || coral ? 1.5 : 5)), ux = dx / len, uz = dz / len;
+      const worn = (e, q) => { const h = rpHash(q + 7, e + 3); return sstep(0, 5, len * (1 - q / n)) * (e === 0 || e === 6 ? 0 : e === 3 ? 0.55 * h : 0.8 + 0.2 * h); };
+      const row = (q) => { const x = p[k] + dx * q / n, z = p[k + 1] + dz * q / n; return W.map((w, e) => { if (coral) { const f = w * (1 + 0.16 * (rpHash(q, e + 11) - 0.5)), a = x - uz * f, b = z + ux * f, own = GRASS.slice(), v = [a, drawn(a, b, own) + (Math.abs(w) > 1.9 ? 0.02 : 0.07), b]; v.c = mix(own, CORAL, worn(e, q)); return v; }
+         const f = fine ? w * (1 + 0.1 * (rpHash(Math.round(x * 3), Math.round(z * 3) + w) - 0.5)) : w, a = x - uz * f, b = z + ux * f; return [a, fine ? drawn(a, b) + (w ? 0.07 : 0.11) : ground(a, b) + 0.09, b]; }); };
       for (let q = 0; q < n; q++) {
         const mx = p[k] + dx * (q + 0.5) / n, mz = p[k + 1] + dz * (q + 0.5) / n, v = vrNear(mx, mz);
         if ((v.i >= 0 && v.dd < WAY + 1.5) || caGround(mx, mz) > SEA + LAWN - 0.1 || !LAND.some(R => shore(R, mx, mz) > 2)) continue;
-        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [ASPH, ASPH, ASPH, ASPH]); if (fine && L.snov) L.snov(g, 2, 4.6); }
+        const a = row(q), b = row(q + 1), g = scen.get(mx, mz); for (let e = 0; e + 1 < a.length; e++) { g.quadUp(a[e], a[e + 1], b[e + 1], b[e], [a[e], a[e + 1], b[e + 1], b[e]].map(v => v.c || ASPH)); if (fine && L.snov) L.snov(g, 2, coral ? 5 : 4.6); }
       }
     }
   }

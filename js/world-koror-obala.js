@@ -684,9 +684,10 @@
       '  if ( g > 0.002 ) { t = mix( k5Z( t, p, d ), t, k5U.x ); if ( k5U.x > 0.01 ) t = k5L( t, p, k5Q.z, k5U.x, d ); c = mix( c, t, g ); } diffuseColor.rgb = c; }'].join('\n'), 'attribute vec4 k5E;\nattribute vec4 k5F;\nvarying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;', 'varying vec4 k5T;\nvarying vec4 k5U;\nvarying vec3 k5Q;');
     return nv;
   }
-  function materials(k) {
-    const { scen, P } = k, Y = P.sea, D = new Map(), cell = (x, z) => Math.floor(x / 40) * 4096 + Math.floor(z / 40), n = { streh: 0, sten: 0 };
-    const all = FP.slice();
+  const OKO = '\nvec3 k5E() { return - viewMatrix[ 3 ].xyz * mat3( viewMatrix ); }';   // (the camera's place in a vertex shader: a Lambert material's own cameraPosition stays zero)
+  // the roofs' and the painted walls' faces get normals of their own lengths (2 to 2.9 and 3 to 3.9): the materials know them by it
+  function strehe(scen) {
+    const D = new Map(), cell = (x, z) => Math.floor(x / 40) * 4096 + Math.floor(z / 40), n = { streh: 0, sten: 0 }, all = FP.slice();
     for (const b of blds) { if (b.kind === 1) continue; let lo = 1e9, hi = -1e9; const c = Math.cos(b.ang), s = Math.sin(b.ang), H1 = b.kind === 2 ? 6.2 : 3.2;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const y = caGround(b.x + (c * u * b.L - s * v * b.W) / 2, b.z + (s * u * b.L + c * v * b.W) / 2); lo = Math.min(lo, y); hi = Math.max(hi, y); }
       const y0 = Math.max(lo, hi - H1 * 0.5) + 0.25; all.push({ x: b.x, z: b.z, L: b.L, W: b.W, ang: b.ang, y0, y1: y0 + H1 }); }
@@ -705,6 +706,10 @@
             for (let q = 0; q < 9; q += 3) { const m = (up ? b.r : 3 + 0.9 * clamp((p[i + q + 1] - b.y0 + 10) / 20, 0, 1)) / l; N[i + q] *= m; N[i + q + 1] *= m; N[i + q + 2] *= m; }
             if (up) n.streh++; else n.sten++; break; } }
       } }
+    n.stavbe = all.length; return n;
+  }
+  function materials(k) {
+    const { scen, P } = k, Y = P.sea, n = strehe(scen);
     // the blocks of rock (known by their colour's proportion, L.rockCols): their faces' normals drawn together at the shared corners, so a block is rounded, not cut like glass
     n.skal = 0;
     const kr = KAMEN[0] / KAMEN[1], kb = KAMEN[2] / KAMEN[1];
@@ -752,7 +757,10 @@
       '    c *= ( 0.7 + 0.5 * a ) * ( 0.84 + 0.32 * b );',
       '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * b ), 0.88 * ( 1.0 - smoothstep( 0.05, 0.24, t ) ) );',
       '  } else if ( k5M < 4.8 ) c *= 0.82 + 0.3 * k5N( p.xz * 1.6 ) - 0.2 * smoothstep( 0.6, 0.9, k5N( p.xz * 0.5 + 3.0 ) );',
-      '  else c = k5W( c.g > c.r * 1.03 ? k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ) : c * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
+      '  else {',   // the laid ground: lawn and sand, the grass growing out into the sand in tongues, not along the triangles' sides
+      '    float e = 1.05 + 0.24 * ( 0.65 * k5N( p.xz * 0.9 + 7.0 ) + 0.35 * k5N( p.xz * 4.0 ) - 0.5 );',
+      '    c = k5W( mix( vec3( c.r, min( c.g, c.r * 0.92 ), min( c.b, c.r * 0.72 ) ) * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ), smoothstep( e - 0.03, e + 0.03, c.g / c.r ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
+      '  }',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true); n.dovozi = dovozi(k, true);
     // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes; on the steep ones
@@ -762,13 +770,13 @@
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
     for (const m of TM) wrap(m, 'l', ['k7V = k7L;', '#ifdef USE_INSTANCING',   // (a crown's spray, mladika, or dark heart, jedro: the second mark becomes how much it faces the eye; k7W: the leaves' place on the spray, for a heart its dome unrolled flat, so that no leaf is stretched)
       'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { vec3 n = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vec4 w = modelMatrix * instanceMatrix * vec4( transformed, 1.0 ); float h = acos( clamp( n.y, - 1.0, 1.0 ) ), l = length( instanceMatrix[ 0 ].xyz );',
-      '  k7W = k7L.z < - 10.0 ? instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * l : w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * l * ( h - sin( h ) ); k7V.y = dot( n, normalize( cameraPosition - w.xyz ) ); }', '#endif'].join('\n'), ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+      '  k7W = k7L.z < - 10.0 ? instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * l : w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * l * ( h - sin( h ) ); k7V.y = dot( n, normalize( k5E() - w.xyz ) ); }', '#endif'].join('\n'), ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
-      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k7V.x > 0.5; vec3 c = k7C( diffuseColor.rgb * ( m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( k7V.z < - 10.0 ? 4.7 : 3.6 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 );',
-      // (on a spray's rim and where it turns away only the leaves stay: the outline is ragged)
-      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( k7V.x < ( k7V.z < - 10.0 ? 1.62 : 1.3 ) || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, m ? n * 0.8 : n ); } }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;', 'varying vec3 k7V;\nvarying vec2 k7W;');
+      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k7V.x > 0.5; bool j = m && k7V.z > - 10.0; vec3 c = k7C( diffuseColor.rgb * ( j ? 1.5 : m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( k7V.z < - 10.0 ? 4.7 : 3.6 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 );',
+      // (on a spray's rim and where it turns away only the leaves stay: the outline is ragged; of a heart only the leaves everywhere, so that it is no smooth ball)
+      '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( j || k7V.x < 1.62 || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, m && ! j ? n * 0.8 : n ); } }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;' + OKO, 'varying vec3 k7V;\nvarying vec2 k7W;');
     n.listi = TM.size;
-    k.out.snovi5 = { ...n, stavbe: all.length };
+    k.out.snovi5 = n;
   }
 
   /* ---- the wood by distance (above NIZKA): the broadleaves' chunks stay as they are (their places, the trunks to hit, the cull), but on a layer no camera draws;
@@ -801,17 +809,25 @@
     let m = null; k.root.traverse((o) => { if (!m && o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) m = o.material; });
     const u = { value: API.ownRnd(listje) };
     // (k5V: which way the dome faces, and how much towards the eye, 2 and up; the picture lies on the side it faces most, so no leaf is stretched)
-    const wrap = (m, id, vd, vn, vs) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+    const wrap = (m, id, vd, vn, vs, fs) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
       m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r); sh.uniforms.k5T = u;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 k5V;' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + vn).replace('#include <project_vertex>', 'k5V = vec4( 0.0 );\n' + vs + '\n#include <project_vertex>');
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 k5V;' + OKO + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + vn).replace('#include <project_vertex>', 'k5V = vec4( 0.0 );\n' + vs + '\n#include <project_vertex>');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D k5T;\nvarying vec4 k5V;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( k5V.w > 0.5 ) { vec3 a = abs( k5V.xyz ); vec4 t = texture2D( k5T, ( k5V.x > 5.0 ? k5V.yz : a.y > max( a.x, a.z ) ? vOuW.xz : a.x > a.z ? vOuW.zy : vOuW.xy ) * 0.46 );',
-          '  if ( t.a < 0.5 && k5V.w < 2.34 ) discard; diffuseColor.rgb *= t.rgb * 2.0; }'].join('\n')); };
+          '  if ( t.a < 0.5 && k5V.w < 2.34 ) discard; diffuseColor.rgb *= t.rgb * 2.0; }' + fs].join('\n')); };
       m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.needsUpdate = true; };
     if (m) wrap(m, 'n', '\nattribute vec3 k7L;', '', ['#ifdef USE_INSTANCING', 'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { mat4 I = modelMatrix * instanceMatrix; vec3 n = normalize( mat3( I ) * normal );',
-      '  k5V = vec4( n, 2.0 + min( dot( n, normalize( cameraPosition - ( I * vec4( position, 1.0 ) ).xyz ) ), ( k7L.x - 1.0 ) * 1.3 ) ); if ( k7L.z < - 10.0 ) k5V.xyz = vec3( 9.0, instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * length( instanceMatrix[ 0 ].xyz ) ); }', '#endif'].join('\n'));
+      '  k5V = vec4( n, 2.0 + min( dot( n, normalize( k5E() - ( I * vec4( position, 1.0 ) ).xyz ) ), ( k7L.x - 1.0 ) * 1.3 ) ); if ( k7L.z < - 10.0 ) k5V.xyz = vec3( 9.0, instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * length( instanceMatrix[ 0 ].xyz ) ); }', '#endif'].join('\n'), '');
     // (the mangroves' crowns, js/world-koror.js: their normals are 100 long and written downwards, as on the other levels)
     wrap(k.matV, 'v', '', '\nif ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );',
-      'if ( dot( normal, normal ) > 8100.0 ) { vec3 n = normalize( vec3( normal.x, abs( normal.y ), normal.z ) ); k5V = vec4( n, 2.0 + dot( n, normalize( cameraPosition - ( modelMatrix * vec4( position, 1.0 ) ).xyz ) ) ); }');
+      'if ( dot( normal, normal ) > 8100.0 ) { vec3 n = normalize( vec3( normal.x, abs( normal.y ), normal.z ) ); k5V = vec4( n, 2.0 + dot( n, normalize( k5E() - ( modelMatrix * vec4( position, 1.0 ) ).xyz ) ) ); }' + [
+        // (the roofs, strehe: k5V is the place across and down the slope and the roof's rust; the sheets' waves are twice as broad as on the other levels, so that they do not flicker)
+        '\nelse if ( dot( normal, normal ) > 3.9 && dot( normal, normal ) < 8.8 ) { vec3 n = normalize( normal ), p = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vec2 h = normalize( n.xz + vec2( 0.00001 ) );',
+        '  k5V = vec4( dot( p.xz, vec2( - h.y, h.x ) ), dot( p.xz, h ) / max( n.y, 0.3 ), ( length( normal ) - 2.0 ) / 0.9, - 1.0 - distance( p, k5E() ) ); }'].join('\n'),
+      ['\nelse if ( k5V.w < - 0.5 ) { float f = 1.0 - smoothstep( 30.0, 75.0, - k5V.w ), r = k5V.y / 5.2, i = floor( k5V.x / 0.8 );',
+        '  float s = 0.5 + 0.25 * ( sin( k5V.x * 2.3 + 1.7 * sin( k5V.y * 0.31 ) ) + sin( k5V.x * 1.1 - k5V.y * 0.47 ) ), t = 0.5 + 0.25 * ( sin( vOuW.x * 0.83 + 1.3 * sin( vOuW.z * 0.57 ) ) + sin( vOuW.z * 1.07 + 1.9 * sin( vOuW.x * 0.41 ) ) );',
+        '  diffuseColor.rgb *= ( 0.965 + 0.07 * fract( sin( i * 12.99 + floor( r ) * 78.23 ) * 437.58 ) ) * ( 1.0 + f * 0.11 * cos( k5V.x * 15.708 ) ) * ( 1.0 - f * 0.16 * step( 0.965, fract( r ) ) ) * ( 0.9 + 0.16 * t );',
+        '  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * k5V.z ) * smoothstep( 0.72 - 0.1 * k5V.z, 1.0 - 0.12 * k5V.z, 0.5 * s + 0.5 * t ) ); }'].join('\n'));
+    strehe(k.scen);
   }
   /* ---- the trees' shadows (the eleventh round) ---- */
   // above NIZKA: a palm's frond is a whole kite, cut into leaflets by the material (k7P); its shadow was not, and each palm lay on the road as a star of thick spikes. Here the
