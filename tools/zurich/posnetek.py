@@ -1,14 +1,23 @@
 """Zürich: what the public aerial image and height models say of the course's surroundings (swisstopo's open data on https://data.geo.admin.ch;
-Source: Federal Office of Topography swisstopo): the colour of every pitched roof. Only numbers go into the game, no image.
+Source: Federal Office of Topography swisstopo): the colour of every pitched roof and the trees. Only numbers go into the game, no image.
 
   python3 tools/zurich/posnetek.py strehe <folder for the tiles>   -> tools/zurich/zurich-strehe.json
-  python3 tools/zurich/posnetek.py zapisi                          -> js/data/zurich.js ('fac.rc'; build.py world writes the same)
+  python3 tools/zurich/posnetek.py drevesa <folder for the tiles>  -> tools/zurich/zurich-drevesa.json
+  python3 tools/zurich/posnetek.py zapisi                          -> js/data/zurich.js ('fac.rc' and 'tm'; build.py world writes the same)
 
-Needs numpy, pillow and rasterio (it reads only the windows it needs, at 0.4 m; they are kept in the folder).
+Needs numpy, pillow, scipy and rasterio (the tiles are read once, at 0.4-0.5 m, and kept in the folder).
 strehe: SWISSIMAGE 10 cm of 2025, per building of tools/zurich/zurich.json (bld) the pitched faces of its roof (zurich-stavbe.json; beyond it the
 outline), 1.2 m in from their edges, the middle half of the pixels by brightness. The sun of the image comes from the roofs themselves (sun) and every
 face's colour is brought to a flat one's light; its brightness to the game's by the sunlit asphalt of the race's road (GAIN).
-Encoding: two characters a building (code; the alphabet of stavbe.py), two spaces where nothing was measured."""
+Encoding: two characters a building (code; the alphabet of stavbe.py), two spaces where nothing was measured.
+drevesa: what stands over 2.5 m above the ground within 108 m of the course and is no house: the surface model of 2024 (swissSURFACE3D raster) less
+the terrain of 2026 (swissALTI3D), both 0.5 m, without the houses (zurich-stavbe.json, OSM's outlines) and 1.5 m around them and without smooth things
+(unmapped roofs, bridges: a crown is rough). Every cell climbs to its highest neighbour, a small top on to the highest within 1.5-3.7 m: a top with the
+cells under it is a tree, its crown the circle of their area. Left out: masts and cranes (tall and thin), edges of roofs, what stands on the road or
+on rails. Evergreen: green and dark in the image of 2025, taken without leaves. OSM's trees give their place and kind to the nearest top within 4 m;
+one without a top is a young tree (4.5 m).
+Encoding: [x0, z0, text], seven characters a tree: x and z (two each, 0.3 m), height (0.4 m), crown (0.3 m), kind (0 broadleaf, 1 plane, 2 conifer,
+3 maple, 4 horse chestnut, 5 a broad evergreen; + 10: OSM's place)."""
 import json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -126,13 +135,79 @@ def code(c):   # brightness 0-27 (x 0.025), red less green and green less blue 0
     l = min(27, max(0, round(float(c @ LUM) / 0.025))); u, v = (min(16, max(0, round((float(d) + 0.075) / 0.0125))) for d in (c[0] - c[1], c[1] - c[2])); q = (l * 17 + u) * 17 + v
     return CH[q // 90] + CH[q % 90]
 
+HEIGHT = lambda c, f: lambda e, n: 'https://data.geo.admin.ch/%s/%s_%d-%d/%s_%d-%d_0.5_2056_5728.tif' % (c, f, e, n, f, e, n)
+def drevesa(folder, R=108, PX=0.5):
+    from PIL import Image, ImageDraw
+    import scipy.ndimage as nd
+    SU, TE = Tiles(folder, HEIGHT('ch.swisstopo.swisssurface3d-raster', 'swisssurface3d-raster_2024'), PX, [1], 'vrh'), Tiles(folder, HEIGHT('ch.swisstopo.swissalti3d', 'swissalti3d_2026'), PX, [1], 'tla')
+    L = np.array(J['line']).reshape(-1, 2); x0, z0 = L.min(0) - R; W, H = ((L.max(0) + R - (x0, z0)) / PX).astype(int); pt = lambda p: ((p[0] - x0) / PX, (p[1] - z0) / PX)
+    draw = lambda: (lambda im: (im, ImageDraw.Draw(im)))(Image.new('L', (int(W), int(H))))
+    im, d = draw(); d.line([pt(p) for p in np.vstack([L, L[:1]])], fill=1); D = nd.distance_transform_edt(np.asarray(im) == 0) * PX; near = D < R
+    iz, ix = np.nonzero(near); gx, gz = x0 + (ix + 0.5) * PX, z0 + (iz + 0.5) * PX; C = np.zeros((H, W), np.float32); C[near] = SU.at(gx, gz)[:, 0] - TE.at(gx, gz)[:, 0]
+    im, d = draw(); RF = json.load(open(os.path.join(HERE, 'zurich-stavbe.json'))); O = {o[0]: o[1] for o in J['bldOutline']}
+    for n, b in enumerate(J['bld']):
+        if RF[n]:
+            for _, _, r in faces(b, RF[n]): d.polygon([pt(p) for p in r[0]], fill=1)
+        if n in O: d.polygon([pt(p) for p in zip(O[n][::2], O[n][1::2])], fill=1)
+        elif not RF[n]:
+            c, s = math.cos(b[4]), math.sin(b[4]); d.polygon([pt((b[0] + c * u * b[2] / 2 - s * v * b[3] / 2, b[1] + s * u * b[2] / 2 + c * v * b[3] / 2)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=1)
+    house = np.asarray(im) > 0; hd = nd.distance_transform_edt(~house) * PX; C[(hd <= 1.5) | ~near | (C < 0) | (C > 45)] = 0
+    im, d = draw()
+    for r in J['rail']:
+        if not r[2]: d.line([pt(p) for p in zip(r[3][::2], r[3][1::2])], fill=1)
+    rails = nd.distance_transform_edt(np.asarray(im) == 0) * PX
+    T = C > 2.5; lab, n = nd.label(T); i = np.arange(1, n + 1); rough = nd.uniform_filter(np.minimum(np.abs(nd.laplace(C)), 4), 9)
+    ok = np.zeros(n + 1, bool); ok[1:] = (nd.sum(T, lab, i) * PX * PX > 4) & (nd.mean(rough, lab, i) > 0.35); T &= ok[lab]; F = nd.gaussian_filter(np.where(T, C, 0), 1.4)
+    reach = lambda h: 1.5 if h < 6 else 2 if h < 10 else 2.6 if h < 15 else 3.1 if h < 20 else 3.7
+    top = np.zeros_like(T)
+    for a, b in ((2.5, 6), (6, 10), (10, 15), (15, 20), (20, 50)):
+        r = reach(a); k = int(round(r / PX)); yy, xx = np.mgrid[-k:k + 1, -k:k + 1]; top |= (nd.maximum_filter(F, footprint=yy * yy + xx * xx <= (r / PX) ** 2) == F) & (F >= a) & (F < b) & T
+    f = np.where(T, F, -1).astype(np.float32); best, to, me = f.copy(), np.arange(H * W).reshape(H, W), np.arange(H * W).reshape(H, W)
+    cut = lambda q, n: (slice(max(0, q), n + min(0, q)), slice(max(0, -q), n + min(0, -q)))
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            (ya, yb), (xa, xb) = cut(dy, H), cut(dx, W); g = (f[ya, xa] > best[yb, xb]) & T[yb, xb]; best[yb, xb][g] = f[ya, xa][g]; to[yb, xb][g] = me[ya, xa][g]
+    p = to.ravel(); tops = np.flatnonzero(top.ravel()); isT = np.zeros(p.size, bool); isT[tops] = True
+    for s in np.flatnonzero((p == np.arange(p.size)) & T.ravel() & ~isT):
+        y, x = divmod(int(s), int(W)); r = int(round(reach(f[y, x]) / PX)); ya, xa = max(0, y - r), max(0, x - r); q = f[ya:y + r + 1, xa:x + r + 1]; k = int(q.argmax()); p[s] = (ya + k // q.shape[1]) * W + xa + k % q.shape[1]
+    while True:
+        q = p[p]
+        if (q == p).all(): break
+        p = q
+    no = np.zeros(p.size, np.int32); no[tops] = np.arange(1, len(tops) + 1); cr = np.where(T, no[p].reshape(H, W), 0); i = np.arange(1, len(tops) + 1); ty, tx = np.divmod(tops, int(W))
+    h = nd.maximum(C, cr, i); w = 2 * np.sqrt(nd.sum(cr > 0, cr, i) * PX * PX / math.pi); X = np.stack([x0 + (tx + 0.5) * PX, z0 + (ty + 0.5) * PX], 1)
+    iz, ix = np.nonzero(cr); v = Tiles(folder, IMAGE, 0.4, [1, 2, 3], 'posnetek').at(x0 + (ix + 0.5) * PX, z0 + (iz + 0.5) * PX).astype(float) / 255; k = cr[iz, ix]
+    rgb = np.stack([np.bincount(k, v[:, c], len(tops) + 1)[1:] for c in range(3)], 1) / np.maximum(1, np.bincount(k, minlength=len(tops) + 1)[1:, None])
+    return {'X': X, 'h': h, 'w': w, 'axis': D[ty, tx], 'house': hd[ty, tx], 'rails': rails[ty, tx], 'rgb': rgb, 'x0': x0, 'z0': z0, 'C': C, 'cr': cr, 'near': near}
+
+def izberi(q):   # which tops are trees, what kind, and OSM's trees among them: rows [x, z, height, crown, kind + 10 (OSM's place)]
+    h, w, a, rgb = q['h'], q['w'], q['axis'], q['rgb']; l = rgb @ LUM; green = (rgb[:, 1] - (rgb[:, 0] + rgb[:, 2]) / 2) / np.maximum(l, 0.02)
+    ok = (h > 3) & (w > 1.95) & (a > 4) & ~((h > 10) & (w < 0.22 * h)) & ~((h > 8) & (w < 4) & (q['house'] < 3)) & (q['rails'] > 1.6)
+    ever = (green > 0.13) & (l < 0.42); kind = np.where(ever, np.where((h > 6) & (h > 1.3 * w), 2, 5), 0)
+    T = [[float(x), float(z), float(hh), float(ww), int(k), 0] for (x, z), hh, ww, k in zip(q['X'][ok], h[ok], w[ok], kind[ok])]; P_ = np.array([t[:2] for t in T])
+    O = {(round(t[0]), round(t[1])): (t[0], t[1], t[2]) for t in json.load(open(os.path.join(HERE, 'zurich-side.json')))['trees'] + J['trees']}; O = list(O.values()); C, cr = q['C'], q['cr']
+    pair = sorted((float(d), i, j) for i, o in enumerate(O) for d_ in [np.hypot(P_[:, 0] - o[0], P_[:, 1] - o[1])] for j in np.flatnonzero(d_ < 4) for d in [d_[j]]); uo, ut, ct = set(), set(), [0, 0, 0]
+    for d, i, j in pair:
+        if i in uo or j in ut: continue
+        uo.add(i); ut.add(j); k = {'p': 1, 'c': 2, 'm': 3, 'k': 4}.get(O[i][2]); T[j] = [O[i][0], O[i][1], T[j][2], T[j][3], T[j][4] if k is None else k, 1]; ct[0] += 1
+    Q = np.array([T[j][:2] for j in sorted(ut)]); T = [t for j, t in enumerate(T) if j in ut or np.hypot(Q[:, 0] - t[0], Q[:, 1] - t[1]).min() > 2]
+    for i, o in enumerate(O):   # OSM's trees without a top of their own: one under a neighbour's crown has the height measured there, else it is young
+        if i in uo: continue
+        y, x = int((o[1] - q['z0']) / 0.5), int((o[0] - q['x0']) / 0.5)
+        if not (0 <= y < C.shape[0] and 0 <= x < C.shape[1]) or not q['near'][y, x]: continue
+        hh, ww = (max(4.5, float(C[y, x])), max(2.5, 0.45 * float(C[y, x]))) if cr[y, x] else (4.5, 2.5); ct[1 if cr[y, x] else 2] += 1; T.append([o[0], o[1], hh, ww, {'p': 1, 'c': 2, 'm': 3, 'k': 4}.get(o[2], 0), 1])
+    print(len(T), 'trees:', ct[0], "of OSM's with a top,", ct[1], 'under a crown,', ct[2], 'young; evergreen', sum(t[4] in (2, 5) for t in T)); return T
+
 def zapisi():
     p = os.path.join(ROOT, 'js', 'data', 'zurich.js'); t = open(p, encoding='utf8').read(); k = t.index('{', t.index('ZH_DATA')); head, D = t[:k], json.loads(t[k:].rstrip().rstrip(';'))
-    D['fac']['rc'] = json.load(open(os.path.join(HERE, 'zurich-strehe.json')))
+    D['fac']['rc'] = json.load(open(os.path.join(HERE, 'zurich-strehe.json'))); D['tm'] = json.load(open(os.path.join(HERE, 'zurich-drevesa.json')))
     open(p, 'w', encoding='utf8').write(head + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n'); print('wrote', p, os.path.getsize(p) // 1024, 'KB')
 
 if __name__ == '__main__':
     if sys.argv[1] == 'strehe':
         col = strehe(sys.argv[2])
         json.dump(''.join('  ' if c is None else code(calm(c * GAIN)) for c in col), open(os.path.join(HERE, 'zurich-strehe.json'), 'w')); print('measured', sum(c is not None for c in col), 'of', len(col))
+    elif sys.argv[1] == 'drevesa':
+        T = izberi(drevesa(sys.argv[2])); x0, z0 = math.floor(min(t[0] for t in T)), math.floor(min(t[1] for t in T)); N2 = lambda v: CH[v // 90] + CH[v % 90]; N1 = lambda v: CH[min(89, max(0, int(round(v))))]
+        json.dump([x0, z0, ''.join(N2(int(round((t[0] - x0) / 0.3))) + N2(int(round((t[1] - z0) / 0.3))) + N1(t[2] / 0.4) + N1(t[3] / 0.3) + CH[t[4] + 10 * t[5]] for t in T)], open(os.path.join(HERE, 'zurich-drevesa.json'), 'w'))
     elif sys.argv[1] == 'zapisi': zapisi()
