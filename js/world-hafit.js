@@ -126,10 +126,99 @@
     return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, T.hd[i], sd, i];
   }
 
+  // ---- the rock (P18, 1. 1. 2027): pale limestone in beds, split by upright joints, pitted and streaked, instead of smooth faceted boulders. Drawn by eye after photographs of the mountain
+  // road (Wikimedia Commons; only looked at, nothing of them is in the game). The map's cliffs, the crags on the steep ground (L.crag) and the blocks at the foot of the cuts
+  // share one material: a seamless picture of SKM metres of rock times the corners' own tone. Everything lies in SK, its own chunks, made in L.pre and handed over at the end of L.extra
+  const SKM = 5.2, CRAG_R = 2.3;   // m: the picture's side; from this half-length on a block is an outcrop in beds
+  let SK = null, OUT = [];   // (the chunks and the places of the outcrops while the world is being built)
+  function limestone() {   // the height of the rock first (beds, joints, pits, runnels), then its light from above left, its dark hollows and its stains
+    const S = LOD.tier === 0 ? 256 : 512, H = new Float32Array(S * S), R = new Float32Array(S * S), D = new Uint8Array(S * S * 4);
+    const grid = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny); for (let k = 0; k < L.length; k++) L[k] = r();
+      return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), i0 = ((i % nx) + nx) % nx, i1 = (i0 + 1) % nx, j0 = ((j % ny) + ny) % ny, j1 = (j0 + 1) % ny;
+        return (L[j0 * nx + i0] * (1 - a) + L[j0 * nx + i1] * a) * (1 - b) + (L[j1 * nx + i0] * (1 - a) + L[j1 * nx + i1] * a) * b; }; };
+    const cells = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny * 3); for (let k = 0; k < L.length; k++) L[k] = r();   // (o: the nearest block's own number, how far its edge is)
+      return (u, v, o) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let d1 = 9, d2 = 9, id = 0;
+        for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const a = (((j + q) % ny + ny) % ny * nx + ((i + p) % nx + nx) % nx) * 3, dx = Math.abs(i + p + 0.1 + 0.8 * L[a] - x), dy = Math.abs(j + q + 0.2 + 0.6 * L[a + 1] - y), d = Math.max(dx, dy) + 0.35 * Math.min(dx, dy); if (d < d1) { d2 = d1; d1 = d; id = L[a + 2]; } else if (d < d2) d2 = d; }
+        o[0] = id; o[1] = d2 - d1; }; };
+    const wide = grid(8101, 3, 3), mid = grid(8102, 9, 8), lump = grid(8109, 15, 19), knob = grid(8110, 37, 43), run = grid(8103, 31, 4), fine = grid(8104, 73, 73), grit = grid(8105, 151, 151), slab = cells(8106, 3, 6), chip = cells(8107, 9, 15), a = [0, 0], b = [0, 0];
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
+      const u = (i + 0.5) / S, v = (j + 0.5) / S, m = mid(u, v) - 0.5, f = fine(u, v) - 0.5, l = lump(u + m * 0.04, v) - 0.5, t = knob(u + l * 0.02, v + m * 0.03) - 0.5; slab(u + m * 0.07 + l * 0.02, v + m * 0.06 - l * 0.018, a); chip(u - m * 0.06 + t * 0.012, v + l * 0.04, b);
+      const crack = sst(0.13, 0, a[1]) * sst(0.3, 0.55, wide(v, u) + m * 0.6), split = sst(0.16, 0, b[1]) * sst(0.56, 0.72, mid(v, u) + t * 0.5), hole = sst(-0.24, -0.4, t + f * 0.35) * sst(0.45, 0.65, lump(v, u));
+      H[n] = (a[0] - 0.5) * 0.7 + m * 1.1 + (b[0] - 0.5) * 0.36 - Math.abs(l) * 1.5 - Math.abs(t) * 0.75 + (run(u + m * 0.05, v) - 0.5) * 0.55 + f * 0.34 + (grit(u, v) - 0.5) * 0.18 - crack * 0.9 - split * 0.42 - hole * 0.5; R[n] = Math.max(crack, split * 0.6, hole * 0.7);
+    }
+    const at = (i, j) => H[((j + S) % S) * S + (i + S) % S], e = S / 256, w = 4 * e;
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
+      const u = (i + 0.5) / S, v = (j + 0.5) / S, h = H[n], lit = (at(i, j - 1) - at(i, j + 1)) * 0.62 + (at(i + 1, j) - at(i - 1, j)) * 0.42, low = (at(i - w, j) + at(i + w, j) + at(i, j - w) + at(i, j + w)) / 4 - h;   // (v grows upwards: bright where the rock turns to the sky)
+      const stain = sst(0.52, 0.74, run(u + 0.21, v * 0.5 + 0.3) * 0.5 + wide(u, v) * 0.5), rust = sst(0.5, 0.78, wide(u + 0.4, v + 0.6) * 0.6 + mid(v, u) * 0.4);
+      const k = clamp(0.9 + lit * e * 0.6 - Math.max(-0.12, low) * 0.5 - R[n] * 0.26 + (grit(v, u) - 0.5) * 0.06, 0.24, 1.12) * (1 - stain * 0.17);
+      D[n * 4] = clamp(k * (1 + rust * 0.02), 0, 1) * 255; D[n * 4 + 1] = clamp(k * (1 - rust * 0.03), 0, 1) * 255; D[n * 4 + 2] = clamp(k * (1 - rust * 0.085 + stain * 0.02), 0, 1) * 255; D[n * 4 + 3] = 255;
+    }
+    return API.ownRnd(() => { const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
+  }
+  // one face of rock: the picture laid along the face and up it, on a flat top by the compass; the normals lean a little to the sky, so a face in its own shade keeps its relief
+  function rockFace(g, a, b, c, e, inn, ca, cb, cc, cd) {   // (e null: a triangle)
+    const d = e || c, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2], wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+    let nx = uy * wz - uz * wy + wy * vz - wz * vy, ny = uz * wx - ux * wz + wz * vx - wx * vz, nz = ux * wy - uy * wx + wx * vy - wy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    if (nx * (a[0] - inn[0]) + ny * (a[1] - inn[1]) + nz * (a[2] - inn[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const hl = Math.hypot(nx, nz), flat = hl < 0.45, hx = flat ? 1 : -nz / hl, hz = flat ? 0 : nx / hl, uv = (p) => flat ? [p[0] / SKM, p[2] / SKM] : [(p[0] * hx + p[2] * hz) / SKM, p[1] / SKM];
+    const q = Math.hypot(nx, ny + 0.45, nz) || 1, N = [nx / q, (ny + 0.45) / q, nz / q];
+    if (e) g.quadON(a, b, c, d, N, N, N, N, inn, ca, cb, cc, cd, [uv(a), uv(b), uv(c), uv(d)]); else g.triON(a, b, c, N, N, N, inn, ca, cb, cc, uv(a), uv(b), uv(c));
+  }
+  const ROCK = [[0.84, 0.785, 0.705], [0.87, 0.805, 0.715], [0.8, 0.755, 0.69], [0.85, 0.78, 0.685]];   // cream, beige, pale grey, a little pink
+  const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+  // an outcrop along a row of points V: { x, z, nx, nz (down the slope), h (how high it stands over its foot) }. Blocks of two or three points between upright joints, each with its own step out
+  // and height; 2 or 3 beds, each set back behind a dark joint; the top runs back into the slope (on flat ground it leans down behind)
+  function ledge(V, col, r_, wide) {
+    const G = (x, z) => caGround(x, z), low = LOD.tier === 0, P = []; let left = 3, off = 0, hk = 1, tone = 1;
+    for (let k = 0; k < V.length; k++) {
+      const v = V[k], end = k === 0 || k === V.length - 1, q = [r_(), r_(), r_(), r_()];
+      if (left <= 0 && !end) { if (P.length) P.push(make(v, V[k - 1], 0.5, off - 0.35 - 0.4 * q[3], hk * 0.86, 0.62, q)); left = 2 + Math.floor(q[0] * 2.4); off = (q[1] - 0.5) * 0.9; hk = 0.78 + 0.44 * q[2]; tone = 0.9 + 0.2 * q[3]; }
+      left--; P.push(make(v, v, 0, end ? off * 0.3 : off + (q[3] - 0.5) * 0.25, end ? 0.05 : hk * (0.94 + 0.12 * q[0]), tone * (0.96 + 0.08 * q[1]), q));
+    }
+    function make(v, w, t, o, k, tn, q) {   // a column of points up the rock between v and w
+      const x = v.x + (w.x - v.x) * t, z = v.z + (w.z - v.z) * t, nx = v.nx, nz = v.nz, h = (v.h + (w.h - v.h) * t) * k, nb = h < 1.5 || low ? 2 : 3, fx = x + nx * o, fz = z + nz * o, f = G(fx, fz), C = [[fx + nx * 0.3, f - 0.7, fz + nz * 0.3, 0.72]]; let y = f, d = o;
+      for (let b = 0; b < nb; b++) {
+        const bh = h * (b === 0 ? 0.46 : (nb === 2 ? 0.54 : 0.27)) * (0.88 + 0.24 * q[(b + 1) % 4]), lean = bh * (0.08 + 0.16 * q[(b + 2) % 4]), step = Math.min(0.55, h * 0.16) * (0.35 + q[b]);
+        C.push([x + nx * (d - lean), y + bh, z + nz * (d - lean), 1.04]); y += bh; d -= lean + step;
+        if (b < nb - 1) C.push([x + nx * d, y - 0.04, z + nz * d, 0.66]);
+      }
+      const back = clamp(h / 0.55, 1.2, wide || 4.5), bx = x + nx * (d - back), bz = z + nz * (d - back); C.push([bx, Math.min(G(bx, bz) - 0.25, y + 0.5), bz, 0.98]);
+      while (C.length < 7) C.splice(C.length - 2, 0, C[C.length - 2].slice());   // (every column has as many points, so two of them join whatever their beds)
+      return { C, tn, nx, nz, x, z, f };
+    }
+    for (let k = 1; k < P.length; k++) {
+      const a = P[k - 1], b = P[k], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, g = SK.get(mx, mz), inn = [mx - a.nx * 3.2, Math.min(a.f, b.f) - 2.5, mz - a.nz * 3.2];
+      for (let j = 1; j < 7; j++) {
+        const p = a.C[j - 1], q = b.C[j - 1], r = b.C[j], s = a.C[j]; if (Math.abs(p[1] - s[1]) + Math.abs(q[1] - r[1]) + Math.hypot(p[0] - s[0], p[2] - s[2]) + Math.hypot(q[0] - r[0], q[2] - r[2]) < 0.02) continue;
+        rockFace(g, p, q, r, s, inn, shade(col, a.tn * p[3]), shade(col, b.tn * q[3]), shade(col, b.tn * r[3]), shade(col, a.tn * s[3]));
+      }
+    }
+  }
+  // a single block: six or seven sides, squarer than round, its edges broken and its top uneven (cy, ry as the shared boulder's: the foot 0.4 ry under cy, the top 0.6 ry over it)
+  function block(cx, cy, cz, rx, ry, rz, rot, col, R) {
+    const g = SK.get(cx, cz), n = LOD.tier === 0 ? 5 : 7, c = Math.cos(rot), s = Math.sin(rot), yb = cy - 0.4 * ry, yt = cy + 0.6 * ry, inn = [cx, yb + (yt - yb) * 0.35, cz];
+    const ring = (y, f, j) => { const o = []; for (let k = 0; k < n; k++) { const a = (k + (R() - 0.5) * 0.8) / n * TAU, m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), kk = f * (0.84 + 0.3 * R()) / Math.pow(m, 0.8), lx = Math.cos(a) * rx * kk, lz = Math.sin(a) * rz * kk; o.push([cx + lx * c - lz * s, y + (R() - 0.5) * j * ry, cz + lx * s + lz * c]); } return o; };
+    const B = ring(yb, 0.9, 0), M = ring(yb + (yt - yb) * 0.66, 0.9, 0.36), U = ring(yt, 0.58, 0.24), t = [cx + (R() - 0.5) * rx * 0.5, yt + 0.06 * ry, cz + (R() - 0.5) * rz * 0.5], lo = shade(col, 0.68), me = shade(col, 0.99), up = shade(col, 1.06);
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n; rockFace(g, B[k], B[j], M[j], M[k], inn, lo, lo, me, me); rockFace(g, M[k], M[j], U[j], U[k], inn, me, me, up, up); rockFace(g, U[k], U[j], t, null, inn, up, up, up); }
+  }
+  // the shared builder's crags and blocks in this rock. The numbers it would have drawn are drawn first, so everything set after them stays where it was; a block it leaves out (g is not on the ground's list) is not drawn
+  const drawn = (r_) => { const q = []; for (let k = 0; k < 63; k++) q.push(r_()); let i = 0; return () => q[i++ % 63]; };
+  function small(g, cx, cy, cz, rx, ry, rz, rot, col, r_) { const R = drawn(r_); if (g.tla) block(cx, cy, cz, rx, ry, rz, rot, shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.92 + 0.16 * hsh(cz, cx)), R); }
+  function crag(g, cx, cy, cz, rx, ry, rz, rot, col, r_) {
+    const R = drawn(r_), tone = shade(ROCK[Math.floor(hsh(cx, cz) * 4) % 4], 0.95 + 0.1 * hsh(cz, cx)); if (!g.tla) return;
+    if (OUT.some(o => Math.hypot(o[0] - cx, o[1] - cz) < o[2] + rx * 0.5)) { const q = 0.5 + 0.9 * R(), y = Math.min(caGround(cx + q, cz), caGround(cx - q, cz), caGround(cx, cz + q), caGround(cx, cz - q)); block(cx, y + q * 0.35, cz, q * 1.25, q * 1.15, q, rot, tone, R); return; }   // (beside an outcrop: a block broken off it)
+    const e = 3.5, gx = (caGround(cx + e, cz) - caGround(cx - e, cz)) / (2 * e), gz = (caGround(cx, cz + e) - caGround(cx, cz - e)) / (2 * e), sl = Math.hypot(gx, gz), nx = sl > 0.15 ? -gx / sl : Math.cos(rot), nz = sl > 0.15 ? -gz / sl : Math.sin(rot);
+    const L = Math.min(rx, 6.5) * 0.95, m = Math.max(4, Math.round(2 * L / (LOD.tier === 0 ? 2.1 : 1.35))), H = clamp(0.5 * ry + sl * 1.1, 0.9, 3.4), V = [];
+    for (let k = 0; k <= m; k++) { const s = (k / m * 2 - 1), b = -0.22 * L * s * s, a = s * 0.3; V.push({ x: cx - nz * s * L + nx * b, z: cz + nx * s * L + nz * b, nx: nx * Math.cos(a) - nz * Math.sin(a), nz: nz * Math.cos(a) + nx * Math.sin(a), h: H * (1 - 0.55 * Math.pow(Math.abs(s), 2.4)) * (0.85 + 0.3 * R()) }); }
+    OUT.push([cx, cz, L]); ledge(V, tone, R, Math.min(4.2, rz * 1.15));
+  }
+  LOOK.crag = (rx) => rx >= CRAG_R ? crag : small;
+
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
      shared builder's huts taken over (the flat-roofed houses: L.extra). No viewpoint of the game's own (till 24. 12. 2026 a parapet and a shade
      stood at 3750 m, where the map has none: OpenStreetMap's tourism=viewpoint is by the lower car park, ~895 m, and beyond the finish) ---- */
   LOOK.pre = function ({ P, exclPush, blds }) {
+    SK = new Chunks(420, true); OUT = [];
     HOUSES = blds.splice(0, blds.length);
     const lc = P.lc; LC0 = Uint8Array.from(lc);
     for (let k = 0; k < lc.length; k++) { if (lc[k] === 1) lc[k] = 2; else if (lc[k] === 6) lc[k] = 4; }
@@ -319,42 +408,37 @@
       cyl(scen.get(x, z), x, lo - 0.5, z, R, hi - lo + 5.5, 16, [0.86, 0.84, 0.79], [0.8, 0.78, 0.73]); st.storage++;
     }
 
-    // the cliffs: a ledge of limestone blocks along each of the map's lines, each block long along the line and sunk into the ground, taller
-    // where the game's own ground falls more to the map's low side (the right of the way's direction); none on the road's verge, the car parks,
-    // the houses or the side road; a ledge's ends are lower blocks
+    // the cliffs: an outcrop in beds (ledge) along each of the map's lines, its face to the map's low side (the right of the way's direction), taller where the game's own ground falls more
+    // there; none on the road's verge, the car parks, the houses or the side road; broken blocks lie at its foot
     {
-      const RC = rng(LOOK.seed + 97), VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20;
+      const RC = rng(LOOK.seed + 97), VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20, st0 = LOD.tier === 0 ? 2.3 : 1.5;
       const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
       const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
       const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
         && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
         && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5));
-      for (const W of CLIFFS) {
-        const S = [];
-        for (let k = 1; k < W.length; k++) { const [ax, az] = W[k - 1], [bx, bz] = W[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / CLIFF_STEP)); for (let q = k > 1 ? 1 : 0; q <= m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
-        const N = S.length, V = [];
-        for (let k = 0; k < N; k++) {
-          const a = S[Math.max(0, k - 1)], b = S[Math.min(N - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, nx = -tz, nz = tx, [x, z] = S[k];
-          const r = [RC(), RC(), RC(), RC(), RC(), RC()];
-          if (!(x > VG.x0 + 30 && z > VG.z0 + 30 && x < x1 - 10 && z < z1 - 10 && vrDist(x, z) < CLIFF_FAR)) { V.push(null); continue; }
-          const h = clamp(0.4 * (G(x - nx * 8, z - nz * 8) - G(x + nx * 8, z + nz * 8)), 1.1, 4.2) * (0.7 + 0.6 * r[0]), rz = 0.9 + 0.38 * h * (0.8 + 0.4 * r[1]), rx = CLIFF_STEP * (0.58 + 0.22 * r[2]);
-          const free = clear(x, z) && clear(x + nx * (rz + 1.6), z + nz * (rz + 1.6)) && clear(x - nx * (rz + 0.6), z - nz * (rz + 0.6)) && clear(x + tx * rx, z + tz * rx) && clear(x - tx * rx, z - tz * rx);
-          V.push(free ? { x, z, tx, tz, nx, nz, h, rx, rz, r } : null);
-        }
-        let run = false;
-        for (let k = 0; k < N; k++) {
-          const v = V[k]; if (!v) { run = false; continue; }
-          const end = !V[k - 1] || !V[k + 1], h = v.h * (end ? 0.55 : 1), { x, z, nx, nz, r } = v, rot = Math.atan2(v.tz, v.tx) + (r[3] - 0.5) * 0.4;
-          const cx = x + nx * (r[4] - 0.5) * 0.8, cz = z + nz * (r[4] - 0.5) * 0.8, lo = Math.min(G(cx + nx * v.rz, cz + nz * v.rz), G(cx - nx * v.rz, cz - nz * v.rz), G(cx + v.tx * v.rx, cz + v.tz * v.rx), G(cx - v.tx * v.rx, cz - v.tz * v.rx)) - 0.5;
-          const ry = G(cx, cz) + h - lo, col = vary(LOOK.rockCols[Math.floor(r[5] * LOOK.rockCols.length) % LOOK.rockCols.length], RC, 0.04);
-          API.rock(scen.get(cx, cz), cx, lo + 0.4 * ry, cz, v.rx, ry, v.rz, rot, col, RC, 0.3, 0.6, 6); st.cliffRocks++;
-          if (RC() < 0.4 && !end) {   // (a fallen block at the ledge's foot)
-            const q = 0.5 + RC() * 0.6, fx = cx + nx * (v.rz + 0.5 + RC() * 0.9) + v.tx * (RC() - 0.5) * 3, fz = cz + nz * (v.rz + 0.5 + RC() * 0.9) + v.tz * (RC() - 0.5) * 3;
-            API.rock(scen.get(fx, fz), fx, G(fx, fz) + q * 0.18, fz, q * (1 + RC() * 0.4), q * 1.1, q, RC() * TAU, vary(col, RC, 0.05), RC, 0.3, 0.6, 5); st.cliffRocks++;
+      CLIFFS.forEach((W, w) => {
+        const S = [], tone = ROCK[w % ROCK.length];
+        for (let k = 1; k < W.length; k++) { const [ax, az] = W[k - 1], [bx, bz] = W[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / st0)); for (let q = k > 1 ? 1 : 0; q <= m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
+        const N = S.length, span = Math.round(4 / st0); let V = [];
+        const close = () => {
+          const n = V.length; if (n < 4) { V = []; return; }
+          V.forEach((v, k) => { v.h *= Math.min(1, (Math.min(k, n - 1 - k) + 1) * st0 / 4); });
+          ledge(V, tone, RC, 4.5); st.cliffBands++; st.cliffRocks += n;
+          for (let k = 2; k < n - 2; k++) if (RC() < 0.16 * st0) {   // (a fallen block at the outcrop's foot)
+            const v = V[k], q = 0.3 + RC() * RC() * 0.9, o = 0.8 + q + RC() * 1.6, fx = v.x + v.nx * o, fz = v.z + v.nz * o;
+            block(fx, G(fx, fz) + q * 0.2, fz, q * (1 + RC() * 0.4), q * 1.1, q, RC() * TAU, vary(tone, RC, 0.1), RC); st.cliffRocks++;
           }
-          if (!run) { run = true; st.cliffBands++; }
+          V = [];
+        };
+        for (let k = 0; k < N; k++) {
+          const a = S[Math.max(0, k - span)], b = S[Math.min(N - 1, k + span)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, wob = (nz2(k * st0 / 7, w * 9.7) - 0.5) * 2.2, x = S[k][0] + nx * wob, z = S[k][1] + nz * wob;
+          const free = x > VG.x0 + 30 && z > VG.z0 + 30 && x < x1 - 10 && z < z1 - 10 && vrDist(x, z) < CLIFF_FAR && clear(x, z) && clear(x + nx * 3, z + nz * 3) && clear(x - nx * 2.5, z - nz * 2.5);
+          if (!free) { close(); continue; }
+          V.push({ x, z, nx, nz, h: clamp(0.42 * (G(x - nx * 8, z - nz * 8) - G(x + nx * 8, z + nz * 8)), 1.2, 4.6) * (0.7 + 0.6 * nz2(k * st0 / 11, w * 5.3 + 40)) });
         }
-      }
+        close();
+      });
     }
 
     // the street lamps: the whole climb is lit, a tall lamp every ~42 m just beyond the left barrier (the median's side), its arm over the road;
@@ -379,6 +463,7 @@
       }
       tl.addTo(root, true); ta.addTo(root, true);
     }
+    const skT = limestone(), skM = new THREE.MeshLambertMaterial({ map: skT, vertexColors: true }); out.ownTex.push(skT); SK.addTo(root, skM, true, true); SK = null; OUT = [];   // (the rock: nothing of it stays behind in the module)
     out.hafit = st;   // (what was built: the tests)
   };
 
