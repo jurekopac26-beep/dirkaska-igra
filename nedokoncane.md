@@ -411,35 +411,37 @@ Opomba za #685 (drug račun): `avti/velika-vozila-b-2612` ima 5 commitov, ki jih
 
 Samo seznam: nobena seja ni arhivirana, zbujena ali spremenjena.
 
-- Naštete mirujoče seje (po 25. 12. 19.48 UTC), pregledani zadnji dogodki: 21, varnih 12, ne še 9.  »?« = še preverjam.
+- Naštete mirujoče seje (po 25. 12. 19.48 UTC), pregledani zadnji dogodki: 21, varnih 16, ne še 5.
 - Starejše mirujoče seje: 1554; brez sledi nenaloženega dela 1434 (od tega 171 samo po povzetku seje), ni preverjeno 120.
 - Pri starejših dogodki seje niso prebrani: preverjeni so commiti na originu (vrstica seje v commitu), veje in commiti iz povzetka seje, tabeli zgoraj in vrsta seje. Nenaloženih datotek v vsebniku tak pregled ne vidi; po arhiviranju se vsebnik sprosti, prepis seje ostane.
 - Pri »ni preverjeno« pred arhiviranjem preberi zadnje dogodke seje.
 
 ### Naštete seje
 
+»Nenaloženo« = koda, test ali dokument, ki je ostal samo v vsebniku seje (tudi v začasni kopiji). Manjkajoča poročila, slike in meritve se ne štejejo; navedeni so v zadnjem stolpcu.
+
 | ID seje | naslov | veja | SHA na originu | nenaloženo | varno | kaj manjka / kam |
 |---|---|---|---|---|---|---|
 | session_01WbgGzuD5t7AufmMCRWy8in | pregled C: trki nadgradnja | — | — | ne | da | pregledi objavljeni na #2308 |
-| session_01WbgGztQ1CQRrf9H7QQTEnJ | neodvisen pregled B (Medeu, Tapini, Bathurst, Ella 2) | — | — | da | da | sodba pregleda ni bila objavljena; kode seja ne piše |
-| session_01WbgGzsmZhqEL9yKL9ftr5Z | Šipka, videz kot v resnici | `proge/sipka-videz-2512` | c046a1458 | da | da | koda na main/krog16; prekinjena le zadnja preverjanja, slik ni |
-| session_01WbgGztiyCtiEEMcrj6vkna | Kanaba, videz kot v resnici | `proge/kanaba-videz-2512` | 4c66caeab | da | ? | koda do tega commita na krog16/main |
+| session_01WbgGztQ1CQRrf9H7QQTEnJ | neodvisen pregled B (Medeu, Tapini, Bathurst, Ella 2) | — | — | ne | da | sodba pregleda ni bila objavljena; v repozitoriju je seja samo brala |
+| session_01WbgGzsmZhqEL9yKL9ftr5Z | Šipka, videz kot v resnici | `proge/sipka-videz-2512` | c046a1458 | ne | da | koda na main/krog16; manjkajo le zadnja preverjanja in slike |
+| session_01WbgGztiyCtiEEMcrj6vkna | Kanaba, videz kot v resnici | `proge/kanaba-videz-2512` | 4c66caeab | ne | da | koda na main/krog16; zadnji popravek se ni zapisal (napaka pred prvim zapisom); manjkajo slike in predaja |
 | session_01WbgGzrmcewtuF9jPNXZAdJ | table CP, štart in cilj bolj realistični | `slike/table-start-2612` | f6dc53593 | ne | da | samo slike, na veji |
-| session_01WbgGzu3m4HzLdwi4UMDuzL | spojlerji: štirje na vseh vozilih | `garaza/spojlerji-2612` | ec0989199 | da | da | prenesti v P2j (garaza/spojlerji-P2j-0101 je na originu); manjka le preverjanje in novejše slike |
-| session_01WbgGzsxjQzS5WeaLruMcQ7 | velika vozila #685 (5 novih) | `avti/velika-vozila-b-2612` | d9969fb94 | da | da | vodi PR #685 (drug račun); manjka le poročilo o brskalniških testih |
-| session_01WbgGzsVv7ApMQK2PVL5jGm | Santo Antão 2: še bolj podrobno | `proge/santoantao-videz2-2512` | ed6879fc0 | da | da | prenesti v P18 santoantao; manjkajo le slike popravka jarka |
-| session_01WbgGzrBiSuE4GiB71UDPZS | Amortizerji na travi in pesku (partyslo) | `zbirna/krog16` | 8ded6cec3 | da | ? | koda na krog16 |
-| session_01WbgGzuMhoS5jNEqyswTDPM | Chapman 8, še bolj v detajle | `proge/chapman-demo-8-2512` | 94f80c89f | da | da | koda na main/krog16; manjkajo slike, meritev hitrosti in poročilo |
-| session_01WbgGzquLDGpeYP9xtwn85P | cestna površina 2, močneje | `zbirna/krog16` | 99062d80b | da | ? | koda na krog16; slike/cesta-b-2512 10bb3a24b |
-| session_01WbgGzuFJ6YBRxwXCppBtkj | Kildare 2, še bolj podrobno in ograja | `proge/kildare-videz2-2512` | 15c3fa2c1 | da | ? | koda na main/krog16; slike 980049d88 |
-| session_01WbgGztrrUNnYPkdXkCZnZ5 | Porto Moniz 2, še bolj podrobno | `zbirna/krog16` | 42ae8fbaa | da | ? | koda na krog16; slike/portomoniz-videz2-2512 5571466dc |
-| session_01WbgGzsFNFKsnUFE5mgvtfL | Ghoufi, videz kot v resnici | `proge/ghoufi-videz-2512` | 7a167dd6c | da | ? | prenesti v P18 ghoufi; slike caeea4b73 |
-| session_01WbgGzveabJqBZSCLEyQ5ox | Ujarrás, videz kot v resnici | `proge/ujarras-videz-2512` | d8b57bee1 | da | da | koda na main/krog16; manjka rezultat preskusa pomnilnika in poročilo |
-| session_01WbgGzujah6PMx33Eg4HJsX | pregled: garaža brez dvigala | — | — | da | da | dopolnitev pregleda (rastje) ni objavljena; kode seja ne piše |
-| session_01WbgGzrX2ZZD6X4W4WZvkaA | štirje deli b, večje razlike in vidni deli za TITAN | `garaza/stirje-deli-b-2512` | 1fe82140d | da | da | prenesti v P2h; manjka preverjanje prileganja delov in slike |
-| session_01WbgGzr6tEwzBWpxRPmbH9T | Katu-Jaryk, videz kot v resnici | `proge/katu-videz-2512` | 2d2529d13 | da | ? | koda na main/krog16; slike d3191814a |
-| session_01WbgGzt7T38uR44igp3J9Bh | trki, nadgradnja po M3 in M4 | `zbirna/krog16` | 10c7c003f | da | ? | koda na krog16; slike/trki-nadgradnja-2512 6280585df |
-| session_01WbgGzsrFinVNanPDuUqZqV | skupna grafika, rastje | `zbirna/krog16` | 28bd90c23 | da | ? | koda na krog16; testa tests/browser/rastje-teksture.test.mjs ni na nobeni veji |
+| session_01WbgGzu3m4HzLdwi4UMDuzL | spojlerji: štirje na vseh vozilih | `garaza/spojlerji-2612` | ec0989199 | ne | da | prenesti v P2j (garaza/spojlerji-P2j-0101 je na originu); manjkata preverjanje in novejše slike |
+| session_01WbgGzsxjQzS5WeaLruMcQ7 | velika vozila #685 (5 novih) | `avti/velika-vozila-b-2612` | d9969fb94 | ne | da | vodi PR #685 (drug račun); manjka le poročilo o brskalniških testih |
+| session_01WbgGzsVv7ApMQK2PVL5jGm | Santo Antão 2: še bolj podrobno | `proge/santoantao-videz2-2512` | ed6879fc0 | da | ne | samo v začasni kopiji: js/world-santoantao.js, jarek ob cesti le ob zidu, delež skale na obcestnem traku, pogoj najnižje stopnje; prenesti v P18 santoantao |
+| session_01WbgGzrBiSuE4GiB71UDPZS | Amortizerji na travi in pesku (partyslo) | `zbirna/krog16` | 8ded6cec3 | ne | da | koda na krog16; premik vrstice v js/render.js in primerjalne slike niso bili narejeni |
+| session_01WbgGzuMhoS5jNEqyswTDPM | Chapman 8, še bolj v detajle | `proge/chapman-demo-8-2512` | 94f80c89f | ne | da | koda na main/krog16; manjkajo slike, meritev hitrosti in poročilo |
+| session_01WbgGzquLDGpeYP9xtwn85P | cestna površina 2, močneje | `zbirna/krog16` | 99062d80b | ne | da | koda na krog16; zastarela trditev v docs/realizem/cesta-povrsina.md ni urejena; slike/cesta-b-2512 10bb3a24b |
+| session_01WbgGzuFJ6YBRxwXCppBtkj | Kildare 2, še bolj podrobno in ograja | `proge/kildare-videz2-2512` | 15c3fa2c1 | da | ne | samo v začasni kopiji: js/world-kildare.js »kdLit = 0;« pred kdBuildings (ista prižgana okna ob vsakem obisku), na main/krog16 manjka; številka v docs/proge/kildare.md; prenesti v P18 kildare |
+| session_01WbgGztrrUNnYPkdXkCZnZ5 | Porto Moniz 2, še bolj podrobno | `proge/portomoniz-videz2-2512` | 19449fc20 | ne | da | koda na main/krog16; cenejša pot za nizko kakovost ni bila napisana |
+| session_01WbgGzsFNFKsnUFE5mgvtfL | Ghoufi, videz kot v resnici | `proge/ghoufi-videz-2512` | 7a167dd6c | ne | da | prenesti v P18 ghoufi; v začasni mapi le poskusni senčilniki; slike caeea4b73 |
+| session_01WbgGzveabJqBZSCLEyQ5ox | Ujarrás, videz kot v resnici | `proge/ujarras-videz-2512` | d8b57bee1 | ne | da | koda na main/krog16; manjka rezultat preskusa pomnilnika in poročilo |
+| session_01WbgGzujah6PMx33Eg4HJsX | pregled: garaža brez dvigala | — | — | ne | da | dopolnitev pregleda (rastje) ni objavljena; v začasnih mapah le merilni poskusi |
+| session_01WbgGzrX2ZZD6X4W4WZvkaA | štirje deli b, večje razlike in vidni deli za TITAN | `garaza/stirje-deli-b-2512` | 1fe82140d | ne | da | prenesti v P2h; manjka preverjanje prileganja delov in slike |
+| session_01WbgGzr6tEwzBWpxRPmbH9T | Katu-Jaryk, videz kot v resnici | `proge/katu-videz-2512` | 2d2529d13 | da | ne | necommitano: js/world-katu.js (+8 −1), ktGrassLook: tla do okoli 110 m v barvi daljne doline, mehkejše grbine na kamnu; slike d3191814a |
+| session_01WbgGzt7T38uR44igp3J9Bh | trki, nadgradnja po M3 in M4 | `zbirna/krog16` | 10c7c003f | da | ne | lokalni commit 5dcfe1747 (trki, drugi krog) ni na originu; necommitano js/core.js, js/render.js (dentBare), testi trkov, docs/sipe-tabela.md, tools/trki/stopnje.mjs in stopnje-udarci.json; za P11/P22 (zavarovano: trki) |
+| session_01WbgGzsrFinVNanPDuUqZqV | skupna grafika, rastje | `zbirna/krog16` | 28bd90c23 | da | ne | necommitan nov test tests/browser/rastje-teksture.test.mjs (sproščanje skupnih tekstur rastja); na originu ga ni |
 | session_01WbgGzryABYPkLe8ZkPpTRf | Poškodbe vozila ob trkih | `poskus/pikes-skale-2712` | c887ae3ed | ne | da | vrstice kode so na main/krog16 |
 
 ### Starejše: ni preverjeno
