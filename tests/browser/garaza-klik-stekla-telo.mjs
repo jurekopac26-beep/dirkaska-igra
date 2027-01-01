@@ -13,9 +13,10 @@ export async function stekla(DEL) {
 const T = checker(DEL === 1 ? 'garaza-klik-stekla' : 'garaza-klik-stekla-' + DEL), J = JSON.stringify, H = await odpri(), { page } = H;
 const ids = await page.evaluate(() => Core.MODELS.map(m => m.id).filter(id => __garage.S.cars[id])), MOJI = process.env.AVTI ? process.env.AVTI.split(',') : ids.filter((_, i) => i % DELOV === DEL - 1);
 await page.evaluate(() => {
-  const G = Garage3D, V3 = G.cur.root.position.constructor, name = (h) => h.el === 'zatemnitev' && h.part || (h.sam && h.sam.key === 'car:win' ? h.sam.part : null); window.__name = name;
-  const W = () => G.cur.v.body.geometry.userData.__win || null;
-  window.__panes = () => { const w = W(); return w ? [...new Set([...Object.keys(w.s), ...Object.keys(w.fp || {})])] : []; };
+  const G = Garage3D, V3 = G.cur.root.position.constructor, W = () => G.cur.v.body.geometry.userData.__win || null;
+  // (a locker's shutter or lid, S.rol, is moved as a pane is, but is none)
+  const rol = (n) => { const w = W(); return !!(w && w.s[n] && w.s[n].rol); }, name = (h) => { const n = h.el === 'zatemnitev' && h.part || (h.sam && h.sam.key === 'car:win' ? h.sam.part : null); return n && !rol(n) ? n : null; }; window.__name = name;
+  window.__panes = () => { const w = W(); return w ? [...new Set([...Object.keys(w.s), ...Object.keys(w.fp || {})])].filter(n => !rol(n)) : []; };
   // (every pane seen in this view: the point with the most of its own round it)
   window.__see = () => { G.frame(0.03); const b = G.cur.v.body, g = b.geometry, p = g.attributes.position, w = W(); if (!w) return {}; const v = new V3(), R = [1e9, 1e9, -1e9, -1e9], c = G.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false);
     for (const i of [...w.gl, ...Object.values(w.fp || {}).flat()]) { v.fromBufferAttribute(p, i).applyMatrix4(b.matrixWorld).project(G.camera); const x = c.left + (v.x + 1) / 2 * c.width, y = c.top + (1 - v.y) / 2 * c.height; R[0] = Math.min(R[0], x); R[1] = Math.min(R[1], y); R[2] = Math.max(R[2], x); R[3] = Math.max(R[3], y); }
