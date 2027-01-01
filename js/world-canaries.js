@@ -150,8 +150,8 @@
       return g; };
     API.Chunks = class extends Ch { get(x, z) { return mehka(super.get(x, z)); } };
     k.scen = { __proto__: S0, get: (x, z) => mehka(S0.get(x, z)) };
-    const BT = API.chaseBt, bush0 = BT && BT.bush; if (BT) BT.bush = blazina;   // (round 9: the roadside files' low shrubs)
-    try { return extra.call(this, k); } finally { calmRob(k.root); if (BT) BT.bush = bush0; API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
+    const BT = API.chaseBt, bush0 = BT && BT.bush, snop0 = BT && BT.snop; if (BT) { BT.bush = blazina; BT.snop = snop9; }   // (round 9: the roadside files' low shrubs; P18: their tufts of grass)
+    try { return extra.call(this, k); } finally { calmRob(k.root); if (BT) { BT.bush = bush0; BT.snop = snop0; } API.Chunks = Ch; k.scen = S0; for (const g of seen) delete g.triO; TLA = null; }
   };
 
   /* ---- the trees in the soft look of the game's trees (Drevesa A, docs/drevesa-a.md: AB, aPuff, aTrunk); unit height 1, the instances
@@ -474,11 +474,11 @@
     const bough = (ox, oz, dir, w, y1, y2, n, k) => {   // its top's place, the way it leans, its reach, the heights of its top and rim, its faces, its number
       const T0 = [x + ox, y0 + y1 + sx * ox + sz * oz, z + oz], tone = 0.82 + 0.4 * q[(k * 5 + 1) % 12], warm = q[(k * 7 + 2) % 12] * 0.5, pt = [];
       for (let m = 0; m < n; m++) { const j = q[(k * 3 + m * 5 + 4) % 12], a = dir + (m + 0.5 + (j - 0.5) * 0.7) / n * TAU, out = 0.62 + 0.38 * Math.cos(a - dir), l = w * (0.55 + 0.6 * out) * (0.75 + 0.5 * q[(k + m * 7) % 12]), dx = Math.cos(a) * l, dz = Math.sin(a) * l, up = m % 2;
-        pt.push([[T0[0] + dx, y0 + y2 * (up ? 1.5 : 0.45) * (0.6 + 0.8 * j) + sx * (ox + dx) + sz * (oz + dz), T0[2] + dz], [Math.cos(a) * 0.88, 0.47, Math.sin(a) * 0.88], C(tone * (up ? 0.7 : 0.36), up ? warm : 0)]); }
+        pt.push([[T0[0] + dx, y0 + y2 * (up ? 1.5 : 0.45) * (0.6 + 0.8 * j) + sx * (ox + dx) + sz * (oz + dz), T0[2] + dz], [Math.cos(a) * 0.88, 0.47, Math.sin(a) * 0.88], C(tone * (up ? 0.86 : 0.62), up ? warm : 0)]); }
       for (let m = 0; m < n; m++) { const A = pt[m], B = pt[(m + 1) % n]; g.triON(T0, A[0], B[0], [0, 1, 0], A[1], B[1], [T0[0], y0 - 4 * w - 4, T0[2]], C(tone * 1.12, warm), A[2], B[2]); }
       tops.push(T0);
     };
-    bough(Math.cos(a0) * r * 0.2, Math.sin(a0) * r * 0.2, a0, r * (nb > 2 ? 0.76 : 0.92), h * (0.95 + 0.4 * q[3]), h * 0.5, nb > 2 ? 5 : 4, 0);
+    bough(Math.cos(a0) * r * 0.2, Math.sin(a0) * r * 0.2, a0, r * (nb > 2 ? 0.76 : 1.02), h * (nb > 2 ? 0.95 + 0.4 * q[3] : 0.7 + 0.25 * q[3]), h * 0.5, 5, 0);   // (P18: the low one of five leaves and flatter, no four-sided point on a lawn)
     for (let k = 1; k <= nb; k++) { const u = q[(k * 4 + 1) % 12], a = a0 + (k + (u - 0.5) * 0.7) / nb * TAU + 0.5, l = r * (nb > 2 ? 0.4 + 0.24 * q[(k * 5) % 12] : 0.34); bough(Math.cos(a) * l, Math.sin(a) * l, a, r * (0.5 + 0.22 * u), h * (0.5 + 0.38 * q[(k * 7 + 5) % 12]), h * 0.16, 4, k); }
     rim(g, n0, (px, py, pz) => tops.some(t => t[0] === px && t[1] === py && t[2] === pz) ? 0 : 0.95);
     st.shrubs++;
@@ -491,11 +491,18 @@
       for (let v = 0; v < c.count; v++) { const q = calm([c.getX(v), c.getY(v), c.getZ(v)], 1); c.setXYZ(v, q[0], q[1], q[2]); } });
   }
   LOOK.grm = (g, x, y, z, r, sy, col, R) => { const q = []; for (let k = 0; k < 12; k++) q.push(R());   // (the ball's twelve draws: all that is sown after it stays where it was)
-    grm9(g, x, y - r * sy * 0.45, z, r * 1.1, r * sy * 1.8, calm(col, 0.24), q, 4); };
+    grm9(g, x, y - r * sy * 0.45, z, r * 1.1, r * sy * 1.8, calm(col, 0.3), q, 4); };
   function blazina(g, x, y, z, w, h, col, R) {   // chaseBt.bush while this track is built; the cone's one draw. The stones among them stay stones
     const r = R(); if (col[1] < col[0] * 1.1) return API.cone(g, x, y - 0.1, z, w, h, 6, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], [col[0] * 1.12, col[1] * 1.14, col[2] * 1.05], r * TAU);
     const q = [r]; for (let k = 1; k < 12; k++) q.push(hh(Math.round(x * 50) + k * 31, Math.round(z * 50) - k * 17));
-    grm9(g, x, y, z, w * 1.15, h * 1.45, calm(col, 0.24), q, 2);
+    grm9(g, x, y, z, w * 1.15, h * 1.45, calm(col, 0.3), q, 2);
+  }
+  // (P18) chaseBt.snop: the roadside files' tufts of grass, in place of the dark five-sided cones that stood on the lawns: as many faces, each a narrow
+  // blade leaning out from the root; one draw, as the cone's, so what is sown after it stays where it was
+  function snop9(g, x, y, z, w, h, col, R) {
+    const a0 = R() * TAU, q = calm(col, 0.34), c = q[1] > q[0] * 1.1 ? [Math.max(q[0], q[1] * 0.8), q[1], Math.min(q[2], q[1] * 0.5)] : q, lo = [c[0] * 0.72, c[1] * 0.74, c[2] * 0.72], X = Math.round(x * 50), Z = Math.round(z * 50);
+    for (let k = 0; k < 5; k++) { const u = hh(X + k * 31, Z - k * 17), a = a0 + (k + (u - 0.5) * 0.8) / 5 * TAU, ux = Math.cos(a), uz = Math.sin(a), r0 = w * (0.1 + 0.35 * u), r = r0 + w * (0.5 + 0.6 * u), b = 0.05 + 0.05 * w, bx = x + ux * r0, bz = z + uz * r0, N = [ux * 0.4, 0.92, uz * 0.4];
+      g.triON([bx + uz * b, y - 0.03, bz - ux * b], [bx - uz * b, y - 0.03, bz + ux * b], [x + ux * r, y + h * (0.6 + 0.5 * hh(X - k * 13, Z + k * 29)), z + uz * r], N, N, N, [x + ux * r * 0.5, y - 2, z + uz * r * 0.5], lo, lo, c); }
   }
   /* ---- the verge's own surface (round 1 of the appearance, docs/proge/canaries.md): the shared builder draws the band between the asphalt and the
      barrier as one face across, one green right to the asphalt. Over its first metres, 2 cm up, a strip in the verge's own grit picture that fades out
