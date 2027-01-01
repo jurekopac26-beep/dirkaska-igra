@@ -147,8 +147,10 @@ for (const [id, m, far] of [['savusavu', 3465, 3420], ['killar', 4150, 4100]]) i
 // ---- Mã Pí Lèng: 1740 m on the right (the user's recording), and the count on its own ----
 if (want('mapileng')) {
   const G = world('mapileng'), T = track('mapileng', G), T0 = track('mapileng');
-  const a = ride(T, G, { m: 1740, side: 1, turn: 0.35, v: 18, sec: 8, stop: false }), a0 = ride(T0, null, { m: 1740, side: 1, turn: 0.35, v: 18, sec: 8 });
-  check('mapileng 1740 m right: the car goes over 15 m out, the count runs, and it comes back by itself: not put back', a.put === 0 && a.max > 15 && a.max < 20 && a.cnt > 0 && a.cnt < 3 && a.cntEnd === 0 && a.gap < 0.6, `${txt(a)}, at most ${f2(a.gap)} m from the ground`);
+  // (1. 1. 2027, task 91: 19 m out the car knocked against the drawn hillside, with sparks, 35 to 30 m/s, and so came back by itself; no wall
+  // stands there: it drives on and is put back at the 20 m limit. A car that comes back inside 15 m by itself: »the count« below)
+  const a = ride(T, G, { m: 1740, side: 1, turn: 0.35, v: 18, sec: 8 }), a0 = ride(T0, null, { m: 1740, side: 1, turn: 0.35, v: 18, sec: 8 });
+  check('mapileng 1740 m right: the car goes over 15 m out, the count runs, no knock against the hillside; it drives on and is put back at the 20 m limit', a.put === 1 && !a.wall && a.dmg === 0 && a.pPut > 19 && a.tPut > 3 && a.cnt > 0.5 && a.cnt < 3 && a.gap < 0.6, `${txt(a)}, at most ${f2(a.gap)} m from the ground`);
   check('mapileng 1740 m right: with no ground known it is put back past 10 m, as before', a0.put === 1 && a0.pPut > 10 && a0.pPut < 12.5, txt(a0));
 }
 
