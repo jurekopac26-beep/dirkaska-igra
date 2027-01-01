@@ -2872,6 +2872,7 @@ const Garage3D = (function () {
   // (the car from below, its nose to the right: its own outline and wheels, in it a plain chassis with the drive its data say)
   function* underG(cv) {
     const q = yield* thumbCanvasG(cv.spec, 720, 360, { top: true, bottom: true, bare: true, pts: true, fit: 0.9 }); yield;
+    if (!(q.box[1] > q.box[0] && q.box[3] > q.box[2])) return { c: q, box: [0, q.width, 0, q.height] };   // (nothing drawn, the graphics lost: the words alone)
     const M = cv.M, d = driveOf(M), c = document.createElement('canvas'); c.width = q.width; c.height = q.height; const g = c.getContext('2d'), [x0, x1, y0, y1] = q.box, W = q.wheels, my = (y0 + y1) / 2, H = y1 - y0;
     g.drawImage(q, 0, 0); g.globalCompositeOperation = 'source-atop';
     const ax = (f) => { const a = W.filter(w => w.front === f).map(w => w.x); return [...new Set(a.map(x => Math.round(x / 6) * 6))]; }, xf = ax(true), xr = ax(false), F0 = Math.max(...xf), R0 = Math.min(...xr), R1 = Math.max(...xr), base = F0 - R0;
