@@ -164,6 +164,19 @@ Primerjano z viri na 13 mestih (300, 950, 1640, 2150, 2640, 3100, 3430, 3700, 42
 
 Potek, širina, višine, prečni profil in trki so nespremenjeni. Na NIZKI enako klicev risanja kot prej in do 1 odstotek več oglišč (`tools/obremenitev.mjs`). Videz čaka na potrditev uporabnika.
 
+## P18, 2. krog videza (1. 1. 2027, veja `proge/pikesg-P18-0101`)
+
+Podrobnosti na istih 13 mestih kot v 1. krogu, dodatno vožnja s prahom (1640 m) in dež (680, 2640 in 4450 m). Popravljeno:
+
+1. **Površina ceste**: rebra (»washboard«) skupnega makadama so bila najmočnejša prav v kolesnicah in so bila videti kot sled traktorja; zdaj so tam šibkejša. Raztreseni kamni imajo odtenek ceste (prej sivo vijolični). Na zunanji strani ovinkov leži droben nasut pesek (splošna lastnost makadamskih cest, brez vira prav za to cesto), ton ceste se na 15–60 m rahlo menja.
+2. **Nasip in bankina**: nasip grederja je brez svetlega pasu in vijolične črte, njegovo vznožje in bankina imata barvo ceste, tudi na senčni strani in pod vrhom. Drobir ob cesti je drobnejši, ob ustjih stranskih poti je gramoz neenakomerno razsut.
+3. **Klanci**: gola pobočja segajo do 32 m od ceste in imajo žlebiče dežja, skala v vkopih ima barvo granita. Pod strmimi vkopi ležijo odpadle granitne plošče, velike 22–60 cm (547 na VISOKI, 290 na NIZKI; brez trkov). Snežne zaplate nimajo več trdega svetlega roba.
+4. **Sence** dreves in avta so enako temne na cesti, nasipu in bankini.
+5. **Prah** ima barvo preperelega granita (prej rumenkasto zelen), je večji in se počasneje razkadi; samo videz (`dust`).
+6. **Dež**: moker makadam, nasip in bankina imajo isti odtenek (prej moder), voda v udarnih jamah in kolesnicah je blatna (prej skoraj črna).
+
+Potek, širina, višine, prečni profil, fizika in trki so nespremenjeni. Na NIZKI (`tools/obremenitev.mjs`) največ 157 klicev risanja in 552 tisoč oglišč, na istih mestih v okviru 1 odstotka glede na stanje pred P18. V `tests/golden/proge/pikesg.json` se spremenijo `world.pikesg.verts` (3460849 → 3652418), `world.pikesg.world` in skupine `-:MeshLambertMaterial`, `-:MeshPhongMaterial`, `ao:MeshBasicMaterial`; posnetkov ta veja ne osvežuje. Viri so isti kot v 1. krogu; samih poročil gozdne službe omrežje seje ni odprlo, zato samo povzetki iskanja. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
