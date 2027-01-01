@@ -734,6 +734,17 @@ Modri kanal tal ob cesti (povprečje kanalov = 1), prej → zdaj: 500 m 0,55 →
 
 **Kaj je kje.** Vse je v `js/world-pikes.js`: tla (`pkGround16`), asfalt (`pkRoad11`), rastje (`plTex`, `plTuft`, `plMat`, ključ `pkListje5`; drobno rastje `pkVeg`, ključ `pkVegL4`), skalno polje (`pkBlokTex`, `plBloki`). Odtenki rastja so v senčniku in ne v barvah točk, ker `tools/pikes-hribi.mjs` po barvi točk loči liste od ovir; `def.hills` je zato ostal enak. Makadamska različica `pikesg` dobi ista tla, oblike rastja in skale; asfalta in rumenkastega odtenka šopov nad gozdno mejo ne (svetlejši šopi so tudi tam).
 
-**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176 (enako kot v golden); oglišč 433 → 453 tisoč, največ 519 → 531 tisoč. Golden vrednosti `kverts` in `maxKverts` za `pikes` ter odtis sveta v `world.test.mjs` bo treba osvežiti.
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176 (enako kot v golden); oglišč 433 → 455 tisoč, največ 519 → 531 tisoč. Golden vrednosti `kverts` in `maxKverts` za `pikes` ter odtis sveta v `world.test.mjs` bo treba osvežiti.
 
 **Ostane za 2. krog** (podrobnosti): zaključene razpoke na vkopanih brežinah, obrežje in gladina zbiralnika, listje trepetlik, enakomerno raztreseni kamenčki v visokogorski travi in ostri robovi snežnih zaplat.
+
+## Dvajseti krog videza: podrobnosti (P18, 2. krog; 1. 1. 2027, ista veja)
+
+Izhodišče je stanje po 1. krogu (`a460fce4`). Potek, širina, fizika, `def.hills` in 11 m ob zbiralniku ostanejo enaki.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| zbiralnik (200 m): obrežje | raven siv pas z ostrimi trikotniki, skale enake velikosti, trstje in šop rumenih stožcev | gladka brežina: ob vodi moker temen pesek, nad njim svetel grušč, ki preide v tla; ob vodi drobni in večji granitni kamni; trstja ni | pas nad gladino (nihanje vode v vodnem zbiralniku) je ocena |
+| zbiralnik: gladina | enaka modra ploskev z redkimi črtami | valovanje v več smereh s sunki vetra; ob bregu se vidi dno, globlje temnejša; pod majhnim kotom odseva nebo | ocena |
+
+Obris jezera, pregrada, napis, potok in ribiča so na istih mestih. Kjer trikotniki tal (mreža 5 m) segajo nad brežino, se ta dvigne za višino gube (`zg` v `js/world-pikes.js`), zato skoznjo ne gledajo več rjavi robovi. Obrežje dobi tudi makadamska različica `pikesg`.

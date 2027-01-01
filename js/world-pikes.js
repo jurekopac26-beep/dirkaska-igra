@@ -36,7 +36,7 @@
   const crowdRun = (C, sa, sb, side, o) => !PK_REDKO ? crowdRun0(C, sa, sb, side, o) : pkVrste(C, () => crowdRun0(C, sa, sb, side, Object.assign({}, o, { strip: false })));
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
-  const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
+  const pkKrpa = (K, a, b, c, d, cols, w, N) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; if (N) { K.flatAt(a[0], a[2])[0].quadON(a, b, c, d, ...N, [(a[0] + c[0]) / 2, Math.min(a[1], b[1], c[1], d[1]) - 5, (a[2] + c[2]) / 2], ...cols.map(m), [u(a), u(b), u(c), u(d)]); return; } K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
   API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
@@ -1829,8 +1829,9 @@
         let toe = 6; if (dam) { for (let q = 0; q < 4; q++) toe = Math.min(15, 5.2 + Math.max(0.4, yw + 1.2 - T0(toe)) / 0.55); while (toe > 6 && pkNear(...L(bu + nu * toe, bv + nv * toe)).dd < 1.6) toe -= 0.3; }   // where the dam's outer face meets the ground
         let dv = nv < -0.05 ? (vE - bv) / nv : 1e9; if (dv >= 8.4) dv = 1e9;
         const e = dv < 1e9 ? L(bu + nu * dv, bv + nv * dv) : null, yv = e ? Math.max(T.hy[T.idx(s0 + bu + nu * dv)] - 0.62, gy(e[0], e[1]) + 0.05) : 0, gv = e ? pkGCol(e[0], e[1]).map(c => c * pkGMean) : null;
-        A.push({ t, bu, bv, nu, nv, dam, dr: Math.min(dr, dv), toe, dv, yv, gv });
+        A.push({ t, bu, bv, nu, nv, dam, dr: Math.min(dr, dv), toe, dv, yv, gv, gd: PL ? Array.from({ length: 19 }, (_, q) => T0(q / 2)) : null });
       }
+      if (PL) A.forEach((a, k) => { let m = 0; for (let q = -3; q <= 3; q++) { const b = A[(k + q + NA) % NA]; m += b.dv < 1e9 ? b.dv : b.dam ? 5 : b.dr; } a.de = Math.min(8.2, Math.max(1.6, a.dr + 0.15, m / 7)); });   // (how far out the natural bank reaches, evened out along the shore)
       // the basin: the grid vertices under the lake down below its bed, under the natural banks below the bank, out to where it meets the ground; between the
       // water and the verge well below the bank (5 m cells: the triangles down from the verge stay under it). The verge's own ground is left as it is
       // (the terrain tiles are made at the end of buildPikes, from the carved grid)
@@ -1846,20 +1847,29 @@
       }
       // the shore round it (rings out along the normal): natural: the bed, the waterline, the bank up to the ground (silt, wet earth, then grass into the
       // ground's own colour); the dam: riprap, the gravel crest, the grassed outer face down to the ground
-      const D = [-2.2, -1.0, 0, 0.8, 1.7, 2.7, 3.9, 5.2, 6.6, 8.4], nD = D.length, sil = [0.2, 0.22, 0.16], mud = [0.27, 0.24, 0.19], bank = [0.3, 0.3, 0.19], rip = [0.43, 0.41, 0.38], grav = [0.5, 0.46, 0.38], grass = [0.32, 0.33, 0.19];
+      const D = PL ? [-2.2, -1.0, 0, 0.3, 0.8, 1.7, 2.7, 3.9, 5.2, 6.6, 8.4] : [-2.2, -1.0, 0, 0.8, 1.7, 2.7, 3.9, 5.2, 6.6, 8.4], nD = D.length, sil = [0.2, 0.22, 0.16], mud = [0.27, 0.24, 0.19], bank = [0.3, 0.3, 0.19], rip = [0.43, 0.41, 0.38], grav = [0.5, 0.46, 0.38], grass = [0.32, 0.33, 0.19];
+      const zg = (a, d) => { const Y = (u, v) => { const [x, z] = L(a.bu + a.nu * d + u, a.bv + a.nv * d + v); return gy(x, z); }, y0 = Y(0, 0); let m = 0;   // (how far a fold of the ground's 5 m grid stands above a straight line to the next points)
+        for (const [u, v] of [[a.nu, a.nv], [-a.nu, -a.nv], [-a.nv, a.nu], [a.nv, -a.nu]]) { const e = Y(u * 1.6, v * 1.6); for (const t of [0.3, 0.6]) m = Math.max(m, Y(u * 1.6 * t, v * 1.6 * t) - y0 - (e - y0) * t); } return m; };
       const ring = A.map((a) => { const rc = vary(rip, R, 0.18); return D.map((d0, q) => {
-        const d = a.dam && q >= nD - 2 ? (q === nD - 1 ? a.toe : (5.2 + a.toe) / 2) : Math.min(d0, a.dv);   // (the dam's outer face runs down to its toe; on the road side the bank ends at the verge)
+        const nb = PL && !a.dam && a.dv > 1e8, d = a.dam && q >= nD - 2 ? (q === nD - 1 ? a.toe : (5.2 + a.toe) / 2) : nb ? (q === nD - 1 ? a.de + 1.5 : Math.min(d0, a.de)) : Math.min(d0, a.dv);   // (the dam's outer face runs down to its toe; on the road side the bank ends at the verge)
         const [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d), gt = gy(x, z), gc = a.gv || gcol(x, z); let y, c;   // (by the road: the verge's colour)
-        if (d >= a.dv) return [[x, Math.max(a.yv, yw + 0.5 * d), z], gc];   // (meets the verge's outer edge)
-        if (q === nD - 1) return [[x, gt - (a.dam ? 0.1 : 0.3), z], gc];
+        if (d >= a.dv) return [[x, Math.max(a.yv, yw + 0.5 * d), z], gc, 0];   // (meets the verge's outer edge)
+        if (q === nD - 1) return [[x, gt - (nb ? 0.14 : a.dam ? 0.1 : 0.3), z], gc];
         if (a.dam) { y = d < 2.4 ? yw + 0.5 * d : d < 5.2 ? yw + 1.2 : yw + 1.2 - 0.55 * (d - 5.2); if (y < gt) return [[x, gt - 0.25, z], gc];
-          c = d < 2.4 ? rc : d < 5.3 ? grav : mix(grass, gc, sstep(5.2, a.toe, d)); return [[x, Math.max(y, gt + 0.03), z], c]; }
-        if (d > a.dr) return [[x, gt - 0.25, z], gc];
-        y = Math.max(d < 0 ? bed(d) : yw + 0.5 * d, gt + 0.03); const hh = y - yw;
+          c = d < 2.4 ? rc : d < 5.3 ? grav : mix(grass, gc, sstep(5.2, a.toe, d)); return [[x, Math.max(y, gt + 0.03), z], c, d < 5.3 ? 1 : 0]; }
+        if (d > a.dr && !PL) return [[x, gt - 0.25, z], gc];
+        y = Math.max(d < 0 ? bed(d) : yw + 0.5 * d, gt + 0.03);
+        if (PL && d >= 0) { const l = yw + 0.5 * d, g1 = gt + 0.05 + zg(a, d), f = d * 2, i = Math.floor(f), o = a.gd[i] + (a.gd[i + 1] - a.gd[i]) * (f - i);   // (o: the ground as it was before the basin was cut; away from the road the bank runs out into the ground as it is now, so no crest with a hollow behind it)
+          y = Math.max(g1, nb ? l + (g1 - l) * sstep(1.2, Math.max(a.de, 1.7), d) : Math.min(l, o + 0.04)); } const hh = y - yw;
+        if (PL) { const up = 0.66 + 0.26 * Math.sin(a.t * 6 + 1.3) + 0.14 * Math.sin(a.t * 15 + 0.4), pe = sstep(up, up + 0.42, hh), dr = sstep(0.06, 0.34, hh);   // (the water stands below its spring level: wet gravel, then a pale band of bare granite gravel, then the ground's own grass)
+          return [[x, y, z], hh < -0.08 ? sil : mix(mix([0.25, 0.215, 0.17], [0.52, 0.45, 0.375], dr), gc, pe), hh < -0.08 ? 0 : 1 - pe]; }
         c = hh < -0.08 ? sil : hh < 0.12 ? mud : hh < 0.45 ? mix(mud, bank, sstep(0.12, 0.45, hh)) : mix(bank, gc, sstep(0.45, 1.2, hh));
         return [[x, y, z], c]; }); });
-      for (let k = 0; k < NA; k++) { const P = ring[k], Q = ring[(k + 1) % NA], g = K.noShadow(P[2][0][0], P[2][0][2]);   // (the shore lies on the ground: no shadow)
-        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_LEPO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
+      const rN = PL ? ring.map((P, k) => P.map((p, q) => { const e = ring[(k + 1) % NA][q][0], f = ring[(k + NA - 1) % NA][q][0], c = P[Math.min(q + 1, nD - 1)][0], o = P[Math.max(q - 1, 0)][0], u = [0, 1, 2].map(i => e[i] - f[i]), v = [0, 1, 2].map(i => c[i] - o[i]), [x, , z] = p[0];   // (the bank's normals, running out into the ground's own)
+        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n), m = q < 2 ? 0 : 1 - (p[2] || 0), h = [gy(x - 5, z) - gy(x + 5, z), 10, gy(x, z - 5) - gy(x, z + 5)], lh = Math.hypot(...h); n = l < 1e-6 ? [0, 1, 0] : n.map(w => w / l * (n[1] < 0 ? -1 : 1));
+        return plN(...n.map((w, i) => w * (1 - m) + h[i] / lh * m)); })) : null;
+      for (let k = 0; k < NA; k++) { const P = ring[k], Q = ring[(k + 1) % NA], k1 = (k + 1) % NA, gl = PL && !A[k].dam && !A[k1].dam, g = K.noShadow(P[2][0][0], P[2][0][2]);   // (the shore lies on the ground: no shadow)
+        for (let q = 0; q < nD - 1; q++) { const cs = [P[q][1], Q[q][1], Q[q + 1][1], P[q + 1][1]]; if (PK_LEPO) pkKrpa(K, P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs, PL ? [P[q][2] || 0, Q[q][2] || 0, Q[q + 1][2] || 0, P[q + 1][2] || 0] : null, gl ? [rN[k][q], rN[k1][q], rN[k1][q + 1], rN[k][q + 1]] : null); else g.quadUp(P[q][0], Q[q][0], Q[q + 1][0], P[q + 1][0], cs); } }
       // the water: a polar grid out a little under the shore; teal, darker in the deep middle, lighter over the shallows (uv in metres: the texture scrolls, out.dyn.water)
       const wg = new GB(true), WR = [0.12, 0.35, 0.58, 0.77, 0.9, 0.96, 1.0, 1.06], NW = 60, wc = [[0.74, 0.8, 0.8], [0.76, 0.82, 0.82], [0.83, 0.88, 0.87], [0.96, 1.0, 0.95], [1.14, 1.17, 1.02], [1.23, 1.25, 1.05], [1.32, 1.33, 1.08], [1.32, 1.33, 1.08]];
       const WF = [0, 0, 0, 0, 0, 0.5, 1, 1], fm = new Map(), fk = (x, z) => x.toFixed(2) + ',' + z.toFixed(2);   // the foam line along the shore (per ring; looked up per vertex by its position)
@@ -1873,33 +1883,39 @@
       // where no shadow falls, the foam line lapping at the shore
       const wgm = wg.geometry(), pa = wgm.attributes.position, fo = new Float32Array(pa.count); for (let k = 0; k < pa.count; k++) fo[k] = fm.get(fk(pa.getX(k), pa.getZ(k))) || 0; wgm.setAttribute('foam', new THREE.BufferAttribute(fo, 1));
       const wmt = new THREE.MeshPhongMaterial({ map: K.tex.water, color: 0x80865c, shininess: 70, specular: PK_LEPO ? 0x141a1c : 0x5d7a80, vertexColors: true }), f3 = (v) => v.toFixed(3);
-      const wav = [[0.8, 0.6, 3.1, 14, 0.028], [-0.5, 0.87, 1.9, 19, 0.018], [0.97, -0.26, 1.2, 29, 0.01], [-0.9, -0.44, 0.75, 41, 0.006]].map(([dx, dz, l, n, a]) => { const f = TAU / l;
-        return 'pkG += ' + f3(a * f) + ' * vec2( ' + f3(dx) + ', ' + f3(dz) + ' ) * cos( dot( vLw.xy, vec2( ' + f3(dx * f) + ', ' + f3(dz * f) + ' ) ) + pkPh * ' + n.toFixed(1) + ' );\n'; }).join('');
+      const wav = (PK_LEPO ? [[0.94, 0.34, 1.9, 20, 0.0095], [0.7, 0.72, 1.27, 25, 0.007], [0.42, 0.91, 0.83, 30, 0.0045], [1, 0.02, 0.56, 37, 0.003], [0.8, 0.6, 0.41, 43, 0.002]] : [[0.8, 0.6, 3.1, 14, 0.028], [-0.5, 0.87, 1.9, 19, 0.018], [0.97, -0.26, 1.2, 29, 0.01], [-0.9, -0.44, 0.75, 41, 0.006]]).map(([dx, dz, l, n, a]) => { const f = TAU / l;
+        return 'pkG += ' + f3(a * f) + ' * vec2( ' + f3(dx) + ', ' + f3(dz) + ' ) * cos( dot( ' + (PK_LEPO ? 'pkW' : 'vLw.xy') + ', vec2( ' + f3(dx * f) + ', ' + f3(dz * f) + ' ) ) + pkPh * ' + n.toFixed(1) + ' );\n'; }).join('');
       wmt.onBeforeCompile = (sh) => {
         if (PK_LEPO) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [   // (a cold mountain reservoir: dark blue-green over the deep, the brown silt showing through in the shallows, faint wind lanes; no bright web of light on it)
-          'float pkDp = smoothstep( 0.92, 1.3, vColor.r ), pkLn = sin( vLw.x * 0.19 + 1.7 * sin( vLw.y * 0.11 ) ) * sin( vLw.y * 0.23 + 1.3 * sin( vLw.x * 0.13 ) );',
-          'diffuseColor.rgb = mix( vec3( 0.026, 0.06, 0.072 ), vec3( 0.15, 0.125, 0.075 ), pkDp * pkDp ) * ( 1.0 + 0.14 * pkLn );'].join('\n'));
+          'vec3 pkN1 = texture2D( pkRub, vLw.xy / 23.0 ).rgb, pkN2 = texture2D( pkRub, vLw.yx / 7.3 + 0.37 ).rgb;',
+          'vec2 pkW = vLw.xy + 0.7 * ( vec2( pkN1.b, pkN2.b ) - 0.5 ) + 0.16 * vec2( sin( vLw.y * 1.31 + vLw.x * 0.57 ), sin( vLw.x * 1.17 - vLw.y * 0.71 ) ), pkG = vec2( 0.0 );',
+          'float pkPh = 6.2831853 * vLw.z;\n' + wav + 'float pkGu = smoothstep( 0.36, 0.66, pkN1.b * 0.65 + pkN2.b * 0.35 );\npkG *= mix( 0.25, 1.3, pkGu );',
+          'float pkDp = smoothstep( 0.8, 1.27, vColor.r + 0.1 * ( pkN2.b - 0.5 ) );',
+          'vec3 pkBt = vec3( 0.3, 0.255, 0.195 ) * ( 0.45 + 0.8 * texture2D( pkRub, vLw.xy / 3.1 + pkG * 0.3 ).r ) * mix( vec3( 0.34, 0.6, 0.52 ), vec3( 1.0 ), pkDp );',
+          'diffuseColor.rgb = mix( vec3( 0.034, 0.078, 0.08 ), pkBt, pkDp * pkDp );'].join('\n'));
+        if (PK_LEPO) sh.uniforms.pkRub = { value: pkRubTex() };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float foam;\nvarying float vFoam;\nvarying vec3 vLw;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoam = foam;\nvLw = vec3( position.x - ' + f3(mx0) + ', position.z - ' + f3(mz0) + ', uvTransform[ 2 ].x );');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFoam;\nvarying vec3 vLw;')
-          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nfloat pkPh = 6.2831853 * vLw.z;\nvec2 pkG = vec2( 0.0 );\n' + wav +
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFoam;\nvarying vec3 vLw;' + (PK_LEPO ? '\nuniform sampler2D pkRub;' : ''))
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (PK_LEPO ? '' : 'float pkPh = 6.2831853 * vLw.z;\nvec2 pkG = vec2( 0.0 );\n' + wav) +
             'pkG *= 1.0 - 0.6 * vFoam;\nnormal = normalize( ( viewMatrix * vec4( -pkG.x, 1.0, -pkG.y, 0.0 ) ).xyz );')
           .replace('#include <envmap_fragment>', [
             'vec3 pkR = reflect( -geometry.viewDir, normal ), pkRw = ( vec4( pkR, 0.0 ) * viewMatrix ).xyz;',
-            'float pkF = pow( 1.0 - clamp( dot( normal, geometry.viewDir ), 0.0, 1.0 ), 1.7 );',
+            'float pkF = pow( 1.0 - clamp( dot( normal, geometry.viewDir ), 0.0, 1.0 ), ' + (PK_LEPO ? '2.2' : '1.7') + ' );',
             'vec3 pkSky = mix( vec3( 0.86, 0.84, 0.82 ), vec3( 0.55, 0.68, 0.9 ), smoothstep( 0.05, 0.75, pkRw.y ) );',
             PK_LEPO ? '#ifdef USE_FOG\npkSky = fogColor * mix( vec3( 1.0 ), vec3( 0.62, 0.78, 1.0 ), smoothstep( 0.05, 0.75, pkRw.y ) );\n#endif' : '',   // (the paved road: the sky of the moment; it was as bright at night and in the rain as by day)
-            'outgoingLight = mix( outgoingLight, pkSky, clamp( 0.04 + 0.95 * pkF, 0.0, 0.65 ) );',
+            'outgoingLight = mix( outgoingLight, pkSky, clamp( ' + (PK_LEPO ? '0.05' : '0.04') + ' + 0.95 * pkF, 0.0, 0.65 ) );',
             '#if NUM_DIR_LIGHTS > 0',
             'vec3 pkU = max( dot( normal, directionalLights[ 0 ].direction ), 0.0 ) * directionalLights[ 0 ].color * diffuseColor.rgb;',
             'float pkSh = clamp( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( dot( pkU, vec3( 1.0 ) ), 1e-4 ), 0.0, 1.0 ), pkSd = max( dot( pkR, directionalLights[ 0 ].direction ), 0.0 );',
+            PK_LEPO ? 'outgoingLight += pkU * ( 1.0 - pkSh ) * 0.45;' : '',   // (a shadow falls on deep clear water only weakly)
             'outgoingLight += directionalLights[ 0 ].color * pkSh * ( ' + (PK_LEPO ? '0.07 * pow( pkSd, 5.0 ) + 0.5 * pow( pkSd, 320.0 )' : '0.16 * pow( pkSd, 5.0 ) + 1.4 * pow( pkSd, 90.0 )') + ' );',
             '#endif',
             'float pkFo = smoothstep( 0.45, 0.95, vFoam + 0.14 * sin( pkPh * 9.0 + vLw.x * 0.9 + vLw.y * 1.3 ) ) * ( 0.7 + 0.3 * sin( vLw.x * 3.1 - vLw.y * 2.3 ) );',
             'vec3 pkL = ( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse ) / max( diffuseColor.rgb, vec3( 0.03 ) );',
-            'outgoingLight = mix( outgoingLight, vec3( 0.8, 0.82, 0.8 ) * pkL, ' + (PK_LEPO ? '0.3' : '0.85') + ' * pkFo );'].join('\n'));
+            'outgoingLight = mix( outgoingLight, vec3( 0.8, 0.82, 0.8 ) * pkL, ' + (PK_LEPO ? '0.05' : '0.85') + ' * pkFo );'].join('\n'));
       };
-      { const key = PK_LEPO ? 'pkLake3' : 'pkLake'; wmt.customProgramCacheKey = () => key; }
+      { const key = PK_LEPO ? 'pkLake4' : 'pkLake'; wmt.customProgramCacheKey = () => key; }
       const wm = new THREE.Mesh(wgm, wmt);
       wm.receiveShadow = true; wm.matrixAutoUpdate = false; K.root.add(wm); K.out.dyn.water = K.tex.water;
       // the spillway where the dam's outer face drops the most (towards the valley): a concrete lip at the water, a slab across the crest, the chute with its
@@ -1923,14 +1939,18 @@
         ex(px2, pz2, 5); }
       // reeds in the shallows and rocks at the water's edge on the natural shores, grass tufts on the banks, pines round the rim, two anglers on the road side
       const reedC = [[0.42, 0.45, 0.2], [0.5, 0.47, 0.24], [0.36, 0.41, 0.19], [0.55, 0.5, 0.27]], tuftC = [[0.46, 0.47, 0.24], [0.4, 0.44, 0.2], [0.52, 0.5, 0.28]];
+      const brY = (x, z) => { const q = UV(x, z); if (!q) return gy(x, z); const U = (q[0] - uc) / ru, V = (q[1] - vc) / rv, t = Math.atan2(V, U), d = (Math.hypot(U, V) - Rf(t)) * Math.hypot(ru * Math.cos(t), rv * Math.sin(t)); return Math.max(gy(x, z), d < 0 ? bed(d) : Math.min(yw + 0.5 * d, yw + 1.6)); };   // (the bank as it is drawn: the grid under it lies lower)
       for (let k = 0; k < NA; k += 2) { const a = A[k]; if (a.dam || R() > 0.5) continue;
-        const d0 = -0.6 + R() * 0.6, [cx, cz] = L(a.bu + a.nu * d0, a.bv + a.nv * d0), g = K.noShadow(cx, cz), n = 5 + Math.floor(R() * 5); if (pkNear(cx, cz).dd < 2.5) continue;
+        const d0 = -0.6 + R() * 0.6, [cx, cz] = L(a.bu + a.nu * d0, a.bv + a.nv * d0), g = PL ? plSlep : K.noShadow(cx, cz), n = 5 + Math.floor(R() * 5); if (pkNear(cx, cz).dd < 2.5) continue;
         for (let q = 0; q < n; q++) { const x = cx + (R() - 0.5) * 1.5, z = cz + (R() - 0.5) * 1.5, y = Math.max(gy(x, z), yw - 0.35), c = reedC[Math.floor(R() * 4)];
           cone(g, x, y, z, 0.035 + R() * 0.025, yw - y + 0.7 + R() * 0.75, 3, c, [c[0] * 1.3, c[1] * 1.22, c[2] * 1.1], R() * TAU); } }
       for (let k = 1; k < NA; k += 4) { const a = A[k]; if (a.dam || R() > 0.55) continue; const d = -0.5 + R() * 1.5, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d); if (pkNear(x, z).dd < 2.5) continue;
-        rock(scen.get(x, z), x, Math.max(gy(x, z), yw - 0.25) + 0.15, z, 0.5 + R() * 0.7, 0.45 + R() * 0.35, 0.5 + R() * 0.6, R() * TAU, vary([0.54, 0.49, 0.45], R, 0.14), R, 0.3); }
+        const fk = PL && pkNear(x, z).dd > 8 ? 0.35 + 1.2 * plH(x, z, 6102)() ** 2 : 1;
+        rock(scen.get(x, z), x, Math.max(gy(x, z), yw - 0.25) + 0.15 * fk, z, (0.5 + R() * 0.7) * fk, (0.45 + R() * 0.35) * (0.3 + 0.7 * fk), (0.5 + R() * 0.6) * fk, R() * TAU, vary([0.54, 0.49, 0.45], R, 0.14), R, 0.3); }
+      if (PL) { const Q = rng(61871); for (let k = 0; k < 90; k++) { const a = A[Math.floor(Q() * NA)], d = -0.35 + Q() * Q() * 1.9, r0 = 0.07 + Q() * Q() * 0.24, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d), c = vary([0.55, 0.48, 0.42], Q, 0.16), q = Q(); if (a.dam || pkNear(x, z).dd < 2.5) continue;   // small granite stones along the waterline
+        rock(scen.get(x, z), x, brY(x, z) + r0 * 0.25, z, r0 * (0.9 + q * 0.5), r0 * 0.75, r0, q * 9, c, Q, 0.3); } }
       for (let k = 0; k < 40; k++) { const a = A[Math.floor(R() * NA)]; if (a.dam || a.dr < 0.8) continue; const d = 0.4 + R() * (a.dr - 0.3), [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d); if (pkNear(x, z).dd < 2) continue;
-        const y = gy(x, z), c = tuftC[Math.floor(R() * 3)], g = K.noShadow(x, z); for (let q = 0; q < 2; q++) cone(g, x + (R() - 0.5) * 0.5, y, z + (R() - 0.5) * 0.5, 0.12 + R() * 0.1, 0.3 + R() * 0.35, 4, vary(c, R, 0.12), [c[0] * 1.25, c[1] * 1.2, c[2] * 1.1], R() * TAU); }
+        const y = gy(x, z), c = tuftC[Math.floor(R() * 3)], g = PL ? plSlep : K.noShadow(x, z); for (let q = 0; q < 2; q++) cone(g, x + (R() - 0.5) * 0.5, y, z + (R() - 0.5) * 0.5, 0.12 + R() * 0.1, 0.3 + R() * 0.35, 4, vary(c, R, 0.12), [c[0] * 1.25, c[1] * 1.2, c[2] * 1.1], R() * TAU); }
       for (let k = 0; k < 30; k++) { const a = A[Math.floor(R() * NA)]; if (a.dam) continue; const d = a.dr + 1.5 + R() * 7, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d);
         if (gy(x, z) < yw + 0.4 || !free(x, z, 1.5)) continue; pine(x, z, 6 + R() * 5.5); }
       for (const t of [-1.75, -1.35]) { const a = A[Math.round((t + TAU) / TAU * NA) % NA]; if (a.dam) continue; const d = Math.min(a.dr, 1.4) - 0.3, [x, z] = L(a.bu + a.nu * d, a.bv + a.nv * d);
