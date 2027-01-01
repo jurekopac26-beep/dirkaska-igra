@@ -76,6 +76,12 @@ check('the plants of a picture of the game\'s camera with their shadows: under 4
   for (let i = 0; i < o.count * 3; i++) o.instanceColor.array[i] = 0.123; o.instanceColor.needsUpdate = true; out.dyn.afterCam(cam, null); let k = 0; const a = q.lv[0].instanceColor.array; for (let i = 0; i < q.lv[0].count; i++) if (Math.abs(a[i * 3] - 0.123) < 1e-6) k++;
   check('a new season\'s colours come through with the next picture', k > 0, `${k} plants`); }
 
+// the side roads and the petrol station's ground wear the track's own surface (js/world-gudauri.js: ulice; task P18)
+{ const S = [], D = T.def.stranske; let tl = null, bad = 0; out.root.traverse(m => { if (m.isMesh && m.userData.stranska) S.push(m); if (m.isMesh && m.userData.tlak) tl = m; });
+  for (const m of tl ? S.concat(tl) : S) { const a = m.geometry.attributes; if (!a.gdC || !a.gdO || !a.color.noSeason || a.gdC.count !== a.position.count || a.gdC.array.some(v => !isFinite(v))) bad++; }
+  check('the side roads and the petrol station\'s ground: every street of the track found, every sheet dressed, all in one material', out.gudauriRob.ulice === D.length && S.length > 0 && !!tl && !bad && tl.material === S[0].material,
+    `${out.gudauriRob.ulice} of ${D.length} streets in ${S.length} sheets, ${bad} bare, the station ${tl ? tl.geometry.index.count / 3 : 0} triangles`); }
+
 // NIZKA: as it was
 { const W = buildWorld(C, 'gudauri', { tier: 0 }); let off = 0; W.out.root.traverse(m => { if (!(m.layers.mask & 1)) off++; }); const c = new W.THREE.PerspectiveCamera(46, 16 / 9, 0.1, 40000); c.position.set(W.T.px[200], W.T.hy[200] + 6, W.T.pz[200]); c.updateMatrixWorld(true); if (W.out.dyn.afterCam) W.out.dyn.afterCam(c, null);
   let pools = 0; W.out.root.traverse(m => { if (/^gudauriKrosnje/.test(m.name)) pools++; }); check('NIZKA: no lists, nothing off the camera, the far ring whole', !W.out.gudauriVid && !off && !pools && (!W.out.dyn.irFar || W.out.dyn.irFar.mesh.geometry.drawRange.count === Infinity), `${off} off, ${pools} lists`); }

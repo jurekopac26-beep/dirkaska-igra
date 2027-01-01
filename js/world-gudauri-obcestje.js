@@ -326,7 +326,7 @@
       g.quadO([A[0] + p[0], A[1] + p[1], A[2] + p[2]], [B[0] + p[0], B[1] + p[1], B[2] + p[2]], [B[0] + q[0], B[1] + q[1], B[2] + q[2]], [A[0] + q[0], A[1] + q[1], A[2] + q[2]], col, M); }
   }
 
-  function lay({ scen, P, CR, out }) {
+  function lay({ scen, P, CR, out, root }) {
     const st = { ways: 0, ribbon: 0, cells: 0, skirts: 0, cut: [], pads: 0, bld: BLD.slice(), bldCells: 0, steps: 0, zebras: 0, platform: 0, benches: 0, guide: 0, mast: 0, km: 0, city: 0, verts: 0,
       at: { bench: SPOT.bench.map((b) => +b.moved.toFixed(2)), guide: +SPOT.guide.moved.toFixed(2), mast: +SPOT.mast.moved.toFixed(2), km: SPOT.km.map((k) => +k.moved.toFixed(2)), city: SPOT.city.map((c) => +c.moved.toFixed(2)) },
       stuck: [...SPOT.bench.filter((b) => b.stuck).map(() => 'bench'), ...(SPOT.mast.stuck ? ['mast'] : []), ...SPOT.km.filter((k) => k.stuck).map(() => 'km'), ...SPOT.city.filter((c) => c.stuck).map(() => 'city')] };
@@ -473,7 +473,7 @@
       for (let k = 0; k < S.length; k++) { const a = S[k]; if (!free(a)) continue; const y = caGround(a[0], a[1]), g = scen.get(a[0], a[1]); box(g, a[0], y - 0.25, a[1], 0.1, 1.5, 0.1, k * 0.7, PC); st.posts = (st.posts || 0) + 1;
         const b = S[k + 1]; if (!b || !free(b)) continue; const yb = caGround(b[0], b[1]); for (const w of [0.55, 1.05]) beam(g, [a[0], y + w, a[1]], [b[0], yb + w, b[1]], 0.013, WC); } }
 
-    znacaj({ scen, CR, st, need });
+    znacaj({ scen, CR, st, need, root });
 
     st.inHouse = [['guide', SPOT.guide], ['mast', SPOT.mast], ...SPOT.bench.map((q) => ['bench', q]), ...SPOT.km.map((q) => ['km', q]), ...SPOT.city.map((q) => ['city', q])].filter(([, q]) => inB(q.x, q.z)).map(([k]) => k);
     for (const g of scen.map.values()) st.verts += g.P.length / 3; st.verts -= v0;
@@ -481,27 +481,35 @@
   }
 
   /* ---- the place's life by the road (FUEL, PUMPS, TERM, GATE, PARKED above); all in the scenery's chunks, nothing to hit ---- */
-  function znacaj({ scen, CR, st, need }) {
+  function znacaj({ scen, CR, st, need, root }) {
     const low = API.LOD.tier === 0, R = API.rng(8119), past = (x, z) => { const n = near(x, z); return !!n && need[n.sd > 0 ? 1 : 0][n.i] === 1 && Math.abs(n.lat) > bar(n.i, n.sd) - 0.6; };
     // the station's ground: rows across it, each from its western edge to its edge by the road, on the ground as it lies (over the verge too, so that
-    // the wheels run on it as on the verge); darker and stained under the canopy and in the lanes, a pale worn edge
+    // the wheels run on it as on the verge); one sheet in the material of the side roads, whose shader (js/world-gudauri.js) draws the worn asphalt, the ragged
+    // edge, the stains and the winter's trodden snow from gdC: metres in from its edge (none along the road), 100 + how stained, metres from where the tyres keep the snow off
     { const DZ = low ? 2.2 : 1.2, NX = low ? 12 : 26, rows = [], blot = Array.from({ length: 26 }, () => [-311 + 42 * R(), -380 + 86 * R(), 1.5 + 3.5 * R(), 0.05 + 0.08 * R()]);
       for (let z = -382.2; z < -292.5; z += DZ) { let a = 1e9, b = -1e9;
         for (let i = 0, j = FUEL.length - 1; i < FUEL.length; j = i++) { const p = FUEL[i], q = FUEL[j]; if ((p[1] > z) === (q[1] > z)) continue; const x = (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]; a = Math.min(a, x); b = Math.max(b, x); }
         // (up to the road's asphalt and no further: its white line stays clear)
         for (let n; b > a && (n = near(b, z)) && Math.abs(n.lat) < wAt(n.i) + 0.25;) b -= 0.1;
         if (b - a < 0.5) continue; const row = [];
-        for (let m = 0; m <= NX; m++) { const x = a + (b - a) * m / NX, h = hAt(x, z, 0.07); let k = m === 0 ? 1.22 : 1;
-          for (const q of blot) { const d = Math.hypot(x - q[0], z - q[1]) / q[2]; if (d < 1) k -= q[3] * (1 - d * d); }
-          for (const l of PUMPS) if (Math.abs(x - l[0] + (z - l[1]) * -0.105) < 1.6 && z < -340 && z > -362) k -= 0.1;
-          row.push([x, h.hid ? h.y : h.b + 0.07, z, h.hid, [0.4 * k, 0.4 * k, 0.405 * k]]); }
+        for (let m = 0; m <= NX; m++) { const x = a + (b - a) * m / NX, h = hAt(x, z, 0.07); let k = 0;
+          for (const q of blot) { const d = Math.hypot(x - q[0], z - q[1]) / q[2]; if (d < 1) k += q[3] * (1 - d * d); }
+          for (const l of PUMPS) if (Math.abs(x - l[0] + (z - l[1]) * -0.105) < 1.6 && z < -340 && z > -362) k += 0.1;
+          row.push([x, h.hid ? h.y : h.b + 0.07, z, h.hid, k]); }
         rows.push(row); }
       // where the ground's folds between the corners would stand over the slab, the corners up to clear them
       const lift = (a, b) => { const x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, e = hAt(x, z, 0.07), d = e.b + 0.05 - (a[1] + b[1]) / 2; if (!e.hid && d > 0) { a[1] += d; b[1] += d; } };
       for (let j = 0; j < rows.length; j++) for (let m = 0; m <= NX; m++) { if (m < NX) lift(rows[j][m], rows[j][m + 1]); if (j + 1 < rows.length) { lift(rows[j][m], rows[j + 1][m]); if (m < NX) { lift(rows[j][m], rows[j + 1][m + 1]); lift(rows[j][m + 1], rows[j + 1][m]); } } }
-      st.fuel = 0; const P3 = (v) => [v[0], v[1], v[2]];
+      st.fuel = 0; let sM = null; root.traverse((q) => { if (q.isMesh && q.userData.stranska) sM = q.material; });
+      const at = new Map(), V = [], U = [], C = [], D = [], I = [], seg = (x, z, p, q) => { const u = q[0] - p[0], v = q[1] - p[1], t = Math.min(1, Math.max(0, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v))); return Math.hypot(p[0] + u * t - x, p[1] + v * t - z); };
+      const rim = FUEL.map((p, i) => [p, FUEL[(i + 1) % FUEL.length]]).filter(([p, q]) => { const n = near((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); return !n || Math.abs(n.lat) > wAt(n.i) + 2; });   // (its edges but the one along the road)
+      const vert = (v) => { let q = at.get(v); if (q !== undefined) return q; at.set(v, q = at.size); const [x, y, z, , k] = v, n = near(x, z); let e = 5, w = n ? Math.abs(n.lat) - wAt(n.i) : 12;
+        for (const [a, b] of rim) e = Math.min(e, seg(x, z, a, b)); for (const l of PUMPS) w = Math.min(w, 2 + Math.hypot(Math.max(0, Math.abs(x - l[0] + (z - l[1]) * -0.105) - 1.2), Math.max(0, z + 340, -362 - z)));
+        V.push(x, y, z); U.push(x / 8, z / 8); C.push(...API.plGCol(x, z)); D.push(e, 100 + Math.min(0.9, k * 4), Math.min(12, Math.max(0, w)), 99); return q; };
       for (let j = 0; j + 1 < rows.length; j++) for (let m = 0; m < NX; m++) { const a = rows[j][m], b = rows[j][m + 1], c = rows[j + 1][m + 1], d = rows[j + 1][m]; if (a[3] && b[3] && c[3] && d[3] || past((a[0] + c[0]) / 2, (a[2] + c[2]) / 2)) continue;   // (under the houses too; not beyond the road's barrier)
-        scen.get((a[0] + c[0]) / 2, (a[2] + c[2]) / 2).quadUp(P3(a), P3(b), P3(c), P3(d), [a[4], b[4], c[4], d[4]]); st.fuel++; } }
+        const k = [a, b, c, d].map(vert); I.push(k[0], k[2], k[1], k[0], k[3], k[2]); st.fuel++; }
+      if (sM && I.length) API.ownRnd(() => { const g = new THREE.BufferGeometry(), A = (n, a, s) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s)); A('position', V, 3); A('uv', U, 2); A('color', C, 3); A('gdC', D, 4); A('gdO', new Array(at.size).fill(0), 1);
+        g.attributes.color.noSeason = true; g.setIndex(I); g.computeVertexNormals(); const M = new THREE.Mesh(g, sM); M.receiveShadow = true; M.userData.tlak = 1; root.add(M); }); }
     // the two islands between the three lanes: a kerbed slab, two pumps on it (a pale cabinet, a dark display on both faces, the hose at its side)
     st.pumps = 0; for (let k = 0; k < 2; k++) { const a = PUMPS[k], b = PUMPS[k + 1], p = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = [(a[2] + b[2]) / 2, (a[3] + b[3]) / 2], x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, h = Math.atan2(q[1] - p[1], q[0] - p[0]), c = Math.cos(h), s = Math.sin(h), g = scen.get(x, z);
       let y = -1e9, lo = 1e9; for (const u of [-3, 0, 3]) { const e = caGround(x + c * u, z + s * u); y = Math.max(y, e); lo = Math.min(lo, e); } y += 0.2;

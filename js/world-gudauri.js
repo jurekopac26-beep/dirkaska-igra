@@ -224,19 +224,22 @@
   const FACE = -1e5;   // (a picture coordinate no terrain has: a rock face, less the way it faces (0 to 2 pi); its second one says how level the place is)
   // NIZKA (low; the frame's time there, docs/proge/gudauri.md): one picture of the grass near and one far instead of three to seven, a steep face from the one side it
   // faces most, the broad patches by the vertex; and the shared material's own readings of its map, whose colour is replaced here, left out
+  // verge: false the land, true the verge (attribute gdO: metres past the asphalt), 2 a side street (also gdC: CESTA below)
   function groundShader(mat, G, verge, low) {   // onto a ground material (its map already in): replaces the picture's grey by the grass, the gravel, the rock
+    const cesta = verge === 2;
     const prev = mat.onBeforeCompile, f3 = (v) => v.toFixed(3), [mG, mS, , mT] = G.a.mean, mK = G.k.mean[0], v3 = (a) => 'vec3( ' + a.map(f3).join(', ') + ' )', c = TLA.gravel.map(f3).join(', ');
     mat.onBeforeCompile = (sh, r) => {
       prev.call(mat, sh, r); sh.uniforms.gdA = { value: G.a.t }; sh.uniforms.gdK = { value: G.k.t }; sh.uniforms.gdW = G.w;
-      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying vec3 vGdU;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '');
+      const V = 'varying vec3 vGdP;\nvarying vec3 vGdN;\nvarying vec3 vGdU;\nvarying float vGdO;\n' + (low ? 'varying float vGdB;\n' : '') + (cesta ? 'varying vec4 vGdC;\n' : '');
       { const F = sh.fragmentShader, a = F.indexOf('  vec4 pkT = texture2D'), b = a < 0 ? -1 : F.indexOf('  #endif', a); if (b > 0) sh.fragmentShader = F.slice(0, a) + F.slice(b + 8); 
         else sh.fragmentShader = F.replace(/float slR = [^\n]*\n/, '').replace(/diffuseColor\.rgb \*= mix\( slR,[^\n]*\n/, '').replace('#include <map_fragment>', ''); }   // (the ground's own grey: written over below)
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + V)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (verge ? '' : '\nif ( uv.x < -5e4 ) { float gdF = -1e5 - uv.x; vGdN = vec3( vec2( cos( gdF ), sin( gdF ) ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy; }') +
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (verge ? 'attribute float gdO;\n' : '') + (cesta ? 'attribute vec4 gdC;\n' : '') + V)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGdP = position; vGdN = normal; vGdO = ' + (verge ? 'gdO' : '9.0') + ';' + (cesta ? ' vGdC = gdC;' : '') + (verge ? '' : '\nif ( uv.x < -5e4 ) { float gdF = -1e5 - uv.x; vGdN = vec3( vec2( cos( gdF ), sin( gdF ) ) * sqrt( 1.0 - uv.y * uv.y ), uv.y ).xzy; }') +
           (low ? '\nvGdB = 0.5 + 0.1 * ( sin( position.x * 0.093 + 1.7 * sin( position.z * 0.041 ) ) + sin( position.z * 0.117 + 1.3 * sin( position.x * 0.053 + 2.0 ) ) + sin( ( position.x + position.z ) * 0.21 ) );' : ''));
       // (the land's own colour goes to this shader in vGdU. The shared rim along the asphalt, js/world-prehod.js, takes the land's colour from vColor: of the grass's it made a band of straw, and under snow a green and yellow one. It gets the earth's and the slush's)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float gdW;').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvGdU = vColor;\nif ( gdW < 0.5 ) vColor = ' + v3(TLA.rob) + ';' + (verge ? ' else vColor = vec3( 0.45, 0.5, 0.5 );' : '') + '\n#else\nvGdU = vec3( 1.0 );\n#endif');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n#define uVzK ( uVzK * ( gdW > 0.5 ? 1.0 : 0.1 ) )\n' + V).replace('#include <color_fragment>', ['#include <color_fragment>',
+      const KJE = cesta ? '#include <alphamap_fragment>' : '#include <color_fragment>';   // (the side roads' own surface comes after the road's shared grain, js/render-cesta.js, and in its place)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D gdA;\nuniform sampler2D gdK;\nuniform float gdW;\n#define uVzK ( uVzK * ( gdW > 0.5 ? 1.0 : 0.1 ) )\n' + V).replace(KJE, [KJE,
         (verge ? 'float gdE = 0.0;' : ''),
         '#ifdef USE_COLOR',
         '{',
@@ -272,6 +275,7 @@
         '  float gj = smoothstep( 0.42, 0.58, g2.b + 0.6 * ( g1.b - 0.5 ) + 0.5 * ( gw - 0.5 ) );',   // (what lies bare: packed earth 0, rough gravel 1)
         '  vec3 gS = mix( gV * vec3( 1.06, 1.0, 0.94 ), vec3( ' + c + ' ) * gD, max( gs, 0.2 + 0.8 * gj ) ) * ( mix( 0.5, 0.2, gj ) + mix( 0.5, 0.8, gj ) * g1.g / ' + f3(mS) + ' ) * mix( 1.1, 1.2, gj ) * mix( 1.0, clamp( 0.5 + 0.5 * g2.g / ' + f3(mS) + ', 0.88, 1.35 ), ( 1.0 - gs * 0.75 ) * gj );',   // (and stones of 5 to 35 cm in the gravel: the same picture, six times as large)
         '  vec3 gC = mix( gS, gG, gk * ( 1.0 - gs ) );',
+        ...(cesta ? CESTA(f3, v3, mS, low) : []),
         '  float gr = smoothstep( 0.86, 0.72, gn.y ) * ( 1.0 - gk ), gq = 0.0;',
         '  if ( gr > 0.01 ) {',
         low ? '    vec3 k1 = texture2D( gdK, gx > 0.5 ? vGdP.zy * ' + f3(TLA.rock) + ' + 0.5 : vGdP.xy * ' + f3(TLA.rock) + ' ).rgb;' :
@@ -284,7 +288,8 @@
         '  if ( gdW > 0.5 ) {',   // (snow lies wherever it is level enough and on the ledges of the rock, the rock's edges stay bare; the plough's grit in it by the asphalt)
         '    float gh = gn.y + 0.16 * ( gN - 0.5 ) + ( 1.0 - smoothstep( 0.66, 0.9, gn.y ) ) * ( 0.5 * ( g2.b - 0.5 ) + 0.26 * ( g1.b - 0.5 ) + 0.3 * ( gw - 0.5 ) );',   // (a ragged edge: by the slope alone it ran along the triangles)
         '    gq = max( gq, smoothstep( 0.4, 0.62, gh ) );',
-        '    gC = mix( gC, vec3( 0.655, 0.682, 0.748 ) * ( 0.86 + 0.18 * gw + 0.1 * g2.b ) * ( 1.0 - 0.3 * gs * ( 0.5 + g2.b ) ), gq );',
+        (cesta ? '    gq *= 1.0 - cS;' : ''),
+        '    gC = mix( gC, vec3( 0.655, 0.682, 0.748 ) * ( 0.86 + 0.18 * gw + 0.1 * g2.b ) * ' + (cesta ? 'mix( 1.0 - 0.3 * gs * ( 0.5 + g2.b ), 0.92 - 0.16 * cT * ( 0.5 + g2.b ), cA ) * mix( vec3( 1.0 ), vec3( 0.97, 0.965, 0.955 ), cA )' : '( 1.0 - 0.3 * gs * ( 0.5 + g2.b ) )') + ', gq );',
         '  } else gq = 0.0;',
         '  diffuseColor.rgb = diffuse * gC * ' + f3(G.mean) + ';',
         (low ? '' : ['  #if NUM_DIR_LIGHTS > 0',   // (the relief of the grass and the gravel: read only where it is not nought, and not where 2 cm are far less than a pixel)
@@ -295,13 +300,31 @@
           '    }',
           '    gz *= 0.36; if ( gm > 0.01 && gz < 1.0 && gk > 0.05 ) { vec2 gt = gp + gL.xz / max( gl, 1e-3 ) * 0.12; ' + (verge ? 'gdE' : 'pkE') + ' += ( g2.a - texture2D( gdA, vec2( gt.y, -gt.x ) * ' + f3(TLA.mid) + ' + 0.37 ).a ) * 0.7 * gm * gk * ( 1.0 - gs ) * ( 1.0 - smoothstep( 0.6, 1.0, gz ) ); }',   // (and of the tussocks, as long as a pixel is smaller than they are)
           '  #endif'].join('\n')),
+        (cesta ? '  diffuseColor.rgb *= clamp( 1.0 + 0.7 * gdE * ( 1.0 - 0.8 * cA * ( 1.0 - cP ) ), 0.5, 1.5 );' : ''),
         '}',
         '#endif'].join('\n'));
-      if (verge) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
+      if (verge && !cesta) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask() * clamp( 1.0 + gdE, 0.4, 1.7 );');
     };
-    const key = 'gudauriTla|' + (verge ? 1 : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
+    const key = 'gudauriTla|' + (verge ? +verge : 0) + (low ? 1 : 0); mat.customProgramCacheKey = () => key; mat.needsUpdate = true;
   }
   // the road samples within r metres of a place, of those the shared vrNear() looks at (every second one and the last): walked in leaps, as long as the road needs at least to come near
+  // a side street's cover over the shoulder's gravel, in the same picture of the ground. gdC: metres across from its left rim; its width, negative on a gravel road; metres from
+  // the mouth; metres to where it runs out into the ground
+  const CESTA = (f3, v3, mS, low) => [
+    '  float cW = abs( vGdC.y ), cF = cW > 90.0 ? cW - 100.0 : 0.0, cN = ( g2.b - 0.5 ) * 0.9 + ( g1.b - 0.5 ) * 0.35 + ( g1.g - 0.5 ) * 0.2, cO = min( vGdC.x, cW - vGdC.x );',
+    '  float cR = cO - 0.3 + cN * smoothstep( 0.2, 1.5, vGdC.z );',   // (how far in from the worn rim; at the mouth the rim is the road's own, straight)
+    '  gC = mix( gC, gG, gk * smoothstep( 0.35, 0.1, cO + cN * 0.6 ) );',   // (the turf that grows over the rim)
+    '  float cA = smoothstep( -0.05, 0.05, cR ) * smoothstep( -0.1, 0.1, vGdC.w * 0.2 - 0.5 + cN ), cP = vGdC.y < 0.0 ? smoothstep( 1.0, 1.5, vGdC.z + cN * 3.0 ) : 0.0;',
+    '  float cM = cW < 4.5 ? vGdC.x - cW * 0.5 : abs( vGdC.x - cW * 0.5 ) - cW * 0.25, cT = 1.0 - smoothstep( 0.14, 0.42, abs( abs( cM ) - 0.76 ) + cN * 0.2 );',   // (the wheels' two tracks, in each lane where there is room for two)
+    '  vec3 cB = ' + v3(CESTE.asfalt) + ' * ( gdW > 0.5 ? vec3( 0.66, 0.68, 0.72 ) : vec3( 1.0 ) ) * ( 0.8 + 0.2 * g1.g / ' + f3(mS) + ' ) * ( 0.88 + 0.24 * smoothstep( 0.35, 0.65, gw ) ) * ( 0.9 + 0.2 * smoothstep( 0.4, 0.6, g2.b ) ) * ( 1.0 + 0.05 * cT );',
+    low ? '' : '  cB *= 1.0 - 0.45 * smoothstep( 0.02, 0.006, abs( g2.b + 0.14 * ( g1.b - 0.5 ) - 0.44 ) ) * smoothstep( 0.42, 0.55, gw ) * ( 1.0 - smoothstep( 0.25, 0.6, gz ) );',   // (cracks, where it is worn, as far as the picture can show them)
+    '  cB *= 1.0 - cF * ( 0.16 + 0.4 * smoothstep( 0.5, 0.6, 0.55 * g2.b + 0.45 * g1.b ) );',   // (the petrol station: what dripped under the canopy)
+    '  cB = mix( cB, gS, ( gdW > 0.5 ? 0.0 : 0.45 ) * smoothstep( 0.55, 0.0, cR ) );',
+    '  vec3 cG = ' + v3(CESTE.pesek) + ' * ( gdW > 0.5 ? vec3( 0.62, 0.64, 0.68 ) : vec3( ' + f3(TLA.tema) + ' ) ) * ( mix( 0.35, 0.78, cT ) + mix( 0.65, 0.22, cT ) * g1.g / ' + f3(mS) + ' ) * ( 1.0 + 0.1 * cT ) * ( 0.9 + 0.2 * smoothstep( 0.35, 0.65, gw ) );',
+    '  cG = mix( cG, gG, 0.85 * ( cW < 4.5 ? 1.0 - smoothstep( 0.12, 0.45, abs( cM ) ) : 0.0 ) * smoothstep( 0.5, 0.6, g2.b + 0.3 * ( g1.b - 0.5 ) ) );',   // (the strip of turf between the tracks of a narrow one)
+    '  gC = mix( gC, mix( cB, cG, cP ), cA ); gk *= 1.0 - cA;',
+    '  float cS = cA * max( 0.9 * ( 1.0 - smoothstep( 0.5, 5.0, vGdC.z + cN * 4.0 ) ), 0.45 * cT * smoothstep( 0.3, 0.62, gw + 0.35 * ( g2.b - 0.5 ) ) );'   // (the winter: trodden snow, the asphalt bare at the mouth, the tracks showing through in places)
+  ];   // (winter: the mouth driven bare, two dark tracks in the packed snow)
   function blizu(X, Z, r) {
     const L = [], N = T.N, e = N - 2 + N % 2;
     for (let j = 0; j < N;) { const d = Math.sqrt((T.px[j] - X) ** 2 + (T.pz[j] - Z) ** 2) - r; if (d < 0) L.push(j); j = j < e ? Math.min(e, j + Math.max(2, 2 * Math.floor(d / T.ds / 2.1))) : j + 1; }
@@ -317,18 +340,47 @@
       const u = a - i, v = b - j, k = j * n + i, p = h[k + 1], q = h[k + n]; let r; if (u + v <= 1) { const c = h[k]; r = c + u * (p - c) + v * (q - c); } else { const c = h[k + n + 1]; r = c + (1 - u) * (q - c) + (1 - v) * (p - c); } return r === r ? r : cg(x, z); };
   }
   // how far past the asphalt's edge each vertex of the verge lies (attribute gdO); the vertices stand on the road's cross-sections, in order along it
-  function vergeOff(geo) {
+  function vergeOff(geo, ulice) {
     const p = geo.attributes.position, nr = geo.attributes.normal, P = p.array, N = nr && nr.array, a = new Float32Array(p.count), { px, pz, tx, tz, nx, nz } = T, cg = tla(); let i = 0;
     for (let q = 0, o = 0; q < p.count; q++, o += 3) {
       const x = P[o], z = P[o + 2];
       if (!q) { let b = Infinity; for (let k = 0; k < T.N; k++) { const d = (x - px[k]) ** 2 + (z - pz[k]) ** 2; if (d < b) { b = d; i = k; } } }
       let bi = i, bd = Infinity; for (let k = Math.max(0, i - 6), e = Math.min(T.N - 1, i + 6); k <= e; k++) { const dx = x - px[k], dz = z - pz[k], al = Math.abs(dx * tx[k] + dz * tz[k]) + 0.001 * Math.abs(dx * nx[k] + dz * nz[k]); if (al < bd) { bd = al; bi = k; } }
       i = bi; a[q] = Math.max(0, Math.abs((x - px[i]) * nx[i] + (z - pz[i]) * nz[i]) - T.wAt(i));
-      const t = sstep(0.5, 1.5, a[q]); if (!N || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
+      const t = sstep(0.5, 1.5, a[q]); if (ulice && a[q] > 0) a[q] = Math.min(a[q], ulice(x, z) + 0.25); if (!N || !t) continue;   // (where the strip dives under the terrain it is lit as the terrain is: its last narrow facet drew a pale or a dark line along the whole road)
       let u = cg(x - 1.5, z) - cg(x + 1.5, z), v = 3, w = cg(x, z - 1.5) - cg(x, z + 1.5); const l = Math.sqrt(u * u + 9 + w * w); u = lerp(N[o], u / l, t); v = lerp(N[o + 1], v / l, t); w = lerp(N[o + 2], w / l, t);
       const m = Math.sqrt(u * u + v * v + w * w) || 1; N[o] = u / m; N[o + 1] = v / m; N[o + 2] = w / m;
     }
     geo.setAttribute('gdO', new THREE.BufferAttribute(a, 1));
+  }
+  // the side streets that meet the road (the shared World.cesta.stranske: strips with five vertices across, row after row from the mouth): their flat grey picture is replaced
+  // by the ground's own shader with a cover (CESTA). Returns how far a point lies from the nearest street's rim, for the shoulders' gravel (vergeOff)
+  const CESTE = { asfalt: [0.342, 0.343, 0.35], pesek: [0.47, 0.455, 0.42] };
+  function ulice(o, G, low) {
+    const K = new Map(), D = (T.def && T.def.stranske) || [], { px, pz, nx, nz } = T; let sM = null, n = 0;
+    o.root.traverse((q) => {
+      if (!q.isMesh || !q.userData.stranska) return;
+      const g = q.geometry, P = g.attributes.position.array, c = g.attributes.color, I = g.index.array, m = P.length / 15 | 0, C = new Float32Array(m * 20), O = new Float32Array(m * 5), lk = new Uint8Array(m + 1); sM = q.material;
+      for (let k = 0; k < I.length; k += 3) { const a = I[k] / 5 | 0, b = I[k + 1] / 5 | 0, d = I[k + 2] / 5 | 0, e = Math.min(a, b, d); if (Math.max(a, b, d) === e + 1) lk[e] = 1; }
+      for (let r = 0; r < m;) {
+        let e = r; while (e < m - 1 && lk[e]) e++;   // one street: rows r to e
+        const x0 = P[r * 15 + 6], z0 = P[r * 15 + 8]; let i = 0, bd = Infinity; for (let k = 0; k < T.N; k++) { const d = (px[k] - x0) ** 2 + (pz[k] - z0) ** 2; if (d < bd) { bd = d; i = k; } }
+        const sd = (x0 - px[i]) * nx[i] + (z0 - pz[i]) * nz[i] >= 0 ? 1 : -1; let U = null; for (const u of D) if (u[1] === sd && (!U || Math.abs(u[0] - i * T.ds) < Math.abs(U[0] - i * T.ds))) U = u;
+        const S = [0]; for (let k = r + 1; k <= e; k++) S.push(S[S.length - 1] + Math.hypot(P[k * 15 + 6] - P[k * 15 - 9], P[k * 15 + 8] - P[k * 15 - 7])); const L = S[S.length - 1];
+        for (let k = r; k <= e; k++) {
+          let w = 0; const A = [0]; for (let j = 1; j < 5; j++) A.push(w += Math.hypot(P[k * 15 + j * 3] - P[k * 15 + j * 3 - 3], P[k * 15 + j * 3 + 2] - P[k * 15 + j * 3 - 1]));
+          const s = S[k - r], f = U[5] === 1 ? 99 : U[5] === 2 ? (L - s - 4) * 0.5 : L - s;
+          for (let j = 0; j < 5; j++) { const v = k * 5 + j; C[v * 4] = A[j]; C[v * 4 + 1] = U[2] ? w : -w; C[v * 4 + 2] = s; C[v * 4 + 3] = f; O[v] = 3 * (1 - Math.min(1, Math.max(0, f / 5))); const t = API.plGCol(P[v * 3], P[v * 3 + 2]); c.setXYZ(v, t[0], t[1], t[2]); }
+          if (k < e) { const a = k * 15, b = a + 15, Q = [P[a], P[a + 2], P[a + 12], P[a + 14], P[b + 12], P[b + 14], P[b], P[b + 2]], X = [Q[0], Q[2], Q[4], Q[6]], Z = [Q[1], Q[3], Q[5], Q[7]];
+            for (let u = Math.floor((Math.min(...X) - 3) / 8), ue = Math.floor((Math.max(...X) + 3) / 8); u <= ue; u++) for (let v = Math.floor((Math.min(...Z) - 3) / 8), ve = Math.floor((Math.max(...Z) + 3) / 8); v <= ve; v++) { const h = u * 65536 + v, l = K.get(h); if (l) l.push(Q); else K.set(h, [Q]); } }
+        }
+        n++; r = e + 1;
+      }
+      c.noSeason = true; c.needsUpdate = true; g.setAttribute('gdC', new THREE.BufferAttribute(C, 4)); g.setAttribute('gdO', new THREE.BufferAttribute(O, 1));
+    });
+    if (sM) groundShader(sM, G, 2, low); G.ulice = n;
+    const rob = (x, z, a, b, c, d) => { const u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); return Math.hypot(a + u * t - x, b + v * t - z); };
+    return n ? (x, z) => { const l = K.get(Math.floor(x / 8) * 65536 + Math.floor(z / 8)); let d = Infinity; if (l) for (const q of l) { let s = 0; for (let k = 0; k < 8; k += 2) { const e = (k + 2) % 8, w = (q[e] - q[k]) * (z - q[k + 1]) - (q[e + 1] - q[k + 1]) * (x - q[k]); s += w > 0 ? 1 : -1; } if (s === 4 || s === -4) return 0; d = Math.min(d, rob(x, z, q[0], q[1], q[6], q[7]), rob(x, z, q[2], q[3], q[4], q[5])); } return d; } : null;
   }
   function ground(o) {
     const wt = (o.out.ownTex || []).find(t => t.image && t.image.width === 256 && t.image.height === 256);   // (the builder's masonry: the only picture of this size among its own, taken before mine join them)
@@ -336,9 +388,9 @@
     const gi = grit.image, d = gi.getContext('2d').getImageData(0, 0, gi.width, gi.height).data; let m = 0; for (let q = 0; q < d.length; q += 4) m += d[q]; G.mean = m / (d.length / 4) / 255;
     if (o.out.ownTex) o.out.ownTex.push(G.a.t, G.k.t); groundShader(o.tMat, G, false, low);
     if (low) G.a.t.anisotropy = G.k.t.anisotropy = 1;
-    const seen = new Set(); let n = 0;
+    const seen = new Set(), U = ulice(o, G, low); let n = 0;
     o.root.traverse((q) => { const M = q.isMesh && q.material; if (!M || M !== o.tMat && (M.map !== grit || M.transparent)) return; if (q.geometry.attributes.color) q.geometry.attributes.color.noSeason = true;   // (its autumn and its snow are the shader's own)
-      if (M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry); n++; });
+      if (M === o.tMat) return; if (!seen.has(M)) { seen.add(M); groundShader(M, G, true, low); } vergeOff(q.geometry, U); n++; });
     G.n = n;
     const W = wallPic(low ? 256 : 512); let nw = 0; if (o.out.ownTex) o.out.ownTex.push(W);
     o.root.traverse((q) => { const M = q.isMesh && !q.isInstancedMesh && q.material; if (M && M.map && M.map === wt) { M.map = W; M.needsUpdate = true; nw++; } }); G.walls = nw; return G;
@@ -876,7 +928,7 @@
   let LOD, T, SOP = null, KRO = null; API.sync.push(() => { ({ LOD, T } = API); });
   function rob(o) {   // all that this file draws by the road
     const st = o.out.gudauriRob = {};
-    const G = ground(o); st.verge = G.n; st.zidovi = G.walls;
+    const G = ground(o); st.verge = G.n; st.zidovi = G.walls; st.ulice = G.ulice;
     { const R = o.out.prehod; if (R) { robBarva(R, TLA.rob); for (const v of R.vrste) v.pisi(); } }   // (the asphalt's own rim: dust and earth, not the meadow's colour)
     const S = sence(o), low = LOD.tier === 0; st.kamni = stones(o, G, S);
     { let m = null, n = 0; const K = KROSNJE ? [...KROSNJE] : [], L = K.map(() => []); for (const q of o.root.children) { const k = q.isInstancedMesh && K.length && q.geometry.attributes.position.count < 3000 ? K.indexOf(obseg(q.geometry.attributes.position)) : -1; if (k < 0) continue; m = q.material; S.mesh(q, 0.62, 0.6); n += q.count; L[k].push(q); }
