@@ -1,0 +1,1 @@
+- `obrobe-pregled.webp`: obrobe delov pod pokrovom (P2k): ZDAJ in predlogi 1, 2, 3; zgoraj od blizu, spodaj običajen pogled v igri. Območje za prst je pri vseh enako kot zdaj. Priporočilo: 2.
