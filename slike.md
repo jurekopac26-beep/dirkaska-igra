@@ -45,3 +45,12 @@ Videz mora potrditi uporabnik. Prej: 2. krog z zelenimi tlemi (`b5a2b31e`). Pote
 - 4500 m: `k3-4500-prej.jpg`, `k3-4500-potem.jpg`: enako; brez velikih krpastih listov v trati
 - 5300 m: `k3-5300-prej.jpg`, `k3-5300-potem.jpg`: sneg s tankim umazanim robom, na skalah manj enakih snežnih kap
 - 5900 m: `k3-5900-prej.jpg`, `k3-5900-potem.jpg`: pod vrhom polje granitnih blokov, sneg s prahom in mehkejšim robom
+
+## 4. krog
+
+Videz mora potrditi uporabnik. Prej: 3. krog z zelenimi tlemi (`60c23952`). Potem: 4. krog (`940ce21c`). Ista mesta in kamera, suh dan, VISOKA, 1920 × 1080. Makadamska različica je nespremenjena.
+
+- 500 m: `k4-0500-prej.jpg`, `k4-0500-potem.jpg`: smreke zelene namesto skoraj črnih, pri tleh širše in gostejše
+- 1500 m: `k4-1500-prej.jpg`, `k4-1500-potem.jpg`: nizki bori ob cesti z razmršeno krošnjo namesto krogel na palici
+- 2000 m: `k4-2000-prej.jpg`, `k4-2000-potem.jpg`: smreke v senci z vidnimi vejami; brin in gornik kot nizka preproga
+- 2300 m: `k4-2300-prej.jpg`, `k4-2300-potem.jpg`: bori ob drevesni meji z več vrhovi in debli, ki se ožijo
