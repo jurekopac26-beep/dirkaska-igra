@@ -14,3 +14,14 @@ Kamera za avtom, ista mesta, 2560 × 1440; brez oznake je VISOKA. Prej: `zbirna/
 - 3640 m, strehe, dovoz in krošnje v daljavi. [prej](koror-m3640-prej.jpg) · [potem](koror-m3640-potem.jpg)
 - NIZKA, 900 m: rob nasipa iz lomljenega kamna. [prej](koror-nizka-m900-prej.jpg) · [potem](koror-nizka-m900-potem.jpg)
 - NIZKA, 2200 m: polnejše krošnje brez belih robov, priključek kot makadam. [prej](koror-nizka-m2200-prej.jpg) · [potem](koror-nizka-m2200-potem.jpg)
+
+## 2. krog (krog videza 11)
+
+Prej je stanje po 1. krogu (`c76f1d18e402`), potem stanje po 2. krogu (`039f70dd0f2f`). Isti viri in ista mesta kamere.
+
+- Dež, 900 m, nasip: laguna je tudi v dežju smaragdno zelena s temnimi lisami dna, prej modrosiva. [prej](k2-dez-m900-prej.jpg) · [potem](k2-dez-m900-potem.jpg)
+- 1900 m: krošnje niso več okrogle, rob golih tal je razčlenjen in brez svetlega pasu. [prej](k2-m1900-prej.jpg) · [potem](k2-m1900-potem.jpg)
+- 2480 m: krošnje iz vej z listi, pod njimi podrast in temnejša gozdna tla. [prej](k2-m2480-prej.jpg) · [potem](k2-m2480-potem.jpg)
+- 2580 m: rob gozda v ovinku, krošnje in podrast. [prej](k2-m2580-prej.jpg) · [potem](k2-m2580-potem.jpg)
+- 3200 m: sence krošenj z listnatim robom, podrast ob gozdu. [prej](k2-m3200-prej.jpg) · [potem](k2-m3200-potem.jpg)
+- NIZKA, 1900 m: krošnje z listi namesto gladkih kep, rob golih tal. [prej](k2-nizka-m1900-prej.jpg) · [potem](k2-nizka-m1900-potem.jpg)
