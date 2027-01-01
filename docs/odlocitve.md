@@ -731,7 +731,7 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 ## Odločitve 27. 12. 2026, videz (po odločitvi uporabnika; stran Odločitve)
 
 - **716 A:** nova svetloba, sence in stik s tlemi veljajo na vseh nezamrznjenih progah, tudi v Monte Carlu, Londonu in na Koliju.
-- **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani.
+- **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani. (Nadomeščeno 1. 1. 2027: videz »mešano«, zadnji razdelek.)
 - **715 A:** novi videz Sakhirja gre na `main`.
 
 ## Odločitev 28. 12. 2026, Monaco
@@ -761,3 +761,8 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **Odmrznjene so** suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja in vrsic: smejo se urejati (črte, videz; Kudowa in Sogeri na 9 m). Jezero in Toskana ostaneta zamrznjeni.
 - **Preleti kamere 2:** vsi z iste višine in po celi progi; na novo ujarras, eljem, aguascalientes, mapileng, savusavu, isalo, sosnova, monaco, suzuka, ouninpohja in vrsic.
 - **Garaža:** kamera se nikoli ne premakne zaradi klika ali barvanja, samo ko jo zavrti uporabnik. Ena razdalja velja za avte, druga za tovornjake (kartica 871, A).
+
+## Odločitev 1. 1. 2027, videz tabel (po odločitvi uporabnika; nadomešča 717 B)
+
+- **Table »mešano«:** vmesne točke na cestah ostanejo rumeno platno na vrveh; štart na cestah je siv mrežni portal z lučkami, cilj na cestah rdeč napihljiv lok; na dirkališčih gre čez progo mrežni most (štart in cilj na isti črti). Napisi so samo START, CILJ (FINISH) in CP, pri CP še višina. Skupna koda: `js/world-table.js`, preverjanje `tests/table.test.js`.
+- **Svoj štart obdržijo** Koli, London in Monako ter stolpni portal na začetku ciljne ravnine na Aguascalientesu; testne proge ostanejo, kot so.
