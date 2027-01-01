@@ -32,10 +32,15 @@ var TRKI_PREDMETI = (function () {
     { id: 'znak', ime: 'prometni znak na cevi 60 mm', masa: 14, pritrditev: 'zabito', razred: 'popusti', izid: 'podre', vrsta: 'sign' },
     { id: 'tabla', ime: 'tabla ali plakat na lesenih stebrih do 10 cm (1–4 m široka: 15–90 kg)', masa: 35, pritrditev: 'zabito', razred: 'popusti', izid: 'stebri se zlomijo, tabla pade', vrsta: 'tabla_2' },
     { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm (2–4 m visoko: 8–45 kg)', masa: 20, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: 'drevesce_3' },
+    { id: 'miza_kul', ime: 'narisana lesena piknik miza s klopema (v enem kosu)', masa: 110, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'miza_kul' },
+    { id: 'kos_beton', ime: 'betonski koš za smeti', masa: 180, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne; avto dobi udrtino', vrsta: 'kos_beton' },
     // pogojno
     { id: 'zar', ime: 'žar na jekleni cevi', masa: 40, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 15 km/h trdno, nad tem ga izruje', vrsta: 'zar' },
     { id: 'kos_medved', ime: 'jeklen koš, varen pred medvedi', masa: 150, pritrditev: 'vijaki', razred: 'pogojno', izid: 'pod 20 km/h trdno, nad tem ga odtrga s plošče', vrsta: 'kos_medved' },
     { id: 'steber_les', ime: 'lesen steber nadstreška 20 × 20 cm', masa: 49, pritrditev: 'vijaki', razred: 'pogojno', izid: 'pod 30 km/h trdno, nad tem se odlomi ob jeklenem čevlju; streha ostane', vrsta: 'steber_les' },
+    { id: 'klop_tla', ime: 'lesena klop na jeklenih nogah v tleh', masa: 40, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 10 km/h trdno, nad tem jo izruje', vrsta: 'klop_kul' },
+    { id: 'tabla_jeklo', ime: 'tabla na jeklenem stebru 100 mm', masa: 60, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 15 km/h trdno, nad tem se steber upogne in tabla pade', vrsta: 'tabla_s' },
+    { id: 'ograja', ime: 'lahka jeklena ograja (stebriček 80 mm, tri letve; polje 2 m)', masa: 25, pritrditev: 'beton', razred: 'pogojno', izid: 'pod 10 km/h trdno, nad tem polje pade', vrsta: 'ograja_kul' },
     { id: 'svetilka', ime: 'ulična svetilka', masa: 110, pritrditev: 'temelj', razred: 'popusti', izid: 'podre', vrsta: 'lamp' },
     // trdno
     { id: 'drevo', ime: 'drevo, deblo nad 10 cm', masa: 400, pritrditev: 'korenine', razred: 'trdno', izid: 'avto se zaleti', vrsta: 'trdno' },
@@ -84,7 +89,20 @@ var TRKI_PREDMETI = (function () {
       drevesce_4: { kul: 1, m: 45, rh: 0.07, rb: 2.3, h0: 2.0, e: 0.1, mu: 0.8, lift: 0.1, I: 60, dmg: 0.5, vmax: 8, trdV: 2.0, lomE: 2500, pts: drevoPts(4) },
       tabla_1: { kul: 1, m: 15, rh: 0.08, rb: 1.2, h0: 0.9, e: 0.1, mu: 0.8, lift: 0.2, I: 5, dmg: 0.3, vmax: 10, trdV: 1.8, lomE: 2000, pts: boxPts(0.05, 0.9, 0.5) },
       tabla_2: { kul: 1, m: 35, rh: 0.1, rb: 1.7, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.15, I: 18, dmg: 0.6, vmax: 8, trdV: 2.9, lomE: 5000, legs: [[0, -1], [0, 0], [0, 1]], reach: 1.2, pts: boxPts(0.06, 1.0, 1.1) },
-      tabla_4: { kul: 1, m: 90, rh: 0.1, rb: 2.5, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.1, I: 150, dmg: 1.0, vmax: 6, trdV: 3.65, lomE: 8000, legs: [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2]], reach: 2.2, pts: boxPts(0.08, 1.0, 2.2) }
+      tabla_4: { kul: 1, m: 90, rh: 0.1, rb: 2.5, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.1, I: 150, dmg: 1.0, vmax: 6, trdV: 3.65, lomE: 8000, legs: [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2]], reach: 2.2, pts: boxPts(0.08, 1.0, 2.2) },
+      /* Table drugih izvedb: tabla_1d 1,3 m na dveh lesenih stebrih 10 cm; tabla_7 6,6 m na dveh lesenih stebrih 14 cm; tabla_s 3,2 m
+         na enem jeklenem stebru 100 mm (tabla je nad 1,7 m, avto zadene samo steber). */
+      tabla_1d: { kul: 1, m: 22, rh: 0.08, rb: 1.3, h0: 0.9, e: 0.1, mu: 0.8, lift: 0.2, I: 8, dmg: 0.3, vmax: 9, trdV: 2.2, lomE: 3000, legs: [[0, -0.6], [0, 0], [0, 0.6]], reach: 0.75, pts: boxPts(0.05, 0.9, 0.65) },
+      tabla_7: { kul: 1, m: 150, rh: 0.1, rb: 3.6, h0: 1.0, e: 0.1, mu: 0.8, lift: 0.08, I: 560, dmg: 1.0, vmax: 5, trdV: 3.65, lomE: 8000, legs: [[0, -3], [0, -2], [0, -1], [0, 0], [0, 1], [0, 2], [0, 3]], reach: 3.3, pts: boxPts(0.08, 1.0, 3.3) },
+      tabla_s: { kul: 1, m: 60, rh: 0.08, rb: 2.0, h0: 1.3, e: 0.1, mu: 0.8, lift: 0.1, I: 50, dmg: 1.0, vmax: 6, trdV: 4.2, lomE: 6000, pts: boxPts(0.05, 1.3, 1.6) },
+      /* Pohištvo, narisano v pokrajini (kulise; +x vzdolž predmeta). miza_kul: miza in klopi so en kos (stoji prosto; legs: kjer se je
+         avto dotakne). Koša: plastičen/pločevinast 28 kg, betonski 180 kg (OCENA: votel valj 0,6 x 0,85 m s steno 6 cm). Klop: lesen sedež
+         na dveh jeklenih nogah v tleh. Ograja: polje 2 m, stebriček 80 mm in tri letve. */
+      miza_kul: { kul: 1, m: 110, rh: 0.45, rb: 1.4, h0: 0.38, e: 0.12, mu: 0.8, lift: 0.15, I: 63, dmg: 0.4, vmax: 5, legs: [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, 0]], reach: 1.25, pts: boxPts(0.95, 0.38, 0.9) },
+      kos_kul: { kul: 1, m: 28, rh: 0.3, rb: 0.6, h0: 0.425, e: 0.2, mu: 0.65, lift: 0.4, I: 2, dmg: 0, vmax: 10, pts: cylPts(0.3, -0.425, 0.425, 8) },
+      kos_beton: { kul: 1, m: 180, rh: 0.3, rb: 0.6, h0: 0.425, e: 0.05, mu: 0.9, lift: 0.05, I: 14, dmg: 1.5, vmax: 8, pts: cylPts(0.3, -0.425, 0.425, 8) },
+      klop_kul: { kul: 1, m: 40, rh: 0.12, rb: 1.0, h0: 0.25, e: 0.12, mu: 0.8, lift: 0.25, I: 11, dmg: 0.4, vmax: 7, trdV: 2.8, lomE: 2000, legs: [[-0.7, 0], [0, 0], [0.7, 0]], reach: 0.95, pts: boxPts(0.9, 0.25, 0.22) },
+      ograja_kul: { kul: 1, m: 25, rh: 0.06, rb: 1.3, h0: 0.75, e: 0.1, mu: 0.8, lift: 0.15, I: 9, dmg: 0.4, vmax: 8, trdV: 2.8, lomE: 2500, legs: [[-1, 0], [-0.5, 0], [0, 0], [0.5, 0], [1, 0]], reach: 1.15, pts: boxPts(1.0, 0.75, 0.04) }
     };
   }
   function drevoPts(h) { var r = 0.22 * h, y = -0.2 * h, k = 0.7 * r; return [[0, -h / 2, 0], [0, h / 2, 0], [r, y, 0], [-r, y, 0], [0, y, r], [0, y, -r], [k, y, k], [-k, y, k], [k, y, -k], [-k, y, -k]]; }

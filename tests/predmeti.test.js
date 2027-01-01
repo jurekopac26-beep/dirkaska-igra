@@ -98,6 +98,16 @@ C.setTest({ cv: 6 });
 { const a = vozi(20, { kind: 'trdno', r: 0.25 });
   check('udarec v deblo pri 72 km/h poškoduje avto', a.hit > 0.5, `udarec ${a.hit.toFixed(2)}`); }
 
+// ---- narisani predmeti z drugih prog (Chapman): miza v enem kosu, koša, klop, ograja, table
+{ const p2 = vozi(2, null), q = prazno[12];
+  const m = vozi(5, { kind: 'miza_kul', y: Y }), kk = vozi(12, { kind: 'kos_kul', y: Y }), kb = vozi(12, { kind: 'kos_beton', y: Y });
+  check('narisana miza pri 18 km/h: odrine jo, ne razpade, avto gre naprej počasneje', m.away > 0.3 && !m.b.trd && m.v < prazno[5].v - 0.1 && m.v > 0.4 * prazno[5].v, `premik ${m.away.toFixed(1)} m, avto ${m.v.toFixed(2)} namesto ${prazno[5].v.toFixed(2)} m/s`);
+  check('plastični koš odleti, betonski se komaj premakne in avtu vzame več hitrosti', kk.away > 1 && kk.v > 0.93 * q.v && kb.away < kk.away && kb.v < kk.v - 0.3 && kb.v > 0.6 * q.v, `plastični ${kk.away.toFixed(1)} m (avto ${kk.v.toFixed(2)}), betonski ${kb.away.toFixed(1)} m (avto ${kb.v.toFixed(2)}), prosto ${q.v.toFixed(2)} m/s`);
+  for (const [kind, poc] of [['klop_kul', 2], ['ograja_kul', 2], ['tabla_s', 3], ['tabla_1d', 0], ['tabla_7', 3]]) {
+    const a = poc ? vozi(poc, { kind, y: Y }, null, 12) : { away: 0, b: { trd: {} }, hit: 1, mimo: -1 }, b = vozi(12, { kind, y: Y });   // (tabla_1d: stebriček 8 cm drži samo do 8 km/h, tako počasi ga avto brez plina ne doseže)
+    check(`${kind}: ${poc ? 'pri ' + Math.round(poc * 3.6) + ' km/h drži, ' : ''}pri 43 km/h popusti in avto gre naprej (ne pod 60 %)`, a.away < 0.02 && !a.b.trd.off && a.hit > 0 && a.mimo < 0 && b.b.trd.off && b.away > 0.3 && b.mimo > 2 && b.v < q.v && b.v > 0.6 * q.v, `počasi premik ${a.away.toFixed(3)} m, avto ${a.mimo.toFixed(1)} m pred njim (prosto ${p2.mimo.toFixed(1)}); hitro premik ${b.away.toFixed(1)} m, avto ${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+  } }
+
 // ---- stari predmeti: stožec in znak kot prej (nista trdna, ne razpadeta drugače)
 { const a = vozi(12, { kind: 'cone', y: Y, prosto: false }), b = vozi(12, { kind: 'sign', y: Y, prosto: false }), q = prazno[12];
   check('stožec in prometni znak odletita, avto ju komaj čuti', a.away > 1 && b.away > 0.5 && !a.b.trd && !b.b.trd && a.v > 0.97 * q.v && b.v > 0.9 * q.v, `stožec ${a.away.toFixed(1)} m, znak ${b.away.toFixed(1)} m`); }
