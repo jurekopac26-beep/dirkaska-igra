@@ -8,7 +8,7 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 28: za ciljem na vrhu je le ~85 m ceste; `maxRivals`), en vzpon do vrha (izbira v *Circuit race* pod *Open roads*; asfalt ali makadam). Dirka se začne z letečim startom (kolona, glej »Leteči start«); pod štartno črto je le ~40 m ceste, zato se tvoj avto do črte pripelje počasneje. Brez letečega starta (spletna dirka) 22 avtov stoji v vrstah po štiri, 6,6 m narazen (`Race._gridWide`). Za ciljem je do konca ceste le ~100 m, zato so mesta, kamor po cilju zapelje vsak avto, bližje skupaj (od 38 m za črto, izmenično levo in desno, za vseh 22 avtov do konca ceste; pri 22 avtih v dveh vrstah na vsaki strani, zunanja ob asfaltu, zmagovalec na najbolj oddaljenem mestu, da nihče ne pelje mimo parkiranih avtov). Rekordi dirke so ločeni od kronometra (`pikes-race@cs`), komentator ima za dirko svoje stavke. Kvalifikacij ni (odprta cesta), v dirki s prijateljem Pikes Peaka ni.
 - **Vir poti in višin**: postavitev (`points`) je ročno narisana, pomanjšana različica (~6,2 km) resnične ceste. Višine (`PIKES_H`, ~440 m vzpona) so iz višinskega modela Copernicus DEM GLO-30 vzdolž črte ceste iz OpenStreetMap (prek Overture Maps): vsak meter proge ima naklon resnične ceste na istem deležu poti (blag začetek pri Crystal Reservoir, strma sredina, spust na grebenu za Devil's Playground, strm konec), postopek in viri v [pikes-profil.md](pikes-profil.md). Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
 - **Rastje**: skupni gozd po višinskih pasovih (`js/world-pikes.js`); v najnižjem pasu, ~180–700 m za startom, posamični rumeni bori (ponderosa) na suhih južnih in zahodnih pobočjih, isti kot na makadamski različici (`js/world-pikesg.js`, odločitev 6. 12.; raziskava in viri v `docs/proge/pikesg.md`, »Kraj«).
-- **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
+- **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; na asfaltu je od 1. 1. 2027 čez to junijska zelena (»Bolj zelena tla«); raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
 - **Ime ovinka pod vrhom**: zadnji ovinek pred ciljem se imenuje »Ovinek pod vrhom« (angl. *Summit Bend*); prej ime iz tekmovanja. OSM (3. 12. 2026) ovinku imena ne daje; vse lasnice zadnjega kilometra ceste so 240–370 m od vrha *Pikes Peak* (OSM `node/358945053`), zato opisno ime po njem (Matejeva odločitev 3. 12., P118).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js pikes`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
@@ -763,3 +763,29 @@ Obris jezera, pregrada, napis, potok in ribiča so na istih mestih. Kjer trikotn
 **Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
 
 **Ostane za 3. krog:** krošnje in debla trepetlik, rumenkasto zeleni kamenčki in svetle blazine v visokogorski trati, gladki beli vrhovi skal pod vrhom, vrbe ob cesti nad gozdno mejo.
+
+## Bolj zelena tla (P18, popravek 2. kroga; 1. 1. 2027, ista veja)
+
+Uporabnik: 1. krog »preveč rjavo, malo bolj zeleno«, 2. krog »potrjeno, a tla prej še bolj zelena«. Spremenjena so samo tla in nizko rastje asfaltne proge.
+
+**Zakaj so bila rjava.** Barva tal je bila izmerjena na posnetkih Sentinel-2 s 13. 8. in 2. 9. 2025 (`PKS2`), ko je trava že suha. Dirka je konec junija, na začetku rasti. Satelitska barva ostane podlaga za pesek, grušč in skalo, trava čez njo pa je junijska; njen odtenek je ocena.
+
+Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zelena nad 1 pomeni zelena tla):
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 500 m, gozd | 1,26/0,94/0,62 | 1,06/1,06/0,55 |
+| 1500 m, gozd | 1,17/0,97/0,69 | 1,01/1,07/0,62 |
+| 2600 m, gozdna meja | 1,11/1,00/0,71 | 0,98/1,08/0,65 |
+| 3100 m, prve trate | 1,10/0,98/0,80 | 1,02/1,04/0,74 |
+| 3700 m, tundra | 1,11/0,97/0,89 | 1,03/1,02/0,80 |
+| 4500 m, tundra | 1,12/0,98/0,78 | 1,06/1,02/0,73 |
+| 5300 m, tundra pod skalnim poljem | 1,11/0,98/0,83 | 1,04/1,02/0,78 |
+
+- V gozdu je trava hladnejše zelena, v tundri bolj rumenkasta. Vmes ostanejo krpe peska in kamenčkov; strme brežine so zelene samo na robovih.
+- Proti skalnemu polju pod vrhom (od okoli 5000 m) zelena pojema; vrh ostane rožnat granit, sneg in asfalt sta enaka.
+- Šopi trave, grmi, blazine in polje drobnih rastlin dobijo enak zelen odtenek.
+
+**Kaj je kje.** `js/world-pikes.js`: zadnja plast senčnika tal (`pkZel`, ključ `pkGround19`), odtenki rastja v `plMat` (`pkListje7`) in v polju drobnih rastlin (`pkVegL7`). Jakost je ena številka, `PK_ZEL`: 0 je stanje prej, 1 zdaj, 1,3 še gostejša trava. Barve oglišč so nespremenjene, zato ostanejo `def.hills` in ovire enaki. Na makadamski progi je jakost 0.
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč, enako kot po 2. krogu (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu.
