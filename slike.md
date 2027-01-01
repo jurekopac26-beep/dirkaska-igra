@@ -72,3 +72,24 @@ Pari:
 - 880 m: `tla-0880-prej.jpg`, `tla-0880-potem.jpg`: zemlja z lisami suhe trave na obeh straneh, tudi v senci dreves ostane rjava.
 - 1200 m: `tla-1200-prej.jpg`, `tla-1200-potem.jpg`: dvorišče za boksi in tla ob tribuni; beton za zidom je brez rožnatega tona.
 - 290 m, NIZKA: `tla-nizka-0290-prej.jpg`, `tla-nizka-0290-potem.jpg`: tudi na NIZKI brez sivo vijoličnega tona.
+
+# 3. krog: podrobnosti
+
+Datoteke `k3-…`. »Prej« je oddano stanje po 2. krogu s toplejšimi tlemi (commit 84b269ac), »potem« po 3. krogu (commit 61b70198); ista mesta, ista kamera za avtom, 1280 × 720. Videz mora potrditi uporabnik.
+
+Kaj je drugače povsod:
+- dež: prst potemni in dobi polnejšo barvo, v kotanjah stojijo luže blatne vode, ki od daleč odsevajo nebo; kolesnice, lubje in krošnje so mokri (prej je zemlja v dežju ostala suha);
+- beton tribun, stolpov, robnih zidov in portalov predora: v suhem prah in sledi vode, v dežju temen in moker (prej gladek in svetel v vsakem vremenu);
+- sedeži: od sonca neenakomerno obledeli; barve sektorjev ostanejo iste;
+- portala predora: toplejši, svetlejši beton.
+
+Povečan izrez:
+- 1290 m, tribuna in zid pred njo: `k3-izrez-1290-suho-prej.jpg`, `k3-izrez-1290-suho-potem.jpg`.
+
+Pari:
+- 1290 m, dež, VISOKA: `k3-1290-dez-prej.jpg`, `k3-1290-dez-potem.jpg`: glavna tribuna, moker beton.
+- 520 m, dež, VISOKA: `k3-0520-dez-prej.jpg`, `k3-0520-dez-potem.jpg`: mokra zemlja in luže ob servisni cesti.
+- 980 m, dež, VISOKA: `k3-0980-dez-prej.jpg`, `k3-0980-dez-potem.jpg`: mokra zemlja na obeh straneh zavoja.
+- 1290 m, suho, VISOKA: `k3-1290-suho-prej.jpg`, `k3-1290-suho-potem.jpg`: obrabljen beton in obledeli sedeži.
+- 640 m, suho, VISOKA: `k3-0640-suho-prej.jpg`, `k3-0640-suho-potem.jpg`: portala predora.
+- 1290 m, suho, NIZKA: `k3-1290-nizka-prej.jpg`, `k3-1290-nizka-potem.jpg`: isto na telefonu.
