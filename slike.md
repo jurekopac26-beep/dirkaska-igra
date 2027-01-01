@@ -33,3 +33,12 @@ Kamera za avtom, VISOKA, podnevi, suho. Številka v imenu so metri od štartne �
 - `P18-1-2432-prej.jpg` / `P18-1-2432-potem.jpg`: razgledišče nad prepadom (peščena tla desno), kanjon po Sentinel-2.
 - `P18-1-2600-prej.jpg` / `P18-1-2600-potem.jpg`: kanjon levo brez sivega roba, skladi apnenca desno.
 - `P18-1-2800-prej.jpg` / `P18-1-2800-potem.jpg`: pobočje desno.
+
+## P18, 2. krog: meglica v kanjonu (vprašanje, 3 možnosti)
+
+Ista mesta, poletje, suho, VISOKA. V igri je zdaj možnost A.
+
+- `P18-2-meglica.jpg`: vse tri možnosti na eni sliki (vrstice A, B, C; levo 2350 m, desno 2500 m).
+- `P18-2-meglica-2350-A.jpg` / `P18-2-meglica-2500-A.jpg`: **A**, kot zdaj: meglica sega do ceste in zastre bližnje pobočje kanjona.
+- `P18-2-meglica-2350-B.jpg` / `P18-2-meglica-2500-B.jpg`: **B** (predlog): bližnje pobočje je čisto, meglica ostane globoko v kanjonu, za tretjino šibkejša.
+- `P18-2-meglica-2350-C.jpg` / `P18-2-meglica-2500-C.jpg`: **C**: skoraj brez meglice ob suhem vremenu; v dežju ostane.
