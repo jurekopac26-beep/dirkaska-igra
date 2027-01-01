@@ -94,11 +94,11 @@
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
     const WR = m.wr || W;   // (wr: the tail's half width where it is not the nose's: a single-seater's diffuser)
-    const rearLips = (col, k = 1, edge) => { for (const sd of [-1, 1]) { let zb = WR * 0.985;
+    const rearLips = (col, k = 1, edge) => { k = Math.min(k, m.lipK || k); for (const sd of [-1, 1]) { let zb = WR * 0.985;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       let za = m.lipZ != null ? m.lipZ : sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36; if (zb - za < 0.03 && m.lipZ == null) za = 0;   // (lipZ: where they begin on a narrow tail, LISICA's; a tail narrower still: one lip across it)
       const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * k, yr - 0.02], [xr - 0.02 * k, yr - 0.02 - 0.025 * k], [xr + 0.12, yr - 0.015 - 0.025 * k]].map(([x, y]) => [x, y, sd * z]);
-      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], (q, e) => e === 2 && edge ? edge : col, col, col, oR); } };   // (k: how deep and far out; edge: its foot's colour)
+      if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], (q, e) => e === 2 && edge ? edge : col, col, col, oR); } };   // (k: how deep and far out, lipK at most: ZMAJ's low tips; edge: its foot's colour)
     // (round a centre exit a gap g in the valance, the plate and the fins: its tips and cut-out between them, fins along its edges)
     const diffuser = (col, k, fin, w = 1) => { const D0 = Math.min(0.36, ez), g = cx && cx + 0.006 < D0 - 0.05 ? cx + 0.006 : 0, D = g ? D0 : D0 * w, y = yr - 0.05, V = WR - 0.075; if (g) k = Math.min(k, 4);   // (w: how wide; round a middle pipe as wide as ever, its fins clear of it)
       const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02, y + 0.075, z1], [xr - 0.02, y + 0.075, z0]], 0.01, col, oR);

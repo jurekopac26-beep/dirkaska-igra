@@ -342,8 +342,8 @@
   // ================================================================ lovilci_blata: the flaps behind the wheels (the rear ones; 11 .. 16 all four)
   // (zF, yF: the front flaps' own place across and heights, none: the rear's z, y; HROŠČ's short wings end low behind the front wheels, high behind the rear)
   function lovilciBlata(K, n, m, M) {
-    const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.aero;
-    const xF = DELI.skirts && DELI.skirts(K.fitted.spojler_strani) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
+    const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.spojler_strani;
+    const xF = DELI.skirts && DELI.skirts(K.fitted.spojler_strani) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the garage's skirts)
     // (parts: [front left, front right, rear left, rear right], each flap in a part of its own as the car's stock ones, rubber: no dents)
     const fp = (ax, sd, fn) => m.parts ? K.part(m.parts[ax * 2 + (sd > 0 ? 1 : 0)], fn, { noDent: true }) : fn();
     K.part(m.part || 'body', () => {
@@ -377,7 +377,7 @@
           }
         });
       }
-      if (n >= 15 && m.sill) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps)
+      if (n >= 15 && m.sill && !(K.fitted.spojler_strani && ma && ma.sc)) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps; none where the garage's sliders take their place, sc)
         K.box((xa + xb) / 2, y, sd * z, xb - xa, 0.07, 0.012, 0, n === 16 ? [0.12, 0.12, 0.13] : BLK); }
     });
   }

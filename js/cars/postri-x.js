@@ -26,7 +26,7 @@
     m.stresna_zajemalka.x = -0.33;   // (the scoops 10 cm nearer the windscreen: the long ones, 14-16, cross the aerials 11, 13 and 14 by 18 mm at most, was 24)
     const r3 = (v) => Math.round(v * 1000) / 1000; m.vlecne_kljuke.behindLamps = true; m.vlecne_kljuke.behindLip = true; m.vlecne_kljuke.r[1] = r3(m.aero.yr + 0.09); m.aero.archIn = 0; }
   d.look.build = function (K) {
-    b0.call(this, K); const on = K.deliOn || {};
+    b0.call(this, K); const on = K.deliOn || {}, SP = K.fitted || {};
     const P = K.paint, BL = K.black, PL = [0.1, 0.1, 0.11], PL2 = [0.16, 0.16, 0.17], PL3 = [0.42, 0.43, 0.46], ST = [0.15, 0.15, 0.16];
     const IN = { inner: true, part: 'body' }, inn = (o) => Object.assign({}, IN, o || {});
     // up-facing quad on the shell's top (x1 < x2, z1 < z2), lifted off the paint
@@ -38,18 +38,18 @@
       topQuad(1.18, 1.46, z1, z2, BL, { host: 'hood' });
       for (const x of [1.24, 1.32, 1.4]) topQuad(x, x + 0.018, z1 + 0.01, z2 - 0.01, K.shade(P, 0.55), { host: 'hood' }, 0.01); }
     // the splitter under the nose; the day-running strips under the head lamps (each with its lamp)
-    if (!on.aero) K.box(N - 0.075, ybE - 0.06, 0, 0.21, 0.03, 1.4, 0, BL, BL, false, { part: 'bumperF' });
+    if (!SP.spojler_spredaj) K.box(N - 0.075, ybE - 0.06, 0, 0.21, 0.03, 1.4, 0, BL, BL, false, { part: 'bumperF' });
     for (const sd of [-1, 1]) K.rect(N + 0.006, hlY - 0.07, sd * 0.44, 0.22, 0.014, K.lampHead, { host: sd < 0 ? 'headL' : 'headR' });
     // the fenders' vents behind the front wheels, the side skirts, the fuel flap
     for (const sd of [-1, 1]) { const dz = sd < 0 ? '-z' : 'z', host = 'body', z = sd * (w + 0.018);
       K.rect(0.69, 0.55, z, 0.1, 0.15, BL, { dir: dz, host });
       for (const y of [0.51, 0.55, 0.59]) K.rect(0.69, y, z + sd * 0.002, 0.1, 0.012, K.shade(P, 0.6), { dir: dz, host });
-      if (!on.aero) K.box(-0.12, ybM - 0.06, sd * (w - 0.02), 1.6, 0.06, 0.05, 0, BL, BL, true, { part: 'body' }); }
+      if (!SP.spojler_strani) K.box(-0.12, ybM - 0.06, sd * (w - 0.02), 1.6, 0.06, 0.05, 0, BL, BL, true, { part: 'body' }); }
     if (!on.zamasek) { K.rect(-0.86, 0.72, w + 0.012, 0.1, 0.1, K.shade(P, 0.7), { dir: 'z', host: 'body' });
     K.rect(-0.86, 0.72, w + 0.014, 0.08, 0.08, K.shade(P, 0.92), { dir: 'z', host: 'body' }); }
     // the diffuser with its fins, the second pipe (right)
-    if (!on.aero) K.box(T + 0.13, ybE - 0.08, 0, 0.26, 0.04, 1.1, 0, BL, BL, false, { part: 'bumperR' });
-    if (!on.aero) for (const z of [-0.33, -0.11, 0.11, 0.33]) K.endplate([[T + 0.01, ybE - 0.04], [T + 0.24, ybE - 0.04], [T + 0.01, ybE + 0.03]], z, 0.012, BL, { part: 'bumperR' });
+    if (!SP.spojler_zadaj) K.box(T + 0.13, ybE - 0.08, 0, 0.26, 0.04, 1.1, 0, BL, BL, false, { part: 'bumperR' });
+    if (!SP.spojler_zadaj) for (const z of [-0.33, -0.11, 0.11, 0.33]) K.endplate([[T + 0.01, ybE - 0.04], [T + 0.24, ybE - 0.04], [T + 0.01, ybE + 0.03]], z, 0.012, BL, { part: 'bumperR' });
     if (!on.auspuh) K.exhaust(T - 0.01, ybE - 0.02, w - 0.35, 0.03, 0.12, { dir: -1, part: 'bumperR' });
     // the bonnet's shut lines (its sides and its edge at the cowl, a dark line on the paint, in pieces so they follow the crown)
     const LN = K.shade(P, 0.42), xC = N - 1.4, zH = w - 0.17;

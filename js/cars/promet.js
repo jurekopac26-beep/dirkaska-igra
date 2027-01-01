@@ -362,7 +362,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       K.bar([xCowl + 0.04, K.topY(xCowl + 0.04, zl) + 0.003, zl], [N - 0.12, K.topY(N - 0.12, zl) + 0.003, zl], 0.004, LINE, { n: 3, part: 'hood' });
       K.box((xB + XA) / 2, 0.36, sd * (w - 0.07), xB - XA - 0.12, 0.56, 0.035, 0, INT, null, true, { part: 'body', inner: true });
     }
-    if (!v.fit.aero) K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });   // (the garage's aero in its place)
+    if (!(K.fitted || {}).spojler_spredaj) K.box(N - 0.04, ybE - 0.07, 0, 0.1, 0.05, 2 * (w - 0.24), 0, TR, null, false, { part: 'bumperF' });   // (the garage's front spoiler in its place)
     if (!v.fit.zamasek) K.rect(-1.52, 0.84, w + 0.008, 0.12, 0.1, K.shade(P, 0.84), { dir: 'z' });
     // (seen from the chase camera on every one, the Normalni build too) the tailgate's shut lines, its garnish, the third brake lamp,
     // the rear plate's frame, the front indicators in the bumper's corners, the aerial on the roof's tail

@@ -64,9 +64,9 @@ try {
 
   // 4. what no tap finds on a car (no mirrors or bumper as sold, no glass in the doors, no filter in the bay, the grille one with the
   //    tilting bonnet) opens by its name in the menu (its groups inside the phone's window); the list here on its own, not the page's
-  const D = [], LINK = { formula: 'aero filter_zraka', lm: 'aero filter_zraka', truck: 'aero ogledala', muscle: 'aero filter_zraka ogledala streha stresna_zajemalka', kaze: 'aero filter_zraka ogledala streha stresna_zajemalka',
-    ev: 'aero filter_zraka ogledala streha stresna_zajemalka', rally: 'aero filter_zraka ogledala streha stresna_zajemalka', srsen: 'aero filter_zraka ogledala', hudournik: 'aero ogledala', pescenjak: 'aero ogledala zatemnitev',
-    bizon: 'aero ogledala zatemnitev', goljat: 'ogledala zatemnitev', strelica: 'ogledala zatemnitev', blisk: 'ogledala zatemnitev', titan: 'filter_zraka ogledala', cisterna: 'filter_zraka ogledala',
+  const D = [], LINK = { formula: 'spojler_zadaj filter_zraka', lm: 'spojler_zadaj filter_zraka', truck: 'spojler_zadaj ogledala', muscle: 'spojler_zadaj filter_zraka ogledala streha stresna_zajemalka', kaze: 'spojler_zadaj filter_zraka ogledala streha stresna_zajemalka',
+    ev: 'spojler_zadaj filter_zraka ogledala streha stresna_zajemalka', rally: 'spojler_zadaj filter_zraka ogledala streha stresna_zajemalka', srsen: 'spojler_zadaj filter_zraka ogledala', hudournik: 'spojler_zadaj ogledala', pescenjak: 'spojler_zadaj ogledala zatemnitev',
+    bizon: 'spojler_zadaj ogledala zatemnitev', goljat: 'ogledala zatemnitev', strelica: 'ogledala zatemnitev', blisk: 'ogledala zatemnitev', titan: 'filter_zraka ogledala', cisterna: 'filter_zraka ogledala',
     slonmt: 'ogledala', nosorogmt: 'ogledala', mamut: 'ogledala', hrosc: 'ogledala', levk: 'zatemnitev', sovadirka: 'zatemnitev', gad: 'zatemnitev', lisica: 'zatemnitev', kamen: 'maska', zrcalni: 'maska', jelen: 'stresna_zajemalka', tiger: 'stresna_zajemalka' };
   for (const id in LINK) {
     await page.evaluate((id) => { GarageKlik.back(); __garage.pickCar(id); __garage.advance(3); }, id);
