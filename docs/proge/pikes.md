@@ -781,3 +781,7 @@ Izhodišče je stanje po 2. krogu (`6ae7fabe`). Potek, širina, fizika, ovire, `
 **Kaj je kje.** `js/world-pikes.js`: trata in sneg v senčniku tal (`pkTa`, `pkTg`, `pkQ`, ključ `pkGround18`), slike listov (celici 3 in 6 v `plTex`, ključa `pkListje6` in za `pikesg` `pkListje4`), cvetje (`vPlP`, ključ `pkVegL5`), kape `plKapa`, skale `rock` in `ico`. Nad gozdno mejo senčnik tal prebere eno sliko več (drobni pesek), tudi na NIZKI. Spremembe veljajo tudi za makadamsko različico `pikesg`; sliko drobnih listov dobijo vrbe iz `plMat` samo na asfaltni.
 
 **Viri.** Trepetlika: research.fs.usda.gov/feis/species-reviews/poptre, research.fs.usda.gov/silvics/quaking-aspen. Trata: www1.usgs.gov/csas/nvcs/unitDetails/857556 (povzetki iskanja, strani niso bile odprte; podatka samo za Pikes Peak ni bilo).
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 135, največ 176; oglišč 456 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
+
+**Ostane za 4. krog:** bolj zelena tla (odgovora uporabnika 56 in 66, prednost), mlade smreke z velikimi svetlimi vejami pri 2600 m, okrogle temne krošnje borov na gozdni meji, svetel in raven sneg pri 5300 m, šopi trave v vrstah v zavoju pri 2900 m.
