@@ -456,12 +456,13 @@
   // one outcrop of bedded limestone: two beds, the upper one set back, its outline cut by the joints, the foot on the ground at every corner and
   // stained by it (zem: the ground's colour there; nag: how the beds are tilted). Sides take the lower half of the rock's picture, the beds level, tops the
   // upper one; the faces are rounded a little by the light. g: the leaves' and rock's mesh (no shadow); gs: its plain core, which casts it. Returns the foot
-  function klada(g, gs, x, z, L, W, h, a, k0, nag, zem) {
+  // (ena: one bed only, for the single boulders on the low tier)
+  function klada(g, gs, x, z, L, W, h, a, k0, nag, zem, ena) {
     const H = API.rpHash, n = NIZKA ? 6 : 8, c = Math.cos(a), s = Math.sin(a), t0 = 0.5 + 0.11 * H(k0, 6), R0 = [], noter = [x, vrGround(x, z) - 3, z], oglat = (w) => Math.sign(w) * Math.abs(w) ** 0.7;
     for (let k = 0; k < n; k++) { const t = (k + 0.5 + 0.7 * (H(k0 + k, 7) - 0.5)) * 6.2832 / n, q = 0.74 + 0.42 * H(k0 + k, 8); R0.push([oglat(Math.cos(t)) * L * q, oglat(Math.sin(t)) * W * q]); }
     const y0 = vrGround(x, z), mu = (H(k0, 11) - 0.5) * 0.4 * L, mv = (H(k0, 12) - 0.5) * 0.4 * W, b1 = 0.34 + 0.3 * H(k0, 15);   // (the upper bed lies off centre: a ledge on one side, a sheer face on the other)
     const obroc = (r, q, y, m) => R0.map(([u0, v0], k) => { const w = q * (1 + 0.24 * (H(k0 + k, 40 + r) - 0.5)), u = u0 * w + mu * m, v = v0 * w + mv * m, X = x + c * u - s * v, Z = z + s * u + c * v; return [X, r ? y0 + h * (y + 0.18 * (H(k0 + k, 60 + m) - 0.5)) + u * nag : vrGround(X, Z) - 0.12, Z]; });
-    const V = [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], ton = [0.8, 1, 0.84, 1.04], pz = [0.8, 0.12, 0.06, 0], O = [0, 1, 2].map(j => V[3].reduce((m, p) => m + p[j], 0) / n);
+    const V = ena ? [obroc(0, 1.05, 0, 0), obroc(3, 0.76, 1, 0)] : [obroc(0, 1.05, 0, 0), obroc(1, 0.97, b1, 0), obroc(2, 0.8, b1 + 0.06, 1), obroc(3, 0.7, 1, 1)], vr = V.length - 1, ton = ena ? [0.8, 1.04] : [0.8, 1, 0.84, 1.04], pz = ena ? [0.8, 0] : [0.8, 0.12, 0.06, 0], O = [0, 1, 2].map(j => V[vr].reduce((m, p) => m + p[j], 0) / n);
     const [K0, K1] = KAMEN, um = (K0 + K1) / 2, uk = (K1 - K0) / 3.5, vb = 0.1 + 0.08 * H(k0, 13), ku = Math.min(uk, (K1 - K0) / (2.2 * L)), kv = Math.min(0.25, 0.24 / (1.1 * W)), S = [x, y0 - 0.2 * h, z], G = [0, 1, 0];
     const nor = (p, m) => { const d = [(p[0] - S[0]) / L, (p[1] - S[1]) / h * 0.7, (p[2] - S[2]) / L], l = Math.hypot(...d) || 1; return d.map((v, j) => v / l * (1 - m) + (j === 1 ? m : 0)); };   // (the round shape's own direction; m: how level the face is; a sheer face is turned up a little: limestone in the shade is lit by the sky, not black)
     const bar = (r, k) => { const q = t0 * ton[r] * (0.88 + 0.24 * H(k0 + k * 3 + r, 9)); return [q, q * 0.975, q * 0.91].map((w, j) => lerp(w, zem[j] * 0.9, pz[r])); };
@@ -470,9 +471,9 @@
       const N = [A, Q, C, D].map(p => { const o = nor(p, m), q = [0, 1, 2].map(j => o[j] * 0.45 + f[j] / l * 0.55 + (j === 1 && !m ? 0.34 : 0)), i = Math.hypot(...q) || 1; return q.map(t => t / i); });
       const us = Math.min(K1 - K0, Math.hypot(w[0], w[2]) * uk), u0 = K0 + H(k0 + k * 5 + r, 14) * (K1 - K0 - us), vy = (p) => clamp(vb + (p[1] - y0) / 4, 0.01, 0.49);
       g.quadON(A, Q, C, D, N[0], N[1], N[2], N[3], noter, bar(r, k), bar(r, e), bar(r + 1, e), bar(r + 1, k), m ? [A, Q, C, D].map(plan) : [[u0, vy(A)], [u0 + us, vy(Q)], [u0 + us, vy(C)], [u0, vy(D)]]); };
-    for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++) { const e = (k + 1) % n; ploskev(V[r][k], V[r][e], V[r + 1][e], V[r + 1][k], r, k, e, r === 1 ? 0.8 : 0); }
-    for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = V[3][k], Q = V[3][e]; g.triON(O, A, Q, G, nor(A, 0.6), nor(Q, 0.6), noter, bar(3, 9), bar(3, k), bar(3, e), plan(O), plan(A), plan(Q)); }
-    const dno = Math.min(...V[0].map(p => p[1])), T5 = (NIZKA ? [0, 1, 2, 4, 5] : [0, 2, 3, 5, 6]).map(k => [2, 3].map(r => { const p = V[r][k]; return [lerp(O[0], p[0], 0.78), r < 3 ? dno : p[1] - 0.2 * h, lerp(O[2], p[2], 0.78)]; })), sr = [0.27, 0.265, 0.245];
+    for (let r = 0; r < vr; r++) for (let k = 0; k < n; k++) { const e = (k + 1) % n; ploskev(V[r][k], V[r][e], V[r + 1][e], V[r + 1][k], r, k, e, r === 1 ? 0.8 : 0); }
+    for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = V[vr][k], Q = V[vr][e]; g.triON(O, A, Q, G, nor(A, 0.6), nor(Q, 0.6), noter, bar(vr, 9), bar(vr, k), bar(vr, e), plan(O), plan(A), plan(Q)); }
+    const dno = Math.min(...V[0].map(p => p[1])), T5 = (NIZKA ? [0, 1, 2, 4, 5] : [0, 2, 3, 5, 6]).map(k => [vr - 1, vr].map(r => { const p = V[r][k]; return [lerp(O[0], p[0], 0.78), r < vr ? dno : p[1] - 0.2 * h, lerp(O[2], p[2], 0.78)]; })), sr = [0.27, 0.265, 0.245];
     for (let k = 0; k < 5; k++) { const e = (k + 1) % 5; gs.quadO(T5[k][0], T5[e][0], T5[e][1], T5[k][1], sr, noter); if (k > 0 && k < 4) gs.triO(T5[0][1], T5[k][1], T5[k + 1][1], sr, noter); }
     return V[0];
   }
@@ -492,11 +493,10 @@
           for (const [e, m] of [[z0, -1], [z1, 1]]) if (e < 0 || e > l) { const N = [ux * m, 0.3, uz * m], j = m > 0 ? 1 : 0; g.quadON(P(e, -w, yy[j] - vis - 0.4), P(e, w, yy[j] - vis - 0.4), P(e, w, yy[j]), P(e, -w, yy[j]), N, N, N, N, N0, c(0.7), c(0.7), c(1), c(1), [[u0, vs(0)], [u0 + 0.12, vs(0)], [u0 + 0.12, vs(vis + 0.4)], [u0, vs(vis + 0.4)]]); }
           st.temelji++; } } }
   }
-  function roquedal(ctx, { ch, karta, rozeta, barva, usta, GRMI, B, st }) {
+  function roquedal(ctx, { ch, karta, rozeta, jedro, barva, usta, GRMI, B, st }) {
     const T = API.T, CO = World.cuscoObcestje, RE = World.cuscoRealizem, R = rng(5507), kart = NIZKA ? 3 : 5; st.kope = st.matoral = st.quenua = st.ichu = 0;
     const prosto = (x, z, m) => { const n = API.vrNear(x, z), lc = API.vrLC(x, z); return !(n.i >= 0 && n.dd < m) && lc !== 3 && lc !== 5 && !ctx.excluded(x, z) && !usta([x, z]) && !(RE && RE.naTerasi && RE.naTerasi(x, z, m)) && !(API.vrStubAt && API.vrStubAt(x, z, m)); };
     const drevo = (x, z, m) => { for (let k = 0; k < RASTE.length; k += 2) if ((RASTE[k] - x) ** 2 + (RASTE[k + 1] - z) ** 2 < m * m) return true; return false; };
-    const jedro = (x, y, z, r, h, col) => { const g = ctx.scen.get(x, z), P = [0, 1, 2, 3, 4].map(k => [x + Math.cos(k * 1.2566) * r, y, z + Math.sin(k * 1.2566) * r]), N = [x, y, z]; for (let k = 0; k < 5; k++) { const e = P[(k + 1) % 5]; g.triO([x, y + h, z], P[k], e, col, N); g.triO([x, y - h, z], P[k], e, col, N); } };   // (the dense inside of a shrub; it casts the shrub's shadow)
     for (const [s, sd, o, v] of kope(T)) {
       const i = Math.floor(s / T.ds), bar = sd > 0 ? T.br[i] : T.bl[i], X = T.px[i] + T.nx[i] * sd * (bar + o), Z = T.pz[i] + T.nz[i] * sd * (bar + o); if (!prosto(X, Z, 4)) continue;
       const gx = vrGround(X + 2, Z) - vrGround(X - 2, Z), gz = vrGround(X, Z + 2) - vrGround(X, Z - 2), a = Math.hypot(gx, gz) > 0.3 ? Math.atan2(gx, -gz) : R() * 3.14, c = Math.cos(a), d = Math.sin(a), at = (u, w) => [X + c * u - d * w, Z + d * u + c * w];   // (the beds come out along the slope)
@@ -518,7 +518,7 @@
             if (NIZKA || e < 5) API.ouRod(gg, NIZKA || e > 3 ? [x, y - 0.2, z] : E, P, NIZKA ? 0.1 : 0.055, lub, 4); if (NIZKA || e < 3) jedro(P[0], P[1] - 0.05, P[2], rr * 0.62, rr * 0.34, [0.17, 0.19, 0.125]);
             kepa(prem, P[0] - x, P[1], P[2] - z, rr, 0.55, [0.29 * q, 0.33 * q, 0.225 * q], R, NIZKA ? 6 : 7, true, os); }
           if (!NIZKA) API.ouRod(gg, [x, y - 0.2, z], E, 0.1, lub, 5); GRMI.push([x, z, 0.9]); st.quenua++; continue; }
-        const suh = R() < 0.22, sv = R(), b = (e) => (suh ? [0.41, 0.385, 0.315] : [lerp(0.3, 0.42, sv), lerp(0.335, 0.435, sv), lerp(0.24, 0.35, sv)]).map(w => w * q * e);   // (dry twigs; from dark green to the grey-green of the park's Baccharis)
+        const suh = R() < 0.22, sv = R(), b = (e) => (suh ? [0.41, 0.385, 0.315] : [lerp(0.35, 0.47, sv), lerp(0.385, 0.485, sv), lerp(0.285, 0.395, sv)]).map(w => w * q * e);   // (dry twigs; from dark green to the grey-green of the park's Baccharis)
         jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, b(0.42)); if (NIZKA) grm(g, x, y, z, r, 0.95, b(1), R, 5);
         else { const t = R() * 6.2832; grm(g, x, y, z, r, 0.95, b(1), R, 14); for (const e of R() < 0.5 ? [1] : [1, -1]) { const f = 0.5 + 0.22 * R(), X1 = x + Math.cos(t) * e * r * 0.95, Z1 = z + Math.sin(t) * e * r * 0.95; grm(g, X1, vrGround(X1, Z1), Z1, r * f, 0.95, b(0.9 + 0.2 * R()), R, 7); } }
         GRMI.push([x, z, r]); st.matoral++; }
@@ -546,6 +546,8 @@
       ch.get(x, z).triON(V[0], V[1], V[2], U, U, U, [x + dx * 4, y - 3, z + dz * 4], k[0], k[1], k[2], [u, v], [u + 0.119, v], [u + 0.0595, t]); st.trava++; };
     // one tussock of ichu: fans of stiff blades from one foot, each leaning out its own way, straw above and green at the foot
     const rozeta = (x, z, h, R, n) => ichu(ctx, ch.get(x, z), x, vrGround(x, z) - 0.04, z, h, R, n);
+    const jedro = (x, y, z, r, h, col) => { const g = ctx.scen.get(x, z), P = [0, 1, 2, 3, 4].map(k => [x + Math.cos(k * 1.2566) * r, y, z + Math.sin(k * 1.2566) * r]), N = [x, y, z]; for (let k = 0; k < 5; k++) { const e = P[(k + 1) % 5]; g.triO([x, y + h, z], P[k], e, col, N); g.triO([x, y - h, z], P[k], e, col, N); } };   // (the dense inside of a shrub; it casts the shrub's shadow)
+    const svoj = (n) => { const r = rng(Math.floor(R() * 4294967296)); for (let k = 1; k < n; k++) R(); return r; };   // (a plant's own random numbers; the roadside's go on by n, so that the rest stays where it was)
     const barva = (x, z, suho) => { const g = ctx.gColAt(x, z), q = API.rpHash(Math.floor(x / 7), Math.floor(z / 7)), k = 1.2 + R() * 0.36; return mix([g[0] * k, g[1] * k, g[2] * k], [0.68, 0.62, 0.4], suho * (0.35 + 0.65 * q) * R()); };
     // the meadow closes over the edge of the verge: a soft ribbon over the builder's ditch, from the verge straight to the ground behind
     // (cut only on this track's own ways, walls and hedges: ctx.excluded also holds the gates and the crowds, where the ditch runs on)
@@ -575,7 +577,7 @@
           const h = 0.12 + R() * 0.1 + 0.1 * q; karta(x, tla(x, z), z, i, h * (2.6 + R() * 1.4), h, barva(x, z, 0.4)); } }
       // broad patches of darker, drier and stony ground and single tussocks: what shows from the car at ten pixels a metre
       if (R() < 0.15) { const [x, z] = at(bar + 2.5 + R() * 22), n = API.vrNear(x, z), lc = API.vrLC(x, z); if (!(n.i >= 0 && n.dd < 1.5) && lc !== 3 && lc !== 5 && !ctx.excluded(x, z)) B.soil(ctx.scen, vrGround, x, z, 1.4 + R() * 2.6, [[0.36, 0.42, 0.22], [0.55, 0.56, 0.34], [0.66, 0.62, 0.41], [0.5, 0.45, 0.34]][Math.floor(R() * 4)], R, 0.05); }
-      if (R() < 0.12) { const [x, z] = at(bar + 2 + R() * 18), n = API.vrNear(x, z); if (!(n.i >= 0 && n.dd < 0.8) && !ctx.excluded(x, z) && API.vrLC(x, z) !== 1 && API.vrSlope(x, z) < 0.9) { const h = 0.55 + R() * 0.35, c = barva(x, z, 1); for (let k = 0; k < 4; k++) karta(x + (R() - 0.5) * 0.35, vrGround(x, z), z + (R() - 0.5) * 0.35, i, h * 1.3, h * (0.8 + R() * 0.3), c, true); } }
+      if (R() < 0.12) { const [x, z] = at(bar + 2 + R() * 18), n = API.vrNear(x, z); if (!(n.i >= 0 && n.dd < 0.8) && !ctx.excluded(x, z) && API.vrLC(x, z) !== 1 && API.vrSlope(x, z) < 0.9) { const h = 0.45 + R() * 0.3; rozeta(x, z, h, svoj(26), NIZKA ? 3 : 5); } }
       // the banks: runnels washed into the earth, down the steepest way
       if (kos && R() < 0.3) { let [x, z] = at(bar + 2.6 + R() * 15); if (API.vrSlope(x, z) > 0.5 && !ctx.excluded(x, z)) {
         const g = kos(x, z), sir = 0.35 + R() * 0.5, tn = mix(ctx.gColAt(x, z), R() < 0.6 ? [0.4, 0.33, 0.23] : [0.56, 0.5, 0.38], 0.6), moc = 0.4 + R() * 0.3; let Z = null;
@@ -590,10 +592,15 @@
       for (let k = 0; k < 6; k++) { const o = bar + (k < 2 ? 1.6 + R() * 3 : k < 5 ? 2 + R() * 12 : 12 + R() * 22), [x, z] = at(o), n = API.vrNear(x, z); if (n.i >= 0 && n.dd < 0.35) continue;
         const lc = API.vrLC(x, z); if (lc === 3 || lc === 5 || ctx.excluded(x, z) || API.vrSlope(x, z) > 1.1) continue;
         const y = vrGround(x, z); if (lc === 1) { if (R() < 0.3) { const q = 0.9 + R() * 0.2; B.soil(ctx.scen, vrGround, x, z, 0.8 + R() * 1.2, [0.43 * q, 0.38 * q, 0.29 * q], R, 0.05); st.listje++; continue; } if (R() < 0.55) continue; }
-        if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; kepa(ch.get(x, z), x, y + r * 0.5, z, r, 0.8, [0.33 * q, 0.365 * q, 0.25 * q], R, 6, true); GRMI.push([x, z, r]); st.grm++; continue; }
+        if (R() < (k < 2 ? 0.03 : 0.07)) { const r = 0.32 + R() * 0.3, q = 0.85 + R() * 0.3; if (!NIZKA) jedro(x, y + r * 0.38, z, r * 0.6, r * 0.34, [0.21, 0.225, 0.165]); grm(ch.get(x, z), x, y, z, r, 0.95, [0.47 * q, 0.5 * q, 0.385 * q], svoj(18), NIZKA ? 5 : 14); GRMI.push([x, z, r]); st.grm++; continue; }
         const h = 0.3 + R() * 0.26 + (k === 5 ? 0.16 : 0); karta(x, y, z, i, h * (1.6 + R() * 0.9), h, barva(x, z, 0.6)); }
     }
-    roquedal(ctx, { ch, karta, rozeta, barva, usta, GRMI, B, st }); temelji(ch, st);
+    roquedal(ctx, { ch, karta, rozeta, jedro, barva, usta, GRMI, B, st }); temelji(ch, st);
+    // the builder's single boulders in the same limestone, in the same places (js/world-cusco-obcestje.js rockOff), the grass close round them
+    st.balvani = 0;
+    for (const [x, z, sz] of (CO && CO.balvani) || []) { const H = (m) => API.rpHash(Math.round(x * 7) + m, Math.round(z * 7)), zem = ctx.gColAt(x, z).slice(0, 3), i = Math.max(0, API.vrNear(x, z).i);
+      const F = klada(ch.get(x, z), ctx.scen.get(x, z), x, z, sz * (0.85 + 0.25 * H(1)), sz * (0.62 + 0.28 * H(2)), sz * (0.5 + 0.3 * H(3)), H(4) * 6.2832, Math.round(x * 5) + Math.round(z * 3), 0.3 * (H(5) - 0.5), zem, NIZKA); CO.skale.push([x, z, sz * 0.65]); st.balvani++;
+      if (!NIZKA) for (let k = 0; k < F.length; k++) { const e = F[(k + 1) % F.length], t = R(), hh = (0.16 + 0.2 * R()) * Math.min(1, 0.5 + sz * 0.5), f = 1.03 + 0.1 * R(), gx = x + (lerp(F[k][0], e[0], t) - x) * f, gz = z + (lerp(F[k][2], e[2], t) - z) * f; karta(gx, vrGround(gx, gz), gz, i, hh * 2, hh, barva(gx, gz, 0.6)); } }
     if (kos) stiki(ctx, kos, GRMI);
     const mat = evkalipt.listje(), grp = new THREE.Group();
     ch.addTo(grp, mat, false, true); for (const m of grp.children) { m.name = 'rob'; m.userData.rob = m.userData.lj = true; } ctx.root.add(grp);

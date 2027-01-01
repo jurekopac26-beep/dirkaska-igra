@@ -193,7 +193,7 @@
       const sop = (P, h1) => E.ichu(ctx, g, P[0], P[1] - 0.04, P[2], h1, R, NIZ ? 2 : 5);
       for (let s = 0.6; s < len - 0.4; s += (NIZ ? 1.5 : 0.6) + 0.5 * R()) { const P = Qy(s, 0.55 + 0.5 * R(), 0); P[1] = vrGround(P[0], P[2]); sop(P, 0.25 + 0.3 * R() * R()); if (R() < 0.6) sop(nasip(s + 0.3, 0.32 + 0.5 * R()), 0.2 + 0.25 * R()); }
       for (let k = Math.round(len * (w ? 2.2 : 0.9) / (NIZ ? 3 : 1)); k > 0; k--) { const s = 1 + R() * (len - 2); sop(nasip(s, 1 + R() * (val(D, s) - 1.5)), 0.22 + 0.4 * R() * R()); }
-      for (let s = 2 + 3 * R(); s < len - 2; s += 5 + 5 * R()) { const P = R() < 0.5 ? nasip(s, 0.7 + R()) : Qy(s, 0.8 + 0.5 * R(), 0), r = 0.35 + 0.3 * R(), c = ctx.gColAt(P[0], P[2]), t = 0.75 + 0.3 * R(); if (!P.r) P[1] = vrGround(P[0], P[2]); E.grm(g, P[0], P[1] - 0.06, P[2], r, 0.9 + 0.3 * R(), [c[0] * 0.72 * t, c[1] * 0.78 * t, c[2] * 0.8 * t], R, NIZ ? 5 : 14); }
+      for (let s = 2 + 3 * R(); s < len - 2; s += 5 + 5 * R()) { const P = R() < 0.5 ? nasip(s, 0.7 + R()) : Qy(s, 0.8 + 0.5 * R(), 0), r = 0.35 + 0.3 * R(), t = R(); if (!P.r) P[1] = vrGround(P[0], P[2]); E.grm(g, P[0], P[1] - 0.06, P[2], r, 0.9 + 0.3 * R(), [0.33 + 0.12 * t, 0.365 + 0.1 * t, 0.265 + 0.11 * t], R, NIZ ? 5 : 14); }
     });
     ch.addTo(ctx.root, E.listje(), false, true);
     const zg = new THREE.BufferGeometry(); for (const k of Object.keys(M)) zg.setAttribute(k, new THREE.Float32BufferAttribute(M[k], M[k].length / M.steep.length)); zg.setIndex(I); zg.computeBoundingSphere();

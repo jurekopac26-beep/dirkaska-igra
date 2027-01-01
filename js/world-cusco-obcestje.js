@@ -84,7 +84,7 @@
     a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
   const HB = [0.09, 0.1, 0.055], HT = [0.15, 0.165, 0.09], HL = [0.43, 0.48, 0.31], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
-  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null, skale: [], meje, robovi, vrh: (x, z) => ground(x, z)[0] };   // (skale: the rocks that stay, of the build that is running)
+  const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null, skale: [], balvani: [], meje, robovi, vrh: (x, z) => ground(x, z)[0] };   // (of the build that is running: balvani, the builder's rocks that stay; skale, every rock drawn)
   // for the soft dark foot and the uneven edges (js/world-cusco.js stiki): the hedges' lengths as drawn, the ways every 3 m
   function meje(fn) { const K = hk(); for (const L of HEDGES) { const Q = resample(L, 3); for (let q = 0; q + 3 < Q.length; q += 2) { const dx = Q[q + 2] - Q[q], dz = Q[q + 3] - Q[q + 1], l = Math.hypot(dx, dz) || 1;
     if (hedgeOut(Q[q], Q[q + 1], K) && hedgeOut(Q[q + 2], Q[q + 3], K)) fn([Q[q], Q[q + 1]], [Q[q + 2], Q[q + 3]], -dz / l, dx / l, K.W / 2); } } }
@@ -145,11 +145,12 @@
     for (const L of RUINS) along(L, 2, 1e9, (x, z) => push(x, z, 1.8));
   }
 
-  // a rock of size sz (js/world-gore.js: up to 1.25 x 1.28 sz to a side) that would reach onto a way: keepOut looks at its middle only
+  // a rock of size sz (js/world-gore.js: up to 1.25 x 1.28 sz to a side) that would reach onto a way: keepOut looks at its middle only. Nor does the
+  // builder draw the others: js/world-cusco.js puts a block of the track's own limestone in each place (balvani)
   function rockOff(x, z, sz) {
     for (const W of WAYS) { const [hw, , , , maxL] = WK[W[0]], r = hw + sz * 1.6; let s = 0;
       for (let q = 1; q + 3 < W.length && s <= maxL; q += 2) { if (segD(x, z, W[q], W[q + 1], W[q + 2], W[q + 3]) < r) { CO.rocksOut = (CO.rocksOut || 0) + 1; return true; } s += Math.hypot(W[q + 2] - W[q], W[q + 3] - W[q + 1]); } }
-    CO.skale.push([x, z, sz]); return false;
+    CO.balvani.push([x, z, sz]); return true;
   }
 
   // ---- the meshes: gore.build calls this (ctx: its scenery chunks, root, car parks, buildings, crowd) after its own extra ----
@@ -393,7 +394,7 @@
   const ext = World.ext, baseExt = ext.cusco;
   ext.cusco = function (scene, tex, opts) {
     const gore = World.gore, build = gore.build;
-    CO.skale.length = 0;
+    CO.skale.length = CO.balvani.length = 0;
     gore.build = function (sc, tx, op, S) {
       gore.build = build; let root = null;
       const S2 = Object.assign({}, S, {
