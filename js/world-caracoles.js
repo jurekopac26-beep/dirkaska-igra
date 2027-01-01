@@ -429,10 +429,10 @@
       const base = [0.62, 0.6, 0.36], tip = [0.95, 0.86, 0.56];
       for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.6, lean = 0.22 + R() * 0.2, hh = 0.75 + R() * 0.25, bx = Math.cos(a) * 0.05, bz = Math.sin(a) * 0.05, tx = Math.cos(a) * lean, tz = Math.sin(a) * lean, ox = -Math.sin(a) * 0.07, oz = Math.cos(a) * 0.07;
         g.triO([bx - ox, 0, bz - oz], [bx + ox, 0, bz + oz], [tx, hh, tz], base, [tx * 0.5, hh * 0.2, tz * 0.5], base, tip); g.triO([bx - ox, 0, bz - oz], [tx, hh, tz], [bx + ox, 0, bz + oz], base, [-tx, hh * 0.4, -tz], tip, base); }
-    } else if (kind === 5) {   // (this road's edge) a bunch of coirón: twenty narrow blades in three rings, the outer ones nearly lying down, olive at the foot, straw at the tips
-      const C = [[0.17, 0.19, 0.11], [0.92, 0.85, 0.62]];
-      for (let k = 0; k < 20; k++) {
-        const u = k < 9 ? 0 : k < 16 ? 1 : 2, a = (k - [0, 9, 16][u] + R() * 0.8) / [9, 7, 4][u] * TAU, le = [0.48, 0.28, 0.08][u] + R() * 0.17, hh = [0.3, 0.6, 0.8][u] + R() * 0.2, c = Math.cos(a), q = Math.sin(a), wb = 0.05 + R() * 0.02, ox = -q * wb, oz = c * wb, t = 0.84 + R() * 0.3;
+    } else if (kind === 5) {   // (this road's edge) a bunch of coirón: twenty narrow blades in three rings (NIZKA: ten, a little wider), the outer ones nearly lying down, olive at the foot, straw at the tips
+      const C = [[0.17, 0.19, 0.11], [0.92, 0.85, 0.62]], [n0, n1, n2] = LOD.tier === 0 ? [5, 3, 2] : [9, 7, 4];
+      for (let k = 0; k < n0 + n1 + n2; k++) {
+        const u = k < n0 ? 0 : k < n0 + n1 ? 1 : 2, a = (k - [0, n0, n0 + n1][u] + R() * 0.8) / [n0, n1, n2][u] * TAU, le = [0.48, 0.28, 0.08][u] + R() * 0.17, hh = [0.3, 0.6, 0.8][u] + R() * 0.2, c = Math.cos(a), q = Math.sin(a), wb = (0.05 + R() * 0.02) * (LOD.tier === 0 ? 1.35 : 1), ox = -q * wb, oz = c * wb, t = 0.84 + R() * 0.3;
         const b0 = [c * 0.06 - ox, 0, q * 0.06 - oz], b1 = [c * 0.06 + ox, 0, q * 0.06 + oz], tp = [c * le, hh, q * le], lo = C[0].map(v => v * t), hi = C[1].map(v => v * t);
         g.triO(b0, b1, tp, lo, [c * 3, -1, q * 3], lo, hi); g.triO(b0, b1, tp, lo, [-c * 3, 3, -q * 3], lo, hi); }
     } else if (kind === 1 && NAS) {   // a low shrub of thin twigs: a dark heart, eighteen folded sprays over it, paler at the tips (two faces each, seen from above and from the side)
@@ -676,7 +676,7 @@
             gB.quadUp(...Q, k ? [A.b, A.e[1], B.e[1], B.b] : [A.e[0], A.b, B.b, B.e[0]], Q.map(uv));
             if (kind < 2) gW.quadUp(...V, [A.c, A.c, B.c, B.c], [[A.sl + k / 2, v0], [A.sl + k / 2 + 0.499, v0], [A.sl + k / 2 + 0.499, v1], [A.sl + k / 2, v1]]); } }
         if (kind < 2) { const RK = rng(60118 + si);   // dark boulders along the water and in it (photographs of the valley on Wikimedia Commons as the example, docs/proge/caracoles.md; how many and how big is an estimate): drawn with the plants' stones, no mesh more
-          for (let i = 0; i + 1 < S.length; i++) for (let q = 0; q < (kind ? 4 : 15); q++) { const [u, a, b, c, d, e, f] = [RK(), RK(), RK(), RK(), RK(), RK(), RK()]; if (!ok[i] || !ok[i + 1] || LOD.tier === 0 && q % 2) continue;
+          for (let i = 0; i + 1 < S.length; i++) for (let q = 0; q < (kind ? 4 : 15); q++) { const [u, a, b, c, d, e, f] = [RK(), RK(), RK(), RK(), RK(), RK(), RK()]; if (!ok[i] || !ok[i + 1] || LOD.tier === 0 && q % 3) continue;
             const A = S[i].wat, B = S[i + 1].wat, h = a < 0.5 ? 0 : 2, t = b < 0.36 ? 0.1 + 0.75 * c : 0.85 + 0.6 * c, [x, y, z] = [0, 1, 2].map(k => lerp(lerp(A[1][k], A[h][k], t), lerp(B[1][k], B[h][k], t), u)), n = API.vrNear(x, z);
             const r = kind ? 0.2 + 0.35 * d * d : 0.28 + (t < 0.8 ? 0.5 : 0.95) * d * d * d; if (n.i >= 0 && n.dd < 0.9 + r || excluded(x, z, true)) continue;
             const g = (e < 0.76 ? 0.66 + 0.5 * e : 1.3 + 1.4 * (e - 0.76)) * (t < 0.8 ? 0.82 : 1); recni.push([x, (t > 1 ? Math.max(caGround(x, z), y - 0.25) : y) - 0.12 * r, z, f * TAU, r, r * (0.55 + 0.4 * c), [0.72 * g, 0.725 * g, 0.73 * g]]); } }
