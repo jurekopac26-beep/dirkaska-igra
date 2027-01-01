@@ -16,7 +16,7 @@ const r = new C.Race(T, { numAI: 100, playerGrid: +pg, playerModel: C.MODELS[0],
   laps: 3, fuel: false, rain: 0, tyres: !!d.pit, compounds: true, flags: true, chars: true, slip: true, faults: true, radio: true, champ: true });
 r.start();
 const orig = Math.random, N = r.cars.length, W = Math.round(10 / DT), P = r.player;
-let acc = 0, st = 0, ts = [], R = {}, accAll = 0, stAll = 0, rev = 0, sc = false;
+let acc = 0, st = 0, ts = [], R = {}, accAll = 0, stAll = 0, rev = 0;
 const hz = (k) => `${Math.round(120 / k)} Hz`, far = hz(LOD.k2) === hz(LOD.k) ? `${hz(LOD.k2)} nad ${LOD.r2} m` : hz(LOD.k2);
 console.log(`${id}, ${N} avtov, LOD ${LOD.off ? 'izklopljen' : `vklopljen (${lj})`}, igralec na ${pg}. mestu, seme ${seed}`);
 for (let k = 1; k <= +secs / DT; k++) {
@@ -35,7 +35,7 @@ for (let k = 1; k <= +secs / DT; k++) {
   C.aiControl(P, r, DT); r.step(DT);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6; acc += ms; accAll += ms; ts.push(ms);
   let m = 0; for (const c of r.cars) if (c !== P && c.gear === -1 && c.vl < -0.5) m++;
-  if (m > rev) rev = m; if (r.fl && r.fl.sc) sc = true;
+  if (m > rev) rev = m;
   const L = r._lod; if (L && L.on) for (let i = 0; i < N; i++) { st += L.st[i]; stAll += L.st[i]; } else { st += N; stAll += N; }
   if (k % W === 0) {
     ts.sort((a, b) => a - b);
@@ -45,4 +45,4 @@ for (let k = 1; k <= +secs / DT; k++) {
 }
 Math.random = orig;
 const K = Math.round(+secs / DT);
-console.log(`skupaj ${secs} s: ${(accAll / K).toFixed(2)} ms/korak, ${(stAll / K).toFixed(0)} avtov/korak, pot polja ${(r.cars.reduce((a, c) => a + c.dist, 0) / 1000).toFixed(1)} km, največ v vzvratni ${rev}${sc ? ', varnostni avto' : ''}`);
+console.log(`skupaj ${secs} s: ${(accAll / K).toFixed(2)} ms/korak, ${(stAll / K).toFixed(0)} avtov/korak, pot polja ${(r.cars.reduce((a, c) => a + c.dist, 0) / 1000).toFixed(1)} km, največ v vzvratni ${rev}`);

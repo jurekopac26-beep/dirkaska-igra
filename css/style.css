@@ -822,13 +822,11 @@ select.txt:disabled { opacity: .75; }
 #h-flt span { padding: 1px 6px; border-radius: 9px; color: #fff; font: 700 italic clamp(9px, 2.5vh, 12px)/1.25 var(--f-ui); text-shadow: 0 1px 2px #000; white-space: nowrap; }
 #h-flt .pk { background: rgba(190, 30, 30, .82); } #h-flt .br { background: rgba(214, 104, 18, .85); } #h-flt .en { background: rgba(196, 58, 28, .85); }
 @media (orientation: portrait) { #h-flt span { font-size: clamp(9px, 2.7vw, 12px); } }   /* (upright by the width: three of them under the rows stay left of the police's lines under the clock, 360 px wide) */
-/* flags: a yellow flag, the safety car board, the countdown to give a place back */
+/* flags: a yellow flag, the countdown to give a place back */
 #h-flag { display: none; margin-top: 3px; padding: 2px 7px; border-radius: 4px; font: 800 italic clamp(9px, 2.6vh, 12px)/1.2 var(--f-ui); white-space: nowrap; pointer-events: none; }
 #h-flag.on { display: inline-block; }
-#h-flag.yel, #h-flag.sc, #h-flag.scin { background: #ffd21f; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+#h-flag.yel { background: #ffd21f; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 #h-flag.yel { animation: flagWave .5s ease-in-out infinite alternate; }
-#h-flag.scin { background: #ffe98a; }
-#h-flag.restart { background: rgba(10, 13, 18, .7); color: #ffd21f; border: 1.5px solid #ffd21f; }
 #h-flag.owe { background: rgba(200, 30, 30, .85); color: #fff; }
 #h-flag.red { background: #e3241b; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.5); animation: flagWave .5s ease-in-out infinite alternate; }   /* (the red flag: the race stopped, game.js flagHUD) */
 @keyframes flagWave { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
