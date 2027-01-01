@@ -1479,17 +1479,25 @@ const Core = (function () {
     // 10 m or more): a car off the road stands on it (offGround, offWall), and the 15 and 20 m rule holds (OFF_WARN; with none, as in the tests
     // without a world, the reach and all else as before). rock then keeps what is drawn as a thing only: the rails, walls and
     // parapets on the barrier line (a parapet 0.4 m past it) and a house on level ground; a cut's line, where the ground itself rises, is dropped (rock0: the track's own).
-    // offK: the samples and sides where all stays as with no ground (OFF_OLD, and where the track has a hill of its own, Track.hill; bit 1 the left side, 2 the right)
+    // offK: the samples and sides where all stays as with no ground (OFF_OLD; bit 1 the left side, 2 the right). offH (a side, a sample): where
+    // the track's own hill (Track.hill, 11. 11.: the car drives up it as far as its soft limit) holds with the ground known too: where the drawn
+    // ground has a face too steep to drive (offWall's) from the barrier line to 2 m past that limit, and the gentler gaps under 30 m between
+    // such; on a gentle hill (a meadow) the drawn ground, no unseen limit. Where offH holds the stopping lines stay, and so does the line of a
+    // wall or a rail the world draws (ogl / ogr) up to 2.5 m past the barrier line
     setGround(G) {
       if (this.rock0) { this.rock = this.rock0; this.rock0 = null; }
       this.offG = G && this.unf && this.unf[0] >= 10 && this.hasElev && !this.free ? G : null;
-      const N = this.N, H = this.hill, K = this.offK = this.offG && (OFF_OLD[this.def.id] || H) ? new Uint8Array(N) : null;
+      const N = this.N, H = this.hill, K = this.offK = this.offG && OFF_OLD[this.def.id] ? new Uint8Array(N) : null;
       if (K && OFF_OLD[this.def.id]) for (const o of OFF_OLD[this.def.id]) for (let i = this.idx(this.startS + o[0]), e = this.idx(this.startS + o[1]); i <= e; i++) K[i] |= o[2] > 0 ? 2 : 1;
-      if (K && H) for (let si = 0; si < 2; si++) { const on = H.on[si]; for (let i = 0; i < N; i++) if (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) K[i] |= si ? 2 : 1; }   // (the track's own hill beside the road, Track.hill: a car drives up it to its soft limit, hillGround, hillSoft; the samples next to it too: it fades between them)
+      const F = this.offH = this.offG && H ? [0, 1].map(si => { const f = new Uint8Array(N), on = H.on[si], lim = H.lim[si], b = si ? this.br : this.bl, sg = si ? 1 : -1, gap = Math.ceil(30 / this.ds);
+        for (let i = 0; i < N; i++) if (on[i]) for (let d = b[i] + OFF_EDGE, e = b[i] + lim[i] + 2; d <= e; d += 0.25) { const x = this.px[i] + this.nx[i] * sg * d, z = this.pz[i] + this.nz[i] * sg * d;
+          if (G(x, z) - this.hy[i] >= OFF_LIP && Math.hypot(G(x + 0.5, z) - G(x - 0.5, z), G(x, z + 0.5) - G(x, z - 0.5)) >= OFF_STEEP) { f[i] = 1; break; } }
+        for (let i = 0, a = -1; i <= N; i++) { if (i < N && on[i] && !f[i]) { if (a < 0) a = i; continue; } if (a >= 0) { if (i - a < gap && (a && f[a - 1] || i < N && f[i])) f.fill(1, a, i); a = -1; } }
+        return f; }) : null;
       if (!this.offG || !this.rock) return;
       const R0 = this.rock0 = this.rock;
-      this.rock = [0, 1].map(si => { const A = R0[si], B = new Float32Array(N), b = si ? this.br : this.bl, sg = si ? 1 : -1;
-        for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
+      this.rock = [0, 1].map(si => { const A = R0[si], B = new Float32Array(N), b = si ? this.br : this.bl, sg = si ? 1 : -1, on = F && F[si], og = si ? this.ogr : this.ogl;
+        for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || on && (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) || og && og[i] >= 0 && a - b[i] < 2.5 || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
         return B; });
     }
     // The solid round things beside the road that the world draws and no barrier line knows (js/data/ovire.js, made by tools/trki/ovire.js): the
@@ -3271,7 +3279,7 @@ const Core = (function () {
   }
   // roadHill: a corner past the road's barrier line where its hill is (Track.hill, the samples round q.a): its side (0 left, 1 right), else -1
   const roadHill = (trk, q) => { const H = trk.hill, si = q.d > 0 ? 1 : 0; return Math.abs(q.d) > (si ? q.br : q.bl) && (H.on[si][q.a] || H.on[si][Math.min(trk.N - 1, q.a + 1)]) ? si : -1; };
-  const _hlA = [0, 0, 0, 0], _hlB = [0, 0, 0, 0], softRoom = (c, L, wx, wz) => (L[0] - c.x - wx) * L[2] + (L[1] - c.z - wz) * L[3];   // (softRoom: the way a corner at wx, wz from the car's middle has left to the line; past it, less than 0)
+  const _hlA = [0, 0, 0, 0], _hlB = [0, 0, 0, 0], _hlO = [0, 0, 0, 0], softRoom = (c, L, wx, wz) => (L[0] - c.x - wx) * L[2] + (L[1] - c.z - wz) * L[3];   // (softRoom: the way a corner at wx, wz from the car's middle has left to the line; past it, less than 0)
   // the ground under a car's wheels past a side road's limit across on a hill beside it (S.hill; hillGround with the car's middle in the side
   // road): as the road's, each wheel's u and t along the side road from the car's; none within the road's barrier lines (near the junction)
   function stubHillGround(c, trk, q) {
@@ -3308,7 +3316,14 @@ const Core = (function () {
   // line, 1 the right side; P14: along the reservoir of Pikes Peak the reach stays as it was; the sea on Savusavu's left and the river on Killar's left,
   // the only other open water within 20 m of an unfenced edge that a car reached: elsewhere a drop, a rail or a parapet stands before it)
   const OFF_OLD = { pikes: [[181, 247, 1]], pikesg: [[181, 247, 1]], savusavu: [[3351, 3391, 0], [3443, 3495, 0]], killar: [[4139, 4163, 0]] };
-  const offAt = (trk, q) => trk.offG && !(trk.offK && trk.offK[q.i] & (q.d > 0 ? 2 : 1)) ? trk.offG : null;   // (the ground under the car, or null)
+  // (offAt: the ground under the point of q, or null: where all stays as with no ground, Track.offK, and on the track's own hill beside the road
+  // where it holds (Track.offH) as far as its soft limit and HILL_OUT past it; farther out the ground the world draws)
+  const offAt = (trk, q) => {
+    const G = trk.offG; if (!G) return null;
+    const si = q.d > 0 ? 1 : 0; if (trk.offK && trk.offK[q.i] & (si ? 2 : 1)) return null;
+    const F = trk.offH; if (F && !(q.k >= 0) && (F[si][q.a] || F[si][Math.min(trk.N - 1, q.a + 1)])) { const L = hillLine(trk, q, si, _hlO); if ((L[0] - q.x) * L[2] + (L[1] - q.z) * L[3] >= -HILL_OUT) return null; }
+    return G;
+  };
   const OFF_EDGE = 0.4, OFF_RAMP = 1.5, OFF_STEEP = 1, OFF_LIP = 0.3, OFF_DROP = 0.75, OFF_CUT = 0.45, _ow = [0, 0, 0];
   function offGround(c, trk) {
     const q = c.q, G = offAt(trk, q); c.offE = 0;

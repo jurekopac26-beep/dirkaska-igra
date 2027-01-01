@@ -1,6 +1,7 @@
 // Driving off a road with no barrier at its sides (def.unfenced; js/core.js Track.setGround, offGround, offWall, Race._offRoad; tasks P22 and P13):
 // where the ground the world draws is known (in the game always), a car off the road stands on that ground, drives up a bank as far as it can,
-// is stopped by a face too steep and slides back down, and is not put back on the road for driving beside it. Past 15 m from the asphalt a
+// is stopped by a face too steep and slides back down, and is not put back on the road for driving beside it. Where the track has its own hill
+// beside the road (def.hills) and the drawn ground there is too steep to drive, that hill holds as with no ground (Track.offH). Past 15 m from the asphalt a
 // count of 3 s runs (the game: »Vrni se na progo: 3, 2, 1«) and stops when the car comes back inside; it is put back when the count ends, at once
 // past 20 m, or on a true fall. A rail, wall or parapet that is drawn still stops it; an unseen line in front of a bank or wood does not. With
 // no ground known (the track tests with no world) all stays as it was. Against the ground the world draws (tests/lib/svet.js).
@@ -52,37 +53,53 @@ const world = (id) => { Math.random = seeded(1); const G = buildWorld(C, id).out
 const track = (id, G) => { const T = new C.Track(C.TRACKS.find(d => d.id === id)); if (G) T.setGround(G); return T; };
 const txt = (e) => `put back ${e.put}${e.put ? ` at ${f2(e.tPut)} s, ${f1(e.pPut)} m out` : ''}, farthest ${f1(e.max)} m, highest ${f1(e.up)} m, count ${f2(e.cnt)} s, damage ${f2(e.dmg)}${e.wall ? `, wall at ${f2(e.wall.t)} s ${f1(e.wall.past)} m out` : ''}`;
 
-// ---- Chapman's Peak Drive: the bank at 1162 m on the right, the low wall by the lay-by at 1000 m, the cliff on the left at 1250 m ----
+// ---- Chapman's Peak Drive: the track's own hill (left of the start, the cliff on the left at 1250 m), the wall at 1162 m and the low wall by the
+// lay-by at 1000 m on the right, the open edge at 856 m on the right ----
 if (want('chapman')) {
   const G = world('chapman'), T = track('chapman', G), T0 = track('chapman');
   check('chapman: the drawn ground is known to the track, and only a drawn thing is left of the stopping lines', T.offG === G && !!T.rock0 && !T0.offG && !T0.rock0);
-  // 1162 m on the right (the user's recording): no unseen line in front of the bank
-  const i = T.idx(T.startS + 1162), cut0 = T0.rock[1][i], cut = T.rock[1][i];
-  check('chapman 1162 m right: the unseen line in front of the bank is gone', cut0 > 0 && cut === 0, `${f1(cut0 - T0.br[i])} m past the barrier line before`);
+  // the track's own hill (11. 11.: the car drives up it as far as its soft limit) holds with the ground known too where the drawn ground is steep
+  const H = T.hill, hs = [0, 1].map(si => { let on = 0, f = 0; for (let j = 0; j < T.N; j++) { on += H.on[si][j]; f += T.offH[si][j]; } return [on, f]; });
+  check('chapman: where the drawn ground is too steep to drive, the track\'s own hill holds with the ground known too', !T0.offH && [-118, -26, 1250].every(m => T.offH[0][T.idx(T.startS + m)] === 1) && hs[0][1] > 0.9 * hs[0][0] && hs[1][1] > 0.9 * hs[1][0], `left ${hs[0][1]} of ${hs[0][0]} samples, right ${hs[1][1]} of ${hs[1][0]}`);
+  // left of the start at 30 m/s under 30° (reported on ffad63ae: the drawn bank stopped the car as a wall, 18 m/s at -118 m, 32 m/s at -26 m)
+  for (const [m, sec] of [[-118, 2.5], [-26, 3]]) {
+    const o = { m, side: -1, turn: 0.52, v: 30, sec }, s = ride(T, G, o), s0 = ride(T0, null, o);
+    check(`chapman ${m} m left at 30 m/s: the car drives onto the bank, no wall, no damage, not put back; as with no ground known`, s.put === 0 && !s.wall && s.dmg < 0.005 && s.minV > 10 && s.max > 4 && s.max === s0.max && s.minV === s0.minV && s.up === s0.up, `${txt(s)}, slowest ${f1(s.minV)} m/s`);
+  }
+  // the cliff on the left at 1250 m: up the hill as far as its soft limit, slowed softly, no wall, not put back
+  const c = ride(T, G, { m: 1250, side: -1, turn: 0.5, v: 15, thr: 1, sec: 3 });
+  check('chapman 1250 m left: the car drives up the hill as far as its soft limit, no wall, no damage, not put back', c.put === 0 && !c.wall && c.dmg < 0.005 && c.up > 0.4 && c.max > 11 && c.max < 16, txt(c));
+  // 1162 m on the right (the user's recording): a low wall is drawn there now (P14), and it stops the car, with the ground known and without
   const a = ride(T, G, { m: 1162, side: 1, turn: 0.35, v: 18 }), a0 = ride(T0, null, { m: 1162, side: 1, turn: 0.35, v: 18 });
-  check('chapman 1162 m right: the car drives up the bank on the drawn ground, nothing stops it', a.up > 1.5 && a.gap < 0.6 && (!a.wall || a.wall.t >= a.tPut) && a.dmg < 0.01, `${txt(a)}, at most ${f2(a.gap)} m from the ground`);
-  check('chapman 1162 m right: the count starts past 15 m and the car is put back only at 20 m', a.put === 1 && a.cnt > 0 && a.pPut > 19.5 && a.pPut < 21, txt(a));
-  check('chapman 1162 m right: with no ground known the line stops it as before (so the ride reaches the place)', !!a0.wall && a0.max < a.max - 3 && a0.up < 1, txt(a0));
+  check('chapman 1162 m right: the drawn wall stops the car and it is not put back, with the ground known and without', a.put === 0 && !!a.wall && a.wall.past < 4 && a.cnt === 0 && a0.put === 0 && !!a0.wall && a0.wall.past < 4, txt(a));
   // P13, 1000 m on the right at 40 m/s: along the low wall of the lay-by, 10 m from the asphalt, no putting back
   const b = ride(T, G, { m: 1000, side: 1, turn: 0.6, v: 40, sec: 3 }), b0 = ride(T0, null, { m: 1000, side: 1, turn: 0.6, v: 40, sec: 3 });
   check('chapman 1000 m right at 40 m/s: the low wall stops the car, and it is not put back while it slides along it', b.put === 0 && !!b.wall && b.dmg > 0.02 && b.max < 12, txt(b));
-  check('chapman 1000 m right at 40 m/s: with no ground known it is put back as before', b0.put >= 1 && b0.tPut < 2, txt(b0));
-  // the cliff on the left at 1250 m: too steep, the car stops against it and slides back down, not put back
-  const c = ride(T, G, { m: 1250, side: -1, turn: 0.5, v: 15, thr: 1, sec: 3 });
-  check('chapman 1250 m left: the cliff stops the car, it slides back down and is not put back', c.put === 0 && !!c.wall && c.wall.past > 11 && c.up > 0.8 && c.back > 0.6 && c.max < 16, `${txt(c)}, back down ${f1(c.back)} m`);
-  // the rails and walls on the barrier line stay (drawn things)
-  let kept = 0, lines = 0, gone = 0; for (let si = 0; si < 2; si++) for (let j = 0; j < T.N; j++) { const r0 = T0.rock[si][j]; if (!(r0 > 0)) continue; const onLine = r0 - (si ? T0.br[j] : T0.bl[j]) < 0.45; if (onLine) { lines++; if (T.rock[si][j] === r0) kept++; } else if (!T.rock[si][j]) gone++; }
-  check('chapman: every rail and wall on the barrier line stays, lines in front of banks go', lines > 50 && kept === lines && gone > 50, `${kept} of ${lines} kept, ${gone} bank lines gone`);
+  check('chapman 1000 m right at 40 m/s: with no ground known it is not put back either', b0.put === 0 && !!b0.wall && b0.max < 12, txt(b0));
+  // the open edge at 856 m on the right: over the drawn ground, the count past 15 m, put back at 20 m; with no ground known at the reach as before
+  const e = ride(T, G, { m: 856, side: 1, turn: 0.9, v: 18 }), e0 = ride(T0, null, { m: 856, side: 1, turn: 0.9, v: 18 });
+  check('chapman 856 m right: the car drives out over the drawn ground, nothing stops it', e.gap < 0.6 && (!e.wall || e.wall.t >= e.tPut) && e.dmg < 0.01, `${txt(e)}, at most ${f2(e.gap)} m from the ground`);
+  check('chapman 856 m right: the count starts past 15 m and the car is put back only at 20 m', e.put === 1 && e.cnt > 0 && e.pPut > 19.5 && e.pPut < 21, txt(e));
+  check('chapman 856 m right: with no ground known it is put back at the reach as before', e0.put === 1 && e0.pPut > T0.unf[0] - 0.5 && e0.pPut < T0.unf[0] + 1.5 && e0.cnt === 0, txt(e0));
+  // the rails and walls on the barrier line stay (drawn things); the unseen lines go where the track's own hill does not hold
+  let kept = 0, lines = 0, gone = 0, g1 = -1, gs = 0; for (let si = 0; si < 2; si++) for (let j = 0; j < T.N; j++) { const r0 = T0.rock[si][j]; if (!(r0 > 0)) continue; const onLine = r0 - (si ? T0.br[j] : T0.bl[j]) < 0.45; if (onLine) { lines++; if (T.rock[si][j] === r0) kept++; } else if (!T.rock[si][j]) { gone++; if (g1 < 0) { g1 = j; gs = si; } } }
+  check('chapman: every rail and wall on the barrier line stays, unseen lines in front of gentle banks go', lines > 50 && kept === lines && gone > 50, `${kept} of ${lines} kept, ${gone} bank lines gone`);
+  // the last sample of a drawn wall or rail holds where the line opens outwards (702, 1092, 1512, 1600, 2302 m right, 1600 m left)
+  let ends = 0, drawn = 0; for (let si = 0; si < 2; si++) { const og = si ? T.ogr : T.ogl; if (og) for (let j = 0; j < T.N; j++) { const r0 = T0.rock[si][j]; if (og[j] >= 0 && r0 > 0 && r0 - (si ? T0.br[j] : T0.bl[j]) < 2.5) { drawn++; if (T.rock[si][j] !== r0) ends++; } } }
+  check('chapman: every sample of a drawn wall or rail keeps its stopping line, the ends too', drawn > 500 && ends === 0, `${drawn} samples, ${ends} without`);
   // setGround(null): all as before
   T.setGround(null);
-  check('chapman: with the ground taken away the stopping lines are the track\'s own again', !T.offG && !T.rock0 && T.rock[1][i] === cut0);
-  const a1 = ride(T, null, { m: 1162, side: 1, turn: 0.35, v: 18 });
-  check('chapman: and the ride is the same as on a track that never had it', a1.put === a0.put && a1.tPut === a0.tPut && a1.max === a0.max && a1.dmg === a0.dmg, txt(a1));
+  check('chapman: with the ground taken away the stopping lines are the track\'s own again', !T.offG && !T.rock0 && !T.offH && g1 >= 0 && T.rock[gs][g1] === T0.rock[gs][g1] && T.rock[gs][g1] > 0);
+  const e1 = ride(T, null, { m: 856, side: 1, turn: 0.9, v: 18 });
+  check('chapman: and the ride is the same as on a track that never had it', e1.put === e0.put && e1.tPut === e0.tPut && e1.max === e0.max && e1.dmg === e0.dmg, txt(e1));
 }
 
 // ---- Pikes Peak: the meadow with pines at 360 m on the right; the reservoir at 181 to 247 m on the right keeps the old rule ----
 if (want('pikes')) {
   const G = world('pikes'), T = track('pikes', G), T0 = track('pikes');
+  // the track's own hill at 338 to 748 m on the right is a flat meadow on the drawn ground: there the drawn ground holds, no unseen limit
+  const hp = [0, 1].map(si => { let f = 0; for (let j = 0; j < T.N; j++) f += T.offH[si][j]; return f; }), i36 = T.idx(T.startS + 360);
+  check('pikes: the track\'s own hill holds with the ground known only where the drawn ground is steep, not on the meadow at 360 m', T.hill.on[1][i36] === 1 && T.offH[1][i36] === 0 && hp[0] + hp[1] < 100, `left ${hp[0]} samples, right ${hp[1]}`);
   const a = ride(T, G, { m: 360, side: 1, turn: 0.35, v: 18, sec: 10 }), a0 = ride(T0, null, { m: 360, side: 1, turn: 0.35, v: 18, sec: 10 });
   check('pikes 360 m right: the car drives over the meadow on the drawn ground, nothing holds it back before 20 m', a.put === 1 && a.pPut > 19.5 && a.pPut < 21 && a.gap < 0.6 && a.cnt > 0 && a.dmg < 0.01, `${txt(a)}, at most ${f2(a.gap)} m from the ground`);
   check('pikes 360 m right: with no ground known the unseen limit holds it under 14 m for the first 3 s (so the ride reaches the place)', !(a0.tPut < 3) && a0.rows.filter(r => r[0] <= 3).every(r => r[1] < 14), txt(a0));
