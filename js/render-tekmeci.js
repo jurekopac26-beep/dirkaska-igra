@@ -1,27 +1,28 @@
 /* =========================================================================
-   RENDER — the rivals of a full field (the bodies SREDNJA, VISOKA, the wheels NIZKA too; P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
+   RENDER — the rivals of a full field (P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
    Every rival has his own parts on his car (Core.dressField): 22 cars are 280 thousand points of bodies and 84 wheels, each wheel a draw call
    of the 300. Two things here, and the picture stays the same (but for the rounding of a few pixels at the outlines):
    - the bodies: a body is drawn from its outside only, so its triangles turned away from the camera never show (a third of them and more).
      The body goes to the graphics card with a list of those turned to the camera; the list is made with a margin and again only when the
-     camera, as the car sees it, has moved by more than the margin, so none that could show is ever missing.
+     camera, as the car sees it, has moved by more than the margin, so none that could show is ever missing. NIZKA draws straight to the
+     screen with nothing to soften the outlines, so there the almost edge-on ones stay on the list too (thin below).
    - the wheels: all the rivals' in one draw for every NW wheels. Their points stand side by side in one buffer with the wheel's row beside
      each, the rows (where the wheel is, seen from the camera) go over once a frame. A wheel in another material (a burnt car) or out of
      shape is drawn on its own, as it was.
    Only for the race's own picture: the shadow map, the mirrors and every other camera get the cars whole. The player's car is never touched.
-   Render.ext.tekmeci: { on(yes, views, scene, camera, bodies (false: the wheels alone)) (js/render.js blobBatch, round the race's picture), hold (true: as it was), n, bodies, wheels, fills, builds }
+   Render.ext.tekmeci: { on(yes, views, scene, camera, exact (NIZKA)) (js/render.js blobBatch, round the race's picture), hold (true: as it was), n, bodies, wheels, fills, builds }
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || !Render.ext.gneca || typeof THREE === 'undefined') return;
-  const NW = 48, MIN = 6, GAP = 0.05;   // (wheels in one draw: three vectors each; fewer in the view: on their own; the margin: this part of the distance)
+  const NW = 48, MIN = 6, GAP = 0.05, FLIP = Math.SQRT2 / 16;   // (wheels in one draw: three vectors each; fewer in the view: on their own; the margin: this part of the distance; a triangle lower than this, in pixels, can turn over on the card: see thin)
   const T = { hold: false, n: 0, bodies: 0, wheels: 0, fills: 0, builds: 0, on };
   const plain = THREE.Object3D.prototype.onBeforeRender, tied = new WeakSet(), lists = new WeakMap(), _m = new THREE.Matrix4(), _c = new THREE.Vector3();
-  let views = null, cam = null, whole = false;
+  const _v = new THREE.Vector4(); let views = null, cam = null, exact = false, px = 0;
 
-  function on(yes, vs, scene, camera, bodies) {
+  function on(yes, vs, scene, camera, ex) {
     if (!yes || T.hold) { views = null; return; }
-    views = vs; cam = camera; whole = !bodies; T.n = T.bodies = T.wheels = 0;
+    views = vs; cam = camera; exact = !!ex; T.n = T.bodies = T.wheels = 0;
     if (!tied.has(scene)) { tied.add(scene); const b = scene.onBeforeRender, a = scene.onAfterRender;   // (every mesh stands where it will be drawn by then)
       scene.onBeforeRender = function (r, s, c) { if (views && c === cam) wheelsOn(r, s); return b.apply(this, arguments); };
       scene.onAfterRender = function (r, s, c) { if (c === cam) wheelsOff(); return a.apply(this, arguments); }; }
@@ -30,7 +31,8 @@
 
   // ---- the bodies: the triangles turned to the camera ----
   function before(r, s, c, g, m) {
-    if (!views || whole || c !== cam || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
+    if (!views || c !== cam || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
+    px = exact ? r.getCurrentViewport(_v).w / 2 * cam.projectionMatrix.elements[5] / FLIP : 0;
     const q = list(this, g); if (!q) return;
     q.i0 = g.index; q.s0 = g.drawRange.start; q.c0 = g.drawRange.count; q.on = true;
     g.index = q.ix; g.drawRange.start = 0; g.drawRange.count = q.n; T.bodies++; T.n++;
@@ -45,16 +47,29 @@
     let q = lists.get(b); if (!q) lists.set(b, q = { on: false, d: -1 });
     if (q.g !== g || q.p !== p || q.src !== I || q.ver !== ver || q.a !== a || q.z !== z) { const n = Render.ext.gneca.planes(q, p, I, a, z) * 3, big = p.count > 65535;   // (each triangle's plane in the car's own frame)
       if (!q.ix || q.ix.count < n || (q.ix.array instanceof Uint32Array) !== big) { q.ix = new THREE.BufferAttribute(big ? new Uint32Array(n) : new Uint16Array(n), 1); q.ix.setUsage(THREE.DynamicDrawUsage); q.up = false; }
-      q.g = g; q.p = p; q.src = I; q.ver = ver; q.a = a; q.z = z; q.d = -1; }
+      q.g = g; q.p = p; q.src = I; q.ver = ver; q.a = a; q.z = z; q.d = -1; q.thin = null; }
     _c.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(b.matrixWorld).invert());
     const x = _c.x - q.cx, y = _c.y - q.cy, w = _c.z - q.cz;
-    if (q.d < 0 || !(x * x + y * y + w * w <= q.d * q.d * 0.81)) fill(q, _c.x, _c.y, _c.z);
+    if (q.d < 0 || !(x * x + y * y + w * w <= q.d * q.d * 0.81) || (px && !(q.px > 0 && q.px <= px))) fill(q, _c.x, _c.y, _c.z);
     return q;
   }
+  // NIZKA (nothing softens its picture afterwards): a triangle turned away but almost edge on. The card puts every corner on its grid of pixels (at
+  // least 16 steps to a pixel, so each corner moves by up to half a step each way) and one lower than FLIP pixels can turn over there and show at the
+  // outline: it stays on the list. By the triangle: one over its height over its longest side, and that side
+  function thin(q) {
+    const A = q.p.array, I = q.src && q.src.array, H = q.thin = new Float32Array(q.k * 2);
+    for (let k = 0; k < q.k; k++) { const o = q.at[k], i = (I ? I[o] : o) * 3, j = (I ? I[o + 1] : o + 1) * 3, l = (I ? I[o + 2] : o + 2) * 3;
+      const ux = A[j] - A[i], uy = A[j + 1] - A[i + 1], uz = A[j + 2] - A[i + 2], vx = A[l] - A[i], vy = A[l + 1] - A[i + 1], vz = A[l + 2] - A[i + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const side = Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (ux - vx) * (ux - vx) + (uy - vy) * (uy - vy) + (uz - vz) * (uz - vz)));
+      H[k * 2] = side / Math.max(1e-10, Math.sqrt(nx * nx + ny * ny + nz * nz)); H[k * 2 + 1] = side; }
+    return H;
+  }
   function fill(q, x, y, z) {
-    const P = q.pl, O = q.at, X = q.ix.array, I = q.src && q.src.array; let n = 0;
-    q.cx = x; q.cy = y; q.cz = z; q.d = Math.max(0.1, GAP * Math.sqrt(x * x + y * y + z * z));
-    for (let k = 0, i = 0, e = -q.d; k < q.k; k++, i += 4) { if (P[i] * x + P[i + 1] * y + P[i + 2] * z - P[i + 3] <= e) continue; const o = O[k];
+    const P = q.pl, O = q.at, X = q.ix.array, I = q.src && q.src.array, A = q.p.array, H = px ? q.thin || thin(q) : null; let n = 0;
+    q.cx = x; q.cy = y; q.cz = z; q.d = Math.max(0.1, GAP * Math.sqrt(x * x + y * y + z * z)); q.px = px * 0.9;
+    for (let k = 0, i = 0, e = -q.d; k < q.k; k++, i += 4) { const s = P[i] * x + P[i + 1] * y + P[i + 2] * z - P[i + 3], o = O[k];
+      if (s <= e) { if (!H) continue;
+        const j = (I ? I[o] : o) * 3, u = A[j] - x, v = A[j + 1] - y, w = A[j + 2] - z, far = Math.sqrt(u * u + v * v + w * w) + H[k * 2 + 1] + q.d; if (s <= e - far * far * H[k * 2] / q.px) continue; }
       if (I) { X[n] = I[o]; X[n + 1] = I[o + 1]; X[n + 2] = I[o + 2]; } else { X[n] = o; X[n + 1] = o + 1; X[n + 2] = o + 2; } n += 3; }
     q.n = n; q.ix.needsUpdate = true; if (q.up) { q.ix.updateRange.offset = 0; q.ix.updateRange.count = n; } q.up = true; T.fills++;
   }

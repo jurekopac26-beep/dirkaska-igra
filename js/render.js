@@ -13747,7 +13747,7 @@ const Render = (function () {
   const BB_MAX = 64, _bbA = [null, null], _bbHid = [], _bbM = new THREE.Matrix4(), _bbS = new THREE.Matrix4();
   function bbSeen(o) { for (; o; o = o.parent) { if (!o.visible) return false; if (o === scene) return true; } return false; }
   function blobBatch(on) {
-    if (EXT.tekmeci) EXT.tekmeci.on(on && !!curRace, views, scene, camera, tierNow > 0);   // (the rivals' wheels, on SREDNJA and VISOKA their bodies too, js/render-tekmeci.js)
+    if (EXT.tekmeci) EXT.tekmeci.on(on && !!curRace, views, scene, camera, !tierNow);   // (the rivals' bodies and wheels, js/render-tekmeci.js)
     if (!on) { for (const b of _bbHid) b.visible = true; _bbHid.length = 0; for (const A of _bbA) if (A && A.parent) A.parent.remove(A); return; }
     if (dbg.noBlobBatch || !curRace) return;
     const mats = [matBlob, matBlobS], L = [[], []];
