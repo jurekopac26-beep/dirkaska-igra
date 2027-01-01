@@ -252,6 +252,7 @@ Veja `proge/balea-P18-0101` iz `zbirna/krog16`, slike prej in potem na veji `sli
 5. **Pogled v dolino**: v suhem vremenu meglica ne zapre več slike pri 230 m: SREDNJA vidi dvakrat, VISOKA dvainpolkrat dlje, dno doline pa se izgubi v zraku. Opazi se na sedmih mestih, kjer pobočje za ograjo pade (1060, 2340, 2850, 3250, 3940, 4450, 4700 m); drugod kamera gleda v pobočje. NIZKA in dež sta enaka kot prej. Da se ponavljajoča slika ruše v daljavi ne pokaže kot mreža, se njene velike lise med 70 in 170 m umirijo: na VISOKI ostane zrno, na SREDNJI je daljna trava bolj enotna (brez dodatnega branja slike).
 6. **Sence**: teren v igri ne meče sence, zato je skala ali ograja z zgornje ceste senčila travnik pod seboj skozi hrib. Na tleh teh senc ni več (`hillSun`); na asfaltu, poteh, rastlinah in skalah so še (skupna koda).
 7. **Zima**: ob cesti ni več rjavih lis v snegu (ostanek skupnega prehoda `js/world-prehod.js`), ob asfaltu leži svetel splužen pas.
+8. **Jesen**: skupni letni čas (`seasonCol` v `js/render.js`) zeleno na tleh, strmejših od ~37°, barva kot listje, tu pa so to travnata pobočja: rdečih in rjastih je bilo okoli 42.000 oglišč (65 % strmih brežin, 72 % strmega terena). Zdaj so slamnata in olivna po isti enačbi kot travnik (`autumnTurf`), enako na vseh kakovostih. Prvi jesenski sneg nad ~2.060 m, krošnje in hiše ostanejo, kot so bili.
 
 **Obremenitev 2. kroga:**
 - NIZKA (`node tools/obremenitev.mjs balea`, šest mest): največ 189 klicev risanja in 599 tisoč oglišč (prej 185 in 605 tisoč; meja 192 in 705 tisoč). Klicev je 3 do 10 več, ker se zdaj rišejo kamni na pašnikih.
@@ -259,4 +260,4 @@ Veja `proge/balea-P18-0101` iz `zbirna/krog16`, slike prej in potem na veji `sli
 
 **Golden:** poleg skupin iz 1. kroga (`-`, `rob`, `ao`, `vrsta-smreka`) se spremenijo še `paths`, `tyremarks` in `roadwear`; zadnji dve najbrž samo zato, ker so daleč od kamere izklopljene. Kamni in šopi, ki se spet rišejo, so v skupini `-`. `visina-oblaki` je bila drugačna že prej.
 
-**Ostane (skupna koda):** teren ne meče sence, zato manjka senca celega hriba; na NIZKI ima asfalt ob beli črti oranžno rjave pike; bele robne črte se ponekod pretrgajo v dolge črtice.
+**Ostane (skupna koda):** teren ne meče sence, zato manjka senca celega hriba; na NIZKI ima asfalt ob beli črti oranžno rjave pike; bele robne črte se ponekod pretrgajo v dolge črtice; jesensko barvanje strmih travnatih pobočij v rdeče je skupno pravilo, popravljeno samo za to progo (drugih nisem meril).

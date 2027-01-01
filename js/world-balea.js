@@ -1679,5 +1679,20 @@ vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue(
       return V + (1 - V) * r; };
   }
 
-  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; farView(out); WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
+  // ---- autumn: the shared season (js/render.js seasonCol) takes green on steep ground for leaves, red, orange and rust vertex by vertex; here that is the turf
+  // of the whole valley's sides. What is turf gets the meadow's own autumn there too, straw and olive, by the same formula. Painted over once, when the autumn comes ----
+  function autumnTurf(out) {
+    const L = [], c = new THREE.Color(), h = {}, prev = out.dyn.afterCam; let sea = 'summer'; st.jesen = 0;
+    out.root.traverse(m => { const mt = m.material; if (!m.isMesh || Array.isArray(mt) || !/baleaTla|baleaPot|irFar/.test(String(mt.customProgramCacheKey()))) return;
+      const C = m.geometry.attributes.color, N = m.geometry.attributes.normal, I = [], K = []; if (!C || !N) return;
+      for (let v = 0; v < C.count; v++) { if (N.getY(v) > 0.8) continue; c.setRGB(C.getX(v), C.getY(v), C.getZ(v)).getHSL(h);
+        if (h.h > 0.14 && h.h < 0.47 && h.s > 0.1 && h.l > 0.04) { c.setHSL(0.13 + (h.h - 0.14) * 0.3, h.s * 0.72, h.l * 0.97); I.push(v); K.push(c.r * 255, c.g * 255, c.b * 255); } }
+      if (I.length) { L.push([C, new (C.count > 65535 ? Uint32Array : Uint16Array)(I), new Uint8ClampedArray(K)]); st.jesen += I.length; } });
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (out.seasonKey === sea) return; sea = out.seasonKey; if (sea !== 'autumn') return;
+      for (const [C, I, K] of L) { for (let k = 0; k < I.length; k++) C.setXYZ(I[k], K[k * 3] / 255, K[k * 3 + 1] / 255, K[k * 3 + 2] / 255); C.needsUpdate = true; }
+      out.root.traverse(m => { if (m.spoj) m.spoj.paint(); });   // (NIZKA's joined meshes: js/telefon-spoj.js)
+      if (out.prehod) out.prehod.sea = null; };   // (the shoulder's copy of the land's colour once more: js/world-prehod.js)
+  }
+
+  World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; farView(out); autumnTurf(out); WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
 })();

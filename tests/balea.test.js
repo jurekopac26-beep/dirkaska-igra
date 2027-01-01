@@ -179,6 +179,15 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       for (let i = 0; i < a.count; i++) { const w = a.array[i] / 127; n++; if (w > 0.2) dark++; v.fromBufferAttribute(g.position, i); const q = T.query(v.x, v.z), off = Math.abs(q.d) - T.w; if (off > 0 && off < 1.5 && Math.abs(v.y - T.hy[q.i]) < 0.5) { vergeN++; if (w > 0.3) vergeDark++; } } });
     check('look: the shade of the relief: on all of the ground, dark in its hollows, the verge by the asphalt open', !none && dark > 2500 && dark < n * 0.2 && vergeDark < vergeN * 0.02, `${n} places, ${dark} in shade, by the asphalt ${vergeDark} of ${vergeN}, ${none} meshes without it`);
     few('look: the uncut grass along the barriers', { tall: 3000 }); }
+  // the autumn: js/render.js paints green on steep ground as leaves, red and orange, and here that is the turf of the valley's sides: js/world-balea.js gives it the meadow's
+  // straw. The red is laid on here first, by the finished world's own colours, then the frame's hook has its turn; the rock keeps its colour, in summer nothing is touched
+  { const c = new THREE.Color(), h = {}, G = [], cam = { position: new THREE.Vector3() }; let n = 0, red = 0, other = 0, green = 0;
+    scene.traverse(o => { if (!o.isMesh || Array.isArray(o.material) || !/baleaTla/.test(String(o.material.customProgramCacheKey()))) return; const C = o.geometry.attributes.color, N = o.geometry.attributes.normal, was = C.array.slice(), I = new Set();
+      for (let i = 0; i < C.count; i++) { if (N.getY(i) > 0.8) continue; c.setRGB(C.getX(i), C.getY(i), C.getZ(i)).getHSL(h); if (h.h > 0.14 && h.h < 0.47 && h.s > 0.1 && h.l > 0.04) { I.add(i); n++; C.setXYZ(i, 0.64, 0.32, 0.28); } } G.push([C, was, I]); });
+    out.seasonKey = 'autumn'; out.dyn.afterCam(cam, null);
+    for (const [C, was, I] of G) { for (let i = 0; i < C.count; i++) if (I.has(i)) { if (C.getX(i) > 1.35 * C.getY(i)) red++; if (C.getY(i) > 1.1 * C.getX(i)) green++; } else if (C.getX(i) !== was[i * C.itemSize]) other++; C.array.set(was); }
+    out.seasonKey = 'summer'; out.dyn.afterCam(cam, null); for (const [C, was] of G) if (C.array.some((q, i) => q !== was[i])) other++;
+    check('look: autumn: the steep turf straw and olive as the meadow is, not red as leaves; nothing else painted over', n > 30000 && !red && !other, `${n} places, ${red} red, ${green} still green, ${other} others changed`); }
   // the place's character (docs/proge/balea.md, »Krog 4«): the low cloud in the valley: one mesh, all of it under the road beside it and off every stretch of the road; the terracettes in the ground's material
   { const o = []; let near = 0, high = 0, seen = 0; scene.traverse(m => { if (m.name === 'cloudlets') o.push(m); });
     if (o.length === 1) { const p = o[0].geometry.attributes.position, w = o[0].geometry.attributes.ca; for (let i = 0; i < p.count; i++) { if (w.array[i] <= 0) continue; seen++; v.fromBufferAttribute(p, i); const q = T.query(v.x, v.z); if (Math.abs(q.d) < 20) near++; if (w.array[i] < 0 || w.array[i] > 1) high++; } }
