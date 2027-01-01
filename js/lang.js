@@ -152,6 +152,7 @@
     'Čez rdečo tablo: zaviraj takoj.': 'Past the red board: brake at once.',
     // the sheets CIRCUIT and OPEN ROADS (js/menu.js v25: the cards, the car picker)
     'Kariera · {0} % · nadaljuj': 'Career · {0} % · continue', 'Nazaj na zemljevid kariere': 'Back to the career map', '{0} pokalov · {1} prog': '{0} cups · {1} tracks', '{0}/{1} pokalov': '{0}/{1} cups',
+    'Polna različica': 'Full version', 'Ponovi pokal': 'Repeat the cup', 'Naslednja dirka {0}/{1}': 'Next race {0}/{1}', '{0}: končno {1} mesto.': '{0}: {1} place overall.', '{0}: dirka {1}/{2}.': '{0}: race {1}/{2}.',
     'mešano vreme': 'mixed weather', '1 avto': '1 car', 'izberi 2 avta': 'pick 2 cars', 'izberi 4 avte': 'pick 4 cars', 'NADALJUJ': 'CONTINUE', 'ZNOVA': 'AGAIN', 'ZAKLENJENO': 'LOCKED', 'še {0} ★': '{0} ★ to go',
     'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
     'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
@@ -846,7 +847,7 @@
     // the sheets of the other places (js/menu.js kkKraj, 30. 12.)
     'V pripravi': 'In development', '{0} dirk · {1} prog': '{0} races · {1} tracks', '{0} dogodkov · {1} prog': '{0} events · {1} tracks', 'avto tega razreda': 'a car of this class', 'tovornjak iz depoja': 'the depot\'s truck', 'Pelji skozi obroče do cilja.': 'Drive through the rings to the finish.', 'odpre CIRCUIT in OPEN ROADS': 'opens CIRCUIT and OPEN ROADS',
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
-    'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
+    'Depo posodi tovornjak za vsako dirko.': 'The depot lends you a truck for every race.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
     // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
     'Vožnja skozi šolo je končana.': 'The drive through the school is over.',

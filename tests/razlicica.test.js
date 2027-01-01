@@ -44,7 +44,7 @@ check('a new career has the same events open in both', odprti(nova, free1, d1) =
   let car = JSON.parse(J(nova)); const won = [];
   for (let more = true; more;) { more = false; for (const id of odprti(car, free1, d1).split(',')) if (id && !car.pot.pokali[id]) { car = id.startsWith('td-') ? D.poDepoju(car, id, 1, d1, free1).career : K.poPokalu(car, id, 1, free1).career; won.push(id); more = true; } }
   const L = vse(free1, d1).filter(prosta), manjka = L.filter(x => !won.includes(x.id));
-  check('free: the free part is stage 1 and all the starts; its events of stages 4 and 5 wait for the stars of the full one', won.length === 19 && L.length === won.length + manjka.length && manjka.every(x => x.stopnja >= 4), 'left ' + manjka.map(x => x.id).join() + '; won ' + won.join());
+  check('free: the free part is stage 1 and all the starts; its events of stages 4 and 5 wait for the stars of the full one', won.length === 28 && L.length === won.length + manjka.length && manjka.every(x => x.stopnja >= 4), 'left ' + manjka.map(x => x.id).join() + '; won ' + won.join());
   console.log('     the free part: ' + won.length + ' events · ' + won.join(' '));
   const v = K.view(car, free1, CATS), w = K.view(car, full, CATS), kE = v.krog.dogodki.find(e => e.id === 'k-europe'), kF = w.krog.dogodki.find(e => e.id === 'k-europe');
   check('free: a cup of paid tracks says why it is locked', kE.stanje === 'zaklenjen' && kE.polna && kE.gumb.en === 'FULL VERSION' && !kE.odklep, J(kE.gumb));

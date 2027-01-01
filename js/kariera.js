@@ -423,6 +423,25 @@
     for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     h ^= h >>> 13; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 16;
     return (h >>> 0) / 4294967296 < (rainP == null ? 0.35 : rainP) ? 'dez' : 'suho'; };
+  // 1. 1. (P3d): the stars an event needs by its place in the list, cups too: the first open, then one more star an event in the first third of the
+  // list, two in the middle one, three in the last one (0, 1, 2, 3 … ). An event gives up to 3 (a cup 10), so the ones before always suffice.
+  // The lists above (KROG_PRAGOVI, CESTA_PRAGOVI) stay as the rule of the careers begun before it (prej: what was open there stays open)
+  const korak = (i, n) => i < n / 3 ? 1 : i < 2 * n / 3 ? 2 : 3;
+  const lestvica = (n) => { const a = []; for (let i = 0, z = 0; i < n; i++) { if (i) z += korak(i, n); a.push(z); } return a; };
+  // the first events of a list (P3c): single races and time trials in turn on the free tracks, then the start cup
+  const KROG_PRVIH = [['monaco'], ['spa', 1], ['zurich'], ['monaco', 1], ['spa']], CESTA_PRVIH = [['chapman'], ['mapileng', 1], ['koror'], ['chapman', 1], ['mapileng']];
+  // the list in its new order, each event with its stars (prag) and its old rule (prej); red: the events in the old order
+  function postavi(red, prvih, start) {
+    const sp = prvih.concat(start ? [start] : []), o = sp.concat(red.filter(x => !sp.includes(x))), L = lestvica(o.length);
+    o.forEach((x, i) => { if (red.includes(x)) x.prej = { prag: x.prag || 0, need: x.need ? x.need.slice() : null, poZacetku: !!x.poZacetku };
+      if (x.poZacetku) { delete x.need; delete x.poZacetku; } x.prag = L[i]; });
+    return o;
+  }
+  // the time trials of CIRCUIT: their circuits have no medal times, so the card brings its own: a clean run of the whole card (KROG_KROGI laps, from a
+  // standing start; s, dry and rain) driven by the game's own driver in the stock rally car; gold 1 % over it, silver 5 %, bronze 13 % (cas)
+  const KROG_CAS = { monaco: [477.9, 562.9], spa: [460.3, 532.4], bathurst: [405.9, 469.1], pembrey: [402.4, 478.1], zandvoort: [405.8, 476.6], kagerod: [466.7, 559.2], sepang: [388, 452.6], envalira: [556.6, 556.6] };
+  const casMedalj = (t) => [1.01, 1.05, 1.13].map(k => Math.round(t * k));
+  const casi = (c) => ({ suho: casMedalj(c[0]), dez: casMedalj(c[1]) });
   const KROG_MESTA = { 1: 'k-asia', 7: 'k-europe', 14: 'k-america', 20: 'k-electric' };   // (the cards' list: a cup at these places, World last)
   const r500 = (x) => Math.round(x / 500) * 500;
   // a number of km for the menu: a comma, at most 2 decimals
@@ -466,22 +485,25 @@
       return o;
     });
     // the cards: a race or a time trial, both 3–10 laps by the length (KROG_KROGI)
-    const kartica = (id) => {
-      const d = byId.get(id), tt = KROG_TT.includes(id), len = L.get(id), laps = KROG_KROGI(len);
+    const kartica = (id, cas) => {
+      const d = byId.get(id), tt = cas === undefined ? KROG_TT.includes(id) : !!cas, len = L.get(id), laps = KROG_KROGI(len);
       const o = { id: (tt ? 'k-cas-' : 'k-dirka-') + id, krog: true, kind: tt ? 'kronometer' : 'dirka', vrsta: tt ? 'tt' : 'krog', stopnja: 1, diff: KROG_DIFF,
         n: tt ? 0 : KROG_VOZNIKOV - 1, tracks: [id], krogi: [laps], laps, boks: [pit(id)], brezBoksov: [!pit(id)], kmKrog: [Math.round(len * laps * 100) / 100], km: Math.round(len * laps * 100) / 100,
         nagrada: r500(tt ? 300 + 40 * len * laps : 400 + 130 * len * laps), name: (tt ? 'Na čas · ' : 'Dirka · ') + kraj(d.name), en: { name: (tt ? 'Time trial · ' : 'Race · ') + kraj((d.en && d.en.name) || d.name) } };
+      if (tt && KROG_CAS[id]) o.casi = casi(KROG_CAS[id]);
       return o;
     };
     // the cards' order: the mock-up's (mesaj), the cups among them, World last
-    const kart = mesaj(proge.map(kartica)), red = vrstni(kart, pokali, KROG_MESTA, KROG_PRAGOVI);
-    if (zac) {   // (the list starts with the start cup and the free circuits' cards; the others keep their stars and order)
-      poZacetku(pokali, 'k-start');
-      const prve = ZACETEK.krog.map(id => { let k = kart.find(x => x.tracks[0] === id); if (!k) kart.push(k = kartica(id)); k.prag = KROG_PRAGOVI[0]; return k; }), sp = [pokali.find(c => c.id === 'k-start')].concat(prve);
-      const ost = red.filter(x => !sp.includes(x)); red.length = 0; red.push(...sp, ...ost);
+    const kart = mesaj(proge.map(id => kartica(id)));
+    let red = vrstni(kart, pokali, KROG_MESTA, KROG_PRAGOVI), prvih = [], start = null;
+    if (zac) {   // (the free circuits' five first, then the start cup; the others keep their order)
+      poZacetku(pokali, 'k-start'); start = pokali.find(c => c.id === 'k-start');
+      prvih = KROG_PRVIH.map(([id, cas]) => { let k = cas ? null : kart.find(x => x.tracks[0] === id && x.kind === 'dirka'); if (!k) kart.push(k = kartica(id, cas));
+        if (!cas) { k.prag = KROG_PRAGOVI[0]; if (!red.includes(k)) red.push(k); } return k; });
     }
+    red = postavi(red, prvih, start);
     const vse = pokali.concat(kart), max = pokali.reduce((a, c) => a + c.zv[0], 0) + kart.length * 3;
-    return { kategorije: KATEGORIJE.map(k => Object.assign({}, k, { tracks: k.id === 'circuit' ? [...new Set(proge.concat(zac ? ZACETEK.krog : []))] : k.id === 'open' ? CESTA_PROGE.filter(id => byId.has(id)) : (k.tracks || []).slice() })), pokali, kartice: kart, red: red.map(x => x.id), vse, max };
+    return { kategorije: KATEGORIJE.map(k => Object.assign({}, k, { tracks: k.id === 'circuit' ? [...new Set(proge.concat(zac ? ZACETEK.krog : []))] : k.id === 'open' ? CESTA_PROGE.filter(id => byId.has(id)) : (k.tracks || []).slice() })), pokali, kartice: kart, proge: [...new Set(kart.map(k => k.tracks[0]))], red: red.map(x => x.id), vse, max };
   }
 
   // OPEN ROADS: the same shape as CIRCUIT's (krogPot): its cups and cards (kat 'open'); a track not in the game (or frozen) left out
@@ -501,26 +523,28 @@
     }).filter(c => c.tracks.length);
     const proge = CESTA_PROGE.filter(id => byId.has(id));
     // the cards (30. 12.): one a road, a race or a time trial; an open road one run, a closed one's laps as CIRCUIT's cards (KROG_KROGI)
-    const kart = mesaj(proge.map(id => {
-      const d = byId.get(id), tt = CESTA_TT.includes(id), laps = d.open ? 1 : KROG_KROGI(L.get(id)), km = Math.round(L.get(id) * laps * 100) / 100;
+    const kartica = (id, cas) => {
+      const d = byId.get(id), tt = cas === undefined ? CESTA_TT.includes(id) : !!cas, laps = d.open ? 1 : KROG_KROGI(L.get(id)), km = Math.round(L.get(id) * laps * 100) / 100;
       return { id: (tt ? 'o-cas-' : 'o-dirka-') + id, krog: true, kat: 'open', kind: tt ? 'kronometer' : 'dirka', vrsta: tt ? 'tt' : 'cesta', stopnja: 1, diff: KROG_DIFF,
         n: tt ? 0 : KROG_VOZNIKOV - 1, tracks: [id], krogi: [laps], laps, boks: [false], brezBoksov: [true], kmKrog: [km], km,
         nagrada: r500(tt ? 300 + 40 * km : 400 + 130 * km), name: (tt ? 'Na čas · ' : 'Dirka · ') + kraj(d.name), en: { name: (tt ? 'Time trial · ' : 'Race · ') + kraj((d.en && d.en.name) || d.name) } };
-    }));
-    const red = vrstni(kart, pokali, CESTA_MESTA, CESTA_PRAGOVI);
-    if (zac) {   // (as CIRCUIT's: the start cup and the free roads' cards first, those from 5 ★; the others keep their stars and order)
-      poZacetku(pokali, 'o-start');
-      const sp = [pokali.find(c => c.id === 'o-start')].concat(ZACETEK.odprte.map(id => kart.find(k => k.tracks[0] === id)).filter(Boolean));
-      sp.forEach(k => { if (!k.zv) k.prag = CESTA_PRAGOVI[0]; });
-      const ost = red.filter(x => !sp.includes(x)); red.length = 0; red.push(...sp, ...ost);
+    }, kart = mesaj(proge.map(id => kartica(id)));
+    let red = vrstni(kart, pokali, CESTA_MESTA, CESTA_PRAGOVI), prvih = [], start = null;
+    if (zac) {   // (as CIRCUIT's: the free roads' five first, then the start cup and the free road left; the others keep their order)
+      poZacetku(pokali, 'o-start'); start = pokali.find(c => c.id === 'o-start');
+      const free = ZACETEK.odprte.map(id => kart.find(k => k.tracks[0] === id && k.kind === 'dirka')).filter(Boolean); free.forEach(k => { k.prag = CESTA_PRAGOVI[0]; });
+      prvih = CESTA_PRVIH.map(([id, cas]) => { let k = cas ? null : kart.find(x => x.tracks[0] === id && x.kind === 'dirka'); if (!k) kart.push(k = kartica(id, cas)); return k; });
+      red = free.concat(red.filter(x => !free.includes(x)));
     }
+    red = postavi(red, prvih, start);
     return { kategorije: [], pokali, kartice: kart, proge, red: red.map(x => x.id), vse: pokali.concat(kart), max: pokali.reduce((a, c) => a + c.zv[0], 0) + kart.length * 3 };
   }
 
   /* ---- the saved state: career.pot = { stopnja, pokali: { event id: the best place (Atlas: every event's, not only the cups') }, cilji: { id: true },
      prve: [track id], km: { class: km }, zac: 1 (the path starts on the free tracks: ZACETEK), staro: true (a career older than that, with something driven: the events
-     open then stay open) } ---- */
-  const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [], zac: 1 });
+     open then stay open), red: 1 (begun or marked with the star steps of 1. 1.: postavi), prejRed: true (a career older than those, with something driven: the
+     old rule opens an event too), depo: { id, mesta: [place] } (TRUCK DEPOT's cup on the way: js/kariera-mesta.js poDepoju) } ---- */
+  const novaPot = () => ({ stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [], zac: 1, red: 1 });
   // SCHOOL (17. 12.): the road licence's 12 tasks of the driving school (js/nvschool.js TASKS.c, the same order), 4 stages of 3; a task done
   // at 1st-3rd (50 %+, js/nvmenu.js OPEN); stage 1 opens CIRCUIT, stage 2 OPEN ROADS, stages 3 and 4 only stars. pot.sola[i]: the best %
   const SOLA = [   // (18. 12.: each task on its own track in its own car, the table confirmed by the user; the list shows »Task · Track · CAR«, js/game.js KS)
@@ -595,8 +619,9 @@
     if (isObj(p.km)) for (const k in p.km) { const v = Math.round(Number(p.km[k]) * 1000) / 1000; if (Number.isFinite(v) && v > 0) o.km[k] = v; }
     if (Array.isArray(p.sola)) for (let i = 0; i < SOLA.length; i++) if (SOLA_PLACE.includes(p.sola[i]) && p.sola[i] > 0) o.sola[i] = p.sola[i];
     if (p.diffIzbran) o.diffIzbran = true;
-    delete o.zac; if (p.staro) o.staro = true;
-    if (p.zac === 1) o.zac = 1;   // (without it: an older save, zaznamuj)
+    delete o.zac; delete o.red; if (p.staro) o.staro = true; if (p.prejRed) o.prejRed = true;
+    if (isObj(p.depo) && typeof p.depo.id === 'string' && Array.isArray(p.depo.mesta)) { const m = p.depo.mesta.map(num).filter(v => v >= 1); if (m.length) o.depo = { id: p.depo.id, mesta: m }; }
+    if (p.zac === 1) o.zac = 1; if (p.red === 1) o.red = 1;   // (without it: an older save, zaznamuj)
     return o;
   }
   // the save (tdgp-career) to v2: a v1 career keeps every field (the garage's fromCareer / toCareer and the old tests read them) and gets the
@@ -613,9 +638,11 @@
   }
   // a save from before ZACETEK: marked once, and with anything driven yet (a cup's first round counts: c.races) its events stay open (staro)
   function zaznamuj(p, c) {
-    if (p.zac === 1) return p;
-    if (Object.keys(p.pokali).length || p.prve.length || Object.keys(p.km).length || p.stopnja > 1 || c.races > 0 || c.earned > 0) p.staro = true;
-    p.zac = 1; return p;
+    const vozeno = Object.keys(p.pokali).length || p.prve.length || Object.keys(p.km).length || p.stopnja > 1 || c.races > 0 || c.earned > 0;
+    if (p.zac !== 1) { if (vozeno) p.staro = true; p.zac = 1; }
+    if (p.red !== 1) { if (vozeno) p.prejRed = true; p.red = 1; }   // (the star steps: the same once)
+    const { staro, prejRed, depo, zac, red, ...o } = p;   // (one order of the fields, a save loaded again is the same text)
+    return Object.assign(o, staro && { staro }, prejRed && { prejRed }, depo && { depo }, { zac, red });
   }
   // CIRCUIT and OPEN ROADS in an older save: the best place of the Atlas' single race or time trial on their track is its card's too (where the
   // card has none yet; the old events stay). Pure on the cleaned copy, the same again on a migrated save
@@ -645,11 +672,16 @@
   }
   // an event's state: 'zaklenjen' (its stage not open; a class cup without a car of the class), 'odprt', 'osvojen' (a star at least), best:
   // the best place, zvezdice: its stars
-  const prejOdprt = (p, x) => !!x.poZacetku && (!!p.staro || p.pokali[x.id] >= 1);   // (a cup open before there was a start cup)
+  const vsi = (p, need) => !need || need.every(id => p.pokali[id] >= 1);
+  // an event of CIRCUIT and OPEN ROADS (postavi): the cups it needs won and its stars there; what has a place stays open (to drive it again); in a career begun
+  // before the star steps its old rule opens it too (x.prej; the cups then stood behind the start cup, in a still older one not: staro)
+  const prejNeed = (p, x) => !!p.prejRed && !!x.prej && (x.prej.poZacetku && !!p.staro || vsi(p, x.prej.need));
+  const pragS = (p, x) => prejNeed(p, x) ? Math.min(x.prag || 0, x.prej.prag) : x.prag || 0;
+  const odprtRed = (p, x, z) => p.pokali[x.id] >= 1 || vsi(p, x.need) && z >= (x.prag || 0) || prejNeed(p, x) && z >= x.prej.prag;
   function stanjeS(p, x, s, cats) {
     const best = p.pokali[x.id] || 0, z = zvezdice(x, best);
     if (x.polna) return { stanje: 'zaklenjen', best, zvezdice: z };   // (only in the full edition; what was won there stays)
-    if (x.krog) { const open = (!x.need || prejOdprt(p, x) || x.need.every(id => p.pokali[id] >= 1)) && !(x.prag > (p.krogZv || 0)); return { stanje: !open ? 'zaklenjen' : best >= 1 ? 'osvojen' : 'odprt', best, zvezdice: z }; }   // (CIRCUIT: open but World; a cup finished is »osvojen« even without a star)
+    if (x.krog) { const open = odprtRed(p, x, p.krogZv || 0); return { stanje: !open ? 'zaklenjen' : best >= 1 ? 'osvojen' : 'odprt', best, zvezdice: z }; }   // (CIRCUIT: open but World; a cup finished is »osvojen« even without a star)
     const open = (x.stopnja <= s || !!x.staro && (!!p.staro || best >= 1)) && (x.vrsta !== 'razred' || (cats || []).includes(x.cat));
     return { stanje: !open ? 'zaklenjen' : z >= 1 ? 'osvojen' : 'odprt', best, zvezdice: z };
   }
@@ -721,13 +753,16 @@
       if (x.zv) o.zv = x.zv.slice();
       if (x.cat) o.cat = x.cat;
       if (x.polna) o.polna = true;
-      else if (x.need && !prejOdprt(p, x)) { o.need = x.need.slice(); o.odklep = { done: x.need.filter(i => p.pokali[i] >= 1).length, of: x.need.length }; }
-      if (x.prag && !x.polna) o.prag = x.prag;
+      else if (x.need) { o.need = x.need.slice(); o.odklep = { done: x.need.filter(i => p.pokali[i] >= 1).length, of: x.need.length }; }
+      const prag = pragS(p, x), manjka = Math.max(0, prag - z), pokalov = !!o.odklep && o.odklep.done < o.odklep.of;
+      if (!x.polna) o.prag = prag;
+      if (st.stanje === 'zaklenjen' && !x.polna && !pokalov) o.manjka = manjka;   // (the stars still missing: the button; a cup behind other cups says those first)
+      if (x.casi) o.casi = { suho: x.casi.suho.slice(), dez: x.casi.dez.slice() };
       const done = tek && tek.id === x.id && Number.isInteger(tek.done) && tek.done > 0 && tek.done < n ? tek.done : 0;
       // a cup's difficulty: no pick in the menu (17. 12.): the player's own (Nastavitve, picked once after SCHOOL), a cup on the way keeps its own (tek.diff)
       o.diff = done && Number.isInteger(tek.diff) && tek.diff >= 0 && tek.diff <= 3 ? tek.diff : x.diff;
-      o.gumb = x.polna ? { tip: 'zaklenjen', text: 'SAMO V POLNI RAZLIČICI', en: 'FULL VERSION' } : st.stanje === 'zaklenjen' ? (x.need ? { tip: 'zaklenjen', text: 'ZAKLENJENO · ' + o.odklep.done + '/' + o.odklep.of + ' pokalov', en: 'LOCKED · ' + o.odklep.done + '/' + o.odklep.of + ' cups' }
-        : { tip: 'zaklenjen', prag: x.prag, text: 'potrebuješ ' + x.prag + ' ★', en: 'you need ' + x.prag + ' ★' })
+      o.gumb = x.polna ? { tip: 'zaklenjen', text: 'SAMO V POLNI RAZLIČICI', en: 'FULL VERSION' } : st.stanje === 'zaklenjen' ? (pokalov ? { tip: 'zaklenjen', text: 'ZAKLENJENO · ' + o.odklep.done + '/' + o.odklep.of + ' pokalov', en: 'LOCKED · ' + o.odklep.done + '/' + o.odklep.of + ' cups' }
+        : { tip: 'zaklenjen', prag, manjka, text: 'še ' + manjka + ' ★', en: manjka + ' ★ to go' })
         : done ? (() => { const kd = Math.round(dirke.slice(0, done).reduce((a, r) => a + r.km, 0) * 100) / 100; return Object.assign({ tip: 'nadaljuj', done, kmDone: kd, text: 'NADALJUJ · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km', en: 'CONTINUE · ' + kmf(kd) + ' km / ' + kmf(x.km) + ' km' }, Number.isInteger(tek.mesto) ? { tocke: tek.tocke | 0, mesto: tek.mesto } : null); })()   // (its points and place so far)
         : st.best >= 1 ? { tip: 'znova', text: 'ZNOVA · ' + kmf(x.km) + ' km', en: 'AGAIN · ' + kmf(x.km) + ' km' } : { tip: 'start', text: 'START · ' + kmf(x.km) + ' km', en: 'START · ' + kmf(x.km) + ' km' };
       return o;
@@ -759,7 +794,7 @@
   }
 
   const api = { ZACETNE, ZACETEK, brezplacen, ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, CESTA_TT, CESTA_PRAGOVI, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, ZAMENJANI_PREJ, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_CAS, lestvica, casi, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, CESTA_TT, CESTA_PRAGOVI, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, ZAMENJANI_PREJ, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;
