@@ -5,8 +5,9 @@
    are one: their points stand side by side in one buffer with the car's row beside each, the rows (the car's place as the shadow's camera
    sees it) go over once a frame. The same triangles at the same places: the shadow does not change. A car whose shadow cannot fall into the
    view (js/render.js castSeen) is left out. The buffer is made again only when a car gets other parts (remerge: a lost panel, a smashed
-   lamp), a dented body's points are written over in their place. Of a body drawn from its outside only the shadow map shows the triangles
-   turned away from the sun (three.js, BackSide), so only those go over, with the ones close to edge on; a car's list is made again when he
+   lamp), a dented body's points are written over in their place. Only the triangles that count go over: of a body drawn from its
+   outside only the shadow map shows those turned away from the sun (three.js, BackSide), of a closed part drawn from both sides the nearest
+   to the sun are those turned to it (closed()); with them the ones close to edge on, and open parts whole. A car's list is made again when he
    has turned by KEEP to the sun. The player's car is never in it; NIZKA draws its own simple shadows.
    Render.ext.gneca: { senca(on, sm, views, sun, cam, seen) (js/render.js, round the shadow map's pass), hold (true: each on its own, as it was), n, cars,
    builds, fills, planes (js/render-tekmeci.js) }
@@ -16,7 +17,7 @@
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
   const NC = 32, MIN = 6, KEEP = 0.15;   // (the cars in it at most: three vectors each, 128 in all on the weakest phone; fewer meshes than this: as they are; rad)
   const FACE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];   // (which faces three.js draws into the shadow map by the material's side)
-  const U = { value: new Float32Array(NC * 12) }, rows = new Map(), B = new Map(), out = [], _mv = new THREE.Matrix4();
+  const U = { value: new Float32Array(NC * 12) }, SHUT = new WeakMap(), rows = new Map(), B = new Map(), out = [], _mv = new THREE.Matrix4();
   const G = { hold: false, n: 0, cars: 0, builds: 0, fills: 0, senca, planes };
 
   function depthMat() {
@@ -79,14 +80,34 @@
     }
     q.k = k; return n;
   }
+  // the closed parts of a mesh (each edge belongs to two triangles, one each way): by the triangle 1 / -1 its corners run outward / inward, 0 an open
+  // part (a sheet: both its sides count)
+  function closed(g) {
+    let S = SHUT.get(g); if (S) return S;
+    const p = g.attributes.position, A = p.array, I = g.index, n = Math.floor((I ? I.count : p.count) / 3), W = new Uint32Array(n * 3), ids = new Map(), E = new Map(), T = [], up = [];
+    SHUT.set(g, S = new Int8Array(n));
+    const q = (x) => Math.round(x * 5000) + 65536, at = (i) => { const k = (q(A[i * 3]) * 131072 + q(A[i * 3 + 1])) * 131072 + q(A[i * 3 + 2]); let w = ids.get(k); if (w === undefined) { ids.set(k, w = ids.size); up.push(w); } return w; };
+    const top = (w) => { while (up[w] !== w) w = up[w] = up[up[w]]; return w; }, edge = (a, b) => a * 65536 + b;
+    for (let t = 0; t < n; t++) {
+      const o = t * 3, a = W[o] = at(I ? I.array[o] : o), b = W[o + 1] = at(I ? I.array[o + 1] : o + 1), c = W[o + 2] = at(I ? I.array[o + 2] : o + 2); if (a === b || b === c || a === c) continue;
+      T.push(t); up[top(a)] = top(b); up[top(b)] = top(c); for (const k of [edge(a, b), edge(b, c), edge(c, a)]) E.set(k, (E.get(k) || 0) + 1);
+    }
+    if (ids.size > 65535) return S;
+    const open = new Set(), V = new Map();
+    for (const t of T) { const o = t * 3, a = W[o], b = W[o + 1], c = W[o + 2], r = top(a);
+      if (E.get(edge(a, b)) !== 1 || E.get(edge(b, a)) !== 1 || E.get(edge(b, c)) !== 1 || E.get(edge(c, b)) !== 1 || E.get(edge(c, a)) !== 1 || E.get(edge(a, c)) !== 1) { open.add(r); continue; }
+      const i = (I ? I.array[o] : o) * 3, j = (I ? I.array[o + 1] : o + 1) * 3, l = (I ? I.array[o + 2] : o + 2) * 3;
+      V.set(r, (V.get(r) || 0) + (A[i] * (A[j + 1] * A[l + 2] - A[j + 2] * A[l + 1]) + A[i + 1] * (A[j + 2] * A[l] - A[j] * A[l + 2]) + A[i + 2] * (A[j] * A[l + 1] - A[j + 1] * A[l])) / 6); }
+    for (const t of T) { const r = top(W[t * 3]), v = open.has(r) ? 0 : V.get(r); S[t] = v > 1e-4 ? 1 : v < -1e-4 ? -1 : 0; }   // (m3: a doubled sheet has no inside)
+    return S;
+  }
   // the list of a car that has turned to the sun by more than KEEP since it was made (U: the third row is the way to the sun in the car's frame); true: a new one
   function turned(s, f) {
-    if (f === THREE.DoubleSide) return false;
     const o = s.r * 12, u = U.value, x = u[o + 8], y = u[o + 9], z = u[o + 10]; if (s.q && x * s.x + y * s.y + z * s.z > 1 - KEEP * KEEP * 0.4) return false;
     for (let i = 0; i < 3; i++) if (Math.abs(u[o + i] * u[o + i] + u[o + 4 + i] * u[o + 4 + i] + u[o + 8 + i] * u[o + 8 + i] - 1) > 1e-3) { const was = s.X !== s.I; s.X = s.I; s.c = s.I.length; s.x = s.y = s.z = 0; return was; }   // (out of shape: whole)
     if (!s.q) { s.q = {}; planes(s.q, s.p, s.g.index, 0, s.I.length); }
-    const P = s.q.pl, O = s.q.at, I = s.I, X = s.X === I ? s.X = new Uint32Array(I.length) : s.X, t = f === THREE.BackSide ? 1 : -1; let c = 0;
-    for (let k = 0, i = 0; k < s.q.k; k++, i += 4) { if ((P[i] * x + P[i + 1] * y + P[i + 2] * z) * t > KEEP) continue; const a = O[k]; X[c] = I[a]; X[c + 1] = I[a + 1]; X[c + 2] = I[a + 2]; c += 3; }
+    const P = s.q.pl, O = s.q.at, I = s.I, X = s.X === I ? s.X = new Uint32Array(I.length) : s.X, S = f === THREE.DoubleSide ? closed(s.g) : null, t = f === THREE.BackSide ? 1 : -1; let c = 0;
+    for (let k = 0, i = 0; k < s.q.k; k++, i += 4) { const a = O[k]; if ((P[i] * x + P[i + 1] * y + P[i + 2] * z) * (S ? -S[a / 3] : t) > KEEP) continue; X[c] = I[a]; X[c + 1] = I[a + 1]; X[c + 2] = I[a + 2]; c += 3; }
     s.c = c; s.x = x; s.y = y; s.z = z; G.fills++; return true;
   }
 
