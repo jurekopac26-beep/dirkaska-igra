@@ -133,6 +133,10 @@
     // the closed part: leaves over leaves, and bark with its streaks
     x.save(); x.beginPath(); x.rect(H, H, H, 128); x.clip(); x.fillStyle = 'rgb(84,84,72)'; x.fillRect(H, H, H, 128); for (let k = 0; k < 1500; k++) list(H + 256 * r(), H + 128 * r(), 3.2 * r(), 8 + 4 * r(), 4 + 3 * r(), 70 + Math.round(90 * k / 1500)); x.restore();
     x.fillStyle = 'rgb(206,206,206)'; x.fillRect(H, H + 128, H, 128); for (let k = 0; k < 420; k++) { const v = Math.round(150 + 100 * r()), l = 8 + 30 * r(); x.fillStyle = `rgba(${v},${v},${v},0.5)`; x.fillRect(H + 256 * r(), Math.min(H + 128 + 128 * r(), 511 - l), 1 + 2.4 * r(), l); }
+    // a birch's own bark, a column of it at the right edge: light grey, thin dark marks lying round the trunk, here and there the black scar of a fallen bough (5659 m, September: thin greyish trunks)
+    x.fillStyle = 'rgb(217,217,217)'; x.fillRect(460, H + 128, 52, 128);
+    for (let k = 0; k < 96; k++) { const l = 3 + 10 * r() * r(), v = Math.round(55 + 95 * r()); x.fillStyle = `rgba(${v},${v},${v},${(0.35 + 0.5 * r()).toFixed(2)})`; x.fillRect(458 + 54 * r(), H + 128 + 127 * r(), l, r() < 0.75 ? 1 : 2); }
+    for (let k = 0; k < 9; k++) { x.fillStyle = 'rgba(48,48,48,0.8)'; x.beginPath(); x.ellipse(464 + 44 * r(), H + 134 + 116 * r(), 2.2 + 2 * r(), 1.1 + 1.3 * r(), 0, 0, 7); x.fill(); }
     // the smaller sizes, each with the same share of leaves as the full one; the clear texels take the mean tone, so no dark rims
     const d0 = new Uint8Array(x.getImageData(0, 0, S, S).data.buffer.slice(0)), cut = LIST * 255, L0 = (i, j, m) => i < m / 2 || j < m / 2; let s3 = [0, 0, 0], nn = 0, ov = 0, all = 0;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { if (!L0(i, j, S)) continue; const o = (j * S + i) * 4; all++; if (d0[o + 3] >= cut) ov++; if (d0[o + 3] > 200) { for (let k = 0; k < 3; k++) s3[k] += d0[o + k]; nn++; } }
@@ -226,7 +230,9 @@
       const L = [[0.4, 0.03, 0.7, 0.2, 1.24], [1.2, 0.145, 0.56, 0.155, 1], [3.2, 0.155, 0.5, 0.16, 0.92], [4.9, 0.145, 0.6, 0.145, 1], [5.9, 0.17, 0.41, 0.115, 0.85], [2.2, 0.16, 0.36, 0.1, 0.8]];
       spaKrosnja(b, UV, few ? L.slice(0, 4) : L, few ? 42 : 94, few ? 0.108 : 0.084, [0.225, 0.345, 0.13], R, few, 0.25);
     } else {
-      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.015, 0.0135], [0.07, 0.17, 0.9, 0.0135, 0.0125], [0.24, 0.025, 0.22, 0.013, 0.013], [0.265, 0.13, 0.94, 0.0125, 0.0115], [0.395, 0.02, 0.26, 0.012, 0.012], [0.415, 0.45, 0.9, 0.0115, 0.004]]) aTrunk(b, 0, y, 0, a, h, 4, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
+      // the trunk: slender, grey-white over a dark foot, a little bent, its marks in the picture (spaListTex: a column of bark, 3 cm a texel, up and down in turn)
+      const db = [[-0.02, 0.0122, 0.32, 0, 0.775], [0.05, 0.0104, 0.62, 0.001, 0.83], [0.236, 0.009, 0.77, 0.006, 0.975], [0.492, 0.0066, 0.77, 0.008, 0.775], [0.86, 0.0024, 0.66, 0, 0.975]].map(([y, a, k, d, v]) => [0, 1, 2, 3, 4].map((e) => { const w = e / 4 * TAU + 0.3, c = Math.cos(w), t = Math.sin(w), i = b.v(c * a + d, y, t * a - d * 0.6, c, 0, t, [k, k * 0.98, k * 0.925]); UV.set(i, [0.922 + 0.031 * e / 4, v]); return i; }));
+      for (let n = 0; n < 4; n++) for (let e = 0; e < 4; e++) { const inn = [0.003, 0.2 + 0.2 * n, -0.002]; b.t(db[n][e], db[n][e + 1], db[n + 1][e + 1], inn); b.t(db[n][e], db[n + 1][e + 1], db[n + 1][e], inn); }
       spaKrosnja(b, UV, few ? [[0.8, 0.02, 0.8, 0.095, 1.7], [3.9, 0.05, 0.56, 0.135, 1.3]] : [[0.8, 0.012, 0.87, 0.06, 1.9], [0.6, 0.075, 0.71, 0.085, 1.4], [3.7, 0.085, 0.62, 0.1, 1.3], [5.4, 0.125, 0.48, 0.09, 1.15], [2.2, 0.12, 0.43, 0.085, 1.15]], few ? 32 : 50, few ? 0.079 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
     }
     const g = b.geometry(), P = g.attributes.position, K = g.attributes.color, uv = new Float32Array(P.count * 2), sos = [], vg = [], VOG = [[0.51, 0.51], [0.99, 0.51], [0.99, 0.74], [0.51, 0.74], [0.75, 0.62]];
@@ -234,7 +240,7 @@
     for (let i = 0; i < P.count; i++) {   // the trunk lies on the bark, the core on the closed leaves: neighbours on different corners of them, so no face is stretched
       let q = UV.get(i);
       if (!q && K.getY(i) > K.getX(i) * 1.12) { vg[i] = [0, 1, 2, 3].find(c => !(sos[i] || []).some(n => vg[n] === c)); if (vg[i] == null) vg[i] = 4; q = VOG[vg[i]]; }
-      if (!q) q = [0.51 + 0.48 * Math.abs(2 * ((Math.atan2(P.getZ(i), P.getX(i)) / TAU + 1) % 1) - 1), 0.76 + 0.23 * Math.min(1, 1.6 * Math.max(0, P.getY(i)))];
+      if (!q) q = [0.51 + 0.37 * Math.abs(2 * ((Math.atan2(P.getZ(i), P.getX(i)) / TAU + 1) % 1) - 1), 0.76 + 0.23 * Math.min(1, 1.6 * Math.max(0, P.getY(i)))];
       uv[i * 2] = q[0]; uv[i * 2 + 1] = q[1];
     }
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
