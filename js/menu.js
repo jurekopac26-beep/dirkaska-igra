@@ -842,7 +842,8 @@
   const vpIcon = (k) => k === 'luna' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5a8.6 8.6 0 1 0 5 15.2A7.2 7.2 0 0 1 15.5 3.5z" fill="#ffe9a8"/></svg>'
     : k === 'dez3' ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + WX_CLOUD(-1) + '<g stroke="#5fc8ff" stroke-width="1.8" stroke-linecap="round"><path d="M8 17l-1 3M17 17l-1 3"/></g>' + VP_BOLT + '</svg>'
     : k === 'toca' ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + WX_CLOUD(-1) + '<g fill="#e8f4ff" stroke="#9cc8ee" stroke-width=".8"><circle cx="9" cy="19" r="1.6"/><circle cx="13" cy="21" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></g></svg>'
-    : wxIcon(({ '': 'dry', dez1: 'change', dez2: 'rain', nevihta: 'storm' })[k] || 'snow');
+    : k === 'dez1' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#ffd23a"/>' + WX_CLOUD(1) + WX_DROPS + '</svg>'   // (the sun behind the rain's cloud, as on the user's picture)
+    : wxIcon(({ '': 'dry', dez2: 'rain', nevihta: 'storm' })[k] || 'snow');
   function vPotek(t, W) {
     const V = window.VremeUrnik; if (W !== 'change' || !V || !V.has(t.def)) return '';
     const U = V.urnik(t.def), seg = []; let e = 0;
@@ -858,7 +859,7 @@
     ic.push([(N + 1) / 2, 'luna']);
     const say = seg.map(s => VP_NAME[s.k] + ' ' + Math.round(100 * s.od) + '–' + Math.round(100 * s.do) + ' %').join(', ') + ', the night from ' + Math.round(100 * N) + ' %';
     return '<div class="vpotek" role="img" aria-label="' + esc('The weather over the race: ' + say) + '"><div class="vp-ic">' + ic.map(([m, k]) => '<i class="vp-' + (k || 'sonce') + '" style="left:' + pc(m) + '">' + vpIcon(k) + '</i>').join('') + '</div>' +
-      '<div class="vp-bar">' + seg.map(s => '<span style="left:' + pc(s.od) + ';width:' + pc(s.do - s.od) + ';background:' + VP_COL[s.k] + '"></span>').join('') + '<span class="vp-noc" style="left:' + pc(N) + ';width:' + pc(1 - N) + '"></span></div></div>';
+      '<div class="vp-bar">' + seg.map(s => '<span style="left:' + pc(s.od) + ';width:' + pc(s.do - s.od) + ';background:' + VP_COL[s.k] + '"></span>').join('') + '<span class="vp-noc" style="left:' + pc(N) + ';right:-1px"></span></div></div>';   // (1 px past the end: no sliver of the sun there)
   }
   // the one shown chosen: Snow in winter, else the game's weather (Random, the options' own: none)
   // a track where it never snows (def.noWinter, docs/tropi-brez-zime.md): no Snow among its weathers and no Winter among its
