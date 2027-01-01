@@ -2846,6 +2846,20 @@ const Garage3D = (function () {
     const cx = 272 + (t * 50) % 220; g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(cx, 141, 2, 118);
     screen.t.needsUpdate = true;
   }
+  // (P2d, 1. 1. 2027: which wheels a car drives and what it is good for, for the garage's big screen.
+  // Both from the car's own data: its drive; the road: tyres that are not full off-road ones (loose < 1.15); gravel: a rally car or tyres with more grip on it (loose > 1); drift: its bar of drift 8 or more, its driven wheels at the back or a
+  // four-wheel drive whose power swings its tail (pwr >= 0.1, the rally car's driftDR))
+  const DRIVE_TX = { F: ['SPREDNJI POGON', 'FRONT-WHEEL DRIVE'], R: ['ZADNJI POGON', 'REAR-WHEEL DRIVE'], A: ['POGON NA VSA ŠTIRI', 'FOUR-WHEEL DRIVE'] };
+  const GOOD_TX = { cesta: ['CESTA', 'ROAD'], makadam: ['MAKADAM', 'GRAVEL'], drift: ['DRIFT', 'DRIFT'] };
+  const inLang = (p) => p[typeof Lang !== 'undefined' && Lang.cur === 'en' ? 1 : 0];
+  const driveOf = (M) => M.drive === 'FF' ? 'F' : M.drive === 'AWD' ? 'A' : 'R';
+  function goodFor(M) {
+    const lo = M.loose == null ? 1 : M.loose, P = M.def && M.def.csp, d = driveOf(M), on = [];
+    if (lo < 1.15) on.push('cesta');
+    if (lo > 1 || M.cat === 'reli') on.push('makadam');
+    if (M.stats.drift >= 8 && (d === 'R' || d === 'A' && (M.driftDR || P && P.pwr >= 0.1))) on.push('drift');
+    return on;
+  }
   // (P13) the hologram screen, drawn as 2880 x 800 at half size: what does not move once per car (BIG.S), the car's 24 turns tinted
   // blue and its picture from above made once per car (thumbCanvas, its more: one car built), then each tick the plate's rings, one
   // turn, a scan line climbing over it, the drive's dashes running to the driven wheels
