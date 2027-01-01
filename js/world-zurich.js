@@ -1077,6 +1077,28 @@
       }
     });
 
+    // the funicular's bridge over the road at Central: OSM's line, its heights over the road from swisstopo's surface and terrain models (the bed 8.3 m over the road's middle, 4 m wide, rising a quarter), out of the lower
+    // station's wall and up to the hill behind the upper street; the supports stand behind the fences. FUN: points along the deck, for the trees to keep off it
+    const FUN = [];
+    { const k = nrNear(-75.9, -1264.3).i, y0 = k < 0 ? 0 : T.hy[k], ST = [0.33, 0.37, 0.35], SL = [0.44, 0.47, 0.43], DK = [0.17, 0.185, 0.185], RL = [0.5, 0.5, 0.51], SN = [0.5, 0.485, 0.45], SD = [0.56, 0.545, 0.51];
+      const L = [[-99, -1264, 1.7], [-91, -1264, 4.1], [-85, -1264, 6], [-76, -1264, 8.3], [-70, -1264, 9.7], [-61, -1264, 11.4], [-42, -1265, 13.5], [-24.8, -1270.3, 15.3], [-9, -1275.1, 17]], n = L.length;
+      const NV = L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+      const at = (i, o, y) => [L[i][0] + NV[i][0] * o, y0 + L[i][2] + y, L[i][1] + NV[i][1] * o];
+      // a bar along the deck from point i to the next: its middle o to the side, w wide, from ya to yb over the bed
+      const bar = (i, o, w, ya, yb, c, top) => { const j = i + 1, g = scen.get((L[i][0] + L[j][0]) / 2, (L[i][1] + L[j][1]) / 2), p = (q, s, y) => at(q, o + s * w / 2, y), a = at(i, o, (ya + yb) / 2), b = at(j, o, (ya + yb) / 2), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        for (const [y, q] of [[yb, top || c], [ya, c]]) g.quadO(p(i, -1, y), p(j, -1, y), p(j, 1, y), p(i, 1, y), q, m);
+        for (const s of [-1, 1]) g.quadO(p(i, s, ya), p(j, s, ya), p(j, s, yb), p(i, s, yb), c, m); };
+      for (let i = 0; i + 1 < n; i++) {
+        bar(i, 0, 3.9, -0.32, -0.06, DK);
+        for (const s of [-1, 1]) { bar(i, s * 0.5, 0.08, -0.06, 0.1, RL); bar(i, s * 1.6, 0.66, -0.1, 0.08, SL); bar(i, s * 2.04, 0.2, -1.1, 0.35, ST, SL); bar(i, s * 2.04, 0.08, 1.4, 1.48, ST); bar(i, s * 2.04, 0.05, 0.85, 0.9, ST); }
+        const [ax, az, ha] = L[i], [bx, bz, hb] = L[i + 1], l = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.round(l / 2.2)), ang = Math.atan2(bz - az, bx - ax);
+        for (let q = 0; q < m; q++) { const t = (q + 0.5) / m, x = lerp(ax, bx, t), z = lerp(az, bz, t), y = y0 + lerp(ha, hb, t), g = scen.get(x, z); FUN.push([x, z]);
+          for (const s of [-1, 1]) { const u = lerp(NV[i][0], NV[i + 1][0], t) * s * 2.16, v = lerp(NV[i][1], NV[i + 1][1], t) * s * 2.16; box(g, x + u, y - 1.05, z + v, 0.09, 2.5, 0.09, ang, ST); } }   // a post of the railing, a stiffener of the girder below it
+      }
+      const pier = (x, z, h, w, ang) => { const g = scen.get(x, z), y = nrGround(x, z) - 0.5, t = y0 + h - 1.1; box(g, x, y, z, w, t - 0.35 - y, 4.2, ang, SN); box(g, x, t - 0.35, z, w + 0.3, 0.35, 4.6, ang, SD); CR.block(x, z, w + 0.4, 4.8, ang); };
+      pier(-59.7, -1264.07, 11.5, 1.4, 0.05); pier(-42, -1265, 13.5, 1.6, 0.18); pier(-24.8, -1270.3, 15.3, 1.4, 0.3);
+      for (const s of [-1, 1]) bar(n - 2, s * 1.95, 0.4, -7, -1.1, SN); }
+
     const flC = new Chunks(256, true), facC = new Chunks(256, true), roofs = new Chunks(256, true), rget = (x, z) => { const g = roofs.get(x, z); g.dUV = ZRW; return g; };   // (the walls with windows: tex.facade's, with shutters; the roofs)
     const FA = new Chunks(256, true), FH = new Chunks(256, true), FM = new Chunks(256, true), gfl = new Chunks(256, true), ZF = zhFacadeTex(LOD.tier > 0 ? 256 : 128);   // (zhFacadeTex's alt, hist, com, gnd)
     // the arcades along the walls (ZD.fac.arc: OSM's covered=arcade and the covered sidewalks), as segments
@@ -2700,6 +2722,7 @@
        something of the game stands in their way: from the barriers to 1.1 m behind them (at most 6 m), and to the nearest free place (spotOf). A crown reaches at most 2.5 m
        past the barriers (0.5 m one taller than 16 m: the chase camera flies at about 18 m), for the road's edge to stay in view (lowT). */
     const AV = new Map(); for (const [ax, az, r] of CR.avoidL) { const k = tgK(ax, az); (AV.get(k) || AV.set(k, []).get(k)).push([ax, az, r > 2 ? 2.5 : 0.9]); }
+    for (const [x, z] of FUN) { const k = tgK(x, z); (AV.get(k) || AV.set(k, []).get(k)).push([x, z, 5]); }   // (the funicular's bridge: no trunk under its deck)
     const treeOff = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [ax, az, r] of AV.get(tgK(x + a * 5, z + b * 5)) || []) { const d = Math.hypot(x - ax, z - az); if (d < r) return d > 0.05 ? [ax + (x - ax) * r / d, az + (z - az) * r / d] : [ax + r, az]; } return [x, z]; };
     // where a measured tree can stand: its own place (x, z), else the nearest free one within 4 m (6 m from the water: crowns lean out over it) that no house, street, rail,
     // spectator, parked car, lamp or other measured tree takes: [x, z, crown]; null: none
