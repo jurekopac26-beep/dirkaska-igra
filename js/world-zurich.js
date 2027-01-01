@@ -1288,8 +1288,8 @@
     // pointed windows of dark glass every ~4.2 m), lean-to roofs from them up to the nave; the nave down the middle of the main body (where
     // the outline is at least 60 % full along its length: the annexes left out), 0.46 of its width, its clerestory with a row of small
     // pointed windows, its steep slate roof (~60°) in courses of ~1 m to H; the outline's annexes capped flat at the aisles' eaves
-    function gothic(g, pts, y, o, H) {
-      const P = cleanP(pts), sg = areaP(P) > 0 ? 1 : -1, ST = [0.84, 0.82, 0.76], STp = [0.66, 0.64, 0.6], GL = [0.16, 0.18, 0.22], HA = 12, n = P.length;
+    function gothic(g, pts, y, o) {   // (its heights, the nave's width, the transept and the roof tiles' colour as in swisstopo's model and aerial image, docs/proge/zurich.md)
+      const P = cleanP(pts), sg = areaP(P) > 0 ? 1 : -1, ST = [0.84, 0.82, 0.76], STp = [0.66, 0.64, 0.6], GL = [0.16, 0.18, 0.22], HA = 10, n = P.length;
       const W = (u, v) => [o.x + o.c * u - o.s * v, o.z + o.s * u + o.c * v], ctr = [o.x, y + 6, o.z];
       const win = (a, b, nx, nz, l, h0, h1, wd, step) => {   // the pointed windows along a wall a-b (its outward normal nx, nz), spaced ~step
         const k = Math.floor((l - 1.2) / step); if (k < 1) return; const ex = (b[0] - a[0]) / l, ez = (b[1] - a[1]) / l, inn = [(a[0] + b[0]) / 2 - nx, y + h0, (a[1] + b[1]) / 2 - nz];
@@ -1299,24 +1299,27 @@
         const nx = (b[1] - a[1]) / l * sg, nz = -(b[0] - a[0]) / l * sg, inn = [(a[0] + b[0]) / 2 - nx, y + 5, (a[1] + b[1]) / 2 - nz];   // (n: outwards)
         g.quadO([a[0], y - 0.5, a[1]], [b[0], y - 0.5, b[1]], [b[0], y + 1.3, b[1]], [a[0], y + 1.3, a[1]], STp, inn);
         g.quadO([a[0], y + 1.3, a[1]], [b[0], y + 1.3, b[1]], [b[0], y + HA, b[1]], [a[0], y + HA, a[1]], ST, inn);
-        if (l > 2.6) win(a, b, nx, nz, l, 3.2, 8.4, 1.35, 4.2); }
+        if (l > 2.6) win(a, b, nx, nz, l, 2.6, 6.6, 1.35, 4.2); }
       capP(g, P, y + HA, [0.5, 0.5, 0.5]);
       // the main body's band across (v), where the outline is at least 60 % full along the axis (u), and its length
       let v0 = 1e9, v1 = -1e9, u0 = 1e9, u1 = -1e9;
       for (let v = -o.W / 2; v <= o.W / 2; v += 0.5) { let f = 0, c = 0; for (let u = -o.L / 2; u <= o.L / 2; u += 1) { c++; if (inPoly(P, ...W(u, v))) f++; } if (f >= c * 0.6) { v0 = Math.min(v0, v); v1 = Math.max(v1, v); } }
       if (!(v1 - v0 > 6)) return;
-      const vm = (v0 + v1) / 2, wn = (v1 - v0) * 0.46, rh = Math.min(H - HA - 5, wn / 2 * 1.7), hn = H - rh;
+      const wn = 14.8, rh = 8.1, hn = 19, ra = 2.4, vm = (v0 + v1) / 2;
       for (let u = -o.L / 2; u <= o.L / 2; u += 0.5) if (inPoly(P, ...W(u, vm))) { u0 = Math.min(u0, u); u1 = Math.max(u1, u); }
-      const ln = u1 - u0 - 1, um = (u0 + u1) / 2, Q = (u, h, v) => { const [x, z] = W(um + u, vm + v); return [x, y + h, z]; }, SL = [0.32, 0.33, 0.36];
-      // the aisles' lean-to roofs (slate) from their eaves (the band's edges) up to the nave's walls, 3.2 m higher
+      const ln = u1 - u0 - 1, um = (u0 + u1) / 2, Q = (u, h, v) => { const [x, z] = W(um + u, vm + v); return [x, y + h, z]; }, SL = [0.41, 0.37, 0.34];
+      const tx = -328.3 - o.x, tz = -506.7 - o.z, ut = tx * o.c + tz * o.s - um, vt = tz * o.c - tx * o.s - vm;   // (the transept's centre in the survey's model)
+      const es = ut < 0 ? -1 : 1, ue = (q, t) => q * (ln / 2 + 0.3 - (q === es ? 6 * t : 0));   // (the choir's end, its roof hipped)
+      // the aisles' low lean-to roofs from their eaves (the band's edges) up to the nave's walls, 2.4 m higher
       for (const sd of [-1, 1]) { const e = sd < 0 ? v0 - vm - 0.3 : v1 - vm + 0.3, f = sd * wn / 2;
-        g.quadO(Q(-ln / 2, HA, e), Q(ln / 2, HA, e), Q(ln / 2, HA + 3.2, f), Q(-ln / 2, HA + 3.2, f), SL.map(c => c * 0.92), Q(0, HA - 2, 0)); }
+        g.quadO(Q(-ln / 2, HA, e), Q(ln / 2, HA, e), Q(ln / 2, HA + ra, f), Q(-ln / 2, HA + ra, f), SL.map(c => c * 0.92), Q(0, HA - 2, 0)); }
       // the nave: its walls (the clerestory's windows on the long sides), its gable ends in stone, its roof in courses
       for (const [a, b, l, sd] of [[[-ln / 2, -wn / 2], [ln / 2, -wn / 2], ln, -1], [[ln / 2, wn / 2], [-ln / 2, wn / 2], ln, 1], [[ln / 2, -wn / 2], [ln / 2, wn / 2], wn, 0], [[-ln / 2, wn / 2], [-ln / 2, -wn / 2], wn, 0]]) {
         const A = Q(a[0], 0, a[1]), B = Q(b[0], 0, b[1]), aw = [A[0], A[2]], bw = [B[0], B[2]], ll = Math.hypot(bw[0] - aw[0], bw[1] - aw[1]), nx = (bw[1] - aw[1]) / ll, nz = -(bw[0] - aw[0]) / ll, inn = Q(0, hn - 3, 0);
         const ox = (aw[0] + bw[0]) / 2 - Q(0, 0, 0)[0], oz = (aw[1] + bw[1]) / 2 - Q(0, 0, 0)[2], fl = ox * nx + oz * nz < 0 ? -1 : 1;   // (outwards, whichever way round)
         g.quadO([aw[0], y + HA, aw[1]], [bw[0], y + HA, bw[1]], [bw[0], y + hn, bw[1]], [aw[0], y + hn, aw[1]], ST, inn);
-        if (sd) win(aw, bw, nx * fl, nz * fl, ll, HA + 4.2, hn - 2.2, 1.0, 4.2);
+        if (sd) win(aw, bw, nx * fl, nz * fl, ll, HA + ra + 0.8, hn - 2.2, 1.2, 4.2);
+        else if (a[0] * es > 0) win(aw, bw, nx * fl, nz * fl, ll, HA + 1.2, hn - 2.6, 1.6, 3.8);
         else { const m = Q(a[0], rh, 0); g.triO([aw[0], y + hn, aw[1]], [bw[0], y + hn, bw[1]], [m[0], y + hn + rh, m[2]], ST, inn);
           // (the gable end's great pointed window, a third of the nave wide, from above the aisles' eaves into the gable)
           const wd = Math.min(5, wn * 0.32), h0 = HA + 1.6, h1 = hn + rh * 0.62 - wd * 0.75, ex = (bw[0] - aw[0]) / ll, ez = (bw[1] - aw[1]) / ll, ux = nx * fl, uz = nz * fl;
@@ -1332,13 +1335,24 @@
           for (const c of [-wd / 3, 0, wd / 3]) for (const s of [-1, 1]) bar(c + s * wd / 6, hs - wd * 0.12, c, hs + wd * 0.08, 0.09);
           for (let q = 0; q < 8; q++) { const a = (q + 0.5) / 8 * TAU, b = (q + 1.5) / 8 * TAU; bar(Math.cos(a) * rr, hr0 + Math.sin(a) * rr, Math.cos(b) * rr, hr0 + Math.sin(b) * rr, 0.09); }
           bar(-rr, hr0, rr, hr0, 0.05); bar(0, hr0 - rr, 0, hr0 + rr, 0.05); } }
-      const nc = Math.max(6, Math.round(Math.hypot(wn / 2, rh) / 1.05)), hr = rng((Math.round(o.x * 10) * 73856093) ^ (Math.round(o.z * 10) * 19349663)), SL2 = vary(SL, hr, 0.06), inR = Q(0, hn + rh * 0.3, 0);
+      const nc = Math.max(6, Math.round(Math.hypot(wn / 2, rh) / 1.05)), hr = rng((Math.round(o.x * 10) * 73856093) ^ (Math.round(o.z * 10) * 19349663)), SL2 = vary(SL, hr, 0.06), inR = Q(0, hn + rh * 0.3, 0), cf = k => k === 0 ? 0.88 : k === nc - 1 ? 0.92 : k % 2 ? 0.975 : 1.015;
       for (const [sd, cc] of [[-1, SL], [1, SL2]]) for (let k = 0; k < nc; k++) {
-        const t0 = k / nc, t1 = (k + 1) / nc, f = k === 0 ? 0.82 : k === nc - 1 ? 0.88 : k % 2 ? 0.93 : 1.04, cb = cc.map(c => c * f), e0 = sd * (wn / 2 + 0.35) * (1 - t0), e1 = sd * (wn / 2 + 0.35) * (1 - t1);
-        g.quadO(Q(-ln / 2 - 0.3, hn + rh * t0, e0), Q(-ln / 2 - 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t0, e0), cb, inR); }
+        const t0 = k / nc, t1 = (k + 1) / nc, cb = cc.map(c => c * cf(k)), e0 = sd * (wn / 2 + 0.35) * (1 - t0), e1 = sd * (wn / 2 + 0.35) * (1 - t1);
+        g.quadO(Q(ue(-1, t0), hn + rh * t0, e0), Q(ue(-1, t1), hn + rh * t1, e1), Q(ue(1, t1), hn + rh * t1, e1), Q(ue(1, t0), hn + rh * t0, e0), cb, inR);
+        if (sd > 0) g.quadO(Q(ue(es, t0), hn + rh * t0, -e0), Q(ue(es, t0), hn + rh * t0, e0), Q(ue(es, t1), hn + rh * t1, e1), Q(ue(es, t1), hn + rh * t1, -e1), cb, inR); }
+      // the transept in the eastern third (18 m wide, its eaves and ridge as high as the nave's, its ends hipped): walls above the aisles, a great
+      // window in either end, the roof in the same courses
+      const hw = 9.1, inT = Q(ut, hn + 1, 0);
+      for (const sd of [-1, 1]) { const ve = vt + sd * 14, vr = ve - sd * 6.9, q = (u, v) => { const a = Q(u, 0, v); return [a[0], a[2]]; };
+        for (const [a, b, l, du, dv] of [[q(ut - hw, sd * wn / 2), q(ut - hw, ve), Math.abs(ve) - wn / 2, -1, 0], [q(ut + hw, sd * wn / 2), q(ut + hw, ve), Math.abs(ve) - wn / 2, 1, 0], [q(ut - hw, ve), q(ut + hw, ve), hw * 2, 0, sd]]) {
+          g.quadO([a[0], y + HA - 0.1, a[1]], [b[0], y + HA - 0.1, b[1]], [b[0], y + hn, b[1]], [a[0], y + hn, a[1]], ST, inT);
+          const nx = o.c * du - o.s * dv, nz = o.s * du + o.c * dv; if (dv) win(a, b, nx, nz, l, HA + 0.6, hn - 3.8, 4.4, l - 1.25); else win(a, b, nx, nz, l, HA + ra + 0.8, hn - 2.2, 1.2, 4.2); }
+        const E1 = [ut - hw - 0.3, ve + sd * 0.3], E2 = [ut + hw + 0.3, ve + sd * 0.3], R0 = [ut, vr], C0 = [ut, 0], at = (a, b, k) => Q(lerp(a[0], b[0], k), hn + rh * k, lerp(a[1], b[1], k));
+        for (const [a, b, a1, b1, cc] of [[E1, E2, R0, R0, SL2], [[ut - hw - 0.3, 0], E1, C0, R0, SL], [[ut + hw + 0.3, 0], E2, C0, R0, SL2]]) for (let k = 0; k < nc; k++) {
+          const t0 = k / nc, t1 = (k + 1) / nc; g.quadO(at(a, a1, t0), at(b, b1, t0), at(b, b1, t1), at(a, a1, t1), cc.map(c => c * cf(k)), inT); } }
     }
     // (the town's offices, the art museum, the theatre: drawn among the houses below, with their measured roofs; here only where the survey has none)
-    const survK = new Map(); for (const m of marks) if (/uradna hiša|muzej|gledališče|majhna cerkev|cerkev na trgu/i.test(m.lab) && !partOf.has(m.k)) { const n = ZD.bld.findIndex(b => inPoly(m.pts, b[0], b[1])); if (n >= 0 && (ZD.rf || {})[n]) survK.set(n, m); }
+    const survK = new Map(); for (const m of marks) if (/uradna hiša|muzej|gledališče|majhna cerkev|cerkev na trgu|vitkim zvonikom/i.test(m.lab) && !partOf.has(m.k)) { const n = ZD.bld.findIndex(b => inPoly(m.pts, b[0], b[1])); if (n >= 0 && (ZD.rf || {})[n]) survK.set(n, m); }
     const survM = new Set(survK.values());
     for (const m of marks) {
       if (m.kind === 'park') continue;
@@ -1347,11 +1361,9 @@
       // the tower stands at the end nearer the road
       const nE = nrDist(...end(1)) < nrDist(...end(-1)) ? 1 : -1;
       nMark++; exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 3);
-      if (/vitkim zvonikom/.test(lab)) {   // the church with the slim spire: a pale nave, a tall square tower, a green copper spire
-        box(g, o.x, y, o.z, o.L, 17, o.W, o.ang, [0.88, 0.86, 0.8], null, true); gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, SLATE, [0.88, 0.86, 0.8]);
-        const [tx, tz] = end(nE * 0.86); tower(g, tx, y, tz, 6.5, 38, o.ang, [0.86, 0.84, 0.78]); cone(g, tx, y + 38, tz, 4.4, 24, 4, COPPER, COPPER, o.ang + Math.PI / 4);
-      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river (OSM: 30 m high): a basilica in pale stone on OSM's outline
-        gothic(g, behindB(m.pts).pts, y, o, 30);
+      if (survM.has(m)) { continue;   // (built below from its measured roof)
+      } else if (/^Gotska cerkev/.test(lab)) {   // a Gothic church by the river: a basilica in pale stone on OSM's outline, its roofs as measured
+        gothic(g, behindB(m.pts).pts, y, o);
       } else if (/^Zvonik/.test(lab)) {   // its bell tower (OSM: 80 m, 40 of them a four-sided pyramid roof in pale green copper, #43b3ae)
         const sz = Math.min(o.L, o.W), GC = [0.3, 0.66, 0.62], ST = [0.84, 0.82, 0.76], STd = [0.74, 0.72, 0.67], GL = [0.15, 0.16, 0.19];
         tower(g, o.x, y, o.z, sz, 40, o.ang, ST); cone(g, o.x, y + 40, o.z, sz / 2 * Math.SQRT2, 40, 4, GC, GC, o.ang + Math.PI / 4);
@@ -1362,7 +1374,6 @@
           const at = (t, h) => P(fu * hs - fv * t, h, fv * hs + fu * t), a = q * sz * 0.19 - 0.42, b = q * sz * 0.19 + 0.42, inn = P(0, 33, 0);
           g.quadO(at(a, 30.5), at(b, 30.5), at(b, 36), at(a, 36), GL, inn); g.triO(at(a, 36), at(b, 36), at((a + b) / 2, 37.2), GL, inn); }
         box(g, o.x, y + 79.6, o.z, 0.16, 3.2, 0.16, o.ang, [0.3, 0.32, 0.3], [0.3, 0.32, 0.3]);
-      } else if (survM.has(m)) { continue;
       } else if (/uradna hiša/.test(lab)) {   // the town's office buildings (OSM, public): pale plaster, rows of windows, a steep tile roof
         const fac = FH.get(o.x, o.z); wallsOf(fac, behindB(m.pts).pts, y, 17, [0.9, 0.87, 0.8], 3.6, 2);
         gable(g, o.x, y + 17, o.z, o.L + 0.4, o.W + 0.4, Math.min(8, o.W * 0.4), o.ang, TILEB, [0.9, 0.87, 0.8]);
@@ -1659,7 +1670,7 @@
         for (const [s, d] of [[1, df], [-1, dg]]) rg.quadUp([A[0], ya + up, A[1]], [B[0], yb + up, B[1]], [B[0] + nx * s * w, yb + d * w + 0.05, B[1] + nz * s * w], [A[0] + nx * s * w, ya + d * w + 0.05, A[1] + nz * s * w], four(c)); }
       for (const [f, a, b, nx, nz, l] of EV) { if (l < 4 || f.gr < 0.3 || f.gr > 1.4) continue; const A = V[a], B = V[b], ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, p = (t, d, e) => { const x = A[0] + ux * t - nx * d, z = A[1] + uz * t - nz * d; return [x, hp(f, x, z) + e, z]; };
         const c = [0.2, 0.19, 0.18].map((v, i) => v + rc[i] * 0.3); rg.quadUp(p(0.7, 0.62, 0.13), p(l - 0.7, 0.62, 0.13), p(l - 0.7, 0.66, 0.13), p(0.7, 0.66, 0.13), four(c)); rg.quadO(p(0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.03), p(l - 0.7, 0.62, 0.13), p(0.7, 0.62, 0.13), c, p(l / 2, 2, 0)); }
-      for (const f of M.F) { if (f.fl || f.gr < 0.35 || f.gr > 1.5 || f.a < 16 || !f.R.length) continue; const r = f.R.map(q => q.map(i => V[i])), ex = f.gz / -f.gr, ez = f.gx / f.gr, sx = f.gx / f.gr, sz = f.gz / f.gr, k = 1 / Math.hypot(1, f.gr);
+      if (!M.ch) for (const f of M.F) { if (f.fl || f.gr < 0.35 || f.gr > 1.5 || f.a < 16 || !f.R.length) continue; const r = f.R.map(q => q.map(i => V[i])), ex = f.gz / -f.gr, ez = f.gx / f.gr, sx = f.gx / f.gr, sz = f.gz / f.gr, k = 1 / Math.hypot(1, f.gr);
         let e0 = 1e9, e1 = -1e9, s0 = 1e9, s1 = -1e9; for (const [x, z] of r[0]) { const e = x * ex + z * ez, t = x * sx + z * sz; e0 = Math.min(e0, e); e1 = Math.max(e1, e); s0 = Math.min(s0, t); s1 = Math.max(s1, t); }
         const h = crH(r[0][0][0], r[0][0][1], 86), n = Math.min(e1 - e0 > 18 ? 8 : 5, Math.floor((e1 - e0) / 3.4)); if ((h > 0.7 && e1 - e0 < 12) || s1 - s0 < 2.6) continue;
         for (let i = 0; i < n; i++) { if (crH(e0 + i * 3, s0, 87) < 0.3) continue; const e = e0 + (e1 - e0) * (i + 0.5) / n, t = s0 + (s1 - s0) * (0.42 + 0.1 * h), at = (a, b, u) => { const x = (e + a) * ex + (t + b * k) * sx, z = (e + a) * ez + (t + b * k) * sz; return [x, hp(f, x, z) + u, z]; };
@@ -2011,11 +2022,11 @@
       for (const [[p, a, b], [q]] of M.inn) { const f = M.F[p], g = M.F[q], d = Math.min(f.h(a) - g.h(a), f.h(b) - g.h(b)), e = Math.max(f.h(a) - g.h(a), f.h(b) - g.h(b)); if (d > 1.5) g.foot = true; else if (e < -1.5) f.foot = true; }
       const covT = cov.map(v => v * 0.95);   // (a narrow terrace between the parapet and the wall behind it: hardly any sky; the shadow map also lets the sun in along a wall's foot)
       M.F.forEach((f, q) => {
-        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R); if (!cs.length) return;
+        const cs = f.R.map(r => r.map(i => new THREE.Vector2(V[i][0], V[i][1]))), ids = [].concat(...f.R), rq = M.sp && f.gr > 2.5 ? M.sp : rc; if (!cs.length) return;   // (M.sp: a tower's spire, of its own colour)
         const ix = THREE.ShapeUtils.triangulateShape(cs[0], cs.slice(1)), fl = f.fl, fz = f.gr < 0.08, ex = fz ? 1 : f.gz / -f.gr, ez = fz ? 0 : f.gx / f.gr, sl = Math.hypot(1, f.gr);
         let lo = 1e9, hi = -1e9; for (const i of ids) { const h = f.h(i); lo = Math.min(lo, h); hi = Math.max(hi, h); }
         const sd = 0.96 + 0.08 * crH(V[ids[0]][0], V[ids[0]][1], 60), at = (i) => [V[i][0], y0 + f.h(i), V[i][1]], uv = fl ? (i) => [V[i][0] / 8, V[i][1] / 8] : fz ? (i) => tu(V[i][0], V[i][1]) : (i) => tu(V[i][0] * ex + V[i][1] * ez, (V[i][0] * f.gx + V[i][1] * f.gz) / f.gr * sl);
-        const c = fl ? () => f.slim && f.foot ? covT : cov : (i) => { const k = sd * (0.88 + 0.16 * (f.h(i) - lo) / Math.max(0.5, hi - lo)); return [rc[0] * k, rc[1] * k, rc[2] * k]; }, g = fl ? fr : rg;
+        const c = fl ? () => f.slim && f.foot ? covT : cov : (i) => { const k = sd * (0.88 + 0.16 * (f.h(i) - lo) / Math.max(0.5, hi - lo)); return [rq[0] * k, rq[1] * k, rq[2] * k]; }, g = fl ? fr : rg;
         for (const [a, b, d] of ix) { const A = at(ids[a]), B = at(ids[b]), D = at(ids[d]); g.triUp(A, B, D, [c(ids[a]), c(ids[b]), c(ids[d])], [uv(ids[a]), uv(ids[b]), uv(ids[d])]); n3++; }
       });
       for (const [q, a, b] of M.out) { const f = M.F[q]; if (!f.fl) continue;   // (a flat roof's edge: a parapet's coping)
@@ -2053,7 +2064,7 @@
         if (ov) { const uv = (p) => tu((p[0] * f.gz + -p[2] * f.gx) / -f.gr, (p[0] * f.gx + p[2] * f.gz) / f.gr * sl), k = 0.86, c = [rc[0] * k, rc[1] * k, rc[2] * k], q0 = [A[0], ha, A[1]], q1 = [B[0], hb, B[1]]; rg.quadUp(q0, q1, p1, p0, [c, c, c, c], [uv(q0), uv(q1), uv(p1), uv(p0)]); }
         rg.quadUp(p0, p1, [p1[0] + nx * gw, p1[1] - 0.02, p1[2] + nz * gw], [p0[0] + nx * gw, p0[1] - 0.02, p0[2] + nz * gw], [GUT, GUT, GUT, GUT]);
         if (ov) rg.quadO([p0[0] + nx * gw, p0[1] - 0.16, p0[2] + nz * gw], [p1[0] + nx * gw, p1[1] - 0.16, p1[2] + nz * gw], [p1[0] + nx * gw, p1[1] - 0.02, p1[2] + nz * gw], [p0[0] + nx * gw, p0[1] - 0.02, p0[2] + nz * gw], [0.4, 0.38, 0.35], [(A[0] + B[0]) / 2, ha - 0.1, (A[1] + B[1]) / 2]); }
-      let nc = M.area > 70 && !M.flat ? 1 + (M.area > 260 ? 1 : 0) + (M.area > 700 ? 2 : 0) : 0;
+      let nc = M.area > 70 && !M.flat && !M.ch ? 1 + (M.area > 260 ? 1 : 0) + (M.area > 700 ? 2 : 0) : 0;
       for (const f of M.F.filter(f => f.gr > 0.25 && f.gr < 1.2 && f.a > 18).sort((p, q) => q.a - p.a)) { if (nc-- <= 0) break;
         const r = f.R[0]; let i1 = r[0], cx = 0, cz = 0; for (const i of r) { if (f.h(i) > f.h(i1)) i1 = i; cx += V[i][0] / r.length; cz += V[i][1] / r.length; }
         const t = 0.45, x = cx + (V[i1][0] - cx) * t, z = cz + (V[i1][1] - cz) * t, y = y0 + f.gx * x + f.gz * z + f.c;
@@ -2069,8 +2080,10 @@
     out.roofAt = new Map();   // (the houses with their measured roof: how far each stands back from its place; tests/zurich.test.js)
     let nRf = 0, nRfB = 0, nRfW = 0, nCheek = 0, nFrontD = 0; const GUT = [0.3, 0.29, 0.27], COP = [0.5, 0.5, 0.48];   // (the gutters; a parapet's sheet-metal coping: a pale one stood out as a white line round the roof)
     for (const [n, m] of survK) {   // (the landmarks with a measured roof: plain plaster, a rusticated ground floor; the offices' tiles, the others' grey as before)
-      const [bx, bz] = ZD.bld[n], M = rfOf(n, bx, bz), civ = /uradna/i.test(m.lab), ch = /cerkev/i.test(m.lab); if (!M || rfBack(M) < 0) { console.warn('zurich: brez izmerjene strehe', n); continue; }
+      const [bx, bz] = ZD.bld[n], M = rfOf(n, bx, bz), civ = /uradna/i.test(m.lab), ch = /cerkev/i.test(m.lab), sl = /vitkim/.test(m.lab); if (!M || rfBack(M) < 0) { console.warn('zurich: brez izmerjene strehe', n); continue; }
+      M.ch = ch;   // (a church: no chimneys, no roof lights)
       let y0 = 1e9; for (const [x, z] of M.V) y0 = Math.min(y0, nrGround(x, z)); y0 -= 0.2; out.roofAt.set(n, [M.sx, M.sz]); nRf++;
+      if (sl) M.sp = [0.64, 0.64, 0.6];   // (the church with the slim bell tower: red tiles over the nave, the tower and its spire in pale stone)
       const col = civ ? [0.9, 0.87, 0.8] : ch ? [0.86, 0.82, 0.74] : [0.94, 0.92, 0.86], bay = civ ? 3.6 : ch ? 1e3 : 4.6, fg = FH.get(bx, bz); rfWalls(M, y0, col, bay, ch ? -1 : 2, 0, fg);
       rfRoof(M, y0, col, bay, fg, rget(bx, bz), flC.get(bx, bz), ch && rcM(n) || (civ ? TILEB : [0.45, 0.5, 0.49]), civ || ch ? 0 : 1, [0.61, 0.6, 0.56], COP, true);
       // (the church on the square: its round ridge turret with the copper spire, as the surface model has it - 5 m across, the drum to 37.5 m over
