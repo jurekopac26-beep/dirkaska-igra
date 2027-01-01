@@ -2,7 +2,7 @@
 // J14: on a circuit an AI car sees a car it laps (where it is on the track, its gap less the whole laps between them) as in its way,
 //   as a car on the same lap: the player held on the racing line on the Red Bull Ring (Štajerska, Avstrija), 7 rivals, 3 laps, seed 9
 //   (before, not one of the rivals lapping it took it for a hazard in a single step).
-// J23: a rival stopped on the track that wants to come into the pits brings out the yellow flag and the safety car as any stopped car
+// J23: a rival stopped on the track that wants to come into the pits brings out the yellow flag as any stopped car
 //   (before, its pit wish hid it from the flags: no yellow until the field drove into it); Bathurst, 12 rivals, 8 laps, flags, seed 9.
 // J3: a pit stop with »Ne menjaj« (the tyres stay on) keeps the KOLIBRI's own tyres too (before, four new ones every stop); a burning
 //   tyre is changed all the same (as a burst one).
@@ -56,7 +56,7 @@ function putOnLine(T, X, s) {
 function stopRun(pit) {
   Math.random = seeded(3);
   const T = track('bathurst'), r = new C.Race(T, { numAI: 12, playerGrid: 12, laps: 8, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 9, difficulty: 1, flags: true, damage: 2 });
-  r.start(); const P = r.player, S = { yel: null, sc: null, stopT: 0 };
+  r.start(); const P = r.player, S = { yel: null, stopT: 0 };
   let t = 0, k = 0, X = null, hold = null;
   while (t < 70) {
     Math.random = seeded(5000 + (++k));
@@ -65,14 +65,13 @@ function stopRun(pit) {
     r.step(DT); t += DT;
     if (X && t < hold.t0 + 4) { X.x = X.px = hold.x; X.z = X.pz = hold.z; X.h = hold.h; X.vx = X.vz = 0; X.w = 0; X.pitWant = pit; S.stopT = Math.max(S.stopT, X.fl.stopT); }
     if (X && S.yel == null && r.fl.yel.some(y => y.car === X)) S.yel = t - hold.t0;
-    if (X && S.sc == null && r.fl.sc) S.sc = t - hold.t0;
   }
   S.name = X.name; return S;
 }
 {
   const A = stopRun(true), B = stopRun(false), f = (x) => x == null ? '-' : x.toFixed(1) + ' s';
   check('J23: a stopped rival on its way to the pits brings out the yellow flag (before: none while it stood)', A.yel != null && A.yel < 3 && A.stopT > 2.5, `yellow ${f(A.yel)} after it stopped, stopped ${A.stopT.toFixed(1)} s (${A.name})`);
-  check('J23: and the safety car, as the same stopped car without its pit wish', A.sc != null && A.sc < 4 && B.sc != null && Math.abs(A.sc - B.sc) < 0.5 && Math.abs(A.yel - B.yel) < 0.2, `safety car ${f(A.sc)}, without the pit wish yellow ${f(B.yel)}, safety car ${f(B.sc)}`);
+  check('J23: at the same time as the same stopped car without its pit wish', A.yel != null && B.yel != null && Math.abs(A.yel - B.yel) < 0.2, `without the pit wish yellow ${f(B.yel)}`);
 }
 
 // --- J3: a pit stop with »Ne menjaj« keeps the KOLIBRI's worn tyres (its tyre set too); without it four new ones (kolibri-tyres.test.js)

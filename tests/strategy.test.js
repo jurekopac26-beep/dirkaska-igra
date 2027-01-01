@@ -3,8 +3,8 @@
 // plan from the race's seed and its grid slot (no random draw): 1 or 2 stops (a third of the field two), the compound of each stint, the lap
 // of each stop with its window, every stint within the wear cap (and a tank's laps with fuel), the stops spread over the laps; the same
 // plan in every run, another seed another one. In the race the rivals stop on the planned laps and fit the planned tyres; any stop counts as
-// the next planned one and the rest is made again from there (by the car's own wear); the safety car brings a stop in its window forward,
-// heavy damage one at once; every set a car ran is kept for the results. Off (a race of the usual length): no plans, the wear and the AI's
+// the next planned one and the rest is made again from there (by the car's own wear); heavy damage
+// brings a stop at once; every set a car ran is kept for the results. Off (a race of the usual length): no plans, the wear and the AI's
 // tyres as before (the golden references).
 //   node tests/strategy.test.js
 'use strict';
@@ -94,19 +94,19 @@ const stints = (p, N) => p.at.map((x, i) => x - (i ? p.at[i - 1] : 0)).concat([N
 }
 
 // 6. the stop (a long race at Pembrey, 12 laps): asked at the way in on the planned lap (not a lap before, however many others are on their
-// way in); behind the safety car within the window; with heavy damage at once; never on the last lap
+// way in), not earlier within its window; with heavy damage at once; never on the last lap
 {
   const r = mk('pembrey', { flags: true }), T = r.track, L = T.len, P0 = T.def.pit, N = r.laps, AI = AIof(r);
   const at = (c, lap, m) => { c.dist = lap * L + P0[1] - m; c.vx = c.vz = 0; c.pitWant = false; r._stratStep(c); return c.pitWant; };   // (m metres before the way in on that lap)
   const A = AI.find(c => c.st.at[0] >= 2), B = AI.find(c => c.st.win[0][0] < c.st.at[0]);
   const early = at(A, A.st.at[0] - 1, 60), on = at(A, A.st.at[0], 60), far = at(A, A.st.at[0], 400);
   const others = AI.filter(c => c !== A); others.forEach(c => { c.pitWant = true; c.inPit = false; }); const pack = at(A, A.st.at[0], 60); others.forEach(c => { c.pitWant = false; });
-  const lo = B.st.win[0][0], noSc = at(B, lo, 60); r.fl.sc = { state: 'out' }; const sc = at(B, lo, 60); r.fl.sc = null;
+  const lo = B.st.win[0][0], win = at(B, lo, 60);
   A.dmg = 0.6; const dmg = at(A, 1, 60), last = at(A, N, 60); A.dmg = 0;
   check('in at the way in on the planned lap (60 m before it), not a lap before, not 400 m before; also with all the others on their way in',
     !early && on && !far && pack, `${txt(A)}: lap ${A.st.at[0] - 1} ${early}, lap ${A.st.at[0]} ${on} (400 m: ${far}, the others on their way: ${pack})`);
-  check('the safety car out: a stop in its window comes early (a cheap one); heavy damage: in at once, but never on the last lap',
-    !noSc && sc && dmg && !last, `${txt(B)} window ${B.st.win[0].join('-')}: lap ${lo} ${noSc}, under the safety car ${sc}; damaged on lap 1 ${dmg}, on the last ${last}`);
+  check('the window alone brings no stop forward; heavy damage: in at once, but never on the last lap',
+    !win && dmg && !last, `${txt(B)} window ${B.st.win[0].join('-')}: lap ${lo} ${win}; damaged on lap 1 ${dmg}, on the last ${last}`);
 }
 
 // 7. a stop made (Race.pitStep, the crew done): on the planned lap the planned tyres, the plan goes on; an early one counts as the planned
