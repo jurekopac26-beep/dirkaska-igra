@@ -248,5 +248,17 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('over the leg below (a drop of 4 to 16 m) the retaining wall holds a car, at any angle and speed: nobody falls here', T.fallAt.every(A => A.every(v => !v)) && deep.every(x => x.deep < 0) && deep.filter(x => x.wall > 0).length > 24, Math.max(...deep.map(x => x.deep)).toFixed(1) + ' m past its line at the most');
 }
 
+// 1. 1. 2027 (P26): the road goes on past its end, as the real one does. Only drawn (krNaprej in js/world-mapileng.js): a car is stopped at the road's end by js/core.js as before, in front of the concrete blocks
+{
+  const { out } = require('./lib/svet.js').buildWorld(C, 'mapileng'), S = out.naprej || [], e = T.N - 1, a = S[0], z = S[S.length - 1];
+  check('past the road\'s end the drawn road goes on from its last sample, in its direction and at its height', S.length > 60 && Math.hypot(a.x - T.px[e], a.z - T.pz[e]) < 0.01 && Math.abs(a.y - T.hy[e]) < 0.01 && a.tx * T.tx[e] + a.tz * T.tz[e] > 0.999);
+  const gr = S.slice(1).map((s, k) => (s.y - S[k].y) / (s.q - S[k].q));
+  check('it runs on for 250 m or more, without a step and nowhere steeper than 16 %', z.q >= 250 && gr.every(g => Math.abs(g) < 0.16), `${z.q.toFixed(0)} m, down by ${(a.y - z.y).toFixed(1)} m, steepest ${(100 * Math.max(...gr.map(Math.abs))).toFixed(1)} %`);
+  const over = Math.max(...S.slice(1).flatMap(s => [-1, -0.5, 0, 0.5, 1].map(u => out.groundH(s.x + s.nx * s.w * u, s.z + s.nz * s.w * u) - s.y)));
+  check('the ground stays under its asphalt', over < -0.05, `${over.toFixed(2)} m at the most`);
+  let bare = 0, past = 0; out.root.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.uv) return; if (m.material === out.asphaltMat) bare++; if (m.material === out.cestaMat) { const U = m.geometry.attributes.uv; for (let k = 0; k < U.count; k++) if (U.getY(k) * 8 > T.len + 200) past++; } });
+  check('it is worn as the road is, and the road before it kept its wear (js/world-cesta.js)', !bare && past > 0, `${bare} plain pieces of asphalt`);
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;

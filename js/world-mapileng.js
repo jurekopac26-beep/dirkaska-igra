@@ -49,6 +49,11 @@
       lines: { centre: [0.93, 0.93, 0.89], dash: [3, 5], edge: [1, 1, 0.98], rob: 0.9 },   // (round 14: the solid white edge lines, QCVN 41's line 3.1; rob: m from the asphalt's edge to their inner side, clear of its broken edge and the gravel over it)
       bankina: [[0.34, 0.415, 0.2], [0, 0, 0, 0.35, 0.8, 0.9, 0.75]],   // (round 14: the verge under grass and weeds, only the strip at the asphalt bare: the green, how much of it in the shoulder's seven columns)
       paraBk: [[464, 528, -1], [3044, 3076, -1], [762, 814, 1]],
+      // the road on past its end at the blocks, drawn only (P26): [x, z, height over the road's end], the line of the QL.4C by OSM way 321471537, beside the leg above 3-6 m further out than in
+      // nature (the track's verges are wider than the real ones); the heights by the DEM where the 10 % down reaches it. hw: half the asphalt [at the blocks, further on], sh, br: the shoulder, the verge
+      naprej: { p: [[1978.3, 835.4, 0], [1981.3, 830.9, -0.2], [1985.5, 827.5, -0.5], [1989.2, 825.8, -0.85], [2003.3, 821, -2.2], [2012.5, 817.9, -3.2], [2022, 815, -4.2], [2031.5, 814.2, -5.1], [2040.5, 816.4, -6.1],
+          [2047.5, 821.8, -7.1], [2052.3, 829.5, -8.1], [2058.9, 843.4, -9.7], [2066, 863.8, -12], [2077, 893, -15.1], [2088.6, 917.2, -17.1], [2102.6, 935.1, -17.6], [2118.2, 949.6, -18.3], [2152.3, 980.5, -19.7], [2178.5, 999.7, -22.2]],
+        hw: [4.5, 3.7], sh: [[0, 0.034], [0, 0.026], [0.45, -0.02], [0.75, -0.05], [1.05, -0.09], [1.35, -0.13], [1.7, -0.18]], br: [[2.2, -0.26], [2.8, -0.34], [3.5, -0.4]] },
       para: { stone: [0.7, 0.7, 0.68], top: [0.86, 0.86, 0.84], hp: [0.8, 0.16, 0.13], back: [0.56, 0.56, 0.54], wall: [0.56, 0.56, 0.54], cope: [0.72, 0.72, 0.7] },
       rocks: { main: [[0.48, 0.48, 0.46], [0.54, 0.535, 0.505], [0.42, 0.425, 0.41], [0.59, 0.585, 0.555]], alt: [[0.39, 0.385, 0.355], [0.45, 0.435, 0.395]], karst: 1, zleb: 1 },
       // the karst's scrub, 1-3 m, and a single tree here and there (the crowns' heights by the canopy height map: under 2 m almost everywhere
@@ -597,6 +602,28 @@
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
 
+  /* the road past its end (LK.naprej): a smooth line through the points. S: its stations { x, z, y, tx, tz, nx, nz, q the distance from the end, w half the asphalt }, near(x, z): the nearest place
+     on it { d, q, y, w } or null (over 30 m away), tla(x, z, h): the ground h bent to its bed, no change where a car can get to (the leg above within its barriers, the road before the end) */
+  function krNaprej(T, L) {
+    const iE = T.N - 1, x0 = T.px[iE], z0 = T.pz[iE], y0 = T.hy[iE], tx = T.tx[iE], tz = T.tz[iE], V = [[x0 - tx * 3, z0 - tz * 3, 0], [x0, z0, 0], ...L.p], S = [], n = V.length;
+    V.push(V[n - 1].map((v, k) => 2 * v - V[n - 2][k]));
+    const cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), F = [];
+    for (let k = 1; k < n - 1; k++) { const m = Math.max(2, Math.ceil(Math.hypot(V[k + 1][0] - V[k][0], V[k + 1][1] - V[k][1]))); for (let j = 0; j < m; j++) F.push([0, 1, 2].map((e) => cr(V[k - 1][e], V[k][e], V[k + 1][e], V[k + 2][e], j / m))); }
+    F.push(V[n - 1]);
+    let q = 0, nx = 0; for (let k = 0; k < F.length; k++) { if (k) q += Math.hypot(F[k][0] - F[k - 1][0], F[k][1] - F[k - 1][1]); if (q < nx && k < F.length - 1) continue; nx = q + 1.9 + 2 * sstep(70, 130, q); S.push({ x: F[k][0], z: F[k][1], y: y0 + F[k][2], q }); }
+    for (let k = 0; k < S.length; k++) { const a = S[Math.max(0, k - 1)], b = S[Math.min(S.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z), e = S[k]; e.tx = k ? (b.x - a.x) / l : tx; e.tz = k ? (b.z - a.z) / l : tz; e.nx = -e.tz; e.nz = e.tx;
+      e.w = lerp(L.hw[0], L.hw[1], sstep(8, 60, e.q)); }
+    const bb = [1e9, 1e9, -1e9, -1e9]; for (const e of S) { bb[0] = Math.min(bb[0], e.x - 30); bb[1] = Math.min(bb[1], e.z - 30); bb[2] = Math.max(bb[2], e.x + 30); bb[3] = Math.max(bb[3], e.z + 30); }
+    const near = (x, z) => { if (x < bb[0] || x > bb[2] || z < bb[1] || z > bb[3]) return null; let d2 = 900, r = null;
+      for (let k = 0; k < S.length - 1; k++) { const a = S[k], b = S[k + 1], ux = b.x - a.x, uz = b.z - a.z, t = clamp(((x - a.x) * ux + (z - a.z) * uz) / (ux * ux + uz * uz), 0, 1), dx = x - a.x - ux * t, dz = z - a.z - uz * t, e = dx * dx + dz * dz;
+        if (e < d2) { d2 = e; r = { d: Math.sqrt(e), s: dx * a.nx + dz * a.nz < 0 ? -1 : 1, q: lerp(a.q, b.q, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t) }; } }
+      return r; };
+    const doseg = (x, z) => { let m = 1e9; for (let i = iE - 90; i <= iE - 11; i++) { const dx = x - T.px[i], dz = z - T.pz[i], e = Math.hypot(dx, dz) - (dx * T.nx[i] + dz * T.nz[i] > 0 ? T.br[i] : T.bl[i]); if (e < m) m = e; } return m; };   // (m past the barriers of the leg above)
+    const tla = (x, z, h) => { const al = (x - x0) * tx + (z - z0) * tz; if (x < bb[0] || x > bb[2] || z < bb[1] || z > bb[3]) return h; const e = near(x, z); if (!e || e.q < 60 && al < 0.5) return h;
+      const f = sstep(0, 26, e.q), p = lerp(e.s < 0 ? T.bl[iE] + 2 : T.br[iE] + 2, e.w + 3.4, f), W = (1 - sstep(p, p + 9, e.d)) * sstep(0.2, 2.4, doseg(x, z)) * (e.q < 60 ? sstep(0.5, 4, al) : 1); return W > 0 ? lerp(h, e.y - 0.4, W) : h; };
+    return { S, near, tla, L: S[S.length - 1].q };
+  }
+
   function buildMapileng(scene, tex, opts, look) {
     LK = look; if (LK.pob) krBranja();
     const R = rng(LK.seed), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
@@ -606,6 +633,7 @@
     vrPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS;
     P.c1 = valueNoise2(921, 150); P.c2 = valueNoise2(922, 64); P.c3 = valueNoise2(923, 90); P.c4 = valueNoise2(924, 120); P.c5 = valueNoise2(925, 26);
+    const NP = LK.naprej ? krNaprej(T, LK.naprej) : null; if (NP) P.hfix = (x, z, h) => NP.tla(x, z, h);   // (before the first look at the ground: its heights are kept)
     P.fin = [T.px[T.finishIdx], T.pz[T.finishIdx]];
     // the footpaths (def.paths: [x, z, ...]): their points and a hash of their segments
     PA = null;
@@ -622,6 +650,7 @@
     const excl = [], eh = new Map(), EHC = 32;   // exclusion circles (crowds, plots, signs) for the plants and the rocks, hashed
     const exclPush = (x, z, r) => { const e = { x, z, r }; excl.push(e); for (let a = Math.floor((x - r) / EHC); a <= Math.floor((x + r) / EHC); a++) for (let b = Math.floor((z - r) / EHC); b <= Math.floor((z + r) / EHC); b++) { const k = a + ',' + b; let L = eh.get(k); if (!L) eh.set(k, L = []); L.push(e); } return e; };
     const excluded = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); if (!L) return false; for (let k = 0; k < L.length; k++) { const e = L[k], dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
+    if (NP) for (const e of NP.S) exclPush(e.x, e.z, e.w + 2.4);   // (the road past its end)
 
     /* ---- the retaining walls between the legs of the hairpins (as js/world-prelaz.js builds them): the game's road is wider than the real one
        (9 m against ~6 m), so where two legs lie close the lower one's barrier comes within a few metres of the upper one's and the climb between
@@ -904,6 +933,36 @@
       }
       if (SR) { const sM = aMat.clone(), mok = sM.color.multiplyScalar; sM.color.multiplyScalar = function (k) { if (krNiz()) return mok.call(this, 1 - (1 - k) * 0.35); const e = (1 - k) / 0.36; mok.call(this, 1); this.r *= 1 + 0.18 * e; this.g *= 1 + 0.15 * e; this.b *= 1 + 0.03 * e; return this; };   // (round 12: the film of water darkens the worn, dusty strips as much as the new asphalt, a black band across the grass at 1400 m: their own colour makes up for part of it in the rain; NIZKA has no film, there they only darken less)
         for (const g of SR.asfalt(API.RB, krGCol)) { const m = addM(g, sM); if (m) m.userData.stranska = 1; } }   // (their strips: a clone of the asphalt's material)
+      if (NP) {   /* the road past its end (P26, drawn only): the last sample's section narrows into a plain one within 26 m (LK.naprej.sh, br), the lines go on in phase, the colours are the road's own,
+          mirrored about its end; the verge never under the ground as drawn, its edge on it and in its colour. The same materials and keys as the road: joined with it (krZdruzi) */
+        const S = NP.S, NL = LK.naprej, sE = (N - 1) * T.ds, m0 = (q) => Math.max(0, N - 1 - Math.round(q / T.ds)), pN = (e, o, y) => [e.x + e.nx * o, e.y + y, e.z + e.nz * o];
+        const atQ = (q) => { let k = 0; while (k < S.length - 2 && S[k + 1].q < q) k++; const a = S[k], b = S[k + 1], t = clamp((q - a.q) / (b.q - a.q), 0, 1), r = { q }; for (const c of ['x', 'z', 'y', 'nx', 'nz', 'w']) r[c] = lerp(a[c], b[c], t); return r; };
+        const reb = S.map((e) => [-1, 1].map((side, si) => { const f = sstep(0, 26, e.q), i = m0(e.q), A = robP[si][N - 1], V = vp[si][N - 1], r = [], g = 0.35 * sstep(4, 20, e.q) * P.n2(e.x * 0.3 + side * 9, e.z * 0.3);
+          for (let m = 0; m < 10; m++) { const a = m < 7 ? A[m] : V[m - 5], t = m < 7 ? NL.sh[m] : NL.br[m - 7], o = lerp(a[0] - w, m < 1 ? -0.3 * g : t[0] + (m > 2 ? g : 0), f) + e.w, X = pN(e, side * o, lerp(a[1], t[1], f)), G = m > 2 ? caGround(X[0], X[2]) : -1e9;
+            let c = m < 7 ? robP[si][i][m][2] : vc[si][i][m - 5]; if (m > 6 && e.q > 0) { const z = krGCol(X[0], X[2]), u = f * (m - 6) / 3; c = [0, 1, 2].map((k) => lerp(c[k], z[k], u)); }
+            if (e.q > 0) { if (m === 9) X[1] = lerp(X[1], G + 0.03, sstep(0, 8, e.q)); else if (X[1] < G + 0.02) X[1] = G + 0.02; } r.push([X, c]); }
+          return r; }));
+        /* js/world-cesta.js wears a mesh only if four fifths of its vertices lie on the road by their UVs, and its paint only if nothing off the road is as bright (0.86). So the asphalt here is one indexed
+           sheet of two columns, joined with the road's last piece (that piece's sphere: the same cell): the wear runs on over it. And the lines are a shade under that white */
+        { const last = root.children.filter((m) => m.userData.zd === 'a').pop(), n = S.length, A = { position: [], normal: [], color: [], uv: [] }, I = [], g = new THREE.BufferGeometry();
+          for (let k = 0; k < n; k++) { const e = S[k], a = S[Math.max(0, k - 1)], b = S[Math.min(n - 1, k + 1)], gr = (b.y - a.y) / (b.q - a.q), l = Math.hypot(1, gr), c = shade(m0(e.q), 0);
+            for (const sd of [-1, 1]) { A.position.push(...pN(e, sd * e.w, 0.02)); A.normal.push(-gr * e.tx / l, 1 / l, -gr * e.tz / l); A.color.push(...c); A.uv.push((sd + 1) * w / tileL, (sE + e.q) / tileL); }
+            if (k) I.push(2 * k - 2, 2 * k - 1, 2 * k + 1, 2 * k - 2, 2 * k + 1, 2 * k); }
+          for (const a in A) g.setAttribute(a, new THREE.Float32BufferAttribute(A[a], a === 'uv' ? 2 : 3)); g.setIndex(I);
+          const c = (last.geometry.boundingSphere || (last.geometry.computeBoundingSphere(), last.geometry.boundingSphere)).center.clone(); g.boundingSphere = new THREE.Sphere(c, Math.max(...S.map((e) => c.distanceTo(new THREE.Vector3(e.x, e.y, e.z)) + w)));
+          addM({ geometry: () => g }, aMat).userData.zd = 'a'; }
+        const bel = (c) => { const k = 0.85 / Math.max(...c); return c.map((v) => v * Math.min(1, k)); }, cE = bel(LN.edge), cC = bel(LN.centre);
+        for (let c0 = 0; c0 < S.length - 1; c0 += 30) { const gl = new GB(), gs = new GB(true), gv = new GB(true);
+          for (let k = c0; k < Math.min(c0 + 30, S.length - 1); k++) { const a = S[k], b = S[k + 1];
+            for (const sd of [-1, 1]) { const o = (e, d) => sd * (e.w - eR + d); gl.quadUp(pN(a, o(a, 0), 0.036), pN(a, o(a, 0.2), 0.036), pN(b, o(b, 0.2), 0.036), pN(b, o(b, 0), 0.036), [cE, cE, cE, cE]); }
+            for (let si = 0; si < 2; si++) { const A = reb[k][si], B = reb[k + 1][si];
+              for (let m = 0; m < 9; m++) { const Q = [A[m], A[m + 1], B[m + 1], B[m]], X = Q.map((z) => z[0]); (m < 6 ? gs : gv).quadUp(...X, Q.map((z) => z[1]), X.map(m < 6 ? suv : wuv)); } } }
+          const qa = S[c0].q, qb = S[Math.min(c0 + 30, S.length - 1)].q, D = LN.dash[0] + LN.dash[1];   // (the centre's dashes)
+          for (let s = Math.floor((sE + qa) / D) * D; s < sE + qb; s += D) { const a = Math.max(qa, s - sE), b = Math.min(qb, s + LN.dash[0] - sE); if (b - a < 0.05) continue; const m = b - a > 1.6 ? 2 : 1;
+            for (let u = 0; u < m; u++) { const e = atQ(lerp(a, b, u / m)), g = atQ(lerp(a, b, (u + 1) / m)); gl.quadUp(pN(e, -0.07, 0.036), pN(e, 0.07, 0.036), pN(g, 0.07, 0.036), pN(g, -0.07, 0.036), [cC, cC, cC, cC]); } }
+          const zd = (m, k) => { if (m) m.userData.zd = k; return m; }; zd(addM(gl, lMat), 'c'); zd(addM(gs, sMat), 'b');
+          const mv = zd(addM(gv, gMat), 'v'); krNorMix(mv.geometry, (q) => 0.7 * sstep(0.45, 0.65, mv.geometry.attributes.normal.getY(q))); }
+      }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1], wht = [0.94, 0.93, 0.88];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
         gq.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [W1, W1, W1, W1], [[0, 0], [uM, 0], [uM, 0.5], [0, 0.5]]); }
@@ -921,6 +980,7 @@
        they lie on the ground and on the verge, not over the asphalt. keepT: [x, z, r] kept clear of the field terraces' steps (the side roads' strips too, they lie on the slope as it is: 5.4 m past
        their edge, not the cell's diagonal: the terraces beside the way to the memorial stay, no step reaches the strip: 1340 points measured) ---- */
     const laneM = [], plazaX = [], keepT = SR ? SR.krogi.map(k => { let h = -1e9; for (const g of srB) for (let o = 0; o < g.P.length; o += 3) if (Math.hypot(g.P[o] - k[0], g.P[o + 2] - k[1]) < k[2] + 0.5) h = Math.max(h, g.P[o + 1]); return [k[0], k[1], k[2] - 1.8 + 5.4, h]; }) : [];   // (the fourth: the strip's height there)
+    if (NP) for (const e of NP.S) keepT.push([e.x, e.z, e.w + 3.4 + VRC * 1.42]);
      let nLane = 0, nPlaza = 0;
     if ((def.lanes || []).length || (def.plazas || []).length) {
       const gL = new GB(true), con = [0.56, 0.55, 0.52], dirtC = LK.pal.path, grav = [0.62, 0.605, 0.555], RL = rng(LK.seed + 80);
@@ -1712,6 +1772,7 @@
     krMali(root, 110, 9000, (m) => m.name === 'terr'); krMali(sceneryGroup, 220, 10000, (m) => m.material === matV && m.castShadow);
     for (const m of root.children) if (m.userData.zd === 'v' && !m.castShadow) out.hrbet += krHrbet(m.geometry, oci);
     krZdruzi(root, (m, c) => m.userData.zd && m.userData.zd + Math.floor(c.x / (m.userData.zd === 'c' ? 2 * KR_CE : KR_CE)) + ',' + Math.floor(c.z / (m.userData.zd === 'c' ? 2 * KR_CE : KR_CE))); for (const m of root.children) delete m.userData.zd;
+    if (NP) out.naprej = NP.S;   // (the road past its end, read by the test)
     out.stats = { trees: nTrees, shrubs: nShrubs + nScrub, tiles: P.G.on.reduce((a, b) => a + b, 0), farTiles: nFar, buildings: nBld, rails: +(nRail / (2 * N)).toFixed(3), walls: nWall, views: views.length, marks: nMarks, boards: nBoards, gates: nGates, karst: nKarst, far: !!FAR };   // (read by the tests)
     if (LK.rocks.ledges) out.stats.ledges = nLedge; if (LK.extras) out.stats.extras = nX; if ((def.bld || []).length) Object.assign(out.stats, { bldMoved: nBldMoved, bldOut: nBldOut });
     if (LK.terr) Object.assign(out.stats, { terr: nTerr, terrWalls: nTerrW });
