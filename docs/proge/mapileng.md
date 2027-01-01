@@ -75,6 +75,13 @@ Okolica (lasten graditelj `buildMapileng` v `js/world-mapileng.js` s slogom `KR.
   2. Zunanji rob bankine: trava na njem prevzame barvo in grmičevje pobočja za njo, zato ob cesti ni več svetlega rumenozelenega traku.
   3. Meglica v kanjonu po potrjeni možnosti B: bližnje pobočje je čisto, meglica se začne šele 45 do 120 m od ceste in je redkejša; v dežju se zgosti kot prej.
   Na NIZKI so kamen in robovi kot po krogu 18 (tekstura se tam ne naloži). Obremenitev ostane kot po krogu 18: 123 klicev risanja in 418 tisoč oglišč na sliko (meji 137 in 467 tisoč).
+- **Videz, krog 20: hiši na prelazu, visoka trava in grmovje** (1. 1. 2027, P18, 4. krog, samo videz v `js/world-mapileng.js`; trasa, širina, ograje, trki in vožnja enaki). Primerjano s fotografijami prelaza in z opisi hiš na planoti Đồng Văn:
+  1. Muzej in kavarna: kamnit podstavek, vrata, okna z naoknicami, na muzeju streha iz vrst sivih strešnikov, na kavarni ravna streha z ograjo. Prej sta bila gola kvadra. Kritina iz vrst strešnikov je na planoti Đồng Văn običajna (VietnamPlus, opisa hiš iz zbite zemlje); zunanjosti teh dveh stavb dovoljeni viri ne opisujejo, zato ostajata splošni in brez napisov.
+  2. Visoka trava: v skupinah za robom ceste rastejo do dva metra visoki šopi, kakršni so na fotografijah ob cesti in stezah.
+  3. Grmovje: olivno zeleno brez živo svetlih konic, v štirih odtenkih; oranžnih poganjkov ob cesti ni več.
+  4. Rob trate pod ploščadjo pri 855 m: bankina in brežina prevzameta barvo in svetlobo pobočja, prej je bila med njima ravna ostra črta.
+  5. Apnenec na tleh v dežju potemni; pozimi skale nimajo več zlatega odseva, stranski poti in steza pa so pod snegom s kolesnicama.
+  6. Obremenitev: merilo na telefonu 124 klicev in 430 tisoč oglišč na sliko (meji 138 in 480), brez napak v senčnikih na vseh treh stopnjah, v dežju, ponoči in pozimi.
 - **Še neuporabljeno iz OpenStreetMap**: vhod v jamo (~350 m od ceste), drugo razgledišče na koncu steze nad prepadom (~130 m) in betonska pot nad prepadom (~210 m) so dlje od 60 m in jih igra ne riše posebej.
 - **Fotografije**: videz je narejen po podatkih (OpenStreetMap, ESA WorldCover, višinski model) in splošnem poznavanju kraja, brez Google Maps, Google Earth ali Street View; barve pobočij, grmičevje, jarek in asfalt so od kroga 2 primerjani s fotografijami z odprto licenco (»Zasluge«), ki v igri niso uporabljene.
 - **Približki**: drevesa, koruza, grmičevje, skale in kamni so razporejeni po rabi tal in naklonu, ne po resničnih legah. Spomenik, svetišče, muzej in kavarna so generični (lega iz OpenStreetMap, oblika splošna); terasa razgledišča stoji ob cesti (v OpenStreetMap je točka na cesti sami).
