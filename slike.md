@@ -43,3 +43,11 @@ Posneto med pravo dirko v začasnem skupnem drevesu z vejo `vreme/changing-P30-0
 - 1200 m (0,26 dirke, še suho): `p31-1200-suho.jpg`
 - 2060 m (0,44 dirke, dež, mokra cesta): `p31-2060-dez.jpg`
 - 2540 m (0,55 dirke, rahel dež s soncem in mavrico): `p31-2540-dez.jpg`
+
+## 4. krog (koda `527f4b723`, prej je 3. krog `ad577e9d5`)
+
+- 3400 m: `k4-3400-prej.jpg`, `k4-3400-zdaj.jpg`: plasti peščenjaka imajo odlomljene, poševne vogale, prej pravokotne konce kot škatle.
+- 3800 m: `k4-3800-prej.jpg`, `k4-3800-zdaj.jpg`: mirnejša skala s tankimi, prekinjenimi sencami med plastmi, prej debele temne fuge.
+- 860 m, NIZKA: `k4-0860-nizka-prej.jpg`, `k4-0860-nizka-zdaj.jpg`: pobočje proti morju je poraslo, prej gladka rjava ploskev s temnimi kroglami.
+- 3600 m, NIZKA: `k4-3600-nizka-prej.jpg`, `k4-3600-nizka-zdaj.jpg`: isto na pobočju ob peščenjaku.
+- 3800 m, NIZKA: `k4-3800-nizka-prej.jpg`, `k4-3800-nizka-zdaj.jpg`: isto ob zadnjih ovinkih.
