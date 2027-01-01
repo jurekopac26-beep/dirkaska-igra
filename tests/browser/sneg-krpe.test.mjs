@@ -42,8 +42,9 @@ try {
     const d = await drive(page, 0.4), d2 = await drive(page, -1.1), c = await look(page, W); await save(id + '-sneg-sledi', c.url);
     T.check(id + ': the wheels leave tracks', d.after > d.before + 500 && d2.after > d.after, `${d.before} -> ${d.after} -> ${d2.after} dark texels`);
     const w = await wait(page, 20000); T.check(id + ': the tracks stay (20,000 frames later)', w >= d2.after, String(w));
-    const n = await page.evaluate(() => { const r = __game.race; SnegKrpe.attach(r, Render.scene); let m = 0; for (const p of SnegKrpe.info.P) for (let q = 0; q < p.px.length; q += 4) if (p.px[q] < 200) m++; const P = SnegKrpe.info.pieces; SnegKrpe.attach(null, Render.scene); return { m, P, gone: !SnegKrpe.info && !Render.scene.getObjectByName('sneg-krpe') }; });
+    const n = await page.evaluate(() => { const r = __game.race; SnegKrpe.attach(r, Render.scene); let m = 0; for (const p of SnegKrpe.info.P) for (let q = 0; q < p.px.length; q += 4) if (p.px[q] < 200) m++; const P = SnegKrpe.info.pieces; SnegKrpe.attach(null, Render.scene); const gone = !SnegKrpe.info && !Render.scene.getObjectByName('sneg-krpe'); SnegKrpe.step(r, Render.scene); return { m, P, gone, late: SnegKrpe.info ? SnegKrpe.info.pieces : 0 }; });
     T.check(id + ': a new race starts on fresh snow, nothing left of the old one', n.m < 50 && n.gone, JSON.stringify(n));
+    T.check(id + ': the snow that comes during a winter race brings them too', n.late === n.P, String(n.late));
     T.check(id + ': no page errors', !errors.length && !dry.errors.length, errors.concat(dry.errors).slice(0, 3).join(' | ')); await page.close();
   }
 } finally { await browser.close(); await srv.close(); }
