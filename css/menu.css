@@ -1144,7 +1144,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zem-kind[aria-pressed="true"] { border-color: #fff; color: #0b1220; background: linear-gradient(180deg, rgb(var(--vc)), rgba(var(--vc), .78)), #0b1220; }
 .zem-kind[aria-pressed="false"] { border-color: rgba(var(--vc), .45); } .zem-kind[aria-pressed="false"] svg { opacity: .6; }
 .zem-k-dirkalisce { top: calc(14px + var(--st)); } .zem-k-trava { top: calc(68px + var(--st)); } .zem-k-mivka { top: calc(122px + var(--st)); } .zem-k-sneg { top: calc(176px + var(--st)); } .zem-k-nevarne { top: calc(230px + var(--st)); }
-.zem-k-nevarne[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #23262c, rgb(var(--vc))); }   /* (the dark roads: black, so the road on it is white) */
+.zem-k-nevarne[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #23262c, rgb(var(--vc))); } .zem-k-nevarne[aria-pressed="false"] svg { opacity: 1; }   /* (the dark roads: black, so the road on it is white; off: the black sign at full strength, readable on the grey) */
 .zp, .zl { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .zp { width: 0; height: 0; pointer-events: auto; cursor: pointer; }
 .zp::before { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; }   /* (a finger's target) */
