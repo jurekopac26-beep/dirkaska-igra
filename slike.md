@@ -29,3 +29,10 @@ Pari:
 - `2060-prej.jpg` / `2060-potem.jpg`: 2060 m, Zadnji zavoji: palma in tapija levo.
 - `2250-prej.jpg` / `2250-potem.jpg`: 2250 m, Ravnina proti jugu: tla v senci oblaka.
 - `2420-prej.jpg` / `2420-potem.jpg`: 2420 m, Griči na zahodu: tla pred ciljem.
+
+## Združitev z vejo gledalcev (1. 1. 2027)
+
+Prej = P18, 1. krog (`75b3ae2`); potem = združeno (`bc5eb4c`): brez nevidne ograje in nasipa ob cesti (K1697), gledalci vsaj 12 m od asfalta (K1710, B). Številka v imenu je razdalja v metrih.
+
+- `zdruz-0200`, `0400`, `0860`, `1200`, `2330`: nasipov levo in desno od bankine ni več.
+- `zdruz-1860`, `1885`, `2060`: gledalci stojijo dlje od ceste.
