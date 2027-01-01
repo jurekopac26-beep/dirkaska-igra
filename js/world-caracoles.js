@@ -166,8 +166,8 @@
     if (CAT) { const wg = Math.min(1, gr + sh), ws = Math.min(se, 1 - wg), wb = 1 - wg - ws, T0 = CAT.trava, T1 = CAT.golo, T2 = CAT.pozidano;   // (Realizem G: the
       // measured hue on the scree, the rock and the bunch grass, by WorldCover's class; the snow and the trodden verge below keep the game's own)
       R *= T0[0] * wg + T1[0] * wb + T2[0] * ws; G *= T0[1] * wg + T1[1] * wb + T2[1] * ws; B *= T0[2] * wg + T1[2] * wb + T2[2] * ws; }
-    if (NAS) { const g = caProga(x, z), kp = 0.35 + 0.65 * sstep(0.1, 0.3, hz), a = g[0] * kp, b = g[1] * kp, v = (1 + 0.15 * b) * (1 - 0.16 * st);   // (st: the steep rock darker and greyer. The scree's streaks: a > 0 rust to purple, a < 0 grey-green; b paler or darker)
-      R *= CA_TON[0] * v * (1 + (a > 0 ? 0.045 : 0.026) * a + 0.015 * b); G *= CA_TON[1] * v * (1 + (a > 0 ? -0.028 : -0.01) * a); B *= CA_TON[2] * v * (1 + (a > 0 ? -0.018 : 0.012) * a - 0.02 * b + 0.04 * st); }
+    if (NAS) { const g = caProga(x, z), kp = 0.35 + 0.65 * sstep(0.1, 0.3, hz), a = g[0] * kp, b = g[1] * kp, v = (1 + 0.15 * b) * (1 - 0.16 * st);   // (st: the steep rock darker and greyer. The scree's streaks: a > 0 rust brown, a < 0 grey-green; b paler or darker)
+      R *= CA_TON[0] * v * (1 + (a > 0 ? 0.03 : 0.026) * a + 0.015 * b); G *= CA_TON[1] * v * (1 + (a > 0 ? -0.016 : -0.01) * a); B *= CA_TON[2] * v * (1 + (a > 0 ? -0.03 : 0.012) * a - 0.02 * b + 0.04 * st); }
     const sn = caSnow(x, z, A, ny, sz); R = lerp(R, CA_SNC[0], sn); G = lerp(G, CA_SNC[1], sn); B = lerp(B, CA_SNC[2], sn);
     if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - sn), E = NAS ? CA_ROB : CA_ROB0; R = lerp(R, E[0], t); G = lerp(G, E[1], t); B = lerp(B, E[2], t); }
     CACOL[0] = R; CACOL[1] = G; CACOL[2] = B; return CACOL;
@@ -696,7 +696,7 @@
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), vMat = caWallMat(SL ? caGrusMat(SL.mat(), 'slE', 'slW') : new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true }));
-    if (NAS && SL) vMat.map = caGrit();
+    if (NAS && SL) { vMat.map = caGrit(); vMat.userData.wet = true; vMat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.2 / 0.36); }; }   // (its own picture: js/world-realizem4.js knows the verge by the shared one and would leave it dry in the rain. So with the road, js/render.js applyRoad, but by the fifth that the land darkens)
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
