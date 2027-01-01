@@ -679,7 +679,7 @@
     const b = new AB(), U = [], R = rng(980 + kind % 10), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k], vr = (c) => { const k = 0.92 + R() * 0.16, w = (R() - 0.5) * 0.1; return [c[0] * k * (1 + w), c[1] * k, c[2] * k * (1 - w * 1.6)]; };
     if (kind === 0) {   // (35 vertices, 28 faces)
       const cs = [0.19, 0.245, 0.12], m = [0, 0.5, 0, 0.42, 0.45];
-      aTrunk(b, 0, -0.02, 0, 0.045, 0.5, 4, [0.3, 0.25, 0.19]);
+      aTrunk(b, 0, -0.02, 0, 0.04, 0.74, 4, [0.3, 0.25, 0.19]);   // (up into the top bough: ending under the crown it stood as a bare cone where only the boughs' undersides, not drawn, were seen)
       eSpray(b, U, [0.02, 0.77, -0.02], [0.1, 1, 0.05], 0.4, 0.27, 0.27, 0.13, 2, sh(cs, 1.08), m, 0.62, 1.2);
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + R() * 0.5, u = Math.cos(a), v = Math.sin(a), d = 0.24 + R() * 0.06; eSpray(b, U, [u * d, 0.55 + R() * 0.1, v * d], [u * 0.9, 1, v * 0.9], R() * TAU, 0.21 + R() * 0.03, 0.2 + R() * 0.03, 0.1, 2, vr(cs), m, 0.62, 1.2); }
     } else if (kind === 1) {   // (31 vertices, 26 faces)
@@ -1659,11 +1659,15 @@
        along the contour, the red earth between them; a plot in six lies fallow. The crops themselves are generic: OSM names none ---- */
     let nCrop = 0;
     if (def.lc) {
-      // a clump 1.5 m along its row: two low leafy heaps, 5 vertices each (the row reads as plants, not as a bar)
-      const fb = new AB(), top = [0.36, 0.47, 0.19], sd = [0.2, 0.29, 0.11];
-      for (const [cx, cz, w, h] of [[-0.38, 0.04, 0.3, 1], [0.4, -0.05, 0.27, 0.82]]) {
-        const a = fb.v(cx, h, cz, 0, 1, 0, top), e = [[-1.35, -0.2], [0.1, -1], [1.35, 0.25], [-0.15, 1]].map(([x, z]) => fb.v(cx + x * w, 0, cz + z * w, x * 0.5, 0.6, z * 0.8, sd));
-        for (let k = 0; k < 4; k++) fb.t(a, e[k], e[(k + 1) % 4], [cx, 0.2, cz]);
+      // a clump 1.5 m along its row: a low bed of dark turned earth that runs into the next one's, and on it leafy plants, each a rosette of five leaves
+      // round a raised heart (11 vertices; two plants on NIZKA, three above it): the row reads as planted ground, not as single cones on bare earth
+      const fb = new AB(), heart = [0.4, 0.52, 0.22], leafT = [0.31, 0.44, 0.17], leafI = [0.15, 0.23, 0.09], soil = [0.19, 0.135, 0.095], soilE = [0.235, 0.165, 0.115];
+      { const B = [-0.9, 0, 0.9].map((x, k) => [fb.v(x, -0.05, -0.47, 0, 0.8, -0.6, soilE), fb.v(x, 0.2, k === 1 ? 0.06 : -0.03, 0, 1, 0, soil), fb.v(x, -0.05, 0.47, 0, 0.8, 0.6, soilE)]);
+        for (let k = 0; k < 2; k++) for (let w = 0; w < 2; w++) { const a = B[k][w], b = B[k + 1][w], c = B[k + 1][w + 1], d = B[k][w + 1]; fb.t(a, b, c, [0, -2, 0]); fb.t(a, c, d, [0, -2, 0]); } }
+      for (const [cx, cz, w, h, t] of LOD.tier > 0 ? [[-0.53, 0.05, 0.43, 0.95, 0.3], [0.02, -0.06, 0.38, 0.8, 1.1], [0.54, 0.04, 0.45, 1, 2]] : [[-0.4, 0.04, 0.52, 0.95, 0.3], [0.4, -0.04, 0.49, 0.85, 1.4]]) {
+        const a = fb.v(cx, h, cz, 0, 1, 0, heart), e = [];
+        for (let k = 0; k < 10; k++) { const an = t + k * Math.PI / 5, tip = k % 2 === 0, r = w * (tip ? 1 + 0.18 * Math.sin(k * 2.3 + t) : 0.56), y = h * (tip ? 0.5 + 0.1 * Math.cos(k * 1.7 + t) : 0.62), c = Math.cos(an), q = Math.sin(an); e.push(fb.v(cx + c * r, y, cz + q * r, c * 0.45, 0.85, q * 0.45, tip ? leafT : leafI)); }
+        for (let k = 0; k < 10; k++) fb.t(a, e[k], e[(k + 1) % 10], [cx, -1, cz]);
       }
       const crop = new IChunks(fb.geometry(), tMatT, 96), L = def.lc, RF = rng(5871), PL = 22, maxC = Math.round(7000 * Math.min(1, dens)), reach = LOD.radius(60), tint = [[1, 1, 1], [0.86, 1, 0.84], [1.2, 1.08, 0.78], [0.82, 0.94, 1.04]];
       plots: for (let pz = L.z0 + PL / 2; pz < L.z0 + L.nz * L.cell; pz += PL) for (let px = L.x0 + PL / 2; px < L.x0 + L.nx * L.cell; px += PL) {
