@@ -434,6 +434,30 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine ceste, širine, fizika in 
 
 **Slike**: veja `slike/tapini-P18-0101`, mapa `krog1/` (pari z istih mest, seznam v `slike.md`). **Golden ni posodobljen** (`world` za `tapini`).
 
+## Videz, krog 9: podrobnosti (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa mesta, krošnje | veliko majhnih šopov listja, zgoraj svetlih, spodaj temnih, med njimi se vidi skozi | fotografije | večje kupole z eno raztegnjeno sliko | vsak šop je svoja ploščica, obrnjena proti kameri; notranjost temna, konci poganjkov svetli |
+| 60, 100 m, debla | lubje je sivo rjavo, pod krošnjo katere koli barve | fotografije | deblo je prevzelo barvo krošnje (rumeno ali modrikasto) | sivo rjavo z mahom; od krošnje prevzame samo svetlost |
+| 96 in 604 m, potoka čez cesto | strm gozdni potok med mahovnatimi balvani; raste tik do vode | lega: višinski model; videz **domneva** | raztegnjen siv trak | slapovi čez stopnje, tolmuni, mahovnati balvani, praproti čez vodo |
+| 108, 337, 690 m, plazovi | gola glina v brazdah, skrilavec in kepe ob vznožju, po robovih že raste | lega in velikost **domneva**; kamnina: karta; barva gline: fotografije | gladka oranžna ploskev | drobljiva glina z brazdami, kamni in kepe, nagnjeno deblo s koreninsko grudo, mlado rastje ob robu |
+| 390, 850 m, reka | gorska reka, ki pade približno 40 m na kilometer: pragovi iz balvanov, bela voda, temni tolmuni | padec: višinski model; pragovi **domneva** | siv pas s posameznimi belimi črtami, podoben cesti | pragovi na 5 do 17 m, pena se razteza v niti, rjavo zeleni tolmuni, skale; grmovje tik ob vodi, za njim drevesa; skupna tla ne gledajo več skozi vodo (SREDNJA in VISOKA) |
+| 20, 60, 430 m, grmi | nizko grmičje iz ločenih šopov | fotografije | križ dveh ploščic | šest ločenih šopov, vsak malo drugače obrnjen; na strmini ležijo po brežini, zato spodnji rob ni več raven |
+| 20, 430 m, strmina pod cesto | podrast je enako gosta kot drugod | fotografije | slika podrasti raztegnjena 3,8-krat (polovica mreže), ob koncu brežine luknje | slika razgrnjena po pobočju, raztezek 2,4; tik pod cesto je merilo v obe smeri enako (7 m); luknje zaprte (345 → 75 mest, vsa daleč od ceste) |
+| 100–250 m, druga stran soteske | sklenjen gozd; rjavih krošenj skoraj ni | Sentinel-2 | lažna soteska (skupna koda tam izkoplje strugo do 82 m globoko), rjave krošnje | gozd sledi višinskemu modelu; rjavkasta je ena krošnja od sto |
+| 200, 250 m, dno soteske | krošnje visoke od 13 do 31 m | karta višin krošenj | skoraj ravna ploskev z razmazano sliko | posamezna drevesa, visoka od 15 do 30 m (SREDNJA in VISOKA) |
+| vsa mesta, rob ceste | na eni strani visoka trava, drugod grmičje s suhimi stebli in listjem | fotografije | svetlo zelene lise in enakomeren oranžen pas listja | šopi trave z bilkami na temni podlagi, ponekod jih ni; listje v kupih, zamolklih barv |
+| 100, 430 m, plezalke okrog debel | listje z raztrganim robom, tik ob deblu | fotografije | ravni svetlo zeleni trakovi, podobni deskam | trakovi se prekrivajo z raztrganim robom, senčeni so okrog debla, vrhovi niso več svetlejši od okolice |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 1. kroga → zdaj): VISOKA 20 m 225/1038 → 225/1041 (že na izhodišču nad 900 tisoč), 60 m 174/888 → 174/893, 280 m 188/868 → 192/882, 517 m 182/872 → 187/898, 850 m 126/571 → 130/595; NIZKA 20 m 157/602 → 158/595, 60 m 155/629 → 156/623, 280 m 147/538 → 148/530, 604 m 132/497 → 134/491. Na VISOKI pri 60, 280 in 517 m prostora za nove predmete ni več.
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m); robovi senc na cesti so oglati (581, 645, 677 m); na NIZKI je druga stran soteske prazna; skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k2-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k2-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
