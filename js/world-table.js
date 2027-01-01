@@ -6,7 +6,7 @@
 // their cases. The place on the track, the line, the clear width and height under it, the timing, the lights' order
 // (out.dyn.lights) and everything a car can touch stay the world's own.
 //
-// A road (open, or a loop through a town): at the start a grey lattice portal, the five lamps in a case under its middle and START on both sides of them;
+// A road (open, or a loop through a town): at the start a grey lattice portal, the five lamps in a case under its middle and START in large letters on a board over them;
 // at a checkpoint two guyed poles behind the barriers with a yellow cloth on ropes between them, CP and the height above the sea on it; at the finish a red
 // inflatable arch. A permanent circuit: a lattice bridge over the whole track, the lamps under it. Nothing is written on them but START, CILJ (FINISH in the
 // English game) and CP.
@@ -46,9 +46,9 @@
       for (let k = 0; k < n; k++) { const j = (k + 1) % n; tri(id[2 * k], id[2 * k + 1], id[2 * j + 1]); tri(id[2 * k], id[2 * j + 1], id[2 * j]); }
     };
     const strip = (A, B, w, n, c) => { const [d] = axes(A, B), s = cross(d, n), h = w / 2, o = (p, q) => [p[0] + s[0] * h * q, p[1] + s[1] * h * q, p[2] + s[2] * h * q]; quad(o(A, -1), o(B, -1), o(B, 1), o(A, 1), n, c); };   // a flat bar facing n
-    const box = (a, u, l, sa, su, sl, c, o = {}) => {   // bottom middle (a, u, l); o.rot about the upright axis, o.top the top's colour, o.bot with a bottom, o.low the colour of the lower edge
+    const box = (a, u, l, sa, su, sl, c, o = {}) => {   // bottom middle (a, u, l); o.rot about the upright axis, o.top the top's colour, o.bot with a bottom, o.bare without its face (-l), o.low the colour of the lower edge
       const cs = Math.cos(o.rot || 0), sn = Math.sin(o.rot || 0), p = (x, y, z) => [a + x * sa / 2 * cs + z * sl / 2 * sn, u + y * su, l - x * sa / 2 * sn + z * sl / 2 * cs], n = (x, z) => [x * cs + z * sn, 0, -x * sn + z * cs], lw = o.low || c;
-      for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = n(x, z), q = x ? [[x, -1], [x, 1]] : [[-1, z], [1, z]], v0 = vert(p(q[0][0], 0, q[0][1]), m, lw), v1 = vert(p(q[1][0], 0, q[1][1]), m, lw), v2 = vert(p(q[1][0], 1, q[1][1]), m, c), v3 = vert(p(q[0][0], 1, q[0][1]), m, c); tri(v0, v1, v2); tri(v0, v2, v3); }
+      for (const [x, z] of o.bare ? [[1, 0], [-1, 0], [0, 1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = n(x, z), q = x ? [[x, -1], [x, 1]] : [[-1, z], [1, z]], v0 = vert(p(q[0][0], 0, q[0][1]), m, lw), v1 = vert(p(q[1][0], 0, q[1][1]), m, lw), v2 = vert(p(q[1][0], 1, q[1][1]), m, c), v3 = vert(p(q[0][0], 1, q[0][1]), m, c); tri(v0, v1, v2); tri(v0, v2, v3); }
       if (!o.open) quad(p(-1, 1, -1), p(1, 1, -1), p(1, 1, 1), p(-1, 1, 1), [0, 1, 0], o.top || c);
       if (o.bot) quad(p(-1, 0, -1), p(1, 0, -1), p(1, 0, 1), p(-1, 0, 1), [0, -1, 0], c);
     };
@@ -114,7 +114,7 @@
   const board = (g, W, H, c) => { g.fillStyle = c; g.fillRect(0, 0, W, H); g.strokeStyle = '#f2f2ee'; g.lineWidth = 7; g.strokeRect(11, 11, W - 22, H - 22); };
   const PAINT = {
     // the portal's boards and the arch's band, white on red; a checkpoint's whole-coloured cloth, the small ones for the panels at the road's edge; the bridge's board in its circuit's colours
-    start: (g, W, H, R) => { board(g, W, H, SRED); text(g, 'START', W / 2, H / 2, H * 0.38, W - 50, '#fff'); sheet(g, W, H, R, 1, W); },
+    start: (g, W, H, R) => { board(g, W, H, SRED); text(g, 'START', W / 2, H / 2, H * 0.68, W - 80, '#fff'); sheet(g, W, H, R, 0.8, W / 4); },
     arch: (g, W, H, R) => { g.fillStyle = '#c71820'; g.fillRect(0, 0, W, H); const s = H / 6; for (const x of [s * 0.5, W - 2.5 * s]) chequer(g, x, 0, 2, 6, s); text(g, goal(), W / 2, H * 0.517, H * 0.628, W - 7 * s, '#fff'); worn(g, W, H, R, 0.7, 0); },
     cp: (g, W, H, R, O, k) => { const t = (O.alts || [])[k], b = t ? W * 0.37 : W; g.fillStyle = AMB; g.fillRect(0, 0, W, H); g.fillStyle = INK; for (const y of [0, H - 11]) g.fillRect(0, y, W, 11); if (t) g.fillRect(b - 5, 24, 10, H - 48);
       text(g, 'CP' + (k + 1), b / 2, H / 2, H * 0.6, b - 60, INK); if (t) text(g, t, b + (W - b) / 2, H / 2, H * 0.55, W - b - 80, INK); worn(g, W, H, R, 1, 82); },
@@ -132,12 +132,15 @@
 
   // ---------------------------------------------------------------- the material: one for the whole track
   // aTb: 0 a plain part, up to 1 a board (never darker than uTbMin of its own colours: a printed cloth lets the light through, and it is lit at night),
-  // 2..6 a start lamp (uTbLamp: the light each gives)
+  // 2..6 a start lamp (uTbLamp: the light each gives).
+  // A board lies a centimetre or a few on the steel behind it, or on its own back, and a lamp on its case: beyond some 50 m less than the picture's 16-bit depth can tell, and the two
+  // came through each other in stripes. So both are drawn a hair nearer where they face the eye (10 cm at 100 m), and farther where they turn their back to it
   const material = (tex, U) => {
     const m = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide });
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTb; uniform vec3 uTbLamp[5]; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = aTb < 1.5 ? aTb : 0.0; vTbUp = normal.y;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTbEm = aTb > 1.5 ? uTbLamp[int(aTb - 1.5)] : vec3(0.0); vTbBd = aTb < 1.5 ? aTb : 0.0; vTbUp = normal.y;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n  if (aTb > 0.99) gl_Position.z += 8e-5 * gl_Position.w * sign(dot(transformedNormal, mvPosition.xyz));');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTbMin; uniform float uTbAlu; uniform float uTbWet; uniform float uTbSnow; varying vec3 vTbEm; varying float vTbBd; varying float vTbUp;')
         .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 1.0 - 0.16 * uTbWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uTbSnow * smoothstep(0.5 + 0.38 * vTbBd, 0.85 + 0.11 * vTbBd, vTbUp));')
         .replace('#include <envmap_fragment>', '  outgoingLight = max(outgoingLight, diffuseColor.rgb * max(uTbMin * vTbBd, uTbAlu)) + vTbEm;\n#include <envmap_fragment>'); };
@@ -175,7 +178,7 @@
     g.tube(p(l0, y0 + h, 0), p(l1, y1 + h, 0), 0.028, ALU2); g.tube(p(l0, y0, 0), p(l1, y1, 0), 0.028, ALU2); for (const [l, y] of [[l0, y0], [l1, y1]]) { g.tube(p(l, y - 0.14, 0), p(l, y + h, 0), 0.028, ALU2); g.tube(p(l, y - 0.06, 0.24), p(l, y - 0.06, -0.42), 0.028, ALU2); g.tube(p(l, y + h * 0.7, 0), p(l, y - 0.06, -0.42), 0.022, ALU2); }
   };
   // the start lamps in one dark panel, its lower edge at p, its face at zp
-  const panel = (g, E, p, zp, w = 5.6, H = 1.12) => { const m = E.mid, x0 = m - w / 2, x1 = m + w / 2; g.box(m, p, zp + 0.13, w, H, 0.26, CASE, { bot: true, top: CASE2 }); for (const [u, v] of [[p, p + 0.05], [p + H - 0.05, p + H]]) g.quad([x0, u, zp - 0.004], [x1, u, zp - 0.004], [x1, v, zp - 0.004], [x0, v, zp - 0.004], [0, 0, -1], ALU2); lampsAt(g, E, p + H / 2, zp - 0.02, 0.35, 1.04, 0.15); };   // the lamps' case
+  const panel = (g, E, p, zp, w = 5.6, H = 1.12) => { const m = E.mid, x0 = m - w / 2, x1 = m + w / 2; g.box(m, p, zp + 0.13, w, H, 0.26, CASE, { bot: true, top: CASE2, bare: true }); for (const [u, v, c] of [[p, p + 0.05, ALU2], [p + 0.05, p + H - 0.05, CASE], [p + H - 0.05, p + H, ALU2]]) g.quad([x0, u, zp], [x1, u, zp], [x1, v, zp], [x0, v, zp], [0, 0, -1], c); lampsAt(g, E, p + H / 2, zp - 0.02, 0.35, 1.04, 0.15); };   // the lamps' case
 
   // the cloth over the road: its half-width, clear of the legs where the road is narrow
   const half = (E) => Math.min(6.4, -E.aL - 0.5, E.aR - 0.5);
@@ -217,7 +220,8 @@
   const X3 = [1, 0, 0], Y3 = [0, 1, 0], Z3 = [0, 0, 1];
   const plate = (g, a0, a1, u0, u1, zf, cell) => { g.cloth(a0, a1, u0, u1, zf, -1, cell, 1, 1, 0); g.box((a0 + a1) / 2, u0 - 0.02, zf + 0.05, a1 - a0 + 0.08, u1 - u0 + 0.04, 0.08, STEEL2, { top: STEEL, bot: true }); };   // the name on a metal board
   const ALL = [[0], [1], [2], [3]];
-  // ---------------------------------------------------------------- a road's start: a grey lattice portal on weighted feet, the five lamps in a case before its beam, START on both sides of them
+  // ---------------------------------------------------------------- a road's start: a grey lattice portal on weighted feet, the five lamps in a case before its beam, START on a long board over them
+  const NAME = [3.8, 6.4, 8.3];   // that board: its half-width, its lower and its upper edge. Its letters are 1.3 m high: they are read from the far end of the grid
   const portal = (g, E) => {
     const W = 0.56, h = W / 2, y0 = 5.7, yT = y0 + W, lo = E.lo, c = STEEL, c2 = STEEL2;
     for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 1.0, 1.7);
@@ -229,10 +233,12 @@
     const L = E.aR - E.aL - W, x0 = E.aL + h; g.truss([x0, y0 + h, 0], X3, L, Y3, Z3, W, W, 0.036, lo ? 1.9 : 0.86, lo ? [[0]] : [[0], [2], [3]], c, c2);
     if (!lo) for (let t = 2.6; t < L - 1; t += 2.6) for (const z of [-1, 1]) g.tube([x0 + t - 0.1, yT, z * h], [x0 + t + 0.1, yT, z * h], 0.062, c2);
     if (!lo) for (const a of [-2.4, -0.8, 0.8, 2.4]) for (const u of [5.73, 6.23]) g.tube([a, u, -h - 0.1], [a, u, -h + 0.05], 0.04, c2);
-    panel(g, E, 5.42, -h - 0.34); for (const sd of [-1, 1]) { plate(g, Math.min(sd * 2.95, sd * 5.55), Math.max(sd * 2.95, sd * 5.55), 5.34, 6.64, -h - 0.1, E.cell); if (!lo) tripod(g, E, -1.35, sd); }
-    E.sh.push(['box', E.aL, 0, 0.26, yT], ['box', E.aR, 0, 0.26, yT], ['cloth', -5.55, 5.55, 5.36, 6.62], ['beam', E.aL, E.aR, y0 + 0.06, W - 0.12, 0.26]);
+    const [w, n0, n1] = NAME, zp = -h - 0.1; panel(g, E, 5.42, -h - 0.34); plate(g, -w, w, n0, n1, zp, E.cell);
+    for (const t of lo ? [-0.7, 0.7] : [-0.86, -0.29, 0.29, 0.86]) { const a = w * t; g.tube([a, y0 + 0.5, zp + 0.14], [a, n1 - 0.12, zp + 0.14], 0.045, c2, lo ? 3 : 5); g.tube([a, yT, h], [a, mix(n0, n1, 0.68), zp + 0.16], 0.03, c2, 3); }   // its posts on the beam, each with a stay
+    if (!lo) for (const sd of [-1, 1]) tripod(g, E, -1.35, sd);
+    E.sh.push(['box', E.aL, 0, 0.26, yT], ['box', E.aR, 0, 0.26, yT], ['cloth', -2.8, 2.8, 5.44, 6.5], ['cloth', -w, w, n0, n1], ['beam', E.aL, E.aR, y0 + 0.06, W - 0.12, 0.26]);
   };
-  portal.cells = (f) => [{ key: f.k, W: 260, H: 130, q: 1.6, paint: PAINT.start }];
+  portal.cells = (f) => [{ key: f.k, W: 200 * NAME[0], H: 100 * (NAME[2] - NAME[1]), q: 1.3, paint: PAINT.start }];
   // ---------------------------------------------------------------- a road's finish: a red inflatable arch, a tube sewn of short pieces (a seam draws it in), its feet weighted and tied down
   const corner = (r) => Math.min(1.1, r + 0.35);   // the arch's cut corner: less of it on a thin tube, whose leg stands closer to the barrier (the free height there)
   const arch = (g, E) => {
