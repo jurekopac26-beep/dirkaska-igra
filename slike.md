@@ -31,3 +31,10 @@ Opomba: gumb »Changing« ima novejšo ikono (sonce in oblak s črto), ki jo je 
 - Tatev, 4580 m (64 %), rahel dež z mavrico: `tatev-mavrica-prej.jpg`, `tatev-mavrica-potem.jpg`
 
 Opombe: na zaslonu ni kapljic; razpoka v levem zgornjem kotu nastane ob prvi toči in ostane do cilja (izbrana možnost A, 15. 12.). Na krožnih progah je posneta dirka z enim krogom.
+
+## Možnost: sneg tudi na tleh ob cesti, mrak siv namesto rožnat (izključeno, čaka na potrditev)
+
+Koda je v ločenem commitu 2a36a3e79 in je izključena (`VremeUrnik.VIDEZ` v `js/vreme-urnik.js`: `tla` = sneg na tleh, `mrak` = siv mrak). »Prej« je zdajšnji videz, »potem« je z obema vključenima. Spremeni se samo kos s snegom, drugi mrak in noč ostaneta enaka; vožnja je v obeh enaka.
+
+- Pikes Peak, 5414 m (89 % dirke): `pikes-sneg-tla-prej.jpg`, `pikes-sneg-tla-potem.jpg`
+- Caracoles, 9105 m (85 %): `caracoles-sneg-tla-prej.jpg`, `caracoles-sneg-tla-potem.jpg`
