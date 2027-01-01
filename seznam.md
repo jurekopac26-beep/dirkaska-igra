@@ -53,7 +53,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | balea | `proge/balea-P18-0101` |  | teče |
 | batangas | `proge/batangas-P18-0101` |  | teče v seji Bâlea (preizkus treh prog) |
 | bathurst | `proge/bathurst-P18-0101` |  | teče v seji Bâlea (preizkus treh prog) |
-| bikernieki | `proge/bikernieki-P18-0101` |  | ustvarjena, čaka prosto mesto |
+| bikernieki | `proge/bikernieki-P18-0101` |  | teče od 07.15 |
 | buriram | `proge/buriram-P18-0101` |  | ustvarjena, čaka prosto mesto |
 | canaries | `proge/canaries-P18-0101` | P14 | ustvarjena, čaka prosto mesto |
 | caracoles | `proge/caracoles-P18-0101` | P14 | ustvarjena, čaka prosto mesto |
@@ -200,3 +200,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 06.30: predaja koordinacije novi seji, glej predaja.md. Montréal b8e6db0c9 in Koror 1. krog c76f1d18e v ZA NALAGANJE; seja Montréal arhivirana. Koror 2. krog: manj okrogle krošnje.
 
 06.33: P25 predan 51db8d428 (ZA NALAGANJE); P11 naj združi P25 (js/core.js, js/render.js).
+
+07.30: krog 16 na `main`, krog 17 = f453a7ece8; v krog 18 prevzeto: Montréal b8e6db0c97, Koror c76f1d18e4, P1 9ef3db2343. P30 dela (`vreme/changing-P30-0101`), dopolnilo o mehkih prehodih (0,06 dirke, 15 do 60 s) poslano. P31: urniki potrjeni, seje prog jih vpišejo, ko P30 naloži skupno kodo. P23 videz potrjen, seja združuje krog 17. P2/P9 2073f303dc čaka videz (kartici 36, 44). Pikes asfalt 1. krog a460fce4b1 čaka videz (45). Bikernieki teče, buriram se še ni zagnal (meja sej). Odprte kartice 32 do 42, 44, 45; naslednja 46.
