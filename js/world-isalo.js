@@ -15,7 +15,7 @@
   if (typeof World === 'undefined' || !World.api) return;
   const API = World.api;
   const {
-    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crH, crowdCtx, crowdFinish, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
+    Chunks, GB, IChunks, NRC, RB, TAU, atS, atSf, box, clamp, crAt, crH, crowdCtx, crowdFinish, crowdPut, crowdRun, cyl, ico, lerp, nrDem, nrDist, nrFarCut,
     nrGround, nrLC, nrLCf, nrLump, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, rng, sstep, valueNoise2, vary
   } = API;
   let LOD, T;   // (World's, for the build under way)
@@ -294,48 +294,34 @@
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker }));
     }
 
-    /* ---- the barriers (Core's T.bl / T.br): on the open plain a low earth bank with white marker posts on it (the posts every 25 m, the bank
-       keeps the car on the road as the walls do elsewhere); at the start and at the finish white walls with a catch fence and the crowd behind
+    /* ---- the barriers (Core's T.bl / T.br): on the open plain nothing (the road has no rail, wall or bank there: OpenStreetMap; a car too far
+       off the road is put back on it, def.unfenced), only white marker posts every 25 m on the verge; at the start and at the finish white walls with a catch fence and the crowd behind
        it; a barrier across the road at both its ends ---- */
-    const finA = dFin + 60, startArea = (i) => { const d = dS(i * ds); return d < 140 || (d > dFin - 100 && d < finA); };   // (the walls end 60 m past the line: the plain beyond it has the bank)
-    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the low bank, 1 white wall and fence
+    const finA = dFin + 60, startArea = (i) => { const d = dS(i * ds); return d < 140 || (d > dFin - 100 && d < finA); };   // (the walls end 60 m past the line: the plain beyond it is open)
+    const kindAt = (i) => (startArea(i) ? 1 : 0);   // 0 the open plain, 1 white wall and fence (def.rock holds a car there: tools/isalo-ovire.mjs)
     const rMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const wh = [0.92, 0.92, 0.9], whD = [0.74, 0.74, 0.72];
-    // the earth of the bank is loose: from sample to sample its crest is up to 8 cm lower, its outer foot up to 0.5 m wider, its colour the
-    // ground's beside it with a slight red tint, here redder, there paler (look only: the barrier line stays); vis: 0 … 1, the bank sinks into the ground at a side road's mouth
-    const wallRow = (gr, f, side, k, vis = 1) => {
-      const i = Math.floor(f), bar = barF(f, side), tone = 0.94 + crH(i >> 3, side, 73) * 0.1;
-      let p, c;
-      if (k === 1) { const o = side * (bar + 0.1), o2 = side * (bar + 0.5); p = [PtF(f, o, -0.5), PtF(f, o, 1.07), PtF(f, o, 1.15), PtF(f, o2, 1.15)]; c = [whD, wh, wh, wh]; }
-      else {
-        const o = side * (bar - 0.4), o1 = side * (bar + 0.2), o2 = side * (bar + 1.4), h = (q) => lerp(-0.2, 0.62 - 0.08 * crH(i, side, q), vis), rd = 0.55 * crH(i, side, 76), gs = 0.5 * crH(i, side, 77);
-        p = [PtF(f, o, lerp(-0.25, -0.1, vis)), PtF(f, o1, h(74)), PtF(f, o2, h(75)), PtF(f, side * (bar + 2.4 + 0.5 * crH(i, side, 78)), -0.3)];
-        c = p.map((q, n) => { const g = tlaC(q[0], q[2], n === 0 ? 0.6 + rd : n === 1 ? 0.4 + rd : n === 2 ? 0.4 + gs * 0.4 : 0.3), u = tone * (n === 3 ? 0.92 : n === 0 ? 0.97 : 1.03); return [g[0] * u, g[1] * u, g[2] * u]; });   // (the ground's colour, slightly red: the loose earth; with the ground's texture, the grass on it: bMat)
-      }
+    const wallRow = (gr, f, side) => {
+      const bar = barF(f, side), o = side * (bar + 0.1), o2 = side * (bar + 0.5); let p = [PtF(f, o, -0.5), PtF(f, o, 1.07), PtF(f, o, 1.15), PtF(f, o2, 1.15)], c = [whD, wh, wh, wh];
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
-      return gr.row(p, c, p.map(q => [q[0] / 14, -q[2] / 14]));   // (the texture runs on from the ground: only bMat has it)
+      return gr.row(p, c, p.map(q => [q[0] / 14, -q[2] / 14]));
     };
-    const bMat = gMat.clone(); bMat.side = THREE.DoubleSide;   // (the bank: the ground's material, grown over as the plain beside it)
     for (let c0 = 0; c0 < N - 1; c0 += RC) {
-      const gw = new RB(), gb = new RB(true);
+      const gw = new RB();
       for (const side of [-1, 1]) for (const run of tek(side > 0 ? 1 : 0, 1, c0, Math.min(c0 + RC, N - 1))) {
-        let prev = -1, pk = -1;
-        const f0 = run.z0 ? run[0] : -1e9, f1 = run.z1 ? run[run.length - 1] : 1e9, vis = (f) => sstep(0, 4, Math.min(f - f0, f1 - f) * ds);   // (the bank's end at a mouth: 4 m, one more station inside it)
-        const fs = run.slice(); for (const x of [f0 + 2 / ds, f1 - 2 / ds]) if (x > run[0] && x < run[run.length - 1] && !run.includes(x)) fs.push(x); fs.sort((a, b) => a - b);
-        for (const f of fs) {
-          const i = fA(f) + (f >= N - 1 ? 1 : 0), k = kindAt(i);
-          if (prev >= 0 && k !== pk) { const gr = pk === 1 ? gw : gb; gr.link(prev, wallRow(gr, f, side, pk, vis(f)), 0, 3); prev = -1; }
-          const gr = k === 1 ? gw : gb, r = wallRow(gr, f, side, k, vis(f)); if (prev >= 0) gr.link(prev, r, 0, 3); prev = r; pk = k;
+        let prev = -1;
+        for (const f of run) {
+          const on = kindAt(fA(f) + (f >= N - 1 ? 1 : 0)) === 1; if (!on && prev < 0) continue;   // (the wall's last row stands on the first sample past it)
+          const r = wallRow(gw, f, side); if (prev >= 0) gw.link(prev, r, 0, 3); prev = on ? r : -1;
         }
       }
       if (!gw.empty) addM(gw, rMat, true);
-      if (!gb.empty) addM(gb, bMat, true);
     }
-    { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kindAt(i) ? 1 : -1; out.barKind = (i) => bk[i]; }   // (Render: what stands on the barrier line at sample i: 1 the white wall at the start and the finish, -1 the low earth bank: a wall strike breaks grit off the wall only)
+    { const bk = new Int8Array(N); for (let i = 0; i < N; i++) bk[i] = kindAt(i) ? 1 : -1; out.barKind = (i) => bk[i]; }   // (Render: what stands on the barrier line at sample i: 1 the white wall at the start and the finish, -1 nothing: a wall strike breaks grit off the wall only)
     if (SR) { const bk0 = out.barKind, rz = SR.rez; out.barKind = (i, side) => (rz[side > 0 ? 1 : 0][i] & 1 ? -1 : bk0(i, side)); }   // (Render: nothing stands on the barrier line across a side road's mouth, World.cesta.stranske's openings: -1)
     const scen = new Chunks(128, true);
-    for (let d = 140; d < L - sStart - 2; d += 25) if (d < dFin - 100 || d > finA) for (const side of [-1, 1]) {   // the white marker posts on the bank (a red band on top)
-      const i = T.idx(sAt(d)), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, g = scen.get(x, z), y = T.hy[i] + 0.5;
+    for (let d = 140; d < L - sStart - 2; d += 25) if (d < dFin - 100 || d > finA) for (const side of [-1, 1]) {   // the white marker posts on the verge (a red band on top)
+      const i = T.idx(sAt(d)), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.4), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, g = scen.get(x, z), y = T.hy[i] - 0.2;
       if (naSR(x, z) || (SR && SR.rez[side > 0 ? 1 : 0][i] & 1)) continue;
       box(g, x, y, z, 0.18, 0.75, 0.18, T.hd[i], [0.94, 0.94, 0.92]); box(g, x, y + 0.75, z, 0.19, 0.18, 0.19, T.hd[i], [0.78, 0.16, 0.14]);
     }
@@ -464,10 +450,14 @@
     let nFans = 0;
     {   // few spectators (fewFans): at the start, by the Queen, at the finish
       const runs = [[-100, 120, 2, 0.4], [dFin - 90, dFin + 20, 2, 0.35]];
-      const at = { 'Kraljica Isala': [60, 1, 0.3] };
-      for (const q of T.names) { const a = at[q.n]; if (a) runs.push([q.d - 40, q.d + a[0], a[1], a[2]]); }
       for (const [a, b, rows, dens] of runs) for (const side of [-1, 1]) for (let s0 = a; s0 < b; s0 += 30) {
         const s1 = Math.min(b, s0 + 30); nFans += crowdRun(CR, sAt(s0), sAt(s0) + (s1 - s0), side, { rows, dens, first: 1.0, excluded });
+      }
+      // by the Queen nine people, each at a place of their own [metres after the start, side, metres from the asphalt]: no wall holds a car there
+      // (def.unfenced), so nobody nearer than 12 m; on the clear, gentle ground (staff: the thinning of the crowds, fewFans, leaves them where they are)
+      for (const [d, side, off] of [[1899.4, -1, 12.6], [1900.6, -1, 13.1], [1901.7, -1, 12.5], [1903.4, -1, 12.9], [1904.4, -1, 12.4], [1900.4, 1, 12.4], [1910.1, 1, 12.2], [1913.0, 1, 12.3], [1916.2, 1, 12.2]]) {
+        const q = crAt(sAt(d)), o = side * (T.w + off), x = q.px + q.nx * o, z = q.pz + q.nz * o;
+        if (crowdPut(CR, x, nrGround(x, z), z, -side * q.nx, -side * q.nz, { staff: true }, 0)) nFans++;
       }
     }
 
@@ -637,7 +627,7 @@
         if (hs > 0.975) col = [col[0] * 0.9, col[1] * 0.99, col[2] * 0.82];   // (one still green at the root)
         if (bu && nd > 3) { if (hs < 0.94) { const a = 0.95 + hs * 0.5, u = hq < 0.4 ? 0.09 : 0; col = [(0.24 + u) * a, (0.21 + u * 0.85) * a, (0.18 + u * 0.6) * a]; hgt = 0.2 + hq * 0.2; } else { col = [0.42, 0.45, 0.25]; hgt = 0.26 + hq * 0.2; } wid = hgt * 2.1; nBurn++; }
         if (h1 > pg * bare) { hgt *= 0.4; wid *= 0.4; }   // (grazed to a stub, not left out: left out, the grass' pieces move their middles and one more of them is drawn, +25k vertices)
-        const y = nd < 2.6 ? Math.max(T.hy[ni] + lerp(0.62, -0.25, clamp((nd - 1.4) / 1.2, 0, 1)), nrGround(x, z)) : nrGround(x, z);   // (on the bank its crest and outer face: wallRow)
+        const y = nd < 2.6 ? Math.max(T.hy[ni] - 0.08 - 0.12 * clamp((nd + 0.5) / 3.1, 0, 1), nrGround(x, z)) : nrGround(x, z);   // (on the verge's outer part: vergeRow)
         grass.push([x, y - 0.08 - 0.05 * hgt, z, h1 * 40, wid, hgt, col]); nClump++;
       }
       // the verge between the asphalt and the bank: low, driven-over tufts, single by the asphalt and closing towards the bank (look only, an estimate)
