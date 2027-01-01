@@ -182,13 +182,14 @@ try {
   }
 
   // 5. the coach and the fire engine: panels cut out of the model (VOZ.plosce), at the size the garage draws the vehicle
+  // (the tapped part's menu stays on the next vehicle and outlines its part there, one draw more of each mesh: shut before the calls are counted)
   for (const [id, doors, wins, yaws] of [['lastovka', ['door2R', 'doorR'], 22, [0.9, 2.2, 4.0, 5.4, 3.14, 0]], ['gasilec', ['doorL', 'doorR'], 13, [0.9, 2.2, 4.0, 5.4]]]) {
     const r = await page.evaluate(async ([id, yaws]) => { const g = __garage; g.S.cars[id].own = true; g.pickCar(id);
       const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(q => setTimeout(q, 0)); } while ((t < s || Garage3D.busy) && t < 60); };
-      const R = {}; await adv(4); g.closeMenu(); await adv(1); const cv = Garage3D.cur, b = cv.v.body, G = b.geometry, U = G.userData, p = G.attributes.position.array, p0 = Float32Array.from(p), cl = () => { let top = b; while (top.parent) top = top.parent; const off = []; top.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); Garage3D.renderer.info.reset(); g.advance(0.02); const k = Garage3D.renderer.info.render.calls; for (const o of off) o.frustumCulled = true; return k; };   // (nothing left out at the edge of the picture, as for the Vran)
+      const R = {}; await adv(4); g.closeMenu(); GarageKlik.back(); await adv(1); const cv = Garage3D.cur, b = cv.v.body, G = b.geometry, U = G.userData, p = G.attributes.position.array, p0 = Float32Array.from(p), cl = () => { let top = b; while (top.parent) top = top.parent; const off = []; top.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } }); Garage3D.renderer.info.reset(); g.advance(0.02); const k = Garage3D.renderer.info.render.calls; for (const o of off) o.frustumCulled = true; return k; };   // (nothing left out at the edge of the picture, as for the Vran)
      
       const diff = () => { let d = 0; for (let i = 0; i < p.length; i++) if (p[i] !== p0[i]) d++; return d; }, kids = () => b.children.filter(m => m.isMesh && m.material === b.material).length;
-      const zapri = async () => { g.closeMenu(); Garage3D.openPart(null); for (const k of Object.keys(Garage3D.winState)) if (k !== 'tint' && Garage3D.winState[k] > 0) Garage3D.win(k); await adv(3); };
+      const zapri = async () => { g.closeMenu(); GarageKlik.back(); Garage3D.openPart(null); for (const k of Object.keys(Garage3D.winState)) if (k !== 'tint' && Garage3D.winState[k] > 0) Garage3D.win(k); await adv(3); };
       R.car = Garage3D.cur.M.id; R.k0 = kids(); R.c0 = cl(); const P = GarOdp.popis(p, G.attributes.color.array, U.ranges, cv.M, null, Render.garageK(cv.M));
       R.d = P.vrata.filter(v => v.odpre && !v.roleta && !v.pokrov).map(v => v.ime).sort(); R.dOk = R.d.map(n => Garage3D.openPart(n));
       const keys = Object.keys(Garage3D.winState).filter(k => k !== 'tint'); R.keys = keys; R.wOk = keys.map(k => Garage3D.win(k)); await adv(3);
