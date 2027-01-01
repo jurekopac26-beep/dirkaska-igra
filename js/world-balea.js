@@ -419,7 +419,7 @@
 
   /* ---- the trees: the shared kinds and, for the shrubs, the shapes above. Low in the valley, below ~1780-1820 m, the last spruces, stunted
      (the forest's edge is below the track's start); above them the dwarf pine (Pinus mugo) in wide low mats; the shrubs juniper and, a
-     few, the alpine rose (Rhododendron myrtifolium) in a redder green. No random draws of its own: the shared draws (r2-r4) ---- */
+     few, the alpine rose (Rhododendron myrtifolium) in a darker olive green. No random draws of its own: the shared draws (r2-r4) ---- */
   LOOK.treeGeo = () => [brushGeo([[-0.03, 0.02, 0.38, 1, 17], [0.25, 0.16, 0.25, 0.74, 9], [-0.12, -0.27, 0.23, 0.82, 9]], 41, 0.9207, [0.16, 0.2, 0.12], [0.198, 0.24, 0.146], [0.272, 0.32, 0.192]),
     brushGeo([[0.02, -0.04, 0.36, 1, 13], [-0.25, 0.14, 0.24, 0.72, 8], [0.2, 0.24, 0.22, 0.82, 8]], 43, 0.8794, [0.18, 0.22, 0.15], [0.222, 0.262, 0.184], [0.294, 0.34, 0.238])];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
@@ -430,7 +430,7 @@
     }
     if (sp === 1) { st.mugo++; return [own, hgt * (alt > 2000 ? 0.7 : 1), wid * 1.15, col]; }
     if (sp === 2) {
-      if (r4 < 0.18) { st.rose++; return [own + 1, hgt * 0.8, wid, [1.04, 0.88 + r2 * 0.06, 0.86]]; }
+      if (r4 < 0.18) { st.rose++; return [own + 1, hgt * 0.8, wid, [0.96, 0.95 + r2 * 0.06, 0.78]]; }
       st.juniper++; return [own + 1, hgt, wid, [0.86 + r3 * 0.1, 0.94, 0.9 + r2 * 0.1]];
     }
     return [sp, hgt, wid, col];
@@ -945,15 +945,15 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     // a bed of the schist: its broken face stands downhill, its top runs back flatter than the slope until the turf covers it (run: how far, for its height).
     // a, b: half its length and depth, h: the face's height
     const bed = (u0, v0, a, b, h, tw, t0) => {
-      b = Math.max(0.3, Math.min(b, h * run)); a = Math.min(a, b * 1.9 + 0.35);   // (on a steep slope a bed is shallow, so it is short too: no long beams)
-      const ct = Math.cos(tw), st = Math.sin(tw), F = [], B = [], A = [], lean = 0.05 + r() * 0.25, J = [-1, -0.34 + (r() - 0.5) * 0.4, 0.34 + (r() - 0.5) * 0.4, 1];
+      b = Math.max(0.3, Math.min(b, h * run)); a = Math.min(a, b * 1.9 + 0.35); h = Math.min(h, a * 0.6); b = Math.max(0.3, Math.min(b, h * run));   // (on a steep slope a bed is shallow, so it is short too: no long beams; and lower than it is long: a ledge, no tooth)
+      const ct = Math.cos(tw), st = Math.sin(tw), F = [], B = [], A = [], lean = 0.05 + r() * 0.25, J = [-1, -0.5 + (r() - 0.5) * 0.4, 0.5 + (r() - 0.5) * 0.4, 1];
       const pt = (u, v) => { const p = u0 + u * ct - v * st, q = v0 + u * st + v * ct; return [x + c * p + vx * q, z + s * p + vz * q]; };
       const y1 = G(...pt(0, -up * b)) + h, tv = (G(...pt(0, up * b)) - 0.12 - y1) / 2;   // (the top's plane: from the face's upper edge down into the turf)
       J.forEach((j, k) => { const e = (k & 1 ? -0.3 : 0.25) * r() + (k % 3 ? 0 : 0.25), [fx, fz] = pt(j * a * (0.86 + r() * 0.18), -up * b * (1 - e)), [bx, bz] = pt(j * a * (0.62 + r() * 0.4), up * b * (0.72 + r() * 0.5));
         const gy = G(fx, fz), yp = y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h, y = k % 3 ? Math.max(gy + h * 0.45, Math.min(gy + h * 1.25, yp)) : Math.min(gy + h * 0.32, yp - h * 0.3),   // (its two ends sink into the turf)
           dx = -vx * up * lean * h, dz = -vz * up * lean * h;
         F.push([fx, y, fz]); A.push([fx + dx, Math.min(gy, G(fx + dx, fz + dz)) - 0.25, fz + dz]); B.push([bx, G(bx, bz) - 0.08 - r() * 0.1, bz]); });
-      const cen = pt(0, 0), I = [cen[0], y1 - h * 2 - 1, cen[1]], m = (v, f) => v.map(q => q * f), top = [col[0] * t0, col[1] * t0, col[2] * t0 * 0.98], turf = r() < 0.75, E = J.map(() => turf ? top.map((v, i) => v + (CAP[i] - v) * (0.7 + 0.3 * r())) : m(top, 0.8));
+      const cen = pt(0, 0), I = [cen[0], y1 - h * 2 - 1, cen[1]], m = (v, f) => v.map(q => q * f), top = [col[0] * t0, col[1] * t0, col[2] * t0 * 0.98], turf = r() < 0.45, E = J.map(() => turf ? top.map((v, i) => v + (CAP[i] - v) * (0.35 + 0.45 * r())) : m(top, 0.85));
       for (let k = 0; k < 3; k++) { const d = m(col, t0 * (0.72 + r() * 0.24)), w = m(d, FOOT[1]);
         g.quadO(A[k], A[k + 1], F[k + 1], F[k], null, I, null, [w, w, d, d]); g.triO(F[k], B[k], F[k + 1], top, I, E[k], top); g.triO(F[k + 1], B[k], B[k + 1], top, I, E[k], E[k + 1]); }
       for (const k of [0, 3]) { const d = m(col, t0 * (0.66 + r() * 0.24)), w = m(d, FOOT[1]), q = [B[k][0], B[k][1] - 0.3, B[k][2]]; g.quadO(A[k], q, B[k], F[k], null, I, null, [w, w, d, d]); }
