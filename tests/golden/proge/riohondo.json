@@ -153,16 +153,16 @@
  },
  "world": {
   "riohondo": {
-   "meshes": 784,
-   "verts": 1267480,
+   "meshes": 836,
+   "verts": 1331799,
    "instances": 4016,
    "props": 76,
    "crowd": 186,
-   "world": "5acc98a4",
+   "world": "dff8efbc",
    "propsHash": "4a19f9d2",
    "floor": "32c58a94/9632",
    "groups": {
-    "-:MeshLambertMaterial": "efae029a",
+    "-:MeshLambertMaterial": "defd4939",
     "roadside-streets:MeshLambertMaterial": "9988c7ce",
     "riohondo service roads:MeshLambertMaterial": "4244fd28",
     "riohondo lake:MeshPhongMaterial": "630a19ec",
@@ -178,7 +178,7 @@
     "crowd:MeshLambertMaterial": "b7dc7dff",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "f95ec48c",
-    "ao:MeshBasicMaterial": "5dfe02f",
+    "ao:MeshBasicMaterial": "3307021d",
     "roadwear:MeshLambertMaterial": "f567bece",
     "worn:MeshLambertMaterial": "cd114c0a",
     "brakeBoards:MeshLambertMaterial": "1d04e6c1",
@@ -190,7 +190,9 @@
     "vrsta-grm:MeshLambertMaterial": "1bd1dbaa",
     "podrast-trava:MeshLambertMaterial": "b018ed49",
     "zaslon-okvir:MeshLambertMaterial": "f245f283",
-    "zaslon-slika:MeshBasicMaterial": "ad0e146d"
+    "zaslon-slika:MeshBasicMaterial": "ad0e146d",
+    "parkirani-blizu:MeshPhongMaterial": "9dff3be7",
+    "parkirani-dalec:MeshPhongMaterial": "e0180895"
    }
   }
  }

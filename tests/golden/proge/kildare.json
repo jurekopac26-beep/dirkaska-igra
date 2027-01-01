@@ -57,7 +57,7 @@
    }
   },
   "kildare/formula/cs": {
-   "digest": "2521cc6e1ca9bf5b7359f2a4",
+   "digest": "a474fc821ba8cf397526cc7b",
    "lead": 2858.9,
    "car0": [
     -35.79,
@@ -71,7 +71,7 @@
    }
   },
   "kildare/lm/cs": {
-   "digest": "6062bf69732b236ac4c010c2",
+   "digest": "08cf2526c21973f10fdd6212",
    "lead": 2847.5,
    "car0": [
     -61.08,
@@ -85,7 +85,7 @@
    }
   },
   "kildare/car/cs": {
-   "digest": "3aba98b8fe19abbea8125020",
+   "digest": "7f5dd402d5306c230a4613f3",
    "lead": 2743.8,
    "car0": [
     -69.25,
@@ -153,16 +153,16 @@
  },
  "world": {
   "kildare": {
-   "meshes": 224,
-   "verts": 348906,
+   "meshes": 244,
+   "verts": 435530,
    "instances": 43754,
    "props": 65,
    "crowd": 19,
-   "world": "124447f9",
+   "world": "f3501ba",
    "propsHash": "815988ec",
    "floor": "53f545ff/2296",
    "groups": {
-    "-:MeshLambertMaterial": "1ea291df",
+    "-:MeshLambertMaterial": "7aabd4f3",
     "-:MeshPhongMaterial": "7d49099",
     "kildare shingle:MeshLambertMaterial": "19093f3e",
     "kildare grandstand crowd:MeshLambertMaterial": "f528f891",
@@ -172,7 +172,7 @@
     "kdObcestje:MeshLambertMaterial": "2bcc7a8a",
     "crowd:MeshLambertMaterial": "63a11ced",
     "flags:MeshLambertMaterial": "75895f3c",
-    "ao:MeshBasicMaterial": "d4797bcb",
+    "ao:MeshBasicMaterial": "d82a5332",
     "roadwear:MeshLambertMaterial": "9d69caad",
     "-:MeshBasicMaterial": "3812e11b",
     "worn:MeshLambertMaterial": "124d29b9",
@@ -183,7 +183,9 @@
     "vrsta-smreka:MeshLambertMaterial": "c42c0f63",
     "podrast-tla:MeshLambertMaterial": "28c4a3ea",
     "zaslon-okvir:MeshLambertMaterial": "1f2612ff",
-    "zaslon-slika:MeshBasicMaterial": "3cce01f3"
+    "zaslon-slika:MeshBasicMaterial": "3cce01f3",
+    "parkirani-blizu:MeshPhongMaterial": "1af8f8bb",
+    "parkirani-dalec:MeshPhongMaterial": "db436c7d"
    }
   }
  }

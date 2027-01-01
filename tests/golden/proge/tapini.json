@@ -153,16 +153,16 @@
  },
  "world": {
   "tapini": {
-   "meshes": 283,
-   "verts": 557703,
+   "meshes": 285,
+   "verts": 559406,
    "instances": 4260,
    "props": 0,
    "crowd": 54,
-   "world": "ef79d4fe",
+   "world": "e0172bf1",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "cb65cf2e",
+    "-:MeshLambertMaterial": "cc673685",
     "-:MeshPhongMaterial": "29ade40",
     "tapini-breg:MeshLambertMaterial": "a78083d4",
     "tapini-hlodi:MeshLambertMaterial": "4b8cd4b3",
@@ -173,8 +173,10 @@
     "tapini-oblaki:MeshLambertMaterial": "740df424",
     "crowd:MeshLambertMaterial": "a29fdfbc",
     "flags:MeshLambertMaterial": "5dfbc4ae",
-    "ao:MeshBasicMaterial": "b4ac3602",
-    "-:MeshBasicMaterial": "157998ff"
+    "ao:MeshBasicMaterial": "3c9bcc4c",
+    "-:MeshBasicMaterial": "157998ff",
+    "parkirani-blizu:MeshPhongMaterial": "b92be39a",
+    "parkirani-dalec:MeshPhongMaterial": "cbaa5c17"
    }
   }
  }

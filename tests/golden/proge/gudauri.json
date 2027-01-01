@@ -153,16 +153,16 @@
  },
  "world": {
   "gudauri": {
-   "meshes": 1710,
-   "verts": 1004904,
+   "meshes": 1715,
+   "verts": 1020008,
    "instances": 54853,
    "props": 122,
    "crowd": 139,
-   "world": "fb24bcd",
+   "world": "414eeeb6",
    "propsHash": "bb6f7fc7",
    "floor": "dbe9b23f/10248",
    "groups": {
-    "-:MeshLambertMaterial": "144a1512",
+    "-:MeshLambertMaterial": "f4b0bc09",
     "gudauriStavbe:MeshLambertMaterial": "4ec79d21",
     "gudauriStruga:MeshLambertMaterial": "96e36fa5",
     "gudauriPotok:MeshLambertMaterial": "56775b8",
@@ -173,12 +173,14 @@
     "gudauriSence:MeshBasicMaterial": "827e655d",
     "irFar:MeshLambertMaterial": "bea13c8c",
     "crowd:MeshLambertMaterial": "346f9f55",
-    "ao:MeshBasicMaterial": "b84b2c0",
+    "ao:MeshBasicMaterial": "cebd5cf2",
     "tyremarks:MeshBasicMaterial": "af9ebf1f",
     "roadwear:MeshLambertMaterial": "2b6a7cd8",
     "-:MeshBasicMaterial": "b5b18b15",
     "podrast-trava:MeshLambertMaterial": "beed4583",
-    "visina-oblaki:ShaderMaterial": "62c89a2e"
+    "visina-oblaki:ShaderMaterial": "62c89a2e",
+    "parkirani-blizu:MeshPhongMaterial": "9d44e7af",
+    "parkirani-dalec:MeshPhongMaterial": "e426f57"
    }
   }
  }

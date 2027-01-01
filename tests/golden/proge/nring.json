@@ -43,7 +43,7 @@
    }
   },
   "nring/crash/cs": {
-   "digest": "f3fcafa2f295c7f734676659",
+   "digest": "4fe6f17f5e44122ecc9fbfe7",
    "lead": 2471.5,
    "car0": [
     -1583.95,
@@ -153,23 +153,23 @@
  },
  "world": {
   "nring": {
-   "meshes": 4255,
-   "verts": 2845552,
+   "meshes": 4325,
+   "verts": 2977825,
    "instances": 136323,
    "props": 805,
    "crowd": 569,
-   "world": "d770a7e9",
+   "world": "cbedb26f",
    "propsHash": "3f3825de",
    "floor": "7939e61f/41384",
    "groups": {
-    "-:MeshLambertMaterial": "fd25c26a",
+    "-:MeshLambertMaterial": "f895b21d",
     "mreza:MeshLambertMaterial": "f4117907",
     "-:MeshBasicMaterial": "5323971b",
     "rob:MeshLambertMaterial": "4057e42c",
     "-:MeshPhongMaterial": "86e376e6",
     "crowd:MeshLambertMaterial": "1bf79c20",
     "flags:MeshLambertMaterial": "c7bc3d51",
-    "ao:MeshBasicMaterial": "98d97962",
+    "ao:MeshBasicMaterial": "9ef2f152",
     "roadwear:MeshLambertMaterial": "ea47b770",
     "worn:MeshLambertMaterial": "63289bae",
     "brakeBoards:MeshLambertMaterial": "a9f984bc",
@@ -183,7 +183,9 @@
     "vrsta-smreka:MeshLambertMaterial": "1b20ef67",
     "vrsta-bukev:MeshLambertMaterial": "a3a872aa",
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
-    "podrast-grmi:MeshLambertMaterial": "49867777"
+    "podrast-grmi:MeshLambertMaterial": "49867777",
+    "parkirani-blizu:MeshPhongMaterial": "93816ad4",
+    "parkirani-dalec:MeshPhongMaterial": "c4f45dd6"
    }
   }
  }

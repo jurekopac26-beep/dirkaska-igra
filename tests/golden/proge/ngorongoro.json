@@ -43,7 +43,7 @@
    }
   },
   "ngorongoro/crash/cs": {
-   "digest": "b5c8ec975efd5a23592f4a92",
+   "digest": "d728ae1ac82c1a1213f54873",
    "lead": 1864.2,
    "car0": [
     614.07,
@@ -153,16 +153,16 @@
  },
  "world": {
   "ngorongoro": {
-   "meshes": 1141,
-   "verts": 1131686,
+   "meshes": 1157,
+   "verts": 1147685,
    "instances": 57818,
    "props": 64,
    "crowd": 76,
-   "world": "22d621ee",
+   "world": "45be1259",
    "propsHash": "a826b6f4",
    "floor": "d30cfdac/6860",
    "groups": {
-    "-:MeshLambertMaterial": "1615c0b7",
+    "-:MeshLambertMaterial": "832678a4",
     "sideRoads:MeshLambertMaterial": "485b9c01",
     "ng_buffalo:MeshLambertMaterial": "f1052b04",
     "ng_elephant:MeshLambertMaterial": "ac708fdd",
@@ -179,9 +179,11 @@
     "ngFar:MeshLambertMaterial": "b10270c1",
     "ngFarNear:MeshLambertMaterial": "3f7b6eea",
     "crowd:MeshLambertMaterial": "a034f6b5",
-    "ao:MeshBasicMaterial": "a5730007",
+    "ao:MeshBasicMaterial": "40670258",
     "tyremarks:MeshBasicMaterial": "cdd714e2",
-    "-:MeshBasicMaterial": "67cbaf17"
+    "-:MeshBasicMaterial": "67cbaf17",
+    "parkirani-blizu:MeshPhongMaterial": "f7fcb571",
+    "parkirani-dalec:MeshPhongMaterial": "4fef9b31"
    }
   }
  }
