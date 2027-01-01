@@ -192,3 +192,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 06.12: seja Spa arhivirana (vse naloženo, čaka potrditev videza; ob popravku jo obnovi). N3 in N4 zagnana v eni seji. Popravki so s tem vsi razdeljeni; naprej proge bikernieki, buriram, canaries ..., nato motorji P2e.
 
 06.16: potrjeni Montréal, Spa (ZA NALAGANJE 2e13e8313), Bâlea, pikesg, promet P24. Naročilo uporabnika: več krogov grafike na brezplačnih progah (8 in pikesg), glej navodila. P23 predan 6a55e81ff, še združi P20 in P21.
+
+06.19: naročilo uporabnika »oblaki v višini« (stari oblak na Pikesu, pas na delu vsake višinske proge), veja proge/oblaki-visina-0101, seja balea; batangas in bathurst nazaj v vrsto. Spa čaka prosto mesto za 2. krog.
