@@ -652,7 +652,7 @@
         // (where it stands: also on the walls between the legs, never across a parking place of its own side, closed over short gaps, no piece under 8 m)
         const rb = nd.slice(), pad = new Uint8Array(N), Q = (i, y, e) => { const o = side * (bar[i] + 0.15 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N; i++) { const b = bk[si][i]; if (b && i >= iS0 && i <= iS1 && T.hy[i] - b.hl > 1.5) rb[i] = 1;
-          for (const q of views.concat(parks)) { const dx = q.x - T.px[i], dz = q.z - T.pz[i]; if (Math.hypot(dx, dz) < q.r + 4 && (dx * T.nx[i] + dz * T.nz[i]) * side > 0) { pad[i] = 1; rb[i] = 0; } } }
+          views.concat(parks).forEach((q, n) => { const dx = q.x - T.px[i], dz = q.z - T.pz[i]; if (Math.hypot(dx, dz) < q.r + 4 && (dx * T.nx[i] + dz * T.nz[i]) * side > 0) { pad[i] = n < views.length ? 0 : 1; rb[i] = 0; } }); }
         for (let i = 1, last = -1; i < N; i++) { if (pad[i]) last = -1; if (rb[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) rb[k] = 1; last = i; } }
         const seg = (a, b) => { const p = Q(a, 0), q = Q(b, 0); return Math.hypot(p[0] - q[0], p[2] - q[2]); };
         const ft = (i) => { const p = Q(i, 0, 0.45), h = caGround(p[0], p[2]) - T.hy[i]; return h > -1.6 ? Math.min(-0.6, h - 0.6) : -0.6; };   // (its back's foot, well under the ground)
