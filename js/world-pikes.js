@@ -295,8 +295,8 @@
     if ( pkFl > 0.0 ) {   // (each kind of ground reads its own samples only where it lies: the phone's time)
     vec4 pkK3 = texture2D( pkRub, vUv * mat2( 0.13, 0.08, -0.08, 0.13 ) + 0.61 );
     float pkGv = pkK3.b * 0.62 + pkK2.b * 0.38, pkFi = 0.62 + 0.86 * texture2D( map, vUv * 3.1 ).r * mix( 0.55, 1.0, pkK1.r );
-    vec3 pkFc = mix( vec3( 0.95, 0.935, 0.9 ), vec3( 1.27, 1.26, 1.1 ), smoothstep( 0.5, 0.62, pkGv + ( pkK1.r - 0.7 ) * 0.3 ) );
-    pkFc = mix( pkFc, vec3( 0.8, 1.0, 0.66 ), smoothstep( 0.44, 0.34, pkGv + ( pkK1.r - 0.7 ) * 0.25 ) * 0.85 );
+    vec3 pkFc = mix( vec3( 0.95, 0.935, 0.9 ), vec3( 1.27, 1.26, 1.1 ), smoothstep( 0.51, 0.6, pkGv + ( pkK1.r - 0.7 ) * 0.3 + ( pkFi - 1.12 ) * 0.22 ) );
+    pkFc = mix( pkFc, vec3( 0.8, 1.0, 0.66 ), smoothstep( 0.43, 0.35, pkGv + ( pkK1.r - 0.7 ) * 0.25 + ( pkFi - 1.12 ) * 0.22 ) * 0.85 );
     pkFc = mix( pkFc, vec3( 1.42, 1.34, 1.24 ), smoothstep( 0.6, 0.72, pkK2.b * 0.5 + pkK1.b * 0.5 ) * 0.6 );
     diffuseColor.rgb *= mix( vec3( 1.0 ), pkFc * pkFi, pkFl );
     }
@@ -358,6 +358,7 @@
       pkPt = mix( mix( pkPt, mix( vec3( 1.125, 0.98, 0.81 ), vec3( 1.08, 0.995, 0.8 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.62 + 0.4 * pkK1.r ), smoothstep( 215.0, 245.0, vPkY ) ), vec3( 0.93, 0.87, 0.66 ) * ( 0.52 + 0.42 * pkK1.r ), pkTf * 0.8 );
       vec3 pkPa = mix( mix( pkPv, vec3( 1.135, 0.98, 0.85 ) * pkPl, 0.7 + 0.1 * smoothstep( 225.0, 300.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
+      diffuseColor.rgb *= 1.0 - 0.15 * smoothstep( 310.0, 390.0, vPkY ) * ( 1.0 - smoothstep( 0.82, 0.95, pkSb ) );   // (P18: bare gravel near the summit is darker than it was drawn: Sentinel-2 luma 102-112 against 130 in the valley; snow keeps its white)
       #if NUM_DIR_LIGHTS > 0
       diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.1, 1.045, 0.985 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
       #endif
@@ -556,7 +557,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround14' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround15' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -613,15 +614,16 @@
     const leaf = (x, y, r, s, J = H) => { const a = J() * TAU, e = 0.25 + J() * 0.5; ln(x - Math.cos(a) * r * e, y - Math.sin(a) * r * e, x + Math.cos(a) * r * e, y + Math.sin(a) * r * e, r * S * 0.75, r * S * 0.55, s, s * 1.08); };
     cell(3, () => { for (let k = 0; k < 11; k++) { const a = H() * TAU, r = 0.36 + H() * 0.08; ln(0.5, 0.4, 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 1.8, 0.7, 0.6, 0.7); }   // aspen: small round leaves with gaps
       for (let k = 0; k < 420; k++) { const a = H() * TAU, lob = 0.4 + 0.07 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 9), r = lob * Math.sqrt(H()), y = 0.5 + Math.sin(a) * r; leaf(0.5 + Math.cos(a) * r, y, 0.019 + H() * 0.009, 0.5 + 0.26 * k / 420 + 0.2 * (y - 0.3) + H() * 0.22); } });
-    // P18: cells 4 (a shrub) and 5 (grass) in two halves: below, the plant from the side; above, a patch of it from above. One fan of leaves or blades a card closed into a pointed lobe and three cards into a maple leaf. Their own draws: cells 6 and 7 keep theirs
-    // P18: a shrub and a clump of bunchgrass, each drawn twice in its cell: the lower half from the side (it stands on the cell's edge), the upper half from above. Closed in the middle and ragged only along
+    // P18: cells 4 and 5, a shrub and a clump of bunchgrass, each drawn twice in its cell: the lower half from the side (it stands on the cell's edge), the upper half from above. Closed in the middle and ragged only along
     // the rim: at 20 to 30 pixels on the screen, leaves and blades drawn apart join into one big lobed leaf
     cell(4, () => { for (let k = 0; k < 3798; k++) H(); const G = rng(77904), gr = (x, y, rx, ry, s, m, up) => { const f = G() * TAU, n = 3 + Math.floor(G() * 3); for (let k = 0; k < m; k++) { const a = up ? G() * Math.PI : G() * TAU, q = Math.sqrt(G()) * (0.9 + 0.12 * Math.sin(a * n + f) + G() * 0.16), dx = Math.cos(a) * rx * q, dy = Math.sin(a) * ry * q; leaf(x + dx, Math.max(0.012, y + dy), 0.009 + G() * 0.008, s * (0.6 + 0.2 * k / m + 0.24 * dy / ry + G() * 0.28), G); } };
       for (let k = 0; k < 18; k++) { const x = 0.5 + (G() - 0.5) * 0.5, a = 0.5 + G() * 2.1, l = 0.1 + G() * 0.16; ln(x, 0, x + Math.cos(a) * l, Math.sin(a) * l, 1.8, 0.8, 0.3, 0.5); }
-      for (const [x, w, h, s] of [[0.25, 0.19, 0.27, 0.8], [0.76, 0.19, 0.31, 0.86], [0.5, 0.25, 0.43, 0.96], [0.37, 0.15, 0.2, 0.82], [0.66, 0.14, 0.17, 0.78]]) gr(x, 0.02, w, h, s, 560, 1);
+      gr(0.5, 0.01, 0.38, 0.38, 0.62, 900, 1); const sp = []; for (let k = 0; k < 24; k++) { const a = G() * Math.PI, q = Math.sqrt(G()); sp.push([0.5 + Math.cos(a) * q * 0.37, Math.sin(a) * q * 0.37, 0.055 + G() * 0.04, 0.62 + G() * 0.44]); }   // (a closed dome, over it 24 sprays, each with its own light and shade: that still shows at 30 pixels)
+      sp.sort((a, b) => b[1] - a[1]); for (const [x, y, r, s] of sp) gr(x, y, r, r * 0.85, s, 100, 0);
       for (const [x, y, r, s] of [[0.27, 0.74, 0.16, 0.76], [0.73, 0.73, 0.17, 0.84], [0.5, 0.82, 0.16, 0.9], [0.5, 0.68, 0.15, 0.72], [0.4, 0.77, 0.14, 0.98], [0.62, 0.79, 0.12, 1]]) gr(x, y, r, r * 0.78, s, 420, 0); });
     cell(5, () => { for (let k = 0; k < 248; k++) H(); const G = rng(77905), bl = (x, y, a, l, s, w) => { const b = a + (G() - 0.5) * 0.6, mx = x + Math.cos(a) * l * 0.6, my = y + Math.sin(a) * l * 0.6; ln(x, y, mx, my, w, w * 0.9, s * 0.5, s * 0.84); ln(mx, my, mx + Math.cos(b) * l * 0.4, my + Math.sin(b) * l * 0.4, w * 0.9, 0.4, s * 0.84, s); };
-      for (const [x, g, s] of [[0.2, 0.62, 0.78], [0.8, 0.7, 0.84], [0.36, 0.86, 0.92], [0.64, 0.78, 0.8], [0.5, 1, 1]]) for (let k = 0; k < 74; k++) { const t = G() + G() - 1; bl(x + t * 0.085, 0, Math.PI / 2 - t * 0.62 - (G() - 0.5) * 0.3, 0.44 * g * (1 - 0.3 * Math.abs(t)) * (0.62 + G() * 0.38), s * (0.74 + G() * 0.34), 1.9); }
+      for (let k = 0; k < 620; k++) { const t = (G() + G() + G()) / 1.5 - 1, e = Math.abs(t), q = 0.5 + 0.3 * Math.sin(t * 15 + 1.3) + 0.2 * Math.sin(t * 37 + 0.4);   // (q: the blades stand in bundles, longer and lighter ones with shade between them: an even dome read as a shell)
+        bl(0.5 + t * 0.3, 0, Math.PI / 2 - t * 0.95 - (G() - 0.5) * 0.3, 0.47 * (1 - 0.5 * e * e) * (k % 5 ? 0.46 + G() * 0.3 : 0.74 + G() * 0.24) * (0.74 + 0.38 * q), (0.6 + 0.24 * k / 620) * (0.68 + 0.46 * q + G() * 0.24), 1.7); }
       for (const [x, y, g, s] of [[0.27, 0.74, 0.15, 0.78], [0.73, 0.73, 0.16, 0.86], [0.5, 0.83, 0.14, 0.92], [0.5, 0.69, 0.15, 0.8], [0.42, 0.77, 0.13, 1], [0.62, 0.79, 0.11, 0.96]]) for (let k = 0; k < 92; k++) { const b = G() * TAU, l = g * (0.55 + G() * 0.5); bl(x + Math.cos(b) * 0.015, y + Math.sin(b) * 0.015, b, l * (1 - 0.2 * Math.abs(Math.sin(b))), s * (0.74 + G() * 0.34), 1.9); } });
     cell(6, () => { for (let k = 0; k < 3120; k++) H(); const G = rng(77906), lb = [];   // a low mat from above (P18: nine cushions of tiny leaves, each its own size and shade, bare gaps between them; the 520 big leaves in a six-lobed ring read as one clover)
       for (let k = 0; k < 9; k++) { const a = k * 2.39996 + G() * 0.9, r = 0.33 * Math.sqrt((k + 0.2) / 9); lb.push([0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r, 0.065 + G() * 0.075, 0.6 + G() * 0.26]); }
@@ -654,20 +656,21 @@
       // P18: the greens muted towards their own brightness, by the atlas cell (the satellite's tree class along this road is 75/73/62, a grey olive; the crowns were 0.59 : 1 : 0.73). Here and not in the vertex colours: tools/pikes-hribi.mjs tells leaves and grass from things by those. Old snow stays white
       s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
         { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
-          vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( 0.98, 1.03, 0.82, 0.4 ) : pkC < 5.5 ? vec4( 1.09, 1.0, 0.72, 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
+          vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( 0.98, 1.03, 0.82, 0.4 ) : pkC < 5.5 ? vec4( 1.07, 1.005, mix( 0.85, 0.74, smoothstep( 150.0, 240.0, position.y ) ), 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
           vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) ); }`); };
     m.customProgramCacheKey = () => (red ? 'pkListje3' : 'pkListje2') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
-  function plNizko(T, hp) {
-    if (!T.hill || !hp) return; const N = T.N, HL = T.hill, cell = 12, map = new Map(), key = (x, z) => Math.floor(x / cell) * 100003 + Math.floor(z / cell), Z = [new Float32Array(N), new Float32Array(N)];
+  const plNizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
+  const plVisina = (T, hp) => { if (PL.hv) return PL.hv; const N = T.N, HL = T.hill, cell = 12, map = new Map(), key = (x, z) => Math.floor(x / cell) * 100003 + Math.floor(z / cell), Z = [new Float32Array(N), new Float32Array(N)];
     for (const si of [0, 1]) { const sd = si ? 1 : -1, bar = si ? T.br : T.bl; for (let i = 0; i < N; i++) { let l = 0; for (let k = Math.max(0, i - 2); k <= Math.min(N - 1, i + 2); k++) if (HL.on[si][k]) l = Math.max(l, HL.lim[si][k]);
       if (!l) continue; Z[si][i] = l + 0.535; const o = sd * (bar[i] + 3), k = key(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!map.has(k)) map.set(k, []); map.get(k).push([i, si]); } }
-    const visina = (x, y, z, do_) => { let b = null, bd = 1.3; const cx = Math.floor(x / cell), cz = Math.floor(z / cell);   // (above the ground there; -1 off the bank)
+    return PL.hv = (x, y, z, do_) => { let b = null, bd = 1.3; const cx = Math.floor(x / cell), cz = Math.floor(z / cell);   // (above the ground there; -1 off the bank)
       for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of map.get((cx + a) * 100003 + cz + c) || []) { const [i, si] = q, dx = x - T.px[i], dz = z - T.pz[i], t = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (t >= bd) continue;
         const u = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1) - (si ? T.br : T.bl)[i]; if (u > 0 && u < (do_ || Z[si][i])) { bd = t; b = [i, si, u]; } }
-      if (!b) return -1; const [i, si, u] = b; return y - T.hy[i] - hp.g(i, si ? 1 : -1, (si ? T.br : T.bl)[i] + u); };
-    const nizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
+      if (!b) return -1; const [i, si, u] = b; return y - T.hy[i] - hp.g(i, si ? 1 : -1, (si ? T.br : T.bl)[i] + u); }; };
+  function plNizko(T, hp) {
+    if (!T.hill || !hp) return; const visina = plVisina(T, hp), nizje = plNizje;
     for (const [b, v0] of PL.rob || []) for (let v = v0 + 1; v < v0 + 54 && v < b.P.length; v += 3) { const h = visina(b.P[v - 1], b.P[v], b.P[v + 1], 6.6); if (h > 0.22) b.P[v] += nizje(h) - h; }   // (the roadside's tufts, three cards each: low all along the bank, so that they do not end the limit)
     for (const g of PL.r.map.values()) for (let v = 1; v < g.P.length; v += 3) { const h = visina(g.P[v - 1], g.P[v], g.P[v + 1]); if (h > 0.22 && h < 2.7) g.P[v] += nizje(h) - h; }
     for (const ch of [PL.a, PL.b]) for (const g of ch.map.values()) { const P = g.P, C = g.C, n = P.length / 3; let w = 0;   // (six vertices a card; green leaves may stay, as the tool has it)
@@ -743,9 +746,9 @@
   }
   API.sync.push(() => { const M = World.perfMesta; if (M && !M.BY.pikes) M.BY.pikes = M.BY.pikesg = (w, track, opts, scene) => { const redi = pkRedi(w), r = M.mark(w, track, opts, scene, 1200); r.redi = redi; return r; }; });
   // one card: o the middle of its lower edge, ax half its width, ay its height; n0..n3 / c0..c3 at lower left, lower right, upper right, upper left
-  function plQ(b, cl, o, ax, ay, n0, n1, n2, n3, c0, c1, c2, c3, fl) {
+  function plQ(b, cl, o, ax, ay, n0, n1, n2, n3, c0, c1, c2, c3, fl, ay3 = ay) {   // (ay3: the way up at the first corner, when the two differ)
     const P = b.P, N = b.N, C = b.C, U = b.U, hf = cl % 1, u0 = (Math.floor(cl) % 4) / 4 + 0.004, u1 = u0 + 0.242, v0 = (cl >> 2) / 2 + (hf > 0.5 ? 0.256 : 0.003), v1 = v0 + (hf ? 0.239 : 0.492), ua = fl ? u1 : u0, ub = fl ? u0 : u1;
-    const p0 = [o[0] - ax[0], o[1] - ax[1], o[2] - ax[2]], p1 = [o[0] + ax[0], o[1] + ax[1], o[2] + ax[2]], p2 = [p1[0] + ay[0], p1[1] + ay[1], p1[2] + ay[2]], p3 = [p0[0] + ay[0], p0[1] + ay[1], p0[2] + ay[2]];
+    const p0 = [o[0] - ax[0], o[1] - ax[1], o[2] - ax[2]], p1 = [o[0] + ax[0], o[1] + ax[1], o[2] + ax[2]], p2 = [p1[0] + ay[0], p1[1] + ay[1], p1[2] + ay[2]], p3 = [p0[0] + ay3[0], p0[1] + ay3[1], p0[2] + ay3[2]];
     for (const [p, n, c, u, v] of [[p0, n0, c0, ua, v0], [p1, n1, c1, ub, v0], [p2, n2, c2, ub, v1], [p0, n0, c0, ua, v0], [p2, n2, c2, ub, v1], [p3, n3, c3, ua, v1]]) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(c[0], c[1], c[2]); U.push(u, v); }
   }
   const plH = (x, z, s) => rng((Math.round(x * 10) * 73856093) ^ (Math.round(z * 10) * 19349663) ^ s);
@@ -787,15 +790,35 @@
   }
   // (P18) a tuft of grass (cl 5) or a low shrub (cl 4): a dark patch of it lying in the slope and, behind one another, cards standing on it. The camera rides behind the car and looks along the road, so the cards
   // face it, give or take, and lean away from it: crossed at random they were seen from above, each on its own, as the arms of a star
+  // what tools/pikes-hribi.mjs makes of a point: [sample * side, m past the barrier line, m above the bank] (null: no hill there, or out of its reach); the same search as there
+  const plMera = (p) => { const e = Math.ceil(8 / T.ds), ky = (x, z) => Math.floor(x / 12) * 100003 + Math.floor(z / 12);
+    if (!PL.hm) { PL.hm = new Map(); for (const s of [-1, 1]) for (let i = e; i < T.N - e; i++) if (!PL.hp.skip(i, s)) { const o = s * ((s > 0 ? T.br : T.bl)[i] + 3), k = ky(T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o); if (!PL.hm.has(k)) PL.hm.set(k, []); PL.hm.get(k).push([i, s, (s > 0 ? T.br : T.bl)[i]]); } }
+    let b = null, bd = 1.2, bu = 0;
+    for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) for (const q of PL.hm.get(ky(p[0] + a * 12, p[2] + c * 12)) || []) { const i = q[0], dx = p[0] - T.px[i], dz = p[2] - T.pz[i], t = Math.abs(dx * T.tx[i] + dz * T.tz[i]); if (t > bd) continue; const u = (dx * T.nx[i] + dz * T.nz[i]) * q[1] - q[2]; if (u > 0.02 && u < 6.5) { bd = t; b = q; bu = u; } }
+    return b && [b[0] * b[1], bu, p[1] - T.hy[b[0]] - PL.hp.g(b[0], b[1], b[2] + bu)]; };
+  // A tuft: a patch of it from above lying in the slope, cards turned to the road (and so to the camera) standing in it. Dry grass and brown shrubs on a hill beside the road hold a car up
+  // (def.hills was measured on them): for each sample of the road one card keeps the corner the tuft had nearest to it, and nothing else of the tuft comes nearer
   function plTuft(b, cl, x, y, z, w, h, col, n, H, lean) {
     const gr = cl === 5, a0 = H() * TAU, g0 = pkGround(x, z), d = w * 0.7, gx = clamp((pkGround(x + d, z) - g0) / d, -1, 1), gz = clamp((pkGround(x, z + d) - g0) / d, -1, 1), U = plN(-gx, 1, -gz), ri = PKN.i, aT = ri >= 0 ? Math.atan2(T.tz[ri], T.tx[ri]) : a0, vx = Math.cos(aT), vz = Math.sin(aT); if (gr) col = plSlama(col);
-    for (let i = 0; i < n; i++) { const r0 = H(), r1 = H(), r2 = H(), r3 = H(), e = 0.88 + H() * 0.26, fl = H() < 0.5;
+    const D = []; for (let i = 0; i < n; i++) D.push([H(), H(), H(), H(), 0.88 + H() * 0.26, H() < 0.5]);
+    const lo = !PL.hp || col[1] > col[0] * 1.05 && col[1] > col[2] ? 0 : col[1] > col[2] * 2 && col[0] < col[1] * 1.6 ? 1.4 : 0.45, vi = lo && T.hill ? plVisina(T, PL.hp) : null, rb = vi && PL.rob && PL.rob.length && PL.rob[PL.rob.length - 1], dd = rb && rb[0] === b && rb[1] === b.P.length ? [6.6, 0] : [0],
+      mr = (p) => { if (vi) for (const e of dd) { const q = vi(p[0], p[1], p[2], e); if (q > (e ? 0.22 : lo - 0.03) && q < 2.7) p = [p[0], p[1] + plNizje(q) - q, p[2]]; } return plMera(p); }, K = [], ok = (p) => { const m = mr(p); return !m || m[2] < lo - 0.01 || m[2] > 2.62 || K.some((k) => k[1] === m[0] && k[2] <= m[1] + 0.004); };
+    if (lo) D.forEach(([r0, r1, r2, r3], i) => { const a = a0 + (i + (r0 - 0.5) * 0.4) / n * TAU, ca = Math.cos(a), sa = Math.sin(a), hh = h * (0.8 + r2 * 0.4), o = w * 0.16 + lean * (0.6 + r1 * 0.8) * hh, ww = w * (0.85 + r3 * 0.3);
+      for (const k of [-ww, ww]) { const p = [x + ca * o - sa * k, y - h * 0.05 + hh, z + sa * o + ca * k], m = mr(p); if (!m || m[2] < lo || m[2] > 2.6) continue; const q = K.find((e) => e[1] === m[0]); if (!q) K.push([p, m[0], m[1]]); else if (m[1] < q[2]) { q[0] = p; q[2] = m[1]; } } });
+    K.sort((p, q) => p[2] - q[2]);
+    for (let i = 0; i < n; i++) { const [r0, r1, r2, r3, e, fl] = D[i];
       if (!i) { const a = a0 + r0, f = gr ? 0.1 : 0.2, s = w * (gr ? 0.95 : 0.9) * (0.88 + r3 * 0.24), q = s * 0.8, ca = Math.cos(a), sa = Math.sin(a), t = (r1 - 0.5) * 0.3 * lean, c = plK(col, (gr ? 0.74 : 0.66) * e);
         const E1 = [ca * s, (gx * ca + gz * sa + t) * s, sa * s], E2 = [-sa * q, (-gx * sa + gz * ca + (r2 - 0.5) * 0.3 * lean) * q, ca * q], nr = (k, m) => plN(U[0] + (k * ca - m * sa) * 0.45, U[1], U[2] + (k * sa + m * ca) * 0.45);
-        plQ(b, cl + 0.75, [x - E2[0], y + h * f - E2[1], z - E2[2]], E1, [2 * E2[0], 2 * E2[1], 2 * E2[2]], nr(-1, -1), nr(1, -1), nr(1, 1), nr(-1, 1), c, c, c, c, fl); continue; }
+        let yy = y + h * f; if (lo) for (const k of [-1, 1]) for (const v of [-1, 1]) { const p = [x + k * E1[0] + v * E2[0], yy + k * E1[1] + v * E2[1], z + k * E1[2] + v * E2[2]]; if (!ok(p)) yy -= mr(p)[2] - lo + 0.02; }
+        plQ(b, cl + 0.75, [x - E2[0], yy - E2[1], z - E2[2]], E1, [2 * E2[0], 2 * E2[1], 2 * E2[2]], nr(-1, -1), nr(1, -1), nr(1, 1), nr(-1, 1), c, c, c, c, fl); continue; }
       const j = i - 1, s0 = a0 > Math.PI ? 1 : -1, a = aT + (j < 2 ? (r0 - 0.5) * (0.5 + 0.5 * j) : (j & 1 ? 1 : -1) * s0 * (0.75 + r0 * 0.4)), ca = Math.cos(a), sa = Math.sin(a), l = 0.3 + (r1 - 0.5) * 0.5 * lean, k = j === 0 ? 1 : j === 1 ? 0.7 : 0.88, hh = h * (0.84 + r2 * 0.32) * k, ww = w * (0.86 + r3 * 0.28) * (j === 1 ? 0.8 : 1), sl = (gz * ca - gx * sa) * ww;
-      const o = (j === 0 ? 0.1 : 0.32) * (r3 - 0.5) * 2 * w, v = (j === 0 ? 0.14 : j === 1 ? -0.34 : 0) * w, X = x + vx * v - vz * o, Z = z + vz * v + vx * o, Y = y + gx * (X - x) + gz * (Z - z) - h * 0.06, cb = plK(col, (j === 1 ? 0.68 : 0.58) * e), ct = plK(col, (gr ? 1.42 : 1.3) * e), nr = (k, t) => plN(U[0] * 0.8 - sa * k * 0.6, t, U[2] * 0.8 + ca * k * 0.6);
-      plQ(b, cl + 0.25, [X, Y, Z], [-sa * ww, sl, ca * ww], [ca * l * hh, hh, sa * l * hh], nr(-1, 0.7), nr(1, 0.7), nr(0.6, 1), nr(-0.6, 1), cb, cb, ct, ct, fl); }
+      const o = (j === 0 ? 0.1 : 0.32) * (r3 - 0.5) * 2 * w, v = (j === 0 ? 0.14 : j === 1 ? -0.34 : 0) * w; let X = x + vx * v - vz * o, Z = z + vz * v + vx * o;
+      const nY = () => y + gx * (X - x) + gz * (Z - z) - h * 0.06, cb = plK(col, (j === 1 ? 0.68 : 0.58) * e), ct = plK(col, (gr ? 1.42 : 1.3) * e), nr = (k, t) => plN(U[0] * 0.8 - sa * k * 0.6, t, U[2] * 0.8 + ca * k * 0.6);
+      const E1 = [-sa * ww, sl, ca * ww], E2 = [ca * l * hh, hh, sa * l * hh], vr = (k) => [X + k * E1[0] + E2[0], Y + k * E1[1] + E2[1], Z + k * E1[2] + E2[2]]; let Y = nY(), E3 = E2, E4 = E2, k0 = 0;
+      if (K[j]) { const A = K[j][0], k = k0 = (A[0] - X - E2[0]) * E1[0] + (A[2] - Z - E2[2]) * E1[2] > 0 ? 1 : -1, q = vr(k); X += A[0] - q[0]; Z += A[2] - q[2]; Y = nY(); const r = vr(k), m = mr(r); if (!m || m[2] < lo + 0.02) E2[1] += Math.max(0, A[1] - r[1]); }
+      if (lo) for (const k of [-1, 1]) { const q = vr(k), a2 = k === -k0 && K[j + n - 1]; let p = a2 ? [...a2[0]] : q; for (const f of [0.35, 0.7, 1]) { if (ok(p)) break; p = [q[0] + (x - q[0]) * f, q[1], q[2] + (z - q[2]) * f]; } if (!ok(p)) p[1] -= mr(p)[2] - lo + 0.02;
+        if (p !== q) { const e = [p[0] - X - k * E1[0], p[1] - Y - k * E1[1], p[2] - Z - k * E1[2]]; if (k > 0) E4 = e; else E3 = e; } }
+      plQ(b, cl + 0.25, [X, Y, Z], E1, E4, nr(-1, 0.7), nr(1, 0.7), nr(0.6, 1), nr(-0.6, 1), cb, cb, ct, ct, fl, E3); }
   }
   const plSlep = { tri() {}, triO() {}, triON() {}, quad() {}, quadO() {} };   // (takes the old shapes: their random draws are made as before)
   const plStara = (cx, cy, cz, rm, col, draw) => {   // an old boulder kept to the last corner of its shape (a bank's limit was measured on it), but in granite and with worn, shaded edges
@@ -839,7 +862,7 @@
         else if (u < 0.76 && !far && Math.abs(o) > 9.5) { plCon(x, y - 0.05, z, 0.9 + H() * 1.3, 0.36 + H() * 0.25, 0.05, plK(sml, 1.05 + H() * 0.35), 1, 0); st.mlade++; }
         continue; }
       const q = 1 - pkTundra(y);   // the tundra
-      if (cl > 0.42 && u < 0.62 - 0.4 * q) { const n = 1 + Math.floor(H() * 3), c = plK(gc, 0.55); for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2.6, kz = z + (H() - 0.5) * 2.6; plTuft(b, 5, kx, pkGround(kx, kz), kz, 0.15 + H() * 0.11, 0.12 + H() * 0.1, plK([lerp(sedge[0], c[0], 0.6), lerp(sedge[1], c[1], 0.6), lerp(sedge[2], c[2], 0.6)], (0.85 + H() * 0.35) * (1 + 0.6 * q)), 3, H, 0.7); } st.trava++; }
+      if (cl > 0.42 && u < 0.62 - 0.4 * q) { const n = 1 + Math.floor(H() * 3), c = plK(gc, 0.9); for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2.6, kz = z + (H() - 0.5) * 2.6; plTuft(b, 5, kx, pkGround(kx, kz), kz, 0.15 + H() * 0.11, 0.12 + H() * 0.1, plK([lerp(sedge[0], c[0], 0.6), lerp(sedge[1], c[1], 0.6), lerp(sedge[2], c[2], 0.6)], (1.4 + H() * 0.45) * (1 + 0.3 * q)), 3, H, 0.7); } st.trava++; }
       else if (u < 0.74 - 0.3 * q) { plMatFlat(x, z, 0.4 + H() * 0.6, plK(H() < 0.7 ? [lerp(0.32, 0.5, q), lerp(0.33, 0.45, q), lerp(0.17, 0.31, q)] : [lerp(0.42, 0.52, q), lerp(0.33, 0.44, q), lerp(0.2, 0.32, q)], 0.8 + H() * 0.3), 2, H); st.blazine++; }
       else if (!far && u > 0.8) { const n = 2 + Math.floor(H() * 3), v = 0.85 + H() * 0.3; for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2, kz = z + (H() - 0.5) * 2, r = 0.1 + H() * H() * 0.3; plSkala(kx, pkGround(kx, kz) - r * 0.3, kz, r * (0.9 + H() * 0.4), r * (0.55 + H() * 0.4), r, H() * TAU, [0.6 * v, 0.5 * v, 0.45 * v], null, 0.8, true); } st.kamni++; }
     }
@@ -3339,8 +3362,8 @@
     // where they grow: along the road, 1.8-42 m beyond the barriers, not in the snow zone, not on the crags; meadows (thin forest; grass and tundra patches above the trees) denser
     const L = [], tl0 = (x, z) => pkTreeline(x, z), add = (x, y, z, rot, sp, h, w, kind, c, a) => L.push(x, y, z, rot, sp, h, w, kind + R() * 0.98, c[0], c[1], c[2], a[0], a[1], a[2]);
     const pkVG = (c) => PKVG ? [c[0] * PKVG[0], c[1] * PKVG[1], c[2] * PKVG[2]] : c;   // (Realizem G: the grass in its measured hue, the shrubs in the leaves')
-    const grassB = PL ? [0.36, 0.385, 0.25] : pkVG([0.3, 0.4, 0.16]), grassA = PL ? [0.5, 0.46, 0.27] : pkVG([0.44, 0.45, 0.23]), strawB = [0.68, 0.56, 0.3], strawA = [0.62, 0.47, 0.3], shrubB = pkLT(PL ? [0.18, 0.25, 0.135] : [0.17, 0.3, 0.12]), willow = PL ? [0.36, 0.37, 0.22] : pkLT([0.3, 0.38, 0.19]);
-    const shrubAut = [[0.64, 0.26, 0.1], [0.74, 0.5, 0.13], [0.55, 0.2, 0.12]], aspS = PL ? [0.25, 0.335, 0.165] : [0.27, 0.41, 0.14], aspA = [[0.93, 0.72, 0.13], [0.95, 0.62, 0.1], [0.88, 0.76, 0.2]];
+    const grassB = PL ? [0.36, 0.385, 0.285] : pkVG([0.3, 0.4, 0.16]), grassA = PL ? [0.485, 0.46, 0.335] : pkVG([0.44, 0.45, 0.23]), strawB = PL ? [0.66, 0.56, 0.4] : [0.68, 0.56, 0.3], strawA = PL ? [0.57, 0.475, 0.36] : [0.62, 0.47, 0.3], shrubB = pkLT(PL ? [0.18, 0.25, 0.135] : [0.17, 0.3, 0.12]), willow = PL ? [0.405, 0.388, 0.283] : pkLT([0.3, 0.38, 0.19]);
+    const shrubAut = [[0.64, 0.26, 0.1], [0.74, 0.5, 0.13], [0.55, 0.2, 0.12]], aspS = PL ? [0.25, 0.315, 0.17] : [0.27, 0.41, 0.14], aspA = [[0.93, 0.72, 0.13], [0.95, 0.62, 0.1], [0.88, 0.76, 0.2]];
     const petals = [[0.58, 0.32, 0.8], [0.97, 0.8, 0.14], [0.96, 0.96, 0.92], [0.92, 0.46, 0.66], [0.38, 0.52, 0.92]], flStem = [0.28, 0.4, 0.17];
     const nK = [0, 0, 0, 0, 0];
     const piece = (x, z, big) => {   // one plant at (x, z) (big: a meadow's centre), false where none may grow
@@ -3422,14 +3445,14 @@
         .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');   // (both sides of a blade lit alike)
     };
     if (plV) { const f0 = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uPl = { value: plTex() };
-      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.72 + 0.5 * pkH ) + vec3( 0.06, 0.05, 0.02 ) * pkH')
+      sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.84 + 0.3 * pkH ) + vec3( 0.04, 0.035, 0.02 ) * pkH')
         .replace('float pkH = mix( aB.x, aQ.w, pkF ), pkC = cos( iP.w ), pkS = sin( iP.w );', 'vec2 pkRt = normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) ); float pkH = aB.x, pkYw = ( fract( iP.w * 3.7 ) - 0.5 ) * 0.7, pkC = pkRt.x * cos( pkYw ) - pkRt.y * sin( pkYw ), pkS = pkRt.x * sin( pkYw ) + pkRt.y * cos( pkYw );')   // (P18: turned to the camera: crossed cards were seen from above as the arms of a star)
         .replace('transformed += iP.xyz;', [
         'transformed += iP.xyz;',
-        'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? 4.0 : pkK < 2.5 ? 5.0 : 4.0;   // (grass, shrub, flower spikes, suckers and cushions)',
-        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( 1.0 + 0.006 + 0.478 * aB.x ) / 2.0 );   // (the cell\'s lower half: the plant from the side; every other one mirrored)'].join('\n'));
+        'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? 4.0 : pkK < 2.5 ? 5.0 : pkK < 3.5 ? 3.0 : 4.0;   // (grass, shrub, flower spikes, suckers and cushions)',
+        'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( pkK > 2.5 && pkK < 3.5 ? 0.09 + 0.88 * aB.x : 1.006 + 0.478 * aB.x ) / 2.0 );   // (the cell\'s lower half: the plant from the side; the suckers the round crown of cell 3; every other one mirrored)'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', 'vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; diffuseColor.rgb *= vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );'); }; }
-    mat.customProgramCacheKey = () => plV ? 'pkVegL2' : 'pkVeg';
+    mat.customProgramCacheKey = () => plV ? 'pkVegL3' : 'pkVeg';
     const mesh = new THREE.Mesh(base, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'pkVeg'; root.add(mesh);
     // refill when the point the camera looks at (its ray to the ground; not far ahead of a low camera) is 5 m from the last refill's; the new pieces are drawn from
     // the next frame (their buffers go up to the GPU before it draws: count and data stay in step), the shrinking from where the camera looks in every frame
@@ -4887,7 +4910,7 @@
           vec2 aP = vec2( vRd.x, vUv.y * 8.0 ); float aAs = 1.0 - step( 0.03, vPaint ), aPa = step( 0.01, vPaint ) * aAs;
           vec4 aN = texture2D( aRub, aP * vec2( 0.031, 0.011 ) + 0.13 ), aM = texture2D( aRub, aP * 0.093 ), aF = texture2D( aRub, aP * 0.41 );
           float aL = aN.b * 0.6 + aM.b * 0.4;
-          diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.93, 0.91, 0.89 ), vec3( 1.27, 1.21, 1.13 ), smoothstep( 0.34, 0.66, aL ) ) * ( 1.0 - 0.1 * exp( -pow( ( pkO - 3.5 ) * 2.2, 2.0 ) ) ), aAs );
+          diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.97, 0.965, 0.96 ), vec3( 1.15, 1.135, 1.11 ), smoothstep( 0.3, 0.7, aL ) ) * ( 1.0 - 0.1 * exp( -pow( ( pkO - 3.5 ) * 2.2, 2.0 ) ) ), aAs );
           diffuseColor.rgb *= 1.0 + aPa * ( 0.3 + 0.35 * ( aM.b - 0.5 ) );
           float aG = smoothstep( 0.0, 0.5, ( pkO - 6.05 - 1.5 * ( 0.62 - aL ) ) * 0.75 + ( aF.g - 0.45 ) * 0.9 ) * smoothstep( 5.0, 6.4, pkO ) * ( 1.0 - 0.78 * step( 0.03, vPaint ) );
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.47, 0.395, 0.345 ) * ( 0.55 + 0.75 * aF.r ) * ( 0.85 + 0.3 * aM.b ) / max( vColor, vec3( 0.05 ) ), aG * 0.85 );
@@ -4895,7 +4918,7 @@
         }`));
       if (PK_REDKO) { sh.uniforms.aRub = { value: pkRubTex() }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D aRub;'); if (aNiz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, pkNizkaC); }
     };
-    aMat.customProgramCacheKey = PK_REDKO ? () => aNiz ? 'pkRoad10n' : 'pkRoad10' : () => 'pkRoad';
+    aMat.customProgramCacheKey = PK_REDKO ? () => aNiz ? 'pkRoad11n' : 'pkRoad11' : () => 'pkRoad';
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     // the historic gravel road (def.roadSurface 'makadam': 'pikesg', the Highway as it was until 2011): the same road mesh, in a material of its own: the gravel
     // picture (an own copy of the texture: the season code keeps it uncovered, like the asphalt, and the rain darkens it: userData.wear) half greyed, the pink of
@@ -4993,11 +5016,11 @@
       for (let s = 20 + XR() * 10; s < T.len - 20; s += 9 + XR() * 30) {   // cracks across (the whole road or one lane), a little wavy and skewed
         const full = XR() < 0.55, sd = XR() < 0.5 ? -1 : 1, oa = full || sd < 0 ? -(w - 0.35) : 0.3, ob = full || sd > 0 ? w - 0.35 : -0.3, n = Math.max(2, Math.round((ob - oa) / 0.6)), sk = (XR() - 0.5) * 0.6, P = []; let d = 0;
         for (let k = 0; k <= n; k++) { const o = oa + (ob - oa) * k / n; P.push([s + d + sk * o / w, o]); d += (XR() - 0.5) * 0.3; }
-        crack(P, 0.09); }
+        crack(P, PK_REDKO ? 0.055 : 0.09); }
       for (let s = 15 + XR() * 30; s < T.len - 50; s += 20 + XR() * 55) {   // cracks along: the centre joint beside the yellow lines, the wheel tracks
         const L = 6 + XR() * 30, joint = XR() < 0.5, sd = XR() < 0.5 ? -1 : 1, P = []; let o = sd * (joint ? 0.42 + XR() * 0.15 : 1.6 + XR() * 3.8);
         for (let q = 0; q <= L; q += 1.1) { P.push([s + q, o]); o += (XR() - 0.5) * 0.16; if (joint) o = sd * clamp(o * sd, 0.36, 0.7); }
-        crack(P, 0.08); }
+        crack(P, PK_REDKO ? 0.05 : 0.08); }
       }
       yield;   // (krog 6: the decals above, the road chunks below: in separate frames)
       const nF = valueNoise2(4473, 1), fade = [0, 1, 2, 3].map(q => { const a = new Float32Array(N), sd = q < 2 ? 0 : q === 2 ? -1 : 1;   // paint wear per line (the two yellow, the left and right white) and sample
@@ -5243,6 +5266,7 @@
       // (tools/pikes-hribi.mjs reads the ground past the line here: the verge as drawn (P.vp), then the terrain, above the road's axis, o m out from it; skip: no hill there)
       if (HW) out.hillProbe = { skip: (i, side) => !HW[side > 0 ? 1 : 0][i] || !!mouth[side > 0 ? 1 : 0][i],
         g: (i, side, o) => { const q = P.vp[side > 0 ? 1 : 0][i]; if (o < q[3][0]) for (let k = 1; k < 4; k++) if (o <= q[k][0]) return lerp(q[k - 1][1], q[k][1], (o - q[k - 1][0]) / Math.max(1e-6, q[k][0] - q[k - 1][0])); return pkGround(T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o) - T.hy[i]; } };
+      if (PL) PL.hp = out.hillProbe;   // (plTuft)
       const kp = pikesProps(out, mkPosts).spots;   // knockable where they fit on the verge; the rest stay fixed beside the barrier line:
       for (const sp of mkPosts) { if (kp.has(sp) || hOn(sp[0], sp[1])) continue;   // (none past the line where a car drives up the hill)
         const [i, side] = sp, o = side * ((side > 0 ? T.br[i] : T.bl[i]) + 0.42), p = [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o], g = scen.get(p[0], p[2]), tall = T.hy[i] > 330 ? 1.9 : 1;
@@ -5549,7 +5573,7 @@
     yield;
 
     if (rastje) out.rastje = rastje;   // (Realizem G: read by the tests and the docs)
-    if (plDa) PL = { a: new Chunks(110, true), b: plZam(660), r: new Chunks(110), s: plZam(440) };   // (the ponderosa pines' needles)
+    if (plDa) PL = { a: new Chunks(110, true), b: plZam(660), r: new Chunks(110), s: plZam(440), hp: out.hillProbe };   // (the ponderosa pines' needles)
     const rob = (x, z) => { const b = PL.b.get(x, z); (PL.rob = PL.rob || []).push([b, b.P.length]); return b; };
     const chB = PK_LEPO ? API.chaseBt : null; if (chB) chB.mehka = () => {}; if (chB && plDa) { chB.snop = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 5, x, y, z, w * 1.15, h * 1.2, plK(col, 1.6), 3, plH(x, z, 6301), 0.45); };
       chB.bush = (g, x, y, z, w, h, col, R) => { R(); if (Math.min(...pkGCol(x, z)) > 0.62) return; plTuft(rob(x, z), 4, x, y, z, w * 0.95, h * 1.25, plK(col, 1.35), 3, plH(x, z, 6302), 0.7); }; }   // (the roadside's tufts and cushions: leaf cards, one draw each as the cones they replace)
