@@ -577,7 +577,7 @@ Pet skript v `tools/trki/` poganja kodo igre (`Race.step`, `Car.step`, `carColli
 node tools/trki/avto-avto.js       [--cv N] [--json] [--only <ime>] [--trace <scenarij> [--phys nova] [--mode hold] [--role RR] [--car kaze] [--ph 0.5] [--tspan 2]]
 node tools/trki/mase-razlicice.js  [--cv N] [--json] [--only vozila|mase|gorivo|prikolice|razlicice|vloge|ohranitev|proga] [--trace <scenarij> [--phys nova] [--tspan 0.3]]
 node tools/trki/zid.js             [--cv N] [--json] [--del matrika|prikolica|posebne|proga]
-node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
+node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|faza|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
 node tools/trki/boksi-pristanek.js [--cv N] [--json] [--del boksi|pristanek|padec|prevracanje|skoda|zanka|splet]
 ```
 
@@ -585,6 +585,7 @@ node tools/trki/boksi-pristanek.js [--cv N] [--json] [--del boksi|pristanek|pade
 - `--json` da vse scenarije in vse stolpce; tabele spodaj so izvleček. `--only` in `--del` zaženeta en del, `--trace` en scenarij korak za korakom.
 - Imena scenarijev v `avto-avto.js`: `head-V-c|o` čelno, `rear-V-stand|bump-c|o` od zadaj, `tbone-V-stand|cross-mid|front|rear` bočno, `side-V-a3|a10-eq|dv20` bok ob boku, `pit-V-rear|front-2|4|8` vogal v bok; V = 60, 120, 200 km/h. Vsak scenarij teče v 4 legah prvega dotika v koraku.
 - Trajanje: `mase-razlicice.js` 5–12 s, `zid.js` ~11 s, `boksi-pristanek.js` 19,3 s, `predmeti.js` 31,7 s.
+- Brezkončne vožnje in bega pred policijo od 30. 12. 2026 v igri ni več. Deli `promet`, `faza`, `policija` in `stavba` v `predmeti.js` zato merijo, kar je ostalo: vozila prometa na odprti cesti (`Traffic._hitVeh`), stoječo patruljo v begu s prijatelji (navaden avto dirke, `carCollide`) in trden zid ob cesti (`def.solids`, `boxCollide`). Starejši zapisi spodaj s `crashCollide` in `Traffic._hitVehP` so meritve takratne kode.
 - Trije preverjalci so iste trke ponovili z lastnimi skriptami (druga pot do iste številke); te skripte so zunaj repozitorija. Kjer je preverjalec številko popravil, je to zapisano pod tabelo.
 
 ### Avto–avto (`avto-avto.js`)

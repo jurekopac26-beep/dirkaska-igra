@@ -1,8 +1,10 @@
 // Trki: avto v predmete (everything a car can hit that is neither another race car nor the barrier): the loose trackside props (Core
 // PROPK, propCarHit, propStep), the parts cars shed (Race.spawnDebris, stepDebris, debrisHit), the open road's traffic
-// (Traffic._hitVeh, _runBike; people on foot always get out of the way, Traffic._dodge), the run from the police (crashCollide, Traffic._hitVehP, boxCollide), a standing semi-trailer and
-// a retired car (carCollide). ANALYSIS ONLY: what the game does now, measured, for the plan of a more realistic collision version.
-// Nothing here changes the game; the same script measures a future version (--cv).
+// (Traffic._hitVeh, _runBike; people on foot always get out of the way, Traffic._dodge), the patrol car of the chase with friends, a standing
+// semi-trailer and a retired car (carCollide), a fixed box beside the road (def.solids: boxCollide). ANALYSIS ONLY: what the game does now,
+// measured, for the plan of a more realistic collision version. Nothing here changes the game; the same script measures a future version (--cv).
+// (The endless drive and the run from the police are gone from the game since 30. 12. 2026: their crashCollide and Traffic._hitVehP are
+// reached by no race any more, so nothing here measures them.)
 //   node tools/trki/predmeti.js                 the tables (every part)
 //   node tools/trki/predmeti.js --json          the same results as JSON on stdout
 //   node tools/trki/predmeti.js --cv 3          a collision version chosen (Core.setTest({ cv }): 1 Simulacija, 2 Arkadna, 3 Mehka,
@@ -23,11 +25,11 @@
 //   control run: the same car from the same place with nothing in its way
 // - the road: 'krog' the game's Track built from a flat test oval (two 1.6 km straights, 6 m half width, the barriers where the Track
 //   puts them: 5.5 / 6.5 m past the asphalt; the definition is this script's, the class and every rule are the game's); 'cesta' a flat
-//   open road of 4 km (the run from the police and its building: only an open road has them). Cross-checked on Spa and Bathurst (part
-//   'proga') and in a seeded race (part 'dirka', tests/lib/sim.js)
+//   open road of 4 km with a fixed box beside it at 2 km (parts 'promet', 'faza', 'policija', 'stavba': the traffic drives on open roads).
+//   Cross-checked on Spa and Bathurst (part 'proga') and in a seeded race (part 'dirka', tests/lib/sim.js)
 // - the props are made by Race.setProps (as the scenery builder hands them over), the loose parts by Race.spawnDebris (then laid where
-//   the scenario wants them) or by Core.detachPart on the moving car (part 'svoj'), the vehicles by Traffic._veh / _winPlace, the
-//   patrol cars by Police._car, the semi-trailer and the retired car are cars of the race (opts.fieldModel, Race.retire)
+//   the scenario wants them) or by Core.detachPart on the moving car (part 'svoj'), the vehicles by Traffic._veh (opts.traffic), the box by
+//   def.solids, the patrol car, the semi-trailer and the retired car are cars of the race (opts.fieldModel, Race.retire)
 // Columns (shared): v0 the car's speed at the first knock (km/h); n the steps with a knock (1/120 s each: more than one = the thing is
 //   hit again and again); dv the speed lost by the last knock against the control (km/h), dv% of v0, dv1 the same 1 s after the first
 //   knock; vo the thing's speed after the first knock, voM its highest (km/h), vo/v voM over the car's speed (a light thing struck by a
@@ -67,15 +69,15 @@ function ovalPts(L, R) {
   for (let a = 90; a < 270; a += 15) p.push([R * Math.cos(a * r), R + R * Math.sin(a * r)]);
   return p;
 }
+const WALL = { s: 2000, side: 1, len: 13, wid: 6.4 };   // (part 'stavba': the box beside the open road, there x = s; its face 0.15 m past the asphalt's edge)
 const _roads = {};
 function road(name) {
   if (_roads[name]) return _roads[name];
   let def;
   if (name === 'krog') def = { id: 'predmeti-krog', name: 'Ravnina, Preizkus', halfWidth: 6, points: ovalPts(1600, 220), startX: 50 };
   else if (name === 'cesta') { const pts = []; for (let x = 0; x <= 4000; x += 100) pts.push([x, 0]);
-    def = { id: 'predmeti-cesta', name: 'Ravnina, Preizkus', open: true, laps: 1, halfWidth: 6, points: pts, start: [300, 0], finish: [3700, 0], hideout: { s: 2000, side: 1, len: 13, wid: 6.4, door: 4.6 } }; }
+    def = { id: 'predmeti-cesta', name: 'Ravnina, Preizkus', open: true, laps: 1, halfWidth: 6, points: pts, start: [300, 0], finish: [3700, 0], solids: [[WALL.s, WALL.side * (6 + 0.15 + WALL.wid / 2), 0, WALL.len, WALL.wid]] }; }
   else def = C.TRACKS.find(d => d.id === name);
-  if (C.EN && name === 'krog' && C.EN.tracks.indexOf(def.id) < 0) C.EN.tracks.push(def.id);   // (the traffic of part 'promet' is the endless drive's: the core makes it only on the tracks it lists)
   return (_roads[name] = new C.Track(def));
 }
 // a place on a real track: the middle of its longest straight stretch (the curvature under 1 / 2000 m), on the flat roads a fixed sample
@@ -247,8 +249,7 @@ function debRun(o) {
     pAP: Math.abs(pP) > 1e-6 ? A.pA / pP : null, EA: A.EA, EP, w: A.w, dh: A.dh, dz: A.dz, vmin: A.vmin, rob: rob > 1e8 ? null : rob, hop: P.hopN || 0, hopH: P.hopH || 0, prehodi: d.on ? d.on.length : 0 });
 }
 
-// ---- part 'promet': a car into a vehicle of the traffic (the endless drive's on the flat oval: Traffic._hitVeh; with pol: the run from the
-// police on the flat open road: Traffic._hitVehP) ----
+// ---- part 'promet': a car into a vehicle of the open road's traffic (opts.traffic, on the flat open road: Traffic._hitVeh) ----
 const TF_NAME = ['avto', 'kombi', 'avtobus', '', 'kolo', 'tovornjak'];   // (by the kind; 3 was the motorbike, in no race any more)
 // two boxes' overlap in plan (the least over the four axes; 0 apart): how deep the car is in the vehicle (geometry only)
 function boxOverlap(ax, az, ah, al, aw, bx, bz, bh, bl, bw) {
@@ -257,21 +258,19 @@ function boxOverlap(ax, az, ah, al, aw, bx, bz, bh, bl, bw) {
   return ov;
 }
 // o: { p (0 car, 1 van, 2 bus, 4 bicycle, 5 truck with its semi-trailer), kmh (the closing speed), vt (the vehicle's own, km/h),
-//      off (or pokr: the overlap as a share of the car's width), gap (how far behind it the car starts, m), pol (the run from the police), bok: the car alongside its flank, travelling this many deg into it }
+//      off (or pokr: the overlap as a share of the car's width), gap (how far behind it the car starts, m), bok: the car alongside its flank, travelling this many deg into it }
 function tfRun(o) {
-  const T = road(o.pol ? 'cesta' : 'krog'), i0 = spotOf(T), n = Math.round((o.secs || 6) / DT), vt = (o.vt || 0) / KMH, v = o.kmh / KMH + vt;
-  const race = loneRace(T, o.id, o.pol ? { police: true, laps: 1 } : { endless: true }), P = race.player, tf = race.tf;
-  let veh;
-  const kind = o.p === 5 ? 2 : o.p, s0 = i0 * T.ds;
-  if (o.pol) { tf.veh.length = 0; tf.ped.length = 0; veh = tf._veh(1, kind, s0 + 30, o.p); }   // (the road closed for the test: only this vehicle)
-  else { tf.win.dens = 0; for (const q of tf.veh) q.off = true; veh = tf._veh(1, kind, s0 + 30, o.p); veh.off = true; tf._winPlace(veh, s0 + 30, 0); }   // (the window of traffic empty, then this one placed as the window places them)
+  const T = road('cesta'), i0 = spotOf(T), n = Math.round((o.secs || 6) / DT), vt = (o.vt || 0) / KMH, v = o.kmh / KMH + vt;
+  const race = loneRace(T, o.id, { traffic: true, laps: 1 }), P = race.player, tf = race.tf;
+  tf.veh.length = tf.ped.length = tf.grp.length = 0;   // (the road closed for the test: only this vehicle)
+  const kind = o.p === 5 ? 2 : o.p, veh = tf._veh(1, kind, i0 * T.ds + 30, o.p);
   veh.v = vt; tf._pose(veh, 0);
   const hx = Math.cos(veh.h), hz = Math.sin(veh.h), nxv = -hz, nzv = hx, off = o.pokr ? (veh.wid + P.m.wid) / 2 - o.pokr * P.m.wid : o.off || 0;
   let cx, cz, ch = veh.h;
   if (o.bok) { const a = o.bok / D; ch = veh.h + a; const side = -(veh.wid / 2 + P.m.wid / 2 + 0.25); cx = veh.x - hx * (veh.len / 2 - 1) + nxv * side; cz = veh.z - hz * (veh.len / 2 - 1) + nzv * side; }   // (its nose level with a point 1 m ahead of the vehicle's tail, 0.25 m off its flank)
   else { const back = veh.len / 2 + P.m.len / 2 + (o.gap || 0.5); cx = veh.x - hx * back + nxv * off; cz = veh.z - hz * back + nzv * off; }
   putCar(P, T, i0, 0, v, 0); P.x = P.px = cx; P.z = P.pz = cz; P.h = P.ph = ch; P.vx = Math.cos(ch) * v; P.vz = Math.sin(ch) * v; P.q = T.query(P.x, P.z, i0, P.q); P.sPrev = P.q.s; P.dist = P.q.s - T.startS;
-  const M = o.pol ? P.ck.m : carMass(P), mv = veh.mass, tx = Math.cos(ch), tz = Math.sin(ch);
+  const M = carMass(P), mv = veh.mass, tx = Math.cos(ch), tz = Math.sin(ch);
   const p0 = M * v + mv * vt * (hx * tx + hz * tz), E0 = 0.5 * M * v * v + 0.5 * mv * vt * vt;
   let first = 0, nHit = 0, last = 0, v1 = 0, vv1 = 0, v01 = 0, vv01 = 0, h01 = 0, pen = 0, kcM = 0, wM = 0, dhM = 0, vmin = 1e9, pL = 0, EL = 0, st1 = 0, rest = 0, gl = 0, vE = 0, kEnd = n;
   const xv0 = veh.x, zv0 = veh.z, h0 = ch;
@@ -281,44 +280,45 @@ function tfRun(o) {
     const hit = P.hitCar > 0 || (veh.kind === 4 && !first && veh.st !== 0);   // (a cyclist run over, Traffic._runBike: no knock flag, the bicycle comes loose)
     if (hit) { nHit++; last = k; if (!first) { first = k; v1 = P.vx * tx + P.vz * tz; vv1 = vvx * tx + vvz * tz; st1 = veh.st; pL = M * v1 + mv * vv1; EL = 0.5 * M * sp * sp + 0.5 * mv * (vvx * vvx + vvz * vvz); } }
     if (first) { pen = Math.max(pen, veh.kind === 4 && veh.st ? 0 : boxOverlap(P.x, P.z, P.h, P.m.len, P.m.wid, veh.x, veh.z, veh.h, veh.len, veh.wid)); kcM = Math.max(kcM, Math.abs(P.csKc || 0)); wM = Math.max(wM, Math.abs(P.w)); dhM = Math.max(dhM, Math.abs(wrap(P.h - h0))); vmin = Math.min(vmin, sp);
-      if (P.ck) gl = Math.max(gl, P.ck.gl || 0); if (k === first + 120) vE = sp; if (k === first + 12) { v01 = sp; vv01 = Math.hypot(vvx, vvz); h01 = wrap(P.h - h0); }
+      gl = Math.max(gl, P.xgl || 0); if (k === first + 120) vE = sp; if (k === first + 12) { v01 = sp; vv01 = Math.hypot(vvx, vvz); h01 = wrap(P.h - h0); }
       if (!rest && veh.st !== 1 && k > first + 12) rest = k; if (k >= first + 240 && veh.st !== 1) { kEnd = k; break; } }
     if (!first && k > 360) break;
   }
-  const row = { vozilo: TF_NAME[o.p], m: mv, kmh: o.kmh, vt: o.vt || 0, off, bok: o.bok || 0, pol: o.pol ? 1 : 0, n: nHit };
+  const row = { vozilo: TF_NAME[o.p], m: mv, kmh: o.kmh, vt: o.vt || 0, off, bok: o.bok || 0, n: nHit };
   if (!first) return Object.assign(row, { zadet: 0 });
   const dvc = v - vt;
   return Object.assign(row, { zadet: 1, v1: v1 * KMH, vv1: vv1 * KMH, e: (vv1 - v1) / dvc, dvp: (v - v1) / v * 100, p: pL / p0, E: (1 - EL / E0) * 100, st: st1, pen, kc: kcM * D, w: wM * D, dh: dhM * D, vmin: vmin * KMH, v1s: vE * KMH, v01: v01 * KMH, vv01: vv01 * KMH, h01: h01 * D,
     pot: Math.hypot(veh.x - xv0, veh.z - zv0), mir: rest ? (rest - first) * DT : null, gl, sk: (P.dmg || 0) * 100, dogodek: tf.evK || '' });
 }
-// ---- part 'policija': the player's car into a parked patrol car (Police._car, crashCollide through Police.collide), 'stavba': into a
-// wall of the building at the top (boxCollide) ----
-// o: { vrsta: 'car' | 'van' | 'moto' | 'uc', kmh, off, kot (the patrol car turned across the road, deg) }
+// ---- part 'policija': the player's car into a standing patrol car of the chase with friends (an ordinary car of the race, marked as the core's
+// patrolCar marks it: carCollide), 'stavba': into a wall of a fixed box beside the road (def.solids, as the stone wall on Šipka: boxCollide) ----
+// o: { kmh, off, kot (the patrol car turned across the road, deg) }
 function polRun(o) {
   const T = road('cesta'), i0 = spotOf(T), n = 480, v = o.kmh / KMH;
-  const race = loneRace(T, o.id, { police: true, laps: 1 }), P = race.player, pol = race.pol; race.tf.veh.length = 0; race.tf.ped.length = 0;
-  putCar(P, T, i0, 2.5, v, 0);
-  const pc = pol._car(P.q.s, 2.5, (o.kot || 0) / D, 'park', 0, o.vrsta), back = pc.m.len / 2 + P.m.len / 2 + 0.5 + (o.kot ? pc.m.len / 2 : 0), hx = Math.cos(P.h), hz = Math.sin(P.h), off = o.off || 0;
+  const race = loneRace(T, o.id, { numAI: 1, laps: 1, fieldModel: { field: [CAR] } }), P = race.player, pc = race.cars.find(c => c !== P);
+  pc.police = true; pc.pol = { mode: 'chase', kind: 'car', t: 0 };
+  putCar(P, T, i0, 2.5, v, 0); putCar(pc, T, i0 + 30, 2.5, 0, (o.kot || 0) / D); pc.locked = true; pc.relT = 0;   // (it stands until it is hit, nobody at its controls: not let go after an AI car's reaction at the start)
+  const back = pc.m.len / 2 + P.m.len / 2 + 0.5 + (o.kot ? pc.m.len / 2 : 0), hx = Math.cos(P.h), hz = Math.sin(P.h), off = o.off || 0;
   pc.x = pc.px = P.x + hx * back - hz * off; pc.z = pc.pz = P.z + hz * back + hx * off; pc.q = T.query(pc.x, pc.z, i0, pc.q); pc.sPrev = pc.q.s;
-  const Ma = P.ck.m, Mb = pc.ck.m, p0 = Ma * v, E0 = 0.5 * Ma * v * v;
-  let first = 0, nHit = 0, v1 = 0, vb1 = 0, pen = 0, wA = 0, wB = 0, gl = 0, glT = 0, vmin = 1e9, pL = 0, EL = 0, dh = 0, vE = 0, vbE = 0;
+  const Ma = carMass(P), Mb = carMass(pc), p0 = Ma * v, E0 = 0.5 * Ma * v * v;
+  let first = 0, nHit = 0, v1 = 0, vb1 = 0, pen = 0, wA = 0, wB = 0, gl = 0, vmin = 1e9, pL = 0, EL = 0, dh = 0, vE = 0, vbE = 0;
   for (let k = 1; k <= n; k++) {
     stepRace(race);
     const sp = Math.hypot(P.vx, P.vz), sb = Math.hypot(pc.vx, pc.vz), hit = P.hitCar > 0;
     if (hit) { nHit++; if (!first) { first = k; v1 = P.vx * hx + P.vz * hz; vb1 = pc.vx * hx + pc.vz * hz; pL = Ma * v1 + Mb * vb1; EL = 0.5 * Ma * sp * sp + 0.5 * Mb * sb * sb + 0.5 * P.I * Ma / P.m.mass * P.w * P.w + 0.5 * pc.I * Mb / pc.m.mass * pc.w * pc.w; } }
-    if (first) { pen = Math.max(pen, boxOverlap(P.x, P.z, P.h, P.m.len, P.m.wid, pc.x, pc.z, pc.h, pc.m.len, pc.m.wid)); wA = Math.max(wA, Math.abs(P.w)); wB = Math.max(wB, Math.abs(pc.w)); if (P.ck.gl > gl) { gl = P.ck.gl; glT = P.ck.glT; } vmin = Math.min(vmin, sp); dh = Math.max(dh, Math.abs(wrap(P.h - T.hd[i0])));
+    if (first) { pen = Math.max(pen, boxOverlap(P.x, P.z, P.h, P.m.len, P.m.wid, pc.x, pc.z, pc.h, pc.m.len, pc.m.wid)); wA = Math.max(wA, Math.abs(P.w)); wB = Math.max(wB, Math.abs(pc.w)); gl = Math.max(gl, P.xgl || 0); vmin = Math.min(vmin, sp); dh = Math.max(dh, Math.abs(wrap(P.h - T.hd[i0])));
       if (k === first + 120) { vE = sp; vbE = sb; } if (k > first + 240) break; }
     if (!first && k > 240) break;
   }
-  const row = { patrulja: o.vrsta, m: Mb, kmh: o.kmh, off, kot: o.kot || 0, n: nHit };
+  const row = { m: Mb, kmh: o.kmh, off, kot: o.kot || 0, n: nHit };
   if (!first) return Object.assign(row, { zadet: 0 });
-  return Object.assign(row, { zadet: 1, v1: v1 * KMH, vb1: vb1 * KMH, e: (vb1 - v1) / v, dvp: (v - v1) / v * 100, p: pL / p0, E: (1 - EL / E0) * 100, pen, wA: wA * D, wB: wB * D, dh: dh * D, gl, glT, vmin: vmin * KMH, v1s: vE * KMH, vb1s: vbE * KMH, sk: (P.dmg || 0) * 100 });
+  return Object.assign(row, { zadet: 1, v1: v1 * KMH, vb1: vb1 * KMH, e: (vb1 - v1) / v, dvp: (v - v1) / v * 100, p: pL / p0, E: (1 - EL / E0) * 100, pen, wA: wA * D, wB: wB * D, dh: dh * D, gl, vmin: vmin * KMH, v1s: vE * KMH, vb1s: vbE * KMH, sk: (P.dmg || 0) * 100 });
 }
-// o: { kmh, kot: the car's travel into the building's wall along the road (deg; 90: square into it) }
+// o: { kmh, kot: the car's travel into the box's wall along the road (deg; 90: square into it) }
 function boxRun(o) {
   const T = road('cesta'), n = 360, v = o.kmh / KMH, a = o.kot / D;
-  const race = loneRace(T, o.id, { police: true, laps: 1 }), P = race.player, G = race.pol.goal; race.tf.veh.length = 0; race.tf.ped.length = 0;
-  const gi = T.idx(G.s), face = T.w + 0.15, reach = P.m.len / 2 * Math.sin(a) + P.m.wid / 2 * Math.cos(a);   // (the wall's face 0.15 m past the asphalt's edge on the building's side)
+  const race = loneRace(T, o.id, { laps: 1 }), P = race.player, G = WALL;
+  const gi = T.idx(G.s), face = T.w + 0.15, reach = P.m.len / 2 * Math.sin(a) + P.m.wid / 2 * Math.cos(a);   // (the wall's face 0.15 m past the asphalt's edge on the box's side)
   putCar(P, T, gi, G.side * (face - reach - 0.4), v, G.side * a);
   const hx = Math.cos(P.h), hz = Math.sin(P.h), nx = T.nx[gi] * G.side, nz = T.nz[gi] * G.side, tx = T.tx[gi], tz = T.tz[gi], vn0 = v * Math.sin(a), vt0 = v * Math.cos(a);
   let first = 0, nHit = 0, vn1 = 0, vt1 = 0, pop = 0, wM = 0, vmin = 1e9, past = -1e9, vE = 0, hE = 0, last = 0;
@@ -512,38 +512,37 @@ PARTS.svoj = () => {   // a part falls off the moving car itself (Core.detachPar
   return { rows, rows2, text: table('del odpade s tega avta med vožnjo (Core.detachPart → Race.spawnDebris): ali ga avto dohiti', 'n: koliko korakov ga avto zadene (isti del večkrat); kontrola: isti avto brez odpadlega dela', DCOLS.filter(c => c[0] !== 'od' && c[0] !== 'off'), rows) +
     '\n' + table('del drsi tik pred avtom (1 m/s počasneje od avta): avto ga rine pred seboj', null, DCOLS.filter(c => c[0] !== 'od' && c[0] !== 'off'), rows2) };
 };
-const TCOLS = [['vozilo', 'vozilo'], ['m', 'kg', 0], ['kmh', 'km/h', 0], ['vt', 'v voz.', 0], ['off', 'zamik'], ['bok', 'bok°', 0], ['pol', 'pol', 0], ['n', 'n', 0], ['v1', 'v avta', 1], ['vv1', 'v voz.', 1], ['e', 'e', 2], ['dvp', 'dv%', 1], ['p', 'p po/pred', 3], ['E', 'E izg.%', 0], ['st', 'st', 0],
+const TCOLS = [['vozilo', 'vozilo'], ['m', 'kg', 0], ['kmh', 'km/h', 0], ['vt', 'v voz.', 0], ['off', 'zamik'], ['bok', 'bok°', 0], ['n', 'n', 0], ['v1', 'v avta', 1], ['vv1', 'v voz.', 1], ['e', 'e', 2], ['dvp', 'dv%', 1], ['p', 'p po/pred', 3], ['E', 'E izg.%', 0], ['st', 'st', 0],
   ['pen', 'vdor', 2], ['kc', 'sunek°', 1], ['w', 'w', 0], ['dh', 'dh', 1], ['vmin', 'vmin', 1], ['v1s', 'v+1s', 1], ['pot', 'pot'], ['mir', 'mir'], ['gl', 'gl', 2], ['sk', 'sk', 1], ['dogodek', 'dogodek']];
 PARTS.promet = () => {
   const rows = [];
   for (const p of [0, 1, 2, 5, 4]) for (const kmh of SPEEDS) for (const off of [0, OFF]) rows.push(tfRun({ p, kmh, off }));
   for (const p of [0, 2]) rows.push(tfRun({ p, kmh: 60, vt: 60 }), tfRun({ p, kmh: 60, vt: 60, off: OFF }));   // (a moving vehicle rear-ended: 120 into 60 km/h)
   for (const p of [2, 5]) for (const kmh of [60, 120]) for (const bok of [5, 30]) rows.push(tfRun({ p, kmh, bok }));   // (along a long vehicle's flank, 5 and 30 deg into it)
-  for (const p of [0, 1, 2, 4]) for (const kmh of SPEEDS) rows.push(tfRun({ p, kmh, pol: 1 }), tfRun({ p, kmh, off: OFF, pol: 1 }));
-  return { rows, text: table('promet: ' + CAR + ' v vozilo prometa od zadaj (stoji, razen kjer ima svojo hitrost); pol 0: Traffic._hitVeh (cv 1-5 krogi; cv 6 _hitVehR, pravokotnika po masah), pol 1: beg pred policijo, Traffic._hitVehP (pravokotnika)',
+  return { rows, text: table('promet: ' + CAR + ' v vozilo prometa na odprti cesti od zadaj (stoji, razen kjer ima svojo hitrost): Traffic._hitVeh (cv 1-5 krogi; cv 6 _hitVehR, pravokotnika po masah)',
     'km/h: hitrost približevanja; v avta / v voz.: hitrosti takoj po prvem dotiku; e: odboj; p po/pred: gibalna količina obeh po trku / pred njim; E izg.: izgubljena kinetična energija; st: 1 vozilo izbito s pasu (prosto telo); vdor: največje prekrivanje (m); sunek°: zasuk nosu (csKc)', TCOLS, rows) };
 };
 // where in the step (1/120 s) the two first touch, 24 places: the same crash has to come out the same (what tools/trki/avto-avto.js sweeps for two cars)
 PARTS.faza = () => {
   const rows = [], N = 24;
-  for (const pol of [0, 1]) for (const p of pol ? [0, 1] : [0, 1, 2, 5]) for (const pokr of [0.5, 0.25, 0.1]) for (const kmh of [120, 200, 300]) {
-    const R = []; for (let i = 0; i < N; i++) R.push(tfRun({ p, kmh, pokr, pol, secs: 1.2, gap: 0.5 + i / N * kmh / KMH * DT }));
+  for (const p of [0, 1, 2, 5]) for (const pokr of [0.5, 0.25, 0.1]) for (const kmh of [120, 200, 300]) {
+    const R = []; for (let i = 0; i < N; i++) R.push(tfRun({ p, kmh, pokr, secs: 1.2, gap: 0.5 + i / N * kmh / KMH * DT }));
     const mm = (k) => { const L = R.map(r => (r.zadet ? r[k] : k === 'v01' ? kmh : 0)); return `${f(Math.min(...L), 0)}..${f(Math.max(...L), 0)}`; };
-    rows.push({ vozilo: TF_NAME[p], pol, pokr: pokr * 100, kmh, v01: mm('v01'), vv01: mm('vv01'), dh: mm('dh'), mimo: `${R.filter(r => !r.zadet || r.v01 > 0.9 * kmh).length}/${N}`, pen: f(Math.max(...R.map(r => r.pen || 0)), 2) });
+    rows.push({ vozilo: TF_NAME[p], pokr: pokr * 100, kmh, v01: mm('v01'), vv01: mm('vv01'), dh: mm('dh'), mimo: `${R.filter(r => !r.zadet || r.v01 > 0.9 * kmh).length}/${N}`, pen: f(Math.max(...R.map(r => r.pen || 0)), 2) });
   }
   return { rows, text: table('faza: ' + CAR + ' v stoječe vozilo prometa od zadaj, isti trk na 24 mestih v koraku', 'pokr.: prekrivanje, % širine avta; v avta / v voz.: hitrosti 0,1 s po prvem dotiku, od..do; zasuk: največji v 1 s; mimo: avto obdrži nad 90 % hitrosti; vdor: največje prekrivanje (m)',
-    [['vozilo', 'vozilo'], ['pol', 'pol', 0], ['pokr', 'pokr.%', 0], ['kmh', 'km/h', 0], ['v01', 'v avta'], ['vv01', 'v voz.'], ['dh', 'zasuk°'], ['mimo', 'mimo'], ['pen', 'vdor']], rows) };
+    [['vozilo', 'vozilo'], ['pokr', 'pokr.%', 0], ['kmh', 'km/h', 0], ['v01', 'v avta'], ['vv01', 'v voz.'], ['dh', 'zasuk°'], ['mimo', 'mimo'], ['pen', 'vdor']], rows) };
 };
 PARTS.policija = () => {
   const rows = [];
-  for (const vrsta of ['car', 'van', 'moto']) for (const kmh of SPEEDS) for (const off of [0, OFF]) rows.push(polRun({ vrsta, kmh, off }));
-  for (const kmh of SPEEDS) rows.push(polRun({ vrsta: 'car', kmh, kot: 90 }));   // (a roadblock's car across the road)
-  return { rows, text: table('beg pred policijo: ' + CAR + ' v parkirano patruljo (crashCollide; mase ck: igralec ' + (model(CAR).mass + 90) + ' kg)', 'v1 / vb1: hitrost avta / patrulje takoj po prvem dotiku; wA / wB: največje vrtenje avta / patrulje (°/s); gl: izgubljen oprijem igralca (0–1), glT s',
-    [['patrulja', 'patrulja'], ['m', 'kg', 0], ['kmh', 'km/h', 0], ['off', 'zamik'], ['kot', 'kot°', 0], ['n', 'n', 0], ['v1', 'v1', 1], ['vb1', 'vb1', 1], ['e', 'e', 2], ['dvp', 'dv%', 1], ['p', 'p po/pred', 3], ['E', 'E izg.%', 0], ['pen', 'vdor', 2], ['wA', 'wA', 0], ['wB', 'wB', 0], ['dh', 'dh', 1], ['gl', 'gl', 2], ['glT', 'glT', 2], ['vmin', 'vmin', 1], ['v1s', 'v+1s', 1], ['vb1s', 'vb+1s', 1], ['sk', 'sk', 1]], rows) };
+  for (const kmh of SPEEDS) for (const off of [0, OFF]) rows.push(polRun({ kmh, off }));
+  for (const kmh of SPEEDS) rows.push(polRun({ kmh, kot: 90 }));   // (the patrol car across the road)
+  return { rows, text: table('beg s prijatelji: ' + CAR + ' v stoječo patruljo (navaden avto dirke, ' + CAR + ': carCollide)', 'v1 / vb1: hitrost avta / patrulje takoj po prvem dotiku; wA / wB: največje vrtenje avta / patrulje (°/s); gl: izgubljen oprijem igralca (0–1)',
+    [['m', 'kg', 0], ['kmh', 'km/h', 0], ['off', 'zamik'], ['kot', 'kot°', 0], ['n', 'n', 0], ['v1', 'v1', 1], ['vb1', 'vb1', 1], ['e', 'e', 2], ['dvp', 'dv%', 1], ['p', 'p po/pred', 3], ['E', 'E izg.%', 0], ['pen', 'vdor', 2], ['wA', 'wA', 0], ['wB', 'wB', 0], ['dh', 'dh', 1], ['gl', 'gl', 2], ['vmin', 'vmin', 1], ['v1s', 'v+1s', 1], ['vb1s', 'vb+1s', 1], ['sk', 'sk', 1]], rows) };
 };
 PARTS.stavba = () => {
   const rows = []; for (const kmh of SPEEDS) for (const kot of [10, 30, 90]) rows.push(boxRun({ kmh, kot }));
-  return { rows, text: table('stavba na vrhu bega pred policijo (boxCollide; samo proga z def.hideout)', 'eN: odboj pravokotno; tT: delež hitrosti vzdolž stene po prvem dotiku; mu: trenje; izh: smer avta 0,5 s po trku (° od stene); pop: največji premik v koraku (cm); cez: vogal čez steno (cm); drs: čas ob steni (s)',
+  return { rows, text: table('trdna stavba ob cesti (def.solids, v igri zid na Šipki: boxCollide)', 'eN: odboj pravokotno; tT: delež hitrosti vzdolž stene po prvem dotiku; mu: trenje; izh: smer avta 0,5 s po trku (° od stene); pop: največji premik v koraku (cm); cez: vogal čez steno (cm); drs: čas ob steni (s)',
     [['kmh', 'km/h', 0], ['kot', 'kot°', 0], ['n', 'n', 0], ['eN', 'eN', 2], ['tT', 'tT', 2], ['mu', 'mu', 2], ['w', 'w', 0], ['v05', 'v+0,5s', 1], ['izh', 'izh', 1], ['vmin', 'vmin', 1], ['pop', 'pop', 1], ['cez', 'cez', 1], ['drs', 'drs', 2], ['sk', 'sk', 1]], rows) };
 };
 PARTS.prikolica = () => {
