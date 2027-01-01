@@ -153,16 +153,16 @@
  },
  "world": {
   "spa": {
-   "meshes": 1268,
+   "meshes": 1270,
    "verts": 2339978,
    "instances": 52819,
    "props": 104,
    "crowd": 393,
-   "world": "3380440e",
+   "world": "e66c4673",
    "propsHash": "43887e4e",
    "floor": "3440f2a7/14000",
    "groups": {
-    "-:MeshLambertMaterial": "f1dee91f",
+    "-:MeshLambertMaterial": "da6b30b6",
     "-:MeshBasicMaterial": "9cbf30ee",
     "rob:MeshLambertMaterial": "cfc9e80a",
     "-:MeshPhongMaterial": "49460112",
