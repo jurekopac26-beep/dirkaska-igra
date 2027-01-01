@@ -2254,7 +2254,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     s.lost = lost.filter((n, i) => lost.indexOf(n) === i && !(brezS && SK_STEKLO.indexOf(n) >= 0)).sort();
     const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
     const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
-    if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.scr >= 0.005 || (d.sledi && d.sledi.length) || (d.strgi && Math.max(d.strgi[0], d.strgi[1]) >= 0.005)))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
+    if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.udarciP || d.scr >= 0.005 || (d.sledi && d.sledi.length) || (d.strgi && Math.max(d.strgi[0], d.strgi[1]) >= 0.005)))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
   }
   // the car exactly as the race finished it (st: Render.stanjeOf, the race's view), for the garage to build it the same (Render.garageState):
   // its knocks (udarci: the view's own, in order; the career's old ones of the race before taken from that race's, pd), the core's parts,
@@ -2292,6 +2292,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (!z) sl.push(e); else if (e[3] > z[3]) z[3] = e[3]; }   // (the same place in both: one mark, the stronger)
     while (sl.length > 16) { let j = 0; for (let k = 1; k < sl.length; k++) if (sl[k][3] < sl[j][3]) j = k; sl.splice(j, 1); }
     if (sl.length) d.sledi = sl;
+    // (udarciP: a semi-trailer's dents, Render's udPrik: this race's, the race before's only where this one has none within 0.7 m, the core's own measure)
+    const okP = (q) => Array.isArray(q) && q.length === 4 && q.every(Number.isFinite) && q[2] > 0, tP = (Array.isArray(st.udarciP) ? st.udarciP : []).filter(okP);
+    for (const q of pd && Array.isArray(pd.udarciP) ? pd.udarciP.filter(okP) : []) { const z = tP.find(o => o[3] === q[3] && Math.hypot(o[0] - q[0], o[1] - q[1]) < 0.7); if (!z) tP.push(q); else if (q[2] > z[2]) z[2] = q[2]; }
+    if (tP.length) d.udarciP = tP.slice(0, 32);
     const ch = (a) => Array.isArray(a) && a.length === 4 && a.every(Number.isFinite) && a[3] > 0 ? a.map(x => Math.round(clamp(x, -20, 20) * 1000) / 1000) : null, c1 = ch(st.char), c0 = pd ? ch(pd.char) : null;
     if (c1 || c0) d.char = c1 && c0 ? (c0[3] > c1[3] ? c0 : c1) : c1 || c0;   // (the soot of a wreck or a fire; unrepaired: the worse of the two races)
     return d;
@@ -2337,7 +2341,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const P = race && race.player; if (!P || film || race.sola || typeof Render === 'undefined' || !Render.stanjeOf) return;   // (Šola vožnje: its car is whole every drive, nothing kept)
     if (screen === 'over') { if (!race.skZnova && (race.skV || race.skVid)) { race.skZnova = true; skodaZnova(P); } return; }
     if (P.finished || race.skKar || race.skBrez || race.skVid || (race.quali && mode !== 'quali')) return;   // (qualifying over: the same car goes on to the race)
-    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !(P.wreck && P.wreck.nL)) return;
+    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !((st.udarciP || []).length && tlN(P) > (race.tlN0 || 0)) && !(P.wreck && P.wreck.nL)) return;   // (tlN: the trailer's)
     if (!race.skPred) race.skPred = skodaPred(P.m.id); race.skPusc = true;
     if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(true);
   }
@@ -2364,9 +2368,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // outside the career the car starts a race of its own as the menu shows it: the dents and the dirt of its last race still on it (the user,
   // 24. 12. 2026: »barva, deli in poškodbe iz garaže veljajo povsod«). Drawn alone (P.dents old: no sound, no debris, not kept twice, dirkaOf;
   // P.dirt0): the car's damage, parts and driving are a new car's; in the career careerCond brings the wear itself
+  // A semi-trailer's dents the same in the career too (the look alone: nothing of the race is reckoned by them, Core.tlDentSet)
+  const tlN = (P) => { let n = 0; for (let T = P.tl; T && T.tl === true; T = T.next) n += Core.tlDentN(T); return n; };
   function skodaVozi(M, apart) {
-    const P = race && race.player; if (apart || !P || vKar() && !profilov(M.id) || P.m.id !== M.id) return;
+    const P = race && race.player; if (apart || !P || P.m.id !== M.id) return;
     const d = skodaKaze(M.id, race.skPred); if (!d) return;
+    if (P.dmgMode && Array.isArray(d.udarciP)) { let k = 0; for (let T = P.tl; T && T.tl === true; T = T.next, k++) Core.tlDentSet(T, d.udarciP.filter(e => e[3] === k).slice(0, 16).map(e => ({ lx: e[0], lz: e[1], amt: Math.min(0.36, e[2]) }))); race.tlN0 = tlN(P); }
+    if (vKar() && !profilov(M.id)) return;
     if (Number.isFinite(d.k) && d.k > 0) P.dirt0 = Math.min(1, d.k);
     if (P.dmgMode) for (const e of (Array.isArray(d.udarci) ? d.udarci : []).slice(0, 96)) if (isObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && e.amt > 0) P.dents.push(Object.assign({}, e, { old: true }));
   }

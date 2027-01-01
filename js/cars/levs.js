@@ -91,6 +91,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // C-pillar, the rear glass at 48 degrees, the tailgate upright down to the bumper; the arches 0.871 / 0.856 half wide, the doors
     // 0.83); stock: no flares, wing, scoop or livery (the LEV R is its rally sibling)
     look: {
+      frames: { unseen: '-1800,660,748 -1800,660,-748 -1137,927,-812 -1137,994,-771 -1048,953,-804 -1004,967,-801 -955,940,-838 -1137,927,812 -1137,994,771 -1048,953,804 -1004,967,801 -955,940,838 -1820,557,730 780,533,-860 780,552,-860 780,533,860' },   // (room for the panes' frames: tools/okvirji-sip.js)
       budget: { outer: 1480, inner: 1400 }, budgetHi: { inner: 1750 },   // (the inner block: the cabin, the engine's bay and the underside together, cut to the board's 1400 / 1750; the outer as js/avti-realizem.js gives a car with no budget of its own)
       body: {
         // the rows sit on the cuts the kit makes anyway (the wheel arches' own sections, the parts' ends: the doors 0.72 / -0.59, the
