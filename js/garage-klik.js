@@ -310,8 +310,8 @@ window.GarageKlik = (() => {
     /* ---------------- kaj se zgodi ---------------- */
     // zaprt meni: izbrani del je obrobljen; odprt meni: rob za trenutek pokaže, kje na avtu je del, potem izgine, da se vidi menjava
     // (med prikazom nič: montaža teče na avtu brez roba in brez zatemnitve, tudi ko se predogled dela sestavi šele po nakupu)
-    let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !G.busy && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e, e === 'zatemnitev' && st.stran < 0 ? { part: 'doorL' } : null); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
-    const del = (e, stran) => { st.stran = stran || 1; if (DVA.includes(e)) st.kolesno = e; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
+    let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !G.busy && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e, e === 'zatemnitev' && st.sipa ? { part: st.sipa } : null); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
+    const del = (e, sipa) => { st.sipa = sipa || null; if (DVA.includes(e)) st.kolesno = e; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
     const zapri = () => { P.unpreview(); st.cel = false; st.el = null; st.odprt = false; risi(); oznaci(); };
     const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); oznaci(); };
     const izberi = (k) => { st.k = k; izbrana(); gumb(); st.cel = false; if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
@@ -330,7 +330,7 @@ window.GarageKlik = (() => {
     const lucka = (h) => { if (h.lamp == null || !G.lamp) return false; const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); return true; };
     // (h.sam: trgovina na tem avtu za to nima ničesar, izbir ni: samo odpre ali zapre)
     const odpri = (h) => { if (W.zaprt()) return; if (h.sam) return preklopi(h.sam); if (!KJE[h.el]) st.kolo = katero(); if (dvoje(h.el) === DVA) h = Object.assign({}, h, { el: st.kolesno || 'platisca' }); const isti = st.el === h.el && !st.cel;
-      if (h.part && ['hauba', 'vrata', 'vrata2', 'prtljaznik', 'zatemnitev'].includes(h.el)) { const stran = /L\d*$/.test(h.part) ? -1 : 1; if (!isti) del(h.el, stran); else if (st.stran !== stran) { st.stran = stran; oznaci(true); } return preklopi(h); }
+      if (h.part && ['hauba', 'vrata', 'vrata2', 'prtljaznik', 'zatemnitev'].includes(h.el)) { const sipa = h.el === 'zatemnitev' ? h.part : null; if (!isti) del(h.el, sipa); else if (st.sipa !== sipa) { st.sipa = sipa; oznaci(true); } return preklopi(h); }   // (P2m: the very pane under the finger is outlined, the one before it no more)
       if (!isti || !lucka(h)) del(h.el); };
     // barvni krog na tleh: avto se takoj prebarva v stekleni komori, brez menija (kot prej: garage.js doPaint); avto pred krogom ima prednost
     const krog = (c) => { if (st.el) zapri(); P.buy('barva', c.i); };

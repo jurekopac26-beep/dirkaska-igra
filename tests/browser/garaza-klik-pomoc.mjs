@@ -31,7 +31,7 @@ export async function odpri(o = {}) {
           for (let i = a; i < b; i++) { v.fromBufferAttribute(p, I ? I.getX(i) : i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); [v.x, v.y, v.z].forEach((q, k) => { lo[k] = Math.min(lo[k], q); hi[k] = Math.max(hi[k], q); }); }
           out.push({ n: typeof o.userData.lit === 'string' ? o.userData.lit : o === c.v.body ? 'BODY' : 'own', lo, hi }); }); return out; };
       // (everything a tap has opened shut again, the menu too)
-      window.__shut = async () => { const W = G.winState || {}; GarageKlik.back(); G.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') G.win(k); await __until(() => !G.moving); };
+      window.__shut = async () => { const W = G.winState || {}; GarageKlik.back(); G.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') G.win(k); await __until(() => !G.moving && Object.keys(G.winState || {}).every(k => k === 'tint' || !G.winState[k]), 20); };
       __draw(false); }); };
   await nalozi();
   const picture = async (path, clip) => { await page.evaluate(() => { __draw(true); Garage3D.frame(0.001); }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); await page.evaluate(() => __garage.advance(0.001)); const b = await page.screenshot(path ? { path, clip } : { clip }); await page.evaluate(() => __draw(false)); return b; };

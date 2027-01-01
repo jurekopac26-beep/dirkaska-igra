@@ -162,19 +162,19 @@
         side([[xa + 0.02, r1], [xb - 0.02, r1], [xb - 0.02, r2], [xa + 0.02, r2]], [0.16, 0.16, 0.17], 0.0095);
         if (K.hi) for (let i = 0; i < 4; i++) { const bx = xa + 0.08 + i * (xb - xa - 0.16) / 3; K.discX(bx, rm, sd * (m.rubSide ? LD.prop(bx, 'w') + 0.0105 : hz + 0.01), 0.009, 6, AL2, 1, oAt(bx)); } }   // (rubSide: each bolt on the side's own line)
       if (O.seal) { side([[xa, ya], [xb, ya], [xb, ya + 0.012], [xa, ya + 0.012]], BLK, 0.0045); side([[xa, ya], [xa + 0.012, ya], [xa + 0.012, yb], [xa, yb]], BLK, 0.0045); side([[xb - 0.012, ya], [xb, ya], [xb, yb], [xb - 0.012, yb]], BLK, 0.0045); }
-      if (O.rivets && K.hi) for (const ry of [ya + 0.05, yb - 0.04]) for (let i = 0; i < 9; i++) { const rx = xa + 0.04 + i * (xb - xa - 0.08) / 8;
+      if (O.rivets && K.hi) for (const ry of [ya + 0.05, yb - 0.04]) for (let i = 0, n = rear ? 6 : 8; i <= n; i++) { const rx = xa + 0.04 + i * (xb - xa - 0.08) / n;
         side([[rx - 0.006, ry - 0.006], [rx + 0.006, ry - 0.006], [rx + 0.006, ry + 0.006], [rx - 0.006, ry + 0.006]], AL2, 0.0045); }
       // the handle
       const hc = O.handle === 'stock' ? BLK : O.handle === 'paint' || O.handle === 'flush' ? P : O.handle === 'alu' ? AL : O.handle === 'carbon' ? CF2 : null;
       if (hc) { K.rect(hx, hy, sd * hz, hw, hh, hc, Object.assign({ dir }, oAt(hx)));
         if (O.handle === 'alu' || O.handle === 'flush') K.rect(hx, hy - hh * 0.25, sd * (hz + 0.001), hw * 0.8, hh * 0.3, BLK, Object.assign({ dir }, oAt(hx))); }
       else K.rect(hx + 0.02, hy - 0.01, sd * (hz + 0.002), 0.09, 0.022, RED, Object.assign({ dir }, oAt(hx)));   // (a strap pull, red)
-      if (O.pins) for (const py of [ya + 0.14, yb - 0.1]) K.discX(xa + 0.035, py, sd * (rear ? LD.prop(xa + 0.035, 'w') + 0.006 : hz - 0.012), 0.014, 6, CHR, 1, oAt(xa + 0.035));   // (the quick-release pins at its rear edge)
-      // a window net: black webbing in squares (8 up, 5 across) inside its border, hung on a rod along the belt, its latch at the top front (red)
+      if (O.pins) for (const py of [ya + 0.14, yb - 0.1]) K.discX(xa + 0.035, py, sd * (rear ? LD.prop(xa + 0.035, 'w') + 0.006 : hz - 0.012), 0.014, rear ? 4 : 6, CHR, 1, oAt(xa + 0.035));   // (the quick-release pins at its rear edge)
+      // a window net: black webbing in squares (8 up, 5 across; a rear door's wider: with both pairs' nets on the car within its triangles) inside its border, hung on a rod along the belt, its latch at the top front (red)
       if (O.net && W) { const a = u0 + 0.025, b = u1, c = t0 + 0.03, e = t1 - 0.04, s = 0.009, k = 0.022;
         nwin([[a, c], [b, c], [b, c + k], [a, c + k]], BLK, 0.014); nwin([[a, e - k], [b, e - k], [b, e], [a, e]], BLK, 0.014); nwin([[a, c], [a + k, c], [a + k, e], [a, e]], BLK, 0.014);
-        for (let i = 1; i <= 8; i++) { const u = a + i * 0.1; nwin([[u - s, c], [u + s, c], [u + s, e], [u - s, e]], BLK, 0.0155); }
-        for (let j = 1; j <= 4; j++) { const t = c + j * (e - c) / 5; nwin([[a, t - s], [b, t - s], [b, t + s], [a, t + s]], BLK, 0.0145); }
+        for (let i = 1; i <= 8; i++) { const u = a + i * (rear ? 0.2 : 0.1); nwin([[u - s, c], [u + s, c], [u + s, e], [u - s, e]], BLK, 0.0155); }
+        for (let j = 1, n = rear ? 3 : 5; j < n; j++) { const t = c + j * (e - c) / n; nwin([[a, t - s], [b, t - s], [b, t + s], [a, t + s]], BLK, 0.0145); }
         const r0 = pt(a, c + 0.01, 0.022 - ni, sd), r1 = pt(W[1][0] - 0.06, c + 0.01, 0.022 - ni, sd); K.bar(r0, r1, 0.006, AL2, { n: 4, host });   // (its rod)
         const q = clip([[a, e - 0.06], [b, e - 0.06], [b, e], [a, e]], W), qx = Math.max(...q.map(v => v[0])) - 0.05;
         nwin([[qx, e - 0.05], [qx + 0.04, e - 0.05], [qx + 0.04, e + 0.01], [qx, e + 0.01]], RED, 0.018); }   // (its latch)

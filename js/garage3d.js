@@ -4590,8 +4590,8 @@ const Garage3D = (function () {
     const par = (n) => !q.par || /^door2/.test(n) === (q.par === 'vrata2');   // (P2l: one pair of the side doors alone, the front or the rear one)
     const wantN = (n) => q.part ? n === q.part : par(n) && (key && OPEN_KEY[n] === key || q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
     const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
-    if (q.win) { const W = winOf(cv), S = W && W.s[q.part]; if (S && S.v.length) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(S.v); g.boundingSphere = G.boundingSphere;   // (a door's window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
-      const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; }
+    if (q.win) { const l = litPane(cv, q.part); if (l.length) return l;   // (a window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
+      if (/^door/.test(q.part || '')) for (const k of ['doorR', 'doorL', 'spredaj']) { const o = litPane(cv, k); if (o.length) return o; }   // (no side window: the windscreen)
       q = Object.assign({}, q, { part: null, key: null, win: false }); }   // (no pane in this door (goljat, levk: an open side): the body's own glass, never the door)
     const names = inBay ? [] : Object.keys(R).filter(n => (want(n) && !cut[n]) || (PT[n] && PT[n].on && want(PT[n].on)));
     if (BAY.g && inBay) for (const c of BAY.g.children) if (c.userData.bayEl === q.el) out.push(c);   // (the bonnet itself: the lid alone outlined (25. 12.), the bay under it bright with the car)
@@ -4626,8 +4626,11 @@ const Garage3D = (function () {
   function litCut(cv, n) {
     const b = cv.v.body, U = b.geometry.userData, V = U.__vd[n], X = U.__cut, out = [], ix = []; for (const r of [V.o].concat(V.x || [], V.i ? [V.i] : [])) for (let i = r[0]; i < r[1]; i++) ix.push(i);
     if (ix.length) out.push(litIx(cv, ix)); const own = []; if (X && X.own) X.own.forEach((o, i) => { if (o === n) own.push(i); }); if (!own.length) return out;
+    out.push(litPieces(b, X, own)); return out;
+  }
+  function litPieces(b, X, own) {
     const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(own.length * 9), 3)); g.boundingSphere = new THREE.Sphere(new V3(0, 1, 0), 60);
-    const m = litAdd(b, g); m.userData.cut = { X, own }; litCutSet(b, m); out.push(m); return out;
+    const m = litAdd(b, g); m.userData.cut = { X, own }; litCutSet(b, m); return m;
   }
   function litCutSet(b, m) { const { X, own } = m.userData.cut, A = b.geometry.attributes, D = m.geometry.attributes, pa = A.position.array, na = A.normal.array;
     own.forEach((i, j) => { if (X.on) { D.position.array.set(X.pos.subarray(i * 9, i * 9 + 9), j * 9); D.normal.array.set(X.nor.subarray(i * 9, i * 9 + 9), j * 9); return; }
@@ -4857,7 +4860,7 @@ const Garage3D = (function () {
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' }; const oh = odpHit(cv, hit);   // (24. 12.: a piece of a door cut out of the shell)
       if (hit.object === fCover(cv)) return { key: 'car:hood', kind: 'car', part: 'hood' };   // (FORMULA ORKAN's engine cover: its own mesh, fLid)
-        const wd = winBox(cv, _rc.ray, hit.distance) || (oh && oh[0] === 'car:win' ? oh[1] : hit.object === cv.v.body && hit.faceIndex != null && winOf(cv) ? winOf(cv).tri.get(hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
+        const wd = winBox(cv, _rc.ray, hit.distance) || (oh && oh[0] === 'car:win' ? oh[1] : oh ? oh[0] === 'src' ? paneAt(cv, oh[1]) : null : hit.object === cv.v.body && hit.faceIndex != null ? paneAt(cv, hit.faceIndex) : null); if (wd) return { key: 'car:win', kind: 'car', part: wd };   // (a door's window: down or up, the windows' menu; A2, 15. 12.)   // (a part in the open bay: its menu, the bonnet stays up)
         const w = cv.wheels.find(w => cv.v.grp.localToWorld(_pk.set(w.x, w.y, w.z)).distanceTo(p) < w.r * 1.15);
         if (w) { const q = cv.v.grp.worldToLocal(_pk.copy(p)), rr = Math.hypot(q.x - w.x, q.y - w.y), fr = w.x > (cv.kit.wfx + cv.kit.wrx) / 2, px = 2 * Math.tan(camera.fov * Math.PI / 360) * hit.distance / H;   // (the hub: the front wheel's the brakes, the rear one's the calipers; N2; at least 13 px about it for a finger, never over 0.42 of the wheel: with no view from below it is their place on the car, 25. 12. 2026)
           return rr < Math.max(w.r * 0.27, Math.min(w.r * 0.42, 13 * px)) ? { key: 'car:el', kind: 'car', el: fr ? 'zavore' : 'celjusti' } : rr < w.r * 0.64 ? { key: 'car:el', kind: 'car', el: 'platisca' } : { key: 'car:wheel', kind: 'car' }; }   // (the rim's disc: the rims; its rubber: the tyres)
@@ -7993,8 +7996,44 @@ const Garage3D = (function () {
       if (R) GarOdp.virtAll(cv.M && cv.M.id, U, p, { c, tubs: tubs() });
       else if (typeof GarStare !== 'undefined' && cv.M && !U.kit) GarStare.build(cv.M.id, U, p, { c, tubs: tubs(), tri: W.tri });   // (a body with no kit: its doors and bonnet cut out of the shell)
       GarOdp.panes(W, p, c, R || null, cv.M && cv.M.id, U); }   // (24. 12.: the panes outside the doors, each its own (S.pop: it tilts out); the doors that are no range, U.__vd; found here, the body as built)
+    sipe(W, p, c, R || null, U.__cut || null, bb);
     W.c0 = Float32Array.from(W.gl.flatMap(i => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]));
     return (U.__win = W);
+  }
+  /* (P2m, P2n: the glass that does not open, each pane by its own name: 'spredaj' the windscreen, 'zadaj' the rear window, 'strop' the roof's,
+     'bokL1', 'bokR1' .. the fixed side ones. W.ft: triangle -> name, W.fp: name -> its vertices (found as built, before the tint). The faces
+     by where they look, then whole: what touches (a roof's glass running on into the rear window, a windscreen's bent edge) is one pane) */
+  function sipe(W, p, c, R, X, bb) {
+    const ft = W.ft = new Map(), fp = W.fp = {}, H = bb.max.y - bb.min.y, L = bb.max.x - bb.min.x, D = R && (R.doorR || R.doorL), T = []; let da = 1e9, db = -1e9;
+    if (D) for (let i = D.o[0]; i < D.o[1]; i++) { da = Math.min(da, p[i * 3]); db = Math.max(db, p[i * 3]); } if (!(db > da)) { da = bb.min.x + 0.25 * L; db = bb.min.x + 0.72 * L; }
+    const at = (i) => { for (const n in R) for (const r of [R[n].o, R[n].i]) if (r && i >= r[0] && i < r[1]) return n; return 'body'; }, free = (t) => !X || !X.ix.has(t) || X.by[X.ix.get(t)].some(i => !X.gk[i]);
+    for (let j = 0; j < W.gl.length; j += 3) { const t = W.gl[j] / 3, o = t * 9; const own = W.tri.get(t) || ''; if (own.startsWith('door') || !own && !free(t)) continue;
+      if (R ? !/^(body|door|quarter|fender|trunk|tailgate|screen|roof|cab)/.test(at(t * 3)) : c[o + 2] - c[o] < 0.025 || (p[o + 1] + p[o + 4] + p[o + 7]) / 3 < bb.min.y + 0.45 * H) { if (own) ft.set(t, null); continue; }   // (an old body: its dark trim and floor are near the glass's colour)
+      const ax = p[o + 3] - p[o], ay = p[o + 4] - p[o + 1], az = p[o + 5] - p[o + 2], bx = p[o + 6] - p[o], by = p[o + 7] - p[o + 1], bz = p[o + 8] - p[o + 2], ny = az * bx - ax * bz, nz = ax * by - ay * bx, nx = (ay * bz - az * by) * (ny < 0 ? -1 : 1), l = Math.hypot(nx, ny, nz); if (!(l > 1e-9) || own && Math.abs(nz / l) > 0.5) continue;   // (a fixed side pane's own face; one that looks forwards or back is the windscreen's or the rear window's)
+      const x = (p[o] + p[o + 3] + p[o + 6]) / 3, y = (p[o + 1] + p[o + 4] + p[o + 7]) / 3, z = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
+      T.push({ t, a: l / 2, x, y, z, k: Math.abs(nz / l) >= 0.7 ? z < 0 ? 'L' : 'R' : Math.abs(nx / l) < 0.17 && Math.abs(ny / l) > 0.97 ? 'strop' : (Math.abs(ny / l) < 0.3 ? x > (da + db) / 2 : nx > 0) ? 'spredaj' : 'zadaj' }); }
+    const up = T.map((_, i) => i), find = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, V = new Map(), group = (ok) => { const M = new Map(); T.forEach((_, i) => { const r = find(i); if (!M.has(r)) M.set(r, []); M.get(r).push(i); }); return [...M.values()]; };
+    const key = (i) => Math.round(p[i * 3] * 250) + ',' + Math.round(p[i * 3 + 1] * 250) + ',' + Math.round(p[i * 3 + 2] * 250); T.forEach((q, i) => { q.n = []; for (let j = 0; j < 3; j++) { const k = key(q.t * 3 + j), v = V.get(k); if (!v) { V.set(k, [i]); continue; } for (const e of v) { q.n.push(e); if (T[e].k === q.k) up[find(i)] = find(e); } v.push(i); } });
+    // (a level pane: the roof's only up on the roof, over the doors; else the windscreen's or the rear window's)
+    const mean = (g, f) => g.reduce((s, i) => s + T[i].a * T[i][f], 0) / g.reduce((s, i) => s + T[i].a, 0); for (const g of group()) if (T[g[0]].k === 'strop') { const x = mean(g, 'x'); if (Math.max(...g.map(i => T[i].x)) < da - 0.03 * L || mean(g, 'y') < bb.min.y + 0.85 * H) for (const i of g) T[i].k = x > (da + db) / 2 ? 'spredaj' : 'zadaj'; }
+    if (!T.some(q => q.k === 'spredaj')) for (const q of T) if (q.k === 'strop') q.k = 'spredaj';
+    // (a scrap, or a narrow strip of roof, that touches another: that one's)
+    const sum = (g) => g.reduce((s, i) => s + T[i].a, 0), near = new Map(); T.forEach((q, i) => { for (const e of q.n) if (T[e].k !== q.k) { near.set(i, e); near.set(e, i); } });
+    for (const g of group().sort((a, b) => sum(a) - sum(b))) { const k = T[g[0]].k; if (sum(g) > (k === 'strop' ? 0.15 : 0.03)) continue; const to = g.filter(i => near.has(i)).map(i => near.get(i)).sort((a, b) => T[b].a - T[a].a)[0]; if (to != null) for (const i of g) T[i].k = T[to].k; }
+    T.forEach((q, i) => { up[i] = i; }); T.forEach((q, i) => { for (const e of q.n) if (T[e].k === q.k) up[find(i)] = find(e); });
+    const n = { L: 0, R: 0 }; for (const g of group().sort((a, b) => T[b[0]].x - T[a[0]].x)) { let k = T[g[0]].k; if (n[k] != null) k = sum(g) < 0.004 ? null : 'bok' + k + ++n[k]; if (!k) continue; for (const i of g) { const t = T[i].t; ft.set(t, k); (fp[k] = fp[k] || []).push(t * 3, t * 3 + 1, t * 3 + 2); } }
+    // (an old body's trim is no part of the pane beside it: it does not tilt out with it; nothing but trim: no pane)
+    for (const n in W.s) { const S = W.s[n], N = []; if (!S.pop || !S.v.some(i => ft.get(Math.floor(i / 3)) === null)) continue; S.v.forEach((i, j) => { if (ft.get(Math.floor(i / 3)) !== null) N.push(j); }); if (!N.length) { delete W.s[n]; continue; }
+      for (const f of ['v', 'x', 'y', 'z']) S[f] = N.map(j => S[f][j]); ['x', 'y', 'z'].forEach((f, d) => { S.box[d * 2] = Math.min(...S[f]); S.box[d * 2 + 1] = Math.max(...S[f]); }); S.th = Math.min(Math.PI / 18, 0.06 / Math.max(0.05, S.box[1] - S.box[0])); }
+  }
+  // (the pane of a hit face: a door's, or a fixed one; a cut triangle's by its source)
+  function paneAt(cv, t) { const W = winOf(cv); return W ? (W.ft.has(t) ? W.ft.get(t) : W.tri.get(t)) || null : null; }
+  // (its outline: the same buffers, its glass alone; its pieces cut by a door's edge with it)
+  function litPane(cv, k) {
+    const W = winOf(cv), b = cv.v.body, X = b.geometry.userData.__cut, S = W && W.s[k], F = W && W.fp[k], out = []; if (!S && !F) return out;
+    const v = S ? S.v.filter((i) => !W.ft.has(Math.floor(i / 3))) : X ? F.filter((i) => !X.ix.has(Math.floor(i / 3))) : F; if (v.length) out.push(litIx(cv, v));
+    const own = []; if (X) X.gk.forEach((g, i) => { const t = X.src[X.T[i]]; if ((g && (g.startsWith('door') || !W.ft.has(t)) ? g : W.ft.get(t)) === k) own.push(i); });
+    if (own.length) out.push(litPieces(b, X, own)); for (const m of out) m.userData.lit = 'win:' + k; return out;
   }
   // (a side's window at a (0 up, 1 down: 97 % of its height straight down, into the door))
   function winSet(cv, sd, a) {
