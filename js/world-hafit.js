@@ -22,18 +22,41 @@
      forest, a few dry shrubs; the desert's haze in the distance ---- */
   const LOOK = API.PL_LOOK.hafit = {
     seed: 7210, board: 'JEBEL HAFEET', sub: 'UAE', banner: ['FOOT · SUMMIT', '376 M → 769 M · 4.8 KM'],
-    grass: [0.6, 0.53, 0.41], grassDry: [0.66, 0.58, 0.45], grassLush: [0.5, 0.47, 0.33], shrub: [0.4, 0.38, 0.26],
-    rock: [0.66, 0.6, 0.51], rockWarm: [0.72, 0.62, 0.48], lichen: [0.6, 0.56, 0.49], scree: [0.64, 0.56, 0.45],
-    sat: 0.55, satV: 1.12, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
-    rockCols: [[0.7, 0.64, 0.54], [0.76, 0.68, 0.56], [0.62, 0.58, 0.52], [0.78, 0.66, 0.5], [0.64, 0.55, 0.45], [0.72, 0.68, 0.61]],   // (the limestone: cream, beige, grey, the rust of the weathered faces)
+    bkSmooth: 1, flatV: [[-200, 5100, -1], [-200, 5100, 1]],   // (no ditch beside the road, the look only: the shared one is a single dark furrow along the barrier from the chase camera, and no source has one here)
+    grass: [0.57, 0.545, 0.505], grassDry: [0.625, 0.587, 0.54], grassLush: [0.5, 0.485, 0.42], shrub: [0.4, 0.39, 0.31],
+    rock: [0.655, 0.63, 0.59], rockWarm: [0.69, 0.65, 0.59], lichen: [0.59, 0.57, 0.535], scree: [0.612, 0.572, 0.528],
+    bank: [0.595, 0.565, 0.52], verge: [0.58, 0.547, 0.505, 0.45],
+    sat: 0.42, satV: 1.12, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
+    rockCols: [[0.74, 0.7, 0.63], [0.7, 0.66, 0.59], [0.77, 0.72, 0.64], [0.68, 0.645, 0.585], [0.73, 0.675, 0.59], [0.71, 0.68, 0.62]],   // (the limestone: cream, beige, pale grey, close to each other as the stones of one slope are)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 40, edgeL: [0.95, 0.76, 0.12],   // (the lane line white, dashed 3 m / 9 m; the left edge by the median yellow)
-    chev: ['#16161a', '#f2c418'], warn: 'tri', rail: 'steel', shoulder: [0.98, 1.06, 1.14],   // (the gravel strip along the edge line in the verge's sand: the texture's own brown was a dark rusty band)
+    chev: ['#16161a', '#f2c418'], warn: 'tri', rail: 'steel', shoulder: [0.9, 1.05, 1.24],   // (the gravel strip along the edge line in the verge's sand: the texture's own brown was a dark rusty band)
     fans: [[0.95, 0.95, 0.94], [0.92, 0.9, 0.84], [0.3, 0.32, 0.36], [0.62, 0.12, 0.12], [0.18, 0.4, 0.3], [0.78, 0.7, 0.55], [0.2, 0.26, 0.5], [0.55, 0.5, 0.42]],
     cars: [[0.94, 0.94, 0.93], [0.78, 0.79, 0.8], [0.9, 0.9, 0.88], [0.44, 0.46, 0.5], [0.72, 0.66, 0.55], [0.5, 0.52, 0.55]],   // (no black or very dark paint: the rule for the cars' colours)
     roofs: [[0.84, 0.8, 0.72], [0.78, 0.74, 0.67], [0.88, 0.85, 0.79]],   // (the flat roofs' concrete: the shared builder's huts are taken over)
     sheep: 0, portal: 0, cragSit: 1,   // (the crags stand on the lowest ground under their outline: on the steep slope they hung in the air on the downhill side)
     // (the far view: the pale ridge, the gravel plains and the dunes' sand round it, no forest, no snow, no water)
     far: { lo: [0.7, 0.6, 0.46], hi: [0.7, 0.64, 0.55], dw: [0.66, 0.58, 0.44], snow: 9000, tree: [9500, 9400], fc: [0.56, 0.5, 0.38], dwb: [9000, 9100, 9800, 9700], rk: [120, 600] },
+  };
+
+  /* ---- the ground itself (LOOK.gcol, over the shared builder's colour of each vertex): limestone grit and scree, greyer and darker in patches where
+     the weathered stones of the surface lie close, paler in the hollows, where the water brings the fines down, and pale and dark streaks down the
+     slope (the runnels), on the steep ground the beds of the limestone along the contours. No draw from any random stream ---- */
+  const hsh = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  const nz2 = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hsh(i, j), hsh(i + 1, j), a), lerp(hsh(i, j + 1), hsh(i + 1, j + 1), a), b); };
+  const sst = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  LOOK.gcol = (x, z, A, C, dd) => {
+    const pv = sst(0.5, 0.62, nz2(x / 11, z / 11) * 0.5 + nz2(x / 4.6 + 40, z / 4.6 + 9) * 0.5);   // (the weathered pavement's patches)
+    let k = 1 - 0.11 * pv, w = -0.3 * pv;   // (k the lightness, w the warmth)
+    k += 0.09 * (nz2(x / 4.5 + 70, z / 4.5) - 0.5);
+    const far = dd < 170 ? sst(0, 7, dd) : 0;   // (the slope's own pattern, from the barrier's line on)
+    if (far > 0) {
+      const d = 10, h0 = caGround(x, z), a = caGround(x + d, z), b = caGround(x - d, z), c = caGround(x, z + d), e = caGround(x, z - d), gx = (a - b) / (2 * d), gz = (c - e) / (2 * d), sl = Math.hypot(gx, gz);
+      let q2 = clamp(((a + b + c + e) / 4 - h0) * 0.16, -0.08, 0.1);
+      if (sl > 0.1) { const ux = gx / sl, uz = gz / sl; let q = 0; for (let m = -3; m <= 3; m++) q += nz2((x + ux * m * 7) / 6.5, (z + uz * m * 7) / 6.5); q2 += clamp((q / 7 - 0.5) * 1.5, -0.2, 0.2) * sst(0.1, 0.3, sl); }
+      const s2 = sst(0.42, 0.75, sl); if (s2 > 0) q2 += s2 * 0.24 * (nz2(A / 2.6, 3.3) - 0.5);
+      k += q2 * far;
+    }
+    C[0] *= k * (1 + 0.05 * w); C[1] *= k; C[2] *= k * (1 - 0.08 * w);
   };
 
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it)
@@ -166,7 +189,7 @@
     // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
     // or up onto higher ground there: the higher of the two lines it may take)
     {
-      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.52, 0.495, 0.44], WHT = [0.93, 0.93, 0.9];
+      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.5, 0.487, 0.455], WHT = [0.93, 0.93, 0.9];
       const o1 = new Float32Array(N), yB = new Float32Array(N);
       for (let i = 0; i < N; i++) { o1[i] = Math.max(w + sw + 0.6, T.bl[i] - 0.7); yB[i] = Math.max(-0.12, G(T.px[i] - T.nx[i] * o1[i], T.pz[i] - T.nz[i] * o1[i]) - T.hy[i] + 0.05); if (yB[i] > 0.3) st.laneUp++; }
       const hAt = (i, o) => o <= w + sw ? lerp(0.012, -0.02, clamp((o - w) / sw, 0, 1)) : Math.max(lerp(-0.02, -0.04, (o - w - sw) / (T.bl[i] + 0.3 - w - sw)), lerp(-0.02, yB[i], Math.min(1, (o - w - sw) / (o1[i] - w - sw))));
