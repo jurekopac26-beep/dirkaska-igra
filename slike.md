@@ -24,4 +24,24 @@ Videz mora potrditi uporabnik. Prej: 1. krog (`a460fce4`). Potem: 2. krog (`6ae7
 - 2600 m: `k2-2600-prej.jpg`, `k2-2600-potem.jpg`: vkopana brežina brez narisanih razpok; brin je razpršen nizek grm, ne temna zvezda
 - 3100 m: `k2-3100-prej.jpg`, `k2-3100-potem.jpg`: brežina iz razpadlega granita, drobir namesto mreže črt
 
-Za 3. krog ostane: krošnje in debla trepetlik, kamenčki in blazine v visokogorski trati, snežne zaplate, skale pod vrhom.
+## Bolj zelena tla (popravek 2. kroga)
+
+Odgovor na »tla prej še bolj zelena«. Prej: 2. krog (`6ae7fabe`). Potem: možnost A (`b5a2b31e`, samo 2. krog in zelena tla). Ista mesta in kamera, suh dan, VISOKA, 1920 × 1080. Spremenjena je samo barva in risba tal ter barva nizkih rastlin; oblika tal, fizika, širina in potek ceste so isti.
+
+- 500 m: `zelena-0500-prej.jpg`, `zelena-0500-potem.jpg`: med drevesi zelena trava namesto rjavih tal
+- 1500 m: `zelena-1500-prej.jpg`, `zelena-1500-potem.jpg`: enako ob robu gozda
+- 2600 m: `zelena-2600-prej.jpg`, `zelena-2600-potem.jpg`: trava ob zgornji gozdni meji, granitni drobir ostane rožnat
+- 3100 m: `zelena-3100-prej.jpg`, `zelena-3100-potem.jpg`: travnik zelen, vkopana brežina ostane kamnita
+- 3700 m: `zelena-3700-prej.jpg`, `zelena-3700-potem.jpg`: zelena visokogorska trata s kamnitimi lisami
+- 4500 m: `zelena-4500-prej.jpg`, `zelena-4500-potem.jpg`: enako; proti vrhu zelena pojema, vrh ostane granit in sneg
+- Možnost B, gostejša zelena: `zelena-3700-B.jpg`, `zelena-4500-B.jpg` (primerjaj s `-potem`)
+
+## 3. krog
+
+Videz mora potrditi uporabnik. Prej: 2. krog z zelenimi tlemi (`b5a2b31e`). Potem: 3. krog z istimi zelenimi tlemi (`60c23952`). Ista mesta in kamera, suh dan, VISOKA, 1920 × 1080.
+
+- 1500 m: `k3-1500-prej.jpg`, `k3-1500-potem.jpg`: krošnje trepetlik iz drobnih listov namesto velikih temnih krp
+- 3700 m: `k3-3700-prej.jpg`, `k3-3700-potem.jpg`: strnjena trata z oguljenimi lisami drobnega peska namesto kamenčkov povsod
+- 4500 m: `k3-4500-prej.jpg`, `k3-4500-potem.jpg`: enako; brez velikih krpastih listov v trati
+- 5300 m: `k3-5300-prej.jpg`, `k3-5300-potem.jpg`: sneg s tankim umazanim robom, na skalah manj enakih snežnih kap
+- 5900 m: `k3-5900-prej.jpg`, `k3-5900-potem.jpg`: pod vrhom polje granitnih blokov, sneg s prahom in mehkejšim robom
