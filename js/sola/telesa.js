@@ -148,9 +148,18 @@
   // (mu, mv): the middle of the thing the point belongs to (the car's, for its corner; the body's, for a box's corner in the car). A point
   // that was in the box already (two bodies press the car from two sides and the last push left it in one of them) goes back out on the
   // side its middle is on, never through the far face of a thin wall; the middle in the box too: the face it was nearest to
+  // A point that comes at one face along the plane of the next one (two boxes of one width nose to nose, in line: the car's front corners
+  // on the planes of the parked car's sides) is in or out of that band by the rounding alone, and the face the rounding named was the
+  // side, 0 deep: the car went on for a step, 0.49 m into the box at 100 m/s. Such a point (ahead of one face, within HAIR of the next
+  // one's plane, its middle inside that band: the thing stands before the face) counts as in the band. A point left on a face by the last
+  // push (already between the other two faces) is asked as ever
   let PEN = 0;
+  const HAIR = 1e-9;
   function sweep(u0, v0, u1, v1, hx, hz, off, mu, mv) {
-    const in1 = Math.abs(u1) < hx && Math.abs(v1) < hz, a0 = Math.abs(u0) - hx, b0 = Math.abs(v0) - hz;
+    let a0 = Math.abs(u0) - hx, b0 = Math.abs(v0) - hz, ju = 0, jv = 0;
+    if (a0 > HAIR && b0 > -HAIR && b0 < HAIR && mv < hz && mv > -hz) { b0 = -HAIR; jv = HAIR; }
+    else if (b0 > HAIR && a0 > -HAIR && a0 < HAIR && mu < hx && mu > -hx) { a0 = -HAIR; ju = HAIR; }
+    const in1 = Math.abs(u1) < hx + ju && Math.abs(v1) < hz + jv;
     let su = u0 < 0 ? -1 : 1, sv = v0 < 0 ? -1 : 1;
     let ax = -1;   // 0: a u face, 1: a v face
     if (a0 < 0 && b0 < 0) {
