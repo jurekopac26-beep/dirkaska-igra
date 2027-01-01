@@ -13,7 +13,11 @@ const ALL = fs.readdirSync(path.join(REPO, 'js', 'tracks')).filter(f => f.endsWi
 const [dk, dn] = (process.env.DEL || '1/1').split('/').map(Number), MOST = process.env.VSE ? 1e9 : 12;
 const T = checker('people out of the car\'s way');
 const srv = await serve(), browser = await launch();
-const wait = (page) => page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+const bad = [];   // (an error on the page: the track will not load, no waiting for it)
+const wait = async (page) => {
+  for (let i = 0; i < 1500; i++) { if (await page.evaluate(() => !!(window.__game && window.__game.quick && window.__game.quick.done))) return; if (bad.length) throw new Error('page error: ' + bad[0]); await page.waitForTimeout(200); }
+  throw new Error('the track did not load in 300 s');
+};
 // the recording: in the race the car goes through up to 8 groups, one after the other (placed there, its speed kept: the physics has it between two
 // steps), then every picture of the replay is looked at; World.update is the one place every picture's people go through
 async function replay(page, id) {
@@ -52,6 +56,7 @@ async function replay(page, id) {
 }
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'high', shadows: 0, camera: 'chase' }, { width: 320, height: 180 }, { seed: 7 });
+  page.on('pageerror', (e) => bad.push(e.message));
   const test = new Set(await page.evaluate(() => Core.TRACKS.filter(d => d.test).map(d => d.id))), have = new Set(await page.evaluate(() => Core.TRACKS.map(d => d.id)));
   const ids = (process.env.PROGE ? process.env.PROGE.split(',') : izbrane(ALL.filter(id => have.has(id) && !test.has(id)))).filter((_, k) => k % dn === dk - 1);
   let posnetek = false;
