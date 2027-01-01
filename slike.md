@@ -49,3 +49,16 @@ Za hiter pregled: `krog1/kartica.jpg` (štirje pari na eni sliki: levo prej, des
 - 604 m: `D604-prej.jpg`, `D604-potem.jpg`: krošnje; potok v 2. krogu.
 - 700 m: `D700-prej.jpg`, `D700-potem.jpg`: daljni gozd.
 - 850 m: `D850-prej.jpg`, `D850-potem.jpg`: reka v dežju; bregova v 2. krogu.
+
+## 2. krog (`k2-…`)
+
+Podrobnosti. `…-prej.jpg` je konec 1. kroga (`2ebb51983`), `…-potem.jpg` je konec 2. kroga (`b6a46fa30`), obakrat z istih mest. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 9«.
+
+Za hiter pregled: `k2-kartica.jpg` (vseh šest parov: levo prej, desno potem).
+
+- 60 m, VISOKA: `k2-060-prej.jpg`, `k2-060-potem.jpg`: krošnje iz plasti listnih šopov, rob ceste z glino in šopi trave, grmi ležijo po brežini.
+- 100 m, VISOKA: `k2-100-prej.jpg`, `k2-100-potem.jpg`: potok iz temnih mokrih kamnov namesto sivega traku, plaz iz drobljive prsti, sivo rjavo deblo.
+- 337 m, VISOKA: `k2-337-prej.jpg`, `k2-337-potem.jpg`: plaz z brazdami, kamni in mladim rastjem ob robu namesto gladke oranžne ploskve; gozd na drugi strani soteske je sklenjen.
+- 850 m, VISOKA: `k2-850-prej.jpg`, `k2-850-potem.jpg`: reka s pragovi in belo vodo med drevesi namesto svetlega traku.
+- 604 m, VISOKA, dež: `k2-dez-604-prej.jpg`, `k2-dez-604-potem.jpg`: potok čez cesto med mahovnatimi balvani.
+- 100 m, NIZKA: `k2-nizka-100-prej.jpg`, `k2-nizka-100-potem.jpg`: potok, plaz, lubje in rob ceste tudi na najnižji stopnji, z manj oglišči kot prej.
