@@ -2610,7 +2610,7 @@ const Core = (function () {
     truck: { amax: 1.58, kv: 1.85, bscale: 1.15, rmin: 5.0 },    // knobbly tyres on tarmac: little grip, wide slides, a wide turning circle
   };
   // Nastavitve → Teža vozil (opts.teza 0..3, O-7-22): 0 the vehicles as they are (nothing is touched: every number bit for bit); 1..3
-  // heavier, every vehicle of the race alike (the player, the rivals, the police, the safety car): m x its mass (and its trailer's; the
+  // heavier, every vehicle of the race alike (the player, the rivals, the police): m x its mass (and its trailer's; the
   // turning mass with it: Car.I = mass x kI^2, and kI x its radius of gyration), so the same engine pulls it slower and a knock moves it
   // less; brk x its brakes, grip x its tyres' side grip, trac x what its driven wheels put down (a heavier car on the same tyres and
   // brakes); turn x how fast it takes its attitude in a bend (cs: the build-up and its rate, with the model's own CSP.turn; nova: the
@@ -3073,7 +3073,7 @@ const Core = (function () {
   const KR_PITB = false;
   const KR_KF = true;       // (a fast knock in the pose the cars first touched in, not where the step found them: kFirst)
   const KR_PR = true;       // (a rescue puts the car down where nothing stands or comes: Race._prPlace)
-  const pGh = (c) => c.pitG && !c.pitS;   // (a ghost to the other cars: the pair's loop, the safety car, a semi-trailer)
+  const pGh = (c) => c.pitG && !c.pitS;   // (a ghost to the other cars: the pair's loop, a semi-trailer)
   const krPit = (c) => KR_PIT && krOn(c);   // (Realistična's rules for this car also in the lane and on the pit road: the renderer's light scratches and grazes there, hitTouch, xtScrape)
   const pitDm = (c) => !c.pitG || krPit(c);   // (damage counts for this car: not on the pit road, except in Realistična with KR_PIT, where its walls dent a car as the circuit's do)
   // (Realistična with a friend online, trki/c10-splet-jedro: one phone decides a touch for both cars, js/trki/splet.js; false: a friend's car exactly as
@@ -3124,7 +3124,7 @@ const Core = (function () {
   // Razbijanje · nov način: agresivni AI (xAi; off: aiControl as before). A third of the rivals (by id) are on the attack four seconds in
   // twelve: they aim at the rear quarter of the car 3-22 m ahead of them (within 5 m across) instead of their line
   function xRamTarget(c, race) {
-    if ((c.id * 7) % 3 !== 0 || ((race.time || 0) + c.id * 3.7) % 12 > 4 || c.finished || race.cars.indexOf(c) < 0 || race.isOut(c)) return null;   // (a race's own rival: not the safety car, the police or traffic)
+    if ((c.id * 7) % 3 !== 0 || ((race.time || 0) + c.id * 3.7) % 12 > 4 || c.finished || race.cars.indexOf(c) < 0 || race.isOut(c)) return null;   // (a race's own rival: not the police or traffic)
     const ch = Math.cos(c.h), sh = Math.sin(c.h), T = race.track; let best = null, bd = 22;
     for (const o of race.cars) { if (o === c || o.rl || o.inPit || o.finished || o.air || o.fall || o.speed < 6 || race.isOut(o) || (o.q && Math.abs(o.q.d) > (T.w || 6))) continue; const dx = o.x - c.x, dz = o.z - c.z, f = dx * ch + dz * sh, l = -dx * sh + dz * ch; if (f < 3 || f > bd || Math.abs(l) > 5) continue; bd = f; best = o; }
     if (!best) return null;
@@ -3683,7 +3683,7 @@ const Core = (function () {
       this.nvSl = this.nvY = this.nvZ = this.offN = this.offT = this.parkD = this.parkQ = this.parkS = this.parked = this.passing = this.pitAP = 0;
       this.pitApT = this.pitBoxT = this.pitCfT = this.pitCmp = this.pitDodge = this.pitEv = this.pitG = this.pitGT = this.pitPlan = this.pitWant = this.plx = 0;
       this.pol = this.police = this.pos = this.propKnock = this.propKnockV = this.propSnd = this.propSndV = this.relT = this.rescued = this.revNo = this.rl = 0;
-      this.rpPit = this.rpmTarget = this.rubber = this.sc = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
+      this.rpPit = this.rpmTarget = this.rubber = this.sec = this.secEv = this.secN = this.secPB = this.secS = this.secT = this.skCap = this.st = 0;
       this.stripe = this.stripeCol = this.tankKg = this.tfFol = this.tfHi = this.tfLo = this.tfPen = this.tfStk = this.tfVg = this.tfVgS = 0;
       this.tlK = this.tow = this.ty = this.uLim = this.uRl = this.uT = this.vp0 = this.vprof = this.wedgeT = this.wings = this.wreck = this.xrK = this.zbOut = this.zbT = 0;
       this.cSr = this.color = this.csKs = this.ogrT = this.potN = this.stkN = this.stkX = this.stkZ = this.nvKs = this.vAngP = 0;
@@ -5205,10 +5205,11 @@ const Core = (function () {
   const BAY = { o: 4, inL: 22, fl: 5, outL: 22, v: 9, room: 8.4, k: 1 };
   // the red flag (Race opts.flags, Race._redOut): a pile-up (n cars stopped together within near m, or two of them past dmg damage) with the
   // leader more than togo laps from the finish; the field to the queue at v m/s at most (vz in a yellow zone), gap m apart in it, hold s
-  // there once all are in it; at most tIn s and a lap at v for the field to line up, go s for the queue to be on its way again
-  const RED = { n: 3, near: 100, dmg: 0.6, togo: 3, v: 36, vz: 14, gap: 2.5, hold: 7, tIn: 40, go: 90 };
+  // there once all are in it (the cars at work at their boxes are waited for up to work s); at most tIn s and a lap at v for the field to
+  // line up; then on the grid in the race order, grid s to the lights of the new start (Race._redGrid)
+  const RED = { n: 3, near: 100, dmg: 0.6, togo: 3, v: 36, vz: 14, gap: 2.5, hold: 7, work: 30, tIn: 40, grid: 5 };
   const FLY_GAP = 10 / 12, FLY_SPAN = 30, FLY_KEEP = 0.8, FLY_PL = 0.9, FLY_NEAR = 0.3;   // the flying start's column (Race._flyColumn): ~10 s from the 13th car to the 1st, 30 s at most; the share of its gap each one keeps until the player is over the line; the player's autopilot's share of its pace (a margin: no slide into a wall mid-corner); the car right ahead of the player: this many s of its pace ahead, at its pace (it does not get away)
-  const LANE_K = 4.5, SC_K = 0.45, TYRE_WORN = 0.75, ETA_A = 5;   // a stop's cost (Race.pitLoss): the braking into the lane and the speeding up out of it (s); behind the safety car; worn slicks (Race.plan; any set: the HUD's warning); the speeding up in the lane (m/s², Race.pitETA)
+  const LANE_K = 4.5, TYRE_WORN = 0.75, ETA_A = 5;   // a stop's cost (Race.pitLoss): the braking into the lane and the speeding up out of it (s); worn slicks (Race.plan; any set: the HUD's warning); the speeding up in the lane (m/s², Race.pitETA)
   // an AI car in for repairs (Race.step, damage on): about the damage it comes in at (each driver a little either side of it), the run-up to
   // the way in where it no longer decides (m), the share of a lap it must still race after the stop
   const AI_FIX = { dmg: 0.45, run: 300, rest: 0.6 };
@@ -6430,7 +6431,7 @@ const Core = (function () {
     const V = Math.hypot(c.vx, c.vz), sw = dw * clamp(RB_TAPT * V, RB_TAP0, RB_TAP1), tm = CSK.tapMax;
     c.csKc = clamp(sw * c.csKc > 0 ? (Math.abs(sw) > Math.abs(c.csKc) ? sw : c.csKc) : c.csKc + sw, -tm, tm);
     const Vs = Math.max(V, 12), ar = Math.abs(lt - c.m.b * dw) / Vs, af = Math.abs(lt + c.m.a * dw) / Vs;   // (the slip each axle takes from the knock; slower than 12 m/s as at 12: a bump in a hairpin, the tyres catch it at once)
-    const g = c.sc ? 0 : Math.min(1, clamp((ar - Math.max(K.aH, af)) / K.aS, 0, 1) * (pl ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)) * sstep(KG_V0, KG_V1, V));   // (the tail pushed across more than the nose, past aH: it breaks away; slow, the tyres catch it; the safety car never: no marshals, no reverse for it, the race would wait behind it)
+    const g = Math.min(1, clamp((ar - Math.max(K.aH, af)) / K.aS, 0, 1) * (pl ? K.glP : K.glA * (o && !o.isPlayer && !o.net ? K.glR : 1)) * sstep(KG_V0, KG_V1, V));   // (the tail pushed across more than the nose, past aH: it breaks away; slow, the tyres catch it)
     if (g > 0.02) { const g0 = c.xgl || 0; c.xgl = Math.max(g0, g); c.xglT = K.glT; if (g > g0 + 0.1) c.w += dw * Math.min(1, (g - g0) * K.wI); }   // (the yaw rate the knock gave it, as much as its tyres let go; a car already sliding is not spun on by every touch of its corners)
   }
   // Realistična (KC.id 'real', KV.real; docs/trki-realizem.md, »Zasnova prototipa Realistična«). kGripR: the grip a push (dv across, lt; the turn,
@@ -6442,7 +6443,7 @@ const Core = (function () {
   function kGripR(c, lt, dw, V0, V1, K, share) {
     const Vs = c.phys === 'nova' && V1 > KG_VN ? Math.max(KG_VM, 2 * KG_VN - V1) : Math.max(V1, 12), L = (c.m.a + c.m.b) * 0.5, ar = Math.abs(lt - L * dw) / Vs, af = Math.abs(lt + L * dw) / Vs, Vr = Math.max(V0, V1, Math.max(ar, af) * Vs);
     const gR = clamp((ar - Math.max(K.aH, af)) / K.aS, 0, 1), gB = clamp((Math.min(ar, af) - K.aH2) / K.aS2, 0, 1), gF = clamp((af - Math.max(K.aHf, ar)) / K.aSf, 0, 1);
-    _kg[0] = c.sc ? 0 : Math.min(1, Math.max(gR, gB, gF) * share * sstep(KG_V0, KG_V1, Vr)); _kg[1] = Math.max(ar, af); return _kg;   // (the safety car never, as kTake)
+    _kg[0] = Math.min(1, Math.max(gR, gB, gF) * share * sstep(KG_V0, KG_V1, Vr)); _kg[1] = Math.max(ar, af); return _kg;
   }
   // kTakeR: kTake for Realistična, a classic car's share of a knock anywhere on it (kTake's dv and dw): the speed and the push across as kTake
   // (cSx, cSz); the grip by kGripR, taken only when no less than what is gone already, back in glT x (1 to 2 by the slip: a harder knock
@@ -6752,11 +6753,11 @@ const Core = (function () {
   // physics, walls, tow, debris and progress every k-th step over the time since its last one (Race._lodPlan): at the full rate within LOD.a m
   // ahead of the player or LOD.b m behind it along the race or LOD.r m of it in the world, every LOD.k-th step (30 Hz) up to LOD.r2 m, every
   // LOD.k2-th beyond (30 Hz too: with 15 Hz there, k2 8, Spa's 101 cars from the grid with the player 50th jammed in the first corner in 6
-  // races of 20, a yellow, the safety car, the field in reverse behind it; at 30 Hz in 1 of 20, as with LOD off: tests/lod.test.js, 8).
+  // races of 20, a yellow, the field in reverse behind it; at 30 Hz in 1 of 20, as with LOD off: tests/lod.test.js, 8).
   // A car between its steps is touched where it would be by now (Race._lodPair: on along its speed since its last
   // step), so none drives into where another was a few steps ago; the turns spread by the grid slot, so each step has about the same work.
   // Alone, the cs physics and the AI drive a lap 0.2-0.3 % slower at 30 Hz, about 0.7 % at 15 Hz (Nürburg); lap, sector and finish times
-  // are taken where the line was crossed inside the longer step. The safety car on the track: the full rate within LOD.r m of it too.
+  // are taken where the line was crossed inside the longer step.
   // fol: in such a field a rival follows a car that many metres bumper to bumper (as TX.aiFol; else RB_FOL with the versions' knock, M.aiGap from
   // middle to middle with the old one: Nürburg, 100 cars, the default knock, with nr below 0.081 -> 0.048 hard knocks a car-minute, as many passes). A car within 1 m of another's
   // bumper or 0.6 m of its side, more by nrV s of their speed apart, is marked for nrT steps (nr: Race._pairs, _lodPlan). Away from the
@@ -6767,11 +6768,11 @@ const Core = (function () {
   // only the first step of a touch between two far cars is a longer one. kn 1 (the quick entry's redko=0), tc 0 or the old knock (Trki
   // med avti: Stara): every marked car at the full rate, as it was till 29. 11. (Nürburg, 100 cars: hard knocks far ahead 0.4-1.2 a
   // car-minute -> 0.04-0.1, as with LOD off; but in a crowd most of the field is marked: Spa's 101 cars from the grid 60 cars a step,
-  // with kn 4 and tc 60 44. 288 starts each way, the first 40-60 s: the safety car out in 48 and in 48, the field's way from the back of
+  // with kn 4 and tc 60 44. 288 starts each way, the first 40-60 s: a heavy crash in 48 and in 48, the field's way from the back of
   // the grid 93.1 and 95.0 km, from the 50th slot 185.7 and 185.1 km, the damage the same). The marked cars at 30 Hz with the knock and
-  // no full rate for those that touch stalled the crowd in Spa's first corner (the safety car out in 6 starts of 8); a soft touch for
-  // them in place of the knock (pushed apart, no bounce, no damage) left cars standing at the outside of the first hairpin (the safety
-  // car in the first 27 s in 17 starts of 96 against 6 as here and as before, 5 with LOD off; docs/zatikanje-start.md, 29. 11.).
+  // no full rate for those that touch stalled the crowd in Spa's first corner (a heavy crash in 6 starts of 8); a soft touch for
+  // them in place of the knock (pushed apart, no bounce, no damage) left cars standing at the outside of the first hairpin (a heavy
+  // crash in the first 27 s in 17 starts of 96 against 6 as here and as before, 5 with LOD off; docs/zatikanje-start.md, 29. 11.).
   // off: LOD off for the visit (the quick entry's lod=0).
   // fs: with the LOD on the game catches up at most that many steps a frame (4 as in every other race; the quick entry's koraki=4-10
   // sets it for the visit: js/game.js, frame). fb, fm: past that cap a lone player's frame, in a race of any size, catches up to fm steps
@@ -6823,7 +6824,7 @@ const Core = (function () {
   // do it). v: the car's whole speed, in a slide well over c.vl. -Infinity: hardly moving across the road. From AIE.a m to AIE.b m aiDrive takes
   // the throttle off and brings the brake in, up to AIE.brk (the most it brakes at full lock anyway); not below AIE.v0 m/s, nor in the first
   // AIE.t0 s after the lights (in the crowd of a start a car pushed crooked stopped with its nose to the wall instead of sliding on along it;
-  // after a red flag they set off in a queue behind the safety car). Measured: docs/igra.md
+  // the new start after a red flag alike, race.fl.rs). Measured: docs/igra.md
   const AIE = { vd: 1.5, dt: 0.1, n: 15, tau: 0.15, a: -0.5, b: 0.5, brk: 0.7, v0: 6, t0: 8 };
   function aiRunOff(c, T, v) {
     const q = c.q, vd = c.vz * q.tx - c.vx * q.tz; if (!(Math.abs(vd) > AIE.vd)) return -Infinity;
@@ -6885,7 +6886,7 @@ const Core = (function () {
           if (eL + eR < (M.wid + threat.m.wid) / 2 + 1.3) hold = threat; }
         c.aiHold = hold; }
       if (race.tf) { const P = race.tf.aiPlan(c, v, _tfv); c.tfLo = P.lo; c.tfHi = P.hi; c.tfFol = P.fol; }   // the open road: the corridor between the traffic, or behind it
-      if (threat && race.fl && !(threat.fl && threat.fl.stopT > 0) && !dnf(threat) && (c.sc || race._noPass(c))) { target = c.laneBias; c.passing = 0; }   // (a yellow flag or the safety car: no overtaking, stay in line; a stopped car is passed, and one out of the race)
+      if (threat && race.fl && !(threat.fl && threat.fl.stopT > 0) && !dnf(threat) && race._noPass(c)) { target = c.laneBias; c.passing = 0; }   // (a yellow or the red flag: no overtaking, stay in line; a stopped car is passed, and one out of the race)
       else if (threat && threat.vl > 3 && !dnf(threat) && c.flyA !== undefined && race.flyOn) { target = c.laneBias; c.passing = 0; }   // (the flying start's column: no overtaking while it holds; a stopped car is passed)
       else if (threat && c.aiHold === threat) { target = c.laneBias; c.passing = 0; }   // (no room to pass on the paved road: in line behind it)
       else if (threat && !(c.chr && aiWaits(c, threat, race, v))) {
@@ -7026,35 +7027,17 @@ const Core = (function () {
       const P = race.player; if (c.flyP && P && P.vl > 3 && !dnf(P)) vT = Math.min(vT, Math.max(0, P.vl) + 1.5 + (c.flyG0 - (c.dist - P.dist)) * 0.45);   // (the car right ahead of the player: not much further ahead of it than it started; a little room on the throttle, the two do not hold each other back)
       if (c === race.player) { const rem = race.opts.flying - race.time; if (c.dist < 0 && rem > 0.5) vT = Math.min(vT, Math.max(8, -c.dist / rem)); }   // (no braking in the last half second: handed over at its speed)
     }
-    if (race.fl) {   // flags: the safety car's steady pace; slower through a yellow; the queue behind the safety car, 15 m apart; the red flag's queue
-      const F = race.fl, S = F.sc, R = F.red, f = c.fl;
-      if (c.sc) {
-        if (!(S && S.state === 'in' && !S.pit)) vT = Math.min(vT * 0.75, 36);   // (speeding off: at full pace)
-        if (S && S.red && S.state === 'out' && R && R.lead) { const h = R.lead; let g = q.s - h.q.s; g = ((g % T.len) + T.len) % T.len; vT = Math.min(vT, Math.max(6, Math.max(0, h.vl) + (55 - g) * 0.4)); }   // (the restart after a red flag: 55 m ahead of the leader on its way out of the lane or off the grid)
-      }
-      else if (!c.finished) {
+    if (race.fl) {   // flags: slower through a yellow; the red flag's queue
+      const F = race.fl, R = F.red, f = c.fl;
+      if (!c.finished) {
         if (F.yel.length && race._yelAt(q.s)) vT *= 0.8;
         if (R && f && f.rq) {   // (the red flag: to the queue at RED.v, RED.vz past an incident; stopping at its head, else behind the car ahead on the road or in the lane, whatever lap it is on)
           vT = Math.min(vT, F.yel.length && race._yelAt(q.s) ? RED.vz : RED.v);
           let vq = Infinity;   // (what the queue allows: the stop at its head, the car ahead)
-          if (f.rT != null && R.st !== 'go') { const e = f.rT - c.dist; vq = e > 0.3 ? Math.sqrt(7 * (e - 0.3)) : 0; }
+          if (f.rT != null) { const e = f.rT - c.dist; vq = e > 0.3 ? Math.sqrt(7 * (e - 0.3)) : 0; }
           const a = f.ra; if (a) { const av = Math.max(0, a.vl), e = f.rg - ((a.m.len + M.len) / 2 + RED.gap + 0.4 * v); vq = Math.min(vq, e > 0 ? Math.sqrt(av * av + 7 * e) : Math.max(0, av + e * 0.8)); }
           vT = Math.min(vT, vq);
           f.rw = vq < Math.max(3, v + 1.5); f.rh = vq < 0.5 || (f.rh && vq < 2.5 && v < 1.5);   // (held back by the queue: no incident, not stuck; standing in it: on the brake, below, until the car ahead has moved off ~1 m)
-        }
-        else if (S && S.car && !c.inPit && !c.pitWant) {
-          let gap = 1e9, a = null;
-          const off = S.state === 'in' && !S.pit;   // (speeding off up the road: the field lets it go, at a steady pace)
-          if (R) { if (f && f.ra && !(off && f.ra === S.car)) { a = f.ra; gap = f.rg; } }   // (the restart after a red flag: the car ahead on the road, whatever lap it is on)
-          else {
-            const BD = race.cars.length > BIG_FIELD && race._byDist ? race._byDist() : null;   // (a big field: up the list sorted by dist from the car on, the same one as the loop over all of them)
-            if (BD) { for (let k = distFrom(BD, c.dist); k < BD.length; k++) { const o = BD[k], g = o.dist - c.dist; if (g > gap) break; if (o === c || o.finished || o.inPit || o.pitWant || dnf(o) || !(g > 0)) continue; if (g < gap || race.cars.indexOf(o) < race.cars.indexOf(a)) { gap = g; a = o; } } }   // (level: the first of race.cars)
-            else for (const o of race.cars) { if (o === c || o.finished || o.inPit || o.pitWant || dnf(o)) continue; const g = o.dist - c.dist; if (g > 0 && g < gap) { gap = g; a = o; } }   // (not behind a retired car)
-            const gS = S.car.dist - c.dist; if (gS > 0 && gS < gap && !off && !(S.car.pitWant && T.pitAt(S.car.q.s))) { gap = gS; a = S.car; }   // (the safety car turning into the pit lane: not any more)
-          }
-          if (off) vT = Math.min(vT, 0.7 * vpA);
-          if (a && gap < 400) vT = Math.min(vT, Math.max(0, a.vl) + (gap - 15) * 0.45);
-          vT = Math.min(vT, 46);
         }
       }
     }
@@ -7080,7 +7063,7 @@ const Core = (function () {
     if (c.vl > 6) { const ex = ab - Math.abs(c.csAT || 0) - 0.12; if (ex > 0) thr *= clamp(1 - ex * 4, 0.3, 1); }
     if (c.spin > 0.05) thr *= 0.8;
     const av = Math.hypot(c.vx, c.vz);
-    if (av > AIE.v0 && race.time >= AIE.t0 && c.csWcap > 0 && !c.isPlayer && !c.sc && !c.police && !c.inPit && !c.pitWant && !c.pitG && !c.finished && !tg) {   // (a rival thrown toward the edge, AIE; not the player's autopilot, nor one on its way to ram)
+    if (av > AIE.v0 && race.time - ((race.fl && race.fl.rs) || 0) >= AIE.t0 && c.csWcap > 0 && !c.isPlayer && !c.police && !c.inPit && !c.pitWant && !c.pitG && !c.finished && !tg) {   // (a rival thrown toward the edge, AIE; not the player's autopilot, nor one on its way to ram)
       const u = clamp((aiRunOff(c, T, av) - AIE.a) / (AIE.b - AIE.a), 0, 1);
       if (u > 0) { thr *= 1 - u; brk = Math.max(brk, AIE.brk * u); }
     }
@@ -8828,10 +8811,10 @@ const Core = (function () {
       // see Car._heat and puncture; in an object: the golden references digest only the plain fields). The friends' cars: on their own phones
       if (opts.faults && !this.timeTrial) for (const c of this.cars) if (!c.net) c.flt = { pw: -1, pk: 0, brT: 20, enT: 85, brH: false, enH: false, ev: '' };
       this.sec = { best: [Infinity, Infinity, Infinity] };   // sector times on a circuit without TV sectors (thirds of the lap, see _thirds): the fastest of anyone in this race
-      // flags (opts.flags, a closed circuit with rivals): a yellow flag where a car has stopped on the track, the safety car after a heavy
-      // crash (see _flags). ev / evK: 'yellow', 'sc' (out), 'scIn' (in this lap), 'scGone' (in the pits: no overtaking until the leader is
-      // at the line), 'green'; pev / pevK, the player: 'passWarn' (overtook under a flag: give the place back), 'passOk', 'pen' (+5 s)
-      this.fl = opts.flags && !track.open && total > 1 ? { yel: [], ev: 0, evK: '', sc: null, scUsed: false, pev: 0, pevK: '' } : null;
+      // flags (opts.flags, a closed circuit with rivals): a yellow flag where a car has stopped on the track, the red flag after a
+      // pile-up (see _flags). ev / evK: 'yellow', 'red' (out), 'redHold' (the queue standing), 'redGo' (on the grid again), 'green' (the new
+      // start); rs: the race time of that start; pev / pevK, the player: 'passWarn' (overtook under a flag: give the place back), 'passOk', 'pen' (+5 s)
+      this.fl = opts.flags && !track.open && total > 1 ? { yel: [], ev: 0, evK: '', rs: 0, pev: 0, pevK: '' } : null;
       // strategy and the team radio (opts.radio: a race of two laps or more on a circuit, with rivals): every car's race clock at each 25 m of
       // its race, for the gaps in seconds where both cars were last (gap); what a stop costs (pitLoss) and the plan for one (plan)
       this.mk = opts.radio && !track.open && !this.timeTrial && this.laps >= 2 && total > 1 ? { d: 25, t: new Map(this.cars.map(c => [c, []])), lane: null } : null;
@@ -8901,7 +8884,7 @@ const Core = (function () {
     // field a quarter of its AI cars at a time, but never two of them for the same crew's box (Track.crewBoxes: 12 for the AI, shared over 21)
     _pitRoom(c) {
       const N = this._gridN || 0, big = N > 13, lim = big ? Math.max(3, Math.ceil((N - 1) / 4)) : 3, b = big ? this._aiBox(c) : null; let n = 0;
-      for (const o of this.cars) if (!o.isPlayer && (o.pitWant || o.inPit)) { n++; if (big && !o.net && !o.sc && this._aiBox(o) === b) return false; }
+      for (const o of this.cars) if (!o.isPlayer && (o.pitWant || o.inPit)) { n++; if (big && !o.net && this._aiBox(o) === b) return false; }
       return n < lim;
     }
     // an AI car's last chance for tyres (Race step): it would reach its set's burst point (less a margin) before the way in after the next
@@ -8962,14 +8945,13 @@ const Core = (function () {
     }
     _stratLap(c) { const P = this.track.def.pit; return clamp(Math.floor((c.dist - P[1]) / this.track.len), 0, this.laps); }   // (a stop's lap: the one whose way in it took)
     // a rival's planned stop (Race step, a strategy race): in at the way in on the lap of its next one (or a lap later when it missed the way
-    // in), in its window when the safety car is out (a cheap stop), at once with heavy damage (damage on); never on the last lap. As a fuel
+    // in), at once with heavy damage (damage on); never on the last lap. As a fuel
     // stop that must be made: asked just before the way in, however many come in on that lap (a pack together: each to its own box on the
     // apron, the lane takes them)
     _stratStep(c) {
       const T = this.track, L = T.len, P = T.def.pit, S = c.st, n = Math.floor((c.dist + 30 - P[1]) / L) + 1;   // (the lap whose way in comes next)
       if (n > this.laps - 1 || n * L + P[1] - c.dist > 90 + c.speed * 4) return;
-      const F = this.fl, sc = !!(F && F.sc && F.sc.state === 'out');
-      if ((S.at.length && (n >= S.at[0] || (sc && n >= S.win[0][0]))) || (c.dmgMode === 2 && c.dmg > 0.45)) c.pitWant = true;
+      if ((S.at.length && n >= S.at[0]) || (c.dmgMode === 2 && c.dmg > 0.45)) c.pitWant = true;
     }
     // a rival's stop made (Race.pitStep): any stop counts as the next planned one. The plan from this lap on: the stops still planned (those
     // at or before this lap fall into this one) with their compounds, when every stint still fits; else made again for the laps left, as many
@@ -8999,8 +8981,8 @@ const Core = (function () {
       const B = this._boxes, j = this._aiOrd.indexOf(c);
       return B.length ? B[(j >= 0 ? j : (c.grid - 1)) % B.length] : P[3];
     }
-    // a car's box: the player's def.pit[3], an AI car's its crew's (_aiBox); none for the safety car or a friend's car online
-    _boxD(c) { const P = this.track.def.pit; return !P || c.sc || c.net || (c.fl && c.fl.rq && !this._inStop(c)) ? null : c.isPlayer ? (P[3] != null ? P[3] : null) : this._aiBox(c); }   // (the red flag's queue: no box, a stop under way finished first)
+    // a car's box: the player's def.pit[3], an AI car's its crew's (_aiBox); none for a friend's car online
+    _boxD(c) { const P = this.track.def.pit; return !P || c.net || (c.fl && c.fl.rq && !this._inStop(c)) ? null : c.isPlayer ? (P[3] != null ? P[3] : null) : this._aiBox(c); }   // (the red flag's queue: no box, a stop under way finished first)
     _inStop(c) { return !!c.inPit && (c.pitState === 'stop' || c.pitState === 'repair' || !!c.pitDone); }   // (a stop under way: braking into the box, at work, done and not out of the lane yet)
 
     // a shared box (a field over 13: more AI cars than crews): how far behind its box an AI car waits, a car's length and 0.3 m for every
@@ -9135,7 +9117,7 @@ const Core = (function () {
       };
       const RV = V ? prep(V) : null, RS = VS ? prep(VS) : null, aBs = new Map(), sss = new Map();   // (each car model's profile: its braking, and its share of the pace up to 11-24 m/s)
       for (const c of this.cars) {
-        if (c.isPlayer || c.net || c.sc || c.pol) continue;
+        if (c.isPlayer || c.net || c.pol) continue;
         const R = RV && (!RV.cls || RV.cls.has(c.m.id)) ? RV : c.tl ? null : RS; if (!R) continue;   // (a semi-trailer: its own driving, not the style)
         const P = R.P, wv = R.wv, vp = c.vprof || this.vprof, uT = new Float32Array(N), w = new Float32Array(N), kc = (c.skill || 1) / mid, cap = c.skCap || 1.14, lam = lamOf(c.skill || mid);
         let aB = aBs.get(vp); if (aB === undefined) { aB = 0; for (let i = 0; i + 1 < N; i++) { const d = (vp[i] * vp[i] - vp[i + 1] * vp[i + 1]) / (2 * ds); if (d > aB) aB = d; } aBs.set(vp, aB); }   // (its profile's braking: its steepest; once for each car model's profile)
@@ -9295,7 +9277,7 @@ const Core = (function () {
     }
 
     // the flying start (opts.flying, s: the countdown): the race already under way. The cars in one line on the racing line in the order of
-    // the grid, as behind the safety car but further apart, the player's car at the back of it (as the game's grid on an open road has it
+    // the grid, FLY_GAP apart, the player's car at the back of it (as the game's grid on an open road has it
     // anyway: the road below the line is short), opts.flying s of its pace below the start line (a short road below it: as far down as there
     // is road, the countdown's pace slower: aiControl), each car ahead FLY_GAP s of the next one's pace ahead of it (FLY_SPAN s at most from
     // the last to the first: a big field closer together), but the car right ahead of the player just FLY_NEAR s ahead of it, its tail right
@@ -9501,8 +9483,6 @@ const Core = (function () {
         c.step(cdt, T);
         if (c.plx) { const X = c.plx; X.t += cdt; X.k = pitLaunchK(X.t); if (!X.k) c.plx = null; }   // (a perfect exit out of the pits: its clean launch, PIT_LAUNCH)
       }
-      const SC = this.fl && this.fl.sc && this.fl.sc.car;   // (the safety car, when it is out: driven here, not one of the race's cars)
-      if (SC) { aiControl(SC, this, dt); SC.steer += clamp(SC.inSteer - SC.steer, -10 * dt, 10 * dt); SC.step(dt, T); }
       if (this.tf) this.tf.step(dt);   // the open road: the traffic and the people move, the race cars run into them
       // collisions (a figure of eight: a car on the bridge and one under it do not touch)
       const lv = T.cross.length > 0;
@@ -9511,7 +9491,6 @@ const Core = (function () {
       _kN = _wN = _vN = 0;   // (the touches of this step, for the cars a barrier holds: kPins)
       if (cars.length <= BIG_FIELD) { for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) pair(i, j); }
       else for (const p of this._pairs(ST)) { const i = p >> 10, j = p & 1023; KTCH = 0; if (ST && !(ST[i] && ST[j])) this._lodPair(i, j, pair, dt); else pair(i, j); if (KTCH && LD) { LD.tc[i] = LOD.tc; LD.tc[j] = LOD.tc; } }   // (a big field: only the pairs close enough to touch, in the same order; LOD: not two cars both between their steps; two that touch: the full rate for LOD.tc steps, _lodPlan)
-      if (SC) { for (const c of cars) if (!c.net && !pGh(c) && (!lv || Math.abs((c.y || 0) - (SC.y || 0)) < 3)) carCollide(SC, c); wallCollide(SC, T, false, null, dt); }
       if (T.def.pit && !T.free) for (const c of cars) {   // (free driving: no pit road, the track's own lies under it) which side of the pit wall the car is on, on the pit road or not (before the walls push it; AI: on the way in for tyres)
         if (c.net) {   // (a friend's car online: a ghost as its own phone says (netPG, sent with its state), so both phones skip the same contacts; an older
           // build sends none: by where it is, from the pit wall's line in and on through the way out)
@@ -9661,7 +9640,7 @@ const Core = (function () {
         const dt = LD ? LD.dt[ci] : dt0;
         let near = false; const BD = this.cars.length > BIG_FIELD ? this._byDist() : null, L = BD || this.cars;
         for (let k = BD ? distFrom(BD, c.dist - 10.5) : 0; k < L.length; k++) { const o = L[k]; if (BD && o.dist > c.dist - 0.5) break; if (o === c || o.finished || o.inPit) continue; const g = c.dist - o.dist; if (g > 1 && g < 10 && o.speed > 12) { near = true; break; } }   // (someone right behind)
-        ch.press = near && !c.inPit && !(this.fl && this._noPass(c)) ? ch.press + dt : Math.max(0, ch.press - dt * 0.5);   // (no pressure in the queue behind the safety car or under a yellow flag)
+        ch.press = near && !c.inPit && !(this.fl && this._noPass(c)) ? ch.press + dt : Math.max(0, ch.press - dt * 0.5);   // (no pressure under a yellow or the red flag)
         if (!P) continue;
         const gp = Math.abs(c.dist - P.dist), on = !c.finished && !P.finished && !c.inPit && !P.inPit && this.time > 25 && Math.abs(c.pos - P.pos) === 1 && !(this.fl && this.fl.red);   // (the car just ahead of the player or just behind; not in the red flag's queue)
         ch.duel = on && gp < 25 ? ch.duel + dt : Math.max(0, ch.duel - dt * 2);
@@ -9762,7 +9741,8 @@ const Core = (function () {
       // ~2.5 s behind it, else it would pull out into that one, two ghosts in each other; the busier lane of the rivals in for repairs)
       else if (c.pitDone && !c.isPlayer && bd != null && sp < 2 && Math.abs(T.boxX(q.s, bd)) < 5) {
         const R = this.fl && this.fl.red;   // (the red flag's queue in the lane, standing or not: until it has gone by, from 30 m ahead of the box to 8 m behind it)
-        if (R && R.st !== 'go') for (const o of this.cars) { if (o === c || !o.inPit || !o.fl || !o.fl.rq || this._inStop(o)) continue; let g = c.dist - o.dist; g = ((g % T.len) + T.len) % T.len; if (g > T.len / 2) g -= T.len; if (g > -30 && g < 8) { c.vx = c.vz = 0; c.w = 0; c.stuckT = 0; return; } }
+        if (R && R.st === 'grid') { c.vx = c.vz = 0; c.w = 0; c.stuckT = 0; return; }   // (the field on the grid: until the new start)
+        if (R) for (const o of this.cars) { if (o === c || !o.inPit || !o.fl || !o.fl.rq || this._inStop(o)) continue; let g = c.dist - o.dist; g = ((g % T.len) + T.len) % T.len; if (g > T.len / 2) g -= T.len; if (g > -30 && g < 8) { c.vx = c.vz = 0; c.w = 0; c.stuckT = 0; return; } }
         for (const o of this.cars) { if (o === c || !o.inPit || !(o.speed > 2)) continue; let g = c.dist - o.dist; g = ((g % T.len) + T.len) % T.len; if (g > T.len / 2) g -= T.len;   // (on the same lap: two in the pits, whatever lap each is on, as the pit road's gaps above)
           if (g > -(o.m.len + c.m.len) * 0.5 && g < 8 + o.speed * 2.5) { c.vx = c.vz = 0; c.w = 0; c.stuckT = 0; return; } }
       }
@@ -9771,19 +9751,16 @@ const Core = (function () {
     // ---- flags (opts.flags) ----
     // a yellow flag: a car stopped on the track (not in the pit lane, from its first lap on) for more than a second; the section from 250 m
     // before it to 30 m past it, until 5 s after the car is moving again. The AI slows down there and does not overtake (except the stopped
-    // car). The safety car: once a race, after a heavy crash (a car stopped for 2.5 s badly damaged, or two stopped together, or one for 6 s),
-    // when the leader has more than a lap and a quarter to go. It comes out 90-350 m ahead of the leader, the field queues up behind it
-    // (15 m apart, no overtaking); after 25 s, with the queue formed (or after 40 s), it goes in (into the pit lane when that is less than
-    // half a lap ahead, else it speeds off up the road), and nobody overtakes until the leader is back at the line. The player: overtaking under a flag (not a stopped car,
+    // car). The player: overtaking under a flag (not a stopped car,
     // not one in the pit lane, not a retired one) has to be given back within 10 s, else +5 s on the race time (c.fl.pen). The red flag
     // (RED): once a race, after a pile-up with the leader more than RED.togo laps from the finish; the field in a queue in the pit lane (or
-    // on the grid), no overtaking, then a restart behind the safety car (Race._redOut, _redStep)
+    // on the grid), no overtaking, then a new start from the grid in the race order (Race._redOut, _redStep, _redGrid)
     _yelAt(s) {
       const L = this.track.len;
       for (const y of this.fl.yel) { let d = y.s - s; d = ((d % L) + L) % L; if (d > L / 2) d -= L; if (d > -30 && d < 250) return y; }
       return null;
     }
-    _noPass(c) { const F = this.fl; return !!(F && (F.sc || F.red || (F.yel.length && this._yelAt(c.q.s)))); }
+    _noPass(c) { const F = this.fl; return !!(F && (F.red || (F.yel.length && this._yelAt(c.q.s)))); }
     _flags(dt) {
       const F = this.fl, T = this.track, L = T.len, cars = this.cars;
       if (this.state !== 'racing') return;
@@ -9796,7 +9773,7 @@ const Core = (function () {
         const cdt = LD ? LD.dt[ci] : dt;
         if (c.net || c.finished || (dnf(c) && this.time - c.wreck.dnfT > 30 && retiredOff(T, c, -0.2))) { f.stopT = 0; continue; }   // (a retired car: an incident for 30 s and until it stands where it may: off the asphalt, or at the barrier)
         f.v += (c.speed - f.v) * Math.min(1, cdt * 2);   // (the speed over about half a second: a knock from another car does not end a stop)
-        const onTrack = !c.inPit && !c.pitState && !c.pitG, stopped = onTrack && c.lap >= 1 && f.v < 3 && !(f.rq && (f.rw || (F.red && F.red.st === 'go')));   // (the red flag: a car on its way to the pit lane may be stopped too; one held by the queue, or getting under way with it, is none)
+        const onTrack = !c.inPit && !c.pitState && !c.pitG, stopped = onTrack && c.lap >= 1 && f.v < 3 && !(f.rq && (f.rw || (F.red && F.red.st === 'grid')));   // (the red flag: a car on its way to the pit lane may be stopped too; one held by the queue, or on the grid for the new start, is none)
         f.stopT = stopped ? f.stopT + cdt : 0;
         if (f.stopT > 1) {
           if (!f.yel) { f.yel = { s: c.q.s, t: 5, car: c }; F.yel.push(f.yel); F.ev++; F.evK = 'yellow'; }
@@ -9814,37 +9791,6 @@ const Core = (function () {
         if (big) this._redOut(stop);
       }
       if (F.red) this._redStep(dt);
-      // the safety car: out
-      if (!F.scUsed && !F.red && !F.sc && lead && lead.lap >= 1 && this.laps * L - lead.dist > L * 1.25) {   // (not while the restart after a red flag is under way)
-        const heavy = stop.some(c => c.dmg > 0.5 || c.fl.stopT > 6 || stop.some(o => o !== c && Math.abs(o.dist - c.dist) < 60));
-        if (heavy) this._scOut(lead);
-      }
-      const S = F.sc;
-      if (S && S.car) {
-        const X = S.car, q = T.query(X.x, X.z, X.q.i, X.q); let ds = q.s - X.sPrev; if (ds > L / 2) ds -= L; else if (ds < -L / 2) ds += L;
-        X.sPrev = q.s; X.dist += clamp(ds, -3, 3); S.t += dt;
-        S.stuck = X.speed < 1.2 && !X.inPit ? (S.stuck || 0) + dt : 0;   // (stopped on the road for 3 s (knocked off it, turned round): it has no reverse and no marshals; it goes, the race goes on)
-        { const w = this.wst ? this.wst.water : this.rain, g = this.cold.gk, rk = this.cold.rk; X.wet = (1 - (1 - WET) * w * rk) * g; wxSet(X, null, w, g, rk); }   // (the weather's grip and brakes, as the race's cars)
-        const gl = lead ? X.dist - lead.dist : 1e9;
-        if (S.state === 'out' && S.t > 25 && gl < 45 && !(S.red && F.red && F.red.left)) {   // in this lap: once the field has closed up behind it (or after 80 s; after a red flag: the queue on its way, every car out of the pit lane or off the grid)
-          let formed = true, prev = lead.dist;
-          for (const c of this.order) { if (c === lead || c.finished || c.inPit || c.pitWant || (c.fl && c.fl.stopT > 0) || dnf(c) || lead.dist - c.dist > L / 2) continue; if (prev - c.dist > 40) { formed = false; break; } prev = c.dist; }
-          if (formed || S.t > 40) {   // (into the pit lane when its way in is less than half a lap ahead; else it speeds off up the road)
-            let dp = T.def.pit ? T.startS + T.def.pit[1] - q.s : 0; dp = ((dp % L) + L) % L;
-            S.state = 'in'; S.pit = !!T.def.pit && dp < L / 2; F.ev++; F.evK = 'scIn'; if (S.pit) X.pitWant = true;
-          }
-        }
-        if (S.stuck > 3 && S.state !== 'gone') { S.state = 'gone'; S.car = null; F.ev++; F.evK = 'scGone'; }
-        else if (S.state === 'in') {   // into the pit lane (through the gap in the pit wall), or away up the road; then gone
-          const pz = T.def.pit ? T.pitAt(q.s) : null;
-          if ((pz && pz.gap && q.d * pz.sd > pz.wall + 2) || (!S.pit && gl > 260) || gl > 900) { S.state = 'gone'; S.car = null; F.ev++; F.evK = 'scGone'; }
-        }
-      }
-      if (S) {
-        if (S.state === 'gone' && lead && lead.lap > S.lap0 && !(F.red && F.red.st !== 'go')) { F.sc = null; F.ev++; F.evK = 'green'; }   // (the leader at the line: racing again; not while the red flag holds the race)
-        if (F.sc && (!lead || lead.finished)) F.sc = null;
-        if (S.state !== 'gone' && lead) S.lap0 = lead.lap;
-      }
       // the player overtaking under a flag
       const P = this.player;
       if (P && P.fl && !P.finished && !P.net) {
@@ -9862,64 +9808,41 @@ const Core = (function () {
         }
       }
     }
-    // the safety car out: ahead of the leader, on the racing line where the road is clear (90-350 m on). red: the restart after a red flag,
-    // past the way out of the pit lane (the queue in it) or 25 m ahead of the queue's head on the grid, rolling off; not the race's one
-    // safety car (scUsed: a crash later on may still bring it out)
-    _scOut(lead, red) {
-      const F = this.fl, T = this.track, R = red ? F.red : null;
-      let s0 = lead.q.s + 90;
-      const at = R && (R.pit ? !!(lead.inPit || lead.pitG) : (((R.H - lead.q.s) % T.len) + T.len) % T.len < 60);   // (the leader at the queue's head: else, the queue not formed in time, ahead of it as any time)
-      if (at) s0 = R.pit ? T.startS + T.pitJ().b + 15 : R.H + 25;
-      else for (let k = 0; k < 13; k++, s0 += 20) { const i = T.idx(s0); let clear = true; for (const c of this.cars) { const dx = c.x - T.px[i], dz = c.z - T.pz[i]; if (dx * dx + dz * dz < 30 * 30) { clear = false; break; } } if (clear) break; }
-      const i = T.idx(s0), off = T.rl[i], X = new Car(MODELS[1], { id: 0, name: 'Varnostni avto', color: 0xdfe3e8, skill: 1, assist: CSK.aiAssist, phys: this.opts.phys, laneBias: 0, teza: this.opts.teza });
-      X.sc = true; X.num = 0; X.grid = 0; X.rubber = 1; X.dmgMode = 0; X.locked = false;
-      X.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) X.y = X.py = T.hy[i];
-      X.q = T.query(X.x, X.z, i, X.q); X.sPrev = X.q.s;
-      let d = X.q.s - lead.q.s; d = ((d % T.len) + T.len) % T.len; X.dist = lead.dist + d;
-      const v = at ? (R.pit ? 8 : 3) : Math.min(30, Math.max(12, lead.speed)); X.vx = Math.cos(X.h) * v; X.vz = Math.sin(X.h) * v;
-      F.sc = { car: X, state: 'out', t: 0, lap0: lead.lap }; if (R) F.sc.red = true; else { F.scUsed = true; F.ev++; F.evK = 'sc'; }
-    }
     // the red flag out (RED, Race._flags): every car still running in the queue's charge (c.fl.rq), the queue in the pit lane when the lane
-    // between the pit wall's ends holds the field, else on the grid; a safety car out goes in (one gone already: no green for it)
+    // between the pit wall's ends holds the field, else on the grid
     _redOut(stop) {
-      const F = this.fl, T = this.track, L = T.len, J = T.def.pit && !T.free ? T.pitJ() : null, run = this.cars.filter(c => c.fl && !c.finished && !dnf(c) && !c.net);
+      const F = this.fl, T = this.track, J = T.def.pit && !T.free ? T.pitJ() : null, run = this.cars.filter(c => c.fl && !c.finished && !dnf(c) && !c.net);
       let need = 0; for (const c of run) need += c.m.len + RED.gap;
       const pit = !!J && J.gb - 8 - J.ga > Math.max(60, need), c0 = stop[0];   // (the head's nose short of the exit's light, J.gb - 4: render.js crewExit)
-      F.red = { st: 'in', t: 0, pit, H: T.startS + (pit ? J.gb - 8 : -1), s: c0.q.s, x: c0.x, z: c0.z, left: run.length, wait: run.length, gate: null, lead: null, bk: [[], []] };
+      F.red = { st: 'in', t: 0, pit, H: T.startS + (pit ? J.gb - 8 : -1), s: c0.q.s, x: c0.x, z: c0.z, wait: run.length, gate: null, bk: [[], []] };
       F.redUsed = true; F.ev++; F.evK = 'red';
-      const S = F.sc;
-      if (S && S.car && S.state === 'out') { let dp = T.def.pit ? T.startS + T.def.pit[1] - S.car.q.s : 0; dp = ((dp % L) + L) % L; S.state = 'in'; S.pit = !!T.def.pit && dp < L / 2; if (S.pit) S.car.pitWant = true; if (S.t < 10) F.scUsed = false; }   // (out for the same pile-up a moment before: the race's safety car still to come)
-      else if (S && !S.car) F.sc = null;
       for (const c of run) { const f = c.fl; f.rq = true; f.rw = f.rh = false; f.rT = null; f.ra = null; f.rg = 0; }
     }
-    _redFree(c) { const f = c.fl; f.rq = f.rw = f.rh = false; f.rT = null; }   // (out of the queue's charge: racing behind the safety car)
+    _redFree(c) { const f = c.fl; f.rq = f.rw = f.rh = false; f.rT = null; }   // (out of the queue's charge)
     // the red flag every step: who joins the queue at this pass (the gate: the leader, the first car still in the queue's charge and not
     // stopped; a car that would reach the queue's head before it goes round once more), where each one stops (c.fl.rT: the dist at the
     // head; the cars behind stop behind the car ahead, aiDrive), the way into the pit lane, the order on the road and in the lane (R.bk:
     // c.fl.ra the car ahead whatever lap it is on, c.fl.rg the m to it; the cars at their boxes and the stopped ones aside, the others pass
-    // them), then on: all in (or after RED.tIn s and a lap at RED.v) -> hold (the track cleared) -> go (the safety car out ahead of the
-    // queue, each car on its way out of the lane or off the grid back in the race) -> over once all are on their way and the safety car in
+    // them), then on: all in (or after RED.tIn s and a lap at RED.v) -> hold (the track cleared, the stops under way finished) -> grid (the
+    // field on the grid in the race order, _redGrid) -> over, a green flag, when the lights go out
     _redStep(dt) {
       const F = this.fl, R = F.red, T = this.track, L = T.len, P = T.def.pit, J = R.pit ? T.pitJ() : null, cars = this.cars;
       R.t += dt;
+      if (R.st === 'grid') { if (R.t >= RED.grid) this._redStart(); return; }
       const wrap = (d) => ((d % L) + L) % L, lane = (c) => !!(c.inPit || c.pitG), inL = R.pit ? R.H - T.startS - P[1] : 0;   // (inL: from the way in to the head, m)
       const uW = (c) => {   // (the m to go to the head: from beside the lane, past the way in, a lap more)
         const u = wrap(R.H - c.q.s); if (!R.pit || lane(c) || u >= inL) return u;
         const pz = T.pitAt(c.q.s); return pz && pz.gap && pz.d < J.ga && c.pitWant ? u : u + L;
       }, uH = (c) => c.fl.rT != null ? c.fl.rT - c.dist : uW(c);   // (a car with its stop set: to that, past it below 0)
-      let g = null, ld = null;
-      for (const c of this.order) { if (c.finished || dnf(c) || c.net || !c.fl || c.fl.stopT > 0) continue; if (!ld) ld = c; if (c.fl.rq) { g = c; break; } }
-      R.gate = g; R.lead = ld;
+      let g = null;
+      for (const c of this.order) { if (c.finished || dnf(c) || c.net || !c.fl || c.fl.stopT > 0) continue; if (c.fl.rq) { g = c; break; } }
+      R.gate = g;
       const ug = g ? uH(g) : 0;
-      let left = 0, wait = 0;
+      let wait = 0, work = false;
       for (const c of cars) {
         const f = c.fl; if (!f || !f.rq) continue;
         if (c.finished || dnf(c) || c.net) { this._redFree(c); continue; }
-        if (R.st === 'go') {   // (on its way: out of the lane, or off the grid at speed; 15 s on, or stopped: anyway)
-          if (R.pit ? !lane(c) : c.speed > 10 || R.t > 15 || f.stopT > 0) { this._redFree(c); if (!lane(c)) c.pitWant = false; } else left++;
-          continue;
-        }
-        left++;
+        if (c.inPit && (c.pitState === 'stop' || c.pitState === 'repair')) work = true;
         if (f.rT != null && (f.rT < c.dist - 60 || (R.pit && !lane(c)))) f.rT = null;   // (run past it, or out of the lane: a lap more)
         const u = uH(c), ok = f.rT != null || c === g || u >= ug;   // (its stop set: at this pass, whoever the gate is now)
         if (f.rT == null && ok && !(R.pit && !lane(c)) && (R.pit ? u < inL + 30 : u < 400)) f.rT = c.dist + u;
@@ -9927,12 +9850,11 @@ const Core = (function () {
         else if (!lane(c)) c.pitWant = false;
         if (!(f.stopT > 0) && !(f.rh && c.speed < 0.6 && f.rT != null) && !(this._inStop(c) && c.speed < 0.6)) wait++;   // (not in yet: not stopped on the road, nor standing in the queue or at its box)
       }
-      R.left = left; R.wait = wait;
+      R.wait = wait;
       if (R.st === 'in' && (!wait || R.t > RED.tIn + 1.3 * (L + 400) / RED.v)) { R.st = 'hold'; R.t = 0; F.ev++; F.evK = 'redHold'; this._redClear(); }
-      else if (R.st === 'hold' && R.t > RED.hold) { R.st = 'go'; R.t = 0; F.ev++; F.evK = 'redGo'; for (const c of cars) if (c.fl) c.fl.rT = null; if (ld) this._scOut(ld, true); }
-      else if (R.st === 'go' && ((!left && !(F.sc && F.sc.car)) || R.t > RED.go)) { for (const c of cars) if (c.fl) { this._redFree(c); c.fl.ra = null; } F.red = null; return; }
-      // the order on the road (the safety car too, not on its way into the pit lane) and in the lane
-      const B = R.bk, S = F.sc, X = S && S.car && !(S.car.pitWant && T.pitAt(S.car.q.s)) ? S.car : null;
+      else if (R.st === 'hold' && R.t > RED.hold && (!work || R.t > RED.work)) { this._redGrid(); return; }
+      // the order on the road and in the lane
+      const B = R.bk;
       B[0].length = 0; B[1].length = 0;
       for (const c of cars) {
         const f = c.fl; if (!f) continue; f.ra = null;
@@ -9940,13 +9862,49 @@ const Core = (function () {
         if (c.inPit && (c.pitState === 'stop' || c.pitState === 'repair' || c.pitDone)) { const bd = this._boxD(c); if (c.pitState !== 'done' || (bd != null && Math.abs(T.boxX(c.q.s, bd)) < BAY.outL)) continue; }
         B[lane(c) ? 1 : 0].push(c);
       }
-      if (X) B[0].push(X);
       for (const G of B) {
         if (G.length < 2) continue;
         const K = new Map(); for (const c of G) K.set(c, wrap(c.q.s - R.H));
         G.sort((a, b) => K.get(a) - K.get(b));
-        for (let i = 0; i < G.length; i++) { const c = G[i]; if (!c.fl) continue; const a = G[(i + 1) % G.length], d = wrap(a.q.s - c.q.s); if (d < 200) { c.fl.ra = a; c.fl.rg = d; } }
+        for (let i = 0; i < G.length; i++) { const c = G[i], a = G[(i + 1) % G.length], d = wrap(a.q.s - c.q.s); if (d < 200) { c.fl.ra = a; c.fl.rg = d; } }
       }
+    }
+    // the red flag's new start: the cars of the queue on the grid's slots in the race order, standing, the start RED.grid s on (_redStart). The
+    // leader at the line its place in the queue belongs to, every other car as many whole laps behind it as it was: a lapped car keeps its
+    // laps down and stands at the back. A place the player owes is given back here. A car still at work at its box (RED.work) is out of the
+    // queue's charge, held there until the start (pitStep)
+    _redGrid() {
+      const F = this.fl, R = F.red, T = this.track, L = T.len, P = this.player, A = [];
+      for (const c of this.cars) { const f = c.fl; if (!f || !f.rq) continue; if (this._inStop(c) && c.pitState !== 'done') this._redFree(c); else A.push(c); f.ra = null; }
+      A.sort((a, b) => b.dist - a.dist);
+      const owe = P && P.fl && P.fl.owe, ow = owe ? A.indexOf(owe.car) : -1, ip = A.indexOf(P);
+      if (ow > ip && ip >= 0) { A.splice(ow, 1); A.splice(ip, 0, owe.car); }
+      if (A.length) {
+        const X = this._gTl; if (X) { X.sm = A.map(c => c.m); X.S = null; }   // (semi-trailers: the slots for this order)
+        let u = (((R.H - A[0].q.s) % L) + L) % L; if (u > L - 60) u -= L;
+        const D = A[0].dist, k = Math.round((D + u - (R.H - T.startS)) / L), W = this._gridWide(); let n = 0;
+        A.forEach((c, j) => {
+          const f = c.fl, back = this._gridBack(j + 1), i = T.idx(T.startS - back), lat = this._inside(c, i, this._gridLat(j + 1, W, i, c));
+          n = Math.max(n, Math.floor((D - c.dist + 30) / L));   // (its whole laps down)
+          if (c.fall) c.fall = null; if (c.rl) c.rl = undefined; c.air = 0; c.vy = 0;
+          c.place(T.px[i] + T.nx[i] * lat, T.pz[i] + T.nz[i] * lat, T.hd[i]); if (T.hasElev) c.y = c.py = T.hy[i];
+          c.q = T.query(c.x, c.z, i, c.q); c.sPrev = c.q.s; c.dist = (k - n) * L - back;
+          if (c.secN != null && T.sectors) for (let m; (m = c.secN % 3, (m === 2 ? L : T.sectors[m + 1]) + Math.floor(c.secN / 3) * L) <= c.dist;) { c.secN++; c.secS = this.time; c.secT[m] = NaN; }   // (moved on past the end of a sector: that one without a time)
+          c.inPit = false; c.pitState = null; c.pitDone = false; c.pitWant = false; c.pitG = false; c.pitGT = 0; if (c.pitS) c.pitS = false;
+          c.stuckT = 0; c.wrongT = 0; c.rescued = 1.2; c.steer = 0; c.locked = true; c.passing = 0; c.aiOff = c.q.d - T.rl[c.q.i]; this.putBack(c);   // (aiOff: off in its own lane, not at once across to the racing line)
+          f.stopT = 0; f.rw = f.rh = false; f.rT = null; f.ah = null; f.owe = null; if (f.yel) { f.yel = null; F.yel = F.yel.filter(y => y.car !== c); }
+          if (c.tl) tlPlace(c, T);
+        });
+        if (owe) { F.pev++; F.pevK = 'passOk'; }
+        if (this._bp) this._bp.bd = null;
+      }
+      R.st = 'grid'; R.t = 0; F.ev++; F.evK = 'redGo';
+    }
+    // the lights out after a red flag: the player at once, the rivals after their reaction at the race's first start (c.lch; without it at once)
+    _redStart() {
+      const F = this.fl;
+      for (const c of this.cars) { const f = c.fl; if (!f || !f.rq) continue; this._redFree(c); f.v = 30; if (!c.isPlayer && this.lch && c.lch) c.relT = c.lch.re; else c.locked = false; }
+      F.red = null; F.rs = this.time; F.ev++; F.evK = 'green';
     }
     // the red flag's hold: the track cleared (the debris and the glass off it, the retired cars to where they may stand)
     _redClear() {
@@ -9999,7 +9957,7 @@ const Core = (function () {
       return k < 0 ? null : tb[k] - ta[k];
     }
     // what a stop now would cost c (s): the pit lane at 80 km/h against the road beside it at the race's pace, the braking into the lane
-    // and the speeding up out of it (LANE_K), and the stop itself; behind the safety car the field is slow, the lane costs less (SC_K); a
+    // and the speeding up out of it (LANE_K), and the stop itself; a
     // new set of tyres the warming up of it too (105, TCOLD: the speed as the square root of the grip over the first TCOLD.d of a lap past
     // the way out, at the race's pace)
     pitLoss(c) {
@@ -10007,7 +9965,7 @@ const Core = (function () {
       if (M.lane == null) { let tr = 0; for (let d = P[1]; d < P[2]; d += T.ds) tr += T.ds / Math.max(PIT_V, this.vprof[T.idx(T.startS + d)]); M.lane = (P[2] - P[1]) / PIT_V - tr + LANE_K; }
       if (M.cold == null) { let t = 0; const D = TCOLD.d * T.len; for (let d = 0; d < D; d += T.ds) t += T.ds / Math.max(5, this.vprof[T.idx(T.startS + P[2] + d)]) * (1 / Math.sqrt(1 - TCOLD.g * (1 - sstep(0, D, d))) - 1); M.cold = t; }
       const cold = this.wst && this.wst.tyres && c.ty && !c.kt && !keepTyres(c, c.pitPlan) ? M.cold : 0;
-      return M.lane * (this.fl && this.fl.sc && this.fl.sc.state === 'out' ? SC_K : 1) + stopDur(c, this, c.pitPlan) + BAY.k + cold;   // (the S onto the apron to the box and back; the player's own choice, once it made one)
+      return M.lane + stopDur(c, this, c.pitPlan) + BAY.k + cold;   // (the S onto the apron to the box and back; the player's own choice, once it made one)
     }
     // the time (s) the autopilot takes in the pit lane as it drives it (aiControl, pitStep), for the player's pit stop panel (game.js): box,
     // from where c is to its box (0 once it stands there): the lane's limit (15 m/s through the S of the way in and out), the turn onto the
@@ -10131,9 +10089,7 @@ const Core = (function () {
     // LOD (a very big field, LOD.min): which cars are worked out this step (st) and over what time (dt: since the last one; pd: the time the step
     // before that covered, for what reads a car's last move: fallLast); ow: the steps since a
     // car's last one, ex: how far one between its steps has gone on since (its speed over them). Null in any other race. The player, the cars
-    // on the grid, in or for the pits, falling, rolling, in the air, retired or held by the marshals: the full rate. The safety car on the
-    // track (driven every step, it touches every car): the full rate within LOD.r m of it as well; the queue further back as any other far car
-    // (Nürburg, 100 cars, the safety car out: as many knocks in the queue as at the full rate, at less than half the time). A car close to another
+    // on the grid, in or for the pits, falling, rolling, in the air, retired or held by the marshals: the full rate. A car close to another
     // one lately (nr, a count of steps down from LOD.nrT, Race._pairs): near the player at the full rate as any car there; away from it
     // every LOD.kn-th step, and all such cars on the same steps (not in turn by the grid slot), so the two of a pair are worked out
     // together and touch where they are. A car that touched another lately (tc, a count of steps down from LOD.tc, set by Race._step
@@ -10144,12 +10100,12 @@ const Core = (function () {
       if (LOD.off || n <= LOD.min || !P || this.remotes.length || this.timeTrial || this.tf) { if (this._lod) this._lod.on = false; return null; }
       const L = this._lod || (this._lod = { on: false, n: 0, h: dt, st: new Uint8Array(n), dt: new Float64Array(n), owe: new Float64Array(n), ow: new Uint8Array(n), kk: new Uint8Array(n), ex: new Float64Array(n), nr: new Uint8Array(n), tc: new Uint8Array(n), pd: new Float64Array(n) });
       const was = L.on, kn = LOD.tc > 0 && KC ? LOD.kn : 1; L.n++; L.on = true; L.h = dt;
-      const go = this.state === 'racing', X = this.fl && this.fl.sc && this.fl.sc.car;   // (X: the safety car on the track)
+      const go = this.state === 'racing';
       for (let i = 0; i < n; i++) {
         const c = cars[i]; let k = 1, cm = false;   // (cm: on the steps common to the cars close to another one)
         if (go && c !== P && !c.net && !c.locked && !c.inPit && !c.pitWant && !c.pitG && !c.pitState && !c.fall && !c.air && !c.rl && (!L.nr[i] || kn > 1) && !(c.wreck && (c.wreck.dnf || c.wreck.hold > 0))) {
-          const g = c.dist - P.dist, dx = c.x - P.x, dz = c.z - P.z, d2 = dx * dx + dz * dz, sx = X ? c.x - X.x : 1e9, sz = X ? c.z - X.z : 0;
-          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r && sx * sx + sz * sz > LOD.r * LOD.r) { if (L.tc[i] && kn > 1) k = 1; else if (L.nr[i]) { k = kn; cm = true; } else k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k; }
+          const g = c.dist - P.dist, dx = c.x - P.x, dz = c.z - P.z, d2 = dx * dx + dz * dz;
+          if ((g > LOD.a || g < -LOD.b) && d2 > LOD.r * LOD.r) { if (L.tc[i] && kn > 1) k = 1; else if (L.nr[i]) { k = kn; cm = true; } else k = Math.abs(g) > LOD.r2 && d2 > LOD.r2 * LOD.r2 ? LOD.k2 : LOD.k; }
         }
         L.kk[i] = k; L.owe[i] += dt;
         if (k === 1 || (cm ? L.n : L.n + c.grid) % k === 0 || L.ow[i] + 1 >= k) { L.st[i] = 1; L.pd[i] = was ? L.dt[i] : 0; L.dt[i] = L.owe[i]; L.owe[i] = 0; L.ow[i] = 0; L.ex[i] = 0; }   // (in turn by its grid slot, the cars close to another one all on the same steps; never more than k steps apart)
@@ -10263,7 +10219,7 @@ const Core = (function () {
     _drs(c, ds, dt) {
       const Z = this.track.drs, L = this.track.len, d1 = c.dist, d0 = d1 - ds, racing = this.state === 'racing' || this.state === 'done';
       if (c.drsA == null) { c.drsA = 0; c.drs = 0; }
-      const flag = this.fl && (this.fl.sc || this.fl.red || (this.fl.yel.length && this._yelAt(c.q.s)));   // (flags: no DRS under a yellow, the safety car or the red flag)
+      const flag = this.fl && (this.fl.red || (this.fl.yel.length && this._yelAt(c.q.s)));   // (flags: no DRS under a yellow or the red flag)
       if (c.drs && (c.inBrk > 0.2 || c.inPit || c.finished || !racing || flag)) c.drs = 0;
       if (!(ds > 0) || !racing) return;
       for (let k = 0; k < Z.length; k++) {
@@ -10544,10 +10500,10 @@ const Core = (function () {
     // half of it, then just room; no room at all: the usual place. Put past a tram (jb < 0, js/tramvaj.js): only beside it, not back to the tram. In Klasična only a place that is taken right now is changed (a drive without
     // a touch stays the same to the bit). Returns [sample, from the middle] or null: the usual one
     _prPlace(c, s, jb, i, lats, v) {
-      const T = this.track, N = c.phys === 'nova', L = [], lap = (d) => Math.floor(d / T.len), y = T.hasElev ? T.hy[i] : 0, sc = this.fl && this.fl.sc && this.fl.sc.car;
+      const T = this.track, N = c.phys === 'nova', L = [], lap = (d) => Math.floor(d / T.len), y = T.hasElev ? T.hy[i] : 0;
       const add = (o, l, w) => { if (Math.hypot(o.x - T.px[i], o.z - T.pz[i]) < 180 && !(T.cross.length && Math.abs((o.y || 0) - y) >= 3)) L.push([o, l, w]); };   // (not the ones on the bridge over it)
       const car = (o) => { if (o === c || o.fall || pGh(o)) return; add(o, o.m.len, o.m.wid); for (let b = o.tl; b; b = b.next) if (!b.fall) add(b, b.m.len, b.m.wid); };
-      this.cars.forEach(car); if (sc) car(sc);
+      this.cars.forEach(car);
       if (this.tf) for (const o of this.tf.veh) if (!o.off && !o.hid) add(o, o.len, o.wid);
       if (!L.length || this._prFree(c, L, i, lats(i)[0], v, N ? 1 : 0, N ? 0.3 : 0)) return null;
       for (const t of [1, 0.5, 0]) for (let b = jb; b <= jb + (jb < 0 ? 0 : 30); b += 2) {

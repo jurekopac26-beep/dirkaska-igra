@@ -8,8 +8,8 @@ const PROGA = process.env.TEST_PROGA || 'sosnova';
 // the second one, for the tests that need two of them (a championship's next race, another track in between)
 const DRUGA = 'aguascalientes';
 
-// a circuit with a long flat straight (Kågeröd: 2.1 km, 460 m of straight), for the tests of two cars rolling behind each other and of the field
-// behind the safety car: on Sosnová's 150 m the bends come in between
+// a circuit with a long flat straight (Kågeröd: 2.1 km, 460 m of straight), for the tests of two cars rolling behind each other and of a car
+// stopped in the field: on Sosnová's 150 m the bends come in between
 const RAVNA = 'kagerod';
 
 let core = null;
