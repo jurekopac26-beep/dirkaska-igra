@@ -34,5 +34,5 @@ Pari:
 
 Prej = P18, 1. krog (`75b3ae2`); potem = združeno (`bc5eb4c`): brez nevidne ograje in nasipa ob cesti (K1697), gledalci vsaj 12 m od asfalta (K1710, B). Številka v imenu je razdalja v metrih.
 
-- `zdruz-0200`, `0400`, `0860`, `1200`, `2330`: nasipov levo in desno od bankine ni več.
-- `zdruz-1860`, `1885`, `2060`: gledalci stojijo dlje od ceste.
+- `zdruz-0200`, `0400`, `0860`, `1200`, `2060`, `2330`: nasipov levo in desno od bankine ni več.
+- `zdruz-1860`, `1885`: tudi tu ni nasipov, gledalci stojijo dlje od ceste.
