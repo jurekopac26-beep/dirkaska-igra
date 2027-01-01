@@ -56,7 +56,7 @@
       const s2 = sst(0.42, 0.75, sl); if (s2 > 0) q2 += s2 * 0.24 * (nz2(A / 2.6, 3.3) - 0.5);
       k += q2 * far;
     }
-    C[0] *= k * (1 + 0.05 * w); C[1] *= k; C[2] *= k * (1 - 0.08 * w);
+    C[0] *= 1.018 * k * (1 + 0.05 * w); C[1] *= 0.988 * k; C[2] *= 0.985 * k * (1 - 0.08 * w);   // (the limestone's faint pink)
   };
 
   let HOUSES = [], LC0 = null;   // (OpenStreetMap's buildings, taken from the shared builder; the land cover as the data has it)
@@ -254,6 +254,48 @@
     }
   }
 
+  /* ---- the ground's picture: broken limestone, angular, from 3 to 40 cm across on its own fines, as the photographs show the slopes and the road's edge, in the place of the shared grit with
+     its round pebbles. The same three channels as World.api.pkTex (r how light, of the same mean; g how high: pkGroundMat lights each stone's side to the sun; b no glints), 10 m a side ---- */
+  function gravel(mean) {
+    const S = LOD.tier === 0 ? 512 : 1024, M = S / 10, A = new Float32Array(S * S), H = new Float32Array(S * S), R = rng(8131), D = new Uint8Array(S * S * 4), big = noiseGrid(8132, 5, 5), mid = noiseGrid(8133, 41, 41), rim = 0.016 * M;
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) { const u = (i + 0.5) / S, v = (j + 0.5) / S, m = mid(u, v) - 0.5, r = R() - 0.5; A[n] = 0.84 + 0.07 * (big(u, v) - 0.5) + 0.09 * m + 0.1 * r; H[n] = 0.1 + 0.1 * m + 0.07 * r; }
+    for (const [num, a, b] of [[5600, 0.015, 0.032], [1700, 0.032, 0.065], [300, 0.065, 0.12], [30, 0.12, 0.19]]) for (let k = 0; k < num; k++) {   // (how many, from and to what half-length in m; the small ones first)
+      const u = R(), v = R(), r = lerp(a, b, R() ** 1.7), t = R() * TAU, ca = Math.cos(t), sa = Math.sin(t), fl = 0.58 + 0.36 * R(), n = 5 + Math.floor(R() * 3), E = [], tone = 0.76 + 0.32 * R(), h = (0.15 + 1.7 * r) * (0.75 + 0.5 * R()), lx = (R() - 0.5) * 0.5, ly = (R() - 0.5) * 0.5;
+      for (let e = 0; e < n; e++) { const q = (e + 0.6 * R()) / n * TAU; E.push(Math.cos(q), Math.sin(q), 0.7 + 0.3 * R()); }
+      if (R() > 0.3 + 1.4 * sst(0.3, 0.75, big(v + 0.4, u))) continue;   // (they lie in drifts)
+      const q = r * M, cx = u * S, cy = v * S, w = Math.ceil(q * 1.2 + rim);
+      for (let y = Math.floor(cy) - w; y <= cy + w; y++) for (let x = Math.floor(cx) - w; x <= cx + w; x++) {
+        const dx = x + 0.5 - cx, dy = y + 0.5 - cy, p = (dx * ca + dy * sa) / q, s = (dy * ca - dx * sa) / (q * fl); let d = 9; for (let e = 0; e < E.length; e += 3) d = Math.min(d, E[e + 2] - p * E[e] - s * E[e + 1]);
+        const f = d * q * fl; if (f < -rim) continue;
+        const o = ((y + S) % S) * S + (x + S) % S; if (f < 0) { A[o] *= 1 - 0.2 * (1 + f / rim); continue; }   // (the earth in its shade at the foot)
+        A[o] = lerp(A[o], tone, Math.min(1, 0.4 + f)); H[o] = 0.12 + h * Math.min(1, 0.35 + d * 2.2) * (1 + p * lx + s * ly);
+      }
+    }
+    let q = 0; for (const a of A) q += a; const c = mean * A.length / q;
+    for (let n = 0; n < A.length; n++) { D[n * 4] = clamp(A[n] * c, 0, 1) * 255; D[n * 4 + 1] = clamp(H[n], 0, 1) * 255; D[n * 4 + 3] = 255; }
+    return picture(D, S, S);
+  }
+  const SUN_L = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();';
+  function ground(root, out) {   // the terrain's and the verge's own materials of this world take that picture; the verge, till now flat grit, the same light on the stones as the terrain beyond the barrier
+    const old = API.vrGritTex(), mean = API.pkMean(), t = gravel(mean), lo = LOD.tier === 0; out.ownTex.push(t); for (const m of out.ground.children) if (m.material.map) m.material.map = t;
+    for (const { material: m } of root.children) if (m && m.map === old) {
+      m.map = t; m.customProgramCacheKey = () => 'hafitVerge' + (lo ? 'n' : ''); m.needsUpdate = true;
+      m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ['float hgE = 0.0; vec4 hgT = texture2D( map, vUv );',
+        'diffuseColor.rgb *= hgT.r * mix( 1.0, texture2D( map, vUv * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean.toFixed(3) + ', 0.55 );',
+        lo ? '#if 0' : '#if NUM_DIR_LIGHTS > 0', 'vec3 hgL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 hgO = vec2( hgL.x, -hgL.z ); float hgN = length( hgO );',
+        'hgE = ( hgT.g - texture2D( map, vUv + hgO / max( hgN, 1e-3 ) * 0.008 ).g ) * 1.6 * min( hgN / max( hgL.y, 0.2 ), 2.5 );', '#endif'].join('\n')).replace(SUN_L, SUN_L.replace(';', ' * clamp( 1.0 + hgE, 0.4, 1.7 );')); };
+    }
+  }
+  function paleMat(map) {   // the rock and the concrete: on a face in the shade also the light that the bright ground round it throws back (without it their shaded side came out olive and far too dark)
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaN;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvHaN = transformedNormal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaN;').replace(SUN_L, SUN_L + '\n#if NUM_DIR_LIGHTS > 0\n{ vec3 haC = directionalLights[ 0 ].color; float haK = 0.6 * smoothstep( 0.45, -0.1, dot( normalize( vHaN ), directionalLights[ 0 ].direction ) ) * clamp( max( haC.r, max( haC.g, haC.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + haK * vec3( 1.16, 1.0, 0.82 ); }\n#endif');
+    };
+    m.customProgramCacheKey = () => 'hafitPale'; return m;
+  }
+  const lay = (C, root, mat) => { C.addTo(root, mat, true, true); for (const m of root.children) if (m.material === mat) m.userData.noAO = true; };   // (noAO: without the shared dark strips at the foot of upright faces, which lie a metre off on a frozen track)
+
   /* ---- the road's barrier: pale concrete along both edges of the whole road, without a gap, as the photographs of the mountain road show it. Its slope to the road, top and back stand
      round the steel rail of the shared builder, which is no longer seen; the barrier's line, the posts and the driving are untouched (js/data/ograje.js counts this barrier as concrete) ---- */
   const BET = [[-0.09, -0.35], [0.05, 0.33], [0.09, 0.82], [0.36, 0.82], [0.5, -0.6]], BET_V = [0, 0.241, 0.411, 0.505, 1], BET_L = 16;   // (m beyond the barrier's line, m over the road; the picture's share up to each edge; the picture's length, four elements)
@@ -269,7 +311,8 @@
     return picture(D, W, S);
   }
   function barrier(root, out, st) {
-    const C = new Chunks(420, true), N = T.N - 1, col = [[0.74, 0.69, 0.61], [0.83, 0.8, 0.735], [0.855, 0.83, 0.775], [0.88, 0.855, 0.8], [0.66, 0.62, 0.55]];
+    const C = new Chunks(420, true), N = T.N - 1, col = [[0.78, 0.73, 0.65], [0.86, 0.825, 0.76], [0.87, 0.84, 0.785], [0.88, 0.855, 0.8], [0.68, 0.635, 0.565]];
+    const up = (i, sd, k) => { const a = BET[k], b = BET[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), o = sd * (a[1] - b[1]) / l, y = (b[0] - a[0]) / l + 0.3, q = Math.hypot(o, y); return [T.nx[i] * o / q, y / q, T.nz[i] * o / q]; };   // (the normal of a face of the profile, leaning to the sky)
     for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br : T.bl, at = (i, o) => { const d = sd * (bar[i] + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; }; let i = 0, len = 0;
       while (i < N) {
@@ -277,11 +320,11 @@
         if (e === i + 2 && Math.hypot((a[0] + b[0]) / 2 - m[0], (a[1] + b[1]) / 2 - m[1]) > 0.035) { e = i + 1; b = m; }   // (an element of 4 m where the line is straight enough, in the bends 2 m)
         const l = Math.hypot(b[0] - a[0], b[1] - a[1]), g = C.get((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), u0 = len / BET_L, u1 = (len + l) / BET_L, t0 = 0.95 + 0.1 * nz2(a[0] / 23, a[1] / 23), t1 = 0.95 + 0.1 * nz2(b[0] / 23, b[1] / 23);
         const P = BET.map(([o, y]) => { const p = at(i, o); return [p[0], T.hy[i] + y, p[1]]; }), Q = BET.map(([o, y]) => { const p = at(e, o); return [p[0], T.hy[e] + y, p[1]]; }), c = at(i, 0.22), inn = [c[0], T.hy[i] + 0.1, c[1]];
-        for (let k = 0; k < 4; k++) g.quadO(P[k], Q[k], Q[k + 1], P[k + 1], null, inn, [[u0, BET_V[k]], [u1, BET_V[k]], [u1, BET_V[k + 1]], [u0, BET_V[k + 1]]], [shade(col[k], t0), shade(col[k], t1), shade(col[k + 1], t1), shade(col[k + 1], t0)]);
+        for (let k = 0; k < 4; k++) { const na = up(i, sd, k), nb = up(e, sd, k); g.quadON(P[k], Q[k], Q[k + 1], P[k + 1], na, nb, nb, na, inn, shade(col[k], t0), shade(col[k], t1), shade(col[k + 1], t1), shade(col[k + 1], t0), [[u0, BET_V[k]], [u1, BET_V[k]], [u1, BET_V[k + 1]], [u0, BET_V[k + 1]]]); }
         len += l; i = e; st.barrier++;
       }
     }
-    const tx = beton(); out.ownTex.push(tx); C.addTo(root, new THREE.MeshLambertMaterial({ map: tx, vertexColors: true }), true, true);
+    const tx = beton(); out.ownTex.push(tx); lay(C, root, paleMat(tx));
   }
 
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
@@ -533,8 +576,8 @@
       }
       tl.addTo(root, true); ta.addTo(root, true);
     }
-    API.ownRnd(() => {   // the rock, the loose stones and the barrier (no number of the race's own stream; nothing of them stays behind in the module)
-      const skT = limestone(), skM = new THREE.MeshLambertMaterial({ map: skT, vertexColors: true }); out.ownTex.push(skT); SK.addTo(root, skM, true, true); looseStones(root, skM, st); barrier(root, out, st);
+    API.ownRnd(() => {   // the rock, the loose stones, the barrier and the ground's picture (no number of the race's own stream; nothing of them stays behind in the module)
+      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st); barrier(root, out, st); ground(root, out);
     });
     SK = null; OUT = [];
     out.hafit = st;   // (what was built: the tests)
