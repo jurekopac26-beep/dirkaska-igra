@@ -1726,12 +1726,14 @@ const Render = (function () {
           g.quadO(p(a0, zi + sh, rk), p(a0, zo - sh, rk), p(a1, zo - sh, rk), p(a1, zi + sh, rk), knob && !hiK ? TY2 : TY, [0, 0, zc]);   // the tread (knobbly: the blocks stand proud in turn)
           if (sh) { g.quadO(p(a0, zo - sh, rk), p(a0, zo, r * 0.955), p(a1, zo, r * 0.955), p(a1, zo - sh, rk), TY, [0, 0, zc]); g.quadO(p(a0, zi + sh, rk), p(a0, zi, r * 0.955), p(a1, zi, r * 0.955), p(a1, zi + sh, rk), TY, [0, 0, zc]); }
           if (knob && full) g.quadO(p(a1, zi, r * 0.93), p(a1, zo, r * 0.93), p(a1, zo, r), p(a1, zi, r), TY, p(hiK ? a1 - 0.1 : a1 + 0.1, zc, r * 0.97));   // (a block's end)
-          if (W.stud && hiK) {   // (studded tyres, docs/gume-spice.md: metal studs in the raised blocks, proud of the tread: hi little pyramids, three a block (the wheel no heavier than the stock one), the far one two flat ones)
-            const da = a1 - a0, e = Math.min(0.012, wd * 0.06), ea = e / r, pk = r + (hi ? 0.007 : 0.003), sw = (i >> 1) & 1 ? -1 : 1;
-            for (const [fz, fa] of hi ? [[-0.3, 0.28], [0, 0.72], [0.3, 0.28]] : [[-0.24, 0.32], [0.24, 0.68]]) {
-              const am = a0 + da * fa, z = zc + wd * fz * sw, A = p(am - ea, z - e, r), B = p(am - ea, z + e, r), Cc = p(am + ea, z + e, r), Dd = p(am + ea, z - e, r), T = p(am, z, pk), ins = p(am, z, r * 0.9);
-              if (hi) { g.triO(A, B, T, STUD, ins); g.triO(B, Cc, T, STUD, ins); g.triO(Cc, Dd, T, STUD, ins); g.triO(Dd, A, T, STUD, ins); }
-              else g.quadO(p(am - ea, z - e, pk), p(am - ea, z + e, pk), p(am + ea, z + e, pk), p(am + ea, z - e, pk), STUD, ins);
+          if (W.stud && hiK) {   // (studded tyres, docs/gume-spice.md: small metal studs in the raised blocks, 6.5 mm proud of the tread, scattered (one to a cell of the block, each off its cell's centre by its own amount: no straight rows); hi twelve little spikes a block (twins nine), the far one four flat glints)
+            const da = a1 - a0, n = hi ? 3 : 2, m = hi && !dual ? 4 : n, e = Math.min(hi ? 0.004 : 0.006, wd * 0.03), cm = Math.cos(da / 2), hs = (k) => ((k * 2654435761) >>> 0) / 4294967296;
+            for (let j = 0; j < m * n; j++) {
+              const u = j % m, v = (j - u) / m, k = i * 31 + j * 7 + (rear ? 3 : 0), fa = (u + 0.5 + (hs(k + 1) - 0.5) * 0.7) / m, fz = (v + 0.5 + (hs(k + 2) - 0.5) * 0.7) / n - 0.5;
+              const am = a0 + da * (0.08 + fa * 0.84), z = zc + wd * fz * 0.84, rs = r * cm / Math.cos(am - a0 - da / 2), ea = e / rs, T = p(am, z, rs + (hi ? 0.0065 : 0.003)), ins = p(am, z, rs * 0.9);   // (rs: the flat block's face under the stud)
+              const A = p(am - ea, z - e * 0.58, rs - 0.001), B = p(am + ea, z - e * 0.58, rs - 0.001), Cc = p(am, z + e * 1.15, rs - 0.001);
+              if (hi) { g.triO(A, B, T, STUD, ins); g.triO(B, Cc, T, STUD, ins); g.triO(Cc, A, T, STUD, ins); }
+              else g.triO(p(am - ea, z - e * 0.58, rs + 0.003), p(am + ea, z - e * 0.58, rs + 0.003), p(am, z + e * 1.15, rs + 0.003), STUD, ins);
             }
           }
           const ro = sh ? r * 0.955 : rk;
