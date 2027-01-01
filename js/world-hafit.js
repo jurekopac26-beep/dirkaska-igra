@@ -1,14 +1,16 @@
 /* =========================================================================
    WORLD — Jebel Hafeet, United Arab Emirates (docs/proge/hafit.md): the climb up the bare limestone ridge above the desert plain, built by the
    shared world of the mountain passes (js/world-prelaz.js, buildPrelaz) with a look of its own (PL_LOOK.hafit) and its own landmarks (L.pre,
-   L.extra): the tall street lamps along the whole climb on the median's side, the flat-roofed houses (OpenStreetMap's footprints, in place of
-   the shared builder's huts), a few acacias low down on the gravel. The road: the uphill carriageway of the divided road, two lanes; the
-   Emirates' markings (the left edge by the median yellow, the right edge white, the lane line white and dashed); beside it on the left, behind
-   a flush paved median, the downhill carriageway, one lane as OpenStreetMap has it (lanes=1, oneway=yes), drawn inside the left barrier.
-   The steel guardrails are the shared builder's; the car cannot fall (no def.drops). Places from OpenStreetMap (ODbL 1.0); all generic: no
-   names, letters or signs. The two car parks beside the road (OpenStreetMap's amenity=parking: low on the climb and beyond the finish) are
-   asphalt plots at the road's height, with the map's fence, bench and information boards (PARKS); the map's three towers, the water tank, the
-   side road and the cliffs' rock ledges, all beyond the barrier (TOWERS, TANK, SERVICE, CLIFFS)
+   L.extra): the flat-roofed houses (OpenStreetMap's footprints, in place of the shared builder's huts), a few acacias low down on the gravel,
+   the limestone's bedded ledges, angular boulders and loose stones, sparse dry tufts and shrubs; no street lamps (the decision of 24. 12. 2026:
+   their loop below finds no free place). The road: the uphill carriageway of the divided road, two lanes; the Emirates' markings (the left edge
+   by the median yellow, the right edge white, the lane line white and dashed); beside it on the left, behind a flush paved median, the downhill
+   carriageway, one lane as OpenStreetMap has it (lanes=1, oneway=yes), drawn inside the left barrier. The barrier on both sides is of pale
+   concrete, drawn round the shared builder's steel rail on the same line (barrier()); the car cannot fall (no def.drops). Places from
+   OpenStreetMap (ODbL 1.0); all generic: no names, letters or signs. The two car parks beside the road (OpenStreetMap's amenity=parking: low on
+   the climb and beyond the finish) are plots of old asphalt with the sand blown over their edges, with the map's fence, bench and information
+   boards (PARKS); the map's three towers, the water tank, the side road and the cliffs' rock ledges, all beyond the barrier (TOWERS, TANK,
+   SERVICE, CLIFFS)
    ========================================================================= */
 (function () {
   'use strict';
@@ -87,7 +89,7 @@
      follows the fall of the game's own ground across the line, ~0.4 to 5.5 m) ---- */
   const TOWERS = [[154.4, 93.8], [-25.3, 331.1], [649.4, 1948.5]], TANK = [538.1, 2169.0];
   const SERVICE = [[453.4, 1434.9], [490.2, 1441.5], [497.3, 1442.3], [504.4, 1441.6], [511.2, 1439.5], [517.5, 1436.2], [540.4, 1421.0], [548.0, 1414.7], [555.8, 1408.0], [607.1, 1360.1], [614.6, 1354.2], [622.9, 1348.9], [657.7, 1329.6], [668.8, 1322.2], [678.0, 1312.4], [684.8, 1300.9], [688.7, 1288.1], [689.7, 1274.8], [688.8, 1188.6]];
-  const SERVICE_HW = 2, CLIFF_STEP = 5, CLIFF_FAR = 220;   // (m: the side road's half width; a ledge's blocks along the cliff; how far from the road the ledges are still built)
+  const SERVICE_HW = 2, CLIFF_FAR = 220;   // (m: the side road's half width; how far from the road the ledges are still built)
   const CLIFFS = [
     [[-1.8, -152.4], [9.7, -136.6], [29.4, -80.7], [24.5, -63.9], [12.5, -45.5], [7.5, -28.7], [-5, -10.2], [-16, 9.7], [-17, 22.9], [-13.8, 42.8], [9.3, 66.4], [26.3, 76.7], [44.3, 82.4], [62.8, 81.6], [80.5, 76.2], [108.3, 57.5], [123.3, 53.9], [137.8, 56.9], [150.9, 64.5], [156.9, 73.2], [160.2, 90], [150.3, 90.5], [150.1, 97], [159.1, 97], [159.6, 100.3], [155.5, 114.7], [143, 124.2], [110, 134.8], [95, 142.9], [83, 153.7], [74.2, 168.6], [71.5, 192.8], [77.5, 227.5], [76, 245.2], [68.8, 257.9], [57.9, 265.2], [24.4, 270.9], [8.3, 276.6], [-4, 286.1], [-11.9, 301], [-17.9, 316.7], [-19.3, 329.2], [-27.7, 328.1], [-27.7, 334.1], [-20.6, 334.6], [2.5, 432.2], [10, 443.4], [20.2, 453.8], [24.1, 502.3], [5.3, 524.2], [-14.1, 559.1], [-31.8, 578.4], [-43.6, 581.9], [-47.1, 588.4], [-35.6, 599], [-27.5, 609.6], [-27.5, 615.6], [-45.7, 628.3], [-55.8, 640.8], [-61, 660], [-62.1, 673.6], [-57.1, 698.3], [-44.3, 717.2], [-12.2, 745.2], [-5.6, 758.9], [-6.5, 769], [-9.5, 776.4], [-15.5, 783.4], [-35.9, 795.9], [-46.3, 797], [-64.8, 792.9], [-130.2, 750.2], [-146.1, 743], [-164.1, 740.3], [-178.3, 743], [-195.2, 750.6], [-211.3, 769.6], [-214.8, 777.5], [-218.4, 805.1], [-169.8, 1056], [-156.2, 1095.8], [-137.1, 1115.6], [-123.2, 1121.6], [-108.5, 1124.1], [-84.5, 1123.2], [-88.8, 1134.1], [-71.1, 1141.7]],   // (way 199588100)
     [[784.7, 1165.1], [783.5, 1186.2], [778.1, 1190.5], [772.1, 1189.7], [768.5, 1187], [766.6, 1181.3], [700.2, 1183.8], [698.5, 1287], [710.2, 1299.2], [682.9, 1331.8], [673.9, 1329.9], [622.9, 1358.1]],   // (way 199588413)

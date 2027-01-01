@@ -10,14 +10,14 @@ Gorska cesta na severni konec Džebel Hafita, osamljenega apnenčastega grebena 
 - **Policija**: beg pred policijo do vrha; patrulje imajo samo generičen napis POLICE.
 - **Imena pod uro**: Razgledišče · 450 m, Prva lasnica · 480 m, Serpentine · 509 m, Apnenčasta stena · 555 m, Nad puščavo · 605 m, Vrh vzpona · 758 m (samo zemljepisna in opisna imena; brez imen hotela na vrhu, parka ob vznožju in trgovin).
 - **Oblika in višine**: sredinska črta iz OpenStreetMap (zglajena, najtesnejši ovinki odprti na polmer ~9 m), cesta v igri široka 10 m: vozišče navzgor z dvema pasovoma (dirka teče po njem); levo za ločilnim pasom je narisano vozišče navzdol z enim pasom (kot v OpenStreetMap, glej tretjo posodobitev spodaj). Višine iz Copernicus DEM GLO-30, očiščene: ves čas navzgor, največ 12 %.
-- **Brez padca**: ob vsej cesti jeklena varnostna ograja (kjer je ni videti, nevidna stena); padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026). Desna ograja je do ~3 m od roba na več kot polovici dolžine, leva stoji za pasom navzdol (5,8 m ali več od roba dirkalne ceste); progo je uporabnik izbral kot izjemo pravila izletne cone (14. 11. 2026).
+- **Brez padca**: ob vsej cesti nizka betonska varnostna ograja (od pete posodobitve spodaj; prej jeklena); padec čez rob je samo na Killarju (odločitev uporabnika 13. 11. 2026). Desna ograja je do ~3 m od roba na več kot polovici dolžine, leva stoji za pasom navzdol (5,8 m ali več od roba dirkalne ceste); progo je uporabnik izbral kot izjemo pravila izletne cone (14. 11. 2026).
 
 Okolica (skupna okolica prelazov `buildPrelaz` v `js/world-prelaz.js` z videzom `PL_LOOK.hafit` in lastnimi deli v `js/world-hafit.js`):
 
 - **Pozna jesen v puščavskem gorovju**: bled krem, bež in siv apnenec, rjava melišča in prod pod grebenom, nekaj suhega grmičevja, brez gozda (raba tal iz ESA WorldCover in Sentinel-2: melišča in golo tla 94 %, skala 3 %, grmičevje 1 %, pozidano 1 %).
 - **Ob cesti**: nekaj akacij nizko na produ, hiše z ravnimi strehami (obrisi stavb iz OpenStreetMap, generične, brez napisov), dve asfaltni parkirišči z razglediščem po OpenStreetMap (spodnje ~780–920 m desno, zgornje za ciljem ~4.920–5.035 m desno). Za ograjo trije jambori, skalni pragi ob črtah pečin, odcep servisne ceste (~3.605 m levo) in vodni rezervoar po OpenStreetMap. Cestnih svetilk igra **ne riše** (v OpenStreetMap ob tej cesti niso vrisane; odločitev 24. 12. 2026).
 - **Obzorje**: pravi teren ~9 km naokoli (Copernicus DEM): greben in puščavska ravnina z meglico.
-- **Cesta**: oznake ZAE (rumena robna črta ob ločilnem pasu na levi, bela na desni, bela prekinjena črta med pasovoma, v ovinkih neprekinjena), črno-rumene smerne table, jeklene ograje; nobenih imen podjetij ali znakov služb.
+- **Cesta**: oznake ZAE (rumena robna črta ob ločilnem pasu na levi, bela na desni, bela prekinjena črta med pasovoma, v ovinkih neprekinjena), črno-rumene smerne table, betonska ograja ob obeh robovih; nobenih imen podjetij ali znakov služb.
 - **Dirka**: štart z lučmi, portali kontrolnih točk z višino, cilj s tablo JEBEL HAFEET · UAE; malo gledalcev (`fewFans`), redarji in snemalci; divje koze na policah, kakšna kamela ob vznožju.
 - **Približki**: akacije, skale in gledalci so razporejeni po rabi tal in legi ob cesti, ne po resničnih legah; hiše so preproste oblike po obrisih.
 
@@ -82,5 +82,19 @@ Samo videz (`js/world-hafit.js`); os, širine, fizika in lega vseh črt so enake
 - **Ločilni pas** je bil na soncu presvetel (skoraj bel): zdaj umirjen peščen ton. Barva je ocena (OpenStreetMap je nima).
 - **Pas navzdol** (OpenStreetMap: `surface=asphalt`) je bil gladek in rjavkast: zdaj ima isti asfalt kot cesta navzgor.
 - **Gramozni rob** ob črti je bil temno rjav trak: zdaj v tonu peska ob cesti.
+
+## Peta posodobitev 1. 1. 2027: tla, skale, betonska ograja, parkirišči
+
+Samo videz (`js/world-hafit.js`, odtenek svetlobe v `js/tracks/hafit.js`); os, širine, višine, črta ograje in fizika so enake (medalje in čas avtopilota enaki). Primerjano z 28 fotografijami te ceste in gore na Wikimedia Commons (CC BY 2.0 in 3.0, CC BY-SA 3.0 in 4.0; 2011–2023; samo vodilo za videz, nobena ni v igri) in z OpenStreetMap (izvleček 1. 1. 2027). Slike prej in potem: veja `slike/hafit-P18-0101`.
+
+- **Tla**: bež do rožnato siv prod, gosto posut z ostrorobimi kamni, namesto gladke rjave ploskve; gostejše kamenje ob vznožju skal. Pas med asfaltom in ograjo ima isto podobo kot pobočje, brez šiva. Barve so izmerjene na fotografijah (odtenek 20–35°).
+- **Skale**: ob črtah pečin iz OpenStreetMap plastoviti apnenčasti pragi namesto vrst blokov; oglate skale in razsuto kamenje namesto zaobljenih balvanov. Odstranjen je temen jarek, ki je tekel ob ograji in skalah.
+- **Rastje**: redki zlato rjavi suhi šopi in nizki sivozeleni grmi; gostota je ocena po fotografijah.
+- **Ograja**: na fotografijah stoji ob obeh robovih neprekinjena bleda betonska ograja s poševno notranjo stranjo in stiki na ~3–4 m; jeklene na njih ni, v OpenStreetMap ograja ni vrisana. Narisana je na isti črti kot prejšnja jeklena. Trki ostanejo enaki: `js/data/ograje.js` za to progo nima vnosa, zato jo fizika že prej šteje za beton.
+- **Ločilni pas**: svetlo siv betonski trak, širok ~0,6 m (ocena po fotografiji), ob njem do rumenih črt asfalt. Širina pasu in lega vseh črt sta enaki.
+- **Parkirišči in servisna cesta**: star siv asfalt s krpanimi razpokami in peskom, napihanim čez robove, položen na tla; v dežju potemni samo asfalt. Parkirnih mest ni narisanih (v OpenStreetMap jih ni).
+- **Razlike, ki ostanejo**: v resnici stoji ograja tik ob robni črti, v igri je med asfaltom in ograjo še pas proda (levo, ob pasu navzdol, ~1–9 m, desno 3,4–11,6 m), ker se črta ograje v fiziki ne spreminja. Na fotografijah so ob cesti tudi svetilke; izpuščene so po odločitvi 24. 12. 2026, ki je bila sprejeta, ko vira zanje še ni bilo.
+
+Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): klicev risanja 111 → 117 (največ 139 → 145), oglišč 462 → 474 tisoč (največ 661 → 643 tisoč).
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.

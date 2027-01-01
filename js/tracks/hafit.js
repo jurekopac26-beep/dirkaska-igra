@@ -6,8 +6,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
   // above the gravel plain, along the cut in the limestone face and up through the last bends to ~770 m, the line just beyond. The road is two
   // carriageways: the race runs on the uphill one, two lanes wide (the lane line between them dashed, the left edge line yellow by the
   // country's rules: js/world-hafit.js), the downhill one, a single lane, beside it on the left behind the median (OpenStreetMap: lanes=1,
-  // oneway=yes, ~6 m left of the uphill one's middle; drawn since 24. 12. 2026, the user's word: def.wide, def.verge below). The steel barrier
-  // holds the car all the way (the user, 13. 11. 2026: falling over the edge only on Killar, so no def.drops here). One card, four ways to drive it
+  // oneway=yes, ~6 m left of the uphill one's middle; drawn since 24. 12. 2026, the user's word: def.wide, def.verge below). The concrete
+  // barrier holds the car all the way (the user, 13. 11. 2026: falling over the edge only on Killar, so no def.drops here). One card, four ways to drive it
   // (def.modes): a race against the rivals over the closed road, a time trial, a duel with one rival on the open road (def.traffic) and a run
   // from the police (generic patrol cars: def.police). Only geographic names: no names of the hotel at the top, the park at the foot, the shops.
   // The data between the lines »podatki (tools/proga)« and »konec podatkov« and HAFIT_H are written by tools/proga/proga.py (python3
@@ -30,8 +30,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     parkedLight: true,   // (the parked cars beside the road: the lighter paints, no black roofs; js/world.js, PC_STARO)
     id: 'hafit', pending: true, name: 'Džebel Hafit, Združeni arabski emirati', theme: 'hafit', open: true, modes: ['race', 'tt', 'traffic', 'police'], laps: 1, halfWidth: 5.0,
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the road past the line, as Musandam's
-    desc: 'Džebel Hafit, osamljen apnenčast greben na meji z Omanom južno od Al Aina: 4,8 km najbolj ovinkastega dela gorske ceste na njegov severni konec. Od vznožja grebena na 380 m skozi prvi niz lasnic na golem pobočju nad prodnato ravnino, po zaseku v apnenčasti steni in skozi zadnje ovinke do 770 m. Cesta ima dva vozna pasova navzgor in ločen pas navzdol; od prepada jo ves čas loči jeklena ograja.',
-    en: { name: 'Jebel Hafeet, United Arab Emirates', desc: 'Jebel Hafeet, a lone limestone ridge on the border with Oman, south of Al Ain: 4.8 km of the twistiest part of the mountain road up its northern end. From the foot of the ridge at 380 m through the first string of hairpins on the bare slope above the gravel plain, along the cut in the limestone face and through the last bends to 770 m. Two lanes uphill and a separate lane down; a steel barrier keeps you from the drop all the way.' },
+    desc: 'Džebel Hafit, osamljen apnenčast greben na meji z Omanom južno od Al Aina: 4,8 km najbolj ovinkastega dela gorske ceste na njegov severni konec. Od vznožja grebena na 380 m skozi prvi niz lasnic na golem pobočju nad prodnato ravnino, po zaseku v apnenčasti steni in skozi zadnje ovinke do 770 m. Cesta ima dva vozna pasova navzgor in ločen pas navzdol; od prepada jo ves čas loči nizka betonska ograja.',
+    en: { name: 'Jebel Hafeet, United Arab Emirates', desc: 'Jebel Hafeet, a lone limestone ridge on the border with Oman, south of Al Ain: 4.8 km of the twistiest part of the mountain road up its northern end. From the foot of the ridge at 380 m through the first string of hairpins on the bare slope above the gravel plain, along the cut in the limestone face and through the last bends to 770 m. Two lanes uphill and a separate lane down; a low concrete barrier keeps you from the drop all the way.' },
     runoff: 0.55, inner: 3.0, side: 3.4, noCurbs: true, noGravel: true, offSurface: 'gravel', gradeForce: true, elevSmooth: 6,
     // the downhill carriageway on the left (OpenStreetMap: one lane, one-way down), drawn by js/world-hafit.js behind a flush median: the left
     // barrier 2.4 m further out all along (eased over the first and the last 6 m of the road), the ground on the left asphalt, as drawn

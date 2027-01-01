@@ -3,10 +3,10 @@
 // limestone ridge on the border with Oman south of Al Ain (the United Arab Emirates), at full scale and about 4.8 km: from the foot of the
 // ridge (~376 m) past the viewpoint by the lower car park, through the first string of hairpins on the bare slope, the switchbacks under the
 // limestone wall and above the desert, to the line near the top of the climb (~769 m). Its data as tools/proga-podatki.py wrote it and the shared world of the passes
-// (js/world-prelaz.js, with Hafit's own street lamps, acacias, flat-roofed houses and the downhill lane in js/world-hafit.js) reads it: the terrain's
+// (js/world-prelaz.js, with Hafit's own rocks, concrete barrier, acacias, flat-roofed houses and the downhill lane in js/world-hafit.js) reads it: the terrain's
 // rows, the land cover's run-length code (8 classes: bare ground and rock nearly all of it), the satellite colours (one RGB 5-6-5 per terrain
 // cell near the road), the far view's grid, the map's buildings (OpenStreetMap's only). The drop off the edge: no fall anywhere (only Killar
-// has one): the steel rails, seen or unseen, hold the car. The open road's traffic is its own mix (def.traffic). A whole race (12 AI + the
+// has one): the barrier, seen or unseen, holds the car. The open road's traffic is its own mix (def.traffic). A whole race (12 AI + the
 // player on autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the
 // top and the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/hafit.test.js
