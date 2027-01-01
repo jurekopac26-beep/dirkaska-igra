@@ -97,4 +97,9 @@ Samo videz (`js/world-hafit.js`, odtenek svetlobe v `js/tracks/hafit.js`); os, �
 
 Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): klicev risanja 111 → 117 (največ 139 → 146), oglišč 462 → 475 tisoč (največ 661 → 645 tisoč). Fizika, potek in širina ceste ter mesta vseh 38 čred (62 živali) so enaki kot prej.
 
+Stanje in kaj manjka (1. 1. 2027):
+
+- **Referenca** `world` (`tests/golden/proge/`) za hafit še ni osvežena, zato `world.test.mjs` tam pade, kot je pričakovano. Spremenili so se narisani deli in tla za podrte predmete (`propFloor`): sledijo narisanim tlom ob ograji, kjer jarka ni več. Vožnja jih ne uporablja. Število in mesta predmetov so enaki.
+- **Odprti izbiri za uporabnika** (ostaja trenutno stanje): betonska ograja namesto jeklene; ožji, svetlo siv ločilni pas.
+
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
