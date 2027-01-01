@@ -17,7 +17,7 @@ try {
     const g = window.__game, k = g.kariera(), b = q.querySelector('.raz'), x = b.getBoundingClientRect(), hit = q.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2);
     return { ime: b.querySelector('b').textContent, n: b.querySelector('small').textContent, raz: R('.raz'), fs: R('.fs-corner'), me: R('.money'), logo: [...q.querySelectorAll('.logo span')].flatMap(e => { const n = document.createRange(); n.selectNodeContents(e); return [...n.getClientRects()]; }).map(r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })), panel: R('.title-panel'), w: innerWidth, hit: !!hit && !!hit.closest('.raz'),
       key: __careerKey(), track: Core.TRACKS[0] && g.S ? g.S.track : null, first: k && k.cesta.dogodki[0].id, proge: k ? [...new Set([].concat(...k.krog.dogodki.concat(k.cesta.dogodki, k.mesta.depo.dirke).filter(e => !e.polna).map(e => e.tracks)))] : null,
-      zac: k ? JSON.stringify([k.krog.dogodki.slice(0, 4), k.cesta.dogodki.slice(0, 1), k.mesta.depo.dirke.slice(0, 3)]) : null };
+      zac: k ? JSON.stringify([k.krog.dogodki.slice(0, 3), k.cesta.dogodki.slice(0, 3)]) : null };
   });
   const over = (a, b) => !!a && !!b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
   const clean = (o) => o.hit && o.raz.w >= 42 && o.raz.h >= 42 && o.raz.r <= o.w && ![o.fs, o.me, o.panel].concat(o.logo).some(x => over(o.raz, x)) && ![o.fs, o.panel].concat(o.logo).some(x => over(o.me, x));
