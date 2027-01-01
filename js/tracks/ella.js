@@ -79,7 +79,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, up the road to Ella!", "And they're off! Three hairpins to the top!", "The race is on! The pack charges into the forest!"],
       introPassTT: ["Welcome to {track}! Four kilometres of hill road, just you and the clock.", "Here we are at Pattiyakumbura. {cps} checkpoints between you and Ella.", "Welcome to {track}! No rivals this time, only the clock and the hairpins."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hill!", "And you're away! Up to Ella!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: buses, vans, motorbikes and cars both ways, and remember, they keep left here! Just you and {rival}, first to Ella wins!", "Here we are at the foot of the road to Ella. A duel with {rival} through the traffic. Keep left, and mind the buses in the hairpins!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: buses, vans and cars both ways, and remember, they keep left here! Just you and {rival}, first to Ella wins!", "Here we are at the foot of the road to Ella. A duel with {rival} through the traffic. Keep left, and mind the buses in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get up to Ella without getting caught!", "Here we are at Pattiyakumbura, and the lights are already flashing. Four kilometres of hill road. Do not stop!"],
       escaped: ["You made it to Ella! The police will have to wait for another day!", "Escaped! Up the hairpins and away!"],
       summitRecord: ["In Ella! A new personal best, {time}!", "Record run! {time} up the road to Ella!", "What a climb! New personal best, {time}!"],

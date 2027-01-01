@@ -577,7 +577,7 @@ Pet skript v `tools/trki/` poganja kodo igre (`Race.step`, `Car.step`, `carColli
 node tools/trki/avto-avto.js       [--cv N] [--json] [--only <ime>] [--trace <scenarij> [--phys nova] [--mode hold] [--role RR] [--car kaze] [--ph 0.5] [--tspan 2]]
 node tools/trki/mase-razlicice.js  [--cv N] [--json] [--only vozila|mase|gorivo|prikolice|razlicice|vloge|ohranitev|proga] [--trace <scenarij> [--phys nova] [--tspan 0.3]]
 node tools/trki/zid.js             [--cv N] [--json] [--del matrika|prikolica|posebne|proga]
-node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|ljudje|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
+node tools/trki/predmeti.js        [--cv N] [--json] [--del predmeti|vrste|zamik|pocasi|razbitine|svoj|promet|policija|stavba|prikolica|kup|ograja|proga|dirka] [--cas]
 node tools/trki/boksi-pristanek.js [--cv N] [--json] [--del boksi|pristanek|padec|prevracanje|skoda|zanka|splet]
 ```
 
