@@ -10,8 +10,10 @@ try {
   await page.evaluate(() => { const g = __garage, G = Garage3D, K = GarageKlik, p = WebGL2RenderingContext.prototype;
     for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) p[k] = function () {};   // (nothing here looks at the picture)
     g.hold = true; window.__adv = async (s, d = 0.25) => { for (let t = 0; t < s; t += d) { g.advance(d); await new Promise(r => setTimeout(r)); } };
-    window.__quiet = async () => { for (let i = 0; i < 240 && G.busy; i++) await __adv(0.25); await __adv(1); };
-    window.__car = async (id) => { K.back(); K.back(); g.S.cars[id].own = true; g.S.money = 1e7; if (g.S.car !== id) g.pickCar(id); for (let i = 0; i < 240 && (!G.cur || G.cur.M.id !== id || G.busy); i++) await __adv(0.25); await __adv(1); return G.cur.M.id; };
+    // (the garage builds a car, a wheel in steps of the computer's own time, not of the game's: waited for by the clock, with a frame in between)
+    window.__til = async (f) => { for (const t = performance.now(); !f() && performance.now() - t < 180000;) { g.advance(0.25); await new Promise(r => setTimeout(r, 4)); } };
+    window.__quiet = async () => { await __til(() => !G.busy); await __adv(1); };
+    window.__car = async (id) => { K.back(); K.back(); g.S.cars[id].own = true; g.S.money = 1e7; if (g.S.car !== id) g.pickCar(id); await __til(() => G.cur && G.cur.M.id === id && !G.busy); await __adv(1); return G.cur.M.id; };
     // (the view the garage opens with)
     window.__home = async () => { G._dbg.user.yaw = G._dbg.rest.home.yaw - G._dbg.rest.v.yaw; await __adv(1); };
     // (where the camera stands, where it looks, how the picture is shifted)
@@ -69,7 +71,7 @@ try {
         const C = g.S.cars.levs, b = G.box('col' + [2, 5].find(i => i !== C.color)); if (yaw) await see('paint', () => g.doPaint([2, 5].find(i => i !== C.color))); else await see('paint', () => g.onTap(b.x + b.w / 2, b.y + b.h / 2));
         await see('the menu open', () => M.meni()); await see('the menu shut', () => { K.back(); K.back(); }); await fit('platisca'); await fit('turbo');
         C.cond = { clean: 0.3, body: 0.3, engine: 0.3 }; await see('the part service', () => M.del('servis')); await see('service', () => { M.izberi(3); M.kupi(); }); await see('shut', () => { K.back(); K.back(); });
-        const D = () => G._dbg.rest.v.dist, go = async (id) => { for (let i = 0; i < 120 && (G.cur.M.id !== id || G.busy); i++) await __adv(0.25); await __adv(1.5); };
+        const D = () => G._dbg.rest.v.dist, go = async (id) => { await __til(() => G.cur.M.id === id && !G.busy); await __adv(1.5); };
         for (const id of ['predsednik', 'truck', 'levs']) g.S.cars[id].own = true;
         await see('another car', () => g.pickCar('predsednik')); await go('predsednik'); await see('the longest car', () => {}); o.longest = G.cur.M.id;
         // (between cars and trucks only the distance changes, the player's angle stays; and back at a car the view is the very same as before)

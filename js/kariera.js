@@ -562,9 +562,15 @@
   // (31. 12. 2026, ZACETEK: stage 1's three on the free tracks)
   const ZAMENJANI = { 'e1-dirka-silkeborg': 'e1-dirka-chapman', 'e1-kronometer-vaoala': 'e1-kronometer-tapini', 'e1-dvoboj-isalo': 'e1-dvoboj-mapileng', 'e4-dvoboj-giza': 'e4-dvoboj-caracoles', 'e4-kronometer-caracoles': 'e4-kronometer-tapini', 'e5-dirka-koror': 'e5-dirka-portobelo',
     'e5-dvoboj-killar': 'e5-dvoboj-eljem', 'e5-kronometer-rastro': 'e5-kronometer-tianmen', 'e5-dirka-izoard': 'e5-dirka-sacalobra', 'e5-kronometer-kotor': 'e5-kronometer-kanaba' };
+  // the single events of the path before that, which left it as their tracks did, from the builds up to 26. 12. 2026 (31. 12., K1860: a career of
+  // then lost their stars): the same rule, the new one of the same stage and kind; ZAMENJANI's go first
+  const ZAMENJANI_PREJ = { 'e1-dvoboj-kagerod': 'e1-dvoboj-mapileng', 'e1-dvoboj-pembrey': 'e1-dvoboj-mapileng', 'e1-dvoboj-silkeborg': 'e1-dvoboj-mapileng', 'e1-kronometer-eljem': 'e1-kronometer-tapini',
+    'e2-dirka-mombasa': 'e2-dirka-krasnahorka', 'e2-dvoboj-balea': 'e2-dvoboj-lombok', 'e2-dvoboj-zandvoort': 'e2-dvoboj-lombok', 'e2-kronometer-krasnahorka': 'e2-kronometer-ujarras', 'e2-kronometer-luanda': 'e2-kronometer-ujarras',
+    'e3-dvoboj-chamarel': 'e3-dvoboj-medeu', 'e3-dvoboj-tuzla': 'e3-dvoboj-medeu', 'e3-kronometer-medeu': 'e3-kronometer-kotor', 'e4-kronometer-harju': 'e4-kronometer-tapini',
+    'e5-dirka-furka': 'e5-dirka-sacalobra', 'e5-dvoboj-chapman': 'e5-dvoboj-eljem', 'e5-dvoboj-sakhir': 'e5-dvoboj-london' };
   function zamenjane(p, P) {
     const o = Object.assign({}, p, { pokali: Object.assign({}, p.pokali) });
-    for (const k in ZAMENJANI) { const v = o.pokali[k], n = ZAMENJANI[k]; if (v && !cupOf(P, k) && cupOf(P, n) && !(o.pokali[n] <= v)) o.pokali[n] = v; }
+    for (const Z of [ZAMENJANI, ZAMENJANI_PREJ]) for (const k in Z) { const v = o.pokali[k], n = Z[k]; if (v && !cupOf(P, k) && cupOf(P, n) && !(o.pokali[n] <= v)) o.pokali[n] = v; }
     return prevedi(o);   // (the replaced ones' places to the CIRCUIT and OPEN ROADS cards at once, not only at the next load)
   }
   // the saved rounds of a cup whose tracks changed that day: those on its old tracks fall away (a track about to be deleted or gone from
@@ -753,7 +759,7 @@
   }
 
   const api = { ZACETNE, ZACETEK, brezplacen, ODLOCITVE, STOPNJE, MEJE, DOLGA, KROGI, KROGI_KM, krogov, NAJVEC, PRVENSTVA, LEGENDE, FINALE_N, ODKLEP, RAZRED_N, RAZRED_KM, NAGRADE, AVTO_STOPNJE,
-    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, CESTA_TT, CESTA_PRAGOVI, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
+    VELIKOST, PRAG, ZVEZDICE, DIRK_REF, RAZRED_RED, VRSTE_POS, KATEGORIJE, KROG_POKALI, KROG_PROGE, KROG_TT, KROG_ZV, KROG_ZVW, KROG_VOZNIKOV, KROG_HITROST, KROG_PRAGOVI, KROG_TEZAVNOSTI, KROG_KROGI, SOLA, SOLA_PRAG, SOLA_ODKLEP, solaView, solaZapis, dogodekDiff, diffIzbran, pokalKrogi, CESTA_CELINE, CESTA_POKALI, CESTA_PROGE, CESTA_TT, CESTA_PRAGOVI, krogAI, vreme, kmf, prevedi, prava, vrsta, km, celina, stopnjaProge, pot, novo, novaPot, migrate, ZAMENJANI, ZAMENJANI_PREJ, zamenjane, krogiZdaj, odprta, stanje, zvezdice, kovanci,
     poPokalu, poDogodku: poPokalu, poDirki, view };
   if (typeof window !== 'undefined') window.Kariera = api;
   if (typeof module !== 'undefined') module.exports = api;

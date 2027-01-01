@@ -27,13 +27,16 @@ try {
   // (a real crash: the car turned at the barrier until it is damaged, then put back on the road, as Na progo does: left at the barrier it is wrecked by
   // the next knocks, and a torn wheel ends the race with no results; the knocks the core's own, drawn frame by frame as in play; then to the line.
   // At 14 m/s, 50 km/h: one knock at full speed can tear a wheel off too.
-  // In the second half of the last lap: a damaged car on the autopilot has only a little way left to the line.)
+  // In the last two thirds of the last lap: a damaged car on the autopilot has only a little way left to the line.)
   const kn = await page.evaluate(async () => { const g = window.__game; g.pause(); const P = g.race.player, raf = () => new Promise(r => requestAnimationFrame(r));
-    for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= g.race.laps && P.q.s > g.race.track.len * 0.5); k++) { g.sim(1, true); if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P); }
+    for (let k = 0; k < 300 && g.phase !== 'done' && !(P.lap >= g.race.laps && P.q.s > g.race.track.len * 0.35); k++) { g.sim(1, true); if (P.stuckT > 3 || P.wrongT > 3) g.race.rescue(P); }
     await raf();
     const hit = () => P.dmg > 0.2 && Render.stanjeOf(P).udarci.length > 0;
     const step = async (sec, auto) => { for (let t = 0, k = 1; t < sec && (auto || !hit()); t += 0.05, k++) { g.sim(0.05, auto); if (k % 5 === 0 || (!auto && P.dmg > 0.2)) await raf(); } };   // (short steps: in a quarter of a second at the barrier the car can be wrecked)
-    for (let n = 0; n < 12 && !hit(); n++) { await step(n ? 3 : 1, true); const f = Math.min(1, 14 / P.speed); P.vx *= f; P.vz *= f; P.h += (n % 2 ? -1 : 1) * 0.7; await step(1.5, false); if (hit() || P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
+    // (into the nearer barrier, and only once the car is driving again: put back on the track it stands, and turned at a standstill it
+    // hit nothing and was put back again, all the tries that were left)
+    for (let n = 0; n < 16 && !hit(); n++) { await step(1, true); for (let i = 0; i < 40 && (P.speed < 14 || Math.abs(P.q.d) > 6); i++) await step(0.5, true);
+      const f = Math.min(1, 14 / P.speed); P.vx *= f; P.vz *= f; P.h += (P.q.d < 0 ? -1 : 1) * 0.7; await step(3, false); if (hit() || P.stuckT > 1 || P.wrongT > 1) g.race.rescue(P); }
     await step(1, true); return { lap: P.lap, s: Math.round(P.q.s), dmg: P.dmg, lost: Object.keys(P.lost || {}).length, n: Render.stanjeOf(P).udarci.length }; });
   T.check('the race: a real crash (the barrier), the car damaged, its knocks kept', kn.dmg > 0.2 && kn.n > 0, JSON.stringify(kn));
   await driveToResults(page, { max: 300 });

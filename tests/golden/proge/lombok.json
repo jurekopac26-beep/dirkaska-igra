@@ -43,39 +43,39 @@
    }
   },
   "lombok/crash/cs": {
-   "digest": "d44d3a83791414b2fc4b4aca",
-   "lead": 6365.4,
+   "digest": "d695b2d2ad909e980d923b5a",
+   "lead": 6367.1,
    "car0": [
-    365.08,
-    286.69
+    372.83,
+    295.53
    ],
    "cover": {
-    "dmg": 0.59,
+    "dmg": 0.58,
     "loose": 1,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/formula/cs": {
-   "digest": "d1bcfc4f83ab6ea20e8de5a3",
+   "digest": "7e16f79b17055e7f86b4f013",
    "lead": 7877.4,
    "car0": [
-    -185.08,
-    1072.08
+    25.11,
+    958.75
    ],
    "cover": {
-    "dmg": 0.6,
-    "loose": 3,
+    "dmg": 1,
+    "loose": 6,
     "rescues": 0,
     "repairs": 1
    }
   },
   "lombok/lm/cs": {
-   "digest": "0ad2b33b9f9d3a858f5428f5",
+   "digest": "29dcf395be7d9af5273d04ef",
    "lead": 7775.7,
    "car0": [
-    -138.66,
-    1047.06
+    -170.3,
+    1064.11
    ],
    "cover": {
     "dmg": 0.63,
@@ -85,11 +85,11 @@
    }
   },
   "lombok/car/cs": {
-   "digest": "ddb131c83037223141b85fe4",
+   "digest": "6077306cb1aed7f6ab72a1c5",
    "lead": 6731.2,
    "car0": [
-    339.54,
-    254.13
+    344.73,
+    261.68
    ],
    "cover": {
     "dmg": 0.77,

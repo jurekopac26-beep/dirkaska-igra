@@ -17,7 +17,7 @@
 //     tdgp- key) and the friends' times.
 //   node tests/browser/lestvica.test.mjs
 import { readFile } from 'node:fs/promises';
-import { serve, launch, openGame, startTrack, checker, PROGA, progaIme, progaRec } from './lib.mjs';
+import { serve, launch, openGame, startTrack, checker, NAV_MS, PROGA, progaIme, progaRec } from './lib.mjs';
 
 const T = checker('lestvica prijateljev');
 const srv = await serve();
@@ -45,7 +45,7 @@ const view = (p) => ev(p, `const t = root.querySelector('.ftab'), rs = t ? [...t
 // edge; then Close
 const best = async (p) => {
   await ev(p, 'root.querySelector(\'.trow [data-act="tw:best"]\').click();');
-  await p.waitForFunction(() => { const sh = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.twin.bst'); return sh && !sh.getAnimations({ subtree: true }).some(a => a.playState === 'running'); }, null, { timeout: 10000 }).catch(() => null);   // (the window slides up: measured once it is still)
+  await p.waitForFunction(() => { const sh = document.getElementById('menu-host').shadowRoot.querySelector('.sheet.twin.bst'); return sh && !sh.getAnimations({ subtree: true }).some(a => a.playState === 'running'); }, null, { timeout: NAV_MS }).catch(() => null);   // (the window slides up: measured once it is still)
   const b = await ev(p, `const sh = root.querySelector('.sheet.twin.bst'), W = innerWidth, H = innerHeight; if (!sh) return null;
     const ls = [...sh.querySelectorAll('.blist li:not(.dots)')];
     return { h: sh.querySelector('h2').textContent, tab: (sh.querySelector('[role="tab"][aria-selected="true"]') || {}).textContent || '', rows: ls.map(l => [...l.children].map(c => c.textContent)),
@@ -75,7 +75,7 @@ try {
   const b2 = await lpScreen(pb), l2 = await pb.evaluate(() => window.__game.lpLink);
   T.check('Pošlji svoje with the default name: the nickname asked first ("Vpiši vzdevek, ne pravega imena"), no link yet', b2.screen === 'lp' && b2.nick && b2.go === 'Pošlji' && /Vpiši vzdevek, ne pravega imena\./.test(b2.msg) && !l2, J(b2));
   await pb.fill('#lp-nick', 'Turbo Tina'); await pb.click('#lp-go');
-  await pb.waitForFunction(() => window.__game.lpLink && document.getElementById('menu-host').shadowRoot.querySelector('.dio.friends'), null, { timeout: 60000 });
+  await pb.waitForFunction(() => window.__game.lpLink && document.getElementById('menu-host').shadowRoot.querySelector('.dio.friends'), null, { timeout: NAV_MS });
   const b3 = await pb.evaluate(async (z1) => { const g = window.__game, z = g.lpLink.split('#lestvica=')[1], L = await Lestvica.readLink(z), raw = JSON.parse(await Lestvica.unpack(z)).p, a = JSON.parse(await Lestvica.unpack(z1)).p[0];
     return { link: g.lpLink, name: g.S.name, screen: g.screen, p: L && L.packets.map(p => [p.name, p.t]), fwd: raw.length === 2 && raw[1][0] === a[0] && raw[1][1] === a[1] }; }, z1);
   T.check('the nickname kept as the driver\'s name; the link back: Tina\'s packet first, then Lisica\'s exactly as Lisica signed it; then the track step on Spa',
@@ -107,7 +107,7 @@ try {
   T.check('3. Lisica opens Tina\'s link in the game\'s open tab (hashchange): Tina new ("Časov: 1, boljših od tvojih: 0"), Lisica\'s own packet in it not taken',
     a3.msg === 'Nov prijatelj na lestvici: Turbo Tina. Časov: 1, boljših od tvojih: 0. Pošlješ svoje nazaj?' && !a3.more && fa3.F.length === 1 && fa3.F[0].name === 'Turbo Tina' && tId !== aId, J({ a3, fa3 }));
   await pa.click('[data-act="lp-later"]');
-  await pa.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.dio.friends'), null, { timeout: 60000 });
+  await pa.waitForFunction(() => document.getElementById('menu-host').shadowRoot.querySelector('.dio.friends'), null, { timeout: NAV_MS });
   const va = await view(pa), ba = await best(pa);
   T.check('Pozneje: the track step on Spa in the Friends view, Lisica 1st and lit; the row\'s best: Lisica 1st and lit on the Friends tab',
     va.track === 'spa' && va.me === 0 && va.rows.length === 2 && va.rows[1][1] === 'Turbo Tina' && ba && ba.tab === 'Friends' && J(ba.rows) === BEST && ba.me === 0, J({ va, ba }));
@@ -127,7 +127,7 @@ try {
   let asked2 = '';
   pa.once('dialog', (d) => { asked2 = d.message(); d.dismiss(); });
   await pa.goto(b3.link); await pa.waitForFunction(() => window.__game, null, { timeout: 300000 });
-  await pa.waitForFunction(() => /ni dodana/.test(document.getElementById('toast').textContent), null, { timeout: 30000 }).catch(() => null);
+  await pa.waitForFunction(() => /ni dodana/.test(document.getElementById('toast').textContent), null, { timeout: NAV_MS }).catch(() => null);
   const fa5 = await friends(pa), t5 = await toast(pa);
   pa.once('dialog', (d) => d.accept());
   await pa.goto(b3.link); await pa.waitForFunction(() => window.__game && window.__game.screen === 'lp', null, { timeout: 300000 });
@@ -160,12 +160,12 @@ try {
     r1.quali && r1.lap > 0 && r1.line === (ahead ? `Med prijatelji: 2. od 2 (Lisica ${gap} s pred tabo).` : 'Med prijatelji: 1. od 2 (najhitrejši čas).') && r1.btn === 'Pošlji prijateljem', J(r1));
   await pb.click('#res-lp'); await pb.waitForTimeout(300);
   if ((await lpScreen(pb)).nick) { await pb.fill('#lp-nick', 'Turbo Tina'); await pb.click('#lp-go'); }   // (the test's start-up script wrote the default name again at the load)
-  await pb.waitForFunction(() => window.__game.lpLink, null, { timeout: 30000 });
+  await pb.waitForFunction(() => window.__game.lpLink, null, { timeout: NAV_MS });
   const b9 = await pb.evaluate(async () => { const g = window.__game, L = await Lestvica.readLink(g.lpLink.split('#lestvica=')[1]); return { link: g.lpLink, screen: g.screen, car: g.race.player.m.id, carName: g.race.player.m.name, t: L.packets[0].t[progaRec() + '@cs'] }; });
   T.check('Pošlji prijateljem: the link with the new lap, its day today and the car it was driven in; back on the results',
     b9.screen === 'results' && J(b9.t) === J([Math.round(r1.lap * 1000), day, b9.car]), J(b9));
   await pb.evaluate(() => window.__game.onAction('to-title'));
-  await pb.waitForFunction(() => /Nič novega/.test(document.getElementById('toast').textContent), null, { timeout: 30000 }).catch(() => null);
+  await pb.waitForFunction(() => /Nič novega/.test(document.getElementById('toast').textContent), null, { timeout: NAV_MS }).catch(() => null);
   const w2 = await pb.evaluate(() => ({ screen: window.__game.screen, toast: document.getElementById('toast').textContent }));
   T.check('Lisica\'s link opened in Tina\'s tab during the lap: the race goes on (the address cleared, no word); at the menus after it, "Nič novega od Lisica."',
     w1.screen === 'none' && !w1.hash && !w1.toast && w2.toast === 'Nič novega od Lisica.', J({ w1, w2 }));

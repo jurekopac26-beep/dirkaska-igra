@@ -7,7 +7,7 @@
 //   node tests/browser/sola-nazaj.test.mjs   (SHOTS=<folder>: pictures of the end and of the menu after it)
 // @run 110 s
 // @run with ^js/sola\.js$|^js/sola/(izid|do-cilja|vodenje)\.js$|^css/sola\.css$|^js/napake\.js$|^css/napake\.css$
-import { serve, launch, openGame, checker } from './lib.mjs';
+import { serve, launch, openGame, checker, NAV_MS } from './lib.mjs';
 
 const T = checker('sola-nazaj');
 const SHOTS = process.env.SHOTS || '';
@@ -16,7 +16,7 @@ const browser = await launch();
 
 // the drive: every text of the game's big message from the start on, then ring after ring
 async function drive(page) {
-  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: 90000 });
+  await page.waitForFunction(() => { const g = window.__game; return g.race && g.race.track.def.id === 'sola' && ['intro', 'lights', 'racing'].includes(g.phase); }, null, { timeout: NAV_MS });
   return page.evaluate(async () => {
     const g = window.__game, V = SolaVodenje, frame = () => new Promise((r) => requestAnimationFrame(r)), end = () => !!document.getElementById('sola-izid');
     for (let i = 0; i < 40 && g.phase !== 'racing'; i++) { g.sim(0.5, false, 0, 0, 0); await frame(); }
@@ -30,22 +30,22 @@ async function drive(page) {
   });
 }
 const nazaj = async (page) => { const b = await page.locator('#sola-izid [data-act="to-school"]').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
-const after = async (page, there) => { await page.waitForFunction(there, null, { timeout: 15000 }).catch(() => {});
-  await page.waitForFunction(() => document.getElementById('loading').classList.contains('off'), null, { timeout: 45000 }).catch(() => {});   // (the menu's own track loads first)
+const after = async (page, there) => { await page.waitForFunction(there, null, { timeout: NAV_MS }).catch(() => {});
+  await page.waitForFunction(() => document.getElementById('loading').classList.contains('off'), null, { timeout: NAV_MS }).catch(() => {});   // (the menu's own track loads first)
   return page.evaluate(() => ({ asked: !!document.getElementById('nk-vpr'), izid: !!document.getElementById('sola-izid'), screen: window.__game.screen, map: !!(window.MenuAtlas && MenuAtlas.isOpen()), loading: !document.getElementById('loading').classList.contains('off'), cur: !!Sola.cur })); };
 
 async function run(vp) {
   const name = vp.width + '×' + vp.height, shot = (n) => (SHOTS ? page.screenshot({ path: SHOTS + '/' + vp.width + '-' + n + '.png' }) : null);
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { quali: 0, quality: 'normal', shadows: 0, camera: 'chase' }, vp, { menu: true, touch: vp.width < 600 });
-  const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: 120000 });
+  const ready = () => page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('#s-title'), null, { timeout: NAV_MS });
   await ready();
   await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 2, on: true, money: 4200, cars: window.__game.carOrder, upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {} } })));
   await page.reload(); await ready();
   await page.evaluate(() => { const m = document.getElementById('h-msg'), seen = window.__msgs = []; new MutationObserver(() => { if (m.textContent && seen[seen.length - 1] !== m.textContent) seen.push(m.textContent); }).observe(m, { childList: true, subtree: true, characterData: true }); });
 
   // 1. from the career's map
-  await page.click('[data-act="career"] >> visible=true');
-  await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: 30000 });
+  await page.click('[data-act="career"] >> visible=true', { timeout: NAV_MS });
+  await page.waitForFunction(() => window.MenuAtlas && MenuAtlas.isOpen(), null, { timeout: NAV_MS });
   await page.evaluate(() => MenuAtlas.root().querySelector('[data-cap="school"]').click()); await page.waitForTimeout(500);
   await page.evaluate(() => document.getElementById('menu-host').shadowRoot.querySelector('.sheet.krog [data-act="kkgo:sola"]').click());
   const d = await drive(page); await page.waitForTimeout(300); await shot('konec');
@@ -58,7 +58,7 @@ async function run(vp) {
 
   // 2. with no career going on: the title
   await page.evaluate(() => { document.getElementById('nk-vpr')?.remove(); window.__game.onAction('to-title'); });
-  await page.waitForFunction(() => !Core.TRACKS.some((d) => d.id === 'sola'), null, { timeout: 60000 });
+  await page.waitForFunction(() => !Core.TRACKS.some((d) => d.id === 'sola'), null, { timeout: NAV_MS });
   await page.evaluate(() => { const c = JSON.parse(localStorage.getItem('tdgp-career')); c.on = false; localStorage.setItem('tdgp-career', JSON.stringify(c)); });
   await page.reload(); await ready();
   await page.evaluate(() => { window.__game.onAction('sola-go'); });

@@ -43,25 +43,25 @@
    }
   },
   "rbring/crash/cs": {
-   "digest": "8e6b64039e3c9983a8fa6505",
+   "digest": "3c0af2b0374be9f20cd88aa6",
    "lead": 6962.9,
    "car0": [
-    -819.36,
-    -696.98
+    -829.58,
+    -694.68
    ],
    "cover": {
-    "dmg": 0.64,
-    "loose": 1,
+    "dmg": 0.82,
+    "loose": 2,
     "rescues": 0,
     "repairs": 1
    }
   },
   "rbring/formula/cs": {
-   "digest": "8cb1d1a160ddb616a38a342d",
-   "lead": 8924,
+   "digest": "7a869839cbc379bc27177f84",
+   "lead": 8923.5,
    "car0": [
-    -391.22,
-    -251.85
+    -394.14,
+    -254.72
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "rbring/lm/cs": {
-   "digest": "6dd89e9638624c5cc0d60f91",
-   "lead": 8824.7,
+   "digest": "0a86cee9c75f93c129369b70",
+   "lead": 8825.1,
    "car0": [
-    -472.14,
-    -384.79
+    -458.81,
+    -361.11
    ],
    "cover": {
     "dmg": 1,
@@ -85,15 +85,15 @@
    }
   },
   "rbring/car/cs": {
-   "digest": "45c9fde63bebadff825052ee",
+   "digest": "b42ae20ecff38d77499c020c",
    "lead": 7357.6,
    "car0": [
-    -609.08,
-    -698.92
+    -649.18,
+    -702.63
    ],
    "cover": {
-    "dmg": 0.75,
-    "loose": 2,
+    "dmg": 0.97,
+    "loose": 3,
     "rescues": 0,
     "repairs": 1
    }

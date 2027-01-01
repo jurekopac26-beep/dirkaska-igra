@@ -25,9 +25,11 @@ try {
   P = [await open('Ana', 0, 0), await open('Bor', 1, 1), await open('Cvet', 0, 2)];
   const [A, B, C] = P, pages = P.map(x => x.page);
   // (each page counts its own messages of the knocks: sent, acknowledged, taken, turned away)
-  for (const p of pages) await p.evaluate(() => { const S = Core.TRKI_SPLET, n = window.__trk = { sent: 0, acked: 0, taken: 0, other: 0, ks: [] }, po = S.poslji, sp = S.sprejmi, pt = S.potrjen;
+  for (const p of pages) await p.evaluate(() => { const S = Core.TRKI_SPLET, n = window.__trk = { sent: 0, acked: 0, taken: 0, other: 0, ks: [], why: [] }, po = S.poslji, sp = S.sprejmi, pt = S.potrjen;
     S.poslji = (...a) => { const o = po(...a); n.sent += o.length; return o; };
-    S.sprejmi = (...a) => { const r = sp(...a); if (r === 1) { n.taken++; n.ks.push(a[1].od + ':' + a[1].za + ':' + a[1].k); } else n.other++; return r; };
+    S.sprejmi = (...a) => { const r = sp(...a); if (r === 1) { n.taken++; n.ks.push(a[1].od + ':' + a[1].za + ':' + a[1].k); } else { n.other++;
+      const u = S.beri(a[1], a[2], a[3], a[4], 0);   // (why it was not taken, for the report: its age in ms, and whether reading it alone called it late)
+      n.why.push(r + ':' + Math.round(a[2] - a[1].at) + ' ms:' + (!u ? 'unread' : u.star ? 'late or parting' : 'bounded or twice')); } return r; };
     S.potrjen = (...a) => { const r = pt(...a); if (r) n.acked++; return r; }; });
 
   await A.page.evaluate(() => { window.__game.onAction('to-online'); window.__game.onAction('net-host'); });
@@ -55,7 +57,7 @@ try {
     await X.page.evaluate((sp) => { const P = window.__game.race.player; P.vx = Math.cos(P.h) * sp; P.vz = Math.sin(P.h) * sp; P.w = 0; }, sp);
   };
   const read = (x) => x.page.evaluate(() => { const g = window.__game, P = g.race.player; return Object.assign({ v: +Math.hypot(P.vx, P.vz).toFixed(2), x: P.x, z: P.z, state: g.race.state, ok: ['x', 'z', 'h', 'vx', 'vz', 'w'].every(k => Number.isFinite(P[k])) }, window.__trk, { ks: window.__trk.ks.slice() }); });
-  const sum = (o) => ({ sent: o.sent, acked: o.acked, taken: o.taken, other: o.other, ks: o.ks.join() });
+  const sum = (o) => ({ sent: o.sent, acked: o.acked, taken: o.taken, other: o.other, ks: o.ks.join(), why: o.why.join() });
   const knock = async (name, X, Y, Z, sp) => {   // X's car into Y's standing car; Z's has no part in it
     const idY = await Y.page.evaluate(() => window.__game.net.me), x0 = await read(X), z0 = await read(Z);
     await ram(X, Y, idY, sp);

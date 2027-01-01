@@ -76,8 +76,16 @@
     const own = (x, z, i, sd) => { const q = nrNear(x, z); return q.i >= 0 && Math.abs(q.i - i) * ds < 6 && q.lat * sd > 0; };
     // the road's surface (js/world-seoul.js: the asphalt at +0.02, the lines' paint at +0.034); the verge's top from the kerb to the blocks
     // (vergeRow: +0.05 at w + 0.5, then on the ground, lifted to it)
-    const asph = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? T.hy[q.i] : nrGround(x, z); };
-    const top = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? Math.max(T.hy[q.i] + 0.05, nrGround(x, z) + 0.06) : nrGround(x, z) + 0.06; };
+    // the road's height at a point: between the two cross-sections it lies between, as the road's own mesh runs (the nearest sample's
+    // height alone lay up to 0.39 m off it on the slopes, the pieces hung over the road or sank under it)
+    const al = (i, x, z) => (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i];
+    const road = (x, z, q) => {
+      let i = Math.min(q.i, N - 2), a = al(i, x, z), b = al(i + 1, x, z);
+      for (let k = 0; k < 4 && a < 0 && i > 0; k++) { i--; b = a; a = al(i, x, z); }
+      for (let k = 0; k < 4 && b > 0 && i < N - 2; k++) { i++; a = b; b = al(i + 1, x, z); }
+      return a >= 0 && b <= 0 && a > b ? T.hy[i] + (T.hy[i + 1] - T.hy[i]) * a / (a - b) : q.hn; };
+    const asph = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? road(x, z, q) : nrGround(x, z); };
+    const top = (x, z) => { const q = nrNear(x, z); return q.i >= 0 ? Math.max(road(x, z, q) + 0.05, nrGround(x, z) + 0.06) : nrGround(x, z) + 0.06; };
     const step = Math.max(1, Math.round(3 / ds));
     for (let i = 0; i < N; i += step) for (const sd of [-1, 1]) {
       const s = i * ds; if (nearCross(s, 9)) continue;

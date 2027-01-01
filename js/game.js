@@ -2459,7 +2459,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const again = () => { const q = ldNext; ldNext = null; if (q) ensureTrack(q[0], q[1], q[2]); return !!q; };   // (the newest request, asked during this build)
     const paint = (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // (a frame drawn, then the next step)
     const next = () => {
-      if (k < steps.length) { const t0 = performance.now(), d = del[k]; try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; const ms = performance.now() - t0; loadMs += ms; Nalaganje.korak(d, ms); if (del[k] !== d) Nalaganje.konec(d); paint(next); return; }
+      if (k < steps.length) { const t0 = performance.now(), d = del[k]; try { if (steps[k]() !== true) k++; } catch (e) { ldBusy = false; ldBad = true; Nalaganje.napaka();
+        $('ld-msg').textContent = tr('Napaka pri zagonu: {0}', e.message); setTimeout(again, 0); throw e; } if (k && ldNext && ldNext[0] !== id) k = steps.length; const ms = performance.now() - t0; loadMs += ms; Nalaganje.korak(d, ms); if (del[k] !== d) Nalaganje.konec(d); paint(next); return; }
       ldBusy = false;
       if (!again()) cb();   // (the loading screen off once the traffic vehicles are in too)
     };
@@ -3192,7 +3193,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const S0 = lpS(), F = L.packets[0], mine = {}; let M = null; try { M = await LPX.me(false); } catch (_) { }
     for (const [k, e] of Object.entries(lpMine())) mine[k] = e[0];
     const unhide = S0.hidden.indexOf(F.id) >= 0 && !(M && M.id === F.id) && confirm(tr('{0}: časi so odstranjeni z lestvice prijateljev. Dodam čase iz te povezave nazaj?', F.name));
-    const R = LPX.merge(S0, L.packets, { me: M && M.id, now, mine, bound: (k) => lpBound(k, false), unhide });
+    const R = LPX.merge(S0, L.packets, { me: M && M.id, now, mine, bound: (k) => lpBound(k, false), known: (k) => lpTable().has(k), unhide });
     const kept = LPX.save(S0);
     if (R.own) { toast(tr('To je tvoja povezava: pošlji jo prijateljem.'), 3400); return R; }
     if (R.from.hidden) { toast(tr('Povezava od {0} ni dodana: časi tega igralca so odstranjeni z lestvice.', R.from.name), 3600); return R; }

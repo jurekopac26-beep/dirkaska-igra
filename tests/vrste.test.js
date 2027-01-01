@@ -38,8 +38,9 @@ const C = require('./lib/core.js').loadCore(), { trackIds } = require('./lib/sim
 const kam = process.argv.indexOf('--zapisi'), pisi = kam > 0, le = pisi && process.argv[kam + 1] ? process.argv[kam + 1].split(',') : null;
 const PROGE = !!(process.env.PROGE || '').trim(), DEL = process.env.VRSTE_DEL || (pisi || PROGE ? 'vse' : '1');
 if (DEL !== 'vse' && !(/^\d+$/.test(DEL) && +DEL >= 1 && +DEL <= DELI)) throw new Error(`VRSTE_DEL=${DEL}: 1 … ${DELI} or vse`);   // (no such part: no track would be checked)
-const vse = trackIds(C), ids = (DEL === 'vse' ? vse : PROGE ? [] : mojDel(vse, +DEL)).filter(id => !le || le.includes(id)), R = {};   // (PROGE: all in the first part)
+const vse = trackIds(C), ids = (DEL === 'vse' || PROGE && +DEL === 1 ? vse : mojDel(vse, +DEL)).filter(id => !le || le.includes(id)), R = {};   // (PROGE: all in the first part)
 if (PROGE && +DEL > 1) { console.log(`OK   part ${DEL}: PROGE, its tracks are in vrste.test.js`); process.exit(0); }
+if (!ids.length) { console.log('FAIL no track to check: ' + (le || PROGE || `VRSTE_DEL=${DEL}`)); process.exit(1); }   // (no worker would start and nothing would be checked)
 const stari = fs.existsSync(SEZNAM) ? JSON.parse(fs.readFileSync(SEZNAM, 'utf8')) : {}, J = JSON.stringify;
 
 const vrsta = [...ids], otroci = Math.min(+process.env.VRSTE_OTROK || 4, Math.max(1, os.cpus().length), ids.length);

@@ -43,58 +43,58 @@
    }
   },
   "tianmen/crash/cs": {
-   "digest": "ed41f8fcaa707e43d4c871f0",
-   "lead": 1283.2,
+   "digest": "30ac6f18afbd97ef908382f7",
+   "lead": 1277.5,
    "car0": [
-    96.2,
-    600.91
+    111.73,
+    483.07
    ],
    "cover": {
-    "dmg": 0.29,
-    "loose": 1,
-    "rescues": 0,
-    "repairs": 0
-   }
-  },
-  "tianmen/formula/cs": {
-   "digest": "228d38fcd6fa3262ec9d9898",
-   "lead": 1346.9,
-   "car0": [
-    102.26,
-    549.52
-   ],
-   "cover": {
-    "dmg": 0.37,
-    "loose": 1,
+    "dmg": 1,
+    "loose": 4,
     "rescues": 1,
     "repairs": 0
    }
   },
-  "tianmen/lm/cs": {
-   "digest": "ae3f96269aef7a3a52b51e66",
-   "lead": 1325.7,
+  "tianmen/formula/cs": {
+   "digest": "5acb5e3a08bcfba8b2609f34",
+   "lead": 1347.9,
    "car0": [
-    100.62,
-    497.56
+    105.3,
+    591.13
    ],
    "cover": {
-    "dmg": 0.91,
-    "loose": 3,
+    "dmg": 1,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "tianmen/lm/cs": {
+   "digest": "0f9e8b15bdeb6a211008cd05",
+   "lead": 1327,
+   "car0": [
+    101.26,
+    579.62
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 2,
     "rescues": 0,
     "repairs": 0
    }
   },
   "tianmen/car/cs": {
-   "digest": "2185494e6ed15db3d0aeb142",
+   "digest": "55ad4544038e7ba7fea17d4b",
    "lead": 1277.1,
    "car0": [
-    115.55,
-    466.26
+    191.68,
+    459.45
    ],
    "cover": {
-    "dmg": 0.55,
-    "loose": 1,
-    "rescues": 0,
+    "dmg": 1,
+    "loose": 4,
+    "rescues": 1,
     "repairs": 0
    }
   }
@@ -138,7 +138,7 @@
    "walls": 1,
    "rescues": 0,
    "nan": false,
-   "digest": "db1575a883563ca8efca9e0d"
+   "digest": "7c0855914928e1fda202a6ec"
   },
   "tianmen/cs/car": {
    "finished": 13,

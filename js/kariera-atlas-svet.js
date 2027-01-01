@@ -11,10 +11,16 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
   const step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   function hash(i, j) { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
-  function crown(u, v) {   // (the forests' crowns in the ground's picture: 1 at a crown's top, 0 between the trees)
-    const x = u / 7.5, y = v / 6, ix = Math.floor(x), iy = Math.floor(y); let best = 9;
-    for (let a = -1; a < 2; a++) for (let c = -1; c < 2; c++) { const dx = ix + a + hash(ix + a, iy + c) - x, dy = iy + c + hash(iy + c + 57, ix + a - 31) - y; best = Math.min(best, dx * dx + dy * dy); }
-    return 1 - Math.min(1, Math.sqrt(best) * 1.3);
+  // the forests' crowns in the ground's picture over a rectangle of the plan: 1 at a crown's top, 0 between the trees. A point in every cell,
+  // the nearest of nine; the points (two noises each) are worked out once
+  function crowns(u0, v0, u1, v1) {
+    const i0 = Math.floor(u0 / 7.5) - 1, j0 = Math.floor(v0 / 6) - 1, w = Math.floor(u1 / 7.5) + 2 - i0, n = Math.floor(v1 / 6) + 2 - j0, X = new Float64Array(w * n), Y = new Float64Array(w * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < w; i++) { X[j * w + i] = i0 + i + hash(i0 + i, j0 + j); Y[j * w + i] = j0 + j + hash(j0 + j + 57, i0 + i - 31); }
+    return (u, v) => {
+      const x = u / 7.5, y = v / 6, k0 = (Math.floor(y) - j0) * w + Math.floor(x) - i0; let best = 9;
+      for (let k = k0 - w; k <= k0 + w; k += w) for (let a = k - 1; a < k + 2; a++) { const dx = X[a] - x, dy = Y[a] - y, q = dx * dx + dy * dy; if (q < best) best = q; }
+      return 1 - Math.min(1, Math.sqrt(best) * 1.3);
+    };
   }
   function vnoise(x, y) {
     const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
@@ -117,44 +123,55 @@
   function groundTex(T3) {
     if (TEX) return TEX;
     const f = fields(), TW = 2048, TH = 1024, d = new Uint8Array(TW * TH * 4), W = GU + 1, E = window.AtlasElementi, gnd = E && E.gnd;   // (gnd: the plan's palette, js/kariera-atlas-elementi.js)
-    let k = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0, r = 0, g = 0, b = 0;
+    let k = 0;
+    const Q = new Float64Array(4), C = new Float64Array(3);   // (the four weights and the colour in arrays: as captured variables every write made a new number object)
     const LOTS = (window.AtlasElementi && AtlasElementi.lots ? AtlasElementi.lots() : []).map(l => { const p = at(l.id), w = p.x == null ? toWorld(p.u, p.v) : [p.x, 0, p.z]; return { x: w[0] + l.dx, z: w[2] + l.dz, hw: l.hw, hd: l.hd }; });   // (the places' lawns: no rectangles)
-    const B = (A) => A[k] * w0 + A[k + 1] * w1 + A[k + W] * w2 + A[k + W + 1] * w3;
-    const mix = (cr, cg, cb, a) => { r += (cr - r) * a; g += (cg - g) * a; b += (cb - b) * a; };
+    const B = (A) => A[k] * Q[0] + A[k + 1] * Q[1] + A[k + W] * Q[2] + A[k + W + 1] * Q[3];
+    const mix = (cr, cg, cb, a) => { C[0] += (cr - C[0]) * a; C[1] += (cg - C[1]) * a; C[2] += (cb - C[2]) * a; };
     // the picture is laid over the land from the plan's camera (a texel = a plan pixel as the first view shows it, not its footprint): a face
     // is painted as it is seen, nothing stretches down a steep wall
-    const below = (dd, t) => { const x = dd[0] * t, z = CZ + dd[2] * t, q = proj(x, z); return CY + dd[1] * t <= meshH(q[0], q[1]); };
+    // (31. 12.: the ray's way and the crowns make most of this picture's time: the ray's test is proj and meshH written out, nothing allocated;
+    // the crowns' points are looked up, crownAt; the same numbers in the same order, the same picture to the byte)
+    meshH(0, 0); const G = MG, gc = MNU + 1, gn = VS.length - 2, gm = MNU - .001, VR = Float64Array.from(VS), j5 = 15 + Math.ceil(440 / VST), RY = -CY, RC = RY * CS, RS = -RY * SN, D = new Float64Array(3);
+    const below = (t) => {
+      const rz = CZ + D[2] * t - CZ, cz = RS - rz * CS, u = (D[0] * t / (cz * TY * AS) + 1) * 960, v = (1 - (RC - rz * SN) / (cz * TY)) * 540, x = (u - U0) / (U1 - U0) * MNU, xx = x < 0 ? 0 : x > gm ? gm : x, i = xx | 0, fx = xx - i;
+      let j = v < 60 ? Math.floor((v - V0) / 32) : v < 500 ? 15 + Math.floor((v - 60) / VST) : j5 + Math.floor((v - 500) / 50); j = j < 0 ? 0 : j > gn ? gn : j;
+      const y = (v - VR[j]) / (VR[j + 1] - VR[j]), fy = y < 0 ? 0 : y > 1 ? 1 : y, k = j * gc + i, a = G[k] + (G[k + 1] - G[k]) * fx, b = G[k + gc] + (G[k + gc + 1] - G[k + gc]) * fx;
+      return CY + D[1] * t <= a + (b - a) * fy;
+    };
+    const crownAt = crowns(U0 - 8, V0 - 8, U1 + 8, V1 + 8);
     for (let tx = 0; tx < TW; tx++) {
       const u = lerp(U0, U1, (tx + .5) / TW); let tp = 0;
       for (let ty = TH - 1; ty >= 0; ty--) {
-        const o = (ty * TW + tx) * 4, v = lerp(V0, V1, (ty + .5) / TH), dd = dirOf(u, v);
-        let ta = Math.max(0, tp - 4); while (ta > 0 && below(dd, ta)) ta = Math.max(0, ta - 6);
-        let tb = ta + 1.5; while (tb < 1300 && !below(dd, tb)) { ta = tb; tb += 1.5; }
-        for (let q = 0; q < 6; q++) { const c = (ta + tb) / 2; if (below(dd, c)) tb = c; else ta = c; }
+        const o = (ty * TW + tx) * 4, v = lerp(V0, V1, (ty + .5) / TH), dd = dirOf(u, v); D[0] = dd[0]; D[1] = dd[1]; D[2] = dd[2];
+        let ta = Math.max(0, tp - 4); while (ta > 0 && below(ta)) ta = Math.max(0, ta - 6);
+        let tb = ta + 1.5; while (tb < 1300 && !below(tb)) { ta = tb; tb += 1.5; }
+        for (let q = 0; q < 6; q++) { const c = (ta + tb) / 2; if (below(c)) tb = c; else ta = c; }
         tp = tb;
         const wx = dd[0] * tb, wz = CZ + dd[2] * tb, fp = proj(wx, wz), fu = fp[0], fv = fp[1];   // (the land's point this texel shows; its footprint pixel)
         const x = clamp((fu - U0) / (U1 - U0) * GU, 0, GU - .001), i = x | 0, fx = x - i, y = clamp((fv - V0) / (V1 - V0) * GV, 0, GV - .001), j = y | 0, fy = y - j;
-        k = j * W + i; w0 = (1 - fx) * (1 - fy); w1 = fx * (1 - fy); w2 = (1 - fx) * fy; w3 = fx * fy;
+        k = j * W + i; Q[0] = (1 - fx) * (1 - fy); Q[1] = fx * (1 - fy); Q[2] = (1 - fx) * fy; Q[3] = fx * fy;
         const h = B(f.h), s = B(f.sd), m = B(f.mm), sl = B(f.sl), sh = B(f.sh);
         const n1 = vnoise(u * .045, v * .06), n2 = vnoise(u * .33, v * .41), n3 = vnoise(u * .012 + 9, v * .016), gr = n3 * .65 + n1 * .35;
-        { const hu = vnoise(u * .07 + 7, v * .09 + 3) - .5, gt = vnoise(u * .9, v * 1.2) * .55 + vnoise(u * 2.3 + 4, v * 2.9 - 1) * .45, cl = vnoise(u * .007 + 11, v * .01 - 4), wv = vnoise(u * .03 - 6, v * .045 + 8); r = .37 + .05 * n2; g = .47 + .05 * n2; b = .25; const t0 = (1 - .07 * step(.6, .9, cl)) * (.98 + .04 * wv); r *= t0; g *= t0; b *= t0; } { const t = .97 + .06 * vnoise(u * .0045 + 3, v * .007 - 5); r *= t; g *= t; b *= t; }   // (the meadows: muted)
+        { const cl = vnoise(u * .007 + 11, v * .01 - 4), wv = vnoise(u * .03 - 6, v * .045 + 8); C[0] = .37 + .05 * n2; C[1] = .47 + .05 * n2; C[2] = .25; const t0 = (1 - .07 * step(.6, .9, cl)) * (.98 + .04 * wv); C[0] *= t0; C[1] *= t0; C[2] *= t0; } { const t = .97 + .06 * vnoise(u * .0045 + 3, v * .007 - 5); C[0] *= t; C[1] *= t; C[2] *= t; }   // (the meadows: muted)
         if (false) { { const bd = vnoise(u * .021 + 5, v * .028 - 2), fl = vnoise(u * .9 + 1, v * 1.1 - 3); mix(.47, .56, .31, step(.58, .82, bd) * .16); mix(.84, .8, .5, step(.8, .9, n2) * .35); mix(.86, .84, .66, step(.78, .9, fl) * step(.55, .75, n2) * .22); mix(.78, .7, .86, step(.8, .92, 1 - fl) * step(.6, .8, n1) * .14); } }
         if (false) {   // (the fields among the meadows, as the plan: large soft patches, mown pale, a lighter or a darker crop)
           const cx = (wx * .8 + wz * .6) / 13, cz = (wz * .8 - wx * .6) / 8, ix = Math.floor(cx), iz = Math.floor(cz), hh = hash(ix + 40, iz - 17);
           if (hh < .5) { const ex = Math.min(cx - ix, 1 - cx + ix) * 13, ez = Math.min(cz - iz, 1 - cz + iz) * 8, a = step(.5, 1.5, Math.min(ex, ez) + (n1 - .5) * .8) * (1 - step(.02, .3, m)) * .42, fu = (Math.abs(((cz - iz) * 15) % 1 - .5) - .25) * .17; { const me = Math.min(ex, ez); mix(.15, .24, .14, step(.05, .3, me) * (1 - step(.5, .9, me)) * step(.4, .55, n2 + hh * .3) * .6 * (1 - step(.02, .3, m))); }
             { const a2 = Math.min(.62, a * 1.35); if (hh < .09) mix(.6 + fu, .57 + fu, .43, a2); else if (hh < .17) mix(.72 + fu, .64 + fu, .3, a2); else if (hh < .25) mix(.46 + fu, .55 + fu, .3, a2); else if (hh < .33) mix(.5 + fu, .4 + fu, .3, a2); else if (hh < .41) mix(.27 + fu, .37 + fu, .23, a2); else mix(.74 + fu, .68 + fu, .64, a2); } }
         }
-        const wd = B(f.wd) - .1 + (n1 - .5) * .3, cn = wd > 0 || m > .02 ? vnoise(u * .13, v * .17) * .35 + crown(u, v) * .85 : 0; if (wd > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12; mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, step(0, .22, wd) * .95); }   // (the forests' floor: dark, the crowns)
-        const clr = step(.72, .8, CLRn(fu, fv)), pth = 1 - step(.004, .009, PTHd(fu, fv));
+        const wd = B(f.wd) - .1 + (n1 - .5) * .3, pa = (1 - step(.02, .3, m)) * (1 - step(0, .22, wd)) * .95, gz = wd > 0 || pa > 0, cv = gz || m > .02 ? vnoise(u * .13, v * .17) : 0, c0 = gz || m > .02 ? crownAt(u, v) : 0, cn = wd > 0 || m > .02 ? cv * .35 + c0 * .85 : 0;
+        const lt = gz ? clamp(.5 + (c0 - crownAt(u + 2.2, v + 1.8)) * 1.6, 0, 1) : 0, q = c0 * (.35 + .65 * lt) + cv * .12; if (wd > 0) { mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, step(0, .22, wd) * .95); }   // (the forests' floor: dark, the crowns)
+        const les = wd > 0 || m > .02, clr = les ? step(.72, .8, CLRn(fu, fv)) : 0, pth = les ? 1 - step(.004, .009, PTHd(fu, fv)) : 0;
         if (wd > 0) { const a = step(0, .22, wd); mix(.2 + .03 * n2, .3 + .03 * n2, .19, a * clr * .6); mix(.47, .41, .3, a * pth * .85); }   // (DET3: jase, gozdne poti)
-        { const pa = (1 - step(.02, .3, m)) * (1 - step(0, .22, wd)) * .95; if (pa > 0) { const c0 = crown(u, v), lt = clamp(.5 + (c0 - crown(u + 2.2, v + 1.8)) * 1.6, 0, 1), q = c0 * (.35 + .65 * lt) + vnoise(u * .13, v * .17) * .12; mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, pa); } }   // (v12b: ravnina kot gozdno dno levo od CIRCUIT)
+        if (pa > 0) mix(.11 + .1 * q, .18 + .15 * q, .12 + .07 * q, pa);   // (v12b: ravnina kot gozdno dno levo od CIRCUIT)
         if (LOTS.length && fv > 300 && fv < 1100) {   // (a place's lot: a mown lawn with a soft, uneven edge, into the meadow or the wood)
           const w = [wx, wz]; let dl = 9;
           for (const l of LOTS) { const ax = Math.abs(w[0] - l.x) - l.hw, az = Math.abs(w[1] - l.z) - l.hd; if (ax < 3 && az < 3) dl = Math.min(dl, Math.max(ax, az)); }
           if (dl < 3) mix(.19 + .03 * n2, .28 + .03 * n2, .18, 1 - step(.2, 1.9, dl + (n1 - .5) * 1.4));
         }
         if (false) {   // (DET: šopi trave, rože, poti čez travnike)
-          const n4 = vnoise(u * .9, v * 1.2), n5 = vnoise(u * 2.3 + 3, v * 2.8 - 1), tt = 1 + (n4 - .5) * .14 + (n5 - .5) * .1; r *= tt; g *= tt; b *= tt;
+          const n4 = vnoise(u * .9, v * 1.2), n5 = vnoise(u * 2.3 + 3, v * 2.8 - 1), tt = 1 + (n4 - .5) * .14 + (n5 - .5) * .1; C[0] *= tt; C[1] *= tt; C[2] *= tt;
           const hf = hash(Math.floor(u * 1.4), Math.floor(v * 1.8)), mw = (wd > 0 ? 0 : 1) * (1 - step(.0, .15, m));
           { const fp2 = step(.45, .62, vnoise(u * .03 + 5, v * .04)); if (hf > .985 - fp2 * .055) { const h2 = hash(Math.floor(u * 1.4) + 7, Math.floor(v * 1.8) - 3), FC = h2 < .3 ? [.92, .9, .82] : h2 < .55 ? [.9, .8, .3] : h2 < .75 ? [.62, .48, .8] : h2 < .9 ? [.85, .3, .26] : [.93, .62, .76]; mix(FC[0], FC[1], FC[2], .62 * mw); } }   // (DET3: rože v zaplatah, bele, rumene, vijolične, rdeče)
           mix(.21, .31, .15, step(.74, .88, n5) * .35 * mw); mix(.55, .56, .36, step(.8, .92, n4) * .2 * mw);   // (DET3: šopi trave, suhe bilke)
@@ -176,9 +193,9 @@
           mix(.17 * fc, .235 * fc, .2 * fc, c.fa); mix(.36 + .04 * st, .44 + .04 * st, .26, c.fa * clr * .8); mix(.46, .41, .31, c.fa * pth * .8);   // (DET3: jase, poti v gorskem gozdu)
           const rc = (.8 + .3 * g0) * (.94 + .1 * st); mix(.47 * rc, .49 * rc, .52 * rc, c.ra);
           { const b1 = vnoise(wx * .55, wz * .7), b2 = vnoise(wx * .32 + 5, wz * .42 - 3), b3 = vnoise(wx * 1.1 + 1, wz * 1.3), b4 = vnoise(wx * .14 + 3, h * .35 - 1);
-            const rt = 1 + (b1 - .5) * .12 + (b4 - .5) * .08; r *= lerp(1, rt, c.ra); g *= lerp(1, rt, c.ra); b *= lerp(1, rt, c.ra);
+            const rt = 1 + (b1 - .5) * .12 + (b4 - .5) * .08; C[0] *= lerp(1, rt, c.ra); C[1] *= lerp(1, rt, c.ra); C[2] *= lerp(1, rt, c.ra);
             mix(.6, .59, .56, c.ra * step(.6, .86, b1) * .32); mix(.34, .35, .37, c.ra * step(.7, .92, b2) * .25); mix(.56, .54, .49, c.ra * step(.55, .82, b4) * step(.12, .4, sl) * .3);   // (plošče, razpoke, melišča)
-            const gt2 = .94 + (vnoise(wx * .5 + 7, wz * .6) * .7 + b1 * .3) * .12; r *= lerp(1, gt2, c.al); g *= lerp(1, gt2, c.al); b *= lerp(1, gt2, c.al);
+            const gt2 = .94 + (vnoise(wx * .5 + 7, wz * .6) * .7 + b1 * .3) * .12; C[0] *= lerp(1, gt2, c.al); C[1] *= lerp(1, gt2, c.al); C[2] *= lerp(1, gt2, c.al);
             mix(.33, .41, .26, c.al * step(.58, .82, b2) * .32); mix(.55, .54, .44, c.al * step(.62, .85, b1) * .22); }   // (v16: šopi trave, suhe zaplate)   // (DET: balvani, razpoke, melišča)   // (the rock: pale grey, the gullies darker)
           const pn = vnoise(wx * .22 + 4, wz * .3 - 2) * .7 + n1 * .3;   // (the snow: whole high up, in patches near its line, down the gullies on the faces)
           sa = step(.02, .15, c.sa) * step(.5, .76, c.sa * .45 + pn * .55 + (.6 - g0) * .3 * step(.12, .4, sl)); mix(.9, .92, .95, sa);
@@ -187,7 +204,7 @@
         }
         { let ds = 99; for (const S of STREAMS) if (fu > S.b[0] && fu < S.b[1] && fv > S.b[2] && fv < S.b[3]) ds = Math.min(ds, segD(fu, fv, S.p));   // (DET3: potoki, slapovi na strmem)
           if (ds < 9) { const wv = ds + (n1 - .5) * 2.2; mix(.52, .51, .47, (1 - step(3.5, 7, wv)) * .6); mix(.2, .36, .43, 1 - step(1.9, 3.4, wv)); mix(.88, .92, .94, (1 - step(1, 3.4, wv)) * step(.25, .55, sl) * (.45 + .5 * n2)); } }
-        { const a = sa * .45; r *= lerp(.55 + .78 * sh, 1, a) * (1 + rl); g *= lerp(.57 + .72 * sh, 1, a) * (1 + rl); b *= lerp(.64 + .6 * sh, 1.04, a) * (1 + rl * .8); }   // (the soft light: the sun's side warm, the shade blue; the rock's relief)
+        { const a = sa * .45; C[0] *= lerp(.55 + .78 * sh, 1, a) * (1 + rl); C[1] *= lerp(.57 + .72 * sh, 1, a) * (1 + rl); C[2] *= lerp(.64 + .6 * sh, 1.04, a) * (1 + rl * .8); }   // (the soft light: the sun's side warm, the shade blue; the rock's relief)
         const dr = B(f.rd); if (dr < 34) { mix(.18, .28, .19, step(9, 13, dr) * (1 - step(16, 24, dr)) * (.3 + .45 * n2)); mix(.36 + .05 * n2, .4 + .05 * n2, .33, (1 - step(7, 12, dr + (n1 - .5) * 4)) * .5); mix(.6, .58, .5, (1 - step(5.5, 8, dr)) * step(.55, .72, vnoise(u * .05 + 4, v * .07)) * .8); mix(.14, .23, .12, step(.55, .75, vnoise(u * .8, v * 1.1)) * step(7, 9, dr) * (1 - step(12, 17, dr)) * .75); }   // (the river's banks)
         if (dr < 34) { mix(.68, .65, .57, (1 - step(4, 7.5, dr)) * step(.5, .6, vnoise(u * .03 + 9, v * .04 - 2)) * .75); { const rd2 = vnoise(u * 1.6 + 2, v * 2.1); mix(.36, .44, .2, step(.58, .7, rd2) * step(5, 7, dr) * (1 - step(9, 13, dr)) * .8); mix(.6, .55, .35, step(.8, .88, rd2) * step(6, 8, dr) * (1 - step(10, 13, dr)) * .6); } }   // (DET3: prodišča, trsje)
         const e = B(f.lk); if (e < 1.12) { mix(.76, .71, .57, (1 - step(1.03, 1.12, e)) * .85); mix(lerp(.24, .16, 1 - e), lerp(.41, .32, 1 - e), lerp(.45, .37, 1 - e), 1 - step(.98, 1.03, e)); mix(.48, .66, .64, step(.88, 1, e) * (1 - step(.99, 1.03, e)) * .75); }   // (the lake)
@@ -199,8 +216,8 @@
           if (s > -3) { const t = step(0, 150, s), q = Math.pow(t, .6), wv = (n3 - .5) * .02, pl = 1 - step(1, 24, s + (sn - .5) * 8); mix(lerp(.24, .08, q) + wv, lerp(.46, .19, q) + wv, lerp(.5, .28, q) + wv, step(-1, 1, s)); mix(.5, .7, .66, pl * step(-1.5, 1.5, s) * .8); mix(.06, .12, .19, step(60, 300, s) * .85); mix(.8, .84, .8, (1 - step(.3, 3.5, s)) * step(-1.5, .3, s) * .18); }
         }
         const hz = step(270, 60, fv); mix(.27, .31, .38, Math.pow(hz, 1.5) * .72 * (1 - .4 * sa));   // (the far ranges: dark and blue in the haze, as the plan)
-        if (gnd) { const q = gnd(r, g, b); r = q[0]; g = q[1]; b = q[2]; }   // (the meadows and the woods olive and muted, as the plan)
-        d[o] = clamp(r, 0, 1) * 255; d[o + 1] = clamp(g, 0, 1) * 255; d[o + 2] = clamp(b, 0, 1) * 255; d[o + 3] = 255;
+        if (gnd) { const q = gnd(C[0], C[1], C[2]); C[0] = q[0]; C[1] = q[1]; C[2] = q[2]; }   // (the meadows and the woods olive and muted, as the plan)
+        d[o] = clamp(C[0], 0, 1) * 255; d[o + 1] = clamp(C[1], 0, 1) * 255; d[o + 2] = clamp(C[2], 0, 1) * 255; d[o + 3] = 255;
       }
     }
     TEX = new T3.DataTexture(d, TW, TH, T3.RGBAFormat); TEX.magFilter = T3.LinearFilter; TEX.minFilter = T3.LinearMipmapLinearFilter; TEX.generateMipmaps = true; TEX.anisotropy = 2; TEX.needsUpdate = true;
