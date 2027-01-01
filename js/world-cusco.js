@@ -420,7 +420,7 @@
     EVK.userData.treeH = 1; EVN = NIZKA; SENCA = P.count + B.position.count; return EVK;   // (treeH: a tree for IChunks whatever its mean colour)
   }
   // the material of the crowns, and their shadow: three's own shadow pass does not know the leaves' cut-out and would draw whole cards
-  evkalipt.kepa = kepa; evkalipt.listje = () => obeStrani(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'cuTrava');
+  evkalipt.grm = grm; evkalipt.nizka = () => NIZKA; evkalipt.listjeS = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.35, side: THREE.DoubleSide }); evkalipt.listje = () => obeStrani(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'cuTrava');
   // every tree its own, from its place: with the height the crown turns round the trunk, swells and draws in, and the whole tree leans a little
   const RAZNO = '#include <common>\n#ifdef USE_INSTANCING\nvec3 cuR() { vec2 q = fract( instanceMatrix[3].xz * vec2( 0.1731, 0.2417 ) ); return fract( vec3( q.x + q.y, q.x - q.y, q.x * 3.1 + q.y * 1.7 ) * vec3( 17.31, 23.17, 11.93 ) ); }\n' +
     'vec2 cuV( vec2 p, float y ) { vec3 r = cuR(); float a = ( r.x - 0.5 ) * 4.0 * y; return mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * p; }\n' +

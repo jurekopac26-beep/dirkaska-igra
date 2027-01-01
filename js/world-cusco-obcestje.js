@@ -83,7 +83,7 @@
   const HP = {
     a: { P: [[-0.92, 0], [-1, 0.25], [-1, 0.85], [-0.85, 1], [0.85, 1], [1, 0.85], [1, 0.25], [0.92, 0]], H: 1.3, W: 1.0, j: 0.12, top: 0.16 },
     b: { P: [[-0.8, 0], [-1, 0.3], [-0.95, 0.7], [-0.6, 0.95], [0, 1], [0.6, 0.95], [0.95, 0.7], [1, 0.3], [0.8, 0]], H: 2.2, W: 1.5, j: 0.2 } };
-  const HB = [0.13, 0.18, 0.09], HT = [0.235, 0.325, 0.15], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
+  const HB = [0.09, 0.1, 0.055], HT = [0.15, 0.165, 0.09], HL = [0.43, 0.48, 0.31], ROAD = [0.47, 0.47, 0.48], FILL_T = [0.43, 0.39, 0.3], FILL_B = [0.4, 0.42, 0.28], FADE = 8;
   const CO = World.cuscoObcestje = { hedge: 'a', keepOut, extra, rockOff, stats: null, skale: [], meje, robovi, vrh: (x, z) => ground(x, z)[0] };   // (skale: the rocks that stay, of the build that is running)
   // for the soft dark foot and the uneven edges (js/world-cusco.js stiki): the hedges' lengths as drawn, the ways every 3 m
   function meje(fn) { const K = hk(); for (const L of HEDGES) { const Q = resample(L, 3); for (let q = 0; q + 3 < Q.length; q += 2) { const dx = Q[q + 2] - Q[q], dz = Q[q + 3] - Q[q + 1], l = Math.hypot(dx, dz) || 1;
@@ -319,7 +319,7 @@
   // the hedges: a tube of the cross-section every 1.5 m (wider at the corners), its foot in the ground (in the ditch over the verge);
   // left out where it would stand inside the barrier line, in a building or on a car park, closed with a lid where it stops
   function hedges(ctx, st, U) {
-    const K = hk(), PR = K.P, np = PR.length, E = World.ext.cuscoEvkalipt, LL = E && E.kepa ? new API.Chunks(128, true) : null, RL = rng(3391), jedro = LL ? 0.8 : 1;
+    const K = hk(), PR = K.P, np = PR.length, E = World.ext.cuscoEvkalipt, LL = E && E.grm ? new API.Chunks(128, true) : null, RL = rng(3391), jedro = LL ? 0.5 : 1, VIS = LL && !E.nizka(), NL = VIS ? 14 : 7, GR = VIS ? [-0.34, 0, 0.34] : [-0.25, 0.25];
     for (let h = 0; h < HEDGES.length; h++) {
       const Q = resample(HEDGES[h], 1.5), n = Q.length / 2, F = frame(Q), R = [];
       for (let k = 0; k < n; k++) {
@@ -330,7 +330,7 @@
         for (let j = 0; j < np; j++) {
           const px = PR[j][0], py = PR[j][1], jj = 1 + K.j * 0.6 * (hash(h * 7919 + k, j) - 0.5), o = px * Wk * jj, vx = x + f.nx * o, vz = z + f.nz * o;
           ring.push([vx, (1 - py) * U.base(vx, vz) + py * (gc + Hk * jj + (K.top || 0) * (hash(h * 15485863 + k, j + 53) - 0.5) * (py > 0.8 ? 2 : 0)), vz]);
-          const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31)) * (LL ? 0.7 : 1);
+          const v = tn * (0.96 + 0.08 * hash(h * 104729 + k, j + 31));
           cols.push([(HB[0] + (HT[0] - HB[0]) * py) * v, (HB[1] + (HT[1] - HB[1]) * py) * v, (HB[2] + (HT[2] - HB[2]) * py) * v]);
         }
         R.push({ x, z, gc, Hk, ring, cols }); st.hedgeRings++;
@@ -339,14 +339,15 @@
       // where it stops it is lower and thinner, and a last clump of leaves closes it: no cut end
       if (LL) for (let k = 0; k < n; k++) { const A = R[k], pv = k > 0 && R[k - 1], nx = k < n - 1 && R[k + 1]; if (!A || !pv === !nx) continue;
         for (const p of A.ring) { const y0 = Math.min(p[1], A.gc); p[0] = lerp(A.x, p[0], 0.6); p[2] = lerp(A.z, p[2], 0.6); p[1] = lerp(y0, p[1], 0.66); } A.Hk *= 0.66;
-        const nb = pv || nx, l = Math.hypot(nb.x - A.x, nb.z - A.z) || 1, x = A.x - (nb.x - A.x) / l * 0.1, z = A.z - (nb.z - A.z) / l * 0.1, r = K.W * 0.62, RK = rng(h * 977 + k); E.kepa(LL.get(x, z), x, A.gc + K.H * 0.4, z, r, K.H * 0.42 / r, [0.33, 0.41, 0.2], RK, 9, true); }
+        const nb = pv || nx, l = Math.hypot(nb.x - A.x, nb.z - A.z) || 1, x = A.x - (nb.x - A.x) / l * 0.1, z = A.z - (nb.z - A.z) / l * 0.1, r = K.W * 0.62, RK = rng(h * 977 + k); E.grm(LL.get(x, z), x, A.gc, z, r, K.H * 0.8 / r, HL, RK, NL); }
       for (let k = 1; k < n; k++) {
         const A = R[k - 1], B = R[k]; if (!A || !B) continue;
         const g = ctx.scen.get((A.x + B.x) / 2, (A.z + B.z) / 2), inside = [(A.x + B.x) / 2, (A.gc + B.gc) / 2 + 0.45 * (A.Hk + B.Hk) / 2, (A.z + B.z) / 2];
         for (let j = 0; j + 1 < np; j++) g.quadO(A.ring[j], B.ring[j], B.ring[j + 1], A.ring[j + 1], A.cols[j], inside, null, [A.cols[j], B.cols[j], B.cols[j + 1], A.cols[j + 1]]);
-        if (LL) for (const q of [-0.25, 0.25]) {   // two clumps of leaves to a length, one to each side
-          const m = 0.5 + q + (RL() - 0.5) * 0.3, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, v = 0.85 + 0.3 * patch(x * 0.35 + 70, z * 0.35), hv = (A.Hk + B.Hk) / 2 / (K.H * jedro), hh = hash(h * 7001 + k, q > 0 ? 3 : 5), r = K.W * (0.62 + RL() * 0.22) * (0.8 + 0.3 * hv) * (hh > 0.86 ? 1.16 : 1), vy = K.H * hv * (hh < 0.12 ? 0.52 : 0.62);   // (its size wanders with the hedge's; here and there a shoot that was not cut, or a hollow)
-          const su = hh > 0.7 ? 1.14 : hh < 0.2 ? 0.86 : 1; E.kepa(LL.get(x, z), x, lerp(A.gc, B.gc, m) + vy, z, r, vy / r, [0.33 * v * su, 0.41 * v * (su + 1) / 2, 0.2 * v], RL, 7, true); }
+        if (LL) for (const q of GR) {   // the shrubs of a length, grown into each other: each its own height, width, tone and place across; their leaves reach the grass
+          const m = 0.5 + q + (RL() - 0.5) * 0.24, x = lerp(A.x, B.x, m) + (RL() - 0.5) * 0.3, z = lerp(A.z, B.z, m) + (RL() - 0.5) * 0.3, hv = (A.Hk + B.Hk) / 2 / (K.H * jedro), hh = hash(h * 7001 + k, 4 + Math.sign(q)), v = (0.84 + 0.32 * patch(x * 0.35 + 70, z * 0.35)) * (0.84 + 0.32 * RL());
+          const r = K.W * (0.58 + RL() * 0.26) * (0.8 + 0.3 * hv), hg = K.H * hv * (0.84 + 0.28 * RL()) * (hh < 0.12 ? 0.74 : hh > 0.86 ? 1.14 : 1), su = 0.95 + 0.12 * hh;   // (here and there a lower one, or one that was not cut)
+          E.grm(LL.get(x, z), x, Math.min(vrGround(x, z), lerp(A.gc, B.gc, m)), z, r, hg / r, [HL[0] * v * su, HL[1] * v, HL[2] * v], RL, NL); }
         st.hedgeM += Math.hypot(B.x - A.x, B.z - A.z);
       }
       for (let k = 0; k < n; k++) {   // the lids
@@ -357,7 +358,7 @@
         for (let j = 0; j < np; j++) { const j1 = (j + 1) % np; g.triO(ctr, A.ring[j], A.ring[j1], cc, inside, A.cols[j], A.cols[j1]); }
       }
     }
-    if (LL) LL.addTo(ctx.root, E.listje(), false, true);
+    if (LL) { const mat = E.listje(), d = VIS && E.listjeS(); LL.addTo(ctx.root, mat, VIS, true); if (d) ctx.root.traverse(m => { if (m.material === mat) m.customDepthMaterial = d; }); }   // (the leaves' own ragged shadow on HIGH; on NIZKA only the body's)
   }
 
   // the ruins: the fortress wall's stones in courses (0.9 m through, 0.5-1 m long, 0.3-0.5 m high), as many courses as a slow noise along
