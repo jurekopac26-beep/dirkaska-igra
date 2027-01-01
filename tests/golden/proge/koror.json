@@ -154,15 +154,15 @@
  "world": {
   "koror": {
    "meshes": 2405,
-   "verts": 2810175,
+   "verts": 2810619,
    "instances": 15377,
    "props": 86,
    "crowd": 291,
-   "world": "1305ba83",
+   "world": "1c86916b",
    "propsHash": "63799162",
    "floor": "b749feda/8316",
    "groups": {
-    "-:MeshLambertMaterial": "85cbd37",
+    "-:MeshLambertMaterial": "5db8aff0",
     "-:MeshPhongMaterial": "1162975d",
     "gozd0:MeshLambertMaterial": "5a7db0c4",
     "gozd1:MeshLambertMaterial": "ef302ab7",

@@ -153,17 +153,17 @@
  },
  "world": {
   "monaco": {
-   "meshes": 1099,
-   "verts": 2408648,
+   "meshes": 1100,
+   "verts": 2408498,
    "instances": 1515,
    "props": 173,
    "crowd": 31,
-   "world": "8d51a809",
+   "world": "5ee5b1a1",
    "propsHash": "7fe60748",
    "floor": "c9749a4e/6636",
    "groups": {
-    "-:MeshLambertMaterial": "9f862d90",
-    "-:MeshBasicMaterial": "1d2d1fee",
+    "-:MeshLambertMaterial": "92ac9ce3",
+    "-:MeshBasicMaterial": "77ce1586",
     "rsFar:MeshBasicMaterial": "fe8c3857",
     "-:MeshPhongMaterial": "69ac0976",
     "crowd:MeshLambertMaterial": "a87ec4e4",
