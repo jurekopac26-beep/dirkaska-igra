@@ -619,7 +619,9 @@
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true });
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
-    const onBr = new Uint8Array(N), sw = 0.6;
+    const onBr = new Uint8Array(N), sw = 0.6, PKW = [0, 1].map(() => new Float32Array(N));   // (PKW: how wide a pull-in's gravel is, left and right, from the shoulder's edge)
+    // the thickets on the verges: 0 open gravel … 1 the middle of one (u from the asphalt's edge, denser away from it); the verge's colours, its plants and the cushions by the road all follow this one pattern
+    const vThick = (x, z, u) => { const a = 0.1 * sstep(2, 6, u); return sstep(0.48 - a, 0.6 - a, P.n7(x + 31, z) * 0.4 + P.n6(x, z) * 0.6) * sstep(1, 2.6, u); };
     for (const [a, b] of def.bridges || []) for (let s = sStart + a - 3; s <= sStart + b + 3; s += T.ds / 2) onBr[T.idx(s)] = 1;
     const SB = stubGeo({ gCol: (x, z) => { const g = chGCol(x, z); return [lerp(g[0], 0.72, 0.55), lerp(g[1], 0.74, 0.55), lerp(g[2], 0.72, 0.55)]; }, paveC: [0.8, 0.8, 0.81], gravC: [0.75, 0.8, 0.83], shC: [1.2, 1.62, 1.95], line: 'solid', seal: true });   // the side roads (their mouths; their surfaces in the road's chunks below)   // (the side roads' gravel the colour of the road's own shoulder)
     // the verge's profile across the road's side, outwards: [offset from the centre line, height above the road]: the shoulder's edge, three points
@@ -676,6 +678,7 @@
       const pk = [0, 1].map(() => new Float32Array(N));
       for (const [side, ...q] of (def.osm && def.osm.parkirisca) || []) for (let k = 0; k + 1 < q.length; k++) for (let i = T.idx(sStart + q[k][0]); i <= T.idx(sStart + q[k + 1][0]); i++) { const si = side > 0 ? 1 : 0;
         pk[si][i] = clamp(lerp(q[k][1], q[k + 1][1], clamp((i * T.ds - sStart - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1)), 0, vp[si][i][4][0] - w - sw - 0.3); }
+      PKW.forEach((a, q) => a.set(pk[q]));
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) { if (o > bar - 0.3) return [0.5, 0.485, 0.45]; const m = (P.n6(x, z) - 0.5) * 0.12 + (rpHash(i, 60 + k) - 0.5) * 0.05; return [0.635 + m, 0.6 + m, 0.54 + m]; }   // (the bridge: the shoulder's sandy gravel runs on over it as over any fill, bare concrete only under the parapet; it was one white empty slab, cut off straight at both ends)
@@ -685,6 +688,7 @@
           // (the verge itself: a narrow strip of sandy gravel by the asphalt, then dry, thin fynbos on grey-yellow sand, as beside the real road; in the terrain's own green it was a mown lawn along the whole track)
           if (k <= 4) { const d = o - w - sw, nz = (P.n7(x, z) - 0.5) * 0.9 + (P.n6(x, z) - 0.5) * 0.5, t = clamp(lerp(0.9, 0.06, sstep(0.3, 2.6, d)) + 1.3 * nz * sstep(0.5, 3, d), 0.03, 0.92) * sstep(0, 2, bar - w - sw), e = sstep(0, 5, d), gm = (rpHash(i, 70 + k) - 0.5) * 0.04;
             for (let c = 0; c < 3; c++) col[c] = lerp(col[c], lerp([0.6, 0.565, 0.5][c], [0.53, 0.495, 0.415][c], e) + gm, t); }
+          if (k <= 4) { const u = o - w, g = vThick(x, z, u) * (Wp > 0 ? sstep(Wp + 0.6, Wp + 2, u) : 1), q = 0.92 + 0.16 * rpHash(i >> 1, 74 + k); for (let c = 0; c < 3; c++) col[c] = lerp(col[c], [0.37, 0.37, 0.24][c] * q, 0.8 * g); }
           if (Wp > 0 && k <= 4) { const n7 = P.n7(x, z), n6 = P.n6(x, z), t = sstep(Wp + 1.5, Wp - 2.5, o - w - sw + (n7 - 0.5) * 3) * sstep(0, 1.5, Wp) * (1 - 0.45 * sstep(0.5, 0.75, n7)), gm = (rpHash(i, 60 + k) - 0.5) * 0.05 + (n6 - 0.5) * 0.34; col[0] = lerp(col[0], 0.435 + gm, t); col[1] = lerp(col[1], 0.412 + gm, t); col[2] = lerp(col[2], 0.365 + gm * 0.9, t); }
           return col; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
@@ -742,6 +746,8 @@
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
     const scen = new Chunks(LOD.tier > 1 ? 320 : 160), fac = new Chunks(LOD.tier > 1 ? 480 : 240, true), ban = new GB(true), ban2 = new GB(true), W1 = [1, 1, 1];
     const onSide = (s, side, extra) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + extra); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i]; };
+    // (a place beside the road between the centre line's points: onSide takes the nearest of them, 2 m apart, and plants sown by it stood in straight rows across the verge; o from the centre line)
+    const chSide = (s, side, o) => { const f = clamp(s / T.ds, 0, T.N - 1.001), i = Math.floor(f), t = f - i, j = i + 1, q = side * o; return [lerp(T.px[i] + T.nx[i] * q, T.px[j] + T.nx[j] * q, t), lerp(T.pz[i] + T.nz[i] * q, T.pz[j] + T.nz[j] * q, t), i, t]; };
     const shirts = [[0.95, 0.95, 0.95], [0.12, 0.4, 0.26], [0.98, 0.76, 0.12], [0.12, 0.2, 0.5], [0.84, 0.2, 0.16], [0.4, 0.62, 0.86], [0.92, 0.5, 0.2], [0.14, 0.14, 0.16]];
     const CR = crowdCtx({ gH: chGround, near: (x, z) => { const nn = vrNear(x, z); return hillIn(nn) ? 0 : nn.dd; }, excluded, maxSlope: 0.6, water: (x, z) => sea(x, z), shirts }), crSoft = new Set();
     const bannerQ = (cx, cy, cz, tx, tz, W, H, v0, v1, u0, u1, gb, tilt) => {   // double-sided board (as Los Caracoles')
@@ -1422,32 +1428,33 @@
       // (cars drive over them as over grass); on the verge's own surface (the profile)
       const RG = rng(3043), maxG = Math.round(16000 * dens); let nG = 0;
       const vY = (i, side, o) => { const Q = vp[side > 0 ? 1 : 0][i]; let m = 0; while (m < Q.length - 2 && Q[m + 1][0] < o) m++; const a = Q[m], b = Q[m + 1]; return T.hy[i] + a[1] + (b[1] - a[1]) * clamp((o - a[0]) / Math.max(1e-3, b[0] - a[0]), 0, 1); };
+      // a place on the verge: [x, z, height] or null (a bridge, past the barrier line, a pull-in's gravel, an object's place)
+      const vAt = (s, side, o) => { const [x, z, i, t] = chSide(s, side, o), B = side > 0 ? T.br : T.bl, q = PKW[side > 0 ? 1 : 0][i];
+        return onBr[i] || onBr[i + 1] || o > lerp(B[i], B[i + 1], t) - 0.45 || (q > 0 && o - w < q + 1.2) || excluded(x, z) ? null : [x, z, lerp(vY(i, side, o), vY(i + 1, side, o), t)]; };
+      // dry tufts and heaths crowd round the thickets and run out of them; in the open gravel between only here and there one, and stones
       verge: for (let s = 12; s < T.len - 12; s += 1.3 / dens) for (const side of [-1, 1]) {
         const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i]; if (onBr[i] || bar - w < 3) continue;
-        for (let rep = bar - w > 14 ? 3 : bar - w > 9 ? 2 : 1; rep > 0; rep--) {   // (a wide verge takes more of them: one a pass left the 14 m of grass before the finish bare)
-        const o = w + 1.6 + RG() * (bar - w - 2.1), [x, z] = onSide(s, side, o - bar), r1 = RG(), r2 = RG(), r3 = RG();
-        if (excluded(x, z)) continue;
-        const pat = P.n7(x, z) * 0.6 + P.n6(x, z) * 0.4; if (r1 > 0.25 + 0.75 * sstep(0.38, 0.62, pat)) continue;   // (in patches)
-        const y = vY(i, side, o), ed = sstep(0, 2.5, o - w - 1.6), tint = r2 < 0.3 ? [1.0 + r3 * 0.1, 0.82 + r3 * 0.06, 0.64] : [0.66 + r2 * 0.16, 0.68 + r3 * 0.12, 0.64];   // (the restios' rust)
-        if (r2 < 0.5) pk[0].add(x, y - 0.04, z, r3 * TAU, (0.35 + r1 * 0.4) * (0.6 + 0.4 * ed), 0.4 + r3 * 0.4, tint);
-        else if (r2 < 0.68) pk[6].add(x, y - 0.05, z, r3 * TAU, 0.5 + r1 * 0.5, 0.4 + r3 * 0.3, tint);
-        else if (r2 < 0.78) pk[1].add(x, y - 0.1, z, r3 * TAU, 0.4 + r1 * 0.4, 0.35 + r3 * 0.25, tint);
-        else { const k = 0.84 + r3 * 0.28; pk[4].add(x, y - 0.04, z, r1 * TAU, 0.7 + r3, 0.7 + r1 * 0.6, [k, k, k]); }
+        for (let rep = bar - w > 14 ? 3 : bar - w > 9 ? 2 : 1; rep > 0; rep--) {
+        const o = w + 1.2 + RG() * (bar - w - 1.7), q = vAt(s + (RG() - 0.5) * 3, side, o), r1 = RG(), r2 = RG(), r3 = RG(); if (!q) continue;
+        const [x, z, y] = q, g = vThick(x, z, o - w); if (r1 > 0.14 + 0.86 * sstep(0, 0.3, g)) continue;
+        const k1 = 0.55 + 0.75 * g, tint = r2 < 0.3 ? [1.0 + r3 * 0.1, 0.82 + r3 * 0.06, 0.64] : [0.66 + r2 * 0.16, 0.68 + r3 * 0.12, 0.64];
+        if (r2 < 0.56 || (r2 >= 0.8 && g > 0.5)) pk[0].add(x, y - 0.06, z, r3 * TAU, (0.5 + r1 * 0.6) * k1, (0.5 + r3 * 0.4) * k1, tint);
+        else if (r2 < 0.8) pk[6].add(x, y - 0.1, z, r3 * TAU, (0.7 + r1 * 0.8) * k1, (0.45 + r3 * 0.35) * k1, tint);
+        else { const k = 0.84 + r3 * 0.28; pk[4].add(x, y - 0.04, z, r1 * TAU, 0.6 + r3, 0.6 + r1 * 0.6, [k, k, k]); }
         if (++nG >= maxG) break verge;
         }
       }
-      // (round 2 of the realism: that many left the wide banks, up to 15 m of them on the mountain's side, looking painted. Over them a low closed fynbos in clumps with the bare gravel between:
-      // restios, heath mats and cushions of shrub, knee-high at most, the strip by the asphalt free; the nearer the barrier, the taller)
-      const RB = rng(3103), dB = LOD.tier > 1 ? 1.6 : 2.3 / Math.sqrt(dens);
+      // the thickets themselves: in the middle big bushes, their crowns grown into one another, low ones round them; one kind leads over some 14 m, the way it does beside the real road
+      const RB = rng(3103), dB = LOD.tier > 1 ? 1.45 : 2.2 / Math.sqrt(dens);
       for (let s = 12; s < T.len - 12; s += dB) for (const side of [-1, 1]) {
-        const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], W = bar - w - 0.45; if (onBr[i] || W < 2.4) continue;
-        for (let o = 1.5 + RB() * dB; o < W; o += dB) {
-          const u = clamp(o + (RB() - 0.5) * dB, 1.5, W), [x, z] = onSide(s + (RB() - 0.5) * dB, side, w + u - bar), r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(), pat = P.n7(x + 31, z) * 0.4 + P.n6(x, z) * 0.6;
-          if (r1 > (0.06 + 0.94 * sstep(0.42, 0.56, pat)) * sstep(1, 3, u) || excluded(x, z)) continue;
-          const y = vY(i, side, w + u), g = (0.62 + 0.38 * sstep(1.5, 5.5, u)) * (0.8 + 0.4 * r4);
-          if (r2 < 0.42) pk[0].add(x, y - 0.05, z, r3 * TAU, 1.3 * g, 0.72 * g, r3 < 0.45 ? [1.04, 0.86, 0.66] : [0.82 + r3 * 0.14, 0.84 + r4 * 0.1, 0.72]);
-          else if (r2 < 0.72) pk[1].add(x, y - 0.1, z, r3 * TAU, 1.55 * g, 0.74 * g, r3 < 0.3 ? [1.08, 1.08, 1.05] : [0.7 + r4 * 0.16, 0.77 + r4 * 0.16, 0.66 + r4 * 0.12]);
-          else pk[6].add(x, y - 0.06, z, r3 * TAU, 1.8 * g, 0.62 * g, [0.76 + r4 * 0.14, 0.8 + r4 * 0.12, 0.7]);
+        const i = T.idx(s), W = (side > 0 ? T.br[i] : T.bl[i]) - w - 0.45; if (onBr[i] || W < 2.2) continue;
+        for (let o = 1.3 + RB() * dB; o < W + dB; o += dB) {
+          const u = Math.min(o, W) + (RB() - 0.5) * dB * (o > W ? 0 : 1), q = vAt(s + (RB() - 0.5) * dB * 1.2, side, w + u), r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(); if (!q || u < 1.1) continue;
+          const [x, z, y] = q, G = vThick(x, z, u); if (r1 > 1.15 * G) continue;
+          const g = (0.5 + 0.55 * G) * (0.78 + 0.44 * r4) * (0.75 + 0.25 * sstep(1.5, 4.5, u)), v = clamp(r2 + (P.n4(x + 140, z - 60) - 0.5) * 1.6, 0, 1);
+          if (v < 0.3) pk[0].add(x, y - 0.08, z, r3 * TAU, 1.5 * g, 1.0 * g, r3 < 0.45 ? [1.04, 0.86, 0.66] : [0.82 + r3 * 0.14, 0.84 + r4 * 0.1, 0.72]);
+          else if (v < 0.72) pk[1].add(x, y - 0.24 * g, z, r3 * TAU, 1.95 * g, 1.2 * g, r3 < 0.3 ? [1.08, 1.08, 1.05] : [0.7 + r4 * 0.16, 0.77 + r4 * 0.16, 0.66 + r4 * 0.12]);
+          else pk[6].add(x, y - 0.18 * g, z, r3 * TAU, 2.1 * g, 0.95 * g, [0.76 + r4 * 0.14, 0.8 + r4 * 0.12, 0.7]);
           nG++;
         }
       }
