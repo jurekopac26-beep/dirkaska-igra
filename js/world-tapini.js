@@ -453,8 +453,28 @@
       const V = tri(px, pz), w = V.reduce((m, v) => m + v[2] * v[2], 0); for (const [a, b, c] of V) G.h[b * G.nx + a] -= d * c / w; st.dense = (st.dense || 0) + 1; } }
   }
 
+  /* The bare clay (1. 1. 2027): crumbled ground as it lies on a slide and in a cut. Its heights come first (lumps, clods with cracks between them, grain, and a few rills that run down the slope, wander and
+     meet), then the light from above over them: a face turned uphill is lit, one turned down and a hollow are dark. +v is uphill. */
+  const golaE = (N, PX, E, n1, n2, n3) => { const R = rng(50741), W = (v) => ((v % N) + N) % N, M = N * N, H = new Float32Array(M), J = new Float32Array(M), A = new Float32Array(M), B = new Float32Array(M), C = new Float32Array(M), G = 22, c = N / G, K = [], steze = [], LUC = [0.44, 0.36, 0.262], TEM = [0.395, 0.302, 0.21], SKR = [0.37, 0.336, 0.276];
+    for (let k = 0; k < G * G; k++) K.push([R(), R(), 1 / (0.5 + R() * 0.62) ** 2, (0.5 + R() * 0.62) * (0.35 + 0.65 * R())]);
+    for (let j = 0, o = 0; j < N; j++) for (let i = 0; i < N; i++, o++) { A[o] = n1(i, j); B[o] = n2(i, j); C[o] = n3(i, j); }
+    for (let j = 0, o = 0; j < N; j++) for (let i = 0; i < N; i++, o++) { const a = A[o], b = B[o], e = sstep(0.2, 0.62, b + (a - 0.5) * 0.4); let g = 0;
+      if (e > 0) { const x = i / c + (C[o] - 0.5) * 0.9, y = j / c + (C[i * N + j] - 0.5) * 0.9, m = Math.floor(x), n = Math.floor(y); for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = K[((n + q + G) % G) * G + (m + p + G) % G], u = x - m - p - k[0], v = y - n - q - k[1], d = 1 - (u * u + v * v) * k[2]; if (d > 0) g = Math.max(g, Math.sqrt(d) * k[3]); } }
+      H[o] = a * 0.34 + b * 0.16 + g * 0.1 * e + C[o] * 0.055 + (R() - 0.5) * 0.005; }   // (metres)
+    for (let k = 0; k < 8; k++) { let x = R() * N, y = R() * N, a = 0; const l = (1.6 + R() * 3.6) * PX, w0 = (0.045 + R() * 0.06) * PX, P = [];
+      for (let t = 0; t < l; t++) { const w = w0 * (0.4 + 1.1 * t / l + 1.1 * C[(W(y) | 0) * N + (W(x) | 0)]) + 1, D = Math.min(1, t / (0.7 * PX)) * Math.min(1, (l - t) / (0.7 * PX)), q = Math.ceil(w), xr = Math.round(x), yr = Math.round(y);
+        for (let v = -q; v <= q; v++) for (let u = -q; u <= q; u++) { const d = Math.hypot(u + xr - x, v + yr - y) / w; if (d < 1) { const o = W(yr + v) * N + W(xr + u), h = (1 - d * d) * (1 - d * d) * D; if (h > J[o]) J[o] = h; } }
+        P.push([W(x), W(y)]); let s = (B[(W(y) | 0) * N + (W(x) | 0)] - 0.5) * 2.4; for (const Q of steze) for (let p = 0; p < Q.length; p += 9) { const e = Q[p][0] - W(x), f = Q[p][1] - W(y); if (Math.abs(f) < 0.12 * PX && Math.abs(e) < 0.55 * PX) { s += e / PX * 1.6; break; } }
+        a = a * 0.94 + s * 0.06; x += a * 0.8; y -= 1; } steze.push(P); }
+    for (let k = 0; k < M; k++) H[k] -= 0.04 * J[k];
+    const r = Math.max(1, PX / 10 | 0), r2 = r * 3, h = N >> 1;
+    for (let j = 0, o = 0; j < N; j++) { const u1 = W(j + 1) * N, d1 = W(j - 1) * N, u = W(j + r) * N, d = W(j - r) * N, u3 = W(j + r2) * N, d3 = W(j - r2) * N, J0 = j * N;
+      for (let i = 0; i < N; i++, o++) { const hv = (H[u1 + i] - H[d1 + i]) * PX / 2, hu = (H[J0 + W(i + 1)] - H[J0 + W(i - 1)]) * PX / 2, a = A[o], b = B[o],
+        hol = (H[u + i] + H[d + i] + H[J0 + W(i + r)] + H[J0 + W(i - r)]) / 4 - H[o], ho3 = (H[u3 + i] + H[d3 + i] + H[J0 + W(i + r2)] + H[J0 + W(i - r2)]) / 4 - H[o],
+        k = clamp(1.01 - 0.42 * hv + 0.14 * hu - 2.7 * hol - 1.25 * ho3, 0.5, 1.4) * (0.84 + 0.32 * A[J0 + W(3 * i + (N * 0.07 * (b - 0.5) | 0))]) * (0.93 + 0.2 * a) * lerp(1, 0.74, sstep(0.5, 0.78, B[i * N + j] * 0.6 + A[i * N + j] * 0.55)) * (1 - 0.1 * J[o]) * (0.93 + 0.14 * R()), v = a * 0.6 + b * 0.4, s = sstep(0.5, 0.74, A[J0 + W(i + h)] * 0.75 + C[o] * 0.3) * 0.55;
+        for (let q = 0; q < 3; q++) { const c = LUC[q] + (TEM[q] - LUC[q]) * v; E[o * 4 + q] = (c + (SKR[q] - c) * s) * k; } E[o * 4 + 3] = 1; } } };
   /* The strip's two pictures, 6 m wide and periodic: the overgrown ground (the plants' own picture from above, tuft over tuft on dark litter; its alpha says how high the leaves stand, so that the
-     clay shows between them first) and the bare clay with stones, roots and the rills of the rain. */
+     clay shows between them first) and the bare clay (golaE) with stones and a few roots. */
   const tlaT = {};
   function tlaSliki(low) {
     if (tlaT[+low]) return tlaT[+low];
@@ -462,10 +482,9 @@
     for (let j = 0; j < src.width; j++) for (let i = 0; i < src.width; i++) { const n = (j * src.width + i) * 4, m = ((j >> 2) * SN + (i >> 2)) * 4, a = src.data[n + 3] / 255 / 16; for (let k = 0; k < 3; k++) S[m + k] += src.data[n + k] / 255 * a; S[m + 3] += a; }   // (the leaves at a quarter of their size: colour times cover, and the cover)
     const vn = (cu, cv, seed) => { const q = rng(seed), g = new Float32Array(cu * cv); for (let k = 0; k < g.length; k++) g[k] = q();
       return (i, j) => { const a = i / N * cu, b = j / N * cv, m = a | 0, n = b | 0, fu = a - m, fv = b - n, u = fu * fu * (3 - 2 * fu), v = fv * fv * (3 - 2 * fv), m1 = (m + 1) % cu, n1 = (n + 1) % cv; return lerp(lerp(g[n * cu + m], g[n * cu + m1], u), lerp(g[n1 * cu + m], g[n1 * cu + m1], u), v); }; };
-    const F = new Float32Array(N * N * 4), E = new Float32Array(N * N * 4), n1 = vn(4, 4, 50642), n2 = vn(13, 13, 50643), n3 = vn(44, 44, 50644), n4 = vn(150, 150, 50645), ril = vn(24, 4, 50646), W = (v) => ((v % N) + N) % N;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, a = n1(i, j), b = n2(i, j), c = n3(i, j), d = n4(i, j), l = 0.6 + b * 0.4 + c * 0.5, r = sstep(0.62, 0.82, ril(i, j) + (c - 0.5) * 0.3), k = 0.72 + a * 0.2 + b * 0.18 + c * 0.2 + (d - 0.5) * 0.22 - 0.26 * r, w = b * 0.6 + a * 0.4;
-      F[o] = 0.1 * l; F[o + 1] = 0.085 * l; F[o + 2] = 0.045 * l; F[o + 3] = 0.12 + 0.2 * c;
-      E[o] = lerp(0.46, 0.39, w) * k; E[o + 1] = lerp(0.315, 0.3, w) * k; E[o + 2] = lerp(0.19, 0.215, w) * k; E[o + 3] = 1; }
+    const F = new Float32Array(N * N * 4), E = new Float32Array(N * N * 4), n1 = vn(4, 4, 50642), n2 = vn(13, 13, 50643), n3 = vn(44, 44, 50644), W = (v) => ((v % N) + N) % N;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, c = n3(i, j), l = 0.6 + n2(i, j) * 0.4 + c * 0.5; F[o] = 0.1 * l; F[o + 1] = 0.085 * l; F[o + 2] = 0.045 * l; F[o + 3] = 0.12 + 0.2 * c; }
+    golaE(N, PX, E, n1, n2, n3);
     const zig = (part, cx, cy, r, a, ton, h) => { const q = LP[part], ca = Math.cos(a) / (2 * r), sa = Math.sin(a) / (2 * r), K = SN / 1024;
       for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ca + dy * sa + 0.5, v = dy * ca - dx * sa + 0.5; if (u < 0.01 || v < 0.01 || u > 0.99 || v > 0.99) continue;
         const m = (Math.floor((q[1] + q[3] * v) * K) * SN + Math.floor((q[0] + q[2] * u) * K)) * 4, s = S[m + 3]; if (s < 0.3) continue;
@@ -475,9 +494,9 @@
     for (let j = 0, n = 560; j < n; j++) { const t = j / n, x = R() * N, y = R() * N, a = n1(x | 0, y | 0), b = n2(x | 0, y | 0), w = (a - 0.5) * 0.32 + (R() - 0.5) * 0.16; let p = R(), k = 0; while (k < KAJ.length - 1 && (p -= KAJ[k][1]) > 0) k++;
       const l = (0.56 + 0.72 * t) * (0.66 + 0.42 * b + 0.3 * a) * (0.84 + R() * 0.32); zig(KAJ[k][0], x, y, (KAJ[k][2] + KAJ[k][3] * Math.pow(R(), 2.2)) * PX, R() * TAU, [l * (1 + w * 0.5), l, l * (1 - w * 0.6)], 0.3 + 0.65 * t); }
     const dot = (cx, cy, r, c, a) => { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r) continue; const o = (W(y) * N + W(x)) * 4, t = a * Math.min(1, (r - d) * 1.6 + 0.35); for (let k = 0; k < 3; k++) E[o + k] = lerp(E[o + k], c[k], t); } };
-    for (let j = 0; j < 22; j++) { let x = R() * N, y = R() * N, a = Math.PI / 2 + (R() - 0.5) * 1.6; const l = (0.5 + R() * 1.3) * PX, w = (0.012 + R() * 0.018) * PX + 0.3; for (let k = 0; k < l; k++) { dot(x + 1, y - 1, w * 1.1, [0.15, 0.1, 0.065], 0.5); dot(x, y, w, [0.3, 0.22, 0.145], 0.8); x += Math.cos(a); y += Math.sin(a); a += (R() - 0.5) * 0.24; } }   // (roots)
-    for (let j = 0; j < 420; j++) { const x = R() * N, y = R() * N, r = (0.012 + 0.08 * Math.pow(R(), 4)) * PX + 0.3, t = 0.25 + R() * 0.17, a = R() * TAU, dx = Math.cos(a) * r * 0.6, dy = Math.sin(a) * r * 0.6; if (n2(x | 0, y | 0) < 0.48) continue;   // (stones in drifts, each of two or three lumps, dusted with the clay)
-      dot(x + r * 0.3, y - r * 0.45, r * 1.2, [0.18, 0.125, 0.08], 0.5); dot(x + dx, y + dy, r * 0.75, [t * 1.12, t * 0.95, t * 0.76], 0.8); dot(x, y, r, [t * 1.16, t, t * 0.82], 0.8); dot(x - r * 0.2, y + r * 0.3, r * 0.45, [t + 0.09, t + 0.07, t + 0.04], 0.5); }
+    for (let j = 0; j < 7; j++) { let x = R() * N, y = R() * N, a = Math.PI / 2 + (R() - 0.5) * 1.6; const l = (0.5 + R() * 1.3) * PX, w = (0.012 + R() * 0.018) * PX + 0.3; for (let k = 0; k < l; k++) { dot(x + 1, y - 1, w * 1.1, [0.15, 0.1, 0.065], 0.5); dot(x, y, w, [0.3, 0.22, 0.145], 0.8); x += Math.cos(a); y += Math.sin(a); a += (R() - 0.5) * 0.24; } }   // (roots)
+    for (let j = 0; j < 420; j++) { const x = R() * N, y = R() * N, r = (0.012 + 0.08 * Math.pow(R(), 4)) * PX + 0.3, t = 0.25 + R() * 0.17, a = R() * TAU, dx = Math.cos(a) * r * 0.6, dy = Math.sin(a) * r * 0.6; const z = j % 5 < 2 ? 0.3 : 1; if (n2(x | 0, y | 0) < 0.48) continue;   // (stones in drifts, each of two or three lumps, dusted with the clay or of the bare grey schist)
+      dot(x + r * 0.3, y - r * 0.45, r * 1.2, [0.18, 0.14, 0.1], 0.5); dot(x + dx, y + dy, r * 0.75, [t * (1 + 0.1 * z), t * 0.96, t * (0.98 - 0.16 * z)], 0.8); dot(x, y, r, [t * (1 + 0.13 * z), t, t * (1 - 0.15 * z)], 0.8); dot(x - r * 0.2, y + r * 0.3, r * 0.45, [t + 0.09, t + 0.075, t + 0.05], 0.5); }
     const mean = [0, 0, 0], tex = (Q) => { const D = new Uint8Array(N * N * 4); for (let k = 0; k < D.length; k++) D[k] = clamp(Math.round(Q[k] * 255), 0, 255);
       const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = low ? 1 : 4; t.needsUpdate = true; return t; };
     for (let k = 0; k < F.length; k += 4) for (let q = 0; q < 3; q++) mean[q] += F[k + q] / (N * N);
@@ -560,16 +579,27 @@
   const struga = (e, i, o, k = 1) => { let m = 0; for (const [c, w] of POTOKI) { const d = Math.abs((i - osP(c)) * T.ds - vij(c, e ? o : -o)); if (d < w * 3 * k) m = Math.max(m, 1 - sstep(w * 0.8 * k, w * 1.9 * k, d)); } return m; };
   function kepe(LC) {   // the lumps, the stones and the trunks of the slips
     const R = rng(50671), st = World.ext.tapini.stats; st.slipStones = 0;
-    const kepa = (g, P, r, c) => { const a0 = R() * TAU, V = [], up = [P[0] + (R() - 0.5) * r * 0.5, P[1] + r * (0.55 + R() * 0.35), P[2] + (R() - 0.5) * r * 0.5], uv = luv('gol', 0.1 + R() * 0.8, 0.15 + R() * 0.7), k2 = mul3(c, 0.62); for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.3, P[2] + Math.sin(a) * q]); }
-      for (let j = 0; j < 5; j++) { const A = V[j], B = V[(j + 1) % 5], n = nrm([(A[0] + B[0]) / 2 - P[0], r * 0.7, (A[2] + B[2]) / 2 - P[2]]); g.triN(up, A, B, n, n, n, c, k2, k2, uv, uv, uv); } st.slipStones++; };
+    const kepa = (g, P, r, c, sto) => { const a0 = R() * TAU, V = [], up = [P[0] + (R() - 0.5) * r * 0.5, P[1] + r * (0.55 + R() * 0.35), P[2] + (R() - 0.5) * r * 0.5], uv = luv('gol', 0.1 + R() * 0.8, 0.15 + R() * 0.7), k2 = mul3(c, 0.62); for (let j = 0; j < 5; j++) { const a = a0 + j / 5 * TAU, q = r * (0.75 + R() * 0.5); V.push([P[0] + Math.cos(a) * q, P[1] - r * 0.3, P[2] + Math.sin(a) * q]); }
+      for (let j = 0; j < 5; j++) { const A = V[j], B = V[(j + 1) % 5], n = (a, b) => nrm([(a[0] + b[0]) / 2 - P[0], r * 0.7, (a[2] + b[2]) / 2 - P[2]]), f = n(A, B); g.triN(up, A, B, sto ? f : GOR, sto ? f : n(A, A), sto ? f : n(B, B), c, k2, k2, uv, uv, uv); } st.slipStones++; };   // (a stone has flat faces, a clod of clay is round)
     for (const [s0, w] of PLAZ) { const at = (s, o) => { const q = crAt(s + T.startS); return [q.px - q.nx * o, pasAt(0, (s + T.startS) / T.ds, o), q.pz - q.nz * o]; }, bl = T.bl[T.idx(s0 + T.startS)];
       for (let k = 0; k < 85; k++) { const foot = k < 48, s = s0 + (R() + R() - 1) * w * 1.05, o = foot ? bl + 0.55 + R() * R() * 2.6 : lerp(bl + 2, 21, R()), P = at(s, o); if (plaz(0, (s + T.startS) / T.ds, o) < 0.3) continue;
-        const sto = R() < 0.4, r = (foot ? 0.16 : 0.12) + 0.42 * Math.pow(R(), 3); kepa(LC.get(P[0], P[2]), P, r, sto ? mul3([0.7, 0.7, 0.72], 0.8 + R() * 0.4) : mul3([0.82, 0.58, 0.36], 0.75 + R() * 0.4)); }
-      // the trunk that came down with it, its root end lower
-      const A = at(s0 - w * 0.55, bl + 1.5), B = at(s0 + w * 0.25, bl + 5.6), g = LC.get(A[0], A[2]), d = nrm(vs(B, 1, A, -1)), U = nrm(kri(d, GOR)), Y = kri(U, d), n = 5; A[1] += 0.34; B[1] += 0.24;
-      for (let j = 0; j < n; j++) { const p = (q, C, r) => vs(C, 1, vs(U, Math.cos(q), Y, Math.sin(q)), r), a = j / n * TAU, b = (j + 1) / n * TAU, na = vs(U, Math.cos(a), Y, Math.sin(a)), nb = vs(U, Math.cos(b), Y, Math.sin(b)), c = [0.78, 0.62, 0.46], q = [p(a, A, 0.42), p(b, A, 0.42), p(b, B, 0.27), p(a, B, 0.27)], k = [luv('gol', j / n, 0.1), luv('gol', (j + 1) / n, 0.1), luv('gol', (j + 1) / n, 0.95), luv('gol', j / n, 0.95)];
-        g.triN(q[0], q[1], q[2], na, nb, nb, c, c, c, k[0], k[1], k[2]); g.triN(q[0], q[2], q[3], na, nb, na, c, c, c, k[0], k[2], k[3]); }
-      for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, e = vs(A, 1, vs(U, Math.cos(a), Y, Math.sin(a)), 0.8 + R() * 0.6), m = mul3(vs(d, -1, U, 0), 1), c = [0.62, 0.45, 0.3], uv = luv('gol', 0.5, 0.5), e2 = vs(A, 1, vs(U, Math.cos(a + 0.5), Y, Math.sin(a + 0.5)), 0.3); g.triN(vs(A, 1, d, 0.35), e, e2, m, m, m, c, mul3(c, 0.6), mul3(c, 0.6), uv, uv, uv); } }   // (its roots)
+        const sto = R() < 0.4, r = (foot ? 0.16 : 0.12) + 0.42 * Math.pow(R(), 3); kepa(LC.get(P[0], P[2]), P, r, sto ? mul3([0.7, 0.7, 0.72], 0.8 + R() * 0.4) : mul3([0.8, 0.7, 0.59], 0.75 + R() * 0.4), sto); }
+      // the trunk that came down with it, its root end lower: bent a little, in its own bark, moss above and mud below
+      const A = at(s0 - w * 0.55, bl + 1.5), B = at(s0 + w * 0.25, bl + 5.6), g = LC.get(A[0], A[2]), d = nrm(vs(B, 1, A, -1)), U = nrm(kri(d, GOR)), Y = kri(U, d), n = 8, S = rng(50751 + Math.round(s0)); A[1] += 0.34; B[1] += 0.24;
+      const smer = (q) => vs(U, Math.cos(q), Y, Math.sin(q)), ven = (C, q, r) => vs(C, 1, smer(q), r), os = (t, x, y) => vs(vs(A, 1 - t, B, t), 1, vs(U, x, Y, y), 1);
+      const obroc = [[0, 0.44, 0, 0], [0.28, 0.35, 0.13, -0.02], [0.66, 0.31, 0.1, 0.03], [1, 0.24, -0.04, 0]].map(([t, r, x, y]) => Array.from({ length: n }, (_, j) => { const q = j / n * TAU, m = sstep(0.1, 1, Math.sin(q) + (S() - 0.5) * 0.9); return [ven(os(t, x, y), q, r * (0.9 + 0.2 * S())), smer(q), mul3(mix3([0.6, 0.5, 0.39], [0.6, 0.62, 0.39], m), 0.8 + 0.3 * S())]; }));
+      for (let k = 0; k < 3; k++) for (let j = 0; j < n; j++) { const i = (j + 1) % n, [a, b, c, e] = [obroc[k][j], obroc[k][i], obroc[k + 1][i], obroc[k + 1][j]], v = k % 2 ? 0.98 : 0.02, L = [luv('lub', j / n, v), luv('lub', (j + 1) / n, v), luv('lub', (j + 1) / n, 1 - v), luv('lub', j / n, 1 - v)];
+        g.triN(a[0], b[0], c[0], a[1], b[1], c[1], a[2], b[2], c[2], L[0], L[1], L[2]); g.triN(a[0], c[0], e[0], a[1], c[1], e[1], a[2], c[2], e[2], L[0], L[2], L[3]); }
+      const gl = luv('gol', 0.5, 0.5), rob = Array.from({ length: 7 }, () => 0.5 + 0.28 * S()), nz = mul3(d, -1);
+      for (let j = 0; j < n; j++) { const a = obroc[3][j], b = obroc[3][(j + 1) % n]; g.triN(vs(B, 1, d, 0.1), a[0], b[0], d, d, d, [1, 0.84, 0.6], [0.8, 0.64, 0.44], [0.7, 0.55, 0.38], gl, gl, gl); }   // (the broken end)
+      for (let j = 0; j < 7; j++) { const a = j / 7 * TAU, l = 0.8 + R() * 0.6, b = a + (S() - 0.5) * 0.6, e = (j + 1) / 7 * TAU, c = [0.72, 0.57, 0.41], t = 0.75 + 0.3 * S(), M = ven(vs(A, 1, d, -0.26), b, l * 0.5), K = ven(vs(A, 1, d, -0.04), b + (S() - 0.5) * 0.9, l), v = nrm(vs(nz, 1, smer(b), 0.6)), r0 = [0.5, 0.39, 0.28], r1 = [0.74, 0.6, 0.44], [x, y, z] = [luv('lub', 0.2, 0.1), luv('lub', 0.35, 0.5), luv('lub', 0.25, 0.9)];
+        g.triN(vs(A, 1, d, -0.16), ven(A, a, rob[j]), ven(A, e, rob[(j + 1) % 7]), nz, nrm(vs(nz, 1, smer(a), 0.8)), nrm(vs(nz, 1, smer(e), 0.8)), mul3(c, 0.8 * t), mul3(c, t), mul3(c, t), gl, gl, gl);   // (the roots and the clay they hold)
+        for (const u of [-0.26, 0.26]) g.triN(ven(A, b + u, 0.42), M, K, nrm(vs(nz, 1, smer(b + u * 4), 0.9)), v, v, r0, r1, r1, x, y, z); }
+      for (const [t, q, l] of [[0.7, 0.5, 1], [0.86, 2.3, 0.7]]) { const C = os(t, 0.06, 0), D = nrm(vs(smer(q), 1, d, 0.9)), X = nrm(kri(D, d)), Z = kri(X, D), P = (k) => vs(vs(C, 1, D, 0.2), 1, vs(X, Math.cos(k), Z, Math.sin(k)), 0.085), K = vs(C, 1, D, l + 0.2), c = [0.66, 0.55, 0.43];
+        for (let k = 0; k < 3; k++) { const a = k / 3 * TAU, b = a + TAU / 3, h = nrm(vs(vs(X, Math.cos(a + 1.05), Z, Math.sin(a + 1.05)), 1, D, 0.1)); g.triN(P(a), P(b), K, h, h, h, c, c, mul3(c, 1.3), luv('lub', 0.1, 0.1), luv('lub', 0.4, 0.1), luv('lub', 0.25, 0.8)); } }   // (two broken boughs)
+      // what has come back on the clay since: a few ferns and tufts of grass, most of them by its edges
+      for (let k = 0; k < 30; k++) { const s = s0 + (S() * 2 - 1) * (w + 1), o = lerp(bl + 0.6, 19, S()), m = plaz(0, (s + T.startS) / T.ds, o), h = 0.3 + 0.42 * S(), c = mul3([1, 1.02, 0.84], 0.85 + S() * 0.4); if (m < 0.2 || (m > 0.9 && S() < 0.7)) continue;
+        const P = at(s, o), q = crAt(s + T.startS), f = [q.nx, 0, q.nz], N = nrm(vs(f, 0.75, GOR, 1)), G = LC.get(P[0], P[2]); if (S() < 0.5) praprot(G, S, P, h, f, N, c); else karta(G, S, P, 'trava', h * 0.9, h * 1.2, obrni(f, (S() - 0.5) * 1.6), 0.3, N, c); } }
   }
   /* The beds of the two streams, beside the road (1. 1. 2027): boulders, cobbles and moss with a dark thread of water between them, white where it falls. All in one picture seen from above, 5 m across and 10 m along, closed along the stream;
      its last fifth is bare mottled rock for the boulders that stand on it. The light in the picture comes from upstream and from +u (so the streams lay it with +u to the sun's side). Drawn here; the streams' width and look: an assumption. */
