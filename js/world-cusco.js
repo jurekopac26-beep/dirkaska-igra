@@ -105,8 +105,9 @@
     }
   }
 
-  function wall(g, W) {
-    const R = rng(W.seed * 31 + 7), P = [];
+  // a wall's line: its segments (n: the face's normal, outward) and its corners with their mitred normals (mx, mz), the face's foot and its top
+  function profil(W) {
+    const P = [];
     for (let k = 0; k + 1 < W.p.length; k += 2) P.push([W.p[k], W.p[k + 1]]);
     const n = P.length, seg = [];
     for (let i = 0; i + 1 < n; i++) { const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1], L = Math.hypot(dx, dz) || 1; seg.push({ L, tx: dx / L, tz: dz / L, nx: dz / L, nz: -dx / L }); }
@@ -124,6 +125,57 @@
     });
     for (let i = 1; i < n; i++) V[i].top = Math.max(V[i].top, V[i - 1].top - 1.6 * seg[i - 1].L / 8);   // (the top steps down no steeper than the ground's own fall)
     for (let i = n - 2; i >= 0; i--) V[i].top = Math.max(V[i].top, V[i + 1].top - 1.6 * seg[i].L / 8);
+    for (const v of V) v.top0 = v.top;   // (the model's)
+    for (const v of [V[0], V[n - 1]]) v.top = Math.min(v.top, v.foot + 0.7 + 1.3 * W.h);   // (an end over a falling bank goes down with it: the third wall's, by the road)
+    return { n, seg, V };
+  }
+
+  /* the earth the walls hold: level behind the coping, then running out to the natural ground, and heaped against both ends of each wall (the height
+     model knows no walls: their tops stand 4–6 m above it). Its height over the ground at (x, z): zid(x, z) behind the wall, konec[k](x, z) round an
+     end, vse(x, z) the highest of all; its slopes are assumed */
+  const ZASIP = 10, B0 = COPE + TERR + 0.25, polz = (u) => u <= 0 ? 1 : u >= 1 ? 0 : u < 0.2 ? 1 - 3.125 * u * u : u > 0.8 ? 3.125 * (1 - u) * (1 - u) : 1.125 - 1.25 * u;
+  function nasutje({ n, seg, V }) {
+    const N1 = API.valueNoise2(8417, 3.1), N2 = API.valueNoise2(8429, 7.3), vrh = (x, z, G, top, u) => Math.max(0, (top + 0.04 + 0.16 * N1(x, z) - G) * polz(u * (0.87 + 0.26 * N2(x, z))));
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const v of V) { x0 = Math.min(x0, v.x - 17); x1 = Math.max(x1, v.x + 17); z0 = Math.min(z0, v.z - 17); z1 = Math.max(z1, v.z + 17); }
+    const zid = (x, z) => {
+      let m = 1e9, d = -1, top = 0;   // (the nearest part of the wall: a segment or a corner; d: how far behind the face)
+      for (let i = 0; i + 1 < n; i++) {
+        const A = V[i], B = V[i + 1], s = seg[i], a = (x - A.x) * s.tx + (z - A.z) * s.tz, o = (x - A.x) * s.nx + (z - A.z) * s.nz;
+        if (a >= (i ? 0 : -1) && a <= s.L + (i + 2 < n ? 0 : 1)) { if (Math.abs(o) < m) { m = Math.abs(o); d = -o; top = lerp(A.top, B.top, clamp(a / s.L, 0, 1)); } }
+        else if (a > s.L && i + 2 < n) { const q = seg[i + 1], X = x - B.x, Z = z - B.z, h = Math.hypot(X, Z); if (X * q.tx + Z * q.tz < 0 && h < m) { m = h; d = Math.max(-o, -X * q.nx - Z * q.nz); top = B.top; } }
+      }
+      return d > 0 && d < B0 + ZASIP * 1.15 ? vrh(x, z, vrGround(x, z), top, (d - B0) / ZASIP) : 0; };
+    const konec = [[V[0], seg[0], -1], [V[n - 1], seg[n - 2], 1]].map(([v, s, k]) => { const D = clamp(1.5 * (v.top - v.foot), 7, 11), f = (x, z) => {
+      const a = ((x - v.x) * s.tx + (z - v.z) * s.tz) * k, o = (x - v.x) * s.nx + (z - v.z) * s.nz, q = Math.hypot(a, Math.max(0, o, -B0 - o)); return q < 13 ? vrh(x, z, vrGround(x, z), v.top, q / f.dolg((-B0 - o) / (q || 1))) : 0; };
+      f.dolg = (t) => lerp(D, ZASIP, sstep(0, 1, t)); f.v = v; f.s = s; f.k = k; return f; });
+    return { zid, konec, vse: (x, z) => x < x0 || x > x1 || z < z0 || z > z1 ? 0 : Math.max(zid(x, z), konec[0](x, z), konec[1](x, z)) };
+  }
+  function zasip(ctx, NAS) {   // drawn with the ground's own material (grass, bare earth where it is steep), where the road sees it
+    const T = API.T, NIZ = NIZKA, M = { position: [], normal: [], color: [], uv: [], steep: [] }, I = [], VR = NIZ ? [0.35, 0.75, 1.15] : [0.1, 0.22, 0.35, 0.5, 0.66, 0.82, 1, 1.15];
+    const blizu = (x, z) => { for (let i = 0; i < T.px.length; i += 4) if (Math.hypot(T.px[i] - x, T.pz[i] - z) < 130) return true; return false; };
+    // a sheet over f: columns of points from the wall outwards, the first of each just under the wall's top (y)
+    const list = (f, S) => { const v0 = M.steep.length, m = VR.length + 2, h = (x, z) => vrGround(x, z) + f(x, z), r = [];
+      S.forEach((C, i) => { for (let j = 0; j < m; j++) { const [x, z] = C.p[j], q = r[i * m + j] = f(x, z), c = ctx.gColAt(x, z), e = 0.4, a = h(x - e, z) - h(x + e, z), b = h(x, z - e) - h(x, z + e), l = Math.hypot(a, 2 * e, b), N = j < 2 ? [0, 1, 0] : [a / l, 2 * e / l, b / l];
+        M.position.push(x, j ? vrGround(x, z) + q - 0.12 * (1 - sstep(0, 0.2, q)) : C.y - 0.05, z); M.normal.push(...N); M.color.push(c[0], c[1], c[2]); M.uv.push(x / 10, -z / 10); M.steep.push(sstep(0.78, 0.5, N[1]));
+        if (i && j && C.z && Math.max(r[i * m + j], r[i * m + j - 1], r[i * m - m + j], r[i * m - m + j - 1]) > 0.01) { const k = v0 + i * m + j, X = (q) => M.position[q * 3], Z = (q) => M.position[q * 3 + 2];
+          for (const [a, b, c] of [[k - m - 1, k - 1, k - m], [k - 1, k, k - m]]) { const w = (Z(b) - Z(a)) * (X(c) - X(a)) - (X(b) - X(a)) * (Z(c) - Z(a)); if (w > 1e-4) I.push(a, b, c); else if (w < -1e-4) I.push(a, c, b); } } } }); };
+    WALLS.forEach((W, w) => { const { n, seg, V } = profil(W), { zid, konec } = NAS[w], S = [];
+      for (let i = 0; i + 1 < n; i++) { const A = V[i], B = V[i + 1], c = Math.ceil(seg[i].L / (NIZ ? 4 : 2));
+        for (let k = i ? 1 : 0; k <= c; k++) { const t = k / c, x = lerp(A.x, B.x, t), z = lerp(A.z, B.z, t), mx = lerp(A.mx, B.mx, t), mz = lerp(A.mz, B.mz, t), p = []; let zadnja = null;
+          for (const b of [COPE - 0.3, COPE + 0.1, ...VR.map(q => B0 + ZASIP * q)]) { const P = [x - mx * b, z - mz * b]; if (zadnja && p.length > 2 && b < B0 + ZASIP * 0.7 && zid(...P) < 0.02) p.push(zadnja), zadnja = [...zadnja]; else if (zadnja && zadnja.stop) p.push(zadnja); else p.push(zadnja = P); }
+          S.push({ p, y: lerp(A.top, B.top, t), z: S.length > 0 && blizu(x, z) }); } }
+      list(zid, S);
+      for (const f of konec) { const { v, s, k } = f, K = []; if (!blizu(v.x, v.z)) continue;
+        const kol = (b, a) => { const X = s.tx * k * Math.cos(a) + s.nx * Math.sin(a), Z = s.tz * k * Math.cos(a) + s.nz * Math.sin(a), D = f.dolg(b === B0 ? -Math.sin(a) : 0); K.push({ p: [0, 0.1, ...VR.map(q => D * q)].map(q => [v.x - s.nx * b + X * q, v.z - s.nz * b + Z * q]), y: v.top, z: K.length > 0 }); };
+        const c1 = NIZ ? 5 : 10, c2 = NIZ ? 2 : 4; for (let i = 0; i <= c1; i++) kol(0, Math.PI * (1 - i / c1)); for (let i = 1; i < c2; i++) kol(B0 * i / c2, 0); for (let i = 0; i <= c2; i++) kol(B0, -Math.PI / 2 * i / c2);
+        list(f, K); } });
+    if (!I.length) return;
+    const g = new THREE.BufferGeometry(); for (const k of Object.keys(M)) g.setAttribute(k, new THREE.Float32BufferAttribute(M[k], M[k].length / M.steep.length)); g.setIndex(I); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, ctx.out.ground.children[0].material); m.name = 'cuNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m);
+  }
+
+  function wall(g, W) {
+    const R = rng(W.seed * 31 + 7), { n, seg, V } = profil(W);
     const ston = () => { const t = 0.56 + R() * 0.16, w = (R() - 0.5) * 0.05, q = R() < 0.12 ? -0.08 : 0; return [t + 0.03 + w + q, t + 0.01 + q, t - 0.04 - w * 0.5 + q]; };
     const cope = [0.6, 0.58, 0.53], grass = [0.46, 0.5, 0.3], earth = [0.4, 0.38, 0.3];
     for (let i = 0; i + 1 < n; i++) {
@@ -439,10 +491,10 @@
     g.setDrawRange(0, SENCA); m.onBeforeRender = () => g.setDrawRange(0, Infinity); m.onAfterRender = () => g.setDrawRange(0, SENCA); }); };   // (the shadow from the trunk and a third of the leaves: half the vertices of the woods)
   evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.1, 0.86, q), v * lerp(1.04, 0.99, q), v * lerp(0.82, 1.14, q) * (0.95 + 0.1 * c)]; };   // (from olive to the blue-grey of the young ones)
   World.ext.cuscoEvkalipt = evkalipt;   // (the tree rows: world-cusco-realizem.js)
-  function nasadi(ctx) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
+  function nasadi(ctx, NAS) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
     const { out, root } = ctx, H = API.rpHash, mat = API.ownRnd(() => evkalipt.mat(out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(evkalipt(), mat, 96));
     for (let k = 0; k < MESTA.length; k += 2) { const x = MESTA[k], z = MESTA[k + 1], a = H(Math.round(x * 3), Math.round(z * 3)), b = H(Math.round(z * 5) + 17, Math.round(x * 5) - 9), c = H(Math.round(x * 7) - 31, Math.round(z * 2) + 5), h = 12 + 8 * a;
-      tk.add(x, vrGround(x, z) - 0.2, z, c * 70, h * (0.36 + 0.1 * b), h, evkalipt.ton(a * 7.3, b, c)); }
+      tk.add(x, vrGround(x, z) - 0.2 + Math.max(...NAS.map(q => q.vse(x, z))), z, c * 70, h * (0.36 + 0.1 * b), h, evkalipt.ton(a * 7.3, b, c)); }
     RASTE.length = 0; for (const L of tk.map.values()) for (let k = 0; k < L.length; k += 9) RASTE.push(L[k], L[k + 2]);
     API.ownRnd(() => { tk.addTo(root, true); evkalipt.sence(root, mat); });
   }
@@ -685,14 +737,15 @@
     animals: [],
     keepOut,
     extra: (ctx) => {
-      nasadi(ctx);
+      const NAS = WALLS.map(W => nasutje(profil(W)));
+      nasadi(ctx, NAS);
       // the landmark: the Blender model (assets/landmarks/cusco.glb, tools/znamenitost/cusco.py: the walls and the foundations, odločitev
       // 7. 12.); the walls drawn here until it has loaded (the fallback; also where fetch is missing)
       const g = new API.GB(); for (const W of WALLS) wall(g, W);
       const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
       ctx.out.landmarkFallback = fm;
       if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
-      hise(ctx); luci(ctx); const krpe = mehkeKrpe(ctx); try { API.ownRnd(() => rob(ctx, krpe.kos)); } finally { krpe(); }
+      zasip(ctx, NAS); hise(ctx); luci(ctx); const krpe = mehkeKrpe(ctx); try { API.ownRnd(() => rob(ctx, krpe.kos)); } finally { krpe(); }
       if (World.ext.cuscoDan) World.ext.cuscoDan(ctx);   // the race day beside the road (js/world-cusco-dan.js)
     },
   });
