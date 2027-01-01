@@ -160,10 +160,10 @@ Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
 
 Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191, #1585): danes ne.
 | #685 | `avti/velika-vozila-685-0101` | pet velikih vozil 15 % ceneje (odločitev 4.51), sličice vozil s celimi strehami; zagnano 4.43 |
-| Montréal | `proge/montreal-robniki-0101` | robniki in asfalt ob 8. in 9. ovinku (js/tracks/montreal.js), odločitev uporabnika; čaka na mesto |
+| Montréal | `proge/montreal-robniki-0101` | robniki in asfalt ob 8. in 9. ovinku (js/tracks/montreal.js), odločitev uporabnika; zagnano 05.07 |
 | Table mešano | `proge/table-mesano-0101` | odločitev uporabnika 1. 1. (nadomešča 717 B): CP rumeno platno na vrveh (ostane), štart siv portal z lučmi, cilj rdeč napihljiv lok, dirkališča mrežni most; popravi docs/odlocitve.md; čaka na mesto |
 
-Vrstni red ob prostem mestu: Montréal, table mešano, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
+Vrstni red ob prostem mestu: table mešano, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
 
 Končano: P19 (6cd5624f3), P2k (c6f47e3bf).
 
