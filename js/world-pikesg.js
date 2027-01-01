@@ -288,7 +288,7 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
-    if (strips.length) shade(strips[0].material, '', '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
+    if (strips.length) shade(strips[0].material, '', (full) => ROAD(full) + '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
     const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (o) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.2 ? 0 : Math.abs(o) < 7.7 ? 1 : 2); } } };
     each((g, v, si, i, r) => { if (r === 1) top[si][i] = g.position.getY(v) - T.hy[i]; });
     // Across the side roads' mouths the builder lays the windrow flat, and a gravel side road's surface starts there in one straight line, a finger's breadth above the road. The wheels drag the road's gravel out over that line:
@@ -375,7 +375,7 @@
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(/cestaProdT?\|/.test(mt.customProgramCacheKey())) : frag));
       if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( vec3( 1.12, 1.0, 0.84 ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), pgHi ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`);
       if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
@@ -384,6 +384,22 @@
   // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun the light thrown back keeps its strength low down; higher up, on open granite, it is as warm as the granite it comes from and weaker: a shoulder turned from the sun no longer comes out paler and bluer than the road.
   // The cuts high up (pgHi: bare, steep and above 140 to 300 m) stand in front of grey-brown hillsides and would look orange in that light and violet in the shade: theirs is paler in the sun and a little warmer in the shade.
   const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
+  // The road's own surface along its length, drawn over the shared gravel (js/world-cesta.js: wheel tracks, lumps, washboard, loose stones), whose variables and pictures it uses; where that layer is not on the material (NIZKA) only the tone changes.
+  // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The washboard is no stronger in the wheel tracks than beside them (it lay there like
+  // a tractor's tread). In the bends the wheels throw the gravel outwards: loose finer and paler stuff along the outer edge, over the ruts. And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
+  const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
+  const ROAD = (full) => (full ? `
+  { float pgO = vRd.x, pgR = vCgO.y * 16.0, pgL = vCgO.x * 16.0, pgF = ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.6, 7.0, abs( pgO ) ) );   // (pgR: how far the bend moves the driven line, its sign the inner side)
+    vec3 pgE = vec3( 0.3, 0.59, 0.11 ), pgC = diffuse * vColor.rgb * vec3( 1.075, 1.012, 0.955 ); pgC /= max( dot( pgC, pgE ), 0.03 );
+    vec4 pgN = texture2D( uCeN, vec2( pgL / 7.3 + 0.31, vCgS / 47.0 ) ), pgG = texture2D( uCgM, vec2( vCgS / 12.8, ( pgO + 0.185 * vCgS ) / 6.4 ) * 1.31 + 0.37 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * dot( diffuseColor.rgb, pgE ), 0.7 * ( 1.0 - vPaint ) );
+    float pgA = abs( pgL + 0.55 * ( pgN.r - 0.5 ) + 0.18 * ( ceNz.g - 0.5 ) ) - 0.78, pgP = 6.2832 * ( vCgS / 1.2 + 0.1 * pgL + 1.3 * pgN.r + 0.45 * ceNz.r ), pgT = max( ceKol, exp( - 2.0 * pgA * pgA ) );
+    float pgK = uCgK.w * uCgT.w * smoothstep( 0.45, 1.15, vCgE.z * 8.0 ) * smoothstep( 0.3, 0.62, pgN.b + 0.25 * ( ceNz.b - 0.5 ) ) * ( 0.45 + 0.55 * pgT ) * ( 1.0 - smoothstep( 0.16, 0.42, fwidth( vCgS ) ) );
+    float pgX = dot( uCgS.xz, vCgE.xy * 2.0 - 1.0 ) / max( uCgS.y, 0.35 ); pgX = ( step( 0.0, pgX ) * 2.0 - 1.0 ) * clamp( abs( pgX ), 0.45, 1.3 );
+    diffuseColor.rgb *= 1.0 + 0.6 * pgT * pgF * pgK * ( 0.14 * ( 0.5 - 0.5 * sin( pgP ) ) + 0.27 * cos( pgP ) * pgX );   // (most of the shared washboard's light and shade taken back in the tracks)
+    float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * mix( 1.12 + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 ) ), 0.85 * pgU ); }
+  ` : '') + TONE;
   const SHADOW = `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
     reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.29, 0.235, 0.15 ), vec3( 0.08, 0.055, 0.0 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
