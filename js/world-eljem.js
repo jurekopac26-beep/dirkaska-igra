@@ -36,8 +36,9 @@
     for (const k in g.attributes) { const a = g.attributes[k]; g.setAttribute(k, new THREE.BufferAttribute(a.array.slice(0, u * a.itemSize), a.itemSize, a.normalized)); }
     g.setIndex(new THREE.BufferAttribute(u > 65535 ? idx : new Uint16Array(idx), 1));
   }
+  const EJ_ZEL = 1.1;   // (the trees' colours are built this much greener and their materials take it back: NIZKA's shadow body, js/world.js treeShadow, finds the crown by its green, and these greyish leaves would bring the trunk into it)
   function ejTreeGeo(kind) {
-    const g = new GB(true), R = rng(2895 + kind), fine = !(API.LOD && API.LOD.tier === 0) && kind !== 4;
+    const g = new GB(true), R = rng(2895 + kind), fine = !(API.LOD && API.LOD.tier === 0) && kind !== 4, svet = fine || kind === 4 ? 1 : 1.6;   // (svet: on NIZKA the picture's gaps are not cut out, they only darken the crown)
     const limb = (a, b, ra, rb, n, ca, cb, v0, v1) => {   // (a round piece of trunk from a to b; u stays in the bark: the palm's picture's left half, the olive's strip at the left edge)
       const P = (p, r, m) => [p[0] + r * Math.cos(m / n * TAU), p[1], p[2] + r * Math.sin(m / n * TAU)], N = (m) => [Math.cos(m / n * TAU), 0.1, Math.sin(m / n * TAU)], U = (m, v) => [kind ? 0.006 + 0.048 * m / n : 0.02 + 0.46 * m / n, v];
       for (let k = 0; k < n; k++) { const A = P(a, ra, k), B = P(a, ra, k + 1), C = P(b, rb, k + 1), D = P(b, rb, k), n0 = N(k), n1 = N(k + 1);
@@ -64,7 +65,7 @@
       const leaf = kind === 3 ? [0.52, 0.475, 0.37] : kind === 2 ? [0.41, 0.415, 0.365] : [0.45, 0.455, 0.39], jedro = fine ? 0.42 : 0.8, m = 5, E = [0.7, -0.35], cy = kind === 3 ? 0 : 0.42, U = (k) => 0.075 + 0.415 * Math.abs((k * 0.5 + 1) % 2 - 1);
       const eno = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, kr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
       const nrm = (p, d) => { const n = eno([p[0], p[1] - cy, p[2]]); return eno([n[0] * 0.65 + d[0] * 0.35, n[1] * 0.65 + d[1] * 0.35 + 0.1, n[2] * 0.65 + d[2] * 0.35]); };
-      const ton = (y, h, t) => { const k = t * (0.66 + 0.24 * h + (kind === 3 ? 0.9 * y - 0.1 : 0.9 * (y - 0.55))); return leaf.map(v => clamp(v * k, 0.05, 1)); };
+      const ton = (y, h, t) => { const k = t * svet * (0.66 + 0.24 * h + (kind === 3 ? 0.9 * y - 0.1 : 0.9 * (y - 0.55))); return leaf.map(v => clamp(v * k, 0.05, 1)); };
       const lobe = (x, y, z, r, sy, t, n) => {   // (n sprays out of it)
         const ph = R() * TAU, u0 = R() * 2, v0 = R(), q = Array.from({ length: 2 * m + 1 }, () => 1 + (R() - 0.5) * 0.5);
         const pt = (a, e, k, s) => { const d = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], p = [x + d[0] * r * s, y + d[1] * r * s * sy, z + d[2] * r * s]; return { p, n: nrm(p, d), c: ton(p[1], d[1], t * (s === 1 ? jedro : 1)), u: [U(k + u0), v0 + e * 0.6] }; };
@@ -92,7 +93,8 @@
         else lobe(0.02, old ? 0.72 : 0.78, 0.02, 0.22, 0.85, 1.05, 2);
       }
     }
-    const geo = g.geometry(); geo.userData.treeH = 1; geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(), C = geo.attributes.color; for (let k = 0; k < C.count; k++) C.setY(k, C.getY(k) * EJ_ZEL);
+    geo.userData.treeH = 1; geo.computeBoundingSphere(); return geo;
   }
   const ejPlatno = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d')]; };
   const ejSlika = (cv) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
@@ -899,7 +901,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
 
     /* ---- the trees, within 60 m of the road only: the olive groves in their rows on the plain, palms, bushes on the scrub,
        palms and olives between the houses; the ground under the crowns turns to leaf litter (G.cov) ---- */
-    const tMat = new THREE.MeshLambertMaterial({ map: ownTex(ejListje()), vertexColors: true, alphaTest: API.LOD && API.LOD.tier === 0 ? 0 : 0.42 }), pMat = new THREE.MeshLambertMaterial({ map: ownTex(ejPalma()), vertexColors: true });
+    const zel = new THREE.Color(1, 1 / EJ_ZEL, 1), tMat = new THREE.MeshLambertMaterial({ color: zel, map: ownTex(ejListje()), vertexColors: true, alphaTest: API.LOD && API.LOD.tier === 0 ? 0 : 0.42 }), pMat = new THREE.MeshLambertMaterial({ color: zel, map: ownTex(ejPalma()), vertexColors: true });
     const WIND = { value: 0 }; out.dyn.wind = WIND;
     tMat.onBeforeCompile = (sh) => {
       sh.uniforms.uWind = WIND;
@@ -975,6 +977,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
       }
     }
     for (const t of TK) t.addTo(root, true);
+    root.traverse(o => { if (o.isInstancedMesh && (o.material === tMat || o.material === pMat)) for (const c of [o.geometry.attributes.color, o.instanceColor]) if (c) c.noSeason = true; });   // (olives and date palms are evergreen: the seasons leave them as built; on the meshes, IChunks builds its own copy of the shape)
 
     /* ---- the walls of OSM by the road (within 30 m; the fences are left out): a whitewashed wall along each line ---- */
     for (const [k, fl] of LD.walls) {
