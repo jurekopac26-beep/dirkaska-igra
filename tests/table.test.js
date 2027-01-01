@@ -24,7 +24,7 @@ const SAMPLE = ['tianmen', 'spa', 'hiva', 'kotor', 'montreal', 'pikes', 'canarie
 const DEEP = 0.25, HIGH = 1.5;
 const THROUGH = { bathurst: '0R', montreal: '0L 0R', zurich: '0L 0R', ella: '5L', katu: '1L', kotor: '2R 3L' };   // (a pit wall and a gantry that were there before, a fence's posts, a rock beside the post, the finish's red board right by the post at Katu)
 // a leg's own room: what reaches more than LOW over the ground there (so not a guard rail or the foot of a wall) stands in the leg
-const LOW = 0.9, STANDS = {};
+const LOW = 1.05, STANDS = { kildare: '0R', zandvoort: '0R', sosnova: '0R' };   // (the tower on the pit wall, between the panels of its fence; the fence's leaning top beside the tower)
 const leg = (f, a, l) => { const d = Math.min(Math.abs(a - f.aL), Math.abs(a - f.aR)); return f.look === 'arch' ? Math.hypot(d, l) < f.r - 0.15 : f.look === 'portal' ? Math.max(d, Math.abs(l)) < 0.2 : f.look === 'bridge' && d < 0.2 && Math.abs(l) < 0.35; };
 const around = ({ T, out, scene, THREE }) => {
   const tb = out.table, own = new Set(tb.fr.map(f => f.mesh)), all = [], soft = new Set(), M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3()), s = new THREE.Vector3();

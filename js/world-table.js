@@ -185,8 +185,8 @@
   const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
   // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL, aR = the left and the right leg (an arch's: at least so far out)
-  // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach; Bathurst, Biķernieki, Kågeröd: the officials' desk and chairs right behind the barrier)
-  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, bikernieki: { 0: { aL: -10.6 } }, kagerod: { 0: { aR: 10.6 } } };
+  // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach; Bathurst, Biķernieki, Kågeröd: the officials' desk and chairs right behind the barrier; Koror: spectators right behind the leg; Pembrey: the catch fence farther out than elsewhere)
+  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, bikernieki: { 0: { aL: -10.6 } }, kagerod: { 0: { aR: 10.6 } }, koror: { 1: { r: 0.6 } }, pembrey: { 0: { aL: -12.9 } } };
   const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
@@ -232,8 +232,9 @@
   };
   portal.cells = (f) => [{ key: f.k, W: 260, H: 130, q: 1.6, paint: PAINT.start }];
   // ---------------------------------------------------------------- a road's finish: a red inflatable arch, a tube sewn of short pieces (a seam draws it in), its feet weighted and tied down
+  const corner = (r) => Math.min(1.1, r + 0.35);   // the arch's cut corner: less of it on a thin tube, whose leg stands closer to the barrier (the free height there)
   const arch = (g, E) => {
-    const lo = E.lo, r = E.r, ch = 1.1, u = 4.6 + r, aL = E.aL, aR = E.aR, q = E.cell, SK = 1.0824; for (const sd of [-1, 1]) { shelf(g, E, sd, 2 * r + 0.6, -1.2); if (!lo) tripod(g, E, -r - 0.65, sd); }
+    const lo = E.lo, r = E.r, ch = corner(r), u = 4.6 + r, aL = E.aL, aR = E.aR, q = E.cell, SK = 1.0824; for (const sd of [-1, 1]) { shelf(g, E, sd, 2 * r + 0.6, -1.2); if (!lo) tripod(g, E, -r - 0.65, sd); }
     const low1 = (a) => E.min(a, 0, r) - 0.15, bL = low1(aL), bR = low1(aR);
     const ring = [], put = (a, y, wa, wu, s, t, seam) => ring.push([a, y, wa, wu, s, t, seam]), leg = (a, b, sd, dn) => { const n = lo ? 1 : 4, y1 = u - ch; for (let j = 0; j <= 2 * n; j++) { if (lo && j === 1) continue; const f = dn ? 1 - j / (2 * n) : j / (2 * n); put(a, mix(b, y1, f), sd, 0, 1, undefined, !(j % 2)); } };
     leg(aL, bL, -1); ring[ring.length - 1].splice(2, 3, -Math.cos(Math.PI / 8), Math.sin(Math.PI / 8), SK); put(aL + ch, u, -Math.sin(Math.PI / 8), Math.cos(Math.PI / 8), SK, 0, true);
@@ -248,7 +249,7 @@
     if (!lo) { const z = r + 1, x = E.out(aR + 0.3, z, 0.31), y = E.gr(x, z); if (E.clear(x, z, 0.35)) { g.box(x, y, z, 0.62, 0.55, 0.5, [0.8, 0.62, 0.12], { top: [0.86, 0.7, 0.2] }); g.tube([x, y + 0.28, z - 0.2], [aR + 0.15, y + 0.3, r * 0.9], 0.13, CASE, 6); } }   // the blower
     E.low = Math.min(bL, bR); E.sh.push(['box', aL, 0, 1.8 * r, u], ['box', aR, 0, 1.8 * r, u], ['beam', aL + 0.6, aR - 0.6, u - 0.9 * r, 1.8 * r, 1.8 * r]);
   };
-  arch.cells = (f) => { const W = Math.round((f.aR - f.aL - 2.2) * 100); return [{ key: f.k, W, H: Math.round(218 * f.r), q: Math.min(0.85, 2040 / W), paint: PAINT.arch }]; };
+  arch.cells = (f) => { const W = Math.round((f.aR - f.aL - 2 * corner(f.r)) * 100); return [{ key: f.k, W, H: Math.round(218 * f.r), q: Math.min(0.85, 2040 / W), paint: PAINT.arch }]; };
   // ---------------------------------------------------------------- a circuit: a steel lattice bridge over the whole track, its board on it, the lamps under its middle
   const tower = (g, E, a, d, y1) => {   // one leg: a steel lattice on a concrete footing, or on the pit wall; slim where there is little room
     const sd = a < 0 ? -1 : 1, on = E.wall === sd, sl = E.near(sd), w = on || sl ? 0.44 : 0.8, e = sl ? 0.16 : 0.7, lo = E.lo, b = on ? -0.3 : Math.min(E.gr(a, 0), E.gr(a, -0.6), E.gr(a, 0.6)), f = on ? b : b + 0.34; E.low = Math.min(E.low === undefined ? 1e9 : E.low, b);
