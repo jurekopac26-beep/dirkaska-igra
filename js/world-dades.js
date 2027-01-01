@@ -164,10 +164,25 @@
       floor: out.propFloor, skip: (i) => { const s = i * T.ds; return s < sA || s > sB; } });
   }
 
+  function dMarks(root) {   // the tyre marks (out.ownMarks: instead of js/world.js's tyreMarks, which drew dark pairs of bands almost without a break on a road as winding as this): on a mountain road only a faint pair or two over the last metres before the hard bends
+    const N = T.N, v = T.speedProfile(16.5, 13, 85), R = rng(4761), cells = new Map(), lim = T.w - 0.7, falls = (i) => i >= 0 && i < N - 1 && v[i + 1] < v[i] - 0.005;
+    const cell = (p) => { const k = Math.floor(p[0] / 256) + ',' + Math.floor(p[2] / 256); let g = cells.get(k); if (!g) cells.set(k, g = new GB(false, true)); return g; };
+    const streak = (i0, n, off, a0) => { let prev = null;
+      for (let k = 0; k <= n; k++) { const i = i0 + k; if (i < 1 || i > N - 2) { prev = null; continue; }
+        const f = k / n, a = a0 * Math.min(1, f / 0.35, (1 - f) / 0.15) * (0.4 + 0.6 * f), o = clamp((T.gl || T.rl)[i] + off, -lim, lim), at = (q) => [T.px[i] + T.nx[i] * q, T.hy[i] + 0.03, T.pz[i] + T.nz[i] * q], l = at(o - 0.1), r = at(o + 0.1);
+        if (prev && prev.a + a > 0.005) cell(l).quadUp(prev.l, prev.r, r, l, [[0.06, 0.06, 0.06, prev.a], [0.06, 0.06, 0.06, prev.a], [0.06, 0.06, 0.06, a], [0.06, 0.06, 0.06, a]]);
+        prev = { l, r, a }; } };
+    for (let i = 0; i < N - 1; i++) { if (!falls(i) || falls(i - 1)) continue;   // (the first sample of each run of falling pace)
+      let j = i; while (falls(j)) j++;
+      const nb = Math.min(j - i, Math.round(26 / T.ds)); if (v[i] - v[j] < 14 || nb < 6) continue;
+      for (let c = 0, m = 1 + Math.floor(R() * 2); c < m; c++) { const lat = (R() - 0.5) * 0.7, s0 = Math.floor(R() * nb * 0.35), a = 0.07 + R() * 0.05; for (const q of [-0.72, 0.72]) streak(j - nb + s0, nb - s0, lat + q, a); } }
+    const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    for (const g of cells.values()) { if (g.empty) continue; const m = new THREE.Mesh(g.geometry(), mat); m.name = 'tyremarks'; m.renderOrder = 1; m.matrixAutoUpdate = false; root.add(m); }
+  }
   function buildDades(scene, tex, opts) {
     const R = rng(4711), N = T.N, w = T.w, dens = opts.density || 1, def = T.def, PI = Math.PI;
     const root = new THREE.Group(); scene.add(root);
-    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], dust: [0.66, 0.5, 0.38] };
+    const out = { root, dyn: {}, groundH: caGround, camFloor: caGround, props: [], farClip: true, ownTex: [], ownMarks: true, dust: [0.66, 0.5, 0.38] };
     vrPrep();
     const P = API.VR, iE = N - 1, sStart = T.startS, sFin = T.finishS, base = P.D.base;
     P.c1 = valueNoise2(911, 150); P.c2 = valueNoise2(912, 64); P.c3 = valueNoise2(913, 90); P.c4 = valueNoise2(914, 120); P.c5 = valueNoise2(915, 26);
@@ -231,6 +246,13 @@
         const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
         const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl }; }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;
+      const add = [], nE = 9;   // (past each end of a wall its face leans back more and more until it lies in the slope between the legs, as js/world-tatev.js's: no step into the terrain's 5 m grid, no open pit behind it)
+      for (let i = 1; i < N - 1; i++) if (a[i]) for (const d of [-1, 1]) if (!a[i + d]) for (let e = 1; e <= nE; e++) { const j = i + d * e; if (j < 1 || j > N - 2 || a[j]) break;
+        const bar = side > 0 ? T.br[j] : T.bl[j], o0 = bar + 0.42; let oL = -1, hl = 0;
+        for (let o = o0 + 0.5; o < o0 + 26; o += 0.25) { const n = vrNear(T.px[j] + T.nx[j] * side * o, T.pz[j] + T.nz[j] * side * o); if (n.i >= 0 && Math.abs(n.i - j) * T.ds > 14 && n.dd < 0.5 && T.hy[n.i] < T.hy[j] - 0.6) { oL = o; hl = T.hy[n.i]; break; } }
+        if (oL < 0) break; const H = T.hy[j] - hl, t = e / (nE + 1), ob = Math.max(o0, lerp(Math.min(o0 + 0.05 * H, oL - 0.5), oL - 0.3, t));
+        add.push([j, { p: [[o0, -0.08], [ob, -H - 0.45]], o1: Math.max(ob + 0.8, oL + 0.4), hl, ext: t }]); }
+      for (const [j, b] of add) if (!a[j] || a[j].ext > b.ext) a[j] = b;
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
@@ -239,7 +261,8 @@
       const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC));
       if (Lq) for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, side = si ? 1 : -1, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i];
         if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds * 0.75) continue;
-        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - 6 || o > b.o1) continue;
+        const o = (dx * T.nx[i] + dz * T.nz[i]) * side; if (o < b.p[0][0] - (b.ext ? 1.5 : 6) || o > b.o1) continue;
+        if (b.ext) { const y = b.hl - 0.35 + (T.hy[i] - b.hl) * clamp(1 - (o - b.p[0][0]) / Math.max(0.1, b.p[1][0] - b.p[0][0]), 0, 1); if (y < h) h = y; continue; }   // (past the wall's end: the ground just under its leaning face)
         if (b.hl - 0.35 < h) h = b.hl - 0.35; }
       const r = rivNear(x, z);   // the river's bed: a shallow channel with gentle banks, where the valley floor lies near the water (not the slot under the ledge)
       if (r.k >= 0 && r.d < 22) { const t = r.lv - 0.6 + Math.max(0, r.d - 3.2) * 0.42; if (t < h && h - r.lv < 9) h = t; }
@@ -282,20 +305,20 @@
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the wall's coping, then the bank)
       if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };
+      return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.1), lift(bar + 0.72, -0.16), [bar + 1.15, gAt(bar + 1.15) + 0.05], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (a level shoulder that carries the parapet, then down onto the ground as it is: a ditch there lay under the terrain, which cut through it in a jagged line, and its outer lip stood in the air over the slopes)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     let nWall = 0;
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
-      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.82 - 0.12 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k * 1.02, k, k * 0.97]; };
+      const shade = (i, o) => { const rl = T.rl[i]; let k = 0.82 - 0.045 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.86) k -= 0.05; k *= 0.96 + 0.08 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5); return [k * 1.02, k, k * 0.97]; };
       const wht = [0.94, 0.93, 0.88], gc = [0.6, 0.5, 0.41], wallC = [0.6, 0.45, 0.34], copeC = [0.7, 0.58, 0.47];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
-          if (k === 4) return dGCol(x, z);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return dCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(); })); } return a; });
+          if (k > 2) return dGCol(x, z);   // (on the ground: the terrain's own colour)
+          const c = dCol(x, z, T.hy[i] + y, 1, Math.max(0, o - bar)).slice(); if (k === 2) { const g = dGCol(x, z); for (let q = 0; q < 3; q++) c[q] = (c[q] + g[q]) / 2; } return c; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const solid = (s) => hairS.some(h => Math.abs(s - h) < 55), dashOn = (s) => solid(s) || (s % 9) < 3;
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
@@ -328,6 +351,7 @@
       for (const s0 of T.cpS) { const a = atSf(s0 - 0.25, -w + 0.1), b = atSf(s0 - 0.25, w - 0.1), c = atSf(s0 + 0.25, w - 0.1), d = atSf(s0 + 0.25, -w + 0.1), y = (p) => T.hy[p[3]] + 0.042;
         gw2.quadUp([a[0], y(a), a[1]], [b[0], y(b), b[1]], [c[0], y(c), c[1]], [d[0], y(d), d[1]], [wht, wht, wht, wht]); }
       tex.checker.repeat.set(1, 1); addM(gq, new THREE.MeshLambertMaterial({ map: tex.checker })); addM(gw2, lMat);
+      dMarks(root);
     }
 
     /* ---- scenery (vertex coloured, 110 m chunks) ---- */
