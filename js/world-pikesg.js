@@ -338,7 +338,7 @@
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying float vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag); };
-    mt.customProgramCacheKey = function () { return k.call(this) + 'w'; };
+    mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
   const GROUND = ['attribute float aGr;\nvarying float vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( dot( vColor, pgK ), 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.2 ) * dot( diffuseColor.rgb, pgK ), smoothstep( 0.1, 0.75, vGr ) * ( 1.0 - pkW ) );
