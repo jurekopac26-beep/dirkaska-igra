@@ -243,22 +243,22 @@ Največje razlike do resnične proge in kaj je zdaj v igri:
 
 Na nastavitvi NIZKA ostanejo preprosta tla in drevesa; barve trat, peščeni rob in zeleni iglavci so tudi tam.
 
-**Meritve osmega kroga.** Barva trat na sliki igre (rdeča/zelena in modra/zelena), prej → zdaj: 1.050 m levo 0,70/0,44 → 0,94/0,65; 1.050 m desno 0,86/0,35 → 0,89/0,59; 3.200 m levo 0,71/0,41 → 0,78/0,56. Satelit: suhe trate (NDVI 0,3–0,5) ~1,00/0,88, srednje (0,5–0,7) 0,93–0,99/0,77–0,85, zelene (0,7–0,8) 0,85–0,88/0,75–0,77; igra ostaja nekoliko toplejša. Telefon (NIZKA, `tests/browser/perf.test.mjs`): povprečno 166 klicev risanja (največ 202), 373 tisoč oglišč (največ 449 tisoč), JS 2,93 ms na sličico, brez napak. VISOKA, suh dan, tisoč oglišč / klici:
+**Meritve osmega kroga.** Barva trat na sliki igre (rdeča/zelena in modra/zelena), prej → zdaj: 1.050 m levo 0,70/0,44 → 0,94/0,65; 1.050 m desno 0,86/0,35 → 0,89/0,59; 3.200 m levo 0,71/0,41 → 0,78/0,56. Satelit: suhe trate (NDVI 0,3–0,5) ~1,00/0,88, srednje (0,5–0,7) 0,93–0,99/0,77–0,85, zelene (0,7–0,8) 0,85–0,88/0,75–0,77; igra ostaja nekoliko toplejša. Telefon (NIZKA, `tests/browser/perf.test.mjs`): povprečno 166 klicev risanja (največ 202), 373 tisoč oglišč (največ 452 tisoč), JS 2,94 ms na sličico, brez napak. VISOKA, suh dan, tisoč oglišč / klici:
 
 | mesto | prej | zdaj |
 |---|---|---|
 | 60 m | 473 / 105 | 503 / 106 |
-| 450 m | 330 / 113 | 415 / 113 |
+| 450 m | 330 / 113 | 411 / 113 |
 | 800 m | 419 / 106 | 613 / 106 |
 | 1.050 m | 831 / 147 | 926 / 147 |
 | 1.250 m | 505 / 109 | 640 / 109 |
 | 1.925 m | 470 / 114 | 649 / 114 |
 | 2.250 m | 509 / 125 | 812 / 125 |
 | 2.420 m | 524 / 126 | 810 / 126 |
-| 3.200 m | 473 / 115 | 564 / 115 |
-| 3.450 m | 769 / 134 | 788 / 134 |
+| 3.200 m | 473 / 115 | 566 / 115 |
+| 3.450 m | 769 / 134 | 798 / 134 |
 
-**Golden** (osveži jure.kopac26, tu ni spremenjen): `tests/golden/perf.json`, `bikernieki`: `calls` 168 → 166, `kverts` 385 → 373, `maxKverts` 456 → 449, `maxCalls` ostane 202, `jsMs` po stroju. `tests/golden/proge/bikernieki.json` se ne spremeni (potek, širina in vožnja so isti).
+**Golden** (osveži jure.kopac26, tu ni spremenjen): `tests/golden/perf.json`, `bikernieki`: `calls` 168 → 166, `kverts` 385 → 373, `maxKverts` 456 → 452, `maxCalls` ostane 202, `jsMs` po stroju. `tests/golden/proge/bikernieki.json`, `world.bikernieki`: `verts` 986.177 → 989.450, `world` in `groups` za `-:MeshLambertMaterial` (57 kosov tal, 12 pasti, 280 množic dreves), `osmWays`, `robMehki` in `robPoti`; do osvežitve je zato `tests/browser/world.test.mjs` pri tej progi rdeč. Število mrež (760), primerkov v množicah (17.266), predmetov (62) in gledalcev (30) ostane, `sim` in `races` tudi (potek, širina in vožnja so isti).
 
 **Slike:** veja `slike/bikernieki-P18-0101`, deset parov prej/potem (60, 450, 800, 1.050, 1.250, 1.925, 2.250, 2.420, 3.200 in 3.450 m), opis v `slike.md`.
 
