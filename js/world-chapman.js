@@ -162,7 +162,7 @@
       ['d *= 1.0 + 1.2 * g;', 'vChG = ( 1.0 - smoothstep( 0.2, 0.7, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); d *= 1.0 + 1.2 * g;']];
     const F = [['uniform float k3Wet;', 'varying float vChG; uniform float k3Wet;'], ['k3Nr = 1.0 - fr,', 'k3Nr = ( 1.0 - fr ) * ( 1.0 - vChG ),'],
       ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * vChG );'],   // (9 levels up: the picture's mean)
-      ['( 0.1 + 0.9 * fr )', '( 0.1 + 0.9 * max( fr, vChG ) )'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
+      ['- t ) / k3Fa +', '- t ) / max( k3Fa, vChG ) +'], ['k3Rock( vK3a.w, false );', 'mix( k3Rock( vK3a.w, false ), vec3( 1.0 ), 0.7 * vChG );'], ['af = ( k3Al - af ) * 0.45;', 'af = ( k3Al - af ) * ( 0.45 - 0.36 * vChG );'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
       ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), vChG * smoothstep( 0.1, 0.3, c ) ) );']];
     const put = (t, L) => L.reduce((a, [x, y]) => a.replace(x, y), t);
     Object.defineProperty(mat, 'onBeforeCompile', { configurable: true, enumerable: true, get: () => fn, set: f => { fn = function (sh, r) { f.call(this, sh, r);
@@ -263,26 +263,32 @@
       const g = m.geometry, P = g.attributes.position, X = g.index && g.index.array, n = X ? X.length : P.count; if (n < N * 5 || one.get(g) > 1 || g.drawRange.start || g.drawRange.count !== Infinity || P.usage !== THREE.StaticDrawUsage || Object.keys(g.morphAttributes).length) return;
       const k = Math.ceil(n / N), B = new Float32Array(k * 6), A = P.array;
       for (let r = 0; r < k; r++) { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let q = r * N, e = Math.min(n, q + N); q < e; q++) { const o = (X ? X[q] : q) * 3, x = A[o], y = A[o + 1], z = A[o + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } B.set([x0 - 1, y0 - 1, z0 - 1, x1 + 1, y1 + 1, z1 + 1], r * 6); }   // (a metre round each: what sways)
-      L.push({ m, g, n, k, B }); });
+      L.push({ m, g, n, k, B, R: (m.userData.reach || 0) ** 2 }); });
     const cut = (F, B, o) => { for (const p of F.planes) { const a = p.normal; if (a.x * B[a.x > 0 ? o + 3 : o] + a.y * B[a.y > 0 ? o + 4 : o + 1] + a.z * B[a.z > 0 ? o + 5 : o + 2] + p.constant < 0) return false; } return true; };
+    const near = (M, B, o, R) => { let d = 0; for (let j = 0; j < 3; j++) d += Math.max(B[o + j] - M[12 + j], 0, M[12 + j] - B[o + j + 3]) ** 2; return d < R; };   // (userData.reach: a run farther than that from the camera isn't drawn)
     const whole = () => { if (!all) for (const e of L) e.g.setDrawRange(0, Infinity); all = true; };
     const prev = out.dyn.afterCam, pose = out.dyn.ext;
     out.dyn.ext = (t, car, cam, race) => { if (pose) pose(t, car, cam, race); if (!cam) whole(); };   // (no camera: as built)
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); if (LOD.tier < 2) return whole(); all = false;
       fr.setFromProjectionMatrix(pm.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix)); let sh = null;
       if (sun && sun.castShadow) { const c = sun.shadow.camera, p = sun.position; lk.lookAt(p, sun.target.position, c.up); lk.setPosition(p); fs.setFromProjectionMatrix(pm.copy(lk).invert().premultiply(c.projectionMatrix)); sh = fs; }
-      for (const e of L) { const { m, B, k } = e; if (!m.visible || !m.layers.mask) continue; const s = m.castShadow ? sh : null, see = (r) => cut(fr, B, r * 6) || s && cut(s, B, r * 6); let a = 0, b = k - 1;
+      for (const e of L) { const { m, B, k } = e; if (!m.visible || !m.layers.mask) continue; const s = m.castShadow ? sh : null, see = (r) => (!e.R || near(cam.matrixWorld.elements, B, r * 6, e.R)) && cut(fr, B, r * 6) || s && cut(s, B, r * 6); let a = 0, b = k - 1;
         while (a < k && !see(a)) a++; while (b > a && !see(b)) b--; e.g.setDrawRange(a * N, a < k ? (b - a + 1) * N : 0); } };
     out.ranges = L;
   }
-  function chRecut(root, S, pick) {   // (VISOKA) the picked meshes joined by material (and name, order, shadow) and cut anew into squares of S m: the same triangles in the same order, in fewer draw calls or fewer of them drawn outside the picture
+  function chAlong(T) {   // the track's point (of every fourth one) nearest to a place, by cells of 8 m: the order in which a joined mesh's triangles are laid, so that what chRange draws is the stretch in the picture and not the whole square
+    const by = new Map(), n = T.px.length;
+    return (x, z) => { const u = Math.floor(x / 8), w = Math.floor(z / 8), k = u * 16384 + w; let b = by.get(k); if (b === undefined) { let d = 1e18; const X = u * 8 + 4, Z = w * 8 + 4; for (let i = 0; i < n; i += 4) { const a = (T.px[i] - X) ** 2 + (T.pz[i] - Z) ** 2; if (a < d) { d = a; b = i; } } by.set(k, b); } return b; };
+  }
+  function chRecut(root, S, pick, along) {   // (VISOKA) the picked meshes joined by material (and name, order, shadow) and cut anew into squares of S m: the same triangles in the same order (along: in their order along the track), in fewer draw calls or fewer of them drawn outside the picture
     const by = new Map(), I4 = new THREE.Matrix4(), same = (m) => m.type === 'MeshLambertMaterial' && m.transparent && !m.map && m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile ? ['fade', m.color.getHex(), m.opacity, m.side, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.vertexColors].join() : m.uuid;   // (same: each pass's soft patches have a material of their own with the same settings)
     root.updateMatrixWorld(true);
     root.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !pick(m) || !m.matrixWorld.equals(I4) || Array.isArray(m.material)) return; const g = m.geometry, a = Object.keys(g.attributes).sort().map(n => n + g.attributes[n].itemSize).join(); const k = [m.name, same(m.material), m.renderOrder, m.castShadow, m.receiveShadow, m.visible, !!g.index, a].join('|'); (by.get(k) || by.set(k, []).get(k)).push(m); });
     for (const L of by.values()) { const cells = new Map(), names = Object.keys(L[0].geometry.attributes), p = L[0].parent;
       L.forEach((m, u) => { const g = m.geometry, P = g.attributes.position.array, X = g.index ? g.index.array : null, n = X ? X.length : P.length / 3;
-        for (let q = 0; q < n; q += 3) { const a = X ? X[q] : q, b = X ? X[q + 1] : q + 1, c = X ? X[q + 2] : q + 2, k = Math.floor((P[a * 3] + P[b * 3] + P[c * 3]) / 3 / S) + ',' + Math.floor((P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3 / S); (cells.get(k) || cells.set(k, []).get(k)).push(u, a, b, c); } });
-      for (const T of cells.values()) { const map = new Map(), src = [], I = [], ix = !!L[0].geometry.index;
+        for (let q = 0; q < n; q += 3) { const a = X ? X[q] : q, b = X ? X[q + 1] : q + 1, c = X ? X[q + 2] : q + 2, x = (P[a * 3] + P[b * 3] + P[c * 3]) / 3, z = (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3, k = Math.floor(x / S) + ',' + Math.floor(z / S), C = cells.get(k) || cells.set(k, []).get(k); C.push(u, a, b, c); if (along) (C.s || (C.s = [])).push(along(x, z)); } });
+      for (let T of cells.values()) { const map = new Map(), src = [], I = [], ix = !!L[0].geometry.index;
+        if (T.s) { const s = T.s, o = s.map((v, i) => i).sort((i, j) => s[i] - s[j] || i - j), R = []; for (const i of o) R.push(T[i * 4], T[i * 4 + 1], T[i * 4 + 2], T[i * 4 + 3]); T = R; }
         for (let q = 0; q < T.length; q += 4) for (let e = 1; e < 4; e++) { const k = T[q] * 4194304 + T[q + e]; let v = ix ? map.get(k) : undefined; if (v === undefined) { v = src.length / 2; src.push(T[q], T[q + e]); if (ix) map.set(k, v); } if (ix) I.push(v); }
         const g = new THREE.BufferGeometry(), nv = src.length / 2;
         for (const name of names) { const z = L[0].geometry.attributes[name].itemSize, A = new Float32Array(nv * z); for (let v = 0; v < nv; v++) { const B = L[src[v * 2]].geometry.attributes[name].array, o = src[v * 2 + 1] * z; for (let j = 0; j < z; j++) A[v * z + j] = B[o + j]; } g.setAttribute(name, new THREE.BufferAttribute(A, z)); }
@@ -1325,12 +1331,12 @@
           const s = hs(u, v, 27 + e), rr = (0.45 + 0.75 * s * s) * (CB / 1.7) * (0.7 + 0.3 * m) * (far > 1 ? 1.28 : 1), H = LEAF[Math.floor(hs(u, v, 29 + e) * 5.999)], c = [0, 1, 2].map(j => mix(o => o.c[j]) * 0.3 + H[j] * 0.7);
           crown(M, x, z, rr, rr * (0.75 + 0.5 * hs(u, v, 31 + e)), c, far, u * 3 + v * 7 + e); nCrown++; }
       }
-      let n = 0; for (const M of pieces.values()) { if (!M.i.length) continue; const g = new THREE.BufferGeometry(), to = new Map(); M.i = M.i.map(i => { let k = to.get(i); if (k === undefined) to.set(i, k = to.size); return k; });   // (only the points some triangle uses)
+      let n = 0; for (const [, M] of [...pieces].sort((a, b) => a[0] - b[0])) { if (!M.i.length) continue; const g = new THREE.BufferGeometry(), to = new Map(); M.i = M.i.map(i => { let k = to.get(i); if (k === undefined) to.set(i, k = to.size); return k; });   // (only the points some triangle uses)
         const nv = to.size, pick = (a, z) => { const o = new Float32Array(nv * z); for (const [i, k] of to) for (let j = 0; j < z; j++) o[k * z + j] = a[i * z + j]; return o; };
         for (const [k, a, z] of [['position', pick(M.p, 3), 3], ['color', pick(M.c, 3), 3], ['uv', pick(M.t.map(q => q * 2.3), 2), 2], ['steep', pick(M.h.map(h => -0.02 - 0.98 * clamp(h / 0.35, 0, 1)), 1), 1]]) g.setAttribute(k, new THREE.BufferAttribute(a, z));
         g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeVertexNormals(); g.computeBoundingSphere(); n += M.i.length;
         { const A = g.attributes.normal; for (const [i, N] of M.n) { const k = to.get(i); if (k === undefined) continue; const v = [A.getX(k) * 0.55 + N[0] * 0.3, A.getY(k) * 0.55 + N[1] * 0.3 + 0.35, A.getZ(k) * 0.55 + N[2] * 0.3], l = Math.hypot(...v) || 1; A.setXYZ(k, v[0] / l, v[1] / l, v[2] / l); } }   // (leaves let the light through: a crown lit as a smooth ball read as a boulder)
-        const m = new THREE.Mesh(g, tMat); m.name = 'chCarpet'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
+        const m = new THREE.Mesh(g, tMat); m.name = 'chCarpet'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = true; root.add(m); }   // (noAO: the crowns' feet are dark of themselves)
       for (const o of out.ground ? out.ground.children : []) {   // between the bushes: shaded soil, and a dark cleft where the ground rises behind a rock wall's foot: the slope's pale rock showed through there as bright plates
         const A = o.isMesh && !o.name ? o.geometry.attributes : null; if (!A || !A.color || !A.steep) continue;
         for (let k = 0; k < A.position.count; k++) { const x = A.position.getX(k), z = A.position.getZ(k), c = nodes.get(Math.round((z - G.z0) / VRC) * 8192 + Math.round((x - G.x0) / VRC)), m = c ? c.m * sstep(0.15, 1.5, c.e) * glade(x, z) : 0; if (!c || (!c.w && m < 0.02)) continue; const f = c.w ? [0.72, 0.72, 0.72] : [0.86, 0.84, 0.8].map(v => 1 + (v - 1) * m);
@@ -1361,12 +1367,13 @@
           if (hd > LOD.radius(70) && ((Math.floor(xx / SP) + Math.floor(zz / SP)) & 1)) continue;
           const c = vrLC(x, z), y0 = chGround(x, z), A = y0 + base, sl = chSlope(x, z);
           if (A < 4 || c === 4 || c === 5) continue;
+          const gb = sstep(0.56, 0.74, 0.62 * P.n3(x * 1.1 + 15, z * 1.1 - 60) + 0.38 * P.n4(x + 33, z)) * sstep(25, 50, hd);   // (the boulders lie in groups, below a broken edge or along a gully, with bare slope between them; by the road as they were)
           let kind = -1;
           if (c === 2) kind = r1 < 0.16 ? 5 : r1 < 0.4 ? 1 : hd > 55 || r1 > 0.8 ? -1 : r1 < 0.56 ? 0 : r1 < 0.7 ? 6 : 1;   // (close to the road the ground under the pines carries its undergrowth: painted on the slope alone it read, seen along the slope, as streaks)
           else if (c === 3) kind = r1 < 0.06 ? 5 : r1 < 0.12 ? 1 : hd > 45 || r1 > 0.4 ? -1 : r1 < 0.26 ? 0 : 1;
-          else if (c === 0) kind = r1 < 0.05 ? 3 : r1 < 0.1 ? 0 : -1;
+          else if (c === 0) { const q = 0.05 - 0.03 * sstep(25, 50, hd) + 0.16 * gb; kind = r1 < q ? 3 : r1 > 0.95 ? 0 : -1; }
           else { const pr = sstep(0.5, 0.8, P.c3(x * 1.6, z * 1.6)), er = sstep(0.6, 0.82, P.n5(x * 1.8 + 40, z * 1.8)), pc = sstep(0.62, 0.84, P.n3(x * 2.1 - 70, z * 2.1)), nr = sstep(70, 25, hd);   // (proteas, heaths and pincushions in patches; thicker by the road)
-            kind = r1 < 0.24 ? 0 : r1 < 0.5 + 0.12 * nr ? 1 : r1 < 0.5 + 0.12 * nr + 0.16 * pr ? 2 : r1 < 0.62 + 0.12 * nr + 0.3 * er ? 6 : r1 < 0.7 + 0.12 * nr + 0.25 * pc ? 7 : r1 < 0.76 && A < 120 ? 3 : -1; }
+            kind = r1 < 0.24 ? 0 : r1 < 0.5 + 0.12 * nr ? 1 : r1 < 0.5 + 0.12 * nr + 0.16 * pr ? 2 : r1 < 0.62 + 0.12 * nr + 0.3 * er ? 6 : r1 < 0.7 + 0.12 * nr + 0.25 * pc ? 7 : r1 > 0.985 - 0.2 * gb && A < 150 ? 3 : -1; }
           if (kind < 0) continue;
           const scrub = kind === 5 && !grove(x, z, r3); if (scrub) kind = 1;   // (the map's trees on the open slopes: thickets higher than a man, no pines)
           const nn = vrNear(x, z); if (nn.i >= 0 && (nn.dd < 1.6 || hillIn(nn) || SK.y(nn) !== null)) continue;   // (the ledges get their own below)
@@ -1385,7 +1392,7 @@
           else if (kind === 6) pk[6].add(x, yb - 0.06, z, r2 * TAU, 0.9 + r3 * 1.0, 0.6 + r4 * 0.5, tint);
           else if (kind === 7) pk[7].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.7, 0.8 + r4 * 0.5, tint);
           else if (kind === 2) pk[2].add(x, yb - 0.08, z, r2 * TAU, 0.9 + r3 * 0.8, 0.9 + r4 * 0.7, tint);
-          else if (kind === 3) { const k = 0.85 + r3 * 0.3, sb = 0.6 + r3 * 1.6; pk[3].add(x, y0 - 0.2 * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.6), [k, k, k * 0.98]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
+          else if (kind === 3) { const k = 0.66 + r2 * 0.34, sb = (0.55 + 2.3 * r3 * r3) * (0.85 + 0.5 * gb); pk[3].add(x, y0 - (0.2 + 0.22 * Math.min(sl, 1.2)) * sb, z, r4 * TAU, sb, sb * (0.75 + r4 * 0.5), [k, k * (0.985 - r4 * 0.02), k * (0.97 - r4 * 0.07)]); }   // (its height with its width: a wide boulder with a low one's height lay on the slope as a pale flat disc)
           else if (nn.i < 0 || nn.dd > 4) { const k = 0.88 + r4 * 0.2; pk[5].add(x, y0 - 0.1, z, r2 * TAU, 5 + r3 * 5, 5 + r4 * 4, [k * (0.99 + r2 * 0.1), k, k * (0.93 + r3 * 0.07)]); }   // (lighter or darker, never bluer: red low and blue high at once made single crowns emerald green)
           if (++nPlants >= maxT) break grid;
         }
@@ -1518,7 +1525,7 @@
       // the picture. Twenty meshes at most instead of fifty to sixty, and a patch of 40 m takes the shape of its own distance, where a chunk of 120 m took it by its nearest edge. A mesh is filled
       // anew when a patch it lacks comes into the picture (with a rim of 10 m round it, so that this is not every picture) or when a sixth of it is no longer seen. The lower tiers draw the chunks:
       // Render's cull hides the far ones one by one)
-      const CELL = 40, RIM = 10, BD = [D, D, D, [130], [D[0]], [D[0], 85, 170], D, D, D];   // (BD: where each kind goes over to its next shape; a pine 85 m from its patch's edge, the least one at 170; a boulder at 130)
+      const CELL = 40, RIM = 10, BD = [D, D, D, [130], [14], [D[0], 85, 170], D, D, D];   // (BD: where each kind goes over to its next shape; a pine 85 m from its patch's edge, the least one at 170; a boulder at 130, a stone at 14)
       let sets = null, cells = null; const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), sp = new THREE.Sphere();
       const share = (b) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); return f; };
       const patches = () => { const u = new THREE.Sphere(), m4 = new THREE.Matrix4(); sets = []; cells = pk.map(() => []);
@@ -1541,10 +1548,10 @@
       // (a shape with only a few plants in the picture is a draw call for next to nothing: they stand in the next finer shape with the others, as long as that costs fewer than UP vertices; half as many
       // again before they part, so that it does not go to and fro)
       const UP = 12000; let tick = 0;
-      const lift = (T) => { T[0].up = 0; let c = 0; for (let l = 1; l < T.length; l++) { const S = T[l], to = T[l - 1].up, w = S.see * (T[to].nv - S.nv) + (to < l - 1 ? c : 0); if (w < (S.up < l ? 1.5 : 1) * UP) { S.up = to; c = w; } else { S.up = l; c = 0; } } };
+      const lift = (T, k) => { const up = k === 4 ? 4000 : UP; T[0].up = 0; let c = 0; for (let l = 1; l < T.length; l++) { const S = T[l], to = T[l - 1].up, w = S.see * (T[to].nv - S.nv) + (to < l - 1 ? c : 0); if (w < (S.up < l ? 1.5 : 1) * up) { S.up = to; c = w; } else { S.up = l; c = 0; } } };
       const drawPlants = () => { for (const T of sets) if (T) for (const S of T) S.use = S.see = 0; tick++;
         cells.forEach((Q, k) => { const T = sets[k]; for (const E of Q) { if (E.e.h || !fr.intersectsSphere(E.s)) continue; for (const q of E.q) { if (!fr.intersectsSphere(q.s)) continue; shape(k, q); T[q.L].use += q.I.length; T[q.L].see += q.I.length; q.seen = tick; } }
-          lift(T); for (const E of Q) for (const q of E.q) { if (q.seen !== tick) continue; const l = T[q.L].up; if (l !== q.L) { T[q.L].use -= q.I.length; T[l].use += q.I.length; } if (q.at !== l) { T[l].dirty = true; if (q.at >= 0) T[q.at].dirty = true; } } });
+          lift(T, k); for (const E of Q) for (const q of E.q) { if (q.seen !== tick) continue; const l = T[q.L].up; if (l !== q.L) { T[q.L].use -= q.I.length; T[l].use += q.I.length; } if (q.at !== l) { T[l].dirty = true; if (q.at >= 0) T[q.at].dirty = true; } } });
         sets.forEach((T, k) => { if (!T) return; for (const S of T) if ((S.n - S.use) * S.nv > Math.max(1500, S.n * S.nv / 6)) S.dirty = true; for (const S of T) if (S.dirty) for (const q of S.has) q.at = -1; T.forEach((S, L) => { if (S.dirty) fill(k, L); }); }); };
       const chunks = (own) => { for (const e of sw) { e.j = !own; e.m.layers.mask = own && !e.h ? e.ly : 0; } }; let own = true;   // (own: every chunk draws itself)
       const prev = out.dyn.afterCam;
@@ -1751,7 +1758,10 @@
       const prev = out.dyn.afterCam, fc = new THREE.Color();
       let dark = false, cut = LOD.tier > 1;
       out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-        if (cut) { cut = false; chRecut(root, Infinity, m => m.name === 'roadwear' || m.name === 'ao'); chSparse(root, out); chRange(root, scene, out); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
+        if (cut) { cut = false; chRecut(root, Infinity, m => m.name === 'roadwear'); chRecut(root, Infinity, m => m.name === 'ao', chAlong(T));
+          root.traverse(m => { if (m.name !== 'ao') return; m.userData.reach = 260; const M = m.material, f = M.onBeforeCompile;   // (the shade at the feet of things faded out from 180 m to 260 m: a strip of a metre is two or three pixels there, and it was drawn for the whole slope)
+            M.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('( 1.0 - fogFactor )', '( 1.0 - fogFactor ) * ( 1.0 - smoothstep( 180.0, 260.0, fogDepth ) )'); }; M.customProgramCacheKey = () => 'aoFootCh'; M.needsUpdate = true; });
+          chSparse(root, out); chRange(root, scene, out); }   // (the worn asphalt and the shade at the feet of things, laid by World after this file: some hundred triangles a piece)
         const f = scene.fog && scene.fog.color; if (!f) return;
         const h = fc.copy(f).getHex(), m = Math.max(h >> 16 & 255, h >> 8 & 255, h & 255) / 255, nk = sstep(0.3, 0.1, m), cl = out.dyn.clouds, rk = cl && cl.k0 > 0 ? 1 - cl.K.value / cl.k0 : 0;
         moon.intensity = 0.5 * nk * (1 - 0.35 * rk) + 0.4 * Math.max(0, 1 - 2 * nk) * (1 - 0.6 * rk); mf.intensity = 0.24 * nk * (1 - 0.1 * rk);
@@ -1770,10 +1780,10 @@
         for (const o of L) { const far = (o.x - v.x) ** 2 + (o.z - v.z) ** 2 > o.R; if (far) { if (o.m.visible) { o.m.visible = false; o.off = true; } } else if (o.off) { o.m.visible = true; o.off = false; } } };
     }
     root.traverse(m => { if (m.isMesh && m.userData.rob && m.material.vertexColors && !m.material.transparent) m.material = pMat; });   // (the bands' plants with the leaves of this track's own: theirs is the same material without them)
-    if (opts.tier > 1) API.ownRnd(() => {
-      chRecut(root, 400, m => m.userData.rob && !m.material.transparent); chRecut(root, 500, m => m.userData.rob && m.material.transparent);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
-      chRecut(root, 700, m => m === farLand); chRecut(root, 480, m => m.material === lMat); chRecut(root, 330, m => m.material === sMat || m.material === aMat && m.name !== 'chMouth' || m.name === 'chSkin'); chRecut(root, 400, m => m.name === 'chVerge');   // (the edge lines, the shoulders, the asphalt, the wall and its foot, 120 m each. chMouth: a piece of road with a side road's mouth in it stays as laid: in a bigger piece the side road is too much of it, and js/world-cesta.js, which looks at the whole piece, then takes it for no road and lays no wear)
-      chRecut(root, 240, m => m.name === 'chCarpet' && m.geometry.index.count < 20000); chRecut(root, 420, m => m.material === matV);   // (the plants' carpets by the road; houses, posts, boats: a few thousand vertices a piece, drawn twice where they throw a shadow)
+    if (opts.tier > 1) API.ownRnd(() => { const al = chAlong(T);
+      chRecut(root, 400, m => m.userData.rob && !m.material.transparent, al); chRecut(root, 500, m => m.userData.rob && m.material.transparent);   // (the roadside layers, World.ext.goreRob: every pass had meshes of its own, 256 m)
+      chRecut(root, 700, m => m === farLand); chRecut(root, 480, m => m.material === lMat); chRecut(root, 330, m => m.material === sMat || m.material === aMat && m.name !== 'chMouth' || m.name === 'chSkin', al); chRecut(root, 400, m => m.name === 'chVerge', al);   // (the edge lines, the shoulders, the asphalt, the wall and its foot, 120 m each. chMouth: a piece of road with a side road's mouth in it stays as laid: in a bigger piece the side road is too much of it, and js/world-cesta.js, which looks at the whole piece, then takes it for no road and lays no wear)
+      chRecut(root, 240, m => m.name === 'chCarpet' && m.geometry.index.count < 20000); chRecut(root, 420, m => m.material === matV, al);   // (the plants' carpets by the road; houses, posts, boats: a few thousand vertices a piece, drawn twice where they throw a shadow)
       chHide(root, out, [tMat, gMat], [tMat, gMat, aMat, lMat, sMat, matV]); });
     API.ownRnd(() => chJoin(out.ground, LOD.tier > 1 ? [5, 8] : [1, 2], tileS));   // (after the overhangs' ledges: World's own numbers, the seeded race as it was)
     // the verge and then the hills are drawn last of everything solid: their shaders cost the most, and what stands before them (walls, bushes, cars, the road) then hides them first
