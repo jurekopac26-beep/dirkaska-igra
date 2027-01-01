@@ -711,6 +711,9 @@
       'if ( krKw > 0.0 ) krMl = mix( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), dot( krKc * krLk, vec3( 0.299, 0.587, 0.114 ) ) * 0.9, krKw );\n' +
       'krKc *= krLk * mix( vec3( mix( 1.0, mix( 0.86, 1.14, texture2D( krDt, krW / 31.0 ).g ), krKn ) ), mix( ' + v3(ZL[4]) + ', ' + v3(ZL[5]) + ' * ( 0.35 + 0.9 * krZn.r ), krBu ), krKg );\n' +
       'krKc *= clamp( 1.0 - ' + n(ZL[6]) + ' * krZu, 0.6, 1.35 ) * ( 1.0 + ' + n(ZL[7]) + ' * ( min( krZr, 0.6 ) - 0.5 ) );\n') +
+      // (the roads on the far slopes: the pale surface and, just above it, the cut in the slope)
+      (U.krCe ? 'vec2 krCu = ( krQ.xz - krKb.xy ) * krKb.zw; float krCm = texture2D( krCe, krCu ).r, krCh = texture2D( krCe, krCu + normalize( vKrNn.xz + 1e-4 ) * 9.0 * krKb.zw, 1.0 ).r;\n' +
+      'krKc = mix( mix( krKc, vec3( 0.34, 0.31, 0.25 ), 0.55 * krCh * ( 1.0 - krCm ) ), vec3( 0.4, 0.395, 0.375 ), krCm * 0.9 );\n' : '') +
       'diffuseColor.rgb = mix( diffuseColor.rgb, krKc, krKw );' : '') +
       // (round 17: the ground's own tiles end 95-110 m from the road; towards that end they take the canyon's map, or its dark green began at a line)
       (ko ? '\n#ifdef USE_FOG\nfloat krFo = krKo * ( 1.0 - krLc.x ) * smoothstep( ' + n(LK.kanjon[7][0]) + ', ' + n(LK.kanjon[7][1]) + ', smoothstep( fogNear, fogFar, -vPkV.z ) );\n' +
@@ -730,13 +733,13 @@
       'float krKt = fract( sin( dot( krKi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), krKr = 1.0 - smoothstep( 0.36, 0.5, max( krKf.x * 0.94, krKf.y ) );\n' +
       'diffuseColor.rgb *= mix( 1.0, ( 0.72 + 0.62 * krKt ) * ( 0.42 + 0.66 * krKr ), ( 1.0 - krD ) * smoothstep( 0.15, 0.85, vKrZ ) );\n') +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
-    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (!far && !nz) sh.uniforms.krAp = { value: krApTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc; sh.uniforms.krMoP = krMokro(); if (kt || ko) for (const k of ['krKan', 'krKo', 'krKb']) sh.uniforms[k] = U[k]; if (kt && !nz) sh.uniforms.krGrp = { value: krZlTex() };
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (!far && !nz) sh.uniforms.krAp = { value: krApTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc; sh.uniforms.krMoP = krMokro(); if (kt || ko) for (const k of ['krKan', 'krKo', 'krKb']) sh.uniforms[k] = U[k]; if (kt && U.krCe) sh.uniforms.krCe = U.krCe; if (kt && !nz) sh.uniforms.krGrp = { value: krZlTex() };
       if (!far) sh.fragmentShader = krMegF(sh.fragmentShader);
       if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;\nvarying float vKrNy;\nvarying vec3 vKrNn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;\nvKrNy = abs( normal.y );\nvKrNn = normal;');
       if (rb) { sh.uniforms.krFg = U.krFg; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krRb;\nvarying vec2 vKrB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrB = vec2( krRb, -( viewMatrix * vec4( kr0, 1.0 ) ).z );');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 krFg;\nvarying vec2 vKrB;').replace('uHz, vHz )', 'uHz, max( vHz, vKrB.x * ' + krMeg('smoothstep( krFg.x, krFg.y, vKrB.y )') + ' ) )'); }   // (the far view beside the ground's own tiles in the same fog as they are, by its true distance: a stepped pale edge lay across the canyon at 2600 m)
       if (kind === 'terase') sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krZid;\nvarying float vKrZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrZ = krZid;');   // (krZid: the terraces' walls, 0 on their floors)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\n' + (bt ? 'uniform sampler2D krTr;\n' : '') + 'uniform vec2 krLc;\nuniform vec4 krMoP;\n' + (far || nz ? '' : 'uniform sampler2D krAp;\n') + (kt || ko ? 'uniform sampler2D krKan;\nuniform float krKo;\nuniform vec4 krKb;\n' : '') + (kt && !nz ? 'uniform sampler2D krGrp;\nfloat krMl = -1.0;\nvec2 krGs( vec2 p, float k ) { return clamp( 0.5 + ( texture2D( krGrp, p ).rg - 0.5 ) * k + ( texture2D( krGrp, p * vec2( 0.31, 0.37 ) + vec2( 0.43, 0.17 ) ).rg - 0.5 ) * 0.85, 0.0, 1.0 ); }\n' : '') + (far ? 'varying vec3 vKr0;\nvarying float vKrNy;\nvarying vec3 vKrNn;\n' : kind === 'terase' ? 'varying float vKrZ;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\n' + (bt ? 'uniform sampler2D krTr;\n' : '') + 'uniform vec2 krLc;\nuniform vec4 krMoP;\n' + (far || nz ? '' : 'uniform sampler2D krAp;\n') + (kt || ko ? 'uniform sampler2D krKan;\nuniform float krKo;\nuniform vec4 krKb;\n' : '') + (kt && U.krCe ? 'uniform sampler2D krCe;\n' : '') + (kt && !nz ? 'uniform sampler2D krGrp;\nfloat krMl = -1.0;\nvec2 krGs( vec2 p, float k ) { return clamp( 0.5 + ( texture2D( krGrp, p ).rg - 0.5 ) * k + ( texture2D( krGrp, p * vec2( 0.31, 0.37 ) + vec2( 0.43, 0.17 ) ).rg - 0.5 ) * 0.85, 0.0, 1.0 ); }\n' : '') + (far ? 'varying vec3 vKr0;\nvarying float vKrNy;\nvarying vec3 vKrNn;\n' : kind === 'terase' ? 'varying float vKrZ;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
       if (kt && !nz) sh.fragmentShader = sh.fragmentShader.replace(KRDVIG, '$1\n#if defined( SV_LAM ) && ! defined( SV_LOW )\nif ( uSvF > 0.0 ) { float krMm = ( krMl < 0.0 ? dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) : krMl ) + 0.002, krMo = krMm * krMm; diffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( krMo * krMo + uSvF ) ) / krMm ); }\n#endif');
       if (nz) {   // (NIZKA: the widest patches, hundreds of metres across, read at the mesh's corners instead of at every point; a phone that cannot read a picture there reads it as before)
         const w0 = far ? '( kr0.xz + kr0.y * vec2( 0.6, 0.5 ) ) / ' : 'uv * 10.0 / ', [a, b] = far ? ['700.0', '1900.0'] : ['130.0', '610.0'], og = !!(r && r.capabilities && r.capabilities.maxVertexTextures > 0), q = far ? 'krW / ' : 'krQ.xz / ';
@@ -772,10 +775,23 @@
   // the canyon's far side from above (def.kanjon: an aerial picture of 10 m a point, kept in the track's own file) for the far view's shader; one for all builds.
   // Until the browser has read it (and in Node) krKo is 0 and the far view keeps its plain colours
   let krKanT = null;
-  function krKanjon(K, U) {
+  // The roads on the far slopes, drawn from above into a mask over the canyon's map: this track's own road and the OSM roads and paths that can be seen from it.
+  let krPotiT = null;
+  function krPoti(K, T) {
+    if (krPotiT) return krPotiT;
+    const n = LOD.tier === 0 ? 512 : 1024, c = document.createElement('canvas'), sx = n / (K.x1 - K.x0), sz = n / (K.z1 - K.z0); c.width = c.height = n;
+    const g = c.getContext('2d'), line = (w, p) => { g.lineWidth = w; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); };
+    g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.setTransform(sx, 0, 0, sz, -K.x0 * sx, -K.z0 * sz); g.strokeStyle = '#fff'; g.lineJoin = g.lineCap = 'round';
+    const own = []; for (let i = 0; i < T.N; i += 4) own.push(T.px[i], T.pz[i]);
+    line(8, own); for (const [w, ...p] of K.poti) line(w, p);
+    const d = g.getImageData(0, 0, n, n).data, a = new Uint8Array(n * n); for (let i = 0; i < a.length; i++) a[i] = d[i * 4];
+    krPotiT = new THREE.DataTexture(a, n, n, THREE.LuminanceFormat); krPotiT.generateMipmaps = true; krPotiT.minFilter = THREE.LinearMipmapLinearFilter; krPotiT.magFilter = THREE.LinearFilter; krPotiT.anisotropy = 4; krPotiT.needsUpdate = true;
+    return krPotiT;
+  }
+  function krKanjon(K, U, T) {
     if (!K || typeof Image === 'undefined') return;
     if (!krKanT) { const im = new Image(); krKanT = new THREE.Texture(im); krKanT.anisotropy = 4; im.onload = () => { krKanT.needsUpdate = true; }; im.src = K.img; }
-    U.krKan = { value: krKanT }; U.krKo = { get value() { return krKanT.version ? 1 : 0; } }; U.krKb = { value: new THREE.Vector4(K.x0, K.z0, 1 / (K.x1 - K.x0), 1 / (K.z1 - K.z0)) };
+    U.krKan = { value: krKanT }; U.krKo = { get value() { return krKanT.version ? 1 : 0; } }; U.krKb = { value: new THREE.Vector4(K.x0, K.z0, 1 / (K.x1 - K.x0), 1 / (K.z1 - K.z0)) }; if (K.poti) U.krCe = { value: krPoti(K, T) };
   }
   function krPot(geo, m, E, L) {   // an unpaved lane's edge (round 18): not a ruled line, the gravel runs out in tongues 0.2-0.8 m deep and the grass comes in between; E: [first vertex, end, path, half width drawn, metres over which its end thins out into the grass]
     const P = geo.attributes.position, A = new Float32Array(P.count * 2); for (let v = 0; v < P.count; v++) A[v * 2 + 1] = 99;
@@ -1090,7 +1106,7 @@
 
     /* ---- terrain tiles ---- */
     let nFar = 0;
-    krKanjon(T.def.kanjon, KRU);
+    krKanjon(T.def.kanjon, KRU, T);
     const tMat = pkGroundMat(krNiz()); if (LK.pob) krPob(tMat, 'tla', LK.pob, KRU);
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
