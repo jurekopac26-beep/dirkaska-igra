@@ -791,9 +791,9 @@
       const dx = x + 0.5 - cx, dy = y + 0.5 - cy, k = W(y) * N + W(x), w = 1 - (dx * dx + dy * dy) / (1.2769 * r * r); if (w <= 0 || top - r * (1 - Math.sqrt(w)) <= Z[k]) continue;   // (off the dome at its widest, 1.13 r, or under a higher one: most of them)
       const q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
       const h = top - r * (1 - Math.sqrt(1 - q * q)); if (h <= Z[k]) continue; Z[k] = h; const g = 0.68 + 0.44 * Math.max(0, 0.77 * Math.sqrt(1 - q * q) + 0.45 * (dy - dx) / r); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };   // (1. 1. 2027: the sun stands at the picture's -u, +v, as over the track; an even dark rim drew every lump as a cell)
-    // (1. 1. 2027: the sizes of the canopy height map's crowns on the far side, 3 to 17 m across, one in sixteen a tree that stands over the rest; five greens, one in twenty-five in young bronze leaf or flower)
-    const LI = [[0.141, 0.188, 0.082], [0.107, 0.146, 0.067], [0.184, 0.226, 0.092], [0.165, 0.193, 0.12], [0.2, 0.188, 0.108]];
-    for (let j = 0; j < 560; j++) { const v = R(), rm = v < 0.7 ? 1.3 + 1.6 * R() : v < 0.94 ? 2.6 + 2.2 * R() : 4.6 + 4 * R(), r = rm * PX, w = R(), l = 0.78 + R() * 0.46, cx = R() * N, cy = R() * N, top = r + (R() * 4 + (v < 0.94 ? 0 : 3 + 5 * R())) * PX, c = LI[w < 0.45 ? 0 : w < 0.7 ? 1 : w < 0.88 ? 2 : w < 0.97 ? 3 : 4], rk = lerp(0.42, 0.23, sstep(1.6, 7, rm));   // (a crown: a dome of lumps, the upper ones lighter)
+    // (1. 1. 2027: the sizes of the canopy height map's crowns on the far side, 3 to 17 m across, one in sixteen a tree that stands over the rest; five greens, one in a hundred in young bronze leaf)
+    const LI = [[0.141, 0.188, 0.082], [0.107, 0.146, 0.067], [0.184, 0.226, 0.092], [0.165, 0.193, 0.12], [0.186, 0.184, 0.112]];
+    for (let j = 0; j < 560; j++) { const v = R(), rm = v < 0.7 ? 1.3 + 1.6 * R() : v < 0.94 ? 2.6 + 2.2 * R() : 4.6 + 4 * R(), r = rm * PX, w = R(), l = 0.78 + R() * 0.46, cx = R() * N, cy = R() * N, top = r + (R() * 4 + (v < 0.94 ? 0 : 3 + 5 * R())) * PX, c = mix3(LI[w < 0.45 ? 0 : w < 0.7 ? 1 : w < 0.88 ? 2 : w < 0.99 ? 3 : 4], LI[0], v < 0.7 ? 0.65 : 0), rk = lerp(0.42, 0.23, sstep(1.6, 7, rm));   // (a crown: a dome of lumps, the upper ones lighter)
       for (let k = 0, n = 8 + Math.round(rm * 5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.8, up = Math.sqrt(1 - u * u), t = (0.62 + 0.5 * up * up) * l * (0.88 + 0.24 * R()); KU.push([cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * rk * (0.8 + R() * 0.5), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU]); } }
     KU.sort((a, b) => b[3] - a[3]).forEach(dome);
     for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
@@ -810,19 +810,23 @@
     const nr = (k) => { const q = p(k - 1.5), r = p(k + 1.5), l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1; return [-(r[1] - q[1]) / l, (r[0] - q[0]) / l]; }, od = [];
     for (let k = 0; k < n; k++) { const [x, z] = p(k), [u, v] = nr(k); let o = 0; for (let q = -24; q <= 24; q += 4) { const c = vrLC(x + u * q, z + v * q); if (c === 5 || c === 4 || c === 0) o = 1; } od.push(o); if (o) O.push([x, z]); }
     const OFF = [-26, -17, -11.5, -8, -5.5, -2, 2, 5.5, 8, 11.5, 17, 26], NC = OFF.length, P = [], Q = [], C = [], UV = [], I = [], J = [], h = (k, o) => rpHash(Math.round(k * 2) * 7 + 401, Math.round(o * 3) * 11 - 77);
-    const rob = [], S = rng(50761), gl = (k) => { let x = 0, z = 0; [1, 2, 3, 2, 1].forEach((w, i) => { const q = p(k + (i - 2) * 0.75); x += q[0] * w / 9; z += q[1] * w / 9; }); return [x, z]; }, sl = rekaSlika();   // (the map's line has a corner every 8 m)
+    const rob = [], S = rng(50761), RB = rng(50791), gl = (k) => { let x = 0, z = 0; [1, 2, 3, 2, 1].forEach((w, i) => { const q = p(k + (i - 2) * 0.75); x += q[0] * w / 9; z += q[1] * w / 9; }); return [x, z]; }, sl = rekaSlika();   // (the map's line has a corner every 8 m)
     const lev = (k) => { const q = p(k), w = vrWater(q[0], q[1]); return w.h; };
     for (let k0 = 0; k0 < n; k0++) { if (!od[k0] || (k0 && od[k0 - 1])) continue; let k1 = k0; while (k1 + 1 < n && od[k1 + 1]) k1++;
       const b0 = P.length / 3, A = Math.max(0, k0 - 3), B = Math.min(n - 1, k1 + 3); let r = 0, pot = 0, zad = gl(A);
       for (let k = A; k <= B + 0.01; k += 0.5, r++) { const kon = sstep(0, 4.5, Math.min(k - A, B - k)), q = gl(k), [u, v] = nr(k), y = lev(k), hitro = clamp((lev(Math.max(0, k - 2)) - lev(Math.min(n - 1, k + 2))) / 32 * 14, 0.15, 1), w = 1.6 * (zn(k / 3.3, 71) - 0.5), sir = 0.84 + 0.34 * zn(k / 4.1, 72); pot += Math.hypot(q[0] - zad[0], q[1] - zad[1]); zad = q;
         for (const o0 of OFF) { const voda = Math.abs(o0) < 6.5, gozd = Math.abs(o0) > 12, o = (gozd ? o0 + 5 * (h(k, o0) - 0.5) : o0 * sir + w) * lerp(0.35, 1, kon), x = q[0] + u * o, z = q[1] + v * o, e = h(k + 90, o0), e2 = h(k - 60, o0 + 5);
-          P.push(x, voda ? y + 0.12 + 0.2 * hitro * zn(k * 1.3, 74) : Math.max(y + 0.1, vrGround(x, z) + (gozd ? (u * o0 < 0 ? 0.3 + 1.2 * e : Math.abs(o0) < 20 ? 2.4 + 2 * e : 10.6 + 5 * e) : 0.25 + 0.4 * e)), z); Q.push(...nrm(voda ? [(zn(k * 1.7, 75) - 0.5) * 0.14, 1, (zn(k * 1.7, 76) - 0.5) * 0.14] : [(e - 0.5) * 0.4, 1, (e2 - 0.5) * 0.4])); UV.push(o0 / 32 + 0.5, pot / 128);
+          P.push(x, voda ? Math.max(y + 0.12 + 0.2 * hitro * zn(k * 1.3, 74), vrGround(x, z) + 0.3) : Math.max(y + 0.1, vrGround(x, z) + (gozd ? (u * o0 < 0 ? 0.3 + 1.2 * e : Math.abs(o0) < 20 ? 2.4 + 2 * e : 10.6 + 5 * e) : 0.25 + 0.4 * e)), z); Q.push(...nrm(voda ? [(zn(k * 1.7, 75) - 0.5) * 0.14, 1, (zn(k * 1.7, 76) - 0.5) * 0.14] : [(e - 0.5) * 0.4, 1, (e2 - 0.5) * 0.4])); UV.push(o0 / 32 + 0.5, pot / 128);
           const c = Array(3).fill(gozd ? (0.95 + 0.45 * e) * (u * o0 < 0 ? 1 : Math.abs(o0) < 20 ? 0.42 : 0.7) : 0.86 + 0.28 * zn(k / 2.9 + (o0 > 0 ? 40 : 0), 77)); C.push(...c); }
         if (r) for (let c = 0; c + 1 < NC; c++) { const s = b0 + r * NC + c, t = s - NC; (c < 2 || c > NC - 4 ? J : I).push(t, t + 1, s, t + 1, s + 1, s); }
         // (bushes hang over the gravel on both sides; away from the road the forest's edge stands as single crowns in front of the wall: on the smooth wall the sheets of mist ended in a straight pale band)
-        for (let c = 0; c < 6; c++) { const s = [S(), S(), S(), S(), S(), S(), S()], e = (c > 3 ? (c === 4) === (u > 0) : c % 2) ? 1 : -1, grm = c < 2, dalj = u * e > 0; if (kon < 0.12 || s[0] > (grm ? (dalj ? 0.55 : 0.8) : dalj ? 0.94 : c > 3 ? 0.75 : 0.16)) continue;
+        for (let c = 0; c < 6; c++) { const s = [S(), S(), S(), S(), S(), S(), S()], e = (c > 3 ? (c === 4) === (u > 0) : c % 2) ? 1 : -1, grm = c < 2, dalj = u * e > 0; if (kon < 0.05 || s[0] > (grm ? (dalj ? 0.55 : 0.8) : dalj ? 0.94 : c > 3 ? 0.75 : 0.16)) continue;
           const o = e * (11.3 * sir + (grm ? 0.4 + 2.6 * s[1] : c > 3 ? 7 + 4 * s[1] : dalj ? 1 + 3 * s[1] : 3.4 + 3.4 * s[1])) * lerp(0.5, 1, kon) + w, t = (s[2] - 0.5) * 4.6, x = q[0] + u * o + v * t, z = q[1] + v * o - u * t, m = grm ? 7.5 + 5.5 * s[3] : dalj ? 11 + 7 * s[3] + (c > 3 ? 3 : 0) : 8 + 4 * s[3];
-          rob.push([s[4] < 0.5 ? 0 : 1, x, vrGround(x, z) - (grm ? m * (0.5 + 0.08 * s[6]) : 1), z, s[4] * 70, m * (grm ? 0.5 + 0.26 * s[6] : 0.52 + 0.3 * s[6]), m, (grm ? 0.92 : 0.84) + s[6] * 0.34, s[5], s[1]]); } } }
+          rob.push([s[4] < 0.5 ? 0 : 1, x, Math.max(vrGround(x, z), y) - (grm ? m * (0.5 + 0.08 * s[6]) : 1), z, s[4] * 70, m * (grm ? 0.5 + 0.26 * s[6] : 0.52 + 0.3 * s[6]), m, (grm ? 0.92 : 0.84) + s[6] * 0.34, s[5], s[1]]); }
+        // (and at the water itself low bushes, more on the side seen from the road: the bank's picture alone lay there as a flat olive strip)
+        for (let c = 0; c < 4; c++) { const s = [RB(), RB(), RB(), RB(), RB(), RB()], e = c % 2 ? 1 : -1; if (kon < 0.06 || s[0] > (u * e > 0 ? 0.8 : 0.5)) continue;
+          const o = e * (7.9 + 2.9 * s[1]) * sir * lerp(0.5, 1, kon) + w, t = (s[2] - 0.5) * 4.4, x = q[0] + u * o + v * t, z = q[1] + v * o - u * t, m = 4.4 + 4 * s[3] * s[3];
+          rob.push([s[4] < 0.5 ? 0 : 1, x, Math.max(vrGround(x, z), y) - m * (0.5 + 0.06 * s[5]), z, s[4] * 70, m * (0.64 + 0.28 * s[5]), m, 0.78 + s[5] * 0.4, s[2], s[1]]); } } }
     if (I.length) API.ownRnd(() => { const g = new THREE.BufferGeometry(), at = (m, v) => g.setAttribute(m, new THREE.Float32BufferAttribute(v, 3)); at('position', P); at('normal', Q); at('color', C); g.attributes.color.noSeason = true; g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: sl, vertexColors: true, side: THREE.DoubleSide })); m.name = 'tapini-reka'; m.matrixAutoUpdate = false; root.add(m);
       // (the forest's edge on both banks, on the side away from the road as tall as the crowns: it hides where the shared mist is cut off; over the same points: the far crowns' own picture)
@@ -830,34 +834,53 @@
       const e = new THREE.Mesh(f, gm); e.name = 'tapini-reka-rob'; e.matrixAutoUpdate = false; root.add(e); World.ext.tapini.reka = { tris: I.length / 3, open: O.length }; });
     return Object.assign((x, z) => { let b = 1e9; for (const q of O) b = Math.min(b, (q[0] - x) ** 2 + (q[1] - z) ** 2); return 1 - sstep(20, 24, Math.sqrt(b)); }, { rob });
   }
-  // The river's picture (1. 1. 2027), 32 m across the bed and 128 m along it, downstream: brown-green water drawn into threads, white below the stones and where the bed falls faster, a wet dark margin, grey gravel, the first green. Seen from 250 m and more
+  // The river's picture (1. 1. 2027), 32 m across the bed and 128 m along it, downstream: a mountain stream falling some forty metres in a kilometre. Every 8 to 16 m a sill of boulders, white water below it that runs out into threads, then a darker brown-green pool; grey boulders in the bed and on the banks, gravel only in bars, between them the plants come down to the water. Seen from 200 m and more: an even grey band with single white marks looked like a road
   function rekaSlika() {
-    const W = 128, H = 512, KM = 128, PX = W / 32, R = rng(50711), C = new Float32Array(W * H * 3), D = new Uint8Array(W * H * 4), put = (k, c, a) => { for (let i = 0; i < 3; i++) C[k + i] = lerp(C[k + i], c[i], a); };
+    const W = 128, H = 512, PX = W / 32, R = rng(50711), C = new Float32Array(W * H * 3), D = new Uint8Array(W * H * 4), put = (k, c, a) => { for (let i = 0; i < 3; i++) C[k + i] = lerp(C[k + i], c[i], a); };
     const s2 = (x, v, f, k) => { const i = Math.floor(x), a = x - i, t = v * f, j = Math.floor(t), b = t - j, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b), h = (p, q) => rpHash(p * 37 + k, q % f + k * 3); return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), w); };   // (value noise, closed along the river)
-    const brz = (v) => sstep(0.35, 0.75, s2(3.5, v, 7, 83)), rob = (v, s) => 5.3 + 1.9 * s2(s * 9 + 0.5, v, 13, 84) + 0.9 * s2(s * 9 + 20.5, v, 41, 85);   // (where it runs fast; the water's edge on either side)
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const v = y / H, o = (x + 0.5) / PX - 16, k = (y * W + x) * 3, d = Math.abs(o) - rob(v, o > 0 ? 1 : 0), f = s2(o * 1.5, v, 23, 86) * 0.6 + s2(o * 3.1, v, 61, 87) * 0.4, n = s2(o * 1.1, v, 97, 88), m = s2(o * 2.7, v, 251, 89);
-      const c = d < 0 ? mix3(mix3([0.16, 0.155, 0.11], [0.075, 0.088, 0.064], sstep(0, 2.6, -d)), [0.56, 0.6, 0.57], sstep(0.74 - 0.27 * brz(v), 0.95 - 0.2 * brz(v), f) * 0.85)
-        : mul3(mix3(mix3([0.2, 0.19, 0.155], [0.34, 0.325, 0.28], m * m), [0.085, 0.12, 0.045], sstep(1.4, 3.6, d + 2.4 * (n - 0.5))), (0.72 + 0.5 * m) * lerp(0.55, 1, sstep(0.1, 0.9, d)));
-      C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; }
-    for (let j = 0; j < 260; j++) { const b = R(), s = R() < 0.5 ? -1 : 1, v = R(), e = rob(v, s > 0 ? 1 : 0), o = b < 0.5 ? s * (e + (R() - 0.6) * 1.6) : b < 0.75 ? s * e * R() : s * (e + 3 * R()), r = (0.3 + 1.2 * R() * R()) * PX, cx = (o + 16) * PX, cy = v * H, l = (1.5 + 4 * R()) * PX, g = 0.17 + 0.17 * R(), w = Math.abs(o) < e, p = R() * TAU;
-      for (let y = Math.floor(cy - r * 1.5); y <= cy + (w ? l : r); y++) for (let x = Math.max(0, Math.floor(cx - r * 1.5)); x <= Math.min(W - 1, cx + r * 1.5); x++) { const dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, q = Math.hypot(dx, dy) * (1 + 0.16 * Math.sin(Math.atan2(dy, dx) * 3 + p)), k = (((y % H) + H) % H * W + x) * 3;
-        if (q < 1) put(k, mul3([1, 0.97, 0.88], g * (0.55 + 0.75 * clamp(0.55 * Math.sqrt(1 - q * q) + 0.45 * (dx - dy), 0, 1.2))), 1);   // (the sun from upstream and from the road's side)
-        else if (w) put(k, [0.58, 0.62, 0.59], dy < 0 ? 0.55 * (1 - sstep(1, 1.4, q)) : 0.8 * (1 - sstep(0.3, 1.1, Math.abs(dx) * (0.8 + 0.9 * dy * r / l) + 0.35 * s2(x * 0.9, y / H, 128, 90))) * (1 - dy * r / l)); } }
+    const rob = (v, s) => 4.4 + 2.5 * s2(s * 9 + 0.5, v, 9, 84) + 1.5 * s2(s * 9 + 20.5, v, 31, 85), PR = [];   // (the water's edge on either side; the sills: place, strength, line across the bed)
+    for (let y = 2; y < 122; y += 5 + 12 * R()) { const a = (R() - 0.5) * 6, p = R() * TAU, q = R() * TAU; PR.push({ y, m: 0.25 + 0.65 * R(), l: (o) => y + a * o / 6 + 1.2 * Math.sin(o * 0.9 + p) + 0.6 * Math.sin(o * 2.3 + q) }); }
+    for (let x = 0; x < W; x++) { const o = (x + 0.5) / PX - 16, L = PR.map((s) => s.l(o));
+      for (let y = 0; y < H; y++) { const v = y / H, k = (y * W + x) * 3, d = Math.abs(o) - rob(v, o > 0 ? 1 : 0), m = s2(o * 2.7, v, 251, 89); let c;
+        if (d < 0) { let b = 0; for (let i = 0; i < PR.length; i++) { const e = ((y / PX - L[i]) % 128 + 128) % 128; b = Math.max(b, PR[i].m * Math.min(1, e * 1.6) * (1 - sstep(1, 3.5 + 6 * PR[i].m, e))); }
+          const f = s2(o * 1.5, v, 23, 86) * 0.34 + s2(o * 3.1, v, 47, 87) * 0.36 + m * 0.3;
+          c = mix3(mix3([0.15, 0.145, 0.095], [0.05, 0.068, 0.047], sstep(0, 2.2, -d)), [0.5, 0.54, 0.51], sstep(0.68 - 0.5 * b, 0.94 - 0.4 * b, f) * (0.5 + 0.4 * b)); }
+        else { const n = s2(o * 1.1, v, 97, 88), g = sstep(0.42, 0.6, s2(o > 0 ? 60.5 : 70.5, v, 13, 83) + (n - 0.5) * 0.5) * (1 - sstep(1.6, 3.4, d + 2 * (n - 0.5)));   // (g: bare gravel)
+          c = mul3(mix3(mix3([0.03, 0.042, 0.018], [0.07, 0.095, 0.035], m), mix3([0.2, 0.19, 0.155], [0.36, 0.345, 0.3], m * m), g), (0.7 + 0.5 * m) * lerp(0.5, 1, sstep(0, 0.9, d))); }
+        C[k] = c[0]; C[k + 1] = c[1]; C[k + 2] = c[2]; } }
+    const kam = (o, y, r) => { const s = 0.1 + 0.5 * R(), w = Math.abs(o) < rob(y / 128, o > 0 ? 1 : 0), cx = (o + 16) * PX, cy = y * PX, q0 = r * PX, l = (1 + 3.5 * R()) * PX, g = 0.24 + 0.22 * R(), p = R() * TAU;
+      for (let y = Math.floor(cy - q0 * 1.5); y <= cy + (w ? q0 + l : q0); y++) for (let x = Math.max(0, Math.floor(cx - q0 * 1.5)); x <= Math.min(W - 1, cx + q0 * 1.5); x++) { const dx = (x + 0.5 - cx) / q0, dy = (y + 0.5 - cy) / q0, q = Math.hypot(dx, dy) * (1 + 0.18 * Math.sin(Math.atan2(dy, dx) * 3 + p)), k = (((y % H) + H) % H * W + x) * 3;
+        if (q < 1) put(k, mul3([1, 0.98, 0.9], g * (0.4 + 0.95 * clamp(0.5 * Math.sqrt(1 - q * q) + 0.5 * (dx - dy), 0, 1.1))), 1);   // (the sun from upstream and from the road's side)
+        else if (w) put(k, [0.5, 0.54, 0.51], dy < 0 ? 0.5 * (1 - sstep(1, 1.45, q)) : s * (1 - sstep(0.3, 1.1, Math.abs(dx) * (0.8 + 0.9 * dy * q0 / l) + 0.35 * s2(x * 0.9, ((y % H) + H) % H / H, 128, 90))) * Math.max(0, 1 - dy * q0 / (q0 + l))); } };
+    for (const s of PR) for (let o = -6.5 + R(); o < 6.5; o += 0.9 + 1.9 * R()) kam(o, s.l(o) - 0.5 + 0.9 * (R() - 0.5), 0.4 + 1.1 * R() * R());   // (a sill is made of boulders)
+    for (let j = 0; j < 230; j++) { const b = R(), s = R() < 0.5 ? -1 : 1, y = R() * 128, e = rob(y / 128, s > 0 ? 1 : 0); kam(b < 0.42 ? s * (e + (R() - 0.5) * 1.8) : b < 0.7 ? s * e * R() : s * (e + 2.6 * R()), y, 0.28 + 1.25 * R() ** 3); }
+    // (plants on the banks: single bushes and tufts, lit from above and upstream, dark between them; some lean out over the water. Every five to ten metres sun and the shade of the trees take turns: an even green read as a mown strip)
+    for (let j = 0; j < 520; j++) { const s = R() < 0.5 ? -1 : 1, y = R() * 128, e = rob(y / 128, s > 0 ? 1 : 0), r = 0.5 + 2 * R() * R(), o = s * (e + 0.1 * r + (11.6 - e) * R() ** 0.8), g = s2(o > 0 ? 60.5 : 70.5, y / 128, 13, 83), sv = sstep(0.36, 0.62, s2(o > 0 ? 80.5 : 90.5, y / 128, 19, 108) + 0.2 * (R() - 0.5)), t = mix3([0.085, 0.14, 0.045], [0.19, 0.205, 0.08], R() * (0.3 + 0.7 * sv)), a = (0.42 + 0.3 * R()) * (1 + 0.95 * sv); if (g > 0.5 && R() < 0.8 && Math.abs(o) < e + 2.6) continue;
+      const cx = (o + 16) * PX, cy = y * PX, q0 = r * PX; for (let y = Math.floor(cy - q0 * 1.3); y <= cy + q0 * 1.3; y++) for (let x = Math.max(0, Math.floor(cx - q0 * 1.3)); x <= Math.min(W - 1, cx + q0 * 1.3); x++) { const dx = (x + 0.5 - cx) / q0, dy = (y + 0.5 - cy) / q0, yy = ((y % H) + H) % H, m = rpHash(x * 3 + 7, yy * 5 + 1), q = Math.hypot(dx, dy) * (0.8 + 0.45 * m); if (q < 1) put((yy * W + x) * 3, mul3(t, a * (0.35 + 0.95 * clamp(0.55 * Math.sqrt(1 - q * q) + 0.35 * (dx - dy), 0, 1.1)) * (0.75 + 0.5 * m)), 1); } }
     for (let k = 0; k < W * H; k++) { for (let i = 0; i < 3; i++) D[k * 4 + i] = clamp(Math.round(C[k * 3 + i] * 255), 0, 255); D[k * 4 + 3] = 255; }
     return API.ownRnd(() => { const t = new THREE.DataTexture(D, W, H, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
   }
   // The slope under the road's last 400 m, seen from up to 560 m before it along the ground: there the roof of dalec() alone was drawn out into dark streaks. The far trees stand on over it, from where gozd() thins out to 206 m from the road (1. 1. 2027)
   function obronek(out, root, LM, odp) {
-    const R = rng(50701), tk = API.ownRnd(() => DALJNA.map((g) => { const t = new API.IChunks(g(), LM, 192); t.th = 0; return t; })), n0 = root.children.length, K = 8.4, TD = [0.95, 0.93, 0.8];
+    const kosi = () => API.ownRnd(() => DALJNA.map((g) => { const t = new API.IChunks(g(), LM, 192); t.th = 0; return t; })), R = rng(50701), tk = kosi(), n0 = root.children.length, K = 8.4, TD = [0.95, 0.93, 0.8];
     for (let z = -712; z < -290; z += K) for (let x = 110; x < 420; x += K) {
       const a = x + (R() - 0.5) * 7, b = z + (R() - 0.5) * 7, r = [R(), R(), R(), R(), R(), R()], d = vrDist(a, b);
       if (d < 62 || d > 206 || vrLC(a, b) < 1 || vrLC(a, b) > 2 || odp(a, b) > 0.01) continue;
       const h = (r[0] < 0.14 ? 24 : 16) * (0.85 + 0.4 * r[1]), lit = 0.84 + r[2] * 0.36;
       tk[r[3] < 0.58 ? 0 : 1].add(a, vrGround(a, b) - 1, b, r[4] * 70, h * (0.5 + 0.32 * r[2]), h, krosTon(lit, r[1], TONI(r[5]).map((v, i) => v * TD[i]))); World.ext.tapini.dalec.trees = (World.ext.tapini.dalec.trees || 0) + 1; }
-    for (const [m, x, y, z, a, w, h, l, p, q] of odp.rob || []) tk[m].add(x, y, z, a, w, h, krosTon(l, p, TONI(q).map((v, i) => v * TD[i])));   // (the river's banks)
-    API.ownRnd(() => { for (const t of tk) t.addTo(root, false); }); const M = root.children.slice(n0), prev = out.dyn.afterCam;
-    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const v = cam.position.z < -40; for (const m of M) m.visible = v; };
+    const tr = kosi(); for (const [m, x, y, z, a, w, h, l, p, q] of odp.rob || []) tr[m].add(x, y, z, a, w, h, krosTon(l, p, TONI(q).map((v, i) => v * TD[i])));   // (the river's banks)
+    API.ownRnd(() => { for (const t of tk) t.addTo(root, false); }); const n2 = root.children.length; API.ownRnd(() => { for (const t of tr) t.addTo(root, false); });
+    const M = root.children.slice(n0, n2), B = root.children.slice(n2), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const z = cam.position.z; for (const m of M) m.visible = z < -40; for (const m of B) m.visible = z < -85; };
+    /* The flat floor of the gorge, 300-360 m off, seen from 140-270 m at some 20 degrees (1. 1. 2027): the crowns' picture lay there in flat smears. So trees stand on it, 15 to 30 m tall as in the satellite's map of crown heights */
+    const D = rng(50781), td = kosi(), n1 = root.children.length;
+    const od = (x, z) => { let b = 1e9; for (let i = 0; i < T.N; i += 8) b = Math.min(b, (T.px[i] - x) ** 2 + (T.pz[i] - z) ** 2); return Math.sqrt(b); };
+    for (let z = -250; z < 100; z += 9) for (let x = 400; x < 562; x += 9) {
+      const a = x + (D() - 0.5) * 7.5, b = z + (D() - 0.5) * 7.5, r = [D(), D(), D(), D(), D(), D()], h = 15 + 15 * r[0] * r[0];
+      if (x < (z > -30 ? 400 : 462) || od(a, b) < 190 || Math.hypot(API.vrDem(a + 14, b) - API.vrDem(a - 14, b), API.vrDem(a, b + 14) - API.vrDem(a, b - 14)) > 12) continue;
+      td[r[3] < 0.58 ? 0 : 1].add(a, API.vrDem(a, b) - 1, b, r[4] * 70, (9.5 + 5 * r[2]) * (0.6 + 0.02 * h), h, krosTon(0.84 + r[2] * 0.36, r[1], TONI(r[5]).map((v, i) => v * TD[i]))); }
+    API.ownRnd(() => { for (const t of td) t.addTo(root, false); }); const N = root.children.slice(n1), pred = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { pred(cam, car); const v = cam.position.x > 95 && cam.position.z > -58; for (const m of N) m.visible = v; };
   }
   /* Where the undergrowth's picture lies on the net of K m (1. 1. 2027). Laid on from straight above it was drawn out down the steep right side, on the screen mostly four to one and up to eleven to one. Here every node's place in the
      picture (in metres) is sought so that along each edge it moves on by the edge's true length on the slope; along the line of sight of the camera that comes down the road (24.7 m above it, some 30 m before the place) by up to RAZ
@@ -866,12 +889,13 @@
     for (let k = W; k < H.length - W; k++) if (ok[k]) { L.push(k); U[k] = x0 + k % W * K; V[k] = z0 + Math.floor(k / W) * K; }
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], brez = (a, t, k) => { const d = k * dot(a, t); return [a[0] - d * t[0], a[1] - d * t[1], a[2] - d * t[2]]; };
     for (const k of L) { const m = k + 1, n = k + W; if (!ok[m] || !ok[n] || !ok[n + 1]) continue;
-      const x = U[k] + K / 2, z = V[k] + K / 2, r = vrNear(x, z), c = r.i < 0 ? -1 : Math.max(0, r.i - Math.round((30 + 0.7 * Math.abs(r.lat)) / T.ds)), v = c < 0 ? null : nrm([x - T.px[c], (H[m] + H[n]) / 2 - T.hy[c] - 24.7, z - T.pz[c]]);
+      const x = U[k] + K / 2, z = V[k] + K / 2; let i = -1, l = 4096; for (let j = 0; j < T.N; j += 4) { const q = (x - T.px[j]) ** 2 + (z - T.pz[j]) ** 2; if (q < l) { l = q; i = j; } }   // (the nearest of every fourth point of the road)
+      const c = i < 0 ? -1 : Math.max(0, i - Math.round((30 + 0.7 * Math.sqrt(l)) / T.ds)), v = c < 0 ? null : nrm([x - T.px[c], (H[m] + H[n]) / 2 - T.hy[c] - 24.7, z - T.pz[c]]);
       for (const [gx, gz, p, o] of [[(H[m] - H[k]) / K, (H[n] - H[k]) / K, k, k], [(H[n + 1] - H[n]) / K, (H[n + 1] - H[m]) / K, n, m]]) {   // (the cell's two triangles: their slope and the nodes their two edges start from)
         const s = Math.hypot(gx, gz), q = 1 / Math.sqrt(1 + s * s), wx = s > 1e-4 ? gx / s : 1, wz = s > 1e-4 ? gz / s : 0, e = wx * wz * (q - 1); let a = [wz * wz + wx * wx * q, wx * s * q, e], b = [e, wz * s * q, wx * wx + wz * wz * q], w = 1;   // (the slope's own two directions, laid flat)
         if (v) { const h = [-gx * q, q, -gz * q], l = dot(v, h), t = nrm(brez(v, h, 1)), y = 1 - Math.max(Math.abs(l), 1 / RAZ); a = brez(a, t, y); b = brez(b, t, y); w = Math.max(0.04, -l); }
         const add = (i, u, v) => { E[i] += w; E[i + 1] += w * K * u; E[i + 2] += w * K * v; }; add(p * 6, a[0] + a[1] * gx, b[0] + b[1] * gx); add(o * 6 + 3, a[2] + a[1] * gz, b[2] + b[1] * gz); } }
-    for (let r = 0; r < 160; r++) for (const k of L) { const a = k * 6, b = a - 6, c = a + 3, d = (k - W) * 6 + 3, w = E[a] + E[b] + E[c] + E[d]; if (!w) continue;
+    for (let r = 0; r < 100; r++) for (const k of L) { const a = k * 6, b = a - 6, c = a + 3, d = (k - W) * 6 + 3, w = E[a] + E[b] + E[c] + E[d]; if (!w) continue;
       U[k] += 1.94 * ((E[a] * U[k + 1] - E[a + 1] + E[b] * U[k - 1] + E[b + 1] + E[c] * U[k + W] - E[c + 1] + E[d] * U[k - W] + E[d + 1]) / w - U[k]);
       V[k] += 1.94 * ((E[a] * V[k + 1] - E[a + 2] + E[b] * V[k - 1] + E[b + 2] + E[c] * V[k + W] - E[c + 2] + E[d] * V[k - W] + E[d + 2]) / w - V[k]); }
     return [U, V]; }
@@ -880,9 +904,10 @@
     const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
     // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
     // shadows (then its picture is unfolded onto the slope: razgrni), and bar(x, z, f, d, i, j): a vertex's uv, colour and aGoz
+    // (1. 1. 2027: the shared code digs the river's bed along its line in OSM, which runs over the foot of the far slope across from 100-250 m: up to 82 m deep there. The forest keeps to the elevation model)
     const streha = (K, od, D1, up, mt, sen, bar) => { const x0 = G.x0 + 10, z0 = G.z0 + 10, nx = Math.floor(((G.nx - 1) * API.VRC - 20) / K), nz = Math.floor(((G.nz - 1) * API.VRC - 20) / K), PAS = Math.round(264 / K), W = nx + 1, H = new Float32Array(W * (nz + 1)), A = new Float32Array(W * (nz + 1)), DD = new Float32Array(W * (nz + 1)).fill(1e4), OD = new Float32Array(W * (nz + 1)).fill(-1), ok = new Uint8Array(W * (nz + 1));
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * K, z = z0 + j * K, k = j * W + i, d = DD[k] = vrDist(x, z), o = OD[k] = d > D1 + 3 * K ? -1 : od(x, z, d); if (o < -3 * K || d > D1 + 3 * K) continue;
-        const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 240 ? vrGround(x, z) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); ok[k] = 1; }
+        const f = A[k] = clamp(vrLCf(x, z, 1) + vrLCf(x, z, 2) * 0.55, 0, 1); H[k] = (d < 110 ? vrGround(x, z) : d < 240 ? Math.max(vrGround(x, z), API.vrDem(x, z) - (z < -200 ? 14 : 14 - 12 * sstep(110, 180, d))) : API.vrDem(x, z)) + up(o, hs(i, j), f, d, x, z); ok[k] = 1; }
       const uv = sen && razgrni(K, x0, z0, W, H, ok);
       for (let r0 = 0; r0 < nz; r0 += PAS) { const P = [], Q = [], U = [], C = [], D = [], I = [], id = new Map();
         const v = (i, j) => { const k = j * W + i; if (id.has(k)) return id.get(k); const f = A[k], h = H[k], hl = i > 0 && H[k - 1] ? H[k - 1] : h, hr = i < nx && H[k + 1] ? H[k + 1] : h, hu = j > 0 && H[k - W] ? H[k - W] : h, hd = j < nz && H[k + W] ? H[k + W] : h;
