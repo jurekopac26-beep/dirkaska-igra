@@ -17,6 +17,7 @@
 
   World.ext.lombokDan = function (o) {
     const { scen, exclPush, excluded, CR } = o, R = rng(4417), PI = Math.PI, ds = T.ds, turns = T.def.turns || [];
+    const P11 = API.p11(scen, nrGround);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const WHITE = [0.94, 0.94, 0.92], HIO = [1, 0.5, 0.1], RED = [0.84, 0.1, 0.1], POLE = [0.52, 0.53, 0.55], STEEL = [0.66, 0.68, 0.7];
     const DARK = [0.22, 0.23, 0.25], WOOD = [0.56, 0.42, 0.28];
     const TENTS = [[0.93, 0.93, 0.9], [0.84, 0.12, 0.14], [0.94, 0.78, 0.18], [0.16, 0.46, 0.7], [0.22, 0.58, 0.4], [0.95, 0.55, 0.16]];   // one colour each
@@ -45,19 +46,19 @@
     const man = (x, z, fx, fz, col, pose) => { if (nrNear(x, z).dd < 0.6) return false; return crowdPut(CR, x, nrGround(x, z), z, fx, fz, { col, staff: true, pose: pose || 0 }, 1); };
     const marshal = (p) => { if (man(p.x, p.z, -p.ox, -p.oz, HIO, 0)) st.marshals++; };
     const fan = (x, z, fx, fz, sit) => { if (!excluded(x, z) && man(x, z, fx, fz, pick(SHIRTS), sit ? 6 : R() < 0.5 ? 0 : 4)) st.fans++; };
-    const extinguisher = (p) => { const g = scen.get(p.x, p.z); cyl(g, p.x, p.y - 0.02, p.z, 0.11, 0.62, 6, RED, lite(RED, 1.1), 0); box(g, p.x, p.y + 0.6, p.z, 0.08, 0.1, 0.08, p.rot, DARK, null, true); };
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = scen.get(p.x, p.z); cyl(g, p.x, p.y - 0.02, p.z, 0.11, 0.62, 6, RED, lite(RED, 1.1), 0); box(g, p.x, p.y + 0.6, p.z, 0.08, 0.1, 0.08, p.rot, DARK, null, true); });   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.3, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.38, p.z, 2.16, 0.85, 4, col, lite(col, 1.12), p.rot + PI / 4); st.canopies++;
-    };
-    const stall = (p, col) => {   // a vendor under a canopy: the counter, a cool box, a grill cart
+    });   // P11
+    const stall = P11('sotor', (p, col) => {   // a vendor under a canopy: the counter, a cool box, a grill cart   // P11
       canopy(p, col); const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), fx = -p.ox * 0.9, fz = -p.oz * 0.9;
       box(g, p.x + fx, p.y - 0.02, p.z + fz, 2.6, 0.92, 0.6, p.rot, WOOD, lite(WOOD, 1.15), true);
       box(g, p.x - fx + c * 0.8, p.y - 0.02, p.z - fz + s * 0.8, 0.62, 0.38, 0.4, p.rot, pick([[0.2, 0.42, 0.76], [0.86, 0.2, 0.16], WHITE]), WHITE, true);
       box(g, p.x - fx - c * 0.7, p.y - 0.02, p.z - fz - s * 0.7, 0.9, 0.85, 0.5, p.rot, STEEL, DARK, true);
       if (R() < 0.8) man(p.x - fx * 0.2, p.z - fz * 0.2, -p.ox, -p.oz, pick(SHIRTS), 0);
-    };
+    });   // P11
     const ambulance = (p, rot) => {   // white van, a red band, a light bar
       const y = lowY(p, 1.2) + 0.02, g = scen.get(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
       box(g, p.x, y + 1.84, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.85, 0.12, 0.1], true); box(g, p.x, y + 0.82, p.z, 4.5, 0.18, 1.93, rot, RED, null, true); st.vans++;
@@ -68,12 +69,12 @@
       box(g, x, y + 0.22, z, 1.2, 0.12, 0.3, rot, lite(col, 0.8), null, true); box(g, x - c * 0.3, y + 0.3, z - s * 0.3, 0.62, 0.42, 0.34, rot, col, DARK, true);
       box(g, x + c * 0.5, y + 0.28, z + s * 0.5, 0.14, 0.62, 0.36, rot, col, null, true); box(g, x + c * 0.52, y + 0.92, z + s * 0.52, 0.06, 0.05, 0.6, rot, DARK, null, true); st.scooters++;
     };
-    const steelFence = (p) => {   // crowd fence, 2.5 m x 1.1 m of galvanised tube
+    const steelFence = P11('zapora', (p) => {   // crowd fence, 2.5 m x 1.1 m of galvanised tube   // P11
       const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.03, 0.86, 0.03, p.rot, STEEL, null, true);
-    };
+    });   // P11
 
     /* ---- groups ---- */
     // a marshal point after a corner: two (or three) marshals, the extinguisher; every other one a white medical tent

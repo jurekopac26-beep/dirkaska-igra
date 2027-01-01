@@ -46,6 +46,7 @@
     const pick = (a) => a[Math.floor(R() * a.length)];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's heading (rot) and the outward unit vector
     const pt = (s, side, ex) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + ex), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -64,18 +65,18 @@
 
     /* ---- the pieces ---- */
     const man = (x, z, fx, fz, col, pose) => { const q = nrNear(x, z); if (q.i >= 0 && q.dd < 0.6) return false; return crowdPut(CR, x, gy(x, z), z, fx, fz, pose == null ? { col, staff: true } : { col, staff: true, pose }, 1); };
-    const extinguisher = (p) => { const g = G(p.x, p.z);   // a red powder extinguisher on a short white stand, the hose's black head on top
+    const extinguisher = P11('gasilnik_kul', (p) => { const g = G(p.x, p.z);   // a red powder extinguisher on a short white stand, the hose's black head on top   // P11
       box(g, p.x, p.y - 0.05, p.z, 0.34, 0.08, 0.34, p.rot, WHITE, null, true); cyl(g, p.x, p.y + 0.03, p.z, 0.09, 0.56, 7, RED, lite(RED, 1.1));
-      cyl(g, p.x, p.y + 0.59, p.z, 0.035, 0.08, 5, DARK, DARK); };
-    const absorbent = (p) => { const g = G(p.x, p.z); cyl(g, p.x, p.y - 0.03, p.z, 0.22, 0.48, 8, WHITE, [0.2, 0.42, 0.76]);   // a bin of oil absorbent, its blue lid, a broom against it
-      box(g, p.x + p.tx * 0.32, p.y - 0.02, p.z + p.tz * 0.32, 0.04, 1.3, 0.04, p.rot, [0.62, 0.48, 0.3], null, true); box(g, p.x + p.tx * 0.32, p.y - 0.02, p.z + p.tz * 0.32, 0.36, 0.1, 0.08, p.rot, DARK, null, true); };
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.02, p.z, 0.34, 0.04, 0.34, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.02, p.z, 0.14, 0.62, 6, ORANGE, ORANGE, 0);
-      cyl(g, p.x, p.y + 0.3, p.z, 0.09, 0.12, 6, WHITE, WHITE, 0.075); st.stozci++; };
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+      cyl(g, p.x, p.y + 0.59, p.z, 0.035, 0.08, 5, DARK, DARK); });   // P11
+    const absorbent = P11('sod_kul', (p) => { const g = G(p.x, p.z); cyl(g, p.x, p.y - 0.03, p.z, 0.22, 0.48, 8, WHITE, [0.2, 0.42, 0.76]);   // a bin of oil absorbent, its blue lid, a broom against it   // P11
+      box(g, p.x + p.tx * 0.32, p.y - 0.02, p.z + p.tz * 0.32, 0.04, 1.3, 0.04, p.rot, [0.62, 0.48, 0.3], null, true); box(g, p.x + p.tx * 0.32, p.y - 0.02, p.z + p.tz * 0.32, 0.36, 0.1, 0.08, p.rot, DARK, null, true); });   // P11
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.02, p.z, 0.34, 0.04, 0.34, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.02, p.z, 0.14, 0.62, 6, ORANGE, ORANGE, 0);   // P11
+      cyl(g, p.x, p.y + 0.3, p.z, 0.09, 0.12, 6, WHITE, WHITE, 0.075); st.stozci++; });   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.26, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.34, p.z, 2.16, 0.7, 4, col, lite(col, 1.12), p.rot + PI / 4);
-    };
+    });   // P11
     const trailer = (p, rot, load) => {   // an open car trailer: a grey deck on one axle, its drawbar; now and then the race car on it under a grey cover
       const g = G(p.x, p.z), y = lowY(p, 2.4) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
       box(g, p.x, y + 0.5, p.z, 4.3, 0.12, 2.0, rot, [0.6, 0.62, 0.64], [0.48, 0.5, 0.52], true);
@@ -84,7 +85,7 @@
       if (load) parkedCar(g, p.x, y + 0.56, p.z, rot, [0.6, 0.63, 0.66], 1);
     };
     const toolChest = (p) => { const c = pick([RED, [0.2, 0.36, 0.7], [0.6, 0.62, 0.64]]); box(G(p.x, p.z), p.x, p.y - 0.02, p.z, 0.75, 1.0, 0.5, p.rot, c, lite(c, 1.1), true); };
-    const tyres = (p) => { const g = G(p.x, p.z); for (let k = 0; k < 4; k++) cyl(g, p.x, p.y - 0.02 + k * 0.24, p.z, 0.32, 0.24, 8, [0.12, 0.12, 0.13], [0.2, 0.2, 0.21], 0.32); };
+    const tyres = P11('gume', (p) => { const g = G(p.x, p.z); for (let k = 0; k < 4; k++) cyl(g, p.x, p.y - 0.02 + k * 0.24, p.z, 0.32, 0.24, 8, [0.12, 0.12, 0.13], [0.2, 0.2, 0.21], 0.32); });   // P11
     const ambulance = (p, rot) => {   // yellow, green rectangles along both sides in two rows, the red-orange band front and rear, the blue light bar
       const g = G(p.x, p.z), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot); parkedCar(g, p.x, y, p.z, rot, AMB, 4);
       for (let k = 0; k < 8; k++) for (const sd of [-1, 1]) for (const row of [0, 1]) {
@@ -94,9 +95,9 @@
       box(g, p.x - c * 0.6, y + 1.84, p.z - s * 0.6, 0.22, 0.13, 1.25, rot, WHITE, [0.25, 0.42, 0.95], true);
       st.resevalci++;
     };
-    const chair = (x, z, rot, col) => { const g = G(x, z), y = gy(x, z); box(g, x, y + 0.36, z, 0.48, 0.05, 0.44, rot, col, null, true);   // a folding chair
-      for (const [u, v] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) box(g, x + Math.cos(rot) * u - Math.sin(rot) * v, y, z + Math.sin(rot) * u + Math.cos(rot) * v, 0.03, 0.38, 0.03, rot, POLE, null, true); };
-    const board = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.0, 0.04, p.rot, POLE, null, true); box(g, p.x - p.ox * 0.03, p.y + 0.86, p.z - p.oz * 0.03, 0.5, 0.42, 0.03, p.rot, col, null, true); st.table++; };   // a board on a stake, its face to the road (no letters)
+    const chair = P11('stol_kul', (x, z, rot, col) => { const g = G(x, z), y = gy(x, z); box(g, x, y + 0.36, z, 0.48, 0.05, 0.44, rot, col, null, true);   // a folding chair   // P11
+      for (const [u, v] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) box(g, x + Math.cos(rot) * u - Math.sin(rot) * v, y, z + Math.sin(rot) * u + Math.cos(rot) * v, 0.03, 0.38, 0.03, rot, POLE, null, true); });   // P11
+    const board = P11('tabla_1', (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.0, 0.04, p.rot, POLE, null, true); box(g, p.x - p.ox * 0.03, p.y + 0.86, p.z - p.oz * 0.03, 0.5, 0.42, 0.03, p.rot, col, null, true); st.table++; });   // a board on a stake, its face to the road (no letters)   // P11
     const screen = (p, ang) => { const g = G(p.x, p.z), c = Math.cos(ang), s = Math.sin(ang), y = lowY(p, 0.8) - 0.03;   // the road screen for a closed way: red and yellow stripes on two legs
       for (const u of [-0.72, 0.72]) box(g, p.x + c * u, y, p.z + s * u, 0.05, 0.75 + p.y - y, 0.05, ang, POLE, null, true);
       for (let k = 0; k < 8; k++) box(g, p.x + c * (-0.7 + k * 0.2), p.y + 0.72, p.z + s * (-0.7 + k * 0.2), 0.2, 0.26, 0.04, ang, k % 2 ? XY : XR, null, true);
@@ -104,15 +105,16 @@
     const tarp = (p, rot) => { const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), P = (u, v) => { const x = p.x + c * u - s * v, z = p.z + s * u + c * v; return [x, gy(x, z) + (onPad(p) > 0 ? 0.13 : 0.06), z]; };   // a tarpaulin under the race car, laid on the ground
       for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { const u0 = -2.5 + a * 1.25, v0 = -1.3 + b * 1.3; g.quadO(P(u0, v0), P(u0 + 1.25, v0), P(u0 + 1.25, v0 + 1.3), P(u0, v0 + 1.3), TARP, [p.x, p.y - 3, p.z]); }
       st.ponjave++; };
-    const tent = (p, col) => { const g = G(p.x, p.z); cone(g, p.x, lowY(p, 1.2) - 0.02, p.z, 1.55, 1.3, 4, col, lite(col, 1.15), p.rot + PI / 4); st.sotori++; };   // a small tent beside a team's place
+    const tent = P11('sotor', (p, col) => { const g = G(p.x, p.z); cone(g, p.x, lowY(p, 1.2) - 0.02, p.z, 1.55, 1.3, 4, col, lite(col, 1.15), p.rot + PI / 4); st.sotori++; });   // a small tent beside a team's place   // P11
     // red and white tape on thin posts along the barrier line at 'ex' (the spectators stand behind it)
     const tape = (sa, sb, side, ex) => { let a = null, k = 0;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex), q = nrNear(p.x, p.z); if ((q.i >= 0 && q.dd < ex * 0.5) || excluded(p.x, p.z)) { a = null; continue; }
-        const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.15, 0.04, p.rot, WHITE, null, true);
+        P11.trak(() => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.15, 0.04, p.rot, WHITE, null, true);   // P11
         if (a) { const n = 4; for (let j = 0; j < n; j++) { const t0 = j / n, t1 = (j + 1) / n, x0 = a.x + (p.x - a.x) * t0, z0 = a.z + (p.z - a.z) * t0, x1 = a.x + (p.x - a.x) * t1, z1 = a.z + (p.z - a.z) * t1;
           const y0 = a.y + (p.y - a.y) * t0 + 0.95, y1 = a.y + (p.y - a.y) * t1 + 0.95, col = (k++ % 2) ? WHITE : RED;
           g.quadO([x0, y0, z0], [x1, y1, z1], [x1, y1 + 0.07, z1], [x0, y0 + 0.07, z0], col, [(x0 + x1) / 2 - p.ox, (y0 + y1) / 2, (z0 + z1) / 2 - p.oz]);
           g.quadO([x0, y0, z0], [x1, y1, z1], [x1, y1 + 0.07, z1], [x0, y0 + 0.07, z0], col, [(x0 + x1) / 2 + p.ox, (y0 + y1) / 2, (z0 + z1) / 2 + p.oz]); } }
+        });   // P11
         a = p; }
     };
 

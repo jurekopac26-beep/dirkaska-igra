@@ -28,16 +28,16 @@ function look(vse) {
   // every kulisa nudged, drawn once (the renderer looks its vertices up), then all put back
   const y0 = kul.map(b => b.y); kul.forEach(b => { b.y += 1e-3; });
   Render.frame(1 / 120, 1, P, 'chase', {});
-  const slabi = [], kos = {}, veliki = [], KV = TRKI_PREDMETI.vrste(() => [], () => []);
+  let delni = 0; const slabi = [], kos = {}, veliki = [], KV = TRKI_PREDMETI.vrste(() => [], () => []);
   kul.forEach((b, i) => { const od = b.kos.length / 3, n = (b.kosR || []).reduce((s, r) => s + r.I.length, 0), k = kos[b.kind] || (kos[b.kind] = { kosov: 0, oglisc: 0, najdenih: 0 });
     k.kosov++; k.oglisc += od; k.najdenih += n; if (n > od) k.vec = (k.vec || 0) + 1;   // (sovpadajoča oglišča sosednjega ali dvojnega izrisa: premaknejo se skupaj, ni napaka)
     { let r = 0; for (let j = 0; j < b.kos.length; j += 3) r = Math.max(r, Math.hypot(b.kos[j] - b.x, b.kos[j + 2] - b.z)); const rb = (KV[b.kind] || {}).rb || 1, rh = (KV[b.kind] || {}).rh || 0.3;   // (narisan kos precej večji ali manjši od vrste v tabeli: napačna vrsta)
       if (r > rb * 1.6 + 0.4 || r < rh * 0.2) { const a = at(b.x, b.z); veliki.push({ kind: b.kind, m: a.m, d: a.d, r: +r.toFixed(2), rb }); } }
     { const U = new Set(), V = new Set(), F = new Float32Array(b.kos); for (let j = 0; j < F.length; j += 3) U.add(F[j] + ',' + F[j + 1] + ',' + F[j + 2]);   // (svet z indeksiranimi ploskvami ima manj oglišč, kot jih je bilo zgrajenih: šteje, ali je najdeno vsako zgrajeno mesto)
       for (const r of b.kosR || []) for (let j = 0; j < r.P0.length; j += 3) V.add(r.P0[j] + ',' + r.P0[j + 1] + ',' + r.P0[j + 2]);
-      if (V.size < U.size) { const a = at(b.x, b.z); slabi.push({ kind: b.kind, m: a.m, d: a.d, najdenih: V.size, od: U.size }); } } b.y = y0[i]; });
+      if (V.size < U.size * 0.85) { const a = at(b.x, b.z); slabi.push({ kind: b.kind, m: a.m, d: a.d, najdenih: V.size, od: U.size }); } else if (V.size < U.size) delni++; } b.y = y0[i]; });   // (delni: svet zvari oglišča sosednjih kosov, npr. trak ob skupnem količku; tam ostane pripet)
   Render.frame(1 / 120, 1, P, 'chase', {});
-  return { proga: T.def && T.def.id, dolzina: Math.round(T.len), sirina: +(2 * T.w).toFixed(1), predmetov: (R.props || []).length, vrste, trdnih, trdnih_dosegljivih: trdDoseg, kulise: kos, slabi: slabi.slice(0, 30), slabih: slabi.length, neskladni: veliki.slice(0, 12), neskladnih: veliki.length, premaknjeni: ušli.slice(0, 12), premaknjenih: ušli.length, mesta: vse ? mesta : undefined, trdna_mesta: vse ? trd : undefined, tla: !!R.propTla };
+  return { proga: T.def && T.def.id, dolzina: Math.round(T.len), sirina: +(2 * T.w).toFixed(1), predmetov: (R.props || []).length, vrste, trdnih, trdnih_dosegljivih: trdDoseg, kulise: kos, slabi: slabi.slice(0, 30), slabih: slabi.length, delnih: delni, neskladni: veliki.slice(0, 12), neskladnih: veliki.length, premaknjeni: ušli.slice(0, 12), premaknjenih: ušli.length, mesta: vse ? mesta : undefined, trdna_mesta: vse ? trd : undefined, tla: !!R.propTla };
 }
 
 const srv = await serve(root), browser = await launch(); let bad = 0;

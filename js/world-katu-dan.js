@@ -18,6 +18,7 @@
   World.ext.katuDan = function (o) {
     if (!DAN_DIRKE) return null;
     const { def, scen, CR, excl, crSoft, exclPush, onSide, bannerQ, ban2, sStart, gH, near, riv, slope } = o;
+    const P11 = World.api.p11(scen, ban2, gH);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const st = { amb: 0, police: 0, marshals: 0, signs: 0, tape: 0 };
     const HIO = [0.98, 0.5, 0.08], LEMON = [0.97, 0.88, 0.16], RED = [0.84, 0.13, 0.1], WHITE = [0.95, 0.95, 0.93], BLUE = [0.14, 0.32, 0.8],
       GLASS = [0.16, 0.2, 0.26], TYRE = [0.09, 0.09, 0.1], DARK = [0.2, 0.2, 0.22], STAKE = [0.72, 0.6, 0.42];
@@ -33,7 +34,7 @@
       return null; };
     const at = (p, rot, d, b) => [p.x + Math.cos(rot) * d - Math.sin(rot) * b, p.z + Math.sin(rot) * d + Math.cos(rot) * b];
     const lightBar = (g, x, y, z, rot, col) => { box(g, x, y, z, 0.26, 0.1, 1.2, rot, [0.86, 0.86, 0.88], null, true); box(g, x, y + 0.1, z, 0.22, 0.07, 0.95, rot, col, null, true); };
-    const extinguisher = (g, x, y, z) => { cyl(g, x, y, z, 0.1, 0.52, 6, RED, [0.9, 0.2, 0.16]); cyl(g, x, y + 0.52, z, 0.03, 0.1, 4, DARK); };
+    const extinguisher = P11('gasilnik_kul', (g, x, y, z) => { cyl(g, x, y, z, 0.1, 0.52, 6, RED, [0.9, 0.2, 0.16]); cyl(g, x, y + 0.52, z, 0.03, 0.1, 4, DARK); });   // P11
     const boxVan = (p, rot, body, band, beacon) => {   // a box van (the ambulance): its cab, the box behind it, a band along both flanks, the beacons
       const g = scen.get(p.x, p.z), y = p.y;
       for (const d of [-1.7, 1.9]) for (const b of [-1, 1]) { const [x, z] = at(p, rot, d, b * 0.92); cyl(g, x, y, z, 0.38, 0.26, 6, TYRE, TYRE); }
@@ -51,10 +52,10 @@
       st.marshals++; CR.avoid(x, z, 0.5); mine.push([x, z, 0.5]);
       if (ext) { const ex = x + fz * 0.55, ez = z - fx * 0.55; extinguisher(scen.get(ex, ez), ex, gH(ex, ez) - 0.02, ez); }
       return true; };
-    const sign32 = (s, side) => {   // the sign 3.2 on its post beside the road (the board double-sided: read both ways)
+    const sign32 = P11('tabla_1', (s, side) => {   // the sign 3.2 on its post beside the road (the board double-sided: read both ways)   // P11
       for (const e of [0.9, 1.6, 2.4]) { const [px, pz, ii] = onSide(s, side, e); if (hardX(px, pz, 0.4)) continue;
         const py = gH(px, pz), g = scen.get(px, pz); box(g, px, py - 0.2, pz, 0.08, 2.4, 0.08, T.hd[ii], [0.6, 0.61, 0.63]);
-        bannerQ(px, py + 1.45, pz, T.tx[ii], T.tz[ii], 0.8, 0.8, 7 / 8, 1, 5 / 8, 6 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.8); st.signs++; return; } };
+        bannerQ(px, py + 1.45, pz, T.tx[ii], T.tz[ii], 0.8, 0.8, 7 / 8, 1, 5 / 8, 6 / 8, ban2); exclPush(px, pz, 1.2); CR.avoid(px, pz, 0.8); st.signs++; return; } });   // P11
 
     // the start: the ambulance on the verge behind the line, ready to go down
     { const p = spot(sStart - 22, 1, 3.4, 3.0); if (p) { boxVan(p, p.rot, LEMON, RED, BLUE); st.amb++; const [mx, mz] = at(p, p.rot, 3.9, -1.2); marshal(mx, mz, -T.nx[p.i], -T.nz[p.i], false); } }

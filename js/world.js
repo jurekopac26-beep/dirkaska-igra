@@ -845,7 +845,7 @@ const World = (function () {
     P11L.push({ kind, x, y: y0, z, yaw, i: -1, prosto: true, kos });
   }
   function p11() {
-    const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (typeof a === 'function') P11T = a; }
+    const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (a && Array.isArray(a.P)) S.push({ map: new Map([[0, a]]) }); else if (typeof a === 'function') P11T = a; }   // (a chunk store, or one buffer alone: a world's boards)
     const len = new Map();
     const W = (kind, fn) => function () {
       if (P11D) return fn.apply(this, arguments);
