@@ -392,7 +392,7 @@
   function plants(root, T, excluded, inLake, onSide, top) {
     let wM = null; const stones = new Set(), bus = tuftGeo(API.LOD.tier === 0 ? 9 : 13, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
     const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
-    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.58; A[k + 1] = l * 0.595; A[k + 2] = l * 0.61; } };   // (the stones: schist, not limestone)
+    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.7; A[k + 1] = l * 0.7; A[k + 2] = l * 0.69; } };   // (the stones: schist, not limestone)
     root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12], M[k * 16 + 14]); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) { grey(o.instanceColor.array); stones.add(o.geometry); } });
     const BG = new Map();   // (three shapes of each size, shared by the cells)
     for (const G of stones) { G.computeBoundingBox(); const q = G.boundingBox, two = G.attributes.position.count > 99, key = [two, st.stones++ % 3, ...[q.min, q.max].flatMap(v => [v.x, v.y, v.z].map(e => e.toFixed(3)))].join(); if (!BG.has(key)) BG.set(key, blockGeo(q, LOOK.seed + 501 + BG.size, two)); put({ geometry: G }, BG.get(key)); G.computeBoundingSphere(); }
@@ -950,7 +950,8 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
       const pt = (u, v) => { const p = u0 + u * ct - v * st, q = v0 + u * st + v * ct; return [x + c * p + vx * q, z + s * p + vz * q]; };
       const y1 = G(...pt(0, -up * b)) + h, tv = (G(...pt(0, up * b)) - 0.12 - y1) / 2;   // (the top's plane: from the face's upper edge down into the turf)
       J.forEach((j, k) => { const e = (k & 1 ? -0.3 : 0.25) * r() + (k % 3 ? 0 : 0.25), [fx, fz] = pt(j * a * (0.86 + r() * 0.18), -up * b * (1 - e)), [bx, bz] = pt(j * a * (0.62 + r() * 0.4), up * b * (0.72 + r() * 0.5));
-        const gy = G(fx, fz), y = Math.max(gy + h * 0.45, Math.min(gy + h * 1.25, y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h)), dx = -vx * up * lean * h, dz = -vz * up * lean * h;
+        const gy = G(fx, fz), yp = y1 + ru * j * a + e * tv + (r() - 0.5) * 0.24 * h, y = k % 3 ? Math.max(gy + h * 0.45, Math.min(gy + h * 1.25, yp)) : Math.min(gy + h * 0.32, yp - h * 0.3),   // (its two ends sink into the turf)
+          dx = -vx * up * lean * h, dz = -vz * up * lean * h;
         F.push([fx, y, fz]); A.push([fx + dx, Math.min(gy, G(fx + dx, fz + dz)) - 0.25, fz + dz]); B.push([bx, G(bx, bz) - 0.08 - r() * 0.1, bz]); });
       const cen = pt(0, 0), I = [cen[0], y1 - h * 2 - 1, cen[1]], m = (v, f) => v.map(q => q * f), top = [col[0] * t0, col[1] * t0, col[2] * t0 * 0.98], turf = r() < 0.75, E = J.map(() => turf ? top.map((v, i) => v + (CAP[i] - v) * (0.7 + 0.3 * r())) : m(top, 0.8));
       for (let k = 0; k < 3; k++) { const d = m(col, t0 * (0.72 + r() * 0.24)), w = m(d, FOOT[1]);
@@ -968,11 +969,11 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
   // a loose slab of the schist: half length and width, thickness, turned, tilted; its corners uneven; no underside
   function slab(g, x, y, z, lx, h, lz, rot, tilt, col, R) {
     const c = Math.cos(rot), s = Math.sin(rot), A = [], B = [], cen = [x, y + h * 0.3, z], n = 5, a0 = R() * 6.2832;
-    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / n * 6.2832, q = 0.72 + R() * 0.5, u = Math.cos(a) * lx * q, v = Math.sin(a) * lz * q, dy = u * tilt + v * tilt * 0.4;
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / n * 6.2832, q = 0.84 + R() * 0.3, u = Math.cos(a) * lx * q, v = Math.sin(a) * lz * q, dy = u * tilt + v * tilt * 0.4;
       A.push([x + c * u - s * v, y - 0.2, z + s * u + c * v]); B.push([x + (c * u - s * v) * 0.88, y + h * (0.8 + R() * 0.4) + Math.max(dy, -h * 0.6), z + (s * u + c * v) * 0.88]); }
     for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.62 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f], w = d.map(v => v * FOOT[0]); g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [w, w, d, d]); }
     // (the top: lichen and wet make every corner another grey, now and then one is mossy; out of the slab's own angle, so that R stays in step)
-    const e = B.map((_, k) => { const q = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = q - Math.floor(q), f = 0.66 + 0.34 * u, m = u > 0.84 ? 0.6 : 0; return [0.66, 0.8, 0.46].map((v, i) => col[i] * f * (1 - m + m * v)); });
+    const e = B.map((_, k) => { const q = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = q - Math.floor(q), f = 0.66 + 0.34 * u, m = u > 0.84 ? 0.6 : 0; return [0.74, 0.78, 0.56].map((v, i) => col[i] * f * (1 - m + m * v)); });
     for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e[0], cen, e[k], e[k + 1]);
   }
   // the schist's grey for the outcrops, and a low rib of it at a place of the shared roadside's: a low outcrop along the contour or a row of
@@ -1465,17 +1466,18 @@ vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue(
     for (let k = 0; k < N; k++) { const n = (k + 1) % N; I.push(0, 1 + n, 1 + k); for (let q = 0; q < 2; q++) { const a = 1 + q * N + k, b = 1 + q * N + n; I.push(a, b, a + N, b, b + N, a + N); } }
     return [new THREE.BufferAttribute(new Float32Array(P), 3), new THREE.BufferAttribute(new Uint16Array(I), 1)];
   }
-  // the shrubs' shoots from above (2.56 m across, 1 cm a texel): every ~32 cm the end of one branch, a star of shoots light in the middle and dark at its
-  // rim, under them a darker layer and black between (~28 pixels a metre: each is a dozen pixels across). And their material: that picture on brushGeo's
+  // the shrubs' shoots from above (2.56 m across, 1 cm a texel): every ~32 cm the end of one branch, of some eighteen brushes of needles
+  // (~16 cm each, lighter in the middle), under them a darker layer and black between (~28 pixels a metre by the car: a brush is four or five pixels, a needle none). And their material: that picture on brushGeo's
   // sprays, the outline of shoots instead of a line; the dark between them is taken from the light, not the colour (js/render-svetloba.js lifts every dark colour to FLOOR); no draw call (the light shapes of NIZKA's far chunks carry the same coordinates: treeLod)
   let iglTex = null;
   function iglMap() {
     if (iglTex) return iglTex;
-    const S = 256, W = S - 1, M = 8, H = new Float32Array(S * S).fill(0.04), R = rng(9377), D = new Uint8Array(S * S * 4);
+    const S = 256, W = S - 1, M = 8, H = new Float32Array(S * S).fill(0.05), R = rng(9377), D = new Uint8Array(S * S * 4);
     for (let q = 0; q < 2; q++) for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {   // (q 0: the dark layer under)
-      const x = (i + (j & 1) * 0.5 + 0.9 * (R() - 0.5)) * S / M, y = (j + 0.9 * (R() - 0.5)) * S / M, r = 17 + 10 * R(), lev = (0.62 + 0.38 * R()) * (q ? 1 : 0.42), a = R() * 6.2832, n = 9 + Math.floor(R() * 5), b = R() * 6.2832;
-      for (let v = -28; v < 29; v++) for (let u = -28; u < 29; u++) { const d = Math.hypot(u, v), t = Math.atan2(v, u) - a, s = Math.abs(Math.cos(t * n / 2)), e = r * (0.48 + 0.52 * s) * (0.84 + 0.16 * Math.cos(t * 2 + b)); if (d >= e) continue;
-        const k = ((Math.floor(y) + v) & W) * S + ((Math.floor(x) + u) & W), f = d / e, h = lev * (1 - 0.72 * Math.pow(f, 1.3)) * (d < 3 ? 0.9 : 0.66 + 0.34 * s * s) * (0.9 + 0.2 * R()); if (h > H[k]) H[k] = h; } }
+      const X = (i + (j & 1) * 0.5 + 0.9 * (R() - 0.5)) * S / M, Y = (j + 0.9 * (R() - 0.5)) * S / M, r0 = 17 + 9 * R(), lev = (0.66 + 0.34 * R()) * (q ? 1 : 0.5), N = 15 + Math.floor(R() * 6), a0 = R() * 6.2832;
+      for (let k = 0; k < N; k++) { const g = Math.sqrt((k + 0.3) / N), t0 = a0 + k * 2.39996 + 0.7 * (R() - 0.5), x = Math.round(X + Math.cos(t0) * r0 * g * 0.86), y = Math.round(Y + Math.sin(t0) * r0 * g * 0.86), r = 6.5 + 3.5 * R(), n = 15 + Math.floor(R() * 8), a = R() * 6.2832, l = lev * (1 - 0.5 * g * g) * (0.74 + 0.4 * R()), ox = Math.cos(t0) * 2.4 * g, oy = Math.sin(t0) * 2.4 * g;
+        for (let v = -11; v < 12; v++) for (let u = -11; u < 12; u++) { const p = u - ox, w = v - oy, d = Math.hypot(p, w), s = Math.cos((Math.atan2(w, p) - a) * n / 2), e = r * (0.72 + 0.28 * s * s); if (d >= e) continue;
+          const o = ((y + v) & W) * S + ((x + u) & W), f = d / e, h = l * (1 - 0.62 * f * f) * (0.8 + 0.2 * s * s) * (0.9 + 0.2 * R()); if (h > H[o]) H[o] = h; } } }
     let m = 0; for (const v of H) m += v; m = 0.36 * H.length / m; for (let k = 0; k < H.length; k++) { D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = Math.min(255, H[k] * m * 255); D[k * 4 + 3] = 255; }   // (its mean: 0.36)
     const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
     return (iglTex = t);
@@ -1503,7 +1505,11 @@ vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue(
       if (o.isInstancedMesh && /ouCut/.test(key) && G.attributes.color) { if (!G.boundingBox) G.computeBoundingBox(); if (G.boundingBox.max.y > 1.6) return;
         G.attributes.color.noSeason = true; if (o.instanceColor) o.instanceColor.noSeason = true;
         const K = G.attributes.bgU ? SM : SC;   // (the pasture's stones share the shrubs' material but have no needles: without the shrubs' own numbers they came out black)
-        if (!K.has(m)) K.set(m, winterize(K === SM ? needles(m) : twin(m), w, 'baleaGrm', `
+        // (a flower's colour is the whole cushion's, js/world-prelaz.js: blue ones had teal leaves, yellow ones brown; a leaf keeps its own green)
+        if (!K.has(m)) K.set(m, winterize(K === SM ? needles(m) : twin(m), w, 'baleaGrm', (K === SM ? '' : `
+	#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )
+	if ( color.g > 1.25 * color.r ) vColor = color * vec3( 0.98, 0.9, 0.82 );
+	#endif`) + `
 	{ float bh = fract( sin( dot( position.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); vColor = mix( vColor, mix( vColor * vec3( 0.8, 0.86, 0.86 ), ${SNEG}, 0.92 * smoothstep( 0.72, 1.0, normal.y * 0.8 + ( bh - 0.5 ) * 0.7 + position.y * 0.22 ) ), bgZ ); }`));
         o.material = K.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
       if (key === 'tuftWindCut') { const c0 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { c0.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront * ( gl_FrontFacing ? 1.0 : 0.76 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront * ( gl_FrontFacing ? 1.0 : 0.88 )'); }; }   // (the sun shines through a blade: its far side nearly as bright)
