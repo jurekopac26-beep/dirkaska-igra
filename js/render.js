@@ -6108,7 +6108,7 @@ const Render = (function () {
     if (v.charSh) for (const m of v.charSh.values()) if (!(keep && keep.has(m))) m.dispose();   // (its charred copies a pit repair took off the car: a smashed lens's, a tail lamp cover's)
     if (v.loose) { for (const n in v.loose) { const L = v.loose[n]; if (!L.shared && !(keep && keep.has(L.geo))) L.geo.dispose(); delete v.loose[n]; } }
   }
-  function disposeView(v, keep) { scene.remove(v.grp); if (v.tlG) { scene.remove(v.tlG); v.tlG = null; } if (v.tlG2) { scene.remove(v.tlG2); v.tlG2 = null; } if (v.tag) { v.tag.material.map.dispose(); v.tag.material.dispose(); v.tag = null; } disposeCarMesh(v, keep); }
+  function disposeView(v, keep) { scene.remove(v.grp); if (v.tlDt) { tlDentOff(v, 0); tlDentOff(v, 1); } if (v.tlG) { scene.remove(v.tlG); v.tlG = null; } if (v.tlG2) { scene.remove(v.tlG2); v.tlG2 = null; } if (v.tag) { v.tag.material.map.dispose(); v.tag.material.dispose(); v.tag = null; } disposeCarMesh(v, keep); }
   // geometry and materials the loose panels on the track are drawn with
   function debrisRes() { const s = new Set(), add = (o) => { if (o.geometry) s.add(o.geometry); if (o.material) s.add(o.material); }; for (const d of debrisMeshes) if (d.mesh && d.mesh.traverse) d.mesh.traverse(add); for (const m of xGround) m.traverse(add); return s; }   // (xGround: Razbijanje · nov način's pieces on the road)
   // what the cars drawn now and the loose pieces on the track are drawn with (a dead piece is freed but for these: debris dies, kept out)
@@ -6263,7 +6263,7 @@ const Render = (function () {
     const G2 = new THREE.Group(), b2 = new THREE.Mesh(c.isPlayer ? R2.geo : R2.lo, R2.mat), L2 = new THREE.Mesh(R2.lgeo, matTailOff), bl2 = new THREE.Mesh(R2.blob, matBlob), sh2 = new THREE.Mesh(R2.sh, matHull);
     sh2.castShadow = true; sh2.visible = false; v.shadowOnly.push(sh2);
     bl2.renderOrder = 1; G2.add(b2, L2, bl2, sh2); G2.rotation.order = 'YZX';
-    v.tlG2 = G2; v.tlL2 = L2; v.tlS2 = bl2; v.tlR2 = R2; v.tlRoll2 = 0; scene.add(G2);
+    v.tlG2 = G2; v.tlB2 = b2; v.tlSh2 = sh2; v.tlL2 = L2; v.tlS2 = bl2; v.tlR2 = R2; v.tlRoll2 = 0; scene.add(G2);
   }
   // a preview's trailer (the car screen's turntable, setShowCar; the new menu's yard, js/menu-car.js: Render.garageTrailer; not the garage's
   // workshop, which takes the tractor alone): its group in the tractor's (v.grp), straight behind on the kingpin, its tail lamps off, its blob
@@ -6279,7 +6279,148 @@ const Render = (function () {
       G2.add(new THREE.Mesh(R2.geo, R2.mat), new THREE.Mesh(R2.lgeo, matTailOff), bl2); G2.position.set(N.kp[0], N.kp[1] - D.kp[1], 0); G.add(G2);
       x0 = Math.min(x0, D.kp[0] + N.kp[0] + N.f - N.len); }
     v.rigG = G; v.rigS = bl; v.rig = { x0, x1, len: x1 - x0, mid: (x0 + x1) / 2, wid: Math.max(M.wid, D.wid), ht: D.ht };
+    v.rigR = [R, R2]; if (v.gsTl) tlShowDent(v, v.gsTl);   // (its dents: garageState came first, js/menu-car.js)
     return v.rig;
+  }
+  // the preview's trailer as the race left it (garageState; L: dirkaOf's udarciP, [[x, z, how hard, 0 the trailer or 1 the second tank]]; none:
+  // the shared look back): bent and scratched as the race's (tlDentDraw), its broken lamps the cars' own
+  function tlShowDent(v, L) {
+    const G = v.rigG, W = G ? [G, v.rigR[1] && G.children[3]] : []; v.gsTl = L || null;
+    for (let i = 0; i < 2; i++) { const g = W[i], R = v.rigR && v.rigR[i]; if (!g || !R) continue; const [b, l] = g.children, D = (Array.isArray(L) ? L : []).filter(e => Array.isArray(e) && (e[3] | 0) === i && [0, 1, 2].every(k => Number.isFinite(e[k])) && e[2] > 0).slice(0, 16).map(e => ({ lx: e[0], lz: e[1], amt: Math.min(0.36, e[2]) }));
+      for (const [m, g0] of [[b, R.geo], [l, R.lgeo]]) if (m.geometry !== g0) { m.geometry.dispose(); m.geometry = g0; } l.material = matTailOff; if (!D.length) continue;
+      ownRnd(() => { b.geometry = tlBent(R.geo, R.D, D, 0, R.sp || null); const q = tlLamps(R, D); l.geometry = q.geo; if (q.out.some(Boolean)) l.material = [matTailOff, matLensBroken]; }); }
+  }
+  /* A semi-trailer's dents (Core.tlDents: where its box was struck and how hard): its look bent in where it was hit, as sheet, in one piece.
+     tlField: the way each point goes, by its place alone, so what touches stays together and no hole opens: towards the tank's axis (a knock
+     on a corner aslant), deepest at the knock, out at its rim, less the nearer the axis, with the folds of bent sheet in it; the wheels stay
+     round. tlBent: the look with more corners where it is bent (an edge is halved by its own length and place alone, the same for both its
+     triangles: no cracks), its normals with it, its paint darker in the folds; on the player's trailer and the previews bare scratches on
+     whatever stands outermost there. The mesh's space: x from the kingpin, y from it too (the road at -kp[1]), z right */
+  const tlDdep = (amt) => Math.min(0.62, 0.08 + amt * 1.7), TL_LUC = 0.05;   // (the deepest of a dent, m; TL_LUC: a knock under it leaves the lamps, above what Nujno leaves, Core tlMend)
+  function tlField(D, L) {
+    const cx = D.f - D.len / 2, hl = D.len / 2, hw = D.wid / 2, g0 = -D.kp[1], rw = D.rw || 0.5, E = L.map(e => {
+      const qx = clamp(e.lx, -(hl - hw), hl - hw) - e.lx, l = Math.hypot(qx, e.lz) || 1, nx = qx / l, nz = -e.lz / l, sd = Math.round(e.lx * 2) * 1.7 + Math.round(e.lz * 2) * 2.9, R = 0.75 + Math.min(1.1, e.amt * 3.6);
+      return { x: cx + e.lx, z: e.lz, nx, nz, R, id: e.lx.toFixed(3) + ',' + e.lz.toFixed(3) + ',' + e.amt.toFixed(4) + ';', rx: Math.abs(nz) * 1.2 * R + Math.abs(nx) * 1.15 + 0.02, rz: Math.abs(nx) * 1.2 * R + Math.abs(nz) * 1.15 + 0.02, y0: g0 + 1.9 - R / 0.62, y1: g0 + 1.9 + R / 0.9, d: tlDdep(e.amt), sd, amt: e.amt }; });
+    const out = [0, 0, 0];   // (x and z of the way, how deep in a dent: 0..1)
+    function at(x, y, z) {
+      const Y = y - g0; let mx = 0, mz = 0, w1 = 0;
+      for (const e of E) {
+        const qx = x - e.x, qz = z - e.z; if (qx > e.rx || qx < -e.rx || qz > e.rz || qz < -e.rz) continue; const al = qx * e.nx + qz * e.nz, t = (qz * e.nx - qx * e.nz) / 1.2, h = Y < 1.9 ? (1.9 - Y) * 0.62 : (Y - 1.9) * 0.9, r2 = (t * t + h * h) / (e.R * e.R);
+        if (r2 >= 1 || al > 1.15 || al < -0.9) continue;
+        const u = 1 - r2, dp = al < 0.35 ? 1 : 1 - sstep(0.35, 1.15, al), sn = Math.sin(4.4 * t + 2.6 * h + e.sd), fo = 1 + 0.85 * (Math.sqrt(sn * sn + 0.25) - 0.84) + 0.16 * Math.sin(8.2 * t - 5.4 * h + e.sd * 1.3);
+        const w = u * u * (1 + 0.6 * r2) * dp; mx += e.nx * e.d * w * fo; mz += e.nz * e.d * w * fo; if (w > w1) w1 = w;
+      }
+      if (w1 > 0) {
+        const q = 1 / Math.sqrt(1 + (mx * mx + mz * mz) / 0.8); mx *= q; mz *= q;   // (many on one spot: never through the tank)
+        if (Y < 1.3 && D.ax) { let a = Infinity; for (const q of D.ax) a = Math.min(a, Math.abs(x - q)); const k = Math.max(sstep(rw + 0.06, rw + 0.34, a), sstep(2 * rw + 0.03, 2 * rw + 0.28, Y)); mx *= k; mz *= k; }   // (the wheels)
+      }
+      out[0] = mx; out[1] = mz; out[2] = w1; return out;
+    }
+    // (an edge near a dent)
+    const near = (a, b) => { for (const e of E) { const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], px = e.x - a[0], py = g0 + 1.9 - a[1], pz = e.z - a[2], l2 = dx * dx + dy * dy + dz * dz || 1, t = clamp((px * dx + py * dy + pz * dz) / l2, 0, 1);
+      const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t, R = e.R * 1.25; if (qx * qx + qz * qz < R * R * 1.5 && Math.abs(qy) < R * 1.35) return true; } return false; };
+    // (the dents a triangle's box is near, as their names in one; '': none)
+    const box = (a, b, c) => { let s = ''; for (const e of E) if (Math.min(a[0], b[0], c[0]) < e.x + e.rx && Math.max(a[0], b[0], c[0]) > e.x - e.rx && Math.min(a[2], b[2], c[2]) < e.z + e.rz && Math.max(a[2], b[2], c[2]) > e.z - e.rz && Math.min(a[1], b[1], c[1]) < e.y1 && Math.max(a[1], b[1], c[1]) > e.y0) s += e.id; return s; };
+    return { E, at, near, box, g0 };
+  }
+  function tlBent(geo, D, L, lv, spans, K) {   // (lv: 0 the look, 1 a rival's light look, 2 the shadow; K: kept for the next time, what no new dent touches is not worked out again)
+    const F = tlField(D, L), A = geo.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, U = A.uv.array, n = A.position.count, W = 11, H = [], h2 = [0.24, 0.26, 0.36][lv] ** 2, tol = [0.05, 0.05, 0.07][lv]; let V = H, hit = [];
+    const rd = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], C[i * 3], C[i * 3 + 1], C[i * 3 + 2], U[i * 2], U[i * 2 + 1]];
+    const len2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, first = (a, b) => a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2];
+    // (a corner's own way, kept on it: q[11], q[12]; an edge is halved when it strays from the straight line by more than tol, a long one while it passes a dent; the look's one all over the dent down to 0.3 m, or the shade goes in squares)
+    const way = (q) => { const o = F.at(q[0], q[1], q[2]); q[11] = o[0]; q[12] = o[1]; return q; };
+    const off = (a, b) => { for (let k = 1; k < 4; k++) { const t = k / 4, o = F.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); if (Math.abs(o[0] - a[11] - (b[11] - a[11]) * t) + Math.abs(o[1] - a[12] - (b[12] - a[12]) * t) > tol || !lv && o[2] > 0.04 && len2(a, b) > 0.09) return true; } return false; };
+    const long = (a, b) => { const l = len2(a, b); if (l <= h2) return 0; const f = first(a, b), p = f ? a : b, q = f ? b : a; return (l > 0.36 ? F.near(p, q) : off(p, q)) ? l : 0; };
+    const mid = (a, b) => { const m = new Array(13); for (let k = 0; k < W; k++) m[k] = (a[k] + b[k]) / 2; const l = Math.hypot(m[3], m[4], m[5]) || 1; m[3] /= l; m[4] /= l; m[5] /= l; return way(m); };
+    const EP = [0.09, 0.12, 0.16][lv], bend = (q) => {
+      const x = q[0], y = q[1], z = q[2], o = F.at(x, y, z), mx = o[0], mz = o[1], w = o[2]; if (!(w > 0)) { for (let k = 0; k < W; k++) V.push(q[k]); return 0; }
+      // (the normal by the field's own slope, taken over about one triangle's width, or the shade would go in steps: n' = the cofactors of I + its slope, times n)
+      const k2 = 0.5 / EP, sl = (dx, dy, dz) => { let a = F.at(x + dx, y + dy, z + dz); const ax = a[0], az = a[1]; a = F.at(x - dx, y - dy, z - dz); return [(ax - a[0]) * k2, (az - a[1]) * k2]; };
+      const sx = sl(EP, 0, 0), sy = sl(0, EP, 0), sz = sl(0, 0, EP), xx = 1 + sx[0], zx = sx[1], xy = sy[0], zy = sy[1], xz = sz[0], zz = 1 + sz[1];
+      const X = q[3], Y = q[4], Z = q[5], nx = zz * X - zx * Z, ny = (xz * zy - xy * zz) * X + (xx * zz - xz * zx) * Y + (xy * zx - xx * zy) * Z, nz = -xz * X + xx * Z, l = Math.hypot(nx, ny, nz) || 1;
+      const g = l > 1e-4 ? 1 / l : 0, m = Math.min(1, Math.hypot(mx, mz) * 4), kd = 1 - 0.36 * m;
+      V.push(x + mx, y, z + mz, g ? nx * g : X, g ? ny * g : Y, g ? nz * g : Z, q[6] * kd + 0.05 * (1 - kd), q[7] * kd + 0.05 * (1 - kd), q[8] * kd + 0.05 * (1 - kd), q[9], q[10]); return w;
+    };
+    const put = (a, b, c, ab, bc, ca, dep) => {   // (ab, bc, ca: long() of its edges)
+      const m = Math.max(ab, bc, ca);
+      if (m > 0 && dep < 24) {
+        if (m === bc) { const t = a, l = ab; a = b; b = c; c = t; ab = bc; bc = ca; ca = l; } else if (m === ca && m !== ab) { const t = c, l = ca; c = b; b = a; a = t; ca = bc; bc = ab; ab = l; }   // (the longest: a-b)
+        const q = mid(a, b), qc = long(q, c); put(a, q, c, long(a, q), qc, ca, dep + 1); put(q, b, c, long(q, b), bc, qc, dep + 1); return;
+      }
+      const s = V.length; if (Math.max(bend(a), bend(b), bend(c)) > 0.02) hit.push(s);
+    };
+    const rig = new Array(n); if (spans) for (const s of spans) if (s.n) { let x = 0, y = 0, z = 0; for (let i = s.s; i < s.e; i++) { x += P[i * 3]; y += P[i * 3 + 1]; z += P[i * 3 + 2]; } const k = s.e - s.s, o = F.at(x / k, y / k, z / k), m = [o[0], o[1]]; for (let i = s.s; i < s.e; i++) rig[i] = m; }   // (a spare tyre on the rack: moved whole)
+    for (let i = 0; i < n; i += 3) {
+      const a = rd(i), b = rd(i + 1), c = rd(i + 2), m = rig[i];
+      if (m) for (const q of [a, b, c]) { q[0] += m[0]; q[2] += m[1]; for (let k = 0; k < W; k++) V.push(q[k]); } else {
+        const id = F.box(a, b, c); if (!id) { for (const q of [a, b, c]) for (let k = 0; k < W; k++) V.push(q[k]); continue; }
+        let t = K && K.get(i); if (!t || t.id !== id) { const hh = hit; V = []; hit = []; way(a); way(b); way(c); put(a, b, c, long(a, b), long(b, c), long(c, a), 0); t = { id, V, hit }; if (K) K.set(i, t); V = H; hit = hh; }
+        const s = V.length; for (const q of t.hit) hit.push(s + q); for (let k = 0; k < t.V.length; k++) V.push(t.V[k]);
+      }
+    }
+    if (lv === 0) tlScratch(F, V, hit, U, K);
+    const c = V.length / W, p = new Float32Array(c * 3), nn = new Float32Array(c * 3), cc = new Float32Array(c * 3), uu = new Float32Array(c * 2), g = new THREE.BufferGeometry();
+    for (let i = 0, j = 0; i < c; i++, j += W) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = V[j + k]; nn[i * 3 + k] = V[j + 3 + k]; cc[i * 3 + k] = V[j + 6 + k]; } uu[i * 2] = V[j + 9]; uu[i * 2 + 1] = V[j + 10]; }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uu, 2)); g.computeBoundingSphere(); return g;
+  }
+  // the scratches of a dent (tlBent): thin strips of bare and of dark metal along the blow's rub, laid on the first thing the bent look has
+  // there from outside (V: its corners, 11 numbers each; hit: the triangles in a dent); their picture the white corner, UV's last
+  function tlScratch(F, V, hit, U, K) {
+    let wu = 0, wv = 0; for (let i = 0; i < U.length; i += 2) if (U[i] >= wu && U[i + 1] >= wv) { wu = U[i]; wv = U[i + 1]; }
+    const pt = (i) => [V[i], V[i + 1], V[i + 2]], BW = 0.15; if (K) for (const k of K.keys()) if (typeof k === 'string' && !F.E.some(e => e.id === k)) K.delete(k);
+    for (const e of F.E.slice().sort((a, b) => b.amt - a.amt).slice(0, 7)) {
+      const id = e.id + F.E.filter(o => o !== e && Math.abs(o.x - e.x) < o.rx + e.rx && Math.abs(o.z - e.z) < o.rz + e.rz).map(o => o.id).join(''), kp = K && K.get(e.id); if (kp && kp.id === id) { for (let k = 0; k < kp.V.length; k++) V.push(kp.V[k]); continue; }
+      const s0 = V.length; let s = Math.abs(Math.sin(e.sd * 12.9898 + 4.1) * 43758.5453) % 1; const rn = () => (s = (s * 16807.13 + 0.317) % 1), tx = -e.nz, tz = e.nx, R = e.R;
+      // (the triangles by where they lie along the blow's rub, in strips BW wide)
+      const T = new Map(), at = (p) => (p[0] - e.x) * tx + (p[2] - e.z) * tz; for (const i of hit) { const a = pt(i), b = pt(i + 11), c = pt(i + 22), u = at(a), v = at(b), w = at(c), lo = Math.min(u, v, w), hi = Math.max(u, v, w); if (hi < -R * 1.4 || lo > R * 1.4 || (a[0] - e.x) * e.nx + (a[2] - e.z) * e.nz > 1.2) continue;
+        for (let k = Math.floor(lo / BW); k <= Math.floor(hi / BW); k++) { const q = T.get(k); if (q) q.push([a, b, c]); else T.set(k, [[a, b, c]]); } }
+      // (from 1 m outside straight in: how far to the first triangle, its way out)
+      const ray = (t, Y) => { const ox = e.x + tx * t - e.nx, oz = e.z + tz * t - e.nz; let best = 2.2, nr = null;
+        for (const [a, b, c] of T.get(Math.floor(t / BW)) || []) { if (Y < Math.min(a[1], b[1], c[1]) || Y > Math.max(a[1], b[1], c[1])) continue; const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2], px = -e.nz * e2y, py = e.nz * e2x - e.nx * e2z, pz = e.nx * e2y, det = e1x * px + e1y * py + e1z * pz; if (Math.abs(det) < 1e-9) continue;
+          const sx = ox - a[0], sy = Y - a[1], sz = oz - a[2], u = (sx * px + sy * py + sz * pz) / det; if (u < 0 || u > 1) continue;
+          const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (e.nx * qx + e.nz * qz) / det; if (v < 0 || u + v > 1) continue;
+          const d = (e2x * qx + e2y * qy + e2z * qz) / det; if (d > 0 && d < best) { best = d; const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x, l = Math.hypot(nx, ny, nz) || 1, f = nx * e.nx + nz * e.nz > 0 ? -1 / l : 1 / l; nr = [nx * f, ny * f, nz * f]; } }
+        return nr && [ox + e.nx * best, Y, oz + e.nz * best, nr, best]; };
+      const n = 4 + Math.round(Math.min(1, e.amt * 4) * 7);
+      for (let k = 0; k < n; k++) {
+        const L = R * (0.3 + rn() * 0.75), t0 = (rn() - 0.5) * R * 1.5 - L / 2, y0 = F.g0 + 1.75 + (rn() - 0.4) * R * 1.2, sl = (rn() - 0.5) * 0.28, wd = 0.008 + rn() * 0.02, br = rn() > 0.3 ? 0.62 + rn() * 0.22 : 0.16, sg = Math.max(3, Math.round(L / 0.11)); let p0 = null;
+        for (let i = 0; i <= sg; i++) {
+          const f = i / sg, p = ray(t0 + L * f, y0 + sl * L * f + Math.sin(f * 5 + k) * 0.012), w = wd * Math.sin(Math.PI * clamp(f, 0.04, 0.96));
+          if (p0 && p && Math.abs(p[4] - p0[4]) < 0.12) { const c = (q, y, l) => V.push(q[0] + q[3][0] * 0.009, q[1] + y, q[2] + q[3][2] * 0.009, q[3][0], q[3][1], q[3][2], l, l * 0.98, l * 0.95, wu, wv), w0 = p0[5];
+            // (both faces: laid by the winding that looks out)
+            const out = tx * p[3][2] - tz * p[3][0] > 0; if (out) { c(p0, -w0, br); c(p0, w0, br); c(p, w, br); c(p0, -w0, br); c(p, w, br); c(p, -w, br); } else { c(p0, -w0, br); c(p, w, br); c(p0, w0, br); c(p0, -w0, br); c(p, -w, br); c(p, w, br); } }
+          if (p) p[5] = w; p0 = p;
+        }
+      }
+      if (K) K.set(e.id, { id, V: V.slice(s0) });
+    }
+  }
+  // its tail lamps: each moved whole with what it stands on, out when a hard knock was near it (B.lamp: 30 corners a lamp); { geo, out }
+  function tlLamps(R, L) {
+    const F = tlField(R.D, L), g = R.lgeo.clone(), p = g.attributes.position.array, cx = R.D.f - R.D.len / 2, out = R.lamps.map((q, i) => {
+      const o = F.at(q.x, q.y, q.z); for (let k = i * 30; k < i * 30 + 30; k++) { p[k * 3] += o[0]; p[k * 3 + 2] += o[1]; }
+      return L.some(e => e.amt > TL_LUC && Math.hypot(cx + e.lx - q.x, e.lz - q.z) < 0.55 + e.amt * 3); });
+    if (out.some(Boolean)) out.forEach((b, i) => g.addGroup(i * 30, 30, b ? 1 : 0)); g.computeBoundingSphere(); return { geo: g, out };
+  }
+  const tlLampM = (v, S, m) => S && S.out && S.out.some(Boolean) ? (S.lm || (S.lm = [m, vMat(v, matLensBroken)]), S.lm[0] = m, S.lm) : m;   // (the lamps' material: the broken ones the cars' own, matLensBroken)
+  // the trailer's meshes by its dents (tlDraw, each frame; i: 0 the trailer, 1 the road train's second tank): bent again when the core has
+  // new ones (not oftener than each 0.3 s while it rubs along), or when its look was changed under it (tlSpare); none: the shared look back
+  function tlDentDraw(v, T, i, dt) {
+    const B = v.tlDt || (v.tlDt = [null, null]), L = Core.tlDents(T); let S = B[i]; if (!S && !L) return;
+    const b = i ? v.tlB2 : v.tlB, sh = i ? v.tlSh2 : v.tlSh, l = i ? v.tlL2 : v.tlL, R = i ? v.tlR2 : v.tlR, lv = v.car.isPlayer ? 0 : 1, n = Core.tlDentN(T);
+    if (!S) S = B[i] = { T: null, n: -1, t: 0, geo: null, shg: null, base: null, shb: null, lg: null, out: null, lm: null, K: null };
+    S.t = Math.max(0, S.t - dt); const ch = T !== S.T || n !== S.n, nb = b.geometry !== S.geo, ns = sh.geometry !== S.shg;
+    if (!ch && !(L && (nb || ns)) || ch && L && S.geo && !nb && S.t > 0) return;
+    S.T = T; S.n = n; S.t = 0.3; if (nb) { S.base = b.geometry; S.K = new Map(); } if (ns) S.shb = sh.geometry;
+    if (!L) { tlDentOff(v, i); return; }
+    ownRnd(() => {
+      const g0 = S.geo, s0 = S.shg, l0 = S.lg; S.geo = b.geometry = tlBent(S.base, R.D, L, lv, S.base === (lv ? R.lo : R.geo) ? lv ? R.loSp : R.sp : null, S.K);
+      S.shg = sh.geometry = tlBent(S.shb, R.D, L, 2, S.shb === R.sh ? R.shSp : null); const q = tlLamps(R, L); S.lg = l.geometry = q.geo; S.out = q.out; for (const g of [g0, s0, l0]) if (g) g.dispose();
+    });
+  }
+  function tlDentOff(v, i) {   // (the shared look back, its own bent one freed)
+    const S = v.tlDt && v.tlDt[i]; if (!S) return; v.tlDt[i] = null; if (!S.geo) return; const b = i ? v.tlB2 : v.tlB, sh = i ? v.tlSh2 : v.tlSh, l = i ? v.tlL2 : v.tlL;
+    if (b.geometry === S.geo) b.geometry = S.base; if (sh.geometry === S.shg) sh.geometry = S.shb; l.geometry = (i ? v.tlR2 : v.tlR).lgeo; for (const g of [S.geo, S.shg, S.lg]) g.dispose();
   }
   // the trailer drawn this frame (updateCars, after the tractor's matrix): on the fifth wheel as the tractor is drawn, its heading the core's
   // (between its steps), its pitch down to the road under its axles; torn off (Core: T.fall) where the core has it
@@ -6295,14 +6436,14 @@ const Render = (function () {
     v.tlRoll += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll, -h, pit, 'YZX');
     v.tlS.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
-    v.tlL.material = braking ? matTailOn : matTailOff;
     if (v.tlG2) tl2Draw(v, c, T, G, u, dt, braking, vis);
     if (v.tlR.sp) tlSpare(v, c);   // (its spare tyres rocking on the rack, thrown off)
+    tlDentDraw(v, T, 0, dt); const S = v.tlDt && v.tlDt[0]; v.tlL.material = tlLampM(v, S, braking ? matTailOn : matTailOff);
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
     _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);   // (the road under it)
-    for (const p of v.tlR.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);   // (its tail lamps' glow, as the tractor's: carGlows)
+    for (const p of v.tlR.lamps) { if (S && S.out && S.out[v.tlR.lamps.indexOf(p)]) continue; _tlP.copy(p).applyMatrix4(G.matrixWorld);   // (its tail lamps' glow, as the tractor's: carGlows)
       glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
       if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
@@ -6320,12 +6461,12 @@ const Render = (function () {
     v.tlRoll2 += (clamp(-lat * 0.0036 * sw, -0.05 * sw, 0.05 * sw) - v.tlRoll2) * Math.min(1, dt * 5);
     G.rotation.set((v.broll || 0) + v.tlRoll2, -h, pit, 'YZX');
     v.tlS2.material = settings.shadows ? matBlob : matBlobS; if (EXT.stik) EXT.stik.fit(v.tlS2, settings.shadows && curTrack && curTrack.def, 1.06, 1.3, D.f - D.len / 2);
-    v.tlL2.material = braking ? matTailOn : matTailOff;
+    tlDentDraw(v, T, 1, dt); const S = v.tlDt && v.tlDt[1]; v.tlL2.material = tlLampM(v, S, braking ? matTailOn : matTailOff);
     if (!vis) return;
     G.updateMatrixWorld(true);
     const Q = v.gq; if (!Q || !G.visible) return;
     _tlP.set(0, -D.kp[1], 0).applyMatrix4(G.matrixWorld); const E = G.matrixWorld.elements, R = glowRoad(E[4], E[5], E[6], _tlP.x, _tlP.y, _tlP.z);
-    for (const p of v.tlR2.lamps) { _tlP.copy(p).applyMatrix4(G.matrixWorld);
+    for (const p of v.tlR2.lamps) { if (S && S.out && S.out[v.tlR2.lamps.indexOf(p)]) continue; _tlP.copy(p).applyMatrix4(G.matrixWorld);
       glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 1.8 : 0.95, 1.0, 0.15, 0.08, braking ? 0.95 : 0.3 * Q.rl, R);
       if (Q.nt) glows.add(_tlP.x, _tlP.y, _tlP.z, braking ? 3.4 : 2.1, 1.0, 0.12, 0.06, (braking ? 0.24 : 0.1) * Q.nt * Q.rl, R); }
   }
@@ -13882,9 +14023,11 @@ const Render = (function () {
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null; const [udarci, red] = udZdaj(v, c);
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.concat(v.xtSc.x).map(r3) : null,   // (strgi: how much each side, then its stretch, xtScS; scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
-      udarci, red, sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
+      udarci, red, udarciP: udPrik(c), sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
+  // (a semi-trailer's dents, Core.tlDents, the road train's second tank's too: [[x, z, how hard, which tank]])
+  const udPrik = (c) => { const L = []; let k = 0; for (let T = c.tl; T && T.tl === true && k < 2; T = T.next, k++) for (const d of Core.tlDents(T) || []) L.push([r3(d.lx), r3(d.lz), r3(d.amt), k]); return L; };
   // (the knocks and udRed's list as the next frame leaves them: the last steps' knocks before the finish are not drawn yet, the core's c.dents
   // wait for it (read, not taken), and what comes loose with them is not either (kitParts, after them): without it a part that goes by its
   // own zones, not kept (garageState), hung loose in the race and not in the garage)
@@ -13904,6 +14047,7 @@ const Render = (function () {
       f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, lampX: v.lampX ? v.lampX.slice() : null, lampM: v.lampM || null, lampDirty: false, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
   }
   function garageUndo(v) {
+    if (v.gsTl) tlShowDent(v, null);   // (a semi-trailer behind it: whole again)
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
     if (v.charU && v.charU.value.w > 0) { v.charU.value.w = 0; try { charParts(v, 0); } catch (e) { /* (no parts to clean) */ } v.lampsOut = false; }   // (the soot off, before the materials go back)
     if (v.oAjar) for (const n of Object.keys(v.oAjar)) oldShut(v, n);   // (a lid or a door ajar, oldAjar: back in its place)
@@ -13911,7 +14055,8 @@ const Render = (function () {
     // (the broken panes' mesh off: its points and normals are the body's own, let go first, else dispose freed the body's buffers with it)
     if (v.xtO) { const O = v.xtO; if (O.mesh.parent) O.mesh.parent.remove(O.mesh); O.g.deleteAttribute('position'); O.g.deleteAttribute('normal'); O.g.dispose(); O.mesh.material.dispose(); O.tex.dispose(); v.xtO = null; }
     v.xtP = v.xtCut = v.xGl = null; if (v.gsXp) { v.xp = v.gsXp = false; if (v.kit) v.kit.xGlass = false; }
-    const add = []; v.grp.traverse(o => { if (!U.kids.has(o)) add.push(o); });
+    const add = [], own = new Set(); if (v.rigG) v.rigG.traverse(o => own.add(o));   // (not its trailer: tlShow hangs it on after garageState)
+    v.grp.traverse(o => { if (!U.kids.has(o) && !own.has(o)) add.push(o); });
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
     U.geos.forEach((r, g) => { for (const n in r.a) { g.attributes[n].array.set(r.a[n]); g.attributes[n].needsUpdate = true; } g.setDrawRange(0, r.dr); g.computeBoundingSphere(); });
@@ -13930,7 +14075,7 @@ const Render = (function () {
     if (!v.parts) { const c0 = v.car; v.car = base; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = 0; v.wheelFix = 0;
       try { ownRnd(() => buildParts(v)); } catch (e) { if (window.console) console.warn('garageState: ' + e.message); } v.car = c0; if (!v.parts) return false; }   // (once: kept, as the race builds them, makeView)
     // (the panels and lenses of a car without a kit (v.det) only while there is damage: the whole car of the garage has none, so the repair's undo hides them, and dirt alone shows none)
-    if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v);
+    if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v); if (Array.isArray(s.udarciP) && s.udarciP.length) tlShowDent(v, s.udarciP);
     const M = base.m, lost = {}, wl = s.wl | 0, a4 = (a) => Array.isArray(a) ? a.slice() : null; for (const n of Array.isArray(s.lost) ? s.lost : []) if (typeof n === 'string') lost[n] = 1;   // (a broken save's field of a wrong type: as none, Shramba.skodaCista)
     if (v.det) v.det.visible = s.dmg > 0.005 || s.roof > 0 || wl > 0 || [s.lost, s.udarci, s.char].some(L => Array.isArray(L) && L.length > 0) || [s.luc, s.okna].some(L => Array.isArray(L) && L.some(Boolean));
     if (v.loft && v.loft.lid && v.oPiece && v.oPiece.hood && v.det) v.loft.lid.visible = !v.det.visible;   // (a bought bonnet: the garage's lid, or the piece the race left)

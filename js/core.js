@@ -3427,7 +3427,7 @@ const Core = (function () {
     for (let i = 0; i < n; i++) T.circles.push(-sp / 2 + sp * i / (n - 1));
     if (D.lim) T.lim = D.lim;
     if (D.next && !P) tlChain(c, T);
-    return T;
+    _TLC.set(T, c); return T;
   }
   // the road train (model.trailer.next, docs/zrcalni-vlak.md): the second tank T.next on the B-dolly's fifth wheel. The dolly is rigid to the
   // first tank (its two drawbars): its axles are the first tank's too, carrying the second tank's kingpin load; the first tank's tyre sits
@@ -4603,11 +4603,41 @@ const Core = (function () {
     const M = T.one, o = M[what] || (M[what] = { t: -1, e: 0 }), e = M.c - o.t < TLK.one ? o.e : 0; o.t = M.c; o.e = e + amt * amt;
     return e > 0 ? Math.sqrt(o.e) - Math.sqrt(e) : amt;
   }
+  /* A semi-trailer's dents (the TITAN CISTERNA's tank, the road train's two): where it was struck and how hard, for the renderer alone
+     (Render, tlBent): { lx, lz: metres from its box's middle, x forward, z right, amt }. Kept beside the trailer, not on it (the references
+     write down every plain number of a trailer), no damage of the tractor's and nothing its driving reads. The point struck is on
+     the box's outside, straight out from the touch against the face that was met (hi, hitOf).
+     Struck again within TLD.r m the dent grows, up to TLD.max; more than TLD.n of them: the two nearest made one. A car's share of a knock
+     against 30 t is small by the masses, the sheet it runs into bends all the same: at least TLD.k of the closing speed past TLD.v m/s */
+  const _TLC = new WeakMap(), _TLD = new WeakMap(), TLD = { r: 0.7, max: 0.36, n: 16, v: 3.5, k: 0.011 };   // (_TLC: a trailer's tractor)
+  const tlDents = (T) => { const e = T && _TLD.get(T); return e && e.d.length ? e.d : null; }, tlDentN = (T) => { const e = T && _TLD.get(T); return e ? e.n : 0; };   // (tlDentN: grows with every change)
+  const tlDentSet = (T, L) => { if (!T) return; const e = _TLD.get(T); if (!e && !L.length) return; _TLD.set(T, { n: (e ? e.n : 0) + 1, d: L }); };
+  function tlKnock(T, amt, lx, lz, hi) {
+    const c = _TLC.get(T); if (!c || !c.dmgMode || !(amt > 0) || !pitDm(c)) return;
+    const hl = T.m.len / 2, hw = T.m.wid / 2;
+    if (!Number.isFinite(lx) || !Number.isFinite(lz)) return;   // (a hard landing: no place of its own)
+    if (hi && hi.v > 0) amt = Math.max(amt, (hi.v - TLD.v) * TLD.k);
+    // (the way out of the box: against the face struck, without one by the nearest side)
+    let ox = 0, oz = 0; if (hi && hi.nx !== undefined) { ox = -hi.nx; oz = -hi.nz; } else if (hl - Math.abs(lx) < hw - Math.abs(lz)) ox = lx < 0 ? -1 : 1; else oz = lz < 0 ? -1 : 1;
+    lx = clamp(lx, -hl, hl); lz = clamp(lz, -hw, hw);
+    const t = Math.min(Math.abs(ox) > 1e-6 ? (hl - lx * Math.sign(ox)) / Math.abs(ox) : Infinity, Math.abs(oz) > 1e-6 ? (hw - lz * Math.sign(oz)) / Math.abs(oz) : Infinity); if (t < Infinity) { lx += ox * t; lz += oz * t; }
+    amt = Math.min(amt * (c.dmgK || 1), TLD.max); if (!(amt > 0.004)) return;
+    const L = (tlDents(T) || []).slice(), d2 = (a, b) => (a.lx - b.lx) ** 2 + (a.lz - b.lz) ** 2;
+    const add = (e, d) => { const s = e.amt + d.amt; return { lx: (e.lx * e.amt + d.lx * d.amt) / s, lz: (e.lz * e.amt + d.lz * d.amt) / s, amt: Math.min(TLD.max, Math.hypot(e.amt, d.amt) * 0.6 + s * 0.4) }; };
+    const d = { lx, lz, amt }; let at = -1, best = TLD.r * TLD.r;
+    for (let i = 0; i < L.length; i++) { const q = d2(L[i], d); if (q < best) { best = q; at = i; } }
+    if (at >= 0) L[at] = add(L[at], d); else L.push(d);
+    if (L.length > TLD.n) { let a = 0, b = 1; best = Infinity; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const q = d2(L[i], L[j]); if (q < best) { best = q; a = i; b = j; } } L[a] = add(L[a], L[b]); L.splice(b, 1); }
+    tlDentSet(T, L);
+  }
+  // (repaired in the pits: all of it, or what Nujno leaves, need: the dents shallow, under what breaks a lamp)
+  const tlMend = (c, need) => { for (let T = c.tl; T && T.tl === true; T = T.next) { const L = tlDents(T); if (L) tlDentSet(T, need ? L.filter(d => d.amt > 0.03).map(d => ({ lx: d.lx, lz: d.lz, amt: Math.min(0.045, d.amt * 0.5) })) : []); } };
   // Damage: overall 0..1 plus zones (0 front, 1 rear, 2 left = -z, 3 right = +z). lx/lz = local impact point
   // (x forward, z to the right); without a point the hit is spread over the whole car (hard landing).
   // The parts that carry downforce (partDz) break as before the ~100 knocks (docs/igra.md, »Luči in maska«): c.wings.z, their own zones, take a
   // knock's whole strength, wk times amt (a direct blow: 1), the car itself only its share
   function applyDamage(c, amt, lx, lz, wk, hi) {
+    if (c.tl === true) { tlKnock(c, amt, lx, lz, hi); return; }   // (a semi-trailer's own body: its dents alone)
     if (!c.dmgMode || !(amt > 0) || !pitDm(c)) return;   // (on the pit road: no damage, see Race.pitStep; Realistična: as anywhere, pitDm)
     if (c.dmgK) amt *= c.dmgK;   // (the run from the police: the patrol cars' reinforced bumpers, the player's car a little tougher)
     if (c.m.dmgK) amt *= c.m.dmgK;   // (a vehicle's own toughness, model.dmgK: a truck's frame, a kart's tubes)
@@ -10465,7 +10495,7 @@ const Core = (function () {
       if (c.isPlayer) c.secEv = [k, st, col];
     }
     repairCar(c) {   // good as new: body, panels, lamps, glass; the renderer rebuilds the car when repairN changes (shown bit by bit over the stop before it: REPAIR)
-      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; DLOG.delete(c); c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.pane = { out: panesOf(c.m).map(() => 0), n: 0 }; c.roofDmg = 0; c.xd = null;
+      c.dmg = 0; c.dz = [0, 0, 0, 0]; c.dents = []; DLOG.delete(c); c.cd = [0, 0, 0, 0]; c.lightOut = [0, 0, 0, 0]; c.lamp1 = 0; c.glassN = 0; c.lost = {}; c.detach = []; c.winOut = [0, 0, 0, 0]; c.pane = { out: panesOf(c.m).map(() => 0), n: 0 }; c.roofDmg = 0; c.xd = null; tlMend(c);
       if (c.aeroK0 != null) { c.aeroK = c.aeroK0; if (c.wings) c.wings.z.fill(0); }   // (new wings)
       if (c.wreck) wreck0(c.wreck);   // (a kit vehicle: its wheels back on, no wreck to shed; a retirement stays)
       if (c.flt) { c.flt.pw = -1; c.flt.pk = 0; }   // (failures: a new tyre for a cut one)
@@ -10481,7 +10511,7 @@ const Core = (function () {
       const W = c.wreck; c.ogd.t = c.ogd.g = c.ogd.n = 0;
       if (c.flt && c.flt.pw >= 0) { c.flt.pw = -1; c.flt.pk = 0; }
       if (W && W.wl) { for (const n of WHEELS) delete c.lost[n]; W.wl = 0; W.nL = 0; W.lt = 0; W.fix++; if (W.rule) W.rule.burn = 0; }
-      if (!need) return;
+      if (!need) return; tlMend(c, true);
       const k = c.dmg > NEED_DMG ? NEED_DMG / c.dmg : 1, M = c.m, hl = M.len * 0.5, hw = M.wid * 0.5;
       c.dmg *= k; c.roofDmg *= k; for (let i = 0; i < 4; i++) { c.dz[i] *= k; c.cd[i] *= k; } c.xd = null;
       if (c.eng || c.dz[0] || c.cd[0] || c.cd[1]) { const fMend = Math.max(c.dz[0], (c.cd[0] + c.cd[1]) / 2); c.eng = { h: 0, t: 0, dead: false, hot: false, ev: '', f0: fMend }; }   // (P2.3: a new radiator; the front may still be bent, so it leaks again only from a fresh knock, not from what Nujno left. A car with no eng and nothing bent in front keeps none: engStep makes the same one, f0 0, at its first leak; M3: nothing new for an undamaged car)
@@ -11228,7 +11258,7 @@ const Core = (function () {
     return q;
   }
 
-  return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
+  return { ways, fxSrc, fxKOf, dentHit, tlDents, tlDentN, tlDentSet, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, VIDEZI, VIDEZ_MAX, dressField, fieldKit, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
