@@ -797,6 +797,32 @@ ${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 
 		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) );' : ''} `}bgR *= 1.0 - sn;
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
+  /* ---- no shadow through the hill: the terrain casts none in the game's one shadow map (js/render.js), so whatever stands on a crest, or sticks out of
+     the slope's far side, drew its shadow through the whole hill, a black wedge on a sunny meadow with nothing above it. Every spot of the ground knows
+     how far towards the day's sun the hill begins (bgH, shade() below; 0: nothing in the way for 128 m); what casts from beyond that is left out. The
+     four texels round the spot are read again for it, only where there is a shadow and a hill. Other suns (morning, evening, the moon): as before ---- */
+  const sunDay = () => { const o = (T.def.look || {}).sunOff || [-80, 86, 62], l = Math.hypot(o[0], o[1], o[2]); return o.map(v => v / l); }, HILL = 128;
+  const HILLV = () => `
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+	{ vec3 hD = vec3( directionalShadowMatrix[ 0 ][ 0 ].z, directionalShadowMatrix[ 0 ][ 1 ].z, directionalShadowMatrix[ 0 ][ 2 ].z ); float hL = length( hD ); if ( abs( dot( hD, vec3( ${sunDay().map(v => v.toFixed(5)).join(', ')} ) ) ) > 0.9995 * hL ) vBgA.y = ( 1.0 - bgH ) * ${HILL}.0 * hL; }
+#endif`;
+  function hillSun(sh) {
+    sh.fragmentShader = sh.fragmentShader.replace(/getShadowMask\(\)/g, 'bgMask()').replace('#include <shadowmask_pars_fragment>', `#include <shadowmask_pars_fragment>
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+float bgTap( vec2 p, float z ) { float d = unpackRGBAToDepth( texture2D( directionalShadowMap[ 0 ], p ) ); return max( step( z, d ), step( vBgA.y, z - d ) ); }
+#endif
+float bgMask() {
+	float m = getShadowMask();
+#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+	if ( m < 1.0 && vBgA.y < 0.4 ) {
+		vec3 c = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; float z = c.z + directionalLightShadows[ 0 ].shadowBias;
+		vec2 s = directionalLightShadows[ 0 ].shadowMapSize, e = 1.0 / s, f = fract( c.xy * s + 0.5 ), p = c.xy - f * e;
+		m = max( m, mix( mix( bgTap( p, z ), bgTap( p + vec2( e.x, 0.0 ), z ), f.x ), mix( bgTap( p + vec2( 0.0, e.y ), z ), bgTap( p + e, z ), f.x ), f.y ) );
+	}
+#endif
+	return m;
+}`);
+  }
   function tlaMat(m, own) {
     const key = m.customProgramCacheKey(), rim = own && /^sled/.test(key), prev = rim ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
     // (js/world-sled.js, the verge where no barrier stands: its filled shape, slope and colours come with the vertices and stay; its own grit would only be painted over by the picture below)
@@ -815,12 +841,13 @@ ${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 
       if (own) sh.fragmentShader = sh.fragmentShader.replace('#include <specularmap_fragment>', `	if ( bgW > 0.5 && bgD > 0.5 && bgD < 2.6 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.72, 0.755, 0.8 ) * ( 0.7 + 0.45 * zl ), smoothstep( 0.02, 0.09, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ) * ( 1.0 - smoothstep( 1.8, 2.6, bgD ) ) ); }
 #include <specularmap_fragment>`);
       if (own) sh.fragmentShader = sh.fragmentShader.replace(sun, sun + ' * clamp( 1.0 + bgE, 0.4, 1.7 )');
+      hillSun(sh);
       // (the cracks are shade, not colour: js/render-svetloba.js lifts every colour to a fifth, so a crack drawn in the colour alone stays grey)
       if (own && !few) sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '\toutgoingLight *= bgK;\n#include <envmap_fragment>');
       // the light: the sun a little warm (not on the winter's snow), the sky's a little blue and only as much of it as the place sees (shade() below; bgA missing: open)
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgA;\nvarying float vBgA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBgA = bgA;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBgA;')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.indirectDiffuse *= vec3( 0.97, 1.01, 1.08 ) * ( 1.0 - vBgA ); reflectedLight.directDiffuse *= mix( vec3( 1.13, 1.07, 0.96 ), vec3( 1.0 ), bgW ) * ( 1.0 - 0.4 * vBgA );');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgA;\nattribute float bgH;\nvarying vec2 vBgA;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvBgA = vec2( bgA, 9.0 );' + HILLV());
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBgA;')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.indirectDiffuse *= vec3( 0.97, 1.01, 1.08 ) * ( 1.0 - vBgA.x ); reflectedLight.directDiffuse *= mix( vec3( 1.13, 1.07, 0.96 ), vec3( 1.0 ), bgW ) * ( 1.0 - 0.4 * vBgA.x );');
     };
     m.customProgramCacheKey = () => key + 'baleaTla' + (own ? 1 : 0) + (few ? 'n' : mid ? 's' : ''); m.needsUpdate = true; return m;
   }
@@ -938,13 +965,25 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     // (between the four nodes round it, those at its own height first: the edge of a wall does not take the dark of its foot, nor does a verge that stands over the terrain)
     const sky = (x, y, z) => { const a = (x - g.x0) / Q, b = (z - g.z0) / Q, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j; let s = 0, w = 0;
       for (let k = 0; k < 4; k++) { const p = k & 1, q = k >> 1, n = node(i + p, j + q), up = y - at(i + p, j + q), e = (0.02 + (p ? u : 1 - u) * (q ? v : 1 - v)) / (0.5 + Math.abs(up)); s += (n > 0 ? n * Math.max(0, Math.min(1, 1.6 - up * 0.6)) : n) * e; w += e; } return s / w; };
+    // (towards the day's sun: how near the ground stands over its ray by more than half a metre, 127 at the spot itself, 0 none within HILL metres; of the four
+    // nodes round a vertex the nearest hill, what rightly shades the ground there, turf, barriers, the car, is nearer still; not of a node over 3 m below it, and up on a wall from the vertex itself)
+    // (the steps along the ray are the same from every node: which four nodes and how much of each, how high the ray is, what is written down; only where the
+    // car's shadow map reaches, by the road: RD, cells of 32 m)
+    const SUN = sunDay(), Z = new Int8Array(W * N).fill(-1), RAY = [], hk = (k) => H[k] === H[k] ? H[k] : (H[k] = caGround(g.x0 + k % W * Q, g.z0 + Math.floor(k / W) * Q));
+    for (let t = 6; t < HILL; t += t < 42 ? 4 : 8) { const a = SUN[0] * t / Q, b = SUN[2] * t / Q, p = Math.floor(a), q = Math.floor(b), u = a - p, v = b - q; RAY.push({ p, q, k: q * W + p, a: (1 - u) * (1 - v), b: u * (1 - v), c: (1 - u) * v, d: u * v, up: SUN[1] * t + 0.5, far: Math.round((1 - t / HILL) * 127) }); }
+    const RW = (W >> 3) + 1, RN = (N >> 3) + 1, RD = new Uint8Array(RW * RN); for (let e = 0; e < T.px.length; e += 4) { const a = (T.px[e] - g.x0) / Q >> 3, b = (T.pz[e] - g.z0) / Q >> 3; for (let q = Math.max(0, b - 3); q <= Math.min(RN - 1, b + 3); q++) for (let p = Math.max(0, a - 3); p <= Math.min(RW - 1, a + 3); p++) RD[q * RW + p] = 1; }
+    const sunward = (i, j, y) => { for (let n = 0; n < RAY.length; n++) { const r = RAY[n], m = i + r.p, q = j + r.q, k = j * W + i + r.k; if (m < 0 || q < 0 || m > W - 2 || q > N - 2) break; if (y + r.up < hk(k) * r.a + hk(k + 1) * r.b + hk(k + W) * r.c + hk(k + W + 1) * r.d) return r.far; } return 0; };
+    const hill = (k, i, j, y) => { const h = hk(k); return h < y - 3 ? 0 : Z[k] >= 0 ? Z[k] : (Z[k] = sunward(i, j, h + 0.3)); };
+    const behind = (o) => { const P = o.geometry.attributes.position.array, a = new Int8Array(P.length / 3); let n = 0; for (let e = 0; e < a.length; e++) { const x = (P[e * 3] - g.x0) / Q, z = (P[e * 3 + 2] - g.z0) / Q, i = Math.floor(x), j = Math.floor(z), y = P[e * 3 + 1], k = j * W + i; if (i < 0 || j < 0 || i > W - 2 || j > N - 2 || !RD[(j >> 3) * RW + (i >> 3)]) continue;
+        if ((a[e] = y > Math.max(hk(k), hk(k + 1), hk(k + W), hk(k + W + 1)) + 1 ? sunward(Math.round(x), Math.round(z), y + 0.3) : Math.max(hill(k, i, j, y), hill(k + 1, i + 1, j, y), hill(k + W, i, j + 1, y), hill(k + W + 1, i + 1, j + 1, y)))) n++; }
+      if (n) o.geometry.setAttribute('bgH', new THREE.BufferAttribute(a, 1, true)); st.hill = (st.hill || 0) + n; };
     // (the gully beside the bridge at 3532 m, in the bridge's and the bank's shadow all day: a black hole in the green slope from the road. Its bed is the
     // torrent's grey rubble, and the concrete and the rock round it throw some light into it)
     const bed = (x, y, z) => { const d = Math.hypot(x + 43, z - 487); if (d > 13) return 0; const v = vrNear(x, z); return v.i < 0 ? 0 : Math.max(0, Math.min(1, (T.hy[v.i] - y - 1.2) / 1.6)) * Math.min(1, (13 - d) / 6); };
     root.traverse(o => { if (!o.isMesh || !mats.has(o.material) || o.geometry.attributes.bgA) return; const p = o.geometry.attributes.position, a = new Int8Array(p.count), C = o.geometry.attributes.color;
       for (let k = 0; k < p.count; k++) { const q = bed(p.getX(k), p.getY(k), p.getZ(k)); if (q <= 0) continue; BED.set(o.geometry, (BED.get(o.geometry) || new Map()).set(k, q)); st.bed = (st.bed || 0) + 1; if (C) C.setXYZ(k, C.getX(k) + (0.3 - C.getX(k)) * 0.8 * q, C.getY(k) + (0.31 - C.getY(k)) * 0.8 * q, C.getZ(k) + (0.275 - C.getZ(k)) * 0.8 * q); }
       for (let k = 0; k < p.count; k++) { const q = (BED.get(o.geometry) || NIC).get(k) || 0, w = Math.max(-0.12, Math.min(0.45, 1.2 * sky(p.getX(k), p.getY(k), p.getZ(k)))) * (1 - q) - 0.65 * q; a[k] = Math.round(w * 127); st.shade = Math.max(st.shade || 0, w); st.shaded = (st.shaded || 0) + (w > 0.25 ? 1 : 0); }
-      o.geometry.setAttribute('bgA', new THREE.BufferAttribute(a, 1, true)); });
+      o.geometry.setAttribute('bgA', new THREE.BufferAttribute(a, 1, true)); if (!o.castShadow) behind(o); });
   }
 
   /* ---- the schist's outcrops: not boulders lying on the slope but the rock coming out of it, long along the contour, the downhill face high,
