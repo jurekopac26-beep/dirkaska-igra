@@ -897,9 +897,12 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
   function ledges(ctx, SK) {
     const A = World.api, R = A.rng(4198), ss = A.sstep, cl = A.clamp, mix = A.lerp, gH = A.vrGround, { vert, chunk, LIP, B } = SK, PL = SK.PL = new Map(); let n = 0, fallen = 0;
     // Which block casts a shadow: only one whose own shadow stays within 3 m. The hillside casts none, so from a block on a steep slope it would
-    // pass through the hill and lie far below, a battlement over the ground beside the road. Those go into the skin's mesh. (y: the block's top)
+    // pass through the hill and lie far below, a battlement over the ground beside the road. (y: the block's top)
     const casts = (x, z, y) => { for (let d = 3; d < 40; d += 3) { const u = y - 1.11 * d - gH(x + 0.741 * d, z + 0.671 * d); if (u > (d > 3 ? -1.2 : 0)) return false; if (u < -9) break; } return true; };
-    const own = (x, z, y) => { if (!casts(x, z, y)) return chunk(x, z); const k = Math.floor(x / 65) + ',' + Math.floor(z / 65); let c = PL.get(k); if (!c) PL.set(k, c = { p: [], n: [], c: [], u: [], s: [], z: [] }); return c; };
+    // The blocks are drawn once, with the skin. Their shadows come from plain shapes of their own, the upright faces alone (the top is always lit, so it has no
+    // part in a shadow), one for blocks of a column that lie flush, in the meshes `police`, which are drawn into the shadows only (rockMeshes)
+    const sen = (O, vis) => { const m = O.length, X = O.reduce((s, p) => s + p[0], 0) / m, Z = O.reduce((s, p) => s + p[1], 0) / m, k = Math.floor(X / 72) + ',' + Math.floor(Z / 72); let S = PL.get(k); if (!S) PL.set(k, S = []);
+      for (let q = 0; q < m; q++) if (vis[q]) { const a = O[q], b = O[(q + 1) % m], [d, e] = (b[1] - a[1]) * (a[0] - X) - (b[0] - a[0]) * (a[1] - Z) > 0 ? [a, b] : [b, a]; S.push(d[0], d[3], d[1], d[0], d[2], d[1], e[0], e[2], e[1], d[0], d[3], d[1], e[0], e[2], e[1], e[0], e[3], e[1]); } };
     const TINT = [[1.02, 0.985, 1.04], [0.93, 0.9, 0.96], [1.06, 1.03, 1.1], [0.92, 0.875, 0.88], [0.98, 0.96, 1.04]];
     const ENDS = new Map(), seen = new Set(), lines = [];   // the lips' pieces joined end to end
     for (const l of LIP) for (const v of l.v) { const s = v.key = l.k + '|' + Math.round(l.base) + '|' + Math.round(v.x * 50) + '|' + Math.round(v.z * 50), q = ENDS.get(s); if (q) q.push(l); else ENDS.set(s, [l]); }
@@ -937,7 +940,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
         col.push({ a, b, bl, q, fa, fb });
       }
       const front = (c, d, f) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2] * c[f]; return -9; };
-      col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb } = c, ti = TINT[Math.floor(q[6] * 5)];
+      col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb } = c, ti = TINT[Math.floor(q[6] * 5)], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; let W = null;   // (W: the column's shadow)
         for (const [d0, d1, u, j] of c.bl) {
           const dz = (q[7] - 0.5) * 0.12, P = (p, v, h) => [p.x + p.dx * v, p.z + p.dz * v, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.12 - q[9] * 0.2, BA = P(a, back, 0), BB = P(b, back, 0), FA = P(a, u * fa + dz, (q[1] - 0.5) * 0.07), FB = P(b, u * fb - dz, (q[2] - 0.5) * 0.07);
           if (!j) for (const [p, o] of [[BA, a], [BB, b]]) { p[2] = Math.min(p[2], SKIN.h(p[0], p[1]) - 0.03); p[4] = [o.r, o.g, o.b]; }   // (the bench's earth runs out over the slab)
@@ -947,15 +950,17 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
           if (cut && q[0] >= 0.21) { O.push(ch(FB, FA, v), ch(FB, BB, v * 0.7)); vis.push(true, true); } else { O.push(FB); vis.push(front(col[i + 1], D, 'fa') < u * fb - 0.06); }
           if (cut && q[0] >= 0.21) vis[vis.length - 1] = front(col[i + 1], D, 'fa') < u * fb - 0.06; O.push(BB); vis.push(false);
           const li = 0.93 + q[3] * 0.14 - (j ? 0.04 : 0), cc = [(a.r + b.r) / 2 * ti[0] * li, (a.g + b.g) / 2 * ti[1] * li, (a.b + b.b) / 2 * ti[2] * li];
-          block(own((a.x + b.x) / 2, (a.z + b.z) / 2, (a.y + b.y) / 2 - d0), O, vis, cc, far ? 1.4 : 0.8, worn ? 0.05 + q[4] * 0.04 : 0);
-        } });
+          block(chunk(mx, mz), O, vis, cc, cl((FA[2] - FA[3] + FB[2] - FB[3]) * 0.65, 0.4, far ? 1.4 : 0.8), worn ? 0.05 + q[4] * 0.04 : 0);
+          const V = [vis[0], true, vis[vis.length - 2], false]; if (W && Math.abs(W.u - u) < 0.2) { [BA, FA, FB, BB].forEach((p, e) => { W.O[e][3] = Math.min(W.O[e][3], p[3]); W.V[e] = W.V[e] || V[e]; }); continue; }
+          if (W) sen(W.O, W.V); W = casts(mx, mz, (a.y + b.y) / 2 - d0) ? { u, V, O: [BA, FA, FB, BB].map((p) => p.slice(0, 4)) } : null;
+        } if (W) sen(W.O, W.V); });
       // broken off and lying below, in heaps; no higher than 0.38 m where a car gets to
       if (!far) for (let s = 0.4; s < len - 0.2; s += 0.45 + R() * 0.8) {
         const q = []; for (let i = 0; i < 10; i++) q.push(R()); const o = at(s); if (o.e < 0.26 || q[0] > 0.8 * ss(0.4, 0.68, vn(o.x / 7.3 + 5.1, o.z / 7.3 + 8.7))) continue;
         const u = o.w + 0.25 + q[1] * q[1] * 2.8, x = o.x + o.dx * u - o.dz * (q[2] - 0.5), z = o.z + o.dz * u + o.dx * (q[2] - 0.5), nr = A.vrNear(x, z), dd = nr.i < 0 ? -1 : nr.dd; if (dd < 2.8 || ctx.excluded(x, z) || padAt(x, z) > 0) continue;
         const l = 0.15 + 0.36 * q[3] * q[3], w = l * (0.6 + 0.35 * q[4]), h = Math.min(dd < 12.5 ? 0.36 : 0.7, l * (0.75 + 0.7 * q[5])), t = q[6] * 6.283, ct = Math.cos(t), st = Math.sin(t), y = SKIN.h(x, z), ti = TINT[Math.floor(q[7] * 5)], li = 0.94 + 0.16 * q[8];
         const O = [[-1, -0.9 + 0.3 * q[1]], [0.75 + 0.2 * q[2], -1], [1, 0.5 * q[9]], [0.5, 1], [-0.95 + 0.35 * q[5], 0.9]].map(([a, b]) => { const px = x + a * l * ct - b * w * st, pz = z + a * l * st + b * w * ct, g = SKIN.h(px, pz); return [px, pz, mix(y, g, 0.7) + h * (1 + a * (q[9] - 0.5) * 0.5 + b * (q[4] - 0.5) * 0.5), Math.min(g, y) - 0.08]; });
-        block(own(x, z, y + h), O, [true, true, true, true, true], [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], l * 2, dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++;
+        const V = [true, true, true, true, true]; block(chunk(x, z), O, V, [o.r * ti[0] * li, o.g * ti[1] * li, o.b * ti[2] * li], Math.min(l * 2, h * 1.3), dd < 17 && l > 0.25 ? 0.025 + 0.02 * q[4] : 0); fallen++; if (l > 0.28 && casts(x, z, y + h)) sen(O, V);
       }
       // the shade at their foot, running out on the ground
       if (far) continue; const m = Math.ceil(len / 1.7), Q = []; for (let i = 0; i <= m; i++) { const o = at(len * i / m), f = ss(0.2, 0.55, o.e), u1 = o.w + 0.45 + 0.35 * Math.max(0, o.dx * 0.741 + o.dz * 0.671), x0 = o.x + o.dx * (o.w - 0.06), z0 = o.z + o.dz * (o.w - 0.06), x1 = o.x + o.dx * u1, z1 = o.z + o.dz * u1; Q.push([[x0, gH(x0, z0) + 0.05, z0, 1 - 0.46 * f, 9], [x1, gH(x1, z1) + 0.03, z1, 1, 0], o, f]); }
@@ -966,8 +971,11 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
   }
   function rockMeshes(ctx, SK, mat) {
     let nv = 0, nm = 0;
-    for (const [c, sh] of [[SK.CH, ''], [SK.SH, 'kamni'], [SK.PL, 'police']].flatMap(([M, sh]) => [...M.values()].map((c) => [bySize(c), sh]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
+    for (const [c, sh] of [[SK.CH, ''], [SK.SH, 'kamni']].flatMap(([M, sh]) => [...M.values()].map((c) => [bySize(c), sh]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = sh || 'skala'; m.receiveShadow = true; m.castShadow = !!sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
+    // the ledges' shadows: nothing is drawn of these meshes in the picture itself
+    for (const p of SK.PL.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'police'; m.castShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = m.userData.lj = m.userData.samoSenca = true;
+      m.onBeforeRender = () => g.setDrawRange(0, 0); m.onAfterRender = () => g.setDrawRange(0, Infinity); ctx.root.add(m); nv += p.length / 3; nm++; }
     return { verts: nv, meshes: nm };
   }
   /* The rim's rock along the two OSM cliffs (cliffs() above has laid out its sections): its top, its broken edge and its beds in the skin's mesh */
@@ -1491,7 +1499,7 @@ ${EARTH}
         if (i < 0 || j < 0 || i >= nx || j >= nz || L[j * nx + i] < -1e8 || e.y < L[j * nx + i] + 1) return hid; for (let q = 0; q < n; q += 3) { const o = (at + q) % n; if (!blocked(i, j, top, Q[o], Q[o + 1], Q[o + 2])) { at = o; return hid; } } return hid = true; }; };
     let nm = 0; const cast = [], add = (m) => { const M = new Map(), g = m.geometry, far = m.onBeforeRender; let keep = 0;
       tris(g, (x0, x1, z0, z1, a, b, c) => { const h = Math.max(a, b, c); for (let j = Math.floor(z0 / C), j1 = Math.floor(z1 / C); j <= j1; j++) for (let i = Math.floor(x0 / C), i1 = Math.floor(x1 / C); i <= i1; i++) put(M, i, j, h); });
-      const Q = list(M), look = behind(Q); if (m.castShadow) { cast.push({ m, Q, look: null }); m.userData.sencaPoKadru = true; }
+      const Q = list(M), look = behind(Q); if (m.castShadow) { cast.push({ m, Q, look: null }); m.userData.sencaPoKadru = true; } if (m.userData.samoSenca) { nm++; return; }
       m.onBeforeRender = function (r, sc, cam) { far.apply(this, arguments); keep = g.drawRange.count; if (cam.isPerspectiveCamera && look(cam.position, r.info.render.frame)) g.setDrawRange(0, 0); };
       m.onAfterRender = () => { if (g.drawRange.count !== keep) g.setDrawRange(0, keep); };   // (its shadow is cast as before)
       nm++; };
