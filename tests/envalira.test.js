@@ -148,7 +148,7 @@ const race = (rain, ice) => {
 
   // the car park at 303-442 m on the left (sk.berm): its bank 0.5 m high and an 8 m opening by its access, where neither its own bank nor the
   // access road's (on the car park's side) stands; the road's other bank and the other car park's (0.9 m) stay
-  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.bank.filter((q) => q[4].some((c) => same(c, [0.96, 0.97, 1.0])));   // (the banks' rounded heaps: quads with smooth normals)
+  const [bi, bh, ox, oz, ow] = sk.berm[0], lot = pairs(sk.park[bi], 0), far = pairs(sk.park[1 - bi], 0), bank = R.bank.filter((q) => q[4].some((c) => same(c, [0.97, 0.967, 0.96])));   // (the banks' rounded heaps: quads with smooth normals)
   const e = lot.map((a, k) => [a, lot[(k + 1) % lot.length]]).sort((p, q) => Math.hypot((p[0][0] + p[1][0]) / 2 - ox, (p[0][1] + p[1][1]) / 2 - oz) - Math.hypot((q[0][0] + q[1][0]) / 2 - ox, (q[0][1] + q[1][1]) / 2 - oz))[0];
   const eL = Math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]), ux = (e[1][0] - e[0][0]) / eL, uz = (e[1][1] - e[0][1]) / eL;
   const mid = [lot.reduce((a, v) => a + v[0], 0) / 4, lot.reduce((a, v) => a + v[1], 0) / 4], inw = Math.sign((mid[1] - oz) * ux - (mid[0] - ox) * uz);
@@ -191,8 +191,8 @@ const race = (rain, ice) => {
   check('look: no wear of asphalt on the ice (roadWear 0, noWear), no mowing stripes on the snow (mowB 0), the night glow on the ring\'s own floodlights only (floodMasts)',
     def.roadWear === 0 && /noWear: true/.test(src) && /if \(LK\.noWear\) dcs\.length = 0/.test(read('js/world-rbring.js')) && /mowB: 0,/.test(src) && /LK\.mowB \?\? 5/.test(read('js/world-rbring.js')) && /out\.floodMasts = TOPS\.slice\(\)/.test(src) && st.flood > 0, `${st.flood} floodlights`);
   // the fifth round (26. 12. 2026): snow on every roof, the ring's other ways in the ground's own colours, the pass road paler at its edges
-  const cm = World.api.rbLook.envalira.colMod({ n3: () => 0.5, n5: () => 0.5 }), snow = (x, z) => { const c = [0.5, 0.5, 0.5]; cm(x, z, c); return c; }, sm = sk.side[0], on = snow(sm[8], sm[9]), offS = snow(600, 600);
-  check('look: a layer of snow over the walls\' edge on every building; the ring\'s other ways a shade bluer in the ground\'s own colours, not a slab on it',
+  const cm = World.api.rbLook.envalira.colMod({ n3: () => 0.5, n5: () => 0.5 }), snow = (x, z) => { const c = [0.5, 0.5, 0.5]; cm(x, z, c); return c; }, sm = sk.side[0], on = snow(sm[8], sm[9]), sl = Math.hypot(sm[8] - sm[6], sm[9] - sm[7]) || 1, offS = [14, -14].map((d) => snow(sm[8] - (sm[9] - sm[7]) / sl * d, sm[9] + (sm[8] - sm[6]) / sl * d)).sort((a, b) => b[0] - a[0])[0];   // (the open snow 14 m beside it: the snow by the ring is trodden and darker than the slopes)
+  check('look: a layer of snow over the walls\' edge on every building; the ring\'s other ways a shade darker and bluer in the ground\'s own colours, not a slab on it',
     st.eaves === st.buildings && on[0] < offS[0] - 0.03 && on[0] > offS[0] - 0.1 && offS[2] - on[2] < offS[0] - on[0] && !/function snowWay/.test(src), `${st.eaves} roofs; ${on.map((v) => v.toFixed(2)).join(' ')} on ${offS.map((v) => v.toFixed(2)).join(' ')}`);
   const lum = (c) => (c[0] + c[1] + c[2]) / 3, sat = (c) => { const a = Math.max(...c), b = Math.min(...c); return (a - b) / (a + b > 1 ? 2 - a - b : a + b); }, road2 = cells.flatMap((q) => q[4]);
   check('look: the pass road is dark where the wheels run and pale with blown snow at its edges, in colours the render\'s winter leaves alone (saturation over 0.12)', Math.min(...road2.map(lum)) < 0.48 && Math.max(...road2.map(lum)) > 0.7 && road2.every((c) => sat(c) > 0.121), `${Math.min(...road2.map(lum)).toFixed(2)} to ${Math.max(...road2.map(lum)).toFixed(2)}, saturation from ${Math.min(...road2.map(sat)).toFixed(3)}`);

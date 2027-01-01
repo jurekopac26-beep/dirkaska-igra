@@ -254,7 +254,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const EV_H = [%(skh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xdfe8f2, sun: 0xfff6ea, sunI: 1.12, sky: 0x8fb6e6, gnd: 0xd8dde6, hemiI: 0.72, tint: [0.98, 1.0, 1.03], sat: 0.96, sunOff: [60, 58, 80], split: [[0.97, 1.0, 1.05], [1.03, 1.0, 0.97]] },   // the Pyrenees in winter at 2,400 m: a deep blue sky, the low sun from the south, bright snow, clear air
+    look: { fog: 0xdfe8f2, sun: 0xffecd2, sunI: 1.18, sky: 0xaec4e6, gnd: 0xdcdcdc, hemiI: 0.74, tint: [1.0, 1.0, 1.0], sat: 1.0, sunOff: [60, 58, 80], split: [[0.985, 1.0, 1.02], [1.01, 1.0, 0.99]] },   // the Pyrenees in winter at 2,400 m: a deep blue sky, the low sun from the south, bright snow, clear air
     say: 'Envalira',
     zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,

@@ -15,12 +15,12 @@
   const API = World.api, { rng } = API;
 
   // a mound's cross-section: the colour at each of its six points, from the toe on the ice side over the crest to the toe behind
-  const MCOL = [[0.8, 0.85, 0.94], [0.88, 0.91, 0.97], [0.97, 0.98, 1], [1, 1, 1], [0.92, 0.94, 0.985], [0.72, 0.757, 0.88]];   // (the last, the toe behind: the colour of the snow it runs out on, C.side of js/world-envalira.js)
+  const MCOL = [[0.86, 0.858, 0.856], [0.92, 0.918, 0.914], [0.965, 0.962, 0.956], [0.985, 0.982, 0.976], [0.95, 0.947, 0.942], [0.9, 0.897, 0.892]];   // (the last, the toe behind: the colour of the snow it runs out on, C.side of js/world-envalira.js)
 
   // a lump's shade at a point of the section: ploughed snow lies in clods and layers, bluer in their hollows (the colours only: no new points)
   const LUMP = [0.05, 0.24, 0.26, 0.22, 0.2, 0.05];
 
-  const UP = [0, 1, 0], FOOT = [0.825, 0.852, 0.91];   // (the apron before the mound: the verge's shade, measured in sun, rain and at night)
+  const UP = [0, 1, 0], FOOT = [0.875, 0.873, 0.87];   // (the apron before the mound: the verge's shade, measured in sun, rain and at night)
 
   World.ext.envaliraOkolica = function (K) {
     const { scen, excluded, gy, ringD, T } = K, R = rng(9173), Q = rng(9174), N = T.N, TAU = Math.PI * 2, st = { mound: 0 };
