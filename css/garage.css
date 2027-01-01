@@ -170,6 +170,8 @@ svg { display: block; }
 .g-btn-rent { flex: 1 1 auto; flex-direction: column; gap: 5px; font-size: clamp(20px, 5.9vw, 24px); background: linear-gradient(180deg, #4f8ef0, #1c4fb3); border: 2px solid #9cc0ff; box-shadow: 0 5px 0 #12357a, 0 8px 22px rgba(28, 79, 179, .35); }
 .g-btn-rent:active { box-shadow: 0 2px 0 #12357a; }
 .g-btn-rent small { font-size: .8em; }
+/* (the smallest phone: the car keeps its room beside an open part) */
+@media (orientation: portrait) and (max-width: 340px) and (max-height: 580px) { .g-btn { height: 62px; } }
 /* (the RENT A CAR maquette's car: rent and buy side by side, no tracks yet) */
 .g-foot.two .g-btn-track { display: none; }
 .g-btn-go.done { background: linear-gradient(180deg, #38b56a, #23894a); border-color: #7fe0a4; box-shadow: 0 5px 0 #15562e; }
@@ -270,7 +272,7 @@ svg { display: block; }
   .g-steps.on { transform: none; }
   .g-low { padding: 0 12px 8px; display: grid; grid-template-columns: 1fr minmax(0, min(400px, 48vw)) 1fr; align-items: end; gap: 0 12px; }
   .g-cars2 { display: contents; }
-  .g-cb { height: 62px; grid-row: 1; }
+  .g-cb { height: 50px; grid-row: 1; }   /* (lower than the buttons beside them: the part's panel stands on the right one and needs the height) */
   .g-cb.prev { grid-column: 1; }
   .g-cb.next { grid-column: 3; }
   .g-foot { grid-column: 2; grid-row: 1; }
@@ -455,7 +457,7 @@ html.gk-je .g-toast { z-index: 7; bottom: var(--gk-t, calc(192px + var(--sb))); 
    še nižje je slika ob imenu in ceni, da se oboje prebere (tako tudi na nizkem pokončnem; tam preklop in dodatki ostanejo na svojem mestu) */
 #g-klik[data-l="0"][data-p] .gk-moz button { height: 44px; }
 #g-klik[data-l="0"][data-p="3"] .gk-moz button { height: 38px; } #g-klik[data-l="0"][data-p="3"] .gk-vr, #g-klik[data-l="0"][data-p="3"] .gk-vr > * { height: 40px; }
-#g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -46px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
+#g-klik[data-l="1"][data-p][data-st="odprt"] .gk-vec:not(:empty) { bottom: -34px; left: calc(14px - var(--c)); max-width: calc(var(--c) - 24px); }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / 36px minmax(0, auto); gap: 0 6px; width: auto; min-width: 104px; padding: 2px 9px 2px 5px; text-align: left; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > :first-child { grid-row: 1 / 3; align-self: center; width: 36px; height: 100%; max-height: 34px; min-height: 0; }
 #g-klik[data-p]:not([data-p="1"]) .gk-moz button > .krog { width: var(--k, 30px); height: var(--k, 30px); justify-self: center; } #g-klik[data-p]:not([data-p="1"]) .gk-moz.gk-sv button { flex: none; }
