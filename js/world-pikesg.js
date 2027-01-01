@@ -311,7 +311,7 @@
       g.position.setXYZ(v, X(si, i, o), T.hy[i] + y, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8);
       const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
       const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
-      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, 0.86, lerp(0.765, 0.73, u)][m]));
+      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, lerp(0.885, 0.86, u), lerp(0.81, 0.73, u)][m]));
     });
     // the road itself: above the treeline its violet cast (the cool light up there on the packed ruts) goes back to the hue of the pink grus beside it. Only the blue: the red channel carries the relief's shading
     for (const m of K.root.children) { const a = m.geometry && m.geometry.attributes; if (!a || !a.paint || !a.color || !m.material || !m.material.userData.wear) continue;
