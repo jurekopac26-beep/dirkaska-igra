@@ -122,7 +122,7 @@
     const D2 = K.shade(P, 0.5), body = (bare) => n % 2 ? bare : P;   // (the lacquered kits: in the body's paint)
     if (el === 0) switch (n) {
       case 2: lip(BP, 0.035, 0.035); break;                                            // spodnji rob
-      case 3: lip(BP, 0.07, 0.025, { edge: AL }); break;                                // ostri rob
+      case 3: lip(BP, 0.062, 0.025, { edge: AL }); break;                               // ostri rob
       case 4: lip(BP, 0.055, 0.035, { edge: RED }); canards(BP, 1); break;                             // rob s krilci
       case 5: case 6: lip(body(GR), 0.045, 0.045); break;                              // cestni (lakiran)
       case 7: case 8: lip(body(GR), 0.06, 0.055, { edge: RED }); break;                 // športni: a deeper lip with a red edge
