@@ -40,7 +40,12 @@
     let hz = 0, hx0 = 9, hx1 = -9; for (const r of H) for (let i = r[0] * 3; i < r[1] * 3; i += 3) { const x = p[i], z = Math.abs(p[i + 2]); if (z > hz) hz = z; if (x < hx0) hx0 = x; if (x > hx1) hx1 = x; }
     // mreža nad haubo: celica (i, j) = x, z / CELICA; I0, J0 začetek, sj širina vrste
     const I0 = Math.round(hx0 / CELICA) - 2, J0 = Math.round(-hz / CELICA) - 2, si = Math.round(hx1 / CELICA) + 3 - I0, sj = Math.round(hz / CELICA) + 3 - J0, T = new Float32Array(si * sj).fill(9), F = new Float32Array(si * sj).fill(-9), q1 = 1 / CELICA;
-    for (const r of H) for (let i = r[0]; i + 2 < r[1]; i += 3) vzorci(p, i * 3, i * 3 + 3, i * 3 + 6, CELICA * 0.5, (x, y, z) => { const k = (Math.round(x * q1) - I0) * sj + Math.round(z * q1) - J0; if (y < T[k]) T[k] = y; });
+    // (zunanja stran pokrova, H[0], je lahko zaprta škatla: njeno dno, obrnjeno navzdol, ni strop; brez notranje plošče je dno prostora)
+    const lupina = H.length === 1, navzdol = (q) => { const ux = p[q + 3] - p[q], uy = p[q + 4] - p[q + 1], uz = p[q + 5] - p[q + 2], wx = p[q + 6] - p[q], wy = p[q + 7] - p[q + 1], wz = p[q + 8] - p[q + 2], ny = uz * wx - ux * wz; return ny < -0.1 * Math.hypot(uy * wz - uz * wy, ny, ux * wy - uy * wx); };
+    for (const r of H) for (let i = r[0]; i + 2 < r[1]; i += 3) if (r !== H[0] || !navzdol(i * 3)) vzorci(p, i * 3, i * 3 + 3, i * 3 + 6, CELICA * 0.5, (x, y, z) => { const k = (Math.round(x * q1) - I0) * sj + Math.round(z * q1) - J0; if (y < T[k]) T[k] = y; });
+    // zajemnik na haubi, ki ni del nje: njegovo dno malo pod haubo je strop, ne dno prostora
+    const T0 = T.slice(); for (let i = 0; i + 2 < o.outerN; i += 3) { if (oznaka[i]) continue; const q = i * 3; if (p[q] < hx0 || p[q] > hx1 || Math.abs(p[q + 2]) > hz || !navzdol(q)) continue;
+      vzorci(p, q, q + 3, q + 6, CELICA * 0.5, (x, y, z) => { const a = Math.round(x * q1) - I0, b = Math.round(z * q1) - J0; if (a < 0 || b < 0 || a >= si || b >= sj) return; const k = a * sj + b; if (T0[k] < 9 && y < T[k] && y > T0[k] - 0.1) T[k] = y; }); }
     // kosi modela pod haubo: obloga (notranja stran pločevine, stene čez skoraj vso širino) ostane, drugo je vsebina (preprost motor, kolo, zaboj)
     const K = kosi(p, o.outerN, o.engN || 0, o.twin).filter(k => !k.r.some(i => oznaka[i])), vsebina = K.filter(k => !k.obloga && k.hi[2] - k.lo[2] < 1.2 * hz);
     if (!o.ohrani) for (const k of vsebina) for (const i of k.r) oznaka[i] = 2;
@@ -49,6 +54,10 @@
       const ax = p[q], bx = p[q + 3], cx = p[q + 6]; if ((ax < X0 && bx < X0 && cx < X0) || (ax > X1 && bx > X1 && cx > X1)) continue;
       const az = p[q + 2], bz = p[q + 5], cz = p[q + 8]; if ((az < Z0 && bz < Z0 && cz < Z0) || (az > Z1 && bz > Z1 && cz > Z1)) continue;
       vzorci(p, q, q + 3, q + 6, CELICA * 0.7, pod); }
+    if (lupina) for (let i = H[0][0]; i + 2 < H[0][1]; i += 3) if (navzdol(i * 3)) vzorci(p, i * 3, i * 3 + 3, i * 3 + 6, CELICA * 0.7, pod);
+    // odprto do tal (šasija velikih terencev): stolpec, ki ima v vseh štirih smereh dno, dobi najnižje od teh
+    const F0 = F.slice(), blizu = (k, d, n) => { for (let a = 1; a <= n; a++) { const f = F0[k + a * d]; if (f > -9) return f; } return 9; };
+    for (let i = 1; i < si - 1; i++) for (let j = 1; j < sj - 1; j++) { const k = i * sj + j; if (T[k] === 9 || F0[k] > -9) continue; const s = [blizu(k, 1, sj - 1 - j), blizu(k, -1, j), blizu(k, sj, si - 1 - i), blizu(k, -sj, i)]; if (Math.max(...s) < 9) F[k] = Math.min(...s); }
     // stolpci z dovolj višine; rob haube (ROB celic) odpade; ostane največji povezani kos
     const S = new Uint8Array(si * sj); for (let i = ROB; i < si - ROB; i++) for (let j = ROB; j < sj - ROB; j++) { const k = i * sj + j; if (T[k] === 9 || F[k] === -9 || T[k] - F[k] <= 0.07) continue; let g = 1; for (let a = -ROB; g && a <= ROB; a++) for (let b = -ROB; g && b <= ROB; b++) if (T[k + a * sj + b] === 9) g = 0; S[k] = g; }
     let best = []; for (let k = 0; k < S.length; k++) { if (S[k] !== 1) continue; const L = [k]; S[k] = 2; for (let i = 0; i < L.length; i++) for (const d of [sj, -sj, 1, -1]) { const q = L[i] + d; if (S[q] === 1) { S[q] = 2; L.push(q); } } if (L.length > best.length) best = L; }
