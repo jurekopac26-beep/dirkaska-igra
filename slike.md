@@ -32,6 +32,12 @@ Opomba: gumb »Changing« ima novejšo ikono (sonce in oblak s črto), ki jo je 
 
 Opombe: na zaslonu ni kapljic; razpoka v levem zgornjem kotu nastane ob prvi toči in ostane do cilja (izbrana možnost A, 15. 12.). Na krožnih progah je posneta dirka z enim krogom.
 
+## Hiter in mehek prehod v nevihto
+
+Istih šest mest na Pikes Peaku (30, 34, 37, 40, 44 in 47 % dirke). »Prej« je urnik s prvotnimi hitrimi prehodi (do 34 % še polno sonce, pri 40 % že tema), »potem« so dolgi mehki prehodi: od 30 % se počasi mrači, pri 40 % je najtemneje, šele nato pridejo toča in prve kaplje.
+
+- `pikes-prehod-prej.jpg`, `pikes-prehod-potem.jpg`
+
 ## Možnost: sneg tudi na tleh ob cesti, mrak siv namesto rožnat (izključeno, čaka na potrditev)
 
 Koda je v ločenem commitu 2a36a3e79 in je izključena (`VremeUrnik.VIDEZ` v `js/vreme-urnik.js`: `tla` = sneg na tleh, `mrak` = siv mrak). »Prej« je zdajšnji videz, »potem« je z obema vključenima. Spremeni se samo kos s snegom, drugi mrak in noč ostaneta enaka; vožnja je v obeh enaka.
