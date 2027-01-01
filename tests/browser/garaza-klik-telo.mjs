@@ -148,7 +148,7 @@ const show = (id, el, fit) => page.evaluate(async ([id, el, fit]) => { GarageKli
   if (fit) { __garage.fit(el, fit); await __adv(0.5); Garage3D.skip(); await __until(() => !Garage3D.busy, 200, 0.25); }
   GarageKlik.open(el); await __until(() => !Garage3D.moving, 60, 0.25); return [Garage3D.cur.M.id, ...(__lit() || ['nothing'])].join(' '); }, [id, el, fit]);
 { const L = { kolibri: await show('kolibri', 'zamasek'), panter: await show('panter', 'zamasek') }; T.check('the fuel cap: its own place is lit, not the bonnet', L.kolibri === 'kolibri own' && L.panter === 'panter own', J(L)); }
-{ const l = await show('strelica', 'zatemnitev'); T.check('the tint on an open racer without windows: its screen', l === 'strelica own', l); }
+{ const l = await show('strelica', 'zatemnitev'); T.check('the tint on an open racer without windows: its screen', l === 'strelica win:spredaj', l); }
 { const L = [await show('levs', 'lovilci_blata', null), await show('levs', 'lovilci_blata', [1, 1])]; T.check('the mud flaps: the wheels until the car has them, then they alone', /^levs (own|wheel)$/.test(L[0]) && L[1] === 'levs deli:lovilci_blata', J(L)); }
 // Pieces out of the shop, the exhaust a car is sold with and the parts of an old body (a mesh of their own over its shell, or a piece of the car that
 // carries them): a finger on one opens it, whatever it hangs on, and it alone is outlined. Asked from behind and from both sides at the points of the

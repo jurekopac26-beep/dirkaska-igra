@@ -122,8 +122,8 @@ try {
   T.check('a tap on a rear door of the Kozorog (a part of its own): it opens alone, the front doors stay shut; a tap on a front door opens that one too', !!kz.d1 && kz.o1[kz.d1.part] === 1 && !(kz.o1.doorL > 0) && !(kz.o1.doorR > 0) && !!kz.f1 && kz.o2[kz.f1.part] === 1 && kz.o2[kz.d1.part] === 1, JSON.stringify([kz.d1, kz.o1, kz.f1, kz.o2]));
   T.check('the Kozorog shut again: every vertex of the body exactly where it was', kz.diff === 0 && !Object.values(kz.o3).some(k => k > 0), JSON.stringify([kz.diff, kz.o3]));
 
-  // 2c. the Vran (a side-hung rear door as high as the car, its glass set in it): a real tap on the rear glass, seen from behind, opens the
-  // door with its glass, a second one shuts it; the door torn off does not open. Its front and rear side doors are one range (doorL): torn
+  // 2c. the Vran (a side-hung rear door as high as the car, its glass set in it): a real tap on the rear door, seen from behind, opens
+  // it with its glass, a second one shuts it, and one on the glass is the glass's own; the door torn off does not open. Its front and rear side doors are one range (doorL): torn
   // off, neither window goes down
   const vg = await page.evaluate(async () => { const g = __garage; g.S.cars.vran.own = true; g.pickCar('vran');
     const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy || Garage3D.moving) && t < 60); };
@@ -137,19 +137,21 @@ try {
     R.ws = Object.keys(Garage3D.winState); R.R = GarOdp.popis(p0, c, U.ranges, Garage3D.cur.M).sipe.filter(s => s.id === 'R').map(s => s.nacin);
     const r = U.ranges.tailgate, gl = []; for (let i = r.o[0]; i < r.o[1]; i += 3) if (GarOdp.isGl(c, i * 3) && GarOdp.isGl(c, i * 3 + 3) && GarOdp.isGl(c, i * 3 + 6)) gl.push(i); R.gl = gl.length;
     // (a point of the screen on the glass: the middle of one of its triangles, where the garage's own pick finds the rear door)
-    const glass = () => { const cam = Garage3D.camera, V = cam.position.constructor, el = Garage3D.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false); cam.updateMatrixWorld();
+    const glass = (key) => { const cam = Garage3D.camera, V = cam.position.constructor, el = Garage3D.renderer.domElement.getBoundingClientRect(); b.updateWorldMatrix(true, false); cam.updateMatrixWorld();
       for (const i of gl) { const q = new V(0, 0, 0); for (let k = 0; k < 9; k++) q.setComponent(k % 3, q.getComponent(k % 3) + p[i * 3 + k] / 3); q.applyMatrix4(b.matrixWorld).project(cam);
-        const x = el.left + (q.x + 1) / 2 * el.width, y = el.top + (1 - q.y) / 2 * el.height; if (x < 6 || x > 406 || y < 100 || y > 640) continue; const h = Garage3D.pick(x, y); if (h && h.key === 'car:trunk' && h.part === 'tailgate') return [x, y]; } return null; };
-    const tap = async () => { await adv(0.75); const q = glass(); if (!q) return null; g.onTap(...q); await adv(2.5); return q; };
+        const x = el.left + (q.x + 1) / 2 * el.width, y = el.top + (1 - q.y) / 2 * el.height; if (x < 6 || x > 406 || y < 100 || y > 640) continue; const h = Garage3D.pick(x, y); if (h && h.key === key) return [x, y]; }
+      if (key !== 'car:win') for (let y = 150; y < 620; y += 4) for (let x = 6; x < 406; x += 4) { const h = Garage3D.pick(x, y); if (h && h.key === key && h.part === 'tailgate') return [x, y]; } return null; };
+    const tap = async (key) => { await adv(0.75); const q = glass(key); if (!q) return null; g.onTap(...q); await adv(2.5); return q; };
     const zapri = async () => { const m = GarageKlik.M.st.el; GarageKlik.back(); await adv(2.5); return m; };
     const st = () => { let m = 0, d = 0, e = 0; for (const i of gl) for (let k = 0; k < 9; k += 3) if (Math.hypot(p[i * 3 + k] - p0[i * 3 + k], p[i * 3 + k + 1] - p0[i * 3 + k + 1], p[i * 3 + k + 2] - p0[i * 3 + k + 2]) > 0.02) m++; for (let i = 0; i < p.length; i++) { if (p[i] !== p0[i]) d++; if (n[i] !== n0[i]) e++; } return { glass: m, p: d, n: e, open: Garage3D.openAll.tailgate || 0, calls: calls() }; };
     const dead = v.kit.dead || (v.kit.dead = {}), d0 = dead.tailgate; dead.tailgate = 1; R.dead = Garage3D.openPart('tailgate'); dead.tailgate = d0;
     const l0 = dead.doorL; dead.doorL = 1; R.deadW = [Garage3D.win('doorL'), Garage3D.win('door2L')]; dead.doorL = l0; R.src = (U.__vd.door2L || {}).src; await adv(0.5); R.a = st();
-    R.t1 = await tap(); R.menu = await zapri(); R.b = st();   // (the choices of the boot lid's part shut first: its blue outline draws the part once more, so the calls without it; the camera where it was, K1388)
-    R.t2 = await tap(); await zapri(); R.c = st(); Garage3D.openPart(null); await adv(2.5); return R; });
+    R.t0 = await tap('car:win'); R.pane = GarageKlik.M.st.sipa; R.menu0 = await zapri(); R.g = st(); R.t1 = await tap('car:trunk'); R.menu = await zapri(); R.b = st();   // (the choices of the boot lid's part shut first: its blue outline draws the part once more, so the calls without it; the camera where it was, K1388)
+    R.t2 = await tap('car:trunk'); await zapri(); R.c = st(); Garage3D.openPart(null); await adv(2.5); return R; });
   T.check('the Vran: its rear glass goes with the door (no window of its own); a rear door torn off does not open', vg.car === 'vran' && vg.gl > 0 && !vg.ws.includes('tailgate') && vg.R.join() === 'z vrati' && vg.dead === false, JSON.stringify(vg));
-  T.check('the Vran: a tap on the rear glass opens the door and the glass turns with it, no draw call more', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
-  T.check('the Vran: a second tap on the glass shuts the door, every vertex and normal as they were', !!vg.t2 && vg.c.open === 0 && vg.c.p === 0 && vg.c.n === 0 && vg.c.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: a tap on the rear glass is the glass\'s (P2m): the menu of the films, that pane, the door stays shut', !!vg.t0 && vg.menu0 === 'zatemnitev' && vg.pane === 'zadaj' && vg.g.open === 0 && vg.g.p === 0, JSON.stringify(vg));
+  T.check('the Vran: a tap on the rear door opens it and the glass turns with it, no draw call more', !!vg.t1 && vg.menu === 'prtljaznik' && vg.b.open === 1 && vg.b.glass > vg.gl * 3 * 0.9 && vg.b.calls === vg.c0, JSON.stringify(vg));
+  T.check('the Vran: a second tap on it shuts the door, every vertex and normal as they were', !!vg.t2 && vg.c.open === 0 && vg.c.p === 0 && vg.c.n === 0 && vg.c.calls === vg.c0, JSON.stringify(vg));
   T.check('the Vran: the front and the rear side door in one range, torn off: neither window goes down', vg.src === 'doorL' && vg.deadW.every(x => x == null) && vg.a.p === 0, JSON.stringify([vg.src, vg.deadW, vg.a]));
 
   // 2d. real taps on the boot door of the cars the shop sells no other boot door for (review of #2279, B): the door opens on its hinge,

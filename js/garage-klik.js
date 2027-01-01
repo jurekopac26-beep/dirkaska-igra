@@ -82,13 +82,17 @@ window.GarageKlik = (() => {
     // the part's picture, kept by car, part and colour: the garage's own drawer of pictures; the drawn ones (RISBE) where it has none; a
     // kit's stock wheel on its own rim (as the nuts' picture has it)
     const NA_KOLESU = ['platisca', 'celjusti', 'zavore', 'matice', 'dim_gum', 'vzmeti', 'amortizerji', 'stabilizatorji'];
+    // (P2n: the film's picture shows the pane tapped (P.sipa; the left and the right one look the same), from the list the near door's; the
+    // pictures begun for another pane and not yet done are let go)
+    const sipa = (el) => el !== 'zatemnitev' ? '' : (P.sipa || 'doorR').replace(/L(?=\d*$)/, 'R');
     P.pic = (el, k, cb, vrsta) => { el = osn(el);
       if (k && RISBE[el]) { cb(RISBE[el]((k - 1) >> 2, (k - 1) & 3, G.cur.spec.color)); return; }
       if (!k && G.cur.M.kit && NA_KOLESU.includes(el)) { el = 'matice'; k = 1; }
-      const cv = G.cur, key = cv.M.id + '|' + el + '|' + k + '|' + cv.spec.color, q = pics.get(key); if (q && (q.u || q.j && q.j.done)) { cb(q.u); return; }   // (done without a picture: nothing to draw, the icon at once, the second time too)
+      const cv = G.cur, ok = sipa(el), key = cv.M.id + '|' + el + '|' + k + '|' + cv.spec.color + (ok && '|' + ok), q = pics.get(key); if (q && (q.u || q.j && q.j.done)) { cb(q.u); return; }   // (done without a picture: nothing to draw, the icon at once, the second time too)
       if (q) { q.w.push(cb); if (q.j && q.j.rank > (vrsta || 1)) q.j.rank = vrsta || 1; return; }   // (one begun ahead, its part opened now: no longer the last in the queue)
+      if (ok) for (const [x, y] of pics) if (!y.u && y.j && !y.j.done && x.startsWith(cv.M.id + '|' + el + '|') && !x.endsWith('|' + ok)) { y.j.stop(); pics.delete(x); }
       const it = { u: null, w: [cb] }; pics.set(key, it);
-      try { it.j = G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color), vrsta || 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
+      try { it.j = G.work(G.partThumbG(k ? cv.M : serijski(cv.M), el, k, cv.spec.color, undefined, ok), vrsta || 1, (u) => { it.u = u; it.w.forEach(f => f(u)); it.w = []; }); } catch (e) { pics.delete(key); }
     };
     // (a part this car's model has no shape of its own for (a wing on an off-roader): the drawn icon, as the menu has it)
     P.ikona = (el, k) => { const s = W.ikona(osn(el), k); return s ? 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" ')) : null; };
@@ -311,7 +315,7 @@ window.GarageKlik = (() => {
     // zaprt meni: izbrani del je obrobljen; odprt meni: rob za trenutek pokaže, kje na avtu je del, potem izgine, da se vidi menjava
     // (med prikazom nič: montaža teče na avtu brez roba in brez zatemnitve, tudi ko se predogled dela sestavi šele po nakupu)
     let rob1 = 0; const oznaci = (bezno) => { clearTimeout(rob1); const e = st.el && !G.busy && !st.cel && st.el !== 'barva' && st.el !== 'servis' && (!st.odprt || bezno) ? st.el : null; P.mark(e, !!e, e === 'zatemnitev' && st.sipa ? { part: st.sipa } : null); if (e && st.odprt) rob1 = setTimeout(() => { if (st.odprt) P.mark(null, false); }, 1300); };
-    const del = (e, sipa) => { st.sipa = sipa || null; if (DVA.includes(e)) st.kolesno = e; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
+    const del = (e, sipa) => { st.sipa = P.sipa = sipa || null; if (DVA.includes(e)) st.kolesno = e; if (st.el && st.el !== e) P.unpreview(); st.cel = false; st.el = e; st.k = e === 'servis' ? 3 : P.has(e); const i = moji().findIndex(g => g[2].includes(e)); if (i >= 0) st.sk = i; risi(); oznaci(true); };
     const zapri = () => { P.unpreview(); st.cel = false; st.el = null; st.odprt = false; risi(); oznaci(); };
     const meni = () => { if (st.odprt) return zapri(); if (W.zaprt()) return; st.odprt = true; if (!st.el) { st.cel = true; st.el = (moji()[st.sk] || moji()[0])[2][0]; st.k = P.has(st.el); } risi(); oznaci(); };
     const izberi = (k) => { st.k = k; izbrana(); gumb(); st.cel = false; if (st.odprt) oznaci(); if (st.el === 'servis') return; P.preview(st.el, k, () => { if (!st.odprt) oznaci(); }); };
@@ -330,7 +334,7 @@ window.GarageKlik = (() => {
     const lucka = (h) => { if (h.lamp == null || !G.lamp) return false; const on = !G.lampT(h.lamp); for (const i of [0, 1]) G.lamp(i, on); return true; };
     // (h.sam: trgovina na tem avtu za to nima ničesar, izbir ni: samo odpre ali zapre)
     const odpri = (h) => { if (W.zaprt()) return; if (h.sam) return preklopi(h.sam); if (!KJE[h.el]) st.kolo = katero(); if (dvoje(h.el) === DVA) h = Object.assign({}, h, { el: st.kolesno || 'platisca' }); const isti = st.el === h.el && !st.cel;
-      if (h.part && ['hauba', 'vrata', 'vrata2', 'prtljaznik', 'zatemnitev'].includes(h.el)) { const sipa = h.el === 'zatemnitev' ? h.part : null; if (!isti) del(h.el, sipa); else if (st.sipa !== sipa) { st.sipa = sipa; oznaci(true); } return preklopi(h); }   // (P2m: the very pane under the finger is outlined, the one before it no more)
+      if (h.part && ['hauba', 'vrata', 'vrata2', 'prtljaznik', 'zatemnitev'].includes(h.el)) { const sipa = h.el === 'zatemnitev' ? h.part : null; if (!isti) del(h.el, sipa); else if (st.sipa !== sipa) { st.sipa = P.sipa = sipa; risiMoz(); oznaci(true); } return preklopi(h); }   // (P2m: the very pane under the finger is outlined, the one before it no more)
       if (!isti || !lucka(h)) del(h.el); };
     // barvni krog na tleh: avto se takoj prebarva v stekleni komori, brez menija (kot prej: garage.js doPaint); avto pred krogom ima prednost
     const krog = (c) => { if (st.el) zapri(); P.buy('barva', c.i); };

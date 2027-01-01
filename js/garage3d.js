@@ -8028,6 +8028,14 @@ const Garage3D = (function () {
   }
   // (the pane of a hit face: a door's, or a fixed one; a cut triangle's by its source)
   function paneAt(cv, t) { const W = winOf(cv); return W ? (W.ft.has(t) ? W.ft.get(t) : W.tri.get(t)) || null : null; }
+  // (P2n, the film's picture: the box of one pane on the car built for it (w at rest), and the side it is seen from; none of that name: the door's, then the windscreen; no glass: null)
+  function paneBox(cv, k, b) {
+    const W = k && winOf(cv); let v = null; if (W) for (k of [k, 'doorR', 'doorL', 'spredaj']) { v = W.s[k] ? W.s[k].v : W.fp[k]; if (v && v.length) break; } if (!v || !v.length) return null; const m = cv.v.body, p = m.geometry.attributes.position.array, q = new V3(); m.updateWorldMatrix(true, false);
+    b.makeEmpty(); for (const i of v) b.expandByPoint(q.fromArray(p, i * 3).applyMatrix4(m.matrixWorld)); const c = b.getCenter(new V3());
+    // (how high from: so that the pane mirrors the room's bright upper half, not its floor: an upright pane from its own height, a raked one from above)
+    let up = 0, fl = 0; for (let j = 0; j + 2 < v.length; j += 3) { const [A, B, C] = [0, 1, 2].map(h => new V3().fromArray(p, v[j + h] * 3)), n = B.sub(A).cross(C.sub(A)); up += Math.abs(n.y); fl += Math.hypot(n.x, n.z); }
+    const e = clamp(2 * Math.atan2(up, fl) - 0.45, -0.08, 0.55);
+    return k === 'strop' ? new V3(0.5, 1, 0.3).normalize() : (k === 'spredaj' ? new V3(1, 0, 0.34) : k === 'zadaj' ? new V3(-1, 0, 0.34) : new V3(0.25, 0, c.z < 0 ? -1 : 1)).normalize().multiplyScalar(Math.cos(e)).setY(Math.sin(e)); }
   // (its outline: the same buffers, its glass alone; its pieces cut by a door's edge with it)
   function litPane(cv, k) {
     const W = winOf(cv), b = cv.v.body, X = b.geometry.userData.__cut, S = W && W.s[k], F = W && W.fp[k], out = []; if (!S && !F) return out;
@@ -9813,9 +9821,9 @@ const Garage3D = (function () {
   // own 3D part (a tyre, a rim, a mirror, a door, a wing, a glass ...) as a kit car's (the Kolibri's) deliMesh draws it, in the car's colour;
   // nothing so to draw (its option 0, an element no kit has): the car itself at the part's place, as before (N14))
   // (N14, 18. 12.: a car without a kit gets no other car's parts: garage.js shows its sign »v izdelavi«)
-  const partThumb = (M, el, n, color, s) => runAll(partThumbG(M, el, n, color, s));
+  const partThumb = (M, el, n, color, s, sipa) => runAll(partThumbG(M, el, n, color, s, sipa));
   // (in steps (24. 12.); what it built is freed at its end or when it is let go)
-  function* partThumbG(M, el, n, color, s) { const X = { own: [], cv: null, rt: null }; try { return yield* partThumb0(M, el, n, color, s, X); } finally { for (const h of X.own) h.dispose(); if (X.v) Render.garageFree(X.v); if (X.cv) freeCar(X.cv); if (X.rt) X.rt.dispose(); } }
+  function* partThumbG(M, el, n, color, s, sipa) { const X = { own: [], cv: null, rt: null, sipa }; try { return yield* partThumb0(M, el, n, color, s, X); } finally { for (const h of X.own) h.dispose(); if (X.v) Render.garageFree(X.v); if (X.cv) freeCar(X.cv); if (X.rt) X.rt.dispose(); } }
   // (the body of a clean car with these parts, in the garage's paint, for a picture: X.v, X.own freed with it)
   function* bodyOnlyG(M, color, deli, X) {
     if (Render.garagePrep) yield* Render.garagePrep(M, deli);
@@ -9837,6 +9845,7 @@ const Garage3D = (function () {
       const wq = onWheel ? (cv.wheels || []).filter(q => q.obj).sort((p, q) => (q.front - p.front) || (new THREE.Box3().setFromObject(q.obj).max.z - new THREE.Box3().setFromObject(p.obj).max.z))[0] : null;
       if (wq) { const o = wq.obj.clone(); o.matrixAutoUpdate = false; o.matrix.copy(wq.obj.matrixWorld); w = new THREE.Group(); w.add(o); w.updateMatrixWorld(true); b.setFromObject(w); }
       else if (onWheel) { const xa = M.a != null ? M.a : B.max.x - L * 0.2, r = rw * 1.25; b.set(new V3(xa - r, 0, B.max.z - 0.3), new V3(xa + r, 2 * r, B.max.z)); }
+      else if (el === 'zatemnitev' && (X.dir = paneBox(cv, X.sipa, b))) { }   // (P2n: the pane tapped, seen from its own side: the film fills the picture)
       else if (el === 'zatemnitev') b.set(new V3(B.min.x + L * 0.28, B.min.y + H * 0.55, B.max.z - 0.25), new V3(B.max.x - L * 0.3, B.max.y, B.max.z));   // (the glass: the side's windows)
       else if (PART_AT.front.includes(el) || el === 'hauba') b.set(new V3(B.max.x - L * (el === 'hauba' ? 0.4 : 0.26), B.min.y, 0), new V3(B.max.x, B.min.y + H * (el === 'hauba' ? 1 : 0.8), B.max.z));
       else if (PART_AT.rear.includes(el) || el === 'krilo' || el === 'prtljaznik') b.set(new V3(B.min.x, B.min.y + (el === 'krilo' ? H * 0.4 : 0), 0), new V3(B.min.x + L * (el === 'krilo' ? 0.34 : 0.26), B.max.y, B.max.z));
@@ -9870,6 +9879,7 @@ const Garage3D = (function () {
     sc.add(w);
     // (seen from its own side: a part at the nose from the front, at the tail from behind, a wheel from its face; a little from above)
     const ty = el === 'gume', fx = ty ? 0.85 : wheel ? 0.25 : c.x > 0.35 ? 1 : c.x < -0.35 ? -1 : 0.55, dir = new V3(fx, ty ? 0.3 : wheel ? 0.12 : 0.5, ty ? 0.75 : wheel ? 1 : c.z > 0.3 || Math.abs(fx) < 1 ? 0.9 : 0.45).normalize();   // (the tyres a little from the side: their tread seen)
+    if (X.dir) dir.copy(X.dir);
     const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.01, R * 8 + 4); cam.position.copy(c).addScaledVector(dir, R * 3 + 1); cam.lookAt(c); cam.updateMatrixWorld();
     // (fitted: the part's box as the camera sees it fills the picture)
     const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), q = new V3(); let mx = 0, my = 0;
@@ -9877,9 +9887,10 @@ const Garage3D = (function () {
     const k = Math.max(mx, my, 0.03) * 1.1; cam.left = -k; cam.right = k; cam.top = k; cam.bottom = -k; cam.updateProjectionMatrix();
     const sd = new V3().crossVectors(dir, new V3(0, 1, 0)).normalize(); d.position.copy(c).addScaledVector(dir, 2).addScaledVector(sd, -2.6).add(new V3(0, 3.2, 0)); d.target.position.copy(c); sc.add(d.target);
     d2.position.copy(c).addScaledVector(dir, -3).addScaledVector(sd, 2).add(new V3(0, 1.5, 0)); d2.target.position.copy(c);
+    if (X.dir) { sc.children[0].intensity = 2.4; d.intensity = 0.5; d.position.copy(c).add(new V3(-Math.sign(dir.x) * (Math.abs(dir.x) > 0.5 ? 1.2 : 0), 3, Math.abs(dir.x) > 0.5 ? 0 : -Math.sign(dir.z) * 1.2)); }   // (a pane: the key light from above and behind it, or a flat upright pane is one white glare, whatever its film)
     // (the part a little smaller in its picture: room for its shadow and outline)
     if (ty) { cam.left *= 0.78; cam.right *= 0.78; cam.top = k * 1.02; cam.bottom = -k * 0.54; }   // (the tyres: their upper part near, the tread and the sidewall's band large)
-    else { cam.left *= 1.12; cam.right *= 1.12; cam.top *= 1.12; cam.bottom *= 1.12; cam.top -= k * 0.1; cam.bottom -= k * 0.1; } cam.updateProjectionMatrix();
+    else if (!X.dir) { cam.left *= 1.12; cam.right *= 1.12; cam.top *= 1.12; cam.bottom *= 1.12; cam.top -= k * 0.1; cam.bottom -= k * 0.1; } cam.updateProjectionMatrix();
     yield; const W = s * 4, rt = X.rt = new THREE.WebGLRenderTarget(W, W, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha(), px = new Uint8Array(W * W * 4);
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(sc, cam);
     yield* readG(rt, W, W, px, () => { renderer.setRenderTarget(null); renderer.setClearColor(old, oa); });
