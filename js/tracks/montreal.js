@@ -33,6 +33,21 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const mouth = (ang, hw) => { const a = ang * Math.PI / 180, ct = Math.cos(a) / Math.sin(a), e = hw / Math.sin(a), q0 = HW * ct, q1 = (HW + JOFF) * ct;
     return { ct, e, qa: Math.min(q0, q1) - e - 4.5, qb: Math.max(q0, q1) + e + 4.5 }; };
   for (const [d, sd, ang, hw] of JUNCTIONS) { const M = mouth(ang, hw); walls.push([d + M.qa, d + M.qb, sd, JOFF, 3]); }
+  // The kerbs where OpenStreetMap has a rolled kerb (kerb=rolled: 16 ways, each on one side; [from, to, side], metres after the start line, side -1
+  // left / 1 right): the bends' insides and the exits' outsides. One table for what is drawn (js/world-montreal.js: Track.kerbLR) and for what the
+  // tyres feel with both physics (def.kerbs: the new one and the rivals' line; def.curbAt: the classic one), on the same samples (DS: the
+  // track's sample length; each kerb from the sample its first metre falls in to the one of its last, the very samples they were drawn on
+  // before; tests/montreal-robniki.test.js holds the three together). Before 1. 1. 2027 the tyres
+  // felt the shared rule's kerbs (both sides of every bend: 1182 m left and 1208 m right against the 390 and 432 m drawn)
+  const KERBS = [[436, 480, -1], [502, 592, 1], [616, 672, -1], [914, 946, 1], [962, 1006, -1], [978, 1068, 1], [1436, 1490, -1], [1496, 1544, 1],
+    [1600, 1640, -1], [2202, 2232, 1], [2246, 2296, -1], [2868, 2930, 1], [2974, 3034, -1], [4094, 4112, 1], [4120, 4146, -1], [4174, 4220, 1]];
+  const DS = 2.00034, KERB_A = KERBS.map(([a, b, sd]) => [Math.floor(a / DS) * DS, b, sd]), CURB_AT = KERB_A.map(([a, b, sd]) => [a, (Math.floor(b / DS) + 0.5) * DS, sd]);
+  // The asphalt run-offs ([from, to, side], metres; driven as the track's other asphalt run-offs, def.runoffTarmac: paving, and drawn as asphalt by
+  // js/world-montreal.js). The first eleven rows are the stretches the shared rule flags here (the wall more than 11 m past the road's edge), kept to
+  // the sample; the last two are the chicane of Turns 8 and 9 (2192-2296 m, both sides), where the ground between the road and the walls is
+  // asphalt and not grass (the user's decision of 1. 1. 2027; its exact outline in the sources: unknown). The walls stand where they stood
+  const RUNOFF = [[512, 585, -1], [730, 763, -1], [974, 995, -1], [2728, 2777, -1], [338, 355, 1], [1426, 1499, 1], [1692, 1707, 1], [2260, 2279, 1],
+    [2808, 2855, 1], [3461, 3476, 1], [3643, 3678, 1], [2192, 2297, -1], [2192, 2297, 1]];
   // the junctions' street furniture, all of it knockable (World props -> Core's loose props): [metres after the start line, side, kind, metres
   // out from the centre line, facing ('N' its arm over the circuit, 'F' / 'B' along the road ahead / back, 'U' up the side road), colour, the
   // junction]: on the corners either side of the side road's mouth (side -1 before it, 1 after it), along its edges
@@ -68,6 +83,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       introOne: ['Welcome to {track}, on an island in the middle of the St. Lawrence! One lap of four point three kilometres, and you start {grid}.', 'Here we are on Île Notre-Dame. One lap, fourteen turns between the concrete walls, and you line up {grid}.', 'Welcome to {track}! Chicanes, a hairpin and a long straight by the rowing basin. One lap, and you start {grid}.'],
     },
     start: [0, 0], runoff: 0.5, inner: 3.6, side: 3.6, realKm: 4.361, runoffTarmac: true,
+    kerbs: KERB_A, curbAt: CURB_AT, gravelAt: RUNOFF,   // (the kerbs and the asphalt run-offs where they really are: see KERBS and RUNOFF above)
     walls, junctions: JUNCTIONS, junctionOff: JOFF, furniture: FURN,
     // pit lane on the left of the straight: [centre offset (negative: on the left), from, to, the player's box, a long way in]; the real way in
     // leaves before the last chicane and the way out joins at Turn 2, here the lane runs beside the straight from the chicane's exit (an approximation)

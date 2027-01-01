@@ -265,6 +265,7 @@ var Tramvaj = (function () {
     }
     step(dt) {
       this.t += dt; const T = this.T, tf = this.tf, PX = this.px; PX.length = 0;
+      this._out();
       for (const t of this.trams) {
         if (t.bell > 0) t.bell = Math.max(0, t.bell - dt / 3);
         if (!t.on) { t.wait -= dt; if (t.wait <= 0) { t.wait = 2; if (this._free(t, LEN + 1, 30) && this._unseen(t.r.X[0], t.r.Z[0]) && this._unseen(t.r.X[43], t.r.Z[43]) && this._zoneFree(t)) this._put(t, LEN + 1); } if (!t.on) continue; }
@@ -277,6 +278,14 @@ var Tramvaj = (function () {
       for (const t of this.trams) if (t.on) for (const [g, a, b] of this.gi[t.ri]) if (t.u - LEN - 2 < b && (t.u > a - 1 || t.go && t.go.to >= a && t.go.from <= b + 1)) g.w = 1;
       for (const g of this.gates) g.o = clamp(g.o + (g.w ? dt : -dt) / 1.4, 0, 1);
     }
+    // the race cars with a corner past the barrier's line (into a side street along the rails): for these a tram beside the road is there to run into
+    // as well; for all the others its bodies beside the road stay off (nothing to brake or to wait for behind the barrier)
+    _out() {
+      const T = this.T, O = this.out || (this.out = []); O.length = 0;
+      for (const c of this.tf.cl) { const i = c.q ? c.q.i : -1; if (!(i >= 0)) continue; const o = (c.x - T.px[i]) * T.nx[i] + (c.z - T.pz[i]) * T.nz[i], ch = Math.cos(c.h || 0), sh = Math.sin(c.h || 0);
+        if (Math.abs(o) + Math.abs(ch * T.nx[i] + sh * T.nz[i]) * (c.m ? c.m.len : 8) / 2 + Math.abs(-sh * T.nx[i] + ch * T.nz[i]) * (c.m ? c.m.wid : 2.5) / 2 > (o > 0 ? T.br[i] : T.bl[i]) + 0.3) O.push(c); }
+    }
+    _nearOut(s) { for (const c of this.out) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 1600) return true; return false; }
     _zoneFree(t) { for (const z of t.r.zones) if (z.a < LEN + 2) { const o = this.trams[z.o]; if (o.on && o.u > z.c - 25 && o.u - LEN - 12 < z.c + LEN) return false; } return true; }
     // the bodies written for the traffic: along the road in its lanes, across it with one thing in the way for all of the tram (px, Traffic.onRoad)
     _write(t) {
@@ -284,10 +293,10 @@ var Tramvaj = (function () {
       const ext = (x, z, i) => { const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], l = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], s = i * T.ds + l; s0 = Math.min(s0, s); s1 = Math.max(s1, s); d0 = Math.min(d0, o - HW); d1 = Math.max(d1, o + HW); };
       let back = 0; for (let k = 0; k < NS; k++) {
         const s = t.S[k], v = t.B[k], u = clamp(Math.round(t.u - back - s.len / 2), 0, r.len - 1), h2 = Math.ceil(s.len / 2); back += s.len;
-        const ka = r.K[Math.max(0, u - h2)], kb = r.K[Math.min(r.len - 1, u + h2)], K = r.K[u], i = r.I[u]; v.off = !(ka || kb || K); if (v.off) continue;
+        const ka = r.K[Math.max(0, u - h2)], kb = r.K[Math.min(r.len - 1, u + h2)], K = r.K[u], i = r.I[u], by = !(ka || kb || K); v.off = by && !this._nearOut(s); if (v.off) continue;   // (by: beside the road)
         const cr = ka !== 1 || kb !== 1 || K !== 1; v.tram = cr ? 2 : 1; v.alt = cr ? 1 : 0; v.i = i; v.s = i * T.ds + (s.x - T.px[i]) * T.tx[i] + (s.z - T.pz[i]) * T.tz[i]; v.d = v.dT = r.O[u]; v.dir = r.dir[u]; v.v = v.v0 = t.v; v.st = 0;
         v.x = s.x; v.z = s.z; v.y = T.hy ? T.hy[i] : 0; v.h = s.h; v.vx = Math.cos(s.h) * t.v; v.vz = Math.sin(s.h) * t.v; v.w = 0; v.acc = t.a; v.brake = t.a < -0.3 || t.v < 0.1 ? 1 : 0; v.stopT = 0;
-        if (cr) { any = true; ref = i; const c = Math.cos(s.h) * s.len / 2, q = Math.sin(s.h) * s.len / 2; ext(s.x + c, s.z + q, i); ext(s.x - c, s.z - q, i); }
+        if (cr && !by) { any = true; ref = i; const c = Math.cos(s.h) * s.len / 2, q = Math.sin(s.h) * s.len / 2; ext(s.x + c, s.z + q, i); ext(s.x - c, s.z - q, i); }
       }
       // for the rivals: where it is and where it will be in 3 s; for the traffic (tf: 1): all of the stretch still before it, shut from the moment it goes, or
       // as long as it wants to go and no race car is near, so that the queue on it drains and it does get its turn
@@ -300,7 +309,9 @@ var Tramvaj = (function () {
         if (Z.s1 > Z.s0) { s0 = Math.min(Math.max(s0, Z.s0), Z.s1); s1 = Math.max(Math.min(s1, Z.s1), s0); } }
       if (t.go) sweep(t.go, nx); if (any) put('pa', 0);
       const h = t.go || (t.shut > 0 ? r.hold.find(q => q.u > t.u - 1) : null); if (!h) return;
-      if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (any) put('pt', 1);
+      if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (!any) return;
+      // where it ends up in a lane, all of that lane is its own till its tail is in: nobody squeezes past along the edge beside it
+      const ie = Math.min(r.len - 1, h.to + 3); if (r.K[ie] === 1) { const w = T.wS(r.I[ie] * T.ds); if (r.O[ie] < 0) d0 = Math.min(d0, -w); else d1 = Math.max(d1, w); } put('pt', 1);
     }
   }
   // ---- the tram's shape, the same for the ones that drive (js/render.js) and the ones that stand at their stops (js/world-zurich.js) ----
@@ -402,7 +413,8 @@ var Tramvaj = (function () {
     for (let i = 0; i < 4; i++) { const x0 = -0.5 + i / 4, x1 = x0 + 0.25, c = i % 2 ? wht : red; quad([x0, 0, 0.5], [x1, 0, 0.5], [x1, 1, 0.5], [x0, 1, 0.5], [0, 0, 1], c); quad([x1, 0, -0.5], [x0, 0, -0.5], [x0, 1, -0.5], [x1, 1, -0.5], [0, 0, -1], c); quad([x0, 1, 0.5], [x1, 1, 0.5], [x1, 1, -0.5], [x0, 1, -0.5], [0, 1, 0], c); }
     quad([0.5, 0, 0.5], [0.5, 0, -0.5], [0.5, 1, -0.5], [0.5, 1, 0.5], [1, 0, 0], wht); quad([-0.5, 0, -0.5], [-0.5, 0, 0.5], [-0.5, 1, 0.5], [-0.5, 1, -0.5], [-1, 0, 0], red);
     const GL = [], at = (i, o) => { i = (i + T.N) % T.N; return [T.px[i] + T.nx[i] * o, T.hy[i], T.pz[i] + T.nz[i] * o]; };
-    for (const g of net.gates) { const A = [], b = g.sd > 0 ? T.br : T.bl; for (let i = g.i0; i <= g.i1; i++) A.push(at(i, g.sd * (b[(i + T.N) % T.N] + 0.35))); GL.push({ g, A, x: A[A.length >> 1][0], z: A[A.length >> 1][2] }); }
+    const sill = world && world.tramSill;   // (the world leaves the barrier open there, with a low sill on the ground, and gives the opening's ends: only the posts stand, no boards; js/world-zurich.js)
+    for (const g of net.gates) { const A = [], b = g.sd > 0 ? T.br : T.bl, r = sill ? sill(g) : g; for (let i = r.i0; i <= r.i1; i++) A.push(at(i, g.sd * (b[(i + T.N) % T.N] + 0.35))); GL.push({ g, A, x: A[A.length >> 1][0], z: A[A.length >> 1][2] }); }
     const boards = inst(geo(G, false), mF, GL.reduce((n, q) => n + q.A.length + 1, 0));
     const M = new THREE.Matrix4(), e = M.elements, BK = []; for (let k = 0, u = 0; k < NS; k++) { BK.push(u + lenOf(k) / 2); u += lenOf(k); }   // (the sections' middles, m behind the nose)
     const V = [], st = { near: 0, far: 0, calls: 0 };
@@ -424,7 +436,7 @@ var Tramvaj = (function () {
       for (const n of near) n.m.visible = !!n.t; far.count = nf; far.visible = nf > 0; if (nf) far.instanceMatrix.needsUpdate = true;
       let nb = 0; for (const q of GL) { if (Math.hypot(q.x - o.cx, q.z - o.cz) > 300) continue; const op = q.g.o, h = 0.98 - 0.82 * op * op * (3 - 2 * op), A = q.A;   // (open: 16 cm of it stay in sight, under the tram's floor: the barrier is still there for a car)
         const put = (ax, ay, az, bx, by, bz, hh, w) => { const l = Math.hypot(bx - ax, bz - az) || 1, c = (bx - ax) / l, s = (bz - az) / l; e[0] = bx - ax; e[1] = by - ay; e[2] = bz - az; e[3] = 0; e[4] = 0; e[5] = hh; e[6] = 0; e[7] = 0; e[8] = -s * w; e[9] = 0; e[10] = c * w; e[11] = 0; e[12] = (ax + bx) / 2; e[13] = (ay + by) / 2; e[14] = (az + bz) / 2; e[15] = 1; boards.setMatrixAt(nb++, M); };
-        for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
+        if (!sill) for (let i = 0; i + 1 < A.length; i++) put(A[i][0], A[i][1] + 0.01, A[i][2], A[i + 1][0], A[i + 1][1] + 0.01, A[i + 1][2], h, 0.3);
         for (const p of [A[0], A[A.length - 1]]) { put(p[0] - 0.09, p[1], p[2], p[0] + 0.09, p[1], p[2], 1.75, 0.18); if (o.glows && (q.g.w || op > 0) && (o.time * 1.6 + (p === A[0] ? 0 : 0.5)) % 1 < 0.5) o.glows.add(p[0], p[1] + 1.8, p[2], 1.9, 1, 0.1, 0.05, 1); } }
       boards.count = nb; boards.visible = nb > 0; if (nb) boards.instanceMatrix.needsUpdate = true;
       st.near = nn; st.far = nf / NS; st.boards = nb;

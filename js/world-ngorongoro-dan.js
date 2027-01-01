@@ -69,7 +69,7 @@
     const table = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + p.tx * d, p.y - 0.02, p.z + p.tz * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); };
     const vehicle = (p, rot) => { safari(G(p.x, p.z), p.x, lowY(p, 2) + 0.02, p.z, rot, pick(SAF)); n.vehicles++; };
     const rescue = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z);   // white van, a red band, a light bar
-      parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 4); box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.12, 1.2, rot, RED, [0.3, 0.45, 0.9], true); n.vehicles++; };
+      parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 4, undefined, true); box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.12, 1.2, rot, RED, [0.3, 0.45, 0.9], true); n.vehicles++; };
     const toilet = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox), col = [0.28, 0.5, 0.66];
       box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); };
     const tank = (p) => { const g = G(p.x, p.z), y = lowY(p, 1) - 0.02;   // a water tank on a low stand (the crater has no water for the people)

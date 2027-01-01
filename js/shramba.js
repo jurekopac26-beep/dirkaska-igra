@@ -27,7 +27,7 @@ const Shramba = (function () {
   'use strict';
   const KEY = 'tdgp-shramba';
   const GHOST = /^tdgp-(pklegend|fghost|ghost)-/;
-  const OWN = new Set(['tdgp-noadapt', 'tdgp-sl-vrsta', 'tdgp-sl-cache', 'tdgp-nalaganje', KEY]);   // (the device's own and this module's: never in a copy, never put back;
+  const OWN = new Set(['tdgp-noadapt', 'tdgp-raven', 'tdgp-sl-vrsta', 'tdgp-sl-cache', 'tdgp-nalaganje', KEY]);   // (the device's own and this module's: never in a copy, never put back;
   // the world leaderboard's queue and cache too: its consent and nickname, tdgp-sl, go with the profile)
   const EXTRA = ['rra-misije'];   // (progress kept outside the tdgp- keys: the missions' records, js/missions.js)
   const DAY = 864e5, KEEP_N = 5, RACE_N = 2, RACES = 5, AGAIN = 30 * DAY, LATER = 7 * DAY;
@@ -232,6 +232,8 @@ const Shramba = (function () {
     const d = r.dirka = Object.assign({}, r.dirka); st(d, ['k', 'blato', 'scr', 'wl', 'roof', 'dmg', 'lamp1', 'xOn']); po4(d, ['luc', 'okna', 'dz', 'cd', 'char']); imena(d);
     if ('udarci' in d) d.udarci = Array.isArray(d.udarci) ? d.udarci.map(e => jeObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && Number.isFinite(e.amt) ? e : {}) : [];   // (a broken knock empty, not gone: red counts them)
     if ('red' in d) { if (Array.isArray(d.red)) d.red = d.red.filter(q => Array.isArray(q) && Number.isInteger(q[0]) && q[0] >= 0 && typeof q[1] === 'string' && q[1].length < 40); else delete d.red; }
+    if ('udarciP' in d) { d.udarciP = Array.isArray(d.udarciP) ? d.udarciP.filter(q => Array.isArray(q) && q.length === 4 && q.every(Number.isFinite) && q[2] > 0) : []; if (!d.udarciP.length) delete d.udarciP; }   // (a semi-trailer's dents)
+    if ('sipe' in d) { if (Array.isArray(d.sipe)) d.sipe = d.sipe.filter(n => typeof n === 'string' && n.length < 40); else delete d.sipe; }
     if ('strgi' in d && !(Array.isArray(d.strgi) && d.strgi.every(Number.isFinite))) delete d.strgi;
     return r;
   }

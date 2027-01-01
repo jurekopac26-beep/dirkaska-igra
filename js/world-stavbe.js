@@ -32,6 +32,7 @@
     cape: { roof: 'tile', roof2: 'thatch', fin: ['stone'], bare: true }, alp: { roof: 'tile', roof2: 'metal', fin: [{ up: 'timber', gr: 'plaster' }, 'stone'], bare: true },
     gora: { roof: 'metal', roof2: 'slate', fin: [{ up: 'timber', gr: 'stone' }, 'stone'], bare: true }, les: { roof: 'metal', roof2: 'tile', fin: ['logs', 'lap'], bare: true } };
   const TEXS = new Map();
+  API.sync.push((other) => { if (other) { TEXS.forEach((t) => t.dispose()); TEXS.clear(); } });   // (8 MB a style: kept for the next race on the same track, let go when another one is built)
 
   function atlas(style) {
     const sk = STYLES[style] ? style : 'med', SY = STYLES[sk];

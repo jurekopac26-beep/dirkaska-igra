@@ -66,6 +66,14 @@
       float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 gc = diffuseColor.rgb; float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);
         float sv = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * vGw / 61.0).g / ${av} - 1.0;
+        float dz = smoothstep(0.45, 0.56, vColor.g) * smoothstep(1.45, 1.7, vColor.r / max(vColor.g, 0.01));
+        if (dz > 0.0) {   // the slopes nobody mows: tussocks of dry grass, greener and rustier patches between them
+          float s1 = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * vGw / 23.0).g / ${av} - 1.0, s2 = texture2D(map, mat2(0.28, 0.96, -0.96, 0.28) * vGw / 5.2).g / ${av} - 1.0;
+          float sp = sv * 0.8 + s1 * 0.45;
+          gc *= 1.0 + dz * clamp(s1 * 0.5 + s2 * 1.0, -0.42, 0.3);
+          gc = mix(gc, gc * vec3(0.72, 0.95, 0.78), dz * smoothstep(0.02, 0.2, sp)); gc = mix(gc, gc * vec3(0.91, 0.84, 0.8), dz * smoothstep(0.04, 0.22, -sp));
+          gc *= mix(vec3(1.0), vec3(0.925, 1.03, 1.1), dz);   // the photographs were taken in low evening sun, which lays 1.13 on the red and 0.8 on the blue of bare steel: taken off again
+        }
         if (gg > 0.0) {
           float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);
           gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);
@@ -76,7 +84,7 @@
         }
         gc *= 1.0 + (1.0 - gg) * clamp(sv * 0.6, -0.16, 0.16);
         if (gg < 1.0) {   // the wood's floor: litter in flecks, soft moss, thin twigs
-          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
+          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b) * (1.0 - dz), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
           gc *= 1.0 + gz * ((n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.62 * gb);
           gc *= mix(vec3(1.0), vec3(0.74, 1.04, 0.64), smoothstep(0.52, 0.72, n3 * 0.72 + n1 * 0.28) * gz * (1.0 - gg));
           vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
@@ -272,25 +280,54 @@
     for (let k = 0; k < 22; k++) { const a = (k + 0.5) * W / 22, d = 0.85 + r() * 0.3; for (const [rx, ry, v] of [[11, 54, 66], [9.4, 46, 92], [7.6, 37, 74], [5.4, 26, 34]]) { const q = Math.round(v * (v > 40 ? d : 1)); x.fillStyle = 'rgb(' + q + ',' + q + ',' + (q + 3) + ')'; x.beginPath(); x.ellipse(a, 448, rx, ry, 0, 0, 7); x.fill(); } }
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t;
   }
-  function spaPesekTex() {   // the gravel beds, 4 m across by 8 m along the road: grey river stones, each with its shadow and light, raked in furrows that run with the road
-    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4531);
-    x.fillStyle = '#7d7a75'; x.fillRect(0, 0, W, H);
-    for (let k = 0; k < 5600; k++) {
-      const px = r() * W, py = r() * H, rr = 0.8 + r() * r() * 2.3, v = 108 + Math.floor(r() * 100), m = r() * 9 - 2;
-      for (const a of px < 4 ? [0, W] : px > W - 4 ? [0, -W] : [0]) for (const b of py < 4 ? [0, H] : py > H - 4 ? [0, -H] : [0]) {
-        x.fillStyle = 'rgba(34,31,29,0.5)'; x.beginPath(); x.arc(px + a + 0.7, py + b + 0.7, rr, 0, 7); x.fill();
-        x.fillStyle = 'rgb(' + v + ',' + Math.round(v - m * 0.4) + ',' + Math.round(v - m) + ')'; x.beginPath(); x.arc(px + a, py + b, rr, 0, 7); x.fill();
-      }
+  function spaPesekTex() {   // the gravel beds, 2.5 m across by 5 m along the road: loose rounded pebbles of one to two centimetres, so small that no single one stands out. The grain is a height map lit from one side, every pebble with its own grey; no furrows, no outlines (photographs of the circuit, September 2026)
+    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(4531), im = x.createImageData(W, H), d = im.data, n = W * H, z = new Float32Array(n), v = new Float32Array(n), at = (i, j) => ((j + H) % H) * W + ((i + W) % W);
+    for (let k = 0; k < n; k++) z[k] = r();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) v[j * W + i] = z[at(i, j)] * 0.34 + (z[at(i - 1, j)] + z[at(i + 1, j)] + z[at(i, j - 1)] + z[at(i, j + 1)]) * 0.125 + (z[at(i - 1, j - 1)] + z[at(i + 1, j + 1)] + z[at(i + 1, j - 1)] + z[at(i - 1, j + 1)]) * 0.04 - 0.5;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, t = z[at((i >> 1) * 2 + 7, (j >> 1) * 2 + 31)], L = 139 + v[k] * 104 + (v[at(i - 1, j - 1)] - v[at(i + 1, j + 1)]) * 88 + (t - 0.5) * 46, m = (z[at((i >> 1) * 2 + 90, (j >> 1) * 2)] - 0.42) * 16;   // (height, light from one side, the pebble's own tone; m: warmer or cooler stone)
+      d[k * 4] = L + m * 0.5; d[k * 4 + 1] = L - 1.5; d[k * 4 + 2] = L - 5 - m * 0.6; d[k * 4 + 3] = 255;
     }
-    for (let k = 0; k < 46; k++) {   // stones lying a little higher or lower: soft lighter and darker places
-      const px = r() * W, py = r() * H, rr = 14 + r() * 34, t = k % 2 ? '30,28,26' : '236,233,226', al = 0.05 + r() * 0.07;
-      for (const a of [-W, 0, W]) for (const b of [-H, 0, H]) { if (px + a < -rr || px + a > W + rr || py + b < -rr || py + b > H + rr) continue; const q = x.createRadialGradient(px + a, py + b, 0, px + a, py + b, rr); q.addColorStop(0, `rgba(${t},${al.toFixed(3)})`); q.addColorStop(1, `rgba(${t},0)`); x.fillStyle = q; x.fillRect(px + a - rr, py + b - rr, 2 * rr, 2 * rr); }
-    }
-    for (let k = 0; k < 16; k++) {   // the furrows, a quarter of a metre apart, worn almost flat
-      const p = r() * 6.28, p2 = r() * 6.28, d = 0.16 + r() * 0.3;
-      for (let y = 0; y < H; y += 4) { const a = k * 16 + 2 + 1.6 * Math.sin(6.2832 * y / H + p) + 0.8 * Math.sin(6.2832 * 3 * y / H + p2), q = d * (0.75 + 0.25 * Math.sin(6.2832 * 2 * y / H + p2)); for (const [o, l, t] of [[0, 7, 'rgba(28,26,25,' + (0.1 * q).toFixed(3) + ')'], [2, 3, 'rgba(28,26,25,' + (0.13 * q).toFixed(3) + ')'], [8, 6, 'rgba(255,252,244,' + (0.09 * q).toFixed(3) + ')']]) { x.fillStyle = t; x.fillRect(a + o, y, l, 4); if (a + o + l > W) x.fillRect(a + o - W, y, l, 4); } }
+    x.putImageData(im, 0, 0);
+    for (let k = 0; k < 420; k++) {   // a few larger pebbles lying on top: pale or dark, with a soft shade on one side
+      const px = 3 + r() * (W - 6), py = 3 + r() * (H - 6), rr = 0.9 + r() * r() * 1.3, l = r() < 0.7 ? 158 + r() * 40 : 84 + r() * 24, w = r() * 8;
+      x.fillStyle = 'rgba(52,49,47,0.28)'; x.beginPath(); x.arc(px + 0.6, py + 0.6, rr, 0, 7); x.fill();
+      x.fillStyle = 'rgba(' + (l | 0) + ',' + ((l - w * 0.4) | 0) + ',' + ((l - w) | 0) + ',0.72)'; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
     }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function spaPesek(m) {   // the gravel's material: the same picture laid twice, the second time turned and in another scale, so that it never repeats; shallow ruts and heaps in broad soft patches
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPw;').replace('#include <project_vertex>', '#include <project_vertex>\nvPw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vPw;
+      float pHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float pNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(pHash(i), pHash(i + vec2(1.0, 0.0)), u.x), mix(pHash(i + vec2(0.0, 1.0)), pHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <map_fragment>', `
+      { vec4 pa = texture2D(map, vUv), pb = texture2D(map, mat2(0.82, 0.57, -0.57, 0.82) * vPw / vec2(3.1, 6.2));
+        float n1 = pNoise(vPw * 0.9), n2 = pNoise(vPw * 0.21 + 11.7), pc = texture2D(map, mat2(0.34, -0.94, 0.94, 0.34) * vPw / vec2(8.3, 16.6)).g - 0.54;   // (pc: handfuls of pebbles, 6 to 8 cm)
+        diffuseColor.rgb *= mix(pa, pb, smoothstep(0.3, 0.7, n1)).rgb * (1.0 + clamp(pc * 0.75, -0.16, 0.16) + (n1 - 0.5) * 0.05 + (n2 - 0.5) * 0.11); }`);
+    };
+    m.customProgramCacheKey = () => 'spaPesek'; return m;
+  }
+  function spaZlebTex() {   // the green strip with the drain channel beside the white line, 1.05 m across by 2.8 m along (photographs of September 2026, the outside of Pouhon and of Blanchimont): painted asphalt, rough and worn; the channel's covers, two rows of slots between green bars; a smooth concrete edge. Joints across it
+    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(6011), im = x.createImageData(W, H), d = im.data, z = new Float32Array(W * H), at = (i, j) => ((j + H) % H) * W + ((i + W) % W);
+    for (let k = 0; k < z.length; k++) z[k] = r();
+    const big = (i, j, n) => { const a = i / n, b = j / n, p = Math.floor(a), q = Math.floor(b), f = a - p, g = b - q, m = H / n, Z = (u, v) => z[((v + m) % m) * 31 * W % z.length + (u * 7) % W]; return (Z(p, q) * (1 - f) + Z(p + 1, q) * f) * (1 - g) + (Z(p, q + 1) * (1 - f) + Z(p + 1, q + 1) * f) * g; };   // (broad patches, closed along the strip)
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const u = (i + 0.5) / W * 1.05, v = (j + 0.5) / H * 2.8, g = z[at(i, j)] * 0.5 + (z[at(i - 1, j)] + z[at(i + 1, j)] + z[at(i, j - 1)] + z[at(i, j + 1)]) * 0.125 - 0.5; let q;
+      if (u < 0.5) {   // (the grain shows through the paint; rubber and dirt along the white line)
+        const n = big(i, j, 32), o = clamp(clamp(1 - u / 0.24, 0, 1) * 0.6 + clamp((n - 0.55) * 2.6, 0, 1) * 0.5 + (g > 0.14 ? 0.3 : 0), 0, 1), k = 1 + g * 0.95;
+        q = [lerp(54, 84, o) * k, lerp(139, 97, o) * k, lerp(90, 80, o) * k];
+      } else if (u < 0.745) {
+        const s = (v / 0.14) % 1, e = u - 0.5, y = e < 0.122 ? e - 0.0725 : e - 0.1725, k = 1 + g * 0.16;
+        if (e < 0.011 || e > 0.234 || (v % 1.4) < 0.012) q = [14, 52, 34];
+        else if (Math.abs(y) < 0.042 && s > 0.2 && s < 0.82) q = s < 0.3 || y < -0.034 ? [13, 44, 29] : [7, 17, 13];   // (a slot; its near walls catch a little light)
+        else q = [52 * k, 128 * k, 86 * k];
+      } else { const n = big(i, j, 64), k = 0.97 + g * 0.12 + n * 0.08; q = [70 * k, 152 * k, 104 * k]; }
+      if (Math.abs(v - 0.93) < 0.008 && (u < 0.5 || u > 0.745)) q = q.map(t => t * 0.55);
+      const k = at(i, j) * 4; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255;
+    }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
   }
   /* The road close up (round 18, after the photographs of September 2026): three small pictures for the shader in the road builder.
      L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning);
@@ -524,7 +561,7 @@
       const C = l.filter(m => m.castShadow && side(m) === sd); if (l === L && sd === THREE.FrontSide) for (const m of w.stebri || []) if (m.castShadow && side(m) === sd && !m.customDepthMaterial) C.push(m); if (!C.length) continue;
       const mat = (C.find(m => m.material === w.matV && m.parent) || C.reduce((a, b) => b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a)).material; spaSence(root, lo, C, mat, of); for (const m of C) m.castShadow = false; }
     // the pieces of the groups (nothing named, nothing marked) into the world itself, where they can join; and round the start, all of it in view from the grid, into larger ones
-    for (const m of L) if (!m.name && !m.userData.noVz && m.geometry.attributes.position.count > 300 && m.matrixWorld.equals(root.matrixWorld)) spaSkrite(m, T);
+    for (const m of L) if (!m.name && !m.userData.noVz && m.geometry.attributes.position.count > 300 && m.matrixWorld.equals(root.matrixWorld)) { const gone = spaSkrite(m, T); if (gone && m.material.userData.stavbe && w.stats.stavbe) w.stats.stavbe.vertices -= gone; }   // (the houses' count stays what is in the world)
     // (what is strewn along the whole lap in one mesh, the edge lines and the numbers: cut in squares of 256 m, that join what lies there)
     for (const m of L) { const g = m.geometry; if (m.name || m.parent !== root || g.index || Object.keys(m.userData).length) continue; g.computeBoundingBox(); if (g.boundingBox.getSize(new THREE.Vector3()).length() < (g.attributes.position.count < 3000 ? 400 : 900)) continue;
       const p = g.attributes.position, K = new Map(); for (let k = 0; k < p.count; k += 3) { const q = Math.floor(p.getX(k) / 256) + ',' + Math.floor(p.getZ(k) / 256); if (!K.has(q)) K.set(q, []); K.get(q).push(k, k + 1, k + 2); }
@@ -633,6 +670,7 @@
     // the ground's colours (multiplying the pasture map): grazed meadows in fresher and darker patches, a few hay fields, the reddish brown needle
     // floor under the spruce (the trees' canopy, G.cov; beyond 250 m the land cover alone), dry bracken and heather on the felled compartments,
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
+    const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.33, 0.345, 0.235]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -647,8 +685,13 @@
       r = lerp(r, fr, fl); g = lerp(g, fg, fl); b = lerp(b, fb, fl);
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
-      const st = sstep(0.82, 0.55, ny) * 0.7; r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
-      if (dd < 5) { const t = sstep(5, 0.5, dd) * (1 - 0.6 * fo); r = lerp(r, 1.06, t); g = lerp(g, 0.99, t); b = lerp(b, 1.02, t); }   // mown right behind the barriers
+      const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), su = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, nrDist(x, z)) * (1 - clamp(fl * 1.4, 0, 1)) * (1 - se);   // the slopes beside the track, which nobody mows: dry grass
+      if (su > 0) {   // the colours as they are (the grass picture's green divided out): straw, olive, heather and bracken in patches, earth and slate where it is steep
+        const o1 = sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.42, 0.8, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
+        const sb = SUHO[0].map((v, k) => lerp(lerp(lerp(v, SUHO[1][k], o1), SUHO[2][k], v1), SUHO[3][k], e1) * h1 / av[k]); r = lerp(r, sb[0], su); g = lerp(g, sb[1], su); b = lerp(b, sb[2], su);
+      }
+      const st = sstep(0.82, 0.55, ny) * 0.7 * (1 - su); r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
+      if (dd < 5) { const t = sstep(5, 0.5, dd) * (1 - 0.6 * fo) * (1 - su); r = lerp(r, 1.06, t); g = lerp(g, 0.99, t); b = lerp(b, 1.02, t); }   // mown right behind the barriers
       o[0] = r; o[1] = g; o[2] = b; return o;
     };
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
@@ -677,6 +720,7 @@
     const sivo = (m) => { mirno(m.material); const c = m.geometry.attributes.color; for (let k = 0; k < c.count; k++) { const [a, b, d] = c.getZ(k) > c.getX(k) ? [1.075, 1.055, 0.985] : TOPLO; c.setXYZ(k, c.getX(k) * a, c.getY(k) * b, c.getZ(k) * d); }
       // (levelled ground has no hard folds: the light by the slope over 14 m, else each 8 m cell of the ground stands out as a dark or a light square)
       const p = m.geometry.attributes.position, n = m.geometry.attributes.normal; if (n) for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = (nrGround(x - 7, z) - nrGround(x + 7, z)) / 14, b = (nrGround(x, z - 7) - nrGround(x, z + 7)) / 14, l = Math.hypot(a, 1, b); n.setXYZ(k, a / l, 1 / l, b / l); } };
+    const crMat = new THREE.MeshLambertMaterial({ vertexColors: true });   // (the lap's own lines: joined with other things of lMat (spaZdruzi) a stretch of them would not be known as paint, js/world-cesta.js isPaint)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: ownTex(spaRobnikTex()), vertexColors: true }); cMat.userData.wet = cMat.userData.robnik = true;   // (userData.wet: darker in the rain; robnik: a kerb and no ground, js/world-prehod.js)
    
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -728,10 +772,10 @@
           } else pk[si] = -1;
         }
       }
-      addM(gr, aMat); addM(gl, lMat); addM(gk, cMat);
+      addM(gr, aMat); addM(gl, crMat); addM(gk, cMat);
     }
     /* ---- drains along the edge line (round 18, where the photographs show them): concrete, a dark slot with cross bars, concrete ---- */
-    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]], [4150, 4262, 1, 0.34, 0.07, 0.15, 0.07, [0.5, 0.5, 0.49]]]) {
+    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]]]) {
       const go = new RB(), si = side2(side), rob = [0, b1, b1, b1 + g, b1 + g, b1 + g + b2], red = side > 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0]; let pr = -1;
       for (let i = Math.round(a / ds); i <= Math.round(b / ds); i++) {
         if (kerb[si][i % N]) { pr = -1; continue; }
@@ -793,6 +837,7 @@
         const a = G0 ? G0[si][i] : 0, b = GS[si][i], f = fE(on, i, dE(b - a, 9, 26), 1); if (f >= 1) continue; const c = lerp(a, (a + b) / 2, sstep(1.5, 6, a));   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
         GS[si][i] = Math.max(0.01, c + (b - c) * f); if (G0) G0[si][i] = c - (c - a) * f; } }
       const roC = (p) => { const k = 0.9 + P.n3(p[0], p[2]) * 0.1 + P.n3(p[0] * 0.21 + 5, p[2] * 0.21) * 0.08; return [k * 1.03, k * 1.02, k * 0.985]; };   // (the road's own asphalt, a little bleached, in broad patches)
+      const ZLEB = [[3636, 4262], [5850, 6138]], ZLW = 1.05;   // (right of the road, metres from the start line: the green strip with the drain channel, its width)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
         const KE = new Float32Array(N), nE = Math.ceil(12 / ds);   // the kerb's width beside each sample, eased over 12 m past a kerb's end: the green band's outer edge runs on without a step
@@ -807,12 +852,13 @@
         const ZE = Z.map((v, i) => { for (let q = 1; q <= nZ; q++) v = Math.min(v, Z[(i + q) % N] + 0.25 * q * ds, Z[(i - q + N) % N] + 0.25 * q * ds); return Math.max(v, aZ(i)); });
         for (let i = 0; i < N; i++) if (ZE[i] - aZ(i) > 0.1 && !(ZE[(i + N - 1) % N] - aZ((i + N - 1) % N) > 0.1)) { let n = 1; while (n < N && ZE[(i + n) % N] - aZ((i + n) % N) > 0.1) n++; const u = K[(i + N - 1) % N] || K[(i + n) % N]; if (n * ds < (u ? 8 : 24)) for (let q = 0; q < n; q++) ZE[(i + q) % N] = aZ((i + q) % N); }
         for (let c = 0; c < 2; c++) { const V = ZE.slice(); for (let i = 0; i < N; i++) { let s = 0; for (let q = -3; q <= 3; q++) s += V[(i + q + N) % N]; ZE[i] = Math.max(aZ(i), Math.min(V[i] + 0.4, s / 7)); } }   // (and its corners rounded over some 12 m: painted in one sweep)
+        if (side > 0) for (const [a, b] of ZLEB) for (let i = Math.ceil(a / ds); i * ds <= b; i++) ZE[i % N] = Math.min(ZE[i % N], aZ(i % N) + ZLW - 0.24);
         // the green paint, on the asphalt's own grain: worn in patches, greyed by rubber and dust toward the road
         const grC = (p, o) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), m = P.n3(p[0] * 0.45, p[2] * 0.45), t = clamp(0.1 + 0.5 * n * n + (o ? 0 : 0.14), 0, 0.75), k = 0.94 + m * 0.16; return [lerp(0.3, 0.84, t) * k, lerp(1.06, 0.88, t) * k, lerp(0.62, 0.82, t) * k]; };
         // the run-offs painted in Belgium's three colours (the circuit's own notice of August 2022: left and right of the Raidillon and at the exit of the
         // Bus Stop chicane), instead of the green band: three bands side by side, PASW metres each at the most; the black one is drawn a mid grey (no dark faces)
         const PAS = side < 0 ? [[962, 1126]] : [[1108, 1220], [6618, 6750]], PASW = 2.6, PC = [[0.72, 0.71, 0.66], [2.05, 1.52, 0.42], [1.62, 0.42, 0.34]];
-        const pasT = (i) => { const m = i * ds; for (const [a, b] of PAS) if (m > a && m < b) return sstep(0, 16, Math.min(m - a, b - m)); return -1; };   // (-1: none; 0-1: how wide, easing in and out)
+        const pasT = (i) => { const m = i * ds; for (const [a, b] of PAS) if (m > a && m < b) { const t = 1 - clamp(Math.min(m - a, b - m) / 5, 0, 1); return Math.sqrt(1 - t * t); } return -1; };   // (-1: none; 0-1: how wide: the ends are round)
         const trC = (k) => (p) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), t = 0.06 + 0.26 * n * n, m = 0.96 + P.n3(p[0] * 0.45, p[2] * 0.45) * 0.12; return PC[k].map(v => lerp(v, 0.92, t) * m); };   // (worn like the green)
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
@@ -862,23 +908,40 @@
         }
       }
       rc.addTo(root, mirno(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true })), false, true);
+      {   // the green strip with the drain channel: one long run beside the white line, cut off at a slant at its ends; lighter and darker pieces along it
+        const zlM = mirno(new THREE.MeshLambertMaterial({ map: ownTex(spaZlebTex()), vertexColors: true })), si = side2(1); zlM.userData.vzm = zlM.userData.prehod = true;   // (paving: no relief and no soil drawn on it)
+        for (const [a, b] of ZLEB) {
+          const g = new RB(true); let pr = -1;
+          for (let i = Math.ceil(a / ds); i * ds <= b; i++) {
+            if (kerb[si][i % N]) { pr = -1; continue; }
+            const wd = ZLW * clamp(Math.min(i * ds - a, b - i * ds) / 5, 0.05, 1), O = [0, 0.48, 1].map(u => Math.min(u * ZLW, wd)), p = O.map(o => Pt(i % N, w - 0.19 + o, 0.05 + UP[si][i % N]));   // (from the white line's outer edge)
+            const r = g.row(p, p.map((q, c) => { const k = 0.98 + P.n3(q[0] * 0.22, q[2] * 0.22) * 0.22 + P.n3(q[0] * 1.1, q[2] * 1.1) * 0.12 - (c ? 0 : 0.06); return [k * 1.02, k, k * 0.99]; }), O.map(o => [o / ZLW, i * ds / 2.8]));
+            if (pr >= 0) g.link(pr, r, 0, 2); pr = r;
+          }
+          addM(g, zlM);
+        }
+      }
       if (GS) {
-        const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.99 * k, (0.97 + v * 0.4) * k, (0.91 + v) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
+        const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.995 * k, (0.962 + v * 0.3) * k, (0.938 + v * 0.7) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
           pcA = (i, si) => { const k = 0.55 + 0.05 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, gp = new GB();
         for (const side of [-1, 1]) {
           const S2 = GS[side2(side)], S0 = G0 && G0[side2(side)], bar = side > 0 ? T.br : T.bl, o0 = w + T.curbW, U = UP[side2(side)];
           for (let i = 0; i < N; i++) {
             const j = (i + 1) % N; if (!(S2[i] > 0) || !(S2[j] > 0)) continue;
             const oI = Math.min(o0 + S2[i], bar[i] - 0.7), oJ = Math.min(o0 + S2[j], bar[j] - 0.7); const aI = o0 + (S0 ? S0[i] : 0), aJ = o0 + (S0 ? S0[j] : 0);   // (its inner edge)
-            if (oI < aI + 1 && oJ < aJ + 1) continue; const eI = Math.min(aI + 0.6, lerp(aI, oI, 0.15)), eJ = Math.min(aJ + 0.6, lerp(aJ, oJ, 0.15));   // (the concrete edge's far side: narrowing to nothing at a strip's tip)
+            const ozek = (k) => { const m = (k + N) % N, n = (m + 1) % N, sg = (q) => Math.min(o0 + S2[q], bar[q] - 0.7) < o0 + (S0 ? S0[q] : 0) + 1; return !(S2[m] > 0) || !(S2[n] > 0) || (sg(m) && sg(n)); };   // (no bed there)
+            if (ozek(i)) continue; const eI = Math.min(aI + 0.5, lerp(aI, oI, 0.5)), eJ = Math.min(aJ + 0.5, lerp(aJ, oJ, 0.5));   // (the concrete edge's far side)
             const A = Pt(i, side * eI, 0.036 + U[i]), B = Pt(i, side * oI, 0.036 + U[i]), C = Pt(j, side * oJ, 0.036 + U[j]), D = Pt(j, side * eJ, 0.036 + U[j]);
             const nk = clamp(Math.round(Math.max(oI - eI, oJ - eJ) / 7), 1, 3), mx = (P0, P1, k) => P0.map((v, q) => v + (P1[q] - v) * k / nk);   // (a wide bed in lanes, so its tone changes across it too)
-            for (let k = 0; k < nk; k++) { const a = mx(A, B, k), b = mx(A, B, k + 1), c = mx(D, C, k + 1), d = mx(D, C, k), o = k === nk - 1 ? 1 : 0, uG = (e, f, n, q) => [lerp(e, f, n / nk) / 4, q * ds / 8];   // (the picture runs with the road: so do the rake's furrows)
+            for (let k = 0; k < nk; k++) { const a = mx(A, B, k), b = mx(A, B, k + 1), c = mx(D, C, k + 1), d = mx(D, C, k), o = k === nk - 1 ? 1 : 0, uG = (e, f, n, q) => [lerp(e, f, n / nk) / 2.5, q * ds / 5];   // (the picture runs with the road: so do the rake's furrows)
               gs.get(A[0], A[2]).quadUp(a, b, c, d, [gcA(a, 0), gcA(b, o), gcA(c, o), gcA(d, 0)], [uG(eI, oI, k, i), uG(eI, oI, k + 1, i), uG(eJ, oJ, k + 1, i + 1), uG(eJ, oJ, k, i + 1)]); }
-            gp.quadUp(Pt(i, side * aI, 0.038 + U[i]), Pt(i, side * eI, 0.038 + U[i]), Pt(j, side * eJ, 0.038 + U[j]), Pt(j, side * aJ, 0.038 + U[j]), new Array(4).fill(pcA(i, side2(side))));   // (the concrete edge: cast in pieces of ~6 m, each its own tone)
+            const c0 = pcA(i, side2(side)), c1 = [c0[0] * 1.07, c0[1] * 1.06, c0[2] * 1.05], lega = (ka, kb, a0, a1, b0, b1, h, cA, cB) => { const q = (k, l) => { const u = Pt(i, side * l[0], h + U[i]), v = Pt(j, side * l[1], h + U[j]); return u.map((e, m) => lerp(e, v[m], k)); }; gp.quadUp(q(ka, [a0, a1]), q(ka, [b0, b1]), q(kb, [b0, b1]), q(kb, [a0, a1]), [cA, cB, cB, cA]); };   // (a piece of this cell, from ka to kb along the road)
+            lega(0, 1, aI, aJ, eI, eJ, 0.038, c0, c1);   // (the concrete edge: cast in pieces of ~6 m, each its own tone, dusty on the gravel's side)
+            if (Math.floor(i * ds / 6) !== Math.floor((i + 1) * ds / 6)) lega(0.97, 1, aI, aJ, eI, eJ, 0.0385, [0.3, 0.29, 0.27], [0.36, 0.35, 0.32]);   // (the joint between two pieces)
+            if (ozek(i - 1)) lega(0, Math.min(1, 0.5 / ds), eI, eJ, oI, oJ, 0.0382, c1, c1); if (ozek(i + 1)) lega(Math.max(0, 1 - 0.5 / ds), 1, eI, eJ, oI, oJ, 0.0382, c1, c1);   // (and it closes the bed's ends)
           }
         }
-        const gsM = new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true }); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
+        const gsM = spaPesek(new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true })); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
         gs.addTo(root, gsM, false, true); const gpM = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); gpM.userData.vzm = true; addM(gp, gpM);   // (the concrete edge is smooth too: js/vzmetenje.js drew grey smudges on it)
       }
     }
@@ -1586,7 +1649,7 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vM0 = [0.9, 0.985, 0.86], vM1 = [1.12, 0.985, 0.82];   // the mown verge: fresher and drier lengths, half in the colour of the grass behind the barrier
-      const mesaj = (a, b, t) => a.map((v, k) => lerp(v, b[k], t));
+      const mesaj = (a, b, t) => a.map((v, k) => lerp(v, b[k], t)), suh = (c) => sstep(1.45, 1.7, c[0] / Math.max(0.01, c[1])) * sstep(0.45, 0.56, c[1]);   // (suh: the ground there is the slopes' dry grass, as the shader tells it)
       const vZ = [0.47, 0.41, 0.3].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k]));   // (the bare, dusty soil in the grass picture's own terms)
       const PH = World.rastje && World.rastje.aktivna(def) ? World.rastje.prehod : null;   // (js/world-rastje.js)
       for (let c0 = 0; c0 < N; c0 += CH) {
@@ -1596,9 +1659,9 @@
           for (const side of [-1, 1]) {
             const si = side2(side), pr = spaVerge(i, side), pts = pr.map(([o, h]) => Pt(i, side * o, h)), nL = pr.length;   // the verge inside the barrier: its cross-section
             const g3 = nrGCol(pts[nL - 2][0], pts[nL - 2][2]), g4 = nrGCol(pts[nL - 1][0], pts[nL - 1][2]);
-            const vM = mesaj(mesaj(vM0, vM1, sstep(0.3, 0.7, P.n4(pts[2][0] + 37, pts[2][2] - 11))), g4, 0.6);
-            let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], 0.5)), g4];
-            if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : PH(c, g4, (pr[k][0] - oa) / ow)); }   // (Realizem G0: the soft step to the slope)
+            const sg = suh(g4), vM = mesaj(mesaj(vM0, vM1, sstep(0.3, 0.7, P.n4(pts[2][0] + 37, pts[2][2] - 11))), g4, lerp(0.6, 0.1, sg));   // (below a slope of dry grass the mown strip stays green to the barrier, the strongest edge in the picture of this track)
+            let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], lerp(0.5, 1, sg))), g4];
+            if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : mesaj(PH(c, g4, (pr[k][0] - oa) / ow), c, sg)); }   // (Realizem G0: the soft step to the slope)
             {   // the look of a used verge: a worn, dusty lip along the road's edge (none where a run-off is paved; past the kerb where there is one) and the grass left longer at the barrier's foot. Three points on the same section: the ground stays where it was
               const ro = (side > 0 ? T.gravR : T.gravL)[i], e0 = w + (kerb[si][i] ? T.curbW : 0), nz = clamp(P.n3(pts[0][0] * 2.3, pts[0][2] * 2.3) + 0.5, 0, 1), vst = (o, k, c) => {   // (a point o metres out between the points k and k + 1)
                 const t = clamp((o - pr[k][0]) / Math.max(1e-6, pr[k + 1][0] - pr[k][0]), 0, 1), h = lerp(pr[k][1], pr[k + 1][1], t); pr.splice(k + 1, 0, [o, h]); pts.splice(k + 1, 0, Pt(i, side * o, h)); cols.splice(k + 1, 0, c); };

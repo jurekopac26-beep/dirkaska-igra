@@ -302,7 +302,8 @@ var DELI = (function () {
         ann(0.01, 0, 0.035, 0.065, [0.86, 0.87, 0.9], L, 16); disc(0.01, 0, 0.035, [0.7, 0.72, 0.75], L, 12); disc(0.01, 0, 0.014, [1, 0.97, 0.88], L + 0.003, 8); break; }
       case 4: {   // okrogli, klasični: two round lamps a side in a black panel, chrome rings, ringed glass (Normalni: eight sides, the
         // four round lamps within the room for one car with parts on a car whose stock lamp is small: MIŠKA's, the user's choice 30. 10.)
-        const q = K.hi ? 16 : 13;
+        // (Visoki: sixteen sides; on a small lamp, a radius under 2 cm, thirteen too: the edge differs by 0.3 mm)
+        const q = K.hi && 0.067 * s >= 0.02 ? 16 : 13;
         at0(0, 0); lamp([circ(-0.072, 0, 0.067, q), circ(0.075, 0, 0.067, q)], WARM, K.chrome, 0.012);
         face(rrect(0, 0, 0.3, 0.16, 0.03, 2), [0.06, 0.06, 0.065], -0.006);
         for (const u of [-0.072, 0.075]) { ann(u, 0, 0.042, 0.047, [0.82, 0.8, 0.72], L, q); disc(u, 0, 0.018, [0.86, 0.87, 0.9], L + 0.002, 10); }

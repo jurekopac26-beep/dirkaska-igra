@@ -118,6 +118,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // round lamps are skins of their own on its shoulders (in the fenders); the whale tail on the engine lid (the wing); the impact bumpers
     // with their black bellows (sweeps). Regions: the bumpers first, the front wings to the nose, the hips to the tail (the lids between them)
     look: {
+      frames: { unseen: '2040,296,502 2040,449,0 2040,296,-502 2040,262,0 -2050,469,0 -2050,282,0 1603,613,-550 1780,578,-528 1980,536,-506 700,633,-794 1587,617,550 1700,593,541 1920,548,515 700,633,794 -835,823,-781 -835,982,-671 -650,1205,-555 -835,673,-884 -835,681,-879 -550,772,-823 -550,793,-807 -550,804,-780 -550,747,-816 -835,823,781 -835,982,671 -650,1205,555 -835,673,884 -835,681,879 -550,772,823 -550,793,807 -550,804,780 -550,747,816 697,633,-794 697,633,794 760,792,-714 783,800,-558 820,784,-618 897,763,-711 913,763,-605 975,746,-715 1127,715,-718 1188,704,-584 760,796,611 783,800,558 820,779,702 897,766,603 975,749,593 1127,715,577 1373,662,707 1587,612,-698' },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 4.25, wid: 1.77, roofY: 1.3, wz: 0.15,
         //       x      w      yb    ybelt  wt     yt     cr     kind  tuck
         secs: [[-2.05, 0.8, 0.24, 0.62, 0.59, 0.745, 0.035, 'b', 0.1],   // the tail panel's top: the engine lid's rear edge (the light bar under it)

@@ -88,6 +88,24 @@ for (const [name, side, v0] of [['into its side', 1, 18], ['into its nose', 0, 2
   check(`a race car ${name}: the tram on its rails, the car out of it and damaged`, off < 0.15 && hit && deep < 0.4 && Number.isFinite(P.x + P.z), `tram ${off.toFixed(3)} m off, ${tv.toFixed(1)} → ${minV.toFixed(1)} m/s; car damage ${(P.dmg - d0).toFixed(2)}, still in it ${deep.toFixed(2)} m`);
 }
 
+// ---- past the barrier's line, on the rails in a side street (the way is free there): the tram is there to run into all the same, and brakes for a car ----
+{ const r = race({ seed: 7 }), N = r.tf.trams, P = r.player; r.start(); for (const v of r.tf.veh) if (!v.tram) v.off = true;
+  const lat = (x, z) => { const i = T.query(x, z, -1, {}).i; return [i, (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i]]; }, past = (x, z) => { const [i, o] = lat(x, z); return Math.abs(o) - (o > 0 ? T.br[i] : T.bl[i]); };
+  const put = (x, z, h, v) => { P.place(x, z, h); P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.vl = v; P.locked = false; P.q = T.query(x, z, -1, {}); };
+  const home = [P.x, P.z, P.h], beside = t => t.on && t.S.every(s => past(s.x, s.z) > 8), hits = [], held = []; let idle = 0, seen = 0;
+  for (let k = 0; k < 240 / DT && (hits.length < 4 || held.length < 3); k++) { r.tf.step(DT);
+    for (const t of N.trams) if (beside(t)) { seen++; if (t.B.some(v => !v.off)) idle++; }
+    if (k % 240) continue;
+    for (const t of N.trams) { const S = t.S[3], p = past(S.x, S.z); if (!beside(t) || t.v < 4) continue;
+      if (hits.length < 4) { if (p > 20) continue; const sx = -Math.sin(S.h), sz = Math.cos(S.h), d0 = P.dmg || 0; put(S.x + sx * 3.2, S.z + sz * 3.2, Math.atan2(-sz, -sx), 12);   // straight into its side
+        const w0 = Math.hypot(P.vx, P.vz); r.tf.step(DT); hits.push([p, w0, -(P.vx * sx + P.vz * sz), (P.dmg || 0) - d0]); }
+      else if (held.length < 3 && t.u + 45 < t.r.L) { const q = {}; N.at(t.r, t.u + 30, q); if (past(q.x, q.z) < 2) continue; put(q.x, q.z, t.S[0].h + 1.5, 0);   // standing on its rails
+        const H = [P.x, P.z]; let m = 1e9; for (let j = 0; j < 12 / DT; j++) { r.tf.step(DT); m = Math.min(m, over(t.S[0], t.S[0].len, 2.4, P, 4.3, 1.8) ? 0 : 1); } held.push([t.v, m, Math.hypot(P.x - H[0], P.z - H[1])]); }
+      put(home[0], home[1], home[2], 0); break; } }
+  check('past the barrier line: a race car runs into a tram in the side street', hits.length === 4 && hits.every(h => h[2] < 2), hits.map(h => `${h[0].toFixed(1)} m out: ${h[1].toFixed(0)} → ${h[2].toFixed(1)} m/s`).join(', '));
+  check('past the barrier line: the tram stops for a car on its rails', held.length === 3 && held.every(h => h[0] < 0.3 && h[1] === 1 && h[2] < 0.1), held.map(h => `${h[0].toFixed(1)} m/s, car moved ${h[2].toFixed(2)} m`).join(', '));
+  check('nobody past the line: a tram beside the road is in nobody\'s way', seen > 1000 && idle === 0, `${idle} of ${seen}`); }
+
 // ---- the other races ----
 { const r = race({}); check('the race with traffic: one rival, not the track\'s own field', r.cars.length === 2, r.cars.length + ' cars'); }
 { const r = race({ traffic: false, numAI: 11 }); check('a race without traffic: no trams on their way', !r.tf);

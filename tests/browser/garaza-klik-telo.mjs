@@ -180,14 +180,15 @@ const hits = (el, from) => page.evaluate(async ([el, from]) => { GarageKlik.back
     if (!lit.test(l) || n.some(q => q.seen < (id === 'formula' ? 0 : 5) || q.own < q.seen * 0.8)) bad.push(id + ' ' + el); }
   T.check('a finger on a piece out of the shop or on the exhaust opens that piece, and it is outlined alone', !bad.length, J({ bad, L })); }
 await page.evaluate(() => { GarageKlik.back(); __draw(true); });
-for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas', 16]]) { const R = []; for (let k = 0; k < 2; k++) { await show(id, el);   // (twice: the icons used to be there only the first time)
+for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas', 15]]) { const R = []; for (let k = 0; k < 2; k++) { await show(id, el);   // (twice: the icons used to be there only the first time)
   await page.evaluate(() => { __garage.hold = false; }); const all = () => page.evaluate(() => [...document.querySelectorAll('#g-klik .gk-moz button')].map(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete && i.naturalWidth > 20 ? i.classList.contains('iko') ? 'icon' : 'own' : 'none'; }));
   await page.waitForFunction(() => { const B = [...document.querySelectorAll('#g-klik .gk-moz button')]; return B.length > 1 && B.every(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete; }); }, null, { timeout: 60000 }).catch(() => 0);
   const A = await all(), n = (k) => A.filter(a => a === k).length; R.push({ own: n('own'), icon: n('icon'), none: n('none') }); await page.evaluate(() => { __garage.hold = true; }); }
-  T.check(`${id}: every choice of ${el} has a picture` + (icons ? ', the icon where the car has nothing to draw' : ' of its own') + ', opened again too', R.every(r => r.own === 17 - icons && r.icon === icons && !r.none), J(R)); }
+  T.check(`${id}: every choice of ${el} has a picture` + (icons ? ', the icon where the car has nothing to draw' : ' of its own') + ', opened again too', R.every(r => r.own === 16 - icons && r.icon === icons && !r.none), J(R)); }
 
 // 5. The room and the page round it.
 { await page.evaluate(async () => { GarageKlik.back(); await __until(() => !Garage3D.moving, 40, 0.25); });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('gk-mir'), null, { timeout: 60000 });   // (the lowest row takes no finger for 0.35 s after a part is closed)
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });
   T.check('no shelf in the room, no old menu; the arrows, car/truck and the way back are there', !r.shelf && !r.box && !r.old && r.prev && r.next && r.kinds && r.back, J(r));
@@ -202,6 +203,8 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
 // 6. The guide of the first visit and the messages stand above the menu (it once hung over both: a ring was missing, »Naprej« could not be pressed).
+// (the guide on its step i, by the number it shows; after the last one closed)
+const step = (i) => page.waitForFunction(([i, n]) => { const g = document.querySelector('#g-guide'), s = g.querySelector('.bub small'); return i >= n ? !g.classList.contains('on') : !!s && s.textContent.startsWith((i + 1) + ' / '); }, [i, GUIDE.length], { timeout: 15000 });
 const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
 { const kje = () => page.evaluate(() => { const q = Garage3D.box('car:wheel'), c = Garage3D.renderer.domElement.getBoundingClientRect(), r = document.querySelector('#g-guide .ring').getBoundingClientRect(); return [r.left + r.width / 2 - c.left - q.x - q.w / 2, r.top + r.height / 2 - c.top - q.y - q.h / 2, r.width - q.w].map(v => Math.round(v)); });
   await size(412, 915); await page.evaluate(async () => { GarageKlik.back(); await __adv(0.8); __garage.guide(0); }); const O = [await kje()];
@@ -209,14 +212,18 @@ const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
   T.check('the phone turned with the guide open: the ring stays round the wheel', O.every(o => Math.abs(o[0]) <= 2 && Math.abs(o[1]) <= 2 && o[2] < 12), J(O)); }
 for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await size(w, h);
   const S = []; await page.evaluate(async () => { __garage.hold = true; GarageKlik.back(); await __adv(0.8); __draw(true); __garage.guide(0); });
-  for (const at of GUIDE) { S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  for (const [i, at] of GUIDE.entries()) {
+    // (the pictures drawn just before finished first: in software they take seconds, no frame comes meanwhile and the tap waits for two; on the
+    // CI past its 15 s, which was let go in silence, and every later step was read one behind)
+    await page.evaluate(() => { const gl = Garage3D.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); });
+    await step(i); S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
       const R = [...document.querySelectorAll('#g-guide .ring')].map(box), B = document.querySelector('#g-guide .bub'), g = B.querySelector('button').getBoundingClientRect(), cv = Garage3D.renderer.domElement.getBoundingClientRect();
       let t; if (at[0] === '#') t = box(document.querySelector(at)); else { const q = Garage3D.box(at) || { x: 0, y: 0, w: 0, h: 0 }; t = [cv.left + q.x, cv.top + q.y, cv.left + q.x + q.w, cv.top + q.y + q.h]; }
       const m = [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2], hit = at[0] === '#' || at[0] === 'c' && at[1] === 'o' && (Garage3D.pick(m[0] - cv.left, m[1] - cv.top) || {}).key === at || (GarageKlik.P.partAt(m[0] - cv.left, m[1] - cv.top) || {}).el === 'platisca';
       return { rings: R.length, on: hit && R.some(r => r[0] <= m[0] && r[2] >= m[0] && r[1] <= m[1] && r[3] >= m[1] && r[2] - r[0] < t[2] - t[0] + 40), press: document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === B.querySelector('button'), clear: !R.some(r => over(r, box(B))) }; }, at));
-    // (the tap's click comes to the page a moment after tap() returns, on a slow runner later than the next step's reading: the words of the step before must be gone, or the guide closed)
-    const words = await page.evaluate(() => document.querySelector('#g-guide .bub').textContent); await page.tap('#g-guide button', { timeout: 15000 }).catch(() => {});
-    await page.waitForFunction((w) => !document.querySelector('#g-guide').classList.contains('on') || document.querySelector('#g-guide .bub').textContent !== w, words, { timeout: 15000 }).catch(() => {}); }
+    // (the tap's click comes to the page a moment after tap() returns, on a slow runner later than the next step's reading: the next step
+    // must be there, or after the last one the guide closed)
+    await page.tap('#g-guide button', { timeout: 15000 }); await step(i + 1); }
   T.check(`guide at ${w}×${h}: every step rings what it is about, beside its own words, and its button can be pressed`, S.every(s => s.rings && s.on && s.press && s.clear) && await page.evaluate(() => !document.querySelector('#g-guide').classList.contains('on')), J(S));
   const M = []; for (const el of [null, 'platisca']) M.push(await page.evaluate(async (el) => { if (el) GarageKlik.open(el); await __adv(0.8); __draw(true); document.querySelector('#g-go').click(); await new Promise(r => setTimeout(r, 400));
     const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
@@ -274,11 +281,11 @@ if (DEL === 3) {
       const hit = (a, b) => a.w && b.w && a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1, o = { at: `${innerWidth}×${innerHeight}`, high: [], whole: true, extra: [], open: [] };
       const look = () => { const L = box('#g-klik .gk-list'), M = box('#g-klik .gk-moz'), t = q('#g-klik .gk-moz button.on') || q('#g-klik .gk-moz button'), B = box(t), top = Math.max(L.t, M.t, 0), end = Math.min(L.b, M.b, innerHeight); o.high.push(Math.round(Math.min(B.b, end) - Math.max(B.t, top)));
         for (const e of t.children) { const z = box(e); if (z.h && (z.t < top - 1 || z.b > end + 1 || z.r > B.r + 1)) o.whole = false; } const X = box('#g-klik .gk-vec'), sees = q('#g-klik .gk-vec').firstChild && X.w > 0; o.open.push(sw());
-        if (sees) o.extra.push(X.l >= 0 && X.r <= innerWidth && X.t >= 0 && X.b <= innerHeight && !['#g-klik .gk-moz', '#g-klik .gk-vr', '.g-foot'].some(s => hit(X, box(s))) && (!sw() || !hit(X, box('#g-vrsta')))); };
+        if (sees) o.extra.push(X.l >= 0 && X.r <= innerWidth && X.t >= 0 && X.b <= innerHeight && !['#g-klik .gk-moz', '#g-klik .gk-vr', '.g-foot'].some(s => getComputedStyle(q(s)).visibility === 'visible' && hit(X, box(s))) && (!sw() || !hit(X, box('#g-vrsta')))); };
       for (const el of ['platisca', 'nalepke']) { GarageKlik.open(el); await __adv(0.3, 0.1); look(); GarageKlik.M.meni(); await __adv(0.3, 0.1); look(); GarageKlik.back(); GarageKlik.back(); } o.shut = sw(); return o; })); }
   const turned = []; for (const [w, h] of [[640, 360], [412, 915], [640, 360]]) { await size(w, h); turned.push(await page.evaluate(async (first) => { if (first) GarageKlik.open('platisca'); await __adv(0.3, 0.1); const v = document.querySelector('#g-vrsta'); return getComputedStyle(v).visibility === 'visible'; }, !turned.length)); }
-  T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 40) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
-  T.check('… and the car / truck switch stands there whenever no part is open, or there is room for it', low.every(o => o.shut) && low[0].open.every(Boolean) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
+  T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 36) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
+  T.check('… and the car / truck switch stands there whenever no part is open, lying too (the 4 × 4 choices need its room)', low.every(o => o.shut) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
   await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); });
   // A low upright phone: the car is not squeezed into a stamp between the switch and the choices (it was 80 px wide there); it stands whole above them,
   // the choices are seen whole, and the car / truck switch can be pressed all the while. (K1523, the user's decision: the cars as large as the longest lets

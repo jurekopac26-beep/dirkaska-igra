@@ -65,11 +65,11 @@
     const marshal = (p) => { if (man(p.x, p.z, -p.ox, -p.oz, VEST, true)) { st.marshal++; av.push([p.x, p.z, 1.2]); return true; } return false; };
     const lightBar = (g, x, y, z, rot, c2) => box(g, x, y, z, 0.24, 0.12, 1.2, rot, WHITE, c2, true);
     const ambulance = (p, rot) => {   // a white van, a red band along it, a light bar
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);
       box(g, p.x, y + 0.82, p.z, 4.52, 0.2, 1.94, rot, RED, null, true); lightBar(g, p.x + Math.cos(rot) * 0.6, y + 1.86, p.z + Math.sin(rot) * 0.6, rot, RED); st.amb++;
     };
     const police = (p, rot) => {   // a light pick-up: white, the police's dark band, a light bar on the cab
-      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5);
+      const g = G(p), y = lowY(p, 1.4) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 5, undefined, true);
       box(g, p.x, y + 0.78, p.z, 4.75, 0.16, 1.9, rot, BAND, null, true); lightBar(g, p.x + Math.cos(rot) * 0.4, y + 1.62, p.z + Math.sin(rot) * 0.4, rot, [0.2, 0.4, 0.9]); st.police++;
     };
     const tCone = (p) => { if (!ok(p, 1.2)) return; const g = G(p); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };

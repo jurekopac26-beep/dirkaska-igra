@@ -5090,9 +5090,9 @@ const Garage3D = (function () {
     if (B.far === 1 && q[2] < S[0][2] - 1 && S[1]) for (let i = 0; i < 12 && 8 + boxSpan(B, REST.home.pitch, f, d)[0] + restSpan(1.85, -hy, hy, 0.6, REST.home.pitch, f, d)[0] > S[1][2]; i++) d *= 1.02;   // (a small window lying down, a tablet's: a little further off, the usual car whole beside the open menu, only the longest reach under it)
     let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - hy) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
     let s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); }
-    // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel)
+    // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel (P9: the trucks on an upright phone as far as over the open menu's list, their roofs out from under the switch cars | trucks))
     s = boxSpan(B, pitch, f, d); const mid = (q[1] + q[3] + s[1] - s[2]) / 2;
-    let y = Math.min(Math.max(mid, q[1] + sw + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max(mid, q[3] - s[2]));
+    let y = Math.min(Math.max(mid, q[1] + sw + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max(mid, (W < H && B.far > 1 ? (S[1] || q)[3] + 7 : q[3]) - s[2]));
     if (B.far === 1 && q[3] - s[2] < mid) y = Math.max(mid, Math.min(S[0][1] + s[1] + sw, (S[1] || q)[3] + 7 - s[2]));   // (the cars higher than the room over the largest panel: as low as the open menu's list lets them, out from under the switch cars | trucks)
     // (x: the middle of the room; with the menu beside it (a window lying down) as far to the left as the longest truck, seen from its side, keeps out from under the menu, as far as it stays in the picture)
     const x = q[2] < S[0][2] - 1 ? Math.min(cx, Math.max(q[2] - hx * f / (d - hz), 8 + s[0])) : cx;
@@ -5482,12 +5482,14 @@ const Garage3D = (function () {
   function* makeCarG(spec) { const X = {}; let ok = false; try { const cv = yield* carSteps(spec, X); ok = true; return cv; } finally { if (!ok) { if (X.cv) freeCar(X.cv); else if (X.v) Render.garageFree(X.v); } } }
   function* carSteps(spec, X) {
     if (Render.garagePrep) yield* Render.garagePrep(spec.M, spec.deli);
-    const M = spec.M, v = X.v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli, true); yield;   // (an old body's parts: this garage's own mesh over it, oldDeliFit)
+    // (a car the race damaged, its exact state kept: an old body's parts in the body, as the race has them, so that they are dented with it; over it they would hide the dents)
+    const vTelo = !spec.M.kit && !!spec.deli && !spec.brezDetajla && typeof GarazaOsnova !== 'undefined' && !!Render.garageState && !!GarazaOsnova.dirkaOf(spec.skoda) && !GarazaOsnova.prazen(spec.skoda);
+    const M = spec.M, v = X.v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli, vTelo ? 2 : true); yield;   // (an old body's parts: this garage's own mesh over it, oldDeliFit)
     // (the exact state at the finish (skoda.dirka) is laid by GarazaOsnova below: the wreck only without it (a thumbnail, an older save), never both)
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
-    oldDeliFit(v, spec, izWreck);   // (the seven old bodies without a kit: the shop's other parts, K110)
+    oldDeliFit(v, spec, izWreck || vTelo);   // (the seven old bodies without a kit: the shop's other parts, K110)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck }; X.cv = cv;
@@ -5521,6 +5523,7 @@ const Garage3D = (function () {
     buildParts(cv); yield;
     setCond(cv, spec.cond, true); yield;
     // the detailed model and the damage of the last race (the garage only: js/garaza-detajl/osnova.js, docs/garaza-detajl.md); not on a thumbnail
+    cv.predSkodo = () => odpSkoda(cv);
     if (!spec.brezDetajla && typeof GarazaOsnova !== 'undefined') GarazaOsnova.dodaj(THREE, cv, { plast: NOREFL });
     return cv;
   }
@@ -7379,7 +7382,7 @@ const Garage3D = (function () {
         if (th > 0) { const turn = (a, i, o) => { const qx = a[i] - o[0], qy = a[i + 1] - o[1], qz = a[i + 2] - o[2], d = (qx * u[0] + qy * u[1] + qz * u[2]) * (1 - cs);
             a[i] = o[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = o[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = o[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; }, O = [0, 0, 0];
           for (const [a, e] of C.rs) for (let i = a; i < e; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); } }
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N : C.dr);
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 || okRazbita(cv) ? U.N || C.dr : C.dr);
         const Lb = lidM(t);
         for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
           else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } }
@@ -7641,7 +7644,7 @@ const Garage3D = (function () {
             a[i] = o[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = o[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = o[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; }, O = [0, 0, 0];
           for (const [a, e] of C.rs) for (let i = a; i < e; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); }
           mv = (a, i, n) => turn(a, i, n ? O : A); if (R.cut) R.cut.mov[name] = mv; }   // (R.slide, a sliding door: out 11 cm, then back along the car)
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 || okRazbita(cv) ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
     return st ? stareLid(cv, L, st, name) : L;
@@ -7992,7 +7995,9 @@ const Garage3D = (function () {
   }
   // (the inside drawn while any of them is open, the body as built when none (each part's set draws as if it were the only one))
   function openRange() { const b = cur && cur.v && cur.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; let L = null, any = false;
-    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
+    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any || okRazbita(cur) ? U.N || U.__dr0 : U.__dr0); }
+  // (a kit car's pane broken: the inside stays drawn behind the hole with every door shut, Render's kitLod)
+  function okRazbita(cv) { const K = cv && cv.v && cv.v.kit; return !!(K && K.xGlass); }
   // (a door's window lowered as WST has it, written into the door's positions (as built, before it turns): the door and its glass one)
   function winIn(cv, sd, pa) { const W = cv && cv.v && cv.v.body && cv.v.body.geometry.attributes.color ? winOf(cv) : null, S = W && W.s[sd]; if (!S) return;
     const h = 0.97 * (S.box[3] - S.box[2]); for (let j = 0; j < S.v.length; j++) pa[S.v[j] * 3 + 1] = S.y[j] - S.a * h; }
@@ -8037,6 +8042,24 @@ const Garage3D = (function () {
     else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; if (S.cut && !Q) odpMesh(cv); G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
   }
+  /* (P1, 1. 1. 2027: the race's damage laid on the car or taken off it, osnova.js uporabi.) The windows and the hinges keep the body's
+     places as they were when found, and write them back at each opening and shutting: found before the damage, they stood the left door's
+     glass up again over the dented door. So what is open is laid shut first, and after the change each window and each hinge takes its
+     places anew, and what was open stands open again. */
+  function odpSkoda(cv) {
+    const G = cv && cv.v && cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !(U.__win || U.__hg)) return null;
+    const W = U.__win, op = [], wi = [];
+    // (a model with no kit keeps one mesh for every car of it built: the doors open may still be the last one's, the new one not yet shown)
+    if (OPN.cv && OPN.cv.v && OPN.cv.v.body && OPN.cv.v.body.geometry === G) for (const n in OPN.P) { const L = OPN.P[n].L; if (L.th > 0) { op.push([L, L.th / (L.akuK || 1)]); L.set(0); } }
+    if (W) for (const n in W.s) { const a = W.s[n].a; if (a) { wi.push([n, a]); winSet(cv, n, 0); } }
+    return () => {
+      const A = cv.v.body.geometry.attributes, p = A.position.array, q = A.normal && A.normal.array;   // (read again: the first damage gives the car its own copy of the mesh, render.js garageState)
+      if (W) for (const n in W.s) { const S = W.s[n]; for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3; S.y[j] = p[i + 1]; if (S.x) S.x[j] = p[i]; if (S.z) S.z[j] = p[i + 2]; } }
+      if (U.__hg && q) for (const n in U.__hg) for (const r of U.__hg[n].rs) { r[2] = p.slice(r[0] * 3, r[1] * 3); r[3] = q.slice(r[0] * 3, r[1] * 3); }
+      for (const [n, a] of wi) winSet(cv, n, a);
+      if (cv.v.body.geometry === G) for (const [L, th] of op) L.set(th); else if (op.length) openShut();   // (its own copy since: the old hinges turn the old mesh)
+    };
+  }
   /* (24. 12., doors cut out of the shell, garage only: GarOdp cuts the triangles a door's edge crosses once a geometry (U.__cut). While such a
      door is open or such a pane is down, the cut triangles are folded to a point in the body and drawn as their pieces by one more mesh, the
      body's child and material; all shut: the body as built, that mesh gone (no draw call more)) */
@@ -8080,7 +8103,8 @@ const Garage3D = (function () {
   function winTint(cv) {
     const W = winOf(cv); if (!W || !W.gl.length) return; const n = cv.spec && cv.spec.deli && cv.spec.deli.zatemnitev;
     const f = n && typeof DELI !== 'undefined' && DELI.effect ? DELI.effect('zatemnitev', n) : null, k = 1 - 0.8 * Math.min(1, Math.max(0, (f && f.tint) || 0));
-    const c = cv.v.body.geometry.attributes.color; for (let j = 0; j < W.gl.length; j++) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
+    const c = cv.v.body.geometry.attributes.color, cut = cv.v.xtCut;   // (cut: a broken pane's triangles, left out of the body: Render's xtFlush)
+    for (let j = 0; j < W.gl.length; j++) if (!cut || !cut[W.gl[j]]) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
     c.needsUpdate = true; cv.winTint = +(1 - k).toFixed(3);
   }
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)

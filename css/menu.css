@@ -1122,7 +1122,7 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 @media (prefers-reduced-motion: reduce) { .izb-sheet, .izb-dim { transition: none; } .izb-body.in { animation: none; } }
 /* The Earth (js/menu-zemlja.js): out of the head's globe over the whole screen (a circle from its middle: --zx, --zy, --zr; --zR the
    screen's diagonal), the Earth on its canvas, the pins and the names over it, the buttons over them. Standing: the back
-   arrow where the head's is, the column under it: closer, farther, the track shown, the night (the moon); at the top right the four kinds of
+   arrow where the head's is, the column under it: closer, farther, the track shown, the night (the moon); at the top right the five kinds of
    tracks (.zem-kind: --vc its colour), one under another, on or off */
 .globe { cursor: pointer; transition: transform .12s; }
 .globe:active { transform: scale(.93); }
@@ -1151,7 +1151,8 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .zem-kind { right: calc(14px + var(--sr)); color: rgb(var(--vc)); }
 .zem-kind[aria-pressed="true"] { border-color: #fff; color: #0b1220; background: linear-gradient(180deg, rgb(var(--vc)), rgba(var(--vc), .78)), #0b1220; }
 .zem-kind[aria-pressed="false"] { border-color: rgba(var(--vc), .45); } .zem-kind[aria-pressed="false"] svg { opacity: .6; }
-.zem-k-dirkalisce { top: calc(14px + var(--st)); } .zem-k-trava { top: calc(68px + var(--st)); } .zem-k-mivka { top: calc(122px + var(--st)); } .zem-k-sneg { top: calc(176px + var(--st)); }
+.zem-k-dirkalisce { top: calc(14px + var(--st)); } .zem-k-trava { top: calc(68px + var(--st)); } .zem-k-mivka { top: calc(122px + var(--st)); } .zem-k-sneg { top: calc(176px + var(--st)); } .zem-k-nevarne { top: calc(230px + var(--st)); }
+.zem-k-nevarne[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, #23262c, rgb(var(--vc))); } .zem-k-nevarne[aria-pressed="false"] svg { opacity: 1; }   /* (the dark roads: black, so the road on it is white; off: the black sign at full strength, readable on the grey) */
 .zp, .zl { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .zp { width: 0; height: 0; pointer-events: auto; cursor: pointer; }
 .zp::before { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; }   /* (a finger's target) */
@@ -1184,17 +1185,17 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 @media (max-height: 700px) and (orientation: portrait) {
   .zem-back { top: calc(10px + var(--st)); width: 64px; height: 44px; } .zem-title { left: calc(86px + var(--sl)); top: calc(10px + var(--st)); height: 44px; } .zem-title b { font-size: 32px; }
   .zem-in { top: calc(70px + var(--st)); } .zem-out { top: calc(122px + var(--st)); } .zem-home { top: calc(174px + var(--st)); } .zem-night { top: calc(226px + var(--st)); }
-  .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem-k-trava { top: calc(62px + var(--st)); } .zem-k-mivka { top: calc(114px + var(--st)); } .zem-k-sneg { top: calc(166px + var(--st)); }
+  .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem-k-trava { top: calc(62px + var(--st)); } .zem-k-mivka { top: calc(114px + var(--st)); } .zem-k-sneg { top: calc(166px + var(--st)); } .zem-k-nevarne { top: calc(218px + var(--st)); }
 }
 /* lying: the head lower, the columns closer */
 .zem.side .zem-back { top: calc(10px + var(--st)); width: 64px; height: 44px; }
 .zem.side .zem-title { left: calc(86px + var(--sl)); top: calc(10px + var(--st)); height: 44px; } .zem.side .zem-title b { font-size: 32px; }
 .zem.side .zem-in { top: calc(66px + var(--st)); } .zem.side .zem-out { top: calc(118px + var(--st)); } .zem.side .zem-home { top: calc(170px + var(--st)); } .zem.side .zem-night { top: calc(222px + var(--st)); }
-.zem.side .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem.side .zem-k-trava { top: calc(62px + var(--st)); } .zem.side .zem-k-mivka { top: calc(114px + var(--st)); } .zem.side .zem-k-sneg { top: calc(166px + var(--st)); }
+.zem.side .zem-k-dirkalisce { top: calc(10px + var(--st)); } .zem.side .zem-k-trava { top: calc(62px + var(--st)); } .zem.side .zem-k-mivka { top: calc(114px + var(--st)); } .zem.side .zem-k-sneg { top: calc(166px + var(--st)); } .zem.side .zem-k-nevarne { top: calc(218px + var(--st)); }
 @media (orientation: landscape) and (max-height: 520px) {
   .zem.side .zem-back { width: 56px; } .zem.side .zem-title { left: calc(78px + var(--sl)); } .zem.side .zem-title b { font-size: 26px; } .zem.side .zem-title small { margin-top: 3px; font-size: 11px; }   /* (the arrow still 44 px high: a finger's) */
   .zem.side .zem-in { top: calc(62px + var(--st)); } .zem.side .zem-out { top: calc(112px + var(--st)); } .zem.side .zem-home { top: calc(162px + var(--st)); } .zem.side .zem-night { top: calc(212px + var(--st)); }
-  .zem.side .zem-k-trava { top: calc(60px + var(--st)); } .zem.side .zem-k-mivka { top: calc(110px + var(--st)); } .zem.side .zem-k-sneg { top: calc(160px + var(--st)); }
+  .zem.side .zem-k-trava { top: calc(60px + var(--st)); } .zem.side .zem-k-mivka { top: calc(110px + var(--st)); } .zem.side .zem-k-sneg { top: calc(160px + var(--st)); } .zem.side .zem-k-nevarne { top: calc(210px + var(--st)); }
   .zem-hint { bottom: calc(14px + var(--sb)); font-size: 12px; padding: 7px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .zem, .zem-hint, .globe { transition: none; } .zp.cur::after { animation: none; } }

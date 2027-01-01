@@ -58,7 +58,7 @@ try {
       return { e, link: true, el: GarageKlik.M.st.el, on: document.querySelector('#g-klik .gk-cip .on').dataset.a, tiles: tl.length, names: new Set(tl.map(t => t.querySelector('b').textContent)).size, pics: tl.slice(1, 5).filter(t => { const i = t.querySelector('img'); return i && i.naturalWidth > 0; }).length,
         in: tl.every(t => { const r = t.getBoundingClientRect(); return r.width > 60 && r.height > 40; }) && q.left >= 0 && q.right <= innerWidth && q.top > 0 && q.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth }; }, e));
   }
-  const car = await page.evaluate(() => { GarageKlik.back(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.on === 'del:' + b.e && b.tiles === 17 && b.names === 17 && b.pics === 4 && b.in;
+  const car = await page.evaluate(() => { GarageKlik.back(); return __garage.S.car; }), okB = b => b.link && b.el === b.e && b.on === 'del:' + b.e && b.tiles === 16 && b.names === 16 && b.pics === 4 && b.in;
   T.check('the KOLIBRI: each of the eight and of the six under the car opens by its name in the menu: as sold and four classes of four parts, each with its own name, with pictures, inside the phone\'s window',
     car === 'kolibri' && B.length === VSE.length && VSE.every(e => B.some(b => b.e === e)) && B.every(okB), car + ' ' + JSON.stringify(B.filter(b => !okB(b))));
 

@@ -26,10 +26,10 @@ const Comm = (() => {
     introAlone: ['Welcome to {track}! An empty grid today: {run}, just you and the clock.', 'Here we are at {track}. No rivals this time: {run} against the clock.'],   // (a race without rivals: the menu's Opponents 0; {run}: one lap, three laps)
     introNet: ['Welcome to {track}! Just two cars today, {laps}: you and {name}, side by side on the front row.', 'Here we are at {track} for a duel with {name} over {laps}. May the better driver win!', 'Good day and welcome to {track}! You against {name}, {laps}. Let\'s see who takes it.'],
     introNetN: ['Welcome to {track}! {n} friends on the grid today, {laps}, and no one else. Let the best driver win!', 'Here we are at {track}: {n} of you over {laps}. Friends now, rivals for a while!', 'Good day and welcome to {track}! {n} players, {laps}. Who takes this one?'],
-    // the open road (Vršič, Los Caracoles: traffic both ways): the duel with one rival
-    introTraffic: ['Welcome to {track}, and the road is open today: traffic both ways, cyclists and people on foot. Just you and {rival}, first to the pass wins!', 'Here we are in Kranjska Gora, at the foot of {track}. A duel with {rival} through the everyday traffic. Mind the walkers in the village!', 'Welcome to {track}! No closed road this time: cars, buses and bikes coming both ways. Beat {rival} to the top!'],
+    // the open road (traffic both ways, cyclists; no motorbike in any race, and people on foot always get out of the way): the duel with
+    // one rival, on a track without lines of its own (def.comm)
+    introTraffic: ['Welcome to {track}, and the road is open today: traffic both ways, cyclists and people on foot. Just you and {rival}, first to the finish wins!', 'Here we are at {track}. A duel with {rival} through the everyday traffic. Mind the cyclists!', 'Welcome to {track}! No closed road this time: cars, buses and cyclists coming both ways. Beat {rival} to the finish!'],
     goTraffic: ["And they're off! Watch the traffic!", 'Go! Two cars racing up an open road, what could possibly go wrong?', 'Away they go! Keep your eyes on the oncoming cars!'],
-    pedHit: ['Watch out for the people!', 'Oh no, mind the pedestrians!', 'Careful! There are people on the road!'],
     bikeHit: ['A cyclist down! Careful out there!', 'Oh, that cyclist did not see you coming!', 'Mind the cyclists on the edge of the road!'],
     trafficCrash: ['Contact with the traffic!', 'Ouch, that car will need a garage.', 'Straight into the traffic! That hurt.'],
     // a race up an open road (Vršič, the north side: 24 cobbled hairpins up to the pass)

@@ -72,7 +72,7 @@ try {
   for (const id of ['kamen', 'zlatica', 'zrcalni']) {
     const q = await page.evaluate(async (id) => {
       const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === id), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar;
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
+      g.S.car = Core.MODELS.indexOf(M); g.race.skBrez = true; g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
       const v = Render.viewOf(P), a0 = pos(v), PT = Core.partsOf(M), rn = v.body.geometry.userData.ranges, meja = [9, 9, 9, 9], visi = (v) => Object.keys(v.kit.ajar).sort().join();
       for (const n in PT) { const q = PT[n]; if (q.th != null && q.wh == null && !q.spare && rn[n] && !Core.maskHeld(P, n, q)) meja[q.z] = Math.min(meja[q.z], 0.6 * q.th); }
       const out = { meja };
@@ -95,7 +95,7 @@ try {
   for (const [k, [kdaj, trki]] of TRKI.entries()) {
     const q = await page.evaluate(async ([kdaj, trki]) => {
       const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === 'perun'), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar, n = 'headR';
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== 'perun') return { err: P.m.id };
+      g.S.car = Core.MODELS.indexOf(M); g.race.skBrez = true; g.onAction('restart'); await raf(); g.pause(); await raf(); const P = g.race.player; if (P.m.id !== 'perun') return { err: P.m.id };
       const v = Render.viewOf(P), a0 = pos(v), H = Core.partsOf(M)[n], R = v.body.geometry.userData.ranges[n];
       for (let i = 0; i < trki.length; i++) { const [lx, lz, amt] = trki[i]; if (i === kdaj - 1) P.dz[H.z] = Math.max(0.7, H.th); P.dents.push({ lx, lz, amt }); await raf(); await raf(); }
       const a1 = pos(v), d = JSON.parse(JSON.stringify(g.skodaOf(P, null, Render.stanjeOf(P)).dirka)), e = (d.red || []).find(q => q[1] === n);
@@ -109,7 +109,7 @@ try {
   for (const [id, WL] of [['kolibri', 0], ['kolibri', 8], ['perun', 0], ['truck', 0], ['kaze', 0]]) {
     const q = await page.evaluate(async ([id, WL]) => {
       const g = window.__game, raf = () => new Promise(q => requestAnimationFrame(q)), M = Core.MODELS.find(q => q.id === id), pos = (v) => Float32Array.from(v.body.geometry.attributes.position.array), SC = Render.setShowCar;
-      g.S.car = Core.MODELS.indexOf(M); g.onAction('restart'); await raf(); g.pause(); await raf(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
+      g.S.car = Core.MODELS.indexOf(M); g.race.skBrez = true; g.onAction('restart'); await raf(); g.pause(); await raf(); await raf(); const P = g.race.player; if (P.m.id !== id) return { err: P.m.id };
       const v = Render.viewOf(P), a0 = pos(v), U = v.body.geometry.userData, rn = U.ranges || {}, wr = U.wr || [], fr = (n) => { for (let i = 0; i < n; i++) Render.frame(1 / 60, 1, P, g.S.camera, { noFx: true }); };
       const viseci = () => ((v.kit && v.kit.hang) || []), kot = () => viseci().map(H => H.n + H.s).join(' '); let nihali = 0;
       P.dmg = 0.75; P.dz.fill(0.55); P.speed = 12; fr(1);

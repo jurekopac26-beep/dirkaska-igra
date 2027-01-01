@@ -54,7 +54,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     curves: [[1092.0,2271,1],[1326.0,2290,-1],[1930.0,2334,1],[2072.0,2345,-1],[2248.0,2357,1],[2366.0,2365,-1],[2564.0,2378,1],[2685.9,2385,-1],[2851.9,2396,1],[3019.9,2406,-1],[3257.9,2419,1],[3465.9,2433,-1],[3721.8,2451,1],[3921.8,2466,-1],[4197.8,2487,1],[4427.8,2505,-1],[4741.8,2530,1],[5055.8,2538,-1],[5271.8,2553,1],[5433.8,2562,-1],[6471.8,2603,-1],[7261.8,2658,1],[8137.9,2720,-1],[8237.8,2726,1],[8421.8,2739,-1],[8747.8,2758,1],[9155.8,2770,-1],[9383.8,2788,1],[9679.8,2796,-1]],
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck] and a
     // cyclist every so many metres each way; the trucks and coaches on their way over the Andes outnumber the cars
-    traffic: { mix: [0.36, 0.1, 0.1, 0.04, 0.4], bike: 1600 },
+    traffic: { mix: [0.4, 0.1, 0.1, 0, 0.4], bike: 1600, pas: [[0,0.5,-0.5],[9892,0.67,-0.67]] },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the body's)
     police: { label: 'CARABINEROS', band: '#1d5c34', text: '#f4f6f0' }, escTo: 'Do Portilla',   // (and the results of an escape: 'Do Portilla v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; spoken in English, the Spanish names

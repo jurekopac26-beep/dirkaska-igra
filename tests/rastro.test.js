@@ -3,7 +3,7 @@
 // 11 of them hairpins of 150 degrees and more, stacked on the wall of the Serra Geral), the race from ~1097 m (since 15. 11. 2026 the straight past
 // bend 2) to the viewpoint at ~1420 m, 4.2 km,
 // the climb on the legs between the hairpins (the hairpins themselves flatter), the legs of the ladder far enough apart for the barriers. The
-// open road's traffic is its own mix (def.traffic): no lorries, many motorbikes. A whole race up to the viewpoint (12 AI + the player on
+// open road's traffic is its own mix (def.traffic): no lorries, no motorbikes (P24). A whole race up to the viewpoint (12 AI + the player on
 // autopilot): every car finishes and pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the top and
 // the traffic keeps moving. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/rastro.test.js
@@ -59,13 +59,13 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('ladder: the legs at least ~17.5 m apart, the barriers at least 1.5 m past the asphalt', close > 17.5 && worst >= T.w + 1.5, `legs ${close.toFixed(1)} m apart at the closest, barriers ${(worst - T.w).toFixed(2)} m past the edge`);
 }
 
-// 4. the open road's traffic: cars, vans, coaches and many motorbikes both ways, no lorries
+// 4. the open road's traffic: cars, vans and coaches both ways, no motorbikes (P24), no lorries
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const moto = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0);
-  check('traffic: no lorries, motorbikes a good share, both ways', !tf.veh.some(v => v.p === 5) && moto.length >= 4 && moto.some(v => v.dir > 0) && moto.some(v => v.dir < 0) && cars.length > moto.length,
+  check('traffic: no lorries, no motorbikes, cars the most, both ways', !tf.veh.some(v => v.p === 5) && !moto.length && cars.some(v => v.dir > 0) && cars.some(v => v.dir < 0) && cars.length > tf.veh.filter(v => v.kind === 1 || v.kind === 2).length,
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans, ${tf.veh.filter(v => v.kind === 2).length} coaches, ${moto.length} motorbikes, ${tf.veh.filter(v => v.kind === 4).length} cyclists`);
 }
 

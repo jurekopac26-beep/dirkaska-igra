@@ -454,7 +454,7 @@
     'Ruski križ': 'Russian Cross', 'Ruska kapelica': 'Russian Chapel', 'Ajdovska deklica': 'Heathen Maiden', 'Velika lasnica': 'Grand Hairpin', 'Dolgi levi': 'Long Left', 'Predor': 'Tunnel',
     'Most Rocky Creek': 'Rocky Creek Bridge', 'Razgledišče Castle Rock': 'Castle Rock Viewpoint', 'Most Bixby Creek': 'Bixby Creek Bridge',   // (Big Sur)
     'Prvi ovinek': 'First Curve', 'Zanka': 'The Loop', 'Tianmenska jama': 'Tianmen Cave', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight', 'Zadnji ovinek': 'Final Corner',
-    'Soteska Uncompahgre': 'Uncompahgre Gorge', 'Slap Bear Creek': 'Bear Creek Falls', 'Velik plaz': 'Avalanche Slide', 'Galerija Riverside': 'Riverside Snow Shed', 'ZGRMEL SI V PREPAD!': 'OVER THE EDGE!', 'PREDALEČ OD CESTE!': 'TOO FAR OFF THE ROAD!',   // (Uncompahgre; Killar: a road with no barriers, too far off it)
+    'Soteska Uncompahgre': 'Uncompahgre Gorge', 'Slap Bear Creek': 'Bear Creek Falls', 'Velik plaz': 'Avalanche Slide', 'Galerija Riverside': 'Riverside Snow Shed', 'ZGRMEL SI V PREPAD!': 'OVER THE EDGE!', 'PREDALEČ OD CESTE!': 'TOO FAR OFF THE ROAD!', 'Vrni se na progo': 'Return to the track',   // (Uncompahgre; Killar: a road with no barriers, too far off it)
     'Lesoto': 'Lesotho',   // (Sani Pass: the top; Mkhomazana, Drakensberg and Twelve Apostles stay as they are)
     ...P('katu'),
     'Spodnje razgledišče': 'Valley Lookout', 'Razgledišče na grebenu': 'Ridge Lookout', 'Smučišče': 'Ski Runs', 'Smučarska vas': 'Ski Village',   // (Mount Hotham: the lookouts, the ski runs; the mountains stay as they are)
@@ -534,10 +534,10 @@
     ...P('tatev'),
     ...P('batangas'),
     /* ---- the open road with traffic: people on the road; the fourth difficulty ---- */
-    ' Povoženi pešci: {0}, kolesarji: {1}': ' People run over: {0}, cyclists: {1}',
+    ' Povoženi kolesarji: {0}': ' Cyclists run over: {0}',
     'Skrivanje': 'Hiding', 'Zasede': 'Ambushes',
     'super težka': 'super hard',
-    'POVOZIL SI PEŠCA!': 'YOU RAN OVER SOMEONE ON FOOT!', 'POVOZIL SI KOLESARJA!': 'YOU RAN OVER A CYCLIST!', 'TEKMEC JE POVOZIL PEŠCA': 'YOUR RIVAL RAN OVER SOMEONE ON FOOT',
+    'POVOZIL SI KOLESARJA!': 'YOU RAN OVER A CYCLIST!',
     'TEKMEC JE POVOZIL KOLESARJA': 'YOUR RIVAL RAN OVER A CYCLIST',
     'Super težka': 'Super hard', 'Najhitrejši tekmeci na meji avta, za tabo ne čakajo': 'The fastest rivals at the limit of their cars, never waiting for you', 'KOMBI': 'VAN',
     /* ---- the vehicle fleet (js/cars): the car screen, a destroyed car, a wheel off, retiring (Odstopi), the rivals of a championship ---- */

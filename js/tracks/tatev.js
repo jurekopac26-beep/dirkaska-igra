@@ -44,7 +44,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [230, 241, 259], wet: { cs: [273, 287, 308] }, winter: { cs: [266, 279, 300], wet: { cs: [323, 339, 364] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the monastery: the visitors' cars and minibuses above all, vans, a few lorries, rare motorbikes and cyclists
-    traffic: { mix: [0.62, 0.16, 0.12, 0.04, 0.06], bike: 8000 },
+    traffic: { mix: [0.66, 0.16, 0.12, 0, 0.06], bike: 8000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'ՈՍՏԻԿԱՆՈՒԹՅՈՒՆ', band: '#1f3f8a', text: '#f4f6f2' }, escTo: 'Do Tateva',   // (and the results of an escape: 'Do Tateva v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)

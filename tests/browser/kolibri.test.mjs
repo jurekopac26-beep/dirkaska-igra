@@ -2,7 +2,7 @@
 // at today's typical size, 0.01, as its knockK makes it): Razbijanje · nov način (xBody) on:
 // 1. the glass by the one rule of every car (the user's, 14. 12.: XC.pane; crash.test.mjs glassWant): a light crash breaks no pane, from any
 //    side; blow after blow from one side, big ones: each breaks one whole pane more, that side's own first (js/core.js PANE, #2098 K103),
-//    its upper half out, and more with its side's damage; all six out before that side's glass gives (the core's winOut) and before the last blow
+//    the whole of it gone; the last one only when the car is destroyed (the user's, 1. 1. 2027: 96 % or a wheel off), then all six
 // 2. a blow on a new place a dent you see (xDent: XT_DENT at least), again there no deeper than its own amount takes it
 // 3. the side scrapes (xtScrape, XT_SCR in the body's shader): each graze on a flank (another car's contact there; along the barrier) more
 //    scratched on that side and dented in a little more there (the body's points on that side pushed in further each time, by less each
@@ -46,8 +46,8 @@ try {
       fresh(); knock(0.01, 0.1, -1); hold(0.1); knock(0.01, 0.1, -1); hold(0.6); out.one = panes();
       fresh(); knock(0.01, -0.1, -1); hold(0.6); out.left = panes();
       fresh(); knock(0.01, -1, 0); hold(0.6); out.rear = panes();
-      // blow after blow from each side till its glass gives, then eight more
-      const side = (u, w, k) => { fresh(); const o = []; for (let n = 0, b = 0; n < 40 && b < 8; n++) { knock(0.04, u, w); hold(0.1); if (P.winOut[k]) b++; o.push({ win: P.winOut.slice(), p: panes() || {} }); if (P.dmg > 0.95) break; } return o; };
+      // blow after blow from each side till the car is destroyed
+      const side = (u, w, k) => { fresh(); const o = []; for (let n = 0; n < 40; n++) { knock(0.04, u, w); hold(0.1); o.push({ win: P.winOut.slice(), p: panes() || {}, done: P.dmg >= 0.96 || Object.keys(P.lost).some(n => /^wheel/.test(n)) }); if (P.dmg >= 0.99) break; } return o; };
       out.side4 = [side(1, 0, 0), side(-1, 0, 1), side(0, -1, 2), side(0, 1, 3)];
       fresh(); const cl = () => (me().cl || []).map(K => K.d); base();
       knock(0.01, 0.6, 1); hold(0.6); const d1 = cl(), m1 = most(); knock(0.01, 0.6, 1); hold(0.6); const d2 = cl(); out.dent = { d1, d2, m1, amt: v().xc ? v().xc.cl.map(K => K.A) : [] };
@@ -91,7 +91,6 @@ try {
     await ctx.close();
     return Object.assign(r, { errors });
   };
-  const q0 = (L, b, n) => L[b].p[n];
   const inc = (L) => L.every((q, j) => j === 0 || q > L[j - 1] + 0.02);   // (each more than the last, by a graze's worth)
   const st = (p) => (p && Object.entries(p).filter(([, f]) => f > 0).map(([k, f]) => k + ':' + f).join(' ')) || 'none';
 
@@ -100,10 +99,10 @@ try {
   T.check('nov način: the Kolibri\'s body its own program (the table\'s cut and the scrapes: dirtyCarCgXS)', x.key === 'dirtyCarCgXS' && x.xt, x.key);
   T.check('nov način: a light crash breaks no pane: eight on the nose, two 0.1 s apart, one on the left flank, one from behind',
     [...x.nose, x.one, x.left, x.rear].every(p => p && st(p) === 'none'), [...x.nose, x.one, x.left, x.rear].map(st).join(' | '));
-  T.check('nov način: blow after blow from one side: each breaks exactly one pane more, that side\'s own first, those out stay out, all six after the sixth, half of each out (a side pane, tempered: the whole, K1627), the struck side\'s more with its damage; the core\'s winOut only after them',
+  T.check('nov način: blow after blow from one side: each breaks exactly one pane more, that side\'s own first, those out stay out, each wholly gone; the last one only when the car is destroyed (96 %, a wheel off), then all six; the core\'s winOut later than that side\'s own',
     x.side4.every((L, k) => { const own = [['W'], ['R'], ['DL', 'QL'], ['DR', 'QR']][k], out = (q) => Object.keys(q.p).filter(n => q.p[n] > 0), b = L.findIndex(q => q.win[k]);
-      return b >= 6 && L.every((q, j) => out(q).length === Math.min(6, j + 1) && (!j || out(L[j - 1]).every(n => q.p[n] >= L[j - 1].p[n])))
-        && own.every((n, j) => out(L[j]).includes(n)) && L.slice(0, b).every(q => out(q).every(n => q.p[n] === (/^[DQ]/.test(n) ? 1 : 0.5))) && own.every(n => q0(L, b, n) >= 0.5 && L[L.length - 1].p[n] > 0.5); }),
+      return b >= own.length && L[L.length - 1].done && L.every((q, j) => out(q).length === (q.done ? 6 : Math.min(5, j + 1)) && (!j || out(L[j - 1]).every(n => q.p[n] >= L[j - 1].p[n])))
+        && own.every((n, j) => out(L[j]).includes(n)) && L.every(q => out(q).every(n => q.p[n] === 1)); }),
     JSON.stringify(x.side4.map(L => L.map(q => q.win.join('') + ' ' + st(q.p)))).slice(0, 900));
   T.check('nov način: a light blow on a new place a dent you see (its cluster 4 cm deep, a point pushed in 2 cm and more), again there only as deep as its own amount takes it (less than the first)',
     x.dent.d1.length === 1 && x.dent.d1[0] >= 0.04 && x.dent.m1 >= 0.02 && x.dent.d2.length === 1 && x.dent.d2[0] > x.dent.d1[0] && x.dent.d2[0] - x.dent.d1[0] < x.dent.d1[0], JSON.stringify(x.dent));
