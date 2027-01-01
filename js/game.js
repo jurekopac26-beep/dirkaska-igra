@@ -4925,7 +4925,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
   }
   // (R: how wide this race's changes are; todK, dawn and its share dK, storm, bow: what the picture shows now, vremeShow)
-  const vremeNew = (U) => ({ U, R: Core.wxWide(vremeLen(), race.track.open), f: -1, k: '', todK: -1, dawn: false, dK: -1, storm: null, bow: null, world: null });
+  const vremeNew = (U) => ({ U, R: Core.wxWide(vremeLen(), race.track.open, Core.wxPace(race.track)), f: -1, k: '', todK: -1, dawn: false, dK: -1, storm: null, bow: null, world: null });
   const vremeLen = () => { const T = race.track; return T.open ? T.raceLen || T.len : race.laps * T.len; };
   // the player's share of the race, 0..1 (a day with rain: Core's own, wst.f)
   function vremeF() {

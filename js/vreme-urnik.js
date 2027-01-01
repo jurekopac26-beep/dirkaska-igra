@@ -9,7 +9,7 @@
    points in shares of the race (Race opts.weather, Core wxPlan and _wxShare: the water, the tyres, the rivals, the forecast and the radio as
    on any changing day); the rest is js/game.js vremeStep's: the storm (Render.setStorm), the rainbow, the time of day (Render.setAtmos /
    setTodK), the hail and the snow (js/render-vreme.js, js/vreme-ucinki.js).
-   Nothing jumps: every change from one weather to the next goes on over the race's own width R.w (Core wxWide: ~6 % of the race, 15 to 60 s),
+   Nothing jumps: every change from one weather to the next goes on over the race's own width R.w (Core wxWide: ~6 % of its usual time, 15 to 60 s),
    with a soft start and end, round the place the menu's band shows it at; two pieces that follow one another run straight into each other
    (the hail into the rain, the rain into the sun), each number of the weather on its own. Before the first drops the sky darkens, after the
    last it clears (sky); a dry thunderstorm builds up over R.prep (~8 % of the race, at least 20 s).

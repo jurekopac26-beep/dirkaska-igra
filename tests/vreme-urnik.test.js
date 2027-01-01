@@ -85,23 +85,27 @@ const FREE = { chapman: [['dez2', 0.38, 0.5], ['dez1', 0.5, 0.58]], monaco: [['n
   tapini: [['nevihta', 0.5, 0.56], ['dez2', 0.56, 0.68], ['dez1', 0.68, 0.74]], spa: [['dez1', 0.12, 0.18], ['dez2', 0.44, 0.52], ['dez1', 0.7, 0.74]],
   mapileng: [['nevihta', 0.44, 0.5], ['dez3', 0.5, 0.6], ['dez1', 0.6, 0.68]] };
 const ALL = V.IDS.map(id => {
-  const d = def(id), T = new C.Track(d), len = T.open ? T.raceLen || T.len : T.len * (d.laps || 2), own = V.has(d);
-  return { id, T, len, open: !!T.open, U: own ? V.urnik(d) : V.urnik({ vremeUrnik: FREE[id].map(([k, od, d1]) => ({ od, do: d1, k })) }) };
+  const d = def(id), T = new C.Track(d), len = T.open ? T.raceLen || T.len : T.len * (d.laps || 3), own = V.has(d);
+  return { id, T, len, open: !!T.open, v: C.wxPace(T), U: own ? V.urnik(d) : V.urnik({ vremeUrnik: FREE[id].map(([k, od, d1]) => ({ od, do: d1, k })) }) };
 });
+const pace = (o) => o.v || (o.open ? 33 : 50), wide = (o) => C.wxWide(o.len, o.open, o.v);   // (the road's own usual pace by its silver medal, m/s; without medals 33 on a road, 50 on a circuit)
 // how wide the changes are in a race: ~6 % of it, 15 to 60 s; a storm's build-up 8 %, at least 20 s; over a third of a very short race nothing
 {
   const S = (len, open) => { const t = len / (open ? 33 : 50), R = C.wxWide(len, open); return [R.w * t, R.prep * t, R.w, R.prep]; }, a = S(33 * 500, true), b = S(33 * 100, true), c = S(33 * 1800, true), z = S(50 * 500, false), y = S(300, true);
   check('širina prehoda: 6 % dirke, 15–60 s, priprava 8 % in vsaj 20 s', Math.abs(a[0] - 30) < 0.01 && Math.abs(a[1] - 40) < 0.01 && Math.abs(b[0] - 15) < 0.01 && Math.abs(b[1] - 20) < 0.01 && Math.abs(c[0] - 60) < 0.02 && Math.abs(c[1] - 144) < 0.02 && Math.abs(z[0] - 30) < 0.01 && y[2] === 0.35 && y[3] === 0.45);
+  // … and by every road's own usual time: a slow narrow road's changes take as long as a fast one's (by 33 m/s Tapini's took 32 s, Koror's 12)
+  const M = ALL.filter(o => o.v), bad = M.filter(o => { const t = o.len / o.v, R = wide(o); return !(R.w * t > 14.95 && R.w * t < 60.05 && R.prep * t > 19.95) || Math.abs(t - o.T.def.medals.cs[1]) > 0.01; });
+  check('širina prehoda po času srebrne medalje proge: vsak prehod 15–60 s, priprava vsaj 20 s', M.length > 0 && !bad.length, (bad.length ? bad : M).map(o => `${o.id} ${(wide(o).w * o.len / pace(o)).toFixed(1)} s`).join(', '));
 }
 // the rain of every road's schedule as the race's plan: points in order, the same rain as at() gives; and no number jumps between two frames (1/60 s), in
 // a race of 90 s (the changes as wide as there, 15 s), in the road's usual one and in half an hour: at most 0.004 of its whole (a change of 15 s goes at
 // most 0.0017 in a frame), a short fall of hail 0.005; the old changes (1.5 % of the race, the stronger piece wins) went 1 in one frame
 const NUM = ['rain', 'sky', 'dark', 'wind', 'storm', 'bow', 'hail', 'snow'];
 for (const o of ALL) {
-  const { U, id } = o, P = V.dez(U), R0 = C.wxWide(o.len, o.open); let why = '', most = 0, what = '';
+  const { U, id } = o, P = V.dez(U), R0 = wide(o); let why = '', most = 0, what = '';
   P.forEach((p, i) => { if (!(p.f >= 0 && p.f <= 1) || !(p.to >= 0 && p.to <= 1) || i && (p.f <= P[i - 1].f || p.to === P[i - 1].to)) why = why || `točka ${i}: ${JSON.stringify(p)}`; });
   if (P.length && P[P.length - 1].to !== 0) why = why || 'dež se ne konča';
-  for (const [sec, R] of [[90, C.wxWide(90 * (o.open ? 33 : 50), o.open)], [o.len / (o.open ? 33 : 50), R0], [1800, R0]]) {
+  for (const [sec, R] of [[90, C.wxWide(90 * (o.open ? 33 : 50), o.open)], [o.len / pace(o), R0], [1800, R0]]) {
     let p = null; const N = Math.round(sec * 60);
     for (let j = 0; j <= N; j++) {
       const f = j / N, w = V.at(U, f, R), D = V.day(f, R), c = NUM.map(q => q === 'snow' ? w.snow / 3 : w[q]).concat(D.todK, D.dawnK, V.grip(w));
@@ -116,7 +120,7 @@ for (const o of ALL) {
 {
   let why = '';
   for (const o of ALL) {
-    const R = C.wxWide(o.len, o.open), first = o.U.find(q => V.KINDS[q.k].rain);
+    const R = wide(o), first = o.U.find(q => V.KINDS[q.k].rain);
     if (first) { const f0 = Math.max(0, first.od - R.w / 2), w = V.at(o.U, f0 + 1e-4, R), lv = V.KINDS[first.k].rain; if (w.rain > 0.01 || f0 - 0.75 * R.w > 0 && Math.max(w.sky, w.dark) < 0.8 * lv) why = why || `${o.id}: pred dežjem nebo ${w.sky.toFixed(2)}, tema ${w.dark.toFixed(2)}`; }
     for (const q of o.U) { const K = V.KINDS[q.k], w = V.at(o.U, (q.od + q.do) / 2, R); if (K.hail && w.hail < 0.99 || K.snow && w.snow < 0.99 * K.snow) why = why || `${o.id}: ${q.k} ${w.hail || w.snow}`; }
   }
@@ -174,7 +178,7 @@ for (const o of ALL) {
     if (p) for (const k in c) { const s = Math.abs(c[k] - p[k]); top[k] = Math.max(top[k] || 0, s); if (s > 0.004) why = why || `f ${W.f.toFixed(3)}: ${k} ${p[k].toFixed(3)} → ${c[k].toFixed(3)}`; }
     p = c;
   }
-  check('v dirki, dolgi 90 s: dež, voda, tema in oprijem brez skoka', !why && first > 0.4 && first < 0.5 && wet > 0.3 && Math.abs(W.R.w * sec - 15) < 0.1, why || `dež od ${first.toFixed(2)}, voda do ${wet.toFixed(2)}, na sličico največ ${Object.entries(top).map(([k, v]) => `${k} ${(v * 100).toFixed(2)} %`).join(', ')}`);
+  check('v dirki, dolgi 90 s: dež, voda, tema in oprijem brez skoka', !why && first > 0.4 && first < 0.5 && wet > 0.3 && W.R.w === wide(o).w && Math.abs(W.R.w * sec - 15) < 1, why || `dež od ${first.toFixed(2)}, voda do ${wet.toFixed(2)}, na sličico največ ${Object.entries(top).map(([k, v]) => `${k} ${(v * 100).toFixed(2)} %`).join(', ')}`);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
