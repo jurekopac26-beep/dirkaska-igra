@@ -8,7 +8,7 @@ Kronometer: vzpon od starta (2862 m) do vrha (4301 m) proti uri, brez nasprotnik
 - **Dirka**: 21 tekmecev (v meniju *Opponents* od 0 do največ 28: za ciljem na vrhu je le ~85 m ceste; `maxRivals`), en vzpon do vrha (izbira v *Circuit race* pod *Open roads*; asfalt ali makadam). Dirka se začne z letečim startom (kolona, glej »Leteči start«); pod štartno črto je le ~40 m ceste, zato se tvoj avto do črte pripelje počasneje. Brez letečega starta (spletna dirka) 22 avtov stoji v vrstah po štiri, 6,6 m narazen (`Race._gridWide`). Za ciljem je do konca ceste le ~100 m, zato so mesta, kamor po cilju zapelje vsak avto, bližje skupaj (od 38 m za črto, izmenično levo in desno, za vseh 22 avtov do konca ceste; pri 22 avtih v dveh vrstah na vsaki strani, zunanja ob asfaltu, zmagovalec na najbolj oddaljenem mestu, da nihče ne pelje mimo parkiranih avtov). Rekordi dirke so ločeni od kronometra (`pikes-race@cs`), komentator ima za dirko svoje stavke. Kvalifikacij ni (odprta cesta), v dirki s prijateljem Pikes Peaka ni.
 - **Vir poti in višin**: postavitev (`points`) je ročno narisana, pomanjšana različica (~6,2 km) resnične ceste. Višine (`PIKES_H`, ~440 m vzpona) so iz višinskega modela Copernicus DEM GLO-30 vzdolž črte ceste iz OpenStreetMap (prek Overture Maps): vsak meter proge ima naklon resnične ceste na istem deležu poti (blag začetek pri Crystal Reservoir, strma sredina, spust na grebenu za Devil's Playground, strm konec), postopek in viri v [pikes-profil.md](pikes-profil.md). Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
 - **Rastje**: skupni gozd po višinskih pasovih (`js/world-pikes.js`); v najnižjem pasu, ~180–700 m za startom, posamični rumeni bori (ponderosa) na suhih južnih in zahodnih pobočjih, isti kot na makadamski različici (`js/world-pikesg.js`, odločitev 6. 12.; raziskava in viri v `docs/proge/pikesg.md`, »Kraj«).
-- **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
+- **Barve tal** (realizem, paket G, odločitev 9. 12. 2026): tla v odtenkih Sentinel-2 po pasovih ESA WorldCover in Copernicus DEM, ista kot na makadamski različici (`PKS2` v `js/world-pikes.js`): pod gozdno mejo sivo rjava namesto zelene, v tundri sivo rjava namesto rdečkaste, proti vrhu granit; na asfaltu je od 1. 1. 2027 čez to junijska zelena (»Bolj zelena tla«); raziskava v `docs/proge/pikesg.md`, »Realizem: barve tal«; slike `docs/slike/realizem/pikes-pred.webp`, `pikes-po.webp`.
 - **Ime ovinka pod vrhom**: zadnji ovinek pred ciljem se imenuje »Ovinek pod vrhom« (angl. *Summit Bend*); prej ime iz tekmovanja. OSM (3. 12. 2026) ovinku imena ne daje; vse lasnice zadnjega kilometra ceste so 240–370 m od vrha *Pikes Peak* (OSM `node/358945053`), zato opisno ime po njem (Matejeva odločitev 3. 12., P118).
 
 - **Izletna cona** (izmerjeno v igri 2. 12. 2026: `node tools/izletna-cona.js pikes`): pregrada do 3 m od roba asfalta na 0 % dolžine (v igri povprečno 6,7 m od roba): izletna cona je.
@@ -711,3 +711,159 @@ Pot igralčevega avta je v vseh vzorcih prej in zdaj enaka.
 Po vsej progi (suho, VISOKA in NIZKA, 260 s) največ 740 tisoč oglišč. Pot vseh 22 avtov je v prvih 60 s enaka kot na `main`. Slike kroga s popravkom in brez njega so enake (8 mest, 0 % razlike), utripanja ni (premik kamere po 1 cm). Številke `main` → zdaj vsebujejo tudi kroge 16–18. `world.test.mjs` je na veji rdeč samo pri referenci sveta (na `main` zelen): po združitvi jo posodobi `golden.yml`.
 
 Oblika krošenj: nepravilna, pogosto večdebelna krošnja je potrjena še pri kanadskem gozdnem uradu (»crown irregular«) in v popisu vrst Britanske Kolumbije (»wide and irregular«); gostota ostaja ocena.
+
+## Devetnajsti krog videza: tla, rastje po višini, asfalt in skalno polje pod vrhom (P18, 1. krog; 1. 1. 2027, veja `proge/pikes-P18-0101`)
+
+Izhodišče `zbirna/krog16`. Novejšega dela na drugih vejah proge ni. Poteka, širine in fizike ta krog ne spreminja; ob zbiralniku ostane 11 m.
+
+**Viri.** Barve tal in gozda: Sentinel-2 po razredih ESA WorldCover ob resnični cesti (`tools/pikes/cover.json`), razmerja med barvnimi kanali, pomnožena z izmerjeno jutranjo svetlobo v igri. Opisi (povzetki iskanja, izvirnih strani iz te seje ni bilo mogoče odpreti): polje zaobljenih granitnih skal pod vrhom, rožnat granit, ki razpada v grob pesek, zadnji del ceste asfaltiran do oktobra 2011. Prostih fotografij tudi ta krog ni bilo mogoče odpreti, zato so oblike in velikosti skal, trav in grmov ocena. Barve v igri so merjene v končni sliki (pas ob cesti), ne v kodi.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| tla v gozdu (500–2600 m) | rumeno zelena z mehkimi zaplatami | rjavkasto siva; iglice in gol pesek v raztrganih zaplatah | barva Sentinel-2 (1,10 / 0,98 / 0,84) |
+| vkopane brežine (2600–3100 m) | vzorec raztegnjen po strmini | vzorec vzet s strani, brez raztega | – |
+| bori *Pinus aristata* ob gozdni meji (2600–3100 m) | gladke zaobljene krošnje | neenaki gosti šopi iglic okrog koncev vej in debla, med njimi vrzeli | oblika ocena |
+| smreke ob cesti | veje kot gladki veliki listi | stranske vejice s kratkimi iglicami, med njimi vrzeli | oblika ocena |
+| trava ob cesti | šopi kot veliki zeleni listi | neenaki nizki šopi iz tankih bilk, tudi v senci svetlejši od tal (ne sivi kot kamni) | barva po Sentinel-2, oblika ocena |
+| nizki grmi pod gozdno mejo | temni, kot prepognjeni listi, spodaj odrezani s tlemi | okrogle sivozelene kopice iz drobnih šopov | oblika ocena |
+| asfalt (samo `pikes`) | izrazite svetle in temne lise, debele razpoke | bledejše lise, tanjše razpoke | razmeroma nov asfalt (2011) |
+| zadnjih 1100 m pod vrhom | oglate skale na skoraj belih tleh (svetlost ob cesti pri 5900 m 192–196) | zaobljene granitne skale vseh velikosti, med njimi grob pesek (165–171) | cilj 165–170: svetlost Sentinel-2 in svetloba v igri; opis skalnega polja |
+| šopi nad gozdno mejo (4100–5300 m) | temno zeleni, nekateri na snegu | rumenkasto olivni in svetlejši (isti šop pri 5300 m: svetlost 66 → 103); na snegu jih ni, razen v pasu, kjer lahko zapelje avto | barva Sentinel-2 (1,11 / 0,97 / 0,85) |
+
+Modri kanal tal ob cesti (povprečje kanalov = 1), prej → zdaj: 500 m 0,55 → 0,61; 2600 m (desno) 0,70 → 0,79; 3100 m 0,74 → 0,80; 4500 m 0,73 → 0,78; 5300 m 0,80 → 0,83. V gozdu je pri topli jutranji svetlobi pravi cilj okoli 0,65.
+
+**Kaj je kje.** Vse je v `js/world-pikes.js`: tla (`pkGround16`), asfalt (`pkRoad11`), rastje (`plTex`, `plTuft`, `plMat`, ključ `pkListje5`; drobno rastje `pkVeg`, ključ `pkVegL4`), skalno polje (`pkBlokTex`, `plBloki`). Odtenki rastja so v senčniku in ne v barvah točk, ker `tools/pikes-hribi.mjs` po barvi točk loči liste od ovir; `def.hills` je zato ostal enak. Makadamska različica `pikesg` dobi ista tla, oblike rastja in skale; asfalta in rumenkastega odtenka šopov nad gozdno mejo ne (svetlejši šopi so tudi tam).
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176 (enako kot v golden); oglišč 433 → 455 tisoč, največ 519 → 531 tisoč. Golden vrednosti `kverts` in `maxKverts` za `pikes` ter odtis sveta v `world.test.mjs` bo treba osvežiti.
+
+**Ostane za 2. krog** (podrobnosti): zaključene razpoke na vkopanih brežinah, obrežje in gladina zbiralnika, listje trepetlik, enakomerno raztreseni kamenčki v visokogorski travi in ostri robovi snežnih zaplat.
+
+## Dvajseti krog videza: podrobnosti (P18, 2. krog; 1. 1. 2027, ista veja)
+
+Izhodišče je stanje po 1. krogu (`a460fce4`). Potek, širina, fizika, `def.hills` in 11 m ob zbiralniku ostanejo enaki.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| zbiralnik (200 m): obrežje | raven siv pas z ostrimi trikotniki, skale enake velikosti, trstje in šop rumenih stožcev | gladka brežina: ob vodi moker temen pesek, nad njim svetel grušč, ki preide v tla; ob vodi drobni in večji granitni kamni; trstja ni | pas nad gladino (nihanje vode v vodnem zbiralniku) je ocena |
+| zbiralnik: gladina | enaka modra ploskev z redkimi črtami | valovanje v več smereh s sunki vetra; ob bregu se vidi dno, globlje temnejša; pod majhnim kotom odseva nebo | ocena |
+| vkopane brežine (1500–2600 m) | sklenjene temne razpoke, kot razpokano blato, ponekod kot narisan obris | droben rjavkast grušč in pesek; razpokana skala samo tam, kjer je brežina zares strma | granit Pikes Peaka razpada v grob gramoz (USFS) |
+| debla (smreka, bor, trepetlika) | ob tleh oglata svetlorjava škatla, lubje rumenkasto | deblo gre v tla brez škatle, lubje sivorjavo | ocena |
+| stari bori *Pinus aristata* ob gozdni meji | gladko, enakomerno deblo | neravno deblo z golim sivim lesom in pasovi lubja | ocena |
+| brin v podrasti | nekaj velikih zelenih listov iz ene točke | nizek razprostrt grm iz igličastih poganjkov, v sredini najvišji; na strmih brežinah ga ni | FEIS: nizek polegel grm z igličastimi listi, do 1,5 m visok in 2–4 m širok |
+| preproge vednozelenega gornika | velike svetle krpe | temnejše, iz drobnejših listov | ocena |
+
+Obris jezera, pregrada, napis, potok in ribiča so na istih mestih. Kjer trikotniki tal (mreža 5 m) segajo nad brežino, se ta dvigne za višino gube (`zg` v `js/world-pikes.js`), zato skoznjo ne gledajo več rjavi robovi. Obrežje dobi tudi makadamska različica `pikesg`.
+
+**Zakaj so bile škatle ob deblih.** Skupna senca ob stiku (`aoWorld` v `js/world.js`) se riše samo ob telesih, katerih spodnji rob je od −0,45 do +0,25 m od tal. Debla se zdaj začnejo 1 m pod tlemi, zato je ob njih ni; skupna koda ostane enaka.
+
+**Kaj je kje.** `js/world-pikes.js`: strma plast tal (`skV`, `skP` v senčniku tal, ključ `pkGround17`; isti vrstici sta tudi v zamenjavah za NIZKO), debla `plDeb`, brin `plBrin`. Ovire in `def.hills` so enake: vse novo stoji več kot 6,5 m za odbojno ograjo ali ohrani stare vogale.
+
+**Viri.** Brin: research.fs.usda.gov/feis/species-reviews/juncom. Granit in tla: www.fs.usda.gov/wildflowers/regions/Rocky_Mountain/PikesPeak (povzetka iskanja, strani nista bili odprti).
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 134, največ 176; oglišč 454 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
+
+**Ostane za 3. krog:** krošnje in debla trepetlik, rumenkasto zeleni kamenčki in svetle blazine v visokogorski trati, gladki beli vrhovi skal pod vrhom, vrbe ob cesti nad gozdno mejo.
+
+## Enaindvajseti krog videza: visokogorska trata, sneg, trepetlike (P18, 3. krog; 1. 1. 2027, ista veja)
+
+Izhodišče je stanje po 2. krogu (`6ae7fabe`). Potek, širina, fizika, ovire, `def.hills`, predmeti ob progi in barva tal (po Sentinelu-2) ostanejo enaki.
+
+| Mesto | Prej | Zdaj | Vir |
+|---|---|---|---|
+| trata nad gozdno mejo (3700–5300 m) | po vsej površini enako gosti rumenkasto zeleni kamenčki, kot teraco | sklenjena suha trata ostrice z drobnim šumom; vmes obrabljene krpe z drobnim granitnim peskom, večji kamni redki | USGS: suha trata ostrice na položnih pobočjih; na izpostavljenem rastje pokrije le 15–50 % tal, drugo je gramoz |
+| skalno polje | ploščati kamni že v trati | samo pod vrhom (začne se pri približno 5350 m proge) | višina kot v 1. krogu |
+| snežne zaplate | gladka bela ploskev z ostrim robom | umazan, stanjšan rob, plitve kotanje in prah; bok proti soncu toplejši od boka v senci | ocena |
+| skale ob cesti | nad približno 4600 m bela kapa na 6 od 10 skal, del skal z oglatimi ploskvami, temne črte razpok | kapa na približno četrtini skal; zaobljen granit povsod, kjer skala ne stoji v merjeni brežini; razpoke mehkejše | NPS in Blockfield: zaobljeni granitni balvani |
+| vrbe in blazine nad gozdno mejo | nekaj svetlih rebrastih listov | nizke blazine iz drobnih listov | ocena |
+| cvetje | cel vrh rastline v barvi cveta, kot vijolična ptica | posamezni drobni cvetovi na sivo zeleni rastlini | ocena |
+| trepetlike (100–1500 m) | krošnja iz velikih oglatih krp, ob tleh temno deblo | krošnja iz skupin drobnih okroglih listov s presledki; deblo svetlo do tal | FEIS in Silvics: gladko zelenkasto belo do sivo lubje, skoraj okrogli listi 3–8 cm |
+
+**Kaj je kje.** `js/world-pikes.js`: trata in sneg v senčniku tal (`pkTa`, `pkTg`, `pkQ`, ključ `pkGround18`), slike listov (celici 3 in 6 v `plTex`, ključa `pkListje6` in za `pikesg` `pkListje4`), cvetje (`vPlP`, ključ `pkVegL5`), kape `plKapa`, skale `rock` in `ico`. Nad gozdno mejo senčnik tal prebere eno sliko več (drobni pesek), tudi na NIZKI. Spremembe veljajo tudi za makadamsko različico `pikesg`; sliko drobnih listov dobijo vrbe iz `plMat` samo na asfaltni.
+
+**Viri.** Trepetlika: research.fs.usda.gov/feis/species-reviews/poptre, research.fs.usda.gov/silvics/quaking-aspen. Trata: www1.usgs.gov/csas/nvcs/unitDetails/857556 (povzetki iskanja, strani niso bile odprte; podatka samo za Pikes Peak ni bilo).
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 135, največ 176; oglišč 456 tisoč, največ 530 tisoč (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu: `kverts`, `maxKverts` in odtis sveta za `pikes` (za `pikesg` odtis sveta).
+
+**Ostane za 4. krog:** mlade smreke z velikimi svetlimi vejami pri 2600 m, okrogle temne krošnje borov na gozdni meji, svetel in raven sneg pri 5300 m, šopi trave v vrstah v zavoju pri 2900 m.
+
+## Bolj zelena tla (P18, popravek 2. kroga; 1. 1. 2027, ista veja)
+
+Uporabnik: 1. krog »preveč rjavo, malo bolj zeleno«, 2. krog »potrjeno, a tla prej še bolj zelena«. Spremenjena so samo tla in nizko rastje asfaltne proge.
+
+**Zakaj so bila rjava.** Barva tal je bila izmerjena na posnetkih Sentinel-2 s 13. 8. in 2. 9. 2025 (`PKS2`), ko je trava že suha. Dirka je konec junija, na začetku rasti. Satelitska barva ostane podlaga za pesek, grušč in skalo, trava čez njo pa je junijska; njen odtenek je ocena.
+
+Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zelena nad 1 pomeni zelena tla):
+
+| Mesto | Prej | Zdaj |
+|---|---|---|
+| 500 m, gozd | 1,26/0,94/0,62 | 1,09/1,05/0,51 |
+| 1500 m, gozd | 1,17/0,97/0,69 | 1,04/1,06/0,59 |
+| 2600 m, gozdna meja | 1,11/1,00/0,71 | 0,99/1,08/0,64 |
+| 3100 m, prve trate | 1,10/0,98/0,80 | 1,03/1,04/0,71 |
+| 3700 m, tundra | 1,11/0,97/0,89 | 1,04/1,02/0,79 |
+| 4500 m, tundra | 1,12/0,98/0,78 | 1,07/1,02/0,71 |
+| 5300 m, tundra pod skalnim poljem | 1,11/0,98/0,83 | 1,05/1,02/0,77 |
+
+- V gozdu je trava hladnejše zelena, v tundri bolj rumenkasta. Vmes ostanejo krpe peska in kamenčkov; strme brežine so zelene samo na robovih.
+- Proti skalnemu polju pod vrhom (od okoli 5000 m) zelena pojema; vrh ostane rožnat granit, sneg in asfalt sta enaka.
+- Šopi trave, grmi, blazine in polje drobnih rastlin dobijo enak zelen odtenek.
+- Trava ima svojo sliko: bilke v šopih, gledane od zgoraj (`pkTrava`, četrti kanal slike kamenčkov `pkRub`, brez dodatnega branja slik). V prvi poskusni različici je ton jemala s slike kamenčkov in je bila videti kot zeleni prodniki. Kamni, ki štrlijo iz trave, ostanejo rožnat granit.
+- Ob taleči se snežni krpi ostanejo tla rjava, na zelo svetlih usekih na soncu je trava nekoliko temnejša.
+
+**Kaj je kje.** `js/world-pikes.js`: zadnja plast senčnika tal (`pkZel`, ključ `pkGround19`), odtenki rastja v `plMat` (`pkListje7`) in v polju drobnih rastlin (`pkVegL7`). Jakost je ena številka, `PK_ZEL`: 0 je stanje prej, 1 zdaj, 1,3 še gostejša trava. Barve oglišč so nespremenjene, zato ostanejo `def.hills` in ovire enaki. Na makadamski progi je jakost 0.
+
+**Meje risanja** (telefon, `perf.test.mjs`): klicev 135, največ 176; oglišč 456 tisoč, največ 530 tisoč, v mejah natančnosti meritve enako kot po 2. krogu (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu.
+
+## Podrast in drevesa v gozdu (P18, 4. krog; 1. 1. 2027, ista veja)
+
+Primerjava na 16 mestih po celi progi: tla, cesta in skale nad 4000 m ustrezajo, največje razlike so bile v gozdu in na njegovem zgornjem robu (skoraj polovica proge).
+
+| Kaj | Prej | Zdaj, kot v resnici |
+|---|---|---|
+| borovci ob drevesni meji (*Pinus flexilis*) | krogle na palicah | neenakomerna krošnja od tal, več vrhov, veje z iglicami |
+| debla borovcev ob cesti | raven tanek stožec | razširjena pri tleh, neenaka, sivo rjava |
+| smreke in borovci v senci | skoraj črni | temno zeleni: svetloba neba gre skozi krošnjo, konci vej so svetlejši; v dežju in ponoči, ko ni sonca, je dodatek skoraj nič, da se krošnje ne zlijejo s travo |
+| vednozeleni gornik (*Arctostaphylos uva-ursi*) | veliki črni listi, raztreseni po tleh | nizka preproga drobnih usnjatih listov |
+| navadni brin (*Juniperus communis*) | sivi »lokvanji« | nizek razprostrt grm drobne teksture |
+
+Poskus z novimi šopi trave in grmi je bil od daleč slabši (temne krpe v obliki lista), zato ostanejo kot v 3. krogu.
+
+**Kaj je kje.** `js/world-pikes.js`: celica 7 slike rastlin v `plTex()` (kos borove krošnje; visoki bori ostanejo pri celici 2), `plBor` (borovec), `plDeb` ob borovcu (deblo), `plCon` (`sv`: svetlost smrek), `plMat()` (odtenek iglic in svetloba neba v krošnji, samo `pikes`), `plMatFlat` in `plBrin` (celica 5,75: trava od zgoraj). Vse velja samo za `pikes` (`PK_REDKO`), makadamska različica je nespremenjena.
+
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 135 klicev (največ 176), 454 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnik rastlin na progi `pikes` je `pkListje10`. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+
+Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.
+
+## Nad gozdno mejo (P18, 5. krog; 1. 1. 2027, ista veja)
+
+Primerjava na 12 mestih po celi progi, tudi v dežju, ponoči in na šibki napravi: po popravkih v gozdu so največje razlike ostale med gozdno mejo in 5300 m proge (ruša brez kamnov, prečiste skale, okrogle nizke smreke).
+
+| Kaj | Prej | Zdaj, kot v resnici |
+|---|---|---|
+| ruša nad gozdno mejo | gladka zelena ploskev | v rušo vdelani kamni v skupinah, več na melišču, manj v gosti travi |
+| granitne skale | čist, enakomeren kamen | temno sive skorje lišajev in rumeno zelen zemljevidni lišaj (*Rhizocarpon geographicum*), vedno več od gozdne meje navzgor |
+| nizke smreke ob gozdni meji (krummholz), dlje od ceste | okrogli grmi | nizke goste žive meje, na vetrni strani nižje, nekatere z enostranskim vrhom |
+| posušena debla | rjav stožec s tremi palicami | srebrno siv les z odlomljenim vrhom in kratkimi golimi vejami |
+| rob snega na strmem bregu | raven | nazobčan, kot na položnem |
+
+Nizke smreke tik ob cesti (do 30 m) ostanejo kot v 4. krogu: nova oblika je bila od blizu videti kot ostri listi.
+
+**Kaj je kje.** `js/world-pikes.js`: senčilnik tal (`pkKa`, `pkKc`, `pkKw`: kamni v ruši iz slike `pkBlokTex`; `pkSm`: rob snega), `plSkMat()` (`skHi`, `skLi`: lišaji), `pkPine` (nizke smreke pri `far` ≥ 1, posušena debla s `plDeb`). Vse velja samo za `pikes` (`pkZel`, `PK_REDKO`), makadamska različica je enaka na točko natančno.
+
+**Meje risanja.** Brez novih klicev risanja: na telefonu `pikes` 134 klicev (največ 176), 456 tisoč oglišč (največ 530), `pikesg` nespremenjeno 126 (154) in 486 tisoč (608); senčilnika sta `pkGround20` (obe cesti) in `pkSkala2` (samo `pikes`). Na šibki napravi kamni nimajo sence in lišaj ne bere dodatne slike. Bregovi za fiziko (`def.hills`) so enaki (1298 vzorcev, 0 razlik). Spremeni se samo prstni odtis sveta v golden posnetkih.
+
+Viri (samo besedilo, povzetki iz iskalnika, brez fotografij): NPS (Rocky Mountain), Colorado State University in Colorado College za gozdno mejo in krummholz, Journal of Glaciology in BLM za lišaje na granitu.
+
+## Predaja po 5. krogu (P18; 1. 1. 2027 ob 14.10)
+
+**Narejeno:** pet krogov grafike in bolj zelena tla, koda `5946ec08` in popravek ob zbiralniku, čaka na potrditev uporabnika. Zeleni testi: stamp, pikes, pikesg, pikes-ovire, pikes-hribi, tla-nizka, ograje, gfx, perf.
+
+**Popravljeno po predaji: prod ob zbiralniku** (150–250 m, desno). Od popravka »bolj zelena tla« do 5. kroga (`b5a2b31e`, `60c23952`, `940ce21c`, `5946ec08`) je bil limetno zelen: gole krpe (`pkKrpa`, `PK.gola`) imajo v senčilniku pokritost 0/0 kot odprta tla, zato jih je plast zelenja pobarvala. Zdaj ima obrežje jezera pokritost pod 0 (zadnji parameter `prod` v `pkKrpa`, samo `pikes`), senčilnik tal pa tam zelenja ne nariše (`pkZm`); rob proti travi je neraven. Drugje se ne spremeni nič: pri 100 in 300 m ter na makadamski različici je slika enaka. Ključ senčilnika je `pkGround21` (obe cesti).
+
+**Načrtovano, ni začeto:**
+- šibkejši in redkejši lišaj na velikih skalah (`plSkMat()`, `skHi`, `skLi`; zdaj pri 3000 m desno preveč pisan): približno pol manjša moč, višji prag, manjše lise; ključ `pkSkala2` → `pkSkala3`; ločen commit,
+- snežne krpe 4400–6100 m: ravni odrezani robovi in peščene lise ob njih (sneg je utež na 5-metrski mreži); rob naj da zglajeno polje s šumom, ob njem ozek temen moker pas,
+- skalno polje pod vrhom 5350–6117 m: zdaj je kot tlak iz ploščatih kamnov; bloki naj bodo do 1–2 m, gostejši, s temnejšimi režami, granit rožnato siv (`pkBlokTex`),
+- stari bori 2300–2900 m (`bristle`): tanjše in bolj sivo rjavo deblo, 2–3 vidne veje, krošnja od četrtine višine; samo več kot 8,5 m od ceste, ker se bregovi za fiziko merijo z narisanih oglišč.
+
+**Testi, ki niso tekli:** `gfx2`–`gfx6`, spomin s `pikes`, čas nalaganja. Golden `world` bo rdeč (pričakovana sprememba videza).
