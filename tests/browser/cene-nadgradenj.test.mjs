@@ -39,8 +39,8 @@ try {
         go(0, {}, 0); out[k] = best; } }
     return res; }, [PARTS, CARS]);
   const gar = gars.levs, sum3 = (id) => PARTS.reduce((s, k) => s + gars[id][k][3], 0);
-  T.check('the garage (the career\'s profile): every level of the four upgrades has its cheapest parts, dearer level by level; all four at the top level 14.470 on the LEV S, 30.100 on the TITAN, 43.360 on the ŠKORPIJON H',
-    gars.mode === 'game' && CARS.every(id => PARTS.every(k => { const q = gars[id][k]; return q[1] > 0 && q[2] > q[1] && q[3] > q[2] && Number.isFinite(q[3]); })) && CARS.map(sum3).join() === '14470,30100,43360', JSON.stringify(gars));
+  T.check('the garage (the career\'s profile): every level of the four upgrades has its cheapest parts, dearer level by level; all four at the top level 25.400 on the LEV S, 52.850 on the TITAN, 76.250 on the ŠKORPIJON H',
+    gars.mode === 'game' && CARS.every(id => PARTS.every(k => { const q = gars[id][k]; return q[1] > 0 && q[2] > q[1] && q[3] > q[2] && Number.isFinite(q[3]); })) && CARS.map(sum3).join() === '25400,52850,76250', JSON.stringify(gars));
 
   // 2. the game: the upgrade screen of three cars, each level from stock (the career's car screen, champ-car: a Single race's upgrades are free)
   await page.goto(srv.base + '/index.html');

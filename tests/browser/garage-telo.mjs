@@ -935,13 +935,14 @@ try {
       const adv = async (s) => { let t = 0; do { g.advance(0.25); t += 0.25; await new Promise(r => setTimeout(r, 0)); } while ((t < s || Garage3D.busy) && t < 200); return t; };
       // (a point the player can touch: the picture there, no button and no panel over it)
       const cv = Garage3D.renderer.domElement, B = cv.getBoundingClientRect(), free = (x, y) => document.elementFromPoint(x + B.left, y + B.top) === cv, K = document.querySelector('#g-klik');
-      const find = (f) => { for (let y = 60; y < 840; y += 4) for (let x = 10; x < 385; x += 4) { if (!free(x, y)) continue; const h = Garage3D.pick(x, y); if (f(h || {})) return [x, y]; } return null; };
+      const find = (f) => { for (let y = 60; y < 840; y += 4) for (let x = 10; x < 385; x += 4) { if (!free(x, y)) continue; const h = Garage3D.pick(x, y); if (f(h || {}, x, y)) return [x, y]; } return null; };
       const st = () => { const D = Garage3D._dbg; return { el: K.dataset.st === 'del' ? GarageKlik.M.st.el : null, dim: D.dim, d: D.dim ? D.dimOnly : null, toast: (document.querySelector('.g-toast.on, #g-toast.on') || {}).textContent || '' }; };
       const again = async (f, s = 1.5) => { const p = find(f); if (!p) return null; const h = Garage3D.pick(...p); g.onTap(...p); await adv(s); return Object.assign({ p, h }, st()); };   // (the point sought anew: the camera went by the part)
       const floor = () => again(h => !h.kind, 2), tap = async (f) => { if (GarageKlik.M.st.el) await floor(); return again(f, 2.5); };
       const lamps = () => ({ both: !!(Garage3D.lampT(0) && Garage3D.lampT(1)), any: !!(Garage3D.lampT(0) || Garage3D.lampT(1)) }), pane = () => JSON.stringify(Garage3D.winState);
       const R = {}; await adv(2);
-      R.a1 = await tap(h => h.lamp != null); if (R.a1) { const one = h => h.lamp === R.a1.h.lamp; Object.assign(R.a1, lamps()); R.a1b = Object.assign(await again(one) || {}, lamps()); R.a1c = Object.assign(await again(one) || {}, lamps()); }
+      R.a1 = await tap((h, x, y) => h.lamp != null && (Garage3D.pick(x + 4, y) || {}).lamp === h.lamp);   // (a point well on the lamp, not one at its very edge: the next taps would miss it)
+      if (R.a1) { const one = h => h.lamp === R.a1.h.lamp; Object.assign(R.a1, lamps()); R.a1b = Object.assign(await again(one) || {}, lamps()); R.a1c = Object.assign(await again(one) || {}, lamps()); }
       const w0 = pane(), win = h => h.key === 'car:win'; R.a2 = await tap(win); if (R.a2) { R.a2.win = pane() !== w0; R.a2b = await again(win) || {}; R.a2b.win = pane() !== w0; }
       console.log('del3 a3'); const door = h => h.key === 'car:door'; R.a3 = await tap(door); if (R.a3) { R.a3.opened = !!Garage3D.opened; R.a3b = await again(door) || {}; R.a3b.opened = !!Garage3D.opened; }
       R.a4 = await tap(h => h.key === 'car:wheel'); if (R.a4) R.a4b = await floor();
