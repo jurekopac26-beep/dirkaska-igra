@@ -384,7 +384,7 @@
   // the shared stones by the road (faceted balls) as blocks of schist: a low slab with broken corners in the old one's box, two on a block's
   const blockGeo = (bb, seed, two) => {
     const B = new API.GB(), R = rng(seed), w = [1, 1, 1];
-    slab(B, 0, 0, 0, 1, 1.2, 0.72, 0.3, 0.16, w, R); if (two) slab(B, 0.35, 0.62, 0.1, 0.62, 0.85, 0.5, 0.75, -0.2, w, R);
+    slab(B, 0, 0, 0, 1, 1.2, 0.72, 0.3, 0.45, w, R); if (two) slab(B, 0.35, 0.5, 0.1, 0.62, 0.85, 0.5, 0.75, -0.4, w, R);
     const g = B.geometry(); g.computeBoundingBox(); const a = g.boundingBox, p = g.attributes.position, f = (v, a0, a1, b0, b1) => b0 + (v - a0) / ((a1 - a0) || 1) * (b1 - b0);
     for (let k = 0; k < p.count; k++) p.setXYZ(k, f(p.getX(k), a.min.x, a.max.x, bb.min.x, bb.max.x), f(p.getY(k), a.min.y, a.max.y, bb.min.y, bb.max.y), f(p.getZ(k), a.min.z, a.max.z, bb.min.z, bb.max.z));
     g.computeVertexNormals(); return g;
@@ -392,7 +392,7 @@
   function plants(root, T, excluded, inLake, onSide, top) {
     let wM = null; const stones = new Set(), bus = tuftGeo(API.LOD.tier === 0 ? 9 : 13, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
     const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
-    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.72; A[k + 1] = l * 0.75; A[k + 2] = l * 0.77; } };   // (the stones: schist, not limestone)
+    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.58; A[k + 1] = l * 0.595; A[k + 2] = l * 0.61; } };   // (the stones: schist, not limestone)
     root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12], M[k * 16 + 14]); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) { grey(o.instanceColor.array); stones.add(o.geometry); } });
     const BG = new Map();   // (three shapes of each size, shared by the cells)
     for (const G of stones) { G.computeBoundingBox(); const q = G.boundingBox, two = G.attributes.position.count > 99, key = [two, st.stones++ % 3, ...[q.min, q.max].flatMap(v => [v.x, v.y, v.z].map(e => e.toFixed(3)))].join(); if (!BG.has(key)) BG.set(key, blockGeo(q, LOOK.seed + 501 + BG.size, two)); put({ geometry: G }, BG.get(key)); G.computeBoundingSphere(); }
@@ -793,7 +793,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.r - 0.35 ) *
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
       if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : '') + (few ? '' : ROB('bgW')))
         .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few, mid))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.52, 1.4, 1.3 ), bgR );');
       // the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
@@ -969,7 +969,9 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / n * 6.2832, q = 0.72 + R() * 0.5, u = Math.cos(a) * lx * q, v = Math.sin(a) * lz * q, dy = u * tilt + v * tilt * 0.4;
       A.push([x + c * u - s * v, y - 0.2, z + s * u + c * v]); B.push([x + (c * u - s * v) * 0.88, y + h * (0.8 + R() * 0.4) + Math.max(dy, -h * 0.6), z + (s * u + c * v) * 0.88]); }
     for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.62 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f], w = d.map(v => v * FOOT[0]); g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [w, w, d, d]); }
-    const e = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.87]; for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e, cen, e, e);
+    // (the top: lichen and wet make every corner another grey, now and then one is mossy; out of the slab's own angle, so that R stays in step)
+    const e = B.map((_, k) => { const q = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = q - Math.floor(q), f = 0.66 + 0.34 * u, m = u > 0.84 ? 0.6 : 0; return [0.66, 0.8, 0.46].map((v, i) => col[i] * f * (1 - m + m * v)); });
+    for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e[0], cen, e[k], e[k + 1]);
   }
   // the schist's grey for the outcrops, and a low rib of it at a place of the shared roadside's: a low outcrop along the contour or a row of
   // half sunk slabs, all tilted the same way (the foliation), every fourth left out
@@ -1433,12 +1435,24 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
      keep their own dark green and carry snow on what faces up; the tufts stand lower, their foot in the snow, only the dull tips out of it; the bare
      earth along the asphalt's rim lies under grey, driven-over snow. */
   const SNEG = 'vec3( 0.80, 0.835, 0.88 )';
-  function winterize(m, w, key, vert, frag, side) {
+  /* the shared way from the asphalt into the land (js/world-prehod.js) makes its grass and its dust out of the land's vertex colours, but the meadow's
+     hue is made in the shader here: beside it that grass was emerald and the dust a red-brown band. Its two functions, called through these names
+     from here on (its text stands before this one), get the meadow's hue and the narrow pale gravel of the real verge (docs/proge/balea.md); in
+     winter they stay as they are. rob: the asphalt's own rim, where the full grass is a vertex colour too */
+  const ROB = (z, rob) => `
+#ifdef PR_BARVA
+vec3 bgPrah( vec3 c ) { return mix( mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), vec3( 0.42 ), 0.65 ) * vec3( 1.03, 1.0, 0.91 ), prPrah( c ), ${z} ); }
+vec3 bgHue( vec3 c ) { float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ); return mix( mix( mix( vec3( l ), c, 0.56 ), l * vec3( 0.93, 0.98, 0.76 ), 0.6 ) * vec3( 0.9, 0.88, 0.73 ), c, ${z} ); }
+vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue( a )' : 'a'}, bgHue( c ), o, d ); }
+#define prPrah( c ) bgPrah( c )
+#define prBarva( a, b, c, d ) bgBarva( a, b, c, d )
+#endif`;
+  function winterize(m, w, key, vert, frag, head) {
     if (m.userData.bgZima) return m; m.userData.bgZima = true;
     const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); sh.uniforms.bgZ = w;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float bgZ;\nvarying float vBgZ;').replace('#include <color_vertex>', '#include <color_vertex>\n\tvBgZ = position.y;' + vert);
-      if (frag) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float bgZ;\nvarying float vBgZ;').replace('#include <specularmap_fragment>', frag + '\n#include <specularmap_fragment>'); };
+      if (frag) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float bgZ;\nvarying float vBgZ;' + (head || '')).replace('#include <specularmap_fragment>', frag + '\n#include <specularmap_fragment>'); };
     m.customProgramCacheKey = () => k0 + '|' + key; m.needsUpdate = true; return m;
   }
   // (NIZKA: World's shadow of a green plant is an octahedron as wide as the crown, a square on the snow or the turf, and the low shrub itself stands in it, almost
@@ -1492,7 +1506,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
         o.material = K.get(m); st.zimaGrm = (st.zimaGrm || 0) + 1; return; }
       if (key === 'tuftWindCut') { const c0 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { c0.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront * ( gl_FrontFacing ? 1.0 : 0.76 )').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront * ( gl_FrontFacing ? 1.0 : 0.88 )'); }; }   // (the sun shines through a blade: its far side nearly as bright)
       if (key === 'tuftWindCut') winterize(m, w, 'baleaSop', '', `	diffuseColor.rgb = mix( diffuseColor.rgb, mix( vec3( 0.76, 0.79, 0.83 ), vec3( 0.56, 0.52, 0.43 ), smoothstep( 0.3, 0.8, vBgZ ) ), bgZ );`);
-      else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`); });
+      else if (TEXA && m.map === TEXA) winterize(m, w, 'baleaRob', '', `	if ( bgZ > 0.5 ) { float zl = dot( diffuseColor.rgb, vec3( 0.333 ) ), zw = smoothstep( 0.03, 0.1, ( diffuseColor.r - diffuseColor.b ) / max( zl, 0.02 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.7, 0.735, 0.78 ) * ( 0.75 + 0.5 * zl ), zw ); }`, ROB('bgZ', 1)); });
   }
   let TEXA = null;
   World.ext.balea = (scene, tex, opts) => { TEX = tex; const out = API.buildPrelaz(scene, tex, opts, LOOK); TEX = null; TEXA = tex.asphalt; winterAndShade(out); TEXA = null; WI = { value: 0 }; return out; };   // (WI let go: its getter holds this build's whole scenery, ~100 MB, on after the track is left)
