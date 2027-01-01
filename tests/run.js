@@ -222,6 +222,7 @@ const RELATED = [
   [/^js\/render(-svetloba)?\.js$/, ['browser/svetloba.test.mjs', 'browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the light as in reality: js/render-svetloba.js)
   [/^js\/render(-red|-ostrina)?\.js$/, ['browser/red.test.mjs']],   // (NIZKA: the ground drawn last and its picture read once: js/render-red.js, js/render-ostrina.js)
   [/^js\/render-ekipa\.js$/, ['pits.test.js', 'aipits.test.js', 'browser/crew.test.mjs']],   // (SREDNJA, VISOKA: the pit crews' men in the view only)
+  [/^js\/render-gneca\.js$/, ['gneca.test.js', 'browser/carcull.test.mjs', 'browser/senca.test.mjs']],   // (SREDNJA, VISOKA: the rivals' shadows in one draw)
   [/^js\/render(-stik|-senca)?\.js$/, ['browser/stik.test.mjs']],   // (the contact shade under the cars: js/render-stik.js; the trees' shadows on Chapman)
   [/^js\/render(-vecer)?\.js$/, ['browser/atmos.test.mjs', 'browser/vecer.test.mjs']],   // (the time of day's lights: the evening's, js/render-vecer.js)
   [/^js\/(menu|menu-data)\.js$|^css\/menu\.css$/, ['browser/menu.test.mjs', 'browser/menu-2.test.mjs', 'browser/menu-3.test.mjs', 'browser/prelet-kamera2.test.mjs', 'browser/darktip.test.mjs']],
