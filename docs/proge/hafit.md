@@ -95,6 +95,6 @@ Samo videz (`js/world-hafit.js`, odtenek svetlobe v `js/tracks/hafit.js`); os, �
 - **Parkirišči in servisna cesta**: star siv asfalt s krpanimi razpokami in peskom, napihanim čez robove, položen na tla; v dežju potemni samo asfalt. Parkirnih mest ni narisanih (v OpenStreetMap jih ni).
 - **Razlike, ki ostanejo**: v resnici stoji ograja tik ob robni črti, v igri je med asfaltom in ograjo še pas proda (levo, ob pasu navzdol, ~1–9 m, desno 3,4–11,6 m), ker se črta ograje v fiziki ne spreminja. Na fotografijah so ob cesti tudi svetilke; izpuščene so po odločitvi 24. 12. 2026, ki je bila sprejeta, ko vira zanje še ni bilo.
 
-Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): klicev risanja 111 → 117 (največ 139 → 145), oglišč 462 → 474 tisoč (največ 661 → 643 tisoč).
+Poraba (`tests/browser/perf.test.mjs`, prej → zdaj): klicev risanja 111 → 117 (največ 139 → 146), oglišč 462 → 475 tisoč (največ 661 → 645 tisoč). Fizika, potek in širina ceste ter mesta vseh 38 čred (62 živali) so enaki kot prej.
 
 Podatke proge pripravi orodje `tools/proga/proga.py` (`python3 tools/proga/proga.py hafit --zapisi`, nastavitve v `tools/proga/proge.json`). Vire glej v `README.md` pod »Zasluge«.
