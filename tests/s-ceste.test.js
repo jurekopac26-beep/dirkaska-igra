@@ -9,6 +9,8 @@
 // tools/s-ceste-ovire.js) stop the car too, where the ground is known: Savusavu's house on the left at 1300 m.
 // The tracks' own lines open outwards past the end of a rail or a house (so that a car behind them slides along); where such a line runs over
 // level ground and nothing is drawn beside it, it is gone with the ground known (the same file, p): Koror on the left at 1540 m.
+// A steep face of the drawn ground is a wall only as far out as the tracks' own lines were measured (11 m from the asphalt, OFF_OUT): farther out
+// it is a hillside with nothing standing on it, the car drives up it and the count runs: Koror on the right at 1260 m.
 //   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu|koror]
 // @run 240 s
 // @run with ^js/core\.js$
@@ -209,6 +211,16 @@ if (want('koror')) {
   check('koror: with the track\'s own lines only it knocked against the unseen line (as before)', !!e1.wall && e1.wall.past < 9, txt(e1));
   const h = { m: 2700, side: -1, turn: 0.5, v: 18, thr: 0.6, sec: 3 }, r = ride(T, G, h), r1 = ride(T1, G, h);
   check('koror: a drawn house beside the road (left, 2700 m) stops the car as before', !!r.wall && !!r1.wall && Math.abs(r.wall.past - r1.wall.past) < 0.3 && r.max < 12, `${txt(r)}; the track's own lines: ${txt(r1)}`);
+  // 1. 1. 2027 (task 91): the drawn hillside 13 to 20 m from the asphalt (right at 1260 and 1300 m, left at 2380 and 3180 m; nothing stands on it) stopped the
+  // car as a wall, with sparks: 1260 m right at 18 m/s under 57°, a knock 15.9 m out, 2.3 m up. Farther out than the tracks' own lines were measured
+  // (OFF_OUT, 11 m) a steep face of the ground is no wall: the car drives up it and is put back at the 20 m limit, or when the count ends
+  for (const [m, side] of [[1260, 1], [1300, 1], [2380, -1], [3180, -1]]) {
+    const e = ride(T, G, { m, side, turn: 1, v: 18, thr: 0.6, sec: 4 });
+    check(`koror ${m} m ${side > 0 ? 'right' : 'left'}: the car drives on up the drawn hillside, no knock against nothing, put back at the 20 m limit`, !e.wall && e.dmg === 0 && e.put === 1 && e.pPut > 19 && e.up > 2 && e.gap < 1, `${txt(e)}, from the ground ${f2(e.gap)} m`);
+  }
+  // slowly onto the same hillside: the car stands on the steep ground past 11 m, the count of 3 s runs there (under 15 m too) and it is put back
+  const sl = ride(T, G, { m: 1260, side: 1, turn: 1, v: 6, thr: 0.25, sec: 12 });
+  check('koror 1260 m right, slowly: no knock on the hillside; the count runs on the steep ground and the car is put back', !sl.wall && sl.dmg === 0 && sl.put === 1 && sl.max > 11, txt(sl));
 }
 
 console.log(`\n${n - bad}/${n} OK`);
