@@ -57,7 +57,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [r3(N + 0.046), 0.52, 0.4], nose: [r3(N - 0.02), 0.86], intake: [r3(N + 0.046), 0.595, 0.9, 0.04], roof: [r3(xScr - 0.05), 0.5],
         pod: [r3(N + 0.004), 0.74, 0.98, 0.44], foot: 0.62, part: 'bumperF' },
       zadnje_luci: { x: r3(T + 0.012), zc: tlZ, yc: tlY, w: tlW, h: tlH, hosts: ['tailL', 'tailR'] },
-      auspuh: { x: r3(T + 0.02), y: 0.4, z: r3(w - 0.32), r: 0.032, len: 0.12, part: 'bumperR', drum: 0.35 },
+      auspuh: { x: r3(T + 0.02), y: 0.4, z: r3(w - 0.32), r: 0.032, len: 0.12, part: 'bumperR', drum: 0.35, four: { n: 12, ni: 10 } },
       vlecne_kljuke: { f: [r3(N + 0.046), 0.57, 0.26], r: [r3(T - 0.031), 0.52, 0.3] },
       lovilci_blata: { x: [r3(def.phys.a - 0.45), r3(-def.phys.b - 0.45)], z: [r3(w - 0.2), w], y: [0.58, 0.36], part: 'body' },
       antena: { x: -1.2, z: 0.3, fin: [-1.2, 0], front: [r3(xScr - 0.2), 0.3], part: 'body' },
