@@ -161,10 +161,10 @@ Samo videz; potek, višine, širina ceste in vožnja so nespremenjeni. Uporabnik
 - **Poti in priključki**: brez prečnih prog, mehki in neravni robovi, pokrit asfaltni rogelj pri 1490 m, širše ustje ozke poti pri 540 m.
 - **Igrišča za odbojko (2618 m)**: obrabljene črte in shojena zemlja. **Rob pri 2400 m**: stopnica je pod travo.
 - **Domneve**: višina evkaliptov (12–20 m), mere in obraba črt na igriščih, natančne lege klad, grmov in šopov. Fotografije kažejo okolico Cusca, ne posameznih mest ob cesti.
-- **Meritev**: NIZKA 117 klicev risanja (največ 131), 401 tisoč oglišč (največ 493 tisoč), JS 2,6 ms, brez napak strani. VISOKA: še teče.
+- **Meritev**: NIZKA 117 klicev risanja (največ 131), 401 tisoč oglišč (največ 493 tisoč), JS 2,6 ms; VISOKA 130 klicev (največ 145), 425 tisoč oglišč (največ 547 tisoč). Brez napak strani.
 - **Slike**: 12 mest suho, 420 in 1300 m v dežju in na NIZKI, 420 m ponoči; pregledane, brez vidnih napak.
-- **Testi**: povezani Node (stamp, viri, zasluge, cusco, razdelitev, spoji-main, fleet) zeleni. Brskalniški (gfx do gfx6, ograje, world do world4): še tečejo.
-- **Manjka**: izid brskalniških testov, preizkus na pravem telefonu, potrditev videza. Golden ni osvežen.
+- **Testi** (`PROGE=cusco`): zeleni stamp, viri, zasluge, cusco, razdelitev, spoji-main, fleet, gfx, ograje. Deli gfx2–6 in world2–4 za eno samo progo ne preverjajo ničesar (vse je v prvem delu). `world` je rdeč samo pri primerjavi z golden posnetkom sveta (589 → 599 mrež, 1,24 → 1,53 milijona oglišč celega sveta); ovire in tla ob cesti so enaki referenci.
+- **Manjka**: testi testne-proge, golden, lestvica, races, serpentine, vrste, smoke in memory še tečejo; osvežitev golden (`tests/golden/proge/cusco.json`), preizkus na pravem telefonu, potrditev videza.
 
 ## Raziskava za dodelavo (`dodelava/cusco`, 28. 11. 2026)
 
