@@ -72,3 +72,13 @@ Ista mesta, poletje, suho, VISOKA. V igri je zdaj možnost A.
 - `k4-632-prej.jpg` / `k4-632-potem.jpg`: polica pod zidom med krakoma ovinka je travnata, zid je nespremenjen; brez oranžnih poganjkov.
 - `k4-2200-prej.jpg` / `k4-2200-potem.jpg`: grmovje v umirjenih olivnih odtenkih, brez rdečih in oranžnih poganjkov na pobočju desno.
 - `k4-2432-prej.jpg` / `k4-2432-potem.jpg`: razgledišče; grmovje v umirjenih odtenkih, na travi manj enakomerne svetline.
+
+## P18, 5. krog: ceste in reka v kanjonu, mirnejša daljna pobočja
+
+»prej« je konec 4. kroga, »potem« konec 5. kroga; ista mesta, poletje, suho, VISOKA, kamera za avtom.
+
+- `k5-900-prej.jpg` / `k5-900-potem.jpg`: brežina levo brez visokih klinastih plošč teras; zgoraj daljno pobočje s cesto.
+- `k5-1000-prej.jpg` / `k5-1000-potem.jpg`: tanke svetle ceste po daljnih pobočjih (OpenStreetMap), rob oddaljenih teras se mehko izteče.
+- `k5-1900-prej.jpg` / `k5-1900-potem.jpg`: daljna pobočja s travo in grmovjem v zaplatah namesto enakomernih pik.
+- `k5-2200-prej.jpg` / `k5-2200-potem.jpg`: reka Nho Quế globoko v kanjonu, žadasto zelena, s prodišči.
+- `k5-2250-prej.jpg` / `k5-2250-potem.jpg`: reka in ceste z drugega mesta.
