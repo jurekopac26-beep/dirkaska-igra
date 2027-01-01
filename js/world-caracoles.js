@@ -404,7 +404,6 @@
           const o = (t + q) * 9;
           if (sop || NAS && !visoko) {   // a blade: from the tuft's foot out over its rim, its lit side up (the camera is above it; here also the low shrubs' six broad sprays, smooth brown eggs before)
             const f = (q + 0.35 * Math.sin(ax * 7.1 + q * 2.3)) / n * TAU, dx = Math.cos(f), dz = Math.sin(f), h = (ay - by) * (0.8 + 0.2 * Math.sin(az * 5.3 + q * 1.7)) * (NAS && sop ? 1.25 : 1), w = R * (sop ? NAS ? 0.36 : 0.3 : NAS ? 0.34 : 0.5), rr = R * (NAS && sop ? 1.3 : NAS ? 0.85 + 0.25 * Math.sin(az * 3.7 + q * 2.9) : 0.95), te = NAS && zel ? 0.74 : 1;   // (te: a low shrub is darker than the grass)
-           
             const V = [cx - dx * R * 0.1 + dz * w, by, cz - dz * R * 0.1 - dx * w, cx - dx * R * 0.1 - dz * w, by, cz - dz * R * 0.1 + dx * w, cx + dx * rr, by + h, cz + dz * rr];
             const lo = NAS ? [r * 0.5 * te, gr * 0.56 * te, bl * 0.56 * te] : [r * 0.72, gr * 0.72, bl * 0.72], hi = [r * te, gr * te, bl * te];
             for (let k = 0; k < 9; k++) { p[o + k] = V[k]; c[o + k] = (k < 6 ? lo : hi)[k % 3]; }
