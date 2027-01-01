@@ -835,12 +835,12 @@
       for (const [a, b, sd] of LK.paraBk || []) if ((sd > 0 ? 1 : 0) === si) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) if (!onBr[i]) nd[i] = 1; }   // (LK.paraBk: [from, to (m of the race), side]: a parapet on the coping of a retaining wall too, where the coping holds a car)
     const SL = API.sled(T, { ground: caGround, gCol: krGCol, og: need.map((nd) => Int8Array.from(nd, (v) => v - 1)) }), gMat = SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     if (LK.det) krDet(gMat, 'trava', LK.det, KRU, !!SL);
-    const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
+    const vProf = (i, side, konec) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       if (onBr[i]) return [[e + sw, -0.02], [bar - 0.45, -0.02], [bar + 0.58, -0.02], [bar + 0.62, -1.3], [bar + 0.68, -1.4]];   // (the deck out past its parapet, its edge beam)
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
-      if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the wall's coping, then the bank)
-      if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
-      const p = [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; return SL ? SL.prof(i, side, p) : p; };   // (js/world-sled.js: no trough where nothing stands)
+      if (bk[side > 0 ? 1 : 0][i] && !konec) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the wall's coping, then the bank; konec: the piece where that wall ends, its foot on the ground as at the next sample)
+      if (gAt(bar + 0.45) < (need[side > 0 ? 1 : 0][i] ? -0.5 : -2.6)) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge; under a parapet from half a metre's drop on, otherwise a pit opens between the verge and the parapet's foot)
+      const p = [[e + sw, -0.02], need[side > 0 ? 1 : 0][i] ? lift(bar + 0.3, -0.05) : lift(Math.max(e + sw + 0.6, bar - 0.7), -0.12), [bar + 0.45, Math.min(-0.42, gAt(bar + 0.45) - 0.25)], lift(bar + 1.15, -0.3), [bar + 1.9, gAt(bar + 1.9) + 0.03]]; return SL ? SL.prof(i, side, p) : p; };   // (level up to a parapet's foot; js/world-sled.js: no trough where nothing stands)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // the side roads of the map (def.stranske, package E, docs/realizem/paket-e.md), for the look only, as js/world-prelaz.js lays them: the edge line opens at their
     // mouths, the wall and the posts open there, the plants and the rocks keep off their strips. drzava (from the track's name): the country whose rules for the lines
@@ -862,13 +862,15 @@
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.88 - 0.07 * Math.exp(-((o - rl - 0.9) * (o - rl - 0.9)) / 0.6) - 0.07 * Math.exp(-((o - rl + 0.9) * (o - rl + 0.9)) / 0.6); if (Math.abs(o) > w * 0.86) k -= 0.13;
         k *= 1.05 * (0.95 + 0.1 * P.n2(T.px[i] * 0.5 + o, T.pz[i] * 0.5)); return [k, k, k * 1.02]; };   // (pale, dusty asphalt; round 15: 1.05, it was 1.16 and burnt out white in the sun)
       const wallC = LK.para.wall, copeC = LK.para.cope;
-      const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
-        a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
+      const jeZid = (pr, bar) => pr[2][1] < -2.6 || (pr[2][1] < -0.5 && pr[2][0] < bar + 0.44);   // (a profile with the wall's top flush with the verge)
+      const vCol = (i, side, si, pr, bank) => { const bar = side > 0 ? T.br[i] : T.bl[i];
+        return pr.map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
-          if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+          if (bank) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
+          const wl = jeZid(pr, bar); if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
           if (k === 4) return krGCol(x, z);
-          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); const c = krCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(), g = krGCol(x, z), t = k ? 0.9 : 0; return [lerp(c[0], g[0], t), lerp(c[1], g[1], t), lerp(c[2], g[2], t)]; })); } return a; });   // (round 10: the verge runs over into the slope's own colour, no paler strip with a straight edge)
+          const sl = k === 2 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); const c = krCol(x, z, T.hy[i] + y, 1 / l, Math.max(0, o - bar)).slice(), g = krGCol(x, z), t = k ? 0.9 : 0; return [lerp(c[0], g[0], t), lerp(c[1], g[1], t), lerp(c[2], g[2], t)]; }); };
+      const vc = [-1, 1].map((side, si) => vp[si].map((pr, i) => vCol(i, side, si, pr, bk[si][i])));   // (round 10: the verge runs over into the slope's own colour, no paler strip with a straight edge)
       const wuv = (p) => [p[0] / 10, -p[2] / 10], suv = (p) => [p[0] / 4, -p[2] / 4];
       // the road's edge and the shoulder (round 1 of the look of 27 December): the asphalt's edge ragged under the limestone gravel (0 to 0.45 m in over it), the
       // gravel uneven out from it, then the grass in tongues and patches between bare trodden places; the last column is the verge's own colour, so the ditch joins it.
@@ -897,7 +899,7 @@
             for (let k = 3; k < 7; k++) { const t = kol[k] * clamp(2.1 * P.n2(x0 * 0.075 + k * 1.3, z0 * 0.075) - 0.1, 0.25, 1), c = a[i][k][2]; a[i][k][2] = [lerp(c[0], zel[0] * u, t), lerp(c[1], zel[1] * u, t), lerp(c[2], zel[2] * u, t)]; } } }
         return a; });
       // (LK.bankina: the ditch and its bank take the verge's green over at the join and lose it on the way out, else the strip past the shoulder began in the slope's own dark tone along a ruled line)
-      if (LK.bankina) for (const si of [0, 1]) for (let i = 0; i < N; i++) { if (onBr[i] || bk[si][i] || vp[si][i][2][1] < -2.6) continue; const r = robP[si][i][6][2], o = vc[si][i], d = r.map((v, h) => v / KG - o[1][h]);
+      if (LK.bankina) for (const si of [0, 1]) for (let i = 0; i < N; i++) { if (onBr[i] || bk[si][i] || jeZid(vp[si][i], (si ? T.br : T.bl)[i])) continue; const r = robP[si][i][6][2], o = vc[si][i], d = r.map((v, h) => v / KG - o[1][h]);
         for (let k = 1; k < 4; k++) { const f = [0, 0.85, 0.45, 0.15][k]; o[k] = o[k].map((v, h) => clamp(v + d[h] * f, 0.02, 1.2)); } }
       for (let c0 = 0; c0 < N - 1; c0 += 60) {
         const gr = new GB(true), gv = new GB(true), gw = new GB(true), gl = new GB(), gs = new GB(true);
@@ -914,12 +916,13 @@
           if (LN.edge && !SR) { pq(-(w - eR + 0.2), -(w - eR), LN.edge); pq(w - eR, w - eR + 0.2, LN.edge); }
           if (LN.centre && (!LN.dash || sm % (LN.dash[0] + LN.dash[1]) < LN.dash[0])) { if (LN.double) { pq(-0.21, -0.09, LN.centre); pq(0.09, 0.21, LN.centre); } else pq(-0.07, 0.07, LN.centre); }
           for (const side of [-1, 1]) {
-            const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
+            const si = side > 0 ? 1 : 0, zk = !bk[si][i] !== !bk[si][j];   // (zk: the wall between two legs ends in this piece)
+            const qi = zk && bk[si][i] ? vProf(i, side, true) : vp[si][i], qj = zk && bk[si][j] ? vProf(j, side, true) : vp[si][j], ci = qi === vp[si][i] ? vc[si][i] : vCol(i, side, si, qi), cj = qj === vp[si][j] ? vc[si][j] : vCol(j, side, si, qj);
             const ri = robP[si][i], rj = robP[si][j];
             for (let k = 0; k < 6; k++) { const a = Pt(i, side * ri[k][0], ri[k][1]), b = Pt(i, side * ri[k + 1][0], ri[k + 1][1]), c = Pt(j, side * rj[k + 1][0], rj[k + 1][1]), d = Pt(j, side * rj[k][0], rj[k][1]);
               gs.quadUp(a, b, c, d, [ri[k][2], ri[k + 1][2], rj[k + 1][2], rj[k][2]], [suv(a), suv(b), suv(c), suv(d)]); }   // (the gravel edge and the shoulder; the deck's on a bridge)
             for (let k = 1; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i]) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
+              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && (zk || !bk[si][i])) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
               else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj && !onBr[i] && !onBr[j]) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);

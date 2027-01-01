@@ -258,6 +258,23 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('the ground stays under its asphalt', over < -0.05, `${over.toFixed(2)} m at the most`);
   let bare = 0, past = 0; out.root.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.uv) return; if (m.material === out.asphaltMat) bare++; if (m.material === out.cestaMat) { const U = m.geometry.attributes.uv; for (let k = 0; k < U.count; k++) if (U.getY(k) * 8 > T.len + 200) past++; } });
   check('it is worn as the road is, and the road before it kept its wear (js/world-cesta.js)', !bare && past > 0, `${bare} plain pieces of asphalt`);
+  // the walls between the legs of the hairpins (bk in js/world-mapileng.js) end in a clean edge: no piece of the verge hangs from the coping down past the wall's foot
+  const at = new Map(); for (let i = 0; i < T.N; i++) { const k = Math.floor(T.px[i] / 20) + ',' + Math.floor(T.pz[i] / 20); if (!at.has(k)) at.set(k, []); at.get(k).push(i); }
+  const near = (v) => { let b = -1, bd = 1e9; const gx = Math.floor(v[0] / 20), gz = Math.floor(v[2] / 20);
+    for (let u = -1; u < 2; u++) for (let w = -1; w < 2; w++) for (const i of at.get((gx + u) + ',' + (gz + w)) || []) { const d = (v[0] - T.px[i]) ** 2 + (v[2] - T.pz[i]) ** 2; if (Math.abs(T.hy[i] - v[1]) < 0.6 && d < bd) { bd = d; b = i; } } return b; };
+  // (and the verge runs level up to a parapet's foot, no groove or pit before it: the drawn ground a hand before the barrier's line)
+  const foot = new Map(), FT = []; for (const [a, b, sd] of [[448, 526, -1], [3046, 3074, -1], [752, 812, 1]]) for (let i = T.idx(T.startS + a); i <= T.idx(T.startS + b); i++) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) - 0.1), q = { i, sd, x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, y: -99 }, k = Math.floor(q.x / 4) + ',' + Math.floor(q.z / 4); FT.push(q); if (!foot.has(k)) foot.set(k, []); foot.get(k).push(q); }
+  const under = (V) => { const X = V.map(v => v[0]), Z = V.map(v => v[2]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); if (x1 - x0 > 30 || z1 - z0 > 30) return;
+    for (let gx = Math.floor(x0 / 4); gx <= Math.floor(x1 / 4); gx++) for (let gz = Math.floor(z0 / 4); gz <= Math.floor(z1 / 4); gz++) for (const q of foot.get(gx + ',' + gz) || []) { const [A, B, C] = V, D = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]); if (Math.abs(D) < 1e-6) continue;
+      const u = ((B[2] - C[2]) * (q.x - C[0]) + (C[0] - B[0]) * (q.z - C[2])) / D, v = ((C[2] - A[2]) * (q.x - C[0]) + (A[0] - C[0]) * (q.z - C[2])) / D, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; const y = u * A[1] + v * B[1] + w * C[1] - T.hy[q.i]; if (y < 0.2 && y > q.y) q.y = y; } };
+  const teeth = new Set(); out.root.traverse((m) => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || g.index || !g.attributes.color || g.attributes.position.count > 60000) return; const p = g.attributes.position;
+    for (let k = 0; k + 2 < p.count; k += 3) { const V = [0, 1, 2].map(q => [p.getX(k + q), p.getY(k + q), p.getZ(k + q)]).sort((a, b) => b[1] - a[1]); under(V); if (V[0][1] - V[2][1] < 2.2) continue;
+      const i = near(V[0]); if (i < 0) continue; const off = (v) => (v[0] - T.px[i]) * T.nx[i] + (v[2] - T.pz[i]) * T.nz[i], sd = off(V[0]) > 0 ? 1 : -1, edge = (sd > 0 ? T.br[i] : T.bl[i]) + 0.42;
+      if (Math.abs(V[0][1] - T.hy[i]) > 0.3 || Math.abs(off(V[0]) * sd - edge) > 0.25) continue;
+      if (V.some(v => V[0][1] - v[1] > 2 && off(v) * sd - edge > 0.45 + 0.05 * (V[0][1] - v[1]))) teeth.add((sd > 0 ? 'R ' : 'L ') + Math.round(i * T.ds - T.startS)); } });
+  check('the walls between the legs end in a clean edge, no tooth of the verge hangs out from them', !teeth.size, [...teeth].join(', '));
+  const pit = FT.filter(q => q.y < -0.3);
+  check('the verge runs level up to the parapets over the legs below, no pit or groove before them', FT.length > 80 && !pit.length, `${FT.length} places, ${pit.length} deeper than 0.3 m ${pit.slice(0, 6).map(q => (q.sd > 0 ? 'R ' : 'L ') + Math.round(q.i * T.ds - T.startS) + ' ' + q.y.toFixed(2)).join(', ')}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
