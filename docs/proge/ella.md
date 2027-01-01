@@ -269,15 +269,17 @@ Na NIZKI in SREDNJI je šop nizek dežnik (5 oglišč, 4 trikotniki) z rastlinam
 - 1668 m: desno od ceste ob visokem ozkem drevesu stoji gol temen stožec (deblo brez krošnje), že pred krogom;
 - 60 m: velika gladka zaplata zemlje ostane zaradi odločitve `ella-krpe` B.
 
-### P18, 2. krog (1. 1. 2027): NEDOKONČANO, ustavljeno na ukaz koordinacije
+### P18, 2. krog (1. 1. 2027)
 
-**Narejeno v kodi** (`js/world-ella.js`, trije ločeni commiti), **testi 2. kroga pa še niso tekli**; zadnja preverjena koda je 1. krog (`5211eba12`, z zapisom `bbcc2ff14`).
+**Narejeno v kodi** (`js/world-ella.js`); vključen je tudi popravek barve suhega rastja (`popravek/96-ella-rastje-0101`, glej zgoraj).
 - **Strma gozdna pobočja** (`51f50c1db`; 200, 1800, 2350 m): bolj zelena tla in podrast po pobočju (fotografiji F1 in F3). Primerki rastlin prej → potem: NIZKA 36.416 → 37.507 (+1091, samo v že obstoječih kosih), SREDNJA 47.916 → 56.302 (+8386), VISOKA 58.906 → 70.459 (+11.553). Številke v sporočilu tega commita so napačne, veljajo te.
 - **Oporni zidovi ceste** (`d7618eb8c`; 3050, 3205, 3300, 3606 m): neenaki kamni v malti namesto pravilnih vrst, sledovi vode in mah. Vrsta zidu po magistrski nalogi [Univerze Moratuwa](https://dl.lib.uom.lk/items/dd6d8d6d-8df8-44d1-970f-bef5b39613b2) (neurejeni lomljenec v malti je na Šrilanki najpogostejši oporni zid do 3 m), prebrano samo v izvlečku iskalnika, ker stran iz seje ni dosegljiva; toni, mah, velikost kamnov in zidovi nad 3 m so **ocena**. Podzidki in terase hiš so nespremenjeni (`ella-podzidek` A).
 - **Vznožje zidov med krakoma ovinka** (`ba6b88a45`; 3606 m): brez svetle reže v zidu, sive krpe, zelenih klinov in rjavih pravokotnikov.
 - Mreže in trikotniki 2. kroga: NIZKA 2497 → 2497 in 2.010.217 → 2.023.119, SREDNJA 2779 → 2785 in 2.580.934 → 2.681.376, VISOKA 3197 → 3205 in 3.013.274 → 3.151.720. Golden `world.ella` se zato spet spremeni (ni osvežen).
+- **Njive** (`a2636336`; 1668, 2000 m in drugod): vsak šop je zdaj nizka greda temne zemlje z rozetami listov (tri na VISOKI in SREDNJI, dve na NIZKI) v istih kosih, z istim številom primerkov in brez novega klica risanja. Oblika in toni so **ocena**.
+- **Deblo brez krošnje** (1668 m desno): bilo je deblo daljnega listavca, ki se je končalo v konici pod krošnjo; zdaj sega v krošnjo. Število oglišč je enako.
 
-**Manjka**:
-- njive pri 1668 in 2000 m (šopi na goli zemlji; ideja: nizka greda temne zemlje z rozetami listov v istem `IChunks`; na NIZKI je vseh šopov 689, na VISOKI 2465); deblo brez krošnje pri 1668 m (vzrok ni najden);
-- testi (`gfx`, `ograje`, `perf`, `world`, povezani v Node), čas sličice na vseh treh ravneh, živali, dež in noč na novih zidovih;
-- slike prej/potem 2. kroga: na `slike/ella-P18-0101` so štirje pari z vmesnih pregledov (`k2-…`: 1800, 2350, 3350, 3606 m), ostala mesta in NIZKA manjkajo. Barve suhega rastja pri 1100 m čakajo na odločitev uporabnika.
+**Testi 2. kroga** (samo Ella): v Nodu `ella`, `razdelitev`, `stamp`, `testne-proge`, `fleet`, `ograje`, `odhod-od-ograje` in `vzmetenje` zeleni; v brskalniku `perf` (164 klicev na sličico, največ 233; 476 tisoč oglišč, največ 652 tisoč) in `ograje` zelena, `world` rdeč samo pri zlatem posnetku `world.ella` (namerna sprememba videza, ni osvežen).
+
+**Manjka** (v teku): `gfx` do `gfx6`, `world2` do `world4`, `perf-2`, `ograje-2`, `ograje-3`, čas sličice na SREDNJI in VISOKI, dež in noč na novih zidovih, slike prej/potem.
+
