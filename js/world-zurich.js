@@ -692,14 +692,16 @@
        of some 20 m (Core.Track._buildStubs). swAt: the nearest one within m of a point (e: metres past its edge, under 0 inside; t along it, u across it); swY:
        Core's own height there, which the ground takes, and with it all that is drawn on it */
     const SW = T.stubs || [], _sp = {}, _sq = {};
-    const swAt = (x, z, m) => { let o = null; for (const S of SW) { const b = S.bb, W = S.hw + S.lim, E = S.L - 0.5; if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue;
-      for (let j = 0; j + 1 < S.n; j++) { const X = S.x[j], Z = S.z[j], dx = S.x[j + 1] - X, dz = S.z[j + 1] - Z, l = Math.hypot(dx, dz) || 1, f = clamp(((x - X) * dx + (z - Z) * dz) / (l * l), j ? 0 : -99, j + 2 === S.n ? 99 : 1), px = x - X - dx * f, pz = z - Z - dz * f, t = (j + f) * 2;
-        const e = Math.max(Math.hypot(px, pz) - W, t - E, -t); if (e < (o ? o.e : m)) o = { S, e, t, u: (pz * dx - px * dz) / l }; } } return o; };
+    const swAt = (x, z, m) => { let o = null; for (const S of SW) { const b = S.bb, W = S.hw + S.lim, E = S.L - 0.5; if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue; let D = 1e9, t = 0, u = 0;
+      for (let j = 0; j + 1 < S.n; j++) { const X = S.x[j], Z = S.z[j], dx = S.x[j + 1] - X, dz = S.z[j + 1] - Z, l = Math.hypot(dx, dz) || 1, f = clamp(((x - X) * dx + (z - Z) * dz) / (l * l), j ? 0 : -99, j + 2 === S.n ? 99 : 1), px = x - X - dx * f, pz = z - Z - dz * f, d = Math.hypot(px, pz);
+        if (d < D) { D = d; t = (j + f) * 2; u = (pz * dx - px * dz) / l; } }   // (the nearest piece of its axis, which goes on straight past both ends)
+      const e = Math.max(D - W, t - E, -t); if (e < (o ? o.e : m)) o = { S, e, t, u }; } return o; };
     const inSW = (x, z, r) => !!swAt(x, z, r);
     const swY = (S, t, u) => { const p = T.stubPt(S.k, clamp(t, 0, S.L - 0.01), _sp), q = T.query(p.x - p.tz * u, p.z + p.tx * u, S.i0, _sq); return q.deep || q.k !== S.k ? p.y : T.yAt(q); };
-    const swPad = (c) => { const w = c.S.hw, u = clamp(c.u, -w, w), g = u === c.u ? 0 : (swY(c.S, c.t, w) - swY(c.S, c.t, -w)) / (2 * w); return swY(c.S, c.t, u) + g * (c.u - u) - 0.1; };   // (the paving lies 6 cm over it)
+    const swPad = (c, h) => { const w = c.S.hw, u = clamp(c.u, -w, w), g = u === c.u ? 0 : (swY(c.S, c.t, w) - swY(c.S, c.t, -w)) / (2 * w); const E = c.S.L - 0.01, y = swY(c.S, c.t, u) + g * (c.u - u) - 0.1, e = c.t - E;
+      return e > 0 && h != null ? lerp(y + clamp((swY(c.S, E, 0) - swY(c.S, E - 6, 0)) / 6, -0.12, 0.12) * e, h, sstep(0, 14, e)) : y; };   // (the paving lies 6 cm over it; past a way's end the street goes on as it came and finds the land's own height within 14 m)
     P.pad = (x, z, h) => { if (isWater(x, z)) return Math.min(h, LAKE - 1.8 - Math.min(edgeD(x, z), 40) * 0.04);
-      const c = SW.length ? swAt(x, z, 11.5) : null; if (!c) return h; const nn = nrNear(x, z), d0 = nn.dd; if (nn.i < 0 || d0 > 1) return swPad(c);
+      const c = SW.length ? swAt(x, z, 11.5) : null; if (!c) return h; const nn = nrNear(x, z), d0 = nn.dd; if (nn.i < 0 || d0 > 1) return swPad(c, h);
       let y = h + 0.16;   // (a node under the race's own paving: 14 cm under it, lower where the ground on its way up to the next node would show through the paving)
       for (const a of [-8, 0, 8]) for (const b of [-8, 0, 8]) { const o = swAt(x + a, z + b, 11.5); if (!o || nrNear(x + a, z + b).dd <= 1) continue; const yo = swPad(o);
         for (let f = 0.1; f < 0.9; f += 0.15) { const m = nrNear(x + a * f, z + b * f); if (m.i < 0 || m.dd > 0.3) break; y = Math.min(y, (m.hn - 0.06 - yo * f) / (1 - f)); } }
@@ -2137,14 +2139,15 @@
           for (let t = 0; t <= m; t++) { const nn = nrNear(ax + (bx - ax) * t / m, az + (bz - az) * t / m); n++; if (nn.i >= 0 && Math.abs(nn.lat) < 30 && onBridgeS(nn.i * ds)) hit++; } }
         if (BR.length && hit >= n * 0.6) { r.skip = true; continue; }
         if (!P.some(([x, z]) => isWater(x, z))) continue;
-        const endY = ([x, z]) => { const c = swAt(x, z, 1); return Math.max(1.5, nrGround(x, z), c ? swY(c.S, c.t, c.u) : 0); }, y0 = endY(P[0]), y1 = endY(P[P.length - 1]), acc = [0];   // (a way over the rails leads onto the bridge at 4668 m: its deck begins at the way's height)
+        const endY = ([x, z]) => Math.max(1.5, nrGround(x, z)), y0 = endY(P[0]), y1 = endY(P[P.length - 1]), acc = [0],
+          atW = (x, z, y) => { const c = swAt(x, z, 30); return c ? lerp(Math.max(y, swY(c.S, clamp(c.t, 0, c.S.L - 0.01), c.u)), y, sstep(0, 30, c.e)) : y; };   // (a way over the rails leads onto the bridge at 4668 m: every deck there begins at the way's height)
         for (let q = 0; q + 1 < P.length; q++) acc.push(acc[q] + Math.hypot(P[q + 1][0] - P[q][0], P[q + 1][1] - P[q][1]));
         const tot = acc[acc.length - 1] || 1;
         r.deckY = (x, z) => { let bd = 1e9, bs = 0; for (let q = 0; q + 1 < P.length; q++) { const [ax, az] = P[q], [bx, bz] = P[q + 1], vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1,
-          t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < bd) { bd = d; bs = acc[q] + t * Math.sqrt(l2); } } return lerp(y0, y1, bs / tot); };
+          t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < bd) { bd = d; bs = acc[q] + t * Math.sqrt(l2); } } return atW(x, z, lerp(y0, y1, bs / tot)); };
         if (P.slice(1, -1).concat([P[0]]).some(([x, z]) => oldDeck.has(Math.round(x) + ',' + Math.round(z)))) continue;
         const W = r.W + 0.6;
-        for (let q = 0; q + 1 < P.length; q++) for (let k = 0, m = Math.max(1, Math.ceil(Math.abs(y1 - y0) * (acc[q + 1] - acc[q]) / tot / 0.15)); k < m; k++) {   // (a deck that falls: short pieces, steps of at most 15 cm)
+        for (let q = 0; q + 1 < P.length; q++) for (let k = 0, m = Math.max(1, Math.ceil(Math.abs(y1 - y0) * (acc[q + 1] - acc[q]) / tot / 0.15), swAt((P[q][0] + P[q + 1][0]) / 2, (P[q][1] + P[q + 1][1]) / 2, 30 + (acc[q + 1] - acc[q]) / 2) ? Math.ceil((acc[q + 1] - acc[q]) / 3) : 1); k < m; k++) {   // (a deck that falls: short pieces, steps of at most 15 cm)
           const [px, pz] = P[q], [qx, qz] = P[q + 1], ax = lerp(px, qx, k / m), az = lerp(pz, qz, k / m), bx = lerp(px, qx, (k + 1) / m), bz = lerp(pz, qz, (k + 1) / m), len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1) continue;
           const y = r.deckY(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
