@@ -66,6 +66,13 @@
       float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 gc = diffuseColor.rgb; float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);
         float sv = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * vGw / 61.0).g / ${av} - 1.0;
+        float dz = smoothstep(0.45, 0.56, vColor.g) * smoothstep(1.45, 1.7, vColor.r / max(vColor.g, 0.01));
+        if (dz > 0.0) {   // the slopes nobody mows: tussocks of dry grass, greener and rustier patches between them
+          float s1 = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * vGw / 23.0).g / ${av} - 1.0, s2 = texture2D(map, mat2(0.28, 0.96, -0.96, 0.28) * vGw / 5.2).g / ${av} - 1.0;
+          float sp = sv * 0.8 + s1 * 0.45;
+          gc *= 1.0 + dz * clamp(s1 * 0.5 + s2 * 1.0, -0.42, 0.3);
+          gc = mix(gc, gc * vec3(0.72, 0.95, 0.78), dz * smoothstep(0.02, 0.2, sp)); gc = mix(gc, gc * vec3(0.93, 0.8, 0.8), dz * smoothstep(0.04, 0.22, -sp));
+        }
         if (gg > 0.0) {
           float n1 = gNoise(vGw * 0.025) * 0.65 + gNoise(vGw * 0.07 + 13.1) * 0.35, n2 = gNoise(vGw * 0.045 + 57.3);
           gc *= mix(1.0, 0.84 + 0.3 * n1, gg * uPat);
@@ -76,7 +83,7 @@
         }
         gc *= 1.0 + (1.0 - gg) * clamp(sv * 0.6, -0.16, 0.16);
         if (gg < 1.0) {   // the wood's floor: litter in flecks, soft moss, thin twigs
-          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
+          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b) * (1.0 - dz), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
           gc *= 1.0 + gz * ((n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.62 * gb);
           gc *= mix(vec3(1.0), vec3(0.74, 1.04, 0.64), smoothstep(0.52, 0.72, n3 * 0.72 + n1 * 0.28) * gz * (1.0 - gg));
           vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
@@ -642,6 +649,7 @@
     // the ground's colours (multiplying the pasture map): grazed meadows in fresher and darker patches, a few hay fields, the reddish brown needle
     // floor under the spruce (the trees' canopy, G.cov; beyond 250 m the land cover alone), dry bracken and heather on the felled compartments,
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
+    const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.33, 0.345, 0.235]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -656,8 +664,13 @@
       r = lerp(r, fr, fl); g = lerp(g, fg, fl); b = lerp(b, fb, fl);
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
-      const st = sstep(0.82, 0.55, ny) * 0.7; r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
-      if (dd < 5) { const t = sstep(5, 0.5, dd) * (1 - 0.6 * fo); r = lerp(r, 1.06, t); g = lerp(g, 0.99, t); b = lerp(b, 1.02, t); }   // mown right behind the barriers
+      const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), su = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, nrDist(x, z)) * (1 - clamp(fl * 1.4, 0, 1)) * (1 - se);   // the slopes beside the track, which nobody mows: dry grass
+      if (su > 0) {   // the colours as they are (the grass picture's green divided out): straw, olive, heather and bracken in patches, earth and slate where it is steep
+        const o1 = sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.42, 0.8, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
+        const sb = SUHO[0].map((v, k) => lerp(lerp(lerp(v, SUHO[1][k], o1), SUHO[2][k], v1), SUHO[3][k], e1) * h1 / av[k]); r = lerp(r, sb[0], su); g = lerp(g, sb[1], su); b = lerp(b, sb[2], su);
+      }
+      const st = sstep(0.82, 0.55, ny) * 0.7 * (1 - su); r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
+      if (dd < 5) { const t = sstep(5, 0.5, dd) * (1 - 0.6 * fo) * (1 - su); r = lerp(r, 1.06, t); g = lerp(g, 0.99, t); b = lerp(b, 1.02, t); }   // mown right behind the barriers
       o[0] = r; o[1] = g; o[2] = b; return o;
     };
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
@@ -1599,7 +1612,7 @@
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
       const vM0 = [0.9, 0.985, 0.86], vM1 = [1.12, 0.985, 0.82];   // the mown verge: fresher and drier lengths, half in the colour of the grass behind the barrier
-      const mesaj = (a, b, t) => a.map((v, k) => lerp(v, b[k], t));
+      const mesaj = (a, b, t) => a.map((v, k) => lerp(v, b[k], t)), suh = (c) => sstep(1.45, 1.7, c[0] / Math.max(0.01, c[1])) * sstep(0.45, 0.56, c[1]);   // (suh: the ground there is the slopes' dry grass, as the shader tells it)
       const vZ = [0.47, 0.41, 0.3].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k]));   // (the bare, dusty soil in the grass picture's own terms)
       const PH = World.rastje && World.rastje.aktivna(def) ? World.rastje.prehod : null;   // (js/world-rastje.js)
       for (let c0 = 0; c0 < N; c0 += CH) {
@@ -1609,9 +1622,9 @@
           for (const side of [-1, 1]) {
             const si = side2(side), pr = spaVerge(i, side), pts = pr.map(([o, h]) => Pt(i, side * o, h)), nL = pr.length;   // the verge inside the barrier: its cross-section
             const g3 = nrGCol(pts[nL - 2][0], pts[nL - 2][2]), g4 = nrGCol(pts[nL - 1][0], pts[nL - 1][2]);
-            const vM = mesaj(mesaj(vM0, vM1, sstep(0.3, 0.7, P.n4(pts[2][0] + 37, pts[2][2] - 11))), g4, 0.6);
-            let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], 0.5)), g4];
-            if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : PH(c, g4, (pr[k][0] - oa) / ow)); }   // (Realizem G0: the soft step to the slope)
+            const sg = suh(g4), vM = mesaj(mesaj(vM0, vM1, sstep(0.3, 0.7, P.n4(pts[2][0] + 37, pts[2][2] - 11))), g4, lerp(0.6, 0.1, sg));   // (below a slope of dry grass the mown strip stays green to the barrier, the strongest edge in the picture of this track)
+            let cols = [vM, vM, vM, vM.map((v, k) => lerp(v, g3[k], lerp(0.5, 1, sg))), g4];
+            if (PH) { const oa = pr[0][0], ow = Math.max(1e-6, pr[nL - 1][0] - oa); cols = cols.map((c, k) => k === nL - 1 ? c : mesaj(PH(c, g4, (pr[k][0] - oa) / ow), c, sg)); }   // (Realizem G0: the soft step to the slope)
             {   // the look of a used verge: a worn, dusty lip along the road's edge (none where a run-off is paved; past the kerb where there is one) and the grass left longer at the barrier's foot. Three points on the same section: the ground stays where it was
               const ro = (side > 0 ? T.gravR : T.gravL)[i], e0 = w + (kerb[si][i] ? T.curbW : 0), nz = clamp(P.n3(pts[0][0] * 2.3, pts[0][2] * 2.3) + 0.5, 0, 1), vst = (o, k, c) => {   // (a point o metres out between the points k and k + 1)
                 const t = clamp((o - pr[k][0]) / Math.max(1e-6, pr[k + 1][0] - pr[k][0]), 0, 1), h = lerp(pr[k][1], pr[k + 1][1], t); pr.splice(k + 1, 0, [o, h]); pts.splice(k + 1, 0, Pt(i, side * o, h)); cols.splice(k + 1, 0, c); };
