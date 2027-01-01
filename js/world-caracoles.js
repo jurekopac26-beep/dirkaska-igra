@@ -113,7 +113,7 @@
   }
   // (1. 1. 2027) this track's ground is darker and greyer than it was: on the screen the sunlit scree came out at a mean of 168 of 255, sand rather
   // than stone. The hue is the measured one (Sentinel-2, #645e54), the darkness an estimate by photographs of the road (docs/proge/caracoles.md)
-  const CA_TON = [0.75, 0.783, 0.824], CA_ROB = [0.5, 0.487, 0.465], CA_ROB0 = [0.6, 0.57, 0.52], CA_PRAH = [0.52, 0.5, 0.455];   // (the last two: what the ground turns to beside the road, here and on the tracks that borrow this function)
+  const CA_TON = [0.75, 0.783, 0.824], CA_ROB = [0.5, 0.487, 0.465], CA_ROB0 = [0.6, 0.57, 0.52], CA_PRAH = [0.45, 0.44, 0.41];   // (the last two: what the ground turns to beside the road, here and on the tracks that borrow this function)
   /* the scree's broad streaks down the fall line (as on the real slopes: rust to purple, grey-green, paler and darker ones side by side): smooth noise of the
      place itself (no shared draws), averaged up and down the real slope, on a 10 m grid filled where it is asked. Two fields, each about -1 to 1: the hue, the lightness */
   const CA_PC = 10; let PRG = null;
@@ -314,7 +314,7 @@
   }
   // the verge's gravel picture, this track's own copy, with the mean colour that is left of it on the screen: the verge's shader takes only its light and dark
   // (js/world-sled.js), while the shared layer between the road and the land (js/world-prehod.js) took its sand brown too: a yellow strip along the edge lines
-  let caGritT = null; const caGrit = () => { if (!caGritT) { caGritT = API.vrGritTex().clone(); caGritT.avgCol = [0.95, 0.95, 0.95]; } return caGritT; };
+  let caGritT = null; const caGrit = () => { if (!caGritT) { caGritT = API.vrGritTex().clone(); caGritT.needsUpdate = true; caGritT.avgCol = [0.765, 0.775, 0.79]; } return caGritT; };
   function caWallMat(m) {
     const ob = m.onBeforeCompile, k = m.customProgramCacheKey();   // (js/world-sled.js's look of the open ground stays under it)
     m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r);
