@@ -111,6 +111,9 @@
     const k = sstep(line, line + 160, A) * sstep(0.42, 0.7, ny) * sstep(0.42, 0.66, P.c5(x, z) + 0.3 * sstep(line, line + 450, A));
     return Math.max(k, API.vrLCf(x, z, 4) * sstep(0.32, 0.6, ny));
   }
+  // (1. 1. 2027) this track's ground is darker and greyer than it was: on the screen the sunlit scree came out at a mean of 168 of 255, sand rather
+  // than stone. The hue is the measured one (Sentinel-2, #645e54), the darkness an estimate by photographs of the road (docs/proge/caracoles.md)
+  const CA_TON = [0.823, 0.847, 0.88], CA_ROB = [0.5, 0.487, 0.465], CA_ROB0 = [0.6, 0.57, 0.52];   // (the last two: what the ground turns to beside the road, here and on the tracks that borrow this function)
   function caCol(x, z, h, ny, sz, dd, sx) {   // ground colour (times the grey grit map): the scree and rock in grey-brown, banded with rust and ochre (the
     // volcanic layers of the range), pale with ash here and there, darker and banded on the steep faces; on the slopes the scree's fans and runnels down the
     // fall line (sx, sz: the ground's east and south components); straw in patches where the bunch grass grows (lc 1: thin on the scree, the tufts
@@ -135,8 +138,9 @@
     if (CAT) { const wg = Math.min(1, gr + sh), ws = Math.min(se, 1 - wg), wb = 1 - wg - ws, T0 = CAT.trava, T1 = CAT.golo, T2 = CAT.pozidano;   // (Realizem G: the
       // measured hue on the scree, the rock and the bunch grass, by WorldCover's class; the snow and the trodden verge below keep the game's own)
       R *= T0[0] * wg + T1[0] * wb + T2[0] * ws; G *= T0[1] * wg + T1[1] * wb + T2[1] * ws; B *= T0[2] * wg + T1[2] * wb + T2[2] * ws; }
+    if (NAS) { R *= CA_TON[0]; G *= CA_TON[1]; B *= CA_TON[2]; }
     const sn = caSnow(x, z, A, ny, sz); R = lerp(R, CA_SNC[0], sn); G = lerp(G, CA_SNC[1], sn); B = lerp(B, CA_SNC[2], sn);
-    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - sn); R = lerp(R, 0.6, t); G = lerp(G, 0.57, t); B = lerp(B, 0.52, t); }
+    if (dd < 4) { const t = sstep(4, 0.5, dd) * 0.45 * (1 - sn), E = NAS ? CA_ROB : CA_ROB0; R = lerp(R, E[0], t); G = lerp(G, E[1], t); B = lerp(B, E[2], t); }
     CACOL[0] = R; CACOL[1] = G; CACOL[2] = B; return CACOL;
   }
   function caGCol(x, z) {   // the terrain mesh's own vertex colour at (x, z) (bilinear over the grid vertices, each coloured as in caTileGeo)
@@ -240,6 +244,45 @@
   }
   // the verge's material, and on the retaining walls' faces (their uv's x is moved by 1000: no ground lies that far) a cast wall: panels of
   // 5 m, lifts of 1.25 m, the drains' holes with the wet run under them, streaks down from the coping. The sizes are assumptions (OpenStreetMap has no walls)
+  /* the scree this road lies in (this track only): angular stones of 5 to 80 cm lying close together, 12.8 m to a tile (2.5 cm a pixel). The shared
+     ground texture is grit of 8 cm a pixel, so near the car the ground was smooth and its relief looked like sand. r: the stone's own grey (one half
+     on average, so far off nothing changes), g: its height, b: warm or cool. Its own generator: no random draw of the track moves */
+  let caGrusT = null;
+  function caGrusTex() {
+    if (caGrusT) return caGrusT;
+    const S = 512, H = new Float32Array(S * S), C = new Float32Array(S * S), Q = new Float32Array(S * S), d = new Uint8Array(S * S * 4), r = rng(60101);
+    for (let k = 0; k < S * S; k++) { H[k] = 0.08 + r() * 0.05; C[k] = 0.36 + r() * 0.12; Q[k] = 0.5; }
+    const kamen = (px, py, rr) => {
+      const n = 5 + Math.floor(r() * 3), a0 = r() * 6.2832, ax = r() * 6.2832, fl = r() * 0.4, ton = 0.5 + (r() - 0.5) * 0.44, hue = r(), tx = (r() - 0.5) * 0.5, ty = (r() - 0.5) * 0.5, ht = Math.min(0.8, 0.14 + rr * 0.055), E = [];
+      for (let k = 0; k < n; k++) { const a = a0 + (k + (r() - 0.5) * 0.7) / n * 6.2832; E.push([Math.cos(a), Math.sin(a), rr * (0.7 + r() * 0.3) * (1 - fl * Math.abs(Math.cos(a - ax)))]); }
+      for (let v = Math.floor(py - rr - 2); v <= Math.ceil(py + rr + 2); v++) for (let u = Math.floor(px - rr - 2); u <= Math.ceil(px + rr + 2); u++) {
+        const dx = u + 0.5 - px, dy = v + 0.5 - py, k = (((v % S) + S) % S) * S + ((u % S) + S) % S; let e = 1e9; for (const q of E) e = Math.min(e, q[2] - dx * q[0] - dy * q[1]);   // (e: how far inside the nearest face)
+        const cov = clamp(e + 0.5, 0, 1); if (cov <= 0) { if (e > -1.7) C[k] *= 0.84; continue; }   // the dark gap around it
+        const g = ht * (0.55 + 0.45 * Math.min(1, e / (rr * 0.42))) + (dx * tx + dy * ty) / rr * ht * 0.5;
+        H[k] = lerp(H[k], 0.12 + g, cov); C[k] = lerp(C[k], ton * (0.95 + r() * 0.1), cov); Q[k] = lerp(Q[k], hue, cov); } };
+    for (const [n, a, b] of [[7000, 1, 2.2], [2600, 2.2, 4.2], [620, 4.2, 7.5], [120, 7.5, 12], [16, 12, 17]]) for (let k = 0; k < n; k++) kamen(r() * S, r() * S, a + (b - a) * r() * r());
+    let m = 0, q = 0; for (let k = 0; k < S * S; k++) { m += C[k]; q += Q[k]; } m /= S * S; q /= S * S;
+    for (let k = 0; k < S * S; k++) { const o = k * 4; d[o] = clamp(C[k] / m * 0.5, 0, 1) * 255; d[o + 1] = clamp(H[k], 0, 1) * 255; d[o + 2] = clamp(Q[k] - q + 0.5, 0, 1) * 255; d[o + 3] = 255; }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+    return (caGrusT = t);
+  }
+  // ... laid over a ground material by the place in the world, its stones lit by their height towards the sun. E, W: that material's own names for the
+  // relief light and for the snow (js/world-pikes.js pkGroundMat, js/world-sled.js). Not on the lowest quality: two more readings of a texture a pixel
+  function caGrusMat(m, E, W, st) {
+    if (!NAS || (API.LOD && API.LOD.tier === 0)) return m;
+    const ob = m.onBeforeCompile, k = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.caGr = { value: caGrusTex() };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaG;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec2 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;' +
+        ' vCaG = vec3( w / 12.8 + 0.35 * vec2( sin( w.x * 0.021 + w.y * 0.013 ) + sin( w.y * 0.037 ), sin( w.y * 0.019 - w.x * 0.011 ) + sin( w.x * 0.041 ) ),' +   // (bent a little, so that the tiles do not stand in rows)
+        ' 0.8 + 0.1 * ( sin( w.x * 0.083 + 2.0 * sin( w.y * 0.031 ) ) + sin( w.y * 0.097 + 2.0 * sin( w.x * 0.027 ) ) ) ); }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaG;\nuniform sampler2D caGr;').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 g = texture2D( caGr, vCaG.xy ).rgb;' +
+        ' float f = vCaG.z * ( 1.0 - ' + W + ' )' + (st ? ' * ( 1.0 - 0.75 * ' + st + ' )' : '') + ';' +
+        ' diffuseColor.rgb *= mix( vec3( 1.0 ), 2.0 * g.r * ( 1.0 + ( g.b - 0.5 ) * vec3( 0.2, 0.0, -0.16 ) ), f );\n#if NUM_DIR_LIGHTS > 0\n' +
+        ' vec3 l = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float o = length( l.xz );' +
+        ' ' + E + ' += ( g.g - texture2D( caGr, vCaG.xy + l.xz / max( o, 1e-3 ) * 0.006 ).g ) * 1.5 * min( o / max( l.y, 0.2 ), 2.0 ) * f;\n#endif\n}'); };
+    m.customProgramCacheKey = () => 'caGrus1' + k;
+    return m;
+  }
   function caWallMat(m) {
     const ob = m.onBeforeCompile, k = m.customProgramCacheKey();   // (js/world-sled.js's look of the open ground stays under it)
     m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r);
@@ -524,7 +567,7 @@
 
     /* ---- terrain tiles, the lakes (the Laguna del Inca's emerald water, two greener ponds by the river) ---- */
     const niz = NAS ? caZidTla() : null; let nFar = 0; const mouths = [];   // (the culverts' mouths [x, z, the stream's way out of it])
-    const tMat = API.pkGroundMat(), SL = API.sled(T, { ground: niz ? (x, z) => caNizG(x, z, niz) : caGround, gCol: caGCol }), gMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true });   // (SL: the verge where no barrier stands, js/world-sled.js)
+    const tMat = caGrusMat(API.pkGroundMat(), 'pkE', 'pkW', 'pkSt'), SL = API.sled(T, { ground: niz ? (x, z) => caNizG(x, z, niz) : caGround, gCol: caGCol }), gMat = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true });   // (SL: the verge where no barrier stands, js/world-sled.js)
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -599,7 +642,7 @@
        out to the walls (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), vMat = caWallMat(SL ? SL.mat() : new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true }));
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), vMat = caWallMat(SL ? caGrusMat(SL.mat(), 'slE', 'slW') : new THREE.MeshLambertMaterial({ map: gMat.map, vertexColors: true }));
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
