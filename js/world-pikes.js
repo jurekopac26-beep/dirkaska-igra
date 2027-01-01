@@ -880,7 +880,7 @@
   // a board, a banner or a sign within a car's reach falls when a car breaks its posts (P11): what fn draws into the chunks G, and its text meanwhile (PKTAB), is one piece
   let PKTAB = null;
   const pkTabla = (x, y, z, fx, fz, W, G, fn) => { const i = pkOb(x, z); if (i < 0) return fn();
-    const it = kulisa(PKOUT, W < 1.5 ? 'tabla_1' : W < 3.6 ? 'tabla_2' : 'tabla_4', x, y, z, Math.atan2(fz, -fx), i), n = G.map(g => g.P.length / 3);
+    const it = kulisa(PKOUT, W < 1.5 ? 'tabla_1' : W < 3.6 ? 'tabla_2' : 'tabla_4', x, y, z, Math.atan2(fz, fx), i), n = G.map(g => g.P.length / 3);
     PKTAB = it; try { fn(); } finally { PKTAB = null; } G.forEach((g, q) => kos(it, g, n[q])); };
   function pkPine(g, x, y, z, h, col, R, far, sp) {
     const i = far ? -1 : pkOb(x, z), kind = i >= 0 ? TRKI_PREDMETI.drevesce(h, sp === 5 ? 0.05 * h : 0) : null;
