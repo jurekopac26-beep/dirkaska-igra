@@ -732,7 +732,7 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 ## Odločitve 27. 12. 2026, videz (po odločitvi uporabnika; stran Odločitve)
 
 - **716 A:** nova svetloba, sence in stik s tlemi veljajo na vseh nezamrznjenih progah, tudi v Monte Carlu, Londonu in na Koliju.
-- **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani.
+- **717 B:** table na štartu, vmesnih točkah in cilju so platno na vrveh; na dirkališčih jih nosi nosilec z ene strani. (Nadomeščeno 1. 1. 2027: videz »mešano«, zadnji razdelek.)
 - **715 A:** novi videz Sakhirja gre na `main`.
 
 ## Odločitev 28. 12. 2026, Monaco
@@ -773,3 +773,9 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **Videz kariere (P3c do P3h)** je potrjen: kartice CIRCUIT in drugih prizorišč, slike avtov, okno za izbiro avtov in kapsula *Career*.
 - **Napisi kariere so vedno angleški**, kot ves meni, ne glede na nastavitev jezika: kartice, gumbi, vreme, okno za izbiro avtov, kapsula *Career · … · continue*, tudi decimalna pika. Napisi v dirki in v nastavitvah ostanejo po izbranem jeziku.
 - **Brezplačni del (P3i)** ima sedem dogodkov: tri CIRCUIT, tri OPEN ROADS in en RALLY. Pragovi stopenj štejejo skupni števec zvezdic (stopnje, CIRCUIT, OPEN ROADS, TRUCK DEPOT in šola); kar je že odprto, ostane odprto.
+
+## Odločitev 1. 1. 2027, videz tabel (po odločitvi uporabnika; nadomešča 717 B)
+
+- **Table »mešano«:** vmesne točke na cestah ostanejo rumeno platno na vrveh; štart na cestah je siv mrežni portal z lučkami, cilj na cestah rdeč napihljiv lok; na dirkališčih gre čez progo mrežni most (štart in cilj na isti črti). Napisi so samo START, CILJ (FINISH) in CP, pri CP še višina. Skupna koda: `js/world-table.js`, preverjanje `tests/table.test.js`.
+- **Svoj štart obdržijo** Koli, London in Monako ter stolpni portal na začetku ciljne ravnine na Aguascalientesu; testne proge ostanejo, kot so.
+- **Videz je potrjen, napis START na portalu pa večji** (kartica 37): ena rdeča tabla čez portal nad lučkami, 8,8 × 2,2 m, s črkami 1,5 m (na prvotnem platnu 1,3 m, na prvih dveh tablicah ob lučkah 0,5 m). Bere se s 110 m pred črto, lučk ne zakriva in ne sega čez stebra niti na najožji cesti.

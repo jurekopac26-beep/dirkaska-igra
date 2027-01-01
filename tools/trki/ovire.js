@@ -41,7 +41,10 @@ function meri(C, id, gostota, stopnja) {   // -> [{ x, z, r, v (višina), s, d, 
       daj({ x: e[12], z: e[14], r: Math.max(0.12, Math.min(0.45, c >= 3 ? S / c : 0.012 * h)), v: h, vrsta: 'drevo' }); } });
   // 2. stebri: ozki navpični kosi zlitih mrež (škatle, valji) skozi 0,6 in 1,6 m nad cesto; predmeti s svojo fiziko (out.props) in table ob zaviranju ne
   const PR = (out.props || []).filter(p => p && Number.isFinite(p.x) && Number.isFinite(p.z)), kosi = new Map();
-  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.visible === false || !o.geometry || !o.geometry.attributes.position || /brakeBoards|life|crowd/.test(o.name || '')) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; m4.copy(o.matrixWorld);
+  // noge napihljivega loka na cilju (js/world-table.js): cev je iz kratkih kosov in debelejša od stebra (polmer do 0,95 m), zato mere da lok sam in njegova mreža med stebre ne šteje
+  const loki = ((out.table || {}).fr || []).filter(f => f.look === 'arch' && f.mesh), cevi = new Set(loki.map(f => f.mesh));
+  for (const f of loki) for (const a of [f.aL, f.aR]) { const F = f.p.F; daj({ x: F.x + F.nx * a, z: F.z + F.nz * a, r: f.r, v: new THREE.Box3().setFromObject(f.mesh).max.y - F.y, vrsta: 'steber' }); }
+  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.visible === false || cevi.has(o) || !o.geometry || !o.geometry.attributes.position || /brakeBoards|life|crowd/.test(o.name || '')) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; m4.copy(o.matrixWorld);
     for (let t = 0; t + 2 < n; t += 3) { v[0].fromBufferAttribute(P, I ? I.getX(t) : t).applyMatrix4(m4); if (!hash.has(key(v[0].x, v[0].z))) continue; for (let a = 1; a < 3; a++) v[a].fromBufferAttribute(P, I ? I.getX(t + a) : t + a).applyMatrix4(m4);
       const y0 = Math.min(v[0].y, v[1].y, v[2].y), y1 = Math.max(v[0].y, v[1].y, v[2].y), x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z); if (y1 - y0 < 1.5 || x1 - x0 > 0.95 || z1 - z0 > 0.95) continue;
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, G = doseg(cx, cz); if (!G) continue; const Y = T.hy[G.i]; if (y0 > Y + 0.8 || y1 < Y + MIN_V || y0 < Y - 3) continue;
