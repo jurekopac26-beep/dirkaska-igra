@@ -100,6 +100,14 @@ if (want('pikes')) {
   const Tg = track('pikesg', G); check('pikesg: the same stretch is marked', !!Tg.offK && (Tg.offK[Tg.idx(Tg.startS + 210)] & 2) === 2);
 }
 
+// ---- open water within 20 m of an unfenced edge that a car would reach: the old rule stays, as by the reservoir (OFF_OLD) ----
+for (const [id, m, far] of [['savusavu', 3465, 3420], ['killar', 4150, 4100]]) if (want(id)) {
+  const G = world(id), T = track(id, G), T0 = track(id), K = T.offK;
+  check(`${id}: the stretch by the water is marked on the left only`, !!K && (K[T.idx(T.startS + m)] & 1) === 1 && !(K[T.idx(T.startS + m)] & 2) && !K[T.idx(T.startS + far)] && !T0.offK);
+  const c = ride(T, G, { m, side: -1, turn: 1, v: 12, sec: 2 }), c0 = ride(T0, null, { m, side: -1, turn: 1, v: 12, sec: 2 });
+  check(`${id} ${m} m left (the water): the ride is the same as with no ground known, bit for bit: put back by the old reach, no count`, JSON.stringify(c.rows) === JSON.stringify(c0.rows) && c.put === c0.put && c.max === c0.max && c.dmg === c0.dmg && c.cnt === 0 && c.put === 1 && c.max < 17, `${txt(c)}; before ${txt(c0)}`);
+}
+
 // ---- Mã Pí Lèng: 1740 m on the right (the user's recording), and the count on its own ----
 if (want('mapileng')) {
   const G = world('mapileng'), T = track('mapileng', G), T0 = track('mapileng');

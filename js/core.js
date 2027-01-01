@@ -3304,8 +3304,9 @@ const Core = (function () {
   // away that steeply and a wheel is OFF_DROP metres down: a fall, Car.offE, the car is put back (Race._offRoad). OFF_CUT: a line of Track.rock
   // where the ground itself stands that high over the road is the ground's own rise, not a thing drawn: dropped, the ground decides)
   // OFF_OLD: where water lies beside the road, which no car stands on, all stays as with no ground known ([from, to, side]: metres past the start
-  // line, 1 the right side; P14: along the reservoir of Pikes Peak the reach stays as it was)
-  const OFF_OLD = { pikes: [[181, 247, 1]], pikesg: [[181, 247, 1]] };
+  // line, 1 the right side; P14: along the reservoir of Pikes Peak the reach stays as it was; the sea on Savusavu's left and the river on Killar's left,
+  // the only other open water within 20 m of an unfenced edge that a car reached: elsewhere a drop, a rail or a parapet stands before it)
+  const OFF_OLD = { pikes: [[181, 247, 1]], pikesg: [[181, 247, 1]], savusavu: [[3351, 3391, 0], [3443, 3495, 0]], killar: [[4139, 4163, 0]] };
   const offAt = (trk, q) => trk.offG && !(trk.offK && trk.offK[q.i] & (q.d > 0 ? 2 : 1)) ? trk.offG : null;   // (the ground under the car, or null)
   const OFF_EDGE = 0.4, OFF_RAMP = 1.5, OFF_STEEP = 1, OFF_LIP = 0.3, OFF_DROP = 0.75, OFF_CUT = 0.45, _ow = [0, 0, 0];
   function offGround(c, trk) {
