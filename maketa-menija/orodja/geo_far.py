@@ -32,7 +32,8 @@ for tid in ids:
     xs = x0 + np.arange(n + 1) * cell; zs = z0 + np.arange(n + 1) * cell; X, Z = np.meshgrid(xs, zs)
     la, lo = G.to_ll(X, Z)
     dem = DEM(la.min() - 0.01, lo.min() - 0.01, la.max() + 0.01, lo.max() + 0.01, 13)
-    h = dem.sample(la, lo) - t['offset']
+    # (broken tiles of the height model over the sea, thousands of metres deep: the sea there, Portobelo; none of the tracks is near land that low)
+    h = dem.sample(la, lo); h = np.where(h < -10, 0.0, h) - t['offset']
     # land cover: the classes on a lat/lon grid over the same box, looked up at each node
     W = int((lo.max() - lo.min()) * 111320 * math.cos(math.radians(la.mean())) / 20); H = int((la.max() - la.min()) * 111320 / 20)
     lc = landcover(la.min(), lo.min(), la.max(), lo.max(), W, H)
