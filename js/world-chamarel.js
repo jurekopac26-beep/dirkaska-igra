@@ -14,7 +14,10 @@
   const CH_LO = new WeakMap(), CH_SENCE = { configurable: true, enumerable: true, get() { return undefined; }, set(v) { if (v) v.push(...CH_LO.get(this)); Object.defineProperty(this, 'shadowLo', { value: v, writable: true, configurable: true, enumerable: true }); } };   // (an accessor that holds nothing of the world: V8 keeps it in the shape of `out`, shared by all the tracks, docs/nestabilni-testi.md, 51)
   const { GB, IChunks, TAU, box, gable, caGround, caSlope, clamp, cone, crAt, crowdPut, cyl, ico, parkedCar, rng, vary, vrNear } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); PP = shapes = shapesOf = null; });   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)
+  API.sync.push((other) => { ({ LOD, T } = API); PP = shapes = shapesOf = null;   // (free the last build's tables at the next build, whichever world it is: O-1-31, 5)
+    if (!other) return;   // (the pictures below, 9 MB, stay for the next race here and go when another track is built)
+    for (const t of [leafT, turfT, fringeT, paveT, rockT, gabionT, colT, matT, concT]) if (t) t.dispose();
+    leafT = turfT = fringeT = paveT = rockT = gabionT = colT = matT = concT = null; });
 
   /* ---- the look: the south-west of Mauritius in the dry season's end (Sentinel-2, 4 September 2025): the dense, dark-green forest of the
      slopes, the brighter green of the cane and the grass round the village, the red-brown volcanic earth in the banks and the cuttings, dark
@@ -1390,7 +1393,7 @@
     footway(root, out, vergeAt, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st); inView(root, out, st);
-    for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
+    for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept for the next race here: as the graphics are now, not as when drawn)
     out.chamarel = st;   // (what was built: the tests)
   };
 
