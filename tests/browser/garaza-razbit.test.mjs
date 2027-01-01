@@ -27,7 +27,7 @@ async function primer({ id, izhod, kar }) {
   // (realizem=0: without the reflectors and the plate only the game adds (js/avti-realizem.js); alone: no rival knocks the car)
   const { page, errors } = await openGame(browser, srv.base + '/index.html?realizem=0', { carId: id, carV: 3, color: 2, rivals: 0 }, VEL);
   const have = {}; for (const k in DELI) have[k] = [DELI[k]];
-  const K = { v: 1, on: kar, money: 90000, cars: [id], upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) },
+  const K = { v: 1, on: kar, money: 90000, cars: [id], upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: { 'k-start': 9 }, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100), zac: 1 },   // (the start cup open: its stars)
     garage: { car: id, cars: { [id]: { deli: DELI, color: 2, stripe: true, cond: { clean: 1, body: 1, engine: 1 }, have, num: 7 } } }, skoda: {} };
   await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');   // (the store written where no game runs to write over it)
   await page.evaluate(([K, kar, id]) => { localStorage.setItem(kar ? 'tdgp-career' : 'tdgp-prosto', JSON.stringify(K)); localStorage.removeItem('tdgp-skoda'); localStorage.removeItem('tdgp-champ');

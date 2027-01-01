@@ -16,7 +16,7 @@ async function primer({ id, kar, n }) {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', { carId: id, carV: 3, color: 2, rivals: 0 }, { width: 640, height: 360 });
   if (kar) {
     await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp');   // (the store written where no game runs to write over it)
-    await page.evaluate(id => { localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 90000, cars: [id], upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) },
+    await page.evaluate(id => { localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 90000, cars: [id], upg: {}, earned: 0, races: 0, wins: 0, pot: { stopnja: 1, pokali: { 'k-start': 9 }, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100), zac: 1 },
       garage: { car: id, cars: { [id]: { deli: {}, color: 2, stripe: true, cond: { clean: 1, body: 1, engine: 1 }, have: {}, num: 7 } } }, skoda: {} })); }, id);
     await page.goto(srv.base + '/index.html'); await page.waitForFunction(() => window.__game && window.__game.S, null, { timeout: 120000 });
   }
