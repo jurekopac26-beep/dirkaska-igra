@@ -1,6 +1,6 @@
 #!/bin/bash
 # izpiše samo novosti na tabli od zadnjega pregleda; brez novosti: NIC
-S=/tmp/claude-0/s/951215434389/scratchpad; R=repos/jurekopac26-beep/dirkaska-igra; mkdir -p $S/tb; cd $S/tb
+S=/tmp/claude-0/s/985576419958/scratchpad; R=repos/jurekopac26-beep/dirkaska-igra; mkdir -p $S/tb; cd $S/tb
 L=$(cat zadnjic 2>/dev/null || echo 2027-01-01T02:27:00Z); N=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 gh api --paginate "$R/issues/2406/comments?since=$L&per_page=100" > novo.json || { echo "NAPAKA branja, čas ostane $L"; exit 1; }
 python3 - <<'P'

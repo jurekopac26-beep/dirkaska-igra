@@ -24,7 +24,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 - Brez zatikanja na NIZKI; meje risanja iz `tests/golden/perf.json` ostanejo.
 
 ## Sporočila koordinaciji
-- `send_message` na session_id `session_01WbgGzrYBWwxWiui6yL4ycg`, samo ko: končaš nalogo ali krog, potrebuješ odločitev uporabnika, ali stojiš. Največ 6 vrstic: naloga; veja; polni SHA; narejeno; manjka; testi zeleni/rdeči; veja in imena slik. Vmesnih poročil ne pošiljaj.
+- `send_message` na session_id `session_01WbgGzrECXCENaASPtJKy7g`, samo ko: končaš nalogo ali krog, potrebuješ odločitev uporabnika, ali stojiš. Največ 6 vrstic: naloga; veja; polni SHA; narejeno; manjka; testi zeleni/rdeči; veja in imena slik. Vmesnih poročil ne pošiljaj.
 - Vprašanje za uporabnika pošlji s slikami in 2–3 možnostmi, nato takoj nadaljuj z delom, ki ni odvisno od odgovora.
 - Kar odkriješ v skupni kodi ali tuji nalogi, pošlji v eni vrstici ob koncu, ne popravljaj sam.
 - Pomožnih agentov ne zaganjaj za delo, ki ga narediš sam.
