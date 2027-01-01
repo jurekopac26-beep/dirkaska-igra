@@ -1338,7 +1338,7 @@
         g.quadO(Q(-ln / 2 - 0.3, hn + rh * t0, e0), Q(-ln / 2 - 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t1, e1), Q(ln / 2 + 0.3, hn + rh * t0, e0), cb, inR); }
     }
     // (the town's offices, the art museum, the theatre: drawn among the houses below, with their measured roofs; here only where the survey has none)
-    const survK = new Map(); for (const m of marks) if (/uradna hiša|muzej|gledališče/i.test(m.lab) && !partOf.has(m.k)) { const n = ZD.bld.findIndex(b => inPoly(m.pts, b[0], b[1])); if (n >= 0 && (ZD.rf || {})[n]) survK.set(n, m); }
+    const survK = new Map(); for (const m of marks) if (/uradna hiša|muzej|gledališče|majhna cerkev|cerkev na trgu/i.test(m.lab) && !partOf.has(m.k)) { const n = ZD.bld.findIndex(b => inPoly(m.pts, b[0], b[1])); if (n >= 0 && (ZD.rf || {})[n]) survK.set(n, m); }
     const survM = new Set(survK.values());
     for (const m of marks) {
       if (m.kind === 'park') continue;
@@ -1782,7 +1782,7 @@
        eaves, the gables' in the attic), the steps between its faces (a higher wing's wall, a setback storey, a big dormer's front) ---- */
     const RFD = ZD.rf || [], rfN = (s, k) => { const d = (c) => c > 92 ? c - 36 : c - 35; return d(s.charCodeAt(k)) * 90 + d(s.charCodeAt(k + 1)); };
     // the roofs' own colours (ZD.fac.rc, two characters a house: brightness, red less green, green less blue; tools/zurich/posnetek.py, measured in the aerial image of 2025)
-    const RCM = FAC.rc || '', rcM = (n) => { if (!RCM[2 * n] || RCM[2 * n] === ' ') return null; const q = rfN(RCM, 2 * n), u = Math.floor(q / 17) % 17 / 80 - 0.075, v = q % 17 / 80 - 0.075, g = Math.floor(q / 289) / 40 - 0.3 * u + 0.15 * v; return [g + u, g, g - v]; }; let nRcM = 0;
+    const RCM = FAC.rc || '', rcM = (n) => { if (!RCM[2 * n] || RCM[2 * n] === ' ') return null; const q = rfN(RCM, 2 * n), u = Math.floor(q / 17) % 17 / 80 - 0.075, v = q % 17 / 80 - 0.075, g = Math.floor(q / 289) / 40 - 0.3 * u + 0.15 * v; return [g + u, g, g - v]; }; let nRcM = 0, nCutF = 0;
     function rfOf(n, bx, bz) {
       const s = RFD[n]; if (!s) return null;
       let k = 0; const nx = () => { const v = rfN(s, k); k += 2; return v; };
@@ -1957,7 +1957,7 @@
         const prof = [], tAt = (i) => (V[i][0] - a[0]) * tx + (V[i][1] - a[1]) * tz; let lo = 1e9, hi = -1e9;
         for (const [q, i, j] of es) { const f = M.F[q], ha = Math.max(1.5, f.h(i)), hb = Math.max(1.5, f.h(j)), fl = f.fl ? 0.45 : 0; prof.push([tAt(i) / len, ha + fl], [tAt(j) / len, hb + fl]); lo = Math.min(lo, ha + fl, hb + fl); hi = Math.max(hi, ha + fl, hb + fl); }
         const h0 = prof[0][1], h1 = prof[prof.length - 1][1], flat = hi - lo < 0.35 && prof.every(([t, h]) => Math.abs(h - h0 - (h1 - h0) * t) < 0.05); if (flat) lo = (lo + hi) / 2;
-        const bays = Math.max(1, Math.round(len / bay)), pl = len < 2 && !ch; let grw = -1, gbn = 0, dj = null; let g0 = 0; I[1] = y0 + lo / 2;
+        const bays = Math.max(1, Math.round(len / bay)), pl = (len < 2 || bay > 99) && !ch; let grw = -1, gbn = 0, dj = null; let g0 = 0; I[1] = y0 + lo / 2;
         if (gf >= 0 && lo > G0 + 1 && !pl) { const row = gf === 4 || ARC.length && len > 3 && arcAt(a, b) ? 1 : gf, [v0, v1] = gRow(row), gb = Math.max(1, Math.round(len / (gf === 4 ? 4.6 : row === 1 ? 3.8 : bay))); g0 = G0; if (row === 1) nArc++; grw = row; gbn = gb;
           const gc = gf === 0 ? col.map(v => Math.min(1, v * 0.97)) : col, w = len / gb, gq = (t0, t1, u0, u1, r) => { const [v0, v1] = gRow(r); gfl.get(a[0], a[1]).quadO(P(t0, -0.5), P(t1, -0.5), P(t1, G0), P(t0, G0), gc, I, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]); };
           if (ch) gq(0, len, ch[0], ch[1], row);
@@ -2060,10 +2060,13 @@
     out.roofAt = new Map();   // (the houses with their measured roof: how far each stands back from its place; tests/zurich.test.js)
     let nRf = 0, nRfB = 0, nCheek = 0, nFrontD = 0; const GUT = [0.3, 0.29, 0.27], COP = [0.5, 0.5, 0.48];   // (the gutters; a parapet's sheet-metal coping: a pale one stood out as a white line round the roof)
     for (const [n, m] of survK) {   // (the landmarks with a measured roof: plain plaster, a rusticated ground floor; the offices' tiles, the others' grey as before)
-      const [bx, bz] = ZD.bld[n], M = rfOf(n, bx, bz), civ = /uradna/i.test(m.lab); if (!M || rfBack(M) < 0) { console.warn('zurich: brez izmerjene strehe', n); continue; }
+      const [bx, bz] = ZD.bld[n], M = rfOf(n, bx, bz), civ = /uradna/i.test(m.lab), ch = /cerkev/i.test(m.lab); if (!M || rfBack(M) < 0) { console.warn('zurich: brez izmerjene strehe', n); continue; }
       let y0 = 1e9; for (const [x, z] of M.V) y0 = Math.min(y0, nrGround(x, z)); y0 -= 0.2; out.roofAt.set(n, [M.sx, M.sz]); nRf++;
-      const col = civ ? [0.9, 0.87, 0.8] : [0.94, 0.92, 0.86], bay = civ ? 3.6 : 4.6, fg = FH.get(bx, bz); rfWalls(M, y0, col, bay, 2, 0, fg);
-      rfRoof(M, y0, col, bay, fg, rget(bx, bz), flC.get(bx, bz), civ ? TILEB : [0.45, 0.5, 0.49], civ ? 0 : 1, [0.61, 0.6, 0.56], COP, true); }
+      const col = civ ? [0.9, 0.87, 0.8] : ch ? [0.86, 0.82, 0.74] : [0.94, 0.92, 0.86], bay = civ ? 3.6 : ch ? 1e3 : 4.6, fg = FH.get(bx, bz); rfWalls(M, y0, col, bay, ch ? -1 : 2, 0, fg);
+      rfRoof(M, y0, col, bay, fg, rget(bx, bz), flC.get(bx, bz), ch && rcM(n) || (civ ? TILEB : [0.45, 0.5, 0.49]), civ || ch ? 0 : 1, [0.61, 0.6, 0.56], COP, true);
+      // (the church on the square: its round ridge turret with the copper spire, as the surface model has it - 5 m across, the drum to 37.5 m over
+      // the lake, the spire drawn in quickly over its foot, its tip at 55 m; the small church is a modern one: level roofs, no gable, no turret)
+      if (/na trgu/.test(m.lab)) { const X = -458.1 + M.sx, Z = -746 + M.sz, f = facC.get(X, Z); cyl(f, X, 24, Z, 2.3, 13.5, 12, col, COPPER); cyl(f, X, 37.4, Z, 2.8, 2, 12, COPPER, COPPER, 1.7); cyl(f, X, 39.4, Z, 1.7, 4, 12, COPPER, COPPER, 0.9); cone(f, X, 43.4, Z, 0.9, 11.6, 12, COPPER, COPPER, 0); } }
     /* ---- three buildings of their own, measured in swisstopo's aerial picture and surface model (docs/proge/zurich.md, the 23rd round): the museum's pale
        block with its close upright ribs (right, 3790-3860 m), the wooden bathing house on its piles in the lake (right, 345-425 m; OSM's outline lies in the
        water, so the loop below leaves it out) and the car park's spiral ramp (left, 5385-5445 m). An estimate: the ribs' spacing and depth, the glass
@@ -2150,7 +2153,7 @@
       if (inMark(bx, bz) || isWater(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
       let pts = outOf.get(n) || [[Lb / 2, Wb / 2], [-Lb / 2, Wb / 2], [-Lb / 2, -Wb / 2], [Lb / 2, -Wb / 2]].map(([a, b]) => [bx + ca * a - sa * b, bz + sa * a + ca * b]);
-      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);
+      let M = CAN.has(n) ? null : rfOf(n, bx, bz), mv = M ? rfBack(M) : 0; const cutF = mv < 0 && M.flat; if (mv < 0) M = null; if (mv > 0) { pts = pts.map(p => [p[0] + M.sx, p[1] + M.sz]); nRfB++; } if (M) out.roofAt.set(n, [M.sx, M.sz]);
       const bb = behindB(pts), cut = bb.cut; pts = bb.pts;
       let ar = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; ar += a[0] * b[1] - b[0] * a[1]; }
       if (pts.length < 3 || Math.abs(ar) / 2 < 20 || Lb < 2.5 || Wb < 2.5) return;
@@ -2179,16 +2182,16 @@
       const bay = kind === 5 || st === 3 ? 4.2 : st === 2 ? 3.8 : 3.4;
       y0 -= 0.2; const nearR = Math.abs(ZD.bld[n][8]) - Math.min(Lb, Wb) / 2 < 38; REL = nearR && !hb ? { n, st, kind, h1: crH(bx, bz, 70), h2: crH(bx, bz, 71) } : null; if (M) rfWalls(M, y0, col, bay, gf, lv, fg); else wallsOf(fg, pts, y0, H, col, bay, gf, lv);
       const o = outOf.has(n) || cut ? obb(pts) : { x: bx, z: bz, L: Lb, W: Wb, ang };
-      const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = M ? M.flat ? 4 : M.man ? 3 : 1 : roofOf(n, bx, bz, big, small, kind);
+      const big = area > 900 || kind === 5 && area > 500, rg = rget(bx, bz), rs = M ? M.flat ? 4 : M.man ? 3 : 1 : cutF ? 4 : roofOf(n, bx, bz, big, small, kind); if (cutF) nCutF++;
       if (!M && rs === 4 && flatR(rg, fg, pts, y0 + H, col, bx, bz, hexC(FRC[n]))) { nFlatP++; if (FRC[n]) nRc++; }
       else if (!M && rs === 4) { const rc = [0.5, 0.5, 0.5]; box(rg, o.x, y0 + H - 0.2, o.z, o.L * 0.98, 0.8, o.W * 0.98, o.ang, col.map(v => v * 0.9), rc); if (area > 150) box(rg, o.x, y0 + H + 0.6, o.z, o.L * 0.7, 2.6, o.W * 0.7, o.ang, [0.44, 0.45, 0.46], [0.4, 0.4, 0.42]); }
-      else { const orc = hexC(FRC[n]), slM = !orc && st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7, ri = orc || slM ? -1 : Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length)), mrc = orc || FRM[n] ? null : rcM(n);
+      else { const mrc = rcM(n), orc = mrc ? null : hexC(FRC[n]), slM = !orc && st === 2 && rs === 3 && crH(bx, bz, 33) < 0.7, ri = orc || slM ? -1 : Math.floor(crH(bx, bz, 14) * (crH(bx, bz, 15) < 0.85 ? 4 : RF.length));
         let rc = orc ? orc.map((v, i) => (v + RF[0][i]) / 2) : slM ? vary(RF[4], R, 0.03) : RF[ri]; if (mrc) { rc = mrc; nRcM++; } let rh = Math.min(8, Math.min(o.L, o.W) * (0.38 + hk * 0.12)), gh = Math.min(8, o.W * (0.38 + hk * 0.12));
         // the roof's covering (tk: 0 the tiles, 1 slate, 2 sheet metal's standing seams): OSM's roof:material where tagged, else as its colour (the
         // 19th century's mansards in slate, the copper green in seams, the rest in plain tiles: Zürich's roofs are tiled but for the Gründerzeit's mansards)
-        // the houses whose roof the aerial image shows (rcM) in their own colour and its covering: green is copper, a dark grey slate, a light one sheet metal
+        // the houses whose roof the aerial image shows (rcM) in their own colour (before OSM's tags: its 'maroon' was a glaring red) and its covering: green is copper, a dark grey slate, a light one sheet metal
         let tk = mrc ? mrc[1] - mrc[0] > 0.015 ? 2 : mrc[0] - mrc[2] > 0.04 ? 0 : mrc[1] < 0.46 ? 1 : 2 : slM || ri === 4 ? 1 : ri === 5 ? 2 : 0; if (hb) { rc = [0.4, 0.42, 0.44]; tk = 2; } const rm = FRM[n] || 0, rl = rlOf(n);
-        if (rm) { nRm++; if (rm === 1) { if (tk) rc = RF[Math.floor(crH(bx, bz, 14) * 4)]; tk = 0; } else if (rm === 2) { if (!orc) rc = RF[4]; tk = 1; } else if (rm === 3 || rm === 4) { if (!orc) rc = rm === 4 ? RF[5] : [0.56, 0.58, 0.6]; tk = 2; } }
+        if (rm) { nRm++; if (rm === 1) { if (tk && !mrc) rc = RF[Math.floor(crH(bx, bz, 14) * 4)]; tk = 0; } else if (rm === 2) { if (!orc && !mrc) rc = RF[4]; tk = 1; } else if (rm === 3 || rm === 4) { if (!orc && !mrc) rc = rm === 4 ? RF[5] : [0.56, 0.58, 0.6]; tk = 2; } }
         // the attic: OSM's roof:levels (its storeys under the roof: the roof as high as they need, ~2.7 m each, a row of shed dormers); in the old
         // town (OSM's quarters of the Altstadt) half of the old houses untagged with dormers too (Približki)
         if (rl) { nRl++; const hr = Math.min(Math.min(o.L, o.W) * 0.62, rl * 2.7 + 0.4); rh = Math.max(rh, hr); gh = Math.max(gh, Math.min(o.W * 0.62, rl * 2.7 + 0.4)); }
@@ -3334,7 +3337,7 @@
     for (const [k, g] of scenN.map) { const h = sideGk.map.get(k); if (!h) { sideGk.map.set(k, g); continue; } for (const a of ['P', 'N', 'C']) { const A = g[a], B = h[a]; for (let v = 0; v < A.length; v++) B.push(A[v]); } }
     sideGk.addTo(sceneryGroup, lMat, false, true);
     crowdFinish(CR, root, out);
-    out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, measuredTrees: nMeasT, quayTrees: QT.length, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, wallHooks: nHook, stops: nStop, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, measuredRoofs: nRcM, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
+    out.stats = { life, patches: nPatch, flags: nFlag, relief: { roofs: nKit, onRoofs: nTop, walls: nRel, bay: nBay, balconies: nBalc, awnings: nAwn, rounded: nRound }, bridgeS: BR.map(([a, b]) => [Math.round(a), Math.round(b)]), deckMerged: merged.size, deckW: Math.round(nDeckW), tiles: nTiles, pavement: nVs, trees: nTrees, treeKinds: nTrK, osmCrowns: nOsmCrown, measuredTrees: nMeasT, quayTrees: QT.length, streetTrees: nStreetT, lowTrees: nLowT, buildings: nBld, realRoofs: nRf, joined: nJoin, movedBack: nRfB, dormerCheeks: nCheek, dormerFronts: nFrontD, canopies: nCan, nbHeights: nNbH, roofs: nRoof.slice(1), roofsCut: nPolyR, roofsFit: nFitR, flatOutline: nFlatP, landmarks: nMark, markParts: nPart, gableWindows: nEnd, atticWindows: nAttW, farHouses: nFar, benches: nBench, fountains: nFount, hungLamps: nHang, wallLamps: nWallL, signals: nSig, bollards: nBoll, bikeStands: nBike, platforms: nPlat, bins: nBin, postBoxes: nPost, signs: nSign, hydrants: nHyd, barriers: nBarr, quays: nQuay, streets: nStreet, tramRails: nTramS, sideCross: nCrossS, portals: nPortal, footways: nFoot, pedAreas: nPed, sideWires: nWireS, sideLines: nLineS, sideKerbs: nKerbS, sideLamps: SDL.length, sideTrees: nSideT, boats: nBoat, poles: nPole, wallHooks: nHook, stops: nStop, fans: nFans, facades: { styles: nSty, osmColour: nCol, osmLevels: nLv, osmRoofColour: nRc, osmRoofLevels: nRl, osmRoofMaterial: nRm, measuredRoofs: nRcM, cutFlat: nCutF, roofCover: nTk, dormers: nDorm, arcadeWalls: nArc } };   // (read by the tests)
     root.remove(out.tramStand);   // (hidden and shown on its own, out.tramShow: not joined with the rest)
     out.stats.lapMeshes = lapOrder(root, ORD, LOD.tier > 0);
     root.add(out.tramStand);
