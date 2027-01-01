@@ -11,6 +11,9 @@
 // level ground and nothing is drawn beside it, it is gone with the ground known (the same file, p): Koror on the left at 1540 m.
 // A steep face of the drawn ground is a wall only as far out as the tracks' own lines were measured (11 m from the asphalt, OFF_OUT): farther out
 // it is a hillside with nothing standing on it, the car drives up it and the count runs: Koror on the right at 1260 m.
+// Not checked yet (1. 1. 2027): a track's own line kept by tools/s-ceste-ovire.js wherever anything 0.3 to 3 m tall is drawn within 3 m behind it
+// (a wire fence at Koror 2719 m right, but also low bushes: Koror 705 m left, 1348 m and 1381 m both sides, 3799 m right; Hakone has many), and
+// a steep bank nearer than 11 m, still a wall (Mapileng 1415, 1515, 2307, 2387 m right side and left).
 //   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu|koror]
 // @run 240 s
 // @run with ^js/core\.js$
