@@ -6,11 +6,11 @@ Mestna in podeželska proga po današnjih cestah El Jema, mesta sredi oljčnih n
 
 - **Oblika proge:** sredinska črta iz OpenStreetMap (`tools/proga-podatki.py`, `tools/eljem/config.json`), proga in podatki okolice iz `python3 -I tools/eljem/build.py track` in `world` (ne urejaj `js/tracks/eljem.js` in `js/data/eljem.js` ročno). Širine po pravih cestah, razširjene na dirkalno širino (9,6–12 m). Višine: Copernicus DEM GLO-30 brez krošenj (Meta / WRI) in stavb (OSM), zglajene; pri d ≈ 795–1315 in 1485–1755 m Copernicus brez odbitka stavb (odločitev 23. 12. 2026, »Odgovori 23. 12.«). Medalje: serijski reli avto na avtopilotu × 1,01 / 1,06 / 1,14 (suho, dež, zima, zima z dežjem; brez snega, `noSnow`).
 - **Znamenitost:** rimski amfiteater (obris iz OSM) je ~23 m od sredine ceste pri s ≈ 857 m (d ≈ 470 m, ~10 % dirke; središče elipse ~79 m od ceste), viden s kamere za avtom ob približevanju po ulici proti njemu (s ≈ 760–840 m), ob obvozu po vzhodni strani (s ≈ 880–980 m) in v ogledalih za njim. Model je narejen v Blenderju (`tools/znamenitost/eljem.py`, bpy iz pip) po obrisu iz OSM in višinah terena (`tools/znamenitost/eljem-tla.mjs`): trije nizi arkad, hodniki med nizi, porušen del zunanjega zidu, arena; bližnji in daljni model (`assets/landmarks/eljem.glb`, `eljem-far.glb`). Pod njim ravna terasa (`js/world-eljem.js`). Dokler se model ne naloži ali če se ne more, stoji preprostejši, narejen v igri.
-- **Okolica (do ~60 m od ceste):** bele in peščene hiše samo po obrisih iz OSM (ravne strehe s parapeti; brez tlorisov nad 72 m in brez tistih, ki bi segli na cesto), kjer jih OSM nima, jih ni, oljke in palme na suhih okrastih tleh, betonske ločilne ograje mestnih cest (preprečijo padec čez rob; v ostrem ovinku pri s ≈ 915 m je ograja brez zanke). Gledalcev malo (`fewFans`). Dlje samo teren in daljno kopno.
+- **Okolica (do ~60 m od ceste):** bele in peščene hiše (od kroga 9 tudi opeka, sivi zidaki in kamen) samo po obrisih iz OSM (ravne strehe s parapeti; brez tlorisov nad 72 m in brez tistih, ki bi segli na cesto), kjer jih OSM nima, jih ni, oljke in palme na suhih okrastih tleh, betonske ločilne ograje mestnih cest (preprečijo padec čez rob; v ostrem ovinku pri s ≈ 915 m je ograja brez zanke). Gledalcev malo (`fewFans`). Dlje samo teren in daljno kopno.
 - **Stranske ulice:** 43 priključkov stranskih ulic iz OSM (dolžine in širine od 24. 12.: »Tretja faza« spodaj; 23. 12. dodanih 19 na podaljšavi od d ≈ 1528 do 4389 m; prej se je seznam končal pri 1365 m; prvih 23: 22. 12. vrnjeni: v datoteki proge je od 24. 11. ostal samo eden, ker so bili drugi izločeni kot podvojeni z nekdanjo datoteko obcestja, ki je ni več; slika prej/potem `docs/slike/dodelava/eljem-stranske.webp`), samo za videz (paket E: `stranske` v `js/tracks/eljem.js`, `World.cesta.stranske`, `docs/realizem/paket-e.md`): trak 31–64 m od proge po poteku ulice s karte, ograja proge in robna črta glavne ceste sta čez ustje prekinjeni, čez odprtino stoji vrsta oranžnih stebričkov (količkov), konec traku zbledi v tla. Širina gre po razredu, ker OSM tu nima širine ali števila pasov: ulice 5,2 m (21), glavna cesta 7,2 m (na obe strani, 2); v igri v razmerju s progo, razširjeno na dirkalno širino (9,1 m in 12,0 m). Ulice niso vozne (zaprta mestna proga); vožnja, nevidne meje in teren so nespremenjeni. Ulic v celi dolžini (55 poti iz OSM, prej v ločeni datoteki obcestja) ni več: odločitev uporabnika 24. 11. 2026 (samo priključki s količki).
 - **Imena na zaslonu:** samo opisna, 23 krajev z vrsticami komentatorja (d = metri za startom): Proti amfiteatru 40, Ravnina proti obokom 200, Zid arheološkega območja 440, Amfiteater 470, Ostri levi za areno 515, Trg ob areni 565, Levi v mesto 625, Park ob trgu 695, Glavno križišče 778, Skozi mesto 870, Bele hiše na desni 1000, Redkejše hiše 1200, Rahel vzpon 1330, Severni izhod 1420, Park na severnem robu 2130, Iz mesta 2250, Industrijska cona na levi 2420, Med polji 2650, Dolga ravnina 2900, Rahel desni 3150, Zadnji kilometer 3520, Rahel levi 3750, Rahlo navzdol k cilju 4150. Prelet (`fly`) čez 9 krajev od starta do cilja.
 - **Meni:** slika `assets/tracks/eljem.webp` in `eljem-rain.webp`, ovinek »Ob amfiteatru« (`assets/maps/corner-eljem.webm`, `tools/menu-corners.json`), kraj na globusu in obris Tunizije (`tools/menu-globe.mjs`), zastava `assets/flags/tunisia.svg`.
-- **Približki:** enotna dirkalna širina, ločilne ograje namesto pravih robnikov, višine hiš (OSM jih nima), širine stranskih ulic po razredu ceste, razporeditev dreves po pokrovnosti tal (ESA WorldCover), poenostavljen amfiteater (brez podzemnih hodnikov in notranjih prostorov, brez napisov in kipov).
+- **Približki:** enotna dirkalna širina, ločilne ograje namesto pravih robnikov (robnik in pločnik v mestu sta samo slika, krog 9), višine hiš (OSM jih nima), širine stranskih ulic po razredu ceste, razporeditev dreves po pokrovnosti tal (ESA WorldCover), poenostavljen amfiteater (brez podzemnih hodnikov in notranjih prostorov, brez napisov in kipov).
 - **Viri:** © OpenStreetMap contributors (ODbL 1.0), Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Meta / WRI High Resolution Canopy Height Maps (CC BY 4.0); glej `README.md`, »Zasluge«.
 
 ## Raziskava kraja (dodelava do ravni Pikes Peaka, 28. 11. 2026)
@@ -480,3 +480,63 @@ Odločitev uporabnika (770 C): nov videz ostane, vendar s toplejšimi barvami. S
 Cela proga vsakih 200 m (VISOKA, Normalno s cenejšimi sencami, suho, 10 parov): najslabše +3 % (5100 m), drugje do +1 %.
 
 Slike (levo `main`, desno veja): veja `slike/eljem-2712`, mapa `eljem/k1132/`.
+
+## Videz, krog 9 (1. 1. 2027): tla, pločnik, hiše, krošnje in zelenice po fotografijah
+
+Naloga P18, 1. krog. Primerjava z dvema fotografijama z odprto licenco (spodaj, **Vira**) na štirinajstih mestih s kamero za avtom; izbranih in popravljenih je pet največjih razlik. Spremenjen je samo `js/world-eljem.js`, in to samo videz: fizika, širina in potek ceste, ograje, mesta dreves, hiš in predmetov ob progi so enaki.
+
+1. **Tla** (`ejTla`, `ejTlaMat`, `colFn`): prej enakomerno rumen pesek, na fotografiji rjavkasto siva zemlja s kamenčki in suho travo. Nova slika tal (512 točk na 16 m: zemlja, 2600 kamenčkov, 420 šopov), bolj sivkasti toni, manj rumene. Odločitev 770 C velja: mesto ostaja v razponu R/B 2,1–2,8, njive okoli 3,5–3,8.
+2. **Pločnik z robnikom** (`ejPlocnik`, `PLOC`): od 430 do 1335 m na obeh straneh namesto peska ob asfaltu; robnik iz metrskih kosov, plošče 0,4 m, krpe in razpoke. Je samo slika: ne dvigne se in ne spremeni vožnje. Kjer je robnik, je rob asfalta cel (`out.cestaCelo`, bere ga `js/world-cesta.js`), trava, kamenje in prah pa ne sežejo na pločnik. Pločnik ob amfiteatru je na fotografiji ulice; da se nadaljuje po drugih pozidanih ulicah, je **domneva**. Od 1335 m naprej ga ni, čeprav so hiše ponekod še ob cesti.
+3. **Hiše** (`ejAtlas`, `WALL`, `snov`): prej skoraj vse iz enakega svetlega ometa, na obeh fotografijah mešano. Zdaj je 63 % ometanih (deset odtenkov), 14 % z zgornjim nadstropjem iz rdeče opeke med betonskimi stebri, 13 % iz sivih zidakov, 10 % iz lomljenega kamna; strehe so temnejše od stene na soncu, kot na posnetku iz zraka. Da so v kraju vse štiri vrste, kažeta fotografiji; deleži in katera hiša je iz česa, so **domneva**. Obrisi, višine in vrata so enaki; v stenah iz golih zidakov in opeke so okna prazne odprtine.
+4. **Krošnje** (`ejTreeGeo`, `ejListje`): prej svetlo zelene ploskve, na fotografijah temne gmote z drobnimi svetlejšimi vejicami. Oljke in grmi imajo zdaj temno jedro, drobne vejice in temno vznožje, deblo ima lubje, palme so sivkasto zelene. Oljke in datljeve palme so zimzelene, zato jih letni čas »jesen« ne obarva več oranžno (`noSeason`).
+5. **Zelenice in prazne parcele** (`ejTrava`, `rob`): zelenice imajo otoke nizke suhe trave z golimi mesti namesto enakomerne barve; na praznih parcelah in ob cesti so otoki plevela (663, do 60 cm) in majhni kupi kamenja (168). Oboje je na posnetku iz zraka; mesta so **domneva**.
+
+**Trava po 1. krogu (popravek):** prva različica je bila preveč živo zelena (park pri 2130 m: 39 % zelenih točk, nasičenost 0,40). Predloga je vrt ob amfiteatru na posnetku iz zraka: otoki nizke trave med golo zemljo, 9 % zelenih točk, nasičenost 0,33, R/B 2,28. Zdaj so v igri otoki sivkasto zelene, olivne in slamnate trave na shojeni zemlji: 9 %, 0,35, R/B 2,51. Koordinate slike se z mestom rahlo ukrivijo (`n1`, `n2` pri `uv`), ker se je vzorec 5 m na NIZKI videl kot mreža. Isto sliko imajo vse tri zelenice (pas ob amfiteatru pri 430 m, vrt pri 690 m, park pri 2130 m), zato so bolj suhe vse tri. Da je trava v parku enaka kot v vrtu ob amfiteatru, je **domneva**. Število kosov in oglišč je enako.
+
+**Izmerjeno** na istih izsekih slik prej in zdaj (SREDNJA, sonce, 1688 × 780; sRGB, v oklepaju R/B v linearnih barvah). Stolpec »V resnici« je izmerjen na fotografijah; osvetlitev ni enaka, zato velja razmerje, ne svetlost.
+
+| Mesto | Kaj | V resnici | Prej | Zdaj |
+|---|---|---|---|---|
+| 300 m | tla levo | prazne parcele 1,75–1,93 | 199/162/114 (3,38) | 163/135/102 (2,77) |
+| 470 m | tla desno | zemlja ob amfiteatru 1,72 | 235/198/137 (3,29) | 202/170/128 (2,73) |
+| 470 m | pas ob asfaltu | svetel pločnik, sivkast | 235/196/134 (3,44), pesek | 192/172/145 (1,85), pločnik |
+| 545 m | trg pred amfiteatrom | 1,64 | 223/199/169 (1,85) | 223/199/169 (1,85), brez spremembe |
+| 690 m | vrt | vrt ob amfiteatru 2,28 | 180/161/118 (2,50) | 160/137/99 (2,80) |
+| 778 m | zgornje nadstropje iz opeke | 3,23–4,25 | 201/192/178 (1,42), omet | 195/135/100 (3,86) |
+| 1000 m | tla levo | zemlja med hišami 1,41 | 233/198/138 (3,18) | 198/167/126 (2,71) |
+| 1000 m | krošnja oljke | 1,98–2,66, temna | 118/132/92 (1,73) | 83/88/61 (1,86) |
+| 1237 m | streha | 1,59–1,77, temnejša od stene | 232/206/176 (1,85) | 208/181/151 (2,01) |
+| 1800 m | stranska ulica | okoli 1,5 | 121/118/104 (1,40) | 130/118/99 (1,81) |
+| 2130 m | park | vrt ob amfiteatru 2,28 | 171/160/112 (2,51) | 144/132/94 (2,51) |
+| 2130 m | krošnja oljke | 1,98–2,66, temna | 151/165/102 (2,36) | 105/109/66 (2,66) |
+| 2420 m | tla levo | prazne parcele 1,75–1,93 | 220/182/128 (3,31) | 192/159/118 (2,90) |
+| 2900 m | njiva desno | ni na fotografijah (770 C: 3,5–3,8) | 217/171/114 (4,10) | 189/147/103 (3,80) |
+| 3750 m | njiva desno | ni na fotografijah (770 C: 3,5–3,8) | 224/178/119 (4,03) | 203/159/108 (3,95) |
+
+**Kaj še ostaja:** tla so po odločitvi 770 C toplejša kot na teh dveh fotografijah; strehe so še malo pretople (2,01 namesto 1,59–1,77); kamen amfiteatra je malo pretopel (krog 6). Stranske ulice so zdaj toplejše kot na fotografiji (1,8 namesto okoli 1,5), ker se morajo ujemati s tlemi, in imajo oster rob. Na fotografiji ulice ob amfiteatru ni črt na cesti; črte ostanejo po odločitvi uporabnika (»vse ceste naj imajo črte«).
+
+**Za vzdrževanje:** skupna senca dreves na NIZKI (`treeShadow` v `js/world.js`) prepozna krošnjo po zeleni barvi (zelena več kot 8 % nad rdečo in modro). Sivkasto zelene krošnje bi izgubile pravo senco, zato so barve dreves zgrajene za `EJ_ZEL` (1,1) bolj zelene, material pa to vrne; na sliki se ne vidi.
+
+**Vira** (samo predloga za videz in barve, sliki nista v igri; prenos drugih fotografij je Wikimedia Commons samodejnemu odjemalcu zavrnila, zato sta samo dve):
+
+- iz zraka: [Amphithéâtre d’El Jem vue aerienne (2023) 2.jpg](https://commons.wikimedia.org/wiki/File:Amphith%C3%A9%C3%A2tre_d%E2%80%99El_Jem_vue_aerienne_(2023)_2.jpg), avtor Skander zarrad, 15. 9. 2023, licenca [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/);
+- ulica ob amfiteatru: [El Jem street.jpg](https://commons.wikimedia.org/wiki/File:El_Jem_street.jpg), avtor Andrew Skudder, 17. 2. 2009, licenca [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+
+**Pred združitvijo na `main`** morata v »Zasluge« (ločen PR, `docs/zasluge/eljem.md` in `node tools/zasluge.mjs`). Besedilo za konec vrstice »Videz El Jema«: »; od 1. 1. 2027 še za tla, pločnik z robnikom, stene, strehe, krošnje in zelenice:« in obe zgornji navedbi.
+
+### Meritve kroga 9 (1. 1. 2027)
+
+Izhodišče `2664cb22` (`zbirna/krog16`) proti veji, 844 × 390, kamera za avtom, programsko risanje, izmenično prej/zdaj/prej/zdaj, boljša od dveh meritev na mesto. Razlika v %, v celici suho / dež:
+
+| Mesto | NIZKA | SREDNJA |
+|---|---|---|
+| po 28 s vožnje | −3 / +3 | −2 / −1 |
+| po 56 s | −3 / +2 | −1 / −1 |
+| po 84 s | +3 / −4 | −1 / +5 |
+| po 112 s | −7 / +1 | +3 / +1 |
+
+Klici risanja na sliko (povprečje mest) na NIZKI 108 → 109, na SREDNJI 120 → 120; oglišča 166 → 177 tisoč in 208 → 235 tisoč. `perf.test.mjs` (NIZKA, 844 × 390): zelen, 115 klicev (meja 160), 212 tisoč oglišč (meja 389 tisoč).
+
+**Referenčne vrednosti**, ki se spremenijo (ne osvežene): v `tests/golden/proge/eljem.json` odtis sveta (`world`): kosi 761 → 768, oglišča 772.332 → 939.009, skupini `-:MeshLambertMaterial` in `ao:MeshBasicMaterial` (senca pri tleh ob novem kamenju). Zato je `world.test.mjs` do osvežitve rdeč; na izhodišču je zelen. Dirke in simulacija (`golden.test.js`) so enake.
+
+Slike prej/zdaj: veja `slike/eljem-P18-0101`.
