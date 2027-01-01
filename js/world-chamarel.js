@@ -707,6 +707,31 @@
     st.footway = +((i1 - i0) * T.ds).toFixed(1);
   }
 
+  /* ---- the crowd fence at CP4 (the user's decision of 1. 1. 2027): the spectators stand where the builder puts them (js/world-prelaz.js, 2.4 m and more
+     beyond the barrier's line), now behind a row of crowd barriers, galvanised steel, 2.5 x 1.1 m on two flat feet, its ends turned away from the road so that
+     nobody drives in behind it. Drawn at every graphics level and on every race day's level; a car stops at it (def.rock: tools/chamarel-ovire.mjs takes the
+     panels from st.cpFence). [the side, metres after the start line where the straight row begins, its panels, the panels of each turned end] ---- */
+  const CPF = { rows: [[-1, 3989.2, 13, 2], [1, 3986.5, 10, 1]], ex: 1.8, step: 2.56 };   // (ex: metres beyond the barrier's line: behind the portal's poles; clear of the side roads at 3983 and 4016 m)
+  function cpFence(scen, st) {
+    const STEEL = [0.66, 0.68, 0.7], G = caGround; st.cpFence = [];
+    const panel = (a, b) => {   // from a to b, [x, z]; level as in reality, on its own feet
+      const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, rot = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(rot), s = Math.sin(rot), y = (G(a[0], a[1]) + G(b[0], b[1])) / 2 - 0.02, g = scen.get(x, z);
+      for (const h of [0.16, 1.05]) box(g, x, y + h, z, 2.5, 0.045, 0.045, rot, STEEL, null, true);
+      for (const d of [-1.23, 1.23]) { box(g, x + c * d, y, z + s * d, 0.045, 1.09, 0.045, rot, STEEL, null, true); box(g, x + c * d * 0.82, y, z + s * d * 0.82, 0.06, 0.05, 0.56, rot, STEEL, null, true); }
+      for (let k = -4; k <= 4; k++) box(g, x + c * k * 0.246, y + 0.18, z + s * k * 0.246, 0.025, 0.88, 0.025, rot, STEEL, null, true);
+      st.cpFence.push([a[0], a[1], b[0], b[1]]);
+    };
+    for (const [sd, m0, k, w] of CPF.rows) {
+      const at = (m) => { const q = crAt(T.startS + m), o = sd * ((sd > 0 ? q.br : q.bl) + CPF.ex); return [q.px + q.nx * o, q.pz + q.nz * o, q.nx * sd, q.nz * sd]; }, N = [at(m0)];
+      for (let m = m0; N.length <= k; m += 0.02) { const p = at(m), e = N[N.length - 1]; if (Math.hypot(p[0] - e[0], p[1] - e[1]) >= CPF.step) N.push(p); }
+      for (let j = 0; j < k; j++) panel(N[j], N[j + 1]);
+      for (const [e, f] of [[N[0], N[1]], [N[k], N[k - 1]]]) {   // the ends, 45 degrees outwards
+        const l = Math.hypot(e[0] - f[0], e[1] - f[1]), ux = (e[0] - f[0]) / l + e[2], uz = (e[1] - f[1]) / l + e[3], u = CPF.step / Math.hypot(ux, uz);
+        for (let j = 0; j < w; j++) panel([e[0] + ux * u * j, e[1] + uz * u * j], [e[0] + ux * u * (j + 1), e[1] + uz * u * (j + 1)]);
+      }
+    }
+  }
+
   /* ---- the viewpoint and the cane, after the rest of the road is built ---- */
   /* ---- the rock and the walls. The island is old basalt that weathers to red-brown clay and ferralitic soil: the cuts and the steep slopes show broken
      dark rock with that earth in its joints and in whole lenses. The road authority's repair of this climb (2020-2022) held the slopes with baskets of
@@ -1388,6 +1413,7 @@
     shoulder(root, out, vergeAt, excluded, st);
     carParks(scen, root, out, pulls, st);
     footway(root, out, vergeAt, st);
+    cpFence(scen, st);
     st.dan = danLevel(); if (st.dan) raceDay(scen, out, CR, excluded, st.dan, st);
     foliage(root, out, st); st.walls = rocks(root, out, tMat); turf(root, out, tMat, st); farLod(root, out, st); inView(root, out, st);
     for (const t of [turfT, paveT, rockT, gabionT, colT, matT]) if (t && t.anisotropy !== (LOD.tier ? 4 : 1)) { t.anisotropy = LOD.tier ? 4 : 1; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }   // (the pictures are kept from track to track: as the graphics are now, not as when drawn)
