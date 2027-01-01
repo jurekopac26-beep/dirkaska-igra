@@ -47,7 +47,8 @@ function razred(T, props, floor, kand, velik) {
     const list = props.filter(p => Math.hypot(p.x - c.x, p.z - c.z) < 45); list.tla = props.tla;
     const a = vozi(T, list, floor, c, true);
     const ok = velik ? a.vmin < 0.35 * V0 && a.hit > 0 && a.dmg > 0 : a.zbit && a.vpo > 0.6 * prosto.vpo;
-    if (!velik && !ok && a.zbit && props.some(p => p.kind === 'trdno' && Math.hypot(p.x - c.x, p.z - c.z) < 5)) { poskusi.push('nedosegljivo ' + c.m + ' m (trdna stvar tik za njim)'); continue; }
+    if (!velik && !ok && props.some(p => p.kind === 'trdno' && Math.hypot(p.x - c.x, p.z - c.z) < 0.15)) return { izid: 'NAPAKA', n: kand.length, poskusi: poskusi.concat(c.m + ' m: lahka stvar in trdna na istem mestu') };   // (ista stvar dvakrat)
+    if (!velik && !ok && props.some(p => p.kind === 'trdno' && Math.hypot(p.x - c.x, p.z - c.z) < 5)) { poskusi.push('nedosegljivo ' + c.m + ' m (trdna stvar tik ob njem)'); continue; }   // (med skalami ali debelimi drevesi: avto zadene najprej nje)
     poskusi.push(`${c.kind} ${c.m} m d ${c.d.toFixed(1)}: ${((velik ? a.v : a.vpo) * 3.6).toFixed(0)} km/h (prosto ${((velik ? prosto.v : prosto.vpo) * 3.6).toFixed(0)}), najmanj ${(a.vmin * 3.6).toFixed(0)}, škoda ${a.dmg.toFixed(3)}${velik ? '' : a.zbit ? ', zbit' : ', stoji'}`);
     if (ok) return { izid: 'ok', n: kand.length, poskusi };
     if (!velik || a.near < 3.5) return { izid: 'NAPAKA', n: kand.length, poskusi };   // (avto je prišel do stvari, izid pa ni pravi)

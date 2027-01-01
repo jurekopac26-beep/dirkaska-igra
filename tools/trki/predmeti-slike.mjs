@@ -31,6 +31,7 @@ const SC = {
   'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'hakone-drevo': { proga: 'hakone', m: 9522, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a big tree of the general forest: the car stops)
+  'ngorongoro-drevo': { proga: 'ngorongoro', m: 2561, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a thick tree 12 m from the road: with --prosto, as with driving off the road)
   'ngorongoro-drevesce': { proga: 'ngorongoro', m: 1077, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.6, 2.1, 3.0] },   // (a small tree of the world's own planting, one of an instanced lot)
   'killar-znak': { proga: 'killar', m: 466, vrsta: 'tabla_1', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
@@ -97,7 +98,8 @@ function run(o) {
   }
   const vrste = {}; for (const b of R.props || []) vrste[b.kind] = (vrste[b.kind] || 0) + 1;
   let trdnih = 0; if (R.trdni) { const seen = new Set(); for (const l of R.trdni.values()) for (const q of l) seen.add(q); trdnih = seen.size; }
-  const kosi = (R.props || []).filter(b => b.kosR).map(b => ({ kind: b.kind, najdenih: b.kosR.reduce((s, r) => s + r.I.length, 0), od: b.kos.length / 3, mrez: b.kosR.length }));
+  const kosi = (R.props || []).filter(b => b.kosR).map(b => ({ kind: b.kind, najdenih: b.kosR.reduce((s, r) => s + r.I.length, 0), od: b.kos.length / 3, mrez: b.kosR.length, premik: +Math.hypot(b.x - b.home[0], b.y - b.home[1], b.z - b.home[2]).toFixed(2), nagib: +(2 * Math.acos(Math.min(1, Math.abs(b.qy * b.home[3] + b.qw * b.home[4]))) * 57.3).toFixed(0),
+    inst: b.kosR.filter(r => r.im).map(r => +Math.hypot(r.im.instanceMatrix.array[16 * r.k + 12] - r.M0.elements[12], r.im.instanceMatrix.array[16 * r.k + 13] - r.M0.elements[13], r.im.instanceMatrix.array[16 * r.k + 14] - r.M0.elements[14]).toFixed(2)) }));   // (premik, nagib: how far the piece is from where it stood and how much it has turned; inst: how far each of its drawn instances has moved)
   return { cilj_predmet: cilj, vrste, trdnih, kosi, frames, stran: side, cilj: [+X.toFixed(2), +Z.toFixed(2)], sirina: +(2 * T.w).toFixed(2), ograja: +bar.toFixed(2), cv: Core.TX.cv, meje, predmetov: R.props ? R.props.length : 0, budnih: R.props ? R.props.filter(b => !b.sleep && !b.dead).length : 0, info: Render.info ? Render.info() : null };
 }
 
