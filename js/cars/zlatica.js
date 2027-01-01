@@ -79,6 +79,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       vzmeti: { in: 0.17, top: 0.74 }, amortizerji: { in: 0.17, top: 0.74 }, stabilizatorji: { in: 0.17, floor: 0.22 }, dim_gum: {},
     },
     look: {
+      frames: { unseen: '360,1358,-393 360,1364,-291 360,1370,-63 360,1370,63 360,1364,291 360,1358,393 1150,906,-740 1520,865,-750 1520,866,-740 1150,906,740 1520,865,750 1520,866,740 -990,1078,-820 -990,1207,-746 -990,1078,820 -990,1207,746 790,950,-822 790,975,-787 -220,325,-852 -220,319,-852 -220,346,-852 -220,354,-852 790,950,822 790,975,787 -220,325,852 -220,319,852 -220,346,852 -220,354,852', max: 30 },   // (room for the panes' frames: tools/okvirji-sip.js)
       budget: { inner: 1420 }, budgetHi: { inner: 1770 },   // (the inner block's limit, Normalni / Visoki, 20 over every car's 1400 / 1750 for the rear doors' cards, the user's decision 24. 12.: the cabin, the engine bay and the underbody's parts for the garage's view from below, all in few faces; drawn only once a door opens, a pane breaks or a part is off)
       hi: true,   // (Nastavitve · Detajli avtov: Visoki: the small details at the end of build, the driver, the tyres in 64)
       body: { engine: [1.4, 0.72],   // (where a burning engine's fire comes from: the cover's top)
