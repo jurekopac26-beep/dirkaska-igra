@@ -309,7 +309,7 @@ Samo videz in samo asfalt (`pikes`); makadam (`pikesg`) ostane, kot je. Os, šir
 - **Gledalci** stojijo v skupinah po nekaj ljudi s praznim prostorom vmes, ne več v strnjenih vrstah. Gledalcev ob cesti je zdaj 269 na asfaltu in 428 na makadamu (izmerjeno v igri 25. 12. 2026, `crowdN`, kot ju izpiše `world.test.mjs`); po 2. krogu jih je bilo na asfaltu 663. Tabori, redarji in osebje ostanejo. Razporeditev je ocena, ne meritev.
 - **Makadamske stranske ceste in odstavališča** (300–360, 540, 1040–1060, 1520–1560, 1980–2040, 2940–2960, 3100–3120, 3980–4020 m; lega iz OSM) imajo zrnat pesek in mehak rob. Prej so bile gladke ploskve z ostrim robom.
 - **Ribnik** pri 240 m: obala je zdaj v tleh namesto gladke ploskve z ostrim robom, bele lise na vodi so le še blagi odsevi.
-- **Oblak** med 4140 in 4440 m ne leži več čez cesto.
+- **Oblak** med 4140 in 4440 m ne leži več čez cesto. (Od 1. 1. 2027 po naročilu uporabnika spet leži čez cesto, med 4010 in 4520 m, na asfaltu in makadamu; barva ponoči in v dežju iz »Pripomb pregleda« ostane.)
 - **Fotoaparati** ob cesti brez človeka so odstranjeni.
 - **Tabla vrha** (2. krog, `becab9b15`) je preverjena v suhem, dežju in ponoči: napis je berljiv, sprememb ni.
 - **Stranska cesta pri 350 m**: kamen na posnetku stoji 1,2 m zunaj roba makadama, zato ostane.
