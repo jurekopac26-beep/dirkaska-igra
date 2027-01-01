@@ -75,11 +75,11 @@
     // the gendarmerie's patrol car (the national roads outside the towns are theirs): light, a green band along its sides, the light bar (blue).
     // (Assumed: no licensed source found gives the livery; docs/proge/ghoufi-dan-dirke.md)
     const gendarme = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02, c = Math.cos(rot), s = Math.sin(rot);
-      parkedCar(g, p.x, y, p.z, rot, GEND2, 2); box(g, p.x, y + 0.52, p.z, 4.42, 0.15, 1.83, rot, GEND, null, true);
+      parkedCar(g, p.x, y, p.z, rot, GEND2, 2, undefined, true); box(g, p.x, y + 0.52, p.z, 4.42, 0.15, 1.83, rot, GEND, null, true);
       box(g, p.x - c * 0.87, y + 1.32, p.z - s * 0.87, 2.3, 0.03, 1.38, rot, GEND2, null, true);   // (the roof light: the stock car's may be black)
       box(g, p.x - c * 0.25, y + 1.34, p.z - s * 0.25, 0.2, 0.11, 1.15, rot, [0.2, 0.36, 0.8], [0.3, 0.5, 1], true); };
     // the ambulance of the civil protection: a white van, a red band, a light bar
-    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4); const c = Math.cos(rot), s = Math.sin(rot);
+    const ambulance = (p, rot) => { const g = G(p), y = lowY(p, 1.2) + 0.02; parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true); const c = Math.cos(rot), s = Math.sin(rot);
       box(g, p.x - c * 0.4, y + 1.83, p.z - s * 0.4, 3.7, 0.03, 1.48, rot, WHITE, null, true);   // (the roof white)
       box(g, p.x, y + 0.82, p.z, 4.62, 0.2, 1.93, rot, PCIV, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.13, 1.2, rot, [0.9, 0.9, 0.92], [0.4, 0.5, 1], true); };
     const toilet = (p, col) => { const g = G(p), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox);

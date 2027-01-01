@@ -48,7 +48,7 @@
         for (const q of [-1.7, 0, 1.7]) { const [qx, qz] = P(-1.4 + q); box(g, qx, y + 1.6, qz, 1.5, 1.3, 2.54, hd, [0.74, 0.74, 0.76], null, true); } }
     };
     const ambulance = (g, x, y, z, hd) => {   // a white ambulance van, a red band, blue lights on the roof
-      parkedCar(g, x, y, z, hd, WHITE, 4);
+      parkedCar(g, x, y, z, hd, WHITE, 4, undefined, true);
       box(g, x, y + 0.78, z, 4.62, 0.2, 1.94, hd, RED, null, true); box(g, x, y + 1.86, z, 0.22, 0.13, 1.2, hd, BLUE, BLUE, true);
     };
     const free = (x, z, r) => !excluded(x, z) && nrSlope(x, z) < 0.3 && K.nrNear(x, z).dd > r;

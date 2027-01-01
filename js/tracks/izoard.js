@@ -47,7 +47,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [184, 193, 208], wet: { cs: [220, 231, 248] }, winter: { cs: [213, 224, 241], wet: { cs: [263, 276, 297] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer road over a famous col: cars and campers, many motorbikes, hardly a coach or a truck, and cyclists all the way up
-    traffic: { mix: [0.52, 0.16, 0.02, 0.28, 0.02], bike: 600 },
+    traffic: { mix: [0.8, 0.16, 0.02, 0, 0.02], bike: 600 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#203c80', text: '#f4f6f0' }, escTo: 'Na prelaz',   // (and the results of an escape: 'Na prelaz v ...')
     // the col's obelisk (OpenStreetMap: historic=memorial, memorial=obelisk; [x, z], ~28 m east of the road at the top): a plain stone obelisk, no inscription
@@ -84,7 +84,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, up to the Col d'Izoard!", "And they're off! Eighteen hairpins to the col!", "The race is on! The pack charges up through the larches!"],
       introPassTT: ["Welcome to {track}! Eighteen hairpins, just you and the clock.", "Here we are at the foot of the hairpins. {cps} checkpoints between you and the col.", "Welcome to {track}! No rivals this time, only the clock and the mountain."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Up to the col!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: cars, campers, motorbikes and cyclists both ways. Just you and {rival}, first to the col wins!", "Here we are in the forest above Le Laus. A duel with {rival} through the summer traffic. Mind the cyclists in the hairpins!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: cars, campers and cyclists both ways. Just you and {rival}, first to the col wins!", "Here we are in the forest above Le Laus. A duel with {rival} through the summer traffic. Mind the cyclists in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the col without getting caught!", "Here we are at the foot of the hairpins, and the lights are already flashing. Five kilometres to the top. Do not stop!"],
       escaped: ["You made it to the col! The police will have to wait for another day!", "Escaped! Over the Col d'Izoard and away!"],
       summitRecord: ["At the col! A new personal best, {time}!", "Record run! {time} up all eighteen hairpins!", "What a climb! New personal best, {time}!"],

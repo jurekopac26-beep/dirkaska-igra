@@ -14,7 +14,7 @@
                   car's middle on the left (the number plate there: PEŠČENJAK's; none: in the middle, the valance's cut-out round them);
                   round: { x: [x0, x1], z }  the centre exits' pipes (12, 15) round the differential and the tank's foot: at |z| z from x0 to x1 (JELEN's; none: straight forward from the tips);
                   drumW: how far out the silencer reaches, a share of |z| (1.15; a side pipe's: in under the sill); pair: how far apart the twin
-                  tips of 14 are, a share of |z| (0.14); straight: the straight pipe's (6) front end's x (-0.2)
+                  tips of 14 are, a share of |z| (0.14); four: { n, ni } how many sides 14's four thin tips and their inner walls have on Visoki (14: TERENEC's fewer, within its budget); straight: the straight pipe's (6) front end's x (-0.2)
      prtljaznik:  { x: [x0, x1], glass, w, part }   the lid: the main loft's top from x0 (its rear edge) to x1 (its front edge; a hatch: the
                   tailgate's panel under its window), glass: where the window above it ends (a hatch's: its frame, the lexan; none: a boot lid),
                   w its half width; part: the lid's; face: [x, y0, y1], the lid on the tail's upright panel instead of the loft's top (its x, from
@@ -165,8 +165,8 @@
       // a tip at z: radius r, its outer colour, the rim (its end) and, inside, a second wall (inner: its colour) a little out of it
       const hang = (x, y, z, r) => { if (m.hang != null) { const y0 = y + r * 0.5, y1 = m.hang + 0.004; K.rect(x, (y0 + y1) / 2, z, 0.02, y1 - y0, BLK, { dir: '-x' }); } };   // (hang: its rubber hanger up to a high floor: a flat strap, seen from behind)
       const tip = (z, r, col, o) => { o = o || {}; const x = X - (o.out || 0), y = Y + (o.dy || 0);
-        K.exhaust(x, y, z, r, o.len || L, { col, hole: o.inner ? (o.rim || col) : HOLE, n: q }); hang(x + (o.len || L) * 0.6, y, z, r);
-        if (o.inner) K.exhaust(x - 0.005, y, z, r * 0.74, 0.04, { col: o.inner, hole: HOLE, n: q }); };
+        K.exhaust(x, y, z, r, o.len || L, { col, hole: o.inner ? (o.rim || col) : HOLE, n: o.n || q }); hang(x + (o.len || L) * 0.6, y, z, r);
+        if (o.inner) K.exhaust(x - 0.005, y, z, r * 0.74, 0.04, { col: o.inner, hole: HOLE, n: o.ni || o.n || q }); };
       // an oval tip (rx across, ry up), its end slanted; in its colour, dark inside
       const oval = (z, rx, ry, col, o) => { o = o || {}; const k = seg(K, 12), ring = (x, sc) => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2; return [x, Y + Math.sin(a) * ry * sc, z + Math.cos(a) * rx * sc]; });
         K.skin([ring(X + (o.len || L), 1), ring(X, 1)], col, null, HOLE); hang(X + (o.len || L) * 0.6, Y, z, ry);
@@ -197,7 +197,7 @@
         case 11: drum(DK, 1.15, 1.15); pipe(L_, STEEL); pipe(R_, STEEL); oval(L_, 0.058, 0.034, CHR); oval(R_, 0.058, 0.034, CHR); valve(L_ * VZ); valve(R_ * VZ); break;   // z loputo
         case 12: drumC(DK); if (m.round) { past(-1, STEEL); past(1, STEEL); } else { pipe(C - 0.09, STEEL); pipe(C + 0.09, STEEL); } if (!C) cut(DELI.centreCut(12) * 2); tip(C - 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); tip(C + 0.08, 0.045, [0.16, 0.16, 0.17], { inner: CHR, rim: [0.3, 0.3, 0.32], out: 0.02 }); break;   // dirkalni, sredinski
         case 13: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); tip(L_, 0.045, TIB, { inner: TIP, rim: TIG }); tip(R_, 0.045, TIB, { inner: TIP, rim: TIG }); break;   // titanov cel sistem
-        case 14: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_ * (1 - PR), L_ * (1 + PR), R_ * (1 - PR), R_ * (1 + PR)]) tip(z, 0.032, TIB, { rim: TIG, inner: TIP }); valve(L_ * (m.valve ? 1 - PR : 0.6)); valve(R_ * (m.valve ? 1 - PR : 0.6)); break;   // titanov z loputo
+        case 14: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_ * (1 - PR), L_ * (1 + PR), R_ * (1 - PR), R_ * (1 + PR)]) tip(z, 0.032, TIB, Object.assign({ rim: TIG, inner: TIP }, K.hi && m.four)); valve(L_ * (m.valve ? 1 - PR : 0.6)); valve(R_ * (m.valve ? 1 - PR : 0.6)); break;   // titanov z loputo
         case 15: drumC(TI); if (m.round) past(-1, TI); else pipe(C, TI); if (!C) cut(DELI.centreCut(15) * 2); tip(C, 0.068, TIB, { inner: TIG, rim: TIP, out: 0.025 }); break;   // titanov, dirkalni
         case 16: drum(TI, 1.15, 1.15); pipe(L_, TI); pipe(R_, TI); for (const z of [L_, R_]) { tip(z, 0.054, CF, { inner: TIB, rim: CF2, len: 0.16 }); K.exhaust(X + 0.16, Y, z, 0.04, 0.08, { col: TI, n: q }); } break;   // titanov s karbonskimi konci
       }
@@ -288,7 +288,7 @@
     const r = m.r && ma && DELI.twinExhaust(K.fitted.auspuh) && Math.abs(m.r[2]) <= Math.abs(ma.z) ? [m.r[0], m.r[1], Math.sign(m.r[2]) * Math.min(Math.abs(m.r[2]), Math.abs(ma.z) - 0.17)] : m.r;
     // at a tow point (end: 1 the front, -1 the rear; dir: the way out of the face), in the bumper's part
     const lamp = K.fitted && K.fitted.relijske_luci, podF = lamp && ((m.underPod && DELI.podLamps && DELI.podLamps(lamp)) || (m.behindLamps && DELI.noseLamps && DELI.noseLamps(lamp)));   // (underPod: none in front behind a pod; behindLamps: behind any lamps in front of the nose)
-    const lipF = m.behindLip && DELI.frontLip && DELI.frontLip(K.fitted && K.fitted.aero);   // (behindLip: none in front behind the kit's lip)
+    const lipF = m.behindLip && DELI.frontLip && DELI.frontLip(K.fitted && K.fitted.spojler_spredaj);   // (behindLip: none in front behind the kit's lip)
     const at = (end, fn) => { const p = end > 0 ? (podF || lipF ? null : m.f) : r; if (p) K.part(end > 0 ? m.partF || 'bumperF' : m.partR || 'bumperR', () => fn(p[0], p[1], p[2], end)); };   // (partF, partR: a car without bumpers' parts)
     // a strap: a loop of webbing out of the bumper, folded flat, down from the tow point; its stitching; its plate
     const strap = (x, y, z, d, w, col) => { K.box(x + d * 0.009, y - 0.1, z, 0.012, 0.12, w, 0, col, col);
@@ -342,8 +342,8 @@
   // ================================================================ lovilci_blata: the flaps behind the wheels (the rear ones; 11 .. 16 all four)
   // (zF, yF: the front flaps' own place across and heights, none: the rear's z, y; HROŠČ's short wings end low behind the front wheels, high behind the rear)
   function lovilciBlata(K, n, m, M) {
-    const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.aero;
-    const xF = DELI.skirts && DELI.skirts(K.fitted.aero) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the aero kit's skirts)
+    const all = n >= 11, P = K.paint, S = K.strp, ma = M && M.def.mounts && M.def.mounts.spojler_strani;
+    const xF = DELI.skirts && DELI.skirts(K.fitted.spojler_strani) && ma && ma.sill ? Math.max(m.x[0], ma.sill[1] + 0.02) : m.x[0];   // (the front ones ahead of the garage's skirts)
     // (parts: [front left, front right, rear left, rear right], each flap in a part of its own as the car's stock ones, rubber: no dents)
     const fp = (ax, sd, fn) => m.parts ? K.part(m.parts[ax * 2 + (sd > 0 ? 1 : 0)], fn, { noDent: true }) : fn();
     K.part(m.part || 'body', () => {
@@ -377,7 +377,7 @@
           }
         });
       }
-      if (n >= 15 && m.sill) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps)
+      if (n >= 15 && m.sill && !(K.fitted.spojler_strani && ma && ma.sc)) for (const sd of [-1, 1]) { const [xa, xb, y, z] = m.sill;   // (the sills' guards: a black plate along each, between the flaps; none where the garage's sliders take their place, sc)
         K.box((xa + xb) / 2, y, sd * z, xb - xa, 0.07, 0.012, 0, n === 16 ? [0.12, 0.12, 0.13] : BLK); }
     });
   }

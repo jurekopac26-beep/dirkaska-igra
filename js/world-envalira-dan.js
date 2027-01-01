@@ -87,7 +87,7 @@
       let nv = 0, nt = 0, wc = null;
       for (const [x, z] of spots) {
         if (nv < 6) { const rot = rot0(x, z), c = Math.cos(rot), s = Math.sin(rot), g = scen.get(x, z), vx = x + c * 2.6, vz = z + s * 2.6, y = foot(vx, vz, 5, 2, rot) + 0.02;
-          parkedCar(g, vx, y, vz, rot, pick(VANS), 4);
+          parkedCar(g, vx, y, vz, rot, pick(VANS), 4, undefined, true);
           const tx = x - c * 2.4, tz = z - s * 2.4, ty = foot(tx, tz, 4, 2, rot), tc = pick(TARP);   // the trailer: a flat deck, a car under a tarp
           box(g, tx, ty + 0.35, tz, 4.0, 0.12, 1.9, rot, STEEL, STEEL, true); box(g, tx, ty, tz, 1.3, 0.36, 1.7, rot, POLE, null, true);
           box(g, tx, ty + 0.47, tz, 3.7, 0.55, 1.75, rot, tc, lite(tc, 1.08), true); box(g, tx - c * 0.2, ty + 1.02, tz - s * 0.2, 1.8, 0.4, 1.5, rot, tc, lite(tc, 1.12), true);

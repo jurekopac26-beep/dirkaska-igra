@@ -31,7 +31,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 39,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~170 m of road past the line
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Samoa: cars and pick-ups
     // above all, the open-sided buses between Apia and the south coast, a few lorries and motorbikes
-    traffic: { mix: [0.55, 0.2, 0.1, 0.05, 0.1], bike: 4000 },
+    traffic: { mix: [0.6, 0.2, 0.1, 0, 0.1], bike: 4000 },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Tiapapate',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
     names: [

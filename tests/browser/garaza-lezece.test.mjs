@@ -107,7 +107,7 @@ let click = null;
   await clicks(C, 1280, 800, 14, click); await clicks(C, 1920, 1080, 18, click);
 
   // 7. Too low or too narrow for the whole menu.
-  for (const [w, h, el, fits] of [[800, 600, 'hauba'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'aero', 1], [1366, 633, 'nalepke']]) { await size(w, h);
+  for (const [w, h, el, fits] of [[800, 600, 'hauba'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'spojler_spredaj', 1], [1366, 633, 'nalepke']]) { await size(w, h);
     const R = await page.evaluate(async () => { const K = GarageKlik, root = K.M.root, bad = []; let n = 0; K.M.meni(); await __still(); const parts = K.M.moji().map(g => g[2]);
       // (where they are laid out: the panel still fades in when a part is opened by itself)
       const look = (e) => { const box = (s) => root.querySelector(s).getBoundingClientRect(), L = box('.gk-list'), over = Math.round(Math.max(...['.gk-sk', '.gk-glava', '.gk-cip', '.gk-moz', '.gk-vec'].map(box).filter(b => b.height).map(b => Math.max(L.top - b.top, b.bottom - L.bottom))));
@@ -118,7 +118,7 @@ let click = null;
     T.check(`${w}×${h}: with any part open, in the menu or by itself, all of it is in the panel and the two buttons are free`, R.parts > 15 && R.n === 2 * R.parts - 1 && !R.bad, J(R));
     const at = (s) => page.evaluate((s) => { const e = document.querySelector('#g-klik ' + s); e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2]; }, s);
     const money = () => page.evaluate(() => __garage.S.money), was = await money(), group = await page.evaluate((el) => GarageKlik.M.moji().findIndex(g => g[2].includes(el)), el), path = [];
-    for (const s of ['.gk-tog', `[data-a="sk:${group}"]`, `[data-a="del:${el}"]`, '[data-a="k:1"]', '.gk-gl']) { await click(...await at(s)); path.push(await page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el, GarageKlik.M.st.k])); }
+    for (const s of ['.gk-tog', `[data-a="sk:${group}"]`, `[data-a="del:${el}"]`, '.gk-moz button:nth-child(2)', '.gk-gl']) { await click(...await at(s)); path.push(await page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el, GarageKlik.M.st.k])); }
     await page.evaluate(() => __still()); const now = await money(); T.check(`${w}×${h}: a mouse buys a part (the menu, its group, the part, a tile, the button)`, now < was, J({ el, was, now, path }));
     // (a row longer than the panel: with a mouse the wheel moves it aside; `fits`: at this size no row is, by more than a few points)
     const row = fits ? null : await page.evaluate(() => { const r = [...document.querySelectorAll('#g-klik .gk-sk, #g-klik .gk-cip')].find(r => r.scrollWidth > r.clientWidth + 1); if (!r) return null; r.scrollLeft = 0; window.__row = r; const b = r.getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2, r.className, r.scrollWidth, r.clientWidth]; });

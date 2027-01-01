@@ -57,7 +57,7 @@
    }
   },
   "silkeborg/formula/cs": {
-   "digest": "0bc1ca0fc45bec50c4839085",
+   "digest": "661420ad69f935f480167e5f",
    "lead": 3439.3,
    "car0": [
     -85.19,
@@ -71,7 +71,7 @@
    }
   },
   "silkeborg/lm/cs": {
-   "digest": "36890f6d04d44fd9d32ccaab",
+   "digest": "03604fe1445d80e8dce420bd",
    "lead": 3378.8,
    "car0": [
     -136.2,
@@ -153,16 +153,16 @@
  },
  "world": {
   "silkeborg": {
-   "meshes": 419,
-   "verts": 388930,
+   "meshes": 439,
+   "verts": 432307,
    "instances": 5598,
    "props": 53,
    "crowd": 57,
-   "world": "9d668833",
+   "world": "d5755418",
    "propsHash": "d61a2a40",
    "floor": "b257d9ee/4536",
    "groups": {
-    "-:MeshLambertMaterial": "3db0ac95",
+    "-:MeshLambertMaterial": "2fb72d93",
     "pesek:MeshLambertMaterial": "410c9159",
     "poti:MeshLambertMaterial": "d78f16a7",
     "fences:MeshLambertMaterial": "478761cb",
@@ -171,7 +171,7 @@
     "crowd:MeshLambertMaterial": "3757bdf9",
     "jet smoke:MeshBasicMaterial": "684b759b",
     "flags:MeshLambertMaterial": "86e85a73",
-    "ao:MeshBasicMaterial": "c9b23087",
+    "ao:MeshBasicMaterial": "221ad86e",
     "roadwear:MeshLambertMaterial": "e6258dec",
     "worn:MeshLambertMaterial": "e147b12e",
     "brakeBoards:MeshLambertMaterial": "3bac1d29",
@@ -186,7 +186,9 @@
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "podrast-tla:MeshLambertMaterial": "58026d97",
     "zaslon-okvir:MeshLambertMaterial": "6c30ee84",
-    "zaslon-slika:MeshBasicMaterial": "286334af"
+    "zaslon-slika:MeshBasicMaterial": "286334af",
+    "parkirani-blizu:MeshPhongMaterial": "c73230d3",
+    "parkirani-dalec:MeshPhongMaterial": "93269dcd"
    }
   }
  }

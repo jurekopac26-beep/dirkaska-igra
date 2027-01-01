@@ -41,7 +41,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 35,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~170 m of narrow road past the line, the big vehicles' parking (36 the most it took)
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the mountain above Sarajevo:
     // the cars above all, the vans, the bus up to the top now and then, a few motorbikes, hardly a lorry; the cyclists of the city on the climb
-    traffic: { mix: [0.7, 0.14, 0.05, 0.08, 0.03], bike: 2500 },
+    traffic: { mix: [0.78, 0.14, 0.05, 0, 0.03], bike: 2500 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Mimo Draguljca',
     // the course flyover before a time trial (Render.pkFly, as Katu-Jaryk's): [metres after the start line (-1: the finish), caption]

@@ -387,7 +387,7 @@
   // the parked cars of the car parks (as Vršič's)
   function caCar(g, x, y, z, rot, col) {
     const c = Math.cos(rot), s = Math.sin(rot);
-    parkedCar(g, x, y, z, rot, col);   // (the car: parkedCar in js/world.js)
+    return parkedCar(g, x, y, z, rot, col);   // (the car: parkedCar in js/world.js; true = one of the race's own cars stands here, P12)
   }
   // the knockable roadside posts: white with a black top, the tall orange snow poles from Portillo's height on (col 1)
   function caProps(out, spots, prof) {

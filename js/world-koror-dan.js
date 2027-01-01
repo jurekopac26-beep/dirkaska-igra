@@ -87,9 +87,9 @@
     };
     const lightbar = (g, p, rot, y, len) => { const c = Math.cos(rot), s = Math.sin(rot), h = (len || 1.2) / 4;   // red and blue, the US pattern
       box(g, p.x - s * h, y, p.z + c * h, 0.22, 0.12, h * 2, rot, [0.88, 0.88, 0.9], RED, true); box(g, p.x + s * h, y, p.z - c * h, 0.22, 0.12, h * 2, rot, [0.88, 0.88, 0.9], [0.2, 0.36, 0.95], true); };
-    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 0);   // the police car: a saloon (as on the island's photos), white, a blue band, the light bar; no lettering
+    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 0, undefined, true);   // the police car: a saloon (as on the island's photos), white, a blue band, the light bar; no lettering
       box(g, p.x, y + 0.5, p.z, 4.42, 0.13, 1.83, rot, BLUE, null, true); lightbar(g, p, rot, y + 1.32, 1.2); };
-    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.9], 4);   // the ambulance: white, a red band
+    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, [0.93, 0.93, 0.9], 4, undefined, true);   // the ambulance: white, a red band
       box(g, p.x, y + 0.78, p.z, 4.62, 0.16, 1.95, rot, RED, null, true); lightbar(g, p, rot, y + 1.84, 1.2); };
     const fireTruck = (p, rot) => { const y = lowY(p, 1.6) + 0.02, g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot);   // the fire service's small truck: red, a white band, a cab and a box
       box(g, p.x + c * 1.9, y + 0.35, p.z + s * 1.9, 1.9, 1.75, 2.2, rot, RED, lite(RED, 1.1), true); box(g, p.x - c * 0.9, y + 0.35, p.z - s * 0.9, 3.7, 2.1, 2.3, rot, RED, lite(RED, 1.08), true);

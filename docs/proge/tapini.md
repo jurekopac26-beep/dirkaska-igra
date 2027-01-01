@@ -412,6 +412,28 @@ Samo `js/world-tapini.js`. **Vzrok**: listje, ki na 280 m zapolni polovico slike
 
 NIZKA na 100 m ostaja tik nad ciljem (prej v isti meritvi +13 %). `tests/vzmetenje.test.js` za Tapini ni merilo: pregrade so tik ob cesti, do tal zunaj nje avto ne pride (0 od 364 mest), zato pade tudi na `main`. Slike: veja `slike/tapini-2712`, mapa `k1077/`. Golden ni posodobljen.
 
+## Videz, krog 8: primerjava s fotografijami in satelitom (1. 1. 2027, veja `proge/tapini-P18-0101`)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine ceste, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah podrobnosti). Fotografije te ceste še vedno ni; zgled za videz so proste fotografije podobnih gozdnih cest in gozda drugje v Papui Novi Gvineji in na Novi Gvineji (naslovi in licence: `docs/zasluge/tapini.md`), nobena ni v igri. Barve so izmerjene na Sentinel-2 (2022–2025), velikosti krošenj na karti višin krošenj (Meta in WRI, 2024).
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| 20, 60, 337, 604 m, krošnje ob cesti | ploščati dežniki iz veliko manjših šopov, vmes temne vrzeli; premer 3 do 18 m, polovica pod 6 m | fotografije; karta višin krošenj | gladke krogle z enim zvezdastim vzorcem, vse enako velike | krošnje iz poganjkov različnih velikosti, temne v sredini, z zajedami v robu; tri velikosti, pet odtenkov listja |
+| vsa mesta, zelena | rdeča proti zeleni 0,51–0,54, modra proti zeleni 0,47–0,50 | Sentinel-2 | 0,24–0,40 in 0,07–0,14, »neonsko« zelena | 0,44–0,60 in 0,21–0,37 |
+| 20, 200, 430 m, podrast | praproti, plazeče rastline, širokolistno grmičje in suha stebla v zaplatah | fotografije | enakomerna preproga zvezdic | zaplate štirih vrst rastlin z različnimi toni |
+| 250, 517 m, pobočje čez sotesko | drobno, lisasto, sivo olivno; krošnje 3 do 17 m | Sentinel-2; karta višin krošenj | enake celice s temnimi obrobami | krošnje treh velikosti, osvetljene z ene strani |
+| 390, 430 m, pod cesto | sklenjen gozd | Sentinel-2; ESA WorldCover | razmazane proge in gola svetla zaplata | sklenjen gozd; na SREDNJI in VISOKI prava drevesa pod zadnjimi 400 m |
+| 100, 337 m, cesta v senci | temno sivo rjavo blato, moker sijaj | fotografije | skoraj črna, kot asfalt | rjavo blato; barva na soncu je ista |
+| 390–850 m v dežju, pod cesto | moker gozd je enakomerno temen | **domneva** (fotografij v dežju ni) | svetla drevesa pred temnim gozdom | drevesa in gozd za njimi imajo isti ton |
+| 390, 850, 930 m, reka | temna voda, pena ob skalah, prod | Copernicus DEM (lega); pena in prod **domneva** | svetel, zmečkan trak | temna voda s penastimi nitmi, prodom in skalami, širina se spreminja; breg zarasel |
+| 100, 337 m, pandani, banane, grmi | olivno zeleni, zamolkli | fotografije | rumeno zeleni | mirnejša zelena |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, prej → zdaj): VISOKA 60 m 176/885 → 174/888, 280 m 181/829 → 188/868, 517 m 175/827 → 182/872, 20 m 226/1039 → 225/1038 (že prej nad 900 tisoč); NIZKA 20 m 151/593 → 157/602, 60 m 155/641 → 155/629, 280 m 147/550 → 147/538.
+
+**Ostaja, ker je v skupnih datotekah**: pri 70 m desno spodaj skupni teren za ~0,2 m gleda skozi izrisani breg; plasti megle (`js/render.js`) režejo krošnje in bledijo dno soteske; robovi senc na cesti so oglati (581, 645, 677 m); na NIZKI je druga stran soteske prazna. `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, mapa `krog1/` (pari z istih mest, seznam v `slike.md`). **Golden ni posodobljen** (`world` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).

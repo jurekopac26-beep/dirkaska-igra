@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: {cs:[155,163,175],wet:{cs:[187,196,211]},winter:{cs:[181,190,205],wet:{cs:[221,231,249]}}},
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // road to the border: many minibuses and motorbikes (the boda-bodas), lorries, few private cars, cyclists with their loads
-    traffic: { mix: [0.18, 0.30, 0.08, 0.30, 0.14], bike: 1500 },
+    traffic: { mix: [0.26, 0.43, 0.11, 0, 0.2], bike: 1500 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1f3f7a', text: '#f4f6f0' }, escTo: 'Do Kisora',   // (and the results of an escape: 'Do Kisora v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines }; the HUD's English: js/lang.js, Lang.place)
@@ -63,7 +63,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, along the ridge!", "And they're off! Up to the gap!", "The race is on! The pack charges between the terraces!"],
       introPassTT: ["Welcome to {track}! Over the gap, just you and the clock.", "Here we are on the ridge above Kabale's valleys. {cps} checkpoints between you and the finish.", "Welcome to {track}! No rivals this time, only the clock and the hills."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the gap!", "And you're away! Over the top and down!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: minibuses, motorbikes and lorries both ways. Just you and {rival}, first to the finish wins!", "Here we are in the Kigezi hills. A duel with {rival} through the traffic. Mind the motorbikes in the bends, and keep left!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: minibuses, cars and lorries both ways. Just you and {rival}, first to the finish wins!", "Here we are in the Kigezi hills. A duel with {rival} through the traffic. Mind the lorries in the bends, and keep left!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get over the gap without getting caught!", "Here we are on the ridge, and the lights are already flashing. Five kilometres to go. Do not stop!"],
       escaped: ["You made it over the gap! The police will have to wait for another day!", "Escaped! Over Kanaba and away!"],
       summitRecord: ["At the finish! A new personal best, {time}!", "Record run! {time} over the gap!", "What a run! New personal best, {time}!"],

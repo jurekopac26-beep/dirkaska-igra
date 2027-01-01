@@ -38,7 +38,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // medal times of the time trial (s), dry and in the rain, in summer and in winter: the stock rally car on the autopilot x 1.01 (gold), 1.06 (silver), 1.14 (bronze) (cs: arcade physics)
     medals: {cs:[83,87,94],wet:{cs:[98,102,110]},winter:{cs:[95,100,107],wet:{cs:[116,121,130]}}},
     // the traffic of the open road (the duel, the run from the police): the share of each kind of vehicle [car, van, bus, motorbike, truck], a cyclist every so many metres each way
-    traffic: { mix: [0.5, 0.22, 0.08, 0.16, 0.04], bike: 2500 },
+    traffic: { mix: [0.66, 0.22, 0.08, 0, 0.04], bike: 2500 },
     police: { label: 'POLICE', band: '#1d3c78', text: '#ffffff' }, escTo: 'Do obalne ceste',
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
     names: [

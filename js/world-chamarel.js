@@ -1447,10 +1447,10 @@
     const control = (s, side, col) => {   // a control: the canopy with its table and two marshals, a board on the road's edge
       const p = pt(s, side, 4.2); if (!off(p, 1)) return; canopy(p, col); table(pt(s, side, 3.4)); man(pt(s - 0.7, side, 3.9), HIO); man(pt(s + 0.8, side, 4.1), HIY, 0); man(pt(s + 3, side, 1.4), HIO, 5);
     };
-    const vehicle = (s, side, ex, col, kind) => { const p = pt(s, side, ex); if (!off(p) || vrNear(p.x, p.z).dd < 2.2) return false; parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot, col, kind); n.pieces++; return p; };
-    const ambulance = (s, side, ex) => { const p = vehicle(s, side, ex, WHITE, 4); if (!p) return; const g = scen.get(p.x, p.z), y = lowY(p, 1.2) + 0.02;
+    const vehicle = (s, side, ex, col, kind, stay) => { const p = pt(s, side, ex); if (!off(p) || vrNear(p.x, p.z).dd < 2.2) return false; parkedCar(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 0.02, p.z, p.rot, col, kind, undefined, stay); n.pieces++; return p; };
+    const ambulance = (s, side, ex) => { const p = vehicle(s, side, ex, WHITE, 4, true); if (!p) return; const g = scen.get(p.x, p.z), y = lowY(p, 1.2) + 0.02;
       box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, p.rot, RED, null, true); box(g, p.x, y + 1.84, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.3, 0.45, 0.9], true); };
-    const rescue = (s, side, ex) => { const p = vehicle(s, side, ex, RED, 5); if (!p) return; box(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 1.6, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.95, 0.6, 0.1], true); };
+    const rescue = (s, side, ex) => { const p = vehicle(s, side, ex, RED, 5, true); if (!p) return; box(scen.get(p.x, p.z), p.x, lowY(p, 1.2) + 1.6, p.z, 0.22, 0.12, 1.2, p.rot, [0.9, 0.9, 0.92], [0.95, 0.6, 0.1], true); };
 
     /* A: the side roads shut (tape across the mouth, red-and-white barriers, cones, the »no entry« board, a marshal; a police officer at the
        bigger ones), the radio points about every kilometre, the rescue vehicle and the ambulance behind the start */

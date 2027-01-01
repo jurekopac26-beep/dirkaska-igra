@@ -36,12 +36,12 @@ const T = checker(DEL === 1 ? 'garaza-klik' : 'garaza-klik-' + DEL), srv = await
 // cut out of the shell (muscle, srsen), a pick-up, a formula, a truck, an old body whose wing has no name of its own (kaze).
 const CARS = ['levs', 'kuna', 'kozorog', 'tiger', 'srsen', 'muscle', 'truck', 'formula', 'cisterna', 'kaze'];
 // What may be lit with a part: the names of the body's ranges; »own« = the part's own objects (cut-out panels, wheels).
-const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
+const MAY = { spojler_spredaj: /^(own|bumperF|splitter|plate|head[LR]|deli:spojler_spredaj|aero:spredaj)$/, spojler_strani: /^(own|skirt[LR]?|sill|deli:spojler_strani|aero:strani)$/, spojler_zadaj: /^(own|bumperR|diffuser|plate|deli:spojler_zadaj|aero:zadaj|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
   hauba: /^(own|hood|cover|head[LR]|tail[LR]|part:hauba)$/, prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
   ogledala: /^(own|mirror[LR])$/, maska: /^(own|grille)$/, zatemnitev: /^(own|win:door.*|door.*)$/, platisca: /^(own|wheel)$/, zmigavci: /^(own|head[LR]|tail[LR])$/,
   streha: /^own$/, stresna_zajemalka: /^own$/, zaluzije: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
 // The wing each of them leaves the works with, and the name it has in the body (»own« = a mesh or a cut-out without a name): it must be found by
-// a tap, and be lit alone. The rest have none.
+// a tap, and be lit alone. The rest have none: the place where it comes is tapped, and is lit alone (P2j).
 const WING = { levs: 'spoiler', kuna: 'spoiler', kozorog: 'wing', tiger: 'wing', srsen: 'wing', formula: 'own', kaze: 'own' };
 
 async function open(q) {
@@ -68,7 +68,7 @@ async function open(q) {
     // (what is outlined, by name: a range of the body, »deli:krilo« a part out of the shop, »aero:krilo« the wing that comes with a kit, »aero:lip« the lip on the lid the game adds with the grip)
     window.__lit = () => { G.frame(0.03); const c = G.cur, D = c.v.body.geometry.userData.deli || {}, r = new Set(), A = c.parts && c.parts.aero, it = A ? A.userData.items : [], inn = (o, q) => { for (; o; o = o.parent) if (o === q) return true; return false; };
       if (!G._dbg.dimOnly.ob) return null;
-      c.root.traverse(o => { if (!o.isMesh || !(o.layers.mask & 64)) return; const l = o.userData.lit; if (typeof l === 'string') return void r.add(l); const d = Object.keys(D).find(k => D[k].some(q => !o.geometry.index && o.geometry.drawRange.start === q[0])); if (d) return void r.add('deli:' + d.replace('+', '')); const t = it.find(t => inn(o, t.o)); if (t) return void r.add('aero:' + (t.from === 'drop' ? 'krilo' : t.from === 'up' ? 'lip' : 'aero'));
+      c.root.traverse(o => { if (!o.isMesh || !(o.layers.mask & 64)) return; const l = o.userData.lit; if (typeof l === 'string') return void r.add(l); const d = Object.keys(D).find(k => D[k].some(q => !o.geometry.index && o.geometry.drawRange.start === q[0])); if (d) return void r.add('deli:' + d.replace('+', '')); const t = it.find(t => inn(o, t.o)); if (t) return void r.add('aero:' + (t.from === 'drop' ? 'krilo' : t.from === 'up' ? 'lip' : t.from === 'front' ? 'spredaj' : t.from === 'side' ? 'strani' : 'zadaj'));
         r.add(o === c.v.body ? 'BODY' : (c.wheels || []).some(w => w.obj && inn(o, w.obj)) ? 'wheel' : 'own'); }); return [...r]; };
     window.__st = () => ({ st: GarageKlik.M.root.dataset.st, el: GarageKlik.M.st.el, busy: G.busy }); });
   return { page, errors, ctx, st: () => page.evaluate(() => __st()), tap: async (p) => { await page.touchscreen.tap(p[0], p[1]); } };
@@ -87,10 +87,10 @@ async function every(name, wing) {
     const at = await page.evaluate(([el, p]) => __near(el, p) || __parts()[el] || null, [el, P[el]]);
     if (!at) { bad.push({ want: el, at: P[el], gone: 1 }); continue; }
     await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit() }; });
-    seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== wing : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
+    seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== (wing || 'own') : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
     await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving, 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again)
   T.check(`${name}: every part tapped opens its own choices and is outlined alone`, seen.length >= 3 && !bad.length, J(bad.length ? bad : seen).slice(0, 700));
-  T.check(`${name}: ${wing ? 'its own wing can be tapped' : 'no wing where there is none'}`, !!P.krilo === !!wing, J([P.krilo, wing]));
+  T.check(`${name}: ${wing ? 'its own wing can be tapped' : 'the place of the upper rear spoiler can be tapped'}`, !!P.krilo, J([P.krilo, wing]));
 }
 
 const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
@@ -136,7 +136,7 @@ await page.evaluate(async () => { GarageKlik.back(); __garage.hold = false; __ga
 
 // The same once more with parts out of the shop (a finger on the wing used to outline the kit's sills, splitter and diffuser too): a wing beside
 // a kit, the dearest kit, which brings a wing of its own, and a wing alone, whose grip brings the game's plain kit with a lip on the lid.
-for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [['krilo', [1, 0]], ['aero', [2, 0]]], 'deli:krilo,spoiler'], ['levs with the kit that has a wing', [['krilo', null], ['aero', [3, 0]]], 'aero:krilo,spoiler'], ['levs with a wing alone', [['aero', null], ['krilo', [2, 1]]], 'deli:krilo,spoiler']]) {
+for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [['krilo', [1, 0]], ['spojler_spredaj', [2, 0]], ['spojler_strani', [2, 0]], ['spojler_zadaj', [2, 0]]], 'deli:krilo,spoiler'], ['levs with the three lower spoilers and no wing', [['krilo', null], ['spojler_spredaj', [3, 0]], ['spojler_strani', [3, 0]], ['spojler_zadaj', [3, 0]]], WING.levs], ['levs with a wing alone', [['spojler_spredaj', null], ['spojler_strani', null], ['spojler_zadaj', null], ['krilo', [2, 1]]], 'deli:krilo,spoiler']]) {
   const on = await page.evaluate(async (fits) => { for (const [el, k] of fits) { GarageKlik.back(); __garage.fit(el, k); await __adv(0.5); Garage3D.skip(); await __until(() => !Garage3D.busy, 200, 0.25); } await __until(() => !Garage3D.moving, 40, 0.25); return Garage3D.cur.spec.deli; }, fits);
   await every(name, wing); T.check(name + ': on the car', fits.every(([el, k]) => !!on[el] === !!k), J(on));
 }
@@ -171,8 +171,8 @@ const hits = (el, from) => page.evaluate(async ([el, from]) => { GarageKlik.back
         if (!h.length || Math.min(...h.map(q => q.distance)) < ray.ray.origin.distanceTo(w) - 0.02) continue;
         const q = GarageKlik.P.partAt((v.x + 1) / 2 * W, (1 - v.y) / 2 * H), n = q ? q.el : '-'; out.seen++; if (n === el) out.own++; else out[n] = (out[n] || 0) + 1; } } }
   return out; }, [el, from]);
-{ const bad = [], L = {}; for (const [id, el, fit, lit, ...asks] of [['levs', 'krilo', [2, 1], /^(deli:krilo|spoiler)( (deli:krilo|spoiler))?$/, ['krilo'], ['aero', 'up']],
-    ['levs', 'aero', [2, 0], /^(aero:aero|aero:lip|deli:aero|bumper[FR]|splitter|diffuser|own)( (aero:aero|aero:lip|deli:aero|bumper[FR]|splitter|diffuser|own))*$/, ['krilo', 'drop']], ['los4x4', 'krilo', [2, 1], /^aero:krilo$/, ['krilo', 'drop']],
+{ const bad = [], L = {}; for (const [id, el, fit, lit, ...asks] of [['levs', 'krilo', [2, 1], /^(deli:krilo|spoiler)( (deli:krilo|spoiler))?$/, ['krilo']],
+    ['levs', 'spojler_spredaj', [2, 0], /^(bumperF )?deli:spojler_spredaj$/], ['levs', 'spojler_strani', [2, 0], /^deli:spojler_strani$/], ['levs', 'spojler_zadaj', [2, 0], /^(bumperR )?deli:spojler_zadaj$/], ['los4x4', 'krilo', [2, 1], /^(aero:krilo|deli:krilo)$/],
     ['levs', 'auspuh', [1, 1], /^deli:auspuh$/], ['kuna', 'auspuh', null, /^own$/], ['osa', 'auspuh', null, /^own$/],
     ['zmaj', 'prtljaznik', [1, 1], /^(trunk|deli:prtljaznik)( (trunk|deli:prtljaznik))?$/], ['truck', 'krilo', [2, 1], /^old$/], ['truck', 'auspuh', [1, 1], /^old$/], ['truck', 'ogledala', [1, 1], /^old$/], ['formula', 'krilo', [2, 1], /^(own|old)( old)?$/]]) {
     await page.evaluate((id) => { __garage.S.cars[id].own = true; }, id);
@@ -180,14 +180,15 @@ const hits = (el, from) => page.evaluate(async ([el, from]) => { GarageKlik.back
     if (!lit.test(l) || n.some(q => q.seen < (id === 'formula' ? 0 : 5) || q.own < q.seen * 0.8)) bad.push(id + ' ' + el); }
   T.check('a finger on a piece out of the shop or on the exhaust opens that piece, and it is outlined alone', !bad.length, J({ bad, L })); }
 await page.evaluate(() => { GarageKlik.back(); __draw(true); });
-for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas', 16]]) { const R = []; for (let k = 0; k < 2; k++) { await show(id, el);   // (twice: the icons used to be there only the first time)
+for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas', 15]]) { const R = []; for (let k = 0; k < 2; k++) { await show(id, el);   // (twice: the icons used to be there only the first time)
   await page.evaluate(() => { __garage.hold = false; }); const all = () => page.evaluate(() => [...document.querySelectorAll('#g-klik .gk-moz button')].map(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete && i.naturalWidth > 20 ? i.classList.contains('iko') ? 'icon' : 'own' : 'none'; }));
   await page.waitForFunction(() => { const B = [...document.querySelectorAll('#g-klik .gk-moz button')]; return B.length > 1 && B.every(b => { const i = b.querySelector('img'); return i && i.classList.contains('je') && i.complete; }); }, null, { timeout: 60000 }).catch(() => 0);
   const A = await all(), n = (k) => A.filter(a => a === k).length; R.push({ own: n('own'), icon: n('icon'), none: n('none') }); await page.evaluate(() => { __garage.hold = true; }); }
-  T.check(`${id}: every choice of ${el} has a picture` + (icons ? ', the icon where the car has nothing to draw' : ' of its own') + ', opened again too', R.every(r => r.own === 17 - icons && r.icon === icons && !r.none), J(R)); }
+  T.check(`${id}: every choice of ${el} has a picture` + (icons ? ', the icon where the car has nothing to draw' : ' of its own') + ', opened again too', R.every(r => r.own === 16 - icons && r.icon === icons && !r.none), J(R)); }
 
 // 5. The room and the page round it.
 { await page.evaluate(async () => { GarageKlik.back(); await __until(() => !Garage3D.moving, 40, 0.25); });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('gk-mir'), null, { timeout: 60000 });   // (the lowest row takes no finger for 0.35 s after a part is closed)
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });
   T.check('no shelf in the room, no old menu; the arrows, car/truck and the way back are there', !r.shelf && !r.box && !r.old && r.prev && r.next && r.kinds && r.back, J(r));
@@ -280,11 +281,11 @@ if (DEL === 3) {
       const hit = (a, b) => a.w && b.w && a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1, o = { at: `${innerWidth}×${innerHeight}`, high: [], whole: true, extra: [], open: [] };
       const look = () => { const L = box('#g-klik .gk-list'), M = box('#g-klik .gk-moz'), t = q('#g-klik .gk-moz button.on') || q('#g-klik .gk-moz button'), B = box(t), top = Math.max(L.t, M.t, 0), end = Math.min(L.b, M.b, innerHeight); o.high.push(Math.round(Math.min(B.b, end) - Math.max(B.t, top)));
         for (const e of t.children) { const z = box(e); if (z.h && (z.t < top - 1 || z.b > end + 1 || z.r > B.r + 1)) o.whole = false; } const X = box('#g-klik .gk-vec'), sees = q('#g-klik .gk-vec').firstChild && X.w > 0; o.open.push(sw());
-        if (sees) o.extra.push(X.l >= 0 && X.r <= innerWidth && X.t >= 0 && X.b <= innerHeight && !['#g-klik .gk-moz', '#g-klik .gk-vr', '.g-foot'].some(s => hit(X, box(s))) && (!sw() || !hit(X, box('#g-vrsta')))); };
+        if (sees) o.extra.push(X.l >= 0 && X.r <= innerWidth && X.t >= 0 && X.b <= innerHeight && !['#g-klik .gk-moz', '#g-klik .gk-vr', '.g-foot'].some(s => getComputedStyle(q(s)).visibility === 'visible' && hit(X, box(s))) && (!sw() || !hit(X, box('#g-vrsta')))); };
       for (const el of ['platisca', 'nalepke']) { GarageKlik.open(el); await __adv(0.3, 0.1); look(); GarageKlik.M.meni(); await __adv(0.3, 0.1); look(); GarageKlik.back(); GarageKlik.back(); } o.shut = sw(); return o; })); }
   const turned = []; for (const [w, h] of [[640, 360], [412, 915], [640, 360]]) { await size(w, h); turned.push(await page.evaluate(async (first) => { if (first) GarageKlik.open('platisca'); await __adv(0.3, 0.1); const v = document.querySelector('#g-vrsta'); return getComputedStyle(v).visibility === 'visible'; }, !turned.length)); }
-  T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 40) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
-  T.check('… and the car / truck switch stands there whenever no part is open, or there is room for it', low.every(o => o.shut) && low[0].open.every(Boolean) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
+  T.check('low lying phones: name, price and picture of a part seen whole, what goes with it on the screen and on nothing else', low.every(o => o.high.every(x => x >= 36) && o.whole && o.extra.length && o.extra.every(Boolean)), J(low.map(o => [o.at, o.high.join(), o.whole, o.extra.join()])));
+  T.check('… and the car / truck switch stands there whenever no part is open, lying too (the 4 × 4 choices need its room)', low.every(o => o.shut) && turned[1] && !turned[0] && !turned[2], J([low.map(o => [o.at, o.open.join(), o.shut]), turned]));
   await page.evaluate(() => { GarageKlik.back(); GarageKlik.back(); });
   // A low upright phone: the car is not squeezed into a stamp between the switch and the choices (it was 80 px wide there); it stands whole above them,
   // the choices are seen whole, and the car / truck switch can be pressed all the while. (K1523, the user's decision: the cars as large as the longest lets

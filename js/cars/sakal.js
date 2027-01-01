@@ -149,7 +149,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         K.rect(2.242, 0.5, 0, 0.82, 0.04, B);
         // the front bumper: the wide mouth, the dive planes on its corners (the garage's canards in their place, its diffuser in the stock
         // one's below: the kits of mounts.aero that have them)
-        const kit = (K.fitted && K.fitted.aero) || 0, canard = [9, 11, 12, 14, 16].includes(kit), diffuser = kit === 4 || (kit >= 7 && kit !== 10 && kit !== 13);
+        const kit = K.fitted || {}, canard = [4, 9, 11, 12, 14, 16].includes(kit.spojler_spredaj), diffuser = kit.spojler_zadaj > 2 && ![5, 6, 10, 13].includes(kit.spojler_zadaj);
         K.part('bumperF', () => {
           K.deli('maska', () => K.grille(2.243, 0.32, 0, 1.24, 0.2, { slats: 3 }));   // (the garage's grille in its place: mounts.maska)
           for (const sd of [-1, 1]) { K.rect(2.243, 0.3, sd * 0.74, 0.12, 0.16, B); if (!canard) K.box(2.12, 0.36, sd * 0.86, 0.22, 0.02, 0.16, 0, DK); }
@@ -173,9 +173,9 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the rear bumper: the finned diffuser, the big pipe on the right, the orange tow strap on the left
         let exG = 0;   // (the garage's exhaust in the big pipe's place, its option: mounts.auspuh; the underside's own pipe, silencer and fuel cell make room for it)
         K.part('bumperR', () => {
-          if (!diffuser) { K.box(-2.2, 0.17, 0, 0.16, 0.14, 1.5, 0, DK);
-            for (const z of [-0.45, -0.15, 0.15]) K.box(-2.22, 0.17, z, 0.2, 0.13, 0.02, 0, DK); }
-          exG = K.deli('auspuh', () => K.exhaust(-2.3, K.fitted.aero ? 0.335 : 0.3, 0.38, 0.06, 0.2)) || 0;
+          if (!diffuser) { const tail = () => { K.box(-2.2, 0.17, 0, 0.16, 0.14, 1.5, 0, DK);
+            for (const z of [-0.45, -0.15, 0.15]) K.box(-2.22, 0.17, z, 0.2, 0.13, 0.02, 0, DK); }; if (kit.spojler_zadaj) tail(); else K.stock('spojler_zadaj', tail); }
+          exG = K.deli('auspuh', () => K.exhaust(-2.3, kit.spojler_zadaj ? 0.335 : 0.3, 0.38, 0.06, 0.2)) || 0;
           K.deli('vlecne_kljuke', () => K.rect(-2.267, 0.42, -0.62, 0.05, 0.13, K.rgb(0xff7a12), { dir: '-x' }));   // (the garage's tow points in its place and in front: mounts.vlecne_kljuke)
         }, { hinge: [[-2.2, 0.3, -0.7], [-2.2, 0.3, 0.7]] });
         // the small black mirrors

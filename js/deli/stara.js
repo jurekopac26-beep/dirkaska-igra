@@ -92,7 +92,7 @@ var VEHICLE_DEFS = typeof VEHICLE_DEFS !== 'undefined' && VEHICLE_DEFS || [];
       [1.72, 0.21, 0.2, 0.37, 0.085, 0.55, 0.001, 'b'], [2.1, 0.14, 0.205, 0.31, 0.055, 0.43, 0.001, 'b'], [2.4, 0.1, 0.19, 0.27, 0.037, 0.36, 0.001, 'b'], [2.62, 0.06, 0.18, 0.235, 0.022, 0.29, 0.001, 'b']] },
     // (the wings are pieces that come off, as TAIFUN LM's. The rear one stands on the beam wing over the crash structure, between the wheels, in
     // place of the stock one and its pylon; no flares: its wheels are open)
-    aero: { xf: 2.7, xr: -2.36, w: 0.9, wr: 0.5, yf: 0.12, yr: 0.31, sill: [-1.1, 0.28], ws: 0.74, ys: 0.05, canX: 2.46, canY: 0.2, canW: 0.92, flares: false, partF: 'body', partR: 'body', loose: ['bumperF', 2.0] },
+    aero: { xf: 2.7, xr: -2.36, w: 0.9, wr: 0.5, yf: 0.12, yr: 0.31, sill: [-1.1, 0.28], ws: 0.74, ys: 0.05, finH: 2.3, canX: 2.46, canY: 0.2, canW: 0.92, canF: 1.6, flares: false, partF: 'body', partR: 'body', loose: ['bumperF', 2.0] },
     krilo: { x: -2.475, w: 0.46, s: 0.95, max: 0.55, front: -2.2, top: [[-2.41, 0.475], [-2.21, 0.475]], part: 'body', loose: ['bumperR'], drop: [[-2.38, -2.22, 0, 0.02, 0.43]] },
     antena: { x: 1.3, z: 0, fin: [1.1, 0], front: [1.35, 0], whip: 1.0, y: 0.57, part: 'body' },
     crte: { z: [0.05, 0.13], flash: [-0.2, 0.4], x: [[0.5, 1.7]], fit: true, dy: -0.36, sx: [-0.2, 0.4] },

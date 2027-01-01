@@ -1,5 +1,5 @@
-// The garage's parts on KOLIBRI, sklop 4 (docs/deli.md, »Sklop 4 · pregled«): every one of its 608 options (38 elements with a mount,
-// 16 each) built in Visoki and looked at as a solid would be (tests/lib/deli-geo.js):
+// The garage's parts on KOLIBRI, sklop 4 (docs/deli.md, »Sklop 4 · pregled«): every one of its 636 options (40 elements with a mount,
+// 16 each, a spoiler's first one the stock part) built in Visoki and looked at as a solid would be (tests/lib/deli-geo.js):
 //  - nothing floats: every group of an option's islands touches the car (its shell, its inner block: within 6 mm, or crossing it) or lies
 //    on it as a layer (every corner within 13 mm of it); the body's calipers (celjusti) are behind the wheels' faces instead (below);
 //    the tyre smoke's band (dim_gum) may lie on a rear tyre's inner wall instead (open wheels: no arch round it)
@@ -15,11 +15,11 @@
 //  - the wheels as drawn (kitWheelGeo's helper captured at DELI.build): on every rim (stock and 1-16) every brake kit's caliper (zavore)
 //    behind the face's spokes, every nut's top (matice) clear of the face; none behind a steel wheel or a cover; the body's calipers
 //    (celjusti) behind the spokes, none behind a steel wheel, none beside a brake kit (its caliper in their colour)
-//  - all at once: every element's heaviest option on one car builds (no fallback, all 38 on it): its shell within stock + 6000 triangles
+//  - all at once: every element's heaviest option on one car builds (no fallback, all 40 on it): its shell within stock + 6000 triangles
 //    (Visoki + 8000: what an intact car draws), its inner block (drawn once panels come off) + 300 for each hidden part
 //  - nothing warned (no part fell back)
 // Another vehicle with mounts (the same measures and accepted cases; the part ids for breaking KOLIBRI's and those its mounts name: krilo.part,
-// zarometi.hosts, zadnje_luci.hosts and bar.part, aero's partF / partR, zmigavci's, a part: / parts: of its own; docs/avti-kolibri.md):
+// zarometi.hosts, zadnje_luci.hosts and bar.part, the spoilers' partF / partR, zmigavci's, a part: / parts: of its own; docs/avti-kolibri.md):
 //   node tests/deli-pregled.test.js [vehicle id]
 // One of the seven old vehicles without a kit (truck, formula, lm, kaze, rally, muscle, ev): the same measures and limits on the whole car as
 // the race draws it (tests/lib/deli-stari.js), its own hubs and tyres; breaking: the pieces that come off it (hood, mirrorL / mirrorR, and
@@ -41,7 +41,7 @@ const HID = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerj
 const EPS = 0.006, LAYER = 0.013, DEEP = 0.1, DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const GLASS_OK = ['krilo', 'ogledala', 'zaluzije'];
 // the stock part ids each element's triangles may be in ('body': the shell that stays; must: every option has some in each of these)
-const PARTS = { krilo: ['spoiler'], zarometi: ['headL', 'headR', 'body'], aero: ['bumperF', 'bumperR', 'body'], hauba: ['hood'], maska: ['body', 'bumperF'],
+const PARTS = { krilo: ['spoiler'], zarometi: ['headL', 'headR', 'body'], spojler_spredaj: ['bumperF', 'body'], spojler_strani: ['body'], spojler_zadaj: ['bumperR', 'body'], hauba: ['hood'], maska: ['body', 'bumperF'],
   zmigavci: ['body', 'bumperF', 'bumperR', 'mirrorL', 'mirrorR'], relijske_luci: ['bumperF', 'body'], zadnje_luci: ['tailL', 'tailR', 'trunk'], auspuh: ['body'],
   prtljaznik: ['trunk'], vlecne_kljuke: ['bumperF', 'bumperR'], lovilci_blata: ['body'], streha: ['body'], stresna_zajemalka: ['body'], antena: ['aerial'],
   zaluzije: ['trunk'], ogledala: ['mirrorL', 'mirrorR', 'doorL', 'doorR'], vrata: ['doorL', 'doorR'], soncni_pas: ['body'], zamasek: ['body'], celjusti: ['body'] };
@@ -79,7 +79,7 @@ const inTyre = (p) => { let best = 0; for (const [hx, hz, front, r, w] of hubs) 
 const ELS = Object.keys(MO).filter(id => D.has(id)), alone = {}, fails = [], floats = [], deep = [], bay = [], glass = [], tyres = [], parts = [], none = [];
 const mm = (v) => (v * 1000).toFixed(0) + ' mm';
 for (const id of ELS) { alone[id] = [];
-  for (let k = 1; k <= 16; k++) {
+  for (let k = D.SPOJLERJI.includes(id) ? 2 : 1; k <= 16; k++) {   // (a spoiler's first option is the stock part)
     const O = optionGeo({ [id]: k }, id, true), tag = id + k;
     if (O.status !== 'ok') { fails.push(tag + ' ' + O.status); continue; }
     if (!O.part.length) { none.push(tag); continue; }
@@ -122,8 +122,8 @@ for (const id of ELS) { alone[id] = [];
         for (const u of GG.near(lo, hi)) { const T = GG.tri(u), s = L.segTri(p, q, T[0], T[1], T[2]); if (s > 1e-6 && s < 1 - 1e-6) { gx++; break; } } } }
       if (gx) glass.push(tag + ' ' + gx + ' edges'); }
   } }
-const built = ELS.length * 16 - fails.length;
-check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount x 16)`, !fails.length && (VID !== 'kolibri' || ELS.length === 38), fails.slice(0, 4).join(', ') || built + ' options');
+const built = ELS.length * 16 - ELS.filter(id => D.SPOJLERJI.includes(id)).length - fails.length;
+check(`every option builds on ${VID.toUpperCase()} in Visoki (${ELS.length} elements with a mount x 16)`, !fails.length && (VID !== 'kolibri' || ELS.length === 40), fails.slice(0, 4).join(', ') || built + ' options');
 check('drawn in the body where they show (the wheels\' parts and the looks: on the wheels, in the paint, the glass, the light under the car)',
   none.every(t => /^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)) && !none.some(t => /^(krilo|zarometi|hauba)\d/.test(t)), none.filter(t => !/^(platisca|zavore|matice|gume|barva|zatemnitev|luc_pod_avtom)\d+$/.test(t)).slice(0, 4).join(', ') || none.length + ' not in the body');
 check('nothing floats: every option touches the car or lies on it as a layer (13 mm)', !floats.length, floats.slice(0, 3).join(' | ') || 'none');
@@ -145,7 +145,7 @@ const cross = (A, B, under) => {   // A's edges through B's triangles: the highe
   return h; };
 const sub = (P, ranges) => { const ts = []; for (const [a, b] of ranges || []) for (let v = a; v < b; v += 3) ts.push(v / 3);
   const Q = new Float32Array(ts.length * 9); ts.forEach((t, i) => Q.set(P.subarray(t * 9, t * 9 + 9), i * 9)); const tris = ts.map((_, i) => i); return { P: Q, tris, box: tris.length ? L.boxOf(L.corners(Q, tris)) : null }; };
-const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'aero|auspuh': 0.03, 'aero|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
+const VIS = ELS.filter(id => !hid(id) && alone[id].some(Boolean)), CUT = { 'spojler_zadaj|auspuh': 0.03, 'spojler_strani|auspuh': 0.03, 'spojler_spredaj|vlecne_kljuke': 0.03, 'spojler_zadaj|vlecne_kljuke': 0.03 };   // (through the diffuser: cut-outs)
 const underShell = (S) => { let G = null; return (x) => { if (!G) G = L.Grid(S.P, S.tris); return G.ray(x, [0, 1, 0], 4) < Infinity && G.ray(x, [0, -1, 0], 4) === Infinity; }; };
 const underOf = (P, U, ids) => {   // a cut-out under the car as fitted: its shell (without the two parts) above the point, nothing below
   const mine = new Uint8Array(P.length / 9); for (const k of ids) for (const [a, b] of U.deli[k] || []) for (let v = a; v < b; v += 3) mine[v / 3] = 1;

@@ -45,7 +45,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       ogledala: { x: 0.1, y: 0.88, z: 0.41, w: 0.04, h: 0.05, d: 0.08, z0: 0.35 },
       // (sklop 2 · zadaj, js/deli/zadaj.js) the tow points: the left dumb iron's end under the cowl, the boat tail's point (on tubes and
       // a point: no face for the rules' arrow, tube without its places)
-      vlecne_kljuke: { f: [1.712, 0.312, 0.24], r: [-1.84, 0.49, 0], tube: [null, null], partF: 'body', partR: 'tail' },
+      vlecne_kljuke: { f: [1.712, 0.312, 0.24], r: [-1.84, 0.49, 0], tube: [null, null], partF: 'body', partR: 'tail', behindLip: true },
       // (sklop 3 · barve, js/deli/barve.js) the stripes over the bonnet only (not over the open cockpit, the scuttle's screen or the
       // tail's start number; the coach line along the sides stays); the decals on the sides (the cockpit's, the bonnet's and the tail's;
       // the start number's white roundels the stock ones) and on the bonnet beside a scoop; the calipers

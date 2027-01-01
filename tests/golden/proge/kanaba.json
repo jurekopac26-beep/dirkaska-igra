@@ -57,7 +57,7 @@
    }
   },
   "kanaba/formula/cs": {
-   "digest": "22a915758d240f2ab3647573",
+   "digest": "fdb8b12d8f797e8942c0a891",
    "lead": 2034.1,
    "car0": [
     -1182.81,
@@ -153,30 +153,32 @@
  },
  "world": {
   "kanaba": {
-   "meshes": 2120,
-   "verts": 1042224,
+   "meshes": 2130,
+   "verts": 1061072,
    "instances": 9622,
    "props": 110,
    "crowd": 134,
-   "world": "fe30deb5",
+   "world": "5749578",
    "propsHash": "266580aa",
    "floor": "195848b3/10696",
    "groups": {
-    "-:MeshLambertMaterial": "c764636f",
+    "-:MeshLambertMaterial": "40381fc7",
     "kanabaZid:MeshLambertMaterial": "cd84c626",
     "kanabaPlots:MeshLambertMaterial": "58632450",
     "kanabaPoti:MeshLambertMaterial": "5a906927",
     "kanabaVkop:MeshLambertMaterial": "5b4718fd",
     "irFar:MeshLambertMaterial": "edd0c9b6",
     "crowd:MeshLambertMaterial": "e5297445",
-    "ao:MeshBasicMaterial": "41e9ae16",
+    "ao:MeshBasicMaterial": "9380fcde",
     "tyremarks:MeshBasicMaterial": "1d2910cc",
     "roadwear:MeshLambertMaterial": "5615a704",
     "-:MeshBasicMaterial": "e08e5e13",
     "life:MeshLambertMaterial": "f07aa996",
     "lifeShadow:MeshBasicMaterial": "43d56fc1",
     "life:MeshBasicMaterial": "208a0363",
-    "podrast-trava:MeshLambertMaterial": "a7bcbff"
+    "podrast-trava:MeshLambertMaterial": "a7bcbff",
+    "parkirani-blizu:MeshPhongMaterial": "6e1f1147",
+    "parkirani-dalec:MeshPhongMaterial": "c15532f9"
    }
   }
  }

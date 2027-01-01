@@ -85,7 +85,7 @@
    }
   },
   "pikes/car/cs": {
-   "digest": "d2a3a2104a42ab99b0f3bed3",
+   "digest": "0a58a928018a73e243048a3f",
    "lead": 1932.4,
    "car0": [
     -359.38,
@@ -153,16 +153,16 @@
  },
  "world": {
   "pikes": {
-   "meshes": 982,
-   "verts": 3482088,
+   "meshes": 1038,
+   "verts": 3585178,
    "instances": 315,
    "props": 332,
    "crowd": 269,
-   "world": "9e4bf446",
+   "world": "b61452ef",
    "propsHash": "b2008b60",
    "floor": "88535ae/12544",
    "groups": {
-    "-:MeshLambertMaterial": "4718932d",
+    "-:MeshLambertMaterial": "35ce2258",
     "-:MeshPhongMaterial": "a28c3c9d",
     "pkFlags:MeshLambertMaterial": "6090a707",
     "pkLamps:MeshBasicMaterial": "ca60271e",
@@ -181,11 +181,13 @@
     "pkSmoke:ShaderMaterial": "a221b506",
     "pkSplitBoard:MeshBasicMaterial": "9a00879",
     "rob:MeshLambertMaterial": "b110bf81",
-    "ao:MeshBasicMaterial": "66f77120",
+    "ao:MeshBasicMaterial": "21332045",
     "tyremarks:MeshBasicMaterial": "dadd5858",
     "sceneThings:MeshLambertMaterial": "dcf207a6",
     "people:MeshLambertMaterial": "3caba62f",
-    "sceneLamps:MeshBasicMaterial": "b75a8ec2"
+    "sceneLamps:MeshBasicMaterial": "b75a8ec2",
+    "parkirani-blizu:MeshPhongMaterial": "25b2bd91",
+    "parkirani-dalec:MeshPhongMaterial": "b6252b10"
    }
   }
  }

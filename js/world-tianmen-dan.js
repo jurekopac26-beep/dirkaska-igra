@@ -84,9 +84,9 @@
       box(g, p.x, y, p.z, 1.6, 0.74 + p.y - y, 0.6, p.rot, WHITE, null, true); put('canopy', p);   // (a folding table under it)
     };
     const bar = (g, x, y, z, rot, a, b) => { box(g, x, y, z, 0.22, 0.12, 1.1, rot, a, b, true); };   // a light bar across the roof (a: base, b: top)
-    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 0);   // white car, a blue band, red and blue lights
+    const police = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 0, undefined, true);   // white car, a blue band, red and blue lights
       box(g, p.x, y + 0.5, p.z, 4.45, 0.18, 1.83, rot, POLICE, null, true); bar(g, p.x, y + 1.36, p.z, rot, [0.86, 0.1, 0.1], [0.2, 0.36, 0.9]); put('police', p); };
-    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4);   // white van, a red band, a blue light bar
+    const ambulance = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z); parkedCar(g, p.x, y, p.z, rot, WHITE, 4, undefined, true);   // white van, a red band, a blue light bar
       box(g, p.x, y + 0.72, p.z, 4.62, 0.16, 1.93, rot, RED, null, true); bar(g, p.x, y + 1.84, p.z, rot, [0.9, 0.9, 0.92], [0.2, 0.36, 0.9]); put('ambulance', p); };
     const vehicle = (sa, sb, side, kind) => { const p = spot(sa, sb, side, [4.5, 6, 7.5, 9], 2.6, 3, 1.1); if (!p) return false; const rot = p.rot + (R() < 0.5 ? PI : 0); (kind ? ambulance : police)(p, rot); return p; };
     // the strip of a lay-by between the road and its buses (js/world-tianmen.js: padS, padF; levelled, kept off the trees, so not 'hard' here)

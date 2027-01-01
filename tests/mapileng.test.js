@@ -5,7 +5,7 @@
 // altitude goes up to it), then down along the cliffs above the Nho Quế past two viewpoints to the finish (~1105 m). Its data as tools/kratke/build.py wrote it and
 // the road's own world (js/world-mapileng.js) reads it: the terrain's rows, the land cover's run-length code (7 classes), the viewpoint, the
 // information board, the memorial, the shrine, the museum and the café by the road, the far view's grid. The open road's traffic is its own
-// mix (def.traffic: the motorbikes of the mountain roads the most). A whole race (12 AI + the player on autopilot): every car finishes and
+// mix (def.traffic: no motorbikes). A whole race (12 AI + the player on autopilot): every car finishes and
 // pulls up in its own slot past the line; a whole duel in the traffic on autopilot: both reach the finish and the traffic keeps moving. The
 // medal times of the time trial: the stock rally car on the autopilot. The places on the HUD in English (js/lang.js, Lang.place).
 //   node tests/mapileng.test.js
@@ -89,13 +89,13 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
     `far ${F.nx}x${F.nz} from ${F.lo} m, ${wet} wet nodes`);
 }
 
-// 4. the open road's traffic: the motorbikes the most of the motor traffic (the mountain roads of Hà Giang), the minibuses, cars; both ways
+// 4. the open road's traffic: cars, minibuses, a few lorries and buses, no motorbikes; both ways
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const motor = tf.veh.filter(v => v.kind !== 4), mb = motor.filter(v => v.kind === 3), others = [0, 1, 2].map(k => motor.filter(v => v.kind === k).length);
-  check('traffic: the motorbikes the most of the motor traffic, minibuses and cars, both ways', motor.length >= 5 && mb.length >= Math.max(...others) && mb.length >= motor.length / 3 &&
+  check('traffic: cars, minibuses, buses and lorries both ways, no motorbikes', motor.length >= 5 && !mb.length && others.every(n => n > 0) &&
     motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${mb.length} motorbikes, ${others[0]} cars, ${others[1]} vans, ${others[2]} buses and lorries, ${tf.veh.length - motor.length} cyclists`);
 }
@@ -246,6 +246,44 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('the museum\'s wall holds a car: none drives through the house', hs.every(x => x.far < 19.9) && hs.some(x => x.wall > 0), hs.map(x => `${x.m} ${x.far.toFixed(1)}${x.wall ? ' wall' : ''}`).join(', '));
   const deep = [[455, -1], [470, -1], [485, -1], [500, -1], [3030, -1], [3045, -1], [760, 1], [775, 1], [790, 1]].flatMap(([m, sd]) => [[0.35, 18], [1.2, 12], [0.8, 30]].map(([a, v]) => go(m, sd, a, v)));
   check('over the leg below (a drop of 4 to 16 m) the retaining wall holds a car, at any angle and speed: nobody falls here', T.fallAt.every(A => A.every(v => !v)) && deep.every(x => x.deep < 0) && deep.filter(x => x.wall > 0).length > 24, Math.max(...deep.map(x => x.deep)).toFixed(1) + ' m past its line at the most');
+}
+
+// 1. 1. 2027 (P26): the road goes on past its end, as the real one does. Only drawn (krNaprej in js/world-mapileng.js): a car is stopped at the road's end by js/core.js as before, in front of the concrete blocks
+{
+  const { out } = require('./lib/svet.js').buildWorld(C, 'mapileng'), S = out.naprej || [], e = T.N - 1, a = S[0], z = S[S.length - 1];
+  check('past the road\'s end the drawn road goes on from its last sample, in its direction and at its height', S.length > 60 && Math.hypot(a.x - T.px[e], a.z - T.pz[e]) < 0.01 && Math.abs(a.y - T.hy[e]) < 0.01 && a.tx * T.tx[e] + a.tz * T.tz[e] > 0.999);
+  const gr = S.slice(1).map((s, k) => (s.y - S[k].y) / (s.q - S[k].q));
+  check('it runs on for 250 m or more, without a step and nowhere steeper than 16 %', z.q >= 250 && gr.every(g => Math.abs(g) < 0.16), `${z.q.toFixed(0)} m, down by ${(a.y - z.y).toFixed(1)} m, steepest ${(100 * Math.max(...gr.map(Math.abs))).toFixed(1)} %`);
+  const over = Math.max(...S.slice(1).flatMap(s => [-1, -0.5, 0, 0.5, 1].map(u => out.groundH(s.x + s.nx * s.w * u, s.z + s.nz * s.w * u) - s.y)));
+  check('the ground stays under its asphalt', over < -0.05, `${over.toFixed(2)} m at the most`);
+  let bare = 0, past = 0; out.root.traverse((m) => { if (!m.isMesh || !m.geometry.attributes.uv) return; if (m.material === out.asphaltMat) bare++; if (m.material === out.cestaMat) { const U = m.geometry.attributes.uv; for (let k = 0; k < U.count; k++) if (U.getY(k) * 8 > T.len + 200) past++; } });
+  check('it is worn as the road is, and the road before it kept its wear (js/world-cesta.js)', !bare && past > 0, `${bare} plain pieces of asphalt`);
+  // the walls between the legs of the hairpins (bk in js/world-mapileng.js) end in a clean edge: no piece of the verge hangs from the coping down past the wall's foot
+  const at = new Map(); for (let i = 0; i < T.N; i++) { const k = Math.floor(T.px[i] / 20) + ',' + Math.floor(T.pz[i] / 20); if (!at.has(k)) at.set(k, []); at.get(k).push(i); }
+  const near = (v) => { let b = -1, bd = 1e9; const gx = Math.floor(v[0] / 20), gz = Math.floor(v[2] / 20);
+    for (let u = -1; u < 2; u++) for (let w = -1; w < 2; w++) for (const i of at.get((gx + u) + ',' + (gz + w)) || []) { const d = (v[0] - T.px[i]) ** 2 + (v[2] - T.pz[i]) ** 2; if (Math.abs(T.hy[i] - v[1]) < 0.6 && d < bd) { bd = d; b = i; } } return b; };
+  // (and the verge runs level up to a parapet's foot, no groove or pit before it: the drawn ground a hand before the barrier's line)
+  const foot = new Map(), FT = []; for (const [a, b, sd] of [[448, 526, -1], [3046, 3074, -1], [752, 812, 1]]) for (let i = T.idx(T.startS + a); i <= T.idx(T.startS + b); i++) { const o = sd * ((sd > 0 ? T.br[i] : T.bl[i]) - 0.1), q = { i, sd, x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, y: -99 }, k = Math.floor(q.x / 4) + ',' + Math.floor(q.z / 4); FT.push(q); if (!foot.has(k)) foot.set(k, []); foot.get(k).push(q); }
+  const under = (V) => { const X = V.map(v => v[0]), Z = V.map(v => v[2]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); if (x1 - x0 > 30 || z1 - z0 > 30) return;
+    for (let gx = Math.floor(x0 / 4); gx <= Math.floor(x1 / 4); gx++) for (let gz = Math.floor(z0 / 4); gz <= Math.floor(z1 / 4); gz++) for (const q of foot.get(gx + ',' + gz) || []) { const [A, B, C] = V, D = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]); if (Math.abs(D) < 1e-6) continue;
+      const u = ((B[2] - C[2]) * (q.x - C[0]) + (C[0] - B[0]) * (q.z - C[2])) / D, v = ((C[2] - A[2]) * (q.x - C[0]) + (A[0] - C[0]) * (q.z - C[2])) / D, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; const y = u * A[1] + v * B[1] + w * C[1] - T.hy[q.i]; if (y < 0.2 && y > q.y) q.y = y; } };
+  const teeth = new Set(); out.root.traverse((m) => { const g = m.geometry; if (!m.isMesh || m.isInstancedMesh || g.index || !g.attributes.color || g.attributes.position.count > 60000) return; const p = g.attributes.position;
+    for (let k = 0; k + 2 < p.count; k += 3) { const V = [0, 1, 2].map(q => [p.getX(k + q), p.getY(k + q), p.getZ(k + q)]).sort((a, b) => b[1] - a[1]); under(V); if (V[0][1] - V[2][1] < 2.2) continue;
+      const i = near(V[0]); if (i < 0) continue; const off = (v) => (v[0] - T.px[i]) * T.nx[i] + (v[2] - T.pz[i]) * T.nz[i], sd = off(V[0]) > 0 ? 1 : -1, edge = (sd > 0 ? T.br[i] : T.bl[i]) + 0.42;
+      if (Math.abs(V[0][1] - T.hy[i]) > 0.3 || Math.abs(off(V[0]) * sd - edge) > 0.25) continue;
+      if (V.some(v => V[0][1] - v[1] > 2 && off(v) * sd - edge > 0.45 + 0.05 * (V[0][1] - v[1]))) teeth.add((sd > 0 ? 'R ' : 'L ') + Math.round(i * T.ds - T.startS)); } });
+  check('the walls between the legs end in a clean edge, no tooth of the verge hangs out from them', !teeth.size, [...teeth].join(', '));
+  const pit = FT.filter(q => q.y < -0.3);
+  check('the verge runs level up to the parapets over the legs below, no pit or groove before them', FT.length > 80 && !pit.length, `${FT.length} places, ${pit.length} deeper than 0.3 m ${pit.slice(0, 6).map(q => (q.sd > 0 ? 'R ' : 'L ') + Math.round(q.i * T.ds - T.startS) + ' ' + q.y.toFixed(2)).join(', ')}`);
+}
+
+// ---- the canyon's far side from above (round 17, def.kanjon: a picture of 10 m a point in the track's own file): it must be small, whole, and lie under the far view from both viewpoints ----
+{
+  const K = def.kanjon, b = K ? Buffer.from(K.img.split(',')[1], 'base64') : Buffer.alloc(0), webp = b.length > 30 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 15) === 'WEBPVP8';
+  const pw = webp ? b.readUInt16LE(26) & 0x3fff : 0, ph = webp ? b.readUInt16LE(28) & 0x3fff : 0;
+  check("the canyon's picture is small and its points are square", webp && b.length < 20e3 && b.readUInt32LE(4) + 8 === b.length && Math.abs((K.x1 - K.x0) / pw - (K.z1 - K.z0) / ph) < 0.5, `${b.length} bytes, ${pw} x ${ph}`);
+  const out = []; for (const m of [1196, 1900, 2432, 2600]) { const i = T.idx(T.startS + m); for (const d of [300, 800, 1200]) { const x = T.px[i] - T.nx[i] * d, z = T.pz[i] - T.nz[i] * d; if (K && (x < K.x0 || x > K.x1 || z < K.z0 || z > K.z1)) out.push(m + ' m + ' + d); } }
+  check("the canyon's picture reaches 1200 m out from the road on its side", K && !out.length, out.join(', '));
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);

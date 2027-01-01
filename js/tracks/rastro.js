@@ -65,7 +65,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     turnNos(T) { if (T.turnList) return T.turnList; return (T.turnList = this.curves.map((c, i) => ({ s: T.startS + c[0], n: i + 1, dir: c[2] })).filter(t => t.s > T.startS && t.s < T.finishS)); },
     // the traffic of the open road: the share of each kind of vehicle [car, van, bus, motorbike, truck] (no lorries; many
     // motorcyclists) and a cyclist every so many metres each way
-    traffic: { mix: [0.58, 0.12, 0.08, 0.22, 0], bike: 1400 },
+    traffic: { mix: [0.8, 0.12, 0.08, 0, 0], bike: 1400 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's)
     police: { label: 'POLÍCIA', band: '#1b3f8f', text: '#f4f6f0' }, escTo: 'Do razgledišča',   // (and the results of an escape: 'Do razgledišča v ...')
     // named places ({ n: HUD label, d: metres after the start line, say: the commentator's lines })
@@ -96,7 +96,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, up the Serra!", "And they're off! Fifteen bends to the viewpoint!", "The race is on! The pack charges up the cliff!", "Go, go, go! Next stop, the top of the escarpment!"],
       introPassTT: ["Welcome to {track}! Fifteen bends up the cliff, just you and the clock.", "Here we are at the foot of the hairpins. {cps} checkpoints between you and the viewpoint.", "Welcome to {track}! No rivals this time, only the clock and the mist."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the Serra!", "And you're away! Up the ladder!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: cars, coaches and motorbikes both ways. Just you and {rival}, first to the viewpoint wins!", "Here we are at the foot of the Serra. A duel with {rival} through the traffic on the hairpins. Mind the coaches in the bends!", "Welcome to {track}! No closed road this time: bikers and coaches on all fifteen bends. Beat {rival} to the top!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: cars, coaches and cyclists both ways. Just you and {rival}, first to the viewpoint wins!", "Here we are at the foot of the Serra. A duel with {rival} through the traffic on the hairpins. Mind the coaches in the bends!", "Welcome to {track}! No closed road this time: cyclists and coaches on all fifteen bends. Beat {rival} to the top!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the viewpoint without getting caught!", "Here we are at the foot of the Serra, and the lights are already flashing. Five kilometres to the top. Do not stop!", "Welcome to {track}! A patrol car on your tail, spike strips and roadblocks up the cliff. Run for the plateau!"],
       escaped: ["You made it to the viewpoint! The police will have to wait for another day!", "Escaped! Up the Serra and away!", "What a getaway! All fifteen bends!"],
       summitRecord: ["At the viewpoint! A new personal best, {time}!", "Record run! {time} up all fifteen bends!", "What a climb! New personal best, {time}!"],

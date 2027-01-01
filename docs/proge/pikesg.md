@@ -27,7 +27,8 @@ Zgodovinski vzpon na Pikes Peak po makadamu, kot pred letom 2011, ko je bil več
 ## Kaj ima makadamska proga svoje
 
 - **Podlaga**: svoj material vozišča (`js/world-pikes.js`, `roadSurface: 'makadam'`): granitni gramoz s kolesnicami, nasipom ob robu in valovi; obcestje (`js/world-chase-bt52.js`, `js/world-chase-bt82.js`).
-- **Rastje ob cesti** (`js/world-pikesg.js`, samo za `pikesg`): prašni pas, ki ga je makadam pustil na rastju. Pod gozdno mejo nizek brin, medvednica in petoprstnik, posuti z rožnato sivim prahom (bolj ob cesti, manj stran od nje); nad gozdno mejo blazinaste rastline in šopi trav tundre med grusom; pod cesto, kjer pobočje pada, vršaji odplavljenega gramoza (erozija). V najnižjem pasu, za startnim prostorom, posamični rumeni bori na suhih pobočjih (zgoraj, »Rastje v igri«).
+- **Rob vozišča** (`js/world-pikesg.js`): nasip grederja in gol granitni drobir, ki se raztrosi v tla ob cesti (spodaj, »P18, 1. krog videza«); skupni prehod ceste v okolico (`js/world-prehod.js`) je zato na tej progi izključen (`prehod: 0`).
+- **Rastje ob cesti** (`js/world-pikesg.js`, samo za `pikesg`): prašni pas, ki ga je makadam pustil na rastju. Pod gozdno mejo nizek brin, medvednica in petoprstnik (od 1. 1. 2027 iz majhnih nizkih šopov), posuti z rožnato sivim prahom (bolj ob cesti, manj stran od nje); nad gozdno mejo blazinaste rastline in šopi trav tundre med grusom; pod cesto, kjer pobočje pada, vršaji odplavljenega gramoza (erozija). V najnižjem pasu, za startnim prostorom, posamični rumeni bori na suhih pobočjih (zgoraj, »Rastje v igri«).
 - **Vreme**: verjetnost dežja 0,45 (popoldanske nevihte; na asfaltu 0,35, privzeto), prag oblakov skupen s temo.
 - **Komentator**: svoje vrstice za uvod in štart dirke ter ob zanimivostih (prah, gramoz, kolesnice, nevihte).
 - **Živali in predmeti**: tudi kojot; ob cesti štori in kup hlodov od gradnje.
@@ -150,6 +151,18 @@ Neodvisen pregled K1612 (31. 12. 2026): DA; ponoči na VISOKI z 22 avti 304 → 
 ## Brez nevidne ograje (31. 12. 2026, veja `proge/pikes-ograja-K1713-3112`)
 
 Kot na asfaltu (`docs/proge/pikes.md`, »Brez nevidne ograje«): odprtih 2,84 km levo in 1,33 km desno, avto več kot 11,5 m od roba ceste se vrne na progo. Makadam ima svoj `def.rock` (ograje, penaste stene in mreže stojijo malo drugače: 1527,5 m levo, 2387,5 m desno). Trdih je tudi 158 narisanih vozil in stavb (`def.pillars`).
+
+## P18, 1. krog videza (1. 1. 2027, veja `proge/pikesg-P18-0101`)
+
+Primerjano z viri na 13 mestih (300, 950, 1640, 2150, 2640, 3100, 3430, 3700, 4200, 4800, 5290, 5630 in 5900 m od starta): gramoz te ceste je bil rožnato siv zdrobljen granit, ki ga je greder puščal ob robu v svetlem nasipu, nevihte pa so ga odnašale v jarke in po pobočju navzdol (USDA Forest Service in USGS o eroziji ob cesti, priročnik za makadamske ceste 2015); nad gozdno mejo je med travami tundre večina tal gol granitni drobir (Sentinel-2). Popravljeno:
+
+1. **Rob vozišča**: gramoz se ni več končal z ravno, kot z nožem odrezano črto ob zeleni podrasti. Zunaj nasipa je zdaj 0,6–6 m golega drobirja z raztresenimi kamni, neenakomerno širok, tudi ob ustjih stranskih poti; nasip ima neenakomeren greben in razsuto vznožje. Pobarvana so obstoječa oglišča tal, zato ni novih ploskev, »nalepk« ali klicev risanja.
+2. **Barva**: drobir ob robu ima odtenek gramoza na cesti (svetlejši zgoraj); cesta nad gozdno mejo je za 5 odstotkov manj modra, da sedi k tlom. Gola tla ob cesti obdržijo svojo barvo, zelene lise trav se začnejo šele za njimi.
+3. **Odplavljeni gramoz**: pod vkopi plitev jarek (samo senčenje, višine ostanejo), na nižji strani 48 jezikov odplavljenega gramoza, dolgih 14–45 m.
+4. **Nizko rastje**: brin, petoprstnik, lepnice in šaši so iz majhnih šopov pri tleh namesto velikih zvezdastih listov; na NIZKI pol manj šopov.
+5. **Dež**: gol drobir in nasip se zmočita skupaj s cesto (prej sta ob temni cesti ostala suha in svetla).
+
+Potek, širina, višine, prečni profil in trki so nespremenjeni. Na NIZKI enako klicev risanja kot prej in do 1 odstotek več oglišč (`tools/obremenitev.mjs`). Videz čaka na potrditev uporabnika.
 
 ## Vir
 

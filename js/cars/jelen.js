@@ -111,6 +111,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // on top: the vents behind the front wheels, the swept lamps, the low oval mouth, the quad round tail lamps over a black valance and
     // its four pipes; the bulge's top in the stripe's colour (the livery: the paint when the car has no stripe)
     look: {
+      frames: { unseen: '-1800,975,-777 -1800,978,-723 -1080,1263,-653 -1080,1266,-612 -1800,975,777 -1800,978,723 -1080,1263,653 -1080,1266,612 160,887,-865 160,901,-853 160,832,-914 160,853,-895 160,887,865 160,901,853' },   // (room for the panes' frames: tools/okvirji-sip.js)
       budget: { inner: 1400 }, budgetHi: { inner: 1750 },   // (its cabin, its V12's bay and its underside, cut to the inner block's limit for every car, the user's decision 22. 12.: Normalni 1399, Visoki 1747; its cabin: the dashboard with its dials, the wheel, the seats' dress, the doors' cards: the inner block over a car's 800, as KOLIBRI's Visoki; drawn only once a door opens, a pane breaks or a part is off)
       body: { roofY: 1.3,
         //       x      w      yb    ybelt  wt     yt     cr     kind  tuck
