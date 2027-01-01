@@ -6953,6 +6953,9 @@ const Core = (function () {
       const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
       const inn = d < T.def.pit[1], J = T.pitJ(), e = J.b - v * 0.8, u = inn ? T.pitLead(sT) : Math.min(Math.max(0, T.pitLead(sT + v * 0.8)), sstep(e, e - Math.max(J.tb, Math.min(v * 1.8, e - T.def.pit[2])), d));
       if (inn ? c.pitWant : q.d * ps > T.w + 0.3) off = ps * Math.max(off * ps, T.w - 3.4 + 7 * u); }
+    if (T.def.pit && !T.open && !c.pitWant && T.pitJ()) {   // out of the acceleration lane onto the circuit: its target at most 5 m across from the car, so it comes over to a racing line on the far side gently and does not run past it off the road (Lombok, Río Hondo: 2 m onto the grass)
+      const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = q.s - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
+      if (d > T.def.pit[2] && d < T.pitJ().b + v && q.d * ps > 0) off = ps * Math.max(off * ps, q.d * ps - 5); }
     if (c.parkS != null) off = lerp(off, c.parkD, sstep(c.parkS - 90, c.parkS - 30, sT));   // (past the finish of a race up the road: over to its slot, see Race._progressOpen)
     const tx = lerp(T.px[i0], T.px[i1], ft) + lerp(T.nx[i0], T.nx[i1], ft) * off;
     const tz = lerp(T.pz[i0], T.pz[i1], ft) + lerp(T.nz[i0], T.nz[i1], ft) * off;
