@@ -103,7 +103,9 @@
     // 8 m cells; 4 m ones where another shelf of the road runs right beside the stretch (hairpins one above another)
     const P0 = []; for (let i = 0, st = Math.max(1, Math.round(6 / ds)); i < n; i += st) P0.push(i);
     let cell = 8; for (let q = 0; q < A.length && cell > 4; q += 4) for (const i of P0) if (Math.abs(T.px[i] - A[q]) < 24 && Math.abs(T.pz[i] - A[q + 2]) < 24 && Math.abs(T.hy[i] - A[q + 1]) >= SHELF) { cell = 4; break; }
-    const far = REACH + 24, far2 = far * far; x0 = Math.floor((x0 - far) / cell) * cell; z0 = Math.floor((z0 - far) / cell) * cell;
+    const far = REACH + 24, far2 = far * far, O2 = [];   // (and the rest of the road round it)
+    for (const i of P0) { const x = T.px[i], z = T.pz[i], m = i * ds - s0, c = T.open ? m : ((m % T.len) + T.len) % T.len; if ((c < a || c > b) && x > x0 - 2 * far && x < x1 + 2 * far && z > z0 - 2 * far && z < z1 + 2 * far) O2.push(x, z); }
+    x0 = Math.floor((x0 - far) / cell) * cell; z0 = Math.floor((z0 - far) / cell) * cell;
     const nx = Math.ceil((x1 + far - x0) / cell) + 1, nz = Math.ceil((z1 + far - z0) / cell) + 1, NN = nx * nz, r = Math.round(16 / cell);
     const D = new Float32Array(NN).fill(1e9), RY = new Float32Array(NN), D2 = new Float32Array(NN).fill(1e9), W = new Float64Array(NN), WY = new Float64Array(NN), G = new Float32Array(NN).fill(NaN);
     const M = { cell, nx, nz, x0, z0, rc: Math.ceil(far / cell), D, RY, D2, W, WY };
@@ -119,10 +121,12 @@
     for (let k = 0; k < NN; k++) if (G[k] === G[k]) { const y = WY[k] / W[k], f = FALL * Math.max(0, Math.sqrt(D[k]) - 10); F[k] = clamp(Math.max(F[k], G[k] - lift * 0.3), y - f, y + f) + lift; }
     const H = soft(F, nx, nz), E = new Float32Array(NN), Y = new Float32Array(NN), at = (i, j, y) => { const v = i < 0 || j < 0 || i >= nx || j >= nz ? NaN : H[j * nx + i]; return Math.abs(v - y) < 5 ? v : y; };
     for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-      if (G[k] !== G[k]) continue; const x = x0 + i * cell, z = z0 + j * cell, y = H[k]; let e = 0;
-      for (let q = 0; q < A.length; q += 4) { const d = Math.hypot(A[q] - x, A[q + 2] - z); if (d < REACH && A[q + 3] > e) e = Math.max(e, A[q + 3] * (1 - sst(38, REACH, d)) * sst(-45, -18, y - lift - A[q + 1]) * (1 - sst(30, 60, y - lift - A[q + 1]))); }
+      if (G[k] !== G[k]) continue; const x = x0 + i * cell, z = z0 + j * cell, y = H[k]; let e = 0, d1 = 1e9, d2 = 1e9;
+      for (let q = 0; q < A.length; q += 4) { const d = Math.hypot(A[q] - x, A[q + 2] - z); if (d < d1) d1 = d; if (d < REACH && A[q + 3] > e) e = Math.max(e, A[q + 3] * (1 - sst(38, REACH, d)) * sst(-45, -18, y - lift - A[q + 1]) * (1 - sst(30, 60, y - lift - A[q + 1]))); }
       for (const q of O.luknje || []) e *= sst(q[2], q[2] + 12, Math.hypot(q[0] - x, q[1] - z));   // (a house the cloud would cut)
       if (!e) continue;
+      for (let q = 0; q < O2.length; q += 2) { const d = Math.hypot(O2[q] - x, O2[q + 1] - z); if (d < d2) d2 = d; }
+      e *= sst(0.15, 0.75, (d2 + 4) / (d1 + d2 + 4));   // (none over the road before the stretch and after it: the next hairpins)
       E[k] = e * sst(0, 5, (Math.sqrt(D2[k]) - Math.sqrt(D[k])) / 2) * (1 - sst(0.9, 1.8, Math.hypot(at(i + 1, j, y) - at(i - 1, j, y), at(i, j + 1, y) - at(i, j - 1, y)) / (2 * cell)));   // (none on a steep face)
       Y[k] = clamp(y - (D[k] < 170 && RY[k] > G[k] ? RY[k] : G[k]), -12, 24);   // (over the ground or over the bridge)
     }
