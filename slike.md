@@ -6,6 +6,12 @@ Kaj je drugače: rjavkasto siva zemlja s kamenčki namesto enakomerno rumenega p
 
 Za zbirno kartico predlagam pare 470, 1000, 1800 in 2130.
 
+## Popravek po 1. krogu: bolj suha trava
+
+- 2130 m: `trava-2130-prej.jpg` (1. krog, `5b663b8c`), `trava-2130-potem.jpg` (popravek, `00c299cf`): trava v parku je manj nasičeno zelena in bolj suha, več je golih mest.
+
+Spodnje slike »potem« pri 690 in 2130 m (tudi dež, jesen in NIZKA) kažejo še travo pred popravkom; drugo je enako.
+
 ## Dan
 
 - 60 m: `0060-prej.jpg`, `0060-potem.jpg`: start, rjavkasta zemlja, palma je sivkasto zelena.
