@@ -17,9 +17,10 @@ try {
   const r = await page.evaluate(() => {
     const g = window.__game, P = g.race.player, S = Render.scene; g.pause();
     const run = (W, n) => { Render.setVreme(W); for (let k = 0; k < n; k++) Render.frame(0.1, 1, P, 'chase', {}); };
-    const lum = () => { const c = Render.snapshot(P, 'chase', 160), x = c.getContext('2d'), w = c.width, h = c.height; let d;
+    const rgb = () => { const c = Render.snapshot(P, 'chase', 160), x = c.getContext('2d'), w = c.width, h = c.height; let d;
       if (x) d = x.getImageData(0, 0, w, h).data; else { const k = document.createElement('canvas'); k.width = w; k.height = h; const y = k.getContext('2d'); y.drawImage(c, 0, 0); d = y.getImageData(0, 0, w, h).data; }
-      let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.3 * d[i] + 0.6 * d[i + 1] + 0.1 * d[i + 2]; return s / (d.length / 4) / 255; };
+      const s = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) s[i % 4] += d[i]; return s.map(v => v / (d.length / 4) / 255); };
+    const lum = () => { const c = rgb(); return 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2]; };
     const vis = (n) => { const m = S.getObjectByName(n); return !!(m && m.visible); };
     const W0 = { k: '', s: 0, rain: 0, prep: 0, hail: 0, snow: 0 }, o = {};
     run(null, 3); o.none = Object.assign({ lum: lum(), hail: vis('vreme-hail'), leaf: vis('vreme-leaf') }, Render.vreme);
@@ -31,6 +32,8 @@ try {
     U.step(g.race, { k: '', s: 0, snow: 0 });
     run(null, 3); Render.setTodK(0); Render.rainbow(true); for (let k = 0; k < 80; k++) Render.frame(0.1, 1, P, 'chase', {}); o.bow = Render.bow; Render.rainbow(false);
     run(null, 120); o.back = Object.assign({ lum: lum(), hail: vis('vreme-hail'), leaf: vis('vreme-leaf') }, Render.vreme);
+    o.c0 = rgb(); Render.setStorm(true); run(Object.assign({}, W0, { k: 'nevihta', s: 1, storm: true }), 120); o.flash = Render.show.flashMax;   // (12 s: at least one lightning)
+    Render.setStorm(false); run(null, 120); o.c1 = rgb();
     return o;
   });
   T.check('no schedule weather: nothing drawn', r.none.dark === 0 && !r.none.hail && !r.none.leaf && !r.none.far, JSON.stringify(r.none));
@@ -42,6 +45,7 @@ try {
   T.check('snow: thin leaves the centre line showing, deeper covers it', r.mid[0] > 0.2 && r.mid[0] < 0.6 && r.mid[1] >= 0.95 && r.mid[2] >= 0.99, JSON.stringify(r.mid));
   T.check('rainbow in light rain: drawn, bright enough to see', !!r.bow && r.bow.a > 0.9 && r.bow.k > 0.5, JSON.stringify(r.bow));
   T.check('after: the light as it was', r.back.dark === 0 && Math.abs(r.back.lum - r.none.lum) < 0.04 && !r.back.hail && !r.back.leaf, JSON.stringify([r.none.lum, r.back.lum, r.back]));
+  T.check('after the lightning: the same colours, no tint left behind (Pikes Peak changes the light of its theme)', r.flash > 0.2 && r.c0.every((v, i) => Math.abs(v - r.c1[i]) < 0.02), JSON.stringify([r.flash, r.c0, r.c1]));
   T.check('no page errors', errors.length === 0, errors.join(' | '));
 } catch (e) {
   T.check('test ran through', false, e.stack || String(e));
