@@ -174,3 +174,5 @@ Za P28: `tests/sola-telesa-svet.test.js`, strel pri 100 m/s v parkiran avto v me
 Za P2e: pogodba `docs/motorji.md` na veji M0 (seje izhajajo iz nje, dokler M0 ni v krog16); zajemalka zraka pri slonmt, goljat in muscle ob odprti haubi lebdi.
 
 Odgovori 05.21: P15 pribitek tekmecev pri vseh težavnostih; Zürich prosta pot čez tire (P22 pravilo, trki P24); Chapman 1. krog potrjen. P22 @ c105a6b63: testi zeleni, čaka pregled vode.
+
+Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c x P1, P21 x P12, P11 x P12 (index.html), P15 x P24 (game.js), P20/P23/P11/#685 v tests/shards.test.js. Ob vsaki predaji povej naslednji seji, katero vejo naj združi.
