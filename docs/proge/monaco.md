@@ -250,6 +250,17 @@ Noč in dež (1985 m):
 
 ![Običajna proga, noč in dež](../slike/monaco/prava-noc-dez.webp)
 
+## Popravki P26 (1. 1. 2027)
+
+Popravki po pregledu uporabnika; spremenjen je samo izris (`js/world-monaco.js`). Potek, širina, ograja trkov in fizika so enaki.
+
+- **Stranske ceste** (646, 928, 2958 m in drugod): vse ulice ob progi so primerjane z OpenStreetMap. Ne končajo se več sredi ničesar, ampak tečejo do ograje proge ali do sosednje ulice; konci se ujemajo po višini. Kjer je višinski model prenizek (30 m, ne pozna opornih zidov), stoji cesta na kamnitem zidu. Tlakovane ulice in poti v parkih niso več asfaltne s črtami. Dodana je manjkajoča povezava na rampo ob predzadnjem ovinku (pot 8056043).
+- **2888–3059 m**: parkirišča, motorjev in parkirnih črt ni več. V OpenStreetMap je tam trg za pešce (območje 941748453), parkirišči sta samo pod zemljo.
+- **2062 m (šikana)**: ograja se v ostrih notranjih vogalih ne prepogne več v kljuko, rob pločnika teče po isti čisti črti. Pred ograjo sta na obeh straneh šikane (2071–2121 m) dve vrsti zloženih varnostnih gum: rdeče-bela spredaj, temna zadaj.
+- **1265 m (Velika lasnica)**: cesta se z OpenStreetMap ujema do 0,8 m, zunanja ograja pa je 14,2 m od sredine ceste, drugod ob progi večinoma 8,8 m. Predlog s sliko (A pustimo, B bližja ograja, C bližja ograja in cesta natančno po OpenStreetMap) čaka na odločitev; v igri še ni spremembe.
+
+Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 223 klicev in 688 tisoč oglišč (prej 227 in 671), VISOKA (`--h0`) 324 klicev in 803 tisoč oglišč (prej 317 in 791).
+
 ## Vprašanja
 
 1. **Os proge.** Odločeno 24. 12. 2026: **B**, os in višine po OpenStreetMap in višinskem modelu (narejeno).
@@ -351,6 +362,7 @@ Isto stanje v dežju podnevi (zgoraj) in v suhem ponoči (spodaj) na 330, 1530, 
 - Stari svet ostane v `js/world.js` kot rezerva, kadar podatki `js/data/monaco.js` niso naloženi (testi brez brskalnika).
 - Razdelitev parkirišč na mesta je po običajni meri, ne kartirana. Drevesa iz ESA WorldCover stojijo na celicah 10 m, ne na izmerjenih legah.
 - Kapljice dežja se vidijo tudi v predoru, ker pokrov tam zbledi.
+- Avenue John F. Kennedy (pot 25082741, ob progi pri 2246–2268 m) ni izrisana: višinski model ima tam pobočje, cesta bi potrebovala 5 do 15 m visok zid. Nekaj kratkih koncev ulic za stavbami in na pečini prav tako manjka.
 - Različica 7 (26. 12. 2026), ocena brez vira: vrste oken in pritličij, razpored naprav na strehah, zaplate, jaški in razpoke v cesti, obloge in vrata v predoru, vrsta palm in oblika krošenj, grmi in gredice, pasovi opreme na ploščadih, zasedenost parkirnih mest (~70 %), oprema na robu obale, prižgana okna in odsevi; višine dorisanih stavb brez oznake v OpenStreetMap.
 - Referenca varovalke zamrznjenih prog (`tests/golden/testne-proge.json`) je osvežena samo za Monako, z orodjem in zapisanim razlogom (posodobitev je uporabnik izrecno odobril 24. 12. 2026).
 
