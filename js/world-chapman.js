@@ -397,12 +397,15 @@
       for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; g.quadO(lo[k], up[k], up[j], lo[j], sh(0.8), [x, 0, z]); } for (let k = 1; k < 4; k++) g.triO(up[0], up[k], up[k + 1], sh(1.03), [x, -1, z]); };
     if (kind === 0) {   // a clump of thin stems, the inner ones upright, the outer ones bent over, olive with straw-brown tips (nine broad ones read as an agave)
       for (let k = 0; k < 28; k++) { const t = Math.sqrt((k + 0.4) / 28), an = k * 2.4 + R() * 0.7, q = R(); blade(Math.cos(an) * 0.1 * t, 0, Math.sin(an) * 0.1 * t, an, 0.06 + 0.42 * t * (0.7 + 0.6 * R()), 1.02 - 0.5 * t * t - 0.2 * R(), 0.024 + 0.014 * R(), [0.2, 0.225, 0.125], q < 0.5 ? [0.56, 0.47, 0.29] : [0.43, 0.45, 0.255]); }
-    } else if (kind === 1) {   // a twiggy grey-green shrub: a leafy heart, all over it small leafy twigs, each its own shade, lit as the dome they stand on (24 broad ones read as a lump with
-      // spikes; the twigs bluish enough that js/world-realizem3.js does not lay the ground's picture over them: under it the bush could not be told from the slope)
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.34, 0, 0.4, 0.8, [0.3, 0.316, 0.2], R, 0.34);   // (green enough for the painted leaves: bare, the heart's side away from the sun showed as a smooth dark ball)
-      const nL = LOD.tier > 1 ? 34 : 24, wL = LOD.tier > 1 ? 0.069 : 0.08;
-      for (let k = 0; k < nL; k++) { const t = Math.sqrt((k + 0.5) / nL), an = k * 2.4 + R() * 0.9, e = Math.sqrt(1 - t * t * 0.94), q = 0.78 + R() * 0.45, c = Math.cos(an), d = Math.sin(an), n = [c * t, e * 0.9 + 0.12, d * t], f = 0.84 + R() * 0.2, h = f + 0.2 + R() * 0.16, a2 = an + (R() - 0.5) * 1.6, wx = -Math.sin(a2) * wL * (0.8 + R() * 0.5), wz = Math.cos(a2) * wL * (0.8 + R() * 0.5);
-        const x = c * t * 0.44 * f, y = 0.32 + e * 0.36 * f, z = d * t * 0.44 * f; g.triON([x - wx, y, z - wz], [x + wx, y, z + wz], [c * t * 0.44 * h, 0.32 + e * 0.36 * h + 0.05, d * t * 0.44 * h], n, n, n, [0, 0.1, 0], [0.255, 0.27, 0.22], [0.255, 0.27, 0.22], [0.37 * q, 0.385 * q, 0.31 * q]); }
+    } else if (kind === 1 || kind === 8) {   // a twiggy grey-green shrub: a leafy heart, all over it small leafy twigs, each its own shade, lit as the dome they stand on (24 broad ones read as a lump with
+      // spikes; the twigs bluish enough that js/world-realizem3.js does not lay the ground's picture over them: under it the bush could not be told from the slope). 8, the tall thicket: four such
+      // hearts of different height grown into one another (the single one, 4 to 5 m across, stood there as a ball with a six-sided outline)
+      API.ROCK_SMOOTH = true;   // (the hearts green enough for the painted leaves: bare, the heart's side away from the sun showed as a smooth dark ball)
+      for (const [hx, hy, hz, hr, hs, m] of kind === 1 ? [[0, 0.34, 0, 0.4, 0.8, 1]] : [[0.02, 0.43, 0, 0.29, 1, 1], [0.25, 0.29, 0.07, 0.24, 1.05, 0.93], [-0.16, 0.33, 0.21, 0.23, 1.1, 0.97], [-0.12, 0.27, -0.23, 0.26, 1, 0.9]]) {
+        ico(g, hx, hy, hz, hr, hs, [0.3 * m, 0.316 * m, 0.2 * m], R, 0.34);
+        const nL = kind === 1 ? (LOD.tier > 1 ? 34 : 24) : LOD.tier > 1 ? 13 : 9, wL = (LOD.tier > 1 ? 0.069 : 0.08) * (kind === 1 ? 1 : 0.85), rh = hr * 1.1, rv = hr * hs * 1.125;
+        for (let k = 0; k < nL; k++) { const t = Math.sqrt((k + 0.5) / nL), an = k * 2.4 + R() * 0.9, e = Math.sqrt(1 - t * t * 0.94), q = (0.78 + R() * 0.45) * m, c = Math.cos(an), d = Math.sin(an), n = [c * t, e * 0.9 + 0.12, d * t], f = 0.84 + R() * 0.2, h = f + 0.2 + R() * 0.16, a2 = an + (R() - 0.5) * 1.6, wx = -Math.sin(a2) * wL * (0.8 + R() * 0.5), wz = Math.cos(a2) * wL * (0.8 + R() * 0.5);
+          const x = hx + c * t * rh * f, y = hy - 0.02 + e * rv * f, z = hz + d * t * rh * f; g.triON([x - wx, y, z - wz], [x + wx, y, z + wz], [hx + c * t * rh * h, hy + 0.03 + e * rv * h, hz + d * t * rh * h], n, n, n, [hx, hy - 0.24, hz], [0.255 * m, 0.27 * m, 0.22 * m], [0.255 * m, 0.27 * m, 0.22 * m], [0.37 * q, 0.385 * q, 0.31 * q]); } }
     } else if (kind === 2) {   // a protea: a dark green bush of upright leathery leaves, four pink and cream flower heads among them
       API.ROCK_SMOOTH = true; ico(g, 0, 0.38, 0, 0.42, 0.88, [0.255, 0.29, 0.172], R, 0.28); twigs(20, 0.38, 0.43, 0.4, 0.25, 0.055, [0.212, 0.248, 0.142], [0.36, 0.4, 0.235]);
       for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + R(), d = 0.12 + R() * 0.2; dot(Math.cos(a) * d, 0.84 - d * 0.35 + R() * 0.08, Math.sin(a) * d, 0.07, k % 2 ? [0.78, 0.45, 0.5] : [0.8, 0.66, 0.6]); }
@@ -428,7 +431,7 @@
     }
     API.ROCK_SMOOTH = rs;
     const geo = kind === 1 || kind === 2 || kind > 5 ? chOpenFoot(g.geometry(), -0.5) : g.geometry(); geo.computeBoundingSphere();   // (a bush stands in the ground: nobody sees the six faces under it)
-    if (kind === 1 || kind === 5) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (a tree whatever its mean colour: js/world.js treeGeo takes only a clearly green shape for one, and the paler pine fell out of the thinning by the road, the paler shrub out of the shared vertices)
+    if (kind === 1 || kind === 5 || kind === 8) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (a tree whatever its mean colour: js/world.js treeGeo takes only a clearly green shape for one, and the paler pine fell out of the thinning by the road, the paler shrub out of the shared vertices)
     return geo;
   }
   function chPineFar() {   // the stone pine from afar: its own three lumps without the faces that look at the ground (one flat dome instead of them changed the crown's outline in plain sight on the lower tiers, where the shapes change from 30 m)
@@ -451,9 +454,9 @@
     } else {
       // (a stone pine's trunk, three faces to a point in the crown, and one flat dome, beyond ~85 m on the highest detail only; least: beyond 170 m a dome of four sides, not five)
       if (kind === 5) { const c = [0.36, 0.28, 0.22], at = (k) => [Math.cos(k / 3 * TAU) * 0.044, 0, Math.sin(k / 3 * TAU) * 0.044]; for (let k = 0; k < 3; k++) g.triO(at(k), at(k + 1), [0, 0.92, 0], c, [0, 0.2, 0]); }
-      // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]
-      const [cx, cz, cy, rr, ry, C, F] = kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.262, 0.29, 0.207], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.36, 0.378, 0.256], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.268, 0.305, 0.18], [0.42, 0.4, 0.3]]
-        : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.27, 0.325, 0.19], [0.45, 0.37, 0.34]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.37, 0.21], [0.54, 0.47, 0.23]];
+      // [the middle, its height above the foot, the half width, the half height, the leaves' colour, the crown's colour and how far down it comes]; the tall thicket is three such domes, very far two
+      for (const [cx, cz, cy, rr, ry, C, F] of kind === 8 ? [[0.02, 0, 0.47, 0.39, 0.36, [0.387, 0.406, 0.275], null], [-0.14, -0.01, 0.34, 0.42, 0.33, [0.36, 0.378, 0.256], null], [0.25, 0.07, 0.33, 0.32, 0.31, [0.348, 0.366, 0.248], null]].slice(0, very ? 2 : 3) : [kind === 5 ? [0.01, 0, 0.75, 0.4, 0.17, [0.262, 0.29, 0.207], null] : kind === 1 ? [0.08, 0.03, 0.4, 0.54, 0.4, [0.36, 0.378, 0.256], null] : kind === 2 ? [0, 0, 0.42, 0.48, 0.46, [0.268, 0.305, 0.18], [0.42, 0.4, 0.3]]
+        : kind === 6 ? [0, 0, 0.22, 0.5, 0.27, [0.27, 0.325, 0.19], [0.45, 0.37, 0.34]] : [0, 0, 0.36, 0.44, 0.38, [0.3, 0.37, 0.21], [0.54, 0.47, 0.23]]]) {
       const ring = (y, k0, ph) => { const L = []; for (let k = 0; k < 5; k++) { const a = (k + ph) / 5 * TAU + (R() - 0.5) * 0.3, q = rr * k0 * (0.88 + R() * 0.24); L.push([cx + Math.cos(a) * q, cy + y * ry, cz + Math.sin(a) * q]); } return L; };
       const lo = ring(-0.75, 0.78, 0), mi = ring(0.3, 0.98, 0.5), top = [cx, cy + ry * 1.02, cz], inn = [cx, cy, cz];
       const nn = (p) => { const x = (p[0] - cx) / rr, y = (p[1] - cy) / ry * (rr / ry), z = (p[2] - cz) / rr, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -463,7 +466,7 @@
         tri(a, b, f); tri(a, f, e); tri(c, d, e); tri(c, e, f); tri(d, a, e); tri(b, c, f);
       } else if (least) { const at = (k, q, y) => { const a = k / 4 * TAU + 0.6; return [cx + Math.cos(a) * rr * q, cy + y * ry, cz + Math.sin(a) * rr * q]; }, b = [0, 1, 2, 3].map(k => at(k, 0.84, -0.75)), t = [0, 1, 2, 3].map(k => at(k + 0.5, 1.06, 0.36));
         for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; tri(b[k], b[j], t[k]); tri(b[j], t[j], t[k]); tri(t[k], t[j], top); }
-      } else for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; tri(lo[k], lo[j], mi[k]); tri(lo[j], mi[j], mi[k]); tri(mi[k], mi[j], top); }
+      } else for (let k = 0; k < 5; k++) { const j = (k + 1) % 5; tri(lo[k], lo[j], mi[k]); tri(lo[j], mi[j], mi[k]); tri(mi[k], mi[j], top); } }
     }
     return g.geometry();
   }
@@ -1363,7 +1366,7 @@
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
     const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
-    API.ownRnd(() => pk.push(new IChunks(pk[1].base, pMat, 120)));   // (8: the tall thicket, the same shrub grown to a small tree, in chunks of its own: js/render-senca.js lets a chunk with a tree by the road cast whole, and the low shrubs' shadows are only crumbs)
+    API.ownRnd(() => pk.push(new IChunks(chPlantGeo(8), pMat, 120)));   // (8: the tall thicket, in chunks of its own: js/render-senca.js lets a chunk with a tree by the road cast whole, and the low shrubs' shadows are only crumbs)
     let nPlants = 0;
     // stone pines: at Hout Bay and in the two wooded ravines (Blackburn Kloof, Watervalletjie) as the photographs show; the open slopes carry none
     const grove = (x, z, r) => { let b = 1e9, m = 0; for (let i = 0; i < T.N; i += 6) { const a = T.px[i] - x, c = T.pz[i] - z, d = a * a + c * c; if (d < b) { b = d; m = i * T.ds - sStart; } }
@@ -1523,7 +1526,7 @@
               else if (r3 < 0.72) pk[1].add(x, y + h - 0.12, z, r2 * 97, 1.6 * s, 1.0 * s, [0.66 + r4 * 0.16, 0.72 + r4 * 0.16, 0.62 + r4 * 0.12]);
               else pk[6].add(x, y + h - 0.08, z, r2 * 97, 1.7 * s, 0.85 * s, [0.68 + r4 * 0.14, 0.72 + r4 * 0.12, 0.62]); nPlants++; } } } } }
     if (World.rastje) {   // (Realizem G: the measured hue on the plants' green vertices, each kind by its own measured class; the flowers, the stems' tips, the trunks and the stones stay)
-      const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7], pk[8]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');
+      const lt = World.rastje.listje(def, [pk[5]]), lg = World.rastje.listje(def, [pk[1], pk[2], pk[6], pk[7], pk[8], pk[1], pk[8]], null, 'grmovje'), lr = World.rastje.listje(def, [pk[0]], null, 'trava');   // (the shrub and the thicket twice: their twigs keep the bluish grey, by which the leaves' picture passes them over)
       if (CHT || lt || lg || lr) out.rastje = { moc: World.rastje.MOC, tla: CHT, drevesa: lt, grmovje: lg, trava: lr };
     }
     { // the chunks farther than LOD.radius(70) m from the camera drawn with the light shapes (chPlantFar): the same instances, the same number of draw calls; VISOKA already from 40 m: compared picture by picture at 640 x 360, no plant looks different, and up to 100 thousand vertices less
@@ -1531,7 +1534,7 @@
       pk.forEach((t, k) => { const n0 = root.children.length; if (k === 8) API.ownRnd(() => t.addTo(root, false)); else t.addTo(root, false); if (k !== 3 || LOD.tier > 1) for (const m of root.children.slice(n0)) sw.push({ m, k, L: 0, g: [m.geometry], ly: m.layers.mask }); });
       // (the pines beyond 170 m in the least shape)
       const pine = LOD.tier > 1 ? API.ownRnd(() => chPlantFar(5, true, true)) : null, leastOf = (b, bs) => { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = bs; return f; };
-      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7, 1].map(k => k === 3 ? (LOD.tier > 1 ? [chPlantFar(3)] : []) : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
+      API.ownRnd(() => { const F = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => k === 3 ? (LOD.tier > 1 ? [chPlantFar(3)] : []) : k === 5 && LOD.tier > 1 ? [chPlantFar(k), chPlantFar(k, true)] : k === 4 || k === 5 ? [chPlantFar(k)] : [chPlantFar(k), chPlantFar(k, true)]);   // (World's own numbers: the seeded race as it was)
         for (const e of sw) for (const b of F[e.k]) { const f = new THREE.BufferGeometry(); for (const a in b.attributes) f.setAttribute(a, b.attributes[a]); if (b.index) f.setIndex(b.index); f.boundingSphere = e.g[0].boundingSphere; e.g.push(f); } if (LOD.tier > 1) for (const e of sw) if (e.k === 5) e.least = leastOf(pine, e.g[0].boundingSphere); });
       const late = new THREE.Group(); late.matrixAutoUpdate = false;   // (the meshes made on the way, below: one for each shape of each kind)
       // (VISOKA alone: the plants are drawn not chunk by chunk but shape by shape: one mesh for each shape of each kind, holding the plants of all the 40 m patches that stand in that shape and in

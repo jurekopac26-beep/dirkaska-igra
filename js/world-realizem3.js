@@ -272,7 +272,7 @@
             '  float h = dot( a, vec3( 0.3, 0.5, 0.2 ) ), u = 1.0 / ( 1.0 + 0.7 * max( h - 0.8, 0.0 ) ); a *= u; h *= u;',   // (the painting's brightest leaves held back: times the sun and the bush's own green they came out lime yellow)
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
             '  k3Lf = mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( 0.45 + 0.62 * h ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ) / LF, vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ) * mix( 1.0, LF, vK3n.w ); } }'].join('\n').replace( /LF/g, '0.62' ) )
-          .replace('#include <lightmap_fragment>', 'diffuseColor.rgb *= k3Lf;\n#include <lightmap_fragment>');
+          .replace('#include <lightmap_fragment>', '#ifdef SV_LOW\n{ float l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002, q = l * l; diffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( q * q + uSvF ) ) / l ); }\n#endif\ndiffuseColor.rgb *= k3Lf;\n#include <lightmap_fragment>');   // (the lowest quality has no floor under dark colours, js/render-svetloba.js SV_LOW: without the same lift here its thickets stood by the road as black balls)
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });
