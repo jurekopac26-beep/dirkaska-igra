@@ -857,12 +857,28 @@
     for (const o of [0, 2]) { let n = 0; for (let k = o; k < d.length; k += 4) n += d[k]; n = 115 * S * S / n; for (let k = o; k < d.length; k += 4) d[k] = q8(d[k] * n); }   // (both means 0.45)
     return d;
   }
-  function btFieldTex() {
-    const S = API.LOD && API.LOD.tier === 0 ? 256 : 512, t = new THREE.DataTexture(btFieldPix(S), S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  // a mango's crown from outside (4 m, repeats, drawn by numbers as well): its long leaves stand in whorls at the shoots' ends, fanned out from the middle,
+  // the younger short ones on top, three storeys with the dark between them: r how light, g how yellow each whorl is
+  function btCrownPix(S) {
+    const d = new Uint8Array(S * S * 4), R = rng(4177), m = S / 4, at = (x, y) => ((Math.floor(y) & S - 1) * S + (Math.floor(x) & S - 1)) * 4;   // (m pixels a metre)
+    for (let k = 0; k < S * S * 4; k += 4) { d[k] = 30 + 22 * R(); d[k + 1] = 70; }
+    for (let l = 0; l < 3; l++) for (let t = 0; t < 84; t++) {   // three storeys of shoots, the deep ones in the dark
+      const cx = R() * S, cy = R() * S, r = m * (0.2 + 0.12 * R()), v = [0.46, 0.74, 1][l] * (0.84 + 0.32 * R()), h = 255 * R(), n = 9 + Math.floor(R() * 5), f0 = R() * TAU;
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const e = Math.hypot(x, y) / r; if (e < 1) d[at(cx + x + 1, cy + y + 1.5)] *= 0.5 + 0.5 * sstep(0.35, 1, e); }   // (the whorl's shade on those beneath)
+      for (let i = 0; i < n + 4; i++) {
+        const top = i >= n, f = f0 + TAU * (top ? (i - n) / 4 + 0.1 : i / n) + (R() - 0.5) * 0.5, c = Math.cos(f), s = Math.sin(f), len = r * (top ? 0.5 : 0.8 + 0.4 * R()), w = Math.max(0.7, len * (top ? 0.17 : 0.125)), b = v * (top ? 1.16 : 0.74 + 0.4 * R()), hh = h + (R() - 0.5) * 70 + (top ? 40 : 0);
+        for (let u = 0; u < len; u += 0.5) { const q = u / len, e = w * Math.sin(Math.PI * Math.pow(q, 0.75)) + 0.25; for (let z = -e; z <= e; z += 0.5) { const k = at(cx + u * c - z * s, cy + u * s + z * c); d[k] = Math.min(255, 168 * b * (z > 0 ? 1 : 0.8) * (0.62 + 0.46 * sstep(0, 0.5, q)) * (Math.abs(z) < 0.3 ? 1.12 : 1)); d[k + 1] = Math.min(255, Math.max(0, hh)); } }
+      }
+    }
+    let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k]; n = 115 * S * S / n; for (let k = 0; k < d.length; k += 4) { d[k] = Math.min(255, d[k] * n); d[k + 3] = 255; } return d;   // (the mean 0.45)
   }
+  function btPixTex(f, S) {
+    const t = new THREE.DataTexture(f(S), S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  }
+  const btFieldTex = () => btPixTex(btFieldPix, API.LOD && API.LOD.tier === 0 ? 256 : 512);
   // what stands where (3 m a cell, by the world's place; the ground's tiles and the mown verge share one material): r the grass nobody mows, from the
   // barrier's service strip on; g the floor of the woods (the canopy map of def.sk.ch). Villages, stands and the pits' side stay trodden and short
-  const BT_M = { value: null }, BT_MO = { value: null }, BT_F = { value: null }, BT_MC = 3, BT_ME = 96;
+  const BT_M = { value: null }, BT_MO = { value: null }, BT_F = { value: null }, BT_K = { value: null }, BT_MC = 3, BT_ME = 96;
   function btMaskTex() {
     const T = API.T, c = (T.def.sk || {}).ch, N = T.N, bb = [1e9, 1e9, -1e9, -1e9], r = Math.ceil(66 / BT_MC), ps = T.def.pit ? (T.def.pit[0] < 0 ? -1 : 1) : 0;
     for (let i = 0; i < N; i++) { bb[0] = Math.min(bb[0], T.px[i]); bb[1] = Math.min(bb[1], T.pz[i]); bb[2] = Math.max(bb[2], T.px[i]); bb[3] = Math.max(bb[3], T.pz[i]); }
@@ -896,12 +912,12 @@
     m.onBeforeCompile = function (sh, r) { b.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '#include <envmap_fragment>\n{ float btL = dot(outgoingLight, vec3(0.3, 0.59, 0.11)); if (btL > 0.34) outgoingLight *= mix(1.0, (0.34 + (btL - 0.34) / (1.0 + 2.6 * (btL - 0.34))) / btL, uBtR); }'); };
     m.customProgramCacheKey = function () { return k.call(this) + '|btMokra'; };
   }
-  function btLook(m, key, v, p, f) {   // its own lines in a Lambert material's shader: v the varyings, p what the vertices send, f on the colour
+  function btLook(m, key, v, p, f, u, z) {   // its own lines in a Lambert material's shader: v the varyings, p what the vertices send, f on the colour, u more for the colour's head, z the last word on the whole
     if (!m || m.userData.btLook) return; m.userData.btLook = true; const W = m.userData.btWet = btWetOf(btRoadM);
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uBtN = BT_N; sh.uniforms.uBtR = m.userData.btWet || W;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + v).replace('#include <project_vertex>', '#include <project_vertex>\nvBtW = (modelMatrix * vec4(transformed, 1.0)).xyz; vBtD = -mvPosition.z;\n' + p);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR;\n' + v + '\nfloat btH(float n) { return fract(sin(n * 12.9898) * 43758.547); }').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + f + '\n}');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uBtN; uniform float uBtR;\n' + (u || '') + v + '\nfloat btH(float n) { return fract(sin(n * 12.9898) * 43758.547); }').replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + f + '\n}'); if (z) z(sh);
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
@@ -1051,7 +1067,7 @@
   // the leaves (not the bark: only what is green): clumps with dark gaps between them, 0.3-1.5 m across, and the paler tips of the leaves close by, on
   // the crowns' plain round shapes (their shape is the user's choice and stays); by the place in the world, so no two crowns alike
   // The bushes (under 3.9 m: the instance's height; every kind's shape is 1 m high): not a ball's smooth outline but leaves and gaps, cut out of its rim
-  const btLeaf = (m) => { m.userData.noVz = true; btLook(m, 'btLeaf', BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
+  const btLeaf = (m, low = !!(API.LOD && API.LOD.tier === 0)) => { m.userData.noVz = true; btLook(m, 'btLeaf' + (low ? 'L' : ''), BT_VW + ' varying vec3 vBtN; varying float vBtB;', `vBtN = mat3(modelMatrix) * normal; vBtB = 0.0;
 #ifdef USE_INSTANCING
 vBtW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * normal; float btHt = length(instanceMatrix[1].xyz); vBtB = 1.0 - smoothstep(3.8, 4.1, btHt); float btAs = length(instanceMatrix[0].xyz) / btHt; if (btHt > 3.9 && btAs > 0.9 && btAs < 1.03) vBtB = -1.0; if (btHt > 4.1 && length(instanceMatrix[0].xyz) > 1.03 * btHt) vBtB = 2.0;   // (2: a round crown, wider than tall; a palm is narrower, a banana as wide: -1)
 if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3(dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz), dot(instanceMatrix[1].xyz, instanceMatrix[1].xyz), dot(instanceMatrix[2].xyz, instanceMatrix[2].xyz)));   // (a bush wider than tall: its true normal, or the rim is cut askew)
@@ -1073,28 +1089,31 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
       float top = clamp(normalize(vBtN).y, -1.0, 1.0), kr = texture2D(uBtN, vBtW.xz * 0.0137).g;   // (darker under the crown, the sky on its top; younger, yellower leaves on some of the crowns, in soft patches)
       g *= mix(1.0, 0.8 + 0.2 * smoothstep(-0.7, 0.15, top) + 0.1 * max(top, 0.0), near);
       g = mix(g, dot(g, vec3(0.3, 0.59, 0.11)) * vec3(1.2, 1.02, 0.5), 0.5 * smoothstep(0.52, 0.72, kr) * smoothstep(0.4, 0.75, c.g * 0.4 + a.r * 0.6) * (0.4 + 0.6 * near));
-      // (a mango: deep olive, not a plastic green; its long leaves stand in whorls at the shoots' ends: bunches about half a metre across, the leaves fanned
-      // out from the middle, a soft shade between the bunches; on a few of the crowns some shoots have just flushed, their young leaves a dull copper)
+      // (the boughs: soft heads of leaves about two metres across, less than one on a bush, each with its own side to the sun and its shade to the next)
       if (bush + crown > 0.5) {
-        vec3 N = normalize(vBtN), P = vBtW * (crown > 0.5 ? 0.5 : 1.25) + vec3(c.r, d.r, c.g) * 0.5, q0 = floor(P - 0.5), e = vec3(0.0); float h = 0.0, id = 0.5;
+        btT = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 0.9;
+${low ? '        bough = mix(0.74, 1.06, smoothstep(0.0, 0.5, b.b));' : `        vec3 N = normalize(vBtN), P = vBtW * (crown > 0.5 ? 0.5 : 1.25) + vec3(c.r, d.r, c.g) * 0.3, q0 = floor(P - 0.5), e = vec3(0.0); float h = 0.0, id = 0.5;
         for (int i = 0; i < 8; i++) { float f = float(i); vec3 q = q0 + vec3(mod(f, 2.0), mod(floor(f * 0.5), 2.0), floor(f * 0.25)), r = fract(q * vec3(0.1031, 0.103, 0.0973)); r += dot(r, r.yxz + 33.33); r = fract((r.xxy + r.yxx) * r.zyx); vec3 o = P - q - 0.25 - r * 0.5; float w = 1.0 - dot(o, o) * 1.78; if (w > h) { h = w; e = o; id = r.x; } }
-        e -= N * dot(e, N); bough = mix(0.4, 1.08, smoothstep(0.02, 0.55, h)) * (0.86 + 0.28 * id);
+        e -= N * dot(e, N); bough = mix(0.56, 1.06, smoothstep(0.02, 0.5, h)) * (0.88 + 0.24 * id);
 #if NUM_DIR_LIGHTS > 0
-        vec3 sl = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; bough *= mix((0.42 + max(dot(normalize(N * 0.5 + e), sl), 0.0)) / (0.42 + max(dot(N, sl), 0.0)), 1.0, 0.5 * uBtR);
-#endif
+        vec3 sl = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; bough *= mix(clamp((0.5 + max(dot(normalize(N + e * 1.3), sl), 0.0)) / (0.5 + max(dot(N, sl), 0.0)), 0.6, 1.5), 1.0, 0.5 * uBtR);
+#endif`}
         bough = mix(bough, 0.95, smoothstep(200.0, 450.0, vBtD)); if (crown < 0.5) g *= bough;
       }
+      // (a mango: deep olive, not a plastic green; btCrownPix's whorls; on a few of the crowns some shoots have just flushed, their young leaves a dull copper)
       if (crown > 0.5) {
-        vec2 w = u * 0.23 + (d.rg - 0.5) * 0.07 + (c.rg - 0.5) * 0.05; vec4 s = texture2D(uBtN, u * 2.3 + 0.17); float k0 = texture2D(uBtN, w).b, k1 = texture2D(uBtN, w + vec2(0.014, 0.0)).b, k2 = texture2D(uBtN, w + vec2(0.0, 0.014)).b;
-        vec2 dr = vec2(k0 - k1, k0 - k2) + 0.001; float fan = texture2D(uBtN, vec2(atan(dr.y, dr.x) * 0.075, k0 * 0.05) + c.rg * 0.12).g, dome = smoothstep(-0.1, 0.75, k0 + (s.g - 0.5) * 0.7), blad = smoothstep(0.3, 0.7, fan * 0.6 + s.g * 0.25 + d.r * 0.15);
+        vec4 K = texture2D(uBtK, (n.y + (d.r - 0.5) * 0.3 > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy) * 0.25 + (c.rg - 0.5) * 0.03);
         float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * (0.84 + 0.3 * a.r) * (0.76 + 0.24 * smoothstep(-0.7, 0.3, top) + 0.1 * max(top, 0.0));
-        vec3 far = L * mix(vec3(0.9, 1.1, 0.5), vec3(1.06, 1.1, 0.52), a.g), lf = far * (0.5 + 0.6 * dome) * (0.5 + 0.86 * blad) * (0.8 + 0.4 * tuft);
-        lf = mix(lf, lf * vec3(1.35, 0.95, 1.05), 0.4 * blad * smoothstep(0.56, 0.68, kr) * smoothstep(0.55, 0.72, a.g * 0.4 + b.r * 0.6) * dome);
-        g = mix(far * 0.9, lf, near) * bough;
+        g = L * mix(vec3(0.88, 1.1, 0.5), vec3(1.1, 1.1, 0.5), a.g * 0.4 + K.g * 0.6) * mix(1.0, 0.24 + 1.7 * K.r, mix(0.7, 1.0, near)) * bough;
+        g = mix(g, g * vec3(1.35, 0.95, 1.05), 0.26 * smoothstep(0.58, 0.7, kr) * smoothstep(0.6, 0.85, K.g) * near);
       }
       // (a banana's leaf: one smooth waxy sheet, no clumps: only a soft change of tone, yellower on some plants, a few brown, dried patches)
       if (vBtB < -0.5) { g = diffuseColor.rgb * (0.84 + 0.3 * a.r) * (0.93 + 0.14 * d.r) * mix(vec3(1.0), vec3(1.14, 1.03, 0.85), smoothstep(0.45, 0.7, kr)); g = mix(g, vec3(0.3, 0.22, 0.11), 0.55 * smoothstep(0.62, 0.74, c.r * 0.6 + d.g * 0.4) * near); }
-      diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`); };
+      diffuseColor.rgb = mix(diffuseColor.rgb, g, leaf) * mix(1.0, 0.86, uBtR);`, `uniform sampler2D uBtK; float btT = -1.0;
+`, (sh) => {
+    // (js/render-svetloba.js lifts every point darker than its FLOOR to it: the shade between the leaves came out as flat green patches. Here the crown as a whole is lifted, by its own tone btT, and the leaves keep their lights and darks; as in js/world-tapini.js)
+    sh.uniforms.uBtK = BT_K; sh.fragmentShader = sh.fragmentShader.replace('float svL = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002', 'float svL = ( btT > 0.0 ? btT : dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) + 0.002');
+  }); };
   // the paths by the stands (the paved band of the stands' kit): not planks but old cast concrete, slabs of two metres, each its own shade, stained by the
   // rains, moss and grass in the joints, the red earth washed over its edges, the edge itself broken; wet: dark, darker in patches
   function btPave(m, W) {
@@ -1359,7 +1378,7 @@ if (vBtB > 0.0) vBtN = mat3(modelMatrix) * mat3(instanceMatrix) * (normal / vec3
   API.rbLook = Object.assign(API.rbLook || {}, {   // its look on the shared builder (RB_LOOK in js/world-rbring.js takes it)
     batangas: { ban: BT_BAN, at: BT_AT, nums: 13, numC: ['#ce1126', '#fff', '#fff'], shirts: BT_SHIRTS, smoke: false, camps: 0, farms: 0, seC: [1.04, 1.06, 0.9], gravel: true, noVid: true,
       pitBox: [-175, 30, 1], pitGaps: [[-100, -90], [-80, -50]], pitTower: -40, after: btCut, mow: 0.2, mowB: 0, vg: BT_VG, edge: [1.15, 0.92, 1.1], wear: [0, 3600, 1.8],
-      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); BT_F.value = btOwn(() => ownTex(btFieldTex())); BT_M.value = btOwn(() => ownTex(btMaskTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
+      ground: (m, ownTex) => { BT_N.value = btOwn(() => ownTex(btNoiseTex())); BT_F.value = btOwn(() => ownTex(btFieldTex())); BT_K.value = btOwn(() => ownTex(btPixTex(btCrownPix, 256))); BT_M.value = btOwn(() => ownTex(btMaskTex())); btGround(m); }, curbTex: btCurbTex, barTone: btBarTone, paveC: [0.46, 0.44, 0.41], robKonec: 3,
       road: (i, o, k) => { const T = API.T, x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o, P = BT_P; return P ? lerp(0.86, k, 0.55) + 0.05 * (P.n4(x * 0.8 + 12, z * 0.8 - 77) - 0.5) + 0.04 * (P.n3(x * 2.2 - 41, z * 2.2 + 8) - 0.5) : k; },   // (an old surface: the driven line fainter, blotches)
       // (the pit buildings on the right of the main straight, their garages: four buildings by OSM's outlines, 70, 10 and 80 m of garages, the small one
       // apart: btExtra; fainter mowing stripes; no farms by the circuit)
