@@ -224,12 +224,15 @@
   const flyId = (id) => { const s = shownId({ id }); return RT[s] && RT[s].fly ? s : id; }, flyR = (id) => RT[flyId(id)];
   const flyPic = (t) => 'assets/maps/fly-' + flyId(t.id) + '.webp';
   const flySrc = (t) => vidSrc('fly-' + t.id + '.webm');   // (the flyover's address, t.id its flyId: the stage's and the neighbours' loading, flyPreload)
+  const cornerSrc = (t) => vidSrc('corner-' + t.id + '.webm');   // (the corner video's address, t.id its cornerId)
   function flyView(t, lockd) {
     return '<div class="dio fly' + (lockd ? ' lock' : '') + '" data-route="' + t.id + '" data-fly="' + flyId(t.id) + '"><video muted loop playsinline preload="auto" poster="' + flyPic(t) + '" src="' + flySrc({ id: flyId(t.id) }) + '"></video><div class="flab" aria-hidden="true"></div></div>';
   }
-  const hasCorner = (t) => !!t && (D.corners || []).includes(t.id);
+  // (the Pikes gravel road has its own corner video, as it has its own flyover; without one a variant shows its track's)
+  const cornerId = (t) => { const s = shownId(t); return (D.corners || []).includes(s) ? s : t.id; };
+  const hasCorner = (t) => !!t && (D.corners || []).includes(cornerId(t));
   function cornerView(t, lockd) {
-    return '<div class="dio corner' + (lockd ? ' lock' : '') + '" data-corner="' + t.id + '"><video muted loop playsinline preload="auto" poster="assets/maps/corner-' + t.id + '.webp" src="' + vidSrc('corner-' + t.id + '.webm') + '" aria-label="' + esc(D.cams[2].name) + ': ' + esc(t.name) + '"></video></div>';
+    return '<div class="dio corner' + (lockd ? ' lock' : '') + '" data-corner="' + cornerId(t) + '"><video muted loop playsinline preload="auto" poster="assets/maps/corner-' + cornerId(t) + '.webp" src="' + cornerSrc({ id: cornerId(t) }) + '" aria-label="' + esc(D.cams[2].name) + ': ' + esc(t.name) + '"></video></div>';
   }
   // camera 3: its video plays from the start (the poster, its first frame, shows until it can)
   function cornerOn() {
@@ -1166,7 +1169,7 @@
     const R = RT[t.id];
     if (cam === 1 && R) return mapLayers(t, R.top).bg;
     if (cam === 2 && R && R.fly) return flyPic(t);
-    if (cam === 3 && hasCorner(t)) return 'assets/maps/corner-' + t.id + '.webp';
+    if (cam === 3 && hasCorner(t)) return 'assets/maps/corner-' + cornerId(t) + '.webp';
     return trackImg(t);
   }
   // a neighbour's card in the chosen camera, as a still (never a video: eight cards decoding at once would cost the phone its frames and its
@@ -1177,7 +1180,7 @@
     const R = RT[u.id], c = cam === 4 ? 1 : cam;
     if (c === 1 && R && R.top) return { cam: 1, pic: mapLayers(u, R.top).bg, html: miniMap(u, R) };
     if (c === 2 && R && R.fly) return { cam: 2, pic: flyPic(u), html: '' };
-    if (c === 3 && hasCorner(u)) return { cam: 3, pic: 'assets/maps/corner-' + u.id + '.webp', html: '' };
+    if (c === 3 && hasCorner(u)) return { cam: 3, pic: 'assets/maps/corner-' + cornerId(u) + '.webp', html: '' };
     if (R && R.fly && c !== 3) return { cam: 2, pic: flyPic(u), html: '' };
     return { cam: 0, pic: trackImg(u), html: '', mdl: true };
   }

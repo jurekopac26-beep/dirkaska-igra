@@ -1,7 +1,7 @@
 // The corner camera of the menu's track step (camera 3, docs/meni-izbira-proge.md sklop 4; tools/menu-corner.mjs): every real track has
 // its corner (tools/menu-corners.json: where along the track, inside the race's run, and the still camera found for it), its video
 // (assets/maps/corner-<id>.webm: VP9, 6 to 8 s, small for a phone) and its poster (corner-<id>.webp, 720 x 720); MENU.corners in
-// js/menu-data.js lists exactly the tracks with a video, no test track among them (but KEEP). After a new real track: node tools/menu-corner.mjs <id>
+// js/menu-data.js lists exactly the tracks with a video, no test track among them (but KEEP and ASKED). After a new real track: node tools/menu-corner.mjs <id>
 //   node tests/menu-corner.test.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -20,7 +20,12 @@ const filmed = real.filter(d => !d.vehicle);
 const MAPS = path.join(ROOT, 'assets', 'maps');
 // test tracks that keep the corner video they had as real ones: Vršič (a test track since 6. 11. 2026) has no model of its land
 // (assets/tracks/), the picture camera 3 shows a track without a video, so without it the camera would have nothing to show
-const KEEP = ['vrsic'], dropped = tests.filter(id => !KEEP.includes(id));
+const KEEP = ['vrsic'];
+// asked for (K1851: camera 3 was missing on them): two test tracks, the Pikes gravel road (a variant) and a tanker's road; their
+// videos are held to the same rules as the others'
+const ASKED = ['ouninpohja', 'pikesg', 'sogeri', 'tapini'];
+const dropped = tests.filter(id => !KEEP.includes(id) && !ASKED.includes(id));
+filmed.push(...ASKED.map(id => C.TRACKS.find(d => d.id === id)).filter(d => d && !filmed.includes(d)));
 
 // the corners: every real track, inside its race's run (an open road between its start and finish), the camera off the corner's middle
 const nocfg = filmed.filter(d => !CFG[d.id]).map(d => d.id), out = [], nocam = [];
@@ -31,8 +36,8 @@ for (const d of filmed) {
   const k = c.cam; if (!Array.isArray(k) || k.length !== 7 || !k.every(Number.isFinite) || !(k[6] >= 20 && k[6] <= 70) || Math.hypot(k[0] - k[3], k[2] - k[5]) < 15) nocam.push(d.id);
 }
 check(`every real track (${filmed.length}; not the tanker's roads) has its corner in tools/menu-corners.json, inside its race's run, with its camera (20-70 degrees, at least 15 m from what it looks at)`, filmed.length >= 19 && !nocfg.length && !out.length && !nocam.length, JSON.stringify({ nocfg, out, nocam }));
-const testcfg = Object.keys(CFG).filter(id => dropped.includes(id) || !defs.find(d => d.id === id));
-check('no test track but Vršič (and no track the game has not) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
+const testcfg = Object.keys(CFG).filter(id => dropped.includes(id) || !defs.find(d => d.id === id) && !ASKED.includes(id));
+check('no test track but Vršič and the asked ones (and no track the game has not) in tools/menu-corners.json', !testcfg.length, testcfg.join(', '));
 
 // the videos: WebM (EBML) with VP9, 6 to 8 s long (the segment's Duration, in the TimecodeScale's ms), 0.1 to 1.3 MB; the posters
 function webmInfo(b) {
@@ -62,7 +67,7 @@ check(`every real track's corner video (not the tanker's roads; VP9, 6-8 s, 0.1-
 
 // the menu's list: exactly the tracks with a video, sorted, no test track (but Vršič: KEEP)
 const have = fs.readdirSync(MAPS).map(f => /^corner-(.+)\.webm$/.exec(f)).filter(Boolean).map(m => m[1]).sort();
-check(`MENU.corners (js/menu-data.js) lists exactly the tracks with a corner video (${LIST.length}), no test track but Vršič`, JSON.stringify(LIST) === JSON.stringify(have) && !LIST.some(id => dropped.includes(id)), JSON.stringify({ LIST, have }));
+check(`MENU.corners (js/menu-data.js) lists exactly the tracks with a corner video (${LIST.length}), no test track but Vršič and the asked ones`, JSON.stringify(LIST) === JSON.stringify(have) && !LIST.some(id => dropped.includes(id)), JSON.stringify({ LIST, have }));
 
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad ? 1 : 0);
