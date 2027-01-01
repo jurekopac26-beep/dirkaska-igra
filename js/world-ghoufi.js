@@ -997,11 +997,11 @@ ${EARTH}
     const twigs = (n, l) => (w) => { const c = w / 2, go = (x, y, a, L, b, d, li) => { const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; g.strokeStyle = ink(32 + Q() * 9, 15, li); g.lineWidth = b; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.25) * L * 0.5, y + Math.sin(a + 0.25) * L * 0.5, x1, y1); g.stroke();
         if (d) for (let e = 0, m = 2 + (Q() < 0.5); e < m; e++) go(x1, y1, a + (Q() - 0.5) * 1.5, L * (0.5 + 0.35 * Q()), b * 0.72, d - 1, li * (1.02 + 0.16 * Q())); else if (Q() < 0.42) { g.fillStyle = ink(52 + Q() * 14, 17, l * (0.84 + 0.3 * Q())); g.beginPath(); g.ellipse(x1, y1, 1.8, 1.1, a, 0, 6.3); g.fill(); } };
       for (let k = 0; k < n; k++) { const t = k / n, a = k * 2.4 + Q() * 0.8; go(c + Math.cos(a) * 3 * Q(), c + Math.sin(a) * 3 * Q(), a, c * (0.43 - 0.2 * t) * (0.8 + 0.4 * Q()), 1.9, 2, l * (0.52 + 0.55 * t) * (0.85 + 0.3 * Q())); } };
-    // a juniper from above: short dense sprays in n rounded lobes, dark between them, the middle ones highest
-    const lobes = (n, hue, sat, l) => (w) => { const c = w / 2;
-      for (let k = 0; k < n; k++) { const t = k / (n - 1), a = k * 2.4 + Q() * 0.5, r = c * 0.66 * Math.sqrt(1 - t), x0 = c + Math.cos(a) * r, y0 = c + Math.sin(a) * r, q = c * (0.27 + 0.07 * Q()), li = l * (0.78 + 0.3 * t) * (0.9 + 0.2 * Q()), h = hue + (Q() - 0.5) * 12;
-        g.fillStyle = ink(h, sat, li * 0.34); g.beginPath(); g.arc(x0, y0, q * 0.94, 0, 6.3); g.fill();
-        for (let i = 0; i < 190; i++) { const u = i / 190, d = Q() * 6.283, p = q * (1 - u) * (0.72 + 0.34 * Q()), e = d + (Q() - 0.5) * 1.3, m = 2.2 + Q() * 2.6, x = x0 + Math.cos(d) * p, y = y0 + Math.sin(d) * p; g.strokeStyle = ink(h + (Q() - 0.5) * 16, sat, li * (0.5 + 0.56 * u) * (0.74 + 0.52 * Q())); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(e) * m, y + Math.sin(e) * m); g.stroke(); } } };
+    // a clump of juniper: n tufts of short cord-like twigs, each light on top and dark at its foot, loose at the outline, with dark gaps between them
+    const sprays = (n, hue, sat, l) => (w) => { const c = w / 2;
+      for (let k = 0; k < n; k++) { const t = k / (n - 1), a = k * 2.4 + Q() * 0.7, r = c * 0.7 * Math.sqrt(1 - t) * (0.78 + 0.34 * Q()), x0 = c + Math.cos(a) * r, y0 = c + Math.sin(a) * r, q = c * (0.17 + 0.1 * Q()), li = l * (0.72 + 0.34 * t) * (0.84 + 0.32 * Q()), h = hue + (Q() - 0.5) * 14;
+        for (let i = 0; i < 150; i++) { const u = i / 150, d = Q() * 6.283, p = q * Math.sqrt(Q()) * (1.25 - 0.85 * u), m = u < 0.3 ? 5 + Q() * 4 : 2.6 + Q() * 3.4, e = d + (Q() - 0.5) * 1.5, x = x0 + Math.cos(d) * p, y = y0 + Math.sin(d) * p;
+          g.strokeStyle = ink(h + (Q() - 0.5) * 20, sat * (0.8 + 0.4 * Q()), li * (u < 0.3 ? 0.36 + 0.3 * Q() : 0.5 + 0.62 * u * (0.7 + 0.6 * Q()))); g.lineWidth = u < 0.3 ? 1.9 : 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(e) * m, y + Math.sin(e) * m); g.stroke(); } } };
     // foliage in m clumps, each light above and dark below, with gaps between them; the lower ones stand in front
     const leaves = (m, n, hue, sat, l, dab) => (w, h) => { const K = []; for (let k = 0; k < m; k++) { const a = R() * 6.283, r = Math.sqrt(R()) * 0.34; K.push([w * (0.5 + Math.cos(a) * r), h * (0.5 + Math.sin(a) * r), w * (0.09 + R() * 0.08)]); }
       K.sort((a, b) => a[1] - b[1]); for (const [cx, cy, cr] of K) { const P = []; for (let k = 0; k < n; k++) { const a = R() * 6.283, r = Math.pow(R(), 0.6) * cr * (0.9 + 0.35 * Math.sin(a * 5 + cx)); P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85, 0.5 - 0.5 * Math.sin(a) * r / cr]); }
@@ -1010,7 +1010,7 @@ ${EARTH}
       for (let x = 34; x < w - 4; x += gap) for (const sd of [-1, 1]) { if (R() < ragged) continue; const q = x / w, L = h * 0.5 * Math.pow(Math.sin(Math.PI * (0.13 + 0.8 * q)), 0.55) * (0.86 + R() * 0.18); g.strokeStyle = ink(hue + (R() - 0.5) * 14, sat, l * (0.62 + 0.62 * R()) * (sd < 0 ? 1.12 : 0.9)); g.lineWidth = 3.6; g.beginPath(); g.moveTo(x, h / 2); g.quadraticCurveTo(x + L * 0.45, h / 2 + sd * L * 0.62, x + L * (0.75 + 0.2 * R()), h / 2 + sd * L); g.stroke(); }
       g.strokeStyle = ink(hue - 14, sat, l * 1.35); g.lineWidth = 5; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w - 10, h / 2); g.stroke(); };
     cell('alfa', mop(330, 0.22, 37)); cell('alfa2', mop(290, 0.66, 40)); cell('armoise', cushion(230, 70, 9, 47)); cell('sec', twigs(26, 44)); cell('brins', fan(95, 0.2, 39)); cell('paille', fan(85, 0.68, 42));
-    cell('laurier', leaves(11, 60, 92, 30, 36, 6)); cell('tamaris', leaves(12, 70, 80, 22, 44, 4.4)); cell('fruit', leaves(12, 56, 88, 30, 38, 6)); cell('genevrier', lobes(13, 86, 19, 34));
+    cell('laurier', leaves(11, 60, 92, 30, 36, 6)); cell('tamaris', leaves(12, 70, 80, 22, 44, 4.4)); cell('fruit', leaves(12, 56, 88, 30, 38, 6)); cell('genevrier', sprays(19, 71, 13, 43));
     cell('palme', frond(82, 34, 40, 5.5, 0.02)); cell('seche', frond(36, 38, 46, 7, 0.22));
     cell('tronc', (w, h) => { g.fillStyle = ink(30, 24, 36); g.fillRect(0, 0, w, h); for (let y = 0, r = 0; y < h + 12; y += 9, r++) for (let x = (r % 2) * 11 - 11; x < w + 11; x += 22) { g.fillStyle = ink(31, 26, 40 + R() * 20); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y - 9); g.lineTo(x + 20, y); g.lineTo(x + 10, y + 5); g.fill(); g.strokeStyle = ink(26, 26, 20); g.lineWidth = 1.6; g.stroke(); } });
     // empty pixels take their cell's mean colour: no dark fringe in the smaller mip levels
@@ -1066,13 +1066,15 @@ ${EARTH}
     }
     SIZE = 1e9;
   }
-  // a juniper, r its radius and h its height: two pyramids of foliage as seen from above, leaves round its sides
+  // a juniper, r its radius and h its height: a few upright clumps, each standing on the slope by itself, grazed uneven (one smooth dome laid on the slope looked like a leaf)
   function juniper(Q, r, h, R) {
-    const t = [1, 1, 0.92], a = R() * 6.28, b = 0.88 + R() * 0.24, L = [(R() - 0.5) * 0.3 * r, (R() - 0.5) * 0.3 * r];
-    FOOT.push([Q.x, Q.y, Q.z, r * 1.2, Q.dx, Q.dz, h * 0.6]); SIZE = h * 1.2;
-    pile(Q, r * 1.05, h * 0.12, h * 0.74, 'genevrier', a, shade(t, b * 0.6), shade(t, b * 0.86), L);
-    pile(Q, r * 0.72, h * 0.48, h, 'genevrier', a + 0.785, shade(t, b * 0.78), shade(t, b * 1.12), L);
-    crown(Q, r * 0.94, h * 0.78, 0, 'genevrier', t, R, 6);
+    const n = 4 + (R() * 2.5 | 0), a0 = R() * 6.28, b = 0.9 + R() * 0.2;
+    FOOT.push([Q.x, Q.y, Q.z, r * 1.2, Q.dx, Q.dz, h * 0.6]);
+    for (let k = 0; k < n; k++) { const a = a0 + k * 6.283 / (n - 1) + (R() - 0.5) * 0.7, o = k ? r * (0.44 + 0.24 * R()) : 0, e = r * (k ? 0.36 + 0.2 * R() : 0.6), H = h * (k ? 0.42 + 0.36 * R() : 1), x = Math.cos(a) * o, z = Math.sin(a) * o, t = shade([1.05, 1, 0.97], b * (0.9 + 0.24 * R()));
+      const P = { C: Q.C, x: Q.x + x, z: Q.z + z, y: Q.y + x * Q.dx + z * Q.dz, dx: Q.dx * 0.35, dz: Q.dz * 0.35 }; SIZE = H * 1.2;
+      pile(P, e * 1.05, H * 0.52, H * 0.84, 'genevrier', R() * 6.28, shade(t, 0.72), shade(t, 1.08), [(R() - 0.5) * 0.5 * e, (R() - 0.5) * 0.5 * e]);
+      for (let i = 0, q = R() * 3.14; i < 3; i++) { const u = q + i * 1.047, c = Math.cos(u), d = Math.sin(u), y = (R() - 0.5) * 0.5 * e; leaf(P, -d * y, -0.06 * H, c * y, c * e * 1.08, d * e * 1.08, 0, H * (0.98 + 0.16 * R()), 0, 'genevrier', shade(t, 0.5), shade(t, 1.02), [-d * 0.3, 0.86, c * 0.3]); } }
+    SIZE = 1e9;
   }
   function plants(ctx) {
     const A = World.api, T = A.T, R = A.rng(4186), W = [1, 1, 1], DRY = [1.05, 1.02, 0.97]; let n = 0;
