@@ -4,7 +4,7 @@
 // marshals', the rescue van, the one at the charger) stay as they were; a frozen track and a world built without the option keep theirs.
 //   node tests/parkirani-svet.test.js
 // @run 150 s
-// @run with ^js/trki/parkirani\.js$|^js/world\.js$|^js/world-(pikes|chapman|caracoles|mapileng|ngorongoro)[a-z-]*\.js$
+// @run with ^js/trki/parkirani\.js$|^js/world\.js$|^js/world-(pikes|chapman|caracoles|mapileng|ngorongoro|monaco)[a-z-]*\.js$
 'use strict';
 const { coreSource } = require('./lib/core.js');
 const { buildWorld } = require('./lib/svet.js');
@@ -14,7 +14,7 @@ function check(name, ok, detail) { n++; if (!ok) bad++; console.log((ok ? 'ok   
 const { Core: C, PA } = new Function('module', 'exports', 'require', coreSource() + '\n;return { Core, PA: typeof TRKI_PARKIRANI !== "undefined" ? TRKI_PARKIRANI : null };')({ exports: {} }, {}, require);
 const verts = (scene) => { let v = 0; scene.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.attributes.position) v += o.geometry.attributes.position.count * (o.isInstancedMesh ? o.count : 1); }); return v; };
 
-for (const [id, least] of [['pikes', 60], ['chapman', 20], ['mapileng', 6], ['ngorongoro', 6]]) {
+for (const [id, least] of [['pikes', 60], ['chapman', 20], ['mapileng', 6], ['ngorongoro', 6], ['monaco', 140]]) {
   const W = buildWorld(C, id, { parked: true, tier: 0 }), P = W.out.parked || [], T = W.T;
   check(`${id}: the world writes the parked cars' places down`, P.length >= least, `${P.length} places`);
   check(`${id}: each with its place, heading, kind and paint`, P.every(p => [p.x, p.y, p.z, p.rot].every(Number.isFinite) && p.kind >= 0 && p.kind <= 5 && p.col.length === 3));
@@ -26,6 +26,7 @@ for (const [id, least] of [['pikes', 60], ['chapman', 20], ['mapileng', 6], ['ng
   check(`${id}: none a race car can reach stands on the asphalt`, onRoad.length === 0, onRoad.map(q => q.d.toFixed(1)).join(','));
   check(`${id}: none overlaps another`, L.every((a, i) => L.every((b, j) => j <= i || !PA.boxes(a.x, a.z, a.a, a.m.len, a.m.wid, b.x, b.z, b.a, b.m.len, b.m.wid, 0))));
   check(`${id}: none computes at the start`, park.act.length === 0 && L.every(q => !q.car));
+  if (id === 'monaco') check(`${id}: the distant ones (the world's light cars) are the game's too and are never hit`, P.filter(p => p.far).length >= 50 && L.filter(q => q.never).length >= 50, `${P.filter(p => p.far).length} distant`);
   if (id === 'chapman') {
     const W0 = buildWorld(C, id, { tier: 0 }), v1 = verts(W.scene), v0 = verts(W0.scene);
     check(`${id}: without the option the world builds its simple cars as before`, !W0.out.parked && v0 > v1 + P.length * 100, `${v0 - v1} vertices of simple cars for ${P.length} places`);

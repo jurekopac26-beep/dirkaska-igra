@@ -16,7 +16,7 @@
 var TRKI_PARKIRANI = (function () {
   'use strict';
   // the tracks whose parked cars are the race's own (the rest keep the simple ones until they are checked: the draw limits on NIZKA)
-  const PROGE = { pikes: 1, chapman: 1, mapileng: 1, ngorongoro: 1 };
+  const PROGE = { pikes: 1, chapman: 1, mapileng: 1, ngorongoro: 1, monaco: 1 };
   const MU = 0.75, GR = 9.81;          // four locked tyres (the school's numbers)
   const LEAD = 0.12, MARGIN = 0.35;    // woken this many seconds and metres before the touch
   const BACK = 3, REST = 1;            // asleep again: still for REST s and no race car within BACK m more
@@ -69,11 +69,12 @@ var TRKI_PARKIRANI = (function () {
         const c = M.get(k < n ? ids[(h + k) % n] : ids[k]); if (!c) continue;
         if (!list.some(q => boxes(p.x, p.z, p.rot, c.len, c.wid, q.x, q.z, q.a, q.m.len, q.m.wid, 0.12))) m = c;
       }
+      if (!m && p.far) continue;   // (a distant one that fits beside its neighbours with no model: left out)
       if (!m) m = M.get('pmestni') || C.MODELS[0];
       const r = reach(m), g = T.query(p.x, p.z, -1, { i: -1 }), sl = g.s + (g.over || 0), ry = T.yAt(g), lim = g.d > 0 ? g.br : g.bl;
       const past = T.open ? (sl < 0.5 ? 0.5 - sl : sl > T.len - 0.5 ? sl - (T.len - 0.5) : 0) : 0;
       // where no car of the race comes: past the end of an open road, on another level, too far from a road without barriers (Race._offRoad)
-      const never = past > r + END || Math.abs(p.y - ry) > OFF_Y || (T.unf ? Math.abs(g.d) - T.w - r > T.unf[0] + OUT : false);
+      const never = !!p.far || past > r + END || Math.abs(p.y - ry) > OFF_Y || (T.unf ? Math.abs(g.d) - T.w - r > T.unf[0] + OUT : false);
       const q = { i: list.length, x: p.x, z: p.z, a: p.rot, y: p.y, x0: p.x, z0: p.z, a0: p.rot, ry, d: g.d, qi: g.i, m, col: hex(p.col), kind: p.kind, r,
         car: null, on: false, moved: false, still: 0, never, wall: !never && !past && Math.abs(g.d) + r < lim, key: 0 };
       list.push(q); if (!never) gAdd(q);

@@ -3,7 +3,7 @@
 // knock as a rival's) and the renderer then draws that one on its own, damaged; Ponovi puts every one back. With the extension off the
 // track's simple cars stand there as before and the race has none.
 //   node tests/browser/parkirani.test.mjs
-// @run 400 s
+// @run 520 s
 // @run with ^js/render-parkirani\.js$|^js/trki/parkirani\.js$|^js/sola/vozila\.js$|^js/render\.js$
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -11,7 +11,7 @@ const T = checker('parked cars are the race\'s cars (js/render-parkirani.js)');
 const srv = await serve();
 const browser = await launch();
 const SET = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer' };
-const MAX = { pikes: 177, chapman: 203, mapileng: 134, ngorongoro: 151 };   // (tests/golden/perf.json: the draw calls a frame on NIZKA may take)
+const MAX = { pikes: 177, chapman: 203, mapileng: 134, ngorongoro: 151, monaco: 227 };   // (tests/golden/perf.json: the draw calls a frame on NIZKA may take)
 
 // what stands there and what a frame from the start line costs
 const look = (page) => page.evaluate(() => {
@@ -43,8 +43,8 @@ const knock = (page) => page.evaluate(() => {
 });
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 844, height: 390 }, { seed: 11 });
-  // (the track, the fewest parked cars and the fewest models it has: Ngorongoro's are all safari off-roaders)
-  for (const [id, least, sorts] of [['pikes', 11, 4], ['chapman', 11, 4], ['mapileng', 5, 2], ['ngorongoro', 10, 1]]) {
+  // (the track, the fewest parked cars and the fewest models it has: Ngorongoro's are all safari off-roaders; fenced: a circuit whose barriers keep the race from them)
+  for (const [id, least, sorts, fenced] of [['pikes', 11, 4], ['chapman', 11, 4], ['mapileng', 5, 2], ['ngorongoro', 10, 1], ['monaco', 140, 6, true]]) {
     await startTrack(page, id);
     const a = await look(page);
     T.check(`${id}: the race has the parked cars and the renderer draws them`, a.info.on && a.n >= least && a.info.cars === a.n && a.root, `${a.n} cars, ${a.info.groups} groups, ${a.meshes} meshes`);
@@ -53,7 +53,8 @@ try {
     T.check(`${id}: none computes before it is touched`, a.act === 0 && a.info.hit === 0, `${a.act} awake, ${a.never} out of reach`);
     T.check(`${id}: a frame from the start line within the phone's draw calls`, a.calls > 0 && a.calls <= MAX[id], `${a.calls} (max ${MAX[id]})`);
     const k = await knock(page);
-    T.check(`${id}: a car driven into moves`, !!k && k.moved >= 0.5, k ? `${k.m}: ${k.moved.toFixed(2)} m, ${k.v.toFixed(1)} m/s, turned ${k.turned.toFixed(2)}` : 'none reached');
+    if (fenced) T.check(`${id}: behind the circuit's barriers none is reached`, !k, k ? `${k.m}: ${k.moved.toFixed(2)} m` : 'none reached');
+    else T.check(`${id}: a car driven into moves`, !!k && k.moved >= 0.5, k ? `${k.m}: ${k.moved.toFixed(2)} m, ${k.v.toFixed(1)} m/s, turned ${k.turned.toFixed(2)}` : 'none reached');
     if (k) {
       T.check(`${id}: it stands again and sleeps where it stopped`, !k.on && k.act === 0, `${k.act} awake`);
       T.check(`${id}: the renderer draws it on its own, out of its group`, k.info.hit >= 1 && k.info.whole + k.info.one >= 1, JSON.stringify(k.info));
