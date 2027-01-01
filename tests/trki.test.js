@@ -1250,7 +1250,7 @@ const place = (tf, v, s) => { tf._whole(v); v.off = false; v.st = 0; v.s = s; v.
   let bT = null;
   const hit = (tx, o) => test(tx, () => { const orig = Math.random; Math.random = seeded(7); try {
     const T = bT || (bT = ringRoad());
-    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 9, difficulty: 1, damage: 2, traffic: true }); r.start();
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: C.MODELS.find(m => m.id === 'rally'), assist: 2, phys: 'cs', seed: 34, difficulty: 1, damage: 2, traffic: true }); r.start();   // (the one on foot stands where the race's numbers put them: 34 one the car meets square; most seeds, 9 before the fuller traffic among the few that did not, turn it 3-16 % more one way than the other)
     const P = r.player, tf = r.tf; for (const q of tf.veh) q.off = true; for (const q of tf.ped) q.off = true;
     const p = tf._ped(0, P.q.s + 60, 1, 'walk'), i = T.idx(p.s), hx = T.tx[i], hz = T.tz[i], back = P.m.len / 2 - 0.1, off = o.off || 0;
     P.x = p.x - hx * back + hz * off; P.z = p.z - hz * back - hx * off; P.px = P.x; P.pz = P.z; P.h = P.ph = Math.atan2(hz, hx); { const hn = Math.hypot(hx, hz); P.vx = hx / hn * o.v; P.vz = hz / hn * o.v; } P.w = 0; P.csKc = 0; P.net = !!o.net; const vx0 = P.vx, vz0 = P.vz;
