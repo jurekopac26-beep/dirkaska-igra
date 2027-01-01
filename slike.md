@@ -93,3 +93,20 @@ Pari:
 - 1290 m, suho, VISOKA: `k3-1290-suho-prej.jpg`, `k3-1290-suho-potem.jpg`: obrabljen beton in obledeli sedeži.
 - 640 m, suho, VISOKA: `k3-0640-suho-prej.jpg`, `k3-0640-suho-potem.jpg`: portala predora.
 - 1290 m, suho, NIZKA: `k3-1290-nizka-prej.jpg`, `k3-1290-nizka-potem.jpg`: isto na telefonu.
+
+# 4. krog: podrobnosti
+
+Majhen popravek. Datoteke `k4-…`. »Prej« je oddano stanje po 3. krogu (commit 61b70198), »potem« po 4. krogu (commit 543f3921); ista mesta, ista kamera za avtom, dež, 1280 × 720. Videz mora potrditi uporabnik.
+
+Kaj je drugače povsod v dežju (v suhem je vse enako):
+- luže na zemlji niso več videti izrezane: ob robu je voda plitva in se skoznjo vidi zemlja, proti sredini je bolj blatna, okoli luže je temnejši pas razmočenega blata.
+
+Povečana izreza:
+- 520 m, levo spodaj: `k4-izrez-0520-dez-prej.jpg`, `k4-izrez-0520-dez-potem.jpg`.
+- 290 m, desno: `k4-izrez-0290-dez-prej.jpg`, `k4-izrez-0290-dez-potem.jpg`.
+
+Pari:
+- 520 m, dež, VISOKA: `k4-0520-dez-prej.jpg`, `k4-0520-dez-potem.jpg`: velika luža levo spodaj in manjše ob cesti.
+- 290 m, dež, VISOKA: `k4-0290-dez-prej.jpg`, `k4-0290-dez-potem.jpg`: luže desno za ograjo.
+- 980 m, dež, VISOKA: `k4-0980-dez-prej.jpg`, `k4-0980-dez-potem.jpg`: luže na obeh straneh zavoja.
+- 520 m, dež, NIZKA: `k4-0520-nizka-prej.jpg`, `k4-0520-nizka-potem.jpg`: isto na telefonu.
