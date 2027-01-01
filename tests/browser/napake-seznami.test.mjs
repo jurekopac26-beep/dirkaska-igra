@@ -7,6 +7,7 @@
 // the panel below stays, the entry is not opened), by mouse and by touch, on its side and upright. The old records (the pictures out, no pictures at
 // all, no small picture, no car) open by mouse and by touch; a record whose recording is still kept has Odpri posnetek and Shrani .rrp.
 //   node tests/browser/napake-seznami.test.mjs
+import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { serve, launch, openGame, checker, REPO } from './lib.mjs';
@@ -232,7 +233,12 @@ try {
   await Q.click('#nk-zg [data-nk-d="pzrrp"]');
   const dl = await dl0, file = path.join(OUT, dl.suggestedFilename()); await dl.saveAs(file);
   const bytes = fs.readFileSync(file);
-  T.check('Shrani .rrp in the record downloads the recording of that race (posnetek_bathurst_<LLLLMMDD-UUMM>.rrp, gzip, the bytes kept)', /^posnetek_bathurst_\d{8}-\d{4}\.rrp$/.test(dl.suggestedFilename()) && bytes[0] === 0x1f && bytes[1] === 0x8b && bytes.length === real.bytes && bytes.length > 20000, JSON.stringify({ name: dl.suggestedFilename(), bytes: bytes.length, kept: real.bytes }));
+  // (the record kept has the collection beside the recording; the file carries it in the header, zbirka: all else is the same)
+  const shranjen = await Q.evaluate(async (n) => { const o = (await Napake.pz.vsi()).find(o => o.bytes === n), u = new Uint8Array(await o.blob.arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(t); }, real.bytes);
+  const razdeli = (gz) => { const u = zlib.gunzipSync(gz), hl = u.readUInt32LE(4); return { H: JSON.parse(u.toString('utf8', 8, 8 + hl)), v: u.subarray((8 + hl + 3) & ~3) }; };
+  const A = razdeli(bytes), B = razdeli(Buffer.from(shranjen, 'base64')), { zbirka, ...glava } = A.H;
+  T.check('Shrani .rrp in the record downloads the recording of that race (posnetek_bathurst_<LLLLMMDD-UUMM>.rrp, gzip): the samples and the header as kept, and the moment marked in it', /^posnetek_bathurst_\d{8}-\d{4}\.rrp$/.test(dl.suggestedFilename()) && bytes[0] === 0x1f && bytes[1] === 0x8b && bytes.length > 20000 &&
+    A.v.length > 20000 && A.v.equals(B.v) && JSON.stringify(glava) === JSON.stringify(B.H) && !('zbirka' in B.H) && !!zbirka && zbirka.items.length === 1, JSON.stringify({ name: dl.suggestedFilename(), bytes: bytes.length, kept: real.bytes, samples: A.v.length, moments: zbirka ? zbirka.items.length : 0 }));
   await Q.click('#nk-zg [data-nk-d="pzodpri"]');
   await Q.waitForFunction(() => window.__game.replay && window.__game.race && window.__game.race.track.def.id === 'bathurst' && Napake.zbirka.length === 1, null, { timeout: 240000, polling: 250 });
   const o8 = await Q.evaluate(() => ({ panels: ['nk-zg', 'nk-pz', 'nk-set', 'nk-dlg', 'nk-big'].filter(id => document.getElementById(id)), z: Napake.stanje.zbirka.map(z => z.zapisi.join('|')) }));

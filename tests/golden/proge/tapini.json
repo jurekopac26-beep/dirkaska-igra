@@ -154,26 +154,26 @@
  "world": {
   "tapini": {
    "meshes": 283,
-   "verts": 557708,
+   "verts": 557703,
    "instances": 4260,
    "props": 0,
    "crowd": 54,
-   "world": "da00db7c",
+   "world": "ef79d4fe",
    "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "3f805809",
-    "-:MeshPhongMaterial": "e5dbbfab",
-    "tapini-breg:MeshLambertMaterial": "5137ea77",
+    "-:MeshLambertMaterial": "cb65cf2e",
+    "-:MeshPhongMaterial": "29ade40",
+    "tapini-breg:MeshLambertMaterial": "a78083d4",
     "tapini-hlodi:MeshLambertMaterial": "4b8cd4b3",
     "tapini-glina:MeshLambertMaterial": "b410b101",
-    "tapini-dalec:MeshLambertMaterial": "ed9bf4d1",
+    "tapini-dalec:MeshLambertMaterial": "21d9583e",
     "tapini-reka:MeshLambertMaterial": "baff3c5",
     "tapini-reka-rob:MeshLambertMaterial": "cd16c001",
     "tapini-oblaki:MeshLambertMaterial": "740df424",
     "crowd:MeshLambertMaterial": "a29fdfbc",
     "flags:MeshLambertMaterial": "5dfbc4ae",
-    "ao:MeshBasicMaterial": "c7b202a5",
+    "ao:MeshBasicMaterial": "b4ac3602",
     "-:MeshBasicMaterial": "157998ff"
    }
   }

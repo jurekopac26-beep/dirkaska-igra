@@ -113,14 +113,15 @@ for (const phys of ['cs', 'nova']) {
 // trailer's axles; that step counted as speed, and the trailer flew off the road (on the game's tracks up to 33 m high). While the rig touches
 // something only the road's slope throws it up (js/core.js, tlStep, TLK.vyT). A road of the test's own: two straights and a hairpin 20 m in radius,
 // all uphill at 10 %, barriers 8 m from its middle; the rig 30 and 15 m before the hairpin turned into the inside one, 4 s, no pedals, the wheel
-// straight. Without the rule (vyT out of reach) the same rides do fly: the scene is the one. In Simulacija nothing changes, bit by bit
-{ const pts = [], R = 20, g = Math.PI / 180, W = new Array(500).fill(80), e = {}, K = C.TLK, v0 = K.vyT;
+// straight. Without the rule (vyT and P17's up out of reach) the same rides do fly: the scene is the one. Since P17 the trailer stays on the
+// road in Simulacija too (no version lets it fly)
+{ const pts = [], R = 20, g = Math.PI / 180, W = new Array(500).fill(80), e = {}, K = C.TLK, v0 = K.vyT, u0 = K.up;
   for (let x = 0; x <= 300; x += 10) pts.push([x, 0]);
   for (let a = 1; a < 13; a++) pts.push([300 + Math.sin(a * Math.PI / 13) * R, R - Math.cos(a * Math.PI / 13) * R]);
   for (let x = 300; x >= 0; x -= 10) pts.push([x, 2 * R]);
   const T = new C.Track({ id: 'cisterna-lasnica', name: 'Ravnina, Preizkus', halfWidth: 5, points: pts, open: true, start: [30, 0], finish: [40, 2 * R], barrier: { d0: -60, step: 2, L: W, R: W }, elev: [[0, 0], [1, 66]] });
   const ride = (phys, cv, at, th, kmh, vyT) => {
-    C.setTest({ cv }); K.vyT = vyT;
+    C.setTest({ cv }); K.vyT = vyT; K.up = vyT === v0 ? u0 : 1e9;
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 99, playerModel: CI, assist: 2, seed: 9, difficulty: 1, damage: 2, phys }), c = r.player, L = c.tl, v = kmh / 3.6, i = T.nearestIdx(at, 0), h = T.hd[i] + th * g, d = T.br[i] - 0.3 - CI.len / 2 * Math.sin(th * g) - CI.wid / 2 * Math.cos(th * g); r.start();
     c.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); c.locked = false; c.steer = c.inSteer = c.inThr = c.inBrk = c.inHand = 0;
     for (const o of [c, L]) { o.vx = Math.cos(h) * v; o.vz = Math.sin(h) * v; }
@@ -130,14 +131,58 @@ for (const phys of ['cs', 'nova']) {
     return { up, hit, sum };
   };
   try { for (const phys of ['cs', 'nova']) {
-    let a = 0, b = 0, hits = 0, all = 0, same = true;
+    let a = 0, b = 0, hits = 0, all = 0, sim = 0;
     for (const at of [270, 285]) for (const th of [15, 40]) for (const kmh of [60, 100]) {
       const p = ride(phys, 6, at, th, kmh, v0), q = ride(phys, 6, at, th, kmh, 1e9); all++; if (p.hit && q.hit) hits++; a = Math.max(a, p.up); b = Math.max(b, q.up);
-      if (th === 15) same = same && ride(phys, 1, at, th, kmh, v0).sum === ride(phys, 1, at, th, kmh, 1e9).sum;
+      if (th === 15) sim = Math.max(sim, ride(phys, 1, at, th, kmh, v0).up);
     }
-    check(`${phys}: along the barrier inside a hairpin on a slope the trailer stays on the road: its axles never over 0.25 m above it; without the rule over 1 m; Simulacija is the same with it and without`, hits === all && a < 0.25 && b > 1 && same,
-      `${hits} of ${all} rides touched it, at most ${a.toFixed(2)} m, without the rule ${b.toFixed(2)} m; Simulacija ${same ? 'the same' : 'CHANGED'}`);
-  } } finally { K.vyT = v0; C.setTest({ cv: null }); }
+    check(`${phys}: along the barrier inside a hairpin on a slope the trailer stays on the road: its axles never over 0.25 m above it; without the rule over 1 m; in Simulacija never over 0.25 m either (P17)`, hits === all && a < 0.25 && b > 1 && sim < 0.25,
+      `${hits} of ${all} rides touched it, at most ${a.toFixed(2)} m, without the rule ${b.toFixed(2)} m; Simulacija ${sim.toFixed(2)} m`);
+  } } finally { K.vyT = v0; K.up = u0; C.setTest({ cv: null }); }
+}
+
+// and with no touch at all (P17): in the hairpins of Trebević the trailer folds, its axles cut the inside of the bend and their place along the
+// road jumps as it does along a barrier: the step of the road's height counted as speed there too, and the trailer flew up to 31 m high with
+// nothing near it. Now the road's slope alone throws it up in every version, and its axles are never more than TLK.up (0.5 m) over the road
+// (js/core.js, tlStep). Six rigs 120 s on Trebević, both physics, the game's own crashes and Realistična: every trailer's axles every step.
+// Without the rule (up out of reach: the code as it was) the same races fly: the scene is the one. The limit is the single trailer's only: a
+// race with no trailer (the tractor alone among cars) and the road train's (its tanks ride the road as cars, tlRide) are the same bit by bit
+// with the rule and without
+{ const d = C.TRACKS.find(t => t.id === 'trebevic'), K = C.TLK, u0 = K.up, e = {};
+  const race = (phys, cv, model, up, sec, f) => {
+    const T = new C.Track(d), o = { numAI: 5, playerGrid: 99, playerModel: model, laps: 99, assist: 2, phys, seed: 3, difficulty: 1, damage: 1 };
+    if (d.open) o.flying = 15;
+    C.setTest({ cv }); K.up = up;
+    const orig = Math.random; Math.random = S.seeded(7);
+    try { const r = new C.Race(T, o); r.start();
+      for (let k = 1; k <= sec / S.DT; k++) { S.stepRace(C, r, k); if (r.player.stuckT > 3 || r.player.wrongT > 3) r.rescue(r.player); f(r, T, k); }
+      return r;
+    } finally { Math.random = orig; K.up = u0; C.setTest({ cv: null }); }
+  };
+  // the highest a trailer's axles get over the road under them (m), all and those of a rig that touched nothing in the 3 s before
+  const high = (phys, cv, up) => { const o = { up: 0, free: 0, rigs: 0, mine: 0 }, last = new Map();
+    const r = race(phys, cv, CI, up, SEC, (r, T, k) => { for (const c of r.cars) { const L = c.tl; if (!L || L.fall || !(L.qa.i >= 0)) continue;
+      if (c.hitWall > 0 || c.hitCar > 0 || L.hitWall > 0 || L.hitCar > 0 || c.tlK > 0) last.set(c, k);
+      let yR = T.hasElev ? T.elevAt(L.qa.s, e).y : 0; if (L.qa.k >= 0 && L.qa.fb > 0) yR = L.qa.y;
+      if (T.ground2) yR += T.ground2(L.x + Math.cos(L.h) * L.xa, L.z + Math.sin(L.h) * L.xa, L.yA);
+      const u = L.yA - yR; o.up = Math.max(o.up, u); if (!(k - (last.has(c) ? last.get(c) : -1e9) < 3 / S.DT)) o.free = Math.max(o.free, u); } });
+    o.rigs = r.cars.filter(c => c.tl).length; o.mine = r.player.dist || 0; return o; };
+  // every car's whole state, every half second (tests/lib/sim.js, stateLine), and the trailers' bodies with them
+  const state = (phys, model, up) => { let s = '';
+    const r = race(phys, 6, model, up, 40, (r, T, k) => { if (k % 60 === 0) for (const c of r.cars) { s += S.stateLine(c) + '\n'; for (let L = c.tl; L; L = L.next) s += [L.x, L.z, L.y, L.h, L.vx, L.vz, L.w, L.yA, L.vyA].join(' ') + '\n'; } });
+    return { s, rigs: r.cars.filter(c => c.tl).length, n: r.cars.length }; };
+  if (d) { const TI = C.MODELS.find(m => m.id === 'titan'), ZV = C.MODELS.find(m => m.id === 'zrcalni');
+    for (const phys of ['cs', 'nova']) {
+      const a = high(phys, null, u0), b = high(phys, 6, u0), w = high(phys, null, 1e9);
+      check(`trebevic ${phys}: with no touch either the trailer does not fly: six rigs ${SEC} s, every trailer's axles at most ${u0} m over the road (the game's crashes and Realistična); without the rule over 2 m with nothing touched for 3 s`,
+        a.rigs === 6 && b.rigs === 6 && a.up <= u0 + 1e-6 && b.up <= u0 + 1e-6 && w.free > 2 && a.mine > 1000 && b.mine > 1000,
+        `at most ${a.up.toFixed(2)} m and ${b.up.toFixed(2)} m (the player ${a.mine.toFixed(0)} m and ${b.mine.toFixed(0)} m); without the rule ${w.up.toFixed(2)} m, ${w.free.toFixed(2)} m with no touch`);
+      const t1 = state(phys, TI, u0), t0 = state(phys, TI, 1e9), z1 = ZV && state(phys, ZV, u0), z0 = ZV && state(phys, ZV, 1e9);
+      check(`trebevic ${phys}: the limit is the single trailer's only: a race with no trailer and the road train's are the same bit by bit with it and without`,
+        t1.rigs === 0 && t1.s.length > 1000 && t1.s === t0.s && (!ZV || z1.rigs > 0 && z1.s === z0.s),
+        `${t1.n} cars with no trailer ${t1.s === t0.s ? 'the same' : 'CHANGED'}${ZV ? `, ${z1.rigs} road trains ${z1.s === z0.s ? 'the same' : 'CHANGED'}` : ''}`);
+    }
+  }
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
