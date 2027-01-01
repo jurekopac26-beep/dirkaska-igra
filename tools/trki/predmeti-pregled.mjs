@@ -29,7 +29,10 @@ function look(vse) {
   const y0 = kul.map(b => b.y); kul.forEach(b => { b.y += 1e-3; });
   Render.frame(1 / 120, 1, P, 'chase', {});
   let delni = 0; const slabi = [], kos = {}, veliki = [], KV = TRKI_PREDMETI.vrste(() => [], () => []);
-  kul.forEach((b, i) => { const od = b.kos.length / 3, n = (b.kosR || []).reduce((s, r) => s + r.I.length, 0), k = kos[b.kind] || (kos[b.kind] = { kosov: 0, oglisc: 0, najdenih: 0 });
+  kul.forEach((b, i) => {
+    if (b.kos.inst) { const k = kos[b.kind + '*'] || (kos[b.kind + '*'] = { kosov: 0, oglisc: 0, najdenih: 0 }), n = (b.kosR || []).length; k.kosov++; k.oglisc++; k.najdenih += n ? 1 : 0;   // (drevo v primerkih: najden mora biti vsaj en primerek na njegovem mestu)
+      if (!n) { const a = at(b.x, b.z); slabi.push({ kind: b.kind, m: a.m, d: a.d, najdenih: 0, od: 1 }); } b.y = y0[i]; return; }
+    const od = b.kos.length / 3, n = (b.kosR || []).reduce((s, r) => s + r.I.length, 0), k = kos[b.kind] || (kos[b.kind] = { kosov: 0, oglisc: 0, najdenih: 0 });
     k.kosov++; k.oglisc += od; k.najdenih += n; if (n > od) k.vec = (k.vec || 0) + 1;   // (sovpadajoča oglišča sosednjega ali dvojnega izrisa: premaknejo se skupaj, ni napaka)
     { let r = 0; for (let j = 0; j < b.kos.length; j += 3) r = Math.max(r, Math.hypot(b.kos[j] - b.x, b.kos[j + 2] - b.z)); const rb = (KV[b.kind] || {}).rb || 1, rh = (KV[b.kind] || {}).rh || 0.3;   // (narisan kos precej večji ali manjši od vrste v tabeli: napačna vrsta)
       if (r > rb * 1.6 + 0.4 || r < rh * 0.2) { const a = at(b.x, b.z); veliki.push({ kind: b.kind, m: a.m, d: a.d, r: +r.toFixed(2), rb }); } }

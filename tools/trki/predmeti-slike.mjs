@@ -30,6 +30,8 @@ const SC = {
   'chapman-znak': { proga: 'chapman', m: 162, vrsta: 'tabla_1', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'ngorongoro-drevesce': { proga: 'ngorongoro', m: 1077, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.6, 2.1, 3.0] },   // (a small tree of the world's own planting, one of an instanced lot)
+  'killar-znak': { proga: 'killar', m: 466, vrsta: 'tabla_1', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-gume': { proga: 'ella', m: 1000, vrsta: 'gume_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-stozec': { proga: 'ella', m: 1010, vrsta: 'stozec_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
@@ -45,6 +47,7 @@ const root = path.resolve(opt('root', REPO)), out = path.resolve(opt('out', path
 const [VW, VH] = opt('velikost', '960x540').split('x').map(Number);
 if (opt('casi')) S.casi = opt('casi').split(',').map(Number);
 if (opt('kmh')) S.kmh = +opt('kmh');
+if (opt('m')) S.m = +opt('m');   // --m <metres>: the scenario at another place of the road (with --cilj)
 S.prosto = A.includes('--prosto');
 if (opt('cilj')) S.xz = opt('cilj').split(',').map(Number);   // --cilj x,z: the target's place itself (from the json of another run), for the pictures of the tree before the change
 

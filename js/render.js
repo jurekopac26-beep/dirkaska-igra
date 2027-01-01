@@ -4286,7 +4286,7 @@ const Render = (function () {
   // changed (L.at: the pose last drawn per slot; L.moved: the slots away from home, put back for the next race)
   const PROP_INWORLD = new Set(['bboard', 'bboards']);
   const PROPK_KUL = (() => { const o = {}; if (typeof TRKI_PREDMETI !== 'undefined') { const V = TRKI_PREDMETI.vrste(() => [], () => []); for (const k in V) if (V[k].kul) o[k] = 1; } return o; })();   // (P11: the kinds drawn by the world's own meshes, kosPose)
-  const _bq = new THREE.Quaternion(), _bq0 = new THREE.Quaternion(), _bm = new THREE.Matrix4(), _bmT = new THREE.Matrix4(), _bv = new THREE.Vector3(), _b1 = new THREE.Vector3(1, 1, 1);
+  const _bq = new THREE.Quaternion(), _bq0 = new THREE.Quaternion(), _bm = new THREE.Matrix4(), _bmT = new THREE.Matrix4(), _bmA = new THREE.Matrix4(), _bv = new THREE.Vector3(), _b1 = new THREE.Vector3(1, 1, 1);
   function bbHome() {
     const L = world && world.bbLoose; if (!L) return;
     if (L.moved && L.moved.size) {
@@ -4316,7 +4316,17 @@ const Render = (function () {
   function kosUp(A, a, n) { const u = A.updateRange, s = A.itemSize, o = a * s, e = o + n * s;
     if (u.count === -1) { u.offset = o; u.count = e - o; } else { const o1 = Math.min(u.offset, o), e1 = Math.max(u.offset + u.count, e); u.offset = o1; u.count = e1 - o1; }   // (r128 sets count back to -1 once it is sent)
     A.needsUpdate = true; }
+  // (P11: a tree drawn as instances, b.kos.inst its place: every instance standing there, in each instanced mesh: the trunk, the crown)
+  function kosInst(b) {
+    const c = b.kos.inst, R = [];
+    scene.traverse((o) => { if (!o.isInstancedMesh || !o.instanceMatrix) return; const W = o.matrixWorld.elements, E = o.instanceMatrix.array;
+      for (let k = 0, j = 0; k < o.count; k++, j += 16) { const x = E[j + 12], y = E[j + 13], z = E[j + 14];
+        if (Math.abs(W[0] * x + W[4] * y + W[8] * z + W[12] - c[0]) > 0.004 || Math.abs(W[2] * x + W[6] * y + W[10] * z + W[14] - c[2]) > 0.004 || Math.abs(W[1] * x + W[5] * y + W[9] * z + W[13] - c[1]) > 0.004) continue;
+        R.push({ im: o, k, M0: new THREE.Matrix4().fromArray(E, j), I: [] }); } });
+    return R;
+  }
   function kosFind(b) {
+    if (b.kos.inst) return kosInst(b);
     const F = new Float32Array(b.kos), R = [], h = b.home, set = new Set(), seen = new Set(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < F.length; i += 3) { const x = F[i], y = F[i + 1], z = F[i + 2]; set.add(x + ',' + y + ',' + z); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     scene.traverse((o) => {
@@ -4340,7 +4350,7 @@ const Render = (function () {
     return R;
   }
   function kosHome() {
-    for (const b of kosMoved) { for (const r of b.kosR || []) { const I = r.I, PA = r.P.array, NA = r.N.array;
+    for (const b of kosMoved) { for (const r of b.kosR || []) { if (r.im) { r.M0.toArray(r.im.instanceMatrix.array, 16 * r.k); r.im.instanceMatrix.needsUpdate = true; continue; } const I = r.I, PA = r.P.array, NA = r.N.array;
       for (let k = 0; k < I.length; k++) { const i = I[k] * 3, j = k * 3; PA[i] = r.P0[j]; PA[i + 1] = r.P0[j + 1]; PA[i + 2] = r.P0[j + 2]; NA[i] = r.N0[j]; NA[i + 1] = r.N0[j + 1]; NA[i + 2] = r.N0[j + 2]; if (r.S) r.S.array[I[k]] = r.S0[k]; }
       kosUp(r.P, r.a, r.n); kosUp(r.N, r.a, r.n); if (r.S) kosUp(r.S, r.a, r.n); } b.kosR = null; b.kosAt = null; }
     kosMoved = [];
@@ -4354,7 +4364,8 @@ const Render = (function () {
     p[0] = b.x; p[1] = b.y; p[2] = b.z; p[3] = b.qx; p[4] = b.qy; p[5] = b.qz; p[6] = b.qw;
     _bq.set(b.qx, b.qy, b.qz, b.qw).multiply(_bq0.set(0, -h[3], 0, h[4]));
     _bm.compose(_bv.set(b.x, b.y, b.z), _bq, _b1).multiply(_bmT.makeTranslation(-h[0], -h[1], -h[2]));
-    for (const r of b.kosR) { const PA = r.P.array, NA = r.N.array, P0 = r.P0, N0 = r.N0, I = r.I;
+    for (const r of b.kosR) { if (r.im) { _bmA.copy(r.im.matrixWorld).invert().multiply(_bm).multiply(r.im.matrixWorld).multiply(r.M0).toArray(r.im.instanceMatrix.array, 16 * r.k); r.im.instanceMatrix.needsUpdate = true; continue; }
+      const PA = r.P.array, NA = r.N.array, P0 = r.P0, N0 = r.N0, I = r.I;
       for (let k = 0, j = 0; k < I.length; k++, j += 3) { const o = I[k] * 3; _bv.fromArray(P0, j).applyMatrix4(_bm).toArray(PA, o); _bv.fromArray(N0, j).applyQuaternion(_bq).toArray(NA, o); }
       kosUp(r.P, r.a, r.n); kosUp(r.N, r.a, r.n);
       const bs = r.g.boundingSphere; if (bs) { const d = Math.hypot(b.x - bs.center.x, b.y - bs.center.y, b.z - bs.center.z) + b.K.rb; if (d > bs.radius) bs.radius = d; } }   // (thrown out of its chunk: still drawn)
