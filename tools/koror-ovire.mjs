@@ -6,7 +6,8 @@
 //     built here, ~15 s).
 // The line opens outwards at the ends (a rail 1 in 1 for 3 m, a house 1 in 2, from 10 to 16 m past the edge 1 in 1), so that a car behind it slides along and does not jump. Where the
 // ground behind a rail falls to the lagoon (the bridge and the causeways, WATER) it opens slower, 1 in 3.3, and on past the 10 m line: no car gets behind the rail there,
-// over the water, or over the edge of the bridge (a fall over an edge is Killar's alone).
+// over the water, or over the edge of the bridge (a fall over an edge is Killar's alone). The left end of the second causeway's rail, by level grass before a house, is the
+// exception (LEVEL): the line runs straight on for one step and ends with the rail, and a car that comes behind it is put back at once (def.railDrops).
 //   node tools/koror-ovire.mjs            writes the line rock: [...] in js/tracks/koror.js
 //   node tools/koror-ovire.mjs --check    only compares it (exit 1 if it differs)
 import fs from 'node:fs';
@@ -17,6 +18,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), FILE = path.join(ROOT, 'js/tracks/koror.js'), STEP = 2.5, INF = 1e9, FAR = 16;   // (FAR: how far past the edge a fast car gets before it is put back, 10 m and 0.3 s)
 const WATER = [[225, 695], [790, 1245], [1375, 1530]];   // (metres after the start: the bridge and the two causeways, js/tracks/koror.js bridges and docs/proge/koror.md; the ground 4-13 m under the road there)
 const FLARE = 0.3, SHORE = 45;   // (by the lagoon, up to 45 m past it: the line opens 1 in 3.3; at 1 in 1 a car at 13-35 m/s came in behind the rail's end, over the water, most often driven the wrong way)
+// Where the rail's end stands by level ground with a house beyond it there is no such line (the user's decision of 31. 12. 2026 for the left side at 1245 m: no invisible
+// fence, the car runs into the house, the house's wall holds it): the line runs on with the rail, straight, for one step and no further, and a car that gets behind the
+// rail, over the lagoon, is put back at once (def.railDrops in js/tracks/koror.js). [side, from, to], metres after the start
+const LEVEL = [[-1, 1232, 1290]];   // (the drawn ground there, 1236-1290 m: 0.3-0.5 m under the road up to 13-18 m from its middle; the house's front 17.8-18.4 m from it, 1250-1270 m)
 const req = createRequire(import.meta.url), { loadCore } = req('../tests/lib/core.js'), { buildWorld } = req('../tests/lib/svet.js');
 const C = loadCore(); let list = null;
 const W = buildWorld(C, 'koror', { podatki: true, pred(ctx) {   // (the houses' list: what js/world-prelaz.js hands to World.stavbe.setup)
@@ -27,8 +32,10 @@ const n = Math.floor((T.len - 0.5) / STEP) + 1, bar = (k, s) => { const A = k ? 
 // the rails
 const R = [0, 1].map(() => new Float64Array(n).fill(INF)), kind = [T.ogl, T.ogr], water = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] && m <= w[1]); };
 for (const k of [0, 1]) for (let j = 0; j < n; j++) { const s = j * STEP; if (kind[k] && kind[k][Math.min(T.N - 1, Math.round(s / T.ds))] === 0) R[k][j] = bar(k, s); }
-const shore = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] - SHORE && m <= w[1] + SHORE); };
-const ease = (W, g, cap) => { for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) { const wet = cap && shore(j), v = W[j - d] + STEP * (wet ? FLARE : !cap && W[j - d] >= T.w + 10 ? 1 : g); if (v < W[j] && (!cap || wet || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
+const shore = (j) => { const m = j * STEP - S0; return WATER.some(w => m >= w[0] - SHORE && m <= w[1] + SHORE); }, level = (j, sd) => { const m = j * STEP - S0; return LEVEL.some(l => l[0] === sd && m > l[1] && m < l[2]); };
+const ease = (W, g, cap) => { const sd = cap > 1 ? 1 : -1; for (const [a, b, d] of [[1, n, 1], [n - 2, -1, -1]]) for (let j = a; j !== b; j += d) {
+  if (cap && level(j, sd)) { if (!level(j - d, sd)) W[j] = Math.min(W[j], W[j - d]); continue; }   // (straight on for one step, then nothing)
+  const wet = cap && shore(j), v = W[j - d] + STEP * (wet ? FLARE : !cap && W[j - d] >= T.w + 10 ? 1 : g); if (v < W[j] && (!cap || wet || v <= bar(cap - 1, j * STEP) + 3.5)) W[j] = v; } };
 ease(R[0], 1, 1); ease(R[1], 1, 2);
 // the houses (those by the park under the bridge lie below the road: not in its way)
 const H = [0, 1].map(() => new Float64Array(n).fill(INF)), blds = [];
