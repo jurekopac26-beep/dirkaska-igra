@@ -233,3 +233,19 @@ Klici risanja / tisoč oglišč na sliko (suho); klicev je povsod enako, ogliš�
 - Padca ni: na progah s tretjim številom v `unfenced` mostova ne sprožita padca čez rob (`Track.fallAt`), avto igra vrne.
 - Oporni zidovi med serpentinami (levo 3255–3352 in 3377–3424 m, desno 3630–3712 m, na koncih še do 5 m za parapetom; tla za robom so 2–30 m nižje): popravek po neodvisnem pregledu (K1752, K1797; konca zidov K1806, K1820). Avto, ki s kolesom pride čez vrh zidu, se po 0,3 s vrne na cesto (`ledge`, črto zapiše `tools/ella-ovire.mjs`), prej šele 10 m od roba asfalta; kdor je tam ustavil, je obvisel v zraku. Parapeta nismo dodali, ker ga v virih ni. Bankina pred zidom ostane prevozna.
 - Brez spremembe: na travnatih pobočjih so tla ponekod do 2 m nižje od ceste, avto pa vozi v višini ceste.
+
+### P18, 1. krog (1. 1. 2027): rob ceste, vkopi in voda
+
+Primerjava slik igre (kamera za avtom, VISOKA in NIZKA) na 14 mestih: 60, 403, 750, 1100, 1310, 1500, 1668, 2000, 2350, 2692, 3205, 3420, 3606 in 3880 m. Popravljenih je pet največjih razlik; potek, širina in višina ceste, lega in višina vkopov, trki, hiše in predmeti ob progi so enaki.
+
+Fotografije z Wikimedia Commons so samo zgled za videz, nobena ni v igri, avtorji so na straneh datotek: F12 [cesta A23 pri slapu Ravana](https://commons.wikimedia.org/wiki/File:Rawana_Ella_Falls_-_On_the_way_to_Yala_%2822742684523%29.jpg) (CC BY 2.0); F13 [Madolsima](https://commons.wikimedia.org/wiki/File:Madolsima_srilanka_01.jpg), F14 [cesta pri Nuwara Eliyi](https://commons.wikimedia.org/wiki/File:Nuwararliya_road.jpg), F15 [cesta Riverston](https://commons.wikimedia.org/wiki/File:Riverston_road.jpg), F16 [cesta pri Ohiyi, megla](https://commons.wikimedia.org/wiki/File:Misty_scenery_at_Ohiya-NuwaraEliya_road.jpg), F17 [cesta pri Ohiyi](https://commons.wikimedia.org/wiki/File:Ohiya_to_NuwaraEliya_road.jpg) (vse CC BY-SA 4.0); F18 [potok v Elli](https://commons.wikimedia.org/wiki/File:SL_Ella_asv2020-01_img17_Stream.jpg) (FAL). Ob tej cesti so F12 in prejšnje F8, F9, F10; F13–F17 kažejo druge ceste istega gričevja, zato je vse, kar je po njih, **ocena**.
+
+| Kaj | Prej | Zdaj | Podlaga |
+|---|---|---|---|
+| Vkopi (1500, 2350, 3420 m) | gladka oranžno rjava ploskev, kot stopljena | nagnjene, lomljene plošče gnajsa s špranjami in sledmi vode, sive do rdečerjave; čez rob visijo rastline, ob vznožju visoka trava in praproti | siv razpokan kamen ob A23 (F12); skoraj navpičen vkop z grmi čez rob in visoko travo ob vznožju (F13, F14), **ocena** |
+| Rob asfalta in bankina (vsa proga) | raven rjav pas in posamezne majhne rastline na olivnem madežu | zaplate sveže trave, zelišč, napol suhe trave in praproti, stran od ceste višje (16.199 šopov na VISOKI, 10.796 na SREDNJI, 3133 na NIZKI); ob asfaltu raztrgan pas suhega listja in peska, v naselju redek, na mostovih in priključkih ga ni | 0,5–1 m širok pas listja ob obeh robovih in sklenjeno rastje za njim (F15, F16, F17), nazobčan rob asfalta (F13), **ocena** |
+| Potoka pod mostovoma (1327, 2694 m) | raven belomoder trak do belega zidu | struga s kamni in olivno rjavo vodo, pena samo na strmem, ob vodi visoka trava in praproti | potok v Elli (F18) |
+| Skalne plošče (1100, 1310, 1668, 3420 m) | ravne sive ploskve, kot deske ali zid | obrabljen rob, sivi toni gnajsa, mah v razpokah, isti vzorec na bokih; zidna tekstura je samo na pravih zidovih | F8, F9, F10, F12 |
+| Konci zidov, parapetov in mostov (750, 1310, 2692, 3606, 3880 m) | bledi trikotni klini, ravni šivi, rjav pravokotnik pred mostom | zid se zapre do tal, krona se konča pri zidu, bankina je en sam trak trave do parapeta, zemlja na mostu se izteče | napaka izdelave, ne podatek o kraju |
+
+Kamera za avtom vidi tla šele od približno 32 m naprej, zato šopi na NIZKI segajo do 90 m in so redkejši, namesto gosti in blizu. Rastje in listje sta po ena mreža za vso progo (`ella-rob`, `ella-list`), ki se med vožnjo dopolnjuje na 5 oziroma 8 m.
