@@ -124,7 +124,7 @@
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.156, 0.224, 0.106] : [0.166, 0.238, 0.108], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
-    if (low()) { for (const [x, z, r, h] of K) krpa(b, LM, R, x, h * 0.36, z, r * 1.36, h * 0.5, 0, 0, c.map(v => v * (1.2 + 0.3 * R()))); return LM.geo(true); }
+    if (low()) { for (const [x, z, r, h] of K) krpa(b, LM, R, x, h * 0.36, z, r * 1.36, h * 0.5, 0, 0, c.map(v => v * (1.2 + 0.3 * R()))); const g = LM.geo(true); g.userData.kepe = K.map(([x, z, r, h]) => [x, h * 0.4, z, r * 1.3]); g.userData.nizek = true; return g; }   // (kepe: senceLo)
     for (const [x, z, r, h] of K) kupola(b, LM, R, x, z, r, h * 0.86, c.map(v => v * (0.86 + 0.22 * R())));
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
       const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.76 + 0.46 * R()) * (0.8 + 0.32 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
@@ -210,7 +210,7 @@
   // lv as the crown's levels (2: the dome alone), on NIZKA one shell (krpa). Its marks as a crown's, so the crowns' material draws it
   function podrastGeo(seed, lv = 0) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[7, 0.23, 6], [4, 0.29, 4], [0, 0, 0]][lv];
-    if (low()) { krpa(b, LM, R, 0, 0.34, 0, 0.5, 0.52, 0, 0, [0.16, 0.215, 0.11]); return LM.geo(true); }
+    if (low()) { krpa(b, LM, R, 0, 0.34, 0, 0.5, 0.52, 0, 0, [0.16, 0.215, 0.11]); const g = LM.geo(true); g.userData.kepe = [[0.08, 0.36, 0.05, 0.42], [-0.16, 0.3, -0.1, 0.34]]; g.userData.nizek = true; return g; }
     kupola(b, LM, R, 0, 0, 0.42, 0.8, [0.15, 0.204, 0.102]);
     for (let k = 0; k < N; k++) {
       const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.78 + 0.42 * R()) * (0.68 + 0.44 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
@@ -396,7 +396,7 @@
   /* ---- the houses by the road ---- */
   // what the game's plain house of the tropics lacks, on the side facing the road: a door, frames round the windows, a porch on posts, a rain tank,
   // an air conditioner; on a big hall its roller doors under a canopy (assumed: OpenStreetMap has the footprints only)
-  const FR = [0.93, 0.93, 0.9], DOOR = [[0.36, 0.24, 0.16], [0.2, 0.36, 0.4], [0.86, 0.85, 0.8]], SHUT = [[0.62, 0.65, 0.67], [0.3, 0.42, 0.5], [0.72, 0.7, 0.63]], CONC = [0.6, 0.59, 0.55], TIN = [[0.5, 0.52, 0.53], [0.52, 0.3, 0.24], [0.3, 0.42, 0.36]], TANK = [[0.16, 0.34, 0.22], [0.7, 0.71, 0.7]], GLS = [0.14, 0.17, 0.2];
+  const FR = [0.93, 0.93, 0.9], DOOR = [[0.36, 0.24, 0.16], [0.2, 0.36, 0.4], [0.86, 0.85, 0.8]], SHUT = [[0.62, 0.65, 0.67], [0.3, 0.42, 0.5], [0.72, 0.7, 0.63]], CONC = [0.6, 0.59, 0.55], RDEC = [0.31, 0.11, 0.1], TIN = [[0.5, 0.52, 0.53], [0.52, 0.3, 0.24], [0.3, 0.42, 0.36]], TANK = [[0.16, 0.34, 0.22], [0.7, 0.71, 0.7]], GLS = [0.14, 0.17, 0.2];
   // a yard's plants: bushes along the porch and the end wall, some in flower (a general shape, no species; that they stand here and which are in flower: assumed)
   const ICO = (() => { const p = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position, F = []; for (let i = 0; i < 60; i += 3) F.push([0, 1, 2].map(q => [p.getX(i + q), p.getY(i + q), p.getZ(i + q)])); return F; })();
   const FLOWER = [[0.8, 0.12, 0.12], [0.86, 0.36, 0.48], [0.9, 0.72, 0.2], [0.9, 0.88, 0.82]];
@@ -409,7 +409,7 @@
     if (!big) for (let i = 0, m = Math.floor(b.L / 1.7); i < m; i++) { const u = (i + 0.5) / m * b.L - b.L / 2; if (Math.abs(u - ud) > 1.4 && r(40 + i) < 0.62) bush(u + (r(60 + i) - 0.5) * 0.6, f * (V0 + 0.3 + 0.7 * r(80 + i)), 0.45 + 0.4 * r(100 + i), 120 + 20 * i); }
     for (const e of [-1, 1]) for (let i = 0, m = Math.floor(b.W / 2.2); i < m; i++) if (r(300 + i + 9 * e) < (big ? 0.35 : 0.5)) bush(e * (b.L / 2 + 1.0 + 0.6 * r(320 + i)), (i + 0.5) / m * b.W - b.W / 2, 0.5 + 0.45 * r(340 + i + e), 400 + 20 * i + 200 * e);
   }
-  function house(scen, b) {
+  function house(scen, b, k) {
     if (b.kind === 1) return; const q = vrNear(b.x, b.z); if (q.i < 0 || Math.abs(q.lat) > 50) return;
     const T = API.T, g = scen.get(b.x, b.z), c = Math.cos(b.ang), s = Math.sin(b.ang), big = b.kind === 2, H1 = big ? 6.2 : 3.2, at = (u, v) => [b.x + c * u - s * v, b.z + s * u + c * v];
     let lo = 1e9, hi = -1e9; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) { const y = caGround(...at(u * b.L / 2, v * b.W / 2)); lo = Math.min(lo, y); hi = Math.max(hi, y); }
@@ -417,7 +417,7 @@
     const B = (u, v, y, su, sy, sv, col, top) => { const p = at(u, f * v); box(g, p[0], y, p[1], su, sy, sv, b.ang, col, top || col); };
     const yg = Math.min(caGround(...at(-b.L / 4, f * (V + 1.5))), caGround(...at(b.L / 4, f * (V + 1.5)))), steep = F0 - yg > 1.6;
     // both long sides: the gutter under the eaves, a downpipe at each corner (they part the wall from the roof from afar)
-    let E = null; const gut = r(11) < 0.5 ? FR : [0.62, 0.64, 0.64], win = (put, a, y, w, h) => { put(a, 0.03, y - 0.09, w + 0.22, h + 0.18, 0.05, FR); put(a, 0.06, y, w, h, 0.06, GLS); put(a, 0.08, y, 0.06, h, 0.06, FR); put(a, 0.14, y - 0.12, w + 0.34, 0.07, 0.24, CONC); if (API.rpHash(b.x + a, b.z, y) > 0.55) glow(put, a, y, w, h); };
+    let E = null; const red = !big && r(15) < 0.4 && F0 - yg < 0.9, yp = Math.min(yg, F0) - 0.3, gut = red ? RDEC : r(11) < 0.5 ? FR : [0.62, 0.64, 0.64], win = (put, a, y, w, h) => { put(a, 0.03, y - 0.09, w + 0.22, h + 0.18, 0.05, FR); put(a, 0.06, y, w, h, 0.06, GLS); put(a, 0.08, y, 0.06, h, 0.06, FR); put(a, 0.14, y - 0.12, w + 0.34, 0.07, 0.24, CONC); if (API.rpHash(b.x + a, b.z, y) > 0.55) glow(put, a, y, w, h); };
     const glow = (put, a, y, w, h) => { const n = API.rpHash(b.x - a, b.z, y + 7); panes.push(put === E ? [at(e * (b.L / 2 + 0.12), a), [-s, c], w, h, y, n] : [at(a, f * (V + 0.12)), [c, s], w, h, y, n]); };
     for (const q of [1, -1]) { if (q < 0 && !big) continue; const G = (u, v, y, su, sy, sv) => { const p = at(u, f * q * v); box(g, p[0], y, p[1], su, sy, sv, b.ang, gut); }; G(0, V + 0.43, F0 + H1 - 0.16, b.L + 0.8, 0.17, 0.12); for (const e of [-1, 1]) G(e * (b.L / 2 - 0.14), V + 0.06, F0 - 0.1, 0.1, H1, 0.1); }
     // the end wall the driver comes towards, bare till now: framed windows with sills, a ledge between a hall's two floors, a side door where the ground lets one in
@@ -429,6 +429,7 @@
         if (i === dr && y < F0 + 0.3) { E(v, 0.03, F0 - 0.05, 1.2, 2.25, 0.06, FR); E(v, 0.05, F0 - 0.05, 1.0, 2.1, 0.08, DOOR[Math.floor(r(13) * 3)]); E(v, 0.5, F0 + 2.35, 1.6, 0.09, 1.0, gut); } else if (y < F0 + 0.8) win(E, v, F0 + 1.15, big ? 1.5 : 1.15, big ? 1.15 : 1.0);
         if (big && y < F0 + 3.9) win(E, v, F0 + 4.2, 1.5, 1.15); }
       if (big) E(0, 0.05, F0 + 3.1, b.W, 0.16, 0.1, gut);
+      if (red) { E(0, 0.01, yp, b.W + 0.08, F0 + 0.65 - yp, 0.05, gut); E(0, 0.43, F0 + H1 - 0.16, b.W + 0.86, 0.17, 0.12, gut); }   // (a dark-red plinth and the board under the eaves, as on the white block house of the photograph of 2011; on which houses: assumed)
     }
     if (big && caGround(...at(0, f * (V + 0.5))) > F0 + 0.6) {   // (cut into the bank under the road: only the upper floor shows there)
       const U = (u, o, y, su, sy, sv, col) => B(u, V + o, y, su, sy, sv, col), m = clamp(Math.floor(b.L / 4), 2, 9), d = (b.L - 1.5) / m;
@@ -441,10 +442,18 @@
       for (let i = 0; i < n; i++) { const u = (i + 0.5 - n / 2) * d; if (i === n - 1) { B(u, V + 0.04, F0, 1.1, 2.1, 0.08, DOOR[Math.floor(r(2) * 3)]); continue; } B(u, V + 0.03, F0 - 0.1, 3.3, 3.0, 0.06, FR); B(u, V + 0.05, F0 - 0.1, 3.0, 2.85, 0.08, col); for (let e = 1; e < 4; e++) B(u, V + 0.07, F0 + e * 0.68, 3.0, 0.05, 0.08, col.map(v => v * 0.7)); }
       const z0 = at(-b.L / 2, f * V), z1 = at(b.L / 2, f * V), z2 = at(b.L / 2, f * (V + 2)), z3 = at(-b.L / 2, f * (V + 2)), t = TIN[Math.floor(r(3) * 3)], y0 = F0 + 3.35, y1 = F0 + 3.0;
       g.quadO([z0[0], y0, z0[1]], [z1[0], y0, z1[1]], [z2[0], y1, z2[1]], [z3[0], y1, z3[1]], t, [b.x, y0 - 9, b.z]); L.snov(g, 2, 2.05 + 0.6 * r(14) ** 2); B(0, V + 2, y1 - 0.16, b.L, 0.18, 0.06, t.map(v => v * 0.75));
-      if (!steep) B(0, V + 1.6, Math.min(yg, F0) - 0.4, b.L, F0 - Math.min(yg, F0) + 0.36, 3.2, CONC);
+      if (!steep && F0 - yg > 0.5) B(0, V + 1.6, Math.min(yg, F0) - 0.4, b.L, F0 - Math.min(yg, F0) + 0.36, 3.2, CONC);
+      else if (!steep) {   // (level with the yard: the concrete runs down to the ground as it is drawn, no flat plate for the verge to come up through)
+        const n = Math.max(3, Math.round(b.L / 3)), yA = F0 - 0.04, R3 = [0.02, 1.6, 3.2], tla = (x, z) => { const w = vrNear(x, z), v = w.i >= 0 && k ? k.vergeAt(w.i, w.lat > 0 ? 1 : -1, Math.abs(w.lat)) : -9, h = w.i; return Math.max(caGround(x, z), v > -8 ? T.hy[h] + v : -1e9); };
+        const M = R3.map((o, j) => Array.from({ length: n + 1 }, (_, i) => { const [x, z] = at((i / n - 0.5) * b.L, f * (V + o)); return [x, j ? tla(x, z) + 0.05 : Math.max(yA, tla(x, z) + 0.05), z]; })); M[1].forEach((p, i) => { p[1] = Math.max(p[1], (M[0][i][1] + M[2][i][1]) / 2); });
+        const siv = CONC.map((v) => v * 0.8), Q = (a, c, d, e) => { g.quadO(a, c, d, e, siv, [b.x, yA - 9, b.z]); L.snov(g, 2, 4.6); }, dol = (p) => [p[0], p[1] - 0.45, p[2]];
+        for (let i = 0; i < n; i++) { for (const j of [0, 1]) Q(M[j][i], M[j][i + 1], M[j + 1][i + 1], M[j + 1][i]); Q(M[2][i], M[2][i + 1], dol(M[2][i + 1]), dol(M[2][i])); }
+        for (const i of [0, n]) for (const j of [0, 1]) Q(M[j][i], M[j + 1][i], dol(M[j + 1][i]), dol(M[j][i]));
+      }
     } else {
       if (caGround(...at(0, f * (V + 0.5))) > F0 + 0.5) return;
       const L3 = b.L < 7 ? [0] : [-b.L * 0.28, 0, b.L * 0.28], ud = b.L < 7 ? b.L * 0.3 : b.L * 0.14 * (r(4) < 0.5 ? 1 : -1);
+      if (red) B(0, V + 0.01, yp, b.L + 0.08, F0 + 0.65 - yp, 0.05, gut);
       for (const u of L3) { if (Math.abs(u - ud) < 1.05) continue; B(u, V + 0.02, F0 + 1.68, 1.24, 1.12, 0.05, FR); B(u, V + 0.05, F0 + 1.76, 1.0, 0.92, 0.06, GLS); B(u, V + 0.07, F0 + 1.76, 0.06, 0.92, 0.06, FR); if (r(20 + u) > 0.55) glow(B, u, F0 + 1.76, 1.0, 0.92); }
       B(ud, V + 0.03, F0, 1.1, 2.15, 0.07, FR); B(ud, V + 0.06, F0, 0.92, 2.05, 0.07, DOOR[Math.floor(r(5) * 3)]);
       const w = Math.min(b.L - 0.4, 4 + r(6) * 5), uc = clamp(ud, -(b.L - w) / 2, (b.L - w) / 2), D = 2.1, t = TIN[Math.floor(r(7) * 3)];   // the porch: a slab, posts, a lean-to roof
@@ -630,9 +639,11 @@
     '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * t ) ), q ); }',
     // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
     // (in stretches, the eleventh round: here a wider strip of sand, there dark weathered stones, there the grass down to the water; it was one even pale line round every shore)
-    'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 ) + 0.8 * ( k5N( p * 0.12 + 4.0 ) - 0.42 ); vec3 q = k5B( p * 1.6 );',
-    '  q = mix( vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), vec3( 0.38, 0.35, 0.29 ) * ( 0.6 + 0.5 * q.y + 0.34 * q.z ) * ( 0.35 + 0.65 * smoothstep( 0.0, 0.14, q.x ) ), smoothstep( 0.4, 0.54, k5N( p * 0.21 + 15.0 ) ) );',
-    '  c = mix( c, q * mix( 0.5, 1.0, smoothstep( 0.1, 0.24, c.g ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
+    'vec3 k5J( vec2 p ) { vec2 i = floor( p ), f = p - i; float z = 0.0, s = 0.0, l = 0.0; for ( int a = -1; a < 2; a ++ ) for ( int b = -1; b < 2; b ++ ) { vec2 g = vec2( float( a ), float( b ) ), c = i + g, o = f - g - 0.15 - 0.7 * vec2( k5H( c ), k5H( c + 37.0 ) ); float R = 0.42 + 0.3 * k5H( c + 13.0 ), t = k5H( c + 5.0 ) * 6.2832, h = k5H( c + 71.0 );',
+    '  vec2 r = vec2( cos( t ) * o.x + sin( t ) * o.y, 1.3 * ( cos( t ) * o.y - sin( t ) * o.x ) ); float e = mix( max( abs( r.x ), max( abs( 0.5 * r.x + 0.87 * r.y ), abs( 0.5 * r.x - 0.87 * r.y ) ) ), length( r ), 0.5 ) / R, y = R * ( 1.0 - e * e * e ) + 0.25 * h; if ( e < 1.0 && y > z ) { z = y; s = h; l = dot( o, vec2( 0.78, 0.62 ) ) / R * e; } } return vec3( z, s, l ); }',
+    'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), v = h + 0.8 * ( k5N( p * 0.12 + 4.0 ) - 0.42 ), u = v + 0.5 * ( k5N( p * 0.9 + 8.0 ) - 0.5 ) + 0.16 * ( a - 0.5 ), t = k5N( p * 0.21 + 15.0 ), w = mix( 0.5, 1.0, smoothstep( 0.1, 0.24, c.g ) );',
+    '  c = mix( c, mix( vec3( 0.57, 0.52, 0.41 ), vec3( 0.27, 0.235, 0.18 ), smoothstep( 0.44, 0.6, t ) ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ) * w, 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
+    '  if ( t > 0.34 ) { vec3 q = k5J( p * 1.7 ); float s = smoothstep( 0.0, 0.07, q.x ) * step( 0.49, t + 0.3 * ( q.y - 0.5 ) ) * step( v, 0.42 + 0.34 * ( fract( q.y * 7.0 ) - 0.5 ) ); c = mix( c, vec3( 0.38, 0.35, 0.29 ) * ( 0.62 + 0.52 * q.y ) * ( 1.0 + 0.6 * q.z ) * mix( 0.45, 1.0, smoothstep( 0.0, 0.22, q.x ) ) * ( 0.8 + 0.4 * a ) * w, s ); }',
     '  return c * mix( vec3( 0.52, 0.5, 0.46 ), vec3( 1.0 ), smoothstep( 0.03, 0.2, h + 0.1 * ( a - 0.5 ) ) ); }'].join('\n');
   // NIZKA: the same edge between grass and gravel, only in the pixels where the two meet (there it was a soft blur some ten metres wide), and the ground picture's own grain (t) over
   // both of them; v is the ground's colour without the picture (on the verge as well: measured by the pixel itself the grain went, and the grass there lay as smooth as paint)
@@ -881,8 +892,8 @@
     root.traverse((m) => { if (m.isInstancedMesh && m.visible && (m.userData.tb || m.userData.pal)) by.set(m.instanceMatrix, m); });   // (the stand-ins are hidden but for the shadow map)
     const shape = (u) => { const A = [], I = [], R = rng(4421), v = (x, y, z) => A.push(x, y, z) / 3 - 1;
       const stem = (x, y, z, w) => { for (const [p, q] of [[w, 0], [0, w]]) { const a = v(-p, 0, -q), b = v(p, 0, q), c = v(x - p * 0.7, y, z - q * 0.7), d = v(x + p * 0.7, y, z + q * 0.7); I.push(a, b, d, a, d, c); } };
-      if (u.kepe) { stem(0.01, 0.6, 0, 0.026);
-        for (const [x, y, z, r] of u.kepe) { const a0 = R() * TAU, n = A.length / 3; for (let q = 0; q < 8; q++) { const a = a0 + (q + (R() - 0.5) * 0.5) / 8 * TAU, e = r * ((q & 1 ? 1 : 0.76) + 0.14 * R()); v(x + Math.cos(a) * e, y + r * (q & 2 ? 0.2 : -0.2), z + Math.sin(a) * e); } for (let q = 1; q < 7; q++) I.push(n, n + q, n + q + 1); } }
+      if (u.kepe) { if (!u.nizek) stem(0.01, 0.6, 0, 0.026);
+        for (const [x, y, z, r] of u.kepe) { const N = u.nizek ? 15 : 19, a0 = R() * TAU, n = A.length / 3; let w = 1; v(x, y, z); for (let q = 0; q < N; q++) { const a = a0 + (q + (R() - 0.5) * 0.7) / N * TAU; w = w > 0.9 ? 0.66 + 0.26 * R() : 0.88 + 0.26 * R(); v(x + Math.cos(a) * r * w, y + r * (w - 0.9) * 0.5, z + Math.sin(a) * r * w); I.push(n, n + 1 + q, n + 1 + (q + 1) % N); } } }
       else { const [x0, y0, z0] = u.veje[0]; stem(x0, y0, z0, 0.015);
         for (const [cx, cy, cz, ux, uz, at, wd] of u.veje) { const p = (t, o, dn) => { const [x, y] = at(t); return v(cx + ux * x - uz * o, cy + y - dn, cz + uz * x + ux * o); };
           const a = p(0, 0.007, 0), b = p(0, -0.007, 0), c = p(0.5, 0.006, 0), d = p(0.5, -0.006, 0), e = p(1, 0, 0); I.push(a, b, c, b, d, c, c, d, e);
@@ -1039,7 +1050,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); sencePalm(root); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); senceLo(root); }   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b, k); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); sencePalm(root); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); senceLo(root); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };
