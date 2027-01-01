@@ -47,43 +47,119 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso || 4; t.grassPic = true; t.avgCol = avg; return t;
   }
   const { AB, aPuff, aTier, aTrunk } = API;   // (Drevesa A: the soft trees' kit, docs/drevesa-a.md)
+  /* The near trees' leaves: one picture of four parts (512 px), drawn here: a bunch of beech leaves, a birch's hanging twigs, a spruce bough seen
+     from above, and the closed part (leaves over the crown's dark core, bark below it). The cards of spaTreeGeo take a part each and cut it out
+     along the leaves (alphaTest LIST), so a crown ends in leaves and twigs and not in flat plates. Grey-green, its mean undone in the shader
+     (avg, avgB): the tone stays the vertex colours' (docs/proge/spa.md, 18. krog). Smaller sizes keep the share of leaves, so far crowns stay full */
+  const LIST = 0.42;
+  function spaListTex() {
+    const S = 512, H = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(4541), TON = [92, 118, 144, 168, 194, 220], V = [], B = [];
+    const list = (px, py, a, l, w, v) => { const q = r(); x.fillStyle = `rgb(${Math.min(255, Math.round(v * (0.96 + 0.12 * q)))},${v},${Math.round(v * (0.9 - 0.16 * q))})`; x.beginPath(); x.ellipse(px, py, l / 2, w / 2, a, 0, 7); x.fill(); };
+    // the beech: bunches side by side, the lower ones before the upper, each dark at its foot and light on top (six layers of leaves), gaps between them
+    for (let k = 0; k < 500 && V.length < 18; k++) { const q = r() * TAU, d = 96 * Math.sqrt(r()), p = [128 + Math.cos(q) * d, 130 + Math.sin(q) * d, 20 + 13 * r()]; if (V.every(o => Math.hypot(o[0] - p[0], o[1] - p[1]) > 33)) V.push(p); }
+    V.sort((p, q) => p[1] - q[1]);
+    for (const [cx, cy, R] of V) for (const [t, v] of [70, 92, 120, 152, 186, 216].entries()) for (let k = 0, n = Math.round(R * (1.6 - 0.2 * t)); k < n; k++) { const q = r() * TAU, s = R * Math.pow(r(), 0.45 + 0.05 * t) * (1.22 - 0.07 * t); list(clamp(cx + Math.cos(q) * s, 6, 250), clamp(cy + Math.sin(q) * s * 0.85 + R * (0.16 - 0.085 * t), 6, 250), (r() - 0.5) * 2.6, 8 + 4 * r(), 4.5 + 2 * r(), Math.round(v * (0.9 + 0.2 * r()))); }
+    // the birch: thin twigs hanging from the top
+    for (let k = 0; k < 19; k++) { const px = 18 + 220 * (k + 0.8 * r()) / 19, y0 = 10 + Math.abs(px - 128) * 0.5 * r(); B.push([px, y0, Math.min(246, y0 + 110 + 130 * r()), (r() - 0.5) * 26]); }
+    for (const [t, v] of TON.entries()) for (const [px, y0, y1, sw] of B) for (let k = 0; k < 18; k++) { const q = r(); list(H + clamp(px + sw * q * q + (r() - 0.5) * 15, 6, 250), clamp(y0 + (y1 - y0) * q - t, 6, 250), (r() - 0.5) * 2.4, 6 + 3 * r(), 3.6 + 1.6 * r(), v); }
+    // the spruce: the bough from the trunk (left) to the tip, side twigs forward and apart, each a brush of needles, lighter to its end
+    const ig = (x0, y0, a, L, d, w) => { const ca = Math.cos(a), sa = Math.sin(a); for (let s = 0; s < L; s += 1.3) for (const e of [-1, 1]) { const q = s / L, v = Math.round((52 + 128 * q + 50 * r()) * d), g = a + e * (0.5 + 0.5 * r()), l = w * (0.75 + 0.5 * r()) * (1.1 - 0.55 * q), px = x0 + ca * s, py = y0 + sa * s + 3 * q * q; x.strokeStyle = `rgb(${Math.round(v * 0.94)},${v},${Math.round(v * 0.84)})`; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(g) * l, py + Math.sin(g) * l); x.stroke(); } };
+    x.save(); x.beginPath(); x.rect(1, H + 1, H - 3, H - 3); x.clip(); x.lineCap = 'round'; x.lineWidth = 2;
+    ig(2, H + 128, 0, 246, 0.9, 9);
+    for (let s = 8, k = 0; s < 236; s += 14, k++) { const e = k % 2 ? 1 : -1, L = (10 + 112 * Math.sin(Math.PI * Math.pow(s / 256, 0.6))) * (0.7 + 0.4 * r()), a = e * (0.95 - 0.4 * s / 246 + 0.3 * (r() - 0.5)); if (k % 3 === 1) { const q = L * 0.45; ig(s + Math.cos(a) * q, H + 128 + Math.sin(a) * q, a - e * 0.5, L * 0.42, 0.95, 6); } ig(s, H + 128, a, L, 1.05, 8.5); }
+    x.restore();
+    // the closed part: leaves over leaves, and bark with its streaks
+    x.save(); x.beginPath(); x.rect(H, H, H, 128); x.clip(); x.fillStyle = 'rgb(84,84,72)'; x.fillRect(H, H, H, 128); for (let k = 0; k < 1500; k++) list(H + 256 * r(), H + 128 * r(), 3.2 * r(), 8 + 4 * r(), 4 + 3 * r(), 70 + Math.round(90 * k / 1500)); x.restore();
+    x.fillStyle = 'rgb(206,206,206)'; x.fillRect(H, H + 128, H, 128); for (let k = 0; k < 420; k++) { const v = Math.round(150 + 100 * r()), l = 8 + 30 * r(); x.fillStyle = `rgba(${v},${v},${v},0.5)`; x.fillRect(H + 256 * r(), Math.min(H + 128 + 128 * r(), 511 - l), 1 + 2.4 * r(), l); }
+    // the smaller sizes, each with the same share of leaves as the full one; the clear texels take the mean tone, so no dark rims
+    const d0 = new Uint8Array(x.getImageData(0, 0, S, S).data.buffer.slice(0)), cut = LIST * 255, L0 = (i, j, m) => i < m / 2 || j < m / 2; let s3 = [0, 0, 0], nn = 0, ov = 0, all = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { if (!L0(i, j, S)) continue; const o = (j * S + i) * 4; all++; if (d0[o + 3] >= cut) ov++; if (d0[o + 3] > 200) { for (let k = 0; k < 3; k++) s3[k] += d0[o + k]; nn++; } }
+    const av = s3.map(v => v / nn), over = ov / all, mips = [{ data: d0, width: S, height: S }]; let f = new Float32Array(S * S * 4);
+    for (let o = 0; o < d0.length; o += 4) { const a = d0[o + 3] / 255; if (d0[o + 3] < 8) for (let k = 0; k < 3; k++) d0[o + k] = av[k]; for (let k = 0; k < 3; k++) f[o + k] = d0[o + k] / 255 * a; f[o + 3] = a; }
+    for (let m = S / 2; m >= 1; m /= 2) { const h = new Float32Array(m * m * 4), W = m * 2, out = new Uint8Array(m * m * 4), hist = new Uint32Array(257); let cnt = 0, a = 256, sum = 0;
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const o = (j * m + i) * 4, p = (j * 2 * W + i * 2) * 4; for (let k = 0; k < 4; k++) h[o + k] = (f[p + k] + f[p + 4 + k] + f[p + W * 4 + k] + f[p + W * 4 + 4 + k]) / 4; if (L0(i, j, m)) { hist[Math.min(256, Math.round(h[o + 3] * 256))]++; cnt++; } }
+      while (a > 4 && (sum += hist[a]) < over * cnt) a--; const sc = clamp(LIST / (a / 256), 0.6, 4);
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const o = (j * m + i) * 4, al = h[o + 3], dv = al > 0.002 ? 1 / al : 0; for (let k = 0; k < 3; k++) out[o + k] = dv ? Math.min(255, h[o + k] * dv * 255) : av[k]; out[o + 3] = Math.min(255, (L0(i, j, m) ? al * sc : al) * 255); }
+      mips.push({ data: out, width: m, height: m }); f = h; }
+    const t = new THREE.DataTexture(d0, S, S, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 1; t.needsUpdate = true; t.avg = av[1] / 255; t.avgB = 0.8; return t;
+  }
+  // a card of the leaf picture: its middle C, half axes E and F, normal N, colours at F's two ends, the part's place in the picture (u0, v0: its middle)
+  function spaKarta(b, UV, C, E, F, N, c0, c1, u0, v0, inn) {
+    const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([e, f]) => { const i = b.v(C[0] + E[0] * e + F[0] * f, C[1] + E[1] * e + F[1] * f, C[2] + E[2] * e + F[2] * f, N[0], N[1], N[2], f > 0 ? c1 : c0); UV.set(i, [u0 + e * 0.243, v0 - f * 0.243]); return i; });
+    b.t(P[0], P[1], P[2], inn); b.t(P[0], P[2], P[3], inn);
+  }
   // a broadleaf's crown: a dark core of boughs (L: [angle, how far out, height, radius, its height by its radius], aPuff, 20 faces each) under
-  // n sprays of leaves lying over them (two triangles each, every one its own tilt, size and tone), so the outline is broken into twigs and
-  // light and shade lie between them; lit from above, the lower ones darker. All in the tree's own height
-  // (few: NIZKA, fewer sprays: closer to the core's tone and lying flatter on it, else each shows as a bright plate from near)
-  function spaKrosnja(b, L, n, w, col, R, few) {
-    const nag = few ? 0.35 : 0.7;
+  // n cards of leaves lying over them (spaKarta; u0: the beech's or the birch's part of the picture), every one its own tilt, size and tone, so
+  // light and shade lie between them; lit from above, the lower ones darker. All in the tree's own height (few: NIZKA, fewer cards, lying flatter)
+  function spaKrosnja(b, UV, L, n, w, col, R, few, u0) {
+    const nag = few ? 0.45 : 0.8, visi = u0 > 0.5;
     const lo = Math.min(...L.map(l => l[2] - l[3] * l[4])), hi = Math.max(...L.map(l => l[2] + l[3] * l[4])), sum = L.reduce((a, l) => a + l[3] * l[3], 0);
-    for (const [a, o, y, r, sy] of L) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * (few ? 0.93 : 0.86), sy, col, R, 0.3, few ? 0.52 : 0.42, few ? 1 : 0.9);
+    for (const [a, o, y, r, sy] of L) aPuff(b, 0.01 + Math.cos(a) * o, y, 0.01 + Math.sin(a) * o, r * 0.8, sy, col, R, 0.3, few ? 0.46 : 0.24, few ? 0.78 : 0.5);
     for (const [a, o, y, r, sy] of L) for (let k = 0, m = Math.round(n * r * r / sum), f = R(); k < m; k++) {
-      const v = 1 - 2 * (k + 0.5) / m, u = Math.sqrt(1 - v * v), q = (k * 0.618 + f) * Math.PI * 2, D = [Math.cos(q) * u, v, Math.sin(q) * u], C = [0.01 + Math.cos(a) * o + D[0] * r, y + v * r * sy, 0.01 + Math.sin(a) * o + D[2] * r];
-      // (its own axes: E along the bough's skin, turned at random, F across it, tipped outward)
-      const g = R() * Math.PI * 2, T = [-Math.sin(q), 0, Math.cos(q)], U = [-D[0] * v, u, -D[2] * v], E = [0, 1, 2].map(e => T[e] * Math.cos(g) + U[e] * Math.sin(g) + D[e] * (R() - 0.5) * nag), F = [0, 1, 2].map(e => U[e] * Math.cos(g) - T[e] * Math.sin(g) + D[e] * (R() - 0.5) * nag), z = w * (0.75 + 0.55 * R());
-      const h = (C[1] - lo) / (hi - lo), ton = (few ? 0.56 + 0.42 * h : 0.62 + 0.5 * h) * (few ? 0.88 + 0.24 * R() : 0.8 + 0.4 * R()), nl = Math.hypot(D[0], v + 0.5, D[2]), N = [D[0] / nl, (v + 0.5) / nl, D[2] / nl];
-      const P = [[1.25, 0.05], [0.1, 0.75], [-1.05, -0.1], [-0.05, -0.7]].map(([e, f2], m2) => { const t = ton * (m2 & 1 ? 0.9 : 1.1); return b.v(C[0] + (E[0] * e + F[0] * f2) * z, C[1] + (E[1] * e + F[1] * f2) * z, C[2] + (E[2] * e + F[2] * f2) * z, N[0], N[1], N[2], [col[0] * t * (1 + 0.1 * h), col[1] * t, col[2] * t]); });
-      const inn = [C[0] - D[0], C[1] - D[1], C[2] - D[2]]; b.t(P[0], P[1], P[2], inn); b.t(P[0], P[2], P[3], inn);
+      const v = 1 - 2 * (k + 0.5) / m, u = Math.sqrt(1 - v * v), q = (k * 0.618 + f) * TAU, D = [Math.cos(q) * u, v, Math.sin(q) * u], rr = r * (0.9 + 0.16 * R()), C = [0.01 + Math.cos(a) * o + D[0] * rr, y + v * rr * sy, 0.01 + Math.sin(a) * o + D[2] * rr];
+      // (its own axes: E round the crown, one way or the other, F up along its skin, both turned and tipped a little at random)
+      const g = (R() - 0.5) * (visi ? 0.8 : 1.3), T = [-Math.sin(q), 0, Math.cos(q)], U = [-D[0] * v, u, -D[2] * v], z = w * (0.8 + 0.5 * R()), t1 = (R() - 0.5) * nag, t2 = (R() - 0.5) * nag;
+      const zr = R() < 0.5 ? -z : z, E = [0, 1, 2].map(e => (T[e] * Math.cos(g) + U[e] * Math.sin(g) + D[e] * t1) * zr), F = [0, 1, 2].map(e => (U[e] * Math.cos(g) - T[e] * Math.sin(g) + D[e] * t2) * z);
+      const h = (C[1] - lo) / (hi - lo), ton = (0.66 + 0.46 * h) * (0.84 + 0.32 * R()), nl = Math.hypot(D[0], v + 0.5, D[2]), N = [D[0] / nl, (v + 0.5) / nl, D[2] / nl], cc = (k2) => [col[0] * ton * k2 * (1 + 0.1 * h), col[1] * ton * k2, col[2] * ton * k2];
+      spaKarta(b, UV, C, E, F, N, cc(0.84), cc(1.14), u0, 0.25, [C[0] - D[0], C[1] - D[1], C[2] - D[2]]);
     }
   }
-  // a spruce's tier: a skirt of drooping boughs (n of them, a notch between each two), dark in the notches and lighter at the boughs' tips
-  function spaVeje(b, y0, r, h, n, cb, ct, rot) {
-    const inn = [0, y0 + h * 0.3, 0], id = [], L = Math.hypot(r, h), ny = r / L + 0.35, nh = h / L, l = Math.hypot(nh, ny), tip = b.v(0, y0 + h, 0, 0, 1, 0, ct);
-    for (let k = 0; k < n * 2; k++) { const a = rot + k / (n * 2) * Math.PI * 2, e = k % 2, q = r * (e ? 0.76 : 1.03), c = Math.cos(a), s = Math.sin(a); id.push(b.v(c * q, y0 + (e ? h * 0.17 : -0.015), s * q, c * nh / l, ny / l, s * nh / l, cb.map((v, m) => e ? v * 0.62 : v * 0.75 + ct[m] * 0.35))); }
-    for (let k = 0; k < id.length; k++) b.t(id[k], id[(k + 1) % id.length], tip, inn);
-  }
-  function spaTreeGeo(kind, few) {   // (few: NIZKA, fewer sprays, a little bigger, and fewer boughs) unit trees (height 1, instances scale them) in the soft look A (AB, docs/drevesa-a.md): 0 a plantation spruce (tall and narrow, four tiers, dark blue-green, the tips lighter), 1 the same far out (two tiers), 2 a birch (a white trunk, a small light crown), 3 a broad beech
-    const b = new AB(), R = rng(640 + kind), sp = [0.1, 0.165, 0.065].map(v => v * (few ? 1.22 : 1)), spT = [0.17, 0.25, 0.095].map(v => v * (few ? 1.15 : 1)), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-    if (kind === 0) {   // (48 faces, few 38)
-      aTrunk(b, 0, -0.02, 0, 0.022, 0.32, 4, [0.26, 0.19, 0.14]);
-      for (let t = 0; t < 4; t++) spaVeje(b, 0.14 + t * 0.2, 0.19 * (1 - t * 0.2), 0.3, (few ? 5 : 7) - (few ? t >> 1 : t), sh(sp, 0.62 + t * 0.08), sh(spT, 1.2 + t * 0.05), t * 1.1);
-    } else if (kind === 1) {   // (10 faces)
-      aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1);
-    } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk, a broad crown of four boughs
-      aTrunk(b, 0, -0.02, 0, 0.04, 0.6, 4, [0.42, 0.4, 0.36]); spaKrosnja(b, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 40 : 56, few ? 0.078 : 0.071, [0.225, 0.345, 0.13], R, few);
+  // The trees' shadows: instead of one octahedron (a hard diamond on the grass) the crown's own outline, flat shapes that cross each other:
+  // a spruce two rows of triangles (its tiers), a broadleaf three uneven discs, loose bunches round them and a thin trunk
+  function spaSencaGeo(kind, few) {
+    const P = [], I = [], r = World.api.rng(680 + kind), T = (...q) => { for (const p of q) { I.push(P.length / 3); P.push(...p); } };
+    if (kind < 2) {
+      const n = few ? 4 : 7;
+      for (let s = 0; s < 2; s++) for (let t = 0; t < n; t++) {
+        const q = t / n, y = 0.1 + 0.86 * q, w = (0.128 * (1 - q) + 0.018) * (0.85 + 0.3 * r()), h = 1.9 * 0.86 / n, a = s * Math.PI / 2 + 0.4, c = Math.cos(a), d = Math.sin(a), e = 0.02 * (r() - 0.5);
+        T([-w * c, y + e, -w * d], [w * c, y - e, w * d], [0, Math.min(1, y + h), 0]);
+      }
+      T([-0.011, -0.02, 0], [0.011, -0.02, 0], [0, 0.5, 0]);
     } else {
-      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.025, 0.022], [0.07, 0.17, 0.9, 0.022, 0.0205], [0.24, 0.025, 0.22, 0.021, 0.021], [0.265, 0.13, 0.94, 0.0205, 0.019], [0.395, 0.02, 0.26, 0.0195, 0.0195], [0.415, 0.225, 0.9, 0.019, 0.016]]) aTrunk(b, 0, y, 0, a, h, 3, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
-      spaKrosnja(b, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 38 : 48, few ? 0.053 : 0.05, [0.3, 0.435, 0.185], R, few);
+      const [y0, ry, rw] = kind === 3 ? [0.69, 0.235, 0.285] : [0.66, 0.31, 0.165], n = few ? 12 : 13;
+      for (const [u, v] of few ? [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]]] : [[[1, 0, 0], [0, 1, 0]], [[0, 0, 1], [0, 1, 0]], [[0.8, 0.25, 0.6], [-0.6, 0.25, 0.8]]]) {
+        const at = (a, k) => { const x = Math.cos(a) * k, y = Math.sin(a) * k; return [(u[0] * x + v[0] * y) * rw, y0 + (u[1] * x + v[1] * y) * ry, (u[2] * x + v[2] * y) * rw]; }, O = [];
+        for (let k = 0; k < n; k++) O.push(at((k + 0.6 * (r() - 0.5)) / n * Math.PI * 2, k % 2 ? 0.98 + 0.14 * r() : (few ? 0.8 : 0.66) + 0.16 * r()));
+        for (let k = 0; k < n; k++) T(at(0, 0), O[k], O[(k + 1) % n]);
+        if (!few) for (let k = 0; k < 5; k++) { const a = r() * 6.28, q = 1.02 + 0.12 * r(), s = 0.13 + 0.07 * r(); T(at(a - s, q), at(a + s, q - 0.06), at(a + 0.3 * s, q + 0.17)); }
+      }
+      const w = kind === 3 ? 0.016 : 0.009; T([-w, -0.02, 0], [w, -0.02, 0], [w * 0.6, 0.6, 0]); T([-w, -0.02, 0], [w * 0.6, 0.6, 0], [-w * 0.6, 0.6, 0]);
     }
-    return b.geometry();
+    return { p: new THREE.BufferAttribute(new Float32Array(P), 3), i: I };
+  }
+  function spaTreeGeo(kind, few) {   // (few: NIZKA, fewer cards) unit trees (height 1, instances scale them): 0 a plantation spruce (a thin trunk, a dark core, whorls of boughs, each a card from the trunk to its tip), 1 the same far out (two tiers, no picture), 2 a birch (a white trunk, a small light crown of hanging twigs), 3 a broad beech
+    const b = new AB(), R = rng(640 + kind), UV = new Map(), sp = [0.1, 0.165, 0.065].map(v => v * (few ? 1.22 : 1)), spT = [0.17, 0.25, 0.095].map(v => v * (few ? 1.15 : 1)), sh = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    if (kind === 1) {   // (10 faces)
+      aTier(b, 0, 0.1, 0, 0.18, 0.52, 5, sh(sp, 0.66), sh(spT, 1.2), 0.3); aTier(b, 0, 0.5, 0, 0.11, 0.5, 5, sh(sp, 0.8), sh(spT, 1.3), 1.1); return b.geometry();
+    }
+    if (kind === 0) {
+      aTrunk(b, 0, -0.02, 0, 0.0135, 0.4, 5, [0.3, 0.21, 0.155], 0.0105);
+      aTier(b, 0, 0.15, 0, 0.1, 0.5, 5, sh(sp, few ? 0.7 : 0.42), sh(sp, few ? 1.1 : 0.72), 0.3); aTier(b, 0, 0.48, 0, 0.062, 0.48, 5, sh(sp, few ? 0.8 : 0.5), sh(sp, few ? 1.25 : 0.9), 1.1);
+      for (let t = 0, W = few ? 6 : 9; t < W; t++) {
+        const q = t / (W - 1), y = 0.17 + 0.77 * q, l0 = 0.2 * Math.pow(1 - 0.77 * q / 0.85, 0.8), m = Math.round(lerp(few ? 5 : 8, few ? 3 : 5, q));
+        for (let k = 0; k < m; k++) {
+          const a = t * 2.4 + (k + 0.36 * (R() - 0.5)) / m * TAU, l = l0 * (0.84 + 0.32 * R()), d = l * lerp(0.7 * (0.35 + 0.3 * R()), -0.35, q * q), c = Math.cos(a), s = Math.sin(a), y0 = y + 0.012 * (R() - 0.5), zv = (R() - 0.5) * 0.5, k2 = (0.8 + 0.3 * q) * (0.86 + 0.28 * R());
+          // (E: half the bough from the trunk out, F: half its width, rolled a little; the picture's trunk side is its left)
+          const E = [c * l / 2, -d / 2, s * l / 2], F = [-s * l * 0.4, l * 0.4 * zv, c * l * 0.4], nl = Math.hypot(c * 0.45, 1, s * 0.45), N = [c * 0.45 / nl, 1 / nl, s * 0.45 / nl], C = [E[0], y0 + E[1], E[2]];
+          const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([e, f]) => { const i = b.v(C[0] + E[0] * e + F[0] * f, C[1] + E[1] * e + F[1] * f, C[2] + E[2] * e + F[2] * f, N[0], N[1], N[2], sh(e > 0 ? spT : sp, k2 * (e > 0 ? 1.15 : 0.78))); UV.set(i, [0.25 + e * 0.246, 0.75 + f * 0.243]); return i; }), inn = [C[0], C[1] - 1, C[2]];
+          b.t(P[0], P[1], P[2], inn); b.t(P[0], P[2], P[3], inn);
+        }
+      }
+    } else if (kind === 3) {   // a beech or an oak near the road: a grey trunk, a broad crown of four boughs
+      aTrunk(b, 0, -0.02, 0, 0.018, 0.6, 5, [0.42, 0.4, 0.36], 0.013); spaKrosnja(b, UV, [[0, 0, 0.72, 0.19, 1.05], [0.6, 0.12, 0.6, 0.18, 0.9], [2.7, 0.13, 0.57, 0.18, 0.9], [4.7, 0.12, 0.62, 0.18, 0.9]], few ? 58 : 96, few ? 0.092 : 0.08, [0.225, 0.345, 0.13], R, few, 0.25);
+    } else {
+      for (const [y, h, k, a, z] of [[-0.02, 0.09, 0.3, 0.015, 0.0135], [0.07, 0.17, 0.9, 0.0135, 0.0125], [0.24, 0.025, 0.22, 0.013, 0.013], [0.265, 0.13, 0.94, 0.0125, 0.0115], [0.395, 0.02, 0.26, 0.012, 0.012], [0.415, 0.225, 0.9, 0.0115, 0.0095]]) aTrunk(b, 0, y, 0, a, h, 4, [k, k, k * 0.955], z);   // the bark: dark and rough at the foot, white above with dark bands
+      spaKrosnja(b, UV, [[0.8, 0.02, 0.77, 0.115, 1.6], [3.9, 0.035, 0.56, 0.15, 1.25]], few ? 38 : 50, few ? 0.072 : 0.066, [0.3, 0.435, 0.185], R, few, 0.75);
+    }
+    const g = b.geometry(), P = g.attributes.position, K = g.attributes.color, uv = new Float32Array(P.count * 2), sos = [], vg = [], VOG = [[0.51, 0.51], [0.99, 0.51], [0.99, 0.74], [0.51, 0.74], [0.75, 0.62]];
+    for (let k = 0; k < b.I.length; k += 3) for (let e = 0; e < 3; e++) { const p = b.I[k + e], q = b.I[k + (e + 1) % 3]; (sos[p] = sos[p] || []).push(q); (sos[q] = sos[q] || []).push(p); }
+    for (let i = 0; i < P.count; i++) {   // the trunk lies on the bark, the core on the closed leaves: neighbours on different corners of them, so no face is stretched
+      let q = UV.get(i);
+      if (!q && K.getY(i) > K.getX(i) * 1.12) { vg[i] = [0, 1, 2, 3].find(c => !(sos[i] || []).some(n => vg[n] === c)); if (vg[i] == null) vg[i] = 4; q = VOG[vg[i]]; }
+      if (!q) q = [0.51 + 0.48 * Math.abs(2 * ((Math.atan2(P.getZ(i), P.getX(i)) / TAU + 1) % 1) - 1), 0.76 + 0.23 * Math.min(1, 1.6 * Math.max(0, P.getY(i)))];
+      uv[i * 2] = q[0]; uv[i * 2 + 1] = q[1];
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
   }
   // a clump of bracken (chaseBt.bush while the edges of the woods are built, with the one draw of the cone it replaces): broad fronds, each a leaf
   // narrow at its stalk, widest at some two fifths and pointed at the tip, close enough to cover each other in the middle; two rows, the lower
@@ -1281,7 +1357,17 @@
       mat.customProgramCacheKey = () => 'spaListje' + (smreka ? 1 : 0) + (luknje ? 1 : 0);
     };
     listje(tMat, false, opts.tier !== 0); listje(sMat, true, opts.tier !== 0);
-    const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), sMat, 128), new IChunks(spaTreeGeo(3, few), tMat, 128), new IChunks(spaTreeGeo(2, few), tMat, 128)];   // near the road (casting shadows): spruce, beech, birch
+    // the near trees: tMat's own colour (one object, measured once), the leaf picture with its mean undone, seen from both sides; a leaf lets
+    // the light through, so a card takes most of its sunny side and some of the other whichever way it faces (as js/world-bathurst.js)
+    const kTex = World.api.ownRnd(() => ownTex(spaListTex())), kMat = World.api.ownRnd(() => tMat.clone()); kMat.color = tMat.color; kMat.map = kTex; kMat.side = THREE.DoubleSide; listje(kMat, false, false);
+    { const prej = kMat.onBeforeCompile, gl = (v) => (1 / v).toFixed(3), LI = '{ float liK = 1.0 - smoothstep( 35.0, 90.0, vLi.w );';
+      kMat.onBeforeCompile = (sh, r) => {
+        prej(sh, r);
+        sh.fragmentShader = sh.fragmentShader.replace(LI, `bool liZ = vColor.g > vColor.r * 1.12; diffuseColor.rgb *= liZ ? ${gl(kTex.avg)} : ${gl(kTex.avgB)};\n{ float liK = 0.5 - 0.5 * smoothstep( 35.0, 90.0, vLi.w );`)
+          .replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( liZ ? vIndirectFront * 1.2 : vIndirectFront )').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( liZ ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront )');
+      };
+      kMat.customProgramCacheKey = () => 'spaKarte'; }
+    const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), kMat, 128), new IChunks(spaTreeGeo(3, few), kMat, 128), new IChunks(spaTreeGeo(2, few), kMat, 128)];   // near the road (casting shadows): spruce, beech, birch
     const tf = [new IChunks(spaTreeGeo(1), sMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // farther out: spruce, broadleaf
     let nTrees = 0, nRows = 0;
     {
@@ -1345,12 +1431,12 @@
     if (out.rastje && out.rastje.drevesa) for (const t of tk) { const m = out.rastje.drevesa, a = t.base.attributes.color, q = a.array; for (let k = 0; k < q.length; k += a.itemSize) if (q[k + 1] <= q[k]) for (let e = 0; e < 3; e++) q[k + e] /= m[e]; a.needsUpdate = true; }   // (the measured colour is the leaves': the bark keeps its own, not a pink one)
     if (!few) for (const t of tk) spaSkupineDreves(t);   // (not at NIZKA, nor the shadows' merging below: its draws are well under the budget, and bigger chunks cost a phone more vertices)
     const senceDr = new Set();
-    for (const t of tk) {   // (their shadows from the coarse copy on every tier, fewer vertices; drawn in to three quarters of its width: inside the crown, so it does not put the tree's own sunny side in the shade)
+    for (const t of tk) {   // (their shadows from a shape of their own in the coarse copy's place, on every tier: spaSencaGeo)
       const n0 = root.children.length; t.addTo(root, true, true); for (const m of root.children.slice(n0)) if (!m.visible && m.castShadow) senceDr.add(m);
-      const sm = root.children.slice(n0).find(m => !m.visible && m.castShadow), sp = sm && sm.geometry.attributes.position; if (!sp || sp.array === t.base.attributes.position.array) continue;
-      for (let k = 0; k < sp.count; k++) sp.setXYZ(k, sp.getX(k) * 0.74, sp.getY(k), sp.getZ(k) * 0.74); sp.needsUpdate = true;
+      const S = spaSencaGeo([0, 3, 2][tk.indexOf(t)], few); for (const m of root.children.slice(n0)) if (!m.visible && m.castShadow && m.geometry.attributes.position.array !== t.base.attributes.position.array) { m.geometry.setAttribute('position', S.p); m.geometry.setIndex(S.i); }
     }
     for (const t of tf) t.addTo(root, false);
+    kMat.alphaTest = LIST;   // (only now: a cut-out material gets no coarse shadow copy, IChunks.addTo)
     if (!few) spaSenceDreves(out, root, senceDr);
 
     /* ---- terrain tiles and the grass verges inside the barriers (256 m chunks), coloured now; the verge in one mown green (the map and the
