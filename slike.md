@@ -25,3 +25,13 @@ Ista kamera, 2560 × 1440, VISOKA. Prej: 1. krog (`zbirna/krog17`), potem: veja 
 - 3900 m, dolgi levi zavoj: široki zeleni pas je ozek, v njem je betonski odtočni žleb z rešetkami. [prej](k2-prej-3900.jpg) · [potem](k2-potem-3900.jpg)
 - 4912 m: pesek levo je svetlejši in siv, ob njem je betonski rob. [prej](k2-prej-4912.jpg) · [potem](k2-potem-4912.jpg)
 - 6060 m: ozki zeleni pas z žlebom in svetlejši pesek desno. [prej](k2-prej-6060.jpg) · [potem](k2-potem-6060.jpg)
+
+## 3. krog (krog videza 20)
+
+Prej je stanje po 2. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
+
+- 430 m: trava sega v raztrgani črti čez rob dvorišča desno (spodaj) in servisne površine (desno zgoraj). [prej](k3-prej-430.jpg) · [potem](k3-potem-430.jpg)
+- 1770 m: gola zemlja ob asfaltu na obeh straneh, breze desno z ožjo krošnjo in temnimi pasovi na deblu. [prej](k3-prej-1770.jpg) · [potem](k3-potem-1770.jpg)
+- 2160 m: gola zemlja ob asfaltu v senci dreves. [prej](k3-prej-2160.jpg) · [potem](k3-potem-2160.jpg)
+- 4130 m: krošnje dreves levo in desno zgoraj, zemlja za zelenim pasom. [prej](k3-prej-4130.jpg) · [potem](k3-potem-4130.jpg)
+- 6479 m: grmovje na strmi brežini levo, krošnja drevesa desno. [prej](k3-prej-6479.jpg) · [potem](k3-potem-6479.jpg)
