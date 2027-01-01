@@ -195,6 +195,7 @@ const World = (function () {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.C, this.A ? 4 : 3));
       if (this.U) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.U, 2));
+      if (this.beg) g.userData.beg = this.beg;
       g.computeBoundingSphere();
       return g;
     }
@@ -217,6 +218,7 @@ const World = (function () {
     m.customProgramCacheKey = () => 'treeSway';
     return m;
   }
+  function begMark(g, n0, x, y, z, w) { (g.beg || (g.beg = [])).push([n0, g.P.length / 3 - n0, x, y, z, w]); }   // (after a standing person is added to g, its vertices from n0: it runs out of a car's way, js/world-beg.js)
   function treeMark(g, n0, y0, h) { (g.sw || (g.sw = [])).push(n0, g.P.length / 3, y0, h); }   // (after a tree is added to g: its vertices from n0 sway by their height)
   function treesTo(ch, group, mat) {
     for (const g of ch.map.values()) {
@@ -1349,7 +1351,7 @@ const World = (function () {
   const KEEP = {};   // the grids each world keeps between its own builds: key (NR or API.<key>) -> its themes (World.keep(key, theme) in the world files; build() frees the others')
   function extAPI() {
     return { T, THEME, GB, RB, Chunks, IChunks, box, cyl, cone, ico, puff, gable, roofKit, hex, vary, rng, clamp, lerp, sstep, TAU, atS, atSf, wrapS, crAt, inPoly, polyDist,
-      valueNoise2, waterMat, shoreBand, waterline, mergeBands, addShore, crowdCtx, crowdRun, crowdPut, crowdFinish, crowdUV, swayMat, treeMark, treesTo, nrLump, pitOpen, pitKerbs, pitJunction };
+      valueNoise2, waterMat, shoreBand, waterline, mergeBands, addShore, crowdCtx, crowdRun, crowdPut, crowdFinish, crowdUV, swayMat, begMark, treeMark, treesTo, nrLump, pitOpen, pitKerbs, pitJunction };
   }
 
   /* ---------------- BUILD ---------------- */
@@ -4766,7 +4768,7 @@ const World = (function () {
           e.set(0, L[k + 3], 0); q.setFromEuler(e); v.set(L[k] - cx, L[k + 1], L[k + 2] - cz); s.set(L[k + 4], L[k + 5], L[k + 4]); m4.compose(v, q, s); im.setMatrixAt(t, m4);
           c.setRGB(L[k + 6], L[k + 7], L[k + 8]); im.setColorAt(t, c);
         }
-        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext);
+        im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.vb = chunkBoxes(L, cx, cz, ext); if (this.beg) im.userData.beg = true;
         group.add(im); cullAdd(im, cx, cz, g.boundingSphere.radius); n += cnt; if (V) V.dodaj(im, cx, cz);   // vegetation/rocks: distance-cullable on the lower tiers
         if (lo) {   // NIZKA: its shadow from the coarser copy (the same instances), in the shadow pass alone
           const sg = own ? ownRnd(() => new THREE.BufferGeometry()) : new THREE.BufferGeometry(); sg.setAttribute('position', lo.attributes.position); sg.setIndex(lo.index); sg.boundingSphere = g.boundingSphere; if (dv) sg.boundingBox = new THREE.Box3();
@@ -4873,6 +4875,7 @@ const World = (function () {
     'float crDc = length(crW.xz - uCar.xz), crHy = uHype * (1.0 - smoothstep(50.0, 170.0, crDc));',   // (uHype: an overtake, the finish)
     'float crEx = max(1.0 - smoothstep(14.0, 52.0, crDc), crHy) * step(0.28, fract(crPh * 2.713 + crV * 0.0171));',
     '#ifdef CR_CALM', 'crHy = 0.0; crEx = 0.0;', '#endif',   // (calm: no jumping near the car, no flags going up)
+    'float crRun = crPose > 7.5 ? (crPose > 8.5 ? 0.45 : 1.0) : 0.0, crSt = 0.0; if (crRun > 0.0) { crHy = 0.0; crEx = 0.0; crSt = sin(uTime * (crRun > 0.9 ? 15.0 : 7.5) + crPh); }',   // (out of a car's way, js/world-beg.js: 8 running, 9 walking back)
     'float crFlag = (abs(crPose - 5.0) < 0.5 || crHy * 0.45 > fract(crPh * 5.13 + crV * 0.0093)) ? 1.0 : 0.0;',   // (a flag: the flag pose, and then many more)
     'float crT = uTime * (0.85 + 0.3 * fract(crPh * 3.7)) + crPh;',
     'float rL = 0.07, rR = 0.07, fL = 0.05, fR = 0.05;',   // r: raised sideways (0 down, pi up), f: raised forwards
@@ -4882,6 +4885,7 @@ const World = (function () {
     'else if (crPose < 3.5) { rL = -0.32; rR = -0.32; fL = 1.35; fR = 1.35; }',
     'else if (crPose < 4.5) { rL = -0.2 + 0.18 * sin(crT * 10.0); rR = rL; fL = 0.95; fR = 0.95; }',
     'else if (crPose < 5.5) { rR = 2.8 + 0.14 * sin(crT * 2.4); fR = -0.12; rL = 0.1; }',
+    'else if (crRun > 0.0) { rL = 0.12; rR = 0.12; fL = crRun * (0.25 + 1.0 * crSt); fR = crRun * (0.25 - 1.0 * crSt); }',
     'else { rL = 0.15; rR = 0.15; fL = 0.6; fR = 0.6; }',
     'if (crPose < 4.5 || crSit > 0.5) { float up = 2.55 + 0.35 * sin(uTime * 9.0 + crPh); rL = mix(rL, up, crEx); rR = mix(rR, up + 0.1, crEx); fL = mix(fL, -0.25, crEx); fR = mix(fR, -0.25, crEx); }',
     'if (crFlag > 0.5 && abs(crPose - 5.0) > 0.5) { rR = 2.7 + 0.35 * sin(crT * 6.5); fR = -0.12; }',   // (waving the flag)
@@ -4889,6 +4893,7 @@ const World = (function () {
     'if (crBone > 0.5 && crBone < 1.5) { crM = crRx(-fL) * crRz(-rL); crPv = vec3(-0.27, 1.37, 0.0); }',
     'else if ((crBone > 1.5 && crBone < 2.5) || crBone > 3.5) { crM = crRx(-fR) * crRz(rR); crPv = vec3(0.27, 1.37, 0.0); }',
     'else if (crBone > 2.5 && crSit > 0.5) { crM = crRx(-1.5); crPv = vec3(0.0, 0.84, 0.0); }',
+    'else if (crBone > 2.5 && crRun > 0.0) { float a = (position.x < 0.0 ? -0.8 : 0.8) * crRun * crSt; if (position.y < 0.5) a -= 0.35 * crRun * max(0.0, -a) * 2.0; crM = crRx(-a); crPv = vec3(0.0, 0.84, 0.0); }',
     'if (crBone > 3.5 && crMir > 0.5) objectNormal.z = -objectNormal.z;',
     'if (crBone < 4.5) objectNormal = crM * objectNormal;'].join('\n');
   const CR_VS_POS = [   // replaces <begin_vertex>
@@ -4913,7 +4918,7 @@ const World = (function () {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (calm ? '#define CR_CALM\n' : '') + CR_VS_HEAD).replace('#include <color_vertex>', CR_VS_COLOR)
         .replace('#include <beginnormal_vertex>', CR_VS_NORMAL).replace('#include <begin_vertex>', CR_VS_POS);
     };
-    m.customProgramCacheKey = () => calm ? 'crowd2calm' : 'crowd2';
+    m.customProgramCacheKey = () => calm ? 'crowd3calm' : 'crowd3';
     return m;
   }
   // who a figure is (fewFans): CRD inside crowdRun / crowdAt (a crowd's rows: spectators); CRP inside crowdPut, CRS its figure staff (a marshal, a
@@ -5096,7 +5101,7 @@ const World = (function () {
   }
   function crowdFinish(C, root, out) {   // building footprints placed after the crowds hide nobody; the layer and the strips go into the world
     const n = crowdLayer(C, root);
-    out.dyn.crowd = C.U; out.crowdN = n; out.crowdLog = C.log;
+    out.dyn.crowd = C.U; (out.dyn.begC || (out.dyn.begC = [])).push(C); out.crowdN = n; out.crowdLog = C.log;
     const cells = out.crowdCells = new Map();   // the fans per 24 m square (Sfx: how many stand near the car, the cheering on a rally stage)
     for (const L of C.sp.values()) for (let q = 0; q < L.length; q += 2) { const k = Math.floor(L[q] / 24) + ',' + Math.floor(L[q + 1] / 24); cells.set(k, (cells.get(k) || 0) + 1); }
     return n;
@@ -5247,7 +5252,7 @@ const World = (function () {
   const SYNC = [];
   const API = {
     isGen, extThen, drain,
-    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, box, brookMat, clamp,
+    Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, begMark, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, parkedOwn, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
@@ -5279,6 +5284,7 @@ const World = (function () {
       for (const e of f.list) { e.mat.opacity = f.op; e.mesh.visible = f.op > 0.02; e.mat.depthWrite = f.op > 0.98; }
     }
     if (d.crowd) { d.crowd.uTime.value = tw % 1000; if (car) d.crowd.uCar.value.set(car.x, car.roadY || 0, car.z); }   // spectators: arm waving, cheering near the followed car
+    if (typeof Beg !== 'undefined') Beg.step(out, tw, car, rp, race);   // everyone in a car's way runs out of it (js/world-beg.js)
     if (d.people) d.people(tw, car, cam, rp);   // the scenes with people (js/world-ljudje.js): what they do, their run to the fence as the followed car comes
     if (d.air) API.rbAirStep(d.air, t, car);   // Styria circuit: the TV helicopter's pass, the jets and their smoke
     if (d.podium) d.podium.step(t);   // Styria circuit: the podium after the race
