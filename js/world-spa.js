@@ -56,6 +56,7 @@
      green, so the measured tones stay; the clumps come from the grass picture itself, turned and laid 4.4 times as large (tufts and hollows of half
      a metre to seven), not from a smooth noise, which made the meadows look like velvet. One picture read in place of two noises */
   const ROBU = 512;   // (the verge's shift in the grass picture, in whole pictures: the same picture, and the shader knows the verge by it)
+  // (the distance from the camera in these shaders is 1.0 / gl_FragCoord.w: three.js r128 gives cameraPosition to no MeshLambertMaterial, it reads as 0, 0, 0 there)
   function spaTrava(m, nat) {
     const av = m.map.avgCol[1].toFixed(4); m.userData.grassLook = true;
     m.onBeforeCompile = (sh) => {
@@ -85,7 +86,7 @@
         }
         gc *= 1.0 + (1.0 - gg) * clamp(sv * 0.6, -0.16, 0.16);
         if (gg < 1.0) {   // the wood's floor: litter in flecks, soft moss, thin twigs
-          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b) * (1.0 - dz), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
+          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b) * (1.0 - dz), gb = 1.0 - smoothstep(24.0, 58.0, 1.0 / gl_FragCoord.w), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
           gc *= 1.0 + gz * ((n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.62 * gb);
           gc *= mix(vec3(1.0), vec3(0.74, 1.04, 0.64), smoothstep(0.52, 0.72, n3 * 0.72 + n1 * 0.28) * gz * (1.0 - gg));
           vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
@@ -99,7 +100,7 @@
             gc = mix(gc, vec3(0.285, 0.405, 0.185) * (0.78 + 0.44 * a3), smoothstep(0.08, 0.45, T));
             vec3 ze = vec3(0.36, 0.325, 0.25) * (0.7 + 0.34 * a3 + 0.24 * a1);
             vec2 kq = floor(vGw / 0.13), kp = fract(vGw / 0.13) - 0.5 - (vec2(gHash(kq + 3.1), gHash(kq + 7.7)) - 0.5) * 0.5;
-            ze = mix(ze, vec3(0.54, 0.52, 0.47) * (0.75 + 0.5 * gHash(kq + 1.3)), step(0.84, gHash(kq)) * (1.0 - smoothstep(0.14, 0.26, length(kp * vec2(1.0, 1.3)))) * (1.0 - smoothstep(14.0, 32.0, distance(cameraPosition.xz, vGw))));
+            ze = mix(ze, vec3(0.54, 0.52, 0.47) * (0.75 + 0.5 * gHash(kq + 1.3)), step(0.84, gHash(kq)) * (1.0 - smoothstep(0.14, 0.26, length(kp * vec2(1.0, 1.3)))) * (1.0 - smoothstep(18.0, 45.0, 1.0 / gl_FragCoord.w)));
             gc = mix(gc, ze, 0.92 * smoothstep(0.4, 0.58, T + (a1 - 0.5) * 0.5 + (a2 - 0.5) * 0.55 + (a3 - 0.5) * 0.25)); } }
         diffuseColor.rgb = gc; }`);
     };
@@ -261,7 +262,7 @@
       let f = sh.fragmentShader;
       f = z(f, 'smoothstep(0.42, 0.7, n2)', 'smoothstep(0.5, 0.78, bn(vec2(u * 13.0, fl * 1.1)) * 0.6 + bn(vec2(u * 7.0 + 3.0, fl * 3.7)) * 0.4)');
       f = z(f, ' diffuseColor.rgb = mix(', ' vec2 kp = vBw.xz * 2.6, ki = floor(kp); float kd = 9.0, kh = 0.0; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 c = ki + vec2(float(a), float(b)); float h = bh(c), e = length(kp - c - 0.2 - 0.6 * vec2(h, bh(c + 7.0))) / (0.5 + 0.5 * h); if (e < kd) { kd = e; kh = bh(c + 3.0); } }' +
-        ' float kn = 1.0 - smoothstep(0.45, 0.8, kd), kf = 1.0 - smoothstep(25.0, 70.0, length(cameraPosition - vBw)), dry = kn * kf * step(0.9, kh); diffuseColor.rgb *= mix(1.0, mix(0.62, 0.8 + 0.75 * kh, kn), kf); foam *= 1.0 - dry; fr *= 1.0 - dry; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.33, 0.29), dry);' +
+        ' float kn = 1.0 - smoothstep(0.45, 0.8, kd), kf = 1.0 - smoothstep(25.0, 70.0, 1.0 / gl_FragCoord.w), dry = kn * kf * step(0.9, kh); diffuseColor.rgb *= mix(1.0, mix(0.62, 0.8 + 0.75 * kh, kn), kf); foam *= 1.0 - dry; fr *= 1.0 - dry; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.33, 0.29), dry);' +
         ' diffuseColor.rgb = mix(');
       sh.fragmentShader = z(f, 'foam * 0.85)', 'foam * 0.6)'); };
     m.customProgramCacheKey = () => 'brook1spa'; return m;
@@ -498,7 +499,7 @@
      itself (an edge of one triangle only, no other paving beyond it: vTlaku(x, z)), every corner gets its distance to the nearest one; spaRobMat's shader leaves the
      paving out there in a ragged line, and the ground itself is seen, which lies a hand below ---- */
   const TLAD = 2.5;   // (how far in the distance is known, m)
-  function spaRobovi(m, vTlaku) {
+  function spaRobovi(m, vTlaku, mat = spaRobMat) {   // mat: gives the mesh's material its shader
     const g = m.geometry, p = g.attributes.position, K = new Map(), E = new Map(), V = [], id = new Int32Array(p.count), H = new Map(), C = 4; let n = 0;
     if (g.index) return 0;
     for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), key = Math.round(x * 50) + ',' + Math.round(z * 50); let q = K.get(key); if (q === undefined) { K.set(key, q = V.length); V.push([x, z]); } id[k] = q; }
@@ -509,19 +510,20 @@
     }
     if (!n) return 0;
     const d = V.map(([x, z]) => { let q = TLAD; for (const { a: [ax, az], b: [bx, bz] } of H.get(Math.floor(x / C) * 65536 + Math.floor(z / C)) || []) { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); q = Math.min(q, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return TLAD - q; });
-    g.setAttribute('rob', new THREE.BufferAttribute(Float32Array.from(id, q => d[q]), 1)); spaRobMat(m.material);
+    g.setAttribute('rob', new THREE.BufferAttribute(Float32Array.from(id, q => d[q]), 1)); mat(m.material);
     return n;
   }
+  const SUM = `
+      float rHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float rNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`;
   function spaRobMat(mat) {
     if (mat.userData.spaRob) return; mat.userData.spaRob = true;
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float rob; varying vec3 vRob;').replace('#include <project_vertex>', '#include <project_vertex>\nvRob = vec3((modelMatrix * vec4(transformed, 1.0)).xz, rob);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vRob;
-      float rHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-      float rNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+      varying vec3 vRob;${SUM}`).replace('#include <color_fragment>', `#include <color_fragment>
       if (vRob.z > 0.0) {
-        float e = ${TLAD.toFixed(1)} - vRob.z, bl = 1.0 - smoothstep(30.0, 90.0, distance(cameraPosition.xz, vRob.xy));   // (e: metres in from the laid edge)
+        float e = ${TLAD.toFixed(1)} - vRob.z, bl = 1.0 - smoothstep(30.0, 90.0, 1.0 / gl_FragCoord.w);   // (e: metres in from the laid edge)
         float a1 = rNoise(vRob.xy * 0.42 + 2.3), a2 = rNoise(vRob.xy * 1.7 + 9.1), a3 = mix(0.5, rNoise(vRob.xy * 8.3 + 4.7), bl), a4 = smoothstep(0.45, 0.75, rNoise(vRob.xy * 0.19 + 31.7));
         float r = e - 0.08 - a1 * a1 * (0.25 + 0.65 * a2) - 0.2 * (a2 - 0.4) - 0.32 * (a3 - 0.5);   // (what the grass has left of it)
         if (r < 0.0) discard;
@@ -531,6 +533,41 @@
       }`);
     };
     mat.customProgramCacheKey = () => 'spaRobovi';
+  }
+  /* ---- the unpaved ways, the gravel yards and the trodden strips round the houses (round 21). The makadam road's picture, stones a hand wide in brown and white over
+     6 m, looked from the car like a strip of bark with a cut edge. In its place the fine crushed stone of spaPesekTex, trodden in: on a way for vehicles two paler, smoother
+     ruts, on a footpath one trodden line; weeds come in from the edges and between the ruts (left out of the paving, as in spaRobMat: the ground under it is seen).
+     osi: the ways' centre lines { w: half width, p: [x, z, ...], b: the box round it }; every corner gets its distance to the nearest one (to the left and right of it
+     with its own sign, so that the middle is not lost between two corners). The half width on a way decides the kind: from 1.4 m up it is for vehicles ---- */
+  function spaPoti(m, osi, mat, vTlaku) {
+    const p = m.geometry.attributes.position, A = new Float32Array(p.count * 2);
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), z = p.getZ(k); let q = 9, w = 0;
+      for (const o of osi) if (x > o.b[0] && x < o.b[1] && z > o.b[2] && z < o.b[3]) for (let e = 0; e + 3 < o.p.length; e += 2) {
+        const ax = o.p[e], az = o.p[e + 1], dx = o.p[e + 2] - ax, dz = o.p[e + 3] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+        if (d < Math.abs(q) && d < o.w + 0.35) { q = (x - ax) * dz < (z - az) * dx ? -d : d; w = o.w; }
+      }
+      A[k * 2] = q; A[k * 2 + 1] = w;
+    }
+    m.geometry.setAttribute('os', new THREE.BufferAttribute(A, 2)); m.material = mat; if (vTlaku) spaRobovi(m, vTlaku, () => {});
+  }
+  function spaPotiMat(map, few) {   // few: NIZKA, no weeds (the edges are not looked for)
+    const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true }); mat.userData.vzm = mat.userData.prehod = true;   // (js/vzmetenje.js and js/world-prehod.js: no relief and no soil painted over it)
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float rob; attribute vec2 os; varying vec3 vRob; varying vec2 vOs;').replace('#include <project_vertex>', '#include <project_vertex>\nvRob = vec3((modelMatrix * vec4(transformed, 1.0)).xz, rob); vOs = os;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRob; varying vec2 vOs;${SUM}`).replace('#include <map_fragment>', `
+      { float d = abs(vOs.x), voz = smoothstep(1.2, 1.45, vOs.y), pes = smoothstep(0.5, 0.8, vOs.y) * (1.0 - voz), a1 = rNoise(vRob.xy * 0.42 + 2.3), a2 = rNoise(vRob.xy * 1.7 + 9.1);
+        float kol = voz * (1.0 - smoothstep(0.14, 0.42, abs(d - 0.76 - 0.12 * (a1 - 0.5)))) + pes * (1.0 - smoothstep(0.2, 0.75, d));   // (the ruts; a footpath's trodden middle)
+        vec3 pa = texture2D(map, vRob.xy / vec2(2.5, 5.0)).rgb, pb = texture2D(map, mat2(0.82, 0.57, -0.57, 0.82) * vRob.xy / vec2(3.1, 6.2)).rgb, c = mix(pa, pb, smoothstep(0.3, 0.7, rNoise(vRob.xy * 0.9 + 5.0)));
+        ${few ? '' : `float bl = 1.0 - smoothstep(40.0, 110.0, 1.0 / gl_FragCoord.w), a3 = mix(0.5, 0.62 * rNoise(vRob.xy * 3.4 + 4.7) + 0.38 * rNoise(vRob.xy * 8.0 + 1.9), bl), e = ${TLAD.toFixed(1)} - vRob.z;
+        float r = e - 0.2 - a1 * a1 * 0.4 - 1.25 * (a3 - 0.5), s = voz * (1.0 - smoothstep(0.0, 0.66, d)) * (0.45 + 0.75 * a1) + 1.5 * (a3 - 0.5), zel = max(1.0 - smoothstep(0.0, 0.7, r), smoothstep(0.0, 0.5, s));   // (what the grass has left at the edge; the weeds in the middle)
+        if (r < 0.0 || s > 0.5) discard;
+        c = mix(c, c * vec3(0.84, 0.9, 0.72), zel * (0.35 + 0.65 * a2));`}
+        c = mix(c, vec3(dot(c, vec3(0.333))) * 0.35 + 0.37, 0.5 * kol) * (0.9 + 0.13 * kol) * (1.0 + (a1 - 0.5) * 0.12 + (a2 - 0.5) * 0.1);
+        diffuseColor.rgb *= c * vec3(1.04, 0.985, 0.875); }`);
+    };
+    mat.customProgramCacheKey = () => 'spaPoti' + (few ? 1 : 0); return mat;
   }
   // small still meshes of one material, near one another, in one mesh (those with a shadow more: each is two draws). Not the road (cesta), what is moved, named, marked or kept by out, and nothing see-through
   // (drawn in its order). to: only the first so many of the group's
@@ -685,6 +722,7 @@
     const root = new THREE.Group(); scene.add(root);
     const out = { root, dyn: {}, groundH: nrGround, camFloor: nrGround, props: [], farClip: true, ownTex: [] };
     const ownTex = (t) => { out.ownTex.push(t); return t; };
+    let pesT = null; const pesekT = () => pesT || (pesT = ownTex(spaPesekTex()));   // (the crushed stone: the gravel beds and the unpaved ways)
     const dS = (s) => { let d = s - sStart; d = ((d % L) + L) % L; return d; };   // metres after the start line along the lap
     const sAt = (d) => ((sStart + d) % L + L) % L;
     const nameD = (n) => { const f = T.names.find(q => q.n === n); return f ? f.d : null; };
@@ -1000,7 +1038,7 @@
             if (ozek(i - 1)) lega(0, Math.min(1, 0.5 / ds), eI, eJ, oI, oJ, 0.0382, c1, c1); if (ozek(i + 1)) lega(Math.max(0, 1 - 0.5 / ds), 1, eI, eJ, oI, oJ, 0.0382, c1, c1);   // (and it closes the bed's ends)
           }
         }
-        const gsM = spaPesek(new THREE.MeshLambertMaterial({ map: ownTex(spaPesekTex()), vertexColors: true })); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
+        const gsM = spaPesek(new THREE.MeshLambertMaterial({ map: pesekT(), vertexColors: true })); gsM.userData.vzm = gsM.userData.prehod = true;   // (crushed stone raked level: vzm: its relief is not drawn on it, but the wheels stand on it, js/vzmetenje.js (noVz would take it out of the ground and the wheels would sink ~10 cm); prehod: not the land's soil, js/world-prehod.js)
         gs.addTo(root, gsM, false, true); const gpM = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true })); gpM.userData.vzm = true; addM(gp, gpM);   // (the concrete edge is smooth too: js/vzmetenje.js drew grey smudges on it)
       }
     }
@@ -1794,7 +1832,12 @@
     scen.addTo(sceneryGroup, matV, true, true);
     const nScen = sceneryGroup.children.length;   // (the builder's own chunks: spaZdruzi)
     if (HS) HS.addTo(sceneryGroup);
-    if (OK) { const prej = sceneryGroup.children.length; OK.addTo(sceneryGroup, tex); for (const m of sceneryGroup.children.slice(prej)) if (m.isMesh && m.material.map === tex.asphalt) sivo(m); }
+    if (OK) {
+      const prej = sceneryGroup.children.length, osi = [...def.okolica.osm, ...def.okolica.gen].filter(r => r[0] === 1 && r[1]).map(([, , w, ...p]) => { const X = p.filter((v, k) => !(k & 1)), Z = p.filter((v, k) => k & 1), e = w + 0.5; return { w, p, b: [Math.min(...X) - e, Math.max(...X) + e, Math.min(...Z) - e, Math.max(...Z) + e] }; });
+      OK.addTo(sceneryGroup, tex); let mat = null;
+      for (const m of sceneryGroup.children.slice(prej)) if (m.isMesh && m.material.map === tex.asphalt) sivo(m); else if (m.isMesh && tex.makadam && m.material.map === tex.makadam)
+        spaPoti(m, osi, mat || (mat = World.api.ownRnd(() => spaPotiMat(pesekT(), opts.tier === 0))), opts.tier === 0 ? null : (x, z) => { const q = nrNear(x, z); return (q.i >= 0 && q.dd < 0.3) || !!OK.on(x, z, 0) || naServisni(x, z, 0); });
+    }
     { const dodaj = root.add; root.add = function (...l) { for (const m of l) if (m.isMesh && m.name === 'standSteps') spaSkrite(m, T); else if (m.isMesh && !m.name && m.material.map === tex.asphalt && m.geometry.attributes.color) { const c = m.geometry.attributes.color; if (Math.abs(c.getX(0) - 0.9) + Math.abs(c.getZ(0) - 0.92) < 0.01 || Math.abs(c.getX(0) - 1.16) + Math.abs(c.getZ(0) - 1.1) < 0.01) sivo(m); } dodaj.apply(this, l);
         // (the big stands' steps in three pieces: at the old pits about half of each is out of the picture. The pieces go with the distance as the whole did)
         if (opts.tier !== 0) for (const m of l) if (m.isMesh && m.name === 'standSteps' && m.geometry.attributes.position.count > 12000 && !m.geometry.index) for (const t of spaRazrezi(m, 3)) { t.name = m.name; const b = t.geometry.boundingSphere; if (out.cull) out.cull.push({ m: t, x: b.center.x, z: b.center.z, r: b.radius }); }
