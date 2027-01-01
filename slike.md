@@ -16,3 +16,10 @@ Prej: `trki/voznja-s-ceste-P22-0101` (3fde66f4). Potem: ista veja (6d43cda6). Od
 
 - Savusavu, 1300 m levo, 12 m/s proti hiši: [prej](prej-savusavu-1300m-levo.webp) po 1,25 s pelje skozi steno hiše, [potem](potem-savusavu-1300m-levo.webp) po 2,5 s stoji ob steni (trk 15,6 m od asfalta, škoda), odštevanje teče.
 - Chapman, 4270 m desno, počivališče, 12 m/s proti parkiranemu avtobusu: [prej](prej-chapman-4270m-avtobus.webp) po 1,0 s pelje skozi avtobus, [potem](potem-chapman-4270m-avtobus.webp) po 1,5 s stoji ob njegovem boku (trk 9 m od asfalta, škoda).
+
+## Okoli konca zidu na narisana tla (Chapman): prej in potem
+
+Prej: `trki/voznja-s-ceste-P22-0101` (6d43cda6). Potem: ista veja (70291e6f). Avto, ki je zapeljal okoli konca zidu ali skozi odprtino v zidu, je bil vrnjen takoj, ko je bil za črto zidu; zdaj stoji na narisanih tleh in ga vrne šele padec, odštevanje nad 15 m ali meja 20 m.
+
+- Chapman, 2440 m desno, skozi odprtino počivališča, 18 m/s, po 4,85 s: [prej](prej-chapman-2440m-desno.webp) je že vrnjen na cesto (vrnjen 17,5 m od asfalta), [potem](potem-chapman-2440m-desno.webp) še pelje po pobočju 19 m od asfalta, odštevanje teče (vrnjen pri 20 m).
+- Chapman, 2200 m desno, okoli konca zidu na grič, 18 m/s, po 5,0 s: [prej](prej-chapman-2200m-desno.webp) je vrnjen na cesto (9 m od asfalta), [potem](potem-chapman-2200m-desno.webp) pelje po bregu griča za zidom.
