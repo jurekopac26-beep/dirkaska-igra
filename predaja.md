@@ -1,12 +1,12 @@
-**STANJE PARTYSLO**, 1. 1. 2027 ob 18.57. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
+**STANJE PARTYSLO**, 1. 1. 2027 ob 19.15. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
 
 **Urnik (nov ob 13.55, prejšnji ne velja):** nobenih novih krogov grafike in novih nalog. Seje oddajo delo do 14.10 in končajo. Dela samo združevanje in največ 2 seji za rdeče teste. Na `main` gre krog 17, nato 18, nato 19. Krog 19 je zaklenjen; poznejše potrditve so v krogu 20. To je popolna predaja.
 
 **Združevanje in `main`: do 20.15 partyslo, ena seja.** Drugi računi naj na `zbirna/*` in `main` ne potiskajo. Ob 20.15 prevzame jure.kopac26. Postopek: komentar 8274907808 na #2406. Popravke 97, 104, 96, 108, 110, 73, 91 in 106, `ovire.js` za krog 20 in `docs/fizika2.md` vodi druga seja partyslo, vsakega na svoji veji.
 - **`main`** = krog 17 (`e0c7160a85`, naložen ob 18.53). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogu 17 (že na `main`) ter v krogih 18 in 19.
 - **Krog 17, PR #2489** (`618ee865d8`): **JE NA `main`** (squash `e0c7160a85`, 18.53; vsi testi zeleni). Most `618ee865d8` je že v krogih 19 in 20.
-- **Krog 18, `zbirna/krog18`** (`ca9f574e66`): glava `ca9f574e66` (že združeni popravki kroga 17 in barve Spa v testu sveta). Golden samo za Spa in Pikes teče, zagon 53174651996. Nato: most po krogu 17, PR, CI (približno ena ura), squash.
-- **Krog 19, `zbirna/krog19`** (`7390a1cec2`): glava po mostu (že združeni popravki kroga 17), zaklenjen ob 14.33. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most, PR, CI, squash.
+- **Krog 18, `zbirna/krog18`** (`f7ceb5338b`): PR #2490, glava `f7ceb5338b`, most in reference za Spa in Pikes so noter. CI: zagon 53178737196 od 19.13; čaka na proste strežnike, ker teče tudi preverjanje kroga 17 na `main` (zagon 53176329978). Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 19 in 20. Ob padcu znanega časovnega testa ponovi samo padli del.
+- **Krog 19, `zbirna/krog19`** (`43d910ec2e`): glava `43d910ec2e` (združena z glavo kroga 18; v `tests/golden` veljajo reference kroga 19), zaklenjen ob 14.33. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most po krogu 18, PR, CI, squash.
 
 **Potrjeno in že v krogu 19:** Aguascalientes 1. in 2. krog, Monaco 1. krog, lasnica in zima, Mã Pí Lèng 1. krog in meglica globoko v kanjonu, Spa 2. krog, Zürich 1. krog, Tapini 1. krog, makadam Pikes 1. krog, okvirji šip, P2, P2h, P2j, P7, P10, P22 (prvi del), P28, N2, N3, N4, velika vozila #685.
 **Krog 20, `zbirna/krog20`** (`9a87c5c7d7`), sestavljen iz današnjih potrditev:
@@ -20,7 +20,8 @@
 
 **Popravki po potrditvi (krog 20):**
 - 96 Ella KONČANA: `popravek/96-ella-rastje-0101` (`0e6ccf244a90426696afaaad0983d64fab8bc5ae`), slike `slike/96-ella-rastje-0101`; zeleni stamp, ella, perf. Manjka: golden `world.ella`, združitev v krog 20; končnih slik uporabnik še ni videl.
-- Še tečejo: 97, 104, 108, 110, 73, 91/106 (`popravek/91-106-P22-ograja-0101`).
+- V delu, glave ob 19.14: 104 `popravek/104-koror-grmi-0101` (`fc14794b94`), 108 `popravek/108-zurich-krosnje-0101` (`1be66e75d0`), 110 `popravek/110-pikes-lisaji-0101` (`5eecb8bb6a`), 97 `popravek/97-chapman-mavrica-0101` (`767e2ae5d6`), 73 `popravek/73-P2c-krog20-0101` (`6773957ef6`), 91/106 `popravek/91-106-P22-ograja-0101` (`db08b9eef2`).
+- Potem: `ovire.js --zapisi` za krog 20 in `docs/fizika2.md`.
 
 **Veje prog (`proge/<proga>-P18-0101`, slike na `slike/…`), glava in kaj manjka:**
 - chapman `66090673dc`: zadnji v celoti preverjeni krog je 4. (`590a3b7206`); 5. krog ima samo nove bore. Manjka: rob skale pri 2060 m levo, črta na stiku skale pri 3800 m levo, zapis; bori premaknejo zaporedje `Math.random` (popravi ali upoštevaj pri golden); 24 povezanih testov ni teklo
