@@ -19,9 +19,6 @@ try {
     wrap('drawElements', a => a[1]); wrap('drawArrays', a => a[2]); wrap('drawElementsInstanced', a => a[1] * a[4]); wrap('drawArraysInstanced', a => a[2] * a[3]); });
   await startTrack(page, 'spa');
   const r = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const R = g.race, P = R.player;
-    // (no safety car: the cars stopped together below would now and then bring one out, not one of R.cars, and paused in a gear change it would
-    // spit exhaust flames, which call Math.random, in every frame of section 3, K1663)
-    if (R.fl) R.fl.scUsed = true;
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }
     const fx = Math.cos(P.h), fz = Math.sin(P.h), L = R.cars.reduce((a, c) => (c.x - P.x) * fx + (c.z - P.z) * fz < (a.x - P.x) * fx + (a.z - P.z) * fz ? c : a, P);
     const sw = (A, B) => { const t = { x: A.x, z: A.z, h: A.h, y: A.y, ry: A.roadY }; A.place(B.x, B.z, B.h); A.y = A.py = B.y; A.roadY = B.roadY; B.place(t.x, t.z, t.h); B.y = B.py = t.y; B.roadY = t.ry; };
@@ -46,7 +43,7 @@ try {
     { set('dmgDet', 0); fr(3); const q = rv[19]; const lc = []; for (const am of [0.06, 0.08, 0.1]) { Core.applyDamage(q, am, q.m.len / 2, 0); fr(3); const V = Render.viewOf(q); lc.push([am, q.cd.map(x => +x.toFixed(3)), V.lCr && V.lCr.slice(), V.lightBroken.slice()]); } o.lc = lc; set('dmgDet', 1); fr(3); }
     // (nothing left of the 30 steps may call Math.random while it is counted: the exhaust's pops started before the cars were stopped go on for up to 0.7 s
     // of frames, so they burn out first; a car's last slip stays with it (no sim step takes it back), so with any speed left it would smoke its tyres)
-    const sc = Render.flagInfo().scCar; for (const c of sc ? R.cars.concat(sc) : R.cars) { c.vx = c.vz = c.latR = c.spin = c.slipF = c.slipR = c.inThr = c.inHand = c.shiftT = 0; c.lock = false; }
+    for (const c of R.cars) { c.vx = c.vz = c.latR = c.spin = c.slipF = c.slipR = c.inThr = c.inHand = c.shiftT = 0; c.lock = false; }
     fr(50);
     let rc = 0; const MR = Math.random, rcS = {}; Math.random = function () { rc++; if (rc <= 400) { const k = (new Error().stack || '').split('\n').slice(2, 4).map(l => l.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '')).join(' < '); rcS[k] = (rcS[k] || 0) + 1; } return MR(); };
     const H = [[0.15, 1, 0], [0.12, -1, 0.5], [0.12, 0.5, 1], [0.12, -0.5, -1], [0.15, 1, -0.6], [0.1, -1, -0.4]];

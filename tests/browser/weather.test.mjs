@@ -23,7 +23,7 @@ try {
       sec: [...el('h-sec').children].map(i => i.className + ':' + i.textContent), setup: P.setup }; });
   // step the race (paused, on autopilot), then draw the HUD as a frame of the running race would (g.hud: the race not stepped). Two real
   // frames with the race resumed would step it on the real clock: on a slow machine the race ran differently each time (a rival's
-  // mistake, the safety car, the pit lane missed)
+  // mistake, the pit lane missed)
   const sim = (t) => page.evaluate((t) => { const g = window.__game; g.pause(); g.sim(t, true); g.hud(); }, t);
   // on until the race clock (from the lights) reads t: however long the intro before the lights is (the Red Bull Ring's jets fly over first)
   // the HUD's messages as they come, each one (the line in the middle is shared: a rival's duel or mistake may follow the weather's news,

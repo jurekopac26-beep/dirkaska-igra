@@ -139,9 +139,9 @@ try {
     await Q.evaluate(() => { window.__rf = 0; const o = Render.frame; Render.frame = function () { window.__rf++; return o.apply(this, arguments); }; });
     const qf = (n) => Q.evaluate((n) => new Promise(res => { const f0 = window.__rf, chk = () => window.__rf - f0 >= n ? res() : setTimeout(chk, 20); chk(); }), n);
     const qa = (a) => Q.evaluate((a) => window.__game.onAction(a), a);
-    // every car as the race has it (its own fields and where it is on the track), the race's clock, the safety car
+    // every car as the race has it (its own fields and where it is on the track), the race's clock, the red flag
     const cars = () => Q.evaluate(() => { const g = window.__game, r = g.race;
-      return { time: r.time, sc: !!(r.fl && r.fl.sc), cars: r.cars.map(c => [c.x, c.y, c.z, c.h, c.px, c.pz, c.ph, c.vl, c.vx, c.vz, c.delta, c.w, c.beta, c.gear, c.rpm, c.inBrk, c.lap, c.dist, c.q && c.q.i, c.q && c.q.s, c.q && c.q.d, !!c.rl].join()) }; });
+      return { time: r.time, red: !!(r.fl && r.fl.red), cars: r.cars.map(c => [c.x, c.y, c.z, c.h, c.px, c.pz, c.ph, c.vl, c.vx, c.vz, c.delta, c.w, c.beta, c.gear, c.rpm, c.inBrk, c.lap, c.dist, c.q && c.q.i, c.q && c.q.s, c.q && c.q.d, !!c.rl].join()) }; });
     const rs = () => Q.evaluate(() => { const g = window.__game, el = (id) => document.getElementById(id), ui = el('replay-ui'), vis = (e) => !!e && e.offsetParent !== null;
       return { screen: g.screen, paused: g.paused, rp: g.replay, ui: !ui.classList.contains('off'), here: ui.classList.contains('here'), rec: el('rp-rec').textContent, wait: vis(el('rp-wait')) ? el('rp-wait').textContent : '',
         zdaj: vis(document.querySelector('.rp-zdaj')), go: vis(document.querySelector('[data-act="rp-race"]')), exit: vis(document.querySelector('[data-act="rp-exit"]')), now: el('rp-now').textContent, len: el('rp-len').textContent,
@@ -221,7 +221,7 @@ try {
     const b0 = await rs(), back = await cars();
     const same = back.cars.filter((c, k) => c === before.cars[k]).length;
     T.check('I in the replay: "Nazaj v dirko": every car exactly as the race left it (where, how fast, its lap, where on the track), the race\'s clock as it was; the HUD back, the count on, the race still waiting',
-      same === before.cars.length && back.time === before.time && back.sc === before.sc && !b0.rp && !b0.ui && b0.hud && b0.screen === 'none' && b0.paused && /^[123]$/.test(b0.count),
+      same === before.cars.length && back.time === before.time && back.red === before.red && !b0.rp && !b0.ui && b0.hud && b0.screen === 'none' && b0.paused && /^[123]$/.test(b0.count),
       JSON.stringify({ same, of: before.cars.length, time: [before.time, back.time], b0: { screen: b0.screen, paused: b0.paused, count: b0.count, hud: b0.hud } }));
     await Q.waitForFunction(() => !window.__game.paused && window.__game.rpCount === 0, null, { timeout: 90000, polling: 100 });
     const cnt = await Q.evaluate(() => window.__cnt.join(' · ')), t1 = await rs(); await qf(6); const t2 = await rs();

@@ -116,7 +116,7 @@ function paceOf(C, t, car, cond, cache) {
   const pf = car.pf || {}, key = [car.m, JSON.stringify(pf), cond.rain, cond.winter ? 1 : 0, cond.tyres ? 1 : 0].join('|');
   if (cache.has(key)) return cache.get(key);
   const M = C.MODELS.find(m => m.id === car.m) || C.MODELS[0], FM = pf.fm ? C.MODELS.find(m => m.id === pf.fm) : null;
-  const race = new C.Race(t.T, { numAI: 0, playerModel: M, fieldModel: FM || undefined, playerUpg: pf.upg || undefined, playerSetup: pf.setup || undefined, playerDeli: pf.deli || undefined,
+  const race = new C.Race(t.T, { numAI: 0, playerModel: M, fieldModel: (pf.rz && C.classField ? C.classField(M) : FM) || undefined, playerUpg: pf.upg || undefined, playerSetup: pf.setup || undefined, playerDeli: pf.deli || undefined,
     laps: 1, rain: cond.rain, winter: cond.winter, tyres: cond.tyres, seed: 7, damage: 0 });
   if (cond.tyres && typeof race._weather === 'function') race._weather(0);   // (the rain tyres' grip in the profile, as at the race's first step)
   const P = race.player, vp = P.vprof || race.vprof, g = P.upgGrip, k = P.aeroK || 0, out = new Float32Array(vp.length);
@@ -134,7 +134,7 @@ function autoOf(C, t, car, cond, cache) {
   let out = null;
   try {
     Math.random = seeded(7);
-    const race = new C.Race(T, { numAI: 0, playerModel: M, fieldModel: FM || undefined, playerUpg: pf.upg || undefined, playerSetup: pf.setup || undefined, playerDeli: pf.deli || undefined,
+    const race = new C.Race(T, { numAI: 0, playerModel: M, fieldModel: (pf.rz && C.classField ? C.classField(M) : FM) || undefined, playerUpg: pf.upg || undefined, playerSetup: pf.setup || undefined, playerDeli: pf.deli || undefined,
       laps: t.open ? 1 : 2, rain: cond.rain, winter: cond.winter, tyres: cond.tyres, assist: pf.as != null ? pf.as : 2, seed: 7, damage: 0 });
     race.start();
     const P = race.player, S = { t: [], s: [], d: [], v: [], b: [], th: [], g: [] }, kMax = Math.ceil(((t.open ? 1 : 2) * len / 8 + 120) / DT);
@@ -188,6 +188,7 @@ function carKey(m, pf) {
   if (S && ((S.wing != null && +S.wing !== 1) || (S.gear != null && +S.gear !== 1))) k += '/k' + (S.wing != null ? +S.wing : 1) + 'p' + (S.gear != null ? +S.gear : 1);
   if (pf && pf.deli && Object.keys(pf.deli).length) k += '+deli';
   if (pf && pf.fm && pf.fm !== m) k += '@' + pf.fm;
+  if (pf && pf.rz) k += '@r';   // (a Single race since 1. 1. 2027, the class' field: a car without a field of its own on its own speed profile)
   if (pf && pf.as != null && +pf.as !== 2) k += '+as' + pf.as;   // (the assist, Core.ASSISTS: not the game's default, 2; its brakes and grip differ)
   return k;
 }
@@ -198,8 +199,9 @@ function carKey(m, pf) {
 function classOf(C, car) {
   const M = C.MODELS.find(m => m.id === car.m), FM = car.pf && car.pf.fm ? C.MODELS.find(m => m.id === car.pf.fm) : null;
   if (!M) return [String(car.m)];
-  if (M.oneMake) return [M.id];
-  const pm = FM || M, n = C.fieldSize ? C.fieldSize(pm, 12) : 12, ids = new Set();
+  const rz = car.pf && car.pf.rz && C.classField;   // (a Single race since 1. 1. 2027: the rivals of the car's class, Core.classField)
+  if (M.oneMake && !rz) return [M.id];
+  const pm = rz ? C.classField(M) : FM || M, n = C.fieldSize ? C.fieldSize(pm, 12) : 12, ids = new Set();
   for (let k = 0; k < n; k++) { const A = C.aiModel(k, pm, n); if (A) ids.add(A.id); }
   return ids.size ? [...ids].sort() : [M.id];
 }

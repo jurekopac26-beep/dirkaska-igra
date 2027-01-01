@@ -7,8 +7,8 @@
 //  3. While the finger turns the car (Garage3D.turning) no tile's picture is drawn (each builds a whole car): the queue waits and empties
 //     once the turn stops.
 //  4. Turning alone (the pointer down and moved): the car turns, no ray cast, no shadow pass, no program made.
-//  5. The hologram of a car changed (a part previewed): its 25 views one a frame, not all in the one frame it changes in (readPixels
-//     counted a frame); it does follow the car.
+//  5. The big screen's picture of a car changed (a part previewed): made in steps, not in the one frame it changes in (readPixels counted
+//     a frame); it does follow the car.
 //  6. No car built whole in one go: the work of one callback counted by its Math calls (a part's menu, a tile, the menu shut, another car),
 //     a car built whole the measure; no picture packed on the page's thread (toDataURL).
 //  7. The first tap on an old car's door: no program linked at the tap, all prepared ahead while nothing is touched.
@@ -78,8 +78,8 @@ try {
       const at = await page.evaluate((key) => { const b = document.getElementById('g-gl').getBoundingClientRect(); for (let y = 270; y < 440; y += 8) for (let x = 40; x < 380; x += 8) { const hit = (dx, dy) => { const h = Garage3D.pick(x + dx, y + dy); return h && (h.key === key || h.el === key); }; if (hit(0, 0) && hit(6, 0) && hit(-6, 0)) return [b.left + x, b.top + y]; } return null; }, key);
       if (at) await page.mouse.click(at[0], at[1]); await frames(3); r[nm] = await page.evaluate(() => GarageKlik.M.st.el); await page.evaluate(() => GarageKlik.back()); await frames(4); await still(); }
     T.check('a finger\'s tap on the car: the door opens the doors\' choice, a head lamp the lamps\', none from behind', r.door === 'vrata' && r.lamp === 'zarometi' && r.hidden === 0, JSON.stringify(r)); }
-  // (24. 12. 2026: up to 10 minutes for a hologram, not 900 frames: on a slow GitHub machine 25 of its 28 pictures were there by then, five minutes; here under a minute)
-  // the car changed just before the turn: the hologram's and the maquettes' cars wait for the turn's end too
+  // (24. 12. 2026: up to 10 minutes for the big screen's picture, not 900 frames: GitHub's machines are slow; here a few seconds)
+  // the car changed just before the turn: the big screen's and the maquettes' cars wait for the turn's end too
   { const r = await page.evaluate(() => new Promise(res => { const g = __garage, u = Garage3D._dbg.user; g.openMenu({ el: 'gume', key: null, car: true });
       const m = g.menu, of = () => Garage3D.carKey(Garage3D.cur.spec), k0 = of(); g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 3) % 4);
       let key = null, ray0 = 0, read0 = 0, t0 = 0, n = 0, end = 0, w = 0, o = null;
@@ -87,18 +87,18 @@ try {
         if (key === null) { if (of() === k0 && ++w < 900) return requestAnimationFrame(f); key = of(); u.drag = true; ray0 = __n.ray; read0 = __n.read; t0 = performance.now(); }   // (the tap's own car, made in steps, on the table: from now on the finger turns it)
         n++;
         if (!end && n >= 12 && performance.now() - t0 > 2500) { o = { ray: __n.ray - ray0, read: __n.read - read0, job: !!b.job, n, put: key !== k0 }; u.drag = false; end = n; }
-        if (end && (b.key === key || performance.now() - t0 > 600000)) { g.closeMenu(); res(Object.assign(o, { made: b.key === key })); } else requestAnimationFrame(f); };
+        const ok = b.key === Garage3D._dbg.bigWant && String(b.key).startsWith(key); if (end && (ok || performance.now() - t0 > 600000)) { g.closeMenu(); res(Object.assign(o, { made: ok })); } else requestAnimationFrame(f); };
       requestAnimationFrame(f); }));
-    T.check('the car changed, then turned: no other car built meanwhile (no ray, no picture, no hologram begun), the hologram made after the turn', r.put && r.ray === 0 && r.read === 0 && !r.job && r.made, JSON.stringify(r)); await frames(4); await still(); }
-  // the hologram after a part's preview (an option not seen yet: a car not drawn before): the most pictures read back in one frame
+    T.check('the car changed, then turned: no other car built meanwhile (no ray, no picture, no picture for the big screen begun), its picture made after the turn', r.put && r.ray === 0 && r.read === 0 && !r.job && r.made, JSON.stringify(r)); await frames(4); await still(); }
+  // the big screen after a part's preview (an option not seen yet: a car not drawn before): the most pictures read back in one frame
   { await frames(4); await still();
     const r = await page.evaluate(() => new Promise(res => { const g = __garage; g.openMenu({ el: 'gume', key: null, car: true });
-      const m = g.menu, k0 = Garage3D._dbg.big.key; g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 2) % 4);
-      const r0 = __n.read; let key = k0, last = r0, max = 0, n = 0, jobs = 0; const t0 = performance.now();
+      const m = g.menu, k0 = Garage3D._dbg.big.key, c0 = Garage3D.carKey(Garage3D.cur.spec); g.tile(m.sel ? m.sel[0] : 0, ((m.sel ? m.sel[1] : 0) + 2) % 4);
+      const r0 = __n.read; let key = c0, last = r0, max = 0, n = 0, jobs = 0; const t0 = performance.now();
       const f = () => { const b = Garage3D._dbg.big; key = Garage3D.carKey(Garage3D.cur.spec); max = Math.max(max, __n.read - last); last = __n.read; jobs += b.job ? 1 : 0;
-        if ((key !== k0 && b.key === key) || (++n, performance.now() - t0 > 600000)) { g.closeMenu(); res({ prev: key !== k0, made: b.key === key, max, read: last - r0, jobs, n }); } else requestAnimationFrame(f); };
+        const ok = key !== c0 && b.key !== k0 && String(b.key).startsWith(key); if (ok || (++n, performance.now() - t0 > 600000)) { g.closeMenu(); res({ prev: key !== c0, made: ok, max, read: last - r0, jobs, n }); } else requestAnimationFrame(f); };
       requestAnimationFrame(f); }));
-    T.check('the hologram of the car with the part previewed: made (its 25 views), at most a few pictures a frame', r.prev && r.made && r.read >= 25 && r.jobs >= 24 && r.max <= 8, JSON.stringify(r)); }
+    T.check('the big screen\'s picture of the car with the part previewed: made, in steps, at most a few pictures a frame', r.prev && r.made && r.read >= 1 && r.jobs >= 1 && r.max <= 8, JSON.stringify(r)); }
   // no car built whole in one go: the work of a callback counted by its Math calls (a car's shapes are all sines and roots), a car built whole the measure (227 thousand; a callback 162 thousand at most, before the steps 204 to 446 thousand)
   { await frames(4); await still();
     const r = await page.evaluate(() => { const W = window.__w = { n: 0, max: 0, sum: 0, on: false, png: 0 };
