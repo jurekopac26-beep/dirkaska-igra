@@ -7820,15 +7820,24 @@ const Garage3D = (function () {
   BAY_NOSE.kamen = true;     // (KAMEN PUŠČAVA: the one-piece front tilts forward, the radiator behind the grille)
   BAY_NOSE.zrcalni = true;   // (ZRCALNI VLAK: the same tilting front, the radiator and the intercooler behind the grille)
   function bayEnds(cv, L) { return cv && cv.M && BAY_NOSE[cv.M.id] && L.hx > L.fx ? [L.fx, L.hx] : [L.hx, L.fx]; }
-  // (a part's outline: its shapes once more, a little bigger, their back faces only in the part's colour, unlit)
+  // (a part's outline (the user, 1. 1. 2027, P2k: »obroba naj bo precej ožja«, proposal 1: a clean line, no glow): its shapes once more,
+  // every face moved out by the line's width, their back faces only in the part's colour, unlit, so the part itself stays in sight. Round it
+  // the finger's own shape, never drawn, as wide as the old thick outline was. Both widths here, in metres, for every part that bayHull gets)
+  const BAY_OBR = { line: 0.01, tap: 0.03, mat: null };
   function bayHull(q, el) { const m = BAY.hull[el] || (BAY.hull[el] = new THREE.MeshBasicMaterial({ color: BAY.col[el] || 0xffffff, side: THREE.BackSide, toneMapped: false, fog: false }));
-    // (N20, the user 15. 12. late: »debel neonski svetleč obris«: the hull thick, round it a wider one added to the picture, its glow)
-    const src = q.o.children.slice().filter(c => c.isMesh);
-    for (const [t, mt, ro] of [[0.03, m, 0], [0.075, glowMat(BAY.col[el] || 0xffffff), 3]]) { const h = new THREE.Group(); h.scale.set((q.hs.x + t) / q.hs.x, (q.hs.y + t) / q.hs.y, (q.hs.z + t) / q.hs.z);
-      for (const c of src) { const k = new THREE.Mesh(c.geometry, mt); k.position.copy(c.position); k.quaternion.copy(c.quaternion); k.scale.copy(c.scale); k.userData.hull = true; k.renderOrder = ro; if (ro) k.raycast = () => { }; h.add(k); } q.o.add(h); } }
-  // (a part's glow: the shape's back faces a little bigger still, added to the picture in the part's colour; shared by colour, kept)
-  const HGLOW = {};
-  function glowMat(c) { if (!HGLOW[c]) { HGLOW[c] = new THREE.MeshBasicMaterial({ color: c, side: THREE.BackSide, toneMapped: false, fog: false, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }); HGLOW[c].userData.keep = true; } return HGLOW[c]; }
+    const tap = BAY_OBR.mat || (BAY_OBR.mat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, visible: false })), t = BAY_OBR.tap, h = new THREE.Group(), src = q.o.children.filter(c => c.isMesh);
+    h.scale.set((q.hs.x + t) / q.hs.x, (q.hs.y + t) / q.hs.y, (q.hs.z + t) / q.hs.z);
+    for (const c of src) { const k = new THREE.Mesh(c.geometry, tap); k.position.copy(c.position); k.quaternion.copy(c.quaternion); k.scale.copy(c.scale); k.userData.hull = true; h.add(k);
+      c.updateMatrix(); const l = new THREE.Mesh(bayOut(c.geometry, c.matrix, BAY_OBR.line), m); l.userData.hull = true; l.raycast = () => { }; q.o.add(l); }
+    q.o.add(h); }
+  // (a shape set by the matrix M, its faces t farther out: each corner moved along the middle of its faces' directions, so the line is as
+  // wide round a thin thing as round a big one and a box's corners stay closed)
+  function bayOut(G, M, t) { const S = G.index ? G.toNonIndexed() : G.clone(); S.applyMatrix4(M); S.computeVertexNormals(); const P = S.attributes.position, N = S.attributes.normal, at = new Map(), C = [], I = [];
+    for (let i = 0; i < P.count; i++) { const p = [P.getX(i), P.getY(i), P.getZ(i)], n = [N.getX(i), N.getY(i), N.getZ(i)], k = p.map(v => Math.round(v * 2e4)).join(); let j = at.get(k); if (j === undefined) { at.set(k, j = C.length); C.push({ p, L: [] }); } I.push(j);
+      if (Math.hypot(...n) > 0.5 && !C[j].L.some(o => o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > 0.98)) C[j].L.push(n); }
+    const X = [], Y = []; for (const { p, L } of C) { const s = [0, 1, 2].map(d => L.reduce((a, n) => a + n[d], 0)), l = Math.hypot(...s) || 1, n = L[0] || [0, 0, 0], w = t / l / Math.max(0.5, (s[0] * n[0] + s[1] * n[1] + s[2] * n[2]) / l);
+      for (let d = 0; d < 3; d++) { X.push(p[d] + s[d] * w); Y.push(s[d] / l); } }
+    S.dispose(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(X, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Y, 3)); g.setIndex(I); return g; }
   // (the tags' places on the screen (css px of the canvas): the bonnet's middle and each part's in the bay, with its colour and number)
   function bayMarks() {
     const cv = cur, HQ = opnHood(); if (!BAY.g || !cv || !HQ || HQ.k < 0.5 || !renderer) return [];

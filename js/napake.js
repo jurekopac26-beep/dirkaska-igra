@@ -248,7 +248,7 @@ const Napake = (function () {
   }
   // a time: 00:41.3 (d 1) or 00:41.327 (d 3)
   const clock = (t, d = 1) => { const f = Math.pow(10, d), u = Math.max(0, Math.round(t * f)), m = Math.floor(u / (60 * f)); return String(m).padStart(2, '0') + ':' + ((u % (60 * f)) / f).toFixed(d).padStart(3 + d, '0'); };
-  // the flags on the timeline: the moments kept (numbered) and the race's own not yet marked (⚑); a tap: the replay there, standing
+  // the flags on the timeline: the moments kept (numbered, with their notes) and the race's own not yet marked (⚑); a tap: the replay there, standing, a moment's note shown
   function flags() {
     const line = $('rp-line'), sp = G && G.span(); if (!line) return;
     for (const f of line.querySelectorAll('.nk-flag, .nk-auto')) f.remove();
@@ -263,15 +263,16 @@ const Napake = (function () {
       if (p.kind === 'samo') continue;
       const race = p.kind === 'dirka', f = mk('b', 'nk-flag' + (race ? ' dirka' : ''), '<span>' + (race ? '&#9873;' : p.n) + '</span>');
       f.style.left = (100 * clamp((p.t - sp[0]) / Math.max(1e-3, sp[1] - sp[0]), 0, 1)).toFixed(2) + '%';
-      f.setAttribute('aria-label', (race ? 'Zastavica ' : 'Trenutek ') + p.n);
-      f.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!M) G.seek(p.t); });
+      f.setAttribute('aria-label', (race ? 'Zastavica ' : 'Trenutek ') + p.n + (p.txt ? ': ' + p.txt : '')); if (p.txt) f.title = p.txt;
+      f.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (M) return; G.seek(p.t); if (p.txt) G.toast('Trenutek ' + p.n + ': ' + p.txt, 3600); });
       line.appendChild(f);
     }
   }
+  const opomba = (it) => [it.belezka && it.belezka.text].concat(it.zapisi.map(z => z.text)).filter(Boolean).map(ena).join(' · ');   // (a moment's notes in one line)
   // the flags for Zastavice, by time: the moments kept and the race's flags not marked
   function tocke() {
     if (!G) return []; const rec = G.rec(), sp = G.span(), end = sp ? sp[1] + (rec && rec.file ? 0.25 : 1e-6) : Infinity, out = [], done = pokrite();   // (an opened file: its recording ends there, a flag just after its last sample is still its own)
-    for (const it of Z.items) if (it.t <= end) out.push({ t: it.t, kind: 'zbirka', n: it.n });   // (the race so far: a moment kept later on is not yet there)
+    for (const it of Z.items) if (it.t <= end) out.push({ t: it.t, kind: 'zbirka', n: it.n, txt: opomba(it) });   // (the race so far: a moment kept later on is not yet there)
     G.flags().forEach((f, j) => { if (f.t <= end && !done.has(j)) out.push({ t: f.t, kind: 'dirka', n: j + 1 }); });
     potrjene().forEach((f, j) => { if (f.t <= end) out.push({ t: f.t, kind: 'samo', n: j + 1 }); });
     return out.sort((a, b) => a.t - b.t);
@@ -821,7 +822,8 @@ const Napake = (function () {
   // the recording of the race (or of the file opened) as a file: { name, blob, raw (bytes before packing) }, or null without one
   async function rrpPisi() {
     const r = G && G.rrp && G.rec() && G.rrp(); if (!r) return null;
-    const rec = G.rec(), F = rec.file, d = new Date(F && F.date ? F.date : Date.now()), H = rrpGlava(rec, r.H, d.getTime());
+    const rec = G.rec(), F = rec.file, d = new Date(F && F.date ? F.date : Date.now()), H = rrpGlava(rec, r.H, d.getTime()), zb = zbGlava(zbOd(rec));
+    if (zb) H.zbirka = zb;   // (the moments marked go with the file)
     const raw = rrpPack(H, r.frames), z = typeof CompressionStream === 'function' ? await gzip(raw) : raw;
     return { name: rrpIme(H.track, d), blob: new Blob([z], { type: 'application/octet-stream' }), raw: raw.length };
   }
@@ -867,9 +869,10 @@ const Napake = (function () {
     if (!G || !G.open) return 'ni igre';
     let r = null; try { r = await rrpBeri(blob); } catch (e) { const why = (e && e.message) || 'napaka'; G.toast('Posnetka ni bilo mogoče odpreti: ' + why + '.', 3600); return why; }
     r.H.ime = name || '';
-    return rrpPokazi(r, null);
+    const zb = zbIzGlave(r.H.zbirka, r.frames[r.frames.length - 1][0]); r.H.zbirka = zb;   // (the moments marked in the file, back on the timeline: pzVrni)
+    return rrpPokazi(r, zb && { zb: Object.assign({ id: zb.items.length ? 'nk-f' + Date.now() : '' }, zb), H: r.H });   // (an id of its own: the same race's report in Zgodovina napak, with its pictures, stays)
   }
-  // a recording read, opened (a file; or one of Zadnji posnetki, w: its record and collection, back at the replay's first sync: pzVrni).
+  // a recording read, opened (w: the moments marked in a file, { zb, H }; or one of Zadnji posnetki, { o, zb }, its record and collection: back at the replay's first sync, pzVrni).
   // A race under way before its finish asks first whether to keep it (izhod). '' once under way (or the question is up), else why not
   function rrpPokazi(r, w) {
     const go = () => {
@@ -927,6 +930,43 @@ const Napake = (function () {
     if (Z.rec !== rec) return null;
     return { id: Z.id, d0: Z.d0 ? Z.d0.getTime() : 0, items: Z.items.slice(),
       as: A.rec === rec ? A.l.concat([...A.zat.values()]).filter(f => f.st !== 'nov').map(f => ({ kind: f.kind, k: f.k, t: f.t, val: f.val, opis: f.opis, st: f.st })) : null };
+  }
+  // the collection in a file's header (H.zbirka; an older game leaves it be, an older file has none): { d0, items, as } as in Zadnji posnetki, the
+  // moments without their pictures; null with nothing marked. zbOd: the collection of a recording for its file (the one under way; else as kept or as its file had it)
+  const r4 = (v) => Math.round(v * 1e4) / 1e4;
+  function zbOd(rec) {
+    const z = zbSnap(rec), st = PZ.get(rec), old = (st && st.o && st.o.zb) || (rec.file && rec.file.zbirka) || null;
+    return z ? Object.assign(z, { as: z.as || (old && old.as) || [] }) : old;
+  }
+  function zbGlava(z) {
+    const items = (z && z.items) || [], as = (z && z.as) || []; if (!items.length && !as.length) return null;
+    return { d0: z.d0 || 0, as, items: items.map(it => { const o = {}; for (const k of ZB_KEYS) if (it[k] != null) o[k] = it[k];
+      o.strokes = (it.strokes || []).map(s => Object.assign({}, s, { p: s.p.map(q => [r4(q[0]), r4(q[1])]) })); return o; }) };
+  }
+  // the same read from a file: anything may stand there, so only what the tool knows, each of its kind; null where there is none of it
+  function zbIzGlave(z, end) {   // (end: the recording's last second, a moment after it is not in it)
+    if (!z || typeof z !== 'object') return null;
+    const num = (v, d) => (Number.isFinite(v) ? v : d), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), obj = (a) => (Array.isArray(a) ? a.filter(o => o && typeof o === 'object') : []), ba = (o) => Number.isInteger(o.c) && !!BARVE[o.c];
+    const items = obj(z.items).filter(it => Number.isFinite(it.t) && it.t >= 0 && it.t <= end + 0.05).slice(0, 500).map((it, i) => {
+      const b = it.belezka && typeof it.belezka === 'object' ? it.belezka : null, o = { n: i + 1, t: it.t, w: clamp(num(it.w, 640), 100, 8000), h: clamp(num(it.h, 360), 100, 8000), img: null, gib: [], track: str(it.track, 80), car: str(it.car, 80), cam: str(it.cam, 40), here: !!it.here,
+        strokes: obj(it.strokes).filter(ba).map(s => ({ c: s.c, barva: BARVE[s.c][0], loop: !!s.loop, p: (Array.isArray(s.p) ? s.p : []).filter(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map(q => [q[0], q[1]]) })).filter(s => s.p.length > 1),
+        zapisi: obj(it.zapisi).filter(ba).map(q => ({ c: q.c, barva: BARVE[q.c][0], text: str(q.text, 4000), v: (Array.isArray(q.v) ? q.v : []).filter(v => typeof v === 'string').map(v => v.slice(0, 200)) })) };
+      for (const k of ['lap', 'laps', 's', 'k', 'x', 'z']) if (Number.isFinite(it[k])) o[k] = it[k];
+      o.belezka = b && Array.isArray(b.r) && b.r.length === 4 && b.r.every(Number.isFinite) ? { barvna: !!b.barvna, r: b.r.slice(), fs: clamp(num(b.fs, 15), 6, 60) } : null;
+      if (o.belezka && str(b.text, 4000)) o.belezka.text = str(b.text, 4000);   // (a moment kept before 4. 11. 2026)
+      return o;
+    });
+    const as = obj(z.as).filter(f => Object.prototype.hasOwnProperty.call(VRSTE, f.kind) && Number.isFinite(f.t) && (f.st === 'ok' || f.st === 'ne')).slice(0, 500)
+      .map(f => ({ kind: f.kind, k: Number.isInteger(f.k) ? f.k : -1, t: f.t, val: num(f.val, 0), opis: str(f.opis, 200).replace(/[<>&"]/g, ''), st: f.st }));
+    return items.length || as.length ? { d0: num(z.d0, 0), items, as } : null;
+  }
+  // a file with more in its header, its samples' bytes as they are (one of Zadnji posnetki: pzPrenesi)
+  async function rrpDodaj(f, add) {
+    let u = new Uint8Array(await f.arrayBuffer()); const gz = u[0] === 0x1f && u[1] === 0x8b; if (gz) u = await gzip(u, true);
+    const hl = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl)));
+    const head = new TextEncoder().encode(JSON.stringify(Object.assign(H, add))), a = (8 + hl + 3) & ~3, off = (8 + head.length + 3) & ~3, out = new Uint8Array(off + u.length - a);
+    out.set(u.subarray(0, 4)); new DataView(out.buffer).setUint32(4, head.length, true); out.set(head, 8); out.set(u.subarray(a), off);
+    return new Blob([gz ? await gzip(out) : out], { type: 'application/octet-stream' });
   }
   async function zbZapis(z, old) {   // (each picture as JPEG once: the moment keeps its blob)
     const items = [];
@@ -1086,8 +1126,10 @@ const Napake = (function () {
   async function pzPrenesi(id) {
     const o = await pzGet(id).catch(() => null);
     if (!o || !o.blob) { G.toast('Tega posnetka ni več.', 2400); pzOsvezi(); return false; }
-    prenesi(o.blob, o.name); if (window.__game) window.__game.lastRrp = { name: o.name, bytes: o.blob.size };   // (the tests)
-    G.toast('Posnetek je v Prenosih: ' + o.name + ' (' + mb(o.blob.size) + '). ' + KJE, 4600);
+    const st = Z.rec && PZ.get(Z.rec), zb = zbGlava(st && st.id === id ? zbOd(Z.rec) : o.zb); let f = o.blob, brez = false;   // (the one open now: its collection as it is, the record follows a moment later)
+    if (zb) try { f = await rrpDodaj(o.blob, { zbirka: zb }); } catch (_) { brez = true; }
+    prenesi(f, o.name); if (window.__game) window.__game.lastRrp = { name: o.name, bytes: f.size };   // (the tests)
+    G.toast('Posnetek je v Prenosih: ' + o.name + ' (' + mb(f.size) + ')' + (brez ? ', a brez označenih trenutkov. ' : '. ') + KJE, 4600);
     return true;
   }
   function zadnji() {   // the panel over everything: from the tool's settings, Zgodovina napak, after Končaj on one of its recordings
@@ -1146,11 +1188,12 @@ const Napake = (function () {
     r.H.ime = o.name || ''; r.H.pz = o.id;
     return rrpPokazi(r, { o, zb: await zbVrni(o.zb).catch(() => null) });
   }
-  // the replay of a recording of the list under way (sync: a new recording): kept again under its record, its collection as it was kept
+  // the replay of a recording of the list under way (sync: a new recording): kept again under its record, its collection as it was kept;
+  // or of a file with moments marked in it: those, without their pictures
   function pzVrni(rec) {
-    const w = pzWait; if (!w || !rec || !rec.file || rec.file.pz !== w.o.id) return;
+    const w = pzWait; if (!w || !rec || !rec.file || (w.o ? rec.file.pz !== w.o.id : rec.file !== w.H)) return;
     pzWait = null;
-    PZ.set(rec, { id: w.o.id, date: w.o.date, fin: w.o.fin ? 1 : 0, blob: w.o.blob, nF: rec.frames.length, nQ: rec.frames.length, o: Object.assign({}, w.o) });
+    if (w.o) PZ.set(rec, { id: w.o.id, date: w.o.date, fin: w.o.fin ? 1 : 0, blob: w.o.blob, nF: rec.frames.length, nQ: rec.frames.length, o: Object.assign({}, w.o) });
     const z = w.zb; if (!z) return;
     Z.items = z.items; Z.id = z.id; Z.d0 = z.d0 ? new Date(z.d0) : null; Z.meta = G.meta(); Z.map = G.map();
     aIsci(); A.st = z.as;   // (the tool's own flags of it confirmed or thrown away: so again; the scan finds them as they were)

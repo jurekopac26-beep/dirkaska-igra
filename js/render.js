@@ -5098,7 +5098,7 @@ const Render = (function () {
   // on the ground right before the car, ends at 22 m). One light without a shadow, from a little above and behind the car, so that the road is lit
   // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
   // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit). THAWED: the frozen tracks that are
-  // being brought up to date for the menu; they get the night of every other track (MENU.ohranjene is no such list: dades, kudowa, sogeri stay as they were)
+  // being brought up to date for the menu; they get the night of every other track (since 30. 12. 2026 also dades, kudowa, sogeri)
   const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio', 'suzuka', 'dades', 'kudowa', 'sogeri'];
   const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending) && !THAWED.includes(curTrack.def.id);
   function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
