@@ -1,5 +1,5 @@
 /* =========================================================================
-   RENDER — the rivals of a full field (SREDNJA, VISOKA; P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
+   RENDER — the rivals of a full field (the bodies SREDNJA, VISOKA, the wheels NIZKA too; P6, 1. 1. 2027; docs/igra.md, docs/gneca-meritve.md).
    Every rival has his own parts on his car (Core.dressField): 22 cars are 280 thousand points of bodies and 84 wheels, each wheel a draw call
    of the 300. Two things here, and the picture stays the same (but for the rounding of a few pixels at the outlines):
    - the bodies: a body is drawn from its outside only, so its triangles turned away from the camera never show (a third of them and more).
@@ -8,9 +8,8 @@
    - the wheels: all the rivals' in one draw for every NW wheels. Their points stand side by side in one buffer with the wheel's row beside
      each, the rows (where the wheel is, seen from the camera) go over once a frame. A wheel in another material (a burnt car) or out of
      shape is drawn on its own, as it was.
-   Only for the race's own picture: the shadow map, the mirrors and every other camera get the cars whole. The player's car is never touched;
-   NIZKA has its own simpler rivals.
-   Render.ext.tekmeci: { on(yes, views, scene, camera) (js/render.js blobBatch, round the race's picture), hold (true: as it was), n, bodies, wheels, fills, builds }
+   Only for the race's own picture: the shadow map, the mirrors and every other camera get the cars whole. The player's car is never touched.
+   Render.ext.tekmeci: { on(yes, views, scene, camera, bodies (false: the wheels alone)) (js/render.js blobBatch, round the race's picture), hold (true: as it was), n, bodies, wheels, fills, builds }
    ========================================================================= */
 (function () {
   'use strict';
@@ -18,11 +17,11 @@
   const NW = 48, MIN = 6, GAP = 0.05;   // (wheels in one draw: three vectors each; fewer in the view: on their own; the margin: this part of the distance)
   const T = { hold: false, n: 0, bodies: 0, wheels: 0, fills: 0, builds: 0, on };
   const plain = THREE.Object3D.prototype.onBeforeRender, tied = new WeakSet(), lists = new WeakMap(), _m = new THREE.Matrix4(), _c = new THREE.Vector3();
-  let views = null, cam = null;
+  let views = null, cam = null, whole = false;
 
-  function on(yes, vs, scene, camera) {
+  function on(yes, vs, scene, camera, bodies) {
     if (!yes || T.hold) { views = null; return; }
-    views = vs; cam = camera; T.n = T.bodies = T.wheels = 0;
+    views = vs; cam = camera; whole = !bodies; T.n = T.bodies = T.wheels = 0;
     if (!tied.has(scene)) { tied.add(scene); const b = scene.onBeforeRender, a = scene.onAfterRender;   // (every mesh stands where it will be drawn by then)
       scene.onBeforeRender = function (r, s, c) { if (views && c === cam) wheelsOn(r, s); return b.apply(this, arguments); };
       scene.onAfterRender = function (r, s, c) { if (c === cam) wheelsOff(); return a.apply(this, arguments); }; }
@@ -31,7 +30,7 @@
 
   // ---- the bodies: the triangles turned to the camera ----
   function before(r, s, c, g, m) {
-    if (!views || c !== cam || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
+    if (!views || whole || c !== cam || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
     const q = list(this, g); if (!q) return;
     q.i0 = g.index; q.s0 = g.drawRange.start; q.c0 = g.drawRange.count; q.on = true;
     g.index = q.ix; g.drawRange.start = 0; g.drawRange.count = q.n; T.bodies++; T.n++;

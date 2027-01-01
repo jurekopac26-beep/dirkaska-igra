@@ -42,7 +42,8 @@ try {
   await startTrack(page, id);
   r = await page.evaluate(() => {
     const g = window.__game;
-    Render.scene.onBeforeRender = (R) => { window.__R = R; }; Render.frame(1 / 60, 1, g.race.player, g.S.camera, {}); Render.scene.onBeforeRender = () => {};   // (the renderer: its renderBufferDirect is each draw)
+    const own = Render.scene.onBeforeRender;   // (the game's own work before each picture hangs here, the rivals' wheels in one draw too (js/render-tekmeci.js): it stays on, or the count would be another game's)
+    Render.scene.onBeforeRender = function (R) { window.__R = R; return own.apply(this, arguments); }; Render.frame(1 / 60, 1, g.race.player, g.S.camera, {});   // (the renderer: its renderBufferDirect is each draw)
     let seed = 12345; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     g.onAction('restart'); g.pause();
     g.race.lch = null; for (const c of g.race.cars) c.lch = null;
