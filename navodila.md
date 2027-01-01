@@ -1,0 +1,42 @@
+# Navodila za seje partyslo, 1. 1. 2027
+
+Napisala koordinacija partyslo po naročilu uporabnika in seznamu na tabli (issue #2406, komentar 8266718805). Ure so ljubljanske (UTC + 1).
+Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/dirkaska-igra/issues/comments/8266718805 --jq .body`. Preberi samo svojo vrstico, »Pravila M« (samo kariera) in razdelek NOVA RAZPOREDITEV RAČUNOV. Seznam vseh nalog in datotek: `seznam.md` na tej veji.
+
+## Veja in nalaganje
+- Izhodišče je `zbirna/krog16` (že izvlečena). Delaš samo v svoji veji iz začetnega sporočila. Na `main`, `zbirna/*` in tuje veje ne nalagaš. Novih PR ne odpiraš. Vej in PR ne brišeš, brez force-push.
+- Nalagaj vsakih 15 minut, samo delujoče stanje. Račun lahko obstane kadar koli: kar ni naloženo, je izgubljeno.
+- Če rabiš novejše stanje, združi `zbirna/krog16`, ne `main`. Plitev klon pred združevanjem dopolni (`git fetch --unshallow` ali dovolj velik `--depth`).
+- `docs/vrsta.md` ne spreminjaj: lastništvo za ta dan je v `seznam.md`, vpis na tablo naredi koordinacija. Na tablo ne piši.
+
+## Meje dela
+- Najprej ponovi vsako napako na `zbirna/krog16`; posnetki uporabnika so lahko iz starejše igre. Če je že odpravljena, to dokaži (test ali slika), zapiši in pojdi naprej.
+- Spreminjaš samo datoteke svoje naloge. Pri skupnih datotekah (`js/core.js`, `js/render.js`, `js/game.js`, `js/garage*.js`) samo svoj del, majhne spremembe, brez preoblikovanja in brez premikanja tuje kode. Če rabiš del druge naloge, to sporoči koordinaciji.
+- Fizike vožnje, širine in poteka cest ne spreminjaj, razen v nalogah, kjer je izrecno: P11, P12, P13, P14, P15, P17, P20, P21, P22, P24.
+- Golden posnetkov ne osvežuj (to dela jure.kopac26); zapiši, katere vrednosti se spremenijo.
+- Pravno: brez logotipov, znamk, podjetij, sponzorjev in imen resničnih oseb. Viri samo OSM, javni višinski modeli in drugi dovoljeni viri z licenco (`docs/realizem.md`); nikoli Google Maps, Earth, Street View. Barve avtov nikoli črne ali zelo temne. Besedila v igri slovensko in angleško.
+- V commitih, na GitHubu in v slikah: brez emailov, imen oseb, imen modelov, odstotkov porabe in povezav na pogovore v besedilu (samodejna vrstica ob commitu je v redu).
+- Omejitev 30 sej in ciljev porabe iz `CLAUDE.md` danes ne upoštevaj; drugo velja.
+
+## Testi in slike
+- `npm run test:related` in testi svoje naloge; počasne razdeli in poženi vzporedno, a ne preobremeni stroja. Rdeč test najprej preveri na izhodišču: če je rdeč že tam, to zapiši.
+- Nov videz: slike prej in potem z istih mest (Playwright, kamera za avtom, deviceScaleFactor 2), na vejo `slike/<ime tvoje veje brez predpone mape>`, samo slike (osirotela veja), v `slike.md` ena vrstica na par. Vsako sliko si tudi sam oglej, preden jo oddaš.
+- Brez zatikanja na NIZKI; meje risanja iz `tests/golden/perf.json` ostanejo.
+
+## Sporočila koordinaciji
+- `send_message` na session_id `session_01WbgGzrYBWwxWiui6yL4ycg`, samo ko: končaš nalogo ali krog, potrebuješ odločitev uporabnika, ali stojiš. Največ 6 vrstic: naloga; veja; polni SHA; narejeno; manjka; testi zeleni/rdeči; veja in imena slik. Vmesnih poročil ne pošiljaj.
+- Vprašanje za uporabnika pošlji s slikami in 2–3 možnostmi, nato takoj nadaljuj z delom, ki ni odvisno od odgovora.
+- Kar odkriješ v skupni kodi ali tuji nalogi, pošlji v eni vrstici ob koncu, ne popravljaj sam.
+- Pomožnih agentov ne zaganjaj za delo, ki ga narediš sam.
+
+## Ure
+- Ob 12.00 je vmesna oddaja: do 11.45 naj bo naloženo vse, kar je končano. Od 16.30 ne začenjaj nič večjega. Ob 18.00 mora biti vse naloženo in sporočeno. Od 18.00 do 20.30 samo dokončanje, rdeči testi in manjkajoče slike.
+
+## Grafika prog (P18)
+- Ena proga, ena seja. Spreminjaš samo `js/tracks/<id>.js` (videz, ne potek in širina), `js/world-<id>*.js`, druge datoteke, ki jih naloži samo tvoja proga (najdi jih v kodi), njen test, `docs/proge/<id>.md`. Kar rabi skupno kodo, sporoči.
+- Predmetov ob progi (klopi, table, koši, količki), gledalcev in parkiranih avtov se ne dotikaj: P11, P12, P16.
+- Najprej preveri, ali za progo že obstaja novejše delo: `git ls-remote --heads origin | grep -i <id>` (posebej veje z decembra 25.–31.). Kar je uporabno in še ni v `zbirna/krog16`, prenesi; kar je že notri ali preseženo, pusti.
+- **Najprej popravki svoje proge** (če so v začetnem sporočilu), nato videz.
+- **1. krog, do 3 ure:** primerjaj progo z dovoljenimi viri na vsaj 8 mestih, izberi 3–5 največjih razlik do resnične proge in jih popravi: podlaga in rob ceste, rastje po vrstah, skale in zemlja, stavbe in ograje, svetloba in daljava.
+- Po 1. krogu naloži, sporoči in **takoj nadaljuj z 2. krogom** iste proge (podrobnosti), brez čakanja. Tretjega kroga ne začni, dokler koordinacija ne sporoči.
+- Vsak krog: slike prej/potem z istih mest. Na `main` gre šele po potrditvi uporabnika.
