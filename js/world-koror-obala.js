@@ -842,7 +842,11 @@
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.k9C = uC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 k9L;\nuniform vec2 k9C;\nvarying float k9F;').replace('#include <project_vertex>', FADE.v + '\n#include <project_vertex>');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float k9F;').replace('#include <color_fragment>', FADE.f + '\n#include <color_fragment>'); };
-      m.customProgramCacheKey = function () { return key.call(this) + '|k9'; }; m.needsUpdate = true; }
+      m.customProgramCacheKey = function () { return key.call(this) + '|k9'; }; m.needsUpdate = true;
+      // (the nearest level shows its leaves from behind too, lit as from the front: a crown beside the camera keeps its far side)
+      const o = m.clone(), b9 = m.onBeforeCompile, k9 = m.customProgramCacheKey; o.side = THREE.DoubleSide;
+      o.onBeforeCompile = function (sh, r) { b9.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront').replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront'); };
+      o.customProgramCacheKey = function () { return k9.call(this) + 'o'; }; for (const q of Q) if (q.lv[0].material === m) q.lv[0].material = o; }
     let sun = null; const fr = new THREE.Frustum(), M = new THREE.Matrix4(), S = new THREE.Sphere(), c0 = new THREE.Vector3(1e9, 0, 0), d0 = new THREE.Vector3(), d = new THREE.Vector3(), t0 = new THREE.Vector3(1e9, 0, 0), D = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), last = [];
     // (the lists hold for a camera up to MOVE m and TURN on from where they were made: PAD and the turn's share of the distance are added to every tree's reach)
     const MOVE = 3, TURN = 0.05, PAD = MOVE + 1, put = (im, e, i, x, z, c) => { const n = im.count++, a = im.instanceMatrix.array, o = n * 16; for (let q = 0; q < 16; q++) a[o + q] = e[i * 16 + q]; a[o + 12] += x; a[o + 14] += z; const C = im.instanceColor.array; C[n * 3] = c[i * 3]; C[n * 3 + 1] = c[i * 3 + 1]; C[n * 3 + 2] = c[i * 3 + 2]; };
