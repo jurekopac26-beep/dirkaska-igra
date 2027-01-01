@@ -433,7 +433,7 @@
         let b = t * 9; while (p[b + 1] > p[a + 1] - 0.04) b += 3;   // (a corner at the foot)
         const y = p[b + 1], h = p[a + 1] - y, r = Math.hypot(p[b] - x, p[b + 2] - z), cb = [c[b], c[b + 1], c[b + 2]], ct = [c[a], c[a + 1], c[a + 2]], a0 = R() * TAU; n[k - 5]++;
         if (k === 5) { const dry = R() < 0.25 ? 0.45 : 0.08, tp = [lerp(ct[0], 0.5, dry), lerp(ct[1], 0.47, dry), lerp(ct[2], 0.24, dry)];
-          for (let i = 0; i < (nr ? 7 : 4); i++) { const inn = i < 2, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.25 + 0.2 * R() : 0.85 + 0.55 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.55 + 0.4 * R()), wd = r * (nr ? 0.11 + 0.09 * R() : 0.18 + 0.1 * R()), f = 0.84 + 0.34 * R();
+          for (let i = 0; i < (nr ? 7 : 4); i++) { const inn = i < 2, d = a0 + i * 2.4 + (R() - 0.5) * 0.7, ux = Math.cos(d), uz = Math.sin(d), s = r * (inn ? 0.08 : 0.2), L = r * (inn ? 0.2 + 0.2 * R() : 0.5 + 0.35 * R()), hh = h * (inn ? 1 + 0.4 * R() : 0.8 + 0.45 * R()), wd = r * (nr ? 0.06 + 0.05 * R() : 0.12 + 0.07 * R()), f = 0.84 + 0.34 * R();
             put(x + ux * s - uz * wd, y, z + uz * s + ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * s + uz * wd, y, z + uz * s - ux * wd, ux * 0.35, 0.94, uz * 0.35, cb, f); put(x + ux * L, y + hh, z + uz * L, ux * 0.15, 0.99, uz * 0.15, tp, f * 1.1); }
         } else { const cs = [lerp(cb[0], ct[0], 0.7), lerp(cb[1], ct[1], 0.7), lerp(cb[2], ct[2], 0.7)];
           const nf = nr ? 5 : 4; for (let i = 0; i < nf; i++) { const d = a0 + (i + (R() - 0.5) * 0.5) * TAU / nf, ux = Math.cos(d), uz = Math.sin(d), L = r * (0.95 + 0.45 * R()), hm = h * (0.7 + 0.45 * R()), ht = hm * (0.35 + 0.35 * R()), wd = L * (nr ? 0.23 : 0.27), f = 0.7 + 0.26 * R(), l = L * 0.52;
@@ -489,6 +489,99 @@
         '}'].join('\n'));
     };
     { const k = LOD.tier > 0 ? 'ellaVeje' : 'ellaVejeN'; m.customProgramCacheKey = () => k; } return m;
+  }
+  // Upright growth of the verge (P18, first round): a 512 px atlas of four rows of two clumps, 256 x 128 px each, the foot closed, the top loose. Rows from the
+  // top: 0 fresh grass, 1 herbs with leaves on stems, 2 tall grass gone to seed, half dry, 3 ferns. r light, g leaf or gap, b tone (0 warm, 1 blue)
+  let eTrvT = null;
+  function eTravaTex() {
+    if (eTrvT) return eTrvT;
+    const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), R = rng(9981), by = (v) => Math.round(clamp(v, 0, 1) * 255);
+    g.fillStyle = 'rgb(108,0,128)'; g.fillRect(0, 0, n, n);
+    const ink = (v, h) => { g.fillStyle = 'rgb(' + by(v) + ',255,' + by(h) + ')'; g.beginPath(); };
+    const leaf = (x, y, a, l, w, v, h) => { ink(v, h); g.ellipse(x + Math.cos(a) * l, y + Math.sin(a) * l, l, w, a, 0, TAU); g.fill(); };   // (from its foot x, y; 2 l long)
+    const blade = (x, y, l, s, w, v, h) => { let a = x, b = y, d = w;   // (l high, its tip s to the side, 2 w wide at the foot; lighter towards the tip)
+      for (let j = 1; j <= 5; j++) { const t = j / 5, p = x + s * t * t, q = y - l * (t - 0.1 * t * t * Math.min(1, Math.abs(s) / 40)), e = w * Math.pow(1.02 - t, 0.6); ink(v * (0.34 + 0.66 * t), h); g.moveTo(a - d, b + 0.8); g.lineTo(a + d, b + 0.8); g.lineTo(p + e, q); g.lineTo(p - e, q); g.fill(); a = p; b = q; d = e; } return [a, b]; };
+    const foot = (x0, y0, hh) => { for (let k = 0; k < 46; k++) { const u = (k + 0.5) / 23 - 1; blade(x0 + 128 + u * 112, y0 + 127, hh * (1 - 0.72 * u * u) * (0.7 + R() * 0.6), (R() - 0.5) * 14, 5, 0.2, 0.55); } };   // (the closed dark foot)
+    for (let m = 0; m < 2; m++) { const x0 = m * 256, at = () => (R() + R() - 1) * (m ? 0.96 : 0.9);
+      foot(x0, 0, 42);
+      for (let k = 0; k < 170; k++) { const u = at(), l = (30 + 84 * Math.pow(R(), 0.8)) * (1 - 0.58 * u * u) * (1.06 - 0.3 * k / 170); blade(x0 + 128 + u * 116, 127, l, (u * 16 + (R() - 0.5) * 50) * l / 80, 1.5 + R() * 1.3, 0.3 + 0.55 * k / 170 + (R() - 0.5) * 0.24, 0.3 + (R() - 0.5) * 0.4); }
+      foot(x0, 128, 50);
+      for (let k = 0; k < 26; k++) { const u = (k % 13 + R()) / 6.5 - 1, l = (40 + 62 * R()) * (1 - 0.5 * u * u) * (k < 13 ? 1 : 0.72), s = u * 20 + (R() - 0.5) * 22, x = x0 + 128 + u * 98, v = 0.34 + 0.5 * k / 26, h = 0.3 + R() * 0.45, b = 5.5 + R() * 4; blade(x, 255, l, s, 1.2, v * 0.6, 0.3);   // (a stem with its leaves in pairs, smaller and lighter upwards)
+        for (let j = 1; j <= 6; j++) { const t = j / 6, p = x + s * t * t, q = 255 - l * t; for (const e of [-1, 1]) leaf(p, q, (e < 0 ? Math.PI : 0) - e * (0.15 + 0.75 * t) + (R() - 0.5) * 0.5, b * (1.12 - 0.5 * t), b * (0.5 - 0.16 * t), v * (0.5 + 0.55 * t) * (0.82 + R() * 0.36), h); } }
+      foot(x0, 256, 30);
+      for (let k = 0; k < 120; k++) { const u = at(), l = (34 + 72 * R()) * (1 - 0.45 * u * u), dry = R() < 0.55; const q = blade(x0 + 128 + u * 114, 383, l, (u * 18 + (R() - 0.5) * 64) * l / 90, 1.1 + R() * 1.1, 0.4 + 0.5 * k / 120 + (R() - 0.5) * 0.2, dry ? 0.2 : 0.35);
+        if (k % 5 === 0) for (let j = 0; j < 5; j++) leaf(q[0] + (R() - 0.5) * 3, q[1] + 10 - j * 3, -Math.PI / 2 + (R() - 0.5) * 1.1, 3.6, 1.2, 0.62 + R() * 0.3, 0); }
+      foot(x0, 384, 30);
+      for (let k = 0; k < 13; k++) { const u = (k % 2 ? 1 : -1) * (k + 0.5) / 13, s = u * 96 + (R() - 0.5) * 16, l = (96 - 44 * Math.abs(u)) * (0.8 + R() * 0.26), x = x0 + 128 + u * 26, v = 0.42 + 0.42 * R(), h = 0.35 + R() * 0.3;   // (a frond arching over, its leaflets in pairs)
+        for (let j = 2; j <= 20; j++) { const t = j / 20, p = x + s * t * t, q = 511 - l * Math.sin(t * 1.75) / Math.sin(1.571), d = Math.atan2(-l * Math.cos(t * 1.75) * 1.75, 2 * s * t), b = 9.5 * Math.pow(Math.sin(Math.min(1, t * 1.25 + 0.05) * 1.571), 0.8) * Math.pow(1.04 - t, 0.55); for (const e of [-1, 1]) leaf(p, q, d + e * 1.2, b, 1.9, v * (0.62 + 0.4 * t) * (e < 0 ? 1.1 : 0.86), h); } } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eTrvT = t);
+  }
+  let eLisT = null;
+  // Dead leaves, twigs and grit along the edge of the asphalt: two strips of 6 x 1.2 m (q 0 on the asphalt, 1 in the grass); r light, g how long a bit stays where there is less of it, b tone (0 dark and wet, 1 straw)
+  function eListTex() {
+    if (eLisT) return eLisT;
+    const w = 1024, h = 128, c = document.createElement('canvas'); c.width = w; c.height = 2 * h;
+    const g = c.getContext('2d'), R = rng(4417), by = (v) => Math.round(clamp(v, 0, 1) * 255);
+    g.fillStyle = 'rgb(120,0,80)'; g.fillRect(0, 0, w, 2 * h);
+    for (const y0 of [0, h]) {
+      const bit = (x, q, a, l, b, v, k, t) => { g.fillStyle = 'rgb(' + by(v) + ',' + by(k) + ',' + by(t) + ')'; for (const d of x < 24 ? [0, w] : x > w - 24 ? [0, -w] : [0]) { g.beginPath(); g.ellipse(x + d, y0 + h * (1 - q), l, b, a, 0, TAU); g.fill(); } };
+      const ph = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => R() * TAU), nu = (x, q, k) => (Math.sin(TAU * x / w * (4 + k) + 3 * q + ph[k * 3]) + Math.sin(TAU * x / w * (9 + 2 * k) - 4 * q + ph[k * 3 + 1]) + Math.sin(TAU * x / w * (17 + k) + 7 * q + ph[k * 3 + 2])) / 3;
+      const keep = (x, q) => { const i0 = 0.12 + 0.12 * nu(x, 0, 0), o0 = 0.76 + 0.3 * nu(x, 0, 1); return sstep(i0 - 0.05, i0 + 0.16, q) * (1 - sstep(o0 - 0.22, o0 + 0.06, q)) * clamp(0.8 + 0.75 * nu(x, q, 2), 0.1, 1); }, ton = (x, q) => 0.5 + 0.5 * nu(x + 300, q, 2);   // (ragged on both sides, in heaps and thin places)
+      g.save(); g.beginPath(); g.rect(0, y0, w, h); g.clip();
+      for (let k = 0; k < 2800; k++) { const x = R() * w, q = R(); bit(x, q, R() * 3, 1.5 + R() * 4, 1 + R() * 2, 0.35 + R() * 0.5, keep(x, q) * (0.5 + 0.5 * R()), 0.35 + 0.35 * ton(x, q) + R() * 0.3); }   // (crumbled earth and grit)
+      for (let k = 0; k < 1900; k++) { const x = R() * w, q = R(), l = 3.5 + R() * 5.5; bit(x, q, R() * 3.2, l, l * (0.32 + R() * 0.25), 0.25 + R() * 0.75, keep(x, q) * (0.45 + 0.55 * R()), (0.25 + 0.75 * ton(x, q)) * R()); }   // (leaves)
+      for (let k = 0; k < 80; k++) bit(R() * w, R() * 0.4, R() * 3.2, 4 + R() * 4, 1.6 + R(), 0.4 + R() * 0.5, 0.5 + R() * 0.5, 0.15 + R() * 0.6);
+      for (let k = 0; k < 60; k++) { const x = R() * w, q = 0.12 + R() * 0.75; bit(x, q, R() * 3.2, 7 + R() * 14, 1, 0.15 + R() * 0.35, keep(x, q), 0.15); }   // (twigs)
+      g.restore();
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return (eLisT = t);
+  }
+  function eListMat() {   // (eLi: light, how much of it lies there)
+    const m = new THREE.MeshLambertMaterial({ map: eListTex(), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.eSpr = { value: eAni(eListTex()) };
+      sh.vertexShader = 'attribute vec2 eLi;\nvarying vec3 vLis;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLis = vec3( eLi, - mvPosition.z );');
+      sh.fragmentShader = 'uniform sampler2D eSpr;\nvarying vec3 vLis;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+        'vec3 esT = texture2D( eSpr, vUv ).rgb;',
+        'if ( esT.g * vLis.y < mix( 0.34, 0.2, smoothstep( 6.0, 50.0, vLis.z ) ) ) discard;',
+        'diffuseColor.rgb = mix( vec3( 0.235, 0.165, 0.11 ), vec3( 0.78, 0.64, 0.46 ), esT.b ) * ( 0.45 + 0.95 * esT.r ) * vLis.x;'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'ellaList'; return m;
+  }
+  function eTravaMat(cut) {   // that growth: both faces lit from above like the ground under them; farther off than its own range (eRv: row of the atlas, metres) a tuft sinks into the ground
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, k = LOD.tier > 0 ? 'ellaRob' : 'ellaRobN';
+    m.onBeforeCompile = (sh, r) => {
+      pre(sh, r); sh.uniforms.eSpr = { value: eAni(eTravaTex()) };
+      sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y *= 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );');
+      sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'vec3 esT = texture2D( eSpr, vUv ).rgb;',
+        LOD.tier > 0 ? 'if ( esT.g < mix( 0.4, 0.16, smoothstep( 4.0, 55.0, length( vOuW - ouCam ) ) ) ) discard;' : 'if ( esT.g < 0.23 ) discard;',
+        'diffuseColor.rgb *= ( 0.62 + esT.r * 0.85 ) * ( gl_FrontFacing ? 1.0 : 0.88 ) * mix( vec3( 1.14, 1.02, 0.75 ), vec3( 0.86, 0.98, 1.15 ), esT.b );',
+        'diffuseColor.rgb += vec3( 0.06, 0.065, 0.035 ) * smoothstep( 0.7, 0.95, esT.r );'].join('\n'));
+    };
+    m.customProgramCacheKey = () => k; return m;
+  }
+  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle, leaning out a little, so that it has no bare axis from above
+    const g = new THREE.BufferGeometry(), pos = [], uv = [], col = [], nor = [], ix = [];
+    for (let j = 0; j < 3; j++) { const a = j * Math.PI / 1.5 + 0.2, dx = Math.cos(a), dz = Math.sin(a);
+      for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push((j % 2) * 0.5 + 0.25 + s * (j > 1 ? -0.49 : 0.49), h); }
+      ix.push(j * 4, j * 4 + 1, j * 4 + 3, j * 4, j * 4 + 3, j * 4 + 2); }
+    for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(ix); return g;
+  }
+  // The tufts q = [own range, x, y, z, width, height, row, r, g, b] as still instances in squares of SQ m, each square sorted by the range: per frame only the count
+  // of each square changes (no copying), so the growth costs a call per square in view
+  function eRobMesh(root, out, mat, L, RT) {
+    const SQ = 40, sq = new Map(), all = [], geo = eRobGeo(), M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+    for (const q of L) { const k = Math.floor(q[1] / SQ) + ',' + Math.floor(q[3] / SQ); if (!sq.has(k)) sq.set(k, []); sq.get(k).push(q); }
+    for (const a of sq.values()) { a.sort((u, v) => v[0] - u[0]); const n = a.length, g = new THREE.BufferGeometry(), rv = new Float32Array(n * 2), cl = new Float32Array(n * 3), bb = new THREE.Box3(); g.setIndex(geo.index); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+      const im = new THREE.InstancedMesh(g, mat, n); a.forEach((q, i) => { p.set(q[1], q[2], q[3]); bb.expandByPoint(p); im.setMatrixAt(i, M.compose(p, Q.setFromEuler(E.set((RT() - 0.5) * 0.16, RT() * TAU, (RT() - 0.5) * 0.16)), s.set(q[4], q[5], q[4]))); rv[i * 2] = q[6]; rv[i * 2 + 1] = q[0]; for (let k = 0; k < 3; k++) cl[i * 3 + k] = q[7 + k]; });
+      g.setAttribute('eRv', new THREE.InstancedBufferAttribute(rv, 2)); im.instanceColor = new THREE.InstancedBufferAttribute(cl, 3); im.instanceColor.noSeason = true; g.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 1;
+      im.name = 'ella-rob'; im.receiveShadow = true; im.matrixAutoUpdate = false; im.userData = { rob: true, lj: true, noAO: true }; root.add(im); all.push({ im, rv, n, c: g.boundingSphere.center, r: g.boundingSphere.radius }); }
+    const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
+      for (let i = 0; i < all.length; i++) { const e = all[i], d = e.c.distanceTo(cam.position) - e.r; let a = 0, b = e.n; while (a < b) { const m = (a + b) >> 1; if (e.rv[m * 2 + 1] > d) a = m + 1; else b = m; } e.im.count = a; e.im.visible = a > 0; } };
+    return all;
   }
   // One bough: an umbrella over p, its middle lifted along n, its corners half w by h round it (roll turns it), the leaves of an atlas cell; m = [x, y, z of the
   // crown's middle, the height where the shade is lo, the span up to hi], for the round light over the whole crown
@@ -1312,7 +1405,7 @@
        gneiss under it. How high a cut stands is reckoned, not surveyed (OSM and the height model hold no cuts): the hillside's own fall over 5 m, half the real road with its shoulder and drain, 3.2 m at most.
        Beyond the ditch only (bar + 1.9 m and more), nothing here collides. From its foot up: fallen earth, the steep face, the dark zone of the roots, the lip of grass, the top that runs into the slope ---- */
     const M2 = 2 * N - 1, bGrd = new Chunks(120, true), nzA = valueNoise2(5861, 7.3), nzB = valueNoise2(5862, 2.6), nzC = valueNoise2(5863, 17), BKX = new Set(), nBank = [0, 0];
-    const er = [0.47, 0.345, 0.245], rk = [0.375, 0.335, 0.295], rv = [0.43, 0.345, 0.29], hu = [0.37, 0.26, 0.175], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, jointed gneiss from grey to red-brown, the soil under the roots, fern)
+    const er = [0.405, 0.285, 0.195], rk = [0.345, 0.31, 0.275], rv = [0.385, 0.305, 0.255], hu = [0.33, 0.235, 0.16], fe = [0.22, 0.35, 0.13], mul = (a, f) => [a[0] * f, a[1] * f, a[2] * f],   // (red earth, jointed gneiss from grey to red-brown, the soil under the roots, fern)
       mix = (a, b, f) => { f = clamp(f, 0, 1); return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
     const BP = [-1, 1].map((side) => {   // (by half stations, 1 m: eight points across the bank, metres from the axis and heights over the road)
       const si = side > 0 ? 1 : 0, B = si ? T.br : T.bl, z0 = side * 400, H = new Float32Array(M2), yF = new Float32Array(M2), foot = new Float32Array(M2), E = new Float32Array(M2), out_ = new Array(M2).fill(null);
@@ -1345,11 +1438,11 @@
         const oE = Math.max(E[k - 1] || 0, E[k], E[k + 1] || 0, o + 0.5), yE = gF(k, oE) - 0.08; P[0][1] = y - 0.06; put((o + oE) / 2, h / 2 + (yE - y) / 2 + 0.06 * u); P.push([oE, yE]);
         out_[k] = { h, s, P, ov: sstep(0.39, 0.57, nzC(s, z0 + 60)), gr: sstep(0.3, 0.52, nzC(s, z0 + 330)) }; nBank[si] += h > 0 ? T.ds / 2 : 0;
         for (const d of [0, 6, 13]) { const q = PtF(k / 2, side * (b + d), 0), a = Math.floor(q[0] / 12), e = Math.floor(q[2] / 12); for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) BKX.add((a + da) * 65536 + e + de); } }
-      const col = (k) => { const e = out_[k]; if (e.C) return e; const { s, h, P, ov, gr: g0 } = e, W = e.W = P.map(p => PtF(k / 2, side * p[0], p[1])), nb = (q) => nzB(s, z0 + q) - 0.5;
+      const col = (k) => { const e = out_[k]; if (e.C) return e; const { s, h, P, ov, gr: g0 } = e, W = e.W = P.map(p => PtF(k / 2, side * p[0], p[1])), nb = (q) => nzB(s, z0 + q) - 0.5, nc = (q) => 0.3 * nb(q) + 0.8 * (nzA(s, z0 + q) - 0.5);
         const m = sstep(0.28, 0.44, nzC(s, z0)) * sstep(0.9, 1.9, h), st = mix(rk, rv, sstep(0.3, 0.7, nzA(s, z0 + 90))), low = 1 - sstep(0.7, 2.1, h), wet = sstep(0.5, 0.75, nzA(s, z0 + 210)), v = 0.92 + 0.2 * nzB(s, z0 + 170);
         const gr = (p, o, t) => mix(eCol(p[0], p[2], caGround(p[0], p[2]), 0.97, Math.max(4, o - foot[k] + 1.9)), eGCol(p[0], p[2]), t), gT = gr(W[5], P[5][0], 0.25), gM = gr(W[6], P[6][0], 0.75), gE = eGCol(W[7][0], W[7][2]), fT = mul(mix(gT, fe, 0.3 * sstep(0.8, 2, h)), 1.12);
         // (bare red earth with weathered gneiss in the higher faces; grown over in stretches, always where it is low, more under the lip and at a damp foot)
-        e.C = [mix(mul(er, 0.94 * v), fT, low + 0.5 * wet + 0.45 * ov + 0.95 * g0 + nb(190)), mix(mul(mix(er, st, m * 0.85), v), fT, low + 0.3 * wet + 0.5 * ov + 0.85 * g0 + nb(210)), mix(mul(mix(er, st, m), v), fT, low + 0.75 * ov + 0.7 * g0 + nb(230) * 1.3 - 0.1),
+        e.C = [mix(mul(er, 0.94 * v), fT, low + 0.5 * wet + 0.45 * ov + 0.95 * g0 + nc(190)), mix(mul(mix(er, st, m * 0.85), v), fT, low + 0.3 * wet + 0.5 * ov + 0.85 * g0 + nc(210)), mix(mul(mix(er, st, m), v), fT, low + 0.75 * ov + 0.7 * g0 + nc(230) * 1.3 - 0.1),
           mix(mul(mix(er, st, m), v), fT, low + 0.8 * ov + 0.75 * g0 + nb(250) * 1.4), mix(mul(mix(mix(er, hu, 0.55), st, m * 0.6), 0.9 + 0.25 * nzB(s, z0 + 310)), fT, low + 0.2 + 0.5 * ov + 0.5 * g0 + nb(270)), mix(hu, gT, 0.55 + 0.3 * low + nb(290)), gT, gM, gE];
         return e; };
       const nrm = (k) => { const e = col(k); if (e.N) return e.N; const W = e.W, A = (out_[k - 1] ? col(k - 1) : e).W, D = (out_[k + 1] ? col(k + 1) : e).W;   // (the light runs smoothly along the bank, no stripe per station; the ledges stay sharp)
@@ -1392,7 +1485,7 @@
        (tufts of tall grass and fern, a few trees and shrubs), the scrub, round the houses palms, bananas and fruit trees; thinner farther out ---- */
     const tMatT = eLeafMat(cut), plM = ePlumeMat(cut), NR = 38;   // (NR: nearer than this to the road a tree is drawn in its finer shape, kinds 6 to 9)
     const spN = eSprayMat(cut), spF = eSprayMat(cut, true), shB = eTreeGeo(10);   // (boughs of leaves near and far; shB: the crown of the coarse shadows)
-    out.ownTex.push(eSprayTex(), eGndTex(), eKrpTex());
+    out.ownTex.push(eSprayTex(), eGndTex(), eKrpTex(), eSkalTex(), eTravaTex(), eListTex());
     const tk = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => new IChunks(eTreeGeo(k), k > 7 ? plM : k < 2 ? spF : k === 4 || k > 5 ? spN : tMatT, 96));
     { const RT = rng(5871), put = (si, k, o, y, w, h, c) => { const q = PtF(k / 2 + (RT() - 0.5) * 0.5, (si ? 1 : -1) * o, y); tk[5].add(q[0], q[1], q[2], RT() * 70, w, h, c); };   // (the banks' own growth: grass over the lip, tufts at the foot, ferns where the face is grown over)
       for (const si of [0, 1]) for (let k = 1; k + 1 < M2; k++) { const e = BP[si][k], r = RT(), r2 = RT(), r3 = RT(), r4 = RT(), r5 = RT(); if (!e || e.h < 0.4) continue; const P = e.P, c = [0.9 + r3 * 0.18, 0.93 + r4 * 0.12, 0.88];
@@ -1506,16 +1599,11 @@
       }
       crop.addTo(root, false);
     }
-    /* ---- the low growth (second round, 26. 12. 2026; Commons photographs Way_to_ella, Ella_Rock_Inside_Forest, Through_the_Ella_Gap): herbs creeping over
-       the verge towards the worn strip, leafy growth to the waist from the barrier on to the trees and under them, hanging over the banks' lips, small dark
+    /* ---- the low growth (second round, 26. 12. 2026; Commons photographs Way_to_ella, Ella_Rock_Inside_Forest, Through_the_Ella_Gap): leafy growth to the waist from the barrier on to the trees and under them, hanging over the banks' lips, small dark
        round bushes strewn over the open grass. Its own random numbers: the trees, the rocks and the animals stay where they were ---- */
-    const pod = new IChunks(eTreeGeo(13), spN, 96), zel = new IChunks(eTreeGeo(12), spN, 96), nPod = [0, 0, 0, 0];   // (herbs, growth, over the lips, bushes)
+    const pod = new IChunks(eTreeGeo(13), spN, 96), nPod = [0, 0, 0, 0];   // (the verge's tufts, growth, over the lips, bushes)
     { const RU = rng(5893), dU = dens * (LOD.tier > 0 ? 0.5 : 0.45), tone = (a, b, k0) => { const k = k0 * (0.8 + a * 0.4), u = (b - 0.5) * 0.26; return [k * (1 + u), k, k * (1 - u * 1.2)]; };
       for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i]; if (deck(i, side)) continue;
-        for (let n = (bar - 0.4 - w - 1.4) * T.ds * 0.5 * dU; n > 0; n--) { const r1 = RU(), r2 = RU(), r3 = RU(), r4 = RU(); if (n < 1 && r1 > n) continue;
-          const f = Math.sqrt(r2), o = lerp(w + 1.4, bar - 0.4, f), q = PtF(i + r3, side * o, vergeAt(i, side, o) - 0.05), x = q[0], z = q[2];
-          if (P.n4(x * 2.6 + 5, z * 2.6 - 9) + 0.35 * f < 0.62 || excluded(x, z) || inSR(x, z)) continue;
-          const h = (0.22 + r4 * 0.2) * (0.7 + 0.5 * f); zel.add(x, q[1], z, RU() * 70, h * (1.9 + r1 * 0.8), h * 1.25, tone(r4, r1, 1.12)); nPod[0]++; }
         for (let n = 5 * dU; n > 0; n--) { const r1 = RU(), r2 = RU(), r3 = RU(), r4 = RU(); if (n < 1 && r1 > n) continue;
           const g = r2 ** 1.5, q = PtF(i + r3, side * (bar + 0.7 + 21 * g), 0), x = q[0], z = q[2], c = vrLC(x, z);
           const p = (c === 1 ? 0.95 : c === 2 ? 0.8 : c === 3 ? 0.34 : c === 0 ? 0.3 : c === 6 ? 0.12 : c === 7 ? 0.06 : 0) * sstep(0.22, 0.55, P.n4(x * 1.9 - 17, z * 1.9 + 3)); if (r4 > p) continue;
@@ -1532,7 +1620,7 @@
         for (let zz = za; zz < za + Lt - 0.01; zz += SB) for (let xx = xa; xx < xa + Lt - 0.01; xx += SB) { const r1 = RU(), r2 = RU(), r3 = RU(), r4 = RU(), x = xx + r1 * SB, z = zz + r2 * SB, hd = vrDist(x, z); if (hd > LOD.radius(150) || vrLC(x, z) !== 0) continue;
           if (r3 > 0.8 * sstep(0.34, 0.66, P.n3(x * 1.7 + 40, z * 1.7 - 12)) || excluded(x, z) || inSR(x, z) || stNear(x, z).d < 1.6 || caSlope(x, z) > 1.7) continue; const nn = vrNear(x, z), b = bankAt(x, z); if (nn.i < 0 || nn.dd < 2.4 || b.face) continue;
           const h = 0.45 + r4 * r4 * 1.1, k = 0.62 + r2 * 0.24; tk[4].add(x, caGround(x, z) + b.up - 0.1, z, r1 * 90, h * (1.25 + r3 * 0.5), h, [k * 1.04, k, k * 0.94]); nPod[3]++; } } }
-    { const n0 = root.children.length; pod.addTo(root, false); zel.addTo(root, false); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; m.name = 'ella-podrast'; m.userData.rob = true; } }   // (rob: the animals go through it)
+    { const n0 = root.children.length; pod.addTo(root, false); for (let k = n0; k < root.children.length; k++) { const m = root.children[k]; m.name = 'ella-podrast'; m.userData.rob = true; } }   // (rob: the animals go through it)
     const PALMS = LOD.tier > 0 ? [8, 9] : [];   // (above NIZKA the palms cast the shade of their own fronds)
     {   // every other tree casts the shadow of one coarse crown (IChunks' shadow copy, 8 faces), all kinds together in one mesh per square instead of one per kind (some 30 calls fewer in the hairpins); the shrubs and the tufts cast none
       const box = (g) => { const p = g.attributes.position, c = g.attributes.color, b = [0, 9, -9]; for (let i = 0; i < p.count; i++) if (c.getY(i) > c.getX(i) * 1.08 && c.getY(i) > c.getZ(i) * 1.08) { b[0] = Math.max(b[0], Math.abs(p.getX(i)), Math.abs(p.getZ(i))); b[1] = Math.min(b[1], p.getY(i)); b[2] = Math.max(b[2], p.getY(i)); } return b; };   // (a kind's green crown: its half width, foot and top)
@@ -1621,6 +1709,35 @@
     API.ROCK_SMOOTH = false;   // (the shared verge's stones and cones keep their flat faces: eBlades knows them by those)
     if (World.ext && World.ext.goreRob) World.ext.goreRob({ excluded, inSR: (x, z) => inSR(x, z) || naBetonu(x, z), root, out }, 'ella', { gH: bkGround, slope: caSlope, bad: (x, z) => stNear(x, z).d < 4 || bankAt(x, z).face });   // (the roadside ground for the chase camera: js/world-chase-bt12.js)
     const nBil = eBlades(root, matV, plM);
+    /* ---- the verge's tufts (P18, 1. 1. 2027; Commons photographs Madolsima_srilanka_01, Riverston_road, Misty_scenery_at_Ohiya): grass, herbs, ferns and tall
+       grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
+       one kind for some metres, then the next, with gaps where the soil shows ---- */
+    { const RG = rng(5911), L = [], RM = [50, 76, 94][LOD.tier], dn = [1.8, 3, 3.6][LOD.tier], TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
+      const tuft = (f, o, y, h, gap) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || excluded(x, z) || inSR(x, z) || naBetonu(x, z) || stNear(x, z).d < 1.2) return;
+        const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
+        const k = sh ? (t < 0.4 ? 3 : t < 0.66 ? 1 : 0) : t < 0.36 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
+        L.push([RM * lerp(1, 0.42, RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
+      const some = (n, fn) => { for (; n > 0; n--) { const r = RG(); if (n >= 1 || r < n) fn(); } };
+      for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; if (deck(i, side)) continue; let bank = false;
+        some((o1 - o0) * T.ds * dn, () => { const g = Math.pow(RG(), 0.8), o = lerp(o0, o1, g); tuft(i + RG(), side * o, vergeAt(i, side, o) - 0.03, lerp(0.2, 0.46, g) * (0.75 + RG() * 0.5), 0.5 - 0.25 * g); });
+        for (const k of [2 * i, 2 * i + 1]) { const e = BP[si][k]; if (!e || !(e.h >= 0.8)) continue; bank = true;
+          some(dn * 0.7, () => { const o = e.P[0][0] - 0.3 + RG() * 0.42; tuft(k / 2 + RG() * 0.5, side * o, Math.min(e.P[0][1], vergeAt(i, side, o)) - 0.04, 0.38 + RG() * 0.5, 0.3); });
+          some(dn * 0.5, () => tuft(k / 2 + RG() * 0.5, side * (e.P[5][0] + RG() * 0.4), e.P[5][1] - 0.08, 0.35 + RG() * 0.4, 0.3)); }
+        if (!bank) some(dn * (bk[si][i] ? 0.5 : 1.5), () => { const o = bar + 0.5 + RG() * (bk[si][i] ? 0.2 : 1.3); tuft(i + RG(), side * o, vergeAt(i, side, o) - 0.05, 0.5 + RG() * 0.45, 0.25); }); }
+      eRobMesh(root, out, eTravaMat(cut), L, RG); nPod[0] = L.length; }
+    // The strip of dead leaves and grit on both edges of the asphalt: most under the trees, little in the built-up stretches, none on the bridges and in the mouths of the side roads
+    { const lis = eListMat(), pos = [], nor = [], uv = [], li = [], ix = [[], []], OO = [w - 0.18, w + 0.02, w + sw, w + sw + 0.5], LY = [0.014, 0.018, -0.008];
+      for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br : T.bl, D = new Float32Array(N), B = new Float32Array(N);
+        for (let i = 0; i < N; i++) { const p = Pt(i, side * (w + 0.4), 0), q = Pt(i, side * (w + 3), 0), c = vrLC(q[0], q[2]); if (onBr[i] || inSR(p[0], p[2])) continue;
+          D[i] = clamp([0.72, 1, 0.9, 0.42, 0.75, 0.6, 0.62, 0.68][c] * (0.6 + 0.9 * sstep(0.3, 0.72, P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11))), 0, 1); B[i] = c === 1 || c === 2 ? 0.84 : 1; }
+        for (let i = 0; i < N; i++) { OO.forEach((o, k) => { const d = k > 2 ? Math.min(o, bar[i] - 0.06) : o; pos.push(...Pt(i, side * d, k > 2 ? vergeAt(i, side, d) + 0.012 : LY[k])); nor.push(0, 1, 0); uv.push((i * T.ds + si * 2.7) / 6, (si + clamp((o - OO[0]) / (OO[3] - OO[0]), 0.01, 0.99)) * 0.5); li.push(B[i], D[i]); });
+          if (i < N - 1 && D[i] + D[i + 1] > 0.05) for (let k = 0; k < 3; k++) { const a = (si * N + i) * 4 + k, b = a + 4; ix[si].push(i, ...(si ? [a, a + 1, b + 1, a, b + 1, b] : [a, b + 1, a + 1, a, b, b + 1])); } } }
+      const at = { position: new THREE.Float32BufferAttribute(pos, 3), normal: new THREE.Float32BufferAttribute(nor, 3), uv: new THREE.Float32BufferAttribute(uv, 2), eLi: new THREE.Float32BufferAttribute(li, 2) };
+      for (let s0 = 0; s0 < N; s0 += 60) { const I = [], V = new THREE.Vector3(), lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = new THREE.Vector3(-1e9, -1e9, -1e9);   // (one set of points for the whole road, a mesh for every 120 m)
+        for (const X of ix) for (let k = 0; k < X.length; k += 7) if (X[k] >= s0 && X[k] < s0 + 60) for (let q = 1; q < 7; q++) { const v = X[k + q]; I.push(v); V.set(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); lo.min(V); hi.max(V); }
+        if (!I.length) continue;
+        const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(I); g.boundingBox = new THREE.Box3(lo, hi); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+        const m = new THREE.Mesh(g, lis); m.name = 'ella-list'; m.receiveShadow = true; m.userData.noAO = true; m.matrixAutoUpdate = false; root.add(m); } }
     // NIZKA: js/telefon-spoj.js joins the still meshes of one name within 600 m, and where the road winds back beside itself such a piece also draws what the
     // camera does not see (80 of 190 thousand vertices in the hairpins): with a name of their own per square of SQ m the pieces stay short
     if (!(LOD.tier > 0)) { const SQ = 450, c = new THREE.Vector3(); scene.traverse((m) => { if (!m.isMesh || m.isInstancedMesh || (m.name && m.name !== 'ella-breg') || Object.keys(m.userData).length) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
