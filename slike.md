@@ -60,3 +60,15 @@ Stavbe in tla, ki so po 2. krogu najbolj odstopali od javnega zračnega posnetka
 | Uraniastrasse, 5410 m | polžasta klančina parkirne hiše med drevesi (levo) | ![prej](k3-5410-prej.jpg) | ![potem](k3-5410-potem.jpg) |
 | Utoquai, 180 m | široka ravno strižena živa meja v dveh vrstah | ![prej](k3-0180-prej.jpg) | ![potem](k3-0180-potem.jpg) |
 | start, 5 m | široka živa meja z nišo za klopi | ![prej](k3-0005-prej.jpg) | ![potem](k3-0005-potem.jpg) |
+
+## P18: 4. krog
+
+Teren ob cesti, drevesa in strehe po javnem modelu površja in zračnem posnetku; prej = 3. krog.
+
+| Mesto | Kaj je novo | Prej | Potem |
+|---|---|---|---|
+| Bergstrasse, 2590 m | ravna streha hiše v zavoju (prej rdeča dvokapna), zid in strmina ob cesti desno | ![prej](k4-2590-prej.jpg) | ![potem](k4-2590-potem.jpg) |
+| Seilergraben, 4180 m | oporni zid do 10 m pod ulico desno, pred njim stopnice | ![prej](k4-4180-prej.jpg) | ![potem](k4-4180-potem.jpg) |
+| Seilergraben, 4340 m | klančina med cesto in ulico nad zidom | ![prej](k4-4340-prej.jpg) | ![potem](k4-4340-potem.jpg) |
+| Neumühlequai, 4740 m | platane nagnjene nad cesto in reko | ![prej](k4-4740-prej.jpg) | ![potem](k4-4740-potem.jpg) |
+| Bahnhofstrasse, 6030 m | drevesa na pravem mestu ob hišah | ![prej](k4-6030-prej.jpg) | ![potem](k4-6030-potem.jpg) |
