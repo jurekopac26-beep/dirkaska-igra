@@ -18,6 +18,7 @@
      drawn as before, so the spectators elsewhere are the same (rocks and tufts may take the room of the rows left out). */
   let pkSkip = false;
   const PK_VRH = 63;   // (spectators at the paved road's summit: as many as stood there in the rows)
+  const PK_ZEL = 1.0;   // (P18: how much of the June green below is laid over the asphalt road's ground; 0: the hues of the satellite's August and September)
   let PK_REDKO = false, PK_LEPO = false, PK_NIZ = false;   // (set for the build under way, below; PK_NIZ: these two roads on NIZKA, their materials' cheaper way, pkNizka)
   const pkRedko = (x, z) => { if (!PK_REDKO || crH(Math.round(x * 4), Math.round(z * 4), 77) >= 0.5) return false; const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), i = pkNear(x, z).i; Object.assign(PKN, a); Object.assign(PKNM, b); if (i < 0) return false; const d = i * T.ds - T.startS; return d >= 2700 && d < 3450; };   // this spot stays empty (pkNear's shared answer is put back: callers hold on to it)
   const plDd = (x, z) => { const a = Object.assign({}, PKN), b = Object.assign({}, PKNM), q = pkNear(x, z), r = q.i >= 0 ? q.dd : 1e9; Object.assign(PKN, a); Object.assign(PKNM, b); return r; };   // (how far from the road; the caller's last answer of pkNear stays)
@@ -378,6 +379,15 @@
       pkPt = mix( mix( pkPt, mix( vec3( 1.125, 0.98, 0.81 ), vec3( 1.08, 0.995, 0.8 ), smoothstep( 0.4, 0.6, pkPm ) ) * ( 0.62 + 0.4 * pkK1.r ), smoothstep( 215.0, 245.0, vPkY ) ), vec3( 0.93, 0.87, 0.66 ) * ( 0.52 + 0.42 * pkK1.r ), pkTf * 0.8 );
       vec3 pkPa = mix( mix( pkPv, vec3( 1.135, 0.98, 0.85 ) * pkPl, 0.7 + 0.1 * smoothstep( 225.0, 300.0, vPkY ) ), pkPt * pkPl, pkPu * 0.9 );
       diffuseColor.rgb = mix( diffuseColor.rgb, mix( pkPa, pkPg * pkPl, pkPf * ( 0.85 - 0.45 * skM ) ) / max( vColor, vec3( 0.05 ) ), pkPo );
+      // (P18, bolj zelena tla: the user's answers 56 and 66) the race is run at the end of June, when the grass is green; the hues above come from the satellite's August and September, when it is dry. Grass over the verges, the clearings,
+      // the floor of the forest and the turf above the trees, with the needles, the gravel and the stones showing through it: least of it in the belt of gravel at ~3600-3750 m, next to none below the summit
+      if ( pkZel > 0.0 ) {
+        vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );
+        float pkZa = smoothstep( 80.0, 245.0, vPkY ), pkZc = ( 0.84 - 0.1 * smoothstep( 205.0, 250.0, vPkY ) + 0.1 * smoothstep( 264.0, 316.0, vPkY ) ) * ( 1.0 - 0.9 * smoothstep( 362.0, 408.0, vPkY ) ) * ( 1.0 - 0.6 * smoothstep( 0.4, 0.9, vCover.x ) ) * ( 1.0 - 0.55 * skM );
+        float pkZm = smoothstep( -0.085, 0.085, 0.5 + 0.27 * ( pkZc - 0.5 ) - pkPm * 0.85 - pkZt.b * 0.15 - ( pkK1.r - 0.7 ) * 0.2 ) * pkPo * ( 1.0 - 0.85 * pkQ ) * ( 1.0 - pkBm ) * pkZel;
+        vec3 pkZh = mix( mix( vec3( 0.8, 1.14, 0.72 ), vec3( 0.95, 1.085, 0.68 ), smoothstep( 0.42, 0.58, pkZt.b * 0.35 + pkK2.r * 0.25 + pkK1.b * 0.4 ) ), mix( vec3( 0.92, 1.085, 0.7 ), vec3( 1.03, 1.04, 0.69 ), smoothstep( 0.42, 0.58, pkZt.b * 0.5 + pkK1.b * 0.5 ) ), pkZa );
+        diffuseColor.rgb = mix( diffuseColor.rgb, pkZh * pkPl * ( 0.5 + 0.66 * pkZt.r ) * ( 1.0 - 0.1 * pkZa ) / max( vColor, vec3( 0.05 ) ), 0.92 * min( pkZm, 1.0 ) ); pkE *= 1.0 - 0.5 * min( pkZm, 1.0 );
+      }
       diffuseColor.rgb *= 1.0 - 0.15 * smoothstep( 310.0, 390.0, vPkY ) * ( 1.0 - smoothstep( 0.82, 0.95, pkSb ) );   // (P18: bare gravel near the summit is darker than it was drawn: Sentinel-2 luma 102-112 against 130 in the valley; snow keeps its white)
       #if NUM_DIR_LIGHTS > 0
       diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.1, 1.045, 0.985 ), pkSp * ( 1.0 - pkSc ) * smoothstep( 0.6, 1.1, max( pkLs.r, max( pkLs.g, pkLs.b ) ) ) );
@@ -463,6 +473,7 @@
     ['float pkSh = pkSn > 0.0 ? texture2D( pkRub, pkSu ).b * 0.7 + texture2D( pkRub, pkSv ).b * 0.3 : 0.0;', 'float pkSh = 0.0, pkSg = 0.0; if ( pkSn > 0.0 ) { pkSg = 0.5; if ( pkBd > 0.0 ) pkSg = mix( pkSg, texture2D( pkRub, pkSv ).b, pkBd ); pkSh = texture2D( pkRub, pkSu ).b * 0.7 + pkSg * 0.3; }'],
     ['float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b * 0.3;',
       'float pkSd = pkSh - texture2D( pkRub, pkSu + pkSo * mat2( 0.26, 0.09, -0.2, 0.58 ) ).b * 0.7 - pkSg * 0.3; if ( pkBl > 0.0 ) pkSd += pkBl * 0.3 * ( pkSg - texture2D( pkRub, pkSv + pkSo * mat2( 0.8, 0.28, -0.5, 1.5 ) ).b );'],
+    ['vec4 pkZt = texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 );', 'vec4 pkZt = vec4( 0.7, 0.2, 0.5, 1.0 ); if ( pkBl > 0.0 ) pkZt = mix( pkZt, texture2D( pkRub, vUv * mat2( 3.1, 1.3, -1.3, 3.1 ) + 0.3 ), pkBl );'],
     ['if ( pkQ > 0.0 ) {', 'if ( pkQ * pkBd > 0.0 ) {'],
     ['pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pkQ ); }', 'pkE = mix( pkE, pkD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ) * pkBd, pkQ ); }'],
     ['vec4 skR = texture2D( pkRub, skU * 1.09 ), skR2 = texture2D( pkRub, skU * mat2( 0.37, 0.22, -0.22, 0.37 ) + 0.37 );', 'vec4 skR = pkK1, skR2 = pkK2;'],
@@ -560,12 +571,12 @@
     // Glints: bright, near-white ground (snow, ice; the winter's snow too) sparkles where the map's sparse b dots, shifted with the view, face the sun
     const t = pkTex(), m = new THREE.MeshLambertMaterial({ map: t, vertexColors: true }), mean = pkGMean.toFixed(3);
     m.userData.tone = pkGMean;   // (its map holds numbers, not a picture: how much of the vertex colour is left on average, for the earth the wheels carry off, js/render.js mudSteps)
-    const lit = PK_LEPO, niz = lit ? PK_NIZ : !!lo;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
-    m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.uSk = { value: pkSkalTex() }; sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; sh.uniforms.pkKamT = { value: pkBlokTex() }; }
+    const lit = PK_LEPO, niz = lit ? PK_NIZ : !!lo, zel = PK_REDKO ? PK_ZEL : 0;   // (Pikes Peak on asphalt only, below; every other road that takes this material keeps its shader and its key, which js/world-realizem3.js looks for)
+    m.onBeforeCompile = (sh) => { if (lit) { sh.uniforms.uSk = { value: pkSkalTex() }; sh.uniforms.pkFill = { value: 2.0 }; sh.uniforms.pkRub = { value: pkRubTex() }; sh.uniforms.pkZel = { value: zel }; sh.uniforms.pkKamT = { value: pkBlokTex() }; }
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (lit ? 'attribute vec2 cover;\nvarying vec2 vCover;\n' : '') + 'attribute float steep;\nvarying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (lit ? 'vCover = cover; ' : '') + 'vSteep = steep; vPkY = position.y;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPkN = transformedNormal;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvPkV = -mvPosition.xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? (niz ? '#define PK_NIZKA\n' : '') + 'uniform float pkFill;\nuniform sampler2D pkRub;\nuniform sampler2D pkKamT;\nuniform sampler2D uSk;\nvarying vec2 vCover;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + (lit ? (niz ? '#define PK_NIZKA\n' : '') + 'uniform float pkFill;\nuniform float pkZel;\nuniform sampler2D pkRub;\nuniform sampler2D pkKamT;\nuniform sampler2D uSk;\nvarying vec2 vCover;\n' : '') + 'varying float vSteep;\nvarying float vPkY;\nvarying vec3 vPkN;\nvarying vec3 vPkV;').replace('#include <map_fragment>', [
         'float pkE = 0.0, pkSc = step( 1.5, vSteep ), pkSt = min( vSteep, 1.0 ), pkW = smoothstep( 0.76, 0.9, min( vColor.r, min( vColor.g, vColor.b ) ) * mix( 1.0, ' + mean + ', pkSc ) );   // pkW: snow',
         '#ifdef USE_MAP',
         '  vec4 pkT = texture2D( map, vUv );',
@@ -597,7 +608,7 @@
         '#endif'].join('\n'));
       if (niz) sh.fragmentShader = pkZamenjaj(sh.fragmentShader, lit ? pkNizkaL(mean) : pkNizkaT);
     };
-    m.customProgramCacheKey = () => (lit ? 'pkGround18' : 'pkGround2') + (niz ? 'n' : '');
+    m.customProgramCacheKey = () => (lit ? 'pkGround19' : 'pkGround2') + (niz ? 'n' : '');
     return m;
   }
   function pkAtlas(cps) {   // text boards (8 rows of 1024 x 128): START, CILJ, CP1-CP4 with altitude, the summit sign, the paddock banner
@@ -706,11 +717,11 @@
         { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
           ${red ? 'if ( pkC > 3.5 && pkC < 4.5 && position.y > 236.0 ) vUv = vec2( uv.x + 0.5, 0.503 + 0.492 * ( uv.y - ( uv.y < 0.75 ? 0.503 : 0.756 ) ) / 0.239 );' : ''}   // (P18, 3. krog: the willows above the trees are low mats of small leaves, the picture of cell 6: the shrub of cell 4 lying there read as a lobed leaf)
           float pkH = ${red ? 'smoothstep( 170.0, 250.0, position.y )' : '0.0'};
-          vec4 pkU = pkC < 1.5 ? vec4( 0.94, 1.04, 0.84, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( mix( vec3( 0.98, 1.03, 0.82 ), vec3( 1.01, 1.01, 0.8 ), pkH ), mix( 0.4, 0.82, pkH ) ) : pkC < 5.5 ? mix( vec4( 1.0, 1.035, 0.77, 0.75 ), vec4( 1.07, 1.005, 0.74, 0.85 ), smoothstep( 150.0, 240.0, position.y ) ) : pkC < 6.5 ? vec4( 1.03, 1.0, 0.8, 0.6 ) : vec4( 0.0 );
+          vec4 pkU = pkC < 1.5 ? vec4( 0.94, 1.04, 0.84, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? ${red ? 'vec4( mix( vec3( 0.82, 1.13, 0.64 ), vec3( 0.88, 1.1, 0.68 ), pkH ), mix( 0.7, 0.85, pkH ) )' : 'vec4( mix( vec3( 0.98, 1.03, 0.82 ), vec3( 1.01, 1.01, 0.8 ), pkH ), mix( 0.4, 0.82, pkH ) )'} : pkC < 5.5 ? ${red ? 'mix( vec4( 0.84, 1.12, 0.62, 0.9 ), vec4( 0.95, 1.07, 0.64, 0.9 ), smoothstep( 150.0, 260.0, position.y ) )' : 'mix( vec4( 1.0, 1.035, 0.77, 0.75 ), vec4( 1.07, 1.005, 0.74, 0.85 ), smoothstep( 150.0, 240.0, position.y ) )'} : pkC < 6.5 ? ${red ? 'vec4( 0.88, 1.1, 0.62, 0.8 )' : 'vec4( 1.03, 1.0, 0.8, 0.6 )'} : vec4( 0.0 );
           vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) );
           // above the trees the tufts, mats and willows are pale and dry, about as light as the gravel they stand in (plSlama keeps their vertex colours dark, for the same tool)
           if ( pkC > 3.5 && pkC < 6.5 ) vColor *= 1.0 + ( pkC < 4.5 ? 0.3 * pkH : pkC < 5.5 ? 0.62 + 0.28 * pkH : 0.12 * pkH ) * ( 1.0 - smoothstep( 0.35, 0.9, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) ) ); }`); };
-    m.customProgramCacheKey = () => (red ? 'pkListje6' : 'pkListje4') + (niz ? 'n' : ''); return m;
+    m.customProgramCacheKey = () => (red ? 'pkListje7' : 'pkListje4') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   const plNizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
@@ -3554,19 +3565,21 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPkC;').replace('#include <color_fragment>', 'diffuseColor.rgb *= vPkC;')
         .replace('( gl_FrontFacing ) ? vLightFront : vLightBack', 'vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack', 'vIndirectFront');   // (both sides of a blade lit alike)
     };
+    const pkZG = PK_REDKO ? 'if ( plC > 3.5 ) vPkC = mix( vPkC, dot( vPkC, vec3( 0.3, 0.59, 0.11 ) ) * mix( vec3( 0.82, 1.12, 0.64 ), vec3( 0.95, 1.07, 0.66 ), smoothstep( 190.0, 290.0, iP.y ) ), 0.85 * pkSu );   // (P18: green at the end of June)' : '';
     if (plV) { const f0 = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uPl = { value: plTex() };
       sh.vertexShader = sh.vertexShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nvarying vec4 vPlP;').replace('iA, smoothstep( 0.5, 0.85, pkH ) * pkFl )', 'iA, 0.0 )').replace('iC * ( 0.5 + 0.8 * pkH ) + vec3( 0.1, 0.08, 0.0 ) * pkH', 'iC * ( 0.84 + 0.3 * pkH ) + vec3( 0.04, 0.035, 0.02 ) * pkH')
         .replace('float pkH = mix( aB.x, aQ.w, pkF ), pkC = cos( iP.w ), pkS = sin( iP.w );', 'vec2 pkRt = normalize( vec2( viewMatrix[ 0 ][ 0 ], viewMatrix[ 2 ][ 0 ] ) ); float pkH = aB.x, pkYw = ( fract( iP.w * 3.7 ) - 0.5 ) * 0.7, pkC = pkRt.x * cos( pkYw ) - pkRt.y * sin( pkYw ), pkS = pkRt.x * sin( pkYw ) + pkRt.y * cos( pkYw );')   // (P18: turned to the camera: crossed cards were seen from above as the arms of a star)
         .replace('transformed += iP.xyz;', [
         'transformed += iP.xyz;',
         'float plC = pkK < 0.5 ? 5.0 : pkK < 1.5 ? ( iP.y > 236.0 ? 6.0 : 4.0 ) : pkK < 2.5 ? 5.0 : pkK < 3.5 ? 3.0 : 6.0;   // (grass, shrub, above the trees a low mat of willow, flower spikes, suckers and cushions)',
+        pkZG,
         'vPlP = vec4( mix( vec3( dot( iA, vec3( 0.33 ) ) ), iA, 0.85 ), pkK > 3.5 ? 2.0 : pkFl * pkH );   // (P18, 3. krog: the petals, and where on the plant they sit)',
         'vPlU = vec2( ( mod( plC, 4.0 ) + 0.02 + 0.96 * abs( aB.w - step( 0.5, fract( pkSd * 7.0 ) ) ) ) / 4.0, ( pkK > 2.5 && pkK < 3.5 ? 0.09 + 0.88 * aB.x : plC < 4.5 ? 1.52 + 0.47 * aB.x : plC > 5.5 ? 1.01 + 0.98 * aB.x : 1.006 + 0.478 * aB.x ) / 2.0 ); if ( plC > 3.5 && plC < 4.5 || plC > 5.5 ) transformed.y += 0.28 * iS.x * pkVis;   // (the cell\'s lower half: the plant from the side; P18: the low shrubs and cushions the upper one, the patch from above, lifted clear of the ground that cut them off in a straight line; the suckers the round crown of cell 3; every other one mirrored)'].join('\n'));
       sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vPkC;', 'varying vec3 vPkC;\nvarying vec2 vPlU;\nvarying vec4 vPlP;\nuniform sampler2D uPl;').replace('diffuseColor.rgb *= vPkC;', ['vec4 plT = texture2D( uPl, vPlU ); if ( plT.a < 0.42 ) discard; vec3 plB = vPkC * plT.r * vec3( 1.18, 1.1, 1.1 );',
         'if ( vPlP.a > 0.35 ) { vec2 plG = vPlU * vec2( 4.0, 2.0 ) * ( vPlP.a > 1.5 ? 2.6 : 3.6 ), plD = floor( plG ); float plR = fract( sin( dot( plD, vec2( 12.9898, 78.233 ) ) ) * 437.585 );',
         '  plB = mix( plB, vPlP.rgb * ( 0.75 + 0.35 * plT.r ), ( 1.0 - smoothstep( 0.3, 0.44, length( fract( plG ) - 0.5 - 0.4 * ( vec2( plR, fract( plR * 17.0 ) ) - 0.5 ) ) ) ) * step( 0.12, plR ) * smoothstep( 0.35, 0.5, vPlP.a ) ); }   // (small heads among the leaves: the whole top of a card in the petals\' colour stood there like a violet bird)',
         'diffuseColor.rgb *= plB;'].join('\n')); }; }
-    mat.customProgramCacheKey = () => plV ? 'pkVegL5' : 'pkVeg';
+    mat.customProgramCacheKey = () => plV ? (pkZG ? 'pkVegL7' : 'pkVegL5') : 'pkVeg';
     const mesh = new THREE.Mesh(base, mat); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.name = 'pkVeg'; root.add(mesh);
     // refill when the point the camera looks at (its ray to the ground; not far ahead of a low camera) is 5 m from the last refill's; the new pieces are drawn from
     // the next frame (their buffers go up to the GPU before it draws: count and data stay in step), the shrinking from where the camera looks in every frame
