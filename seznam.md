@@ -186,3 +186,5 @@ Spori 05.27: #685 z vsemi vejami garaže (P1, P2, P2c, P2d, P2j), P2c x P2j, P2c
 05.51: P21 testi zeleni; P2+P2b+P2g predano 0b203ee2c (ZA NALAGANJE). Zdaj #685, P2c in P2j združijo P2; P2 dela P2h, nato špice v garaži, nato P9. Mã Pí Lèng P14 in P26 končana (ec74ab184), 1. krog teče.
 
 05.52: P2d predano 76d116b30, seja arhivirana; P7 in P10 zagnana v eni seji. Naprej N1 do N4, nato proge (bikernieki, buriram, canaries, caracoles, chamarel ...), nato motorji P2e.
+
+06.05: P22 s P13 predano ffad63ae9, seja arhivirana; N1 in N2 zagnana v eni seji. P11 skupna koda + Pikes + Chapman narejeni (284788b04), nadaljuje druge proge. Čakajo uporabnika: Montréal, Spa (2e13e8313), Bâlea, Pikes makadam, promet P24. Naprej N3, N4, nato proge, nato motorji.
