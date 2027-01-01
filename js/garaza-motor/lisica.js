@@ -1,2 +1,2 @@
-/* LISICA: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* LISICA: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['lisica'] = null;

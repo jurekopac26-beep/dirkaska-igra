@@ -3,10 +3,11 @@
      node tests/garaza-motor.test.js            vsa vozila
      node tests/garaza-motor.test.js <id> …     samo našteta; izpiše lego in velikost vsakega dela
    Za vsako vozilo z motorjem: pri zaprti haubi noben del ne sega iz odprtine v karoseriji, vsi deli s klikom so tu (dve vzmeti),
-   vidni in dovolj veliki, brez opozoril, v meji oglišč. Za vsa skupaj: seznam je popoln, vsaka datoteka je samo za svoje vozilo,
+   vidni in dovolj veliki, brez opozoril, v meji oglišč; motorni prostor je kot v pravem avtu (stene in dno, nič nad robom blatnikov
+   in maske, noben del ne lebdi, hladilnik stoji za masko). Vozilo z datoteko null ima samodejni motor in izpolni ista merila. Za vsa skupaj: seznam je popoln, vsaka datoteka je samo za svoje vozilo,
    in tudi samodejna postavitev (M.samodejno) v nobenem vozilu ne sega iz karoserije. */
 'use strict';
-const fs = require('fs'), path = require('path'), Z = require('./lib/garaza-motor.js').nalozi();
+const fs = require('fs'), path = require('path'), L = require('./lib/garaza-motor.js'), Z = L.nalozi();
 const izbrani = process.argv.slice(2).filter(a => a[0] !== '-'), vsa = !izbrani.length, MEJA = 45000;
 let ok = 0, slabo = 0; const check = (n, v, d) => { if (v) ok++; else slabo++; if (!v || !vsa) console.log((v ? 'OK   ' : 'FAIL ') + n + (d ? ' — ' + d : '')); };
 const VSI = ['filter_zraka', 'turbo', 'cip', 'akumulator', 'vzmeti'], EV = ['cip', 'akumulator', 'vzmeti'];
@@ -22,15 +23,16 @@ let svojih = 0, brez = [];
 for (const id of vsa ? Z.seznam : izbrani) {
   if (!Z.seznam.includes(id)) { check(id + ': na seznamu', false); continue; }
   const v = Z.vozilo(id), nacrt = Z.nacrt(id);
-  if (!v) { brez.push(id); check(id + ': brez odprtine pod haubo, zato ostane null', !nacrt); continue; }
+  if (!v) { brez.push(id); check(id + ': brez izmerljive odprtine pod haubo, zato ostane null', !nacrt); continue; }
   const el = v.M.sndP && v.M.sndP.kind === 'ev' ? EV : VSI, odp = Z.GM.odprtina(v);
-  if (vsa) { const r = Z.GM.sestavi(Z.THREE, Object.assign({}, v, { odp, nacrt: (M) => M.samodejno() })), q = r && Z.GM.pregled(Z.THREE, r, []); const n = q ? q.napake.filter(n => /zunaj odprtine/.test(n)) : []; check(id + ': samodejna postavitev ne sega iz karoserije', !n.length, n.join('; ')); }
-  if (!nacrt) { if (!vsa) check(id + ': datoteka je še prazna (null)', true); continue; }
-  svojih++; const r = Z.GM.sestavi(Z.THREE, Object.assign({}, v, { odp, nacrt }));
+  if (vsa && nacrt) { const r = Z.GM.sestavi(Z.THREE, Object.assign({}, v, { odp, nacrt: (M) => M.samodejno() })), q = r && Z.GM.pregled(Z.THREE, r, []); const n = q ? q.napake.filter(n => /zunaj odprtine/.test(n)) : []; check(id + ': samodejna postavitev ne sega iz karoserije', !n.length, n.join('; ')); }
+  if (nacrt) svojih++; else if (!vsa) console.log('     datoteka je še prazna (null): samodejni motor');
+  const r = Z.GM.sestavi(Z.THREE, Object.assign({}, v, { odp, nacrt }));
   if (!r) { check(id + ': motor je sestavljen', false); continue; }
   const q = Z.GM.pregled(Z.THREE, r, el), ven = q.napake.filter(n => /zunaj odprtine/.test(n)), drugo = q.napake.filter(n => !/zunaj odprtine/.test(n));
   check(id + ': pri zaprti haubi noben del ne sega iz karoserije', !ven.length, ven.join('; '));
   check(id + ': vsi deli s klikom so tu, vidni in dovolj veliki', !drugo.length, drugo.join('; '));
+  const pr = L.prostor(Z, v, r); check(id + ': motorni prostor je kot v pravem avtu', !pr.length, pr.join('; '));
   check(id + ': dve vzmeti', r.deli.filter(d => d.el === 'vzmeti').length === 2);
   check(id + ': motor je narisan', r.deli.some(d => d.ime === 'motor' && d.s >= 0.6), (r.deli.find(d => d.ime === 'motor') || { s: 'ni ga' }).s + '');
   check(id + ': brez opozoril', !r.opozorila.length, r.opozorila.join('; '));

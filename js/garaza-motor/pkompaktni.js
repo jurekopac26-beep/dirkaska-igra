@@ -1,2 +1,2 @@
-/* KARAVAN: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* KARAVAN: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['pkompaktni'] = null;

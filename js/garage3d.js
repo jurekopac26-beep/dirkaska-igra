@@ -7880,7 +7880,7 @@ const Garage3D = (function () {
     const xc = (L.hx + L.fx) / 2, T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
     g.matrix.multiply(T(xc, L.yb, 0)).multiply(new THREE.Matrix4().makeScale(s, s, s)).multiply(T(-xc, -L.yb, 0));
     return Object.assign({}, L, { hx: xc + (L.hx - xc) / s, fx: xc + (L.fx - xc) / s, z: L.z / s, ye: L.yb + (L.ye - L.yb) / s }); }
-  // the vehicle's own engine (js/garaza-motor/<id>.js, docs/motorji.md), laid in its own opening; without a file of its own: the bay as it was
+  // the vehicle's own engine (js/garaza-motor/<id>.js, docs/motorji.md), laid in its own opening, with walls and a floor; an empty file (null): an automatic engine of its kind; no opening to measure: the bay as it was
   const MOT = { A: null, C: null };   // (the body's simple engine hidden meanwhile: its corners [index, x, y, z …] gathered in one point)
   const motOn = (cv) => typeof GarazaMotor !== 'undefined' && GarazaMotor.vklop && !!cv && !!cv.M && GarazaMotor.ima(cv.M.id) && !!cv.v && !!cv.v.body;
   function motIn(cv) { const G = cv.v.body.geometry, U = G && G.userData; return !U || !G.attributes || G.index || typeof Core === 'undefined' ? null : GarazaMotor.vhod(U, cv.M, G.attributes.position.array, Core.partsOf(cv.M), (cv.v.kit || {}).dead || {}); }

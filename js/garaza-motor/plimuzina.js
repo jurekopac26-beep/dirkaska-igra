@@ -1,2 +1,2 @@
-/* LIMUZINA: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* LIMUZINA: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['plimuzina'] = null;

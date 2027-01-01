@@ -1,2 +1,2 @@
-/* KAZE RS: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* KAZE RS: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['kaze'] = null;

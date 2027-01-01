@@ -1,2 +1,2 @@
-/* GOZDAR: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* GOZDAR: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['gozdar'] = null;

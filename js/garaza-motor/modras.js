@@ -1,2 +1,2 @@
-/* MODRAS V10: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* MODRAS V10: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['modras'] = null;

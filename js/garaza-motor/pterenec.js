@@ -1,2 +1,2 @@
-/* TERENEC: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* TERENEC: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['pterenec'] = null;

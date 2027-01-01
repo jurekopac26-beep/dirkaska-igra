@@ -1,6 +1,6 @@
 // Slike motorjev vozil v garaži (docs/motorji.md), prej in potem, z odprto in zaprto haubo; en ukaz za eno ali več vozil:
 //   node tools/motor-slike.mjs <id> [id …] [--mapa mapa] [--samo potem]        (--vsi: vsa vozila v garaži)
-// Za vsako vozilo nastane <id>.jpg: levo prej, desno potem; vrste: odprta hauba poševno, odprta od zgoraj, zaprta hauba, zaprta z vrisanimi
+// Za vsako vozilo nastane <id>.jpg: levo prej, desno potem; vrste: odprta hauba poševno, od strani (nizko), od zgoraj, zaprta hauba, zaprta z vrisanimi
 // deli (kar se tu vidi skozi pločevino, štrli), poleg tega pa še posamezne slike <id>-prej-odprta.jpg, <id>-potem-odprta.jpg …
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,15 +36,16 @@ try {
         const dx = Q ? sred().x - c.x : 0, sg = Math.abs(dx) > 0.05 ? -Math.sign(dx) : sg0;   // (kamera na strani, kjer se hauba odpre)
         slike[kdaj + '-odprta'] = snap(b, sg === sg0 ? [sg, 0.95, 0.75] : [sg * 0.12, 1.15, 1.1], t, vel * 1.2 + 1.5);   // (tečaj na nosu: z boka, sicer kabina zakrije motor)
         slike[kdaj + '-zgoraj'] = snap(b, [sg * 0.62, 1.25, 0.02], t, vel * 1.1 + 1.2);
+        slike[kdaj + '-strani'] = snap(b, [sg * 0.7, 0.38, 1], t, vel * 1.2 + 1.7);   // (nizko: pod deli in za masko ne sme biti reže)
         let d = null, kosov = 0; G.scene.traverse(m => { if (!d && (m.userData.bayEl || m.userData.bayDec)) { d = m; while (d.parent && d.parent !== b.parent) d = d.parent; } });
         const kop = d && d.clone(true); if (kop) { const ven = []; kop.traverse(m => { if (m.userData.hull) ven.push(m); else if (m.isMesh) { m.visible = true; kosov++; } }); for (const m of ven) m.parent.remove(m); }
         G.openPart(null); g.advance(1.6); cv.root.updateMatrixWorld(true);
         slike[kdaj + '-zaprta'] = snap(b, [sg0, 0.55, 0.8], t, vel * 1.3 + 2.2);
         if (kop) { b.parent.add(kop); kop.updateMatrixWorld(true); } slike[kdaj + '-vrisano'] = snap(b, [sg0, 0.55, 0.8], t, vel * 1.3 + 2.2); if (kop) b.parent.remove(kop);
-        if (kdaj === 'potem') opis = (typeof GarazaMotorji[id] === 'function' ? 'svoj motor' : 'brez svojega motorja (kot doslej)') + ', ' + kosov + ' mrež'; }
+        if (kdaj === 'potem') opis = (typeof GarazaMotorji[id] === 'function' ? 'svoj motor' : 'samodejni motor') + ', ' + kosov + ' mrež'; }
       GarazaMotor.vklop = true;
       // zbirna slika
-      const vr = [['odprta', 'hauba odprta'], ['zgoraj', 'od zgoraj'], ['zaprta', 'hauba zaprta'], ['vrisano', 'zaprta, deli vrisani']], st = ['prej', 'potem'].filter(k => slike[k + '-odprta']), w = 640, h = 440, K = document.createElement('canvas'); K.width = w * st.length; K.height = h * vr.length; const X = K.getContext('2d'); X.font = '600 22px sans-serif';
+      const vr = [['odprta', 'hauba odprta'], ['strani', 'od strani'], ['zgoraj', 'od zgoraj'], ['zaprta', 'hauba zaprta'], ['vrisano', 'zaprta, deli vrisani']], st = ['prej', 'potem'].filter(k => slike[k + '-odprta']), w = 640, h = 440, K = document.createElement('canvas'); K.width = w * st.length; K.height = h * vr.length; const X = K.getContext('2d'); X.font = '600 22px sans-serif';
       for (let i = 0; i < st.length; i++) for (let j = 0; j < vr.length; j++) { const im = new Image(); im.src = slike[st[i] + '-' + vr[j][0]]; await im.decode(); X.drawImage(im, i * w, j * h, w, h); const nap = st[i].toUpperCase() + ': ' + vr[j][1]; X.fillStyle = 'rgba(10,14,20,.65)'; X.fillRect(i * w, j * h, X.measureText(nap).width + 24, 34); X.fillStyle = '#fff'; X.fillText(nap, i * w + 12, j * h + 25); }
       return { slike, zbir: K.toDataURL('image/jpeg', 0.86), opis };
     }, { id, samo });

@@ -1,8 +1,9 @@
 /* Garaža: osnova za motorje pod haubo (samo garaza.html). Pogodba za seje vozil: docs/motorji.md.
-   Motor vozila je v js/garaza-motor/<id>.js: window.GarazaMotorji['<id>'] = function (M) { ... }. Prazna datoteka (null) = hauba kot doslej.
+   Motor vozila je v js/garaza-motor/<id>.js: window.GarazaMotorji['<id>'] = function (M) { ... }. Prazna datoteka (null) = samodejni motor vrste vozila.
    Tu je:
    - izmerjena odprtina pod haubo: mreža stolpcev po 2 cm pod zaprto haubo, v vsakem dno (najvišja ploskev pod haubo) in strop (spodnja stran haube),
    - gradniki delov (motor vseh vrst, hladilnik, turbo, filter, akumulator, čip, vzmeti, posode, cevi …),
+   - motorni prostor: stene po robu odprtine in dno, nič nad robom blatnikov in maske (korito),
    - postavljanje: del se spusti na dno ali na dele pod njim, po potrebi pomanjša, in nikoli ne pride skozi haubo,
    - nalagalnik, obrobe delov na enem mestu (OBROBA) in pregled za test (pregled).
    Mere so v metrih v osnovni legi karoserije: x naprej, y gor, z levo (−) in desno (+). */

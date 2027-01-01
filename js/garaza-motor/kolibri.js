@@ -1,2 +1,2 @@
-/* KOLIBRI: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* KOLIBRI: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['kolibri'] = null;

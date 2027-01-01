@@ -1,2 +1,2 @@
-/* VIHAR V8: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* VIHAR V8: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['muscle'] = null;

@@ -1,2 +1,2 @@
-/* ŠAKAL D: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* ŠAKAL D: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['sakal'] = null;

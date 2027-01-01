@@ -1,2 +1,2 @@
-/* MRMOT 02: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* MRMOT 02: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['mrmot'] = null;

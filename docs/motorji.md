@@ -3,7 +3,8 @@
 ## Na kratko
 - Ena seja = eno vozilo = **ena datoteka: `js/garaza-motor/<id>.js`**. Nič drugega ne spreminjaj (ne seznama, ne osnove, ne testa, ne `js/garage*.js`, ne tega dokumenta). Napako v osnovi sporoči koordinaciji v eni vrstici.
 - Cilj: motor po obliki in pogonu vozila, v celoti v odprtini pod haubo; hauba se nad njim zapre; vsi deli ostanejo klikljivi.
-- `null` v datoteki = vozilo ostane kot doslej. Vseh 80 datotek in seznam so že pripravljeni.
+- `null` v datoteki = **samodejni motor**: prava vrsta motorja in vsi deli v odprtini, razporejeni samodejno. Tvoja seja ga zamenja z motorjem, narejenim za to vozilo. Vseh 80 datotek in seznam so že pripravljeni.
+- Zahteva uporabnika: motor je **v karoseriji kot v pravem avtu**, ne na polici v zraku. Stene, dno in nosilce nariše osnova sama; nad rob blatnikov in maske del ne more.
 - Zgledi: `perun.js` (nizek klinast nos), `hudournik.js` (motor za voznikom), `medved.js` (velik terenski).
 
 ## Koraki (cilj: pol ure)
@@ -14,7 +15,7 @@
   M.samodejno();
 };
 ```
-2. Naredi slike in jih **poglej**: `hauba odprta`, `od zgoraj`, `zaprta`, `zaprta, deli vrisani` (kar se tu vidi skozi pločevino, štrli).
+2. Naredi slike in jih **poglej**: `hauba odprta`, `od zgoraj`, `zaprta`, `zaprta, deli vrisani` (kar se tu vidi skozi pločevino, štrli), `od strani` (nobene reže med deli in karoserijo).
 3. Prilagodi vozilu: lega in velikost motorja, barva pokrovov, hladilnik po nosu, število turbin in akumulatorjev. Dele premakni z nastavitvami `samodejno({ … })` ali jih postavi posamič (zgledi zgoraj).
 4. Test in slike še enkrat, nato commit in push na svojo vejo.
 
@@ -27,6 +28,7 @@ Pred koncem še `npm run test:related`.
 
 ## Merila
 - Test zelen: noben del ne sega iz karoserije pri zaprti haubi, motor najmanj ×0,6, deli s klikom najmanj ×0,6, dve vzmeti, brez opozoril, do 45 tisoč oglišč.
+- Motorni prostor kot v pravem avtu (isti test): nič nad robom blatnikov in maske, stene in dno brez reže, noben del ne lebdi, hladilnik stoji pokonci za masko.
 - Motor je največji del v odprtini, leži vzdolžno ali prečno kot v resnici in ne lebdi. Vrsta je `M.vrsta` (iz podatkov igre): **ne menjaj je**.
 - Deli s klikom: filter, čip, turbo, akumulator, vzmeti (električni brez filtra in turba). Viden in dosegljiv mora biti vsak; oznak ne preimenuj.
 - Dve vozili z isto vrsto motorja naj se razlikujeta (barva pokrovov, sesalni del, razporeditev).
@@ -54,6 +56,7 @@ Mere so v metrih v koordinatah vozila: **x naprej, y gor, levo je −z**, tla y 
 
 ## Pogoste napake
 - **»ni prostora«** ali premajhen motor: prostor je nizek ali ozek. Najprej `raztegni` (npr. `[1, 0.6, 0.8]`: nižji, ožji), šele nato manjši `s`. Predlogi so v seznamu spodaj.
+- **Del stoji previsoko na podstavku**: `y` zmanjšaj (0 = na dnu). Mali deli so dobri pri 0,4 … 0,65, v resnici so pod vrhom motorja ali tik ob njem; kabli naj se končajo na delu (višino izpiše test, `vrh`).
 - Vrstni red šteje: najprej vzmeti in hladilnik, nato motor, potem mali deli, cevi na koncu.
 - V velikem prostoru je motor izgubljen: daj `s` ali `raztegni` nad 1 (`medved.js`).
 - **Cev »zunaj odprtine«**: točke premakni proti sredini, mere preveri z `M.sir(x)`.
@@ -127,10 +130,10 @@ Za delo je še 11 vozil:
 
 Ostalih 29 seje ne potrebuje:
 - narejeni vzorci (3): `perun`, `hudournik`, `medved`;
-- hauba se ne odpre, datoteka ostane `null` (10): `mravlja`, `kaze`, `muscle`, `ev`, `truck`, `rally`, `titan`, `lm`, `formula`, `cisterna`;
+- brez izmerljive odprtine, datoteka ostane `null` in motor je kot doslej (10): `kaze`, `muscle`, `rally`, `ev`, `truck`, `lm`, `formula` imajo starejšo karoserijo iz enega kosa (pokrov in motor pod njim riše `js/garage-odpiranje-stare.js`; nov motor zahteva spremembo karoserije), `mravlja`, `titan`, `cisterna` so brez haube;
 - igralec jih v garaži ne more odpreti, datoteka ostane `null` (16): promet `pmestni`, `pobli`, `pkompaktnix`, `pdruzinski`, `pkompaktni`, `pmalix`, `postri`, `pkupex`, `pterenec`, `pokrogli`, `pelektricni`, `plimuzina`; opuščeni `vortex`, `pico`, `strega`, `p206`.
 
 ## Kako deluje
-- `js/garaza-motor/osnova.js` izmeri odprtino iz dejanske karoserije: mreža po 2 cm, v vsaki celici dno in spodnja stran zaprte haube. Naloži datoteko vozila, ko to pride v garažo, in skrije stari motor modela. `js/garage3d.js` dele samo doda na vozilo; kliki tečejo po istih oznakah kot prej (`js/garage-klik.js`).
+- `js/garaza-motor/osnova.js` izmeri odprtino iz dejanske karoserije: mreža po 2 cm, v vsaki celici dno in strop (spodnja stran zaprte haube, a nikoli nad robom blatnikov in maske; pri haubi čez boke, npr. `hudournik`, samo hauba). Po robu odprtine nariše stene, kjer karoserija nima dna, pa dno. Naloži datoteko vozila, ko to pride v garažo, in skrije stari motor modela. `js/garage3d.js` dele samo doda na vozilo; kliki tečejo po istih oznakah kot prej (`js/garage-klik.js`).
 - `GarazaMotor.vklop = false` v konzoli pokaže stanje prej.
-- Test `tests/garaza-motor.test.js` preveri vsa vozila: vsako oglišče vsakega dela je pod haubo in znotraj odprtine.
+- Test `tests/garaza-motor.test.js` preveri vsa vozila: vsako oglišče vsakega dela je pod haubo in znotraj odprtine, pod robom karoserije in na opori; merila prostora so v `tests/lib/garaza-motor.js` (`prostor`).

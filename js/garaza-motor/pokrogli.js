@@ -1,2 +1,2 @@
-/* OKROGLI: motor pod haubo (docs/motorji.md). null = kot doslej. */
+/* OKROGLI: motor pod haubo (docs/motorji.md). null = samodejni motor. */
 window.GarazaMotorji['pokrogli'] = null;
