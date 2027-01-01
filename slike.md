@@ -12,3 +12,22 @@ Pas čez celo širino spodaj je postavljen po potrjenih slikah `meni-a-po-pokonc
 - Pas na vseh progah z urnikom (Hakone, Nordschleife, Livorno, Caracoles, Tatev, Pikes Peak asfalt in makadam): `meni-pas-vse-proge.jpg`
 
 Opomba: gumb »Changing« ima novejšo ikono (sonce in oblak s črto), ki jo je uporabnik izbral 23. 11.; na potrjenih slikah pasu je še stara.
+
+## Dirka (vreme »Changing«, kamera za avtom, 9 tekmecev)
+
+»Prej« je isto mesto na `zbirna/krog16`, kjer »Changing« pomeni eno samo naključno spremembo. »Potem« je vreme po urniku, kot ga kaže pas v meniju.
+
+- Pikes Peak, 215 m (4 % dirke), jutro z nizkim soncem: `pikes-jutro-prej.jpg`, `pikes-jutro-potem.jpg`
+- Pikes Peak, 2385 m (39 %), suha nevihta (strele v daljavi), trenutek med bliski: `pikes-nevihta-prej.jpg`, `pikes-nevihta-potem.jpg`
+- Pikes Peak, 2901 m (47 %), toča: `pikes-toca-prej.jpg`, `pikes-toca-potem.jpg`
+- Pikes Peak, 3500 m (57 %), rahel dež z mavrico: `pikes-mavrica-prej.jpg`, `pikes-mavrica-potem.jpg`
+- Pikes Peak, 4283 m (70 %), sonce: `pikes-sonce-prej.jpg`, `pikes-sonce-potem.jpg`
+- Pikes Peak, 5434 m (89 %), sneg ob mraku, sledi koles: `pikes-sneg-prej.jpg`, `pikes-sneg-potem.jpg`
+- Pikes Peak, 5904 m (97 %), noč pred ciljem: `pikes-noc-prej.jpg`, `pikes-noc-potem.jpg`
+- Hakone, 13.472 m (51 %), naliv: `hakone-naliv-prej.jpg`, `hakone-naliv-potem.jpg`
+- Nordschleife, 12.209 m (59 %), toča: `nring-toca-prej.jpg`, `nring-toca-potem.jpg`
+- Livorno, 6265 m (33 %), nevihta s strelo: `livorno-nevihta-prej.jpg`, `livorno-nevihta-potem.jpg`
+- Caracoles, 9106 m (85 %), tanek sneg ob mraku: `caracoles-sneg-prej.jpg`, `caracoles-sneg-potem.jpg`
+- Tatev, 4580 m (64 %), rahel dež z mavrico: `tatev-mavrica-prej.jpg`, `tatev-mavrica-potem.jpg`
+
+Opombe: na zaslonu ni kapljic; razpoka v levem zgornjem kotu nastane ob prvi toči in ostane do cilja (izbrana možnost A, 15. 12.). Na krožnih progah je posneta dirka z enim krogom.
