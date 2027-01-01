@@ -36,7 +36,7 @@ const T = checker(DEL === 1 ? 'garaza-klik' : 'garaza-klik-' + DEL), srv = await
 // cut out of the shell (muscle, srsen), a pick-up, a formula, a truck, an old body whose wing has no name of its own (kaze).
 const CARS = ['levs', 'kuna', 'kozorog', 'tiger', 'srsen', 'muscle', 'truck', 'formula', 'cisterna', 'kaze'];
 // What may be lit with a part: the names of the body's ranges; »own« = the part's own objects (cut-out panels, wheels).
-const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
+const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|skirt[LR]|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
   hauba: /^(own|hood|cover|head[LR]|tail[LR]|part:hauba)$/, prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
   ogledala: /^(own|mirror[LR])$/, maska: /^(own|grille)$/, zatemnitev: /^(own|win:door.*|door.*)$/, platisca: /^(own|wheel)$/, zmigavci: /^(own|head[LR]|tail[LR])$/,
   streha: /^own$/, stresna_zajemalka: /^own$/, zaluzije: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
@@ -88,7 +88,7 @@ async function every(name, wing) {
     if (!at) { bad.push({ want: el, at: P[el], gone: 1 }); continue; }
     await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit() }; });
     seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== wing : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
-    await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving, 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again)
+    await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving && !Object.keys(Garage3D.openAll).length, 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again, and all the way: CISTERNA's whole cab comes down later than the camera is back)
   T.check(`${name}: every part tapped opens its own choices and is outlined alone`, seen.length >= 3 && !bad.length, J(bad.length ? bad : seen).slice(0, 700));
   T.check(`${name}: ${wing ? 'its own wing can be tapped' : 'no wing where there is none'}`, !!P.krilo === !!wing, J([P.krilo, wing]));
 }
