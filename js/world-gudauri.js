@@ -442,7 +442,7 @@
   }
   function tufts(o, G, S) {   // standing clumps on the meadow beside the road: short and thin at the asphalt, tall herbs and seeding grass farther out
     const low = LOD.tier === 0, R = API.rng(7451), { root, out, excluded, inLake } = o, cg = tla(), map = bladePic(low), mat = tuftMat(map, out.dyn && out.dyn.wind, low), tn = tint(G), grp = new THREE.Group(), M = [], slab = out.gudauriRoadside && out.gudauriRoadside.off || [], naCrp = out.gudauriRoadside && out.gudauriRoadside.na || (() => false);
-    if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava'; grp.userData.far = TUFT.far - 8;
+    if (out.ownTex) out.ownTex.push(map); grp.name = 'gudauriTrava';
     const P = [], U = [], C = [], N = [], I = [];
     for (const a of [0.3, 1.347, 2.394]) { const cx = Math.cos(a) * 0.5, cz = Math.sin(a) * 0.5, v = P.length / 3; P.push(-cx, -0.05, -cz, cx, -0.05, cz, cx, 1, cz, -cx, 1, -cz); U.push(0.004, 0, 0.246, 0, 0.246, 1, 0.004, 1); C.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(v, v + 1, v + 2, v, v + 2, v + 3); }
     const attr = { position: new THREE.Float32BufferAttribute(P, 3), uv: new THREE.Float32BufferAttribute(U, 2), color: new THREE.Float32BufferAttribute(C, 3), normal: new THREE.Float32BufferAttribute(N, 3) };

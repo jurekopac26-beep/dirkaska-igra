@@ -1,11 +1,11 @@
-/* The plants, the loose stones and the grass by the road, and the far view, drawn only where the camera sees them (VISOKA and SREDNJA; a track asks for it: BY below).
+/* The plants and loose stones by the road, and the far view, drawn only where the camera sees them (VISOKA and SREDNJA; a track asks for it: BY below).
    The builders stand them in chunks some 100 m across, one mesh per kind and chunk, and a chunk with one plant in sight is drawn whole: at the edge of the view, and by the
    sun's shadow, most of what is drawn is never seen. Here every kind (one shape, one material) has one mesh filled before each picture with those of its plants that the camera
    sees, the nearest chunks first, and one for the shadow map with those whose shadow falls into the view. The chunks' own meshes stay where they are, unseen (layers): who is
-   within sight, hidden, painted for the season or moved is still theirs to say, and is read from them for each picture. The far view (irFar) is one mesh all round the camera:
+   within sight, hidden, painted for the season or moved is still theirs to say, and is read from them for each picture. Past BY's lod metres a plant has the lighter shape that
+   NIZKA draws past 60 m (js/world-prelaz.js, treeLite: the same lumps with fewer faces; its shadow keeps the full shape). The far view (irFar) is one mesh all round the camera:
    its triangles lie in heaps, and the heaps to the sides and behind are left out of its index, the rest in their old order.
-   Nothing that is drawn changes: the same points, colours and materials, only what is out of the picture is not sent (tests/browser/rastje.test.mjs compares the two).
-   ?rastje=0 turns it off. */
+   The picture stays as it was (tests/browser/rastje.test.mjs compares the two). ?rastje=0 turns it off. */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.build || !World.api) return;
@@ -23,10 +23,10 @@
     w.root.traverse((m) => {
       if (!m.isInstancedMesh || !m.count || m.layers.mask !== 1 || skip.has(m) || m.children.length || !pick(m)) return;
       const M = m.material, g = m.geometry, A = g.attributes; if (!M || !M.isMaterial || M.transparent || m.onBeforeRender !== OBR) return;
-      for (const a in A) if (A[a].isInstancedBufferAttribute && a !== 'tfU') return;   // (the spectators, whose figures carry more, stay as they are)
-      const tf = !!A.tfU, cd = m.customDepthMaterial || null, col = !!m.instanceColor;
-      let e = out.find((e) => e.pos === A.position && e.mat === M && e.cd === cd && e.rs === m.receiveShadow && e.ro === m.renderOrder && e.col === col && e.tf === tf && (tf || e.idx === g.index));
-      if (!e) out.push(e = { S: [], L: [], pos: A.position, idx: g.index, mat: M, cd, rs: m.receiveShadow, ro: m.renderOrder, col, tf, n: 0, far: m.parent.userData.far || Infinity, po: !!M.userData.gpO,
+      for (const a in A) if (A[a].isInstancedBufferAttribute) return;   // (spectators and tufts, which carry more, stay as they are)
+      const cd = m.customDepthMaterial || null, col = !!m.instanceColor;
+      let e = out.find((e) => e.pos === A.position && e.idx === g.index && e.mat === M && e.cd === cd && e.rs === m.receiveShadow && e.ro === m.renderOrder && e.col === col);
+      if (!e) out.push(e = { S: [], L: [], pos: A.position, idx: g.index, mat: M, cd, rs: m.receiveShadow, ro: m.renderOrder, col, n: 0, po: !!M.userData.gpO,
         ball: new THREE.Box3().setFromBufferAttribute(A.position).getBoundingSphere(new THREE.Sphere()) });
       const n = m.instanceMatrix.count; e.S.push({ m, n, ver: -1 }); e.n += n;
     });
@@ -47,10 +47,10 @@
     }
     s.x = x / n; s.y = y / n; s.z = z / n; for (let k = 0; k < n * 4; k += 4) r = Math.max(r, Math.hypot(B[k] - s.x, B[k + 1] - s.y, B[k + 2] - s.z) + B[k + 3]); s.r = r;
   }
-  function pool(w, e, cam) {   // cam: the camera's mesh of this kind is there, this one is the shadow map's
-    const g = new THREE.BufferGeometry(), A = e.S[0].m.geometry.attributes, P = {};
-    for (const a in A) if (!A[a].isInstancedBufferAttribute) g.setAttribute(a, A[a]); g.setIndex(e.idx);
-    if (e.po) g.setAttribute('gpO', P.O = own(e.n, 3)); if (e.tf) g.setAttribute('tfU', P.U = own(e.n, 1));
+  function pool(w, e, cam, lite) {   // cam: the camera's mesh of this kind is there, this one is the shadow map's; lite: another shape of it, for the far ones
+    const g = new THREE.BufferGeometry(), A = (lite || e.S[0].m.geometry).attributes, P = { n: 0 };
+    for (const a in A) g.setAttribute(a, A[a]); g.setIndex(lite ? lite.index : e.idx);
+    if (e.po) g.setAttribute('gpO', P.O = own(e.n, 3));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
     const m = P.m = new THREE.InstancedMesh(g, e.mat, e.n); P.A = m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (e.col) { if (cam) m.instanceColor = cam.C; else { m.instanceColor = P.C = own(e.n, 3); P.C.noSeason = true; } }   // (the shadow map's has them too: the same program)
@@ -58,10 +58,16 @@
     if (cam && e.cd) m.customDepthMaterial = e.po ? leaf(e.cd) : e.cd;
     w.root.add(m); return P;
   }
+  const LITE = new WeakMap();
+  function lighter(e) {   // the lighter shape of this kind, when it saves a quarter of the points or more
+    let l = LITE.get(e.pos); if (l === undefined) { l = e.pos.count > 60 ? API.treeLite(e.S[0].m.geometry) : null; if (l && l.index.count > 0.75 * (e.idx ? e.idx.count : e.pos.count)) l = null; LITE.set(e.pos, l); }
+    return l;
+  }
   function make(w, cfg) {
     const V = kinds(w, cfg.pick);
     for (const e of V) {
-      e.a = pool(w, e, null);
+      e.a = pool(w, e, null); e.c = null;
+      const l = cfg.lod && lighter(e); if (l) e.c = pool(w, e, null, l);
       if (e.S.some((s) => s.m.castShadow)) { e.b = pool(w, e, e.a); (w.shadowLo || (w.shadowLo = [])).push(e.pair = [e.b.m, { visible: true, userData: {} }]); }   // (shown only while the shadow map is drawn: js/render.js, show)
       for (const s of e.S) { place(e, s); s.m.layers.mask = 0; }
     }
@@ -70,35 +76,35 @@
   function undo(w, V) {   // the chunks' own meshes back (the shapes are theirs: only what was made here is freed)
     for (const e of V) {
       for (const s of e.S) s.m.layers.mask = 1;
-      for (const P of [e.a, e.b]) if (P) { const g = P.m.geometry; w.root.remove(P.m); for (const a in g.attributes) if (!g.attributes[a].isInstancedBufferAttribute) g.deleteAttribute(a); g.setIndex(null); g.dispose(); P.m.dispose(); }
+      for (const P of [e.a, e.b, e.c]) if (P) { const g = P.m.geometry; w.root.remove(P.m); for (const a in g.attributes) if (!g.attributes[a].isInstancedBufferAttribute) g.deleteAttribute(a); g.setIndex(null); g.dispose(); P.m.dispose(); }
       if (e.pair) w.shadowLo.splice(w.shadowLo.indexOf(e.pair), 1);
     }
   }
   const near = (a, b) => a.d - b.d, stale = (V) => V.some((e) => e.S.some((s) => s.m.material !== e.mat || (s.m.customDepthMaterial || null) !== e.cd));
-  function fill(e, P, planes, sun, cx, cy, cz) {
+  function fill(e, P, planes, sun, cx, cy, cz, lod) {
     const L = e.L; L.length = 0;
     for (const s of e.S) {
       const m = s.m; if (!(m.visible || (sun && m.userData.ov)) || (sun && !m.castShadow) || !m.parent.visible) continue;   // (ov: only out of the view, not too far)
       if (m.instanceMatrix.version !== s.ver) place(e, s);
       s.o = side(planes, s.x, s.y, s.z, s.r); if (s.o < 0) continue;
-      s.d = Math.hypot(s.x - cx, s.y - cy, s.z - cz); if (s.d - s.r > e.far) continue;
-      L.push(s);
+      s.d = Math.hypot(s.x - cx, s.y - cy, s.z - cz); L.push(s);
     }
     if (!sun) L.sort(near);   // (as three.js drew the chunks: what the near ones hide costs no pixels)
-    const A = P.A.array, C = !sun && P.C ? P.C.array : null, O = P.O ? P.O.array : null, U = P.U ? P.U.array : null, f2 = e.far * e.far; let n = 0;
+    const Q = sun ? null : e.c, l2 = lod * lod, col = !sun && e.col; P.n = 0; if (Q) Q.n = 0;
     for (const s of L) {
-      const W = s.W, B = s.B, S = s.O, K = C ? s.m.instanceColor.array : null, T = U ? s.m.geometry.attributes.tfU.array : null, c = Math.min(s.n, s.m.count);
+      const W = s.W, B = s.B, S = s.O, K = col ? s.m.instanceColor.array : null, c = Math.min(s.n, s.m.count);
       for (let i = 0; i < c; i++) {
-        const b = i * 4, w = i * 16, a = n * 16; if (!s.o && side(planes, B[b], B[b + 1], B[b + 2], B[b + 3]) < 0) continue;
-        if (f2 < 1e12) { const x = W[w + 12] - cx, y = W[w + 13] - cy, z = W[w + 14] - cz; if (x * x + y * y + z * z > f2) continue; }
+        const b = i * 4, w = i * 16; if (!s.o && side(planes, B[b], B[b + 1], B[b + 2], B[b + 3]) < 0) continue;
+        const x = W[w + 12] - cx, y = W[w + 13] - cy, z = W[w + 14] - cz, R = Q && x * x + y * y + z * z > l2 ? Q : P, n = R.n++, a = n * 16, A = R.A.array;
         for (let k = 0; k < 16; k++) A[a + k] = W[w + k];
-        for (let k = 0; k < 3; k++) { if (C) C[n * 3 + k] = K[i * 3 + k]; if (O) O[n * 3 + k] = S[i * 3 + k]; }
-        if (U) U[n] = T[i];
-        n++;
+        if (K) { const C = R.C.array; for (let k = 0; k < 3; k++) C[n * 3 + k] = K[i * 3 + k]; }
+        if (S) { const O = R.O.array; for (let k = 0; k < 3; k++) O[n * 3 + k] = S[i * 3 + k]; }
       }
     }
-    P.m.count = n; if (!sun) P.m.visible = n > 0;
-    if (n) for (const a of [P.A, C && P.C, P.O, P.U]) if (a) { a.updateRange.count = n * a.itemSize; a.needsUpdate = true; }   // (n 0: three.js would send the whole array)
+    for (const R of Q ? [P, Q] : [P]) {
+      R.m.count = R.n; if (!sun) R.m.visible = R.n > 0;
+      if (R.n) for (const a of [R.A, col && R.C, R.O]) if (a) { a.updateRange.count = R.n * a.itemSize; a.needsUpdate = true; }   // (none: three.js would send the whole array)
+    }
   }
 
   /* ---- the far view: F.P0 its points' true places; drawn, each lies on a shell round the camera in its own direction (the irFar update), so a plane through the camera has
@@ -148,7 +154,7 @@
       sun.shadow.updateMatrices(sun); SUN.length = 0; for (const p of sun.shadow.getFrustum().planes) SUN.push(p); _l.copy(sun.target.position).sub(sun.position);
       _f.planes.forEach((p, i) => { if (p.normal.dot(_l) <= 0) { PL[i].copy(p).constant += PAST; SUN.push(PL[i]); } });
     }
-    for (const e of st.V) { fill(e, e.a, _f.planes, false, x, y, z); if (e.b) { if (sun) fill(e, e.b, SUN, true, x, y, z); else e.b.m.count = 0; } }
+    for (const e of st.V) { fill(e, e.a, _f.planes, false, x, y, z, st.cfg.lod); if (e.b) { if (sun) fill(e, e.b, SUN, true, x, y, z); else e.b.m.count = 0; } }
     if (st.H && F.mesh.visible) farCut(st.H, F, cam, x, y, z);
   }
   function hook(scene) {
@@ -163,7 +169,7 @@
     if (cfg && w && w.root && opts && opts.tier > 0) { ST.set(w.root, { w, cfg, V: null, H: null }); hook(scene); }
     return w;
   };
-  // (vb: the shared builder's chunks of plants and stones, cut by the view already; the tufts are js/world-gudauri.js's)
-  BY.gudauri = { pick: (m) => !!m.userData.vb || m.parent.name === 'gudauriTrava', far: (w) => w.dyn && w.dyn.irFar };
+  // pick: which meshes (vb: the shared builder's chunks of plants and stones, cut by the view already); lod: the lighter shapes from here on, m from the camera; far: the far view
+  BY.gudauri = { lod: 200, pick: (m) => !!m.userData.vb, far: (w) => w.dyn && w.dyn.irFar };
   World.perfRastje = PR;
 })();
