@@ -2,7 +2,7 @@
 
 Ista vozila z istih mest; prej = brez datoteke vozila, potem = `js/garaza-motor/<id>.js`. `<id>.jpg` je skupna slika vseh parov.
 
-## PERUN 620, klinasti športni avto (med HUDOURNIK 26 in ZLATICA 90)
+## PERUN V12, klinasti športni avto (med HUDOURNIK 26 in ZLATICA 90)
 
 - skupna slika `perun.jpg`: motor z rdečima glavama leži v celoti v odprtini, hladilnik pri nosu
 - `perun-prej-odprta.jpg` / `perun-potem-odprta.jpg`: odprta hauba od strani: motor je v odprtini, prej je štrlel
@@ -18,7 +18,7 @@ Ista vozila z istih mest; prej = brez datoteke vozila, potem = `js/garaza-motor/
 - `hudournik-prej-zaprta.jpg` / `hudournik-potem-zaprta.jpg`: zaprta hauba: karoserija je nespremenjena, nič ne gleda ven
 - `hudournik-prej-vrisano.jpg` / `hudournik-potem-vrisano.jpg`: zaprta hauba z deli motorja na njihovih mestih: prej so segali skozi pločevino, zdaj nobeden
 
-## MEDVED 46, velik terenski
+## MEDVED 4x4, velik terenski
 
 - skupna slika `medved.jpg`: velik motor z modrima glavama, globoko v odprtini, hladilnik pri nosu
 - `medved-prej-odprta.jpg` / `medved-potem-odprta.jpg`: odprta hauba od strani: motor je v odprtini, prej je štrlel
