@@ -28,7 +28,7 @@
   // pine, 2 silver birch (js/world-harju.js's); 3-5 the plainer ones far from the road. The woods tall old pines on the dunes, spruce in
   // blocks of their own (the noise), birch among them; birches and young pines on the open land and by the buildings; none in the water
   const BK_WOODS = {
-    n: 3, geo: (k) => API.hjTreeGeo(k % 3, k >= 3), cr: [0.26, 0.33, 0.3], p: [0.014, 0.9, 0, 0.03],
+    n: 3, geo: (k) => (k >= 3 || (API.LOD && API.LOD.tier === 0) ? API.hjTreeGeo(k % 3, k >= 3) : bkTree(k)), cr: [0.26, 0.33, 0.3], p: [0.014, 0.9, 0, 0.03],
     pick(cl, R, far, x, z) {
       const P = API.NR, r = R(), r2 = R(); let sp, h;
       if (cl === 1) { const blk = P.n1(x * 0.6 + 520, z * 0.6 - 180); sp = r < 0.18 ? 2 : blk < 0.3 ? 0 : 1; h = sp === 0 ? 16 + r2 * 7 : sp === 1 ? 19 + r2 * 8 : 13 + r2 * 5; }
@@ -173,6 +173,50 @@
     const inn = [mx, y + h / 2, mz];
     Q.forEach((a, k) => { const b = Q[(k + 1) % Q.length]; g.quadO([a[0], y - 0.4, a[1]], [b[0], y - 0.4, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], wc, inn); g.triO([mx, y + h, mz], [a[0], y + h, a[1]], [b[0], y + h, b[1]], rc, inn); });
     return Q;
+  }
+
+  // this track's own near trees, of height 1 (the far ones and all of NIZKA keep the plain shapes of js/world-harju.js, and the colours are theirs): 0 a Norway spruce in whorls of separate hanging boughs
+  // round a dark middle, 1 an old Scots pine, grey-brown below and orange up high, with flat cushions of needles at the ends of bare limbs, 2 a silver birch with a light crown of hanging clumps.
+  // aPo tells the crowns' shader (js/world-bikernieki-videz7.js) what a face is: [1 a spruce's bough, 2 pine needles, 3 birch leaves, 4 bark, 5 a birch's bark, 0 the plain look; along the bough 0..1; off its middle 0..1]
+  function bkTree(kind) {
+    const b = new API.AB(), Q = [], R = rng(6007 + kind * 11), f = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+    const mark = (k, u, v) => { while (Q.length < b.P.length) Q.push(k, u || 0, v || 0); };
+    const stem = (y0, h, r, r2, n, col, k) => { API.aTrunk(b, 0, y0, 0, r, h, n, col, r2); mark(k); };
+    const fade = (y, c) => { for (let i = 0; i < b.P.length; i += 3) if (b.P[i + 1] > y) for (let j = 0; j < 3; j++) b.C[i + j] = c[j]; };   // (the bark's colour runs over into the next piece's: what is laid so far, above y)
+    const limb = (y0, px, py, pz, r, col) => {   // (bare wood from the trunk to a cushion: three faces)
+      const l = Math.hypot(px, pz) || 1, sx = -pz / l * r, sz = px / l * r, inn = [px * 0.3, (y0 * 2 + py) / 3 + r * 0.3, pz * 0.3];
+      const a = b.v(sx, y0, sz, sx / r, 0.2, sz / r, col), c = b.v(-sx, y0, -sz, -sx / r, 0.2, -sz / r, col), d = b.v(0, y0 + r * 1.5, 0, 0, 1, 0, col), t = b.v(px, py, pz, 0, 1, 0, col);
+      b.t(a, c, t, inn); b.t(c, d, t, inn); b.t(d, a, t, inn); mark(4);
+    };
+    if (kind === 0) {
+      const dk = [0.085, 0.175, 0.11], tp = [0.17, 0.3, 0.19];
+      stem(-0.02, 0.3, 0.02, 0, 4, [0.34, 0.27, 0.22], 4);
+      API.aTier(b, 0, 0.07, 0, 0.1, 0.82, 5, f(dk, 0.5), f(dk, 0.7), 0.3); API.aTier(b, 0, 0.87, 0, 0.018, 0.13, 3, dk, tp, 0.1); mark(0);
+      [[0.07, 0.3, 7], [0.165, 0.285, 7], [0.26, 0.26, 7], [0.35, 0.232, 6], [0.44, 0.203, 6], [0.53, 0.173, 6], [0.615, 0.144, 5], [0.7, 0.114, 5], [0.78, 0.085, 4], [0.85, 0.058, 4]].forEach(([y0, r, n], w) => {
+        const rot = w * 2.4 + R() * 0.5, yc = y0 + 0.055 + 0.3 * r, mid = b.v(0, yc, 0, 0, 1, 0, f(dk, 0.75)), tips = [], dips = [], inn = [0, y0 - 0.25, 0]; mark(1, 0, 0);
+        const at = (a, l, y, c) => b.v(Math.cos(a) * l, y, Math.sin(a) * l, Math.cos(a) * 0.62, 0.75, Math.sin(a) * 0.62, c);
+        for (let k = 0; k < n; k++) tips.push(at(rot + (k + (R() - 0.5) * 0.35) * TAU / n, r * (0.84 + 0.3 * R()), y0 - 0.008 - 0.02 * R(), tp));
+        mark(1, 1, 0);
+        for (let k = 0; k < n; k++) dips.push(at(rot + (k + 0.5) * TAU / n, r * 0.44, y0 + (yc - y0) * 0.38, dk));
+        mark(1, 0.45, 1);
+        for (let k = 0; k < n; k++) { b.t(mid, tips[k], dips[k], inn); b.t(mid, dips[(k + n - 1) % n], tips[k], inn); }
+      });
+    } else if (kind === 1) {
+      const or = [0.7, 0.42, 0.22], nd = [0.13, 0.24, 0.13];
+      stem(-0.02, 0.44, 0.0175, 0.0135, 5, [0.37, 0.31, 0.26], 4); fade(0.3, f(or, 0.86)); stem(0.42, 0.52, 0.0135, 0, 5, or, 4);
+      for (const [a, d, y, r] of [[0.3, 0.15, 0.645, 0.115], [2.5, 0.13, 0.69, 0.135], [4.6, 0.135, 0.725, 0.14], [1.25, 0.115, 0.77, 0.145], [3.5, 0.1, 0.81, 0.145], [5.6, 0.09, 0.85, 0.135], [0.8, 0.05, 0.905, 0.13], [3.9, 0.03, 0.955, 0.09]]) {
+        const px = Math.cos(a) * d, pz = Math.sin(a) * d;
+        API.aPuff(b, px, y, pz, r, 0.4, nd, R, 0.34, 0.5, 1.2); mark(2);
+        if (d > 0.09) limb(y - 0.055, px * 0.9, y - 0.012, pz * 0.9, 0.0065, f(or, 0.85));
+      }
+    } else {
+      const lf = [0.27, 0.42, 0.13], lt = [0.31, 0.46, 0.15];
+      stem(-0.02, 0.15, 0.018, 0.0145, 5, [0.3, 0.28, 0.26], 4); fade(0.1, [0.8, 0.8, 0.76]); stem(0.13, 0.3, 0.0145, 0.0115, 5, [0.9, 0.9, 0.86], 5); stem(0.43, 0.5, 0.0115, 0, 4, [0.88, 0.88, 0.84], 5);
+      for (const [x, y, z, r, sy] of [[0, 0.9, 0, 0.065, 1.55], [0.055, 0.785, 0.03, 0.095, 1.3], [-0.06, 0.745, -0.045, 0.1, 1.25], [0.03, 0.635, -0.09, 0.105, 1.2], [-0.075, 0.6, 0.06, 0.11, 1.2], [0.095, 0.545, 0.05, 0.095, 1.25], [-0.04, 0.48, -0.085, 0.085, 1.2]]) {
+        API.aPuff(b, x, y, z, r, sy, x > 0 ? lt : lf, R, 0.35, 0.62, 1.12); mark(3);
+      }
+    }
+    const g = b.geometry(); g.setAttribute('aPo', new THREE.Float32BufferAttribute(Q, 3)); g.userData.treeH = [1.04, 0.936, 0.921][kind]; return g;   // (treeH: the plain shapes' heights, so that IChunks thins out the very same trees as with them)
   }
 
   // the woods' floor (the ground's colours over the grass picture, colMod below) and what grows on it: low mats of bilberry (fresh green)

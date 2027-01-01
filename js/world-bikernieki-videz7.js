@@ -120,6 +120,37 @@
     float w = fract( vLf.y * 0.72 + b * 0.75 ), tier = mix( 1.0, 0.5 + 0.95 * smoothstep( 0.0, 0.25, w ) * ( 1.0 - 0.6 * w ), sp );
     ${cut ? 'if ( gr > 0.5 && vLe < 0.5 && lf < 0.62 - vLe * 1.1 ) discard;' : ''}
     diffuseColor.rgb = lc * mix( vec3( 1.0 ), vec3( 0.2 + 1.55 * lf ) * tier * mix( vec3( 1.0 ), vec3( 1.35, 1.22, 1.0 ), con ), gr );`;   // (the whorls: a spruce's branches in layers ~1.4 m apart, each lit at its edge and dark under the next)
+  // the near trees' own shapes (bkTree, js/world-bikernieki.js; aPo.x the kind of face): a spruce's boughs in slanting twigs with gaps between them, a pine's needles in tufts, a birch's fine leaves with the sky
+  // between them, furrowed bark, a birch's dark marks. CL: the leaf picture as a cloud in space (layers hy metres apart), so that no side of a crown shows stripes or a weave
+  const CL = `
+    float CL( vec3 p, float s, float hy ) {
+      float y = p.y / hy, k = floor( y ), f = y - k; f = f * f * ( 3.0 - 2.0 * f ); vec2 g = p.xz * s, o = vec2( 0.371, 0.713 );
+      #if __VERSION__ >= 300
+        vec2 gx = dFdx( g ), gy = dFdy( g ); float a = textureGrad( uLeaf, g + k * o, gx, gy ).r, b = textureGrad( uLeaf, g + ( k + 1.0 ) * o, gx, gy ).r;
+      #else
+        float a = texture2D( uLeaf, g + k * o ).r, b = texture2D( uLeaf, g + ( k + 1.0 ) * o ).r;
+      #endif
+      return clamp( 0.5 + ( mix( a, b, f ) - 0.5 ) / sqrt( f * f + ( 1.0 - f ) * ( 1.0 - f ) ), 0.0, 1.0 );
+    }`;
+  const TREE = `
+    float kd = floor( vPo.x + 0.5 );
+    if ( kd < 0.5 ) {${CROWN(1)}
+    } else {
+      vec3 lc = diffuseColor.rgb; float nr = 1.0 - smoothstep( 45.0, 100.0, 1.0 / gl_FragCoord.w );
+      if ( kd < 1.5 ) {
+        float u = vPo.y, v = vPo.z, rel = v / max( u < 0.45 ? u / 0.45 : ( 1.0 - u ) / 0.55, 0.04 ), n = texture2D( uLeaf, vLf.xz * 0.23 + vLf.y * vec2( 0.17, 0.11 ) ).r;
+        float tw = 1.0 - abs( fract( u * 7.0 - v * 2.4 + n * 0.7 ) - 0.5 ) * 2.0, ed = max( rel, ( u - 0.5 ) * 1.5 );
+        if ( tw < ( ed - 0.3 ) * 0.95 * nr ) discard;
+        diffuseColor.rgb = lc * ( ( 0.42 + 0.5 * tw + 0.35 * n ) * ( 0.5 + 0.7 * smoothstep( 0.05, 0.8, u ) ) + vec3( 0.5, 0.45, 0.1 ) * smoothstep( 0.72, 1.0, ed ) * tw );
+      } else if ( kd < 3.5 ) {
+        float bi = step( 2.5, kd ), lf = CL( vLf, mix( 0.46, 0.5, bi ), mix( 0.16, 0.18, bi ) ) * 0.58 + CL( vLf + 5.3, mix( 0.17, 0.15, bi ), mix( 0.4, 0.65, bi ) ) * 0.42;
+        if ( lf < mix( 0.54 - vLe * 0.5, 0.5 - vLe * 0.2, bi ) * nr ) discard;
+        diffuseColor.rgb = lc * ( 0.28 + 1.5 * lf ) * mix( vec3( 1.1, 1.08, 1.12 ), vec3( 1.12, 1.05, 0.95 ), bi );
+      } else {
+        float a = texture2D( uLeaf, vec2( ( vLf.x + vLf.z ) * 1.1, vLf.y * 0.22 ) ).r, k = texture2D( uLeaf, vec2( ( vLf.x + vLf.z ) * 0.35, vLf.y * 0.8 ) ).r;
+        diffuseColor.rgb = lc * ( kd < 4.5 ? 0.68 + 0.55 * a : 1.0 - 0.72 * smoothstep( 0.62, 0.72, k ) );
+      }
+    }`;
   const LOW = (cut) => `
     float a = texture2D( uLeaf, ( vLf.xz + vLf.y * vec2( 0.62, 0.35 ) ) * 0.9 ).r, b = texture2D( uLeaf, ( vLf.zx * vec2( 1.0, -1.0 ) + vLf.y * vec2( -0.5, 0.8 ) ) * 0.47 ).r, lf = a * 0.6 + b * 0.4;
     ${cut ? 'if ( lf < max( 0.62 - vLe * 0.75, 0.42 ) ) discard;' : ''}
@@ -311,7 +342,9 @@
     for (const m of beds) patch(m, 'bkPr' + cut, cut ? PROD : GRAV, cut ? tla : pic, FAR, '\n#define uVzK ( uVzK * 0.15 )', cut);   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
     if (cut) for (const m of ways) patch(m, 'bkPot', POT, tla, FAR, '', true);
     if (cut) for (const m of paths) patch(m, 'bkStz', STZ, tla, FAR, '\n#define uVzK ( uVzK * 0.15 )');
-    for (const m of trees) { patch(m, 'bkKr' + cut, CROWN(cut), pic); st.crowns++; }
+    for (const m of trees) { if (cut) patch(m, 'bkKrT', TREE, pic, null, CL, true); else patch(m, 'bkKr', CROWN(cut), pic); st.crowns++; }
+    const Z = new Map(), zero = (n) => { let a = Z.get(n); if (!a) Z.set(n, a = new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return a; };   // (the plain shapes: aPo = 0)
+    if (cut) root.traverse(m => { if (m.isMesh && trees.has(m.material) && !m.geometry.attributes.aPo) m.geometry.setAttribute('aPo', zero(m.geometry.attributes.position.count)); });
     return out;
   };
 })();
