@@ -493,6 +493,45 @@
     } finally { Math.random = rnd; }
     return novi;
   }
+  /* ---- the edges of the car parks, the yards and the service roads (round 20). Laid as cells and ribbons they end in a cut as of a knife; a real one is overgrown:
+     the grass comes in over it by a hand or three, in places trodden earth, dust on its last metre. No draw and no vertex more: the outer edges are found in the mesh
+     itself (an edge of one triangle only, no other paving beyond it: vTlaku(x, z)), every corner gets its distance to the nearest one; spaRobMat's shader leaves the
+     paving out there in a ragged line, and the ground itself is seen, which lies a hand below ---- */
+  const TLAD = 2.5;   // (how far in the distance is known, m)
+  function spaRobovi(m, vTlaku) {
+    const g = m.geometry, p = g.attributes.position, K = new Map(), E = new Map(), V = [], id = new Int32Array(p.count), H = new Map(), C = 4; let n = 0;
+    if (g.index) return 0;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), key = Math.round(x * 50) + ',' + Math.round(z * 50); let q = K.get(key); if (q === undefined) { K.set(key, q = V.length); V.push([x, z]); } id[k] = q; }
+    for (let k = 0; k < p.count; k += 3) for (let e = 0; e < 3; e++) { const a = id[k + e], b = id[k + (e + 1) % 3]; if (a === b) continue; const key = Math.min(a, b) * 1048576 + Math.max(a, b), o = E.get(key); if (o) o.n++; else E.set(key, { a: V[a], b: V[b], n: 1 }); }
+    for (const e of E.values()) {
+      const [ax, az] = e.a, [bx, bz] = e.b, dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz); if (e.n > 1 || l < 0.03 || vTlaku((ax + bx) / 2 - dz / l * 0.25, (az + bz) / 2 + dx / l * 0.25)) continue; n++;
+      for (let i = Math.floor((Math.min(ax, bx) - TLAD) / C); i <= (Math.max(ax, bx) + TLAD) / C; i++) for (let j = Math.floor((Math.min(az, bz) - TLAD) / C); j <= (Math.max(az, bz) + TLAD) / C; j++) { const k = i * 65536 + j, L = H.get(k); if (L) L.push(e); else H.set(k, [e]); }
+    }
+    if (!n) return 0;
+    const d = V.map(([x, z]) => { let q = TLAD; for (const { a: [ax, az], b: [bx, bz] } of H.get(Math.floor(x / C) * 65536 + Math.floor(z / C)) || []) { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); q = Math.min(q, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return TLAD - q; });
+    g.setAttribute('rob', new THREE.BufferAttribute(Float32Array.from(id, q => d[q]), 1)); spaRobMat(m.material);
+    return n;
+  }
+  function spaRobMat(mat) {
+    if (mat.userData.spaRob) return; mat.userData.spaRob = true;
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float rob; varying vec3 vRob;').replace('#include <project_vertex>', '#include <project_vertex>\nvRob = vec3((modelMatrix * vec4(transformed, 1.0)).xz, rob);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRob;
+      float rHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+      float rNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(i), rHash(i + vec2(1.0, 0.0)), u.x), mix(rHash(i + vec2(0.0, 1.0)), rHash(i + vec2(1.0, 1.0)), u.x), u.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
+      if (vRob.z > 0.0) {
+        float e = ${TLAD.toFixed(1)} - vRob.z, bl = 1.0 - smoothstep(30.0, 90.0, distance(cameraPosition.xz, vRob.xy));   // (e: metres in from the laid edge)
+        float a1 = rNoise(vRob.xy * 0.42 + 2.3), a2 = rNoise(vRob.xy * 1.7 + 9.1), a3 = mix(0.5, rNoise(vRob.xy * 8.3 + 4.7), bl), a4 = smoothstep(0.45, 0.75, rNoise(vRob.xy * 0.19 + 31.7));
+        float r = e - 0.08 - a1 * a1 * (0.25 + 0.65 * a2) - 0.2 * (a2 - 0.4) - 0.32 * (a3 - 0.5);   // (what the grass has left of it)
+        if (r < 0.0) discard;
+        vec3 ze = vec3(0.34, 0.325, 0.275) * (0.66 + 0.36 * a3 + 0.2 * a1);
+        float wz = 0.07 + 0.75 * a4 * a2;
+        diffuseColor.rgb = mix(diffuseColor.rgb, ze, max((1.0 - smoothstep(0.5 * wz, wz, r)) * 0.9, (1.0 - smoothstep(0.0, 1.5, r)) * (0.15 + 0.5 * a2 * a1)));
+      }`);
+    };
+    mat.customProgramCacheKey = () => 'spaRobovi';
+  }
   // small still meshes of one material, near one another, in one mesh (those with a shadow more: each is two draws). Not the road (cesta), what is moved, named, marked or kept by out, and nothing see-through
   // (drawn in its order). to: only the first so many of the group's
   function spaZdruzi(group, out, cesta, to, meje) {
@@ -738,6 +777,7 @@
     // (round 12: the car parks (js/world-stavbe.js) and the service roads (js/world.js) come in the bluish 0.9 / 0.9 / 0.92 and the circuits' coarse grain;
     //  here the road's calm one and its warm grey. A footway keeps its own tone)
     const sivo = (m) => { mirno(m.material); const c = m.geometry.attributes.color; for (let k = 0; k < c.count; k++) { const [a, b, d] = c.getZ(k) > c.getX(k) ? [1.075, 1.055, 0.985] : TOPLO; c.setXYZ(k, c.getX(k) * a, c.getY(k) * b, c.getZ(k) * d); }
+      if (opts.tier !== 0) spaRobovi(m, (x, z) => { const q = nrNear(x, z); return (q.i >= 0 && q.dd < 0.3) || !!(OK && OK.on(x, z, 0)); });
       // (levelled ground has no hard folds: the light by the slope over 14 m, else each 8 m cell of the ground stands out as a dark or a light square)
       const p = m.geometry.attributes.position, n = m.geometry.attributes.normal; if (n) for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = (nrGround(x - 7, z) - nrGround(x + 7, z)) / 14, b = (nrGround(x, z - 7) - nrGround(x, z + 7)) / 14, l = Math.hypot(a, 1, b); n.setXYZ(k, a / l, 1 / l, b / l); } };
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: ownTex(spaRobnikTex()), vertexColors: true }); cMat.userData.wet = cMat.userData.robnik = true;   // (userData.wet: darker in the rain; robnik: a kerb and no ground, js/world-prehod.js)
