@@ -209,10 +209,10 @@
   let eGndT = null, eKrpT = null, eSkaT = null;
   function eGndTex() {
     if (eGndT) return eGndT;
-    const n = 512, R = rng(9932), cv = (v) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = grey(v); g.fillRect(0, 0, n, n); return { c, g }; };
+    const n = 512, cv = (v) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = grey(v); g.fillRect(0, 0, n, n); return { c, g }; };
     const grey = (v) => { v = clamp(Math.round(v), 0, 255); return 'rgb(' + v + ',' + v + ',' + v + ')'; };
     const wrap = (x, y, r, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) if (x + dx > -r && x + dx < n + r && y + dy > -r && y + dy < n + r) f(x + dx, y + dy); };
-    const A = cv(46), E = cv(122), S = cv(62), H = cv(26), g = A.g, e = E.g, z = S.g; g.lineCap = 'round';
+    let R = rng(9932); const A = cv(46), E = cv(122), S = cv(98), H = cv(26), g = A.g, e = E.g, z = S.g; g.lineCap = 'round';
     for (let k = 0; k < 360; k++) {
       const x = R() * n, y = R() * n, r = 20 + R() * 32, q = 0.66 + 0.4 * R(), bl = []; for (let j = 0; j < 17; j++) bl.push([R() * TAU, 0.5 + 0.5 * R(), (R() - 0.5) * 0.8]);
       wrap(x, y, r + 4, (X, Y) => { for (const [a, b, lw, v] of [[0, 0.5, 5, 66], [0.25, 0.8, 4, 124], [0.55, 1, 2.6, 206]]) { g.strokeStyle = grey(v * q); g.lineWidth = lw; g.beginPath();
@@ -222,14 +222,17 @@
     for (let k = 0; k < 90; k++) { const x = R() * n, y = R() * n, r = 14 + R() * 44, v = R() < 0.5 ? 84 : 164; e.globalAlpha = 0.16; e.fillStyle = grey(v); wrap(x, y, r, (X, Y) => dot(e, X, Y, r, r * 0.7, k)); }
     e.globalAlpha = 1;
     for (let k = 0; k < 900; k++) { const x = R() * n, y = R() * n, r = 1.2 + 6.5 * Math.pow(R(), 3), v = 96 + R() * 110, t = R() * 3; wrap(x, y, r + 3, (X, Y) => { e.fillStyle = grey(52); dot(e, X + r * 0.3, Y + r * 0.4, r, r * 0.75, t); e.fillStyle = grey(v); dot(e, X, Y, r, r * 0.75, t); }); }
-    const ys = [0]; for (let k = 0; k < 11; k++) ys.push(ys[k] + 0.7 + 0.6 * R());
-    for (let k = 0; k < 11; k++) {
-      const y0 = ys[k] / ys[11] * n, y1 = ys[k + 1] / ys[11] * n, h = y1 - y0, xs = [0], m = Math.round(n / (h * 1.55)), of = R() * n; for (let j = 0; j < m; j++) xs.push(xs[j] + 0.55 + 0.9 * R());
-      for (let j = 0; j < m; j++) {
-        const x0 = xs[j] / xs[m] * n + of, w = (xs[j + 1] - xs[j]) / xs[m] * n, v = 128 + 100 * R(), p = []; for (const [a, b] of [[0.16, 0.05], [0.84, 0.05], [0.95, 0.24], [0.95, 0.78], [0.82, 0.95], [0.18, 0.95], [0.05, 0.76], [0.05, 0.22]]) p.push([(a + (R() - 0.5) * 0.09) * w, (b + (R() - 0.5) * 0.09) * h]);
-        for (const dx of [-n, 0]) for (const [d, q] of [[2, 0.62], [0, 1]]) { z.fillStyle = grey(v * q); z.beginPath(); p.forEach(([a, b], i) => z[i ? 'lineTo' : 'moveTo'](x0 % n + dx + a, y0 + b * (d ? 1 : 0.93) + d)); z.closePath(); z.fill(); }
-      }
-    }
+    // random rubble in mortar, the usual retaining wall of the hill roads (docs/proge/ella.md): stones of every size and no courses. Each stone is the cell of its own point
+    // among its neighbours' (heavier points take more room), drawn in by the joint; a shadow under it, a lighter face, weather over the lot
+    const Z = rng(9935), st = [], wd = (v) => v - Math.round(v / n) * n; z.lineJoin = 'round'; z.lineWidth = 6;
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 12; i++) st.push([(i + (j & 1) / 2 + Z() * 0.9) / 12 * n, (j + Z() * 0.9) / 16 * n, 650 * Z() * Z(), 100 + 108 * Z()]);
+    const kam = st.map((s) => { let p = [[-80, -60], [80, -60], [80, 60], [-80, 60]];
+      for (const o of st) { const dx = wd(o[0] - s[0]), dy = wd(o[1] - s[1]), a = dx / 1.8, l = Math.hypot(a, dy), q = []; if (o === s || Math.abs(dx) > 120 || Math.abs(dy) > 90) continue;
+        const t = (a * dx + dy * dy + s[2] - o[2]) / 2 / l - 4.6, f = (P) => (a * P[0] + dy * P[1]) / l - t; p.forEach((P, i) => { const Q = p[(i + 1) % p.length], u = f(P), v = f(Q); if (u <= 0) q.push(P); if (u * v < 0) q.push([lerp(P[0], Q[0], u / (u - v)), lerp(P[1], Q[1], u / (u - v))]); }); p = q; }
+      return p.length > 2 && Math.abs(p.reduce((q, P, i) => { const Q = p[(i + 1) % p.length]; return q + P[0] * Q[1] - P[1] * Q[0]; }, 0)) > 90 ? p : []; });
+    for (const [up, q, m] of [[-2.4, 0.5, 1], [0, 0.97, 1], [0.8, 1.02, 0.84], [1.6, 1.06, 0.6]]) kam.forEach((p, k) => { if (p.length) wrap(st[k][0], st[k][1], 80, (X, Y) => { z.fillStyle = z.strokeStyle = grey(st[k][3] * q); z.beginPath(); for (const [a, b] of p) z.lineTo(X + a * m, Y + b * m + up); z.closePath(); z.fill(); z.stroke(); }); });
+    for (let k = 0; k < 700; k++) { const r = 4 + 20 * Z() * Z(), t = Z() * 3; z.globalAlpha = 0.07; z.fillStyle = grey(Z() < 0.55 ? 20 : 240); wrap(Z() * n, Z() * n, r, (X, Y) => dot(z, X, Y, r, r * 0.45, t)); }
+    R = rng(1129913240);
     for (let k = 0; k < 620; k++) { const x = R() * n, y = R() * n, q = k / 619, l = 7 + R() * 8, a = R() * TAU, m = 4 + Math.floor(R() * 3), v = 48 + 172 * Math.pow(q, 1.1);
       for (let j = 0; j < m; j++) { const t = a + j / m * TAU + (R() - 0.5) * 0.5, c = grey(v * (0.74 + 0.5 * R())), w = l * (0.36 + 0.2 * R()); wrap(x + Math.cos(t) * l, y + Math.sin(t) * l, l + 2, (X, Y) => { H.g.fillStyle = c; dot(H.g, X, Y, l, w, t); }); } }
     const [d, ie, iz, ih] = [g, e, z, H.g].map((c) => c.getImageData(0, 0, n, n).data); for (let o = 0; o < d.length; o += 4) { d[o + 1] = ie[o]; d[o + 2] = iz[o]; d[o + 3] = ih[o]; }
@@ -317,12 +320,14 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', vr + '\nuniform sampler2D eGnd, eKrp;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         '{',
         '  vec2 egQ = ' + (hi && key === 'tla' ? 'vEgU < 0.68 ? ( vEgN.x > vEgN.y ? vEgP.zy : vEgP.xy ) * 0.1 : ' : '') + 'vUv;',
-        '  vec4 egT = texture2D( eGnd, egQ * 3.1 ), egK = texture2D( eKrp, egQ * 0.41 ); vec3 egC = vColor;',
+        ...(sk ? [] : ['  bool egZ = vEgU < 0.5 && vColor.r < vColor.b * 1.22;']),   // (a wall: its stones 0.2 to 0.6 m across, the patches drawn out downwards into streaks of water)
+        '  vec4 egT = texture2D( eGnd, egQ * ' + (sk ? '3.1' : '( egZ ? 1.55 : 3.1 )') + ' ), egK = texture2D( eKrp, ' + (sk ? 'egQ * 0.41' : 'egZ ? egQ * vec2( 0.36, 0.13 ) : egQ * 0.41') + ' ); vec3 egC = vColor;',
         '  float egA = clamp( ( vColor.g - vColor.b * 1.6 ) * 14.0, 0.0, 1.0 ), egB = clamp( ( egA * ( 1.0 - ' + (hi ? '0.42' : '0.55') + ' * egK.b ) + ( egT.r - 0.4 ) * 0.16 + ( egK.a - 0.5 ) * 0.22 ) * 1.9 - 0.45, 0.0, 1.0 ) * step( 0.01, egA );',   // (grass, in tufts where it thins out)
         '  egC = mix( egA > 0.0 ? mix( egC, ' + (hi ? 'vEgU < 0.68 ? vec3( 0.4, 0.34, 0.28 ) : ' : '') + 'vec3( 0.425, 0.345, 0.225 ), min( egA * 3.0, 1.0 ) ) : egC, max( egC, vec3( 0.26, 0.33, 0.15 ) * egA ), egB );',
         ...(sk ? ['  float egS = ( 1.0 - smoothstep( 1.42, 1.64, vColor.r / max( vColor.b, 0.01 ) + ( egK.a - 0.5 ) * 0.3 ) ) * ( 1.0 - smoothstep( 0.6, 0.82, vEgU ) );'] : []),   // (grey is rock, red is earth, and the one breaks up into the other)
-        '  egC *= mix( ( ' + (sk ? 'mix( 0.62 + egT.g * 0.8, 0.3 + egT.b * 1.4, egS )' : 'vEgU < 0.5 && vColor.r < vColor.b * 1.22 ? 0.35 + egT.b * 1.2 : 0.62 + egT.g * 0.8') + ' ) * ( 0.9 + egK.a * 0.2 ), ( 0.62 + mix( egT.r, egT.a, egK.g ) * 0.62 ) * ( 0.85 + egK.a * 0.3 ), egB );',
+        '  egC *= mix( ( ' + (sk ? 'mix( 0.62 + egT.g * 0.8, 0.3 + egT.b * 1.4, egS )' : 'egZ ? ( 0.35 + egT.b * 1.2 ) * mix( 0.8, 1.1, egK.a ) : 0.62 + egT.g * 0.8') + ' ) * ( 0.9 + egK.a * 0.2 ), ( 0.62 + mix( egT.r, egT.a, egK.g ) * 0.62 ) * ( 0.85 + egK.a * 0.3 ), egB );',
         '  egC *= mix( vec3( 1.0 ), mix( vec3( 0.92, 0.95, 0.95 ), vec3( 1.42, 1.12, 1.3 ), egK.r * egK.r ), egB );',
+        ...(sk ? [] : ['  if ( egZ ) egC = mix( egC * mix( vec3( 0.95, 0.98, 1.04 ), vec3( 1.05, 1.0, 0.93 ), egT.b ), vec3( 0.22, 0.27, 0.115 ) * ( 0.55 + egT.a ), egK.g * smoothstep( 0.24, 0.62, egT.r * 0.75 + 0.5 - egT.b * 0.55 ) * 0.58 );']),   // (moss, from the joints out)
         '  diffuseColor.rgb *= egC * ' + eGMean().toFixed(3) + ';',
         '}'].join('\n')); };
     l.customProgramCacheKey = () => 'ellaTla' + (hi ? '-' + key : sk ? 'N' : 'NZ'); return l;
