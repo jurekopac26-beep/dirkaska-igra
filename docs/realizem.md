@@ -238,7 +238,7 @@ visina: { oblaki: { pas: [3750, 4250] }, sneg: { jeseni: 2070 } },
 
 - `pas: [od, do]`: del ceste z oblakom v metrih od starta, 300 do 600 m v zgornjem delu vzpona. Ob koncih se oblak razredči (na dolžini do 110 m). Nad cesto pred pasom in za njim ga ni, tudi na sosednjih serpentinah ne.
 - Oblak sta dve tanki plasti, 3,5 in 9 m nad tlemi, do ~75 m od ceste na obe strani; vzorec in hitrost sta kot na Pikesu. Kamera za avtom ga gleda od zgoraj (stoji 18,6 m nad avtom, zato plasti ne smejo više). Ob prepadu leži v višini ceste in ne visi po steni; kjer so kraki ceste drug nad drugim, ima vsak krak svojo višino oblaka.
-- `gostota` (privzeto 1): manjše število pomeni redkejši oblak; lahko po letnih časih `{ poleti, jeseni, pozimi }`, izpuščen letni čas je brez oblakov. V dežju in ponoči je oblaka enako, drugačna je samo barva (sonce, nebo in megla proge).
+- `gostota` (privzeto 1): manjše število pomeni redkejši oblak, večje (do 1,6) gostejšega, za zelo svetla tla, na katerih se bel oblak slabo loči (`ngorongoro`, `katu`); lahko po letnih časih `{ poleti, jeseni, pozimi }`, izpuščen letni čas je brez oblakov. V dežju in ponoči je oblaka enako, drugačna je samo barva (sonce, nebo in megla proge).
 - `dvig` nad tlemi (3,5 m), `veter` `[x, z]` v m/s, `luknje: [[x, z, polmer], …]`: mesta brez oblaka v koordinatah igre, za hišo, ki bi jo plast presekala.
 - `sneg` (ni nujen): `poleti` in `jeseni` sta snežni meji v metrih nad morjem, izpuščen letni čas je brez snega; zimski sneg je del igre (`js/world-sneg.js`). Meja je višina, kjer je bela polovica severnega pobočja; ravnina je bela ~120 m više, južno pobočje več sto metrov više, stena ostane gola (razmerja po posnetkih prvega snega na Bâlei, oktober 2019, 2020 in 2022). `lega: 0` razliko med severom in jugom izklopi, `mehko` je širina raztrganega roba (24 m višine). `zaplate: [[x, z, polmer], …]` so stare poletne krpe v koordinatah igre, samo na mestih, ki jih pokaže posnetek.
 - Nov pas: izberi del z vzponom in razgledom, brez predora, galerije in hiš do ~20 m od ceste, nato preveri s slikami za avtom na začetku, v sredini in na koncu pasu. Neba in daljnih vrhov ni v sliki, zato sneg na oddaljenem vrhu ne pomaga.
@@ -256,7 +256,7 @@ visina: { oblaki: { pas: [3750, 4250] }, sneg: { jeseni: 2070 } },
 | `kanaba` | 2313–2174 | 65/68/68 | 59/68/70 | da | ne | 1720–2180 (2318–2340 m) | A |
 | `sipka` | 1063–1307 | 13/17/21 | 58/59/60 | samo jeseni | ne | 3760–4200 (1220–1267 m) | A |
 | `medeu` | 1669–1966 | 31/33/57 | 39/37/35 | da | ne ob cesti (jeseni od ~2500 m) | 3900–4400 (1891–1919 m) | A |
-| `katu` | 1242–683 | 46/45/48 | 64/64/60 | rahlo, po želji | ne ob cesti (jeseni od ~1600 m) | 680–1080 (1179–1200 m) | A |
+| `katu` | 1242–683 | 46/45/48 | 64/64/60 | rahlo, po želji | ne ob cesti (jeseni od ~1600 m) | 680–1080 (1179–1200 m), `gostota: 1.5`: svetla tla | A |
 | `tatev` | 1215–1440 | neznano/38/neznano | neznano/41/neznano | neznano | ne | 5900–6400 (1325–1371 m) | A brez višin |
 | `ella` | 681–992 | 49/47/49 | 64/71/73 | že v igri | ne | 2040–2400 (847–872 m), 2 luknji za hiši | A, C |
 | `ujarras` | 1026–1314 | 71/73/78 | 72/73/82 | že v igri | ne | 2540–2860 (1262–1283 m) | A, C |
@@ -273,7 +273,7 @@ visina: { oblaki: { pas: [3750, 4250] }, sneg: { jeseni: 2070 } },
 | `kotor` | 609–862 | 11/neznano/19 | 50/neznano/55 | samo jeseni | ne | 4020–4420 (807–829 m) | A |
 | `llogara` | 574–905 | 6/15/28 | 32/41/47 | da | ne | 4480–4980 (976–1024 m) | A |
 | `koli` | 131–308 | 56/57/56 | 66/67/66 | ne | že v igri (pozimi 55 % jasnih tal pod snegom) | brez | A, C |
-| `ngorongoro` | 2169–1818 | 43/49/52 | 44/41/53 | da, rahlo | ne | 480–920 (2068–2128 m) | A |
+| `ngorongoro` | 2169–1818 | 43/49/52 | 44/41/53 | da, rahlo | ne | 480–920 (2068–2128 m), `gostota: 1.5`: svetla tla | A |
 | `krasnahorka` | 622–469 | 47/47/47 | 59/58/58 | ne | ne | brez | A |
 | `vaoala` | 306–480 | 74/88/89 | 45/57/74 | da | ne | 1170–1490 (410–435 m), 3 luknje za hiše | A |
 | `izoard` | 1969–2360 | 26/31/43 | 29/32/40 | da | ne ob cesti (od ~2800–2900 m) | 4120–4560 (2300–2331 m) | A |

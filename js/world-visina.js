@@ -10,8 +10,8 @@
    ground without its folds (8 m cells, 4 m where two pieces of the road lie close; never under the road, `dvig` over it) for the lower blanket;
    the upper one is looked up 5.5 m higher along the line of sight. On a cliff the sheet lies level, like a cloud, and does not hang down the
    wall; of hairpins one above the other each has its own level, and where two meet the sheet is thin. Nothing lies over the pieces of the road
-   before and after the stretch; `luknje` keeps it off a house. The light is the scene's own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by
-   themselves. The noise is each track's own texture (out.ownTex: gone with the track). NIZKA (tier 0) has no clouds at all: measured there, a
+   before and after the stretch; `luknje` keeps it off a house, `gostota` makes it thinner (under 1) or, on pale ground, thicker (to 1.6). The
+   light is the scene's own (the sun, the sky, the fog: found by drawing), so the dusk, the night and the rain come by themselves. The noise is each track's own texture (out.ownTex: gone with the track). NIZKA (tier 0) has no clouds at all: measured there, a
    sheet made a picture 9 to 46 % slower without a graphics chip. The snow stays.
    ========================================================================= */
 (function () {
@@ -163,8 +163,8 @@
     'uniform sampler2D uT;', 'uniform vec4 uO;', 'uniform vec3 uQ;', 'uniform vec3 uL;', 'uniform vec3 uS;',
     'varying vec3 vP;', 'varying vec3 vV;', 'varying vec3 vN;', 'varying vec2 vE;', '#include <fog_pars_fragment>',
     'void main() {',
-    '  vec3 V = normalize( vV ); float s = abs( dot( V, normalize( vN ) ) ), e = min( vE.x * uQ.z, 1.0 );',
-    '  float on = e * smoothstep( 0.2, 3.0, vE.y ) * smoothstep( 0.07, 0.42, s ) * smoothstep( 4.0, 12.0, length( vV ) ); if ( on < 0.01 ) discard;',   // (soft where it meets the ground, where it bends out of sight and just before the lens)
+    '  vec3 V = normalize( vV ); float s = abs( dot( V, normalize( vN ) ) ), e = min( vE.x * uQ.z, 1.6 );',
+    '  float on = min( e, 1.0 ) * smoothstep( 0.2, 3.0, vE.y ) * smoothstep( 0.07, 0.42, s ) * smoothstep( 4.0, 12.0, length( vV ) ); if ( on < 0.01 ) discard;',   // (soft where it meets the ground, where it bends out of sight and just before the lens)
     '  vec2 p = vP.xz, q = p + V.xz / max( s, 0.5 ) * ' + UPPER.toFixed(1) + ';',   // (the same line of sight on the upper blanket)
     '  float a = texture2D( uT, p / 70.0 + uO.xy ).r * 0.65 + texture2D( uT, p / 26.0 + uO.zw ).r * 0.35;',
     '  float b = texture2D( uT, q / 95.0 + uQ.xy ).r * 0.65 + texture2D( uT, q / 26.0 + uO.zw + 0.37 ).r * 0.35;',
