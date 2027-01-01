@@ -75,6 +75,8 @@ const seq = [W.at(-59), W.at(-61), W.at(69), W.at(71), W.at(5)];   // (the neare
 check('60 m (option C): the full tree while any tree of the chunk is nearer, the light one (the same mesh, only its geometry) when all are beyond',
   seq.join() === 'full,light,full,light,full' && W.other.geometry === W.full, seq.join(' '));
 check('the light shape made once, under World\'s own numbers (API.ownRnd: the seeded race as it was)', W.own() === 2 && (lodFn.match(/API\.ownRnd\(/g) || []).length === 2, `${W.own()} calls`);
+const sg = W.out.seasonGeos || [], light = (W.at(-61), W.m.geometry);
+check('a season paints both shapes, whichever is shown (out.seasonGeos: js/render.js seasonWorld)', sg.length === 2 && sg[0][0] === W.full && sg[1][0] === light && light !== W.full && sg.every(q => q[1] === W.m.material), `${sg.length} shapes`);
 for (const [name, def] of [['a test track (test: true)', { id: 't', test: true }], ['a track awaiting the choice (pending: true)', { id: 'p', pending: true }]]) {
   const F = world(def, 0);
   check(`${name}: frozen, as it was (no LOD, nothing made, no afterCam)`, F.out.treeLod === 0 && !F.out.dyn.afterCam && F.own() === 0 && F.m.geometry === F.full);

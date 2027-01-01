@@ -342,7 +342,7 @@
       }`, SO_ROB = '0.62 * clamp(gm.r * (0.52 - gm.r) * 24.0 - 0.35, 0.0, 1.0) * clamp(nB.g * 5.5 - 2.2, 0.0, 1.0) * gg';
   // what of the ground's colour the mesh carries anyway, worked out at its corners and not at every point of the picture: the grass a little drier than the shared green, how green it is (a), how worn (vSoU)
   const SO_TLAV = (av) => `
-      vec3 soC = uSoD * vColor.rgb * vec3(${av.map(v => (+v).toFixed(3)).join(', ')}); float soGg = clamp((soC.g - max(soC.r, soC.b)) * 8.0, 0.0, 1.0);
+      vec3 soC = uSoD * vColor.rgb * mix(vec3(${av.map(v => (+v).toFixed(3)).join(', ')}), vec3(0.82, 0.84, 0.87), uSoS); float soGg = clamp((soC.g - max(soC.r, soC.b)) * 8.0, 0.0, 1.0);
       vSoK = vec4(mix(soC, mix(vec3(dot(soC, vec3(0.3, 0.59, 0.11))), soC, 0.72) * vec3(0.98, 0.95, 0.88), soGg * 0.85), soGg); vSoU = smoothstep(1.24, 1.72, vColor.r / max(vColor.g, 0.05));`;
   const SO_TLA = (niz) => `{
       vec4 nB = texture2D(uSoN, vSoW * 0.021), b1 = texture2D(uSoB, vSoW * ${niz ? '0.3' : '0.1925'});
@@ -356,7 +356,7 @@
       ${SO_KOS}
       cg *= mix(1.0, 0.16 + b1.r * 1.68 - 0.55 * max(b1.r * 1.68 - 1.0, 0.0), 0.35 + 0.65 * gg);
       float bare = smoothstep(0.62, 0.84, n1) * (0.45 + 0.3 * su - 0.3 * gm.g) * gg, s = max(worn * 1.3, bare) + (nB.g - 0.5) * 0.7 * smoothstep(0.0, 0.3, worn + bare) - b1.g * 0.92 - 0.05 + (za - 0.3) * 0.3 + ${SO_ROB};
-      float so = max(smoothstep(-0.08, 0.12, s), ut); s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.5, 1.62, 1.88) * (0.16 + 0.66 * gm.b) * (0.8 + 0.4 * nB.g), ut);
+      float so = max(smoothstep(-0.08, 0.12, s), ut); so *= 1.0 - 0.85 * uSoS; s = max(s, ut * 0.35); vec3 cu = mix(vec3(1.0), vec3(1.5, 1.62, 1.88) * (0.16 + 0.66 * gm.b) * (0.8 + 0.4 * nB.g), ut);
       ${niz ? `cg = mix(cg, mix(vec3(0.43, 0.37, 0.28), vec3(0.67, 0.585, 0.445), clamp(b1.a * 0.7 + (nB.b - 0.5) * 0.6 + 0.1, 0.0, 1.0)) * cu * diffuse * (0.72 + 0.28 * smoothstep(0.0, 0.35, s)), so);` : `   // (the soil's own picture, looked up only where it shows; without WebGL 2 everywhere, before the if: no textureGrad there, nor dFdx without an extension)
       #if __VERSION__ >= 300
       vec2 dX = dFdx(vSoW) * 0.476, dY = dFdy(vSoW) * 0.476;
@@ -381,15 +381,17 @@
         totalEmissiveRadiance += soNe * (soFr * (lu * 2.6 + uSoM * (0.16 * sg + 0.3 * b1.g * b1.g * (1.0 - sg))));
       }
     }`;
+  // is there snow on the ground now: in winter Render gives the ground the picture of snow (userData.snowMap), which this shader, with its own grass and soil, does not read (without this the ground stayed green in winter)
+  const soZima = (m) => ({ get value() { const U = m.userData; return U.snowMap && m.map === U.snowMap ? 1 : 0; } });
   function soGround(m, ownTex) {
     ownRnd(() => { soNoise = ownTex(soNoiseTex()); soBilke = ownTex(soBilkeTex()); soZemlja = ownTex(soZemljaTex()); soGozdM = ownTex(soGozdTla()); });
     m.userData.grassLook = true;   // (in place of World's grassLook, with what it does)
     const av = (m.map && m.map.avgCol) || [0.35, 0.49, 0.22], niz = soNiz();
     m.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <common>', 'uniform float uSoS; varying vec4 vSoK; varying float vSoU;\n#include <common>'); sh.uniforms.uSoD = { value: m.color }; sh.uniforms.uSoS = soZima(m);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uSoD; uniform float uSoS; varying vec4 vSoK; varying float vSoU;\n#include <common>').replace('#include <project_vertex>', '#include <project_vertex>' + SO_TLAV(av)); soWorld(sh, SO_TLA(niz));
     };
-    m.customProgramCacheKey = () => niz ? 'soGround7an' : 'soGround7a';
+    m.customProgramCacheKey = () => niz ? 'soGround8an' : 'soGround8a';
   }
   /* how worn the grass beside the road is at each sample, 0 to 1, [on the left, on the right]: inside the corners and where the cars run wide out of them */
   function soWear(T) {

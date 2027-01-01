@@ -95,3 +95,10 @@ brez vidne spremembe slike.
 - Montréal: letni čas je pobarval samo tisto obliko betonskega zidu, ki je bila tedaj prikazana; druga (daleč/blizu) je ostala v prejšnjih
   barvah. Svet zdaj obe obliki našteje v `world.seasonGeos`, `seasonWorld` pobarva obe. Klicev risanja in oglišč ni nič več.
 - Test: `tests/browser/zima-nizka-izven-spoja.test.mjs`.
+
+## Popravek (1. 1.): zelena drevesa za 60 m na začetku zimske dirke
+
+- Kotor, Trebević in Sosnova: drevesa za 60 m rišejo svojo lažjo obliko (`treeLod` v `js/world-prelaz.js`), letni čas pa je pobarval samo
+  tisto obliko, ki je bila tedaj prikazana. Ob začetku dirke je to povsod polna oblika, zato so bila oddaljena drevesa pozimi poletno zelena.
+- `treeLod` zdaj obe obliki našteje v `world.seasonGeos`, kot Montréalovi zidovi. Klicev risanja, oglišč in senčilnikov ni nič več.
+- Test: `tests/browser/zima-nizka-izven-spoja.test.mjs` (Trebević) in `tests/lod-dreves.test.js`.
