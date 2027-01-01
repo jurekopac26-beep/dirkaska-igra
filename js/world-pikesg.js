@@ -288,7 +288,7 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
-    if (strips.length) shade(strips[0].material, '', (full, low) => ROAD(full, low) + '  diffuseColor.rgb *= 1.0 - 0.175 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
+    if (strips.length) shade(strips[0].material, '', (full, low) => ROAD(full, low) + `  diffuseColor.rgb *= 1.0 - ${low ? '0.19 * pgWet * smoothstep( 6.2, 6.8' : '0.175 * pgWet * smoothstep( 6.7, 7.4'}, abs( vRd.x ) );`, false, SHADOW);
     const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (o) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.2 ? 0 : Math.abs(o) < 7.7 ? 1 : 2); } } };
     each((g, v, si, i, r) => { if (r === 1) top[si][i] = g.position.getY(v) - T.hy[i]; });
     // Across the side roads' mouths the builder lays the windrow flat, and a gravel side road's surface starts there in one straight line, a finger's breadth above the road. The wheels drag the road's gravel out over that line:
@@ -392,8 +392,9 @@
         sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( paint > 0.5 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );'); }
       if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (ground ? '' : 'uniform vec2 pgSF; uniform vec4 pgCp;\n') + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
-      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), vec3( 1.37, 1.05, 0.58 ), pgFl * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`);
-      if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light(full)); };
+      if (ground) { const lo = sh.fragmentShader.includes('pkSj = getShadowMask();'), hi = '* mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE';   // (lo, NIZKA: the shared shader reads the shadow once, into pkSj, and only where the sun reaches at all; its shade is darker and needs more)
+        sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) ' + hi).replace('pkSj = getShadowMask();', 'pgMs = pkSj = getShadowMask();').replace('pkSj * clamp( 1.0 + pkE', 'pkSj ' + hi).replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), ${lo ? 'vec3( 1.88, 1.48, 1.13 )' : 'vec3( 1.37, 1.05, 0.58 )'}, pgFl * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`); }
+      if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light(full, low)); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
   // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
@@ -404,9 +405,9 @@
   // The road's own surface along its length, drawn over the shared gravel (js/world-cesta.js: wheel tracks, lumps, washboard, loose stones), whose variables and pictures it uses.
   // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The cars sweep their line clean and pack it: even
   // and a little paler (pgB), loose grit lies beside it; in the bends the wheels throw it outwards, finer and paler stuff along the outer edge. On NIZKA the same line over the one picture, whose pale stripes and pebbles are
-  // calmer, in the hue of its own shoulder (orange down in the forest, greyer above the tree line). And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
+  // calmer, in the hue the road and its shoulder have on VISOKA (warm down in the forest, greyer above the trees; in the rain the shared wet tone only needs to be a little lighter). And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
   const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
-  // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
+  // Wet, the gravel keeps the granite's hue on VISOKA and SREDNJA (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
   const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( - 0.03, - 0.08, - 0.145 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 6.7, 7.6, abs( vRd.x ) ) );\n';
   // The chequered start and finish and the white line at a checkpoint: no crisp strip on loose gravel, but paint sprayed on it. The squares' edges are ragged, dust lies on them, bare stones have rolled over them, the paint
   // is thin in patches and nearly gone where the wheels run, which drag some of it a metre or two up the road. Drawn in the road's own surface (its lumps, shadows and wet), 18 squares across and two deep, as the builder's strips were.
@@ -442,11 +443,12 @@ ${full ? `      vec4 pgN = texture2D( uCeN, vec2( pgO, vRd.y ) / 2.3 ), pgP = te
   ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n' + (low ? `
   { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
     diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }   // (0.514: the picture's mean brightness; vRd.y: metres along the road, the trees end about 3 km up it)
-` : '')) + TONE + RAIN + LINES(full);
-  const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
+    float pgA = smoothstep( 600.0, 4200.0, vRd.y );   // (metres along the road: 0 down in the forest, 1 on the open slopes above the trees)
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 1.38, 1.263, 1.128 ), vec3( 1.28, 1.263, 1.254 ), pgA ) * mix( vec3( 1.0 ), mix( vec3( 0.965, 0.98, 0.94 ), vec3( 0.895, 0.905, 0.935 ), pgA ), smoothstep( 6.2, 7.2, abs( vRd.x ) ) ), vec3( 1.085 ), pgWet ), pgP ); }   // (0.514: the picture's mean brightness)
+` : '')) + TONE + (low ? '' : RAIN) + LINES(full);
+  const SHADOW = (full, low) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
-${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.37, 0.25, 0.07 ), vec3( 0.145, 0.07, - 0.07 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
+${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( ${low ? 'vec3( 0.22, 0.09, - 0.07 ), vec3( - 0.05, - 0.13, - 0.17 )' : 'vec3( 0.37, 0.25, 0.07 ), vec3( 0.145, 0.07, - 0.07 )'}, smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
   #endif`;
   // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
   // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
@@ -491,7 +493,7 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
     }
     #endif
     diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), mix( vec3( 0.95, 0.86, 0.79 ), vec3( 0.95, 0.915, 0.885 ), pgHi ), pgH2 ) * pgT, pgB );${low ? `
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.985, 0.95 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( mix( vec3( 1.07, 0.98, 0.82 ), vec3( 1.05, 1.01, 0.98 ), smoothstep( 120.0, 330.0, vPkY ) ), vec3( 1.12, 1.12, 1.1 ), pgWet ), pgB );` : ''}
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
     const ground = GROUND(LOD.tier === 0);

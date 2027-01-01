@@ -48,7 +48,7 @@ check('road: the same length, start and finish line as the asphalt road', Math.a
 {
   const fs = require('fs'), path = require('path'), src = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), own = src('world-pikesg.js');
   const a = own.indexOf('  const FLAT = '), b = own.indexOf('  const shade = '), { CALM, FINE } = new Function(own.slice(a, b) + '\nreturn { CALM, FINE };')();
-  const gone = [...CALM.map(([s]) => ['world-cesta.js', s]), ...FINE.map(([s]) => ['world-pikes.js', s]), ['world-pikes.js', 'getShadowMask() * clamp( 1.0 + pkE'], ['world-pikes.js', '*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )'], ['vzmetenje.js', 'uVzK * ']].filter(([f, s]) => !src(f).includes(s));
+  const gone = [...CALM.map(([s]) => ['world-cesta.js', s]), ...FINE.map(([s]) => ['world-pikes.js', s]), ['world-pikes.js', 'getShadowMask() * clamp( 1.0 + pkE'], ['world-pikes.js', 'pkSj = getShadowMask();'], ['world-pikes.js', 'BRDF_Diffuse_Lambert( diffuseColor.rgb ) * pkSj'], ['world-pikes.js', '*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )'], ['vzmetenje.js', 'uVzK * ']].filter(([f, s]) => !src(f).includes(s));
   check('look: the lines of the shared shaders that the gravel road changes are still there', CALM.length === 5 && FINE.length === 1 && !gone.length, gone.map(([f, s]) => `${f}: ${s}`).join('; '));
   // …and that they are changed in the game too: the shared gravel layer is laid over the finished material at the end of the build, so its lines exist only after that (changed too early, every one of them quietly stays as it is)
   const c = own.indexOf('  const end = World.cesta'), d = own.indexOf('  const base = World.ext.pikesgDan;'), lay = (id) => {
