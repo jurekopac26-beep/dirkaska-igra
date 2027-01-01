@@ -19,12 +19,18 @@ try {
     return { t: +r.time.toFixed(1), f: V.f, k: V.k, tod: A.tod, todK: V.todK, dawn: !!V.dawn, storm: !!V.storm, bow: !!V.bow, rain: +r.rain.toFixed(2), water: +r.wst.water.toFixed(2), gk: r.cold ? +(r.cold.gk / (V.gk0 || r.cold.gk)).toFixed(3) : 1, ice: w.hail > 0 || w.snow > 0 }; });
   const g0 = await page.evaluate(() => { const r = window.__game.race; return r.cold ? r.cold.gk : null; });
 
-  // 1. the race: a probe every 6 s
-  const L = [];
+  // 1. the race: a probe every 6 s; after the first one each frame is drawn until the dawn is over (share 0.08): the head lamps' far light goes
+  // off there, so every lit shader is another one; all of them must have been made before the start (js/render.js precompile)
+  const dawnEnd = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, len = r.track.raceLen || r.track.len, m = Render.scene.getObjectByName('vreme-sneg'), progs = () => Render.info().programs;
+    const o = { ready: !!m && !m.visible, dawn: !!r.vreme.dawn, made: [] }, had = new Set(progs().map(p => p.id)); let n = 0;
+    while (P.dist < 0.1 * len && n++ < 600) { g.sim(0.1, true); g.hud(); Render.frame(0.1, 1, P, 'chase', {}); for (const p of progs()) if (!had.has(p.id)) { had.add(p.id); if (/^Mesh/.test(p.name)) o.made.push([+(P.dist / len).toFixed(3), p.name]); } }
+    o.after = !!r.vreme.dawn; return o; });
+  const L = []; let D = null;
   for (let n = 0; n < 120; n++) {
     await page.evaluate(() => { const g = window.__game; g.pause(); for (let i = 0; i < 2; i++) { g.sim(3, true); g.hud(); } });
-    const q = await st(); L.push(q); if (q.f >= 0.95) break;
+    const q = await st(); L.push(q); if (q.f >= 0.95) break; if (!n) D = await dawnEnd();
   }
+  T.check('the race: the dawn ends without a new shader, the snow and the hail lie ready and hidden', D.ready && D.dawn && !D.after && !D.made.length, JSON.stringify([D.ready, D.dawn, D.after, D.made.length, D.made.slice(0, 3)]));
   const P = await page.evaluate(() => { const d = Core.TRACKS.find(t => t.id === 'pikes'); return { U: d.vremeUrnik, pts: VremeUrnik.dez(VremeUrnik.urnik(d)).length, plan: window.__game.race.wst.plan.length }; });
   const inK = (k) => { const w = P.U.find(x => x.k === k), m = (w.od + w.do) / 2; return L.filter(x => x.k === k).sort((a, b) => Math.abs(a.f - m) - Math.abs(b.f - m))[0]; };   // (the probe nearest the middle of a piece: at its edges the replay may be in the next one)
   const seen = L.map(x => x.k).filter((k, i, a) => k && k !== a[i - 1]), last = L[L.length - 1];
