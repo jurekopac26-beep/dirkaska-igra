@@ -241,14 +241,16 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   }
   /* the ground under the vertex colours (512 px = 14 m, tileable): silt with hardly a stone in it, the salt's pale crust in patches, crumbs
      (the soil of Khorezm: docs/proge/hiva.md); in the low places, where water stood, the dried crust has cracked into polygons with raised, salt-white rims. Near to neutral, the colour is the ground's own (P.colFn); hvMean: its mean, for what has to match */
+  // (the silt is grey-brown, a light sierozem; the track's light is warm and would make it yellow sand, so its colours are set cooler by this much)
+  const HV_GLINA = 'vec3( 0.93, 0.97, 1.05 )', HV_TLA = [0.88, 0.955, 1.1];
   function hvGroundTex(mokra) {   // (mokra: wet, the same ground without the cracks and their rims)
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(1851), img = x.createImageData(S, S), d = img.data, M = [0, 0, 0];
     const big = hvLat(1852, 4, 4), mid = hvLat(1853, 19, 19), fine = hvLat(1854, 83, 83), sol = hvLat(1855, 7, 7), luza = hvLat(1856, 5, 5), pol = hvPolig(1857, 34);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
       const o = (j * S + i) * 4, u = i / S, v = j / S, m = mid(u, v), f = fine(u, v), s = sstep(0.55, 0.78, sol(u, v) * 0.72 + m * 0.28) * (0.5 + 0.5 * f);
       const lz = sstep(0.47, 0.62, luza(u, v) * 0.8 + m * 0.2), p = pol((u + (m - 0.5) * 0.012 + 1) % 1, (v + (f - 0.5) * 0.005 + 1) % 1), raz = lz * (mokra ? (p[1] - 0.5) * 0.03 - 0.03 * sstep(0.09, 0.022, p[0]) : (p[1] - 0.5) * 0.07 + 0.075 * sstep(0.2, 0.09, p[0]) - 0.38 * sstep(0.09, 0.022, p[0]) * (0.55 + 0.45 * m));   // (raz: the polygons' shades, their rims, the cracks)
-      const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.11 + 0.012 + raz;
-      d[o] = Math.min(255, 228 * k); d[o + 1] = Math.min(255, (218 + 3 * s) * k); d[o + 2] = Math.min(255, (202 + 12 * s) * k); d[o + 3] = 255;
+      const k = 0.8 + (big(u, v) - 0.5) * 0.13 + (m - 0.5) * 0.15 + (f - 0.5) * 0.17 + (r() - 0.5) * 0.1 + s * 0.13 + 0.008 + raz;
+      d[o] = Math.min(255, 226 * k); d[o + 1] = Math.min(255, (218 + 4 * s) * k); d[o + 2] = Math.min(255, (205 + 17 * s) * k); d[o + 3] = 255;
       M[0] += d[o]; M[1] += d[o + 1]; M[2] += d[o + 2]; }
     x.putImageData(img, 0, 0);
     for (let k = 0; k < 1500; k++) {   // (crumbs and small clods, a lit side and a dark one)
@@ -379,6 +381,16 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     };
     return m;
   }
+  // the dust along the asphalt, on the ground and on the road's rim: js/world-prehod.js warms the land's colour to dry earth, which beside this
+  // grey silt is a pinkish band. Here it is the same silt, only paler (where that file's text is no longer the same, its own dust stays)
+  function hvPrah(root) {
+    const L = new Set(); root.traverse((o) => { const m = o.material; if (m && !Array.isArray(m) && (m.userData.prehod || (m.userData.ceU && m.userData.ceU.uPrN))) L.add(m); });
+    L.forEach((m) => {
+      const prev = m.onBeforeCompile, kf = m.customProgramCacheKey, k0 = kf === THREE.Material.prototype.customProgramCacheKey ? prev.toString() : null;
+      m.onBeforeCompile = function (s, r) { prev.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('vec3 prPrah(vec3 c) {', 'vec3 prPrah(vec3 c) { return c * vec3( 1.1, 1.09, 1.06 ); }\n  vec3 prPrahSk(vec3 c) {'); };
+      m.customProgramCacheKey = function () { return 'hvPr|' + (k0 === null ? kf.call(this) : k0); }; m.needsUpdate = true;
+    });
+  }
   // the side roads in winter: trodden snow, worn through along the wheel tracks (from 5.2 m of width on a pair to each side). hvO: metres
   // from the strip's middle, its half width (World.cesta.stranske: five vertices a row, 8 m of u). hoja: a pavement, trodden without tracks
   function hvStranMat(m, ZI, hoja) {
@@ -455,6 +467,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		vec3 hs = texture2D( hvT, hu ? hvP.xz : hw.x > hw.z ? hvP.zy : hvP.xy ).rgb;
 		float hp = hu ? 0.88 + 1.7 * ( hs.b - 0.93 ) : hvK.y < 0.5 ? hs.r : hvK.y < 1.5 ? hs.g : mix( 1.0, hs.g, 0.35 );
 		diffuseColor.rgb *= hu ? hp : hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) );
+		if ( hvK.y < 0.5 ) diffuseColor.rgb *= ${HV_GLINA};
 		if ( ! hu && hvK.x < 1.2 && hvK.y < 1.5 ) diffuseColor.rgb *= mix( vec3( 0.72, 0.7, 0.68 ), vec3( 1.0 ), smoothstep( 0.35, 1.1, hvK.x ) );
 	}` : `{
 		vec3 hw = hvN * hvN; hw *= hw; hw /= max( hw.x + hw.y + hw.z, 1e-4 );
@@ -465,6 +478,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 		vec2 hs = hu ? vec2( hy ) : mix( hx.rg, vec2( hy ), hw.y );
 		float hp = hvK.y < 0.5 ? hs.x : hvK.y < 1.5 ? hs.y : mix( 1.0, hs.y, 0.35 );
 		diffuseColor.rgb *= hp * ( 1.0 - 0.2 * smoothstep( 1.3, 0.0, hvK.x ) * ( 1.0 - hw.y ) );
+		if ( hvK.y < 0.5 ) diffuseColor.rgb *= ${HV_GLINA};
 		if ( hvK.x < 2.0 && hvK.y < 1.5 && hw.y < 0.5 ) {   // (the damp the salty ground draws up a wall: a dark foot with a ragged edge, along it a pale line of salt)
 			float hd = hvK.x - 0.62 - 5.0 * ( hx.b - 0.93 );
 			diffuseColor.rgb *= mix( vec3( 0.7, 0.68, 0.66 ), vec3( 1.0 ), smoothstep( -0.16, 0.12, hd ) ) + 0.13 * smoothstep( 0.02, 0.12, hd ) * smoothstep( 0.36, 0.12, hd );
@@ -575,9 +589,11 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       r = lerp(r, 0.37 + m * 0.06, can * 0.85); g = lerp(g, 0.44 + m * 0.05, can * 0.85); b = lerp(b, 0.28, can * 0.85);
       r = lerp(r, 0.6, cv * 0.8); g = lerp(g, 0.545, cv * 0.8); b = lerp(b, 0.44, cv * 0.8);
       const k = 0.96 + (q - 0.5) * 0.1; r = lerp(r, 0.88 * k, se * 0.5); g = lerp(g, 0.81 * k, se * 0.5); b = lerp(b, 0.69 * k, se * 0.5);
-      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.87, t); g = lerp(g, 0.825, t); b = lerp(b, 0.735, t); }
-      o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(hvGroundTex()), gMat = hvTlaMat(gTex, ZI), VG = [0.9, 0.85, 0.75];   // (VG: the verge)
+      // (the salt: most of the topsoil here is strongly saline; where the water dried out of it, a pale bloom lies on the silt, not in the gardens nor under the trees)
+      const sol = sstep(0.57, 0.8, P.n2(x + 611, z - 347) * 0.62 + P.n4(x - 205, z + 118) * 0.38) * (1 - sc) * (1 - can) * (1 - cv) * (1 - 0.7 * gr); r = lerp(r, 0.97, sol * 0.6); g = lerp(g, 0.94, sol * 0.6); b = lerp(b, 0.87, sol * 0.6);
+      if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.8, t); g = lerp(g, 0.76, t); b = lerp(b, 0.68, t); }
+      o[0] = r * HV_TLA[0]; o[1] = g * HV_TLA[1]; o[2] = b * HV_TLA[2]; return o; };
+    const gTex = ownTex(hvGroundTex()), gMat = hvTlaMat(gTex, ZI), VG = [0.79, 0.75, 0.665].map((v, k) => v * HV_TLA[k]);   // (VG: the verge, the silt ground to dust and mixed with the asphalt's crumbs)
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -611,7 +627,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const wF = (f) => { const a = Math.floor(f), i = ((a % N) + N) % N; return lerp(T.wAt(i), T.wAt((i + 1) % N), f - a); };
     const barF = (f, side) => { const a = Math.floor(f), i = ((a % N) + N) % N, j = (i + 1) % N; return side > 0 ? lerp(T.br[i], T.br[j], f - a) : lerp(T.bl[i], T.bl[j], f - a); };
     const vergeAt = (i, side, d) => { const pr = vergeRow(i, side); for (let k = 1; k < pr.length; k++) if (d <= pr[k][0]) return lerp(pr[k - 1][1], pr[k][1], clamp((d - pr[k - 1][0]) / (pr[k][0] - pr[k - 1][0] || 1), 0, 1)); return -9; };
-    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, barva: false }) : null;
+    const SC = World.cesta && World.cesta.stranske && def.stranske ? World.cesta.stranske(T, def.stranske, { tla: nrGround, rob: vergeAt, ton: (i) => 0.84 * secT[i] - 0.04, barva: false, dovoz: [1.42, 1.37, 1.24].map((v, k) => v * HV_TLA[k]) }) : null;
     const tek = (si, bit, a, b) => (SC ? SC.tek(si, bit, a, b) : [Array.from({ length: b - a + 1 }, (_, k) => a + k)]);
     const naStranski = (x, z, m) => { if (SC) for (const k of SC.krogi) { const r = k[2] + m; if ((x - k[0]) * (x - k[0]) + (z - k[1]) * (z - k[1]) < r * r) return true; } return false; };
     if (SC) { for (const k of SC.krogi) exclPush(k[0], k[1], k[2]); out.cestaRob = SC.ustja.slice(); out.stranske = SC.n; lMat.userData.crte = 1; }
@@ -1092,7 +1108,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     {
       const grp = new THREE.Group(); root.add(grp); out.ground = grp;
       for (let k = 0; k < tiles.length; k += 3) { const m = new THREE.Mesh(nrTileGeo(tiles[k], tiles[k + 1], tiles[k + 2] === 1 ? 1 : 4), gMat); m.receiveShadow = true; m.matrixAutoUpdate = false; grp.add(m); nTiles++; }
-      const vg = VG, dirt = [0.91, 0.84, 0.71];
+      const vg = VG, dirt = [0.9, 0.845, 0.73].map((v, k) => v * HV_TLA[k]);
       const vwAt = (i) => { const wr = 0.2 + 0.6 * sstep(0.4, 0.85, P.n7(T.px[i], T.pz[i])); return [lerp(vg[0], dirt[0], wr), lerp(vg[1], dirt[1], wr), lerp(vg[2], dirt[2], wr)]; };
       for (let c0 = 0; c0 < N; c0 += RC) {
         const gv = new RB(true), pv = [-1, -1];
@@ -1210,6 +1226,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     };
     // winter on and off (z), w: how hard it snows, 0..1 (hvFoot, every frame)
     out.dyn.hvZima = (z, w) => {
+      if (!ZI.d && out.prehod) { ZI.d = true; hvPrah(root); }
       ZI.k.value = 0.62 + 0.45 * w; if (z && !ZI.p && out.prehod) World.prehod.zimski(root, ZI.p = { value: 1 }); if (z === ZI.on) return; if (z || ZI.on) hvGoli(z); ZI.on = z; if (ZI.p) ZI.p.value = z ? 1 : 0;
       if (z && !ZI.t.value) ZI.t.value = ownTex(hvSnegTex());
       for (const m of zimM) { const D = Object.assign({}, m.defines); if (z) D.HV_SNEG = 1; else delete D.HV_SNEG; m.defines = D; m.needsUpdate = true; }
