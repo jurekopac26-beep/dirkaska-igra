@@ -37,7 +37,10 @@
   // (demo, the paved road only) a patch on the ground (a shore, a gravel lay-by, a side road) as part of the ground's own mesh, in its grain and shadows: as a plain patch its rim showed as a straight cut
   // (w: how bare each corner is, 0-1: no needles, grass or broken rock over worn gravel; pkTileGeo)
   const pkKrpa = (K, a, b, c, d, cols, w) => { if (w) [a, b, c, d].forEach((p, q) => { if (w[q] > 0) PK.gola.set(Math.fround(p[0]) + ',' + Math.fround(p[2]), w[q]); }); const k = 1 / pkGMean, m = (q) => [q[0] * k, q[1] * k, q[2] * k], u = (p) => [p[0] / 10, -p[2] / 10]; K.flatAt(a[0], a[2])[0].quadUp(a, b, c, d, cols.map(m), [u(a), u(b), u(c), u(d)]); };
-  API.sync.push(() => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0; pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
+  API.sync.push((other) => { ({ T, LOD } = API); PK_REDKO = !!(T && T.def) && T.def.id === 'pikes'; PK_LEPO = PK_REDKO || !!(T && T.def) && T.def.id === 'pikesg'; PKCLR = null; PK_NIZ = PK_LEPO && LOD.tier === 0;
+    PKNM.P = PKNM.T = null; PKNM.x = NaN;   // (pkNear's last answer: it holds the last build's grids and track)
+    if (other) { for (const t of [pkSTex, plTx, plDx, plSTx]) if (t) t.dispose(); pkSTex = plTx = plDx = plSTx = null; }   // (the rock's, the leaves' and the shade's pictures: let go once another track is built)
+    pkBranja(); });   // (by its id: this file's material and helpers serve other paved roads too; PKCLR: the last build's, it holds that whole world)
 
   /* ================= PIKES PEAK (theme 'pikes') =================
      An open 6.3 km mountain road (s = 0 at the bottom, T.len at the summit) that climbs ~440 m. Only a corridor around the road is built.
