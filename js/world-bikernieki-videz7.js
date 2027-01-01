@@ -122,8 +122,8 @@
     diffuseColor.rgb = lc * mix( vec3( 1.0 ), vec3( 0.2 + 1.55 * lf ) * tier * mix( vec3( 1.0 ), vec3( 1.35, 1.22, 1.0 ), con ), gr );`;   // (the whorls: a spruce's branches in layers ~1.4 m apart, each lit at its edge and dark under the next)
   const LOW = (cut) => `
     float a = texture2D( uLeaf, ( vLf.xz + vLf.y * vec2( 0.62, 0.35 ) ) * 0.9 ).r, b = texture2D( uLeaf, ( vLf.zx * vec2( 1.0, -1.0 ) + vLf.y * vec2( -0.5, 0.8 ) ) * 0.47 ).r, lf = a * 0.6 + b * 0.4;
-    ${cut ? 'if ( lf < 0.62 - vLe * 0.75 ) discard;' : ''}
-    diffuseColor.rgb *= 0.25 + 1.4 * lf;`;
+    ${cut ? 'if ( lf < max( 0.62 - vLe * 0.75, 0.42 ) ) discard;' : ''}
+    diffuseColor.rgb *= ( 0.3 + 1.45 * lf ) * vec3( 1.2, 1.12, 0.95 );`;
   // the traps' pebbles: the picture's own 2.5 m repeat drew slanting stripes across a bed. A second layer of it, turned, and from ~12 m on the
   // picture's mean, with broad raked unevenness
   const FAR = VTX.replace(/vLe = [^;]*;/, 'vLe = - mvPosition.z;'), GRAV = `
@@ -189,6 +189,12 @@
       float rim = smoothstep( h - 0.6, h - 0.05, abs( vPo.x ) + ( n1.r - 0.5 ) * 0.7 + ( n2.g - 0.5 ) * 0.4 ) * step( 0.1, h );
       diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.86 + 0.28 * n1.r ) * ( 0.93 + 0.14 * n2.b ), diffuse * vec3( 0.47, 0.42, 0.32 ) * ( 0.75 + 0.5 * n2.g ), rim * 0.7 );
     }`;
+  // the faint paths through the wood: trodden earth, needles on it, broken off in places (the steps' gravel and the asphalt keep their colours)
+  const STZ = `
+    vec2 p = vLf.xz; vec3 n1 = texture2D( uLeaf, vec2( p.y, - p.x ) * 0.083 + 0.37 ).rgb, n2 = texture2D( uLeaf, mat2( 0.8, 0.6, -0.6, 0.8 ) * p * 0.29 ).rgb;
+    float q = vColor.b / max( vColor.r, 0.05 ), tf = n2.g * 0.6 + n1.r * 0.4; if ( q < 0.83 && tf < 0.3 ) discard;
+    vec3 c = mix( vec3( 0.43, 0.345, 0.235 ), vec3( 0.58, 0.5, 0.375 ), smoothstep( 0.3, 0.62, n1.r * 0.6 + n2.g * 0.4 ) ) * ( 0.74 + 0.3 * n2.g + 0.16 * n2.b );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * c, 1.0 - smoothstep( 0.82, 0.86, q ) );`;
   // ---- soft patches and strips: one see-through mesh per 256 m
   function soft(name) {
     const ch = new Map(), cell = (x, z) => { const k = Math.floor(x / 256) + ',' + Math.floor(z / 256); let B = ch.get(k); if (!B) ch.set(k, B = { p: [], c: [], i: [] }); return B; };
@@ -238,8 +244,8 @@
       const g = m.geometry, P = g.attributes.position, C = g.attributes.color, H = g.attributes.aPo, I = g.index, n = I ? I.count : P.count, at = (k) => (I ? I.getX(k) : k); if (!C) return;
       for (let k = 0; k + 2 < n; k += 3) {
         const t = [at(k), at(k + 1), at(k + 2)]; if (C.itemSize === 4 && Math.min(...t.map(v => C.getW(v))) < 0.5) continue;
-        if (way && !t.every(v => C.getX(v) - C.getZ(v) > 0.12)) continue;   // (gravel and earth only: asphalt's edge is an edge)
-        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way ? Math.max(0.3, H ? H.getY(a) : 0.8) : 0, way || [a, b].some(v => C.getZ(v) < C.getX(v) * 0.87)]); }   // (a trap's rim is its darker lip)
+        if (way && !t.every(v => C.getX(v) - C.getZ(v) > (m.name === 'poti' ? 0.05 : 0.12))) continue;   // (gravel and earth only: asphalt's edge is an edge)
+        for (let q = 0; q < 3; q++) { const a = t[q], b = t[(q + 1) % 3], c = t[(q + 2) % 3], ka = key(P.getX(a), P.getZ(a)), kb = key(P.getX(b), P.getZ(b)); if (ka === kb) continue; const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; E.set(id, E.has(id) ? null : [...[a, b, c].map(v => [P.getX(v), P.getY(v), P.getZ(v)]), way ? Math.max(0.3, H ? H.getY(a) : 0.35) : 0, way || [a, b].some(v => C.getZ(v) < C.getX(v) * 0.87)]); }   // (a trap's rim: where its grey has turned to earth)
       } });
     let n = 0;
     for (const e of E.values()) {
@@ -288,12 +294,13 @@
     const G = A.NR.G; G.col = gCol; if (cut) st.edges = edges(root, E); G.col = null;   // (the ground's colours, let go by the builder at its end: once more for the strips)
     if (cut) for (const [B, lift] of [[S, false], [E, true]]) { const sm = softMat(lift, map); sm.userData.grassLook = true; patch(sm, 'bkRobN', TLA + RIM, tla, FAR); B.done(root, sm); }
     const low = new THREE.MeshLambertMaterial({ vertexColors: true }); patch(low, 'bkLow' + cut, LOW(cut), pic);
-    const trees = new Set(), beds = new Set(), ways = new Set(), T = A.T, sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
+    const trees = new Set(), beds = new Set(), ways = new Set(), paths = new Set(), T = A.T, sine = (x, z) => 1 + 0.08 * Math.sin(x * 0.23 + 2 * Math.sin(z * 0.19)) + 0.06 * Math.sin(z * 0.61 + x * 0.14) + 0.04 * Math.sin(x * 1.7 - z * 1.3);
     root.traverse(m => {
       if (!m.isMesh || Array.isArray(m.material)) return;
       if (m.isInstancedMesh && m.userData.tb) trees.add(m.material);
       else if (m.name === 'woodFloor') m.material = low;
       else if (m.name === 'osmWays') ways.add(m.material);
+      else if (m.name === 'poti') paths.add(m.material);
       else if (isTrap(m)) {   // the traps: the builder's waves taken out of the colours, low broad unevenness left
         const { position: P, color: C } = m.geometry.attributes, O = new Float32Array(P.count * 3);
         for (let k = 0; k < P.count; k++) { const x = P.getX(k), z = P.getZ(k), f = (0.97 + 0.08 * (A.NR.n3(x * 0.9, z * 0.9) - 0.5)) / (C.getX(k) > 0.7 ? sine(x, z) : 1); C.setXYZ(k, C.getX(k) * f, C.getY(k) * f, C.getZ(k) * f);
@@ -303,6 +310,7 @@
     });
     for (const m of beds) patch(m, 'bkPr' + cut, cut ? PROD : GRAV, cut ? tla : pic, FAR, '\n#define uVzK ( uVzK * 0.15 )', cut);   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
     if (cut) for (const m of ways) patch(m, 'bkPot', POT, tla, FAR, '', true);
+    if (cut) for (const m of paths) patch(m, 'bkStz', STZ, tla, FAR, '\n#define uVzK ( uVzK * 0.15 )');
     for (const m of trees) { patch(m, 'bkKr' + cut, CROWN(cut), pic); st.crowns++; }
     return out;
   };
