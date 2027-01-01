@@ -17,8 +17,8 @@ const ZASLON = { racunalnik: [{ width: 1280, height: 720 }, false, 500], lezece:
 const C = { v: 2, on: true, money: 50000, earned: 100, races: 1, wins: 0, cars: ['levs'], upg: { levs: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [100, 100, 100, 100, 100, 100, 75, 75, 75, 50, 50, 50], diffIzbran: 1 } };
 const srv = await serve(), browser = await launch(), errs = [];
 
-async function stran([vp, tel], cpu) {
-  const A = await openGame(browser, srv.base + '/index.html', Object.assign({ quali: 0, track: PROGA }, tel ? { quality: 'normal', detail: 'low', shadows: 1 } : {}), vp,
+async function stran([vp, tel], cpu, izb) {
+  const A = await openGame(browser, srv.base + '/index.html', Object.assign({ quali: 0, track: PROGA }, tel ? { quality: 'normal', detail: 'low', shadows: 1 } : {}, izb || {}), vp,
     { menu: true, touch: tel, init: `localStorage.setItem('tdgp-career', ${JSON.stringify(JSON.stringify(C))})`, context: tel ? { deviceScaleFactor: 2, isMobile: true } : {} });
   await A.page.waitForFunction(() => window.Menu && Menu.ready && document.getElementById('menu-host').shadowRoot.querySelector('[data-act="career"]'), null, { timeout: NAV_MS });
   if (cpu > 1) await (await A.ctx.newCDPSession(A.page)).send('Emulation.setCPUThrottlingRate', { rate: cpu });
@@ -55,12 +55,15 @@ async function zaslon(k) {
   errs.push(...A.errors); await A.ctx.close();
 }
 async function mirovanje() {
-  const A = await stran([{ width: 640, height: 360 }, false], 1), page = A.page;
+  // (the menu's demo race at its lightest: it has been running for a while here, and without a graphics card one picture of it took up to 790 ms on a
+  // loaded machine; the tap waits for the picture under way, which is the demo's time, not the map's. The map and its limit are the same.)
+  const A = await stran([{ width: 640, height: 360 }, false], 1, { quality: 'low', detail: 'low', shadows: 0 }), page = A.page;
   const t = Date.now(), made = await page.waitForFunction(() => MenuAtlas._svet() === true, null, { timeout: 60000 }).then(() => true, () => false);
   T.check('the menu rests: the world is made ahead, no tap', made, `${Date.now() - t} ms, ${JSON.stringify(await page.evaluate(() => MenuAtlas._svet()))}`);
+  const demo = await page.evaluate(async () => { const a = __game.fr.demo; await new Promise(q => setTimeout(q, 1500)); return Math.round((__game.fr.demo - a) / 1.5); });   // (pictures of the demo a second, for the log)
   let m = await odpri(page, '[data-act="career"]'); await svet(page);
   if (!(m.seen <= 500)) { const m1 = m; await zapri(page); m = await odpri(page, '[data-act="career"]'); await svet(page); m.prej = m1.seen; }   // (a busy machine: once more, as above)
-  T.check('the map opens with the world made ahead', m.seen <= 500 && await page.evaluate(() => MenuAtlas._svet() === true), JSON.stringify(m));
+  T.check('the map opens with the world made ahead', m.seen <= 500 && await page.evaluate(() => MenuAtlas._svet() === true), JSON.stringify({ ...m, demo }));
   await page.waitForTimeout(400);
   const d = await page.evaluate(async () => { const a = __game.fr.demo, r = __game.fr.raf; await new Promise(q => setTimeout(q, 1500)); return { demo: __game.fr.demo - a, raf: __game.fr.raf - r }; });
   T.check('under the open map the game\'s demo is not drawn', d.demo === 0 && d.raf > 0, JSON.stringify(d));
