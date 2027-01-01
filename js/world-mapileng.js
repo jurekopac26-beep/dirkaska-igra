@@ -66,7 +66,7 @@
       det: { list: [0.45, 1.5, 0.62], skala: [0.34, 1.7], proge: [0.5, 0.78], trava: [0.02, 0.24, [1.1, 1.16, 0.76]] },
       // (round 6: the slopes' cover in the ground's shader, krPob: grm [how dense the scrub, how much it changes from place to place], temno the scrub's tint, svetlo the open grass between, prst the bare red earth, police the old strips' edges;
       // zid: how much of the terraces' walls is overgrown, and its green; dalec: the contrast on the far canyon sides)
-      stranska: [0.98, 0.95, 0.86], kanjon: [0.68, 0.75, 0.65, 0.2, 0.25, [0.12, 0.6], [1500, 250, 0.35], [0.2, 0.7, 0.8]], pob: { apnenec: [0.88, 0.7, 0.43], kamen: [0.43, 0.43, 0.405], skladi: [2.9, 0.8, 0.32, [0.45, 0.45, 0.425]], grm: [0.5, 1.8], temno: [0.74, 0.8, 0.68], svetlo: [1.08, 1.04, 0.98], prst: [0.5, 0.4, 0.31], police: 0.3, zid: [0.42, 0.62], zel: [0.36, 0.405, 0.22], dalec: 0.75, trava: [0.85, [1.08, 1.14, 0.74], 40, 90, 0.62], skale: [0.94, 0.78], skala: [0.6, 0.6, 0.56], police13: [5.2, [0.17, 0.25, 0.115], [0.49, 0.5, 0.485]] },
+      stranska: [0.98, 0.95, 0.86], kanjon: [0.68, 0.75, 0.65, 0.2, 0.25, [0.12, 0.6], [1500, 250, 0.35, 0.16], [0.2, 0.7, 0.8], [640, 440, 0.9, 0.7, [1.13, 1.07, 0.86], [0.52, 0.62, 0.46], 2, 0.6, [0.95, 0.94, 0.78], 0.22]], pob: { apnenec: [0.88, 0.7, 0.43], kamen: [0.43, 0.43, 0.405], skladi: [2.9, 0.8, 0.32, [0.45, 0.45, 0.425]], grm: [0.5, 1.8], temno: [0.74, 0.8, 0.68], svetlo: [1.08, 1.04, 0.98], prst: [0.5, 0.4, 0.31], police: 0.3, zid: [0.42, 0.62], zel: [0.36, 0.405, 0.22], dalec: 0.75, trava: [0.85, [1.08, 1.14, 0.74], 40, 90, 0.62], skale: [0.94, 0.78], skala: [0.6, 0.6, 0.56], police13: [5.2, [0.17, 0.25, 0.115], [0.49, 0.5, 0.485]] },
       kinds: ['broad', 'shrub', 'tuft', 'maize'],
       tint: { shrub: [0.92, 0.87, 0.97], broad: [0.92, 0.88, 0.97], maize: [0.98, 0.92, 1.03] },   // (round 10: the plants' greens as muted as the slopes')
       sizes: { broad: { h: [4, 3.5], w: [0.85, 0, 0.6] }, shrub: { h: [1, 2], w: [0.45, 0.8, 0.9] } },
@@ -366,7 +366,7 @@
     x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kRobTex = t);
   }
-  let kPTex = null, kCTex = null, kDTex = null, kGTex = null;
+  let kPTex = null, kCTex = null, kDTex = null, kGTex = null, kZTex = null;
   function krDetTex() {   // the close detail (round 5), one tile, a grey pattern in each channel round the same middle, so from afar (the small mips) nothing changes: r the leaves of
     // a bush (lit ones over dark gaps), g the weathered limestone (pits, runnels, cracks), b the grass (clumps of blades); made once and kept
     if (kDTex) return kDTex;
@@ -458,6 +458,31 @@
         d[k * 4] = clamp((0.3 + 0.62 * Math.sqrt(1 - l * l) * e + (r() - 0.5) * 0.12) * 215, 30, 255); d[k * 4 + 1] = id; } }
     const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (kGTex = t);
   }
+  function krZlTex() {   // (round 18: the gullies of the canyon's slopes, one tile; its rows run down the slope: water cuts channels into a rough sheet of ground and joins them, 40 steps on a torus,
+    // so the tile repeats without a seam) r rib 1, channel 0; g which side of the rib one looks at, the slope along the contour; made once and kept, NIZKA does without it
+    if (kZTex) return kZTex;
+    const S = 256, M = S - 1, q = S * S, r = rng(7919), A = new Float32Array(q), R = new Int32Array(q), W = new Float32Array(q), d = new Uint8Array(q * 4); let Z = new Float32Array(q), F = new Float32Array(q);
+    const lat = (nx, ny) => { const L = new Float32Array(nx * ny); for (let i = 0; i < L.length; i++) L[i] = r() - 0.5;
+      return (x, y) => { x = x / S * nx; y = y / S * ny; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), g = (p, o) => L[(o % ny) * nx + p % nx];
+        return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; }; };
+    const l1 = lat(5, 4), l2 = lat(12, 9); for (let i = 0; i < q; i++) { const x = i % S, y = (i - x) / S; Z[i] = r() * 2 + 50 * l1(x, y) + 16 * l2(x, y); }
+    for (let t = 0; t < 40; t++) {
+      for (let y = 0; y < S; y++) { const o = ((y + 1) & M) * S; for (let x = 0; x < S; x++) { const i = y * S + x, a = o + ((x + M) & M), b = o + x, c = o + ((x + 1) & M), z = Z[i] + 0.8, u = (z - Z[a]) * 0.7071, v = z - Z[b], w = (z - Z[c]) * 0.7071;
+        if (u > v && u > w) { R[i] = a; W[i] = 0.7071; } else if (w > v) { R[i] = c; W[i] = 0.7071; } else { R[i] = b; W[i] = 1; } } }   // (each point drains into the lowest of the three below it)
+      if (!t) A.fill(1);
+      for (let y = 0; y < S; y++) { const p = ((y + M) & M) * S; A.fill(1, y * S, y * S + S); for (let x = 0; x < S; x++) A[R[p + x]] += A[p + x] * 0.98; }
+      let m = 0;
+      for (let y = S - 1; y >= 0; y--) for (let x = 0; x < S; x++) { const i = y * S + x, f = 0.072 * Math.sqrt(A[i]) * W[i]; Z[i] = Math.max(-60, (Z[i] + 0.05 + f * (Z[R[i]] - 0.8)) / (1 + f)); }
+      for (let y = 0; y < S; y++) { const o = y * S, u = ((y + 1) & M) * S, v = ((y + M) & M) * S; for (let x = 0; x < S; x++) m += F[o + x] = Z[o + x] * 0.68 + 0.08 * (Z[o + ((x + 1) & M)] + Z[o + ((x + M) & M)] + Z[u + x] + Z[v + x]); }
+      m /= q; for (let i = 0; i < q; i++) F[i] -= m; const k = Z; Z = F; F = k;
+    }
+    const bl = (I) => { const O = new Float32Array(q), Q = new Float32Array(q); for (let y = 0; y < S; y++) { const o = y * S; let s = 0; for (let k = -7; k <= 7; k++) s += I[o + (k & M)]; for (let x = 0; x < S; x++) { O[o + x] = s / 15; s += I[o + ((x + 8) & M)] - I[o + ((x - 7) & M)]; } }
+      for (let x = 0; x < S; x++) { let s = 0; for (let k = -7; k <= 7; k++) s += O[(k & M) * S + x]; for (let y = 0; y < S; y++) { Q[y * S + x] = s / 15; s += O[((y + 8) & M) * S + x] - O[((y - 7) & M) * S + x]; } } return Q; };
+    const B = bl(bl(Z)); let s1 = 0, s2 = 0;   // (less the large shape: what is left are ribs and channels)
+    for (let i = 0; i < q; i++) { const o = i & ~M, g = (Z[o + ((i + 1) & M)] - Z[o + ((i + M) & M)]) / 2; B[i] = Z[i] - B[i]; F[i] = g; s1 += B[i] * B[i]; s2 += g * g; } s1 = Math.sqrt(s1 / q); s2 = Math.sqrt(s2 / q);
+    for (let i = 0; i < q; i++) { d[i * 4] = 127.5 + 127.5 * Math.tanh(B[i] / s1 * 0.55); d[i * 4 + 1] = 127.5 + 127.5 * Math.tanh(F[i] / s2 * 0.5); d[i * 4 + 3] = 255; }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return (kZTex = t);
+  }
   // (round 15, at night only, where the far beam is on: the lamps' light on the land beside the road falls off softly; its faint outer part stronger, what is bright already as it was)
   const KRZAR = '#if NUM_SPOT_LIGHTS > 0\n{ float krFl = max( reflectedLight.directDiffuse.r, reflectedLight.directDiffuse.g ); outgoingLight += reflectedLight.directDiffuse * 1.6 * exp( -7.0 * krFl ); }\n#endif\n';
   const KRSON = 'smoothstep( 0.45, 0.95, max( krSo.r, max( krSo.g, krSo.b ) ) )';   // (how much of a sun there is: none at night, little in the rain)
@@ -469,11 +494,15 @@
     const pr = m.onBeforeCompile, ky = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { pr.call(m, sh, r); sh.fragmentShader = krMegF(sh.fragmentShader); }; m.customProgramCacheKey = () => ky + '|mg'; return m;
   }
+  // (render-svetloba's lift of dark colours to a least brightness, point by point, made the far slopes' dark scrub as light as the grass round it: there the slope is lifted as a whole, by its mean, as Tapini's pictures are)
+  const KRDVIG = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
+  // (near by the map's greens drawn together to one: its deepest ones were teal beside the slope's own; its bare ground duller, or it lay there as pale sheets)
+  const KRHUE = 'krKc = mix( krKc * vec3( 0.84, 0.84, 0.74 ), mix( krKc, dot( krKc, vec3( 0.299, 0.587, 0.114 ) ) * vec3( 0.87, 1.12, 0.56 ), 0.6 ), krKg );\n';
   function krPob(m, kind, D, U) {   // the cover of the slopes (round 6) in the ground's own shader, from the world's position (no plants, no vertices), by the look's pob: 'tla' the ground:
     // dark scrub in patches, open lighter grass between, a little bare red earth, the edges of old strips along the contours (from ~20 m on: nearer the plants themselves stand there);
     // 'terase' the same and the terraces' walls overgrown, piled stones here and there; 'dalec' the far view (its nodes move with the camera: by their own places, kr0).
     // U.krLc the season (seasonWorld has painted the vertices by then): winter, the scrub stands grey out of the snow, nothing green; autumn, straw where it paints the steep faces as red leaves
-    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), n = (v) => v.toFixed(3), v3 = (a) => 'vec3( ' + a.map(n).join(', ') + ' )', far = kind === 'dalec', nz = krNiz(), lo = !far && nz, rb = far && !!LK.kanjon, kt = far && !!U.krKan, ko = kind === 'tla' && !nz && !!U.krKan && !!LK.kanjon, list = lo ? 'krG.r' : 'texture2D( krDt, krF * 0.4 ).r', bt = !far && !lo && D.trava, vid = lo ? ' && krHz < 0.9' : '';
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), n = (v) => v.toFixed(3), v3 = (a) => 'vec3( ' + a.map(n).join(', ') + ' )', far = kind === 'dalec', nz = krNiz(), lo = !far && nz, rb = far && !!LK.kanjon, kt = far && !!U.krKan, ko = kind === 'tla' && !nz && !!U.krKan && !!LK.kanjon, ZL = (LK.kanjon || [])[8], list = lo ? 'krG.r' : 'texture2D( krDt, krF * 0.4 ).r', bt = !far && !lo && D.trava, vid = lo ? ' && krHz < 0.9' : '';
     const KRST = 'texture2D( krDt, vec2( krH / 610.0, krQ.y / 1300.0 ), 1.0 ).b';
     const P = far ? 'vec3 krQ = vKr0; float krD = 1.0;\n' : 'vec3 krQ = vec3( vUv.x * 10.0, vPkY, vUv.y * 10.0 ); float krD = smoothstep( 14.0, 60.0, length( vPkV ) );\n';
     // (round 17: where the vertex colours mix the grass with the rock, a grid of 5 m smeared both into a grey-green veil; here the mix is taken apart again: krMw how much of it is rock (from the colour's greyness), krMk where the rock
@@ -555,15 +584,34 @@
       (kt ? '\nvec2 krKu = ( krQ.xz + ( krA - 0.5 ) * 14.0 - krKb.xy ) * krKb.zw; vec3 krKc = texture2D( krKan, vec2( krKu.x, 1.0 - krKu.y ) ).rgb;\n' +
         'float krKw = krKo * ( 1.0 - krLc.x ) * smoothstep( 0.0, 0.06, krKu.x ) * smoothstep( 1.0, 0.94, krKu.x ) * smoothstep( 0.0, 0.05, krKu.y ) * smoothstep( 1.0, 0.95, krKu.y );\n' +
         'float krKg = smoothstep( 0.02, 0.07, krKc.g - max( krKc.r, krKc.b ) );\n' +
-        // (round 17: nearer than LK.kanjon[6] = [from, to, contrast] the map's 10 m are too coarse: patches of scrub and single bushes on the green, blocks on the bare ground)
-        (nz ? '' : 'float krKn = smoothstep( ' + n(LK.kanjon[6][0]) + ', ' + n(LK.kanjon[6][1]) + ', vKrB.y ), krKm = smoothstep( 0.4, 0.62, texture2D( krDt, krW / 46.0 ).b * 0.5 + texture2D( krDt, krW / 173.0 + 0.3 ).b * 0.5 );\n' +
-        'krKc *= pow( max( dot( krKc, vec3( 0.3, 0.55, 0.15 ) ), 0.02 ) / 0.25, ' + n(LK.kanjon[6][2]) + ' ) * mix( 1.0, mix( mix( 0.86, 1.14, texture2D( krDt, krW / 31.0 ).g ), mix( 1.24, 0.6, krKm ) * ( 0.6 + 0.68 * texture2D( krGt, krW / 88.0 ).r ), krKg ), krKn );\n') +
-        'diffuseColor.rgb = mix( diffuseColor.rgb, krKc * mix( vec3( 1.0 ), mix( vec3( 1.2, 1.17, 1.08 ), vec3( 0.62, 0.7, 0.64 ) * ( 0.6 + krA.x * 0.8 ), krS ), krKg * 0.8 ), krKw );' : '') +
+        // (round 18: the map's brightness is evened first: the scrub's dark green was one flat sheet, the grass pale clouds. The light too: the relief is in the map already, a second shading by the grid's
+      // 150 m facets made lit cones; krLr the light of an open slope, so dusk and night stay as dark as they are)
+      'float krKl = max( dot( krKc, vec3( 0.3, 0.55, 0.15 ) ), 0.02 ); krKc *= mix( pow( krKl / 0.25, ' + n(LK.kanjon[6][2]) + ' ), pow( ' + n(LK.kanjon[6][3]) + ' / krKl, 0.45 ), krKg );\n' +
+        KRHUE +
+      'float krLd = dot( vLightFront, vec3( 0.3333 ) ), krLi = dot( vIndirectFront, vec3( 0.3333 ) ), krLr = dot( ambientLightColor, vec3( 0.3333 ) );\n#if NUM_DIR_LIGHTS > 0\nkrLr += 0.6 * dot( directionalLights[ 0 ].color, vec3( 0.3333 ) );\n#endif\n' +
+      '#if NUM_HEMI_LIGHTS > 0\nkrLr += dot( hemisphereLights[ 0 ].skyColor + hemisphereLights[ 0 ].groundColor, vec3( 0.16667 ) );\n#endif\nkrLr = max( krLr * 2.6, 0.01 );\n' +
+      'vec3 krLk = mix( vec3( 1.0 ), pow( krLr / max( krLd + krLi, krLr * 0.1 ), 0.65 ) * mix( vec3( 1.2, 0.98, 0.84 ), vec3( 1.0 ), smoothstep( 0.0, 0.6, krLd / max( krLd + krLi, 0.01 ) ) ), krKg );\n' +
+      (nz ? 'vec2 krZn = texture2D( krGt, krW / 96.0 ).rg;\nkrKc *= krLk * 1.38 * mix( vec3( 1.0 ), mix( vec3( 1.1, 1.05, 0.88 ), vec3( 0.55, 0.64, 0.48 ) * ( 0.55 + 0.75 * krZn.r ), 1.0 - smoothstep( 0.3, 0.6, krZn.g + 0.35 - 0.7 * krS ) ), krKg );\n' :   // (NIZKA has not that lift: a little lighter by itself)
+      // (the gullies: the tile's rows follow the slope's fall, its columns the contour, of the eight directions the two nearest; the scrub stands in the channels and in patches, from near by whole bushes)
+      'float krKn = 1.0 - smoothstep( ' + n(LK.kanjon[6][1]) + ', ' + n(LK.kanjon[6][0]) + ', vKrB.y ), krKm = smoothstep( 0.4, 0.62, texture2D( krDt, krW / 46.0 ).b * 0.5 + texture2D( krDt, krW / 173.0 + 0.3 ).b * 0.5 );\n' +
+      'float krAn = atan( vKrNn.z, vKrNn.x ) / 0.7853982, krAe = 2.0 * floor( krAn * 0.5 + 0.5 ), krAo = 2.0 * floor( krAn * 0.5 ) + 1.0, krAw = smoothstep( 0.35, 0.65, 1.0 - abs( krAn - krAe ) );\n' +
+      'vec2 krDe = vec2( -sin( krAe * 0.7853982 ), cos( krAe * 0.7853982 ) ), krDo = vec2( -sin( krAo * 0.7853982 ), cos( krAo * 0.7853982 ) );\n' +
+      'float krZw = ( texture2D( krDt, krW / 900.0, 4.0 ).b - 0.5 ) * 0.35, krZg = mix( 0.3, 0.85, krKm );\n' +   // (small gullies in wide ones; both wander, in places the small ones hardly show)
+      'vec2 krZa = krGs( vec2( dot( krQ.xz, krDe ) / ' + n(ZL[0]) + ' + krZw, - krQ.y / ' + n(ZL[1]) + ' ), krZg ), krZb = krGs( vec2( dot( krQ.xz, krDo ) / ' + n(ZL[0]) + ' + 0.37 + krZw, 0.21 - krQ.y / ' + n(ZL[1]) + ' ), krZg );\n' +
+      'float krZs = 1.0 - smoothstep( 0.8, 0.94, vKrNy ), krZr = mix( 0.5, mix( krZb.x, krZa.x, krAw ), krZs );\n' +
+      'float krZu = mix( ( krZb.y - 0.5 ) * dot( krDo, vec2( 0.825, -0.566 ) ), ( krZa.y - 0.5 ) * dot( krDe, vec2( 0.825, -0.566 ) ), krAw ) * krZs;\n' +
+      'vec2 krZn = texture2D( krGt, krW / 96.0 ).rg; float krBs = mix( 0.35, 0.08, krKn ), krBd = clamp( 0.5 + ( 0.5 - krZr ) * ' + n(ZL[2]) + ' + ( krKm - 0.5 ) * ' + n(ZL[3]) + ' + ' + n(ZL[9]) + ' * smoothstep( 0.5, 0.95, 1.0 - abs( dot( normalize( cameraPosition - krQ ), normalize( vKrNn ) ) ) ), 0.0, 1.0 ), krBu = 1.0 - smoothstep( krBd - krBs, krBd + krBs, krZn.g );\n' +
+      'if ( krKw > 0.0 ) krMl = mix( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), dot( krKc * krLk, vec3( 0.299, 0.587, 0.114 ) ) * 0.9, krKw );\n' +
+      'krKc *= krLk * mix( vec3( mix( 1.0, mix( 0.86, 1.14, texture2D( krDt, krW / 31.0 ).g ), krKn ) ), mix( ' + v3(ZL[4]) + ', ' + v3(ZL[5]) + ' * ( 0.35 + 0.9 * krZn.r ), krBu ), krKg );\n' +
+      'krKc *= clamp( 1.0 - ' + n(ZL[6]) + ' * krZu, 0.6, 1.35 ) * ( 1.0 + ' + n(ZL[7]) + ' * ( min( krZr, 0.6 ) - 0.5 ) );\n') +
+      'diffuseColor.rgb = mix( diffuseColor.rgb, krKc, krKw );' : '') +
       // (round 17: the ground's own tiles end 95-110 m from the road; towards that end they take the canyon's map, or its dark green began at a line)
       (ko ? '\n#ifdef USE_FOG\nfloat krFo = krKo * ( 1.0 - krLc.x ) * smoothstep( ' + n(LK.kanjon[7][0]) + ', ' + n(LK.kanjon[7][1]) + ', smoothstep( fogNear, fogFar, -vPkV.z ) );\n' +
         'if ( krFo > 0.0 ) { vec2 krKu = ( krQ.xz + ( krA - 0.5 ) * 14.0 - krKb.xy ) * krKb.zw; vec3 krKc = texture2D( krKan, vec2( krKu.x, 1.0 - krKu.y ) ).rgb;\n' +
-        'krFo *= step( 0.0, krKu.x ) * step( krKu.x, 1.0 ) * step( 0.0, krKu.y ) * step( krKu.y, 1.0 ); krKc *= pow( max( dot( krKc, vec3( 0.3, 0.55, 0.15 ) ), 0.02 ) / 0.25, ' + n(LK.kanjon[6][2]) + ' );\n' +
-        'diffuseColor.rgb = mix( diffuseColor.rgb, krKc * mix( vec3( 1.0 ), vec3( 1.2, 1.17, 1.08 ), smoothstep( 0.02, 0.07, krKc.g - max( krKc.r, krKc.b ) ) * 0.8 ), krFo * ' + n(LK.kanjon[7][2]) + ' ); }\n#endif' : '') +
+        'krFo *= step( 0.0, krKu.x ) * step( krKu.x, 1.0 ) * step( 0.0, krKu.y ) * step( krKu.y, 1.0 ); float krKg = smoothstep( 0.02, 0.07, krKc.g - max( krKc.r, krKc.b ) ), krKl = max( dot( krKc, vec3( 0.3, 0.55, 0.15 ) ), 0.02 );\n' +
+        'krKc *= mix( pow( krKl / 0.25, ' + n(LK.kanjon[6][2]) + ' ), pow( ' + n(LK.kanjon[6][3]) + ' / krKl, 0.45 ), krKg );\n' +
+        KRHUE +
+        'diffuseColor.rgb = mix( diffuseColor.rgb, krKc * mix( vec3( 1.0 ), ' + v3(ZL[8]) + ', krKg ), krFo * ' + n(LK.kanjon[7][2]) + ' ); }\n#endif' : '') +
       '\nif ( krLc.x > 0.0 ) diffuseColor.rgb = mix( mix( krP, vec3( 0.7, 0.74, 0.8 ) * ( 0.85 + krA.x * 0.3 ), krV * 0.85 ), vec3( 0.4, 0.41, 0.38 ) * ( 0.5 + krA.x ), krS * krD * krV * ' + (far ? '0.35' : '0.8') + ' );' +
       (kind === 'terase' ? '\nif ( vKrZ > 0.01' + vid + ' ) { ' + (lo ? 'vec4 krT1 = texture2D( krDt, krF * 0.36 ); float krT = krT1.b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = krT1.r;\n' :
       'float krT = texture2D( krDt, krF * 0.31 ).b * 0.5 + texture2D( krDt, krF * 0.06 ).b * 0.5, krH = texture2D( krDt, krF * 0.42 ).r;\n' +
@@ -571,13 +619,14 @@
       'float krKt = fract( sin( dot( krKi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), krKr = 1.0 - smoothstep( 0.36, 0.5, max( krKf.x * 0.94, krKf.y ) );\n' +
       'diffuseColor.rgb *= mix( 1.0, ( 0.72 + 0.62 * krKt ) * ( 0.42 + 0.66 * krKr ), 1.0 - krD );\n') +
       'float krZ = 1.0 - smoothstep( ' + n(D.zid[0]) + ', ' + n(D.zid[1]) + ', krT );\ndiffuseColor.rgb = mix( diffuseColor.rgb, mix( diffuseColor.rgb * ( 0.45 + krH * 1.1 ), ( krLc.x > 0.0 ? vec3( 0.74, 0.78, 0.84 ) : krLc.y > 0.0 ? vec3( 0.4, 0.36, 0.2 ) : ' + v3(D.zel) + ' ) * ( 0.55 + krH * 0.9 ), max( krZ, 0.12 ) ), min( vKrZ, 1.0 ) ); }' : '');
-    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc; if (kt || ko) for (const k of ['krKan', 'krKo', 'krKb']) sh.uniforms[k] = U[k];
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; sh.uniforms.krGt = { value: krGrmTex() }; if (bt) sh.uniforms.krTr = { value: krTravTex() }; sh.uniforms.krLc = U.krLc; if (kt || ko) for (const k of ['krKan', 'krKo', 'krKb']) sh.uniforms[k] = U[k]; if (kt && !nz) sh.uniforms.krGrp = { value: krZlTex() };
       if (!far) sh.fragmentShader = krMegF(sh.fragmentShader);
-      if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;\nvarying float vKrNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;\nvKrNy = abs( normal.y );');
+      if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kr0;\nvarying vec3 vKr0;\nvarying float vKrNy;\nvarying vec3 vKrNn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKr0 = kr0;\nvKrNy = abs( normal.y );\nvKrNn = normal;');
       if (rb) { sh.uniforms.krFg = U.krFg; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krRb;\nvarying vec2 vKrB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrB = vec2( krRb, -( viewMatrix * vec4( kr0, 1.0 ) ).z );');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 krFg;\nvarying vec2 vKrB;').replace('uHz, vHz )', 'uHz, max( vHz, vKrB.x * ' + krMeg('smoothstep( krFg.x, krFg.y, vKrB.y )') + ' ) )'); }   // (the far view beside the ground's own tiles in the same fog as they are, by its true distance: a stepped pale edge lay across the canyon at 2600 m)
       if (kind === 'terase') sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float krZid;\nvarying float vKrZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKrZ = krZid;');   // (krZid: the terraces' walls, 0 on their floors)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\n' + (bt ? 'uniform sampler2D krTr;\n' : '') + 'uniform vec2 krLc;\n' + (kt || ko ? 'uniform sampler2D krKan;\nuniform float krKo;\nuniform vec4 krKb;\n' : '') + (far ? 'varying vec3 vKr0;\nvarying float vKrNy;\n' : kind === 'terase' ? 'varying float vKrZ;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\nuniform sampler2D krGt;\n' + (bt ? 'uniform sampler2D krTr;\n' : '') + 'uniform vec2 krLc;\n' + (kt || ko ? 'uniform sampler2D krKan;\nuniform float krKo;\nuniform vec4 krKb;\n' : '') + (kt && !nz ? 'uniform sampler2D krGrp;\nfloat krMl = -1.0;\nvec2 krGs( vec2 p, float k ) { return clamp( 0.5 + ( texture2D( krGrp, p ).rg - 0.5 ) * k + ( texture2D( krGrp, p * vec2( 0.31, 0.37 ) + vec2( 0.43, 0.17 ) ).rg - 0.5 ) * 0.85, 0.0, 1.0 ); }\n' : '') + (far ? 'varying vec3 vKr0;\nvarying float vKrNy;\nvarying vec3 vKrNn;\n' : kind === 'terase' ? 'varying float vKrZ;\n' : '')).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
+      if (kt && !nz) sh.fragmentShader = sh.fragmentShader.replace(KRDVIG, '$1\n#if defined( SV_LAM ) && ! defined( SV_LOW )\nif ( uSvF > 0.0 ) { float krMm = ( krMl < 0.0 ? dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) : krMl ) + 0.002, krMo = krMm * krMm; diffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( krMo * krMo + uSvF ) ) / krMm ); }\n#endif');
       if (nz) {   // (NIZKA: the widest patches, hundreds of metres across, read at the mesh's corners instead of at every point; a phone that cannot read a picture there reads it as before)
         const w0 = far ? '( kr0.xz + kr0.y * vec2( 0.6, 0.5 ) ) / ' : 'uv * 10.0 / ', [a, b] = far ? ['700.0', '1900.0'] : ['130.0', '610.0'], og = !!(r && r.capabilities && r.capabilities.maxVertexTextures > 0), q = far ? 'krW / ' : 'krQ.xz / ';
         let f = sh.fragmentShader.replace('KRSRED', og ? 'vKrC.x' : 'texture2D( krDt, ' + q + a + ', 3.0 ).b').replace('KRVELIK', og ? 'vKrC.y' : 'texture2D( krDt, ' + q + b + ' + 0.37, 3.0 ).b');
@@ -606,7 +655,9 @@
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (kCTex = t);
   }
   // (LK.kanjon: [0..2] the far view's tint near the road, [3] the most haze there, [4] the most fog on the ground's tiles and on the far view beside them, [5] the haze far off,
-  // [6] how near the map gets its finer texture, [7] from which share of the fog the tiles take the map's colours, and how much of them)
+  // [6] how near the map gets its finer texture, how much of its contrast stays on the bare ground, and the brightness its green is drawn to, [7] from which share of the fog the
+  // tiles take the map's colours, and how much of them, [8] the slopes' gullies and scrub: the gullies' tile in metres (along the slope, in height), how much the scrub gathers in
+  // them and in patches, the tints of the grass and of the scrub, the relief's light, how much darker the channels are, the tint at the tiles' end, how the scrub closes up seen along the slope)
   // the canyon's far side from above (def.kanjon: an aerial picture of 10 m a point, kept in the track's own file) for the far view's shader; one for all builds.
   // Until the browser has read it (and in Node) krKo is 0 and the far view keeps its plain colours
   let krKanT = null;
@@ -1922,7 +1973,9 @@
        the meshes ---- */
     if (LK.wet) LK.far.wet = LK.wet; if (LK.kanjon) LK.far.hz = LK.kanjon[5];   // (the water's own colour in the far view: the Nho Quế's jade green)
     const FAR = API.irFar ? API.irFar(LK.far, LK.farWet) : null; if (FAR) { FAR.th = 4; FAR.rim.forEach((v, k) => { FAR.rim[k] = v * 0.24; }); krFarFill(FAR); if (LK.pob) { FAR.mesh.geometry.setAttribute('kr0', new THREE.BufferAttribute(new Float32Array(FAR.P0), 3)); if (LK.kanjon) { const f = FAR.mesh.onBeforeRender, F2 = KRU.krFg = { value: new THREE.Vector2(1e8, 1e9) }; FAR.mesh.onBeforeRender = (r, sc, cm) => { f(r, sc, cm); if (sc && sc.fog && sc.fog.far) F2.value.set(sc.fog.near, sc.fog.far); }; }
-      krPob(FAR.mesh.material, 'dalec', LK.pob, KRU); } krFarSplit(FAR, oci); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
+      krPob(FAR.mesh.material, 'dalec', LK.pob, KRU); } krFarSplit(FAR, oci); FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR;
+      // (the far view is drawn 168-232 m from the camera, before all else; its depth is cleared right after it, or its coarse slopes hid the ground's own tiles, their scrub and the road further off than that)
+      const zg = new THREE.BufferGeometry(); zg.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); const z = new THREE.Mesh(zg, FAR.mesh.material); z.name = 'irFarZ'; z.frustumCulled = false; z.renderOrder = -49; z.matrixAutoUpdate = false; z.userData.noAO = true; z.onAfterRender = (r) => r.clearDepth(); root.add(z); }   // (hidden until the first World.update; th: moved on again once the camera is 4 m on, as Mount Baldy's, not every frame: the lines of sight to the hills hardly change; rim: the haze of its nearest edge beside the corridor's as the ground behind it, no white triangle there)
     if (LK.mist) krMist(root, out);
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
     scen.addTo(sceneryGroup, matV, true, true); ledg.addTo(sceneryGroup, matV, false, true);
