@@ -8293,6 +8293,44 @@ const Core = (function () {
   // how many AI cars a race of this vehicle has when n are asked for: model.fieldN at most when its field races and has no fill (not a
   // one-make class: the formula's rivals are formulas); the qualifying sim sizes itself by it
   const fieldSize = (pm, n) => { const F = pm && !pm.oneMake ? fieldOf(pm) : null; return F && pm.fieldN && !modelsOf(pm.fill) ? Math.min(n, pm.fieldN) : n; };
+  // Single race: the rivals drive cars of the player's own class, as quick as the player's (the user, 1. 1. 2027: »tekmeci iz istega razreda«,
+  // »počasnejših avtov ne bo«). TEMPO: a vehicle's lap time against the KAZE RS's in % (the autopilot's flying lap, the mean of five tarmac
+  // circuits; the lower, the quicker): the class alone is not enough, within one the times differ by up to a half. classField(M): the field as
+  // a fieldModel of Race (its ids, fieldN and fill read by aiModel and fieldSize as a vehicle's own): the nearest CF_N of the same kind, at most
+  // CF_SLOW % slower than it (the measurement's own spread) and CF_FAST % quicker (the formulas, few and racing each other: CF_ONE), its
+  // own model the last; one with no such mates races its own model alone, in other colours and with other parts, never a slower class.
+  // A new vehicle needs its time here (tests/tekmeci-razred.test.js names one without). The career, the championships and the title demo keep
+  // the vehicles' own fields (def.field)
+  const TEMPO = {
+    osa: -2.6, raketa: -2.1, levs: -2.1, levk: 0.6, kuna: 1.9, postri: 8.3, pelektricni: 16, pkompaktnix: 16.1, plimuzina: 17.6, pkupex: 17.9, pkompaktni: 19.9, kolibri: 20.1, pokrogli: 20.2, pmalix: 20.4, pdruzinski: 20.4, pobli: 21.9, miska: 22.4, pterenec: 23, pmestni: 25.1,
+    jelen: -2.2, ris: -2.1, sakal: -1.9, panter: -1.8, sokol: -0.6, kaze: 0, merjasec: 1.7, lisica: 7.3,
+    skorpijon: -11.5, modras: -7.4, kondor: -3.9, perun: -3.9,
+    muscle: -0.1, gad: 3.5, sovadirka: 4.3, jastreb: 6, blisk: 14.2,
+    zmaj: -5.4, gams: -4.9, mrmot: -3.7, lev: -3.5, rally: -3, skobec: -2.6, zlatica: -2.3,
+    truck: 1.4, gozdar: 4.9, medved: 7.2, pescenjak: 9.1, tur: 9.9, hrosc: 11.2,
+    formula: -15.1, hudournik: -14.7, lm: -14.1, bizon: -12.9, srsen: -10.3, tiger: -8.6, orel: -8.2, tornado: -5.1, kozorog: -4.5, strelica: 0.2, mravlja: 17,
+    titan: 23.1, kamen: 27.2, zrcalni: 51.6, cisterna: 60.6,
+    ev: -4.6, vidra: -1.3, mrozdirka: 4.2, jezek: 5.9,
+    superkombi: -6.3, vran: 6, los4x4: 7.9, slonmt: 16.8, predsednik: 17, goljat: 18.1, mamut: 19.5, nosorogmt: 20.9
+  };
+  const CF_N = 5, CF_SLOW = 1.5, CF_FAST = 4.5, CF_ONE = 6;
+  // (a kind of its own within its category: these race only each other, the rest of the category without them)
+  const CF_KIND = { formula: 'formule', hudournik: 'formule', srsen: 'formule', strelica: 'formule', mravlja: 'kart', goljat: 'pošasti', mamut: 'pošasti', nosorogmt: 'pošasti', slonmt: 'pošasti', cisterna: 'polpriklopniki', zrcalni: 'polpriklopniki' };
+  const kindOf = (M) => CF_KIND[M.id] || M.cat;
+  const classGap = (A, M) => ((1 + TEMPO[A.id] / 100) / (1 + TEMPO[M.id] / 100) - 1) * 100;   // (how much slower a car is than M, in %: under 0 quicker)
+  function classField(M) {
+    if (!M) return null;
+    const fast = CF_KIND[M.id] === 'formule' ? CF_ONE : CF_FAST, big = (A) => A.fieldN > 0;
+    const mates = TEMPO[M.id] == null ? [] : MODELS.filter(A => A !== M && TEMPO[A.id] != null && !A.retired && aiBody(A) && kindOf(A) === kindOf(M) && classGap(A, M) <= CF_SLOW && classGap(A, M) >= -fast)
+      .sort((a, b) => Math.abs(classGap(a, M)) - Math.abs(classGap(b, M)));
+    // (the big vehicles, drawn and built slower, at most their fieldN in a race: none beside a car with other mates; a big one's own race has
+    // them as its field and its smaller mates as the fill; with none of those a field of fieldN at most)
+    const own = big(M) || !mates.some(A => !big(A)) ? mates : mates.filter(A => !big(A));
+    const L = own.slice(0, CF_N - 1).concat(M), B = L.filter(big), small = L.filter(A => !big(A));
+    const F = { id: M.id, name: M.name, razred: true, field: L.map(A => A.id) };
+    if (B.length) { F.fieldN = Math.min.apply(null, B.map(A => A.fieldN)); if (small.length) { F.field = B.map(A => A.id); F.fill = small.map(A => A.id); } }
+    return F;
+  }
   const aiDriver = (k, pm, n) => ({ name: DRIVER_NAMES[k % DRIVER_NAMES.length], model: aiModel(k, pm, n), color: AI_COLORS[k % AI_COLORS.length] });
   // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up
   // when behind (max, from metres)]
@@ -8687,7 +8725,7 @@ const Core = (function () {
       // a field race: the AI drive the field of the player's vehicle (or of opts.fieldModel: a championship's car, the title demo's
       // category; see aiModel), at most model.fieldN of them (the big vehicles; with a fill, the rest of the field its cars); this.field:
       // its models, null in any other race
-      const oneMake = opts.playerModel && opts.playerModel.oneMake ? opts.playerModel : null;   // the player in the formula: every rival in one too
+      const oneMake = opts.playerModel && opts.playerModel.oneMake && !(opts.fieldModel && opts.fieldModel.razred) ? opts.playerModel : null;   // the player in the formula: every rival in one too (Single race, classField: the formulas' field)
       const FM = oneMake ? null : opts.fieldModel || opts.playerModel || null, field = fieldOf(FM);
       this.field = field;
       const nAI = fieldSize(FM, this.timeTrial ? 0 : opts.numAI == null ? 12 : opts.numAI);
@@ -11047,7 +11085,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
