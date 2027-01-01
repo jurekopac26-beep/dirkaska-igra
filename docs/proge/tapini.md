@@ -476,6 +476,24 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki s
 
 **Slike**: veja `slike/tapini-P18-0101`, `k3-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k3-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
 
+## Videz, krog 11: podrastje, debla in banane (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**. Primerjana mesta: 20, 60, 108, 150, 280, 337, 430, 480, 604, 628, 690 in 850 m.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa cesta, brega do 15 m od roba | goščava iz celih rastlin: visoke trave, praproti in listnati grmi, vsaka vrsta v svojih gručah, med njimi temne vrzeli | fotografiji (Typical Kokoda Track, gozd ob cesti Ok Ma) | razmazan zelen vzorec brez razločnih rastlin, povsod enak | slika podrasti 7 × 14 m s celimi pokončnimi rastlinami po vrstah v gručah, spodaj temna nizka plast; ob cesti je v krpah po 16 m, vsaka iz drugega dela slike |
+| 60, 150, 280, 604 m, debla ob cesti | vitka sivkasta okrogla debla, lubje z razpokami in belimi lisami lišajev, noga mahovita | fotografija (gozd ob cesti Ok Ma); obroči listnih brazgotin so **domneva** | ploščate deske s progami | deblo je zaobljeno z osvetlitvijo po pikah, lubje ima razpoke, obroče in lišaje v pravi meri, noga je mahovita, pod krošnjo je deblo temnejše |
+| 280, 337 m, krošnje v strmini | veje so v senci listja skoraj temne | fotografija (gozd ob cesti Ok Ma) | veje so gledale iz krošenj kot svetle deske | temne veje, ki jih listje zakrije |
+| 280, 604, 628 m, banane | veter raztrga liste v trakove; mladi listi stojijo, stari porumenijo in rjavi visijo ob steblu; steblo je rumeno zeleno z rjavimi ovoji | fotografija (Early morning at Alola) | gladki celi listi enake barve | listi raztrgani v trakove s svetlo srednjo žilo; mladi pokonci, stari rumeni, najstarejši rjavi ob steblu |
+| ob deblih, ovijalke | sivkasta stebla, skoraj enake barve kot lubje | barva **domneva** (po lubju dreves na fotografiji gozda ob cesti Ok Ma) | svetlo rumeno rjave vrvi, ki so izstopale iz sence | sive in temnejše |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 3. kroga → zdaj): VISOKA pri 20 m 226/1053 → 226/1053, 60 m 175/895 → 175/895, 280 m 192/883 → 192/883, 337 m 180/775 → 180/776, 517 m 187/900 → 187/900, 850 m 130/595 → 130/595; NIZKA pri 20 m 178/683 → 181/690, 280 m 152/567 → 152/567, 604 m 134/490 → 134/490; dež na VISOKI pri 20 m 217/1016 → 216/1005. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 160 klicev, največ 165, 531 tisoč oglišč, največ 604 tisoč (meja 192 klicev in 693 tisoč).
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k4-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k4-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
