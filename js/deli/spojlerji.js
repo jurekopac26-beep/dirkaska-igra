@@ -180,7 +180,7 @@
     mamut: { v: 'teren', 0: { xf: 2.57, w: 1.0, yf: 1.31, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3, k: 1.6 }, 2: { xr: -2.55, w: 1.0, yr: 1.33, k: 1.4, lb: 0 } },
     nosorogmt: { v: 'teren', 0: { xf: 2.57, w: 1.0, yf: 1.31, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.14, ys: 1.3, k: 1.6 }, 2: { xr: -2.55, w: 1.0, yr: 1.33, k: 1.4, lb: 0 } },
     slonmt: { v: 'teren', 0: { xf: 2.54, w: 1.0, yf: 1.305, k: 1.4, lb: 0.02 }, 1: { sill: [-0.72, 0.76], ws: 1.15, ys: 1.31, k: 1.6 }, 2: { xr: -2.56, w: 1.0, yr: 1.32, k: 1.4, lb: -0.02, pod: true } },
-    hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.27, ob: 0.06, lb: -0.02, so: 0.08, partR: 'body' } },
+    hrosc: { v: 'teren', 0: { xf: 1.92, w: 0.5, yf: 0.47, lb: 0.06, partF: 'body' }, 1: { sill: [-0.57, 0.7], ws: 0.84, ys: 0.42 }, 2: { xr: -2.04, w: 0.55, yr: 0.27, ob: 0.1, lb: -0.02, so: 0.08, partR: 'body' } },
     // (those with a car's front and rear, but steps for sills: the sides alone)
     gozdar: { strani: 'teren', 1: { ys: 0.64, ws: 1.02, bi: 0.1, k: 1.15, sc: true } },
     vran: { strani: 'teren', 1: { ys: 0.58, ws: 1.06, bi: 0.06 } },
