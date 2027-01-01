@@ -25,3 +25,14 @@ Prej je stanje po 1. krogu (`c76f1d18e402`), potem stanje po 2. krogu (`039f70dd
 - 2580 m: rob gozda v ovinku, krošnje in podrast. [prej](k2-m2580-prej.jpg) · [potem](k2-m2580-potem.jpg)
 - 3200 m: sence krošenj z listnatim robom, podrast ob gozdu. [prej](k2-m3200-prej.jpg) · [potem](k2-m3200-potem.jpg)
 - NIZKA, 1900 m: krošnje z listi namesto gladkih kep, rob golih tal. [prej](k2-nizka-m1900-prej.jpg) · [potem](k2-nizka-m1900-potem.jpg)
+
+## 3. krog (krog videza 12)
+
+Prej je stanje po 2. krogu (`039f70dd0f2f`), potem stanje po 3. krogu (`746e400ba712`). Isti viri in ista mesta kamere.
+
+- 1040 m, otoček levo: pot iz zdrobljene korale, ki se izgubi v trati, in naraven rob trate proti pesku, prej raven trak asfalta. [prej](k3-m1040-prej.jpg) · [potem](k3-m1040-potem.jpg)
+- 1900 m: notranjost krošnje je iz listja, prej ponekod gladka temna ploskev; grmiček desno ob kamnih je iz vejic, prej ploska zelena lisa. [prej](k3-m1900-prej.jpg) · [potem](k3-m1900-potem.jpg)
+- 2330 m: grmi ob cesti iz vejic z listjem v zamolkli zeleni, prej živo zeleni razprti listi. [prej](k3-m2330-prej.jpg) · [potem](k3-m2330-potem.jpg)
+- 3200 m: grmi ob robu gozda v zamolkli zeleni, prej živo zeleni listi. [prej](k3-m3200-prej.jpg) · [potem](k3-m3200-potem.jpg)
+- NIZKA, 2200 m: streha iz valovite pločevine, grmi brez živo zelenih trikotnikov. [prej](k3-nizka-m2200-prej.jpg) · [potem](k3-nizka-m2200-potem.jpg)
+- NIZKA, 2760 m: strehe hiš iz valovite pločevine, strnjeni grmi na desni. [prej](k3-nizka-m2760-prej.jpg) · [potem](k3-nizka-m2760-potem.jpg)
