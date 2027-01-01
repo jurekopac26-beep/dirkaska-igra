@@ -288,7 +288,7 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
-    if (strips.length) shade(strips[0].material, '', (full, low) => ROAD(full, low) + '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
+    if (strips.length) shade(strips[0].material, '', (full, low) => ROAD(full, low) + '  diffuseColor.rgb *= 1.0 - 0.175 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
     const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (o) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.2 ? 0 : Math.abs(o) < 7.7 ? 1 : 2); } } };
     each((g, v, si, i, r) => { if (r === 1) top[si][i] = g.position.getY(v) - T.hy[i]; });
     // Across the side roads' mouths the builder lays the windrow flat, and a gravel side road's surface starts there in one straight line, a finger's breadth above the road. The wheels drag the road's gravel out over that line:
@@ -380,8 +380,8 @@
     ['* uCgA, cgE3 )', '* uCgA, cgE3 ) * ' + FLAT],
     ['ceVoda = cgOn * max( cgI, cgV );', `ceVoda = cgOn * max( cgI, cgV );
   { vec4 pgK = texture2D( uCeN, vec2( vCgO.x * 16.0 / 4.1 + 0.43, vCgS / 17.0 ) );
-    ceVoda = max( max( ceVoda * smoothstep( 0.34, 0.5, pgK.r ), cgOn * cgI ), 1.8 * ceKol * smoothstep( 0.44, 0.58, pgK.r ) * min( 1.0, 0.35 + 2.0 * vCgE.w ) );
-    ceVoda = mix( - 0.25, 0.7, smoothstep( 0.22, 0.42, ceVoda + 0.2 * ( ceNz.r - 0.4 ) ) ); }`]];
+    ceVoda = max( max( ceVoda * smoothstep( 0.34, 0.5, pgK.r ), cgOn * cgI ), 1.35 * sqrt( ceKol ) * smoothstep( 0.44, 0.62, pgK.r + 0.55 * ( texture2D( uCeN, vec2( vCgO.x * 16.0, vCgS ) / 3.1 + 0.27 ).r - 0.5 ) ) * min( 1.0, 0.35 + 2.0 * vCgE.w ) );
+    float pgT = smoothstep( 0.08, 0.5, ceVoda + 0.25 * ( ceNz.r - 0.5 ) - 0.35 * cgS ); ceVoda = ( mix( - 0.2, 0.6, pgT ) - 0.34 * ( ceNz.r - 0.5 ) ) / 0.75; }`]];
   const FINE = [['texture2D( map, vUv )', 'texture2D( map, vUv * 2.0 )']];
   const shade = (mt, vert, frag, ground, light) => {
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
@@ -407,7 +407,7 @@
   // calmer, in the hue of its own shoulder (orange down in the forest, greyer above the tree line). And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
   const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
   // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
-  const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( 0.05, - 0.01, - 0.09 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 7.3, 7.8, abs( vRd.x ) ) );\n';
+  const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( - 0.03, - 0.08, - 0.145 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 6.7, 7.6, abs( vRd.x ) ) );\n';
   // The chequered start and finish and the white line at a checkpoint: no crisp strip on loose gravel, but paint sprayed on it. The squares' edges are ragged, dust lies on them, bare stones have rolled over them, the paint
   // is thin in patches and nearly gone where the wheels run, which drag some of it a metre or two up the road. Drawn in the road's own surface (its lumps, shadows and wet), 18 squares across and two deep, as the builder's strips were.
   const LINES = (full) => `
@@ -436,7 +436,9 @@ ${full ? `      vec4 pgN = texture2D( uCeN, vec2( pgO, vRd.y ) / 2.3 ), pgP = te
     float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
     diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( max( 0.85 * pgU, 0.75 * pgQ ), 0.5 * pgF * smoothstep( 1.9, 3.4, pgD ) ) );
     diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) );
-    ceBla = pgC * vec3( 1.05, 1.0, 0.92 ) * dot( ceBla, pgE ) * mix( 2.5, 1.65, ceNeb ); }   // (the water in the potholes and ruts: muddy with the granite's own grit; neutral and half as dark again as the wet road it looked like tar)
+    float pgV = 0.75 * ceVoda + 0.34 * ( ceNz.r - 0.5 ), pgA = 0.375 - 0.14 * pgWet, pgZ = 0.03 + 0.0022 * length( vViewPosition ), pgM = smoothstep( pgA - 0.09 - pgZ, pgA - 0.02, pgV ) * ( 1.0 - smoothstep( pgA, pgA + pgZ, pgV ) );   // (the shared water layer's own depth, its shore and the dark line it draws round it)
+    ceBla = pgC * vec3( 1.07, 1.0, 0.86 ) * pgTo * mix( 1.62, 1.34, smoothstep( pgA, 0.55, pgV ) );   // (the water in the potholes and ruts: milky with the granite's own grit, a little lighter than the wet road, the lightest where it is shallow; neutral and darker it looked like tar)
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo, 0.7 * pgWet * smoothstep( - 0.1, pgA, pgV ) ) / ( 1.0 - 0.38 * pgWet * pgM ); }   // (a muddy margin; the dark line, on pale gravel a crisp black outline, all but gone)
   ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n' + (low ? `
   { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
     diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
