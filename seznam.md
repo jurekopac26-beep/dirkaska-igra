@@ -172,3 +172,5 @@ M0, dodatna zahteva uporabnika: motor in deli v karoseriji pod pokrovom pri vseh
 Za P28: `tests/sola-telesa-svet.test.js`, strel pri 100 m/s v parkiran avto v mestu (520.57, 182.90) gre 0,488 m v telo (meja okoli 0,41 m), tudi na krog16; meje ne dvigni, popravi trk.
 
 Za P2e: pogodba `docs/motorji.md` na veji M0 (seje izhajajo iz nje, dokler M0 ni v krog16); zajemalka zraka pri slonmt, goljat in muscle ob odprti haubi lebdi.
+
+Odgovori 05.21: P15 pribitek tekmecev pri vseh težavnostih; Zürich prosta pot čez tire (P22 pravilo, trki P24); Chapman 1. krog potrjen. P22 @ c105a6b63: testi zeleni, čaka pregled vode.
