@@ -159,8 +159,8 @@
   function chGraze(mat) {
     let fn = mat.onBeforeCompile;
     const V = [['attribute float steep;', 'attribute float steep; varying float vChG;'],
-      ['d *= 1.0 + 1.2 * g;', 'vChG = 1.0 - smoothstep( 0.2, 0.7, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ); d *= 1.0 + 1.2 * g;']];
-    const F = [['uniform float k3Wet;', 'varying float vChG; uniform float k3Wet;'],
+      ['d *= 1.0 + 1.2 * g;', 'vChG = ( 1.0 - smoothstep( 0.2, 0.7, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); d *= 1.0 + 1.2 * g;']];
+    const F = [['uniform float k3Wet;', 'varying float vChG; uniform float k3Wet;'], ['k3Nr = 1.0 - fr,', 'k3Nr = ( 1.0 - fr ) * ( 1.0 - vChG ),'],
       ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * vChG );'],   // (9 levels up: the picture's mean)
       ['( 0.1 + 0.9 * fr )', '( 0.1 + 0.9 * max( fr, vChG ) )'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
       ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), vChG * smoothstep( 0.1, 0.3, c ) ) );']];
@@ -1278,7 +1278,7 @@
         if (far > 1) h *= 0.72; const n = far ? 5 + (far > 1) : 7 - (r < 0.7), N = chGNor(x, z), y = chGround(x, z), ax = [N[0] * 0.55, 0.45 + N[1] * 0.55, N[2] * 0.55], uv = chUv(x, z), at = M.p.length / 3, L = far > 1 ? [[1, 0, 0.82]] : far ? [[1, 0, 0.7], [0.8, 0.62, 1.05]] : [[1, 0, 0.62], [1, 0.42, 0.92], [0.6, 0.82, 1.14]];
         for (let i = L.length * n; i >= 0; i--) M.n.set(at + i, N);
         L.forEach(([w, u, k], l) => { for (let i = 0; i < n; i++) { const q = hs(i + l * 9, q0, 11), a = (i + (l & 1) * 0.5 + (q - 0.5) * 0.5) / n * TAU, d = r * w * (0.66 + 0.6 * hs(i, q0 + l, 12)), px = x + Math.cos(a) * d + ax[0] * h * u, pz = z + Math.sin(a) * d + ax[2] * h * u;
-          const g = chGround(x + Math.cos(a) * d, z + Math.sin(a) * d), v = l ? Math.max(y + (g - y) * 0.75 + h * u * ax[1] * (0.7 + 0.6 * q), chGround(px, pz) + 0.05) : g - 0.12, f = k * (0.84 + 0.32 * q); M.p.push(px, v, pz); M.c.push(c[0] * f, c[1] * f, c[2] * f); M.t.push(uv[0] + Math.cos(a) * r * (1.6 - u) / 10, uv[1] + Math.sin(a) * r * (1.6 - u) / 10); M.h.push(1); } });
+          const g = chGround(x + Math.cos(a) * d, z + Math.sin(a) * d), v = l ? Math.max(y + (g - y) * 0.75 + h * u * ax[1] * (0.7 + 0.6 * q), chGround(px, pz) + 0.05) : g - 0.12, f = k * (0.84 + 0.32 * q); M.p.push(px, v, pz); M.c.push(c[0] * f, c[1] * f, c[2] * f); const D = Math.hypot(px - x - ax[0] * h, v - y - ax[1] * h, pz - z - ax[2] * h) / 10; M.t.push(uv[0] + Math.cos(a) * D, uv[1] + Math.sin(a) * D); M.h.push(1); } });
         M.p.push(x + ax[0] * h, y + ax[1] * h, z + ax[2] * h); M.c.push(c[0] * 1.2, c[1] * 1.2, c[2] * 1.2); M.t.push(uv[0], uv[1]); M.h.push(1);
         const top = at + L.length * n; for (let l = 0; l < L.length; l++) for (let i = 0; i < n; i++) { const a = at + l * n + i, b = at + l * n + (i + 1) % n; if (l === L.length - 1) { M.i.push(a, top, b); continue; }
           const e = a + n, f = b + n; if (l & 1) M.i.push(a, f, b, a, e, f); else M.i.push(a, e, b, b, e, f); } };
@@ -1303,7 +1303,7 @@
       }
       let n = 0; for (const M of pieces.values()) { if (!M.i.length) continue; const g = new THREE.BufferGeometry(), to = new Map(); M.i = M.i.map(i => { let k = to.get(i); if (k === undefined) to.set(i, k = to.size); return k; });   // (only the points some triangle uses)
         const nv = to.size, pick = (a, z) => { const o = new Float32Array(nv * z); for (const [i, k] of to) for (let j = 0; j < z; j++) o[k * z + j] = a[i * z + j]; return o; };
-        for (const [k, a, z] of [['position', pick(M.p, 3), 3], ['color', pick(M.c, 3), 3], ['uv', pick(M.t, 2), 2], ['steep', new Float32Array(nv), 1]]) g.setAttribute(k, new THREE.BufferAttribute(a, z));
+        for (const [k, a, z] of [['position', pick(M.p, 3), 3], ['color', pick(M.c, 3), 3], ['uv', pick(M.t.map(q => q * 2.3), 2), 2], ['steep', pick(M.h.map(h => -0.02 - 0.98 * clamp(h / 0.35, 0, 1)), 1), 1]]) g.setAttribute(k, new THREE.BufferAttribute(a, z));
         g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(M.i) : new Uint16Array(M.i), 1)); g.computeVertexNormals(); g.computeBoundingSphere(); n += M.i.length;
         { const A = g.attributes.normal; for (const [i, N] of M.n) { const k = to.get(i); if (k === undefined) continue; const v = [A.getX(k) * 0.55 + N[0] * 0.3, A.getY(k) * 0.55 + N[1] * 0.3 + 0.35, A.getZ(k) * 0.55 + N[2] * 0.3], l = Math.hypot(...v) || 1; A.setXYZ(k, v[0] / l, v[1] / l, v[2] / l); } }   // (leaves let the light through: a crown lit as a smooth ball read as a boulder)
         const m = new THREE.Mesh(g, tMat); m.name = 'chCarpet'; m.receiveShadow = true; m.matrixAutoUpdate = false; root.add(m); }
@@ -1397,6 +1397,21 @@
         if (++nG >= maxG) break verge;
         }
       }
+      // (round 2 of the realism: that many left the wide banks, up to 15 m of them on the mountain's side, looking painted. Over them a low closed fynbos in clumps with the bare gravel between:
+      // restios, heath mats and cushions of shrub, knee-high at most, the strip by the asphalt free; the nearer the barrier, the taller)
+      const RB = rng(3103), dB = LOD.tier > 1 ? 1.6 : 2.3 / Math.sqrt(dens);
+      for (let s = 12; s < T.len - 12; s += dB) for (const side of [-1, 1]) {
+        const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], W = bar - w - 0.45; if (onBr[i] || W < 2.4) continue;
+        for (let o = 1.5 + RB() * dB; o < W; o += dB) {
+          const u = clamp(o + (RB() - 0.5) * dB, 1.5, W), [x, z] = onSide(s + (RB() - 0.5) * dB, side, w + u - bar), r1 = RB(), r2 = RB(), r3 = RB(), r4 = RB(), pat = P.n7(x + 31, z) * 0.4 + P.n6(x, z) * 0.6;
+          if (r1 > (0.06 + 0.94 * sstep(0.42, 0.56, pat)) * sstep(1, 3, u) || excluded(x, z)) continue;
+          const y = vY(i, side, w + u), g = (0.62 + 0.38 * sstep(1.5, 5.5, u)) * (0.8 + 0.4 * r4);
+          if (r2 < 0.42) pk[0].add(x, y - 0.05, z, r3 * TAU, 1.3 * g, 0.72 * g, r3 < 0.45 ? [1.04, 0.86, 0.66] : [0.82 + r3 * 0.14, 0.84 + r4 * 0.1, 0.72]);
+          else if (r2 < 0.72) pk[1].add(x, y - 0.1, z, r3 * TAU, 1.55 * g, 0.74 * g, r3 < 0.3 ? [1.08, 1.08, 1.05] : [0.7 + r4 * 0.16, 0.77 + r4 * 0.16, 0.66 + r4 * 0.12]);
+          else pk[6].add(x, y - 0.06, z, r3 * TAU, 1.8 * g, 0.62 * g, [0.76 + r4 * 0.14, 0.8 + r4 * 0.12, 0.7]);
+          nG++;
+        }
+      }
       nPlants += nG;
     }
     {   // stones fallen through the nets onto the shoulder, by the asphalt's edge (grey granite and brown sandstone, a few of them big)
@@ -1427,6 +1442,22 @@
           else pk[4].add(x, y - 0.03, z, r2 * 61, 0.5 * q, 0.42 * q, [0.98, 0.94, 0.86]); };
         for (let t = Math.max(6, O.hw * 2); t < E - 1; t += 0.8 / dens) for (const sd of [-1, 1]) { const r0 = RE(), rr = RE(); if (r0 < 0.3) continue; put(t + RE(), sd * (T.stubHw(O, t) + 0.12 + rr * rr * 1.3), 0.55 + 0.35 * rr); }
         if (over) for (let t = Math.max(O.L + 2, E - 6); t < E + 8; t += 0.32 / dens) { const k = clamp((t - E + 6) / 8, 0, 1), r0 = RE(), ru = RE(); if (r0 > 0.15 + 0.85 * k) continue; put(t, (ru * 2 - 1) * (O.hw + 2), 0.55 + 0.75 * k); } });
+      // beyond the barriers, where the land is too flat for the shrubs' carpet and on the glades before the rock: there only the grid's few bushes stood, and the ground's picture of plants lay open.
+      // Shrubs up to 2.4 m wide in patches, their crowns touching, restios in the light between them, and as far as the granite goes half-sunk blocks of it, a few together
+      const RQ = rng(3105);
+      for (let s = 12, dq; s < T.len - 12; s += dq) { const m = s - T.startS; dq = (LOD.tier > 1 ? (m < 1150 ? 1.8 : m > 1280 && m < 1650 ? 3.4 : 2.6) : 3.6) / Math.sqrt(dens);
+        for (const side of [-1, 1]) for (let o = 1.3 + RQ() * 0.6; o < 15; o += dq * (o < 8 ? 1 : 1.35)) {
+          const [x, z] = onSide(s + (RQ() - 0.5) * dq, side, o + (RQ() - 0.3) * dq), r1 = RQ(), r2 = RQ(), r3 = RQ(), r4 = RQ(), c = vrLC(x, z); if (c > 3 || carpetAt(x, z) >= 0.35) continue;
+          const nn = vrNear(x, z); if (nn.i < 0 || nn.dd < 1.2 || onBr[nn.i] || hillIn(nn) || SK.y(nn) !== null || excluded(x, z) || sea(x, z) || chSlope(x, z) > 1) continue;
+          const y = chGround(x, z); if (y + base < 4) continue;
+          const pat = P.n6(x + 17, z - 40) * 0.45 + P.n4(x, z) * 0.55, th = (c === 1 ? 1 : 0.7) * sstep(0.36, 0.52, pat), rk = m < 2600 && c !== 2 ? sstep(0.6, 0.74, P.n4(x * 1.3 - 90, z * 1.3 + 60)) : 0;
+          if (r1 < 0.3 * rk) { const sb = 0.7 + r3 * r3 * 1.9, k = 1 + r4 * 0.12; pk[3].add(x, y - 0.28 * sb, z, r2 * TAU, sb, sb * (0.7 + r4 * 0.4), [k, k, k * 0.97]); }
+          else if (r2 < th) { const big = 0.8 + 0.45 * sstep(0.45, 0.62, pat);
+            if (r1 < 0.72) pk[1].add(x, y - 0.25, z, r4 * TAU, (1.3 + r3 * 0.9) * big, (0.95 + r4 * 0.5) * big, r4 < 0.24 ? [1.04, 1.06, 1.04] : r4 < 0.7 ? [0.62 + r3 * 0.12, 0.7 + r3 * 0.12, 0.6 + r3 * 0.1] : [0.8, 0.82, 0.74]);
+            else pk[r1 < 0.84 ? 2 : r1 < 0.93 ? 7 : 6].add(x, y - 0.15, z, r4 * TAU, (1.1 + r3 * 0.6) * big, (0.95 + r3 * 0.4) * big, [0.78 + r3 * 0.12, 0.8 + r3 * 0.12, 0.74]); }
+          else if (r1 < 0.45) pk[0].add(x, y - 0.06, z, r4 * TAU, 1 + r3 * 0.5, 0.75 + r3 * 0.35, r4 < 0.5 ? [1.04, 0.84, 0.64] : [0.84, 0.86, 0.72]);
+          else continue;
+          nPlants++; } }
       const RL = rng(3083);
       for (const L of SK.C) for (const c of L) { if (!c.q) continue;
         if (c.g) { const E = [...c.g.values()].filter(r => r.T > 0.05).sort((p, q) => p.y - q.y); for (let e = 0; e + 1 < E.length; e++) { const p = E[e], q = E[e + 1], r1 = RL(), r2 = RL(), r3 = RL(); if (q.y - p.y > 1.5 * (q.q - p.q) || r1 > 0.4 * dens || P.n6(p.p[0] * 1.7, p.p[2] * 1.7 + p.y * 1.3) < 0.47) continue;   // (the granite: where its skin lies back, in the damp clefts, a few together: spread evenly they were buttons on the wall)

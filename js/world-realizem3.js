@@ -142,7 +142,7 @@
     if (k3TT && k3TT.big === big) return k3TT.t;
     const t = [0, 1, 2, 3, 4].map((kind) => {
       const S = kind === 3 ? 256 : kind === 4 ? 512 : big ? 1024 : 512, t = new THREE.DataTexture(k3Bake(k3Tex(kind, S)).D, S, S, THREE.RGBAFormat);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = big ? 4 : 2; t.name = 'k3Tex' + kind; t.needsUpdate = true; return t; });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = !big ? 2 : kind === 2 || kind === 4 ? 8 : 4; t.name = 'k3Tex' + kind; t.needsUpdate = true; return t; });
     k3TT = { big, t }; return t;
   };
   /* ---- Chapman's Peak in the rain. The road darkens (Render: wetMats), its own ground did not (World.ext.chapman gives Render no dyn.wet): the
@@ -157,7 +157,7 @@
   const k3Vert = (sh, steep, gr = -1e4) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + (steep ? 'attribute float steep;\n' : '') + 'varying vec4 vK3a, vK3t, vK3n;')
     .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
     .replace('#include <project_vertex>', ['#include <project_vertex>',
-      '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.3, 0.5, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );' + (steep ? '' : ' c *= smoothstep( 0.13, 0.19, ( color.r - color.b ) / max( color.r, 0.02 ) );'),   // (beside the road plain grey is concrete: nothing grows on it)
+      '{ vec3 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; float l = dot( color, vec3( 0.3, 0.55, 0.15 ) ), c = 0.14 + 0.85 * ( 1.0 - smoothstep( 0.3, 0.5, l ) ) + 0.6 * smoothstep( 0.0, 0.06, color.g - color.r );' + (steep ? ' c += max( - steep, 0.0 );' : ' c *= smoothstep( 0.13, 0.19, ( color.r - color.b ) / max( color.r, 0.02 ) );'),   // (beside the road plain grey is concrete: nothing grows on it)
       '  float d = length( mvPosition.xyz );' + (steep ? ' { float g = 1.0 - smoothstep( 0.15, 0.62, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ); c += 0.4 * g * smoothstep( 0.12, 0.35, c ); d *= 1.0 + 1.2 * g; }' : ''),   // (a slope seen along itself: the bushes hide the sand between them, and a flat picture of them would be drawn out into streaks)
       '  vK3n.w = 0.5 + 0.28 * sin( w.x * 0.13 + 2.1 * sin( w.z * 0.071 ) ) + 0.22 * sin( w.z * 0.21 + 1.7 * sin( w.x * 0.093 ) );',
       '  vK3a = vec4( ' + (steep ? 'steep' : '0.0') + ', w.y, clamp( c + ( vK3n.w - 0.5 ) * 0.35 * smoothstep( 0.02, 0.25, c ), 0.0, 1.1 ), ' + (steep ? 'steep > 2.5 ? 1.0 : steep > 1.5 ? 0.0 : ' : '') + 'smoothstep( 0.07, 0.12, ( color.r - color.g ) / max( color.r, 0.02 ) ) * smoothstep( ' + gr.toFixed(1) + ', ' + (gr + 10).toFixed(1) + ', w.y ) );',   // (the skin says itself which rock it is, 2 granite and 3 sandstone: granite too has rusty faces. Elsewhere the red in the colour, and only above the height gr: granite with some of the slope's yellow soil in its colour had the sandstone's thin pale layers, a row of planks along the foot of every granite wall)
@@ -170,10 +170,12 @@
     'void k3RockAt( vec2 p ) { k3R1 = p / 16.0; k3R0 = p / 14.0; k3B1 = vec2( p.x + p.y * 0.2, p.y ) / 83.0 + 0.23; k3B0 = vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31; }',
     // the ground: c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants
     'vec3 k3Soil( float c, float d, vec3 bare, vec3 plant ) {',
-    '  float fr = smoothstep( 26.0, 100.0, d ), t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
+    '  float fr = smoothstep( 26.0, 100.0, d ), k3Nr = 1.0 - fr, t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / ( 0.1 + 0.9 * fr ) + 0.5, 0.0, 1.0 ); k3Al = a.a;',
-    '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.42 * smoothstep( t - 0.34, t, a.a ) * ( 1.0 - fr ) );',   // (the shade round their feet)
+    '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.62 * smoothstep( t - 0.34, t, a.a ) * k3Nr );',   // (the shade round their feet)
+    '  a.rgb *= mix( vec3( 0.29, 0.3, 0.21 ), vec3( 1.0 ), max( smoothstep( 0.1, 0.28, a.a ), smoothstep( -0.13, -0.08, t ) ) );',   // (a crown is overgrown whole, c 1.1: between its leaves it is dark, there is no sand on it)
+    '  a.rgb = mix( a.rgb, 2.0 * a.rgb * a.rgb, 0.45 * k3Nr ) * mix( 1.0, 0.56 + 0.62 * smoothstep( -0.04, 0.36, a.a - max( t, 0.0 ) ), k3Nr );',   // (near by every bush is dark at its foot and light on its crown: the height tells where its middle is. The mean stays what it was)
     '  vec3 pl = plant * a.rgb * 2.0; pl /= 1.0 + 1.2 * max( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) - 0.38, 0.0 ); pl.r = max( pl.r, 0.76 * pl.g ); pl = mix( vec3( dot( pl, vec3( 0.3, 0.55, 0.15 ) ) ), pl, 0.8 );',   // (the palest plants are silvery, not white; none is a lawn's green; and a fifth greyer: in the sun the picture's green and the ground's together were more yellow than any fynbos)
     '  return mix( bare, pl, p );',
     '}',
@@ -197,8 +199,8 @@
   const k3Uni = (sh, K3W) => { const t = K3W.maps; sh.uniforms.k3Wet = K3W; ['k3Gr', 'k3Sa', 'k3Fy', 'k3Mz', 'k3Gv'].forEach((n, k) => { sh.uniforms[n] = { value: t[k] }; }); };
   // the terrain (its material World.api.pkGroundMat, here with a shader of this track's own) and the rock skin on it (js/world-chapman.js: steep 2 granite, 3 sandstone, uv = metres of rock / 10)
   const K3_GROUND = [
-    'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = min( vK3a.x, 1.0 ); vec3 k3C;',
-    'k3SoilAt( vK3n.y < 0.62 ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
+    'float k3D = vK3t.w, k3S = 0.0; vec2 k3Q = vUv * 10.0, k3F = vec2( abs( vK3n.x ) > abs( vK3n.z ) ? - k3Q.y : k3Q.x, vK3a.x < -0.01 ? vK3a.y * 2.3 : vK3a.y ), k3P = vK3a.x > 1.5 ? k3Q : k3F; k3St = clamp( vK3a.x, 0.0, 1.0 ); vec3 k3C;',
+    'k3SoilAt( vK3n.y < ( vK3a.x < -0.01 ? 0.72 : 0.62 ) ? k3F : k3Q ); k3RockAt( vK3a.x > 1.5 ? k3Q : k3F + vec2( 0.0, 0.5 * sin( k3F.x * 0.045 ) ) );',
     'if ( vK3a.x > 1.5 ) k3C = vColor * k3Rock( vK3a.w, true );',
     'else { vec3 so = vec3( 0.0 ), ro = so; float af = 0.5;',   // (one face, one projection: two blended draw a lattice; along +x or +z the painted sun falls from the side the real one does)
     '  if ( k3St < 0.97 ) { so = k3Soil( vK3a.z, k3D, vColor, vK3t.rgb ); af = k3Al; }',   // (steeper than 52 degrees: the plants too are laid on from the side, or they are drawn out down the slope)
@@ -262,7 +264,7 @@
           .replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
             '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) );',
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ), vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ); } }'].join('\n'));
+            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( 0.45 + 0.62 * h ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ), vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ); } }'].join('\n'));
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });
