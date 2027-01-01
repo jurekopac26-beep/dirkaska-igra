@@ -5,6 +5,7 @@
 //   - the steel crowd fences at the start and the finish (js/world-ujarras-dan.js), 2.2 m outside the barrier's line, where they are drawn: OGRAJA, measured by --meri;
 //   - the lookout's terrace, its entrance building, garden wall and planter (js/world-ujarras.js lookout(), entrance(): the same places);
 //   - the walls of the houses (def.bld, placed as js/world-gore.js places them: clear of the barrier's line by 1.5 m and of the side roads);
+//   - the cemetery's wall (js/world-ujarras-zeleznica.js cemetery(): the same outline, pushed clear of the barrier's line, open at its gate);
 //   - the bank on the right where the ground is 0.5 m above the road and rises steeply, or 1 m above it: BREG, measured by --meri.
 // Not the tape on stakes, the marshals' things, the people and the trees. The line opens outwards at the ends (a rail and a fence 1 in 1 for 3 m, the
 // rest 1 in 2), so that a car behind it slides along and does not jump.
@@ -56,18 +57,36 @@ for (const [x, z, L, W, ang] of T.def.bld) {
   for (let k = 0; k < 4; k++) { const v = W[0] + d + (W[1] - W[0]) * (k + 0.5) / 4; add(3.1 + 1.8 * k, 4.9 + 1.8 * k, v, v + 0.5); }
   const v = Math.max(line(3.4), line(6.2)) + 0.95; add(3.4, 6.2, v - 0.55, v + 0.55);
 }
-const inBld = (x, z) => blds.some(B => { const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
+{ // cemetery(): the wall in pieces of about 3 m, each 0.18 m thick under a cap of 0.27 m; two pieces open at the gate
+  const src = fs.readFileSync(path.join(ROOT, 'js/world-ujarras-zeleznica.js'), 'utf8'), get = (name) => JSON.parse(new RegExp(`const ${name} = (\\[[^\\]]+\\]);`).exec(src)[1]);
+  const L = get('CEM'), VIEW = get('VIEW'), v = T.def.vistas[0], P = L.map((o, i) => o + v[i % 2] - VIEW[i % 2]), n = P.length / 2;
+  const out = (x, z) => { const q = T.query(x, z, -1), o = (q.d > 0 ? q.br : q.bl) + 1 - Math.abs(q.d); if (q.i < 0 || o <= 0) return [x, z]; const s = q.d > 0 ? o : -o; return [x + T.nx[q.i] * s, z + T.nz[q.i] * s]; };
+  for (let k = 0; k < n; k++) {
+    const a = [P[2 * k], P[2 * k + 1]], b = [P[2 * ((k + 1) % n)], P[2 * ((k + 1) % n) + 1]], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)), gate = k === 3 ? Math.floor(m * 0.62) : -1, X = (q) => out(a[0] + (b[0] - a[0]) * q / m, a[1] + (b[1] - a[1]) * q / m);
+    for (let q = 0; q < m; q++) { if (gate >= 0 && (q === gate || q === gate + 1)) continue;
+      const [x0, z0] = X(q), [x1, z1] = X(q + 1), l = Math.hypot(x1 - x0, z1 - z0); if (l < 0.2) continue; blds.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, c: (x1 - x0) / l, s: (z1 - z0) / l, hl: l / 2 + 0.05, hw: 0.135, far: 1 }); }
+  }
+}
+const inBld = (x, z, far) => blds.some(B => { if (!B.far === !!far) return false; const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
 for (let j = 0; j < n; j++) {
   const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i);
   for (const sd of [-1, 1]) for (let o = bar(sd > 0 ? 1 : 0, j * STEP); o <= T.w + 11.001; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o)) { H[sd > 0 ? 1 : 0][j] = o; break; }
 }
+// the cemetery's wall stands 16 to 17 m from the road's middle, further out than the 10 m past the edge where a car is put back; a fast one still gets there before
+// that (0.3 s), so its line is looked for out to FAR
+const FAR = T.w + 18, Z = [0, 1].map(() => new Float64Array(n).fill(INF));
+for (let j = 0; j < n; j++) {
+  const f = j * STEP / T.ds, i = Math.min(T.N - 2, Math.floor(f)), L = (A) => A[i] + (A[i + 1] - A[i]) * (f - i);
+  for (const sd of [-1, 1]) for (let o = bar(sd > 0 ? 1 : 0, j * STEP); o <= FAR; o += 0.25) if (inBld(L(T.px) + L(T.nx) * sd * o, L(T.pz) + L(T.nz) * sd * o, 1)) { Z[sd > 0 ? 1 : 0][j] = o; break; }
+}
+ease(Z[0], 0.5); ease(Z[1], 0.5);
 for (const [sd, a, v] of BREG) v.forEach((o, q) => { const j = Math.round((a + S0) / STEP) + q, k = sd > 0 ? 1 : 0; if (o) H[k][j] = Math.min(H[k][j], o / 10); });
 ease(H[0], 0.5); ease(H[1], 0.5);
 // the runs: [side (-1 left, 1 right), metres after the start line of the first, [the line's distance from the road's middle, in decimetres, every 2.5 m]]
 const runs = [];
-for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w = Math.min(R[k][j], H[k][j]);
-  if (w <= T.w + 11.5) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
-for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || Math.min(...runs[j][2]) > (T.w + 10) * 10) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway)
+for (const k of [0, 1]) { let cur = null; for (let j = 0; j < n; j++) { const w0 = Math.min(R[k][j], H[k][j]), w = w0 <= T.w + 11.5 ? Math.min(w0, Z[k][j]) : Z[k][j] <= FAR ? Z[k][j] : INF;
+  if (w < INF) { if (!cur) runs.push(cur = [k ? 1 : -1, +(j * STEP - S0).toFixed(1), []]); cur[2].push(Math.round(w * 10)); } else cur = null; } }
+for (let j = runs.length - 1; j >= 0; j--) if (runs[j][2].length < 2 || (Math.min(...runs[j][2]) > (T.w + 10) * 10 && !runs[j][2].some((o, q) => o === Math.round(Z[runs[j][0] > 0 ? 1 : 0][Math.round((runs[j][1] + S0) / STEP) + q] * 10)))) runs.splice(j, 1);   // (none nearer than 10 m past the edge: the car is put back anyway; but the cemetery's wall)
 for (const r of runs) console.log(r[0] > 0 ? 'right' : 'left ', r[1], 'to', +(r[1] + (r[2].length - 1) * STEP).toFixed(1), 'm, nearest', Math.min(...r[2]) / 10, 'm');
 const line = '    rock: ' + JSON.stringify(runs) + ',', re = /^    rock: \[.*\],$/m, src = fs.readFileSync(FILE, 'utf8'), old = re.exec(src);
 if (process.argv.includes('--check')) { const ok = !!old && old[0] === line; console.log(ok ? 'OK' : 'FAIL js/tracks/ujarras.js: the rock line differs'); process.exit(ok ? 0 : 1); }

@@ -160,7 +160,7 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
   check('off the road for good only past 10 m from its edge: standing 9 m from it a car stays, 11 m from it it is put back', [1700, 3900].every(m => stand(m, 9) === 0 && stand(m, 11) >= 1));
   const held = [[650, 1], [900, -1], [1700, -1], [2300, -1], [4350, -1], [4700, -1], [4700, 1]].map(([m, sd]) => go(m, sd, m < 4600 ? 4 : 2));
   check('the steel guard rails and both railings of the bridge hold a car', held.every(x => x.wall > 0 && x.past < 1), held.map(x => show(x, x.past)).join(', '));
-  const walls = [[2150, -1], [3240, -1], [3070, 1], [2580, 1]].map(([m, sd]) => go(m, sd));
+  const walls = [[2095, -1], [2110, -1], [2125, -1], [2150, -1], [3240, -1], [3070, 1], [2580, 1]].map(([m, sd]) => go(m, sd));
   check('the mapped rail and walls beside the road and the parapet of the dam, drawn before but never solid, hold a car too', walls.every(x => x.wall > 0), walls.map(x => show(x, x.past)).join(', '));
   // (17-18.4 m from the road's middle, past the 15 m where a car is put back after 0.3 s: a fast one got up to 5 m into the drawn wall first, K1770)
   const far = [[3226, 1], [3232, 1], [3240, 1]].map(([m, sd]) => go(m, sd, 2, 0.9, 20));

@@ -27,7 +27,10 @@
     [1.4, [-578.3, 194.0, -578.2, 189.6, -571.4, 185.7, -570.3, 178.1, -562.9, 178.4, -564.5, 193.3, -566.7, 192.9, -570.9, 193.0, -578.3, 194.0]]];
   // the guard rails of the map where the builder has none (its own stand along 1340540820, s 826-836, and the rest of 1448570121):
   // [from s, to s, side]: 1448570113, 1448570122, 1448570121
-  const RAILS = [[2074, 2098, -1], [2100, 2180, -1], [2188, 2232, -1], [2392, 2424, -1]];
+  const RAILS = [[2074, 2098, -1], [2092, 2180, -1], [2188, 2232, -1], [2392, 2424, -1]];
+  // where the old road runs beside this one the rail stands between the two (the user's decision of 31. 12. 2026, 882 A): [metres after the start
+  // line, the rail's distance from the road's middle], straight between them; read by tools/medeu-ovire.mjs too
+  const RAIL_NEAR = [[2092, 6.2], [2134, 10.4]];
   // the fences 1317810290, 1421544116
   const FENCES = [
     [-122.9, 10.1, -150.5, 6.6, -198.7, -21.1, -200.9, -44.2, -195.1, -45.9, -178.4, -47.8, -169.1, -48.9, -151.8, -47.9, -122.6, -41.2, -112.1, -39.8],
@@ -577,7 +580,8 @@
     // the guard rails: a post every 4 m and the beam between them (two bands, as the wave of a real one); the mapped rail runs between this road and the
     // old one, and the game's wider verge pushes it out onto the old road: no post on a way's surface
     const onWay = LK.medeuOnWay || (() => false);
-    for (const [a, b, sd] of RAILS) { let A = null; for (let s = a; s <= b; s += 4) { const p = byBar(T.startS + s, sd, 2.0), B = past(p[0], p[1]) >= OUT - 0.1 && !taken(p[0], p[1], 0.2) && !onWay(p[0], p[1], 0.3) ? [p[0], caGround(p[0], p[1]), p[1]] : null;
+    const [N0, N1] = RAIL_NEAR, nearRail = (s, sd) => (sd < 0 && s >= N0[0] && s <= N1[0] ? N0[1] + (N1[1] - N0[1]) * (s - N0[0]) / (N1[0] - N0[0]) : 0);
+    for (const [a, b, sd] of RAILS) { let A = null; for (let s = a; s <= b; s += 4) { const nr = nearRail(s, sd), p = nr ? at(T.startS + s, sd * nr) : byBar(T.startS + s, sd, 2.0), B = (nr || past(p[0], p[1]) >= OUT - 0.1) && !taken(p[0], p[1], 0.2) && !onWay(p[0], p[1], 0.3) ? [p[0], caGround(p[0], p[1]), p[1]] : null;
       if (B) { cyl(G(B[0], B[2]), B[0], B[1] - 0.3, B[2], 0.06, 1.0, 4, STEEL); if (A) { for (const y of [0.5, 0.66]) ouRod(G(B[0], B[2]), [A[0], A[1] + y, A[2]], [B[0], B[1] + y, B[2]], 0.075, STEEL, 4); st.rails += 4; } } A = B; } }
 
     // the fences: posts and three rails
