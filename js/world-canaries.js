@@ -23,9 +23,9 @@
      white chevrons, warning triangles, steel barriers ---- */
   const LOOK = API.PL_LOOK.canaries = {
     seed: 5600, blend: 22, bkSmooth: 1, board: 'CANARIES', sub: 'SAINT LUCIA', banner: ['CANARIES', 'ANSE LA VERDUE'], trop: 1,
-    grass: [0.32, 0.5, 0.17], grassDry: [0.5, 0.52, 0.26], grassLush: [0.24, 0.47, 0.14], shrub: [0.13, 0.3, 0.1],
+    grass: [0.36, 0.44, 0.21], grassDry: [0.48, 0.46, 0.28], grassLush: [0.25, 0.38, 0.17], shrub: [0.15, 0.25, 0.11],
     rock: [0.48, 0.44, 0.4], rockWarm: [0.58, 0.44, 0.34], lichen: [0.36, 0.36, 0.3], scree: [0.6, 0.48, 0.38],
-    sat: 0.58, satV: 1.3, satNear: 0.25, satL: 0.4, verge: [0.38, 0.47, 0.22, 0.3], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
+    sat: 0.58, satV: 1.12, satNear: 0.25, satL: 0.4, verge: [0.4, 0.42, 0.24, 0.35], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.39, 0.37, 0.32], [0.44, 0.41, 0.35], [0.34, 0.34, 0.28], [0.47, 0.38, 0.29], [0.36, 0.37, 0.28], [0.41, 0.39, 0.33]],
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
     chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', railDrop: 1e9, shoulder: [0.36, 0.36, 0.34],
@@ -33,7 +33,7 @@
     cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.86, 0.78, 0.52], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
     roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
     sheep: 0, portal: 0, noRockLC: [0, 1],   // (no rocks where the land cover is grass or forest: docs/proge/canaries.md, canaries-skale)
-    far: { lo: [0.15, 0.3, 0.12], hi: [0.36, 0.42, 0.28], dw: [0.11, 0.24, 0.09], snow: 9000 }
+    far: { lo: [0.17, 0.27, 0.14], hi: [0.35, 0.39, 0.28], dw: [0.13, 0.22, 0.11], snow: 9000 }
   };
   // No rail beside the road (the user, 31. 12. 2026): OpenStreetMap knows no barrier along it (read again 1. 1. 2027), so railDrop above
   // leaves none. The shared builder sets its white posts where no rail stands; on the stretches the rail stood on before they stay out, so
@@ -86,15 +86,15 @@
         best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z)); } d[j * M.nx + i] = best; }
     M.b = d; return M; }
   let MB = null, MG = null, MF = null;
-  const SAND = [0.56, 0.5, 0.42], WET = [0.36, 0.33, 0.29], MOWN = [0.36, 0.52, 0.18], WORN = [0.55, 0.47, 0.33];
+  const SAND = [0.56, 0.5, 0.42], WET = [0.36, 0.33, 0.29], MOWN = [0.38, 0.48, 0.22], WORN = [0.55, 0.47, 0.33];
   // the band between the asphalt and the barrier (dd 0) and the first metre past it: not a lawn but the floor under the band's grass and bushes
   // (OSM natural=wood up to the road): shaded olive, leaf litter and patches of the island's red-brown clay (an assumption: no source
   // gives the soil's colour by the road; docs/proge/canaries-raziskava.md), in patches of about ten metres: the band between the asphalt
   // and the barrier is one face across (6-14 m) and 2 m along, so finer patches came out as bars across it (docs/proge/canaries.md)
   // (round 8) past the barrier the forest's floor and the bush on the bare slopes: OpenStreetMap's wood (natural=wood) lies over almost all the hill, so
   // no pale dry grass between the trees but dark leaves, in clumps of about 5 and 25 m. In the yards by half
-  const LUSH = [0.15, 0.27, 0.08], LUSH2 = [0.24, 0.38, 0.12];
-  const LITTER = [0.22, 0.31, 0.12], CLAY = [0.45, 0.33, 0.22];
+  const LUSH = [0.16, 0.24, 0.1], LUSH2 = [0.25, 0.34, 0.15];
+  const LITTER = [0.25, 0.29, 0.15], CLAY = [0.45, 0.33, 0.22];
   const vh = (i, j, c) => { let h = Math.imul(i | 0, 73856093) ^ Math.imul(j | 0, 19349663) ^ Math.imul(c, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const vn = (x, z, c) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
     return (vh(i, j, c) * (1 - su) + vh(i + 1, j, c) * su) * (1 - sv) + (vh(i, j + 1, c) * (1 - su) + vh(i + 1, j + 1, c) * su) * sv; };
@@ -190,20 +190,36 @@
       id.push(b.v(x + ux * q, y + (tip ? -up * (0.35 + R() * 0.7) : -up * 0.05), z + uz * q, ux * 0.55, 0.83, uz * 0.55, [col[0] * f, col[1] * f, col[2] * f * 0.9])); }
     b.e = 0; for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], c, inn);
   }
+  // (P18, round 1) a cluster of leaves on the crown's dome, turned outward with it: at the angle a, rd from the trunk's line, y high, its face leaning
+  // t from straight up; n tips, 2n + 1 vertices, its middle raised, its lower half darker, its outline cut leaf by leaf (b.e, closeUp)
+  function clump(b, a, rd, y, r, t, n, col, R) {
+    const ca = Math.cos(a), sa = Math.sin(a), sn = Math.sin(t), cn = Math.cos(t), N = [sn * ca, cn, sn * sa], A = [-sa, 0, ca], B = [cn * ca, -sn, cn * sa], id = [], a0 = R() * TAU;
+    const at = (p, q, h) => [ca * rd + A[0] * p + B[0] * q + N[0] * h, y + B[1] * q + N[1] * h, sa * rd + A[2] * p + B[2] * q + N[2] * h];
+    const put = (p, q, h, c, d, f) => { const P = at(p, q, h), nx = N[0] * 0.8 + (A[0] * c + B[0] * d) * 0.5, ny = N[1] * 0.8 + B[1] * d * 0.5 + 0.22, nz = N[2] * 0.8 + (A[2] * c + B[2] * d) * 0.5, l = Math.hypot(nx, ny, nz);
+      return b.v(P[0], P[1], P[2], nx / l, ny / l, nz / l, [col[0] * f, col[1] * f, col[2] * f]); };
+    b.e = 0; const c = put(0, -r * 0.08, r * 0.4, 0, 0, 1.1); b.e = 1;
+    for (let k = 0; k < 2 * n; k++) { const tip = !(k & 1), f = a0 + (k + (R() - 0.5) * 0.5) / (2 * n) * TAU, q = r * (tip ? 0.95 + R() * 0.35 : 0.8 + R() * 0.2), u = Math.cos(f), v = Math.sin(f);
+      id.push(put(u * q, v * q * 0.9, -r * (tip ? 0.15 + R() * 0.3 : 0.02), u, v, (tip ? 1 : 0.86) * (1 - 0.34 * Math.max(0, v) * sn))); }
+    b.e = 0; const inn = at(0, 0, -2 * r); for (let k = 0; k < 2 * n; k++) b.t(id[k], id[(k + 1) % (2 * n)], c, inn);
+  }
   function rainGeo() {   // the rainforest's canopy tree (gommier, chatanier, laurier: the pale smooth trunk bare to over half its height; a broad crown
-    // of seven domed clusters of leaves at three heights round a dark core, light above and darker below, no smooth balls)
-    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64];
+    // of thirteen clusters of leaves over its dome, each turned outward, light above and darker below, the dark of its inside between them: no smooth ball)
+    const b = leafAB(), R = rng(5611), bark = [0.72, 0.7, 0.64], V = (x, y, z, l) => { const q = Math.hypot(x, l, z) || 1; return b.v(x, y, z, x / q, l / q, z / q, [0.08, 0.135, 0.055]); };
     API.aTrunk(b, 0, -0.02, 0, 0.035, 0.7, 5, bark);
-    API.aPuff(b, 0, 0.7, 0, 0.32, 0.5, [0.13, 0.25, 0.08], R, 0.3, 0.6, 1.0);
-    const S = [[0.3, 0.7, 0.14, 0.22], [-0.04, 0.68, 0.33, 0.22], [-0.32, 0.71, -0.02, 0.22], [0.07, 0.69, -0.33, 0.22], [0.15, 0.84, -0.12, 0.23], [-0.14, 0.86, 0.1, 0.23], [0.03, 0.95, 0.03, 0.19]];
-    S.forEach(([x, y, z, r], k) => spray(b, x, y, z, r, 0.085, 5, vary(k === 6 ? [0.32, 0.49, 0.16] : k > 3 ? [0.25, 0.42, 0.13] : [0.17, 0.32, 0.1], R, 0.14), R, 0.92, 1.0));
+    const top = V(0, 0.9, 0, 1), low = V(0, 0.5, 0, -0.3), ring = []; b.e = 0.7; for (let k = 0; k < 5; k++) ring.push(V(Math.cos(k / 5 * TAU) * 0.3, 0.66, Math.sin(k / 5 * TAU) * 0.3, 0.1)); b.e = 0;
+    for (let k = 0; k < 5; k++) { b.t(ring[k], ring[(k + 1) % 5], top, [0, 0.6, 0]); b.t(ring[k], ring[(k + 1) % 5], low, [0, 0.8, 0]); }
+    const set = (m, a, rd, y, r, t, n, col) => { for (let k = 0; k < m; k++) clump(b, a + (k + (R() - 0.5) * 0.4) / m * TAU, rd * (0.92 + R() * 0.16), y + (R() - 0.5) * 0.06, r * (0.92 + R() * 0.16), t, n, vary(col, R, 0.16), R); };
+    set(1, 0, 0.03, 0.95, 0.21, 0.12, 4, [0.3, 0.42, 0.19]);
+    set(4, 0.5, 0.23, 0.87, 0.21, 0.66, 3, [0.27, 0.38, 0.17]);
+    set(5, 0.1, 0.39, 0.73, 0.21, 1.15, 3, [0.22, 0.32, 0.14]);
+    set(3, 0.9, 0.3, 0.59, 0.2, 1.9, 3, [0.155, 0.235, 0.1]);
     return b.geometry();
   }
   function mountainPalmGeo() {   // the mountain palm of the island's rainforest (palmiste, FAO: docs/proge/canaries-raziskava.md): the straight pale trunk, the green
     // crownshaft, the feather of arching fronds that stands out over the canopy (45 vertices)
     const b = leafAB(), R = rng(5623);
     API.aTrunk(b, 0, -0.02, 0, 0.02, 0.8, 4, [0.7, 0.67, 0.6], 0.014); API.aTrunk(b, 0, 0.76, 0, 0.022, 0.14, 4, [0.4, 0.56, 0.2]);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.3; frond(b, 0, 0.87, 0, a, 0.46 + R() * 0.1, 0.07 + R() * 0.04, 0.13 + R() * 0.07, 0.1, k % 2 ? [0.18, 0.34, 0.1] : [0.24, 0.41, 0.12], [0.3, 0.43, 0.16]); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + R() * 0.3; frond(b, 0, 0.87, 0, a, 0.46 + R() * 0.1, 0.07 + R() * 0.04, 0.13 + R() * 0.07, 0.1, k % 2 ? [0.2, 0.31, 0.14] : [0.26, 0.37, 0.17], [0.34, 0.41, 0.2]); }
     return b.geometry();
   }
   function cecropiaGeo() {   // the trumpet tree (Cecropia schreberiana: the first on the Windward Islands' cleared ground): the pale ringed trunk, a few limbs
@@ -211,7 +227,7 @@
     const b = leafAB(), R = rng(5627), bark = [0.78, 0.77, 0.72];
     API.aTrunk(b, 0, -0.02, 0, 0.026, 0.9, 4, bark);
     const U = [[0, 0.95, 0, 0.3], [0.27, 0.78, 0.07, 0.27], [-0.17, 0.72, 0.23, 0.27], [-0.13, 0.83, -0.25, 0.26], [0.12, 0.66, -0.22, 0.24], [-0.27, 0.62, -0.05, 0.23]];
-    U.forEach(([x, y, z, r], k) => { if (k && k < 4) tube(b, [0, y - 0.2, 0], [x, y, z], 0.014, 0.01, 3, bark); spray(b, x, y, z, r, 0.05, 7, k % 2 ? [0.31, 0.43, 0.23] : [0.25, 0.39, 0.17], R, 0.66, 1.0); });
+    U.forEach(([x, y, z, r], k) => { if (k && k < 4) tube(b, [0, y - 0.2, 0], [x, y, z], 0.014, 0.01, 3, bark); spray(b, x, y, z, r, 0.05, 7, k % 2 ? [0.35, 0.42, 0.28] : [0.28, 0.36, 0.2], R, 0.66, 1.0); });
     return b.geometry();
   }
   // the African tulip trees in flower (Spathodea campanulata: along the island's roads and on disturbed ground): few, so in the scenery's own
@@ -223,7 +239,7 @@
     if (n > 3) rim(g, n0, (vx, vy, vz) => (vx === x && vz === z ? 0 : 1));   // (the leaves, not the flowers)
   }
   function tulipTree(g, x, y, z, h, w, q) {
-    const R = rng(q * 1e6 | 0), C1 = [0.13, 0.27, 0.08], C2 = [0.18, 0.35, 0.11];
+    const R = rng(q * 1e6 | 0), C1 = [0.13, 0.22, 0.09], C2 = [0.19, 0.3, 0.13];
     box(g, x, y - 0.4, z, 0.5, h * 0.6 + 0.4, 0.5, q * 3, [0.55, 0.5, 0.42]);
     for (let k = 0; k < 7; k++) { const top = k > 4, a = k * 1.2566 + q * 9, d = k === 6 ? 0 : top ? w * 0.13 : w * 0.3, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, cy = y + h * (k === 6 ? 0.92 : top ? 0.8 : 0.58 + 0.08 * R()), r = w * (0.22 + 0.05 * R());
       star(g, cx, cy, cz, r, h * 0.07, 5, a, vary(C1, R, 0.1), vary(C2, R, 0.1));
@@ -231,7 +247,7 @@
   }
   function underGeo() {   // the forest's undergrowth, in place of the shared round shrubs (48 vertices each): broad leaves and ferns in two ragged tiers (20 vertices)
     const b = leafAB(), R = rng(5631);
-    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.15, 0.29, 0.08], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.21, 0.37, 0.11], R, 0.8, 1.1);
+    spray(b, 0, 0.42, 0, 0.5, 0.2, 5, [0.16, 0.25, 0.1], R, 0.8, 1.1); spray(b, 0.06, 0.8, 0.04, 0.36, 0.2, 4, [0.23, 0.33, 0.14], R, 0.8, 1.1);
     return b.geometry();
   }
   function palmGeo() {   // the coconut palm: a slim grey trunk curving away from the wind, the crown of long arching fronds (9), the nuts'
@@ -241,7 +257,7 @@
     for (let k = 0; k < 3; k++) tube(b, P[k], P[k + 1], 0.024 - k * 0.003, 0.021 - k * 0.003, 4, bark);
     API.aPuff(b, 0.11, 0.9, 0, 0.035, 0.9, [0.38, 0.34, 0.12], R, 0.3, 0.7, 1.0);
     for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + R() * 0.4, L = 0.44 + R() * 0.1;
-      frond(b, 0.11, 0.93, 0, a, L, 0.03 + R() * 0.03, 0.12 + R() * 0.06, 0.07, k % 2 ? [0.26, 0.42, 0.14] : [0.33, 0.48, 0.17], [0.52, 0.52, 0.26]); }
+      frond(b, 0.11, 0.93, 0, a, L, 0.03 + R() * 0.03, 0.12 + R() * 0.06, 0.07, k % 2 ? [0.29, 0.39, 0.17] : [0.36, 0.44, 0.21], [0.52, 0.5, 0.29]); }
     return b.geometry();
   }
   function bananaGeo() {   // a banana stool: three pseudostems of a height and their broad paddle leaves, arching out, the old ones torn
@@ -249,7 +265,7 @@
     const b = leafAB(), R = rng(5617), stem = [0.42, 0.5, 0.26];
     for (const [x, z, h] of [[0, 0, 0.6], [0.12, 0.08, 0.5], [-0.1, 0.1, 0.42]]) tube(b, [x, -0.02, z], [x * 1.1, h, z * 1.1], 0.05, 0.035, 3, stem);
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, h = k < 4 ? 0.6 : 0.48;
-      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.27, 0.45, 0.12] : [0.33, 0.49, 0.15], k % 2 ? [0.5, 0.46, 0.2] : [0.35, 0.46, 0.16], 0.55); }
+      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.28, 0.41, 0.16] : [0.34, 0.45, 0.19], k % 2 ? [0.5, 0.45, 0.24] : [0.36, 0.43, 0.19], 0.55); }
     return b.geometry();
   }
 
@@ -303,6 +319,7 @@
   // slope and below the road its tall trees stay)
   const byRoad = (x, z, h, w) => { const n = vrNear(x, z); if (n.i < 0 || n.dd > 26) return [h, w];
     const f = Math.min(1, Math.max(Math.min(6, h), T.hy[n.i] + 8 + 0.5 * n.dd - caGround(x, z)) / h); return [h * f, Math.min(w * (0.4 + 0.6 * f), Math.max(4.5, 2 * n.dd))]; };
+  const GREENF = [[1, 1, 1], [0.76, 0.86, 0.96], [1.06, 1.01, 0.9], [1.12, 1.14, 1.06]];
   LOOK.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (onLane(x, z, sp === 0 ? 2 : 0.8) || inPoly(PIER, x, z) || GREENS.some(g => inPoly(g.R, x, z))) return null;   // (nothing grows on a lane, the pier or the mown green)
     const alt = caGround(x, z) + PP.D.base, nh = nearHouse(x, z), lowC = 16 + 10 * PP.n2(x * 0.02 + 31, z * 0.02 - 17);
@@ -322,8 +339,9 @@
         st.trobentovec++; return [own + 4, ...byRoad(x, z, h, h * 0.8), [0.94 + r3 * 0.1, 0.96 + r4 * 0.08, 0.95]]; }
       if (dd > 5 && g > (alt > 90 ? 0.82 : 0.89)) { st.gorska++; const h = 14 + r4 * 8; return [own + 3, dd < 26 ? Math.min(h, byRoad(x, z, h, h)[0] * 1.2) : h, 7 + r2 * 2.5, [0.92 + r3 * 0.12, 0.95 + r4 * 0.1, 0.92]]; }
       if (r2 > 0.92) { st.emergent++; const h = 22 + r4 * 6; return [own, ...byRoad(x, z, h, h * (0.78 + (r2 - 0.92) * 2)), [0.96 + r4 * 0.1, 0.98 + r3 * 0.08, 0.92]]; }
-      st.rain++; const h = 8 + r4 * 14, sh = PP.n2(x * 0.05 - 7, z * 0.05 + 11);   // (the canopy's patches: some greener, some greyer)
-      return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [0.86 + sh * 0.2 + r3 * 0.06, 0.9 + r4 * 0.16, 0.84 + (1 - sh) * 0.18]];
+      st.rain++; const h = 8 + r4 * 14, sh = PP.n2(x * 0.05 - 7, z * 0.05 + 11), q = (r3 * 5.3 + r4 * 11.7) % 1;   // (the canopy's patches: some greener, some greyer; P18: and its kinds side by side: the dark bluish crowns, the olive ones, the pale ones in young leaf)
+      const F = q < 0.46 ? GREENF[0] : q < 0.68 ? GREENF[1] : q < 0.87 ? GREENF[2] : GREENF[3];
+      return [own, ...byRoad(x, z, h, h * (0.72 + r2 * 0.24)), [(0.9 + sh * 0.12 + r3 * 0.06) * F[0], (0.93 + r4 * 0.13) * F[1], (0.86 + (1 - sh) * 0.16) * F[2]]];
     }
     if (sp === 1 && alt < 12 && r4 < 0.2) return palm(4 + r2 * 8);   // (a young palm on the shore; by the houses the tall trees' plots only: each own kind in a chunk a draw call and its shadow's)
     return [own + 5, hgt * 1.25, wid * 1.1, [col[0] * (0.85 + r3 * 0.4), col[1] * (0.9 + r4 * 0.25), col[2]]];   // (the shared round shrubs' places: the forest's own undergrowth)
@@ -375,8 +393,8 @@
      no stops here). Only into the scenery chunks the world already fills (no new draw call), but the shelter and
      the culverts ---- */
   const hh = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-  const FERN = [0.2, 0.38, 0.12], FERN2 = [0.27, 0.44, 0.15], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.4, 0.13], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
-  const WILD = [0.23, 0.4, 0.12], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.6, 0.24, 0.12], [0.68, 0.56, 0.14], [0.28, 0.4, 0.12], [0.52, 0.16, 0.18]], HIB = [0.14, 0.3, 0.1];
+  const FERN = [0.22, 0.34, 0.14], FERN2 = [0.3, 0.41, 0.17], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.34, 0.15], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
+  const WILD = [0.27, 0.39, 0.16], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.48, 0.25, 0.16], [0.56, 0.49, 0.2], [0.28, 0.38, 0.15], [0.42, 0.2, 0.18]], HIB = [0.15, 0.27, 0.12];
   const CONC2 = [0.66, 0.64, 0.6], SHELTER = [[0.86, 0.82, 0.62], [0.6, 0.78, 0.82], [0.9, 0.74, 0.6]];
   function quadRim(g, n0, B, C, D, e) { rim(g, n0, (x, y, z) => (x === B[0] && y === B[1] && z === B[2]) || (x === D[0] && y === D[1] && z === D[2]) ? e : x === C[0] && y === C[1] && z === C[2] ? e * 0.7 : 0); }   // (a leaf's two sides cut, its tip less, its foot whole)
   function leaf(g, A, B, C, D, col, e) { const n0 = g.P.length / 3, m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2]; g.quadO(A, B, C, D, col, [m[0], m[1] - 1, m[2]]); g.quadO(A, B, C, D, col, [m[0], m[1] + 1, m[2]]); if (e) quadRim(g, n0, B, C, D, e); }
@@ -396,13 +414,13 @@
     st.heli++;
   }
   function shrub(g, x, y, z, q) {   // a garden's croton (its leaves red, yellow and green) or a hibiscus with its red flowers: two rosettes of leaves
-    const hib = q < 0.4, col = hib ? HIB : CROTON[Math.floor(q * 97) % CROTON.length], col2 = hib ? FERN2 : vary(col, rng(q * 1e4 | 0), 0.14), w = 0.75 + q * 0.4;
+    const hib = q < 0.4, col = hib ? HIB : CROTON[Math.floor(q * 97) % CROTON.length], col2 = hib ? FERN2 : vary(col, rng(q * 1e4 | 0), 0.14), w = 0.5 + q * 0.3;
     crown(g, x, y + 0.05, z, 7, w, 0.45, -0.35, 0.26, col, col2, q * 9);
     crown(g, x, y + 0.35, z, 5, w * 0.75, 0.45, -0.3, 0.22, col2, col, q * 9 + 0.6);
     if (hib) for (let k = 0; k < 4; k++) { const a = q * 13 + k * 1.6; box(g, x + Math.cos(a) * w * 0.6, y + 0.65 + 0.12 * (k % 2), z + Math.sin(a) * w * 0.6, 0.18, 0.12, 0.18, a, BRACT); }
     st.croton++;
   }
-  const GRASS = [0.36, 0.5, 0.16], GRASS2 = [0.5, 0.54, 0.22], SWORD = [0.18, 0.36, 0.1], BUSH = [0.15, 0.3, 0.08], BUSH2 = [0.22, 0.4, 0.11], TUFT = [0.27, 0.41, 0.12], TUFT2 = [0.35, 0.47, 0.16], STRAW = [0.5, 0.5, 0.25];
+  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.49, 0.49, 0.27], SWORD = [0.2, 0.32, 0.13], BUSH = [0.16, 0.25, 0.1], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.54, 0.48, 0.3];
   // the band's low plants: their leaves one-sided (the face up; the chase camera looks down on them), half the vertices of leaf()
   function leaf1(g, A, B, C, D, col, e) { const n0 = g.P.length / 3; g.quadO(A, B, C, D, col, [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 1, (A[2] + C[2]) / 2]); if (e) quadRim(g, n0, B, C, D, e); }
   function crown1(g, x, y, z, n, L, lift, drop, wd, c1, c2, a0, e = 0.95) {
@@ -464,7 +482,7 @@
      into it: washed earth at the broken edge of the asphalt, its outline coming and going, then trodden grass; on the hill's side of the forest
      road a shallow earth ditch (its colours only: the drawn top and the cars' ground stay). No source gives the ditch, its place or depth:
      an approximation. Its own meshes, one to 260 m of the road (2-3 draw calls in view) ---- */
-  const EARTH = [0.47, 0.36, 0.25], GRIT = [0.56, 0.5, 0.4], SHORT = [0.4, 0.43, 0.2], DITCH = [0.13, 0.125, 0.075], WASH = [0.4, 0.31, 0.19];
+  const EARTH = [0.47, 0.36, 0.25], GRIT = [0.56, 0.5, 0.4], SHORT = [0.4, 0.41, 0.22], DITCH = [0.13, 0.125, 0.075], WASH = [0.4, 0.31, 0.19];
   // the forest's edge (an approximation: docs/proge/canaries-raziskava.md has leaves over the olive earth, no source their amount): along the
   // barrier a strip of shaded leaf litter that thins out towards the road, on it single dead leaves and here and there a palm's dry frond;
   // in the strip's and the tufts' own meshes, no new draw call
@@ -474,6 +492,35 @@
   const front = (s, side) => 1.2 + 1.9 * vn(s / 17, side * 9.5, 21) + 0.9 * vn(s / 4.3, side * 9.5, 22);
   let bandM = null, tuftM = null, FARS = [];   // (FARS: the verge's meshes with the distance past which each is not drawn)
   const farOff = (m, d) => { if (m) { m.geometry.computeBoundingSphere(); FARS.push([m, m.geometry.boundingSphere, d]); } };
+  // (P18, round 1) the growth past the fringe: how high it stands o metres off the asphalt at s (fr: where it begins, front()), 0 at the fringe, at most 0.8 m
+  const coverH = (s, side, o, fr) => { const a = Math.min(1, Math.max(0, (o - fr) / 1.4)); return a * (2 - a) * (0.14 + 0.34 * vn(s / 8, o / 3.1 + side * 37, 41) + 0.24 * vn(s / 2.2, o / 1.6 + side * 37, 42)) * (0.75 + 0.1 * Math.min(4, Math.max(0, o - fr))); };
+  const COVER = [[0.285, 0.345, 0.17], [0.19, 0.28, 0.125], [0.14, 0.22, 0.1], [0.235, 0.305, 0.14]];   // (guinea grass, ferns, the bush's broad leaves, its vines)
+  // it is one cover of leaves from the fringe to past the barrier (the wood's undergrowth reaches the road, OpenStreetMap: natural=wood), not a lawn: a bumpy strip, a row to a
+  // metre and seven points across, its kinds in patches of a few metres, its edges and gaps cut leaf by leaf (aCa, closeUp); in the low growth's meshes (no draw call of its own)
+  function cover(low, verge, bare, G, s0, sF, village) {
+    const X = [0, 0.1, 0.34, 0.66, 1], smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (const side of [-1, 1]) { const B = side > 0 ? T.br : T.bl, rows = [];
+      for (let s = s0 + 25; s < sF - 25; s += 1) {
+        const i = Math.floor(s / T.ds), t = s / T.ds - i, j = Math.min(i + 1, T.px.length - 1), L = (A) => A[i] + (A[j] - A[i]) * t, ed = T.wa ? L(T.wa) : T.w, w = L(B) - ed, fr = Math.min(w - 0.4, front(s, side));
+        if (w < 1.7 || village(s)) { rows.push(null); continue; }
+        const f0 = Math.min(w - 0.3, fr - 0.35 + 1.1 * vn(s / 1.4, side * 9.5, 46)), O = X.map(k => f0 + (w - f0) * k); O.push(w + 1.5, w + 3 + 1.6 * vn(s / 1.7, side * 9.5, 47));
+        const px = L(T.px), pz = L(T.pz), nx = L(T.nx) * side, nz = L(T.nz) * side, hy = L(T.hy), row = [];
+        for (let k = 0; k < 7; k++) { const o = O[k], d = ed + o, x = px + nx * d, z = pz + nz * d; if (bare(x, z)) break;
+          const h = coverH(s, side, o, fr), e = 0.35, hs = (coverH(s + e, side, o, fr) - coverH(s - e, side, o, fr)) / (2 * e), ho = (coverH(s, side, o + e, fr) - coverH(s, side, o - e, fr)) / (2 * e);
+          const v = o <= w ? hy + verge(i, side, d) + (verge(j, side, d) - verge(i, side, d)) * t : -1e9, y = Math.max(v, o > w - 0.5 ? G(x, z) : -1e9), g1 = vn(s / 6.5, o / 2.6 + side * 37, 43), g2 = vn(s / 2.4, o / 1.5 + side * 37, 44), tx = nz * -side, tz = nx * side;
+          let c = mix(COVER[0], COVER[1], smooth(0.3, 0.46, g1 + 0.03 * k)); c = mix(c, COVER[2], smooth(0.5, 0.68, g1 + 0.03 * k)); c = mix(c, COVER[3], smooth(0.55, 0.8, g2) * 0.8);
+          const f = (0.8 + 0.34 * g2) * (0.62 + 0.66 * Math.min(0.8, h)), l = Math.hypot(hs, 1, ho) || 1, hole = vn(s / 1.9, o / 1.2 + side * 37, 45);
+          row.push({ p: [x, y + h + 0.02, z], n: [(-hs * tx - ho * nx) / l, 1 / l, (-hs * tz - ho * nz) / l], c: [c[0] * f, c[1] * f, c[2] * f], e: k === 0 || k === 6 ? 1 : 0.3 + 0.55 * smooth(0.62, 0.85, hole) }); }
+        rows.push(row.length > 1 ? row : null);
+      }
+      for (let r = 0; r + 1 < rows.length; r++) { const P = rows[r], Q = rows[r + 1]; if (!P || !Q) continue; const g = low(s0 + 25 + r), last = !rows[r - 1] ? P : !rows[r + 2] ? Q : null; kinds(g);
+        if (last) for (const v of last) v.e = 1;
+        for (let k = 0; k + 1 < Math.min(P.length, Q.length); k++) for (let [a, b, c] of (r + k) & 1 ? [[P[k], Q[k], Q[k + 1]], [P[k], Q[k + 1], P[k + 1]]] : [[P[k], Q[k], P[k + 1]], [Q[k], Q[k + 1], P[k + 1]]]) {
+          if ((b.p[2] - a.p[2]) * (c.p[0] - a.p[0]) - (b.p[0] - a.p[0]) * (c.p[2] - a.p[2]) < 0) [b, c] = [c, b];
+          const n0 = g.P.length / 3; g.triN(a.p, b.p, c.p, a.n, b.n, c.n, a.c, b.c, c.c); g.caE.push(n0, -2 - a.e, n0 + 1, -2 - b.e, n0 + 2, -2 - c.e); }
+        st.cover = (st.cover || 0) + 1; }
+    }
+  }
   function band(addM, verge, skip, village, hill) {
     if (!bandM) bandM = new THREE.MeshLambertMaterial({ map: API.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     closeUp(bandM, { scale: 1.3, rag: 0, gain: 1.1 });
@@ -553,8 +600,9 @@
     // (meshes of their own, one to 65 m, no shadow, not drawn past 95 m, where a blade is under a pixel: in the scenery's chunks they came to 140 thousand vertices in view, half of them in the shadow pass)
     // (round 4: the band's bush, ferns and tall grass and the banks' low plants in them too, for the same reason; drawn to 120 m)
     const FG = new Map(), low = (s) => { const p = Math.floor(s / 65); let g = FG.get(p); if (!g) FG.set(p, g = new API.GB()); return g; }; let fg = null;
-    if (!tuftM) { tuftM = new THREE.MeshLambertMaterial({ vertexColors: true }); closeUp(tuftM, { scale: 1.1, rag: 0, gain: 1.4, rim: 1 }); tuftM.userData.noVz = true; }
+    if (!tuftM) { tuftM = new THREE.MeshLambertMaterial({ vertexColors: true }); closeUp(tuftM, { scale: 1.1, rag: 0, gain: 1.4, rim: 1, cover: 1 }); tuftM.userData.noVz = true; }
     const off = (x, z) => excluded(x, z) && !gate(x, z);   // (round 8: under the checkpoints' gantries, which keep a circle of up to 20 m clear, the low growth stays: no mown lawn there)
+    if (verge && addM) cover(low, verge, (x, z) => off(x, z) || skip(x, z) || onRoad(x, z) || atPar(x, z) || inHouse(x, z, 4) || nearHouse(x, z), G, s0, sF, village);
     if (verge && addM) for (let s = s0 + 25; s < sF - 25; s += 0.7) for (const side of [-1, 1]) {
       fg = low(s);
       const i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, w = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (w < 1.7) continue;
@@ -570,14 +618,12 @@
         if (e > 0.12 + 0.75 * hh(Math.floor(s / 3.5) * 31 + Math.floor(f * wide / 1.6), side + 99)) continue;
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * (e - 0.5), z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * (e - 0.5);
         if (off(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue;
-        const y = T.hy[i] + verge(i, side, d); if (k) { tuft(fg, x, y - 0.02, z, 0.24 + 0.3 * f, e * 90, true); continue; }
-        for (let n = 0; n < 5; n++) { const an = e * 90 + n * 1.26, c = Math.cos(an), m = Math.sin(an), L = 0.32 + 0.3 * f, W = L * 0.42;   // (a weed's rosette)
-          leaf1(fg, [x, y, z], [x + c * L * 0.55 - m * W, y + 0.13, z + m * L * 0.55 + c * W], [x + c * L, y + 0.08, z + m * L], [x + c * L * 0.55 + m * W, y + 0.13, z + m * L * 0.55 - c * W], n % 2 ? BUSH : BUSH2); } st.weeds = (st.weeds || 0) + 1; }
+        const h = village(s) ? 0 : coverH(s, side, d - ed, Math.min(w - 0.4, front(s, side))), y = T.hy[i] + verge(i, side, d) + h * 0.65; tuft(fg, x, y - 0.02, z, (k ? 0.24 + 0.3 * f : 0.34 + 0.3 * f) + h * 0.5, e * 90, k > 0); st.weeds = (st.weeds || 0) + (k ? 0 : 1); }
       const a = hh(Math.round(s * 20), side + 81), b = hh(Math.round(s * 20), side + 83), inV = village(s), lw = a < 0.14, fr = Math.min(w - 0.4, front(s, side));
       if (inV && !lw && a > 0.4) continue;
       const o = lw ? 0.55 + 0.5 * b : fr + 0.15 + b * b * b * Math.max(0, Math.min(4.5, w - 0.5 - fr)), d = ed + o, x = T.px[i] + T.nx[i] * side * d, z = T.pz[i] + T.nz[i] * side * d;
       if (off(x, z) || skip(x, z) || inHouse(x, z, 1.5)) continue;
-      tuft(fg, x, T.hy[i] + verge(i, side, d) - 0.02, z, lw || inV ? 0.22 + 0.2 * b : 0.6 + 0.7 * hh(Math.round(s * 20), side + 85), a * 9 + b, lw || inV);
+      tuft(fg, x, T.hy[i] + verge(i, side, d) - 0.02 + (lw || inV ? 0 : 0.5 * coverH(s, side, o, fr)), z, lw || inV ? 0.22 + 0.2 * b : 0.6 + 0.7 * hh(Math.round(s * 20), side + 85), a * 9 + b, lw || inV);
     }
     for (let s = s0 + 25; s < sF - 25; s += 2.1) for (const side of [-1, 1]) {
       const inV = village(s), i = T.idx(s), ed = T.wa ? T.wa[i] : T.w, band = (side > 0 ? T.br[i] : T.bl[i]) - ed; if (band < 1.6) continue;
@@ -588,7 +634,7 @@
         const x = T.px[i] + T.nx[i] * side * d + T.tx[i] * along, z = T.pz[i] + T.nz[i] * side * d + T.tz[i] * along;
         if (off(x, z) || onRoad(x, z) || atPar(x, z) || inHouse(x, z, inV ? 1.5 : 4) || onLane(x, z, 1.5) || inPoly(PIER, x, z) || GREENS.some(gr => inPoly(gr.R, x, z))) continue;
         const g = verge && addM ? low(s) : chunk(x, z); if (!g) continue;
-        const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
+        const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9) + (verge && addM && !inV && !nearHouse(x, z) ? 0.45 * coverH(s, side, d - ed, Math.min(band - 0.4, front(s, side))) : 0); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
         const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
         if (yard) { if (f > 0.55 && q2 < 0.09) shrub(g, x, y, z, q); else if (q2 < 0.22 + 0.24 * f) tallGrass(g, x, y, z, 0.45 + 0.5 * q, q2 * 7 + q); }
         else if (excluded(x, z)) tallGrass(g, x, y, z, 0.4 + 0.4 * q, q2 * 7 + q);
@@ -766,6 +812,12 @@ ${o.kinds ? `    float caH = caA.x > caA.z ? vCaP.z : vCaP.x, caU = 0.0, caV = 0
       caO = vCaK < 1.5 ? vec2( caU * 0.42, caV * 0.07 ) : vCaK < 2.5 ? vec2( vCaP.y * 0.5, caH * 0.12 ) : caQ * 0.4;
     }
     float caFu = fwidth( caU / 0.24 ), caFy = fwidth( vCaP.y );
+` : ''}${o.cover ? `    float caE0 = - vCaK, caCl = 0.0;
+    if ( vCaK < - 1.5 ) {   // (P18) the cover: larger leaves, the picture bent so that its repeats do not stand in rows, and clumps with dark gaps between them
+      vec2 p = vCaP.xz; caE0 -= 2.0; caG = 1.0;
+      caO = p * 0.45 + 0.17 * vec2( sin( p.y * 1.33 + 1.6 * sin( p.x * 0.47 ) ), sin( p.x * 1.17 + 1.8 * sin( p.y * 0.53 ) ) );
+      caCl = sin( p.x * 2.9 + 2.1 * sin( p.y * 1.7 ) ) * sin( p.y * 3.3 + 2.1 * sin( p.x * 1.9 ) );
+    }
 ` : ''}    vec4 caX = texture2D( caT, caO );
 ${o.kinds ? `    if ( vCaK > 0.5 ) {
       if ( vCaK < 1.5 ) {   // corrugated tin: the ribs down the slope, the sheets' laps, rust running down from them
@@ -788,10 +840,10 @@ ${o.kinds ? `    if ( vCaK > 0.5 ) {
     } else
 ` : ''}    if ( caG > 0.5 ) {   // leaves
       if ( caX.r < ${o.rag.toFixed(3)} * ( 1.0 - smoothstep( 0.08, 0.6, abs( vCaN.w ) ) ) ) discard;
-${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, - vCaK ) ) discard;   // (round 8: the rim leaf by leaf)
+${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, ${o.cover ? 'caE0' : '- vCaK'} ) ) discard;   // (round 8: the rim leaf by leaf)
 ` : ''}      float caK = ( caX.r - 0.5 ) * ${o.gain.toFixed(2)} + ( caX.a - 0.5 ) * ${(o.gain * 0.35).toFixed(2)}, caM = clamp( caK, -1.0, 1.0 );
-      vec3 caD = caC * max( 0.2, 1.0 + caK ) * ( caM > 0.0 ? vec3( 1.0 + 0.14 * caM, 1.0 + 0.04 * caM, 1.0 - 0.21 * caM ) : vec3( 1.0 + 0.2 * caM, 1.0 + 0.04 * caM, 1.0 - 0.08 * caM ) );
-      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG ); caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
+      vec3 caD = caC * max( 0.2, 1.0 + caK ) * ( caM > 0.0 ? vec3( 1.0 + 0.1 * caM, 1.0 + 0.04 * caM, 1.0 - 0.1 * caM ) : vec3( 1.0 + 0.2 * caM, 1.0 + 0.04 * caM, 1.0 - 0.08 * caM ) );
+      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG );${o.cover ? ' if ( vCaK < - 1.5 ) caC *= 0.8 + 0.38 * caCl;' : ''} caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
     } else {   // rock, earth, bark
       caC *= ( 1.0 + ( ( caUp > 0.35 ? caX.g : caX.b ) - 0.5 ) * 1.1 + ( caX.a - 0.5 ) * 0.4 ) * ( 1.0 - 0.28 * caWet ); caGloss = caWet * 0.4 * caUp;
     }
