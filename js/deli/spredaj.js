@@ -89,13 +89,13 @@
     const cX = m.canX != null ? m.canX : xf, cW = m.canW != null ? m.canW : W;   // (canX, canW: the corner's own face and half width where the nose rounds back: the old bodies', stara.js)
     const canards = (col, k, f = 1) => { f = 1 + (Math.min(f, m.canF || f) - 1) * tq; for (const sd of [-1, 1]) for (let i = 0; i < k; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.075;   // (canY: the lower one's height on a high nose, GOZDAR's)
       K.plate([[cX + 0.004 + (f - 1) * 0.05, y, sd * (cW - 0.05)], [cX + 0.004 + (f - 1) * 0.05, y, sd * (cW + 0.035 * f)], [cX - 0.13, y + 0.045, sd * (cW + 0.01 + 0.03 * (f - 1))]], 0.008, col, oF); } };   // (f: how much larger)
-    // the skirts along the sills between the arches: out past the side, h under the sill's foot
-    const skirts = (col, out, h, line, at = [0.028]) => { if (!m.sill) return; for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
+    // the skirts along the sills between the arches: out past the side, h under the sill's foot (at least 1 cm over the ground: FORMULA's low floor)
+    const skirts = (col, out, h, line, at = [0.028]) => { if (!m.sill) return; h = Math.min(h, ys - 0.02); for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
       const xs = K.hi ? [s0, s0 + 0.05, s1 - 0.05, s1] : [s0, s1], ks = K.hi ? [0.4, 1, 1, 0.4] : [1, 1];
       K.skin(xs.map((x, i) => pr(x, ks[i])), col, col, col, oS);
       if (line) { const z = sd * (ws + out + 0.0045), xa = s0 + 0.05, xb = s1 - 0.05; for (const h0 of at) fc(K, [[xa, ys + h0, z], [xb, ys + h0, z], [xb, ys + h0 + 0.014, z], [xa, ys + h0 + 0.014, z]], line, [0, 0, sd], oS); } } };   // (at: the heights of its lines)
     // a floor board along the skirts' foot (d out past the side, h under the sill's foot) with an edge, and a fin up at its rear end, l long, up to u over the sill's foot (under the doors); fr: one at its front too, that long; finH: both that much higher, FORMULA's bare hull
-    const board = (col, d, h, edge, l, u, fin, fr) => { if (!m.sill) return; u *= m.finH || 1; d = Math.min(d, 0.06 + (d - 0.06) * tq); const y = ys - h + 0.004, xa = s0 + 0.03, xb = s1 - 0.03; for (const sd of [-1, 1]) { const Z = (q) => sd * (ws + q);
+    const board = (col, d, h, edge, l, u, fin, fr) => { if (!m.sill) return; h = Math.min(h, ys - 0.02); u *= m.finH || 1; d = Math.min(d, 0.06 + (d - 0.06) * tq); const y = ys - h + 0.004, xa = s0 + 0.03, xb = s1 - 0.03; for (const sd of [-1, 1]) { const Z = (q) => sd * (ws + q);
       K.plate([[xa, y, Z(-0.06)], [xa, y, Z(d)], [xb - 0.1, y, Z(d)], [xb, y, Z(-0.06)]], 0.014, col, oS);
       if (edge) K.rect((xa + xb - 0.1) / 2, y, Z(d + 0.001), xb - 0.1 - xa, 0.014, edge, { dir: sd < 0 ? '-z' : 'z', part: 'body' });
       if (l) K.endplate([[xa, y + 0.004], [xa + l, y + 0.004], [xa + l * 0.45, ys + u], [xa, ys + u]], Z(d - 0.008), 0.012, fin || col, oS);
