@@ -27,7 +27,7 @@
      worked out there and then (k3Bake) and stay in the picture, so that a pixel of the ground costs two or three reads and no light of its own:
      the ground that worked its relief out in every pixel took 40 percent of the frame. The colours stay those of the terrain (chCol, chGCol): a tile's
      mean is 1. ==== */
-  const K3M = [14, 16, 12, 4, 6];   // (the tiles' sides, m: granite, sandstone, fynbos, masonry, gravel)
+  const K3M = [14, 16, 12, 4, 6, 3];   // (the tiles' sides, m: granite, sandstone, fynbos, masonry, gravel, the stone pine's needles)
   // the beds of the sandstone tile from the foot up: [thickness m, 0 thick, 1 blocky, 2 thin, 3 shale]; together 16 m. Beds of 10 to 60 cm, as the
   // cuttings of the road show them; the partings of js/world-chapman.js's ledges (BED) are all among them
   const K3_BED = [[0.42, 1], [0.18, 2], [0.5, 1], [0.26, 2], [0.54, 0], [0.24, 2], [0.46, 1], [0.2, 2], [0.29, 2], [0.13, 3], [0.44, 1], [0.26, 2], [0.32, 2], [0.55, 0], [0.22, 2], [0.48, 1], [0.16, 2], [0.61, 0], [0.28, 2],
@@ -118,6 +118,20 @@
       for (let k = 0; k < 420; k++) blade(r() * M, r() * M, r() * 6.3, 0.05 + r() * 0.16, 0.03, 0.04, 0.03, 0.01, [0.5, 0.4, 0.28], [0.75, 0.64, 0.44], 0.1);
       amb = 0.5; soft = 0.02; far = 0.25;
     }
+    if (kind === 5) {   // the stone pine: the crown's tufts of needles, one over the other, twigs and dark between them; A: its bark, upright plates with dark cracks round them
+      for (let k = 0; k < N; k++) { const u = k & m, v = k / S | 0, t = 0.7 + f5(u, v) * 0.6; H[k] = f4(u, v) * 0.03; C[k * 3] = 0.2 * t; C[k * 3 + 1] = 0.2 * t; C[k * 3 + 2] = 0.13 * t; }
+      // [how many, their height, the needles' length, the colour at their foot and at the tip]
+      for (const [cnt, h, L, c, d] of [[300, 0.03, 0.15, [0.16, 0.19, 0.095], [0.24, 0.28, 0.135]], [230, 0.13, 0.16, [0.23, 0.27, 0.125], [0.37, 0.42, 0.195]], [170, 0.24, 0.17, [0.29, 0.335, 0.155], [0.5, 0.555, 0.265]]]) for (let k = 0; k < cnt; k++) {
+        const x = r() * M, y = r() * M, n = 40 + Math.floor(r() * 24), l = 0.82 + r() * 0.36, g = (r() - 0.5) * 0.1, a0 = r() * 6.3, b = h + (r() - 0.5) * 0.05, s = 0.75 + r() * 0.5, q = [l + g, l, l - g];
+        for (let i = 0; i < n; i++) { const e = r(), an = a0 + i * 2.4 + r() * 0.3, z = L * s * (0.45 + 0.55 * e); blade(x + Math.cos(an) * 0.012, y + Math.sin(an) * 0.012, an, z, b + 0.03, b + 0.06 + 0.05 * (1 - e), b + 0.01 - 0.03 * e, 0.008, c.map((v, j) => v * q[j]), d.map((v, j) => v * q[j]), 0); }
+        disc(x, y, 0.011, b + 0.06, 0.01, [0.3, 0.315, 0.155], l, 0); }   // (the bud in the middle)
+      // the bark: plates some 9 cm wide and 24 high, each of its own tone, flaking; dark where two meet
+      const nx = 30, ny = 9, X = [], Y = [], T = []; for (let k = 0; k < nx * ny; k++) { X.push((k % nx + 0.15 + r() * 0.7) / nx); Y.push(((k / nx | 0) + 0.1 + r() * 0.8) / ny); T.push(0.44 + r() * 0.3); }
+      for (let k = 0; k < N; k++) { const u = (k & m) / S + (f4(k & m, k / S | 0) - 0.5) * 0.02, v = (k / S | 0) / S + (f3(k & m, k / S | 0) - 0.5) * 0.03, i0 = Math.floor(u * nx), j0 = Math.floor(v * ny); let d1 = 9, d2 = 9, c = 0;
+        for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) { const q = mod(j, ny) * nx + mod(i, nx), a = (X[q] + Math.floor(i / nx) - u) * nx, b = (Y[q] + Math.floor(j / ny) - v) * ny, d = Math.sqrt(a * a + b * b); if (d < d1) { d2 = d1; d1 = d; c = T[q]; } else if (d < d2) d2 = d; }
+        A[k] = (0.1 + (c - 0.1) * sm(0.03, 0.2, d2 - d1)) * (0.84 + 0.32 * f6(k & m, (k / S | 0) >> 2)); }
+      sun = [-0.6, 0.45, 0.8]; amb = 0.42; soft = 0.03; far = 0.3; lift = 0.8;
+    }
     return { H, C, A, S, M, px, m, N, sun, amb, lift, far, soft, r };
   };
   // the light on the painted surface: the sun on its slopes, its shadows (up to `far` m long), the shade in the hollows; -> RGB around 0.5, each channel's mean 1 (x 0.5), A
@@ -140,8 +154,8 @@
   // the five as textures; big: twice as fine (the high quality only). One set at a time; render.js frees them with the world (out.ownTex), a second visit sends the same ones again
   const k3Maps = (big) => {
     if (k3TT && k3TT.big === big) return k3TT.t;
-    const t = [0, 1, 2, 3, 4].map((kind) => {
-      const S = kind === 3 ? 256 : kind === 4 ? 512 : big ? 1024 : 512, t = new THREE.DataTexture(k3Bake(k3Tex(kind, S)).D, S, S, THREE.RGBAFormat);
+    const t = [0, 1, 2, 3, 4, 5].map((kind) => {
+      const S = kind === 3 ? 256 : kind === 4 ? 512 : big ? (kind === 5 ? 512 : 1024) : kind === 5 ? 256 : 512, t = new THREE.DataTexture(k3Bake(k3Tex(kind, S)).D, S, S, THREE.RGBAFormat);
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = !big ? 2 : kind === 2 || kind === 4 ? 8 : 4; t.name = 'k3Tex' + kind; t.needsUpdate = true; return t; });
     k3TT = { big, t }; return t;
   };
@@ -257,24 +271,25 @@
      farther off the leaves run together into one plain green, there the painting stands for the boughs, at nearly three times its size.
      js/render-svetloba.js lifts whatever is darker than its FLOOR to it, point by point: a dark bush's leaves and gaps all lay under it and came out as
      one smooth green ball (1. 1. 2027). So the bush is lifted as a whole, by its colour times LF, and the painting over LF goes on after that
-     (NIZKA has no floor of its own: the same lift stands here, before the painting). LF: the painting's mean, set by eye so that a bush is as bright as it was. */
+     (NIZKA has no floor of its own: the same lift stands here, before the painting). LF: the painting's mean, set by eye so that a bush is as bright as it was.
+     The pines ('chPine') take the sixth painting instead: needles in tufts over the crown, and its A as the bark's plates on the trunk and the boughs. */
   const leaves = (out, K3W) => {
     const seen = new Set();
     out.root.traverse((o) => {
-      const mat = o.material; if (!mat || Array.isArray(mat) || seen.has(mat) || mat.name !== 'chPlant') return;
-      seen.add(mat); const prev = mat.onBeforeCompile;
+      const mat = o.material; if (!mat || Array.isArray(mat) || seen.has(mat) || mat.name !== 'chPlant' && mat.name !== 'chPine') return;
+      seen.add(mat); const prev = mat.onBeforeCompile, pine = mat.name === 'chPine';
       mat.onBeforeCompile = function (sh, r) {
-        prev.call(this, sh, r); if (sh.vertexShader.indexOf('vOuW') < 0) return; sh.uniforms.k3Fy = { value: K3W.maps[2] };
+        prev.call(this, sh, r); if (sh.vertexShader.indexOf('vOuW') < 0) return; sh.uniforms.k3Fy = { value: K3W.maps[pine ? 5 : 2] };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
-          .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_COLOR\nvK3n.w = smoothstep( 1.1, 1.24, vColor.g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, vColor.g / max( vColor.r, 0.01 ) );\n#else\nvK3n.w = 0.0;\n#endif');
+          .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_COLOR\n' + (pine ? 'vK3n.w = smoothstep( 0.94, 1.0, vColor.g / max( vColor.r, 0.01 ) );' : 'vK3n.w = smoothstep( 1.1, 1.24, vColor.g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, vColor.g / max( vColor.r, 0.01 ) );') + '\n#else\nvK3n.w = 0.0;\n#endif');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n; uniform sampler2D k3Fy;')
-          .replace('#include <color_fragment>', ['#include <color_fragment>\nvec3 k3Lf = vec3( 1.0 );', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; vec3 a = mix( texture2D( k3Fy, q / 5.2 ).rgb, texture2D( k3Fy, q / 14.3 ).rgb, 0.8 * smoothstep( 14.0, 42.0, length( v ) ) ) * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
+          .replace('#include <color_fragment>', ['#include <color_fragment>\nvec3 k3Lf = vec3( 1.0 );', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; ' + (pine ? 'vec4 b = texture2D( k3Fy, q / 3.0 ); vec3 g = texture2D( k3Fy, q / 9.7 + 0.37 ).rgb * 2.0, a = b.rgb * 2.0 * mix( vec3( 1.0 ), g, 0.85 ); float e = dot( g, vec3( 0.3, 0.5, 0.2 ) ); k3Lf = vec3( mix( 1.0, 0.2 + 1.75 * b.a, 1.0 - vK3n.w ) );' : 'vec3 a = mix( texture2D( k3Fy, q / 5.2 ).rgb, texture2D( k3Fy, q / 14.3 ).rgb, 0.8 * smoothstep( 14.0, 42.0, length( v ) ) ) * 2.0;') + ' if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
             '  float h = dot( a, vec3( 0.3, 0.5, 0.2 ) ), u = 1.0 / ( 1.0 + 0.7 * max( h - 0.8, 0.0 ) ); a *= u; h *= u;',   // (the painting's brightest leaves held back: times the sun and the bush's own green they came out lime yellow)
-            '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  k3Lf = mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( 0.45 + 0.62 * h ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ) / LF, vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ) * mix( 1.0, LF, vK3n.w ); } }'].join('\n').replace( /LF/g, '0.62' ) )
+            '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < ' + (pine ? '0.8 * vK3n.w * ( 1.0 - smoothstep( 0.3, 1.0, e * ( 0.55 + 0.45 * h ) ) )' : '0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) )') + ' ) discard;',
+            '  k3Lf = mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( ' + (pine ? '0.3 + 0.95 * h' : '0.45 + 0.62 * h') + ' ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ) / LF, vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ) * mix( 1.0, LF, vK3n.w ); } }'].join('\n').replace( /LF/g, '0.62' ) )
           .replace('#include <lightmap_fragment>', '#ifdef SV_LOW\n{ float l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002, q = l * l; diffuseColor.rgb = ( diffuseColor.rgb + 0.002 ) * ( sqrt( sqrt( q * q + uSvF ) ) / l ); }\n#endif\ndiffuseColor.rgb *= k3Lf;\n#include <lightmap_fragment>');   // (the lowest quality has no floor under dark colours, js/render-svetloba.js SV_LOW: without the same lift here its thickets stood by the road as black balls)
       };
-      mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
+      mat.customProgramCacheKey = () => mat.name === 'chPine' ? 'ouCutK3p' : 'ouCutK3'; mat.needsUpdate = true;
     });
     return seen.size;
   };

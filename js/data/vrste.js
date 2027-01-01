@@ -16,7 +16,7 @@ var VRSTE_DATA = {
     batangas: { f352v1056: null, f20v12: 'grm' }, lombok: { f348v1044: 'palma', f68v204: 'palma', f732v559: 'listavec', f68v52: 'listavec' },
     buriram: { f136v408: 'pahljaca', f66v198: 'pahljaca', f20v12: 'grm' },
     chamarel: { f80v126: null },
-    chapman: { f136v132: null },
+    chapman: { f246v162: null },
     hiva: { f44v132: null },
     isalo: { f180v540: null },
     isuna: { f130v94: null, f70v58: null },

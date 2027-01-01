@@ -382,7 +382,7 @@
     for (const a in G.attributes) { const A = G.attributes[a], c = A.itemSize * 3, out = new A.array.constructor(keep.length * c); keep.forEach((t, k) => out.set(A.array.subarray(t * c, t * c + c), k * c)); f.setAttribute(a, new THREE.BufferAttribute(out, A.itemSize, A.normalized)); }
     return f;
   }
-  function chPlantGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a restio (a tuft of reed-like stems), 1 a fynbos shrub (grey-green
+  function chPlantGeo(kind, far) {   // unit plants (height 1; the instances scale and tint them): 0 a restio (a tuft of reed-like stems), 1 a fynbos shrub (grey-green
     // lumps), 2 a protea bush (green with pink flower heads), 3 a granite boulder (rounded, grey), 4 a few stones, 5 a tree (a stone pine: a trunk, a flat crown)
     const g = new GB(), R = rng(760 + kind), rs = API.ROCK_SMOOTH;
     const dot = (x, y, z, r, col) => { const a = R() * TAU, c = Math.cos(a) * r, s = Math.sin(a) * r, A = [x + c, y, z + s], B = [x - s, y + r * 0.5, z + c], C = [x - c, y, z - s], D = [x + s, y + r * 0.5, z - c];   // (a flower head: a little tent of two faces, seen from above)
@@ -414,12 +414,16 @@
       // little pyramid everywhere): a rounded grey granite cobble, an angular block of ochre sandstone lying flat, a small round pebble
       const a1 = R() * TAU, a2 = a1 + 2 + R() * 1.4;   // (each five-sided and broken, in the ground: a box with sharp edges read as a plank)
       stone(0, 0, 0.21, 0.13, 0.85, [0.43, 0.415, 0.375]); stone(Math.cos(a1) * 0.44, Math.sin(a1) * 0.44, 0.17, 0.1, 0.7, [0.42, 0.365, 0.3]); stone(Math.cos(a2) * 0.34, Math.sin(a2) * 0.34, 0.095, 0.07, 0.9, [0.4, 0.385, 0.35]);
-    } else if (kind === 5) {   // a stone pine: a bent trunk that forks under the crown, a broad flat umbrella of five ragged lumps, each at its own height
-      const limb = (a, b, ra, rb, n, c0, c1) => { const d = b.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1, u = [d[1], -d[0], 0], lu = Math.hypot(...u) || 1, U = u.map(v => v / lu), V = [(d[1] * U[2] - d[2] * U[1]) / l, (d[2] * U[0] - d[0] * U[2]) / l, (d[0] * U[1] - d[1] * U[0]) / l];
-        const at = (o, r, k) => { const t = k / n * TAU, c = Math.cos(t) * r, s = Math.sin(t) * r; return o.map((v, i) => v + U[i] * c + V[i] * s); }, m = a.map((v, i) => (v + b[i]) / 2); for (let k = 0; k < n; k++) g.quadO(at(a, ra, k), at(a, ra, k + 1), at(b, rb, k + 1), at(b, rb, k), null, m, null, [c0, c0, c1, c1]); };
-      const B0 = [0.36, 0.325, 0.29], B1 = [0.32, 0.275, 0.235], K1 = [0.05, 0.3, 0.025], K2 = [0.015, 0.54, -0.005];
-      limb([0, -0.03, 0], K1, 0.036, 0.027, 5, B0, B0); limb(K1, K2, 0.027, 0.021, 4, B0, B1); for (const e of [[0.22, 0.71, 0.08], [-0.17, 0.7, 0.12], [-0.05, 0.69, -0.19]]) limb(K2, e, 0.016, 0.009, 3, B1, B1);
-      API.ROCK_SMOOTH = true; for (const [x, y, z, r, f, c] of [[0.03, 0.8, 0.01, 0.25, 0.5, [0.285, 0.31, 0.225]], [0.25, 0.735, 0.09, 0.185, 0.52, [0.25, 0.275, 0.198]], [-0.19, 0.745, 0.15, 0.2, 0.46, [0.27, 0.295, 0.213]], [-0.1, 0.725, -0.2, 0.19, 0.5, [0.235, 0.262, 0.187]], [0.15, 0.765, -0.17, 0.155, 0.5, [0.262, 0.288, 0.208]]]) ico(g, x, y, z, r, f, c, R, 0.32);
+    } else if (kind === 5) {   // a stone pine: a trunk flared at the foot and bent, boughs fanning out under the crown, a broad umbrella of nine ragged lumps, each at its own height
+      // a stem through the points P [x, y, z, its half width], n sides, round in the light, one colour at its foot and one at its end
+      const tube = (P, n, c0, c1) => { const L = P.length - 1, mix = (k) => c0.map((v, i) => v + (c1[i] - v) * k / L), W = P.map(([x, y, z, r], k) => { const a = P[Math.max(0, k - 1)], b = P[Math.min(L, k + 1)], d = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...d), u = Math.hypot(d[0], d[1]) || 1, U = [d[1] / u, -d[0] / u, 0], V = [-d[2] * U[1] / l, d[2] * U[0] / l, (d[0] * U[1] - d[1] * U[0]) / l];
+          return Array.from({ length: n + 1 }, (_, j) => { const q = (j % n) / n * TAU, c = Math.cos(q), s = Math.sin(q), R1 = r * (L > 1 && !k ? 1 + 0.3 * Math.sin(q * 3 + 1) : 1), N = U.map((v, i) => v * c + V[i] * s); return [[x + N[0] * R1, y + N[1] * R1, z + N[2] * R1], N]; }); });
+        for (let k = 0; k < L; k++) { const m = [0, 1, 2].map(i => (P[k][i] + P[k + 1][i]) / 2), ca = mix(k), cb = mix(k + 1); for (let j = 0; j < n; j++) { const [a, b] = [W[k][j], W[k][j + 1]], [d, c] = [W[k + 1][j], W[k + 1][j + 1]]; g.triON(a[0], b[0], c[0], a[1], b[1], c[1], m, ca, ca, cb); g.triON(a[0], c[0], d[0], a[1], c[1], d[1], m, ca, cb, cb); } } };
+      const B0 = [0.35, 0.29, 0.245], B1 = [0.4, 0.31, 0.24];
+      if (far) tube([[0, -0.03, 0, 0.044], [0.045, 0.44, 0.004, 0.027], [0.018, 0.66, -0.008, 0.02]], 4, B0, B1);
+      else { tube([[0, -0.03, 0, 0.05], [0.028, 0.2, 0.014, 0.031], [0.045, 0.43, 0.004, 0.027], [0.018, 0.66, -0.008, 0.02]], 6, B0, B1);
+        for (const [a, b] of [[[0.044, 0.42, 0.004], [0.25, 0.71, 0.11]], [[0.036, 0.49, 0], [-0.21, 0.71, 0.14]], [[0.03, 0.54, -0.003], [-0.1, 0.72, -0.22]], [[0.026, 0.58, -0.005], [0.18, 0.74, -0.19]], [[0.04, 0.46, 0.002], [0.02, 0.71, 0.24]]]) tube([[...a, 0.015], [...b, 0.008]], 3, B1, B1); }
+      API.ROCK_SMOOTH = true; for (const [x, y, z, r, f, l] of [[0.02, 0.825, 0, 0.19, 0.56, 1.06], [0.27, 0.745, 0.1, 0.165, 0.6, 0.97], [0.04, 0.755, 0.28, 0.16, 0.58, 1.02], [-0.22, 0.765, 0.17, 0.17, 0.55, 1.0], [-0.27, 0.735, -0.08, 0.155, 0.62, 0.94], [-0.09, 0.755, -0.26, 0.165, 0.58, 1.03], [0.2, 0.775, -0.19, 0.16, 0.56, 0.99], [0.13, 0.85, 0.11, 0.125, 0.6, 1.08], [-0.12, 0.855, -0.05, 0.13, 0.58, 1.05]]) ico(g, x, y, z, r, f, [0.262 * l, 0.29 * l, 0.207 * l], R, 0.3);
     } else if (kind === 6) {   // a heath (erica) in flower: a low wide mat, dark green, its top sprinkled with small sprays of dusty pink (six broad magenta heads lay on it like a sticker)
       API.ROCK_SMOOTH = true; ico(g, 0, 0.2, 0, 0.46, 0.5, [0.29, 0.34, 0.2], R, 0.26); twigs(16, 0.2, 0.5, 0.2, 0.17, 0.05, [0.24, 0.285, 0.165], [0.42, 0.46, 0.29]);
       const C = [[0.6, 0.45, 0.49], [0.51, 0.375, 0.425], [0.64, 0.54, 0.555], [0.55, 0.41, 0.47]];
@@ -430,12 +434,15 @@
       for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + R() * 0.5, d = 0.12 + R() * 0.22; dot(Math.cos(a) * d, 0.7 - d * 0.3 + R() * 0.06, Math.sin(a) * d, 0.07, k % 3 ? [0.86, 0.5, 0.17] : [0.85, 0.7, 0.24]); }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = kind === 1 || kind === 2 || kind > 5 ? chOpenFoot(g.geometry(), -0.5) : g.geometry(); geo.computeBoundingSphere();   // (a bush stands in the ground: nobody sees the six faces under it)
+    const geo = kind === 1 || kind === 2 || kind > 5 ? chOpenFoot(g.geometry(), -0.5) : g.geometry(); geo.computeBoundingSphere(); if (kind === 5) chCrown(geo);   // (a bush stands in the ground: nobody sees the six faces under it)
     if (kind === 1 || kind === 5 || kind === 8) { geo.computeBoundingBox(); geo.userData.treeH = geo.boundingBox.max.y - geo.boundingBox.min.y; }   // (a tree whatever its mean colour: js/world.js treeGeo takes only a clearly green shape for one, and the paler pine fell out of the thinning by the road, the paler shrub out of the shared vertices)
     return geo;
   }
-  function chPineFar() {   // the stone pine from afar: its own three lumps without the faces that look at the ground (one flat dome instead of them changed the crown's outline in plain sight on the lower tiers, where the shapes change from 30 m)
-    return chOpenFoot(chPlantGeo(5), -0.72);
+  function chCrown(geo) {   // a pine's crown: dark below, where no sun comes, and light on the young needles on top (js/world-chapman.js: kind 5)
+    const c = geo.attributes.color, p = geo.attributes.position; for (let k = 0; k < p.count; k++) if (c.getY(k) > c.getX(k)) { const u = clamp((p.getY(k) - 0.67) / 0.2, 0, 1), f = 0.62 + 0.54 * u; c.setXYZ(k, c.getX(k) * f * (1 + 0.04 * u), c.getY(k) * f, c.getZ(k) * f * (1 - 0.06 * u)); }
+  }
+  function chPineFar() {   // the stone pine from afar: its own lumps without the faces that look at the ground and without the boughs (one flat dome instead of them changed the crown's outline in plain sight on the lower tiers, where the shapes change from 30 m)
+    return chOpenFoot(chPlantGeo(5, true), -0.55);
   }
   function chPlantFar(kind, very, least) {   // the same plants from afar (a chunk's instances drawn with this shape beyond ~70 m from the camera): the same size, colours and
     // outline from a third of the faces. A restio of four broad stems, the bushes one five-sided dome open at the foot with the flowers' colour on its crown,
@@ -1375,10 +1382,10 @@
     /* ---- the fynbos (instanced per 96 m chunk): restios and low shrubs everywhere on the slopes, proteas in clumps, granite boulders low down, stone
        pines and milkwoods where the trees grow (lc 2) and round the houses; none in the sea, on the beach or the cliffs ---- */
     const pMat = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut); pMat.name = 'chPlant';   // (its leaves: js/world-realizem3.js)
-    const stoneMat = API.ownRnd(() => ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); stoneMat.name = 'chStone';   // (the boulders', the stones' and the crags': their grain, js/world-realizem3.js)
+    const stoneMat = API.ownRnd(() => ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); stoneMat.name = 'chStone'; const pineMat = API.ownRnd(() => ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut)); pineMat.name = 'chPine';   // (the boulders', the stones' and the crags': their grain, js/world-realizem3.js)
     const wMat = tuftWindMat(out.dyn.wind || (out.dyn.wind = { value: 0 })), wB = wMat.onBeforeCompile; ouCutMat(wMat, cut);
     { const cB = wMat.onBeforeCompile; wMat.onBeforeCompile = (sh) => { wB(sh); cB(sh); }; wMat.customProgramCacheKey = () => 'tuftWindCut'; wMat.side = THREE.FrontSide; }
-    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : k === 3 || k === 4 ? stoneMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
+    const pk = [0, 1, 2, 3, 4, 5, 6, 7].map(k => new IChunks(chPlantGeo(k), k === 0 ? wMat : k === 3 || k === 4 ? stoneMat : k === 5 ? pineMat : pMat, LOD.tier > 1 ? [120, 120, 120, 360, 128, 120, 120, 120][k] : k === 4 ? 64 : k === 3 ? 200 : 120));
     API.ownRnd(() => pk.push(new IChunks(chPlantGeo(8), pMat, 120)));   // (8: the tall thicket, in chunks of its own: js/render-senca.js lets a chunk with a tree by the road cast whole, and the low shrubs' shadows are only crumbs)
     let nPlants = 0;
     // stone pines: at Hout Bay and in the two wooded ravines (Blackburn Kloof, Watervalletjie) as the photographs show; the open slopes carry none
