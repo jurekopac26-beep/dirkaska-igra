@@ -1479,12 +1479,13 @@ const Core = (function () {
     // 10 m or more): a car off the road stands on it (offGround, offWall), and the 15 and 20 m rule holds (OFF_WARN; with none, as in the tests
     // without a world, the reach and all else as before). rock then keeps what is drawn as a thing only: the rails, walls and
     // parapets on the barrier line (a parapet 0.4 m past it) and a house on level ground; a cut's line, where the ground itself rises, is dropped (rock0: the track's own).
-    // offK: the samples and sides where all stays as with no ground (OFF_OLD; bit 1 the left side, 2 the right)
+    // offK: the samples and sides where all stays as with no ground (OFF_OLD, and where the track has a hill of its own, Track.hill; bit 1 the left side, 2 the right)
     setGround(G) {
       if (this.rock0) { this.rock = this.rock0; this.rock0 = null; }
       this.offG = G && this.unf && this.unf[0] >= 10 && this.hasElev && !this.free ? G : null;
-      const N = this.N, K = this.offK = this.offG && OFF_OLD[this.def.id] ? new Uint8Array(N) : null;
-      if (K) for (const o of OFF_OLD[this.def.id]) for (let i = this.idx(this.startS + o[0]), e = this.idx(this.startS + o[1]); i <= e; i++) K[i] |= o[2] > 0 ? 2 : 1;
+      const N = this.N, H = this.hill, K = this.offK = this.offG && (OFF_OLD[this.def.id] || H) ? new Uint8Array(N) : null;
+      if (K && OFF_OLD[this.def.id]) for (const o of OFF_OLD[this.def.id]) for (let i = this.idx(this.startS + o[0]), e = this.idx(this.startS + o[1]); i <= e; i++) K[i] |= o[2] > 0 ? 2 : 1;
+      if (K && H) for (let si = 0; si < 2; si++) { const on = H.on[si]; for (let i = 0; i < N; i++) if (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) K[i] |= si ? 2 : 1; }   // (the track's own hill beside the road, Track.hill: a car drives up it to its soft limit, hillGround, hillSoft; the samples next to it too: it fades between them)
       if (!this.offG || !this.rock) return;
       const R0 = this.rock0 = this.rock;
       this.rock = [0, 1].map(si => { const A = R0[si], B = new Float32Array(N), b = si ? this.br : this.bl, sg = si ? 1 : -1;
