@@ -65,6 +65,8 @@ Videz mora potrditi uporabnik. Prej: 4. krog (`940ce21c`; nad gozdno mejo je ena
 - 4500 m: `k5-4500-prej.jpg`, `k5-4500-potem.jpg`: kamni v skupinah namesto gladke trave
 - 5300 m: `k5-5300-prej.jpg`, `k5-5300-potem.jpg`: kamni in nazobčan rob snega na bregu
 
-## Napaka ob zbiralniku (še ni popravljena)
+## Popravek proda ob zbiralniku (po 5. krogu)
 
-- 200 m: `napaka-0200.jpg` (koda `5946ec08`, suh dan, VISOKA, 1920 × 1080): prod na obrežju desno je limetno zelen od popravka »bolj zelena tla« naprej; v resnici je svetel gol prod. Popravek je opisan v `docs/proge/pikes.md`, zadnje poglavje.
+Ista kamera, suh dan, VISOKA, 1920 × 1080. Drugje je slika enaka kot v 5. krogu.
+
+- 200 m: prej `napaka-0200.jpg` (`5946ec08`): obrežje limetno zeleno; potem `popravek-0200.jpg`: svetel gol prod
