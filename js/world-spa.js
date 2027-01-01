@@ -70,10 +70,11 @@
         .replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 gc = diffuseColor.rgb; float gg = clamp((gc.g - max(gc.r, gc.b)) * 8.0, 0.0, 1.0);
         float sv = texture2D(map, mat2(0.8, 0.6, -0.6, 0.8) * vGw / 61.0).g / ${av} - 1.0;
-        float dz = smoothstep(0.45, 0.56, vColor.g) * smoothstep(1.45, 1.7, vColor.r / max(vColor.g, 0.01));
-        if (dz > 0.0) {   // the slopes nobody mows: tussocks of dry grass, greener and rustier patches between them
+        float rg = vColor.r / max(vColor.g, 0.01), zg = smoothstep(0.45, 0.56, vColor.g), dz = zg * smoothstep(1.45, 1.7, rg), mz = zg * smoothstep(1.26, 1.4, rg) * (1.0 - smoothstep(1.62, 1.85, rg));
+        if (dz + mz > 0.0) {   // the slopes nobody mows: tussocks of dry grass, greener and rustier patches between them
           float s1 = texture2D(map, mat2(0.6, -0.8, 0.8, 0.6) * vGw / 23.0).g / ${av} - 1.0, s2 = texture2D(map, mat2(0.28, 0.96, -0.96, 0.28) * vGw / 5.2).g / ${av} - 1.0;
           float sp = sv * 0.8 + s1 * 0.45;
+          gc *= 1.0 + mz * clamp((s1 * 0.7 + sv * 0.5 + s2 * 0.6) * 4.0, -1.0, 1.0) * vec3(-0.2, 0.0, 0.07);   // (where the green passes into the dry: in tufts of one and the other, not in one soft blend)
           gc *= 1.0 + dz * clamp(s1 * 0.5 + s2 * 1.0, -0.42, 0.3);
           gc = mix(gc, gc * vec3(0.72, 0.95, 0.78), dz * smoothstep(0.02, 0.2, sp)); gc = mix(gc, gc * vec3(0.91, 0.84, 0.8), dz * smoothstep(0.04, 0.22, -sp));
           gc *= mix(vec3(1.0), vec3(0.925, 1.03, 1.1), dz);   // the photographs were taken in low evening sun, which lays 1.13 on the red and 0.8 on the blue of bare steel: taken off again
@@ -786,6 +787,7 @@
     // floor under the spruce (the trees' canopy, G.cov; beyond 250 m the land cover alone), dry bracken and heather on the felled compartments,
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
     const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.375, 0.325, 0.215]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
+    const KOSENO = [[4380, -22, 30], [4430, -24, 32], [4480, -24, 32], [4530, -24, 32], [4580, -24, 32], [4630, -22, 30]].map(([m, o, r]) => { const i = T.idx(T.startS + m); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, r]; });   // lawns mown as far as the wall behind them (the left side before the last corners): metres of the lap, off the centre line, radius
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -800,9 +802,10 @@
       r = lerp(r, fr, fl); g = lerp(g, fg, fl); b = lerp(b, fb, fl);
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
-      const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), su = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, nrDist(x, z)) * (1 - clamp(fl * 1.4, 0, 1)) * (1 - se);   // the slopes beside the track, which nobody mows: dry grass
+      const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), rz = nrDist(x, z), pro = (1 - clamp(fl * 1.4, 0, 1)) * (1 - se), s0 = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, rz) * pro;   // the slopes beside the track, which nobody mows: dry grass
+      const s1 = 0.86 * sstep(0.43, 0.56, P.n2(x + 311, z - 173) * 0.55 + P.n4(x - 91, z + 37) * 0.45) * sstep(2, 7, dd) * sstep(85, 45, rz) * pro * KOSENO.reduce((v, k) => Math.min(v, sstep(k[2], k[2] + 12, Math.hypot(x - k[0], z - k[1]))), 1), su = Math.max(s0, s1), pol = clamp(s1 - s0, 0, 1);   // and in patches on the flatter ground behind the barriers (rough grass, heather and bracken on both sides at 1200, 2798 and 3350 m, September), green between them; the strip at the barrier is mown
       if (su > 0) {   // the colours as they are (the grass picture's green divided out): straw, olive, heather and bracken in patches, earth and slate where it is steep
-        const o1 = sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.36, 0.66, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
+        const o1 = Math.max(sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, pol * 0.6), v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.36, 0.66, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
         const sb = SUHO[0].map((v, k) => lerp(lerp(lerp(v, SUHO[1][k], o1), SUHO[2][k], v1), SUHO[3][k], e1) * h1 / av[k]); r = lerp(r, sb[0], su); g = lerp(g, sb[1], su); b = lerp(b, sb[2], su);
       }
       const st = sstep(0.82, 0.55, ny) * 0.7 * (1 - su); r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
@@ -1730,7 +1733,7 @@
         if (excluded(x, z) || (OK && OK.on(x, z, 1.5)) || naCesti(x, z, sp ? 0 : Math.max(0, wid * CRW[0] - 2.1))) return false;   // (no tree on an access road, no spruce's skirt over it: the forest elsewhere stays as it was)
         const y = nrGround(x, z) - 0.1, rot = crH(x, z, 88) * TAU;
         if (far) tf[sp === 0 ? 0 : 1].add(x, y, z, rot, wid, hgt, c); else tk[sp].add(x, y, z, rot, wid, hgt, c);
-        nrShade(x, z, wid * CRW[sp], sp === 0 ? 1 : 0.8); nTrees++; return true; };
+        nrShade(x, z, wid * CRW[sp], (sp === 0 ? 1 : 0.8) * Math.min(1, (wid / 9) ** 3)); nTrees++; return true; };   // (a young tree of a few metres keeps the grass under it: on the 8 m grid its shade was a brown blotch beside it)
       const nearOk = (x, z, rd, r2) => { if (rd >= 48) return true; const nn = nrNear(x, z); return !(nn.i >= 0 && (nn.dd < 3.2 || (nn.dd < 7 && r2 < 0.4))); };
       // the trees by the track that the land cover's 16 m cells miss (def.krosnje: the crowns measured by the LiDAR, the tree belt along the Kemmel
       // straight, the rows by Blanchimont and the Bus Stop): each at its measured height, beech, spruce or birch by chance, never on the road
