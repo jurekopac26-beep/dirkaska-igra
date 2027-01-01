@@ -141,7 +141,7 @@
       sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.3, 0.4, 0.24], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
     koror: {
-      railOut: [[1235, 1273, -1]],   // (the causeway's rail turned out from the road, 38 m: the line there keeps cars from the lagoon, tools/koror-ovire.mjs)
+      railOut: [[1233, 1235, -1]],   // (the last 2 m of the causeway's rail, straight on to its end post, as far as it holds a car, tools/koror-ovire.mjs; then open grass up to the house)
       seed: 7340, board: 'KOROR', sub: 'PALAU', banner: ['KOROR', 'PALAU'], trop: 1,
       grass: [0.28, 0.5, 0.17], grassDry: [0.44, 0.5, 0.24], grassLush: [0.2, 0.46, 0.14], shrub: [0.12, 0.28, 0.1],
       rock: [0.62, 0.6, 0.55], rockWarm: [0.66, 0.6, 0.5], lichen: [0.4, 0.42, 0.36], scree: [0.7, 0.67, 0.6],
@@ -1388,12 +1388,14 @@
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
           if (i % 2 === 0) { const f = L.railDown ? Math.min(-0.35, vergeAt(i, side, bar[i] + 0.26) - 0.15) : -0.35, p = Q(i, f, 0.14); box(g, p[0], p[1], p[2], 0.12, 0.78 - f, 0.12, T.hd[i], postC, null, true); }   // (L.railDown, Canaries: the post down into the drawn ground, the ditch behind the barrier too)
         }
-        // (L.railOut: [from, to (m of the race), side]: the rail's end turned out from the road along the line that holds a car there (T.rock), standing on the ground beside the road; not on the barrier's line: out.barKind stays -1)
+        // (L.railOut: [from, to (m of the race), side]: the rail's end along the line that holds a car there (T.rock), turned out from the road or straight on, standing on the ground beside the road, with a post at its end; not on the barrier's line: out.barKind stays -1)
         if (L.railOut) for (const [p, q, sd] of L.railOut) if (sd === side) { const R = T.rock[side > 0 ? 1 : 0], i0 = T.idx(sStart + p), i1 = T.idx(sStart + q);
           const at = (i, y, e) => { const o = side * (Math.max(R[i], bar[i]) + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; }, low = (i) => { const r = at(i, 0); return Math.min(0, Math.max(-0.5, caGround(r[0], r[2]) - T.hy[i] + 0.3)); };   // (the ground at the joint lies 0.3 m under the road)
-          for (let i = i0; i < i1 && R[i + 1] > 0; i++) { const g = scen.get(T.px[i], T.pz[i]), u = low(i), v = low(i + 1), a = at(i, 0.45 + u), b = at(i + 1, 0.45 + v), c = at(i + 1, 0.8 + v), d = at(i, 0.8 + u); nRail++;
+          const post = (i) => { const r = at(i, low(i) - 0.35, 0.14); box(scen.get(T.px[i], T.pz[i]), r[0], r[1], r[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }; let e = i0;
+          for (let i = i0; i < i1 && R[i + 1] > 0; i++) { const g = scen.get(T.px[i], T.pz[i]), u = low(i), v = low(i + 1), a = at(i, 0.45 + u), b = at(i + 1, 0.45 + v), c = at(i + 1, 0.8 + v), d = at(i, 0.8 + u); nRail++; e = i + 1;
             g.quadO(a, b, c, d, steel, at(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, at(i, 0.6, -3));
-            if (i % 2 === 0) { const r = at(i, u - 0.35, 0.14); box(g, r[0], r[1], r[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); } } }
+            if (i % 2 === 0) post(i); }
+          if (e > i0) post(e); }
         // (L.vergeSoft: the rail before a loop and the one after it, each at its own road's height, run on to the corner where they meet: the line the cars are held at)
         if (zanka) for (const [p, q, x, z, yp, yq] of vogal[side > 0 ? 1 : 0]) for (const [i, y] of [[p, yp], [q, yq]]) { if (!nd[i]) continue; const a = Q(i, 0.45), d = Q(i, 0.8), l = Math.hypot(a[0] - x, a[2] - z); if (l < 0.05 || l > 6) continue;
           const g = scen.get(a[0], a[2]), b = [x, y + 0.45, z], c = [x, y + 0.8, z]; g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); box(g, x, y - 0.35, z, 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }

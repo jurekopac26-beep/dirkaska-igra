@@ -9,7 +9,7 @@
 // put back); elsewhere one more than 10 m from the road's edge is put back on it after 0.3 s (Race._offRoad),
 // but where the cut beside the road is steep the rock stops it first, as a wall of the terrain (def.rock: no barrier on the right, the rockfall
 // net there only a look); in a race of 13 on the autopilot few go over. The open road's traffic is its own mix (def.traffic): jeeps,
-// pickups and motorbikes, a few lorries and buses. A whole duel in the traffic on autopilot: both reach the finish and the traffic keeps
+// pickups, no motorbikes, a few lorries and buses. A whole duel in the traffic on autopilot: both reach the finish and the traffic keeps
 // moving. The medal times of the time trial: the stock rally car on the autopilot.
 //   node tests/killar.test.js
 'use strict';
@@ -221,14 +221,14 @@ check('track: the HUD knows the places in order (Killar, the Chenab, the Hangrun
     `${fin}/${cars} at the finish, ${falls} falls, ${brk} fence panels broken, ${put} put back on the road`);
 }
 
-// 5. the open road's traffic: jeeps, pickups and motorbikes both ways on their own halves of the road, a few lorries and buses
+// 5. the open road's traffic: jeeps and pickups both ways, no motorbikes, on their own halves of the road, a few lorries and buses
 {
   Math.random = seeded(3);
   const d = new C.Race(T, opts({ traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const motor = tf.veh.filter(v => v.kind !== 4);
-  check('traffic: cars, pickups and motorbikes both ways on their own halves of the road',
-    motor.length >= 15 && motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0) && motor.every(v => v.d * v.dir > 0.5 && Math.abs(v.d) < T.w) && [0, 1, 3].every(k => motor.some(v => v.kind === k)),
+  check('traffic: cars and pickups both ways on their own halves of the road, no motorbikes',
+    motor.length >= 15 && motor.some(v => v.dir > 0) && motor.some(v => v.dir < 0) && motor.every(v => v.d * v.dir > 0.5 && Math.abs(v.d) < T.w) && [0, 1].every(k => motor.some(v => v.kind === k)) && !motor.some(v => v.kind === 3),
     `${motor.length} vehicles: ${motor.filter(v => v.kind === 0).length} cars, ${motor.filter(v => v.kind === 1).length} pickups, ${motor.filter(v => v.kind === 2).length} buses, ${motor.filter(v => v.kind === 3).length} motorbikes, ${tf.veh.length - motor.length} cyclists`);
 }
 
