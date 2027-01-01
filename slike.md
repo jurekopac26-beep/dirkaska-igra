@@ -1,6 +1,6 @@
 # Slike: Ella, Šrilanka, P18, 1. krog
 
-Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080 (zadnji trije pari so NIZKA). Podatki o cesti A23: © OpenStreetMap contributors, ODbL. Koda: veja `proge/ella-P18-0101`; opis in viri: `docs/proge/ella.md`, »P18, 1. krog«. Največja razlika je pri 1100, 1310, 1500, 2692 in 3420 m.
+Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080 (zadnji trije pari so NIZKA). Podatki o cesti A23: © OpenStreetMap contributors, ODbL. Koda: veja `proge/ella-P18-0101`, commit `5211eba12` (vse slike »potem«); opis in viri: `docs/proge/ella.md`, »P18, 1. krog«. Največja razlika je pri 1100, 1310, 1500, 2692 in 3420 m.
 
 - 60 m: `0060-prej.jpg`, `0060-potem.jpg`: trava in listje ob robu asfalta (majhna razlika; gladka zaplata zemlje levo ostane po odločitvi `ella-krpe` B)
 - 403 m: `0403-prej.jpg`, `0403-potem.jpg`: bankina je prej olivno rjav madež, zdaj porasla po zaplatah (majhna razlika)
