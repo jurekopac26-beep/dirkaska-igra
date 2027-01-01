@@ -41,8 +41,8 @@ for (const phys of ['cs', 'nova']) {
   const stop = (i, o) => {
     Math.random = seeded(7); const r = new C.Race(T, Object.assign({ numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 0, phys, seed: 3 }, o)); r.start(); const P = r.player;
     for (let k = 0; k < 200; k++) r.step(DT);
-    const h = T.hd[i]; P.place(T.px[i], T.pz[i], h); P.q = T.query(P.x, P.z, i, P.q); const v0 = 13; P.vx = Math.cos(h) * v0; P.vz = Math.sin(h) * v0; P.gas = P.throttle = 0;
-    const x0 = P.x, z0 = P.z; let t = 0; while (t < 12 && Math.hypot(P.vx, P.vz) > 1) { P.ctl ? 0 : 0; Object.assign(P.in || P, { th: 0, br: 1, st: 0, throttle: 0, brake: 1, steer: 0 }); r.step(DT); t += DT; }
+    const h = T.hd[i]; P.place(T.px[i], T.pz[i], h); P.q = T.query(P.x, P.z, i, P.q); const v0 = 13; P.vx = Math.cos(h) * v0; P.vz = Math.sin(h) * v0;
+    const x0 = P.x, z0 = P.z; let t = 0; while (t < 12 && Math.hypot(P.vx, P.vz) > 1) { P.inThr = 0; P.inBrk = 1; P.inSteer = 0; P.inHand = 0; r.step(DT); t += DT; }
     return Math.hypot(P.x - x0, P.z - z0);
   };
   const on = run[0] + Math.round(20 / T.ds); let free = on; const clear = (i) => { for (let j = i; j < i + 60 / T.ds; j++) if (S.k[j % T.N] > 0 || Math.abs(T.cu ? T.cu[j % T.N] : 0) > 0.01) return false; return true; }; while (!clear(free)) free++;
