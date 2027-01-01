@@ -80,6 +80,8 @@
       dodaj(c, g, m) { const h = g.index ? g.toNonIndexed() : g, a = h.attributes.position.array, b = h.attributes.normal.array, nm = new THREE.Matrix3().getNormalMatrix(m); col.setHex(barva(c));
         for (let i = 0; i < a.length; i += 3) { v.set(a[i], a[i + 1], a[i + 2]).applyMatrix4(m); nn.set(b[i], b[i + 1], b[i + 2]).applyMatrix3(nm).normalize(); P.push(v.x, v.y, v.z); N.push(nn.x, nn.y, nn.z); C.push(col.r, col.g, col.b); }
         if (h !== g) h.dispose(); g.dispose(); return R; },
+      // ravni trikotniki: T = [[x, y, z], …] po tri, v smeri, iz katere se vidijo
+      ploskve(c, T) { const g = new THREE.BufferGeometry(), A = []; for (const t of T) A.push(t[0], t[1], t[2]); g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.computeVertexNormals(); return R.oblika(c, g); },
       // kvader s sredino (x, y, z), mere (dx, dy, dz)
       kvader: (c, x, y, z, dx, dy, dz, rx, ry, rz) => R.oblika(c, new THREE.BoxGeometry(dx, dy, dz), x, y, z, rx, ry, rz),
       // valj: os 'x' | 'y' | 'z', polmer r (r2: drugi konec), dolžina d
@@ -187,7 +189,7 @@
         if (ok) { bd = d; best = [i, j, lo + RAZMIK, hi - RAZMIK]; } }
       return best;
     }
-    /* postavi(ime, del, c): del = THREE.Object3D z izhodiščem na sredini; c = { x, z, y (0 na dnu … 1 pod haubo), vrti (stopinje okrog navpičnice), s (velikost), najmanj, okolica (m: koliko se sme premakniti), nosilec } */
+    /* postavi(ime, del, c): del = THREE.Object3D z izhodiščem na sredini; c = { x, z, y (0 na dnu … 1 pod haubo), vrti (stopinje okrog navpičnice), s (velikost), najmanj, okolica (m: koliko se sme premakniti), nosilec; stalni kosi še raztegni: [dolžina, višina, širina] } */
     function postavi(ime, del, c) {
       c = c || {}; const s0 = c.s || 1, naj = (c.najmanj || NAJMANJ) * s0, w = new THREE.Group(); w.add(del); del.rotation.y = (c.vrti || 0) * Math.PI / 180; let m = null, s = s0, K = null; const V = tocke(THREE, w);
       for (; s >= naj - 1e-6; s -= 0.05 * s0) { K = mreza(V, s); m = mesto(K, c.x || 0, c.z || 0, c.okolica == null ? 0.12 : c.okolica); if (m) break; }
@@ -210,7 +212,7 @@
     }
     const mreze = (R0) => { const q = new THREE.Mesh(R0.geo(), o.mat.barve); return q; };
     // stalni kos iz risalnika (motor, hladilnik …): narisan sam zase, postavljen in prepisan v skupno mrežo
-    function stalni(ime, f, c) { const R0 = risalnik(THREE); f(R0); const q = mreze(R0), h = new THREE.Group(); h.add(q); const r = postavi(ime, h, c); if (r) { h.updateMatrix(); q.updateMatrix(); const m = new THREE.Matrix4().multiplyMatrices(h.matrix, q.matrix); const i0 = R.P.length; for (let i = 0; i < R0.P.length; i++) { R.P.push(R0.P[i]); R.N.push(R0.N[i]); R.C.push(R0.C[i]); } R.obrni(i0, m); r.stalni = true; } q.geometry.dispose(); return r; }
+    function stalni(ime, f, c) { const R0 = risalnik(THREE); f(R0); if (c.raztegni) R0.obrni(0, new THREE.Matrix4().makeScale(c.raztegni[0], c.raztegni[1], c.raztegni[2])); const q = mreze(R0), h = new THREE.Group(); h.add(q); const r = postavi(ime, h, c); if (r) { h.updateMatrix(); q.updateMatrix(); const m = new THREE.Matrix4().multiplyMatrices(h.matrix, q.matrix); const i0 = R.P.length; for (let i = 0; i < R0.P.length; i++) { R.P.push(R0.P[i]); R.N.push(R0.N[i]); R.C.push(R0.C[i]); } R.obrni(i0, m); r.stalni = true; } q.geometry.dispose(); return r; }
     function klik(ime, c) { const el = IMENA[ime] || ime, ms = []; KLIK[el](THREE, (ge, mt, x, y, z) => { const q = new THREE.Mesh(ge, o.mat[mt]); q.position.set(x, y, z); q.castShadow = true; ms.push(q); });
       const d = obj(ms); d.userData.bayEl = el; const hs = new THREE.Box3().setFromObject(d).getSize(new THREE.Vector3()).multiplyScalar(0.5), r = postavi(el, d, c); if (r) { r.el = el; r.obj = d; r.hs = hs; g.add(d); } return r; }
 
@@ -247,6 +249,14 @@
       cev(barva, T, r, c) { r = r || 0.018; const L = T.map(t => notri(t[0], t[1], t[2], r)); if (L.length === 2) { const a = L[0], b = L[1]; L.splice(1, 0, notri((a[0] + b[0]) / 2, Math.max(a[1], b[1]), (a[2] + b[2]) / 2, r)); } const R0 = risalnik(THREE); R0.cev(barva, L, r);
         for (let i = 0; i < R0.P.length; i += 3) { const s = odp.strop(R0.P[i], R0.P[i + 2]); if (s === null) { if (!(c && c.silno)) opozorila.push('cev ' + barva + ': zunaj odprtine, izpuščena'); return false; } if (R0.P[i + 1] > s - RAZMIK * 0.5) R0.P[i + 1] = s - RAZMIK * 0.5; }
         for (let i = 0; i < R0.P.length; i++) { R.P.push(R0.P[i]); R.N.push(R0.N[i]); R.C.push(R0.C[i]); } return true; },
+      // obloga(c): plastična obroba ob straneh odprtine, sledi njeni obliki in se umakne že postavljenim delom. Kliči zadnjo. c { sirina, globina (m pod haubo), barva, od, do (0 … 1 po dolžini) }
+      obloga(c) { c = Object.assign({ sirina: 0.12, globina: 0.045, barva: 'temna', od: 0.02, do: 0.98 }, c); const xa = u(c.od), xb = u(c.do), n = Math.max(2, Math.round((xb - xa) / 0.04));
+        for (const s of [1, -1]) { let p = null; for (let i = 0; i <= n; i++) { const x = xa + (xb - xa) * i / n, ze = sirMin(x, 0.03) - 0.015; let y = 9, w = 0, yz = 0; for (let q = 0; q <= c.sirina + 1e-6 && ze - q > 0.03; q += CELICA) { const k = odp.celica(cel(x), cel(s * (ze - q))); if (k < 0) break; const t = odp.st[k] - c.globina; if (zas[k] > Math.min(y, t) - 0.03) break; y = Math.min(y, t); w = q; }
+            yz = y; const t = w >= 0.04 ? { x, ze, zi: ze - w, y: yz } : null;
+            if (t && p && Math.abs(t.ze - p.ze) < 0.07 && Math.abs(t.zi - p.zi) < 0.07 && Math.abs(t.y - p.y) < 0.05) { const A = [p.x, p.y, s * p.ze], B = [t.x, t.y, s * t.ze], C = [t.x, t.y, s * t.zi], D = [p.x, p.y, s * p.zi], E1 = [t.x, t.y - 0.03, s * t.zi], F = [p.x, p.y - 0.03, s * p.zi];
+              if (s > 0) R.ploskve(c.barva, [A, B, C, A, C, D, D, C, E1, D, E1, F]); else R.ploskve(c.barva, [A, C, B, A, D, C, D, E1, C, D, F, E1]); } p = t; } } return true; },
+      // opornik(c): prečna palica med vrhoma vzmeti
+      opornik(c) { const V = deli.filter(d => d.el === 'vzmeti'); if (V.length < 2) return false; c = Object.assign({ barva: 'alu', r: 0.014, lok: 0.0 }, c); const a = V[0], b = V[1], x = (a.x + b.x) / 2 + c.lok; return M.cev(c.barva, [[a.x, a.vrh + 0.01, a.z], [x, 9, a.z * 0.55], [x, 9, 0], [x, 9, b.z * 0.55], [b.x, b.vrh + 0.01, b.z]], c.r); },
       // svoj stalni kos: M.kos('ime', (r) => { r.kvader(…); r.valj(…); }, { x, z, y, s, vrti })
       kos: (ime, f, c) => stalni(ime, f, c || {}),
       samodejno: (c) => samodejno(M, c || {}, deli)

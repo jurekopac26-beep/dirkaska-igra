@@ -1,5 +1,5 @@
 // Motorji v garaži brez brskalnika (docs/motorji.md): vozilo iz Render.kitTry, njegova odprtina in njegov motor iz js/garaza-motor/<id>.js.
-// Uporabljata ga tests/garaza-motor.test.js in tools/motor-pregled.mjs.
+// Uporablja ga tests/garaza-motor.test.js.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..', '..'), DIR = path.join(ROOT, 'js/garaza-motor');
