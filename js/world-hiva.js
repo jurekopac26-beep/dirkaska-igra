@@ -350,7 +350,7 @@ ${nizka ? '' : `		float lg = texture2D( hvT, lq * hvF + 0.37 ).r;
      whose values are all equally frequent: 0.62 some 70 %), t (that noise: R wide, G small patches, B the small ones' relief in a low sun), p the
      grey verge of js/world-prehod.js ---- */
   const hvZimaNov = () => ({ on: false, k: { value: 0.62 }, t: { value: null }, p: null });
-  const HV_SNEG = 'vec3( 0.9, 0.955, 1.05 )', HV_SNEGN = 'vec3( 0.75, 0.74, 0.742 )';
+  const HV_SNEG = 'vec3( 0.9, 0.955, 1.05 )', HV_SNEGN = 'vec3( 0.705, 0.73, 0.795 )';
   function hvSnegTex() {
     const S = 256, n = S * S, a = hvLat(1901, 6, 6), b = hvLat(1902, 17, 17), c = hvLat(1903, 45, 45), e = hvLat(1904, 110, 110), A = new Float32Array(n), B = new Float32Array(n), d = new Uint8Array(n * 4);
     for (let k = 0; k < n; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S, w = c(u, v); A[k] = a(u, v) * 0.6 + b(u, v) * 0.3 + w * 0.1; B[k] = b(v, u) * 0.35 + w * 0.4 + e(u, v) * 0.25; }
