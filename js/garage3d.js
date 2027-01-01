@@ -4863,7 +4863,7 @@ const Garage3D = (function () {
     return best ? { key: best.key, kind: best.kind, name: best.name, i: best.i, hex: best.hex, el: best.el, near: best === near } : null; }
   // (26. 12. 2026, the user: each of the four spoilers opens its menu by a touch on every vehicle, with the stock one on or none: the paint
   // of its own place, DELI.spoilerAt)
-  function spojHit(cv, hit, on) { const e = cv.kit && typeof DELI !== 'undefined' && DELI.spoilerAt ? DELI.spoilerAt(cv.M, cv.kit, cv.v.grp.worldToLocal(_pk.copy(hit.point)), on) : null; return e ? { key: 'car:el', kind: 'car', el: e } : null; }
+  function spojHit(cv, hit, on) { const e = cv.kit && typeof DELI !== 'undefined' && DELI.spoilerAt ? DELI.spoilerAt(cv.M, cv.kit, cv.v.grp.worldToLocal(_pk.copy(hit.point)), on) : null; return e ? { key: 'car:el', kind: 'car', el: e, place: true } : null; }   // (place: beside the part, not the part itself)
   const LOWS = { luc_pod_avtom: 1, stabilizatorji: 1, dim_gum: 1 };   // (parts under the floor: tapped on the floor below the sill; the sill itself is the side spoiler's)
   // (N2, the user 15. 12. 2026, »vsak zamenljiv del je klikljiv na avtu, na vseh avtih«: what of the car the ray met)
   function carHit(cv, hit, x, y) { { const p = hit.point, bq = bayHit(hit.object); if (bq) return { key: 'car:el', kind: 'car', el: bq, part: 'hood' }; const oh = odpHit(cv, hit);   // (24. 12.: a piece of a door cut out of the shell)
