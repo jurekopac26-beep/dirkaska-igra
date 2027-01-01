@@ -30,8 +30,9 @@ const VIEWS = {
   vrata: { p: [-1.6, 1.3, 3.0], t: [0.2, 0.85, 0.72], fov: 30 },
   zavore: { p: [1.85, 0.42, 1.75], t: [1.16, 0.28, 0.7], fov: 16.5 },
   matice: { p: [1.55, 0.34, 1.62], t: [1.16, 0.27, 0.74], fov: 11 },
-  aero: { p: [4.0, 0.75, 3.4], t: [0.45, 0.33, 0.3], fov: 31 },
-  aeroR: { p: [-4.3, 0.85, 3.5], t: [-0.55, 0.34, 0.1], fov: 30 },   // (the rear's foot: the diffuser, the rear's lips)   // (the front's foot and the side's: the lip, the skirt, the flares)
+  spojler_spredaj: { p: [4.2, 0.85, 2.3], t: [1.35, 0.32, 0.1], fov: 27 },   // (the front's foot: the lip, the splitter, the canards)
+  spojler_strani: { p: [1.6, 0.7, 4.4], t: [0, 0.3, 0.5], fov: 30 },   // (the side's: the skirt, the flares)
+  spojler_zadaj: { p: [-4.2, 0.75, 2.3], t: [-1.35, 0.32, 0.1], fov: 27 },   // (the rear's: the diffuser, the rear's lips)
   hauba: { p: [4.1, 2.75, 2.1], t: [1.2, 0.86, 0], fov: 27 },
   maska: { p: [3.8, 0.9, 0.75], t: [1.68, 0.68, 0], fov: 21 },
   zmigavci: { p: [3.5, 0.85, 1.75], t: [1.4, 0.56, 0.5], fov: 24 },   // (the front's indicator and the fender's repeater)
@@ -58,9 +59,9 @@ const VIEWS = {
   dim_gum: { p: [-2.4, 1.2, 3.0], t: [-1.18, 0.3, 0.45], fov: 22 },
 };
 const GHOST = { filter_zraka: 'bay', cip: 'bay', turbo: 'bay', akumulator: 'bay', vzmeti: 'arches', amortizerji: 'arches', stabilizatorji: 'arches', dim_gum: 'dim_gum' };
-const REAR = ['zamasek', 'krilo', 'zadnje_luci', 'auspuh', 'prtljaznik', 'vlecne_kljuke', 'lovilci_blata', 'zaluzije'];
+const REAR = ['spojler_zadaj', 'zamasek', 'krilo', 'zadnje_luci', 'auspuh', 'prtljaznik', 'vlecne_kljuke', 'lovilci_blata', 'zaluzije'];
 const TOP = { krilo: { view: 'chase', ns: [5, 10, 16] }, streha: { view: 'chase', ns: [1, 8, 16] }, stresna_zajemalka: { view: 'chase', ns: [5, 13, 16] }, zaluzije: { view: 'chase', ns: [1, 9, 16] }, antena: { view: 'car34r', ns: [4, 9, 16] },
-  ogledala: { view: 'car34f', ns: [5, 13, 16] }, zavore: { view: 'platisca', ns: [4, 9, 13] }, matice: { view: 'platisca', ns: [2, 7, 14] }, aero: { view: 'aeroR', ns: [4, 10, 16] },
+  ogledala: { view: 'car34f', ns: [5, 13, 16] }, zavore: { view: 'platisca', ns: [4, 9, 13] }, matice: { view: 'platisca', ns: [2, 7, 14] }, spojler_spredaj: { view: 'car34f', ns: [4, 10, 16] }, spojler_strani: { view: 'car34f', ns: [4, 10, 16] }, spojler_zadaj: { view: 'car34r', ns: [4, 10, 16] },
   crte: { view: 'chase', ns: [3, 11, 14] }, nalepke: { view: 'car34f', ns: [9, 13, 14] }, luc_pod_avtom: { view: 'chase', ns: [5, 11, 16] }, barva: { view: 'car34f', ns: [5, 10, 14] } };   // (else the whole car, options 4, 9, 16)
 const TW = 400, TH = 236;
 
@@ -93,7 +94,7 @@ try {
     const opts = [];
     for (const n of NS.length ? NS : all.map((m, i) => i + 1)) {
       const built = await page.evaluate(({ car, el, n }) => Render.kitInfo(car, { [el]: n }).deli, { car, el, n });
-      if (built !== el + n) console.log(el + ' ' + n + ': not built (' + built + ')');
+      if (built !== el + n && !(all[n - 1] || {}).serijsko) console.log(el + ' ' + n + ': not built (' + built + ')');
       const m = all[n - 1]; opts.push({ src: await shot(el, { [el]: n }), name: n + '. ' + m.ime, price: m.cena_eur.toLocaleString('de-DE') + ' €', stat: m.kaj_nudi });
     }
     sections.push({ title: E.element.toUpperCase(), id: el, top, opts, cats: NS.length ? null : E.kategorije.map(k => k.ime), pages: Math.ceil(opts.length / 4) });
