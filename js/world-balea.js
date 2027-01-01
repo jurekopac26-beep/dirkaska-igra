@@ -739,8 +739,9 @@
   // crags': its own varyings), else the shared terrain's (js/world-pikes.js pkGroundMat: vUv in tens of metres, vPkY, vPkN, its relief pkE)
   // few (NIZKA): the picture read twice, the middle patches and then either the turf or the rock's face, whichever stands there; the large
   // patches from two folded lines, the face's large beds, the wet streaks and the relief towards the sun left out; the winter's and the concrete's part only where there is any
+  // rim: the sheet of the verge and the banks: bgL grows from 0 to 1 over the last metres before its outer edge, where it meets the terrain and has to be of the terrain's own colours and patches
   // mid (SREDNJA): as few, two reads; the large patches, the turf that hangs on the ledges and the face's relief towards the sun stay
-  const tlaFrag = (own, few, mid) => `
+  const tlaFrag = (own, few, mid, rim) => `
 	float bgE = 0.0, bgR = 0.0, bgK = 1.0;
 	{	vec3 bL = vec3( 0.0, 1.0, 0.0 );
 	#if NUM_DIR_LIGHTS > 0
@@ -774,10 +775,10 @@ ${own ? `		// (gr: the asphalt's gravel; where it runs out over the meadow's she
 		c = mix( c, vec3( 0.5, 0.5, 0.47 ), gr * smoothstep( 0.015, 0.05, c.g - max( c.r, c.b ) ) );
 		c = mix( c, mix( vec3( 0.42, 0.46, 0.29 ), vec3( 0.42, 0.385, 0.29 ), bgW ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.5, 0.74, lo.a + ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
-		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); float lm = dot( cm, vec3( 0.3, 0.59, 0.11 ) ); cm = mix( mix( vec3( lm ), cm, 0.56 ), lm * ${own ? 'vec3( 0.93, 0.98, 0.76 )' : 'vec3( 0.99, 1.04, 0.88 )'}, ${own ? '0.6' : '0.8'} * ( 1.0 - bgW ) * ( 1.0 - led ) );
+		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); float lm = dot( cm, vec3( 0.3, 0.59, 0.11 ) ); cm = mix( mix( vec3( lm ), cm, 0.56 ), lm * ${rim ? 'mix( vec3( 0.93, 0.98, 0.76 ), vec3( 0.99, 1.04, 0.88 ), bgL )' : own ? 'vec3( 0.93, 0.98, 0.76 )' : 'vec3( 0.99, 1.04, 0.88 )'}, ${rim ? '( 0.6 + 0.2 * bgL )' : own ? '0.6' : '0.8'} * ( 1.0 - bgW ) * ( 1.0 - led ) );
 		float sw = 0.8 - 0.8 * smoothstep( 0.44, 0.66, md.a * 0.55 + lo.a * 0.45 ), ar = a.r - max( a.r - 0.44, 0.0 ) * sw;   // (ar: the turf; its straw only in patches)
 		vec3 cG = cm * mix( vec3( 0.79, 0.86, 0.7 ), vec3( 1.01, 0.95, 0.78 ), dry ) * ( 0.38 + 1.46 * ar ) * ( 0.84 + 0.32 * md.a ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.16, 1.03, 0.95 ), smoothstep( 0.4, 0.75, ar ) );
-${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 0.5 ) * 0.3 ) * g; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.5 + 0.95 * md.a ) * ( 0.5 + 1.4 * ar ), hp * 0.7 );
+${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 0.5 ) * 0.3 ) * g${rim ? ' * smoothstep( 0.0, 0.8, bgL )' : ''}; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.5 + 0.95 * md.a ) * ( 0.5 + 1.4 * ar ), hp * 0.7 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
 		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
@@ -787,14 +788,14 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 0.5 ) * 
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   function tlaMat(m, own) {
-    const key = m.customProgramCacheKey(), prev = /^sled/.test(key) ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
+    const key = m.customProgramCacheKey(), rim = own && /^sled/.test(key), prev = rim ? null : m.onBeforeCompile, t = tlaMap(), few = tlaLow(), mid = API.LOD.tier === 1, w = WI, sun = 'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask()';
     // (js/world-sled.js, the verge where no barrier stands: its filled shape, slope and colours come with the vertices and stay; its own grit would only be painted over by the picture below)
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(m, sh, r); sh.uniforms.bgT = { value: t }; sh.uniforms.bgW = w;
-      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : '') + (few ? '' : ROB('bgW')))
-        .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few, mid))
+      if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float bgD0;\nattribute vec3 bgS0;\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' + (rim ? '\nattribute float sled;\nvarying float bgL;' : ''))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;' + (rim ? ' bgL = sled;' : ''));
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : '') + (rim ? '\nvarying float bgL;' : '') + (few ? '' : ROB('bgW')))
+        .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few, mid, rim))
         .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.52, 1.4, 1.3 ), bgR );');
       // the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
       { const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);
@@ -866,11 +867,16 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     tlaMat(tMat, 0); done.add(tMat); out.ownTex.push(tlaMap());
     root.traverse(o => { if (!o.isMesh || Array.isArray(o.material)) return; const m = o.material; if (m.map !== grit || !m.isMeshLambertMaterial || !m.vertexColors || done.has(m) || /pkGround/.test(m.customProgramCacheKey())) return;
       tlaMat(m, 1); done.add(m); if (!gM) gM = m; });
-    const HW = T.w, dist = (g) => { if (g.attributes.bgD0) return; const p = g.attributes.position.array, a = new Float32Array(p.length / 3), b = new Float32Array(p.length); let dk = 0;   // (a vertex's distance out from the asphalt's edge + 1; 0: not known, the crags; bgS0: metres along the road, in from the barrier, 1 on a bridge's deck, concrete)
-      for (let k = 0; k < a.length; k++) { const q = vrNear(p[k * 3], p[k * 3 + 2]); if (q.i < 0) continue; a[k] = 1 + Math.max(0, q.d - HW);
+    const NP = T.px.length, rimE = [new Float32Array(NP), new Float32Array(NP)], rims = [];   // (rimE: how far out the sheet reaches, by side and sample of the road)
+    const HW = T.w, dist = (g) => { if (g.attributes.bgD0) return; const rw = g.attributes.sled ? new Int32Array(g.attributes.sled.count) : null; if (rw) rims.push([g, rw]); const p = g.attributes.position.array, a = new Float32Array(p.length / 3), b = new Float32Array(p.length); let dk = 0;   // (a vertex's distance out from the asphalt's edge + 1; 0: not known, the crags; bgS0: metres along the road, in from the barrier, 1 on a bridge's deck, concrete)
+      for (let k = 0; k < a.length; k++) { const q = vrNear(p[k * 3], p[k * 3 + 2]); if (q.i < 0) continue; a[k] = 1 + Math.max(0, q.d - HW); if (rw) { const e = rimE[q.lat > 0 ? 1 : 0]; rw[k] = q.lat > 0 ? q.i + 1 : - q.i - 1; if (a[k] > e[q.i]) e[q.i] = a[k]; }
         const i = q.i; b[k * 3] = i * T.ds + (p[k * 3] - T.px[i]) * T.tx[i] + (p[k * 3 + 2] - T.pz[i]) * T.tz[i]; b[k * 3 + 1] = (q.lat > 0 ? T.br[i] : T.bl[i]) - q.d; if (onDeck(q) && Math.abs(p[k * 3 + 1] - T.hy[i]) < 0.9) { b[k * 3 + 2] = 1; dk++; } }
       g.setAttribute('bgD0', new THREE.BufferAttribute(a, 1)); if (dk) g.setAttribute('bgS0', new THREE.BufferAttribute(b, 3)); };
     root.traverse(o => { if (!gM || !o.isMesh || Array.isArray(o.material)) return; if (o.material.map && o.material.map === TEX.makadam && o.material.vertexColors) { o.material = gM; n++; } if (done.has(o.material) && o.material !== tMat) dist(o.geometry); });
+    for (const [g, rw] of rims) { const A = g.attributes.sled, d = g.attributes.bgD0.array, P = g.attributes.position.array, M = g.attributes.normal.array;   // (the ribbon's own attribute, not read here otherwise: 1 along the sheet's outer edge, 0 from 3.7 m before it; there it rolls down onto the terrain and is lit as the terrain is, not as a kerb of light)
+      for (let k = 0; k < rw.length; k++) { let v = 0; if (rw[k]) { const e = rimE[rw[k] > 0 ? 1 : 0], i = Math.abs(rw[k]) - 1; for (let q = -2; q <= 2; q++) v = Math.max(v, e[(i + q + NP) % NP]); v = Math.max(0, Math.min(1, 1 - (v - 0.7 - d[k]) / 3)); } A.array[k] = v;
+        if (v === 1) { const x = P[k * 3], z = P[k * 3 + 2], sx = (caGround(x + 1.2, z) - caGround(x - 1.2, z)) / 2.4, sz = (caGround(x, z + 1.2) - caGround(x, z - 1.2)) / 2.4, l = Math.hypot(sx, 1, sz); M[k * 3] = -sx / l; M[k * 3 + 1] = 1 / l; M[k * 3 + 2] = -sz / l; } }
+      A.needsUpdate = g.attributes.normal.needsUpdate = true; }
     root.traverse(o => { if (o.isMesh && o.material === tMat && !o.renderOrder) o.renderOrder = 3; });   // (the terrain, the dearest ground, last of the opaque things: the road, the verges, the rocks and the turf in front of it spare its pixels)
     st.ground = [done.size, n];
     shade(root, done);
