@@ -75,10 +75,10 @@
   // KRIŽIŠČE POD SKALO OB ZADNJIH OVINKIH (x −175…−4, z 486…560): ulici 166558481 in 8056043 se po OSM končata na cesti proge (vozlišče pri −36, 522), 30-metrski model višin pa je
   // tu zaradi bližine Skale do 13 m previsok. Tla se zato od vozlišča dvigajo s 12,5 % (proti nabrežju s 5,5 %), naprej strmeje do višine modela (nagibi so ocena); ulica 4227242
   // leži pred ustjem predora (80378485) v useku USK.
-  const USK = [-54.2, 528.9, -48, 524, -43, 518], usk = (x, z) => { let d = 1e9; for (let i = 0; i < 4; i += 2) { const ax = USK[i], az = USK[i + 1], bx = USK[i + 2] - ax, bz = USK[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz))); d = Math.min(d, Math.hypot(x - ax - t * bx, z - az - t * bz)); } return d; };
+  const USK = [-57, 531, -48, 524, -43, 518], usk = (x, z) => { let d = 1e9; for (let i = 0; i < 4; i += 2) { const ax = USK[i], az = USK[i + 1], bx = USK[i + 2] - ax, bz = USK[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz))); d = Math.min(d, Math.hypot(x - ax - t * bx, z - az - t * bz)); } return d; };
   const rskY = (x, z) => { const r = Math.hypot(x + 36, z - 522); return 4.95 + lerp(0.125, 0.055, sstep(-42, -16, x)) * Math.min(r, 36) + 0.14 * Math.max(0, Math.min(r, 64) - 36) + 0.2 * Math.max(0, Math.min(r, 96) - 64) + 0.22 * Math.max(0, r - 96); };
   const rsk = (x, z, h0) => { const zn = 511 + 0.5 * Math.min(0, x + 100), zj = 546.5 + 0.47 * Math.min(0, x + 95), w = sstep(-172, -118, x) * (1 - sstep(-12, -4, x)) * sstep(zn, zn + 10, z) * (1 - sstep(zj, zj + 13, z));
-    if (w <= 0) return h0; const y = lerp(h0, rskY(x, z), w); return x > -66 && x < -36 && z > 510 && z < 541 ? Math.min(y, lerp(4.4, y, sstep(3.2, 8, usk(x, z)))) : y; };
+    if (w <= 0) return h0; const y = lerp(h0, rskY(x, z), w); return x > -66 && x < -36 && z > 510 && z < 541 ? Math.min(y, lerp(lerp(3.9, 4.5, Math.max(0, Math.min(1, (x + 54) / 9))), y, sstep(3.2, 8, usk(x, z)))) : y; };
   function H(x, z) {
     if (x > 761 && x < 789 && z > -253 && z < -212) return 10 + 2 * Math.max(0, Math.min(1, (z + 252) / 36));   // klančina v predor (OSM 176334446) in odsek viadukta pred portalom
     if (!P) prep();
@@ -645,7 +645,7 @@
       for (let k = 0; k + 3 < flat.length; k += 2) { const ax = flat[k] / 10, az = flat[k + 1] / 10, bx = flat[k + 2] / 10, bz = flat[k + 3] / 10, m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(ax, bx, q / m), lerp(az, bz, q / m)]); }
       for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
       const D2 = pts.map((_, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
-      const vis = (x, z, tx, tz) => { if (nabP(x, z)) return antY(x) + 0.06 + lift; let y = -1e9; for (const f of [-1.5, 0, 1.5]) y = Math.max(y, gmAt(x + tx * f, z + tz * f).y); return Math.max(y, obY(x, z, y)) + lift; };
+      const vis = (x, z, tx, tz) => { if (nabP(x, z)) return antY(x) + 0.06 + lift; let y = -1e9; for (const f of [-1.5, 0, 1.5]) y = Math.max(y, gmAt(x + tx * f, z + tz * f).y); if (x < -50 && x > -100 && z > 505 && z < 546 && usk(x, z) > 3) y = lerp(y, Math.max(y, rskY(x, z) + 0.06), sstep(-50, -54, x)); return Math.max(y, obY(x, z, y)) + lift; };
       const E = pts.map(() => [-hw, hw]);   // odmik levega in desnega roba od srednjice
       if (st) { const um = [pts.map(() => 0), pts.map(() => 0)], zl = [0, pts.length - 1].filter((k) => clr(pts[k][0], pts[k][1]) < 1.5).map((k) => L[k]);   // zl: konca, kjer se ulica zlije s progo (tam brez umika)
         pts.forEach(([x, z], k) => { if (dg(x, z) > 40) return; const [tx, tz] = D2[k], c = (u) => clr(x - tz * u, z + tx * u); if (c(-hw) >= RZ && c(0) >= RZ && c(hw) >= RZ) return;
@@ -903,7 +903,13 @@
       { const Z = -216.8, Y = 18.35, g = scen.get(778, -215), I = [778, 12, -200], tm = [0.09, 0.09, 0.1], q = (x, y, z = Z) => [x, y, z], pl = [0.86, 0.82, 0.74], Q = [q(768, Y), q(787.5, Y), q(786.6, Y, -207), q(768, Y, -207)];
         for (const [x0, x1, y0, y1] of [[768, 769.2, 10, Y], [769.2, 774.2, 16.8, Y], [774.2, 777.5, 10, Y], [777.5, 786.9, 17.5, Y], [786.9, 787.5, 8, Y]]) g.quadO(q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), ti(0.97), I);
         for (const [x0, x1, y] of [[769.2, 774.2, 16.8], [777.5, 786.9, 17.5]]) { const r = Z + 0.9; g.quadO(q(x0, 10, r), q(x1, 10, r), q(x1, y, r), q(x0, y, r), tm, I); g.quadO(q(x0, y), q(x1, y), q(x1, y, r), q(x0, y, r), tm, [x0, 30, r]); for (const [x, s] of [[x0, -9], [x1, 9]]) g.quadO(q(x, 10), q(x, 10, r), q(x, y, r), q(x, y), ti(0.3), [x + s, 12, r]); }
-        quay.get(778, -212).quadUp(...Q, [pl, pl, pl, pl], Q.map(QU)); par([768, Z], [787.5, Z], Y, Y, 1, [778, -205]); zid([787.5, Z], [786.6, -207], 7.6, Y, Y, [775, -212]); par([787.5, Z], [786.6, -207], Y, Y, 1, [775, -212]); zid([768, -207], [786.6, -207], 15.6, Y, Y, [778, -214]); zid([768, Z], [768, -207], 15.4, Y, Y, [778, -212]); } }
+        quay.get(778, -212).quadUp(...Q, [pl, pl, pl, pl], Q.map(QU)); par([768, Z], [787.5, Z], Y, Y, 1, [778, -205]); zid([787.5, Z], [786.6, -207], 7.6, Y, Y, [775, -212]); par([787.5, Z], [786.6, -207], Y, Y, 1, [775, -212]); zid([768, -207], [786.6, -207], 15.6, Y, Y, [778, -214]); zid([768, Z], [768, -207], 15.4, Y, Y, [778, -212]); }
+      // ustje predora pod križiščem ob 2985 m levo (OSM 80378485) v opornem zidu ulice 176774211; s je razdalja ob zidu, o odmik pred zid; višina in okvir sta oceni
+      { const P = (s, o, y) => [-59.25 + 0.545 * s + 0.838 * o, y, 524.7 + 0.838 * s - 0.545 * o], g = modF.get(-56, 529), q = (a, b, c, d, k0, k1, t) => g.quadO(a, b, c, d, ti(k1, bt), t, BL, [ti(k0, bt), ti(k0, bt), ti(k1, bt), ti(k1, bt)]), I = P(5, -9, 6), F = 1.9, N = 0.95, s0 = 3.2, s1 = 8.4, y0 = 3.5, yo = 7.1, Y = 8.05;
+        for (const [a, b, c, d] of [[1, s0, y0, Y], [s1, 9.2, y0, Y], [s0, s1, yo, Y]]) q(P(a, F, c), P(b, F, c), P(b, F, d), P(a, F, d), c === yo ? 0.84 : 0.6, 0.88, I);
+        q(P(1, F, Y), P(9.2, F, Y), P(9.2, 0, Y), P(1, 0, Y), 1, 0.95, P(5, 0.5, 0)); q(P(s0, N, y0), P(s1, N, y0), P(s1, N, yo), P(s0, N, yo), 0.1, 0.04, I); q(P(s0, F, yo), P(s1, F, yo), P(s1, N, yo), P(s0, N, yo), 0.3, 0.1, P(5, 0.5, 20));
+        for (const [a, t] of [[s0, -9], [s1, 20]]) q(P(a, F, y0), P(a, N, y0), P(a, N, yo), P(a, F, yo), 0.25, 0.3, P(t, 0.5, 5));
+        const u = UL.find((v) => v.id === 48), e = u && u.S.find((v) => v); if (e) { const k = [0.3, 0.3, 0.32], y = (p) => [p[0], gy(p[0], p[2]) + 0.16, p[2]]; strC.get(-54, 528).quadUp(e[0], e[2], y(P(s1, N, 0)), y(P(s0, N, 0)), [AS, AS, k, k], [[0, 0], [0.5, 0], [0.5, 0.35], [0, 0.35]]); } } }
 
     /* ---- nabrežje pod Skalo ob predzadnjem ovinku: oporni zid z loki ob izletni coni, nad njim cesta (OSM 169297863); višina, loki in delitev zidu so ocena ---- */
     { const RQ = rng(1605), c = [0.8, 0.75, 0.66], cq = [0.93, 0.9, 0.83], ti = (v) => mul(c, v), yT = (x) => antY(x) + 0.06, r = 1.45, dp = 0.8, L0 = [], D0 = [0], W = [];
