@@ -1483,8 +1483,10 @@ const Core = (function () {
     // the track's own hill (Track.hill, 11. 11.: the car drives up it as far as its soft limit) holds with the ground known too: where the drawn
     // ground has a face too steep to drive (offWall's) from the barrier line to 2 m past that limit, and the gentler gaps under 30 m between
     // such; on a gentle hill (a meadow) the drawn ground, no unseen limit. Where offH holds the stopping lines stay, and so does the line of a
-    // wall or a rail the world draws (ogl / ogr) up to 2.5 m past the barrier line
-    setGround(G) {
+    // wall or a rail the world draws (ogl / ogr) up to 2.5 m past the barrier line. To those come the tall things the world draws and the track's
+    // own lines do not know (js/data/s-ceste.js, made by tools/s-ceste-ovire.js: houses and walls farther out than those lines were measured,
+    // up to where the car may now go; own: without them, for that tool's measuring)
+    setGround(G, own) {
       if (this.rock0) { this.rock = this.rock0; this.rock0 = null; }
       this.offG = G && this.unf && this.unf[0] >= 10 && this.hasElev && !this.free ? G : null;
       const N = this.N, H = this.hill, K = this.offK = this.offG && OFF_OLD[this.def.id] ? new Uint8Array(N) : null;
@@ -1499,6 +1501,8 @@ const Core = (function () {
       this.rock = [0, 1].map(si => { const A = R0[si], B = new Float32Array(N), b = si ? this.br : this.bl, sg = si ? 1 : -1, on = F && F[si], og = si ? this.ogr : this.ogl;
         for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || on && (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) || og && og[i] >= 0 && a - b[i] < 2.5 || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
         return B; });
+      const D = !own && typeof S_CESTE_DATA !== 'undefined' && S_CESTE_DATA.proge[this.def.id];
+      if (D && D.n === N) for (const [sd, i0, v] of D.c) { const B = this.rock[sd > 0 ? 1 : 0]; for (let u = 0; u < v.length; u++) { const i = i0 + u, a = v[u] / 10; if (i < N && !(B[i] > 0 && B[i] < a)) B[i] = a; } }
     }
     // The solid round things beside the road that the world draws and no barrier line knows (js/data/ovire.js, made by tools/trki/ovire.js): the
     // trunks of trees, lamp posts, the legs of an arch. Only within a car's reach, none on the asphalt or less than 0.5 m from it. The trees stand

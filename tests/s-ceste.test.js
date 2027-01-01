@@ -5,10 +5,14 @@
 // count of 3 s runs (the game: »Vrni se na progo: 3, 2, 1«) and stops when the car comes back inside; it is put back when the count ends, at once
 // past 20 m, or on a true fall. A rail, wall or parapet that is drawn still stops it; an unseen line in front of a bank or wood does not. With
 // no ground known (the track tests with no world) all stays as it was. Against the ground the world draws (tests/lib/svet.js).
-//   node tests/s-ceste.test.js [chapman|pikes|mapileng]
-// @run 200 s
+// The tall things the world draws farther out than the tracks' own lines were measured (houses, walls: js/data/s-ceste.js, made by
+// tools/s-ceste-ovire.js) stop the car too, where the ground is known: Savusavu's house on the left at 1300 m.
+//   node tests/s-ceste.test.js [chapman|pikes|mapileng|savusavu]
+// @run 240 s
 // @run with ^js/core\.js$
-// @run with ^js/world-(chapman|pikes|mapileng)
+// @run with ^js/world-(chapman|pikes|mapileng|savusavu)
+// @run with ^js/data/s-ceste\.js$
+// @run with ^tools/s-ceste-ovire\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const { DT, seeded } = require('./lib/sim.js');
@@ -163,6 +167,23 @@ if (want('mapileng')) {
   };
   const A = run(false), B = run(true);
   check('on the road: eight cars for 20 s drive the same with the ground known as without, to the bit', A.s === B.s && A.off === B.off, `sum ${A.s}, ${A.off} car steps past the asphalt`);
+}
+
+// ---- the tall drawn things past the tracks' own lines (js/data/s-ceste.js): the file fits the tracks; Savusavu's house on the left at 1300 m,
+// its wall 17.7 m and more from the asphalt (the track's own line ends 11.5 m out): the car drove through it to the 20 m limit ----
+if (want('savusavu')) {
+  const D = require('../tools/s-ceste-ovire.js').beri(), ids = Object.keys(D), wrong = [];
+  for (const id of ids) { const d = C.TRACKS.find(x => x.id === id), T = d && !d.test && !d.pending && d.unfenced && d.unfenced[0] >= 10 ? new C.Track(d) : null;
+    if (!T || T.N !== D[id].n || !T.rock || D[id].c.some(([sd, i, v]) => (sd !== 1 && sd !== -1) || i < 0 || i + v.length > T.N || v.some((x, u) => !(x / 10 > (sd > 0 ? T.br : T.bl)[i + u])))) wrong.push(id); }
+  check('the measured walls fit their tracks: an unfenced track that is not frozen, the same count of samples, each line past the barrier line', ids.length > 0 && !wrong.length, `${ids.length} tracks${wrong.length ? ', wrong: ' + wrong.join(' ') : ''}`);
+  const G = world('savusavu'), T = track('savusavu', G), T1 = track('savusavu'), R1 = T1.rock; T1.setGround(G, true);
+  const i = T.idx(T.startS + 1310), a = T.rock[0][i] - T.w, b = T1.rock[0][i];
+  check('savusavu: the house on the left at 1310 m has a line 17 to 21 m from the asphalt with the ground known; the track alone has none there', a > 17 && a < 21 && !(b > 0), `${f1(a)} m, the track's own ${f1(b)}`);
+  const o = { m: 1300, side: -1, turn: 1.3, v: 12, thr: 0.5, sec: 8 }, e = ride(T, G, o), e1 = ride(T1, G, o);
+  check('savusavu: a car driven at that house is stopped by its wall and stands there; put back when the count of 3 s ends', !!e.wall && e.wall.past > 13 && e.max < 17.5 && e.put === 1 && e.tPut > 3.5 && e.cnt >= 2.9, txt(e));
+  check('savusavu: with the track\'s own lines only it drove through the wall to the 20 m limit (as before)', !e1.wall && e1.max > 19.5 && e1.put === 1 && e1.tPut < 2, txt(e1));
+  T1.setGround(null);
+  check('savusavu: with no ground known the track\'s own lines are back, untouched', T1.rock === R1 && !T1.rock0 && !T1.offG);
 }
 
 console.log(`\n${n - bad}/${n} OK`);
