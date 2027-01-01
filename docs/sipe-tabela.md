@@ -18,9 +18,20 @@ Najslabši primer (veliko malih trkov, ustavljeno tik pred zadnjo šipo, nato ze
 
 HUDOURNIK 26, SRŠEN 3 in MRAVLJA nimajo stekla, zato pri njih ni česa razbiti. Velja za vseh 261 vozil s steklom in za kombi, avtobus, vlačilec in dostavni tovornjak v prometu. Izjema: šipa ob koncu ostane cela samo, kadar vozilo uniči udarec, ki je močnejši od 25 povprečnih in hkrati od vseh prejšnjih. Merjeno na 6360 naključnih vrstah trkov: pri udarcih do 30 povprečnih nikoli, do 40 v 1,9 % vrst (prej 2,0 %), do 60 v 8,0 % (prej 11,7 %). Tak udarec lahko vozilo uniči tudi z enim samim trkom; tega ne odpravi nobeno pravilo.
 
+## Luči in stekla se res razbijejo (P23, 1. 1. 2027)
+
+Popravek po posnetku (Spa, 6534 in 6573 m). Že prvi večji trk (od 3 povprečnih naprej) v konec vozila razbije **najprej šipo tega konca** (zadaj zadnjo, spredaj vetrobransko), šele nato druge po oddaljenosti od udarca, in **luč na udarjeni strani**; vsak naslednji večji trk v isti konec luč na svoji strani (`PANE.lamp`, `paneStep`, `applyDamage` v `js/core.js`). Število šip na trk, škoda in zapis stanja (`winOut`, `lightOut`, `lamp1`, `pane`) ostanejo enaki.
+
+Videz (`js/render.js`), enako pri igralcu in tekmecih:
+- šipa izgine v celoti, brez narisanih razpok in brez motnega stekla; v odprtini se vidi notranjost, pri starih karoserijah brez kabine temna mat odprtina z robom;
+- razbita luč ne sveti več, tudi ob zavori in ponoči; druga stran svetlobnega traku sveti naprej;
+- drobci stekla in luči padejo po tleh; popravilo in »Razveljavi« v garaži vrneta vse.
+
+Testa: `tests/luci-stekla.test.js` (pravilo, vsa vozila s steklom), `tests/browser/luci-stekla.test.mjs` (videz, igralec in tekmec).
+
 ## Po ena šipa na večji trk (25. 12. 2026)
 
-Popravek po pregledu (#2308, 8076688526). Večji trk (od 3 povprečnih naprej) razbije **natanko eno** šipo več, najbližjo udarcu. Majhen trk vzame največ enakomeren delež preostalih. Več šip naenkrat vzame samo en trk v vrsti, zadnji pred mejo: to je trk, po katerem bi lahko že naslednji enak ali en zelo hud (`PANE.hard`) vozilo končal, zato takrat počijo vse preostale. Po udarcu, močnejšem od 25 povprečnih, šteje za rezervo najmočnejši udarec doslej (`c.pane.s`): nad 30 % škode počijo vse preostale naenkrat že takrat, ko je celih šip več, kot bi jih enako hudi trki do konca še lahko vzeli po eno. KOLIBRI pri enakih udarcih po 10 % škode: prej 1, 2, 3, 4, 6 šip, zdaj 1, 2, 3, 4, 5, 6. Kot prej ostaneta stari pravili: povsem zmečkana stran vozila izgubi vse svoje šipe hkrati, odtrgano kolo pa vse, ki so še cele.
+Popravek po pregledu (#2308, 8076688526). Večji trk (od 3 povprečnih naprej) razbije **natanko eno** šipo več, najbližjo udarcu (od 1. 1. 2027 ob udarcu v konec vozila najprej šipo tega konca). Majhen trk vzame največ enakomeren delež preostalih. Več šip naenkrat vzame samo en trk v vrsti, zadnji pred mejo: to je trk, po katerem bi lahko že naslednji enak ali en zelo hud (`PANE.hard`) vozilo končal, zato takrat počijo vse preostale. Po udarcu, močnejšem od 25 povprečnih, šteje za rezervo najmočnejši udarec doslej (`c.pane.s`): nad 30 % škode počijo vse preostale naenkrat že takrat, ko je celih šip več, kot bi jih enako hudi trki do konca še lahko vzeli po eno. KOLIBRI pri enakih udarcih po 10 % škode: prej 1, 2, 3, 4, 6 šip, zdaj 1, 2, 3, 4, 5, 6. Kot prej ostaneta stari pravili: povsem zmečkana stran vozila izgubi vse svoje šipe hkrati, odtrgano kolo pa vse, ki so še cele.
 
 »Ob vsakem večjem trku ena« in »vse vsaj en trk pred uničenjem« se izključita, kadar je trkov do te meje manj kot šip. Meja je pri 70 % škode manj 25 povprečnih udarcev; pri enakih udarcih se to zgodi od moči (0,7 × trkov do uničenja − 25) / (šip − 1) naprej:
 
