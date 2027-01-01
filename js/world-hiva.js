@@ -254,19 +254,19 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   // the soft shades by themselves (SREDNJA, VISOKA): almost black, so neither the sun nor its shadow is worked out for them
   function hvSenMat() {
     const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor = vec4( vColor.rgb * 0.75, vColor.a - 2.0 );'); };
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor = vec4( vColor.rgb * 0.75, vColor.a - 2.0 );\n#ifdef HV_SNEG\nvColor.a *= 0.55;\n#endif'); };   // (in winter: bare trees, a low pale sun)
     m.customProgramCacheKey = () => 'hvSen'; return m;
   }
   function hvMelMat(map, n) {
     if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
       const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.color.setRGB(...map.hvMean);
-      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;'); };
+      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef HV_SNEG\nif ( vColor.a > 1.5 ) vColor.a = ( vColor.a - 2.0 ) * 0.55; else vColor.rgb = vec3( ' + [0.6, 0.61, 0.63].map((c, i) => (c / map.hvMean[i]).toFixed(3)).join(', ') + ' );\n#else\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;\n#endif'); };   // (winter: slush)
       m.customProgramCacheKey = () => 'hvMelLo'; return m;
     }
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     m.onBeforeCompile = (sh) => { sh.uniforms.hvN = { value: n };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvN;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hvS = texture2D( hvN, vUv * 5.0 ).r - 0.5;\ndiffuseColor.a = diffuseColor.a > 1.5 ? ( diffuseColor.a - 2.0 ) * ( 1.0 + hvS * 0.7 ) : smoothstep( 0.33, 0.7, diffuseColor.a + hvS * 0.64 );'); };   // (an opacity of 2 and more: a soft shade on the ground, SENCE below)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hvS = texture2D( hvN, vUv * 5.0 ).r - 0.5;\n#ifdef HV_SNEG\nif ( diffuseColor.a > 1.5 ) diffuseColor.a = 2.0 + ( diffuseColor.a - 2.0 ) * 0.55;\nelse diffuseColor.rgb = mix( diffuseColor.rgb * 0.16 + vec3( 0.3, 0.3, 0.305 ), vec3( 0.82, 0.855, 0.91 ), smoothstep( -0.2, 0.22, hvS * 0.5 + texture2D( hvN, vUv * 1.7 + 0.3 ).r - 0.5 ) );\n#endif\ndiffuseColor.a = diffuseColor.a > 1.5 ? ( diffuseColor.a - 2.0 ) * ( 1.0 + hvS * 0.7 ) : smoothstep( 0.33, 0.7, diffuseColor.a + hvS * 0.64 );'); };   // (an opacity of 2 and more: a soft shade on the ground, SENCE below)
     m.customProgramCacheKey = () => 'hvMel';
     return m;
   }
@@ -274,6 +274,49 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
      brick of 40 x 40 x 10 cm under clay plaster on the walls, bare fired brick on the gates (the sources: docs/proge/hiva.md). One tile of
      6.4 m holds three patterns by channel: R the clay (its rows, the courses where the plaster is thin, rain streaks), G the fired brick,
      B the trodden tops. The streaks, the patches and the joints are ours (a generic clay wall and brick wall), no picture is copied. ---- */
+  /* ---- winter. Khiva's is dry and cold: the snow is thin, not there every year and melts or blows away again (the sources: docs/proge/hiva.md). So
+     broken patches on the bare clay, more of it on the flat tops and in a narrow drift at the foot of the walls, slush beside the asphalt; while
+     it snows it covers all. The materials draw it themselves (the define HV_SNEG: a program of its own, no other season carries any of it) over
+     their colours of the summer, which the season's own paint leaves alone (noSeason). One world's: on, k (how much is covered, against a noise
+     whose values are all equally frequent: 0.62 some 70 %), t (that noise: R wide, G small patches, B the small ones' relief in a low sun), p the
+     grey verge of js/world-prehod.js ---- */
+  const hvZimaNov = () => ({ on: false, k: { value: 0.62 }, t: { value: null }, p: null });
+  const HV_SNEG = 'vec3( 0.9, 0.935, 0.99 )';
+  function hvSnegTex() {
+    const S = 256, n = S * S, a = hvLat(1901, 6, 6), b = hvLat(1902, 17, 17), c = hvLat(1903, 45, 45), e = hvLat(1904, 110, 110), A = new Float32Array(n), B = new Float32Array(n), d = new Uint8Array(n * 4);
+    for (let k = 0; k < n; k++) { const u = (k % S) / S, v = Math.floor(k / S) / S, w = c(u, v); A[k] = a(u, v) * 0.6 + b(u, v) * 0.3 + w * 0.1; B[k] = b(v, u) * 0.35 + w * 0.4 + e(u, v) * 0.25; }
+    const rang = (X, q) => {   // (each value turned into its rank, 0..255)
+      const M = 4095, H = new Float64Array(M + 1), f = (x) => Math.round(clamp(x, 0, 1) * M); for (let k = 0; k < n; k++) H[f(X[k])]++;
+      let s = 0; for (let k = 0; k <= M; k++) { s += H[k]; H[k] = 255 * s / n; } for (let k = 0; k < n; k++) d[k * 4 + q] = H[f(X[k])];
+    };
+    rang(A, 0); rang(B, 1);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const gx = B[j * S + (i + 1) % S] - B[j * S + (i + S - 1) % S], gz = B[((j + 1) % S) * S + i] - B[((j + S - 1) % S) * S + i], o = (j * S + i) * 4;
+      d[o + 2] = 255 * clamp(0.5 - 2.5 * (gx * 0.87 - gz * 0.5), 0, 1); d[o + 3] = 255;
+    }
+    const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  // the ground under the tiles' own colours, in winter with the snow (NIZKA: one read)
+  function hvTlaMat(map, ZI) {
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }), nizka = LOD.tier === 0;
+    m.customProgramCacheKey = () => nizka ? 'hvTlaLo' : 'hvTla';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.hvZT = ZI.t; sh.uniforms.hvZ = ZI.k;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nvarying vec3 hvG;\n#endif')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef HV_SNEG\nhvG = vec3( ( modelMatrix * vec4( transformed, 1.0 ) ).xz, objectNormal.y );\n#endif');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef HV_SNEG\nuniform sampler2D hvZT; uniform float hvZ; varying vec3 hvG;\n#endif')
+        .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+	#ifdef HV_SNEG
+	{
+		vec3 za = texture2D( hvZT, hvG.xy * ${nizka ? '0.055' : '0.045'} ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, hvG.xy * 0.31 + 0.37 ).rgb'};
+		float zk = hvZ - 0.62 * za.r - 0.38 * zb.g + 0.13 * sin( hvG.x * 0.037 + 1.9 * sin( hvG.y * 0.029 ) ) - 0.9 * ( 1.0 - smoothstep( 0.35, 0.8, hvG.z ) );   // (here more of it, there less)
+		float zs = 0.3 * smoothstep( -0.3, 0.0, zk ) + 0.7 * smoothstep( -0.07, 0.07, zk );   // (thin towards its edge)
+		diffuseColor.rgb = mix( mix( vec3( dot( diffuseColor.rgb, vec3( 0.34 ) ) ), diffuseColor.rgb, 0.68 ) * 0.66, mix( ${HV_SNEG} * 0.8, ${HV_SNEG}, 0.45 * za.b + 0.55 * zb.b )${nizka ? ' * 0.86' : ''}, zs );   // (between the patches: bare, damp; after the verge's own dust, which js/world-prehod.js puts before alphamap_fragment)
+	}
+	#endif`);
+    };
+    return m;
+  }
   const HV_TILE = 6.4;
   function hvLat(seed, nx, ny) {   // value noise on a lattice that wraps (u, v 0..1 across the tile): long or tall spots by nx : ny
     const r = rng(seed), A = Float32Array.from({ length: nx * ny }, () => r());
@@ -308,14 +351,14 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
   }
   const HV_ZID = { value: 0 };   // (the rain on the walls, 0..1: hvMokra)
-  function hvWallMat(t) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
+  function hvWallMat(t, ZI) {   // the pattern laid from the four sides and from above by the place in the world (no uv; the rows run level round a tower)
     const m = new THREE.MeshLambertMaterial({ vertexColors: true }), nizka = LOD.tier === 0;   // (NIZKA: one read, from the side the face looks to; the damp foot even, no salt)
     m.customProgramCacheKey = () => nizka ? 'hvWallLo' : 'hvWall';
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.hvT = { value: t }; sh.uniforms.hvR = HV_ZID;
+      sh.uniforms.hvT = { value: t }; sh.uniforms.hvR = HV_ZID; sh.uniforms.hvZT = ZI.t; sh.uniforms.hvZ = ZI.k;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 hvA; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\thvP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ' + HV_TILE.toFixed(1) + '; hvN = objectNormal; hvK = hvA;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; uniform float hvR; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvT; uniform float hvR; varying vec3 hvP; varying vec3 hvN; varying vec2 hvK;\n#ifdef HV_SNEG\nuniform sampler2D hvZT; uniform float hvZ;\n#endif')
         .replace('#include <map_fragment>', nizka ? `{
 		vec3 hw = abs( hvN ); bool hu = hw.y > max( hw.x, hw.z );
 		vec3 hs = texture2D( hvT, hu ? hvP.xz : hw.x > hw.z ? hvP.zy : hvP.xy ).rgb;
@@ -336,7 +379,24 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
 			diffuseColor.rgb *= mix( vec3( 0.7, 0.68, 0.66 ), vec3( 1.0 ), smoothstep( -0.16, 0.12, hd ) ) + 0.13 * smoothstep( 0.02, 0.12, hd ) * smoothstep( 0.36, 0.12, hd );
 		}
 	}`)   // the upright faces out of the sun: the light the pale, bare ground throws back at them (in the rain there is no sun on it: none, and the wet clay is darker)
-        .replace('reflectedLight.indirectDiffuse += vIndirectFront;', 'reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 - 0.14 * hvR ) * ( 1.0 + 0.8 * ( 1.0 - hvR ) * ( 1.0 - abs( normalize( hvN ).y ) ) );');
+        // (in winter the season's light has the brighter ground in it already, as brown as the summer's: from snow it comes back blue-white)
+        .replace('reflectedLight.indirectDiffuse += vIndirectFront;', `
+	#ifdef HV_SNEG
+		reflectedLight.indirectDiffuse += vIndirectFront * mix( vec3( 1.0 ), vec3( 1.4, 1.58, 1.95 ), 1.0 - abs( normalize( hvN ).y ) );
+	#else
+		reflectedLight.indirectDiffuse += vIndirectFront * ( 1.0 - 0.14 * hvR ) * ( 1.0 + 0.8 * ( 1.0 - hvR ) * ( 1.0 - abs( normalize( hvN ).y ) ) );
+	#endif`)
+        // the snow: on the flat tops, and blown up against the foot of the walls
+        .replace('#include <color_fragment>', `#include <color_fragment>
+	#ifdef HV_SNEG
+	{
+		vec2 zq = hvN.y > 0.5 ? hvP.xz : vec2( hvP.x + hvP.z, hvP.y );
+		vec3 za = texture2D( hvZT, zq * 0.42 ).rgb, zb = ${nizka ? 'za' : 'texture2D( hvZT, zq * 1.9 + 0.37 ).rgb'};
+		float zn = 0.6 * za.r + 0.4 * zb.g, zu = smoothstep( 0.5, 0.75, hvN.y );
+		float zt = zu * smoothstep( -0.08, 0.08, hvZ + 0.16 - zn ), zf = ( 1.0 - zu ) * ( 1.0 - smoothstep( -0.05, 0.05, hvK.x - 0.5 * zn + 0.08 ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, ${HV_SNEG} * ( ${nizka ? '0.78' : '0.86'} + 0.16 * zb.b ), max( zt, zf ) );
+	}
+	#endif`);
     };
     return m;
   }
@@ -351,7 +411,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       A[i * 2] = P.getY(i) - nrGround(x, z) - nasH(x, z); A[i * 2 + 1] = clay ? 0 : brick ? 1 : 2;
       if (clay || brick) { const k = 0.93 + n1(x, z) * 0.14; C.setXYZ(i, r * k, gr * k, b * k * (0.97 + n1(z, x) * 0.06)); }   // (stretches repaired at other times: a shade apart)
     }
-    C.needsUpdate = true;
+    C.noSeason = true; C.needsUpdate = true;   // (the model comes after the season has painted the world: its colours are never the season's)
     const hA = new THREE.BufferAttribute(A, 2), cells = new Map(), ix = g.index.array, CE = LOD.tier > 0 ? 220 : 600;   // (CE: three times the cell's side)
     for (let k = 0; k < ix.length; k += 3) {
       const a = ix[k], b = ix[k + 1], c = ix[k + 2], key = Math.floor((P.getX(a) + P.getX(b) + P.getX(c)) / CE) + ',' + Math.floor((P.getZ(a) + P.getZ(b) + P.getZ(c)) / CE);
@@ -382,7 +442,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     if (API.hvPad) P.pad = API.hvPad(P);   // (realizem 15: the ground under the pond, js/world-realizem15-hiva.js)
     out.bounds = { minX: P.x0, maxX: P.x1, minZ: P.z0, maxZ: P.z1 };
     const matV = new THREE.MeshLambertMaterial({ vertexColors: true }); out.matV = matV;
-    const hvM = hvWallMat(ownTex(hvWallTex())), hise = new Chunks(LOD.tier > 0 ? 140 : 250, true);   // (clay and brick: the city wall, the houses and the low walls; hise's uv: the height over the ground, the kind as hvWallMat's hvA)
+    const ZI = hvZimaNov(), hvM = hvWallMat(ownTex(hvWallTex()), ZI), zimM = [hvM], hise = new Chunks(LOD.tier > 0 ? 140 : 250, true);   // (clay and brick: the city wall, the houses and the low walls; hise's uv: the height over the ground, the kind as hvWallMat's hvA)
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const Pt = (i, o, y) => { i = wrapI(i); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
     const W1 = [1, 1, 1];
@@ -425,7 +485,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       const k = 0.96 + (q - 0.5) * 0.1; r = lerp(r, 0.88 * k, se * 0.5); g = lerp(g, 0.81 * k, se * 0.5); b = lerp(b, 0.69 * k, se * 0.5);
       if (dd < 4) { const t = sstep(4, 0.5, dd); r = lerp(r, 0.87, t); g = lerp(g, 0.825, t); b = lerp(b, 0.735, t); }
       o[0] = r; o[1] = g; o[2] = b; return o; };
-    const gTex = ownTex(hvGroundTex()), gMat = new THREE.MeshLambertMaterial({ map: gTex, vertexColors: true }), VG = [0.9, 0.85, 0.75];   // (VG: the verge)
+    const gTex = ownTex(hvGroundTex()), gMat = hvTlaMat(gTex, ZI), VG = [0.9, 0.85, 0.75];   // (VG: the verge)
     const tiles = [];
     for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) { const on = nrTileOn(ti, tj); if (!on) continue; if (on === 1) G.on[tj * G.ntx + ti] = 1; tiles.push(ti, tj, on); }
 
@@ -924,7 +984,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
        the near tiles ---- */
     {
       const F = LD.far, bin = atob(F.b64), n = F.n, H = (i, j) => F.lo + bin.charCodeAt(clamp(j, 0, n - 1) * n + clamp(i, 0, n - 1)) * F.step, gf = new GB();
-      const colF = (h, x, z) => { const k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.15, gr = crH(Math.floor(x / 200), Math.floor(z / 200), 4); return gr < 0.45 ? [0.56 * k, 0.6 * k, 0.4 * k] : [0.82 * k, 0.74 * k, 0.58 * k]; };
+      const colF = (h, x, z) => { const k = 0.9 + crH(Math.floor(x / 200), Math.floor(z / 200), 3) * 0.09, gr = crH(Math.floor(x / 200), Math.floor(z / 200), 4); return gr < 0.45 ? [0.56 * k, 0.6 * k, 0.4 * k] : [0.82 * k, 0.74 * k, 0.58 * k]; };
       const inner = (x, z) => x > P.x0 + 200 && x < P.x1 - 200 && z > P.z0 + 200 && z < P.z1 - 200 && nrDist(x, z) < 560;
       for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
         const x = F.x0 + (i + 1) * F.cell, z = F.z0 + (j + 1) * F.cell; if (inner(x, z) || nrFarCut(x, z, F.cell)) continue;   // (none beyond any camera's reach: World.nrFarCut)
@@ -958,7 +1018,7 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       }
       /* the silt over the road's edges: no kerb is mapped (docs/proge/hiva.md), so the surface runs out into the ground instead of ending at a
          ruled line. Outside the edge lines, wider where there are none (the paving, the earth); left open at the side roads' mouths */
-      const melMat = hvMelMat(gTex, ownTex(hvMelTex())), senMat = LOD.tier > 0 ? hvSenMat() : null;
+      const melMat = hvMelMat(gTex, ownTex(hvMelTex())), senMat = LOD.tier > 0 ? hvSenMat() : null; zimM.push(gMat, melMat); if (senMat) zimM.push(senMat);
       // the soft shades on the ground, in the silt's own mesh (no draw call more): at the foot of the barriers on both sides, under the plants
       const SK = [0.2, 0.165, 0.13], senca = (a) => [SK[0], SK[1], SK[2], 2 + a], uvT = (p) => [p[0] / 14, -p[2] / 14], poC = new Map();
       for (const e of SENCE) { const n = nrNear(e[0], e[1]); if (n.i < 0) continue; const k = Math.floor(n.i / RC); if (!poC.has(k)) poC.set(k, []); poC.get(k).push(e); }
@@ -1033,7 +1093,17 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     crowdFinish(CR, root, out);
     // the ground last among the opaque things: what stands in front of it is in the depth buffer already, so the hidden ground is not shaded
     for (const m of tlaMr) m.renderOrder = 0.05;   // (the areas laid on the terrain first: under them it is not shaded a second time)
-    root.traverse(m => { if (m.isMesh && m.material === gMat && m.renderOrder === 0) m.renderOrder = 0.1; });
+    root.traverse(m => {
+      if (!m.isMesh) return; if (m.material === gMat && m.renderOrder === 0) m.renderOrder = 0.1;
+      if (zimM.includes(m.material) && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true;   // (the snow on these is the materials' own)
+    });
+    // winter on and off (z), w: how hard it snows, 0..1 (hvFoot, every frame)
+    out.dyn.hvZima = (z, w) => {
+      ZI.k.value = 0.62 + 0.45 * w; if (z && !ZI.p && out.prehod) World.prehod.zimski(root, ZI.p = { value: 1 }); if (z === ZI.on) return; ZI.on = z; if (ZI.p) ZI.p.value = z ? 1 : 0;
+      if (z && !ZI.t.value) ZI.t.value = ownTex(hvSnegTex());
+      for (const m of zimM) { const D = Object.assign({}, m.defines); if (z) D.HV_SNEG = 1; else delete D.HV_SNEG; m.defines = D; m.needsUpdate = true; }
+    };
+    if (opts && opts.season === 'winter') out.dyn.hvZima(true, 0);   // (before the first programs are compiled)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, tandirs: TANDIR.length, bank: NAS.length, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
   }
@@ -1044,7 +1114,8 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
     const d = out.dyn || (out.dyn = {}), e0 = d.ext; let done = false;
     d.ext = (t, car, cam, race) => {
       if (!done) { done = true; out.root.traverse(m => { if (m.name !== 'ao' || !m.material.map || !m.material.map.flipY) return; const u = m.geometry.attributes.uv; for (let k = 1; k < u.array.length; k += 2) u.array[k] = 1 - u.array[k]; u.needsUpdate = true; }); }
-      if (d.hvMok) d.hvMok(clamp((race && race.rain) || 0, 0, 1));
+      const w = clamp((race && race.rain) || 0, 0, 1), z = out.seasonKey === 'winter';   // (in winter the rain is snow: nothing gets wet)
+      if (d.hvZima && out.seasonKey) d.hvZima(z, w); if (d.hvMok) d.hvMok(z ? 0 : w);
       if (e0) e0(t, car, cam, race);
     };
     return out;
