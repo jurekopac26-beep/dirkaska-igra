@@ -103,12 +103,16 @@ const Render = (function () {
     const pil = (o && o.pil) || FR.pil, sea = (o && o.seal) || FR.seal, max = o && o.max != null ? o.max : FR.max, blue = 0.025, gl = (o && o.gl) || null, T = [], ids = new Map();
     const near = (a, b) => Math.abs(a - b) < 0.02, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
     const isG = (C, i) => C[i + 2] - C[i] > blue && ((gl && near(C[i], gl[0]) && near(C[i + 1], gl[1]) && near(C[i + 2], gl[2])) || (near(C[i], 0.1) && near(C[i + 1], 0.13) && near(C[i + 2], 0.19)) || (near(C[i], 0.04) && near(C[i + 1], 0.05) && near(C[i + 2], 0.08)));
+    // (o.lak: the colours of a body of no kit painted as its owner chose, and their shades: a pane that ends at the paint gets its seal whatever
+    // the paint, a dark one too: the same car has as many triangles in every colour)
+    const isL = (C, i) => !!(o && o.lak) && o.lak.some(L => { const m = Math.max(L[0], L[1], L[2]), f = m > 0 ? Math.max(C[i], C[i + 1], C[i + 2]) / m : 1; return f > 0.5 && f < 1.01 && Math.abs(C[i] - f * L[0]) < 1e-3 && Math.abs(C[i + 1] - f * L[1]) < 1e-3 && Math.abs(C[i + 2] - f * L[2]) < 1e-3; });
     const vid = (p) => { const k = Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); let i = ids.get(k); if (i == null) ids.set(k, i = ids.size); return i; };
     bufs.forEach((B, b) => { const P = B.g.P, C = B.g.C;
       for (let q = 0; q < P.length; q += 9) {
         const v = [[P[q], P[q + 1], P[q + 2]], [P[q + 3], P[q + 4], P[q + 5]], [P[q + 6], P[q + 7], P[q + 8]]], u = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], w = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]];
         const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = len(n); if (l < 1e-7) continue;
-        T.push({ b, q, v, n: [n[0] / l, n[1] / l, n[2] / l], area: l / 2, g: isG(C, q) && isG(C, q + 3) && isG(C, q + 6), id: null, p: -1 });
+        const lo = [0, 0, 0], hi = [0, 0, 0]; for (let c = 0; c < 3; c++) { const x = P[q + c], y = P[q + 3 + c], z = P[q + 6 + c]; lo[c] = x < y ? (x < z ? x : z) : (y < z ? y : z); hi[c] = x > y ? (x > z ? x : z) : (y > z ? y : z); }
+        T.push({ b, q, v, lo, hi, n: [n[0] / l, n[1] / l, n[2] / l], area: l / 2, g: isG(C, q) && isG(C, q + 3) && isG(C, q + 6), id: null, p: -1 });
       } });
     const G = T.filter(t => t.g); if (!G.length) return [];
     for (const t of G) t.id = t.v.map(vid);
@@ -138,14 +142,15 @@ const Render = (function () {
       const e = [0, 1, 2].find(c => ek(t.id[c], t.id[(c + 1) % 3]) === k), A = t.v[e], B = t.v[(e + 1) % 3], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = len(u); if (l < 1e-4) continue;
       const d = [(t.n[1] * u[2] - t.n[2] * u[1]) / l, (t.n[2] * u[0] - t.n[0] * u[2]) / l, (t.n[0] * u[1] - t.n[1] * u[0]) / l];
       const m = L.map(j => G[j]).find(q => q.p !== t.p && pane.get(q.p).ok && dot(q.n, t.n) > -0.5), F = { t, a: t.id[e], b: t.id[(e + 1) % 3], A, B, u: [u[0] / l, u[1] / l, u[2] / l], l, d, kind: m ? 2 : 1, m: m || null, w: 0, w0: 0 };
-      const close = (S) => S.filter(q => { for (let c = 0; c < 3; c++) { const lo = Math.min(q.v[0][c], q.v[1][c], q.v[2][c]), hi = Math.max(q.v[0][c], q.v[1][c], q.v[2][c]); if (lo > Math.max(A[c], B[c]) + 0.1 || hi < Math.min(A[c], B[c]) - 0.1) return false; } return true; });
+      const x0 = Math.min(A[0], B[0]) - 0.1, x1 = Math.max(A[0], B[0]) + 0.1, y0 = Math.min(A[1], B[1]) - 0.1, y1 = Math.max(A[1], B[1]) + 0.1, z0 = Math.min(A[2], B[2]) - 0.1, z1 = Math.max(A[2], B[2]) + 0.1;
+      const close = (S) => S.filter(({ lo, hi }) => !(lo[0] > x1 || hi[0] < x0 || lo[1] > y1 || hi[1] < y0 || lo[2] > z1 || hi[2] < z0));   // (the triangles near the edge, by their boxes: a body has thousands, and the garage builds it between two frames)
       const nS = close(solid); let cov = 0, dark = 0, glass = 0;
       for (const f of [0.2, 0.5, 0.8]) {
         const x = (w) => [A[0] + u[0] * f + d[0] * w, A[1] + u[1] * f + d[1] * w, A[2] + u[2] * f + d[2] * w];
         if (over(x(Math.min(m ? 0.02 : 0.01, p.thin * 0.2)), t.n, 0.002, 0.09, nS)) { cov++; continue; }
         if (m) continue;
         const y = over(x(-0.012), t.n, -0.03, 0.06, nS);   // (what the pane ends at)
-        if (y) { const C = bufs[y.b].g.C, q = y.q, paint = bufs[y.b].tag && ((C[q + 1] === 0 && C[q] === C[q + 2] && C[q] > 0) || (C[q] === 0 && C[q + 2] === 0 && C[q + 1] > 0)); if (!paint && C[q] * 0.3 + C[q + 1] * 0.59 + C[q + 2] * 0.11 < 0.24) dark++; }
+        if (y) { const C = bufs[y.b].g.C, q = y.q, paint = isL(C, q) || bufs[y.b].tag && ((C[q + 1] === 0 && C[q] === C[q + 2] && C[q] > 0) || (C[q] === 0 && C[q + 2] === 0 && C[q + 1] > 0)); if (!paint && C[q] * 0.3 + C[q + 1] * 0.59 + C[q + 2] * 0.11 < 0.24) dark++; }
         else if (over(x(-0.012), t.n, -0.012, 0.012, close(G.filter(z => z !== t && pane.get(z.p).ok && dot(z.n, t.n) > 0.9)))) glass++;   // (the same pane, its edge cut elsewhere there)
       }
       if (cov > 1 || dark > 1 || glass > 1) F.kind = 0; else p.bare += l;
@@ -162,7 +167,7 @@ const Render = (function () {
     // the pillars' paint: of the body at their ends (the roof's, the scuttle's), never a dark one; none there: the paint
     const tint = (F) => {
       const n = new Map(); let best = null;
-      for (const H of P2) if ((H.t.p === F.t.p && H.m.p === F.m.p) || (H.t.p === F.m.p && H.m.p === F.t.p)) for (const V of [H.A, H.B]) for (const t of solid) for (let e = 0; e < 3; e++) if (Math.abs(t.v[e][0] - V[0]) + Math.abs(t.v[e][1] - V[1]) + Math.abs(t.v[e][2] - V[2]) < 0.002) {
+      for (const H of P2) if ((H.t.p === F.t.p && H.m.p === F.m.p) || (H.t.p === F.m.p && H.m.p === F.t.p)) for (const V of [H.A, H.B]) for (const t of solid) if (!(t.lo[0] > V[0] + 0.002 || t.hi[0] < V[0] - 0.002 || t.lo[1] > V[1] + 0.002 || t.hi[1] < V[1] - 0.002 || t.lo[2] > V[2] + 0.002 || t.hi[2] < V[2] - 0.002)) for (let e = 0; e < 3; e++) if (Math.abs(t.v[e][0] - V[0]) + Math.abs(t.v[e][1] - V[1]) + Math.abs(t.v[e][2] - V[2]) < 0.002) {
         const B = bufs[t.b], C = B.g.C, q = t.q + e * 3, c = [C[q], C[q + 1], C[q + 2]], pk = B.tag && c[1] === 0 && c[0] === c[2] && c[0] > 0, sk = B.tag && c[0] === 0 && c[2] === 0 && c[1] > 0;
         if (pk ? c[0] < 0.8 : sk ? c[1] < 0.8 : c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 0.25) continue;
         const k = c.join(), r = n.get(k) || { c, tag: pk ? [0, c[0]] : sk ? [1, c[1]] : null, s: 0 }; r.s += pk ? 3 : 1; n.set(k, r); if (!best || r.s > best.s) best = r; }
@@ -367,7 +372,7 @@ const Render = (function () {
       const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.26, k: 0.68 }, () => wheelInto(g, rx, r, z, r, 0.26, [0.07, 0.07, 0.08], [0.93, 0.93, 0.9], band));
       for (const wxp of [fx, rx]) World.box(g, wxp - 0.44, 0.17, sd * (M.wid * 0.5 - 0.08), 0.03, 0.26, 0.2, 0, K);
     }
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [B] }); return withWr(g);
   }
   /* ---------------- formula car: open wheels, wings, halo ----------------
      x forward from the centre of mass, y up, z right; the axles at M.a / -M.b. The body mesh is the tub (chassis, cockpit, airbox), the
@@ -642,7 +647,7 @@ const Render = (function () {
     exIn(g, () => { for (const sd of [-1, 1]) for (const z of [0.5, 0.62]) tubeX(g, rear.x + 0.25, rear.x - 0.07, 0.31, sd * z, 0.042, 8, CH, [0.04, 0.04, 0.045]); });
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.68 }, () => muscleWheelInto(g, rx, r, z, r, 0.3, band)); }   // (the rear wheels in the body; the fronts are meshes of their own)
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P, S] }); return withWr(g);
   }
   function muscleWheelInto(g, cx, cy, cz, r, wd, band) { wheelInto(g, cx, cy, cz, r, wd, [0.07, 0.07, 0.08], [0.8, 0.81, 0.84], band); }
 
@@ -676,7 +681,7 @@ const Render = (function () {
     for (let i = -2; i <= 2; i++) World.box(g, rear.x + 0.12, 0.13, i * 0.3, 0.3, 0.2, 0.025, 0, K);
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.8 }, () => aeroWheelInto(g, rx, r, z, r, 0.3, band)); }
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P] }); return withWr(g);
   }
   // the electric car's wheel: a low tyre, a silver rim lip, a dark aero disc with five swept cyan blades (the spin shows), a centre lock
   function aeroWheelInto(g, cx, cy, cz, r, wd, band) {
@@ -745,7 +750,7 @@ const Render = (function () {
     for (let i = 0; i < 6; i++) World.box(g, 0.325, 1.815, (i - 2.5) * 0.25, 0.012, 0.08, 0.19, 0, [1, 0.96, 0.82]);
     for (const sd of [-1, 1]) fRod(g, [0.24, 1.77, sd * 0.6], [0.24, 1.8, sd * 0.6], 0.05, K);
     fRod(g, [1.0, 1.22, M.wid * 0.5 - 0.1], [0.62, 1.8, M.wid * 0.5 - 0.2], 0.1, K); World.box(g, 0.6, 1.76, M.wid * 0.5 - 0.2, 0.14, 0.12, 0.12, 0, K);
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P, S] }); return withWr(g);
   }
   // a wheel-arch flare: a thick arc over the wheel (centre cx, cy) from radius r0 to r1, from z0 (in) to z1 (out)
   function flareInto(g, cx, cy, r0, r1, z0, z1, col) {
@@ -2954,7 +2959,7 @@ const Render = (function () {
     // rear wheels
     const r = M.rw, wx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: wx, y: r, z, r, wd: 0.24, k: 0.68 }, () => wheelInto(g, wx, r, z, r, 0.24, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68], band)); }
-    oldFrames(g); return done(smoothNormals(withWr(g), 38));
+    oldFrames(g, { lak: [body, strp] }); return done(smoothNormals(withWr(g), 38));
   }
   let wheelGeo = null, tailGeoCache = new Map();
   let wheelGeoW = null;
