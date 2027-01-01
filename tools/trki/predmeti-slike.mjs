@@ -20,7 +20,7 @@ const SC = {
   'pikes-zar': { proga: 'pikes', m: 1005.2, stran: 0, u: 0, v: 2.3, zalet: 24, kmh: 50, casi: [1.2, 1.7, 2.1, 3.0] },
   'pikes-kos': { proga: 'pikes', m: 992, stran: 0, u: 0, v: 2.3, zalet: 24, kmh: 50, casi: [1.2, 1.7, 2.1, 3.0] },
   'pikes-nadstresek': { proga: 'pikes', m: 1019, stran: 0, u: -3.5, v: 4.2, zalet: 26, kmh: 70, casi: [1.0, 1.4, 1.8, 2.6] },
-  'pikes-tabla': { proga: 'pikes', m: 970, stran: 0, u: 0, v: 3.1, zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
+  'pikes-tabla': { proga: 'pikes', m: 970, vrsta: 'tabla', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'pikes-drevesce': { proga: 'pikes', m: 1500, vrsta: 'drevesce', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'pikes-drevesce-pocasi': { proga: 'pikes', m: 1500, vrsta: 'drevesce_4', zalet: 14, kmh: 6, casi: [2.0, 6.0, 9.0] },
   'pikes-drevo': { proga: 'pikes', m: 1500, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] }
