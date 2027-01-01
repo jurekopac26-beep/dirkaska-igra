@@ -988,6 +988,7 @@
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         if (T.hill) for (let i = 0; i < N; i++) if (T.hill.on[side > 0 ? 1 : 0][i]) nd[i] = 0;   // (none on a hill: Track.hill)
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 5) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
+        if (side > 0) for (let i = T.idx(sStart - 321); i <= T.idx(sStart - 135); i++) if (!onBr[i]) nd[i] = 1;   // (before the start line, where the line of the barrier holds a car, def.rock: the low wall there too)
         stubRails(nd, side);   // (open across the side roads' mouths)
         nWall += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };

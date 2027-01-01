@@ -74,6 +74,7 @@
     // hairpins, only edge lines on the asphalt, no centre line (OpenStreetMap: lane_markings=no; the edges are kept for readability); no hairpin numbers (plates 0: the real road's own run from the bay up, not the game's); the
     // bay below to the north and west (far.wet: the far land's water, deep green-blue), the mountains round it in the sea haze (far.hz)
     kotor: {
+      railLine: [[4978, 4996, -1]],   // (the left side's last 20 m before the finish: a car is held there over the lower leg)
       seed: 4700, bkSmooth: 1, board: 'KOTORSKE SERPENTINE', sub: 'BOKA KOTORSKA', banner: ['KOTOR · NJEGUŠI · CETINJE', '13 SERPENTINA · BOKA KOTORSKA'],
       grass: [0.5, 0.5, 0.36], grassDry: [0.6, 0.57, 0.44], grassLush: [0.36, 0.45, 0.25], shrub: [0.2, 0.27, 0.15],
       rock: [0.63, 0.62, 0.59], rockWarm: [0.67, 0.61, 0.51], lichen: [0.49, 0.49, 0.45], scree: [0.65, 0.64, 0.6],
@@ -140,6 +141,7 @@
       sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.3, 0.4, 0.24], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
     koror: {
+      railOut: [[1235, 1273, -1]],   // (the causeway's rail turned out from the road, 38 m: the line there keeps cars from the lagoon, tools/koror-ovire.mjs)
       seed: 7340, board: 'KOROR', sub: 'PALAU', banner: ['KOROR', 'PALAU'], trop: 1,
       grass: [0.28, 0.5, 0.17], grassDry: [0.44, 0.5, 0.24], grassLush: [0.2, 0.46, 0.14], shrub: [0.12, 0.28, 0.1],
       rock: [0.62, 0.6, 0.55], rockWarm: [0.66, 0.6, 0.5], lichen: [0.4, 0.42, 0.36], scree: [0.7, 0.67, 0.6],
@@ -746,6 +748,7 @@
         if (L.railLess) for (const [a, b, sd] of L.railLess) if (sd === side) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) nd[i] = 0;   // (L.railLess, Kanaba's: [from, to (m of the race), side]: no rail there, where the barrier's line folds back inside a hairpin and the rail's end made a hook that caught a car)
         for (let i = 0; i < N; i++) if (noRail[side > 0 ? 1 : 0][i] || (L.view && nearV(i))) nd[i] = 0;   // (L.view: the viewpoints' plots open to the road, their gaps not closed)
       }
+      if (L.railLine) for (const [a, b, sd] of L.railLine) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) need[sd > 0 ? 1 : 0][i] = 1;   // (L.railLine: [from, to (m of the race), side]: the barrier's line holds a car there (def.rock) by the start or the finish too, where the rules above leave the rail out: it is drawn, the line itself does not change)
       return need; };
     const RN = L.hills ? railNeed() : null;
     // def.hillAt (Šipka; the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): [[from, to (m after the start
@@ -1383,6 +1386,12 @@
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
           if (i % 2 === 0) { const f = L.railDown ? Math.min(-0.35, vergeAt(i, side, bar[i] + 0.26) - 0.15) : -0.35, p = Q(i, f, 0.14); box(g, p[0], p[1], p[2], 0.12, 0.78 - f, 0.12, T.hd[i], postC, null, true); }   // (L.railDown, Canaries: the post down into the drawn ground, the ditch behind the barrier too)
         }
+        // (L.railOut: [from, to (m of the race), side]: the rail's end turned out from the road along the line that holds a car there (T.rock), standing on the ground beside the road; not on the barrier's line: out.barKind stays -1)
+        if (L.railOut) for (const [p, q, sd] of L.railOut) if (sd === side) { const R = T.rock[side > 0 ? 1 : 0], i0 = T.idx(sStart + p), i1 = T.idx(sStart + q);
+          const at = (i, y, e) => { const o = side * (Math.max(R[i], bar[i]) + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; }, low = (i) => { const r = at(i, 0); return Math.min(0, Math.max(-0.5, caGround(r[0], r[2]) - T.hy[i] + 0.3)); };   // (the ground at the joint lies 0.3 m under the road)
+          for (let i = i0; i < i1 && R[i + 1] > 0; i++) { const g = scen.get(T.px[i], T.pz[i]), u = low(i), v = low(i + 1), a = at(i, 0.45 + u), b = at(i + 1, 0.45 + v), c = at(i + 1, 0.8 + v), d = at(i, 0.8 + u); nRail++;
+            g.quadO(a, b, c, d, steel, at(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, at(i, 0.6, -3));
+            if (i % 2 === 0) { const r = at(i, u - 0.35, 0.14); box(g, r[0], r[1], r[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); } } }
         // (L.vergeSoft: the rail before a loop and the one after it, each at its own road's height, run on to the corner where they meet: the line the cars are held at)
         if (zanka) for (const [p, q, x, z, yp, yq] of vogal[side > 0 ? 1 : 0]) for (const [i, y] of [[p, yp], [q, yq]]) { if (!nd[i]) continue; const a = Q(i, 0.45), d = Q(i, 0.8), l = Math.hypot(a[0] - x, a[2] - z); if (l < 0.05 || l > 6) continue;
           const g = scen.get(a[0], a[2]), b = [x, y + 0.45, z], c = [x, y + 0.8, z]; g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); box(g, x, y - 0.35, z, 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }

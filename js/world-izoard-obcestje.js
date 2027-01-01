@@ -370,6 +370,7 @@
   LK.wallRound = [0.6, 40];   // (a wall between two legs runs on, ever lower, towards the hairpin's tip as long as the ground lies 0.6 m below the road: it broke off at its full height there, a dark blade over pale slivers of ground)
   LK.bkMore = [[1060, 1110, 99]];   // (14 m of a wall and a bank 21 m high stood alone on the slope above the leg at 800 m, a smooth wedge with a sharp edge: the slope's own ground there)
   LK.railMore = [[1117, 1134.5, -1]];   // (the rail there keeps its first 20 m: without that bank the drop is smaller and the shared rule left them out, while the physics still has steel there, js/data/ograje.js)
+  LK.railLine = [[-94, -26, -1]];   // (before the start line: over the drop to the ravine, where a car is held, tools/izoard-ovire.mjs EDGE)
   LK.bkEnd = 1;   // (a bank ending at a wall runs down into the ground: its open end stood out as a pale wedge up to 4 m high)
   LK.vergeN = 1;   // (the verge is lit as the terrain where the two surfaces cross: no crumpled grey patches inside the hairpins)
   LK.shoulderAt = () => 0;   // (the shared builder's even strip takes the verge's own colour)
