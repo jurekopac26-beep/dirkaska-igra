@@ -1,11 +1,13 @@
 // Canaries, Sveta Lucija: what still stops a car beside the road without a barrier (def.unfenced and def.rock in js/tracks/canaries.js; Track.rock and
 // Race._offRoad in js/core.js; K1730, 31. 12. 2026: no invisible fence, a car too far off the road is put back on it, as on Killar and Isuna).
 // Read from the world the game draws; only what is drawn holds a car:
-//   - the steel guard rails (Render.world.barKind 0; also the one on the stone wall at 4200 m), on the barrier's line (bl / br);
+//   - no guard rail any more (P14, 1. 1. 2027: OpenStreetMap knows none along this road, js/world-canaries.js); were one drawn again
+//     (Render.world.barKind 0), it would hold a car on the barrier's line (bl / br);
 //   - the walls of the houses up to 18 m past the asphalt's edge (Render.world.canariesHise: as js/world-canaries.js places them, the ones moved
 //     back from the road too), 0.2 m out;
 //   - the timing hut left of the start (js/world-prelaz.js: 4 x 2.8 m, 3.2 m past the barrier's line 5 m before the start line);
-//   - where two legs of the road lie close (the hairpin at 4180 to 4212 m left), the other leg's rail on the stone wall between them (K1753);
+//   - the stone wall between the two legs of the hairpin (LEG_WALL below, 4176 to 4208 m left of the lower leg; its top is the barrier's line of the
+//     leg above; K1753);
 //   - the concrete parapets of the culverts (Render.world.canaries.trdo; 2257 to 2272 m left and 4120 to 4128 m left; K1781);
 //   - the big boulders beside the road (BOULDERS below, as drawn at the height of a car, 0.5 to 1.3 m above the road; K1753, K1781);
 //   - the slope beside the road, by Killar's rule (tools/killar-skala.mjs), past the barrier's line: where the ground is 0.5 m above the road and
@@ -25,8 +27,8 @@ export function probe(STEP) {
   const T = window.__game.race.track, W = Render.world, G = W.groundH, rows = [];
   const blds = W.canariesHise.concat(W.canaries.trdo.map(b => [...b, 1])).map(([x, z, L, Wd, a, wall]) => ({ wall: !!wall, x, z, c: Math.cos(a), s: Math.sin(a), hl: L / 2 + 0.2, hw: Wd / 2 + 0.2 }));
   { const i = T.idx(T.startS - 5), o = -(T.bl[i] + 3.2), a = T.hd[i]; blds.push({ wall: false, x: T.px[i] + T.nx[i] * o, z: T.pz[i] + T.nz[i] * o, c: Math.cos(a), s: Math.sin(a), hl: 2.2, hw: 1.6 }); }   // (the timing hut)
-  const rails = []; for (const sd of [-1, 1]) for (let i = 0; i < T.N; i++) if (W.barKind(i, sd) === 0) { const o = sd * (sd > 0 ? T.br[i] : T.bl[i]); rails.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i * T.ds]); }
-  const legRail = (x, z, s) => rails.some(([a, b, q]) => Math.abs(q - s) > 15 && (a - x) ** 2 + (b - z) ** 2 < 0.36);   // (another leg's rail: samples T.ds apart, at most 0.6 m from one)
+  const LEG_WALL = [4175, 4208], legs = []; for (let i = 0; i < T.N; i++) { const o = -T.bl[i]; legs.push([T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, i * T.ds]); }
+  const legWall = (x, z, s) => s - T.startS >= LEG_WALL[0] && s - T.startS <= LEG_WALL[1] && legs.some(([a, b, q]) => q - s > 15 && (a - x) ** 2 + (b - z) ** 2 < 0.36);   // (the barrier's line of the leg above: samples T.ds apart, at most 0.6 m from one)
   const BOULDERS = [[2098.5, 2106, 1, 15.7], [2357, 2371, 1, 11.2], [3283, 3288, 1, 13.8], [3328.5, 3333.5, 1, 15.6], [4680.5, 4685.5, 1, 13.4], [4716, 4721, 1, 11.2], [4835, 4843.5, 1, 11.5]];   // [from, to (m after the start line), side, its face from the road's middle]
   const inBld = (x, z, w) => blds.some(B => { if (B.wall !== w) return false; const dx = x - B.x, dz = z - B.z; return Math.abs(dx * B.c + dz * B.s) <= B.hl && Math.abs(-dx * B.s + dz * B.c) <= B.hw; });
   for (let s = 0; s <= T.len - 0.5; s += STEP) {
@@ -40,7 +42,7 @@ export function probe(STEP) {
       for (let o = row.bar[k]; o <= T.w + 18.001; o += 0.25) {
         const inB = (w) => across.some(([ax, az, mx, mz]) => inBld(ax + mx * sd * o, az + mz * sd * o, w));
         if (row.wall[k] == null && inB(true)) row.wall[k] = o;
-        if (row.house[k] == null && (inB(false) || (!row.rail[k] && legRail(px + nx * sd * o, pz + nz * sd * o, s)))) row.house[k] = o;
+        if (row.house[k] == null && (inB(false) || (sd < 0 && legWall(px + nx * sd * o, pz + nz * sd * o, s)))) row.house[k] = o;
         if (row.hill[k] == null && o <= T.w + 11.001) { const h = gh(o); if (h >= 1 || (h >= 0.5 && gh(o + 1) - h >= 0.35)) row.hill[k] = o; } } }
     rows.push(row);
   }

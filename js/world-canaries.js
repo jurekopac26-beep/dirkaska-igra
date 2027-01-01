@@ -28,13 +28,18 @@
     sat: 0.58, satV: 1.3, satNear: 0.25, satL: 0.4, verge: [0.38, 0.47, 0.22, 0.3], snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.39, 0.37, 0.32], [0.44, 0.41, 0.35], [0.34, 0.34, 0.28], [0.47, 0.38, 0.29], [0.36, 0.37, 0.28], [0.41, 0.39, 0.33]],
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 70,
-    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', rail: 'steel', railDown: true, shoulder: [0.36, 0.36, 0.34],
+    chev: ['#1c1c1c', '#f4f4f0'], warn: 'tri', railDrop: 1e9, shoulder: [0.36, 0.36, 0.34],
     fans: [[0.98, 0.84, 0.12], [0.12, 0.3, 0.7], [0.95, 0.95, 0.95], [0.84, 0.14, 0.14], [0.2, 0.55, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.4, 0.75, 0.85]],
     cars: [[0.92, 0.92, 0.9], [0.62, 0.12, 0.1], [0.14, 0.26, 0.5], [0.86, 0.78, 0.52], [0.55, 0.57, 0.6], [0.2, 0.42, 0.3]],
     roofs: [[0.62, 0.22, 0.16], [0.5, 0.52, 0.54], [0.2, 0.38, 0.5], [0.3, 0.46, 0.28]],
     sheep: 0, portal: 0, noRockLC: [0, 1],   // (no rocks where the land cover is grass or forest: docs/proge/canaries.md, canaries-skale)
     far: { lo: [0.15, 0.3, 0.12], hi: [0.36, 0.42, 0.28], dw: [0.11, 0.24, 0.09], snow: 9000 }
   };
+  // No rail beside the road (the user, 31. 12. 2026): OpenStreetMap knows no barrier along it (read again 1. 1. 2027), so railDrop above
+  // leaves none. The shared builder sets its white posts where no rail stands; on the stretches the rail stood on before they stay out, so
+  // that the posts are the same 84 as before: [from, to (m of the race), side (-1 left)].
+  const NO_POST = [[100, 450, -1], [550, 1000, -1], [1050, 1400, -1], [1600, 2250, -1], [2350, 3350, -1], [3400, 4050, -1], [4100, 4150, -1], [4200, 4350, -1], [4450, 4960, -1],
+    [750, 900, 1], [1000, 1200, 1], [1250, 1350, 1], [1500, 1600, 1], [2250, 2350, 1], [2600, 2700, 1], [2850, 3000, 1], [3350, 3450, 1], [3900, 4000, 1], [4100, 4250, 1], [4350, 4450, 1], [4500, 4550, 1]];
 
   /* ---- the beach of the bay at Canaries (OpenStreetMap natural=beach; game metres: x east, z south from the start line) ---- */
   /* CN_DATA (tools/canaries/build.py from OpenStreetMap, ODbL 1.0, read 21. 12. 2026; not by hand) */
@@ -799,6 +804,8 @@ ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, - v
 
   LOOK.extra = ({ scen, root, out, excluded, onSide, verge, addM, tMat, excl, crSoft }) => {
     copingOff(root);
+    for (let k = out.props.length - 1; k >= 0; k--) { const p = out.props[k], m = p.i * T.ds - T.startS, sd = (p.x - T.px[p.i]) * T.nx[p.i] + (p.z - T.pz[p.i]) * T.nz[p.i] > 0 ? 1 : -1;
+      if (p.kind === 'post' && NO_POST.some(([a, b, s]) => s === sd && m > a && m < b)) { out.props.splice(k, 1); out.propStats.posts--; } }
     closeUp(out.matV, { scale: 2.2, rag: 0, gain: 1.5, kinds: 1 });
     closeUp(tMat, { scale: 3.2, rag: 0, gain: 1.6 });   // (round 7: the bare slopes past the barrier: the low growth on them, as on the patches lying on them)
     root.traverse(o => { if (o.isInstancedMesh && o.material.customProgramCacheKey() === 'ouCut') closeUp(o.material, { scale: 3, rag: 0.55, gain: 1.7, rim: 1 }); });
