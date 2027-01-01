@@ -15,13 +15,22 @@ const MAX = { pikes: 177, chapman: 203, mapileng: 134, ngorongoro: 151, monaco: 
 
 // what stands there and what a frame from the start line costs
 const look = (page) => page.evaluate(() => {
-  const g = window.__game; g.pause(); for (let i = 0; i < 10; i++) g.sim(1, true);
+  const g = window.__game; g.pause();
   const R = g.race, P = R.parked, X = Render.ext.parkirani, I = Render.info(), pl = R.player;
-  for (let i = 0; i < 20; i++) Render.frame(1 / 60, 1, pl, 'chase', {});
-  I.autoReset = false; I.reset(); Render.frame(0, 1, pl, 'chase', {}); const calls = I.render.calls; I.autoReset = true;
+  let park = null; Render.scene.traverse((o) => { if (o.name === 'parkirani') park = o; });
+  const count = () => { I.autoReset = false; I.reset(); Render.frame(0, 1, pl, 'chase', {}); const c = I.render.calls; I.autoReset = true; return c; };
+  // (the whole frame is counted at the start line, before the race moves: later it depends on where the rivals are; the parked cars' own
+  //  share, a frame with them less a frame without, each second of the first ten)
+  let calls = 0, share = 0;
+  for (let s = 0; s <= 10; s++) {
+    for (let i = 0; i < 20; i++) Render.frame(1 / 60, 1, pl, 'chase', {});
+    const c = count(); if (!s) calls = c;
+    if (park) { park.visible = false; share = Math.max(share, c - count()); park.visible = true; }
+    if (s < 10) g.sim(1, true);
+  }
   let root = null, simple = 0; Render.scene.traverse((o) => { if (o.name === 'parkirani') root = o; });
   const ids = P ? P.list.map(q => q.m.id) : [];
-  return { info: X.info(), n: P ? P.list.length : 0, never: P ? P.list.filter(q => q.never).length : 0, act: P ? P.act.length : -1, calls, root: !!root, meshes: root ? root.children.length : 0,
+  return { info: X.info(), n: P ? P.list.length : 0, never: P ? P.list.filter(q => q.never).length : 0, act: P ? P.act.length : -1, calls, share, root: !!root, meshes: root ? root.children.length : 0,
     models: ids.every(id => Core.MODELS.some(m => m.id === id)), kinds: new Set(ids).size, dark: P ? P.list.filter(q => ((q.col >> 16) & 255) + ((q.col >> 8) & 255) + (q.col & 255) < 150).length : 0, simple };
 });
 // the player straight at the parked cars from the road, one after another, until one is knocked away
@@ -52,6 +61,7 @@ try {
     T.check(`${id}: merged: far fewer meshes than cars, two a group`, a.info.groups * 2 === a.meshes && a.info.groups <= Math.ceil(a.n / 2), `${a.info.groups} groups`);
     T.check(`${id}: none computes before it is touched`, a.act === 0 && a.info.hit === 0, `${a.act} awake, ${a.never} out of reach`);
     T.check(`${id}: a frame from the start line within the phone's draw calls`, a.calls > 0 && a.calls <= MAX[id], `${a.calls} (max ${MAX[id]})`);
+    T.check(`${id}: the parked cars take few of a frame's draw calls on the first ten seconds`, a.share >= 0 && a.share <= 16, `${a.share} at most`);
     const k = await knock(page);
     if (fenced) T.check(`${id}: behind the circuit's barriers none is reached`, !k, k ? `${k.m}: ${k.moved.toFixed(2)} m` : 'none reached');
     else T.check(`${id}: a car driven into moves`, !!k && k.moved >= 0.5, k ? `${k.m}: ${k.moved.toFixed(2)} m, ${k.v.toFixed(1)} m/s, turned ${k.turned.toFixed(2)}` : 'none reached');

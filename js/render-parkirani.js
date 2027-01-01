@@ -14,7 +14,7 @@
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
   const g = typeof window !== 'undefined' ? window : globalThis;
   const GROUP = 22;                       // cars within so many metres of a group's first one: one mesh
-  const BLIZU = [28, 40, 45];             // the fine copy up to here (by the tier; the school's lot: 45), the coarse one beyond
+  const BLIZU = [28, 60, 100];            // the fine copy up to here (by the tier; NIZKA as it was measured), the coarse one beyond
   const DALEC = [240, 420, 600];          // not drawn past this (nor past the fog's end)
   const NEAR = 30, WHOLE = [1, 2, 2];     // a hit car whole (with its damage, as a race car) when among the nearest WHOLE within NEAR m
   const SHY = 0.042, TILT = 0.3;
@@ -48,8 +48,8 @@
         for (let e = 0; e < 3; e++) C[b + e] = Math.min(255, Math.round((G.c[t + e] + G.w[i] * col[e]) * 255));
       }
       // the dark patch under it (the old simple car's: js/world.js parkedCar)
-      const hl = q.m.len / 2 + 0.04, hw = q.m.wid / 2 + 0.04, a0 = v;
-      for (const e of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]) { const a = v * 3, b = v * 4; P[a] = q.x0 + c * e[0] - s * e[1]; P[a + 1] = q.y + 0.015; P[a + 2] = q.z0 + s * e[0] + c * e[1]; N[b + 1] = 127; C[b] = 28; C[b + 1] = 28; C[b + 2] = 29; v++; }
+      const hl = q.m.len / 2, hw = q.m.wid / 2 - 0.02, a0 = v;
+      for (const e of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]) { const a = v * 3, b = v * 4; P[a] = q.x0 + c * e[0] - s * e[1]; P[a + 1] = q.y + 0.015; P[a + 2] = q.z0 + s * e[0] + c * e[1]; N[b + 1] = -127; C[b] = 122; C[b + 1] = 124; C[b + 2] = 122; v++; }   // (its normal down: no sun and no shine on it, so lit from below only and lighter in itself)
       I[k++] = a0; I[k++] = a0 + 2; I[k++] = a0 + 1; I[k++] = a0; I[k++] = a0 + 3; I[k++] = a0 + 2;
       od.push([k0, k]);
     });
