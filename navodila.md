@@ -45,3 +45,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 ## Sporočila koordinaciji (sprememba 1. 1. ob 03.29)
 
 Javi samo konec, zastoj ali vprašanje, v največ 3 vrsticah, brez vmesnih poročil. Konec: naloga, veja, polni SHA, zeleni testi, veja s slikami. Vprašanje: kratko, možnosti A/B/C, priporočilo, slike na `slike/<naloga>`. Zastoj javi tudi, če potrebuješ datoteko, ki jo ureja druga seja. To velja pred starejšim pravilom o 6 vrsticah.
+
+## Pred začetkom vsake naloge (navodilo uporabnika)
+
+Preveri `origin/main` in `origin/zbirna/krog16`, ali je naloga ali njen del že narejen. Če je, to samo javi in ne delaj znova. Slike naložiš na `slike/<ime svoje veje brez predpone>`; to je uporabnik izrecno naročil za vse naloge.
