@@ -1791,11 +1791,12 @@
     /* ---- the verge's tufts (P18, 1. 1. 2027; Commons photographs Madolsima_srilanka_01, Riverston_road, Misty_scenery_at_Ohiya): grass, herbs, ferns and tall
        grass gone to seed, low and thin by the worn strip, to the knee at the barrier, to the hip beyond it, at the feet of the cut banks and over their lips;
        one kind for some metres, then the next, with gaps where the soil shows ---- */
-    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 1.1, 1.7][LOD.tier], V = LOD.tier > 1, TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.44, 0.43, 0.25], [0.27, 0.4, 0.145]];
+    { const RG = rng(5911), L = [], RM = [90, 84, 94][LOD.tier], dn = [0.74, 1.1, 1.7][LOD.tier], V = LOD.tier > 1, TN = [[0.36, 0.46, 0.18], [0.29, 0.42, 0.16], [0.41, 0.46, 0.24], [0.27, 0.4, 0.145]];
       const tuft = (f, o, y, h, gap, most) => { const q = PtF(f, o, y), x = q[0], z = q[2], r = RG(), r2 = RG(), r3 = RG(); if (P.n4(x * 2.4 + 60, z * 2.4 - 9) < gap * (0.7 + 0.6 * r3) || (most ? inSR(x, z) : excluded(x, z) || naBetonu(x, z)) || stNear(x, z).d < 1.2) return;
         const c = vrLC(x, z), sh = c === 1 || c === 2, t = P.n4(x * 1.5 - 31, z * 1.5 + 12) + (r - 0.5) * 0.36; if (c === 3 && r2 < 0.45) return;
-        const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
-        L.push([RM * lerp(1, 0.42, V ? Math.sqrt(RG()) : RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4) * (V ? 1.2 : 1), H, k, TN[k][0] * v * (1 + u), TN[k][1] * v, TN[k][2] * v * (1 - u)]); };
+        const k = sh ? (t < 0.4 ? 3 : t < 0.56 ? 1 : 0) : t < 0.25 ? 1 : t > 0.6 ? 2 : 0, v = (sh ? 0.76 : 1) * (0.84 + r3 * 0.3), u = k === 2 ? 0 : (r2 - 0.5) * 0.2, H = h * (c === 3 ? 0.65 : 1) * (k === 2 ? 1.3 : k === 1 ? 0.85 : 1);
+        const tn = (j) => lerp(TN[k][j], TN[0][j], k === 2 ? r2 * 0.7 : 0) * v;   // (the half-dry grass: each tuft its own share from straw to green, none towards orange)
+        L.push([RM * lerp(1, 0.42, V ? Math.sqrt(RG()) : RG()), x, q[1], z, Math.max(0.6, H * 2) * (0.85 + r * 0.4) * (V ? 1.2 : 1), H, k, tn(0) * (1 + u), tn(1), tn(2) * (1 - u)]); };
       const some = (n, fn) => { for (; n > 0; n--) { const r = RG(); if (n >= 1 || r < n) fn(); } };
       for (let i = 2; i < N - 2; i++) for (const si of [0, 1]) { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], o0 = w + 0.72, o1 = bar - 0.1; let bank = false;
         if (deck(i, side)) { let n = 1; while (n < 4 && deck(Math.max(0, i - n), side) && deck(Math.min(N - 1, i + n), side)) n++;   // (weeds on the earth washed onto a bridge: along the parapet's foot, all over it by the deck's ends)
