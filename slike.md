@@ -42,3 +42,12 @@ Ista mesta, poletje, suho, VISOKA. V igri je zdaj možnost A.
 - `P18-2-meglica-2350-A.jpg` / `P18-2-meglica-2500-A.jpg`: **A**, kot zdaj: meglica sega do ceste in zastre bližnje pobočje kanjona.
 - `P18-2-meglica-2350-B.jpg` / `P18-2-meglica-2500-B.jpg`: **B** (predlog): bližnje pobočje je čisto, meglica ostane globoko v kanjonu, za tretjino šibkejša.
 - `P18-2-meglica-2350-C.jpg` / `P18-2-meglica-2500-C.jpg`: **C**: skoraj brez meglice ob suhem vremenu; v dežju ostane.
+
+## P18, 2. krog: podrobnosti
+»prej« je konec 1. kroga, »potem« konec 2. kroga; ista mesta, poletje, suho, VISOKA, kamera za avtom.
+- `k2-1400-prej.jpg` / `k2-1400-potem.jpg`: stranska cesta in makadamski krak se iztečeta v travo brez ravnih črt, breg ob njiju je osvetljen kot tla; zidovi teras se na koncu izgubijo.
+- `k2-1700-prej.jpg` / `k2-1700-potem.jpg`: pobočja onkraj kanjona z grebeni, grapami in grmovjem namesto gladke ploskve.
+- `k2-1900-prej.jpg` / `k2-1900-potem.jpg`: pobočja onkraj kanjona; apnenec ob jarku v manjših, temnejših krpah.
+- `k2-2200-prej.jpg` / `k2-2200-potem.jpg`: svetlega spodnjega pobočja levo ni več; temnejše skale.
+- `k2-2432-prej.jpg` / `k2-2432-potem.jpg`: razgledišče; globina in barva kanjona.
+- `k2-2600-prej.jpg` / `k2-2600-potem.jpg`: pobočja onkraj kanjona; skale in apnenec desno.
