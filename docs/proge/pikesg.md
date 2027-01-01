@@ -202,6 +202,16 @@ Primerjano z istimi viri na 9 mestih po celi progi (420, 1150, 1900, 2350, 3100,
 
 Spremenjen je samo videz v `js/world-pikesg.js` in `dust` v `js/tracks/pikesg.js`: brez novih slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. V `tests/golden/proge/pikesg.json` se glede na 3. krog spremenita prstni odtis sveta in skupini `-:MeshLambertMaterial` (2 mreži in 12 oglišč manj, karirana trakova starta in cilja) in `-:MeshPhongMaterial` (24 oglišč manj, ravni beli trakovi kontrolnih točk). Na NIZKI (`tools/obremenitev.mjs`) enako kot po 3. krogu: največ 157 klicev risanja in 551,7 tisoč oglišč (`perf`: največ 154 klicev in 627 tisoč oglišč od dovoljenih 176 in 655 tisoč). Videz čaka na potrditev uporabnika.
 
+## P18, 5. krog videza (1. 1. 2027, veja `proge/pikesg-P18-0101`)
+
+Dokončano, kar je po 4. krogu manjkalo (1640, 2640, 3100 in 3700 m od starta; pregledano tudi na NIZKI in v dežju):
+
+1. **Bolj zelena pobočja**: brežine in nasuta pobočja, ki so več let mirna, so zarasla v krpah (šopaste trave, šaši, nizka zelišča; krpe 5 do 30 m). Gola ostanejo prva dva metra ob nasipu, najstrmejši useki in večina tal pod vrhom; sneg je nespremenjen. Podlaga je pokrovnost Sentinel-2 iz razdelka »Realizem: barve tal«: gozd na 2800–3400 m, ~71 % alpskih trav na 3600–4100 m. Razpored posameznih krp je izmišljen, odtenek pa namenoma zelenejši od tam izmerjenega (posnetka sta poznopoletna, trava je takrat sivo rjava), ker so bolj zelena pobočja želja uporabnika.
+2. **Senca pri 3700 m**: pas ob robu ceste v senci ni več temnejši od ceste, tla zunaj njega niso več modrikasta.
+3. **Črta pri 1640 m desno**: zunanje vznožje nasipa se v tonu in osvetlitvi zlije z bankino, brez tanke temne črte.
+
+Spremenjen je samo videz v `js/world-pikesg.js` (barve obstoječih oglišč in senčilnik): brez novih slik, materialov, oglišč in klicev risanja; potek, širina, prečni profil, fizika in trki ostanejo. Golden ni osvežen. Videz čaka na potrditev uporabnika.
+
 ## Vir
 
 - **Pot in višine**: postavitev in višine (`points`, `elev` v `js/tracks/pikes.js`) sta ročno narisani, pomanjšana različica (~6,2 km, ~440 m vzpona) resnične ceste; ne uporabljata podatkov OpenStreetMap ne višinskega modela. Resnične številke (19,99 km, 156 ovinkov, start na 2862 m, vrh na 4301 m) so splošno znana zemljepisna dejstva.
