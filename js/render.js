@@ -5429,9 +5429,12 @@ const Render = (function () {
       return out.setHSL([0.02, 0.05, 0.08, 0.12][Math.floor(u * 7) % 4], Math.min(1, s * 1.25 + 0.15), Math.min(0.6, l * 1.05 + 0.03));
     }
     const hi = Math.max(c.r, c.g, c.b), tint = lawn && hi > 0.4 && hi - Math.min(c.r, c.g, c.b) > hi * 0.12;   // (a light tint, also above 1 where HSL means nothing: ripe wheat, buttercups, heather; dark ploughed soil stays)
-    if (!plant && !soil && !tint && !(s < 0.12 && l > 0.25 && l < 0.8)) return out;   // (winter: plants, soil and grey rock take the snow)
+    if (!plant && !soil && !tint && !(s < 0.12 && l > 0.25 && l < 0.8)) return lawn && ground ? snowTint(out) : out;   // (winter: plants, soil and grey rock take the snow)
     const k = ground ? (plant || soil || tint ? 0.88 : 0.5) : plant ? 0.4 : soil ? 0.6 : 0.3;
-    return out.lerp(_sc.setRGB(0.92, 0.95, 0.99), k);
+    out.lerp(_sc.setRGB(0.92, 0.95, 0.99), k); return lawn && ground ? snowTint(out) : out;
+  }
+  function snowTint(c) {   // a light tint over the picture of snow: only how light it is, never warmer than the snow (the browns and reds of a meadow made it pink)
+    if (c.r <= 0.4 || (c.r <= c.g && c.r <= c.b * 1.01)) return c; const v = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.setRGB(v * 0.99, v, v * 1.02);
   }
   // the average colour of a texture's picture (cached): is it grass?
   const toneOf = new WeakMap(), colOrig = new WeakMap();   // (three r128 textures have no userData; the colour attributes as built)

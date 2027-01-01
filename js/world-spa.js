@@ -1565,8 +1565,8 @@
     const kTex = World.api.ownRnd(() => ownTex(spaListTex())), kMat = World.api.ownRnd(() => tMat.clone()); kMat.color = tMat.color; kMat.map = kTex; kMat.side = THREE.DoubleSide; listje(kMat, false, false);
     { const prej = kMat.onBeforeCompile, gl = (v) => (1 / v).toFixed(3), LI = '{ float liK = 1.0 - smoothstep( 35.0, 90.0, vLi.w );';
       kMat.onBeforeCompile = (sh, r) => {
-        prej(sh, r);
-        sh.fragmentShader = sh.fragmentShader.replace(LI, `bool liZ = vColor.g > vColor.r * 1.12; diffuseColor.rgb *= liZ ? ${gl(kTex.avg)} : ${gl(kTex.avgB)};\n{ float liK = 0.5 - 0.5 * smoothstep( 35.0, 90.0, vLi.w );`)
+        prej(sh, r); sh.uniforms.uLiP = { get value() { return out.seasonKey === 'winter' ? 1.05 : 1.12; } };   // (how green a leaf is: paler under snow, where it passed for bark and turned pink)
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLiP;').replace(LI, `bool liZ = vColor.g > vColor.r * uLiP; diffuseColor.rgb *= liZ ? ${gl(kTex.avg)} : ${gl(kTex.avgB)};\n{ float liK = 0.5 - 0.5 * smoothstep( 35.0, 90.0, vLi.w );`)
           .replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vIndirectFront\s*:\s*vIndirectBack/g, '( liZ ? vIndirectFront * 1.2 : vIndirectFront )').replace(/\(\s*gl_FrontFacing\s*\)\s*\?\s*vLightFront\s*:\s*vLightBack/g, '( liZ ? vLightFront * 0.9 + vLightBack * 0.42 : vLightFront )');
       };
       kMat.customProgramCacheKey = () => 'spaKarte'; }
