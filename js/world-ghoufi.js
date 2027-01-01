@@ -913,7 +913,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
   ${STONY}
   vec4 ghA = texture2D( ghT, ghP / 12.0, ${LB} ), ghB = vec4( vGh.x ), ghC = vec4( vGh.y );
   float ghK = smoothstep( 0.52, 0.6, ( ghB.b * 0.55 + ghC.b * 0.45 ) * 0.7 + ghA.g * 0.36 );
-  vec3 ghV = diffuse * vColor.rgb * 0.911;
+  vec3 ghV = diffuse * vColor.rgb * 0.937;
   diffuseColor.rgb = ghV * ( 0.52 + 0.98 * ghRu.g ) * mix( 1.0, 0.7 + 0.6 * ghC.g, 0.55 );   // (as the ground's own shader does it)
 ${EARTH}
   #if NUM_DIR_LIGHTS > 0
@@ -940,12 +940,16 @@ ${EARTH}
     const A = World.api, y = A.vrGround(x, z), sl = A.vrSlope(x, z), a = ss(0.05, 0.16, sl) * (1 - 0.75 * ss(0.5, 0.8, sl)) * ss(0.2, 0.5, vn(x / 47 + 4.4, z / 47 + 9.2) + 0.12);
     const t = bandAt(y + (vn(x / 31, z / 31) - 0.5) * 1.8 + (vn(x / 11 + 17, z / 11 + 5) - 0.5) * 0.9) * a, c = t > 0 ? [0.16, 0.18, 0.23] : [0.05, 0.115, 0.18], w = 0.09 * ss(0.5, 0.85, sl); for (let q = 0; q < 3; q++) KC[q] = (1 + c[q] * t) * (1 + w * (1 + 0.12 * q)); return KC;   // (Sentinel-2: the canyon's walls are paler and calmer than the ground above them, none is rust-red)
   }
+  /* The shared builder greys the ground evenly within 4 m of the barrier line (trodden, ploughed). On this bare stony ground such places come and go, on the
+     verge and on the land behind it by the same measure, so that the two meet without a step. */
+  const TROD = [0.5, 0.48, 0.4];
+  const trod = (v, dd, x, z) => { const t = ss(4, 0.6, dd) * 0.45, f = t * (0.2 + 0.8 * ss(0.34, 0.68, vn(x / 5.3 + 31.7, z / 5.3 - 12.4))); return v.map((b, j) => (b - TROD[j] * t) / (1 - t) * (1 - f) + TROD[j] * f); };
   function krajAll(ctx, gm) {
     const A = World.api; ctx.root.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const rob = String(o.material.customProgramCacheKey()) === 'ghoufi-rob-lo';
       if (o.material !== gm && !rob && !/^(skala|kamni|rob-ceste)$/.test(o.name)) return; const p = o.geometry.attributes.position, c = o.geometry.attributes.color; if (!c) return;
-      for (let k = 0; k < p.count; k++) { if (c.itemSize === 4 && c.getW(k) < 0.999) continue; const x = p.getX(k), z = p.getZ(k), m = kraj(x, z); let e = 1;
-        if (rob) { const n = A.vrNear(x, z); if (n.i >= 0) e = 1 - 0.075 * ss(0.4, 2.6, Math.abs(n.lat) - A.T.w); }   // (the verge meets the ground, whose light is in its colours, without a step)
-        c.setXYZ(k, c.getX(k) * m[0] * e, c.getY(k) * m[1] * e, c.getZ(k) * m[2] * e);
+      for (let k = 0; k < p.count; k++) { if (c.itemSize === 4 && c.getW(k) < 0.999) continue; const x = p.getX(k), z = p.getZ(k), m = kraj(x, z); let v = [c.getX(k), c.getY(k), c.getZ(k)];
+        if ((rob || o.material === gm) && A.vrDist(x, z) < 18) { const n = A.vrNear(x, z); if (n.i >= 0 && n.dd < 4) v = trod(v, n.dd, x, z); }
+        c.setXYZ(k, v[0] * m[0], v[1] * m[1], v[2] * m[2]);
         if (rob && PAD) { const n = A.vrNear(x, z), q = n.i < 0 ? 9 : past(x, z); if (q < 1 && q > -6) { const o = Math.sign(n.lat) * (1.6 - Math.min(0, q)), a = padAt(x + A.T.nx[n.i] * o, z + A.T.nz[n.i] * o) * ss(-5, -0.4, q) * 0.9;   // (beside a car park its pale trodden gravel runs out over the verge)
           if (a > 0) { const G = ctx.gColAt(x, z), v = [c.getX(k), c.getY(k), c.getZ(k)].map((b, j) => b + ((G[j] * 0.5 + PAVE[j] * 0.5) * [1.0, 1.01, 1.04][j] - b) * a); c.setXYZ(k, v[0], v[1], v[2]); } } } }
       c.needsUpdate = true; });
@@ -978,6 +982,11 @@ ${EARTH}
     const twigs = (n, l) => (w) => { const c = w / 2, go = (x, y, a, L, b, d, li) => { const x1 = x + Math.cos(a) * L, y1 = y + Math.sin(a) * L; g.strokeStyle = ink(32 + Q() * 9, 15, li); g.lineWidth = b; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.25) * L * 0.5, y + Math.sin(a + 0.25) * L * 0.5, x1, y1); g.stroke();
         if (d) for (let e = 0, m = 2 + (Q() < 0.5); e < m; e++) go(x1, y1, a + (Q() - 0.5) * 1.5, L * (0.5 + 0.35 * Q()), b * 0.72, d - 1, li * (1.02 + 0.16 * Q())); else if (Q() < 0.42) { g.fillStyle = ink(52 + Q() * 14, 17, l * (0.84 + 0.3 * Q())); g.beginPath(); g.ellipse(x1, y1, 1.8, 1.1, a, 0, 6.3); g.fill(); } };
       for (let k = 0; k < n; k++) { const t = k / n, a = k * 2.4 + Q() * 0.8; go(c + Math.cos(a) * 3 * Q(), c + Math.sin(a) * 3 * Q(), a, c * (0.43 - 0.2 * t) * (0.8 + 0.4 * Q()), 1.9, 2, l * (0.52 + 0.55 * t) * (0.85 + 0.3 * Q())); } };
+    // a juniper from above: short dense sprays in n rounded lobes, dark between them, the middle ones highest
+    const lobes = (n, hue, sat, l) => (w) => { const c = w / 2;
+      for (let k = 0; k < n; k++) { const t = k / (n - 1), a = k * 2.4 + Q() * 0.5, r = c * 0.66 * Math.sqrt(1 - t), x0 = c + Math.cos(a) * r, y0 = c + Math.sin(a) * r, q = c * (0.27 + 0.07 * Q()), li = l * (0.78 + 0.3 * t) * (0.9 + 0.2 * Q()), h = hue + (Q() - 0.5) * 12;
+        g.fillStyle = ink(h, sat, li * 0.34); g.beginPath(); g.arc(x0, y0, q * 0.94, 0, 6.3); g.fill();
+        for (let i = 0; i < 190; i++) { const u = i / 190, d = Q() * 6.283, p = q * (1 - u) * (0.72 + 0.34 * Q()), e = d + (Q() - 0.5) * 1.3, m = 2.2 + Q() * 2.6, x = x0 + Math.cos(d) * p, y = y0 + Math.sin(d) * p; g.strokeStyle = ink(h + (Q() - 0.5) * 16, sat, li * (0.5 + 0.56 * u) * (0.74 + 0.52 * Q())); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(e) * m, y + Math.sin(e) * m); g.stroke(); } } };
     // foliage in m clumps, each light above and dark below, with gaps between them; the lower ones stand in front
     const leaves = (m, n, hue, sat, l, dab) => (w, h) => { const K = []; for (let k = 0; k < m; k++) { const a = R() * 6.283, r = Math.sqrt(R()) * 0.34; K.push([w * (0.5 + Math.cos(a) * r), h * (0.5 + Math.sin(a) * r), w * (0.09 + R() * 0.08)]); }
       K.sort((a, b) => a[1] - b[1]); for (const [cx, cy, cr] of K) { const P = []; for (let k = 0; k < n; k++) { const a = R() * 6.283, r = Math.pow(R(), 0.6) * cr * (0.9 + 0.35 * Math.sin(a * 5 + cx)); P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85, 0.5 - 0.5 * Math.sin(a) * r / cr]); }
@@ -986,7 +995,7 @@ ${EARTH}
       for (let x = 34; x < w - 4; x += gap) for (const sd of [-1, 1]) { if (R() < ragged) continue; const q = x / w, L = h * 0.5 * Math.pow(Math.sin(Math.PI * (0.13 + 0.8 * q)), 0.55) * (0.86 + R() * 0.18); g.strokeStyle = ink(hue + (R() - 0.5) * 14, sat, l * (0.62 + 0.62 * R()) * (sd < 0 ? 1.12 : 0.9)); g.lineWidth = 3.6; g.beginPath(); g.moveTo(x, h / 2); g.quadraticCurveTo(x + L * 0.45, h / 2 + sd * L * 0.62, x + L * (0.75 + 0.2 * R()), h / 2 + sd * L); g.stroke(); }
       g.strokeStyle = ink(hue - 14, sat, l * 1.35); g.lineWidth = 5; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w - 10, h / 2); g.stroke(); };
     cell('alfa', mop(330, 0.22, 37)); cell('alfa2', mop(290, 0.66, 40)); cell('armoise', cushion(230, 70, 9, 47)); cell('sec', twigs(26, 44)); cell('brins', fan(95, 0.2, 39)); cell('paille', fan(85, 0.68, 42));
-    cell('laurier', leaves(11, 60, 92, 30, 36, 6)); cell('tamaris', leaves(12, 70, 80, 22, 44, 4.4)); cell('fruit', leaves(12, 56, 88, 30, 38, 6)); cell('genevrier', leaves(12, 80, 80, 17, 31, 4));
+    cell('laurier', leaves(11, 60, 92, 30, 36, 6)); cell('tamaris', leaves(12, 70, 80, 22, 44, 4.4)); cell('fruit', leaves(12, 56, 88, 30, 38, 6)); cell('genevrier', lobes(13, 86, 19, 34));
     cell('palme', frond(82, 34, 40, 5.5, 0.02)); cell('seche', frond(36, 38, 46, 7, 0.22));
     cell('tronc', (w, h) => { g.fillStyle = ink(30, 24, 36); g.fillRect(0, 0, w, h); for (let y = 0, r = 0; y < h + 12; y += 9, r++) for (let x = (r % 2) * 11 - 11; x < w + 11; x += 22) { g.fillStyle = ink(31, 26, 40 + R() * 20); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10, y - 9); g.lineTo(x + 20, y); g.lineTo(x + 10, y + 5); g.fill(); g.strokeStyle = ink(26, 26, 20); g.lineWidth = 1.6; g.stroke(); } });
     // empty pixels take their cell's mean colour: no dark fringe in the smaller mip levels
@@ -1030,7 +1039,7 @@ ${EARTH}
     SIZE = Math.max(h, s * 0.6) * 1.2;
     pile(Q, e, -0.03, h * 0.66, k, a0, shade(tint, b * 0.7), shade(tint, b * 0.86), L);
     if (n) pile(Q, e * 0.7, h * 0.3, h, k, a0 + 0.785, shade(tint, b * 0.84), shade(tint, b * 1.08), L);
-    if (FAN[k]) for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n + (R() - 0.5) * 0.5, c = Math.cos(a), d = Math.sin(a), w = s * 0.46; leaf(Q, c * s * 0.06, -0.04, d * s * 0.06, -d * w, c * w, c * s * 0.24, h * (1.12 + R() * 0.2), d * s * 0.24, FAN[k], shade(tint, b * 0.66), shade(tint, b * 1.06), [c * 0.5, 0.86, d * 0.5]); }
+    if (FAN[k]) for (let i = 0; i < n; i++) { const a = a0 + i * 6.283 / n + (R() - 0.5) * 0.5, c = Math.cos(a), d = Math.sin(a), w = s * 0.46; leaf(Q, c * s * 0.06, -0.04, d * s * 0.06, -d * w, c * w, c * s * 0.24, h * (1.12 + R() * 0.2), d * s * 0.24, FAN[k], shade(tint, b * 0.66), shade(tint, b * 0.92), [c * 0.5, 0.86, d * 0.5]); }
     SIZE = 1e9;
   }
   // a crown of leaves, a bush when y0 = 0: n pictures lying over a dome r wide and h tall, light above and dark below
@@ -1041,6 +1050,14 @@ ${EARTH}
       leaf(Q, c * o * j + c * s * w, y - o * w, d * o * j + d * s * w, -d * w, c * w, -c * s * w * 2, o * w * 2, -d * s * w * 2, k, shade(tint, b * (0.56 + 0.42 * t)), shade(tint, b * (0.74 + 0.42 * t)), [c * o * 0.55, 0.72 + 0.4 * s, d * o * 0.55]);   // (light comes through a leaf: none is black on the side away from the sun)
     }
     SIZE = 1e9;
+  }
+  // a juniper, r its radius and h its height: two pyramids of foliage as seen from above, leaves round its sides
+  function juniper(Q, r, h, R) {
+    const t = [1, 1, 0.92], a = R() * 6.28, b = 0.88 + R() * 0.24, L = [(R() - 0.5) * 0.3 * r, (R() - 0.5) * 0.3 * r];
+    FOOT.push([Q.x, Q.y, Q.z, r * 1.2, Q.dx, Q.dz, h * 0.6]); SIZE = h * 1.2;
+    pile(Q, r * 1.05, h * 0.12, h * 0.74, 'genevrier', a, shade(t, b * 0.6), shade(t, b * 0.86), L);
+    pile(Q, r * 0.72, h * 0.48, h, 'genevrier', a + 0.785, shade(t, b * 0.78), shade(t, b * 1.12), L);
+    crown(Q, r * 0.94, h * 0.78, 0, 'genevrier', t, R, 6);
   }
   function plants(ctx) {
     const A = World.api, T = A.T, R = A.rng(4186), W = [1, 1, 1], DRY = [1.05, 1.02, 0.97]; let n = 0;
@@ -1054,12 +1071,25 @@ ${EARTH}
         if (r < 0.56) for (let e = 0, m = 1 + Math.floor(R() * 4); e < m; e++) { const a = R() * 6.28, w = e ? 0.7 + R() * 1.1 : 0, X = x + Math.cos(a) * w, Z = z + Math.sin(a) * w; if (free(X, Z) < 0) continue; const v = 0.7 + R() * 0.7; tussock(stand(X, Z), v, v * (0.5 + R() * 0.2), dry ? 'alfa2' : 'alfa', dry ? DRY : W, R); n++; }
         else if (r < 0.8) { const v = 0.45 + R() * 0.55; tussock(stand(x, z), v, v * (0.42 + R() * 0.16), 'armoise', W, R); n++; }
         else if (r < 0.94 || d < 7) { const v = 0.6 + R() * 0.7; tussock(stand(x, z), v, v * 0.52, 'sec', W, R); n++; }
-        else { const v = 0.6 + R() * 0.6; { const Q = stand(x, z); FOOT.push([x, Q.y, z, v * 1.35, Q.dx, Q.dz, v]); crown(Q, v, v * (1.5 + R() * 0.7), 0, 'genevrier', [1, 1, 0.92], R, 10); n++; } }
+        else { const v = 0.6 + R() * 0.6; juniper(stand(x, z), v, v * (1.5 + R() * 0.7), R); n++; }
       }
       // low dry tufts at the verge's outer edge, on the road's side of the barrier line (the verge's own height); nothing nearer to the asphalt
       for (let q = 0; q < 2; q++) { const p = R(), e = R(), v = 0.32 + R() * 0.34, g = R(); if (p > 0.1 + many * 0.5) continue;
         const o = bar - 0.25 - e * 1.5, x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o; if (o < (T.wAt ? T.wAt(i) : T.w) + 2.2 || ctx.excluded(x, z)) continue; const nr = A.vrNear(x, z); if (nr.i < 0 || nr.dd < -2.6) continue;
         tussock(stand(x, z, ctx.vergeY(i, side, o)), v, v * 0.6, g < 0.6 ? 'alfa2' : 'sec', DRY, R, 2); n++; }
+    }
+    return n;
+  }
+  /* Between them smaller tufts, a hand or two wide (young esparto grass, dry annuals, seedlings of wormwood): most where the larger plants stand too */
+  function tufts(ctx) {
+    const A = World.api, T = A.T, R = A.rng(4197), K = [['alfa2', 0.3], ['alfa', 0.5], ['sec', 0.8], ['armoise', 1]]; let n = 0;
+    for (let s = T.startS - 70; s < T.finishS + 110 && s < T.len - 4; s += 2.4) for (const side of [-1, 1]) {
+      const i = T.idx(s), bar = side > 0 ? T.br[i] : T.bl[i], many = A.sstep(0.3, 0.72, vn(s / 21 + side * 7, 9.3));
+      for (let q = 0; q < 4; q++) {
+        const p = R(), e = R(), a = (R() - 0.5) * 2.4, v = 0.16 + Math.pow(R(), 1.6) * 0.3, g = R(), b = 0.9 + R() * 0.2; if (p > 0.1 + many * 0.42) continue;
+        const o = bar - 1.1 + e * 13, x = T.px[i] + T.nx[i] * side * o + T.nz[i] * a, z = T.pz[i] + T.nz[i] * side * o - T.nx[i] * a, nr = A.vrNear(x, z);
+        if (nr.i < 0 || nr.dd === 0 && Math.abs(nr.lat) < A.T.w + 2.4 || ctx.excluded(x, z) || padAt(x, z) > 0.05 || (RL && bedOut(x, z) < 1) || A.vrSlope(x, z) > 0.8) continue;
+        tussock(nr.dd < 2 ? stand(x, z, ctx.vergeY(nr.i, Math.sign(nr.lat), Math.abs(nr.lat))) : stand(x, z), v, v * 0.5, K.find((c) => g < c[1])[0], [1.04 * b, 1.02 * b, 0.98 * b], R, 0); n++; }
     }
     return n;
   }
@@ -1424,7 +1454,7 @@ ${EARTH}
     ctx.out.ghoufi = { houses: placed.length, caves: nCaves, cliffs: nCliff, wall: nWall, parks: nRiver.parks, stream: nRiver.stream, rn31: nRiver.rn31, service: nRiver.service, pylons: nPow.towers, wires: nPow.wires, palms: np, river: RL ? RL.length : 0, riverMeshes: nRiver.meshes };
     if (World.ext.ghoufiDan) World.ext.ghoufiDan(ctx);   // the race day beside the road (js/world-ghoufi-dan.js)
     // the rock last: every place taken is known by now
-    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx), nTr = oasis(), nEd = edges(ctx);
+    const G0 = ctx.out.ground.children[0], SK = skin(ctx, placed), nSt = stones(ctx, SK); rims(SK); vergeMat(ctx); FLORA.CH = new Map(); FOOT = []; const nPl = plants(ctx) + tufts(ctx), nTr = oasis(), nEd = edges(ctx);
     if (G0) rockMat(G0.material, false);
     Object.assign(ctx.out.ghoufi, { stones: nSt, plants: nPl, palms: nTr[0], fruit: nTr[1], thickets: nTr[2], rock: rockMeshes(ctx, SK, rockMat(World.api.pkGroundMat(), true)), flora: floraMeshes(ctx), edge: nEd, village: Object.assign(nVas, vasMeshes(ctx)) });
     if (G0) krajAll(ctx, G0.material);
