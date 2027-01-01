@@ -227,3 +227,43 @@ Na nastavitvi NIZKA ostanejo krpe in robovi poti kot prej, bilk in raztrganih ro
 **Ostane:** drobne svetle lise na bankini ob asfaltu (450, 2.250 m; izvor ni najden), nekaj svetlih peščenih krp z ostrim robom (1.050 m; 3.450 m za zidom iz gum), enolične servisne ceste (1.050, 3.450 m), migotanje mreže ograj.
 
 Varujeta `tests/browser/bikernieki-videz7.test.mjs` (vse našteto je narisano, bilk ni bliže kot 3 m od asfalta, druga proga nespremenjena) in vrstni red nalaganja v `tests/bikernieki.test.js`.
+
+## Osmi krog: trate po satelitu, bankina, tla, pasti, poti, bližnja drevesa (1. 1. 2027)
+
+Naloga P18, 1. krog. Primerjava igre z dovoljenimi viri na 19 mestih kroga (60, 300, 450, 600, 800, 1.050, 1.250, 1.450, 1.750, 1.925, 2.100, 2.250, 2.420, 2.600, 2.760, 2.860, 3.000, 3.200 in 3.450 m, levo in desno): posnetka Sentinel-2 L2A (27. 6. 2024 in 7. 6. 2026, 10 m), ESA WorldCover 2021, OSM, višina krošenj Meta in WRI, višinski model. Fotografij spet ni bilo mogoče pregledati (Wikimedia Commons zavrača to okolje), zato je vse, kar je manjše od ~10 m (oblika krošenj, zaplate, kolesnice, kamni), **privzeto** po splošnem znanju o borovem gozdu na sipinah. Potek ceste, širine, trki, vožnja in lega predmetov so nespremenjeni.
+
+Največje razlike do resnične proge in kaj je zdaj v igri:
+
+1. **Trate niso bile enake zelene barve.** Satelit kaže na ravnini ob startu napol gole trate (NDVI ~0,3), pri 1.050 m desno 0,42, ob jezeru in gozdu 0,7–0,9; v igri je bila povsod ista živa zelena. Zdaj jih barva mreža suhosti (20 m, 54 × 82 točk, iz obeh posnetkov; samo točke, ki so po WorldCover trava, brez krošenj, dovolj daleč od ceste). Kjer satelit trate ne loči od gozda (ozki pasovi v gozdu), velja srednja suhost.
+2. **Bankina** ima ob asfaltu izhojen peščen rob (prej drobne svetle lise), razen ob robnikih, pasteh in boksih.
+3. **Tla** imajo svojo podlago: v gozdu iglice, mah in goli pesek sipin, na tratah šopi, suha trava in pesek; robovi krp so mehki.
+4. **Pasti**: siv prod (odločitev uporabnika) s kamni, brazdami in plevelom ob robu.
+5. **Poti**: makadam s kolesnicama in travnato sredino, na robovih asfaltnih poti pesek in iglice, pešpoti izhojene po sredini.
+6. **Bližnja drevesa** (do ~70 m od proge) imajo svoje oblike: smreka z visečimi vejami, bor z oranžnim zgornjim deblom in ploščatimi blazinami krošnje, breza z belim deblom. Bori in smreke so jeseni zeleni (prej rumeni in rdeči).
+
+Na nastavitvi NIZKA ostanejo preprosta tla in drevesa; barve trat, peščeni rob in zeleni iglavci so tudi tam.
+
+**Meritve osmega kroga.** Barva trat na sliki igre (rdeča/zelena in modra/zelena), prej → zdaj: 1.050 m levo 0,70/0,44 → 0,94/0,65; 1.050 m desno 0,86/0,35 → 0,89/0,59; 3.200 m levo 0,71/0,41 → 0,78/0,56. Satelit: suhe trate (NDVI 0,3–0,5) ~1,00/0,88, srednje (0,5–0,7) 0,93–0,99/0,77–0,85, zelene (0,7–0,8) 0,85–0,88/0,75–0,77; igra ostaja nekoliko toplejša. Telefon (NIZKA, `tests/browser/perf.test.mjs`): povprečno 166 klicev risanja (največ 202), 373 tisoč oglišč (največ 449 tisoč), JS 2,93 ms na sličico, brez napak. VISOKA, suh dan, tisoč oglišč / klici:
+
+| mesto | prej | zdaj |
+|---|---|---|
+| 60 m | 473 / 105 | 503 / 106 |
+| 450 m | 330 / 113 | 415 / 113 |
+| 800 m | 419 / 106 | 613 / 106 |
+| 1.050 m | 831 / 147 | 926 / 147 |
+| 1.250 m | 505 / 109 | 640 / 109 |
+| 1.925 m | 470 / 114 | 649 / 114 |
+| 2.250 m | 509 / 125 | 812 / 125 |
+| 2.420 m | 524 / 126 | 810 / 126 |
+| 3.200 m | 473 / 115 | 564 / 115 |
+| 3.450 m | 769 / 134 | 788 / 134 |
+
+**Golden** (osveži jure.kopac26, tu ni spremenjen): `tests/golden/perf.json`, `bikernieki`: `calls` 168 → 166, `kverts` 385 → 373, `maxKverts` 456 → 449, `maxCalls` ostane 202, `jsMs` po stroju. `tests/golden/proge/bikernieki.json` se ne spremeni (potek, širina in vožnja so isti).
+
+**Slike:** veja `slike/bikernieki-P18-0101`, deset parov prej/potem (60, 450, 800, 1.050, 1.250, 1.925, 2.250, 2.420, 3.200 in 3.450 m), opis v `slike.md`.
+
+**Zasluge** (vrstica za `README.md`, v ločenem PR; WorldCover, OSM, višine in krošnje so tam že): »Barve trat Biķerniekov (`js/world-bikernieki-videz7.js`): Contains modified Copernicus Sentinel data (2024, 2026): Sentinel-2 L2A, posnetka 27. 6. 2024 in 7. 6. 2026 (prek [Sentinel-2 Cloud-Optimized GeoTIFFs na AWS](https://registry.opendata.aws/sentinel-2-l2a-cogs/)).«
+
+**Ostane:** bližnji levi konec pasti pri 1.925 m je precej ravna črta; gozdna tla so jeseni toplo oranžno rjava; ozki pasovi trave v gozdu imajo privzeto srednjo suhost; oblika dreves, zaplat in kolesnic ni preverjena s fotografijami.
+
+Varuje `tests/browser/bikernieki-videz7.test.mjs` (suha trata ob startu in zelena v zadnjih zavojih, podlaga tal, pasti in poti, oblike bližnjih dreves, zeleni iglavci, NIZKA ostane preprosta, druga proga nespremenjena).

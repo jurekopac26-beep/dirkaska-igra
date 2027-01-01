@@ -67,7 +67,7 @@
     '444444444444444444444444444444444444444333344433332111444444444444444444444444444444444444443333444443332222444444444444444444444444444444444444443333345544433333' +
     '444444444444444444444444444444444444443333346654443444';
   const dry = (x, z) => { const u = clamp((x + 840) / 20, 0, 52.99), v = clamp((z + 1020) / 20, 0, 80.99), i = Math.floor(u), j = Math.floor(v), at = (p, q) => DRY.charCodeAt(q * 54 + p) - 48;
-    return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j) / 9; };
+    return Math.sqrt(lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j) / 9) * 0.95; };   // (the root: the real lawns' red nears their green early, 0.86 of it in a picture at NDVI 0.75, 0.94 at 0.65, 0.97 at 0.55, 1 below 0.5)
   const tint = (d, f) => [lerp(0.94, 1.2, d) * f, lerp(0.99, 0.96, d) * f, lerp(0.96, 1.26, d) * f];   // (over the grass picture, itself a lush green)
   const NEEDLE = [1.2, 0.73, 0.76], MOSS = [0.86, 0.7, 0.6], SAND = [1.5, 1.08, 1.55];   // (the bare dune sand over the same picture; the ground's shader knows it by its red against its green)
 
