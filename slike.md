@@ -13,3 +13,14 @@ Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista k
 - 3600 m: `3600-prej.jpg`, `3600-potem.jpg`: rjavo grmičevje na pobočju nad morjem, zid brez vrzeli.
 - 4400 m: `4400-prej.jpg`, `4400-potem.jpg`: tanke plasti peščenjaka z rastjem na policah.
 - 4600 m (pred ciljem): `4600-prej.jpg`, `4600-potem.jpg`: peščenjak v tankih rdeče rjavih plasteh, globoko modro morje.
+
+## 2. krog (koda `bb0b95251`, prej je 1. krog `580952a08`)
+
+Isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080.
+
+- 860 m: `k2-0860-prej.jpg`, `k2-0860-zdaj.jpg`: šopi trave in nizki grmi segajo do roba asfalta, preproga grmov ima globino in senco med grmi.
+- 1240 m: `k2-1240-prej.jpg`, `k2-1240-zdaj.jpg`: za zidom na strani morja je visoko grmovje z vidnim listjem (prej prazno pobočje).
+- 1620 m: `k2-1620-prej.jpg`, `k2-1620-zdaj.jpg`: razgibana tla ob cesti namesto gladke zelene ploskve.
+- 2720 m: `k2-2720-prej.jpg`, `k2-2720-zdaj.jpg`: na pobočju so listnati grmi, prej gladke kepe.
+- 3420 m: `k2-3420-prej.jpg`, `k2-3420-zdaj.jpg`: police v peščenjaku imajo prst in grme, prej so bile škatle z ravnim zelenim pokrovom.
+- 4400 m: `k2-4400-prej.jpg`, `k2-4400-zdaj.jpg`: police brez temne luknje, rastje v razpokah.
