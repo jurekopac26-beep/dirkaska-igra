@@ -149,9 +149,14 @@
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.flipY = false; return { t, S, b, mean: m.map(v => v / (S * S)) };
   }
   // r: the meadow from above (2.4 m to the tile: blades 6 to 18 cm long lying every way, dark between them, a few broad leaves), g: gravel and grit, b: noise
-  function listPic(S) {   // leaves on a crown: tufts of them one over another, the upper ones lighter, dark gaps between (r); each with its own tint (g)
-    const R = API.rng(5209), li = platno(S, 0.1), ti = platno(S, 0.5), n = 420;
-    for (let q = 0; q < n; q++) { const x = R() * S, y = R() * S, a = R() * 6.283, w = (0.028 + 0.03 * R()) * S, v = 0.2 + 0.62 * q / n + 0.18 * (R() - 0.5); li.pega(x, y, w * 1.25, w * 0.8, a, v * 0.55); li.pega(x - w * 0.12, y - w * 0.16, w, w * 0.56, a, v); ti.pega(x, y, w * 1.25, w * 0.8, a, R()); }
+  // a crown from a car's height: sprigs 12 to 30 cm wide, each a dozen narrow leaves set round its tip, one over another, the lower ones in the dark of the crown (r); every sprig has its own tint (g)
+  function listPic(S) {
+    const R = API.rng(5209), li = platno(S, 0.05), ti = platno(S, 0.5), n = 520;
+    for (let q = 0; q < n; q++) {
+      const x = R() * S, y = R() * S, r = (0.026 + 0.04 * R() * R()) * S, v = 0.14 + 0.62 * q / n + 0.26 * (R() - 0.5), w = R() * 6.283, c = R(), m = 8 + Math.floor(5 * R());
+      li.pega(x, y, r * 0.75, r * 0.75, 0, v * 0.4); ti.pega(x, y, r, r, 0, c);
+      for (let j = 0; j < m; j++) { const t = w + (j + 0.7 * R()) / m * 6.283, l = r * (0.65 + 0.6 * R()); li.pega(x + Math.cos(t) * l * 0.6, y + Math.sin(t) * l * 0.6, l * 0.44, r * 0.15, t, v * (0.66 + 0.6 * R())); }
+    }
     return tex3(S, li.o, ti.o, li.o);
   }
   // the turf from a car's height: tussocks 8 to 50 cm wide, each a tuft of blades bent out from its middle (bright at the tips), one over another, the dark between them
@@ -364,7 +369,7 @@
     const d = x.getImageData(0, 0, c.width, c.height).data; for (let q = 0; q < d.length; q += 4) if (d[q + 3] < 8) { d[q] = 120; d[q + 1] = 30; d[q + 2] = 0; }   // (handed over as numbers: a canvas forgets the colour of what is transparent, and every blade would get a black rim)
     const t = new THREE.DataTexture(new Uint8Array(d.buffer), c.width, c.height, THREE.RGBAFormat); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
   }
-  const LEAF = { breza: [0.31, 0.4, 0.17], rodo: [0.21, 0.28, 0.15], grm: [0.25, 0.34, 0.16] };
+  const LEAF = { breza: [0.25, 0.31, 0.14], rodo: [0.15, 0.19, 0.1], grm: [0.18, 0.235, 0.11] };
   function brezNotranjih(geo, lumps) {   // the lumps of a crown stand one in another: the faces that lie whole inside another lump can never be seen, and are not drawn
     const A = geo.attributes, ix = geo.index, at = (k) => { const v = ix ? ix.getX(k) : k; return [A.position.getX(v), A.position.getY(v), A.position.getZ(v)]; }, nT = (ix ? ix.count : A.position.count) / 3, tr = Array.from({ length: nT }, (_, t) => [at(t * 3), at(t * 3 + 1), at(t * 3 + 2)]);
     const v3 = (a, b) => [b[0] - a[0], b[1] - a[1], b[2] - a[2]], x3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], d3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -389,10 +394,10 @@
     const geo = g.geometry(), q = geo.attributes.color; for (let k = 0; k < n0; k++) q.setXYZ(k, c.getX(k), c.getY(k), c.getZ(k)); brezNotranjih(geo, lumps); geo.computeBoundingSphere(); return geo;
   }
   /* the crowns were smooth green lumps and the stones smooth grey ones: their own materials (one each to this build) take a small picture (the leaves their own, the stones the ground's rock) over the
-     surface, projected from above and from the side in metres: leaves with dark gaps between them, their outline ragged where the crown turns away; grain and
+     surface, projected from above and from the side in metres: leaves with gaps between them, through which the dark under the crown shows, their outline ragged where it turns away; grain and
      lighter lichen on the stones. No geometry or draw call more */
   function povrsina(mat, G, list, low, OWN) {
-    const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(128) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = list ? '0.4' : '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
+    const prev = mat.onBeforeCompile, key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', pic = list ? listPic(low ? 128 : 256) : G.k, f3 = (v) => v.toFixed(3), mean = f3(pic.mean[0]), k = '0.55', V = 'varying vec3 vGpP;\nvarying vec3 vGpN;\n';
     if (list) { OWN.push(pic.t); pic.t.anisotropy = 1; }   // (the crown is ragged where it turns away: nothing there to read finer)
     mat.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(mat, sh, r); sh.uniforms.gpT = { value: pic.t }; if (list) sh.uniforms.gdW = G.w; if (!low) senca5(sh);
@@ -403,8 +408,8 @@
         '  vec3 gn = normalize( vGpN ); float gt = smoothstep( 0.45, 0.75, abs( gn.y ) ), gx = step( abs( gn.z ), abs( gn.x ) );',
         '  vec2 gs = mix( vGpP.xy, vGpP.zy, gx );',
         '  vec3 gk = vec3( 0.0 ); if ( gt < 1.0 ) gk += texture2D( gpT, gs * ' + k + ' ).rgb * ( 1.0 - gt ); if ( gt > 0.0 ) gk += texture2D( gpT, vGpP.xz * ' + k + ' ).rgb * gt; float gl = gk.r / ' + mean + ';',
-        list && !low ? '  vec3 ge = normalize( ( vec4( 0.0, 0.0, 1.0, 0.0 ) * viewMatrix ).xyz ); if ( gl < 1.0 - 1.7 * abs( dot( gn, ge ) ) ) discard;' : '',
-        list ? '  diffuseColor.rgb *= ( 0.27 + 0.73 * gl ) * ( 0.8 + 0.3 * smoothstep( -0.2, 0.8, gn.y ) ) * mix( vec3( 0.84, 0.94, 0.9 ), vec3( 1.24, 1.1, 0.98 ), gk.g );'
+        list && !low ? '  vec3 ge = normalize( ( vec4( 0.0, 0.0, 1.0, 0.0 ) * viewMatrix ).xyz ); if ( gl < max( 0.7, 1.15 - 1.1 * abs( dot( gn, ge ) ) ) ) discard;' : '',
+        list ? '  diffuseColor.rgb *= ( 0.1 + 0.9 * gl ) * ( 0.8 + 0.3 * smoothstep( -0.2, 0.8, gn.y ) ) * mix( vec3( 0.86, 0.94, 0.9 ), vec3( 1.16, 1.07, 0.98 ), gk.g );'
           : '  diffuseColor.rgb *= ( 0.35 + 0.65 * gl ) * mix( vec3( 1.0 ), vec3( 1.2, 1.2, 1.08 ), smoothstep( 0.55, 0.75, gk.b ) * gt );',
         list ? '  if ( gdW > 0.5 ) diffuseColor.rgb = mix( mix( vec3( 0.2, 0.165, 0.125 ), vec3( 0.13, 0.155, 0.09 ), gk.g ) * ( 0.35 + 0.65 * gl ), vec3( 0.75, 0.775, 0.83 ) * ( 0.8 + 0.2 * gl ), smoothstep( 0.3, 0.75, gn.y + 0.7 * ( gk.g - 0.5 ) + 0.25 * ( gl - 1.0 ) ) );' : '',   // (bare twigs and a few dark leaves, snow on what faces up: the painter's mint green is written over)
         '}'].join('\n'));
@@ -423,7 +428,7 @@
   }
   // which of them stands where (the shared builder's place, class of the ground c and random numbers): birches where the land-cover map has trees, mats and bushes on its shrubs, hardly any on the open meadow
   function tree(x, z, c, sp, hgt, wid, col, r2, r3, r4, own) {
-    const t = [0.9 + 0.2 * r3, 0.93 + 0.14 * r2, 0.9 + 0.2 * r4];
+    const h = (r2 * 7.3 + r4 * 3.1) % 1, t = [0.82 + 0.29 * h * h, 0.88 + 0.21 * h * h, 0.82 + 0.22 * h * h];   // (most of them dark, one here and there a third lighter and yellower)
     if (c === 1) return r3 < 0.72 ? [own, 1.9 + 1.5 * r4, 2.4 + 2.2 * r2, t] : r3 < 0.88 ? [own + 2, 1 + 1.3 * r4, 1.5 + 1.5 * r2, t] : [own + 1, 0.6 + 0.6 * r4, 2 + 2.4 * r2, t];
     if (c === 2) return r3 < 0.52 ? [own + 1, 0.55 + 0.6 * r4, 1.9 + 2.8 * r2, t] : r3 < 0.94 ? [own + 2, 0.8 + 1.2 * r4, 1.3 + 1.6 * r2, t] : [own, 1.6 + 1.2 * r4, 2.1 + 1.6 * r2, t];
     return r4 < 0.14 ? [own + 2, 0.5 + 5 * r4, 0.9 + 1.2 * r2, t] : null;
@@ -511,10 +516,10 @@
       const X = p[0] * r * rx, Y = p[1] * r * ry, Z = p[2] * r * rz, f = g * (0.55 + 0.5 * sstep(-0.15, 0.75, Y / ry)) * (0.93 + 0.14 * R()); P.push(x + X * ca - Z * sa, Y + ry * sink, z + X * sa + Z * ca); C.push(0.62 * f, 0.615 * f, 0.605 * f); }
     for (const t of F) I.push(v0 + t[0], v0 + t[1], v0 + t[2]);
   }
-  function stoneGeo(kind) {
-    const P = [], C = [], I = [], R = API.rng(7481 + kind);
+  function stoneGeo(kind, v) {
+    const P = [], C = [], I = [], R = API.rng(kind ? 7481 + kind : 7490 + v);
     if (kind) block(P, C, I, R, 0, 0, 0.62, 0.5, 0.52, 0.45, true);   // (a single block)
-    else for (let k = 0; k < 4; k++) { const a = k * 2.2 + R(), d = k ? 0.26 + R() * 0.3 : 0, r = k ? 0.07 + R() * 0.09 : 0.19; block(P, C, I, R, Math.cos(a) * d, Math.sin(a) * d, r * 1.15, r * 0.8, r * 0.9, 0.32, false); }   // (one of a head's size with three smaller about it)
+    else for (let k = 0, a = R() * 6.283; k < 1 + v; k++, a += 1.2 + R()) { const r = k ? 0.05 + R() * 0.03 : 0.2, d = k ? 0.21 + r + R() * 0.07 : 0; block(P, C, I, R, Math.cos(a) * d, Math.sin(a) * d, r * 1.2, r * (k ? 0.9 : 0.75 + 0.08 * v), r * 0.95, 0.12, !k); }   // (one sunk in the turf to its middle, alone or with a chip or two lying by it)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
     const h = g.toNonIndexed(), A = h.attributes.position.array, N = h.attributes.normal.array;   // (broken lava, not river pebbles: each corner's light half the facet's own)
     for (let k = 0; k < A.length; k += 9) { const a = [A[k + 3] - A[k], A[k + 4] - A[k + 1], A[k + 5] - A[k + 2]], b = [A[k + 6] - A[k], A[k + 7] - A[k + 1], A[k + 8] - A[k + 2]];
@@ -522,11 +527,22 @@
       for (let j = 0; j < 9; j += 3) { const u = [0, 1, 2].map((c) => N[k + j + c] * 0.45 + n[c] / l * 0.55), m = Math.hypot(u[0], u[1], u[2]) || 1; for (let c = 0; c < 3; c++) N[k + j + c] = u[c] / m; } }
     return h;
   }
+  // the builder strews them evenly all along; by the real road they lie in groups with bare turf between: about four in ten stay, half to whole size, every fourth reddish
+  function redkeje(q) {
+    const M = q.instanceMatrix.array, C = q.instanceColor.array, n0 = q.count; let n = 0;
+    for (let i = 0; i < n0; i++) {
+      const e = i * 16, x = M[e + 12] + q.position.x, z = M[e + 14] + q.position.z, h = (k) => hash(Math.round(x * 10) + k * 7919, Math.round(z * 10));
+      if (h(0) > 0.36 + 0.6 * Math.sin(x * 0.071 + 1.3 * Math.sin(z * 0.043)) * Math.sin(z * 0.083 + 1.7 * Math.sin(x * 0.037))) continue;
+      const k = 0.55 + 0.45 * h(1), r = h(2) < 0.24 ? RDECI : SIVI, w = n * 16; for (let j = 0; j < 16; j++) M[w + j] = M[e + j] * (j < 12 ? k : 1); for (let j = 0; j < 3; j++) C[n * 3 + j] = C[i * 3 + j] * r[j]; n++;
+    }
+    q.count = n;
+  }
+  const SIVI = [1.3, 1.3, 1.24], RDECI = [1.25, 1, 0.88];
   function stones(o, G0, S) {   // (and each on its own patch of shade; from SREDNJA up they cast a shadow too)
-    const G = {}, low = LOD.tier === 0, seen = new Set(); let n = 0;
+    const G = {}, low = LOD.tier === 0, seen = new Set(); let n = 0, j = 0;
     for (const q of o.root.children) { if (!q.isInstancedMesh || !q.instanceColor) continue; const c = q.geometry.attributes.position.count, k = c === 297 || c === 207 ? 0 : c === 99 && !q.geometry.index ? 1 : -1; if (k < 0) continue;   // (btPlantGeo's three stones, its boulder)
-      const g = G[k] || (G[k] = stoneGeo(k)); for (const a of ['position', 'normal', 'color']) q.geometry.setAttribute(a, g.attributes[a]); q.geometry.setIndex(g.index); n += q.count;
-      q.castShadow = !low; if (!seen.has(q.material)) { seen.add(q.material); povrsina(q.material, G0, false, low); } S.mesh(q, k ? 0.86 : 0.6, k ? 0.55 : 0.4); }
+      const v = k ? 9 : j++ % 3, g = G[v] || (G[v] = stoneGeo(k, v)); if (!k) redkeje(q); for (const a of ['position', 'normal', 'color']) q.geometry.setAttribute(a, g.attributes[a]); q.geometry.setIndex(g.index); n += q.count;
+      q.castShadow = !low; if (!seen.has(q.material)) { seen.add(q.material); povrsina(q.material, G0, false, low); } S.mesh(q, k ? 0.86 : 0.33, k ? 0.55 : 0.45); }
     return n;
   }
 
