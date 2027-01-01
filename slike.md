@@ -18,22 +18,24 @@ Videz mora potrditi uporabnik. Levo ime je prej, desno potem; isto mesto, ista k
 
 # P18, 2. krog (podrobnosti)
 
-Ista mesta, ista kamera. Prej: konec 1. kroga (`417ad9b7`). Potem: `c5604194` (zadnja commita spremenita samo videz v dežju, zato suhe slike veljajo tudi zanju). Celoten učinek obeh krogov: `<mesto>-prej.jpg` iz 1. kroga ob `<mesto>-potem-k2.jpg`.
+Ista mesta, ista kamera. Prej: konec 1. kroga (`417ad9b7`). Potem: `c5604194` (zadnja commita spremenita samo videz v dežju, zato suhe slike veljajo tudi zanju). Celoten učinek obeh krogov: `<mesto>-prej.jpg` iz 1. kroga ob `k2-<mesto>-potem.jpg`.
 
-- 300 m: `0300-prej-k2.jpg`, `0300-potem-k2.jpg`: rebra v kolesnicah so mehkejša, ne več kot sled traktorja
-- 950 m: `0950-prej-k2.jpg`, `0950-potem-k2.jpg`: mehkejše kolesnice, sence dreves na cesti so manj modre in prehajajo na bankino
-- 1640 m: `1640-prej-k2.jpg`, `1640-potem-k2.jpg`: pobočje levo je gol granitni drobir namesto rumeno zelenega, sence tečejo enako temne čez cesto, nasip in bankino
-- 2150 m: `2150-prej-k2.jpg`, `2150-potem-k2.jpg`: levo ob cesti droben drobir namesto velikih svetlih plošč
-- 2640 m: `2640-prej-k2.jpg`, `2640-potem-k2.jpg`: brežina v ovinku je gola, z žlebiči dežja in sencami dreves, prej sivo zelena
-- 3100 m: `3100-prej-k2.jpg`, `3100-potem-k2.jpg`: vkop desno je gol granit z žlebiči dežja, prej siv z zelenimi lisami
-- 3430 m: `3430-prej-k2.jpg`, `3430-potem-k2.jpg`: klanec med krakoma serpentine ima barvo granita, na zunanji strani ovinka leži droben nasut pesek
-- 3700 m: `3700-prej-k2.jpg`, `3700-potem-k2.jpg`: senca je enako temna na cesti in bankini, prej na cesti precej temnejša in modra
-- 4200 m: `4200-prej-k2.jpg`, `4200-potem-k2.jpg`: cesta in rob imata isti odtenek, prehod je mehkejši
-- 4800 m: `4800-prej-k2.jpg`, `4800-potem-k2.jpg`: brez sledi traktorja, levo ob robu ni več temnih lis
-- 5290 m: `5290-prej-k2.jpg`, `5290-potem-k2.jpg`: vkop desno v barvi granita z žlebiči dežja, drobnejši drobir ob cesti
-- 5630 m: `5630-prej-k2.jpg`, `5630-potem-k2.jpg`: cesta brez belih prog, vkop desno zgoraj z žlebiči dežja
-- 5900 m: `5900-prej-k2.jpg`, `5900-potem-k2.jpg`: nasip desno je brez svetlega pasu in vijolične črte
-- 1640 m, vožnja: `1640-voznja-prej-k2.jpg`, `1640-voznja-potem-k2.jpg`: prah ima barvo preperelega granita, prej rumenkast
-- 680 m, dež: `0680-dez-prej-k2.jpg`, `0680-dez-potem-k2.jpg`: moker makadam ima odtenek tal, prej modro siv
-- 2640 m, dež: `2640-dez-prej-k2.jpg`, `2640-dez-potem-k2.jpg`: cesta, nasip in bankina v istem odtenku, voda v jamah blatna namesto skoraj črna
-- 4450 m, dež: `4450-dez-prej-k2.jpg`, `4450-dez-potem-k2.jpg`: toplejši moker makadam, nasip v barvi ceste
+Za kartico (šest najbolj značilnih parov): 300 m, 1640 m, 2640 m, 3700 m, 5290 m in 2640 m v dežju.
+
+- 300 m: `k2-0300-prej.jpg`, `k2-0300-potem.jpg`: rebra v kolesnicah so mehkejša, ne več kot sled traktorja
+- 950 m: `k2-0950-prej.jpg`, `k2-0950-potem.jpg`: mehkejše kolesnice, sence dreves na cesti so manj modre in prehajajo na bankino
+- 1640 m: `k2-1640-prej.jpg`, `k2-1640-potem.jpg`: pobočje levo je gol granitni drobir namesto rumeno zelenega, sence tečejo enako temne čez cesto, nasip in bankino
+- 2150 m: `k2-2150-prej.jpg`, `k2-2150-potem.jpg`: levo ob cesti droben drobir namesto velikih svetlih plošč
+- 2640 m: `k2-2640-prej.jpg`, `k2-2640-potem.jpg`: brežina v ovinku je gola, z žlebiči dežja in sencami dreves, prej sivo zelena
+- 3100 m: `k2-3100-prej.jpg`, `k2-3100-potem.jpg`: vkop desno je gol granit z žlebiči dežja, prej siv z zelenimi lisami
+- 3430 m: `k2-3430-prej.jpg`, `k2-3430-potem.jpg`: klanec med krakoma serpentine ima barvo granita, na zunanji strani ovinka leži droben nasut pesek
+- 3700 m: `k2-3700-prej.jpg`, `k2-3700-potem.jpg`: senca je enako temna na cesti in bankini, prej na cesti precej temnejša in modra
+- 4200 m: `k2-4200-prej.jpg`, `k2-4200-potem.jpg`: cesta in rob imata isti odtenek, prehod je mehkejši
+- 4800 m: `k2-4800-prej.jpg`, `k2-4800-potem.jpg`: brez sledi traktorja, levo ob robu ni več temnih lis
+- 5290 m: `k2-5290-prej.jpg`, `k2-5290-potem.jpg`: vkop desno v barvi granita z žlebiči dežja, drobnejši drobir ob cesti
+- 5630 m: `k2-5630-prej.jpg`, `k2-5630-potem.jpg`: cesta brez belih prog, vkop desno zgoraj z žlebiči dežja
+- 5900 m: `k2-5900-prej.jpg`, `k2-5900-potem.jpg`: nasip desno je brez svetlega pasu in vijolične črte
+- 1640 m, vožnja: `k2-1640-voznja-prej.jpg`, `k2-1640-voznja-potem.jpg`: prah ima barvo preperelega granita, prej rumenkast
+- 680 m, dež: `k2-0680-dez-prej.jpg`, `k2-0680-dez-potem.jpg`: moker makadam ima odtenek tal, prej modro siv
+- 2640 m, dež: `k2-2640-dez-prej.jpg`, `k2-2640-dez-potem.jpg`: cesta, nasip in bankina v istem odtenku, voda v jamah blatna namesto skoraj črna
+- 4450 m, dež: `k2-4450-dez-prej.jpg`, `k2-4450-dez-potem.jpg`: toplejši moker makadam, nasip v barvi ceste
