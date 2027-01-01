@@ -321,7 +321,7 @@
   }
 
   // (pale, blue-green, yellow-green and bronze crowns among the green ones; h: chance)
-  const TONI = (h) => h < 0.13 ? [1.17, 1.14, 1.08] : h < 0.22 ? [1.16, 1.12, 0.8] : h < 0.25 ? [1.22, 0.97, 0.88] : h < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
+  const TONI = (h) => h < 0.13 ? [1.17, 1.14, 1.08] : h < 0.22 ? [1.16, 1.12, 0.8] : h < 0.25 ? [1.1, 0.96, 0.82] : h < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
   const krosTon = (lit, warm, t) => [lit * (0.84 + warm * 0.2) * t[0], lit * (0.95 + warm * 0.1) * t[1], lit * (1.04 - warm * 0.14) * t[2]];
   function gozd(ctx, TR, dens, LM, LC) {
     const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), O = rng(50613), OV = API.LOD.tier === 0 ? [30, 0.7] : [42, 0.84], G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, low = API.LOD.tier === 0, REACH = low ? 190 : 120;   // (on higher quality dalec() draws the crowns further out)
