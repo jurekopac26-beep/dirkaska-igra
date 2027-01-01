@@ -2957,7 +2957,7 @@
        something of the game stands in their way: from the barriers to 1.1 m behind them (at most 9 m), and to the nearest free place (spotOf). A crown reaches at most 2.5 m
        past the barriers (0.5 m one taller than 16 m: the chase camera flies at about 18 m), for the road's edge to stay in view (lowT). A street's tree that finds no
        place so gets a second try, clipped narrower (a crown of 6.8 m, 15.5 m tall). Where the river lies right behind the barriers (the Neumuehlequai's planes) the trunk
-       stands on the quay wall's top and the crown is shifted out over the water, cut back over the road (leanT), for the camera behind the car to see the car: 9.5 m wide, 16 m tall at most. */
+       stands on the quay wall's top and the crown is shifted out over the water, cut back over the road for the chase camera to see the car (leanT), 18.5 m tall at most. */
     const AV = new Map(); for (const [ax, az, r] of CR.avoidL) { const k = tgK(ax, az); (AV.get(k) || AV.set(k, []).get(k)).push([ax, az, r > 2 ? 2.5 : 0.9]); }
     for (const [x, z] of FUN) { const k = tgK(x, z); (AV.get(k) || AV.set(k, []).get(k)).push([x, z, 5]); }   // (the funicular's bridge: no trunk under its deck)
     const treeOff = (x, z) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [ax, az, r] of AV.get(tgK(x + a * 5, z + b * 5)) || []) { const d = Math.hypot(x - ax, z - az); if (d < r) return d > 0.05 ? [ax + (x - ax) * r / d, az + (z - az) * r / d] : [ax + r, az]; } return [x, z]; };
@@ -2980,7 +2980,7 @@
       if (!lt && hgt > 9 && i >= 0 && dd < 3.5 && !deck) {   // a row on a quay with the river right behind the barriers (the Neumühlequai's planes): on the quay wall's top, the crown out over the water
         const [ax, az] = at(0.7);
         if (isWater(...at(4)) && !inBld(ax, az) && !inSW(ax, az, 0.6) && !tramAt(ax, az, 1.6) && !onSideSt(ax, az) && !crowdNear(ax, az) && !QT.some(([u, v]) => Math.hypot(u - ax, v - az) < 5.5)) {
-          QT.push([ax, az]); lt = [ax, az, clamp(wd, 6.4, 9.5)]; foot = T.hy[i]; top = Math.min(hgt, 16); quay = true; }
+          QT.push([ax, az]); lt = [ax, az, clamp(wd, 6.4, 11.5)]; foot = T.hy[i]; top = Math.min(hgt, 18.5); quay = true; }
       }
       if (!lt && hgt > 6 && i >= 0 && dd < 3.5 && !deck && !isWater(...at(4))) { lt = spotOf(x, z, Math.min(wd, 6.8), 2.5, false); top = Math.min(hgt, 15.5); }   // (a street's row between the barriers and the houses: clipped narrower and under the camera's height before it is left out)
       if (!lt) continue; const ck = tgK(lt[0], lt[1]); (AV.get(ck) || AV.set(ck, []).get(ck)).push([lt[0], lt[1], 1.5]);
