@@ -672,7 +672,7 @@
   }
   /* What is too small to be seen from afar is not drawn there: every triangle carries the size of its stone or plant (SIZE while it is laid out, 1e9 = always
      drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels). */
-  let SIZE = 1e9; const FAR = 0.004;
+  let SIZE = 1e9; const FAR = 0.0044;
   function bySize(c) {
     const n = c.z.length / 3, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => c.z[b * 3] - c.z[a * 3] || a - b), out = {};
     for (const [k, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6], ['s', 3], ['z', 3], ['e', 3]]) if (c[k]) { const a = new Float32Array(n * w), b = c[k]; for (let i = 0; i < n; i++) for (let q = 0; q < w; q++) a[i * w + q] = b[o[i] * w + q]; out[k] = a; }
@@ -823,8 +823,8 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       if (!part) { const L = base + bd.b + bd.r * bd.h, E = poly.filter((v) => Math.abs(v.g - L) < 1e-5); if (E.length === 2) LIP.push({ k, base, v: E.map((v) => lipAt(v, k)) }); }   // (no step here: the terrain itself, in the same material, is the slope of marl)
       const N = poly.length, C = chunk(poly[0].x, poly[0].z), Q = [], hue = [1.11 - 0.06 * bd.u, 0.95 + 0.08 * bd.u, 0.84 + 0.17 * bd.u].map((h) => h + (1 - h) * 0.45 * low[k]);   // (a low outcrop is weathered towards the ground's own tone, a cliff keeps its ochre)
       for (const v of poly) {
-        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, on = ss(0.2, 0.9, e * bd.h), m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1) * on, gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)), t = part ? on * 0.4 * (1 - far) : on * gl * 0.5;   // (gl: a face too gentle to be bare rock stays ground)
-        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl) * (1 - 0.42 * ss(0.24, 0.5, e * bd.h * (1 - bd.r))), l = (1 + (bd.l - 1) * t) * sh;
+        const f = cl((v.g - base - bd.b) / bd.h, 0, 1), e = v.a * amp(k, v.x, v.z), y = v.y + e * bd.h * (Math.min(1, f / bd.r) - f) + 0.02, far = part ? Math.max(ss(0.5, 2.4, (f - bd.r) * bd.h / Math.max(0.2, Math.hypot(v.gx, v.gz))), ss(0.35, 1, (f - bd.r) / (1 - bd.r))) : 0, on = ss(0.2, 0.9, e * bd.h), m = e * (part ? -0.6 + 0.48 * far : 1 / bd.r - 1) * on, gl = part ? 1 : ss(0.55, 1.3, Math.hypot(v.gx + m * v.hx, v.gz + m * v.hz)) * ss(0.1, 0.95, f / bd.r), t = part ? on * 0.4 * (1 - far) : on * gl * 0.5;   // (gl: a face too gentle to be bare rock stays ground)
+        const sh = part ? A.lerp(1, 0.84, ss(0.62, 1, f) * e * B[(k + 1) % B.length].s) : A.lerp(1, A.lerp(1 - 0.36 * e, 1.08, cl(f / bd.r, 0, 1)), gl) * (1 - 0.42 * ss(0.24, 0.5, e * bd.h * (1 - bd.r)) * ss(0, 0.7, f / bd.r)), l = (1 + (bd.l - 1) * t) * sh;
         Q.push([v.x, y, v.z, -(v.gx + m * v.hx), 1, -(v.gz + m * v.hz), v.r * l * (1 + (hue[0] - 1) * t), v.gr * l * (1 + (hue[1] - 1) * t), v.b * l * (1 + (hue[2] - 1) * t), part ? (on * (1 - far) - 1) * ss(0.33, 0.75, Math.hypot(v.gx, v.gz)) : cl(e / 0.3, 0, 1) * gl * on, gl * on, e * bd.h]);
       }
       for (let q = 1; q + 1 < N; q++) {
@@ -932,13 +932,14 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
       for (let s = R() * 0.5; s < len - 0.35;) {
         const q = []; for (let i = 0; i < 12; i++) q.push(R()); const gap = 0.02 + q[0] * 0.035, s1 = Math.min(len, s + (far ? 1.7 + q[1] * 2.2 : 0.6 + q[1] * 0.9 + q[2] * q[2] * 1.5)), a = at(s + gap), b = at(s1 - gap), E = Math.min(a.e, b.e), w = (a.w + b.w) / 2, H = (a.H + b.H) / 2; s = s1; run = mix(run, q[3], 0.5);
         if (E < 0.2 + q[4] * 0.16 || H < 0.35) { col.push(null); continue; }
-        const fa = cl(a.w / w, 0.5, 1.6), fb = cl(b.w / w, 0.5, 1.6), lx = b.x - a.x, lz = b.z - a.z, nar = ((b.dx * fb - a.dx * fa) * lx + (b.dz * fb - a.dz * fa) * lz) / (lx * lx + lz * lz + 1e-6);   // (how much it narrows per metre outwards)
-        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14), nar < 0 ? -0.6 / nar : 9), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], step = Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (step: broken, its upper block well back; a column left out would bare the flat face behind it)
-        if (step) ds.push(Hv * (0.3 + 0.35 * q[8])); else if (J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (!step && J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
+        const fa = cl(a.w / w, 0.5, 1.6) * Math.min(1, 1.25 * a.e / Math.max(a.e, b.e) + 0.15), fb = cl(b.w / w, 0.5, 1.6) * Math.min(1, 1.25 * b.e / Math.max(a.e, b.e) + 0.15), lx = b.x - a.x, lz = b.z - a.z, nar = ((b.dx * fb - a.dx * fa) * lx + (b.dz * fb - a.dz * fa) * lz) / (lx * lx + lz * lz + 1e-6);   // (how much it narrows per metre outwards)
+        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14), nar < 0 ? -0.6 / nar : 9), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], one = Math.max(a.e, b.e) > E * 1.35, step = !one && Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (one: ends of very different height, a single block; step: broken, its upper block well back; a column left out would bare the flat face behind it)
+        if (step) ds.push(Hv * (0.3 + 0.35 * q[8])); else if (!one && J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (!step && !one && J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
         const kind = step ? 0.7 : q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
         for (let i = 0; i < ds.length; i++) { if (!i && ds.length > 1 && kind > 0.84) continue; bl.push([ds[i] - (i ? 0 : up), i + 1 < ds.length ? ds[i + 1] + 0.04 : 9, u * (i + 1 < ds.length ? kind < 0.58 ? 0.94 + (q[8] - 0.5) * 0.1 : 0.4 + q[2] * 0.3 : 1), i]); }
         col.push({ a, b, bl, q, fa, fb });
       }
+      col.forEach((c, i) => { if (!c) return; if (!col[i - 1]) c.fa *= 0.5; if (!col[i + 1]) c.fb *= 0.5; });   // (beside a gap and at the ledge's end a block reaches less far out)
       const front = (c, d, f) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2] * c[f]; return -9; };
       col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb } = c, ti = TINT[Math.floor(q[6] * 5)], mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; let W = null;   // (W: the column's shadow)
         for (const [d0, d1, u, j] of c.bl) {
