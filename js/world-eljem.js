@@ -188,17 +188,16 @@
     for (const x of [0, K]) ejCez(c, ejRelief(256, [[19, 1], [47, 0.9], [110, 0.7]], 2942, 170), x, 0, K, K, 0.6);
     return ejSlika(cv);
   }
-  // the greens' grass (K px = 5 m, tileable; docs/proge/eljem.md, round 9): low tufts with dark gaps between them, green, olive and straw, and trodden bare spots where the earth shows
+  // the greens' grass (K px = 5 m, tileable; docs/proge/eljem.md, round 9): ragged islands of low tufts on trodden earth, grey-green in the middle, olive and straw towards the edge, with dark gaps between them
   function ejTrava(K) {
-    const [cv, c] = ejPlatno(K, K), R = rng(2935), m = K / 5, gol = [], d1 = (a, b) => { const d = Math.abs(a - b); return Math.min(d, K - d); };
+    const [cv, c] = ejPlatno(K, K), R = rng(2935), m = K / 5, F = ejVisine(K, [[5, 1], [11, 0.8], [27, 0.35]], 2935);
     const po = (x, y, r, f) => { for (const ox of [0, K, -K]) for (const oy of [0, K, -K]) { const X = x + ox, Y = y + oy; if (X > -r && Y > -r && X < K + r && Y < K + r) f(X, Y); } };
-    c.fillStyle = 'rgb(106,100,76)'; c.fillRect(0, 0, K, K); c.lineCap = 'round';
-    for (let q = 0; q < 7; q++) { const x = R() * K, y = R() * K, r = (0.2 + 0.8 * R() * R()) * m; gol.push([x, y, r]); po(x, y, r, (X, Y) => { const g = c.createRadialGradient(X, Y, r * 0.15, X, Y, r); g.addColorStop(0, 'rgb(158,136,106)'); g.addColorStop(0.5, 'rgba(148,130,100,0.8)'); g.addColorStop(1, 'rgba(136,122,92,0)'); c.fillStyle = g; c.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
+    c.fillStyle = 'rgb(128,115,95)'; c.fillRect(0, 0, K, K); ejCez(c, ejRelief(256, [[29, 1], [83, 0.9], [128, 0.8]], 2946, 170), 0, 0, K, K, 0.6); c.lineCap = 'round';
     for (let q = 0; q < 1700; q++) {
-      const x = R() * K, y = R() * K, r = (0.06 + 0.11 * R()) * m, a0 = R() * TAU, s = R(), v0 = 0.8 + 0.42 * R(); let b = 9; for (const g of gol) b = Math.min(b, Math.hypot(d1(x, g[0]), d1(y, g[1])) / g[2]); if (R() > b * 1.25 - 0.1) continue;
-      const C = s < 0.62 ? [92, 104, 70] : s < 0.86 ? [118, 117, 82] : [156, 145, 110], n = 13, L = []; for (let k = 0; k < n; k++) L.push([a0 + (k + R()) / n * TAU, r * (0.65 + 0.65 * R()), v0 * (0.72 + 0.56 * R())]);
+      const x = R() * K, y = R() * K, r = (0.06 + 0.11 * R()) * m, a0 = R() * TAU, s = R(), v0 = 0.8 + 0.42 * R(), f = F[Math.floor(y) * K + Math.floor(x)] / 2.15 + (R() - 0.5) * 0.1 - 0.44; if (f < 0) continue;
+      const C = s < f * 3.2 ? [98, 103, 82] : s < 0.72 ? [122, 117, 95] : [156, 146, 122], n = 13, L = []; for (let k = 0; k < n; k++) L.push([a0 + (k + R()) / n * TAU, r * (0.65 + 0.65 * R()), v0 * (0.72 + 0.56 * R())]);
       po(x, y, r * 1.4, (X, Y) => {
-        c.fillStyle = 'rgba(46,46,26,0.5)'; c.beginPath(); c.ellipse(X + r * 0.3, Y + r * 0.25, r * 1.05, r * 0.95, 0, 0, TAU); c.fill(); c.lineWidth = Math.max(1, K / 340);
+        c.fillStyle = 'rgba(50,46,32,0.45)'; c.beginPath(); c.ellipse(X + r * 0.3, Y + r * 0.25, r * 1.05, r * 0.95, 0, 0, TAU); c.fill(); c.lineWidth = Math.max(1, K / 340);
         for (const [a, l, v] of L) { c.strokeStyle = 'rgb(' + C.map(t => Math.min(255, Math.round(t * v))).join(',') + ')'; c.beginPath(); c.moveTo(X + Math.cos(a) * r * 0.12, Y + Math.sin(a) * r * 0.12); c.lineTo(X + Math.cos(a) * l, Y + Math.sin(a) * l); c.stroke(); } });
     }
     return ejSlika(cv);
@@ -875,7 +874,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
         const L = pts.map(([x, z]) => [(x - cx) * ca + (z - cz) * sa, -(x - cx) * sa + (z - cz) * ca]), W = (u, v) => [cx + u * ca - v * sa, cz + u * sa + v * ca];
         const us = L.map(q => q[0]), vs = L.map(q => q[1]);
         const barva = (x, z, iu, iv) => {
-          if (kind) { const t = sstep(0.3, 0.7, n1(x, z)), w = 0.95 + (n2(x, z) - 0.5) * 0.3; return [lerp(0.84, 1.12, t) * w, lerp(0.9, 1.02, t) * w, lerp(0.84, 1.02, t) * w]; }   // (watered grass, dry in patches)
+          if (kind) { const t = sstep(0.3, 0.7, n1(x, z)), w = 0.95 + (n2(x, z) - 0.5) * 0.3; return [lerp(0.9, 1.12, t) * w, lerp(0.94, 1.03, t) * w, lerp(0.92, 1.03, t) * w]; }   // (dry grass, in places still greenish)
           const k = 0.97 + crH(iu, iv, 31) * 0.04 + (n1(x, z) - 0.5) * 0.1; return [0.76 * k, 0.73 * k, 0.72 * k]; };   // (pale slabs: ejTlak)
         for (let iu = Math.floor(Math.min(...us) / cell); iu * cell < Math.max(...us); iu++) for (let iv = Math.floor(Math.min(...vs) / cell); iv * cell < Math.max(...vs); iv++) {
          const kosi = zunaj && [[0, 0], [1, 0], [1, 1], [0, 1], [0.5, 0.5]].some(([a, b]) => naSR(...W((iu + a) * cell, (iv + b) * cell))) ? 6 : 1, ce = cell / kosi;
@@ -886,7 +885,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
           pl = rezi(pl.map(q => W(q[0], q[1])), q => { const n = nrNear(q[0], q[1]); return n.i < 0 ? 1 : zunaj ? n.dd - 0.25 : n.d - T.wAt(n.i) - 0.9; }); if (pl.length < 3) continue;
           let mx = 0, mz = 0; for (const q of pl) { mx += q[0] / pl.length; mz += q[1] / pl.length; }
           if (naSR(mx, mz)) continue;
-          const g = (kind ? zeC : plC).get(mx, mz), m1 = 1 / (kind ? 5 : 4.8), uv = (q) => [((q[0] - cx) * ca + (q[2] - cz) * sa) * m1, (-(q[0] - cx) * sa + (q[2] - cz) * ca) * m1], V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);
+          const g = (kind ? zeC : plC).get(mx, mz), m1 = 1 / (kind ? 5 : 4.8), uv = (q) => [((q[0] - cx) * ca + (q[2] - cz) * sa) * m1 + (kind ? n1(q[0], q[2]) * 0.45 : 0), (-(q[0] - cx) * sa + (q[2] - cz) * ca) * m1 + (kind ? n2(q[0], q[2]) * 0.3 : 0)], V = pl.map(q => [q[0], yP(q[0], q[1]), q[1]]), c0 = barva(mx, mz, iu, iv), C = V.map(q => kind ? barva(q[0], q[2]) : c0);   // (the grass' coordinates bend with the place, so its 5 m do not show as a grid)
           for (let k = 1; k + 1 < V.length; k++) { g.triUp(V[0], V[k], V[k + 1], [C[0], C[k], C[k + 1]], [uv(V[0]), uv(V[k]), uv(V[k + 1])]); nPlo++; }
          }
         }

@@ -489,7 +489,9 @@ Naloga P18, 1. krog. Primerjava z dvema fotografijama z odprto licenco (spodaj, 
 2. **Pločnik z robnikom** (`ejPlocnik`, `PLOC`): od 430 do 1335 m na obeh straneh namesto peska ob asfaltu; robnik iz metrskih kosov, plošče 0,4 m, krpe in razpoke. Je samo slika: ne dvigne se in ne spremeni vožnje. Kjer je robnik, je rob asfalta cel (`out.cestaCelo`, bere ga `js/world-cesta.js`), trava, kamenje in prah pa ne sežejo na pločnik. Pločnik ob amfiteatru je na fotografiji ulice; da se nadaljuje po drugih pozidanih ulicah, je **domneva**. Od 1335 m naprej ga ni, čeprav so hiše ponekod še ob cesti.
 3. **Hiše** (`ejAtlas`, `WALL`, `snov`): prej skoraj vse iz enakega svetlega ometa, na obeh fotografijah mešano. Zdaj je 63 % ometanih (deset odtenkov), 14 % z zgornjim nadstropjem iz rdeče opeke med betonskimi stebri, 13 % iz sivih zidakov, 10 % iz lomljenega kamna; strehe so temnejše od stene na soncu, kot na posnetku iz zraka. Da so v kraju vse štiri vrste, kažeta fotografiji; deleži in katera hiša je iz česa, so **domneva**. Obrisi, višine in vrata so enaki; v stenah iz golih zidakov in opeke so okna prazne odprtine.
 4. **Krošnje** (`ejTreeGeo`, `ejListje`): prej svetlo zelene ploskve, na fotografijah temne gmote z drobnimi svetlejšimi vejicami. Oljke in grmi imajo zdaj temno jedro, drobne vejice in temno vznožje, deblo ima lubje, palme so sivkasto zelene. Oljke in datljeve palme so zimzelene, zato jih letni čas »jesen« ne obarva več oranžno (`noSeason`).
-5. **Zelenice in prazne parcele** (`ejTrava`, `rob`): zelenice imajo travo z golimi mesti namesto enakomerne barve; na praznih parcelah in ob cesti so otoki plevela (663, do 60 cm) in majhni kupi kamenja (168). Oboje je na posnetku iz zraka; mesta so **domneva**.
+5. **Zelenice in prazne parcele** (`ejTrava`, `rob`): zelenice imajo otoke nizke suhe trave z golimi mesti namesto enakomerne barve; na praznih parcelah in ob cesti so otoki plevela (663, do 60 cm) in majhni kupi kamenja (168). Oboje je na posnetku iz zraka; mesta so **domneva**.
+
+**Trava po 1. krogu (popravek):** prva različica je bila preveč živo zelena (park pri 2130 m: 39 % zelenih točk, nasičenost 0,40). Predloga je vrt ob amfiteatru na posnetku iz zraka: otoki nizke trave med golo zemljo, 9 % zelenih točk, nasičenost 0,33, R/B 2,28. Zdaj so v igri otoki sivkasto zelene, olivne in slamnate trave na shojeni zemlji: 9 %, 0,35, R/B 2,51. Koordinate slike se z mestom rahlo ukrivijo (`n1`, `n2` pri `uv`), ker se je vzorec 5 m na NIZKI videl kot mreža. Isto sliko imajo vse tri zelenice (pas ob amfiteatru pri 430 m, vrt pri 690 m, park pri 2130 m), zato so bolj suhe vse tri. Da je trava v parku enaka kot v vrtu ob amfiteatru, je **domneva**. Število kosov in oglišč je enako.
 
 **Izmerjeno** na istih izsekih slik prej in zdaj (SREDNJA, sonce, 1688 × 780; sRGB, v oklepaju R/B v linearnih barvah). Stolpec »V resnici« je izmerjen na fotografijah; osvetlitev ni enaka, zato velja razmerje, ne svetlost.
 
@@ -499,13 +501,13 @@ Naloga P18, 1. krog. Primerjava z dvema fotografijama z odprto licenco (spodaj, 
 | 470 m | tla desno | zemlja ob amfiteatru 1,72 | 235/198/137 (3,29) | 202/170/128 (2,73) |
 | 470 m | pas ob asfaltu | svetel pločnik, sivkast | 235/196/134 (3,44), pesek | 192/172/145 (1,85), pločnik |
 | 545 m | trg pred amfiteatrom | 1,64 | 223/199/169 (1,85) | 223/199/169 (1,85), brez spremembe |
-| 690 m | vrt | zelene površine 1,6–3,6 | 176/156/114 (2,64) | 138/125/82 (2,98) |
+| 690 m | vrt | vrt ob amfiteatru 2,28 | 180/161/118 (2,50) | 160/137/99 (2,80) |
 | 778 m | zgornje nadstropje iz opeke | 3,23–4,25 | 201/192/178 (1,42), omet | 195/135/100 (3,86) |
 | 1000 m | tla levo | zemlja med hišami 1,41 | 233/198/138 (3,18) | 198/167/126 (2,71) |
 | 1000 m | krošnja oljke | 1,98–2,66, temna | 118/132/92 (1,73) | 83/88/61 (1,86) |
 | 1237 m | streha | 1,59–1,77, temnejša od stene | 232/206/176 (1,85) | 208/181/151 (2,01) |
 | 1800 m | stranska ulica | okoli 1,5 | 121/118/104 (1,40) | 130/118/99 (1,81) |
-| 2130 m | park | 1,6–3,6 | 172/158/113 (2,52) | 111/113/67 (2,87) |
+| 2130 m | park | vrt ob amfiteatru 2,28 | 171/160/112 (2,51) | 144/132/94 (2,51) |
 | 2130 m | krošnja oljke | 1,98–2,66, temna | 151/165/102 (2,36) | 105/109/66 (2,66) |
 | 2420 m | tla levo | prazne parcele 1,75–1,93 | 220/182/128 (3,31) | 192/159/118 (2,90) |
 | 2900 m | njiva desno | ni na fotografijah (770 C: 3,5–3,8) | 217/171/114 (4,10) | 189/147/103 (3,80) |
