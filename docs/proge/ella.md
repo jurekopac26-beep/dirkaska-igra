@@ -260,6 +260,8 @@ Na NIZKI in SREDNJI je šop nizek dežnik (5 oglišč, 4 trikotniki) z rastlinam
 
 **Slike** prej in potem z istih mest (14 parov na VISOKI, 3 na NIZKI): veja `slike/ella-P18-0101`, opis v `slike.md`. Videz mora potrditi uporabnik.
 
+**Popravek barve rastja (naloga 96, 1. 1. 2027).** Šopi napol suhe trave ob cesti so bili rjavo oranžni, najbolj pri 1100 m. Zdaj ima vsak tak šop svojo barvo od blede slame do zelene, nobeden ne gre v oranžno; enako ob potokih pod mostovoma. Odtenek spremenjenih pik pri 1100 m: srednji 63 → 68°, najbolj oranžna desetina 53 → 59°. Lega, velikost in število šopov, barve drugih šopov, pas listja in krpe gole zemlje ostanejo. `perf.test.mjs` kot v 1. krogu: 164 klicev in 472 tisoč oglišč na sličico. Zlati posnetek ni osvežen: poleg sprememb 1. kroga se v `world.ella` spremeni samo skupina `ella-rob` (in z njo skupni odtis `world`), število mrež, oglišč in primerkov je enako. Slike prej in potem (750 in 1100 m): veja `slike/96-ella-rastje-0101`.
+
 **Še odprto** (za 2. krog):
 - 2000 m: vrste posevka so majhni šopi na goli zemlji;
 - 3205 m: pravilen vzorec kamnov na opornem zidu;
