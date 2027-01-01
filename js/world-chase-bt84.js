@@ -5,8 +5,8 @@
    the woods and wet hollows had only flat colour on the ground, nothing standing.
    Biķernieki (docs/proge/bikernieki.md: »asfalt z rdeče-belimi robniki; v ovinkih peščeni izletni pasovi, drugod pokošena trava«,
    »borov gozd s smrekovimi sestoji in brezami, na odprtem pokošene trate s peščenimi zaplatami, v mokrih kotanjah visoka trava«;
-   chained on its look's LK.extra, js/world-rbring.js): on the grass edge past the asphalt (never on a kerb, a sand trap or the pits'
-   side) the worn pale sand showing through the mown grass; from ~2 m behind the barriers to ~60 m in the woods the young spruces and
+   chained on its look's LK.extra, js/world-rbring.js): the worn pale sand on the grass edge past the asphalt is drawn in the verge's own
+   colours since (js/world-bikernieki-videz7.js, LK.verge); here from ~2 m behind the barriers to ~60 m in the woods the young spruces and
    pines in low dark cushions with grass tufts at the woods' edge, in the wet hollows the tall grass in tufts; the open mown lawn stays
    mown (only a few low tufts on its sand). All in the builder's own scenery chunks (no draw is added).
    Nothing where another leg's road is nearer, in the builder's excluded places, on a face too steep or far below the road. The terrain,

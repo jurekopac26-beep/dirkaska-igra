@@ -1,13 +1,23 @@
 /* =====================================================================================================================================
-   WORLD — Biķernieki, Latvija: the look from behind the car, seventh round (docs/proge/bikernieki.md, »Sedmi krog«). Nothing is moved and
-   no tree is added: what the shared builder and this track's own files lay out is drawn less smooth.
+   WORLD — Biķernieki, Latvija: the look from behind the car, seventh and eighth round (docs/proge/bikernieki.md, »Sedmi krog« and »Osmi
+   krog«). Nothing is moved and no tree is added: what the shared builder and this track's own files lay out is drawn less smooth.
+   The seventh round:
      - the woods' crowns, the berry mats and the low shrubs get leaves and needles from one small tiling picture, by the place on the plant
        in metres; at a crown's outline the gaps are left out (not on NIZKA), so it ends ragged. Not one vertex more;
      - the bare patches on the lawns and on the forest floor thin out to a ragged edge instead of ending in a seven-sided outline;
      - the paths' and gravel ways' edges are overgrown by the ground beside them, unevenly;
      - the traps' gravel without the wavy stripes; the unmown grassland (OSM natural=grassland, ways 554499898, 554499899, 930687803
        and 1094957610) taller and drier than the mown strips (landuse=grass) beside it.
+   The eighth round:
+     - the lawns and the mown verge as dry or as green as the satellite saw them in June (the grid DRY, 20 m); the verge's first strip worn
+       to the dune sand; the woods' floor sand under needles, with moss;
+     - the ground's own shader (not on NIZKA): needles and cones, moss, blades and tufts, sand grains, all from one small tiling picture;
+     - the traps' gravel in stones with weeds at the rim, the ways with two ruts, a grassy middle and litter at the edges, the forest paths
+       trodden in the middle;
+     - the near trees of js/world-bikernieki.js (bkTree) with boughs, needle cushions, leaves and bark; pines and spruces green in autumn.
    Data: OpenStreetMap (© OpenStreetMap contributors, ODbL), the main API, 2026-12-29; metres, origin = the start line, x east, z south.
+   Contains modified Copernicus Sentinel data (Sentinel-2 L2A, 2024-06-27 and 2026-06-07); ESA WorldCover 10 m 2021 (CC BY 4.0) only to tell
+   the lawns from the woods and the asphalt.
    Its own random streams (the builder's is not drawn from). Loaded after the track's other files.
    ===================================================================================================================================== */
 (function () {
@@ -156,7 +166,7 @@
   const EVER = VTX + `
     if ( aPo.x < 0.5 ? aPo.y > 0.5 : aPo.x < 2.5 ) {
       float mx = max( vColor.r, max( vColor.g, vColor.b ) ), mn = min( vColor.r, min( vColor.g, vColor.b ) ), pi = aPo.x < 0.5 ? aPo.z : aPo.x - 1.0;
-      vColor.rgb = mix( vColor.rgb, mix( vec3( 0.278, 0.572, 0.36 ), vec3( 0.3, 0.55, 0.3 ), pi ) * ( mx + mn ), smoothstep( 0.15, 0.3, ( vColor.r - vColor.b ) / max( mx, 0.001 ) ) );
+      vColor.rgb = mix( vColor.rgb, mix( vec3( 0.28, 0.5, 0.285 ), vec3( 0.29, 0.5, 0.25 ), pi ) * ( mx + mn ), smoothstep( 0.15, 0.3, ( vColor.r - vColor.b ) / max( mx, 0.001 ) ) );
     }`;
   const LOW = (cut) => `
     float a = texture2D( uLeaf, ( vLf.xz + vLf.y * vec2( 0.62, 0.35 ) ) * 0.9 ).r, b = texture2D( uLeaf, ( vLf.zx * vec2( 1.0, -1.0 ) + vLf.y * vec2( -0.5, 0.8 ) ) * 0.47 ).r, lf = a * 0.6 + b * 0.4;
