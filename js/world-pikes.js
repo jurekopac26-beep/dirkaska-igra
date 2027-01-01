@@ -529,7 +529,7 @@
         'diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.07, 0.985, 0.93 ) * dot( vColor, vec3( 0.299, 0.587, 0.114 ) ), vColor, 0.4 ) / max( vColor, vec3( 0.05 ) ), smoothstep( 230.0, 300.0, vSkP.y ) * ( 1.0 - max( skS, smoothstep( 0.0, 0.25, skKi ) ) ) );',
         'diffuseColor.rgb *= mix( skT.r * 1.38 * ( 0.62 + 0.52 * skF ), 0.94 + 0.12 * skF, skS );',
         'diffuseColor.rgb *= mix( mix( vec3( 1.0 ), vec3( 0.84, 0.84, 0.79 ), smoothstep( 0.56, 0.72, skT.b ) ) * mix( vec3( 1.0 ), vec3( 1.06, 0.985, 0.93 ), smoothstep( 0.44, 0.3, skT.b ) ), vec3( 1.0 ), skS );',
-        red ? '{ float skLi = ' + (niz ? 'skT.b' : 'texture2D( uSk, ( skW.y > 0.5 ? skC : skW.x > skW.z ? skA : skB ) * 2.6 + 0.19 ).b') + ', skUp = smoothstep( -0.1, 0.6, normalize( vSkN ).y ), skHi = smoothstep( 150.0, 230.0, vSkP.y ) * ( 1.0 - skS );\n  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.6, 0.61, 0.6 ), 0.85 * skHi * smoothstep( 0.55, 0.62, skLi + 0.06 * skUp ) );\n  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.94, 1.03, 0.62 ), 0.7 * skHi * skUp * smoothstep( 0.34, 0.27, skLi ) * smoothstep( 0.42, 0.5, skT.b ) ); }' : '',   // (P18, 5. krog) lichen on the boulders of the open heights: dark grey crusts and small yellow-green spots of map lichen, mostly on the tops
+        red ? '{ float skLi = ' + (niz ? 'skT.b' : 'texture2D( uSk, ( skW.y > 0.5 ? skC : skW.x > skW.z ? skA : skB ) * 3.6 + 0.19 ).b') + ', skUp = smoothstep( -0.1, 0.6, normalize( vSkN ).y ), skHi = smoothstep( 150.0, 230.0, vSkP.y ) * ( 1.0 - skS );\n  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.8, 0.84, 0.76 ), 0.7 * skHi * smoothstep( 0.62, 0.72, skLi + 0.04 * skUp ) );\n  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.97, 0.92, 0.76 ), 0.5 * skHi * skUp * smoothstep( 0.32, 0.24, skLi ) * smoothstep( 0.46, 0.56, skT.b ) ); }' : '',   // (P18, 5. krog; paler and rarer: naloga 110) lichen on the boulders of the open heights: thin grey-green crusts and a few small ochre spots, mostly on the tops
         '#if NUM_DIR_LIGHTS > 0',
         '  vec3 skL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz * 0.012;',
         '  skE = ( skT.g - ( texture2D( uSk, skA + skL.zy ).g * skW.x + texture2D( uSk, skB + skL.xy ).g * skW.z + texture2D( uSk, skC + skL.xz ).g * skW.y ) ) * 3.2 * ( 1.0 - skS );',
@@ -539,7 +539,7 @@
       if (niz) { s.vertexShader = s.vertexShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;').replace('#include <project_vertex>', '#include <project_vertex>\nvSkO = mvPosition.xyz;');
         s.fragmentShader = pkZamenjaj(s.fragmentShader.replace('varying vec3 vSkP;', 'varying vec3 vSkP;\nvarying vec3 vSkO;'), pkNizkaS); }
     };
-    m.customProgramCacheKey = () => (red ? 'pkSkala2' : 'pkSkala') + (niz ? 'n' : ''); return m;
+    m.customProgramCacheKey = () => (red ? 'pkSkala3' : 'pkSkala') + (niz ? 'n' : ''); return m;
   }
   const plZam = (size) => { const C = new Chunks(size, true), f = C.get; C.get = (x, z) => f.call(C, x + size / 2, z + size / 2); return C; };   // (chunks shifted by half: the start grid lies at 0, 0, where four unshifted chunks meet, each a draw call of its own)
   let plSTx = null;
