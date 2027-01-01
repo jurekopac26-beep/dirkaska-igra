@@ -691,9 +691,12 @@
       // P18: the greens muted towards their own brightness, by the atlas cell (the satellite's tree class along this road is 75/73/62, a grey olive; the crowns were 0.59 : 1 : 0.73). Here and not in the vertex colours: tools/pikes-hribi.mjs tells leaves and grass from things by those. Old snow stays white
       s.vertexShader = s.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
         { float pkC = floor( uv.x * 4.0 ) + 4.0 * floor( uv.y * 2.0 );
-          vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( 0.98, 1.03, 0.82, 0.4 ) : pkC < 5.5 ? vec4( 1.07, 1.005, mix( 0.85, 0.74, smoothstep( 150.0, 240.0, position.y ) ), 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
-          vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) ); }`); };
-    m.customProgramCacheKey = () => (red ? 'pkListje3' : 'pkListje2') + (niz ? 'n' : ''); return m;
+          float pkH = ${red ? 'smoothstep( 170.0, 250.0, position.y )' : '0.0'};
+          vec4 pkU = pkC < 1.5 ? vec4( 0.95, 1.03, 0.98, 0.6 ) : pkC < 2.5 ? vec4( 0.97, 1.03, 0.9, ${red ? '0.6' : '0.0'} ) : pkC < 3.5 ? vec4( 0.0 ) : pkC < 4.5 ? vec4( mix( vec3( 0.98, 1.03, 0.82 ), vec3( 1.06, 1.0, 0.7 ), pkH ), mix( 0.4, 0.82, pkH ) ) : pkC < 5.5 ? vec4( 1.07, 1.005, mix( 0.85, 0.74, smoothstep( 150.0, 240.0, position.y ) ), 0.85 ) : pkC < 6.5 ? vec4( 1.03, 1.01, 0.76, 0.5 ) : vec4( 0.0 );
+          vColor = mix( vColor, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) * pkU.rgb, pkU.a * ( 1.0 - smoothstep( 0.45, 0.7, min( vColor.r, min( vColor.g, vColor.b ) ) ) ) );
+          // above the trees the tufts, mats and willows are pale and dry, about as light as the gravel they stand in (plSlama keeps their vertex colours dark, for the same tool)
+          if ( pkC > 3.5 && pkC < 6.5 ) vColor *= 1.0 + pkH * ( pkC < 4.5 ? 0.5 : pkC < 5.5 ? 0.9 : 0.55 ) * ( 1.0 - smoothstep( 0.35, 0.9, dot( vColor, vec3( 0.3, 0.59, 0.11 ) ) ) ); }`); };
+    m.customProgramCacheKey = () => (red ? 'pkListje4' : 'pkListje2') + (niz ? 'n' : ''); return m;
   }
   // the bank a car drives up (Track.hill): nothing new stands in it higher than 0.42 m (tools/pikes-hribi.mjs ends the soft limit 0.55 m short of whatever does)
   const plNizje = (h) => 0.22 + 0.2 * (1 - Math.exp((0.22 - h) / 0.2));
@@ -871,11 +874,13 @@
     if (plHrib(cx, cz, 4)) return plStara(cx, cy, cz, Math.max(rx, rz), col, (q) => rock0(q, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides));
     rock0(plSlep, cx, cy, cz, rx, ry, rz, rot, col, R, jit, flat, sides); plSkala(cx, cy - 0.4 * ry, cz, rx, 0.54 * (0.4 + (flat == null ? 0.6 : flat)) * ry, rz, rot, col, null, 0.45, Math.max(rx, ry, rz) < 0.6 ? 1 : 0); };
   const ico = (g, x, y, z, r, sy, col, R, jit) => { if (!PL) return ico0(g, x, y, z, r, sy, col, R, jit); if (plHrib(x, z, 4)) return plStara(x, y, z, r, col, (q) => ico0(q, x, y, z, r, sy, col, R, jit)); ico0(plSlep, x, y, z, r, sy, col, R, jit); plSkala(x, y - r * sy, z, r, r * sy * 1.04, r * 0.88, plH3(x, z, 3) * TAU, col, null, 0.35, 1); };
+  const plSneg = (x, z) => Math.min(...pkGCol(x, z)) > 0.56 && pkNear(x, z).dd > 7.2;   // the ground there is under snow (the strip the car can drive up keeps its tufts: def.hills was measured on them)
   function plMatFlat(x, z, rr, col, n, H) {   // a low mat of herbs: cards lying on the ground, each tilted with it
     const b = PL.b.get(x, z);
     for (let i = 0; i < n; i++) { const a = H() * TAU, d = i ? rr * (0.35 + H() * 0.45) : 0, cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, s = rr * (i ? 0.45 + H() * 0.25 : 0.75), t = H() * TAU, ca = Math.cos(t) * s, sa = Math.sin(t) * s, y = (u, v) => pkGround(u, v) + 0.05 + 0.015 * i;
       const p0 = [cx - ca + sa, cz - sa - ca], p1 = [cx + ca + sa, cz + sa - ca], p3 = [cx - ca - sa, cz - sa + ca], y0 = y(p0[0], p0[1]), y1 = y(p1[0], p1[1]), y3 = y(p3[0], p3[1]), e = 0.85 + H() * 0.3, c = plK(col, 1.35 * e), N = [0, 1, 0];
-      const o = [(p0[0] + p1[0]) / 2, (y0 + y1) / 2, (p0[1] + p1[1]) / 2]; plQ(b, 6, o, [(p1[0] - p0[0]) / 2, (y1 - y0) / 2, (p1[1] - p0[1]) / 2], [p3[0] - p0[0], y3 - y0, p3[1] - p0[1]], N, N, N, N, c, c, c, c, H() < 0.5); }
+      const zr = H() < 0.5; if (plSneg(cx, cz)) continue;   // (none on the snow)
+      const o = [(p0[0] + p1[0]) / 2, (y0 + y1) / 2, (p0[1] + p1[1]) / 2]; plQ(b, 6, o, [(p1[0] - p0[0]) / 2, (y1 - y0) / 2, (p1[1] - p0[1]) / 2], [p3[0] - p0[0], y3 - y0, p3[1] - p0[1]], N, N, N, N, c, c, c, c, zr); }
   }
   const pkTundra = (y) => (0.16 + 0.44 * sstep(266, 236, y) + 0.64 * sstep(282, 334, y)) * sstep(408, 364, y);   // (krog 16: the share of tundra by height, as in the ground's shader)
   function plOb(T, excluded) {   // the ground beside both roads by height, as on the real mountain: dry grass, seedlings and kinnikinnick mats under the trees; at the treeline wind-pruned spruce mats and willow, thinning out over ~50 m of climb
@@ -897,7 +902,7 @@
         else if (u < 0.76 && !far && Math.abs(o) > 9.5) { plCon(x, y - 0.05, z, 0.9 + H() * 1.3, 0.36 + H() * 0.25, 0.05, plK(sml, 1.05 + H() * 0.35), 1, 0); st.mlade++; }
         continue; }
       const q = 1 - pkTundra(y);   // the tundra
-      if (cl > 0.42 && u < 0.62 - 0.4 * q) { const n = 1 + Math.floor(H() * 3), c = plK(gc, 0.9); for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2.6, kz = z + (H() - 0.5) * 2.6; plTuft(b, 5, kx, pkGround(kx, kz), kz, 0.15 + H() * 0.11, 0.12 + H() * 0.1, plK([lerp(sedge[0], c[0], 0.6), lerp(sedge[1], c[1], 0.6), lerp(sedge[2], c[2], 0.6)], (1.4 + H() * 0.45) * (1 + 0.3 * q)), 3, H, 0.7); } st.trava++; }
+      if (cl > 0.42 && u < 0.62 - 0.4 * q) { const n = 1 + Math.floor(H() * 3), c = plK(gc, 0.9); for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2.6, kz = z + (H() - 0.5) * 2.6; if (plSneg(kx, kz)) continue; plTuft(b, 5, kx, pkGround(kx, kz), kz, 0.15 + H() * 0.11, 0.12 + H() * 0.1, plK([lerp(sedge[0], c[0], 0.6), lerp(sedge[1], c[1], 0.6), lerp(sedge[2], c[2], 0.6)], (1.4 + H() * 0.45) * (1 + 0.3 * q)), 3, H, 0.7); } st.trava++; }
       else if (u < 0.74 - 0.3 * q) { plMatFlat(x, z, 0.4 + H() * 0.6, plK(H() < 0.7 ? [lerp(0.32, 0.5, q), lerp(0.33, 0.45, q), lerp(0.17, 0.31, q)] : [lerp(0.42, 0.52, q), lerp(0.33, 0.44, q), lerp(0.2, 0.32, q)], 0.8 + H() * 0.3), 2, H); st.blazine++; }
       else if (!far && u > 0.8) { const n = 2 + Math.floor(H() * 3), v = 0.85 + H() * 0.3; for (let k = 0; k < n; k++) { const kx = x + (H() - 0.5) * 2, kz = z + (H() - 0.5) * 2, r = 0.1 + H() * H() * 0.3; plSkala(kx, pkGround(kx, kz) - r * 0.3, kz, r * (0.9 + H() * 0.4), r * (0.55 + H() * 0.4), r, H() * TAU, [0.6 * v, 0.5 * v, 0.45 * v], null, 0.8, true); } st.kamni++; }
     }
@@ -5486,7 +5491,7 @@
         } else if (above && r < 0.45) {   // alpine grass tufts along the verge
           const [x, z] = onSide(s, side, 0.6 + R() * 5); if (pkNear(x, z).dd < 0.3 || excluded(x, z)) continue;
           const y = pkGround(x, z), g = noShadow(x, z), col = tuftC[Math.floor(R() * 3)];   // (small: their shadows are a pixel or two)
-          if (PL) { const H = plH(x, z, 5189); const d = sstep(270, 330, y); plTuft(PL.b.get(x, z), 5, x, y, z, 0.42 + H() * 0.2, (0.4 + H() * 0.3) * (1 - 0.4 * d), [lerp(col[0] * 0.85, 0.85, d), lerp(col[1] * 0.85, 0.72, d), lerp(col[2] * 0.85, 0.46, d)], 4, H, 0.55 + 0.35 * d); }
+          if (PL) { const H = plH(x, z, 5189); const d = sstep(270, 330, y); if (!plSneg(x, z)) plTuft(PL.b.get(x, z), 5, x, y, z, 0.42 + H() * 0.2, (0.4 + H() * 0.3) * (1 - 0.4 * d), [lerp(col[0] * 0.85, 0.85, d), lerp(col[1] * 0.85, 0.72, d), lerp(col[2] * 0.85, 0.46, d)], 4, H, 0.55 + 0.35 * d); }
           for (let q = 0; q < 2; q++) cone(PL ? { tri() {}, triO() {}, triON() {} } : g, x + (R() - 0.5) * 0.6, y, z + (R() - 0.5) * 0.6, 0.12 + R() * 0.1, 0.35 + R() * 0.4, 4, vary(col, R, 0.12), [col[0] * 1.25, col[1] * 1.2, col[2] * 1.1], R() * TAU);
         }
         if ((above && R() < 0.34) || (boulderPark && R() < 0.5) || (!above && R() < 0.05)) {   // granite boulders (rounded, split blocks, slabs), big ones in Boulder Park
