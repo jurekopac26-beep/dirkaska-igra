@@ -35,3 +35,11 @@ Isto mesto, ista kamera za avtom, suh dan, VISOKA, 1920 × 1080.
 - 3290 m: `k3-3290-prej.jpg`, `k3-3290-zdaj.jpg`: rob granita in police peščenjaka zarasli, desna bankina brez vrst.
 - 3600 m: `k3-3600-prej.jpg`, `k3-3600-zdaj.jpg`: na pobočju okrogli grmi, prej proge v smeri pogleda.
 - 3800 m: `k3-3800-prej.jpg`, `k3-3800-zdaj.jpg`: pobočje enakomerno poraslo, oranžne plošče ni več.
+
+## P31: vreme »Spreminjajoče« (dež med dirko)
+
+Posneto med pravo dirko v začasnem skupnem drevesu z vejo `vreme/changing-P30-0101` (3b188ed6a). Koda: b8b178076.
+
+- 1200 m (0,26 dirke, še suho): `p31-1200-suho.jpg`
+- 2060 m (0,44 dirke, dež, mokra cesta): `p31-2060-dez.jpg`
+- 2540 m (0,55 dirke, rahel dež s soncem in mavrico): `p31-2540-dez.jpg`
