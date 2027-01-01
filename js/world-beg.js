@@ -79,7 +79,9 @@ const Beg = (() => {
   // a posed person (js/world-ljudje.js) is now at (x, y, z) facing w; returns its agent when it is out of its place (or gone), else null
   function clovek(W, p, x, y, z, w) {
     const b = W && W.begi; if (!b) return null;
-    let a = p.beg; if (!a || a.b !== b) { a = p.beg = agent(x, y, z, w, null); a.b = b; b.all.push(a); gridIn(b, a); return null; }
+    let a = p.beg; if (!a || a.b !== b) { a = p.beg = agent(x, y, z, w, null); a.b = b; b.all.push(a); gridIn(b, a);
+      for (const k of b.near || []) if (level(k, y) && hit(k, x, z, M_HIT)) { stir(b, a); a.hid = true; a.st = 2; b.gone++; return a; }   // (seen for the first time with a car there already: a moment picked in the replay)
+      return null; }
     a.x0 = x; a.y0 = y; a.z0 = z; a.w0 = w; if (key(cellOf(x), cellOf(z)) !== a.k) { gridOut(b, a); gridIn(b, a); }
     if (!a.st && !a.hid) { a.x = x; a.y = y; a.z = z; a.w = w; return null; }
     return a;
