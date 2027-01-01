@@ -546,6 +546,57 @@
   // (render-svetloba's lift of dark colours to a least brightness, point by point, made the far slopes' dark scrub as light as the grass round it: there the slope is lifted as a whole, by its mean, as Tapini's pictures are)
   const KRDVIG = /(#include <emissivemap_fragment>)\n#ifndef SV_LOW\n\tif \( uSvF > 0\.0 \) \{[^}]*\}\n#endif/;
   // (near by the map's greens drawn together to one: its deepest ones were teal beside the slope's own; its bare ground duller, or it lay there as pale sheets)
+  // (round 20: the museum and the café built as the plateau's houses are: a plinth of limestone blocks, plaster that is darker at its foot and under the eaves, a door and windows with a frame and
+  // shutters of dark wood; the museum under rows of grey tiles with their ends along the eaves. All in the landmarks' one mesh, no signs, no names; within the old walls' outline but for the eaves)
+  function krHisa(gm, h) {
+    const { x, z, hd, sd, L, W, H, y, tla, big, col } = h, c = Math.cos(hd), s = Math.sin(hd), X = L / 2, Z = W / 2, R = rng(h.seed), inn = [x, y + H / 2, z], yE = y + H;
+    const les = [0.34, 0.2, 0.165], lesT = [0.235, 0.145, 0.125], lesS = [0.43, 0.27, 0.225], kam = [0.57, 0.57, 0.55], x3 = (q, k) => [q[0] * k, q[1] * k, q[2] * k];
+    const P = (u, v, q) => [x + u * c - v * s, q, z + u * s + v * c];
+    // (a point on wall w (0 to the road, 1 from it, 2 the end met first, 3 the other), t along it, d out of it, at height q)
+    const st = (w, t, d, q) => w < 2 ? P(t, (w ? 1 : -1) * sd * (Z + d), q) : P((w > 2 ? 1 : -1) * (X + d), t, q);
+    const pl = (w, t0, t1, q0, q1, d, a, b) => gm.quadO(st(w, t0, d, q0), st(w, t1, d, q0), st(w, t1, d, q1), st(w, t0, d, q1), a, inn, undefined, b ? [a, a, b, b] : undefined);
+    const kv = (w, t0, t1, q0, q1, d, a, top) => { const q = st(w, (t0 + t1) / 2, 0, (q0 + q1) / 2); pl(w, t0, t1, q0, q1, d, a);   // (a block that stands d out of the wall)
+      gm.quadO(st(w, t0, 0, q1), st(w, t1, 0, q1), st(w, t1, d, q1), st(w, t0, d, q1), top || a, q); gm.quadO(st(w, t0, 0, q0), st(w, t1, 0, q0), st(w, t1, d, q0), st(w, t0, d, q0), x3(a, 0.6), q);
+      for (const t of [t0, t1]) gm.quadO(st(w, t, 0, q0), st(w, t, d, q0), st(w, t, d, q1), st(w, t, 0, q1), x3(a, 0.9), q); };
+    const okno = (w, t, b, wd, hg, krila) => { const a = wd / 2;
+      pl(w, t - a - 0.1, t + a + 0.1, b - 0.1, b + hg + 0.12, 0.03, les); pl(w, t - a, t + a, b, b + hg, 0.045, [0.15, 0.19, 0.21], [0.24, 0.3, 0.33]); pl(w, t - a, t + a, b + hg - 0.16, b + hg, 0.055, [0.07, 0.085, 0.09]);
+      pl(w, t - 0.035, t + 0.035, b, b + hg, 0.065, lesS); pl(w, t - a, t + a, b + hg * 0.64, b + hg * 0.64 + 0.06, 0.065, lesS); kv(w, t - a - 0.16, t + a + 0.16, b - 0.2, b - 0.1, 0.13, kam);
+      if (krila) for (const q of [-1, 1]) { const m = t + q * (a + 0.12 + wd * 0.25), f = wd * 0.25 - 0.01, k = 0.92 + R() * 0.16; kv(w, m - f, m + f, b - 0.04, b + hg + 0.04, 0.05, x3(lesS, k));
+        for (const e of [0.16, 0.8]) pl(w, m - f, m + f, b + hg * e, b + hg * e + 0.09, 0.062, lesT); } };
+    const vrata = (w, t, b, wd, hg) => { const a = wd / 2; pl(w, t - a - 0.14, t + a + 0.14, b, b + hg + 0.16, 0.085, lesT); pl(w, t - a, t + a, b, b + hg, 0.095, les, x3(les, 0.8)); pl(w, t - a, t + a, b + hg - 0.13, b + hg, 0.1, x3(les, 0.45));
+      for (let k = 1; k < 6; k++) { const q = t - a + wd * k / 6, e = k === 3 ? 0.022 : 0.012; pl(w, q - e, q + e, b, b + hg, 0.105, x3(les, 0.5)); }
+      kv(w, t - a - 0.5, t + a + 0.5, b - 0.5, b, 0.9, [0.6, 0.6, 0.58], [0.68, 0.68, 0.66]); };
+    for (let w = 0; w < 4; w++) {
+      const a = w < 2 ? X : Z, n = Math.round(a * 2 / 1.5), yT = yE + (big ? 0.2 : 0), g = []; for (let k = 0; k <= n; k++) { const q = st(w, -a + 2 * a * k / n, 0.1, 0); g.push(tla(q[0], q[2])); }
+      const hp = Math.min(Math.max(y + 0.4, Math.max(...g) + 0.28), y + 1.05), lo = Math.min(...g) - 0.3;
+      // the plinth: joints' dark face, its blocks laid in rows
+      pl(w, -a - 0.05, a + 0.05, lo, hp, 0.05, [0.33, 0.33, 0.32]); gm.quadO(st(w, -a - 0.07, 0, hp), st(w, a + 0.07, 0, hp), st(w, a + 0.07, 0.07, hp), st(w, -a - 0.07, 0.07, hp), x3(kam, 1.15), st(w, 0, 0, hp - 1));
+      const nr = Math.max(1, Math.ceil((hp - lo) / 0.36)), rh = (hp - lo) / nr;
+      for (let r = 0; r < nr; r++) for (let t = -a - 0.07 - (r % 2) * 0.35; t < a;) { const e = t + 0.55 + R() * 0.5, t0 = Math.max(t, -a - 0.07), t1 = Math.min(e, a + 0.07), k = 0.84 + R() * 0.3; if (t1 - t0 > 0.1) pl(w, t0, t1 - 0.035, lo + r * rh + 0.03, lo + (r + 1) * rh, 0.07, x3(kam, k * 0.94), x3(kam, k)); t = e; }
+      // the plaster: splashed and damp at the foot, in the eaves' shade at the top, a little uneven
+      const ys = [hp, hp + 0.3, hp + 1, yT - 0.95, yT - 0.35, yT], ks = [0.7, 0.86, 1, 1, 0.84, 0.62], kk = ys.map(() => Array.from({ length: n + 1 }, () => R()));
+      for (let r = 0; r < 5; r++) for (let k = 0; k < n; k++) { const t0 = -a + 2 * a * k / n, t1 = t0 + 2 * a / n, C = (i, j) => x3(col, ks[i] * (1 + (kk[i][j] - 0.5) * (i < 2 ? 0.16 : 0.05)));
+        gm.quadO(st(w, t0, 0.015, ys[r]), st(w, t1, 0.015, ys[r]), st(w, t1, 0.015, ys[r + 1]), st(w, t0, 0.015, ys[r + 1]), col, inn, undefined, [C(r, k), C(r, k + 1), C(r + 1, k + 1), C(r + 1, k)]); }
+      const b = Math.max(y + 1.05, hp + 0.35);
+      if (big && !w) { vrata(w, 0, Math.max(y + 0.12, g[n >> 1] + 0.12), 1.7, 2.35); for (const t of [-4.4, -2.35, 2.35, 4.4]) okno(w, t, b, 0.95, 1.35, true); }
+      else if (big) for (const t of w < 2 ? [-3.9, 0, 3.9] : [0]) okno(w, t, b, 0.95, 1.2, true);
+      else if (w < 2) { vrata(w, -2.6, Math.max(y + 0.12, g[1] + 0.12), 1.0, 2.1); for (const t of [-0.4, 2.3]) okno(w, t, y + 0.95, 1.9, 1.3); } else okno(w, 0, y + 0.95, 1.5, 1.3);
+    }
+    if (!big) return;
+    // the museum's roof: dark boards below, grey tiles in rows from the ridge to the eaves
+    const XL = X + 0.45, ZL = Z + 0.5, hR = 2.05, S = (q, u, t, up) => P(u, q * ZL * (1 - t), yE + hR * t + up), pod = [x, yE - 3, z], nad = [x, yE + 9, z], nt = Math.round(2 * XL / 0.34);
+    for (const q of [-1, 1]) {
+      gm.quadO(S(q, -XL, 0, 0), S(q, XL, 0, 0), S(q, XL, 1, 0), S(q, -XL, 1, 0), [0.235, 0.23, 0.225], pod, undefined, [[0.22, 0.215, 0.21], [0.22, 0.215, 0.21], [0.26, 0.255, 0.25], [0.26, 0.255, 0.25]]);
+      gm.quadO(S(q, -XL, 0, -0.1), S(q, XL, 0, -0.1), S(q, XL, 1, -0.1), S(q, -XL, 1, -0.1), x3(lesT, 0.8), nad);   // (the eaves' underside)
+      gm.quadO(S(q, -XL, 0, -0.13), S(q, XL, 0, -0.13), S(q, XL, 0, 0.02), S(q, -XL, 0, 0.02), lesT, [x, yE, z]);
+      for (let k = 0; k < nt; k++) { const u0 = -XL + 2 * XL * (k + 0.16) / nt, u1 = u0 + 2 * XL / nt * 0.66, f = 0.88 + R() * 0.24, a = [0.375 * f, 0.37 * f, 0.362 * f];
+        gm.quadO(S(q, u0, -0.008, 0.07), S(q, u1, -0.008, 0.07), S(q, u1, 1, 0.07), S(q, u0, 1, 0.07), a, pod, undefined, [x3(a, 0.9), x3(a, 0.9), x3(a, 1.05), x3(a, 1.05)]);
+        gm.quadO(S(q, u0, -0.008, -0.03), S(q, u1, -0.008, -0.03), S(q, u1, -0.008, 0.07), S(q, u0, -0.008, 0.07), x3(a, 1.25), [x, yE, z]); }
+      for (const e of [-1, 1]) gm.quadO(S(q, e * XL, 0, -0.14), S(q, e * XL, 0, 0.09), S(q, e * XL, 1, 0.09), S(q, e * XL, 1, -0.14), lesT, [x, yE, z]);
+    }
+    box(gm, x, yE + hR, z, 2 * XL, 0.2, 0.34, hd, [0.35, 0.345, 0.34], [0.42, 0.415, 0.41]);
+    for (const w of [2, 3]) { const d = 0.015, yk = yE + 0.2, t = x3(col, 0.62); gm.triO(st(w, -Z, d, yk), st(w, Z, d, yk), st(w, 0, d, yE + hR - 0.1), x3(col, 0.72), inn, x3(col, 0.72), t); pl(w, -Z, Z, yE + 0.14, yE + 0.26, 0.05, lesT); pl(w, -0.08, 0.08, yE + 0.26, yE + hR - 0.15, 0.05, lesT); }
+  }
   const KRRIM = [0.82, 0.83, 0.86];   // (round 19: how much darker the outer rim of the verge is, so that it doesn't stand against the slope as a pale ribbon)
   const KRHUE = 'krKc = mix( krKc * vec3( 0.84, 0.84, 0.74 ), mix( krKc, dot( krKc, vec3( 0.299, 0.587, 0.114 ) ) * vec3( 0.87, 1.12, 0.56 ), 0.6 ), krKg );\n';
   function krPob(m, kind, D, U) {   // the cover of the slopes (round 6) in the ground's own shader, from the world's position (no plants, no vertices), by the look's pob: 'tla' the ground:
@@ -1486,11 +1537,12 @@
           const [lo, hi] = under(Lb, Wb, 0), vt = Wb / 2 + 1.8, [loT, hiT] = big ? [lo, hi] : under(Lb, 3.4, vt);
           const y = Math.max(y0, hi - 1.6, big ? -1e9 : hiT - 0.05), yb = Math.min(y - 2.2, lo - 0.15);   // (the walls' foot under the ground all round; the café's terrace out of it)
           box(gm, x, yb, z, Lb, y + H - yb, Wb, hd, col, col);
-          if (big) gable(gm, x, y + H, z, Lb + 0.8, Wb + 0.8, 2.0, hd, [0.36, 0.33, 0.32], col);
-          else { box(gm, x, y + H, z, Lb + 0.4, 0.25, Wb + 0.4, hd, [0.58, 0.56, 0.52], [0.58, 0.56, 0.52]);
+          krHisa(gm, { x, z, hd, sd, L: Lb, W: Wb, H, y, tla: caGround, big, col, seed: LK.seed + 41 + nMarks });
+          if (!big) { box(gm, x, y + H, z, Lb + 0.4, 0.25, Wb + 0.4, hd, [0.58, 0.56, 0.52], [0.58, 0.56, 0.52]);
             const tx = x + T.nx[i] * sd * vt, tz = z + T.nz[i] * sd * vt, dk = [0.5, 0.4, 0.3], tb = Math.min(y - 2.4, loT - 0.15);   // the terrace on the far side from the road, its railing
             box(gm, tx, tb, tz, Lb, y + 0.1 - tb, 3.4, hd, [0.6, 0.6, 0.58], dk);
-            box(gm, tx + T.nx[i] * sd * 1.65, y + 0.1, tz + T.nz[i] * sd * 1.65, Lb, 0.95, 0.08, hd, dk, dk); }
+            const ox = tx + T.nx[i] * sd * 1.65, oz = tz + T.nz[i] * sd * 1.65; for (const q of [0.45, 0.9]) box(gm, ox, y + 0.1 + q, oz, Lb, 0.07, 0.07, hd, dk, dk);   // (round 20: posts and rails, it was one board)
+            for (let k = 0; k <= 5; k++) { const u = (k / 5 - 0.5) * (Lb - 0.1); box(gm, ox + c * u, y + 0.1, oz + s * u, 0.09, 0.95, 0.09, hd, dk, dk); } }
           for (let k = 0; k < (big ? 3 : 4); k++) { const a = RM() * TAU, d = r + 1 + RM() * 2, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (vrNear(px, pz).dd < 1.5 || excluded(px, pz)) continue; person(px, pz, RM() * TAU); }
         }
         exclPush(x, z, r + 1.5); CR.block(x, z, 2 * r, 2 * r, hd); nMarks++;
