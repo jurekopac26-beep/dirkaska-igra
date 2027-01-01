@@ -699,6 +699,10 @@
     if (NAS && SL) { vMat.map = caGrit(); vMat.userData.wet = true; vMat.color.multiplyScalar = function (k) { return THREE.Color.prototype.multiplyScalar.call(this, 1 - (1 - k) * 0.2 / 0.36); }; }   // (its own picture: js/world-realizem4.js knows the verge by the shared one and would leave it dry in the rain. So with the road, js/render.js applyRoad, but by the fifth that the land darkens)
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     sMat.color.setRGB(...CA_MK);   // (the gravel picture's own warm brown taken out, its mean colour against the ground's grit; on the material, because winter puts its snow picture and its own colour here: in the points it was a light blue edge on the snow)
+    // the transition at the road (js/world-prehod.js, vPc) lays the land's colour over the strip: the verge's points by its picture, without the stones that lie on
+    // it, so it was a slate-blue band between the white line and the ground. Here it gets the ground's drawn tone; snow stays as it is
+    sMat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n#ifdef PR_PC\n  vPc *= mix(vec3(1.27, 1.21, 1.11), vec3(1.), smoothstep(.4, .5, vPc.b));\n#endif'); };
+    sMat.customProgramCacheKey = () => 'caPas1';
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const onBr = new Uint8Array(N), sw = 0.6;
     const nz1 = (i, q, k) => { const u = i / q, a = Math.floor(u), t = u - a; return lerp(rpHash(a, k), rpHash(a + 1, k), t * t * (3 - 2 * t)); };   // (smooth noise along the road, 0-1)
