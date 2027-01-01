@@ -151,6 +151,13 @@
         diffuseColor.rgb = lc * ( kd < 4.5 ? 0.68 + 0.55 * a : 1.0 - 0.72 * smoothstep( 0.62, 0.72, k ) );
       }
     }`;
+  // ... and in the vertex shader, on every tier: in autumn World's season turns every plant's vertex colour yellow or red. A pine's and a spruce's needles (aPo) go back to green, as light as they then are;
+  // in summer and under snow their red is never this far over their blue
+  const EVER = VTX + `
+    if ( aPo.x < 0.5 ? aPo.y > 0.5 : aPo.x < 2.5 ) {
+      float mx = max( vColor.r, max( vColor.g, vColor.b ) ), mn = min( vColor.r, min( vColor.g, vColor.b ) ), pi = aPo.x < 0.5 ? aPo.z : aPo.x - 1.0;
+      vColor.rgb = mix( vColor.rgb, mix( vec3( 0.278, 0.572, 0.36 ), vec3( 0.3, 0.55, 0.3 ), pi ) * ( mx + mn ), smoothstep( 0.15, 0.3, ( vColor.r - vColor.b ) / max( mx, 0.001 ) ) );
+    }`;
   const LOW = (cut) => `
     float a = texture2D( uLeaf, ( vLf.xz + vLf.y * vec2( 0.62, 0.35 ) ) * 0.9 ).r, b = texture2D( uLeaf, ( vLf.zx * vec2( 1.0, -1.0 ) + vLf.y * vec2( -0.5, 0.8 ) ) * 0.47 ).r, lf = a * 0.6 + b * 0.4;
     ${cut ? 'if ( lf < max( 0.62 - vLe * 0.75, 0.42 ) ) discard;' : ''}
@@ -186,9 +193,10 @@
       float e = d + ( n0.r - 0.5 ) * 0.9 + ( n1.r - 0.5 ) * 0.9 + ( n1.g - 0.5 ) * 0.35;
       vec3 lw = mix( mix( vec3( 0.2, 0.3, 0.12 ), vec3( 0.29, 0.42, 0.19 ), smoothstep( -0.45, 0.05, e ) ), vec3( 0.5, 0.49, 0.335 ), smoothstep( 0.0, 1.15, e ) ) * ( 0.74 + 0.52 * tf );
       float sd = smoothstep( 0.98, 1.2, d + ( n1.r - 0.5 ) * 1.0 + ( n2.r - 0.5 ) * 0.5 + ( 0.5 - n1.g ) * 0.3 ) * ( 1.0 - wd ) * smoothstep( 0.82, 0.96, vColor.g );
-      vec3 sn = vec3( 0.66, 0.585, 0.45 ) * ( 0.9 + 0.2 * n1.r ) * ( 0.88 + 0.24 * n2.b );
+      float au = clamp( ( 0.85 - diffuse.b / max( diffuse.r, 0.001 ) ) * 3.2, 0.0, 1.0 );   // (autumn: World tints the whole ground orange; sand keeps its colour, needles nearly)
+      vec3 sn = vec3( 0.66, 0.585, 0.45 ) * ( 0.9 + 0.2 * n1.r ) * ( 0.88 + 0.24 * n2.b ) * mix( vec3( 1.0 ), vec3( 0.9, 1.06, 1.45 ), au );
       float nd = smoothstep( 0.2, 0.8, ( rg - 1.2 ) / 0.45 + ( n1.r - 0.5 ) * 1.5 + ( n0.r - 0.5 ) * 0.9 );
-      vec3 fl = mix( vec3( 0.315, 0.385, 0.15 ), vec3( 0.46, 0.36, 0.235 ), nd ) * ( 0.66 + 0.5 * tf + 0.18 * n2.b );
+      vec3 fl = mix( vec3( 0.315, 0.385, 0.15 ), vec3( 0.46, 0.36, 0.235 ), nd ) * ( 0.66 + 0.5 * tf + 0.18 * n2.b ) * mix( vec3( 1.0 ), vec3( 0.92, 1.05, 1.22 ), au );
       float lu = clamp( vColor.g / mix( 0.93, 0.72, wd ), 0.5, 1.15 );
       diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * mix( mix( lw, sn, sd * 0.9 ), fl, wd ) * lu, su );
     }`;
@@ -342,9 +350,9 @@
     for (const m of beds) patch(m, 'bkPr' + cut, cut ? PROD : GRAV, cut ? tla : pic, FAR, '\n#define uVzK ( uVzK * 0.15 )', cut);   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
     if (cut) for (const m of ways) patch(m, 'bkPot', POT, tla, FAR, '', true);
     if (cut) for (const m of paths) patch(m, 'bkStz', STZ, tla, FAR, '\n#define uVzK ( uVzK * 0.15 )');
-    for (const m of trees) { if (cut) patch(m, 'bkKrT', TREE, pic, null, CL, true); else patch(m, 'bkKr', CROWN(cut), pic); st.crowns++; }
+    for (const m of trees) { patch(m, cut ? 'bkKrT' : 'bkKr', cut ? TREE : CROWN(cut), pic, EVER, cut ? CL : '', true); st.crowns++; }
     const Z = new Map(), zero = (n) => { let a = Z.get(n); if (!a) Z.set(n, a = new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return a; };   // (the plain shapes: aPo = 0)
-    if (cut) root.traverse(m => { if (m.isMesh && trees.has(m.material) && !m.geometry.attributes.aPo) m.geometry.setAttribute('aPo', zero(m.geometry.attributes.position.count)); });
+    root.traverse(m => { if (m.isMesh && trees.has(m.material) && !m.geometry.attributes.aPo) m.geometry.setAttribute('aPo', zero(m.geometry.attributes.position.count)); });
     return out;
   };
 })();
