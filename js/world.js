@@ -802,6 +802,12 @@ const World = (function () {
       return !!(T.def.pit && (T.pitAt(s) || T.pitAt(s + 25) || T.pitAt(s - 25)));
     } }));
   }
+  // P11, the trackside things of the shared table (js/trki/predmeti.js): a world puts one where it stood drawn into its scenery, and Core and
+  // Render take it from there: it is knocked over, bursts or stands fast by its kind. (x, y, z): its foot, y the ground under it; yaw: its
+  // local +x, as box()'s rot; tint: its colour against the table's; podR: it stands on a slab that wide (its floor y within it).
+  function predmet(out, kind, x, y, z, yaw, tint, podR) { out.props.push({ kind, x, y, z, yaw: yaw || 0, prosto: true, tint: tint || null, podR: podR || 0 }); }
+  function trdno(out, x, z, r) { out.props.push({ kind: 'trdno', x, z, r }); }   // (a thick trunk, a steel post in concrete: a car runs into it)
+  function predmetiTla(out, tla) { (out.propFloor || (out.propFloor = () => 0)).tla = tla; }   // (the ground under those things when they fall: the world's own, (x, z) -> y)
   // Pikes Peak: its marker posts become knockable where they fit (spots: [[i, side]] where buildPikes wanted one; the orange snow poles up
   // high too), tyre walls at the hairpin exits. Only within w + 2 (farther out the verge falls away from the road), on level verge; the
   // start and summit areas keep their fixed posts. The props stand on the verge's own height. Drawn out to 150 m (a long open view).
@@ -5245,7 +5251,7 @@ const World = (function () {
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
-    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
+    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, predmet, predmetiTla, trdno, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
   Object.defineProperties(API, {

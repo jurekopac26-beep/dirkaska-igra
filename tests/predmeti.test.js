@@ -1,0 +1,92 @@
+// Predmeti ob progi (P11): kar je v resnici lahko, se razbije; kar je težko, ustavi avto. Skupna tabela js/trki/predmeti.js, jedro
+// (PROPK, propCarHit, wallCollide, Race.setProps): miza se pod lomV odrine in nad njo razpade; žar, jeklen koš in lesen steber so pod trdV
+// trdni, nad njo se sprostijo; debelo deblo ('trdno') ustavi avto pri vsaki hitrosti. Stari predmeti (stožec, znak) ostanejo kot prej.
+//   node tests/predmeti.test.js
+// @run 5 s
+// @run with ^js/(core\.js|trki/predmeti\.js|world\.js)$|^(index|garaza)\.html$
+'use strict';
+const fs = require('fs'), path = require('path');
+const { coreSource, pageScripts, ROOT } = require('./lib/core.js');
+const { DT, seeded } = require('./lib/sim.js');
+
+const nalozi = (src) => new Function('module', 'exports', 'require', src + '\n;return { C: Core, S: typeof TRKI_PREDMETI !== "undefined" ? TRKI_PREDMETI : null };')({ exports: {} }, {}, require);
+const { C, S } = nalozi(coreSource());
+const brez = (() => { const srcs = pageScripts(path.join(ROOT, 'index.html')), k = srcs.findIndex(s => /(^|\/)core\.js$/.test(s));
+  return nalozi(srcs.slice(0, k + 1).filter(s => !/(^|\/)trki\/predmeti\.js$/.test(s)).map(s => fs.readFileSync(path.join(ROOT, s), 'utf8')).join('\n;\n')); })();
+
+let bad = 0, n = 0;
+const check = (name, ok, detail) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`); };
+const orig = Math.random;
+
+// ---- modul in tabela
+check('modul je naložen pred jedrom (index.html, garaza.html)', !!S && typeof S.vrste === 'function' && typeof S.drzi === 'function' && ['index.html', 'garaza.html'].every(f => pageScripts(path.join(ROOT, f)).some(s => /trki\/predmeti\.js$/.test(s))));
+check('stran brez js/trki/predmeti.js: jedro se naloži (varovalka typeof)', !!brez.C && brez.S === null);
+{ const T = S.TABELA, ids = T.map(r => r.id), RAZ = ['popusti', 'pogojno', 'trdno', 'P12'], PRI = ['prosto', 'zabito', 'vijaki', 'beton', 'temelj', 'korenine'];
+  check('tabela: vsaka vrstica ima id, ime, maso, pritrditev, razred in izid; id enkrat', T.length >= 20 && new Set(ids).size === ids.length && T.every(r => r.id && r.ime && r.masa > 0 && PRI.includes(r.pritrditev) && RAZ.includes(r.razred) && r.izid));
+  check('ločnica: prosto do 300 kg popusti, nad tem trdno', S.razred(80, 'prosto') === 'popusti' && S.razred(300, 'prosto') === 'popusti' && S.razred(301, 'prosto') === 'trdno' && S.razred(2000, 'prosto') === 'trdno');
+  check('ločnica: les do 10 cm popusti, 10–20 cm pogojno, nad 20 cm trdno', S.razred(20, 'zabito', 0.10, 'les') === 'popusti' && S.razred(49, 'vijaki', 0.20, 'les') === 'pogojno' && S.razred(90, 'vijaki', 0.25, 'les') === 'trdno');
+  check('ločnica: jeklena cev do 60 mm popusti, do 115 mm pogojno, nad tem trdno', S.razred(14, 'zabito', 0.06, 'jeklo') === 'popusti' && S.razred(40, 'beton', 0.09, 'jeklo') === 'pogojno' && S.razred(300, 'beton', 0.14, 'jeklo') === 'trdno');
+  check('ločnica: deblo do 10 cm popusti, debelejše trdno; zid in hiša trdno', S.razred(60, 'korenine', 0.10, 'deblo') === 'popusti' && S.razred(400, 'korenine', 0.25, 'deblo') === 'trdno' && S.razred(5000, 'temelj') === 'trdno' && S.razred(50000, 'temelj') === 'trdno');
+  const vrst = (id) => T.find(r => r.id === id), hisa = vrst('hisa');
+  check('hiša ostane na mestu (odločitev uporabnika), drevo nad 10 cm, skala in zid so trdni', hisa.razred === 'trdno' && ['drevo', 'skala', 'zid', 'steber_jeklo'].every(id => vrst(id).razred === 'trdno'));
+  check('majhno drevo, tabla, plakat, miza, klop, stožec, količek, zapora popustijo', ['drevesce', 'tabla', 'miza', 'klop', 'stozec', 'kolicek', 'zapora', 'znak'].every(id => vrst(id).razred === 'popusti'));
+}
+
+// ---- jedro: vrste iz tabele so v PROPK, mase kot v tabeli
+const def = C.TRACKS.find(d => d.id === 'pikes'), T = new C.Track(def);
+const opts = (o) => Object.assign({ numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }, o);
+const M0 = 420;   // (m po startu: raven del ceste, predmet stoji na sredini ceste pred avtom)
+const dirka = (v, o) => { Math.random = seeded(3); const r = new C.Race(T, opts(o)), P = r.player; r.start();
+  const i = T.idx(T.startS + M0), h = T.hd[i]; P.place(T.px[i], T.pz[i], h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
+  return { r, P, i, h, x: P.x + Math.cos(h) * 9, z: P.z + Math.sin(h) * 9 }; };
+// vožnja brez predmeta: višina ceste na mestu predmeta in hitrost na koncu (mera)
+const vozi = (v, kind, o, cas) => { const D = dirka(v, o), { r, P } = D; let y = 0, near = 1e9, hit = 0, vmin = 1e9; const koraki = Math.ceil((cas || Math.max(1.6, 16 / v)) / DT);
+  if (kind) { const tla = () => kind.y, F = () => 0; F.tla = tla; r.setProps(kind.kind === 'trdno' ? [{ kind: 'trdno', x: D.x, z: D.z, r: kind.r }] : [{ kind: kind.kind, x: D.x, y: kind.y, z: D.z, yaw: D.h + (kind.yaw || 0), prosto: kind.prosto !== false, i: D.i }], F); }
+  const b = kind && r.props[0], x0 = b ? b.x : 0, z0 = b ? b.z : 0;
+  for (let k = 0; k < koraki; k++) { Math.random = seeded(100 + k); P.inThr = 0; P.inBrk = 0; P.inSteer = 0; P.hitWall = 0; r.step(DT); const d = Math.hypot(P.x - D.x, P.z - D.z); if (d < near) { near = d; y = P.y; } if (P.hitWall > hit) hit = P.hitWall; vmin = Math.min(vmin, Math.hypot(P.vx, P.vz)); }
+  Math.random = orig;
+  return { y, v: Math.hypot(P.vx, P.vz), vmin, hit, dmg: P.dmgTotal != null ? P.dmgTotal : P.damage || 0, b, away: b ? Math.hypot(b.x - x0, b.z - z0) : 0, r, P, mimo: (P.x - D.x) * Math.cos(D.h) + (P.z - D.z) * Math.sin(D.h) }; };
+C.setTest({ cv: 6 });
+const prazno = {}; for (const v of [3, 5, 6, 12, 20]) prazno[v] = vozi(v, null);
+const Y = prazno[5].y;
+{ const K = {}; for (const r of S.TABELA) if (r.vrsta && r.vrsta !== 'trdno') { const b = vozi(3, { kind: r.vrsta, y: Y, prosto: false }).b; K[r.id] = b ? b.K : null; }
+  const manjka = Object.keys(K).filter(id => !K[id]);
+  check('vsaka vrsta iz tabele je v jedru (PROPK)', !manjka.length, manjka.join(', '));
+  const nove = ['miza', 'zar', 'kos_medved', 'steber_les'].filter(id => !K[id] || K[id].m !== S.TABELA.find(r => r.id === id).masa);
+  check('nove vrste: masa v jedru je masa iz tabele', !nove.length, nove.join(', '));
+  check('pogojne vrste imajo trdV in lomE, miza lomV', ['zar', 'kos_medved', 'steber_les'].every(id => K[id] && K[id].trdV > 0 && K[id].lomE > 0) && K.miza && K.miza.lomV > 0);
+}
+
+// ---- miza: pod lomV (7 m/s) se odrine cela, nad njo razpade; avto gre naprej
+{ const a = vozi(5, { kind: 'miza', y: Y }), p = prazno[5];
+  check('miza pri 18 km/h: ostane cela, avto jo odrine in se upočasni', !a.b.dead && a.away > 0.3 && a.v < p.v - 0.05 && a.mimo > -3, `odrinjena ${a.away.toFixed(2)} m, avto ${a.v.toFixed(2)} namesto ${p.v.toFixed(2)} m/s`);
+  const b = vozi(12, { kind: 'miza', y: Y }), q = prazno[12], kosi = b.b.parts.filter(x => !x.hidden && !x.dead);
+  check('miza pri 43 km/h: razpade na ploščo, klopi in nogi', b.b.dead && kosi.length === 5 && kosi.map(x => x.kind).sort().join() === 'miza_k,miza_k,miza_n,miza_n,miza_p', `${kosi.length} kosov`);
+  check('miza pri 43 km/h: avto gre skozi in izgubi malo hitrosti (manj kot 20 %)', b.mimo > 3 && b.v < q.v - 0.05 && b.v > 0.8 * q.v, `${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+  const c = vozi(12, { kind: 'miza', y: Y }, null, 6), kc = c.b.parts, raz = kc.map(x => Math.hypot(x.x - c.b.x, x.z - c.b.z));   // (6 s: kosi so obležali)
+  check('kosi mize obležijo na tleh blizu (do 25 m), nobeden pod tlemi', kc.every(x => x.y > Y - 0.05 && x.y < Y + 0.9) && Math.max(...raz) < 25 && Math.max(...raz) > 0.5, `do ${Math.max(...raz).toFixed(1)} m, višine ${kc.map(x => (x.y - Y).toFixed(2)).join(' ')}`);
+}
+
+// ---- žar, jeklen koš, lesen steber: pod trdV trdni (avto obstane, udarec kot ob steber), nad njo se sprostijo
+for (const [kind, poc, hit] of [['zar', 3, 6], ['kos_medved', 5, 12], ['steber_les', 6, 20]]) {
+  const a = vozi(poc, { kind, y: Y }), p = prazno[poc];
+  check(`${kind} pri ${Math.round(poc * 3.6)} km/h: trden, stoji na mestu, avto se zaleti in obstane pred njim`, a.away < 0.02 && !a.b.trd.off && a.hit > 0 && a.mimo < 0 && a.vmin < 0.5 * poc, `premik ${a.away.toFixed(3)} m, udarec ${a.hit.toFixed(2)}, avto ${a.mimo.toFixed(1)} m pred njim`);
+  const b = vozi(hit, { kind, y: Y }), q = prazno[hit];
+  check(`${kind} pri ${Math.round(hit * 3.6)} km/h: se sprosti in pade, avto gre naprej počasneje (ne pod 60 %)`, b.b.trd.off && b.away > 0.3 && b.mimo > 2 && b.v < q.v - 0.1 && b.v > 0.6 * q.v, `premik ${b.away.toFixed(1)} m, avto ${b.v.toFixed(2)} namesto ${q.v.toFixed(2)} m/s`);
+}
+
+// ---- debelo deblo ('trdno'): ustavi avto pri vsaki hitrosti, v vseh načinih trkov
+for (const cv of [6, 1]) { C.setTest({ cv }); const slabo = [];
+  for (const v of [5, 12, 20]) { const a = vozi(v, { kind: 'trdno', r: 0.25 }); if (!(a.mimo < 0.2 && a.hit > 0)) slabo.push(`${v} m/s: ${a.mimo.toFixed(1)} m mimo`); }
+  check(`deblo s polmerom 25 cm ustavi avto pri 18, 43 in 72 km/h (način trkov ${cv})`, !slabo.length, slabo.join('; ')); }
+C.setTest({ cv: 6 });
+{ const a = vozi(20, { kind: 'trdno', r: 0.25 });
+  check('udarec v deblo pri 72 km/h poškoduje avto', a.hit > 0.5, `udarec ${a.hit.toFixed(2)}`); }
+
+// ---- stari predmeti: stožec in znak kot prej (nista trdna, ne razpadeta drugače)
+{ const a = vozi(12, { kind: 'cone', y: Y, prosto: false }), b = vozi(12, { kind: 'sign', y: Y, prosto: false }), q = prazno[12];
+  check('stožec in prometni znak odletita, avto ju komaj čuti', a.away > 1 && b.away > 0.5 && !a.b.trd && !b.b.trd && a.v > 0.97 * q.v && b.v > 0.9 * q.v, `stožec ${a.away.toFixed(1)} m, znak ${b.away.toFixed(1)} m`); }
+C.setTest(null);
+
+console.log(`\n${n - bad}/${n} ok`);
+process.exit(bad ? 1 : 0);

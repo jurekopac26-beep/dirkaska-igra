@@ -1,0 +1,84 @@
+// Predmeti ob progi v slikah (naloga P11): the player's car driven from the road at a thing beside it, drawn by the game's own camera
+// behind the car (chase), the same spot before and after a change (--root: another copy of the game, e.g. a worktree of the base).
+//   node tools/trki/predmeti-slike.mjs pikes-miza                      one scenario, the working tree
+//   node tools/trki/predmeti-slike.mjs pikes-miza --root ../osnova --ime prej
+//   node tools/trki/predmeti-slike.mjs --seznam                        the scenarios
+// Options: --out <folder> (out/predmeti) --ime <tag> (potem) --cv <n> (6: Realistična, the game's own) --velikost <W>x<H> (960x540, drawn at 2x)
+// --casi <s,s,…> (the scenario's) --kmh <n> (the scenario's) --prosto (the road's own limits beside it lifted round the spot: the hill's soft
+// stop, the rock line and how far off the road a car may go, so the car reaches a thing that stands past them; for the pictures only).
+// A scenario: { proga, m (metres after the start), stran (1 right, -1 left, 0: the flatter side as the world picks it for Pikes' picnic ground),
+// u, v (the target: metres along from there and out from the barrier line), zalet (metres of run-up), kmh, casi (seconds after the release) }.
+// The car is set on a straight line at the target, zalet metres before it, and driven with the throttle that holds the speed; the numbers
+// under each picture (speed, how far from the road's middle, damage) go to <out>/<scenario>-<tag>.json.
+import fs from 'node:fs';
+import path from 'node:path';
+import { REPO, serve, launch, openGame } from '../../tests/browser/lib.mjs';
+
+const SC = {
+  'pikes-miza': { proga: 'pikes', m: 1002.5, stran: 0, u: 0, v: 3.6, zalet: 26, kmh: 60, casi: [1.2, 1.6, 1.9, 2.4, 3.2] },
+  'pikes-zar': { proga: 'pikes', m: 1005.2, stran: 0, u: 0, v: 2.3, zalet: 24, kmh: 50, casi: [1.2, 1.7, 2.1, 3.0] },
+  'pikes-kos': { proga: 'pikes', m: 992, stran: 0, u: 0, v: 2.3, zalet: 24, kmh: 50, casi: [1.2, 1.7, 2.1, 3.0] },
+  'pikes-nadstresek': { proga: 'pikes', m: 1019, stran: 0, u: -3.5, v: 4.2, zalet: 26, kmh: 70, casi: [1.0, 1.4, 1.8, 2.6] },
+  'pikes-tabla': { proga: 'pikes', m: 970, stran: 0, u: 0, v: 3.1, zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] }
+};
+
+const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i >= 0 ? A[i + 1] : d; };
+if (A.includes('--seznam') || !A.length) { for (const k in SC) console.log(k, JSON.stringify(SC[k])); process.exit(0); }
+const name = A[0], S = Object.assign({}, SC[name]);
+if (!SC[name]) { console.error('no such scenario: ' + name); process.exit(1); }
+const root = path.resolve(opt('root', REPO)), out = path.resolve(opt('out', path.join(REPO, 'out', 'predmeti'))), tag = opt('ime', 'potem'), cv = +opt('cv', 6);
+const [VW, VH] = opt('velikost', '960x540').split('x').map(Number);
+if (opt('casi')) S.casi = opt('casi').split(',').map(Number);
+if (opt('kmh')) S.kmh = +opt('kmh');
+S.prosto = A.includes('--prosto');
+
+function run(o) {
+  const g = window.__game, R = g.race, T = R.track, P = R.player, STEP = 1 / 120, gl = document.querySelector('canvas');
+  g.pause(); Render.resize();
+  if (R.flyOn) R.flyOn = false;
+  const s0 = T.open ? Math.min(T.startS + o.m, T.finishS - 1) : T.startS + o.m, i0 = T.idx(((s0 % T.len) + T.len) % T.len);
+  const tx = Math.cos(T.hd[i0]), tz = Math.sin(T.hd[i0]), nx = T.nx[i0], nz = T.nz[i0];
+  let side = o.stran;
+  if (!side) { const gy = World.api.pkGround, f = (sd) => { const b = (sd > 0 ? T.br[i0] : T.bl[i0]) + 14; return Math.abs(gy(T.px[i0] + nx * sd * b, T.pz[i0] + nz * sd * b) - T.hy[i0]); }; side = f(1) <= f(-1) ? 1 : -1; }
+  const bar = side > 0 ? T.br[i0] : T.bl[i0], X = T.px[i0] + tx * o.u + nx * side * (bar + o.v), Z = T.pz[i0] + tz * o.u + nz * side * (bar + o.v);
+  // the run-up: from the road's middle, zalet metres back along the road, straight at the target
+  const ax = T.px[i0] + tx * (o.u - o.zalet), az = T.pz[i0] + tz * (o.u - o.zalet), L = Math.hypot(X - ax, Z - az), dx = (X - ax) / L, dz = (Z - az) / L, v = o.kmh / 3.6;
+  const meje = {};
+  if (o.prosto) { const n = Math.ceil(80 / T.ds);
+    for (let d = -n; d <= n; d++) { const k = ((i0 + d) % T.N + T.N) % T.N;
+      if (T.hill) for (const si of [0, 1]) if (T.hill.on[si][k]) { T.hill.on[si][k] = 0; meje.hrib = (meje.hrib || 0) + 1; }
+      if (T.rock) for (const si of [0, 1]) if (T.rock[si][k] > 0) { T.rock[si][k] = 0; meje.skala = (meje.skala || 0) + 1; }
+      if (T.fallAt) for (const si of [0, 1]) if (T.fallAt[si] && T.fallAt[si][k]) { T.fallAt[si][k] = 0; meje.padec = (meje.padec || 0) + 1; } }
+    if (T.unf) { meje.doseg = T.unf[0]; T.unf = [60].concat(Array.prototype.slice.call(T.unf, 1)); } }
+  const inp = { thr: 0.35, brk: 0, st: 0 };
+  const one = () => g.sim(STEP, false, inp.st, inp.thr, inp.brk);
+  const draw = (dt) => Render.frame(dt, 1, P, 'chase', {});
+  const nums = () => { const q = T.query(P.x, P.z, P.q ? P.q.i : i0, {}); return { kmh: +(Math.hypot(P.vx, P.vz) * 3.6).toFixed(1), od_sredine: +q.d.toFixed(2), do_cilja: +Math.hypot(P.x - X, P.z - Z).toFixed(2), y: +(P.y || 0).toFixed(2), skoda: P.dmg ? +(P.dmg.total || P.dmg.sum || 0).toFixed(3) : null, predmetov: R.props ? R.props.length : 0, budnih: R.props ? R.props.filter(b => !b.sleep && !b.dead).length : 0 }; };
+  const set = () => { P.x = ax; P.z = az; P.h = Math.atan2(dz, dx); P.vx = dx * v; P.vz = dz * v; if ('yawRate' in P) P.yawRate = 0; if ('w' in P) P.w = 0; };
+  // settle: the car held on its line for a moment (the camera comes round behind it), then released
+  for (let k = 0; k < 90; k++) { set(); one(); if (k % 6 === 5) draw(6 * STEP); }
+  set();
+  const frames = [], want = o.casi.map(t => Math.round(t / STEP)), last = want[want.length - 1]; let drawn = 0;
+  for (let k = 1; k <= last; k++) {
+    const sp = Math.hypot(P.vx, P.vz); inp.thr = sp < v ? 0.7 : 0.1; inp.st = 0;
+    one();
+    if (want.indexOf(k) >= 0) { draw((k - drawn) * STEP); drawn = k; const c = document.createElement('canvas'); c.width = gl.width; c.height = gl.height; c.getContext('2d').drawImage(gl, 0, 0); frames.push(Object.assign({ t: +(k * STEP).toFixed(2), src: c.toDataURL('image/png') }, nums())); }
+    else if (k - drawn >= 4) { draw((k - drawn) * STEP); drawn = k; }
+  }
+  return { frames, stran: side, cilj: [+X.toFixed(2), +Z.toFixed(2)], sirina: +(2 * T.w).toFixed(2), ograja: +bar.toFixed(2), cv: Core.TX.cv, meje, predmetov: R.props ? R.props.length : 0, budnih: R.props ? R.props.filter(b => !b.sleep && !b.dead).length : 0, info: Render.info ? Render.info() : null };
+}
+
+const srv = await serve(root), browser = await launch();
+try {
+  const set = { quality: 'high', shadows: 1, camera: 'chase', weather: 'dry', tod: 'day', season: 'summer', damage: 1, crV: cv - 1 };
+  const q = new URLSearchParams({ proga: S.proga, t: '0.5', tekmeci: '1', vreme: 'suho' });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?' + q, set, { width: VW, height: VH }, { seed: 11, context: { deviceScaleFactor: 2 } });
+  await page.waitForFunction(() => window.__game && window.__game.quick && window.__game.quick.done, null, { timeout: 300000 });
+  const r = await page.evaluate(run, S);
+  fs.mkdirSync(out, { recursive: true });
+  const rows = [];
+  r.frames.forEach((f, i) => { const file = `${name}-${tag}-${i + 1}.png`; fs.writeFileSync(path.join(out, file), Buffer.from(f.src.split(',')[1], 'base64')); delete f.src; rows.push(Object.assign({ slika: file }, f)); });
+  fs.writeFileSync(path.join(out, `${name}-${tag}.json`), JSON.stringify(Object.assign({ scenarij: name, S }, r, { frames: rows }), null, 1));
+  for (const f of rows) console.log(JSON.stringify(f));
+  console.log(JSON.stringify({ stran: r.stran, ograja: r.ograja, sirina: r.sirina, cv: r.cv, meje: r.meje, predmetov: r.predmetov, budnih: r.budnih, napake: errors.slice(0, 5) }));
+} finally { await browser.close(); await srv.close(); }
