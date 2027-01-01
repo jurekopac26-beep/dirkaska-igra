@@ -287,11 +287,11 @@
   "jsMs": 10.29
  },
  "killar": {
-  "calls": 133,
-  "maxCalls": 155,
-  "kverts": 351,
-  "maxKverts": 487,
-  "jsMs": 1.87
+  "calls": 136,
+  "maxCalls": 158,
+  "kverts": 349,
+  "maxKverts": 429,
+  "jsMs": 4.18
  },
  "luanda": {
   "calls": 123,
@@ -527,13 +527,13 @@
  },
  "gneca-killar": {
   "cars": 61,
-  "calls": 149,
-  "maxCalls": 170,
-  "kverts": 386,
-  "maxKverts": 455,
-  "seen": 1.41,
-  "seenTop": 2.61,
-  "jsMs": 5.09,
+  "calls": 144,
+  "maxCalls": 163,
+  "kverts": 369,
+  "maxKverts": 440,
+  "seen": 1.31,
+  "seenTop": 2.64,
+  "jsMs": 5.54,
   "quiet": 49
  },
  "spa101": {
