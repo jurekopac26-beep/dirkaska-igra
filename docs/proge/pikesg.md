@@ -186,7 +186,7 @@ Največja preostala razlika: cesta je bila z višine kamere videti kot preorana 
 3. **Dež**: enakomerno rjav moker makadam brez svetlih prog; voda je v kratkih, plitvih in blatnih lužah namesto v dolgih trakovih.
 4. **NIZKA**: ista zglajena cesta, drobnejši kamenčki, brez močnih prečnih prog; odtenek je enak bankini, nad gozdno mejo bolj siv.
 
-Spremenjen je samo videz ploskve v `js/world-pikesg.js`: brez novih oglišč, slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. `tests/pikesg.test.js` na novo preveri, da so vrstice skupnih senčilnikov, na katere se ta videz naslanja, še na svojem mestu. V `tests/golden/proge/pikesg.json` se glede na 2. krog ne spremeni nobeno število oglišč ali mrež. Videz čaka na potrditev uporabnika.
+Spremenjen je samo videz ploskve v `js/world-pikesg.js`: brez novih oglišč, slik, materialov in klicev risanja; potek, širina, višine, prečni profil, fizika in trki ostanejo. `tests/pikesg.test.js` na novo preveri, da so vrstice skupnih senčilnikov, na katere se ta videz naslanja, še na svojem mestu. V `tests/golden/proge/pikesg.json` se glede na 2. krog ne spremeni nobeno število oglišč ali mrež. Na NIZKI (`tools/obremenitev.mjs`) enako kot po 2. krogu: največ 157 klicev risanja in 552 tisoč oglišč. Videz čaka na potrditev uporabnika.
 
 ## Vir
 
