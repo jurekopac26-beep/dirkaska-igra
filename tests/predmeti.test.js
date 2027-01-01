@@ -146,5 +146,10 @@ C.setTest(null);
   check('svet: hiše in skale v dosegu avtov so trdne (visoke vsaj 1 m, dolge največ 20 m, ne na cesti)', VE.length > 0 && VE.every(v => { W.T.query(v.x, v.z, -1, q); return v.h >= 1 && v.l <= 20 && Math.abs(q.d) > W.T.w + 0.5; }) && VE.some(v => v.n > 0),
     VE.length + ' velikih, ' + VE.reduce((a, v) => a + v.n, 0) + ' krogov'); }
 
+// vožnja v svetu proge (tools/trki/predmeti-proge.js, vse proge: `node tools/trki/predmeti-proge.js`): zid ob cesti ustavi avto, tabla ob njem se razbije
+{ const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'tools/trki/predmeti-proge.js'), 'sacalobra'], { encoding: 'utf8', timeout: 240000 });
+  const v = (r.stdout || '').split('\n').find(l => /^sacalobra \|/.test(l)) || '', c = v.split('|').map(x => x.trim());
+  check('vožnja na progi z ograjo (Sa Calobra): v zid se avto zaleti, tablo razbije', r.status === 0 && c[6] === 'ok' && c[8] === 'ok', v || String(r.stderr || r.error || '').slice(0, 200)); }
+
 console.log(`\n${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
