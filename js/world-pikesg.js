@@ -371,6 +371,10 @@
   // The rain: the game darkens the road through its material's colour (js/render.js, applyRoad), the ground beside it stayed bone dry, so the pale edge shone along a dark road. The ground takes the same call, but only
   // hands it on to its shader (ground: true): loose gravel takes the water in as the road does, turf and rock under half as much; the windrow, outside the wheels' film of water, darkens a little more than the road's colour.
   // The colour: the ground's shader strews tundra and grass over everything in its own soft blotches, so the gravel turned green next to the windrow: where the ground is bare it keeps its own hue
+  // The road: graded and packed before the race, even, with fine streaks along it. The layers it is built from are made for rough farm tracks and made a ploughed field of it, so their strong shapes are calmed here, in their own lines (tests/pikesg.test.js
+  // checks that those lines are still there). FLAT: js/makadam-relief.js paints its slopes light and dark into the road's colours; the road's own picture presses that together, the shared gravel's packed tone took it as it is and the road lay in bands.
+  // CALM (js/world-cesta.js, VISOKA and SREDNJA): the small lumps nearly flat; the washboard only where the road bends, in straighter ribs; the water of the wheel tracks and the low line in short puddles here and there, with a muddy edge, not in one
+  // ribbon. FINE (NIZKA, where the road is one picture): the pebbles half as big. uCgK: fewer potholes and fainter wheel tracks than the layer's own setting. uVzK: the shade of the uneven ground (js/vzmetenje.js) fainter, on the road more than beside it.
   const FLAT = 'pow( clamp( vColor.r / 0.88, 0.4, 1.7 ), - 0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) )';
   const CALM = [['+ uCgK.w * ( 0.25 + 0.6 * cgN.r )', '+ 0.15 * uCgK.w * ( 0.25 + 0.6 * cgN.r )'], ['cgK = uCgK.w * cgOn', 'cgK = uCgK.w * cgOn * smoothstep( 0.5, 1.8, abs( cgR ) )'], ['+ 0.45 * ceNz.r ), cgK', '+ 0.15 * ceNz.r ), cgK'],
     ['* uCgA, cgE3 )', '* uCgA, cgE3 ) * ' + FLAT],
@@ -393,10 +397,12 @@
   // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
   // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun the light thrown back keeps its strength low down; higher up, on open granite, it is as warm as the granite it comes from and weaker: a shoulder turned from the sun no longer comes out paler and bluer than the road.
   // The cuts high up (pgHi: bare, steep and above 140 to 300 m) stand in front of grey-brown hillsides and would look orange in that light and violet in the shade: theirs is paler in the sun and a little warmer in the shade.
+  // On the road that shade is a little warmer than the slate blue of the open sky alone, and the pale stones stand out of it half as much (pgTo: the packed tone): they glowed in the dark.
   const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
-  // The road's own surface along its length, drawn over the shared gravel (js/world-cesta.js: wheel tracks, lumps, washboard, loose stones), whose variables and pictures it uses; where that layer is not on the material (NIZKA) only the tone changes.
-  // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The washboard is no stronger in the wheel tracks than beside them (it lay there like
-  // a tractor's tread). In the bends the wheels throw the gravel outwards: loose finer and paler stuff along the outer edge, over the ruts. And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
+  // The road's own surface along its length, drawn over the shared gravel (js/world-cesta.js: wheel tracks, lumps, washboard, loose stones), whose variables and pictures it uses.
+  // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The cars sweep their line clean and pack it: even
+  // and a little paler (pgB), loose grit lies beside it; in the bends the wheels throw it outwards, finer and paler stuff along the outer edge. On NIZKA the same line over the one picture, whose pale stripes and pebbles are
+  // calmer, in the hue of its own shoulder (orange down in the forest, greyer above the tree line). And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
   const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
   // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
   const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( 0.05, - 0.01, - 0.09 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 7.3, 7.8, abs( vRd.x ) ) );\n';
@@ -416,7 +422,7 @@
   ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n' + (low ? `
   { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
     diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
-    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }   // (0.514: the picture's mean brightness; vRd.y: metres along the road, the trees end about 3 km up it)
 ` : '')) + TONE + RAIN;
   const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
   { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
