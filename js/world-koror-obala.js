@@ -547,14 +547,15 @@
     '  return mix( c, vec3( 0.43, 0.37, 0.26 ) * ( 0.8 + 0.4 * a ), 0.7 * smoothstep( 0.7, 0.8, 0.55 * k5N( p * 0.5 + 41.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * a ) ); }',
     // the bare yards of sand and coral gravel round the houses: trodden paler ways, damp and dirty patches, and grass coming in from the sides in tufts
     'vec3 k5S( vec3 c, vec2 p, float d ) { float a = k5N( p * 5.0 ), b = k5N( p * 1.3 + 13.0 ), e = k5N( p * 0.32 + 31.0 ), w = k5N( p * 0.11 + 5.0 ), r = abs( k5N( p * 0.075 + 0.35 * e ) - 0.5 );',
-    '  c *= 0.72 + 0.26 * b + 0.2 * a; c = mix( c, c * vec3( 0.68, 0.64, 0.56 ), 0.75 * smoothstep( 0.45, 0.75, 0.6 * e + 0.4 * b ) ); c = mix( c, c * 1.22, 0.7 * ( 1.0 - smoothstep( 0.02, 0.09, r ) ) );',
+    '  c *= ( 0.72 + 0.26 * b + 0.2 * a ) * ( 1.0 + ( 1.0 - smoothstep( 26.0, 80.0, d ) ) * ( 0.36 * ( k5N( p * 9.0 + 3.0 ) - 0.5 ) + 0.34 * smoothstep( 0.7, 0.84, k5N( p * 4.3 + 51.0 ) ) - 0.05 ) ); c = mix( c, c * vec3( 0.68, 0.64, 0.56 ), 0.75 * smoothstep( 0.45, 0.75, 0.6 * e + 0.4 * b ) ); c = mix( c, c * 1.22, 0.7 * ( 1.0 - smoothstep( 0.02, 0.09, r ) ) );',
     '  return mix( c, k5G( vec3( 0.23, 0.32, 0.13 ), p, d ), 0.92 * smoothstep( 0.5, 0.6, 0.45 * w + 0.35 * e + 0.2 * b + 0.12 * ( a - 0.5 ) + 0.1 * smoothstep( 0.05, 0.2, r ) - 0.06 ) ); }',
     // the ground at a place, the same on the verge and beyond it: grass where its own colour is green, sand where it is brown, and between them the one
-    // running into the other in tufts and tongues (it was cut along the terrain's triangles); neither: only a little grain
+    // running into the other in tufts and tongues (it was cut along the terrain's triangles); neither: only a little grain. The grass keeps the brightness of the grass beside it
+    // (K5M: the ground picture's mean): mixed with the pale gravel's it stood there as a band of neon green; where it ends its tufts are a little darker (the eleventh round)
     'vec3 k5Z( vec3 c, vec2 p, float d ) { float q = c.g / max( c.r, 0.01 ), l = dot( c, vec3( 0.3, 0.55, 0.15 ) ), s = smoothstep( -0.035, 0.035, q - 1.035 + 0.34 * ( 0.55 * k5N( p * 0.45 + 19.0 ) + 0.3 * k5N( p * 1.7 + 5.0 ) + 0.15 * k5N( p * 6.0 ) - 0.5 ) ); vec3 g = c, b = c;',
-    '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ), p, d );',
+    '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ) * mix( min( 1.0, 0.4 * K5M / max( l, 0.01 ) ), 1.0, smoothstep( 1.17, 1.24, q ) ), p, d );',
     '  if ( s < 0.998 ) b = c.r > c.b * 1.12 ? k5S( mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ), p, d ) : c * ( 0.84 + 0.32 * k5N( p * 6.0 ) );',
-    '  return mix( b, g, s ); }',
+    '  return mix( b, g, s ) * ( 1.0 - 0.9 * s * ( 1.0 - s ) * ( 1.0 - smoothstep( 40.0, 120.0, d ) ) ); }',
     // the same noise in space (on a steep bank a pattern laid out in plan runs into long streaks down the fall)
     'float k5D( vec3 p ) { float i = floor( p.z ), f = p.z - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( k5N( p.xy + i * vec2( 37.0, 17.0 ) ), k5N( p.xy + ( i + 1.0 ) * vec2( 37.0, 17.0 ) ), f ); }',
     // the slopes under the forest (q: how steep, 0–1): the grass thinner, and between the ferns the bare reddish-brown soil of the island's weathered breccia, with its lumps, darker hollows and little ledges washed out across the fall
@@ -563,9 +564,16 @@
     '  vec3 l = mix( vec3( 0.24, 0.17, 0.105 ), vec3( 0.335, 0.235, 0.15 ), w ) * ( 0.6 + 0.5 * a + 0.4 * n * ( f - 0.5 ) ); l = mix( l, vec3( 0.27, 0.25, 0.2 ) * ( 0.7 + 0.6 * f ), 0.8 * smoothstep( 0.62, 0.72, b ) ) * ( 0.8 + 0.2 * smoothstep( 0.0, 0.3, t * 2.0 ) );',
     '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * t ) ), q ); }',
     // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
-    'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 );',
-    '  c = mix( c, vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
+    // (in stretches, the eleventh round: here a wider strip of sand, there dark weathered stones, there the grass down to the water; it was one even pale line round every shore)
+    'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 ) + 0.8 * ( k5N( p * 0.12 + 4.0 ) - 0.42 ); vec3 q = k5B( p * 1.6 );',
+    '  q = mix( vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), vec3( 0.38, 0.35, 0.29 ) * ( 0.6 + 0.5 * q.y + 0.34 * q.z ) * ( 0.35 + 0.65 * smoothstep( 0.0, 0.14, q.x ) ), smoothstep( 0.4, 0.54, k5N( p * 0.21 + 15.0 ) ) );',
+    '  c = mix( c, q * mix( 0.5, 1.0, smoothstep( 0.1, 0.24, c.g ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
     '  return c * mix( vec3( 0.52, 0.5, 0.46 ), vec3( 1.0 ), smoothstep( 0.03, 0.2, h + 0.1 * ( a - 0.5 ) ) ); }'].join('\n');
+  // NIZKA: the same edge between grass and gravel, its tufts out of a few sines and the ground picture's own grain, only in the pixels where the two meet (there it was a
+  // soft blur some ten metres wide); v is the ground's colour without the picture
+  const K6 = 'vec3 k6Z( vec3 c, vec2 p, vec3 v ) { float q = c.g / max( c.r, 0.01 ); if ( q > 1.235 || c.r < c.b * 1.12 ) return c; float l = dot( c, vec3( 0.3, 0.55, 0.15 ) ), m = max( dot( v, vec3( 0.3, 0.55, 0.15 ) ), 0.01 ), t = l / ( m * K5M ) - 1.0, a = sin( p.x * 0.83 + 2.1 * sin( p.y * 0.41 ) ) + sin( p.y * 0.97 + 2.3 * sin( p.x * 0.37 + 1.0 ) ), b = sin( p.x * 3.1 + 2.0 * sin( p.y * 2.3 ) ) + sin( p.y * 2.7 + 2.0 * sin( p.x * 2.1 + 2.0 ) );' +
+    ' float s = smoothstep( -0.03, 0.03, q - 1.035 + 0.035 * a + 0.03 * b + 0.16 * t ); vec3 g = mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ) * mix( min( 1.0, 0.41 / m ), 1.0, smoothstep( 1.17, 1.235, q ) );' +
+    ' c = mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ) * ( 0.93 + 0.05 * a + 0.03 * b ); return mix( c, g, max( s, 0.9 * smoothstep( 0.5, 0.6, 0.32 * sin( p.x * 0.31 + 1.7 * sin( p.y * 0.23 ) ) + 0.32 * sin( p.y * 0.27 + 1.9 * sin( p.x * 0.19 ) ) + 0.05 * b + 0.3 * t ) ) ); }';
   // a leaf (t along it, o across it, i its number) cut into leaflets that sweep towards its tip, each of its own shade; x < 0: between two of them
   const K7 = 'vec2 k7F( float t, float o, float i ) { float e = abs( o ) / max( min( t * 2.0, 2.0 - 2.0 * t ), 0.05 ), q = t * 6.0 - e * 1.3 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = abs( fract( q ) - 0.5 ) * 2.0, w = 1.04 - 0.8 * e * e;' +
     ' return vec2( e < 0.14 ? 1.0 : w - f, ( 0.74 + 0.5 * k5H( vec2( floor( q ), i + step( 0.0, o ) ) ) ) * ( 1.0 - 0.3 * f * e ) * ( 1.0 + 0.2 * ( 1.0 - smoothstep( 0.05, 0.14, e ) ) ) ); }' +
@@ -579,7 +587,7 @@
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 5600.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\n' + K5 + '\n' + K7 + '\n' + K8).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs])); };   // (m: after the asphalt's own tone, which would tint the grass as well)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\nconst float K5M = ' + API.pkGMean.toFixed(3) + ';\n' + K5 + '\n' + (id === 'c' || id === 'g' ? K6 : K7 + '\n' + K8)).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs])); };   // (m: after the asphalt's own tone, which would tint the grass as well)
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
@@ -595,8 +603,9 @@
     const rob = (fine ? 'c = mix( c, k5T.rgb,' : 'c = mix( c, k5T.rgb * clamp( 1.15 * c.g / max( vColor.g, 0.02 ), 0.6, 1.3 ),') + ' max( smoothstep( 1.1, 3.9, k5T.w + 3.4 * ( 0.6 * k5N( p * 0.42 + 2.0 ) + 0.4 * k5N( p * 1.7 ) - 0.5 ) ), smoothstep( 3.6, 4.8, k5T.w ) ) );';
     for (const m of G) wrap(m, fine ? 'b' : 'c', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz; k5T = k5E;', '{ vec2 p = k5Q; vec3 c = diffuseColor.rgb; ' + (fine ? [TRAVA + ' float a = k5N( p * 6.0 ), b = k5N( p * 1.4 + 17.0 ); ' + rob,
       '  c = k5Z( c, p, d );',
-      '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob) +
+      '  c = mix( c, vec3( 0.47, 0.42, 0.33 ) * ( 0.6 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.45, 1.1, k5T.w + 1.5 * ( b - 0.5 ) + 0.7 * ( a - 0.5 ) ) ) );'].join('\n') : rob + ' c = k6Z( c, p, c / K5M );') +
       '  diffuseColor.rgb = c; }', 'attribute vec4 k5E;\nvarying vec4 k5T;\nvarying vec2 k5Q;', 'varying vec4 k5T;\nvarying vec2 k5Q;');
+    if (!fine) wrap(k.tMat, 'g', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;', 'diffuseColor.rgb = k6Z( diffuseColor.rgb, k5Q, vColor );', 'varying vec2 k5Q;', 'varying vec2 k5Q;');
     return nv;
   }
   // the side roads of the map (World.cesta.stranske's strips, rows of five points across): a driveway of crushed coral as the cars leave it, two pale wheel tracks, grass
