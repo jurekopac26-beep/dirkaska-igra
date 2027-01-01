@@ -65,31 +65,33 @@
 
   // colours (by eye from the land cover): the wet mud at the waterline, the forest floor, the crowns of the forest and of the mangrove, its roots
   const MUD = [0.34, 0.3, 0.22], MUDW = [0.24, 0.22, 0.17], FLOOR = [0.17, 0.27, 0.11];
-  const FOREST = [[0.15, 0.32, 0.11], [0.2, 0.38, 0.13], [0.12, 0.27, 0.1], [0.24, 0.4, 0.16]];
-  const MANG = [[0.17, 0.27, 0.11], [0.2, 0.3, 0.12], [0.15, 0.24, 0.1]], ROOT = [0.33, 0.3, 0.25];
+  const FOREST = [[0.17, 0.26, 0.12], [0.215, 0.31, 0.14], [0.145, 0.22, 0.108], [0.25, 0.34, 0.165]];
+  const MANG = [[0.18, 0.25, 0.122], [0.208, 0.278, 0.134], [0.16, 0.225, 0.112]], ROOT = [0.33, 0.3, 0.25];
 
   // a low crown: a flattened dome of 7 + 7 points round a top, smooth normals (28 triangles)
-  // within 90 m of the road (not on NIZKA) the dome is only the dark heart and the crown is a heap of rounded clumps of leaves, one on top and the others round its near side,
-  // uneven in reach, height and green, light on top and dark at the foot, with a few sprays breaking their outline (the tenth round: as the coast's trees on the photographs;
-  // before, blades lay over the one dome and it was a spiky ball)
-  // (the clumps' leaves are painted by the shader, js/world-koror-obala.js 's': 86 long is a heart, over 90 a leaf; a normal that points up is ground to the wheels,
+  // within 90 m of the road (not on NIZKA) the dome is only the dark heart and the crown is a heap of uneven clumps, one on top and the others round its near side, uneven in reach,
+  // height and green; a clump is a few bent shields of leaves facing out of it, their rims long and short and hanging, light on top and dark at the foot, with single leaves
+  // breaking the outline (the eleventh round: as the coast's trees on the photographs; in the tenth the clumps were domes and the shore a row of balls)
+  // (the clumps' leaves are painted by the shader, js/world-koror-obala.js 's': 86 long is a heart, 88 to 70 a shield from its middle to its rim, over 90 a leaf; a normal that points up is ground to the wheels,
   // js/vzmetenje.js, so they are written downwards and turned in the shader)
   function crown(g, cx, cy, cz, r, ry, col, h) {
     const near1 = vrNear(cx, cz), dd = near1.dd, leafy = API.LOD.tier !== 0 && near1.i >= 0 && dd < 90;
     let N = 7;
     if (leafy) {
       const Q = API.T, j = Math.max(0, near1.i - 8), av = Math.atan2(Q.pz[j] - cz, Q.px[j] - cx), vx = Math.cos(av), vz = Math.sin(av);   // (towards the eye, ~16 m before it on the road)
-      const K = dd < 18 ? 6 : dd < 45 ? 5 : 3, M = dd < 18 ? 6 : 5, S = dd < 18 ? 46 : dd < 45 ? 11 : 0, L = [];
+      const K = dd < 18 ? 6 : dd < 45 ? 5 : 3, SP = dd < 18 ? 4 : 3, S = dd < 18 ? 46 : dd < 45 ? 11 : 0, L = [];
       for (let k = 0; k < K; k++) {
         const f = (q) => rpHash(h + 7 * k, q), up = !k && K > 3, R = r * (up ? 0.5 : K > 3 ? 0.34 + 0.24 * f(71) : 0.52 + 0.16 * f(71)), H = ry * (up ? 0.66 : 0.56 + 0.26 * f(72));
         const a = av + (K > 3 ? ((k - 1 + 0.7 * (f(73) - 0.5)) / (K - 2) - 0.5) * 4.2 : ((k + 0.5 * (f(73) - 0.5)) / 2 - 0.5) * 3), o = up ? r * 0.14 : r * (0.82 + 0.34 * f(74)) - R;
-        const X = cx + Math.cos(a) * o, Y = up ? cy + ry - H : cy + ry * (0.5 * f(75) - 0.3), Z = cz + Math.sin(a) * o, v = 0.6 + 0.36 * f(76), w = f(77), c0 = [col[0] * v * (0.7 + 0.28 * w), col[1] * v * 0.96, col[2] * v * (1.16 - 0.2 * w)];
-        const pt = (e, y, k1) => { const b = a + k1 / M * 6.2832 + y * 0.5, m = e * (0.88 + 0.24 * rpHash(h + 11 * k + k1, e > 0.9 ? 78 : 79)), q = y + 0.16 * (rpHash(h + 11 * k + k1, 80) - 0.5); return [X + Math.cos(b) * R * m, Y + q * H, Z + Math.sin(b) * R * m]; };
-        const nr = (p) => { const x = (p[0] - X) / R, y = (p[1] - Y) / H, z = (p[2] - Z) / R, l = 86 / (Math.hypot(x, y, z) || 1); return [x * l, -Math.max(y * l, 4), z * l]; };
-        const top = [X, Y + H, Z], inn = [X, Y - H * 0.3, Z], ct = [c0[0] * 1.3, c0[1] * 1.22, c0[2] * 1.05], c1 = sh(c0, 0.78), c2 = sh(c0, 0.34), A = [], B = [];
-        for (let q = 0; q < M; q++) { A.push(pt(0.8, 0.55, q)); B.push(pt(0.98, -0.42, q)); }
-        for (let q = 0; q < M; q++) { const q1 = (q + 1) % M, na = nr(A[q]), nb = nr(A[q1]), nc = nr(B[q]), ne = nr(B[q1]);
-          g.triON(top, A[q], A[q1], [0, -86, 0], na, nb, inn, ct, c1, c1); g.triON(A[q], B[q], B[q1], na, nc, ne, inn, c1, c2, c2); g.triON(A[q], B[q1], A[q1], na, ne, nb, inn, c1, c2, c1); }
+        const X = cx + Math.cos(a) * o, Y = up ? cy + ry - H : cy + ry * (0.5 * f(75) - 0.3), Z = cz + Math.sin(a) * o, v = 0.6 + 0.36 * f(76), w = f(77), c0 = [col[0] * v * (0.86 + 0.2 * w), col[1] * v * 0.98, col[2] * v * (1.1 - 0.16 * w)];
+        const nr = (p, m) => { const x = (p[0] - X) / R, y = (p[1] - Y) / H, z = (p[2] - Z) / R, l = m / (Math.hypot(x, y, z) || 1); return [x * l, -Math.max(y * l, 4), z * l]; };
+        const inn = [X, Y - H * 0.5, Z], ct = [c0[0] * 1.26, c0[1] * 1.2, c0[2] * 1.06], c2 = sh(c0, 0.34), hue = (p, e) => { const t = clamp((p[1] - Y) / H * 0.55 + 0.45, 0, 1); return [0, 1, 2].map(i => lerp(c2[i], ct[i], t) * e); };
+        for (let q = 0; q < SP; q++) {
+          const e = (i) => rpHash(h + 13 * k + 3 * q, i), y = q ? 0.08 + 0.42 * e(78) : 0.9, t = Math.sqrt(1 - y * y), b = q ? a + ((q - 1) / (SP - 2) - 0.5) * 2.6 + 0.8 * (e(79) - 0.5) : a + 3 * e(79), cb = Math.cos(b), sb = Math.sin(b), ro = R * (0.66 + 0.3 * e(80)), M = 5, rim = [];
+          const at = (u, v, w) => [X + cb * t * (R * 0.74 + w) - sb * u + cb * y * v, Y + y * (H * 0.8 + w) - t * v * H / R - 0.12 * Math.hypot(u, v), Z + sb * t * (R * 0.74 + w) + cb * u + sb * y * v];
+          for (let i = 0; i < M; i++) { const s = (i + 0.5 * (e(90 + i) - 0.5) + e(81)) / M * 6.2832, o = ro * (i & 1 ? 0.56 + 0.28 * e(95 + i) : 0.96 + 0.42 * e(95 + i)), p = at(Math.cos(s) * o, Math.sin(s) * o, -o * (0.18 + 0.3 * e(100 + i))); rim.push([p, nr(p, 70), hue(p, 0.8 + 0.3 * e(105 + i))]); }
+          const c = at(0, 0, ro * 0.12), nc = nr(c, 88), cc = hue(c, 1.04); for (let i = 0; i < M; i++) { const A = rim[i], B = rim[(i + 1) % M]; g.triON(c, A[0], B[0], nc, A[1], B[1], inn, cc, A[2], B[2]); }
+        }
         L.push([X, Y, Z, R, H, c0]);
       }
       for (let k = 0; k < S; k++) {   // the sprays: out and up from the clumps' upper sides, their flat side towards the road
@@ -97,16 +99,16 @@
         let D = [c * s + 0.5 * (f(84) - 0.5), 0.35 + 0.6 * y, d * s + 0.5 * (f(85) - 0.5)], V = [vx + 0.9 * (f(86) - 0.5), 0.35 * f(87), vz + 0.9 * (f(88) - 0.5)]; const dl = Math.hypot(...D); D = D.map(e => e / dl);
         let W = [D[1] * V[2] - D[2] * V[1], D[2] * V[0] - D[0] * V[2], D[0] * V[1] - D[1] * V[0]]; const wl = Math.hypot(...W) || 1; W = W.map(e => e / wl * w);
         const P = [X + c * s * R * 0.9, Y + y * H * 0.92, Z + d * s * R * 0.9], at = (t, o, e) => [P[0] + D[0] * l * t + W[0] * o, P[1] + D[1] * l * t + W[1] * o + e * l, P[2] + D[2] * l * t + W[2] * o];
-        const n = (t, o) => [c * (100 + 40 * t), -200 - 50 * o, d * (100 + 40 * t)], un = [P[0] - V[0] * 9, P[1] - V[1] * 9, P[2] - V[2] * 9], t1 = 1.15 + 0.6 * f(89), lt = [c0[0] * t1 * 1.1, c0[1] * t1 * 1.06, c0[2] * t1], dk = sh(lt, 0.6), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.1];
+        const n = (t, o) => [c * (100 + 40 * t), -200 - 50 * o, d * (100 + 40 * t)], un = [P[0] - V[0] * 9, P[1] - V[1] * 9, P[2] - V[2] * 9], t1 = 1 + 0.46 * f(89), lt = [c0[0] * t1 * 1.1, c0[1] * t1 * 1.06, c0[2] * t1], dk = sh(lt, 0.6), tp = [lt[0] * 1.28, lt[1] * 1.18, lt[2] * 1.1];
         const a0 = at(-0.12, 0, 0), a1 = at(0.45, 1, 0.05), a2 = at(0.45, -1, 0.05), a3 = at(1, 0, -0.1);
         g.triON(a0, a1, a2, n(0, 0), n(0.5, 1), n(0.5, -1), un, dk, lt, lt); g.triON(a1, a3, a2, n(0.5, 1), n(1, 0), n(0.5, -1), un, lt, tp, lt);
       }
       r *= 0.66; ry *= 0.74; col = sh(col, 0.45); if (dd >= 45) N = 5;
     }
-    const top = [cx, cy + ry, cz], rows = [];
+    const top = [cx, cy + ry, cz], rows = [], nz = API.LOD.tier === 0;   // (nz: the dome is all there is to see of it, so its outline is uneven)
     for (let q = 0; q < 2; q++) {
       const a0 = rpHash(h, q) * 0.9, y = q ? cy - ry * 0.35 : cy + ry * 0.55, rr = r * (q ? 0.92 : 0.72), row = [];
-      for (let k = 0; k < N; k++) { const a = a0 + k / N * Math.PI * 2, w = rr * (0.85 + 0.3 * rpHash(h + k, q + 3)); row.push([cx + Math.cos(a) * w, y + (rpHash(h + k, q + 7) - 0.5) * ry * 0.3, cz + Math.sin(a) * w]); }
+      for (let k = 0; k < N; k++) { const a = a0 + k / N * Math.PI * 2, u = rpHash(h + k, q + 3), w = rr * (nz ? 0.68 + 0.64 * u : 0.85 + 0.3 * u); row.push([cx + Math.cos(a) * w, y + (rpHash(h + k, q + 7) - 0.5) * ry * (nz ? 0.66 : 0.3), cz + Math.sin(a) * w]); }
       rows.push(row);
     }
     const bot = [cx, cy - ry * 0.6, cz], inn = [cx, cy, cz];
