@@ -259,6 +259,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     zivali: { a: ['fox', 'chamois'], t: [], open: true },   // (the fox and the chamois, the isard of the Pyrenees: Coll dels Isards is 2.5 km south)
     id: 'envalira', name: 'Envalira, Andora', theme: 'envalira', laps: 8, halfWidth: 5, ice: true,
     roadWear: 0,   // (ice: no sealed cracks, patches of asphalt or black rubber on it, js/world.js roadWear)
+    prehod: 0,     // (the shared way from the road into the land, js/world-prehod.js, off: it drew a strip of dry brown earth and stones on the snow along the ice)
     brakeBoards: false,   // (no braking boards: a 0.73 km ice circuit between snow banks, no straight long enough for a heavy braking zone, Track.brakeBoards)
     desc: %(desc)s,
     en: { name: 'Envalira, Andorra', desc: %(desc_en)s },
