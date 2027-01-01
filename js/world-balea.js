@@ -1019,15 +1019,34 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     if (near) for (let k = 0, q = 2 + Math.floor(R() * 4); k < q; k++) { const u = (R() - 0.5) * 2 * len, v = -up * (wid * (1 + R() * 0.8) + R() * 2.5), px = x + c * u + vx * v, pz = z + s * u + vz * v; if (vrNear(px, pz).dd < 7.6 + 1) continue;
       slab(g, px, G(px, pz), pz, 0.2 + R() * R() * 0.7, 0.12 + R() * 0.3, 0.15 + R() * 0.4, R() * 3.14, (R() - 0.5) * 0.7, vary(col, R, 0.06), R); }
   }
-  // a loose slab of the schist: half length and width, thickness, turned, tilted; its corners uneven; no underside
+  // what of a body (its faces: flat polygons) lies behind the plane n [x, y, z, distance], closed with a face of its own (kind t)
+  const clip = (F, n, t) => {
+    const O = [], E = [], D = (p) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2] - n[3];
+    for (const f of F) { const o = []; o.t = f.t;
+      f.forEach((p, k) => { const q = f[(k + 1) % f.length], u = D(p), v = D(q); if (u <= 0) o.push(p); if (u * v < 0) { const w = p.map((e, i) => e + (q[i] - e) * u / (u - v)); o.push(w); E.push(w); } });
+      if (o.length > 2) O.push(o); }
+    if (E.length < 3) return O;
+    const c = [0, 1, 2].map(i => E.reduce((m, p) => m + p[i] / E.length, 0)), l = Math.hypot(n[0], n[1], n[2]), U = Math.abs(n[1]) > 0.8 * l ? [1, -n[0] / n[1], 0] : [-n[2], 0, n[0]];
+    const V = [n[1] * U[2] - n[2] * U[1], n[2] * U[0] - n[0] * U[2], n[0] * U[1] - n[1] * U[0]], W = (p, B) => (p[0] - c[0]) * B[0] + (p[1] - c[1]) * B[1] + (p[2] - c[2]) * B[2], k = Math.hypot(...U) / Math.hypot(...V);
+    const S = E.map(p => [Math.atan2(W(p, V) * k, W(p, U)), p]).sort((i, j) => i[0] - j[0]).map(e => e[1]), N = S.filter((p, i) => { const q = S[(i + 1) % S.length]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1e-4; });
+    if (N.length > 2) { N.t = t; O.push(N); } return O;
+  };
+  // a loose slab of the schist: half length and width, thickness, turned, tilted: cut out by planes (the layer's, five broken sides, a split corner
+  // or two), so that every face is flat (with a height for each corner its top was a sheet folded over); no underside
   function slab(g, x, y, z, lx, h, lz, rot, tilt, col, R) {
-    const c = Math.cos(rot), s = Math.sin(rot), A = [], B = [], cen = [x, y + h * 0.3, z], n = 5, a0 = R() * 6.2832;
-    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.7) / n * 6.2832, q = 0.84 + R() * 0.3, u = Math.cos(a) * lx * q, v = Math.sin(a) * lz * q, dy = u * tilt + v * tilt * 0.4;
-      A.push([x + c * u - s * v, y - 0.2, z + s * u + c * v]); B.push([x + (c * u - s * v) * 0.88, y + h * (0.8 + R() * 0.4) + Math.max(dy, -h * 0.6), z + (s * u + c * v) * 0.88]); }
-    for (let k = 0; k < n; k++) { const m = (k + 1) % n, f = 0.62 + R() * 0.24, d = [col[0] * f, col[1] * f, col[2] * f], w = d.map(v => v * FOOT[0]); g.quadO(A[k], A[m], B[m], B[k], null, cen, null, [w, w, d, d]); }
-    // (the top: lichen and wet make every corner another grey, now and then one is mossy; out of the slab's own angle, so that R stays in step)
-    const e = B.map((_, k) => { const q = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = q - Math.floor(q), f = 0.66 + 0.34 * u, m = u > 0.84 ? 0.6 : 0; return [0.74, 0.78, 0.56].map((v, i) => col[i] * f * (1 - m + m * v)); });
-    for (let k = 1; k + 1 < n; k++) g.triO(B[0], B[k], B[k + 1], e[0], cen, e[k], e[k + 1]);
+    const q = Array.from({ length: 21 }, R), c = Math.cos(rot), s = Math.sin(rot), a0 = q[0] * 6.2832, n = 5, low = -0.2 / h;
+    // (in units of the slab: along, up, across)
+    let F = [[[-4, low, -4], [4, low, -4], [4, 4, -4], [-4, 4, -4]], [[-4, low, 4], [4, low, 4], [4, 4, 4], [-4, 4, 4]], [[-4, low, -4], [-4, low, 4], [-4, 4, 4], [-4, 4, -4]], [[4, low, -4], [4, low, 4], [4, 4, 4], [4, 4, -4]], [[-4, 4, -4], [4, 4, -4], [4, 4, 4], [-4, 4, 4]]];
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (q[1 + k] - 0.5) * 0.7) / n * 6.2832; F = clip(F, [Math.cos(a), 0.02 + 0.3 * q[6 + k] * q[6 + k], Math.sin(a), 0.74 + q[11 + k] * 0.26], k); }
+    let tu = tilt * lx / h, tv = tilt * 0.4 * lz / h; const tl = Math.hypot(tu, tv), m = Math.min(1, 0.85 / (tl || 1)); tu *= m; tv *= m;
+    F = clip(F, [-tu, 1, -tv, 1], 7);
+    for (let k = 0; k < (lx < 0.5 ? 0 : lx < 1 ? 1 : 2); k++) { const a = q[16 + k] * 6.2832, d = [Math.cos(a), 0.35 + 0.6 * q[18 + k], Math.sin(a)]; let M = -9; for (const f of F) for (const p of f) M = Math.max(M, p[0] * d[0] + p[1] * d[1] + p[2] * d[2]); F = clip(F, [...d, M - 0.14 - 0.24 * q[19 + k]], 8 + k); }
+    const cen = [x, y + h * 0.3, z], at = (p) => { const u = p[0] * lx, v = p[2] * lz; return [x + c * u - s * v, y + p[1] * h, z + s * u + c * v]; };
+    for (const f of F) { const f0 = f.t < 7 ? 0.62 + q[16 + f.t] * 0.24 : 0.8 + 0.12 * q[11 + f.t - 7];
+      // (the top: lichen and wet make every corner another grey, now and then one is mossy; the sides darker, to the foot)
+      const C = f.map((p, k) => { if (f.t === 7) { const w = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = w - Math.floor(w), e = 0.66 + 0.34 * u, o = u > 0.84 ? 0.6 : 0; return [0.74, 0.78, 0.56].map((v, i) => col[i] * e * (1 - o + o * v)); }
+        const t = Math.max(0, Math.min(1, (p[1] - low) / (0.7 - low))), e = f0 * (FOOT[0] + (1 - FOOT[0]) * t); return [col[0] * e, col[1] * e, col[2] * e]; });
+      const P = f.map(at); for (let k = 1; k + 1 < f.length; k++) g.triO(P[0], P[k], P[k + 1], C[0], cen, C[k], C[k + 1]); }
   }
   // the schist's grey for the outcrops, and a low rib of it at a place of the shared roadside's: a low outcrop along the contour or a row of
   // half sunk slabs, all tilted the same way (the foliation), every fourth left out
