@@ -945,8 +945,8 @@
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     // where a wall between two legs ends (the next station has none), its last station is drawn as a plain retaining wall: the coping, the face straight
     // down to the shelf, the ground. (Its own points all lie at the coping: the strip on to the next station would be a brown wedge from the wall's top to its foot.)
-    const vEnd = [-1, 1].map((side, si) => { const a = {}; for (let i = 0; i < N; i++) if (bk[si][i] && !deck(i, side) && ((i > 0 && !bk[si][i - 1]) || (i < N - 1 && !bk[si][i + 1]))) { const o = bk[si][i].p[0][0];
-      a[i] = [...vp[si][i].slice(0, 4), [o, Math.min(-0.5, gAt(i, side, o) - 0.08)], [o + 1.48, Math.min(-0.42, gAt(i, side, o + 1.48) + 0.03)]]; } return a; });
+    const vEnd = [-1, 1].map((side, si) => { const a = {}; for (let i = 0; i < N; i++) if (bk[si][i] && !deck(i, side) && ((i > 0 && !bk[si][i - 1]) || (i < N - 1 && !bk[si][i + 1]))) { const [[o, y0], [ob, y1]] = bk[si][i].p, yf = Math.min(-0.5, gAt(i, side, o) - 0.08);   // (the face keeps the wall's batter: straight down it left a gap in the wall)
+      a[i] = [...vp[si][i].slice(0, 4), [lerp(o, ob, clamp((y0 - yf) / (y0 - y1), 0, 1)), yf], [o + 1.48, Math.min(-0.42, gAt(i, side, o + 1.48) + 0.03)]]; } return a; });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
     // the roads of the map that meet this one, for the look only (package Realizem E, World.cesta.stranske; def.stranske): measured here,
     // drawn with the road's chunks and the scenery below. The model, the barrier's line and the cars know nothing of them
@@ -975,13 +975,15 @@
           if (up && !bk[si][i] && (k === 2 || k === 3) && !(SL && SL.w(i, side) > 0)) { if (k === 2) vg[si][i] = eCol(x, z, T.hy[i] + y, 1, Math.max(0, o - w - sw)).slice(); const q = (k === 3 ? 0.72 : 0.95) * (0.94 + 0.08 * rpHash(i >> 2, 91 + si)); return [conc[0] * q, conc[1] * q, conc[2] * q]; }   // (the concrete drain on the cut's side)
           if (k === 5) return eGCol(x, z);
           const sl = k === 3 ? caSlope(x, z) : 0, l = Math.sqrt(1 + sl * sl); return eCol(x, z, T.hy[i] + y, 1 / l, Math.max(k === 0 && (bk[si][i] || wl) ? 0.8 : 0, o - w - sw)).slice(); })); } return a; });   // (by a wall or on a bridge the verge is one strip up to the parapet: the trodden earth at the asphalt would colour all of it brown)
-      const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); return c; };   // (a wall's last station: its foot in the ground's colour)
+      const gFt = (si, i, o) => { const k = (si ? 1 : -1) * o; return eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k).map(v => v * 0.72); };   // (the ground at a wall's foot, damp and in the shade: c[6], its strip's inner edge; in the wall's colour it was a grey fan)
+      for (const si of [0, 1]) for (let i = 0; i < N; i++) if (vp[si][i].zid) vc[si][i][6] = gFt(si, i, vp[si][i][4][0]);
+      const cEnd = (si, i, e) => { const c = vc[si][i].slice(), k = (si ? 1 : -1) * e[5][0]; c[5] = eGCol(T.px[i] + T.nx[i] * k, T.pz[i] + T.nz[i] * k); c[6] = gFt(si, i, e[4][0]); return c; };   // (a wall's last station: its foot in the ground's colour)
       // where a bridge's deck or a retaining wall ends, its last station is drawn for the strip beyond with the verge's own points (their colours read off its own surface, so no seam),
       // then the face straight down to the ground (its coping run on to the verge's grass and ditch made a pale fan)
       const dEnd = (si, i, q) => { const side = si ? 1 : -1, bar = si ? T.br[i] : T.bl[i], e = w + sw, z = q[2][0] - q[1][0] < 0.01, o1 = z ? bar + 0.2 : Math.max(e + 0.1, Math.min(q[1][0], bar - 0.2)), o2 = z ? bar + 0.2 : Math.max(o1 + 0.05, bar - 0.7);
         const c = vc[si][i], v = 0.92 + 0.12 * rpHash(i >> 2, 51 + si), f = side * (bar + 1.9), on = (o) => { const t = clamp((o - e) / (bar + 0.1 - e), 0, 1); return c[0].map((u, k) => lerp(u, c[1][k], t)); };
         return { p: [[e, -0.02], [o1, -0.035], [o2, -0.04], [bar + 0.42, -0.05], [bar + 0.42, gAt(i, side, bar + 0.42) - 0.08], [bar + 1.9, gAt(i, side, bar + 1.9) + 0.03]],
-          c: [c[0], on(o1), on(o2), on(bar + 0.1), wallC.map(u => u * 0.7 * v), eGCol(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f)] }; };
+          c: [c[0], on(o1), on(o2), on(bar + 0.1), wallC.map(u => u * 0.7 * v), eGCol(T.px[i] + T.nx[i] * f, T.pz[i] + T.nz[i] * f), gFt(si, i, bar + 0.42)] }; };
       const gS = (i, si) => { const q = P.n4(T.px[i] * 4 + si * 37, T.pz[i] * 4 + 11), l = 0.6 * sstep(0.5, 0.75, q), v = 0.84 + 0.3 * rpHash(i, 41 + si); return [lerp(gc[0], 0.36, l) * v, lerp(gc[1], 0.25, l) * v, lerp(gc[2], 0.17, l) * v]; };   // (the shoulder: gravel, in places dead leaves and damp soil against the asphalt)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       const wS = [-1, 1].map((side, si) => { const a = [0]; for (let i = 1; i < N; i++) { const o = side * (vp[si][i][3][0]), p = Pt(i - 1, o, 0), q = Pt(i, o, 0); a.push(a[i - 1] + Math.hypot(q[0] - p[0], q[2] - p[2])); } return a; });   // (along the walls' faces: their stones' coordinate)
@@ -1004,19 +1006,19 @@
             const ci = dx && dI ? dE.c : ei ? cEnd(si, i, ei) : vc[si][i], cj = dx && !dI ? dE.c : ej ? cEnd(si, j, ej) : vc[si][j], qi = dx && dI ? dE.p : ei || vp[si][i], qj = dx && !dI ? dE.p : ej || vp[si][j];
             { const a = Pt(i, side * w, 0.012), b = Pt(i, side * (w + sw), -0.02), c = Pt(j, side * (w + sw), -0.02), d = Pt(j, side * w, 0.012); gv.quadUp(a, b, c, d, [gS(i, si), ci[0], cj[0], gS(j, si)], [wuv(a), wuv(b), wuv(c), wuv(d)]); }   // (the worn shoulder runs out into the verge's grass)
             for (let k = 0; k < 5; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 3 && (qi.zid || qj.zid || end || dx) && (end || dx || !bk[si][i]) && (dx || !di)) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
+              if (k === 3 && (qi.zid || qj.zid || end || dx) && (end || dx || !bk[si][i]) && (dx || !di)) (end ? gw : gv).quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[4][1], qj[4][1]) * 0.5), [[wS[si][i] / 10, a[1] / 10], [wS[si][i] / 10, b[1] / 10], [wS[si][j] / 10, c[1] / 10], [wS[si][j] / 10, d[1] / 10]], [ci[k + 1], ci[k + 1], cj[k + 1], cj[k + 1]]);   // (the wall's face: out, over the drop)
               else if (k >= 3 && di && !dx) gv.quadO(a, b, c, d, null, Pt(i, 0, 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the deck's edge and its underside)
-              else gv.quadUp(a, b, c, d, [ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+              else gv.quadUp(a, b, c, d, [k === 4 && ci[6] || ci[k], k === 1 && vg[si][i] || ci[k + 1], k === 1 && vg[si][j] || cj[k + 1], k === 4 && cj[6] || cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
             const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
             if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
               const q = 0.95 + 0.07 * rpHash(i >> 3, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.86 * q, wallC[1] * 0.86 * q, wallC[2] * 0.86 * q];
               gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [[wS[si][i] / 10, A[1] / 10], [wS[si][j] / 10, B[1] / 10], [wS[si][j] / 10, C[1] / 10], [wS[si][i] / 10, D[1] / 10]], [wc2, wc2, dk, dk]);
-              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.3, 0.36, 0.17], sf = [0.18, 0.215, 0.105];   // (sf: the damp shade at the wall's foot)
-              gw.quadUp(D, C, F, E, [sf, sf, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = (q) => eGCol(q[0], q[2]), sf = (q) => sc(q).map(v => v * 0.6);   // (the ground's own colours, at the wall's foot the damp shade: in a green of its own its corners stood out of the earth as wedges)
+              gw.quadUp(D, C, F, E, [sf(D), sf(C), sc(F), sc(E)], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
           }
         }
         if (SL) SL.tla(gv, vp, c0, Math.min(c0 + 60, N));
-        addM(gr, aMat); addM(gl, lMat); addM(gv, gMat); addM(gw, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gv, gMat); { const m = addM(gw, gMat); if (m) m.userData.noAO = true; }   // (the shelf carries its own shade: the shared contact strips came only where the foot is near the ground's height, a dark patch here and there)
         if (SC) { const gb = new RB(true); SC.robovi(gb, c0, Math.min(c0 + 60, N), eGCol); addM(gb, gMat); }   // (the side roads' shoulders: the ground's colour and material)
       }
       if (SC) { const sM = aMat.clone(); class RBt extends RB { row(p, c, uv) { return super.row(p, c.map((v) => { const f = v[0] > 0.9 ? (0.76 + (v[0] - 0.9) * 0.2) / v[0] : 1; return [v[0] * f, v[1] * f, v[2] * f]; }), uv); } }   // (weathered concrete: the shared pale strip burnt out to white in the sun)
