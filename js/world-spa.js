@@ -230,6 +230,22 @@
       const S = [0.4, 0.38, 0.34]; if (!few) aTrunk(b, 0, -0.02, 0, 0.033, 0.07, 5, sh(S, 0.8), 0.022); aTrunk(b, 0, few ? -0.02 : 0.05, 0, few ? 0.026 : 0.022, few ? 0.5 : 0.43, 5, S, 0.013);
       const L = [[0.4, 0.03, 0.7, 0.2, 1.24], [1.2, 0.145, 0.56, 0.155, 1], [3.2, 0.155, 0.5, 0.16, 0.92], [4.9, 0.145, 0.6, 0.145, 1], [5.9, 0.17, 0.41, 0.115, 0.85], [2.2, 0.16, 0.36, 0.1, 0.8]];
       spaKrosnja(b, UV, few ? L.slice(0, 4) : L, few ? 42 : 94, few ? 0.108 : 0.084, [0.225, 0.345, 0.13], R, few, 0.25);
+    } else if (kind === 4) {   // a shrub behind the barriers (hazel, willow, brambles, young broadleaves): a few lobes of leaves of unequal height down to the ground, and shoots that stand and lean out of them
+      const C0 = [0.225, 0.345, 0.13], C1 = [0.285, 0.42, 0.165], nS = few ? 2 : 7;
+      if (!few) spaKrosnja(b, UV, [[0.5, 0.07, 0.54, 0.27, 1.45], [2.1, 0.25, 0.35, 0.235, 1.4], [3.7, 0.23, 0.42, 0.24, 1.45], [5.3, 0.27, 0.3, 0.21, 1.4]], 32, 0.155, C0, R, few, 0.25);
+      else {   // (NIZKA: one core, a card over its top and two rings of five round it: seen from above no dark hollow)
+        aPuff(b, 0.01, 0.4, 0, 0.35, 1.2, C0, R, 0.24, 0.5, 0.95);
+        for (let k = 0; k < 11; k++) {
+          const q = k * TAU / 5 + (k > 5 ? 0.63 : 0) + 0.5 * R(), e = !k ? 1.35 : k > 5 ? 0.1 + 0.25 * R() : 0.68 + 0.25 * R(), c = Math.cos(q), t = Math.sin(q), h = Math.cos(e), v = Math.sin(e), z = 0.235 * (0.85 + 0.35 * R()), g = (R() - 0.5) * 0.8, l = Math.hypot(h, v + 0.45), w = (0.62 + 0.42 * v) * (0.86 + 0.28 * R());
+          const E = [-t, 0, c], F = [-c * v, h, -t * v], cg = Math.cos(g) * z, sg = Math.sin(g) * z;
+          spaKarta(b, UV, [c * h * 0.42, 0.4 + v * 0.45, t * h * 0.42], E.map((a, i) => a * cg + F[i] * sg), F.map((a, i) => a * cg - E[i] * sg), [c * h / l, (v + 0.45) / l, t * h / l], sh(C1, 0.72 * w), sh(C1, 1.06 * w), 0.25, 0.25, [0, 0.4, 0]);
+        }
+      }
+      for (let k = 0; k < nS; k++) {   // (the birch's twigs of the picture, their free ends up)
+        const q = k * 2.4 + 0.6 * R(), o = Math.sqrt((k + 0.3) / nS), h = (0.72 + 0.3 * R()) * (1 - 0.2 * o), l = 0.15 + 0.4 * o, c = Math.cos(q), t = Math.sin(q), B = [c * o * 0.34, 0.2, t * o * 0.34], A = [B[0] + c * l * h * 0.5, h, B[2] + t * l * h * 0.5];
+        const F = [0, 1, 2].map(e => (B[e] - A[e]) / 2), C = [0, 1, 2].map(e => (B[e] + A[e]) / 2), a = q + Math.PI / 2 + (R() - 0.5) * 1.4, w = (0.15 + 0.08 * R()) * (few ? 1.35 : 1), nl = Math.hypot(c * 0.6, 0.8, t * 0.6), v = 0.82 + 0.36 * R();
+        spaKarta(b, UV, C, [Math.cos(a) * w, 0, Math.sin(a) * w], F, [c * 0.6 / nl, 0.8 / nl, t * 0.6 / nl], sh(C1, 1.1 * v), sh(C1, 0.5 * v), 0.75, 0.25, [C[0] - c, C[1], C[2] - t]);
+      }
     } else {
       // the trunk: slender, grey-white over a dark foot, a little bent, its marks in the picture (spaListTex: a column of bark, 3 cm a texel, up and down in turn)
       const db = [[-0.02, 0.0122, 0.32, 0, 0.775], [0.05, 0.0104, 0.62, 0.001, 0.83], [0.236, 0.009, 0.77, 0.006, 0.975], [0.492, 0.0066, 0.77, 0.008, 0.775], [0.86, 0.0024, 0.66, 0, 0.975]].map(([y, a, k, d, v]) => [0, 1, 2, 3, 4].map((e) => { const w = e / 4 * TAU + 0.3, c = Math.cos(w), t = Math.sin(w), i = b.v(c * a + d, y, t * a - d * 0.6, c, 0, t, [k, k * 0.98, k * 0.925]); UV.set(i, [0.922 + 0.031 * e / 4, v]); return i; }));
@@ -787,7 +803,7 @@
     // floor under the spruce (the trees' canopy, G.cov; beyond 250 m the land cover alone), dry bracken and heather on the felled compartments,
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
     const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.375, 0.325, 0.215]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
-    const KOSENO = [[4380, -22, 30], [4430, -24, 32], [4480, -24, 32], [4530, -24, 32], [4580, -24, 32], [4630, -22, 30]].map(([m, o, r]) => { const i = T.idx(T.startS + m); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, r]; });   // lawns mown as far as the wall behind them (the left side before the last corners): metres of the lap, off the centre line, radius
+    const KOSENO = [[4380, -22, 30], [4430, -24, 32], [4480, -24, 32], [4530, -24, 32], [4580, -24, 32], [4630, -22, 30], [6490, 23, 30], [6530, 24, 32], [6570, 24, 32], [6610, 23, 30]].map(([m, o, r]) => { const i = T.idx(T.startS + m); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, r]; });   // lawns mown as far as the wall behind them (the left side before the last corners, the right side before the last one): metres of the lap, off the centre line, radius
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -1731,7 +1747,7 @@
       kMat.customProgramCacheKey = () => 'spaKarte'; kMat.extensions = Object.assign({}, kMat.extensions, { derivatives: true }); }
     const few = opts.tier === 0, tk = [new IChunks(spaTreeGeo(0, few), kMat, 128), new IChunks(spaTreeGeo(3, few), kMat, 128), new IChunks(spaTreeGeo(2, few), kMat, 128)];   // near the road (casting shadows): spruce, beech, birch
     const tf = [new IChunks(spaTreeGeo(1), sMat, 192), new IChunks(nrTreeGeo(3), tMat, 192)];   // farther out: spruce, broadleaf
-    let nTrees = 0, nRows = 0; const grm = [];
+    let nTrees = 0, nRows = 0; const grm = [], tg = World.api.ownRnd(() => new IChunks(spaTreeGeo(4, few), kMat, 224));   // (and the shrubs)
     {
       const Lt = NRC * NRT, maxT = Math.round(140000 * dens), seen = new Set(), CRW = [0.14, 0.33, 0.2];   // (crown radius / width: spruce, beech, birch)
       const plant = (sp, far, x, z, hgt, wid, c) => {
@@ -1791,8 +1807,27 @@
             const hgt = 11 + crH(xx, zz, 99) * 7; plant(1, false, xx, zz, hgt, hgt * 1.15, [1.02, 1, 0.9]); }
         }
       }
+      // the shrubs: single ones on the steep open slopes, and the belts of hazel, willow, brambles and young birches that stand right behind the
+      // barriers (after the photographs of 15 September 2026, docs/proge/spa.md, 23. krog; between two photographs their course is an estimate).
+      // [from m, to m, side (+ right), m behind the barrier, rows, height from, to, tone (1)]
+      const GRMOVJE = [[1380, 1500, 1, 1.6, 2, 2, 2.8], [1530, 1760, 1, 1.4, 2, 2.4, 2.9], [1760, 1930, 1, 3.5, 2, 2.2, 2.9], [1930, 2200, 1, 1.6, 2, 2.2, 2.9], [2440, 2570, 1, 1.6, 2, 2, 2.8], [3300, 3420, 1, 2.5, 1, 1, 1.8],
+        [4400, 4700, 1, 2, 2, 2.2, 2.9], [5640, 5800, 1, 1.8, 1, 2, 2.8], [6230, 6460, 1, 1.6, 2, 2.2, 2.9], [4990, 5660, -1, 1.8, 2, 2, 2.8, 0.92], [5660, 6420, -1, 2.5, 3, 1.6, 2.8, 0.84], [6440, 6520, -1, 2, 2, 1.4, 2.4]];
+      const odide = (x, z) => !!CR.ppl.fans && CR.ppl.fans.has(x + ',' + z) && crH(Math.floor(x / 30), Math.floor(z / 30), 77) >= 0.07;   // (the spectators whom crowdFinish takes away later: js/world.js, CR_KEEPC)
+      const clovek = (x, z, r) => { const c0 = Math.floor((x - r) / 0.8), c1 = Math.floor((x + r) / 0.8), d0 = Math.floor((z - r) / 0.8), d1 = Math.floor((z + r) / 0.8);   // (a figure of the crowd within r)
+        for (let a = c0; a <= c1; a++) for (let b = d0; b <= d1; b++) { const L = CR.sp.get(a + ',' + b); if (L) for (let q = 0; q < L.length; q += 2) if ((x - L[q]) ** 2 + (z - L[q + 1]) ** 2 < r * r && !odide(L[q], L[q + 1])) return true; } return false; };
+      const vGozdu = new Set(excl.slice(crE0)), zaprto = (x, z) => { const L = eh.get(Math.floor(x / EHC) + ',' + Math.floor(z / EHC)); return !!L && L.some(e => !vGozdu.has(e) && (x - e.x) ** 2 + (z - e.z) ** 2 < e.r * e.r); };   // (the clearings round the famous places and the crowds hold for the forest, not for the shrubs at the barrier)
+      const prosto = (x, z) => !zaprto(x, z) && !naCesti(x, z, 1.5) && !(OK && OK.on(x, z, 1.5)) && !inBrook(x, z, 1) && !inHall(x, z, 1) && !CR.avoidL.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + 1) ** 2)
+        && !CR.blocks.some(b => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * b.c + dz * b.s) < b.hw + 1 && Math.abs(dz * b.c - dx * b.s) < b.hd + 1; }) && !clovek(x, z, 3.5);
+      const grmT = (x, z) => { const k = 0.78 + 0.36 * crH(x, z, 107), y = crH(x, z, 109); return [k * lerp(0.84, 1.08, y), k, k * lerp(1.06, 0.88, y)]; };   // (lighter and darker, greyer and yellower)
       for (const [x, z, h] of grm) { if (excluded(x, z) || (OK && OK.on(x, z, 2.5)) || naCesti(x, z, 1.5)) continue;
-        const c = 0.7 + 0.22 * crH(x, z, 107), wid = h * (1.15 + 0.5 * crH(x, z, 108)); tk[1].add(x, nrGround(x, z) - 0.3 * h, z, crH(x, z, 88) * TAU, wid, h, [c * 1.02, c, c * 0.92]); nrShade(x, z, wid * 0.36, 0.6); }
+        const wid = h * (0.8 + 0.35 * crH(x, z, 108)); tg.add(x, nrGround(x, z) - 0.06 * h, z, crH(x, z, 88) * TAU, wid, h * 0.86, grmT(x, z)); nrShade(x, z, wid * 0.4, 0.6); }
+      for (const [a, c, side, off, rows, h0, h1, ton = 1] of GRMOVJE) for (let r = 0; r < (few ? Math.min(2, rows) : rows); r++) for (let s = a + 1.2 * r, dS = few ? 2.7 : 2.3; s < c; s += dS) {
+        const q = (n) => crH(s, side * 9 + r, n), [gx, gz] = onSide(T.startS + s, side, off), g = P.n4(gx + 210, gz - 95); if (P.n4(gx - 70, gz + 40) < 0.24 || q(111) < 0.05) continue;   // (gaps, a few metres wide)
+        const h = lerp(h0, h1, clamp(1.5 * g - 0.45 + 0.5 * q(114), 0, 1)) * (r ? 1 : 0.9), w = h * (1.1 + 0.45 * q(115)) * (few ? 1.25 : 1);   // (in groups: higher and lower, darker and lighter ones together)
+        const [x, z] = onSide(T.startS + s + (q(112) - 0.5) * 1.4, side, Math.max(w * 0.46 + 0.1, off + r * 2.1 + (q(113) - 0.5) * 1.1)), nn = nrNear(x, z); if ((nn.i >= 0 && nn.dd < w * 0.4) || !prosto(x, z)) continue;
+        const k = ton * (0.66 + 0.3 * P.n4(x - 130, z + 60) + 0.16 * q(107)), y = clamp(1.6 * P.n2(x + 75, z - 20) - 0.5 + 0.4 * q(109), 0, 1);
+        tg.add(x, nrGround(x, z) - 0.08, z, q(116) * TAU, w, h, [k * lerp(0.8, 1.02, y), k, k * lerp(1.1, 0.9, y)]); nrShade(x, z, w * 0.5, 0.55); out.nGrm = (out.nGrm || 0) + 1;
+      }
     }
     if (World.rastje) out.rastje = World.rastje.barve(def, { tla: gMat, drevesa: tMat, chunks: tk.concat(tf), trava: { lc: nrLC, dist: nrDist, gcol: nrGCol, avg: gMat.map.avgCol,
       x0: G.x0, z0: G.z0, x1: G.x0 + G.ntx * NRC * NRT, z1: G.z0 + G.ntz * NRC * NRT } });   // (Realizem G0: the measured colours, js/world-rastje.js)
@@ -1804,6 +1839,7 @@
       const S = spaSencaGeo([0, 3, 2][tk.indexOf(t)], few); for (const m of root.children.slice(n0)) if (!m.visible && m.castShadow && m.geometry.attributes.position.array !== t.base.attributes.position.array) { m.geometry.setAttribute('position', S.p); m.geometry.setIndex(S.i); }
     }
     for (const t of tf) t.addTo(root, false);
+    World.api.ownRnd(() => tg.addTo(root, !few, true));
     kMat.alphaTest = LIST;   // (only now: a cut-out material gets no coarse shadow copy, IChunks.addTo)
     if (!few) spaSenceDreves(out, root, senceDr);
 
