@@ -31,7 +31,7 @@ export function probe() {
 
 // the served js/world.js and js/world-pikes.js with a note taken of every box drawn: [the geometry it goes into, x, y (its bottom), z, length, height, width, rotation]
 const NOTE = { 'world.js': [['function box(g, cx, cy, cz, sx, sy, sz, rot, col, colTop, noBottom) {', '(window.__bx || (window.__bx = [])).push([g, cx, cy, cz, sx, sy, sz, rot]);'],
-    ['function parkedCar(g, x, y, z, rot, col, kind, lite) {', '{ const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6; (window.__bx || (window.__bx = [])).push([g, x, y, z, k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, 1.4, k >= 3 ? 1.9 : 1.8, rot]); }']],
+    ['function parkedCar(g, x, y, z, rot, col, kind, lite, stay) {', '{ const k = kind != null ? kind : Math.floor(crH(x, z, 77) * 6) % 6; (window.__bx || (window.__bx = [])).push([g, x, y, z, k === 1 ? 3.9 : k === 4 ? 4.6 : k === 5 ? 4.9 : 4.4, 1.4, k >= 3 ? 1.9 : 1.8, rot]); }']],
   'world-pikes.js': [['const stamp = (src, dst, x, y, z, rot) => {', '{ const c = Math.cos(rot), s = Math.sin(rot); for (const b of window.__bx.filter(b => b[0] === src)) window.__bx.push([dst, x + c * b[1] - s * b[3], y + b[2], z + s * b[1] + c * b[3], b[4], b[5], b[6], b[7] + rot, x * 1e4 + z]); }'],
     ['const tank = (g, x0, x1, y, r, col, colE) => {', 'window.__bx.push([g, (x0 + x1) / 2, y - r, 0, x1 - x0, 2 * r, 2 * r, 0]);']] };
 export const noted = (file) => { let t = fs.readFileSync(path.join(REPO, 'js', file), 'utf8'); for (const [a, b] of NOTE[file]) { if (t.split(a).length !== 2) throw new Error(`js/${file}: "${a}" is not there once`); t = t.replace(a, () => a + ' ' + b); } return t; };
