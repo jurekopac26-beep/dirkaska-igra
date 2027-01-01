@@ -1,0 +1,183 @@
+{
+ "sim": {
+  "hakone/race/cs": {
+   "digest": "702ecd2018f218c65bf8d3b1",
+   "lead": 2014,
+   "car0": [
+    -1644.92,
+    -5.54
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/demo/cs": {
+   "digest": "334bc7a554c84e2f1717a420",
+   "lead": 2154.3,
+   "car0": [
+    -1750.27,
+    -86.14
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/upg/cs": {
+   "digest": "507653b34e09e806e403e044",
+   "lead": 2115.9,
+   "car0": [
+    -1704.61,
+    -116.96
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/crash/cs": {
+   "digest": "0c08b34aa926949d9041705c",
+   "lead": 1995.1,
+   "car0": [
+    -1640.35,
+    49.57
+   ],
+   "cover": {
+    "dmg": 0.96,
+    "loose": 4,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/formula/cs": {
+   "digest": "c6a39892b2cd68fe6073c4fa",
+   "lead": 2256.4,
+   "car0": [
+    -1646.55,
+    -97.23
+   ],
+   "cover": {
+    "dmg": 0.94,
+    "loose": 5,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/lm/cs": {
+   "digest": "b410adea3de99dc800660bd7",
+   "lead": 2219.6,
+   "car0": [
+    -1693.05,
+    -117.84
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 8,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "hakone/car/cs": {
+   "digest": "8b5176d66eca42d76ee65558",
+   "lead": 1987.1,
+   "car0": [
+    -1606.18,
+    76.83
+   ],
+   "cover": {
+    "dmg": 0.92,
+    "loose": 5,
+    "rescues": 0,
+    "repairs": 0
+   }
+  }
+ },
+ "races": {
+  "hakone/cs": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 790.96,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "ca85575c6d58bb7e939d6b9a"
+  },
+  "hakone/cs/rain": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 953.65,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "8dea998c1c938a4ddef420e9"
+  },
+  "hakone/cs/formula": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 726.1,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "de8afbcde7edf27fffb4c1a1"
+  },
+  "hakone/cs/lm": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 737.06,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "7398bed7cf50ed3ec1433833"
+  },
+  "hakone/cs/car": {
+   "finished": 21,
+   "cars": 21,
+   "winner": 822.76,
+   "spins": 0,
+   "walls": 3,
+   "rescues": 1,
+   "nan": false,
+   "digest": "3366165517f7e8aad05eae05"
+  }
+ },
+ "world": {
+  "hakone": {
+   "meshes": 6905,
+   "verts": 5930967,
+   "instances": 38563,
+   "props": 15,
+   "crowd": 55,
+   "world": "bfed5f07",
+   "propsHash": "360ab95",
+   "floor": null,
+   "groups": {
+    "-:MeshLambertMaterial": "8cb41c82",
+    "-:MeshPhongMaterial": "c94ab222",
+    "-:MeshBasicMaterial": "300660a1",
+    "-:PointsMaterial": "9f1f5fe5",
+    "hkFar:MeshLambertMaterial": "980fbef5",
+    "hkWires:LineBasicMaterial": "432833a8",
+    "crowd:MeshLambertMaterial": "8582a268",
+    "rob:MeshLambertMaterial": "b2e05d6f",
+    "ao:MeshBasicMaterial": "d1221c06",
+    "tyremarks:MeshBasicMaterial": "d266eb89",
+    "roadwear:MeshLambertMaterial": "7432d4dc",
+    "brakeBoards:MeshLambertMaterial": "301496a6",
+    "life:MeshLambertMaterial": "4c361d29",
+    "lifeShadow:MeshBasicMaterial": "286db9d2",
+    "life:MeshBasicMaterial": "e82eaf64"
+   }
+  }
+ }
+}

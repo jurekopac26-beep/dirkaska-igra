@@ -1,0 +1,197 @@
+{
+ "sim": {
+  "riohondo/race/cs": {
+   "digest": "bb2202dada7e42da51c8ccb4",
+   "lead": 2441.7,
+   "car0": [
+    782.07,
+    -836.25
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/demo/cs": {
+   "digest": "be90d39f28652c6f30da822f",
+   "lead": 2603.7,
+   "car0": [
+    726.27,
+    -605.09
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/upg/cs": {
+   "digest": "cf04a4dfb4484a9bea87f746",
+   "lead": 2610.4,
+   "car0": [
+    728.21,
+    -597.66
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "riohondo/crash/cs": {
+   "digest": "2e40883f4d2ca37d18bf96a8",
+   "lead": 7575.3,
+   "car0": [
+    592.51,
+    -839.75
+   ],
+   "cover": {
+    "dmg": 0.59,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "riohondo/formula/cs": {
+   "digest": "eb55630feb2847009bfcdd54",
+   "lead": 9374.4,
+   "car0": [
+    729.39,
+    -272.1
+   ],
+   "cover": {
+    "dmg": 1,
+    "loose": 8,
+    "rescues": 1,
+    "repairs": 1
+   }
+  },
+  "riohondo/lm/cs": {
+   "digest": "1571009f3413ff8347121462",
+   "lead": 9285.1,
+   "car0": [
+    681.01,
+    -328.09
+   ],
+   "cover": {
+    "dmg": 0.75,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "riohondo/car/cs": {
+   "digest": "b225519302b92b3653ab3ad6",
+   "lead": 7928,
+   "car0": [
+    739.81,
+    -942.99
+   ],
+   "cover": {
+    "dmg": 0.65,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "riohondo/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 220.79,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "66e21c7a83ee849b9aa5673a"
+  },
+  "riohondo/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 262.61,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "21705b8525f6dc8d89376936"
+  },
+  "riohondo/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 190.49,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "fe6c56c9a372a2357c09071d"
+  },
+  "riohondo/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 192.72,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "b5ce2da7d38d5a233fbc8e75"
+  },
+  "riohondo/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 227.27,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "f3c1e17629d7a27d4b196841"
+  }
+ },
+ "world": {
+  "riohondo": {
+   "meshes": 784,
+   "verts": 1267480,
+   "instances": 4016,
+   "props": 76,
+   "crowd": 186,
+   "world": "5acc98a4",
+   "propsHash": "4a19f9d2",
+   "floor": "32c58a94/9632",
+   "groups": {
+    "-:MeshLambertMaterial": "efae029a",
+    "roadside-streets:MeshLambertMaterial": "9988c7ce",
+    "riohondo service roads:MeshLambertMaterial": "4244fd28",
+    "riohondo lake:MeshPhongMaterial": "630a19ec",
+    "-:MeshPhongMaterial": "bb4de3e2",
+    "rsFar:MeshBasicMaterial": "ce2a70b3",
+    "osmWays:MeshLambertMaterial": "62c3df00",
+    "rob:MeshLambertMaterial": "6dd3e276",
+    "rhBoksi:MeshLambertMaterial": "d0e284a6",
+    "rhBoksiMali:MeshLambertMaterial": "52d6d34d",
+    "rhBoksiOkna:MeshLambertMaterial": "82d07165",
+    "pesekKonci:MeshLambertMaterial": "1d4229b4",
+    "-:MeshBasicMaterial": "b606b731",
+    "crowd:MeshLambertMaterial": "b7dc7dff",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "f95ec48c",
+    "ao:MeshBasicMaterial": "5dfe02f",
+    "roadwear:MeshLambertMaterial": "f567bece",
+    "worn:MeshLambertMaterial": "cd114c0a",
+    "brakeBoards:MeshLambertMaterial": "1d04e6c1",
+    "people:MeshLambertMaterial": "27a1e2fe",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "62d7bdc8",
+    "vrsta-akacija:MeshLambertMaterial": "6f8b059c",
+    "vrsta-listavec:MeshLambertMaterial": "2d458738",
+    "vrsta-grm:MeshLambertMaterial": "1bd1dbaa",
+    "podrast-trava:MeshLambertMaterial": "b018ed49",
+    "zaslon-okvir:MeshLambertMaterial": "f245f283",
+    "zaslon-slika:MeshBasicMaterial": "ad0e146d"
+   }
+  }
+ }
+}

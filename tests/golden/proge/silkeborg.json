@@ -1,0 +1,193 @@
+{
+ "sim": {
+  "silkeborg/race/cs": {
+   "digest": "20ee62aee764f1308d4ed610",
+   "lead": 1698.2,
+   "car0": [
+    211.69,
+    458.68
+   ],
+   "cover": {
+    "dmg": 0.06,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "silkeborg/demo/cs": {
+   "digest": "59e7168d1582dc8434a28a7a",
+   "lead": 1801.9,
+   "car0": [
+    172.94,
+    294.45
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "silkeborg/upg/cs": {
+   "digest": "298aea924edd01107ea396f2",
+   "lead": 1793.3,
+   "car0": [
+    212.45,
+    335.13
+   ],
+   "cover": {
+    "dmg": 0,
+    "loose": 0,
+    "rescues": 0,
+    "repairs": 0
+   }
+  },
+  "silkeborg/crash/cs": {
+   "digest": "0ff5fb600d2ca2cdf3ae6d09",
+   "lead": 2890.6,
+   "car0": [
+    -34.33,
+    -33.02
+   ],
+   "cover": {
+    "dmg": 0.45,
+    "loose": 1,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "silkeborg/formula/cs": {
+   "digest": "670f12378858a670af918492",
+   "lead": 3439.3,
+   "car0": [
+    -84.88,
+    118.63
+   ],
+   "cover": {
+    "dmg": 0.74,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "silkeborg/lm/cs": {
+   "digest": "b3c621b97bfad782abdc5e5f",
+   "lead": 3378.8,
+   "car0": [
+    -135.59,
+    67.22
+   ],
+   "cover": {
+    "dmg": 0.96,
+    "loose": 2,
+    "rescues": 0,
+    "repairs": 1
+   }
+  },
+  "silkeborg/car/cs": {
+   "digest": "34563dd1178ea8e4dc27a2ab",
+   "lead": 3135,
+   "car0": [
+    -117.78,
+    -69.42
+   ],
+   "cover": {
+    "dmg": 0.95,
+    "loose": 3,
+    "rescues": 0,
+    "repairs": 1
+   }
+  }
+ },
+ "races": {
+  "silkeborg/cs": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 147.34,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "83952f7c096e4a5ca4fb9e70"
+  },
+  "silkeborg/cs/rain": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 173.77,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "697e18bba62acaaf0e6d9578"
+  },
+  "silkeborg/cs/formula": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 133.76,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "6ecdf24d9c1a1bb15b3f9465"
+  },
+  "silkeborg/cs/lm": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 135.44,
+   "spins": 0,
+   "walls": 0,
+   "rescues": 0,
+   "nan": false,
+   "digest": "babd8e2ccf5253d61a8819df"
+  },
+  "silkeborg/cs/car": {
+   "finished": 13,
+   "cars": 13,
+   "winner": 147.86,
+   "spins": 0,
+   "walls": 1,
+   "rescues": 0,
+   "nan": false,
+   "digest": "eaa928e81e36280f852504cf"
+  }
+ },
+ "world": {
+  "silkeborg": {
+   "meshes": 419,
+   "verts": 388930,
+   "instances": 5598,
+   "props": 53,
+   "crowd": 57,
+   "world": "9d668833",
+   "propsHash": "d61a2a40",
+   "floor": "b257d9ee/4536",
+   "groups": {
+    "-:MeshLambertMaterial": "3db0ac95",
+    "pesek:MeshLambertMaterial": "410c9159",
+    "poti:MeshLambertMaterial": "d78f16a7",
+    "fences:MeshLambertMaterial": "478761cb",
+    "rob:MeshLambertMaterial": "ff70b904",
+    "-:MeshBasicMaterial": "93e2ccb7",
+    "crowd:MeshLambertMaterial": "3757bdf9",
+    "jet smoke:MeshBasicMaterial": "684b759b",
+    "flags:MeshLambertMaterial": "86e85a73",
+    "ao:MeshBasicMaterial": "c9b23087",
+    "roadwear:MeshLambertMaterial": "e6258dec",
+    "worn:MeshLambertMaterial": "e147b12e",
+    "brakeBoards:MeshLambertMaterial": "3bac1d29",
+    "life:MeshLambertMaterial": "538aa35c",
+    "people:MeshLambertMaterial": "cd67e4b8",
+    "umbrellas:MeshLambertMaterial": "80253bfd",
+    "standSteps:MeshLambertMaterial": "b9c409e2",
+    "vrsta-smreka:MeshLambertMaterial": "7f2a91e7",
+    "vrsta-bor:MeshLambertMaterial": "9afb07b",
+    "vrsta-breza:MeshLambertMaterial": "80475426",
+    "vrsta-grm:MeshLambertMaterial": "43c703e4",
+    "podrast-trava:MeshLambertMaterial": "b2bd3f61",
+    "podrast-tla:MeshLambertMaterial": "58026d97",
+    "zaslon-okvir:MeshLambertMaterial": "6c30ee84",
+    "zaslon-slika:MeshBasicMaterial": "286334af"
+   }
+  }
+ }
+}
