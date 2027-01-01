@@ -109,21 +109,28 @@
   const leafMarks = (b) => { const M = []; return { core: (f) => { const n0 = b.P.length / 3; f(); for (let i = n0; i < b.P.length / 3; i++) M[i * 3 + 2] = -1; },   // (core: a clump's heart, -1 in the number's place: leaves drawn on it)
     m: (i, t, o, id) => { M[i * 3] = t; M[i * 3 + 1] = o; M[i * 3 + 2] = 1 + id; return i; },
     geo: (n) => { const g = b.geometry(); if (n || !low()) { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i++) a[i] = M[i] || 0; g.setAttribute('k7L', new THREE.BufferAttribute(a, 3)); } return g; } }; };
+  // a fern's frond standing out of a shrub: narrow, arching, its tip hanging; its leaflets are drawn as a palm's (k7P). Until the thirteenth round it was one broad leaf of a few lobes
+  function praprot(b, LM, a, r0, y0, l, w, up, c, id) {
+    const ca = Math.cos(a), sa = Math.sin(a), un = [ca * (r0 + l * 0.4), y0 - 2, sa * (r0 + l * 0.4)];
+    const at = (t, o, u, k, e = o) => LM.m(b.v(ca * (r0 + l * t) - sa * o * w, y0 + u * up, sa * (r0 + l * t) + ca * o * w, ca * 0.45, 0.85, sa * 0.45, [c[0] * k * k, c[1] * k, c[2] * k]), t, e, 100 + id);
+    const p = at(0, 0, 0, 0.62), a1 = at(0.36, 1, 0.9, 0.95), a2 = at(0.36, -1, 0.9, 0.95), b1 = at(0.74, 0.66, 1, 1.08, 1), b2 = at(0.74, -0.66, 1, 1.08, -1), q = at(1, 0, 0.5, 1.2);
+    b.t(p, a1, a2, un); b.t(a1, b1, a2, un); b.t(b1, b2, a2, un); b.t(b1, q, b2, un);
+  }
+  // a shrub's sprays by their mark (200 off: js, materials): larger leaves, and only its rim of leaves alone. Until the thirteenth round they were a crown's, small and cut out nearly to the spray's middle,
+  // round a small heart cut out too: the lawn was seen through the whole shrub, and it was a cloud of dots
+  const grm = (g) => { const k = g.attributes.k7L; if (k) for (let i = 0; i < k.count; i++) if (k.getZ(i) < -10) k.setZ(i, k.getZ(i) - 200); return g; };
   // the shrubs of the open ground and of the wood's edge, one unit tall and wide (the twelfth round: until then big single leaves lying on a smooth heart, each a flat star with a straight
   // foot): two or three heads of unequal height, each of sprays of leaves from the ground up round a dark heart; the low ones (broad = false) flatter, with fern fronds standing out. On
   // NIZKA every head is one shell (krpa). Their marks as a crown's, so the crowns' material draws them
   function scrubGeo(seed, broad) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.156, 0.224, 0.106] : [0.166, 0.238, 0.108], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 4], [0.2, -0.13, 0.27, 0.7, 3], [0.07, 0.25, 0.23, 0.5, 2]] : [[-0.12, 0.05, 0.31, 0.72, 3], [0.2, -0.04, 0.27, 0.5, 3]];
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), c = broad ? [0.156, 0.224, 0.106] : [0.166, 0.238, 0.108], K = broad ? [[-0.13, 0.06, 0.33, 0.96, 5], [0.2, -0.13, 0.27, 0.7, 4], [0.07, 0.25, 0.23, 0.5, 3]] : [[-0.12, 0.05, 0.31, 0.72, 4], [0.2, -0.04, 0.27, 0.5, 4]];
     if (low()) { for (const [x, z, r, h] of K) krpa(b, LM, R, x, h * 0.36, z, r * 1.36, h * 0.5, 0, 0, c.map(v => v * (1.2 + 0.3 * R()))); return LM.geo(true); }
-    jedro(b, LM, R, 0, broad ? 0.26 : 0.16, 0, 0.3, broad ? 0.36 : 0.24, c.map(v => v * 0.34));
+    for (const [x, z, r, h] of K) jedro(b, LM, R, x, h * 0.37, z, r * 0.64, h * 0.34, c.map(v => v * 0.56), -4);
     for (const [x, z, r, h, n] of K) for (let k = 0; k < n; k++) {
-      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.74 + 0.42 * R()) * (0.74 + 0.36 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
-      mladika(b, LM, [x + dx * r * 0.66, h * (0.26 + 0.6 * u), z + dz * r * 0.66], D.map(e => e / dl), r * (0.72 + 0.42 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 5, R); }
-    for (let k = 0, m = broad ? 7 : 9; k < m; k++) {   // (the fronds and the young shoots: a narrow leaf of leaflets, out and up, its tip hanging)
-      const a = k * 2.39996 + R() * 0.8, ca = Math.cos(a), sa = Math.sin(a), r0 = 0.14 + R() * 0.2, y0 = (broad ? 0.5 : 0.26) + R() * 0.24, l = (broad ? 0.24 : 0.36) + R() * 0.16, w = 0.05 + R() * 0.035, up = (broad ? 0.16 : 0.26) + R() * 0.14, v = 0.85 + R() * 0.4, c1 = c.map(e => e * v), c2 = [c1[0] * 1.26, c1[1] * 1.18, c1[2] * 1.1], id = k * 3 + 1, un = [ca * (r0 + l * 0.4), y0 - 2, sa * (r0 + l * 0.4)];
-      const at = (t, o, u, col) => b.v(ca * (r0 + l * t) - sa * o, y0 + u, sa * (r0 + l * t) + ca * o, ca * 0.45, 0.85, sa * 0.45, col), i0 = at(0, 0, 0, c1.map(e => e * 0.6)), i1 = at(0.5, w, up, c1), i2 = at(0.5, -w, up, c1), i3 = at(1, 0, up * 0.62, c2);
-      LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); }
-    return LM.geo(true);
+      const u = 1 - (k + 0.35) / n * 0.95, a = k * 2.39996 + x * 20 + R() * 0.9, s = Math.sqrt(1 - u * u), dx = Math.cos(a) * s, dz = Math.sin(a) * s, v = (0.58 + 0.8 * R()) * (0.78 + 0.34 * u), D = [dx * 0.85 + x * 0.5, 0.4 + 0.55 * u, dz * 0.85 + z * 0.5], dl = Math.hypot(...D), O = [x + dx * r, 0.42, z + dz * r], ol = Math.hypot(...O);
+      mladika(b, LM, [x + dx * r * 0.66, h * (0.26 + 0.6 * u), z + dz * r * 0.66], D.map(e => e / dl), r * (0.88 + 0.42 * R()), O.map(e => e / ol), [c[0] * v * (0.92 + 0.18 * R()), c[1] * v, c[2] * v], 5, R, false, true); }
+    for (let k = 0, m = broad ? 5 : 7; k < m; k++) { const v = 0.9 + R() * 0.4; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.12 + R() * 0.2, (broad ? 0.5 : 0.26) + R() * 0.24, (broad ? 0.3 : 0.4) + R() * 0.16, 0.03 + R() * 0.014, (broad ? 0.14 : 0.2) + R() * 0.1, [c[0] * v, c[1] * v, c[2] * v * 0.8], k); }
+    return grm(LM.geo(true));
   }
   /* ---- the wood's trees: the shared world's broadleaf is six smooth lumps; here crowns of leaves, the shore's she-oaks and the gardens' betel palms ---- */
   const low = () => !!(API.LOD && API.LOD.tier === 0);
@@ -139,13 +146,13 @@
   // a spray of leaves (mladika): a bent shield of M sides facing D, its rim uneven and hanging; O the way out of the crown (its light is the crown's, so the crown keeps its body)
   // its mark (leafMarks): 2 in its middle to 1 on its rim, where the material leaves only the leaves, then the place on it, across and along [the crown's widths x 10]: the
   // leaves lie on it whichever way it faces
-  function mladika(b, LM, P, D, r, O, c, M, R, under) {
+  function mladika(b, LM, P, D, r, O, c, M, R, under, even) {
     const l = Math.hypot(D[0], D[2]) || 1, U = [-D[2] / l, 0, D[0] / l], V = [-D[1] * U[2], D[2] * U[0] - D[0] * U[2], D[1] * U[0]], a0 = R() * TAU, u0 = R() * 2, v0 = R() * 2, inn = P.map((e, j) => e + D[j] * (under ? 2 : -2));
     const at = (u, v, h) => [0, 1, 2].map(j => P[j] + U[j] * u + V[j] * v + D[j] * h - (j === 1 ? 0.14 * Math.hypot(u, v) : 0));
     const put = (u, v, h, x, k) => { const e = at(u, v, h), n = [0, 1, 2].map(j => O[j] * 0.62 + D[j] * 0.42 + (U[j] * u + V[j] * v) / r * 0.34 + (j === 1 ? 0.2 : 0)), m = Math.hypot(...n) || 1;
       return LM.m(b.v(e[0], e[1], e[2], n[0] / m, n[1] / m, n[2] / m, [c[0] * k, c[1] * k, c[2] * k]), x, (u + u0) * 10, -21 - (v + v0) * 10); };
     const mid = put((R() - 0.5) * r * 0.3, (R() - 0.5) * r * 0.3, r * 0.1, 2, 1.06), id = [];
-    for (let q = 0; q < M; q++) { const a = a0 + (q + (R() - 0.5) * 0.6) / M * TAU, e = r * (q & 1 ? 0.56 + 0.26 * R() : 0.94 + 0.42 * R()); id.push(put(Math.cos(a) * e, Math.sin(a) * e, -e * (0.16 + 0.34 * R()), 1 + 0.22 * (q & 1) * R(), 0.84 + 0.34 * R())); }
+    for (let q = 0; q < M; q++) { const a = a0 + (q + (R() - 0.5) * 0.6) / M * TAU, e = r * (even ? 0.8 + 0.34 * R() : q & 1 ? 0.56 + 0.26 * R() : 0.94 + 0.42 * R()); id.push(put(Math.cos(a) * e, Math.sin(a) * e, -e * (even ? 0.3 + 0.46 * R() : 0.16 + 0.34 * R()), 1 + 0.22 * (q & 1) * R(), 0.84 + 0.34 * R())); }
     for (let q = 0; q < M; q++) b.t(mid, id[q], id[(q + 1) % M], inn);
   }
   // NIZKA: a whole bough, or a bush, as one uneven shell of leaves of 15 faces: its top off the middle, five points round it, five on the rim, long and short by turns, hanging, longer the
@@ -162,8 +169,9 @@
     for (let q = 0; q < 5; q++) { const w = (q + 1) % 5; b.t(t, i1[q], i1[w], inn); b.t(i1[q], i2[q], i1[w], inn); b.t(i2[q], i2[w], i1[w], inn); }
   }
   // the dark heart behind the sprays of a bough or a bush: eight faces, uneven
-  function jedro(b, LM, R, x, y, z, r, h, c) {
-    const v = (dx, dy, dz) => LM.m(b.v(x + dx * r, y + dy * h, z + dz * r, dx * 0.8, Math.max(dy, -0.3) * 0.8 + 0.3, dz * 0.8, c), 2, 0, -2), a0 = R() * TAU, t = v(0, 1, 0), f = v(0, -0.8, 0), g = [0, 1, 2, 3].map(q => { const a = a0 + (q + (R() - 0.5) * 0.4) / 4 * TAU, e = 0.8 + 0.4 * R(); return v(Math.cos(a) * e, (R() - 0.5) * 0.5, Math.sin(a) * e); });
+  // (id -4: a shrub's, whole: only its outline is ragged)
+  function jedro(b, LM, R, x, y, z, r, h, c, id = -2) {
+    const v = (dx, dy, dz) => LM.m(b.v(x + dx * r, y + dy * h, z + dz * r, dx * 0.8, Math.max(dy, -0.3) * 0.8 + 0.3, dz * 0.8, c), 2, 0, id), a0 = R() * TAU, t = v(0, 1, 0), f = v(0, -0.8, 0), g = [0, 1, 2, 3].map(q => { const a = a0 + (q + (R() - 0.5) * 0.4) / 4 * TAU, e = 0.8 + 0.4 * R(); return v(Math.cos(a) * e, (R() - 0.5) * 0.5, Math.sin(a) * e); });
     for (let q = 0; q < 4; q++) { b.t(t, g[q], g[(q + 1) % 4], [x, y, z]); b.t(f, g[q], g[(q + 1) % 4], [x, y, z]); }
   }
   // a crown: its boughs, on each a heap of sprays facing out and up, uneven in size, some standing out and lit, others deep in it and dark; in the middle and in each bough from
@@ -193,17 +201,14 @@
   // the wood's understorey (the eleventh round), one unit tall and wide: sprays of leaves from the ground up round a dark heart, fern fronds and broad leaves standing out of them;
   // lv as the crown's levels (2: three large sprays alone), on NIZKA one shell (krpa). Its marks as a crown's, so the crowns' material draws it
   function podrastGeo(seed, lv = 0) {
-    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[10, 0.23, 8], [6, 0.31, 5], [3, 0.46, 0]][lv];
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), [N, G, m] = [[10, 0.23, 6], [6, 0.31, 4], [3, 0.46, 0]][lv];
     if (low()) { krpa(b, LM, R, 0, 0.34, 0, 0.5, 0.52, 0, 0, [0.16, 0.215, 0.11]); return LM.geo(true); }
-    if (m) jedro(b, LM, R, 0, 0.26, 0, 0.32, 0.34, [0.05, 0.075, 0.036]);
+    jedro(b, LM, R, 0, 0.28, 0, 0.32, 0.3, [0.08, 0.11, 0.054], -4);
     for (let k = 0; k < N; k++) {
       const h = 1 - (k + 0.5) / N, a = k * 2.39996 + R() * 0.7, e = 0.42 * Math.sqrt(1 - 0.8 * h * h) * (0.7 + 0.5 * R()), x = Math.cos(a), z = Math.sin(a), v = (0.78 + 0.42 * R()) * (0.68 + 0.44 * h), D = [x * 0.8, 0.45 + 0.55 * h, z * 0.8], dl = Math.hypot(...D), O = [x * e, 0.42, z * e], ol = Math.hypot(...O);
-      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.158 * v, 0.214 * v, 0.108 * v], 5, R); }
-    for (let k = 0; k < m; k++) {
-      const a = k * 2.39996 + R() * 0.8, c = Math.cos(a), s = Math.sin(a), r0 = 0.16 + R() * 0.2, y0 = 0.42 + R() * 0.25, l = 0.34 + R() * 0.2, w = 0.07 + R() * 0.05, up = 0.2 + R() * 0.16, v = 0.85 + R() * 0.45, c1 = [0.165 * v, 0.23 * v, 0.108 * v], c2 = [0.22 * v, 0.29 * v, 0.136 * v], id = k * 3 + 1, un = [c * (r0 + l * 0.4), y0 - 2, s * (r0 + l * 0.4)];
-      const at = (t, o, u, col) => b.v(c * (r0 + l * t) - s * o, y0 + u, s * (r0 + l * t) + c * o, c * 0.45, 0.85, s * 0.45, col), i0 = at(0, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.5, w, up, c1), i2 = at(0.5, -w, up, c1), i3 = at(1, 0, up * 0.7, c2);
-      LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); }
-    return LM.geo(true);
+      mladika(b, LM, [x * e, 0.1 + 0.68 * h * (0.72 + 0.42 * R()), z * e], D.map(u => u / dl), G * (0.8 + 0.5 * R()), O.map(u => u / ol), [0.158 * v, 0.214 * v, 0.108 * v], 5, R, false, true); }
+    for (let k = 0; k < m; k++) { const v = 0.85 + R() * 0.45; praprot(b, LM, k * 2.39996 + R() * 0.8, 0.14 + R() * 0.2, 0.42 + R() * 0.25, 0.36 + R() * 0.2, 0.034 + R() * 0.016, 0.18 + R() * 0.12, [0.17 * v, 0.236 * v, 0.088 * v], k); }
+    return grm(LM.geo(true));
   }
   // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
   function oakGeo(seed) {
@@ -632,14 +637,20 @@
     // the heart of a crown or a bush (seen from above it is most of it): four layers of such leaves lying over each other, a leaf in each cell turned its own way, the upper ones lighter, dark between them
     ' vec3 k7C( vec3 c, vec3 p, float s, float r ) { vec2 u = ( p.xz + p.y * vec2( 0.8, 0.55 ) ) * s; float m = 0.5; for ( int i = 0; i < 4; i ++ ) { float j = float( i ), a = j * 0.9; vec2 q = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * u + j * 7.3, k = floor( q ), f = q - k - 0.5;' +
     ' float h = k5H( k + j * 31.0 ), b = h * 6.2832, t = dot( f, vec2( cos( b ), sin( b ) ) ) / 0.96 + 0.5, o = dot( f, vec2( - sin( b ), cos( b ) ) ) / 0.27; if ( fract( h * 57.3 ) < r && t > 0.0 && t < 1.0 && abs( o ) < min( t * 2.0, 2.0 - 2.0 * t ) ) { vec2 g = k7F( t, o, h * 40.0 ); if ( g.x > 0.0 ) m = g.y * ( 0.95 + 0.26 * j ) * ( 0.75 + 0.5 * t ); } }' +
-    ' return c * m * vec3( 1.0 + 0.12 * m, 1.0, 1.0 ); }';
+    ' return c * m * vec3( 1.0 + 0.12 * m, 1.0, 1.0 ); }' +
+    // a shrub's leaves (p: the place on its spray, a leaf to 1): plain broad ones, four layers of them, the upper ones lighter; how light the leaf is, 0 between them
+    ' float k7G( vec2 p, float r ) { float m = 0.0; for ( int i = 0; i < 4; i ++ ) { float j = float( i ), a = j * 0.9; vec2 q = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * p * ( 1.3 - 0.17 * j ) + j * 7.3, k = floor( q ), f = q - k - 0.5;' +
+    ' float h = k5H( k + j * 31.0 ), b = h * 6.2832, t = dot( f, vec2( cos( b ), sin( b ) ) ) * 1.04 + 0.5, o = abs( dot( f, vec2( - sin( b ), cos( b ) ) ) ) * 3.3, w = 4.0 * t * ( 1.0 - t );' +
+    ' if ( fract( h * 57.3 ) < r * ( 1.0 - 0.1 * j ) && t > 0.0 && t < 1.0 && o < w ) m = ( 0.6 + 0.2 * j ) * ( 0.78 + 0.44 * fract( h * 91.7 ) ) * ( 0.84 + 0.3 * t ) * ( o < 0.09 ? 1.18 : 1.0 - 0.3 * o * o / ( w * w ) ); } return m; }';
   // a palm's frond (feather, above: t along it, o across it, i its number): some thirty narrow leaflets a side swept towards its tip, the bare stalk at its foot, the pale midrib; n 0: far off, no gaps, only narrower
   const K8 = 'vec2 k7P( float t, float o, float i, float n ) { float e = abs( o ), q = t * 24.0 - e * 2.6 + ( o > 0.0 ? 0.5 : 0.0 ) + i * 0.37, f = mix( 0.42, abs( fract( q ) - 0.5 ) * 2.0, n ), h = k5H( vec2( floor( q ), i + step( 0.0, o ) ) );' +
     ' return vec2( e < 0.05 ? 1.0 : t < 0.09 ? -1.0 : 1.02 - 0.62 * e * ( 0.8 + 0.4 * h ) - f, e < 0.05 ? 1.45 : mix( 0.95, 0.68 + 0.55 * h, n ) * ( 1.0 - 0.25 * n * f ) ); }';
   const wrap = (m, id, vs, fs, vd, fd) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (id === 's' ? 'if ( dot( normal, normal ) > 5600.0 ) objectNormal.y = abs( objectNormal.y );' : '')).replace('#include <project_vertex>', vs + '\n#include <project_vertex>');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\nconst float K5M = ' + API.pkGMean.toFixed(3) + ';\n' + K5 + '\n' + (id === 'c' || id === 'g' ? K6 : K7 + '\n' + K8)).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs])); };   // (m: after the asphalt's own tone, which would tint the grass as well)
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\nconst float K5M = ' + API.pkGMean.toFixed(3) + ';\n' + K5 + '\n' + (id === 'c' || id === 'g' ? K6 : K7 + '\n' + K8)).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs]));
+      // (the dark between leaves is made after the light: js/render-svetloba.js lifts every dark colour to FLOOR, leaves and gaps alike; the sun's part squared, for it is added there as light)
+      if (id === 'l') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse *= k7D * k7D; reflectedLight.indirectDiffuse *= k7D;\n#include <aomap_fragment>'); };   // (m: after the asphalt's own tone, which would tint the grass as well)
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
@@ -770,9 +781,12 @@
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
     for (const m of TM) wrap(m, 'l', ['k7V = k7L;', '#ifdef USE_INSTANCING',   // (a crown's spray, mladika, or dark heart, jedro: the second mark becomes how much it faces the eye; k7W: the leaves' place on the spray, for a heart its dome unrolled flat, so that no leaf is stretched)
       'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { vec3 n = normalize( mat3( modelMatrix ) * mat3( instanceMatrix ) * normal ); vec4 w = modelMatrix * instanceMatrix * vec4( transformed, 1.0 ); float h = acos( clamp( n.y, - 1.0, 1.0 ) ), l = length( instanceMatrix[ 0 ].xyz );',
-      '  k7W = k7L.z < - 10.0 ? instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * l : w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * l * ( h - sin( h ) ); k7V.y = dot( n, normalize( k5E() - w.xyz ) ); }', '#endif'].join('\n'), ['if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
+      '  k7W = k7L.z < - 10.0 ? instanceMatrix[ 3 ].xz * 0.37 + vec2( k7L.y, - k7L.z ) * 0.1 * l : w.xz + n.xz / max( length( n.xz ), 0.01 ) * 0.1 * l * ( h - sin( h ) ); k7V.y = dot( n, normalize( k5E() - w.xyz ) ); }', '#endif'].join('\n'), ['float k7D = 1.0; if ( k7V.z > 0.5 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); vec2 f; if ( k7V.z > 100.5 ) { n = 1.0 - smoothstep( 0.55, 1.2, fwidth( k7V.x ) * 24.0 + fwidth( k7V.y ) * 2.6 ); f = k7P( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ), n ); n = 1.0; } else f = k7F( clamp( k7V.x, 0.0, 1.0 ), k7V.y, floor( k7V.z + 0.5 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); }',
-      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k7V.x > 0.5; bool j = m && k7V.z > - 10.0; vec3 c = k7C( diffuseColor.rgb * ( j ? 1.5 : m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( k7V.z < - 10.0 ? 4.7 : 3.6 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 );',
+      // (a shrub: the light its vertices have, which FLOOR would take, by its leaves; on its rim and where it turns away only the leaves stay)
+      'else if ( k7V.z < - 150.0 || k7V.z < - 2.0 && k7V.z > - 10.0 ) { bool j = k7V.z > - 10.0; vec2 p = k7W * 4.4; float n = 1.0 - smoothstep( 0.3, 0.9, fwidth( p.x ) + fwidth( p.y ) ), u = k5N( p * 0.58 ), x = j ? 0.5 : k7V.x - 1.0, e = k7G( p, j ? 1.1 : ( x * 2.6 + u * 0.8 - 0.3 ) * smoothstep( 0.06, 0.4, k7V.y ) ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), w;',
+      '  if ( n > 0.3 && e < 0.01 && ( j ? k7V.y < 0.5 : x < 0.5 || k7V.y < 0.3 ) ) discard; e = max( e, 0.36 ) * ( 0.66 + 0.56 * x ) * ( 0.46 + 0.8 * smoothstep( 0.2, 0.66, u ) ); w = l * mix( 0.8, e, n ); w *= w; l *= l; k7D = sqrt( sqrt( ( w * w + 0.00004 ) / ( l * l + 0.00177 ) ) ); diffuseColor.rgb *= mix( vec3( 1.04, 1.0, 0.84 ), vec3( 1.24, 1.06, 0.62 ), n * smoothstep( 0.5, 1.2, e ) ); }',
+      'else if ( k7V.z < - 0.5 ) { float n = 1.0 - smoothstep( 70.0, 130.0, length( vOuW - k5C() ) ); bool m = k7V.x > 0.5; bool j = m && k7V.z > - 10.0; if ( n > 0.0 ) { vec3 c = k7C( diffuseColor.rgb * ( j ? 1.5 : m ? 1.16 : 1.0 ), m ? vec3( k7W.x, 0.0, k7W.y ) : vOuW, m ? ( j ? 3.6 : 4.7 ) : 1.15, k7V.z < - 10.0 ? 0.35 + ( k7V.x - 1.0 ) * 1.8 : 1.0 );',
       // (on a spray's rim and where it turns away only the leaves stay: the outline is ragged; of a heart only the leaves everywhere, so that it is no smooth ball)
       '  if ( m && n > 0.3 && c.g < diffuseColor.g * 0.76 && ( j || k7V.x < 1.62 || k7V.y < 0.34 ) ) discard; diffuseColor.rgb = mix( diffuseColor.rgb, c, m && ! j ? n * 0.8 : n ); } }'].join('\n'), 'attribute vec3 k7L;\nvarying vec3 k7V;\nvarying vec2 k7W;' + OKO, 'varying vec3 k7V;\nvarying vec2 k7W;');
     n.listi = TM.size;
