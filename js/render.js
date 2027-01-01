@@ -7057,6 +7057,7 @@ const Render = (function () {
     particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudAsk(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
     if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
+    if (window.SnegKrpe) ownRnd(() => SnegKrpe.attach(world && world.noSnow ? null : race, scene));   // (the snow patches on the road and the cars' tracks in them: js/sneg-krpe.js)
     if (race.wst && race.wst.med) { dryLine(race, true); puddles(race, true); ownRnd(() => { if (window.VremeUcinki) VremeUcinki.prep(race); if (EXT.vreme) EXT.vreme.prep({ THREE, scene, T: curTrack, race }); precompile(false, dayL()); }); }   // (a changing day: the dry line, the puddles and the schedule's snow and hail made now, hidden, their shaders compiled at the start, not as the rain comes; a schedule's night rehearsed too: the floodlights, the lit windows)
   }
 
@@ -14072,7 +14073,7 @@ const Render = (function () {
     updateFlags();
     rdPmViews(); rdHitPose();
     if (mudGen) mudStep(3);   // (the ground's colours for the earth off the wheels, a season changed on a world already loaded)
-    farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt);
+    farRb = 0; unRb = 0; ltRb = 0; xPts = 0; xLwN = 0; xKp = xKn > (xKp ? 0 : X_KQ); xKn = 0; updateCars(dt, alpha, opt); if (window.SnegKrpe && curRace) SnegKrpe.step(curRace, scene);
     hypeStep(Math.min(dt, 0.1));
     updateRoad(dt);
     if (EXT.parkirani) EXT.parkirani.frame(camera, tierNow); syncDebris(); syncProps(); rsGlints(target);
