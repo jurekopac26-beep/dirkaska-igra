@@ -232,18 +232,17 @@
    The edge of the gravel (pikesg only; P18, docs/proge/pikesg.md). The old road had no edge line: the graders pulled a light windrow to the side, traffic and
    storms threw the loose gravel over it, and the granite beside the road weathers into the same pinkish grus the road was made of. So the windrow is as light
    as the road and runs out raggedly over the verge, and the ground next to it is bare grus, from a hand's width to several metres (wider below the road), and
-   only then the forest floor or the tundra. Only what is already built changes (colours, normals, bare-ground weights, the windrow's outer foot): no new
-   triangle, no draw call, none of the builder's random numbers; the roadway's shape and everything a car touches stay as they are.
+   only then the forest floor or the tundra. Only what is already built changes (colours, normals, bare-ground weights, the windrow's outer foot); the one thing
+   added, the slabs fallen from the steep cuts, goes into the scenery's own chunks. No draw call more, none of the builder's random numbers; the roadway's shape and everything a car touches stay as they are.
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.pikesgDan) return;
   const API = World.api, { clamp, lerp, sstep, valueNoise2 } = API;
   if (!clamp || !lerp || !sstep || !valueNoise2 || !API.sync) return;
-  let T, edge = null; API.sync.push(() => { ({ T } = API); });
+  let T, LOD, edge = null; API.sync.push(() => { ({ T, LOD } = API); });
 
   const LOW = [0.57, 0.455, 0.375], HIGH = [0.56, 0.475, 0.405];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
-  const DUST = [0.86, 0.79, 0.71];   // the cloud behind the cars: the same granite, ground fine (pale, pinkish; not the yellow of a clay road)
   const key = (x, z) => Math.round(Math.fround(x) * 4096) * 67108864 + Math.round(Math.fround(z) * 4096);
   const nA = valueNoise2(6113, 1), nB = valueNoise2(6127, 1), nC = valueNoise2(6131, 1);
   const up = (y) => sstep(150, 290, y);   // 0 in the forest, 1 above the treeline
@@ -255,8 +254,10 @@
   // the snow drifts beside the road stay whole, their thin rims too (darker than the snow, but never as warm as the gravel): 1 = snow
   const snow = (r, g, b) => { const m = Math.min(r, g, b); return Math.max(sstep(0.58, 0.64, m), sstep(0.46, 0.58, m) * sstep(0.8, 0.88, b / r)); };
   const DAMP = [0.8, 0.84, 0.85];   // the gravel a melting drift keeps wet
-  // ... and the cut banks above the road and the side-cast fill below it, patchy, fading out 5 to 17 m from the roadway (sl: the slope)
-  const bank = (x, z, d, sl) => sstep(0.24, 0.5, sl) * (1 - sstep(5, 17, d)) * (0.45 + 0.55 * sstep(0.3, 0.62, nC(x / 7, z / 7)));
+  // ... and the cut banks above the road and the side-cast fill below it, patchy, fading out 5 to 17 m from the roadway (sl: the slope); where the road climbs the mountain's side leg above leg, the steep ground between
+  // them is all cut and fill (up to BANK m away). The steepest keeps its rock in places
+  const BANK = 32, bank = (x, y, z, d, sl) => { const far = lerp(17, BANK, sstep(0.35, 0.7, sl) * sstep(60, 150, y));
+    return sstep(0.24, 0.5, sl) * (1 - sstep(far * 0.3, far, d)) * (0.72 + 0.28 * sstep(0.3, 0.62, nC(x / 7, z / 7))) * (1 - 0.92 * sstep(0.95, 1.3, sl) * sstep(0.46, 0.56, nC(x / 11 + 40, z / 11))); };
 
   const rob = (K, fn) => {
     const P = K.P, vp = P && P.vp, N = K.N, tm = K.tex.makadam; edge = null; if (!K.mk || !vp || !K.flatAt || !tm.pkM) return;
@@ -273,7 +274,7 @@
         const A = [v[0] - u[0], v[1] - u[1], v[2] - u[2]], B = [r[0] - l[0], r[1] - l[1], r[2] - l[2]];
         let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const L = Math.hypot(n[0], n[1], n[2]) || 1, f = n[1] < 0 ? -1 / L : 1 / L; n = n.map(h => h * f);
         if (di && !k) { const t = 0.28 * di, M = Math.hypot(n[0] + T.nx[i] * sd * t, n[1], n[2] + T.nz[i] * sd * t); n = [(n[0] + T.nx[i] * sd * t) / M, n[1] / M, (n[2] + T.nz[i] * sd * t) / M]; }
-        const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[2], d, sl) : 0) : 1;
+        const g = k ? Math.max(bare(d, r0), k > 1 ? bank(p[0], p[1], p[2], d, sl) : 0) : 1;
         const wet = k === 1 ? 1 - 0.15 * di : 1; at.set(key(p[0], p[2]), { n, g, g0: g, c: grus(p[0], p[1], p[2]).map(v => v * wet), st: stones(p[0], p[2], d, r0), si, i, k });
         tiles.add(K.flatAt(p[0], p[2])[0]);
       }
@@ -287,25 +288,61 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
-    if (strips.length) shade(strips[0].material, '', '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );');
-    const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (Math.abs(o) > 7.2) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.7); } } };
-    each((g, v, si, i, crest) => { if (crest) top[si][i] = g.position.getY(v) - T.hy[i]; });
-    each((g, v, si, i, crest) => {
-      const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5;
-      const h = top[si][i], u = up(T.hy[i]), out = h < 0.03 ? 0 : 0.3 * nA(s / 5.3, si * 19 + 6);   // (flat across the side roads' mouths: nothing spilt there)
-      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
-        if (out) { g.position.setX(v, T.px[i] + T.nx[i] * sd * o); g.position.setZ(v, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8); } return; }
-      const q = vp[si][i], e = h < 0.03 ? 0 : Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
-      const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), y = e ? lerp(q[k][1], q[k + 1][1], t) - 0.03 : q[0][1];
-      g.position.setXYZ(v, T.px[i] + T.nx[i] * sd * o, T.hy[i] + y, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8);
+    if (strips.length) shade(strips[0].material, '', (full, low) => ROAD(full, low) + '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
+    const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (o) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.2 ? 0 : Math.abs(o) < 7.7 ? 1 : 2); } } };
+    each((g, v, si, i, r) => { if (r === 1) top[si][i] = g.position.getY(v) - T.hy[i]; });
+    // Across the side roads' mouths the builder lays the windrow flat, and a gravel side road's surface starts there in one straight line, a finger's breadth above the road. The wheels drag the road's gravel out over that line:
+    // the strip lies on the side road too (lane: the height of its surface at a point, null beside it)
+    const cell = (x, z) => Math.floor(x / 6) * 65536 + Math.floor(z / 6), lanes = new Map(), by = new Set(), X = (si, i, o) => T.px[i] + T.nx[i] * (si ? o : -o), Z = (si, i, o) => T.pz[i] + T.nz[i] * (si ? o : -o);
+    for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (top[si][i] > 0 && top[si][i] < 0.03) for (const o of [7.1, 9, 11]) { const x = X(si, i, o), z = Z(si, i, o); lanes.set(cell(x, z), []); by.add(K.flatAt(x, z)[0]); }
+    for (const q of by) for (let o = 0; o < q.P.length; o += 9) { if (at.has(key(q.P[o], q.P[o + 2]))) continue;
+      for (const c of new Set([0, 3, 6].map(v => cell(q.P[o + v], q.P[o + v + 2])))) { const l = lanes.get(c); if (l) l.push(q.P.slice(o, o + 9)); } }
+    const lane = (x, z) => { let h = null; for (const t of lanes.get(cell(x, z)) || []) {
+      const a = t[3] - t[0], b = t[5] - t[2], c = t[6] - t[0], d = t[8] - t[2], e = x - t[0], f = z - t[2], D = a * d - b * c; if (Math.abs(D) < 1e-6) continue;
+      const u = (e * d - f * c) / D, w = (a * f - b * e) / D; if (u > -1e-3 && w > -1e-3 && u + w < 1.001) h = Math.max(h === null ? -1e9 : h, t[1] + u * (t[4] - t[1]) + w * (t[7] - t[1])); } return h; };
+    const onLane = (si, i, o) => { const y = top[si][i] < 0.03 ? lane(X(si, i, o), Z(si, i, o)) : null; return y === null ? null : y - T.hy[i]; };
+    each((g, v, si, i, r) => {
+      if (!r) { g.color.setZ(v, g.color.getZ(v) * lerp(0.97, 0.94, up(T.hy[i]))); const y = onLane(si, i, T.w + 0.04); if (y !== null) g.position.setY(v, T.hy[i] + y + 0.015); return; }
+      const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5, u = up(T.hy[i]), out = 0.3 * nA(s / 5.3, si * 19 + 6), hl = onLane(si, i, T.w + 0.4 + out), h = top[si][i] >= 0.03 ? top[si][i] : hl === null ? 0.04 : hl + 0.035;
+      if (r === 1) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
+        g.position.setXYZ(v, X(si, i, o), T.hy[i] + h, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8); return; }
+      const q = vp[si][i], e = Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
+      const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), yl = onLane(si, i, o), y = (yl === null ? lerp(q[k][1], q[k + 1][1], t) : yl) - 0.03;
+      g.position.setXYZ(v, X(si, i, o), T.hy[i] + y, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8);
       const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
       const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
-      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, 0.86, lerp(0.765, 0.73, u)][m]));
+      g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, lerp(0.885, 0.86, u), lerp(0.81, 0.73, u)][m]));
     });
     // the road itself: above the treeline its violet cast (the cool light up there on the packed ruts) goes back to the hue of the pink grus beside it. Only the blue: the red channel carries the relief's shading
     for (const m of K.root.children) { const a = m.geometry && m.geometry.attributes; if (!a || !a.paint || !a.color || !m.material || !m.material.userData.wear) continue;
       for (let v = 0; v < a.color.count; v++) { const u = up(a.position.getY(v)) * (1 - a.paint.getX(v)); if (u > 0) a.color.setZ(v, a.color.getZ(v) * (1 - 0.05 * u)); } }
     edge = { at, reach };
+    fallen(K, fn, (si, i) => top[si][i] < 0.03);
+  };
+
+  // What the steep cuts let go of lies at their foot: sharp slabs of the same granite, a foot to two across, thick against the bank and thinner towards the windrow, in spells along the road (a slope gives way here
+  // and there) and not at the side roads' mouths. (Anything smaller is in the ground's own picture already.) They lie along the slope, go into the scenery's chunks that are there anyway (no draw call more) and stand no
+  // higher than 0.25 m: a car may drive up these banks
+  const fallen = (K, fn, mouth) => {
+    const R = API.rng(73037), gH = fn.pkGround, N = T.px.length, few = LOD.tier === 0; let n = 0;
+    for (let i = 2; i < N - 2; i++) for (const sd of [-1, 1]) {
+      const b = sd > 0 ? T.br[i] : T.bl[i], at = (o, l) => [T.px[i] + T.nx[i] * sd * o - T.nz[i] * l, T.pz[i] + T.nz[i] * sd * o + T.nx[i] * l], h = (o) => { const p = at(o, 0); return gH(p[0], p[1]); };
+      let ft = 0, sl = 0; for (let o = b + 0.5; o < b + 8 && !ft; o += 1) { sl = (h(o + 2) - h(o)) / 2; if (sl > 0.42) ft = o; }
+      if (!ft || mouth(sd > 0 ? 1 : 0, i)) continue;
+      const w = sstep(0.42, 0.75, sl) * sstep(0.8, 2.6, h(ft + 4) - h(ft)) * (0.2 + 1.6 * sstep(0.45, 0.72, nA(i * T.ds / 9, 31 + sd)));
+      for (let k = (few ? 1.8 : 3.4) * w; k > R(); k--) {
+        const r = 0.13 + 0.17 * Math.pow(R(), 2), u = R(), [x, z] = at(Math.max(b + 0.9, ft + 1.6 - 3.4 * u * u - 4 * r * R()), (R() - 0.5) * 2 * T.ds), q = fn.pkNear(x, z);
+        const g = K.scen.map.get(Math.floor(x / K.scen.size) + ',' + Math.floor(z / K.scen.size)); if (q.d < 8.3 || !g || g.empty || K.excluded(x, z)) continue;
+        const y = gH(x, z), gx = gH(x + 0.5, z) - gH(x - 0.5, z), gz = gH(x, z + 0.5) - gH(x, z - 0.5), hg = Math.min(0.25, r * (0.55 + 0.5 * R())), e = 0.6 + 0.4 * R(), a0 = R() * 6.283, ca = Math.cos(a0), sa = Math.sin(a0);
+        const c0 = grus(x, y, z), l = (c0[0] + c0[1] + c0[2]) / 3, m = R() < 0.3 ? 0.45 : 0.12 * R(), f = 0.96 + 0.34 * R(), c = [1.05, 1, 0.92].map((v, s) => lerp(c0[s], l, m) * f * v), cB = c.map(v => v * 0.72), cT = c.map(v => v * 1.08), nk = few ? 4 : 5, B = [], M = [];
+        const pt = (a, p, v) => { const px = Math.cos(a) * p, pz = Math.sin(a) * p * e, dx = px * ca - pz * sa, dz = px * sa + pz * ca; return [x + dx, y + gx * dx + gz * dz + v, z + dz]; };
+        for (let s = 0; s < nk; s++) { const a = (s + 0.6 * R()) / nk * 6.283; B.push(pt(a, r * (0.95 + 0.25 * R()), -0.06)); M.push(pt(a + 0.25 * (R() - 0.3), r * (0.62 + 0.3 * R()), hg * (0.7 + 0.3 * R()))); }
+        const tp = pt(R() * 6.283, r * 0.3 * R(), hg), inn = [x, y - 0.1, z];
+        for (let s = 0; s < nk; s++) { const s2 = (s + 1) % nk; g.quadO(B[s], B[s2], M[s2], M[s], null, inn, null, [cB, cB, c, c]); g.triO(M[s], M[s2], tp, cT, inn, cT, cT); }
+        n++;
+      }
+    }
+    K.out.pikesgKamni = n;
   };
 
   // the gravel the summer storms washed off the road (the erosion that had it paved): every 45 to 130 m a tongue of it from the road's low edge down the steepest way, broader and thinner as it goes, up to 45 m long
@@ -330,24 +367,113 @@
   };
 
   // the ground's own grid beyond the verge (5 m) and the side roads' mouths laid on it: the same bare grus, and loose granite stones in it
-  // Two things the built materials miss at the edge, added to their shaders (pgWet: how wet it is, 0 in the dry; vGr: how bare the ground is).
+  // Two things the built materials miss at the edge, added to their shaders (pgWet: how wet it is, 0 in the dry; vGr: how bare the ground is, and how much of it is bare rock).
   // The rain: the game darkens the road through its material's colour (js/render.js, applyRoad), the ground beside it stayed bone dry, so the pale edge shone along a dark road. The ground takes the same call, but only
   // hands it on to its shader (ground: true): loose gravel takes the water in as the road does, turf and rock under half as much; the windrow, outside the wheels' film of water, darkens a little more than the road's colour.
   // The colour: the ground's shader strews tundra and grass over everything in its own soft blotches, so the gravel turned green next to the windrow: where the ground is bare it keeps its own hue
-  const shade = (mt, vert, frag, ground) => {
+  // The road: graded and packed before the race, even, with fine streaks along it. The layers it is built from are made for rough farm tracks and made a ploughed field of it, so their strong shapes are calmed here, in their own lines (tests/pikesg.test.js
+  // checks that those lines are still there). FLAT: js/makadam-relief.js paints its slopes light and dark into the road's colours; the road's own picture presses that together, the shared gravel's packed tone took it as it is and the road lay in bands.
+  // CALM (js/world-cesta.js, VISOKA and SREDNJA): the small lumps nearly flat; the washboard only where the road bends, in straighter ribs; the water of the wheel tracks and the low line in short puddles here and there, with a muddy edge, not in one
+  // ribbon. FINE (NIZKA, where the road is one picture): the pebbles half as big. uCgK: fewer potholes and fainter wheel tracks than the layer's own setting. uVzK: the shade of the uneven ground (js/vzmetenje.js) fainter, on the road more than beside it.
+  const FLAT = 'pow( clamp( vColor.r / 0.88, 0.4, 1.7 ), - 0.8 * ( 1.0 - smoothstep( 7.0, 7.5, abs( vRd.x ) ) ) )';
+  const CALM = [['+ uCgK.w * ( 0.25 + 0.6 * cgN.r )', '+ 0.15 * uCgK.w * ( 0.25 + 0.6 * cgN.r )'], ['cgK = uCgK.w * cgOn', 'cgK = uCgK.w * cgOn * smoothstep( 0.5, 1.8, abs( cgR ) )'], ['+ 0.45 * ceNz.r ), cgK', '+ 0.15 * ceNz.r ), cgK'],
+    ['* uCgA, cgE3 )', '* uCgA, cgE3 ) * ' + FLAT],
+    ['ceVoda = cgOn * max( cgI, cgV );', `ceVoda = cgOn * max( cgI, cgV );
+  { vec4 pgK = texture2D( uCeN, vec2( vCgO.x * 16.0 / 4.1 + 0.43, vCgS / 17.0 ) );
+    ceVoda = max( max( ceVoda * smoothstep( 0.34, 0.5, pgK.r ), cgOn * cgI ), 1.8 * ceKol * smoothstep( 0.44, 0.58, pgK.r ) * min( 1.0, 0.35 + 2.0 * vCgE.w ) );
+    ceVoda = mix( - 0.25, 0.7, smoothstep( 0.22, 0.42, ceVoda + 0.2 * ( ceNz.r - 0.4 ) ) ); }`]];
+  const FINE = [['texture2D( map, vUv )', 'texture2D( map, vUv * 2.0 )']];
+  const shade = (mt, vert, frag, ground, light) => {
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
-    mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying float vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag); };
+    mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; const key = mt.customProgramCacheKey(), full = /cestaProdT?\|/.test(key), low = /cestaProdN/.test(key), U = mt.userData.ceProd || mt.userData.ceProdN;
+      if (!ground) { if (U) U.uCgK.value.set(...(full ? [0.3, 1.3, 0.2, 0.7] : [0.3, 1.3, 0.35, 0.3])); for (const [a, b] of full ? CALM : low ? FINE : []) sh.fragmentShader = sh.fragmentShader.replace(a, b); }
+      if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying vec2 vGr;\n' : '') + `#include <common>\n#define uVzK ( uVzK * ${ground ? 0.55 : 0.3} )`).replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + (typeof frag === 'function' ? frag(full, low) : frag));
+      if (ground) sh.fragmentShader = sh.fragmentShader.replace('getShadowMask() * clamp( 1.0 + pkE', '( pgMs = getShadowMask() ) * mix( vec3( 1.0 ), vec3( 0.95, 1.0, 1.1 ), pgHi ) * clamp( 1.0 + pkE').replace('*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )', `*= 1.0 + mix( pkK, 0.35 * ${DAY('pkLc')}, pgFl * ( 1.0 - pgMs ) ) * mix( mix( vec3( 1.12, 1.0, 0.84 ), vec3( 1.37, 1.05, 0.58 ), pgFl * ( 1.0 - pgMs ) ), mix( vec3( 0.97, 0.61, 0.33 ), vec3( 0.84, 0.7, 0.53 ), max( pgHi, smoothstep( 362.0, 385.0, vPkY ) ) ), pgFl * pgMs * smoothstep( 60.0, 250.0, vPkY ) ) + pgHi * ( 1.0 - pgMs ) * ${DAY('pkLc')} * vec3( 0.34, 0.13, -0.04 )`);
+      if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light(full)); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
-  const GROUND = ['attribute float aGr;\nvarying float vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( dot( vColor, pgK ), 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.2 ) * dot( diffuseColor.rgb, pgK ), smoothstep( 0.1, 0.75, vGr ) * ( 1.0 - pkW ) );
+  // The ground's shader gives whatever is turned from the sun light thrown back by the slopes around (pkFill, up to three times the sky's), the road's has nothing like it: a tree's shadow fell dark and blue on the road, up to twice as light
+  // on the shoulder. In the shade of something (pgMs) the bare soil (pgFl), the road and its windrow now get the same small share of it, and only while the sun shines: the shadow crosses all three as one. In the sun the light thrown back keeps its strength low down; higher up, on open granite, it is as warm as the granite it comes from and weaker: a shoulder turned from the sun no longer comes out paler and bluer than the road.
+  // The cuts high up (pgHi: bare, steep and above 140 to 300 m) stand in front of grey-brown hillsides and would look orange in that light and violet in the shade: theirs is paler in the sun and a little warmer in the shade.
+  // On the road that shade is a little warmer than the slate blue of the open sky alone, and the pale stones stand out of it half as much (pgTo: the packed tone): they glowed in the dark.
+  const DAY = (c) => `clamp( max( ${c}.r, max( ${c}.g, ${c}.b ) ) - 0.45, 0.0, 1.0 )`;
+  // The road's own surface along its length, drawn over the shared gravel (js/world-cesta.js: wheel tracks, lumps, washboard, loose stones), whose variables and pictures it uses.
+  // One granite: the shared loose stones are half grey and looked violet on the pinkish grit, now everything keeps its light and shade in the road's own hue. The cars sweep their line clean and pack it: even
+  // and a little paler (pgB), loose grit lies beside it; in the bends the wheels throw it outwards, finer and paler stuff along the outer edge. On NIZKA the same line over the one picture, whose pale stripes and pebbles are
+  // calmer, in the hue of its own shoulder (orange down in the forest, greyer above the tree line). And no gravel road has one tone for six kilometres: patches some 15 to 60 m long are a little paler and dustier or darker and harder.
+  const TONE = `diffuseColor.rgb *= 1.0 + ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.4, 7.0, abs( vRd.x ) ) ) * ( 0.05 * sin( vRd.y * 0.13 + 1.9 * sin( vRd.y * 0.043 ) + 0.33 * vRd.x ) + 0.04 * sin( vRd.y * 0.061 - 0.5 * vRd.x + 1.4 * sin( vRd.y * 0.017 + 2.0 ) ) ) * vec3( 1.0, 1.04, 1.1 );\n`;
+  // Wet, the gravel keeps the granite's hue (the rain's grey light made it nearly blue between its two shoulders), and the outer side of the windrow is as light as the shoulder it lies on.
+  const RAIN = 'diffuseColor.rgb *= 1.0 + pgWet * ( 1.0 - vPaint ) * mix( vec3( 0.05, - 0.01, - 0.09 ), vec3( 0.13, 0.075, 0.005 ), smoothstep( 7.3, 7.8, abs( vRd.x ) ) );\n';
+  const ROAD = (full, low) => (full ? `
+  float pgTo;
+  { float pgO = vRd.x, pgR = vCgO.y * 16.0, pgL = vCgO.x * 16.0, pgF = ( 1.0 - vPaint ) * ( 1.0 - smoothstep( 6.6, 7.0, abs( pgO ) ) );   // (pgR: how far the bend moves the driven line, its sign the inner side)
+    vec3 pgE = vec3( 0.3, 0.59, 0.11 ), pgC = diffuse * vColor.rgb * vec3( 1.075, 1.012, 0.955 ); pgC /= max( dot( pgC, pgE ), 0.03 );
+    vec4 pgN = texture2D( uCeN, vec2( pgL / 7.3 + 0.31, vCgS / 47.0 ) ), pgG = texture2D( uCgM, vec2( vCgS / 12.8, ( pgO + 0.185 * vCgS ) / 6.4 ) * 1.31 + 0.37 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * dot( diffuseColor.rgb, pgE ), 0.7 * ( 1.0 - vPaint ) );
+    vec4 pgS = texture2D( uCeN, vec2( pgL / 1.9 + 0.17, vCgS / 89.0 ) ); float pgD = abs( pgL + 0.9 * ( pgN.r - 0.5 ) ), pgB = pgF * ( 1.0 - smoothstep( 1.1, 2.5, pgD + 0.8 * ( pgS.r - 0.5 ) ) );
+    pgTo = uCgK.y * dot( diffuse * vColor.rgb * uCgA, pgE ) * ${FLAT};
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * ( mix( 1.2, 0.98, pgWet ) + 0.12 * ( ceNz.g - 0.5 ) ), 0.6 * pgB ); diffuseColor.rgb *= 1.0 + 0.22 * pgF * ( pgS.g - 0.5 );   // (pgB: the line the cars have swept clean and packed)
+    float pgU = pgF * smoothstep( 0.35, 1.3, abs( pgR ) ) * smoothstep( 4.3, 6.0, - pgO * sign( pgR ) + 2.2 * ( pgN.g - 0.5 ) + 0.8 * ( ceNz.r - 0.5 ) ), pgQ = ( 1.0 - vPaint ) * smoothstep( 6.9, 7.3, abs( pgO ) );   // (pgQ: the graders' windrow along the edge, the same loose stuff)
+    diffuseColor.rgb = mix( diffuseColor.rgb, pgC * pgTo * mix( 1.12 - 0.1 * pgQ + 0.3 * ( ceNz.g - 0.5 ), 0.72 + 0.75 * pgG.a, smoothstep( 0.0, 0.16, pgG.r - 0.3 + 0.08 * pgQ ) ), max( max( 0.85 * pgU, 0.75 * pgQ ), 0.5 * pgF * smoothstep( 1.9, 3.4, pgD ) ) );
+    diffuseColor.rgb *= 1.0 - 0.12 * pgQ * smoothstep( 7.4, 7.9, abs( pgO ) + 0.5 * ( pgN.g - 0.5 ) + 0.3 * ( ceNz.r - 0.5 ) );
+    ceBla = pgC * vec3( 1.05, 1.0, 0.92 ) * dot( ceBla, pgE ) * mix( 2.5, 1.65, ceNeb ); }   // (the water in the potholes and ruts: muddy with the granite's own grit; neutral and half as dark again as the wet road it looked like tar)
+  ` : '  diffuseColor.rgb *= 1.0 - 0.1 * ( 1.0 - vPaint ) * smoothstep( 7.4, 7.9, abs( vRd.x ) );\n' + (low ? `
+  { float pgP = 1.0 - vPaint, pgB = pgP * ( 1.0 - smoothstep( 6.6, 7.0, abs( vRd.x ) ) ) * step( 0.001, vCgN.z ) * ( 1.0 - smoothstep( 1.1, 2.6, abs( vCgN.y ) + 0.25 * sin( vCgN.x * 0.21 ) ) );
+    diffuseColor.rgb *= mix( 1.0, 0.514 / max( pkL, 0.2 ), pgP * ( 0.15 + 0.35 * pgB ) ) * mix( 1.0, ( 1.0 + 0.12 * pkR ) / ( 1.0 + 0.35 * pkR ), pgP ) * ( 1.0 + 0.12 * pgB * ( 1.0 - 1.4 * pgWet ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.3, 1.22, 1.2 ), vec3( 1.1, 1.1, 1.17 ), pgWet ) * mix( vec3( 1.0 ), vec3( 0.985, 1.025, 1.025 ), smoothstep( 2700.0, 3400.0, vRd.y ) ), pgP ); }   // (0.514: the picture's mean brightness; vRd.y: metres along the road, the trees end about 3 km up it)
+` : '')) + TONE + RAIN;
+  const SHADOW = (full) => `#if NUM_DIR_LIGHTS > 0
+  { vec3 pgC = directionalLights[ 0 ].color; float pgH = ( 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) ) ) * ( 1.0 - vPaint ) * ${DAY('pgC')};
+${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / max( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ), 0.02 ), 0.6, 1.7 ) ), pgH );\n' : ''}    reflectedLight.indirectDiffuse *= 1.0 + pgH * mix( vec3( 0.37, 0.25, 0.07 ), vec3( 0.145, 0.07, - 0.07 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ); }
+  #endif`;
+  // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
+  // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
+  // Rain runs down the bare slopes in rills, hand's width to half a metre, a few steps apart. They are the contour lines of the stones' soft blotches, drawn out down the slope (pgX: across it, in two sets of eight
+  // directions; each turns where the other is seen, so no seam shows). Darker at the bottom, and near the camera their sides take the sun. On NIZKA only the tone.
+  const RILLS = (low) => `
+      vec3 pgW = ( vec4( normalize( vPkN ), 0.0 ) * viewMatrix ).xyz; pgR = smoothstep( 0.4, 0.9, pgG ) * smoothstep( 0.35, 0.6, length( pgW.xz ) / max( pgW.y, 0.05 ) )${low ? ' * pgF' : ''};
+      if ( pgR > 0.0 ) {
+        float pgQ = atan( pgW.z, pgW.x ) * 2.5464791; vec2 pgK2 = vec2( 2.0 * floor( pgQ * 0.5 + 0.5 ), 2.0 * floor( pgQ * 0.5 ) + 1.0 ), pgP = vec2( vUv.x, - vUv.y ) * 1.1111, pgY = vec2( 0.0, vPkY / 30.0 );
+        float pgH = smoothstep( 0.3, 0.7, abs( pgQ - pgK2.x ) ); pgK2 *= 0.39269908; vec2 pgSi = sin( pgK2 ), pgCo = cos( pgK2 ), pgX = pgP.y * pgCo - pgP.x * pgSi;
+        #define PGRILB( u ) abs( texture2D( pkRub, vec2( u, pgY.y ) ).b - 0.5 )
+        #define PGRILD( b ) smoothstep( 0.0, 0.05, min( b, abs( b - 0.1 ) * 2.0 ) )
+        float pgI = mix( PGRILB( pgX.x ), PGRILB( pgX.y ), pgH ), pgJ = PGRILD( pgI ); pgT *= mix( 1.0, 0.82 + 0.24 * pgJ, pgR ); pgH2 = pgR * ( 1.0 - 0.8 * pgJ );${low ? '' : `
+        #if NUM_DIR_LIGHTS > 0
+        if ( pgZ > 0.0 ) { vec2 pgO2 = pgX + ( pkL.z * pgCo - pkL.x * pgSi ) * 0.014; pgI = mix( PGRILB( pgO2.x ), PGRILB( pgO2.y ), pgH ); pkE += ( pgJ - PGRILD( pgI ) ) * 0.8 * pgR * pgZ; }
+        #endif`}
+      }`;
+  const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0, pgHi = 0.0;
+  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
+    float pgB = smoothstep( 0.1, 0.75, vGr.x ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0, pgR = 0.0, pgH2 = 0.0; pgFl = pgB; pgHi = pgB * ( 1.0 - smoothstep( 0.84, 0.95, dot( normalize( vPkN ), viewMatrix[ 1 ].xyz ) ) ) * smoothstep( 140.0, 300.0, vPkY );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vColor / max( pgL, 0.05 ) * pgT, smoothstep( 0.05, 0.5, vGr.y ) * ( 1.0 - pkW ) );
+    #ifdef USE_MAP
+    float pgG = pgB * ( 1.0 - pkSc );
+    if ( pgG > 0.0 ) {
+      vec2 pgU = vUv * 2.2 + vec2( 0.31, 0.17 ); vec4 pgA = texture2D( pkRub, pgU );${low ? `
+      float pgF = 1.0 - smoothstep( 25.0, 70.0, length( vPkV ) ); pgS = smoothstep( 0.24, 0.36, pgA.g ) * 0.6 * pgF;
+      pgT = mix( pgT, pgL * 0.88 * mix( 1.0, pgA.r / 0.7, pgF ), pgG );` : `
+      const mat2 pgM = mat2( 2.3, 1.3, -1.3, 2.3 ); vec2 pgV = pgM * vUv; vec4 pgC = texture2D( pkRub, pgV );
+      float pgN = texture2D( pkRub, vUv * 0.37 + 0.6 ).b, pgF = pgC.r / 0.7 - 1.0, pgZ = pgG * ( 1.0 - smoothstep( 45.0, 80.0, length( vPkV ) ) ); pgS = smoothstep( 0.24, 0.36, pgA.g ) * smoothstep( 0.36, 0.56, pgN );
+      pgT = mix( pgT, pgL * 0.88 * ( 0.88 + 0.24 * pgN ) * mix( 1.0 + pgF * 0.9, pgA.r / 0.7 * ( 0.9 - 0.24 * smoothstep( 0.4, 0.62, pgA.g ) ) * ( 1.0 + 0.6 * pgF ), pgS ), pgG );
+      #if NUM_DIR_LIGHTS > 0
+      if ( pgZ > 0.0 ) {
+        vec2 pgO = pkO / max( pkOl, 1e-3 ) * 0.006; vec4 pgE = texture2D( pkRub, pgU + pgO * 1.9 );
+        float pgD = ( pgA.b - pgE.b ) * 6.0 + ( pgA.g - pgE.g ) * 1.5 * pgS + ( pgC.g - texture2D( pkRub, pgV + pgM * pgO ).g ) * ( 1.0 - pgS );
+        pkE = mix( pkE, pgD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pgZ );
+      }
+      #endif`}${RILLS(low)}
+    }
+    #endif
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * mix( vec3( 1.0 ), mix( vec3( 0.95, 0.86, 0.79 ), vec3( 0.95, 0.915, 0.885 ), pgHi ), pgH2 ) * pgT, pgB );${low ? `
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 1.0, 0.94, 0.9 ), vec3( 1.0, 0.985, 0.95 ), smoothstep( 40.0, 230.0, vPkY ) ), pgB );` : ''}
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
+    const ground = GROUND(LOD.tier === 0);
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
-    const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
+    const gm = API.pkGMean, laid = [], node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
     // where snow lies on the grid, read before anything is repainted: the gravel right beside it is damp from the melt, darker and greyer (and the snow's edge stays where it was)
     const drift = new Map(), tiles = []; ctx.root.traverse(m => { const a = m.geometry && m.geometry.attributes; if (a && a.cover && a.steep) tiles.push(m); });
     for (const { geometry: { attributes: { position: p, color: c, steep: st } } } of tiles) for (let v = 0; v < p.count; v++) {
@@ -356,33 +482,53 @@
     }
     const melt = (x, z) => { const i = Math.floor((x - G.x0) / 5 - 0.5), j = Math.floor((z - G.z0) / 5 - 0.5); let w = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) w = Math.max(w, drift.get((j + b) * 1e5 + i + a) || 0); return w; };
     tiles.forEach(m => {
-      const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...GROUND, true);
-      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count); let any = false;
+      const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...ground, true);
+      const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count * 2), m20 = Math.round((2 + Math.sqrt(24 + 20 * (g.index.count - p.count))) / 10), nb = m20 ? (m20 + 1) * (m20 + 1) : 0; let any = false, high = false;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
-        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]);
-        const w = wa.at(x, z); let b = 0, st2 = 0;
-        if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < 17) { const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
-          b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
-        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02) continue; b *= 1 - snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); if (b < 0.02) continue;
+        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); gr[v * 2] = e.g; if (e.g > 0) any = true; if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]); else if (y > 322) high = true;
+        const w = wa.at(x, z); let b = 0, st2 = 0, rk = 0;
+        if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < BANK) { const ny = n.getY(v), sl = Math.sqrt(1 - ny * ny) / ny, si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
+          b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, y, z, d, sl)); rk = on ? 0.8 * sstep(0.5, 0.95, sl) * (1 - sstep(BANK * 0.6, BANK, d)) : 0; st2 = stones(x, z, d, E.reach[si][i]); } }
+        if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 && rk < 0.02) continue; const dry = 1 - snow(c.getX(v) * gm, c.getY(v) * gm, c.getZ(v) * gm); b *= dry; rk *= dry;
+        // the rock left standing in a steep cut is bare weathered granite, not turf
+        if (rk > 0.02) { const l = (0.299 * c.getX(v) + 0.587 * c.getY(v) + 0.114 * c.getZ(v)) * 0.94; c.setXYZ(v, lerp(c.getX(v), l * 1.137, rk), lerp(c.getY(v), l * 0.965, rk), lerp(c.getZ(v), l * 0.826, rk)); cv.setY(v, cv.getY(v) * (1 - rk)); gr[v * 2 + 1] = rk; any = true; }
+        if (b < 0.02) continue;
         const q = grus(x, y, z), me = y > 322 && drift.size ? melt(x, z) : 0; if (me) DAMP.forEach((d, k) => { q[k] *= lerp(1, d, me); }); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
-        cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b)); gr[v] = Math.max(gr[v], b); any = true;
+        cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b)); gr[v * 2] = Math.max(gr[v * 2], b); any = true;
       }
-      c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 1));
+      c.needsUpdate = cv.needsUpdate = true; if (any) g.setAttribute('aGr', new THREE.BufferAttribute(gr, 2)); if (any && high) laid.push([g.attributes, nb]);
     });
+    const under = (x, z) => {
+      const u = (x - G.x0) / 5, w = (z - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
+      if (!A || !B || !C) return null; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f;
+      return (n, k) => { const at = (q) => q[0][n] ? q[0][n].array[q[1] * q[0][n].itemSize + k] : 0; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+    };
     // the verge's outer row (a point every 2 m) ends on that grid (every 5 m): it takes over the grid's own colour, cover and light at its place, or a straight line shows all along it
     for (const [a, v] of outer) {
-      const u = (a.position.getX(v) - G.x0) / 5, w = (a.position.getZ(v) - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
-      if (!A || !B || !C) continue; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f, mix = (n, k) => { const at = (q) => q[0][n] ? q[0][n].array[q[1] * q[0][n].itemSize + k] : 0; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+      const mix = under(a.position.getX(v), a.position.getZ(v)); if (!mix) continue;
       const q = [0, 1, 2].map(k => mix('color', k)); if (Math.min(...q) * gm > 0.5 || Math.min(a.color.getX(v), a.color.getY(v), a.color.getZ(v)) * gm > 0.62) continue;   // (snow stays as it is)
       const n = [0, 1, 2].map(k => mix('normal', k)), L = Math.hypot(...n) || 1;
-      a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; if (a.aGr) a.aGr.setX(v, mix('aGr', 0));
+      a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; if (a.aGr) a.aGr.setXY(v, mix('aGr', 0), mix('aGr', 1));
     }
+    // the old snow lying beside the road: its rim kept the colour the hillside had before, a pale line round every drift on the gravel. A drift is everything joined to something white; what of it is not white takes
+    // over the ground's colour, stones and light at its place, and the white melts out into that
+    const pk = (a, v) => key(a.position.getX(v), a.position.getZ(v)), up = new Map(), root = (k) => { while (up.get(k) !== k) { const n = up.get(up.get(k)); up.set(k, n); k = n; } return k; };
+    for (const [a, v0] of laid) for (let v = v0; v < a.position.count; v += 3) { if (a.steep.getX(v) > 1.5 || a.position.getY(v) < 322) continue; const q = [0, 1, 2].map(d => pk(a, v + d)); q.forEach(k => { if (!up.has(k)) up.set(k, k); }); up.set(root(q[1]), root(q[0])); up.set(root(q[2]), root(q[0])); }
+    const white = new Set(), th = (a, v) => { const r = a.color.getX(v) * gm, g = a.color.getY(v) * gm, b = a.color.getZ(v) * gm; return sstep(0.5, 0.78, Math.min(r, g, b)) * sstep(0.8, 0.9, b / r); };
+    const all = (f) => { for (const [a, v0] of laid) for (let v = v0; v < a.position.count; v++) { if (a.steep.getX(v) > 1.5 || a.position.getY(v) < 322) continue; const k = pk(a, v); if (up.has(k)) f(a, v, root(k)); } };
+    all((a, v, k) => { if (th(a, v) > 0.9) white.add(k); }); let nd = 0;
+    all((a, v, k) => {
+      if (!white.has(k)) return; const w = th(a, v); if (w > 0.98) return; const x = a.position.getX(v), z = a.position.getZ(v); if (E.at.has(key(x, z))) return; const mix = under(x, z); if (!mix) return;
+      const c = [a.color.getX(v), a.color.getY(v), a.color.getZ(v)].map((h, s) => lerp(mix('color', s), h, w)), n = [a.normal.getX(v), a.normal.getY(v), a.normal.getZ(v)].map((h, s) => lerp(mix('normal', s), h, w)), L = Math.hypot(...n) || 1;
+      a.color.setXYZ(v, ...c); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true; a.cover.setXY(v, lerp(mix('cover', 0), a.cover.getX(v), w), lerp(mix('cover', 1), a.cover.getY(v), w)); if (a.aGr) a.aGr.setXY(v, mix('aGr', 0) * (1 - w), mix('aGr', 1) * (1 - w)); nd++;
+    });
+    ctx.out.pikesgZameti = [white.size, nd];
   };
 
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
     const r = gr.call(this, ctx, rid, o);
-    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out) ctx.out.dust = DUST; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
+    try { if (rid === 'pikes' && ctx && o && o.near && T && T.def && T.def.id === 'pikesg') { if (ctx.out && T.def.dust) ctx.out.dust = T.def.dust.col; banks(ctx, o); } } catch (e) { console.error('world-pikesg (banks):', e); }
     return r;
   };
   if (gr) { Object.assign(wr, gr); World.ext.goreRob = wr; }

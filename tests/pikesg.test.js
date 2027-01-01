@@ -44,5 +44,13 @@ check('road: the same length, start and finish line as the asphalt road', Math.a
   check('commentator: every named place has lines of its own for the gravel road', (G.names || []).length > 0 && !same.length, same.join(', '));
 }
 
+// 5. the gravel's look (js/world-pikesg.js) changes lines of shared shaders: a line that was rewritten there would quietly stay as it is, and the road would be rough and blotchy again
+{
+  const fs = require('fs'), path = require('path'), src = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), own = src('world-pikesg.js');
+  const a = own.indexOf('  const FLAT = '), b = own.indexOf('  const shade = '), { CALM, FINE } = new Function(own.slice(a, b) + '\nreturn { CALM, FINE };')();
+  const gone = [...CALM.map(([s]) => ['world-cesta.js', s]), ...FINE.map(([s]) => ['world-pikes.js', s]), ['world-pikes.js', 'getShadowMask() * clamp( 1.0 + pkE'], ['world-pikes.js', '*= 1.0 + pkK * vec3( 1.12, 1.0, 0.84 )'], ['vzmetenje.js', 'uVzK * ']].filter(([f, s]) => !src(f).includes(s));
+  check('look: the lines of the shared shaders that the gravel road changes are still there', CALM.length === 5 && FINE.length === 1 && !gone.length, gone.map(([f, s]) => `${f}: ${s}`).join('; '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exit(bad ? 1 : 0);
