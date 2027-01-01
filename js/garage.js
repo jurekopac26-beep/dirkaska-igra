@@ -487,7 +487,7 @@
   const tsig = (id) => { const k = S.cars[id], u = levels(k.parts); return stripeOf(k) + '|' + u.motor + u.gume + u.zavore + u.aero; };
   const thumbOf = (id, col) => { const t = thumbs[id]; return t && t.sig === tsig(id) ? t[col] : null; };
   const keepThumb = (id, col, sg, u) => { let t = thumbs[id]; if (!t || t.sig !== sg) t = thumbs[id] = { sig: sg }; t[col] = u; };
-  const thumbArg = (id, col) => { const k = S.cars[id]; return [{ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5, foot: 0.72, roof: 0.16 }]; };
+  const thumbArg = (id, col) => { const k = S.cars[id]; return [{ M: model(id), color: COLORS[col][0], stripe: stripeOf(k), upg: levels(k.parts) }, 160, 72, { back: 0.5, foot: 0.72, roof: 0.16, wide: Render.garageK && Render.garageK(model(id)) < 1 ? 0.43 : 0 }]; };
   // (25. 12. 2026: a button never without a picture: until the car's own (its colour, stripe, upgrades) is drawn and loaded, the ready-made
   // one in its factory colour, assets/garaza/avti/<id>.webp (tools/garaza-slike.mjs, the same drawing). All loaded at the start and held;
   // (?2: drawn anew 26. 12. 2026, not the old ones a phone has kept, sw.js picture);

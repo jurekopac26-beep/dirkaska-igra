@@ -9828,7 +9828,8 @@ const Garage3D = (function () {
     }
     // (o.foot, o.roof, 26. 12. 2026: its lowest wheel this far down the picture; its top no higher than o.roof from the picture's top: a taller
     // one (a monster truck, a lorry, a wing or boxes on the roof) smaller, on the same line; the others as big as before)
-    const stand = (k) => { cam.zoom = k; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); let y = 1; const p = new V3(); for (const q of cv.wheels) y = Math.min(y, cv.v.grp.localToWorld(p.set(q.x, 0, q.z)).project(cam).y); cam.setViewOffset(w, h, 0, (0.5 - y / 2 - o.foot) * h, w, h); cam.updateProjectionMatrix(); };
+    // (o.wide: a very long one, the coach: no more of the picture's width than this, in its middle, clear of the button's arrow and name)
+    const stand = (k, dx) => { cam.zoom = k; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); let y = 1; const p = new V3(); for (const q of cv.wheels) y = Math.min(y, cv.v.grp.localToWorld(p.set(q.x, 0, q.z)).project(cam).y); cam.setViewOffset(w, h, (dx || 0) * w, (0.5 - y / 2 - o.foot) * h, w, h); cam.updateProjectionMatrix(); };
     if (o.foot) stand(1);
     cam.updateMatrixWorld(true);
     const W2 = w * 2, H2 = h * 2, rt = new THREE.WebGLRenderTarget(W2, H2, { format: THREE.RGBAFormat }), old = renderer.getClearColor(new THREE.Color()), oa = renderer.getClearAlpha();
@@ -9844,8 +9845,9 @@ const Garage3D = (function () {
       yield* seen(0); const [x0, x1, y0, y1] = box;
       if (x1 > x0 && y1 > y0) { const cx = (x0 + x1) / W2 - 1, cy = (y0 + y1) / H2 - 1, k = o.fit / Math.max((x1 - x0) / W2, (y1 - y0) / H2, 0.05);   // (px rows run up: cy as the camera's y)
         const vx = cam.view.offsetX, vy = cam.view.offsetY; cam.zoom *= k; cam.setViewOffset(w, h, k * (cx * w / 2 + vx), k * (-cy * h / 2 + vy), w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); yield* draw(); } }
-    for (let k = 1, i = 0; o.roof && i < 3; i++) { yield* seen(0); const t = 1 - (box[3] + 1) / H2; if (box[1] < 0 || (k === 1 ? t >= o.roof - 0.008 : Math.abs(t - o.roof) < 0.016)) break;   // (its top's share now; cut by the picture's edge: how high it is not known yet, much smaller first)
+    let k = 1; for (let i = 0; o.roof && i < 3; i++) { yield* seen(0); const t = 1 - (box[3] + 1) / H2; if (box[1] < 0 || (k === 1 ? t >= o.roof - 0.008 : Math.abs(t - o.roof) < 0.016)) break;   // (its top's share now; cut by the picture's edge: how high it is not known yet, much smaller first)
       k = Math.min(1, k * (t < 0.008 ? 0.6 : (o.foot - o.roof) / (o.foot - t))); stand(k); yield* draw(); }
+    if (o.wide && o.foot) { yield* seen(0); const x0 = box[0] / W2, x1 = (box[1] + 1) / W2; if (x1 > x0) { const q = Math.min(1, o.wide / (x1 - x0)); k *= q; stand(k, ((x0 + x1) / 2 - 0.5) * q); yield* draw(); } }
     if (o.top) { yield* seen(1); c.box = box[1] < 0 ? [W2, 0, H2, 0] : [box[0], box[1], H2 - 1 - box[3], H2 - 1 - box[2]]; }   // (the hologram's plan: the car's place in it)
     c.width = W2; c.height = H2; yield* putG(c.getContext('2d'), px, W2, H2);
     if (o.pts) { c.px = px; const p = new V3(), q = new V3(), P = (v) => [(v.x + 1) * w, (1 - v.y) * h];

@@ -3,6 +3,7 @@
 //  1. the drawn picture: nothing at its edges (cut off nowhere), its top no higher than its limit, all the wheels on one line
 //  2. a car that had room before is no smaller than before
 //  3. on the button: the whole car inside it, the name whole (no letter past its room) and over the picture, inside the button
+//  4. the coach, much longer than the rest (thumbArg wide): clear of the arrow and its name on both buttons
 //   node tests/browser/garaza-slicice.test.mjs
 // @run 40 s
 // @run with ^js\/garage\.js$
@@ -26,7 +27,7 @@ try {
       return { im, e, w: k.width, h: k.height }; };
     const out = [];
     for (const id of g.ORDER) for (const max of [0, 1]) { const a = g.thumbArg(id, g.S.cars[id].color); if (max) a[0].upg = { motor: 3, gume: 3, zavore: 3, aero: 3 };
-      const p = await box(a), o = await box([...a.slice(0, 3), { back: a[3].back }]); PICS.push({ id, max, p }); out.push({ id: id + (max ? ' +' : ''), e: p.e, o: o.e, w: p.w, h: p.h, roof: a[3].roof }); }
+      const p = await box(a), o = await box([...a.slice(0, 3), { back: a[3].back }]); PICS.push({ id, max, p, wide: a[3].wide }); out.push({ id: id + (max ? ' +' : ''), e: p.e, o: o.e, w: p.w, h: p.h, roof: a[3].roof }); }
     return { out, n: g.ORDER.length };
   });
   const bad = (f, g) => { const l = R.out.filter(f); return [l.length === 0 && R.out.length === 2 * R.n && R.n > 50, l.slice(0, 8).map(r => r.id + ' ' + g(r)).join('; ')]; };
@@ -38,12 +39,14 @@ try {
 
   for (const [name, vp] of [['upright', { width: 390, height: 844 }], ['a narrow phone', { width: 360, height: 640 }], ['lying down', { width: 844, height: 390 }]]) {
     await page.setViewportSize(vp); await page.waitForTimeout(300);
-    const B = await page.evaluate(() => { const out = []; for (const [i, c] of PICS.entries()) { const el = document.getElementById(i % 4 < 2 ? 'g-prev' : 'g-next'), nm = el.querySelector('.nm'); el.querySelector('.th').replaceChildren(c.p.im); nm.textContent = Core.MODELS.find(m => m.id === c.id).name;
+    const B = await page.evaluate(() => { const out = []; for (const [i, c] of [...PICS.entries(), ...PICS.flatMap((c, i) => c.wide ? [[i + 2, c]] : [])]) { const el = document.getElementById(i % 4 < 2 ? 'g-prev' : 'g-next'), nm = el.querySelector('.nm'); el.querySelector('.th').replaceChildren(c.p.im); nm.textContent = Core.MODELS.find(m => m.id === c.id).name;
       __garage.fitNames(); const b = el.getBoundingClientRect(), r = c.p.im.getBoundingClientRect(), s = r.width / c.p.w, n = nm.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(nm); const t = g.getBoundingClientRect(), z = (q) => +getComputedStyle(q).zIndex || 0;
-      out.push({ id: c.id + (c.max ? ' +' : ''), top: r.top + c.p.e[2] * s - b.top, foot: b.bottom - r.top - (c.p.e[3] + 1) * s, l: r.left + c.p.e[0] * s - b.left, r: b.right - r.left - (c.p.e[1] + 1) * s, cut: nm.scrollWidth > nm.clientWidth + 0.5, over: z(nm) > z(el.querySelector('.th')), in: t.top >= b.top && t.bottom <= b.bottom && t.left >= b.left && t.right <= b.right, ts: Math.abs(n.width - t.width) }); }
+      const x0 = r.left + c.p.e[0] * s, x1 = r.left + (c.p.e[1] + 1) * s, a = el.querySelector('b').getBoundingClientRect();
+      out.push({ wide: !!c.wide, gap: Math.min(...[a, t].map(q => Math.max(q.left - x1, x0 - q.right))), id: c.id + (c.max ? ' +' : ''), top: r.top + c.p.e[2] * s - b.top, foot: b.bottom - r.top - (c.p.e[3] + 1) * s, l: r.left + c.p.e[0] * s - b.left, r: b.right - r.left - (c.p.e[1] + 1) * s, cut: nm.scrollWidth > nm.clientWidth + 0.5, over: z(nm) > z(el.querySelector('.th')), in: t.top >= b.top && t.bottom <= b.bottom && t.left >= b.left && t.right <= b.right, ts: Math.abs(n.width - t.width) }); }
       return out; });
     const f = (q) => q.map(r => `${r.id} ${[r.top, r.foot, r.l, r.r].map(v => v.toFixed(1)).join(' ')}`).slice(0, 8).join('; ');
     const o = B.filter(r => r.top < -0.5 || r.foot < 0 || r.l < 0 || r.r < 0); T.check(`${name}: every car whole in its button`, !o.length, f(o));
+    const L = B.filter(r => r.wide); T.check(`${name}: the coach clear of the arrow and its name, on both buttons`, L.length >= 4 && L.every(r => r.gap > 2), L.map(r => r.id + ' ' + r.gap.toFixed(1)).join('; '));
     const q = B.filter(r => r.cut || !r.over || !r.in); T.check(`${name}: every name whole, over the picture, in its button`, !q.length, q.map(r => r.id + (r.cut ? ' cut' : '') + (r.over ? '' : ' under') + (r.in ? '' : ' out')).slice(0, 8).join('; '));
   }
   T.check('no errors on the page', !errors.length, errors.join(' | '));
