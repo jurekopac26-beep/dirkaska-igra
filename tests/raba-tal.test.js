@@ -3,6 +3,8 @@
 // step_osm prenese manjkajoče poti v ločen ključ »more«), in stara datoteka <id>-osm.json brez »more«. Izmišljeni podatki, brez omrežja.
 // Potrebuje python3 z numpy in pillow (kot orodje samo); brez njiju preverjanja NE stečejo in test to izpiše.
 //   node tests/raba-tal.test.js
+// @run 5 s
+// @run with ^tools/proga-podatki\.py$
 'use strict';
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -48,6 +50,28 @@ for name, order in (('na koncu', ('o', 'i', 's')), ('na začetku', ('s', 'i', 'o
 S2 = cells(data({'a': (out[:3], {}), 'b': (out[2:], {}), 'c': (clear[:3], {}), 'd': (clear[2:][::-1], {})},
     {'1': rel(('a', 'outer'), ('b', ''), ('c', 'inner'), ('d', 'inner'))}))
 check('kroga iz več poti (tudi obrnjenih) dasta isto', (S2 == A).all(), '%d drugačnih celic' % (S2 != A).sum())
+
+# a harder one against an independent reference (even-odd by cell centres; cells within 10 m of an edge are left out): two separate
+# outer rings with slanted edges, two holes in the first, a wooded island in the hole of the second, every ring from two ways,
+# and another wood of its own over a part of one hole
+def seen(rings):
+    c = (np.arange(NX) + 0.5) * 10; X, Z = np.meshgrid(c, c); odd = np.zeros((NX, NX), bool); d = np.full((NX, NX), 1e9)
+    for r in rings:
+        for (x0, z0), (x1, z1) in zip(r, r[1:]):
+            if z0 != z1: odd ^= ((Z < z0) != (Z < z1)) & (X < x0 + (Z - z0) * (x1 - x0) / (z1 - z0))
+            t = np.clip(((X - x0) * (x1 - x0) + (Z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            d = np.minimum(d, np.hypot(X - x0 - t * (x1 - x0), Z - z0 - t * (z1 - z0)))
+    return odd, d < 10
+RG = {'o1': [(20, 30), (200, 15), (215, 205), (35, 190)], 'i1': [(50, 60), (110, 50), (105, 150), (60, 140)], 'i2': [(135, 60), (190, 55), (185, 170), (130, 160)],
+    'o2': [(240, 60), (385, 90), (360, 370), (230, 340)], 'i3': [(262, 115), (358, 130), (340, 320), (255, 305)], 'o3': [(285, 165), (335, 170), (322, 275), (280, 270)]}
+RG = {k: r + r[:1] for k, r in RG.items()}; own = [(40, 90), (120, 95), (115, 175), (45, 170), (40, 90)]
+HW = {k + h: (r[:3] if h == 'a' else r[2:][::-1], {}) for k, r in RG.items() for h in 'ab'}
+H = cells(data({**HW, 'own': (own, {'landuse': 'forest'})}, {'1': rel(*[(w, 'inner' if w[0] == 'i' else 'outer') for w in sorted(HW)])})) == 9
+(r1, e1), (r2, e2) = seen(RG.values()), seen([own]); want, sure = r1 | r2, ~(e1 | e2)
+hole = ~want & sure & np.any([seen([RG[k]])[0] for k in ('i1', 'i2', 'i3')], axis=0)
+check('dva ločena zunanja kroga z luknjami, otokom in drugim gozdom čez del luknje: kot neodvisni izračun',
+    (H == want)[sure].all() and (want & sure).sum() > 150 and hole.sum() > 70,
+    '%d drugačnih od %d celic (%d gozda, %d v luknjah)' % ((H != want)[sure].sum(), sure.sum(), (want & sure).sum(), hole.sum()))
 
 # 2. an outer ring with a member way missing (the edge of the downloaded box)
 cut = {'a': (out[:3], {})}; R1 = {'1': rel(('a', 'outer'), ('b', 'outer'))}
