@@ -184,6 +184,7 @@
   // ---- the ground's detail picture: r the soil's grain and its stones, g the blades' brightness, b the height (the relief), a the grass (0 none, 1 a tuft's heart) ----
   const S = 512, TILE = 2.6;
   let pix = null;
+  API.sync.push((other) => { if (other) pix = rockPix = levels = null; });   // (the pixels drawn here, kept for the same track again, not through the other tracks)
   function detail(an) {
     if (!pix) {
       const R = rng(2512), A = new Float32Array(S * S), B = new Float32Array(S * S).fill(0.5), H = new Float32Array(S * S), C = new Float32Array(S * S);
