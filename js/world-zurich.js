@@ -141,7 +141,7 @@
       // (five skirts of boughs, each a smooth cone of eight sides turned against the one below, darker under and lighter at the tips: a spruce's stepped outline, no prism)
       for (const [y, r, h, q] of [[0.12, 0.31, 0.3, 0], [0.27, 0.27, 0.28, 1], [0.42, 0.22, 0.26, 0], [0.57, 0.165, 0.25, 1], [0.72, 0.105, 0.3, 0]]) { const k = 0.78 + y * 0.42; cone(g, 0, y, 0, r, h, 8, [c[0] * k, c[1] * k, c[2] * k], [c[0] * k * 1.3, c[1] * k * 1.25, c[2] * k * 1.2], q * TAU / 16); } }
     API.ROCK_SMOOTH = rs;
-    if (lean) for (let q = nTrunk; q < g.P.length; q += 3) g.P[q] += lean;   // (a crown grown out to one side, over the water: the trunk stands where it stood)
+    if (lean) for (let q = nTrunk; q < g.P.length; q += 3) { const u = g.P[q] + lean; g.P[q] = u < 0 ? u * 0.3 : u; }   // (a crown grown out to one side, over the water, and cut back on the other, over the road: the trunk stands where it stood)
     const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
   }
   // ---- the ground under the vertex colours, every surface in one picture, so that a pixel of it needs one look-up (512 px = 14 m, tileable): in R
@@ -2929,7 +2929,7 @@
         'float wK = position.y * position.y * 0.014;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );');
     };
     tMat.customProgramCacheKey = () => 'zhTreeWind'; nightLit(tMat, 0.1); tMat.userData.noVz = true;   // (the street's lamps reach the crowns too; leaves are no ground: js/vzmetenje.js)
-    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(zhTreeGeo(k), tMat, k && k < 5 ? 640 : 256)), LEAN = 0.27, TQ = new IChunks(zhTreeGeo(1, LEAN), tMat, 640);   // (TQ: the quay's planes, their crowns out over the river)
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(zhTreeGeo(k), tMat, k && k < 5 ? 640 : 256)), LEAN = 0.34, TQ = new IChunks(zhTreeGeo(1, LEAN), tMat, 640);   // (TQ: the quay's planes, their crowns out over the river)
     // OSM's kinds and crowns (tools/zurich/side.py: every tree within 150 m, the near ones' too): a plane's shape for genus Platanus, a maple's
     // for Acer, a horse chestnut's for Aesculus, a conifer's for leaf_type=needleleaved, else a broadleaved crown; diameter_crown (64 trees) sets the crown's width and, by it, the height
     const CROWN = [0.84, 0.98, 0.6, 0.78, 0.9], FARC = [[1, 1, 1], [1.07, 1.05, 1.05], null, [0.86, 0.95, 0.84], [0.72, 0.83, 0.74]];   // (the unit trees' crown widths; the far tree's tint by kind)
@@ -2944,7 +2944,7 @@
       if (fr) TK[5].add(x, y, z, crH(x, z, 21) * TAU, wid * CROWN[sp] / 0.82, hgt, [c[0] * f[0], c[1] * f[1], c[2] * f[2]], keep); else TK[sp].add(x, y, z, crH(x, z, 21) * TAU, wid, hgt, c, keep); nrShade(x, z, wid * 0.42, 1); nTrees++; };
     let nMeasT = 0, nStreetT = 0, nLowT = 0;
     // a crown over the barriers: up to `past` m beyond them (none where the tree's foot is 1 m or more below the road: the crown would stand in the road), else narrower (to 65 %) or moved off (to 4 m); null: no room
-    const leanT = (x, z, hgt, wid, ux, uz, cv, foot) => { TQ.add(x, foot - 0.1, z, Math.atan2(-uz, ux) + (crH(x, z, 21) - 0.5) * 0.7, wid, hgt, [cv * 0.96, cv, cv * 0.95], true); nrShade(x + ux * wid * LEAN, z + uz * wid * LEAN, wid * 0.42, 1); nTrK[1]++; nTrees++; };
+    const leanT = (x, z, hgt, wid, ux, uz, cv, foot) => { TQ.add(x, foot - 0.1, z, Math.atan2(-uz, ux) + (crH(x, z, 21) - 0.5) * 0.24, wid, hgt, [cv * 0.96, cv, cv * 0.95], true); nrShade(x + ux * wid * LEAN, z + uz * wid * LEAN, wid * 0.42, 1); nTrK[1]++; nTrees++; };
     const lowT = (x, z, wid, past) => { const nn = nrNear(x, z); if (nn.i < 0) return [x, z, wid];
       const i = nn.i, sg = nn.lat >= 0 ? 1 : -1, la = Math.abs(nn.lat), need = (sg > 0 ? T.br : T.bl)[i] - (T.hy[i] - nrGround(x, z) < 1 ? past : 0) + wid / 2 - la; if (need <= 0) return [x, z, wid];
       nLowT++; const w = Math.max(wid * 0.65, wid - 2 * need), mv = need - (wid - w) / 2; if (mv <= 0) return [x, z, w]; if (mv > 4) return null;
@@ -2980,7 +2980,7 @@
       if (!lt && hgt > 9 && i >= 0 && dd < 3.5 && !deck) {   // a row on a quay with the river right behind the barriers (the Neumühlequai's planes): on the quay wall's top, the crown out over the water
         const [ax, az] = at(0.7);
         if (isWater(...at(4)) && !inBld(ax, az) && !inSW(ax, az, 0.6) && !tramAt(ax, az, 1.6) && !onSideSt(ax, az) && !crowdNear(ax, az) && !QT.some(([u, v]) => Math.hypot(u - ax, v - az) < 5.5)) {
-          QT.push([ax, az]); lt = [ax, az, clamp(wd, 6.4, 11.5)]; foot = T.hy[i]; top = Math.min(hgt, 18.5); quay = true; }
+          QT.push([ax, az]); lt = [ax, az, clamp(wd, 6.4, 9.5)]; foot = T.hy[i]; top = Math.min(hgt, 16); quay = true; }
       }
       if (!lt && hgt > 6 && i >= 0 && dd < 3.5 && !deck && !isWater(...at(4))) { lt = spotOf(x, z, Math.min(wd, 6.8), 2.5, false); top = Math.min(hgt, 15.5); }   // (a street's row between the barriers and the houses: clipped narrower and under the camera's height before it is left out)
       if (!lt) continue; const ck = tgK(lt[0], lt[1]); (AV.get(ck) || AV.set(ck, []).get(ck)).push([lt[0], lt[1], 1.5]);
