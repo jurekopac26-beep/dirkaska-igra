@@ -6153,7 +6153,16 @@ const Render = (function () {
       G2.add(new THREE.Mesh(R2.geo, R2.mat), new THREE.Mesh(R2.lgeo, matTailOff), bl2); G2.position.set(N.kp[0], N.kp[1] - D.kp[1], 0); G.add(G2);
       x0 = Math.min(x0, D.kp[0] + N.kp[0] + N.f - N.len); }
     v.rigG = G; v.rigS = bl; v.rig = { x0, x1, len: x1 - x0, mid: (x0 + x1) / 2, wid: Math.max(M.wid, D.wid), ht: D.ht };
+    v.rigR = [R, R2]; if (v.gsTl) tlShowDent(v, v.gsTl);   // (its dents: garageState came first, js/menu-car.js)
     return v.rig;
+  }
+  // the preview's trailer as the race left it (garageState; L: dirkaOf's udarciP, [[x, z, how hard, 0 the trailer or 1 the second tank]]; none:
+  // the shared look back): bent and scratched as the race's (tlDentDraw), its broken lamps the cars' own
+  function tlShowDent(v, L) {
+    const G = v.rigG, W = G ? [G, v.rigR[1] && G.children[3]] : []; v.gsTl = L || null;
+    for (let i = 0; i < 2; i++) { const g = W[i], R = v.rigR && v.rigR[i]; if (!g || !R) continue; const [b, l] = g.children, D = (Array.isArray(L) ? L : []).filter(e => Array.isArray(e) && (e[3] | 0) === i && [0, 1, 2].every(k => Number.isFinite(e[k])) && e[2] > 0).slice(0, 16).map(e => ({ lx: e[0], lz: e[1], amt: Math.min(0.36, e[2]) }));
+      for (const [m, g0] of [[b, R.geo], [l, R.lgeo]]) if (m.geometry !== g0) { m.geometry.dispose(); m.geometry = g0; } l.material = matTailOff; if (!D.length) continue;
+      ownRnd(() => { b.geometry = tlBent(R.geo, R.D, D, 0, R.sp || null); const q = tlLamps(R, D); l.geometry = q.geo; if (q.out.some(Boolean)) l.material = [matTailOff, matLensBroken]; }); }
   }
   /* A semi-trailer's dents (Core.tlDents: where its box was struck and how hard): its look bent in where it was hit, as sheet, in one piece.
      tlField: the way each point goes, by its place alone, so what touches stays together and no hole opens: towards the tank's axis (a knock
@@ -13880,9 +13889,11 @@ const Render = (function () {
   function stanjeOf(c) {
     const v = views && views.find(w => w.car === c); if (!v) return null; const [udarci, red] = udZdaj(v, c);
     return { k: v.dirtU ? r3(v.dirtU.value) : 0, blato: v.dirtW ? r3(v.dirtW.value) : 0, scr: v.scrU ? r3(v.rep ? v.scrU.value : Core.sstep(0.3, 0.9, c.dmg || 0)) : 0, strgi: v.xtSc ? v.xtSc.a.concat(v.xtSc.x).map(r3) : null,   // (strgi: how much each side, then its stretch, xtScS; scr: from the damage as it stands, as the frame draws it: the last step's knock is in it too)
-      udarci, red, sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
+      udarci, red, udarciP: udPrik(c), sledi: v.hitU && v.hitN ? v.hitU.value.slice(0, v.hitN.value).filter(q => q.w > 0).map(q => [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]) : null, xOn: !!v.xOn,   // (sledi: the knocks' marks, hitMark)
       char: v.charU && v.charU.value.w > 0 ? [r3(v.charU.value.x), r3(v.charU.value.y), r3(v.charU.value.z), v.fire ? 1 : r3(v.charU.value.w)] : null };   // (char: the soot of a wreck or a fire, round its seat; on fire at the finish: burnt out, as it stands there after it)
   }
+  // (a semi-trailer's dents, Core.tlDents, the road train's second tank's too: [[x, z, how hard, which tank]])
+  const udPrik = (c) => { const L = []; let k = 0; for (let T = c.tl; T && T.tl === true && k < 2; T = T.next, k++) for (const d of Core.tlDents(T) || []) L.push([r3(d.lx), r3(d.lz), r3(d.amt), k]); return L; };
   // (the knocks and udRed's list as the next frame leaves them: the last steps' knocks before the finish are not drawn yet, the core's c.dents
   // wait for it (read, not taken), and what comes loose with them is not either (kitParts, after them): without it a part that goes by its
   // own zones, not kept (garageState), hung loose in the race and not in the garage)
@@ -13902,6 +13913,7 @@ const Render = (function () {
       f: { hubs: v.hubs ? v.hubs.slice() : v.hubs, glassTris: v.glassTris ? v.glassTris.slice() : v.glassTris, sagQ: v.sagQ, sagP: v.sagP, lightBroken: v.lightBroken.slice(), winBroken: v.winBroken.slice(), paneB: (v.paneB || []).slice(), xpK: v.xpK ? Object.assign({}, v.xpK) : null, roofStep: v.roofStep, wheelOff: v.wheelOff.slice(), wOld: v.wOld | 0, tailDead: v.tailDead, lampX: v.lampX ? v.lampX.slice() : null, lampM: v.lampM || null, lampDirty: false, tailCov: v.tailCov ? v.tailCov.slice() : v.tailCov, crack: v.crack ? v.crack.slice() : v.crack, xtSc: v.xtSc ? JSON.parse(JSON.stringify(v.xtSc)) : v.xtSc, lCr: v.lCr ? v.lCr.slice() : null } };
   }
   function garageUndo(v) {
+    if (v.gsTl) tlShowDent(v, null);   // (a semi-trailer behind it: whole again)
     const U = v.gsUndo; if (!U) return; v.gsUndo = null;
     if (v.charU && v.charU.value.w > 0) { v.charU.value.w = 0; try { charParts(v, 0); } catch (e) { /* (no parts to clean) */ } v.lampsOut = false; }   // (the soot off, before the materials go back)
     if (v.oAjar) for (const n of Object.keys(v.oAjar)) oldShut(v, n);   // (a lid or a door ajar, oldAjar: back in its place)
@@ -13909,7 +13921,8 @@ const Render = (function () {
     // (the broken panes' mesh off: its points and normals are the body's own, let go first, else dispose freed the body's buffers with it)
     if (v.xtO) { const O = v.xtO; if (O.mesh.parent) O.mesh.parent.remove(O.mesh); O.g.deleteAttribute('position'); O.g.deleteAttribute('normal'); O.g.dispose(); O.mesh.material.dispose(); O.tex.dispose(); v.xtO = null; }
     v.xtP = v.xtCut = v.xGl = null; if (v.gsXp) { v.xp = v.gsXp = false; if (v.kit) v.kit.xGlass = false; }
-    const add = []; v.grp.traverse(o => { if (!U.kids.has(o)) add.push(o); });
+    const add = [], own = new Set(); if (v.rigG) v.rigG.traverse(o => own.add(o));   // (not its trailer: tlShow hangs it on after garageState)
+    v.grp.traverse(o => { if (!U.kids.has(o) && !own.has(o)) add.push(o); });
     for (const o of add) { if (o.parent) o.parent.remove(o); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }
     for (const [o, vi] of U.vis) o.visible = vi; for (const [o, m] of U.mats) o.material = m;
     U.geos.forEach((r, g) => { for (const n in r.a) { g.attributes[n].array.set(r.a[n]); g.attributes[n].needsUpdate = true; } g.setDrawRange(0, r.dr); g.computeBoundingSphere(); });
@@ -13928,7 +13941,7 @@ const Render = (function () {
     if (!v.parts) { const c0 = v.car; v.car = base; v.roll = 0; v.pitch = 0; v.gpitch = 0; v.spin = 0; v.sk = [null, null, null, null]; v.acc = [0, 0, 0, 0]; v.repairN = 0; v.wheelFix = 0;
       try { ownRnd(() => buildParts(v)); } catch (e) { if (window.console) console.warn('garageState: ' + e.message); } v.car = c0; if (!v.parts) return false; }   // (once: kept, as the race builds them, makeView)
     // (the panels and lenses of a car without a kit (v.det) only while there is damage: the whole car of the garage has none, so the repair's undo hides them, and dirt alone shows none)
-    if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v);
+    if (v.det) v.det.visible = false; v.gsUndo = garageUndoRec(v); if (Array.isArray(s.udarciP) && s.udarciP.length) tlShowDent(v, s.udarciP);
     const M = base.m, lost = {}, wl = s.wl | 0, a4 = (a) => Array.isArray(a) ? a.slice() : null; for (const n of Array.isArray(s.lost) ? s.lost : []) if (typeof n === 'string') lost[n] = 1;   // (a broken save's field of a wrong type: as none, Shramba.skodaCista)
     if (v.det) v.det.visible = s.dmg > 0.005 || s.roof > 0 || wl > 0 || [s.lost, s.udarci, s.char].some(L => Array.isArray(L) && L.length > 0) || [s.luc, s.okna].some(L => Array.isArray(L) && L.some(Boolean));
     if (v.loft && v.loft.lid && v.oPiece && v.oPiece.hood && v.det) v.loft.lid.visible = !v.det.visible;   // (a bought bonnet: the garage's lid, or the piece the race left)
