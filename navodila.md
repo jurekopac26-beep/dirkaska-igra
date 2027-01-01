@@ -53,3 +53,14 @@ Preveri `origin/main` in `origin/zbirna/krog16`, ali je naloga ali njen del že 
 ## Tempo (usmeritev s table ob 4.00)
 
 Podagenti samo tam, kjer res skrajšajo delo; vsak test enkrat, brez ponavljanja celotnih krogov; slike samo za zbirno kartico prej/potem. Seje prog končajo 1. krog in predajo, 2. kroga ne začenjajo.
+
+## Brezplačne proge: več krogov grafike (odločitev uporabnika ob 6.14)
+
+Velja samo za chapman, monaco, pikes (z različico pikesg), zurich, koror, tapini, spa in mapileng; za vse druge proge ostane samo 1. krog. Zanje preklicuje pravilo »2. kroga ne začenjajo«.
+
+- Po 1. krogu takoj nadaljuj z 2., nato 3. krogom in naprej, do 10.00. Na potrditev slik ne čakaj; če uporabnik želi popravek, ga dobiš in ima prednost.
+- Vsak krog: primerjaj progo z dovoljenimi viri na vsaj 8 mestih po celi progi, izberi 3 do 5 največjih preostalih razlik do resničnega kraja, take, ki se vidijo s kamero za avtom med vožnjo. Ne ponavljaj že popravljenega. Preglej tudi dež, noč in NIZKO.
+- Vsak krog je zaključen commit s testi, naložen in javljen s polnim SHA, da se lahko sprejme ali zavrne sam zase. Oddani SHA prejšnjega kroga ostane veljaven.
+- Slike vsakega kroga: 3 do 6 parov (prej je prejšnji krog) na isto vejo slik, imena `k2-…`, `k3-…`, razdelek v `slike.md`.
+- Fizika, širina in potek ceste ostanejo; meje grafike (klici, oglišča, pomnilnik) morajo držati v vsakem krogu.
+- Od 10.00 samo dokončanje začetega kroga in testi, ob 11.00 predaja.
