@@ -84,7 +84,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, up to the Col d'Izoard!", "And they're off! Eighteen hairpins to the col!", "The race is on! The pack charges up through the larches!"],
       introPassTT: ["Welcome to {track}! Eighteen hairpins, just you and the clock.", "Here we are at the foot of the hairpins. {cps} checkpoints between you and the col.", "Welcome to {track}! No rivals this time, only the clock and the mountain."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Up to the col!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: cars, campers, motorbikes and cyclists both ways. Just you and {rival}, first to the col wins!", "Here we are in the forest above Le Laus. A duel with {rival} through the summer traffic. Mind the cyclists in the hairpins!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: cars, campers and cyclists both ways. Just you and {rival}, first to the col wins!", "Here we are in the forest above Le Laus. A duel with {rival} through the summer traffic. Mind the cyclists in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get to the col without getting caught!", "Here we are at the foot of the hairpins, and the lights are already flashing. Five kilometres to the top. Do not stop!"],
       escaped: ["You made it to the col! The police will have to wait for another day!", "Escaped! Over the Col d'Izoard and away!"],
       summitRecord: ["At the col! A new personal best, {time}!", "Record run! {time} up all eighteen hairpins!", "What a climb! New personal best, {time}!"],
