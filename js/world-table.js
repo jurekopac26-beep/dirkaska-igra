@@ -183,7 +183,7 @@
   // a stay's peg: outwards (o), along the road where the ground falls away or rises there (a), else short ones: s, outwards, or t, along the road. The first that is clear
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it);
   // two letters: the one before the line and the one after it (katu 1R: the arch's rope after the line would go through the timing hut)
-  const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '1R': 'a-', '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
+  const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '1R': 'a-', '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, tapini: { '3L': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
   // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL, aR = the left and the right leg (an arch's: at least so far out)
   // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach; Bathurst, Biķernieki, Kågeröd: the officials' desk and chairs right behind the barrier; Koror: spectators right behind the leg; Pembrey: the catch fence farther out than elsewhere)

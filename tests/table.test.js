@@ -20,15 +20,17 @@ const live = C.TRACKS.filter(t => !t.test && !t.pending && !KEPT.includes(t.id))
 const SAMPLE = ['tianmen', 'spa', 'hiva', 'kotor', 'montreal', 'pikes', 'canaries', 'killar', 'savusavu', 'vaoala', 'sosnova', 'luanda', 'zurich', 'trebevic'], ask = process.env.PROGE, ids = ask === 'vse' ? live : ask ? ask.split(',') : SAMPLE.filter(id => live.includes(id));
 
 // Every edge of a frame (post, rope, peg, board) against every part of the road, up to where a car is let go there (the barrier, or the soft limit up a hill), and against the
-// buildings and walls: what goes through a thing of the world more than 1.5 m over the ground and the road. Plants, people, flags and fences may touch the ropes.
+// buildings and walls: what goes through a thing of the world more than 1.5 m over the ground and the road. Plants, people, flags and fences may touch the ropes;
+// what is never drawn (a copy for the shadow alone) does not count.
 const DEEP = 0.25, HIGH = 1.5;
-const THROUGH = { bathurst: '0R', montreal: '0L 0R', zurich: '0L 0R', ella: '5L', katu: '1L', kotor: '2R 3L' };   // (a pit wall and a gantry that were there before, a fence's posts, a rock beside the post, the finish's red board right by the post at Katu)
+const THROUGH = { montreal: '0L 0R', kotor: '2R 3L', ella: '5L', kildare: '0R', zandvoort: '0R', sosnova: '0R', canaries: '1L 1R', trebevic: '1L 1R', vaoala: '3L' };
+// (Montreal's own gantry, a rock beside the post, a fence's posts; the circuits' towers as under STANDS; the finish's flags beside the arch; on LOW a plant's leaf at the rope)
 // a leg's own room: what reaches more than LOW over the ground there (so not a guard rail or the foot of a wall) stands in the leg
 const LOW = 1.05, STANDS = { kildare: '0R', zandvoort: '0R', sosnova: '0R' };   // (the tower on the pit wall, between the panels of its fence; the fence's leaning top beside the tower)
 const leg = (f, a, l) => { const d = Math.min(Math.abs(a - f.aL), Math.abs(a - f.aR)); return f.look === 'arch' ? Math.hypot(d, l) < f.r - 0.15 : f.look === 'portal' ? Math.max(d, Math.abs(l)) < 0.2 : f.look === 'bridge' && d < 0.2 && Math.abs(l) < 0.35; };
 const around = ({ T, out, scene, THREE }) => {
   const tb = out.table, own = new Set(tb.fr.map(f => f.mesh)), all = [], soft = new Set(), M = new THREE.Matrix4(), I4 = new THREE.Matrix4(), v = [0, 1, 2].map(() => new THREE.Vector3()), s = new THREE.Vector3();
-  scene.traverse(m => { if (!m.isMesh || own.has(m) || !m.visible || !m.geometry.attributes.position) return; if (m.material.transparent || m.material.alphaTest || /crowd|flag/.test(m.name + (m.parent ? m.parent.name : ''))) soft.add(m); all.push(m); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); });
+  scene.traverse(m => { if (!m.isMesh || own.has(m) || !m.visible || m.material.visible === false || !m.geometry.attributes.position) return; if (m.material.transparent || m.material.alphaTest || /crowd|flag/.test(m.name + (m.parent ? m.parent.name : ''))) soft.add(m); all.push(m); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); });
   const reach = (j, r) => (r ? T.br[j] : T.bl[j]) + (T.hill && T.hill.on[r][j] ? T.hill.lim[r][j] : 0), next = (j) => T.open ? Math.max(0, Math.min(T.N - 1, j)) : (j + T.N) % T.N;
   let deep = 0; const hit = new Set(), stand = new Set();
   for (const f of tb.fr) { const F = f.p.F, P = f.mesh.geometry.attributes.position, ix = f.mesh.geometry.index, seen = new Set(), E = [], rad = Math.max(-f.aL, f.aR) + 5;
