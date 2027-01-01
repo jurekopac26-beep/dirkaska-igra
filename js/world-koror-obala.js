@@ -519,7 +519,7 @@
     'float k5H( vec2 p ) { return fract( sin( dot( mod( p, 289.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }',
     'float k5N( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( k5H( i ), k5H( i + vec2( 1.0, 0.0 ) ), f.x ), mix( k5H( i + vec2( 0.0, 1.0 ) ), k5H( i + 1.0 ), f.x ), f.y ); }',
     // (stones lying close together: how far it is to the gap, the stone's number, how much its side here faces the sun, look.sunOff of the track)
-    'vec3 k5S( vec2 p ) { vec2 i = floor( p ), f = p - i, w = vec2( 0.0 ); float d = 8.0, e = 8.0, s = 0.0; for ( int a = -1; a < 2; a ++ ) for ( int b = -1; b < 2; b ++ ) { vec2 g = vec2( float( a ), float( b ) ), r = g + 0.12 + 0.76 * vec2( k5H( i + g ), k5H( i + g + 37.0 ) ) - f; float q = dot( r, r ) - 0.34 * k5H( i + g + 13.0 ); if ( q < d ) { e = d; d = q; w = r; s = k5H( i + g + 71.0 ); } else if ( q < e ) e = q; } return vec3( sqrt( e + 0.34 ) - sqrt( d + 0.34 ), s, dot( w, vec2( 0.78, 0.62 ) ) ); }',
+    'vec3 k5B( vec2 p ) { vec2 i = floor( p ), f = p - i, w = vec2( 0.0 ); float d = 8.0, e = 8.0, s = 0.0; for ( int a = -1; a < 2; a ++ ) for ( int b = -1; b < 2; b ++ ) { vec2 g = vec2( float( a ), float( b ) ), r = g + 0.12 + 0.76 * vec2( k5H( i + g ), k5H( i + g + 37.0 ) ) - f; float q = dot( r, r ) - 0.34 * k5H( i + g + 13.0 ); if ( q < d ) { e = d; d = q; w = r; s = k5H( i + g + 71.0 ); } else if ( q < e ) e = q; } return vec3( sqrt( e + 0.34 ) - sqrt( d + 0.34 ), s, dot( w, vec2( 0.78, 0.62 ) ) ); }',
     // the grass: blades and tufts from close by, dry and lush patches, worn spots of sandy earth; its mean stays the colour given
     'vec3 k5G( vec3 c, vec2 p, float d ) { float a = k5N( p * 7.0 ), b = k5N( p * vec2( 2.1, 2.4 ) + 7.0 ), t = k5N( p * 0.62 + 3.0 ), w = k5N( p * 0.17 + 11.0 ), n = 1.0 - smoothstep( 32.0, 100.0, d );',
     '  c *= ( 1.0 + n * 0.46 * ( a - 0.5 ) + 0.42 * ( b - 0.5 ) * ( 0.4 + 0.6 * n ) ) * mix( vec3( 0.8, 0.88, 0.86 ), vec3( 1.2, 1.1, 1.06 ), k5N( p * 0.045 + 2.0 ) );',
@@ -536,11 +536,13 @@
     '  if ( s > 0.002 ) g = k5G( mix( l * vec3( 0.92, 1.15, 0.52 ), c, smoothstep( 1.03, 1.14, q ) ), p, d );',
     '  if ( s < 0.998 ) b = c.r > c.b * 1.12 ? k5S( mix( c, l * vec3( 1.08, 1.0, 0.82 ), smoothstep( 0.97, 1.05, q ) ), p, d ) : c * ( 0.84 + 0.32 * k5N( p * 6.0 ) );',
     '  return mix( b, g, s ); }',
-    // the slopes under the forest (q: how steep, 0–1): the grass thinner, brown litter and bare red-brown clay between the ferns, darker hollows and little ledges washed out across the fall
-    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec2 u = p + h * vec2( 0.62, 0.48 ); float a = k5N( u * 6.0 ), b = k5N( u * 1.5 + 17.0 ), e = k5N( u * 0.4 + 29.0 ), w = k5N( u * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5N( u * vec2( 15.0, 11.0 ) + 9.0 );',
-    '  vec3 g = c * ( 0.74 + 0.34 * b + 0.3 * n * ( a - 0.5 ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
-    '  vec3 l = mix( vec3( 0.21, 0.19, 0.105 ), vec3( 0.29, 0.225, 0.135 ), w ) * ( 0.62 + 0.5 * a + 0.4 * n * ( f - 0.5 ) );',
-    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * abs( fract( h * 0.55 + 1.6 * e ) - 0.5 ) ) ), q ); }',
+    // the same noise in space (on a steep bank a pattern laid out in plan runs into long streaks down the fall)
+    'float k5D( vec3 p ) { float i = floor( p.z ), f = p.z - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( k5N( p.xy + i * vec2( 37.0, 17.0 ) ), k5N( p.xy + ( i + 1.0 ) * vec2( 37.0, 17.0 ) ), f ); }',
+    // the slopes under the forest (q: how steep, 0–1): the grass thinner, and between the ferns the bare reddish-brown soil of the island's weathered breccia, with its lumps, darker hollows and little ledges washed out across the fall
+    'vec3 k5L( vec3 c, vec2 p, float h, float q, float d ) { vec3 u = vec3( p, h ); float a = k5D( u * 5.0 ), b = k5D( u * 1.5 + 17.0 ), e = k5D( u * vec3( 0.4, 0.4, 0.5 ) + 29.0 ), w = k5N( p * 0.13 + 7.0 ), n = 1.0 - smoothstep( 40.0, 130.0, d ), f = k5D( u * vec3( 13.0, 13.0, 9.0 ) + 9.0 ), t = abs( fract( h * 0.55 + 1.6 * e ) - 0.5 );',
+    '  vec3 g = c * ( 0.74 + 0.34 * b + n * ( 0.34 * ( a - 0.5 ) + 0.3 * ( f - 0.5 ) ) + 0.24 * w ); g = mix( g, g * vec3( 0.5, 0.68, 0.46 ), 0.6 * smoothstep( 0.42, 0.72, 0.6 * e + 0.4 * b ) );',
+    '  vec3 l = mix( vec3( 0.24, 0.17, 0.105 ), vec3( 0.335, 0.235, 0.15 ), w ) * ( 0.6 + 0.5 * a + 0.4 * n * ( f - 0.5 ) ); l = mix( l, vec3( 0.27, 0.25, 0.2 ) * ( 0.7 + 0.6 * f ), 0.8 * smoothstep( 0.62, 0.72, b ) ) * ( 0.8 + 0.2 * smoothstep( 0.0, 0.3, t * 2.0 ) );',
+    '  return mix( c, mix( g, l, 0.82 * smoothstep( 0.5, 0.62, 0.42 * e + 0.3 * b + 0.18 * w + 0.16 * a - 0.05 + 0.1 * t ) ), q ); }',
     // the water's edge (h: above the sea): broken coral and pale sand where the waves reach, dark where it is wet; the grass begins above it, ragged
     'vec3 k5W( vec3 c, vec2 p, float h ) { if ( h > 1.0 ) return c; float a = k5N( p * 5.0 + 3.0 ), b = k5N( p * 0.9 + 8.0 ), u = h + 0.5 * ( b - 0.5 ) + 0.16 * ( a - 0.5 );',
     '  c = mix( c, vec3( 0.57, 0.52, 0.41 ) * ( 0.66 + 0.4 * a + 0.24 * k5N( p * 13.0 ) ), 0.94 * ( 1.0 - smoothstep( 0.34, 0.5, u ) ) );',
@@ -622,19 +624,19 @@
       '    c *= 1.0 - 0.5 * ( 1.0 - smoothstep( 0.0, 0.045, r ) );',
       '    c = mix( c, vec3( 0.17, 0.25, 0.08 ) * ( 0.6 + 0.5 * e + 0.4 * b ), 0.9 * smoothstep( 0.45, 0.72, 0.55 * n.y + 0.45 * k5N( p.xz * 0.9 + 4.0 ) + 0.18 * ( b - 0.5 ) ) );',
       '  } else if ( k5M > 6.0 ) {',   // the bank of dumped stones: each its own grey, lighter on its side to the sun, dark gaps between them, dark and green where the tide wets them
-      '    vec3 s = k5S( p.xz * 2.5 + 0.5 * vec2( k5N( p.xz * 2.3 ), k5N( p.xz * 2.3 + 5.0 ) ) ); float a = k5N( p.xz * 9.0 ), f = 1.0 - smoothstep( 30.0, 80.0, d ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( s.y - 0.5 );',
+      '    vec3 s = k5B( p.xz * 2.5 + 0.5 * vec2( k5N( p.xz * 2.3 ), k5N( p.xz * 2.3 + 5.0 ) ) ); float a = k5N( p.xz * 9.0 ), f = 1.0 - smoothstep( 30.0, 80.0, d ), t = p.y - ' + Y.toFixed(3) + ' + 0.16 * ( s.y - 0.5 );',
       '    c *= mix( vec3( 0.76 ), ( 0.62 + 0.52 * s.y ) * ( 1.0 + 0.7 * s.z ) * mix( 0.3, 1.0, smoothstep( 0.015, 0.13, s.x ) ) * ( 0.8 + 0.4 * a ) * mix( vec3( 1.0 ), vec3( 1.03, 0.97, 0.88 ), step( 0.6, fract( s.y * 7.0 ) ) ), f );',
       '    c = mix( c, vec3( 0.1, 0.12, 0.07 ) * ( 0.7 + 0.6 * a ), 0.85 * ( 1.0 - smoothstep( 0.03, 0.2, t ) ) );',
-      '  } else if ( k5M < 2.95 ) {',   // the sheets of the roof (0.9 m broad, 2.6 m long, each with its own fading), their ribs, laps and screws' rust, streaks of rust and dirt down the slope
-      '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, q = u / 0.9, i = floor( q ), r = v / 2.6 + 0.5 * mod( i, 2.0 ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
+      '  } else if ( k5M < 2.95 ) {',   // the corrugated sheets of the roof, running straight down the slope (0.8 m broad, 5.2 m long, each a little differently faded), their fine waves, the laps and the rust below them, streaks of rust and dirt down the slope
+      '    vec2 h = normalize( n.xz + vec2( 0.00001 ) ); float u = dot( p.xz, vec2( -h.y, h.x ) ), v = dot( p.xz, h ) / max( n.y, 0.3 ), w = ( k5M - 2.0 ) / 0.9, i = floor( u / 0.8 ), r = v / 5.2, f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c = mix( c, vec3( g ) * vec3( 1.12, 1.08, 1.02 ) + 0.03, 0.12 + 0.4 * w * k5N( p.xz * 0.45 ) );',
-      '    c *= 0.965 + 0.07 * k5H( vec2( i, floor( r ) ) );',
-      '    float e = abs( fract( u / 0.45 ) - 0.5 ) * 2.0; c *= 1.0 + f * ( 1.0 - smoothstep( 0.18, 0.5, dot( W.xz, abs( h.yx ) ) / 0.45 ) ) * ( 0.2 * smoothstep( 0.62, 0.8, e ) - 0.3 * smoothstep( 0.4, 0.62, e ) * ( 1.0 - smoothstep( 0.62, 0.8, e ) ) );',
-      '    c *= 1.0 - f * 0.2 * smoothstep( 0.965, 0.985, fract( r ) );',
+      '    c *= 0.975 + 0.05 * k5H( vec2( i, floor( r ) ) );',
+      '    c *= 1.0 + f * 0.15 * cos( u * 31.416 ) * ( 1.0 - smoothstep( 0.16, 0.45, dot( W.xz, abs( h.yx ) ) / 0.2 ) );',
+      '    c *= 1.0 - f * ( 0.12 * smoothstep( 0.975, 0.99, fract( r ) ) + 0.13 * ( 1.0 - smoothstep( 0.1, 0.35, dot( W.xz, abs( h.yx ) ) / 0.8 ) ) * smoothstep( 0.9, 0.97, fract( u / 0.8 ) ) );',
       '    float s = k5N( vec2( u * 2.6, v * 0.28 ) ), t = k5N( p.xz * 0.6 + 9.0 );',
       '    c *= 1.0 - 0.13 * smoothstep( 0.5, 0.85, s ); c *= 0.94 + 0.12 * k5N( p.xz * 0.8 + 21.0 );',
-      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.25 + 0.4 * w ) * smoothstep( 0.74 - 0.12 * w, 0.92 - 0.12 * w, 0.42 * k5N( vec2( u * 5.2, v * 0.55 + 3.0 ) ) + 0.4 * t + 0.18 * k5N( p.xz * 6.0 ) ) );',
-      '    c = mix( c, vec3( 0.34, 0.2, 0.12 ), 0.3 * w * f * smoothstep( 0.84, 0.98, fract( r ) ) * step( 0.45, k5H( vec2( i, floor( r ) + 7.0 ) ) ) );',
+      '    c = mix( c, vec3( 0.36, 0.19, 0.1 ) * ( 0.75 + 0.5 * s ), ( 0.2 + 0.4 * w ) * smoothstep( 0.69 - 0.1 * w, 0.95 - 0.12 * w, 0.36 * k5N( vec2( u * 2.6, v * 0.45 + 3.0 ) ) + 0.42 * t + 0.22 * k5N( p.xz * 5.0 ) ) );',
+      '    c = mix( c, vec3( 0.34, 0.2, 0.12 ), 0.3 * w * f * ( 1.0 - smoothstep( 0.0, 0.16, fract( r ) ) ) * smoothstep( 0.45, 0.8, k5N( vec2( u * 1.7, floor( r ) * 7.0 ) ) ) );',
       '  } else if ( k5M < 3.95 ) {',   // the painted wall: patchy, dark and damp at its foot, streaks under the eaves, the mildew of the wet tropics
       '    float h = ( k5M - 3.0 ) / 0.9 * 20.0 - 10.0, u = dot( p.xz, vec2( -n.z, n.x ) ), a = k5N( vec2( u, p.y ) * 1.3 ), b = k5N( vec2( u * 3.1, p.y * 0.35 ) ), f = 1.0 - smoothstep( 40.0, 90.0, d );',
       '    c *= 0.9 + 0.2 * a;',
@@ -649,8 +651,9 @@
       '  else c = k5W( c.g > c.r * 1.03 ? k5G( mix( c, g * vec3( 1.1, 1.02, 0.6 ), 0.4 ) * 0.92, p.xz, d ) : c * ( 0.8 + 0.4 * k5N( p.xz * 3.0 ) ), p.xz, p.y - ' + Y.toFixed(3) + ' );',
       '  diffuseColor.rgb = c; }'].join('\n'), 'varying vec3 k5V;', 'varying vec3 k5V;');
     n.bankina = bankine(k, true);
-    // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes
-    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
+    // the ground beyond them: the same grass in the same places of the world (no edge of the verge left to see), on the flat and the gentle slopes; on the steep ones
+    // the mean colour alone under k5L (the shared material stretches its grit down a steep face, like the joints of granite: streaks on a bank of soil)
+    wrap(k.tMat, 't', 'k5Q = ( modelMatrix * vec4( transformed, 1.0 ) ).xzy;', 'if ( vSteep < 1.5 ) { ' + TRAVA + ' vec3 c = diffuseColor.rgb; float s = smoothstep( 0.12, 0.6, vSteep ); c = mix( c, vColor * ' + API.pkGMean.toFixed(3) + ', s ); c = s < 0.99 ? mix( k5Z( c, k5Q.xy, d ), c, s ) : c; diffuseColor.rgb = k5W( s > 0.01 ? k5L( c, k5Q.xy, k5Q.z, s, d ) : c, k5Q.xy, k5Q.z - ' + Y.toFixed(3) + ' ); }', 'varying vec3 k5Q;', 'varying vec3 k5Q;');
     // the leaves of the trees and of the scrub (their marks: leafMarks), cut into leaflets from close by
     const TM = new Set(); k.root.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.k7L) TM.add(o.material); });
     for (const m of TM) wrap(m, 'l', ['k7V = k7L;', '#ifdef USE_INSTANCING',   // (a crown's clump, gruca: its second mark becomes how much it faces the eye; k7W: its dome unrolled flat, so that the leaves on its sides do not stretch)
