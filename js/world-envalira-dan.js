@@ -2,13 +2,13 @@
    After the sources (README, Zasluge): the ice circuit's own snow banks are the barrier (no straw, no steel); spectators stand on the snow
    close behind the banks at the hairpins; races run into the night under the floodlights. Not in the sources and so kept plain: an orange
    plastic snow fence on thin posts behind the banks at the two hairpins (the kind the ski area uses), a few people behind it in ski
-   jackets, marshals in orange by their posts, two recovery pick-ups with an orange beacon, a paddock of light vans with covered trailers
+   jackets, marshals in orange by their posts, a paddock of light vans with covered trailers
    and one-colour canopies in the large car park, portable toilets. No lettering, no emblems, no flags with signs. Everything is static
    scenery in evExtra's chunks (no new material, no new draw call) and stands beyond the snow banks (8.6 m from the ring's middle):
    out of the cars' reach, nothing here collides. Own random stream: evExtra's is not drawn from.
    EVD: the option (docs/vprasanja.md, Decisions 9. 12. 17.35: 'C', full): 'A' (orange fence and two rows at the hairpins), 'B' (red
    ski-area safety nets in place of the orange fence, a few more people along the straight), 'C' (full, in the code: the orange fence and
-   two denser rows at the hairpins and along the straight), 'D' (no fences and no spectators: marshals, recovery, paddock). */
+   two denser rows at the hairpins and along the straight), 'D' (no fences and no spectators: marshals, paddock). */
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api) return;
@@ -16,7 +16,7 @@
   const EVD = 'C';
 
   const WHITE = [0.93, 0.93, 0.92], ORANGE = [1, 0.23, 0.0], NET = [0.86, 0.12, 0.1], POLE = [0.52, 0.53, 0.55], STEEL = [0.66, 0.68, 0.7];
-  const HIO = [1, 0.5, 0.08], BEACON = [1, 0.23, 0.0], SNOWTOP = [0.94, 0.95, 0.98];
+  const HIO = [1, 0.5, 0.08], SNOWTOP = [0.94, 0.95, 0.98];
   const JACKETS = [[0.84, 0.16, 0.14], [0.16, 0.4, 0.84], [0.95, 0.8, 0.16], [0.3, 0.68, 0.9], [0.9, 0.9, 0.9], [0.94, 0.5, 0.16], [0.48, 0.74, 0.36], [0.78, 0.3, 0.6]];
   const VANS = [[0.93, 0.93, 0.91], [0.76, 0.78, 0.8], [0.62, 0.74, 0.86], [0.86, 0.84, 0.78]];   // light paint only
   const TENTS = [[0.9, 0.9, 0.88], [0.2, 0.42, 0.72], [0.78, 0.2, 0.16], [0.3, 0.6, 0.85]];   // canopies: one colour each
@@ -27,7 +27,7 @@
   World.ext.envaliraDan = function (K) {
     const { scen, CR, excluded, keep, gy, ringD, out, foot, inDem, parks, T } = K, R = rng(4417), N = T.N, ds = T.ds || 1, PI = Math.PI;
     const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
-    const st = { fence: 0, fans: 0, marshals: 0, recov: 0, vans: 0, tents: 0, wc: 0, opt: EVD };
+    const st = { fence: 0, fans: 0, marshals: 0, vans: 0, tents: 0, wc: 0, opt: EVD };
     const pick = (a) => a[Math.floor(R() * a.length)];
     const wrap = (i) => ((i % N) + N) % N;
     // a point d m from the ring's middle on its outside at sample i: position, ground, the ring's direction (rot), the outward unit (ox, oz)
@@ -71,13 +71,10 @@
       if (ok(p, 0.3) && man(p.x, p.y - 0.05, p.z, -p.ox, -p.oz, HIO, 0)) st.marshals++; }
     for (const h of pins) { const p = at(h.mid - Math.round(9 / ds), 10.4); if (ok(p, 0.3) && man(p.x, p.y - 0.05, p.z, -p.ox, -p.oz, HIO, 0)) st.marshals++; }
 
-    // two recovery pick-ups beyond the banks, facing along the ring, an orange beacon on the cab; a marshal beside each
+    // two more marshals beyond the banks (the pick-ups with an orange light that stood by them looked like a safety car and are gone,
+    // 1. 1. 2027; their colour is still drawn so that the paddock after them keeps its own)
     for (const f of [0.36, 0.86]) { let p = null; for (let t = 0; t < 8 && !p; t++) { const q = at(Math.round(f * N + t * 4 / ds), 14.5); if (ok(q, 3)) p = q; }
-      if (!p) continue; const g = scen.get(p.x, p.z), y = foot(p.x, p.z, 5, 2, p.rot) + 0.02, c = Math.cos(p.rot), s = Math.sin(p.rot);
-      parkedCar(g, p.x, y, p.z, p.rot, pick(VANS), 5);
-      box(g, p.x + c * 0.2, y + 1.57, p.z + s * 0.2, 0.2, 0.13, 0.9, p.rot, BEACON, BEACON, true);
-      box(g, p.x - c * 2.6, y + 0.5, p.z - s * 2.6, 0.14, 0.14, 0.9, p.rot, STEEL, null, true);   // (the tow bar at its back)
-      keep(p.x, p.z, 3.4); st.recov++;
+      if (!p) continue; const c = Math.cos(p.rot), s = Math.sin(p.rot); pick(VANS);
       const m = { x: p.x + p.ox * 2.2 + c * 1.5, z: p.z + p.oz * 2.2 + s * 1.5 }; if (man(m.x, gy(m.x, m.z) - 0.05, m.z, -p.ox, -p.oz, HIO, 0)) st.marshals++; }
 
     // the paddock in the large car park: light vans with covered trailers in rows, a few canopies, three toilets at its far edge

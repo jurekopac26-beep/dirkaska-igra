@@ -153,20 +153,20 @@
  },
  "world": {
   "envalira": {
-   "meshes": 58,
-   "verts": 252793,
-   "instances": 87,
+   "meshes": 59,
+   "verts": 251880,
+   "instances": 89,
    "props": 18,
-   "crowd": 87,
-   "world": "d398d8c8",
+   "crowd": 89,
+   "world": "83e0491a",
    "propsHash": "d0ba69ab",
    "floor": "7a088c17/1456",
    "groups": {
-    "-:MeshLambertMaterial": "b3dd8316",
-    "crowd:MeshLambertMaterial": "7fffa54c",
+    "-:MeshLambertMaterial": "a0d0d231",
+    "crowd:MeshLambertMaterial": "5906de67",
     "icescratches:MeshLambertMaterial": "e0fcd7f6",
     "flags:MeshLambertMaterial": "a3c8a26e",
-    "ao:MeshBasicMaterial": "e6d63fbe",
+    "ao:MeshBasicMaterial": "a6bd4c5c",
     "-:MeshBasicMaterial": "bac335d7",
     "worn:MeshLambertMaterial": "2c7a3522"
    }

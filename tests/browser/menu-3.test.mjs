@@ -554,11 +554,12 @@ await menuTest('menu 3/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
 
   // 12b. CIRCUIT (js/kariera.js P.krog; the career on), opened from the map (MenuAtlas): its cards (22 tracks, 5 cups), a locked
   //     card refused (the game's toast, no championship); a cup's tabs (info: the difficulty to pick; Tracks: one row a race); the
-  //     difficulty picked and the cup started: its championship with that difficulty and its 22 drivers. SCHOOL's stage 1 driven (sola): before it every card is locked (atlas-klik.test.mjs)
+  //     difficulty picked and the cup started: its championship with that difficulty and its 22 drivers. SCHOOL's stage 1 driven (sola): before it every card is locked (atlas-klik.test.mjs); the start cup driven
+  //     (9 stars): Asia's cup open (P3d)
   {
     const { ctx, page, errors } = await open({}, { width: 390, height: 845 });
     await ready(page);
-    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['pico'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0] } })));
+    await page.evaluate(() => localStorage.setItem('tdgp-career', JSON.stringify({ v: 1, on: true, money: 4200, cars: ['pico'], upg: {}, earned: 0, races: 3, wins: 1, pot: { stopnja: 1, pokali: { 'k-start': 9 }, cilji: {}, prve: [], km: {}, sola: [100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0] } })));
     await page.reload(); await ready(page);
     await page.evaluate(() => { __game.S.car = Core.MODELS.findIndex(m => m.id === 'pico'); });
     await click(page, 'career');

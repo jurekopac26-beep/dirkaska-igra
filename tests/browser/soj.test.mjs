@@ -3,7 +3,7 @@
 // Zandvoort's Hugenholtz (830 m) and in its last bend (3750 m). Measured against the road as Core has it (the height the wheels stand on),
 // weighted with the light's texture; the beam's sides fade to nothing before the mesh ends, as wide and as long as before.
 // Two groups of the tracks with test / pending: those being brought up to date for the menu (THAWED in js/render.js) have the night of every
-// other track (on a slope their beam was a stiff plane, all of it under the road), the rest keep theirs: flat pools, a stiff 9 m beam, no far light. (monaco: a real track since 28. 12. 2026, measured here as before.)
+// other track (on a slope their beam was a stiff plane, all of it under the road), the rest keep theirs: flat pools, a stiff 9 m beam, no far light. (monaco: a real track since 28. 12. 2026, measured here as before; dades, kudowa, sogeri: unfrozen 30. 12. 2026.)
 //   node tests/browser/soj.test.mjs
 import { serve, launch, openGame, checker, SKRITA } from './lib.mjs';
 
@@ -63,13 +63,13 @@ try {
       T.check('the pools are cheap: under 30 thousand vertices drawn', r.idx < 30000, det);
     }
   }
-  for (const [id, m] of [['hafit', 1800], ['ouninpohja', 8800], ['vrsic', 8840], ['monaco', 1981], ['rio', 2908], ['suzuka', 4850]]) {
+  for (const [id, m] of [['hafit', 1800], ['ouninpohja', 8800], ['vrsic', 8840], ['monaco', 1981], ['rio', 2908], ['suzuka', 4850], ['dades', 300], ['kudowa', 300], ['sogeri', 300]]) {
     await start(page, id); const r = await measure(page, m), det = JSON.stringify(r); console.log('  ' + id + ' ' + m + ' m ' + det);
     T.check(`${id} ${m} m (being brought up to date): the beam lies on the road, no more than 1 % of it under the asphalt`, r.beam && r.beam.wide === 12 && r.beam.cut <= 1, det);
     T.check(`${id}: the pools, if it has any there, laid on the road, no more than 3 % of their light under the asphalt`, !r.inst && !(r.pool && r.pool.cut > 3), det);
     T.check(`${id}: the far light on an open road, none on a circuit`, r.far === r.open, det);
   }
-  for (const id of ['dades', 'kudowa', 'sogeri', SKRITA, 'toskana']) {
+  for (const id of [SKRITA, 'toskana']) {
     await start(page, id); const r = await measure(page, 300), det = JSON.stringify(r); console.log('  ' + id + ' ' + det);
     T.check(`${id} (frozen) keeps its night: flat pools, the stiff 9 m beam, no far light`, (r.inst || !r.pools) && (!r.beam || (r.beam.wide === 9 && r.beam.flat)) && !r.far, det);
   }
