@@ -603,6 +603,7 @@
         const lo = hi - lim * Math.max(0, 1 - (df - lim) / 1.5); for (const q of [o[0], o[2]]) q[1] = Math.max(q[1], lo); o[1][1] = Math.max(o[1][1], (o[0][1] + o[2][1]) / 2); return o; });
       // osamel konček ulice (ostanek, ki ga ob pobočju predora ali ograji odreže pogoj zgoraj) ni ulica: krajši od 14 m odpade, če je cela ulica daljša
       if (st && L[L.length - 1] > 20) for (let k = 0; k < S.length;) { if (!S[k]) { k++; continue; } let e = k; while (e + 1 < S.length && S[e + 1]) e++; if (L[e] - L[k] < 14 && (k > 0 || e < S.length - 1)) for (let q = k; q <= e; q++) S[q] = null; k = e + 1; }
+      if (st) for (let k = 0; k < S.length;) { if (!S[k]) { k++; continue; } let e = k; while (e + 1 < S.length && S[e + 1]) e++; if (L[e] - L[k] < 2) for (let q = k; q <= e; q++) S[q] = null; k = e + 1; }
       UL.push({ id, w, col, st, pts, L, D2, vis, E, S }); };
     for (const r of D.roads) ribbon(r[1], Math.max(3.2, r[0] / 10), vary([0.95, 0.95, 0.97], R, 0.05), 0.13, true);
     for (const r of D.steps) ribbon(r[1], Math.max(2, r[0] / 10), vary([0.95, 0.91, 0.84], R, 0.05), 0.16, false);
@@ -748,14 +749,16 @@
         // desno od proge (nad 26 m od morja) je ploskev ravna v višini ceste, brežina se dvigne iz nje: višinski model bi jo nagnil po pobočju
         const vc = (i, j) => { const key = j * nx1 + i; let v = VC.get(key); if (v) return v; const x = x0 + i * c, z = z0 + j * c, hr = H(x, z), yg = inB(x, z, 9) ? gmAt(x, z).y : -9, sd = sdAt(i, j), cx = clr(x, z), pad = sd > 26 && cx < 16 && (sd > 34 || hr - yg > 1.5), y = Math.min(Math.max(1.4, hr) + 0.02, pad ? HYi(nearest(x, z).i) + 0.12 : 1e9), lm = 0.06 + 0.34 * clamp((26 - sdAt(i, j)) / 8, 0, 1); if (yg > 3 && byTun(i, j, x, z)) { VC.set(key, v = [x, Math.max(y, yg + 0.15), z, Math.min(clr(x, z) - 0.1, (20 - sdAt(i, j)) * 0.05 + 0.01)]); return v; } VC.set(key, v = [x, yg < y + lm ? Math.max(y, yg + 0.04) : y, z, yg > -9 ? Math.min(y - yg + lm, clr(x, z) - 0.1, ((pad && cx < 9 && hr - yg > 1.5 ? 52 : 34) - sd) * 0.05) : -1]); return v; };
         const flat = (p, q, r, t) => Math.abs(p[1] + (r[1] - p[1]) * t - q[1]) < 0.06;
+        // stopnja med zgornjo in spodnjo cesto je brežina (zemlja, skala in rastje), ne postavljena plošča
+        const brez = (L) => { let a = 1e9, b = -1e9; for (const q of L) { a = Math.min(a, q[1]); b = Math.max(b, q[1]); } return b - a > 1; };
         for (let j = 0; j < P.snz; j++) { let st = null; const flush = (i) => { if (st === null) return; const A = vc(st, j), B2 = vc(i, j), C2 = vc(i, j + 1), D2 = vc(st, j + 1); quay.get(A[0], A[2]).quadUp(A.slice(0, 3), B2.slice(0, 3), C2.slice(0, 3), D2.slice(0, 3), [cq, cq, cq, cq], [QU(A), QU(B2), QU(C2), QU(D2)]); st = null; };
           for (let i = 0; i < P.snx; i++) { const x = x0 + (i + 0.5) * c, z = z0 + (j + 0.5) * c;
             if (P.sm[j * P.snx + i] || !inB(x, z, 9) || dg(x, z) > 150 || (gmAt(x, z).y > 6 && !byTun(i, j, x, z))) { flush(i); continue; }
             const Q = [vc(i, j), vc(i + 1, j), vc(i + 1, j + 1), vc(i, j + 1)]; let k = 0; for (const q of Q) if (q[3] > 0) k++;
-            if (k === 4) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
+            if (k === 4 && !brez(Q)) { if (st !== null && (i - st > 23 || !flat(vc(st, j), Q[0], Q[1], (i - st) / (i + 1 - st)) || !flat(vc(st, j + 1), Q[3], Q[2], (i - st) / (i + 1 - st)))) flush(i); if (st === null) st = i; continue; }
             flush(i); if (!k) continue; const o = [];
             for (let q = 0; q < 4; q++) { const A = Q[q], B2 = Q[(q + 1) % 4]; if (A[3] > 0) o.push(A.slice(0, 3)); if (A[3] > 0 !== B2[3] > 0) { const t = A[3] / (A[3] - B2[3]); o.push([lerp(A[0], B2[0], t), lerp(A[1], B2[1], t), lerp(A[2], B2[2], t)]); } }
-            const g = quay.get(x, z); for (let q = 1; q + 1 < o.length; q += 2) { const d = o[q + 2] || o[q + 1]; g.quadUp(o[0], o[q], o[q + 1], d, [cq, cq, cq, cq], [QU(o[0]), QU(o[q]), QU(o[q + 1]), QU(d)]); } }
+            const br = brez(o), g = (br ? grs : quay).get(x, z), cb = br ? [0.95, 1.02, 0.82] : cq, UV = br ? (p) => [p[0] / 6, -p[2] / 6] : QU; for (let q = 1; q + 1 < o.length; q += 2) { const d = o[q + 2] || o[q + 1]; g.quadUp(o[0], o[q], o[q + 1], d, [cb, cb, cb, cb], [UV(o[0]), UV(o[q]), UV(o[q + 1]), UV(d)]); } }
           flush(P.snx); } }
       let prev = null;
       for (let e = 0; e < n; e++) { const a = S[e], b = S[(e + 1) % n]; if (onB(a) && onB(b)) { prev = null; continue; }
