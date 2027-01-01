@@ -183,7 +183,8 @@
   // a stay's peg: outwards (o), along the road where the ground falls away or rises there (a), else short ones: s, outwards, or t, along the road. The first that is clear
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
   const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
-  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building or the foot of a cut bank
+  const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
+  const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
     const at = { o: () => [a + sd * 2.3, z * 1.8], a: () => [E.out(a + sd * 0.1, z * 3.4, 0.12), z * 3.4], s: () => [a + sd * 0.9, z * 1.2], t: () => [E.out(a + sd * 0.1, z * 2.2, 0.12), z * 2.2] };
@@ -246,14 +247,14 @@
   };
   arch.cells = (f) => { const W = Math.round((f.aR - f.aL - 2.2) * 100); return [{ key: f.k, W, H: Math.round(218 * f.r), q: Math.min(0.85, 2040 / W), paint: PAINT.arch }]; };
   // ---------------------------------------------------------------- a circuit: a steel lattice bridge over the whole track, its board on it, the lamps under its middle
-  const tower = (g, E, a, w, d, y1) => {   // one leg: a steel lattice on a concrete footing, or on the pit wall
-    const on = E.wall === (a < 0 ? -1 : 1), lo = E.lo, b = on ? -0.3 : Math.min(E.gr(a, 0), E.gr(a, -0.6), E.gr(a, 0.6)), f = on ? b : b + 0.34; E.low = Math.min(E.low === undefined ? 1e9 : E.low, b);
-    if (!on) { g.box(a, b - 0.25, 0, w + 0.7, 0.55, d + 0.74, CONC, { top: CONC2 }); g.box(a, b + 0.3, 0, w + 0.25, 0.05, d + 0.34, STEEL2); }
-    g.truss([a, f, 0], Y3, y1 - f, X3, Z3, on ? 0.44 : w, d, 0.06, lo ? 2 : 1.05, lo ? [[2], [3]] : ALL, STEEL, STEEL2, 0.075);
+  const tower = (g, E, a, d, y1) => {   // one leg: a steel lattice on a concrete footing, or on the pit wall; slim where there is little room
+    const sd = a < 0 ? -1 : 1, on = E.wall === sd, sl = E.near(sd), w = on || sl ? 0.44 : 0.8, e = sl ? 0.16 : 0.7, lo = E.lo, b = on ? -0.3 : Math.min(E.gr(a, 0), E.gr(a, -0.6), E.gr(a, 0.6)), f = on ? b : b + 0.34; E.low = Math.min(E.low === undefined ? 1e9 : E.low, b);
+    if (!on) { g.box(a, b - 0.25, 0, w + e, 0.55, d + 0.74, CONC, { top: CONC2 }); g.box(a, b + 0.3, 0, w + Math.min(e, 0.25), 0.05, d + 0.34, STEEL2); }
+    g.truss([a, f, 0], Y3, y1 - f, X3, Z3, w, d, 0.06, lo ? 2 : 1.05, lo ? [[2], [3]] : ALL, STEEL, STEEL2, 0.075);
   };
   const span = (f) => Math.min(6.5, f.aR - (f.mid || 0) - 0.7, (f.mid || 0) - f.aL - 0.7);   // half the bridge's board
   const bridge = (g, E) => {
-    const y0 = 6.4, H = 1.34, D = 1.1, yT = y0 + H, lo = E.lo, x0 = E.aL, m = E.mid, c0 = span(E), zf = D / 2 + 0.08, p0 = y0 - 1.2, zp = -zf - 0.1; for (const a of [E.aL, E.aR]) tower(g, E, a, 0.8, 0.96, yT);
+    const y0 = 6.4, H = 1.34, D = 1.1, yT = y0 + H, lo = E.lo, x0 = E.aL, m = E.mid, c0 = span(E), zf = D / 2 + 0.08, p0 = y0 - 1.2, zp = -zf - 0.1; for (const a of [E.aL, E.aR]) tower(g, E, a, 0.96, yT);
     g.truss([x0, y0 + H / 2, 0], X3, E.aR - x0, Y3, Z3, H, D, 0.065, lo ? 2.4 : 1.2, lo ? [[0]] : [[0], [2], [3, m - c0 - x0, m + c0 - x0]], STEEL, STEEL2, 0.075); plate(g, m - c0, m + c0, y0 + 0.06, y0 + 1.28, -zf, E.cell);
     for (const a of [-2.2, 0, 2.2]) g.tube([m + a, y0 + 0.3, zp + 0.16], [m + a, p0 + 0.9, zp + 0.16], 0.045, STEEL2); panel(g, E, p0, zp);   // the lamps' case hangs under the board
     E.sh.push(['box', E.aL, 0, 0.4, yT], ['box', E.aR, 0, 0.4, yT], ['beam', E.aL, E.aR, y0 + 0.1, 1.1, 0.7]);
@@ -302,19 +303,21 @@
   const finish = (o, T) => {
     const tb = o.table; if (!tb || !tb.fr.length) return;
     const { O } = tb, lo = O.tier === 0, ring = !!O.ring, LOOK = { portal, arch, cloth, bridge }, cells = [];
-    for (const f of tb.fr) { let p = place(T, f.i); const near = (q) => (NEAR[T.def.id] || '').split(' ').includes(f.k + q); f.look = ring ? 'bridge' : ['portal', 'arch'][f.k] || 'cloth';
-      if (ring) { const pit = T.pitAt ? T.pitAt(f.i * T.ds) : null;   // each leg of the bridge right behind its own barrier where the world has it farther out; not in the pit lane, and on the pit wall where the world puts it there
-        for (const [q, sd] of [['aL', -1], ['aR', 1]]) { const a = p.out(0, 0, 0.8, sd, 0.9); if (f.wall !== sd && Math.abs(a) < Math.abs(f[q]) && p.clear(O, a, 0, 0.7) && !(pit && pit.sd === sd && Math.abs(Math.abs(a) - pit.o) < 4.3)) f[q] = a; } }
-      else if (f.look === 'arch') { const most = near('L') || near('R') ? 0.5 : f.r || 0.95;   // its tube as thick as there is room for on both sides (the caller's r: at most so much)
-        for (const r of [0.95, 0.8, 0.6, 0.5]) { if (r > most) continue; f.r = r; f.l0 = -r - 0.2; p = place(T, f.i, f.l0); f.aL = p.out(0, 0, r + 0.1, -1, r + 0.4); f.aR = p.out(0, 0, r + 0.1, 1, r + 0.4); if (p.clear(O, f.aL, 0, r) && p.clear(O, f.aR, 0, r)) break; } }   // right before the line: on it stand the worlds' flag poles
-      else for (const [q, sd] of [['aL', -1], ['aR', 1]]) { if (f[q] !== undefined) continue; for (const r of near(q[1]) ? [0.5] : [0.95, 0.7, 0.5]) { f[q] = p.out(0, 0, r, sd, Math.min(1.7, r * r * 2)); if (p.clear(O, f[q], 0, 0.35)) break; } }
+    for (const f of tb.fr) { let p = place(T, f.i); f.look = ring ? 'bridge' : ['portal', 'arch'][f.k] || 'cloth';
+      if (ring) { const pit = T.pitAt ? T.pitAt(f.i * T.ds) : null;   // each leg of the bridge right behind its own barrier and the fence on it where the world has it farther out; not in the pit lane, and on the pit wall where the world puts it there
+        for (const [q, sd] of [['aL', -1], ['aR', 1]]) { const sl = near(T, f, sd), a = p.out(0, 0, sl ? 0.42 : 1.2, sd, 0.9); if (f.wall !== sd && Math.abs(a) < Math.abs(f[q]) && p.clear(O, a, 0, sl ? 0.4 : 0.7) && !(pit && pit.sd === sd && Math.abs(Math.abs(a) - pit.o) < 4.3)) f[q] = a; } }
+      else if (f.look === 'arch') { const most = near(T, f, -1) || near(T, f, 1) ? 0.5 : f.r || 0.95;   // its tube as thick as there is room for on both sides (the caller's r: at most so much)
+        let ok = false;
+        for (const [r, e] of [[0.95, 0.7], [0.95, 0.1], [0.8, 0.1], [0.6, 0.1], [0.5, 0.1]]) { if (ok || r > most) continue; f.r = r; f.l0 = -r - 0.2; p = place(T, f.i, f.l0); ok = true;
+          for (const [q, sd] of [['aL', -1], ['aR', 1]]) { f[q] = p.out(0, 0, r + e, sd, r + 0.4); if (!p.clear(O, f[q], 0, r) || (e > 0.5 && Math.abs(p.gr(O, f[q] + sd * r, 0)) > 0.7)) ok = false; } } }   // right before the line: on it stand the worlds' flag poles
+      else for (const [q, sd] of [['aL', -1], ['aR', 1]]) { if (f[q] !== undefined) continue; for (const r of near(T, f, sd) ? [0.5] : [0.95, 0.7, 0.5]) { f[q] = p.out(0, 0, r, sd, Math.min(1.7, r * r * 2)); if (p.clear(O, f[q], 0, 0.35)) break; } }
       f.p = p;   // (once: a world may hang its own supports on it)
       cells.push(...LOOK[f.look].cells(f)); } cells.sort((p, q) => q.H * q.q - p.H * p.q);
     const A = atlas(cells, O, lo); o.ownTex.push(A.t); let said = lang();
     const lampC = [0, 1, 2, 3, 4].map(() => new THREE.Color(0x2a0606)), U = { uTbLamp: { value: lampC }, uTbMin: { value: 0.8 }, uTbAlu: { value: 0 }, uTbWet: { value: 0 }, uTbSnow: { value: 0 } }, mat = material(A.t, U), sm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     const LP = [], info = { ring, frames: 0, tris: 0, shadow: 0 };
     for (const f of tb.fr) { const i = f.i, F = f.p.F, edge = {}, gr = (a, l) => { const s = edge[a < 0 ? -1 : 1], d = Math.abs(a); return s && Math.abs(l) <= s.l && d >= s.a0 && d <= s.a1 ? s.y : f.p.gr(O, a, l); };
-      const E = { F, i, k: f.k, lo, ring, r: f.r, aL: f.aL, aR: f.aR, wall: f.wall || 0, wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, bar: f.p.bar, clear: (a, l, r) => f.p.clear(O, a, l, r), id: T.def.id, edge, lamps: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
+      const E = { F, i, k: f.k, lo, ring, r: f.r, aL: f.aL, aR: f.aR, wall: f.wall || 0, near: (sd) => near(T, f, sd), wd: f.wd, mid: f.mid || 0, cell: A.at[f.k], at: A.at, gr, min: (a, l, r) => { let m = 1e9; for (const x of [-r, 0, r]) for (const z of [-r, 0, r]) m = Math.min(m, gr(a + x, l + z)); return m; }, out: f.p.out, bar: f.p.bar, clear: (a, l, r) => f.p.clear(O, a, l, r), id: T.def.id, edge, lamps: [], sh: [] }; E.bank = (sd) => bank(E, T, i, sd);
       const g = kit(F, A.wu, A.wv); LOOK[f.look](g, E); const mesh = new THREE.Mesh(g.geo(), mat); f.mesh = mesh; f.low = E.low; mesh.matrixAutoUpdate = false; mesh.castShadow = false; mesh.receiveShadow = true; o.root.add(mesh);
       const s = new THREE.Mesh(shade(E), sm); s.castShadow = true; s.receiveShadow = false; s.visible = false; s.matrixAutoUpdate = false; o.root.add(s); if (o.shadowLo) o.shadowLo.push([s, mesh]);
       const W = (p) => ({ x: F.x + F.nx * p[0] + F.tx * p[2], y: F.y + p[1], z: F.z + F.nz * p[0] + F.tz * p[2] });
