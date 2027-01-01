@@ -18,13 +18,15 @@
 
   /* ================= DADÈS (theme 'dades') =================
      The valley of the Dadès in the High Atlas (Morocco, road R704): from the valley floor up the famous stack of four hairpins to the saddle above
-     them and down into the gorge to the river, on a clear, dry afternoon. A look of its own: the ground's colours (dCol: the stony steppe in ochre
-     and tan, the bare red and purple-brown rock of the conglomerate in bands on the steep faces, the river's green strip of fields), the river
-     (def.river: its water in a shallow bed where the valley floor meets it, hidden in its slot under the road's ledge), the trees of the strip
-     (dTreeGeo: poplars, walnuts, almonds, a few palms, tamarisks on the banks) and the sparse shrubs of the steppe, the masonry walls holding the
-     legs of the hairpins, the low red-and-white parapets on the drops and round the bends, the chevrons, the viewpoints (def.views) and the
-     flat-roofed buildings of rammed earth at the top of the hairpins (def.bld; generic: no names or signs of any hotel or café), the land beyond
-     the corridor (irFar: the red ridges round the valley). Only geographic names on the boards. */
+     them and down into the gorge to the river, on a clear, dry afternoon. A look of its own: the ground (dCol: the stony steppe in ochre and tan,
+     the red and purple-brown conglomerate in bands on the steep faces; dGroundMat: rubble on the slopes, cracked beds of rock where they steepen),
+     outcrops of layered rock, dry shrubs and tufts of grass, the river (def.river: murky green water between pale gravel banks where the valley
+     floor meets it, hidden in its slot under the road's ledge) with its green strip of fields and trees (dTreeGeo: poplars, walnuts, almonds, a few
+     palms, tamarisks on the banks), the walls holding the legs of the hairpins (masonry on bedded rock, their ends buried in the bank), the low
+     stone parapets with a pale coping on the drops and round the bends (PAINT: red and white blocks instead; which of the two is still open), the
+     dusty edge of the asphalt, the chevrons, the viewpoints (def.views) and the flat-roofed buildings of rammed earth at the top of the hairpins
+     (def.bld: laid in lifts, a parapet with stepped corners, the big one a kasbah with four towers; generic: no names or signs of any hotel or
+     café), the land beyond the corridor (irFar: the red ridges round the valley). Only geographic names on the boards. */
   const DCOL = [0, 0, 0];
   let RV = null;   // the river (def.river, prepared at each build): { x, z, lv, n, H: hash of its segments by RVC m cells }
   const RVC = 24, RVN = { d: 1e9, lv: 0, k: -1 };
