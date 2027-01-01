@@ -190,7 +190,7 @@ try {
       && x.oldShown && x.oldBtns === 'Arkadna,Mehka,Kaskaderska,Stara' && x.oldLines === (/\bwrap\b/.test(x.old) ? '2,2' : '4')), JSON.stringify({ nar, upr, lnd }));
     // a race with the rivals' spread narrow, the classic physics, Kaskaderska with the rows over it: the paces dealt out narrower, the knocks kept
     // through the race; then back on Privzeto
-    const spread = () => page.evaluate(() => { const k = window.__game.race.cars.filter(c => !c.isPlayer && !c.sc).map(c => c.skill); return { w: Math.max(...k) - Math.min(...k), phys: window.__game.race.opts.phys, n: k.length }; });
+    const spread = () => page.evaluate(() => { const k = window.__game.race.cars.filter(c => !c.isPlayer).map(c => c.skill); return { w: Math.max(...k) - Math.min(...k), phys: window.__game.race.opts.phys, n: k.length }; });
     await startTrack(page, 'bathurst');
     const a = await spread(), nanA = await simulate(page, 8), txA = await tx();
     // the pause (a race with tyres: the strategy and the tyres' row under it too): the row Trki under the buttons (Realistično, Kot zdaj), in

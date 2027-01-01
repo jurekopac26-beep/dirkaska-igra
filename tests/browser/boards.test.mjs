@@ -9,6 +9,7 @@
 // 3. the race again (Ponovi): the board stands again as built; the same knock gives the same result bit for bit
 // 4. Kågeröd (BB.loose: every board inside the barriers): the shared builder's own boards (Track.looseBoard) and the smaller plates are props too, each
 //    drawn where it stands in the one mesh; a smaller one of the builder's hit by a car: its part of the mesh, and no other, moves with it
+// 5. Monaco: its boards in the closed race alone, neither drawn nor to be hit in the race in the traffic (Race.noBoards)
 //   node tests/browser/boards.test.mjs
 import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
 
@@ -127,6 +128,19 @@ try {
     `${o.n} props (${o.own} the builder's own, ${o.small} smaller), ${o.parts} parts, ${o.off && o.off.toFixed(3)} m off at most, ${o.outside} outside the barriers or on the road, ${o.meshes} mesh`);
   T.check('... a smaller one of the builder\'s hit by a car: its part of the mesh moves with the prop, no standing board\'s does', o.hit > 0 && o.moved > 0.5 && o.worst < 0.002 && o.others === 0,
     `hit after ${o.hit && o.hit.toFixed(2)} s, a vertex moved ${o.moved && o.moved.toFixed(1)} m, off by ${o.worst && (o.worst * 1000).toFixed(2)} mm at most, ${o.others} others`);
+  // Monaco: the boards drawn and knockable in its closed race, in the race in the traffic neither (Race.noBoards)
+  const mon = {};
+  for (const mode of ['race', 'traffic', 'race']) {
+    await startTrack(page, 'monaco', mode);
+    (mon[mode] = mon[mode] || []).push(await page.evaluate(() => {
+      const g = window.__game; g.pause(); const R = g.race, b = R.track.brakeBoards()[0].boards[0], P = R.player, i = R.track.idx(b.s - 25), T = R.track;
+      P.place(T.px[i], T.pz[i], T.hd[i]); P.y = P.py = T.hy[i]; P.roadY = P.y; P.q = T.query(P.x, P.z, i, P.q); for (let k = 0; k < 5; k++) Render.frame(1 / 60, 1, P, 'chase', {});
+      let n = 0, vis = 0; Render.scene.traverse(m => { if (m.name === 'brakeBoards') { n++; if (m.visible) vis++; } });
+      return { way: !!R.tf, n, vis, props: R.props.filter(p => /^bboard/.test(p.kind)).length };
+    }));
+  }
+  T.check('Monaco: its boards drawn and knockable in the closed race, none drawn nor to be hit in the traffic, all back in the next closed race',
+    mon.race.length === 2 && mon.race.every(m => !m.way && m.n === 1 && m.vis === 1 && m.props === 12) && mon.traffic.every(m => m.way && m.vis === 0 && m.props === 0), JSON.stringify(mon));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

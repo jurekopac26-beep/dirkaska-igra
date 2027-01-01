@@ -154,15 +154,15 @@
  "world": {
   "kagerod": {
    "meshes": 380,
-   "verts": 481659,
+   "verts": 481299,
    "instances": 2861,
    "props": 61,
    "crowd": 33,
-   "world": "5f923c02",
+   "world": "17cb1593",
    "propsHash": "6bb17ae0",
    "floor": "58b82de5/4116",
    "groups": {
-    "-:MeshLambertMaterial": "be4ed4d9",
+    "-:MeshLambertMaterial": "bbd7b6c",
     "runoff-gravel:MeshLambertMaterial": "8e99925c",
     "roadside-ways:MeshLambertMaterial": "6988e756",
     "vege:MeshLambertMaterial": "96648806",

@@ -44,7 +44,7 @@ try {
     await frames(3);
     const L = await look(), len = await page.evaluate(() => window.__game.race.track.len), pk = id === 'pikes' || id === 'pikesg', why = [];
     const bodies = Object.keys(L.cars.body), paints = Object.keys(L.cars.paint);
-    if (!bodies.length || bodies.some(k => k !== (pk ? 'pkCarB' : 'dirtyCarCg') && k !== 'dirtyCarCgS')) why.push('bodies ' + JSON.stringify(L.cars.body));   // (dirtyCarCgS: a closed body's, its side scrapes)
+    if (!bodies.length || bodies.some(k => k !== (pk ? 'pkCarB' : 'dirtyCarCg') && k !== 'dirtyCarCgS' && k !== 'dirtyCarCgXS')) why.push('bodies ' + JSON.stringify(L.cars.body));   // (dirtyCarCgS: a closed body's, its side scrapes; dirtyCarCgXS: the same of a registered vehicle, model.kit, its broken panes cut: in the field since a Single race's rivals are of the player's class)
     if (paints.some(k => k !== (pk ? 'pkCarP' : 'carCg'))) why.push('paint ' + JSON.stringify(L.cars.paint));
     const wet = WATER.includes(id);
     if (wet !== !!L.bands.length || (wet && L.bands.some(b => b[0] > -1.99 || b[1] < 9.99 || b[2] < 50))) why.push('shore bands ' + JSON.stringify(L.bands));
