@@ -75,6 +75,13 @@
           float L = dot(gc, vec3(0.3, 0.59, 0.11)); gc = mix(gc, mix(vec3(L), gc, 0.72) * vec3(1.04, 0.96, 0.86), gg * ${nat.toFixed(3)});
         }
         gc *= 1.0 + (1.0 - gg) * clamp(sv * 0.6, -0.16, 0.16);
+        if (gg < 1.0) {   // the wood's floor: litter in flecks, soft moss, thin twigs
+          float gz = (1.0 - gg) * smoothstep(0.0, 0.05, gc.r - gc.b), gb = 1.0 - smoothstep(24.0, 58.0, distance(cameraPosition.xz, vGw)), n1 = gNoise(vGw * 2.1 + 3.7), n2 = gNoise(vGw * 7.3), n3 = gNoise(vGw * 0.61 + 9.1);
+          gc *= 1.0 + gz * ((n1 - 0.5) * 0.42 + (n2 - 0.5) * 0.62 * gb);
+          gc *= mix(vec3(1.0), vec3(0.74, 1.04, 0.64), smoothstep(0.52, 0.72, n3 * 0.72 + n1 * 0.28) * gz * (1.0 - gg));
+          vec2 vc = floor(vGw / 1.3), vq = vGw - (vc + 0.5) * 1.3; float h1 = gHash(vc), h2 = gHash(vc + 17.3), va = h1 * 6.283; vec2 vd = vec2(cos(va), sin(va));
+          float vl = dot(vq, vd), vn = abs(dot(vq, vec2(-vd.y, vd.x)) + 0.05 * sin(vl * 6.0));
+          gc *= 1.0 + gz * gb * step(0.5, h2) * (1.0 - smoothstep(0.22 + 0.2 * h1, 0.5, abs(vl))) * (1.0 - smoothstep(0.014, 0.045, vn)) * (h1 > 0.5 ? 0.55 : -0.45); }
         diffuseColor.rgb = gc; }`);
     };
     m.customProgramCacheKey = () => 'spaTrava';
@@ -205,15 +212,17 @@
   // narrow at its stalk, widest at some two fifths and pointed at the tip, close enough to cover each other in the middle; two rows, the lower
   // hanging out to the ground, the upper shorter and raised. The light falls on them as on one low round clump (the normals mostly up, a little
   // outwards), so no frond stands out as a flat dark or light plate. (few: NIZKA, six fronds: as many corners as the twelve plain ones before)
-  const spaPraprot = (few) => function (g, x, y, z, w, h, col, R) {
-    const rot = R() * Math.PI * 2, n = few ? 6 : 10;
-    for (let k = 0; k < n; k++) {
-      const u = crH(x + k * 1.7, z - k * 2.3, 78), v = crH(z + k * 2.9, x + k, 79), a = rot + (k + (u - 0.5) * 0.7) / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), up = k % 2;
-      const l = w * (up ? 0.72 + 0.3 * v : 0.95 + 0.4 * v), q = l * (few ? 0.36 : 0.27) * (0.85 + 0.3 * u), m = l * (0.36 + 0.1 * v), t = 1.2 + 0.3 * u;
-      const P0 = [x, y + h * (up ? 0.5 : 0.3), z], ym = y + h * (up ? 0.86 : 0.56), P1 = [x + c * m - s * q, ym - h * 0.08, z + s * m + c * q], P2 = [x + c * m + s * q, ym, z + s * m - c * q], T = [x + c * l, y + h * (up ? 0.42 + 0.3 * u : 0.06) + 0.03, z + s * l];
-      const nv = (o) => { const e = Math.hypot(1, o); return [c * o / e, 1 / e, s * o / e]; }, N0 = nv(0.05), N1 = nv(0.3), N2 = nv(0.65), f = (i, j) => [col[0] * i * t, col[1] * j * t, col[2] * i * t];
-      const d = f(up ? 0.7 : 0.55, up ? 0.76 : 0.6), e1 = f(up ? 1.12 : 0.9, up ? 1.16 : 0.96), e2 = f(up ? 1 : 0.8, up ? 1.05 : 0.86), e = f(1.3, 1.26);
-      g.triN(P0, P1, P2, N0, N1, N1, d, e1, e2); g.triN(P1, T, P2, N1, N2, N1, e1, e, e2);   // (wound to face up)
+  const spaPraprot = (few) => function (g, x, y, z, w, h, col, R) {   // a few small plants instead of one big star; a frond is one triangle, widest by the stalk and drawn out to a point
+    const rot = R() * Math.PI * 2, n = few ? 3 : 4, m = few ? 4 : 5;
+    for (let p = 0; p < n; p++) {
+      const u = crH(x + p * 1.7, z - p * 2.3, 78), v = crH(z + p * 2.9, x + p, 79), a0 = rot + (p + (u - 0.5) * 0.6) / n * Math.PI * 2, d = w * (p ? 0.5 + 0.5 * v : 0.12);
+      const px = x + Math.cos(a0) * d, pz = z + Math.sin(a0) * d, L = w * (0.4 + 0.2 * u), ph = h * (0.45 + 0.4 * v), t = 0.8 + 0.34 * crH(px, pz, 80);
+      for (let k = 0; k < m; k++) {
+        const r = crH(px + k * 1.3, pz - k, 81), f = crH(pz + k, px - k * 1.9, 82), a = a0 + (k + (r - 0.5) * 0.7) / m * Math.PI * 2, c = Math.cos(a), e = Math.sin(a), up = k % 2;
+        const l = L * (0.78 + 0.44 * f), q = l * (0.25 + 0.06 * r), i = l * 0.14, yb = y + ph * (up ? 1 : 0.72);
+        const T = (o) => [col[0] * o * t, col[1] * o * t, col[2] * o * t], N = (o) => { const j = Math.hypot(1, o); return [c * o / j, 1 / j, e * o / j]; };
+        g.triN([px + c * i - e * q, yb, pz + e * i + c * q], [px + c * l, y + ph * (up ? 0.62 : 0.26), pz + e * l], [px + c * i + e * q, yb, pz + e * i - c * q], N(0.1), N(0.6), N(0.1), T(0.78 + 0.14 * r), T(1.3), T(0.66));
+      }
     }
   };
   // the brook's water (brookMat, js/world.js) over its bed: the stones in it red with iron, light and dark, a few of them grey and dry above the
