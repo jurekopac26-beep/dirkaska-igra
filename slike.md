@@ -1,6 +1,6 @@
 # Velika vozila (#685) in sličice v garaži
 
-Vsi gumbi skupaj, prej in potem: `vsi-gumbi-prej-potem.jpg`
+Vsi gumbi skupaj, prej in potem: `vsi-gumbi-prej-potem.jpg` (LASTOVKA tam še s puščico čez avtobus, novejša spodaj)
 
 Sličice (prej: `zbirna/krog16`):
 - SLON: `gumb-slonmt-prej.jpg` / `gumb-slonmt-potem.jpg`, streha prej odrezana, zdaj cela
@@ -16,7 +16,7 @@ Sličice novih vozil (prej: nova vozila brez popravka sličic):
 - TITAN AVTOVOZ: `gumb-avtovoz-prej.jpg` / `gumb-avtovoz-potem.jpg`, zdaj celo vozilo
 - KRILO VETRNICE: `gumb-vetrnica-prej.jpg` / `gumb-vetrnica-potem.jpg`, zdaj celo vozilo
 - HRAST: `gumb-hrast-prej.jpg` / `gumb-hrast-potem.jpg`, zdaj celo vozilo
-- LASTOVKA: `gumb-lastovka-prej.jpg` / `gumb-lastovka-potem.jpg`, zdaj celo vozilo
+- LASTOVKA: `gumb-lastovka-prej.jpg` / `gumb-lastovka-potem.jpg`, zdaj celo vozilo; oba gumba in ozek telefon: `lastovka-gumba-prej-potem.jpg`, puščica in napis prosta
 - GASILEC: `gumb-gasilec-prej.jpg` / `gumb-gasilec-potem.jpg`, zdaj celo vozilo
 
 Nova vozila v dirki na Jezeru, kamera za avtom (slike »prej« ni, vozil še ni bilo):
