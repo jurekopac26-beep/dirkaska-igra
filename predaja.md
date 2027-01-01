@@ -1,9 +1,9 @@
-**STANJE PARTYSLO**, 1. 1. 2027 ob 18.56. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
+**STANJE PARTYSLO**, 1. 1. 2027 ob 18.57. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
 
 **Urnik (nov ob 13.55, prejšnji ne velja):** nobenih novih krogov grafike in novih nalog. Seje oddajo delo do 14.10 in končajo. Dela samo združevanje in največ 2 seji za rdeče teste. Na `main` gre krog 17, nato 18, nato 19. Krog 19 je zaklenjen; poznejše potrditve so v krogu 20. To je popolna predaja.
 
 **Združevanje in `main`: do 20.15 partyslo, ena seja.** Drugi računi naj na `zbirna/*` in `main` ne potiskajo. Ob 20.15 prevzame jure.kopac26. Postopek: komentar 8274907808 na #2406. Popravke 97, 104, 96, 108, 110, 73, 91 in 106, `ovire.js` za krog 20 in `docs/fizika2.md` vodi druga seja partyslo, vsakega na svoji veji.
-- **`main`** = krog 16 (`9f1cafa6e3`). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogih 17, 18 in 19.
+- **`main`** = krog 17 (`e0c7160a85`, naložen ob 18.53). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogu 17 (že na `main`) ter v krogih 18 in 19.
 - **Krog 17, PR #2489** (`618ee865d8`): **JE NA `main`** (squash `e0c7160a85`, 18.53; vsi testi zeleni). Most `618ee865d8` je že v krogih 19 in 20.
 - **Krog 18, `zbirna/krog18`** (`ca9f574e66`): glava `ca9f574e66` (že združeni popravki kroga 17 in barve Spa v testu sveta). Golden samo za Spa in Pikes teče, zagon 53174651996. Nato: most po krogu 17, PR, CI (približno ena ura), squash.
 - **Krog 19, `zbirna/krog19`** (`7390a1cec2`): glava po mostu (že združeni popravki kroga 17), zaklenjen ob 14.33. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most, PR, CI, squash.
