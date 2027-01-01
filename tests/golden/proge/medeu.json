@@ -156,10 +156,10 @@
    "meshes": 2884,
    "verts": 1388917,
    "instances": 45965,
-   "props": 109,
+   "props": 951,
    "crowd": 149,
    "world": "cf5797aa",
-   "propsHash": "393bc3ef",
+   "propsHash": "6359981d",
    "floor": "9eb1741/10724",
    "groups": {
     "medeu dalec:MeshLambertMaterial": "a28c0fb9",

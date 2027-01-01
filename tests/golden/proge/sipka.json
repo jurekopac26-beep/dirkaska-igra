@@ -156,10 +156,10 @@
    "meshes": 2135,
    "verts": 865908,
    "instances": 145535,
-   "props": 113,
+   "props": 957,
    "crowd": 281,
    "world": "95f36001",
-   "propsHash": "732b2fff",
+   "propsHash": "9a020e1e",
    "floor": "79871ffb/10360",
    "groups": {
     "-:MeshLambertMaterial": "4e651455",
