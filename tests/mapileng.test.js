@@ -277,5 +277,14 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check('the verge runs level up to the parapets over the legs below, no pit or groove before them', FT.length > 80 && !pit.length, `${FT.length} places, ${pit.length} deeper than 0.3 m ${pit.slice(0, 6).map(q => (q.sd > 0 ? 'R ' : 'L ') + Math.round(q.i * T.ds - T.startS) + ' ' + q.y.toFixed(2)).join(', ')}`);
 }
 
+// ---- the canyon's far side from above (round 17, def.kanjon: a picture of 10 m a point in the track's own file): it must be small, whole, and lie under the far view from both viewpoints ----
+{
+  const K = def.kanjon, b = K ? Buffer.from(K.img.split(',')[1], 'base64') : Buffer.alloc(0), webp = b.length > 30 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 15) === 'WEBPVP8';
+  const pw = webp ? b.readUInt16LE(26) & 0x3fff : 0, ph = webp ? b.readUInt16LE(28) & 0x3fff : 0;
+  check("the canyon's picture is small and its points are square", webp && b.length < 20e3 && b.readUInt32LE(4) + 8 === b.length && Math.abs((K.x1 - K.x0) / pw - (K.z1 - K.z0) / ph) < 0.5, `${b.length} bytes, ${pw} x ${ph}`);
+  const out = []; for (const m of [1196, 1900, 2432, 2600]) { const i = T.idx(T.startS + m); for (const d of [300, 800, 1200]) { const x = T.px[i] - T.nx[i] * d, z = T.pz[i] - T.nz[i] * d; if (K && (x < K.x0 || x > K.x1 || z < K.z0 || z > K.z1)) out.push(m + ' m + ' + d); } }
+  check("the canyon's picture reaches 1200 m out from the road on its side", K && !out.length, out.join(', '));
+}
+
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
 process.exitCode = bad ? 1 : 0;
