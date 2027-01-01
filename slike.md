@@ -62,3 +62,16 @@ Za hiter pregled: `k2-kartica.jpg` (vseh šest parov: levo prej, desno potem).
 - 850 m, VISOKA: `k2-850-prej.jpg`, `k2-850-potem.jpg`: reka s pragovi in belo vodo med drevesi namesto svetlega traku.
 - 604 m, VISOKA, dež: `k2-dez-604-prej.jpg`, `k2-dez-604-potem.jpg`: potok čez cesto med mahovnatimi balvani.
 - 100 m, NIZKA: `k2-nizka-100-prej.jpg`, `k2-nizka-100-potem.jpg`: potok, plaz, lubje in rob ceste tudi na najnižji stopnji, z manj oglišči kot prej.
+
+## 3. krog (`k3-…`)
+
+NIZKA in podrobnosti ob cesti. `…-prej.jpg` je konec 2. kroga (`b6a46fa30`), `…-potem.jpg` je konec 3. kroga (`0e9278614`), obakrat z istih mest. Primerjava z viri je v `docs/proge/tapini.md`, »Videz, krog 10«.
+
+Za hiter pregled: `k3-kartica.jpg` (vseh šest parov: levo prej, desno potem).
+
+- 700 m, NIZKA: `k3-nizka-700-prej.jpg`, `k3-nizka-700-potem.jpg`: na drugi strani soteske je gozdnato pobočje namesto prazne svetle ploskve.
+- 430 m, NIZKA: `k3-nizka-430-prej.jpg`, `k3-nizka-430-potem.jpg`: gozdnato pobočje nad reko tudi na najnižji stopnji.
+- 200 m, VISOKA: `k3-200-prej.jpg`, `k3-200-potem.jpg`: odpadlo listje in vejice ob robu ceste in med kolesnicami, luža motno rjava namesto skoraj črne.
+- 604 m, VISOKA: `k3-604-prej.jpg`, `k3-604-potem.jpg`: pandani z ožjimi listi, pod šopi visijo suhi, slamnato rjavi.
+- 700 m, VISOKA: `k3-700-prej.jpg`, `k3-700-potem.jpg`: kamni in kepe na plazu imajo debelino, po cesti leži listje.
+- 700 m, VISOKA, dež: `k3-dez-700-prej.jpg`, `k3-dez-700-potem.jpg`: isto mesto v dežju.
