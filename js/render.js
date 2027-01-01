@@ -5225,6 +5225,7 @@ const Render = (function () {
     world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); if (o.spoj) spoj.push(o.spoj);
       for (const q of o.spoj ? o.spoj.ms : [o]) { const g = q.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); }   // (o.spoj: NIZKA's still meshes joined into one, js/telefon-spoj.js: the meshes it was made of are painted, below brought over to it, so that a cell split back is painted too)
       if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
+    for (const [g, m] of world.seasonGeos || []) { const a = g.attributes.color; if (a && !a.noSeason && !cols.has(a)) cols.set(a, [g.attributes.normal || null, m]); }   // (world.seasonGeos: [geometry, material] of the shapes a mesh takes in turn, near and far: Montréal's walls on NIZKA)
     let n = 0;
     for (const m of mats) {
       if (!m.color || roads.has(m.map) || m.userData.vrste) continue;

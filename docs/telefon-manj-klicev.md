@@ -87,3 +87,11 @@ brez vidne spremembe slike.
   združitvi (`aPc`, rob ceste), se ob delitvi vrne v njene mreže (`back`). Slika je združena in razdeljena enaka, 0 točk razlike.
 - Prizadete izbrane proge (79 preštetih, zima, en obhod in noč): killar 110 od 212 celic, tapini 9 od 23, montreal 1 od 196.
 - Test: `tests/browser/zima-nizka-spoj.test.mjs`.
+
+## Popravek (31. 12.): barve, ki jih svet zapiše sam
+
+- Isuna: svet pozimi sam posivi sneg na makadamu (`dust` v `js/world-isuna-faza3.js`), v združene celice pa to ni prišlo: 8 od 36 celic je
+  imelo ob cesti turkizen pas. Zdaj po posivitvi kliče `spoj.paint` teh celic.
+- Montréal: letni čas je pobarval samo tisto obliko betonskega zidu, ki je bila tedaj prikazana; druga (daleč/blizu) je ostala v prejšnjih
+  barvah. Svet zdaj obe obliki našteje v `world.seasonGeos`, `seasonWorld` pobarva obe. Klicev risanja in oglišč ni nič več.
+- Test: `tests/browser/zima-nizka-izven-spoja.test.mjs`.

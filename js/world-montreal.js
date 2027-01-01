@@ -522,7 +522,7 @@
             if (k !== 1) { pk = k; continue; }
             if ((ii & 3) && ii < e && prev >= 0 && kindAt((ii + 1) % N, side) === 1) continue;
             const r = wallRow(gc, i, side); if (prev >= 0) gc.link(prev, r, 0, 5); prev = r; pk = k; } }
-        if (!gc.empty) { const t = { m: mr, f: mr.geometry, c: gc.geometry(), pts }; (C.wallLo || (C.wallLo = [])).push(t);
+        if (!gc.empty) { const t = { m: mr, f: mr.geometry, c: gc.geometry(), pts }; (C.wallLo || (C.wallLo = [])).push(t); (C.out.seasonGeos || (C.out.seasonGeos = [])).push([t.f, rMat], [t.c, rMat]);   // (the season paints the shape not shown just then too)
           // the world let go (Render's buildWorld frees the one shape the mesh has just then): the other one too, else one a chunk stayed on the GPU after every visit
           let gone = false; const free = () => { if (gone) return; gone = true; t.f.dispose(); t.c.dispose(); }; t.f.addEventListener('dispose', free); t.c.addEventListener('dispose', free); }
       }
