@@ -95,6 +95,32 @@
     c = [lerp(c[0], 0.6, gy), lerp(c[1], 0.56, gy), lerp(c[2], 0.52, gy)];
     return [lerp(c[0], 0.36, gr), lerp(c[1], 0.42, gr), lerp(c[2], 0.22, gr)];   // (the river's green strip in the valley bottoms)
   }
+  let dWT = null;
+  function dWTex() {   // the walls' texture, 9.2 x 9.2 m, running on along the wall (the vertex colours give the hue): its upper half coursed masonry with a coping, joints and weep holes, its lower half bedded limestone with cracks
+    if (dWT) return dWT;
+    const S = 1024, H = S / 2, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), R = rng(4771);
+    const tone = (v, w) => 'rgb(' + [1 + w, 1, 1 - w].map(q => Math.round(255 * clamp(v * q, 0, 1))).join(',') + ')';
+    x.fillStyle = tone(0.6, 0.04); x.fillRect(0, 0, S, H);
+    for (let y = 0, n = 0; y < H - 6; n++) {   // the courses, each of its own height, the stones of random length
+      let h = n ? 25 + R() * 19 : 30; if (H - y - h < 24) h = H - y; const o = R() * S;
+      for (let q = 0; q < S - 1;) { let wd = n ? 34 + R() * R() * 84 : 205; if (S - q - wd < 34) wd = S - q; const v = n ? 0.74 + 0.24 * R() : 0.95, wm = (R() - 0.4) * 0.1, a = R() * 3, b = R() * 3;
+        for (const d of [o, o - S]) { const x0 = q + d + 1.5, x1 = q + d + wd - 1.5; if (x1 < 0 || x0 > S) continue;
+          x.fillStyle = tone(v, wm); x.beginPath(); x.moveTo(x0 + a, y + 1.5); x.lineTo(x1, y + 1.5 + b); x.lineTo(x1 - b, y + h - 1.5); x.lineTo(x0, y + h - 1.5 - a); x.closePath(); x.fill();
+          x.fillStyle = 'rgba(255,255,255,0.2)'; x.fillRect(x0 + 3, y + 3, x1 - x0 - 6, 2); x.fillStyle = 'rgba(30,18,8,0.24)'; x.fillRect(x0 + 2, y + h - 5, x1 - x0 - 5, 3); }
+        q += wd; }
+      y += h; }
+    for (let q = 60; q < S; q += 190 + R() * 70) for (const y of [150, 330]) { const px = q + R() * 50, py = y + R() * 20; x.fillStyle = 'rgba(60,42,26,0.16)'; x.fillRect(px - 2, py + 8, 10, 50 + R() * 50); x.fillStyle = 'rgba(24,16,10,0.85)'; x.fillRect(px, py, 7, 9); }
+    x.save(); x.beginPath(); x.rect(0, H, S, H); x.clip(); x.fillStyle = tone(0.84, 0.03); x.fillRect(0, H, S, H);
+    for (let y = H - 8; y < S;) { const p = [R(), R(), R()].map(v => v * TAU), k = [1 + Math.floor(R() * 3), 4 + Math.floor(R() * 5), 12 + Math.floor(R() * 14)], f = (q) => y + 5 * Math.sin(q / S * TAU * k[0] + p[0]) + 3 * Math.sin(q / S * TAU * k[1] + p[1]) + 1.8 * Math.sin(q / S * TAU * k[2] + p[2]);
+      const line = (d) => { x.beginPath(); for (let q = 0; q <= S; q += 8) x[q ? 'lineTo' : 'moveTo'](q, f(q) + d); };   // (thin beds, each of its own tone, a shadow line under the one above, light on its upper edge)
+      line(0); x.lineTo(S, S); x.lineTo(0, S); x.closePath(); x.fillStyle = tone(0.68 + 0.3 * R(), (R() - 0.35) * 0.14); x.fill();
+      x.strokeStyle = 'rgba(40,24,14,0.55)'; x.lineWidth = 1.5 + R() * 3.5; line(1); x.stroke(); x.strokeStyle = 'rgba(255,244,226,0.3)'; x.lineWidth = 2; line(5); x.stroke();
+      y += 10 + R() * 44; }
+    for (let q = 0; q < 120; q++) { let px = 14 + R() * (S - 28), py = H + R() * (H - 20); x.strokeStyle = 'rgba(38,24,14,' + (0.25 + 0.35 * R()).toFixed(2) + ')'; x.lineWidth = 1 + R() * 2; x.beginPath(); x.moveTo(px, py); for (let e = 2 + Math.floor(R() * 4); e > 0; e--) { px += (R() - 0.5) * 12; py += 7 + R() * 15; x.lineTo(px, py); } x.stroke(); }
+    x.restore();
+    for (let q = 0; q < 5200; q++) { x.fillStyle = R() < 0.5 ? 'rgba(255,246,230,0.09)' : 'rgba(40,24,12,0.1)'; x.fillRect(R() * S, R() * S, 1 + R() * 5, 1 + R() * 3); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return (dWT = t);
+  }
   let dATex = null, dAKey = '', dA2Tex = null;   // (the board atlases, made once and reused by every build of the road)
   function dAtlas(cps, finA) {   // text boards (8 rows of 1024 x 128): DÉPART (the start), ARRIVÉE (the finish), CP1-CP4 with the altitude, the gorge's board, the race's banner
     const key = cps.join('|') + '|' + finA; if (dATex && dAKey === key) return dATex;
@@ -233,9 +259,10 @@
     /* ---- the retaining walls between the legs of the hairpins (as js/world-prelaz.js builds them): the game's road is wider than the real one
        (9 m against ~6 m), so where two legs lie close the lower one's barrier comes within a few metres of the upper one's and the climb between
        them falls in between: the terrain's 5 m grid could only draw that as a sheer face over jagged teeth. There a masonry wall stands under
-       the upper verge's edge (bar + 0.42), battered 1 in 20, its foot on a level shelf at the lower leg's height; the terrain kept down to the
+       the upper verge's edge (bar + 0.42), leaning out over the rock it stands on, its foot on a level shelf at the lower leg's height; the terrain kept down to the
        shelf from under the upper verge out to the lower leg's barrier (API.caBank in caH). bk[si][i]: { p: [[offset, height above the road]
        top, foot], o1: where the shelf ends, hl: the lower leg's height } or null. The river's bed is carved by the same hook (dBank) ---- */
+    const lean = (H) => H * lerp(0.1, 0.75, sstep(4, 8, H));
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
@@ -244,15 +271,20 @@
         let oL = -1, hl = 0;
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
         const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
-        const ob = Math.max(o0, Math.min(o0 + 0.05 * H, oL - 0.5)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: Math.max(ob + 0.8, oL + 0.4), hl }; }
+        const ob = Math.max(o0 + 0.2, Math.min(o0 + lean(H), oL - 1.6)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: oL + 0.4, oL, hl }; }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;
       const add = [], nE = 9;   // (past each end of a wall its face leans back more and more until it lies in the slope between the legs, as js/world-tatev.js's: no step into the terrain's 5 m grid, no open pit behind it)
       for (let i = 1; i < N - 1; i++) if (a[i]) for (const d of [-1, 1]) if (!a[i + d]) for (let e = 1; e <= nE; e++) { const j = i + d * e; if (j < 1 || j > N - 2 || a[j]) break;
         const bar = side > 0 ? T.br[j] : T.bl[j], o0 = bar + 0.42; let oL = -1, hl = 0;
         for (let o = o0 + 0.5; o < o0 + 26; o += 0.25) { const n = vrNear(T.px[j] + T.nx[j] * side * o, T.pz[j] + T.nz[j] * side * o); if (n.i >= 0 && Math.abs(n.i - j) * T.ds > 14 && n.dd < 0.5 && T.hy[n.i] < T.hy[j] - 0.6) { oL = o; hl = T.hy[n.i]; break; } }
-        if (oL < 0) break; const H = T.hy[j] - hl, t = e / (nE + 1), ob = Math.max(o0, lerp(Math.min(o0 + 0.05 * H, oL - 0.5), oL - 0.3, t));
-        add.push([j, { p: [[o0, -0.08], [ob, -H - 0.45]], o1: Math.max(ob + 0.8, oL + 0.4), hl, ext: t }]); }
+        if (oL < 0) break; const H = T.hy[j] - hl, t = e / (nE + 1), ob = Math.max(o0 + 0.2, lerp(Math.min(o0 + lean(H), oL - 1.6), oL - 0.3, t));
+        add.push([j, { p: [[o0, -0.08], [ob, -H - 0.45]], o1: oL + 0.4, oL, hl, ext: t }]); }
       for (const [j, b] of add) if (!a[j] || a[j].ext > b.ext) a[j] = b;
+      const ft = a.map((b, i) => { if (!b) return 0; let sm = 0, m = 0; for (let d = -3; d <= 3; d++) { const q = a[i + d]; if (q) { sm += q.p[1][0] - q.p[0][0]; m++; } } const o0 = b.p[0][0]; return Math.max(o0 + 0.2, Math.min(o0 + sm / m, b.oL - (b.ext ? 0.3 : 1.2))); });   // (the foot's line smoothed along the wall)
+      for (let it = 0, bad = true; bad && it < 60; it++) { bad = false;   // (and drawn in where it would fold back on itself on the inside of a bend)
+        for (let i = 0; i < N - 1; i++) if (a[i] && a[i + 1] && (T.px[i + 1] + T.nx[i + 1] * side * ft[i + 1] - T.px[i] - T.nx[i] * side * ft[i]) * T.tx[i] + (T.pz[i + 1] + T.nz[i + 1] * side * ft[i + 1] - T.pz[i] - T.nz[i] * side * ft[i]) * T.tz[i] < 0.35)
+          for (const q of [i, i + 1]) if (ft[q] > a[q].p[0][0] + 0.25) { ft[q] = Math.max(a[q].p[0][0] + 0.2, ft[q] - 0.4); bad = true; } }
+      a.forEach((b, i) => { if (b) b.p[1][0] = ft[i]; });
       for (let i = 0; i < N; i++) if (a[i]) { const o0 = a[i].p[0][0];
         for (const o of [o0 - 6, o0, a[i].o1]) { const k = Math.floor((T.px[i] + T.nx[i] * side * o) / BKC) * 65536 + Math.floor((T.pz[i] + T.nz[i] * side * o) / BKC);
           for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) { const kk = k + da * 65536 + db; let Lq = BKH.get(kk); if (!Lq) BKH.set(kk, Lq = []); if (Lq[Lq.length - 1] !== si * N + i) Lq.push(si * N + i); } } }
@@ -268,6 +300,11 @@
       if (r.k >= 0 && r.d < 22) { const t = r.lv - 0.6 + Math.max(0, r.d - 3.2) * 0.42; if (t < h && h - r.lv < 9) h = t; }
       return h; };
     API.caBank = { T, f: dBank };
+    const onFace = (x, z) => {   // (is the point on a wall's rock, between its top and its foot: nothing grows or lies there)
+      const Lq = BKH.get(Math.floor(x / BKC) * 65536 + Math.floor(z / BKC)); if (!Lq) return false;
+      for (let q = 0; q < Lq.length; q++) { const si = Lq[q] >= N ? 1 : 0, i = Lq[q] - si * N, b = bk[si][i], dx = x - T.px[i], dz = z - T.pz[i]; if (Math.abs(dx * T.tx[i] + dz * T.tz[i]) > T.ds) continue;
+        const o = (dx * T.nx[i] + dz * T.nz[i]) * (si ? 1 : -1); if (o > b.p[0][0] - 1 && o < b.p[1][0] + 0.9) return true; }
+      return false; };
 
     /* ---- terrain tiles; the river's water where its bed lies open (a ribbon on its level, flowing: dyn.water) ---- */
     let nFar = 0, nRiver = 0;
@@ -301,13 +338,56 @@
     const sMat = new THREE.MeshPhongMaterial({ map: tex.makadam, bumpMap: tex.makadamBump, bumpScale: 0.04, shininess: 5, specular: 0x14110d, vertexColors: true });
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.5;
+    const dr = [new Array(N).fill(null), new Array(N).fill(null)];   // the walls over a drop without a leg below (as bk's): the rock leans out from under the masonry down to where it meets the ground
+    const dropW = (i, side, o0, gAt) => { let o = o0 + 0.2;
+      for (; o < o0 + 9; o += 0.25) { if (gAt(o) > -4 - Math.max(0, o - o0 - 0.4) / 0.4) break; const q = vrNear(T.px[i] + T.nx[i] * side * (o + 0.5), T.pz[i] + T.nz[i] * side * (o + 0.5)); if (q.i >= 0 && Math.abs(q.i - i) * T.ds > 14 && q.dd < 1.2) break; }
+      return { p: [[o0, -0.08], [o, Math.min(-2.7, gAt(o) - 0.5)]], drop: true }; };
     const vProf = (i, side) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w;
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below: the wall's coping, then the bank)
-      if (gAt(bar + 0.45) < -2.6) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, gAt(bar + 0.42) - 0.08], [bar + 1.15, gAt(bar + 1.15) + 0.03], [bar + 1.9, gAt(bar + 1.9) + 0.03]];   // (a retaining wall: its top flush with the verge)
+      if (gAt(bar + 0.45) < -2.6) { dr[side > 0 ? 1 : 0][i] = dropW(i, side, bar + 0.42, gAt); return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]]; }   // (a wall over a drop: the same coping)
       return [[e + sw, -0.02], lift(Math.max(e + sw + 0.6, bar - 0.7), -0.1), lift(bar + 0.72, -0.16), [bar + 1.15, gAt(bar + 1.15) + 0.05], [bar + 1.9, gAt(bar + 1.9) + 0.03]]; };   // (a level shoulder that carries the parapet, then down onto the ground as it is: a ditch there lay under the terrain, which cut through it in a jagged line, and its outer lip stood in the air over the slopes)
     const vp = [-1, 1].map(side => { const a = []; for (let i = 0; i < N; i++) a.push(vProf(i, side)); return a; });
     const hairS = (def.curves || []).map(([d]) => sStart + d);
+    /* ---- the walls' faces (bk, dr), drawn between stations 4 m apart: masonry under the coping, standing on the rock, which goes down in beds at
+       the strata's own levels (the whole hill's beds run through at the same heights, dipping gently): hard ones pale and steep, standing out as
+       ledges, soft ones red and worn back; towards a wall's ends the masonry runs out and the rock takes the slope's own colour ---- */
+    const wMat = new THREE.MeshLambertMaterial({ map: dWTex(), vertexColors: true }), WP = 9.2, dip = (q) => 0.045 * (T.px[q] * 0.83 + T.pz[q] * 0.56);
+    const beds = []; { let y0 = 1e9, y1 = -1e9; for (let i = 0; i < N; i++) { const y = T.hy[i] - dip(i); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      for (let y = y0 - 45, k = 0; y < y1 + 3; k++) { const a = rpHash(k, 941), hard = k % 2 === 0, h = hard ? 1.5 + 1.6 * a : 0.7 + 0.8 * a; beds.push({ k, y, h, hard, out: hard ? 0.2 + 0.35 * rpHash(k, 947) : 0, q: 0.9 + 0.2 * rpHash(k, 953), u: rpHash(k, 967), v: 0.012 + rpHash(k, 971) * (0.47 - h / WP) }); y += h; } }
+    const W = [0, 1].map(si => bk[si].map((b, i) => b || dr[si][i]));
+    const wNx = W.map((a, si) => { let u = 0; const nx = new Int32Array(N);
+      a.forEach((b, i) => { if (!b) return; b.e = b.m = 99; const c = a[i - 1]; if (c) u += Math.hypot(T.px[i] - T.px[i - 1] + (si ? 1 : -1) * (T.nx[i] * b.p[0][0] - T.nx[i - 1] * c.p[0][0]), T.pz[i] - T.pz[i - 1] + (si ? 1 : -1) * (T.nz[i] * b.p[0][0] - T.nz[i - 1] * c.p[0][0])); b.u = u; });
+      for (const d of [-1, 1]) for (let i = d > 0 ? 0 : N - 1, e = 0, m = 0; i >= 0 && i < N; i += d) { const b = a[i]; if (!b) { e = m = 0; continue; } b.e = Math.min(b.e, e++); m = b.ext ? 0 : m + 1; b.m = Math.min(b.m, m); }   // (how far to the run's end, and to the masonry's)
+      const odd = (b, c) => !c || !b.drop !== !c.drop || Math.abs(b.p[0][0] - c.p[0][0]) > 0.5;
+      for (let i = 0, p = -1; i < N; i++) { const b = a[i]; if (!b) { p = -1; continue; } if (i % 2 && !odd(b, a[i - 1]) && !odd(b, a[i + 1])) continue; if (p >= 0) nx[p] = i; p = i; }
+      return nx; });
+    const wCut = (q, si) => {   // a wall's cross-section at a sample: the masonry from (oT, yT) to (oM, yM), the rock from (oB, yM) to (oF, yF)
+      const b = W[si][q]; if (b.S) return b.S;
+      const oT = b.p[0][0], yT = T.hy[q] + b.p[0][1], yF = T.hy[q] + b.p[1][1], H = yT - yF, m = b.ext ? Math.min(0.3, H) : H < 4.3 ? H : (3 + 1.3 * rpHash(q >> 2, 83 + si)) * Math.min(1, b.m / 8), oM = m >= H ? b.p[1][0] : oT + 0.09 * m;
+      const oB = oM + clamp(b.p[1][0] - oM, 0, 0.35), t = q / 7, k = Math.floor(t), bt = lerp(rpHash(k, 97 + si), rpHash(k + 1, 97 + si), sstep(0, 1, t - k)), x = T.px[q] + T.nx[q] * (si ? 1 : -1) * (b.p[1][0] + 1.5), z = T.pz[q] + T.nz[q] * (si ? 1 : -1) * (b.p[1][0] + 1.5);
+      return (b.S = { q, si, oT, yT, oM, yM: yT - m, oB, oF: Math.max(oB, b.p[1][0]), yF, bt, D: dip(q), a: Math.min(1, b.e / 3), t: b.ext ? b.ext * 0.85 : b.e < 2 ? 0.5 : 0, gc: dGCol(x, z).slice(), u: b.u }); };
+    const wEdge = (S, b, up) => {   // a bed's upper or lower edge there: [offset, height]
+      const Yb = clamp(b.y + S.D, S.yF, S.yM), Yt = clamp(b.y + b.h + S.D, S.yF, S.yM), L = Math.max(0.01, S.yM - S.yF), bs = (Y) => S.oB + (S.oF - S.oB) * (S.yM - Y) / L, g = b.hard ? 0.7 : 0.25;
+      const o = (up ? bs(Yb) * g + bs(Yt) * (1 - g) : bs(Yb)) + (b.out + 0.35 * rpHash(S.q >> 1, b.k * 2 + S.si + 400) + 0.8 * S.bt) * S.a * sstep(0, 1.2, S.yM - Yb) * sstep(0, 1.5, Yb - S.yF);
+      return [Math.min(o, S.oF + 0.4), up ? Yt : Yb]; };
+    const masC = [0.72, 0.58, 0.45], hardC = [0.72, 0.56, 0.42], softC = [0.6, 0.4, 0.29], ledC = [0.76, 0.62, 0.48];
+    const wFace = (g, gr, i, j, si) => {
+      const side = si ? 1 : -1, A = wCut(i, si), B = wCut(j, si), at = (S, o, Y) => Pt(S.q, side * o, Y - T.hy[S.q]), hue = (c, v, S) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t));
+      { const fA = at(A, A.oM, A.yM - 0.15), fB = at(B, B.oM, B.yM - 0.15), v = 0.94 + 0.12 * rpHash(i >> 2, 71 + si); let p = at(A, A.oT, A.yT), f = fA, u = A.u;   // the masonry: its top along the verge's edge at every sample, its foot straight between the stations
+        for (let q = i + 1; q <= j; q++) { const S = q === j ? B : wCut(q, si), t = (q - i) / (j - i), p2 = at(S, S.oT, S.yT), f2 = [0, 1, 2].map(e => lerp(fA[e], fB[e], t)), vy = (a, b) => Math.max(0.503, 0.998 - (a[1] - b[1]) / WP), c = [hue(masC, v, A), hue(masC, v, B), hue(masC, v * 0.86, B), hue(masC, v * 0.86, A)];
+          g.quadO(p, p2, f2, f, null, Pt(q, 0, -1), [[u / WP, 0.998], [S.u / WP, 0.998], [S.u / WP, vy(p2, f2)], [u / WP, vy(p, f)]], c); p = p2; f = f2; u = S.u; } }
+      if (A.yM - A.yF > 0.1 || B.yM - B.yF > 0.1) { let la = A.oM - 0.25, lb = B.oM - 0.25;
+        for (let k = beds.length - 1; k >= 0; k--) { const b = beds[k], a1 = wEdge(A, b, 1), b1 = wEdge(B, b, 1), a0 = wEdge(A, b, 0), b0 = wEdge(B, b, 0); if (a1[1] - a0[1] < 0.02 && b1[1] - b0[1] < 0.02) continue;
+          const ua = A.u / WP + b.u, ub = B.u / WP + b.u, V = (S, Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP, v = b.q * (0.93 + 0.14 * rpHash(i >> 1, k + 700)), C = b.hard ? hardC : softC, o = la > a1[0] + 0.1 && lb > b1[0] + 0.1;
+          if (a1[0] > la + 0.02 || b1[0] > lb + 0.02) { const vt = Math.min(0.4, b.v + b.h / WP), w = (x) => vt + Math.min(0.09, Math.max(0, x) / WP), cA = hue(ledC, v, A), cB = hue(ledC, v, B);   // the ledge on it
+            g.quadUp(at(A, la, a1[1]), at(B, lb, b1[1]), at(B, Math.max(lb, b1[0]), b1[1]), at(A, Math.max(la, a1[0]), a1[1]), [cA, cB, cB, cA], [[ua, w(a1[0] - la)], [ub, w(b1[0] - lb)], [ub, vt], [ua, vt]]); }
+          g.quadO(at(A, a1[0], a1[1]), at(B, b1[0], b1[1]), at(B, b0[0], b0[1]), at(A, a0[0], a0[1]), null, Pt(i, 0, (a1[1] + a0[1]) / 2 - T.hy[i]), [[ua, V(A, a1[1])], [ub, V(B, b1[1])], [ub, V(B, b0[1])], [ua, V(A, a0[1])]], [hue(C, v * (o ? 0.72 : 1), A), hue(C, v * (o ? 0.72 : 1), B), hue(C, v * 0.86, B), hue(C, v * 0.86, A)]);
+          la = a0[0]; lb = b0[0]; } }
+      const ba = bk[si][i], bb = bk[si][j];   // the rubble at its foot on the shelf
+      if (ba && bb && !(ba.ext > 0.6) && !(bb.ext > 0.6)) { const r = (S, b) => { const h = (0.35 + 0.8 * rpHash(S.q >> 1, 811 + si)) * (1 - (b.ext || 0)), w = Math.min(0.5 + 0.8 * rpHash(S.q >> 1, 821 + si), b.oL - S.oF - 0.1); return [at(S, S.oF - 0.35, b.hl - 0.32 + h), at(S, S.oF + w, b.hl - 0.34), [0, 1, 2].map(e => (S.gc[e] + softC[e]) * 0.47)]; }, a = r(A, ba), b = r(B, bb);
+        gr.quadUp(a[0], b[0], b[1], a[1], [a[2], b[2], B.gc, A.gc], [a[0], b[0], b[1], a[1]].map(p => [p[0] / 10, -p[2] / 10])); }
+    };
     let nWall = 0;
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
@@ -315,8 +395,7 @@
       const wht = [0.94, 0.93, 0.88], gc = [0.6, 0.5, 0.41], wallC = [0.6, 0.45, 0.34], copeC = [0.7, 0.58, 0.47];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
-          if (bk[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
-          const wl = vp[si][i][2][1] < -2.6; if (wl && (k === 1 || k === 2)) { const q = 0.92 + 0.12 * rpHash(i >> 2, 51 + si); return k === 1 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * 0.85 * q, wallC[1] * 0.85 * q, wallC[2] * 0.85 * q]; }
+          if (W[si][i]) { const q = 0.92 + 0.12 * rpHash(i >> 2, 61 + si); return k < 2 ? [copeC[0] * q, copeC[1] * q, copeC[2] * q] : [wallC[0] * q, wallC[1] * q, wallC[2] * q]; }
           if (k > 2) return dGCol(x, z);   // (on the ground: the terrain's own colour)
           const c = dCol(x, z, T.hy[i] + y, 1, Math.max(0, o - bar)).slice(); if (k === 2) { const g = dGCol(x, z); for (let q = 0; q < 3; q++) c[q] = (c[q] + g[q]) / 2; } return c; })); } return a; });
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
@@ -333,17 +412,16 @@
             const si = side > 0 ? 1 : 0, ci = vc[si][i], cj = vc[si][j], qi = vp[si][i], qj = vp[si][j];
             gs.quadUp(Pt(i, side * w, 0.012), Pt(i, side * (w + sw), -0.02), Pt(j, side * (w + sw), -0.02), Pt(j, side * w, 0.012), [gc, gc, gc, gc], [[0, s0], [sw / 4, s0], [sw / 4, s1], [0, s1]]);
             for (let k = 0; k < 4; k++) { const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
-              if (k === 1 && (qi[2][1] < -2.6 || qj[2][1] < -2.6) && !bk[si][i]) gv.quadO(a, b, c, d, null, Pt(i, 0, Math.min(qi[2][1], qj[2][1]) * 0.5), [wuv(a), wuv(b), wuv(c), wuv(d)], [ci[k], ci[k + 1], cj[k + 1], cj[k]]);   // (the wall's face: out, over the drop)
-              else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
-            const bi = bk[si][i], bj = bk[si][j];   // the wall down to the leg below: its battered face from the coping to the shelf, the shelf out to the lower barrier
-            if (bi && bj) { const top = (q, b2) => Pt(q, side * b2.p[0][0], b2.p[0][1]), foot = (q, b2) => Pt(q, side * b2.p[1][0], b2.p[1][1]), A = top(i, bi), B = top(j, bj), C = foot(j, bj), D = foot(i, bi);
-              const q = 0.9 + 0.14 * rpHash(i >> 1, 71 + si), wc2 = [wallC[0] * q, wallC[1] * q, wallC[2] * q], dk = [wallC[0] * 0.78 * q, wallC[1] * 0.78 * q, wallC[2] * 0.78 * q];
-              gw.quadO(A, B, C, D, null, Pt(i, 0, -bi.p[1][1] * 0.2 - 1), [wuv(A), wuv(B), [B[0] / 10, -(B[2]) / 10 + 0.4], [A[0] / 10, -(A[2]) / 10 + 0.4]], [wc2, wc2, dk, dk]);
-              const E = Pt(i, side * bi.o1, -(T.hy[i] - bi.hl) - 0.32), F = Pt(j, side * bj.o1, -(T.hy[j] - bj.hl) - 0.32), sc = [0.56, 0.44, 0.34];
-              gw.quadUp(D, C, F, E, [sc, sc, sc, sc], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+              gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
+            const bi = bk[si][i], bj = bk[si][j], wi = W[si][i], wj = W[si][j];
+            if (wNx[si][i]) wFace(gw, gv, i, wNx[si][i], si);
+            if (bi && bj) { const D = Pt(i, side * (bi.p[1][0] - 0.8), bi.hl - T.hy[i] - 0.32), C = Pt(j, side * (bj.p[1][0] - 0.8), bj.hl - T.hy[j] - 0.32), E = Pt(i, side * bi.o1, bi.hl - T.hy[i] - 0.32), F = Pt(j, side * bj.o1, bj.hl - T.hy[j] - 0.32), ca = wCut(i, si).gc, cb = wCut(j, si).gc;   // the shelf from the foot out to the lower leg's barrier
+              gv.quadUp(D, C, F, E, [ca, cb, cb, ca], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
+            if (!wi !== !wj) { const q = wi ? i : j, n = wi ? j : i, S = wCut(q, si), L = [[S.oT, S.yT], [S.oM, S.yM], [S.oB, S.yM], [S.oF, S.yF]].map(([o, y]) => Pt(q, side * o, y - T.hy[q])), e = vp[si][n][4], a = Pt(n, side * e[0], e[1]), c = dGCol(a[0], a[2]).slice();   // (a wall's end closed against the ground beside it)
+              for (let k = 0; k < 3; k++) gv.triO(a, L[k], L[k + 1], c, Pt(q, 0, (L[k][1] + L[k + 1][1]) / 2 - T.hy[q]), S.gc, S.gc, wuv(a), wuv(L[k]), wuv(L[k + 1])); }
           }
         }
-        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, gMat);
+        addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, wMat);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -544,7 +622,7 @@
           if (r1 > p) continue;
           if (rv.k >= 0 && rv.d < 4.5) continue;
           const nn = vrNear(x, z); if (nn.i >= 0 && nn.dd < 2.4) continue; if (nn.i >= 0 && nn.dd < 6 && r2 < 0.3) continue;
-          if (excluded(x, z)) continue;
+          if (excluded(x, z) || onFace(x, z)) continue;
           const sl = caSlope(x, z); if (sl > 1.1 || (sl > 0.6 && r2 < (sl - 0.6) / 0.5)) continue;
           let sp, hgt, wid, col;
           if (green) { sp = rv.k >= 0 && rv.d < 12 ? (r3 < 0.6 ? 5 : 0) : r3 < 0.42 ? 0 : r3 < 0.7 ? 1 : r3 < 0.92 ? 4 : 2; }
@@ -570,18 +648,18 @@
       API.ROCK_SMOOTH = false;
       for (let s = 6; s < T.len - 6; s += 4.2) for (const side of [-1, 1]) {   // stones on the steppe beside the road
         if (RW() > 0.45) continue; const o = 1.8 + Math.pow(RW(), 1.6) * 34, [x, z] = onSide(s, side, o), sz = 0.18 + RW() * 0.45;
-        if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z) || rivNear(x, z).d < 6 || vrLC(x, z) === 1) continue;
+        if (vrNear(x, z).dd < sz + 0.5 || excluded(x, z) || onFace(x, z) || rivNear(x, z).d < 6 || vrLC(x, z) === 1) continue;
         rock(scen.get(x, z), x, caGround(x, z) + sz * 0.2, z, sz * 1.3, sz, sz, RW() * TAU, vary(rockC(), RW, 0.08), RW, 0.35);
       }
       for (let s = 10; s < T.len - 10; s += 7) for (const side of [-1, 1]) {   // blocks at the foot of the cuts
         if (RW() > 0.32) continue;
-        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
+        const o = 1.6 + Math.pow(RW(), 1.5) * 30, [x, z] = onSide(s, side, o), sz = 0.5 + RW() * 1.3; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z) || onFace(x, z) || vrDist(x, z) > LOD.cap(90)) continue;
         const y = caGround(x, z), sl = caSlope(x, z); if (sl < 0.4) continue;
         rock(scen.get(x, z), x, y + sz * 0.3, z, sz * 1.2, sz, sz, RW() * TAU, vary(rockC(), RW, 0.1), RW, 0.3);
       }
       for (let s = 16; s < T.len - 16; s += 12) for (const side of [-1, 1]) {   // crags where the slope is steep
         if (RW() < 0.3) continue;
-        const [x, z] = onSide(s, side, 8 + RW() * 120); if (excluded(x, z) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
+        const [x, z] = onSide(s, side, 8 + RW() * 120); if (excluded(x, z) || onFace(x, z) || vrNear(x, z).dd < 6 || vrDist(x, z) > LOD.cap(110)) continue;
         const sl = caSlope(x, z); if (sl < 0.8) continue;
         const y = caGround(x, z), g = scen.get(x, z), n = 2 + Math.floor(RW() * 3), b0 = vary(rockC(), RW, 0.06);
         for (let q = 0; q < n; q++) { const r0 = 2.2 + RW() * 4.5, qx = x + (RW() - 0.5) * 10, qz = z + (RW() - 0.5) * 10, qy = caGround(qx, qz); if (vrNear(qx, qz).dd < r0 + 1) continue;
