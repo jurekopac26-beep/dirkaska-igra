@@ -13095,9 +13095,10 @@ const Render = (function () {
   // the effects (js/render-vreme.js: EXT.vreme) and, here, the sky darkening before and during a dry thunderstorm (its lightning far away)
   const vreme = { w: null, dark: 0, L: { on: false, sun: 0, sun0: 0, hemi: 0, hemi0: 0, fog: null, fog0: null } };
   function setVreme(w) { vreme.w = w || null; storm.far = !!(w && w.k === 'nevihta'); }
-  function darkUndo() {   // (first in a frame: the light as it was before the darkening, unless something has set it anew (a theme, a flash), so that
-    const L = vreme.L; if (!L.on) return;   // Pikes Peak's own light, which watches for the theme's change, sees its own values)
-    if (sun.intensity === L.sun) sun.intensity = L.sun0; if (hemi.intensity === L.hemi) hemi.intensity = L.hemi0; if (scene.fog.color.equals(L.fog)) scene.fog.color.copy(L.fog0);
+  function darkUndo() {   // (first in a frame: the light as it was before the darkening and the flash, unless something has set it anew (a theme), so that
+    const L = vreme.L, F = storm.u;   // Pikes Peak's own light, which watches for the theme's change, sees its own values: no tint piling up with every flash)
+    if (L.on) { if (sun.intensity === L.sun) sun.intensity = L.sun0; if (hemi.intensity === L.hemi) hemi.intensity = L.hemi0; if (scene.fog.color.equals(L.fog)) scene.fog.color.copy(L.fog0); }
+    if (F && F.on) { F.on = false; if (hemi.intensity === F.hemi) hemi.intensity = F.hemi0; if (scene.fog.color.equals(F.fog)) scene.fog.color.copy(F.fog0); }
   }
   function darkStep(dt) {
     const W = curRace ? vreme.w : null, want = W ? Math.max(W.prep || 0, W.k === 'nevihta' ? W.s : 0) : 0, L = vreme.L;
@@ -13136,8 +13137,9 @@ const Render = (function () {
     if (storm.on && curRace) { storm.t += dt; if (storm.t >= storm.next) strike(); for (const p of storm.pulses) { const q = storm.t - p; if (q >= 0) f = Math.max(f, Math.exp(-q * 16) * (p === 0 ? 1 : 0.75)); } if (storm.far) f *= 0.5; }   // (far lightning: a faint flash)
     if (storm.bolt && storm.bolt.visible) { storm.boltT -= dt; storm.boltMat.opacity = clamp(f * 1.4, 0, 1); if (storm.boltT <= 0) storm.bolt.visible = false; }
     if (f < 0.002 && storm.f < 0.002) return;
-    storm.f = f; storm.fMax = Math.max(storm.fMax || 0, f); const B = storm.base;   // the flash over the theme's light
-    scene.fog.color.copy(B.fog).lerp(_c2.setHex(0xaab4d0), f * 0.45); renderer.setClearColor(scene.fog.color, 1); hemi.intensity = B.hemiI + f * 1.6;
+    storm.f = f; storm.fMax = Math.max(storm.fMax || 0, f); const u = storm.u || (storm.u = { on: false, hemi: 0, hemi0: 0, fog: new THREE.Color(), fog0: new THREE.Color() });
+    u.hemi0 = hemi.intensity; u.fog0.copy(scene.fog.color);   // the flash over the light of the moment (the next frame takes it off again: darkUndo)
+    scene.fog.color.lerp(_c2.setHex(0xaab4d0), f * 0.45); renderer.setClearColor(scene.fog.color, 1); hemi.intensity = u.hemi = u.hemi0 + f * 1.6; u.fog.copy(scene.fog.color); u.on = true;
   }
 
   // the morning mist (the time of day Jutro): where the ground lies low round the track, three soft layers of mist over the valleys (none on
