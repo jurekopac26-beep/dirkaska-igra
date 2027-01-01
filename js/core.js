@@ -8348,13 +8348,17 @@ const Core = (function () {
   // a colour too like the player's gives way to the next one nobody has. low (NIZKA): a model's first car as it is (the player's
   // model too: the phone budget), the others with the set's first part and its rims
   function dressField(specs, me, color, low) {
-    const used = new Set(), duo = new Set(), made = {}; let bodies = 0, next = specs.length;
+    const used = new Set(), duo = new Set(), made = {}; let bodies = 0, next = specs.length; const max = VIDEZ_MAX[low ? 0 : 1];
     specs.forEach((s, k) => {
       const M = s.model, mine = made[M.id] || (made[M.id] = []);
       for (let j = 0; j < AI_COLORS.length && barvaBlizu(s.color, color); j++) s.color = AI_COLORS[next++ % AI_COLORS.length];
       const n = mine.length; mine.push(null);
-      if (low && !n) return;
-      if (bodies >= VIDEZ_MAX[low ? 0 : 1]) { const L = mine.filter(Boolean), m = L.length; if (m) { let j = n % m; for (let q = 1; q < m && duo.has(L[j].id + s.color); q++) j = (j + 1) % m; s.look = mine[n] = L[j]; duo.add(L[j].id + s.color); } return; }   // (another colour with it)
+      if (low && !n) { duo.add(M.id + s.color); return; }
+      if (bodies >= max) {   // (another colour with it)
+        const L = mine.filter(Boolean), m = L.length, id = (q) => m ? L[q].id : M.id; let j = m ? n % m : 0; for (let q = 1; q < m && duo.has(id(j) + s.color); q++) j = (j + 1) % m;
+        for (let q = 0; q < AI_COLORS.length && (duo.has(id(j) + s.color) || barvaBlizu(s.color, color)); q++) s.color = AI_COLORS[next++ % AI_COLORS.length];
+        if (m) s.look = mine[n] = L[j]; duo.add(id(j) + s.color); return;
+      }
       const V = VIDEZI[(k + Math.floor(k / VIDEZI.length) * 5) % VIDEZI.length], d = {}; let c = 0;
       for (const id in V) { if (id === 'sc' || (VIDEZ_KAT[id] && !VIDEZ_KAT[id].includes(M.cat))) continue; if (!low || id === 'platisca' || !c) d[id] = V[id]; if (id !== 'platisca') c++; }
       const own = (q) => typeof DELI !== 'undefined' ? DELI.key(q, M) : Object.keys(q).map(id => id + q[id]).join('.');
