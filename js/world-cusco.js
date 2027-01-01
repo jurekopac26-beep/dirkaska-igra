@@ -400,6 +400,12 @@
       const C = V.map(P => { const f = clamp((P[1] - y) / h, 0, 1.1), o = (0.55 + 0.68 * f) * sv; return [col[0] * o * (1 + 0.08 * f), col[1] * o, col[2] * o * (1 - 0.08 * f)]; }), O = V.map(P => en([(P[0] - x) / r, (P[1] - y) / h + 0.3, (P[2] - z) / r]));
       const u0 = (k % 4) * 0.125 + 0.003, u1 = u0 + 0.119; g.triON(V[0], V[1], V[2], O[0], O[1], O[2], [x, y, z], C[0], C[1], C[2], [u0, 0.245], [u1, 0.245], [(u0 + u1) / 2, 0.006]); }
   }
+  // a tussock of ichu on its foot (x, y, z), h its height: blades in a ring, bent outwards; the ground's own colour there, half way to straw, dark at the foot
+  function ichu(ctx, g, x, y, z, h, R, n) {
+    const t = ctx.gColAt(x, z), a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), s = 0.45 + 0.4 * R(), c = [0.76, 0.7, 0.54].map((q, i) => lerp(t[i] * k, q, s)), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
+    for (let e = 0; e < n; e++) { const a = a0 + (e + 0.6 * (R() - 0.5)) * 6.2832 / n, l = h * (0.85 + 0.4 * R()), o = 0.35 + 0.5 * R(), w = l * (0.55 + 0.2 * R()), X = Math.cos(a), Z = Math.sin(a), u = (R() < 0.5 ? 0 : 0.125) + 0.003, P = [x + X * Math.sin(o) * l, y + Math.cos(o) * l, z + Z * Math.sin(o) * l], N = [X * 0.45, 0.89, Z * 0.45];
+      g.triON([P[0] - Z * w, P[1], P[2] + X * w], [P[0] + Z * w, P[1], P[2] - X * w], [x, y, z], N, N, N, [x + X * 3, y - 2, z + Z * 3], c, c, f, [u, 0.495], [u + 0.119, 0.495], [u + 0.0595, 0.2575]); }
+  }
   let EVK = null, SENCA = 0, EVN = null; const MESTA = [], RASTE = [];   // (the tree's shape, for which tier; the places of the build that is running, and those still planted after the world's thinning)
   function evkalipt() {   // unit height; x and z are scaled by the crown's width
     if (EVK && EVN === NIZKA) return EVK;
@@ -420,7 +426,7 @@
     EVK.userData.treeH = 1; EVN = NIZKA; SENCA = P.count + B.position.count; return EVK;   // (treeH: a tree for IChunks whatever its mean colour)
   }
   // the material of the crowns, and their shadow: three's own shadow pass does not know the leaves' cut-out and would draw whole cards
-  evkalipt.grm = grm; evkalipt.nizka = () => NIZKA; evkalipt.listjeS = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.35, side: THREE.DoubleSide }); evkalipt.listje = () => obeStrani(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'cuTrava');
+  evkalipt.grm = grm; evkalipt.ichu = ichu; evkalipt.kamen = KAMEN; evkalipt.nizka = () => NIZKA; evkalipt.listjeS = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.35, side: THREE.DoubleSide }); evkalipt.listje = () => obeStrani(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.35, side: THREE.DoubleSide }), 'cuTrava');
   // every tree its own, from its place: with the height the crown turns round the trunk, swells and draws in, and the whole tree leans a little
   const RAZNO = '#include <common>\n#ifdef USE_INSTANCING\nvec3 cuR() { vec2 q = fract( instanceMatrix[3].xz * vec2( 0.1731, 0.2417 ) ); return fract( vec3( q.x + q.y, q.x - q.y, q.x * 3.1 + q.y * 1.7 ) * vec3( 17.31, 23.17, 11.93 ) ); }\n' +
     'vec2 cuV( vec2 p, float y ) { vec3 r = cuR(); float a = ( r.x - 0.5 ) * 4.0 * y; return mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * p; }\n' +
@@ -539,9 +545,7 @@
       const vz = (p) => [p[0] + dx * l, y + q, p[2] + dz * l], V = u < 0.25 ? [vz(E), vz(A), [x, y - 0.03, z]] : [A, E, vz([x, y, z])], k = u < 0.25 ? [col, col, f] : [f, f, col], v = (u < 0.25 ? 0.995 : 0.7575) - (ichu ? 0.5 : 0), t = (u < 0.25 ? 0.7575 : 0.995) - (ichu ? 0.5 : 0);
       ch.get(x, z).triON(V[0], V[1], V[2], U, U, U, [x + dx * 4, y - 3, z + dz * 4], k[0], k[1], k[2], [u, v], [u + 0.119, v], [u + 0.0595, t]); st.trava++; };
     // one tussock of ichu: fans of stiff blades from one foot, each leaning out its own way, straw above and green at the foot
-    const rozeta = (x, z, h, R, n) => { const g = ctx.gColAt(x, z), y = vrGround(x, z) - 0.04, a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), c = mix([g[0] * k, g[1] * k, g[2] * k], [0.76, 0.7, 0.54], 0.45 + 0.4 * R()), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
-      for (let e = 0; e < n; e++) { const a = a0 + (e + 0.6 * (R() - 0.5)) * 6.2832 / n, l = h * (0.85 + 0.4 * R()), o = 0.35 + 0.5 * R(), w = l * (0.55 + 0.2 * R()), X = Math.cos(a), Z = Math.sin(a), u = (R() < 0.5 ? 0 : 0.125) + 0.003, P = [x + X * Math.sin(o) * l, y + Math.cos(o) * l, z + Z * Math.sin(o) * l], N = [X * 0.45, 0.89, Z * 0.45];
-        ch.get(x, z).triON([P[0] - Z * w, P[1], P[2] + X * w], [P[0] + Z * w, P[1], P[2] - X * w], [x, y, z], N, N, N, [x + X * 3, y - 2, z + Z * 3], c, c, f, [u, 0.495], [u + 0.119, 0.495], [u + 0.0595, 0.2575]); } };
+    const rozeta = (x, z, h, R, n) => ichu(ctx, ch.get(x, z), x, vrGround(x, z) - 0.04, z, h, R, n);
     const barva = (x, z, suho) => { const g = ctx.gColAt(x, z), q = API.rpHash(Math.floor(x / 7), Math.floor(z / 7)), k = 1.2 + R() * 0.36; return mix([g[0] * k, g[1] * k, g[2] * k], [0.68, 0.62, 0.4], suho * (0.35 + 0.65 * q) * R()); };
     // the meadow closes over the edge of the verge: a soft ribbon over the builder's ditch, from the verge straight to the ground behind
     // (cut only on this track's own ways, walls and hedges: ctx.excluded also holds the gates and the crowds, where the ditch runs on)

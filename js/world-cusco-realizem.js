@@ -19,7 +19,7 @@
      with no lettering on it.
    Assumed (not in OSM): the courts' white lines 8 cm wide and the worn earth inside them (OSM gives no surface); the rocks up to 0.9 m high; the board's size;
      the buildings' storeys (one under 70 m2, else two), the rows' trees every 8 m and their kind (the builder's gum), the
-     walls' stone, the gate's look (a steel leaf, shut), the stop's pole.
+     walls' stone (fitted limestone with rough caps, like the terraces of the park), how they run into the ground over their last 7 m and the earth behind them, out over 12 m; the gate's look (a steel leaf, shut), the stop's pole.
    Not drawn: the rest area n4760950921 (a point, OSM says nothing of what is there), the retaining wall w1185062985 (no height).
    Driving, physics and collisions are unchanged; one draw call of its own (the courts' earth), the rest in the scenery's chunks, no random numbers of the world's.
    Data: © OpenStreetMap contributors, ODbL 1.0 (README.md, »Zasluge«)
@@ -27,7 +27,7 @@
 (function () {
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.gore || !World.ext || typeof World.ext.cusco !== 'function') return;
-  const API = World.api, { box, cyl, vrGround, vrNear, vrStubAt } = API;
+  const API = World.api, { box, clamp, cyl, lerp, rng, sstep, vrGround, vrNear, vrStubAt } = API;
 
   // x east, z south, metres from the track's origin
   const BLD = [   // [x, z, length, width, angle, height] as def.bld
@@ -129,27 +129,75 @@
     API.ownRnd(() => { tk.addTo(ctx.root, true); E.sence(ctx.root, mat); });
   }
 
-  // is (x, z), with m to a side, on a wall or on the earth walls() puts behind it (0-6.5 m to the left of the way; none where the wall is left out by the road)
+  // is (x, z), with m to a side, on a wall or on the earth walls() puts behind it (up to TERASA m to the left of the way; none where the wall is left out by the road)
+  const TERASA = 12;
   function naTerasi(x, z, m) {
     for (const L of WALLS) for (let q = 0; q + 3 < L.length; q += 2) { const dx = L[q + 2] - L[q], dz = L[q + 3] - L[q + 1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, px = x - L[q], pz = z - L[q + 1], t = px * ux + pz * uz, o = px * uz - pz * ux;
-      if (t > -m && t < l + m && o > -0.3 - m && o < 6.5 + m && dd(L[q] + ux * t, L[q + 1] + uz * t) >= 0.5) return true; }
+      if (t > -m && t < l + m && o > -0.3 - m && o < TERASA + m && dd(L[q] + ux * t, L[q + 1] + uz * t) >= 0.5) return true; }
     return false;
   }
 
-  // a wall of coursed stone, 2 m over its foot; its lower side is on the right of the way (OSM), behind it the earth goes down to the ground
+  // ---- the retaining walls: 2 m over the foot, the lower side on the right of the way (OSM). Fitted limestone in uneven courses with dark joints, rough caps, the ends running into the ground. The earth
+  //      behind them lies level with the caps and runs out to the ground TERASA m further (the elevation model knows no wall), the first one's to the foot of the second, in the meadow's own material ----
   function walls(ctx, st) {
-    const H = 2, CH = 0.45, OUT = [0.15, 2.8, 6.5];   // the courses' height; the earth: its lines behind the wall
-    WALLS.forEach((L, w) => { const pts = []; points(L, 1.5, (x, z) => pts.push([x, z])); let prev = null;
-      for (let q = 0; q + 1 < pts.length; q++) { const [x0, z0] = pts[q], [x1, z1] = pts[q + 1], l = Math.hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / l, uz = (z1 - z0) / l, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-        if (dd(x0, z0) < 0.5 || dd(x1, z1) < 0.5 || dd(mx - uz * 0.4, mz + ux * 0.4) < 0.4) { prev = null; st.wallOut++; continue; }
-        const foot = Math.min(vrGround(mx - uz * 0.5, mz + ux * 0.5), vrGround(mx, mz)), g = ctx.scen.get(mx, mz), rot = Math.atan2(uz, ux);
-        const top = Math.max(1, Math.min(5, 1 + Math.floor(Math.min(q, pts.length - 2 - q) * 1.6)));   // (the ends step down)
-        for (let c = 0; c < top; c++) { const cut = 0.35 + 0.3 * hash(q * 7 + c, w + 40);   // two stones a course, the joint wandering
-          for (const [a, b] of [[0, cut], [cut, 1]]) { const m = (a + b) / 2 * l, t = 0.42 + 0.14 * hash(q * 11 + c * 3 + (a ? 1 : 0), w + 50);
-            box(g, x0 + ux * m, foot - 0.25 + c * CH, z0 + uz * m, (b - a) * l - 0.03, 0.44, 0.4 + 0.08 * hash(q + c, 60), rot, [t, t * 0.95, t * 0.85], null, true); } }
-        const yT = foot - 0.3 + Math.min(H + 0.25, top * CH), at = (x, z, y) => OUT.map((o, k) => { const out = dd(x + uz * o, z - ux * o) < 0.3 ? 0.15 : o, px = x + uz * out, pz = z - ux * out, gy = vrGround(px, pz); return [px, k === 2 ? gy - 0.15 : k ? Math.max(gy - 0.15, y - 0.35) : y, pz]; });
-        const A = prev || at(x0, z0, Math.min(yT, foot)), D = at(x1, z1, q + 2 < pts.length ? yT : foot), inn = [mx + uz, foot - 6, mz - ux];
-        for (let k = 0; k < 2; k++) { const e = ctx.gCol(mx + uz * (k ? 4.5 : 1.5), mz - ux * (k ? 4.5 : 1.5), foot, 0.96, 20); g.quadO(A[k], D[k], D[k + 1], A[k + 1], e.slice ? [e[0], e[1], e[2]] : e, inn); } prev = D; st.wallM += l; } });
+    const E = World.ext.cuscoEvkalipt, NIZ = E.nizka(), [K0, K1] = E.kamen, uk = (K1 - K0) / 3.5, ch = new API.Chunks(128, true), g = ch.get(1000, -1380), R = rng(9107), M = { position: [], normal: [], color: [], uv: [], steep: [] }, I = [];
+    const gladi = (A, n) => { while (n--) for (let i = 1, a = A[0]; i + 1 < A.length; i++) { const b = A[i]; A[i] = (a + 2 * b + A[i + 1]) / 4; a = b; } return A; }, en = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const CR = WALLS.map(L => { const X = [], Z = []; points(L, 0.5, (x, z) => { X.push(x); Z.push(z); }); return [gladi(X, 40), gladi(Z, 40)]; });   // (every half metre, the corners rounded)
+    CR.forEach(([X, Z], w) => {
+      const n = X.length - 1, len = n / 2, smer = (A, B) => A.map((x, i) => { const a = Math.max(0, i - 1), b = Math.min(n, i + 1); return (A[b] - A[a]) / Math.hypot(A[b] - A[a], B[b] - B[a]); }), UX = smer(X, Z), UZ = smer(Z, X);
+      const G = gladi(X.map((x, i) => vrGround(x, Z[i])), 12), F = gladi(X.map((x, i) => Math.min(vrGround(x, Z[i]), vrGround(x - UZ[i] * 0.5, Z[i] + UX[i] * 0.5))), 12);
+      const D = gladi(X.map((x, i) => w ? TERASA : clamp(CR[1][0].reduce((m, a, k) => Math.min(m, Math.hypot(a - x, CR[1][1][k] - Z[i])), 99) - 0.7, 3, TERASA)), 12);
+      const val = (A, s) => { const i = clamp(Math.floor(s * 2), 0, n - 1); return lerp(A[i], A[i + 1], s * 2 - i); }, Qy = (s, o, y) => [val(X, s) - val(UZ, s) * o, y, val(Z, s) + val(UX, s) * o], Q = (s, o, h) => Qy(s, o, val(F, s) + h);   // (o to the face's side)
+      const dvig = (s) => (val(F, s) + 1.95 - val(G, s)) * sstep(0, 7, s) * sstep(0, 7, len - s), vrh = (s) => val(G, s) + dvig(s) + 0.05, lic = (h) => 0.36 - 0.08 * h;   // (the earth over the ground at the wall, the caps' top, the face leaning back)
+      const nasip = (s, b) => { const P = Qy(s, -b, 0), u = Math.min(1, b / val(D, s)), r = dvig(s) * (1 - u) * (1 - u) * (1 + 2 * u); P[1] = vrGround(P[0], P[2]) + r; P.r = r; return P; }, prost = (s) => dd(...[0, 2].map(i => Qy(s, 0.5, 0)[i])) >= 0.5;
+      // the stones: bed l0 under, l1 over; the beds and the joints wander, the tops stop under the caps
+      const lega = (s, l) => { const q = s / 0.9, i = Math.floor(q), f = q - i; return 0.12 * (lerp(hash(i, l + 40 * w), hash(i + 1, l + 40 * w), f * f * (3 - 2 * f)) - 0.5); }, stik = (s) => 0.12 * (hash(Math.round(s * 100), w + 80) - 0.5), SU = [-1, 1, 1, -1], HU = [-1, -1, 1, 1];
+      const kamen = (a, b, l0, l1, ha, hb, k) => {
+        const H = (j) => hash(k, 1000 * w + 100 + j), m = (a + b) / 2, r = NIZ ? 0.02 : 0.012, S = [a + r, b - r, b + stik(b) - r, a + stik(a) + r], T = S.map((s, i) => i < 2 ? ha + lega(s, l0) + r : Math.min(hb + lega(s, l1), vrh(s) - val(F, s) - 0.17) - r);
+        if (Math.max(T[3] - T[0], T[2] - T[1]) < 0.06 || Math.max(T[2], T[3]) < -0.1) return;
+        T[3] = Math.max(T[3], T[0] + 0.03); T[2] = Math.max(T[2], T[1] + 0.03);
+        const ux = val(UX, m), uz = val(UZ, m), t = 0.66 + 0.3 * H(1), c = [t, t * (0.965 + 0.025 * H(2)), t * (0.87 + 0.09 * H(3))], C = (i, q) => { const e = q * lerp(0.7, 1, sstep(-0.1, 0.55, T[i])); return [c[0] * e, c[1] * e, c[2] * e]; };
+        const h0 = Math.min(T[0], T[1]), u0 = K0 + H(4) * (K1 - K0 - (b - a) * uk), v0 = 0.02 + H(5) * (0.46 - (Math.max(T[2], T[3]) - h0) / 4), rb = Math.min(0.035 + 0.02 * H(6), 0.2 * (b - a), 0.25 * Math.max(T[3] - T[0], T[2] - T[1])), iz = NIZ ? 0.04 : 0.05 + 0.045 * H(7);
+        const P = (i, q, d) => Q(S[i] - SU[i] * q, lic(T[i]) + d, T[i] - HU[i] * q), N = (i, o, s, v, y) => en(-uz * o + ux * SU[i] * s, HU[i] * v + y, ux * o + uz * SU[i] * s), inn = Q(m, -1, (ha + hb) / 2);
+        const A = S.map((s, i) => P(i, NIZ ? 0 : rb, iz + 0.03 * (H(10 + i) - 0.5))), Na = S.map((s, i) => N(i, 1, 0.34, 0.22, 0.32)), Ca = S.map((s, i) => C(i, i < 2 ? 0.86 : 1.05)), uv = S.map((s, i) => [u0 + (s - a) * uk, v0 + (T[i] - h0) / 4]);
+        g.quadON(A[0], A[1], A[2], A[3], Na[0], Na[1], Na[2], Na[3], inn, Ca[0], Ca[1], Ca[2], Ca[3], uv); st.stones++; if (NIZ) return;
+        const O = S.map((s, i) => P(i, 0, -0.01)), No = S.map((s, i) => N(i, 0.45, 0.8, 0.7, 0.2)), Co = S.map((s, i) => C(i, 0.36));
+        for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; g.quadON(O[i], O[j], A[j], A[i], No[i], No[j], Na[j], Na[i], inn, Co[i], Co[j], Ca[j], Ca[i], [uv[i], uv[j], uv[j], uv[i]]); }
+      };
+      const VR = NIZ ? [0.6, 0.55, 0.5, 0.45] : [0.62, 0.42, 0.37, 0.34, 0.35]; let h = -0.28, zas = [];   // (zas: where a tall stone of the course under it stands in this one)
+      VR.forEach((dh, c) => { const nov = [], mer = (NIZ ? 1.15 : 0.95) - 0.09 * c;
+        for (let s = 0.05, k = c * 400; s < len - 0.15; k++) { const z = zas.find(q => q[1] > s + 0.02 && q[0] < s + 0.28); if (z) { s = z[1]; continue; }
+          let e = s + mer * (0.6 + 0.8 * hash(k, w + 61)); const p = zas.find(q => q[0] > s && q[0] < e + 0.25); e = Math.min(p ? p[0] : e, len - 0.05);
+          const vis = c + 1 < VR.length && e - s < 0.75 && hash(k, w + 62) < 0.2; if (vis) nov.push([s, e]);
+          if (prost((s + e) / 2)) kamen(s, e, c, vis ? c + 2 : c + 1, h, h + dh + (vis ? VR[c + 1] : 0), k); s = e; }
+        h += dh; zas = nov; });
+      // the caps
+      for (let s = 0.05, k = 0; s < len - 0.3; k++) { const H = (j) => hash(k, 1000 * w + 200 + j), l = Math.min(0.42 + 0.5 * H(0), len - s), a = s + 0.01 + 0.012 * H(1), b = s + l - 0.01, m = s + l / 2; s += l; if (!prost(m)) continue;
+        const d = 0.15 + 0.08 * H(2), dv = 0.06 * (H(3) - 0.5), ng = 0.04 * (H(4) - 0.5), o = 0.25 + 0.05 * H(5), y = [vrh(a) + dv + ng, vrh(b) + dv - ng], ux = val(UX, m), uz = val(UZ, m), t = 0.8 + 0.2 * H(6), c = (q) => [t * q, t * q * 0.98, t * q * 0.92], inn = Qy(m, 0, y[0] - 0.1);
+        const u0 = K0 + H(7) * (K1 - K0 - l * uk), u1 = u0 + l * uk, v0 = 0.52 + 0.3 * H(8), v1 = 0.03 + 0.38 * H(9), V = [0, 1, 0], Z1 = en(-uz, 0.9, ux), Z0 = en(-uz, 0.3, ux), A = Qy(a, -0.25, y[0]), B = Qy(b, -0.25, y[1]), C = Qy(b, o - 0.035, y[1]), K = Qy(a, o - 0.035, y[0]), B1 = Qy(b, o, y[1] - 0.04), A1 = Qy(a, o, y[0] - 0.04), B0 = Qy(b, o - 0.02, y[1] - d), A0 = Qy(a, o - 0.02, y[0] - d);
+        g.quadON(A, B, C, K, V, V, V, V, inn, c(0.9), c(0.94), c(1.04), c(1), [[u0, v0 + 0.14], [u1, v0 + 0.14], [u1, v0], [u0, v0]]); g.quadON(A1, B1, B0, A0, Z0, Z0, Z0, Z0, inn, c(1), c(1), c(0.62), c(0.62), [[u0, v1 + d / 4], [u1, v1 + d / 4], [u1, v1], [u0, v1]]); st.caps++; if (NIZ) continue;
+        g.quadON(K, C, B1, A1, V, V, Z1, Z1, inn, c(1), c(1.04), c(1), c(1), [[u0, v0], [u1, v0], [u1, v0 + 0.01], [u0, v0 + 0.01]]);
+        for (const [p, q, r, z, f] of [[A, K, A0, a, -1], [B, C, B0, b, 1]]) { const Ns = en(f * ux, 0.3, f * uz), L = [p[0], p[1] - d, p[2]]; g.quadON(p, q, r, L, Ns, Ns, Ns, Ns, inn, c(0.55), c(0.7), c(0.3), c(0.25), [[u0, v0 + 0.14], [u0, v0], [u0 + 0.01, v0], [u0 + 0.01, v0 + 0.14]]); } }
+      // what is behind the joints: dark, and it casts the wall's shadow
+      for (let k = 0, q = Math.ceil(len); k < q; k++) { const a = len * k / q, b = len * (k + 1) / q; if (!prost((a + b) / 2)) { st.wallOut++; continue; }
+        const s = ctx.scen.get(X[0], Z[0]), hv = (t) => Math.max(-0.35, vrh(t) - val(F, t) - 0.09), P = (t, h1, o) => Q(t, o === undefined ? lic(h1) - 0.03 : o, h1), c = [0.17, 0.16, 0.14], inn = Q((a + b) / 2, -2, -2);
+        s.quadO(P(a, -0.4), P(b, -0.4), P(b, hv(b)), P(a, hv(a)), c, inn); s.quadO(P(a, hv(a)), P(b, hv(b)), P(b, hv(b), -0.25), P(a, hv(a), -0.25), c, inn); st.wallM += b - a; }
+      // the earth
+      const BR = NIZ ? [0.2, 0.4, 0.65, 1] : [0.12, 0.22, 0.33, 0.45, 0.57, 0.7, 0.84, 1], nr = BR.length + 2, nc = Math.ceil(len / 1.5), v0 = M.steep.length;
+      for (let i = 0; i <= nc; i++) { const s = len * i / nc, d = val(D, s);
+        for (let j = 0; j < nr; j++) { const b = j > 1 ? BR[j - 2] * d : j ? 0.4 : 0.15, P = nasip(s, b), y = P[1] - (j ? 0.1 * (1 - sstep(0, 0.2, P.r)) : 0.06), s0 = nasip(s - 0.5, b), s1 = nasip(s + 0.5, b), b0 = nasip(s, b - 0.3), b1 = nasip(s, b + 0.3);
+          const p = [0, 1, 2].map(q => s1[q] - s0[q]), q = [0, 1, 2].map(k => b1[k] - b0[k]), N = en(p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]), c = ctx.gColAt(P[0], P[2]);
+          M.position.push(P[0], y, P[2]); M.normal.push(...N); M.color.push(c[0], c[1], c[2]); M.uv.push(P[0] / 10, -P[2] / 10); M.steep.push(sstep(0.78, 0.5, N[1]));
+          if (i < nc && j < nr - 1) { const k = v0 + i * nr + j; I.push(k, k + nr, k + 1, k + nr, k + nr + 1, k + 1); } } }
+      // ichu and low shrubs at the foot, along the caps and over the earth
+      const sop = (P, h1) => E.ichu(ctx, g, P[0], P[1] - 0.04, P[2], h1, R, NIZ ? 2 : 5);
+      for (let s = 0.6; s < len - 0.4; s += (NIZ ? 1.5 : 0.6) + 0.5 * R()) { const P = Qy(s, 0.55 + 0.5 * R(), 0); P[1] = vrGround(P[0], P[2]); sop(P, 0.25 + 0.3 * R() * R()); if (R() < 0.6) sop(nasip(s + 0.3, 0.32 + 0.5 * R()), 0.2 + 0.25 * R()); }
+      for (let k = Math.round(len * (w ? 2.2 : 0.9) / (NIZ ? 3 : 1)); k > 0; k--) { const s = 1 + R() * (len - 2); sop(nasip(s, 1 + R() * (val(D, s) - 1.5)), 0.22 + 0.4 * R() * R()); }
+      for (let s = 2 + 3 * R(); s < len - 2; s += 5 + 5 * R()) { const P = R() < 0.5 ? nasip(s, 0.7 + R()) : Qy(s, 0.8 + 0.5 * R(), 0), r = 0.35 + 0.3 * R(), c = ctx.gColAt(P[0], P[2]), t = 0.75 + 0.3 * R(); if (!P.r) P[1] = vrGround(P[0], P[2]); E.grm(g, P[0], P[1] - 0.06, P[2], r, 0.9 + 0.3 * R(), [c[0] * 0.72 * t, c[1] * 0.78 * t, c[2] * 0.8 * t], R, NIZ ? 5 : 14); }
+    });
+    ch.addTo(ctx.root, E.listje(), false, true);
+    const zg = new THREE.BufferGeometry(); for (const k of Object.keys(M)) zg.setAttribute(k, new THREE.Float32BufferAttribute(M[k], M[k].length / M.steep.length)); zg.setIndex(I); zg.computeBoundingSphere();
+    const m = new THREE.Mesh(zg, ctx.out.ground.children[0].material); m.name = 'cuTerasa'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m);
   }
 
   function gate(ctx, st) {
@@ -199,7 +247,7 @@
   }
 
   function extra(ctx) {
-    const st = CO.stats = { bld: ctx && ctx.blds ? ctx.blds.length : 0, rows: 0, rowsOut: 0, wallM: 0, wallOut: 0, gate: 0, stop: 0, courts: 0, courtsOut: 0, bare: 0, board: 0 };
+    const st = CO.stats = { bld: ctx && ctx.blds ? ctx.blds.length : 0, rows: 0, rowsOut: 0, wallM: 0, wallOut: 0, stones: 0, caps: 0, gate: 0, stop: 0, courts: 0, courtsOut: 0, bare: 0, board: 0 };
     if (!ctx || !ctx.scen) return;
     rows(ctx, st); walls(ctx, st); gate(ctx, st); courts(ctx, st); bare(ctx, st); board(ctx, st);
     if (World.cesta && World.cesta.postaja) { const [x, z, a] = stopAt(); World.cesta.postaja(ctx.scen.get(x, z), x, vrGround(x, z), z, a, false); st.stop = 1; }
