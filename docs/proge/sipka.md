@@ -221,3 +221,5 @@ Viri: isti kot prej (OpenStreetMap, javni višinski model, fotografije z odprto 
 VISOKA (15 parov): suho 1500 m −2,1 %, 3000 m +2,0 %, 4250 m −2,6 %; zima −0,2, +3,8 in −2,0 %. Klicev risanja je na NIZKI do 6 več (največ 135), v dežju in na VISOKI enako.
 
 Preverjeno: povezani testi, `sipka`, vzmetenje (`PROGE=sipka:grass`) in telefonska meja (144 klicev od 150, 470 tisoč oglišč od 589 tisoč) so zeleni; NIZKA, SREDNJA, VISOKA in cenejše sence brez napak WebGL; po koncu dežja se sence z luknjicami vrnejo. Slike: veja `slike/sipka-k1193-2912`, mapa `k1193/`.
+
+**2150 m (31. 12. 2026, K1868)**: prijavljena vidna napaka se na VISOKI poleti, pozimi in v dežju ni ponovila (kamera za avtom); nič ni spremenjeno.

@@ -668,6 +668,13 @@
     return n;
   }
 
+  /* Under snow (K1868): js/render.js whitens the ground only where it is level enough, so the slopes over the road stayed a pale green beside the
+     white verge. Here the ground's green goes, and snow lies on a slope the thicker the gentler it is; the steepest keep the grey of the limestone.
+     In the shader, by the season: the vertices' own colours and the other seasons stay as they were ---- */
+  const SNEG = `#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+if ( uPrZi > 0.5 ) { float snL = dot( vColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); vColor.rgb = mix( snL * vec3( 0.97, 1.0, 1.04 ), max( vColor.rgb, vec3( 0.84, 0.87, 0.91 ) ), 0.85 * smoothstep( 0.45, 0.85, normal.y ) ); }
+#endif`;
+
   World.ext.kotor = (scene, tex, opts) => {
     const konec = drobno(opts && opts.tier === 0); let out, dr; try { out = API.buildPrelaz(scene, tex, opts, LK); } finally { dr = API.ownRnd ? API.ownRnd(() => konec(out)) : konec(out); }
     if (out && out.stats) out.stats.drobno = dr;
@@ -683,12 +690,12 @@
       if (out.stats) Object.assign(out.stats, { bayVerts: s.verts, bayHouses: s.houses }); }
     // the air (js/render.js asks every frame): a clear afternoon, the lower legs, the woods and the bay seen from the hairpins; in the rain
     // (Render.raining) the game's stock haze and the land beyond the corridor wholly in it as before, over some four seconds
-    if (out) { const rim = FAR && FAR.rim.slice(); let k = -1, n = 0, kids = -1;   // (n: the first second of frames: at once, the rain is not yet falling in the very first)
+    if (out) { const rim = FAR && FAR.rim.slice(); let k = -1, n = 0, kids = -1; const zima = { value: 0 };   // (n: the first second of frames: at once, the rain is not yet falling in the very first)
       out.fogAt = () => { const to = typeof Render !== 'undefined' && Render.raining ? 1 : 0; n++;
-        if (out.root && kids !== out.root.children.length) { kids = out.root.children.length; kapa(out.root); }   // (what js/world.js adds after this build too)
+        if (out.root && kids !== out.root.children.length) { kids = out.root.children.length; kapa(out.root); if (World.prehod) World.prehod.zimski(out.root, zima, SNEG); }   // (what js/world.js adds after this build too)
         if (k !== to) { k = k < 0 || n < 60 ? to : to ? Math.min(1, k + 0.004) : Math.max(0, k - 0.004);
           if (FAR) { for (let q = 0; q < rim.length; q++) FAR.rim[q] = Math.min(1, rim[q] * (1 + 1.5 * k)); if (FAR.cx !== 1e9) FAR.cx = 1e8; } }
-        KAP.value = KAP0 + (1 - KAP0) * k;
+        zima.value = out.seasonKey === 'winter' ? 1 : 0; KAP.value = KAP0 + (1 - KAP0) * k;
         return JASNO + (1 - JASNO) * k; };
       if (out.root) out.root.addEventListener('removed', () => { KAP.value = 1; }); }
     return out;
