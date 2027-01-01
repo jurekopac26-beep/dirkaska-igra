@@ -1,6 +1,6 @@
 # Garaža: nov zaslon v ozadju (P2d), izveden predlog A
 
-Koda: veja `garaza/zaslon-P2d-0101`, `31bff72e`. Na vsaki sliki: levo prej, desno potem, isto mesto kamere (obrnjena proti steni z zaslonom).
+Koda: veja `garaza/zaslon-P2d-0101`, `de977080`. Popravek po mnenju uporabnika: zaslon ima spet velikost in lego kot prej, napisi so manjši; vsebina je ista. Na vsaki sliki: levo prej, desno potem, isto mesto kamere (obrnjena proti steni z zaslonom).
 
 - `par-racunalnik-burja.png`: računalnik, pogon na vsa štiri; cesta, makadam, drift.
 - `par-racunalnik-medved.png`: računalnik, visoko vozilo; makadam. Streha vozila na mizi zakrije spodnji rob zaslona.
@@ -10,7 +10,7 @@ Koda: veja `garaza/zaslon-P2d-0101`, `31bff72e`. Na vsaki sliki: levo prej, desn
 
 Okvir »Najprej kupi ali najemi avto« zgoraj levo je na slikah prej in potem skrit: z novimi gumbi (P2, predlog A) ga ne bo več, njihova veja pa še ni objavljena. Dokler je okvir v igri, lahko prekriva del zaslona.
 
-Omejitev: pri pogledu naravnost v steno najvišja vozila (velikani, npr. MAMUT) na mizi zakrijejo večino zaslona; z zasukom pogleda se vidi.
+Omejitev: zaslon je spet nižje, zato pri pogledu naravnost v steno visoko vozilo na mizi zakrije njegov spodnji del (MEDVED: del podvozja in konec napisa), velikani (npr. MAMUT) večino; z zasukom pogleda se vidi.
 
 # Prejšnji korak: 3 predlogi
 
