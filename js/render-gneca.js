@@ -5,16 +5,19 @@
    are one: their points stand side by side in one buffer with the car's row beside each, the rows (the car's place as the shadow's camera
    sees it) go over once a frame. The same triangles at the same places: the shadow does not change. A car whose shadow cannot fall into the
    view (js/render.js castSeen) is left out. The buffer is made again only when a car gets other parts (remerge: a lost panel, a smashed
-   lamp), a dented body's points are written over in their place. The player's car is never in it; NIZKA draws its own simple shadows.
-   Render.ext.gneca: { senca(on, sm, views, sun, cam, seen) (js/render.js, round the shadow map's pass), hold (true: each on its own, as it was), n, cars, builds }
+   lamp), a dented body's points are written over in their place. Of a body drawn from its outside only the shadow map shows the triangles
+   turned away from the sun (three.js, BackSide), so only those go over, with the ones close to edge on; a car's list is made again when he
+   has turned by KEEP to the sun. The player's car is never in it; NIZKA draws its own simple shadows.
+   Render.ext.gneca: { senca(on, sm, views, sun, cam, seen) (js/render.js, round the shadow map's pass), hold (true: each on its own, as it was), n, cars,
+   builds, fills, planes (js/render-tekmeci.js) }
    ========================================================================= */
 (function () {
   'use strict';
   if (typeof Render === 'undefined' || !Render.ext || typeof THREE === 'undefined') return;
-  const NC = 32, MIN = 6;   // (the cars in it at most: three vectors each, 128 in all on the weakest phone; fewer meshes than this: as they are)
+  const NC = 32, MIN = 6, KEEP = 0.15;   // (the cars in it at most: three vectors each, 128 in all on the weakest phone; fewer meshes than this: as they are; rad)
   const FACE = [THREE.BackSide, THREE.FrontSide, THREE.DoubleSide];   // (which faces three.js draws into the shadow map by the material's side)
   const U = { value: new Float32Array(NC * 12) }, rows = new Map(), B = new Map(), out = [], _mv = new THREE.Matrix4();
-  const G = { hold: false, n: 0, cars: 0, builds: 0, senca };
+  const G = { hold: false, n: 0, cars: 0, builds: 0, fills: 0, senca, planes };
 
   function depthMat() {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -56,10 +59,35 @@
       for (const [v, m] of l) { const g = m.geometry, p = g.attributes.position, n = p.count, I = new Uint32Array(g.index ? g.index.count : n);
         for (let i = 0; i < I.length; i++) I[i] = k + (g.index ? g.index.array[i] : i);
         P.set(p.array.length === n * 3 ? p.array : p.array.subarray(0, n * 3), k * 3); R.fill(rows.get(v), k, k + n);
-        b.slots.set(m, { g, p, ver: p.version, k, n, I }); k += n; }
+        b.slots.set(m, { g, p, ver: p.version, k, n, I, X: I, c: I.length, r: rows.get(v), q: null, x: 0, y: 0, z: 0 }); k += n; }
       geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('gncI', new THREE.BufferAttribute(R, 1)); geo.setIndex(new THREE.BufferAttribute(new Uint32Array(ni), 1));
       b.mesh.geometry.dispose(); b.mesh.geometry = geo; b.fresh = true;
     }
+  }
+
+  // each triangle's plane in the car's own frame (the normal of length 1 and its distance), q.at its place in the index; one whose two corners are the same point is left out
+  function planes(q, p, I, a, z) {
+    const A = p.array, n = Math.max(0, Math.floor((z - a) / 3)), P = q.pl && q.pl.length >= n * 4 ? q.pl : q.pl = new Float32Array(n * 4), O = q.at && q.at.length >= n ? q.at : q.at = new Uint32Array(n); let k = 0;
+    for (let o = a, e = a + n * 3; o < e; o += 3) {
+      const i = (I ? I.array[o] : o) * 3, j = (I ? I.array[o + 1] : o + 1) * 3, l = (I ? I.array[o + 2] : o + 2) * 3, x = A[i], y = A[i + 1], w = A[i + 2];
+      const ux = A[j] - x, uy = A[j + 1] - y, uz = A[j + 2] - w, vx = A[l] - x, vy = A[l + 1] - y, vz = A[l + 2] - w;
+      if ((!ux && !uy && !uz) || (!vx && !vy && !vz) || (ux === vx && uy === vy && uz === vz)) continue;
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const d = Math.sqrt(nx * nx + ny * ny + nz * nz), K = k * 4;
+      if (d < 1e-10) { P[K] = P[K + 1] = P[K + 2] = 0; P[K + 3] = -1e9; }   // (a sliver with no side to tell: always drawn)
+      else { nx /= d; ny /= d; nz /= d; P[K] = nx; P[K + 1] = ny; P[K + 2] = nz; P[K + 3] = nx * x + ny * y + nz * w; }
+      O[k++] = o;
+    }
+    q.k = k; return n;
+  }
+  // the list of a car that has turned to the sun by more than KEEP since it was made (U: the third row is the way to the sun in the car's frame); true: a new one
+  function turned(s, f) {
+    if (f === THREE.DoubleSide) return false;
+    const o = s.r * 12, u = U.value, x = u[o + 8], y = u[o + 9], z = u[o + 10]; if (s.q && x * s.x + y * s.y + z * s.z > 1 - KEEP * KEEP * 0.4) return false;
+    for (let i = 0; i < 3; i++) if (Math.abs(u[o + i] * u[o + i] + u[o + 4 + i] * u[o + 4 + i] + u[o + 8 + i] * u[o + 8 + i] - 1) > 1e-3) { const was = s.X !== s.I; s.X = s.I; s.c = s.I.length; s.x = s.y = s.z = 0; return was; }   // (out of shape: whole)
+    if (!s.q) { s.q = {}; planes(s.q, s.p, s.g.index, 0, s.I.length); }
+    const P = s.q.pl, O = s.q.at, I = s.I, X = s.X === I ? s.X = new Uint32Array(I.length) : s.X, t = f === THREE.BackSide ? 1 : -1; let c = 0;
+    for (let k = 0, i = 0; k < s.q.k; k++, i += 4) { if ((P[i] * x + P[i + 1] * y + P[i + 2] * z) * t > KEEP) continue; const a = O[k]; X[c] = I[a]; X[c + 1] = I[a + 1]; X[c + 2] = I[a + 2]; c += 3; }
+    s.c = c; s.x = x; s.y = y; s.z = z; G.fills++; return true;
   }
 
   function senca(on, sm, views, sun, cam, seen) {
@@ -83,19 +111,20 @@
       if (!stale) break; if (pass) return;
       for (const m of out) m.castShadow = true; build(views); for (const m of out) m.castShadow = false;
     }
-    for (const b of B.values()) {
+    for (const [v, r] of rows) { const e = _mv.multiplyMatrices(V, v.bodyG.matrixWorld).elements, o = r * 12, u = U.value;
+      u[o] = e[0]; u[o + 1] = e[4]; u[o + 2] = e[8]; u[o + 3] = e[12]; u[o + 4] = e[1]; u[o + 5] = e[5]; u[o + 6] = e[9]; u[o + 7] = e[13]; u[o + 8] = e[2]; u[o + 9] = e[6]; u[o + 10] = e[10]; u[o + 11] = e[14]; }
+    for (const [f, b] of B) {
       const N = b.now; if (!N.length) continue; const geo = b.mesh.geometry, P = geo.attributes.position, X = geo.index; let lo = Infinity, hi = 0, same = N.length === b.was.length, c = 0;
       for (let i = 0; i < N.length; i += 2) { const s = N[i], m = N[i + 1]; same = same && b.was[i] === s;
-        if (s.ver !== s.p.version) { s.ver = s.p.version; P.array.set(s.p.array.subarray(0, s.n * 3), s.k * 3); lo = Math.min(lo, s.k * 3); hi = Math.max(hi, (s.k + s.n) * 3); }
+        if (s.ver !== s.p.version) { s.ver = s.p.version; P.array.set(s.p.array.subarray(0, s.n * 3), s.k * 3); lo = Math.min(lo, s.k * 3); hi = Math.max(hi, (s.k + s.n) * 3); s.q = null; }   // (dented: its planes again)
+        if (turned(s, f)) same = false;
         m.castShadow = false; out.push(m); }
       if (hi) { P.needsUpdate = true; if (!b.fresh) { P.updateRange.offset = lo; P.updateRange.count = hi - lo; } }
-      if (!same) { for (let i = 0; i < N.length; i += 2) { X.array.set(N[i].I, c); c += N[i].I.length; } X.needsUpdate = true; if (!b.fresh) { X.updateRange.offset = 0; X.updateRange.count = c; }
+      if (!same) { for (let i = 0; i < N.length; i += 2) { const s = N[i]; X.array.set(s.c < s.X.length ? s.X.subarray(0, s.c) : s.X, c); c += s.c; } X.needsUpdate = true; if (!b.fresh) { X.updateRange.offset = 0; X.updateRange.count = c; }
         geo.setDrawRange(0, c); b.was = N.slice(); }
       if (b.mesh.parent !== root) root.add(b.mesh);
       b.mesh.visible = true; b.fresh = false; G.n += N.length / 2;
     }
-    for (const [v, r] of rows) { const e = _mv.multiplyMatrices(V, v.bodyG.matrixWorld).elements, o = r * 12, u = U.value;
-      u[o] = e[0]; u[o + 1] = e[4]; u[o + 2] = e[8]; u[o + 3] = e[12]; u[o + 4] = e[1]; u[o + 5] = e[5]; u[o + 6] = e[9]; u[o + 7] = e[13]; u[o + 8] = e[2]; u[o + 9] = e[6]; u[o + 10] = e[10]; u[o + 11] = e[14]; }
     G.cars = rows.size;
   }
   Render.ext.gneca = G;

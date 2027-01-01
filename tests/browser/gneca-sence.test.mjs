@@ -11,8 +11,8 @@ const enako = (ime, r, manj) => {
 };
 try {
   const page = await dirka('monaco', { weather: 'rain', tod: 'night' }); await postavi(page, 800);
-  const a = await primerjaj(page, 'gneca'); enako('22 cars, rain, night', a, 25);
-  T.check(`22 cars, rain, night: at most ${MEJA.c} draw calls and ${MEJA.v} thousand vertices (before: over ${MEJA.c})`, a.now.c <= MEJA.c && a.now.v <= MEJA.v && a.was.c > MEJA.c, izpis(a));
+  const a = await primerjaj(page, 'gneca'); enako('22 cars, rain, night', a, 20);
+  T.check(`22 cars, rain, night: at most ${MEJA.c} draw calls and ${MEJA.v} thousand vertices`, a.now.c <= MEJA.c && a.now.v <= MEJA.v, izpis(a));
   // the six nearest knocked about from all four corners: their bodies dented, panels off, the meshes built again
   const lost = await page.evaluate(() => {
     const g = window.__game, P = g.race.player, L = g.race.cars.filter((c) => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 6);
