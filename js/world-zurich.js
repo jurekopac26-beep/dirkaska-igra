@@ -2991,7 +2991,7 @@
       const d = nrDist(x, z); if (d <= 100 || d > 150 || isWater(x, z) || inMark(x, z) || !freeAt(x, z, 0.5) || onSideSt(x, z)) continue;
       const sp = spOf(kd), [hgt, wid, o] = treeSz(sp, x, z, dc); plant(sp, x, z, hgt, wid, [0.95, 1, 0.95]); exclPush(x, z, 3); nSideT++; nOsmCrown += o;
     }
-    TK.forEach((t, k) => t.addTo(root, k < 5)); TQ.addTo(root, true);   // (the far ones' shadows fall behind the houses: none)
+    TK.forEach((t, k) => t.addTo(root, k < 5)); TQ.nagib = LEAN; TQ.addTo(root, true);   // (the far ones' shadows fall behind the houses: none)
 
     /* ---- OSM's walls, hedges, fences and railings within 150 m (ZD.street.barr: tools/zurich/street.py; before it, zurich.json's within 40 m): low
        stone walls, hedges, dark fences, railings of posts and rails; OSM's height where it has one ---- */
