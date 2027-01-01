@@ -947,6 +947,9 @@ const World = (function () {
         if ((t && mt) || naOsi(c)) { in_.add(c); M.push(c); if (t && c.ex <= 0.3 && c.y0 <= base + 0.25 && c.h >= 0.45) osi.push(c); if (M.length > 40) slabo = 1; }
         else if (mt && c.y1 > base + 0.5) slabo = 1;   // (joined to something bigger: a hut's wall, a roof over it, a bench against it)
       }); }
+      if (slabo && s.ex <= 0.3) {   // (a post that carries things overhead and touches nothing lower: a roof on posts, a tarp, a pennant line. The post is judged on its own, what it carries stays)
+        let ok = 1; ob(s, (c) => { if (!ok || c === s || (c.y1 <= base + 0.35 && c.h <= 0.35) || (c.u <= 6 && c.y0 <= base + 0.25 && deb(c) < 0.025)) return; if (c.y0 < base + (tanek(c) ? 0.8 : 1.6)) ok = 0; });
+        if (ok) { M.length = 0; M.push(s); slabo = 0; } }
       if (slabo || M.some(c => c.rab)) { s.rab = 1; continue; }
       let top = -Infinity, lo = base; for (const c of M) { if (c.y1 > top) top = c.y1; if (c.y0 < lo) lo = c.y0; }
       const R = okvir(M), h = top - lo, noge = M.filter(c => c.y0 <= lo + 0.25 && c.h >= 0.3); if (R.l > 9 || !noge.length) { s.rab = 1; continue; }
@@ -956,12 +959,13 @@ const World = (function () {
       const plosca = M.some(c => noge.indexOf(c) < 0 && deb(c) <= 0.1 && c.y0 >= lo + 0.25 * h && Math.max(c.ex, c.h) >= 0.25), krosnja = M.some(c => deb(c) > 0.15 && c.ex >= 0.6 && c.y1 > lo + 0.6 * h);
       const pt = Math.max.apply(null, noge.map(c => c.ex)), tanke = noge.every(c => c.ex <= 0.22 && c.h >= 0.55 * h);
       let kind = null;
-      if (R.l <= 0.2 && noge.length === 1 && M.length <= 3) { if (h <= 1.6 || (h <= 3.2 && R.l <= 0.1)) kind = 'kol_kul'; }
+      const drog = noge.length === 1 && pt <= 0.105 && h > 1.6 && R.l <= 2.5 ? TRKI_PREDMETI.drevesce(h, 0.1) : null;   // (a thin mast: a flagpole, a pole of a pennant line, a post under a tarp. Up to 10 cm it snaps like a small tree, what it carries overhead stays)
+      if (R.l <= 0.2 && noge.length === 1 && M.length <= 3) kind = h <= 1.6 ? 'kol_kul' : drog || 'stebri';   // (a lone pole: low it flies off, tall and over 10 cm thick it stands fast)
       else if (plosca && tanke && noge.length <= 3 && R.w <= 0.6 && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
       else if (krosnja && noge.length === 1 && noge[0].ex <= 0.95 && h >= 1.5) kind = TRKI_PREDMETI.drevesce(h, noge[0].ex) || 'stebri';
-      else if (noge.length <= 2 && h >= 2.5) kind = 'stebri';
+      else if (noge.length <= 2 && h >= 2.5) kind = drog || 'stebri';
       if (!kind) continue;
-      if (kind === 'stebri') { for (const c of noge) if (c.ex >= 0.1 && (c.h >= 2.5 || plosca || krosnja)) trd(c.cx, c.cz, Math.max(0.06, Math.min(0.45, c.ex / 2)), Math.max(h, c.h)); continue; }
+      if (kind === 'stebri') { for (const c of noge) if (c.ex >= 0.1 && (c.h >= 2.5 || plosca || krosnja || (noge.length === 1 && h > 1.6))) trd(c.cx, c.cz, Math.max(0.06, Math.min(0.45, c.ex / 2)), Math.max(h, c.h)); continue; }
       const Gc = doseg(R.x, R.z); if (!Gc || Gc.d < T.w + 0.1) continue;
       const kos = []; for (const c of M) { const P = c.P, O = c.ord; for (let j = c.a, e = c.a + c.n; j < e; j++) { const i = O[j]; kos.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); } }
       kand.push({ kind, x: R.x, y: lo, z: R.z, yaw: /^tabla/.test(kind) ? R.a - Math.PI / 2 : 0, i: -1, prosto: true, kos, h });

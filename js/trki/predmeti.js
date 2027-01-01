@@ -32,6 +32,7 @@ var TRKI_PREDMETI = (function () {
     { id: 'znak', ime: 'prometni znak na cevi 60 mm', masa: 14, pritrditev: 'zabito', razred: 'popusti', izid: 'podre', vrsta: 'sign' },
     { id: 'tabla', ime: 'tabla ali plakat na lesenih stebrih do 10 cm (1–4 m široka: 15–90 kg)', masa: 35, pritrditev: 'zabito', razred: 'popusti', izid: 'stebri se zlomijo, tabla pade', vrsta: 'tabla_2' },
     { id: 'drevesce', ime: 'majhno drevo, deblo do 10 cm (2–4 m visoko: 8–45 kg)', masa: 20, pritrditev: 'korenine', razred: 'popusti', izid: 'podre', vrsta: 'drevesce_3' },
+    { id: 'drog', ime: 'tanek drog do 10 cm (zastavni drog, drog zastavic, steber ponjave; debelejši stoji trdno)', masa: 20, pritrditev: 'zabito', razred: 'popusti', izid: 'se zlomi in pade', vrsta: 'drevesce_3' },
     { id: 'miza_kul', ime: 'narisana lesena piknik miza s klopema (v enem kosu)', masa: 110, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne', vrsta: 'miza_kul' },
     { id: 'kos_beton', ime: 'betonski koš za smeti', masa: 180, pritrditev: 'prosto', razred: 'popusti', izid: 'odrine, prevrne; avto dobi udrtino', vrsta: 'kos_beton' },
     { id: 'kos_stebricek', ime: 'narisan koš za smeti na stebričku', masa: 12, pritrditev: 'zabito', razred: 'popusti', izid: 'odleti', vrsta: 'kos_stebricek' },
