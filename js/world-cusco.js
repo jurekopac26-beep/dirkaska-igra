@@ -497,7 +497,7 @@
   }
   // a tussock of ichu on its foot (x, y, z), h its height: blades in a ring, bent outwards; the ground's own colour there, half way to straw, dark at the foot
   function ichu(ctx, g, x, y, z, h, R, n) {
-    const t = ctx.gColAt(x, z), a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), s = 0.5 + 0.5 * R(), c = [0.84, 0.755, 0.54].map((q, i) => lerp(t[i] * k, q, s)), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
+    const t = ctx.gColAt(x, z), a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), s = 0.55 + 0.45 * R(), c = [0.86, 0.77, 0.55].map((q, i) => lerp(t[i] * k, q, s)), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
     for (let e = 0; e < n; e++) { const a = a0 + (e + 0.6 * (R() - 0.5)) * 6.2832 / n, l = h * (0.85 + 0.4 * R()), o = 0.35 + 0.5 * R(), w = l * (0.55 + 0.2 * R()), X = Math.cos(a), Z = Math.sin(a), u = (R() < 0.5 ? 0 : 0.125) + 0.003, P = [x + X * Math.sin(o) * l, y + Math.cos(o) * l, z + Z * Math.sin(o) * l], N = [X * 0.45, 0.89, Z * 0.45];
       g.triON([P[0] - Z * w, P[1], P[2] + X * w], [P[0] + Z * w, P[1], P[2] - X * w], [x, y, z], N, N, N, [x + X * 3, y - 2, z + Z * 3], c, c, f, [u, 0.495], [u + 0.119, 0.495], [u + 0.0595, 0.2575]); }
   }
@@ -620,10 +620,10 @@
         GRMI.push([x, z, r]); st.matoral++; }
     }
     // the ichu: stiff golden tussocks in loose stands, a little away from the road
-    for (let s = 12; s < (T.N - 1) * T.ds; s += 11 + R() * 9) for (const sd of [1, -1]) { if (R() < 0.3) continue; const i = Math.floor(s / T.ds), o = (sd > 0 ? T.br[i] : T.bl[i]) + 2.5 + R() * 15, X = T.px[i] + T.nx[i] * sd * o, Z = T.pz[i] + T.nz[i] * sd * o;
-      const ra = 2 + R() * 5, ta = R() * 6.2832, raz = 0.4 + R() * 0.5, c1 = Math.cos(ta), s1 = Math.sin(ta);   // (each stand an uneven oval)
+    for (let s = 12; s < (T.N - 1) * T.ds; s += 10 + R() * 8) for (const sd of [1, -1]) { if (R() < 0.2) continue; const i = Math.floor(s / T.ds), o = (sd > 0 ? T.br[i] : T.bl[i]) + 2.5 + R() * 15, X = T.px[i] + T.nx[i] * sd * o, Z = T.pz[i] + T.nz[i] * sd * o;
+      const ra = 2.5 + R() * 5.5, ta = R() * 6.2832, raz = 0.4 + R() * 0.5, c1 = Math.cos(ta), s1 = Math.sin(ta);   // (each stand an uneven oval)
       for (let k = 0, n = 12 + R() * 12; k < n; k++) { const q = Math.sqrt(R()) * ra, t = R() * 6.2832, e1 = Math.cos(t) * q, e2 = Math.sin(t) * q * raz, x = X + c1 * e1 - s1 * e2, z = Z + s1 * e1 + c1 * e2; if (!prosto(x, z, 1.2) || API.vrLC(x, z) === 1 || API.vrSlope(x, z) > 1) continue;
-        rozeta(x, z, 0.38 + R() * R() * 0.5, R, kart); st.ichu++; } }
+        const h = 0.5 + R() * R() * 0.5; rozeta(x, z, h, R, kart); GRMI.push([x, z, h * 0.62]); st.ichu++; } }
   }
 
   /* ---- the roadside, drawn by the track itself and not by the shared straw cones and agaves: grass as leaning cards with drawn blades, bare
@@ -749,10 +749,10 @@
     ${niz ? '' : 'cuT = mix( cuT, texture2D( uCuT, mat2( 0.94, 0.342, -0.342, 0.94 ) * vCuP.xz * 0.083 + 0.5 ).rgb * 2.0, smoothstep( -0.03, 0.03, cuN.b + 0.5 * cuM.r ) );'}
     ${!ter ? 'const float cuB = 0.0;' : 'float cuB = smoothstep( 0.04, 0.55, vSteep );' + (niz ? ' cuT = mix( cuT, vec3( 1.0 ), 0.7 * cuB );' : `   // (a steep bank: the picture from the side, or it would be drawn out into fur)
     cuT = mix( cuT, mix( texture2D( uCuT, vCuP.xy * 0.1 ), texture2D( uCuT, vCuP.zy * 0.1 ), smoothstep( 0.35, 0.65, abs( vCuN.x ) / ( abs( vCuN.x ) + abs( vCuN.z ) + 1e-4 ) ) ).rgb * 2.0, cuB );`)}
-    float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
+    cuT = mix( vec3( 1.0 ), cuT, 0.9 ); float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
     float cuS = smoothstep( -0.02, 0.2, cuN.r + 0.5 * cuM.r + 0.12 * cuL ), cuV = smoothstep( 0.02, 0.24, cuN.g + 0.5 * cuM.g - 0.12 * cuL ), cuE = smoothstep( 0.17, 0.27, 0.5 * cuN.b + 0.8 * cuM.b - 0.3 * cuL );
-    vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.05, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( -0.4, 0.1, cuL ) ) * mix( vec3( 1.0 ), vec3( 1.06, 1.035, 0.96 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.95, 0.975, 0.91 ), cuV * ( 0.3 + 0.7 * cuG ) );   // (the dark feet a little warmer, or the final grading turns them blue)
-    cuC = mix( cuC * mix( vec3( 1.0 ), vec3( 1.16, 1.08, 0.9 ), cuB ), mix( vec3( 0.49, 0.455, 0.355 ), vec3( 0.58, 0.48, 0.375 ), cuB ) * ( 0.5 + 0.5 * cuT ), mix( cuE * 0.35, 0.9 * smoothstep( -0.16, 0.06, 0.6 * cuN.b + 0.7 * cuM.b - 0.25 * cuL ), cuB ) );   // (on a bank mostly bare red-brown earth, tongues of turf in it)
+    vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.05, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( -0.4, 0.1, cuL ) ) * mix( vec3( 1.0 ), vec3( 1.035, 1.025, 0.98 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.95, 0.975, 0.91 ), cuV * ( 0.3 + 0.7 * cuG ) );   // (the dark feet a little warmer, or the final grading turns them blue)
+    cuC = mix( cuC * mix( vec3( 1.0 ), vec3( 1.16, 1.08, 0.9 ), cuB ), mix( vec3( 0.47, 0.445, 0.365 ), vec3( 0.58, 0.48, 0.375 ), cuB ) * ( 0.5 + 0.5 * cuT ), mix( cuE * ( 0.12 + 0.23 * cuG ), 0.9 * smoothstep( -0.16, 0.06, 0.6 * cuN.b + 0.7 * cuM.b - 0.25 * cuL ), cuB ) );   // (on a bank mostly bare red-brown earth, tongues of turf in it)
     diffuseColor.rgb = mix( diffuseColor.rgb, cuC, cuK );
   }`;
   function tla(out) {
