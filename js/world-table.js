@@ -184,9 +184,9 @@
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
   const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
-  // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL = the left leg at least so far out
-  // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach)
-  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, kagerod: { 0: { aR: 10.6 } } };
+  // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL, aR = the left and the right leg (an arch's: at least so far out)
+  // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach; Bathurst, Biķernieki, Kågeröd: the officials' desk and chairs right behind the barrier)
+  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } }, bathurst: { 0: { aL: -12.1 } }, bikernieki: { 0: { aL: -10.6 } }, kagerod: { 0: { aR: 10.6 } } };
   const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
