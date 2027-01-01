@@ -781,7 +781,7 @@
     const vProf = (i, side, nsp, fw) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w, zid = bk[side > 0 ? 1 : 0], sled = (p) => (SL && !(p[2][1] < -0.6 && (zid[i - 1] || zid[i + 1])) ? SL.prof(i, side, p) : p);
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i] || kn[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below, or a bridge: the wall's coping, then the bank or the face)
-      { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms; }   // (a side road's mouth: no ditch, the verge at its surface)
+      { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return L.mouthOut ? ms.map(([o, h], k) => [o, k > 1 && Math.abs(h + 0.03) < 0.004 ? Math.min(h, gAt(o) + 0.05) : h]) : ms; }   // (a side road's mouth: no ditch, the verge at its surface; L.mouthOut, Porto Moniz: behind the barrier's line, beside that road, on the ground, where it stood at the main road's level up to 0.8 m over it, a green slab on edge)
       if (L.bkTol === 0 && gAt(bar + 0.42) < -L.bkCap) {   // (a retaining wall only L.bkCap high, then a bank out to the ground, at most to the barrier of the leg below)
         const o0 = bar + 0.42, on = (o) => { const q = side * o, n = vrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && n.dd < 0.5; };
         let t = o0 + 0.5; while (t < o0 + 24 && gAt(t) < -L.bkCap - (t - o0) * 0.9 && !on(t + 0.5)) t += 0.5;
