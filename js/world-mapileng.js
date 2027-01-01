@@ -45,7 +45,7 @@
       wet: [0.2, 0.4, 0.35],   // (the Nho Quế down in its canyon: jade green, as it is seen from the pass)
       // the terraces of maize on the slopes between the limestone (no paddies on the dry karst: level strips of earth held by dry-stone walls of
       // the grey limestone, ~1.6 m high; on the fields and on the grassy slopes by the road, not on the steep, the maize planted on their floors)
-      terr: { dh: 1.6, smooth: true, d0: 7, reach: 95, slope: 0.95, steep: [1.05, 1.25], flat: 0.08, patch: 12, lip: 0.25, dikeW: 0.35, dikeFar: 24, flood: false, lcs: [[6, 1], [0, 0.75]], crop: 'maize', cropDens: 0.6,
+      terr: { dh: 1.6, smooth: true, d0: 7, reach: 95, slope: 0.95, steep: [1.05, 1.25], flat: 0.08, rob: [[0.3, 0.6, 528, 70, 50]], patch: 12, lip: 0.25, dikeW: 0.35, dikeFar: 24, flood: false, lcs: [[6, 1], [0, 0.75]], crop: 'maize', cropDens: 0.6,
         paddy: [[0.34, [0.45, 0.39, 0.31]], [0.25, [0.42, 0.45, 0.29]], [0.3, [0.35, 0.425, 0.255]], [0.11, [0.52, 0.485, 0.355]]], rows: [1.15, 1.7, 40],   // (round 10: muted, as the slopes; rows [m between the maize's rows along the contour, m of the grid they're sown on, within m of the road])
        
         wall: [0.6, 0.6, 0.57], dike: [0.52, 0.5, 0.42] },
@@ -1835,6 +1835,11 @@
         const T0 = TG.slice(); for (let j = 1; j < G.nz - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (!TX[k]) continue;
           const sl = Math.hypot(caGH(i + 1, j) - caGH(i - 1, j), caGH(i, j + 1) - caGH(i, j - 1)) / (2 * VRC); TG[k] = sstep(TR.slope + 0.45, TR.slope + 0.25, sl) * (4 * T0[k] + 2 * (T0[k - 1] + T0[k + 1] + T0[k - NX] + T0[k + NX]) + T0[k - NX - 1] + T0[k - NX + 1] + T0[k + NX - 1] + T0[k + NX + 1]) / 16;
           if (TS) TG[k] = Math.max(TG[k], sstep(0.05, 0.6, (4 * TS[k] + 2 * (TS[k - 1] + TS[k + 1] + TS[k - NX] + TS[k + NX]) + TS[k - NX - 1] + TS[k - NX + 1] + TS[k + NX - 1] + TS[k + NX + 1]) / 16)); }
+        for (const [lo, hi, x, z, r] of TR.rob || []) {   // (round 21: where a bank rises out of the road's shelf the smoothed ground cuts its corner, and the walls of the steps stood there as tall slabs seen from the side; the steps run out into the grass at the places named in `rob`: limits of the misfit of slopes, place, radius)
+          const hr = (i, j) => caGH(i, j) - sGH(i, j), q = (i, j) => Math.hypot(hr(i + 1, j) - hr(i - 1, j), hr(i, j + 1) - hr(i, j - 1)) / (2 * VRC), ic = Math.round((x - G.x0) / VRC), jc = Math.round((z - G.z0) / VRC), R = Math.ceil(r / VRC);
+          for (let j = jc - R; j <= jc + R; j++) for (let i = ic - R; i <= ic + R; i++) { const k = j * NX + i; if (!(TG[k] > 0)) continue;
+            let m = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) m = Math.max(m, q(i + a, j + b) || 0);
+            TG[k] *= 1 - sstep(r, 0.7 * r, Math.hypot(i - ic, j - jc) * VRC) * sstep(lo, hi, m); } }
         const T1 = TG.slice(); for (let j = 1; j < G.nz - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (TX[k] && T1[k] > 0) TG[k] = (4 * T1[k] + 2 * (T1[k - 1] + T1[k + 1] + T1[k - NX] + T1[k + NX]) + T1[k - NX - 1] + T1[k - NX + 1] + T1[k + NX - 1] + T1[k + NX + 1]) / 16; } }   // (round 8: evened once more over the 3 x 3: one weak vertex pulled the wall's top down, a zigzag)
       const vert = (i, j) => {   // [x, g, z, tf, the ground's colour r, g, b, the smoothed height] at the mesh's vertex (i, j)
         const k = j * NX + i, x = G.x0 + i * VRC, z = G.z0 + j * VRC, g = caGH(i, j);
