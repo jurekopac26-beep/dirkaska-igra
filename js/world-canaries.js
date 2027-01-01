@@ -265,7 +265,7 @@
     const b = leafAB(), R = rng(5617), stem = [0.42, 0.5, 0.26];
     for (const [x, z, h] of [[0, 0, 0.6], [0.12, 0.08, 0.5], [-0.1, 0.1, 0.42]]) tube(b, [x, -0.02, z], [x * 1.1, h, z * 1.1], 0.05, 0.035, 3, stem);
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + R() * 0.5, h = k < 4 ? 0.6 : 0.48;
-      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.28, 0.41, 0.16] : [0.34, 0.45, 0.19], k % 2 ? [0.5, 0.45, 0.24] : [0.36, 0.43, 0.19], 0.55); }
+      frond(b, 0, h, 0, a, 0.4 + R() * 0.12, 0.22, 0.32, 0.13, k % 3 ? [0.25, 0.38, 0.15] : [0.3, 0.42, 0.17], k % 2 ? [0.38, 0.43, 0.2] : [0.32, 0.4, 0.17], 0.55); }
     return b.geometry();
   }
 
@@ -394,7 +394,7 @@
      the culverts ---- */
   const hh = (a, b) => { let h = Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const FERN = [0.22, 0.34, 0.14], FERN2 = [0.3, 0.41, 0.17], TRUNKF = [0.22, 0.18, 0.14], HELI = [0.2, 0.34, 0.15], BRACT = [0.84, 0.16, 0.1], BRACTY = [0.92, 0.74, 0.16];
-  const WILD = [0.27, 0.39, 0.16], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.22, 0.33, 0.13], [0.26, 0.36, 0.15], [0.3, 0.19, 0.12], [0.28, 0.16, 0.12]], HIB = [0.15, 0.27, 0.12];
+  const WILD = [0.21, 0.33, 0.135], WILDS = [0.4, 0.46, 0.24], CROTON = [[0.22, 0.33, 0.13], [0.2, 0.33, 0.13], [0.27, 0.35, 0.14]], CROTR = [[0.42, 0.16, 0.1], [0.5, 0.3, 0.12]], HIB = [0.15, 0.27, 0.12];
   const CONC2 = [0.66, 0.64, 0.6], SHELTER = [[0.86, 0.82, 0.62], [0.6, 0.78, 0.82], [0.9, 0.74, 0.6]];
   function quadRim(g, n0, B, C, D, e) { rim(g, n0, (x, y, z) => (x === B[0] && y === B[1] && z === B[2]) || (x === D[0] && y === D[1] && z === D[2]) ? e : x === C[0] && y === C[1] && z === C[2] ? e * 0.7 : 0); }   // (a leaf's two sides cut, its tip less, its foot whole)
   function leaf(g, A, B, C, D, col, e) { const n0 = g.P.length / 3, m = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2, (A[2] + C[2]) / 2]; g.quadO(A, B, C, D, col, [m[0], m[1] - 1, m[2]]); g.quadO(A, B, C, D, col, [m[0], m[1] + 1, m[2]]); if (e) quadRim(g, n0, B, C, D, e); }
@@ -413,12 +413,14 @@
       leaf(g, [bx - px * 0.4, y + 1.2, bz - pz * 0.4], [bx + px * 0.4, y + 1.2, bz + pz * 0.4], [bx, y + 1.0, bz], [bx, y + 1.0, bz], BRACTY); }
     st.heli++;
   }
-  function shrub(g, x, y, z, q) {   // a garden's croton (a green bush, grown into it a smaller one of its red leaves) or a hibiscus with its red flowers: bushes of uneven boughs (grm9; P18: they were two flat stars of leaves)
+  function shrub(g, x, y, z, q) {   // a garden's croton (a green bush with a smaller, paler one grown into it, its young leaves red) or a hibiscus with its red flowers: bushes of uneven boughs (grm9; P18: they were two flat stars of leaves)
     const hib = q < 0.4, Q = []; for (let k = 0; k < 12; k++) Q.push(hh(Math.round(x * 50) + k * 37, Math.round(z * 50) - k * 29));
     const w = 0.62 + q * 0.34, h = 0.85 + 0.45 * Q[0], a = Q[1] * TAU;
     grm9(g, x, y, z, w, h, hib ? HIB : CROTON[Math.floor(q * 97) % 2], Q, 3);
     if (hib) for (let k = 0; k < 4; k++) { const b = q * 13 + k * 1.6; box(g, x + Math.cos(b) * w * 0.55, y + h * (0.72 + 0.14 * (k % 2)), z + Math.sin(b) * w * 0.55, 0.14, 0.1, 0.14, b, BRACT); }
-    else grm9(g, x + Math.cos(a) * w * 0.6, y, z + Math.sin(a) * w * 0.6, w * 0.72, h * 0.5, CROTON[2 + Math.floor(q * 61) % 2], Q.slice().reverse(), 2);
+    else { const bx = x + Math.cos(a) * w * 0.6, bz = z + Math.sin(a) * w * 0.6; grm9(g, bx, y, bz, w * 0.72, h * 0.6, CROTON[2], Q.slice().reverse(), 2);
+      for (let k = 0; k < 6; k++) { const c = q * 19 + k * 1.05, ux = Math.cos(c), uz = Math.sin(c), px = -uz * 0.07, pz = ux * 0.07, r0 = w * (0.1 + 0.16 * (k % 3)), y1 = y + h * (0.74 - 0.13 * (k % 3));
+        leaf1(g, [bx + ux * r0, y1, bz + uz * r0], [bx + ux * (r0 + 0.16) + px, y1 + 0.1, bz + uz * (r0 + 0.16) + pz], [bx + ux * (r0 + 0.34), y1 + 0.04, bz + uz * (r0 + 0.34)], [bx + ux * (r0 + 0.16) - px, y1 + 0.1, bz + uz * (r0 + 0.16) - pz], CROTR[k % 2]); } }
     st.croton++;
   }
   const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.49, 0.49, 0.27], SWORD = [0.2, 0.32, 0.13], BUSH = [0.16, 0.25, 0.1], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.54, 0.48, 0.3], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
@@ -641,7 +643,7 @@
         const g = verge && addM ? low(s) : chunk(x, z); if (!g) continue;
         const y = Math.max(G(x, z), verge ? T.hy[i] + verge(i, side, d) - 0.03 : -1e9) + (verge && addM && !inV && !nearHouse(x, z) ? 0.45 * coverH(s, side, d - ed, Math.min(band - 0.4, front(s, side))) : 0); if (y + base < 2.5 || slope(x, z) > 1.3) continue;   // (on the verge's drawn top: the terrain lies lower under it)
         const q = hh(Math.round(s * 3) + k, side + 71), yard = inV || inHouse(x, z, 9);
-        if (yard) { if (f > 0.55 && q2 < 0.09) shrub(g, x, y, z, q); else if (q2 < 0.22 + 0.24 * f) tallGrass(g, x, y, z, 0.45 + 0.5 * q, q2 * 7 + q); }
+        if (yard) { if (f > 0.55 && q2 < 0.09) shrub(g, x, y, z, q); else if (q2 < 0.22 + 0.24 * f) tuft(g, x, y, z, 0.2 + 0.18 * q, q2 * 7 + q, true); }
         else if (excluded(x, z)) tallGrass(g, x, y, z, 0.4 + 0.4 * q, q2 * 7 + q);
         else if (d - ed > 2.2 && q2 < 0.06 + 0.42 * f) bushMound(g, x, y, z, 0.8 + 0.9 * f * q + 0.35 * f, q2 * 7 + q);
         else if (q2 < 0.1 + 0.55 * f) fernClump(g, x, y, z, q2 * 9 + q);
