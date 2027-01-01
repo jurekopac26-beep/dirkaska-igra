@@ -1727,7 +1727,7 @@ const Render = (function () {
           if (sh) { g.quadO(p(a0, zo - sh, rk), p(a0, zo, r * 0.955), p(a1, zo, r * 0.955), p(a1, zo - sh, rk), TY, [0, 0, zc]); g.quadO(p(a0, zi + sh, rk), p(a0, zi, r * 0.955), p(a1, zi, r * 0.955), p(a1, zi + sh, rk), TY, [0, 0, zc]); }
           if (knob && full) g.quadO(p(a1, zi, r * 0.93), p(a1, zo, r * 0.93), p(a1, zo, r), p(a1, zi, r), TY, p(hiK ? a1 - 0.1 : a1 + 0.1, zc, r * 0.97));   // (a block's end)
           if (W.stud && hiK) {   // (studded tyres, docs/gume-spice.md: metal studs in the raised blocks, proud of the tread: hi little pyramids, three a block (the wheel no heavier than the stock one), the far one two flat ones)
-            const da = a1 - a0, e = Math.min(0.01, wd * 0.05), ea = e / r, pk = r + (hi ? 0.007 : 0.003), sw = (i >> 1) & 1 ? -1 : 1;
+            const da = a1 - a0, e = Math.min(0.012, wd * 0.06), ea = e / r, pk = r + (hi ? 0.007 : 0.003), sw = (i >> 1) & 1 ? -1 : 1;
             for (const [fz, fa] of hi ? [[-0.3, 0.28], [0, 0.72], [0.3, 0.28]] : [[-0.24, 0.32], [0.24, 0.68]]) {
               const am = a0 + da * fa, z = zc + wd * fz * sw, A = p(am - ea, z - e, r), B = p(am - ea, z + e, r), Cc = p(am + ea, z + e, r), Dd = p(am + ea, z - e, r), T = p(am, z, pk), ins = p(am, z, r * 0.9);
               if (hi) { g.triO(A, B, T, STUD, ins); g.triO(B, Cc, T, STUD, ins); g.triO(Cc, Dd, T, STUD, ins); g.triO(Dd, A, T, STUD, ins); }
