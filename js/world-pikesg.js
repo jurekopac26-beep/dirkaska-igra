@@ -327,26 +327,34 @@
     return { from, at: (x, z) => { const l = cells.get(cell(x, z)); let b = 0; if (l) for (const p of l) { const d = Math.hypot(x - p[0], z - p[1]); if (d < p[2]) b = Math.max(b, p[3] * (1 - sstep(p[2] * 0.3, p[2], d))); } return b; } };
   };
 
-  // the ground's own grid beyond the verge (5 m): the same bare grus, and loose granite stones in it
+  // the ground's own grid beyond the verge (5 m) and the side roads' mouths laid on it: the same bare grus, and loose granite stones in it
   const banks = (ctx, o) => {
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
-    const gm = API.pkGMean, on = (v, o0) => Math.abs((v - o0) / 5 - Math.round((v - o0) / 5)) < 2e-4;
+    const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
     ctx.root.traverse(m => {
       const g = m.geometry, cv = g && g.attributes && g.attributes.cover; if (!cv || !g.attributes.steep) return;
       const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep;
       for (let v = 0; v < p.count; v++) {
-        if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z));
-        if (e) cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); else if (!on(x, G.x0) || !on(z, G.z0)) continue;
+        if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
+        if (e) { cv.setX(v, Math.max(cv.getX(v), e.st * e.g)); if (e.k === 3) outer.push([g.attributes, v]); } else if (on) net.set(gj * 1e5 + gi, [g.attributes, v]);
         const w = wa.at(x, z); let b = 0, st2 = 0;
         if (!e) { const near = o.near(x, z), i = near.i, d = near.d - P.vw; if (d > -6 && d < 17) { const ny = n.getY(v), si = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i] > 0 ? 1 : 0;
-          b = Math.max(bare(d, E.reach[si][i]), ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
+          b = Math.max(bare(d, E.reach[si][i]), !on || ny > 0.985 ? 0 : bank(x, z, d, Math.sqrt(1 - ny * ny) / ny)); st2 = stones(x, z, d, E.reach[si][i]); } }
         if (w > b) { b = w; st2 = 0.5 + 0.25 * nB(x / 6, z / 6); } if (b < 0.02 || Math.min(c.getX(v), c.getY(v), c.getZ(v)) * gm > 0.62) continue;
         const q = grus(x, y, z); c.setXYZ(v, lerp(c.getX(v), q[0] / gm, b), lerp(c.getY(v), q[1] / gm, b), lerp(c.getZ(v), q[2] / gm, b));
         cv.setXY(v, lerp(cv.getX(v), st2, b), cv.getY(v) * (1 - b));
       }
       c.needsUpdate = cv.needsUpdate = true;
     });
+    // the verge's outer row (a point every 2 m) ends on that grid (every 5 m): it takes over the grid's own colour, cover and light at its place, or a straight line shows all along it
+    for (const [a, v] of outer) {
+      const u = (a.position.getX(v) - G.x0) / 5, w = (a.position.getZ(v) - G.z0) / 5, i = Math.floor(u), j = Math.floor(w), f = u - i, h = w - j, B = net.get(j * 1e5 + i + 1), C = net.get((j + 1) * 1e5 + i), A = net.get(f + h < 1 ? j * 1e5 + i : (j + 1) * 1e5 + i + 1);
+      if (!A || !B || !C) continue; const wb = f + h < 1 ? f : 1 - h, wc = f + h < 1 ? h : 1 - f, mix = (n, k) => { const at = (q) => q[0][n].array[q[1] * q[0][n].itemSize + k]; return at(A) * (1 - wb - wc) + at(B) * wb + at(C) * wc; };
+      const q = [0, 1, 2].map(k => mix('color', k)); if (Math.min(...q) * gm > 0.5 || Math.min(a.color.getX(v), a.color.getY(v), a.color.getZ(v)) * gm > 0.62) continue;   // (snow stays as it is)
+      const n = [0, 1, 2].map(k => mix('normal', k)), L = Math.hypot(...n) || 1;
+      a.color.setXYZ(v, ...q); a.cover.setXY(v, mix('cover', 0), mix('cover', 1)); a.normal.setXYZ(v, n[0] / L, n[1] / L, n[2] / L); a.normal.needsUpdate = true;
+    }
   };
 
   const gr = World.ext.goreRob, wr = function (ctx, rid, o) {
