@@ -641,7 +641,7 @@
   }
 
   /* ---------------- the woods (the instanced trees of the world, from o.cull) ---------------- */
-  const HCELL = 12;
+  const HCELL = 12, VZET = { userData: {}, setMatrixAt() {}, instanceMatrix: {} };   // (VZET: the mesh of a tree taken away: nothing to cut)
   function woods(o) { const g = woodsGen(o, null); let r; do r = g.next(); while (!r.done); return r.value; }
   function* woodsGen(o, late) {   // (in slices when late is given: js/sfx-okolje.js, while the cars wait on the grid)
     const trees = new Map(), m4 = new THREE.Matrix4(), hOf = new Map(), w4 = new THREE.Matrix4(); let n = 0;
@@ -664,13 +664,15 @@
       }
       if (late && late()) yield;
     }
+    const P = (World.api.IChunks && World.api.IChunks.vzeta) || [];   // (1. 1. 2027, N1: a tree taken away on a track with a belt by the road, js/world.js ZALET, still counts here, one the belt put there does not, near: the glades stay where they were)
+    for (let q = 0; q < P.length; q += 2) { const key = Math.floor(P[q] / HCELL) + ',' + Math.floor(P[q + 1] / HCELL); let L = trees.get(key); if (!L) trees.set(key, L = []); L.push(P[q], P[q + 1], 0, VZET); }
     return { trees, n, cell: HCELL };
   }
   // the trees within r of (x, z): their count and the nearest's distance (fn: called for each, e.g. to take it out)
   function near(W, x, z, r, fn) {
     let cnt = 0, dmin = 1e9; const a0 = Math.floor((x - r) / HCELL), a1 = Math.floor((x + r) / HCELL), b0 = Math.floor((z - r) / HCELL), b1 = Math.floor((z + r) / HCELL);
     for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const L = W.trees.get(a + ',' + b); if (!L) continue;
-      for (let q = 0; q < L.length; q += 4) { const d = Math.hypot(L[q] - x, L[q + 1] - z); if (d < r && L[q + 3]) { cnt++; dmin = Math.min(dmin, d); if (fn) fn(L, q); } } }
+      for (let q = 0; q < L.length; q += 4) { const d = Math.hypot(L[q] - x, L[q + 1] - z); if (d < r && L[q + 3] && (fn || !(L[q + 3].userData.nov && L[q + 3].userData.nov.has(L[q + 2])))) { cnt++; dmin = Math.min(dmin, d); if (fn) fn(L, q); } } }
     return { cnt, dmin };
   }
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
