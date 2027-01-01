@@ -907,41 +907,45 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     for (const l of LIP) for (const q of [0, 1]) if (!seen.has(l) && ENDS.get(l.v[q].key).length === 1) walk(l, q);
     for (const l of LIP) if (!seen.has(l)) walk(l, 0);
     const SEAM = B.map(() => { const a = 0.45 + R() * 0.6; return [a, a + 0.5 + R() * 0.7]; });   // the bed's own seams, metres below its lip
-    // a block: O its outline from above [x, z, top, foot], the faces between its points q, q + 1 where vis[q], its edges worn by c
+    // a block: O its outline from above [x, z, top, foot, the ground's colour where its top runs out into the ground], the faces between its points q, q + 1 where vis[q], its edges worn by c
     const block = (C, O, vis, col, size, c) => {
       SIZE = size; const m = O.length, M = [0, 0, 0]; for (const p of O) { M[0] += p[0] / m; M[1] += (p[2] + p[3]) / m / 2; M[2] += p[1] / m; }
       const tri = (a, b, d, k, st) => { let nx = (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), nz = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]); const h = Math.hypot(nx, ny, nz); if (h < 1e-6) return;
         const sg = nx * (a[0] - M[0]) + ny * (a[1] - M[1]) + nz * (a[2] - M[2]) < 0 ? -1 : 1; nx *= sg / h; ny *= sg / h; nz *= sg / h;
-        for (const p of sg > 0 ? [a, b, d] : [a, d, b]) { const ex = p[0] - M[0], ey = p[1] - M[1], ez = p[2] - M[2], w = 0.24 / (Math.hypot(ex, ey, ez) || 1), q = p[3] * k; vert(C, p[0], p[1], p[2], nx * 0.76 + ex * w, ny * 0.76 + ey * w, nz * 0.76 + ez * w, col[0] * q, col[1] * q, col[2] * q, st); } };
-      const T = O.map((p, q) => { const w = c && (vis[q] || vis[(q + m - 1) % m]) ? c * 1.5 / (Math.hypot(M[0] - p[0], M[2] - p[1]) || 1) : 0; return [mix(p[0], M[0], w), p[2], mix(p[1], M[2], w), 1]; }), U = O.map((p) => [p[0], p[2] - c, p[1], 1]), F = O.map((p) => [p[0], p[3], p[1], 0.66]);
+        for (const p of sg > 0 ? [a, b, d] : [a, d, b]) { const ex = p[0] - M[0], ey = p[1] - M[1], ez = p[2] - M[2], w = 0.24 / (Math.hypot(ex, ey, ez) || 1), q = p[3] * k, g = p[4]; if (g) vert(C, p[0], p[1], p[2], 0, 1, 0, g[0], g[1], g[2], 0); else vert(C, p[0], p[1], p[2], nx * 0.76 + ex * w, ny * 0.76 + ey * w, nz * 0.76 + ez * w, col[0] * q, col[1] * q, col[2] * q, st); } };
+      const T = O.map((p, q) => { const w = c && (vis[q] || vis[(q + m - 1) % m]) ? c * 1.5 / (Math.hypot(M[0] - p[0], M[2] - p[1]) || 1) : 0; return [mix(p[0], M[0], w), p[2], mix(p[1], M[2], w), 1, p[4]]; }), U = O.map((p) => [p[0], p[2] - c, p[1], 1]), F = O.map((p) => [p[0], p[3], p[1], 0.66]);
       for (let q = 0; q < m; q++) if (vis[q]) { const e = (q + 1) % m; tri(F[q], U[q], U[e], 0.95, 0.85); tri(F[q], U[e], F[e], 0.95, 0.85); if (c) { tri(U[q], T[q], T[e], 1.08, 0.3); tri(U[q], T[e], U[e], 1.08, 0.3); } }
       for (let q = 1; q + 1 < m; q++) tri(T[0], T[q], T[q + 1], 1.06, 0.1);
       n++;
     };
     for (const [k, L] of lines) {
       const S = [0]; for (let q = 1; q < L.length; q++) S.push(S[q - 1] + Math.hypot(L[q].x - L[q - 1].x, L[q].z - L[q - 1].z)); const len = S[S.length - 1]; if (len < 0.9) continue;
-      const at = (s) => { let q = 1; while (q < S.length - 1 && S[q] < s) q++; const a = L[q - 1], b = L[q], t = cl((s - S[q - 1]) / Math.max(1e-6, S[q] - S[q - 1]), 0, 1), o = {}; for (const i of ['x', 'z', 'y', 'dx', 'dz', 'w', 'H', 'e', 'r', 'g', 'b']) o[i] = mix(a[i], b[i], t); const h = Math.hypot(o.dx, o.dz) || 1; o.dx /= h; o.dz /= h; return o; };
+      const at0 = (s) => { let q = 1; while (q < S.length - 1 && S[q] < s) q++; const a = L[q - 1], b = L[q], t = cl((s - S[q - 1]) / Math.max(1e-6, S[q] - S[q - 1]), 0, 1), o = {}; for (const i of ['x', 'z', 'y', 'dx', 'dz', 'w', 'H', 'e', 'r', 'g', 'b']) o[i] = mix(a[i], b[i], t); const h = Math.hypot(o.dx, o.dz) || 1; o.dx /= h; o.dz /= h; return o; };
+      // the blocks' fronts run on smoothly where the lip has a notch or a nose: each looks at the fronts up to 1.2 m to both sides of it
+      const at = (s) => { const o = at0(s), r = Math.min(1.2, s, len - s); if (r < 0.1) return o; let X = 0, Z = 0; for (const [d, f] of [[-1, 0.12], [-0.5, 0.25], [0, 0.26], [0.5, 0.25], [1, 0.12]]) { const p = d ? at0(s + d * r) : o; X += (p.x + p.dx * p.w - o.x) * f; Z += (p.z + p.dz * p.w - o.z) * f; }
+        const h = Math.hypot(X, Z); if (X * o.dx + Z * o.dz > 0.35 * o.w) { o.dx = X / h; o.dz = Z / h; o.w = h; } else o.w *= 0.5; return o; };
       const mid = at(len / 2), dm = A.vrNear(mid.x, mid.z).dd, far = dm > 24, worn = dm < 17, col = []; let run = R();
       // the columns: each [a, b, its blocks [depth of the top, of the foot, how far out, top open]]
       for (let s = R() * 0.5; s < len - 0.35;) {
         const q = []; for (let i = 0; i < 12; i++) q.push(R()); const gap = 0.02 + q[0] * 0.035, s1 = Math.min(len, s + (far ? 1.7 + q[1] * 2.2 : 0.6 + q[1] * 0.9 + q[2] * q[2] * 1.5)), a = at(s + gap), b = at(s1 - gap), E = Math.min(a.e, b.e), w = (a.w + b.w) / 2, H = (a.H + b.H) / 2; s = s1; run = mix(run, q[3], 0.5);
         if (E < 0.2 + q[4] * 0.16 || H < 0.35) { col.push(null); continue; }
-        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14)), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], step = Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (step: broken, its upper block well back; a column left out would bare the flat face behind it)
+        const fa = cl(a.w / w, 0.5, 1.6), fb = cl(b.w / w, 0.5, 1.6), lx = b.x - a.x, lz = b.z - a.z, nar = ((b.dx * fb - a.dx * fa) * lx + (b.dz * fb - a.dz * fa) * lz) / (lx * lx + lz * lz + 1e-6);   // (how much it narrows per metre outwards)
+        const u = Math.min(1.7, w * (0.58 + 0.34 * run + (q[6] - 0.5) * 0.14), nar < 0 ? -0.6 / nar : 9), Hv = Math.max(0.3, H * Math.min(1, u / w)), J = SEAM[k], bl = [], ds = [0], step = Hv > 0.55 && q[5] < (far ? 0.3 : 0.14);   // (step: broken, its upper block well back; a column left out would bare the flat face behind it)
         if (step) ds.push(Hv * (0.3 + 0.35 * q[8])); else if (J[0] + 0.3 < Hv && q[7] > (far ? 0.5 : 0.22)) ds.push(J[0] + (q[8] - 0.5) * 0.1); if (!step && J[1] + 0.35 < Hv && q[9] > (far ? 0.7 : 0.3)) ds.push(J[1] + (q[8] - 0.5) * 0.12);
         const kind = step ? 0.7 : q[10], up = (q[11] - 0.5) * 0.1 - (kind > 0.9 && ds.length < 2 ? H * 0.25 : 0);
         for (let i = 0; i < ds.length; i++) { if (!i && ds.length > 1 && kind > 0.84) continue; bl.push([ds[i] - (i ? 0 : up), i + 1 < ds.length ? ds[i + 1] + 0.04 : 9, u * (i + 1 < ds.length ? kind < 0.58 ? 0.94 + (q[8] - 0.5) * 0.1 : 0.4 + q[2] * 0.3 : 1), i]); }
-        col.push({ a, b, bl, q, u, w });
+        col.push({ a, b, bl, q, fa, fb });
       }
-      const front = (c, d) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2]; return -9; };
-      col.forEach((c, i) => { if (!c) return; const { a, b, q } = c, ti = TINT[Math.floor(q[6] * 5)];
+      const front = (c, d, f) => { if (!c) return -9; for (const o of c.bl) if (d >= o[0] && d < o[1]) return o[2] * c[f]; return -9; };
+      col.forEach((c, i) => { if (!c) return; const { a, b, q, fa, fb } = c, ti = TINT[Math.floor(q[6] * 5)];
         for (const [d0, d1, u, j] of c.bl) {
-          const dz = (q[7] - 0.5) * 0.12, P = (p, v, h) => [p.x + p.dx * v, p.z + p.dz * v, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.35 - q[9] * 0.5, BA = P(a, back, 0), BB = P(b, back, 0), FA = P(a, u + dz, (q[1] - 0.5) * 0.07), FB = P(b, u - dz, (q[2] - 0.5) * 0.07);
-          if (!j) for (const p of [BA, BB]) p[2] = Math.min(p[2], SKIN.h(p[0], p[1]) - 0.03);
+          const dz = (q[7] - 0.5) * 0.12, P = (p, v, h) => [p.x + p.dx * v, p.z + p.dz * v, p.y - d0 + h, 0], back = j ? Math.max(-0.2, u - 1.1) : -0.12 - q[9] * 0.2, BA = P(a, back, 0), BB = P(b, back, 0), FA = P(a, u * fa + dz, (q[1] - 0.5) * 0.07), FB = P(b, u * fb - dz, (q[2] - 0.5) * 0.07);
+          if (!j) for (const [p, o] of [[BA, a], [BB, b]]) { p[2] = Math.min(p[2], SKIN.h(p[0], p[1]) - 0.03); p[4] = [o.r, o.g, o.b]; }   // (the bench's earth runs out over the slab)
           for (const [p, y] of [[BA, a.y], [BB, b.y], [FA, a.y], [FB, b.y]]) p[3] = Math.min(d1 > 8 ? gH(p[0], p[1]) - 0.12 : y - d1, p[2] - 0.12);
-          const D = Math.min(d0 + 0.25, (d0 + Math.min(d1, 2.5)) / 2), O = [BA], vis = [front(col[i - 1], D) < u - 0.06], ch = (p, r, v) => [mix(p[0], r[0], v), mix(p[1], r[1], v), mix(p[2], r[2], v) - 0.015, mix(p[3], r[3], v)], cut = !far && q[0] < 0.42, v = 0.1 + q[5] * 0.22;
+          const D = Math.min(d0 + 0.25, (d0 + Math.min(d1, 2.5)) / 2), O = [BA], vis = [front(col[i - 1], D, 'fb') < u * fa - 0.06], ch = (p, r, v) => [mix(p[0], r[0], v), mix(p[1], r[1], v), mix(p[2], r[2], v) - 0.015, mix(p[3], r[3], v)], cut = !far && q[0] < 0.42, v = 0.1 + q[5] * 0.22;
           if (cut && q[0] < 0.21) { O.push(ch(FA, BA, v * 0.7), ch(FA, FB, v)); vis.push(true, true); } else { O.push(FA); vis.push(true); }
-          if (cut && q[0] >= 0.21) { O.push(ch(FB, FA, v), ch(FB, BB, v * 0.7)); vis.push(true, true); } else { O.push(FB); vis.push(front(col[i + 1], D) < u - 0.06); }
-          if (cut && q[0] >= 0.21) vis[vis.length - 1] = front(col[i + 1], D) < u - 0.06; O.push(BB); vis.push(false);
+          if (cut && q[0] >= 0.21) { O.push(ch(FB, FA, v), ch(FB, BB, v * 0.7)); vis.push(true, true); } else { O.push(FB); vis.push(front(col[i + 1], D, 'fa') < u * fb - 0.06); }
+          if (cut && q[0] >= 0.21) vis[vis.length - 1] = front(col[i + 1], D, 'fa') < u * fb - 0.06; O.push(BB); vis.push(false);
           const li = 0.93 + q[3] * 0.14 - (j ? 0.04 : 0), cc = [(a.r + b.r) / 2 * ti[0] * li, (a.g + b.g) / 2 * ti[1] * li, (a.b + b.b) / 2 * ti[2] * li];
           block(own((a.x + b.x) / 2, (a.z + b.z) / 2, (a.y + b.y) / 2 - d0), O, vis, cc, far ? 1.4 : 0.8, worn ? 0.05 + q[4] * 0.04 : 0);
         } });
