@@ -2341,7 +2341,7 @@ const Core = (function () {
     strega: [{ id: 'W', g: 0, lx: 0.3, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.76, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: 0.14, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: 0.14, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.31, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.31, lz: 1, k: 'QR' }],
     p206: [{ id: 'W', g: 0, lx: 0.31, lz: 0, k: 'W' }, { id: 'R', g: 1, lx: -0.81, lz: 0, k: 'R' }, { id: 'DL', g: 2, lx: -0.02, lz: -1, k: 'DL' }, { id: 'DR', g: 3, lx: -0.02, lz: 1, k: 'DR' }, { id: 'QL', g: 2, lx: -0.45, lz: -1, k: 'QL' }, { id: 'QR', g: 3, lx: -0.45, lz: 1, k: 'QR' }],
     muscle: [{ id: 'W', g: 0, lx: 0.11, lz: 0 }, { id: 'R', g: 1, lx: -0.63, lz: 0 }, { id: 'L', g: 2, lx: -0.13, lz: -1 }, { id: 'D', g: 3, lx: -0.13, lz: 1 }],
-    ev: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.27, lz: 0 }, { id: 'L', g: 2, lx: -0.08, lz: -1 }, { id: 'D', g: 3, lx: -0.08, lz: 1 }],
+    ev: [{ id: 'W', g: 0, lx: 0.32, lz: 0 }, { id: 'R', g: 1, lx: -0.35, lz: 0 }, { id: 'L', g: 2, lx: -0.08, lz: -1 }, { id: 'D', g: 3, lx: -0.08, lz: 1 }],
     truck: [{ id: 'W', g: 0, lx: 0.26, lz: 0 }, { id: 'R', g: 1, lx: -0.33, lz: 0 }, { id: 'L', g: 2, lx: 0, lz: -1 }, { id: 'D', g: 3, lx: 0, lz: 1 }],
   };
     for (const M of MODELS) if (SIPE11[M.id] && !M.panes) M.panes = SIPE11[M.id]; }
@@ -2758,15 +2758,16 @@ const Core = (function () {
   function wreckOf(c) {
     if (!c || !c.dmgMode) return null;
     const PT = partsOf(c.m), lost = Object.keys(c.lost || {}).filter(n => keptOff(PT[n])), d = (DLOG.get(c) || []).map(e => [r2(e.lx), r2(e.lz), r3(e.amt)]).filter(e => e[2] > 0);
-    const lo = (c.lightOut || []).map(v => v ? 1 : 0), wo = (c.winOut || []).map(v => v ? 1 : 0), rf = r2(c.roofDmg || 0);
-    const po = c.pane ? panesOf(c.m).filter((q, i) => c.pane.out[i] && !wo[q.g]).map(q => q.id) : [];   // (the panes out one by one, PANE: by their names; a whole group's are in wo)
+    const lo = (c.lightOut || []).map(v => v ? 1 : 0), PL = panesOf(c.m), Q = c.pane, rf = r2(c.roofDmg || 0);
+    const wo = Q && PL.length ? [0, 1, 2, 3].map(k => PL.some(q => q.g === k) && PL.every((q, i) => q.g !== k || Q.out[i]) ? 1 : 0) : (c.winOut || []).map(v => v ? 1 : 0);   // (a group with every pane of it out, as drawn: PANE)
+    const po = Q ? PL.filter((q, i) => Q.out[i] && !wo[q.g]).map(q => q.id) : [];   // (the panes out one by one: by their names; a whole group's are in wo)
     if (!(d.length || lost.length || lo.some(Boolean) || wo.some(Boolean) || rf > 0 || po.length)) return null;
     const w = { d, lo, wo, lost, rf }; if (po.length) w.po = po; return w;
   }
   function wreckWear(c, w) {
     const PT = partsOf(c.m);
     for (let k = 0; k < 4; k++) { if (w.lo && w.lo[k]) c.lightOut[k] = 1; if (w.wo && w.wo[k]) c.winOut[k] = 1; }
-    if (Array.isArray(w.po) && w.po.length) { const PL = panesOf(c.m), Q = c.pane && c.pane.out.length === PL.length ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }); PL.forEach((q, i) => { if (w.po.indexOf(q.id) >= 0) Q.out[i] = 1; }); }
+    const PL = panesOf(c.m), Q = paneQ(c, PL); PL.forEach((q, i) => { if (w.wo && w.wo[q.g] || Array.isArray(w.po) && w.po.indexOf(q.id) >= 0) Q.out[i] = 1; });
     c.roofDmg = Math.max(c.roofDmg || 0, clamp(num(w.rf), 0, 1));
     for (const n of Array.isArray(w.lost) ? w.lost : []) if (keptOff(PT[n])) c.lost[n] = 1;   // (no c.detach: no piece on the road)
   }
@@ -4548,8 +4549,8 @@ const Core = (function () {
     // hit grows with its length, so the wheels of a long one, far in from its corners, still feel it)
     const kx = [hl, hl, -hl, -hl], kz = [-hw, hw, -hw, hw], fo = kitParts(M) ? 1.6 * clamp(M.len / 4.4, 1, 1.5) : 1.6;
     for (let k = 0; k < 4; k++) { const wg = Math.max(0, 1 - Math.hypot(lx - kx[k], lz - kz[k]) / fo); c.cd[k] = Math.min(1, c.cd[k] + amt * wg * 1.8); if (c.cd[k] >= 0.16) c.lightOut[k] = 1; }
-    if (zone < 2) { const k0 = zone * 2; if (!c.lightOut[k0] && !c.lightOut[k0 + 1]) c.lightOut[k0 + (lz < 0 ? 0 : 1)] = 1;   // (a knock on the front or the rear: at least one of that end's lamps, the nearer one, broken at the first)
-      if (!(c.lamp1 & (3 << k0))) c.lamp1 = (c.lamp1 | 0) | (1 << (k0 + (lz < 0 ? 0 : 1))); }   // (lamp1: that first knock's nearer lamp, bit k, whatever broke before (a side knock's corner); the renderer of a car with its own damage table breaks it too, xTabHit)
+    if (zone < 2) { const k0 = zone * 2, big = amt * hitsOf(M) >= PANE.lamp; if (big || !c.lightOut[k0] && !c.lightOut[k0 + 1]) c.lightOut[k0 + (lz < 0 ? 0 : 1)] = 1;   // (a knock on the front or the rear: at least one of that end's lamps, the nearer one, broken at the first; a big one, PANE.lamp, always breaks the nearer one: P23)
+      if (big || !(c.lamp1 & (3 << k0))) c.lamp1 = (c.lamp1 | 0) | (1 << (k0 + (lz < 0 ? 0 : 1))); }   // (lamp1: that first knock's nearer lamp, bit k, whatever broke before (a side knock's corner); the renderer of a car with its own damage table breaks it too, xTabHit)
     // windows shatter when their side of the car is badly hit (all of them in a total wreck); the roof sags as the car gets battered
     const WIN = [0.55, 0.55, 0.42, 0.42];
     for (let k = 0; k < 4; k++) if (!c.winOut[k] && (c.dz[k] >= WIN[k] || c.dmg >= 0.92)) c.winOut[k] = 1;
@@ -4583,59 +4584,57 @@ const Core = (function () {
   // A vehicle with no glass at all (a kart, an open single-seater: no glass triangle on its body) says so with an empty list, sipe: []
   // (#2098 K219): no pane, none counted (c.pane.n stays 0), no group out for the garage's list or the sounds (paneG), whatever its zones'
   // damage wrote into c.winOut (that old state stays as it was, to the last bit: nothing draws it there).
-  // A big knock (one of PANE.big mean knocks of that model or more, hitsOf) breaks exactly one whole pane more, the one nearest to the blow,
-  // however far the damage has come, up to the knock that has to take the rest (below); by the
-  // damage alone the wear a car starts with breaks them one by one from PANE.d0 to PANE.d1 of it, all of them by then: before the traffic's
-  // wreck at 75 % (PM_WRECK), the windows' old 92 % and the wreck's 96 %; for the knocks see below. A wheel torn off (the end of the
-  // race, detachPart): the panes still whole go with that blow. The user's, 24. 12. 2026 (#2098, 8018473883): »šipe = vse razbite en udarec pred
-  // uničenjem (ne z istim udarcem)«: a blow that leaves the vehicle within one more like it of PANE.end (the damage a wheel can come off from,
-  // WRULE.d1; under the traffic's wreck, PM_WRECK) breaks all the panes still whole, so the blow that ends it finds none.
-  // The user's, 25. 12. 2026 (#2308, 8071736633): so too when the blow that ends it is a harder one than those before: a car knocked to within
-  // one very hard blow of PANE.end (PANE.hard mean knocks, about a quarter of the vehicle: docs/sipe-tabela.md), or one like the hardest it has
-  // had (c.pane.s) where that was harder still, has no pane whole any more. So several at once go with that one knock only, and only where the
-  // blows were too hard, so too few, for one pane each; after a blow harder than PANE.hard already with the next big knock past PANE.from of the
-  // damage, when the panes still whole are more than the blows like it that can still come. Many small knocks, a hard landing too, break them on
-  // the way there, never before PANE.from of the damage and never more at once than the rest spread evenly over the knocks like that one still
-  // to come: one, while those are enough. What no rule can do: a blow harder than PANE.hard and than every one before it (the first of all,
-  // say) that ends the vehicle: the panes still whole go with it.
+  // A big knock (one of PANE.big mean knocks of that model or more, hitsOf) breaks exactly one whole pane more, the one nearest to the blow.
+  // The user's, 1. 1. 2027 (P23; it takes the place of the rules of 24. and 25. 12. 2026): »sipe naj pokajo s trki da da pocasi dokler ni avto
+  // popolnoma unicen ne pocijo ze vse sipe«. So the panes go one by one: no blow, however hard, takes more than one of them, and the last whole
+  // one stays in as long as the vehicle is not destroyed. Destroyed: PANE.end of the damage (the wreck, wreckCheck), a wheel torn off
+  // (detachPart), the traffic's wreck (PM_WRECK, _dent): the blow that does it takes all the panes still whole. The one exception: a vehicle
+  // with a single pane (or two, its first) loses it at the first big knock (»ob prvem večjem trku poči vsaj ena šipa«).
+  // Small knocks, a hard landing too: by the damage alone, from PANE.from of it, all but the last by PANE.d1, never more than one a knock; the
+  // wear a car starts with: from PANE.d0 to PANE.d1.
   // Every real touch between them: paneHit, below.
-  // A group broken the old way (c.winOut): all its panes
-  const PANE = { big: 3, hard: 25, d0: 0.5, d1: 0.72, end: 0.7, from: 0.3, v: 3, one: 0.35 };
+  // lamp: a knock this big on an end always breaks that end's nearer lamp (applyDamage); a big one on an end takes that end's own glass first
+  // (the windscreen, the rear window), then the nearest ones (P23)
+  // c.winOut, the old groups by their zone's damage, breaks no pane any more: only a car object without a pane list of its own (the garage's) is
+  // drawn by it
+  const PANE = { big: 3, lamp: 3, d0: 0.5, d1: 0.72, from: 0.3, end: 0.96, v: 3, one: 0.35 };
   const PANES0 = [{ id: 'W', g: 0, lx: 0.3, lz: 0 }, { id: 'R', g: 1, lx: -0.6, lz: 0 }, { id: 'L', g: 2, lx: -0.1, lz: -1 }, { id: 'D', g: 3, lx: -0.1, lz: 1 }];
   const panesOf = (M) => (M && M.panes) || PANES0;
   // the four old groups as the eye has them: a group with a pane out (the garage's list of the damage, the sounds)
-  const paneG = (c) => { if (!panesOf(c.m).length) return [0, 0, 0, 0]; const g = [0, 0, 0, 0].map((v, k) => c.winOut && c.winOut[k] ? 1 : 0); if (c.pane) panesOf(c.m).forEach((q, i) => { if (c.pane.out[i]) g[q.g] = 1; }); return g; };
+  const paneG = (c) => { const PL = panesOf(c.m); if (!PL.length) return [0, 0, 0, 0]; return [0, 1, 2, 3].map(k => c.pane ? (PL.some((q, i) => q.g === k && c.pane.out[i]) ? 1 : 0) : c.winOut && c.winOut[k] ? 1 : 0); };
+  const paneQ = (c, PL) => c.pane && c.pane.out.length === PL.length ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 });
+  const paneMax = (n) => Math.max(1, n - 1);   // (the most panes out while the vehicle is not destroyed)
   function paneStep(c, amt, lx, lz) {
-    const PL = panesOf(c.m), n = PL.length, Q = c.pane && c.pane.out.length === n ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }), po = Q.out;
+    const PL = panesOf(c.m), n = PL.length, Q = paneQ(c, PL), po = Q.out;
     if (!n) return;   // (no glass at all: nothing to break, nothing counted)
-    let out = 0; for (let i = 0; i < n; i++) { if (!po[i] && c.winOut[PL[i].g]) po[i] = 1; if (po[i]) out++; }
-    const hits = hitsOf(c.m), hard = PANE.hard / hits, H = PANE.end - hard, hi = amt > 0 ? H : PANE.d1, lo = amt > 0 ? Math.max(PANE.from, H - PANE.d1 + PANE.d0) : PANE.d0;   // (H: a very hard blow short of the end; the wear, amt 0: d0 to d1)
-    const S = amt > 0 ? (Q.s = Math.max(Q.s || 0, amt)) : 0;   // (the hardest blow so far)
-    let need = Math.ceil(n * clamp((c.dmg - lo) / (hi - lo), 0, 1) - 1e-9);   // (by the damage alone)
-    if (amt > 0) need = Math.min(need, out + Math.ceil((n - out) / (1 + Math.ceil(Math.max(0, H - c.dmg) / amt))));   // (a small knock, a landing: at most the rest spread evenly over the knocks like it still to come up to H, this one too)
-    if (lx != null && amt * hits >= PANE.big) { Q.n++; need = S > hard + 1e-9 && c.dmg > PANE.from + 1e-9 && n - out > 1 + Math.ceil(Math.max(0, PANE.end - S - c.dmg) / S - 1e-6) ? n : Q.one ? out : out + 1; }   // (a big one: exactly one more, the touch's own pane, paneHit, is that one; after one harder than a very hard one: all, where the blows like it still to come are too few)
-    if (c.dmg + (amt > 0 ? Math.max(S, hard) + 1e-9 : 0) >= PANE.end) need = n;   // (one more like the hardest so far, or a very hard one, could be its last: none whole after this one)
-    if (need > n) need = n;
+    const big = lx != null && amt * hitsOf(c.m) >= PANE.big; if (big) Q.n++;
+    if (c.dmg >= PANE.end) { po.fill(1); return; }   // (destroyed: none whole)
+    let out = 0; for (let i = 0; i < n; i++) if (po[i]) out++;
+    const lo = amt > 0 ? PANE.from : PANE.d0;
+    let need = big ? out + 1 : Math.ceil(n * clamp((c.dmg - lo) / (PANE.d1 - lo), 0, 1) - 1e-9);   // (a small knock, a landing, the wear: by the damage alone)
+    if (amt > 0) need = Math.min(need, Q.one ? out : out + 1);   // (one a blow; the touch's own pane, paneHit, is that one)
+    need = Math.min(need, paneMax(n));
     const u = lx != null ? lx / (c.m.len * 0.5) : 0, w = lx != null ? lz / (c.m.wid * 0.5) : 0;
-    while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : PL[i].h ? Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h) : Math.hypot(PL[i].lx - u, PL[i].lz - w); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
+    const eg = big && Math.abs(u) >= Math.abs(w) ? (u >= 0 ? 0 : 1) : -1;   // (a big one on an end: that end's own glass goes first, the windscreen or the rear window, not the nearer side pane; as many panes as ever: P23)
+    while (out < need) { let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = lx == null ? i : Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h || 0) + (eg >= 0 && (PL[i].g !== eg || PL[i].h) ? 9 : 0); if (e < bd) { bd = e; b = i; } } po[b] = 1; out++; }
   }
   // EVERY REAL TOUCH (#2406, 30. 12. 2026; the user's: »vsak trk naj poči skoraj vsaj ena sipa ... se naj takoj že po prvem trku razbije zadnja sipa
   // vozniku, kateremu sem se zabil v rit, in meni sprednja sipa«). The looks only, as all of PANE: c.pane alone is written. A touch that closes at
   // PANE.v m/s or more (less: a rub) breaks one whole pane, on the side it comes from (the struck face's own group first, then the nearest).
   // One crash is many steps: what follows within PANE.one s of the last such touch is the same crash and breaks no more by this rule. Two
   // vehicles (car: 1), nose to tail or nose to nose: the windscreen of the one, the rear window of the other (a twin rear door's both) at once,
-  // whatever touched them just before. nx, nz: the way of the push, where it is known. Returns 1 when it broke one.
+  // whatever touched them just before. The last whole pane stays in here too (PANE). nx, nz: the way of the push, where it is known. Returns 1 when it broke one.
   // knockP: a knock with it: the pane goes first, so a big knock (paneStep) finds its one pane already out (Q.one) and breaks no second
   let _paneT = 0;   // (the races' clock, Race.step: only the time between two touches is read)
   function paneHit(c, v, lx, lz, car, nx, nz) {
     if (!(v >= PANE.v) || !c.dmgMode || !pitDm(c)) return 0;
-    const PL = panesOf(c.m), n = PL.length, Q = c.pane && c.pane.out.length === n ? c.pane : (c.pane = { out: PL.map(() => 0), n: 0 }), po = Q.out; if (!n) return 0;
+    const PL = panesOf(c.m), n = PL.length, Q = paneQ(c, PL), po = Q.out; if (!n) return 0;
     const same = Q.t !== undefined && _paneT - Q.t < PANE.one; Q.t = _paneT;
     const u = lx / (c.m.len * 0.5), w = lz / (c.m.wid * 0.5), f = nx === undefined ? NaN : Math.abs(nx * Math.cos(c.h) + nz * Math.sin(c.h)), end = f > 0.75 || !(f < 0.65) && Math.abs(u) >= Math.abs(w);
-    const g = end ? (u >= 0 ? 0 : 1) : w < 0 ? 2 : 3; let k = 0;
-    for (let i = 0; i < n; i++) if (!po[i] && c.winOut[PL[i].g]) po[i] = 1;
-    if (car && end) for (let i = 0; i < n; i++) if (!po[i] && PL[i].g === g && !PL[i].h) { po[i] = 1; k = 1; }
-    if (k || same || car === 2 && !PL.some(q => q.g === g)) return k;   // (2, the traffic's bus or truck: no glass on the side struck, a box's tail: none of the cab's far ahead)
+    const g = end ? (u >= 0 ? 0 : 1) : w < 0 ? 2 : 3; let k = 0, out = 0;
+    for (let i = 0; i < n; i++) if (po[i]) out++;
+    if (car && end) for (let i = 0; i < n; i++) if (out < paneMax(n) && !po[i] && PL[i].g === g && !PL[i].h) { po[i] = 1; out++; k = 1; }
+    if (k || same || out >= paneMax(n) || car === 2 && !PL.some(q => q.g === g)) return k;   // (2, the traffic's bus or truck: no glass on the side struck, a box's tail: none of the cab's far ahead)
     let b = -1, bd = Infinity; for (let i = 0; i < n; i++) { if (po[i]) continue; const e = Math.hypot(PL[i].lx - u, PL[i].lz - w, PL[i].h || 0) + (PL[i].g === g && !PL[i].h ? 0 : 9); if (e < bd) { bd = e; b = i; } }
     if (b >= 0) po[b] = 1;
     return b >= 0 ? 1 : 0;
@@ -7570,12 +7569,13 @@ const Core = (function () {
         if (amt >= PM_WRECK) { const PT = partsOf(c.m);   // (one hit that alone wrecks it, at a wheel: that wheel off, however far from the corner it is, as a long van's)
           for (const n of WHEELS) if (PT[n] && !c.lost[n] && Math.hypot(lx - PT[n].lx * c.m.len / 2, lz - PT[n].lz * c.m.wid / 2) < PM_WHEEL) detachPart(c, n, PT[n]); }
         v.dmg = c.dmg; for (let k = 0; k < 4; k++) D[k] = c.dz[k];
+        if (v.dmg >= PM_WRECK) c.pane.out.fill(1);   // (destroyed, the traffic's way: no pane whole, PANE)
         if (WHEELS.some(n => c.lost[n])) { if (v.st === 0) this._knock(v); v.wreck = 1; }
         else if (v.st === 0 && c.detach.length > nd) v.hb = 6; }   // (too heavy to be knocked off its lane, a part of it off: the driver brakes hard, stands 6 s with the hazard lights on, as a knocked one, and drives on)
       else { const zone = Math.abs(lx) * v.wid >= Math.abs(lz) * v.len ? (lx >= 0 ? 0 : 1) : (lz < 0 ? 2 : 3);   // (as applyDamage's zones)
         v.dmg = Math.min(1, (v.dmg || 0) + amt); D[zone] = Math.min(1, D[zone] + amt * 1.7); }
-      if (big) { let q = c; if (!q) { q = shell(); if (paneHit(q, imp, lx, lz, pn)) q.pane.one = 1; v.pnT = q.pane.t; paneStep(q, amt, lx, lz); }   // (without a Car: its panes alone)
-        this._panesOut(v, q, amt * hitsOf(M) >= PANE.big || v.dmg >= PANE.from, lx * v.wid >= Math.abs(lz) * v.len); }
+      if (big) { let q = c; if (!q) { q = shell(); if (paneHit(q, imp, lx, lz, pn)) q.pane.one = 1; v.pnT = q.pane.t; paneStep(q, amt, lx, lz); if (v.dmg >= PM_WRECK) q.pane.out.fill(1); }   // (without a Car: its panes alone)
+        this._panesOut(v, q, amt * hitsOf(M) >= PANE.big || v.dmg >= PANE.from, v.dmg >= PM_WRECK || lx * v.wid >= Math.abs(lz) * v.len); }
       if (v.dmg >= PM_WRECK && !v.wreck) { if (v.st === 0) this._knock(v); v.wreck = 1; }
     }
     // a bus or a truck struck in its face (the user's choice: the low half of its front stove in, seen from the chase camera too, its
@@ -7590,7 +7590,7 @@ const Core = (function () {
       const U = v.ud || (v.ud = [0, 0, 0, 0]); if (u > U[0]) { U[0] = u; U[1] = clamp(lz / (v.wid / 2), -1, 1); U[2] = KR ? 1 : 0; }
     }
     // a bus's or a truck's panes out after a knock, v.pn: [the panes of its list (PM_GEN) out, a bit each; those the renderer has let fall; the windscreen cracked, still in]: the Car's
-    // (PANE: one a big knock) and those the dent in its face takes in Realistična (v.ud, PM_UDG), the two one list: the next big knock breaks one that is
+    // (PANE: one a big knock) and those the dent in its face takes in Realistična (v.ud, PM_UDG; never the last whole one), the two one list: the next big knock breaks one that is
     // still whole. They stay out when its Car goes to another vehicle. The windscreen is laminated glass (two panes on a plastic film: cracked, it holds
     // in its frame): a light touch only cracks it (v.pn[2], PM_UCR), a big knock (PANE.big, or the dent above), in the face
     // once it is cracked, takes it out; the
@@ -7598,9 +7598,10 @@ const Core = (function () {
     _panesOut(v, q, hard, front) {
       const U = v.ud, ud = U && U[2] > 0 && U[0] >= PM_UDG; if (!q && !ud) return;
       const N = v.pn || (v.pn = [0, 0, 0]), c = q || v.car, po = c && c.pane && c.pane.out;
-      panesOf(PM_GEN[v.p]).forEach((p, i) => {
+      const PL = panesOf(PM_GEN[v.p]), whole = (i) => !((N[0] | N[2]) >> i & 1) && !(po && po[i]);
+      PL.forEach((p, i) => {
         if (p.id === 'W' && po && po[i] && !ud && !(N[0] >> i & 1) && (!hard || N[2] >> i & 1 && !front)) { N[2] |= 1 << i; const E = v.ud || (v.ud = [0, 0, 0, 0]); E[0] = Math.max(E[0], PM_UCR); return; }
-        if (po && po[i] || ud && (p.id === 'W' || p.id === 'VL' && U[1] < -0.3 || p.id === 'VD' && U[1] > 0.3)) { N[0] |= 1 << i; if (po) po[i] = 1; } });
+        if (po && po[i] || ud && !(whole(i) && PL.every((_, j) => j === i || !whole(j))) && (p.id === 'W' || p.id === 'VL' && U[1] < -0.3 || p.id === 'VD' && U[1] > 0.3)) { N[0] |= 1 << i; if (po) po[i] = 1; } });
     }
     _pmSync(v) {   // its Car where the vehicle is (the last place as its previous one: the renderer draws it between the two); its pieces off onto the road
       const c = v.car; if (!c) return;

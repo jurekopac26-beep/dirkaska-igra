@@ -117,7 +117,7 @@ try {
         const loose = snap('chase', true), l34r = look(-1, 1), nLoose = Object.keys(Render.viewOf(P).kit ? Render.viewOf(P).kit.ajar : {}).length;
         R.repairCar(P); for (let k = 0; k < 4; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }
         for (const [x, z] of [[0.9, -1], [0.5, -1], [-0.2, -1], [-0.7, -1], [-1, 0.4], [-1, -0.5], [0.3, 1], [-0.5, 1], [1, 0.3]]) Core.applyDamage(P, 0.02, x * hl, z * hw);   // (dents and scrapes where it was hit)
-        P.dmg = 0.86; P.dz = [1, 0.48, 0.8, 0.5]; P.cd = [1, 0.3, 0.5, 0.4]; P.lightOut = [1, 0, 1, 1]; P.winOut = [1, 0, 1, 0]; P.roofDmg = 0.5;
+        P.dmg = 0.86; P.dz = [1, 0.48, 0.8, 0.5]; P.cd = [1, 0.3, 0.5, 0.4]; P.lightOut = [1, 0, 1, 1]; P.winOut = [1, 0, 1, 0]; if (P.pane) Core.panesOf(P.m).forEach((q, i) => { P.pane.out[i] = P.winOut[q.g]; }); P.roofDmg = 0.5;
         for (const n in PT) if (!P.lost[n] && (PT[n].wh != null ? PT[n].wh === 0 : P.dz[PT[n].z] >= PT[n].th)) Core.detachPart(P, n, PT[n]);
         still(1.6); for (let k = 0; k < 90; k++) { still(1 / 60); Render.frame(1 / 60, 1, P, 'chase', {}); }   // (1.5 s drawn: the burst of bits and sparks over, the smoke there, the fire burning)
         const wreck = snap('chase', true), w34 = look(1, -1), w34r = look(-1, 1);
