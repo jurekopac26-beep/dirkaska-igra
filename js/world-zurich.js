@@ -954,7 +954,7 @@
       const W = S.hw + S.lim, E = S.L - 0.5, p = {}, B = S.side > 0 ? T.br : T.bl;
       const pt = (t, u, y) => { T.stubPt(S.k, clamp(t, 0, S.L - 0.01), p); const e = Math.max(0, t - S.L + 0.01), X = p.x, Z = p.z, tx = p.tx, tz = p.tz; return [X + tx * e - tz * u, swY(S, t, clamp(u, -S.hw, S.hw)) + y, Z + tz * e + tx * u]; };
       const past = (t, u) => { const c = pt(t, u, 0), i = T.nearestIdx(c[0], c[2]); return ((c[0] - T.px[i]) * T.nx[i] + (c[2] - T.pz[i]) * T.nz[i]) * S.side > B[i] + 0.1; };
-      for (const sd of [1, -1]) { let t0 = 0; while (t0 < E && !past(t0, sd * W)) t0 += 0.25; const n = Math.max(1, Math.round((E + 0.5 - t0) / 2)), dt = (E + 0.5 - t0) / n, lo = [];
+      for (const sd of [1, -1]) { let t0 = 0; while (t0 < E && !(past(t0, sd * (W + 0.1)) && past(t0, sd * (W + 0.6)))) t0 += 0.25; const n = Math.max(1, Math.round((E + 0.5 - t0) / 2)), dt = (E + 0.5 - t0) / n, lo = [];
         const sec = (t) => [pt(t, sd * (W + 0.1), -0.4), pt(t, sd * (W + 0.1), 0.82), pt(t, sd * (W + 0.6), 0.82), pt(t, sd * (W + 0.6), -0.4)];
         for (let a = 0; a < n; a++) lo.push([0, 0.5, 1].some(f => { const c = pt(t0 + (a + f) * dt, sd * (W + 0.35), 0); return railsAt(c[0], c[2]).some(r => railD(c[0], c[2], r) < 1.8); }));   // (a track passes there)
         for (let a = 0; a < n; a++) { const ta = t0 + a * dt; if (lo[a]) { sillAt(g, (f, o, y) => pt(ta + f * dt, sd * (W + o), y)); continue; }
@@ -1114,10 +1114,10 @@
     });
 
     // the funicular's bridge over the road at Central: OSM's line, its heights over the road from swisstopo's surface and terrain models (the bed 8.3 m over the road's middle, 4 m wide, rising a quarter), out of the lower
-    // station's wall and up to the hill behind the upper street; the supports stand behind the fences. FUN: points along the deck, for the trees to keep off it
+    // station's wall and up to the hill behind the upper street; the supports stand behind the fences (the deck's two short pieces at the left fence: it passes 4.2 m over the road there). FUN: points along the deck, for the trees to keep off it
     const FUN = [];
     { const k = nrNear(-75.9, -1264.3).i, y0 = k < 0 ? 0 : T.hy[k], ST = [0.33, 0.37, 0.35], SL = [0.44, 0.47, 0.43], DK = [0.17, 0.185, 0.185], RL = [0.5, 0.5, 0.51], SN = [0.5, 0.485, 0.45], SD = [0.56, 0.545, 0.51];
-      const L = [[-99, -1264, 1.7], [-91, -1264, 4.1], [-85, -1264, 6], [-76, -1264, 8.3], [-70, -1264, 9.7], [-61, -1264, 11.4], [-42, -1265, 13.5], [-24.8, -1270.3, 15.3], [-9, -1275.1, 17]], n = L.length;
+      const L = [[-99, -1264, 1.7], [-91, -1264, 4.1], [-89, -1264, 4.73], [-87.6, -1264, 5.18], [-85, -1264, 6], [-76, -1264, 8.3], [-70, -1264, 9.7], [-61, -1264, 11.4], [-42, -1265, 13.5], [-24.8, -1270.3, 15.3], [-9, -1275.1, 17]], n = L.length;
       const NV = L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
       const at = (i, o, y) => [L[i][0] + NV[i][0] * o, y0 + L[i][2] + y, L[i][1] + NV[i][1] * o];
       // a bar along the deck from point i to the next: its middle o to the side, w wide, from ya to yb over the bed
