@@ -1315,7 +1315,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
         let q = cut(cut(cut(cut(p, 0, ax, 1), 0, ax + c, -1), 1, az, 1), 1, az + c, -1); q = q.filter((v, i) => { const w = q[(i + 1) % q.length]; return Math.hypot(v[0] - w[0], v[1] - w[1]) > 1e-3; });
         if (q.length < 3) return;
         const v0 = B.pos.length / 3;
-        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; B.nor.push([B.pos.length / 3, dip(x, z, 0.8, 0), 0.8, dip(x, z, 0, 0.8)]); B.pu[B.pos.length / 3] = [free ? Math.min(9, segsP(free, x, z)) : 9, 1, 3, 0]; B.pos.push(x, liftOf(x, z), z); B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
+        for (const [x, z] of q) { const t = aisle ? Math.max(0, 1 - segs(aisle.l, x, z) / 4.5) : 0, k = 0.86 + 0.16 * H(x, z) + 0.14 * t; B.nor.push([B.pos.length / 3, dip(x, z, 0.8, 0), 0.8, dip(x, z, 0, 0.8)]); B.pu[B.pos.length / 3] = [free ? Math.min(9, segsP(free, x, z)) : 9, aisle ? 0 : 1, 3, 0]; B.pos.push(x, liftOf(x, z), z); B.col.push(...tint(0.51 * k, 0.485 * k, 0.44 * k)); B.uv.push(x / 4, -z / 4); }
         for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(q.map(v => new THREE.Vector2(v[0], v[1])), [])) { const [A, Q, D] = [q[a], q[b], q[d]], up = (Q[1] - A[1]) * (D[0] - A[0]) - (Q[0] - A[0]) * (D[1] - A[1]) > 0; B.idx.push(v0 + a, v0 + (up ? b : d), v0 + (up ? d : b)); } };
       // (by the road a cell in quarters, down to 0.4 m, where the drawn ground still stands through it: the verge's outer lip and the ditch are narrower than a cell)
       const fine = (ax, az, c, lv) => {
@@ -1348,20 +1348,22 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;\nvarying vec4 vPu;\nvarying vec2 vPx;').replace('#include <color_fragment>', `#include <color_fragment>
 	{	vec4 md = texture2D( bgT, vec2( vPx.y, - vPx.x ) * 0.071 ), a = texture2D( bgT, vPx * 0.25 ), h = texture2D( bgT, vPx.yx * 0.61 + 0.37 );
 		vec3 c = vColor * vec3( 0.52, 0.475, 0.405 ); float e = 1.0;
-		if ( vPu.z > 2.5 ) {   // (a lay-by's or a car park's gravel: its rim ragged, stones and turf mixed along it)
-			e = vPu.x + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.7 + ( 0.36 - a.r ) * 0.6 - 0.3;
-			if ( e < 0.0 ) discard;
-			c = mix( vec3( 0.3, 0.31, 0.2 ), c * vec3( 1.04, 1.0, 0.93 ), smoothstep( 0.0, 0.7, e + ( h.g - 0.45 ) * 0.5 ) ) * ( 0.8 + 0.4 * md.a );
+		if ( vPu.z > 2.5 ) {   // (a lay-by's or a car park's loose gravel: ragged and earthy along its rim, tufts standing through it there; vPu.y = 1: two wheel tracks of packed grit along a lay-by)
+			e = vPu.x - 0.1 + ( md.a - 0.5 ) * 1.5 + ( h.a - 0.5 ) * 0.8 + ( 0.35 - a.r ) * 1.3 + ( a.a - 0.5 ) * 0.6;
+			float w = 1.0 - smoothstep( 0.1, 1.6, e ), t = vPu.x + ( a.a - 0.5 ) * 0.5 + ( h.a - 0.5 ) * 0.25;
+			if ( e < 0.0 || a.r * 0.6 + a.a * 0.5 + h.r * 0.3 > 0.84 - 0.3 * w ) discard;
+			t = ( 1.0 - smoothstep( 0.16, 0.5, min( abs( t - 1.2 ), abs( t - 2.8 ) ) ) ) * smoothstep( 0.2, 0.5, md.a ) * vPu.y;
+			c = mix( mix( vec3( 0.475, 0.445, 0.365 ), vec3( 0.385, 0.365, 0.31 ), t * 0.9 ), vec3( 0.34, 0.32, 0.21 ), w * 0.5 ) * mix( 0.2 + 1.5 * a.g + 1.25 * h.g, 0.74 + 0.5 * a.g + 0.4 * h.g, t ) * ( 0.8 + 0.4 * md.a );
+			c = mix( c, vec3( 0.52, 0.515, 0.49 ) * ( 0.55 + 1.5 * a.g ), 0.85 * smoothstep( 0.5, 0.62, md.g ) * ( 1.0 - 0.8 * t ) ) * vColor.g * 1.05;
 		} else if ( vPu.z > 0.5 ) {
 			float n = ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.3 + ( 0.36 - a.r ) * 0.55, u = abs( vPu.x );
 			e = vPu.z > 1.5 ? 0.36 * vPu.y - abs( u - 0.8 * vPu.y ) + n * 0.8 : vPu.y - u + n;
 			e = max( e, 1.55 * vPu.y * smoothstep( 0.15, 0.7, vPu.w ) - u + n * 1.25 );
 			if ( vPu.w > 1.001 ) e = min( e, 0.35 - ( vPu.w - 1.0 ) + n );
 			if ( e < 0.0 ) discard;
-			c = mix( vec3( 0.3, 0.32, 0.2 ), c, smoothstep( 0.0, 0.2, e ) );
-		}
-		c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.5 );
-		c *= ( 0.5 + 0.75 * a.g + 0.95 * h.g ) * ( 0.86 + 0.28 * md.a );
+			if ( e < 0.16 && a.r * 0.6 + a.a * 0.5 + h.r * 0.3 > 0.72 ) discard;   // (single tufts in the rim)
+			c = mix( vec3( 0.33, 0.315, 0.2 ), c * vec3( 1.06, 1.0, 0.87 ), smoothstep( 0.0, 0.26, e ) ) * ( 0.4 + 1.0 * a.g + 1.1 * h.g ) * ( 0.8 + 0.4 * md.a );   // (trodden earth and fine grit, warm: not a strip of concrete)
+		} else c = mix( vec3( dot( c, vec3( 0.3, 0.59, 0.11 ) ) ), c, 0.5 ) * ( 0.5 + 0.75 * a.g + 0.95 * h.g ) * ( 0.86 + 0.28 * md.a );
 		diffuseColor.rgb = diffuse * mix( c, vec3( 0.7, 0.735, 0.78 ) * ( 0.78 + 0.26 * h.g + 0.22 * md.a ), bgW * ( vPu.z > 0.5 && vPu.z < 2.5 ? 0.7 + 0.25 * smoothstep( 0.0, 0.2, e ) : 0.86 ) );   // (winter: trodden snow)
 	}`);
     };
