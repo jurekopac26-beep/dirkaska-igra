@@ -162,3 +162,5 @@ Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191,
 Vrstni red ob prostem mestu: P17, P20, P21, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
 
 Končano: P19 (6cd5624f3), P2k (c6f47e3bf).
+
+M0, dodatna zahteva uporabnika: motor in deli v karoseriji pod pokrovom pri vseh vozilih, brez lebdeče police; slike SUPERKOMBI, PERUN, MEDVED in avto z motorjem zadaj pred začetkom P2e pokazati uporabniku.
