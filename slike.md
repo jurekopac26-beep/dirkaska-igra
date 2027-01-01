@@ -45,3 +45,10 @@ Prej je stanje po 3. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
 - 5350 m: pot s kolesnicama desno, betonski zid s kapo, trava sega do zidu. [prej](k4-prej-5350.jpg) · [potem](k4-potem-5350.jpg)
 - 5430 m: pot do hišice desno, betonski zidovi. [prej](k4-prej-5430.jpg) · [potem](k4-potem-5430.jpg)
 - 6790 m: pot levo, ustji podhodov levo in desno z betonskimi zidovi in ravnimi tlemi. [prej](k4-prej-6790.jpg) · [potem](k4-potem-6790.jpg)
+
+## 4. krog, popravka po pregledu slik
+
+Prej je stanje po 4. krogu. Kamera za avtom, suho, čez dan, 2560×1440.
+
+- 1770 m: ob zunanjem robu bele črte levo ni več vijoličaste črte, na asfaltu pred avtom ni več poševne mreže. [prej](k4p-prej-1770.jpg) · [potem](k4p-potem-1770.jpg)
+- 2160 m: ob zunanjem robu bele črte levo ni več vijoličaste črte. [prej](k4p-prej-2160.jpg) · [potem](k4p-potem-2160.jpg)
