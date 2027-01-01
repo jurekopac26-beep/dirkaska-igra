@@ -22,7 +22,7 @@
      forest, a few dry shrubs; the desert's haze in the distance ---- */
   const LOOK = API.PL_LOOK.hafit = {
     seed: 7210, board: 'JEBEL HAFEET', sub: 'UAE', banner: ['FOOT · SUMMIT', '376 M → 769 M · 4.8 KM'],
-    bkSmooth: 1, flatV: [[-200, 5100, -1], [-200, 5100, 1]],   // (no ditch beside the road, the look only: the shared one is a single dark furrow along the barrier from the chase camera, and no source has one here)
+    bkSmooth: 1, flatV: [[-200, 5100, -1], [-200, 5100, 1]], vergeN: 1,   // (no ditch beside the road, the look only: the shared one is a single dark furrow along the barrier from the chase camera, and no source has one here; the verge lit as the slope it runs into)
     grass: [0.57, 0.545, 0.505], grassDry: [0.625, 0.587, 0.54], grassLush: [0.5, 0.485, 0.42], shrub: [0.4, 0.39, 0.31],
     rock: [0.655, 0.63, 0.59], rockWarm: [0.69, 0.65, 0.59], lichen: [0.59, 0.57, 0.535], scree: [0.612, 0.572, 0.528],
     bank: [0.595, 0.565, 0.52], verge: [0.58, 0.547, 0.505, 0.45],
@@ -260,14 +260,14 @@
     const S = LOD.tier === 0 ? 512 : 1024, M = S / 10, A = new Float32Array(S * S), H = new Float32Array(S * S), R = rng(8131), D = new Uint8Array(S * S * 4), big = noiseGrid(8132, 5, 5), mid = noiseGrid(8133, 41, 41), rim = 0.016 * M;
     for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) { const u = (i + 0.5) / S, v = (j + 0.5) / S, m = mid(u, v) - 0.5, r = R() - 0.5; A[n] = 0.84 + 0.07 * (big(u, v) - 0.5) + 0.09 * m + 0.1 * r; H[n] = 0.1 + 0.1 * m + 0.07 * r; }
     for (const [num, a, b] of [[5600, 0.015, 0.032], [1700, 0.032, 0.065], [300, 0.065, 0.12], [30, 0.12, 0.19]]) for (let k = 0; k < num; k++) {   // (how many, from and to what half-length in m; the small ones first)
-      const u = R(), v = R(), r = lerp(a, b, R() ** 1.7), t = R() * TAU, ca = Math.cos(t), sa = Math.sin(t), fl = 0.58 + 0.36 * R(), n = 5 + Math.floor(R() * 3), E = [], tone = 0.76 + 0.32 * R(), h = (0.15 + 1.7 * r) * (0.75 + 0.5 * R()), lx = (R() - 0.5) * 0.5, ly = (R() - 0.5) * 0.5;
+      const u = R(), v = R(), r = lerp(a, b, R() ** 1.7), t = R() * TAU, ca = Math.cos(t), sa = Math.sin(t), fl = 0.58 + 0.36 * R(), n = 5 + Math.floor(R() * 3), E = [], soft = Math.min(1, 0.05 / r), tone = 0.92 + 0.32 * soft * (R() - 0.5), h = (0.15 + 1.7 * r) * (0.75 + 0.5 * R()), lx = (R() - 0.5) * 0.5, ly = (R() - 0.5) * 0.5;
       for (let e = 0; e < n; e++) { const q = (e + 0.6 * R()) / n * TAU; E.push(Math.cos(q), Math.sin(q), 0.7 + 0.3 * R()); }
       if (R() > 0.3 + 1.4 * sst(0.3, 0.75, big(v + 0.4, u))) continue;   // (they lie in drifts)
       const q = r * M, cx = u * S, cy = v * S, w = Math.ceil(q * 1.2 + rim);
       for (let y = Math.floor(cy) - w; y <= cy + w; y++) for (let x = Math.floor(cx) - w; x <= cx + w; x++) {
         const dx = x + 0.5 - cx, dy = y + 0.5 - cy, p = (dx * ca + dy * sa) / q, s = (dy * ca - dx * sa) / (q * fl); let d = 9; for (let e = 0; e < E.length; e += 3) d = Math.min(d, E[e + 2] - p * E[e] - s * E[e + 1]);
         const f = d * q * fl; if (f < -rim) continue;
-        const o = ((y + S) % S) * S + (x + S) % S; if (f < 0) { A[o] *= 1 - 0.2 * (1 + f / rim); continue; }   // (the earth in its shade at the foot)
+        const o = ((y + S) % S) * S + (x + S) % S; if (f < 0) { A[o] *= 1 - 0.2 * soft * (1 + f / rim); continue; }   // (the earth in its shade at the foot; soft: the largest stones hardly stand out, pkGroundMat's second copy of the picture shows them 1 to 2 m across)
         A[o] = lerp(A[o], tone, Math.min(1, 0.4 + f)); H[o] = 0.12 + h * Math.min(1, 0.35 + d * 2.2) * (1 + p * lx + s * ly);
       }
     }
@@ -286,9 +286,11 @@
         'hgE = ( hgT.g - texture2D( map, vUv + hgO / max( hgN, 1e-3 ) * 0.008 ).g ) * 1.6 * min( hgN / max( hgL.y, 0.2 ), 2.5 );', '#endif'].join('\n')).replace(SUN_L, SUN_L.replace(';', ' * clamp( 1.0 + hgE, 0.4, 1.7 );')); };
     }
   }
-  function paleMat(map) {   // the rock and the concrete: on a face in the shade also the light that the bright ground round it throws back (without it their shaded side came out olive and far too dark)
-    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true });
+  function paleMat(map, both) {   // (both: also the back of a face, in the same light: the dry plants' thin blades)
+    // the rock and the concrete: on a face in the shade also the light that the bright ground round it throws back (without it their shaded side came out olive and far too dark)
+    const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }); if (both) { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; }
     m.onBeforeCompile = (sh) => {
+      if (both) for (const k of ['vertexShader', 'fragmentShader']) sh[k] = '#undef DOUBLE_SIDED\n' + sh[k];
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaN;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvHaN = transformedNormal;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHaN;').replace(SUN_L, SUN_L + '\n#if NUM_DIR_LIGHTS > 0\n{ vec3 haC = directionalLights[ 0 ].color; float haK = 0.6 * smoothstep( 0.45, -0.1, dot( normalize( vHaN ), directionalLights[ 0 ].direction ) ) * clamp( max( haC.r, max( haC.g, haC.b ) ) - 0.45, 0.0, 1.0 ); reflectedLight.indirectDiffuse *= 1.0 + haK * vec3( 1.16, 1.0, 0.82 ); }\n#endif');
     };
@@ -310,8 +312,8 @@
     }
     return picture(D, W, S);
   }
-  function barrier(root, out, st) {
-    const C = new Chunks(420, true), N = T.N - 1, col = [[0.78, 0.73, 0.65], [0.86, 0.825, 0.76], [0.87, 0.84, 0.785], [0.88, 0.855, 0.8], [0.68, 0.635, 0.565]];
+  function barrier(C, st) {
+    const N = T.N - 1, col = [[0.78, 0.73, 0.65], [0.86, 0.825, 0.76], [0.87, 0.84, 0.785], [0.88, 0.855, 0.8], [0.68, 0.635, 0.565]];
     const up = (i, sd, k) => { const a = BET[k], b = BET[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), o = sd * (a[1] - b[1]) / l, y = (b[0] - a[0]) / l + 0.3, q = Math.hypot(o, y); return [T.nx[i] * o / q, y / q, T.nz[i] * o / q]; };   // (the normal of a face of the profile, leaning to the sky)
     for (const sd of [-1, 1]) {
       const bar = sd > 0 ? T.br : T.bl, at = (i, o) => { const d = sd * (bar[i] + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; }; let i = 0, len = 0;
@@ -324,7 +326,39 @@
         len += l; i = e; st.barrier++;
       }
     }
-    const tx = beton(); out.ownTex.push(tx); lay(C, root, paleMat(tx));
+  }
+
+  /* ---- the dry plants: tufts of golden grass and round grey-green shrubs, few and in small groups on the slopes beyond the barrier, as the photographs of the mountain road show them: the
+     grass mostly on the upper road, the shrubs where the water runs down. They go into the barrier's meshes (no draw call of their own), each blade one triangle ---- */
+  const PLAIN = [2 / 16, 0.455];   // (a place without a joint or dust in the concrete's picture)
+  function blade(g, a, b, c, out, foot, tip) { const l = Math.hypot(out[0], 1, out[1]), n = [out[0] / l, 1 / l, out[1] / l]; g.triN(a, b, c, n, n, n, foot, foot, tip, PLAIN, PLAIN, PLAIN); }
+  function tuft(g, R, x, y, z, r, tip) {   // dry grass: eight bundles of blades leaning out, five steeper ones inside
+    for (let k = 0; k < 13; k++) {
+      const inn = k > 7, a = (k + 0.8 * R()) / (inn ? 5 : 8) * TAU, l = r * (0.8 + 0.45 * R()), q = inn ? 0.15 + 0.35 * R() : 0.75 + 0.35 * R(), w = r * (0.07 + 0.05 * R()), b = r * (0.06 + 0.12 * R()), ca = Math.cos(a), sa = Math.sin(a), e = b + l * Math.sin(q), t = 0.84 + 0.3 * R();
+      blade(g, [x + ca * b - sa * w, y, z + sa * b + ca * w], [x + ca * b + sa * w, y, z + sa * b - ca * w], [x + ca * e, y + l * Math.cos(q), z + sa * e], [ca * 0.3, sa * 0.3], shade(tip, 0.55 * t), shade(tip, (inn ? 1.08 : 0.96) * t));
+    }
+  }
+  function shrub(g, R, x, y, z, r, h, c) {   // a round dry shrub: stems from the foot out to a half ball, every other one a fork, wide at its end
+    for (let k = 0; k < 28; k++) {
+      const a = (k * 0.618 + 0.1 * R()) * TAU, e = Math.asin(((k + 0.5) / 28) ** 0.85), ce = Math.cos(e), se = Math.sin(e), ca = Math.cos(a), sa = Math.sin(a), f = 0.8 + 0.3 * R(), i = 0.12 + 0.3 * R(), fork = k % 2, w = r * (0.1 + 0.08 * R()), v = (R() - 0.5) * h * 0.3;
+      const at = (q, u, o) => [x + (ca * ce * q * r) - sa * u, y + 0.03 + se * q * h + o, z + (sa * ce * q * r) + ca * u], t = (0.8 + 0.35 * R()) * (0.78 + 0.3 * se), foot = shade(c, 0.5 * t), tip = shade(c, t), n = [ca * ce * 0.7, sa * ce * 0.7];
+      if (fork) { const l = Math.hypot(n[0], 1, n[1]), N = [n[0] / l, 1 / l, n[1] / l]; g.triN(at(i, 0, 0), at(f, w, v), at(f * 0.95, -w, -v), N, N, N, foot, tip, tip, PLAIN, PLAIN, PLAIN); } else blade(g, at(i, w * 0.8, 0), at(i, -w * 0.8, 0), at(f * 1.05, 0, 0), n, foot, tip);
+    }
+  }
+  function dryPlants(C, clear, vergeAt, dens, st) {
+    const R = rng(LOOK.seed + 127), G = caGround; let lo = 1e9; for (let i = 0; i < T.N; i += 20) lo = Math.min(lo, T.hy[i]);
+    for (let i = 8; i < T.N - 8; i += 6) for (const sd of [-1, 1]) {   // (a group every 12 m of each side at most)
+      const bar = sd > 0 ? T.br : T.bl, o0 = 1.8 + 32 * R() ** 1.7, num = 2 + Math.floor(R() * R() * 7), luck = R(), W = rng(7919 + i * 2 + (sd > 0 ? 1 : 0)), x0 = T.px[i] + T.nx[i] * sd * (bar[i] + o0), z0 = T.pz[i] + T.nz[i] * sd * (bar[i] + o0);
+      const y0 = G(x0, z0), hi = sst(90, 260, y0 - lo), hol = clamp((G(x0 + 9, z0) + G(x0 - 9, z0) + G(x0, z0 + 9) + G(x0, z0 - 9) - 4 * y0) * 0.3, -0.25, 0.4);   // (hi: 1 on the upper road; hol: a hollow)
+      if (luck > dens * (0.5 + hol + 0.35 * (nz2(x0 / 60, z0 / 60 + 11) - 0.5))) continue;
+      for (let k = 0; k < num; k++) {
+        const a = W() * TAU, d = k ? 0.7 + 3.6 * W() : 0, x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d, grass = W() < 0.3 + 0.5 * hi - 0.5 * hol + (k ? 0.15 : 0), q = W(), t = 0.88 + 0.24 * W();
+        if (!clear(x, z) || caSlope(x, z) > 0.95) continue;
+        const n = vrNear(x, z), y = (n.i >= 0 && n.dd < 2.2 && k === 0 ? T.hy[i] + vergeAt(i, sd, bar[i] + o0) : G(x, z)) - 0.04, g = C.get(x, z);
+        if (grass) { tuft(g, W, x, y, z, 0.3 + 0.26 * q, [0.74 * t, lerp(0.58, 0.64, q) * t, lerp(0.35, 0.45, q) * t]); st.tufts++; }
+        else { const r = 0.32 + 0.42 * q * q; shrub(g, W, x, y, z, r, r * (0.75 + 0.25 * W()), [lerp(0.5, 0.57, q) * t, lerp(0.49, 0.5, q) * t, lerp(0.34, 0.37, q) * t]); st.shrubs++; }
+      }
+    }
   }
 
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
@@ -378,9 +412,9 @@
   }
 
   /* ---- the landmarks, the houses, the lamps and the plants, after the rest of the road is built ---- */
-  LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
+  LOOK.extra = function ({ scen, root, out, P, excluded, matV, vergeAt }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS, y0 = T.hy[T.idx(T.startS)];
-    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0, boulders: 0, stones: 0, barrier: 0 };
+    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0, boulders: 0, stones: 0, barrier: 0, tufts: 0, shrubs: 0 };
     const lime = [0.88, 0.84, 0.76];
     // what lies flat on the ground (the downhill lane, the median, the car parks, the side road): chunks and a material of their own, without the
     // scenery's cut for the camera (it would open a dotted hole in the lane beside the car), wet in the rain as the road is
@@ -521,15 +555,18 @@
       cyl(scen.get(x, z), x, lo - 0.5, z, R, hi - lo + 5.5, 16, [0.86, 0.84, 0.79], [0.8, 0.78, 0.73]); st.storage++;
     }
 
+    // where a rock or a plant may stand: on the grid, off the road's verge, the car parks, the houses, the towers, the tank and the side road
+    const VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20;
+    const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
+    const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
+    const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
+      && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
+      && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5));
+
     // the cliffs: an outcrop in beds (ledge) along each of the map's lines, its face to the map's low side (the right of the way's direction), taller where the game's own ground falls more
     // there; none on the road's verge, the car parks, the houses or the side road; broken blocks lie at its foot
     {
-      const RC = rng(LOOK.seed + 97), VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20, st0 = LOD.tier === 0 ? 2.3 : 1.5;
-      const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
-      const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
-      const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
-        && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
-        && !spots.some(v => Math.hypot(v[0] - x, v[1] - z) < (v === spots[3] ? 9 : 3.5));
+      const RC = rng(LOOK.seed + 97), st0 = LOD.tier === 0 ? 2.3 : 1.5;
       CLIFFS.forEach((W, w) => {
         const S = [], tone = ROCK[w % ROCK.length];
         for (let k = 1; k < W.length; k++) { const [ax, az] = W[k - 1], [bx, bz] = W[k], m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / st0)); for (let q = k > 1 ? 1 : 0; q <= m; q++) S.push([ax + (bx - ax) * q / m, az + (bz - az) * q / m]); }
@@ -576,8 +613,9 @@
       }
       tl.addTo(root, true); ta.addTo(root, true);
     }
-    API.ownRnd(() => {   // the rock, the loose stones, the barrier and the ground's picture (no number of the race's own stream; nothing of them stays behind in the module)
-      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st); barrier(root, out, st); ground(root, out);
+    API.ownRnd(() => {   // the rock, the loose stones, the barrier, the dry plants and the ground's picture (no number of the race's own stream; nothing of them stays behind in the module)
+      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st); ground(root, out);
+      const C = new Chunks(420, true), tx = beton(); out.ownTex.push(tx); barrier(C, st); dryPlants(C, clear, vergeAt, dens, st); lay(C, root, paleMat(tx, true));
     });
     SK = null; OUT = [];
     out.hafit = st;   // (what was built: the tests)
