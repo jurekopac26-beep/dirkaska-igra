@@ -141,6 +141,7 @@
     for (const l of gd.crte) { if (l.parent) l.parent.remove(l); l.geometry.dispose(); l.material.dispose(); } gd.crte = [];
     // osnovni model: udrtine, potem skriti deli
     const geo = v.body && v.body.geometry;
+    const poS = cv.predSkodo ? cv.predSkodo() : null;   // (garaža: odprto se za hip zapre, nova mera šip in vrat šele po škodi, garage3d.js)
     if (geo && geo.attributes.position && geo.userData.gdP && d) udri(THREE, geo, null, K, null, null);
     const RS = typeof Render !== 'undefined' && Render.garageState ? Render.garageState : null;
     let ok = false;   // (ok: posnetek dirke je na avtu; če ga osnovni model ne zna ponoviti, ostane približek po conah)
@@ -150,6 +151,7 @@
       const R = geo.userData.ranges || {};
       for (const ime of lost) { if (LUC[ime] || /^steklo-/.test(ime)) continue; stisni(geo, R[DEL[ime] || ime]); if (ime === 'spojler') stisni(geo, R.spoiler); }
       if (stek) for (const ime of lost) if (LUC[ime]) stisni(geo, R[LUC[ime][1]]); }
+    if (poS) poS();
     for (let k = 0; k < cv.wheels.length; k++) { const o = cv.wheels[k].obj; if (!o) continue; if (kol[k]) { if (o.visible) { o.visible = false; gd.skrita[k] = true; } } else if (gd.skrita[k]) { o.visible = true; gd.skrita[k] = false; } }
     if (s && v.scrU && !d) v.scrU.value = Math.max(v.scrU.value, s.praske || 0);
     // podrobni model: po userData.cona in userData.del

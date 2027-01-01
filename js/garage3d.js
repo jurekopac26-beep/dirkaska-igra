@@ -5482,12 +5482,14 @@ const Garage3D = (function () {
   function* makeCarG(spec) { const X = {}; let ok = false; try { const cv = yield* carSteps(spec, X); ok = true; return cv; } finally { if (!ok) { if (X.cv) freeCar(X.cv); else if (X.v) Render.garageFree(X.v); } } }
   function* carSteps(spec, X) {
     if (Render.garagePrep) yield* Render.garagePrep(spec.M, spec.deli);
-    const M = spec.M, v = X.v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli, true); yield;   // (an old body's parts: this garage's own mesh over it, oldDeliFit)
+    // (a car the race damaged, its exact state kept: an old body's parts in the body, as the race has them, so that they are dented with it; over it they would hide the dents)
+    const vTelo = !spec.M.kit && !!spec.deli && !spec.brezDetajla && typeof GarazaOsnova !== 'undefined' && !!Render.garageState && !!GarazaOsnova.dirkaOf(spec.skoda) && !GarazaOsnova.prazen(spec.skoda);
+    const M = spec.M, v = X.v = Render.garageCar(M, spec.color, spec.num || 0, spec.stripe, spec.deli, vTelo ? 2 : true); yield;   // (an old body's parts: this garage's own mesh over it, oldDeliFit)
     // (the exact state at the finish (skoda.dirka) is laid by GarazaOsnova below: the wreck only without it (a thumbnail, an older save), never both)
     const izWreck = !!(spec.wreck && Render.garageWreck) && (spec.brezDetajla || typeof GarazaOsnova === 'undefined' || !Render.garageState || !GarazaOsnova.dirkaOf(spec.skoda));
     if (izWreck) Render.garageWreck(v, spec.wreck, 1 - (spec.cond && Number.isFinite(spec.cond.body) ? spec.cond.body : 1), spec.M, spec.color);   // (point 16 A: the race's damage till the service)
     loftHoodFit(v, spec, izWreck);   // (STRELA EV, SAMUM 4x4: the shop's bonnet on the old loft body)
-    oldDeliFit(v, spec, izWreck);   // (the seven old bodies without a kit: the shop's other parts, K110)
+    oldDeliFit(v, spec, izWreck || vTelo);   // (the seven old bodies without a kit: the shop's other parts, K110)
     if (!spec.num) { v.dec.visible = false; v.bodyG.traverse(o => { if (o.isMesh && o.material === v.dec.material) o.visible = false; }); }
     const root = new THREE.Group(); root.add(v.grp);
     const cv = { M, spec: Object.assign({}, spec, { upg: Object.assign({}, spec.upg), cond: Object.assign({ clean: 1, body: 1, engine: 1 }, spec.cond) }), v, root, clip: new THREE.Plane(new V3(-1, 0, 0), 1e4), parts: {}, glows: [], spin: 0, pitch: 0, bounce: 0, roll: 0, shake: 0, izWreck }; X.cv = cv;
@@ -5521,6 +5523,7 @@ const Garage3D = (function () {
     buildParts(cv); yield;
     setCond(cv, spec.cond, true); yield;
     // the detailed model and the damage of the last race (the garage only: js/garaza-detajl/osnova.js, docs/garaza-detajl.md); not on a thumbnail
+    cv.predSkodo = () => odpSkoda(cv);
     if (!spec.brezDetajla && typeof GarazaOsnova !== 'undefined') GarazaOsnova.dodaj(THREE, cv, { plast: NOREFL });
     return cv;
   }
@@ -8002,6 +8005,22 @@ const Garage3D = (function () {
     if (Q) Q.L.set(Q.L.th);   // (its door open: the glass goes down in the door as built, the door turned again (#1766: any of them at once))
     else if (S.pop) GarOdp.pop(S, p, a);   // (24. 12.: a pane outside the doors tilts out on its front edge)
     else for (let j = 0; j < S.v.length; j++) p[S.v[j] * 3 + 1] = S.y[j] - a * h; if (S.cut && !Q) odpMesh(cv); G.attributes.position.needsUpdate = true; G.computeBoundingSphere(); shadowDirty = 2;
+  }
+  /* (P1, 1. 1. 2027: the race's damage laid on the car or taken off it, osnova.js uporabi.) The windows and the hinges keep the body's
+     places as they were when found, and write them back at each opening and shutting: found before the damage, they stood the left door's
+     glass up again over the dented door. So what is open is laid shut first, and after the change each window and each hinge takes its
+     places anew, and what was open stands open again. */
+  function odpSkoda(cv) {
+    const G = cv && cv.v && cv.v.body && cv.v.body.geometry, U = G && G.userData; if (!U || !(U.__win || U.__hg)) return null;
+    const W = U.__win, op = [], wi = [];
+    if (OPN.cv === cv) for (const n in OPN.P) { const L = OPN.P[n].L; if (L.th > 0) { op.push([L, L.th / (L.akuK || 1)]); L.set(0); } }
+    if (W) for (const n in W.s) { const a = W.s[n].a; if (a) { wi.push([n, a]); winSet(cv, n, 0); } }
+    return () => {
+      const A = cv.v.body.geometry.attributes, p = A.position.array, q = A.normal && A.normal.array;   // (read again: the first damage gives the car its own copy of the mesh, render.js garageState)
+      if (W) for (const n in W.s) { const S = W.s[n]; for (let j = 0; j < S.v.length; j++) { const i = S.v[j] * 3; S.y[j] = p[i + 1]; if (S.x) S.x[j] = p[i]; if (S.z) S.z[j] = p[i + 2]; } }
+      if (U.__hg && q) for (const n in U.__hg) for (const r of U.__hg[n].rs) { r[2] = p.slice(r[0] * 3, r[1] * 3); r[3] = q.slice(r[0] * 3, r[1] * 3); }
+      for (const [n, a] of wi) winSet(cv, n, a); for (const [L, th] of op) L.set(th);
+    };
   }
   /* (24. 12., doors cut out of the shell, garage only: GarOdp cuts the triangles a door's edge crosses once a geometry (U.__cut). While such a
      door is open or such a pane is down, the cut triangles are folded to a point in the body and drawn as their pieces by one more mesh, the

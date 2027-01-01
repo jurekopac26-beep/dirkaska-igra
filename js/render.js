@@ -3193,7 +3193,7 @@ const Render = (function () {
     if (oS) {   // (the band of the compound on the garage's rims as on the stock wheels; the formula's and the prototype's always one)
       const F = M.body === 'formula', LM = M.body === 'lm', H = oldHub(M), hi = !!car.isPlayer || !!(opts && opts.show), rims = oldHasRims(oD), b0 = F || LM ? tyreCol(car) : band;
       if (F) fp = fPartMeshes(car, bodyG); else if (LM) fp = lmPartMeshes(car, bodyG);
-      if (oD) { const gar = !!(opts && opts.noOld), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
+      if (oD) { const gar = !!(opts && (opts.noOld || opts.gar)), X = oldPieces(M, car.color, car.stripe !== false, oD, gar ? false : !carHi);   // (the parts the car's own pieces carry)
         if (fp) oldLooseOn(M, fp, oD, X);
         else if (Object.keys(X).length) { pieceMat = bodyMat === matCar ? matCar : cgMat(matCar.clone(), false, 'carCg'); oPiece = oldPieceOn(M, X, pieceMat, bodyG);
           for (const n in oPiece) { const m = oPiece[n]; m.castShadow = !gar && (!!car.isPlayer || tierNow > 0); if (gar) { m.raycast = () => {}; m.userData.oldDeli = true; } } } }   // (in the garage a tap goes through to the body, as with the parts over it)
@@ -13722,7 +13722,7 @@ const Render = (function () {
   }
   // garageState outside a race (a menu's car): its bits, sparks and shards muted, as garageWreck
   function garageQuiet(v, s, o) { if (!particles) return false; particles.mute = sparkP.mute = glows.mute = true; try { return garageState(v, s, o); } finally { particles.mute = sparkP.mute = glows.mute = false; } }
-  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit)
+  function garageCar(model, color, num, stripe, deli, over) { const sf = scrFrame(Core.heirOf(model)); return scrBand(makeCarMesh({ m: model, color, num: num || 0, stripe: stripe !== false, stripeCol: typeof stripe === 'number' ? stripe : undefined, isPlayer: true, deli: deli || undefined }, { noMarker: true, xscr: !!sf, sepR: true, noOld: !!over && over !== 2, gar: !!over }), sf); }   // (deli: the garage's parts fitted, car.deli; an old body's wheels separate with and without them, over: its parts the caller's own mesh over it, js/garage3d.js oldDeliFit; 2: in the body as in the race, for a car the race damaged: they dent and leave with it, garageState)
   // (the garage: the body a car (or a part's picture, pic: always the small details') needs, built in steps, a step a next(), so a phone's
   // frames go on between them; the car is then made from the caches at once. The garage's tiles need many bodies: more of them kept)
   function* garagePrep(M, deli, pic) { if (!M || !M.kit) return; kitDeliMax = 24; const E = yield* kitEntryG(M, pic || carHi, deli); yield; kitWheels(E, true); yield; }
