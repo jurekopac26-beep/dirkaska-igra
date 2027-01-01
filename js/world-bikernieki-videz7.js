@@ -112,12 +112,12 @@
     #endif
     vLe = dot( normalize( transformedNormal ), normalize( - mvPosition.xyz ) );`;
   // (chained on what the material has: World's own additions come after this and chain on it in turn)
-  function patch(m, key, frag, tex, vtx, head, att) {   // (att: the mesh's attribute aPo passed on as vPo)
+  function patch(m, key, frag, tex, vtx, head, att) {   // (att: the mesh's attribute aPo passed on as vPo; 'inst': only its instanced meshes have one, in the others it is 0)
     const base = m.onBeforeCompile, k0 = m.customProgramCacheKey;
     m.onBeforeCompile = function (sh, r) {
       if (base) base.call(this, sh, r);
       sh.uniforms.uLeaf = { value: tex };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', VAR + (att ? '\nattribute vec3 aPo; varying vec3 vPo;' : '')).replace('#include <project_vertex>', (vtx || VTX) + (att ? '\nvPo = aPo;' : ''));
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', VAR + (att ? '\n' + (att === 'inst' ? '#ifdef USE_INSTANCING\nattribute vec3 aPo;\n#else\nconst vec3 aPo = vec3( 0.0 );\n#endif\n' : 'attribute vec3 aPo; ') + 'varying vec3 vPo;' : '')).replace('#include <project_vertex>', (vtx || VTX) + (att ? '\nvPo = aPo;' : ''));
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', VAR + '\nuniform sampler2D uLeaf;' + (att ? '\nvarying vec3 vPo;' : '') + (head || '')).replace('#include <color_fragment>', '#include <color_fragment>\n{' + frag + '\n}');
     };
     m.customProgramCacheKey = function () { return k0.call(this) + key; }; m.needsUpdate = true;
@@ -360,9 +360,10 @@
     for (const m of beds) patch(m, 'bkPr' + cut, cut ? PROD : GRAV, cut ? tla : pic, FAR, '\n#define uVzK ( uVzK * 0.15 )', cut);   // (js/vzmetenje.js shades every sand as wind-blown waves, as on a dune: a raked trap has hardly any)
     if (cut) for (const m of ways) patch(m, 'bkPot', POT, tla, FAR, '', true);
     if (cut) for (const m of paths) patch(m, 'bkStz', STZ, tla, FAR, '\n#define uVzK ( uVzK * 0.15 )');
-    for (const m of trees) { patch(m, cut ? 'bkKrT' : 'bkKr', cut ? TREE : CROWN(cut), pic, EVER, cut ? CL : '', true); st.crowns++; }
+    for (const m of trees) { patch(m, cut ? 'bkKrT' : 'bkKr', cut ? TREE : CROWN(cut), pic, EVER, cut ? CL : '', 'inst'); st.crowns++; }
+    // (only the instanced ones: the world's own joined meshes are of the same material, and with an attribute more js/world-ljudje.js no longer finds the stands' roofs among them)
     const Z = new Map(), zero = (n) => { let a = Z.get(n); if (!a) Z.set(n, a = new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return a; };   // (the plain shapes: aPo = 0)
-    root.traverse(m => { if (m.isMesh && trees.has(m.material) && !m.geometry.attributes.aPo) m.geometry.setAttribute('aPo', zero(m.geometry.attributes.position.count)); });
+    root.traverse(m => { if (m.isInstancedMesh && trees.has(m.material) && !m.geometry.attributes.aPo) m.geometry.setAttribute('aPo', zero(m.geometry.attributes.position.count)); });
     return out;
   };
 })();
