@@ -519,8 +519,8 @@
     for (let i = 0; i < n; i++) { const p = API.rpHash(ix + 5 * i, iz - i), q = API.rpHash(iz - 3 * i, ix + i), a = (i + k + p * 0.8) / n * TAU, c = Math.cos(a), s = Math.sin(a), r0 = w * 0.28 * q, l = w * (0.45 + 0.75 * p), b = low() ? 0.075 : 0.05, H = h * (0.5 + 0.38 * q), dry = p > 0.72, f = 0.85 + 0.35 * q;
       const lo = c0.map(v => v * 0.6), hi = dry ? [0.5 * f, 0.47 * f, 0.24 * f] : [c0[0] * 1.12 * f, c0[1] * 1.08 * f, c0[2] * f];
       g.triON([x + c * r0 - s * b, y - 0.1, z + s * r0 + c * b], [x + c * r0 + s * b, y - 0.1, z + s * r0 - c * b], [x + c * (r0 + l), y + H, z + s * (r0 + l)], [c * 0.86, 0.5, s * 0.86], U, U, under, lo, lo, hi); } };   // (one foot's normal leans: a blade all of whose normals point up is ground to the wheels, js/vzmetenje.js)
-  // a shield of leaves in the scenery's own material (as the mangroves', js/world-koror.js): M sides round P, facing D, its rim uneven and hanging; C and r, h: the bush it belongs to, whose
-  // body lights it. Its mark is its normals' length, 88 in the middle to 70 on the rim, on NIZKA 200 to 160 (there and here only the leaves stay on a rim: materials, listi); written
+  // a shield of leaves in the scenery's own material: M sides round P, facing D, its rim uneven and hanging; C and r, h: the bush it belongs to, whose
+  // body lights it. Its mark is its normals' length, 800 in the middle to 600 on the rim, on NIZKA 200 to 160 (there and here only the leaves stay on a rim: materials, listi); written
   // downwards, turned back in the shader: a normal that points up is ground to the wheels (js/vzmetenje.js)
   const scit = (triON, P, D, ro, C, r, h, col, hash, M) => {
     const d0 = Math.hypot(...D), d = D.map(v => v / d0), l = Math.hypot(d[0], d[2]) || 1, U = [-d[2] / l, 0, d[0] / l], V = [-d[1] * U[2], d[2] * U[0] - d[0] * U[2], d[1] * U[0]], z = low(), inn = P.map((v, i) => v - d[i] * 3), a0 = hash(1) * TAU;
@@ -528,13 +528,13 @@
     const nr = (p, m) => { const x = (p[0] - C[0]) / r + d[0] * 0.5, y = (p[1] - C[1]) / h + d[1] * 0.5 + 0.35, q = (p[2] - C[2]) / r + d[2] * 0.5, k = m / (Math.hypot(x, y, q) || 1); return [x * k, -Math.max(y * k, 4.5), q * k]; };
     const hue = (p, e) => { const t = clamp((p[1] - C[1]) / h * 0.5 + 0.5, 0, 1); return [0, 1, 2].map(i => col[i] * lerp(0.78, [1.2, 1.15, 1.04][i], t) * e); };
     const mid = at(0, 0, ro * 0.12), rim = []; for (let i = 0; i < M; i++) { const a = a0 + (i + 0.6 * (hash(10 + i) - 0.5)) / M * TAU, o = ro * (0.86 + 0.24 * hash(20 + i)); rim.push(at(Math.cos(a) * o, Math.sin(a) * o, -o * (0.4 + 0.2 * hash(30 + i)))); }
-    const nm = nr(mid, z ? 200 : 88), cm = hue(mid, 1.05), nq = rim.map(p => nr(p, z ? 160 : 70)), cq = rim.map((p, i) => hue(p, 0.93 + 0.14 * hash(40 + i)));
+    const nm = nr(mid, z ? 200 : 800), cm = hue(mid, 1.05), nq = rim.map(p => nr(p, z ? 160 : 600)), cq = rim.map((p, i) => hue(p, 0.93 + 0.14 * hash(40 + i)));
     for (let i = 0; i < M; i++) { const k = (i + 1) % M; triON(mid, rim[i], rim[k], nm, nq[i], nq[k], inn, cm, cq[i], cq[k]); } };
   // a small bush in the same material (its marks: scit) as one soft mound of leaves down into the ground: S sides, its plan only gently uneven, its colour even round it. V: its rings [reach, height, shade]
   const kopa = (triON, C, r, h, col, hash, S, V) => {
     const z = low(), a0 = hash(51) * TAU, p = hash(52) * TAU, inn = [C[0], C[1] + h * 0.2, C[2]], put = (x, y, w, m, k) => { const n = [x / r, y / h * 0.9 + 0.1, w / r], q = m / (Math.hypot(...n) || 1); return { p: [C[0] + x, C[1] + y, C[2] + w], n: [n[0] * q, -Math.max(n[1] * q, 4.5), n[2] * q], c: col.map(v => v * k) }; };
-    const tri = (a, b, c) => triON(a.p, b.p, c.p, a.n, b.n, c.n, inn, a.c, b.c, c.c), T = put((hash(53) - 0.5) * r * 0.2, h, (hash(54) - 0.5) * r * 0.2, z ? 200 : 88, 1.14); let up = null;
-    V.forEach(([e, y, k], i) => { const g = []; for (let q = 0; q < S; q++) { const a = a0 + (q + i * 0.5 + 0.24 * (hash(60 + i * S + q) - 0.5)) / S * TAU, l = r * e * (1 + 0.12 * Math.sin(2 * a + p) + 0.1 * (hash(90 + i * S + q) - 0.5)); g.push(put(Math.cos(a) * l, h * y, Math.sin(a) * l, i === V.length - 1 ? (z ? 160 : 70) : z ? 186 : 82, k * (0.95 + 0.1 * hash(75 + i * S + q)))); }
+    const tri = (a, b, c) => triON(a.p, b.p, c.p, a.n, b.n, c.n, inn, a.c, b.c, c.c), T = put((hash(53) - 0.5) * r * 0.2, h, (hash(54) - 0.5) * r * 0.2, z ? 200 : 800, 1.14); let up = null;
+    V.forEach(([e, y, k], i) => { const g = []; for (let q = 0; q < S; q++) { const a = a0 + (q + i * 0.5 + 0.24 * (hash(60 + i * S + q) - 0.5)) / S * TAU, l = r * e * (1 + 0.12 * Math.sin(2 * a + p) + 0.1 * (hash(90 + i * S + q) - 0.5)); g.push(put(Math.cos(a) * l, h * y, Math.sin(a) * l, i === V.length - 1 ? (z ? 160 : 600) : z ? 186 : 760, k * (0.95 + 0.1 * hash(75 + i * S + q)))); }
       for (let q = 0; q < S; q++) { const w = (q + 1) % S; if (!up) tri(T, g[q], g[w]); else { tri(up[q], g[q], up[w]); tri(g[q], g[w], up[w]); } } up = g; }); };
   const ZEL = [0.17, 0.226, 0.108];   // (the green of Koror's shore bush in the sun: docs/proge/koror.md, the eleventh round's measures)
   // a low plant of the verge: a small round mound of leaves, and above NIZKA a softer lump on its side (until the thirteenth round two or three shields leaning apart, dark between them)
@@ -667,7 +667,7 @@
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + fd + '\nconst float K5M = ' + API.pkGMean.toFixed(3) + ';\n' + K5 + '\n' + (id === 'c' || id === 'g' ? K6 : K7 + '\n' + K8)).replace(...(id === 'm' ? ['#include <alphamap_fragment>', fs + '\n#include <alphamap_fragment>'] : ['#include <color_fragment>', '#include <color_fragment>\n' + fs]));
       // (the dark between leaves is made after the light: js/render-svetloba.js lifts every dark colour to FLOOR, leaves and gaps alike; the sun's part squared, for it is added there as light)
       if (id === 'l') sh.fragmentShader = sh.fragmentShader.replace('* getShadowMask();', '* mix( getShadowMask(), 1.0, k7V.z < - 150.0 ? 0.6 : 0.0 );');
-      if (id === 'l' || id === 's') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse *= k7D * k7D; reflectedLight.indirectDiffuse *= k7D' + (id === 'l' ? ' * k7U' : '') + ';\n#include <aomap_fragment>'); };   // (m: after the asphalt's own tone, which would tint the grass as well)
+      if (id === 'l' || id === 's') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.directDiffuse *= k7D * k7D; reflectedLight.indirectDiffuse *= k7D * k7U;\n#include <aomap_fragment>'); };   // (m: after the asphalt's own tone, which would tint the grass as well)
     m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.extensions = Object.assign({}, m.extensions, { derivatives: true }); m.needsUpdate = true; };
   const TRAVA = 'float d = length( vec3( k5Q.x, k5C().y - 11.0, k5Q.y ) - k5C() );';
   // the verges: a mown strip by the road, from ~2 to 5 m off the asphalt with a ragged edge over into the ground's own colour (k5T, exactly the terrain's where the
@@ -747,7 +747,12 @@
       for (const i of I) for (let q = i; q < i + 9; q += 3) { const v = V.get(Math.round(p[q] * 50) + ',' + Math.round(p[q + 1] * 50) + ',' + Math.round(p[q + 2] * 50)), l = Math.hypot(v[0], v[1], v[2]) || 1, l1 = Math.hypot(N[q], N[q + 1], N[q + 2]) || 1;
         const a = N[q] / l1 * 0.3 + v[0] / l * 0.7, b = N[q + 1] / l1 * 0.3 + v[1] / l * 0.7, c = N[q + 2] / l1 * 0.3 + v[2] / l * 0.7, m = 40 / (Math.hypot(a, b, c) || 1); N[q] = a * m; N[q + 1] = b * m; N[q + 2] = c * m; }
       n.skal += I.length; }
-    wrap(k.matV, 's', 'k5V = dot( normal, normal ) > 8100.0 ? vec3( normal.x, abs( normal.y ), normal.z ) : normal;', ['float k5M = length( k5V ), k7D = 1.0;', 'if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
+    wrap(k.matV, 's', 'k5V = dot( normal, normal ) > 8100.0 ? vec3( normal.x, abs( normal.y ), normal.z ) : normal;', ['float k5M = length( k5V ), k7D = 1.0, k7U = 1.0;',
+      // (a small bush, scit and kopa: the large shrubs' leaves, smaller, laid from the side a face looks to most, so that none is stretched; its light as theirs. With the mangroves' leaves it was striped)
+      'if ( k5M > 400.0 ) { vec3 N = k5V / k5M, a = abs( N ), w = k5C() - vOuW; vec2 p = ( a.y > max( a.x, a.z ) ? vOuW.xz : a.x > a.z ? vOuW.zy : vOuW.xy ) * 6.4; float d = length( w ), n = 1.0 - smoothstep( 30.0, 75.0, d ), x = clamp( ( k5M - 570.0 ) / 130.0, 0.0, 1.0 ), u = k5N( p * 0.5 ), v = dot( N, w ) / d, s = smoothstep( 0.03, 0.5, v + ( u - 0.5 ) * 0.24 ), e = k7G( p, min( x * 2.6 + u * 0.8 - 0.1, 1.15 ) * s ), l = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ), g;',
+      '  if ( v < 0.02 + 0.12 * u || n > 0.3 && e < 0.01 && ( x < 0.16 || s < 0.6 ) ) discard; e = mix( 0.94, max( e, 0.7 ) * ( 0.84 + 0.28 * smoothstep( 0.2, 0.66, u ) ), n ) * ( 0.84 + 0.3 * x );',
+      '  v = l * e; v *= v; g = ( l * 1.5 + 0.03 ) * e; g *= g; l *= l; k7D = sqrt( sqrt( ( v * v + 0.00004 ) / ( l * l + 0.00177 ) ) ); k7U = sqrt( sqrt( ( g * g + 0.00004 ) / ( v * v + 0.00004 ) ) ); diffuseColor.rgb *= mix( vec3( 1.02, 1.01, 0.84 ), vec3( 1.12, 1.05, 0.7 ), n * smoothstep( 0.7, 1.2, e ) );',
+      '} else if ( k5M > 90.0 ) { float d = length( vOuW - k5C() ), n = 1.0 - smoothstep( 45.0, 90.0, d ); vec2 f = k7F( clamp( ( length( k5V.xz ) - 100.0 ) / 40.0, 0.0, 1.0 ), ( k5V.y - 200.0 ) / 50.0, floor( atan( k5V.z, k5V.x ) * 20.0 ) );',
       '  if ( f.x < 0.0 && n > 0.3 ) discard; diffuseColor.rgb *= mix( 1.0, f.y, n ); k7D = k7K( diffuseColor.rgb );',
       '} else if ( k5M > 55.0 ) { float n = 1.0 - smoothstep( 50.0, 100.0, length( vOuW - k5C() ) ); if ( n > 0.0 ) { bool m = k5V.y < - 3.9; vec3 c = k7C( diffuseColor.rgb * 1.3, vOuW, m ? 3.3 : 2.1, 1.0 );',
       // (the clumps of a mangrove's crown, js/world-koror.js: at their foot and where they turn away only the leaves stay, so their outline is ragged)
