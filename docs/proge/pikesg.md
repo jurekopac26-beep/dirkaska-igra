@@ -208,9 +208,15 @@ Dokončano, kar je po 4. krogu manjkalo (1640, 2640, 3100 in 3700 m od starta; p
 
 1. **Bolj zelena pobočja**: brežine in nasuta pobočja, ki so več let mirna, so zarasla v krpah (šopaste trave, šaši, nizka zelišča; krpe 5 do 30 m). Gola ostanejo prva dva metra ob nasipu, najstrmejši useki in večina tal pod vrhom; sneg je nespremenjen. Podlaga je pokrovnost Sentinel-2 iz razdelka »Realizem: barve tal«: gozd na 2800–3400 m, ~71 % alpskih trav na 3600–4100 m. Razpored posameznih krp je izmišljen, odtenek pa namenoma zelenejši od tam izmerjenega (posnetka sta poznopoletna, trava je takrat sivo rjava), ker so bolj zelena pobočja želja uporabnika.
 2. **Senca pri 3700 m**: pas ob robu ceste v senci ni več temnejši od ceste, tla zunaj njega niso več modrikasta.
-3. **Črta pri 1640 m desno**: zunanje vznožje nasipa se v tonu in osvetlitvi zlije z bankino, brez tanke temne črte.
+3. **Črta pri 1640 m desno**: zunanje vznožje nasipa se v tonu in osvetlitvi zlije z bankino, brez tanke temne črte. Svetlejše je samo v suhem; v dežju bi se videl svetel pas.
 
 Spremenjen je samo videz v `js/world-pikesg.js` (barve obstoječih oglišč in senčilnik): brez novih slik, materialov, oglišč in klicev risanja; potek, širina, prečni profil, fizika in trki ostanejo. Golden ni osvežen. Videz čaka na potrditev uporabnika.
+
+Slike prej/potem (suho, VISOKA): veja `slike/pikesg-P18-0101`, `k5-1640`, `k5-2640`, `k5-3100`, `k5-3700`.
+
+Testi: `pikesg`, `razdelitev`, `stamp` in `tools/stamp.js --check` zeleni. `testne-proge` pade (2 od 3) zaradi datotek zamrznjenih prog, ki se razlikujejo od `main`; enako pade na glavi pred tem krogom.
+
+Manjka: testi v brskalniku in `fleet` (tečejo); na NIZKI ostane pri 3700 m v senci zelo rahel vijoličen odtenek tal zunaj pasu.
 
 ## Vir
 
