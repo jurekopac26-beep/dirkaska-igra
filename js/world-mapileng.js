@@ -413,8 +413,8 @@
      'list' the leaves on the round bushes and trees, their outline ragged; 'skala' the limestone's surface, on what is grey (the colour's own
      greyness: not on the painted things); 'trava' the shoulder: the grass stands in clumps with gravel between them where the vertices only fade from the one to the other */
   function krDet(m, kind, D, U, sled) {   // (sled: the ribbon of js/world-sled.js, where it's the terrain's look, vSled, without the gravel)
-    const prev = m.onBeforeCompile, key = m.customProgramCacheKey(), own = m.map ? '' : 'varying vec3 vKrP;\nvarying vec3 vKrN;\nvarying float vKrF;\n', num = (v) => v.toFixed(3);
-    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; if (kind === 'trava') sh.uniforms.krTr = { value: krTravTex() }; if (U) sh.uniforms.krLc = U.krLc;
+    const nz = krNiz(), prev = m.onBeforeCompile, key = m.customProgramCacheKey(), own = m.map ? '' : 'varying vec3 vKrP;\nvarying vec3 vKrN;\nvarying float vKrF;\n', num = (v) => v.toFixed(3);
+    m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r); sh.uniforms.krDt = { value: krDetTex() }; if (kind === 'trava') { sh.uniforms.krTr = { value: krTravTex() }; if (!nz) sh.uniforms.krGt = { value: krGrmTex() }; } if (U) sh.uniforms.krLc = U.krLc;
       if (own) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + own).replace('#include <project_vertex>', '#include <project_vertex>\n' +
         '{ vec4 krQ = vec4( transformed, 1.0 );\nvec3 krM = objectNormal;\n#ifdef USE_INSTANCING\nkrQ = instanceMatrix * krQ; krM = mat3( instanceMatrix ) * krM;\n#endif\nvKrP = ( modelMatrix * krQ ).xyz;\n' +
         'vKrN = normalize( mat3( modelMatrix ) * krM ); vKrF = abs( dot( normalize( transformedNormal ), normalize( mvPosition.xyz ) ) ); }');
@@ -431,16 +431,21 @@
           'float krVl = texture2D( krDt, vUv * ' + num(m.map === kRobTex ? 0.043 : 0.1075) + ', 1.0 ).b * 0.6 + texture2D( krDt, vUv * ' + num(m.map === kRobTex ? 0.0177 : 0.0442) + ' + 0.31, 1.0 ).b * 0.4;\n' +   // (round 15: patches of 5-20 m, here the grass closes, there the gravel is trodden bare: the wide verge was one even carpet)
           // (round 17: real clumps of grass from above (krTravTex) instead of the leaves' even grain, in two turned layers that change over with the patches, so the 4 m tile does not show; in the grass the gravel's own pebbles go out: their dots lay over the whole verge. krB = the verge's colour without its map, the same on both sides of the seam)
           'vec3 krT = mix( texture2D( krTr, krU ).rgb, texture2D( krTr, mat2( 0.8, 0.6, -0.6, 0.8 ) * krU * 0.61 ).rgb, smoothstep( 0.4, 0.6, krVl ) ); float krA = dot( krT, vec3( 0.34 ) );\n' +
-          'float krW = smoothstep( -0.2, 0.2, krG * 0.9 - 0.28 + ( krVl - 0.5 ) * 2.0 + ( krA - 0.5 ) * 0.9 );\n' +
+          // (round 17: bare patches of 3-8 m with frayed edges where the verge is trodden: limestone gravel, reddish earth, single stones (on LOW
+          // without the stones); the grass closed everywhere, one even carpet up to 12 m wide)
+          'vec2 krGp = vUv * ' + num(m.map === kRobTex ? 4 : 10) + '; float krGo = texture2D( krDt, krGp * 0.021 + 0.13, 1.6 ).b * 0.6 + texture2D( krDt, krGp * 0.061 + 0.57, 1.2 ).b * 0.4;\n' +
+          'float krGl = smoothstep( 0.505, 0.63, krGo + ( krA - 0.5 ) * 0.5 );\n' +
+          'float krW = smoothstep( -0.2, 0.2, krG * 0.9 - 0.28 + ( krVl - 0.5 ) * 2.0 + ( krA - 0.5 ) * 0.9 - krGl * 1.1 );\n' +
           'float krL = dot( diffuseColor.rgb, vec3( 0.34 ) ), krB = dot( vColor.rgb, vec3( 0.34 ) ) * ' + num(m.map === kRobTex ? 0.812 : 0.909) + ';\n' +
-          'diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( krL, krB, 0.3 ) * ( 0.6 + 0.8 * krA ) * vec3( 1.28, 1.19, 0.92 ), krB * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * mix( vec3( 1.0 ), krT * 2.0, 0.72 ) * ( 0.82 + krVl * 0.36 )' + (sled ? ' * mix( vec3( 1.0 ), vec3( 0.86, 0.9, 0.95 ), vSled )' : '') + ', krW ), min( 1.0, krG * 4.0 ) ); }\n' +
+          'diffuseColor.rgb = mix( diffuseColor.rgb, mix( mix( krL, krB, 0.3 ) * ( 0.6 + 0.8 * krA ) * vec3( 1.28, 1.19, 0.92 ), krB * vec3( ' + D.trava[2].map(num).join(', ') + ' ) * mix( vec3( 1.0 ), krT * 2.0, 0.72 ) * ( 0.82 + krVl * 0.36 )' + (sled ? ' * mix( vec3( 1.0 ), vec3( 0.86, 0.9, 0.95 ), vSled )' : '') + ', krW ), min( 1.0, krG * 4.0 ) );\n' +
+          'diffuseColor.rgb = mix( diffuseColor.rgb, min( krB, 0.36 ) * mix( vec3( 1.42, 1.37, 1.26 ), vec3( 1.27, 1.11, 0.91 ), smoothstep( 0.4, 0.66, krVl ) ) * ( 0.72 + 0.56 * krA ) * mix( 1.0, krL / max( krB, 0.01 ), 0.5 ), krGl * ( 1.0 - krW ) * min( 1.0, krG * 4.0 ) );' + (nz ? '' : '\ndiffuseColor.rgb = mix( diffuseColor.rgb, min( krB, 0.36 ) * vec3( 1.7, 1.68, 1.62 ), smoothstep( 0.90, 0.97, texture2D( krGt, krGp * 0.31 ).g ) * ( 0.25 + 0.75 * krGl ) * min( 1.0, krG * 4.0 ) * 0.8 );') + ' }\n' +
           'if ( krLc.x > 0.0 ) { vec2 krU = vUv * ' + num(m.map === kRobTex ? 1 : 2.5) + '; float krS = texture2D( krDt, krU * 0.23 ).b * 0.6 + texture2D( krDt, krU * 1.7 ).b * 0.4;\n' +   // (winter: the shoulder under trodden snow, the gravel through it in places)
           'diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.86, 0.9, 0.96 ), smoothstep( 0.25, 0.65, krS ) * 0.7 ); }';
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\n' + (kind === 'trava' ? 'uniform sampler2D krTr;\n' : '') + (U ? 'uniform vec2 krLc;\n' : '') + own).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D krDt;\n' + (kind === 'trava' ? 'uniform sampler2D krTr;\n' + (nz ? '' : 'uniform sampler2D krGt;\n') : '') + (U ? 'uniform vec2 krLc;\n' : '') + own).replace('#include <color_fragment>', '#include <color_fragment>\n{ ' + G + ' }');
       if (kind === 'trava') sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', KRZAR + '#include <envmap_fragment>');
       if (kind === 'skala') sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', '{ float krH = max( max( vColor.r, vColor.g ), vColor.b ) - min( min( vColor.r, vColor.g ), vColor.b );\n' +   // (round 7: the light thrown back by the pale slope on the faces turned from the sun: warm, where the sky alone left them blue-black)
         '#if NUM_DIR_LIGHTS > 0\nvec3 krSo = directionalLights[ 0 ].color; outgoingLight += reflectedLight.indirectDiffuse * mix( vec3( 0.86, 0.78, 0.62 ), vec3( 0.95, 0.72, 0.3 ), ' + KRSON + ' ) * smoothstep( 0.13, 0.06, krH ) * ( 1.0 - smoothstep( 0.0, 0.8, reflectedLight.directDiffuse.g / max( diffuseColor.g, 0.01 ) ) );\n#endif\n }\n#include <envmap_fragment>'); };
-    m.customProgramCacheKey = () => key + '|kr-' + kind + (kind === 'trava' ? '2' : '') + (m.map === kRobTex ? '1' : '') + (sled ? '|s' : ''); return m;
+    m.customProgramCacheKey = () => key + '|kr-' + kind + (kind === 'trava' ? (nz ? '3n' : '3') : '') + (m.map === kRobTex ? '1' : '') + (sled ? '|s' : ''); return m;
   }
   function krGrmTex() {   // the scrub seen from above (round 6), one tile of 32 m: round bushes 0.7-2 m across, packed close; r how lit (their tops light, dark between them), g the bush's own
     // number, 0-1: the slope's density picks whole bushes by it; made once and kept
@@ -1283,9 +1288,13 @@
         { const F = (a, r, m) => { const q = m * (0.82 + 0.3 * P.n2(v.x * 0.7 + Math.cos(a) * r * 0.9, v.z * 0.7 + Math.sin(a) * r * 0.9)); return [0.47 * q, 0.467 * q, 0.45 * q]; };   // (round 8: grey gravel, uneven, lighter where it is trodden: no more one flat colour of red earth)
             // the terrace's floor of gravel, level where the 5 m mesh bends down towards the drop round its rim, its edge down to the ground
           for (let k = 0; k < 16; k++) { const A = at(k / 16 * TAU, rr - 0.2, y + 0.04), B = at((k + 1) / 16 * TAU, rr - 0.2, y + 0.04);
-            const a = k / 16 * TAU, b = (k + 1) / 16 * TAU, dn = [v.x, y - 5, v.z], M = at(a, rr * 0.55, y + 0.04), M2 = at(b, rr * 0.55, y + 0.04);
-            g.triO([v.x, y + 0.04, v.z], M, M2, F(0, 0, 1.12), dn, F(a, rr * 0.55, 1.08), F(b, rr * 0.55, 1.08)); g.quadO(M, A, B, M2, null, dn, null, [F(a, rr * 0.55, 1.08), F(a, rr, 0.8), F(b, rr, 0.8), F(b, rr * 0.55, 1.08)]);
+            const a = k / 16 * TAU;
             g.quadO(A, B, [B[0], Math.min(caGround(B[0], B[2]), y) - 0.3, B[2]], [A[0], Math.min(caGround(A[0], A[2]), y) - 0.3, A[2]], F(a, rr, 0.7), [v.x, y + 0.04, v.z]); } }
+        {   // (round 17: the floor in the shoulder's own gravel (sMat), pebbles and trodden silt, weeds along the wall's foot: it was one smooth grey polygon)
+          const gF = new GB(true), RK = [0, 0.3, 0.58, 0.8, 1], uvF = (p) => [p[0] / 4, -p[2] / 4], T0 = (k, j) => at(k / 20 * TAU, (rr - 0.2) * RK[j], y + 0.045), Fc = (p, j) => { const n = P.n2(p[0] * 0.43 + 5, p[2] * 0.43), n1 = P.n2(p[0] * 0.19, p[2] * 0.19 + 11), q = 1.08 * (0.88 + 0.22 * n), t = clamp(n1 * 0.9 - 0.1, 0, 1),
+            c = krCol(p[0], p[2], y, 1, 2.2), w = clamp(sstep(0.62, 1.05, RK[j] * 0.9 + (n - 0.5) * 0.7), 0, 1); return [0, 1, 2].map((e) => lerp(lerp([0.6, 0.6, 0.57][e], [0.52, 0.485, 0.41][e], t), c[e], w) * q); };
+          for (let k = 0; k < 20; k++) for (let j = 0; j < 4; j++) { const V = [T0(k, j), T0(k, j + 1), T0(k + 1, j + 1), T0(k + 1, j)], C = [Fc(V[0], j), Fc(V[1], j + 1), Fc(V[2], j + 1), Fc(V[3], j)]; if (j) gF.quadUp(...V, C, V.map(uvF)); else gF.triUp(V[0], V[1], V[2], [C[0], C[1], C[2]], [uvF(V[0]), uvF(V[1]), uvF(V[2])]); }
+          const m = new THREE.Mesh(gF.geometry(), sMat); m.receiveShadow = true; m.name = 'razgledTla'; root.add(m); }
         for (let k = 0; k < 16; k++) { const a = oa - 1.35 + 2.7 * k / 16, b = oa - 1.35 + 2.7 * (k + 1) / 16, am = (a + b) / 2, mx = v.x + Math.cos(am) * rr, mz = v.z + Math.sin(am) * rr; if (vrNear(mx, mz).dd < 1.2) continue;
           const q = 0.9 + 0.16 * rpHash(k, 91 + kv), fc = [st[0] * q, st[1] * q, st[2] * q], inn = at(am, rr, y + 0.1), lo = Math.min(caGround(mx, mz), y) - 1.2;
           g.quadO(at(a, rr - 0.25, y - 0.3), at(b, rr - 0.25, y - 0.3), at(b, rr - 0.25, y + 0.6), at(a, rr - 0.25, y + 0.6), fc, inn);
