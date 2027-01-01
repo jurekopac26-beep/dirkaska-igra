@@ -6,7 +6,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 ## Veja in nalaganje
 - Izhodišče je `zbirna/krog16` (že izvlečena). Delaš samo v svoji veji iz začetnega sporočila. Na `main`, `zbirna/*` in tuje veje ne nalagaš. Novih PR ne odpiraš. Vej in PR ne brišeš, brez force-push.
 - Nalagaj vsakih 15 minut, samo delujoče stanje. Račun lahko obstane kadar koli: kar ni naloženo, je izgubljeno.
-- Če rabiš novejše stanje, združi `zbirna/krog16`, ne `main`. Plitev klon pred združevanjem dopolni (`git fetch --unshallow` ali dovolj velik `--depth`).
+- Če rabiš novejše stanje, združi `zbirna/krog17`, ne `main`. Plitev klon pred združevanjem dopolni (`git fetch --unshallow` ali dovolj velik `--depth`).
 - `docs/vrsta.md` ne spreminjaj: lastništvo za ta dan je v `seznam.md`, vpis na tablo naredi koordinacija. Na tablo ne piši.
 
 ## Meje dela
@@ -30,7 +30,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 - Pomožnih agentov ne zaganjaj za delo, ki ga narediš sam.
 
 ## Ure
-- Urnik (s table ob 4.35): polno delo do 10.00; od 10.00 nič večjega na novo, samo dokončanje in testi; ob 11.00 mora biti vse naloženo in predano (veja, polni SHA, testi, slike). Od 11.30 do 18.00 samo popravki po združevanju in odgovorih uporabnika.
+- Urnik (velja ta): polno delo brez ustavljanja, predaja ob 19.00. Vsakih 15 minut potisni delo na svojo vejo in v zadnji commit napiši, kaj še manjka. Nov videz brez potrditve uporabnika ne gre na main.
 
 ## Grafika prog (P18)
 - Ena proga, ena seja. Spreminjaš samo `js/tracks/<id>.js` (videz, ne potek in širina), `js/world-<id>*.js`, druge datoteke, ki jih naloži samo tvoja proga (najdi jih v kodi), njen test, `docs/proge/<id>.md`. Kar rabi skupno kodo, sporoči.
