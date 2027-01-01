@@ -2,7 +2,31 @@
 
 Slike mora potrditi uporabnik. Podatki o cestah: © OpenStreetMap contributors, ODbL.
 
-- `monaco-1265m-zdaj-predlog.jpg`: Velika lasnica pri 1265 m, levo zdaj, desno predlog (od zgoraj, iz avta pri 1215 m in 1240 m). Cesta se že ujema z OpenStreetMap (razlika do 0,8 m). Predaleč je samo zunanja ograja: 14,2 m od sredine ceste, predlog 8,8 m.
+## Vprašanje: velika lasnica pri 1265 m
+
+- `monaco-1265m-zdaj-predlog.jpg`: levo zdaj, desno predlog (od zgoraj, iz avta pri 1215 m in 1240 m). Cesta se že ujema z OpenStreetMap (razlika do 0,8 m). Predaleč je samo zunanja ograja: 14,2 m od sredine ceste, predlog 8,8 m. Pri B in C se z ograjo premakne tudi trk.
   - A: pustimo, kot je.
   - B (na sliki, priporočeno): zunanja ograja takoj za pločnikom, cesta ostane, kjer je.
   - C: kot B in še cesta natančno po OpenStreetMap (premik do 0,8 m, krog daljši za 2 m).
+
+## Prej in zdaj
+
+Na vsaki sliki je zgoraj prej, spodaj zdaj (veja `proge/monaco-P18-0101`). Mesto je v metrih od štarta.
+
+- `monaco-0330m.jpg`: brežina med cestama desno je skala z rastjem, palme in svetilke stojijo na njej, vrzeli ob ograji ni več.
+- `monaco-0646m.jpg`: stranska ulica desno se ne konča več sredi brežine.
+- `monaco-0646m-nad.jpg`: isto mesto od zgoraj. Ulici tečeta naprej kot v OpenStreetMap; avtov in senčnikov, ki so stali na njunem mestu, ni več.
+- `monaco-0928m.jpg`: poti čez trg desno so tlakovane, asfaltnega kosa, ki se je nenadoma končal, ni več.
+- `monaco-0928m-nad.jpg`: isto mesto od zgoraj.
+- `monaco-1480m.jpg`: pobočje pred predorom ima skalne lise in rastje, rampa ima oporni zid.
+- `monaco-1750m.jpg`: okolica predora je med vožnjo skozenj temna.
+- `monaco-1850m.jpg`: isto pri izhodu iz predora.
+- `monaco-1920m.jpg`: strmina desno je skalna stena z rastjem namesto tlaka z belimi črtami. Ulica pod njo teče naprej do sosednje; avtov in zabojev, ki so stali na njenem mestu, ni več.
+- `monaco-2062m.jpg`: ograja v šikani nima več kljuke, pred njo so varnostne gume.
+- `monaco-2062m-nad.jpg`: isto mesto od zgoraj.
+- `monaco-2230m.jpg`: brežina desno je skalna, z rastjem.
+- `monaco-2330m.jpg`: isto sto metrov naprej.
+- `monaco-2440m.jpg`: košček zidu sredi parkirišča desno je odstranjen.
+- `monaco-2800m.jpg`: ulica ob pristanišču leži na tlaku obale in se na obeh koncih zlije s progo; avtov, klopi in zabojev, ki so stali na njenem mestu, ni več.
+- `monaco-2958m.jpg`: parkirišč ob ovinku ni več, ulica levo teče do sosednje.
+- `monaco-2958m-nad.jpg`: isto mesto od zgoraj.
