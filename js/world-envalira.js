@@ -27,37 +27,45 @@
   const AD = { grid: [[0, 8 / 25, 17 / 25, 1], [0, 1], [[[0.07, 0.24, 0.62], [0.98, 0.82, 0.08], [0.82, 0.06, 0.2]]]] };   // the Andorran flag: blue, yellow (a little wider), red, the blue at the pole
   // the banks of ploughed snow along the ice (LK.wallLook): white with a blue shade at the foot, a little higher in the corners' outsides
   const SNOW = [[0.84, 0.842, 0.85], [0.92, 0.92, 0.92], [0.95, 0.948, 0.944], [0.97, 0.967, 0.961], [0.955, 0.952, 0.946]];
-  // the road's ice: pale blue-white, worn darker where the cars run (the tint of the asphalt's material: the render leaves the road's
-  // materials alone in every season)
-  const ICE = [2.33, 2.35, 2.37];   // (over the ice's picture, kept as dark as the asphalt's: brighter than 1)
-  // the ice's own picture (8 m a tile, tileable) in the asphalt's place: grey-white ice, clearer and greyer in some patches, snow dust lying in
-  // others, a fine grain (the scratches of the tyres lie over it: scratches)
+  // the road's ice: grey-white, next to neutral beside the white snow (the tint of the asphalt's material: the render leaves the road's materials
+  // alone in every season; a little warm, against the builder's own cool shade)
+  const ICE = [2.37, 2.35, 2.31];   // (over the ice's picture, kept as dark as the asphalt's: brighter than 1)
+  // value noise on a lattice which repeats after A and B cells (r: its own stream): for the pictures below, so each still meets itself
+  const lattice = (r, A, B) => { const L = Float32Array.from({ length: A * B }, () => r()), f = (t) => t * t * (3 - 2 * t);
+    return (p, q) => { const i = Math.floor(p), j = Math.floor(q), a = f(p - i), b = f(q - j), i0 = ((i % A) + A) % A * B, i1 = ((i + 1) % A + A) % A * B, j0 = ((j % B) + B) % B, j1 = ((j + 1) % B + B) % B; return lerp(lerp(L[i0 + j0], L[i1 + j0], a), lerp(L[i0 + j1], L[i1 + j1], a), b); }; };
+  // the ice's own picture (8 m across the road and 16 m along it, tileable) in the asphalt's place: watered snow frozen to grey-white ice. All of it
+  // is drawn out along the road: polished patches, darker and a little cooler, between them rubbed snow dust, over both the fine lines the
+  // tyres brush, and loose crumbs of snow (the pattern is assumed; the scratches of the tyres on the racing line lie over it: scratches)
   function iceTex() {
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(6143), TAU = Math.PI * 2, W = [];
-    for (let k = 0; k < 26; k++) { const a = Math.round((r() - 0.5) * 10), b = Math.round((r() - 0.5) * 10); W.push([a || 1, b, r() * TAU, 1 / Math.sqrt(1 + a * a + b * b)]); }   // (whole waves across the tile)
-    const wv = (m, n, u, v) => { let t = 0; for (let k = m; k < n; k++) t += W[k][3] * Math.sin(TAU * (W[k][0] * u + W[k][1] * v) + W[k][2]); return t; };
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(6143), K = new Float32Array(S * S);
+    const W = lattice(r, 3, 3), P = lattice(r, 4, 4), D = lattice(r, 13, 9), G = lattice(r, 74, 6), F = lattice(r, 190, 15);
+    for (let k = 0; k < 900; k++) { const i = Math.floor(r() * S), j = Math.floor(r() * S), a = 10 + 26 * r(), n = r() < 0.25 ? 2 : 1; for (let q = 0; q < n * n; q++) K[((j + (q >> 1)) % S) * S + (i + (q & 1)) % S] = a; }
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const u = i / S, v = j / S, dust = sstep(-1.6, 1.8, wv(0, 13, u, v)), clear = sstep(-0.3, 2.2, wv(13, 26, u, v)), k = 95 + 9 * dust - 7 * clear + (r() - 0.5) * 8, o = (j * S + i) * 4;
-      d[o] = k - 2 * clear; d[o + 1] = k + 0.5; d[o + 2] = k + 2 + 2 * clear; d[o + 3] = 255; }
-    x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+      const u = i / S, v = j / S, w = W(u * 3, v * 3) - 0.5, t = 0.68 * P(u * 4 + 0.7 * w, v * 4 + 0.5 * w) + 0.32 * D(u * 13 + 1.1 * w, v * 9), dust = sstep(0.44, 0.78, t), clear = sstep(0.56, 0.24, t), o = (j * S + i) * 4;
+      const k = 97 + 9 * dust - 8 * clear + (8 * (G(u * 74 + 2.4 * w, v * 6) - 0.5) + 6 * (F(u * 190 + 6 * w, v * 15) - 0.5)) * (1 - 0.6 * dust) + (r() - 0.5) * 6 + K[j * S + i] * (0.25 + 0.5 * dust);
+      d[o] = k - 2 * clear; d[o + 1] = k; d[o + 2] = k + 1.5 * clear; d[o + 3] = 255; }
+    x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.5); t.anisotropy = 8; return t;
   }
 
   // the white scratches of the winter tyres along the racing line, there from the start (the user's choice V2 = B, 25. 12. 2026,
   // docs/proge/envalira.md; their pattern is assumed): one ribbon SCR.w wide on Track's line over the whole lap (one draw, about 720
-  // vertices), its picture fine streaks along the road, denser in the two wheel tracks, each broken off here and there. Lit as the ice
-  // (dark in the shadows and at night), nothing the cars feel
+  // vertices), its picture the two wheel tracks polished to dark grey ice, here more and there less, over them fine white streaks along the
+  // road, denser in the tracks, and short ones aslant where a car slid. Lit as the ice (dark in the shadows and at night), nothing the cars feel
   const SCR = { w: 3.4, tile: 24, edge: 0.45 };   // (m: its width, its picture's length along the lap, what stays free inside the road's edge)
   function scratchTex() {
-    const W = 256, H = 1024, A = new Float32Array(W * H), d = new Uint8Array(W * H * 4), r = rng(2512), TAU = Math.PI * 2;
-    for (let k = 0; k < 150; k++) {
-      const tr = k % 5 ? (k % 2 ? -0.75 : 0.75) + (r() + r() + r() - 1.5) * 0.62 : (r() - 0.5) * 2.9, x0 = (tr / SCR.w + 0.5) * W, a0 = 0.28 + 0.6 * r() * r(), wd = 0.6 + 0.7 * r();
-      const f1 = r() * TAU, f2 = r() * TAU, m1 = 5 * r(), m2 = 2 * r(), y0 = Math.floor(r() * H), L = Math.floor(H * (0.25 + 0.7 * r()));
+    const W = 256, H = 1024, A = new Float32Array(W * H), d = new Uint8Array(W * H * 4), r = rng(2512), TAU = Math.PI * 2, TR = lattice(r, 9, 11), TF = lattice(r, 60, 23);
+    for (let k = 0; k < 230; k++) {
+      const long = k < 100, tr = k % 6 ? (k % 2 ? -0.75 : 0.75) + (r() + r() + r() - 1.5) * 0.7 : (r() - 0.5) * 2.9, x0 = (tr / SCR.w + 0.5) * W, a0 = (long ? 0.2 : 0.14) + 0.62 * r() * r(), wd = 0.5 + 0.7 * r();
+      const f1 = r() * TAU, f2 = r() * TAU, m1 = 7 * r(), m2 = 3 * r(), sl = long ? (r() - 0.5) * 16 : (r() - 0.5) * 70, y0 = Math.floor(r() * H), L = Math.floor(H * (long ? 0.18 + 0.6 * r() : 0.03 + 0.14 * r()));
       for (let q = 0; q < L; q++) {
-        const y = (y0 + q) % H, x = x0 + m1 * Math.sin(TAU * y / H + f1) + m2 * Math.sin(2 * TAU * y / H + f2), a = a0 * Math.min(1, q / 90, (L - q) / 90) * (0.75 + 0.25 * r());
+        const y = (y0 + q) % H, x = x0 + sl * (q / L - 0.5) + m1 * Math.sin(TAU * y / H + f1) + m2 * Math.sin(2 * TAU * y / H + f2), a = a0 * Math.min(1, q / 24, (L - q) / 24) * (0.55 + 0.45 * r());
         for (let i = Math.max(0, Math.floor(x - 2)); i <= Math.min(W - 1, Math.ceil(x + 2)); i++) { const o = y * W + i; A[o] += (1 - A[o]) * a * Math.max(0, Math.min(1, wd + 0.5 - Math.abs(i - x))); }
       }
     }
-    for (let o = 0; o < W * H; o++) { const i = o % W; d[o * 4] = 250; d[o * 4 + 1] = 252; d[o * 4 + 2] = 255; d[o * 4 + 3] = Math.round(255 * A[o] * Math.min(1, i / 12, (W - 1 - i) / 12)); }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {   // (p: how far the ice is polished here, its grey under the white of the scratches)
+      const o = j * W + i, m = (i / W - 0.5) * SCR.w, t = Math.exp(-((Math.abs(m) - 0.75) * (Math.abs(m) - 0.75)) / 0.16), e = Math.min(1, i / 34, (W - 1 - i) / 34), n = TR(i / W * 9, j / H * 11), f = TF(i / W * 60, j / H * 23);
+      const p = e * (0.16 + 0.6 * t) * sstep(0.1, 0.66, n) * (0.66 + 0.5 * f), a = A[o] * Math.min(1, i / 12, (W - 1 - i) / 12), q = a + p * (1 - a), w = q > 0 ? a / q : 0;
+      d[o * 4] = lerp(104, 250, w); d[o * 4 + 1] = lerp(110, 251, w); d[o * 4 + 2] = lerp(118, 253, w); d[o * 4 + 3] = Math.round(255 * Math.min(1, q)); }
     const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);   // (a DataTexture: a canvas premultiplies the alpha and leaves dark fringes)
     t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
   }
@@ -67,7 +75,7 @@
     for (let k = 0; k <= n; k++) {
       const i = Math.round(k / n * N) % N, u = i / N * Math.PI * 2, lim = (T.wAt ? T.wAt(i) : T.w) - SCR.edge - hw, o = Math.max(-lim, Math.min(lim, line[i] + 0.12 * Math.sin(u * 23)));
       const at = (q) => [T.px[i] + T.nx[i] * q, (T.hasElev ? T.hy[i] : 0) + 0.03 + (T.bank ? T.bankAt(i * T.ds, q, bk).dy : 0), T.pz[i] + T.nz[i] * q];
-      rows.push([at(o - hw), at(o + hw), 0.82 + 0.1 * Math.sin(u * 7 + 1) + 0.08 * Math.sin(u * 17), k / n * rep]);
+      rows.push([at(o - hw), at(o + hw), 0.79 + 0.12 * Math.sin(u * 7 + 1) + 0.09 * Math.sin(u * 17), k / n * rep]);
     }
     return rows;
   }
@@ -92,22 +100,23 @@
   // centimetres, too low for the mesh. White, a little warm, as the satellite sees the snow here (docs/proge/envalira.md); only the sides away from the sun are blue
   function snowTex() {
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), img = x.createImageData(S, S), d = img.data, r = rng(8207), H = new Float32Array(S * S);
-    const lat = (A, B) => { const L = Float32Array.from({ length: A * B }, () => r()), f = (t) => t * t * (3 - 2 * t);   // (value noise on a lattice which repeats after A and B cells)
-      return (p, q) => { const i = Math.floor(p), j = Math.floor(q), a = f(p - i), b = f(q - j), i0 = ((i % A) + A) % A * B, i1 = ((i + 1) % A + A) % A * B, j0 = ((j % B) + B) % B, j1 = ((j + 1) % B + B) % B; return lerp(lerp(L[i0 + j0], L[i1 + j0], a), lerp(L[i0 + j1], L[i1 + j1], a), b); }; };
+    const lat = (A, B) => lattice(r, A, B);
     const W = lat(3, 3), A1 = lat(5, 20), A2 = lat(11, 47), M = lat(3, 7);
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {   // (p along the wind, q across it: whole turns of the tile, so it still meets itself)
-      const u = i / S, v = j / S, w = W(u * 3, v * 3) - 0.5, p = 2 * u + v + 0.16 * w, q = 2 * v - u + 0.3 * w, a = A1(p * 5, q * 20), b = A2(p * 11, q * 47), m = sstep(0.38, 0.78, M(p * 3, q * 7));
+      const u = i / S, v = j / S, w = W(u * 3, v * 3) - 0.5, p = 2 * u + v + 0.07 * w, q = 2 * v - u + 0.12 * w, a = A1(p * 5, q * 20), b = A2(p * 11, q * 47), m = sstep(0.38, 0.78, M(p * 3, q * 7));
       H[j * S + i] = (0.22 + 0.78 * m) * (a * a + 0.3 * b) + 0.25 * m; }   // (m: in patches, between them the snow lies smooth)
     let sr = 0, sg = 0, sb = 0; const N = S - 1;
     for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const hx = H[j * S + (i + 2 & N)] - H[j * S + (i - 2 & N)], hz = H[(j + 2 & N) * S + i] - H[(j - 2 & N) * S + i], s = Math.max(-0.085, Math.min(0.045, -0.62 * (0.6 * hx + 0.8 * hz))), g = (r() - 0.5) * 0.026, k = s < 0 ? s : 0, o = (j * S + i) * 4;
+      const hx = H[j * S + (i + 2 & N)] - H[j * S + (i - 2 & N)], hz = H[(j + 2 & N) * S + i] - H[(j - 2 & N) * S + i], s = Math.max(-0.062, Math.min(0.034, -0.44 * (0.6 * hx + 0.8 * hz))), g = (r() - 0.5) * 0.026, k = s < 0 ? s : 0, o = (j * S + i) * 4;
       sr += d[o] = Math.min(255, 246 * (1 + s + 0.35 * k + g)); sg += d[o + 1] = Math.min(255, 245 * (1 + s + g)); sb += d[o + 2] = Math.min(255, 243 * (1 + s - 0.45 * k + g)); d[o + 3] = 255; }
     x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.avgCol = [sr / S / S, sg / S / S, sb / S / S]; return t;
   }
   let GROUND = null;   // (the ground's material of the world being built)
 
-  // the ice's shade across the road (LK.road): polished and greyer on the racing line (the builder's own), the snow swept to the edges whiter
-  const iceShade = (i, o, k) => { const w = API.T.wAt ? API.T.wAt(i) : 5, u = i / API.T.N * Math.PI * 2; return 0.9 * k + sstep(0.5 * w, w, Math.abs(o)) * (0.13 + 0.05 * Math.sin(u * 31 + (o > 0 ? 2 : 0)) + 0.03 * Math.sin(u * 83)); };
+  // the ice's shade across the road (LK.road; the builder's own, k, is the asphalt's with its resurfaced lengths): polished and greyer on the
+  // racing line, the snow which the cars sweep off it whiter towards the edges, here wider and there narrower
+  const iceShade = (i, o, k) => { const T = API.T, w = T.wAt ? T.wAt(i) : 5, L = T.gl || T.rl, u = i / T.N * Math.PI * 2, l = L ? o - L[i] : 9, s = o > 0 ? 2 : 0;
+    return 0.79 - 0.2 * Math.exp(-l * l / 5) + sstep((0.42 + 0.1 * Math.sin(u * 13 + s)) * w, w, Math.abs(o)) * (0.15 + 0.045 * Math.sin(u * 31 + s) + 0.03 * Math.sin(u * 83 + 2 * s)); };
 
   // a thin square beam from A to B (r: its half-width), its four sides facing away from its axis (as js/world-gudauri-obcestje.js)
   function beam(g, A, B, r, col) {
@@ -497,6 +506,7 @@
     if (out) {
       if (out.matV) out.matV.userData.vzm = true;
       for (const g of [out.root, out.ground]) if (g && g.traverse) g.traverse((o) => { if (o.isMesh && o.material && (o.material === out.matV || o.material === GROUND) && o.geometry.attributes.color) o.geometry.attributes.color.noSeason = true; });   // (winter as built: the season's recolouring, js/render.js, would lay its blue-white over every plain grey: the asphalt, the concrete, the trodden snow)
+      if (out.root && out.root.traverse) { let L = null; out.root.traverse((o) => { const c = o.isMesh && o.material && !o.material.map && o.geometry.attributes.color; if (!c || L && o.material !== L || !L && !(Math.abs(c.getX(0) - 0.94) < 0.004 && Math.abs(c.getY(0) - 0.94) < 0.004 && Math.abs(c.getZ(0) - 0.9) < 0.004)) return; L = o.material; c.noSeason = true; }); }   // (the white lines along the ice stay white too, the user's choice V4 = A)
       if (GROUND) { GROUND.color.setRGB(1, 1, 1); GROUND = null; }   // (white: the builder's tint from the land cover is the meadow's)
       if (TOPS.length) out.floodMasts = TOPS.slice();   // (at night these masts glow, no others are added; the pools of light on the ice stay)
       out.forceSeason = 'winter';   // (snow all year: js/render.js seasonWorld)
