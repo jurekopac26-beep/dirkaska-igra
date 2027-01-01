@@ -43,11 +43,11 @@
    }
   },
   "spa/crash/cs": {
-   "digest": "82fd94100efad13675374bdc",
+   "digest": "db555eef9deb4bc81006b1e1",
    "lead": 10849.1,
    "car0": [
     509.35,
-    1789.39
+    1789.4
    ],
    "cover": {
     "dmg": 0.68,
@@ -57,11 +57,11 @@
    }
   },
   "spa/formula/cs": {
-   "digest": "db0e3cd297c4656860f89daf",
+   "digest": "fa416bbcb1e2a10f392ee702",
    "lead": 13675.9,
    "car0": [
-    -332.12,
-    1640.62
+    -331.41,
+    1641.12
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "spa/lm/cs": {
-   "digest": "7e77f690ef0796c2d3235a92",
+   "digest": "6c6833215eb8b886425950d6",
    "lead": 13595.3,
    "car0": [
-    -348.73,
-    1628.39
+    -348.72,
+    1628.4
    ],
    "cover": {
     "dmg": 1,
@@ -85,7 +85,7 @@
    }
   },
   "spa/car/cs": {
-   "digest": "60449d8c1e9db1b47aea09fa",
+   "digest": "5ff62cff27a3bd52e779d761",
    "lead": 11335.4,
    "car0": [
     554.06,
@@ -158,7 +158,7 @@
    "instances": 52815,
    "props": 104,
    "crowd": 393,
-   "world": "3669718e",
+   "world": "a363bcd1",
    "propsHash": "43887e4e",
    "floor": "3440f2a7/14000",
    "groups": {
@@ -184,7 +184,7 @@
     "vrsta-smreka:MeshLambertMaterial": "2065ecba",
     "vrsta-bukev:MeshLambertMaterial": "7d20342f",
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
-    "podrast-tla:MeshLambertMaterial": "11f64cbb",
+    "podrast-tla:MeshLambertMaterial": "a34de897",
     "senca:MeshLambertMaterial": "374941fd",
     "zaslon-okvir:MeshLambertMaterial": "ea4f80ce",
     "zaslon-slika:MeshBasicMaterial": "7629d9ef"

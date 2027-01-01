@@ -82,11 +82,11 @@ Narejeno (9. 12. 2026, partyslo, popoldne):
 
 Cesta je zaprta za en dan dirke (`js/world-kanaba-dan.js`, ovija `PL_LOOK.kanaba.extra` za obcestjem; raziskava in viri: [kanaba-dan-dirke.md](kanaba-dan-dirke.md)).
 - **Viri**: javni smernici za varnost relijev (2021, 2026) in ugandska časopisna poročila o relijih in zaporah ceste Kabale–Kisoro (samo opis dejstev, `README.md`, »Zasluge«). Dirke na tej cesti v virih ni.
-- **Kaj stoji ob cesti**: zapora pred startom in za ciljem (kovinski kozli, rdeče-beli sodi), bel policijski pikap z modrim pasom, bel rešilec z rdečim pasom brez znakov (start, Vas Kanaba, cilj), redarji v oranžnih in rumenih jopičih z gasilnim aparatom, rdeče-beli trak na evkaliptovih kolih, enobarvni šotori brez napisov, varnostni avto z zvočniki; v C še minibusi ekip, boda-bode pri vasi in nekaj majhnih skupin gledalcev.
+- **Kaj stoji ob cesti**: zapora pred startom in za ciljem (kovinski kozli, rdeče-beli sodi), bel policijski pikap z modrim pasom, bel rešilec z rdečim pasom brez znakov (start, Vas Kanaba, cilj), redarji v oranžnih in rumenih jopičih z gasilnim aparatom, rdeče-beli trak na evkaliptovih kolih, enobarvni šotori brez napisov; v C še minibusi ekip, boda-bode pri vasi in nekaj majhnih skupin gledalcev.
 - **Odločitev** (kartica `dd-kanaba`, `docs/vprasanja.md`): **C** (9. 12. 2026); `?dan=A|B|C` za ogled, `?dan=0` izklopi. Vse statično v kosih pokrajine, brez novih klicev risanja (216 klicev, 608 tisoč oglišč; meja 271 in 789 tisoč). Slike: `docs/slike/kanaba-dan-dirke/`.
 - **Prevodi**: dan dirke nima napisov ne imen, zato v `js/lang.js` ni novih nizov.
 - **Negotovo**: slike vozil in opreme z istega kraja niso bile dosegljive (Wikimedia Commons zavrnjen v okolju seje); barve policije in rešilca so po besedilnih opisih.
-- **Odprto** (A/B/C v kartici `dd-kanaba`): barva traku, vrsta varnostnega avta, barva rešilca; privzeto ostane, kot je.
+- **Odprto** (A/B/C v kartici `dd-kanaba`): barva traku, barva rešilca; privzeto ostane, kot je.
 
 ## Popravki po OSM (21. 12. 2026, jure.kopac26)
 

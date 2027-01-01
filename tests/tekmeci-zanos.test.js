@@ -2,7 +2,7 @@
 // - napoved, koliko čez rob ga še zanese, če odslej zavija z vsem oprijemom: na ravni cesti in v krogu enaka natančnemu izračunu, zrcalno enaka,
 //   brez napovedi za avto, ki čez cesto skoraj ne gre; nos, zasukan čez smer vožnje proti robu, vleče avto tja, dokler se ne vrne (samo klasična)
 // - pedali: od AIE.a do AIE.b plin zvezno pada na nič in zavora raste do AIE.brk; prvih AIE.t0 s po semaforju in do hitrosti AIE.v0 nič; voznik,
-//   ki ni tekmec na progi (avtopilot igralca, varnostni avto, policija, boksi, avto v cilju), vozi do številke enako kot brez pravila
+//   ki ni tekmec na progi (avtopilot igralca, policija, boksi, avto v cilju), vozi do številke enako kot brez pravila
 // - sam na progi vozi tekmec na petih progah do številke enako kot brez pravila (klasična fizika): pravilo ne poseže v običajno vožnjo
 // - umetni sunki proti robu (kot bočni udarec v ovinku) na Spa in treh gorskih progah: čez 2 m od asfalta pride vsaj za polovico manj avtov
 //   node tests/tekmeci-zanos.test.js
@@ -97,10 +97,10 @@ function put(T, s, d, v, th, w, beta = 0, phys = 'cs') {
   });
   check('prvih AIE.t0 s po semaforju in do AIE.v0 kot brez pravila, potem v celoti', t9 > A.t0 && gate.every((x) => x.ok), 'plin/zavora: ' + gate.map((x) => x.s).join('; '));
   // whoever is not a rival racing on the road: the same pedals to the digit with the rule and without it
-  const diff = []; for (const set of [{ isPlayer: true }, { sc: true }, { police: true }, { inPit: true }, { pitWant: true }, { pitG: {} }, { finished: true }]) {
+  const diff = []; for (const set of [{ isPlayer: true }, { police: true }, { inPit: true }, { pitWant: true }, { pitG: {} }, { finished: true }]) {
     let a, b; try { a = ped(1, 12, set); rule(0); b = ped(1, 12, set); } finally { rule(1); } if (a.thr !== b.thr || a.brk !== b.brk) diff.push(Object.keys(set)[0]);
   }
-  check('avtopilot igralca, varnostni avto, policija, boksi, avto v cilju: enako kot brez pravila', !diff.length, diff.join(', '));
+  check('avtopilot igralca, policija, boksi, avto v cilju: enako kot brez pravila', !diff.length, diff.join(', '));
   c.h = h0;
 }
 

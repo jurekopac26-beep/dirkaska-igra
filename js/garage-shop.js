@@ -32,9 +32,13 @@
     zaluzije: [['Žaluzije', 'Louvres'], ''], matice: [['Matice', 'Wheel nuts'], ''], crte: [['Dirkalne črte', 'Racing stripes'], ''], soncni_pas: [['Senčni pas', 'Sun strip'], ''] };
   // (an option's number: the first per cent of power, grip or braking in what it gives)
   const pct = (s) => { const m = /(?:moč|oprijem(?: v ovinku)?)\s*\+([0-9]+(?:,[0-9]+)?)\s*%|\+([0-9]+(?:,[0-9]+)?)\s*% zavorne/.exec(s || ''); return m ? +(m[1] || m[2]).replace(',', '.') : 0; };
+  // (under 1.000 to 10, over it to 50 coins; a better class is dearer than in the list (js/data/deli.js): the first as it stands there, the
+  // second +25 %, the third +50 %, the fourth +100 %; the user's decision 1. 1. 2027, P2g)
+  const round = (v) => v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50, RAZRED = [1, 1.25, 1.5, 2],
+    razred = (v, t) => t ? v * RAZRED[t] < 100 ? Math.round(v * RAZRED[t] / 5) * 5 : round(v * RAZRED[t]) : v;   // (under 100 to 5)
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
   for (const e of DATA.elementi) { const S = SHOWN[e.id]; if (!S) continue;
-    EL[e.id] = { n: S[0], k: S[1], c: e.kategorije.map(k => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], m.cena_eur, [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
+    EL[e.id] = { n: S[0], k: S[1], c: e.kategorije.map((k, t) => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], razred(m.cena_eur, t), [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
   // THE PARTS IN THE AIR (odločitev 24. 12.: the garage's wind tunnel plays when such a part is bought, js/garage.js): ONE list for every
   // element of the game's list of parts (the ones the garage does not sell yet too, and what is added to it later) and every vehicle.
   // A row: the element ('*': any of them), the words in an option's Slovenian name and what it gives (none: every option of the element):
@@ -50,8 +54,8 @@
   const SERVICE = [[['Pranje', 'Wash'], ['Pena, voda, vosek', 'Foam, water, wax']], [['Karoserija', 'Bodywork'], ['Praske in udrtine', 'Scratches and dents']],
     [['Motor in olje', 'Engine and oil'], ['Olje, filtri, svečke', 'Oil, filters, spark plugs']], [['Popoln servis', 'Full service'], ['Vse troje, −15 %', 'All three, −15 %']]];
   /* ---------------- the prices (one source for the garage and the game's upgrade screen) ---------------- */
-  // (under 1.000 to 10, over it to 50 coins; the tyres standing on the regal: on offer, 20 % off)
-  const round = (v) => v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50, PROMO = 0.8;
+  // (the tyres standing on the regal: on offer, 20 % off)
+  const PROMO = 0.8;
   // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the aero kit and the wing, the braking
   // they add (%) past each level's threshold)
   const LV = { motor: [8, 16, 25], aero: [3, 6, 9], zavore: [8, 16, 25] };   // (the aero kits STREET, SPORT, RACE: levels 1, 2, 3)
@@ -109,7 +113,7 @@
     return { parts: b, out };
   }
   // (globalThis: the page's window; the tests' sandbox that loads index.html's scripts before the core has none)
-  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
+  globalThis.GarageShop = { EL, SERVICE, ZRAK, zrak, PROMO, LV, FLAT, RAZRED, razred, round, carK, forCar, full, price, levelPrice, upgPrice, levelSet };
 })();
 /* The parts a car already has, in the game's upgrade screen (the user's answer d14-cene-ponovno, A, 25. 12. 2026: a part or an upgrade once
    bought, taken off and put back, is fitted free; the first purchase at the full price). Which parts are the car's: the garage's list of

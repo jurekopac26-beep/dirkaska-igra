@@ -107,13 +107,11 @@ window.GarageKlik = (() => {
     P.unpreview = () => { if (!shown) return; shown = null; G.partsPreview(null); G.redraw(); };
     P.price = (el, k) => P.owns(el, k) ? 0 : W.price(el, (k - 1) >> 2, (k - 1) & 3);
     // bought (or put on, if owned) through the garage's own menu: the money, the parts and what is saved are the game's
-    // (dirkalna in karbonska paketa gresta na avto šele za športnim, kot v garaži od prej)
-    P.zaklenjen = (el, k) => el === 'aero' && k > 8 && W.raceLocked(car());
     // (nalepke: barva črt na paketu karoserije in številka avta, brezplačno in takoj; avto se na novo sestavi v ozadju)
     P.crte = () => { const c = car(), m = Core.MODELS.find(x => x.id === S.car); return m && m.kit ? { k: c.stripe === false ? 'off' : c.sc >= 0 ? c.sc : -1, barve: W.offer(c.sc).map((k) => ({ k, ime: tr(BARVE[k][1]), barva: barva(k) })) } : null; };
     P.crta = (v) => { shown = null; W.doStripe(v); G.redraw(); };
     P.buy = (el, k) => {
-      const p = P.price(el, k); if (p > S.money || P.zaklenjen(el, k)) return false; shown = null;
+      const p = P.price(el, k); if (p > S.money) return false; shown = null;
       if (el === 'barva') { G.partsPreview(null); W.doPaint(k); return true; } if (!k) { W.fit(el, null); return true; }
       W.openMenu({ el, sel: [(k - 1) >> 2, (k - 1) & 3] }); if (!W.menu) return false; W.buyMenu(); if (W.menu) { W.closeMenu(); return false; } return true;
     };
@@ -193,7 +191,7 @@ window.GarageKlik = (() => {
     const avto = (w, h) => Math.min(w, 2.05 * h);   // (kako širok je avto v prosti sliki w × h)
     const VISOK = matchMedia('(orientation: landscape) and (min-height: 560.02px)');   // (kot v css/garage.css)
     let nacin = '', lez = false, visok = false, stopnje = [0, 0]; const velikost = () => {
-      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
+      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-nazaj') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
       lez = !a.width; visok = lez && VISOK.matches; const sir = Math.min(visok ? 460 : 330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
       nacin = visok || d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = visok ? 2 : lez ? 1 : 0;
       s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez && !visok ? 6 : 9) + 'px';
@@ -212,7 +210,7 @@ window.GarageKlik = (() => {
     // (gumb »Popravi« ima svoj prostor vedno, tudi ko ga ni: popravljen ali drug avto slike ne premakne)
     let POP = null; const popravi = () => { const b = document.createElement('b'); b.className = 'g-popravi'; b.style.visibility = 'hidden'; b.innerHTML = tr('Popravi') + '<small>9.999 €</small>'; $('g-popravi').after(b); POP = b.getBoundingClientRect(); b.remove(); };
     const okno = (ime, d = { st: el.st, vr: el.vr, list: el.list, vec: el.vec, p: root.dataset.p, odprt: st.odprt }) => {
-      const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = POP, v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, u = d.vr.getBoundingClientRect(), l = d.list.getBoundingClientRect();
+      const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = POP, v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-nazaj') || v, u = d.vr.getBoundingClientRect(), l = d.list.getBoundingClientRect();
       let x0 = r.left + m, x1 = r.right - m, y0 = Math.max(v.bottom, p ? p.bottom : 0) + 6, y1 = (ime === 'zaprt' && !lez ? d.st.getBoundingClientRect() : nacin === 'ob' || ime === 'zaprt' ? u : l).top - 10;
       // (visok: avto je po višini slike tolikšen kot na ležečem telefonu, ne čez pol sobe; ob njem je še prostor za barvne kroge na tleh; zaprto stoji na sredini zaslona, z menijem na sredini prostega dela)
       if (visok) {
@@ -248,7 +246,7 @@ window.GarageKlik = (() => {
     const DVA = ['platisca', 'gume'], dvoje = (e) => DVA.includes(e) && DVA.every(x => moji().some(g => g[2].includes(x)));
 
     /* ---------------- risanje ---------------- */
-    const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' || W.zastonj() && !P.zaklenjen(e, k) ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) && !P.zaklenjen(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span' + (P.zaklenjen(e, k) ? ' class="zk">' + ic('kljuc') : '>') + P.num(P.price(e, k)) + kov + '</span>';
+    const kov = '<i class="gk-kov"></i>', cena = (e, k) => k === P.has(e) ? '<span class="vg">' + ic('kljukica') + tr('Vgrajeno') + '</span>' : e === 'barva' || W.zastonj() ? '<span class="im">' + tr('Brezplačno') + '</span>' : P.owns(e, k) ? '<span class="im">' + tr('Imaš') + '</span>' : '<span>' + P.num(P.price(e, k)) + kov + '</span>';
     const rob = (e) => { e.style.setProperty('--l', e.scrollLeft > 4 ? '30px' : '0px'); e.style.setProperty('--d', e.scrollLeft < e.scrollWidth - e.clientWidth - 4 ? '30px' : '0px'); };   // (vrstica, ki se nadaljuje, se na robu zabriše)
     for (const e of [el.sk, el.cip, el.moz, el.vec]) e.addEventListener('scroll', () => rob(e), { passive: true });
     root.addEventListener('wheel', (e) => { const v = e.target.closest('.gk-sk, .gk-cip, .gk-moz, .gk-vec'); if (v && !e.deltaX && v.scrollWidth > v.clientWidth + 1 && v.scrollHeight <= v.clientHeight + 1) { v.scrollLeft += e.deltaY * (e.deltaMode ? 30 : 1); e.preventDefault(); } }, { passive: false });   // (miška: kolešček premakne vrstico, ki je daljša od ploskve)
@@ -282,8 +280,8 @@ window.GarageKlik = (() => {
         const x = SV[st.k] || { ok: true }, malo = x.cena > W.denarZa(c), ne = x.ok || malo; el.gl.className = 'gk-gl' + (x.ok ? ' je' : ''); el.gl.disabled = ne;
         el.gl.innerHTML = (x.ok ? ic('kljukica') : '') + '<span>' + tr(x.ok ? 'V redu' : malo ? 'Premalo denarja' : 'Servisiraj') + '</span>' + (x.ok || !x.cena ? '' : '<small>' + P.num(x.cena) + kov + '</small>'); return;
       }
-      const p = P.price(e, st.k), je = st.k === P.has(e), ne = !c.own && e !== 'barva', zk = !je && !ne && P.zaklenjen(e, st.k), t = tr(je ? 'Vgrajeno' : ne ? 'Najprej kupi avto' : zk ? 'Najprej športni paket' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
-      el.gl.className = 'gk-gl' + (je ? ' je' : zk ? ' zk' : ''); el.gl.disabled = je || ne || zk || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : zk ? ic('kljuc') : '') + '<span>' + t + '</span>' + (p && !je && !zk && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');
+      const p = P.price(e, st.k), je = st.k === P.has(e), ne = !c.own && e !== 'barva', t = tr(je ? 'Vgrajeno' : ne ? 'Najprej kupi avto' : p > S.money ? 'Premalo denarja' : p ? 'Kupi in namesti' : e === 'barva' ? 'Prebarvaj' : 'Namesti');
+      el.gl.className = 'gk-gl' + (je ? ' je' : ''); el.gl.disabled = je || ne || p > S.money; el.gl.innerHTML = (je ? ic('kljukica') : '') + '<span>' + t + '</span>' + (p && !je && c.own ? '<small>' + P.num(p) + kov + '</small>' : '');
     };
     // (tipkovnica: ko se pritisnjeni gumb nariše na novo, skrije ali onemogoči, gre žarišče na isti gumb, sicer na izbrano možnost, sicer na »Odpri meni«)
     let tipke = false, zar = null; document.addEventListener('keydown', () => { tipke = true; }, true); document.addEventListener('pointerdown', () => { tipke = false; }, true);

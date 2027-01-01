@@ -104,7 +104,7 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
   const front = new Map(), kerbs = new Map(), KERB = [[0.72, 0.71, 0.68], [0.36, 0.36, 0.35], [0.47, 0.46, 0.44]];   // (a side street's kerb: its granite, face and setts, js/world-zurich.js)
   const place = (i, lat) => Math.round(((i - W.idx(W.startS)) * W.ds + W.len) % W.len / 5) * 5 + (lat > 0 ? ' right' : ' left');
   scene.traverse(m => {
-    if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: every circuit's, hung over the barrier)
+    if (!m.isMesh || m.isInstancedMesh || m.name === 'brakeBoards') return;   // (the braking boards, js/world.js: a circuit's; here none, the city's streets: tests/boards.test.js)
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count, e = m.matrixWorld.elements;
     const at = (k) => { const q = ix ? ix.getX(k) : k, x = p.getX(q), y = p.getY(q), z = p.getZ(q); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
     const col = m.geometry.attributes.color;
