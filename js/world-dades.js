@@ -266,11 +266,11 @@
     const BKC = 24, BKH = new Map(), bk = [-1, 1].map((side, si) => { const a = new Array(N).fill(null);
       for (let i = 0; i < N; i++) {
         const bar = side > 0 ? T.br[i] : T.bl[i], o0 = bar + 0.42, y = T.hy[i], at = (o) => [T.px[i] + T.nx[i] * side * o, T.pz[i] + T.nz[i] * side * o];
-        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && T.hy[n.i] < y - 4 ? n : null; };
+        const other = (o) => { const [x, z] = at(o), n = vrNear(x, z); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 14 ? n : null; };   // (another leg there, or this bend's own other side)
         if (![1, 6, 12, 18].some(d => { const n = other(o0 + d); return n && n.dd < 3; })) continue;
-        let oL = -1, hl = 0;
+        let oL = -1, hl = 0;   // (the first one reached, whatever its height: a face that looked past the leg beside the road for one farther down ran under it)
         for (let o = o0; o < o0 + 26; o += 0.5) { const n = other(o); if (n && n.dd < 0.5) { oL = o; hl = T.hy[n.i]; break; } }
-        const H = y - hl; if (oL < 0 || H / Math.max(0.5, oL - o0) < 1.2) continue;
+        const H = y - hl; if (oL < 0 || H < 1.2 || H / Math.max(0.5, oL - o0) < 1.2) continue;
         const ob = Math.max(o0 + 0.2, Math.min(o0 + lean(H), oL - 1.6)); a[i] = { p: [[o0, -0.08], [ob, -H - 0.6]], o1: oL + 0.4, oL, hl }; }
       for (let i = 1; i < N - 1; i++) if (a[i] && !a[i - 1] && !a[i + 1]) a[i] = null;
       const add = [], nE = 9;   // (past each end of a wall its face leans back more and more until it lies in the slope between the legs, as js/world-tatev.js's: no step into the terrain's 5 m grid, no open pit behind it)
@@ -366,7 +366,7 @@
       const b = W[si][q]; if (b.S) return b.S;
       const oT = b.p[0][0], yT = T.hy[q] + b.p[0][1], yF = T.hy[q] + b.p[1][1], H = yT - yF, m = b.ext ? Math.min(0.3, H) : H < 4.3 ? H : (3 + 1.3 * rpHash(q >> 2, 83 + si)) * Math.min(1, b.m / 8), oM = m >= H ? b.p[1][0] : oT + 0.09 * m;
       const oB = oM + clamp(b.p[1][0] - oM, 0, 0.35), t = q / 7, k = Math.floor(t), bt = lerp(rpHash(k, 97 + si), rpHash(k + 1, 97 + si), sstep(0, 1, t - k)), x = T.px[q] + T.nx[q] * (si ? 1 : -1) * (b.p[1][0] + 1.5), z = T.pz[q] + T.nz[q] * (si ? 1 : -1) * (b.p[1][0] + 1.5);
-      return (b.S = { q, si, oT, yT, oM, yM: yT - m, oB, oF: Math.max(oB, b.p[1][0]), yF, bt, D: dip(q), a: Math.min(1, b.e / 3), t: b.ext ? b.ext * 0.85 : b.e < 2 ? 0.5 : 0, gc: dGCol(x, z).slice(), u: b.u }); };
+      return (b.S = { q, si, oT, yT, oM, yM: yT - m, oB: oM + (oB - oM) * (b.ext ? 1 : Math.min(1, b.m / 8)), oF: Math.max(oB, b.p[1][0]), yF, bt, D: dip(q), a: Math.min(1, b.e / 3), t: b.ext ? b.ext * 0.85 : b.e < 2 ? 0.5 : 0, gc: dGCol(x, z).slice(), u: b.u }); };
     const wEdge = (S, b, up) => {   // a bed's upper or lower edge there: [offset, height]
       const Yb = clamp(b.y + S.D, S.yF, S.yM), Yt = clamp(b.y + b.h + S.D, S.yF, S.yM), L = Math.max(0.01, S.yM - S.yF), bs = (Y) => S.oB + (S.oF - S.oB) * (S.yM - Y) / L, g = b.hard ? 0.7 : 0.25;
       const o = (up ? bs(Yb) * g + bs(Yt) * (1 - g) : bs(Yb)) + (b.out + 0.35 * rpHash(S.q >> 1, b.k * 2 + S.si + 400) + 0.8 * S.bt) * S.a * sstep(0, 1.2, S.yM - Yb) * sstep(0, 1.5, Yb - S.yF);
@@ -374,20 +374,25 @@
     const masC = [0.72, 0.58, 0.45], hardC = [0.72, 0.56, 0.42], softC = [0.6, 0.4, 0.29], ledC = [0.76, 0.62, 0.48];
     const wFace = (g, gr, i, j, si) => {
       const side = si ? 1 : -1, A = wCut(i, si), B = wCut(j, si), at = (S, o, Y) => Pt(S.q, side * o, Y - T.hy[S.q]), hue = (c, v, S) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t));
-      { const fA = at(A, A.oM, A.yM - 0.15), fB = at(B, B.oM, B.yM - 0.15), v = 0.94 + 0.12 * rpHash(i >> 2, 71 + si); let p = at(A, A.oT, A.yT), f = fA, u = A.u;   // the masonry: its top along the verge's edge at every sample, its foot straight between the stations
-        for (let q = i + 1; q <= j; q++) { const S = q === j ? B : wCut(q, si), t = (q - i) / (j - i), p2 = at(S, S.oT, S.yT), f2 = [0, 1, 2].map(e => lerp(fA[e], fB[e], t)), vy = (a, b) => Math.max(0.503, 0.998 - (a[1] - b[1]) / WP), c = [hue(masC, v, A), hue(masC, v, B), hue(masC, v * 0.86, B), hue(masC, v * 0.86, A)];
-          g.quadO(p, p2, f2, f, null, Pt(q, 0, -1), [[u / WP, 0.998], [S.u / WP, 0.998], [S.u / WP, vy(p2, f2)], [u / WP, vy(p, f)]], c); p = p2; f = f2; u = S.u; } }
-      if (A.yM - A.yF > 0.1 || B.yM - B.yF > 0.1) { let la = A.oM - 0.25, lb = B.oM - 0.25;
+      { const fA = at(A, A.oM, A.yM - 0.15), fB = at(B, B.oM, B.yM - 0.15), vm = (S) => 0.94 + 0.12 * rpHash(S.q >> 1, 71 + si), cm = [1, 0.86].map(k => [hue(masC, vm(A) * k, A), hue(masC, vm(B) * k, B)]), mx = (k, t) => [0, 1, 2].map(e => lerp(cm[k][0][e], cm[k][1][e], t)); let p = at(A, A.oT, A.yT), f = fA, u = A.u, t0 = 0;   // the masonry: its top along the verge's edge at every sample, its foot straight between the stations
+        for (let q = i + 1; q <= j; q++) { const S = q === j ? B : wCut(q, si), t = (q - i) / (j - i), p2 = at(S, S.oT, S.yT), f2 = [0, 1, 2].map(e => lerp(fA[e], fB[e], t)), vy = (a, b) => Math.max(0.503, 0.998 - (a[1] - b[1]) / WP), c = [mx(0, t0), mx(0, t), mx(1, t), mx(1, t0)];
+          g.quadO(p, p2, f2, f, null, Pt(q, 0, -1), [[u / WP, 0.998], [S.u / WP, 0.998], [S.u / WP, vy(p2, f2)], [u / WP, vy(p, f)]], c); p = p2; f = f2; u = S.u; t0 = t; } }
+      if (A.yM - A.yF > 0.1 || B.yM - B.yF > 0.1) { let la = A.oM - 0.25, lb = B.oM - 0.25, top = true;
         for (let k = beds.length - 1; k >= 0; k--) { const b = beds[k], a1 = wEdge(A, b, 1), b1 = wEdge(B, b, 1), a0 = wEdge(A, b, 0), b0 = wEdge(B, b, 0); if (a1[1] - a0[1] < 0.02 && b1[1] - b0[1] < 0.02) continue;
-          const ua = A.u / WP + b.u, ub = B.u / WP + b.u, V = (S, Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP, v = b.q * (0.93 + 0.14 * rpHash(i >> 1, k + 700)), C = b.hard ? hardC : softC, o = la > a1[0] + 0.1 && lb > b1[0] + 0.1;
-          if (a1[0] > la + 0.02 || b1[0] > lb + 0.02) { const vt = Math.min(0.4, b.v + b.h / WP), w = (x) => vt + Math.min(0.09, Math.max(0, x) / WP), cA = hue(ledC, v, A), cB = hue(ledC, v, B);   // the ledge on it
+          const ua = A.u / WP + b.u, ub = B.u / WP + b.u, V = (S, Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP, vA = b.q * (0.93 + 0.14 * rpHash(A.q >> 1, k + 700)), vB = b.q * (0.93 + 0.14 * rpHash(B.q >> 1, k + 700)), C = b.hard ? hardC : softC, dA = 1 - 0.28 * clamp((la - a1[0]) / 0.3, 0, 1), dB = 1 - 0.28 * clamp((lb - b1[0]) / 0.3, 0, 1);   // (a shade under an overhanging ledge)
+          if (a1[0] > la + 0.02 || b1[0] > lb + 0.02) { const vt = Math.min(0.4, b.v + b.h / WP), w = (x) => vt + Math.min(0.09, Math.max(0, x) / WP), cA = hue(top ? C : ledC, vA * (top ? 0.9 : 1), A), cB = hue(top ? C : ledC, vB * (top ? 0.9 : 1), B);   // the ledge on it (the one that the masonry stands on is in its shade)
             g.quadUp(at(A, la, a1[1]), at(B, lb, b1[1]), at(B, Math.max(lb, b1[0]), b1[1]), at(A, Math.max(la, a1[0]), a1[1]), [cA, cB, cB, cA], [[ua, w(a1[0] - la)], [ub, w(b1[0] - lb)], [ub, vt], [ua, vt]]); }
-          g.quadO(at(A, a1[0], a1[1]), at(B, b1[0], b1[1]), at(B, b0[0], b0[1]), at(A, a0[0], a0[1]), null, Pt(i, 0, (a1[1] + a0[1]) / 2 - T.hy[i]), [[ua, V(A, a1[1])], [ub, V(B, b1[1])], [ub, V(B, b0[1])], [ua, V(A, a0[1])]], [hue(C, v * (o ? 0.72 : 1), A), hue(C, v * (o ? 0.72 : 1), B), hue(C, v * 0.86, B), hue(C, v * 0.86, A)]);
-          la = a0[0]; lb = b0[0]; } }
+          g.quadO(at(A, a1[0], a1[1]), at(B, b1[0], b1[1]), at(B, b0[0], b0[1]), at(A, a0[0], a0[1]), null, Pt(i, 0, (a1[1] + a0[1]) / 2 - T.hy[i]), [[ua, V(A, a1[1])], [ub, V(B, b1[1])], [ub, V(B, b0[1])], [ua, V(A, a0[1])]], [hue(C, vA * dA, A), hue(C, vB * dB, B), hue(C, vB * 0.86, B), hue(C, vA * 0.86, A)]);
+          la = a0[0]; lb = b0[0]; top = false; } }
       const ba = bk[si][i], bb = bk[si][j];   // the rubble at its foot on the shelf
       if (ba && bb && !(ba.ext > 0.6) && !(bb.ext > 0.6)) { const r = (S, b) => { const h = (0.35 + 0.8 * rpHash(S.q >> 1, 811 + si)) * (1 - (b.ext || 0)), w = Math.min(0.5 + 0.8 * rpHash(S.q >> 1, 821 + si), b.oL - S.oF - 0.1); return [at(S, S.oF - 0.35, b.hl - 0.32 + h), at(S, S.oF + w, b.hl - 0.34), [0, 1, 2].map(e => (S.gc[e] + softC[e]) * 0.47)]; }, a = r(A, ba), b = r(B, bb);
         gr.quadUp(a[0], b[0], b[1], a[1], [a[2], b[2], B.gc, A.gc], [a[0], b[0], b[1], a[1]].map(p => [p[0] / 10, -p[2] / 10])); }
     };
+    const wSide = (g, q, si, d) => {   // a wall's end (d: on which side of sample q it stops): what shows of the face's side, 1.8 m back into the hill
+      const side = si ? 1 : -1, S = wCut(q, si), at = (o, Y) => Pt(q, side * o, Y - T.hy[q]), hue = (c, v) => [0, 1, 2].map(e => lerp(c[e] * v, S.gc[e], S.t)), D = 1.8;
+      const strip = (o1, y1, o0, y0, vt, vb, c) => { if (y1 - y0 < 0.02) return; const u = S.u / WP; g.quadO(at(o1 - D, y1), at(o1, y1), at(o0, y0), at(o0 - D, y0), c, Pt(q - d, side * (o1 - D / 2), (y1 + y0) / 2 - T.hy[q]), [[u + D / WP, vt], [u, vt], [u, vb], [u + D / WP, vb]]); };
+      strip(S.oT, S.yT, S.oM, S.yM, 0.998, Math.max(0.503, 0.998 - (S.yT - S.yM) / WP), hue(masC, 0.8));
+      for (const b of beds) { const t = wEdge(S, b, 1), f = wEdge(S, b, 0), v = (Y) => b.v + clamp(Y - b.y - S.D, 0, b.h) / WP; strip(t[0], t[1], f[0], f[1], v(t[1]), v(f[1]), hue(b.hard ? hardC : softC, b.q * 0.8)); } };
     let nWall = 0;
     {
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
@@ -417,8 +422,7 @@
             if (wNx[si][i]) wFace(gw, gv, i, wNx[si][i], si);
             if (bi && bj) { const D = Pt(i, side * (bi.p[1][0] - 0.8), bi.hl - T.hy[i] - 0.32), C = Pt(j, side * (bj.p[1][0] - 0.8), bj.hl - T.hy[j] - 0.32), E = Pt(i, side * bi.o1, bi.hl - T.hy[i] - 0.32), F = Pt(j, side * bj.o1, bj.hl - T.hy[j] - 0.32), ca = wCut(i, si).gc, cb = wCut(j, si).gc;   // the shelf from the foot out to the lower leg's barrier
               gv.quadUp(D, C, F, E, [ca, cb, cb, ca], [wuv(D), wuv(C), wuv(F), wuv(E)]); nWall++; }
-            if (!wi !== !wj) { const q = wi ? i : j, n = wi ? j : i, S = wCut(q, si), L = [[S.oT, S.yT], [S.oM, S.yM], [S.oB, S.yM], [S.oF, S.yF]].map(([o, y]) => Pt(q, side * o, y - T.hy[q])), e = vp[si][n][4], a = Pt(n, side * e[0], e[1]), c = dGCol(a[0], a[2]).slice();   // (a wall's end closed against the ground beside it)
-              for (let k = 0; k < 3; k++) gv.triO(a, L[k], L[k + 1], c, Pt(q, 0, (L[k][1] + L[k + 1][1]) / 2 - T.hy[q]), S.gc, S.gc, wuv(a), wuv(L[k]), wuv(L[k + 1])); }
+            if (!wi !== !wj) wSide(gw, wi ? i : j, si, wi ? 1 : -1);   // (a wall's end: its side closed back into the hill)
           }
         }
         addM(gr, aMat); addM(gl, lMat); addM(gs, sMat); addM(gv, gMat); addM(gw, wMat);
@@ -526,8 +530,8 @@
       const st = [0.62, 0.47, 0.36], top = [0.72, 0.6, 0.48];
       for (const v of views) {
         const g = scen.get(v.x, v.z), y = v.h, rx = v.x - T.px[v.i], rz = v.z - T.pz[v.i], rl = Math.hypot(rx, rz) || 1, oa = Math.atan2(rz / rl, rx / rl), rr = v.r;
-        for (let k = -5; k <= 5; k++) { const a = oa + k / 5 * 1.3, px = v.x + Math.cos(a) * rr, pz = v.z + Math.sin(a) * rr; if (vrNear(px, pz).dd < 1.2) continue;
-          box(g, px, y - 0.4, pz, 0.5, 1.0, 1.6, a, st, top); }
+        const wl = []; for (let k = -5; k <= 5; k++) { const a = oa + k / 5 * 1.3, px = v.x + Math.cos(a) * rr, pz = v.z + Math.sin(a) * rr, h = caGround(px, pz) - y; wl.push([px, pz, a, h > -1.3 && h < 0.5 && ![-0.9, 0, 0.9].some(e => vrNear(px - Math.sin(a) * e, pz + Math.cos(a) * e).dd < 1.6), Math.min(0, h)]); }
+        wl.forEach(([px, pz, a, ok, h], k) => { if (!ok) return; let n = 1; for (const d of [-1, 1]) for (let q = k + d; wl[q] && wl[q][3]; q += d) n++; if (n > 2) box(g, px, y - 0.4 + h, pz, 0.5, 1.0 - h, 1.6, a, st, top); });   // (standing on the ground, where that does not fall away, and clear of the roads' own parapets, no single blocks)
         for (let k = 0; k < 3; k++) { const a = oa + (R() - 0.5) * 1.6, d = rr - 1 - R(); const px = v.x + Math.cos(a) * d, pz = v.z + Math.sin(a) * d; if (vrNear(px, pz).dd < 1.5) continue;
           crowdPut(CR, px, y + 0.05, pz, Math.cos(a), Math.sin(a), { col: fans[Math.floor(R() * fans.length)] }, 1); }
         CR.block(v.x, v.z, 2 * rr, 2 * rr, 0);
