@@ -49,3 +49,7 @@ Javi samo konec, zastoj ali vprašanje, v največ 3 vrsticah, brez vmesnih poro�
 ## Pred začetkom vsake naloge (navodilo uporabnika)
 
 Preveri `origin/main` in `origin/zbirna/krog16`, ali je naloga ali njen del že narejen. Če je, to samo javi in ne delaj znova. Slike naložiš na `slike/<ime svoje veje brez predpone>`; to je uporabnik izrecno naročil za vse naloge.
+
+## Tempo (usmeritev s table ob 4.00)
+
+Podagenti samo tam, kjer res skrajšajo delo; vsak test enkrat, brez ponavljanja celotnih krogov; slike samo za zbirno kartico prej/potem. Seje prog končajo 1. krog in predajo, 2. kroga ne začenjajo.
