@@ -61,11 +61,12 @@
     const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);   // (each pole from under its own ground)
       for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) { const x = p.x + u * c - v * s, z = p.z + u * s + v * c, y = Math.min(p.y, gy(x, z)) - 0.15; cyl(g, x, y, z, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE); }
       if (tarp) { box(g, p.x, p.y + 2.2, p.z, 3.3, 0.04, 3.3, p.rot, TARP, lite(TARP, 1.1), false); return; }
-      gable(g, p.x, p.y + 2.12, p.z, 3.4, 3.4, 0.86, p.rot, lite(THATCH, 0.5), lite(THATCH, 0.42));
+      gable(g, p.x, p.y + 2.12, p.z, 3.4, 3.4, 0.86, p.rot, lite(THATCH, 0.4), lite(THATCH, 0.2));   // (the gable end is open: one looks into the shade under the roof)
       // the thatch (round 3 of the look): palm fronds folded over battens, course over course from the eaves up, each bundle its own tone and length, the ends ragged; darker, older fronds along the ridge
-      const Q = rng(50917), P = (u, h, v) => [p.x + u * c - v * s, p.y + 2.15 + h, p.z + u * s + v * c], inn = [p.x, p.y + 1.2, p.z], W = 3.7, NB = 15, RED = 6;
+      // (round 14: the thatch has weathered: most bundles sun-bleached to a grey straw, some still khaki, a few damp and dark; the part under the next course is dark, and every other course a tone darker, so the courses read from the road)
+      const Q = rng(50917), P = (u, h, v) => [p.x + u * c - v * s, p.y + 2.15 + h, p.z + u * s + v * c], inn = [p.x, p.y + 1.2, p.z], W = 3.7, NB = 15, RED = 6, Q2 = rng(50918), OLD = [0.6, 0.56, 0.46], DAMP = [0.35, 0.33, 0.22];
       for (const e of [-1, 1]) for (let k = 0; k < RED; k++) for (let j = 0; j < NB; j++) { const u0 = -W / 2 + W * j / NB - 0.03, u1 = u0 + W / NB + 0.06, t1 = Math.min(1, (k + 1.25) / RED), t0 = k / RED - 0.07 - Q() * 0.09, m = 0.04 + Q() * 0.05, up = 0.05 + k * 0.012;
-        const f = (0.96 + Q() * 0.16) * (k === RED - 1 ? 0.88 : 1), G = THATCH, hi = lite(G, f * 0.62), lo = lite(G, f * 1.12), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
+        const w = Q2(), f = (0.84 + Q() * 0.34) * (k & 1 ? 0.84 : 1) * (k === RED - 1 ? 0.88 : 1), G = w < 0.12 ? DAMP : w < 0.62 ? OLD : THATCH, hi = lite(G, f * 0.46), lo = lite(G, f * 1.26), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
         const a = q(u0, t0, up + 0.05), b = q((u0 + u1) / 2, t0 - m, up + 0.06), d = q(u1, t0 + m * Q(), up + 0.05), x = q(u1, t1, up), y = q(u0, t1, up); g.triO(y, a, b, hi, inn, lo, lo); g.triO(y, b, x, hi, inn, lo, hi); g.triO(x, b, d, hi, inn, lo, lo); }
       for (let j = 0; j < 8; j++) box(g, ...P(-1.68 + j * 0.48, 0.9, 0), 0.5, 0.09, 0.34 + Q() * 0.14, p.rot, lite(THATCH, 0.5 + Q() * 0.25), null, false); };
     const chair = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); };
