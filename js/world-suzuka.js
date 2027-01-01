@@ -416,7 +416,7 @@
       const bar = side > 0 ? T.br[i] : T.bl[i], o = side * (bar + (k === 4 ? 1.05 : 0.12));
       let p, c;
       if (k === 0 || k === 4) { const o2 = side * (bar + (k === 4 ? 1.35 : 0.42)); p = [Pt(i, o, 0.32), Pt(i, o, 0.6), Pt(i, o, 0.66), Pt(i, o, 0.95), Pt(i, o2, 0.95)]; c = [steel, steelD, steel, [0.9, 0.91, 0.93], [0.72, 0.74, 0.77]]; }
-      else if (k === 3) { const t = wallTop(i, side), o3 = side * (bar + 0.55), o2 = side * (bar + 6), gc = [0.34, 0.54, 0.22]; p = [Pt(i, o, -0.4), Pt(i, o, t - 0.12), Pt(i, o, t), Pt(i, o3, t), Pt(i, o2, t)]; c = [[0.5, 0.5, 0.48], [0.66, 0.66, 0.64], [0.74, 0.74, 0.72], gc, gc]; }   // (grassed over behind the coping)
+      else if (k === 3) { const t = wallTop(i, side), o3 = side * (bar + 0.55), cop = [0.74, 0.74, 0.72]; p = [Pt(i, o, -0.4), Pt(i, o, t - 0.12), Pt(i, o, t), Pt(i, o3, t), Pt(i, o3, -0.4)]; c = [[0.5, 0.5, 0.48], [0.66, 0.66, 0.64], cop, cop, [0.6, 0.6, 0.58]]; }   // (the bank behind it: below)
       else { const h = k === 1 ? 1.05 : 1.15, o2 = side * (bar + 0.45); p = [Pt(i, o, -0.4), Pt(i, o, 0.1), Pt(i, o, h - 0.1), Pt(i, o, h), Pt(i, o2, h)]; c = [concD, conc, conc, [0.84, 0.84, 0.82], [0.8, 0.8, 0.78]]; }
       if (side < 0) { p = p.reverse(); c = c.slice().reverse(); }
       return gr.row(p, c);
@@ -440,6 +440,27 @@
         }
       }
       addM(gr, rMat, true); addM(grB, dMatB, true); addM(gt, tyMat, true);
+    }
+    // the bank behind the retaining walls: the ground's own grass, from the wall's top down to the ground 7 m behind it, run out onto the ground
+    // over 8 m past the wall's ends; the ends of the wall itself closed
+    if (XC.length) {
+      const gb = new RB(true), ge = new RB(), TAPER = 4, OB = [0.5, 2, 4, 7], ce = [0.6, 0.6, 0.58];
+      for (const side of [-1, 1]) {
+        const K = rw[side > 0 ? 1 : 0], barA = side > 0 ? T.br : T.bl, at = (i) => ((i % N) + N) % N;
+        const bank = (i, t, f, cap) => {   // (t: the wall's height, f: 1 at the wall, 0 where the bank has run out)
+          const g = OB.map(o => { const q = side * (barA[i] + o); return szGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - T.hy[i]; });
+          let p = OB.map((o, k) => { const u = (o - OB[0]) / (OB[3] - OB[0]), h = Math.max(lerp(t - 0.02, g[3] - 0.1, u), g[k] + (k < 3 ? 0.03 : -0.1)); return Pt(i, side * (barA[i] + o), Math.min(cap, lerp(g[k] - 0.1, h, f))); });
+          let c = p.map(q => szGCol(q[0], q[2])); if (side < 0) { p = p.reverse(); c = c.reverse(); }
+          return gb.row(p, c, p.map(q => [q[0] / 14, -q[2] / 14]));
+        };
+        const end = (i) => { const o = side * (barA[i] + 0.12), o3 = side * (barA[i] + 0.55), t = wallTop(i, side), a = ge.row([Pt(i, o, -0.4), Pt(i, o, t)], [ce, ce]); ge.link(a, ge.row([Pt(i, o3, -0.4), Pt(i, o3, t)], [ce, ce]), 0, 1); };
+        for (let a = 0; a < N; a++) if (K[a] && !K[at(a - 1)]) {
+          let n = 0, pr = -1; while (n < N && K[at(a + n)]) n++;   // the wall: from sample a to a + n
+          for (let k = -TAPER; k <= n + TAPER; k++) { const e = at(a + clamp(k, 0, n)), i = at(a + k), f = 1 - Math.max(0, -k, k - n) / TAPER, r = bank(i, wallTop(e, side), f, wallCap(i, side)); if (pr >= 0) gb.link(pr, r, 0, 3); pr = r; }
+          end(a); end(at(a + n));
+        }
+      }
+      addM(gb, gMat); addM(ge, rMat);
     }
     const nPosts = posts.addTo(root, true);
     for (let i = 0; i < N; i++) if (mainStr(i)) { fence[0][i] = 1; fence[1][i] = 1; }
