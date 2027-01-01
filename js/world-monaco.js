@@ -574,11 +574,13 @@
     // Na pobočju (30-metrski višinski model ne pozna opornih zidov) se nižji rob dvigne in dobi oporni zid (rWall).
     const strC = new Chunks(170, true), rGrid = new Map(), rEdge = [], rWall = [], UL = [], RG = 12, RZ = 2.9, RD = 6; let rId = 0;
     const TL = new Set([173, 184, 190, 195, 199, 200, 348, 370, 372, 374, 375, 376, 377, 382, 385, 451]);   // tlakovane ulice ob progi (OSM: surface=paving_stones ali highway=pedestrian): kamen brez črt
+    // Ob morju se mreža tal (8 m) spusti že na kopnem in vrzel zapolni tlak obale (spodaj, do 34 m od morja): ulica leži na njem, ne pod njim.
+    const obY = (x, z, y) => { if (y > 3 || !inB(x, z, 9)) return -9; for (const r of [10, 22, 33]) for (let a = 0; a < 8; a++) if (inSea(x + Math.cos(a * 0.785) * r, z + Math.sin(a * 0.785) * r)) return Math.max(1.4, H(x, z)) + 0.05; return -9; };
     const ribbon = (flat, w, col, lift, st) => { const pts = [], id = ++rId, L = [0], hw = w / 2;
       for (let k = 0; k + 3 < flat.length; k += 2) { const ax = flat[k] / 10, az = flat[k + 1] / 10, bx = flat[k + 2] / 10, bz = flat[k + 3] / 10, m = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 3)); for (let q = k ? 1 : 0; q <= m; q++) pts.push([lerp(ax, bx, q / m), lerp(az, bz, q / m)]); }
       for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
       const D2 = pts.map((_, k) => { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
-      const vis = (x, z, tx, tz) => { let y = -1e9; for (const f of [-1.5, 0, 1.5]) y = Math.max(y, gmAt(x + tx * f, z + tz * f).y); return y + lift; };
+      const vis = (x, z, tx, tz) => { let y = -1e9; for (const f of [-1.5, 0, 1.5]) y = Math.max(y, gmAt(x + tx * f, z + tz * f).y); return Math.max(y, obY(x, z, y)) + lift; };
       const E = pts.map(() => [-hw, hw]);   // odmik levega in desnega roba od srednjice
       if (st) { const um = [pts.map(() => 0), pts.map(() => 0)], zl = [0, pts.length - 1].filter((k) => clr(pts[k][0], pts[k][1]) < 1.5).map((k) => L[k]);   // zl: konca, kjer se ulica zlije s progo (tam brez umika)
         pts.forEach(([x, z], k) => { if (dg(x, z) > 40) return; const [tx, tz] = D2[k], c = (u) => clr(x - tz * u, z + tx * u); if (c(-hw) >= RZ && c(0) >= RZ && c(hw) >= RZ) return;
@@ -624,7 +626,7 @@
       const edge = (q, c) => { const l = Math.hypot(q[0] - c[0], q[2] - c[2]) || 1; return [q[0] + (q[0] - c[0]) / l * 0.14, q[2] + (q[2] - c[2]) / l * 0.14]; };
       for (let k0 = 0; k0 < S.length;) { if (!S[k0]) { k0++; continue; } let e = k0; while (e + 1 < S.length && S[e + 1]) e++;
         const Q = S.slice(k0, e + 1); if (st && k0 > 0) Q.unshift(konec(k0, k0 - 1)); if (st && e < S.length - 1) Q.push(konec(e, e + 1)); k0 = e + 1;
-        const nad = Q.map((q) => st && !q.pot ? [q[0][1] - gmAt(q[0][0], q[0][2]).y, q[2][1] - gmAt(q[2][0], q[2][2]).y] : [0, 0]);   // višina robov nad tlemi
+        const nad = Q.map((q) => st && !q.pot ? [q[0], q[2]].map((p) => { const y = gmAt(p[0], p[2]).y; return p[1] - Math.max(y, obY(p[0], p[2], y)); }) : [0, 0]);   // višina robov nad tlemi (ob morju nad tlakom obale)
         for (let i = 0; i + 1 < Q.length; i++) { const a = Q[i], b = Q[i + 1], k = a.k; if (st && !a.pot && !b.pot && Math.abs(b[1][1] - a[1][1]) > Math.abs(b.L - a.L) * 0.45 + 0.05) { flush(0); flush(1); continue; }
           const g = strC.get(a[1][0], a[1][2]), va = a.v.map((q) => q / vs), vb = b.v.map((q) => q / vs);
           if (TL.has(id)) { const c = [0.86, 0.84, 0.8], t = (q) => [q[0] / 5, q[2] / 5], P = pav.get(a[1][0], a[1][2]); for (const m of [0, 1]) P.quadUp(a[m], b[m], b[m + 1], a[m + 1], [c, c, c, c], [t(a[m]), t(b[m]), t(b[m + 1]), t(a[m + 1])]); }
