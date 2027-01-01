@@ -30,7 +30,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 - Pomožnih agentov ne zaganjaj za delo, ki ga narediš sam.
 
 ## Ure
-- Ob 12.00 je vmesna oddaja: do 11.45 naj bo naloženo vse, kar je končano. Od 16.30 ne začenjaj nič večjega. Ob 18.00 mora biti vse naloženo in sporočeno. Od 18.00 do 20.30 samo dokončanje, rdeči testi in manjkajoče slike.
+- Urnik (s table ob 4.35): polno delo do 10.00; od 10.00 nič večjega na novo, samo dokončanje in testi; ob 11.00 mora biti vse naloženo in predano (veja, polni SHA, testi, slike). Od 11.30 do 18.00 samo popravki po združevanju in odgovorih uporabnika.
 
 ## Grafika prog (P18)
 - Ena proga, ena seja. Spreminjaš samo `js/tracks/<id>.js` (videz, ne potek in širina), `js/world-<id>*.js`, druge datoteke, ki jih naloži samo tvoja proga (najdi jih v kodi), njen test, `docs/proge/<id>.md`. Kar rabi skupno kodo, sporoči.
