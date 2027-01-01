@@ -1,5 +1,5 @@
 // The crews' garages in their colours (js/render.js crGarSlab, World's out.pitBoxes gar), on every circuit with pits (not the test tracks),
-// the player's paint green (the car screen's Barva, the 6th colour; an AI car may have the same, so the colour alone does not find the box):
+// the player's paint green (the car screen's Barva, the 6th colour; since 1. 1. 2027 no rival has it, js/core.js dressField):
 // 1. The colours: the player's crew in the player's paint, every AI car stops at a box with a crew (a field of 22 shares the 12 boxes: the crew in the colour of one of the cars stopping there; Townsville's park has 10 bays for
 //    the 13 boxes: there the cars whose box has one) in that car's colour; over each garage's door a band in its crew's colour; the
 //    player's garage also in the player's paint (its back wall or, where the front is closed, its door; the door's pillars where it has
@@ -43,12 +43,13 @@ try {
       out.aiN = own.length + '/' + ai.length;
       const byBox = new Map(); for (const x of own) { const bx = at(race._boxD(x)); if (!byBox.has(bx)) byBox.set(bx, []); byBox.get(bx).push(x); }   // (a field of 22 shares the 12 boxes of the AI cars: several cars stop at one box, its crew in the colour of one of them)
       out.aiCrews = (B.length < 13 || own.length === ai.length) && [...byBox].every(([bx, xs]) => xs.some(x => hex(bx.col) === (x.color & 0xffffff)) && crewOf(bx).length > 0 && crewOf(bx).every(m => hex(m.team) === hex(bx.col)));
-      out.twin = ai.some(x => (x.color & 0xffffff) === GREEN);   // (an AI car in the player's colour too: only the player's garage has the wall and the pillars)
+      out.twin = ai.some(x => (x.color & 0xffffff) === GREEN);   // (an AI car in the player's colour too: none, js/core.js dressField)
       // the rods: the player's 13 (hoses, jack handles, the lollipop pole), a band per box, then the player's back wall (or door) and pillars
       const rb = 13, nB = B.length, inst = (i) => { rod.getMatrixAt(i, m4); const e = m4.elements; if (Math.hypot(e[8], e[9], e[10]) < 1e-6) return null;
         const ax = new THREE.Vector3(e[0], e[1], e[2]).normalize(); rod.getColorAt(i, cl); return { i, c: new THREE.Vector3(0, 0, 0.5).applyMatrix4(m4), z: new THREE.Vector3(e[8], e[9], e[10]), y: new THREE.Vector3(e[4], e[5], e[6]), x: ax, col: cl.getHex() }; };
-      const all = B.map((bx, j) => ({ bx, p: inst(rb + j), kind: 'band' })), bands = all.filter(b => !b.bx.gap || (!b.bx.noBand && b.p)), extra = [0, 1, 2].map(k => inst(rb + nB + k));
+      const all = B.map((bx, j) => ({ bx, p: inst(rb + j), kind: 'band' })), bands = all.filter(b => b.bx.gap ? !b.bx.noBand && b.p : !b.bx.noBand || b.p), extra = [0, 1, 2].map(k => inst(rb + nB + k));
       out.gaps = all.filter(b => b.bx.gap).map(b => b.bx.k); out.gapOk = !mine.gap && all.every(b => !b.bx.gap || !b.p === !!b.bx.noBand);   // (a box before the open space between two pit buildings, never the player's: no garage; LK.pitGap: no band either, LK.pitGaps: the band on the low wall behind the box)
+      out.plain = all.filter(b => !b.bx.gap && b.bx.noBand).length; out.plainOk = all.every(b => b.bx.gap || !b.p === !!b.bx.noBand);   // (Pembrey's old garages, js/world-pembrey.js peGaraze: real garages in muted tones, no coloured bands over them)
       out.bandsCol = bands.every(b => b.p && b.p.col === hex(b.bx.col));
       const G = mine.gar || {}, want = (G.wall ? 1 : 0) + (G.jamb ? 2 : 0);
       const fence = !G.wall && !G.jamb && !!G.band;   // (Aguascalientes' boxes before a chain-link fence, no garages (world-rbring.js LK.pitFence): the player's banner on the mesh, in the player's paint (bandsCol), is all there is)
@@ -58,7 +59,12 @@ try {
       const pt = (bx, a, w) => new THREE.Vector3(bx.ox + bx.tx * a + bx.nx * w, (bx.y || 0) + 1.6, bx.oz + bx.tz * a + bx.nz * w);
       { const E = pt(mine, -20, mine.lane), F = pt(mine, 0, mine.base + 8); Render.setShot({ px: E.x, py: E.y + 3, pz: E.z, tx: F.x, ty: F.y, tz: F.z, fov: 50, fogD: 120, near: 0.5, sky: true, noCut: true }); for (let k = 0; k < 2; k++) Render.frame(0.05, 1, P, 'chase', {}); Render.setShot(null); }
       if (c.gar && c.gar.door && c.gar.door.part === 'jamb') { c.gar.open = 1; Render.frame(0.001, 1, P, 'chase', {}); }   // (a grey roller door before the back wall: up, as during a stop; a closed front in the paint, gar.wall, stays down: it is the panel)
+      W.root.traverse(o => { if (o.userData.vse) o.userData.vse(); });   // (Batangas and the worlds like it keep only the pieces in the view in the index, js/world-batangas.js btPogled: all of it back, the next picture chooses again)
       const meshes = []; W.root.traverseVisible(m => { if (m.isMesh) meshes.push(m); });
+      // (Spa draws of its long still meshes only the run of corners in the picture (js/world-spa.js, the drawRange set per frame for the last camera), and the raycaster keeps to the
+      // drawRange: for the rays the whole mesh, its run back after them)
+      const runs = meshes.filter(m => !m.isInstancedMesh && Object.prototype.hasOwnProperty.call(m, 'onBeforeRender') && m.geometry.drawRange.count !== Infinity).map(m => [m.geometry, m.geometry.drawRange.start, m.geometry.drawRange.count]);
+      for (const [g] of runs) g.setDrawRange(0, Infinity);
       // (the rods' geometry carries the whole crew's sphere in the world's coordinates, for the renderer's culling of the instanced mesh; the
       // raycaster would put it through each instance's matrix and miss every rod where the pits lie some 100 m from the world's origin
       // (Kildare): for the rays the geometry's own sphere, the crew's one back after them)
@@ -92,12 +98,14 @@ try {
         if (!noFace && gap != null) out.far = Math.max(out.far, q.kind === 'wall' ? 0 : gap);
       }
       rod.geometry.boundingSphere = cull;
+      for (const [g, st, n] of runs) g.setDrawRange(st, n);
       return out;
     }, [GREEN, [...FREE]]));
     const r = res[res.length - 1];
     console.log(`   ${r.id}: ${r.n} panels (the player's ${r.parts}), ${r.bad.length ? r.bad.slice(0, 4).join('; ') : 'all in sight, each on its face'}${r.over ? ` (${r.over} bands where neighbouring garages overlap)` : ''}`);
   }
   const fail = (k) => res.filter(r => !r[k]).map(r => r.id).join(', ');
+  T.check('a garage without its crew\'s band only at Pembrey, there none has one', res.every(r => r.plainOk && (r.id === 'pembrey' ? r.plain > 0 && r.plain + r.gaps.length >= 13 : r.plain === 0)), res.filter(r => r.plain || !r.plainOk).map(r => `${r.id} ${r.plain}`).join(', '));
   T.check('the player\'s paint (green) on the player\'s box', res.every(r => r.paint), fail('paint'));
   T.check('the player\'s crew (every man of it) in the player\'s paint, overalls and all', res.every(r => r.ownCrew), fail('ownCrew'));
   T.check('every AI car stops at a box with a crew (where the world has a garage for it: all of them where it has 13), the crew (every man of it) in the colour of one of the cars stopping there (a field of 22 shares the 12 boxes)', res.every(r => r.aiCrews), fail('aiCrews') || res.map(r => r.id + ' ' + r.aiN).join(', '));
@@ -106,7 +114,7 @@ try {
   T.check('the open space between two pit buildings (Silkeborg one box, without a band; Batangas four, the band on the low wall; Kildare five past the end of its garages, without a band), and nowhere else such a space', res.every(r => r.gapOk && r.gaps.length === (GAPS[r.id] || 0)), res.filter(r => !r.gapOk || r.gaps.length).map(r => `${r.id}: box ${r.gaps.join(', ')}`).join('; '));
   T.check('low movable barriers on the other layouts\' asphalt: a row of them at Silkeborg (its four crossings on the left), none elsewhere', res.every(r => (r.id === 'silkeborg' ? r.padBar >= 20 && r.padBar <= 60 : !r.padBar)), res.filter(r => r.padBar).map(r => `${r.id}: ${r.padBar} blocks`).join(', '));
   T.check('the player\'s garage in the player\'s paint: its back wall (or door) and, where it has them, the door\'s pillars; no other garage', res.every(r => r.minePanels), fail('minePanels'));
-  T.check('an AI car in the player\'s colour somewhere (the colour alone would not find the box)', res.some(r => r.twin), res.filter(r => r.twin).map(r => r.id).join(', '));
+  T.check('no AI car in the player\'s colour (js/core.js dressField: a rival too near to it takes another colour), so a green panel elsewhere would be a fault', res.every(r => !r.twin), res.filter(r => r.twin).map(r => r.id).join(', '));
   T.check('each band and panel in sight from the lane, on the face it covers (bands and pillars within 5 cm of it, not buried, not floating); overlapping garages only on a bend, at most 3 bands', res.every(r => !r.bad.length && r.over <= 3),
     res.filter(r => r.bad.length || r.over > 3).map(r => `${r.id}: ${r.bad.slice(0, 3).join('; ')} (${r.over} overlapping)`).join(' | ') || `at most ${Math.max(...res.map(r => r.far)).toFixed(3)} m off; overlapping: ${res.filter(r => r.over).map(r => r.id + ' ' + r.over).join(', ') || 'none'}`);
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));

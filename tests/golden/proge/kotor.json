@@ -153,23 +153,23 @@
  },
  "world": {
   "kotor": {
-   "meshes": 1060,
-   "verts": 1767639,
-   "instances": 28882,
+   "meshes": 1062,
+   "verts": 1765801,
+   "instances": 28884,
    "props": 79,
-   "crowd": 149,
-   "world": "ad46027e",
+   "crowd": 151,
+   "world": "c4d25270",
    "propsHash": "67c890c8",
-   "floor": "94b9383b/10696",
+   "floor": "1e61e89d/10696",
    "groups": {
-    "-:MeshLambertMaterial": "10f98359",
-    "-:MeshPhongMaterial": "3fcea260",
+    "-:MeshLambertMaterial": "5e4ca639",
+    "-:MeshPhongMaterial": "2f7630a",
     "-:MeshBasicMaterial": "394a1285",
-    "rob:MeshLambertMaterial": "99796006",
+    "rob:MeshLambertMaterial": "10aa2819",
     "irFar:MeshLambertMaterial": "18338c3c",
-    "crowd:MeshLambertMaterial": "af93d56b",
+    "crowd:MeshLambertMaterial": "d506cef1",
     "grmovje:MeshLambertMaterial": "ce0a7890",
-    "ao:MeshBasicMaterial": "78f4bc5",
+    "ao:MeshBasicMaterial": "51eb8475",
     "tyremarks:MeshBasicMaterial": "70d6ea1c",
     "roadwear:MeshLambertMaterial": "206e9f05",
     "life:MeshLambertMaterial": "fc62fa2e",
@@ -182,10 +182,10 @@
     "vrsta-grm:MeshLambertMaterial": "314870d8",
     "podrast-trava:MeshLambertMaterial": "2d3e04fd",
     "gozd:MeshLambertMaterial": "67579053",
-    "zlozeno:MeshLambertMaterial": "e1759b1d",
-    "zlozeno:MeshPhongMaterial": "f7b5afb8",
-    "robovi:MeshLambertMaterial": "6200b5a8",
-    "senca:MeshLambertMaterial": "51120078"
+    "zlozeno:MeshLambertMaterial": "75d2594a",
+    "zlozeno:MeshPhongMaterial": "d2987ade",
+    "robovi:MeshLambertMaterial": "98230c3",
+    "senca:MeshLambertMaterial": "f94b7182"
    }
   }
  }

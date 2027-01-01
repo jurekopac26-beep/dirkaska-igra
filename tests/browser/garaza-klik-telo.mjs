@@ -12,7 +12,7 @@
 //     light the whole bonnet), and every choice has a picture: its own, or the part's icon where there is nothing to draw. A piece out of the
 //     shop, the exhaust the car is sold with and the parts of an old body open themselves wherever a finger meets them, and are lit alone.
 //  5. No shelves and no old menu on the page; the arrows for the car, the car/truck switch and the way back are where they were and work.
-//     The hologram on the wall behind the camera costs nothing while nobody can see it.
+//     The big screen on the wall behind the camera is one still picture a car: nothing is sent again, at rest or while it is seen.
 //  6. The guide of the first visit rings what each of its steps is about and its button can be pressed; a message never lies on the menu.
 //  7. Vehicles for rent: no tab and no sign; the buttons for changing the car bring the one that can be rented to the table, »Najemi« and its
 //     price under it, whichever car is yours; the arrows go through all the cars as before.
@@ -191,17 +191,19 @@ for (const [id, el, icons] of [['kolibri', 'zamasek', 0], ['tiger', 'soncni_pas'
   const r = await page.evaluate(() => { const see = (s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(), h = b.width && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!h && (h === e || e.contains(h)); }; let shelf = 0;
     Garage3D.scene.traverse(o => { if (/^(rgl|regal|shelf)/i.test(o.name || '')) shelf++; }); return { shelf, box: !!Garage3D.box('rgl:TURBO'), old: see('#g-menu'), prev: see('#g-prev'), next: see('#g-next'), kinds: see('#g-vrsta'), back: see('.g-btn-back'), menu: see('#g-klik [data-a="meni"], #g-klik button') }; });
   T.check('no shelf in the room, no old menu; the arrows, car/truck and the way back are there', !r.shelf && !r.box && !r.old && r.prev && r.next && r.kinds && r.back, J(r));
-  // (the big hologram hangs behind the camera at rest: its picture, 1440 × 400, used to be painted and sent to the graphics eight times a second there too)
-  const h = await page.evaluate(async () => { const D = Garage3D._dbg, c = Garage3D.camera, made = () => !D.big.job && D.big.key === Garage3D.carKey(Garage3D.cur.spec); await __until(made, 240, 0.25);
+  // (the big screen hangs behind the camera at rest: its picture, 1440 × 400, is painted and sent to the graphics once for a car)
+  const h = await page.evaluate(async () => { const D = Garage3D._dbg, c = Garage3D.camera, made = () => !D.big.job && !!D.big.key && D.big.key === D.bigWant; await __until(made, 240, 0.25);
     let t = null; Garage3D.scene.traverse(o => { const m = o.material && o.material.map; if (m && m.image && m.image.width === 1440) t = m; });
     const sent = (yaw) => { for (let i = 0; i < 6; i++) { const p = c.position, d = yaw - Math.atan2(p.x, p.z); D.user.yaw = Math.atan2(Math.sin(d), Math.cos(d)); Garage3D.frame(0.05); }
       const v = t.version; for (let i = 0; i < 20; i++) Garage3D.frame(0.05); return t.version - v; };   // (a second of the garage's time)
     return { made: made(), rest: sent(0.12), wall: sent(Math.PI), again: sent(0.12) }; });
-  T.check('the hologram on the wall behind the camera: nothing of it sent to the graphics at rest, eight pictures a second while its wall is seen', h.made && h.rest === 0 && h.wall > 6 && h.again === 0, J(h));
+  T.check('the big screen on the wall behind the camera: its picture made for this car, nothing of it sent to the graphics again, at rest or while its wall is seen', h.made && h.rest === 0 && h.wall === 0 && h.again === 0, J(h));
   const from = await page.evaluate(() => Garage3D.cur.M.id), p = await page.evaluate(() => { const b = document.querySelector('#g-next').getBoundingClientRect(); __garage.hold = false; return [b.left + b.width / 2, b.top + b.height / 2]; }); await tap(p);
   const to = await page.waitForFunction((f) => Garage3D.cur && Garage3D.cur.M.id !== f && !Garage3D.busy && Garage3D.cur.M.id, from, { timeout: 60000 }).then(h => h.jsonValue(), () => null);
   T.check('the arrow brings another car', !!to && to !== from, J({ from, to })); }
 // 6. The guide of the first visit and the messages stand above the menu (it once hung over both: a ring was missing, »Naprej« could not be pressed).
+// (the guide on its step i, by the number it shows; after the last one closed)
+const step = (i) => page.waitForFunction(([i, n]) => { const g = document.querySelector('#g-guide'), s = g.querySelector('.bub small'); return i >= n ? !g.classList.contains('on') : !!s && s.textContent.startsWith((i + 1) + ' / '); }, [i, GUIDE.length], { timeout: 15000 });
 const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
 { const kje = () => page.evaluate(() => { const q = Garage3D.box('car:wheel'), c = Garage3D.renderer.domElement.getBoundingClientRect(), r = document.querySelector('#g-guide .ring').getBoundingClientRect(); return [r.left + r.width / 2 - c.left - q.x - q.w / 2, r.top + r.height / 2 - c.top - q.y - q.h / 2, r.width - q.w].map(v => Math.round(v)); });
   await size(412, 915); await page.evaluate(async () => { GarageKlik.back(); await __adv(0.8); __garage.guide(0); }); const O = [await kje()];
@@ -209,14 +211,18 @@ const GUIDE = ['car:wheel', 'col0', '#g-klik .gk-tog', '#g-prev'];
   T.check('the phone turned with the guide open: the ring stays round the wheel', O.every(o => Math.abs(o[0]) <= 2 && Math.abs(o[1]) <= 2 && o[2] < 12), J(O)); }
 for (const [w, h] of [[412, 915], [844, 390], [1280, 800]]) { await size(w, h);
   const S = []; await page.evaluate(async () => { __garage.hold = true; GarageKlik.back(); await __adv(0.8); __draw(true); __garage.guide(0); });
-  for (const at of GUIDE) { S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  for (const [i, at] of GUIDE.entries()) {
+    // (the pictures drawn just before finished first: in software they take seconds, no frame comes meanwhile and the tap waits for two; on the
+    // CI past its 15 s, which was let go in silence, and every later step was read one behind)
+    await page.evaluate(() => { const gl = Garage3D.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); });
+    await step(i); S.push(await page.evaluate((at) => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, over = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
       const R = [...document.querySelectorAll('#g-guide .ring')].map(box), B = document.querySelector('#g-guide .bub'), g = B.querySelector('button').getBoundingClientRect(), cv = Garage3D.renderer.domElement.getBoundingClientRect();
       let t; if (at[0] === '#') t = box(document.querySelector(at)); else { const q = Garage3D.box(at) || { x: 0, y: 0, w: 0, h: 0 }; t = [cv.left + q.x, cv.top + q.y, cv.left + q.x + q.w, cv.top + q.y + q.h]; }
       const m = [(t[0] + t[2]) / 2, (t[1] + t[3]) / 2], hit = at[0] === '#' || at[0] === 'c' && at[1] === 'o' && (Garage3D.pick(m[0] - cv.left, m[1] - cv.top) || {}).key === at || (GarageKlik.P.partAt(m[0] - cv.left, m[1] - cv.top) || {}).el === 'platisca';
       return { rings: R.length, on: hit && R.some(r => r[0] <= m[0] && r[2] >= m[0] && r[1] <= m[1] && r[3] >= m[1] && r[2] - r[0] < t[2] - t[0] + 40), press: document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2) === B.querySelector('button'), clear: !R.some(r => over(r, box(B))) }; }, at));
-    // (the tap's click comes to the page a moment after tap() returns, on a slow runner later than the next step's reading: the words of the step before must be gone, or the guide closed)
-    const words = await page.evaluate(() => document.querySelector('#g-guide .bub').textContent); await page.tap('#g-guide button', { timeout: 15000 }).catch(() => {});
-    await page.waitForFunction((w) => !document.querySelector('#g-guide').classList.contains('on') || document.querySelector('#g-guide .bub').textContent !== w, words, { timeout: 15000 }).catch(() => {}); }
+    // (the tap's click comes to the page a moment after tap() returns, on a slow runner later than the next step's reading: the next step
+    // must be there, or after the last one the guide closed)
+    await page.tap('#g-guide button', { timeout: 15000 }); await step(i + 1); }
   T.check(`guide at ${w}×${h}: every step rings what it is about, beside its own words, and its button can be pressed`, S.every(s => s.rings && s.on && s.press && s.clear) && await page.evaluate(() => !document.querySelector('#g-guide').classList.contains('on')), J(S));
   const M = []; for (const el of [null, 'platisca']) M.push(await page.evaluate(async (el) => { if (el) GarageKlik.open(el); await __adv(0.8); __draw(true); document.querySelector('#g-go').click(); await new Promise(r => setTimeout(r, 400));
     const t = document.querySelector('#g-toast'), b = t.getBoundingClientRect(), K = [...document.querySelectorAll('#g-klik .gk-list, #g-klik .gk-vr, #g-klik .gk-st, .g-foot, .g-vrsta')].map(e => e.getBoundingClientRect()).filter(k => k.width && k.height && b.left < k.right && b.right > k.left && b.top < k.bottom && b.bottom > k.top);
@@ -262,10 +268,10 @@ if (DEL === 3) {
         if (T.right > Math.min(V.right + 1, innerWidth - 4) || t.scrollWidth > t.clientWidth + 1) e.push('toggle ' + Math.round(T.right) + ' of ' + innerWidth); if (B.width && B.right > T.left + 1) e.push('buttons over each other');
         if (what !== 'closed' && (!B.width || (price && !q('.gk-gl').innerText.includes(P.num(price))))) e.push('no words or no price in the button'); if (B.width) for (const c of q('.gk-gl').children) { const z = box(c); if (z.left < B.left + 2 || z.right > B.right - 2 || z.top < B.top || z.bottom > B.bottom) e.push('words out of the button: ' + c.textContent); }
         if (H.width && N.some(b => b.width && b.left < H.right && b.right > H.left && b.top < H.bottom && b.bottom > H.top)) e.push('numbers over the hint'); if (e.length) out.push(`${S.lang} ${what}: ${e.join(', ')}`); };
-      // (the dearest thing the car can get gives the longest words; one that is locked says so instead of its price)
-      let top = [0], shut = null; for (const el in P.EL) for (const o of P.options(el)) if (P.zaklenjen(el, o.k)) shut = [0, el, o.k]; else if (P.price(el, o.k) > top[0]) top = [P.price(el, o.k), el, o.k];
+      // (the dearest thing the car can get gives the longest words)
+      let top = [0]; for (const el in P.EL) for (const o of P.options(el)) if (P.price(el, o.k) > top[0]) top = [P.price(el, o.k), el, o.k];
       for (const lang of ['sl', 'en']) { if (S.lang !== lang) document.querySelector('#g-lang').click(); GarageKlik.draw(); await __adv(0.3, 0.1); look('closed');
-        for (const [what, t, money] of [['to buy', top, 5e6], ['too dear', top, 1], ['locked', shut, 5e6]]) if (t) { S.money = money; GarageKlik.open(t[1]); GarageKlik.M.izberi(t[2]); look(what, t[0]); GarageKlik.back(); } S.money = 5e6; }
+        for (const [what, t, money] of [['to buy', top, 5e6], ['too dear', top, 1]]) { S.money = money; GarageKlik.open(t[1]); GarageKlik.M.izberi(t[2]); look(what, t[0]); GarageKlik.back(); } S.money = 5e6; }
       document.querySelector('#g-lang').click(); return { out, n, top }; });
     seen += r.n; for (const o of r.out) bad.push(`${w}×${h} ${o}`); if (!r.top[0]) bad.push('nothing to buy'); }
   T.check('narrow phones, both languages: »Odpri meni« on the screen, the words for buying in their button, the numbers beside the hint', seen >= 42 && !bad.length, `${bad.length} of ${seen} ` + J(bad.slice(0, 5)));
@@ -287,7 +293,7 @@ if (DEL === 3) {
   const up = []; for (const [w, h, list] of [[375, 553, 6], [360, 560, 6], [320, 568, 15]]) { await size(w, h); up.push(await page.evaluate(async ([list, sw]) => {
     const q = (s) => document.querySelector(s), c = Garage3D.renderer.domElement, o = { at: `${innerWidth}×${innerHeight}`, wide: {}, bad: [] };
     const look = (what) => { const r = c.getBoundingClientRect(), k = r.width / c.clientWidth, b = GarageKlik.P.okvir(), C = { l: r.left + b[0] * k, t: r.top + b[1] * k, r: r.left + b[2] * k, b: r.top + b[3] * k }; o.wide[what] = Math.round(C.r - C.l);
-      const L = q('#g-klik .gk-list').getBoundingClientRect(), X = q('#g-klik .gk-vec').getBoundingClientRect(); if (C.l < 0 || C.r > innerWidth || C.b > (X.height ? Math.min(X.top, L.top) : L.top) + list || C.t < q('#g-track').getBoundingClientRect().bottom - 6) o.bad.push(what + ': the car');
+      const L = q('#g-klik .gk-list').getBoundingClientRect(), X = q('#g-klik .gk-vec').getBoundingClientRect(); if (C.l < 0 || C.r > innerWidth || C.b > (X.height ? Math.min(X.top, L.top) : L.top) + list || C.t < q('#g-nazaj').getBoundingClientRect().bottom - 6) o.bad.push(what + ': the car');
       for (const e of document.querySelectorAll('#g-vrsta button')) { const z = e.getBoundingClientRect(), hit = document.elementFromPoint(z.left + z.width / 2, z.top + z.height / 2); if (!z.width || !e.contains(hit) || (z.left < C.r - 6 && z.right > C.l + 6 && z.top < C.b - 6 && z.bottom > C.t + sw)) o.bad.push(what + ': the switch'); }
       const M = q('#g-klik .gk-moz').getBoundingClientRect(); for (const e of [q('#g-klik .gk-moz button'), ...q('#g-klik .gk-moz button').children]) { const z = e.getBoundingClientRect(); if (z.height && (z.top < M.top - 1 || z.bottom > Math.min(M.bottom, L.bottom) + 1)) o.bad.push(what + ': a choice'); }
       if (q('#g-klik .gk-moz button').getBoundingClientRect().height < 38) o.bad.push(what + ': a low choice'); };
@@ -321,7 +327,7 @@ if (DEL === 3) {
     for (const [id, els] of [['levs', ['celjusti', 'nalepke', 'zavore', 'luc_pod_avtom', 'zarometi', 'zadnje_luci']], ['muscle', ['zavore', 'luc_pod_avtom']]]) {
       K.back(); K.back(); if (S.car !== id) g.pickCar(id); await __until(() => G.cur && G.cur.M.id === id && !G.busy, 400, 0.25); S.cars[id].own = true;
       for (const el of els) { S.money = 5e6; g.render(); K.open(el); if (!K.M.st.odprt) K.M.meni(); await __adv(0.3);
-        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k) && !K.P.zaklenjen(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
+        const q = K.P.options(el).filter(q => q.k && !K.P.owns(el, q.k)).pop(), o = { at: id + ' ' + el, t: 0 }, has = (s) => D.FIT.log.some(x => x.step === s); K.M.izberi(q.k); K.M.kupi();
         while (G.busy && o.t < 25) { await __adv(0.05, 0.05); o.t = n2(o.t + 0.05); if (!o.new && has('cart.parked') && !has('old.out')) o.new = deck(); if (!o.old && has('pod.back') && D.cart.on) o.old = deck(); }
         const L = D.FIT.log.map(x => x.step), s = D.FIT.log.find(x => x.step === 'swap') || {}, i = (x) => L.indexOf(x), W = ['cart.in', 'cart.parked', 'old.out', 'swap', 'fit', 'pod.back'].map(i);
         o.real = s.old === 'real' && !!s.pod; o.log = L.join(); o.order = W.every((x, j) => x >= 0 && (!j || x > W[j - 1])); o.fits = K.P.has(el) === q.k; o.away = !D.cart.on && !G._dbg.bridge.free; out.push(o); K.back(); K.back(); } }
@@ -345,7 +351,7 @@ if (DEL === 3) {
   const at = () => page.evaluate(() => { const b = document.activeElement.closest('#g-klik [data-a]'); return b ? b.dataset.a : document.activeElement.tagName; }), now = () => page.evaluate(() => [GarageKlik.M.root.dataset.st, GarageKlik.M.st.el || '', GarageKlik.M.st.k, __garage.S.money, Garage3D.busy].join()), got = [];
   const press = async (a, want, key = 'Enter') => { if (a) await page.evaluate((a) => document.querySelector('#g-klik [data-a="' + a + '"]').focus(), a); await page.keyboard.press(key); const f = await at(), s = await now(); got.push([a || key, f, s, f === want]); return s; };
   await press('meni', 'meni'); await page.evaluate(() => GarageKlik.open('platisca'));
-  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.zaklenjen('platisca', k) && !P.owns('platisca', k)); });
+  const k = await page.evaluate(() => { const P = GarageKlik.P; return P.options('platisca').map(o => o.k).find(k => k && k !== P.has('platisca') && !P.owns('platisca', k)); });
   await press('k:' + k, 'k:' + k); await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.keyboard.press('Enter');
   const a = await now(); await page.evaluate(() => document.querySelector('#g-klik [data-a="meni"]').focus()); await page.keyboard.press('Enter'); const b = await now(), quiet = a === b && a.endsWith('true') && !a.includes('5000000');
   await page.evaluate(() => document.querySelector('#g-klik [data-a="kupi"]').focus()); await page.evaluate(async () => { await __until(() => !Garage3D.busy, 500, 0.05); await __adv(0.2, 0.05); }); got.push(['after the show', await at(), await now(), ['k:' + k, 'meni'].includes(await at())]);

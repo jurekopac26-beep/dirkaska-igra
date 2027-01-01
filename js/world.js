@@ -1354,9 +1354,10 @@ const World = (function () {
     SHLO = [];                  // (and of the plants' shadow copies, NIZKA)
     CROWDS = [];   // (the crowds of this build: their sound, see crowdPoints)
     PC_STARO = !!(track.def && (track.def.test || track.def.pending) && !track.def.parkedLight);   // (def.parkedLight: a frozen track that takes the lighter paints and roofs all the same)
+    const other = !(T && T.def && track.def && T.def.id === track.def.id);   // (another track than the last build's: a file lets go there of the pictures it painted for its own track and keeps for that track's next race)
     T = track; THEME = (track.def && track.def.theme) || 'lake'; CSX = THEME === 'forest' || THEME === 'italia' || THEME === 'kamp'; ROCK_SMOOTH = CSX; SEA = (track.def && track.def.sea) || null; RIVER = track.def.river || null; RW = track.def.riverW || 26; CASTLE = track.def.castle || null; buildHash();
     MCD = THEME === 'monaco' && typeof MC_DATA !== 'undefined' && World.monaco ? MC_DATA : null;
-    for (const f of SYNC) f();   // (the worlds in files of their own: the track being built, its theme, the detail tier)
+    for (const f of SYNC) f(other);   // (the worlds in files of their own: the track being built, its theme, the detail tier)
     for (const k in KEEP) if (!KEEP[k].includes(THEME)) { if (k === 'NR') NR = null; else API[k] = null; }   // free the last build's grids this world does not keep (World.keep(key, theme) in the world files: tools/razdeli-proge.mjs)
     NRM.P = NRM.T = null; NRM.x = NaN;   // (nor nrNear's last answer: its grid holds the whole last world, about 150 MB)
     MC_V = null;   // (nor Monaco's verge, 130 MB: the worlds in files of their own return below, before the rest is cleared)
@@ -4148,7 +4149,7 @@ const World = (function () {
     }
     if (g.empty) return;
     const m = new THREE.Mesh(g.geometry(), new THREE.MeshLambertMaterial({ map: bbAtlas(), vertexColors: true }));
-    m.name = 'brakeBoards'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m);
+    m.name = 'brakeBoards'; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; o.root.add(m); o.bbMesh = m;   // (bbMesh: Render hides it in a race without boards, Race.noBoards)
     o.brakeBoards = foot.slice(0, foot.length - own.length).map(f => f[5]); o.brakeOwn = foot.slice(foot.length - own.length).map(f => f[5]);   // (for the tests: each board's number, kind, place, its plate's lower edge, its legs' feet, the ground under them, the road there)
     const P = o.props; if (P) for (let j = P.length - 1; j >= 0; j--) { const p = P[j];   // (a knockable post or tyre stack where a board stands goes)
       for (const [x, z, tx, tz, hw] of foot) { const dx = p.x - x, dz = p.z - z, a = dx * tx + dz * tz; if (Math.abs(a) < 1.2 && Math.abs(-dx * tz + dz * tx) < hw + 0.45) { P.splice(j, 1); break; } } }

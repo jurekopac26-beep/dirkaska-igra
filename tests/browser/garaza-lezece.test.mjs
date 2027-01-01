@@ -38,7 +38,7 @@ async function open(touch, [w, h]) {
         for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(c); if (v.z >= 1) continue; const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } });
       return b; };
     // (what is on the page over the picture, what of it lies on the car, what of the car or of the page is out of the window)
-    const NAD = ['#g-demo', '#g-track', '#g-cr', '#g-vrsta', '#g-prev', '#g-next', '.g-foot', '.g-steps', '.g-pp', '#g-klik .gk-st', '#g-klik .gk-vr', '#g-klik .gk-list', '#g-klik .gk-vec'];
+    const NAD = ['#g-demo', '#g-nazaj', '#g-cr', '#g-vrsta', '#g-prev', '#g-next', '.g-foot', '.g-steps', '.g-pp', '#g-klik .gk-st', '#g-klik .gk-vr', '#g-klik .gk-list', '#g-klik .gk-vec'];
     window.__box = (s) => { const e = typeof s === 'string' ? document.querySelector(s) : s, r = e && e.getBoundingClientRect(), c = e && getComputedStyle(e); return !e || !r.width || !r.height || c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0 ? null : [r.left, r.top, r.right, r.bottom]; };
     window.__see = () => { const a = __car(), c = __box('#g-gl'), D = document.documentElement, on = NAD.filter((s) => { const b = __box(s); return b && Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1; });
       return { full: c.every((x, i) => Math.abs(x - [0, 0, innerWidth, innerHeight][i]) < 0.6), whole: a[0] >= 0 && a[1] >= 0 && a[2] <= innerWidth && a[3] <= innerHeight, on, scroll: D.scrollWidth > innerWidth || D.scrollHeight > innerHeight, car: a.map(Math.round), l: GarageKlik.M.root.dataset.l }; };

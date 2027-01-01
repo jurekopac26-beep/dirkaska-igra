@@ -154,15 +154,15 @@
  "world": {
   "portomoniz": {
    "meshes": 2608,
-   "verts": 1255213,
+   "verts": 1254397,
    "instances": 45494,
    "props": 79,
    "crowd": 167,
-   "world": "892c5ead",
+   "world": "bfc4c32e",
    "propsHash": "13db78a",
-   "floor": "f8c59cac/8708",
+   "floor": "207f8bec/8708",
    "groups": {
-    "-:MeshLambertMaterial": "548357b1",
+    "-:MeshLambertMaterial": "6b16f5d0",
     "-:MeshPhongMaterial": "4abf413f",
     "-:MeshBasicMaterial": "45a60198",
     "pmEdge:MeshLambertMaterial": "bc1ba107",

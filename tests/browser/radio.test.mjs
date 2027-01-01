@@ -98,9 +98,8 @@ try {
   // has no window left at the second lap's line, the engineer calls the stop at once; the weaker slipstream of 4. 11. 2026 made such a lap
   // one in ten. So the burn is capped at 0.28 of the tank a lap up to the line: the window is the same in every run, and the call to box is
   // checked on its own lap just below)
-  // (the log may open with other calls: a safety car out in the first lap's crowd says "Varnostni avto! Pridi zdaj v bokse ..." and, when it
-  // goes in, "Gremo, gremo, gremo!" before the window is told at the line; so the test waits for the window's own message and reads that one,
-  // not log[0])
+  // (the log may open with other calls, before the window is told at the line; so the test waits for the window's own message and reads that
+  // one, not log[0])
   await until((g) => { const P = g.race.player; if (P.lap < 2 && P.fuel != null) P.fuel = Math.max(P.fuel, Math.min(1, 1 - 0.28 * (P.dist - P.fuelD) / g.race.track.len)); return P.lap >= 2 && g.teamRadio.log.some(t => /^Gorivo ne bo zdržalo do cilja\./.test(t)); }, 80);
   await shown();
   const w = await radio();
