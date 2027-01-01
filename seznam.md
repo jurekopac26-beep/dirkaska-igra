@@ -7,7 +7,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 |---|---|---|
 | P19, na main (#2488) | `popravek/rrp-zastavice-P19-0101` | js/napake.js, tools/posnetek.mjs |
 | pregled nedokončanih sej | `koordinacija/nedokoncane-0101` | samo docs; nato po ugotovitvah |
-| M0 | `garaza/motorji-osnova-M0-0101` | js/garaza-detajl/ (osnova, seznam, motorji), del motorja v js/garage3d.js |
+| M0, predano c72d2b1bf | `garaza/motorji-osnova-M0-0101` | js/garaza-detajl/ (osnova, seznam, motorji), del motorja v js/garage3d.js |
 | P1 | `popravek/garaza-razbit-P1-0101` | js/game.js (dirkaOf, skodaKonec), js/render.js (garageState), js/garaza-detajl/osnova.js, js/garage3d.js (carSteps) |
 | P2, nato P2b, P2g, P2h, P9 | `garaza/gumbi-P2-0101` | js/garage.js, css/, cene in seznami delov, odpeljevanje v js/garage3d.js |
 | P3, P3b | `kariera/zemljevid-P3-0101` | zemljevid kariere (js/kariera-atlas*.js, js/kariera-mesta*.js), css/ |
@@ -161,12 +161,14 @@ Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
 Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191, #1585): danes ne.
 | #685 | `avti/velika-vozila-685-0101` | pet velikih vozil 15 % ceneje (odločitev 4.51), sličice vozil s celimi strehami; zagnano 4.43 |
 | Montréal | `proge/montreal-robniki-0101` | robniki in asfalt ob 8. in 9. ovinku (js/tracks/montreal.js), odločitev uporabnika; zagnano 05.07 |
-| Table mešano | `proge/table-mesano-0101` | odločitev uporabnika 1. 1. (nadomešča 717 B): CP rumeno platno na vrveh (ostane), štart siv portal z lučmi, cilj rdeč napihljiv lok, dirkališča mrežni most; popravi docs/odlocitve.md; čaka na mesto |
+| Table mešano | `proge/table-mesano-0101` | odločitev uporabnika 1. 1. (nadomešča 717 B): CP rumeno platno na vrveh (ostane), štart siv portal z lučmi, cilj rdeč napihljiv lok, dirkališča mrežni most; popravi docs/odlocitve.md; zagnano 05.10 |
 
-Vrstni red ob prostem mestu: table mešano, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
+Vrstni red ob prostem mestu: P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
 
 Končano: P19 (6cd5624f3), P2k (c6f47e3bf).
 
 M0, dodatna zahteva uporabnika: motor in deli v karoseriji pod pokrovom pri vseh vozilih, brez lebdeče police; slike SUPERKOMBI, PERUN, MEDVED in avto z motorjem zadaj pred začetkom P2e pokazati uporabniku.
 
 Za P28: `tests/sola-telesa-svet.test.js`, strel pri 100 m/s v parkiran avto v mestu (520.57, 182.90) gre 0,488 m v telo (meja okoli 0,41 m), tudi na krog16; meje ne dvigni, popravi trk.
+
+Za P2e: pogodba `docs/motorji.md` na veji M0 (seje izhajajo iz nje, dokler M0 ni v krog16); zajemalka zraka pri slonmt, goljat in muscle ob odprti haubi lebdi.
