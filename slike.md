@@ -17,3 +17,4 @@
 - `P1-motor-tel-turbo-prej.png` / `-potem.png`: pokončni telefon, izbran turbo.
 - `P1-motor-lez-prej.png` / `-potem.png`: ležeči telefon, dotik havbe.
 - `P1-motor-lez-turbo-prej.png` / `-potem.png`: ležeči telefon, izbran turbo.
+- `P1-havba-{tel,rac}-{lisica,tornado}-1-pred.png` / `-2-motor.png` / `-3-drugam.png`: telefon in računalnik, dve vozili; garaža pred dotikom havbe, po dotiku (kamera pri motorju, deli na izbiro), po dotiku drugam (havba zaprta, kamera nazaj).
