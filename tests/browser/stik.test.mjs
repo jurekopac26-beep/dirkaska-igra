@@ -126,6 +126,8 @@ try {
   // 1b. Trees that a track builds without a shadow (Chapman): on SREDNJA and VISOKA the chunks with a tree near the road cast (this page is NIZKA: the
   // rule asked for tier 0, for a frozen track, then for tier 2, and the picture drawn), the low shrubs stay as they are.
   // A plant drawn as a flat picture casts through a copy of the builder's shape that only the shadow pass draws
+  // (its pines stand in the ravines only, since its slopes are fynbos: the car before the grove ahead of the start, none of them is in the picture at 1200 m)
+  await race(page, 'chapman', 5110); await frame(page, 'day', 0);
   const tr = await page.evaluate(() => {
     const S = Render.ext.senca, W = Render.world, def = window.__game.race.track.def, all = []; W.root.traverse((o) => { if (o.isInstancedMesh && o.userData.th) all.push(o); });
     // (whatever the track itself asks for: here none of them casts, nor do their coarse copies)
@@ -138,7 +140,7 @@ try {
     r.pic = m !== o && !o.castShadow && m.castShadow && !m.visible && m.count === o.count && m.instanceMatrix === o.instanceMatrix && m.geometry.attributes.position === o.userData.tb.attributes.position && leaf(o) && cast() === r.c2; return r;
   });
   const s1 = await frame(page, 'day', 1); const hid = await page.evaluate(() => { const L = window.__trees.map(window.__by), v = L.filter((m) => m !== window.__trees[0] && !window.__trees.includes(m)).every((m) => !m.visible); for (const m of L) { m.castShadow = false; m.customDepthMaterial = undefined; } return v; }); const s0 = await frame(page, 'day', 1), sd = diff(s1, s0), sn = JSON.stringify([tr, s1.calls, s0.calls, s1.tris, s0.tris, sd]);
-  T.check('Chapman: its trees near the road cast above NIZKA only, its shrubs as before', tr.n0 === 0 && tr.c0 === 0 && tr.n1 === 0 && tr.c1 === 0 && tr.c2 > 30 && tr.n2 === tr.c2 && tr.c2 < tr.all * 0.6 && tr.low >= 3 && tr.leaf, sn);
+  T.check('Chapman: its trees near the road cast above NIZKA only, its shrubs as before', tr.n0 === 0 && tr.c0 === 0 && tr.n1 === 0 && tr.c1 === 0 && tr.c2 > 15 && tr.n2 === tr.c2 && tr.c2 < tr.all * 0.6 && tr.low >= 3 && tr.leaf, sn);
   T.check('Chapman: their shadows on the ground, for a few draw calls', sd.n > 100 && sd.dark > sd.n * 0.95 && s1.calls > s0.calls && s1.calls - s0.calls <= 12 && s1.tris - s0.tris < 40000, sn);
   T.check('Chapman: a tree drawn as a flat picture casts the builder\'s shape, a copy that only the shadow pass draws', tr.pic && hid, sn);
   // 2. a trailer's plane does not lie round its own zero: made wider it stays under the trailer

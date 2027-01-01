@@ -152,8 +152,9 @@ var DELI = (function () {
   // ================================================================ platisca: the wheels' look (look.wheels) of option n, face(h) its rim's face
   // h (render.js, kitWheelGeo): { g, p(a, z, r), spokeQ, capF, rr (the rim's radius), r1 (where spokes end), zd (the dish), zo (the face),
   // top (the spokes' outer end), full (the player's / the showroom's detail), out (the point faces drawn with it face away from: outwards) }
+  // A rival's wheel (not full) within its 160 triangles: the face in at most 60 of them, the rounds coarser, no nuts, bolts or hub caps of a few centimetres, a narrow spoke flat
   function wheel(n) {
-    const lugs = (h, k, rp, col, r) => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4, cx = Math.cos(a) * h.rr * rp, cy = Math.sin(a) * h.rr * rp, z = h.zd + 0.022;
+    const lugs = (h, k, rp, col, r) => { if (h.full) for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + Math.PI / 4, cx = Math.cos(a) * h.rr * rp, cy = Math.sin(a) * h.rr * rp, z = h.zd + 0.022;
       for (let j = 0; j < 6; j++) { const b0 = j / 6 * Math.PI * 2, b1 = (j + 1) / 6 * Math.PI * 2, R = h.rr * (r || 0.045);
         h.g.triO([cx, cy, z + 0.008], [cx + Math.cos(b0) * R, cy + Math.sin(b0) * R, z], [cx + Math.cos(b1) * R, cy + Math.sin(b1) * R, z], col, h.out); } } };   // (the wheel nuts)
     // a spoke: tapered (half widths w0 at r0, w1 at r1, in rim radii), a ridge along its middle, its sides down to the dish (the full detail)
@@ -161,15 +162,16 @@ var DELI = (function () {
       const zA = o.zA != null ? o.zA : h.zd + 0.014, zB = o.zB != null ? o.zB : h.top - 0.002, rg = o.ridge != null ? o.ridge : 0.008;
       const L0 = [c * R0 + nx * W0, s * R0 + ny * W0, zA], L1 = [c * R1 + nx * W1, s * R1 + ny * W1, zB], Q0 = [c * R0 - nx * W0, s * R0 - ny * W0, zA], Q1 = [c * R1 - nx * W1, s * R1 - ny * W1, zB];
       const M0 = [c * R0, s * R0, zA + rg], M1 = [c * R1, s * R1, zB + rg * 0.5];
+      if (!h.full && w0 < 0.1) { h.g.quadO(L0, L1, Q1, Q0, o.c1 || col, h.out); return; }
       h.g.quadO(L0, L1, M1, M0, o.c1 || col, h.out); h.g.quadO(M0, M1, Q1, Q0, o.c2 || col, h.out);
       if (h.full) { const sh = o.side || [col[0] * 0.72, col[1] * 0.72, col[2] * 0.72], dz = (q) => [q[0], q[1], h.zd + 0.002], mid = [c * (R0 + R1) / 2, s * (R0 + R1) / 2, h.zd];
         h.g.quadO(L0, L1, dz(L1), dz(L0), sh, mid); h.g.quadO(Q0, Q1, dz(Q1), dz(Q0), sh, mid); } };
-    const disc = (h, r, k, col, z, dome) => h.capF(h.rr * r, k, col, z, dome || 0);
-    const ring = (h, r0, r1, k, col, z) => { for (let i = 0; i < k; i++) { const a0 = i / k * Math.PI * 2, a1 = (i + 1) / k * Math.PI * 2; h.g.quadO(h.p(a0, z, h.rr * r0), h.p(a1, z, h.rr * r0), h.p(a1, z, h.rr * r1), h.p(a0, z, h.rr * r1), col, h.out); } };
-    const hole = (h, a, r, r0, col, z, k) => { const cx = Math.cos(a) * h.rr * r, cy = Math.sin(a) * h.rr * r, R = h.rr * r0, q = k || 10;
+    const disc = (h, r, k, col, z, dome) => { if (h.full || r > 0.15) h.capF(h.rr * r, h.full ? k : Math.min(k, r > 0.5 ? 10 : 6), col, z, dome || 0); };
+    const ring = (h, r0, r1, k, col, z) => { if (!h.full) { if (r1 < 0.3) return; k = Math.min(k, 10); } for (let i = 0; i < k; i++) { const a0 = i / k * Math.PI * 2, a1 = (i + 1) / k * Math.PI * 2; h.g.quadO(h.p(a0, z, h.rr * r0), h.p(a1, z, h.rr * r0), h.p(a1, z, h.rr * r1), h.p(a0, z, h.rr * r1), col, h.out); } };
+    const hole = (h, a, r, r0, col, z, k) => { if (!h.full) { if (r0 < 0.05) return; k = 5; } const cx = Math.cos(a) * h.rr * r, cy = Math.sin(a) * h.rr * r, R = h.rr * r0, q = k || 10;
       for (let j = 0; j < q; j++) { const b0 = j / q * Math.PI * 2, b1 = (j + 1) / q * Math.PI * 2; h.g.triO([cx, cy, z], [cx + Math.cos(b0) * R, cy + Math.sin(b0) * R, z], [cx + Math.cos(b1) * R, cy + Math.sin(b1) * R, z], col, h.out); } };
     const slot = (h, a, r0, r1, w, col, z) => h.spokeQ(a, h.rr * w, h.rr * r0, h.rr * r1, col, z, z);
-    const mesh = (h, k, col, w, rot) => { for (let i = 0; i < k; i++) for (const s of [-0.34, 0.34]) { const a = i / k * Math.PI * 2 + (rot || 0), c = Math.cos(a), sn = Math.sin(a);   // (crossing spokes)
+    const mesh = (h, k, col, w, rot) => { if (!h.full) { k = 8; w *= 1.2; } for (let i = 0; i < k; i++) for (const s of [-0.34, 0.34]) { const a = i / k * Math.PI * 2 + (rot || 0), c = Math.cos(a), sn = Math.sin(a);   // (crossing spokes)
       const r0 = h.rr * 0.26, r1 = h.r1, a1 = a + s, W = h.rr * w, z0 = h.zd + 0.014, z1 = h.top - 0.002;
       const A = [c * r0, sn * r0], B = [Math.cos(a1) * r1, Math.sin(a1) * r1], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy), ox = -dy / l * W, oy = dx / l * W;
       h.g.quadO([A[0] + ox, A[1] + oy, z0], [B[0] + ox, B[1] + oy, z1], [B[0] - ox, B[1] - oy, z1], [A[0] - ox, A[1] - oy, z0], col, h.out); } };
@@ -224,7 +226,7 @@ var DELI = (function () {
         disc(h, 0.27, 12, CF, h.zd + 0.022, 0.012); ring(h, 0.2, 0.25, 12, [0.62, 0.63, 0.67], h.zd + 0.034); disc(h, 0.1, 8, [0.6, 0.61, 0.65], h.zd + 0.04, 0.006); } },
       // 16 karbonska, aero: a flat carbon aero cover, curved slots, an orange ring, a centre lock
       { rim: [0.07, 0.07, 0.08], lip: [0.2, 0.2, 0.22], dishC: [0.03, 0.03, 0.035], face: (h) => { disc(h, 0.93, 24, CF2, h.zd + 0.03, 0.004);
-        for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) slot(h, i / 6 * Math.PI * 2 + j * 0.13, 0.48 + j * 0.12, 0.6 + j * 0.12, 0.05, HOLE, h.zd + 0.036);
+        for (let i = 0; i < 6; i++) for (let j = 0; j < (h.full ? 3 : 2); j++) slot(h, i / 6 * Math.PI * 2 + j * 0.13, 0.48 + j * 0.12, 0.6 + j * 0.12, 0.05, HOLE, h.zd + 0.036);
         ring(h, 0.86, 0.9, 24, [0.98, 0.45, 0.06], h.zd + 0.036); disc(h, 0.22, 6, [0.84, 0.85, 0.89], h.zd + 0.04, 0.014); disc(h, 0.09, 10, [0.98, 0.45, 0.06], h.zd + 0.06, 0.004); } },
     ];
     // (seat: the nuts' foot over the dish, matice (default 0.01: a raised hub, a cap's edge or a ring round them: higher); cover: a hubcap over them)

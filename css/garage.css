@@ -162,6 +162,12 @@ svg { display: block; }
 /* (the flag whole, in its own proportions) */
 .g-btn-track .fl { flex: none; width: auto; max-height: 1.35em; max-width: 2.72em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
 .g-btn-track .fl:not(img) { width: 2.02em; }
+/* (English on a narrow screen: "Choose" is wider than "Izberi"; the text stays whole in any typeface, the flag gives way, in its own proportions) */
+@media (max-width: 700px) {
+  html[lang="en"] .g-btn-track { padding: 0 4px; gap: 6px; }
+  html[lang="en"] .g-btn-track span { flex: 0 9999 auto; }
+  html[lang="en"] .g-btn-track .fl { flex: 0 1 auto; min-width: 1em; height: auto; }
+}
 .g-btn-track.not { filter: grayscale(.85) brightness(.72); }   /* (a car not the player's: buy or rent it first) */
 .g-btn-go { flex: 1 1 auto; background: linear-gradient(180deg, #ee4b3f, #c8261d); border: 2px solid #ff7a6e; box-shadow: 0 5px 0 #8e1a14, 0 8px 22px rgba(226, 56, 45, .35); }
 .g-btn-go:active { box-shadow: 0 2px 0 #8e1a14; }
