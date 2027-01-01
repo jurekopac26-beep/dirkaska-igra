@@ -28,7 +28,7 @@ Ena naloga = ena seja; naslov seje se začne z »partyslo <naloga>«. Vpisano pr
 | Naloga | Datoteke |
 |---|---|
 | P17 | js/core.js (prikolica) |
-| P20 | gume s špicami; garaža šele za P2h |
+| P20 | teče: `fizika/gume-spice-P20-0101`; garaža šele za P2h |
 | P21 | varnostni avto ven |
 | P25 | bboards |
 | P6 gneča | js/render.js |
@@ -160,3 +160,5 @@ Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
 
 Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191, #1585): danes ne.
 Vrstni red ob prostem mestu: P17, P20, P21, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
+
+Končano: P19 (6cd5624f3), P2k (c6f47e3bf).
