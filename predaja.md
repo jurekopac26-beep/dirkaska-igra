@@ -1,15 +1,15 @@
-**STANJE PARTYSLO**, 1. 1. 2027 ob 18.41. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
+**STANJE PARTYSLO**, 1. 1. 2027 ob 18.56. Ta zapis je hkrati predaja in se osveži vsakih 15 minut.
 
 **Urnik (nov ob 13.55, prejšnji ne velja):** nobenih novih krogov grafike in novih nalog. Seje oddajo delo do 14.10 in končajo. Dela samo združevanje in največ 2 seji za rdeče teste. Na `main` gre krog 17, nato 18, nato 19. Krog 19 je zaklenjen; poznejše potrditve so v krogu 20. To je popolna predaja.
 
 **Združevanje in `main`: do 20.15 partyslo, ena seja.** Drugi računi naj na `zbirna/*` in `main` ne potiskajo. Ob 20.15 prevzame jure.kopac26. Postopek: komentar 8274907808 na #2406. Popravke 97, 104, 96, 108, 110, 73, 91 in 106, `ovire.js` za krog 20 in `docs/fizika2.md` vodi druga seja partyslo, vsakega na svoji veji.
 - **`main`** = krog 16 (`9f1cafa6e3`). Nočni krog 53111055736 (9 rdečih delov) je pregledan, popravki so v krogih 17, 18 in 19.
-- **Krog 17, PR #2489** (`228ce19617`): PR #2489, glava `228ce19617`. CI (zagon 53167414982): zeleno vse razen dela 26, ki se od 18.37 ponavlja. Tam je dvakrat padel samo `razlicica-poti` (»a free track started by the same host«: povezava s prijateljem se prekine med nalaganjem proge). Lokalno 8/8, tudi pod obremenitvijo; `js/net.js` je enak kot na `main`. Možen vzrok za pregled: v `js/net.js` se ob prekinjeni povezavi čaka samo 6 s (`CUT`), počasen telefon pa lahko dlje nalaga progo. Ko je zelen: squash z naslovom PR in praznim opisom, nato most v krog 18, 19 in 20.
+- **Krog 17, PR #2489** (`618ee865d8`): **JE NA `main`** (squash `e0c7160a85`, 18.53; vsi testi zeleni). Most `618ee865d8` je že v krogih 19 in 20.
 - **Krog 18, `zbirna/krog18`** (`ca9f574e66`): glava `ca9f574e66` (že združeni popravki kroga 17 in barve Spa v testu sveta). Golden samo za Spa in Pikes teče, zagon 53174651996. Nato: most po krogu 17, PR, CI (približno ena ura), squash.
-- **Krog 19, `zbirna/krog19`** (`88a0d4988c`): glava `88a0d4988c` (že združeni popravki kroga 17), zaklenjen ob 14.33. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most, PR, CI, squash.
+- **Krog 19, `zbirna/krog19`** (`7390a1cec2`): glava po mostu (že združeni popravki kroga 17), zaklenjen ob 14.33. Lokalno zeleni `deli-6`, `golden`, `world`, `world2`, `world3`, `parkirani` in `world4` za Spa. Manjka samo: most, PR, CI, squash.
 
 **Potrjeno in že v krogu 19:** Aguascalientes 1. in 2. krog, Monaco 1. krog, lasnica in zima, Mã Pí Lèng 1. krog in meglica globoko v kanjonu, Spa 2. krog, Zürich 1. krog, Tapini 1. krog, makadam Pikes 1. krog, okvirji šip, P2, P2h, P2j, P7, P10, P22 (prvi del), P28, N2, N3, N4, velika vozila #685.
-**Krog 20, `zbirna/krog20`** (`dbdbb70f03`), sestavljen iz današnjih potrditev:
+**Krog 20, `zbirna/krog20`** (`9a87c5c7d7`), sestavljen iz današnjih potrditev:
 - **Vse kartice do 110 so potrjene**; vse gre v krog 20 (`zbirna/krog20`). Združeno: P6, P11, P30, P22 (prvi del), N1, Table START, oblaki na petih progah, drobno3 in proge Buriram, Biķernieki, El Jem, Aguascalientes (luže), Caracoles, Pikes makadam 3., Bâlea, Chapman 3., Envalira, Spa 5., Monaco 3., Chamarel, Mã Pí Lèng 4., Canaries, Tapini 5., Zürich 4., Pikes 5. s popravkom proda.
 - **Potrjeno, a še brez želenega popravka:** 97 Chapman dež (`b8b1780765`): mavrica ne čez bližnjo skalo; 104 Koror (`f1b37a545b`): grmi na travi svetlejši in mehkejši; 96 Ella (`bbcc2ff149`): oranžne zaplate bolj slamnate in zelene; 108 Zürich: krošnje ob reki manj nad cesto; 110 Pikes: lišaji manj pisani.
 - 73 P2c (`2fe0aa9c22`): potrjeno, spori v 8 datotekah garaže, samostojna naloga.
@@ -17,6 +17,10 @@
 - 83 P8 (`59d979284e`): potrjeno drugače. Če je izbran sneg, naj bo tudi 5 do 30 % proge zasnežene in bele, tam je oprijem slabši; pri progah v višino na vrhu; sledi v snegu naj ostanejo ves čas. Nova naloga.
 - 102 oblaki: potrjeni za vse gorske proge; zdaj so na petih, razširitev je nova naloga.
 - **V krogu 20 še manjka:** `node tools/trki/ovire.js --zapisi` in oddaja `js/data/ovire.js`, povezani testi, golden po krogu 19, most, PR, CI.
+
+**Popravki po potrditvi (krog 20):**
+- 96 Ella KONČANA: `popravek/96-ella-rastje-0101` (`0e6ccf244a90426696afaaad0983d64fab8bc5ae`), slike `slike/96-ella-rastje-0101`; zeleni stamp, ella, perf. Manjka: golden `world.ella`, združitev v krog 20; končnih slik uporabnik še ni videl.
+- Še tečejo: 97, 104, 108, 110, 73, 91/106 (`popravek/91-106-P22-ograja-0101`).
 
 **Veje prog (`proge/<proga>-P18-0101`, slike na `slike/…`), glava in kaj manjka:**
 - chapman `66090673dc`: zadnji v celoti preverjeni krog je 4. (`590a3b7206`); 5. krog ima samo nove bore. Manjka: rob skale pri 2060 m levo, črta na stiku skale pri 3800 m levo, zapis; bori premaknejo zaporedje `Math.random` (popravi ali upoštevaj pri golden); 24 povezanih testov ni teklo
