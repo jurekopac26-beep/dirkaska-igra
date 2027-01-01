@@ -48,6 +48,16 @@ async function primer({ id, izhod, kar }) {
   await page.waitForTimeout(800);
   const sk = await page.evaluate(([id, kar]) => { const k = JSON.parse(localStorage.getItem(kar ? 'tdgp-career' : 'tdgp-prosto') || '{}'), s = k.skoda && k.skoda[id], c = k.garage && k.garage.cars[id]; return { dmg: s && s.dmg, dirka: !!(s && s.dirka), body: c && c.cond && c.cond.body }; }, [id, kar]);
   T.check(`${ime}: the car's exact state kept, its bodywork worn`, sk.dirka && sk.dmg > 0.4 && sk.body < 0.7, JSON.stringify(sk));
+  // Ponovi: the run again with the car as before the one left; its own knock left the same way: that one alone kept, not both runs'. Then the
+  // run left is put back for the garage below
+  if (izhod === 'ponovi') {
+    const po = await page.evaluate(async (id) => { const g = window.__game, raf = () => new Promise(r => requestAnimationFrame(r)), K = () => JSON.parse(localStorage.getItem('tdgp-career')), prej = localStorage.getItem('tdgp-career');
+      g.pause(); let P = g.race.player; const o = { dmg: P.dmg, dents: P.dents.length, wl: P.wreck ? P.wreck.nL | 0 : 0, prvi: K().skoda[id].dirka.udarci.length };
+      await raf(); Core.applyDamage(P, 0.25, P.m.len * 0.5, 0); g.sim(0.05, false); await raf(); await raf(); o.n = Render.stanjeOf(P).udarci.length;
+      g.onAction('restart'); await raf(); const s = K().skoda[id]; o.drugi = s.dirka.udarci.length; o.dmg2 = s.dmg; P = g.race.player; o.spet = P.dents.length; return { o, prej }; }, id);
+    const q = po.o; T.check(`${ime}: the new run starts with a whole car, its own damage alone kept`, q.dmg < 0.02 && !q.dents && !q.wl && q.prvi > 1 && q.n >= 1 && q.drugi === q.n && q.dmg2 < 0.4 && !q.spet, JSON.stringify(q));
+    await page.goto(srv.base + '/assets/tracks/' + PROGA + '.webp'); await page.evaluate(k => localStorage.setItem('tdgp-career', k), po.prej);
+  }
   // the garage
   await page.goto(srv.base + '/garaza.html?car=' + id + (kar ? '' : '&prosto=1'));
   await page.waitForFunction(() => window.__garage && Garage3D.ready, null, { timeout: 180000 });
