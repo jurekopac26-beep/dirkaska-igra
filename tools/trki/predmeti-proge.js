@@ -43,7 +43,7 @@ function razred(T, props, floor, kand, velik) {
   if (!kand.length) return { izid: 'ni', n: 0 };
   const poskusi = [];
   for (const c of kand.slice(0, 40)) {
-    const prosto = vozi(T, [], floor, c, false); if (!(prosto.near < 2.2 && prosto.v > 0.6 * V0)) { poskusi.push('nedosegljivo ' + c.m + ' m'); continue; }   // (rob proge ali breg avto ustavi že prej)
+    const prosto = vozi(T, [], floor, c, false); if (!(prosto.near < 2.2 && prosto.vpo > 0.6 * V0)) { poskusi.push('nedosegljivo ' + c.m + ' m'); continue; }   // (rob proge ali breg avto ustavi že prej)
     const list = props.filter(p => Math.hypot(p.x - c.x, p.z - c.z) < 45); list.tla = props.tla;
     const a = vozi(T, list, floor, c, true);
     const ok = velik ? a.vmin < 0.35 * V0 && a.hit > 0 && a.dmg > 0 : a.zbit && a.vpo > 0.6 * prosto.vpo;
