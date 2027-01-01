@@ -1,2 +1,2 @@
-/* TAIFUN LM: motor pod haubo (docs/motorji.md). null = samodejni motor. */
+/* TAIFUN LM: motor pod haubo (docs/motorji.md). null = kot doslej (ni izmerljive odprtine). */
 window.GarazaMotorji['lm'] = null;

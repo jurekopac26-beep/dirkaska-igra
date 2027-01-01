@@ -1,2 +1,2 @@
-/* LEV S: motor pod haubo (docs/motorji.md). null = samodejni motor. */
+/* LEV S: motor pod haubo (docs/motorji.md). null = kot doslej (ni izmerljive odprtine). */
 window.GarazaMotorji['pico'] = null;

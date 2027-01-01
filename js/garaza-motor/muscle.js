@@ -1,2 +1,2 @@
-/* VIHAR V8: motor pod haubo (docs/motorji.md). null = samodejni motor. */
+/* VIHAR V8: motor pod haubo (docs/motorji.md). null = kot doslej (ni izmerljive odprtine). */
 window.GarazaMotorji['muscle'] = null;
