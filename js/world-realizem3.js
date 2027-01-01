@@ -82,7 +82,7 @@
       for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
         const k = v * S + u, a1 = f1(u, v), a2 = f2(u, v), a3 = f3(u, v), a4 = f4(u, v), a5 = f5(u, v), a6 = f6(u, v), jag = (ter(a4) - 0.5) * q.wob, yy = mod(v * px + (a1 - 0.5) * q.warp + (a3 - 0.5) * q.wob * 0.7 + jag * 0.6, M), bi = at[Math.min(S * 4 - 1, yy / M * S * 4 | 0)], b = B[bi], dy = yy - b[0];
         const x = mod(u * px + b[2] + b[5] * dy + (a2 - 0.5) * q.warp + (a5 - 0.5) * q.wob * 0.5 + (ter(a3) - 0.5) * q.wob * 1.6, M), ji = b[4][Math.min(S - 1, x / px | 0)], j = b[3][ji], dx = x - j[0], left = dx < j[1] - dx, du = left ? dx : j[1] - dx, low = dy < b[1] - dy, dv = low ? dy : b[1] - dy;
-        const fj = (left ? j[8] : b[3][(ji + 1) % b[3].length][8]) * (0.3 + 0.7 * sm(0.3, 0.55, a2)), fp = (low ? b[6] : B[(bi + 1) % B.length][6]) * (0.12 + 0.88 * sm(0.36, 0.66, s3(u, v))), ch = q.chip * (sm(0.45, 0.95, a4) + 0.6 * sm(0.55, 0.9, a5));
+        const fj = (left ? j[8] : b[3][(ji + 1) % b[3].length][8]) * (0.3 + 0.7 * sm(0.3, 0.55, a2)), fp = (low ? b[6] : B[(bi + 1) % B.length][6]) * (0.12 + 0.88 * sm(q.pf || 0.36, q.pf ? q.pf + 0.26 : 0.66, s3(u, v))), ch = q.chip * (sm(0.45, 0.95, a4) + 0.6 * sm(0.55, 0.9, a5));
         const eu = Math.max(0, du - ch), ev = Math.max(0, dv - ch * 0.8), ru = 1 - Math.min(1, eu / q.R), rv = 1 - Math.min(1, ev / q.R), gu = q.gap * fj * (0.3 + 1.4 * a3), gv = q.gap * fp * (0.3 + 1.4 * a3) * 1.3, cu = eu < gu ? 1 - eu / gu * 0.6 : 0, cv = ev < gv ? 1 - ev / gv * 0.6 : 0, cr = Math.max(cu * fj, cv * fp);
         const lam = q.lam && j[7] && b[1] > 0.5 ? Math.sin((dy + dx * j[7]) * 44 + a3 * 7) * q.lam * a2 : 0;
         H[k] = j[2] + j[3] * (dx / j[1] - 0.5) + j[4] * (dy / b[1] - 0.5) + P1[k] * q.f1 + P2[k] * q.f2 + (a3 - 0.5) * q.ro * 1.2 + (a4 - 0.5) * q.ro + (a5 - 0.5) * q.ro * 0.5 + (a6 - 0.5) * q.ro * 0.25 + lam - q.rd * Math.max(ru * ru * ru * fj, rv * rv * rv * fp) - q.dep * cr;
@@ -93,9 +93,9 @@
     let G = null; const wall = () => { let a = 9, b = -9; for (const h of H) { if (h < a) a = h; if (h > b) b = h; } const q = a + (b - a) * 0.35; for (let k = 0; k < N; k++) A[k] = Math.max(0, Math.min(1, (H[k] - q) / (b - q))); };
     if (kind === 1) {   // the sandstone: thin beds of squared blocks, partings of red shale between (the rows from the foot up, K3_BED)
       const bt = K3_BED.map(() => r());   // (each bed its own tone and its own red, as they were laid down)
-      courses(K3_BED.map(([h, t], i) => t === 0 ? [h, 3.4, 0.05, 0.16, 0.92 + 0.2 * bt[i], 0.25 * bt[i]] : t === 1 ? [h, 2.1, 0.02, 0.16, 0.86 + 0.22 * bt[i], 0.1 + 0.6 * bt[(i + 5) % 47]] : t === 2 ? [h, 1.3, -0.03, 0.14, 0.8 + 0.2 * bt[i], 0.2 + 0.8 * bt[(i + 9) % 47]] : [h, 0.7, -0.08, 0.1, 0.68, 1.1]), { p1: [30, 52], p2: [70, 110], os: 0.6, f1: 0.05, f2: 0.02, even: 0.08, out: 0.012, shut: 0.66, tone: 0.14, fresh: 0.05, tilt: 0.1, lean: 0.5, warp: 0.2, wob: 0.11, chip: 0.09, gap: 0.013, R: 0.06, rd: 0.05, dep: 0.035, ro: 0.026, lam: 0.005, run: 0.5, iron: 0.5, mor: 0.14 });
+      courses(K3_BED.map(([h, t], i) => t === 0 ? [h, 3.4, 0.05, 0.16, 0.92 + 0.2 * bt[i], 0.25 * bt[i]] : t === 1 ? [h, 2.1, 0.02, 0.16, 0.86 + 0.22 * bt[i], 0.1 + 0.6 * bt[(i + 5) % 47]] : t === 2 ? [h, 1.3, -0.03, 0.14, 0.8 + 0.2 * bt[i], 0.2 + 0.8 * bt[(i + 9) % 47]] : [h, 0.7, -0.08, 0.1, 0.68, 1.1]), { p1: [30, 52], p2: [70, 110], os: 0.6, f1: 0.05, f2: 0.02, even: 0.08, out: 0.012, shut: 0.66, tone: 0.26, fresh: 0.05, tilt: 0.1, lean: 0.5, warp: 0.2, wob: 0.11, pf: 0.47, chip: 0.022, gap: 0.013, R: 0.06, rd: 0.05, dep: 0.05, ro: 0.026, lam: 0.005, run: 0.5, iron: 0.62, mor: 0.14 });
       G = H.slice(); for (let k = 0; k < 11; k++) crack(r() * M, r() * M, 1.57 + (r() - 0.5) * 0.34, 0.6 + r() * 2, 0.045, 0.03);   // (upright fractures through several beds)
-      wall(); lift = 0.42; sun = [-0.36, 0.62, 0.7]; amb = 0.44; far = 0.3; soft = 0.04;
+      wall(); lift = 0.42; sun = [-0.36, 0.62, 0.7]; amb = 0.5; far = 0.3; soft = 0.04;
     }
     if (kind === 0) {   // the granite: tall steep blocks with rounded edges and few joints, coarse grain, fluted by the water that runs down it; some faces rusty
       courses([[8.3, 2.9, 0.06, 0.34, 1, 0.05], [5.7, 3.6, 0, 0.3, 1.02, 0.05]], { p1: [7, 5], p2: [18, 9], os: 0.25, f1: 0.2, f2: 0.03, even: 0.25, out: 0, shut: 0.7, tone: 0.18, fresh: 0.1, tilt: 0.34, lean: 0.24, warp: 0.7, wob: 0.12, chip: 0.05, gap: 0.014, R: 0.34, rd: 0.1, dep: 0.045, ro: 0.036, lam: 0, run: 0.45, iron: 0.12, mor: 0.1, st: 44 });
@@ -185,7 +185,7 @@
     'vec3 k3Rock( float warm, bool one ) {',
     '  vec4 a, b = vec4( 0.5 );',
     '  if ( warm > 0.5 ) a = texture2D( k3Sa, k3R1 ); else a = texture2D( k3Gr, k3R0 );',
-    '  if ( ! one ) { if ( warm > 0.5 ) b = texture2D( k3Sa, k3B1 ); else b = texture2D( k3Gr, k3B0 ); }',
+    '  if ( ! one ) { if ( warm > 0.5 ) b = texture2D( k3Sa, k3B1, 3.0 ); else b = texture2D( k3Gr, k3B0 ); }',
     '  k3Al = a.a; return a.rgb * 2.0 * mix( vec3( 1.0 ), b.rgb * 2.0, 0.5 );',
     '}'].join('\n');
   // in the rain: water running down the face below its joints and ledges, darker: in about half the 2.4 m columns a streak 0.2-1 m wide,
