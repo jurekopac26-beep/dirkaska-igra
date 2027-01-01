@@ -1532,13 +1532,13 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .atl-back svg { width: max(18px, calc(26 * var(--u))); height: max(18px, calc(26 * var(--u))); }
   .atl-back b { font-size: max(18px, calc(25 * var(--u))); }
 }
-@media (orientation: portrait) and (max-width: 340px), (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 380px) {   /* (the smallest phones: the button narrow, in two lines, beside the capsules) */
+@media (orientation: portrait) and (max-width: 389px), (orientation: portrait) and (max-height: 830px), (orientation: landscape) and (max-height: 380px) {   /* (the small phones: the button narrow, in two lines, beside the capsules) */
   .atl-tez, .atl-tez.v2 { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; align-content: center; gap: 3px 5px; height: 40px; min-width: 76px; padding: 0 5px; }
   .atl-tez small { grid-column: 1 / 3; padding: 0; background: none; color: #7fd6ff; letter-spacing: 0; line-height: 1; }
   .atl-tez span { font-size: 12px; }
   .atl-tez svg, .atl-tez.v2 svg { grid-row: 2; grid-column: 2; width: 9px; height: 6px; align-self: center; }
 }
-@media (orientation: portrait) and (max-width: 340px), (orientation: portrait) and (max-height: 700px) { .atl-title { top: calc(var(--bt) + var(--bh) + 7px + var(--st)); } .atl-title > b { top: calc(-7px - var(--bh) / 2); } .atl-tez, .atl-tez.v2 { margin-left: -4px; } }
+@media (orientation: portrait) and (max-width: 389px), (orientation: portrait) and (max-height: 830px) { .atl-title { top: calc(var(--bt) + var(--bh) + 7px + var(--st)); } .atl-title > b { top: calc(-7px - var(--bh) / 2); } .atl-tez, .atl-tez.v2 { margin-left: -4px; } }
 .atl-head { position: absolute; right: calc(34 * var(--k) + var(--sr)); top: calc(30 * var(--k) + var(--st)); display: flex; align-items: center; gap: calc(20 * var(--k)); pointer-events: none; }
 .atl-z, .atl-coins { border-radius: calc(10 * var(--k)); background: linear-gradient(180deg, rgba(20, 32, 60, .95), rgba(11, 20, 42, .95)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
 .atl-z { min-width: calc(313 * var(--k)); box-sizing: border-box; padding: calc(14 * var(--k)) calc(26 * var(--k)) calc(12 * var(--k)); display: flex; flex-direction: column; gap: calc(12 * var(--k)); font: 900 italic calc(27 * var(--k))/1 var(--f-ui); letter-spacing: .03em; }

@@ -3,13 +3,13 @@
 //      name is a button (44 px to a finger), off the capsules and the coins, with the longest names too; its list is whole on the screen
 //   2. a tap on it: the four difficulties, the current marked; Escape closes the list and leaves the map; a pick is kept over a reload, and the
 //      career's money, cars and stars stay as they were; the next race (a CIRCUIT cup) is at the picked one; both languages
-// Run: node tests/browser/kariera-tezavnost.test.mjs      KJE=racunalnik,lezece,pokonci,mala,malo,lezece2,pokonci2,tablica: only these
-// @run 200 s
+// Run: node tests/browser/kariera-tezavnost.test.mjs      KJE=racunalnik,lezece,pokonci,mala,malo,lezece2,pokonci2,visok,sirok,tablica: only these
+// @run 250 s
 // @run with ^js/kariera-atlas-zemljevid\.js$|^js/menu\.js$|^css/menu\.css$
 import { serve, launch, openGame, checker, NAV_MS, PROGA } from './lib.mjs';
 
 const T = checker('kariera-tezavnost'), J = JSON.stringify;
-const ZASLON = { racunalnik: [1280, 720], lezece: [844, 390], pokonci: [390, 844], mala: [320, 568], malo: [568, 320], lezece2: [667, 375], pokonci2: [360, 640], tablica: [820, 1180] };
+const ZASLON = { racunalnik: [1280, 720], lezece: [844, 390], pokonci: [390, 844], mala: [320, 568], malo: [568, 320], lezece2: [667, 375], pokonci2: [360, 640], visok: [360, 800], sirok: [412, 732], tablica: [820, 1180] };
 const KJE = (process.env.KJE || Object.keys(ZASLON).join(',')).split(',');
 const C = { v: 2, on: true, money: 50000, earned: 100, races: 1, wins: 0, cars: ['levs'], upg: { levs: { motor: 0, gume: 0, zavore: 0, aero: 0 } }, pot: { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: [100, 100, 100] } };
 const srv = await serve(), browser = await launch(), errs = [];
