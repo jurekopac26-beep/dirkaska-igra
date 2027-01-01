@@ -54,11 +54,13 @@ try {
     await run(page, false, 22);   // (the first race of an opened page goes its own way with or without all this, from the second on they repeat)
     const A = await run(page, true, 22), B = await run(page, false, 22), name = phys === 'cs' ? 'Klasična' : 'Nova', W = [0, 1, 2, 3], at = same(A.states, B.states);
     const w = (rows, i) => rows.map(r => r.w[i]), all = (rows) => most(rows.flatMap(r => r.w)), split = A.off.map(r => r.g[2] - r.g[3]), arch = A.off.flatMap(r => W.map(i => r.w[i] - r.y));
+    // (since the tracks have no invisible fences the car comes onto steeper ground there, 38 cm below the road's plane: measured is that every wheel stands on the ground drawn under it, and that this is within the reach of js/vzmetenje.js top(), 55 cm)
+    const apartG = most(A.off.flatMap(r => W.map(i => r.w[i] - r.g[i])));
     T.check(`${name}: the race is the same to the last bit with the wheels and tracks drawn and without them`, A.states.length > 30 && at < 0 && A.cars === 4, `${A.states.length} times all numbers of ${A.cars} cars` + (at < 0 ? '' : `, different from ${at} on`));
     T.check(`${name}: no chance taken from the race (Math.random)`, A.calls === B.calls && A.calls > 1000, `${A.calls} / ${B.calls} calls`);
     T.check(`${name}: the camera behind the car stands the same in every frame`, A.cams.length > 700 && same(A.cams, B.cams) < 0, `${A.cams.length} frames`);
     T.check(`${name}: on the asphalt no wheel moves and no track is laid`, A.wheels === 4 && A.road.length > 60 && all(A.road) < 0.0005 && A.track0 === 0, `${A.id}: ${A.road.length} frames, ${cm(all(A.road))}, ${A.track0} tracks`);
-    T.check(`${name}: beside the road every wheel moves by itself`, A.off.length > 40 && W.every(i => sd(w(A.off, i)) > 0.01) && sd(split) > 0.01 && all(A.off) < 0.3, `${A.off.length} frames, wheels up and down ${W.map(i => cm(sd(w(A.off, i)))).join(', ')}, left against right ${cm(sd(split))}`);
+    T.check(`${name}: beside the road every wheel moves by itself`, A.off.length > 40 && W.every(i => sd(w(A.off, i)) > 0.01) && sd(split) > 0.01 && all(A.off) < 0.55 && apartG < 0.06, `${A.off.length} frames, at most ${cm(all(A.off))} from the road's plane and ${cm(apartG)} from the ground drawn under them, wheels up and down ${W.map(i => cm(sd(w(A.off, i)))).join(', ')}, left against right ${cm(sd(split))}`);
     T.check(`${name}: the body goes on its springs`, rms(arch) > 0.01, `the wheels in the arches ${cm(rms(arch))}, along up to ${deg(most(A.off.map(r => r.along)))}, across up to ${deg(most(A.off.map(r => r.across)))}`);
     T.check(`${name}: every wheel leaves its track there`, A.track4 > A.off.length * 3 && A.laid > 40 && B.laid === 0, `${A.track4} in ${A.off.length} frames, ${A.laid} quads, the ground ${A.codes}`);
     T.check(`${name}: back on the asphalt all is still again`, A.back.length > 20 && all(A.back) < 0.003, `${A.back.length} frames, ${cm(all(A.back))}`);

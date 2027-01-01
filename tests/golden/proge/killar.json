@@ -158,7 +158,7 @@
    "instances": 79219,
    "props": 92,
    "crowd": 143,
-   "world": "b848429e",
+   "world": "c6dc8e49",
    "propsHash": "1497894e",
    "floor": "24231028/9604",
    "groups": {
@@ -175,7 +175,7 @@
     "ao:MeshBasicMaterial": "dd53ddc",
     "life:MeshLambertMaterial": "bdc7dcc",
     "life:MeshBasicMaterial": "74ba8f7d",
-    "visina-oblaki:ShaderMaterial": "8746fb78"
+    "visina-oblaki:ShaderMaterial": "5a2d3ce1"
    }
   }
  }
