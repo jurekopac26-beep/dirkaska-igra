@@ -210,7 +210,7 @@ Paket G (`docs/realizem.md`, »G«; `docs/realizem/paket-g.md`) samo na Bâlei (
 
 **Podnebje:** `ET` (alpska tundra nad gozdno mejo, cesta je večinoma nad 1500 m). To je ocena po višini, ne podatek iz karte Köppen-Geiger. Ker `ET` v `World.rastje.PODNEBJA` nima dreves, ima vnos svoje vrste: smreka, ruševje, brin.
 
-**V igri** (`js/world-prelaz.js`, en ločen blok; graditelj prelazov uporablja samo Bâlea):
+**V igri** (`js/world-prelaz.js`, en ločen blok; graditelj prelazov uporablja okoli 20 prog, ta blok samo Bâlea):
 - Tla: množilnik ×0,98/1,00/1,09 (moč 0,35, svetlost ostane). Velja samo za travo in preproge ruševja v barvi terena, ne za tla ob kočah, melišča, skalo ali sneg. Enak množilnik dobijo zelena oglišča šopov trave.
 - Listje: ×1,12/0,97/1,14 na zelenih ogliščih smrek in ruševja (`World.rastje.listje`).
 - Trava je malo manj rumena, modri kanal je v povprečju +3 do +5 (od 255). Cvetje, skale, kamni, daljni teren in cesta ostanejo enaki.
@@ -242,3 +242,21 @@ Veja `proge/balea-P18-0101` iz `zbirna/krog16`, slike prej in potem na veji `sli
 **Obremenitev** (`node tools/obremenitev.mjs balea`, NIZKA, šest mest): klicev risanja je povsod enako, oglišč 2 do 5 % manj (največ 592 tisoč, prej 605 tisoč).
 
 **Golden:** v `tests/golden/proge/balea.json` se spremenijo skupine mrež `-`, `rob`, `ao` in `vrsta-smreka`; `visina-oblaki` je drugačna že na `zbirna/krog16`.
+
+### 2. krog: podrobnosti
+
+1. **Travnik**: ruša je iz posameznih bilk v šopih namesto iz zrnate podlage. Ploskev ob cesti in pobočje za njo se zlijeta, črte med njima ni več. Strma brezina med dvema cestama na serpentinah je travnata.
+2. **Skala**: stena v useku je plastovit skrilavec s policami in razpokami, brez travnatih jezikov in pasov; pozimi je siva, ne rjava. Proste plošče imajo ravne ploskve. Deli skal pod zemljo so odrezani, ker so na travnik metali senco.
+3. **Kamni na pašnikih**: od zbirke 13 (`27f809cb8`) se večina ni risala, ker je skupna meja za izločanje prepisala meje posameznih celic (VISOKA 342 od 343 celic, NIZKA vseh 265). Zdaj se rišejo, ležijo po naklonu in imajo sliko skrilavca. Ista zbirka je na napačnih mestih izbrisala 1636 šopov trave (NIZKA 598); spet so tu.
+4. **Odstavišča in poti**: prodna odstavišča in parkirišča imajo kolesnici, pešpoti in kolovozi so iz steptane zemlje.
+5. **Pogled v dolino**: v suhem vremenu meglica ne zapre več slike pri 230 m: SREDNJA vidi dvakrat, VISOKA dvainpolkrat dlje, dno doline pa se izgubi v zraku. Opazi se na sedmih mestih, kjer pobočje za ograjo pade (1060, 2340, 2850, 3250, 3940, 4450, 4700 m); drugod kamera gleda v pobočje. NIZKA in dež sta enaka kot prej.
+6. **Sence**: teren v igri ne meče sence, zato je skala ali ograja z zgornje ceste senčila travnik pod seboj skozi hrib. Na tleh teh senc ni več (`hillSun`); na asfaltu, poteh, rastlinah in skalah so še (skupna koda).
+7. **Zima**: ob cesti ni več rjavih lis v snegu (ostanek skupnega prehoda `js/world-prehod.js`), ob asfaltu leži svetel splužen pas.
+
+**Obremenitev 2. kroga:**
+- NIZKA (`node tools/obremenitev.mjs balea`, šest mest): največ 189 klicev risanja in 599 tisoč oglišč (prej 185 in 605 tisoč; meja 192 in 705 tisoč). Klicev je 3 do 10 več, ker se zdaj rišejo kamni na pašnikih.
+- Daljši pogled, merjeno na sedmih razglediščih, kjer je najdražji: VISOKA povprečno 239 klicev in 893 tisoč oglišč (največ 295 in 1087 tisoč), SREDNJA 248 in 924 tisoč (največ 300 in 1110 tisoč). Prej je bilo največ 249 in 1028 tisoč na VISOKI ter 264 in 1045 tisoč na SREDNJI. Da klici ostanejo do 300, se šopi trave in cvetje rišejo do 190 m, kamni, črte, ograje in sledi na cesti do 260 m, ruševje do 420 m.
+
+**Golden:** poleg skupin iz 1. kroga (`-`, `rob`, `ao`, `vrsta-smreka`) se spremenijo še `paths`, `tyremarks` in `roadwear`; zadnji dve najbrž samo zato, ker so daleč od kamere izklopljene. Kamni in šopi, ki se spet rišejo, so v skupini `-`. `visina-oblaki` je bila drugačna že prej.
+
+**Ostane (skupna koda):** teren ne meče sence, zato manjka senca celega hriba; na NIZKI ima asfalt ob beli črti oranžno rjave pike; bele robne črte se ponekod pretrgajo v dolge črtice.
