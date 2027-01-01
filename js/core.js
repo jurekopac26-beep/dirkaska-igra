@@ -8374,6 +8374,16 @@ const Core = (function () {
     });
     return specs;
   }
+  // the rivals' equipment in a Single race (the user, 1. 1. 2027: an upgraded car gets rivals as much quicker, at every difficulty): the player's own
+  // upgrade levels and the effects of the parts fitted (Car opts.upg, deli), so they gain what the player's car does and the difficulties'
+  // skills stay as they are. A part that gains nothing (a roof rack's weight) is left out. null: a stock car (no level, no part that
+  // gains): the rivals exactly as without it
+  function fieldKit(upg, deli) {
+    const D = {}, all = deli && typeof DELI !== 'undefined' ? DELI.clean(deli, null) : {}, up = (v) => Object.values(v || {}).some(x => x > 0);
+    for (const id of Object.keys(all)) { const f = DELI.effect(id, all[id]); if (f && (up(f.tyre) || (!(upg && DELI_UPG[id]) && (f.kg < 0 || f.power > 0 || f.grip > 0 || f.kmh > 0 || f.brake > 0)))) D[id] = all[id]; }
+    const part = Object.keys(D).length > 0;
+    return part || ['motor', 'gume', 'zavore', 'aero'].some(k => upgLv(upg, k) > 0) ? { upg: upg || undefined, deli: part ? D : undefined } : null;
+  }
   const aiDriver = (k, pm, n) => ({ name: DRIVER_NAMES[k % DRIVER_NAMES.length], model: aiModel(k, pm, n), color: AI_COLORS[k % AI_COLORS.length] });
   // AI pace per difficulty: [slowest skill, fastest skill, rubber band: slow-down when far ahead of the player (max, from metres), speed-up
   // when behind (max, from metres)]
@@ -8793,6 +8803,7 @@ const Core = (function () {
         const skill = lerp(diff[1], sLo, k / Math.max(1, nAI - 1)) + (R() - 0.5) * 0.012;
         aiSpecs.push(Object.assign({ skill, rk: k }, aiDriver(k, field ? FM : null, nAI), oneMake ? { model: oneMake } : null));   // (a formula race: the same drivers, in formulas)
       }
+      const kit = FM && FM.razred ? fieldKit(opts.playerUpg, opts.playerDeli) : null;
       if (FM && FM.razred) dressField(aiSpecs, opts.playerModel, opts.playerColor, !!opts.videzLow);   // (Single race: every rival its own parts; drawn only)
       // a field with semi-trailers (model.trailer: the TITAN CISTERNA): the grid's slots further apart, a rig's tail clear of the nose of the car
       // behind it in its column (_gridBack; not a plain field: the golden references digest those)
@@ -8826,7 +8837,8 @@ const Core = (function () {
           if (RM.police) patrolCar(c);   // (online, beg s prijatelji: the friend drives the patrol car)
         } else {
           const s = aiSpecs[order ? order[ai++] : ai++];
-          c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza });
+          c = new Car(s.model, { id: g, name: s.name, color: s.color, skill: s.skill, assist: CSK.aiAssist, phys: opts.phys, laneBias: (R() - 0.5) * 1.6, teza: opts.teza, upg: kit ? kit.upg : undefined, deli: kit ? kit.deli : undefined });
+          if (kit && kit.deli) { c.deli = c.dLower = c.dTint = undefined; if (c.dTy) for (const k of ['dry', 'wet', 'snow', 'gravel']) c.dTy[k] = Math.max(1, c.dTy[k]); }   // (the effects alone: its look is its own; the player's tyres wrong for the road are not the rivals')
           if (s.look) dressOnly(c, s.look);
           c.skCap = s.model.id === 'pico' ? DIFF_PICO[dk] : CSK.aiSkCap;   // no point pushing a car past what it can hold (the light pico understeers into the walls beyond the line's own pace)
           if (opts.boj && nAI === 1 && BOJ[dk] && s.model.id !== 'pico') { c.boj = BOJ[dk]; c.skill = c.boj.skill + (s.skill - diff[1]); c.skCap = c.boj.cap; }   // (a duel: BOJ)
@@ -9107,13 +9119,14 @@ const Core = (function () {
       const sM = (this.wst && this.wst.on ? this.wst.water : this.rain) > 0 ? 0.78 : 0.9;   // the cobbles' grip (CSSURF 7 / 8, relative: the rain is already in w)
       const gz = this.opts.phys === 'nova' && NVK.gz ? NVK.aiGz : null;   // (Nova: slower over the crests, where the car is lighter)
       this.vprof = track.speedProfile(lat, br, 85, wM, aero, sM, snG, snB, gz);
+      const upB = (c) => c.upg ? c.brakeG / (BRAKE_G * (c.m.brakeK || 1) * kB) : 1;   // (a rival's upgraded brakes, fieldKit: braking later by as much)
       if (this.field) {   // a field race: every model's own profile (its grip, brakes, path-rate cap, wings), for each AI car and the player's autopilot
-        const own = new Map(), of = (M) => {
-          let v = own.get(M.id);
-          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1), 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz); own.set(M.id, v); }
+        const own = new Map(), of = (M, bk = 1) => {
+          let v = own.get(M.id + '|' + bk);
+          if (!v) { v = track.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * bk, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz); own.set(M.id + '|' + bk, v); }
           return v;
         };
-        for (const c of this.cars) if (!c.net && !c.isPlayer) c.vprof = of(c.m);
+        for (const c of this.cars) if (!c.net && !c.isPlayer) c.vprof = of(c.m, upB(c));
         const P = this.player;   // (upgraded brakes: its own model's profile, braking later by as much)
         if (P) { const Mp = P.m, bP = WT ? BRAKE_G * (Mp.brakeK || 1) * kB : BRAKE_G * (Mp.brakeK || 1); P.vprof = P.upg && P.brakeG !== bP ? track.speedProfile(latA0 * (ARC[Mp.id] || ARC.kaze).amax / 1.8, brA0 * (Mp.brakeK || 1) * P.brakeG / bP, 85, wM0 * (CSP[Mp.id] || CSP.kaze).w, Mp.aero || 0, sM, snG, snB, gz) : of(Mp); }
       } else if (this.player && this.player.upg && this.player.brakeG !== bG) this.player.vprof = track.speedProfile(lat, br * this.player.brakeG / bG, 85, wM, aero, sM, snG, snB, gz);
@@ -9121,7 +9134,7 @@ const Core = (function () {
       if (this.diff === DIFF[3] && supShare(track)) {   // (super težka: every rival along the least-bending line (Track.fastLine; DIFF_SUP.up), at its own model's profile of it, later on the brakes (DIFF_SUP.brk, its leaders' vod.brk))
         const U = this.fast || (this.fast = track.fastLine(supShare(track))), own = new Map();
         for (const c of this.cars) if (!c.net && !c.isPlayer) {
-          const M = this.field ? c.m : null, kb = DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0), id = (M ? M.id : '') + kb; let v = own.get(id);
+          const M = this.field ? c.m : null, kb = (DIFF_SUP.brk + DIFF_SUP.vod.brk * (c.supV || 0)) * (M ? upB(c) : 1), id = (M ? M.id : '') + kb; let v = own.get(id);
           if (!v) own.set(id, v = M ? U.speedProfile(latA0 * (ARC[M.id] || ARC.kaze).amax / 1.8, brA0 * (M.brakeK || 1) * kb, 85, wM0 * (CSP[M.id] || CSP.kaze).w, M.aero || 0, sM, snG, snB, gz) : U.speedProfile(lat, br * kb, 85, wM, aero, sM, snG, snB, gz));
           if (opts.traffic) c.vp0 = M ? c.vprof : this.vprof;   // (the ordinary racing line's speeds, for the moments the traffic decides where it drives: aiControl)
           c.vprof = v; c.uRl = U.rl;
@@ -11130,7 +11143,7 @@ const Core = (function () {
   }
 
   return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
-    aiDriver, VIDEZI, VIDEZ_MAX, dressField, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
+    aiDriver, VIDEZI, VIDEZ_MAX, dressField, fieldKit, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
     DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
