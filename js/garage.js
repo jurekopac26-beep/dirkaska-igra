@@ -383,6 +383,7 @@
         (t === 2 && j === 3 ? '<path d="M22 10a15 15 0 0 1 14 9.5l-6 2.6A8.6 8.6 0 0 0 22 16.4z" fill="#1d1f24"/>' : '') + '</svg>'; },
   };
   // (the three spoilers: the car's drawing, the coloured piece where each sits)
+  const SERI = {}; for (const el of ['krilo', ...SPL]) SERI[el] = () => ICON.aero(0).replace('M3 30h38v3H3z', '');   // (»Serijsko«: the car with no spoiler)
   SPL.forEach((el, i) => { ICON[el] = (t) => ICON.aero(t).replace('M3 30h38v3H3z', ['M1 29h9v4H1z', 'M16 30h12v4H16z', 'M34 29h9v4h-9z'][i]); });
 
   /* ---------------- the cabinet's three cars: YOUR CAR the player's (the one on the table when it is theirs, else the last that was),
@@ -499,7 +500,8 @@
     + '<rect x="18" y="28" width="28" height="8" rx="1.5" fill="url(#s)" stroke="#1d1f24" stroke-width="1.6"/>'
     + '<path d="M22 36v8M42 36v8" stroke="#1d1f24" stroke-width="2.4" stroke-linecap="round"/>'
     + '<circle cx="21" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/><circle cx="43" cy="25" r="2.4" fill="#ff7a1a" stroke="#1d1f24" stroke-width="1.2"/></svg>');
-  function partPic(el, t, j) { if (!model(S.car).kit) return WIP; const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
+  function partPic(el, t, j) { if (!model(S.car).kit) return WIP; if ((el === 'krilo' || SPL.includes(el)) && isStock(el, [t, j])) { t = 0; j = -1; }   // (»Serijsko« of the spoilers: the car's own)
+    const k = pkey(el, t, j); if (k in pthumbs) return pthumbs[k];
     if (!pthQ.some(q => q[0] === k)) pthQ.push([k, S.car, el, t, j, C().color]); return null; }
   // (24. 12. 2026: drawn in steps between the frames, G.work, up to three at a time: while one waits for the graphics card or its PNG
   // the next is built; the tiles in sight first; each stays in the queue (q[6]: begun) till it is there)
@@ -510,7 +512,7 @@
     const [k, id, el, t, j, col] = q; q[6] = true; ptN++;
     G.work(G.partThumbG(model(id), el, t * 4 + j + 1, COLORS[col][0]), 1, (u) => {
       ptN--; pthQ.splice(pthQ.indexOf(q), 1); pthumbs[k] = u; if (!u || !menu || menu.el !== el || id !== S.car || C().color !== col) return;
-      const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + j + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
+      const pi = document.querySelector('#g-menu [data-tile="' + t + ',' + (j < 0 && !D4[el] ? 0 : j) + '"] .pi'); if (pi && (menu.tab === t || D4[el])) pi.innerHTML = '<img class="pt" alt="" src="' + u + '">';
     });
   }
   function thumbStep(now) {   // (now: at once, the hidden garage's drawing ahead)
@@ -570,7 +572,7 @@
       html += '<div class="g-mh"><h3>' + esc(L2(E.n)) + '</h3></div><div class="g-mg">' + E.c[t][1].map((o, j) => {
         const fit = !!has(c, el) && has(c, el)[0] === t && has(c, el)[1] === j;
         const pr = price(el, t, j), was = GarageShop.full(el, t, j, S.car), promo = pr !== was, mine = !fit && haveIt(c, el, [t, j]);
-        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : ICON[el](t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' +
+        return '<button class="g-tl' + (m.sel[0] === t && m.sel[1] === j ? ' sel' : '') + (fit ? ' fit' : '') + '" data-tile="' + t + ',' + j + '"><span class="pi">' + (partPic(el, t, j) ? '<img class="pt" alt="" src="' + partPic(el, t, j) + '">' : (isStock(el, [t, j]) && SERI[el] || ICON[el])(t, j, COLORS[c.color] && COLORS[c.color][0])) + '</span><div><b>' + esc(L2(o[0])) + '</b><small>' + esc(L2(o[2])) + '</small><i>' +
           (mine ? '<em class="own">' + esc(tr(zastonj() ? 'zastonj' : 'tvoj')) + '</em>' : promo ? '<s>' + eur(was) + '</s><em>' + eur(pr) + '</em>' : eur(pr)) + '</i></div></button>'; }).join('') + '</div>';
       const [st, sj] = m.sel, fitSel = !!has(c, el) && has(c, el)[0] === st && has(c, el)[1] === sj;
       const mineSel = haveIt(c, el, [st, sj]);
