@@ -313,7 +313,15 @@
     sop(g, R, [0, 0.965, 0], [0.1, 1, 0], r * 0.92, 0.6, k, siva(1.1)); }));
   // young growth, merged into the undergrowth's pieces: a tree fern on its stem, a bush of big leaves in two tufts; c: its colour
   const drevPraprot = (g, R, x, y, z, h, c) => { const lx = (R() - 0.5) * 0.2 * h, lz = (R() - 0.5) * 0.2 * h; deblo(g, R, [x, y - 0.2, z], 0.13, [x + lx, y + h, z + lz], 0.085, 3, [0.5, 0.42, 0.34]); cop(g, R, [x + lx, y + h + 0.12, z + lz], [lx / h, 1, lz / h], 1.25 + h * 0.14 + R() * 0.3, 0.34, 'roza', c); };
-  const grm = (g, R, x, y, z, h, c) => { const a = R() * TAU, dx = Math.cos(a), dz = Math.sin(a), r = h * (0.62 + R() * 0.12); cop(g, R, [x, y + h, z], [dx * 0.2, 1, dz * 0.2], r, 1.05, 'krA', c); cop(g, R, [x + dx * r * 0.75, y + h * 0.62, z + dz * r * 0.75], [dx * 0.6, 1, dz * 0.6], r * 0.8, 0.95, 'krA', mul3(c, 0.86)); };
+  /* A shrub (1. 1. 2027): clumps of leaves, each a card that leans back from the car that comes down the road (the camera behind it looks down on them), dark at the foot and light on top; as a dome of six faces a shrub
+     was a smooth dark ball. P: its foot, h: its height, r: half its width, f: towards the oncoming car, n: how many clumps, k: the picture, c: its colour; N: how many of R's numbers it uses up, as the domes did, so
+     that no other plant moves */
+  const kup = (g, R, P, h, r, f, n, k, c, N) => { const Z = () => { N--; return R(); }, W = nrm(kri(GOR, f)), D = nrm(vs(f, 0.8, GOR, 0.62)), V = nrm(vs(GOR, 1, D, -D[1])), a0 = Z() * TAU;
+    for (let j = 0; j < n; j++) { const v = j === 0, a = a0 + (j + (Z() - 0.5) * 0.7) / Math.max(1, n - 1) * TAU, u = Z(), d = v ? 0 : r * (0.62 - 0.24 * u), q = r * (v ? 0.6 + 0.16 * u : 0.46 + 0.22 * u), y = h * (v ? 0.68 : 0.26 + 0.3 * Z()), l = (v ? 1.04 : 0.8) + 0.3 * Z(), m = (u * 16) % 1 < 0.5, O = [Math.cos(a), 0, Math.sin(a)],
+        M = [P[0] + O[0] * d, P[1] + y, P[2] + O[2] * d], e = nrm([O[0] * (v ? 0 : 0.6), 1, O[2] * (v ? 0 : 0.6)]), B = vs(M, 1, V, -q);
+      stirk(g, B, mul3(W, q * (1 + 0.3 * u)), mul3(V, 2 * q), k, m, e, mul3(c, l * 0.66), mul3(c, l * 1.1)); }
+    while (N-- > 0) R(); };
+  const grm = (g, R, x, y, z, h, c) => { const i = vrNear(x, z).i, p = i < 0 ? null : crAt(Math.max(0, i * T.ds - 24)), f = p ? nrm([p.px - x, 0, p.pz - z]) : [0, 0, 1]; kup(g, R, [x, y, z], h * 1.3, h * 0.78, f, 6, 'krA', c, 30); };
   /* What grows on the trunks (28. 12. 2026): the boles stood bare like poles. In New Guinea's hill forest climbers and climbing ferns wrap them and ferns sit on them higher up (docs/proge/tapini.md; on which trees and how high here: an assumption).
      oblec(): a shaggy sleeve of leaves round the bole from the ground up to h metres, each side ending at its own height, and n nest ferns above it. r: the bole's radius at its foot, H: the tree's height. */
   function oblec(g, R, x, y, z, r, H, h, n, c) {
@@ -733,7 +741,7 @@
     const val = (P) => 0.72 + 0.56 * vn(P[0] / 6 + 300, P[2] / 6), ob = (a, k, P) => { const q = a * (0.8 + 0.34 * vn(P[0] / 4.2 + 500, P[2] / 4.2 + 60)) * (0.86 + S() * 0.26), w = S() * 0.16 - 0.06, o = ODT[k]; return [q * o[0] * (1 + w), q * o[1], q * o[2] * (1 - w * 0.5)]; };
     const sPr = (g, P, f, n, h) => { praprot(g, S, P, h, f, n, ob(1.32, 1, P)); st.ferns++; }, sGr = (g, P, f, n, h) => { grmic(g, S, P, h, f, n, ob(1.22, 2, P)); st.shrubs++; };
     // (a mound of leaves down to the ground: one tuft of a crown over the plant's foot)
-    const sKo = (g, P, f, n, h) => { const r = h * (0.62 + S() * 0.28), A = nrm([n[0] * 0.8 + f[0] * 0.3, n[1] * 0.8 + 0.4, n[2] * 0.8 + f[2] * 0.3]); cop(g, S, vs(P, 1, A, h * 0.82), A, r, h * 0.82 / r, S() < 0.5 ? 'krA' : 'krB', ob(0.98, 2, P), 0.4); st.shrubs++; };
+    const sKo = (g, P, f, n, h) => { const r = h * (0.62 + S() * 0.28), k = S() < 0.5 ? 'krA' : 'krB'; kup(g, S, P, h, r, f, 3, k, ob(1.02, 2, P), 14); st.shrubs++; };
     const sTr = (g, P, f, n, h) => karta(g, S, P, 'trava', h * (0.75 + S() * 0.4), h, f, 0.25, n, ob(1.14, 0, P)), sVi = (g, P, f, n, h) => karta(g, S, P, 'vis', h * (0.52 + S() * 0.2), h, f, 0.2, n, ob(1.06, 0, P)), sZe = (g, P, f, n, h) => karta(g, S, P, 'zel', h * (0.9 + S() * 0.5), h, f, 0.45, n, ob(1.3, 3, P));
     // one place of the old carpet: a, b = the zone's sizes in metres; by the road (b under 0.75) everything stays low
     const posadi = (g, P, f, n, a, b) => { const k = vrsta(P), p = S(), h = lerp(a, b, Math.pow(S(), 1.3)) * val(P), niz = b < 0.75;
