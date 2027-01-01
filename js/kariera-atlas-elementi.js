@@ -990,9 +990,12 @@
   const ALL = Object.keys(EL), IDS = ALL.filter(id => !EL[id].near), NEAR = ALL.filter(id => !EL[id].hut);   // (near: the close view only, not on the map)
 
   // one mesh of all the dioramas; pl: the places (x, y, z in the world); hAt(x, z): the land
-  function build(T3, places, hAt, opt) {
+  // (steps: the same work as a generator, a yield after every place: the map's preparation in short slices, js/kariera-atlas-svet.js)
+  const build = (T3, places, hAt, opt) => { const g = steps(T3, places, hAt, opt); let r; do r = g.next(); while (!r.done); return r.value; };
+  function* steps(T3, places, hAt, opt) {
     const v = (opt && opt.v) || 1, K = kit(), top = {}, info = {}, bases = [];
     for (const id of (opt && opt.all ? ALL : IDS)) {
+      yield;
       const pl = places.find(p => p.id === id); if (!pl) continue;
       const e = EL[id], k = e.s || .32, cx = pl.x + (e.dx || 0), cz = pl.z + (e.dz || 4.5), W = (v === 1 && e.nw) || e.w, D = (v === 1 && e.nd) || e.d;   // (nw, nd: the close view's own slab)
       let mx = -1e9, mn = 1e9;
@@ -1006,10 +1009,12 @@
       let ty = base; for (let i = o0 * 3 + 1; i < K.P.length; i += 3) ty = Math.max(ty, K.P[i]);
       top[id] = { x: cx, y: ty, z: cz }; info[id] = { verts: K.P.length / 3 - o0, base, k, x: cx, z: cz, rise: mx - mn, w: W * k, d: D * k, az: e.az, pitch: e.pitch || 38, sun: e.sun, th: (v === 1 && e.th) || .6 };
     }
+    yield;
     {   // (the plan's palette over the vertex colours; the cars keep their light colours)
       const kp = new Uint8Array(K.C.length / 3); for (let i = 0; i < K.KR.length; i += 2) kp.fill(1, K.KR[i], K.KR[i + 1]);
       for (let i = 0, o = 0; i < kp.length; i++, o += 3) { const c = tone(K.C[o], K.C[o + 1], K.C[o + 2], Math.abs(K.N[o + 1]) > .7, kp[i], v === 2); K.C[o] = c[0]; K.C[o + 1] = c[1]; K.C[o + 2] = c[2]; }
     }
+    yield;
     const g = new T3.BufferGeometry();
     g.setAttribute('position', new T3.Float32BufferAttribute(K.P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(K.N, 3));
     g.setAttribute('color', new T3.Float32BufferAttribute(K.C, 3)); g.setIndex(K.I); g.setAttribute('aBase', new T3.Float32BufferAttribute(bases, 1));
@@ -1039,5 +1044,5 @@
 
   // the places' lots on the land (the world's metres about a place: half sizes, the offset): the ground's picture paints their lawns, soft edged
   const lots = () => IDS.filter(id => !EL[id].hut).map(id => { const e = EL[id], k = e.s || .32; return { id, hw: e.w * k / 2, hd: e.d * k / 2, dx: e.dx || 0, dz: e.dz || 4.5 }; });
-  window.AtlasElementi = { build, IDS, NEAR, lots, gnd, mapCol };
+  window.AtlasElementi = { build, steps, IDS, NEAR, lots, gnd, mapCol };
 })();

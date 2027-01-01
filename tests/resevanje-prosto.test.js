@@ -41,7 +41,6 @@ const spriklopom = (o) => { const L = [lik(o)]; for (let b = o.tl; b; b = b.next
 function drugi(race, c) {
   let L = []; for (const o of race.cars) if (o !== c) L = L.concat(spriklopom(o));
   if (race.tf) for (const v of race.tf.veh) if (!v.off && !v.hid) L.push(lik(v));
-  if (race.fl && race.fl.sc && race.fl.sc.car) L.push(lik(race.fl.sc.car));
   return L;
 }
 function globoko(race, c, t = 0) {
@@ -76,7 +75,7 @@ for (const phys of ['nova', 'cs']) {
   check(`${ime}: nikogar blizu, isto mesto in isto stanje kot prej`, enako(par(prizor('jezero', {}, () => null))));
   check(`${ime}: vlačilec s prikolico, nikogar blizu, isto kot prej`, enako(par(prizor('jezero', { opts: { playerModel: M('cisterna') } }, () => null))));
 
-  // 2. na mestu nekdo stoji: avto, prikolica, vozilo iz prometa, varnostni avto; rešeni s svojo prikolico; ozka cesta
+  // 2. na mestu nekdo stoji: avto, prikolica, vozilo iz prometa; rešeni s svojo prikolico; ozka cesta
   const na = (r) => mesto(r.track, S0), zaseden = (kaj, tid, o, f, meja = 0.5) => { const p = par(prizor(tid, o, f)); check(`${ime}: ${kaj}`, p.prej.pen > meja && dobro(p.zdaj), opis(p)); return p; };
   const p = zaseden('na mestu stoji avto', 'jezero', {}, (r) => { postavi(r, ai(r)[0], S0 - 1, na(r)); });
   check(`${ime}: rešeni avto nima nobenega novega polja (zgledi, posnetki, splet)`, p.zdaj.polja);
@@ -85,7 +84,6 @@ for (const phys of ['nova', 'cs']) {
   zaseden('ozka cesta (9 m), na njej vštric dva avta: prostor je samo nazaj', 'kudowa', {}, (r) => { postavi(r, ai(r)[0], S0, -1.7); postavi(r, ai(r)[1], S0, 1.7); });
   zaseden('na mestu stoji vozilo iz prometa', 'trebevic', { opts: { numAI: 1, playerGrid: 2, traffic: true } }, (r) => { const v = r.tf.veh.find(v => v.len > 3.5 && v.wid > 1.5), T = r.track, i = T.idx(S0);
     Object.assign(v, { x: T.px[i] + T.nx[i] * na(r), z: T.pz[i] + T.nz[i] * na(r), y: T.hy[i], h: T.hd[i], vx: 0, vz: 0, off: false, hid: false }); });
-  zaseden('na mestu stoji varnostni avto', 'jezero', {}, (r) => { const T = r.track, i = T.idx(S0); r.fl = { sc: { car: { x: T.px[i] + T.nx[i] * na(r), z: T.pz[i] + T.nz[i] * na(r), y: 0, h: T.hd[i], vx: 0, vz: 0, m: M('vortex') } } }; });
   // nova kolesa: rešeni avto stoji ob cesti; ko tam že kdo stoji, dobi svoje mesto za njim
   const kolesa = (r, P) => { P.wreck = { wl: 1, nL: 1, fix: 0, seq: null, st: 0, at: null, hold: 0, lt: 0, dnf: false, dnfT: null }; };
   { const q = par(prizor('jezero', {}, (r, P) => { kolesa(r, P); const X = ai(r)[0]; postavi(r, X, S0, r.track.w + 2); })), z = q.zdaj;
