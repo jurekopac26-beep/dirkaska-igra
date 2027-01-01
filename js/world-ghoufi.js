@@ -677,16 +677,18 @@
     g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(I) : I, 1));
   }
   /* What is too small to be seen from afar is not drawn there: every triangle carries the size of its stone or plant (SIZE while it is laid out, 1e9 = always
-     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels; the lowest step draws fewer pixels, there it is twice FAR). */
+     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels; the lowest step draws fewer pixels, there it is twice FAR).
+     up: from the smallest to the largest, and the range begins there: the ledges' blocks are drawn before the slope that they cover, so it is not shaded twice
+     (not the mesh kamni: of two solid stones in one place tools/trki/ovire.js keeps the first, the larger). */
   let SIZE = 1e9; const FAR = 0.0044;
-  function bySize(c) {
-    const n = c.z.length / 3, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => c.z[b * 3] - c.z[a * 3] || a - b), out = {};
+  function bySize(c, up) {
+    const n = c.z.length / 3, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => (up ? c.z[a * 3] - c.z[b * 3] : c.z[b * 3] - c.z[a * 3]) || a - b), out = {};
     for (const [k, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6], ['s', 3], ['z', 3], ['e', 3]]) if (c[k]) { const a = new Float32Array(n * w), b = c[k]; for (let i = 0; i < n; i++) for (let q = 0; q < w; q++) a[i * w + q] = b[o[i] * w + q]; out[k] = a; }
     return out;
   }
-  function byDist(m, z) {
-    if (!(z[z.length - 1] < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length, far = World.api.LOD.tier > 0 ? FAR : 2 * FAR;
-    m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * far; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim) a = k + 1; else b = k; } m.geometry.setDrawRange(0, a * 3); };
+  function byDist(m, z, up) {
+    if (!((up ? z[0] : z[z.length - 1]) < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length, far = World.api.LOD.tier > 0 ? FAR : 2 * FAR;
+    m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * far; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim === !up) a = k + 1; else b = k; } if (up) m.geometry.setDrawRange(a * 3, n - a * 3); else m.geometry.setDrawRange(0, a * 3); };
   }
   const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   // a face turned from the sun gets no direct light: its shadow need not be looked up (the same picture, a good part of the time of the canyon's shaded slopes)
@@ -982,8 +984,8 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
   }
   function rockMeshes(ctx, SK, mat) {
     let nv = 0, nm = 0;
-    for (const [c, sh] of [[SK.CH, ''], [SK.SH, 'kamni']].flatMap(([M, sh]) => [...M.values()].map((c) => [bySize(c), sh]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, mat); m.name = sh || 'skala'; m.receiveShadow = true; m.castShadow = !!sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
+    for (const [c, sh] of [[SK.CH, ''], [SK.SH, 'kamni']].flatMap(([M, sh]) => [...M.values()].map((c) => [bySize(c, !sh), sh]))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.setAttribute('steep', new THREE.Float32BufferAttribute(c.s, 1)); g.userData.e = c.e; g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.name = sh || 'skala'; m.receiveShadow = true; m.castShadow = !!sh; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z, !sh); ctx.root.add(m); nv += c.p.length / 3; nm++; }
     // the ledges' shadows: nothing is drawn of these meshes in the picture itself
     for (const p of SK.PL.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'police'; m.castShadow = true; m.matrixAutoUpdate = false; m.userData.noAO = m.userData.lj = m.userData.samoSenca = true;
       m.onBeforeRender = () => g.setDrawRange(0, 0); m.onAfterRender = () => g.setDrawRange(0, Infinity); ctx.root.add(m); nv += p.length / 3; nm++; }
@@ -1242,7 +1244,7 @@ ${EARTH}
     // (so the light of the other side is not worked out at all: DOUBLE_SIDED off in the shaders, both sides still drawn)
     mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.split('( gl_FrontFacing ) ? vLightFront : vLightBack').join('vLightFront').split('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack').join('vIndirectFront'); for (const k of ['vertexShader', 'fragmentShader']) sh[k] = '#undef DOUBLE_SIDED\n' + sh[k]; };
     mat.customProgramCacheKey = () => 'ghoufi-flora2';
-    for (const c of [...FLORA.CH.values()].map(bySize)) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.computeBoundingSphere();
+    for (const c of [...FLORA.CH.values()].map((c) => bySize(c))) { if (!c.p.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(c.u, 2)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.name = 'rastje'; m.matrixAutoUpdate = false; m.userData.noAO = true; m.userData.lj = true; byDist(m, c.z); ctx.root.add(m); nv += c.p.length / 3; nm++; }
     FLORA.CH = null;
     return { verts: nv, meshes: nm };
