@@ -95,10 +95,10 @@
   function step(race, w) {
     const R = typeof Render !== 'undefined' ? Render : root.Render, T = race && race.track, scene = R && R.scene, world = R && R.world;
     if (!T || !scene || !w) return;
-    const s = Math.max(0, Math.min(1, +w.s || 0)), d = depthOf(w), op = d ? DEPTH[d] * s : w.hail ? HAIL * s : 0;   // (d: the whole depth, not w.snow: a fraction on a piece's ramp)
+    const d = depthOf(w), sn = d ? DEPTH[d] * Math.min(1, (+w.snow || 0) / d) : 0, hl = HAIL * Math.max(0, Math.min(1, +w.hail || 0)), op = Math.max(sn, hl);   // (d: the whole depth, not w.snow: a fraction while the snow comes or goes)
     stale(T, world, scene); if (op > 0.01 && !mesh && root.THREE) mesh = build(T, world, scene);
-    if (mesh) { const on = op > 0.01, q = race.player && race.player.q; if (on) cover(mesh, d, q && q.i > 0 ? q.i / mesh.userData.st : 0); show(on); mesh.userData.m.opacity = op; }
-    if (w.hail && s > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
+    if (mesh) { const on = op > 0.01, q = race.player && race.player.q; if (on) cover(mesh, sn >= hl ? d : 0, q && q.i > 0 ? q.i / mesh.userData.st : 0); show(on); mesh.userData.m.opacity = op; }
+    if (w.hail > 0.3 && !cracked && typeof document !== 'undefined') { cracked = true; if (!crack) crack = drawCrack(); crack.style.display = 'block'; }
   }
   // the start of a race on a schedule with snow or hail (render.js attachRace): the mesh made now, hidden, its shader compiled with the others', its points sent little by little (warmStep)
   function prep(race) {

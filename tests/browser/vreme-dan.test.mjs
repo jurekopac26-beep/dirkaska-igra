@@ -19,11 +19,11 @@ try {
     return { t: +r.time.toFixed(1), f: V.f, k: V.k, tod: A.tod, todK: V.todK, dawn: !!V.dawn, storm: !!V.storm, bow: !!V.bow, rain: +r.rain.toFixed(2), water: +r.wst.water.toFixed(2), gk: r.cold ? +(r.cold.gk / (V.gk0 || r.cold.gk)).toFixed(3) : 1, ice: w.hail > 0 || w.snow > 0 }; });
   const g0 = await page.evaluate(() => { const r = window.__game.race; return r.cold ? r.cold.gk : null; });
 
-  // 1. the race: a probe every 6 s; after the first one each frame is drawn until the dawn is over (share 0.08): the head lamps' far light goes
+  // 1. the race: a probe every 6 s; after the first one each frame is drawn until the dawn is over (share 0.08 and half a transition more): the head lamps' far light goes
   // off there, so every lit shader is another one; all of them must have been made before the start (js/render.js precompile)
   const dawnEnd = () => page.evaluate(() => { const g = window.__game, r = g.race, P = r.player, len = r.track.raceLen || r.track.len, m = Render.scene.getObjectByName('vreme-sneg'), progs = () => Render.info().programs;
     const o = { ready: !!m && !m.visible, dawn: !!r.vreme.dawn, made: [] }, had = new Set(progs().map(p => p.id)); let n = 0;
-    while (P.dist < 0.1 * len && n++ < 600) { g.sim(0.1, true); g.hud(); Render.frame(0.1, 1, P, 'chase', {}); for (const p of progs()) if (!had.has(p.id)) { had.add(p.id); if (/^Mesh/.test(p.name)) o.made.push([+(P.dist / len).toFixed(3), p.name]); } }
+    while (P.dist < (0.09 + r.vreme.R.w / 2) * len && n++ < 700) { g.sim(0.1, true); g.hud(); Render.frame(0.1, 1, P, 'chase', {}); for (const p of progs()) if (!had.has(p.id)) { had.add(p.id); if (/^Mesh/.test(p.name)) o.made.push([+(P.dist / len).toFixed(3), p.name]); } }
     o.after = !!r.vreme.dawn; return o; });
   const L = []; let D = null;
   for (let n = 0; n < 120; n++) {

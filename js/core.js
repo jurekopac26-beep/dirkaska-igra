@@ -2420,7 +2420,7 @@ const Core = (function () {
   const wxSet = (c, ty, w, g, rk) => { const X = c.wx || (c.wx = { k: 1, b: 1, w: 0, r: 1, rb: 1 }); X.r = wxGrip(ty, w * rk, 1); X.rb = wxBrk(ty, w * rk, 1); X.k = X.r * g; X.b = X.rb * g; X.w = w; };
   // a changing weather's plan (Race opts.weather: one { at, dur, to } or a list of them, in time order): each point { at, dur, r0, r1 }, r0 the
   // rain it starts from (the last one's r1, the race's own rain for the first); a point starting before the last one ends waits for it.
-  // null: no change. A list is a changing day (Race.wst.med: a road's schedule, js/vreme-urnik.js dez, whose points are in shares of the race: f, fd; E the race's usual time, _wxShare): the slower water, the AI's pace and stops
+  // null: no change. A list is a changing day (Race.wst.med: a road's schedule, js/vreme-urnik.js dez, whose points are in shares of the race: f the middle of a change, w its width, wxWide, or f, fd its start and width; the changes may run into one another; E the race's usual time, _wxShare): the slower water, the AI's pace and stops
   // by the plan and the picture's overcast and wet patches are its own; one { at, dur, to }: the weather as ever.
   // WXW: a changing day's water's rise, dt (0.3 + r)² / WXW a step (0.6: two minutes, a downpour of 1 about 95 s, a drizzle of 0.3 some 130 s)
   const WXW = 160;
@@ -2430,9 +2430,12 @@ const Core = (function () {
   const PROF_DT = 2;
   // WX_STAY: an AI car on slicks does not go in for rain tyres when the plan's shower stops within this many seconds (Race._wxDryIn)
   const WX_STAY = 60;
-  function wxPlan(X, r, E) {
+  // the width of a schedule's changes of weather in a race of `len` metres, in shares of it: w about 6 % of the race, at least 15 s and at most 60 s
+  // (at the usual pace, so the same schedule is the same in every run), prep a thunderstorm's build-up, 8 %, at least 20 s (js/vreme-urnik.js at)
+  function wxWide(len, open) { const T = Math.max(1, len / (open ? 33 : 50)); return { w: +Math.min(0.35, clamp(0.06 * T, 15, 60) / T).toFixed(5), prep: +Math.min(0.45, Math.max(0.08 * T, 20) / T).toFixed(5) }; }
+  function wxPlan(X, r, E, w) {
     if (!X) return null; const L = (Array.isArray(X) ? X : [X]).filter(p => p && typeof p === 'object'); if (!L.length) return null;
-    let t = 0; return L.map(p => { const S = p.f != null, at = Math.max(t, S ? p.f * E : +p.at || 0), dur = S ? Math.max(0.001, p.fd * E) : Math.max(1, +p.dur || 60), r1 = clamp(+p.to || 0, 0, 1), q = { at, dur, r0: r, r1 }; if (S) { q.f = +p.f; q.fd = +p.fd; } r = r1; t = at + dur; return q; });
+    let t = 0; return L.map(p => { const S = p.f != null, fd = S ? Math.max(0.0001, p.fd != null ? +p.fd : w || 0.06) : 0, f = S ? Math.max(0, +p.f - (p.fd != null ? 0 : fd / 2)) : 0, at = S ? f * E : Math.max(t, +p.at || 0), dur = S ? Math.max(0.001, fd * E) : Math.max(1, +p.dur || 60), r1 = clamp(+p.to || 0, 0, 1), q = { at, dur, r0: r, r1 }; if (S) { q.f = f; q.fd = fd; } r = r1; t = at + dur; return q; });
   }
   const tlWxB = (c, trk, sf) => (c.wx ? c.wx.b : 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.rb : 1) : 1);   // a trailer's brakes: what its car's weather leaves them (and the snow on a stage's gravel under it)
   const tyreFor = (w) => w > 0.3 ? 'wet' : 'dry';   // the tyres to fit for a road with this much water
@@ -8893,11 +8896,11 @@ const Core = (function () {
       // two minutes to a shower's 0.6, quicker in a downpour; dry in about four, the racing line twice as fast); a car's grip
       // follows its tyres (c.ty = { k: 'dry' | 'wet', wear }), the water where it drives (on the line or off it) and the wear (see _weather).
       // wst.ev / evK: 'rain' when it starts to rain, 'dry' when it stops, 'heavy' / 'ease' when a wet point strengthens or eases it (evP: that point); wk: x the tyres' wear (a strategy race's, _stratOn)
-      const WX = opts.weather && !opts.remote ? opts.weather : null, E0 = (track.open ? track.raceLen || track.len : this.laps * track.len) / 38;   // (E0: the race's usual time, s)
+      const WX = opts.weather && !opts.remote ? opts.weather : null, L0 = track.open ? track.raceLen || track.len : this.laps * track.len, E0 = L0 / 38, R0 = wxWide(L0, track.open);   // (E0: the race's usual time, s; R0: how wide a schedule's changes are, wxWide)
       this.wst = { on: !!(opts.tyres || WX), tyres: !!opts.tyres, water: this.rain, line: this.rain, profW: (this.rain ? 1 - (1 - WET) * this.rain * this.cold.rk : 1) * this.cold.gk, profB: wxBrk(null, this.rain * this.cold.rk, this.cold.gk), ev: 0, evK: '', wk: 1,
-        plan: wxPlan(WX, this.rain, E0), k: 0, wx: null, evP: -1, med: Array.isArray(WX) };
+        plan: wxPlan(WX, this.rain, E0, R0.w), k: 0, wx: null, evP: -1, med: Array.isArray(WX) };
       this.wst.wx = this.wst.plan ? this.wst.plan[0] : null;   // (the point under way, or the next one: its at, dur, r0, r1)
-      if (this.wst.plan && this.wst.plan[0].f != null) Object.assign(this.wst, { day: true, E0, E: E0, f: 0, wq: clamp(WXD / E0, 1, 12) });   // (a schedule's day: _wxShare)
+      if (this.wst.plan && this.wst.plan[0].f != null) Object.assign(this.wst, { day: true, R: R0, E0, E: E0, f: 0, wq: clamp(WXD / E0, 1, 12) });   // (a schedule's day: _wxShare)
       if (opts.tyres) for (const c of this.cars) { c.ty = { k: c.isPlayer && (opts.playerTyre === 'dry' || opts.playerTyre === 'wet') ? opts.playerTyre : tyreFor(this.rain), wear: 0 }; tyreSet(c, 0); }   // (ty.n, bp, bw: the set's burst point, see TYRE_CLIFF)
       // compounds (opts.compounds): every car's slicks one of TYRE_CMP (the rain tyres have none): the player's choice (opts.playerCmp, else by
       // the race's length), the AI's by the race's length and the grid slot (no random draw); new ones at a stop as the car asks (c.pitCmp) or
@@ -8995,7 +8998,8 @@ const Core = (function () {
       if (X && this.state === 'racing') {
         if (W.day) this._wxShare();
         while (W.k < W.plan.length - 1 && this.time >= W.plan[W.k + 1].at) W.wx = W.plan[++W.k];
-        const Y = W.wx, r = Y.r0 + (Y.r1 - Y.r0) * clamp((this.time - Y.at) / Y.dur, 0, 1);
+        const Y = W.wx; let r = Y.r0 + (Y.r1 - Y.r0) * clamp((this.time - Y.at) / Y.dur, 0, 1);
+        if (W.day) { r = W.plan[0].r0; for (const p of W.plan) { const k = (W.f - p.f) / p.fd; if (k <= 0) break; r = k >= 1 ? p.r1 : r + (p.r1 - p.r0) * k * k * (3 - 2 * k); } }   // (a schedule's changes: each with a soft start and end, one running into the next)
         if (this.rain === 0 && r > 0) { W.ev++; W.evK = 'rain'; } else if (this.rain > 0 && r === 0) { W.ev++; W.evK = 'dry'; }
         else if (W.evP !== W.k && this.time >= Y.at && Y.r0 > 0 && Y.r1 > 0 && Math.abs(Y.r1 - Y.r0) >= 0.2) { W.evP = W.k; W.ev++; W.evK = Y.r1 > Y.r0 ? 'heavy' : 'ease'; }   // (a wet point that strengthens or eases the rain: once, at its start)
         this.rain = r;
@@ -11171,7 +11175,7 @@ const Core = (function () {
 
   return { ways, fxSrc, fxKOf, dentHit, XT_CARS, kVrz, kZk, kZm: (c, f, x, z) => kZm(c, kZl(c), f, x, z), setCrash, XR, setTest, TX, TRKI_SPLET: KR_NET ? TRKI_SPLET : null, netTake: kNetTake, PM: { FULL: PM_FULL, WRECK: PM_WRECK, amt: pmAmt, seen: pmSeen, UDG: PM_UDG, GEN: PM_GEN }, KV, KV_IDS, krPit, XROLL, crashCollide, CRASH, G, clamp, lerp, wrapPi, sstep, rng, LAUNCH, launchSev, PIT_LAUNCH, Track, BB, RUB, TCOLD, noteGrade, cdSimple, codrvSay, codrvCap, codrvRoad, CD_CAP, CD_EN, CD_MAX, CD_MAX2, TRACK_DEF, PIKES_DEF, TRACKS, MODELS, PROMET, PROMET_SKIPPED, PROMET_SETS, prometOf, prometKeys, prometAdd: registerPromet, ASSISTS, autoBrake, AB, Car, Race, wallCollide, carCollide, aiControl, stubDrive, stubPlace, DRIVER_NAMES, driverChar, UPG, upgMods, upgStats, applyDeli, dressOnly, lookWire, lookRead, CSK, CSP, CSASSIST, CSSURF, NVK, NVASSIST,
     aiDriver, VIDEZI, VIDEZ_MAX, dressField, fieldKit, classField, classGap, kindOf, TEMPO, CHAMPS, CHAMP_PTS, PLAYER_KEY, champPoints, champTable, champKeys, DRIVER_OLD, nameNow, tyreFor, TYRE_GRIP, TYRE_BRK, WET, WET_BRK, COLD, TYRE_CMP, cmpFor, STRAT, TYRE_WORN, TYRE_CLIFF, TYRE_BURST, TYRE_WMAX, tyreCliff, tyreCliff4, tyreWear4, tyreW4, TW4, RAIN_STOP, CAREER, careerPrize, careerCarK,
-    DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
+    DIRT, TEZA, DEFS, DEFS_SKIPPED, CATS, SND_KINDS, PARTS, PART_SETS, partsOf, SPARE, PANE, panesOf, paneG, paneHit, applyDamage, HITS, hitsOf, rawOf, knockK, AIF, AIE, aiRunOff, careerWear, wreckOf, wxWide, wreckWear, detachPart, DEB, KT, ktGrip, ktWear, wreckCar, maskHeld, partDz, aiModel, fieldSize, statsOf, ARC, heirOf, heirGarage, fuelTank, REPAIR, repairU, BAY, RED, LOD, quickArgs, HAPTIC, CREW_U, Haptic, PIT_V, stopDur, stopJobs, keepTyres, NEED_DMG, TLK, tlPlace, tlPose, voznjaFaze, voznjaIzSloga, voznjaOdmik,
     PWR_MULT, SW_DRAG,
     MED_NOVA, medalTimes, medalClass,
     dmgSteer, ENG, engStep, engK };   // (Trki M3, for the tests: the hooks an undamaged car must pass untouched, tests/neposkodovan.test.js)

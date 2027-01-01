@@ -3962,6 +3962,8 @@ const Render = (function () {
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
   let ovc = 0, ovcT = -1e9, ovcV = 0, ovcR = null, ovcP = null;   // the overcast ahead of a shower and its clearing after (ovcOf: a race with a weather plan only); the sky and the light follow the greater of it and the rain (skyW)
   const skyW = () => Math.max(0, wet, ovc);
+  // a number by the time of day (d the day's and the dawn's, k the dusk's, n the night's), going over softly as the day moves on
+  const todMix = (d, k, n) => dawn ? d : todK <= 0.5 ? d + (k - d) * todK / 0.5 : k + (n - k) * (todK - 0.5) / 0.5;
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
   const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, shOn: { hit: 0, land: 0, kerb: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
@@ -4520,6 +4522,11 @@ const Render = (function () {
     if (atmos.season === 'winter' && t.sunW) { D.off = t.sunW.off.slice(); D.sunC.copy(mix(t.sunW.c, 0xe8eef4, 0.8)); D.sunI = t.sunW.I * (1 - 0.62 * r); }   // (theme.sunW: its winter day's low sun; the dusk, the dawn and the night as they are)
     if (EXT.svet && curTrack) EXT.svet.light(D, K, dawn, curTrack.def, { r, snow: snowy(), gnd: t.gnd });   // (the light back from the ground, the exposure: js/render-svetloba.js)
     const B = todK <= 0.5 ? blendSt(D, K, todK / 0.5, _bl) : blendSt(K, N, (todK - 0.5) / 0.5, _bl);
+    // (a schedule's day: in the long dawn the sun goes over the top of the sky to the day's place, at nightfall up to the moon's; the light it throws on level ground goes evenly from the one to the other, without a flare on the way)
+    if (curRace && vreme.w && todK > 0 && todK < 1) {
+      const h = S => S.off[1] / (Math.hypot(S.off[0], S.off[1], S.off[2]) || 1), P = todK <= 0.5 ? D : K, Q = todK <= 0.5 ? K : N, u = todK <= 0.5 ? todK / 0.5 : (todK - 0.5) / 0.5, p = P.sunI * h(P);
+      B.sunI = Math.min(B.sunI, (p + (Q.sunI * h(Q) - p) * u) / Math.max(0.05, h(B)));
+    }
     scene.fog.color.copy(B.fog); hemi.color.copy(B.sky); hemi.groundColor.copy(B.gnd); hemi.intensity = B.hemiI; sun.color.copy(B.sunC); sun.intensity = B.sunI; sunOff = B.off.slice();
     let sat = B.sat, tint = B.tint.slice();
     // the season on top: winter a paler, colder light (by day and at dusk), an autumn day a warmer sun
@@ -4543,9 +4550,10 @@ const Render = (function () {
   // the overcast of a changing day (race.wst.plan, Race._weather): the sky greys 60-90 s before the first drops (the rain due within the next
   // minute counts in full, the one due in 1-2 minutes less and less) and clears in about a minute after the last (the rain of the last minute,
   // fading). At the time t: the race's own, a replay's (opt.rp.t); worked out at most every half second. Not a changing day (wst.med): none; a
-  // schedule's day (wst.day) neither: the sky over it is js/render-vreme.js's
+  // schedule's day (wst.day): its own sky, VremeUrnik.at's (js/game.js vremeShow)
   function planRain(P, t) { let r = P[0].r0; for (const p of P) { if (t < p.at) break; r = p.r0 + (p.r1 - p.r0) * clamp((t - p.at) / p.dur, 0, 1); } return r; }
   function ovcOf(R, t) {
+    if (R && R === curRace && vreme.w) return vreme.w.sky || 0;
     const P = R && R.wst && R.wst.med && !R.wst.day && R.wst.plan; if (!P || !P.length || !(t > -1e8)) return 0;
     if (R === ovcR && P === ovcP && Math.abs(t - ovcT) < 0.5) return ovcV;
     let o = 0;
@@ -4764,7 +4772,7 @@ const Render = (function () {
     const T = curTrack, on = rain.mesh.visible && !!T && !!target;
     splash.mesh.visible = on; if (!on) return;
     const U = splash.mat.uniforms, R = lastMode === 'chase' ? 22 : 30, cx = cam.vcx || 0, cz = cam.vcz || 0;
-    U.uT.value = time; U.uScale.value = particles.mat.uniforms.uScale.value; U.uA.value = 0.62 * Math.min(1, wet * 1.5) * (atmos.tod === 'night' ? 0.55 : atmos.tod === 'dusk' ? 0.8 : 1);
+    U.uT.value = time; U.uScale.value = particles.mat.uniforms.uScale.value; U.uA.value = 0.62 * Math.min(1, wet * 1.5) * todMix(1, 0.8, 0.55);
     splash.acc = Math.min(40, splash.acc + dt * 300 * Math.min(1, wet * 1.3) * (R / 22) ** 2);
     const hint = target.q && target.q.a >= 0 ? target.q.a : -1;
     for (; splash.acc >= 1; splash.acc -= 1) {
@@ -4893,8 +4901,8 @@ const Render = (function () {
       pkL.b = { fog: scene.fog.color.clone(), sun: sun.color.clone(), sunI: sun.intensity, sky: hemi.color.clone(), gnd: hemi.groundColor.clone(), hemiI: hemi.intensity, haze: post ? post.haze : 0, tint: U ? U.uTint.value.clone() : null, sat: U ? U.uSat.value : 1 };
     const b = pkL.b, A = atmos, dn = A.tod === 'dawn';
     // the shares of the day, the dusk and the night (1 and 0 at todK 0, 0.5 and 1; in between, on a race from the morning to the night, the
-    // glow on the summits fades in and out instead of switching; the dawn as it was: none of the three)
-    const nK = dn ? 0 : Core.sstep(0.5, 0.75, todK), dK = dn ? 0 : 1 - Core.sstep(0.1, 0.4, todK), eK = dn ? 0 : 1 - nK - dK, tw = dn ? 1 : dK + 0.45 * eK, gy = cam.gy || 0, u = clamp((gy - pkL.y0) / (pkL.y1 - pkL.y0), 0, 1), r = skyW();
+    // glow on the summits fades in and out instead of switching; the dawn none of the three, going over into the day)
+    const nK = dn ? 0 : Core.sstep(0.5, 0.75, todK), dK = 1 - (dn ? Core.sstep(0, 0.5, todK) : Core.sstep(0.1, 0.4, todK)), eK = dn ? 0 : 1 - nK - dK, tw = dn ? 1 : dK + 0.45 * eK, gy = cam.gy || 0, u = clamp((gy - pkL.y0) / (pkL.y1 - pkL.y0), 0, 1), r = skyW();
     const k = u * (0.6 + 0.4 * u) * tw * (1 - 0.6 * r), sn = (world.dyn.pkWx ? world.dyn.pkWx.sU.uD.value : 0) * tw;   // k: the altitude's share (a little more towards the top); sn: the summit's snow flurries
     // (round 7) the run's weather on the way up (World's pkWeatherUpdate, from the race's seed, the season and the rain handed over here): mi the band of mist
     // the car is in (a greyer, closer haze, a veiled sun), fl the flurries up high (also at night: a closer haze)
@@ -5113,9 +5121,10 @@ const Render = (function () {
     applyTheme(themeId); seasonWorld(); todLights(true); valleyFog();
   }
   // an endurance race's time of day (0 day .. 0.5 dusk .. 1 night), moved on with its clock: the light blended, the lamps coming on
-  function setTodK(k) {
-    k = clamp(k, 0, 1); if (Math.abs(k - todK) < 0.002 && !dawn && !(k === 1 && todK < 1)) return;   // (the full night always, not one small step short)
-    const was = atmos.tod; todK = k; dawn = false; atmos = { season: atmos.season, tod: k >= 0.75 ? 'night' : k >= 0.25 ? 'dusk' : 'day' };
+  // (dn: a schedule's morning, js/game.js vremeShow: the dawn's light goes over into the day's as k goes from 0.5 to 0)
+  function setTodK(k, dn = false) {
+    k = clamp(k, 0, 1); if (Math.abs(k - todK) < 0.002 && dawn === dn && !(k === 1 && todK < 1)) return;   // (the full night always, not one small step short)
+    const was = atmos.tod; todK = k; dawn = dn; atmos = { season: atmos.season, tod: dn ? 'dawn' : k >= 0.75 ? 'night' : k >= 0.25 ? 'dusk' : 'day' };
     applyTheme(themeId); todLights(atmos.tod !== was);
   }
   // the lights of the time of day: the floodlights (from late dusk; a real track's from sunset: lampK), the pits' (from dusk), the windows, the headlight beams and the cars' glow (by todK); build: the floodlights and the pits' again
@@ -5232,7 +5241,7 @@ const Render = (function () {
   function asStep() {   // (every frame: the sun, the time of day, the rain)
     const r = skyW(), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
-    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
+    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, todMix(1, 1, 0.8), skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
     // the wet patches by the road's water as it is (Race water, smooth; wetW: in steps): the whole road wet at 0.3, as dark as before from 0.5; not a changing day (wst.med): the whole road at once, as dark as it is wet
     const R = curRace, w = wetW > 0 ? clamp(R && R.water != null ? R.water : wetW, 0, 1) : 0;
     if (!(R && R.wst && R.wst.med)) { asU.uAsW.value = 1.06; asU.uAsD.value = 0.36 * clamp(wetW, 0, 1); asU.uAsR.value = 0; return; }
@@ -5933,10 +5942,10 @@ const Render = (function () {
   // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
   let pcDum = null, pcNight = null;
   function nightRehearsal() {
-    const k0 = todK; setTodK(1);
+    const k0 = todK, d0 = dawn; setTodK(1);
     return () => { const keep = [];   // (after the compile)
       if (pitL) { const m = pitL.mesh.material; keep.push(m); pitL.mesh.material = m.clone(); }   // (pitLights disposes the clone, not the compiled one)
-      setTodK(k0); return keep; };
+      setTodK(k0, d0); return keep; };
   }
   function precompile(tex, night) {
     const back = night && scene && world ? nightRehearsal() : null;
@@ -6770,7 +6779,7 @@ const Render = (function () {
     const W = v.axW, me = v.grp.matrixWorld.elements, spd = c.speed, gy = c.roadY != null ? c.roadY : c.y || 0;
     const fx = me[0], fz = me[2], lx = me[8], lz = me[10], X = me[12], Z = me[14];   // forward, right (local z) and the car's origin
     const at = (ax, ay, az) => _pkE.set(ax, ay, az).applyMatrix4(v.grp.matrixWorld);
-    const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1, night = atmos.tod === 'night' ? 1 : atmos.tod === 'dusk' ? 0.85 : 0.65;
+    const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1, night = todMix(0.65, 0.85, 1);
     // the front brake discs: heat from hard braking at speed, cooling off over ~4 s; drawn as glows on the front wheels' outer faces (the rear
     // wheels never glow: from behind the car and from above they read as yellow, burning wheels)
     const bk = c.inBrk > 0.3 && c.vl > 6 && !c.air ? c.inBrk * (c.vl - 6) * dt * 0.04 : 0;
@@ -8482,7 +8491,7 @@ const Render = (function () {
   function updateCars(dt, alpha, opt) {
     const markerOn = opt && opt.marker, now = curRace && Number.isFinite(curRace.time) ? curRace.time : time, wk = wetW > 0.05 ? Math.min(1, wetW * 1.4) : 0;   // wk: how much the wet road mirrors the lights
     _sunN.set(sunOff[0], sunOff[1], sunOff[2]).normalize();
-    const sk = (atmos.tod === 'night' ? 0 : atmos.tod === 'dusk' ? 0.8 : 1) * (1 - Math.min(1, skyW() * 1.6)) * Math.min(1, sun.intensity);   // sk: the sun's glint on the paint
+    const sk = todMix(1, 0.8, 0) * (1 - Math.min(1, skyW() * 1.6)) * Math.min(1, sun.intensity);   // sk: the sun's glint on the paint
     glows.begin(); streaks.begin(); fireScan(now); xShardsRun(now); particles.mute = sparkP.mute = glows.mute = false;
     crowdCut();   // (a big field: which rivals are drawn in full, farStep)
     xLtCut();   // (a pile-up: which knocked rivals keep their own panels, xLight)
@@ -8552,7 +8561,7 @@ const Render = (function () {
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
         const off = !settings.shadows; if (v.blobOff !== off) { v.blobOff = off; v.blob.material = off ? matBlobS : matBlob; }
         if (EXT.stik) EXT.stik.fit(v.blob, !off && curTrack && curTrack.def, 1.25, 1.45);   // (its size for the contact shade's picture: js/render-stik.js)
-        let bx = 0, bz = 0; if (off && atmos.tod !== 'night') { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = l > 1.3 ? 1.3 / l : 1; bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
+        let bx = 0, bz = 0; if (off && todK < 0.75) { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = (l > 1.3 ? 1.3 / l : 1) * (1 - sstep(0.5, 0.75, todK)); bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
         v.blob.position.x = bx; v.blob.position.z = bz;
       }
       // dirt builds up while driving on grass/gravel/makadam, faster in the rain (mud; washed off only in the pits: repairStep): low on the body,
@@ -12777,7 +12786,7 @@ const Render = (function () {
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); cam.vcx = tx; cam.vcz = tz; cam.vd = Math.hypot(px - tx, py - ty, pz - tz);   // (cam.vd: how far off what it looks at is, for what is drawn in detail: the props round the view, the rivals near the camera)
     { let dC = shot ? shot.fogD : Math.hypot(px - tx, py - ty, pz - tz); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; pw: the pit stop's side view, a 30 m view's haze)
-    if (EXT.vzmetenje) EXT.vzmetenje.light(sunOff, atmos.tod === 'night' || wetW > 0.1 ? 0.8 : 1);   // (the light on the uneven ground beside the road)
+    if (EXT.vzmetenje) EXT.vzmetenje.light(vzSun(), Math.min(todMix(1, 1, 0.8), 1 - 0.2 * clamp(wetW / 0.1, 0, 1)));   // (the light on the uneven ground beside the road)
     if (EXT.megla) EXT.megla.frame(curTrack, sunOff, sun.color, scene.fog, atmos.season === 'winter', Math.max(0, wet), world && world.root);   // (a real track's height fog, on top of this one, and the air's blue: js/render-megla.js)
     if (world && world.farClip) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds: nothing past the fog is drawn
     else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the world's own far plane again)
@@ -12823,6 +12832,14 @@ const Render = (function () {
     if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow, !!settings.shadowLite);   // (H6: the box's soft edge; the soft filter, the crowns' holes: js/render-senca.js)
   }
   let sunOff = [-80, 96, 70], lastMode = 'chase';
+  // the way to the sun for the light on the uneven ground (js/vzmetenje.js bakes its texture again, some 16 ms, each time the sun has gone on by 3.6°): on a
+  // schedule's day it goes on all through the dawn and the dusk, so there only every 20°, and right at the end of each
+  let vzOff = sunOff;
+  const vzSun = () => {
+    const a = sunOff, b = vzOff, on = curRace && vreme.w && todK > 0 && todK < 1;
+    if (!on || a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.94 * Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2])) vzOff = a;
+    return vzOff;
+  };
   // TV camera posts (the replay): every 170 m, 40 m past the start of its stretch, on the outside of the bend there (else alternating
   // sides), 14 m beyond the road's edge and 9 m above it (over the fences; higher where the ground beside the road is)
   function tvCams(T) {
@@ -12959,7 +12976,7 @@ const Render = (function () {
     const k = own ? T.skyK + (0.55 - T.skyK) * Math.min(1, todK / 0.5) : 0.55;   // (the theme's own share by day, the usual one from dusk on)
     return out.copy(scene.fog.color).lerp(_skA, (k + 0.25 * sstep(0.5, 1, todK)) * (1 - 0.8 * r));
   }
-  function skyStep(on) {
+  function skyStep(on, k = 1) {   // (k: how far the dome has come in out of the haze behind it)
     if (!sky) {
       if (!on) return;
       const u = { uBot: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uSunA: { value: 0 }, uStar: { value: 0 }, uWarm: { value: new THREE.Color() }, uWarmK: { value: 0 },
@@ -13014,6 +13031,7 @@ const Render = (function () {
     U.uCD.value.copy(U.uTop.value).lerp(_c2.setRGB(0.66, 0.68, 0.72), 0.7).lerp(_c1.setRGB(0.44, 0.37, 0.5), kD).lerp(_c1.setRGB(0.05, 0.06, 0.09), kN);
     if (r > 0) { U.uCL.value.lerp(_c2.setRGB(0.7, 0.72, 0.75).multiplyScalar(nk), r); U.uCD.value.lerp(_c2.setRGB(0.42, 0.44, 0.47).multiplyScalar(nk), r); }
     if (EXT.nebo) EXT.nebo.kupola(sky.mesh.material, curTrack && curTrack.def, { todK, r, low: settings.quality === 'retro' });   // (a live track's sky and clouds: js/render-nebo.js)
+    if (k < 1) { U.uTop.value.lerp(U.uBot.value, 1 - k); U.uWarmK.value *= k; U.uSunA.value *= k; U.uCl.value *= k; if (U.uCK) { U.uCK.value *= k; U.uGlow.value *= k; } }
     sky.mesh.position.copy(camera.position); sky.mesh.scale.setScalar(camera.far * 0.8);
   }
 
@@ -13080,8 +13098,11 @@ const Render = (function () {
   function bowStep(dt) {
     if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
     bowMesh();
-    bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
-    bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
+    if (curRace && vreme.w) bow.a = bow.want ? vreme.w.bow || 0 : 0;   // (a schedule's day: its own share, js/vreme-urnik.js)
+    else {
+      bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
+      bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
+    }
     const m = bow.mesh, D = camera.far * 0.7, sl = Math.hypot(sunOff[0], sunOff[2]), el = Math.min(Math.atan2(sunOff[1], sl), 0.35);
     const ax = -sunOff[0] / sl * Math.cos(el), ay = -Math.sin(el), az = -sunOff[2] / sl * Math.cos(el);   // (the point opposite the sun)
     m.visible = bow.a > 0.01; m.material.uniforms.uA.value = bow.a * (1 - clamp((wet - 0.35) * 2.5, 0, 1)) * (1 - sstep(0.4, 0.6, todK));   // (light rain, 0.3, leaves it whole)
@@ -13102,7 +13123,7 @@ const Render = (function () {
     if (F && F.on) { F.on = false; if (hemi.intensity === F.hemi) hemi.intensity = F.hemi0; if (scene.fog.color.equals(F.fog)) scene.fog.color.copy(F.fog0); }
   }
   function darkStep(dt) {
-    const W = curRace ? vreme.w : null, want = W ? Math.max(W.prep || 0, W.k === 'nevihta' ? W.s : 0) : 0, L = vreme.L;
+    const W = curRace ? vreme.w : null, want = W ? W.dark || 0 : 0, L = vreme.L;
     vreme.dark += (want - vreme.dark) * Math.min(1, dt * 0.6); if (!want && vreme.dark < 0.004) vreme.dark = 0;
     if (!L.fog) { L.fog = new THREE.Color(); L.fog0 = new THREE.Color(); }
     if (L.on && !(vreme.dark > 0)) renderer.setClearColor(scene.fog.color, 1);
@@ -13228,13 +13249,13 @@ const Render = (function () {
     let lo = 1e9, hi = -1e9;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { let h = world.groundH(ax + i * sx, az + j * sz); if (!Number.isFinite(h)) h = NaN; H[j * (n + 1) + i] = h; if (h === h) { lo = Math.min(lo, h); hi = Math.max(hi, h); } }
     if (!(hi - lo >= 30)) return;   // (a flat world: no valleys to fill)
-    const top = lo + (hi - lo) * 0.3 + 5, U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe2dde6) } };
+    const top = lo + (hi - lo) * 0.3 + 5, U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe2dde6) }, uD: { value: 1 } };
     const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]), transparent: true, depthWrite: false, fog: true,
       vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vA = aA * smoothstep(4.0, 10.0, abs(cameraPosition.y - wp.y)); vW = wp.xz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',   // (a sheet the camera climbs through fades out before the near plane, 4 m, cuts it along a level line across the picture)
-      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform vec3 uC; varying float vA; varying vec2 vW;' +
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform float uD; uniform vec3 uC; varying float vA; varying vec2 vW;' +
         ' float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }' +
-        ' void main(){ vec2 p = vW / 90.0 + vec2(uT * 0.012, uT * 0.004); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0); gl_FragColor = vec4(uC, vA * smoothstep(0.25, 0.75, m));\n#include <fog_fragment>\n}' });
-    mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT;
+        ' void main(){ vec2 p = vW / 90.0 + vec2(uT * 0.012, uT * 0.004); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0); gl_FragColor = vec4(uC, vA * smoothstep(0.25, 0.75, m) * uD);\n#include <fog_fragment>\n}' });
+    mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT; mat.uniforms.uD = U.uD;
     const meshes = [];
     for (const [dy, amax] of [[0, 0.22], [-4, 0.26], [-8, 0.3]]) {
       const y = top + dy, P = [], A = [], I = [];
@@ -13329,7 +13350,7 @@ const Render = (function () {
         _mf.set(x, y + 0.6, z).project(camera); U.uMC.value.set(_mf.x * 0.5 + 0.5, _mf.y * 0.5 + 0.5); }
     }
     U.uMB.value = mb;
-    const heat = atmos.season === 'summer' && todK < 0.2 && !dawn && skyW() <= 0 && themeId !== 'pikes' ? 1 : 0;   // (a summer's day: not in the morning)
+    const hS = !!(curRace && vreme.w), heat = atmos.season !== 'summer' || themeId === 'pikes' ? 0 : hS ? (1 - (dawn ? sstep(0, 0.1, todK) : sstep(0.05, 0.2, todK))) * (1 - clamp(5 * skyW(), 0, 1)) : todK < 0.2 && !dawn && skyW() <= 0 ? 1 : 0;   // (a summer's day: not in the morning; hS: a schedule's day, softly)
     U.uHeat.value = 0; if (heat) { camera.getWorldDirection(_mf); const h = Math.hypot(_mf.x, _mf.z) || 1; _mf.set(camera.position.x + _mf.x / h * 900, camera.position.y, camera.position.z + _mf.z / h * 900).project(camera);
       const hy = _mf.y * 0.5 + 0.5; if (hy > 0.05 && hy < 1.1) { U.uHeat.value = heat; U.uHorY.value = hy; U.uTm.value = time % 600; } }
   }
@@ -13429,7 +13450,7 @@ const Render = (function () {
     carCull();   // (whole cars out of the view: out of the scene)
     kitPieceCull();   // (the lowest tier: the kit's pieces on the road, the nearest)
     World.view(world, camera, cam.shot && cam.shot.noCut ? null : target, alpha);   // (Ouninpohja: the forest between the camera and the car fades out; not for a shot that looks at a building as it is)
-    { const R = curRace, q = (v) => v > 0 ? Math.max(0.05, Math.round(v * 20) / 20) : 0;   // (a changing weather: in steps of 5 %)
+    { const R = curRace, q = (v) => R && vreme.w ? Math.round(v * 50) / 50 : v > 0 ? Math.max(0.05, Math.round(v * 20) / 20) : 0;   // (a changing weather: in steps of 5 %, a schedule's day of 2 %)
       const r = R ? q(R.rain || 0) : 0, w = R ? q(R.water != null ? R.water : R.rain || 0) : 0, o = R ? q(ovcOf(R, opt && opt.rp ? opt.rp.t : R.time)) : 0;   // (o: the overcast ahead of a shower, ovcOf)
       if (r !== wet || o !== ovc) applyWeather(r, o); if (w !== wetW) applyRoad(w); dryLine(R); puddles(R); marbles(R); rubberLine(R); }
     darkUndo();
@@ -13441,8 +13462,9 @@ const Render = (function () {
     if (vSn > 0 || vreme.sn) { vreme.sn = vSn; snow.mesh.visible = (wet > 0 && snowy()) || vSn > 0; }
     if (EXT.vreme) EXT.vreme.step({ THREE, scene, camera, world, T: curTrack, race: curRace, W: vW, dt, time, dark: vreme.dark, todK, cx: cam.vcx || 0, cy: cam.gy || 0, cz: cam.vcz || 0, scale: particles.mat.uniforms.uScale.value });
     winU.value = sstep(0.3, 0.85, todK);
-    if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1.25 : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
-    else if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
+    if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1 + 0.25 * Math.min(1, todK / 0.5) : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
+    else if (vfog) { const a = dawn ? Math.min(1, todK / 0.5) : curRace && curRace.vreme ? 0 : 1; vfog.U.uD.value = a; for (const m of vfog.meshes) m.visible = a > 0.004;   // (a schedule's morning: the mist thins out as the day comes)
+      vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
     if (birds.mesh.visible && !birds.off && target && world) birds.update(Math.min(dt, 0.1), cam.vcx || 0, cam.vcz || 0, world.groundH || (() => 0));
     if (snow.mesh.visible) { const U = snow.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [80, 36, 80]; U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600; U.uA.value = 0.9 * Math.max(Math.min(1, wet * 1.5), vreme.sn || 0); U.uScale.value = particles.mat.uniforms.uScale.value; }
     if (rain.mesh.visible) {   // the box of streaks around the view centre (the TV cameras see more ground than the camera behind the car)
@@ -13460,8 +13482,8 @@ const Render = (function () {
       if (tn.mesh) tn.mesh.visible = tn.mat.opacity > 0.02;   // (Monaco: min 0, gone altogether; its shadow is cast by a mesh of its own)
       if (tn.mats) for (const m of tn.mats) if (m !== tn.mat) { m.opacity = tn.mat.opacity; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = !tr; }   // (Suzuka: everything on the bridge)
     }
-    { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
-      skyStep(on); nightSky(on); } cgSet(false);
+    { const tv = (lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky), sk = tv ? 1 : dawn ? sstep(0, 0.3, todK) : sstep(0.3, 0.45, todK), on = !!(tv || (sk > 0 && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon, sk: coming in)
+      skyStep(on, sk); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
     if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);

@@ -110,7 +110,7 @@
     if (sn > 0) made(o, 'flake');
     if (S.flake) ptsStep(S.flake, o, 0.95 * Math.min(1, sn * 2), sn, [46, 20, 46]);
     // the wind's leaves and needles: a few before and in the rain, many in a thunderstorm (none in the snow)
-    const lw = W && !(W.snow > 0) ? Math.max(W.k === 'nevihta' || W.k === 'dez3' ? W.s : W.k ? 0.3 * W.s : 0, 0.55 * (W.prep || 0)) : 0;
+    const lw = W ? W.wind || 0 : 0;
     S.lf += (lw - S.lf) * Math.min(1, dt * 0.7);
     if (S.lf > 0.01) made(o, 'leaf');
     if (S.leaf) ptsStep(S.leaf, o, Math.min(1, S.lf * 3), 0.12 + 0.88 * S.lf, [46, 14, 46]);

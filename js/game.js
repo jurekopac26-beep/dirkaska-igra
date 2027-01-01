@@ -4481,7 +4481,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function wxEvent(k, P) {
     if (phase !== 'racing' || P.finished) return;
     const W = race.wst, box = W.tyres && P.ty && track.def.pit;
-    const toca = !!(race.vreme && VremeUrnik.at(race.vreme.U, race.wst.f + VremeUrnik.RAMP).k === 'toca');   // (hail under way: its own notice, vremeStep; not »DEŽ« over it)
+    const toca = !!(race.vreme && VremeUrnik.at(race.vreme.U, race.wst.f + race.vreme.R.w / 2 + 0.001, race.vreme.R).k === 'toca');   // (hail under way: its own notice, vremeStep; not »DEŽ« over it)
     if (k === 'rain') { if (!toca) { showMsg(tr('DEŽ'), 'gold', 2.2); Comm.say('rainStart', null, 2); } if (box && P.ty.k === 'dry') toast(tr('Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).'), 4800); }
     else if (k === 'heavy') { Comm.say('rainHeavy', null, 2); teamRadioSay(tr('Dež se krepi: proga bo zelo mokra.'), 2, 'radioRainHeavy'); }   // (a wet point of the plan: the shower gets heavier, or eases)
     else if (k === 'ease') { Comm.say('rainEase', null, 2); teamRadioSay(tr('Dež pojenja: kmalu bo samo še rosilo.'), 2, 'radioRainEase'); }
@@ -4849,32 +4849,37 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let piInfo = null;
   // a road over 10 km on »Changing« (race.vreme, js/vreme-urnik.js): the player's share of the race picks the weather and the time of day from
   // the road's schedule (the same on every run): the storm's lightning, the rainbow, the hail and the snow; the early morning, the day, the
-  // evening and the night in the last 10 %. In small steps (the light: Render.setTodK). The rain is the race's own plan (Core _wxShare)
+  // evening and the night in the last 10 %. Every change long and soft (V.R, Core wxWide), in small steps (the light: Render.setTodK). The
+  // rain is the race's own plan (Core _wxShare)
   function vremeStep() {
     const V = race.vreme, P = race.player; if (!V || !P || race.state !== 'racing') return;
-    const f = vremeF(), k0 = V.todK; if (Math.abs(f - V.f) < 0.001 && V.world === Render.world) return; V.f = f;
+    const f = vremeF(), k0 = V.todK; if (Math.abs(f - V.f) < 0.0002 && V.world === Render.world) return; V.f = f;
     const w = vremeShow(V, f);
     if (k0 < 0.3 && V.todK >= 0.3) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
     if (k0 < 0.75 && V.todK >= 0.75) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
     if (w.k === 'toca' && V.k !== 'toca' && phase === 'racing' && !P.finished) showMsg(tr('TOČA'), 'gold', 2.2);
-    V.k = w.k; V.w = w;   // (the piece under way and its strength, prep, hail, snow: for the effects and the tests)
+    V.k = w.k; V.w = w;   // (the piece under way, its rain, sky, storm, hail, snow: for the effects and the tests)
     if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
   }
-  const vremeNew = (U) => ({ U, f: -1, k: '', todK: -1, dawn: false, storm: null, bow: null, world: null });   // (todK, dawn, storm, bow: what the picture shows now, vremeShow)
+  // (R: how wide this race's changes are; todK, dawn and its share dK, storm, bow: what the picture shows now, vremeShow)
+  const vremeNew = (U) => ({ U, R: Core.wxWide(vremeLen(), race.track.open), f: -1, k: '', todK: -1, dawn: false, dK: -1, storm: null, bow: null, world: null });
+  const vremeLen = () => { const T = race.track; return T.open ? T.raceLen || T.len : race.laps * T.len; };
   // the player's share of the race, 0..1 (a day with rain: Core's own, wst.f)
   function vremeF() {
-    const T = race.track, len = T.open ? T.raceLen || T.len : race.laps * T.len;
-    return race.wst.day ? race.wst.f : Core.clamp(Math.max(0, race.player.dist) / len, 0, 1);
+    return race.wst.day ? race.wst.f : Core.clamp(Math.max(0, race.player.dist) / vremeLen(), 0, 1);
   }
   // the picture of the day V (race.vreme) at share f: the light, the storm, the rainbow, the falling hail and snow, the snow on the road; the
   // race: vremeStep, a replay: rpWx at the share it was recorded at. The weather at f back
   function vremeShow(V, f) {
-    const D = VremeUrnik.day(f), w = VremeUrnik.at(V.U, f);
+    const D = VremeUrnik.day(f, V.R), w = VremeUrnik.at(V.U, f, V.R);
     if (V.world !== Render.world) { V.world = Render.world; V.storm = V.bow = null; }   // (another world or the same built again: the storm and the rainbow set anew)
-    if (D.dawn) { if (!V.dawn) { V.dawn = true; V.todK = -1; Render.setAtmos({ season: (Render.atmos || S).season, tod: 'dawn' }, true); } }
+    if (D.dawn) {   // (the morning's light goes over into the day's by its share)
+      if (!V.dawn) { V.dawn = true; V.todK = -1; V.dK = 1; Render.setAtmos({ season: (Render.atmos || S).season, tod: 'dawn' }, true); }
+      if (Math.abs(D.dawnK - V.dK) >= 0.008 || D.dawnK === 1 && V.dK < 1) { V.dK = D.dawnK; Render.setTodK(0.5 * D.dawnK, true); }
+    }
     else if (V.dawn || Math.abs(D.todK - V.todK) >= 0.004 || D.todK === 1 && V.todK < 1) { V.dawn = false; V.todK = D.todK; Render.setTodK(D.todK); }
-    const st = !!w.storm; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
-    const bw = !!w.bow; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
+    const st = w.storm > 0.5; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
+    const bw = w.bow > 0; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
     Render.setVreme(w);   // (the storm coming up, its far lightning, the leaves in the wind, the falling hail: render-vreme.js)
     if (window.VremeUcinki) VremeUcinki.step(race, w);   // (the snow on the road and its tyre tracks, the hail's crack)
     return w;

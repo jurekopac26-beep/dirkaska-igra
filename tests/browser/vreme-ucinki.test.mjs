@@ -22,17 +22,17 @@ try {
       const s = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) s[i % 4] += d[i]; return s.map(v => v / (d.length / 4) / 255); };
     const lum = () => { const c = rgb(); return 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2]; };
     const vis = (n) => { const m = S.getObjectByName(n); return !!(m && m.visible); };
-    const W0 = { k: '', s: 0, rain: 0, prep: 0, hail: 0, snow: 0 }, o = {};
+    const W0 = { k: '', rain: 0, sky: 0, dark: 0, wind: 0, storm: 0, bow: 0, hail: 0, snow: 0, depth: 0 }, o = {};   // (VremeUrnik.at's numbers)
     run(null, 3); o.none = Object.assign({ lum: lum(), hail: vis('vreme-hail'), leaf: vis('vreme-leaf') }, Render.vreme);
-    run(Object.assign({}, W0, { prep: 1 }), 80); o.prep = Object.assign({ lum: lum(), leaf: vis('vreme-leaf') }, Render.vreme);
-    run(Object.assign({}, W0, { k: 'nevihta', s: 1, storm: true }), 60); o.storm = Object.assign({ lum: lum() }, Render.vreme);
-    run(Object.assign({}, W0, { k: 'toca', s: 1, rain: 0.4, hail: 1 }), 40); o.hail = Object.assign({ pts: vis('vreme-hail') }, Render.vreme);
-    run(Object.assign({}, W0, { k: 'sneg2', s: 1, snow: 0.66 }), 80); o.snow = Render.vreme;
-    const U = window.VremeUcinki; o.mid = [1, 2, 3].map((d) => { U.step(g.race, { k: 'sneg' + d, s: 1, snow: d }); return U.info.mid; });   // (the snow over the centre line)
-    U.step(g.race, { k: '', s: 0, snow: 0 });
+    run(Object.assign({}, W0, { dark: 1, wind: 0.55 }), 80); o.prep = Object.assign({ lum: lum(), leaf: vis('vreme-leaf') }, Render.vreme);
+    run(Object.assign({}, W0, { k: 'nevihta', dark: 1, wind: 1, storm: 1 }), 60); o.storm = Object.assign({ lum: lum() }, Render.vreme);
+    run(Object.assign({}, W0, { k: 'toca', rain: 0.4, sky: 0.4, wind: 0.3, hail: 1 }), 40); o.hail = Object.assign({ pts: vis('vreme-hail') }, Render.vreme);
+    run(Object.assign({}, W0, { k: 'sneg2', snow: 2, depth: 2 }), 80); o.snow = Render.vreme;
+    const U = window.VremeUcinki; o.mid = [1, 2, 3].map((d) => { U.step(g.race, { k: 'sneg' + d, snow: d, depth: d }); return U.info.mid; });   // (the snow over the centre line)
+    U.step(g.race, W0);
     run(null, 3); Render.setTodK(0); Render.rainbow(true); for (let k = 0; k < 80; k++) Render.frame(0.1, 1, P, 'chase', {}); o.bow = Render.bow; Render.rainbow(false);
     run(null, 120); o.back = Object.assign({ lum: lum(), hail: vis('vreme-hail'), leaf: vis('vreme-leaf') }, Render.vreme);
-    o.c0 = rgb(); Render.setStorm(true); run(Object.assign({}, W0, { k: 'nevihta', s: 1, storm: true }), 120); o.flash = Render.show.flashMax;   // (12 s: at least one lightning)
+    o.c0 = rgb(); Render.setStorm(true); run(Object.assign({}, W0, { k: 'nevihta', dark: 1, wind: 1, storm: 1 }), 120); o.flash = Render.show.flashMax;   // (12 s: at least one lightning)
     Render.setStorm(false); run(null, 120); o.c1 = rgb();
     return o;
   });
