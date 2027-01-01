@@ -240,7 +240,7 @@
   if (typeof World === 'undefined' || !World.api || !World.ext || !World.ext.pikesgDan) return;
   const API = World.api, { clamp, lerp, sstep, valueNoise2 } = API;
   if (!clamp || !lerp || !sstep || !valueNoise2 || !API.sync) return;
-  let T, edge = null; API.sync.push(() => { ({ T } = API); });
+  let T, LOD, edge = null; API.sync.push(() => { ({ T, LOD } = API); });
 
   const LOW = [0.57, 0.455, 0.375], HIGH = [0.56, 0.475, 0.405];   // dry granite grus: more orange in the forest, paler above the treeline (below the ground shader's snow threshold)
   const DUST = [0.86, 0.79, 0.71];   // the cloud behind the cars: the same granite, ground fine (pale, pinkish; not the yellow of a clay road)
@@ -287,17 +287,27 @@
     }
     // the windrow: a soft low ridge, its crest a little lighter than the road (dry, loose, never driven on), its foot spilt over the verge, here a hand's width, there a metre and a half
     const strips = K.root.children.filter(m => { const a = m.geometry && m.geometry.attributes; return a && a.color && a.uv && a.normal && !a.paint && m.material && m.material.userData.wear; });
-    if (strips.length) shade(strips[0].material, '', '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );');
-    const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (Math.abs(o) > 7.2) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.7); } } };
-    each((g, v, si, i, crest) => { if (crest) top[si][i] = g.position.getY(v) - T.hy[i]; });
-    each((g, v, si, i, crest) => {
-      const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5;
-      const h = top[si][i], u = up(T.hy[i]), out = h < 0.03 ? 0 : 0.3 * nA(s / 5.3, si * 19 + 6);   // (flat across the side roads' mouths: nothing spilt there)
-      if (crest) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
-        if (out) { g.position.setX(v, T.px[i] + T.nx[i] * sd * o); g.position.setZ(v, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8); } return; }
-      const q = vp[si][i], e = h < 0.03 ? 0 : Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
-      const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), y = e ? lerp(q[k][1], q[k + 1][1], t) - 0.03 : q[0][1];
-      g.position.setXYZ(v, T.px[i] + T.nx[i] * sd * o, T.hy[i] + y, T.pz[i] + T.nz[i] * sd * o); g.uv.setX(v, (sd * o + 7) / 8);
+    if (strips.length) shade(strips[0].material, '', '  diffuseColor.rgb *= 1.0 - 0.24 * pgWet * smoothstep( 6.7, 7.4, abs( vRd.x ) );', false, SHADOW);
+    const each = (fn2) => { for (const m of strips) { const g = m.geometry.attributes; for (let v = 0; v < g.uv.count; v++) { const o = g.uv.getX(v) * 8 - 7; if (o) fn2(g, v, o > 0 ? 1 : 0, clamp(Math.round(g.uv.getY(v) * 8 / T.ds), 0, N - 1), Math.abs(o) < 7.2 ? 0 : Math.abs(o) < 7.7 ? 1 : 2); } } };
+    each((g, v, si, i, r) => { if (r === 1) top[si][i] = g.position.getY(v) - T.hy[i]; });
+    // Across the side roads' mouths the builder lays the windrow flat, and a gravel side road's surface starts there in one straight line, a finger's breadth above the road. The wheels drag the road's gravel out over that line:
+    // the strip lies on the side road too (lane: the height of its surface at a point, null beside it)
+    const cell = (x, z) => Math.floor(x / 6) * 65536 + Math.floor(z / 6), lanes = new Map(), by = new Set(), X = (si, i, o) => T.px[i] + T.nx[i] * (si ? o : -o), Z = (si, i, o) => T.pz[i] + T.nz[i] * (si ? o : -o);
+    for (let si = 0; si < 2; si++) for (let i = 0; i < N; i++) if (top[si][i] > 0 && top[si][i] < 0.03) for (const o of [7.1, 9, 11]) { const x = X(si, i, o), z = Z(si, i, o); lanes.set(cell(x, z), []); by.add(K.flatAt(x, z)[0]); }
+    for (const q of by) for (let o = 0; o < q.P.length; o += 9) { if (at.has(key(q.P[o], q.P[o + 2]))) continue;
+      for (const c of new Set([0, 3, 6].map(v => cell(q.P[o + v], q.P[o + v + 2])))) { const l = lanes.get(c); if (l) l.push(q.P.slice(o, o + 9)); } }
+    const lane = (x, z) => { let h = null; for (const t of lanes.get(cell(x, z)) || []) {
+      const a = t[3] - t[0], b = t[5] - t[2], c = t[6] - t[0], d = t[8] - t[2], e = x - t[0], f = z - t[2], D = a * d - b * c; if (Math.abs(D) < 1e-6) continue;
+      const u = (e * d - f * c) / D, w = (a * f - b * e) / D; if (u > -1e-3 && w > -1e-3 && u + w < 1.001) h = Math.max(h === null ? -1e9 : h, t[1] + u * (t[4] - t[1]) + w * (t[7] - t[1])); } return h; };
+    const onLane = (si, i, o) => { const y = top[si][i] < 0.03 ? lane(X(si, i, o), Z(si, i, o)) : null; return y === null ? null : y - T.hy[i]; };
+    each((g, v, si, i, r) => {
+      if (!r) { const y = onLane(si, i, T.w + 0.04); if (y !== null) g.position.setY(v, T.hy[i] + y + 0.015); return; }
+      const sd = si ? 1 : -1, s = i * T.ds, n9 = nC(i * 0.9, sd * 9) - 0.5, u = up(T.hy[i]), out = 0.3 * nA(s / 5.3, si * 19 + 6), hl = onLane(si, i, T.w + 0.4 + out), h = top[si][i] >= 0.03 ? top[si][i] : hl === null ? 0.04 : hl + 0.035;
+      if (r === 1) { const t = sd * 0.12 * n9, L = Math.hypot(1, t), k = 0.84 + 0.3 * nB(s / 6.1, si * 29 + 8), o = T.w + 0.4 + out; g.normal.setXYZ(v, T.nx[i] * t / L, 1 / L, T.nz[i] * t / L); g.color.setXYZ(v, g.color.getX(v) * k, g.color.getY(v) * k * 0.99, g.color.getZ(v) * k * 0.94);
+        g.position.setXYZ(v, X(si, i, o), T.hy[i] + h, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8); return; }
+      const q = vp[si][i], e = Math.max(out - 0.1, lerp(1.8, 2.5, u) * sstep(0.2, 0.85, nC(s / 4.1, si * 41 + 1)) * (0.3 + 0.9 * nB(s / 15, si * 13 + 2)) + lerp(0.25, 0.6, u) * (nA(s / 2.3, si * 7 + 4) - 0.4));
+      const o = q[0][0] + e, k = o < q[1][0] ? 0 : 1, t = clamp((o - q[k][0]) / (q[k + 1][0] - q[k][0]), 0, 1), yl = onLane(si, i, o), y = (yl === null ? lerp(q[k][1], q[k + 1][1], t) : yl) - 0.03;
+      g.position.setXYZ(v, X(si, i, o), T.hy[i] + y, Z(si, i, o)); g.uv.setX(v, (sd * o + 7) / 8);
       const tn = sd * ((h - y) / (0.5 + e) * 0.7 + 0.12 * n9), L = Math.hypot(1, tn); g.normal.setXYZ(v, T.nx[i] * tn / L, 1 / L, T.nz[i] * tn / L);
       const f = foot[si][i]; if (!f || !f[k] || !f[k + 1]) return;
       g.color.setXYZ(v, ...[0, 1, 2].map(m => lerp(f[k][m], f[k + 1][m], t) / mk[m] * [0.96, 0.86, lerp(0.765, 0.73, u)][m]));
@@ -334,17 +344,44 @@
   // The rain: the game darkens the road through its material's colour (js/render.js, applyRoad), the ground beside it stayed bone dry, so the pale edge shone along a dark road. The ground takes the same call, but only
   // hands it on to its shader (ground: true): loose gravel takes the water in as the road does, turf and rock under half as much; the windrow, outside the wheels' film of water, darkens a little more than the road's colour.
   // The colour: the ground's shader strews tundra and grass over everything in its own soft blotches, so the gravel turned green next to the windrow: where the ground is bare it keeps its own hue
-  const shade = (mt, vert, frag, ground) => {
+  const shade = (mt, vert, frag, ground, light) => {
     if (!mt || mt.userData.pgWet || !mt.onBeforeCompile) return; const W = mt.userData.pgWet = { value: 0 }, f = mt.onBeforeCompile, k = mt.customProgramCacheKey, ms = mt.color.multiplyScalar;
     if (ground) mt.userData.wet = true; mt.color.multiplyScalar = function (v) { W.value = (1 - v) / 0.36; return ground ? this : ms.call(this, v); };
     mt.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.uniforms.pgWet = W; if (vert) sh.vertexShader = sh.vertexShader.replace('void main() {', vert);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying float vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag); };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', 'uniform float pgWet;\n' + (vert ? 'varying float vGr;\n' : '') + '#include <common>').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + frag);
+      if (light) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + light); };
     mt.customProgramCacheKey = function () { return k.call(this) + '|pgW'; };
   };
-  const GROUND = ['attribute float aGr;\nvarying float vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( dot( vColor, pgK ), 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.2 ) * dot( diffuseColor.rgb, pgK ), smoothstep( 0.1, 0.75, vGr ) * ( 1.0 - pkW ) );
+  // In the sun the road and the gravel beside it match; in the trees' shadow (and under a grey sky) the road came out blue and dark, its windrow pale, the ground warm: three materials along one line. The sky's light on the road is
+  // brought to the ground's there, as far as the sun does not reach (pgH).
+  const SHADOW = `  { float pgH = 1.0 - smoothstep( 0.05, 0.5, reflectedLight.directDiffuse.r / max( diffuseColor.r, 0.02 ) );
+    reflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), mix( vec3( 1.15, 1.06, 0.96 ), vec3( 0.89, 0.86, 0.82 ), smoothstep( 6.9, 7.6, abs( vRd.x ) ) ), pgH * ( 1.0 - vPaint ) ); }`;
+  // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
+  // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
+  const GROUND = (low) => ['attribute float aGr;\nvarying float vGr;\nvoid main() {\n  vGr = aGr;', `  { const vec3 pgK = vec3( 0.299, 0.587, 0.114 );
+    float pgB = smoothstep( 0.1, 0.75, vGr ) * ( 1.0 - pkW ), pgL = dot( vColor, pgK ), pgT = dot( diffuseColor.rgb, pgK ), pgS = 0.0;
+    #ifdef USE_MAP
+    float pgG = pgB * ( 1.0 - pkSc );
+    if ( pgG > 0.0 ) {
+      vec2 pgU = vUv * 2.2 + vec2( 0.31, 0.17 ); vec4 pgA = texture2D( pkRub, pgU );${low ? `
+      float pgF = 1.0 - smoothstep( 25.0, 70.0, length( vPkV ) ); pgS = smoothstep( 0.24, 0.36, pgA.g ) * 0.6 * pgF;
+      pgT = mix( pgT, pgL * 0.88 * mix( 1.0, pgA.r / 0.7, pgF ), pgG );` : `
+      const mat2 pgM = mat2( 2.3, 1.3, -1.3, 2.3 ); vec2 pgV = pgM * vUv; vec4 pgC = texture2D( pkRub, pgV );
+      float pgN = texture2D( pkRub, vUv * 0.37 + 0.6 ).b, pgF = pgC.r / 0.7 - 1.0, pgZ = pgG * ( 1.0 - smoothstep( 45.0, 80.0, length( vPkV ) ) ); pgS = smoothstep( 0.24, 0.36, pgA.g ) * smoothstep( 0.36, 0.56, pgN );
+      pgT = mix( pgT, pgL * 0.88 * ( 0.88 + 0.24 * pgN ) * mix( 1.0 + pgF * 0.9, pgA.r / 0.7 * ( 0.9 - 0.24 * smoothstep( 0.4, 0.62, pgA.g ) ) * ( 1.0 + 0.6 * pgF ), pgS ), pgG );
+      #if NUM_DIR_LIGHTS > 0
+      if ( pgZ > 0.0 ) {
+        vec2 pgO = pkO / max( pkOl, 1e-3 ) * 0.006; vec4 pgE = texture2D( pkRub, pgU + pgO * 1.9 );
+        float pgD = ( pgA.b - pgE.b ) * 6.0 + ( pgA.g - pgE.g ) * 1.5 * pgS + ( pgC.g - texture2D( pkRub, pgV + pgM * pgO ).g ) * ( 1.0 - pgS );
+        pkE = mix( pkE, pgD * min( pkOl / max( pkL.y, 0.2 ), 1.6 ), pgZ );
+      }
+      #endif`}
+    }
+    #endif
+    diffuseColor.rgb = mix( diffuseColor.rgb, mix( vColor / max( pgL, 0.05 ), vec3( 1.08, 0.99, 0.93 ), 0.26 + 0.34 * pgS ) * pgT, pgB );
     diffuseColor.rgb *= 1.0 - pgWet * ( 1.0 - pkW ) * mix( 0.16, 0.32, smoothstep( 0.25, 0.7, vCover.x ) ); }`];
   const banks = (ctx, o) => {
+    const ground = GROUND(LOD.tier === 0);
     const P = API.PK, G = P && P.G, E = edge; if (!E || !G || !T || !T.def || T.def.id !== 'pikesg') return; edge = null;
     const wa = washed(o); ctx.out.pikesgSprano = wa.from;
     const gm = API.pkGMean, node = (v, o0) => { const q = (v - o0) / 5, r = Math.round(q); return Math.abs(q - r) < 2e-4 ? r : -1; }, net = new Map(), outer = [];
@@ -356,7 +393,7 @@
     }
     const melt = (x, z) => { const i = Math.floor((x - G.x0) / 5 - 0.5), j = Math.floor((z - G.z0) / 5 - 0.5); let w = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) w = Math.max(w, drift.get((j + b) * 1e5 + i + a) || 0); return w; };
     tiles.forEach(m => {
-      const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...GROUND, true);
+      const g = m.geometry, cv = g.attributes.cover; shade(m.material, ...ground, true);
       const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, st = g.attributes.steep, gr = new Float32Array(p.count); let any = false;
       for (let v = 0; v < p.count; v++) {
         if (st.getX(v) > 1.5) continue; const x = p.getX(v), z = p.getZ(v), y = p.getY(v), e = E.at.get(key(x, z)), gi = e ? -1 : node(x, G.x0), gj = e ? -1 : node(z, G.z0), on = gi >= 0 && gj >= 0;
