@@ -50,7 +50,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road to a famous cove: cars (many hired), the tourists' coaches down to the sea and back, motorbikes, hardly a truck, and the cyclists who
     // come to the island for this climb in groups all the way (def.descent: the ones going down as fast as the cars)
-    traffic: { mix: [0.54, 0.1, 0.1, 0.24, 0.02], bike: 450 },
+    traffic: { mix: [0.78, 0.1, 0.1, 0, 0.02], bike: 450 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICÍA', band: '#1b3f8f', text: '#f4f6f0' }, escTo: 'Mimo serpentin',   // (and the results of an escape: 'Mimo serpentin v ...')
     // the engine's echo off the limestone walls (js/sfx.js: [from, to (m after the start line), level]): where an OpenStreetMap cliff (natural=cliff, the

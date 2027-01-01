@@ -47,7 +47,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [90, 95, 102], wet: { cs: [108, 113, 122] }, winter: { cs: [105, 110, 118], wet: { cs: [127, 134, 144] } } },   // the stock rally car on the autopilot x 1.01, 1.06, 1.14 (89.2 s dry, 106.8 s in the rain, 103.8 s in winter, 126.0 s in the snow, the rain of docs/dez-sneg.md; as tools/nova-proga.mjs --medalje)
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // plateau's road: motorbikes above all, cars and vans, the minibuses between the towns, a few lorries, rare cyclists on the climb
-    traffic: { mix: [0.26, 0.16, 0.08, 0.44, 0.06], bike: 5000 },
+    traffic: { mix: [0.7, 0.16, 0.08, 0, 0.06], bike: 5000 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'CẢNH SÁT', band: '#1c3f8c', text: '#f6f2e4' }, escTo: 'Do prelaza Mã Pí Lèng',   // (and the results of an escape: 'Do prelaza Mã Pí Lèng v ...')
     // beside the road, by hand from OpenStreetMap (ODbL), not from tools/kratke/build.py: the lane down to the hamlet under the start (way 906442312,

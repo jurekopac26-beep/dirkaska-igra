@@ -89,14 +89,14 @@ check('track: not in the big championship (an open road is no circuit); the menu
     `${F.nx}x${F.nz}, lowest ${F.lo} m, ${wet} wet nodes of ${nf}`);
 }
 
-// 5. the open road's traffic: cars, coaches and motorbikes, many cyclists both ways, hardly any trucks; on a descent the cyclists going down
+// 5. the open road's traffic: cars and coaches, no motorbikes (P24), many cyclists both ways, hardly any trucks; on a descent the cyclists going down
 // as fast as the cars (Traffic._dn: along the road's way), the ones coming up slow
 {
   const orig = Math.random; Math.random = seeded(3);
   const d = new C.Race(T, opts({ numAI: 1, playerGrid: 2, traffic: true, damage: 2 })), tf = d.tf;
   Math.random = orig;
   const trucks = tf.veh.filter(v => v.p === 5), bikes = tf.veh.filter(v => v.kind === 3), cars = tf.veh.filter(v => v.kind === 0), cyc = tf.veh.filter(v => v.kind === 4);
-  check('traffic: cars, coaches, motorbikes and many cyclists both ways, hardly any trucks', tf.veh.length > 8 && bikes.length >= 2 && cars.length > trucks.length * 3 && cyc.length >= 6 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
+  check('traffic: cars, coaches and many cyclists both ways, no motorbikes, hardly any trucks', tf.veh.length > 8 && !bikes.length && cars.length > trucks.length * 3 && cyc.length >= 6 && tf.veh.some(v => v.dir > 0) && tf.veh.some(v => v.dir < 0),
     `${tf.veh.length} vehicles: ${cars.length} cars, ${tf.veh.filter(v => v.kind === 1).length} vans and coaches, ${bikes.length} motorbikes, ${trucks.length} trucks, ${cyc.length} cyclists`);
   const down = cyc.filter(v => v.dir > 0), up = cyc.filter(v => v.dir < 0), mean = (a) => a.reduce((s, v) => s + v.v0, 0) / Math.max(1, a.length);
   check('traffic: on the descent the cyclists going down (along the road) are the fast ones, those coming up slow (def.descent, Traffic._dn)',

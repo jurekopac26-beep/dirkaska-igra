@@ -534,10 +534,10 @@
     ...P('tatev'),
     ...P('batangas'),
     /* ---- the open road with traffic: people on the road; the fourth difficulty ---- */
-    ' Povoženi pešci: {0}, kolesarji: {1}': ' People run over: {0}, cyclists: {1}',
+    ' Povoženi kolesarji: {0}': ' Cyclists run over: {0}',
     'Skrivanje': 'Hiding', 'Zasede': 'Ambushes',
     'super težka': 'super hard',
-    'POVOZIL SI PEŠCA!': 'YOU RAN OVER SOMEONE ON FOOT!', 'POVOZIL SI KOLESARJA!': 'YOU RAN OVER A CYCLIST!', 'TEKMEC JE POVOZIL PEŠCA': 'YOUR RIVAL RAN OVER SOMEONE ON FOOT',
+    'POVOZIL SI KOLESARJA!': 'YOU RAN OVER A CYCLIST!',
     'TEKMEC JE POVOZIL KOLESARJA': 'YOUR RIVAL RAN OVER A CYCLIST',
     'Super težka': 'Super hard', 'Najhitrejši tekmeci na meji avta, za tabo ne čakajo': 'The fastest rivals at the limit of their cars, never waiting for you', 'KOMBI': 'VAN',
     /* ---- the vehicle fleet (js/cars): the car screen, a destroyed car, a wheel off, retiring (Odstopi), the rivals of a championship ---- */
