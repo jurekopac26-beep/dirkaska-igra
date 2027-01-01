@@ -177,7 +177,7 @@
       for (const z of Z) for (let k = 0; k < 9; k++) z.push([0.12 + R() * 0.8, 0.15 + R() * 0.6, 0.004 + R() * 0.012]);
       for (let j = h0; j <= h1; j++) for (let i = w0; i <= w1; i++) { const v = (j / K - q[1]) / q[3], u = ((i + 0.5) / K - q[0]) / q[2] * 2 - 1, au = Math.abs(u), w = 0.95 * sstep(0, 0.13, v) * Math.sqrt(Math.max(0, 1 - ((v - 0.45) / 0.55) ** 2));
         const rib = au < 0.05 * (1.2 - v); if (!rib && (au > w || Z[u > 0 ? 1 : 0].some(([a, b, e]) => au > b * w && Math.abs(v - a - 0.1 * au) < e * (au - b * w) / w * 3 + 0.002))) continue;
-        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.55, 0.6, 0.36] : mix3(mul3([0.3, 0.42, 0.185], l), [0.46, 0.4, 0.2], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
+        const s = 0.86 + 0.14 * Math.sin((v - 0.1 * au) * 190), l = (u > 0 ? 1.08 : 0.88) * s * (0.8 + 0.3 * v), c = rib ? [0.52, 0.58, 0.38] : mix3(mul3([0.295, 0.405, 0.215], l), [0.43, 0.37, 0.21], sstep(0.82, 1, au / w) * 0.55); dot(i, j, c, 1, 1); } }
     // the colour back from its cover; where nothing is drawn the part's mean colour, so that the smaller copies get no dark edge
     const D = new Uint8Array(N * N * 4), S = [0, 0, 0, 1e-6];
     for (const k in LP) { const q = LP[k].map(v => v * K), m = [0, 0, 0, 1e-6]; for (let j = q[1]; j < q[1] + q[3]; j++) for (let i = q[0]; i < q[0] + q[2]; i++) for (let e = 0, n = (j * N + i) * 4; e < 4; e++) m[e] += F[n + e]; if (k !== 'lub' && k !== 'skr' && k !== 'gol') for (let e = 0; e < 4; e++) S[e] += m[e];
@@ -230,7 +230,7 @@
       else { sh.uniforms.tpN = { value: pege() }; sh.uniforms.tpCar = U.uCar; v = 'varying vec2 vTpW;\n' + v.replace('#include <uv_vertex>', '#include <uv_vertex>\nvTpW = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
         f = 'uniform sampler2D tpN;\nuniform vec3 tpCar;\nvarying vec2 vTpW;\n#if NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif\n' + f.replace('void main() {', 'void main() {\n#if NUM_DIR_LIGHT_SHADOWS > 0\nif ( tpJ > TPJ ) { vec3 tpT = texture2D( tpN, vTpW / ' + PEGE.toFixed(1) +
           ' ).rgb; float tpD = smoothstep( 2.2, 4.2, distance( vTpW, tpCar.xz ) ); vec2 tpX = ( tpT.rg - 0.5 ) * 1.7 * tpD; tpO = directionalShadowMatrix[ 0 ] * vec4( tpX.x, 0.0, tpX.y, 0.0 ); tpP = tpT.b * 0.62 * tpD; }\n#endif'); }
-      if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + nebo.toFixed(2) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
+      if (nebo) f = f.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= ' + (nebo.map ? 'vec3( ' + nebo.map((v) => v.toFixed(2)).join(', ') + ' )' : nebo.toFixed(2)) + ';\n#include <aomap_fragment>');   // (what the sky and the lit leaves all round give to a place in the shade)
       f = f.replace('#include <shadowmask_pars_fragment>', () => mask(C.shadowmask_pars_fragment)).replace('#include <lights_fragment_begin>', () => mask(C.lights_fragment_begin));
       f = f.replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + (ena || list ? '#define TP_ENA\n' : kljuc !== 'glina' && kljuc !== 'cesta' && API.LOD.tier === 2 ? '#ifdef SHADOWMAP_TYPE_BASIC\n#define TP_ENA\n#endif\n' : '') + TPG);   // (leaves take one look on every quality, K1590; ena: SREDNJA's leaves and bank, whose own pattern hides a shadow's hard edge, take one look at the shadow map in place of five or seventeen; on VISOKA so with the cheaper shadows)
       sh.fragmentShader = f; f = World.cesta.sence6(sh).fragmentShader;   // (the mud's and the road's soft edge: the rest of its look-ups only where there is an edge)
@@ -343,7 +343,7 @@
         const y = (young ? tla : vrGround)(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
         if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
         // Sizes and tones as in the real canopy (docs/proge/tapini.md: crowns from 3 to 18 m across, trees from 6 to 31 m high): single giants over the roof, small ones between; pale, yellow-green and bronze crowns among the green. By a hash, so that no other tree moves; the sizes only out of the car's reach
-        const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = hb < 0.13 ? [1.18, 1.14, 1.24] : hb < 0.22 ? [1.16, 1.12, 0.8] : hb < 0.25 ? [1.22, 0.97, 0.88] : hb < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
+        const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = hb < 0.13 ? [1.17, 1.14, 1.08] : hb < 0.22 ? [1.16, 1.12, 0.8] : hb < 0.25 ? [1.22, 0.97, 0.88] : hb < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
         let w2 = wid, h2 = hgt; if (Math.min(hd, near ? nn.d : 99) > 14.2) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
         if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * w2, h2, h2 * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
           for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
@@ -622,7 +622,7 @@
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].visible = dx * dx + dz * dz < f[3] * f[3]; } }; }
   function podrast(LC, R, busy, onSlope, bareF, vn, st) {
     const D = API.LOD.tier === 0 ? 0.5 : 1, ds = T.ds, OUT = 72;
-    const ton = (a) => { const k = a * (0.8 + R() * 0.4), w = R() * 0.26; return [k * (0.9 + w), k, k * (1.04 - w)]; }, num = (n) => { const k = n * ds * D; return Math.floor(k) + (R() < k % 1 ? 1 : 0); };
+    const ton = (a) => { const k = a * (0.8 + R() * 0.4), w = R() * 0.26; return [k * (0.93 + w * 0.6), k, k * (1.05 - w * 0.6)]; }, num = (n) => { const k = n * ds * D; return Math.floor(k) + (R() < k % 1 ? 1 : 0); };
     const cov = (x, z) => clamp(vrLCf(x, z, 1) + 0.8 * vrLCf(x, z, 2) + 0.12, 0, 1);
     // Undergrowth in patches by kind, as on a real overgrown roadside (1. 1. 2027): a swathe of tall grass, a bank of ferns, a shrub thicket, low herbs, each a few
     // metres across and waving in height and tone, instead of an even carpet of equal rosettes. The helpers first use up the random numbers they always did (V), so every
@@ -654,10 +654,10 @@
         return p < 0.34 + 0.4 * v ? fern(g, P, f, n, 0.45, 0.9) : p < 0.84 ? shr(g, P, f, n, 0.6, 1.3) : zel(g, P, f, n, 0.35, 0.7); });
       if (cs > 0.4) zone(8.2, 8.9, 1.1 * cs, (g, P, f, n) => fern(g, P, f, n, 0.4, 0.7));   // (over the cut's upper edge)
       const big = (g, P, f, n, o, c, v) => { const p = R(); if (R() > c + 0.3) return p < 0.78 ? vis(g, P, f, n, 1.1, 1.9) : shr(g, P, f, n, 0.8, 1.7);
-        if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.25)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(1.2)); st.shrubs++; return; }
+        if (p < 0.012) { drevPraprot(g, R, P[0], P[1], P[2], 1.6 + R() * 2.2, ton(1.1)); st.saplings++; return; } if (p < 0.05) { grm(g, R, P[0], P[1], P[2], 1.3 + R() * 1.3, ton(0.98)); st.shrubs++; return; }
         return p < 0.3 + 0.4 * v ? fern(g, P, f, n, 0.6, 1.15) : p < 0.88 ? shr(g, P, f, n, 0.8, 2) : zel(g, P, f, n, 0.5, 0.9); };
       zone(8.9, 17.5, 4, big);
-      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(1.25)); st.bananas = (st.bananas || 0) + 1; });   // (in groves)
+      zone(7.6, 12.5, 0.1 + 0.32 * sstep(0.5, 0.72, zn(i * ds / 15, 87 + e)), (g, P, f, n) => { banana(g, R, P, 1.5 + R() * 1.3, ton(1.02)); st.bananas = (st.bananas || 0) + 1; });   // (in groves)
       if (u > 0.5) zone(17.5, 27, 3, big);
       // past the strip: the half-overgrown slope on the left and the open, grassy spurs
       const inS = e === 0 && i * ds - T.startS > SLOPE[0] - 10 && i * ds - T.startS < SLOPE[1] + 10, o0 = inS ? 7.6 : last;
@@ -665,7 +665,7 @@
         if (on ? R() > (bareF(x, z) > 0 ? 0.1 : 0.92) : o < last || (vrLC(x, z) !== 0 && vrLC(x, z) !== 3)) continue; if (busy(x, z, 0.6) || (e && vrWater(x, z).e > -4)) continue;
         const gx = (vrGround(x + 2.5, z) - vrGround(x - 2.5, z)) / 5, gz = (vrGround(x, z + 2.5) - vrGround(x, z - 2.5)) / 5; if (gx * gx + gz * gz > 25) continue;
         const c = Math.cos(th), s = -Math.sin(th) * sd, f = [q.nx * s - q.tx * c, 0, q.nz * s - q.tz * c], n = nrm([-gx, 1, -gz]), g = LC.get(x, z), P = [x, tla(x, z) - 0.06, z], p = R(); st.slopePlants++;
-        if (on) p < 0.42 ? vis(g, P, f, n, 0.8, 1.6) : p < 0.56 ? tra(g, P, f, n, 0.3, 0.7) : p < 0.78 ? fern(g, P, f, n, 0.45, 0.95) : p < 0.95 ? shr(g, P, f, n, 0.6, 1.5) : grm(g, R, x, P[1], z, 1.2 + R() * 1.2, ton(1.2));
+        if (on) p < 0.42 ? vis(g, P, f, n, 0.8, 1.6) : p < 0.56 ? tra(g, P, f, n, 0.3, 0.7) : p < 0.78 ? fern(g, P, f, n, 0.45, 0.95) : p < 0.95 ? shr(g, P, f, n, 0.6, 1.5) : grm(g, R, x, P[1], z, 1.2 + R() * 1.2, ton(0.98));
         else p < 0.8 ? vis(g, P, f, n, 1.1, 2) : p < 0.92 ? shr(g, P, f, n, 0.8, 1.8) : fern(g, P, f, n, 0.6, 1); } }
   }
 
@@ -682,8 +682,8 @@
       const q = Math.hypot(dx, dy) / (r * (1 + 0.13 * Math.sin(Math.atan2(dy, dx) * 5 + p1))); if (q >= 1) continue;
       const h = top - r * (1 - Math.sqrt(1 - q * q)); if (h <= Z[k]) continue; Z[k] = h; const g = 0.68 + 0.44 * Math.max(0, 0.77 * Math.sqrt(1 - q * q) + 0.45 * (dy - dx) / r); for (let i = 0; i < 3; i++) C[k * 3 + i] = c[i] * g; } };   // (1. 1. 2027: the sun stands at the picture's -u, +v, as over the track; an even dark rim drew every lump as a cell)
     // (1. 1. 2027: the sizes of the canopy height map's crowns on the far side, 3 to 17 m across, one in sixteen a tree that stands over the rest; five greens, one in twenty-five in young bronze leaf or flower)
-    const LI = [[0.135, 0.17, 0.076], [0.102, 0.132, 0.062], [0.178, 0.205, 0.084], [0.158, 0.175, 0.112], [0.205, 0.175, 0.105]];
-    for (let j = 0; j < 560; j++) { const v = R(), rm = v < 0.7 ? 1.3 + 1.6 * R() : v < 0.94 ? 2.6 + 2.2 * R() : 4.6 + 4 * R(), r = rm * PX, w = R(), l = 0.78 + R() * 0.46, cx = R() * N, cy = R() * N, top = r + (R() * 4 + (v < 0.94 ? 0 : 3 + 5 * R())) * PX, c = LI[w < 0.45 ? 0 : w < 0.7 ? 1 : w < 0.88 ? 2 : w < 0.96 ? 3 : 4], rk = lerp(0.42, 0.23, sstep(1.6, 7, rm));   // (a crown: a dome of lumps, the upper ones lighter)
+    const LI = [[0.141, 0.188, 0.082], [0.107, 0.146, 0.067], [0.184, 0.226, 0.092], [0.165, 0.193, 0.12], [0.2, 0.188, 0.108]];
+    for (let j = 0; j < 560; j++) { const v = R(), rm = v < 0.7 ? 1.3 + 1.6 * R() : v < 0.94 ? 2.6 + 2.2 * R() : 4.6 + 4 * R(), r = rm * PX, w = R(), l = 0.78 + R() * 0.46, cx = R() * N, cy = R() * N, top = r + (R() * 4 + (v < 0.94 ? 0 : 3 + 5 * R())) * PX, c = LI[w < 0.45 ? 0 : w < 0.7 ? 1 : w < 0.88 ? 2 : w < 0.97 ? 3 : 4], rk = lerp(0.42, 0.23, sstep(1.6, 7, rm));   // (a crown: a dome of lumps, the upper ones lighter)
       for (let k = 0, n = 8 + Math.round(rm * 5); k < n; k++) { const a = R() * TAU, u = Math.sqrt(R()) * 0.8, up = Math.sqrt(1 - u * u), t = (0.62 + 0.5 * up * up) * l * (0.88 + 0.24 * R()); KU.push([cx + Math.cos(a) * u * r, cy + Math.sin(a) * u * r, r * rk * (0.8 + R() * 0.5), top - r * (1 - up) + r * 0.1, [c[0] * t, c[1] * t, c[2] * t], R() * TAU]); } }
     KU.sort((a, b) => b[3] - a[3]).forEach(dome);
     for (let j = 0; j < 30000; j++) { const r = 1.6 + 2.6 * R() * R(), cx = R() * N, cy = R() * N, t = 0.62 + R() * 0.3; for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, w = 1 - (dx * dx + dy * dy) / (r * r); if (w > 0) L[W(y) * N + W(x)] = t + 0.62 * Math.sqrt(w); } }   // (tufts of leaves, each light in its middle)
@@ -910,7 +910,8 @@
       sh.fragmentShader = 'varying float vPl;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec4 glT = mapTexelToLinear(texture2D(map, vUv)); diffuseColor *= mix(glT, vec4(1.0), step(1.5, vUv.x));' + VALOVI + '\nif ( diffuseColor.a * vColor.a < 0.002 ) discard;')
         .replace('#include <fog_fragment>', '#ifdef USE_FOG\n{ float luF = 1.0 - clamp(vPl, 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, step(2.5, vUv.x) * (0.05 + 0.6 * luF * luF * luF * luF)); }\n#endif\n#include <fog_fragment>'); };
     // the leafy shadows and the flecks of sun on the mud and on the road under it (the builder's gravel, this world's own material)
-    sonce(mat, ctx.out.dyn.ouCut, { kljuc: 'glina' }); { const seen = new Set(); root.traverse((o) => { const c = o.isMesh && o.material; if (c && c.isMeshPhongMaterial && c.map && c.bumpMap && !seen.has(c)) { seen.add(c); sonce(c, ctx.out.dyn.ouCut, { kljuc: 'cesta' }); } }); }
+    const SJAJ = { dno: 0.16, nebo: [1.4, 1.3, 1.12] };   // (1. 1. 2027: the clay under the trees was all but black with a cast of blue; it gets the light that comes through and off the leaves, as the bank beside it)
+    sonce(mat, ctx.out.dyn.ouCut, { kljuc: 'glina', ...SJAJ }); { const seen = new Set(); root.traverse((o) => { const c = o.isMesh && o.material; if (c && c.isMeshPhongMaterial && c.map && c.bumpMap && !seen.has(c)) { seen.add(c); sonce(c, ctx.out.dyn.ouCut, { kljuc: 'cesta', ...SJAJ }); } }); }
     for (const M of KOS) { const g = new THREE.BufferGeometry(), f = (a, k) => new THREE.Float32BufferAttribute(a, k); for (const x of M.v) M.i.push(x);
       g.setAttribute('position', f(M.p, 3)); g.setAttribute('normal', f(M.n, 3)); g.setAttribute('uv', f(M.t, 2)); g.setAttribute('color', f(M.c, 4)); g.setIndex(M.i); g.attributes.color.noSeason = true;
       const m = new THREE.Mesh(g, mat); m.name = 'tapini-glina'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.renderOrder = -1; root.add(m); }
