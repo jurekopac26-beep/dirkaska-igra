@@ -427,10 +427,10 @@
         // (a lawn's edge on the ground (its vertex colours + 2): the metres to it from the picture of lawnTex, a granite edging 14 cm wide on the paving's
         // side of all of it; the other pieces in the ground's paving are green by their colour's own excess and have no edge)
         'float zfl = step( 1.5, vColor.r ); vec4 zfd = texture2D( uLn, ( vSw.xz - uLk.xy ) * uLk.z ); float zgas = ( zfd.a * 255.0 - 128.0 ) / 32.0; vec3 zvc = mix( vColor.rgb - 2.0 * zfl, vec3( 0.75, 0.755, 0.77 ), zfl * step( 0.0, zgas ) ); float zge = zvc.g - max( zvc.r, zvc.b ), zgp = max( length( dFdx( vSw.xz ) ), length( dFdy( vSw.xz ) ) );',
-        'float zgw = zfl > 0.5 ? ( zfd.r * 255.0 - 128.0 ) / 32.0 : ( zge - 0.02 ) * 100.0;',
+        'float zgw = zfl > 0.5 ? ( zfd.r * 255.0 - 128.0 ) / 32.0 : ( zge - 0.012 ) * 100.0;',
         'float zgn = smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgw ), zgk = zfl * ( 1.0 - zgn ) * smoothstep( - 0.14 - 0.6 * zgp, - 0.14 + 0.6 * zgp, zgw ) * ( 1.0 - smoothstep( 0.1, 0.3, zgp ) ); float zgf = 1.0 - smoothstep( 0.2, 0.55, zgp ), zga = 0.6 * zgp + 0.005, zgr = zfl * ( 1.0 - zgn ) * zgf, zgq = zgr * smoothstep( - 0.25 - zga, - 0.25 + zga, zgas ) * ( 1.0 - smoothstep( - zga, zga, zgas ) ), zgs = zgr * smoothstep( - zga, zga, zgas ) * ( 1.0 - smoothstep( 0.26 - zga, 0.26 + zga, zgas ) );',   // (along the asphalt a granite kerb 25 cm wide and at its foot two rows of setts for the water, 26 cm)
         'float zq = zvc.b / max( zvc.r, 0.01 );',
-        'diffuseColor.rgb *= mix( zvc, zfl > 0.5 ? vec3( 0.5, 0.605, 0.355 ) : mix( zvc, vec3( 0.5, 0.605, 0.355 ), 0.7 ), zgn ) / max( vColor.rgb, vec3( 0.01 ) );',
+        'diffuseColor.rgb *= mix( zvc, zfl > 0.5 ? vec3( 0.514, 0.57, 0.405 ) : mix( zvc, vec3( 0.514, 0.57, 0.405 ), 0.7 ), zgn ) / max( vColor.rgb, vec3( 0.01 ) );',
         'float zk = mix( 0.5 + 0.44 * zhP.a, 0.12 + 0.76 * zhP.g, smoothstep( 0.8, 0.85, zq ) );',
         'zk = mix( zk, 0.04 + 0.68 * zhP.r, smoothstep( 0.9, 0.93, zq ) ); float zas = zfl > 0.5 ? smoothstep( - 0.6 * zgp, 0.6 * zgp + 0.02, zgas ) : smoothstep( 0.965, 0.995, zq ); zk = mix( zk, 0.33 + 0.28 * zhP.a, zas );',
         // (that asphalt: trodden and patched in broad fields, the paver's seams, trenches, cracks and covers of zhWearTex's sheets, along the town's blocks, its grey a little warm)
@@ -713,6 +713,11 @@
       ZD.bld.forEach(([x, z, L, W, , , kind], n) => { if (DQ[n] === '5' && kind === 5) near(x, z, Math.max(L, W) / 2 + 5, (q) => { sfG[q] = 0; }); });   // (paving, not a neighbour's garden, before a shop)
     };
     const sfN = (k) => { for (const e of [1, -1, G.nx, -G.nx, G.nx + 1, G.nx - 1, 1 - G.nx, -1 - G.nx]) { const c = sfK[k + e]; if (c) return c; } return 0; };   // (asphalt beside paving: that paving's colour, lawnTex draws where it ends)
+    // the ground within 96 m as the aerial image shows it (ZD.tl, tools/zurich/posnetek.py tla): cells of 4 m, 1 paved, 2 grass, 0 neither for certain
+    // (the soil and the leaves under trees: there the land cover and the gardens decide)
+    const TL = ZD.tl || [0, 0, 1, ''], tlC = [], tlAt = (i, j) => (i < 0 || j < 0 || i >= TL[2] ? 0 : tlC[j * TL[2] + i] || 0);
+    for (let k = 0, run = 0, f = 1; k < TL[3].length; k++) { const c = TL[3].charCodeAt(k), v = c > 92 ? c - 36 : c - 35; if (v > 63) { run += (v - 64) * f; f *= 26; continue; }
+      for (; run; run--) tlC.push(0, 0, 0); f = 1; tlC.push(v & 3, v >> 2 & 3, v >> 4); }
     let bare = false;   // (the paving alone, without the lawns: the ground's own tiles, whose lawns lawnTex draws)
     P.colFn = (x, z, ny, dd, cov, o) => {
       if (!sfK) sfMap();
@@ -720,11 +725,11 @@
       let r = c[0] * t0, g = c[1] * t0, b = c[2] * t0;
       if (x > -48 && x < 26 && z > -145 && z < 16 && sideL(x, z)) { r = 0.67 * t0; g = 0.675 * t0; b = 0.635 * t0; }   // (between the square's slabs and the cycle track along the race's road: its stone's grey)
       if (bare) { o[0] = r; o[1] = g; o[2] = b; return o; }
-      const gr = Math.max(clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4), sfG[k] ? sstep(3, 8, sfD[k]) * 0.92 : 0) * (dd < 6 ? sstep(1, 6, dd) : 1);
-      r = lerp(r, 0.46 + m * 0.08, gr); g = lerp(g, 0.575 + m * 0.06, gr); b = lerp(b, 0.345 + q * 0.02, gr);
+      const tl = tlAt(Math.floor((x - TL[0]) / 4), Math.floor((z - TL[1]) / 4)), gr = tl === 1 ? 0 : Math.max(tl === 2 ? 0.92 : 0, clamp(pk * 0.9 + fo * 0.6 - se * 0.3, 0, 1) * (1 - clamp(cov, 0, 1) * 0.4), sfG[k] ? sstep(3, 8, sfD[k]) * 0.92 : 0) * (dd < 6 ? sstep(1, 6, dd) : 1);
+      r = lerp(r, 0.474 + m * 0.07, gr); g = lerp(g, 0.54 + m * 0.06, gr); b = lerp(b, 0.395 + q * 0.02, gr);
       o[0] = r; o[1] = g; o[2] = b; return o; };
     // the lawns' picture: per 2 m the metres to the nearest lawn's edge (128 + 32 a metre, a lawn above 128), read between the cells, so that the edge is
-    // one even curve and not the 8 m ground grid's corners. The same lawns as in colFn (land cover, gardens), their outline rounded; 2.4 m off the
+    // one even curve and not the 8 m ground grid's corners. The same lawns as in colFn (the image, land cover, gardens), their outline rounded; 2.4 m off the
     // barrier, but beside a park's hedge the grass runs on under it and up to it in one strip; islands under 40 m2 are paving
     let lawnT = null;
     const lawnTex = () => {
@@ -741,6 +746,9 @@
       for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) AS[k] = bil(V, G.nx, G.nz, (i + 0.5) * C / NRC, (j + 0.5) * C / NRC);
       const blur = (A, D, a, b, sa, sb) => { for (let q = 0; q < b; q++) { const o = q * sb; let s = 0; for (let t = -2; t < 3; t++) s += A[o + clamp(t, 0, a - 1) * sa]; for (let t = 0; t < a; t++) { D[o + t * sa] = s / 5; s += A[o + Math.min(a - 1, t + 3) * sa] - A[o + Math.max(0, t - 2) * sa]; } } };
       for (let q = 0; q < 2; q++) { blur(F, B, n, m, 1, n); blur(B, F, m, n, n, 1); } blur(AS, A1, n, m, 1, n); blur(A1, AS, m, n, n, 1);
+      for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const a = (G.x0 + (i + 0.5) * C - TL[0]) / 4 - 0.5, b = (G.z0 + (j + 0.5) * C - TL[1]) / 4 - 0.5, a0 = Math.floor(a), b0 = Math.floor(b); let s = 0, w = 0;
+        for (let q = 0; q < 4; q++) { const c = tlAt(a0 + (q & 1), b0 + (q >> 1)); if (!c) continue; const e = (q & 1 ? a - a0 : 1 - a + a0) * (q >> 1 ? b - b0 : 1 - b + b0); w += e; s += c === 2 ? e : -e; }
+        if (w) F[k] = F[k] * (1 - w) + 0.25 * (w + s); }   // (what the image shows, half a cell to each side of its edge; between it and the cells it does not decide, evenly over)
       const toEdge = (F, B, lv) => { for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const gx = F[j * n + Math.min(n - 1, i + 1)] - F[j * n + Math.max(0, i - 1)], gz = F[Math.min(m - 1, j + 1) * n + i] - F[Math.max(0, j - 1) * n + i]; B[k] = clamp((F[k] - lv) / Math.max(Math.hypot(gx, gz) / (2 * C), 0.012), -3.95, 3.95); } };
       toEdge(F, B, 0.25); toEdge(AS, A1, 0.5);
       // (the metres to the nearest hedge's middle, up to 4)

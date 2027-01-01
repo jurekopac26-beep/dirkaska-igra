@@ -285,7 +285,9 @@ HEAD = """/* Zürich (theme 'zurich'): the scenery data for js/world-zurich.js (
    the trams' tracks off the line [[x, z, ...]] (side.py, else tram.py); rf: the real roofs within 75 m, a string a bld row ('' none), packed as
    tools/zurich/stavbe.py says (source: swisstopo, swissBUILDINGS3D 3.0); tm: the trees within 108 m as measured [x0, z0, a string, seven characters a
    tree: x, z (two each, 0.3 m), height (0.4 m), crown (0.3 m), kind: 0 broadleaved, 1 plane, 2 conifer, 3 maple, 4 horse chestnut, 5 broadleaved
-   evergreen; + 10 OSM's place] (tools/zurich/posnetek.py; source: swisstopo, swissSURFACE3D, swissALTI3D, SWISSIMAGE). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
+   evergreen; + 10 OSM's place] (tools/zurich/posnetek.py; source: swisstopo, swissSURFACE3D, swissALTI3D, SWISSIMAGE); tl: the ground within 96 m
+   by cells of 4 m as the aerial image shows it [x0, z0, cells a row, a string: three cells a character, 1 paved, 2 grass, 0 neither for certain;
+   characters from 64 on: a run of empty ones in base 26, the lowest digit first] (the same source). Data: © OpenStreetMap contributors (ODbL 1.0: the derived data here under the ODbL 1.0);
    Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under
    COPERNICUS by the European Union and ESA; all rights reserved); ESA WorldCover 2021 (CC BY 4.0); Meta and World Resources Institute, High
    Resolution Canopy Height Maps (CC BY 4.0). Only geographic and descriptive labels. */
@@ -332,6 +334,7 @@ def build_world():
     rp = os.path.join(HERE, 'zurich-strehe.json'); RC = json.load(open(rp)) if os.path.exists(rp) else ''   # (tools/zurich/posnetek.py: the roofs' colours)
     if FAC and len(RC) == 2 * len(J['bld']): FAC['rc'] = RC
     tp = os.path.join(HERE, 'zurich-drevesa.json'); TMS = json.load(open(tp)) if os.path.exists(tp) else [0, 0, '']   # (tools/zurich/posnetek.py: the trees as measured)
+    lp = os.path.join(HERE, 'zurich-tla.json'); TLS = json.load(open(lp)) if os.path.exists(lp) else [0, 0, 1, '']   # (the same: where the ground is paved and where it is grass)
     dp = os.path.join(HERE, 'zurich-side.json'); SIDE = json.load(open(dp)) if os.path.exists(dp) else {}   # (tools/zurich/side.py: the side streets whole, to 230 m)
     if SIDE.get('trams'): TRAMS = SIDE.pop('trams')
     bp = os.path.join(HERE, 'zurich-stavbe.json'); RF = json.load(open(bp)) if os.path.exists(bp) else []   # (tools/zurich/stavbe.py: the real roofs)
@@ -350,6 +353,7 @@ def build_world():
         'marks': [[m[0], m[2], round(m[3] * sc), m[4], pl(m[5])] for m in J['landmarks']],
         'trees': [[t[0], t[1], t[2]] for t in J['trees']],
         'tm': TMS,
+        'tl': TLS,
         'lamps': J['lamps'],
         'bridges': [[round(a_ * sc, 1), round(b_ * sc, 1)] for a_, b_ in BRIDGES],
         'tram': [[round(t[0] * sc, 1), round(t[1] * sc, 1)] + list(t[2:]) for t in TRAM],

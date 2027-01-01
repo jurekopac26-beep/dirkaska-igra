@@ -136,7 +136,7 @@ def code(c):   # brightness 0-27 (x 0.025), red less green and green less blue 0
     return CH[q // 90] + CH[q % 90]
 
 HEIGHT = lambda c, f: lambda e, n: 'https://data.geo.admin.ch/%s/%s_%d-%d/%s_%d-%d_0.5_2056_5728.tif' % (c, f, e, n, f, e, n)
-def drevesa(folder, R=108, PX=0.5):
+def heights(folder, R, PX):   # a PX grid within R of the line: the height of what stands on the ground (houses left out) and the metres to the nearest house
     from PIL import Image, ImageDraw
     import scipy.ndimage as nd
     SU, TE = Tiles(folder, HEIGHT('ch.swisstopo.swisssurface3d-raster', 'swisssurface3d-raster_2024'), PX, [1], 'vrh'), Tiles(folder, HEIGHT('ch.swisstopo.swissalti3d', 'swissalti3d_2026'), PX, [1], 'tla')
@@ -152,6 +152,10 @@ def drevesa(folder, R=108, PX=0.5):
         elif not RF[n]:
             c, s = math.cos(b[4]), math.sin(b[4]); d.polygon([pt((b[0] + c * u * b[2] / 2 - s * v * b[3] / 2, b[1] + s * u * b[2] / 2 + c * v * b[3] / 2)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], fill=1)
     house = np.asarray(im) > 0; hd = nd.distance_transform_edt(~house) * PX; C[(hd <= 1.5) | ~near | (C < 0) | (C > 45)] = 0
+    return nd, x0, z0, W, H, pt, draw, D, C, hd
+
+def drevesa(folder, R=108, PX=0.5):
+    nd, x0, z0, W, H, pt, draw, D, C, hd = heights(folder, R, PX); near = D < R
     im, d = draw()
     for r in J['rail']:
         if not r[2]: d.line([pt(p) for p in zip(r[3][::2], r[3][1::2])], fill=1)
@@ -198,9 +202,33 @@ def izberi(q):   # which tops are trees, what kind, and OSM's trees among them: 
         hh, ww = (max(4.5, float(C[y, x])), max(2.5, 0.45 * float(C[y, x]))) if cr[y, x] else (4.5, 2.5); ct[1 if cr[y, x] else 2] += 1; T.append([o[0], o[1], hh, ww, {'p': 1, 'c': 2, 'm': 3, 'k': 4}.get(o[2], 0), 1])
     print(len(T), 'trees:', ct[0], "of OSM's with a top,", ct[1], 'under a crown,', ct[2], 'young; evergreen', sum(t[4] in (2, 5) for t in T)); return T
 
+def tla(folder, R=96, C=4):   # the ground by cells of C metres within R of the line: 1 paved, 2 grass, 0 neither for certain (soil and leaves under trees, houses, water): [x0, z0, cells in a row, text]
+    nd, x0, z0, W, H, pt, draw, D, _, hd = heights(folder, R, 0.5); near = D < R; IM = Tiles(folder, IMAGE, 0.4, [1, 2, 3], 'posnetek')
+    im, d = draw()
+    for _, f in igra()[1]['water']: d.polygon([pt(q) for q in zip(f[::2], f[1::2])], fill=1)
+    hd[np.asarray(im) > 0] = 0; x0, z0 = math.floor(x0), math.floor(z0); nx, nz = W // (2 * C), H // (2 * C); q = (np.arange(10) + 0.5) * C / 10; K = np.zeros((nz, nx), np.uint8)
+    at = lambda A, x, z: A[np.clip(((z - z0) * 2).astype(int), 0, H - 1), np.clip(((x - x0) * 2).astype(int), 0, W - 1)]
+    jz, jx = np.nonzero(at(near, *[v.ravel() for v in np.meshgrid(x0 + (np.arange(nx) + 0.5) * C, z0 + (np.arange(nz) + 0.5) * C)]).reshape(nz, nx)); S = np.zeros((3, nz, nx))
+    for o in range(0, len(jz), 8000):
+        x, z = (x0 + jx[o:o + 8000] * C)[:, None, None] + q[None, None], (z0 + jz[o:o + 8000] * C)[:, None, None] + q[None, :, None]; x, z = [np.broadcast_to(v, (len(x), 10, 10)).ravel() for v in (x, z)]
+        v = IM.at(x, z).astype(float); s = np.maximum(v.sum(1), 1); e, y = (2 * v[:, 1] - v[:, 0] - v[:, 2]) / s, (v[:, 0] - v[:, 2]) / s; ok = (at(hd, x, z) > 0.4) & (s > 60)   # (e: how green, y: how brown; in shade as in the sun)
+        for k, f in enumerate((ok, ok & (e > 0.05), ok & (e < 0.03) & (y < 0.035))): S[k, jz[o:o + 8000], jx[o:o + 8000]] = f.reshape(-1, 100).sum(1)
+    n, g, a = [nd.convolve(s, [[0.25, 0.5, 0.25], [0.5, 1, 0.5], [0.25, 0.5, 0.25]]) for s in S]; K[(n > 110) & (a > 0.6 * n)] = 1; K[(n > 110) & (g > 0.5 * n)] = 2; K[S[0] < 20] = 0
+    k = K.ravel(); k = np.append(k.astype(int), np.zeros(-len(k) % 3, int)).reshape(-1, 3) @ [1, 4, 16]; out, i = [], 0   # (three cells a character; 64 and on: a run of empty characters, in base 26)
+    while i < len(k):
+        m = i
+        while m < len(k) and not k[m]: m += 1
+        if m == i: out.append(CH[k[i]]); i += 1; continue
+        n, i = m - i, m
+        while n: out.append(CH[64 + n % 26]); n //= 26
+    print('cells', len(jz), 'paved', int((K == 1).sum()), 'grass', int((K == 2).sum())); return [x0, z0, int(nx), ''.join(out)], K
+
+def igra(p=os.path.join(ROOT, 'js', 'data', 'zurich.js')):   # the game's own data: the text before them, the data, the file
+    t = open(p, encoding='utf8').read(); k = t.index('{', t.index('ZH_DATA')); return t[:k], json.loads(t[k:].rstrip().rstrip(';')), p
+
 def zapisi():
-    p = os.path.join(ROOT, 'js', 'data', 'zurich.js'); t = open(p, encoding='utf8').read(); k = t.index('{', t.index('ZH_DATA')); head, D = t[:k], json.loads(t[k:].rstrip().rstrip(';'))
-    D['fac']['rc'] = json.load(open(os.path.join(HERE, 'zurich-strehe.json'))); D['tm'] = json.load(open(os.path.join(HERE, 'zurich-drevesa.json')))
+    head, D, p = igra()
+    D['fac']['rc'] = json.load(open(os.path.join(HERE, 'zurich-strehe.json'))); D['tm'] = json.load(open(os.path.join(HERE, 'zurich-drevesa.json'))); D['tl'] = json.load(open(os.path.join(HERE, 'zurich-tla.json')))
     open(p, 'w', encoding='utf8').write(head + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n'); print('wrote', p, os.path.getsize(p) // 1024, 'KB')
 
 if __name__ == '__main__':
@@ -210,4 +238,5 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'drevesa':
         T = izberi(drevesa(sys.argv[2])); x0, z0 = math.floor(min(t[0] for t in T)), math.floor(min(t[1] for t in T)); N2 = lambda v: CH[v // 90] + CH[v % 90]; N1 = lambda v: CH[min(89, max(0, int(round(v))))]
         json.dump([x0, z0, ''.join(N2(int(round((t[0] - x0) / 0.3))) + N2(int(round((t[1] - z0) / 0.3))) + N1(t[2] / 0.4) + N1(t[3] / 0.3) + CH[t[4] + 10 * t[5]] for t in T)], open(os.path.join(HERE, 'zurich-drevesa.json'), 'w'))
+    elif sys.argv[1] == 'tla': json.dump(tla(sys.argv[2])[0], open(os.path.join(HERE, 'zurich-tla.json'), 'w'), ensure_ascii=False)
     elif sys.argv[1] == 'zapisi': zapisi()
