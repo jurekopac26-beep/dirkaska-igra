@@ -170,10 +170,10 @@
     for (let n = 0; n < 5; n++) { const i = Math.floor(R() * 17), j = 1 + Math.floor(R() * 6); c.fillStyle = ton(166 + 22 * R(), 0); c.fillRect(i * p, 0.2 * q + j * p, p * (1.6 + 1.6 * R()), p * (1 + 1.5 * R())); }
     for (let n = 0; n < 7; n++) { let x = R() * W, y = (0.3 + R() * 3.4) * q, a = R() * TAU; c.strokeStyle = 'rgba(70,58,46,0.55)'; c.lineWidth = Math.max(1, q * 0.012); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 7; k++) { a += (R() - 0.5) * 1.3; x += Math.cos(a) * q * 0.22; y += Math.sin(a) * q * 0.22; c.lineTo(x, y); } c.stroke(); }
     for (let n = 0; n < 170; n++) {   // (earth, some along the kerb, the outer edge buried in it; drawn again across the seam)
-      const x = R() * W, e = R(), v = n > 90, y = (v ? 3.25 + 0.75 * Math.sqrt(R()) : e < 0.3 ? 0.25 + 0.35 * R() : 0.3 + 3.4 * R()) * q, r = (v ? 0.2 + 0.3 * R() : 0.12 + 0.5 * R() * R()) * q, a = v ? 0.95 : 0.25 + 0.4 * R();
+      const x = R() * W, e = R(), v = n > 90, y = (v ? 3.25 + 0.75 * Math.sqrt(R()) : e < 0.3 ? 0.25 + 0.35 * R() : 0.3 + 3.4 * R()) * q, r = (v ? 0.2 + 0.3 * R() : 0.12 + 0.5 * R() * R()) * q, a = v ? 0.95 : 0.1 + 0.3 * R();
       for (const dx of [-W, 0, W]) { const g = c.createRadialGradient(x + dx, y, 0, x + dx, y, r); g.addColorStop(0, 'rgba(172,148,118,' + a.toFixed(2) + ')'); g.addColorStop(0.6, 'rgba(172,148,118,' + (a * 0.6).toFixed(2) + ')'); g.addColorStop(1, 'rgba(172,148,118,0)'); c.fillStyle = g; c.fillRect(x + dx - r, y - r, 2 * r, 2 * r); }
     }
-    for (let i = 0; i < 8; i++) { const t = 226 + 20 * R(); c.fillStyle = ton(t, 0); c.fillRect(i * q + 1, 0.05 * q, q - 2, 0.15 * q); c.fillStyle = 'rgba(255,250,238,0.35)'; c.fillRect(i * q + 1, 0.05 * q, q - 2, Math.max(1, 0.03 * q)); if (R() < 0.5) { c.fillStyle = 'rgba(120,98,74,0.45)'; c.fillRect((i + R() * 0.7) * q, 0.05 * q, 0.25 * q, 0.15 * q); } }
+    for (let i = 0; i < 8; i++) { const t = 236 + 18 * R(); c.fillStyle = ton(t, 0); c.fillRect(i * q + 1, 0.05 * q, q - 2, 0.15 * q); c.fillStyle = 'rgba(255,250,238,0.35)'; c.fillRect(i * q + 1, 0.05 * q, q - 2, Math.max(1, 0.03 * q)); if (R() < 0.5) { c.fillStyle = 'rgba(120,98,74,0.3)'; c.fillRect((i + R() * 0.7) * q, 0.05 * q, 0.25 * q, 0.15 * q); } }
     c.fillStyle = 'rgb(74,66,58)'; c.fillRect(0, 0, W, 0.05 * q); c.fillStyle = 'rgba(70,58,46,0.5)'; c.fillRect(0, 0.2 * q, W, Math.max(1, 0.02 * q));
     for (const x of [0, K]) ejCez(c, ejRelief(256, [[19, 1], [47, 0.9], [110, 0.7]], 2942, 170), x, 0, K, K, 0.6);
     return ejSlika(cv);
@@ -1066,7 +1066,7 @@ ${senca ? `    if (vEjA.z > 0.0 && vEjA.z < 1.0 && vEjA.w > 0.0 && vEjA.w < 1.0)
         }
         const pM = new THREE.MeshLambertMaterial({ map: ownTex(ejPlocnik(nizka ? 256 : 512)), vertexColors: true }); pM.color.setRGB(0.68, 0.69, 0.76); let nP = 0;
         for (const g of pg.values()) { const m = addM(g, pM); if (m) { m.renderOrder = 1; nP++; } }
-        out.plocnik = nP;
+        out.plocnik = nP; out.cestaCelo = [[iA * ds, iB * ds, 0]];   // (the kerb keeps the asphalt's edge whole: no broken edge or drifted sand from js/world-cesta.js there)
       }
       G.col = G.cov = P.edge = null;   // (build only)
     }
