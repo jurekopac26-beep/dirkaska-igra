@@ -26,6 +26,10 @@
   "assets/geo/l3-suzuka.webp": "9dd7445227e15902",
   "assets/geo/l3-vrsic-h.png": "4fbc660367ac717c",
   "assets/geo/l3-vrsic.webp": "b0d0fc55efc85c51",
+  "assets/maps/corner-ouninpohja.webm": "53e80fbf0fd5e33a",
+  "assets/maps/corner-ouninpohja.webp": "e6adc9266748c5ee",
+  "assets/maps/corner-sogeri.webm": "8f58c4b2c94ab832",
+  "assets/maps/corner-sogeri.webp": "7dec16b6175c0890",
   "assets/maps/corner-vrsic.webm": "db0456903c9eeca4",
   "assets/maps/corner-vrsic.webp": "a016d6a4b0b898bd",
   "assets/maps/fly-jezero.webm": "2cd4852cad898995",
@@ -612,6 +616,16 @@
    "datum": "2027-01-01",
    "proga": "rio",
    "razlog": "uporabnik 30. 12. 2026: rio odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (895 A)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "ouninpohja",
+   "razlog": "uporabnik 30. 12. 2026: ouninpohja odmrznjena in za urejanje; kamera 3 potrjena 31. 12. 2026 (902 A)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "sogeri",
+   "razlog": "uporabnik 30. 12. 2026: sogeri odmrznjena in za urejanje; kamera 3 potrjena 31. 12. 2026 (902 A)"
   }
  ]
 }
