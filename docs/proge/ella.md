@@ -256,7 +256,9 @@ Na NIZKI in SREDNJI je šop nizek dežnik (5 oglišč, 4 trikotniki) z rastlinam
 
 **Zlati posnetki.** Fizika: vseh 7 primerov enakih. Videz se namerno spremeni v `tests/golden/proge/ella.json` (`world.ella`): mreže 3261 → 3198, oglišča 1.699.520 → 1.764.284, primerki 67.551 → 59.743; 81 predmetov ob progi in 86 gledalcev ostane. `perf.json` ostane.
 
-**Živali.** Skupna koda (`occGrid` v `js/world-zivali.js`) po 24 ogliščih vsake mreže presodi, ali je prostor zaseden, zato se ob vsaki spremembi mrež nekaj živali prestavi. VISOKA 18 v 9 skupinah → 17 v 8 (čaplji pri 518 in 652 m nista več tam, nov je makak pri 3824 m); NIZKA 13 v 7 → 12 v 6 (bivol s 402 na 2408 m, brez čaplje pri 1500 m in kapelice pri 1520 m).
+**Živali.** Skupna koda (`occGrid` v `js/world-zivali.js`) po 24 ogliščih vsake mreže presodi, ali je prostor zaseden, zato se ob vsaki spremembi mrež nekaj živali prestavi. VISOKA 18 v 9 skupinah → 17 v 8 (čaplji pri 518 in 652 m nista več tam, nov je makak pri 3824 m); NIZKA 13 v 7 → 12 v 6 (bivol s 402 na 2408 m, brez čaplje pri 1500 m in obcestne kapelice pri 1520 m, ki jo postavlja ista koda).
+
+**Slike** prej in potem z istih mest (14 parov na VISOKI, 3 na NIZKI): veja `slike/ella-P18-0101`, opis v `slike.md`. Videz mora potrditi uporabnik.
 
 **Še odprto** (za 2. krog):
 - 2000 m: vrste posevka so majhni šopi na goli zemlji;
