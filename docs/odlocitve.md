@@ -772,4 +772,4 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 
 - **Table »mešano«:** vmesne točke na cestah ostanejo rumeno platno na vrveh; štart na cestah je siv mrežni portal z lučkami, cilj na cestah rdeč napihljiv lok; na dirkališčih gre čez progo mrežni most (štart in cilj na isti črti). Napisi so samo START, CILJ (FINISH) in CP, pri CP še višina. Skupna koda: `js/world-table.js`, preverjanje `tests/table.test.js`.
 - **Svoj štart obdržijo** Koli, London in Monako ter stolpni portal na začetku ciljne ravnine na Aguascalientesu; testne proge ostanejo, kot so.
-- **Videz je potrjen, napis START na portalu pa večji** (kartica 37): ena rdeča tabla čez portal nad lučkami, 7,6 × 1,9 m, s črkami 1,3 m (prej dve tablici ob lučkah s črkami 0,5 m). Bere se s 110 m pred črto, lučk ne zakriva in ne sega čez stebra niti na najožji cesti.
+- **Videz je potrjen, napis START na portalu pa večji** (kartica 37): ena rdeča tabla čez portal nad lučkami, 8,8 × 2,2 m, s črkami 1,5 m (na prvotnem platnu 1,3 m, na prvih dveh tablicah ob lučkah 0,5 m). Bere se s 110 m pred črto, lučk ne zakriva in ne sega čez stebra niti na najožji cesti.

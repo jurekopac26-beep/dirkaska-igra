@@ -221,7 +221,7 @@
   const plate = (g, a0, a1, u0, u1, zf, cell) => { g.cloth(a0, a1, u0, u1, zf, -1, cell, 1, 1, 0); g.box((a0 + a1) / 2, u0 - 0.02, zf + 0.05, a1 - a0 + 0.08, u1 - u0 + 0.04, 0.08, STEEL2, { top: STEEL, bot: true }); };   // the name on a metal board
   const ALL = [[0], [1], [2], [3]];
   // ---------------------------------------------------------------- a road's start: a grey lattice portal on weighted feet, the five lamps in a case before its beam, START on a long board over them
-  const NAME = [3.8, 6.4, 8.3];   // that board: its half-width, its lower and its upper edge. Its letters are 1.3 m high: they are read from the far end of the grid
+  const NAME = [4.4, 6.4, 8.6];   // that board: its half-width, its lower and its upper edge. Its letters are 1.5 m high, a little higher than on the cloth before: they are read from the far end of the grid
   const portal = (g, E) => {
     const W = 0.56, h = W / 2, y0 = 5.7, yT = y0 + W, lo = E.lo, c = STEEL, c2 = STEEL2;
     for (const a of [E.aL, E.aR]) { const sd = a < 0 ? -1 : 1, b = foot(g, E, a, 1.0, 1.7);
