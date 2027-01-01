@@ -669,6 +669,7 @@ window.DR = (function () {
     W.root.updateMatrixWorld(true);
     W.root.traverse(ob => {
       if (!ob.isInstancedMesh || !ob.count) return;
+      if (!ob.visible && ob.material.isMeshBasicMaterial && !ob.geometry.attributes.color) return;   // (not the trees' hidden shadow stand-ins: planted, they would draw as white cones)
       const g = ob.geometry, key = g.attributes.position.count + ':' + (ob.material.uuid || '');
       if (!g.boundingBox) g.computeBoundingBox();
       let K = kinds.get(g.attributes.position.count); if (!K) kinds.set(g.attributes.position.count, K = { geo: g, mat: ob.material, n: 0, sam: [], bbH: g.boundingBox.max.y - g.boundingBox.min.y, near: [] });
@@ -691,6 +692,9 @@ window.DR = (function () {
       const sy = med(K.sam.map(e => e[1])), dr = K.borrowed ? 1e3 : med(K.sam.filter((e, i) => i % 3 === 0).map(e => distRoad(e[6], e[7])));
       if (o.borrow && o.borrowOnly && !K.borrowed) continue;
       K.v = v; K.sy = sy; K.dr = dr;
+      // (a flat unlit thing without colours or a picture is the game's own effect round a tree (its shader draws it): planted it shows as a white blotch)
+      if (K.mat.isMeshBasicMaterial && !K.mat.map && !K.geo.attributes.color) continue;
+      if ((o.skipKinds || []).includes(v)) continue;   // (kinds of the world left unplanted, by vertex count: Spielberg's 66 shows as white heads far off)
       if (K.bbH > 1.4 || K.bbH < 0.4) continue;   // (not the unit-tall things: the crowds, the flags)
       if (sy >= 7) trees.push(K); else if (sy >= 0.8 && sy < 5 && dr > 40) bushes.push(K);
     }
@@ -735,8 +739,11 @@ window.DR = (function () {
         const dr = distRoad(x, z); if (dr < keep || (dr < keep + 60 && hash(i, j, 4) > (dr - keep) / 60)) continue;
         const y = ground(x, z, NaN); if (!Number.isFinite(y)) continue;
         if (y < seaY + 0.3) { wet++; continue; }   // (not in the sea: a coastal world's own ground runs on under its sea plane, as its bed)
+        // (nothing on a strip narrower than the land's 60 m cells: the water is drawn over it and only its crowns show)
+        if (o.shore && [[1, 0], [0, 1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80 && lcAt(x - d[0] * o.shore, z - d[1] * o.shore) === 80)) continue;
         if (what === 'house') {
           if (!o.houses) continue;
+          if (o.shore && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => lcAt(x + d[0] * o.shore, z + d[1] * o.shore) === 80)) continue;   // (a house keeps off the water's edge too: its roof would show on the water)
           if (o.skip && o.skip.some(c => Math.hypot(x - c[0], z - c[1]) < c[2])) continue;   // (no houses in these circles [x, z, r]: a landmark's own ground)
           const yaw = (Math.floor(hash(ti, tj, 9) * 4) * 90 + (hash(i, j, 5) - 0.5) * 16) * Math.PI / 180, L = 9 + 6 * hash(i, j, 6), Wd = 7 + 3 * hash(i, j, 7), Hh = 5.5 + 2.5 * hash(i, j, 8);
           mk.compose(pv.set(x, y - 0.4, z), qy.setFromAxisAngle(up, yaw), sv.set(L, Hh, Wd));
