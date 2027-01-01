@@ -2,6 +2,7 @@
 // the frame as before: the picture has to be the same (Gudauri's farthest trees have fewer faces: a few pixels at their edges), the frame
 // under the limits (MEJA) where it was over them, the field of 22 cars ahead of the player.
 //   node tests/browser/rastje.test.mjs
+// @run 120 s
 import { odpri, postavi, primerjaj, izpis, miruje, MEJA } from './ista-slika-telo.mjs';
 
 const { T, dirka, konec } = await odpri('the plants in the view only (js/perf-rastje.js)');

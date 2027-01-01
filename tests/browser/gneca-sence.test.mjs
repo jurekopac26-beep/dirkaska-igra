@@ -3,6 +3,7 @@
 // Detajli avtov Preproste. Monaco in the rain at night: the lamps, the rain and the wet road of a full field, the most draw calls there are;
 // Pembrey on a dry day: the shadows in full sun.
 //   node tests/browser/gneca-sence.test.mjs
+// @run 240 s
 import { odpri, postavi, primerjaj, izpis, miruje, MEJA } from './ista-slika-telo.mjs';
 
 const { T, dirka, konec } = await odpri('the rivals\' shadows in one draw (js/render-gneca.js)');
@@ -18,7 +19,7 @@ try {
   const lost = await page.evaluate(() => {
     const g = window.__game, P = g.race.player, L = g.race.cars.filter((c) => c !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 6);
     for (const c of L) for (let k = 0; k < 8; k++) Core.applyDamage(c, 0.2, (k & 1 ? 1 : -1) * c.m.len / 2, (k & 2 ? 1 : -1) * c.m.wid / 2);
-    for (let i = 0; i < 90; i++) Render.frame(1 / 60, 1, P, 'chase', {});
+    Render.scene.visible = false; for (let i = 0; i < 90; i++) Render.frame(1 / 60, 1, P, 'chase', {}); Render.scene.visible = true; Render.frame(1 / 60, 1, P, 'chase', {});   // (the panels' way off needs no picture)
     return L.reduce((n, c) => n + Object.keys(c.lost || {}).filter((k) => c.lost[k]).length, 0);
   });
   enako(`six cars knocked about (${lost} panels lost)`, await primerjaj(page, 'gneca'), 15); T.check('the knocks took panels off', lost > 0, String(lost));
@@ -34,14 +35,14 @@ try {
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, fr = (dt = 0) => Render.frame(dt, 1, P, 'chase', {}), pic = () => { fr(); const p = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; };
     const off = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 2 || Math.abs(a[i + 1] - b[i + 1]) > 2 || Math.abs(a[i + 2] - b[i + 2]) > 2) n++; return n; };
     const r = { off: [], fills: [], still: 0, seen: 0 };
-    for (let i = 0; i < 9; i++) {
-      for (const c of L) c.place(c.x, c.z, c.h + 0.7); fr(1 / 60);
-      X.hold = true; const a = pic(); X.hold = false; const f = X.fills, b = pic(); r.off.push(off(a, b)); r.fills.push(X.fills - f);
+    for (const d of [1.6, 1.6, 1.6, 1.6, 0.1]) {   // (to each side of him, then by less than KEEP: the same triangles still do; no time passes, so that the big screen keeps its picture)
+      const f = X.fills; for (const c of L) c.place(c.x, c.z, c.h + d); fr();
+      X.hold = true; const a = pic(); X.hold = false; const b = pic(); r.off.push(off(a, b)); r.fills.push(X.fills - f);
     }
     const f = X.fills, a = pic(); for (let i = 0; i < 5; i++) fr(); r.still = X.fills - f;
     const M = []; for (const c of L) { const v = Render.viewOf(c); for (const m of [v.body, v.partsM, ...(v.shadowOnly || [])]) if (m && m.castShadow) { m.castShadow = false; M.push(m); } }
     r.seen = off(a, pic()); for (const m of M) m.castShadow = true; return r;
   });
   T.check('a dry day, the field turned round: the same picture to the pixel', k.off.every((n) => n === 0), JSON.stringify(k));
-  T.check('a dry day: the shadows are in the picture, a car\'s triangles are chosen anew when he has turned, not in every frame', k.seen > 500 && k.fills.every((n) => n > 0) && k.still === 0, JSON.stringify(k));
+  T.check('a dry day: the shadows are in the picture, a car\'s triangles are chosen anew when he has turned, not in every frame and not for a little', k.seen > 500 && k.fills.slice(0, 4).every((n) => n > 0) && k.fills[4] === 0 && k.still === 0, JSON.stringify(k));
 } finally { await konec(); }

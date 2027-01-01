@@ -5,6 +5,7 @@
 // triangle seen edge on and turned away by a hair still gave a pixel now and then; it is not sent any more). Monaco in the rain at night: the
 // fullest picture there is.
 //   node tests/browser/tekmeci.test.mjs
+// @run 150 s
 import { odpri, postavi, primerjaj, izpis, miruje, MEJA } from './ista-slika-telo.mjs';
 
 const { T, dirka, konec } = await odpri('the rivals\' bodies and wheels with less work (js/render-tekmeci.js)');
