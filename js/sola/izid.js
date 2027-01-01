@@ -35,27 +35,36 @@
   const fmtT = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return (m ? m + ':' + (r < 10 ? '0' : '') + r.toFixed(1) : r.toFixed(1)).replace('.', DOT()) + ' s'; };
   const n1 = (v) => (Math.round(v * 10) / 10).toString().replace('.', DOT());
 
+  // the school's car can not go on (P28: it is damaged as a race's car, for this drive alone): a wheel off under the wheel rule or the
+  // engine dead (Core wreck.rule.over), or the player retired it (Odstopi), as a race's Race.isOut. The drive is over at once and the
+  // school is not passed, whatever was driven before (the grade 1; preprosto too). ni(ctx): the line the panel says why with, '' = it can
+  function ni(ctx) {
+    const r = ctx && ctx.race, P = r && r.player, W = P && P.wreck; if (!W || !W.dnf || P.finished) return '';
+    const Q = W.rule, n = W.nL || 0; if (!Q || !Q.over) return 'VOZILO UNIČENO';
+    return Q.why === 'engine' ? 'Motor se je pregrel in ugasnil: avto ne more naprej.' : n >= 4 ? 'Odpadla so vsa štiri kolesa: avto ne more naprej.' : n === 3 ? 'Odpadla so tri kolesa: avto ne more naprej.' : n === 2 ? 'Odpadli sta dve kolesi: avto ne more naprej.' : 'Odpadlo je kolo: avto ne more naprej.';
+  }
+
   function result(ctx) {
-    const R = rows(ctx); let pts = 0, max = 0; for (const r of R) { pts += r.pts; max += r.max; }
+    const R = rows(ctx), out = !!ni(ctx); let pts = 0, max = 0; for (const r of R) { pts += r.pts; max += r.max; }
     if (g.Sola.preprosto) {   // (js/sola/do-cilja.js: the last ring = the school passed; every ring is driven through)
       const V = (ctx.state || {}).vodenje || {}, vsi = ((ctx.parts || {})['do-cilja'] || { krogi: [] }).krogi.length, ok = Math.min(vsi, V.lokacija || 0);
-      return { rows: [], pts: ok, max: vsi, grade: Math.max(2, grade(ok, vsi)) };
+      return { rows: [], pts: ok, max: vsi, grade: out ? 1 : Math.max(2, grade(ok, vsi)), out };
     }
-    return { rows: R, pts, max, grade: grade(pts, max) };
+    return { rows: R, pts, max, grade: out ? 1 : grade(pts, max), out };
   }
 
   function show(ctx) {
     hide();
     if (typeof document === 'undefined' || !document.body) return;
-    const res = result(ctx), S = ctx.state || {}, ST = S.stebricki || {}, gr = res.grade;
+    const res = result(ctx), S = ctx.state || {}, ST = S.stebricki || {}, gr = res.grade, zakaj = res.out ? '<p class="sola-ni">' + esc(L(ni(ctx))) + '</p>' : '';
     const list = res.rows.map((r) => '<li><span><b>' + esc(L(r.ime)) + '</b>' + (r.txt ? '<small>' + esc(L(r.txt)) + '</small>' : '') + '</span><em>' + n1(r.pts) + ' / ' + n1(r.max) + '</em></li>').join('');
     box = document.createElement('div'); box.id = 'sola-izid'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L('Izid šole vožnje'));
-    if (g.Sola.preprosto) box.innerHTML = '<div class="sola-iz"><h2>' + esc(L('Šola opravljena!')) + '</h2><div class="sola-grid">' +
+    if (g.Sola.preprosto) box.innerHTML = '<div class="sola-iz"><h2>' + esc(L(res.out ? 'Šola ni opravljena' : 'Šola opravljena!')) + '</h2>' + zakaj + '<div class="sola-grid">' +
       '<div><small>' + esc(L('Čas')) + '</small><b>' + fmtT(ctx.t) + '</b></div><div><small>' + esc(L('Krogi')) + '</small><b class="sola-sum">' + res.pts + ' / ' + res.max + '</b></div></div>' +
       '<div class="sola-btns"><button class="btn primary" data-act="sola-go">' + esc(L('Ponovi')) + '</button><button class="btn" data-act="to-school">' + esc(L('Nazaj')) + '</button></div></div>';
     else box.innerHTML = '<div class="sola-iz">' +
       '<div class="sola-k"><b>' + esc(L('ŠOLA VOŽNJE')) + '</b></div>' +
-      '<h2>' + esc(gr >= 2 ? L('Šola opravljena') : res.max ? L('Šola ni opravljena') : L('Vožnja končana')) + '</h2>' +
+      '<h2>' + esc(gr >= 2 ? L('Šola opravljena') : res.max || res.out ? L('Šola ni opravljena') : L('Vožnja končana')) + '</h2>' + zakaj +
       '<div class="sola-grid">' +
         '<div><small>' + esc(L('Čas')) + '</small><b>' + fmtT(ctx.t) + '</b></div>' +
         '<div><small>' + esc(L('Točke')) + '</small><b class="sola-sum">' + n1(res.pts) + ' / ' + n1(res.max) + '</b></div>' +
@@ -74,6 +83,7 @@
     id: 'izid',
     holds: true,   // (js/sola.js over: no message, no exit to the title by itself: the results wait for a button)
     made() { hide(); },
+    over(ctx) { return !!ni(ctx); },   // (the car can not go on: the drive ends now, with these results)
     end(ctx) { show(ctx); },
     stop() { hide(); },
     result,   // (for the tests: the rows, the total and the grade as the panel shows them)

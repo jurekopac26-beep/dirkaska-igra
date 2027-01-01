@@ -145,3 +145,4 @@ body.sola-preprosto { --map-h: 0px; }
 #sola-izid .sola-rows em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #sola-izid .sola-btns { display: flex; gap: 10px; justify-content: center; margin-top: clamp(12px, 2.6vh, 22px); }
 #sola-izid .sola-btns .btn { min-width: 8em; }
+#sola-izid .sola-ni { margin: 0 0 clamp(8px, 1.6vh, 14px); font: 600 clamp(12px, 1.9vh, 16px)/1.3 var(--f-ui); color: #ffb45e; }   /* (P28: why the school is not passed: the car can not go on) */

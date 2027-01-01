@@ -2334,7 +2334,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a race left before its finish (the pause's Ponovi or Glavni meni, P1): the car comes home as it is too, when this race put a knock on it or
   // took a part off. KONEC IGRE left: kept again as the car is now (skodaKonec kept it as the wheel came off; since then it slid on and burnt)
   function skodaPusti(mode) {
-    const P = race && race.player; if (!P || film || typeof Render === 'undefined' || !Render.stanjeOf) return;
+    const P = race && race.player; if (!P || film || race.sola || typeof Render === 'undefined' || !Render.stanjeOf) return;   // (Šola vožnje: its car is whole every drive, nothing kept)
     if (screen === 'over') { if (!race.skZnova && (race.skV || race.skVid)) { race.skZnova = true; skodaZnova(P); } return; }
     if (P.finished || race.skKar || race.skBrez || race.skVid || (race.quali && mode !== 'quali')) return;   // (qualifying over: the same car goes on to the race)
     const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !(P.wreck && P.wreck.nL)) return;
@@ -3409,7 +3409,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         remote: on.grid.filter(id => id !== mp.me).map(id => { const F = rs.find(p => p.id === id) || { name: tr('Prijatelj'), car: M.id, color: 0 };
           return { id, model: modelById(F.car), color: PLAYER_COLORS[F.color] || PLAYER_COLORS[0], num: nums[id], name: F.name, grid: on.grid.indexOf(id) + 1, police: !!on.tf && on.pol === id, look: Core.lookRead(F.look) || undefined }; }) }));
     } else if (SO.cur) {   // Šola vožnje · vožnja skozi šolo (js/sola.js): alone, the school's car, dry, one run to the town's end (the hidden track 'sola')
-      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola', car: 'levs' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false }, SO.opts()));
+      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola', car: 'levs' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false, damage: +S.damage, wheelRule: +S.wheelOver ? WHEEL_RULE : undefined }, SO.opts()));   // (P28: the school's car is damaged as a race's, by Nastavitve, for this drive alone: nothing of it is kept)
       race.sola = true;
     } else if (school) {   // the driving school's frame: alone, dry (a task of SCHOOL in its own car, or Prvič na cesti's test drive)
       school = { L: school.L, ph: physOf() };
@@ -3427,9 +3427,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }, prviOpts(), ZB.opts(zctx)));   // (Prvič na cesti: the first race; Zabava: a novelty's mode, js/zabava.js)
     if (typeof Vnos !== 'undefined') Vnos.made(Core, race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
     if (race.player) race.player.pitCmp = S.pitCmp;
-    if (zPred && zPred.id === M.id && zPred.kar === vKar() && !(on || school || ch)) race.skPred = zPred;   // (Ponovi: the car as it was before the run left)
-    skodaVozi(M, !!(on || school || ch));   // (outside the career: its last race's dents and dirt, the look alone)
-    careerCond(M, !!(on || school || ch));   // (the career: the car's wear from its last races, till the garage's service)
+    if (zPred && zPred.id === M.id && zPred.kar === vKar() && !(on || school || ch || SO.cur)) race.skPred = zPred;   // (Ponovi: the car as it was before the run left)
+    skodaVozi(M, !!(on || school || ch || SO.cur));   // (outside the career: its last race's dents and dirt, the look alone; Šola vožnje's car is whole every drive)
+    careerCond(M, !!(on || school || ch || SO.cur));   // (the career: the car's wear from its last races, till the garage's service)
     SO.made(race);   // (Šola vožnje: the hidden track's hooks, track.free/wall2/surf2/ground2/bank2, js/sola.js)
     ZB.made(race, zctx);
     if (track.def.mist) race.opts.mist = !race.rain && !W.wx && !quali && (S.tod === 'dawn' || ((S.weather === 'random' || S.weather === 'change') && grand() < track.def.mist));   // Big Sur: the marine layer (Render: dyn.bsMist), every morning and on some dry runs
@@ -5540,6 +5540,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     race.retire(race.player);
     paused = false; Input.reset(); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); $('h-wreck').classList.remove('show'); wreckKey = '';
     clearTimeout(toast._t); $('toast').classList.remove('show');   // (the question asked is answered)
+    if (race.sola) return;   // (Šola vožnje: its own results, not passed, js/sola/izid.js over; no race's results, nothing kept)
     retired();
   }
   function retired() { Comm.stop(); Comm.say('retired', null, 5); Sfx.beep(330, 0.3, 0.12); finishRace(); }   // (the player is out: the results now)
