@@ -11,3 +11,8 @@
 - `P2-lezece-prej-potem.jpg`: zgoraj kupljen avto (levo prej, desno potem), spodaj nekupljen avto
 - `P2-racunalnik-prej-potem.jpg`: enako za računalnik
 - `P2b-pokonci-odpelji.jpg`, `P2b-lezece-odpelji.jpg`, `P2b-racunalnik-odpelji.jpg`: »Dirkaj«: garaža, avto se odpelje skozi vrata, preliv v start dirke
+- `P2-ime-soseda.jpg`: ime sosednjega avta je vedno celo, tudi pri najdaljših imenih (pokončni telefon)
+
+# P2g: cene delov
+
+- `P2g-cene-prej-potem.png`: tabela cen vseh delov prej in potem, cena nadgradenj do vrha in nagrade v karieri (osnutek za potrditev pred `main`)
