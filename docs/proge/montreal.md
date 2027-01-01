@@ -62,7 +62,7 @@ Proga po parkovnih cestah umetnega otoka Île Notre-Dame sredi reke Sv. Lovrenca
   - *Nespremenjeno do bita:* os, širina, višine, zidova in trkalni rob, idealna linija, boksi, izteki drugje po progi, vse druge proge. Skupna koda ni spremenjena.
   - *Krog samovoznika* (vožnja na čas, prej → potem): reli Klasična suho 102,25 → 102,25 s, dež 118,48 → 118,48; Nova suho 102,53 → 102,55, dež 119,03 → 118,93; formula Klasična suho 88,71 → 88,71, dež 109,87 → 109,87; Nova suho 88,76 → 88,78, dež 110,10 → 109,99. Medalj Montréal nima.
   - *Golden* (`tests/golden/proge/montreal.json`, ni posodobljen; posodobi ga Združevanje): spremeni se vseh 7 prizorov. Prevožena pot vodilnega, prej → potem: `race` 2231,1 → 2232,8 m; `demo` 2333,2 → 2333,2; `upg` 2327,7 → 2316,6; `crash` 6589,7 → 6589,7 (škoda 0,48 → 0,47); `formula` 8481,7 → 8478,1 (škoda 0,69 → 0,74); `lm` 8444,5 → 8444,1 (škoda 0,78 → 0,72); `car` 7047,7 → 7047,7 (škoda 0,70 → 0,78).
-  - *Test:* `tests/montreal-robniki.test.js`. *Ostane:* tekmeci v Klasični z nastavitvijo »Tekmeci: robniki« računajo z unijo obeh strani (skupno vedenje); na koncu robnika je med njim in asfaltom izteka ozek klin trave.
+  - *Test:* `tests/montreal-robniki.test.js`. *Ostane:* tekmeci v Klasični z nastavitvijo »Tekmeci: robniki« računajo z unijo obeh strani (skupno vedenje); na koncu robnika je med njim in asfaltom izteka ozek klin trave. *Slike prej in potem:* veja `slike/montreal-robniki-0101` (`slike.md`, 7 parov).
 
 ## Realizem G: rastje po meritvah
 
