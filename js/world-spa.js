@@ -524,7 +524,7 @@
       const C = l.filter(m => m.castShadow && side(m) === sd); if (l === L && sd === THREE.FrontSide) for (const m of w.stebri || []) if (m.castShadow && side(m) === sd && !m.customDepthMaterial) C.push(m); if (!C.length) continue;
       const mat = (C.find(m => m.material === w.matV && m.parent) || C.reduce((a, b) => b.geometry.attributes.position.count > a.geometry.attributes.position.count ? b : a)).material; spaSence(root, lo, C, mat, of); for (const m of C) m.castShadow = false; }
     // the pieces of the groups (nothing named, nothing marked) into the world itself, where they can join; and round the start, all of it in view from the grid, into larger ones
-    for (const m of L) if (!m.name && !m.userData.noVz && m.geometry.attributes.position.count > 300 && m.matrixWorld.equals(root.matrixWorld)) spaSkrite(m, T);
+    for (const m of L) if (!m.name && !m.userData.noVz && m.geometry.attributes.position.count > 300 && m.matrixWorld.equals(root.matrixWorld)) { const gone = spaSkrite(m, T); if (gone && m.material.userData.stavbe && w.stats.stavbe) w.stats.stavbe.vertices -= gone; }   // (the houses' count stays what is in the world)
     // (what is strewn along the whole lap in one mesh, the edge lines and the numbers: cut in squares of 256 m, that join what lies there)
     for (const m of L) { const g = m.geometry; if (m.name || m.parent !== root || g.index || Object.keys(m.userData).length) continue; g.computeBoundingBox(); if (g.boundingBox.getSize(new THREE.Vector3()).length() < (g.attributes.position.count < 3000 ? 400 : 900)) continue;
       const p = g.attributes.position, K = new Map(); for (let k = 0; k < p.count; k += 3) { const q = Math.floor(p.getX(k) / 256) + ',' + Math.floor(p.getZ(k) / 256); if (!K.has(q)) K.set(q, []); K.get(q).push(k, k + 1, k + 2); }
@@ -677,6 +677,7 @@
     const sivo = (m) => { mirno(m.material); const c = m.geometry.attributes.color; for (let k = 0; k < c.count; k++) { const [a, b, d] = c.getZ(k) > c.getX(k) ? [1.075, 1.055, 0.985] : TOPLO; c.setXYZ(k, c.getX(k) * a, c.getY(k) * b, c.getZ(k) * d); }
       // (levelled ground has no hard folds: the light by the slope over 14 m, else each 8 m cell of the ground stands out as a dark or a light square)
       const p = m.geometry.attributes.position, n = m.geometry.attributes.normal; if (n) for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = (nrGround(x - 7, z) - nrGround(x + 7, z)) / 14, b = (nrGround(x, z - 7) - nrGround(x, z + 7)) / 14, l = Math.hypot(a, 1, b); n.setXYZ(k, a / l, 1 / l, b / l); } };
+    const crMat = new THREE.MeshLambertMaterial({ vertexColors: true });   // (the lap's own lines: joined with other things of lMat (spaZdruzi) a stretch of them would not be known as paint, js/world-cesta.js isPaint)
     const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), cMat = new THREE.MeshLambertMaterial({ map: ownTex(spaRobnikTex()), vertexColors: true }); cMat.userData.wet = cMat.userData.robnik = true;   // (userData.wet: darker in the rain; robnik: a kerb and no ground, js/world-prehod.js)
    
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
@@ -728,7 +729,7 @@
           } else pk[si] = -1;
         }
       }
-      addM(gr, aMat); addM(gl, lMat); addM(gk, cMat);
+      addM(gr, aMat); addM(gl, crMat); addM(gk, cMat);
     }
     /* ---- drains along the edge line (round 18, where the photographs show them): concrete, a dark slot with cross bars, concrete ---- */
     for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]], [4150, 4262, 1, 0.34, 0.07, 0.15, 0.07, [0.5, 0.5, 0.49]]]) {

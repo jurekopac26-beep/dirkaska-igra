@@ -159,7 +159,7 @@ void main() {
     if (v.pjF === frame) {   // (a car again: a new frame)
       frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
     v.pjF = frame;
-    if (race !== race0) { race0 = race; seen = -9; if (mesh) clear(); }
+    if (race !== race0) { race0 = race; seen = -9; Z = { road: null, plain: false, prod: null, mesh: null, grid: null }; if (mesh) clear(); }   // (Z: a dry race never looks, so the last track's pictures would stay through it)
     if (!(wet > 0.1) || T.snowK) return; wetN = wet;
     if (!mesh) own(make); if (mesh.parent !== Render.scene) { Render.scene.add(mesh); seen = -9; }
     if (clock - seen > 4) { seen = clock; look(T); }
@@ -199,7 +199,8 @@ void main() {
       c.vx = Math.cos(o.h) * o.v; c.vz = Math.sin(o.h) * o.v; c.q.i = o.i; car(v, c, r, o.x, o.z, o.h, dt, wet, under);
     }
   }
-  const api = { car, traffic, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
+  function warm(T) { if (!T || T.snowK) return null; if (!mesh) own(make); return mesh.parent ? null : mesh; }   // (js/render.js precompile: the shader made behind the loading screen, not in the first puddle of the race)
+  const api = { car, traffic, warm, replay, at, look, clear, MAX, get mesh() { return mesh; }, get born() { return born; }, get found() { return Z; } };
   if (typeof Render !== 'undefined' && Render.ext) {
     const S = Render.ext.sledi, was = S && S.car; Render.ext.pljusk = api;
     if (was) S.car = (v, c, race, x, z, h, dt, wet) => { was(v, c, race, x, z, h, dt, wet); car(v, c, race, x, z, h, dt, wet); };

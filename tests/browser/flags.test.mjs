@@ -2,22 +2,25 @@
 // (a yellow flag: the message, the marshal's flag beside the track, the flag on the HUD in the zone); the player overtaking under the
 // yellow flag (the warning with a countdown on the HUD, then +5 s) and the penalty in the results.
 //   node tests/browser/flags.test.mjs
-import { serve, launch, openGame, startTrack, checker } from './lib.mjs';
+import { serve, launch, openGame, checker } from './lib.mjs';
 
+const SEME = process.env.SEME || '7';   // (the race's seed)
 const T = checker('flags: yellow, penalties');
 const srv = await serve();
 const browser = await launch();
 try {
-  const { page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', shadows: 0, camera: 'chase', track: 'rbring', weather: 'dry' }, { width: 390, height: 844 });
+  const { page, errors } = await openGame(browser, srv.base + '/index.html?proga=rbring&t=1&seme=' + SEME, { quality: 'normal', shadows: 0, camera: 'chase', track: 'rbring', weather: 'dry' }, { width: 390, height: 844 }, { seed: +SEME });
   const hud = () => page.evaluate(() => { const r = window.__game.race, F = r.fl, el = (id) => document.getElementById(id), fi = Render.flagInfo();
     return { yel: F.yel.length, flag: el('h-flag').className + ':' + el('h-flag').textContent, msg: el('h-msg').textContent, toast: el('toast').textContent,
       marshals: fi.flags, pen: r.player.fl ? r.player.fl.pen : 0, phase: window.__game.phase }; });
-  // step the race (paused, on autopilot), then two drawn frames (the HUD and the scene follow the race only while it runs)
-  const sim = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.resume();
-    requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); res(); })); }), t);
+  // step the race (paused, on autopilot), the HUD after it and two drawn frames. The race stays paused and is the test mode's (the same in
+  // every run): resumed for the two frames it ran on by as much as the machine drew them, every run another one, and on the CI a long
+  // safety car once left every rival home before the yellow flag's part (nobody to stop)
+  const sim = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game; g.pause(); g.sim(t, true); g.hud(t);
+    requestAnimationFrame(() => requestAnimationFrame(res)); }), t);
 
-  await startTrack(page, 'rbring');
-  await page.evaluate(() => { window.__game.autoDrive = true; });   // (the autopilot also in the frames drawn between the steps: a slow machine draws longer ones)
+  await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 240000 });
+  T.check('the test mode: a repeatable race', await page.evaluate(() => { window.__game.autoDrive = true; return window.__game.repro && window.__game.repro.seed; }) === +SEME, SEME);   // (the autopilot also to the results, drawn live)
   await sim(30);
 
   // 1. a rival stopped 550 m ahead of the player (put there, at the edge of the road away from the racing line): a yellow flag, the marshal's
@@ -53,7 +56,10 @@ try {
     window.__A = A; window.__zone = { s: A.q.s + 150, t: 99, car: { fl: { stopT: 99 } } }; r.fl.yel.push(window.__zone);
     window.__put = (d) => { const i = T.idx(A.q.s + d), off = T.rl[i] + 1.5; P.place(T.px[i] + T.nx[i] * off, T.pz[i] + T.nz[i] * off, T.hd[i]); if (T.hasElev) P.y = P.py = T.hy[i];
       P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.dist = A.dist + d; P.vx = A.vx; P.vz = A.vz; P.locked = false; };
-    const g = window.__game; g.pause(); window.__put(-14); g.sim(0.1, true); window.__put(9); g.sim(0.05, true); });
+    const g = window.__game; g.pause(); window.__put(-14); g.sim(0.1, true); window.__put(9); g.sim(0.05, true);
+    // (the car whose place is owed is the game's choice: with the field close together the two jumps pass a third car as well, and holding
+    // the wrong one let that one drive past by itself, "MESTO VRNJENO" and no penalty)
+    const o = P.fl && P.fl.owe; if (o) window.__A = o.car; });
   await sim(0.1);
   const p1 = await hud();
   T.check('overtaking under the yellow flag: the countdown on the HUD, the rule told', /^on owe:VRNI MESTO · (9|10)$/.test(p1.flag) && /Spusti ga nazaj pred sabo v 10 sekundah/.test(p1.toast), JSON.stringify(p1));
@@ -62,7 +68,7 @@ try {
   // over the next seconds, and on a slow machine (the CI) past the autopilot again: "MESTO VRNJENO" and no penalty)
   const simHeld = (t) => page.evaluate((t) => new Promise(res => { const g = window.__game, A = window.__A; g.pause();
     for (let u = 0; u < t - 1e-9; u += 0.05) { A.vx = A.vz = 0; A.inThr = 0; A.locked = true; g.sim(0.05, true); }
-    A.vx = A.vz = 0; A.inThr = 0; g.resume(); requestAnimationFrame(() => requestAnimationFrame(() => { g.pause(); res(); })); }), t);
+    A.vx = A.vz = 0; A.inThr = 0; g.hud(t); requestAnimationFrame(() => requestAnimationFrame(res)); }), t);
   let p2 = null; for (let k = 0; k < 12; k++) { await simHeld(1); p2 = await hud(); if (p2.pen) break; }
   T.check('... not given back: "KAZEN +5 s"', p2.pen === 5 && /KAZEN \+5 s/.test(p2.msg), JSON.stringify(p2));
   await page.evaluate(() => { const g = window.__game, F = g.race.fl; F.yel = F.yel.filter(y => y !== window.__zone); window.__A.locked = false; g.pause(); for (let k = 0; k < 150 && g.phase === 'racing'; k++) g.sim(2, true); g.resume(); });   // (the made-up zone gone)
