@@ -178,7 +178,7 @@
     const g = new THREE.BufferGeometry(), X = rockTex(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); g.computeVertexNormals(); wideAttr(g);
     const mat = new THREE.MeshLambertMaterial({ map: A.vrGritTex(), vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     // the ground's own stones (STONY) go on under the gravel's thin edge and lie pressed in flat where the tyres have packed it
-    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
+    mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.h };
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;').replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_MAP
   vec2 ghP = vUv * 10.0;   // metres: x, -z
@@ -638,7 +638,13 @@
     rubble(e4, n, GRUS, R, 1000, 0.03, 0.17, 0.52, (u, v) => 0.25 + 0.75 * ss(0.4, 0.62, h8(u, v) * 0.6 + h20(u, v) * 0.4));
     for (let k = 0; k < n * n; k++) mr += e4[k * 4] / (n * n); for (let k = 0; k < n * n; k++) e4[k * 4] = A.clamp(e4[k * 4] + 0.45 * 255 - mr, 0, 255);
     debris(e4, n, GRUS, A.rng(4195), (u, v) => 0.3 + 0.7 * ss(0.35, 0.65, h8(u, v) * 0.6 + h20(u, v) * 0.4));
-    return (GT = { t: mk(d, n, n), g: mk(e4, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
+    // two look-ups in one (1. 1.). h: the debris with its height 3.4 cm towards the day's sun beside it (r, for LIFT). In the two channels of g that the road's edge does
+    // not read: ghT's soft noise and the same noise 0.0317 of the tile further on (the runnels of the canyon's wall).
+    const e5 = new Uint8Array(n * n * 4);
+    for (let k = 0; k < n * n; k++) { const i = k % n, j = k / n | 0, a = (i + n - 2) % n, b = (i + n - 1) % n, q = (j + 1) % n * n, r = (j + 2) % n * n, h = (x) => e4[x * 4 + 3];
+      e5[k * 4] = 0.313 * h(q + a) + 0.107 * h(q + b) + 0.432 * h(r + a) + 0.148 * h(r + b) + 0.5; e5[k * 4 + 1] = e4[k * 4 + 1]; e5[k * 4 + 3] = h(k); }
+    for (let k = 0; k < n * n; k++) { const i = k % n; e4[k * 4 + 1] = d[k * 4 + 2]; e4[k * 4 + 3] = d[(k - i + (i + 16) % n) * 4 + 2]; }
+    return (GT = { t: mk(d, n, n), g: mk(e4, n, n), h: mk(e5, n, n), s: mk(e, 512, 1), w: mk(w, 1024, 1) });
   }
   /* The shared ground material (js/world-pikes.js pkGroundMat, untouched) with this track's rock on top; sk: the skin's own variant (its beds are in its
      vertex colours and its steps), else the terrain and the verge. Never cameraPosition here (Lambert in r128 keeps it at 0). */
@@ -671,7 +677,7 @@
     g.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(I) : I, 1));
   }
   /* What is too small to be seen from afar is not drawn there: every triangle carries the size of its stone or plant (SIZE while it is laid out, 1e9 = always
-     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels). */
+     drawn), a chunk's triangles lie from the largest to the smallest, and its draw range ends where the size falls below FAR of the distance (about two pixels; the lowest step draws fewer pixels, there it is twice FAR). */
   let SIZE = 1e9; const FAR = 0.0044;
   function bySize(c) {
     const n = c.z.length / 3, o = Array.from({ length: n }, (_, i) => i).sort((a, b) => c.z[b * 3] - c.z[a * 3] || a - b), out = {};
@@ -679,8 +685,8 @@
     return out;
   }
   function byDist(m, z) {
-    if (!(z[z.length - 1] < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length;
-    m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * FAR; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim) a = k + 1; else b = k; } m.geometry.setDrawRange(0, a * 3); };
+    if (!(z[z.length - 1] < 1e9)) return; const B = m.geometry.boundingSphere, n = z.length, far = World.api.LOD.tier > 0 ? FAR : 2 * FAR;
+    m.onBeforeRender = (r, sc, cam) => { const lim = Math.max(0, cam.position.distanceTo(B.center) - B.radius) * far; let a = 0, b = n / 3; while (a < b) { const k = (a + b) >> 1; if (z[k * 3] >= lim) a = k + 1; else b = k; } m.geometry.setDrawRange(0, a * 3); };
   }
   const GSAT = '0.76';   // the ground's colour nearer the satellite's (docs/proge/ghoufi-raziskava.md: 2 to 9 too saturated)
   // a face turned from the sun gets no direct light: its shadow need not be looked up (the same picture, a good part of the time of the canyon's shaded slopes)
@@ -696,8 +702,9 @@
   ghR = mix( ghR, ghV * ( 0.9 + 0.3 * ghA.b ), 0.6 * smoothstep( 0.42, 0.3, ghA.r ) );   // (blown sand lies in the joints)
   diffuseColor.rgb = mix( diffuseColor.rgb, ghR * ( 0.55 + 0.9 * ghRu.g ), ghK );
   diffuseColor.rgb = mix( diffuseColor.rgb, ghV * vec3( 1.06, 1.07, 1.08 ) * ( 0.42 + 1.16 * ghRu.g ), ghEs );   // (the loose stones, a little paler and greyer than the earth, lie on the slabs too)`;
-  // (how much of the sun's light a stone's side gets more than the level earth: its height here less that 3.4 cm towards the sun, ghTo; ghRe the sun's slant)
-  const LIFT = `( max( ghRu.a, ghEl ) - max( texture2D( ghG0, ghEp + ghTo * 0.0046, ${LB} ).a, ghEl ) ) * 1.15 * min( ghRe, 1.5 ) * ghNo`;
+  // (how much of the sun's light a stone's side gets more than the level earth: its height here less that 3.4 cm towards the day's sun (ghRu.r), turned round when the
+  // sun (ghTo) stands on the other side; ghRe the sun's slant)
+  const LIFT = `( max( ghRu.a, ghEl ) - max( ghRu.r, ghEl ) ) * dot( ghTo, vec2( -0.741, 0.671 ) ) * 1.15 * min( ghRe, 1.5 ) * ghNo`;
   // the wind's ripples the shared relief (js/vzmetenje.js) draws beside the road are dunes' ones; this ground is stony: a third of them is left to be seen
   const CALM = '\n#define uVzK ( uVzK * 0.3 )';
   function rockMat(m, sk) {
@@ -705,8 +712,8 @@
     m.onBeforeCompile = (sh, r) => {
       f0(sh, r);
       const mean = ((/pkG = mix\( pkG, mix\( pkR, ([\d.]+)/.exec(sh.fragmentShader) || [])[1]) || '0.9';
-      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; sh.uniforms.ghG0 = { value: X.g }; if (!sk) sh.uniforms.ghZ = { value: X.w };
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + CALM + '\nuniform sampler2D ghT; uniform sampler2D ghS; uniform sampler2D ghG0;' + (sk ? '' : ' uniform sampler2D ghZ;') + ' varying vec2 vGh; varying vec2 vGo;')
+      sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghS = { value: X.s }; sh.uniforms.ghG0 = { value: X.h }; if (!sk) { sh.uniforms.ghZ = { value: X.w }; sh.uniforms.ghGw = { value: X.g }; }
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n#define GHSUN vec3( -0.496, 0.744, -0.449 )\n#define GHSAT ' + GSAT + CALM + '\nuniform sampler2D ghT; uniform sampler2D ghS; uniform sampler2D ghG0;' + (sk ? '' : ' uniform sampler2D ghZ; uniform sampler2D ghGw;') + ' varying vec2 vGh; varying vec2 vGo;')
         .replace('clamp( 1.0 + pkE, 0.4, 1.7 )', 'clamp( 1.0 + pkE, 0.12, 2.2 )')
         .replace(...SUNLIT)
         .replace('vec4 pkT = texture2D( map, vUv );', `  vec3 ghN = normalize( ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz );
@@ -742,8 +749,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     // along the wall) wear the beds back unevenly, so that no bed runs along the wall like a line on a map.
     bool ghAl = abs( ghN.x ) < abs( ghN.z ); vec2 ghGu = vec2( 0.5, 0.0 );
     if ( ghM < 0.99 ) {
-      vec2 ghGa = vec2( ghAl ? ghP.x : ghP.y + 3.7, vPkY / 4.15 ) / 41.0; ghGu.x = texture2D( ghT, ghGa, ${LB} ).b;
-      ghGu.y = ghGu.x - texture2D( ghT, ghGa + vec2( 0.0317, 0.0 ), ${LB} ).b; }
+      ghGu = texture2D( ghGw, vec2( ghAl ? ghP.x : ghP.y + 3.7, vPkY / 4.15 ) / 41.0, ${LB} ).ga; ghGu.y = ghGu.x - ghGu.y; }
     float ghH = vPkY + ( ghB.b - 0.5 ) * 2.6 + ( ghC.b - 0.5 ) * 1.8 + ( ghA.b - 0.5 ) * 1.4 + ( ghGu.x - 0.5 ) * 3.0 + ( ghF - 0.5 ) * 0.5;
     vec4 ghD = texture2D( ghZ, vec2( ghH / ${BEDP.toFixed(1)}, 0.5 ) );
     ghD.g *= ( 0.04 + 0.96 * smoothstep( 0.38, 0.52, ghC.b * 0.3 + ghA.b * 0.3 + ghGu.x * 0.4 ) ) * ( 1.0 - ghM ) * ( 1.0 - smoothstep( 0.7, 0.88, ghN.y ) );   // (a bed comes and goes along the slope)
@@ -1005,7 +1011,7 @@ ${EARTH}${sk ? '\n  pkSt *= 1.0 - smoothstep( 0.46, 0.74, ghN.y );   // (a leani
     const X = rockTex(), grit = World.api.vrGritTex(); let mat = null, n = 0;
     ctx.root.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshLambertMaterial || m.map !== grit || m.polygonOffset || o.userData.stranska) return;
       if (!mat) { mat = m.clone();
-        mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.g };
+        mat.onBeforeCompile = (sh) => { sh.uniforms.ghT = { value: X.t }; sh.uniforms.ghG0 = { value: X.h };
           sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D ghT; uniform sampler2D ghG0; varying vec2 vGh;' + CALM).replace(SUNLIT[0], SUNLIT[1] + ' ghRl *').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
   float ghRl = 1.0;
 #ifdef USE_MAP
