@@ -1708,7 +1708,7 @@ const Render = (function () {
     const g = new GB(), still = W.deliW && hi ? new GB() : null, st = W.style, TY = W.tyre || [0.065, 0.065, 0.07], TY2 = [Math.min(1, TY[0] * 1.9 + 0.03), Math.min(1, TY[1] * 1.9 + 0.03), Math.min(1, TY[2] * 1.9 + 0.03)];
     const RIM = W.rim || ({ std: [0.62, 0.63, 0.66], deep: [0.74, 0.75, 0.78], wire: [0.8, 0.81, 0.84], retro: [0.84, 0.85, 0.88], knob: [0.56, 0.57, 0.6], truck: [0.86, 0.86, 0.84], monster: [0.7, 0.71, 0.74], slick: [0.22, 0.22, 0.24], kart: [0.78, 0.66, 0.3] })[st];
     const DK = [RIM[0] * 0.3 + 0.02, RIM[1] * 0.3 + 0.02, RIM[2] * 0.3 + 0.025], CAP = W.cap || [Math.min(1, RIM[0] * 1.15), Math.min(1, RIM[1] * 1.15), Math.min(1, RIM[2] * 1.15)];
-    const S = hi ? (dual ? 12 : 16) : (dual ? 8 : 10), WALL = [0.9, 0.9, 0.88], N = hi && W.seg ? W.seg : S, kq = N / S, TAU = Math.PI * 2;   // (N: the round tyre's segments, look.wheels.seg)
+    const S = hi ? (dual ? 12 : 16) : (dual ? 8 : 10), WALL = [0.9, 0.9, 0.88], STUD = [0.8, 0.82, 0.86], N = hi && W.seg ? W.seg : S, kq = N / S, TAU = Math.PI * 2;   // (N: the round tyre's segments, look.wheels.seg)
     const rimK = W.rimK || { std: 0.64, deep: 0.68, wire: 0.72, retro: 0.6, knob: 0.5, truck: 0.62, monster: 0.46, slick: 0.68, kart: 0.56 }[st];
     const p = (a, z, rr) => [Math.cos(a) * rr, Math.sin(a) * rr, z];
     // the dish behind the spokes: dark wherever spokes must show against it (light spokes on a dark dish: alloys, deep dishes, wire wheels);
@@ -1726,6 +1726,16 @@ const Render = (function () {
           g.quadO(p(a0, zi + sh, rk), p(a0, zo - sh, rk), p(a1, zo - sh, rk), p(a1, zi + sh, rk), knob && !hiK ? TY2 : TY, [0, 0, zc]);   // the tread (knobbly: the blocks stand proud in turn)
           if (sh) { g.quadO(p(a0, zo - sh, rk), p(a0, zo, r * 0.955), p(a1, zo, r * 0.955), p(a1, zo - sh, rk), TY, [0, 0, zc]); g.quadO(p(a0, zi + sh, rk), p(a0, zi, r * 0.955), p(a1, zi, r * 0.955), p(a1, zi + sh, rk), TY, [0, 0, zc]); }
           if (knob && full) g.quadO(p(a1, zi, r * 0.93), p(a1, zo, r * 0.93), p(a1, zo, r), p(a1, zi, r), TY, p(hiK ? a1 - 0.1 : a1 + 0.1, zc, r * 0.97));   // (a block's end)
+          if (W.stud && hiK) {   // (studded tyres, docs/gume-spice.md: small metal studs in the raised blocks, 12 mm across and 10 mm proud of the tread (half as large again as a rally ice tyre's, to be seen), scattered (one to a cell of the block, each off its cell's centre by its own amount: no straight rows); hi twelve little spikes a block (twins nine), the far one four flat glints)
+            const da = a1 - a0, n = hi ? 3 : 2, m = hi && !dual ? 4 : n, e = Math.min(hi ? 0.006 : 0.009, wd * 0.045), cm = Math.cos(da / 2), hs = (k) => ((k * 2654435761) >>> 0) / 4294967296;
+            for (let j = 0; j < m * n - (hi && st === 'slick' ? 1 : 0); j++) {   // (the race slick's centre-lock rim is the heaviest: eleven a block, the wheel within the parts' 600 triangles)
+              const u = j % m, v = (j - u) / m, k = i * 31 + j * 7 + (rear ? 3 : 0), fa = (u + 0.5 + (hs(k + 1) - 0.5) * 0.7) / m, fz = (v + 0.5 + (hs(k + 2) - 0.5) * 0.7) / n - 0.5;
+              const am = a0 + da * (0.08 + fa * 0.84), z = zc + wd * fz * 0.84, rs = r * cm / Math.cos(am - a0 - da / 2), ea = e / rs, T = p(am, z, rs + (hi ? 0.0098 : 0.0045)), ins = p(am, z, rs * 0.9);   // (rs: the flat block's face under the stud)
+              const A = p(am - ea, z - e * 0.58, rs - 0.001), B = p(am + ea, z - e * 0.58, rs - 0.001), Cc = p(am, z + e * 1.15, rs - 0.001);
+              if (hi) { g.triO(A, B, T, STUD, ins); g.triO(B, Cc, T, STUD, ins); g.triO(Cc, A, T, STUD, ins); }
+              else g.triO(p(am - ea, z - e * 0.58, rs + 0.0045), p(am + ea, z - e * 0.58, rs + 0.0045), p(am, z + e * 1.15, rs + 0.0045), STUD, ins);
+            }
+          }
           const ro = sh ? r * 0.955 : rk;
           if (outer && st === 'retro') { const rw = r * 0.82; g.quadO(p(a0, zo, ro), p(a0, zo, rw), p(a1, zo, rw), p(a1, zo, ro), TY, out); g.quadO(p(a0, zo + 0.002, rw), p(a0, zo + 0.002, rr * 1.06), p(a1, zo + 0.002, rr * 1.06), p(a1, zo + 0.002, rw), WALL, out); }   // (a white wall: a band inside the black rim of the tyre)
           else g.quadO(p(a0, zo, ro), p(a0, zo, rr * 1.06), p(a1, zo, rr * 1.06), p(a1, zo, ro), TY, out);   // the outer sidewall

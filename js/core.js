@@ -2670,7 +2670,8 @@ const Core = (function () {
     // on each surface: its points (the garage's, 0 the stock road tyre's) DELI_TYRE_K of a per cent each, deliTyre)
     if (e.lower) car.dLower = e.lower;
     if (e.tint) car.dTint = e.tint;
-    if (e.tyre) { const g = (v) => clamp(1 + (v || 0) / 100 * DELI_TYRE_K, 0.6, 1.5); car.dTy = { dry: g(e.tyre.dry), wet: g(e.tyre.wet), snow: g(e.tyre.snow), gravel: g(e.tyre.gravel), winter: 0 }; }
+    if (e.tyre) { const g = (v) => clamp(1 + (v || 0) / 100 * DELI_TYRE_K, 0.6, 1.5); car.dTy = { dry: g(e.tyre.dry), wet: g(e.tyre.wet), snow: g(e.tyre.snow), gravel: g(e.tyre.gravel), winter: 0 };
+      if (e.tyre.ice != null) car.dTy.ice = clamp(1 + e.tyre.ice / 100 * DELI_TYRE_K, 0.6, 2); }   // (studded tyres only, docs/gume-spice.md: their studs' grip on ice; no other tyre has the field)
     const M = Object.assign({}, car.m, { mass: Math.max(car.m.mass * 0.5, car.m.mass + e.kg), kw: car.m.kw * Math.max(0.5, 1 + e.power) });
     M.Tmax = M.kw * 1000 / (M.redline * TAU / 60 * tqShape(1.0));
     if (e.kmh) {
@@ -2784,7 +2785,7 @@ const Core = (function () {
     c.dirt0 = v(cond.clean);
   }
   function deliTyre(T, sf, trk, wet, X) {
-    if (T.winter || (trk.snowK && (sf === 5 || sf === 6))) return T.snow;
+    if (T.winter || (trk.snowK && (sf === 5 || sf === 6))) return T.winter === 2 && !LOOSE[sf] ? T.ice : T.snow;   // (2: studded tyres on a track of ice, Race: their studs' grip on the ice itself, the tread's in the snow beside it)
     if (LOOSE[sf]) return T.gravel;
     const w = clamp((1 - wet / X.k) / DELI_W0 + X.w, 0, 1); return T.dry + (T.wet - T.dry) * w;
   }
@@ -8768,7 +8769,11 @@ const Core = (function () {
       if (opts.chars) this.chr = { q: [] };   // the characters' events for the game ({ k, c }, taken by it): 'mistake' (under pressure), 'duel' and 'duelEnd' (with the player)
       // winter (opts.winter): cold tarmac grips less (x COLD.road), a gravel road packed with snow much less (x COLD.snow): on every car's grip, its brakes and the AI's profile
       this.cold = track.def.ice ? { gk: COLD.ice, mk: 0, rk: 0 } : { gk: opts.winter ? (track.def.roadSurface === 'makadam' ? COLD.snow : COLD.road) : 1, mk: opts.winter && track.sf ? COLD.snow / COLD.road : 0, rk: opts.winter && track.def.roadSurface === 'makadam' ? 0 : 1 };   // (in an object: the golden references digest only the plain fields; mk: a stage of tarmac and gravel, its gravel's grip on top of the tarmac's)
-      if (opts.winter || track.def.ice) for (const c of this.cars) if (c.dTy) c.dTy.winter = 1;   // (the garage's tyres on a winter's road: their snow grip)
+      // studded tyres (docs/gume-spice.md; car.dTy.ice: only theirs): when the player has them on a winter's road or on ice, the rivals have them too
+      // (the race stays fair; no rival has any without them); on a track of ice their studs' grip (winter 2), the AI's profile as much quicker (cold.tk)
+      if (opts.winter || track.def.ice) { const P = this.player, T = P && !P.net && !P.netOf && P.dTy && P.dTy.ice ? P.dTy : null;
+        if (T) { for (const c of this.cars) if (c !== P && !c.net && !c.netOf && !c.dTy) c.dTy = Object.assign({}, T); this.cold.tk = track.def.ice ? T.ice : T.snow; } }
+      if (opts.winter || track.def.ice) for (const c of this.cars) if (c.dTy) c.dTy.winter = track.def.ice && c.dTy.ice ? 2 : 1;   // (the garage's tyres on a winter's road: their snow grip)
       this.rain = 0; this._wet(opts.rain);
       // tyres and a changing weather (opts.tyres; opts.weather = { at, dur, to }: the rain goes from opts.rain to `to` over dur s from race time
       // at). The water on the road follows the rain (wet in about a minute, dry in about four, the racing line twice as fast); a car's grip
@@ -9008,6 +9013,7 @@ const Core = (function () {
       const wM0 = CSK.aiWmax;
       let latA0 = opts.aiLatA || CSK.aiLatA, brA0 = opts.aiBrakeA || CSK.aiBrakeA;
       if (w < 1) { latA0 *= w; brA0 *= this.wxB; }   // (the brakes as the cars': the weather's share of them, Car.stepCS)
+      if (this.cold.tk) { latA0 *= this.cold.tk; brA0 *= 0.55 + 0.45 * this.cold.tk; }   // (the rivals on studded tyres: their grip, and the brakes as the cars' (Car.stepCS: softened))
       const WT = tezaOf(opts.teza), kB = WT ? WT.brk : 1;
       if (WT) { latA0 *= WT.grip; brA0 *= WT.brk; }   // (Teža vozil: heavier cars, their grip and brakes: TEZA)
       // (a mixed stage in winter: its snowy gravel's share on top of the tarmac's, without the rain's share of the grip and of the brakes: snow on snow, as the cars' wheels)
