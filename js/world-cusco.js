@@ -87,6 +87,16 @@
     for (let i = 0; i < poly.length; i++) g.triO(c, poly[i], poly[(i + 1) % poly.length], col, inside, edge, edge);
   }
 
+  // the same stone near the road (HIGH): a flat face pushed out of the wall, a rounded rim down into the joint, every stone tipped a little its own way
+  function blok(g, poly, ctr, out, col, R) {
+    const n = poly.length, d = 0.07 + 0.14 * R(), inside = [ctr[0] - out[0] * 3, ctr[1], ctr[2] - out[2] * 3], tx = -out[2], tz = out[0], ta = (R() - 0.5) * 0.3, tb = 0.34 + (R() - 0.5) * 0.24;
+    const N = (a, b) => { const v = [out[0] + tx * (a + ta), tb + b, out[2] + tz * (a + ta)], m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; }, sh = (k) => [col[0] * k, col[1] * k, col[2] * k * 0.99];
+    const I = poly.map(q => { const e = [q[0] - ctr[0], q[1] - ctr[1], q[2] - ctr[2]], l = Math.hypot(e[0], e[1], e[2]) || 1, k = 1 - Math.min(0.4, 0.15 / l), a = (e[0] * tx + e[2] * tz) / l, b = e[1] / l;
+      return [[ctr[0] + e[0] * k + out[0] * d, ctr[1] + e[1] * k, ctr[2] + e[2] * k + out[2] * d], N(0.22 * a, 0.2 * b), N(1.1 * a, 0.95 * b)]; });
+    const c = [ctr[0] + out[0] * (d + 0.04), ctr[1], ctr[2] + out[2] * (d + 0.04)], c1 = sh(1), c2 = sh(0.96), c3 = sh(0.42), nc = N(0, 0);
+    for (let i = 0; i < n; i++) { const a = I[i], b = I[(i + 1) % n]; g.triON(c, a[0], b[0], nc, a[1], b[1], inside, c1, c2, c2); g.quadON(a[0], b[0], poly[(i + 1) % n], poly[i], a[1], b[1], b[2], a[2], inside, c2, c2, c3, c3); }
+  }
+
   // a wall's end: the quad (front foot, front top, back top, back foot) laid in courses of stones, the joints slanted a little
   function endCap(g, f0, f1, b1, b0, out, big, ston, R) {
     const H = f1[1] - f0[1], P = (u, v) => { const lo = [lerp(f0[0], b0[0], u), lerp(f0[1], b0[1], u), lerp(f0[2], b0[2], u)], hi = [lerp(f1[0], b1[0], u), lerp(f1[1], b1[1], u), lerp(f1[2], b1[2], u)];
@@ -128,6 +138,29 @@
     for (const v of V) v.top0 = v.top;   // (the model's)
     for (const v of [V[0], V[n - 1]]) v.top = Math.min(v.top, v.foot + 0.7 + 1.3 * W.h);   // (an end over a falling bank goes down with it: the third wall's, by the road)
     return { n, seg, V };
+  }
+
+  /* the walls' stone, for the track's own wall and for the loaded model: dark streaks of rain water down the face, lichen and wear by place
+     (without it every stone is one plain tone) */
+  function zidMat(tex) {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.userData.noVz = true;
+    m.onBeforeCompile = (sh) => { sh.uniforms.uCuN = { value: tex };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vZp;\nvarying vec3 vZn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvZp = position; vZn = normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCuN;\nvarying vec3 vZp;\nvarying vec3 vZn;').replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec2 zQ = abs( vZn.y ) > 0.75 ? vZp.xz : abs( vZn.x ) > abs( vZn.z ) ? vZp.zy : vZp.xy;
+    vec3 zA = texture2D( uCuN, zQ * 0.093 ).rgb - 0.5, zB = texture2D( uCuN, zQ.yx * 0.41 + 0.31 ).rgb - 0.5, zC = texture2D( uCuN, zQ * vec2( 0.21, 0.031 ) + 0.6 ).rgb - 0.5;
+    float zT = smoothstep( 0.02, 0.26, zC.r + 0.4 * zB.r ) * step( abs( vZn.y ), 0.75 ), zL = smoothstep( 0.1, 0.2, zB.g + 0.5 * zA.g ), zR = smoothstep( 0.12, 0.24, zB.b + 0.6 * zA.b );
+    diffuseColor.rgb *= ( 0.9 + 0.5 * zA.r + 0.55 * zB.r ) * mix( vec3( 1.0 ), vec3( 0.66, 0.67, 0.69 ), zT ) * mix( vec3( 1.0 ), vec3( 1.14, 1.15, 1.08 ), zL ) * mix( vec3( 1.0 ), vec3( 1.0, 0.93, 0.8 ), 0.6 * zR );
+  }`); };
+    m.customProgramCacheKey = () => 'cuZid'; return m;
+  }
+  // the loaded model: the weathered stone, and without its third wall (there its stones look uphill and its plain back to the road: wall() draws it the right way round)
+  function model(lod, mat) {
+    const L = WALLS[2].p, dalec = (x, z) => { let m = 1e9; for (let k = 0; k + 3 < L.length; k += 2) { const dx = L[k + 2] - L[k], dz = L[k + 3] - L[k + 1], t = clamp(((x - L[k]) * dx + (z - L[k + 1]) * dz) / (dx * dx + dz * dz), 0, 1); m = Math.min(m, Math.hypot(x - L[k] - dx * t, z - L[k + 1] - dz * t)); } return m; };
+    lod.traverse(o => { if (!o.isMesh) return; o.material = mat; const g = o.geometry, q = g.attributes.position, ix = g.index; if (!ix) return;
+      const B = new Uint8Array(q.count); for (let i = 0; i < q.count; i++) B[i] = dalec(q.getX(i) + CX, q.getZ(i) + CZ) < 8 ? 1 : 0;
+      g.setIndex(new THREE.BufferAttribute(ix.array.filter((_, i) => { const k = i - i % 3; return !(B[ix.array[k]] && B[ix.array[k + 1]] && B[ix.array[k + 2]]); }), 1)); });
   }
 
   /* the earth the walls hold: level behind the coping, then running out to the natural ground, and heaped against both ends of each wall (the height
@@ -174,7 +207,8 @@
     const m = new THREE.Mesh(g, ctx.out.ground.children[0].material); m.name = 'cuNasip'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); ctx.root.add(m);
   }
 
-  function wall(g, W) {
+  function wall(g, W, own) {
+    const kamen = own && !NIZKA ? blok : stone;
     const R = rng(W.seed * 31 + 7), { n, seg, V } = profil(W);
     const ston = () => { const t = 0.56 + R() * 0.16, w = (R() - 0.5) * 0.05, q = R() < 0.12 ? -0.08 : 0; return [t + 0.03 + w + q, t + 0.01 + q, t - 0.04 - w * 0.5 + q]; };
     const cope = [0.6, 0.58, 0.53], grass = [0.46, 0.5, 0.3], earth = [0.4, 0.38, 0.3];
@@ -207,12 +241,21 @@
           const um = (u0t + u1t + u0b + u1b) / 4, ctr = at(um, (rows[r] + rows[r + 1]) / 2);
           // (a course wholly under the ground at both ends of the stone: not drawn)
           const t = clamp(um / L, 0, 1); if (lerp(A.top, B.top, t) - rows[r] < lerp(A.foot, B.foot, t) - 0.3) { u0t = u1t; u0b = u1b; continue; }
-          stone(g, poly, ctr, out, ston(), R);
+          kamen(g, poly, ctr, out, ston(), R);
           u0t = u1t; u0b = u1b;
         }
       }
       // the coping (a band of flat stones), the terrace behind it, its back down into the ground
       const tA = [A.x, A.top, A.z], tB = [B.x, B.top, B.z], back = (p, Q, w) => [p[0] - Q.mx * w, p[1], p[2] - Q.mz * w];
+      if (own) {   // (the top course: single stones, none as high as the next)
+        for (let u = 0; u < L - 0.01;) { let v = Math.min(L, u + W.big * (0.8 + 1.1 * R())); if (L - v < W.big * 0.5) v = L;
+          const h = 0.04 + 0.26 * R() * R(), w = COPE * (0.72 + 0.34 * R()), c = ston(), q = (s, k, y) => { const p = at(s, 0), f = clamp(s / L, 0, 1); return [p[0] - lerp(A.mx, B.mx, f) * k, p[1] + y, p[2] - lerp(A.mz, B.mz, f) * k]; }, e = Math.min(0.05, (v - u) * 0.1), m = q((u + v) / 2, w / 2, -1), sh = (k) => [c[0] * k, c[1] * k, c[2] * k];
+          const F0 = q(u + e, -0.06, -0.02), F1 = q(v - e, -0.06, -0.02), T0 = q(u + e, 0, h), T1 = q(v - e, 0, h), K0 = q(u + e, w, h - 0.05), K1 = q(v - e, w, h - 0.05), G0 = q(u + e, w, -0.3), G1 = q(v - e, w, -0.3), up = [0, 1, 0], fr = [out[0] * 0.94, 0.34, out[2] * 0.94];
+          g.quadON(F0, F1, T1, T0, fr, fr, fr, fr, m, sh(0.5), sh(0.5), sh(1), sh(1)); g.quadON(T0, T1, K1, K0, up, up, up, up, m, sh(1), sh(1.03), sh(0.9), sh(0.9));
+          g.quadO(F0, T0, K0, G0, sh(0.62), m); g.quadO(F1, T1, K1, G1, sh(0.62), m); u = v; }
+        if (i === 0 || i === n - 2) { const V0 = i ? B : A, s0 = i ? 1 : -1, f1 = i ? tB : tA, b1 = back(f1, V0, COPE); endCap(g, [f1[0], V0.foot, f1[2]], f1, b1, [b1[0], V0.foot, b1[2]], [s.tx * s0, 0, s.tz * s0], W.big, ston, R); }
+        continue;
+      }
       const cA = back(tA, A, COPE), cB = back(tB, B, COPE), eA = back(tA, A, COPE + TERR), eB = back(tB, B, COPE + TERR);
       g.quadUp(tA, tB, cB, cA, [cope, cope, cope, cope]);
       g.quadUp(cA, cB, eB, eA, [grass, grass, grass, grass]);
@@ -713,7 +756,7 @@
     diffuseColor.rgb = mix( diffuseColor.rgb, cuC, cuK );
   }`;
   function tla(out) {
-    const U = { uCuT: { value: travaTex() }, uCuN: { value: lisaTex() }, uCuZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, niz = NIZKA, grit = API.vrGritTex(), done = new Set(); if (out.ownTex) out.ownTex.push(U.uCuT.value, U.uCuN.value);
+    const U = { uCuT: { value: travaTex() }, uCuN: { value: out.cuLisa || lisaTex() }, uCuZ: { get value() { return out.seasonKey === 'winter' ? 1 : 0; } } }, niz = NIZKA, grit = API.vrGritTex(), done = new Set(); if (out.ownTex) out.ownTex.push(U.uCuT.value, U.uCuN.value);
     const na = (m, ter, krpa) => { if (!m || done.has(m)) return; done.add(m); const prej = m.onBeforeCompile;
       m.onBeforeCompile = (sh, r) => { prej.call(m, sh, r); Object.assign(sh.uniforms, U);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCuP;\nvarying vec3 vCuN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCuP = position; vCuN = normal;');
@@ -741,10 +784,10 @@
       nasadi(ctx, NAS);
       // the landmark: the Blender model (assets/landmarks/cusco.glb, tools/znamenitost/cusco.py: the walls and the foundations, odločitev
       // 7. 12.); the walls drawn here until it has loaded (the fallback; also where fetch is missing)
-      const g = new API.GB(); for (const W of WALLS) wall(g, W);
-      const fm = new THREE.Mesh(g.geometry(), ctx.out.matV); fm.castShadow = fm.receiveShadow = true; fm.matrixAutoUpdate = false; ctx.root.add(fm);
-      ctx.out.landmarkFallback = fm;
-      if (World.znamenitost) World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
+      ctx.out.cuLisa = lisaTex(); const zid = zidMat(ctx.out.cuLisa), plast = (L, own) => { const g = new API.GB(); for (const W of L) wall(g, W, own); const m = new THREE.Mesh(g.geometry(), zid); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; ctx.root.add(m); return m; };
+      plast(WALLS.slice(2), true).name = 'cuZid'; const fm = ctx.out.landmarkFallback = plast(WALLS.slice(0, 2));
+      const nal = World.znamenitost && World.znamenitost.add('cusco', ctx.root, { x: CX, z: CZ, fallback: fm, out: ctx.out, far: 700 });   // (the model ~360 x 560 m, the road 180–440 m from its middle: the near level all the way round, as Hiva)
+      if (nal && nal.then) nal.then(ok => { if (ok && ctx.out.landmark) model(ctx.out.landmark, zid); });
       zasip(ctx, NAS); hise(ctx); luci(ctx); const krpe = mehkeKrpe(ctx); try { API.ownRnd(() => rob(ctx, krpe.kos)); } finally { krpe(); }
       if (World.ext.cuscoDan) World.ext.cuscoDan(ctx);   // the race day beside the road (js/world-cusco-dan.js)
     },
