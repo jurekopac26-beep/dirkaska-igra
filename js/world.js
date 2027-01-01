@@ -871,8 +871,10 @@ const World = (function () {
   // scenery: rows of posts (a fence, its rail drawn in one piece), things joined to something bigger, people (legs under half a body).
   // Instanced trees likewise by their height and the trunk's section. What a world gave the race itself (props) is left alone.
   function p11Svet(o) {
-    if (!T.unf || typeof TRKI_PREDMETI === 'undefined' || !o.root || !T.query) return;
-    const R0 = T.w + (T.unf[0] >= 10 ? Math.max(T.unf[0], 20) + 2.5 : T.unf[0] + 1.5);   // (P22: where the ground beside the road is known, a car's middle goes up to 20 m from the asphalt's edge)
+    if (typeof TRKI_PREDMETI === 'undefined' || !o.root || !T.query || !T.def || T.def.test || T.def.pending || !T.bl || !T.br) return;   // (zamrznjenih prog ne spreminjamo)
+    let R0 = 0; if (T.unf) R0 = T.w + (T.unf[0] >= 10 ? Math.max(T.unf[0], 20) + 2.5 : T.unf[0] + 1.5);   // (P22: where the ground beside the road is known, a car's middle goes up to 20 m from the asphalt's edge)
+    else { for (let i = 0; i < T.N; i++) { if (T.bl[i] > R0) R0 = T.bl[i]; if (T.br[i] > R0) R0 = T.br[i]; } R0 = Math.min(R0, T.w + 30); }   // (ograjena proga: pas med asfaltom in ograjo)
+    const FEN = !T.unf, PIT = FEN && T.def.pit ? (T.def.pit[0] < 0 ? 0 : 1) : -1;
     const CELL = 4, q = {}, props = o.props || (o.props = []);
     // (the cells of the ground within that reach of the road)
     let X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity; for (let i = 0; i < T.N; i++) { const x = T.px[i], z = T.pz[i]; if (x < X0) X0 = x; if (x > X1) X1 = x; if (z < Z0) Z0 = z; if (z > Z1) Z1 = z; }
@@ -881,6 +883,7 @@ const World = (function () {
     const ob_cesti = (x, z) => { const a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); return a >= 0 && b >= 0 && a < GX && b < GZ && celice[b * GX + a] === 1; };
     const doseg = (x, z) => { T.query(x, z, -1, q); if (!(q.i >= 0) || q.k >= 0) return null; const s = q.s - T.startS, L = T.open ? T.finishS - T.startS : T.len; if (T.open && (s < -40 || s > L + 40)) return null;
       const sd = q.d > 0 ? 1 : 0, bar = sd ? q.br : q.bl, rock = T.rock ? T.rock[sd][q.i] : 0; let lim = R0; if (rock > 0) lim = Math.min(lim, rock); if (T.fallAt && T.fallAt[sd][q.i]) lim = Math.min(lim, bar);
+      if (FEN) { lim = Math.min(lim, bar - 0.3); if (sd === PIT && (T.pitAt(q.s) || T.pitLead(q.s) >= 0)) return null; }   // (za ograjo avto ne pride; bokse pustimo pri miru)
       return Math.abs(q.d) < lim ? { d: Math.abs(q.d), i: q.i } : null; };
     const D = typeof OVIRE_DATA !== 'undefined' && OVIRE_DATA.proge, ovire = !!(D && Object.prototype.hasOwnProperty.call(D, T.def.id));   // (there the tall solid things are already listed: js/data/ovire.js)
     const sence = new Set(); for (const e of SHLO) sence.add(e[0]);

@@ -30,6 +30,7 @@ const SC = {
   'chapman-znak': { proga: 'chapman', m: 162, vrsta: 'tabla_1', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-tabla': { proga: 'chapman', m: 2846, vrsta: 'tabla_s', zalet: 24, kmh: 60, casi: [1.0, 1.5, 1.9, 2.8] },
   'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
+  'hakone-drevo': { proga: 'hakone', m: 1027, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a big tree of the general forest: the car stops)
   'ngorongoro-drevesce': { proga: 'ngorongoro', m: 1077, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.6, 2.1, 3.0] },   // (a small tree of the world's own planting, one of an instanced lot)
   'killar-znak': { proga: 'killar', m: 466, vrsta: 'tabla_1', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
@@ -82,7 +83,7 @@ function run(o) {
   const inp = { thr: 0.35, brk: 0, st: 0 };
   const one = () => g.sim(STEP, false, inp.st, inp.thr, inp.brk);
   const draw = (dt) => Render.frame(dt, 1, P, 'chase', {});
-  const nums = () => { const q = T.query(P.x, P.z, P.q ? P.q.i : i0, {}); return { kmh: +(Math.hypot(P.vx, P.vz) * 3.6).toFixed(1), od_sredine: +q.d.toFixed(2), do_cilja: +Math.hypot(P.x - X, P.z - Z).toFixed(2), y: +(P.y || 0).toFixed(2), skoda: P.dmg ? +(P.dmg.total || P.dmg.sum || 0).toFixed(3) : null, predmetov: R.props ? R.props.length : 0, budnih: R.props ? R.props.filter(b => !b.sleep && !b.dead).length : 0 }; };
+  const nums = () => { const q = T.query(P.x, P.z, P.q ? P.q.i : i0, {}); return { kmh: +(Math.hypot(P.vx, P.vz) * 3.6).toFixed(1), od_sredine: +q.d.toFixed(2), do_cilja: +Math.hypot(P.x - X, P.z - Z).toFixed(2), y: +(P.y || 0).toFixed(2), skoda: typeof P.dmg === 'number' ? +P.dmg.toFixed(3) : null, predmetov: R.props ? R.props.length : 0, budnih: R.props ? R.props.filter(b => !b.sleep && !b.dead).length : 0 }; };
   const set = () => { P.x = ax; P.z = az; P.h = Math.atan2(dz, dx); P.vx = dx * v; P.vz = dz * v; if ('yawRate' in P) P.yawRate = 0; if ('w' in P) P.w = 0; };
   // settle: the car held on its line for a moment (the camera comes round behind it), then released
   for (let k = 0; k < 90; k++) { set(); one(); if (k % 6 === 5) draw(6 * STEP); }
