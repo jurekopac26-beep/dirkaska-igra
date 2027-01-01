@@ -5,6 +5,7 @@
 //   - the railing of the bridge over the Kishi Almaty (js/world-medeu.js mostovi, 0.4 m outside the barrier's line);
 //   - the mapped guard rails and the walls beside the road behind the dam (js/world-medeu-resnica.js RAILS and BYROAD), 1.9 m past the barrier's
 //     line: only the lengths drawn (WALLED: where another road or something else stands in the way the world leaves them out);
+//     Beside the old road the rail stands between the two roads (RAIL_NEAR there): the line is its face, and the old road's mouth before it is open;
 //   - the concrete parapet along the dam's downstream edge (js/world-medeu.js DAM_N), its road side: only the lengths drawn (PARAPET);
 //   - the walls of the houses (def.bld, clear of the barrier's line by 1.5 m, as the world places them).
 // The open pavilions (a roof on posts), parked cars, benches and trees hold nothing, as before. The line opens outwards at the ends (a rail or a wall
@@ -22,6 +23,7 @@ const C = loadCore(), T = new C.Track(C.TRACKS.find(d => d.id === 'medeu')), S0 
 const world = fs.readFileSync(path.join(ROOT, 'js/world-medeu.js'), 'utf8');
 const read = (re, what) => { const m = re.exec(world); if (!m) throw new Error(`js/world-medeu.js: ${what} is not where it was`); return JSON.parse(m[1]); };
 const BRIDGES = read(/mostovi: (\[\[[\d, ]+\]\]),/, 'the bridge'), DAM = read(/const DAM_N = (\[[^\]]+\]);/, "the dam's edge");
+const NEAR = JSON.parse(/const RAIL_NEAR = (\[\[.*\]\]);/.exec(fs.readFileSync(path.join(ROOT, 'js/world-medeu-resnica.js'), 'utf8'))[1]);
 // [side, from, to] in metres after the start line, as measured in the world built (tests/lib/svet.js, 31. 12. 2026)
 const WALLED = [[-1, 2074, 2086], [-1, 2136, 2176], [-1, 2188, 2232], [-1, 2392, 2416], [-1, 2948, 2976], [-1, 3074, 3084], [-1, 3104, 3332], [1, 3058, 3306]];
 const PARAPET = [[2520, 2658], [2676, 2742], [2768, 2832]];
@@ -41,6 +43,9 @@ for (const k of [0, 1]) {
     else if (WALLED.some(([sd, a, b]) => (sd > 0 ? 1 : 0) === k && m >= a && m <= b)) B[k][j] = bar(k, s) + 1.9;
   }
   ease(R[k], 1, k, 3.5); ease(B[k], 1, k, 5.4);
+  if (!k) { const [[a, o0], [b, o1]] = NEAR; let j0 = 0;   // (no easing backwards: the line would close the old road's mouth, where nothing stands)
+    for (let j = 0; j < n; j++) { const m = j * STEP - S0; if (m >= a - 0.1 && m <= b + 0.5) { j0 = j0 || j; B[0][j] = Math.min(B[0][j], o0 + (o1 - o0) * Math.min(1, Math.max(0, (m - a) / (b - a))) - 0.1); } }
+    B[0][j0 - 1] = INF; }
   for (let j = 0; j < n; j++) R[k][j] = Math.min(R[k][j], B[k][j]);
 }
 // the houses and the parapet

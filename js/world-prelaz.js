@@ -64,7 +64,7 @@
       fans: [[0.95, 0.95, 0.95], [0.12, 0.26, 0.62], [0.84, 0.14, 0.14], [0.98, 0.82, 0.12], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.12, 0.14, 0.2], [0.55, 0.62, 0.7]],
       cars: [[0.9, 0.9, 0.88], [0.2, 0.22, 0.25], [0.62, 0.64, 0.66], [0.14, 0.3, 0.55], [0.7, 0.16, 0.12], [0.8, 0.78, 0.72]],
       roofs: [[0.62, 0.36, 0.24], [0.56, 0.32, 0.22], [0.52, 0.5, 0.46], [0.68, 0.44, 0.3]],   // (the island's terracotta tiles, the stone)
-      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7, bkClear: 0.3, bkEven: 1, bkSign: 1, cragSit: 1, bkEnd: 1, wlEnd: 0.5,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub; wlEnd: a wall runs on past its end, lower and lower, till the ground is only that far under the road)
+      sheep: 0, portal: 0, forest: 'med', treeline: 9000, shrubR: 110, bkCap: 4, bkTol: 0.6, bkRock: 0.7, bkClear: 0.3, bkEven: 1, bkSign: 1, cragSit: 1, archSit: 1, bkEnd: 1, wlEnd: 0.5,   // (every wall between the legs at most 4 m, the user's word of 23. 12. 2026: OpenStreetMap has none there; the slope below it steep rock and scrub; wlEnd: a wall runs on past its end, lower and lower, till the ground is only that far under the road)
       far: { lo: [0.44, 0.45, 0.36], hi: [0.64, 0.63, 0.6], dw: [0.3, 0.33, 0.23], snow: 9000, tree: [550, 200], fc: [0.21, 0.27, 0.17], rk: [350, 800], dwb: [0, 150, 900, 650], wet: [0.1, 0.3, 0.48], hz: [0.5, 0.35] },
     },
     // Kotor (Montenegro, the Bay of Kotor): the steep karst slope over the bay under Krstac: pale grey limestone in ribs, slabs and bare
@@ -74,6 +74,7 @@
     // hairpins, only edge lines on the asphalt, no centre line (OpenStreetMap: lane_markings=no; the edges are kept for readability); no hairpin numbers (plates 0: the real road's own run from the bay up, not the game's); the
     // bay below to the north and west (far.wet: the far land's water, deep green-blue), the mountains round it in the sea haze (far.hz)
     kotor: {
+      railLine: [[4978, 4996, -1]],   // (the left side's last 20 m before the finish: a car is held there over the lower leg)
       seed: 4700, bkSmooth: 1, board: 'KOTORSKE SERPENTINE', sub: 'BOKA KOTORSKA', banner: ['KOTOR · NJEGUŠI · CETINJE', '13 SERPENTINA · BOKA KOTORSKA'],
       grass: [0.5, 0.5, 0.36], grassDry: [0.6, 0.57, 0.44], grassLush: [0.36, 0.45, 0.25], shrub: [0.2, 0.27, 0.15],
       rock: [0.63, 0.62, 0.59], rockWarm: [0.67, 0.61, 0.51], lichen: [0.49, 0.49, 0.45], scree: [0.65, 0.64, 0.6],
@@ -140,6 +141,7 @@
       sheep: 0, portal: 0, far: { lo: [0.14, 0.3, 0.12], hi: [0.3, 0.4, 0.24], dw: [0.1, 0.24, 0.1], snow: 9000 },
     },
     koror: {
+      railOut: [[1235, 1273, -1]],   // (the causeway's rail turned out from the road, 38 m: the line there keeps cars from the lagoon, tools/koror-ovire.mjs)
       seed: 7340, board: 'KOROR', sub: 'PALAU', banner: ['KOROR', 'PALAU'], trop: 1,
       grass: [0.28, 0.5, 0.17], grassDry: [0.44, 0.5, 0.24], grassLush: [0.2, 0.46, 0.14], shrub: [0.12, 0.28, 0.1],
       rock: [0.62, 0.6, 0.55], rockWarm: [0.66, 0.6, 0.5], lichen: [0.4, 0.42, 0.36], scree: [0.7, 0.67, 0.6],
@@ -746,6 +748,7 @@
         if (L.railLess) for (const [a, b, sd] of L.railLess) if (sd === side) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) nd[i] = 0;   // (L.railLess, Kanaba's: [from, to (m of the race), side]: no rail there, where the barrier's line folds back inside a hairpin and the rail's end made a hook that caught a car)
         for (let i = 0; i < N; i++) if (noRail[side > 0 ? 1 : 0][i] || (L.view && nearV(i))) nd[i] = 0;   // (L.view: the viewpoints' plots open to the road, their gaps not closed)
       }
+      if (L.railLine) for (const [a, b, sd] of L.railLine) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) need[sd > 0 ? 1 : 0][i] = 1;   // (L.railLine: [from, to (m of the race), side]: the barrier's line holds a car there (def.rock) by the start or the finish too, where the rules above leave the rail out: it is drawn, the line itself does not change)
       return need; };
     const RN = L.hills ? railNeed() : null;
     // def.hillAt (Šipka; the user, 24. 12. 2026: »Tam, kjer je hrib, ni treba, da je ograja, saj avto zapelje v hrib«): [[from, to (m after the start
@@ -778,7 +781,7 @@
     const vProf = (i, side, nsp, fw) => { const bar = side > 0 ? T.br[i] : T.bl[i], e = w, zid = bk[side > 0 ? 1 : 0], sled = (p) => (SL && !(p[2][1] < -0.6 && (zid[i - 1] || zid[i + 1])) ? SL.prof(i, side, p) : p);
       const y = T.hy[i], gAt = (o) => { const q = side * o; return caGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) - y; }, lift = (o, h) => [o, Math.max(h, gAt(o) + 0.05)];
       if (bk[side > 0 ? 1 : 0][i] || kn[side > 0 ? 1 : 0][i]) return [[e + sw, -0.02], [bar + 0.3, -0.04], [bar + 0.42, -0.08], [bar + 0.42, -0.08], [bar + 0.42, -0.08]];   // (a bank down to the leg below, or a bridge: the wall's coping, then the bank or the face)
-      { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return ms; }   // (a side road's mouth: no ditch, the verge at its surface)
+      { const ms = stubVerge(SB, i, side, e + sw, bar); if (ms) return L.mouthOut ? ms.map(([o, h], k) => [o, k > 1 && Math.abs(h + 0.03) < 0.004 ? Math.min(h, gAt(o) + 0.05) : h]) : ms; }   // (a side road's mouth: no ditch, the verge at its surface; L.mouthOut, Porto Moniz: behind the barrier's line, beside that road, on the ground, where it stood at the main road's level up to 0.8 m over it, a green slab on edge)
       if (L.bkTol === 0 && gAt(bar + 0.42) < -L.bkCap) {   // (a retaining wall only L.bkCap high, then a bank out to the ground, at most to the barrier of the leg below)
         const o0 = bar + 0.42, on = (o) => { const q = side * o, n = vrNear(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q); return n.i >= 0 && Math.abs(n.i - i) * T.ds > 40 && n.dd < 0.5; };
         let t = o0 + 0.5; while (t < o0 + 24 && gAt(t) < -L.bkCap - (t - o0) * 0.9 && !on(t + 0.5)) t += 0.5;
@@ -1117,7 +1120,9 @@
       hold(x - nx * L1, z - nz * L1, 0.3); hold(x + nx * L2, z + nz * L2, 0.3);
       if (TB) TB.frame(rowK, i);
       else {
-        box(g, x - nx * L1, y - 0.6, z - nz * L1, 0.6, 7.4, 0.6, hd, postCol); box(g, x + nx * L2, y - 0.6, z + nz * L2, 0.6, 7.4, 0.6, hd, postCol);
+        // (L.archSit, Sa Calobra's: past a hairpin's wall the ground at the outer post is that of the leg below, so the post goes down to it instead of ending in the air)
+        const post = (px, pz) => { const dn = L.archSit ? Math.max(0, y - 0.6 - (caGround(px, pz) - 0.4)) : 0; box(g, px, y - 0.6 - dn, pz, 0.6, 7.4 + dn, 0.6, hd, postCol); };
+        post(x - nx * L1, z - nz * L1); post(x + nx * L2, z + nz * L2);
         const cx = x + nx * (L2 - L1) / 2, cz = z + nz * (L2 - L1) / 2; box(g, cx, y + 6.1, cz, 0.55, 0.65, L1 + L2 + 0.6, hd, beamCol);
         const [v0, v1] = row(rowK); bannerQ(x, y + 4.3, z, T.tx[i], T.tz[i], 12.8, 1.6, v0, v1);
       }
@@ -1383,6 +1388,12 @@
           g.quadO(a, b, c, d, steel, ins); g.quadO(a, b, c, d, steelB, ino);
           if (i % 2 === 0) { const f = L.railDown ? Math.min(-0.35, vergeAt(i, side, bar[i] + 0.26) - 0.15) : -0.35, p = Q(i, f, 0.14); box(g, p[0], p[1], p[2], 0.12, 0.78 - f, 0.12, T.hd[i], postC, null, true); }   // (L.railDown, Canaries: the post down into the drawn ground, the ditch behind the barrier too)
         }
+        // (L.railOut: [from, to (m of the race), side]: the rail's end turned out from the road along the line that holds a car there (T.rock), standing on the ground beside the road; not on the barrier's line: out.barKind stays -1)
+        if (L.railOut) for (const [p, q, sd] of L.railOut) if (sd === side) { const R = T.rock[side > 0 ? 1 : 0], i0 = T.idx(sStart + p), i1 = T.idx(sStart + q);
+          const at = (i, y, e) => { const o = side * (Math.max(R[i], bar[i]) + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; }, low = (i) => { const r = at(i, 0); return Math.min(0, Math.max(-0.5, caGround(r[0], r[2]) - T.hy[i] + 0.3)); };   // (the ground at the joint lies 0.3 m under the road)
+          for (let i = i0; i < i1 && R[i + 1] > 0; i++) { const g = scen.get(T.px[i], T.pz[i]), u = low(i), v = low(i + 1), a = at(i, 0.45 + u), b = at(i + 1, 0.45 + v), c = at(i + 1, 0.8 + v), d = at(i, 0.8 + u); nRail++;
+            g.quadO(a, b, c, d, steel, at(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, at(i, 0.6, -3));
+            if (i % 2 === 0) { const r = at(i, u - 0.35, 0.14); box(g, r[0], r[1], r[2], 0.12, 1.13, 0.12, T.hd[i], postC, null, true); } } }
         // (L.vergeSoft: the rail before a loop and the one after it, each at its own road's height, run on to the corner where they meet: the line the cars are held at)
         if (zanka) for (const [p, q, x, z, yp, yq] of vogal[side > 0 ? 1 : 0]) for (const [i, y] of [[p, yp], [q, yq]]) { if (!nd[i]) continue; const a = Q(i, 0.45), d = Q(i, 0.8), l = Math.hypot(a[0] - x, a[2] - z); if (l < 0.05 || l > 6) continue;
           const g = scen.get(a[0], a[2]), b = [x, y + 0.45, z], c = [x, y + 0.8, z]; g.quadO(a, b, c, d, steel, Q(i, 0.6, 3)); g.quadO(a, b, c, d, steelB, Q(i, 0.6, -3)); box(g, x, y - 0.35, z, 0.12, 1.13, 0.12, T.hd[i], postC, null, true); }
@@ -1705,7 +1716,7 @@
         if (RV() > 0.32) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 36, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.4; if (vrNear(x, z).dd < sz + 0.6 || excluded(x, z, 1) || inLake(x, z) || vrDist(x, z) > Math.min(LOD.cap(90), L.blockFar || Infinity)) continue;   // (L.blockFar: a pass's own reach, Furka's)
         const y = caGround(x, z), sl = caSlope(x, z), c = vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue; hold(x, z, sz * 0.65);
-        const rot = RV() * TAU, [cy, ry] = sit(x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, 0.28, 1.4); rock(naSR(x, z) ? off : noRg(x, z) || scen.get(x, z), x, cy, z, sz * 1.25, ry, sz, rot, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
+        const rot = RV() * TAU, [cy, ry] = sit(x, y + sz * 0.3, z, sz * 1.25, sz, sz, rot, 0.28, 1.4); (L.crag && L.crag(sz * 1.25, x, z) || rock)(naSR(x, z) ? off : noRg(x, z) || scen.get(x, z), x, cy, z, sz * 1.25, ry, sz, rot, vary(rc[Math.floor(RV() * rc.length)], RV, 0.1), RV, 0.28);
       }
       if (L.cragDraws) { RV = rng(L.seed + 81); for (let k = 0, n = L.cragDraws[LOD.tier]; k < n; k++) RV(); }   // (L.cragDraws: the crags' numbers start where they did when the blocks above drew that many: a pass's crags stay where they stood when its ground changed under a few blocks, Gudauri's; by the graphics tier, NIZKA first: the blocks' reach, and with it their draws, is the tier's)
       for (let s = 16; s < T.len - 16; s += 14) for (const side of [-1, 1]) {   // crags and slabs where the slope is steep (the schist: flatter, tilted slabs)
@@ -1719,7 +1730,7 @@
             for (let k = 0; k < 8; k++) lo = Math.min(lo, caGround(qx + Math.cos(k * PI / 4) * rr, qz + Math.sin(k * PI / 4) * rr));
             rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, Math.min(qy + r0 * 0.15, lo + ry * 0.6 - 0.1), qz, r0 * 1.3, ry, rz, rot, col, RV, 0.22); continue; }
           const ry = r0 * Math.max(0.4 + RV() * 0.3, qs), rz = r0 * (0.8 + RV() * 0.4), rot = RV() * TAU, [cy, ry1] = sit(qx, qy + r0 * 0.15, qz, r0 * 1.3, ry, rz, rot, 0.22, 2.2);
-          rock(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
+          (L.crag && L.crag(r0 * 1.3, qx, qz) || rock)(naSR(qx, qz) || (L.noCrag && L.noCrag(qx, qz, r0 * 1.35)) ? off : noRg(qx, qz, g) || g, qx, cy, qz, r0 * 1.3, ry1, rz, rot, vary(b0, RV, 0.06), RV, 0.22); }
       }
       API.ROCK_SMOOTH = true;
       const G = P.G, Lt = VRC * VRT;   // the old snow: flat white patches where the snow lies, on the full tiles
@@ -1776,6 +1787,7 @@
 
     API.vergeTop = vergeTop;   // (for L.extra and the edge files chained after it only)
     if (L.extra) L.extra({ scen, root, out, P, excluded, onSide, verge: vergeAt, matV, CR, crSoft, excl, exclPush, hold, inLake, fans, sStart, sFin, padF, pulls, vergeAt, tMat, T, vp, addM, settTex: plSettTex });   // (a pass's own landmarks, built by its own file: js/world-medeu.js)
+    if (L.farLod) L.farLod({ root, out, pMat, wMat, big: pk[2].base, small: pk[3].base });   // (Sa Calobra's, NIZKA: the pasture's small stones and tufts lighter far away, the roadside's tufts hidden as far as the pasture's are: js/world-sacalobra.js)
     API.vergeTop = null;
 
     /* ---- the puddles of a race in the rain (T.puddles; as Sani Pass') ---- */

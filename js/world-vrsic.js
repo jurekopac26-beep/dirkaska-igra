@@ -795,7 +795,8 @@
       if (P.lakes.length) out.dyn.water = tex.water;
     }
 
-    /* ---- the road: asphalt with a dashed white centre line and white edge lines; on the cobbled hairpins grey granite setts (the paving map laid
+    /* ---- the road: asphalt with a white centre line (0.2 m wide: 4 m dashes, 8 m gaps; solid by the hairpins, at the start and before the finish, as on the
+       other passes: js/world-prelaz.js) and white edge lines; on the cobbled hairpins grey granite setts (the paving map laid
        small: a sett 19 x 12.5 cm), darker in the wheel tracks and the gutters; a gravel shoulder, then the verge: grass out to a ditch just past the
        barrier line, up or down onto the ground; on a bridge the deck out to its parapets (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
@@ -852,7 +853,8 @@
       const offs = EDGE.offs || [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade0 = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       const shade = (i, o) => (EDGE.ash ? EDGE.ash(i, o, shade0(i, o)) : shade0(i, o));
-      const stone = (i, o) => { const rl = T.rl[i], k = (0.6 + 0.08 * rpHash(i, 77)) * (1 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 3)) * (Math.abs(o) > w - 0.4 ? 0.84 : 1); return [k, k * 0.99, k * 0.97]; };
+      const stone = (i, o) => { const rl = T.rl[i], k = (0.6 + 0.08 * rpHash(i, 77)) * (1 - 0.1 * Math.exp(-((o - rl) * (o - rl)) / 3)) * (Math.abs(o) > w - 0.4 ? 0.84 : 1); return [k * 0.94, k * 0.975, k * 1.045]; };   // (grey granite: the paving map itself is a warm sandstone)
+      const hairS = (def.hairpins || []).map(h => sStart + h[0]), solid = (s) => s < sStart + 20 || s > sFin - 10 || hairS.some(h => Math.abs(s - h) < 40);   // (where the centre line is solid)
       const wht = [0.95, 0.95, 0.92], gc = [0.84, 0.79, 0.72], deck = [0.64, 0.63, 0.6];
       const vc = [-1, 1].map((side, si) => { const a = []; for (let i = 0; i < N; i++) { const bar = side > 0 ? T.br[i] : T.bl[i];
         a.push(vp[si][i].map(([o, y, k]) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
@@ -871,7 +873,7 @@
               if (EDGE.road && EDGE.road(gr, i, j, c, o0, o1, shade, v0, v1, tileL)) continue;
               gr.quadUp(Pt(i, o0, 0.02), Pt(i, o1, 0.02), Pt(j, o1, 0.02), Pt(j, o0, 0.02), [shade(i, o0), shade(i, o1), shade(j, o1), shade(j, o0)], [[(o0 + w) / tileL, v0], [(o1 + w) / tileL, v0], [(o1 + w) / tileL, v1], [(o0 + w) / tileL, v1]]); }
             const ln = SB.edges(i, j, [[-(w - 0.3), -(w - 0.45)], [w - 0.45, w - 0.3]]);   // (broken across a side road's mouth: 2 m dashes)
-            if (Math.floor(i / 2) % 3 === 0) ln.push([-0.07, 0.07]);   // (the centre line: 4 m dashes, 8 m gaps)
+            if (Math.floor(i / 2) % 3 === 0 || solid((i + 0.5) * T.ds)) ln.push([-0.1, 0.1]);   // (the centre line; none on the setts)
             for (const [o0, o1] of ln) gl.quadUp(Pt(i, o0, 0.036), Pt(i, o1, 0.036), Pt(j, o1, 0.036), Pt(j, o0, 0.036), [wht, wht, wht, wht]);
           }
           for (const side of [-1, 1]) {
@@ -886,6 +888,11 @@
             }
             for (let k = 0; k < qi.length - 1; k++) { if (EDGE.quad && EDGE.quad(gv, i, j, side, si, k, qi, qj, ci, cj, wuv)) continue;
               const a = Pt(i, side * qi[k][0], qi[k][1]), b = Pt(i, side * qi[k + 1][0], qi[k + 1][1]), c = Pt(j, side * qj[k + 1][0], qj[k + 1][1]), d = Pt(j, side * qj[k][0], qj[k][1]);
+              const di = Math.abs(a[1] - b[1]), dj = Math.abs(d[1] - c[1]);
+              if (k === qi.length - 2 && !onBr[i] && !onBr[j] && Math.max(di, dj) > 1.5) {   // the face down to the leg below (stacked hairpin legs): bare limestone as every steep face (vrCol), its grit laid down the face, not pulled out from above
+                const fc = (q, o, h) => { const t = sstep(0.8, 1.8, h) * 0.95, m = 0.78 + 0.12 * eN1(q[0] + q[1] * 1.3, q[2] - q[1] * 1.3); return [lerp(o[0], m, t), lerp(o[1], m * 0.985, t), lerp(o[2], m * 0.945, t)]; };
+                const fuv = (q, n) => [n * T.ds / 10, q[1] / 10];
+                gv.quadUp(a, b, c, d, [fc(a, ci[k], di), fc(b, ci[k + 1], di), fc(c, cj[k + 1], dj), fc(d, cj[k], dj)], [fuv(a, i), fuv(b, i), fuv(c, j), fuv(d, j)]); continue; }
               gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); }
           }
         }

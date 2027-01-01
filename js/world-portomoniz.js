@@ -26,7 +26,7 @@
     rockCols: [[0.44, 0.43, 0.41], [0.5, 0.47, 0.43], [0.39, 0.38, 0.37], [0.55, 0.49, 0.43], [0.47, 0.42, 0.38], [0.41, 0.4, 0.39]],   // (the basalt: dark grey, a little brown, the red-brown of the tuff)
     centre: [0.95, 0.95, 0.92], dash: [4, 10], solidNear: 70,
     shoulder: [0.68, 0.78, 0.92],
-    cragFar: 1, blockFar: 22, noRockLC: [1, 3], flowers: 0, plantR: [140, 45],   // (the ledges below carry the rock: no lone smooth boulders on the green slopes, no cushions of mixed flowers, no source names them here)
+    cragFar: 1, blockFar: 22, mouthOut: true, noRockLC: [1, 3], flowers: 0, plantR: [140, 45],   // (the ledges below carry the rock: no lone smooth boulders on the green slopes, no cushions of mixed flowers, no source names them here)
     fans: [[0.86, 0.1, 0.1], [0.12, 0.42, 0.2], [0.95, 0.95, 0.95], [0.98, 0.82, 0.14], [0.14, 0.32, 0.62], [0.2, 0.5, 0.32], [0.95, 0.5, 0.14], [0.55, 0.62, 0.7]],
     cars: [[0.9, 0.9, 0.88], [0.72, 0.73, 0.74], [0.5, 0.53, 0.58], [0.24, 0.36, 0.6], [0.6, 0.12, 0.1], [0.42, 0.43, 0.45]],
     roofs: [[0.8, 0.46, 0.32], [0.74, 0.41, 0.29], [0.84, 0.53, 0.38], [0.66, 0.4, 0.3], [0.72, 0.48, 0.38]],

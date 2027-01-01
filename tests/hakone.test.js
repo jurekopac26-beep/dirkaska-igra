@@ -144,7 +144,7 @@ check('scenery data: the terrain (dem, 32 m cells, its zero the start line\'s 94
   const orig = Math.random;
   // [metres after the start, side]: nothing drawn there; and there a bank, a wall or a house (the first nine), a guard rail (the rest)
   const FREE = [[45, 1], [3805, -1], [6885, -1], [8765, 1], [10325, 1], [11685, -1], [13125, -1], [14165, -1], [15325, 1], [16165, -1], [17365, -1], [20645, -1], [22485, 1], [25045, 1], [26605, -1]];
-  const HELD = [[2965, -1], [4685, -1], [8205, -1], [13005, 1], [14805, 1], [18965, -1], [23765, 1], [25245, 1], [26045, 1], [405, -1], [2645, -1], [4805, 1], [7365, -1], [11645, -1], [17765, -1], [19805, -1], [22605, -1], [26245, 1]];
+  const HELD = [[2965, -1], [4685, -1], [8205, -1], [13005, 1], [14805, 1], [18965, -1], [23765, 1], [25245, 1], [26045, 1], [405, -1], [2645, -1], [4805, 1], [7365, -1], [11645, -1], [17765, -1], [19805, -1], [22605, -1], [26245, 1], [45, -1], [25806, 1], [25812, 1]];   // (the last three: the concrete blocks and the rail made longer, K1877)
   const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
     Math.random = seeded(3);
     const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, tt: true, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 }), P = r.player; r.start();

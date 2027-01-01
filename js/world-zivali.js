@@ -698,7 +698,7 @@
     o.root.traverse(m => {
       if (!m.isMesh || m.isInstancedMesh || m.name === 'life' || (m.userData && m.userData.rob) || !m.geometry || !m.geometry.attributes.position) return;
       const pa = m.geometry.attributes.position; if (pa.isInterleavedBufferAttribute || pa.itemSize !== 3 || pa.count < 3) return;
-      const A = pa.array, e = m.matrixWorld.elements, n = pa.count;
+      const A = m.userData.prej || pa.array, e = m.matrixWorld.elements, n = pa.count;   // (prej: the shape a small mend of the look left behind, js/world-nring.js; the herds stay where they were)
       let on = 0, tried = 0;   // (the terrain or the road: a sample of its vertices all on the ground)
       for (let k = 0; k < 24; k++) { const q = Math.floor((k + 0.5) / 24 * n); v.set(A[q * 3], A[q * 3 + 1], A[q * 3 + 2]).applyMatrix4(m.matrixWorld); const h = gH(v.x, v.z); if (!Number.isFinite(h)) continue; tried++; if (Math.abs(v.y - h) < 0.25) on++; }
       const mt = m.material, wet = mt && mt.isMeshPhongMaterial && !!mt.map;   // (water: a stream draped on the ground, a lake, the sea: no place to stand, its cells taken)

@@ -27,7 +27,7 @@
     sat: 0.55, satV: 1.12, snowLine: 9000, snowC: [1.0, 1.02, 1.06],
     rockCols: [[0.7, 0.64, 0.54], [0.76, 0.68, 0.56], [0.62, 0.58, 0.52], [0.78, 0.66, 0.5], [0.64, 0.55, 0.45], [0.72, 0.68, 0.61]],   // (the limestone: cream, beige, grey, the rust of the weathered faces)
     centre: [0.95, 0.95, 0.92], dash: [3, 9], solidNear: 40, edgeL: [0.95, 0.76, 0.12],   // (the lane line white, dashed 3 m / 9 m; the left edge by the median yellow)
-    chev: ['#16161a', '#f2c418'], warn: 'tri', rail: 'steel', shoulder: [0.66, 0.6, 0.5],
+    chev: ['#16161a', '#f2c418'], warn: 'tri', rail: 'steel', shoulder: [0.98, 1.06, 1.14],   // (the gravel strip along the edge line in the verge's sand: the texture's own brown was a dark rusty band)
     fans: [[0.95, 0.95, 0.94], [0.92, 0.9, 0.84], [0.3, 0.32, 0.36], [0.62, 0.12, 0.12], [0.18, 0.4, 0.3], [0.78, 0.7, 0.55], [0.2, 0.26, 0.5], [0.55, 0.5, 0.42]],
     cars: [[0.94, 0.94, 0.93], [0.78, 0.79, 0.8], [0.9, 0.9, 0.88], [0.44, 0.46, 0.5], [0.72, 0.66, 0.55], [0.5, 0.52, 0.55]],   // (no black or very dark paint: the rule for the cars' colours)
     roofs: [[0.84, 0.8, 0.72], [0.78, 0.74, 0.67], [0.88, 0.85, 0.79]],   // (the flat roofs' concrete: the shared builder's huts are taken over)
@@ -166,19 +166,27 @@
     // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
     // or up onto higher ground there: the higher of the two lines it may take)
     {
-      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.8, 0.76, 0.67], ASPH = [0.345, 0.345, 0.36], WHT = [0.93, 0.93, 0.9];
+      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.52, 0.495, 0.44], WHT = [0.93, 0.93, 0.9];
       const o1 = new Float32Array(N), yB = new Float32Array(N);
       for (let i = 0; i < N; i++) { o1[i] = Math.max(w + sw + 0.6, T.bl[i] - 0.7); yB[i] = Math.max(-0.12, G(T.px[i] - T.nx[i] * o1[i], T.pz[i] - T.nz[i] * o1[i]) - T.hy[i] + 0.05); if (yB[i] > 0.3) st.laneUp++; }
       const hAt = (i, o) => o <= w + sw ? lerp(0.012, -0.02, clamp((o - w) / sw, 0, 1)) : Math.max(lerp(-0.02, -0.04, (o - w - sw) / (T.bl[i] + 0.3 - w - sw)), lerp(-0.02, yB[i], Math.min(1, (o - w - sw) / (o1[i] - w - sw))));
       const pt = (i, o, up) => [T.px[i] - T.nx[i] * o, T.hy[i] + hAt(i, o) + up, T.pz[i] - T.nz[i] * o];
       const tri = (g, A, B, C, tone) => { const ar = (B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]); g.triN(A, ar > 0 ? C : B, ar > 0 ? B : C, UP, UP, UP, tone); st.laneTris++; };
       // [from, to (metres left of the road's edge), tone, metres over the verge]; the median in two strips (the shoulder's fall, then the verge's)
-      const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W, LANE_O, ASPH, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
+      const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
+      // the lane's asphalt in the road's own texture (8 m a tile) and tone, a mesh per 420 m; a clone of the road's material, without its wear
+      const lMat = out.asphaltMat.clone(), LN = Math.max(1, Math.round(420 / T.ds)); let lg = null, r0 = -1;
+      const shade = (i, o) => { const k = 0.8 * (0.96 + 0.08 * P.n2(T.px[i] * 0.5 - o, T.pz[i] * 0.5)); return [k, k, k * 1.02]; };
+      const layLane = () => { if (lg && !lg.empty) { const m = new THREE.Mesh(lg.geometry(), lMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'hafit downhill lane'; root.add(m); } };
       for (let i = 0; i + 1 < N; i++) {
-        if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) continue;   // (the lane inside the barrier: everywhere, by def.wide)
+        if (i % LN === 0) { layLane(); lg = new API.RB(true); r0 = -1; }
+        if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) { r0 = -1; continue; }   // (the lane inside the barrier: everywhere, by def.wide)
         const g = flat.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
         for (const [a, b, tone, up] of STR) { const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
+        const row = (k) => { const a = w + MED_W, b = w + LANE_O, v = k * T.ds / 8; return lg.row([pt(k, b, 0.035), pt(k, a, 0.035)], [shade(k, b), shade(k, a)], [[0, v], [(b - a) / 8, v]]); };   // (left to right: facing up)
+        if (r0 < 0) r0 = row(i); const r1 = row(i + 1); lg.link(r0, r1, 0, 1); r0 = r1; st.laneTris += 2;
       }
+      layLane();
     }
 
     // the houses: OpenStreetMap's footprints, flat-roofed blocks of rendered concrete in sand and white on a plinth down the slope, a parapet

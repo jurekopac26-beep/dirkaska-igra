@@ -762,6 +762,8 @@
         for (let i = 0; i < N; i++) if (i < iS0 || i > iS1 || onBr[i]) nd[i] = 0;
         for (let i = 1, last = -1; i < N; i++) { if (nd[i]) { if (last >= 0 && i - last > 1 && i - last < 12) for (let k = last; k < i; k++) nd[k] = 1; last = i; } }
         for (let i = 0; i < N;) { if (!nd[i]) { i++; continue; } let j = i; while (j < N && nd[j]) j++; if (j - i < 6) for (let k = i; k < j; k++) nd[k] = 0; i = j; }
+        // the black and white blocks on the left by the start and before the finish, metres after the start line (the user's decision of 31. 12. 2026, 881 A)
+        if (!si) for (const [a, b] of [[-14, 38], [4176, 4230]]) for (let i = T.idx(sStart + a); i <= T.idx(sStart + b); i++) if (!onBr[i]) nd[i] = bk[i] = 1;
         nRail += nd.reduce((a, b) => a + b, 0);
         const Q = (i, y, e) => { const o = side * (bar[i] + 0.12 + (e || 0)); return [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o]; };
         for (let i = 0; i < N - 1; i++) {

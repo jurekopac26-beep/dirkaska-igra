@@ -1261,19 +1261,20 @@
     const tMat = new THREE.MeshLambertMaterial({ vertexColors: true }); tMat.userData.noVz = true;   // (leaves, not ground)
     const WIND = { value: 0 }, sMat = tMat.clone(); sMat.color = tMat.color; out.dyn.wind = WIND;   // (sMat: the spruces', the same colour object: js/world-rastje.js measures it once) the crowns sway a little, each tree in its own rhythm (the higher up, the more)
     // the leaves (round 12): the crowns' big even faces broken up near the camera in the shader, no vertex more: clumps of leaves with darker gaps between
-    // them (VISOKA: the deepest gaps open, so the outline is ragged too); on a spruce layer over layer of drooping twigs, light on top, dark below. In
+    // them (VISOKA: the deepest gaps open, so the outline is ragged too); on a spruce layer over layer of drooping twigs, light on top, dark below, and
+    // there the holes only along the boughs' lower rim (rob: 0.7 of the tier's radius): the tier is a single skin, so higher up they showed the bright land behind, in specks all over the tree; they are dark gaps there. In
     // the tree's own metres, so it is the same size on every tree; it fades out by 90 m, where it would only shimmer. The bark (not green) stays
     const listje = (mat, smreka, luknje) => {
       mat.onBeforeCompile = (sh) => {
         sh.uniforms.uWind = WIND;
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec4 vLi;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' +
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;\nvarying vec4 vLi;\nvarying vec3 vLj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLj = position;\n' +
           '#ifdef USE_INSTANCING\nfloat wPh = instanceMatrix[3].x * 0.07 + instanceMatrix[3].z * 0.05;\nvLi.xyz = position * vec3( length( instanceMatrix[0].xyz ), length( instanceMatrix[1].xyz ), length( instanceMatrix[2].xyz ) ) + wPh * 9.0;\n#else\nfloat wPh = 0.0;\nvLi.xyz = position;\n#endif\n' +
           'float wK = position.y * position.y * 0.018;\ntransformed.x += wK * sin( uWind * 1.1 + wPh );\ntransformed.z += wK * 0.6 * sin( uWind * 0.83 + wPh * 1.7 );')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvLi.w = - mvPosition.z;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLi;\n' +
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLi;\nvarying vec3 vLj;\n' +
           'float liN( vec3 p ) { vec3 q = p + 1.7 * sin( p.yzx * 0.61 + 1.3 ); return sin( q.x + 1.4 * sin( q.y * 1.13 ) ) * sin( q.y + 1.4 * sin( q.z * 0.91 ) ) + 0.6 * sin( q.z * 1.21 + 1.4 * sin( q.x * 0.83 ) ); }')
           .replace('#include <color_fragment>', '#include <color_fragment>\n{ float liK = 1.0 - smoothstep( 35.0, 90.0, vLi.w );\nif ( liK > 0.0 && vColor.g > vColor.r * 1.12 ) {\n' + (smreka ?
-            'float a = liN( vLi.xyz * 3.1 ), c = liN( vLi.xyz * vec3( 11.0, 7.0, 11.0 ) ), b = liN( vLi.xyz * vec3( 14.0, 4.0, 14.0 ) ) * ( 1.0 - smoothstep( 14.0, 45.0, vLi.w ) );\n' + (luknje ? 'if ( c + 0.45 * a < - 1.0 && vLi.w < 60.0 ) discard;\n' : '') + 'float l = fract( vLi.y * 1.1 + 0.55 * a + 0.3 * sin( vLi.x * 1.9 ) * sin( vLi.z * 2.3 ) );\nfloat t = mix( 0.86, 1.1, smoothstep( 0.0, 0.7, l ) * ( 1.0 - smoothstep( 0.7, 1.0, l ) ) ) * ( 1.0 + 0.08 * a + 0.11 * b + 0.13 * c );\n' :
+            'float a = liN( vLi.xyz * 3.1 ), c = liN( vLi.xyz * vec3( 11.0, 7.0, 11.0 ) ), b = liN( vLi.xyz * vec3( 14.0, 4.0, 14.0 ) ) * ( 1.0 - smoothstep( 14.0, 45.0, vLi.w ) );\n' + (luknje ? 'float vr = c + 0.45 * a, rob = 0.133 * ( 1.0 - 0.2 * clamp( floor( ( vLj.y - 0.14 ) * 5.0 ), 0.0, 3.0 ) );\nif ( vr < - 1.0 && vLi.w < 60.0 && length( vLj.xz ) > rob ) discard;\n' : '') + 'float l = fract( vLi.y * 1.1 + 0.55 * a + 0.3 * sin( vLi.x * 1.9 ) * sin( vLi.z * 2.3 ) );\nfloat t = mix( 0.86, 1.1, smoothstep( 0.0, 0.7, l ) * ( 1.0 - smoothstep( 0.7, 1.0, l ) ) ) * ( 1.0 + 0.08 * a + 0.11 * b + 0.13 * c )' + (luknje ? ' * mix( 0.6, 1.0, smoothstep( - 1.15, - 0.85, vr ) )' : '') + ';\n' :
             'float a = liN( vLi.xyz * 4.2 ), b = liN( vLi.xyz * 11.0 ) * ( 1.0 - smoothstep( 14.0, 45.0, vLi.w ) ), h = a + 0.7 * b;\n' + (luknje ? 'if ( h < - 1.25 && vLi.w < 60.0 ) discard;\n' : '') + 'float t = 1.02 + 0.1 * a + 0.12 * b - 0.24 * smoothstep( 0.3, 1.3, - h );\n') +
             'diffuseColor.rgb *= mix( 1.0, t, liK ); } }');
       };
@@ -1399,7 +1400,9 @@
         const B = API.chaseBt, b0 = B && B.bush, av = gMat.map.avgCol.map((v, k) => v * [gMat.color.r / 0.6, gMat.color.g / 0.56, gMat.color.b / 0.72][k]), tla = (x, z) => { const c = nrGCol(x, z); const v = [c[0] * av[0], c[1] * av[1], c[2] * av[2]], kc = Math.round((z - G.z0) / NRC) * G.nx + Math.round((x - G.x0) / NRC), o = 1 - clamp((G.cov[kc] || 0) * 2, 0, 1);
           return v.map((e, k) => lerp(e, (e * 0.98 - [0.36, 0.29, 0.2][k] * 0.35) / 0.65, o)); };   // (o: no crown over it. There a patch keeps the ground's own colour, the brown taken out: no needles lie on a glade's grass, only under the spruces; the groups mix 0.65 of this with 0.35 of the brown.  tla: the ground's own colour there, in this material's terms)
         if (B) B.bush = spaPraprot(opts.tier === 0);
-        try { return World.ext.spaRob({ tla, excluded: (x, z) => excluded(x, z) || naCesti(x, z, 0.5) || !!(OK && OK.on(x, z, 1)), inBrook, root, matV: m }); } finally { if (B) B.bush = b0; } })();   // (the bracken in the shade of the wood's edge, not lime green)
+        const PO = World.podrast, prej = new Set(); if (PO && PO.popravi) PO.popravi((x, y, z, c, lezi) => { if (lezi) prej.add(x + ',' + z); });
+        try { return World.ext.spaRob({ tla, excluded: (x, z) => excluded(x, z) || naCesti(x, z, 0.5) || !!(OK && OK.on(x, z, 1)), inBrook, root, matV: m }); } finally { if (B) B.bush = b0;
+          if (PO && PO.popravi) PO.popravi((x, y, z, c, lezi) => { if (lezi && !prej.has(x + ',' + z)) { c[0] *= m.color.r; c[1] *= m.color.g; c[2] *= m.color.b; } }); } })();   // (the bracken in the shade of the wood's edge, not lime green; the patches of bare ground are drawn by js/world-podrast.js in a white material of its own, so this one's colour goes into theirs, else they lay there 1.7 times too bright)
         // the roadside ground from the camera behind the car: js/world-chase-bt9.js
       G.col = G.cov = P.edge = null;   // (build only)
     }

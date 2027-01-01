@@ -673,12 +673,13 @@
           let w = 11; while (w > 1 && (clr(x + nx * w, z + nz * w) < -0.3 || inSea(x + nx * w, z + nz * w))) w -= 0.6;   // (do pod rob bankine: med obalo in cesto ni vrzeli)
           const ni = nearest(x + nx * w, z + nz * w), top = ni.i >= 0 && Math.abs(ni.lat) < ni.bar + 1 ? HYi(ni.i) - 0.04 : 1e9;
           let yc = Math.max(1.4, H(x + nx * 1.2, z + nz * 1.2)) + 0.05, yi = Math.min(Math.max(1.4, H(x + nx * w, z + nz * w)) + 0.05, top), up = 0;
-          // mreža tal med robom in notranjo stranjo ne sme gledati skozi trak (temne konice): trak se dvigne za primanjkljaj, največ 0,4 m
-          const tun = ni.i >= 0 && ni.i * T.ds > P.ts0 - 4 && ni.i * T.ds < P.ts1;   // (ob predoru tudi pol koraka naprej in nazaj; drugje ne, sicer trak prekrije stransko cesto)
-          for (const u of tun ? [-3, 0, 3] : [0]) for (let f = tun ? 0.02 : 0.1; f < (tun ? 1 : 0.95); f += tun ? 0.14 : 0.16) { const px = x + nx * w * f + ex / L * u, pz = z + nz * w * f + ez / L * u; if (inB(px, pz, 9)) up = Math.max(up, gmAt(px, pz).y + (tun ? 0.06 : 0.04) - lerp(yc, yi, f)); }
+          // mreža tal med robom in notranjo stranjo ne sme gledati skozi trak (temne konice): trak se dvigne za primanjkljaj, največ 0,4 m (ob predoru do 1,2 m)
+          const tun = ni.i >= 0 && ni.i * T.ds > P.ts0 - 4 && ni.i * T.ds < P.ts1;   // (ob predoru po narisani ploskvi, ta se začne 1,05 m pred robom, tudi korak naprej in nazaj; drugje ne, sicer trak prekrije stransko cesto)
+          for (const u of tun ? [-3, 0, 3] : [0]) for (let f = tun ? 0 : 0.1; f < (tun ? 1 : 0.95); f += tun ? 0.11 : 0.16) { const d = tun ? lerp(-1.05, w, f) : w * f, px = x + nx * d + ex / L * u, pz = z + nz * d + ez / L * u; if (inB(px, pz, 9)) up = Math.max(up, gmAt(px, pz).y + (tun ? 0.06 : 0.04) - lerp(yc, yi, f)); }
           // tudi med prerezoma tla ne molijo iz obale (krpa pri 2500 m); dvig zaradi sosedov je največ 8 cm, da trak ne prekrije ulice (ta je 13 cm nad tlemi)
           if (!tun) { let us = 0; for (const u of [-1.5, 1.5]) for (let f = 0.1; f < 0.95; f += 0.16) { const px = x + nx * w * f + ex / L * u, pz = z + nz * w * f + ez / L * u; if (inB(px, pz, 9)) us = Math.max(us, gmAt(px, pz).y + 0.04 - lerp(yc, yi, f)); } if (us > up && us < 1.2) up = Math.min(us, up + 0.08); }
-          if (up > 0 && up < 1.2) { up = Math.min(up, 0.4); yc += up; yi = Math.min(yi + up, top); }
+          if (tun && up >= 1.2 && prev) yc = prev.l0[1];   // (v zajedi obale vzorec višine pade na gladino: rob ostane v višini prejšnjega prereza, brez zareze)
+          else if (up > 0 && up < 1.2) { if (!tun) up = Math.min(up, 0.4); yc += up; yi = Math.min(yi + up, top); }   // (na pobočju ob predoru je primanjkljaj do 1,1 m)
           const rock = yc > 9 || lcAt(x + nx * 4, z + nz * 4) === 4;
           const lip = rock ? 0 : 0.32, cur = { o: [x - nx * 1.6, yc + lip, z - nz * 1.6], l: [x - nx * 1.05, yc + lip, z - nz * 1.05], l0: [x - nx * 1.05, yc, z - nz * 1.05], i: [x + nx * w, yi, z + nz * w], b: [x - nx * 1.6, -1.6, z - nz * 1.6], rock, ok: dg(x, z) < 520, v: 0 };   // (dlje v podatkih ni prave obale, samo sklenitev poligona)
           if (prev) cur.v = prev.v + Math.hypot(cur.o[0] - prev.o[0], cur.o[2] - prev.o[2]) / 4;

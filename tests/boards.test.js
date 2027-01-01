@@ -11,6 +11,8 @@
 // 4. the tracks whose boards all stand inside the barriers (Core BB.loose; user, 23 Dec 2026): none over a barrier, the smaller plate (1.4 x
 // 1.05 m) on a narrow verge; a scenery builder's own board (Track.looseBoard) between the kerb and the barrier too, none on the other tracks;
 // the smaller board (Buriram) and a builder's own (Silkeborg) knocked over; a field of rivals racing two minutes knocks none by itself
+// 4d. in »Realistična« every board of Spa and Buriram, hit in many ways, comes to rest with no drawn corner in the ground and with four points on it (or
+// against the fence), a car standing at it or not
 // 5. the commentator's lines for a knocked board: its own (propBoard) for the big plate and the smaller one
 //   node tests/boards.test.js
 'use strict';
@@ -134,6 +136,69 @@ knock('spa', 'Spa, the 200 m board before La Source', (T) => T.brakeBoards()[0].
 knock('buriram', 'Buriram, its first smaller board', (T, all) => all.find(b => b.pw === 1.4), { past: -0.5 });
 knock('silkeborg', "Silkeborg, a builder's own board", (T) => { for (let s = 60; s < T.len; s += 10) for (const side of [-1, 1]) { const b = T.looseBoard(200, s, side); let bend = 0; for (let d = -40; d <= 30; d += 2) bend = Math.max(bend, Math.abs(T.k[T.idx(s + d)])); if (b && !b.dup && bend < 1 / 900) return b; } }, { up: 0.9, low: 0.1 });
 knock('batangas', "Batangas, a builder's own board on the edge of a paved run-off", (T) => { for (const c of T.corners) if (c.sev >= 3) for (const m of [300, 200, 100]) { const b = T.looseBoard(m, ((c.i0 * T.ds - m + 30) % T.len + T.len) % T.len, -c.dir); if (b && !b.dup && (b.side > 0 ? T.gravR : T.gravL)[b.i]) return b; } }, { up: 0.9, low: 0.1 });
+// 4d. the same boards in »Realistična« (K1862, 31. 12. 2026: a board at Spa came to rest with a corner up to 0.53 m in the ground): every board on the verge hit over
+// the grass at 50-220 km/h, off its middle and askew: at rest again, lying on a plate or leaning on its feet and a plate's edge (hardly any stays standing on its end), none of its drawn corners (the lower corners
+// of the plates, the ends of the ridge) in the ground, each measured against the road's height at its own place (Spa runs up and down). It does not go to sleep on its end or on one edge
+// of a plate (175 of 840 did, hanging in the air once the car that held it was gone): four of its points on the ground (or both feet, as it stood), unless it leans on the fence
+for (const id of ['spa', 'buriram']) {
+  C.setTest({ cv: 6 });
+  const T = new C.Track(C.TRACKS.find(d => d.id === id)), all = T.brakeBoards().flatMap(z => z.boards).filter(b => !b.kind), orig = Math.random;
+  const list = all.map(b => ({ kind: b.pw === 2 ? 'bboard' : 'bboards', x: b.x, z: b.z, yaw: b.hd, col: 0, i: b.i })), ground = (x, z, i) => T.elevAt(T.query(x, z, i, {}).s).y;
+  let hits = 0, awake = 0, upright = 0, end = 0, low = -9, lowAt = '', in5 = 0, hang = 0, hangAt = '', fence = 0;
+  const rot = (b, [px, py, pz]) => { const tx = 2 * (b.qy * pz - b.qz * py), ty = 2 * (b.qz * px - b.qx * pz), tz = 2 * (b.qx * py - b.qy * px);
+    return [b.x + px + b.qw * tx + (b.qy * tz - b.qz * ty), b.y + py + b.qw * ty + (b.qz * tx - b.qx * tz), b.z + pz + b.qw * tz + (b.qx * ty - b.qy * tx)]; };
+  // (the lower corners of the plates, the ends of the ridge, the feet: how deep in the ground)
+  const depth = (b, w) => { const H = 0.75 * w, r = H * Math.cos(Math.PI / 6) - 0.5, f = w / 2 - 0.18; return [[-H / 2, -0.5, -w / 2], [-H / 2, -0.5, w / 2], [H / 2, -0.5, -w / 2], [H / 2, -0.5, w / 2], [0, r, -w / 2], [0, r, w / 2], [0, -1, -f], [0, -1, f]]
+    .map(p => { const c = rot(b, p); return ground(c[0], c[2], b.qi) - c[1]; }); };
+  const hangs = (b, d, at) => { if (d.filter(v => v > -0.1).length >= 4 || Math.min(d[6], d[7]) > -0.1 && 1 - 2 * (b.qx * b.qx + b.qz * b.qz) > 0.95) return;   // (or on both feet as it stood)
+    const q = T.query(b.x, b.z, b.qi, {}); if (Math.abs(q.d) > (q.d > 0 ? q.br : q.bl) - b.K.rh - 0.05) fence++; else { hang++; hangAt = at; } };
+  for (let k = 0; k < all.length; k++) for (const kmh of [50, 90, 140, 220]) for (const off of [-0.8, 0.3, 1.3]) for (const ang of [-10, 10]) {
+    const B = all[k], V = kmh / 3.6, h = B.hd + ang * Math.PI / 180, w = B.pw;
+    Math.random = seeded(7 + k);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true, damage: 1 }), P = r.player, b0 = 8;
+    r.start(); P.locked = false; r.setProps(list, null);
+    const x = B.x - Math.sin(B.hd) * off - Math.cos(h) * b0, z = B.z + Math.cos(B.hd) * off - Math.sin(h) * b0;
+    P.place(x, z, h); P.q = T.query(x, z, B.i, P.q); P.y = P.py = P.roadY = ground(x, z, B.i); P.vx = Math.cos(h) * V; P.vz = Math.sin(h) * V;
+    const b = r.props[k]; let hit = -1, rest = false;
+    for (let s = 0; s < 120 * 22 && !rest && (hit >= 0 || s < 240); s++) {
+      P.inThr = 0; P.inBrk = 0; P.inSteer = 0; r.step(DT);
+      if (hit < 0 && !b.sleep) hit = s; rest = hit >= 0 && b.sleep;
+      if (hit >= 0 && s === hit + 60) { const j = T.idx(B.s + 400); P.place(T.px[j], T.pz[j], T.hd[j]); P.y = P.py = P.roadY = T.hy[j]; P.q = T.query(P.x, P.z, j, P.q); P.vx = P.vz = 0; }   // (the car away: the board comes to rest by itself)
+    }
+    if (hit < 0) continue;
+    hits++; if (!rest) awake++;
+    if (1 - 2 * (b.qx * b.qx + b.qz * b.qz) > 0.95) upright++; else if (Math.abs(2 * (b.qy * b.qz - b.qw * b.qx)) > 0.6) end++;   // (on its feet as it stood; its ridge up and down)
+    const d = depth(b, w), deep = Math.max(...d.slice(0, 6)), at = `board ${k}, ${kmh} km/h, ${off} m off its middle, ${ang} deg`;
+    hangs(b, d, at);
+    if (deep > 0.05) in5++;
+    if (deep > low) { low = deep; lowAt = at; }
+  }
+  // the car brakes to a stand from 30-80 km/h, the board at its nose or against the fence: 5 s later the car is gone, and the board does not stay as the car held it
+  let stood = 0, still = 0; const byCar = [hang, fence]; hang = fence = 0;
+  for (const k of id === 'spa' ? [1, 4, 7, 12, 21] : [0, 2, 4]) for (const kmh of [30, 40, 60, 80]) for (const off of [-0.8, 0, 0.8]) {
+    const B = all[k], V = kmh / 3.6, h = B.hd, x = B.x - Math.sin(h) * off - Math.cos(h) * 8, z = B.z + Math.cos(h) * off - Math.sin(h) * 8;
+    Math.random = seeded(7 + k);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 1, playerModel: C.MODELS[4], assist: 2, phys: 'cs', seed: 11, difficulty: 1, tt: true, damage: 1 }), P = r.player;
+    r.start(); P.locked = false; r.setProps(list, null);
+    P.place(x, z, h); P.q = T.query(x, z, B.i, P.q); P.y = P.py = P.roadY = ground(x, z, B.i); P.vx = Math.cos(h) * V; P.vz = Math.sin(h) * V;
+    const b = r.props[k]; let hit = -1;
+    for (let s = 0; s < 120 * 30 && (hit < 0 ? s < 360 : s < hit + 600 || !b.sleep); s++) {
+      P.inThr = 0; P.inBrk = hit >= 0 ? 1 : 0; P.inSteer = 0; r.step(DT); if (hit < 0 && !b.sleep) hit = s;
+      if (hit >= 0 && s === hit + 600) { const j = T.idx(B.s + 400); P.place(T.px[j], T.pz[j], T.hd[j]); P.y = P.py = P.roadY = T.hy[j]; P.q = T.query(P.x, P.z, j, P.q); P.vx = P.vz = 0; }
+    }
+    if (hit < 0) continue;
+    stood++; if (!b.sleep) still++; hangs(b, depth(b, B.pw), `board ${k}, ${kmh} km/h, ${off} m off its middle`);
+  }
+  Math.random = orig; C.setTest({ cv: null });
+  check(`${id}, Realistična: a board the car stood at for 5 s does not stay in the air once the car is gone: at rest on four points or more, or against the fence`,
+    stood > 30 && !still && !hang, `${stood} hits, ${still} still moving, ${hang} on fewer than four points${hang ? ' (' + hangAt + ')' : ''}, ${fence} against the fence`);
+  [hang, fence] = byCar;
+  check(`${id}, Realistična: at rest on four points of its own or more (on a plate, or on its feet and a plate's edge), on both feet as it stood, or against the fence`,
+    !hang, `${hang} of ${hits} on fewer${hang ? ' (' + hangAt + ')' : ''}, ${fence} against the fence`);
+  check(`${id}, Realistična: every board knocked over comes to rest and none of its drawn corners lies in the ground (no more than 5 cm)`,
+    hits > 200 && !awake && !in5, `${hits} hits, ${awake} still moving after 22 s, ${in5} with a corner deeper than 5 cm, the deepest ${low.toFixed(2)} m (${lowAt})`);
+  check('... knocked over (on its feet again in no more than 1 of 20 hits), left standing on its end in no more than 1 of 100', upright <= hits / 20 && end <= hits / 100, `${upright} on its feet, ${end} on its end of ${hits}`);
+}
 // 4c. the rivals by themselves (12 of them, hard, a minute and a half) knock none of the boards, the builder's own before every sharp bend among them
 for (const id of ['spa', 'buriram', 'sakhir', 'tuzla', 'batangas', 'lombok', 'rbring', 'quezaltepeque']) {
   const T = new C.Track(C.TRACKS.find(d => d.id === id)), all = T.brakeBoards().flatMap(z => z.boards), orig = Math.random;

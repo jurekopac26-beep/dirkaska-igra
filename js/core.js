@@ -3315,8 +3315,10 @@ const Core = (function () {
   // it: rounds of the solve; ck: the tyres' cornering stiffness (N/rad a N of load); roll: the rolling drag (share of its weight); cd: the
   // air's (N per (m/s)^2); lim: the fold (rad); hold: the classic tractor's tyres' grip against the kingpin's push across (g on their
   // load); glT: how long its grip stays gone once they let go (s); fallT: a fall (s, as Race._fall); rMin: the tractor's tightest path (m,
-  // stepCS: its tail must follow it); one: the pushes into the same thing that follow within this time (s) are one crash (tlOne)
-  const TLK = { it: 8, ck: 9, roll: 0.008, cd: 2.2, lim: 1.45, hold: 1.45, glT: 0.6, fallT: 1.6, rMin: 11, one: 0.25 };
+  // stepCS: its tail must follow it); one: the pushes into the same thing that follow within this time (s) are one crash (tlOne);
+  // vyT: how much faster than along the road's slope its trailer may go up (m/s, tlStep: K1862 a rig that touches something, P17 always);
+  // up: how high over the road the single trailer's axles may get (m, P17; the tests put it out of reach: the code as it was)
+  const TLK = { it: 8, ck: 9, roll: 0.008, cd: 2.2, lim: 1.45, hold: 1.45, glT: 0.6, fallT: 1.6, rMin: 11, one: 0.25, vyT: 0.5, up: 0.5 };
   function tlDefBad(D) {
     if (!isObj(D)) return 'trailer: an object';
     const ok = isNum(D.mass, 500, 40000) && isNum(D.len, 4, 16) && isNum(D.wid, 1.5, 2.6) && isNum(D.ht, 1, 4.5) && isNum(D.f, 0, 3) && isNum(D.rw, 0.25, 0.7)
@@ -3520,7 +3522,14 @@ const Core = (function () {
     if (fresh) T.yA = yR;   // (not launched off the road by a jump to it)
     if (T2) tlRide(T, yR, gr, cv, T.vx * ct + T.vz * st, dt);   // (the road train's: as a car, tlRide)
     else { const yb = T.yA + T.vyA * dt - JUMP_G * dt * dt;   // (over a crest faster than it falls: in the air)
-      if (yb <= yR || !(trk.hasElev || trk.ground2)) { T.vyA = (yR - T.yA) / dt; T.yA = yR; T.airA = 0; } else { T.vyA -= JUMP_G * dt; T.yA = yb; T.airA = 1; } }
+      if (yb <= yR || !(trk.hasElev || trk.ground2)) { T.vyA = (yR - T.yA) / dt; T.yA = yR; T.airA = 0;
+        // (K1862, Realistična, while the rig touches something (tlK, Race._tlStep): pushed along a barrier in a bend its place along the road
+        // jumps (or it comes onto a side road) and the road's height under it with it; that step is no speed: only its slope throws it up)
+        // (P17: and without a touch: folded in a hairpin its axles cut the bend and their place along the road jumps the same, TLK.up)
+        if ((c.tlK > 0 || TLK.up < 1e8) && T.vyA > TLK.vyT) T.vyA = Math.min(T.vyA, Math.max(0, gr * (T.vx * (q.tx || 0) + T.vz * (q.tz || 0))) + TLK.vyT);
+      } else { T.vyA -= JUMP_G * dt; T.yA = yb; T.airA = 1;
+        // (P17: a tanker's trailer does not fly: its axles never higher than TLK.up (m) over the road, whatever the road does under them)
+        if (T.yA > yR + TLK.up) { T.yA = yR + TLK.up; if (T.vyA > 0) T.vyA = 0; } } }
     if (T.vyA > 30 || T.vyA < -30) T.vyA = clamp(T.vyA, -30, 30);
     if (c.phys === 'nova') T.nv.gz += ((T.airA ? 0 : nvLoad(T.vx * ct + T.vz * st, cv)) - T.nv.gz) * Math.min(1, dt / NVK.gzT);   // (Nova: lighter over a crest, heavier in a dip, as the cars, NVK.gz)
     const N = (m * G * T.axS + (T2 && !T2.fall ? T.k2 * G : 0)) * (1 + T.nv.gz), mu = T.airA ? 0 : D.mu * S.lat * (c.wet || 1) * (c.glassK || 1) * (trk.snowK && (sf === 5 || sf === 6) ? trk.snowK / (c.wx ? c.wx.r : 1) : 1);
@@ -4979,6 +4988,59 @@ const Core = (function () {
     aRoll: [5, 5, 7, 14, 5, 6, 6, 5, 5],
   };
   const _dFar = new WeakSet(), _dPen = new WeakMap();   // K3, stepDebris only: the pieces left out past a limit (no jump back), and how far out each was left a step ago
+  // K1862, Realistična: a piece is stopped by its outline, not by its middle (every second one that came to a fence flew or lay 10 to 45 cm through it).
+  // debReach: how far it reaches along the level direction (nx, nz): a disc re across, h thick, at its tilt as it is drawn (js/render.js, order YXZ).
+  // debWall: how deep it is in what stands at the road's edge, the normal in _wn: the fence, on an open road also the rail, the houses and the rock
+  // (Track.rock; what is behind that line stays there: _dSt 1 in front of it, 2 behind). A step in the line stops it with its own face, on the inside
+  // of a hairpin the nearest fence counts, as for a car's corner (js/trki/celo.js: strmina, svet). _dB: the most it is put back in this step: as far
+  // as it can have flown in, and a little (where the line jumps, the piece is out in a few steps, not metres away in one)
+  // debPit: beside a pit lane the road's barrier is not all there is (a part lost by a car in the lane was put through the pit wall onto the
+  // circuit). How deep it is past the limit there, the normal in _wn: behind the pit wall that wall and the lane's outer edge, by the garages their
+  // front (the apron's end, Track.bayDim); where the lane, or its deceleration or acceleration lane, is open to the circuit, their outer edge
+  // (the limits of a car there: wallCollide). null: the road's own barrier holds. _dPt: 0 on the circuit's side of the pit wall, 1 in the lane, 2 out
+  // on the apron: a new piece on the side of the car that lost it, one that comes along where there is no wall on the side it comes in
+  const _dSt = new WeakMap(), _dPt = new WeakMap(), _dc = { x: 0, z: 0, vx: 0, vz: 0, w: 0 }; let _dB = 0;
+  function debReach(d, re, nx, nz) {
+    const cz = Math.cos(d.rz), sz = Math.sin(d.rz), sx = Math.sin(d.rx), cy = Math.cos(d.yaw), sy = Math.sin(d.yaw);
+    const u = (cz * sx * cy - sz * sy) * nz - (sz * cy + cz * sx * sy) * nx;   // (its thin axis on the direction)
+    return d.h * 0.5 * Math.abs(u) + re * Math.sqrt(Math.max(0, 1 - u * u));
+  }
+  function debPit(d, T, q) {
+    const sd = T.def.pit[0] < 0 ? -1 : 1, o = q.d * sd, br = sd > 0 ? q.br : q.bl, z = T.pitAt(q.s); let st = 0, lim = 0;
+    if (z) {
+      st = _dPt.get(d);
+      if (st === undefined && !z.gap && d.by && d.by.length) st = d.by[0].inPit ? 1 : 0;
+      else if (st === undefined || (z.gap && st < 2)) st = o > z.wall ? 1 : 0;
+      const ap = st === 2 || (st === 1 && !z.gap && z.t >= 0.999);
+      if (st) st = ap && o > z.lout ? 2 : 1;
+      if (st || (z.gap && o > 0)) lim = Math.max(z.gap ? br : 0, z.lout + (ap ? T.bayDim().room + 0.6 : 0));
+    } else if (o > 0) { const u = T.pitLead(q.s); if (u > 0) lim = Math.max(br, T.w + 0.7 + 7 * u); }
+    _dPt.set(d, st); if (!lim) return null;
+    const s = st && !z.gap && o < (z.inner + lim) / 2 ? sd : -sd;   // (the nearer of the two)
+    _wn[0] = q.nx * s; _wn[1] = q.nz * s; return s === sd ? z.inner - o : o - lim;
+  }
+  function debWall(d, T, dt, re, p0) {
+    const q = d.q, rt = q.d > 0, sg = rt ? 1 : -1, mx = d.vx * dt, mz = d.vz * dt, pt = T.def && T.def.pit && !(q.k >= 0) ? debPit(d, T, q) : null;
+    let p = pt === null ? T.wall(q, 0, _wn) : pt, B = rt ? T.br : T.bl;
+    if (pt === null && T.unf && T.rock && !(q.k >= 0)) {
+      const A = T.rock[rt ? 1 : 0], f = q.s / T.ds, i = Math.max(0, Math.min(T.N - 2, Math.floor(f))), a = A[i], b = A[i + 1];
+      let st = 0;
+      if (a > 0 && b > 0) {
+        const e = sg * q.d - (a + (b - a) * (f - i)); st = _dSt.get(d);
+        st = st === 1 || e <= (st === 2 ? 0 : Math.sqrt(mx * mx + mz * mz) + 0.05) ? 1 : 2;
+        if (st === 1 && e > p) { p = e; B = A; _wn[0] = -q.nx * sg; _wn[1] = -q.nz * sg; }
+      }
+      _dSt.set(d, st);
+    }
+    if (!(p > -re)) return 0;
+    if (pt === null && typeof TRKI_CELO !== 'undefined') {
+      const M = TRKI_CELO; _dc.x = d.x - mx; _dc.z = d.z - mz; _dc.vx = d.vx; _dc.vz = d.vz;
+      if (p0 === 0 && M.svet(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw, B)) { if (!(_tw[2] > 0)) return 0; _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
+      else if (M.strmina(_dc, T, 0, q, mx, mz, p, _wn[0], _wn[1], _tw)) { _wn[0] = _tw[0]; _wn[1] = _tw[1]; p = _tw[2]; }
+    }
+    _dB = clamp(p, 0, 0.15) + (3 + 1.5 * Math.max(0, -(d.vx * _wn[0] + d.vz * _wn[1]))) * dt;
+    return p + debReach(d, re, _wn[0], _wn[1]);
+  }
   function stepDebris(d, T, dt, nova) {   // (nova: the race drives the nova physics: the ground under a part is the one its cars have, Track.surface)
     if (d.by) for (let i = d.by.length - 1; i >= 0; i--) if ((d.byT[i] -= dt) <= 0) { d.by.splice(i, 1); d.byT.splice(i, 1); }   // (the car it has just left may touch it again: debrisHit)
     if (d.rest) return;
@@ -4988,20 +5050,21 @@ const Core = (function () {
     let k0 = d.q ? d.q.k : -1, p0 = _dPen.get(d);              // (the side road its point was in, -1 the road: d.q is written over; p0: how far out it was left a step ago, undefined: a new piece)
     if (p0 === undefined && T.stubs && T.stubs.length) { const qb = T.query(d.x - d.vx * dt, d.z - d.vz * dt, d.q ? d.q.i : -1, {}); k0 = qb.k; p0 = Math.max(0, T.wall(qb, d.r * 0.5, _wn)); }   // (a new piece on a road with side roads: where it was before this step's move)
     d.q = T.query(d.x, d.z, d.q ? d.q.i : -1, d.q || {});
-    const pen = T.wall(d.q, d.r * 0.5, _wn);                      // bounce off the barriers (a side road's limits)
+    const pen = KR ? debWall(d, T, dt, re, p0) : T.wall(d.q, d.r * 0.5, _wn);   // bounce off the barriers (a side road's limits)
     // K3: a point in or out of a side road may change limits in one step (the side road's own to the road's barrier, tens of metres back):
     // out by more than a step can have taken it, it is not put back (no jump), only turned back, until it is inside some limit again.
     // Only there: on a road without side roads, and a piece that was as far out a step ago (a new one too: born out there), it is put back as ever
     let far = _dFar.has(d);
     if (!(pen > 0)) { if (far) { _dFar.delete(d); far = false; } }
     else if (!far && p0 !== undefined && (k0 >= 0 || d.q.k >= 0) && pen > p0 + d.r + 2 * Math.sqrt(d.vx * d.vx + d.vz * d.vz) * dt + 0.5) { _dFar.add(d); far = true; }
-    _dPen.set(d, far ? pen : 0);
+    const back = KR ? Math.min(pen, _dB) : pen, left = far ? 0 : Math.max(0, pen - back);   // (left: K1862, still in the fence after this step)
+    _dPen.set(d, far ? pen : left);
     if (pen > 0) {
       const nx = _wn[0], nz = _wn[1];
-      if (!far) { d.x += nx * pen; d.z += nz * pen; }
+      if (!far) { d.x += nx * back; d.z += nz * back; }
       const vn = d.vx * nx + d.vz * nz; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; }
     }
-    if (T.open) { const pen = endPen(T, d.q, d.r * 0.5); if (pen > 0) { const nx = _en[0], nz = _en[1]; d.x += nx * pen; d.z += nz * pen; const vn = d.vx * nx + d.vz * nz; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; } } }   // ... and the end walls
+    if (T.open) { const pen = endPen(T, d.q, KR ? debReach(d, re, d.q.tx, d.q.tz) : d.r * 0.5); if (pen > 0) { const nx = _en[0], nz = _en[1], vn = d.vx * nx + d.vz * nz, back = KR ? Math.min(pen, 0.15 + (3 + 1.5 * Math.max(0, -vn)) * dt) : pen; d.x += nx * back; d.z += nz * back; if (vn < 0) { d.vx -= 1.4 * vn * nx; d.vz -= 1.4 * vn * nz; } } }   // ... and the end walls
     let sp = Math.sqrt(d.vx * d.vx + d.vz * d.vz);              // (not Math.hypot: every moving piece, every step)
     if (!d.ground || (!W && sp > DEB.vT)) {                       // the air (k v^2, solved over the step: no overshoot)
       const f = 1 / (1 + (W ? DEB.kW : clamp(DEB.kA * d.r * d.r / d.m, DEB.kLo, DEB.kHi)) * sp * dt); d.vx *= f; d.vz *= f; sp *= f;
@@ -5038,7 +5101,7 @@ const Core = (function () {
     const uy = Math.cos(d.rx) * Math.cos(d.rz), gy = T.yAt(d.q) + (T.bank ? T.bankAt(d.q.s, d.q.d, _bk).dy : 0) + 0.02 + d.h * 0.5 * Math.abs(uy) + re * Math.sqrt(Math.max(0, 1 - uy * uy));
     if (d.ground) {                                               // on the ground it stays on it (the road falling away too: only a car's knock lifts it)
       d.y = gy; d.vy = 0;
-      if (sp < 0.05 && d.wy === 0 && d.roll !== 1 && Math.abs(uy) > 0.9998) d.rest = true;
+      if (sp < 0.05 && d.wy === 0 && d.roll !== 1 && Math.abs(uy) > 0.9998 && !(left > 0.01)) d.rest = true;
     } else if (d.y <= gy) {
       d.y = gy;
       if (d.vy <= 0) {                                            // a landing: the bounce, and what the blow takes along the road
@@ -5166,6 +5229,10 @@ const Core = (function () {
       rbale:  { m: 26, rh: 0.62, rb: 0.75, h0: 0.43,  e: 0.15, mu: 0.8,  lift: 0.3,  I: 4.6,  pts: (() => { const p = []; for (const x of [-0.62, 0.62]) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; p.push([x, Math.cos(a) * 0.43, Math.sin(a) * 0.43]); } return p; })() },   // round straw bale lying on its side (Toskana)
       rbstack: { m: 78, rh: 0.9, rb: 1.1,  h0: 0.85,  breaks: 'rbale', parts: [[-0.66, -0.425, 0], [0.66, -0.425, 0], [0, 0.425, 0]], pf: [[1.1, 0.6], [1.0, 0.9], [0.8, 2.4]] },
       post:   { m: 4,  rh: 0.14, rb: 0.62, h0: 0.55,  e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: boxPts(0.07, 0.55, 0.07) },   // roadside post (stebriček): light, snaps over and cartwheels away
+      // Rio do Rastro (js/world-rastro.js, js/world-rastro-dan.js): the orange-and-white post across a side road's mouth, a 2.5 m stretch of the red-and-white tape on its thin post, the race day's sawhorse barricade
+      ustje:  { m: 4,  rh: 0.14, rb: 0.6,  h0: 0.5,   e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: cylPts(0.1, -0.5, 0.5, 6) },
+      trak:   { m: 2,  rh: 0.9,  rb: 1.4,  h0: 0.55,  e: 0.1,  mu: 0.8,  lift: 0.3,  I: 1.2,  pts: [[0, -0.55, 0], [0, 0.47, 0], [-1.25, 0.39, 0], [1.25, 0.39, 0]] },
+      zapora: { m: 6,  rh: 0.7,  rb: 0.95, h0: 0.49,  e: 0.15, mu: 0.7,  lift: 0.35, I: 2.4,  pts: boxPts(0.78, 0.49, 0.24) },
       gpost:  { m: 4,  rh: 0.14, rb: 0.62, h0: 0.55,  e: 0.3,  mu: 0.6,  lift: 1.0,  I: 0.4,  pts: boxPts(0.07, 0.55, 0.07) },   // an Australian guide post (the Great Alpine Road): as the roadside post
       // Medvode's small roadside things (the scenery builder puts them in out.props; the models: Render.propGeometry; tbollard, mlamp, msign: its own kinds,
       // the street circuits' bollard, lamp and sign below are others): a yellow triangular bollard in front of the
@@ -5208,12 +5275,13 @@ const Core = (function () {
       // each 30 deg off the upright, their lower edges BB.y0 over the ground, the ridge on two legs; local +x along the road (the face to the
       // cars at -x), +z across. Light: the car loses ~2.5 % of its speed and takes a small dent (dmg); its legs in the ground, it tips over and
       // slides a few metres (vmax: its speed across the ground when hit) instead of flying off; lying, it rests on a plate (the ridge's
-      // contacts 0.55 m in from its ends: never left standing on an end). home: the world's own mesh draws it (one draw call for all the
+      // contacts 0.55 m in from its ends; Realistična, ptsR: at its drawn ends, propStep puts each point on the ground under it. With those 0.55 m a
+      // board could come to rest on its end, leaning, a drawn corner up to 0.53 m in the ground: K1862, 31. 12. 2026). home: the world's own mesh draws it (one draw call for all the
       // boards; Render moves its part of that mesh from where it stood, Race.setProps: b.home)
       // bboards: the smaller one (BB.w2 x BB.h2, on a narrow verge)
       ...Object.fromEntries([['bboard', BB.w, BB.h, 16, 1.0, 1.35, 10], ['bboards', BB.w2, BB.h2, 10, 0.7, 1.1, 5]].map(([kind, w, h, m, rh, rb, I]) => { const hw = w / 2, e = h * 0.5, h0 = 1, y0 = BB.y0 - h0, yR = BB.y0 + h * Math.cos(Math.PI / 6) - h0, la = hw - 0.18, rz = hw - 0.55 * hw;
-        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true,
-          pts: [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -rz], [0, yR, rz]] }]; })),
+        const P = (z) => [[0, -h0, -la], [0, -h0, la], [-e, y0, -hw], [-e, y0, hw], [e, y0, -hw], [e, y0, hw], [0, yR, -z], [0, yR, z]];
+        return [kind, { m, rh, rb, h0, e: 0.1, mu: 0.8, lift: 0.25, I, dmg: 1, vmax: 8, home: true, pts: P(rz), ptsR: P(hw) }]; })),
     };
     KK.bsign = KK.msign;   // (Medvode's bus stop sign: the same pole and board, another picture)
     // the roadside equipment of the real open roads (World's roadside): the plastic delineator (heavier than the old post: a little more speed lost,
@@ -5333,7 +5401,23 @@ const Core = (function () {
       if (ib) { b.vx += j * nx * ib; b.vy += j * ny * ib; b.vz += j * nz * ib; if (b.sleep) { b.sleep = false; b.t = 0; b.age = 0; b.hb = null; b.wy += (rand() - 0.5) * 3; } }
     }
   }
-  const propLow = (b) => { let lo = 1e9; for (const p of b.K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; } return b.y + lo; };   // (the height of its lowest point)
+  const propLow = (b) => { let lo = 1e9; for (const p of KR && b.K.ptsR || b.K.pts) { const r = qRot(b, p[0], p[1], p[2], _r3)[1]; if (r < lo) lo = r; } return b.y + lo; };   // (the height of its lowest point)
+  // Realistična, a braking board almost at rest on fewer than four of its contact points (K1862, 31. 12. 2026): on its end, on one edge of a plate, on one foot.
+  // Two plates on a hinge do not stay so: it tips over the plate it leans to (BTIP rad/s about the lowest points on that side, for BTIPT s at most: a
+  // car or another board may hold it), and once its middle is past them it falls. → true: it may not go to sleep yet; false: it lies on a plate, or
+  // stands on its legs, or on them and a plate's edge. (b.tp, the time it has been tipping: only a board in Realistična has it)
+  const BTIP = 0.9, BTIPT = 0.8;
+  function boardTip(b, gs, q, dt) {
+    const P = b.K.ptsR, c = Math.cos(Math.PI / 6); let dx = 0, dy = 1, dz = 0, lo = 1e9, n = 0, a = 0;
+    for (const s of [-1, 1]) { const u = qRot(b, s * c, 0.5, 0, _r3); if (u[1] < dy) { dx = u[0]; dy = u[1]; dz = u[2]; } }   // (outward from the faces: the one turned down more)
+    const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+    const over = (p) => { const r = qRot(b, p[0], p[1], p[2], _r3); return r[1] - gs * (r[0] * q.tx + r[2] * q.tz); };   // (over the ground, from the middle's)
+    for (const p of P) lo = Math.min(lo, over(p));
+    for (const p of P) if (over(p) < lo + 0.06) { n++; a = Math.max(a, _r3[0] * dx + _r3[2] * dz); }
+    if (n > 3 || dy > 0.25 || l < 0.1) return n < 2;   // (on its feet: it may; balanced on one foot it falls by itself)
+    if (a > 0 && (b.tp = (b.tp || 0) + dt) < BTIPT) { b.wx = BTIP * dz; b.wz = -BTIP * dx; b.vx = -BTIP * lo * dx; b.vy = BTIP * a; b.vz = -BTIP * lo * dz; }
+    return true;
+  }
   function propStep(race, b, T, dt) {
     const K = b.K;
     b.age += dt; b.vy -= PROP_G * dt;
@@ -5361,8 +5445,9 @@ const Core = (function () {
     }
     if (T.open && inF) { const pen = endPen(T, q, K.rh); if (pen > 0) { const nx = _en[0], nz = _en[1]; b.x += nx * pen; b.z += nz * pen; const vn = b.vx * nx + b.vz * nz; if (vn < 0) { b.vx -= 1.35 * vn * nx; b.vz -= 1.35 * vn * nz; } } }   // open road: the end walls
     let touch = false, maxPen = 0;                                                  // ground: impulses at every contact point below it
-    for (const p of K.pts) {
-      const rr = qRot(b, p[0], p[1], p[2], _r3), rx = rr[0], ry = rr[1], rz = rr[2], pen = gy - (b.y + ry);
+    const PR = KR && K.ptsR, gs = PR && T.hasElev && !(q.k >= 0) ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).grade : 0;   // (Realistična, a braking board: at its drawn corners, the ground under each by the road's slope)
+    for (const p of PR || K.pts) {
+      const rr = qRot(b, p[0], p[1], p[2], _r3), rx = rr[0], ry = rr[1], rz = rr[2], pen = (gs ? gy + gs * (rx * q.tx + rz * q.tz) : gy) - (b.y + ry);
       if (pen <= 0) continue;
       touch = true; if (pen > maxPen) maxPen = pen;
       const vpy = b.vy + b.wz * rx - b.wx * rz;
@@ -5384,6 +5469,7 @@ const Core = (function () {
     for (let o = -1; o <= 1; o++) { const L = arr[(b.bk + o + nb) % nb]; for (let n = L.length - 1; n >= 0; n--) { const c = L[n]; if (c !== b && !c.dead) propPair(race, b, c); } }
     const v2 = b.vx * b.vx + b.vy * b.vy + b.vz * b.vz, w2 = b.wx * b.wx + b.wy * b.wy + b.wz * b.wz;
     if (touch && v2 < 0.05 && w2 < 0.2) b.t += dt; else b.t = 0;
+    if (PR) { if (!(touch && v2 < 1 && w2 < 0.8)) b.tp = 0; else if (b.age < 20 && boardTip(b, gs, q, dt)) b.t = 0; }
     if (b.t > 0.35 || (b.age > 20 && v2 < 1)) { b.sleep = true; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.t = 0; }
     if (!Number.isFinite(b.x + b.y + b.z + b.qw + b.vx + b.vz) || b.y < gy - 6) {   // safety: put it back upright beside the road
       const i = q.i >= 0 ? q.i : 0; b.x = T.px[i]; b.z = T.pz[i]; b.y = gy + K.h0; b.qx = b.qz = 0; b.qy = 0; b.qw = 1; b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0; b.sleep = true;
@@ -5509,7 +5595,7 @@ const Core = (function () {
   };
   // (ovStik found R on the outline: where that side is crushed already it goes on in, as far as the metal has given way)
   const zNot = (c, R, ch, sh) => { const L = kZl(c), f = L ? zSme(c, R, _ov.nx, _ov.nz, ch, sh) : -1; if (f < 0 || !(kZm(c, L, f, R.x, R.z) > 0.03)) return false; _zO.set(c, { R, f, p: 0 }); return true; };
-  let _celT = false;   // (the touch is the start of a wall or a steep barrier line, js/trki/celo.js: wallR's steep-hit damping, K1589, is not for it)
+  let _celT = 0;   // (how much the touch is the start of a wall, 0 to 1: a pit wall's nose or a steep barrier line, js/trki/celo.js. wallR's steep-hit damping, K1589, is not for it)
   // (K1677: the nose in an inside corner, its two front corners at faces of two walls (free driving's own, Track.wall2; ahead by the step's way at
   // most, they seldom meet them in the same step): there is no one face to flatten the nose against, each corner takes its own push with its whole
   // lever. With wallR's shorter one the second push gave back less of the first one's turn, and the car stopped across the corner, wedged)
@@ -5531,7 +5617,7 @@ const Core = (function () {
       ax /= sw; az /= sw; }
     // (od: the first slap of the tail after the nose's knock. The car is nearly along the barrier by then and its flank takes the push, not the
     // corner alone: a shorter lever, a little more bounce, already at a slow touch, and it never swings the nose back in: js/trki/drsenje.js)
-    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl || _celT ? 0 : sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - (_kotT ? 0 : W.armC * cel)); ax *= ar; az *= ar;   // (armC: K1589, not in an inside corner, noseIn: a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
+    const od = OGDRS && k > 1 && OGDRS.rep(c) ? OGDRS.odhod : null, cel = od || k < 0 || c.tl ? 0 : (1 - _celT) * sstep(0.55, 0.9, Math.abs(Math.cos(c.h) * nx + Math.sin(c.h) * nz)), fast = od ? sstep(od.h0, od.h1, Math.hypot(c.vx, c.vz)) : 0, hit = od ? Math.max(fast, sstep(od.n0, od.n1, c.ogd.vh || 0)) : 0, ar = od ? od.rk : W.arm * (1 - (_kotT ? 0 : W.armC * cel)); ax *= ar; az *= ar;   // (armC: K1589, not in an inside corner, noseIn: a steep hit flattens the whole nose against the barrier, and the push on it runs closer to the car's middle than the corner's: less turn, the metal takes the rest)
     const vn = (c.vx - c.w * az) * nx + (c.vz + c.w * ax) * nz; if (vn >= 0) return 0;   // (there it no longer closes: nothing)
     if (!od && k >= 0 && c.ogd) c.ogd.vh = k < 2 ? -vn : 0;   // (how hard the nose hit: the tail's slap after it, hit; a knock by the tail forgets it)
     const I = c.I, im = 1 / c.m.mass, rn = ax * nz - az * nx, eT = od ? W.eT * od.eTk : W.eT, e = (1 - W.eC * cel * sstep(4.5, 28, -vn)) * (1 - fast) * ((od ? od.eR : 0) + W.e1 + (W.e0 - W.e1) * Math.exp(vn / W.eV)) * sstep(eT, 2 * eT, -vn), J = -(1 + e) * vn / (im + rn * rn / I);
@@ -5694,6 +5780,7 @@ const Core = (function () {
         else if (qd < inner) { pen = inner - qd; nx = q.nx * sd; nz = q.nz * sd; }
         else if (qd < -bl) { pen = -bl - qd; nx = q.nx * sd; nz = q.nz * sd; }
         if (sd < 0) br = q.br;
+        let rl = false;   // (def.unfenced: the line that stops the corner is the barrier drawn there, not a rock farther out)
         if (trk.unf) {   // (def.unfenced: no barrier at the sides, over the edge of a drop or off the road: Race._offRoad; only a standing fence panel holds
           // the car, a corner just across its line (a car behind the fence goes through it), unless the car hits it hard enough to break it; a brittle one (Fn.v 0) breaks at any touch)
           const Fn = trk.fence, FS = rc && rc.fence, kf = Fn && FS && pen > 0 && pen < 1.2 && !(q.k >= 0) && (q.d > 0 ? 1 : -1) === Fn.side ? Math.floor((q.s - Fn.s0) / Fn.P) : -1;
@@ -5707,7 +5794,7 @@ const Core = (function () {
               // (its middle in front of it: a corner up to 3 m in, as at a rock: where the line closes in on a fast car a corner is past the thin line in one step; out of it by at most half the line's width at a time, no jump)
               // (a slow car inside a hairpin, its middle nearest to the other leg: this leg's line lets go of it, or the two hold it between them for good)
               else if (th && Math.abs(c.q.s - q.s) > 10 && Math.abs(c.q.s - q.s) < trk.len - 10 && Math.hypot(c.vx, c.vz) < 8) { }
-              else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; } }
+              else if (e > 0 && e < (beh || (th && c.q.d * sg <= 0) ? th : 3)) { pen = th ? Math.min(e, th / 2) : e; nx = -q.nx * sg; nz = -q.nz * sg; rl = Math.abs(sg * q.d - e - (sg > 0 ? q.br : q.bl)) < 0.7; } }
           }
         }
         ven = trk.rockO ? c.zaO ? 0.3 : 0.6 : 1e9;   // (Rio do Rastro, Track.rockO: out of the wall over a few steps, not put metres aside in one; the move is held, not the depth: a corner crushed deeper than that would never be pushed out, and the car would drive through the wall)
@@ -5743,8 +5830,8 @@ const Core = (function () {
           else
           if (ps <= 0) pen = 0; else if (trk.unf) { pen = trk.stubStop(q, _wn); nx = _wn[0]; nz = _wn[1]; } else if (q.deep || ps < pen) { pen = ps; nx = _wn[0]; nz = _wn[1]; } }   // (def.unfenced: no limit at its sides either, only what is drawn across its end, Track.stubStop; Race._offRoad puts the car back) a side road: inside it no barrier; out of it its own limit (Track.stubPen)
         // (Trki C2, Realistična only: the material where the corner is in the side barrier of the road itself, its normal the side's own; a pit wall, a
-        // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before)
-        sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && !trk.unf && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
+        // side road's limit, an island, a road's end, a fence or the rock of an unfenced road: concrete, as before; the rail of an unfenced road, rl: its own)
+        sn = SNOV && pen > 0 && !zone && !(q.k >= 0) && (!trk.unf || rl) && !c.inPit && krOn(c) && nx === -q.nx * (q.d > 0 ? 1 : -1) && nz === -q.nz * (q.d > 0 ? 1 : -1) ? trk.snov(q, q.d > 0 ? 1 : -1) : 1;
         if (trk.rockO && c.zaO && !zone && !(q.k >= 0) && q.d * c.q.d > 0) { const k2 = q.d > 0 ? 1 : 0, A = trk.rock[k2], i = Math.min(trk.N - 2, Math.floor(q.s / trk.ds)), a = A[i], b = A[i + 1];   // (its middle behind the rail, come there past the rail's end: held on that side, not put through it onto the road)
           if (a > 0 && b > 0 && trk.rockO[k2].some(r => q.s >= r[0] && q.s <= r[1])) { const L = a + (b - a) * (q.s / trk.ds - i), e = Math.abs(q.d) - L; if (Math.abs(c.q.d) > L) { pen = e < 0 && e > -1 ? Math.min(-e, 0.3) : 0; nx = q.nx * (k2 ? 1 : -1); nz = q.nz * (k2 ? 1 : -1); } } }
         if (pen <= 0) continue;
@@ -5753,7 +5840,8 @@ const Core = (function () {
           if (vo > 2.5) { overEdge(c, nx, nz, vo); return; }
         }
         const zV = zS !== null && (zS.a[k] > 0 || Z !== null && (Z.m >> k & 1) === 1);   // (Trki M5: a corner in it already, in its crushed metal)
-        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !trk.unf && !(q.k >= 0) && TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV)) { if (_tw[2] > 0) { _celT = true; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = false; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.celo && krOn(c) && !zone && !(q.k >= 0) && (trk.unf ? trk.rock && TRKI_CELO.svet(c, trk, k, q, wx, wz, pen, nx, nz, _tw, trk.rock[q.d > 0 ? 1 : 0]) : TRKI_CELO.celo(c, trk, k, q, sd, wx, wz, pen, nx, nz, _tw, zV))) { if (_tw[2] > 0) { ven = Math.min(ven, TRKI_CELO.mera(c, _tw[3], _tw[4], _tw[2], _tw[0], _tw[1], dS)); _celT = _tw[16]; touch(_tw[3], _tw[4], _tw[2], _tw[0], _tw[1], _tw[5], _tw[6], zV && !_tw[6] ? _tw : null); _celT = 0; } continue; }   // (Trki C3, js/trki/celo.js: the start of a wall met head-on, the pit wall's nose and a barrier line that comes in steeply; Realistična only)
+        if (typeof TRKI_CELO !== 'undefined' && TRKI_CELO.mera && krOn(c) && c.tl !== true && !zone && !(q.k >= 0)) ven = Math.min(ven, TRKI_CELO.mera(c, wx, wz, pen, nx, nz, dS));   // (K1862: where the projection jumps to the other leg of a hairpin, the car goes out of the barrier in a few steps, not in one; not a trailer's own body, which its tractor holds as well)
       }
       if (trk.free && !_kotT && krOn(c)) _kotT = noseIn(c, trk, k, nx, nz, ch, sh, dS);
       touch(wx, wz, pen, nx, nz, k);
@@ -6868,6 +6956,9 @@ const Core = (function () {
       const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = sT - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
       const inn = d < T.def.pit[1], J = T.pitJ(), e = J.b - v * 0.8, u = inn ? T.pitLead(sT) : Math.min(Math.max(0, T.pitLead(sT + v * 0.8)), sstep(e, e - Math.max(J.tb, Math.min(v * 1.8, e - T.def.pit[2])), d));
       if (inn ? c.pitWant : q.d * ps > T.w + 0.3) off = ps * Math.max(off * ps, T.w - 3.4 + 7 * u); }
+    if (T.def.pit && !T.open && !c.pitWant && T.pitJ()) {   // out of the acceleration lane onto the circuit: its target at most 5 m across from the car, so it comes over to a racing line on the far side gently and does not run past it off the road (Lombok, Río Hondo: 2 m onto the grass)
+      const ps = T.def.pit[0] < 0 ? -1 : 1, L = T.len; let d = q.s - T.startS; d = ((d % L) + L) % L; if (d > L / 2) d -= L;
+      if (d > T.def.pit[2] && d < T.pitJ().b + v && q.d * ps > 0) off = ps * Math.max(off * ps, q.d * ps - 5); }
     if (c.parkS != null) off = lerp(off, c.parkD, sstep(c.parkS - 90, c.parkS - 30, sT));   // (past the finish of a race up the road: over to its slot, see Race._progressOpen)
     const tx = lerp(T.px[i0], T.px[i1], ft) + lerp(T.nx[i0], T.nx[i1], ft) * off;
     const tz = lerp(T.pz[i0], T.pz[i1], ft) + lerp(T.nz[i0], T.nz[i1], ft) * off;
@@ -9312,6 +9403,7 @@ const Core = (function () {
         const K = PROPK[it.kind]; if (!K) continue;
         const q = T.query(it.x, it.z, it.i >= 0 && it.i < T.N ? it.i : -1, {}), gy0 = q.k >= 0 && q.fb > 0 ? q.y : (T.hasElev ? T.elevAt(T.def.barrier ? T.hs(q) : q.s).y : 0) + (floor ? floor(q, true) : 0), gy = T.def.ringH ? T.ringY(it.x, it.z, gy0) : gy0;   // (it.i: the builder's sample index, a hint that saves a full scan; the floor row of the nearest sample, as the builder's placement test saw it; in a side road its own height)
         const b = mkProp(it.kind, it.x, (it.y != null ? it.y : gy) + K.h0, it.z, it.yaw); b.col = it.col || 0; b.qi = q.i;
+        if (it.pitch) { const sp = Math.sin(it.pitch / 2), cp = Math.cos(it.pitch / 2), sy = b.qy, cy = b.qw; b.qx = sy * sp; b.qy = sy * cp; b.qz = cy * sp; b.qw = cy * cp; }   // (it.pitch: its local +x end raised, a tape along a road that climbs)
         if (K.home) b.home = [b.x, b.y, b.z, b.qy, b.qw];   // (drawn by the world's own mesh where it stands: Render moves that part of it from this pose)
         b.slot = slots[it.kind] = (slots[it.kind] || 0); slots[it.kind]++; cap[it.kind] = (cap[it.kind] || 0) + 1; props.push(b);
         if (K.breaks) b.parts = K.parts.map((_, k) => { const pk = Array.isArray(K.breaks) ? K.breaks[k] : K.breaks, pb = mkProp(pk, it.x, gy, it.z, 0); pb.hidden = true; pb.dead = true; pb.col = b.col; cap[pk] = (cap[pk] || 0) + 1; props.push(pb); return pb; });   // (breaks: one kind for all its parts, or one per part)
@@ -10402,6 +10494,7 @@ const Core = (function () {
     _offRoad(c, dt) {
       const T = this.track, q = T.query(c.x, c.z, c.q.i, _oq);
       if (!(q.i >= 0)) return;
+      if (c.tl && c.isPlayer && T.unf[2] && this._tlStuck(c, dt)) { this.rescue(c); return; }
       if (q.k >= 0) {   // in a side road or beside it: not off the road, until over 3 m past its limit (the ground beyond is the road's again, at another height)
         if (c.offT) c.offT = 0; if (Math.abs(q.d) - T.w > T.unf[0] && T.stubPen(q, 0, _wn) > 3) { c.offN = (c.offN || 0) + 1; this.rescue(c); }
         return;
@@ -10418,6 +10511,15 @@ const Core = (function () {
         c.offT = (c.offT || 0) + dt; if (leg || c.offT >= T.unf[1]) { c.offT = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }
       else if (c.offT) c.offT = 0;
       if (T.rockO) { const A = T.rock[sd > 0 ? 1 : 0], a = A[q.i], b = A[Math.min(T.N - 1, q.i + 1)]; if (!(a > 0 && b > 0)) c.zaO = 1; else if (c.zaO && Math.abs(q.d) <= Math.min(a, b)) c.zaO = 0; }   // (in the open part; from there it may come behind a rail, wallCollide)
+    }
+    // a car with a trailer jammed in a hairpin between the two legs' rails (def.unfenced's third number; Trebević 587-608 m: a trailer that cut the corner behind the
+    // rail is held there, wallCollide, its car in front of it): 10 s on a pedal within 4 m, a part of it off the road: put back on the road, no damage. No other car jams there
+    _tlStuck(c, dt) {
+      const w = this.track.w, R = c.tl, A = c.tlA, off = Math.abs(c.q.d) > w || Math.abs(R.q.d) > w || (R.next && Math.abs(R.next.q.d) > w);
+      if (!A || !off || c.finished || (c.wreck && c.wreck.dnf) || Math.hypot(c.x - A[0], c.z - A[1]) > 4) { c.tlA = off ? [c.x, c.z, 0] : null; return false; }
+      if (c.inThr > 0.3 || c.inBrk > 0.3) A[2] += dt;
+      if (A[2] < 10) return false;
+      c.tlA = null; return true;
     }
     // when a car was last put somewhere else at once (rescue, the marshals' refit beside the road): the replay's recording marks it (game.js
     // recStep), so Orodje za napake does not take it for a jump. A Map, not a car's own number: the race's state as it was (tests/golden)

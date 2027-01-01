@@ -76,7 +76,8 @@
       return o;
     };
     // a convex polygon laid on the ground: cut along the terrain's own triangles, so that it follows them exactly
-    const drape = (P, lift, col) => {
+    const drape = (P, lift, col, gap) => {   // (lift: metres over the ground, or the height itself from (x, z, ground); gap: how near the road it may come, else GAP)
+      const G0 = gap == null ? GAP : gap, up = typeof lift === 'function' ? lift : (x, z, g) => g + lift;
       let ax = 1e9, bx = -1e9, az = 1e9, bz = -1e9; for (const p of P) { ax = Math.min(ax, p[0]); bx = Math.max(bx, p[0]); az = Math.min(az, p[1]); bz = Math.max(bz, p[1]); }
       let n = 0;
       for (let i = Math.floor((ax - X0) / VRC); i <= Math.floor((bx - X0) / VRC); i++) {
@@ -86,9 +87,9 @@
           for (const sd of [1, -1]) {
             let F = clip(E, sd, sd, sd * (xa + za + VRC)); if (F.length < 3) continue;
             const near = F.map(p => { const q = vrNear(p[0], p[1]); return q.i < 0 ? 9 : q.dd; });
-            if (Math.max(...near) < GAP + 0.05) continue;
-            if (Math.min(...near) < GAP) { F = F.map(p => outside(p[0], p[1], GAP, 6)); if (F.includes(null)) continue; }
-            const V = F.map(p => [p[0], vrGround(p[0], p[1]) + lift, p[1]]), g = chunkFor(V[0][0], V[0][2]);
+            if (G0 > 0 && Math.max(...near) < G0 + 0.05) continue;
+            if (Math.min(...near) < G0) { F = F.map(p => outside(p[0], p[1], G0, 6)); if (F.includes(null)) continue; }
+            const V = F.map(p => [p[0], up(p[0], p[1], vrGround(p[0], p[1])), p[1]]), g = chunkFor(V[0][0], V[0][2]);
             for (let k = 1; k + 1 < V.length; k++) {
               const a = V[0], b = V[k], c = V[k + 1], ar = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]); if (Math.abs(ar) < 0.004) continue;
               const k1 = typeof col === 'function' ? col(a) : col, k2 = typeof col === 'function' ? col(b) : col, k3 = typeof col === 'function' ? col(c) : col;
@@ -179,8 +180,13 @@
       }
       const B = []; for (const s of S) { B.push([s.y, 1]); while (B.length > 1 && B[B.length - 2][0] < B[B.length - 1][0]) { const q = B.pop(), p = B[B.length - 1]; p[0] = (p[0] * p[1] + q[0] * q[1]) / (p[1] + q[1]); p[1] += q[1]; } }
       let k = 0; for (const [y, m] of B) for (let j = 0; j < m; j++, k++) S[k].y = clamp(y, S[k].lo, S[k].hi);
+      // outside the dug bed the mapped width jumps from station to station and the coarse ground stands over the level: the water narrows to where the
+      // bank rises more than 1.6 m over it, and its edges run smoothly along the river (the boulders and the free places keep the mapped width: l, r)
+      for (const s of S) { s.L = s.l; s.R = s.r; if (s.bed) continue;
+        for (const [q, sg] of [['L', -1], ['R', 1]]) { const w = s[q]; let o = Math.min(w, 1.5); while (o < w && vrGround(s.x + sg * s.nx * o, s.z + sg * s.nz * o) < s.y + 1.6) o += 0.5; s[q] = Math.min(w, o); } }
+      for (let t = 0; t < 4; t++) for (const q of ['L', 'R']) { const w = S.map(s => s[q]); S.forEach((s, i) => { if (!s.bed) s[q] = (w[Math.max(0, i - 1)] + 2 * w[i] + w[Math.min(n - 1, i + 1)]) / 4; }); }
       for (const s of S) {   // four strips across, their colour from the depth
-        s.p = [0, 0.25, 0.5, 0.75, 1].map(f => { const m = s.bed ? 4 : 0, o = -s.l - m + (s.l + s.r + 2 * m) * f,   // (in the dug bed: on under the banks, the ground cuts its edge)
+        s.p = [0, 0.25, 0.5, 0.75, 1].map(f => { const m = s.bed ? 4 : 0, o = -s.L - m + (s.L + s.R + 2 * m) * f,   // (in the dug bed: on under the banks, the ground cuts its edge)
             x = s.x + s.nx * o, z = s.z + s.nz * o; return [x, s.y, z, clamp((s.y - vrGround(x, z)) / 0.9, 0, 1)]; });
         s.dry = vrDist(s.x, s.z) > 75 || inLake(s.x, s.z);
       }
@@ -189,6 +195,14 @@
         const len = Math.hypot(b.x - a.x, b.z - a.z) || 1, fo = clamp(((a.y - b.y) / len - 0.03) * 3, 0, 0.3), g = chunkFor(a.x, a.z);
         for (let c = 0; c < 4; c++) {
           const V = [a.p[c], a.p[c + 1], b.p[c + 1], b.p[c]], wet = V.map(v => v[1] - vrGround(v[0], v[2]));
+          if (!a.bed && !b.bed) {   // one surface without steps or holes: the level, or the ground where it stands over it; shallow at both edges
+            const da = (x, z) => Math.abs((x - a.x) * a.nz - (z - a.z) * a.nx), db = (x, z) => Math.abs((x - b.x) * b.nz - (z - b.z) * b.nx), tt = (x, z) => { const p = da(x, z), q = db(x, z); return p / (p + q || 1); };
+            const lev = (x, z) => a.y + (b.y - a.y) * tt(x, z), under = V.some(v => { const q = vrNear(v[0], v[2]); return q.i >= 0 && q.dd < GAP && Math.max(v[1], vrGround(v[0], v[2])) < q.hn - 1.5; });
+            drape(V.map(v => [v[0], v[2]]), (x, z, g) => Math.max(g + 0.08, lev(x, z)), v => {
+              const t = tt(v[0], v[2]), oa = (v[0] - a.x) * a.nx + (v[2] - a.z) * a.nz, ob = (v[0] - b.x) * b.nx + (v[2] - b.z) * b.nz, u = clamp(((oa + a.L) / (a.L + a.R)) * (1 - t) + ((ob + b.L) / (b.L + b.R)) * t, 0, 1);
+              return vodaC([v[0], 0, v[2], 0.12 + 0.6 * Math.sqrt(4 * u * (1 - u))], fo); }, under ? 0 : GAP);
+            lies.push(V); st.river++; continue;
+          }
           // the terrain model is too coarse for the river bed: where its ground stands a little above the level, the water lies on it, so that the river keeps its width
           if (!(a.bed && b.bed) && Math.min(...wet) < 0.05 && Math.min(...wet) > -CLIMB) { drape(V.map(v => [v[0], v[2]]), 0.08, v => vodaC([v[0], 0, v[2], 0.6], fo)); lies.push(V); st.river++; }
           if (V.every(v => v[3] <= 0)) continue;   // (wholly under the ground)

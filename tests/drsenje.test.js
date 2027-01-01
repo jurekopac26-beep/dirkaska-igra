@@ -26,6 +26,8 @@ const JEKLO = 0, BETON = 1, GUME = 2, BALE = 3, LES = 4, MU0 = 0.25;
 const rav = (core, sn, o) => ravnina(core, Object.assign({ sn, kmh: 150, cv: 6 }, o));
 // isti poskus z jeklom brez zasuka (zas, Trki M4): samo trenje, kot v C4
 const brezZas = (fn) => { const t = S.tabela[JEKLO], z = t.zas; delete t.zas; try { return fn(); } finally { t.zas = z; } };
+// isti poskus brez zasuka pri plazenju (plaz, K1862)
+const brezPlaz = (fn) => { const z = S.plaz.zas; S.plaz.zas = 0; try { return fn(); } finally { S.plaz.zas = z; } };
 
 // ---- modul: tabela na enem mestu, katera snov kot katera, potek trenja s trajanjem dotika
 check('modul je naložen pred jedrom (index.html)', !!S && typeof S.mu === 'function' && typeof S.korak === 'function' && typeof S.prag === 'function');
@@ -55,11 +57,17 @@ check('stran brez js/trki/drsenje.js: jedro se naloži (varovalka typeof)', !!br
 
 // ---- Realistična (cv 6), speljevanje: avto stoji z nosom 10, 20 ali 30° v ograji, poln plin, brez volana (pregled #2171: prej je obstal)
 for (const kot of [10, 20, 30]) {
-  const p = speljevanje(brez.C, { sn: BETON, kot }), r = [JEKLO, BETON, GUME].map(sn => brezZas(() => speljevanje(C, { sn, kot }))), z = speljevanje(C, { sn: JEKLO, kot });
-  check(`speljevanje, nos ${kot}° v jekleni ograji: ta avto poravna, zato odpelje prej kot ob betonu (Trki M4)`, !z.nan && z.stik > 2 && z.pot[4] > r[1].pot[4] * (kot > 10 ? 3 : 1.1) && z.pot[10] > r[1].pot[10], `pot po 4 s ${f1(z.pot[4])} : ${f1(r[1].pot[4])} m, po 10 s ${f1(z.pot[10])} : ${f1(r[1].pot[10])} m`);
-  check(`speljevanje, nos ${kot}° v ograji: jeklo (brez zasuka), beton in gume po 10 s vsaj 95 % poti brez modula, ob ograji, brez NaN`,
+  const p = speljevanje(brez.C, { sn: BETON, kot }), r = brezPlaz(() => [JEKLO, BETON, GUME].map(sn => brezZas(() => speljevanje(C, { sn, kot }))));
+  // jeklo v klasični fiziki od Trki M4, vsaka ograja v obeh fizikah od K1862: prej je pod 30° avto ob betonu in gumah obstal, v novi fiziki povsod
+  for (const phys of ['cs', 'nova']) { const q = phys === 'cs' ? p : speljevanje(brez.C, { sn: BETON, kot, phys }), z = [JEKLO, BETON, GUME].map(sn => speljevanje(C, { sn, kot, phys }));
+    const vec = phys === 'cs' ? (kot > 10 ? 3 : 1.1) : { 10: 1.03, 20: 1.8, 30: 10 }[kot];
+    check(`speljevanje, nos ${kot}° v ograji, ${phys}: jeklo, beton in gume avto poravnajo, zato odpelje prej kot po jedru (Trki M4, K1862)`, z.every(x => !x.nan && x.stik > 2 && x.pot[4] > q.pot[4] * vec && x.pot[10] > q.pot[10]), `pot po 4 s ${z.map(x => f1(x.pot[4])).join(' / ')} : ${f1(q.pot[4])} m, po 10 s ${z.map(x => f1(x.pot[10])).join(' / ')} : ${f1(q.pot[10])} m`); }
+  check(`speljevanje, nos ${kot}° v ograji: samo trenje (brez zasuka pri jeklu in plazenju) po 10 s vsaj 95 % poti brez modula, ob ograji, brez NaN`,
     p.stik > 2 && p.pot[10] > 20 && r.every(x => !x.nan && x.stik > 2 && x.pot[10] >= 0.95 * p.pot[10] && x.pot[10] <= p.pot[10] + 0.5 && x.kmh[10] >= 0.9 * p.kmh[10] && x.pot[4] >= 0.9 * p.pot[4]),
     `po 10 s: brez ${f1(p.pot[10])} m, jeklo ${f1(r[0].pot[10])}, beton ${f1(r[1].pot[10])}, gume ${f1(r[2].pot[10])} m (${f1(r[2].kmh[10])} km/h)`); }
+// strmo v ograjo plazenje ne spelje: avto kot prej obstane, voznik zapelje vzvratno (samodejnega sproščanja ni)
+for (const phys of ['cs', 'nova']) { const v = (kot) => { const o = { sn: BETON, kot, kmh: 80, phys, s: 6 }, a = speljevanje(C, o), b = brezPlaz(() => speljevanje(C, o)); return [a.pot[6], b.pot[6]]; }, r = [60, 75, 90].map(v);
+  check(`80 km/h, 60–90° v beton s polnim plinom, ${phys}: po 6 s stoji na istem mestu kot brez zasuka pri plazenju`, r.every(([a, b]) => Math.abs(a) < 3 && Math.abs(a - b) < 0.3), r.map(([a, b]) => `${f2(b)} -> ${f2(a)} m`).join(', ')); }
 { const p = speljevanje(brez.C, { sn: GUME, kot: 20, vzvratno: true }), g = speljevanje(C, { sn: GUME, kot: 20, vzvratno: true }), a = speljevanje(brez.C, { sn: GUME, kot: 20, dt: 1 / 60 }), b = speljevanje(C, { sn: GUME, kot: 20, dt: 1 / 60 });
   check('speljevanje vzvratno (zadek 20° v gumah): vsaj 95 % poti brez modula', p.pot[10] > 20 && g.pot[10] >= 0.95 * p.pot[10], `${f1(g.pot[10])} : ${f1(p.pot[10])} m`);
   // (jedro samo pri 60 korakih na sekundo iz tega položaja spelje drugače kot pri 120; zato primerjava z jedrom pri istem koraku)
@@ -114,7 +122,12 @@ for (const sn of [JEKLO, BETON, GUME, BALE, LES]) { N[sn] = rav(C, sn); P[sn] = 
 // ---- jeklo avto poravna in spusti (Trki M4, odstopanje 4): vogal, ki se nasloni, mu ob prvem dotiku in pri speljevanju da ves zasuk
 { const w = 0.3, c = {}, prvi = [0, 1, 2, 3, 4, -1, 9].map(sn => S.zasuk(c, sn, 30, w)).join(); let pada = true, p = 1;
   for (let k = 0; k < 60; k++) { S.korak(c, true, 1 / 120); const z = S.zasuk(c, JEKLO, 30, w); if (z > p || z < w - 1e-12) pada = false; p = z; }
-  check('zasuk: ob prvem dotiku jeklo in les ves, druge snovi in neznana delež jedra; v ustaljenem drsenju povsod delež jedra, pri speljevanju spet ves', prvi === '1,0.3,0.3,0.3,1,0.3,0.3' && pada && Math.abs(p - w) < 1e-12 && S.zasuk(c, JEKLO, S.V_NIC, w) === 1 && S.zasuk(c, JEKLO, -S.V_NIC, w) === 1 && S.zasuk(c, BETON, 0, w) === w);
+  check('zasuk: ob prvem dotiku jeklo in les ves, druge snovi in neznana delež jedra; v ustaljenem drsenju povsod delež jedra, pri speljevanju spet ves', prvi === '1,0.3,0.3,0.3,1,0.3,0.3' && pada && Math.abs(p - w) < 1e-12 && S.zasuk(c, JEKLO, S.V_NIC, w) === 1 && S.zasuk(c, JEKLO, -S.V_NIC, w) === 1);
+  const poln = (phys) => ({ phys, ogrT: S.T_POLNO });
+  check('plazenje: po T_POLNO s dotika pod V_NIC m/s ves zasuk ob vsaki snovi v obeh fizikah; ob prvem dotiku in od V_POLNO naprej delež jedra do zadnje števke', ['cs', 'nova'].every(f => [BETON, GUME, BALE, -1].concat(f === 'nova' ? [JEKLO, LES] : []).every(sn =>
+    [0, S.V_NIC, -S.V_NIC].every(v => S.zasuk(poln(f), sn, v, w) === 1 && S.zasuk({ phys: f }, sn, v, w) === w) && [S.V_POLNO, -S.V_POLNO, 60].every(v => S.zasuk(poln(f), sn, v, w) === w))));
+  let sk = 0; for (const f of ['cs', 'nova']) for (let v = 0; v < 14; v += 0.01) sk = Math.max(sk, Math.abs(S.zasuk(poln(f), BETON, v + 0.01, w) - S.zasuk(poln(f), BETON, v, w)));
+  check('plazenje: prehod do V_POLNO je zvezen (korak 0,01 m/s spremeni delež za manj kot 0,002)', sk > 0 && sk < 0.002, f2(sk * 1000) + ' tisočink');
   const trci = (cv, sn, th, kmh) => { Math.random = SIM.seeded(20261223); C.setTest({ cv }); return trk(C, sn, th, kmh || 100, 1, 'rally'); };
   const K = [15, 20, 25], z = K.map(th => trci(6, JEKLO, th)), b = brezZas(() => K.map(th => trci(6, JEKLO, th)));
   const opis = (r) => (r.izh == null ? 'ostane ob njej' : `${f1(r.izh)}° po ${f2(r.stik)} s`);

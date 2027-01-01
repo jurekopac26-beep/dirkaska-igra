@@ -62,3 +62,5 @@ Obremenitev telefona (nizka podrobnost, izmerjeno 23. 12. 2026, pred spremembo r
 Podatke proge pripravita orodji `tools/proga-podatki.py` (nastavitve v `tools/mapileng/config.json`) in skupno orodje kratkih prog `tools/kratke/build.py` (`python3 -I tools/kratke/build.py mapileng --osm <surovi OSM>`: podatkovni blok in višine `MAPILENG_H` v `js/tracks/mapileng.js`, zanimivosti ob cesti v `tools/mapileng/extra.json`; `--png` načrt in profil). Vire glej v `README.md` pod »Zasluge«.
 
 - **Izletna cona** (izmerjeno v igri 9. 12. 2026: `node tools/izletna-cona.js mapileng`): pregrada do 3 m od roba asfalta na 53 % dolžine (levo 26 %, desno 28 %, obe 1 %; povprečno 6,6 m od roba), več kot polovica: **obstoječa izjema izletne cone** (proga je že na `main`, ostane nespremenjena, odločitev O-2-1; ni napaka).
+
+- **Rob bankine** (31. 12. 2026, K1875): jarek in brežina ob njej prevzameta zeleno barvo bankine in jo proti pobočju izgubita (`js/world-mapileng.js`, pod `LK.bankina`), zato ravna črta pri 2200 m ni več tako ostra. Samo barva; geometrija in trki enaki.

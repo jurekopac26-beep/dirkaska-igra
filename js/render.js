@@ -4086,9 +4086,9 @@ const Render = (function () {
   const PROP_COLS = [[0.88, 0.33, 0.24], [0.95, 0.95, 0.94], [0.27, 0.6, 0.35], [0.2, 0.2, 0.22], [0.92, 0.89, 0.74]];   // instance tint: red / white / green / black / cream (painted tyres, the same as the tyre walls)
   const POST_SNOW = [1, 0.53, 0.13];                              // instance tint of the orange snow poles high up on Pikes Peak (a 'post' with col 1)
   let propMat = null, propMatTyre = null, propMatFar = null;
-  const PROP_FAR = new Set(['post', 'dpost', 'gpost', 'sign', 'stop', 'warn', 'msign', 'bsign', 'nsign', 'isign', 'iblock', 'iboard', 'zaprta', 'vboard']);   // (the delineators and the traffic signs: the far beam whole, as the road's, FAR_FULL; their own material, no draw call more)
+  const PROP_FAR = new Set(['post', 'dpost', 'gpost', 'sign', 'stop', 'warn', 'msign', 'bsign', 'nsign', 'isign', 'iblock', 'iboard', 'zaprta', 'vboard', 'ustje', 'trak', 'zapora']);   // (the delineators and the traffic signs: the far beam whole, as the road's, FAR_FULL; their own material, no draw call more)
   const RS_KINDS = new Set(['rssign', 'rschev', 'rsboard']);   // (the open roads' signs and boards: World's roadside, their faces on the world's atlas)
-  const PROP_NOSHADOW = new Set(['sign', 'hydrant', 'bin', 'cabinet', 'mailbox', 'bollard', 'barrel', 'msign', 'bsign', 'nsign', 'zaprta', 'bench', 'rssign', 'rschev', 'rsboard', 'isign', 'iblock', 'iboard']);   // (the small street furniture, Medvode's thin signs on poles and bench, the open roads' signs and boards, the signs on the roundabouts' islands: no shadow pass of their own, the phone's budget)
+  const PROP_NOSHADOW = new Set(['sign', 'hydrant', 'bin', 'cabinet', 'mailbox', 'bollard', 'barrel', 'msign', 'bsign', 'nsign', 'zaprta', 'bench', 'rssign', 'rschev', 'rsboard', 'isign', 'iblock', 'iboard', 'ustje', 'trak', 'zapora']);   // (the small street furniture, Medvode's thin signs on poles and bench, the open roads' signs and boards, the signs on the roundabouts' islands: no shadow pass of their own, the phone's budget)
   function propGeometry(kind) {
     const W = World, g = new W.GB(kind === 'tyre' || kind === 'tstack' || RS_KINDS.has(kind)), white = [1, 1, 1], TAU2 = Math.PI * 2;
     const disc = (y, r, n, rim, mid, up) => { for (let k = 0; k < n; k++) { const a0 = k / n * TAU2, a1 = (k + 1) / n * TAU2, c = [0, y, 0], p0 = [Math.cos(a0) * r, y, Math.sin(a0) * r], p1 = [Math.cos(a1) * r, y, Math.sin(a1) * r];
@@ -4138,6 +4138,16 @@ const Render = (function () {
       const wh = [0.95, 0.95, 0.93], bk = [0.08, 0.08, 0.09], rf = [1, 0.45, 0.08];
       W.box(g, 0, -0.65, 0, 0.14, 1.2, 0.14, 0, wh, wh); W.box(g, 0, 0.18, 0, 0.146, 0.22, 0.146, 0, bk, bk);
       for (const x of [-0.074, 0.074]) W.box(g, x, 0.22, 0, 0.012, 0.12, 0.09, 0, rf, rf); }
+    else if (kind === 'ustje') {   // a post across a side road's mouth, as World.cesta.stranske draws them: orange with two white bands on a dark foot
+      const OR = [0.96, 0.4, 0.06], WH = [0.94, 0.94, 0.91], DK = [0.14, 0.14, 0.15]; let y = -0.46; W.cyl(g, 0, -0.54, 0, 0.2, 0.08, 6, DK, DK);
+      [[0.4, OR], [0.12, WH], [0.12, OR], [0.12, WH], [0.2, OR]].forEach(([h, c], j) => { W.cyl(g, 0, y, 0, 0.1, h, 6, c, j === 4 ? OR : null); y += h; }); }
+    else if (kind === 'trak') {   // a thin post with 1.25 m of red-and-white tape to each side (local x along the road), both faces
+      const RE = [0.84, 0.1, 0.08], WH = [0.93, 0.93, 0.9]; W.box(g, 0, -0.65, 0, 0.04, 1.12, 0.04, 0, [0.5, 0.5, 0.52], null, true);
+      for (let k = 0; k < 6; k++) { const x0 = [-1.25, -0.75, -0.25, 0, 0.25, 0.75][k], x1 = [-0.75, -0.25, 0, 0.25, 0.75, 1.25][k], c = k === 1 || k === 4 ? WH : RE, d = (x) => 0.35 - 0.025 * Math.abs(x) / 1.25;
+        for (const s of [-1, 1]) g.quadO([x0, d(x0), 0], [x1, d(x1), 0], [x1, d(x1) + 0.08, 0], [x0, d(x0) + 0.08, 0], s > 0 ? c : c.map(v => v * 0.86), [(x0 + x1) / 2, 0.38, -s]); } }
+    else if (kind === 'zapora') {   // the race day's sawhorse barricade: a 1.6 m board in orange and white stripes on two A-legs
+      const OR = [0.96, 0.44, 0.08], WH = [0.93, 0.93, 0.9]; for (const x of [-0.68, 0.68]) for (const z of [-0.22, 0.22]) W.box(g, x, -0.52, z, 0.05, 1.01, 0.05, 0, WH, null, true);
+      for (let k = 0; k < 4; k++) W.box(g, -0.6 + k * 0.4, 0.23, 0, 0.4, 0.24, 0.04, 0, k % 2 ? WH : OR, null, true); }
     else if (kind === 'tbollard') {   // Medvode's yellow triangular bollard (1.05 m, 0.4 m a side; the apex points +x, into the side road): a black band, a white reflective strip on each face
       const ye = [1, 0.82, 0.05], bk = [0.07, 0.07, 0.08], rf = [0.95, 0.95, 0.88], R = 0.231, H = 0.2, V = [[R, 0], [-R / 2, H], [-R / 2, -H]], y0 = -0.575, y1 = 0.525;
       const P = (v, y) => [V[v][0], y, V[v][1]], seg = (a, b, ya, yb, col) => g.quadO(P(a, ya), P(b, ya), P(b, yb), P(a, yb), col, [0, (ya + yb) / 2, 0]);
@@ -5085,8 +5095,8 @@ const Render = (function () {
   // on the ground right before the car, ends at 22 m). One light without a shadow, from a little above and behind the car, so that the road is lit
   // evenly. Shown or hidden only with the time of day (todLights): the number of lights is part of every lit shader. On circuits: none; a frozen track
   // (test, pending: CLAUDE.md) keeps the night it had: neither this light nor the beam laid on the road (beamFit). THAWED: the frozen tracks that are
-  // being brought up to date for the menu; they get the night of every other track (MENU.ohranjene is no such list: suzuka, dades, kudowa, sogeri stay as they were)
-  const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio'];
+  // being brought up to date for the menu; they get the night of every other track (since 30. 12. 2026 also dades, kudowa, sogeri)
+  const THAWED = ['vrsic', 'hafit', 'ouninpohja', 'rio', 'suzuka', 'dades', 'kudowa', 'sogeri'];
   const frozenT = () => !!curTrack && !!(curTrack.def.test || curTrack.def.pending) && !THAWED.includes(curTrack.def.id);
   function farShow() { farL.visible = atmos.tod !== 'day' && !!(curTrack && curTrack.open) && !frozenT(); }
   function farBeam(car) {
@@ -5225,6 +5235,7 @@ const Render = (function () {
     world.root.traverse(o => { for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) mats.add(m); if (o.spoj) spoj.push(o.spoj);
       for (const q of o.spoj ? o.spoj.ms : [o]) { const g = q.geometry; if (g && g.attributes && g.attributes.color && !g.attributes.color.noSeason && !cols.has(g.attributes.color)) cols.set(g.attributes.color, [g.attributes.normal || null, o.material]); }   // (o.spoj: NIZKA's still meshes joined into one, js/telefon-spoj.js: the meshes it was made of are painted, below brought over to it, so that a cell split back is painted too)
       if (o.isInstancedMesh && o.instanceColor && !o.instanceColor.noSeason) inst.add(o.instanceColor); });   // (noSeason: colours the season leaves as built, e.g. the people by the track and their things: js/world-ljudje.js)
+    for (const [g, m] of world.seasonGeos || []) { const a = g.attributes.color; if (a && !a.noSeason && !cols.has(a)) cols.set(a, [g.attributes.normal || null, m]); }   // (world.seasonGeos: [geometry, material] of the shapes a mesh takes in turn, near and far: Montréal's walls on NIZKA)
     let n = 0;
     for (const m of mats) {
       if (!m.color || roads.has(m.map) || m.userData.vrste) continue;
@@ -5876,6 +5887,7 @@ const Render = (function () {
         pcDum = [new THREE.MeshLambertMaterial({ map: mbTex, vertexColors: true, transparent: true, depthWrite: false }),
           new THREE.MeshPhongMaterial({ map: rbTex, vertexColors: true, transparent: true, depthWrite: false, shininess: 36, specular: 0x000000 })]
           .map(m => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.matrixAutoUpdate = false; o.name = 'precompile'; return o; });
+        { const g3 = g.clone(); g3.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); const o = new THREE.Mesh(g3, new THREE.MeshLambertMaterial({ vertexColors: true })); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (a car's underside, xUnder, and its engine under the open bonnet: made in the hit that shows them; on Killar nothing else is drawn with this shader, so it was compiled in that frame. Its colours are of three numbers, not four: three.js makes another program for four)
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
         ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)

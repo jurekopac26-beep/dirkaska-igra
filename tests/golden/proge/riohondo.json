@@ -43,11 +43,11 @@
    }
   },
   "riohondo/crash/cs": {
-   "digest": "2e40883f4d2ca37d18bf96a8",
+   "digest": "88a6ff517abc6c292d6caa23",
    "lead": 7575.3,
    "car0": [
-    592.51,
-    -839.75
+    620.6,
+    -859.43
    ],
    "cover": {
     "dmg": 0.59,
@@ -57,11 +57,11 @@
    }
   },
   "riohondo/formula/cs": {
-   "digest": "eb55630feb2847009bfcdd54",
+   "digest": "f15bd7e9c68c89463292db07",
    "lead": 9374.4,
    "car0": [
-    729.39,
-    -272.1
+    731.15,
+    -270.83
    ],
    "cover": {
     "dmg": 1,
@@ -71,11 +71,11 @@
    }
   },
   "riohondo/lm/cs": {
-   "digest": "1571009f3413ff8347121462",
+   "digest": "ebc5ea2e10becd40ecd063fc",
    "lead": 9285.1,
    "car0": [
-    681.01,
-    -328.09
+    681.29,
+    -327.71
    ],
    "cover": {
     "dmg": 0.75,
@@ -85,11 +85,11 @@
    }
   },
   "riohondo/car/cs": {
-   "digest": "b225519302b92b3653ab3ad6",
+   "digest": "3a8d95001f63ae3ed6484cec",
    "lead": 7928,
    "car0": [
-    739.81,
-    -942.99
+    784.47,
+    -974.08
    ],
    "cover": {
     "dmg": 0.65,

@@ -91,6 +91,20 @@ for (const cv of [1, 2, 3, 4, 5]) { const r = [15, 90].map(th => [JEKLO, BETON, 
   const isti = r.every(x => x[0] === x[1] && x[2] === x[1]), kotBrez = [15, 90].every((th, i) => st(en(brez.C, cv, BETON, th, 100)) === r[i][1]);
   check(`način trkov ${cv}: vse snovi do zadnje števke enake in enake jedru brez modula`, isti && kotBrez); }
 
+// ---- odprta proga (def.unfenced, K1862): rob drži črta def.rock, dva zapisa na ploščo, v decimetrih od sredine ceste. Kjer ta črta stoji na
+// narisani ograji (ozki del ovala: 4,5 m), je to ograja in odgovori s svojo snovjo, do zadnje števke kot na ograjeni progi; skala dlje zunaj je beton
+{ const od = (dm, tanka) => ({ unfenced: tanka ? [11.5, 0.3, 1] : [10, 0.3], rock: [1, -1].map(sd => [sd, 100, new Array(500).fill(dm)]) });
+  const unf = (core, cv, sn, th, dm, tanka, side) => { Math.random = SIM.seeded(20261223); core.setTest({ cv }); return trk(core, sn, th, 100, side || 1, 'rally', od(dm, tanka)); };
+  for (const sn of [JEKLO, BETON, GUME]) { const o = [15, 45, 90].map(th => [unf(C, 6, sn, th, 45, true), unf(C, 6, sn, th, 45, false), R[th + ':' + sn]]);
+    check(`odprta proga, ${['jeklo', 'beton', 'gume'][sn]} na črti ograje: do zadnje števke kot ograjena (tanka in debela črta)`, o.every(([a, b, z]) => !a.miss && !z.miss && st(a) === st(z) && st(b) === st(z)),
+      o.map(([a, , z]) => `${f1(a.v1)} / ${f1(z.v1)} km/h`).join(', ')); }
+  const L = [JEKLO, GUME, BETON].map(sn => unf(C, 6, sn, 45, 45, true, -1)), D = [JEKLO, GUME, BETON].map(sn => unf(C, 6, sn, 45, 45, true, 1));
+  check('odprta proga: leva stran kot desna, snovi se ločijo', L.every((l, i) => Math.abs(l.v1 - D[i].v1) < 0.05 && Math.abs(l.sk - D[i].sk) < 0.01) && L[0].sk < L[2].sk && L[1].sk < L[0].sk, L.map(l => l.sk.toFixed(2)).join(' / '));
+  const s = [15, 45, 90].map(th => [JEKLO, BETON, GUME].map(sn => unf(C, 6, sn, th, 75, true)));
+  check('odprta proga: skala 3 m za ograjo je beton, ne glede na snov ograje pred njo', s.every(x => !x[1].miss && st(x[0]) === st(x[1]) && st(x[2]) === st(x[1])));
+  const e = [15, 90].map(th => [JEKLO, BETON, GUME].map(sn => st(unf(C, 1, sn, th, 45, true))));
+  check('odprta proga, način trkov 1: vse snovi do zadnje števke enake', e.every(x => x[0] === x[1] && x[2] === x[1])); }
+
 const failed = checks.filter(c => !c).length;
 console.log(`\n${checks.length - failed}/${checks.length} ok`);
 process.exit(failed ? 1 : 0);

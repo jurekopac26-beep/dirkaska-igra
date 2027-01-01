@@ -293,6 +293,7 @@ Pri 60 km/h v trku pod 30° v ograjo s celim avtom ne odpade nič (prvi del pri 
 - **K1, nizka:** `Race._redClear` nima vrstice, ki kos med kotaljenjem ali prevračanjem vzame s tal (meja 40 kosov jo ima). Z izbiro, ki pusti dele na cesti (`XC.parts`, privzeto izklopljena), tak kos po rdeči zastavi ostane narisan sredi prevračanja. Predlog (preizkušen: test odpadlih delov in `tests/redflag.test.js` ostaneta zelena): `for (const d of this.debris) { d.dead = true; if (!d.rest && Math.abs(Math.cos(d.rx) * Math.cos(d.rz)) < 0.94) d.ground = false; }`;
 - **K2, nizka:** avto, ki je ob izteku svojih 2 s še nad lastnim ležečim delom, plača prehod sredi dela (izguba hitrosti, udarec, poskok). Predlog po izbiri: izbriši zgodnji `if (free && lying) return;` in v veji ležečega kosa za `(d.on || (d.on = [])).push(c);` dodaj `if (free) return;` (prehod se začne brez cene in se sredi ne plača); premakne lahko referenco dirke, v kateri se to zgodi;
 - **K3, nizka, ni iz te spremembe (enako prej):** kos, vržen s ceste ob dveh ustjih stranskih cest, sunek ograje v enem koraku premakne za 37–40 m (`Track.wall` vrne celo pot nazaj), na Montréalu (vzorec 368) kos nekaj korakov poskakuje po ~0,5 m. Predlog za pozneje: v `stepDebris` ob sunku ograje prezri ali omeji prodor, ki je veliko večji od poti kosa v koraku. **Narejeno 20. 11. 2026:** vzrok je kos globoko v stranski cesti, ki v enem koraku izgubi njeno pripadnost in ga `Track.wall` meri do ograje glavne ceste (Medvode: 26 m v koraku); `stepDebris` kosa ne premakne, če je njegova točka v stranski cesti ali je bila v njej korak prej in je prodor v enem koraku zrasel za več kot `d.r + 2 · hitrost · dt + 0,5` m (`_dFar`, `_dPen`); takemu samo obrne hitrost, dokler ni spet znotraj kake meje (brez novega `rand()`, na avte ne vpliva; poskoki ~0,5 m na Montréalu ostanejo). Nov kos dobi stanje pred prvim premikom. Na progi brez stranskih cest in za kos, ki je bil že korak prej enako globoko, velja staro vedenje. Prva različica (samo meja globine, brez pogoja stranske ceste) je zajela tudi običajne prodore 1,6–4,7 m ob ograji in premaknila 8 zlatih referenc (Zandvoort, Tuzla, Killarney, Batangas, Quezaltepeque); s pogojem so vse reference nespremenjene. Preverjanje 46 v `tests/odpadli-deli.test.js` (Medvode samo za branje; brez varovala pade z 26,24 m, z njim največ 1,77 m);
+- **Odpadli deli ob ograji (K1862, 31. 12. 2026, samo Realistična).** Prej je ograja ustavila sredino dela, polovico njegove velikosti pred sabo: vsak drugi del, ki je prišel do ograje, je štrlel 10–45 cm skoznjo in tam tudi obležal; na odprtih progah skala ob cesti ni štela, del je letel vanjo do mesta, kjer bi stala ograja; ob ostrih ovinkih ga je popravek v enem koraku prestavil do 9,4 m. Zdaj del ustavi njegov obris (plošča, nagnjena kot na sliki; `debReach`), na odprti progi tudi črta skale (`debWall`, `Track.rock`), nazaj pa ga en korak vrne za toliko, kolikor je priletel, in še 3 m/s, prvič do 15 cm; del, ki je še v ograji, ne obleži. Za ostre ovinke in stopnice ograje veljata pravili `svet` in `strmina` iz `js/trki/celo.js`. Meritev (73 prog, 251.000 delov pri 60 in 120 km/h): skok nad 0,3 m v koraku 273 → 2, največji 9,39 → 0,48 m; obleži z obrisom nad 10 cm v ograji 1–6 % → 0; pri počasnem gibanju je nad 10 cm v ograji 48–70 % → 6–10 % (Rastro, Zandvoort, Spa, Kotor, Izoard, Montréal). Ostane: na notranji strani zelo ostrih lasnic se črti ograj obeh krakov prekrivata, zato je del, ki pade na cesto, po meritvi »za ograjo« (Mombasa 1090 m, Trebević 730 m, Llogara 7149 m, Tatev 6670 m); to ni napaka. *Ob boksih* (`debPit`) je del, ki ga je že poškodovan avto izgubil v boksarski ulici, prestavilo skozi boksarski zid na cesto, ker je zanj veljala samo ograja ceste: 2619 od 2619 delov na 6 progah → 0 (obe fiziki, od znotraj v zid in v garaže). Zdaj ga v ulici držita boksarski zid in rob ulice, pred garažami konec njihove ploščadi, na dirkalni strani zid kot prej. Kjer je ulica odprta proti cesti (dovoz, izvoz, zavorni in pospeševalni pas), ograja ni narisana, zato del tam ne obvisi več v zraku ob nevidni črti, ampak leti do zunanjega roba ulice, enako kot velja za avto (20 prog z boksi: 837 od 846 delov čez to črto je tam, skozi boksarski zid nobeden). Druge izbire trkov so nespremenjene. Test: `tests/odpadli-deli.test.js`, preverjanji 48 in 49.
 - D1 (komentar v `tests/redflag.test.js`) je popravljen; D2 (dokument ob commitu `b83f985` izvedbe še ni opisoval) je odpravljen s commitoma `220d2a9` in `dcb9785`.
 
 *Meritve v vseh izbirah trkov* (uprizorjeni trki s po 10 semeni, rezervno kolo v izbirah 2–6 s po 3; 1930 voženj s kosi na drevo, 11 097 kosov v KONEC, in enako voženj z vsakim kosom odstranjenim ob metu; izid je ta seja prebrala iz preverjalčevih tabel, resnost spodaj je njena ocena):
@@ -2632,7 +2633,7 @@ Vse spodaj velja samo z **Realistična** (`krOn`); »Stara« in Simulacija ostan
 
 ### Ograje po snoveh (`js/trki/snovi.js`, `js/data/ograje.js`)
 
-Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski cesti, v boksih ali na `unf` progi); drugje je vse kot beton.
+Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski cesti ali v boksih); drugje je vse kot beton. **Odprte proge (`def.unfenced`, K1862, 31. 12. 2026):** rob tam drži črta `def.rock`. Kjer stoji na narisani ograji (do 0,7 m od `bl`/`br`), odgovori s snovjo te ograje; skala dlje zunaj, trk od zadaj in lesena ograja na Killarneyju ostanejo beton. Črta je na 21 progah jeklena ograja (razlika do narisane: mediana 0,00 m, 98 % pod 0,62 m); prej je odgovarjala kot beton. Merjeno na balei, hakone in trebevicu (rally, 40 mest, 120 km/h, 15°): odboj v Klasični 8,3–10,8 → 5,2–6,7 km/h, škoda 2,4–2,5 → 1,6 %; v Novi odboj 3,7–4,7 → 3,5–4,3 km/h, škoda 2,5–2,6 → 1,6–1,7 %. `tests/snovi.test.js`: odprta in ograjena cesta dasta do zadnje števke isto.
 
 | snov | odboj pri hitrem udarcu (`e1`) | trenje `mu` | vdajanje: `face` (m na m/s), največ `cr1` | množitelj škode |
 |---|---|---|---|---|
@@ -2646,11 +2647,28 @@ Velja za udarec v stransko ograjo same ceste (ne v izletni coni, ob stranski ces
 
 ### Čelno v začetek zidu (`js/trki/celo.js`)
 
-Ne velja v izletni coni, ob stranski cesti in na `unf` progi.
+Ne velja v izletni coni in ob stranski cesti; na `unf` progi velja samo pravilo za oster ovinek (K1862).
 
 - **Nos zidu boksov**: dokler je središče avta še pred nosom, je dotik čelni udarec (prej je avto do 1 m odrinilo vstran brez udarca). Na progah z boksi, za igralca in avte, ki so v boksih ali vanje namenjeni.
-- **Strm začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,35 (v celoti pri 0,7; OCENA) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej.
-- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova).
+- **Začetek zidu ali ograje** (zožitve, `def.walls`): normala udarca gre po pravi lomljenki, če je strmina nad 0,05 (v celoti pri 0,15; OCENA; pred K1862 0,35 in 0,7) in je hitrost vogala v črto nad 1,5 m/s. Pod 1,0 m/s ostane stranski potisk kot prej. Vogal, ki je v 1 m od konca zožitve in za njim ograja spet pada, ostane pri stranskem potisku (`K.vrh`).
+- **K1862, avto poskoči ob začetku ograje:** Zandvoort 1556 m, Monaco 1116 m in Bathurst 2988 m imajo strmino 0,13–0,32, torej pod staro mejo. Ograja je avto brez udarca prestavljala 5–22 cm v stran na korak. Zdaj je to udarec v poševno ograjo. Izmerjeno (cv 6, 1692 voženj ob ograji na progo in fiziko, premiki nad 5 cm na korak):
+
+  | mesto | Klasična prej → zdaj | Nova prej → zdaj | škoda na vožnjo (Klasična) |
+  |---|---|---|---|
+  | Zandvoort 1420–1700 m | 14121 → 148 | 14031 → 319 | 0,66 → 0,88 % |
+  | Monaco 980–1260 m | 1748 → 488 | 2651 → 800 | 2,15 → 2,28 % |
+  | Bathurst 2850–3130 m | 19236 → 127 | 23653 → 440 | 1,17 → 1,98 % |
+
+  Preostali premiki nad 10 cm so pravi udarci pri 28–49 m/s. Odboj ob udarcu pod kotom 15–89° je ostal enak (največ +0,9 km/h). Blažitev strmega udarca (`eC`, `armC`) se zdaj izklaplja postopno, od strmine 0,35 do 0,7 (`K.st0`, `K.st1`), prej skupaj s pravo normalo. Meji 0,03 in 0,1 sta preveč zmanjšali drsenje v ovinku s polmerom 60 m (`drsenje.test.js`).
+- **K1862, avto preskoči čez oster ovinek** (`svet`, `mera`): na notranji strani lasnice projekcija vogala preskoči na drugi krak ceste, kjer je ograja bliže osi; vogal je bil naenkrat do 14 m »v ograji« in avto je v enem koraku preskočil čez ovinek (Zandvoort 3092 m, Spa 6616 m, Silkeborg, Rastro 2697 m). Zdaj se vogal, globlji od 0,3 m, primerja z najbližjim odsekom iste ograje. Ograja sme avto v enem koraku prestaviti največ za 0,15 m in 1,5-kratno pot vogala proti njej. Izmerjeno (cv 6, 73 prog, obe fiziki, 100.488 voženj ob ograji pri 120 km/h):
+
+  | | nad 20 cm na korak | nad 40 cm | največ | škoda na vožnjo |
+  |---|---|---|---|---|
+  | prej | 2290 | 894 | 14,07 m | 0,91 % |
+  | zdaj | 1429 | 107 | 0,94 m | 0,91 % |
+
+  Rastro 2620–2900 m: nad 40 cm 20 → 0, največ 0,60 → 0,30 m. Pri telesu prikolice meja na korak velja samo tam, kjer pravilo črto popravi (sicer jo drži še vlačilec); vlaka v lasnicah Spa, Zandvoort in Montreal skočita največ 1,2 m, prej 29 m. Ostalo je 0,4–0,9 m na Pikes, Chapmanu in Bathurstu (bilo že prej). Avto se s sredino boka lahko še zapelje čez konico ograje v lasnici, ker jedro preverja samo vogale avta.
+- Test: `tests/celo-zidu.test.js` (nos boksov Spa in Bathurst, strma začetka Montreal in Sosnova, položni začetki Zandvoort, Monaco in Bathurst, ostri ovinki Zandvoort, Spa in Rastro).
 
 ### Drsenje ob ograji (`js/trki/drsenje.js`)
 
@@ -2725,6 +2743,10 @@ Prej je predmet dobil največ 18 m/s, zato ga je avto porival pred seboj 26–98
 
 Ulična oprema (hidrant, koš, nadstrešek) gre skozi avto kot prej; to ostaja odprto (28).
 
+**Zavorna tabla z vogalom v tleh (K1862, 31. 12. 2026, samo Realistična, `ptsR`).** Dotikališči slemena sta bili 0,55 m od njegovih koncev, zato je tabla lahko obležala na boku, nagnjena, z narisanim vogalom do 0,53 m v tleh; na klancu je bila višina tal ena sama, pod njeno sredino. Zdaj se tal dotikajo narisani konci slemena, vsaka točka na višini ceste na svojem mestu (`Track.elevAt(...).grade`). Izmerjeno (vsaka tabla 50–220 km/h, 6 zamikov, 3 koti; Spa 1728 zadetkov, Buriram 864, Bathurst 864): vogal nad 20 cm v tleh Spa 205 → 0, Buriram 75 → 0, Bathurst 120 → 0; najgloblji 0,53 → 0,00 m (Bathurst, strmina, 0,10 m). Udarec sam je enak (avto izgubi 0,40 km/h, tabla odleti z 29 km/h). Prečni nagib bankine pod posameznim vogalom se ne upošteva.
+
+Tabla je lahko zaspala tudi na koncu ali na enem samem robu plošče: držal jo je nos avta, ki je zavrl, in ko je odpeljal, je ostala nagnjena v zraku. Zdaj ne zaspi, dokler nima na tleh vsaj štirih dotikališč ali obeh nog; če je skoraj pri miru, se prevrne čez ploščo, na katero se nagiba (`boardTip`: `BTIP` 0,9 rad/s okoli najnižjih točk, največ `BTIPT` 0,8 s, ker jo lahko drži avto ali druga tabla). Naslonjena na ograjo ali na avto ostane budna in počasi zdrsne ali se umiri. Izmerjeno na Spa (840 trkov, 30–90 km/h, polno zaviranje, nato avto odpelje): spečih v zraku ali na koncu 231 → 0 (samo s točkami na slemenu 179), na plošči leži 687, na nogah in robu 53, ob ograji 100. Brez zaviranja do ustavitve (840 trkov, 30–70 km/h): na koncu 41 → 3; pot table 2,97 → 2,90 m, umiri se po 3,4 s namesto po 1,8 s. Preizkus: `tests/boards.test.js` (4d).
+
 ### 4. Promet: isti prvi dotik (`Traffic._hitVehR`)
 
 Isto kot v točki 2 za avto proti vozilu v prometu (tudi kombi, avtobus, tovornjak, motor). Vozilo na svojem pasu ostane na njem in gre naprej po svoji poti. Beg pred policijo (`_hitVehP`) ima svoj, namenoma igriv model in je nespremenjen; pri ozkem prekrivanju je izid tam še vedno odvisen od koraka.
@@ -2750,6 +2772,15 @@ Avto, ki je s 15–30° udaril v jekleno ograjo, je ob njej ostal: vogal, ki se 
 | speljevanje, nos 30° v ograji: pot po 4 s | 1,2 m | 15,4 m |
 | skozi R 60 m po ograji proti cesti | 2,9 % hitreje | 3,6 % hitreje |
 | ravno ob ograji, od 150 km/h po 3 s | 112,8 km/h | 112,6 km/h |
+
+**Plazenje (K1862, 31. 12. 2026).** Nos se je zataknil: avto, ki stoji z nosom 20–30° v betonu ali gumah (v novi fiziki v katerikoli ograji), s polnim plinom in ravnimi kolesi iz ograje ni prišel, ker mu je vogal dal samo 0,3 zasuka. Zdaj mu vsaka ograja v obeh fizikah da ves zasuk, dokler se po polnem dotiku (0,25 s) točka dotika plazi počasneje od 4 m/s; do 12 m/s delež zvezno pade nazaj na 0,3. Prvi dotik, okno po udarcu in drsenje pri hitrosti so do zadnje števke enaki. Strmo (od 60° naprej) avto obstane kot prej in voznik zapelje vzvratno; samodejnega sproščanja ni (kartica 833 A).
+
+| dirkalnik, polni plin, ravna kolesa: čas do 20 km/h | klasična, prej | klasična, potem | nova, prej | nova, potem |
+|---|---|---|---|---|
+| s postanka, nos 20° v betonu ali gumah | 3,8 s | 1,8 s | 2,5 s | 1,4 s |
+| s postanka, nos 30° v betonu ali gumah | nikoli (8 s) | 3,1 s | 7,1 s | 2,2 s |
+| nalet s 40 km/h, 45° v beton | 5,0 s | 1,1 s | nikoli | 2,6 s |
+| s postanka, nos 45° | nikoli | nikoli | nikoli | 7,4 s |
 
 
 ### 6. En nalet cisterne je en trk (`tlOne` v `js/core.js`)
@@ -2925,7 +2956,9 @@ Klasična tabela ostane po odločitvi enaka. Za zapis: popravka 1 in 6 sta deset
 - **V bok vozečega avta pri 120 km/h** (oba vozita): v klasični fiziki se avto, ki zadene, zasuka za 264°, zadeti pa za 200° (cilj 45–180°).
 - **Škoda raste s hitrostjo udarca premo**, energija pa s kvadratom. Sprememba bi premaknila povprečje ~100 trkov, zato ostane.
 - **Vožnja policije** (`_hitVehP`, namerno po svoje): pri ozkem dotiku je izid še odvisen od mesta v koraku (300 km/h, 25 % širine: 9 od 24 skozi vozilo); ob stavbi se ponavljajoči sunki štejejo kot ločeni trki.
-- **Priklopnik v zraku** (ni posledica trkov): ob skoku višine ceste dobi `tlStep` navpično hitrost skok/korak namesto naklon × hitrost. Na Bathurstu, 300 mest, cisterna pri 100 km/h: klasična fizika največ 0,7 m, stara Nova 3,9 m (4 od 600 mest nad 1 m), nova Nova 1,0 m. Naraven popravek je pravilo iz `tlRide`.
+- **Priklopnik v zraku** (cisterna): ob skoku višine ceste dobi `tlStep` navpično hitrost skok/korak namesto naklon × hitrost. Višina skoči, ko projekcija njegovih osi v ostrem ovinku preskoči na drug krak ceste ali na stransko cesto.
+  - *Ob dotiku popravljeno (K1862, 31. 12. 2026, samo Realistična, `TLK.vyT`):* dokler se vozilo česa dotika (`tlK`), gre priklopnik navzgor največ 0,5 m/s hitreje od naklona ceste. 73 prog, 8176 voženj v ograjo na fiziko (60 in 120 km/h, 15 in 40°): priklopnik nad 1 m visoko 75 → 1 (klasična) in 66 → 1 (nova), največ 32,6 → 1,3 m (tam se cesta zares prelomi navzdol). Vožnje brez dotika in druge izbire trkov so enake do zadnje števke. Preizkus: `tests/cisterna.test.js` (lasnica z naklonom).
+  - *Brez dotika ostane kot prej* (vožnja brez trka se ne spreminja): pri 100 km/h, če zapelje ob rob ostrega ovinka, Chapman 16 m, Tianmen 7–9 m, Ella in Cusco 7 m, Trebević 3 m. Naraven popravek je ista omejitev vedno ali pravilo iz `tlRide`; cestni vlak ga že ima in ne poleti nikjer. Odloči uporabnik. Poskus iste omejitve brez dotika (ni v kodi; klasična, 100 km/h, 60 voženj na progo, največja višina priklopnika nad cesto): Trebević 32,1 → 0,5 m, Cusco 22,5 → 0,0 m, Koli 7,7 → 0,1 m, Ella 7,0 → 0,1 m, Tianmen 7,0 → 0,1 m; na pravih grbinah enako (Santo Antão 1,0 m, Bathurst 0,5 m, Tatev 0,4 m). V Bathurstu pri 515 m priklopnik poleti tik pred dotikom z ograjo: poletov nad 1 m je bilo 37, zdaj jih je 16, z omejitvijo brez dotika 0.
 
 ### Ostane in testi
 
@@ -3498,7 +3531,7 @@ poškodbe, vklopljene v pavzi, so pustile nos 59 cm čez črto ograje (zdaj 0); 
   enem koraku kot prej, do zadnje števke. Škoda je bila tam do popravka po pregledu 9–21 % manjša, zdaj gre po tabeli
   2. stopnje (`HITS.rawN1`) in je tudi do zadnje števke enaka; ročica sunka je po trku v tekmeca poznala zmečkano
   pločevino, zdaj je ne (`wallR`). Ostane, kot je bilo: veliki skoki ob začetkih nekaterih ograj 100–200 korakov po dotiku (enaki
-v M4, največ 11,8 m); zaviranje med potiskom v ograjo malo poveča odboj (6,1 → 6,7–6,9 km/h); kratki nosovi avtov brez zapisa stisnjene
+v M4, največ 11,8 m; popravljeno v K1862, zdaj pod 1 m); zaviranje med potiskom v ograjo malo poveča odboj (6,1 → 6,7–6,9 km/h); kratki nosovi avtov brez zapisa stisnjene
 pločevine se zgubajo do 0,7 m.
 
 **Ograje po snovi** (samo izmerjeno, Nova):
@@ -3777,7 +3810,7 @@ Pari 1–6 so posneti bliže, kot je kamera v igri (samo za sliko). Para 7 in 8 
 
 Pripomba uporabnika: avto se čudno odbija od ograje, pri trku avta v avto se preveč odbija. Meritev: `tools/trki/odboj.js` (samo Realistična; `GAME_ROOT` meri drugo kopijo igre). Fizika vožnje se ne spremeni.
 
-- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`; jeklo ima svoj `eC` v `snovi.js`): do pol krajša ročica sunka, zato se avto manj zavrti, in manj odboja: jeklo do 60 %, beton do 20 %, postopno od 4,5 do 28 m/s v ograjo (popravek K1628, spodaj). Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`) ter tovornjak s prikolico.
+- **Strm udarec z nosom v ograjo** (`KV.real.wall`: `eC`, `armC`; jeklo ima svoj `eC` v `snovi.js`): do pol krajša ročica sunka, zato se avto manj zavrti, in manj odboja: jeklo do 60 %, beton do 20 %, postopno od 4,5 do 28 m/s v ograjo (popravek K1628, spodaj). Ne velja za debla, gume, začetek zidu in strmo linijo ograje (`celo.js`; od K1862 postopno, od strmine 0,35 do 0,7) ter tovornjak s prikolico.
 - **Udarec repa po nosu** (`OD.wp`, `h0`–`n1` v `drsenje.js`): pri hitrem avtu brez odboja, vrtenje po njem največ 0,35 rad/s.
 - **Avto v avto** (`KV.real.eH`, `STK.EH`): nad 7 m/s (Nova 5) hitrosti dotika odboj postopno upade, od 13 m/s je del nad `e1` za 50 oziroma 60 % manjši. Počasni dotiki so enaki.
 

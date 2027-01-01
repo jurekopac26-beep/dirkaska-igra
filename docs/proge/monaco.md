@@ -225,7 +225,7 @@ Avti, ki so od pregrade oddaljeni več kot 9 m, so poenostavljeni; drogovi šoto
 
 **Testi**: povezani testi v Node 7 od 7 zeleni; v brskalniku 13 od 14. Rdeč je `tests/browser/world.test.mjs`: posnetek sveta se zaradi novega videza razlikuje (trkalni predmeti in tla so enaki), osveži se v `golden` ob združitvi. `tests/vzmetenje.test.js` (`PROGE=monaco:asfalt`) ima 6 rdečih od 37, enako kot prej: za robnikom je povsod trd tlak in pregrada na 0,4 m, zato mehke podlage, ki jo test pričakuje, na tej progi ni. Popravek sodi v skupni test.
 
-**Ostane**: rdeče-beli robniki skoraj v vseh ovinkih; bled pas ob robu obale 1660–1700 m; 2400 m desno; povsod enaka ograja; morje ponoči na 2200 m.
+**Ostane**: rdeče-beli robniki skoraj v vseh ovinkih; 2400 m desno; povsod enaka ograja; morje ponoči na 2200 m. Popravljeno (K1864): pri 1640–1700 m tla ne gledajo več skozi rob obale (temni zobci, zareza).
 
 ## Običajna proga (28. 12. 2026)
 

@@ -1129,9 +1129,10 @@
         return e && y <= e[3] ? e : null; };
       root.traverse((m) => { if (prej.has(m) || !m.isMesh || m.isInstancedMesh || !m.geometry.attributes.color || m.geometry.userData.lvMehko) return; const g = m.geometry, A = g.attributes.position, C = g.attributes.color; g.userData.lvMehko = true; if (C.itemSize !== 3 || C.normalized) return;
         for (let k = 0; k < A.count; k++) { const e = ton(A.getX(k) + m.position.x, A.getY(k) + m.position.y, A.getZ(k) + m.position.z); if (!e) continue;
-          C.setXYZ(k, lerp(C.getX(k), e[0], 0.7), lerp(C.getY(k), e[1], 0.7), lerp(C.getZ(k), e[2], 0.7)); }
+          C.setXYZ(k, lerp(C.getX(k), e[0], 0.93), lerp(C.getY(k), e[1], 0.93), lerp(C.getZ(k), e[2], 0.93)); }
         C.needsUpdate = true; });
-      if (World.podrast) World.podrast.popravi((x, y, z, c, lezi) => { const e = lezi && ton(x, y, z); if (e) for (let j = 0; j < 3; j++) c[j] = lerp(c[j], e[j], 0.7); });   // (the patches with a soft edge, js/world-podrast.js)
+      const LEZI = [0.94, 0.93, 0.8];   // (the patches have no texture of the ground: measured on the verge beside them, they came out so much paler)
+      if (World.podrast) World.podrast.popravi((x, y, z, c, lezi) => { const e = lezi && ton(x, -Infinity, z); if (e) for (let j = 0; j < 3; j++) c[j] = lerp(c[j], e[j] * (e[3] === Infinity ? LEZI[j] : 1), 0.93); });   // (the patches with a soft edge, js/world-podrast.js: they lie flat, so at any height, also where the verge stands over the bare ground)
     }
     G.col = G.cov = P.edge = null;   // (build only)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, stone: nCast, lamps: nLamp, lampsFar: nLampFar, wallsMoved: Math.round(nWallM), bunkers: nBunk, stops: nStop, mouthPosts: nPost, fans: nFans, rocks: out.rocks };   // (read by the tests)

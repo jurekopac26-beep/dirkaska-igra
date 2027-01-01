@@ -150,9 +150,9 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
 // and Isuna); what is drawn still holds a car: the guard rails, the bob track's trough, the houses (def.rock, tools/trebevic-ovire.mjs)
 {
   const path = require('path'), { spawnSync } = require('child_process'), orig = Math.random;
-  const race = (s, d, turn, v) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
+  const race = (s, d, turn, v, o) => {   // the player alone, its middle d metres right of the road's middle, turned by turn from the road's direction
     Math.random = seeded(3);
-    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2 })), P = r.player; r.start();
+    const r = new C.Race(T, opts({ numAI: 0, playerGrid: 1, tt: true, damage: 2, ...o })), P = r.player; r.start();
     const i = T.idx(s), h = T.hd[i] + turn; P.place(T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d, h); P.y = P.py = T.hy[i]; P.q = T.query(P.x, P.z, i, P.q); P.sPrev = P.q.s; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v;
     return { r, P };
   };
@@ -196,6 +196,19 @@ check('track: not in the big championship (an open road is no circuit)', !C.CHAM
       const c = Math.cos(P.h), s = Math.sin(P.h); for (const p of [[0, 0], ...P.corners]) { const dx = P.x + p[0] * c - p[1] * s - x, dz = P.z + p[0] * s + p[1] * c - z; deep = Math.max(deep, Math.min(L / 2 - Math.abs(dx * cg + dz * sg), W / 2 - Math.abs(dz * cg - dx * sg))); } }
     Math.random = orig; return { m, side: sd, deep: +deep.toFixed(2) }; });
   check('no car slides or flies into a house', rooms.every(x => x.deep < 0.5), say(rooms, 'deep'));
+  // (a car with a trailer jammed in the hairpin at 575-620 m, K1865: the trailer cut the corner behind the rail and was held there, and neither reverse nor
+  // throttle, whichever way the wheel, got the car out: after 10 s on a pedal it is put back on the road, Race._tlStuck, and drives on. Aligned with the road,
+  // followed for t seconds, then full throttle with a fixed wheel for 3 s, then the driver's tries, 3 s each)
+  const jam = [[564, 1, 25, 1, 1], [564, 1, 25, 2, 1], [636, -1, 25, 1.5, -0.6], [636, -1, 32, 2, -0.6]].map(([m, dir, v, t, st]) => {
+    const { r, P } = race(T.startS + m, 0, dir > 0 ? 0 : Math.PI, v, { playerModel: C.MODELS.find(x => x.id === 'zrcalni'), damage: 0 }), put = r.rescue; let at = -1, s0 = 0, on = false;
+    r.rescue = function (c) { put.call(this, c); if (at < 0) { at = k; const q = T.query(P.x, P.z, P.q.i, {}); on = Math.abs(q.d) < T.w; s0 = q.s; } }; let k = 0;
+    for (; k < 40 * 120 && (at < 0 || k < at + 5 * 120); k++) {
+      if (at >= 0 || k < t * 120) { const f = at < 0 ? dir : 1, i = T.idx(P.q.s + f * 9), e = wrap(Math.atan2(T.pz[i] - P.z, T.px[i] - P.x) - P.h); P.inThr = 0.4; P.inBrk = 0; P.inSteer = Math.max(-1, Math.min(1, 2 * e)); }
+      else if (k < (t + 3) * 120) { P.inThr = 1; P.inSteer = st; }
+      else { const u = Math.floor((k - (t + 3) * 120) / 360) % 6; P.inThr = u & 1; P.inBrk = 1 - P.inThr; P.inSteer = [0, 0, 1, -1, -1, 1][u]; }
+      Math.random = seeded(100 + k); r.step(DT); }
+    Math.random = orig; return { m, dir, at: at / 120, on, along: P.q.s - s0, dmg: P.dmg }; });
+  check('a car with a trailer jammed in the hairpin at 587-608 m is put back on the road, undamaged, and drives on', jam.every(x => x.at > 10 && x.on && x.along > 15 && !x.dmg), jam.map(x => `${x.m} ${x.at < 0 ? 'JAMMED' : `after ${x.at.toFixed(0)} s, then ${x.along.toFixed(0)} m`}`).join(', '));
   const t = spawnSync(process.execPath, [path.join(__dirname, '../tools/trebevic-ovire.mjs'), '--check'], { encoding: 'utf8' });
   check('def.rock follows the rails, the trough and the houses (tools/trebevic-ovire.mjs --check)', t.status === 0, t.status ? (t.stdout + t.stderr).trim().split('\n').pop() : '');
 }

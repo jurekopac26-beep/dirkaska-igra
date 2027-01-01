@@ -503,7 +503,7 @@
     const hyS = (s) => T.elevAt(wrapS(s)).y;
     const PD = def.pit, PB = def.pitBuilding || [-230, 70];
     const PSD = PD && PD[0] < 0 ? -1 : 1;   // (the pit lane's side: Styria right, Bathurst left: def.pit[0] < 0)
-    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell;   // (wearCell: js/world.js, roadWear)
+    const LK = RB_LOOK[THEME] || RB_LOOK.rbring, AT = LK.at, BAN = LK.ban, PER = !!LK.period; out.wearCell = LK.wearCell; out.krpaTon = LK.krpaTon;   // (wearCell, krpaTon: js/world.js, roadWear)
     // the tyre marks out of the corners (Odločitve, »realizem-gumi«, option 2 since 5. 12.): on by default, ?gumi=0 off, ?gumi=1 the exits alone; off on frozen tracks, on ice and on the 1930s' tracks
     const GUMI = def.test || def.pending || def.ice || PER ? 0 : (() => { try { const g = new URLSearchParams(location.search).get('gumi'); return g === '0' ? 0 : g === '1' ? 1 : 2; } catch (_) { return 2; } })();   // (Styria's, Bathurst's or Crystal Palace's own touches; PER: the 1930s)
     const CKF = LK.ck || 1;   // (the chunks of the road, its run-offs and the scenery CKF times as big: fewer draws where much of a short circuit is in view at once, Silkeborg)
@@ -646,7 +646,7 @@
       const uvp = (p) => [p[0] / 8, -p[2] / 8], In = (i) => w + (kb[i] ? T.curbW : 0.05), Out = (i) => Math.max(In(i), lerp(In(i), bar[i] - 0.7, f[i]));
       for (let i = 0; i < N; i++) {
         const j = (i + 1) % N; if (f[i] <= 0 && f[j] <= 0) continue;
-        const oi = Out(i), oj = Out(j), a = Pt(i, side * In(i), 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * In(j), 0.028);
+        const q0 = Math.min(In(i), In(j)), oi = Out(i), oj = Out(j), a = Pt(i, side * q0, 0.028), b = Pt(i, side * oi, 0.028), c = Pt(j, side * oj, 0.028), d = Pt(j, side * q0, 0.028);   // (q0: at a kerb's end the asphalt keeps to the white line; slanting out to the kerb's back it left a wedge of sand there)
         rc.get(a[0], a[2]).quadUp(a, b, c, d, LK.roTon ? [ton(i, 0), ton(i, 1), ton(j, 1), ton(j, 0)] : [roC, roC, roC, roC], [uvp(a), uvp(b), uvp(c), uvp(d)]);
         const g = (k, out) => { const c0 = o[k] + 1.55, h = 0.65 * f[k]; return [Math.min(out, c0 - h), Math.min(out, c0 + h)]; }, [i0, i1] = g(i, oi), [j0, j1] = g(j, oj);
         if (i1 > i0 || j1 > j0) gb.get(a[0], a[2]).quadUp(Pt(i, side * i0, 0.053), Pt(i, side * i1, 0.053), Pt(j, side * j1, 0.053), Pt(j, side * j0, 0.053), [grn, grn, grn, grn]);
@@ -1265,11 +1265,17 @@
     if (PD && !LK.pitBox) {   // (Bathurst: its own, above)
       const gl = new GB(true), gp = new GB(), one = [1, 1, 1], wl = [0.95, 0.95, 0.94], apC = PER ? [0.5, 0.49, 0.46] : def.id === 'rbring' ? [0.56, 0.56, 0.54] : [0.8, 0.81, 0.78], [pq0, pq1] = def.pitRow || [PD[1] + 80, PD[1] + 200];   // (the 1930s: a tarmac apron)
       const at = (s, o, y) => { const [x, z] = atSf(s, o); return [x, hyS(s) + y, z]; };
+      // LK.boksiKlin [in, out] (opt-in, m: Rio, a test track without Track.pitJ's lanes): a wedge of asphalt before the way in and after the way out,
+      // widening from the circuit's edge to the lane's outer edge, so that the lane is not cut off square on the grass. The wedge stays in front of
+      // the barrier; the lane's outer edge comes in to it over its last 16 m (kl: by how much, m). Drawn only: the barriers, the surface under the
+      // wheels and the pit lane as they were
+      const KL = LK.boksiKlin, klW = (q0) => Math.min(7.1, (PD[0] < 0 ? T.bl : T.br)[T.idx(sStart + q0)] - 0.4 - w), kl = (q) => KL ? (7.1 - klW(PD[1])) * sstep(PD[1] + 16, PD[1], q) + (7.1 - klW(PD[2])) * sstep(PD[2] - 16, PD[2], q) : 0;
       for (let q = PD[1]; q < PD[2]; q += 2) {
         const s0 = sStart + q, s1 = s0 + 2, pi = T.pitAt(s0), pj = T.pitAt(s1); if (!pi || !pj) continue;
-        const A = at(s0, pi.o - 3.5, 0.024), Bq = at(s0, pi.o + 3.5, 0.024), C = at(s1, pj.o + 3.5, 0.024), D = at(s1, pj.o - 3.5, 0.024);
+        const ki = kl(q), kj = kl(q + 2);
+        const A = at(s0, pi.o - 3.5, 0.024), Bq = at(s0, pi.o + 3.5 - ki, 0.024), C = at(s1, pj.o + 3.5 - kj, 0.024), D = at(s1, pj.o - 3.5, 0.024);
         gl.quadUp(A, Bq, C, D, [one, one, one, one], [[A[0] / 8, -A[2] / 8], [Bq[0] / 8, -Bq[2] / 8], [C[0] / 8, -C[2] / 8], [D[0] / 8, -D[2] / 8]]);
-        gp.quadUp(at(s0, pi.o + 3.18, 0.033), at(s0, pi.o + 3.36, 0.033), at(s1, pj.o + 3.36, 0.033), at(s1, pj.o + 3.18, 0.033), [wl, wl, wl, wl]);   // solid line on the outer edge
+        gp.quadUp(at(s0, pi.o + 3.18 - ki, 0.033), at(s0, pi.o + 3.36 - ki, 0.033), at(s1, pj.o + 3.36 - kj, 0.033), at(s1, pj.o + 3.18 - kj, 0.033), [wl, wl, wl, wl]);   // solid line on the outer edge
         if (((q / 2) | 0) % 2 === 0) gp.quadUp(at(s0, pi.o - 3.36, 0.033), at(s0, pi.o - 3.18, 0.033), at(s1, pj.o - 3.18, 0.033), at(s1, pj.o - 3.36, 0.033), [wl, wl, wl, wl]);   // dashed inner line
         if (pi.t > 0.999 && pj.t > 0.999) { gp.quadUp(at(s0, pi.o + 3.5, 0.022), at(s0, pi.o + 12.5, 0.022), at(s1, pj.o + 12.5, 0.022), at(s1, pj.o + 3.5, 0.022), LK.apron ? LK.apron(q) : [apC, apC, apC, apC]);   // concrete apron (LK.apron: Rio's, weathered slab by slab)
           if (q % 20 === 0) gp.quadUp(at(s0, pi.o + 3.5, 0.03), at(s0, pi.o + 3.7, 0.03), at(s1, pj.o + 3.7, 0.03), at(s1, pj.o + 3.5, 0.03), [wl, wl, wl, wl]);   // (dashes along the fast lane's edge)
@@ -1280,6 +1286,14 @@
             if (((q % 10) + 10) % 10 === 4) gp.quadUp(at(s0 + 0.97, pi.o + 3.7, 0.026), at(s0 + 0.97, pi.o + 11.95, 0.026), at(s0 + 1.03, pi.o + 11.95, 0.026), at(s0 + 1.03, pi.o + 3.7, 0.026), [jt, jt, jt, jt]); } }
       }
       pitJunction(gl, gp, hyS);   // the deceleration and acceleration lanes, the gores (in the lane's meshes)
+      if (KL) for (const [q0, dir, len] of [[PD[1], -1, KL[0]], [PD[2], 1, KL[1]]]) {   // the wedges
+        const sd = PD[0] < 0 ? -1 : 1, W1 = klW(q0), out = (e) => w + W1 * sstep(len, 0, e);   // (e: m from the lane's end; -> the wedge's outer edge there)
+        const row = (e) => { const s = sStart + q0 + dir * e, o = out(e), A = at(s, sd * (w - 0.05), 0.024), Bq = at(s, sd * o, 0.024); return { A, Bq, o, l0: at(s, sd * (o - 0.32), 0.033), l1: at(s, sd * (o - 0.14), 0.033) }; };
+        const uv = (p) => [p[0] / 8, -p[2] / 8], n = Math.ceil(len);
+        for (let k = 0; k < n; k++) { const a = row(k * len / n), b = row((k + 1) * len / n);
+          gl.quadUp(a.A, a.Bq, b.Bq, b.A, [one, one, one, one], [a.A, a.Bq, b.Bq, b.A].map(uv));
+          if (b.o > w + 0.3) gp.quadUp(a.l0, a.l1, b.l1, b.l0, [wl, wl, wl, wl]); }   // the lane's outer line goes on along its edge
+      }
       const TEAM = [[0.12, 0.16, 0.36], [0.85, 0.12, 0.14], [0.16, 0.46, 0.3], [0.96, 0.52, 0.1], [0.94, 0.94, 0.92], [0.14, 0.14, 0.16], [0.16, 0.36, 0.8], [0.1, 0.62, 0.72], [0.96, 0.78, 0.12], [0.55, 0.26, 0.7], [0.4, 0.42, 0.46], [0.7, 0.1, 0.1], [0.2, 0.3, 0.55]];
       const kbox = (g, s0, a, wo, y, sx, sy, sz, col, top, nb) => { const [x, z, hd] = atSf(s0 + a, wo); box(g, x, hyS(s0 + a) + y, z, sx, sy, sz, hd, col, top, nb); };
       const kcyl = (g, s0, a, wo, y, r, h, n, col, top) => { const [x, z] = atSf(s0 + a, wo); cyl(g, x, hyS(s0 + a) + y, z, r, h, n, col, top); };

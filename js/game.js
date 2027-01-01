@@ -1418,6 +1418,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function replayEnd() {
     if (!replay) return;
+    BoksiPogled.off();
     if (replay.here) { rpRace(); return; }   // (the race so far: back into the race, never the results)
     if (recd && recd.file) { Napake.close(); hlOff(); replay = null; $('replay-ui').classList.add('off'); Napake.konec(); toTitle(); return; }   // (an opened file: the moments kept to share, then the title)
     const kept = replay.rpK; rpTfBack(replay);
@@ -1465,7 +1466,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   }
   function rpRace() {   // Nazaj v dirko: the cars back, the HUD and the controls back, then the count
     const P = replay; if (!P || !P.here) return;
-    Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); replay = null;
+    BoksiPogled.off(); Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); replay = null;
     $('replay-ui').classList.add('off'); showScreen('none'); Render.resetCam(); Comm.stop();
     rpCd = { t: 3 }; cdShow();
   }
@@ -1606,7 +1607,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (mp && mp.race) return 'dirka s prijateljem še teče';
     const W = H.w >= REC_TL2 ? REC_TL2 : H.w >= REC_TL ? REC_TL : REC_W;   // (the width kept: with the trailers' angles (a road train's two) or without)
     if (H.w !== W) frames = frames.map(f => { const g = new Float32Array(1 + (H.n + 1) * W); g[0] = f[0]; for (let k = 0; k <= H.n; k++) for (let j = 0; j < Math.min(H.w, W); j++) g[1 + k * W + j] = f[1 + k * H.w + j]; return g; });   // (another width of a car: what both have)
-    if (replay) { Napake.close(); hlOff(); rpTfBack(replay); replay = null; }
+    if (replay) { BoksiPogled.off(); Napake.close(); hlOff(); rpTfBack(replay); replay = null; }
     if (bg === 'race') toTitle();
     Render.setAtmos({ season: H.season === 'winter' && d.noWinter ? 'summer' : H.season || 'summer', tod: H.tod || 'day' }, true);   // (def.noWinter: an old file's winter shown as the summer)
     ensureTrack(d.id, () => {
@@ -1819,9 +1820,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     let i = L.length - 1; while (i > 0 && L[i].t > t) i--;
     const e = L[i], o = c.rpPit || (c.rpPit = {});
     o.inPit = e.inPit; o.pitState = e.st; o.pitDone = e.done; o.pitAP = e.ap; o.nb = !!e.nb; o.pitT = Core.clamp(t - e.t0, 0, e.dur); o.pitDur = e.dur; o.n = e.n; o.keepTy = !!e.keep; o.tyN = e.tn != null ? e.tn : null;   // (tyN: the new sets by then, Render crewStack: the stack as it was at that moment; a recording without it: the race's)
-    // (the pit stop's camera, Render pitCine: the takeover, POTRDI and the box as the race had them, on the replay's clock)
+    // (the pit stop's camera, BoksiPogled.posnetek: the takeover, POTRDI and the box as the race had them, on the replay's clock)
     let j = i; while (j > 0 && L[j - 1].ap && L[j - 1].inPit) j--;
     o.tNow = t; o.pitApT = e.ap ? (L[j].apT != null ? L[j].apT : L[j].t) : null; o.pitCfT = e.ap && e.cf ? e.cfT : null; o.pitBoxT = null;
+    o.pitEnd = null; if (e.ap) for (let m = i + 1; m < L.length; m++) if (!L[m].ap || !L[m].inPit) { o.pitEnd = L[m].t; break; }   // (the hand-back)
     if (e.ap) for (let m = j; m < L.length && L[m].ap; m++) if (L[m].st === 'repair') { const b = L[m].bxT != null ? L[m].bxT : L[m].t0; if (t >= b) o.pitBoxT = b; break; }   // (the box: from the stop's repair entry, also a moment before it when the car braked into its box)
   }
   // every recorded car (and the safety car, where it was out) where the recording has it at time t; i: a sample near it to search from
@@ -1872,6 +1874,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     $('rp-prog').style.width = pc; $('rp-knob').style.left = pc; $('rp-now').textContent = rpClock(P.t); $('rp-len').textContent = rpClock(P.t1);
     const W = P.rpw || (P.rpw = { t: 0, k: 0, t0: F[0][0], at: (t, o) => rpAt(P.rpw.k, t, o) });   // (the spectators on the timeline: js/world-ljudje.js resim)
     W.t = P.t; W.k = P.k;
+    BoksiPogled.posnetek(race, c, Math.max(0, P.t - t0), P.tl !== t0 || P.t < t0, P.cam === 'tv');
     P.tl = P.t; Render.frame(dt, 1, c, P.cam, { noFx: true, rdt: Math.max(0, P.t - t0), rp: W });   // (rdt: the recording's own step, dt × the speed, 0 while it stands: the pit crew and the film camera on its clock)
     if (hlRec) { hlvDraw(dt); if (C && P.t >= C.t1 && ++hlRec.tail >= HLV_TAIL) hlvStop(); }   // (the video ends with the moment's last picture, held a few frames: the encoder's last ones are lost at its stop)
   }
@@ -6058,7 +6061,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     cs.wasAir = !!P.air;
     commWreck(P);
     // knocked-over trackside props
-    if (P.propKnock) { const k = P.propKnock, key = k === 'cone' ? 'propCone' : k === 'tyre' || k === 'tstack' ? 'propTyre' : k === 'bale' || k === 'bstack' || k === 'rbale' || k === 'rbstack' ? 'propBale' : k === 'pylon' ? 'propPylon' : k === 'post' || k === 'dpost' || k === 'rssign' || k === 'rschev' || k === 'rsboard' || k === 'isign' || k === 'iboard' || k === 'tbollard' || k === 'mlamp' || k === 'msign' || k === 'bsign' || k === 'nsign' || k === 'zaprta' || k === 'vboard' || k === 'flagp' || k === 'cflag' ? 'propPost' : k === 'signal' || k === 'signalm' ? 'propSignal' : k === 'crate' ? 'propCrate' : k === 'bboard' || k === 'bboards' ? 'propBoard' : 'propStreet';   // (Medvode's bollards, lamps, signs, flags, the open roads' delineators, signs and boards: a post's lines; its bench: the street furniture's; a braking board its own)
+    if (P.propKnock) { const k = P.propKnock, key = k === 'cone' ? 'propCone' : k === 'tyre' || k === 'tstack' ? 'propTyre' : k === 'bale' || k === 'bstack' || k === 'rbale' || k === 'rbstack' ? 'propBale' : k === 'pylon' ? 'propPylon' : k === 'post' || k === 'dpost' || k === 'rssign' || k === 'rschev' || k === 'rsboard' || k === 'isign' || k === 'iboard' || k === 'tbollard' || k === 'mlamp' || k === 'msign' || k === 'bsign' || k === 'nsign' || k === 'zaprta' || k === 'vboard' || k === 'ustje' || k === 'trak' || k === 'zapora' || k === 'flagp' || k === 'cflag' ? 'propPost' : k === 'signal' || k === 'signalm' ? 'propSignal' : k === 'crate' ? 'propCrate' : k === 'bboard' || k === 'bboards' ? 'propBoard' : 'propStreet';   // (Medvode's bollards, lamps, signs, flags, the open roads' delineators, signs and boards: a post's lines; its bench: the street furniture's; a braking board its own)
       P.propKnock = null; if (P.propKnockV > 7 && cool('prop', 12) && Math.random() < 0.75) Comm.say(key, null, 1); }
     // crashes and contact
     if (cev.wall > 6 && cool('crash', 8)) Comm.say('crash', null, 2);

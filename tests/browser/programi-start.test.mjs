@@ -28,5 +28,22 @@ try {
       T.check(`${id}: brez napak v konzoli`, errors.length === 0, errors.slice(0, 2).join(' | '));
     } finally { await ctx.close(); }
   }
+  // Killar na SREDNJI: spodnja stran prevrnjenega avta (js/render.js xUnder) nastane šele ob trku, njen senčilnik pa mora biti preveden že pred dirko
+  const { ctx, page, errors } = await openGame(browser, srv.base + '/index.html', { quality: 'normal', detail: 'med', shadows: 1, camera: 'chase', rivals: 8, track: 'killar' }, { width: 480, height: 270 }, { seed: 12345 });
+  try {
+    await startTrack(page, 'killar');
+    const r = await page.evaluate(() => {
+      const g = window.__game, ps = () => Render.info().programs, slika = () => Render.frame(1 / 60, 1, g.race.player, g.S.camera, {}); g.pause();
+      for (let k = 0; k < 5; k++) slika();
+      const prej = new Set(ps().map(p => p.cacheKey)), geo = new THREE.BoxGeometry(2, 1, 2); geo.deleteAttribute('uv');
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(0.5), 3));
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); m.frustumCulled = false;
+      let sc = Render.world.root; while (sc.parent) sc = sc.parent;
+      sc.add(m); slika(); sc.remove(m);
+      return { tier: g.detailTier, prej: prej.size, novi: ps().filter(p => !prej.has(p.cacheKey)).map(p => p.name) };
+    });
+    T.check('killar, SREDNJA: spodnja stran avta brez novega programa', r.tier === 1 && r.prej > 0 && r.novi.length === 0, JSON.stringify(r));
+    T.check('killar, SREDNJA: brez napak v konzoli', errors.length === 0, errors.slice(0, 2).join(' | '));
+  } finally { await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 T.done();

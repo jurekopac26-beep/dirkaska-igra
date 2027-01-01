@@ -391,3 +391,5 @@ Hitrost proti osnovi 94e161b7 (640 × 360, izmenično, riše ena stran, mediana 
 | VISOKA dež, polne sence (16) | ×1,03 | ×0,99 | | ×1,05 |
 
 Pri 3900 m sta NIZKA dež (×1,09) in SREDNJA suho (×1,11) s 16 pari presegli +8 %, zato ponovitev s 44 in 40. Slike: veja `slike/kanaba-k1194-2912`, `k1194/`. Oddaja: #2406.
+
+- **Reševalno vozilo pri 2,5 km (K1874, 31. 12. 2026):** oprema ob progi ne stoji več na mestih, kjer jo prekrije vkopana brežina; vozilo je zdaj na ravnem levo pri okoli 2530 m. Ostane tanka temna guba ob vznožju vkopa (2513–2520 m).
