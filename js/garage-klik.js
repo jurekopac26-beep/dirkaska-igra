@@ -193,7 +193,7 @@ window.GarageKlik = (() => {
     const avto = (w, h) => Math.min(w, 2.05 * h);   // (kako širok je avto v prosti sliki w × h)
     const VISOK = matchMedia('(orientation: landscape) and (min-height: 560.02px)');   // (kot v css/garage.css)
     let nacin = '', lez = false, visok = false, stopnje = [0, 0]; const velikost = () => {
-      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
+      const a = avti.getBoundingClientRect(), r = G.renderer.domElement.getBoundingClientRect(), v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-nazaj') || v, n = okvir('g-next'), f = document.querySelector('.g-foot').getBoundingClientRect(), d = innerWidth - r.right, s = root.style;
       lez = !a.width; visok = lez && VISOK.matches; const sir = Math.min(visok ? 460 : 330, Math.round(r.width * 0.46)), c = lez ? { left: n.right - sir, width: sir, top: n.top } : a;
       nacin = visok || d >= 236 ? 'ob' : !lez && c.top - v.bottom >= 476 ? 'polno' : 'nizko'; root.dataset.n = nacin; root.dataset.l = visok ? 2 : lez ? 1 : 0;
       s.left = c.left + 'px'; s.width = c.width + 'px'; s.bottom = innerHeight - c.top + (lez && !visok ? 6 : 9) + 'px';
@@ -212,7 +212,7 @@ window.GarageKlik = (() => {
     // (gumb »Popravi« ima svoj prostor vedno, tudi ko ga ni: popravljen ali drug avto slike ne premakne)
     let POP = null; const popravi = () => { const b = document.createElement('b'); b.className = 'g-popravi'; b.style.visibility = 'hidden'; b.innerHTML = tr('Popravi') + '<small>9.999 €</small>'; $('g-popravi').after(b); POP = b.getBoundingClientRect(); b.remove(); };
     const okno = (ime, d = { st: el.st, vr: el.vr, list: el.list, vec: el.vec, p: root.dataset.p, odprt: st.odprt }) => {
-      const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = POP, v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-track') || v, u = d.vr.getBoundingClientRect(), l = d.list.getBoundingClientRect();
+      const r = G.renderer.domElement.getBoundingClientRect(), k = G.renderer.domElement.clientHeight / Math.max(1, r.height), m = r.width * ROB, p = POP, v = okvir('g-vrsta') || { left: r.right, top: r.top + 8, bottom: r.top + 8 }, t = okvir('g-nazaj') || v, u = d.vr.getBoundingClientRect(), l = d.list.getBoundingClientRect();
       let x0 = r.left + m, x1 = r.right - m, y0 = Math.max(v.bottom, p ? p.bottom : 0) + 6, y1 = (ime === 'zaprt' && !lez ? d.st.getBoundingClientRect() : nacin === 'ob' || ime === 'zaprt' ? u : l).top - 10;
       // (visok: avto je po višini slike tolikšen kot na ležečem telefonu, ne čez pol sobe; ob njem je še prostor za barvne kroge na tleh; zaprto stoji na sredini zaslona, z menijem na sredini prostega dela)
       if (visok) {
