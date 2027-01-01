@@ -43,7 +43,7 @@
    }
   },
   "canaries/crash/cs": {
-   "digest": "e3586d264503ac7494cf839a",
+   "digest": "f9d567332659e9a8bb4e0f44",
    "lead": 1602.7,
    "car0": [
     824.29,
@@ -57,7 +57,7 @@
    }
   },
   "canaries/formula/cs": {
-   "digest": "0245ed766bd717254b14181c",
+   "digest": "a851aa12c4bced390e113858",
    "lead": 1788.2,
    "car0": [
     834.87,
@@ -85,7 +85,7 @@
    }
   },
   "canaries/car/cs": {
-   "digest": "3463b051fefc91fddf901cd2",
+   "digest": "989334d009faaebdc39e0c27",
    "lead": 1602.4,
    "car0": [
     723.4,
@@ -153,27 +153,29 @@
  },
  "world": {
   "canaries": {
-   "meshes": 2586,
-   "verts": 3435948,
+   "meshes": 2588,
+   "verts": 3447449,
    "instances": 33298,
    "props": 84,
    "crowd": 238,
-   "world": "68636e51",
+   "world": "caa06d0c",
    "propsHash": "3795e5c",
    "floor": "5332f7f1/10696",
    "groups": {
-    "-:MeshLambertMaterial": "4a66064e",
+    "-:MeshLambertMaterial": "937b46cd",
     "-:MeshPhongMaterial": "c94957a6",
     "rob:MeshLambertMaterial": "eae75444",
     "irFar:MeshLambertMaterial": "992f168e",
     "crowd:MeshLambertMaterial": "69c4ac5a",
-    "ao:MeshBasicMaterial": "ace7517b",
+    "ao:MeshBasicMaterial": "272a9d69",
     "tyremarks:MeshBasicMaterial": "fcf55ec7",
     "roadwear:MeshLambertMaterial": "b34805b0",
     "-:MeshBasicMaterial": "7f31f9b5",
     "life:MeshLambertMaterial": "5e1225ad",
     "lifeShadow:MeshBasicMaterial": "b2d70179",
-    "life:MeshBasicMaterial": "74affafd"
+    "life:MeshBasicMaterial": "74affafd",
+    "parkirani-blizu:MeshPhongMaterial": "9616d58e",
+    "parkirani-dalec:MeshPhongMaterial": "6c58c690"
    }
   }
  }
