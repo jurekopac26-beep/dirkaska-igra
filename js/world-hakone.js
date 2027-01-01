@@ -78,7 +78,7 @@
       r = lerp(r, fr, fo); g = lerp(g, fg, fo); b = lerp(b, fb, fo);
     }
     r = lerp(r, 0.26 + m * 0.05, sc * 0.85); g = lerp(g, 0.4 + m * 0.05, sc * 0.85); b = lerp(b, 0.13, sc * 0.85);
-    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.42, 0.305, gs), se * 0.75); g = lerp(g, lerp(0.42, 0.375, gs), se * 0.75); b = lerp(b, lerp(0.375, 0.18, gs), se * 0.75); }
+    if (se > 0) { const gs = sstep(0.4, 0.7, P.n2(x * 1.5, z * 1.5)); r = lerp(r, lerp(0.335, 0.25, gs), se * 0.75); g = lerp(g, lerp(0.32, 0.315, gs), se * 0.75); b = lerp(b, lerp(0.26, 0.14, gs), se * 0.75); }   // (trodden earth and gravel between the gardens; until 1. 1. 2027 as pale as concrete under the picture of the grass)
     const st = Math.max(rk * 0.9, sstep(0.78, 0.55, ny) * 0.9), so = st > 0 ? sstep(0.4, 0.68, P.n7(x * 1.7, z * 1.7)) : 0,   // (rock, in patches soil; in summer between them moss, ferns and sasa, less where it is steepest)
       ug = su && st > 0 ? sstep(0.36, 0.58, P.n5(x * 2.3, z * 2.3)) * (0.55 + 0.35 * fo) * sstep(0.4, 0.66, ny) : 0;
     r = lerp(r, lerp(lerp(0.46, 0.318, so), 0.2, ug) + m * 0.06, st); g = lerp(g, lerp(lerp(0.44, 0.282, so), 0.285, ug) + m * 0.06, st); b = lerp(b, lerp(lerp(0.4, 0.228, so), 0.112, ug) + m * 0.04, st);
@@ -382,7 +382,7 @@
     for (let k = 0; k < 6; k++) { const c = Math.cos(k / 6 * TAU), s = Math.sin(k / 6 * TAU); P.push(c * 1.16, k % 2 ? 0.74 : 0.14, s * 1.16); N.push(c * 0.5, 0.866, s * 0.5); C.push(1, 1, 1); U.push(0.25 + c * 0.2436, 0.25 + s * 0.2436); I.push(0, 1 + (k + 1) % 6, 1 + k); }
     const at = { position: [P, 3], normal: [N, 3], color: [C, 3], uv: [U, 2] }; for (const k in at) at[k] = new THREE.Float32BufferAttribute(at[k][0], at[k][1]); at.color.noSeason = true;
     return {
-      // a plant of the kind k (0-3) with its foot at x, y, z, w its reach and h its height, turned by a, on ground that rises gx and gz to the metre
+      // a plant of the kind k (0-3; + 4 on a steep bank: turned to its face, so it takes the bank's own light) with its foot at x, y, z, w its reach and h its height, turned by a, on ground that rises gx and gz to the metre
       put: (k, x, y, z, w, h, a, gx, gz, col) => { const q = Math.floor(x / 128) + ',' + Math.floor(z / 128); let L = map.get(q); if (!L) map.set(q, L = []); L.push(k, x, y, z, w, h, a, gx, gz, col[0], col[1], col[2]); n++; },
       count: () => n,
       done: () => { for (const L of map.values()) {
@@ -390,8 +390,10 @@
         for (let j = 0; j < L.length; j += 12) r = Math.max(r, Math.hypot(L[j + 1] - cx, L[j + 3] - cz) + L[j + 4] * 1.2);
         const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(I);
         const kos = new Float32Array(m * 2), im = new THREE.InstancedMesh(g, mat, m), M = im.instanceMatrix.array, Q = new Float32Array(m * 3);
-        for (let t = 0, j = 0; t < m; t++, j += 12) { const k = L[j], w = L[j + 4], c = Math.cos(L[j + 6]) * w, s = Math.sin(L[j + 6]) * w, gx = L[j + 7], gz = L[j + 8], o = t * 16;   // (sheared to the slope, not turned: the plants stand upright on it)
+        for (let t = 0, j = 0; t < m; t++, j += 12) { const k = L[j] & 3, w = L[j + 4], c = Math.cos(L[j + 6]) * w, s = Math.sin(L[j + 6]) * w, gx = L[j + 7], gz = L[j + 8], o = t * 16;   // (sheared to the slope, not turned: the plants stand upright on it)
           M[o] = c; M[o + 1] = gx * c + gz * s; M[o + 2] = s; M[o + 5] = L[j + 5]; M[o + 8] = -s; M[o + 9] = -gx * s + gz * c; M[o + 10] = c; M[o + 12] = L[j + 1] - cx; M[o + 13] = L[j + 2]; M[o + 14] = L[j + 3] - cz; M[o + 15] = 1;
+          if (L[j] > 3) { const l = 1 / Math.hypot(gx, 1.25, gz), ux = -gx * l, uy = 1.25 * l, uz = -gz * l, f = 1 / (1 + uy), ax = 1 - ux * ux * f, az = 1 - uz * uz * f, b = -ux * uz * f;   // (the shortest turn from upright)
+            M[o] = ax * c + b * s; M[o + 1] = -ux * c - uz * s; M[o + 2] = b * c + az * s; M[o + 4] = ux * L[j + 5]; M[o + 5] = uy * L[j + 5]; M[o + 6] = uz * L[j + 5]; M[o + 8] = b * c - ax * s; M[o + 9] = ux * s - uz * c; M[o + 10] = az * c - b * s; }
           kos[t * 2] = (k & 1) * 0.5; kos[t * 2 + 1] = (k >> 1) * 0.5; Q[t * 3] = L[j + 9]; Q[t * 3 + 1] = L[j + 10]; Q[t * 3 + 2] = L[j + 11]; }
         g.setAttribute('aKos', new THREE.InstancedBufferAttribute(kos, 2)); im.instanceColor = new THREE.InstancedBufferAttribute(Q, 3);
         g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (y0 + y1) / 2, 0), Math.hypot(r, (y1 - y0) / 2 + 1)); im.frustumCulled = true; im.position.set(cx, 0, cz); im.updateMatrix(); im.matrixAutoUpdate = false; im.castShadow = false; im.receiveShadow = true; im.name = 'hkPodrast';
@@ -401,20 +403,22 @@
   /* plants of cut-out leaves: planted as if opaque, so World gives each chunk the coarser copy for its shadow (shadowLo) */
   const hkPlant = (t, root) => { const m = t.mat, at = m.alphaTest, lo = hkFast(); if (lo) m.alphaTest = 0; const n0 = root.children.length; t.addTo(root, true, lo); m.alphaTest = at; hkCrownSh(t.base, root.children.slice(n0)); };
   /* the crown's shadow (28. 12. 2026): World's coarse copy of a tree is an octahedron, and its shadow on the road was a square standing on its corner. Here two
-     rings of seven points at the crown's own reach in each direction and a point above and below them, 28 faces in one draw call as before: the shadow keeps the
-     crown's lobes. The copies of one kind share the new points, and World's instances, spheres and leaf holes (js/render-senca.js) stay */
+     rings of eleven points at the crown's own reach in each direction and a point above and below them, 44 faces in one draw call as before: the shadow keeps the
+     crown's lobes. The copies of one kind share the new points, and World's instances, spheres and leaf holes (js/render-senca.js) stay. The normals are those of
+     an egg round the crown (1. 1. 2027): by them the holes know the crown's rim and eat it ragged, without them its shadow had straight edges */
   function hkCrownSh(base, ms) {
     ms = ms.filter(o => o.isInstancedMesh && !o.visible && o.castShadow && o.geometry.index && o.geometry.index.count === 24); if (!ms.length) return;
-    const P = base.attributes.position, C = base.attributes.color, G = [], K = 7; let y0 = Infinity, y1 = -Infinity;
+    const P = base.attributes.position, C = base.attributes.color, G = [], K = 11; let y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < P.count; i++) if (C.getY(i) > C.getX(i) * 1.08 && C.getY(i) > C.getZ(i) * 1.08) { G.push(i); y0 = Math.min(y0, P.getY(i)); y1 = Math.max(y1, P.getY(i)); }
     if (!G.length) return;
-    const h = y1 - y0 || 1, A = new Float32Array(K * 2), out = [0, y1, 0, 0, y0, 0], idx = [];
+    const h = y1 - y0 || 1, A = new Float32Array(K * 2), out = [0, y1, 0, 0, y0, 0], nor = [0, 1, 0, 0, -1, 0], idx = [];
     for (const i of G) { const x = P.getX(i), z = P.getZ(i), k = Math.round(Math.atan2(z, x) / TAU * K + K) % K, u = (P.getY(i) - y0) / h, q = (u < 0.5 ? 0 : 1) * K + k; A[q] = Math.max(A[q], Math.hypot(x, z)); }
-    for (let q = 0; q < K * 2; q++) { const k = q % K, a = k / K * TAU, up = q >= K, m = Math.max(A[q], 0.55 * (A[(q - k) + (k + 1) % K] + A[(q - k) + (k + K - 1) % K]) / 2), v = up ? 0.66 : 0.26; out.push(Math.cos(a) * m, y0 + h * (v + (k % 2 ? 0.05 : -0.05)), Math.sin(a) * m); }
+    for (let q = 0; q < K * 2; q++) { const k = q % K, a = k / K * TAU, up = q >= K, m = Math.max(A[q], 0.55 * (A[(q - k) + (k + 1) % K] + A[(q - k) + (k + K - 1) % K]) / 2) * (1 + ((k * 7 + (up ? 2 : 0)) % 5 - 1.6) * 0.06), v = (up ? 0.66 : 0.26) + (k % 2 ? 0.05 : -0.05);
+      out.push(Math.cos(a) * m, y0 + h * v, Math.sin(a) * m); const e = m / (h * h) * 4 * (v - 0.46) * h, l = Math.hypot(1, e); nor.push(Math.cos(a) / l, e / l, Math.sin(a) / l); }
     for (let k = 0; k < K; k++) { const a = 2 + k, b = 2 + (k + 1) % K, c = a + K, d = b + K; idx.push(1, a, b, a, c, b, b, c, d, c, 0, d); }
-    const pos = new THREE.Float32BufferAttribute(out, 3), ix = new THREE.BufferAttribute(new Uint16Array(idx), 1);
+    const pos = new THREE.Float32BufferAttribute(out, 3), nr = new THREE.Float32BufferAttribute(nor, 3), ix = new THREE.BufferAttribute(new Uint16Array(idx), 1);
     const m = API.ownRnd(() => new THREE.MeshBasicMaterial({ shadowSide: THREE.FrontSide }));   // (a closed shape: its sunny side alone casts the same shadow, at half the work of World's two-sided copies)
-    for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setIndex(ix); o.material = m; }
+    for (const o of ms) { o.geometry.setAttribute('position', pos); o.geometry.setAttribute('normal', nr); o.geometry.setIndex(ix); o.material = m; }
   }
   /* the forest's floor and the road's verges from close by (1. 1. 2027), 5.5 x 5.5 m, repeats both ways: RGB the litter in its own colours (soil, moss, needles,
      fallen leaves of 3-11 cm, a few pebbles), A the low weeds over it, blade by blade, the tallest the brightest. The ground's own colour says how much of the
@@ -863,7 +867,7 @@
       const offs = [-w, -w * 0.5, 0, w * 0.5, w], tileL = 8;
       const shade = (i, o) => { const rl = T.rl[i]; let k = 0.86 - 0.13 * Math.exp(-((o - rl) * (o - rl)) / 5.5); if (Math.abs(o) > w * 0.88) k -= 0.04; return [k, k, k * 1.02]; };
       // (the tones over the asphalt map, whose mean is ~0.41: the edge strip a light neutral grey, a pavement of asphalt or of concrete, its kerb line, a bridge's deck)
-      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.2, 1.19, 1.16], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47], YARD = [1.03, 1.03, 1.02];
+      const wht = [0.95, 0.95, 0.92], deck = [0.64, 0.63, 0.6], EDGE = [1.2, 1.19, 1.16], WALKA = [1.06, 1.03, 0.98], WALKB = [1.34, 1.29, 1.2], KERB = [1.64, 1.58, 1.47], ROBN = [1.42, 1.4, 1.35], YARD = [1.03, 1.03, 1.02];
       const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], mulC = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
       const hsAt = new Map(), hsB = HK_DATA.bld;   // (OpenStreetMap's houses in 40 m cells: the land cover's »built-up« is also the road itself, so a hairpin or a viaduct without a house beside it is not a town)
       for (let k = 0; k < hsB.length; k += 7) { const key = Math.floor(hsB[k] / 400) * 65536 + Math.floor(hsB[k + 1] / 400), L = hsAt.get(key); if (L) L.push(k); else hsAt.set(key, [k]); }
@@ -891,16 +895,20 @@
         a.push(vp[si][i].map(([o, y], k) => { const x = T.px[i] + T.nx[i] * side * o, z = T.pz[i] + T.nz[i] * side * o;
           if (onBr[i]) return k < 3 ? deck : [0.52, 0.51, 0.49];
           if (k === 4) return hkGCol(x, z);
+          const ed = !onBr[i] && k > 0 && (onWalk[si][i] || pvd(i, si)); if (ed && k === 1) return mixC(hkGCol(x, z), [0.27, 0.235, 0.175], 0.45);   // (past the paving's edging the ground is its own colour from the first hand's breadth on, with a line of dirt and weeds)
           if (k < 2) return strip(i, si, x, z);
-          const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
+          const sl = k === 2 ? vrSlope(x, z) : 0, c = hkCol(x, z, T.hy[i] + y, 1 / Math.sqrt(1 + sl * sl), Math.max(0, o - bar)).slice(); return k === 2 && !ed ? mixC(c, strip(i, si, x, z), 0.5) : c; })); } return a; });
       yield;   // (krog 6: the verge colours above, the road chunks below: in separate frames)
       const wuv = (p) => [p[0] / 10, -p[2] / 10];
       // the verge between the edge strip and the barrier: grit and needles blown against the strip (under the trees dark litter), a ragged edge of the weeds
       // 0.25-1.1 m from it, then weeds, moss and bare earth in patches of a metre or two (its colour at more points across where it is wider than 3.6 m)
-      const GRIT = [0.4, 0.375, 0.31], DUFF = [0.27, 0.235, 0.175], vPt = (p, q, i, si, n) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = Math.min(0.5 * l, 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3)), F = zone[si].F[i], o = [[p, mixC(strip(i, si, p[0], p[2]), mixC(GRIT, DUFF, F), 0.75)]];
-        for (let k = 1; k <= n; k++) { const m = L3(p, q, k === 1 ? u / l : lerp(u / l, 1, (k - 1 + 0.5 * (P.n5(p[0] * 1.9 + k * 13, p[2] * 1.9) - 0.5)) / n)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = strip(i, si, m[0], m[2]); o.push([m, mulC(mixC(c, mixC([0.33, 0.29, 0.2], DUFF, F), sstep(0.55, 0.75, g) * 0.55 + (k === 1 ? 0.3 * F : 0)), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
-      const verge = (g, a, b, c, d, i, j, si, cb, cc) => { const n = Math.max(Math.hypot(b[0] - a[0], b[2] - a[2]), Math.hypot(c[0] - d[0], c[2] - d[2])) > 3.6 ? 3 : hkFast() ? 1 : 2, A = vPt(a, b, i, si, n), D = vPt(d, c, j, si, n); A.push([b, cb]); D.push([c, cc]);
+      const GRIT = [0.4, 0.375, 0.31], DUFF = [0.27, 0.235, 0.175], vPt = (p, q, i, si, n, ed) => { const l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, P = API.VR, u = Math.min(0.5 * l, 0.25 + 0.85 * P.n6(p[0] * 2.3 + 7, p[2] * 2.3)), F = zone[si].F[i], st = (x, z) => (ed ? hkGCol(x, z) : strip(i, si, x, z)), o = [[p, mixC(st(p[0], p[2]), ed ? DUFF : mixC(GRIT, DUFF, F), 0.75)]];
+        for (let k = 1; k <= n; k++) { const m = L3(p, q, k === 1 ? u / l : lerp(u / l, 1, (k - 1 + 0.5 * (P.n5(p[0] * 1.9 + k * 13, p[2] * 1.9) - 0.5)) / n)), g = P.n5(m[0] * 2.6, m[2] * 2.6), c = st(m[0], m[2]); o.push([m, mulC(mixC(c, mixC([0.33, 0.29, 0.2], DUFF, F), sstep(0.55, 0.75, g) * 0.55 + (k === 1 ? 0.3 * F : 0)), 0.82 + 0.34 * P.n3(m[0] * 3.1, m[2] * 3.1))]); } return o; };
+      const verge = (g, a, b, c, d, i, j, si, cb, cc, ed) => { const n = Math.max(Math.hypot(b[0] - a[0], b[2] - a[2]), Math.hypot(c[0] - d[0], c[2] - d[2])) > 3.6 ? 3 : hkFast() ? 1 : 2, A = vPt(a, b, i, si, n, ed), D = vPt(d, c, j, si, n, ed); A.push([b, cb]); D.push([c, cc]);
         for (let k = 0; k + 1 < A.length; k++) g.quadUp(A[k][0], A[k + 1][0], D[k + 1][0], D[k][0], [A[k][1], A[k + 1][1], D[k + 1][1], D[k][1]], [wuv(A[k][0]), wuv(A[k + 1][0]), wuv(D[k + 1][0]), wuv(D[k][0])]); };
+      // the low concrete edging where the paving or a pavement ends in the ground: 17 cm wide, 5 cm proud, with dirt and weeds against it (1. 1. 2027; the paving used to fade into the grass)
+      const rob = (g, a, b, c, d, ui, uj, qi, qj, v0, v1, uv) => { const wi = Math.min(ui, 0.17 / Math.max(0.6, qi[1][0] - qi[0][0])), wj = Math.min(uj, 0.17 / Math.max(0.6, qj[1][0] - qj[0][0])), up = (p) => [p[0], p[1] + 0.05, p[2]], B = L3(a, b, ui), k = mulC(ROBN, 0.94 + 0.1 * API.VR.n3(B[0] * 0.8, B[2] * 0.8)), ri = lerp(qi[0][0], qi[1][0], ui), rj = lerp(qj[0][0], qj[1][0], uj);
+        g.quadUp(up(L3(a, b, ui - wi)), up(B), up(L3(d, c, uj)), up(L3(d, c, uj - wj)), [k, k, k, k], [uv(ri - 0.17, v0), uv(ri, v0), uv(rj, v1), uv(rj - 0.17, v1)]); };
       /* the steep faces right past the barrier line (between two legs of the hairpins, over a cutting): not the turf drawn out down them but a face of soil and
          andesite in five rows, each point a little out of line, so its facets catch the light; turf hangs over the top edge, moss in the seams. How far
          a sample's strip k is such a face: 0-1 (its points out of line by as much, so the strips beside it meet it without a gap) */
@@ -936,8 +944,9 @@
                 if (ti >= 1 && tj >= 1) continue;
                 if (town) { const ui = lerp(ti, 1, br ? 1 : pvS[si][i]), uj = lerp(tj, 1, br ? 1 : pvS[si][j]), B0 = L3(a, b, ui), C0 = L3(d, c, uj), ri = lerp(qi[0][0], qi[1][0], ui), rj = lerp(qj[0][0], qj[1][0], uj), n = Math.max(1, Math.min(4, Math.round((ri - oi) / 2.2)));
                   for (let q = 0; q < n; q++) { const t0 = q / n, t1 = (q + 1) / n, A = L3(A0, B0, t0), B = L3(A0, B0, t1), C = L3(D0, C0, t1), D = L3(D0, C0, t0); gs.quadUp(A, B, C, D, [yc(A, i), yc(B, i), yc(C, j), yc(D, j)], [uv(lerp(oi, ri, t0), v0), uv(lerp(oi, ri, t1), v0), uv(lerp(oj, rj, t1), v1), uv(lerp(oj, rj, t0), v1)]); }
-                  if (ui < 1 || uj < 1) verge(gv, B0, b, c, C0, i, j, si, ci[1], cj[1]); }
-                else verge(gv, A0, b, c, D0, i, j, si, ci[1], cj[1]); }
+                  if (!br) rob(gs, a, b, c, d, ui, uj, qi, qj, v0, v1, uv);
+                  if (ui < 1 || uj < 1) verge(gv, B0, b, c, C0, i, j, si, ci[1], cj[1], !br); }
+                else { rob(gs, a, b, c, d, ti, tj, qi, qj, v0, v1, uv); verge(gv, A0, b, c, D0, i, j, si, ci[1], cj[1], true); } }
               else if (k < 1 && !br) verge(gv, a, b, c, d, i, j, si, ci[1], cj[1]);
               else if (k < nf) gs.quadUp(a, b, c, d, [DECKE, DECKE, DECKE, DECKE], [uv(qi[k][0], v0), uv(qi[k + 1][0], v0), uv(qj[k + 1][0], v1), uv(qj[k][0], v1)]);
               else { const ai = k > 1 && !br ? faceA(qi, k) : 0, aj = k > 1 && !br ? faceA(qj, k) : 0; if (ai + aj > 0) faceQ(gk, i, j, side, qi, qj, ci, cj, k, ai, aj); else gv.quadUp(a, b, c, d, [ci[k], ci[k + 1], cj[k + 1], cj[k]], [wuv(a), wuv(b), wuv(c), wuv(d)]); } }
@@ -1156,9 +1165,9 @@
        flat green. The leaves' own floor is some 0.45 of that (its fourth power 0.04): the gaps in a crown stay dark, not black; on NIZKA there is none, so the colours are the same there */
     const podT = hkPodTex(), podM = new THREE.MeshLambertMaterial({ map: podT, vertexColors: true, alphaTest: HKAT, side: THREE.DoubleSide }); out.ownTex.push(podT); podM.customProgramCacheKey = () => 'hkPodrast';
     podM.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute vec2 aKos;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n  vUv += aKos;'); sh.fragmentShader = sh.fragmentShader.replace('svQ * svQ + uSvF', 'svQ * svQ + uSvF * 0.04'); };
-    const POD = hkPods(root, podM), PODC = HKS ? [[0.64, 0.73, 0.36], [0.62, 0.73, 0.44], [0.74, 0.77, 0.4], [0.59, 0.72, 0.38]] : [[0.78, 0.6, 0.32], [0.6, 0.69, 0.42], [0.84, 0.74, 0.46], [0.72, 0.66, 0.36]];   // (fern, sasa, grass, round leaves; in autumn the ferns rust, the grass turns to straw, the sasa stays green)
+    const POD = hkPods(root, podM), PODC = HKS ? [[0.64, 0.73, 0.36], [0.57, 0.7, 0.38], [0.74, 0.77, 0.4], [0.59, 0.72, 0.38]] : [[0.78, 0.6, 0.32], [0.6, 0.69, 0.42], [0.84, 0.74, 0.46], [0.72, 0.66, 0.36]];   // (fern, sasa, grass, round leaves; in autumn the ferns rust, the grass turns to straw, the sasa stays green)
     const podH = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };   // (a plant's own numbers from its place: the packages' random draws stay in step)
-    const pod = (k, x, y, z, w, h, a, gx, gz, col) => { const c = col || PODC[k], q = 0.84 + podH(x, z, 1) * 0.32, e = (podH(x, z, 2) - 0.5) * 0.12; POD.put(k, x, y, z, w, h, a, gx, gz, [c[0] * q * (1 + e), c[1] * q, c[2] * q * (1 - e)]); };
+    const pod = (k, x, y, z, w, h, a, gx, gz, col) => { const c = col || PODC[k & 3], q = 0.84 + podH(x, z, 1) * 0.32, e = (podH(x, z, 2) - 0.5) * 0.12; POD.put(k, x, y, z, w, h, a, gx, gz, [c[0] * q * (1 + e), c[1] * q, c[2] * q * (1 - e)]); };
     const podG = (k, x, y, z, w, h, a, col) => pod(k, x, y, z, w, h, a, clamp((vrGround(x + 0.6, z) - y) / 0.6, -1.2, 1.2), clamp((vrGround(x, z + 0.6) - y) / 0.6, -1.2, 1.2), col);
     // (which plant grows at a place: in colonies some ten metres across; in the woods ferns, sasa and butterbur, on the open ground grass and weeds)
     const podK = (x, z, wood) => { const P = API.VR, n = P.n6(x * 0.23 + 7, z * 0.23 - 11) * 0.7 + P.n3(x * 0.6, z * 0.6) * 0.3, r = podH(x, z, 3); if (r < 0.14) return 3; return wood ? (n < 0.47 ? 0 : n < 0.6 || r < 0.6 ? 1 : 2) : n < 0.36 ? 0 : n < 0.42 ? 3 : 2; };
@@ -1587,7 +1596,18 @@
         if (excluded(x, z, 1) || inRect(x, z) || hkRailD(x, z) < 3.2 || (out.r15x && out.r15x(x, z))) continue; const nn = vrNear(x, z), di = nn.i < 0 ? 0 : Math.min((nn.i - i + N) % N, (i - nn.i + N) % N); if (di > 12 || vrWater(x, z).e > -0.5) continue;
         const ya = T.hy[i] + vergeAt(i, side, o), yb = T.hy[j] + vergeAt(j, side, o), y = lerp(ya, yb, t), al = (yb - ya) / ds, ac = clamp((vergeAt(i, side, o + 0.3) - vergeAt(i, side, o - 0.3)) / 0.6, -1, 1) * side, tx = (T.px[j] - T.px[i]) / ds, tz = (T.pz[j] - T.pz[i]) / ds;
         const k = podK(x, z, wood && r < 0.82), sz = (0.34 + 0.4 * r) * (0.75 + 0.35 * k0) * (k === 1 ? 1.15 : 1); pod(k, x, y - 0.02, z, sz, sz * (k === 2 ? 0.95 : 0.72), a, al * tx + ac * T.nx[i], al * tz + ac * T.nz[i]); nRob++; }
-      POD.done(); out.podrast = [POD.count(), nRob]; }
+      /* the banks behind the barrier, cut or fill (1. 1. 2027): a steep face was bare earth under its picture; ferns and sasa grow out of it in patches, as the picture's moss does.
+         The faces are read off the terrain's own grid (the cells within 36 m of the road, each once), so the flat ground costs next to nothing */
+      const nB = POD.count(), RB2 = rng(8211), few = LOD.tier === 0 ? 0.35 : 1, G = API.VR.G, VC = API.VRC, seen = new Set(), P = API.VR;
+      for (let i = 0; i < N; i += 2) for (const side of [-1, 1]) for (let o = (side > 0 ? T.br[i] : T.bl[i]) + 1; o < 36; o += VC * 0.7) {
+        const ci = Math.floor((T.px[i] + T.nx[i] * o * side - G.x0) / VC), cj = Math.floor((T.pz[i] + T.nz[i] * o * side - G.z0) / VC), key = cj * G.nx + ci; if (ci < 0 || cj < 0 || ci > G.nx - 2 || cj > G.nz - 2 || seen.has(key)) continue; seen.add(key);
+        const h = API.vrGH(ci, cj), gx0 = (API.vrGH(ci + 1, cj) - h) / VC, gz0 = (API.vrGH(ci, cj + 1) - h) / VC, g0 = Math.hypot(gx0, gz0); if (g0 < 0.5) continue;
+        for (let n = VC * VC * 0.16 * few; n > RB2(); n--) { const x = G.x0 + (ci + RB2()) * VC, z = G.z0 + (cj + RB2()) * VC, r = RB2(), a = RB2() * TAU;
+          if (RB2() > sstep(0.36, 0.56, P.n6(x * 0.27 - 5, z * 0.27 + 9) * 0.7 + P.n3(x, z) * 0.3)) continue;
+          if (vrNear(x, z).dd < 0.5 || excluded(x, z, 1) || inRect(x, z) || hkRailD(x, z) < 3.2 || (out.r15x && out.r15x(x, z)) || vrWater(x, z).e > -0.5) continue;
+          const y = vrGround(x, z), gx = (vrGround(x + 0.4, z) - y) / 0.4, gz = (vrGround(x, z + 0.4) - y) / 0.4, kd = podK(x, z, r < 0.85), sz = (0.5 + 0.5 * r) * (kd === 1 ? 1.15 : 1);
+          pod(kd + 4, x, y - 0.05, z, sz, sz * 0.8, a, gx, gz); } }
+      POD.done(); out.podrast = [POD.count(), nRob, POD.count() - nB]; }
     // the shared packages draw the ferns, sasa and grass as bright faceted domes: here their greens come down to the plants' own (hkPlantGeo) and the facets' normals towards the vertical
     root.traverse(o => { if (!o.isMesh || o.name !== 'rob' || !o.userData.rob) return; const c = o.geometry.attributes.color, n = o.geometry.attributes.normal; if (!c || !n) return;
       for (let i = 0; i < c.count; i++) { const cr = c.getX(i), cg = c.getY(i), x = n.getX(i) * 0.4, y = n.getY(i) * 0.4 + 0.6, z = n.getZ(i) * 0.4, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l);

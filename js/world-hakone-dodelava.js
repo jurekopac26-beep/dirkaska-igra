@@ -489,8 +489,9 @@
     return (FAS = { tex: t, v, white: [0.5, 1 - (b + 16) / PH] });
   };
 
-  /* a bare bank as cut by a road through a volcano's slope: brown earth in layers, runnels down it, angular andesite blocks (5-60 cm) bedded in it, their tops in the light
-     and the earth under them in the shade, moss here and there. 6 x 6 m, repeats both ways; the ground's material takes it on the steep faces (js/world-hakone.js) */
+  /* a bank as cut by a road through a volcano's slope: brown earth in layers, runnels down it, angular andesite blocks (5-60 cm) in clusters where the rock comes out, their tops
+     in the light and the earth under them in the shade; moss over half of it, ferns and grass hanging down the face, as on any bank in so wet a wood. 6 x 6 m, repeats both ways;
+     the ground's material takes it on the steep faces (js/world-hakone.js) */
   let SKA = null;
   API.hkSkala = function () {
     if (SKA) return SKA;
@@ -503,9 +504,9 @@
     const big = net(5, 4), mid = net(17, 13), lay = net(4, 24), run = net(44, 4), fin = net(90, 90), gr = net(230, 230), belt = net(5, 7), ma = net(7, 9), mb = net(40, 40);
     for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o++) {
       const m = mid(x, y), l = lay(x, y), f = fin(x, y), g = gr(x, y), rn = Math.max(0, run(x, y) - 0.58); H[o] = big(x, y) * 26 + m * 13 + l * 7 - rn * 34 + f * 4.5 + g * 2; N1[o] = 0.4 * l + 0.3 * m + 0.2 * f + 0.14 * g - rn * 0.5; }
-    for (let k = 0; k < 420; k++) {   // the blocks, angular: some big, most small, in belts
-      const r = 2.5 + 30 * Math.pow(R(), 3.6), X = Math.floor(R() * S), Y = Math.floor(R() * S); if (belt(X, Y) < 0.4 + 0.2 * R()) continue;
-      const n = 5 + Math.floor(R() * 3), a0 = R() * TAU, q = 0.6 + 0.35 * R(), tone = 0.72 + 0.42 * R(), gx = (R() - 0.5) * 0.7, gy = (R() - 0.35) * 0.7, m = Math.ceil(r * 1.6), sd = [];
+    for (let k = 0; k < 400; k++) {   // the blocks, angular: some big, most small, in clusters
+      const r = 2.5 + 31 * Math.pow(R(), 3.2), X = Math.floor(R() * S), Y = Math.floor(R() * S); if (belt(X, Y) < 0.54 + 0.12 * R()) continue;
+      const n = 5 + Math.floor(R() * 3), a0 = R() * TAU, q = 0.6 + 0.35 * R(), tone = 0.66 + 0.34 * R(), gx = (R() - 0.5) * 0.7, gy = (R() - 0.35) * 0.7, m = Math.ceil(r * 1.6), sd = [];
       for (let e = 0; e < n; e++) { const a = a0 + (e + (R() - 0.5) * 0.7) * TAU / n, w = r * (0.72 + 0.34 * R()); sd.push([Math.cos(a) / w, Math.sin(a) / (w * q)]); }
       for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { let dd = 0; for (const e of sd) dd = Math.max(dd, i * e[0] + j * e[1]); if (dd > 1.3) continue;
         const o = ((X + i + S) % S) + ((Y + j + S) % S) * S, wob = (fin(X + i + S, Y + j + S) - 0.5) * 0.22; dd += wob;
@@ -515,10 +516,27 @@
     let m0 = 0;
     for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o++) {
       const up = H[((y + 1) % S) * S + x] - H[((y + S - 1) % S) * S + x], si = H[y * S + (x + 1) % S] - H[y * S + (x + S - 1) % S], sh = (E[o] ? clamp(1 + up * 0.05 + si * 0.02, 0.6, 1.14) : clamp(1 + up * 0.085 + si * 0.03, 0.45, 1.5)) * AO[o], t = N1[o];
-      let c = E[o] ? [0.49 * TN[o], 0.465 * TN[o], 0.43 * TN[o]] : [lerp(0.245, 0.5, t), lerp(0.21, 0.445, t), lerp(0.172, 0.375, t)];
-      const mo = sstep(0.56, 0.74, ma(x, y) * 0.7 + mb(x, y) * 0.3) * 0.55; c = [lerp(c[0], 0.3, mo), lerp(c[1], 0.36, mo), lerp(c[2], 0.17, mo)];
+      let c = E[o] ? [0.49 * TN[o], 0.468 * TN[o], 0.432 * TN[o]] : [lerp(0.235, 0.46, t), lerp(0.205, 0.405, t), lerp(0.168, 0.33, t)];
+      const f = fin(x, y), mo = sstep(0.43, 0.58, ma(x, y) * 0.68 + mb(x, y) * 0.32 + (E[o] ? up * 0.006 - 0.05 : 0)) * 0.86; c = [lerp(c[0], 0.24 + 0.1 * f, mo), lerp(c[1], 0.285 + 0.12 * f, mo), lerp(c[2], 0.14 + 0.06 * f, mo)];
       for (let k = 0; k < 3; k++) { const v = clamp(c[k] * sh, 0, 1) * 255; d[o * 4 + k] = v; m0 += v; } d[o * 4 + 3] = 255; }
     cx.putImageData(img, 0, 0);
+    /* what hangs down the face: ferns (fronds out of one point, arching out and down, leaflets on both sides) and tufts of grass, each over its own shade; drawn again over the edges */
+    const wrap = (X, Y, m, fn) => { for (const a of [-S, 0, S]) for (const b of [-S, 0, S]) { const x = X + a, y = Y + b; if (x > -m && x < S + m && y > -m && y < S + m) fn(x, y); } };
+    const ink = (c, k) => `rgb(${c[0] * k | 0},${c[1] * k | 0},${c[2] * k | 0})`, line = (a, b, c, e) => { cx.beginPath(); cx.moveTo(a, b); cx.lineTo(c, e); cx.stroke(); };
+    const shade = (x, y, r) => { const gd = cx.createRadialGradient(x, y, 1, x, y, r); gd.addColorStop(0, 'rgba(22,24,14,0.62)'); gd.addColorStop(1, 'rgba(22,24,14,0)'); cx.fillStyle = gd; cx.fillRect(x - r, y - r, r * 2, r * 2); };
+    for (let k = 0, n = 0; k < 400 && n < 84; k++) {
+      const X = R() * S, Y = R() * S, grass = n % 5 > 2; if (ma(X, Y) < 0.4 + 0.25 * R()) continue; n++;
+      const L = grass ? 16 + 20 * R() : 22 + 34 * R(), m = grass ? 11 + Math.floor(R() * 7) : 7 + Math.floor(R() * 4), fr = Array.from({ length: m }, (_, i) => [((i + 0.5 + (R() - 0.5) * 0.8) / m - 0.5) * 2.5, L * (0.62 + 0.38 * R()), 0.72 + 0.42 * R(), R()]);
+      wrap(X, Y, 70, (x, y) => {
+        shade(x, y + L * 0.45, L * 0.95); cx.lineCap = 'round';
+        for (const [a, l, br, v] of fr) {
+          const at = q => [x + Math.sin(a) * l * q * (1 - 0.22 * q), y - Math.cos(a) * l * 0.12 * q + l * (0.3 * q + 0.62 * q * q)];
+          if (grass) { cx.strokeStyle = ink(v < 0.2 ? [128, 118, 74] : [98, 112, 52], br); cx.lineWidth = 1.5; const p = at(0.5), e = at(1); cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(p[0], p[1] - 2, e[0], e[1]); cx.stroke(); continue; }
+          const nl = Math.round(l / 2.9); cx.lineWidth = 1.7;
+          for (let i = 1; i <= nl; i++) { const q = i / nl, p = at(q), o = at(q - 0.04), dx = p[0] - o[0], dy = p[1] - o[1], dl = Math.hypot(dx, dy) || 1, w = l * 0.17 * Math.pow(Math.sin(Math.PI * (0.16 + 0.82 * q)), 0.8), ux = dx / dl, uy = dy / dl;
+            for (const sd of [-1, 1]) { cx.strokeStyle = ink([97, 114, 56], br * (sd * (a < 0 ? -1 : 1) > 0 ? 0.84 : 1.06)); line(p[0], p[1], p[0] - uy * sd * w + ux * w * 0.45, p[1] + ux * sd * w + uy * w * 0.45); } }
+        } });
+    }
     const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
     return (SKA = { tex: t, mean: m0 / (S * S * 3 * 255), cv });
   };
