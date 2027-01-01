@@ -179,6 +179,10 @@ function crashDrive(C, race, k) {
   return stuck;   // (true: rescued)
 }
 
+// (the Canaries without the drawn steel rails OpenStreetMap does not have, 1. 1. 2027, P14: at the old 11 s the truck only dents, no panel off, the rally car loses one in 3
+// of 12 other random sequences of the steps; tried 4-14 s in halves, around the pick in quarters: at 13 s both lose one (the truck from 12.75 to 13.25 s and in 11 of the 12,
+// the rally car from 12.5 to 13.5 s and in 8). Formula 8 and prototype 7.5 stay: 12 of the 12)
+Object.assign(CRASH_AT, { canaries: 13, 'canaries/rally': 13 });
 // (Katu-Jaryk without its invisible fence, 31. 12. 2026: at the old 4.5 s every set-up only rolls over open ground; tried 4-16 s, around the pick in quarters and with 12
 // other random sequences of the steps: 14.25 (from 14 to 14.75 s the formula and the prototype lose a panel in all 12), rally 13.25 (12.75 to 13.75 s), ev 13 (12.75 to 13.5 s))
 Object.assign(CRASH_AT, { katu: 14.25, 'katu/rally': 13.25, 'katu/ev': 13 });
