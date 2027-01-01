@@ -34,6 +34,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     look: { fog: 0xc9d2d4, sun: 0xfff0dc, sunI: 1.02, sky: 0xd4dfe6, gnd: 0x4a5636, hemiI: 0.68, tint: [1.0, 1.0, 0.99], sat: 1.04, haze: 0.12, hazeCol: [0.92, 0.95, 1.0], sunOff: [-70, 92, 60], split: [[0.97, 1.0, 1.03], [1.02, 1.0, 0.98]] },   // Tianmen: a humid subtropical day, the sun veiled by the mist, a pale grey-green haze over the cliffs
     say: 'Tianmen',
     zivali: { a: ['macaque'], t: ['lantern', 'signPost'] },
+    visina: { oblaki: { pas: [3450, 3950] } },
     // where the engine echoes off the limestone walls (js/sfx.js): [from, to (m after the start line), level], from def.far (the public DEM): rock steeper than
     // 0.6 above the road within 48-240 m in at least 2 of 16 directions (the most, 9, at ~2200 m); none on the open slope below 1000 m nor on the loop (2700-3500 m)
     echo: [[1000, 1260, 0.18], [1500, 1780, 0.18], [2050, 2650, 0.2], [3600, 3870, 0.1], [4150, 4215, 0.07]],
