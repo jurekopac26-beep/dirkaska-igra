@@ -154,18 +154,18 @@
  "world": {
   "izoard": {
    "meshes": 1901,
-   "verts": 1284980,
+   "verts": 1285898,
    "instances": 36765,
    "props": 100,
    "crowd": 210,
-   "world": "e71f3580",
+   "world": "95678f54",
    "propsHash": "5485218d",
-   "floor": "47926ad5/10556",
+   "floor": "4514c722/10556",
    "groups": {
-    "-:MeshLambertMaterial": "893558f8",
+    "-:MeshLambertMaterial": "c3e48773",
     "-:MeshBasicMaterial": "768bb563",
     "melisce:MeshLambertMaterial": "cbd73029",
-    "rob:MeshLambertMaterial": "2bb91e06",
+    "rob:MeshLambertMaterial": "5037d581",
     "skale:MeshLambertMaterial": "3cda7a8",
     "irFar:MeshLambertMaterial": "633a866a",
     "crowd:MeshLambertMaterial": "b390af18",

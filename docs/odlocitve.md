@@ -761,3 +761,9 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - **Odmrznjene so** suzuka, rio, dades, hafit, kudowa, sogeri, ouninpohja in vrsic: smejo se urejati (črte, videz; Kudowa in Sogeri na 9 m). Jezero in Toskana ostaneta zamrznjeni.
 - **Preleti kamere 2:** vsi z iste višine in po celi progi; na novo ujarras, eljem, aguascalientes, mapileng, savusavu, isalo, sosnova, monaco, suzuka, ouninpohja in vrsic.
 - **Garaža:** kamera se nikoli ne premakne zaradi klika ali barvanja, samo ko jo zavrti uporabnik. Ena razdalja velja za avte, druga za tovornjake (kartica 871, A).
+
+## Odločitve 1. 1. 2027, kariera (po odločitvi uporabnika)
+
+- **Videz kariere (P3c do P3h)** je potrjen: kartice CIRCUIT in drugih prizorišč, slike avtov, okno za izbiro avtov in kapsula *Career*.
+- **Napisi kariere so vedno angleški**, kot ves meni, ne glede na nastavitev jezika: kartice, gumbi, vreme, okno za izbiro avtov, kapsula *Career · … · continue*, tudi decimalna pika. Napisi v dirki in v nastavitvah ostanejo po izbranem jeziku.
+- **Brezplačni del (P3i)** ima sedem dogodkov: tri CIRCUIT, tri OPEN ROADS in en RALLY. Pragovi stopenj štejejo skupni števec zvezdic (stopnje, CIRCUIT, OPEN ROADS, TRUCK DEPOT in šola); kar je že odprto, ostane odprto.

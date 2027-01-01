@@ -15,6 +15,11 @@
   // the first races on the free tracks (Kariera.ZACETNE; uporabnik 31. 12. 2026, #2406): in place of the three shortest, whose stars count at them
   // (prej: the old race's id); Monaco one lap, about 2 minutes
   const DEPO_ZACETEK = [['monaco', 1], ['spa', 1], ['zurich', 1]];
+  // 1. 1. (P3c, P3d): the first events on the free tracks, about 2 minutes each: races and time trials in turn (cas: the lent truck's own target time in s,
+  // dry and rain, driven by the game's own driver; the medals Kariera.casi), then the Start Cup, its tracks one race after another
+  const DEPO_PRVIH = [['monaco'], ['mapileng', [116, 142]], ['koror'], ['monaco', [128.8, 158]], ['mapileng']], DEPO_START = ['monaco', 'mapileng', 'koror'];
+  const DEPO_NAGRADA = { dirka: 2500, kronometer: 2500, pokal: 7500 };   // (theirs: as CIRCUIT's first cards and its start cup)
+  const DEPO_ZADNJE = 20;                    // a race of the cup not finished: the last place of the field
   const DEPO_CAT = 'tovornjaki';             // the depot lends its truck: no truck of the player's needed
   const KADER = [45, 65, 85];                // filming: the % in frame for 1, 2, 3 ★ (the marks on the IN FRAME bar)
   const SNEMANJE_S = 60;                     // a filming's length in seconds
@@ -25,8 +30,8 @@
   const num = (x) => Number.isFinite(x) && x >= 0 ? Math.floor(x) : 0;
   const kraj = (s) => String(s || '').split(',')[0].trim();
 
-  /* ---- TRUCK DEPOT: 6 races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths; the laps DEPO_KROGI, the shorter race first ---- */
-  function depo(tracks, zaprta) {   // (zaprta(def): a track the open edition does not race, MENU.zaklenjena: its race x.polna, locked)
+  /* ---- TRUCK DEPOT: the first five and the Start Cup (DEPO_PRVIH), then the races on circuits (the trucks' tracks, as the class cups'), shortest first, spread over the lengths; the laps DEPO_KROGI, the shorter race first ---- */
+  function depo(tracks, zaprta) {   // (zaprta(def): a track the free edition does not race, MENU.zaklenjena: there every race x.polna, locked)
     const T = (tracks || []).filter(d => K.prava(d) && !d.ice && K.vrsta(d) === 'krog' && !K.LEGENDE.includes(d.id));
     const L = new Map(T.map(d => [d.id, K.km(d)]));
     const pool = T.filter(d => L.get(d.id) < K.DOLGA).sort((a, b) => L.get(a.id) - L.get(b.id) || (a.id < b.id ? -1 : 1));
@@ -46,19 +51,36 @@
       const d = Z.get(id), x = dirke[k];
       dirke[k] = Object.assign({}, x, { id: x.id.replace(/[^-]+$/, id), prej: x.id, laps: n, tracks: [id], km: Math.round(K.km(d) * n * 10) / 10, name: kraj(d.name), en: { name: kraj((d.en && d.en.name) || d.name) } });
     });
-    if (zaprta) dirke.forEach(x => { if (zaprta(T.find(d => d.id === x.tracks[0]) || Z.get(x.tracks[0]))) x.polna = true; });
-    return { id: 'depo', name: 'TRUCK DEPOT', dirke, max: dirke.length * 3 };
+    const stare = dirke.map(x => x.id);   // (the old list: a race opened when the one before it had a star; kept for the careers begun then)
+    if (dirke.length === DEPO_N && K.ZACETNE.every(id => Z.has(id))) {
+      const ime = (id) => { const d = Z.get(id); return [kraj(d.name), kraj((d.en && d.en.name) || d.name)]; }, st = K.STOPNJE[0], km = (id) => Math.round(K.km(Z.get(id)) * 10) / 10;
+      const nov = (o) => Object.assign({ laps: 1, cat: DEPO_CAT, krog: true, nagrada: DEPO_NAGRADA[o.kind], stopnja: 1, diff: st ? st.diff : 1 }, o);
+      const prvih = DEPO_PRVIH.map(([id, cas]) => { const k = !cas && dirke.findIndex(x => x.tracks[0] === id); if (!cas && k >= 0) return dirke.splice(k, 1)[0];
+        const [a, b] = ime(id); return nov(Object.assign({ id: (cas ? 'td-cas-' : 'td-') + id, kind: cas ? 'kronometer' : 'dirka', vrsta: cas ? 'tt' : K.vrsta(Z.get(id)), tracks: [id], km: km(id), name: a, en: { name: b } }, cas ? { casi: K.casi(cas) } : null)); });
+      prvih.push(nov({ id: 'td-start', kind: 'pokal', vrsta: 'krog', tracks: DEPO_START.slice(), krogi: DEPO_START.map(() => 1), zv: K.KROG_ZV.slice(), km: Math.round(DEPO_START.reduce((a, id) => a + K.km(Z.get(id)), 0) * 10) / 10, name: 'Začetni pokal', en: { name: 'Start Cup' } }));
+      dirke.unshift(...prvih);
+    }
+    const L1 = K.lestvica(dirke.length); dirke.forEach((x, k) => { x.n = k + 1; x.prag = L1[k]; });
+    if (K.vProsti(tracks, zaprta)) dirke.forEach(x => { x.polna = true; });   // (none of them is in the free game, Kariera.BREZPLACNO)
+    return { id: 'depo', name: 'TRUCK DEPOT', dirke, stare, max: dirke.reduce((a, x) => a + naj(x), 0) };
   }
+  const naj = (x) => x.zv ? x.zv[0] : 3;   // (an event's most stars)
   // a race's best place: its own, or the better one of the race it took the place of
   const mesto = (p, x) => { const a = num(p[x.id]), b = x.prej ? num(p[x.prej]) : 0; return a && b ? Math.min(a, b) : a || b; };
-  // a race opens when the one before has a star (the first always)
+  // an event opens by the depot's stars (prag, Kariera.lestvica); one with a place stays open, and in a career begun before that (pot.prejRed) the old rule
+  // opens it too: the race before it in the old list has a star. manjka: the stars still missing; done: the races of a cup on the way
+  const depoZvezdice = (pokali, D) => D.dirke.reduce((a, x) => a + K.zvezdice(x, mesto(pokali || {}, x)), 0);   // (the depot's stars: for the career's total, Kariera.pot's opt.depo)
   function depoView(car, D, P) {
     const p = (isObj(car) && isObj(car.pot) && isObj(car.pot.pokali)) ? car.pot.pokali : {};
-    let prej = true, z = 0;
+    const pot = (isObj(car) && isObj(car.pot)) ? car.pot : {}, tek = isObj(pot.depo) && Array.isArray(pot.depo.mesta) ? pot.depo : null;
+    const zvOf = (x) => K.zvezdice(x, mesto(p, x)), z = depoZvezdice(p, D);
+    const prejOdprt = (x) => { const k = pot.prejRed ? (D.stare || []).indexOf(x.id) : -1; return k === 0 || k > 0 && zvOf(D.dirke.find(e => e.id === D.stare[k - 1])) >= 1; };
     const dirke = D.dirke.map(x => {
-      const best = mesto(p, x), zv = K.zvezdice(x, best); z += zv;
-      const o = Object.assign({}, x, { best, zvezdice: zv, kovanci: K.kovanci(x, P), stanje: x.polna ? 'zaklenjen' : zv ? 'osvojen' : !prej ? 'zaklenjen' : 'odprt' });
-      prej = zv >= 1; return o;
+      const best = mesto(p, x), zv = K.zvezdice(x, best), odprt = z >= (x.prag || 0) || best >= 1 || prejOdprt(x);
+      const o = Object.assign({}, x, { best, zvezdice: zv, max: naj(x), kovanci: K.kovanci(x, P), stanje: x.polna || !odprt ? 'zaklenjen' : zv ? 'osvojen' : 'odprt' });
+      if (!odprt) o.manjka = x.prag - z;
+      if (x.zv) o.done = tek && tek.id === x.id && tek.mesta.length < x.tracks.length ? tek.mesta.length : 0;
+      return o;
     });
     return { id: D.id, name: D.name, dirke, zvezdice: z, max: D.max };
   }
@@ -66,15 +88,25 @@
     const k = K.kovanci(x, P), add = (zZdaj ? k[zZdaj - 1] : 0) - (zPrej ? k[zPrej - 1] : 0);
     return add > 0 ? [{ id, name: ime, en, amount: add }] : [];
   }
-  // the end of a depot race: place (1 = the winner). Stars and money as the career's single races (5 B): more stars pay the difference
-  function poDepoju(car, id, place, D, P) {
+  // the end of a depot race: place (1 = the winner; 0: not finished). Stars and money as the career's single races (5 B): more stars pay the difference.
+  // A cup: krog, the race of it just driven (0 the first); its places wait in pot.depo, a race counts once, one not finished as the last place; after the
+  // last race the cup's place is their mean. pokal: { krog, of, mesto (after the last one) }
+  function poDepoju(car, id, place, D, P, krog) {
     const c = Object.assign({}, car), pot = Object.assign({ pokali: {} }, c.pot), x = D.dirke.find(e => e.id === id);
     pot.pokali = Object.assign({}, pot.pokali); c.pot = pot;
     const before = x ? mesto(pot.pokali, x) : 0, zPrej = x ? K.zvezdice(x, before) : 0;
+    let pokal = null;
+    if (x && x.zv && krog != null) {   // (no race number: the place is the whole cup's)
+      const tek = isObj(pot.depo) && pot.depo.id === id && Array.isArray(pot.depo.mesta) ? pot.depo.mesta : [], of = x.tracks.length;
+      if (krog !== tek.length || !(Number.isInteger(place) && place >= 0)) return { career: c, nagrade: [], zvezdice: { prej: zPrej, zdaj: zPrej } };
+      const m = tek.concat(place || DEPO_ZADNJE); pokal = { krog: m.length, of };
+      if (m.length < of) { pot.depo = { id, mesta: m }; return { career: c, nagrade: [], zvezdice: { prej: zPrej, zdaj: zPrej }, pokal }; }
+      delete pot.depo; place = pokal.mesto = Math.round(m.reduce((a, v) => a + v, 0) / of);
+    }
     if (!x || !(Number.isInteger(place) && place >= 1)) return { career: c, nagrade: [], zvezdice: { prej: zPrej, zdaj: zPrej } };
     if (!before || place < before) pot.pokali[id] = place;
     const zZdaj = K.zvezdice(x, mesto(pot.pokali, x));
-    return { career: c, nagrade: placaj(c, 'depo:' + id, x, zPrej, zZdaj, P, 'Tovorni depo · ' + x.name + ' · ' + place + '. mesto', 'Truck depot · ' + x.en.name + ' · P' + place), zvezdice: { prej: zPrej, zdaj: zZdaj } };
+    return { career: c, nagrade: placaj(c, 'depo:' + id, x, zPrej, zZdaj, P, 'Tovorni depo · ' + x.name + ' · ' + place + '. mesto', 'Truck depot · ' + x.en.name + ' · P' + place), zvezdice: { prej: zPrej, zdaj: zZdaj }, pokal };
   }
 
   /* ---- AIRFIELD: TV filming from a helicopter (can hover) or a plane (cannot) ---- */
@@ -116,7 +148,7 @@
     return { career: c, nagrade: placaj(c, 'snemanje:' + id, snemanjeX, zPrej, zZdaj, P, 'Letališče · TV snemanje · ' + o.odstotek + ' %', 'Airfield · TV filming · ' + o.odstotek + ' %'), ocena: o, zvezdice: { prej: zPrej, zdaj: zZdaj } };
   }
 
-  const api = { ODLOCITVE, DEPO_N, DEPO_STOPNJE, DEPO_CAT, KADER, SNEMANJE_S, OKVIR, LETALA, depo, depoView, poDepoju, vKadru, stevec, ocena, letalisceView, poSnemanju, snemanjeId };
+  const api = { ODLOCITVE, DEPO_N, DEPO_STOPNJE, DEPO_CAT, DEPO_PRVIH, DEPO_START, KADER, SNEMANJE_S, OKVIR, LETALA, depo, depoView, depoZvezdice, poDepoju, vKadru, stevec, ocena, letalisceView, poSnemanju, snemanjeId };
   if (typeof window !== 'undefined') window.KarieraMesta = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

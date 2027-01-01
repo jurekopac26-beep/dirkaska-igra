@@ -120,6 +120,8 @@ RRA-NAPAKE v=<žig> proga=<id> način=<način>/<vreme> naprava=<model> <širina>
 
 `zvok` je tudi v glavi posnetka (`.rrp`, polje `zvok`) in v izpisu `tools/posnetek.mjs`: stanje zvoka dirke ob shranjevanju; `sfx` je žig, ki ga je stran zahtevala. Prav tam je polje `tez`: izbrana težavnost, težavnost in vrsta tekmecev, s katerima je dirka res tekla, »Teža vozil« in »Tekmeci po moji liniji«.
 
+Polje `zbirka` v glavi (od 1. 1. 2027, samo kadar je kaj označeno): `{ d0, items, as }`, označeni trenutki (čas, krog, metri, kraj, risbe, zapisi po barvah) in potrjene ali zavržene samodejne zastavice. Brez slik: v poročilu iz odprte datoteke je namesto njih siva ploskev. Oblika datoteke ostane 1: starejša igra polje prezre, starejša datoteka ga nima.
+
 `s` je razdalja od štarta po progi (`T.idx` / `T.ds` v `Core`), `v_krogu` doda sklop 10. Zapis beležke (sklop 20) je od 4. 11. 2026 zapis svoje barve, z `v_krogu` (prazen, če te barve ni kroga): `#1 00:18.2 K1 s=412m rdeča »Ves zaslon utripa / Predlog: manj megle« v_krogu=[]` (vrstice zapisa so združene z » / «). Trenutki, shranjeni prej, imajo še vrstico `beležka »…«` pred barvami.
 
 ### Zastavica med dirko
