@@ -35,3 +35,6 @@ Videz mora potrditi uporabnik. Isto mesto in ista kamera za avtom, suh dan, VISO
 - 4700 m: `4700-potem.jpg`, `4700-2krog.jpg`: desno se odpre pogled na spodnjo serpentino, po travniku ležijo kamni, na ovinku ni več temne sledi v travi.
 - 3800 m: `3800-prej.jpg`, `3800-potem.jpg`, `3800-2krog.jpg`: v travi desno ni več temnih senc skal z druge strani hriba, grmi so temno zeleni, stena med cestama je plastovit skrilavec, levo zgoraj se vidi naslednji zavoj.
 - 4450 m, zima: `4450-zima-prej.jpg`, `4450-zima-2krog.jpg`: ob asfaltu ni več rjavih lis, grm in skale niso več živo zeleni, spodnja cesta se vidi do ovinka.
+- 1200 m, jesen (`ed6f6421c`): `1200-jesen-prej.jpg`, `1200-jesen-2krog.jpg`: strma pobočja so slamnata in olivna kot travnik, ne več rdeča; skala v useku je plastovita.
+- 2850 m, jesen (`ed6f6421c`): `2850-jesen-prej.jpg`, `2850-jesen-2krog.jpg`: za ograjo se vidi dolina s serpentinami, rob pobočja desno ni več oranžen.
+- 4450 m, jesen (`ed6f6421c`): `4450-jesen-prej.jpg`, `4450-jesen-2krog.jpg`: pobočje pod prvim snegom je rjavo in olivno namesto rdeče; sneg je nameren (meja prvega jesenskega snega).
