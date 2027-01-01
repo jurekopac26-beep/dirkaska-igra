@@ -2246,7 +2246,7 @@ const Render = (function () {
   }
 
   // ---- the cache: one colour-neutral geometry (and tail, wheels) per kit model, built on first use; Render.kitStatus(id) ----
-  const kitCache = new Map(), kitCacheHi = new Map(), kitDeliCache = new Map(), kitWheelCache = new Map(), kitShowLRU = []; let kitDeliMax = 8;
+  const kitCache = new Map(), kitCacheHi = new Map(), kitDeliCache = new Map(), kitShowLRU = []; let kitDeliMax = 8;
   const KIT_WHEEL_DELI = ['zavore', 'matice'];   // (the garage's parts drawn on the wheels, not in build(K): the brakes, the wheel nuts; the rims are the wheels' look)   // (kitCacheHi: the Visoki bodies, Nastavitve · Detajli avtov)
   const kitBuild = (M, look, fb, hi, deli) => kitRun(kitBuildG(M, look, fb, hi, deli));
   function* kitBuildG(M, look, fb, hi, deli) {
@@ -2326,7 +2326,8 @@ const Render = (function () {
       catch (e) { if (typeof console !== 'undefined') console.warn('vehicle ' + M.id + ': its parts ' + dk + ' failed, drawn without them: ' + (e && e.message ? e.message : String(e))); return E0; }
       if (kitDeliCache.has(key)) { res.geo.dispose(); return kitDeliCache.get(key); }
       E = { M, key, status: 'ok', hi: !!E0.hi, deli: dk, geo: res.geo, tail: res.tail, W: res.wheels, body: res.body, tris: res.tris, regions: res.regions, std: res.std, tubs: res.tubs, openings: res.openings, wheels: {} };
-      kitDeliCache.set(key, E); while (kitDeliCache.size > kitDeliMax) kitDeliCache.delete(kitDeliCache.keys().next().value);
+      kitDeliCache.set(key, E);
+      while (kitDeliCache.size > kitDeliMax) { const [k0, o] = kitDeliCache.entries().next().value; kitDeliCache.delete(k0); for (const w of Object.values(o.wheels)) { oldFree(w.f); oldFree(w.r); } }   // (its wheels off the GPU; a car still on them has them sent up again and frees them with itself)
       return E;
     }
     if (hi && M.def && M.def.look && M.def.look.hi) {   // (Nastavitve · Detajli avtov: Visoki: a look with small details (look.hi) built again with K.hi, a cache of its own)
@@ -2349,12 +2350,14 @@ const Render = (function () {
     kitCache.set(M.id, E); return E;
   }
   // the four wheels' geometry (hi: the player's / the showroom's detail, else a rival's), front and rear (the rear may be twins)
+  // kept with their body (E.wheels), so a body that drops out of its cache takes them along
   function kitWheels(E, hi, band) {   // (band: the compound's band, tyreBand)
-    const key = E.key + (hi ? '|hi' : '|lo') + (band != null ? '|' + band : ''); let w = kitWheelCache.get(key); if (w) return w;
+    const key = (hi ? 'hi' : 'lo') + (band != null ? '|' + band : ''); let w = E.wheels[key]; if (w) return w;
     const W = E.W, r = E.M.rw;
     w = { f: kitWheelGeo(W, r, W.w, hi, false, false, band), r: kitWheelGeo(W, r, W.wR, hi, !!W.dual, true, band) };
-    kitWheelCache.set(key, w); return w;
+    return (E.wheels[key] = w);
   }
+  const kitSets = () => [...new Set([...kitCache.values(), ...kitCacheHi.values(), ...kitDeliCache.values()])].flatMap(E => Object.values(E.wheels));   // (every { f, r } the kits' bodies hold)
   // a kit wheel's mesh: its geometry's still part (the garage's brakes' calipers, geo.userData.still) a mesh on it that keeps only the
   // wheel's steering (its spin about z undone every frame: the wheels' rotation is (0, steer, -spin), Euler XYZ)
   function kitWheelMesh(geo, mat) {
@@ -2682,7 +2685,7 @@ const Render = (function () {
   // freed under it, but with the last of those cars (freeOwn); one no car shows, at once (a rim's still copy with it)
   const oldUsers = new WeakMap(), oldOf = new WeakMap();
   function oldUse(m, g) { let u = oldUsers.get(g); if (!u) oldUsers.set(g, u = new Set()); u.add(m); oldOf.set(m, g); }
-  function oldFree(g) { if (g.userData.still) g.userData.still.dispose(); g.dispose(); }
+  function oldFree(g) { const U = g.userData; if (U.still) U.still.dispose(); if (U.mid) U.mid.dispose(); g.dispose(); }   // (a wheel's calipers and its pair, kitMidGeo, with it)
   function oldGone(g) { const u = oldUsers.get(g); if (u) for (const m of [...u]) if (m.geometry !== g && m.geometry !== g.userData.still) u.delete(m); if (!u || !u.size) oldFree(g); }
   // (a freed car's mesh: true: its geometry stays, others show it)
   function oldLeave(m, shared) { const g = oldOf.get(m); if (!g) return false; const u = oldUsers.get(g), on = m.geometry === g || m.geometry === g.userData.still; oldOf.delete(m); u.delete(m); if (!on) return false; if (u.size) return true; if (!shared.has(g)) oldFree(g); return false; }
@@ -2849,7 +2852,7 @@ const Render = (function () {
     return rs;
   }
   function kitInfo(id, deli) {   // (deli: the body with the garage's parts on it, car.deli)
-    if (id == null) return { models: kitCache.size, hi: kitCacheHi.size, deli: kitDeliCache.size, wheels: kitWheelCache.size, show: kitShowLRU.length, legacy: geoCache.size, pieces: tierNow === 0 ? KIT_PIECES : null };   // (the caches: one body per model built, its wheels, the showroom's two; the 11's per-colour bodies; pieces: how many the tier draws, null: all)
+    if (id == null) return { models: kitCache.size, hi: kitCacheHi.size, deli: kitDeliCache.size, wheels: kitSets().length, show: kitShowLRU.length, legacy: geoCache.size, pieces: tierNow === 0 ? KIT_PIECES : null };   // (the caches: one body per model built, its wheels, the showroom's two; the 11's per-colour bodies; pieces: how many the tier draws, null: all)
     const M = Core.MODELS.find(m => m.id === id); if (!M || !M.kit) return null;
     const E = kitEntry(M, false, deli), U = E.geo.userData, wh = kitWheels(E, true), wl = kitWheels(E, false), rg = {};
     const pa = E.geo.attributes.position.array;
@@ -6110,13 +6113,20 @@ const Render = (function () {
   function sharedCarRes() {
     const g = new Set([wheelGeo, wheelGeoW, ...geoCache.values(), ...tailGeoCache.values(), ...fWheelCache.values(), ...newWheelCache.values(), ...lmWheelCache.values(), ...bandWheelCache.values()]);
     for (const E of [...kitCache.values(), ...kitCacheHi.values()]) { g.add(E.geo); g.add(E.tail); if (E.hub) g.add(E.hub); if (E.hull) g.add(E.hull); }   // (the kit: each model's colour-neutral body and tail, its bare hub, its wheels, the showroom's two kept bodies)
-    for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); if (w.r.userData.mid) g.add(w.r.userData.mid); }
     for (const C of [oldRearCache, oldBodyCache, oldTailCache]) for (const q of C.values()) g.add(q);   // (the old bodies' with the garage's parts, oldBody)
-    for (const w of oldRimsCache.values()) for (const q of [w.f, w.r]) { g.add(q); if (q.userData.still) g.add(q.userData.still); }
+    for (const q of wheelGeos()) { const U = q.userData; g.add(q); if (U.still) g.add(U.still); if (U.mid) g.add(U.mid); }
     for (const q of kitShowLRU) g.add(q.geo);
     const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matCrack, matRim, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
     for (const R of tlLooks.values()) if (R) { g.add(R.geo); g.add(R.lgeo); g.add(R.lo); g.add(R.sh); g.add(R.blob); m.add(R.mat); if (R.cut) for (const q of R.cut) if (q) { g.add(q.no); if (q.sp) g.add(q.sp); } }   // (a semi-trailer's look: the model's, a preview's trailer in its tractor's group, tlShow)
     return { g, m };
+  }
+  const wheelGeos = () => [...kitSets(), ...oldRimsCache.values()].flatMap(w => [w.f, w.r]);   // (the kits' wheels and the old bodies')
+  // the wheels no car of the new race is on leave the GPU; their arrays stay in the caches, so drawn again they are only sent up again. The others
+  // stay up: a restart sends nothing. (Each rival's parts, detail and tyre band (Core.dressField) are wheels of their own: some 20 a race were left
+  // there for good, tests/browser/memory3.test.mjs)
+  function wheelsDown() {
+    const on = new Set(); for (const v of views) v.grp.traverse(o => { if (o.geometry) on.add(o.geometry); });
+    for (const g of wheelGeos()) if (!on.has(g)) oldFree(g);
   }
   // frees what a group built for itself (geometry and materials), except the shared pieces and anything in `keep`
   function freeOwn(root, keep) {
@@ -6772,6 +6782,7 @@ const Render = (function () {
     kitDeliMax = Math.max(kitDeliMax, Math.min(28, 8 + race.cars.reduce((n, c) => n + (c.deli ? 1 : 0), 0)));   // (a field with parts of its own, Core.dressField: its bodies kept for the next start, not built again)
     for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a race car in the police's look)
     for (const v of old) disposeView(v);   // (after the new cars exist: their shaders are reused, not compiled again)
+    wheelsDown();
     setupRoad(race);   // (the open road: its traffic and people)
     setupCrew(race);
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = true; if (D && D.vrHide) D.vrHide.grp.visible = false; }   // (Vršič: the race's finish; the building at the top is not shown in a race)
