@@ -626,6 +626,7 @@
         const close = () => {
           const n = V.length; if (n < 4) { V = []; return; }
           V.forEach((v, k) => { v.h *= Math.min(1, (Math.min(k, n - 1 - k) + 1) * st0 / 4); });
+          for (const v of V) for (const q of [-2, 0, 2]) OLD.P.push(v.x + v.nx * q, G(v.x, v.z) + v.h, v.z + v.nz * q);   // (no herd on an outcrop)
           ledge(V, tone, RC, 4.5); st.cliffBands++; st.cliffRocks += n;
           for (let k = 2; k < n - 2; k++) if (RC() < 0.16 * st0) {   // (a fallen block at the outcrop's foot)
             const v = V[k], q = 0.3 + RC() * RC() * 0.9, o = 0.8 + q + RC() * 1.6, fx = v.x + v.nx * o, fz = v.z + v.nz * o;
@@ -641,6 +642,7 @@
         }
         close();
       });
+      for (const [x, z] of [[103.7, 264], [446.2, 1284], [762.8, 1750.2]]) OLD.P.push(x, 1e4, z, x + 4, 1e4, z);   // (three places where the cliffs' former blocks kept the herds off: they stay where they stood)
     }
 
     // the street lamps: the whole climb is lit, a tall lamp every ~42 m just beyond the left barrier (the median's side), its arm over the road;
