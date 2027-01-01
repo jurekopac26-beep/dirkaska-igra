@@ -13815,7 +13815,7 @@ const Render = (function () {
     // the old frosted pane; the cut in the paint only from the first broken one on, a whole car's material as it was. sipe: the panes out one
     // by one, by their names, skodaZapis; an older save: whole groups)
     const PL = Core.panesOf(M), sip = Array.isArray(s.sipe) ? s.sipe : null, xp = xPane(c) && !!v.kit && !!v.glassTris && v.body.material !== matCar && (!!(sip && sip.length) || c.winOut.some(Boolean));
-    if (sip && xPane(c)) { const out = PL.map(q => sip.indexOf(q.id) >= 0 ? 1 : 0); c.pane = { out, n: 0 }; c.winOut = c.winOut.map((x, g) => x && !PL.some((q, i) => q.g === g && out[i]) ? 1 : 0); }   // (a group noted broken with no pane of it named: the whole group)
+    if (sip && xPane(c)) { const im = (q) => sip.indexOf(q.id) >= 0, out = PL.map(q => im(q) || (c.winOut[q.g] && !PL.some(o => o.g === q.g && im(o))) ? 1 : 0); c.pane = { out, n: 0 }; c.winOut = c.winOut.map((x, g) => x && !PL.some(q => q.g === g) ? 1 : 0); }   // (a group noted broken with no pane of it named: the whole group)
     const car0 = v.car; v.car = c;
     try {
       if (xp) { const m = v.body.material; v.xp = v.gsXp = true; if (!(m.defines && 'XT_CUT' in m.defines)) { m.defines = Object.assign({}, m.defines, { XT_CUT: '' }); m.needsUpdate = true; } xtPanes(v); }   // (the panes' planes as built, before the knocks)
