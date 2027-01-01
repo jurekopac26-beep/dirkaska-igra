@@ -159,7 +159,7 @@ void main() {
     if (v.pjF === frame) {   // (a car again: a new frame)
       frame++; clock += dt; if (mesh) { mesh.material.uniforms.uT.value = clock; mesh.layers.mask = clock < end || !drawn ? 1 : 0; if (hi >= 0) { up(lo, hi); lo = 1e9; hi = -1; } } }
     v.pjF = frame;
-    if (race !== race0) { race0 = race; seen = -9; if (mesh) clear(); }
+    if (race !== race0) { race0 = race; seen = -9; Z = { road: null, plain: false, prod: null, mesh: null, grid: null }; if (mesh) clear(); }   // (Z: a dry race never looks, so the last track's pictures would stay through it)
     if (!(wet > 0.1) || T.snowK) return; wetN = wet;
     if (!mesh) own(make); if (mesh.parent !== Render.scene) { Render.scene.add(mesh); seen = -9; }
     if (clock - seen > 4) { seen = clock; look(T); }

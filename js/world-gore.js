@@ -19,7 +19,7 @@
     vrFar, vrGH, vrGritTex, vrGround, vrGroundRail, vrLC, vrLCf, vrNear, vrPrep, vrSlope, vrStubAt, vrStubs, vrWater
   } = API;
   let T, LOD;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T, LOD } = API); S = DEF; });   // (S: the last style's keepOut may hold that whole world, as Cusco's does)
+  API.sync.push((other) => { ({ T, LOD } = API); S = DEF; if (other && atTex) { atTex.dispose(); atTex = null; } });   // (S: the last style's keepOut may hold that whole world, as Cusco's does; atTex: the last track's boards, 4 MB)
 
   /* ---------------- the style: what a track does not give is this (a snowy ski road; a green one: snow 'none') ---------------- */
   const DEF = {
