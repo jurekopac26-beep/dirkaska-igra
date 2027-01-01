@@ -2014,6 +2014,88 @@
       let y0 = 1e9; for (const [x, z] of M.V) y0 = Math.min(y0, nrGround(x, z)); y0 -= 0.2; out.roofAt.set(n, [M.sx, M.sz]); nRf++;
       const col = civ ? [0.9, 0.87, 0.8] : [0.94, 0.92, 0.86], bay = civ ? 3.6 : 4.6, fg = FH.get(bx, bz); rfWalls(M, y0, col, bay, 2, 0, fg);
       rfRoof(M, y0, col, bay, fg, rget(bx, bz), flC.get(bx, bz), civ ? TILEB : [0.45, 0.5, 0.49], civ ? 0 : 1, [0.61, 0.6, 0.56], COP, true); }
+    /* ---- three buildings of their own, measured in swisstopo's aerial picture and surface model (docs/proge/zurich.md, the 23rd round): the museum's pale
+       block with its close upright ribs (right, 3790-3860 m), the wooden bathing house on its piles in the lake (right, 345-425 m; OSM's outline lies in the
+       water, so the loop below leaves it out) and the car park's spiral ramp (left, 5385-5445 m). An estimate: the ribs' spacing and depth, the glass
+       behind them, the colour of the bathing house's walls and its railings, the ramp's slab and its piers ---- */
+    const RIB = ZD.bld.findIndex(b => Math.hypot(b[0] - 258.3, b[1] + 659.6) < 8 && b[2] > 50), own = out.ownB = {}, tint = (c, f) => c.map(v => v * f);
+    const midOf = (P) => [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length];
+    const prism = (g, P, y, yt, side, top) => { const [cx, cz] = midOf(P);   // over a convex outline: its sides and, with a colour, its top
+      for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; g.quadO([a[0], y, a[1]], [b[0], y, b[1]], [b[0], yt, b[1]], [a[0], yt, a[1]], side, [cx, (y + yt) / 2, cz]); }
+      if (top) capP(g, P, yt, top, false); };
+    const ribBlock = (P0, y0) => {
+      const P = cleanP(P0), D = 0.42, Q = insetP(P, D) || P, R = insetP(P, 0.55) || P, [cx, cz] = midOf(P), g = scen.get(cx, cz), yT = 38.9, yA = yT - 1.1, yR = yT - 0.7;
+      const STN = [0.85, 0.82, 0.75], REC = [0.6, 0.57, 0.51], GL = [0.13, 0.16, 0.19], F = (yA - y0 - 1) / 3; let ribs = 0;
+      prism(g, Q, y0 - 0.6, yA, REC);
+      for (let k = 0; k < P.length; k++) { const k1 = (k + 1) % P.length, a = P[k], b = P[k1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+        const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, s = (mz - cz) * ux - (mx - cx) * uz > 0 ? 1 : -1, ox = -uz * s, oz = ux * s;   // (o = outwards)
+        const at = (t, d, y) => [a[0] + ux * t + ox * d, y, a[1] + uz * t + oz * d], face = (t0, t1, d, ya, yb, col) => g.quadO(at(t0, d, ya), at(t1, d, ya), at(t1, d, yb), at(t0, d, yb), col, at((t0 + t1) / 2, d - 3, (ya + yb) / 2));
+        const flat = (d0, d1, y, col, up) => g.quadO(at(0, d0, y), at(L, d0, y), at(L, d1, y), at(0, d1, y), col, at(L / 2, (d0 + d1) / 2, y + (up ? -3 : 3)));
+        face(0, L, 0, yA, yT, STN); g.quadO([a[0], yT, a[1]], [b[0], yT, b[1]], [R[k1][0], yT, R[k1][1]], [R[k][0], yT, R[k][1]], STN, [mx, yT - 3, mz]);
+        g.quadO([R[k][0], yR, R[k][1]], [R[k1][0], yR, R[k1][1]], [R[k1][0], yT, R[k1][1]], [R[k][0], yT, R[k][1]], tint(STN, 0.9), at(L / 2, 3, yT));
+        if (mz < -650) continue;   // (the two sides towards the yard: not seen from the road)
+        flat(-D, 0, yA, tint(REC, 0.62), false);
+        const nb = Math.round((L - 0.34) / 1.05), st = (L - 0.34) / nb;
+        for (let q = 0; q <= 3; q++) { const y = y0 + (q ? 1 + q * F - 0.6 : 0.1), h = q ? 0.6 : 0.9; if (q === 3) break; face(0.1, L - 0.1, -0.14, y, y + h, tint(STN, 0.96)); flat(-D, -0.14, y + h, STN, true);
+          for (let j = 0; j < nb; j += 5) if (crH(j + k * 91, q, 23) < 0.58) face(0.17 + j * st, 0.17 + Math.min(nb, j + 5) * st, -D + 0.03, y + h, y0 + 1 + (q + 1) * F - 0.6, GL); }
+        for (let j = 0; j <= nb; j++) { const t = 0.17 + j * st, y = y0 - 0.6, ym = (y + yA) / 2; face(t - 0.17, t + 0.17, 0, y, yA, STN); ribs++;
+          for (const e of [-0.17, 0.17]) g.quadO(at(t + e, 0, y), at(t + e, -D, y), at(t + e, -D, yA), at(t + e, 0, yA), tint(STN, 0.88), at(t, -D / 2, ym)); } }
+      capP(g, R, yR, [0.55, 0.57, 0.6], false);
+      const SK = [[244, -676.3], [240.4, -669.9], [236.4, -663.4], [232.4, -657.4], [278.3, -664.1], [293.6, -667.7], [288.6, -658.9], [283.9, -652.7], [268.6, -652.7], [263.9, -645.6], [262.9, -637], [274.6, -639.1], [271, -632], [255.4, -629.1], [266.4, -622]];
+      for (const [x, z] of SK) if (inPoly(R, x, z)) box(g, x, yR, z, 10.6, 1.5, 4.6, 0.555, [0.78, 0.8, 0.8], [0.7, 0.78, 0.82]);
+      box(g, 254.6, yR, -656.3, 10, 1.7, 17, 0.555, [0.78, 0.8, 0.8], [0.66, 0.75, 0.8]);
+      own.rib = { n: RIB, ribs, P, y: yT, sky: SK.length + 1 };
+    };
+    const bath = () => {
+      const g = scen.get(98, 377), gN = scenN.get(98, 377), LO = LOD.tier === 0, WOOD = [0.73, 0.68, 0.57], PALE = [0.87, 0.86, 0.81], TIN = [0.6, 0.64, 0.62], yF = 1.3, all = [];
+      const mix2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], pile = (x, z, y) => box(gN, x, -1.4, z, 0.26, y + 1.4, 0.26, 0.2, [0.4, 0.36, 0.3], [0.4, 0.36, 0.3]);
+      // (a deck of boards, a-b the side they are counted along, each about a metre wide and of a shade of its own; its edge, 0.25 m thick)
+      const deck = (a, b, c, d, y, col) => { const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / (LO ? 2.6 : 1.1))); all.push(a, b, c, d); prism(g, [a, b, c, d], y - 0.25, y, tint(col, 0.74));
+        for (let q = 0; q < n; q++) { const v = (A, B, t) => { const p = mix2(A, B, t); return [p[0], y, p[1]]; }; lid7(g, v(a, b, q / n), v(a, b, (q + 1) / n), v(d, c, (q + 1) / n), v(d, c, q / n), tint(col, 0.94 + 0.12 * crH(q, Math.round(a[1]), 7))); } };
+      const rail = (P, y, open) => { for (let k = 0; k < P.length; k++) { if (k === open) continue; const a = P[k], b = P[(k + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), an = Math.atan2(b[1] - a[1], b[0] - a[0]), n = Math.max(1, Math.round(L / (LO ? 4.5 : 2.2)));
+        for (const h of LO ? [0.96] : [0.5, 0.96]) box(gN, (a[0] + b[0]) / 2, y + h, (a[1] + b[1]) / 2, L, 0.07, 0.07, an, PALE, PALE); for (let q = 0; q < n; q++) { const p = mix2(a, b, q / n); box(gN, p[0], y, p[1], 0.08, 1.0, 0.08, an, PALE, PALE); } } };
+      // the five wings over the water: cabins under a flat sun deck with its railing, before their outer end a lower deck
+      const W = [[[78, 346], [99, 341.7], [99, 347], [78, 351.6], 4.1, [0.63, 0.62, 0.61]], [[82, 362], [102, 358], [102, 365], [82, 368.5], 4.1, [0.63, 0.62, 0.61]], [[84, 377], [105, 372.4], [105, 378.6], [84, 383.7], 4.8, [0.68, 0.66, 0.65]],
+        [[88, 392.4], [108, 388.5], [108, 395.3], [88, 398.2], 4.2, [0.79, 0.78, 0.77]], [[92, 410.5], [112, 406.4], [112, 411.2], [92, 414.8], 4.1, [0.88, 0.82, 0.73]]];
+      for (const [a, b, c, d, y, col] of W) { const a2 = mix2(a, b, 0.15), d2 = mix2(d, c, 0.15); deck(a, a2, d2, d, 1.45, tint(col, 0.95)); deck(a2, b, c, d2, y, col);
+        const C = insetP([a2, b, c, d2], 0.3) || [a2, b, c, d2]; prism(g, C, yF - 0.4, y - 0.25, WOOD); rail(insetP([a2, b, c, d2], 0.08) || C, y, 1);
+        for (const [p, q] of [[C[0], C[1]], [C[3], C[2]]]) { const n = LO ? 5 : 9, [cx, cz] = midOf(C);   // (the cabins' doors)
+          for (let k = 0; k < n; k++) { const t = (k + 0.25) / n, u = (k + 0.75) / n, e = 0.04, L = Math.hypot(q[0] - p[0], q[1] - p[1]), s = ((p[0] - cx) * -(q[1] - p[1]) + (p[1] - cz) * (q[0] - p[0])) > 0 ? e : -e, nx = -(q[1] - p[1]) / L * s, nz = (q[0] - p[0]) / L * s, A = mix2(p, q, t), B = mix2(p, q, u);
+            g.quadO([A[0] + nx, yF, A[1] + nz], [B[0] + nx, yF, B[1] + nz], [B[0] + nx, yF + 1.95, B[1] + nz], [A[0] + nx, yF + 1.95, A[1] + nz], tint(WOOD, k % 2 ? 0.66 : 0.74), [cx, yF + 1, cz]); } }
+        for (const p of [a, d, a2, d2]) pile(p[0], p[1], 1.2); }
+      // the walk along the wings' outer ends and the low decks between them
+      deck([76.7, 345.8], [90.7, 415], [92, 414.7], [78, 345.5], 1.35, [0.8, 0.79, 0.75]); for (let q = 0; q <= 11; q++) pile(77.3 + 14 * q / 11, 345.7 + 69 * q / 11, 1.1);
+      deck([83, 351.5], [93.5, 349.3], [93.5, 355.5], [83, 357.6], 0.4, [0.86, 0.76, 0.6]);
+      for (const [a, b, c, d] of [[[94, 348.6], [102, 347], [102.6, 357], [94, 358.6]], [[85, 368.8], [103, 365.4], [103.5, 371], [85, 374.8]], [[87, 383.8], [105, 379.8], [106, 387], [87, 391.2]], [[102, 397], [111, 395.4], [112.3, 403.8], [102, 405.9]]]) { deck(a, b, c, d, 1.4, [0.56, 0.47, 0.37]); pile(a[0], a[1], 1.2); pile(d[0], d[1], 1.2); }
+      // the long part towards the quay under its flat sheet-metal roofs, the pavilion in its middle and the gangway to the quay
+      for (const [P, y] of [[[[99.4, 341.3], [104.7, 340.3], [106.9, 357.9], [102.1, 359.4]], 4.0], [[[102.9, 359.1], [110, 357.4], [112, 370.7], [105.2, 371.8]], 4.3], [[[106.3, 370.7], [115.6, 369.9], [116.8, 379.6], [108.1, 380.5]], 5.7],
+        [[[107, 380.5], [115.6, 380], [116.8, 393], [110, 394]], 4.3], [[[110.2, 394.1], [115.3, 393.4], [118.2, 410.8], [112.9, 411.5]], 3.9]]) {
+        const E = insetP(P, -0.35) || P, hip = y > 5; all.push(...P); prism(g, P, 0.6, y - 0.2, hip ? PALE : WOOD); prism(g, E, y - 0.2, y, tint(TIN, 0.8), hip ? null : TIN);
+        if (hip) { const c = midOf(P); for (let k = 0; k < 4; k++) { const a = E[k], b = E[(k + 1) % 4]; g.triO([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y + 0.9, c[1]], TIN, [c[0], y - 2, c[1]]); } }
+        else if (!LO) for (let k = 1, n = Math.round(Math.hypot(E[3][0] - E[0][0], E[3][1] - E[0][1]) / 0.9); k < n; k++) { const v = (A, B, t) => { const p = mix2(A, B, t); return [p[0], y + 0.03, p[1]]; }, t = k / n, e = 0.045 / n;   // (the seams between the sheets)
+          lid7(g, v(E[0], E[3], t - e), v(E[1], E[2], t - e), v(E[1], E[2], t + e), v(E[0], E[3], t + e), tint(TIN, k % 2 ? 0.66 : 0.74)); }
+        const c = midOf(P); exclPush(c[0], c[1], 8); }
+      deck([115.8, 372.2], [121.5, 371.8], [121.9, 376.6], [116.3, 377], 4.3, [0.72, 0.7, 0.66]);
+      for (const [a, b, c, d] of W) for (const t of [0.1, 0.5, 0.9]) { const p = mix2(mix2(a, b, t), mix2(d, c, t), 0.5); exclPush(p[0], p[1], 9); }
+      own.bath = { P: all, wings: W.length };
+    };
+    const spiral = () => {   // two lanes round a tree, half a turn and a quarter up the slope and on along it: the lanes' heights by the angle (0 = east, 90 = south), then by the way along the straight
+      const X = -342.9, Z = -1001.1, LO = LOD.tier === 0, g = scen.get(X, Z), CO = [0.63, 0.62, 0.59], W = 8, B = 0.25 / W, K = 0.15 / W, st = [], hs = [];
+      const H = [[-180, 2.6, 2.6], [-165, 2.9, 2.9], [-150, 3.3, 3.3], [-135, 3.65, 3.65], [-120, 4.1, 4.1], [-105, 4.45, 4.45], [-90, 4.75, 4.75], [-75, 5.2, 5.2], [-60, 5.5, 5.5], [-45, 5.9, 5.9], [-30, 6.25, 6.25], [-15, 6.65, 6.65], [0, 7.05, 7.05], [15, 7.5, 7.5], [30, 7.8, 8.1], [45, 8.2, 8.7], [60, 8.6, 9.2], [80, 9.15, 10.1]];
+      const put = (p, q, hi, ho) => { const P = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], gr = (u) => Math.max(...u.map(t => { const c = P(t); return nrGround(c[0], c[1]); })) + 0.1; hi = Math.max(hi, gr([0.02, 0.25, 0.48])); ho = Math.max(ho, gr([0.52, 0.75, 0.98])); const m = Math.max(hi, ho) + 0.13, a = hi + 0.85, b = ho + 0.85;
+        st.push([[-B, hi - 0.6], [-B, a], [0, a], [0, hi], [0.5 - K, hi], [0.5 - K, m], [0.5 + K, m], [0.5 + K, ho], [1, ho], [1, b], [1 + B, b], [1 + B, ho - 0.6]].map(([t, y]) => { const c = P(t); return [c[0], y, c[1]]; })); hs.push([hi, ho]); const c = P(0.5); exclPush(c[0], c[1], 4.6); return c; };
+      for (let a = -180; a <= 80; a += LO ? 10 : 5) { let k = 0; while (k < H.length - 2 && H[k + 1][0] < a) k++; const t = clamp((a - H[k][0]) / (H[k + 1][0] - H[k][0]), 0, 1), co = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180);
+        const c = put([X + 8 * co, Z + 8 * si], [X + 16 * co, Z + 16 * si], lerp(H[k][1], H[k + 1][1], t), lerp(H[k][2], H[k + 1][2], t)), y = hs[hs.length - 1][0] - 0.6, yg = nrGround(c[0], c[1]);
+        if (a % 30 === 0 && y - yg > 0.9) for (const r of [9.5, 14.5]) box(g, X + r * co, yg - 0.3, Z + r * si, 0.5, y - yg + 0.35, 0.5, a * Math.PI / 180, tint(CO, 0.86), CO); }
+      for (const [d, hi, ho] of [[2.5, 9.7, 10.8], [6.6, 10.3, 11.4], [10.7, 11, 11.8], [14.7, 11.6, 11.9], [18.8, 11.8, 11.85], [25, 11.8, 11.8], [31, 11.8, 11.8]]) put([-341.5 - 0.984 * d, -993.2 + 0.178 * d], [-340.1 - 0.984 * d, -985.3 + 0.178 * d], hi, ho);
+      // (the faces along the way, j between the section's corners j and j + 1: which way is in, 0 down, 1 outwards, -1 inwards; their shade)
+      const IN = [1, 0, -1, 0, 1, 0, -1, 0, 1, 0, -1], SH = [0.9, 1.12, 0.96, 0.92, 1.05, 1.1, 1.05, 0.92, 0.96, 1.12, 0.9];
+      for (let i = 0; i + 1 < st.length; i++) { const a = st[i], b = st[i + 1], ox = a[8][0] - a[3][0], oz = a[8][2] - a[3][2];
+        for (let j = 0; j < 11; j++) { const e = IN[j] * 0.1, c = [(a[j][0] + b[j + 1][0]) / 2 + ox * e, (a[j][1] + b[j + 1][1]) / 2 - (e ? 0 : 2), (a[j][2] + b[j + 1][2]) / 2 + oz * e]; g.quadO(a[j], b[j], b[j + 1], a[j + 1], tint(CO, SH[j] * (j === 3 || j === 7 ? 0.97 + 0.06 * crH(i, j, 9) : 1)), c); } }
+      for (const a of [st[0], st[st.length - 1]]) { const o = a === st[0] ? st[1] : st[st.length - 2], n = [(o[3][0] - a[3][0]), 0, (o[3][2] - a[3][2])];   // (the parapets' ends)
+        for (const j of [0, 8]) { const q = j ? [a[8], a[9], a[10], a[11]] : [a[0], a[1], a[2], a[3]]; g.quadO(q[0], q[1], q[2], q[3], CO, [q[0][0] + n[0], q[0][1], q[0][2] + n[2]]); } }
+      own.ramp = { P: st.flatMap(a => [[a[0][0], a[0][2]], [a[10][0], a[10][2]]]), hs };
+    };
     ZD.bld.forEach(([bx, bz, Lb, Wb, ang, Hb, kind], n) => {
       if (inMark(bx, bz) || isWater(bx, bz)) return;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -2036,6 +2118,7 @@
             if (b > 0) { px += T.nx[nn.i] * sg * b; pz += T.nz[nn.i] * sg * b; }   // (a cut slab's posts stand under what is left of it, behind the barrier)
             box(g, px, y0 - 0.1, pz, 0.2, H - 0.18, 0.2, o.ang, [0.36, 0.38, 0.4], [0.36, 0.38, 0.4]); } }
         CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1); nCan++; return; }
+      if (n === RIB) { const o = obb(pts); ribBlock(pts, y0); bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++; nRoof[4]++; if (M) nRf++; return; }
       const hk = crH(bx, bz, 11), area = Lb * Wb, small = kind === 4 || area < 30;
       const hN = Hb > 3 || small || !homeK(kind) ? 0 : nbH(bx, bz); if (hN) nNbH++;
       const H = Hb > 3 ? Hb : hN ? hN * (0.92 + hk * 0.16) : small ? 3.5 + hk * 2 : kind === 5 ? 18 + hk * 6 : kind === 6 ? 16 + hk * 6 : kind === 1 ? 14 : 13 + hk * 6;
@@ -2076,6 +2159,7 @@
       bhPush(pts); CR.block(o.x, o.z, o.L, o.W, o.ang); exclPush(o.x, o.z, Math.max(o.L, o.W) / 2 + 1.5); nBld++;
     });
     REL = null; for (const J of RJ) relief(J); RJ.length = 0;
+    bath(); spiral();
     // (the menu's picture only: OSM's houses wholly beyond the 140 m of ZD.bld, inside the loop, in their outlines (tools/zurich/maketa.py ->
     // tools/zurich/zurich-maketa.js, which the picture's tool loads before it builds the world, maketa-menija/orodja/proge_igra.json: pre; the game
     // never loads it, so the race does not draw them). Height: OSM's where tagged, else the median of the tagged within 60 m, else 13-18 m; plaster
@@ -2973,7 +3057,7 @@
       const sea = new THREE.Mesh(g, waterMat(tex, Object.assign({ color: 0x4f8a9e }, WO))); patchy(sea.material, '|zhs', ''); sea.position.set(0, LAKE, 6000); sea.receiveShadow = true; sea.matrixAutoUpdate = false; sea.updateMatrix(); sea.renderOrder = 0.21; root.add(sea);
       out.dyn.water = tex.water; out.sea = sea;
       // the band along the quay walls where the lake comes within 250 m of the road (the water lapping at the stone: little foam)
-      const WB = Object.assign({}, WO, { surf: 0.15, lap: 0.35 });
+      const WB = Object.assign({}, WO, { surf: 0, lap: 0.12 });   // (calm water: no surf along the walls of a river and a lake)
       for (let z = G.z0; z < G.z0 + (G.nz - 1) * NRC; z += 512) for (let x = G.x0; x < G.x0 + (G.nx - 1) * NRC; x += 512) {
         let near = false; for (const e of ED) if (e[0] >= x - 40 && e[0] < x + 552 && e[1] >= z - 40 && e[1] < z + 552 && nrDist(e[0], e[1]) < 250) { near = true; break; }
         if (!near) continue;

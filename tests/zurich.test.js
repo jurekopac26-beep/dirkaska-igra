@@ -155,6 +155,13 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     `${hung.size} houses over ${yards.length} yard points, ${out.stats.realRoofs} measured roofs, ${out.stats.roofsFit} cut to the outline`);
   check('the world: the dormers of the measured roofs have windows in their fronts and cheeks clad as the roof (at least 500 of each)', out.stats.dormerFronts >= 500 && out.stats.dormerCheeks >= 500,
     `${out.stats.dormerFronts} fronts, ${out.stats.dormerCheeks} cheeks`);
+  // (three buildings by plans of their own, docs/proge/zurich.md, the 23rd round: none of their corners nearer than a metre behind the barrier)
+  const own = out.ownB || {}, behind = P => { let m = 1e9; for (const [x, z] of P) for (let i = 0; i < W.px.length; i++) { const dx = x - W.px[i], dz = z - W.pz[i];
+    m = Math.min(m, Math.hypot(dx, dz) - (dx * W.nx[i] + dz * W.nz[i] > 0 ? W.br : W.bl)[i]); } return m; };
+  const all3 = own.rib && own.bath && own.ramp, gaps = all3 ? [own.rib, own.bath, own.ramp].map(o => behind(o.P)) : [], top = all3 ? Math.max(...own.ramp.hs.flat()) : 0;
+  check('the world: the pale block with its stone ribs, the bathing house on its piles and the spiral ramp of the car park stand, all behind the barriers',
+    all3 && own.rib.ribs >= 80 && Math.abs(own.rib.y - 38.9) < 0.3 && own.bath.wings === 5 && top >= 11 && top < 13 && gaps.every(v => v >= 1),
+    all3 ? `${own.rib.ribs} ribs, roof at ${own.rib.y.toFixed(1)} m, ${own.bath.wings} wings, ramp up to ${top.toFixed(1)} m, ${gaps.map(v => v.toFixed(1)).join(', ')} m behind the barrier` : 'missing');
   // (the user's choice, 25. 12. 2026: no sedum, no foil; the covering's texture is the one some mesh wears with the gravel's hue on every corner)
   const cov = new Map();
   scene.traverse(o => { const c = o.isMesh && o.material && o.material.map && o.geometry.attributes.color; if (!c) return;
