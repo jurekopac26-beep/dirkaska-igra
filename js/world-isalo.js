@@ -25,20 +25,32 @@
   // ---- the trees (unit height 1, instanced): 0 a fan palm (a stout grey trunk, a round head of stiff fan leaves), 1 a small round-crowned
   //      tree of the plain, 2 a tuft of the tall dry grass (squat, sunk), 3 the Pachypodium, 4 a low bush, 5 a termite mound ----
   function isTreeGeo(kind) {
-    const g = new GB(kind === 2), R = rng(2210 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
-    if (kind === 0) {
-      const bark = [0.56, 0.54, 0.5], lf = [0.5, 0.6, 0.52], lfD = [0.3, 0.38, 0.31];
-      cyl(g, 0, -0.02, 0, 0.05, 0.62, 6, bark, null, 0.042);
-      const n = 15, ty = 0.66, brn = [0.4, 0.34, 0.26];
-      for (let k = 0; k < n; k++) {   // (the leaves: each a stiff fan on its short stalk, blue-grey-green, the lowest ones hanging dry and brown)
-        const dry = k % 5 === 4, a = k * 2.4 + R() * 0.3, el = dry ? -1.12 : [0.95, 0.45, 0.05, 0.3][k % 5] + (R() - 0.5) * 0.15, ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(a), sa = Math.sin(a);
-        const D = [ca * ce, se, sa * ce], T1 = [-sa, 0, ca], q = dry ? 0.1 : 0.15, rf = (dry ? 0.15 : 0.2) + R() * 0.03, b = [D[0] * q, ty + D[1] * q, D[2] * q], M = 8, rim = [], c0 = dry ? brn : lfD, c1 = dry ? [0.52, 0.45, 0.34] : k % 2 ? lf : [0.43, 0.54, 0.42];
-        const up = [-ca * se * 0.8 + ca * 0.25, ce * 0.8 + 0.3, -sa * se * 0.8 + sa * 0.25], lu = Math.hypot(up[0], up[1], up[2]), nn = up.map(v => v / lu);
-        for (let m = 0; m <= M; m++) { const t = (m / M - 0.5) * 2.7, rr = rf * (m % 2 ? 1 : 0.68), u = Math.cos(t) * rr, v = Math.sin(t) * rr, dr = -0.05 * Math.abs(Math.sin(t)); rim.push([b[0] + D[0] * u + T1[0] * v, b[1] + D[1] * u + dr, b[2] + D[2] * u + T1[2] * v]); }
-        const inn = [b[0] - nn[0], b[1] - nn[1], b[2] - nn[2]];
-        for (let m = 0; m < M; m++) g.triON(b, rim[m], rim[m + 1], nn, nn, nn, inn, c0, c1, c1);
+    const g = new GB(kind === 2 || kind === 0), R = rng(2210 + kind), rs = API.ROCK_SMOOTH; API.ROCK_SMOOTH = true;
+    if (kind === 0) {   // Bismarckia: a grey ringed trunk, widest at the foot, and a round head of stiff fans on their stalks; each fan is a cupped disc of
+      // four triangles, its rim cut into pointed segments by the palms' own material (uv: the leaf's plane, -1..1, with 4 to a leaf; 400 the trunk, 800 a
+      // stalk), the dead ones hang brown under the head. Built in the palm's true proportions: it is planted 0.8 as wide as high
+      const W = 0.8, v3 = (p) => [p[0] / W, p[1], p[2] / W], n3 = (n) => { const q = [n[0] * W, n[1], n[2] * W], l = Math.hypot(q[0], q[1], q[2]) || 1; return [q[0] / l, q[1] / l, q[2] / l]; };
+      const ad = (p, ...m) => { const q = p.slice(); for (const [v, k] of m) for (let i = 0; i < 3; i++) q[i] += v[i] * k; return q; };
+      const ty = 0.655, C = [0, ty + 0.05, 0], bark = [0.55, 0.53, 0.48], ring = (y, r, n, c) => { const o = []; for (let i = 0; i <= 6; i++) { const a = i / 6 * TAU; o.push([v3([Math.cos(a) * r, y, Math.sin(a) * r]), n3([Math.cos(a), n, Math.sin(a)]), c]); } return o; };
+      const T = [ring(-0.02, 0.045, 0.3, [0.5, 0.46, 0.4]), ring(0.09, 0.027, 0.15, bark), ring(0.57, 0.023, 0, bark), ring(0.67, 0.04, -0.3, [0.6, 0.55, 0.44])];   // (at the top the split bases of the leaves)
+      g.dUV = [400, 0];
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const a = T[j][i], b = T[j][i + 1], c = T[j + 1][i + 1], d = T[j + 1][i]; g.quadON(a[0], b[0], c[0], d[0], a[1], b[1], c[1], d[1], [0, a[0][1], 0], a[2], b[2], c[2], d[2]); }
+      const NG = 22, ND = 4;
+      for (let k = 0; k < NG + ND; k++) {
+        const dry = k >= NG, t = dry ? 1 : k / (NG - 1), az = k * 2.39996 + (R() - 0.5) * 0.35, el = dry ? -1.12 - R() * 0.2 : 1.2 - 1.7 * Math.pow(t, 0.8) + (R() - 0.5) * 0.2, ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(az), sa = Math.sin(az);
+        const q = dry ? 0.07 : 0.1 + 0.055 * Math.sqrt(t), rl = (dry ? 0.15 : k < 3 ? 0.135 : 0.165) + R() * 0.02, wd = dry ? 0.6 : k < 3 ? 0.7 : 1, cup = dry ? 0.45 : 0.2 + R() * 0.16, ro = (R() - 0.5) * 0.9, be = 0.12 + R() * 0.3, cr = Math.cos(ro), sr = Math.sin(ro), cb = Math.cos(be), sb = Math.sin(be);
+        const D = [ca * ce, se, sa * ce], U = [-ca * se, ce, -sa * se], S0 = [-sa, 0, ca], S1 = ad([0, 0, 0], [S0, cr], [U, sr]), N0 = ad([0, 0, 0], [U, cr], [S0, -sr]), D2 = ad([0, 0, 0], [D, cb], [N0, -sb]), N2 = ad([0, 0, 0], [N0, cb], [D, sb]);
+        const o = ad([0, ty, 0], [D, q]), at = (x, y, z) => { const p = ad(o, [S1, x * wd * rl], [D2, y * rl], [N2, z * rl]); p[1] -= 0.02 * x * x; return p; };
+        const cN = (p, n) => { const r = ad(p, [C, -1]), l = Math.hypot(r[0], r[1], r[2]) || 1; return n3(ad([0, 0, 0], [n, 0.75], [r, 0.45 / l])); }, u = (x, y) => [k * 4 + x, y];
+        const old = !dry && k >= NG - 3, heart = dry ? [0.36, 0.3, 0.22] : [0.35, 0.41, 0.325], rim = dry ? [0.5, 0.42, 0.3] : old ? [0.5, 0.5, 0.36] : k % 3 ? [0.455, 0.525, 0.43] : [0.51, 0.57, 0.48];   // (silvery green; the lowest of the living turn yellow)
+        const A = at(0, 1, -0.08), nO = cN(o, N2), nA = cN(A, ad(N2, [D2, 0.25])), inn = ad(o, [N2, -1]), io = v3(inn);
+        for (const s of [-1, 1]) {
+          const B = at(0.927 * s, 0.375, cup), E = at(0.695 * s, -0.719, cup * 0.7), nB = cN(B, ad(N2, [S1, -0.45 * s])), nE = cN(E, ad(N2, [S1, -0.4 * s], [D2, -0.15]));
+          g.triON(v3(o), v3(A), v3(B), nO, nA, nB, io, heart, rim, rim, u(0, 0), u(0, 1), u(0.927 * s, 0.375));
+          g.triON(v3(o), v3(B), v3(E), nO, nB, nE, io, heart, rim, rim, u(0, 0), u(0.927 * s, 0.375), u(0.695 * s, -0.719));
+        }
+        if (!dry) { const w = 0.008, c = [0.6, 0.6, 0.46], f = [800, 0]; g.triON(v3([S0[0] * w, ty, S0[2] * w]), v3([-S0[0] * w, ty, -S0[2] * w]), v3(o), n3(U), n3(U), n3(U), v3(ad([0, ty, 0], [U, -1])), c, c, c, f, f, f); }
       }
-      for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.4; cyl(g, Math.cos(a) * 0.05, 0.46, Math.sin(a) * 0.05, 0.02, 0.2, 4, [0.62, 0.56, 0.44], null, 0.012); }   // (the old leaf bases under the head)
     } else if (kind === 1) {
       cyl(g, 0, -0.02, 0, 0.04, 0.45, 5, [0.36, 0.3, 0.26], null, 0.028);
       // (the crown: a dark core and five leafy lumps round and on it, each of its own green, so its outline is broken as a real crown's is)
@@ -74,7 +86,7 @@
       }
     }
     API.ROCK_SMOOTH = rs;
-    const geo = g.geometry(); geo.computeBoundingSphere(); return geo;
+    const geo = g.geometry(); geo.computeBoundingSphere(); if (kind === 0) geo.userData.treeH = 0; return geo;   // (the palms all stand where the map has them: the shared thinning of trees leaves them be)
   }
   const TEXM = [0.75, 0.69, 0.56];   // (isGroundTex's mean: what the ground's vertex colours are multiplied by; the bank has no texture)
   function isGroundTex() {   // the ground under the vertex colours (a tile of 14 m): the dry grass seen from above, tussock by tussock: fine stalks fanning out from the root and laid over by the trade wind, pale on the
@@ -476,6 +488,26 @@
         'if ( sT > 1.0 || abs( fract( sX ) - 0.5 ) * 2.0 > sW ) discard;\ndiffuseColor.rgb *= 0.84 + 0.34 * fract( sH * 7.7 );'); };
     gsMat.extensions = { derivatives: true };
     gsMat.customProgramCacheKey = () => 'isGrassStalks';
+    // the fan palms: a leaf's rim cut into some twenty stiff pointed segments, each folded along its middle (one half lighter), the undersides in
+    // the shade (true back faces, waxy and so paler), rings round the trunk; far off, where a segment is under a pixel, the leaf closes into a plain fan
+    const pMat = API.ownRnd(() => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    pMat.onBeforeCompile = (sh) => { windSh(sh);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPm = vec3( uv, position.y );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm;').replace('#include <color_fragment>', '#include <color_fragment>\n' +
+        'float pF = floor( vPm.x * 0.25 + 0.5 ), pX = vPm.x - pF * 4.0, pS = atan( pX, vPm.y + 0.0001 ) * 4.2, pW = fwidth( pS ), pY = fwidth( vPm.z ) * 30.0;\n' +
+        'if ( pF < 50.0 ) {\nfloat pK = floor( pS ), pH = fract( sin( pK * 12.99 + pF * 7.13 ) * 437.58 ), pQ = fract( pS ) - 0.5, pU = ( length( vec2( pX, vPm.y ) ) - 0.54 ) / ( 0.22 + 0.07 * pH );\n' +
+        'if ( pU > 1.0 || abs( pQ ) * 2.0 > max( 1.0 - 0.3 * pU - 0.7 * pU * pU * pU, pW * 1.2 - 0.4 ) ) discard;\n' +
+        'diffuseColor.rgb *= ( 1.0 + 0.2 * clamp( 1.3 - 1.6 * pW, 0.0, 1.0 ) * ( smoothstep( - 0.1 - pW, 0.1 + pW, pQ ) * 2.0 - 1.0 ) ) * ( 0.93 + 0.14 * pH );\n' +
+        'if ( ! gl_FrontFacing ) diffuseColor.rgb *= 1.35;\n} else if ( pF < 150.0 ) diffuseColor.rgb *= 1.0 - 0.24 * clamp( 1.3 - 1.6 * pY, 0.0, 1.0 ) * smoothstep( 0.5, 1.0, fract( vPm.z * 30.0 ) );'); };
+    pMat.extensions = { derivatives: true };
+    pMat.customProgramCacheKey = () => 'isTreeWindPalm';
+    const pDep = API.ownRnd(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));   // (and their shadow: the same rim of points, of every second leaf, so that light falls between them)
+    pDep.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPm = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPm;').replace('#include <map_fragment>', '#include <map_fragment>\n' +
+        'float pF = floor( vPm.x * 0.25 + 0.5 ), pX = vPm.x - pF * 4.0, pU = ( length( vec2( pX, vPm.y ) ) - 0.54 ) * 3.9;\n' +
+        'if ( pF < 50.0 && mod( pF, 2.0 ) > 0.5 || pU > 1.0 || abs( fract( atan( pX, vPm.y + 0.0001 ) * 4.2 ) - 0.5 ) * 2.0 > 1.0 - 0.3 * pU - 0.7 * pU * pU * pU ) discard;'); };
+    pDep.customProgramCacheKey = () => 'isPalmFanSh';
     // the grass by its distance: its pieces are small, and one farther from the camera draws fewer of its tufts (they are planted in a random order, so
     // the first ones cover the whole piece) and fewer blades of each; the far ones are less than a pixel wide. Measured: docs/proge/isalo.md, krog 8
     const GLOD = LOD.tier === 0 ? { near: 0.85, far: 0.25, bl: [5, 4, 3], d0: 25, d1: 120 } : { near: 0.8, far: 0.25, bl: [6, 4, 3], d0: 25, d1: 130 }, grass = [];
@@ -483,7 +515,7 @@
       im.onBeforeRender = (rr, sc, cam) => { const e = cam.matrixWorld.elements, d = Math.max(0, Math.hypot(e[12] - C.x, e[14] - C.z) - R), f = clamp((d - GLOD.d0) / (GLOD.d1 - GLOD.d0), 0, 1);
         im.count = Math.max(1, Math.ceil(all * lerp(GLOD.near, GLOD.far, f))); im.geometry.setDrawRange(0, 3 * GLOD.bl[f <= 0 ? 0 : f < 0.35 ? 1 : 2]); };
       im.onAfterRender = () => { im.count = all; im.geometry.setDrawRange(0, Infinity); }; };   // (whole again after it is drawn: who counts the world, counts the same one every time)
-    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 2 ? gsMat : tMat, k === 2 ? 30 : 256));
+    const TK = [0, 1, 2, 3, 4, 5].map(k => new IChunks(isTreeGeo(k), k === 0 ? pMat : k === 2 ? gsMat : tMat, k === 2 ? 30 : 256));
     const ggC = (x, z, k) => tlaC(x, z, 0).map((v, q) => v * TEXM[q] * k);   // (the ground's own colour as drawn at (x, z): the grass is what gives the ground its colour)
     let nTrees = 0;
     const NEAR = 60;
@@ -608,7 +640,7 @@
       TK[5].add(x, nrGround(x, z) - 0.02, z, crH(x, z, 147) * TAU, wid, hgt, [gc[0] * 0.88, gc[1] * 0.78, gc[2] * 0.74]); nMound++;
     }
     for (const g of grass.map(g => [crH(g[0], g[2], 171), g]).sort((a, b) => a[0] - b[0])) TK[2].add(...g[1]);
-    TK.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, k !== 2); if (k === 2) root.children.slice(n0).forEach(grassLod); });   // (the grass casts no shadow of its own: its foot is dark)
+    TK.forEach((t, k) => { const n0 = root.children.length; t.addTo(root, k !== 2); if (k === 2) root.children.slice(n0).forEach(grassLod); if (k === 0) root.children.slice(n0).forEach((m) => { m.customDepthMaterial = pDep; }); });   // (the grass casts no shadow of its own: its foot is dark)
 
     /* ---- the far land beyond the corridor (200 m cells): the golden plain and the massif's sandstone, a little lower so its edge hides under
        the near tiles ---- */
