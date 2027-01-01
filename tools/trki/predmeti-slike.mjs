@@ -32,7 +32,9 @@ const SC = {
   'chapman-hisa': { proga: 'chapman', m: 1898, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'hakone-drevo': { proga: 'hakone', m: 9522, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a big tree of the general forest: the car stops)
   'ngorongoro-drevo': { proga: 'ngorongoro', m: 2561, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a thick tree 12 m from the road: with --prosto, as with driving off the road)
+  'ujarras-drevo': { proga: 'ujarras', m: 2000, vrsta: 'trdno', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a tree the track's own world plants: with --prosto, as with driving off the road)
   'ngorongoro-drevesce': { proga: 'ngorongoro', m: 1077, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.6, 2.1, 3.0] },   // (a small tree of the world's own planting, one of an instanced lot)
+  'medeu-drevesce': { proga: 'medeu', m: 518, vrsta: 'drevesce', zalet: 24, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },   // (a small tree of the general forest, 12 m from the road)
   'killar-znak': { proga: 'killar', m: 466, vrsta: 'tabla_1', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-trak': { proga: 'ella', m: 35, vrsta: 'trak_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
   'ella-gume': { proga: 'ella', m: 1000, vrsta: 'gume_kul', zalet: 22, kmh: 50, casi: [1.0, 1.5, 1.9, 2.8] },
