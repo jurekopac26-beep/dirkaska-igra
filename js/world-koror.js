@@ -110,7 +110,8 @@
       rows.push(row);
     }
     const bot = [cx, cy - ry * 0.6, cz], inn = [cx, cy, cz];
-    const nrm = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / ry, z = (p[2] - cz) / r, l = (Math.hypot(x, y, z) || 1) / (leafy ? 86 : 1); return [x / l, leafy ? -Math.max(y / l, 4) : y / l, z / l]; };
+    const M = leafy ? 86 : API.LOD.tier ? 1 : 100;   // (100 on NIZKA: its own leaves, listi in js/world-koror-obala.js)
+    const nrm = (p) => { const x = (p[0] - cx) / r, y = (p[1] - cy) / ry, z = (p[2] - cz) / r, l = (Math.hypot(x, y, z) || 1) / M; return [x / l, M > 1 ? -Math.max(y / l, 4) : y / l, z / l]; };
     const lit = (p) => sh(col, 0.78 + 0.32 * clamp((p[1] - cy) / ry * 0.5 + 0.5, 0, 1));
     const T = (a, b, c) => g.triON(a, b, c, nrm(a), nrm(b), nrm(c), inn, lit(a), lit(b), lit(c));
     for (let k = 0; k < N; k++) {

@@ -62,6 +62,8 @@
     const P = API.VR;
     if (c[1] > c[0] * 1.04 && c[1] > c[2] * 1.1) {   // the green: one family of olive and deep greens for the grass, the scrub's and the wood's floor (it was a bright even green, away from the verges')
       const m = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, u = P.n3(x * 0.35 + 5, z * 0.35 - 9), k = 0.8; c[0] = lerp(c[0], m * lerp(0.86, 1.04, u), k); c[1] = lerp(c[1], m * lerp(1.17, 1.12, u), k); c[2] = lerp(c[2], m * lerp(0.56, 0.5, u), k); }
+    const gz = API.vrLCf(x, z, 1) * sstep(4, 8.5, dd); if (gz > 0.04) {   // under the trees: the wood's floor of fallen leaves and earth, dark, with a ragged edge to the grass
+      const u = P.n2(x * 0.55 - 17, z * 0.55 + 8), k = 0.9 * sstep(0.3, 0.6, gz + (u - 0.5) * 0.5), t = lerp(0.9, 1.15, P.n3(x * 0.9 + 4, z * 0.9 - 31)); c[0] *= lerp(1, 0.62 * t, k); c[1] *= lerp(1, 0.54 * t, k); c[2] *= lerp(1, 0.56 * t, k); }
     const w = L.mang10 ? L.mang10(x, z) * sstep(1.5, 4, dd) : 0; if (w > 0) { const k = w * lerp(0.75, 0.95, P.n3(x * 0.8 + 3, z * 0.8 - 21)), t = lerp(0.82, 1.2, P.n3(x * 0.3 - 40, z * 0.3 + 15)); for (let q = 0; q < 3; q++) c[q] = lerp(c[q], BLATO[q] * t, k); if (w > 0.5) return; }
     const b = bare(x, z) * lerp(0.25, 1, sstep(3, 13, dd)); if (b < 0.06) return;
     const k = 0.88 * sstep(0.3, 0.68, b + (P.n2(x * 0.9 + 11, z * 0.9 - 7) - 0.5) * 0.5), m = P.n3(x + 31, z - 17);
@@ -106,7 +108,7 @@
   // A leaf's own measure for its cut into leaflets (materials, below): on each corner the way along it (0 the foot, 1 the tip), across it (-1 to 1) and a number of its own (0: not a leaf)
   const leafMarks = (b) => { const M = []; return { core: (f) => { const n0 = b.P.length / 3; f(); for (let i = n0; i < b.P.length / 3; i++) M[i * 3 + 2] = -1; },   // (core: a clump's heart, -1 in the number's place: leaves drawn on it)
     m: (i, t, o, id) => { M[i * 3] = t; M[i * 3 + 1] = o; M[i * 3 + 2] = 1 + id; return i; },
-    geo: () => { const g = b.geometry(); if (!low()) { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i++) a[i] = M[i] || 0; g.setAttribute('k7L', new THREE.BufferAttribute(a, 3)); } return g; } }; };
+    geo: (n) => { const g = b.geometry(); if (n || !low()) { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i++) a[i] = M[i] || 0; g.setAttribute('k7L', new THREE.BufferAttribute(a, 3)); } return g; } }; };
   function scrubGeo(seed, broad) {
     const b = new API.AB(), LM = leafMarks(b), R = rng(seed), inn = [0, 0.1, 0], dark = broad ? [0.13, 0.24, 0.08] : [0.16, 0.27, 0.08], n = 6, lo = [], mid = [], hr = broad ? 0.4 : 0.24, hh = broad ? 0.62 : 0.4;
     LM.core(() => {
@@ -129,7 +131,7 @@
   // covered the clumps and every tree was a stack of drooping umbrellas). open: flat clumps in storeys with sky between them (as a sea almond's); else a dense dome (a mango's)
   // lv (above NIZKA, gozd below): 0 the whole crown; the same crown again for further off: 1 plainer, 2 and 3 the clumps alone; 4 what casts its shadow
   // LV: [the lumps a clump is heaped of, a lump's sides, its rings, the clump's sprays, their size]
-  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 0, 1], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 4, 2, 3, 1.9];   // (LV0: on NIZKA)
+  const LV = [[7, 5, 2, 12, 1], [3, 4, 2, 0, 1], [1, 5, 2, 0, 1], [1, 4, 2, 0, 1], [1, 5, 2, 5, 1.7]], LV0 = [1, 6, 2, 0, 1];   // (LV0: on NIZKA, its leaves: listje)
   const VENCI = [[[0.74, 0.62, 0.98], [0.14, 1, 0.66], [-0.5, 0.84, 0.3]], [[0.42, 0.9, 0.86], [-0.46, 0.86, 0.34]]];   // (the rings of a clump: [height, reach, shade])
   // a clump: a dome of M sides; c its leaves' colour. Its mark (leafMarks): 1 at its foot to 2 on its top, in the heart's place: the material draws leaves on it
   function gruca(b, LM, x, y, z, r, sy, c, M, rings, R) {
@@ -158,7 +160,17 @@
         const X = x + dx * r * 0.9, Y = y + h * r * sy * 0.94, Z = z + dz * r * 0.9, e = (1.05 + R() * 0.5) * (0.8 + 0.3 * h), up = 0.1 + 0.35 * h + R() * 0.2, c1 = c.map(u => u * e), c2 = [c1[0] * 1.24, c1[1] * 1.16, c1[2] * 1.1], id = k * 3 + q * 7;
         const at = (f, o, u, col) => b.v(X + nx * l * f - nz * o, Y + l * u, Z + nz * l * f + nx * o, dx * 0.7, 0.5 + 0.5 * h, dz * 0.7, col), i0 = at(-0.1, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.45, w, up * 0.7, c1), i2 = at(0.45, -w, up * 0.7, c1), i3 = at(1, 0, up * 0.8, c2), un = [X, Y - 1, Z];
         LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); } });
-    return LM.geo();
+    return LM.geo(true);
+  }
+  // the wood's understorey (the eleventh round), one unit tall and wide: low domes of leaves down to the ground, fern fronds and broad leaves standing out of them; lv as the crown's levels (2: one dome alone), on NIZKA one plain dome
+  function podrastGeo(seed, lv = 0) {
+    const b = new API.AB(), LM = leafMarks(b), R = rng(seed), one = low() || lv > 1;
+    for (const [x, y, z, r, sy] of one ? [[0, 0.28, 0, 0.5, 1.35]] : [[0, 0.28, 0, 0.42, 1.6], [0.27, 0.16, 0.14, 0.3, 1.3], [-0.2, 0.15, 0.25, 0.29, 1.25]].slice(0, lv ? 2 : 3)) { const v = 0.85 + 0.3 * R(); gruca(b, LM, x, y, z, r, sy, [0.125 * v, 0.225 * v, 0.075 * v], !low() && (one || lv) ? 5 : 6, 2, R); }
+    if (!one) for (let k = 0, m = lv ? 5 : 9; k < m; k++) {
+      const a = k * 2.39996 + R() * 0.8, c = Math.cos(a), s = Math.sin(a), r0 = 0.16 + R() * 0.2, y0 = 0.42 + R() * 0.25, l = 0.34 + R() * 0.2, w = 0.07 + R() * 0.05, up = 0.2 + R() * 0.16, v = 0.85 + R() * 0.45, c1 = [0.17 * v, 0.3 * v, 0.095 * v], c2 = [0.24 * v, 0.38 * v, 0.125 * v], id = k * 3 + 1, un = [c * (r0 + l * 0.4), y0 - 2, s * (r0 + l * 0.4)];
+      const at = (t, o, u, col) => b.v(c * (r0 + l * t) - s * o, y0 + u, s * (r0 + l * t) + c * o, c * 0.45, 0.85, s * 0.45, col), i0 = at(0, 0, 0, c1.map(u => u * 0.6)), i1 = at(0.5, w, up, c1), i2 = at(0.5, -w, up, c1), i3 = at(1, 0, up * 0.7, c2);
+      LM.m(i0, 0, 0, id); LM.m(i1, 0.5, 1, id); LM.m(i2, 0.5, -1, id); LM.m(i3, 1, 0, id); b.t(i0, i1, i2, un); b.t(i1, i3, i2, un); }
+    return LM.geo(true);
   }
   // a she-oak (Casuarina), one unit tall and wide: a thin straight trunk seen through an airy, ragged cone of drooping grey-green twigs
   function oakGeo(seed) {
@@ -183,8 +195,14 @@
   let blds = [];
   const nearHouse = (x, z) => { for (const b of blds) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz < 26 * 26) return true; } return false; };
   const palm = (r2, r3, r4) => { const h = 7 + r4 * 8; return [h, h * (0.92 + r2 * 0.2), [0.92 + r3 * 0.16, 0.94 + r4 * 0.12, 0.9 + r2 * 0.1]]; };
-  const scrub = (t, x, z, r2, r3, r4, own) => {   // (the mats' places; the sizes of a shrub, not of a mat: higher and not as wide)
+  let grmi = [];   // the wood's understorey: by every broadleaf of the forest a few shrubs, denser and higher towards the road; places out of the tree's own numbers (no random draws); planted by grmovje
+  const grmicje = (x, z, r2, r3, r4) => { const d0 = vrDist(x, z), N = low(), n = N ? (d0 < 22 ? 2 : d0 < 40 ? 1 : 0) : d0 < 25 ? 3 : d0 < 45 ? 2 : d0 < 70 ? 1 : 0;
+    const f = Math.atan2(vrDist(x, z - 1) - vrDist(x, z + 1), vrDist(x - 1, z) - vrDist(x + 1, z));   // (the first one stands between the trunk and the road)
+    for (let k = 0; k < n; k++) { const u = (r3 * 7.13 + k * 0.618) % 1, v = (r4 * 5.71 + k * 0.414) % 1, a = f + k * 2.39996 + (r2 - 0.5) * 1.2, d = 1.1 + 1.5 * u, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, e = vrDist(X, Z); if (e < (N ? 9 : 7)) continue;
+      const rob = 1 - sstep(10, 24, e); grmi.push([X, Z, a * 7, lerp(3.1, 3.9, rob) * (0.8 + 0.5 * u) * (N ? 1.2 : 1), lerp(2.3, 3.3, rob) * (0.7 + 0.7 * v) * (N ? 0.8 : 1), [0.6 + 0.4 * v, 0.66 + 0.24 * u, 0.62 + 0.34 * r2].map(w => N ? w * 1.25 : w)]); } };
+  const scrub = (t, x, z, r2, r3, r4, own, c) => {   // (the mats' places; the sizes of a shrub, not of a mat: higher and not as wide)
     if (t[0] !== 1 && t[0] !== 2) return t; const b = t[0] === 1, dd = vrDist(x, z), h = b ? 1.2 + r4 * 1.6 : 0.8 + r4 * 0.8, w = b ? 2.2 + r2 * 2.4 : 1.6 + r2 * 1.4;
+    if (c === 1) return [own + first + (b || r2 > 0.6 ? 1 : 2), h * (0.9 + r2 * 0.5), w * 0.9, [0.62 + r3 * 0.2, 0.66 + r4 * 0.16, 0.66 + r2 * 0.2].map(v => low() ? v * 0.78 : v)];   // (in the wood: the undergrowth, everywhere and of a dark green)
     // in thickets with open grass between them: high and joined in their middle, low and loose at the edge; each thicket of its own green
     const P = API.VR, g = P.n3(x * 1.1 + 60, z * 1.1 - 20) * 0.7 + P.n2(x * 1.2 - 15, z * 1.2 + 33) * 0.3, q = sstep(0.45, 0.6, g); if (dd > 9 && r3 * 0.95 > q + 0.05) return null;
     const f = lerp(0.45, 1.5, q) * (r4 > 0.86 ? 1.4 : r2 < 0.25 ? 0.7 : 1), v = P.n3(x * 0.6 - 8, z * 0.6 + 12);
@@ -192,7 +210,7 @@
   const tree1 = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => {
     if (tree0) { const t = tree0(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (!t) return null; [sp, hgt, wid, col] = t; }
     const y = caGround(x, z), sea = API.VR.sea, up = sea === null ? 99 : y - sea, dd = vrDist(x, z);
-    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.86 + r2 * 0.34), v, v * (0.84 + r3 * 0.24)])(0.82 + r4 * 0.36)];
+    const leaf = () => [own + first + 3 + (r3 < 0.42 ? 0 : 1), hgt, wid * 1.12, (v => [v * (0.84 + r2 * 0.25), v, v * (0.84 + r3 * 0.24)])(0.82 + r4 * 0.36)];
     if (dd < 7) return sp === 0 ? leaf() : [sp, hgt, wid, col];
     if (c === 0 ? (up < 6 || nearHouse(x, z)) && r3 < 0.62 : c !== 4 && sp === 0 && ((up < 3.5 && r2 < 0.3) || (r2 < 0.45 && nearHouse(x, z)))) {
       if (c !== 0 && r4 > 0.45 && nearHouse(x, z)) { const h = 7 + r3 * 5; return [own + first + 6, h, h, [0.94 + r2 * 0.2, 0.96 + r3 * 0.1, 0.94]]; }   // the gardens' betel palms among the coconuts
@@ -201,9 +219,9 @@
     if (sp === 0) return leaf();
     return [sp, hgt, wid, col];
   };
-  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); return t && scrub(t, x, z, r2, r3, r4, own); };
+  L.tree = (x, z, c, sp, hgt, wid, col, r2, r3, r4, own) => { const t = tree1(x, z, c, sp, hgt, wid, col, r2, r3, r4, own); if (t && c === 1 && (t[0] === own + first + 3 || t[0] === own + first + 4)) grmicje(x, z, r2, r3, r4); return t && scrub(t, x, z, r2, r3, r4, own, c); };
   const pre0 = L.pre;
-  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; panes.length = 0; L.stavbe5.length = 0; cesta7(); };
+  L.pre = function (k) { if (pre0) pre0.call(this, k); blds = k.blds || []; L.luci = []; grmi = []; panes.length = 0; L.stavbe5.length = 0; cesta7(); };
 
   /* ---- the sea ---- */
   // NIZKA (its streaks bent by a sine, the chop only as far as it is seen): the same two noises, the four corners' numbers at once and without a sine (a square of the place in a tile of 71, "FAST32" by B. Sharpe): the sea fills half the picture on the causeways
@@ -698,19 +716,55 @@
   const PASOVI = [[0, 0, 38, 52], [38, 52, 58, 76], [58, 76, 160, 190], [160, 190, 0, 0]], SKRITO = 29;
   const FADE = { v: 'float k9D = length( ( modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xz - k9C ), k9A = k9L.y > 0.0 ? smoothstep( k9L.x, k9L.y, k9D ) : 1.0; k9F = k9A < 1.0 ? k9A : k9L.z > 0.0 ? 1.0 + smoothstep( k9L.z, k9L.w, k9D ) : 1.0;',
     f: '{ vec2 q = mod( floor( gl_FragCoord.xy ), 4.0 ), a = mod( q, 2.0 ), b = floor( q * 0.5 ); float t = ( 4.0 * ( 2.0 * mod( a.x + a.y, 2.0 ) + a.y ) + 2.0 * mod( b.x + b.y, 2.0 ) + b.y + 0.5 ) / 16.0; if ( k9F < 0.999 ? t >= k9F : t < k9F - 1.0 ) discard; }' };
+  // the understorey of grmicje planted: in chunks as the trees, of the trees' own material, no shadow of its own (it stands in the crowns'); nothing to hit
+  function grmovje(k) { const { root, excluded: ex } = k; let m = null; root.traverse((o) => { if (!m && o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) m = o.material; }); if (!m || !grmi.length) return 0;
+    return API.ownRnd(() => { const g = podrastGeo(7371), C = new API.IChunks(g, m, 96), n0 = root.children.length; g.userData.k9 = 2; let n = 0;
+      for (const [x, z, a, w, h, c] of grmi) { if (ex(x, z) || inside(x, z, 1.5) || bare(x, z) > 0.3 || API.caSlope(x, z) > 1.1) continue; C.add(x, caGround(x, z) - 0.12 * h, z, a, w, h, c, true); n++; }
+      C.addTo(root, false); for (let i = n0; i < root.children.length; i++) { const o = root.children[i]; if (o.isInstancedMesh) { o.userData.k9 = 2; o.userData.k9g = g; } } return n; }); }
+  /* ---- NIZKA: the leaves of the crowns and the shrubs (the eleventh round). Their clumps are plain domes there, and without the leaves the other levels draw on them (k7C in materials) each was a smooth
+     green stone. One small picture of leaves, drawn here (it tiles, its mean is 1: far off a crown keeps its colour), read once per pixel; at a clump's outline and at its foot only the leaves stay ---- */
+  let listjeT = null;
+  function listje() {
+    if (listjeT) return listjeT;
+    const N = 128, K = 210, R = rng(9127), V = new Float32Array(N * N * 4), D = new Uint8Array(N * N * 4), M = [0, 0, 0];
+    for (let i = 0; i < N * N; i++) { V[i * 4] = 0.44; V[i * 4 + 1] = 0.5; V[i * 4 + 2] = 0.46; }
+    for (let k = 0; k < K; k++) {   // (from the lowest, dark ones to the lit ones on top)
+      const g = k / K, x0 = R() * N, y0 = R() * N, a = R() * TAU, c = Math.cos(a), s = Math.sin(a), l = 7 + 5 * R(), w = l * (0.34 + 0.12 * R()), v = (0.66 + 0.5 * g) * (0.87 + 0.26 * R()), q = R() * g;
+      for (let j = Math.floor(y0 - l); j <= y0 + l; j++) for (let i = Math.floor(x0 - l); i <= x0 + l; i++) { const dx = i - x0, dy = j - y0, t = (dx * c + dy * s) / l, o = (dy * c - dx * s) / w, e = 1 - t * t; if (Math.abs(t) > 1 || Math.abs(o) > e) continue;
+        const u = (((j % N) + N) % N * N + ((i % N) + N) % N) * 4, f = v * (o > 0 ? 1.12 : 0.9) * (Math.abs(o) < 0.16 ? 1.14 : 1) * (1 - 0.22 * Math.abs(o) / e); V[u] = f * (1 + 0.12 * q); V[u + 1] = f; V[u + 2] = f * (1 - 0.1 * q); V[u + 3] = 1; } }
+    for (let i = 0; i < V.length; i++) if (i % 4 < 3) M[i % 4] += V[i] / (N * N);
+    for (let i = 0; i < V.length; i++) D[i] = i % 4 < 3 ? clamp(V[i] / M[i % 4] * 127.5, 0, 255) : V[i] * 255;
+    const t = listjeT = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  }
+  function listi(k) {
+    let m = null; k.root.traverse((o) => { if (!m && o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) m = o.material; });
+    const u = { value: API.ownRnd(listje) };
+    // (k5V: which way the dome faces, and how much towards the eye, 2 and up; the picture lies on the side it faces most, so no leaf is stretched)
+    const wrap = (m, id, vd, vn, vs) => { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) { if (build) build.call(this, sh, r); sh.uniforms.k5T = u;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 k5V;' + vd).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>' + vn).replace('#include <project_vertex>', 'k5V = vec4( 0.0 );\n' + vs + '\n#include <project_vertex>');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D k5T;\nvarying vec4 k5V;').replace('#include <color_fragment>', ['#include <color_fragment>', 'if ( k5V.w > 0.5 ) { vec3 a = abs( k5V.xyz ); vec4 t = texture2D( k5T, ( a.y > max( a.x, a.z ) ? vOuW.xz : a.x > a.z ? vOuW.zy : vOuW.xy ) * 0.46 );',
+          '  if ( t.a < 0.5 && k5V.w < 2.34 ) discard; diffuseColor.rgb *= t.rgb * 2.0; }'].join('\n')); };
+      m.customProgramCacheKey = function () { return key.call(this) + '|k5' + id; }; m.needsUpdate = true; };
+    if (m) wrap(m, 'n', '\nattribute vec3 k7L;', '', ['#ifdef USE_INSTANCING', 'if ( k7L.z < - 0.5 && k7L.x > 0.5 ) { mat4 I = modelMatrix * instanceMatrix; vec3 n = normalize( mat3( I ) * normal );',
+      '  k5V = vec4( n, 2.0 + min( dot( n, normalize( cameraPosition - ( I * vec4( position, 1.0 ) ).xyz ) ), ( k7L.x - 1.0 ) * 1.3 ) ); }', '#endif'].join('\n'));
+    // (the mangroves' crowns, js/world-koror.js: their normals are 100 long and written downwards, as on the other levels)
+    wrap(k.matV, 'v', '', '\nif ( dot( normal, normal ) > 8100.0 ) objectNormal.y = abs( objectNormal.y );',
+      'if ( dot( normal, normal ) > 8100.0 ) { vec3 n = normalize( vec3( normal.x, abs( normal.y ), normal.z ) ); k5V = vec4( n, 2.0 + dot( n, normalize( cameraPosition - ( modelMatrix * vec4( position, 1.0 ) ).xyz ) ) ); }');
+  }
   function gozd(root, out) {
     const own = API.ownRnd, kinds = new Map(), Q = [];
-    root.traverse((o) => { if (o.isInstancedMesh && o.userData.tb && o.userData.tb.userData.k9 != null) { const k = o.userData.tb.userData.k9; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(o); } });
+    root.traverse((o) => { const k = o.isInstancedMesh ? o.userData.k9 || (o.userData.tb && o.userData.tb.userData.k9) : null; if (k != null) { if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(o); } });   // (0, 1: the crowns; 2: the understorey, grmovje)
     if (!kinds.size) return;
     const uC = { value: new THREE.Vector2(1e9, 1e9) }, mats = new Set();
     own(() => { for (const [k, src] of kinds) {
       const m = src[0].material; let n = 0; for (const o of src) { n += o.count; o.layers.set(SKRITO); } mats.add(m);
-      const pool = (lv) => { const g = crownGeo(7361 + k, k === 1, lv), nv = g.attributes.position.count, z = PASOVI[lv];
+      const pool = (lv) => { const g = k === 2 ? podrastGeo(7371, lv) : crownGeo(7361 + k, k === 1, lv), nv = g.attributes.position.count, z = PASOVI[lv];
         if (z) { const a = new Float32Array(nv * 4); for (let i = 0; i < nv; i++) a.set(z, i * 4); g.setAttribute('k9L', new THREE.BufferAttribute(a, 4)); }
         const im = new THREE.InstancedMesh(g, m, n); im.setColorAt(0, new THREE.Color(1, 1, 1)); im.instanceColor.noSeason = true; for (const a of [im.instanceMatrix, im.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
         im.frustumCulled = false; im.matrixAutoUpdate = false; im.receiveShadow = !!z; im.castShadow = !z; im.count = 0; im.visible = false; im.name = 'gozd' + lv; im.userData.poKameri = true; if (!z) im.userData.th = src[0].userData.th; root.add(im); return im; };
-      const base = src[0].userData.tb; if (!base.boundingSphere) base.computeBoundingSphere(); const bs = base.boundingSphere;
-      Q.push({ src, lv: PASOVI.map((z, i) => pool(i)), sh: pool(4), cy: bs.center.y, r: bs.radius, stamp: [] }); } });
+      const base = src[0].userData.k9g || src[0].userData.tb; if (!base.boundingSphere) base.computeBoundingSphere(); const bs = base.boundingSphere;
+      Q.push({ src, lv: PASOVI.slice(0, k === 2 ? 3 : 4).map((z, i) => pool(i)), sh: k === 2 ? null : pool(4), cy: bs.center.y, r: bs.radius, stamp: [] }); } });
     for (const m of mats) { const build = m.onBeforeCompile, key = m.customProgramCacheKey;
       m.onBeforeCompile = function (sh, r) { build.call(this, sh, r); sh.uniforms.k9C = uC;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 k9L;\nuniform vec2 k9C;\nvarying float k9F;').replace('#include <project_vertex>', FADE.v + '\n#include <project_vertex>');
@@ -723,24 +777,24 @@
       fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const P = fr.planes, px = cam.position.x, py = cam.position.y, pz = cam.position.z;
       const T = sun && sun.target.position, sc = sun && sun.shadow.camera; if (sun) { D.subVectors(sun.position, T).normalize(); X.crossVectors(UP, D).normalize(); Y.crossVectors(D, X); }
       const sl = P.map(p => -p.normal.dot(D)), tx = sun ? T.dot(X) : 0, ty = sun ? T.dot(Y) : 0;   // (how fast a shadow nears each plane on its way down from the sun)
-      for (const q of Q) { for (const im of q.lv) im.count = 0; q.sh.count = 0;
+      for (const q of Q) { for (const im of q.lv) im.count = 0; if (q.sh) q.sh.count = 0;
         for (const o of q.src) { if (!o.visible && !o.userData.ov) continue;
           const b = o.geometry.boundingSphere, ox = o.position.x, oz = o.position.z; S.center.copy(b.center).add(o.position); S.radius = b.radius;
           const dc = Math.hypot(S.center.x - px, S.center.y - py, S.center.z - pz) + S.radius, pc = S.radius + PAD + dc * TURN; let see = true; for (const p of P) if (p.distanceToPoint(S.center) < -pc) { see = false; break; }
-          const box = sun && Math.abs(S.center.dot(X) - tx) < 82 + S.radius + PAD && Math.abs(S.center.dot(Y) - ty) < 82 + S.radius + PAD; if (!see && !box) continue;
+          const box = sun && q.sh && Math.abs(S.center.dot(X) - tx) < 82 + S.radius + PAD && Math.abs(S.center.dot(Y) - ty) < 82 + S.radius + PAD; if (!see && !box) continue;
           const e = o.instanceMatrix.array, c = o.instanceColor.array;
           for (let i = 0, a = 0; i < o.count; i++, a += 16) {
             const sy = e[a + 5], w = Math.max(sy, Math.hypot(e[a], e[a + 2])), x = e[a + 12] + ox, z = e[a + 14] + oz, y = e[a + 13] + q.cy * sy, r = q.r * w, dh = Math.hypot(x - px, z - pz), pad = r + PAD + dh * TURN;
             if (see) { let v = true; for (const p of P) if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -pad) { v = false; break; }
-              if (v) for (let l = 0; l < PASOVI.length; l++) { const z4 = PASOVI[l]; if (dh > z4[0] - MOVE && (!z4[2] || dh < z4[3] + MOVE)) put(q.lv[l], e, i, ox, oz, c); } }
+              if (v) for (let l = 0; l < q.lv.length; l++) { const z4 = PASOVI[l]; if (dh > z4[0] - MOVE && (!z4[2] || dh < z4[3] + MOVE)) put(q.lv[l], e, i, ox, oz, c); } }
             if (box) { const u = x * X.x + y * X.y + z * X.z - tx, v = x * Y.x + y * Y.y + z * Y.z - ty; if (u < sc.left - pad || u > sc.right + pad || v < sc.bottom - pad || v > sc.top + pad) continue;
               const far = (sy + 25) / Math.max(D.y, 0.2); let s = true; for (let k = 0; k < 6; k++) { const p = P[k]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant + Math.max(0, sl[k]) * far < -pad) { s = false; break; } }
               if (s) put(q.sh, e, i, ox, oz, c); } } }
-        for (const im of [...q.lv, q.sh]) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
+        for (const im of q.sh ? [...q.lv, q.sh] : q.lv) { im.visible = im !== q.sh && im.count > 0; for (const [a, w] of [[im.instanceMatrix, 16], [im.instanceColor, 3]]) { a.updateRange.offset = 0; a.updateRange.count = im.count * w; if (im.count) a.needsUpdate = true; } } }
     }
     const prev = out.dyn.afterCam; let tied = false;
     out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car);
-      if (!tied) { tied = true; for (const q of Q) (out.shadowLo || (out.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]); for (let r = root; r; r = r.parent) if (!r.parent) r.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); }
+      if (!tied) { tied = true; for (const q of Q) if (q.sh) (out.shadowLo || (out.shadowLo = [])).push([q.sh, { get visible() { return q.sh.count > 0; }, userData: {} }]); for (let r = root; r; r = r.parent) if (!r.parent) r.traverse((o) => { if (o.isDirectionalLight && o.castShadow) sun = o; }); }
       cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); uC.value.set(cam.position.x, cam.position.z); cam.getWorldDirection(d); let n = 0, ch = false;
       const is = (v) => { if (last[n] !== v) { last[n] = v; ch = true; } n++; }; for (const v of [cam.projectionMatrix.elements[0], cam.projectionMatrix.elements[5]]) is(v);
       if (sun) { const s = sun.shadow.camera; is(Math.round(s.left / 2)); is(Math.round(s.right / 2)); is(Math.round(s.top / 2)); is(Math.round(s.bottom / 2)); is(sun.castShadow); }
@@ -838,7 +892,7 @@
   L.extra = function (k) {
     if (extra0) extra0.call(this, k);
     const { scen, root, out, P, excluded: ex0 } = k, T = API.T; if (!T || !T.def || T.def.id !== 'koror' || P.sea === null || !out.dyn.water) return;
-    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else { bankine(k, false); dovozi(k, false); }   // (NIZKA: no lights, as Zürich's)
+    okna(scen); skale(k); if (!low()) out.kamni7 = kamencki(root); sea(root, out, P); piers(scen, out.sea); play(scen); palms(k); for (const b of blds) house(scen, b); out.skrito7 = skrito(scen); out.grmi9 = grmovje(k); if (API.LOD.tier > 0) { materials(k); gozd(root, out); night(root, out); } else { bankine(k, false); dovozi(k, false); listi(k); }   // (NIZKA: no lights, as Zürich's)
     k.excluded = (x, z) => (ex0 && ex0(x, z)) || bare(x, z) > 0.3 || (API.vrLC && API.vrLC(x, z) === 2);   // (the grass banks the chase camera's files lay after this one: none on the gravel, none in the scrub)
     if (World.ext.vPogledu) World.ext.vPogledu(root, out, out.vPogledu = { own: true, still: true });   // (only the plants and the pieces of the ground in the picture are sent: js/world-chamarel.js inView; the same picture)
   };
