@@ -24,3 +24,9 @@
 - `P2h-mreza-racunalnik-prej-potem.jpg`: enako na računalniku, zgoraj prej, spodaj potem
 - `P2h-koncano-pokonci-prej-potem.jpg`: obvestilo »KONČANO« po nakupu, levo prej (odrezano), desno potem (celo)
 - `P2h-koncano-lezece-prej-potem.jpg`, `P2h-koncano-racunalnik-prej-potem.jpg`: enako, zgoraj prej, spodaj potem
+
+# P20: reli gume s špicami v garaži
+
+- `P20-garaza-izbira.jpg`: izbira »Reli s špicami« v meniju (sličica s špicami) in gume s špicami na avtu
+- `P20-garaza-od-blizu.jpg`: špice na robu kolesa od blizu (izbrani kolesi sta osvetljeni modro)
+- `P20-garaza-menjava.jpg`: menjava koles: špice na gumah na vozičku
