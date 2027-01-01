@@ -7887,11 +7887,11 @@ const Garage3D = (function () {
   // (the opening measured on the shut body, kept with the car until its sheet metal changes (damage, repair))
   function motOdp(cv, o) { let h = 0; for (let i = 1, p = o.p, e = o.outerN * 3; i < e; i += 7) h = (h * 31 + p[i] * 1e4) % 1e9; if (!cv.motOdp || cv.motOdp.h !== h) cv.motOdp = { h, odp: GarazaMotor.odprtina(o) }; return cv.motOdp.odp; }
   // (a car just shown: its file fetched and its opening measured in a quiet moment, so the bonnet opens without a hitch)
-  function motPre(cv) { if (!motOn(cv)) return; GarazaMotor.nalozi(cv.M.id, f => { if (typeof f !== 'function') return; setTimeout(() => { if (cur !== cv || OPN.cv) return; const o = motIn(cv); if (o) motOdp(cv, o); }, 400); }); }
+  function motPre(cv) { if (!motOn(cv)) return; GarazaMotor.nalozi(cv.M.id, () => { setTimeout(() => { if (cur !== cv || OPN.cv) return; const o = motIn(cv); if (o) motOdp(cv, o); }, 400); }); }
   function motBuild(cv, L, g) {
     if (!motOn(cv) || L.old) return false; const id = cv.M.id, W = GarazaMotorji;
-    if (!(id in W)) { GarazaMotor.nalozi(id, f => { const Q = OPN.P.hood; if (typeof f === 'function' && OPN.cv === cv && Q && Q.L === L) { const th = L.th; L.set(0); bayBuild(cv, L); L.set(th); if (BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = Q.k > 0.5; }); } }); return false; }
-    if (typeof W[id] !== 'function') return false; const o = motIn(cv); if (!o) return false;
+    if (!(id in W)) { GarazaMotor.nalozi(id, () => { const Q = OPN.P.hood; if (OPN.cv === cv && Q && Q.L === L) { const th = L.th; L.set(0); bayBuild(cv, L); L.set(th); if (BAY.g) BAY.g.traverse(m => { if (m.isMesh) m.visible = Q.k > 0.5; }); } }); return false; }
+    const o = motIn(cv); if (!o) return false;
     const r = GarazaMotor.sestavi(THREE, Object.assign(o, { odp: motOdp(cv, o), a: cv.M.a, b: -cv.M.b, nacrt: W[id], mat: { rdeca: PM.red, crna: PM.black, krom: PM.chrome, karbon: PM.carbon, barve: BAY.mat || (BAY.mat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x6a6f78, shininess: 45 })) } }));
     if (!r) return false;
     for (const d of r.deli) if (d.obj) { bayHull({ o: d.obj, hs: d.hs }, d.el); d.obj.traverse(m => { if (m.isMesh) { m.userData.bayEl = d.el; if (m.userData.hull) m.castShadow = false; } }); bayMerge(d.obj); }

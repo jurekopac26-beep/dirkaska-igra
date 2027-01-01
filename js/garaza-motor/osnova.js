@@ -13,7 +13,7 @@
   /* ---------- barve obrob delov pod haubo, po oznaki dela (P2k) ----------
      (širina črte in prsta: BAY_OBR v js/garage3d.js) */
   const OBROBA = { barve: { hauba: 0xff3b30, filter_zraka: 0xffd60a, cip: 0xbf5af2, turbo: 0x5ac8fa, akumulator: 0x30d158, vzmeti: 0xff6eb4 } };
-  const CELICA = 0.02, RAZMIK = 0.012, ROB = 1, NAJMANJ = 0.5;   // (celica mreže, razmik do haube in dna, rob odprtine v celicah, najmanjša pomanjšava dela)
+  const CELICA = 0.02, RAZMIK = 0.012, ROB = 1, NAJMANJ = 0.5, OVOJ = 0.15;   // (celica mreže, razmik do haube in dna, rob odprtine v celicah, najmanjša pomanjšava dela, hauba čez boke: sredina toliko nad robom)
   const BARVE = { alu: 0xb4bcc6, alu2: 0x8b939d, siva: 0x5a606a, temna: 0x3a3e46, temna2: 0x2c2f36, guma: 0x26282e, jeklo: 0xc3c8cf, rja: 0xa8886c, modra: 0x2f74ff, rumena: 0xf2c61f, rdeca: 0xd8342a, bela: 0xdfe4e8, oranzna: 0xff7a1a, zelena: 0x2fae62 };
 
   /* ---------- odprtina ---------- */
@@ -61,11 +61,18 @@
     // stolpci z dovolj višine; rob haube (ROB celic) odpade; ostane največji povezani kos
     const S = new Uint8Array(si * sj); for (let i = ROB; i < si - ROB; i++) for (let j = ROB; j < sj - ROB; j++) { const k = i * sj + j; if (T[k] === 9 || F[k] === -9 || T[k] - F[k] <= 0.07) continue; let g = 1; for (let a = -ROB; g && a <= ROB; a++) for (let b = -ROB; g && b <= ROB; b++) if (T[k + a * sj + b] === 9) g = 0; S[k] = g; }
     let best = []; for (let k = 0; k < S.length; k++) { if (S[k] !== 1) continue; const L = [k]; S[k] = 2; for (let i = 0; i < L.length; i++) for (const d of [sj, -sj, 1, -1]) { const q = L[i] + d; if (S[q] === 1) { S[q] = 2; L.push(q); } } if (L.length > best.length) best = L; }
+    // rob karoserije: kjer se zaprta hauba dotika blatnikov (v vsaki vrsti) in maske; nad njim ni nobenega dela (OVOJ: hauba, ki sega čez boke: tam je meja samo ona)
+    const V = new Float32Array(si * sj).fill(-9), rob = new Float32Array(si).fill(9), naprej = hx0 + hx1 > 0; let maska = 9, sred = -9;
+    for (let i = H[0][0]; i + 2 < H[0][1]; i += 3) if (!navzdol(i * 3)) vzorci(p, i * 3, i * 3 + 3, i * 3 + 6, CELICA * 0.5, (x, y, z) => { const k = (Math.round(x * q1) - I0) * sj + Math.round(z * q1) - J0; if (y > V[k]) V[k] = y; });
+    for (let i = 0; i < si; i++) { let a = 0, b = sj - 1; while (a < sj && V[i * sj + a] === -9) a++; while (b > a && V[i * sj + b] === -9) b--; if (a < b) { rob[i] = Math.min(V[i * sj + a], V[i * sj + b]); } }
+    let ov = 0, vr = 0; for (let i = 2; i < si - 2; i++) { const m = V[i * sj - J0]; if (rob[i] === 9 || m === -9) continue; vr++; if (m - rob[i] > OVOJ) ov++; } const ovoj = ov > 0.4 * vr;
+    for (let n = 0; n < si && sred === -9; n++) { sred = V[(naprej ? si - 1 - n : n) * sj - J0]; if (sred > -9) maska = sred; }
+    if (!ovoj) for (let i = 0; i < si; i++) { const d = naprej ? hx1 - (i + I0) * CELICA : (i + I0) * CELICA - hx0, m = Math.min(rob[i], d < 0.14 ? maska : 9) - 0.005; for (let j = 0; j < sj; j++) { const k = i * sj + j; if (T[k] < 9 && T[k] > m) T[k] = m; } }
     const dn = new Float32Array(si * sj).fill(NaN), lo = new Float32Array(si).fill(9), hi = new Float32Array(si).fill(-9); let x0 = 9, x1 = -9, hw = 0, vis = 0;
     for (const k of best) { const i = Math.floor(k / sj), x = (i + I0) * CELICA, z = (k - i * sj + J0) * CELICA; dn[k] = F[k]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (Math.abs(z) > hw) hw = Math.abs(z); if (z < lo[i]) lo[i] = z; if (z > hi[i]) hi[i] = z; if (T[k] - F[k] > vis) vis = T[k] - F[k]; }
     // (celica(i, j): mesto v mreži ali −1 zunaj odprtine; dn: dno, NaN zunaj; st: strop)
     const celica = (i, j) => { i -= I0; j -= J0; if (i < 0 || j < 0 || i >= si || j >= sj) return -1; const k = i * sj + j; return dn[k] === dn[k] ? k : -1; }, naj = (x, z) => celica(Math.round(x * q1), Math.round(z * q1));
-    return { x0, x1, hw, vis, celic: best.length, vsebina, dn, st: T, celica, ce: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : [dn[k], T[k]]; },
+    return { x0, x1, hw, vis, ovoj, maska, rob: (x) => { const i = Math.round(x * q1) - I0; return i < 0 || i >= si || rob[i] === 9 ? null : rob[i]; }, celic: best.length, vsebina, dn, st: T, celica, ce: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : [dn[k], T[k]]; },
       dno: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : dn[k]; }, strop: (x, z) => { const k = naj(x, z || 0); return k < 0 ? null : T[k]; },
       sir: (x) => { const i = Math.round(x * q1) - I0; return i < 0 || i >= si || hi[i] < lo[i] ? 0 : Math.max(0, Math.min(-lo[i], hi[i])); } };
   }
@@ -181,9 +188,10 @@
   }
 
   /* sestavi(THREE, o): o = { id, p, outerN, engN, N, twin, hauba, M (model igre), a (x sprednje osi), b (x zadnje osi), mat, nacrt (funkcija vozila) }
+     (nacrt null: samodejni motor)
      vrne { g: THREE.Group (deli s klikom z userData.bayEl, vse drugo z userData.bayDec), skrij: [začetki trikotnikov modela], odp, deli, opozorila } ali null (vozilo nima svojega motorja) */
   function sestavi(THREE, o) {
-    if (typeof o.nacrt !== 'function') return null;
+    const nacrt = typeof o.nacrt === 'function' ? o.nacrt : PRIVZETO(o.id);
     let odp = o.odp || odprtina(o), ohrani = false; const g = new THREE.Group(), R = risalnik(THREE), deli = [], opozorila = [], vrsta = (o.M && o.M.sndP && o.M.sndP.kind) || (o.M && o.M.snd && o.M.snd.kind) || null;
     let zas = odp.dn.slice();   // (dno z že postavljenimi deli)
     const cel = (x) => Math.round(x / CELICA);
@@ -263,12 +271,17 @@
       samodejno: (c) => samodejno(M, c || {}, deli)
     };
     function notri(x, y, z, r) { let c = odp.ce(x, z); if (!c || odp.sir(x) < Math.abs(z) + r) { x = Math.max(odp.x0 + r + 0.02, Math.min(odp.x1 - r - 0.02, x)); const s = Math.max(0, sirMin(x, r + 0.01) - r - 0.02); z = Math.max(-s, Math.min(s, z)); c = odp.ce(x, z); } if (!c) return [x, y, z]; return [x, Math.max(c[0] + r, Math.min(c[1] - r - RAZMIK, y)), z]; }
-    try { o.nacrt(M); } catch (e) { opozorila.push('napaka v datoteki vozila: ' + (e && e.message)); if (W.console) W.console.warn('garaza-motor ' + o.id + ': ' + (e && e.message)); }
+    try { nacrt(M); } catch (e) { opozorila.push('napaka v datoteki vozila: ' + (e && e.message)); if (W.console) W.console.warn('garaza-motor ' + o.id + ': ' + (e && e.message)); }
     if (!g.children.length && !R.P.length) return null;
     if (R.P.length) { const q = mreze(R); q.userData.bayDec = true; q.receiveShadow = true; q.raycast = () => { }; g.add(q); }
     const skrij = []; if (!ohrani) for (const k of odp.vsebina) for (const i of k.r) skrij.push(i);
     return { g, skrij, odp, deli, opozorila };
   }
+
+  /* ---------- vozilo brez svojega načrta (null): samodejni motor njegove vrste v izmerjeni odprtini ----------
+     RAZTEG: [dolžina, višina, širina] motorja tam, kjer je odprtina kratka, nizka ali ozka */
+  const RAZTEG = { modras: [0.5, 0.9, 1], zmaj: [0.5, 0.9, 1], bizon: [0.5, 0.9, 1], blisk: [0.85, 0.6, 0.8], kamen: [0.85, 0.6, 0.8], srsen: [1, 0.5, 0.6], pescenjak: [1, 0.5, 0.6], strelica: [0.7, 0.7, 0.7] };
+  const PRIVZETO = (id) => (M) => { M.samodejno(RAZTEG[id] ? { motor: { raztegni: RAZTEG[id] } } : {}); };
 
   /* ---------- samodejna postavitev: dober začetek za vsako vozilo; vsak del se lahko prepiše ali izpusti (null) ----------
      c = { motor: { vrsta, barva, precno, s, x, z … }, hladilnik, filter, turbo (ali polje več turbin), akumulator, cip, vzmeti, zavora, varovalke, posoda, cevi: false } */
