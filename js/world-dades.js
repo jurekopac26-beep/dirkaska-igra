@@ -140,10 +140,11 @@
     float w0 = clamp( vSteep - 1.0, 0.0, 1.0 ), pk = smoothstep( 0.15, 0.7, w0 + ( a.a - 0.45 ) * 0.6 * min( 1.0, 4.0 * w0 * ( 1.0 - w0 ) ) );` : ''}
     float k = smoothstep( 0.9, 0.7, dN.y + ( b.a - 0.5 ) * 0.22 ) * ( 1.0 - gn ); k = smoothstep( 0.34, 0.66, k + ( mix( s.a, c.a, 0.4 ) - 0.5 ) * 0.5 );
     vec3 g = mix( ( 0.42 + 1.4 * a.r ) * ( 0.7 + 0.72 * b.r ) * mix( vec3( 1.07, 0.95, 0.88 ), vec3( 0.95, 1.02, 1.08 ), a.a ), vec3( 0.66 + 0.5 * a.r + 0.3 * b.r ), gn );
+    float fs = smoothstep( 0.46, 0.68, b.a + ( a.a - 0.5 ) * 0.35 ) * ( 1.0 - gn ); g = mix( g, vec3( 0.9 + 0.3 * a.r + 0.06 * b.r ), fs * 0.72 );
     vec3 f = ( 0.34 + 1.56 * s.r ) * ( 0.6 + 0.95 * c.r ) * mix( vec3( 1.06, 0.93, 0.86 ), vec3( 1.0, 1.01, 1.02 ), s.a );
     ${edge ? 'g = mix( g, vec3( 0.62 + 0.3 * a.r + 0.52 * d.r ), pk ); k *= 1.0 - pk;' : ''}
     diffuseColor.rgb *= vColor * mix( g, f, k );
-    vec2 ra = ( a.gb - 0.5 ) * 2.0 + ( b.gb - 0.5 ) * 0.9, rs = ( s.gb - 0.5 ) * 2.0 + ( c.gb - 0.5 ) * 1.1;
+    vec2 ra = ( a.gb - 0.5 ) * 2.0 * ( 1.0 - 0.7 * fs ) + ( b.gb - 0.5 ) * 0.9, rs = ( s.gb - 0.5 ) * 2.0 + ( c.gb - 0.5 ) * 1.1;
     ${edge ? 'ra = mix( ra, ( d.gb - 0.5 ) * 1.2, pk );' : ''}
     pkE = mix( dot( ra, dL.xz ) * ( 1.0 - 0.85 * gn ), dot( rs, vec2( mix( dL.x, dL.z, kx ), dL.y ) ), k ) * 0.95; }
 `;
@@ -210,13 +211,18 @@
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return (dA2Tex = t);
   }
   function dTreeGeo(kind) {   // unit plants (height 1; the instances scale and tint them): 0 a poplar (a tall narrow column of a crown on a pale trunk),
-    // 1 a walnut (a broad round crown of three clumps), 2 a date palm (a ringed trunk, a crown of arching fronds), 3 a shrub of the steppe (a low
-    // grey-green mound), 4 an almond or a fig (a small open crown), 5 a tamarisk on the river's banks (a feathery grey-green clump)
+    // 1 a walnut (a broad round crown of three clumps), 2 a date palm (a ringed trunk, a crown of arching fronds), 3 a shrub of the steppe (a cushion
+    // of thin dry stems), 6 a tuft of it (dry grass, wormwood); both in the instance's colour (hueS), 4 an almond or a fig (a small open crown), 5 a tamarisk on the river's banks (a feathery grey-green clump)
     const g = new GB(), R = rng(960 + kind), rs = API.ROCK_SMOOTH, frond = (cx, cy, cz, a, L, lift, droop, w, col, tip) => {
       const ux = Math.cos(a), uz = Math.sin(a), px = -uz * w, pz = ux * w, m = [cx + ux * L * 0.55, cy + lift, cz + uz * L * 0.55], e = [cx + ux * L, cy + lift - droop, cz + uz * L];
       const b = [cx, cy, cz], l1 = [m[0] + px, m[1], m[2] + pz], r1 = [m[0] - px, m[1], m[2] - pz], up = [cx, cy + 1, cz], dn = [cx, cy - 1, cz];
       g.triO(b, l1, m, col, dn, col, col); g.triO(b, m, l1, col, up, col, col); g.triO(b, m, r1, col, dn, col, col); g.triO(b, r1, m, col, up, col, col);
       g.triO(l1, e, m, col, dn, tip, col); g.triO(l1, m, e, col, up, col, tip); g.triO(m, e, r1, col, dn, tip, col); g.triO(m, r1, e, col, up, col, tip); };
+    const nrm = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const stems = (n, low, r0, w, foot, tip) => {   // stems and leaves from the plant's middle outwards over half a ball, one triangle each, seen from both sides and lit as the ground (low: how far down the lowest lie)
+      for (let k = 0; k < n; k++) { const t = k * 2.39996 + R() * 0.7, e = 1 - low * (k + 0.5) / n, c = Math.sqrt(1 - e * e), ct = Math.cos(t), st = Math.sin(t), l = 0.5 * (0.78 + 0.44 * R()), p = R() * TAU, v = w * (0.7 + 0.6 * R()), q = 0.8 + 0.4 * R(), N = nrm(ct * c * 0.9, 1, st * c * 0.9);
+        const P = (f, o) => { const u = Math.cos(p) * o, z = Math.sin(p) * o; return [ct * c * l * f - st * u - e * ct * z, (e * l * f + c * z) * 2, st * c * l * f + ct * u - e * st * z]; };
+        g.tri(P(r0, v), P(r0, -v), P(1, 0), foot, foot, tip.map(a => a * q)); for (let j = 0; j < 9; j++) g.N[g.N.length - 9 + j] = N[j % 3]; } };
     if (kind === 0) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.022, 0.3, 4, [0.72, 0.7, 0.62], null, 0.016);
       ico(g, 0, 0.6, 0, 0.13, 3.4, [0.3, 0.42, 0.16], R, 0.25); ico(g, 0.03, 0.78, 0.02, 0.1, 2.4, [0.36, 0.48, 0.19], R, 0.3);
@@ -228,7 +234,11 @@
       API.ROCK_SMOOTH = false; cyl(g, 0, -0.02, 0, 0.032, 0.84, 5, [0.5, 0.42, 0.32], null, 0.026);
       for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + R() * 0.4; frond(0, 0.86, 0, a, 0.4 + R() * 0.1, 0.06, 0.24, 0.045, k % 2 ? [0.3, 0.4, 0.18] : [0.36, 0.44, 0.2], [0.5, 0.5, 0.3]); }
     } else if (kind === 3) {
-      API.ROCK_SMOOTH = true; ico(g, 0, 0.4, 0, 0.55, 0.75, [0.46, 0.46, 0.3], R, 0.4); ico(g, 0.3, 0.3, 0.15, 0.32, 0.8, [0.52, 0.5, 0.34], R, 0.4);
+      const M = 6, D = [0.42, 0.4, 0.36], C = [0.62, 0.6, 0.56], at = (k) => { const t = k / M * TAU, r = 0.33 + 0.07 * Math.sin(k * 2.3); return [Math.cos(t) * r, -0.15, Math.sin(t) * r]; }, n = (p) => nrm(p[0] * 2.4, 0.7, p[2] * 2.4);
+      for (let k = 0; k < M; k++) { const a = at(k), b = at((k + 1) % M); g.triON([0, 0.66, 0], a, b, [0, 1, 0], n(a), n(b), [0, 0, 0], C, D, D); }
+      stems(LOD.tier === 0 ? 16 : 28, 0.95, 0.5, 0.1, [0.7, 0.68, 0.62], [1.12, 1.1, 1.05]);
+    } else if (kind === 6) {
+      stems(10, 0.8, 0.06, 0.07, [0.6, 0.57, 0.52], [1.12, 1.1, 1.05]);
     } else if (kind === 4) {
       API.ROCK_SMOOTH = true; cyl(g, 0, -0.02, 0, 0.04, 0.45, 4, [0.4, 0.33, 0.27], null, 0.025);
       ico(g, 0, 0.66, 0, 0.36, 0.5, [0.38, 0.46, 0.2], R, 0.45); ico(g, 0.2, 0.6, -0.1, 0.22, 0.6, [0.42, 0.5, 0.24], R, 0.45);
@@ -392,7 +402,7 @@
        the wall's coping, then the bank (120 m chunks, culled) ---- */
     const Pt = (i, o, y) => [T.px[i] + T.nx[i] * o, T.hy[i] + y, T.pz[i] + T.nz[i] * o];
     const aMat = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true }); out.asphaltMat = aMat;
-    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = dGroundMat(1), wallG = [];   // (gMat: the verges, the terrain's own ground with gravel next to the asphalt; wallG: each chunk's masonry, the walls' and the parapets')
+    const lMat = new THREE.MeshLambertMaterial({ vertexColors: true }), gMat = dGroundMat(1), wallG = [], vergeG = [];   // (gMat: the verges, the terrain's own ground with gravel next to the asphalt; wallG: each chunk's masonry, the walls' and the parapets')
     const addM = (g, mat, cast) => { if (g.empty) return null; const m = new THREE.Mesh(g.geometry(), mat); m.receiveShadow = true; m.castShadow = !!cast; m.matrixAutoUpdate = false; root.add(m); return m; };
     const sw = 0.5;
     const dr = [new Array(N).fill(null), new Array(N).fill(null)];   // the walls over a drop without a leg below (as bk's): the rock leans out from under the masonry down to where it meets the ground
@@ -484,7 +494,7 @@
             if (!wi !== !wj) wSide(gw, wi ? i : j, si, wi ? 1 : -1);   // (a wall's end: its side closed back into the hill)
           }
         }
-        addM(gr, aMat); addM(gl, lMat); wallG.push(gw); const gm = addM(gv, gMat); while (vS.length < gv.P.length / 3) vS.push(1); if (gm) gm.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(vS, 1));
+        addM(gr, aMat); addM(gl, lMat); wallG.push(gw); vergeG.push([gv, vS]);
       }
       const gq = new GB(true), gw2 = new GB(), uM = Math.round(w * 2 / 0.8) / 16, W1 = [1, 1, 1];   // chequered start and finish lines, a white line at each checkpoint
       for (const s0 of [sStart, sFin]) { const a = atSf(s0 - 0.8, -w), b = atSf(s0 - 0.8, w), c = atSf(s0 + 0.8, w), d = atSf(s0 + 0.8, -w), y = (p) => T.hy[p[3]] + 0.045;
@@ -672,8 +682,11 @@
     /* ---- the plants (instanced per 96 m chunk): the river's green strip (rows of poplars, walnuts, almonds and figs, a few palms, tamarisks on its
        banks); on the steppe and the shrubland sparse low shrubs, none on the rock and the cliffs ---- */
     const tMatT = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true }), cut);
-    const tk = [0, 1, 2, 3, 4, 5].map(k => new IChunks(dTreeGeo(k), tMatT, 96));
+    const tMatB = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), cut), cutB = tMatB.onBeforeCompile;
+    tMatB.onBeforeCompile = (sh, r) => { cutB.call(tMatB, sh, r); sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader; }; tMatB.customProgramCacheKey = () => 'ouCut|dadesB';
+    const tk = [0, 1, 2, 3, 4, 5, 6].map(k => new IChunks(dTreeGeo(k), k === 3 || k === 6 ? tMatB : tMatT, k === 6 && LOD.tier > 0 ? 64 : 96));
     let nTrees = 0, nShrubs = 0;
+    const hueS = (r, v) => { const h = r < 0.42 ? [0.56, 0.42, 0.26] : r < 0.64 ? [0.67, 0.53, 0.34] : r < 0.86 ? [0.43, 0.39, 0.24] : [0.33, 0.32, 0.19]; return h.map(a => a * v); };   // (the photos' slopes: most shrubs dry, khaki and straw, fewer olive, a few dark green)
     {
       const G = P.G, Lt = VRC * VRT, maxT = Math.round(60000 * dens), RT = rng(4741), SP = 4 / Math.sqrt(dens);
       grid: for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -698,13 +711,26 @@
           else if (sp === 2) { hgt = 7 + r4 * 6; wid = hgt * 0.8; col = [1, 1, 0.95]; }
           else if (sp === 4) { hgt = 4 + r4 * 2.5; wid = hgt * 1.1; col = [0.95 + r2 * 0.12, 1, 0.92]; }
           else if (sp === 5) { hgt = 2.5 + r4 * 2; wid = 2.6 + r2 * 2; col = [0.95 + r3 * 0.1, 1, 0.95]; }
-          else { hgt = 0.5 + r4 * 0.7; wid = 0.8 + r2 * 1.1; col = [0.92 + r3 * 0.16, 0.95 + r4 * 0.1, 0.9]; nShrubs++; }
+          else { hgt = 0.5 + r4 * 0.7; wid = 0.8 + r2 * 1.1; col = hueS((r3 * 7.3) % 1, 0.88 + r4 * 0.24); nShrubs++; }
           tk[sp].add(x, y - 0.12, z, r1 * 70, wid, hgt, col);
           if (++nTrees >= maxT) break grid;
         }
       }
     }
-    tk.forEach((t, k) => t.addTo(root, LOD.tier > 0 || k !== 3));   // (NIZKA: the low shrubs cast no shadow)
+    {   // the steppe's low growth by the road, in clumps: tussocks of dry grass, cushions of wormwood, here and there a shrub (the photos of the slopes between the legs)
+      const RG = rng(4801), few = LOD.tier === 0;
+      for (let s = 2; s < T.len - 2; s += few ? 3.6 : 1.5) for (const side of [-1, 1]) {
+        const far = RG() < 0.4, r1 = RG(), r2 = RG(), r3 = RG(), n = 2 + Math.floor(RG() * 5), [x, z] = onSide(s, side, far ? 13 + r1 * 42 : 0.9 + 13 * Math.pow(r1, 1.2)), dd = vrNear(x, z).dd, c = vrLC(x, z);
+        if (dd < 0.8 || c === 1 || c === 5 || c === 6 || (c === 3 && r2 < 0.6) || (c === 4 && r2 < 0.4) || excluded(x, z) || onFace(x, z) || rivNear(x, z).d < 7) continue;
+        const sl = caSlope(x, z); if (sl > 1.15 || (sl > 0.8 && r3 < 0.6)) continue;
+        const rad = Math.min(2.4, dd - 0.35);
+        for (let k = 0; k < n; k++) { const a = RG() * TAU, q = rad * Math.sqrt(RG()), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, e = RG(), h = RG(), o = (r2 + 0.5 * RG()) % 1, v = 0.88 + 0.24 * RG();   // (a clump is mostly of one kind)
+          if (q > 0.6 && onFace(px, pz)) continue;
+          if (k < (r3 < 0.25 ? 3 : r3 < 0.6 ? 1 : 0)) { tk[3].add(px, caGround(px, pz) - 0.05, pz, a * 7, 0.7 + e * 0.8, 0.45 + e * 0.35 + h * 0.3, hueS(o, v)); nShrubs++; continue; }
+          tk[6].add(px, caGround(px, pz) - 0.03, pz, a * 7, 0.4 + 0.45 * e, 0.28 + 0.3 * h, hueS(o * 0.8, v * 1.05)); }
+      }
+    }
+    tk.forEach((t, k) => t.addTo(root, k !== 6 && (LOD.tier > 0 || k !== 3)));   // (the tufts cast no shadow, on NIZKA the shrubs neither)
 
     /* ---- the stones and the rock: stones strewn on the steppe by the road, blocks at the foot of the cuts, ledges of the bedrock breaking out of the
        slopes (the photos between the legs of the hairpins and across the gorge: red-brown and pinkish beds, stepped, split by cracks) ---- */
@@ -729,24 +755,24 @@
       const RO = rng(4791), outG = [], bedC = [[0.66, 0.44, 0.32], [0.7, 0.5, 0.37], [0.6, 0.4, 0.3], [0.76, 0.57, 0.43]];
       const ledge = (x, z, L, nb, hb) => {
         const e = 1.5, gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), sl = Math.hypot(gx, gz); if (sl < 0.5) return;
-        const dx = -gx / sl, dz = -gz / sl, k = Math.floor(vrNear(x, z).i / 60), g = outG[k] || (outG[k] = new GB(true)), yc = caGround(x, z), dip = (RO() - 0.5) * 0.2, c0 = bedC[Math.floor(RO() * 4)];
+        const dx = -gx / sl, dz = -gz / sl, k = Math.floor(vrNear(x, z).i / 60), g = LOD.tier ? outG[k] || (outG[k] = new GB(true)) : vergeG[k][0], yc = caGround(x, z), dip = (RO() - 0.5) * 0.2, c0 = bedC[Math.floor(RO() * 4)];
         const X = (u, o) => x - dz * u + dx * o, Z = (u, o) => z + dx * u + dz * o, G = (u, o) => caGround(X(u, o), Z(u, o)), uv = (p) => [p[0] / 10, -p[2] / 10];
         const n = Math.max(4, Math.round(L / (0.6 + hb))), us = [];
-        for (let j = 0; j <= n; j++) { const inn = j > 0 && j < n, u = (j / n - 0.5 + (inn ? (RO() - 0.5) * 0.6 / n : 0)) * L; us.push(u); if (inn && RO() < 0.45) us.push(u + 0.12); }
+        for (let j = 0; j <= n; j++) { const inn = j > 0 && j < n, u = (j / n - 0.5 + (inn ? (RO() - 0.5) * 0.6 / n : 0)) * L; us.push(u); if (inn && RO() < 0.22) us.push(u + 0.12); }
         let yb = 0, prev = null;
         for (let b = 0; b < nb; b++) {
           const h = hb * (0.65 + RO() * 0.7), hard = RO() < 0.55, hw = 0.5 - 0.05 * b - RO() * 0.06, off = (RO() - 0.5) * 0.1 * b, bc = vary(c0, RO, 0.05).map(c => c * (hard ? 1.05 : 0.92)); yb += h;
           const row = us.map((u, j) => {
             const t = (u / L - off) / hw, env = Math.sqrt(Math.max(0, 1 - t * t)), y = yc + yb + dip * u + (RO() - 0.5) * h * 0.2 - 0.08 * (1 - env);
-            let o = (G(u, 0) - y) / sl, p = h / sl * (hard ? 1.1 : 0.75) * env * (0.45 + RO() * 0.8); for (let q = 0; q < 3; q++) o += clamp((G(u, o) - y) / sl, -1.5, 1.5);
+            let o = (G(u, 0) - y) / sl, p = h / sl * (hard ? 1.1 : 0.75) * env * (0.62 + RO() * 0.5); for (let q = 0; q < 3; q++) o += clamp((G(u, o) - y) / sl, -1.5, 1.5);
             const drop = y - G(u, o + p), nr = vrNear(X(u, o + p), Z(u, o + p)).dd; if (drop > 2.2 * h) p *= 2.2 * h / drop; if (nr < 1.5 || onFace(X(u, o + p), Z(u, o + p))) p = 0;
-            const f = o + p + 0.15 * h * env, on = prev && f < prev[j].o + prev[j].p - 0.05, q = 0.94 + RO() * 0.12, yg = G(u, f), x0 = X(u, o), z0 = Z(u, o);
-            return { o, p, y, A: [X(u, o + p), y, Z(u, o + p)], F: [X(u, f), on ? Math.max(prev[j].y - 0.06, yg - 0.15) : yg - 0.15, Z(u, f)], E: [X(u, o - 0.6), y + 0.1, Z(u, o - 0.6)], c: bc.map(v => v * q), ct: dGCol(x0, z0).map((v, n) => lerp(v, bc[n], 0.4)) };
+            const f = o + p + 0.7 * h * env, on = prev && f < prev[j].o + prev[j].p - 0.05, q = 0.94 + RO() * 0.12, yg = G(u, f), x0 = X(u, o), z0 = Z(u, o);
+            return { o, p, y, A: [X(u, o + p), y, Z(u, o + p)], F: [X(u, f), on ? Math.max(prev[j].y - 0.06, yg - 0.15) : yg - 0.15, Z(u, f)], E: [X(u, o - 0.6), y + 0.1, Z(u, o - 0.6)], c: dGCol(x0, z0).map((v, n) => lerp(v, bc[n], 0.5) * q), ct: dGCol(x0, z0).map((v, n) => lerp(v, bc[n], 0.25)) };
           });
           for (let j = 0; j + 1 < row.length; j++) {
             const P = row[j], Q = row[j + 1]; if (P.p < 0.04 && Q.p < 0.04) continue;
             const um = (us[j] + us[j + 1]) / 2, om = Math.min(P.o, Q.o) - 0.4, I = [X(um, om), Math.min(P.y, Q.y) - h * 0.5, Z(um, om)], U = [uv(P.A), uv(Q.A), uv(Q.F), uv(P.F)];
-            g.quadO(P.A, Q.A, Q.F, P.F, null, I, U, [P.c, Q.c, Q.c.map(v => v * 0.84), P.c.map(v => v * 0.84)]);
+            g.quadO(P.A, Q.A, Q.F, P.F, null, I, U, [P.c, Q.c, Q.c.map(v => v * 0.93), P.c.map(v => v * 0.93)]);
             g.quadO(P.A, Q.A, Q.E, P.E, null, I, [U[0], U[1], uv(Q.E), uv(P.E)], [P.c, Q.c, Q.ct, P.ct]);
           }
           prev = row;
@@ -756,13 +782,14 @@
         if (RO() < 0.25) continue;
         const far = RO() < 0.4, [x, z] = onSide(s, side, far ? 34 + RO() * 80 : 4.5 + Math.pow(RO(), 1.3) * 30), big = far && RO() < 0.6;
         if (excluded(x, z) || onFace(x, z) || vrNear(x, z).dd < 3.5 || rivNear(x, z).d < 9 || vrDist(x, z) > LOD.cap(110)) continue;
-        const sl = caSlope(x, z); if (sl < 0.55) continue;
+        const sl = caSlope(x, z); if (sl < 0.42 || sl > 0.88) continue;
         if (big) ledge(x, z, 13 + RO() * 13, 2 + Math.floor(RO() * 3), 1 + RO() * 0.9); else ledge(x, z, 5 + RO() * 8, 1 + Math.floor(RO() * 3), 0.5 + RO() * 0.7);
       }
       for (const g of outG) { const m = g && addM(g, tMat, true); if (m) { m.userData.noAO = true; m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(new Float32Array(g.P.length / 3).fill(1), 1)); } }
     }
     const FAR = API.irFar ? API.irFar(dFarCol) : null; if (FAR) { FAR.mesh.visible = false; root.add(FAR.mesh); out.dyn.irFar = FAR; }   // (hidden until the first World.update)
     const sceneryGroup = new THREE.Group(); root.add(sceneryGroup);
+    for (const [g, v] of vergeG) { const m = addM(g, gMat); if (m) { const a = new Float32Array(g.P.length / 3).fill(1); a.set(v); m.geometry.setAttribute('steep', new THREE.Float32BufferAttribute(a, 1)); } }   // (the verges; on NIZKA the rock ledges are in them)
     for (const g of wallG) { const m = addM(g, wMat, true); if (m) m.userData.noAO = true; }   // (no shared contact strip on the faces: the rubble at their foot has its own shade)
     scen.addTo(sceneryGroup, matV, true, true);
     const bm = addM(ban, new THREE.MeshLambertMaterial({ map: dAtlas(cpAlt, fmtAlt(T.altAt(T.hy[T.finishIdx]))), side: THREE.FrontSide }), true); if (bm) bm.castShadow = false;
