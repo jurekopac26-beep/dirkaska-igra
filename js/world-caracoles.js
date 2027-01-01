@@ -303,13 +303,14 @@
     m.onBeforeCompile = (sh, r) => { ob.call(m, sh, r); sh.uniforms.caGr = { value: caGrusTex() };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaG;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec2 w = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;' +
         ' vCaG = vec3( w / 8.2 + 0.35 * vec2( sin( w.x * 0.021 + w.y * 0.013 ) + sin( w.y * 0.037 ), sin( w.y * 0.019 - w.x * 0.011 ) + sin( w.x * 0.041 ) ),' +   // (bent a little, so that the tiles do not stand in rows)
-        ' 0.8 + 0.1 * ( sin( w.x * 0.083 + 2.0 * sin( w.y * 0.031 ) ) + sin( w.y * 0.097 + 2.0 * sin( w.x * 0.027 ) ) ) ); }');
+        ' 0.8 + 0.1 * ( sin( w.x * 0.083 + 2.0 * sin( w.y * 0.031 ) ) + sin( w.y * 0.097 + 2.0 * sin( w.x * 0.027 ) ) ) );' +
+        ' vCaG.z *= smoothstep( 0.38, 0.62, abs( normalize( mat3( modelMatrix ) * normal ).y ) ); }');   // (laid from above: on a wall or a cliff the stones would be drawn out into stripes)
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCaG;\nuniform sampler2D caGr;').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 g = texture2D( caGr, vCaG.xy ).rgb;' +
         ' float f = vCaG.z * ( 1.0 - ' + W + ' )' + (st ? ' * ( 1.0 - 0.75 * ' + st + ' )' : '') + ';' +
         ' diffuseColor.rgb *= mix( vec3( 1.0 ), 2.0 * g.r * ( 1.0 + ( g.b - 0.5 ) * vec3( 0.12, 0.0, -0.1 ) ), f );\n#if NUM_DIR_LIGHTS > 0\n' +
         ' vec3 l = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; float o = length( l.xz );' +
         ' ' + E + ' += ( g.g - texture2D( caGr, vCaG.xy + l.xz / max( o, 1e-3 ) * 0.006 ).g ) * 1.5 * min( o / max( l.y, 0.2 ), 2.0 ) * f;\n#endif\n}'); };
-    m.customProgramCacheKey = () => 'caGrus2' + k;
+    m.customProgramCacheKey = () => 'caGrus3' + k;
     return m;
   }
   // the verge's gravel picture, this track's own copy, with the mean colour that is left of it on the screen: the verge's shader takes only its light and dark
@@ -402,11 +403,12 @@
         for (let q = 0; q < n; q++) {
           const o = (t + q) * 9;
           if (sop || NAS && !visoko) {   // a blade: from the tuft's foot out over its rim, its lit side up (the camera is above it; here also the low shrubs' six broad sprays, smooth brown eggs before)
-            const f = (q + 0.35 * Math.sin(ax * 7.1 + q * 2.3)) / n * TAU, dx = Math.cos(f), dz = Math.sin(f), h = (ay - by) * (0.8 + 0.2 * Math.sin(az * 5.3 + q * 1.7)) * (NAS && sop ? 1.25 : 1), w = R * (sop ? NAS ? 0.36 : 0.3 : 0.5), rr = R * (NAS && sop ? 1.3 : 0.95);
+            const f = (q + 0.35 * Math.sin(ax * 7.1 + q * 2.3)) / n * TAU, dx = Math.cos(f), dz = Math.sin(f), h = (ay - by) * (0.8 + 0.2 * Math.sin(az * 5.3 + q * 1.7)) * (NAS && sop ? 1.25 : 1), w = R * (sop ? NAS ? 0.36 : 0.3 : NAS ? 0.34 : 0.5), rr = R * (NAS && sop ? 1.3 : NAS ? 0.85 + 0.25 * Math.sin(az * 3.7 + q * 2.9) : 0.95), te = NAS && zel ? 0.74 : 1;   // (te: a low shrub is darker than the grass)
+           
             const V = [cx - dx * R * 0.1 + dz * w, by, cz - dz * R * 0.1 - dx * w, cx - dx * R * 0.1 - dz * w, by, cz - dz * R * 0.1 + dx * w, cx + dx * rr, by + h, cz + dz * rr];
-            const lo = NAS ? [r * 0.5, gr * 0.56, bl * 0.56] : [r * 0.72, gr * 0.72, bl * 0.72], hi = [r, gr, bl];
+            const lo = NAS ? [r * 0.5 * te, gr * 0.56 * te, bl * 0.56 * te] : [r * 0.72, gr * 0.72, bl * 0.72], hi = [r * te, gr * te, bl * te];
             for (let k = 0; k < 9; k++) { p[o + k] = V[k]; c[o + k] = (k < 6 ? lo : hi)[k % 3]; }
-            for (let k = 0; k < 9; k += 3) { N.array[o + k] = -dx * 0.3; N.array[o + k + 1] = 0.95; N.array[o + k + 2] = -dz * 0.3; caIzmera(c, o + k, 0x60584d, NAS ? sop ? 0.8 : 0.45 : 0.6); }
+            for (let k = 0; k < 9; k += 3) { N.array[o + k] = -dx * 0.3; N.array[o + k + 1] = 0.95; N.array[o + k + 2] = -dz * 0.3; caIzmera(c, o + k, NAS && zel ? 0x5f6049 : 0x60584d, NAS ? sop ? 0.8 : 0.85 : 0.6); }
           } else for (let k = 0; k < 9; k += 3) {
             const vrh = p[o + k + 1] === ay, nx = vrh ? 0 : (p[o + k] - cx) / R, nz = vrh ? 0 : (p[o + k + 2] - cz) / R, l = Math.hypot(nx, 0.8, nz);
             N.array[o + k] = nx / l; N.array[o + k + 1] = 0.8 / l; N.array[o + k + 2] = nz / l;   // (rounded, no longer a pyramid)
@@ -1266,13 +1268,13 @@
       const RV = rng(2971), rockC = [[0.5, 0.475, 0.435], [0.49, 0.44, 0.39], [0.53, 0.49, 0.43], [0.42, 0.4, 0.38], [0.47, 0.45, 0.425]];   // (the grey-brown of the ground beside the road, Sentinel-2; rust and ochre only a touch)
       const walls = ((window.ZIVICE || {})[def.id] || []).map(r => r[2]);   // (the walls beside the road, js/data/zivice.js: no boulder comes out through one)
       const inWall = (x, z, r) => walls.some(w => { for (let k = 0; k + 3 < w.length; k += 2) { const dx = w[k + 2] - w[k], dz = w[k + 3] - w[k + 1], u = Math.max(0, Math.min(1, ((x - w[k]) * dx + (z - w[k + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - w[k] - u * dx, z - w[k + 1] - u * dz) < r) return true; } return false; });
-      const naTla = (c, x, z) => { caIzmera(c, 0, caGCol(x, z).map((v, m) => v * [0.97, 1, 1.05][m]), 0.7); return c; };   // (a rock is of the slope it fell from: the ground's hue, a touch greyer; it stood out as a brown ball)
+      const naTla = (c, x, z, k) => { caIzmera(c, 0, caGCol(x, z).map((v, m) => v * [0.95, 1, 1.07][m]), 0.8); return c.map(v => v * k); };   // (a rock is of the slope it fell from: the ground's hue, a touch greyer; it stood out as a brown ball)
       const lowAt = (x, z, r) => { let y = caGround(x, z); for (let k = 0; k < 8; k++) for (const q of [0.55, 1.05]) y = Math.min(y, caGround(x + Math.cos(k * PI / 4) * r * q, z + Math.sin(k * PI / 4) * r * q)); return y; };   // (the lowest ground under a rock of that radius)
       for (let s = 10; s < T.len - 10; s += 6) for (const side of [-1, 1]) {   // at the foot of the cuts and out on the scree
         const i = T.idx(s); if (galAt[i] || RV() > 0.36) continue;
         const o = 1.6 + Math.pow(RV(), 1.5) * 40, [x, z] = onSide(s, side, o), sz = 0.4 + RV() * 1.3; if (API.vrNear(x, z).dd < sz + 0.6 || excluded(x, z, true) || API.vrWater(x, z).e > -3) continue;
         const y = lowAt(x, z, sz), sl = caSlope(x, z); if (sl < 0.3 && API.vrLC(x, z) !== 0) continue;
-        const g = scen.get(x, z), col = naTla(vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12), x, z);
+        const g = scen.get(x, z), col = naTla(vary(rockC[Math.floor(RV() * rockC.length)], RV, 0.12), x, z, 0.82);
         blok(inWall(x, z, sz * 1.3 + 0.3) || excluded(x, z) ? new GB() : g, x, y + sz * 0.38, z, sz * 1.2, sz, sz, RV() * TAU, col, RV, 0.32, gr0);
       }
       for (let s = 16; s < T.len - 16; s += 16) for (const side of [-1, 1]) {   // crags where the slope is steep
@@ -1283,7 +1285,7 @@
         for (let q = 0; q < n; q++) { const r0 = 2 + RV() * 3.8, qx = x + (RV() - 0.5) * 8, qz = z + (RV() - 0.5) * 8, qy = caGround(qx, qz); if (API.vrNear(qx, qz).dd < r0 + 1) continue;
           // (its foot on the lowest ground under it: on a steep slope it stood out in the air below; as high as the slope needs, so that it comes out of it; on a cliff none)
           const lo = lowAt(qx, qz, r0), dh = qy - lo, ry = Math.max(r0 * (0.8 + RV() * 0.8), dh + r0 * 0.45), rz = r0 * (0.7 + RV() * 0.4);
-          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, naTla(vary(b0, RV, 0.08), qx, qz), RV, 0.35, gr0); }
+          blok(dh > r0 * 1.5 || excluded(x, z) || excluded(qx, qz) ? new GB() : g, qx, lo + ry * 0.4 - r0 * 0.12, qz, r0, ry, rz, RV() * TAU, naTla(vary(b0, RV, 0.08), qx, qz, 0.7), RV, 0.35, gr0); }
       }
     }
 
