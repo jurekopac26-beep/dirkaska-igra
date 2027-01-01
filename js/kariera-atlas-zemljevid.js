@@ -181,6 +181,7 @@
   function tik(rok) {   // one slice of the world's making: short while the menu rests, longer when the open map waits for it
     tikT = tikI = 0; const s = S; if (!s || !s.g) return;
     const caka = !!(R && !R.s); if (!caka && !mirno()) return;   // (straza goes on with it)
+    if (caka && !stoji()) return nadaljuj(40);   // (the still picture first, whole on the screen: a step of the world, its graphics context above all, can hold a slow machine for a second)
     const t0 = performance.now(), B = caka ? 20 : Math.max(Math.min(6, Math.max(2, rok && rok.timeRemaining ? rok.timeRemaining() : 4)), Math.min(25, (t0 - tikZ) * .1)); let q;   // (at rest a tenth of the time at least: a slow machine, whose menu draws seldom, gets there too)
     try { do { q = s.g.next(); } while (!q.done && !q.value && performance.now() - t0 < B); }
     catch (err) { if (window.console) console.warn('[atlas]', err); odvrzi(); S = { narrow: s.narrow, err: true }; return; }   // (no 3D: the open map stays with its still picture and its capsules)
@@ -192,6 +193,8 @@
     if (tikT || tikI) return;
     if (ms || !window.requestIdleCallback) tikT = setTimeout(tik, ms || 40); else tikI = requestIdleCallback(tik, { timeout: 300 });
   }
+  // the open map's still picture stands whole on the screen, its fade done (no picture: nothing to wait for; two seconds at most)
+  const stoji = () => !R || !R.still || (R.odprt > 0 && (+getComputedStyle(el).opacity > .99 || performance.now() - R.odprt > 2000));
   // the open map gets its world: under the still picture, which goes when the first frame is drawn
   function pritrdi(s) {
     R.s = s; R.r = s.r; R.cv = s.cv; R.scene = s.scene; R.verts = s.verts; R.geo = s.geo; R.bounds = s.bounds;
@@ -246,7 +249,8 @@
     document.addEventListener('keydown', R.onKey, true);
     requestAnimationFrame(() => {
       if (el !== e) return; e.classList.add('on'); R.odprt = performance.now();
-      if (s.done && !R.s) setTimeout(() => { if (el === e && R && !R.s && S === s) pritrdi(s); }, 260);   // (the world made ahead joins once the picture stands: its graphics context can hold a slow machine for a second)
+      const pripni = () => { if (el !== e || !R || R.s || S !== s) return; if (stoji()) pritrdi(s); else setTimeout(pripni, 40); };
+      if (s.done && !R.s) setTimeout(pripni, 260);   // (the world made ahead joins once the picture stands: its graphics context can hold a slow machine for a second)
     });
     kick();
   }
