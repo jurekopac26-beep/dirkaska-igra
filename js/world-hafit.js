@@ -131,16 +131,17 @@
   // share one material: a seamless picture of SKM metres of rock times the corners' own tone. Everything lies in SK, its own chunks, made in L.pre and handed over at the end of L.extra
   const SKM = 5.2, CRAG_R = 2.3;   // m: the picture's side; from this half-length on a block is an outcrop in beds
   let SK = null, OUT = [];   // (the chunks and the places of the outcrops while the world is being built)
+  const noiseGrid = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny); for (let k = 0; k < L.length; k++) L[k] = r();   // (a soft noise that runs on over the picture's edges)
+    return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), i0 = ((i % nx) + nx) % nx, i1 = (i0 + 1) % nx, j0 = ((j % ny) + ny) % ny, j1 = (j0 + 1) % ny;
+      return (L[j0 * nx + i0] * (1 - a) + L[j0 * nx + i1] * a) * (1 - b) + (L[j1 * nx + i0] * (1 - a) + L[j1 * nx + i1] * a) * b; }; };
+  const picture = (D, w, h) => { const t = new THREE.DataTexture(D, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; };
   function limestone() {   // the height of the rock first (beds, joints, pits, runnels), then its light from above left, its dark hollows and its stains
     const S = LOD.tier === 0 ? 256 : 512, H = new Float32Array(S * S), R = new Float32Array(S * S), D = new Uint8Array(S * S * 4);
-    const grid = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny); for (let k = 0; k < L.length; k++) L[k] = r();
-      return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), i0 = ((i % nx) + nx) % nx, i1 = (i0 + 1) % nx, j0 = ((j % ny) + ny) % ny, j1 = (j0 + 1) % ny;
-        return (L[j0 * nx + i0] * (1 - a) + L[j0 * nx + i1] * a) * (1 - b) + (L[j1 * nx + i0] * (1 - a) + L[j1 * nx + i1] * a) * b; }; };
     const cells = (seed, nx, ny) => { const r = rng(seed), L = new Float32Array(nx * ny * 3); for (let k = 0; k < L.length; k++) L[k] = r();   // (o: the nearest block's own number, how far its edge is)
       return (u, v, o) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let d1 = 9, d2 = 9, id = 0;
         for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const a = (((j + q) % ny + ny) % ny * nx + ((i + p) % nx + nx) % nx) * 3, dx = Math.abs(i + p + 0.1 + 0.8 * L[a] - x), dy = Math.abs(j + q + 0.2 + 0.6 * L[a + 1] - y), d = Math.max(dx, dy) + 0.35 * Math.min(dx, dy); if (d < d1) { d2 = d1; d1 = d; id = L[a + 2]; } else if (d < d2) d2 = d; }
         o[0] = id; o[1] = d2 - d1; }; };
-    const wide = grid(8101, 3, 3), mid = grid(8102, 9, 8), lump = grid(8109, 15, 19), knob = grid(8110, 37, 43), run = grid(8103, 31, 4), fine = grid(8104, 73, 73), grit = grid(8105, 151, 151), slab = cells(8106, 3, 6), chip = cells(8107, 9, 15), a = [0, 0], b = [0, 0];
+    const wide = noiseGrid(8101, 3, 3), mid = noiseGrid(8102, 9, 8), lump = noiseGrid(8109, 15, 19), knob = noiseGrid(8110, 37, 43), run = noiseGrid(8103, 31, 4), fine = noiseGrid(8104, 73, 73), grit = noiseGrid(8105, 151, 151), slab = cells(8106, 3, 6), chip = cells(8107, 9, 15), a = [0, 0], b = [0, 0];
     for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
       const u = (i + 0.5) / S, v = (j + 0.5) / S, m = mid(u, v) - 0.5, f = fine(u, v) - 0.5, l = lump(u + m * 0.04, v) - 0.5, t = knob(u + l * 0.02, v + m * 0.03) - 0.5; slab(u + m * 0.07 + l * 0.02, v + m * 0.06 - l * 0.018, a); chip(u - m * 0.06 + t * 0.012, v + l * 0.04, b);
       const crack = sst(0.13, 0, a[1]) * sst(0.3, 0.55, wide(v, u) + m * 0.6), split = sst(0.16, 0, b[1]) * sst(0.56, 0.72, mid(v, u) + t * 0.5), hole = sst(-0.24, -0.4, t + f * 0.35) * sst(0.45, 0.65, lump(v, u));
@@ -153,7 +154,7 @@
       const k = clamp(0.9 + lit * e * 0.6 - Math.max(-0.12, low) * 0.5 - R[n] * 0.26 + (grit(v, u) - 0.5) * 0.06, 0.24, 1.12) * (1 - stain * 0.17);
       D[n * 4] = clamp(k * (1 + rust * 0.02), 0, 1) * 255; D[n * 4 + 1] = clamp(k * (1 - rust * 0.03), 0, 1) * 255; D[n * 4 + 2] = clamp(k * (1 - rust * 0.085 + stain * 0.02), 0, 1) * 255; D[n * 4 + 3] = 255;
     }
-    return API.ownRnd(() => { const t = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
+    return picture(D, S, S);
   }
   // one face of rock: the picture laid along the face and up it, on a flat top by the compass; the normals lean a little to the sky, so a face in its own shade keeps its relief
   function rockFace(g, a, b, c, e, inn, ca, cb, cc, cd) {   // (e null: a triangle)
@@ -214,6 +215,75 @@
   }
   LOOK.crag = (rx) => rx >= CRAG_R ? crag : small;
 
+  /* ---- the loose stones of the gravel: the shared builder's boulders and low stones stay where they are, as many and as big, but each is a block of the same limestone, broken
+     flat, with its splinters round it, instead of a smooth near-white gem (a third of its triangles). Three shapes of each, a chunk of the ground has one of them ---- */
+  const STONE = 0.72;   // (the instance colours are the shared builder's: L.rockCols times 1.4 to 1.85)
+  function stone(g, R, x, z, rx, ry, rz, n, t) {   // n corners on the ground, a top broken aslant, one corner knocked off; no underside
+    const lo = [], hi = [], a0 = R() * TAU, tx = (R() - 0.5) * 0.7, tz = (R() - 0.5) * 0.7, cut = Math.floor(R() * n), inn = [x, ry * 0.15, z];
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k + 0.6 * (R() - 0.5)) / n * TAU, c = Math.cos(a), s = Math.sin(a), q = 0.86 + R() * 0.28, w = q * (0.66 + R() * 0.28);
+      lo.push([x + c * rx * q, -0.2 * ry - 0.04, z + s * rz * q]); hi.push([x + c * rx * w, ry * (0.84 + c * tx + s * tz) * (k === cut ? 0.55 : 1), z + s * rz * w]);
+    }
+    const foot = shade([t, t, t], 0.58), up = shade([t, t, t], 1.08);
+    for (let k = 0; k < n; k++) { const e = (k + 1) % n, c = shade([t, t, t], 0.84 + R() * 0.22); rockFace(g, lo[k], lo[e], hi[e], hi[k], inn, foot, foot, c, c); }
+    for (let k = 1; k + 1 < n; k++) rockFace(g, hi[0], hi[k], hi[k + 1], null, inn, up, up, up);
+  }
+  function chip(g, R, x, z, r, t) {   // a splinter: three faces up to a crooked tip
+    const a = R() * TAU, P = [0, 1, 2].map(k => { const q = a + (k + 0.5 * (R() - 0.5)) / 3 * TAU, w = r * (0.8 + R() * 0.55); return [x + Math.cos(q) * w, -0.03, z + Math.sin(q) * w]; });
+    const o = [x + (R() - 0.5) * r * 0.9, r * (0.6 + R() * 0.6), z + (R() - 0.5) * r * 0.9], foot = shade([t, t, t], 0.68);
+    for (let k = 0; k < 3; k++) { const c = shade([t, t, t], 0.88 + R() * 0.26); rockFace(g, P[k], P[(k + 1) % 3], o, null, [x, -0.02, z], foot, foot, c); }
+  }
+  function stoneGeo(kind, v) {   // kind 2: a boulder ~1.2 m across with splinters at its foot; kind 3: a handful of stones
+    const g = new GB(true), R = rng(7210 + 31 * kind + v), t = STONE;
+    if (kind === 2) { stone(g, R, 0, 0, 0.58, 0.74, 0.47, 6, t); for (let k = 0; k < 4; k++) { const a = (k + 0.7 * R()) / 4 * TAU, d = 0.66 + R() * 0.1; chip(g, R, Math.cos(a) * d, Math.sin(a) * d * 0.86, 0.07 + R() * 0.07, t); } }
+    else {
+      for (let k = 0; k < 2; k++) { const a = (k * 0.5 + 0.2 * R()) * TAU, d = 0.16 + R() * 0.14; stone(g, R, Math.cos(a) * d, Math.sin(a) * d, 0.15 + R() * 0.07, 0.13 + R() * 0.09, 0.11 + R() * 0.05, 4, t); }
+      for (let k = 0; k < 6; k++) { const a = (k + 0.8 * R()) / 6 * TAU, d = 0.32 + R() * 0.24; chip(g, R, Math.cos(a) * d, Math.sin(a) * d, 0.045 + R() * 0.06, t * (0.94 + 0.12 * R())); }
+    }
+    return g.geometry();
+  }
+  function looseStones(root, mat, st) {
+    const same = (a, b) => { const p = a.attributes.position, q = b.attributes.position; if (p.count !== q.count) return false; for (let k = 0; k < 36; k++) if (p.array[k] !== q.array[k]) return false; return true; };
+    for (const kind of [2, 3]) {
+      const old = [API.btPlantGeo(kind), API.btPlantGeo(kind, true)], own = [0, 1, 2].map(v => stoneGeo(kind, v)); let n = 0;
+      for (const m of root.children) {
+        if (!m.isInstancedMesh || !old.some(o => same(m.geometry, o))) continue;
+        const u = own[n++ % 3], g = new THREE.BufferGeometry(); for (const a in u.attributes) g.setAttribute(a, u.attributes[a]); if (u.index) g.setIndex(u.index);
+        g.boundingSphere = m.geometry.boundingSphere.clone(); m.geometry = g; m.material = mat; st[kind === 2 ? 'boulders' : 'stones'] += m.count;
+      }
+    }
+  }
+
+  /* ---- the road's barrier: pale concrete along both edges of the whole road, without a gap, as the photographs of the mountain road show it. Its slope to the road, top and back stand
+     round the steel rail of the shared builder, which is no longer seen; the barrier's line, the posts and the driving are untouched (js/data/ograje.js counts this barrier as concrete) ---- */
+  const BET = [[-0.09, -0.35], [0.05, 0.33], [0.09, 0.82], [0.36, 0.82], [0.5, -0.6]], BET_V = [0, 0.241, 0.411, 0.505, 1], BET_L = 16;   // (m beyond the barrier's line, m over the road; the picture's share up to each edge; the picture's length, four elements)
+  function beton() {   // the picture along the barrier (u) and round it from the foot at the road over the top (v): elements of 4 m, each of its own tone, their joints, runs of dust from the top, a dusty foot
+    const W = LOD.tier === 0 ? 512 : 1024, S = W / 8, D = new Uint8Array(W * S * 4), q = W / 1024, big = noiseGrid(8121, 24, 3), mid = noiseGrid(8122, 90, 9), run = noiseGrid(8123, 210, 2), fine = noiseGrid(8124, 340, 41), T4 = [1, 0.955, 1.025, 0.98];
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < W; i++, n++) {
+      const u = (i + 0.5) / W, v = (j + 0.5) / S, e = Math.floor(u * 4), x = (u * 4 - e) * 4, d = Math.min(x, 4 - x), up = v < 0.458 ? v / 0.411 : (1 - v) / 0.495;   // (x, d: m along the element, m to its joint; up: 0 at either foot, 1 at the top)
+      let k = T4[e] * (0.95 + 0.1 * (big(u, v) - 0.5) + 0.09 * (mid(u, v) - 0.5) + 0.07 * (fine(u, v) - 0.5));
+      k *= 1 - 0.15 * sst(0.56, 0.78, run(u, v)) * sst(0.1, 0.95, up) - 0.16 * sst(0.55, 0.1, up) * (0.55 + 0.9 * mid(u + 0.3, v)) - 0.1 * sst(0.3, 0.02, d) * big(v, u);
+      const w = 0.022 / Math.max(q, 0.7); if (d < w) k *= 0.5; else if (d < w * 2.4) k *= 0.88;
+      const dust = sst(0.6, 0.05, up); D[n * 4] = clamp(k, 0, 1) * 255; D[n * 4 + 1] = clamp(k * (1 - 0.035 * dust), 0, 1) * 255; D[n * 4 + 2] = clamp(k * (1 - 0.1 * dust), 0, 1) * 255; D[n * 4 + 3] = 255;
+    }
+    return picture(D, W, S);
+  }
+  function barrier(root, out, st) {
+    const C = new Chunks(420, true), N = T.N - 1, col = [[0.74, 0.69, 0.61], [0.83, 0.8, 0.735], [0.855, 0.83, 0.775], [0.88, 0.855, 0.8], [0.66, 0.62, 0.55]];
+    for (const sd of [-1, 1]) {
+      const bar = sd > 0 ? T.br : T.bl, at = (i, o) => { const d = sd * (bar[i] + o); return [T.px[i] + T.nx[i] * d, T.pz[i] + T.nz[i] * d]; }; let i = 0, len = 0;
+      while (i < N) {
+        let e = Math.min(N, i + 2); const a = at(i, 0), m = at(i + 1, 0); let b = at(e, 0);
+        if (e === i + 2 && Math.hypot((a[0] + b[0]) / 2 - m[0], (a[1] + b[1]) / 2 - m[1]) > 0.035) { e = i + 1; b = m; }   // (an element of 4 m where the line is straight enough, in the bends 2 m)
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]), g = C.get((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), u0 = len / BET_L, u1 = (len + l) / BET_L, t0 = 0.95 + 0.1 * nz2(a[0] / 23, a[1] / 23), t1 = 0.95 + 0.1 * nz2(b[0] / 23, b[1] / 23);
+        const P = BET.map(([o, y]) => { const p = at(i, o); return [p[0], T.hy[i] + y, p[1]]; }), Q = BET.map(([o, y]) => { const p = at(e, o); return [p[0], T.hy[e] + y, p[1]]; }), c = at(i, 0.22), inn = [c[0], T.hy[i] + 0.1, c[1]];
+        for (let k = 0; k < 4; k++) g.quadO(P[k], Q[k], Q[k + 1], P[k + 1], null, inn, [[u0, BET_V[k]], [u1, BET_V[k]], [u1, BET_V[k + 1]], [u0, BET_V[k + 1]]], [shade(col[k], t0), shade(col[k], t1), shade(col[k + 1], t1), shade(col[k + 1], t0)]);
+        len += l; i = e; st.barrier++;
+      }
+    }
+    const tx = beton(); out.ownTex.push(tx); C.addTo(root, new THREE.MeshLambertMaterial({ map: tx, vertexColors: true }), true, true);
+  }
+
   /* ---- before the terrain: the forest and the snow of the land cover (there is none: noise in the data) left to the shrubs and the rock, the
      shared builder's huts taken over (the flat-roofed houses: L.extra). No viewpoint of the game's own (till 24. 12. 2026 a parapet and a shade
      stood at 3750 m, where the map has none: OpenStreetMap's tourism=viewpoint is by the lower car park, ~895 m, and beyond the finish) ---- */
@@ -267,7 +337,7 @@
   /* ---- the landmarks, the houses, the lamps and the plants, after the rest of the road is built ---- */
   LOOK.extra = function ({ scen, root, out, P, excluded, matV }) {
     const G = (x, z) => caGround(x, z), dens = Math.min(1, LOD.dens != null ? LOD.dens : 1), sFin = T.finishS, y0 = T.hy[T.idx(T.startS)];
-    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0 };
+    const st = { houses: 0, windows: 0, tanks: 0, lamps: 0, acacias: 0, laneTris: 0, laneUp: 0, parks: 0, parkTris: 0, parkCars: 0, boards: 0, benches: 0, fencePosts: 0, canopies: 0, moved: 0, masts: 0, mastMoved: 0, storage: 0, serviceTris: 0, cliffRocks: 0, cliffBands: 0, boulders: 0, stones: 0, barrier: 0 };
     const lime = [0.88, 0.84, 0.76];
     // what lies flat on the ground (the downhill lane, the median, the car parks, the side road): chunks and a material of their own, without the
     // scenery's cut for the camera (it would open a dotted hole in the lane beside the car), wet in the rain as the road is
@@ -463,7 +533,10 @@
       }
       tl.addTo(root, true); ta.addTo(root, true);
     }
-    const skT = limestone(), skM = new THREE.MeshLambertMaterial({ map: skT, vertexColors: true }); out.ownTex.push(skT); SK.addTo(root, skM, true, true); SK = null; OUT = [];   // (the rock: nothing of it stays behind in the module)
+    API.ownRnd(() => {   // the rock, the loose stones and the barrier (no number of the race's own stream; nothing of them stays behind in the module)
+      const skT = limestone(), skM = new THREE.MeshLambertMaterial({ map: skT, vertexColors: true }); out.ownTex.push(skT); SK.addTo(root, skM, true, true); looseStones(root, skM, st); barrier(root, out, st);
+    });
+    SK = null; OUT = [];
     out.hafit = st;   // (what was built: the tests)
   };
 
