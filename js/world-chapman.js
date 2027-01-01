@@ -155,10 +155,10 @@
   }
   // the ground seen along itself (from the road down the slope below it, or along a hillside): its flat picture is pressed together there to a sixth, and every bush in it becomes a stripe. So it gives way
   // to the same picture drawn out 3.5 x along the look, which the look presses back into round bushes (one of four fixed directions, or two of them mixed: so nothing swims when the camera goes by); where even
-  // that one is pressed flat, and everywhere in NIZKA, to its own mean colour, and the sand between the bushes goes under them: the bushes that stand there are models. The shader is World's
+  // that one is pressed flat, to its own mean colour, and the sand between the bushes goes under them: the bushes that stand there are models. The shader is World's
   // (js/world-realizem3.js, set on the material after this file has run), so the change is laid over whatever is set; if its lines are not there, nothing is changed
   function chGraze(mat, hi) {
-    let fn = mat.onBeforeCompile; const ex = hi ? 'k3Ex' : 'vChG';
+    let fn = mat.onBeforeCompile; const ex = 'k3Ex', mean = hi ? '0.343' : '0.38';   // (mean: the picture's mean height, of its 1024 and of its 512 points)
     const V = [['attribute float steep;', 'attribute float steep; varying float vChG; varying vec3 vChD;'],
       ['d *= 1.0 + 1.2 * g;', '{ float f = abs( dot( transformedNormal, mvPosition.xyz ) ) / d; vec3 e = mvPosition.xyz * mat3( viewMatrix ); vChD = vec3( e.x, - e.z, f ); vChG = ( 1.0 - smoothstep( 0.2, 0.7, f ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); } d *= 1.0 + 1.2 * g;']];
     const F = [['uniform float k3Wet;', 'varying float vChG; varying vec3 vChD; uniform float k3Wet;'],
@@ -166,7 +166,7 @@
         '  float w = abs( s.x - s.y ); w = smoothstep( 0.3, 0.7, w / ( w + 2.0 * abs( e.x * e.y ) ) );',
         '  return mix( texture2D( k3Fy, ( q - v * dot( q, v ) * 0.714 ) / 17.0 + 0.37 ), texture2D( k3Fy, ( q - u * dot( q, u ) * 0.714 ) / 17.0 ), w ); }', 'vec3 k3Soil( float c, float d,'].join('\n')],
       ['k3Nr = 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ),', 'k3Ex = vChG * ( 1.0 - smoothstep( 0.05, 0.16, vChD.z ) ), k3Nr = ( 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ) ) * ( 1.0 - ' + ex + ' ),'],
-      ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); ' + (hi ? 'if ( vChG > 0.05 ) a = mix( a, chLong( k3Ua * 12.0 ), smoothstep( 0.1, 0.6, vChG ) ); ' : '') + 'a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * ' + ex + ' );'],   // (9 levels up: the picture's mean)
+      ['if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'if ( fr < 0.99 && vChG < 0.62 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 && vChG < 0.62 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr ); if ( vChG > 0.05 ) a = mix( a, chLong( k3Ua * 12.0 ), smoothstep( 0.1, 0.6, vChG ) ); a = mix( a, vec4( 0.5, 0.5, 0.5, ' + mean + ' ), 0.85 * k3Ex );'],   // (9 levels up: the picture's mean)
       ['- t ) / k3Fa +', '- t ) / max( k3Fa, ' + ex + ' ) +'], ['k3Rock( vK3a.w, false );', 'mix( k3Rock( vK3a.w, false ), vec3( 1.0 ), 0.7 * vChG );'], ['af = ( k3Al - af ) * 0.45;', 'af = ( k3Al - af ) * ( 0.45 - 0.36 * vChG );'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
       ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), ' + ex + ' * smoothstep( 0.1, 0.3, c ) ) );'], ['k3St + af ); }', 'k3St + af ) * ( 1.0 - 0.6 * vChG ); }']];   // (the last one: a pale band of pressed rock along a hillside, 4760 m)
     const put = (t, L) => L.reduce((a, [x, y]) => a.replace(x, y), t);
