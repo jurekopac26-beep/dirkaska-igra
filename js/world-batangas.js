@@ -1057,11 +1057,11 @@
       float w = 0.24 + 0.1 * a.g, sh = 1.0 - smoothstep(n - 0.05, n + 0.34, al); vec3 so = vec3(0.34, 0.25, 0.165) * (0.8 + 0.4 * c.g);
       g = mix(g, so * mix(1.0, 0.66, uBtR), sh * 0.85 * near); g = mix(g, g * vec3(1.3, 1.17, 1.04) + vec3(0.03, 0.024, 0.016), uBtR * (0.5 + 0.5 * b.r));${dirt ? '\n      g *= mix(vec3(1.0), vec3(0.6, 0.585, 0.56) * (0.9 + 0.2 * a.g), uBtR);' : ''}
       diffuseColor = vec4(g, mix(al, smoothstep(n - w, n + w, al), near));`);
-  // the standing tussocks: both sides of a picture lit as the ground they stand on, its dark foot kept (as the crowns': the shared lift by the whole's tone), greener and darker in the rain
+  // the standing tussocks: both sides of a picture lit as the ground they stand on, its dark foot kept (as the crowns': the shared lift by the whole's tone), greener in the rain and with less between light and dark: under a grey sky they stood there like holes
   const btTon = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('float svL = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) + 0.002', 'float svL = ( btT > 0.0 ? btT : dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) + 0.002'); };
   const btTuftMat = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: BT_T.value, alphaTest: 0.4, side: THREE.DoubleSide }); m.color.setScalar(1.05);
     btLook(m, 'btTuft', BT_VW, '', `
-      btT = dot(diffuse * vColor.rgb, vec3(0.299, 0.587, 0.114)) * 0.62; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.72, 0.8, 0.66), uBtR);`, 'float btT = -1.0;', (sh) => { btTon(sh); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? (\w+) : \w+/g, '$1'); }); return m; };
+      btT = dot(diffuse * vColor.rgb, vec3(0.299, 0.587, 0.114)) * 0.62; diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, diffuse * vColor.rgb * 0.66, 0.35) * vec3(0.84, 0.93, 0.81), uBtR);`, 'float btT = -1.0;', (sh) => { btTon(sh); sh.fragmentShader = sh.fragmentShader.replace(/\( gl_FrontFacing \) \? (\w+) : \w+/g, '$1'); }); return m; };
   // the walls, the rails, the houses: the rains' dark streaks down what stands upright, the red dust on it, patches on what lies flat
   // (a picture read inside an if has no sure steps to the neighbouring points, so its level of detail may come out wrong: all five reads stand before
   // it, the side's and the top's each with its own place. One place chosen for both jumps where the rounded normal turns and draws a dashed line along
@@ -1150,7 +1150,7 @@ ${low ? '        bough = mix(0.74, 1.06, smoothstep(0.0, 0.5, b.b));' : `       
       if (crown > 0.5) {
         vec4 K = texture2D(uBtK, (n.y + (d.r - 0.5) * 0.3 > 0.62 ? vBtW.xz : n.x > n.z ? vBtW.zy : vBtW.xy) * 0.25 + (c.rg - 0.5) * 0.03);
         float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * (0.84 + 0.3 * a.r) * (0.76 + 0.24 * smoothstep(-0.7, 0.3, top) + 0.1 * max(top, 0.0));
-        g = L * mix(vec3(0.88, 1.1, 0.5), vec3(1.1, 1.1, 0.5), a.g * 0.4 + K.g * 0.6) * mix(1.0, 0.24 + 1.7 * K.r, mix(0.7, 1.0, near)) * bough;
+        g = L * mix(vec3(0.88, 1.1, 0.5), vec3(1.1, 1.1, 0.5), a.g * 0.4 + K.g * 0.6) * mix(1.0, 0.24 + 1.7 * mix(K.r, 0.45, 0.35 * uBtR), mix(0.7, 1.0, near)) * bough;   // (in the rain the gaps less black: no sun beside them)
         g = mix(g, g * vec3(1.35, 0.95, 1.05), 0.26 * smoothstep(0.58, 0.7, kr) * smoothstep(0.6, 0.85, K.g) * near);
       }
       // (a banana's leaf: one smooth waxy sheet, no clumps: only a soft change of tone, yellower on some plants, a few brown, dried patches)
