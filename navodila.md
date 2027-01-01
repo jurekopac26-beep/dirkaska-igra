@@ -41,3 +41,7 @@ Besedilo svoje naloge (P-številka) preberi tam: `gh api repos/jurekopac26-beep/
 - **Sprememba ob 3.25 (odločitev uporabnika): najprej 1. krog na vseh progah.** Po 1. krogu naloži, sporoči in končaj. 2. krog začneš šele na sporočilo koordinacije, tudi če začetno sporočilo seje pravi drugače.
 - Ena seja sme voditi do 3 proge s pomočniki samo, če ji koordinacija to naroči.
 - Vsak krog: slike prej/potem z istih mest. Na `main` gre šele po potrditvi uporabnika.
+
+## Sporočila koordinaciji (sprememba 1. 1. ob 03.29)
+
+Javi samo konec, zastoj ali vprašanje, v največ 3 vrsticah, brez vmesnih poročil. Konec: naloga, veja, polni SHA, zeleni testi, veja s slikami. Vprašanje: kratko, možnosti A/B/C, priporočilo, slike na `slike/<naloga>`. Zastoj javi tudi, če potrebuješ datoteko, ki jo ureja druga seja. To velja pred starejšim pravilom o 6 vrsticah.
