@@ -354,9 +354,9 @@
       for (let k = 0; k < num; k++) {
         const a = W() * TAU, d = k ? 0.7 + 3.6 * W() : 0, x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d, grass = W() < 0.3 + 0.5 * hi - 0.5 * hol + (k ? 0.15 : 0), q = W(), t = 0.88 + 0.24 * W();
         if (!clear(x, z) || caSlope(x, z) > 0.95) continue;
-        const n = vrNear(x, z), y = (n.i >= 0 && n.dd < 2.2 && k === 0 ? T.hy[i] + vergeAt(i, sd, bar[i] + o0) : G(x, z)) - 0.04, g = C.get(x, z);
-        if (grass) { tuft(g, W, x, y, z, 0.3 + 0.26 * q, [0.74 * t, lerp(0.58, 0.64, q) * t, lerp(0.35, 0.45, q) * t]); st.tufts++; }
-        else { const r = 0.32 + 0.42 * q * q; shrub(g, W, x, y, z, r, r * (0.75 + 0.25 * W()), [lerp(0.5, 0.57, q) * t, lerp(0.49, 0.5, q) * t, lerp(0.34, 0.37, q) * t]); st.shrubs++; }
+        const n = vrNear(x, z), v = n.i >= 0 && n.dd < 2.2 && k === 0 ? vergeAt(i, sd, bar[i] + o0) : -9, y = (v > -8 ? T.hy[i] + v : G(x, z)) - 0.04, g = C.get(x, z);   // (vergeAt: -8 or less where there is no verge)
+        if (grass) { tuft(g, W, x, y, z, 0.42 + 0.34 * q, [lerp(0.72, 0.84, q) * t, lerp(0.56, 0.7, q) * t, lerp(0.33, 0.5, q) * t]); st.tufts++; }
+        else { const r = 0.45 + 0.55 * q * q; shrub(g, W, x, y, z, r, r * (0.72 + 0.25 * W()), [lerp(0.47, 0.56, q) * t, lerp(0.465, 0.49, q) * t, lerp(0.315, 0.35, q) * t]); st.shrubs++; }
       }
     }
   }
