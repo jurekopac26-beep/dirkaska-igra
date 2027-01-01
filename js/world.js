@@ -888,7 +888,7 @@ const World = (function () {
     const blizu = (x, z, r) => { for (const p of PR) { const dx = p.x - x, dz = p.z - z; if (dx * dx + dz * dz < r * r) return true; } return false; };
     const nove = [], trd = (x, z, r, h) => { const G = doseg(x, z); if (!G || G.d - r < T.w + 0.5 || (ovire && h >= 2.5) || blizu(x, z, 1.2)) return; for (const n of nove) if (n.kind === 'trdno' && Math.hypot(n.x - x, n.z - z) < 0.6) { if (r > n.r) n.r = r; return; } nove.push({ kind: 'trdno', x, z, r }); };
     // 1. the primitives of the merged meshes near the road
-    const K = [], drevesa = [];
+    const K = [], V = [], drevesa = [];
     o.root.updateMatrixWorld(true);
     o.root.traverse(m => {
       if (!m.isMesh || m.isSkinnedMesh || m.visible === false || sence.has(m) || /^rob$|-breg$|brakeBoards|life|crowd/.test(m.name || '')) return;
@@ -911,12 +911,16 @@ const World = (function () {
         if (x < bb[k]) bb[k] = x; if (x > bb[k + 1]) bb[k + 1] = x; if (y < bb[k + 2]) bb[k + 2] = y; if (y > bb[k + 3]) bb[k + 3] = y; if (z < bb[k + 4]) bb[k + 4] = z; if (z > bb[k + 5]) bb[k + 5] = z; }
       for (let c = 0; c < nc; c++) cnt[c + 1] += cnt[c];
       const ord = new Int32Array(cnt[nc]), at = cnt.slice(0, nc); for (let v = 0; v < nv; v++) if (can[v] >= 0) ord[at[vc[v]]++] = v;
-      for (let c = 0; c < nc; c++) { const k = 6 * c, n = cnt[c + 1] - cnt[c]; if (un[c] < 3 || n > 3000 || bb[k + 1] - bb[k] > 8 || bb[k + 5] - bb[k + 4] > 8) continue;
-        K.push({ P, ord, a: cnt[c], n, u: un[c], x0: bb[k], x1: bb[k + 1], y0: bb[k + 2], y1: bb[k + 3], z0: bb[k + 4], z1: bb[k + 5], h: bb[k + 3] - bb[k + 2], ex: Math.max(bb[k + 1] - bb[k], bb[k + 5] - bb[k + 4]), cx: (bb[k] + bb[k + 1]) / 2, cz: (bb[k + 4] + bb[k + 5]) / 2, w: -1, rab: 0 }); }
+      const mt = Array.isArray(m.material) ? m.material[0] : m.material, CA = g.attributes.color && g.attributes.color.itemSize >= 3 ? g.attributes.color : null;
+      let poln = !!mt && !mt.transparent && mt.visible !== false && !(mt.opacity < 1); for (let p = m.parent; p && poln; p = p.parent) if (p.visible === false) poln = false;   // (drawn, and not drawn through)
+      for (let c = 0; c < nc; c++) { const k = 6 * c, n = cnt[c + 1] - cnt[c], dx = bb[k + 1] - bb[k], dz = bb[k + 5] - bb[k + 4]; if (un[c] < 3 || n > 3000 || dx > 40 || dz > 40) continue;
+        const C = { P, ord, a: cnt[c], n, u: un[c], x0: bb[k], x1: bb[k + 1], y0: bb[k + 2], y1: bb[k + 3], z0: bb[k + 4], z1: bb[k + 5], h: bb[k + 3] - bb[k + 2], ex: Math.max(dx, dz), cx: (bb[k] + bb[k + 1]) / 2, cz: (bb[k + 4] + bb[k + 5]) / 2, w: -1, rab: 0 };
+        if (dx <= 8 && dz <= 8) K.push(C); if (poln && C.u >= 6 && C.h >= 1 && C.ex >= 0.6) { C.ime = m.name || (m.parent && m.parent.name) || ''; if (!/skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(C.ime)) { C.col = CA; V.push(C); } } }   // (P11: deli tal z imenom niso predmeti)
     });
     // the smallest rectangle around a list of primitives, seen from above: l the longer side, w the shorter, a the longer side's heading
-    const okvir = (L) => { let B = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-        for (const C of L) { const P = C.P, O = C.ord; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j], x = P[3 * i], z = P[3 * i + 2], u = x * c + z * s, v = z * c - x * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; } }
+    const okvir = (L, ya, yb) => { let B = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+        for (const C of L) { const P = C.P, O = C.ord; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; if (ya !== undefined) { const y = C.rel ? C.rel[j - C.a] : P[3 * i + 1]; if (y < ya || y > yb) continue; } const x = P[3 * i], z = P[3 * i + 2], u = x * c + z * s, v = z * c - x * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; } }
+        if (u0 > u1) return null;   // (nothing in that range of heights)
         const S = (u1 - u0) * (v1 - v0); if (!B || S < B.S - 1e-9) B = { S, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
       const dol = B.lu >= B.lv; return { x: B.u * B.c - B.v * B.s, z: B.u * B.s + B.v * B.c, a: dol ? B.a : B.a + Math.PI / 2, l: dol ? B.lu : B.lv, w: dol ? B.lv : B.lu }; };
     const deb = (C) => C.w >= 0 ? C.w : (C.w = okvir([C]).w);   // (a primitive's thickness)
@@ -977,6 +981,42 @@ const World = (function () {
       const kind = TRKI_PREDMETI.drevesce(h, 2 * r);
       if (!kind) { if (h >= 3) trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h); continue; }
       if (G.d < T.w + 0.1 || blizu(t.x, t.z, 1.2)) continue; const kos = []; kos.inst = [t.x, t.y, t.z]; nove.push({ kind, x: t.x, y: t.y0, z: t.z, yaw: 0, i: -1, prosto: true, kos }); }
+    // 4. the big things that stand fast: a house, a wall, a rock. What stands on the ground on its whole footprint and is as high as a car's body
+    // (1 m over the ground), by its outline at that height: round posts along its sides, a car cannot pass between two. Not: what is thinner than a
+    // wall (a fence, a board), a person, greenery (a hedge, a bush), what reaches over the road (a bridge, a portal: the barriers' own), what already has a thing of
+    // its own inside (a parked car, a marked house), what is drawn through (glass, water, haze)
+    const gH = typeof o.groundH === 'function' ? o.groundH : null, q4 = {}, velike = [];
+    for (const C of V) {
+      if (C.rab) continue;
+      if (!doseg(C.cx, C.cz) && !doseg(C.x0, C.z0) && !doseg(C.x1, C.z0) && !doseg(C.x0, C.z1) && !doseg(C.x1, C.z1)) continue;
+      T.query(C.cx, C.cz, -1, q4); if (!(q4.i >= 0)) continue; let Y = gH ? gH(C.cx, C.cz) : T.hy[q4.i]; if (!Number.isFinite(Y)) Y = T.hy[q4.i];
+      if (C.y0 > Y + 0.6 + 0.35 * C.ex || C.y1 < Y + 1 - 0.35 * C.ex) continue;
+      const P = C.P, O = C.ord;
+      // (each vertex over the ground under itself: a patch of ground laid on a slope is not high, a house on a slope is)
+      const rel = C.rel = new Float32Array(C.n); let vis = 0, niz = 0, top = -Infinity;
+      for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; let g = gH ? gH(P[3 * i], P[3 * i + 2]) : Y; if (!Number.isFinite(g)) g = Y; const r = rel[j - C.a] = P[3 * i + 1] - g; if (r >= 0.9) vis++; if (r <= 0.6) niz++; if (r > top) top = r; }
+      if (top < 1 || vis < 3 || niz < 3) continue;
+      if (C.col) { let r = 0, g = 0, b = 0; const A = C.col.array, st = C.col.itemSize; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j] * st; r += A[i]; g += A[i + 1]; b += A[i + 2]; } if (g > 1.12 * r && g > 1.12 * b) continue; }
+      if (imajo.size) { let je = 0; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; if (imajo.has(P[3 * i] + ',' + P[3 * i + 1] + ',' + P[3 * i + 2])) { je = 1; break; } } if (je) continue; }
+      const Rh = okvir([C], 0.9, Infinity), Rl = okvir([C], -Infinity, 0.6); if (!Rh || !Rl) continue;
+      if (Rl.l < 0.7 * Rh.l || Rl.w < 0.7 * Rh.w) continue;   // (on legs, on a trunk, overhanging)
+      if (!(Rh.w >= 0.6 || (Rh.w >= 0.25 && Rh.l >= 2.5))) continue;
+      if (Rh.l > 20 || (Rh.l > 6 && top < 2)) continue;   // (dolgi nasipi, žive meje in robovi tal niso hiše; zidove in ograje drži rob proge)
+      const ca = Math.cos(Rh.a), sa = Math.sin(Rh.a), hl = Rh.l / 2, hw = Rh.w / 2, pt = (u, v) => [Rh.x + u * ca - v * sa, Rh.z + u * sa + v * ca];
+      let cez = 0; for (let k = 0; k <= 8 && !cez; k++) for (let j = -1; j <= 1 && !cez; j++) { const p = pt(-hl + k * Rh.l / 8, j * hw); T.query(p[0], p[1], -1, q4); if (q4.i >= 0 && !(q4.k >= 0) && Math.abs(q4.d) < T.w + 0.5) cez = 1; }
+      if (cez) continue;
+      let notri = 0; for (const p of PR) { const dx = p.x - Rh.x, dz = p.z - Rh.z, u = dx * ca + dz * sa, v = dz * ca - dx * sa; if (Math.abs(u) <= hl && Math.abs(v) <= hw) { notri = 1; break; } }
+      if (notri) continue;
+      const krogi = [];
+      if (C.u > 8 && Rh.l <= 4.5 && Rh.l <= 1.5 * Rh.w) krogi.push([0, 0, 0.46 * Rh.w]);   // (a rock, a round thing)
+      else if (Rh.w < 1.3) { const r = Math.max(0.25, hw), n = Math.max(0, Math.ceil((Rh.l - 2 * r) / (1.3 * r))); for (let k = 0; k <= n; k++) krogi.push([n ? -hl + r + (Rh.l - 2 * r) * k / n : 0, 0, r]); }
+      else { const r = 0.5, a = hl - r, b = hw - r, na = Math.max(1, Math.ceil(2 * a / 1.1)), nb = Math.max(1, Math.ceil(2 * b / 1.1));
+        for (let k = 0; k <= na; k++) { krogi.push([-a + 2 * a * k / na, -b, r]); krogi.push([-a + 2 * a * k / na, b, r]); }
+        for (let k = 1; k < nb; k++) { krogi.push([-a, -b + 2 * b * k / nb, r]); krogi.push([a, -b + 2 * b * k / nb, r]); } }
+      const n0 = nove.length; for (const k of krogi) { const p = pt(k[0], k[1]); trd(p[0], p[1], k[2], top); }
+      if (nove.length > n0) velike.push({ x: Rh.x, z: Rh.z, l: Rh.l, w: Rh.w, h: top, u: C.u, n: nove.length - n0, ime: C.ime });
+    }
+    o.p11Velike = velike;
     for (const it of nove) props.push(it);
     o.p11Svet = nove.length;
   }

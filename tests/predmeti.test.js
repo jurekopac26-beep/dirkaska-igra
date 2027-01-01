@@ -138,10 +138,13 @@ C.setTest(null);
   try { W = buildWorld(C, 'ngorongoro', { density: 1, tier: 2, pred: (ctx) => vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/trki/predmeti.js'), 'utf8') + '\n;globalThis.TRKI_PREDMETI = TRKI_PREDMETI;', ctx) }); } catch (e) { err = e; } finally { console.log = say; console.warn = warn; }
   const P = (W && W.out.props) || [], k = (W && W.out.p11Svet) || 0, N = P.slice(P.length - k), q = {};
   check('svet proge brez ograje: predmeti iz pokrajine so vpisani (Ngorongoro)', !err && k > 0, err ? String(err.message || err) : k + ' predmetov');
-  check('svet: vsak je ali trden steber ali kulisa z lastnimi oglišči', N.every(b => b.kind === 'trdno' ? b.r > 0 && b.r <= 0.5 : b.prosto && b.kos && (b.kos.inst ? b.kos.inst.length === 3 : b.kos.length >= 9 && b.kos.length % 3 === 0)));
+  check('svet: vsak je ali trden steber ali kulisa z lastnimi oglišči', N.every(b => b.kind === 'trdno' ? b.r > 0 && b.r <= 2.1 : b.prosto && b.kos && (b.kos.inst ? b.kos.inst.length === 3 : b.kos.length >= 9 && b.kos.length % 3 === 0)));
   check('svet: nobeden ne stoji na cesti', N.every(b => { W.T.query(b.x, b.z, -1, q); return Math.abs(q.d) >= W.T.w + (b.kind === 'trdno' ? 0.5 - 1e-6 : 0.1 - 1e-6); }));
   check('svet: majhno drevo iz skupne mreže se podre, tabla se razbije, debelo deblo drži', N.some(b => /^drevesce_/.test(b.kind) && b.kos && b.kos.inst) && N.some(b => /^tabla_/.test(b.kind)) && N.some(b => b.kind === 'trdno'),
-    Object.entries(N.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {})).map(e => e.join(' ')).join(', ')); }
+    Object.entries(N.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {})).map(e => e.join(' ')).join(', '))
+  const VE = (W && W.out.p11Velike) || [];
+  check('svet: hiše in skale v dosegu avtov so trdne (visoke vsaj 1 m, dolge največ 20 m, ne na cesti)', VE.length > 0 && VE.every(v => { W.T.query(v.x, v.z, -1, q); return v.h >= 1 && v.l <= 20 && Math.abs(q.d) > W.T.w + 0.5; }) && VE.some(v => v.n > 0),
+    VE.length + ' velikih, ' + VE.reduce((a, v) => a + v.n, 0) + ' krogov'); }
 
 console.log(`\n${n - bad}/${n} ok`);
 process.exit(bad ? 1 : 0);
