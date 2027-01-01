@@ -1,6 +1,6 @@
 # Motorji v garaži, osnova M0: prej in potem
 
-Ista vozila z istih mest; prej = brez datoteke vozila, potem = `js/garaza-motor/<id>.js`. `<id>.jpg` je skupna slika vseh parov.
+Obrobe delov so že nove (P2k, čista črta). Ista vozila z istih mest; prej = brez datoteke vozila, potem = `js/garaza-motor/<id>.js`. `<id>.jpg` je skupna slika vseh parov.
 
 ## PERUN V12, klinasti športni avto (med HUDOURNIK 26 in ZLATICA 90)
 
