@@ -49,6 +49,20 @@ Dirka na avtopilotu (7 tekmecev, KOLIBRI): Envalira 2 kroga brez špic 128,6 s (
 - `Race.cold.tk` nastane samo, ko ima igralec te gume na zimski progi ali ledu; brez njega je profil tekmecev nespremenjen.
 - Referenčne vožnje (golden) se ne spremenijo: vozijo brez delov. Spremeni se samo vožnja z gumo 12: na ledu (novo ×1,80 namesto ×1,30) in na mokrem asfaltu (×0,952 namesto 1) ter tekmeci ob igralcu s to gumo pozimi.
 
+## Videz: kovinske špice v profilu
+- `js/deli/barve.js`, videz gume 12: `stud: true` (poleg grobega profila `knob` in modrega pasu). `js/render.js`, `kitWheelGeo`: na vsakem dvignjenem bloku profila tri kovinske špice (svetle piramide, 7 mm nad gumo), izmenično zamaknjene; oddaljeno kolo dve ploščati na blok.
+- **Teža:** kolo s špicami ima 372 trikotnikov (enako kot kolo brez delov), oddaljeno 138, z Visokimi detajli 372; meje 400 / 160 / 600 (`tests/deli-barve.test.js`) ostanejo. Brez gume 12 je geometrija koles nespremenjena.
+- **Kje se vidijo:** od blizu (foto način, ogled avta). Z dirkalne kamere za avtom so kolesa pod karoserijo, zato sta sliki z nje pred in po enaki do bita. Slike: veja `slike/gume-spice-P20-0101` (`slike.md`). Garaža ima svoje risanje koles (`js/garage3d.js`): glej »Odprto«.
+- **Tekmeci:** oprijem špic dobijo, videza ne (tekmeci nimajo videza delov iz garaže; z dirkalne kamere se špice ne vidijo).
+
+## Medalje, spletne dirke, rekordi
+- **Medalje** so samo v vožnji na čas. Envalira (edina proga z ledom) je samo krožna dirka: nima medalj in ne vožnje na čas. Na zasneženih progah je oprijem te gume enak kot prej pri »Reli sneg« (×1,30), zato so zimske medalje z njo dosegljive enako kot prej. V dežju je ta guma zdaj 5 % slabša (prej enaka serijski), kar je namen naloge. Časi medalj se ne spremenijo.
+- **Prvenstvo:** vozi brez delov iz garaže (kot prej), torej brez špic.
+- **Spletne dirke:** vsak igralec vozi svoj avto na svoji napravi s svojimi deli (velja za vse dele, ne samo gume); oddaljeni avti dobijo samo videz. Kopija špic za tekmece velja samo za računalniške tekmece, ne za oddaljene igralce. Na ledu ima torej igralec s špicami prednost pred igralcem brez njih, kot jo ima pri vsakem drugem kupljenem delu.
+- **Rekordi in posnetki:** rekord shrani tudi dele (`pf.deli`), posnetek se predvaja z istimi gumami. Krogi s špicami na Envaliri so ~23 % hitrejši, zato bodo novi osebni rekordi tam s to gumo.
+- **Svetovna lestvica** (`js/lestvica.js`, tema druge seje, ni spremenjena): spodnja meja časa računa led z ovinki do 0,6 g; RALLY s špicami doseže na ledu 0,86 g. Najhitrejši avto s špicami ima na Envaliri najboljši krog 38,7 s, meja je 31,1 s (×1,24), torej meja še drži in poštenega časa ne zavrne (`tests/gume-spice.test.js` to preverja). Lestvica delov ne loči (velja za vse dele).
+
 ## Odprto
-- **Garaža** (videz špic v garaži, `js/garage.js`, `js/garage3d.js`): čaka na vejo P2h.
+- **Garaža** (videz špic v garaži, `js/garage.js`, `js/garage3d.js`): čaka na vejo P2h. Nakup že deluje (mesto 12 v mreži 4 × 4, ime in učinek iz `js/data/deli.js`).
+- **Svetovna lestvica:** priporočilo lastniku teme: led v meji naj računa s špicami (`ICE` 0,2 → 0,36), da meja ostane stroga tudi načeloma; zdaj je dovolj zaloge (×1,24).
 - **Tekmeci, druga možnost:** tekmeci bi lahko imeli špice na ledu in snegu vedno (tudi ko jih igralec nima); to bi spremenilo zimske referenčne vožnje in vožnjo brez teh gum, zato ni izbrano.

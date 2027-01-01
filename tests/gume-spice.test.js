@@ -132,5 +132,20 @@ function run(deli) {
   check('Envalira: on studded tyres the player and the rivals both 15 to 35 % quicker, the player against the rivals as without them (within 6 %)',
     b.p / a.p > 0.65 && b.p / a.p < 0.85 && b.ai / a.ai > 0.65 && b.ai / a.ai < 0.85 && Math.abs((b.p / b.ai) / (a.p / a.ai) - 1) < 0.06, `player ${f(b.p / a.p)}, rivals ${f(b.ai / a.ai)}`); }
 
+// ---- medals and records ----
+// medals are the time trial's, and the only track with ice has neither (a circuit only); the world leaderboard's lower bound of a lap
+// there (js/lestvica.js: corners on ice at 0.6 g) stays well under the quickest car's best lap on studs, so no honest time is refused
+{ const d = C.TRACKS.find(x => x.id === 'envalira'), ice = C.TRACKS.filter(x => x.ice).map(x => x.id).join(' ');
+  check('medals: the only track with ice is Envalira, and it has no medals of any set', ice === 'envalira' && !d.medals, ice);
+  const L = require(path.join(ROOT, 'js/lestvica.js')), T = new C.Track(d), lim = L.bound(T, { kind: 'lap' }, C.MODELS), orig = Math.random;
+  let best = Infinity, resc = 0;
+  try { Math.random = seeded(21);
+    const r = new C.Race(T, { numAI: 0, playerGrid: 1, laps: 3, playerModel: C.MODELS.find(m => m.id === 'formula'), playerDeli: TY.spice, assist: 2, phys: 'cs', seed: 11, difficulty: 1, damage: 2 });
+    r.start(); const P = r.player; let k = 0;
+    while (!P.finished && k < 300 / DT) { Math.random = seeded(7000 + (++k)); C.aiControl(P, r, DT); r.step(DT); if (P.stuckT > 3 || P.wrongT > 3) { r.rescue(P); resc++; } }
+    best = Math.min(...P.lapTimes);
+  } finally { Math.random = orig; }
+  check('records: the leaderboard\'s bound of a lap of Envalira at least 15 % under the quickest car\'s best lap on studded tyres (autopilot)', !resc && best > lim * 1.15 && best < lim * 2, `best ${f(best, 2)} s, bound ${f(lim, 2)} s, x ${f(best / lim, 2)}`); }
+
 console.log(`\n${bad ? 'FAIL' : 'OK'}: ${n - bad}/${n} checks (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(bad ? 1 : 0);
