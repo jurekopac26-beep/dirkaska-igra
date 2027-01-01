@@ -1,0 +1,603 @@
+{
+ "nozawa": {
+  "key": "奥志賀公園栄線",
+  "sec": [
+   [
+    36.9087,
+    138.48019
+   ],
+   [
+    36.92205,
+    138.47297
+   ]
+  ],
+  "focus": "piste",
+  "cfg": {
+   "ground": "snow",
+   "cover": "forest",
+   "tree": "mixed",
+   "snow": "all",
+   "center": "white",
+   "fog": 13424352,
+   "bld": 9076850,
+   "roof": 4212302,
+   "snowbanks": 1,
+   "ski": 1
+  },
+  "n": 2,
+  "bbox": "138.43,36.91,138.48,36.94"
+ },
+ "medeu": {
+  "key": "Kerey",
+  "sec": [
+   [
+    43.15069,
+    77.06514
+   ],
+   [
+    43.16198,
+    77.05306
+   ]
+  ],
+  "focus": "lift",
+  "cfg": {
+   "ground": "snow",
+   "cover": "forest",
+   "tree": "spruce",
+   "snow": "all",
+   "center": "white",
+   "fog": 13161696,
+   "bld": 9206634,
+   "roof": 7024426,
+   "snowbanks": 1,
+   "ski": 1
+  },
+  "n": 3,
+  "bbox": "77.03,43.11,77.10,43.17"
+ },
+ "auli": {
+  "key": "Auli",
+  "sec": [
+   [
+    30.53048,
+    79.56323
+   ],
+   [
+    30.54272,
+    79.55471
+   ]
+  ],
+  "focus": "piste",
+  "cfg": {
+   "ground": "alpine",
+   "cover": "sparse",
+   "tree": "deodar",
+   "snow": "above:2650",
+   "center": "white",
+   "fog": 13687010,
+   "bld": 12101776,
+   "roof": 8010282,
+   "snowbanks": 0,
+   "ski": 1,
+   "animals": "cow"
+  },
+  "n": 4,
+  "bbox": "79.54,30.51,79.60,30.57"
+ },
+ "guoliang": {
+  "key": "郭亮挂壁公路",
+  "sec": [
+   [
+    35.72361,
+    113.60811
+   ],
+   [
+    35.72955,
+    113.5993
+   ]
+  ],
+  "must": "tu",
+  "cfg": {
+   "ground": "karst",
+   "cover": "patchy",
+   "tree": "broad",
+   "snow": "none",
+   "center": "none",
+   "fog": 14080212,
+   "bld": 10126448,
+   "roof": 5918792,
+   "windows": 1,
+   "rock": 10250826
+  },
+  "n": 5,
+  "bbox": "113.57,35.71,113.63,35.76"
+ },
+ "milford": {
+  "key": "SH 94",
+  "car": [
+   -44.765,
+   167.99,
+   -1
+  ],
+  "sec": [
+   [
+    -44.76484,
+    167.99273
+   ],
+   [
+    -44.75994,
+    167.96589
+   ]
+  ],
+  "want": "bridge",
+  "cfg": {
+   "ground": "rainforest",
+   "cover": "forest",
+   "tree": "broad",
+   "snow": "none",
+   "center": "white",
+   "fog": 13686490,
+   "bld": 7368816,
+   "roof": 4210752,
+   "falls": 1,
+   "rock": 7171954
+  },
+  "n": 6,
+  "bbox": "167.93,-44.79,168.03,-44.73"
+ },
+ "corvobranco": {
+  "key": "Pedro Fridolin",
+  "sec": [
+   [
+    -28.05879,
+    -49.36121
+   ],
+   [
+    -28.05483,
+    -49.37583
+   ]
+  ],
+  "cfg": {
+   "ground": "grass",
+   "cover": "patchy",
+   "tree": "pine",
+   "snow": "none",
+   "center": "yellow",
+   "fog": 14213092,
+   "bld": 14208184,
+   "roof": 9067066,
+   "rock": 9077624
+  },
+  "n": 7,
+  "bbox": "-49.41,-28.08,-49.34,-28.03"
+ },
+ "yungas": {
+  "key": "North Yungas Road",
+  "sec": [
+   [
+    -16.29115,
+    -67.80525
+   ],
+   [
+    -16.27864,
+    -67.79506
+   ]
+  ],
+  "focus": "stream",
+  "cfg": {
+   "ground": "jungle",
+   "cover": "forest",
+   "tree": "broad",
+   "snow": "none",
+   "center": "none",
+   "gravel": 1,
+   "fog": 14672866,
+   "bld": 10126448,
+   "roof": 5918792,
+   "falls": 1
+  },
+  "n": 8,
+  "bbox": "-67.86,-16.30,-67.73,-16.20"
+ },
+ "hana": {
+  "key": "Hana Highway",
+  "sec": [
+   [
+    20.81801,
+    -156.12894
+   ],
+   [
+    20.80989,
+    -156.10642
+   ]
+  ],
+  "want": "bridge",
+  "focus": "stream",
+  "cfg": {
+   "ground": "jungle",
+   "cover": "forest",
+   "tree": "broad",
+   "snow": "none",
+   "center": "yellow",
+   "fog": 14213340,
+   "bld": 14208952,
+   "roof": 9058858,
+   "falls": 1
+  },
+  "n": 9,
+  "bbox": "-156.13,20.79,-156.05,20.84"
+ },
+ "ella": {
+  "key": "A23",
+  "sec": [
+   [
+    6.85817,
+    81.0585
+   ],
+   [
+    6.87104,
+    81.04755
+   ]
+  ],
+  "focus": "farm",
+  "cfg": {
+   "ground": "tropic",
+   "cover": "sparse",
+   "tree": "broad",
+   "snow": "none",
+   "center": "white",
+   "fog": 14081494,
+   "bld": 14735040,
+   "roof": 10111538,
+   "tea": 1,
+   "animals": "monkey"
+  },
+  "n": 10,
+  "bbox": "81.02,6.82,81.08,6.89"
+ },
+ "santoantao": {
+  "key": "Porto Novo-R.Grande",
+  "sec": [
+   [
+    17.11675,
+    -25.08303
+   ],
+   [
+    17.12885,
+    -25.08627
+   ]
+  ],
+  "focus": "farm",
+  "cfg": {
+   "ground": "tropic",
+   "cover": "sparse",
+   "tree": "pine",
+   "snow": "none",
+   "center": "none",
+   "gravel": 1,
+   "road": 7236196,
+   "fog": 14212832,
+   "bld": 15261904,
+   "roof": 10111538
+  },
+  "n": 11,
+  "bbox": "-25.10,17.06,-25.02,17.13"
+ },
+ "dades": {
+  "key": "RR704",
+  "sec": [
+   [
+    31.5415,
+    -5.91631
+   ],
+   [
+    31.52505,
+    -5.92663
+   ]
+  ],
+  "cfg": {
+   "ground": "desert",
+   "cover": "none",
+   "tree": "shrub",
+   "snow": "none",
+   "center": "white",
+   "fog": 14866636,
+   "bld": 11565656,
+   "roof": 10119754,
+   "rock": 10115648
+  },
+  "n": 12,
+  "bbox": "-5.94,31.53,-5.88,31.58"
+ },
+ "puntadeleste": {
+  "key": "Rambla General Artigas",
+  "want": "water",
+  "focus": "marina",
+  "cfg": {
+   "ground": "urban",
+   "cover": "sparse",
+   "tree": "pine",
+   "snow": "none",
+   "center": "none",
+   "fog": 14476522,
+   "bld": 15657698,
+   "roof": 12103844,
+   "sea": 1,
+   "circuit": "walls",
+   "boats": 1
+  },
+  "n": 14,
+  "bbox": "-54.965,-34.97,-54.935,-34.95"
+ },
+ "greenpoint": {
+  "key": "Beach Road",
+  "car": [
+   -33.90655,
+   18.39793,
+   -1
+  ],
+  "want": "water",
+  "focus": "water",
+  "cfg": {
+   "ground": "urban",
+   "cover": "sparse",
+   "tree": "pine",
+   "snow": "none",
+   "center": "none",
+   "fog": 14476522,
+   "bld": 15657698,
+   "roof": 12103844,
+   "sea": 1,
+   "circuit": "walls"
+  },
+  "n": 15,
+  "bbox": "18.395,-33.91,18.42,-33.895"
+ },
+ "puertomadero": {
+  "key": "Alicia Moreau",
+  "car": [
+   -34.60915,
+   -58.36648,
+   1
+  ],
+  "want": "water",
+  "focus": "water",
+  "cfg": {
+   "ground": "urban",
+   "cover": "sparse",
+   "tree": "decid",
+   "snow": "none",
+   "center": "none",
+   "fog": 14541800,
+   "bld": 12104360,
+   "roof": 6973024,
+   "circuit": "walls",
+   "boats": 1,
+   "lake": 1
+  },
+  "n": 16,
+  "bbox": "-58.372,-34.622,-58.355,-34.600"
+ },
+ "ujarras": {
+  "key": [
+   "247205698"
+  ],
+  "uvoz": {
+   "pred": 1000,
+   "grid": 190,
+   "izt": 200,
+   "hw": 3.3,
+   "hwG": 2.7,
+   "naklon": 0.15
+  },
+  "focus": "mirador",
+  "cfg": {
+   "ground": "grass",
+   "cover": "forest",
+   "tree": "broad",
+   "snow": "none",
+   "center": "yellow",
+   "fog": 13424352,
+   "bld": 14208952,
+   "roof": 9058858
+  },
+  "n": 20,
+  "bbox": "-83.856,9.826,-83.828,9.848"
+ },
+ "ghoufi": {
+  "key": "w308263161",
+  "sec": [
+   [
+    35.0566061,
+    6.162685
+   ],
+   [
+    35.0548007,
+    6.1535075
+   ]
+  ],
+  "uvoz": {
+   "pred": 0,
+   "grid": 175,
+   "izt": 200,
+   "hw": 3.4,
+   "reke": false
+  },
+  "focus": "canyon",
+  "cfg": {
+   "ground": "dry",
+   "cover": "sparse",
+   "tree": "palm",
+   "snow": "none",
+   "center": "none",
+   "fog": 15129800,
+   "bld": 13150338,
+   "roof": 10123866
+  },
+  "n": 17,
+  "bbox": "6.140,35.040,6.185,35.070"
+ },
+ "cusco": {
+  "key": [
+   "1184931694",
+   "1184931693",
+   "584983117",
+   "4819932"
+  ],
+  "sec": [
+   [
+    -13.510786,
+    -71.9822
+   ],
+   [
+    -13.4984,
+    -71.9727
+   ]
+  ],
+  "uvoz": {
+   "pred": 2,
+   "grid": 190,
+   "izt": 160,
+   "hw": 3.8,
+   "hwG": 3.0,
+   "sideBends": true
+  },
+  "focus": "walls",
+  "cfg": {
+   "ground": "grass",
+   "cover": "patchy",
+   "tree": "broad",
+   "snow": "none",
+   "center": "yellow",
+   "fog": 14212308,
+   "bld": 11046494,
+   "roof": 10504238,
+   "rock": 9077880
+  },
+  "n": 21,
+  "bbox": "-71.9895,-13.5175,-71.9665,-13.4935"
+ },
+ "isuna": {
+  "key": "Chunzom - Paro Highway",
+  "sec": [
+   [
+    27.33233,
+    89.5175
+   ],
+   [
+    27.33118,
+    89.48302
+   ]
+  ],
+  "uvoz": {
+   "pred": 120,
+   "grid": 200,
+   "izt": 250,
+   "hw": 4.6,
+   "hwG": 4.2
+  },
+  "focus": "bridge",
+  "cfg": {
+   "ground": "grass",
+   "cover": "patchy",
+   "tree": "pine",
+   "snow": "none",
+   "center": "white",
+   "fog": 13226972,
+   "bld": 15328978,
+   "roof": 9056036,
+   "animals": "cow"
+  },
+  "n": 17,
+  "bbox": "89.47,27.31,89.53,27.345"
+ },
+ "koli": {
+  "key": ["28060023", "65744150", "65744248", "125668507", "185268711", "185268712", "441911361", "1166099226", "1535788100", "185011616", "125668510", "185011613"],
+  "sec": [
+   [
+    63.10116,
+    29.7853
+   ],
+   [
+    63.09611,
+    29.80614
+   ]
+  ],
+  "uvoz": {
+   "pred": 1990,
+   "grid": 190,
+   "izt": 105,
+   "hw": 3.6,
+   "hwG": 3.4
+  },
+  "focus": "piste",
+  "cfg": {
+   "ground": "snow",
+   "cover": "forest",
+   "tree": "conifer",
+   "snow": "all",
+   "center": "none",
+   "fog": 13425888,
+   "bld": 7346738,
+   "roof": 3355443,
+   "snowbanks": 1,
+   "ski": 1
+  },
+  "n": 17,
+  "bbox": "29.7555,63.0813,29.836,63.1215"
+ },
+ "krasnahorka": {
+  "key": "w4684748,w1067222749,w1214398629,w1214398630,w1074458713,w1187075388,w4684750,w1537314270,w4631436,w12984074,w159219553",
+  "sec": [
+   [
+    48.67091,
+    20.61922
+   ],
+   [
+    48.65777,
+    20.60105
+   ]
+  ],
+  "uvoz": {
+   "pred": 60,
+   "grid": 175,
+   "izt": 104,
+   "hw": 4.6
+  },
+  "focus": "castle",
+  "cfg": {
+   "ground": "grass",
+   "cover": "patchy",
+   "tree": "decid",
+   "snow": "none",
+   "center": "none",
+   "fog": 14213092,
+   "bld": 15261904,
+   "roof": 9062962
+  },
+  "n": 17,
+  "bbox": "20.585,48.648,20.630,48.680"
+ },
+ "tapini": {
+  "key": "w1386953680",
+  "sec": [
+   [
+    -8.424726,
+    146.957596
+   ],
+   [
+    -8.4184484,
+    146.959235
+   ]
+  ],
+  "uvoz": {
+   "pred": 12,
+   "grid": 60,
+   "izt": 90,
+   "hw": 2,
+   "hwG": 2,
+   "dvig": -10
+  },
+  "bbox": "146.935,-8.445,146.985,-8.395"
+ }
+}

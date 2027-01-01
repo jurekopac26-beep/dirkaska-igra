@@ -1,0 +1,114 @@
+{
+  "id": "eljem",
+  "about": "El Jem, Tunizija (id eljem): a course from the south-west, round the east side of the Roman amphitheatre and north through the town and on north along the regional road (RR93) between the open fields (docs/proge/eljem.md)",
+  "box": [
+    35.284,
+    10.692,
+    35.342,
+    10.728
+  ],
+  "closed": false,
+  "dist": {
+    "grid": 500
+  },
+  "route": [
+    [
+      35.29016,
+      10.70074,
+      null,
+      "start: the road from the south-west, north-eastbound through the roundabout"
+    ],
+    [
+      35.29307,
+      10.70327,
+      null,
+      ""
+    ],
+    [
+      35.29423,
+      10.7047,
+      null,
+      ""
+    ],
+    [
+      35.29522,
+      10.70624,
+      null,
+      "towards the amphitheatre"
+    ],
+    [
+      35.29558,
+      10.70765,
+      null,
+      "round the east side of the amphitheatre (about 30 m from the wall)"
+    ],
+    [
+      35.29676,
+      10.708,
+      null,
+      ""
+    ],
+    [
+      35.29785,
+      10.708,
+      null,
+      "north into the town"
+    ],
+    [
+      35.29999,
+      10.70855,
+      null,
+      ""
+    ],
+    [
+      35.30219,
+      10.70888,
+      null,
+      ""
+    ],
+    [
+      35.30544,
+      10.70927,
+      null,
+      ""
+    ],
+    [
+      35.3102705,
+      10.7121407,
+      null,
+      "north out of the town on the regional road (RR93)"
+    ],
+    [
+      35.3198585,
+      10.7132263,
+      null,
+      ""
+    ],
+    [
+      35.3265579,
+      10.7121775,
+      null,
+      ""
+    ],
+    [
+      35.3319169,
+      10.7121775,
+      null,
+      "finish ~150 m before the end: the regional road north between the open fields"
+    ]
+  ],
+  "prefer": [],
+  "geoRoads": [],
+  "geoWater": [],
+  "marks": [
+    [
+      "Amfiteater",
+      "Amphitheatre",
+      "ruins",
+      [
+        "r2894555"
+      ]
+    ]
+  ],
+  "places": []
+}
