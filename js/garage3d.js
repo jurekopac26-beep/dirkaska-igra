@@ -5091,9 +5091,9 @@ const Garage3D = (function () {
     if (B.far === 1 && q[2] < S[0][2] - 1 && S[1]) for (let i = 0; i < 12 && 8 + boxSpan(B, REST.home.pitch, f, d)[0] + restSpan(1.85, -hy, hy, 0.6, REST.home.pitch, f, d)[0] > S[1][2]; i++) d *= 1.02;   // (a small window lying down, a tablet's: a little further off, the usual car whole beside the open menu, only the longest reach under it)
     let pitch = Math.min(v.pitch, Math.asin(clamp((4.05 - hy) / d, 0, 1)));   // (from far off a look down stays under the roof's beams, as bayCam)
     let s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); while (pitch > REST.home.pitch && (2 * s[0] > w * 1.01 || s[1] + s[2] > h * 1.01)) { pitch = Math.max(REST.home.pitch, pitch - 0.02); s = restSpan(B.lx, -hy, hy, B.lz, pitch, f, d); }
-    // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel)
+    // (y: where the middle of the view goes: the cars in the middle of their room, lower where a truck's roof would go over it, as far as they stay over the largest panel (P9: the trucks on an upright phone as far as over the open menu's list, their roofs out from under the switch cars | trucks))
     s = boxSpan(B, pitch, f, d); const mid = (q[1] + q[3] + s[1] - s[2]) / 2;
-    let y = Math.min(Math.max(mid, q[1] + sw + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max(mid, q[3] - s[2]));
+    let y = Math.min(Math.max(mid, q[1] + sw + restSpan(hx, -hy, up, hz, pitch, f, d)[1]), Math.max(mid, (W < H && B.far > 1 ? (S[1] || q)[3] + 7 : q[3]) - s[2]));
     if (B.far === 1 && q[3] - s[2] < mid) y = Math.max(mid, Math.min(S[0][1] + s[1] + sw, (S[1] || q)[3] + 7 - s[2]));   // (the cars higher than the room over the largest panel: as low as the open menu's list lets them, out from under the switch cars | trucks)
     // (x: the middle of the room; with the menu beside it (a window lying down) as far to the left as the longest truck, seen from its side, keeps out from under the menu, as far as it stays in the picture)
     const x = q[2] < S[0][2] - 1 ? Math.min(cx, Math.max(q[2] - hx * f / (d - hz), 8 + s[0])) : cx;
