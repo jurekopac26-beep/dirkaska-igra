@@ -30,3 +30,9 @@
 - `P20-garaza-izbira.jpg`: izbira »Reli s špicami« v meniju (sličica s špicami) in gume s špicami na avtu
 - `P20-garaza-od-blizu.jpg`: špice na robu kolesa od blizu (izbrani kolesi sta osvetljeni modro)
 - `P20-garaza-menjava.jpg`: menjava koles: špice na gumah na vozičku
+
+# P9: strehe velikih vozil pod gumbi
+
+- `P9-pokonci-320-prej-potem.jpg`: ozek pokončni telefon (320 px), pari prej/potem za titan, mamut in kamen: streha ni več pod gumbom za tovorna vozila
+- `P9-pokonci-375-prej-potem.jpg`: nizek pokončni telefon (375 × 553), enaki pari: prekrivanje je manjše, pri titanu in kamnu še ostane
+- `P9-racunalnik-prej-potem.jpg`: računalnik, levo prej, desno potem
