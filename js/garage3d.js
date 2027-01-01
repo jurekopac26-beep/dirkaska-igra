@@ -7382,7 +7382,7 @@ const Garage3D = (function () {
         if (th > 0) { const turn = (a, i, o) => { const qx = a[i] - o[0], qy = a[i + 1] - o[1], qz = a[i + 2] - o[2], d = (qx * u[0] + qy * u[1] + qz * u[2]) * (1 - cs);
             a[i] = o[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = o[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = o[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; }, O = [0, 0, 0];
           for (const [a, e] of C.rs) for (let i = a; i < e; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); } }
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N : C.dr);
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 || okRazbita(cv) ? U.N || C.dr : C.dr);
         const Lb = lidM(t);
         for (const [q, g] of items()) { g.updateMatrix(); const o = q.o; if (th > 0) { o.matrixAutoUpdate = false; o.position.copy(q.home); o.rotation.copy(q.rot); o.updateMatrix(); o.matrix.premultiply(g.matrix.clone().invert().multiply(Lb).multiply(g.matrix)); o.matrixWorldNeedsUpdate = true; }
           else { o.matrixAutoUpdate = true; o.position.copy(q.home); o.rotation.copy(q.rot); } }
@@ -7644,7 +7644,7 @@ const Garage3D = (function () {
             a[i] = o[0] + qx * cs + (u[1] * qz - u[2] * qy) * sn + u[0] * d; a[i + 1] = o[1] + qy * cs + (u[2] * qx - u[0] * qz) * sn + u[1] * d; a[i + 2] = o[2] + qz * cs + (u[0] * qy - u[1] * qx) * sn + u[2] * d; }, O = [0, 0, 0];
           for (const [a, e] of C.rs) for (let i = a; i < e; i++) { turn(pa, i * 3, A); turn(na, i * 3, O); }
           mv = (a, i, n) => turn(a, i, n ? O : A); if (R.cut) R.cut.mov[name] = mv; }   // (R.slide, a sliding door: out 11 cm, then back along the car)
-        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; G.setDrawRange(0, th > 0 || okRazbita(cv) ? U.N || C.dr : C.dr); if (R.cut) odpMesh(cv); notrMesh(cv, name, mv);   // (the pieces cut out of the shell turn with it, in their own mesh; the cabin of the five built for the garage: its doors' trim too)
         if (dec && C.dec) { dec.position.copy(C.dec[0]); dec.quaternion.copy(C.dec[1]); if (th > 0) { dec.position.sub(Av).applyAxisAngle(Ua, t).add(Av); dec.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Ua, t)); } } },
       close() { L.set(0); } };
     return st ? stareLid(cv, L, st, name) : L;
@@ -7961,7 +7961,9 @@ const Garage3D = (function () {
   }
   // (the inside drawn while any of them is open, the body as built when none (each part's set draws as if it were the only one))
   function openRange() { const b = cur && cur.v && cur.v.body, G = b && b.geometry, U = G && G.userData; if (!U) return; let L = null, any = false;
-    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any ? U.N || U.__dr0 : U.__dr0); }
+    for (const n in OPN.P) { L = OPN.P[n].L; if (L.th > 0) any = true; } if (!L || !U.__dr0) return; G.setDrawRange(0, any || okRazbita(cur) ? U.N || U.__dr0 : U.__dr0); }
+  // (a kit car's pane broken: the inside stays drawn behind the hole with every door shut, Render's kitLod)
+  function okRazbita(cv) { const K = cv && cv.v && cv.v.kit; return !!(K && K.xGlass); }
   // (a door's window lowered as WST has it, written into the door's positions (as built, before it turns): the door and its glass one)
   function winIn(cv, sd, pa) { const W = cv && cv.v && cv.v.body && cv.v.body.geometry.attributes.color ? winOf(cv) : null, S = W && W.s[sd]; if (!S) return;
     const h = 0.97 * (S.box[3] - S.box[2]); for (let j = 0; j < S.v.length; j++) pa[S.v[j] * 3 + 1] = S.y[j] - S.a * h; }
@@ -8067,7 +8069,8 @@ const Garage3D = (function () {
   function winTint(cv) {
     const W = winOf(cv); if (!W || !W.gl.length) return; const n = cv.spec && cv.spec.deli && cv.spec.deli.zatemnitev;
     const f = n && typeof DELI !== 'undefined' && DELI.effect ? DELI.effect('zatemnitev', n) : null, k = 1 - 0.8 * Math.min(1, Math.max(0, (f && f.tint) || 0));
-    const c = cv.v.body.geometry.attributes.color; for (let j = 0; j < W.gl.length; j++) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
+    const c = cv.v.body.geometry.attributes.color, cut = cv.v.xtCut;   // (cut: a broken pane's triangles, left out of the body: Render's xtFlush)
+    for (let j = 0; j < W.gl.length; j++) if (!cut || !cut[W.gl[j]]) for (let d = 0; d < 3; d++) c.array[W.gl[j] * 3 + d] = W.c0[j * 3 + d] * k;
     c.needsUpdate = true; cv.winTint = +(1 - k).toFixed(3);
   }
   // (a tap on a door's window: up -> down, down -> up (an open door shut at once first); its side, or null: none there)

@@ -2,7 +2,7 @@
 // the car in the garage is compared with the race's own view, whichever way the race was left:
 //  1. rally (a body without a kit; the shop's wing, bonnet and camouflage), the career off, out by the pause's menu: the record is kept, the shop's
 //     parts are in the body and dented with it, no crack drawn; the doors and their windows opened and shut leave the dents; Popravi: a whole car
-//  2. levs (a kit), the career on, wrecked (KONEC IGRE: a wheel off, burnt): as it burnt, the soot too, no crack drawn
+//  2. levs (a kit), the career on, wrecked (KONEC IGRE: a wheel off, burnt): as it burnt, the soot too, the glass out in holes as in the race, no crack drawn
 //  3. truck, the career on, Ponovi from the pause: the same
 //   node tests/browser/garaza-razbit.test.mjs
 // @run 200 s
@@ -15,6 +15,7 @@ const CASES = [{ id: 'rally', izhod: 'pavza', kar: false }, { id: 'levs', izhod:
 // the car as drawn: the body's vertices at rest (Render.kitMir), its stock wheels' ranges (W: turned with the steering, hidden in both), lamps, glass, wheels, parts hidden, roof, dirt, soot
 const VI = `(v) => { Render.kitMir(v, true); const a = Array.from(v.body.geometry.attributes.position.array); Render.kitMir(v, false);
   return { a, W: (v.body.geometry.userData.wr || []).map(q => [q.a, q.b]), luc: Array.from(v.lightBroken || []), okna: Array.from(v.winBroken || []), kolesa: Array.from(v.wheelOff || []), roof: v.roofStep,
+    sipe: v.xtP ? Object.keys(v.xtP).filter(k => v.xtP[k].st > 0 && !v.xtP[k].gone).sort().map(k => [k, +v.xtP[k].st.toFixed(2), v.xtP[k].on | 0]) : [], risane: (v.crack || []).some(q => q && q.visible), luknje: v.xtO && v.xtO.mesh.parent ? Object.values(v.xtP).reduce((n, P) => n + (P.on && !P.gone ? P.tris.length + P.fr.length : 0), 0) : 0, notranjost: !!(v.kit && v.kit.xGlass),
     deli: v.parts ? Object.keys(v.parts).filter(k => v.parts[k] && v.parts[k].visible === false).sort() : [], k: v.dirtU ? v.dirtU.value : 0, char: v.charU ? +v.charU.value.w.toFixed(2) : 0 }; }`;
 const razlika = (A, B) => { if (A.a.length !== B.a.length) return { n: -1, dolzini: [A.a.length, B.a.length] }; const W = A.W.concat(B.W); let n = 0, mx = 0;
   for (let i = 0; i < A.a.length; i++) { const j = i / 3; if (W.some(([a, b]) => j >= a && j < b)) continue; const d = Math.abs(A.a[i] - B.a[i]); if (d > mx) mx = d; if (d > 0.02) n++; } return { n, mx: +mx.toFixed(3) }; };
@@ -67,6 +68,20 @@ async function primer({ id, izhod, kar }) {
   T.check(`${ime}: the garage's body dented as in the race, every vertex`, q.n === 0, JSON.stringify(q));
   // (burnt: the race's fire puts every lamp out by itself, the garage has them broken: the same look; the record has the soot of the fire burnt out, the race's view a moment after the wreck less)
   T.check(`${ime}: the same glass, wheels, parts, roof, soot and lamps`, ['okna', 'kolesa', 'deli', 'roof'].every(enak) && (Math.abs(D.char - G.char) < 0.1 || izhod === 'razbitje' && G.char > D.char) && (izhod === 'razbitje' || enak('luc')), JSON.stringify(['okna', 'kolesa', 'deli', 'roof', 'char', 'luc'].map(k => [k, D[k], G[k]])));
+  // (a kit car's glass: the same panes out (but one gone with its boot lid, lost: nothing of it on the car), each as much, as holes with shards and not a painted pane; the inside drawn behind them)
+  if (id === 'levs') {
+    T.check(`${ime}: the broken panes are holes as in the race, the same ones`, D.sipe.length > 0 && enak('sipe') && G.luknje === D.luknje && G.luknje > 0 && !G.risane && G.notranjost, JSON.stringify(['sipe', 'risane', 'luknje', 'notranjost'].map(k => [k, D[k], G[k]])));
+    const o = await page.evaluate(() => { const c = __garage.G.cur, s = c.spec.skoda, a = c.v.body.geometry.attributes.color.array, rez = () => { let n = 0; for (let i = 0; i < a.length; i += 3) if (a[i] < 0) n++; return n; },
+      st = () => ({ rez: rez(), luknje: c.v.xtO && c.v.xtO.mesh.parent ? c.v.xtO.g.drawRange.count : 0, sipe: c.v.xtP ? Object.keys(c.v.xtP).filter(k => c.v.xtP[k].st > 0).length : 0, r: c.v.body.geometry.drawRange.count, okna: (c.v.winBroken || []).filter(Boolean).length });
+      const o = { prej: st() }; GarazaOsnova.skoda(THREE, c, null); o.cel = st(); GarazaOsnova.skoda(THREE, c, s); o.spet = st();
+      const star = JSON.parse(JSON.stringify(s)); delete star.dirka.sipe; GarazaOsnova.skoda(THREE, c, star); o.star = st();   // (a save from before sipe: by the four groups)
+      const ena = JSON.parse(JSON.stringify(s)), L = Core.panesOf(c.M), q = L.find(p => L.filter(z => z.g === p.g).length > 1) || L[0]; ena.dirka.sipe = [q.id]; ena.dirka.okna = [0, 1, 2, 3].map(g => g === q.g ? 1 : 0); GarazaOsnova.skoda(THREE, c, ena); o.ena = st(); o.id = q.id; GarazaOsnova.skoda(THREE, c, s); return o; });
+    // (a door with its pane out opened and shut: the pane's rim goes with it, the holes as they were)
+    const vr = await page.evaluate(() => { const g = __garage, c = g.G.cur, V = c.v; g.closeMenu(); g.hold = true; g.advance(1); const P = V.xtP.DL || V.xtP.DR, i = P.tris[0] * 9, p = V.body.geometry.attributes.position.array, m = V.xtO.mesh.geometry.attributes.position.array, a = V.body.geometry.attributes.color.array, rez = () => { let n = 0; for (let i = 0; i < a.length; i += 3) if (a[i] < 0) n++; return n; };
+      const o = { x0: p[i], z0: p[i + 2], rez0: rez() }, n = V.xtP.DL ? 'doorL' : 'doorR'; o.odp = Garage3D.openPart(n); g.advance(3); o.pot = Math.hypot(p[i] - o.x0, p[i + 2] - o.z0); o.skupaj = m === p; o.w = Garage3D.win(n); g.advance(2.5); if (o.w) { Garage3D.win(n); g.advance(2.5); } Garage3D.openPart(null); g.advance(3); o.nazaj = Math.hypot(p[i] - o.x0, p[i + 2] - o.z0); o.rez = rez(); o.r = V.body.geometry.drawRange.count; return o; });
+    T.check(`${ime}: a door with its pane out opened and shut`, vr.skupaj && vr.rez === vr.rez0 && vr.nazaj < 0.001 && (!vr.odp || vr.pot > 0.05) && vr.r === o.prej.r, JSON.stringify(vr));
+    T.check(`${ime}: Popravi takes the holes away, laid again the same; an older save too; one pane alone`, o.prej.rez > 0 && !o.cel.rez && !o.cel.luknje && !o.cel.sipe && !o.cel.okna && JSON.stringify(o.spet) === JSON.stringify(o.prej) && o.star.luknje > 0 && o.ena.sipe === 1, JSON.stringify(o));
+  }
   T.check(`${ime}: no crack drawn over the exact state`, !!G.st && G.st.razpoke === 0 && G.st.udarci > 1, JSON.stringify(G.st));
   T.check(`${ime}: the shop's parts still on its list`, !!G.d && G.d.krilo === 2, JSON.stringify(G.d));
   if (izhod === 'razbitje') T.check(`${ime}: burnt, the soot on it`, G.char > 0.5, String(G.char));
