@@ -1,6 +1,6 @@
 {
   "aguascalientes": {},
-  "balea": {"f114":[null],"f90":[null],"f18":[null],"f200":[null],"f33":[null],"f99":[null],"f100":[null],"f9":[null]},
+  "balea": {"f74":[null],"f62":[null],"f18":[null],"f200":[null],"f33":[null],"f99":[null],"f100":[null],"f13":[null]},
   "batangas": {"f10":[null],"f47":[null],"f492":[null],"f370":[null],"f57":[null],"f352":[null],"f60":["palma"],"f20":["grm"],"f30":[null]},
   "bathurst": {"f10":[null],"f282":[null],"f114":[null],"f90":[null],"f38":[null],"f30":[null]},
   "bikernieki": {},
@@ -63,7 +63,7 @@
   "silkeborg": {"f10":[null],"f15":["smreka"],"f62":["bor"],"f64":["breza"],"f54":["grm"],"f7":["smreka"],"f16":["bor","breza"],"f18":["grm"],"f30":[null]},
   "sipka": {"f244":[null],"f286":[null],"f810":[null],"f150":[null],"f238":[null],"f30":[null],"f33":[null],"f99":[null]},
   "sosnova": {"f10":[null],"f16":["bor","breza"]},
-  "spa": {"f10":[null,"smreka"],"f48":[null],"f198":[null],"f172":[null],"f20":["bukev"]},
+  "spa": {"f10":[null,"smreka"],"f20":["bukev"]},
   "tapini": {},
   "tatev": {},
   "tianmen": {"f91":[null],"f77":[null],"f104":[null],"f81":[null],"f33":[null],"f20":[null]},
