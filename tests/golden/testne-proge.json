@@ -99,7 +99,7 @@
   "assets/tracks/vrsic-rain.webp": "bad8a12c8da665f8",
   "assets/tracks/vrsic.webp": "bb2d7eb7f03eac98",
   "docs/proge/ouninpohja.md": "f16307d1f649bc3f",
-  "docs/proge/rio.md": "7731edd6dc71a6e2",
+  "docs/proge/rio.md": "44b74f845c59d947",
   "docs/proge/sogeri.md": "28256b5ba8a356af",
   "docs/proge/suzuka.md": "d93c214397c73eb5",
   "docs/proge/toskana.md": "48f9e7e8dd76e500",
@@ -184,7 +184,7 @@
   "js/tracks/suzuka.js": "623ee0093e1c1878",
   "js/tracks/toskana.js": "b045ae7f1c07312e",
   "js/tracks/vrsic.js": "0f6c56cd951a3c80",
-  "js/world-rio.js": "3bbc5875a75dd9e2",
+  "js/world-rio.js": "b7d8036896a337f9",
   "js/world-suzuka.js": "90044a035745df3b",
   "maketa-menija/assets/geo/l2-jezero-h.png": "c7c66c6c4237210b",
   "maketa-menija/assets/geo/l2-jezero.webp": "add0e0a5270ff4ae",
@@ -607,6 +607,11 @@
    "datum": "2027-01-01",
    "proga": "suzuka",
    "razlog": "uporabnik 30. 12. 2026: suzuka odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (892 A)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "rio",
+   "razlog": "uporabnik 30. 12. 2026: rio odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (895 A)"
   }
  ]
 }
