@@ -65,6 +65,7 @@
   DELI.skirts = (n) => !!n;   // (skirts fitted along the sills: lovilci_blata's front flaps ahead of them)
   DELI.frontLip = (n) => !!n;   // (a lip or a splitter fitted under the front: vlecne_kljuke's behindLip)
   function spojler(K, n, m, M, el) {
+    let tq = 1; if (m.tes && K.fitted) for (const k in m.tes) if (K.fitted[k]) tq = Math.min(tq, m.tes[k]);   // (tes: { part: share }: with that one fitted beside it (a tow eye, lamps, an exhaust, flaps) the piece reaches only that share of its way out, so that they don't cross)
     const P = K.paint, xf = m.xf, xr = m.xr, W = m.w, yf = m.yf, yr = m.yr, s0 = m.sill ? m.sill[0] : 0, s1 = m.sill ? m.sill[1] : 0, ws = m.ws, ys = m.ys;
     // the exhaust's tips (the fitted one's, else the stock one: exh): a centre exit's cut-out (cx, its half width: the diffuser's gap), the side ones
     const ex = K.fitted && K.fitted.auspuh, ma = M && M.def.mounts && M.def.mounts.auspuh, TP = ex && ma && DELI.tips ? DELI.tips(ex, ma) : m.exh ? [[m.exh[0], m.exh[1]]] : [];
@@ -79,33 +80,39 @@
       if (o2.edge) { const y0 = yf + 0.03, y1 = yf - h * 0.35, at = (q) => [xf + 0.004 + (d - 0.004) * q + 0.0012, y0 + (y1 - y0) * q + 0.0012], a = at(1 - 0.016 / Math.hypot(d, y0 - y1)), b = at(0.99), z = W * 0.88;   // (edge: a 15 mm strip along the top of the blade's edge too, seen from above)
         fc(K, [[a[0], a[1], -z], [a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], -z]], o2.edge, [0.6, 0.8, 0], oF); } };
     // a flat splitter blade under the bumper, d out in front, with the face down to it; endplates
-    const splitter = (col, d, ep, edge) => { const y = yf - 0.06, Wz = W + 0.015;
+    const splitter = (col, d, ep, edge, hp = 0.1, dr = 0.06) => { d = Math.min(d, 0.06 + (d - 0.06) * tq); hp = Math.min(hp, 0.07 + (hp - 0.07) * tq); const y = yf - dr, Wz = W + 0.015;   // (hp: how high its endplates, dr: how far under the bumper's foot)
       K.plate([[xf - 0.12, y, -Wz], [xf - 0.12, y, Wz], [xf + d, y, Wz - 0.05], [xf + d, y, -Wz + 0.05]], 0.012, col, oF);
       fc(K, [[xf + 0.002, y + 0.006, -W + 0.02], [xf + 0.002, y + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, W - 0.02], [xf + 0.002, yf + 0.006, -W + 0.02]], col === P ? K.shade(P, 0.5) : BP, [1, 0, 0], oF);
       if (edge) K.rect(xf + d + 0.0005, y, 0, 2 * (Wz - 0.05), 0.012, edge, oF);
-      if (ep) for (const sd of [-1, 1]) K.endplate([[xf - 0.08, y + 0.006], [xf + d - 0.005, y + 0.006], [xf + d - 0.03, y + 0.06], [xf - 0.08, y + 0.1]], sd * (Wz - 0.012), 0.01, ep, oF); };
+      if (ep) for (const sd of [-1, 1]) K.endplate([[xf - 0.1, y + 0.006], [xf + d - 0.005, y + 0.006], [xf + d * 0.72, y + hp * 0.55], [xf - 0.005, y + hp], [xf - 0.1, y + hp * 0.8]], sd * (Wz - 0.012), 0.012, ep, oF); };
     // canards on the bumper's corners (k a side, the lower one first)
     const cX = m.canX != null ? m.canX : xf, cW = m.canW != null ? m.canW : W;   // (canX, canW: the corner's own face and half width where the nose rounds back: the old bodies', stara.js)
-    const canards = (col, k) => { for (const sd of [-1, 1]) for (let i = 0; i < k; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.075;   // (canY: the lower one's height on a high nose, GOZDAR's)
-      K.plate([[cX + 0.004, y, sd * (cW - 0.05)], [cX + 0.004, y, sd * (cW + 0.035)], [cX - 0.13, y + 0.045, sd * (cW + 0.01)]], 0.008, col, oF); } };
+    const canards = (col, k, f = 1) => { f = 1 + (Math.min(f, m.canF || f) - 1) * tq; for (const sd of [-1, 1]) for (let i = 0; i < k; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.075;   // (canY: the lower one's height on a high nose, GOZDAR's)
+      K.plate([[cX + 0.004 + (f - 1) * 0.05, y, sd * (cW - 0.05)], [cX + 0.004 + (f - 1) * 0.05, y, sd * (cW + 0.035 * f)], [cX - 0.13, y + 0.045, sd * (cW + 0.01 + 0.03 * (f - 1))]], 0.008, col, oF); } };   // (f: how much larger)
     // the skirts along the sills between the arches: out past the side, h under the sill's foot
     const skirts = (col, out, h, line, at = [0.028]) => { if (!m.sill) return; for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
       const xs = K.hi ? [s0, s0 + 0.05, s1 - 0.05, s1] : [s0, s1], ks = K.hi ? [0.4, 1, 1, 0.4] : [1, 1];
       K.skin(xs.map((x, i) => pr(x, ks[i])), col, col, col, oS);
       if (line) { const z = sd * (ws + out + 0.0045), xa = s0 + 0.05, xb = s1 - 0.05; for (const h0 of at) fc(K, [[xa, ys + h0, z], [xb, ys + h0, z], [xb, ys + h0 + 0.014, z], [xa, ys + h0 + 0.014, z]], line, [0, 0, sd], oS); } } };   // (at: the heights of its lines)
+    // a floor board along the skirts' foot (d out past the side, h under the sill's foot) with an edge, and a fin up at its rear end, l long, up to u over the sill's foot (under the doors); fr: one at its front too, that long; finH: both that much higher, FORMULA's bare hull
+    const board = (col, d, h, edge, l, u, fin, fr) => { if (!m.sill) return; u *= m.finH || 1; d = Math.min(d, 0.06 + (d - 0.06) * tq); const y = ys - h + 0.004, xa = s0 + 0.03, xb = s1 - 0.03; for (const sd of [-1, 1]) { const Z = (q) => sd * (ws + q);
+      K.plate([[xa, y, Z(-0.06)], [xa, y, Z(d)], [xb - 0.1, y, Z(d)], [xb, y, Z(-0.06)]], 0.014, col, oS);
+      if (edge) K.rect((xa + xb - 0.1) / 2, y, Z(d + 0.001), xb - 0.1 - xa, 0.014, edge, { dir: sd < 0 ? '-z' : 'z', part: 'body' });
+      if (l) K.endplate([[xa, y + 0.004], [xa + l, y + 0.004], [xa + l * 0.45, ys + u], [xa, ys + u]], Z(d - 0.008), 0.012, fin || col, oS);
+      if (fr) K.endplate([[xb - 0.1, y + 0.004], [xb - 0.1 - fr, y + 0.004], [xb - 0.1 - fr * 0.5, ys + u * 0.9], [xb - 0.1, ys + u * 0.7]], Z(d - 0.008), 0.012, fin || col, oS); } };
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
     const WR = m.wr || W;   // (wr: the tail's half width where it is not the nose's: a single-seater's diffuser)
-    const rearLips = (col, k = 1, edge) => { k = Math.min(k, m.lipK || k); for (const sd of [-1, 1]) { let zb = WR * 0.985;
+    const rearLips = (col, k = 1, edge) => { k = Math.min(1 + (k - 1) * tq, m.lipK || k); for (const sd of [-1, 1]) { let zb = WR * 0.985;
       for (const [z, r] of sideT) if (Math.sign(z) === sd && Math.abs(z) - r - 0.01 < zb && Math.abs(z) + r + 0.01 > zb) zb = Math.abs(z) - r - 0.01;
       let za = m.lipZ != null ? m.lipZ : sd < 0 && m.exh && m.exh[0] < 0 && ez + 0.05 < zb ? ez + 0.02 : 0.36; if (zb - za < 0.03 && m.lipZ == null) za = 0;   // (lipZ: where they begin on a narrow tail, LISICA's; a tail narrower still: one lip across it)
       const ring = (z) => [[xr + 0.12, yr + 0.004], [xr - 0.004, yr + 0.03], [xr - 0.028 * k, yr - 0.02], [xr - 0.02 * k, yr - 0.02 - 0.025 * k], [xr + 0.12, yr - 0.015 - 0.025 * k]].map(([x, y]) => [x, y, sd * z]);
       if (zb - za >= 0.03) K.skin([ring(za), ring(zb)], (q, e) => e === 2 && edge ? edge : col, col, col, oR); } };   // (k: how deep and far out, lipK at most: ZMAJ's low tips; edge: its foot's colour)
     // (round a centre exit a gap g in the valance, the plate and the fins: its tips and cut-out between them, fins along its edges)
-    const diffuser = (col, k, fin, w = 1, line) => { const D0 = Math.min(0.36, ez), g = cx && cx + 0.006 < D0 - 0.05 ? cx + 0.006 : 0, D = g ? Math.min(D0, Math.max(D0 * w, g + 0.1)) : D0 * w, y = yr - 0.05, V = WR - 0.075; if (g) k = Math.min(k, 4);   // (w: how wide; round a middle pipe 10 cm a side at least, its fins clear of it; line: its rear edge in that colour)
-      const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02, y + 0.075, z1], [xr - 0.02, y + 0.075, z0]], 0.01, col, oR) || line && fc(K, [[xr - 0.0215, y + 0.066, z0 + 0.006], [xr - 0.0215, y + 0.066, z1 - 0.006], [xr - 0.0215, y + 0.082, z1 - 0.006], [xr - 0.0215, y + 0.082, z0 + 0.006]], line, [-1, 0, 0], oR);
+    const diffuser = (col, k, fin, w = 1, line, e = 0) => { e *= tq; const dp = 0.03 + e * 0.35; const D0 = Math.min(0.36, ez), g = cx && cx + 0.006 < D0 - 0.05 ? cx + 0.006 : 0, D = g ? Math.min(D0, Math.max(D0 * w, g + 0.1)) : D0 * w, y = yr - 0.05, V = WR - 0.075; if (g || tq < 0.3) k = Math.min(k, 4);   // (w: how wide; round a middle pipe 10 cm a side at least, its fins clear of it; line: its rear edge in that colour; e: how much further back it reaches, its fins deeper)
+      const plate = (z0, z1) => K.plate([[xr + 0.2, y, z0], [xr + 0.2, y, z1], [xr - 0.02 - e, y + 0.075, z1], [xr - 0.02 - e, y + 0.075, z0]], 0.01, col, oR) || line && fc(K, [[xr - 0.0215 - e, y + 0.066, z0 + 0.006], [xr - 0.0215 - e, y + 0.066, z1 - 0.006], [xr - 0.0215 - e, y + 0.082, z1 - 0.006], [xr - 0.0215 - e, y + 0.082, z0 + 0.006]], line, [-1, 0, 0], oR);
       const fin_ = (z) => { if (m.finIn && !g && Math.abs(Math.abs(z) - m.finIn[0]) < m.finIn[1]) z = Math.sign(z) * m.finIn[2];   // (finIn: a pipe or a tow strap at ±z, half its room, where a fin there goes instead)
-        K.endplate([[xr + 0.17, y - 0.002], [xr + 0.04, y - 0.03], [xr - 0.026, y - 0.03], [xr - 0.02, y + 0.072]], z, 0.008, fin || col, oR); };
+        K.endplate([[xr + 0.17, y - 0.002], [xr + 0.04, y - dp], [xr - 0.026 - e, y - dp], [xr - 0.02 - e, y + 0.072]], z, e ? 0.012 : 0.008, fin || col, oR); };
       if (!g) { K.box(xr + 0.06, y + 0.035, 0, 0.13, 0.045, 2 * V, 0, BP, null, false, oR);   // (the valance: the diffuser's channel set into it)
         plate(-D, D); for (let i = 0; i < k; i++) fin_(-D * 0.82 + 2 * D * 0.82 * i / (k - 1)); return; }
       if (m.valY != null) { K.box(xr + 0.06, m.valY, 0, 0.13, 0.045, 2 * V, 0, BP, null, false, oR);   // (valY: the valance's foot over the tips, one across: JASTREB's twin pipes under the middle)
@@ -114,51 +121,54 @@
       plate(-D, -g); plate(g, D);
       for (let i = 0; i < k; i++) { const z = -D * 0.82 + 2 * D * 0.82 * i / (k - 1); if (Math.abs(z) > g + 0.04) fin_(z); }
       fin_(-g - 0.004); fin_(g + 0.004); };
+    // the tail's corner plates: e out behind the bumper, hp up its corner from the lips' foot
+    const ears = (col, e, hp, k = 1) => { if (tq < 0.3) return; k = Math.min(1 + (k - 1) * tq, m.lipK || k); e *= tq; hp *= m.earH || 1; const y = yr - 0.016 - 0.025 * k; for (const sd of [-1, 1]) K.endplate([[xr + 0.12, y], [xr - 0.02 * k - e * 0.5, y], [xr - 0.02 * k - e, y + hp * 0.45], [xr + 0.0, y + hp], [xr + 0.12, y + hp * 0.7]], sd * (WR * 0.985 + 0.004), 0.012, col, oR); };
     // the arches' flares (bolt-on, rivets on Visoki)
     const flares = (col, out) => { if (m.flares === false) return; for (const A of K.arches) for (const sd of [-1, 1]) { const wa = A.x > 0 ? (m.wsF != null ? m.wsF : ws) : (m.wsR != null ? m.wsR : ws);   // (wsF, wsR: the front, the rear arch's side)
       K.flare(A.x, A.r - (m.archIn != null ? m.archIn : 0.012), A.r + 0.07, sd * (wa - 0.004), sd * (wa + out), col, { n: 5, y: A.y, part: 'body' });   // (archIn: its inner edge into the arch; a small arch round its tyre: less)
       if (K.hi) for (let i = 0; i < 5; i++) { const a = 0.35 + (Math.PI - 0.7) * i / 4, r = A.r + 0.035; K.rect(A.x + Math.cos(a) * r / K.sx, A.y + Math.sin(a) * r, sd * (wa + out + 0.001), 0.012, 0.012, [0.8, 0.81, 0.84], { dir: sd < 0 ? '-z' : 'z', part: 'body' }); } } };
     const keepR = () => m.lipR && stock(m.lipR, oR);   // (a car without a stock lip there: none)
     const D2 = K.shade(P, 0.5), body = (bare) => n % 2 ? bare : P;   // (the lacquered kits: in the body's paint)
+    // each option larger than the one before it: deeper, further out, with more to it (seen on a telephone too)
     if (el === 0) switch (n) {
-      case 2: lip(BP, 0.035, 0.035); break;                                            // spodnji rob
-      case 3: lip(BP, 0.052, 0.025, { edge: AL }); break;                               // ostri rob
-      case 4: lip(BP, 0.055, 0.035, { edge: RED }); canards(BP, 1); break;                             // rob s krilci
-      case 5: case 6: lip(body(GR), 0.045, 0.045); break;                              // cestni (lakiran)
-      case 7: case 8: lip(body(GR), 0.06, 0.055, { edge: RED }); break;                 // športni: a deeper lip with a red edge
-      case 9: splitter(BP, 0.09, BP); canards(BP, 1); break;                           // dirkalni
-      case 10: splitter(BP, 0.075, BP, AL); break;                                   // široki
-      case 11: case 12: lip(body(BP), 0.05, 0.03); splitter(BP, 0.11, body(BP)); canards(body(BP), 2); break;   // GT (lakiran: the blade black)
-      case 13: lip(CF, 0.06, 0.05, { edge: AL }); break;                                           // karbonski cestni
-      case 14: splitter(CF, 0.1, CF2); canards(CF, 2); break;                         // karbonski GT
-      case 15: splitter(CF, 0.115, CF2, AL); break;                                     // karbonski široki
-      case 16: splitter(CF, 0.12, CF2, RED); canards(CF, 2); break;                    // karbonski dirkalni
+      case 2: lip(BP, 0.035, 0.03); break;                                             // spodnji rob
+      case 3: lip(BP, 0.052, 0.05, { edge: AL }); break;                               // ostri rob
+      case 4: lip(BP, 0.052, 0.07, { edge: RED }); canards(BP, 1); break;              // rob s krilci
+      case 5: case 6: lip(body(GR), 0.05, 0.06); splitter(BP, 0.075, body(GR), null, 0.13, 0.07); break;   // cestni (lakiran): a lip on a short blade
+      case 7: case 8: lip(body(GR), 0.05, 0.065); splitter(BP, 0.1, body(GR), RED, 0.16, 0.075); canards(body(GR), 1); break;   // športni: the blade longer, red
+      case 9: splitter(BP, 0.125, BP, P, 0.18); canards(BP, 1, 1.5); break;            // dirkalni
+      case 10: splitter(BP, 0.145, BP, AL, 0.2); canards(BP, 2, 1.3); break;           // široki
+      case 11: case 12: lip(body(BP), 0.05, 0.03); splitter(BP, 0.16, body(BP), AL, 0.22); canards(body(BP), 2, 1.6); break;   // GT (lakiran: the blade black)
+      case 13: lip(CF, 0.05, 0.03); splitter(CF, 0.17, CF2, P, 0.23); canards(CF, 2, 1.7); break;   // karbonski cestni
+      case 14: splitter(CF, 0.185, CF2, AL, 0.25); canards(CF, 2, 2); break;           // karbonski GT
+      case 15: splitter(CF, 0.2, AL, AL, 0.265); canards(CF, 2, 2.2); break;           // karbonski široki
+      case 16: splitter(CF, 0.22, RED, RED, 0.285); canards(RED, 2, 2.5); break;       // karbonski dirkalni
     } else if (el === 1) switch (n) {
-      case 2: skirts(BP, 0.022, 0.012); break;                                         // pragovi
-      case 3: skirts(BP, 0.042, 0.012, AL, [0.013]); break;                                         // ostri pragovi
-      case 4: skirts(BP, 0.03, 0.022, RED); break;                                      // pragovi z robom
-      case 5: case 6: skirts(body(GR), 0.05, 0.034); break;
-      case 7: case 8: skirts(body(GR), 0.038, 0.03, RED); break;
-      case 9: skirts(BP, 0.04, 0.03, P); break;
-      case 10: skirts(BP, 0.075, 0.02); flares(BP, 0.075); break;
-      case 11: case 12: skirts(body(BP), 0.045, 0.035, n === 12 ? BP : AL); break;
-      case 13: skirts(CF, 0.055, 0.03, P, [0.02, 0.054]); break;
-      case 14: skirts(CF, 0.065, 0.035, AL, [0.02, 0.054]); break;
-      case 15: skirts(CF, 0.075, 0.025, AL); flares(CF, 0.075); break;
-      case 16: skirts(CF, 0.075, 0.035, RED); flares(CF, 0.075); break;
+      case 2: skirts(BP, 0.022, 0.015); break;                                         // pragovi
+      case 3: skirts(BP, 0.042, 0.03, AL, [0.013]); break;                             // ostri pragovi
+      case 4: skirts(BP, 0.055, 0.045, RED); break;                                    // pragovi z robom
+      case 5: case 6: skirts(body(GR), 0.05, 0.05); board(BP, 0.085, 0.05, null); break;   // cestni: on a narrow board
+      case 7: case 8: skirts(body(GR), 0.055, 0.055); board(BP, 0.105, 0.055, RED, 0.2, 0.04, body(GR)); break;
+      case 9: skirts(BP, 0.055, 0.055, P); board(BP, 0.12, 0.055, P, 0.28, 0.065, P); break;
+      case 10: skirts(BP, 0.07, 0.055); flares(BP, 0.075); board(BP, 0.135, 0.055, AL, 0.32, 0.075, AL); break;
+      case 11: case 12: skirts(body(BP), 0.06, 0.06, n === 12 ? BP : AL); board(BP, 0.145, 0.06, AL, 0.38, 0.085, body(BP), 0.16); break;
+      case 13: skirts(CF, 0.06, 0.06, P, [0.02, 0.054]); board(CF, 0.16, 0.06, P, 0.42, 0.095, P, 0.22); break;
+      case 14: skirts(CF, 0.065, 0.06, AL, [0.02, 0.054]); board(CF, 0.175, 0.06, AL, 0.47, 0.1, AL, 0.28); break;
+      case 15: skirts(CF, 0.075, 0.06, AL); flares(CF, 0.078); board(CF, 0.185, 0.06, AL, 0.53, 0.105, AL, 0.34); break;
+      case 16: skirts(CF, 0.075, 0.065, RED); flares(CF, 0.08); board(CF, 0.2, 0.065, RED, 0.6, 0.11, RED, 0.42); break;
     } else switch (n) {
       case 2: rearLips(BP); keepR(); break;                                            // zadnji rob
-      case 3: diffuser(BP, 2, BP, 0.7, GR); break;                                                  // mali difuzor
-      case 4: rearLips(BP, 1.1); diffuser(BP, 4, GR, 1, RED); break;                                              // difuzor
-      case 5: case 6: rearLips(body(GR)); diffuser(BP, 2, BP, 0.5, AL); break;                // cestni (lakiran): the lips, a narrow diffuser
-      case 7: case 8: rearLips(body(GR), 1, AL); diffuser(BP, 3, RED); break;
-      case 9: diffuser(BP, 5, RED); break;
-      case 10: rearLips(BP, 1.25, RED); diffuser(BP, 3, AL, 1, RED); break;
-      case 11: case 12: rearLips(body(BP), 1.25); diffuser(BP, 5, n === 12 ? D2 : AL, 1, n === 12 ? D2 : GR); break;
-      case 13: rearLips(CF, 1.25, AL); diffuser(CF, 3, CF2, 1, GR); break;
-      case 14: diffuser(CF, 4, AL); break;
-      case 15: rearLips(CF, 1.25, AL); diffuser(CF, 5, AL, 1, AL); break;
-      case 16: rearLips(CF, 1.25, RED); diffuser(CF, 5, RED, 1, RED); break;
+      case 3: rearLips(BP, 1.2); diffuser(BP, 2, BP, 0.7, GR); break;                  // mali difuzor
+      case 4: rearLips(BP, 1.4); diffuser(BP, 3, GR, 0.85, RED, 0.02); break;          // difuzor
+      case 5: case 6: rearLips(body(GR), 1.7); diffuser(BP, 3, BP, 1, AL, 0.035); break;   // cestni (lakiran)
+      case 7: case 8: rearLips(body(GR), 1.9, AL); diffuser(BP, 4, RED, 1, null, 0.05); ears(body(GR), 0.02, 0.11, 1.9); break;
+      case 9: rearLips(BP, 2); diffuser(BP, 5, RED, 1, P, 0.065); ears(BP, 0.035, 0.13, 2); break;
+      case 10: rearLips(BP, 2.1, RED); diffuser(BP, 5, AL, 1, RED, 0.075); ears(BP, 0.045, 0.15, 2.1); break;
+      case 11: case 12: rearLips(body(BP), 2.2); diffuser(BP, 5, n === 12 ? D2 : AL, 1, n === 12 ? D2 : GR, 0.09); ears(body(BP), 0.055, 0.17, 2.2); break;
+      case 13: rearLips(CF, 2.3, AL); diffuser(CF, 5, CF2, 1, P, 0.1); ears(CF2, 0.065, 0.19, 2.3); break;
+      case 14: rearLips(CF, 2.4); diffuser(CF, 5, AL, 1, AL, 0.115); ears(CF2, 0.075, 0.205, 2.4); break;
+      case 15: rearLips(CF, 2.5, AL); diffuser(CF, 6, AL, 1, AL, 0.13); ears(AL, 0.085, 0.22, 2.5); break;
+      case 16: rearLips(CF, 2.6, RED); diffuser(CF, 6, RED, 1, RED, 0.15); ears(RED, 0.1, 0.24, 2.6); break;
     }
   }
 

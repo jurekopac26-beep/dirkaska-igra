@@ -76,7 +76,7 @@ var DELI = (function () {
     switch (n) {
       // ---- SPOJLERJI: on the roof's rear edge ----
       case 1: case 2: {   // rob na pokrovu (a slim lip), račji rep (a ducktail, kicked up, with the high brake lamp)
-        const big = n === 2, xf = X(big ? 0.2 : 0.12), xt = X(big ? -0.18 : -0.085), kick = (big ? 0.085 : 0.032) * k;
+        const big = n === 2, xf = X(big ? 0.2 : 0.12), xt = X(big ? -0.18 : -0.085), kick = (big ? 0.07 : 0.032) * k;
         const prof = (z, q) => { const y = (x) => RY(Math.max(x, X0), z);
           return [[xf, y(xf) + 0.003], [xf - (xf - xt) * 0.45, y(xf - (xf - xt) * 0.45) + 0.012 * k * q], [xt + 0.03 * k, y(X0) + kick * 0.72 * q], [xt, y(X0) + kick * q],
             [xt - 0.006 * k, y(X0) + kick * q - 0.022 * k], [X(-0.025), y(X0) - 0.012 * k], [X(0.05), y(X(0.05)) - 0.008 * k]].map(([x, yy]) => [x, yy, z]); };
@@ -86,7 +86,7 @@ var DELI = (function () {
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
         break; }
       case 3: case 4: {   // lok: a bow-shaped blade over the roof's edge on two swept legs (karbonski: in carbon, a red line on its legs)
-        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(0.07), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
+        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(n === 4 ? 0.115 : 0.085), f = foil(X(0.03), yb, (n === 4 ? 0.24 : 0.2) * k, 7, 0.026 * k);
         wing(f, zl, col, { arch: 0.035 * k });
         for (const sd of [-1, 1]) { const z = sd * zl;
           plate([[XF(0.26), RY(XF(0.24), z) - 0.004], [X(0.02), RY(X(0.02), z) - 0.004], [X(-0.17), yb - 0.035 * k], [X(-0.19), yb + 0.03 * k], [X(0.02), yb + 0.03 * k]], z, col, 0.02 * k);
@@ -94,33 +94,33 @@ var DELI = (function () {
         break; }
       // ---- KRILA: a wing on two pylons ----
       case 5: case 6: {   // kratko krilo (nastavljivo: black, with endplates, the angle's holes and a gurney)
-        const adj = n === 6, col = adj ? DK : P, span = (adj ? 0.43 : 0.4) * kz, f = foil(X(0.07), Yo(0.1), 0.2 * k, adj ? 9 : 6, 0.026 * k);
+        const adj = n === 6, col = adj ? DK : P, span = (adj ? 0.52 : 0.48) * kz, h = adj ? 0.165 : 0.14, f = foil(X(0.07), Yo(h), (adj ? 0.22 : 0.2) * k, adj ? 9 : 6, 0.026 * k);
         wing(f, span, col, adj ? {} : { tip: 0.03 * kz, tipK: 0.7 });
         for (const sd of [-1, 1]) pylon(sd * ZL(0.25 * kz), XF(0.22), X(0.07), X(0.05), X(-0.07), f, adj ? AL2 : DK);
         if (adj) { gurney(f, span, RED);
-          for (const sd of [-1, 1]) { plate([[X(0.09), Yo(0.055)], [X(-0.16), Yo(0.075)], [X(-0.16), Yo(0.17)], [X(0.07), Yo(0.14)]], sd * (span + 0.006 * k), DK, 0.008 * k);
-            for (let i = 0; i < 4; i++) K.rect(X(-0.02 - i * 0.03), Yo(0.155 - i * 0.004), sd * (span + 0.0105 * k), 0.012 * k, 0.012 * k, AL, { dir: side(sd) }); } }
+          for (const sd of [-1, 1]) { plate([[X(0.09), Yo(h - 0.05)], [X(-0.18), Yo(h - 0.03)], [X(-0.18), Yo(h + 0.08)], [X(0.07), Yo(h + 0.045)]], sd * (span + 0.006 * k), DK, 0.008 * k);
+            for (let i = 0; i < 4; i++) K.rect(X(-0.02 - i * 0.03), Yo(h + 0.055 - i * 0.004), sd * (span + 0.0105 * k), 0.012 * k, 0.012 * k, AL, { dir: side(sd) }); } }
         break; }
       case 7: case 8: {   // nizko krilo (aluminijasto): the roof's width, low, small endplates
-        const al = n === 8, col = al ? AL : P, span = W - 0.01 * kz, f = foil(X(0.085), Yo(0.07), 0.22 * k, 6, 0.026 * k);
+        const al = n === 8, col = al ? AL : P, span = W - 0.01 * kz, f = foil(X(0.085), Yo(al ? 0.205 : 0.185), (al ? 0.25 : 0.23) * k, al ? 9 : 6, 0.028 * k), lo = (al ? 0.06 : 0.04) * k;
         wing(f, span, col);
         for (const sd of [-1, 1]) { pylon(sd * Math.min(0.44 * kz, W - 0.12 * kz), XF(0.24), X(0.1), X(0.07), X(-0.08), f, al ? DK : K.shade(P, 0.5));
-          plate([[f[0][0] + 0.02 * k, f[0][1] - 0.03 * k], [f[4][0] - 0.02 * k, f[4][1] - 0.035 * k], [f[4][0] - 0.02 * k, f[4][1] + 0.035 * k], [f[0][0], f[0][1] + 0.03 * k]], sd * (span + 0.006 * k), al ? AL2 : col, 0.009 * k); }
+          plate([[f[0][0] + 0.02 * k, f[0][1] - lo], [f[4][0] - 0.02 * k, f[4][1] - lo - 0.005 * k], [f[4][0] - 0.02 * k, f[4][1] + lo], [f[0][0], f[0][1] + lo]], sd * (span + 0.006 * k), al ? AL2 : col, 0.009 * k); }
         break; }
       // ---- KARBONSKA ----
       case 9: case 10: case 12: {   // karbonsko krilo, GT krilo, GT široko (wider than the roof)
-        const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? 0.29 : 0.24) * k, h = (gt ? (wide ? 0.21 : 0.19) : 0.14) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
+        const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? (wide ? 0.32 : 0.29) : 0.26) * k, h = (gt ? (wide ? 0.295 : 0.25) : 0.225) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
         wing(f, span, CF);
         if (gt) gurney(f, span, wide ? RED : CF);
         const zp = ZL((wide ? 0.3 : 0.28) * kz);   // (the pylons clear of KOLIBRI's aerial, z 0.36)
         for (const sd of [-1, 1]) { pylon(sd * zp, XF(0.28), X(0.1), X(0.1), X(gt ? -0.1 : -0.07), f, gt ? AL : CF2, 0.016 * k);
-          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? 0.1 : 0.06) * k;
+          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? (wide ? 0.13 : 0.1) : 0.07) * k;
           plate(gt ? [[e0, f[0][1] - lo], [e1 + 0.02 * k, f[4][1] - lo - 0.03 * k], [e1, f[4][1] + 0.06 * k], [e0 - 0.02 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, f[4][1] - lo], [e1, f[4][1] + 0.04 * k], [e0 + 0.03 * k, f[0][1] + 0.035 * k]], sd * (span + 0.006 * k), wide ? CF2 : CF, 0.01 * k);
           if (wide) K.rect(e1 - 0.004 * k, f[4][1], sd * (span + 0.0115 * k), 0.008 * k, 0.1 * k, RED, { dir: side(sd) }); }
         break; }
       case 11: {   // GT, labodji vrat: the wing hung from swan necks over it
-        const span = W, f = foil(X(0.11), Yo(0.16), 0.29 * k, 9, 0.03 * k), top = f[2][1];
+        const span = W, f = foil(X(0.11), Yo(0.27), 0.305 * k, 9, 0.03 * k), top = f[2][1];
         wing(f, span, CF); gurney(f, span, CF);
         for (const sd of [-1, 1]) { const z = sd * ZL(0.27 * kz), dn = X(0.32) - XF(0.32), ya = RY(X(0.32) - dn, z), yb = RY(X(0.2) - dn, z), th = 0.014 * k;   // (dn: the necks' feet back behind a lid's lip)
           K.endplate(chamf([[X(0.32) - dn, ya - 0.006 * k], [X(0.2) - dn, yb - 0.006 * k], [X(0.115), top + 0.085 * k], [X(0.17), top + 0.11 * k]], 0.01 * k), z, th, AL);   // (the neck rising in front of the wing)
@@ -132,16 +132,16 @@ var DELI = (function () {
         break; }
       // ---- DIRKALNA: two elements ----
       case 13: case 14: case 15: case 16: {   // dvojno (nastavljivo: its flap steeper, red endplates), dirkalno s ploščama, prototipno (on a fin)
-        const proto = n === 16, span = proto ? Math.min(W + 0.095 * kz, m.max || 9) : W, h = (n === 13 ? 0.15 : n === 14 ? 0.17 : n === 15 ? 0.2 : 0.25) * k, col = n === 13 ? P : CF;
-        const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 : 0.23) * k, 7, 0.028 * k), te = f[4];
-        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
+        const proto = n === 16, span = proto ? Math.min(W + 0.095 * kz, m.max || 9) : W, h = [0.315, 0.34, 0.37, 0.42][n - 13] * k, col = n === 13 ? P : CF;
+        const f = foil(X(0.1), Y0 + h, [0.25, 0.27, 0.3, 0.33][n - 13] * k, 7, 0.028 * k), te = f[4];
+        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, [0.14, 0.15, 0.17, 0.19][n - 13] * k, n === 13 ? 24 : n === 14 ? 34 : 32, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
         if (proto && !m.legs) { const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
           K.endplate([[xf, RY(xf, 0) - 0.004], [X(0.04), RY(X(0.04), 0) - 0.004], [X(-0.06), lowerAt(f, X(-0.06)) + 0.006 * k], [X(0.095), lowerAt(f, X(0.095)) + 0.006 * k]], 0, 0.014 * k, P);
           K.box(XF(0.24) - 0.06 * k, RY(XF(0.24) - 0.06 * k, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * ZL(0.28 * kz), XF(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
-        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (n >= 15 ? 0.17 : 0.09) * k, hi = (n >= 15 ? 0.08 : 0.04) * k;
+        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = [0.11, 0.13, 0.18, 0.22][n - 13] * k, hi = [0.05, 0.06, 0.09, 0.12][n - 13] * k;
           plate(n >= 15 ? [[e0 + 0.06 * k, f[0][1] - lo], [e1, te2[1] - lo - 0.12 * k], [e1, te2[1] + hi], [e0 - 0.04 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, te2[1] - lo - 0.08 * k], [e1, te2[1] + hi], [e0, f[0][1] + 0.04 * k]], z, epCol, 0.01 * k);
           if (n === 14) for (let i = 0; i < 3; i++) K.rect(te[0] - (0.01 + i * 0.022) * k, te[1] + (0.035 + i * 0.012) * k, z + sd * 0.0055 * k, 0.012 * k, 0.012 * k, AL, { dir: side(sd) });   // (the flap's adjusters)
