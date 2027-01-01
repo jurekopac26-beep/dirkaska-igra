@@ -19,9 +19,9 @@ STRETCHES = [
     # Kreuzbühlstrasse, right: a slope, then the wall under the terrace, the side street at 1330 m, a lower wall
     [1, [1140, 11, 1222, 11, 1230, 8.5, 1240, 8.2, 1250, 8, 1260, 7.5, 1270, 7, 1280, 8.5, 1285, 10, 1300, 9, 1320, 12, 1340, 10.5, 1345, 13.2, 1350, 8, 1360, 7.5, 1370, 7, 1380, 10.2, 1440, 10],
      [1140, 0, 1212, 0, 1222, 1, 1284, 1, 1290, 0, 1337, 0, 1341, 1, 1380, 1, 1386, 0, 1440, 0], [1140, 0, 1160, 1, 1416, 1, 1436, 0]],
-    # Bergstrasse, right: the wall before and after the side street at 2510 m
+    # Bergstrasse, right: the wall before and after the side street at 2510 m; it ends before the lane at 2604 m
     [1, [2450, 30, 2466, 30, 2471, 22.2, 2480, 20.5, 2486, 14, 2490, 12.5, 2495, 8, 2515, 8, 2520, 7.2, 2530, 8.5, 2540, 7.2, 2550, 10.2, 2555, 10.2, 2565, 8, 2580, 8.2, 2590, 7.2, 2595, 13, 2600, 19.2, 2604, 28, 2608, 40, 2616, 84],
-     [2450, 0, 2488, 0, 2494, 1, 2501, 1, 2504, 0, 2513, 0, 2517, 1, 2616, 1], [2450, 0, 2466, 1, 2616, 1]],
+     [2450, 0, 2488, 0, 2494, 1, 2501, 1, 2504, 0, 2513, 0, 2517, 1, 2600, 1, 2602, 0], [2450, 0, 2466, 1, 2600, 1, 2604, 0]],
     # Bergstrasse, left: gardens that climb from the pavement, one short wall
     [-1, [2606, 8.5, 2870, 8.5], [2606, 0, 2632, 0, 2637, 1, 2650, 1, 2655, 0, 2870, 0], [2606, 0, 2618, 1, 2850, 1, 2870, 0]],
     # Seilergraben, right: the long wall under the upper street, at Central the high one behind the square's corner
