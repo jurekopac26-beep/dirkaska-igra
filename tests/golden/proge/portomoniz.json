@@ -71,7 +71,7 @@
    }
   },
   "portomoniz/lm/cs": {
-   "digest": "29e552721dc422f35b6f657a",
+   "digest": "c22adef1b8da47a2b345eeb7",
    "lead": 1838.3,
    "car0": [
     475.83,
@@ -153,28 +153,30 @@
  },
  "world": {
   "portomoniz": {
-   "meshes": 2608,
-   "verts": 1254397,
+   "meshes": 2618,
+   "verts": 1270710,
    "instances": 45494,
    "props": 79,
    "crowd": 167,
-   "world": "bfc4c32e",
+   "world": "475e70ea",
    "propsHash": "13db78a",
    "floor": "207f8bec/8708",
    "groups": {
-    "-:MeshLambertMaterial": "6b16f5d0",
+    "-:MeshLambertMaterial": "c0384171",
     "-:MeshPhongMaterial": "4abf413f",
     "-:MeshBasicMaterial": "45a60198",
     "pmEdge:MeshLambertMaterial": "bc1ba107",
     "pmPark:MeshLambertMaterial": "fe3ce024",
     "irFar:MeshLambertMaterial": "a5aa9754",
     "crowd:MeshLambertMaterial": "51d45e38",
-    "ao:MeshBasicMaterial": "7cef8560",
+    "ao:MeshBasicMaterial": "37311634",
     "tyremarks:MeshBasicMaterial": "a52009f",
     "roadwear:MeshLambertMaterial": "c2c87467",
-    "life:MeshLambertMaterial": "b5308275",
+    "life:MeshLambertMaterial": "2f25fae9",
     "lifeShadow:MeshBasicMaterial": "df749aaa",
-    "life:MeshBasicMaterial": "bd31d51c"
+    "life:MeshBasicMaterial": "74c3c68c",
+    "parkirani-blizu:MeshPhongMaterial": "f4dfe88c",
+    "parkirani-dalec:MeshPhongMaterial": "e673c71a"
    }
   }
  }

@@ -57,7 +57,7 @@
    }
   },
   "tatev/formula/cs": {
-   "digest": "988200c5f48b01624d9269e9",
+   "digest": "f0b56a4bfce4756a516da2a3",
    "lead": 2385.8,
    "car0": [
     -596.5,
@@ -153,26 +153,28 @@
  },
  "world": {
   "tatev": {
-   "meshes": 1777,
-   "verts": 1125348,
+   "meshes": 1779,
+   "verts": 1135751,
    "instances": 70382,
    "props": 146,
    "crowd": 99,
-   "world": "e7898f2f",
+   "world": "eeb0a2eb",
    "propsHash": "10ea91c3",
    "floor": "2a9c31c0/15260",
    "groups": {
-    "-:MeshLambertMaterial": "263c90e2",
+    "-:MeshLambertMaterial": "ec3ac3e8",
     "rapids:MeshPhongMaterial": "c388a127",
     "-:MeshBasicMaterial": "ae6350fc",
     "irFar:MeshLambertMaterial": "9668507e",
     "crowd:MeshLambertMaterial": "d443d6bb",
-    "ao:MeshBasicMaterial": "6b3cc056",
+    "ao:MeshBasicMaterial": "3e72f54c",
     "tyremarks:MeshBasicMaterial": "1b54cbf3",
     "roadwear:MeshLambertMaterial": "36169529",
     "life:MeshLambertMaterial": "48d82d40",
     "lifeShadow:MeshBasicMaterial": "e6bcb9e",
-    "life:MeshBasicMaterial": "1b9928e7"
+    "life:MeshBasicMaterial": "1b9928e7",
+    "parkirani-blizu:MeshPhongMaterial": "5883a1e0",
+    "parkirani-dalec:MeshPhongMaterial": "452d4c"
    }
   }
  }

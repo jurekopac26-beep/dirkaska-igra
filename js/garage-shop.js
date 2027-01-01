@@ -13,8 +13,8 @@
 (function () {
   'use strict';
   // (the elements: their short names in the menu, the upgrade each counts toward)
-  const SHOWN = { gume: [['Gume', 'Tyres'], 'gume'], platisca: [['Platišča', 'Rims'], ''], auspuh: [['Auspuh', 'Exhaust'], 'motor'], krilo: [['Zadnje krilo', 'Rear wing'], 'aero'],
-    aero: [['Aero paket', 'Aero kit'], 'aero'], filter_zraka: [['Filter zraka', 'Air filter'], 'motor'], cip: [['Čip', 'ECU chip'], 'motor'], turbo: [['Turbo', 'Turbo'], 'motor'],
+  const SHOWN = { gume: [['Gume', 'Tyres'], 'gume'], platisca: [['Platišča', 'Rims'], ''], auspuh: [['Auspuh', 'Exhaust'], 'motor'], krilo: [['Zadnji zgornji spojler', 'Upper rear spoiler'], 'aero'],
+    spojler_spredaj: [['Sprednji spojler', 'Front spoiler'], 'aero'], spojler_strani: [['Stranski spojler', 'Side spoiler'], 'aero'], spojler_zadaj: [['Zadnji spodnji spojler', 'Lower rear spoiler'], 'aero'], filter_zraka: [['Filter zraka', 'Air filter'], 'motor'], cip: [['Čip', 'ECU chip'], 'motor'], turbo: [['Turbo', 'Turbo'], 'motor'],
     akumulator: [['Lahek akumulator', 'Light battery'], ''], vzmeti: [['Vzmeti', 'Springs'], ''], amortizerji: [['Amortizerji', 'Dampers'], ''], stabilizatorji: [['Stabilizatorji', 'Anti-roll bars'], ''],
     zavore: [['Zavore', 'Brakes'], 'zavore'], zamasek: [['Zamašek', 'Fuel cap'], ''], dim_gum: [['Dim gum', 'Tyre smoke'], ''], barva: [['Barva', 'Paint'], ''],
     // (the cabinet's drawers, sklop 6d: looks only)
@@ -38,22 +38,22 @@
     razred = (v, t) => t ? v * RAZRED[t] < 100 ? Math.round(v * RAZRED[t] / 5) * 5 : round(v * RAZRED[t]) : v;   // (under 100 to 5)
   const EL = {}, DATA = typeof DELI_DATA !== 'undefined' ? DELI_DATA : { elementi: [] };
   for (const e of DATA.elementi) { const S = SHOWN[e.id]; if (!S) continue;
-    EL[e.id] = { n: S[0], k: S[1], c: e.kategorije.map((k, t) => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], razred(m.cena_eur, t), [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
+    EL[e.id] = { n: S[0], k: S[1], s: !!(e.kategorije[0].moznosti[0] || {}).serijsko, c: e.kategorije.map((k, t) => [[k.ime, k.ime_en], k.moznosti.map(m => { const o = [[m.ime, m.ime_en], razred(m.cena_eur, t), [m.kaj_nudi || '', m.kaj_nudi_en || ''], pct(m.kaj_nudi)]; if (m.na_regalu) o.push(1); return o; })]) }; }
   // THE PARTS IN THE AIR (odločitev 24. 12.: the garage's wind tunnel plays when such a part is bought, js/garage.js): ONE list for every
   // element of the game's list of parts (the ones the garage does not sell yet too, and what is added to it later) and every vehicle.
   // A row: the element ('*': any of them), the words in an option's Slovenian name and what it gives (none: every option of the element):
-  // the wings and the spoilers, the aero kits (the front spoiler, the sills, the diffuser, the bumpers), the roof scoops, a bonnet with
+  // the four spoilers (the wing, the front, side and lower rear one), the roof scoops, a bonnet with
   // vents or a scoop, a grille with slats, an air filter with a scoop (the user, 24. 12.; the other filters none); of any
   // element an option with a spoiler, a diffuser, a deflector, sills, a bumper or less drag
-  const ZRAK = [['krilo'], ['aero'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/], ['filter_zraka', /zajemalk/],
+  const ZRAK = [['krilo'], ['spojler_spredaj'], ['spojler_strani'], ['spojler_zadaj'], ['stresna_zajemalka'], ['hauba', /zajemalk|(^|[^a-zčšž])rež/], ['maska', /(^|[^a-zčšž])rež/], ['filter_zraka', /zajemalk/],
     ['*', /spojler|difuzor|deflektor|manj upora|\b(prag|pragi|pragovi)\b|odbijač(?![a-zčšž])/]];
   const AIR = {}; for (const e of DATA.elementi) AIR[e.id] = e.kategorije.map(k => k.moznosti.map(m => { const s = ((m.ime || '') + ' · ' + (m.kaj_nudi || '')).toLowerCase();
-    return ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));
+    return !m.serijsko && ZRAK.some(([id, w]) => (id === '*' || id === e.id) && (!w || w.test(s))); }));
   const zrak = (el, t, j) => !!(AIR[el] && AIR[el][t] && AIR[el][t][j]);   // (el: the element, t: its tab, j: its place)
   // sixteen choices of every element, the car's own among them (the user, 1. 1. 2027, P2h): of an element's sixteen the one most like another
   // is no longer sold. element: [its number, the number of the nearest better one a car that has it gets]; 0: the car's own (the same
   // tyres). The numbers of the rest stay (the saves); an element whose own list begins with the car's own part (s) keeps all its sixteen
-  const NI = { gume: [3, 0], platisca: [13, 14], celjusti: [5, 9], zavore: [2, 3], matice: [1, 2], hauba: [3, 4], vrata: [13, 16], aero: [12, 13], krilo: [4, 5], maska: [13, 15], ogledala: [5, 6],
+  const NI = { gume: [3, 0], platisca: [13, 14], celjusti: [5, 9], zavore: [2, 3], matice: [1, 2], hauba: [3, 4], vrata: [13, 16], maska: [13, 15], ogledala: [5, 6],
     prtljaznik: [10, 14], streha: [15, 16], stresna_zajemalka: [7, 8], lovilci_blata: [11, 12], relijske_luci: [1, 2], zatemnitev: [5, 9], soncni_pas: [14, 16], zaluzije: [9, 10], crte: [5, 9], nalepke: [1, 5],
     antena: [8, 11], vlecne_kljuke: [1, 4], dim_gum: [3, 4], auspuh: [10, 11], filter_zraka: [9, 10], turbo: [5, 6], cip: [10, 11], akumulator: [7, 8], zamasek: [5, 6], vzmeti: [6, 7], amortizerji: [2, 3], stabilizatorji: [1, 2] };
   const ni = (el, t, j) => !!NI[el] && !EL[el].s && NI[el][0] === t * 4 + j + 1;
@@ -63,7 +63,7 @@
   /* ---------------- the prices (one source for the garage and the game's upgrade screen) ---------------- */
   // (the tyres standing on the regal: on offer, 20 % off)
   const PROMO = 0.8;
-  // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the aero kit and the wing, the braking
+  // (the game's four upgrades from the parts fitted: the tyres' category; the power, the grip of the four spoilers, the braking
   // they add (%) past each level's threshold)
   const LV = { motor: [8, 16, 25], aero: [3, 6, 9], zavore: [8, 16, 25] };   // (the aero kits STREET, SPORT, RACE: levels 1, 2, 3)
   // a dear car's upgrades cost more (B665, the user's choice 24. 12. 2026: »Dražji avti imajo dražje nadgradnje«): x1 for a car up to
@@ -78,7 +78,11 @@
   // bars: B859, the user's choice 25. 12. 2026), all by the same carK. FLAT: the elements that keep the shop's price on every
   // car: none
   const FLAT = {};
-  const full = (el, t, j, id) => { const p = EL[el].c[t][1][j][1]; return FLAT[el] ? p : forCar(p, id); };
+  // (the spoilers the old aero kit was split into cost together, on every car, what the kit did: the last of them takes what the rounding
+  // leaves: from the 5th option on all three, the 3rd the front and the side one; 1. 1. 2027)
+  const base = (el, t, j) => EL[el].c[t][1][j][1], KIT = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], kit = (t, j) => t ? KIT : j === 2 ? KIT.slice(0, 2) : [];
+  const full = (el, t, j, id) => { const p = base(el, t, j), L = kit(t, j); if (FLAT[el] || !p) return p; if (L[L.length - 1] !== el) return forCar(p, id);
+    return forCar(L.reduce((s, e) => s + base(e, t, j), 0), id) - L.slice(0, -1).reduce((s, e) => s + forCar(base(e, t, j), id), 0); };
   const price = (el, t, j, id) => { const p = full(el, t, j, id); return el === 'gume' && EL[el].c[t][1][j][4] ? round(p * PROMO) : p; };
   // the cheapest parts of the shop that give exactly level n (1 .. 3) of an upgrade (motor, gume, zavore, aero) on the car id: { cost, parts:
   // { element: [t, j] } }, or null (the tyres: the cheapest of that category; the rest: at most one option of each element that counts
@@ -92,7 +96,7 @@
     let st = new Map([[0, { cost: 0, ch: 0, parts: {} }]]);   // (the numbers' sum, in tenths → the cheapest parts that give it)
     for (const el in EL) { if (EL[el].k !== k) continue; const nx = new Map();
       const put = (sum, a, v, p) => { const q = { cost: a.cost + p, ch: a.ch + (same(el, v) ? 0 : 1) }, w = nx.get(sum); if (w && (w.cost < q.cost || (w.cost === q.cost && w.ch <= q.ch))) return; q.parts = v ? Object.assign({}, a.parts, { [el]: v }) : a.parts; nx.set(sum, q); };
-      for (const [sum, a] of st) { put(sum, a, null, 0); EL[el].c.forEach((c, t) => c[1].forEach((o, j) => ni(el, t, j) || put(sum + Math.round(o[3] * 10), a, [t, j], at(el, t, j)))); }
+      for (const [sum, a] of st) { put(sum, a, null, 0); EL[el].c.forEach((c, t) => c[1].forEach((o, j) => EL[el].s && !t && !j || ni(el, t, j) || put(sum + Math.round(o[3] * 10), a, [t, j], at(el, t, j)))); }
       st = nx; }
     for (const [sum, a] of st) if (sum >= LV[k][n - 1] * 10 && !(sum >= LV[k][n] * 10)) take(a);
     return best;
@@ -130,7 +134,7 @@
 (function () {
   'use strict';
   const S = globalThis.GarageShop, EL = S.EL, isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), num = (v) => v[0] * 4 + v[1] + 1, at = (n) => [n - 1 >> 2, n - 1 & 3];
-  const known = (el, n) => Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16 && !!(EL[el].c[n - 1 >> 2] && EL[el].c[n - 1 >> 2][1][n - 1 & 3]);
+  const known = (el, n) => Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= (Object.prototype.hasOwnProperty.call(EL, el) && EL[el].s ? 2 : 1) && n <= 16 && !!(EL[el].c[n - 1 >> 2] && EL[el].c[n - 1 >> 2][1][n - 1 & 3]);
   const has = (car, el, v) => !!(car.have[el] && car.have[el].includes(num(v)));
   const add = (car, parts) => { for (const el in parts) if (!has(car, el, parts[el])) (car.have[el] || (car.have[el] = [])).push(num(parts[el])); };
   // the parts of the upgrade k on the car
@@ -151,9 +155,11 @@
   }
   const put = (car, k, parts, out) => { for (const el in partsOf(car, k)) delete car.parts[el]; Object.assign(car.parts, parts); add(car, parts);
     for (const [el, v] of out || []) { car.have[el] = (car.have[el] || []).filter(n => n !== num(v)); if (!car.have[el].length) delete car.have[el]; } };
+  // (an older save's aero kit and wing 1: the same parts as the four spoilers, js/deli.js)
+  const split = (o) => typeof DELI !== 'undefined' && DELI.split ? DELI.split(o) : o;
   // the car as the garage would open it (js/garage.js fromCareer): g what the career keeps of it (or none), U its four levels
   function ownCar(g, U, id) {
-    const car = { parts: {}, have: {} }, D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
+    const car = { parts: {}, have: {} }, D = split(isO(g) && isO(g.deli) ? g.deli : {}), H = split(isO(g) && isO(g.have) ? g.have : {});
     for (const el in D) if (known(el, D[el])) car.parts[el] = at(D[el]);
     for (const el in H) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(n) });
     add(car, car.parts);
@@ -183,5 +189,5 @@
       const U = isO(c.upg) && isO(c.upg[id]) ? c.upg[id] : null; if (je && U) ravni().forEach((v, i) => { if (v > prej[i] && U[K[i]] === prej[i]) U[K[i]] = v; }); }
     return c;
   }
-  Object.assign(S, { ownCar, ownLevel, ownFit, zamenjaj });
+  Object.assign(S, { ownCar, ownLevel, ownFit, split, zamenjaj });
 })();

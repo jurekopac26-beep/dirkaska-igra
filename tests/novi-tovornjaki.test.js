@@ -26,7 +26,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---- what they borrow, what they do not carry ----
 for (const [id, of] of RIGS) {
-  const A = M(id), B = M(of), more = id === 'hrast' ? ['aero', 'auspuh', 'prtljaznik'] : [];   // (HRAST's three of its own over the train's: docs/deli/hrast.md)
+  const A = M(id), B = M(of), more = id === 'hrast' ? ['auspuh', 'prtljaznik'] : [];   // (HRAST's two of its own over the train's: docs/deli/hrast.md)
   const own = Object.keys(A.def.mounts || {}).filter(k => !(k in (B.def.mounts || {})));
   const of2 = (d, k) => k === 'mounts' ? Object.fromEntries(Object.entries(d.mounts || {}).filter(([q]) => !more.includes(q))) : d[k];
   // (HRAST's own numbers in three of the train's places: the wing narrower (its ends clear of the stacks' tips), the panes between its feet, the front hooks clear of the bumper's lip)

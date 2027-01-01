@@ -42,7 +42,7 @@ async function open(q, store) {
     // (a car as it is saved: the real profile's cars are in the career, a test profile's in the garage's own)
     window.__saved = (id) => { const g = (k) => JSON.parse(localStorage.getItem(k) || 'null') || {}, a = g('apex-garage'), k = g('tdgp-career'), real = a.mode === 'game', c = ((real ? k.garage && k.garage.cars : a.cars) || {})[id] || {}; return Object.assign({}, c, { own: real ? (k.cars || []).includes(id) : !!c.own }); };
     window.__see = () => { const q = (s) => [...document.querySelectorAll('#g-klik ' + s)], b = q('.gk-gl')[0], c = __garage.S.cars[__garage.S.car], A = __saved(__garage.S.car);
-      return { el: GarageKlik.M.st.el, but: b.textContent.trim(), dead: b.disabled, names: q('.gk-moz button').map(t => t.querySelector('b').textContent), on: q('.gk-moz .on').map(t => t.dataset.a).join(), money: __garage.S.money, color: A.color, own: A.own, izb: !!A.izb, cond: c.cond, aero: c.parts.aero || null, sc: A.sc, stripe: A.stripe, num: A.num,
+      return { el: GarageKlik.M.st.el, but: b.textContent.trim(), dead: b.disabled, names: q('.gk-moz button').map(t => t.querySelector('b').textContent), on: q('.gk-moz .on').map(t => t.dataset.a).join(), money: __garage.S.money, color: A.color, own: A.own, izb: !!A.izb, cond: c.cond, sc: A.sc, stripe: A.stripe, num: A.num,
         crte: q('.gk-vec [data-a^="crta:"]').length, stev: q('.gk-vec [data-a^="stev:"]').length, shown: q('.gk-vec b').map(t => +t.textContent)[0], carC: Garage3D.cur.spec.color, carS: Garage3D.cur.spec.stripe }; }; });
   const see = () => page.evaluate(() => __see()), tap = async (a) => { await page.tap(`#g-klik [data-a="${a}"]`, { timeout: 20000 }); };
   // (to a part the way a player goes: »Odpri meni«, its group, its name)
@@ -82,9 +82,16 @@ async function open(q, store) {
   { await go('crte'); const a = await see(); await car('kaze', true); await go('nalepke'); const b = await see(); await car('panter', false); await go('nalepke'); const c = await see();
     T.check('the racing stripes have the colour alone, a body without stripes the number alone, a car not bought neither', a.el === 'crte' && a.crte > 8 && !a.stev && b.el === 'nalepke' && !b.crte && b.stev === 2 && c.el === 'nalepke' && !c.crte && !c.stev, J([[a.el, a.crte, a.stev], [b.el, b.crte, b.stev], [c.el, c.crte, c.stev]])); }
 
-  // 3. No part is locked (P2g): the racing kit without the sport one.
-  { await car('levs'); await page.evaluate(() => { __garage.S.money = 50000; }); await go('aero'); const n = await page.evaluate(() => document.querySelectorAll('#g-klik .gk-moz .zk, #g-klik .gk-gl.zk').length); await tap('k:9'); const c = await see(), d = await press();
-    T.check('without the sport kit the racing kit has no lock and can be bought', n === 0 && !c.dead && /^Kupi in namesti/.test(c.but) && d.show && J(d.aero) === '[2,0]' && d.money < 50000, J([n, c.dead, c.but, d.show, d.aero, d.money])); }
+  // 3. The four spoilers, each its own (1. 1. 2027; they were one »kit« with the racing and the carbon ones locked): 16 choices with the stock one,
+  // none locked, each bought, kept and taken off on its own.
+  { const SP = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj', 'krilo'], U = []; await car('levs'); await page.evaluate(() => { __garage.S.money = 90000; });
+    for (const el of SP) { await go(el); U.push(await page.evaluate((el) => { const P = GarageKlik.P.options(el), b = [...document.querySelectorAll('#g-klik .gk-moz button')]; return [el, GarageKlik.M.st.el, P.length, new Set(P.map(o => o.k)).size, P[0].k, b.length, b.filter(q => q.querySelector('.zk')).length, new Set(b.map(q => q.querySelector('b').textContent)).size]; }, el)); }
+    T.check('each of the four spoilers opens its own 16 choices, the stock one first, none of them locked', U.every(u => u[1] === u[0] && u[2] === 16 && u[3] === 16 && u[4] === 0 && u[5] === 16 && !u[6] && u[7] === 16), J(U));
+    const B = [], own = () => page.evaluate(() => { const p = __garage.S.cars[__garage.S.car].parts; return { sp: p.spojler_spredaj || 0, st: p.spojler_strani || 0, za: p.spojler_zadaj || 0, kr: p.krilo || 0 }; });
+    for (const [el, k] of [['spojler_spredaj', 9], ['spojler_strani', 13], ['spojler_zadaj', 6]]) { await go(el); await tap('k:' + k); const d = await press(); B.push([el, d.show, d.dead, d.money, await own()]); }
+    T.check('a racing, a carbon and a street one bought at once, each on its own place, the others as they were', J(B.map(q => q[4])) === J([{ sp: [2, 0], st: 0, za: 0, kr: 0 }, { sp: [2, 0], st: [3, 0], za: 0, kr: 0 }, { sp: [2, 0], st: [3, 0], za: [1, 1], kr: 0 }]) && B.every((q, i) => q[1] && q[3] < (i ? B[i - 1][3] : 90000)), J(B));
+    await go('spojler_strani'); await tap('k:0'); const d = await press(), O = await own(), car3 = await page.evaluate(() => DELI.clean(Garage3D.cur.spec.deli, Garage3D.cur.M));
+    T.check('the side one back to stock: the front and the rear one stay on the car', !O.st && J(O.sp) === '[2,0]' && J(O.za) === '[1,1]' && !car3.spojler_strani && car3.spojler_spredaj === 9 && car3.spojler_zadaj === 6 && d.money === B[2][3], J([O, car3, d.money, B[2][3]])); }
 
   // 5. The outline with the menu open and shut.
   { await car('levs'); await page.evaluate(() => GarageKlik.back()); await tap('meni'); await tap('sk:0');

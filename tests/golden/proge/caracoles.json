@@ -153,23 +153,23 @@
  },
  "world": {
   "caracoles": {
-   "meshes": 3470,
-   "verts": 1819365,
+   "meshes": 3474,
+   "verts": 1829830,
    "instances": 55951,
    "props": 282,
    "crowd": 423,
-   "world": "7befbb61",
+   "world": "64bc81cf",
    "propsHash": "fa5b5172",
    "floor": "b30b4d5/22736",
    "groups": {
-    "-:MeshLambertMaterial": "5dab46ad",
+    "-:MeshLambertMaterial": "c70dd42e",
     "-:MeshPhongMaterial": "ca27917a",
     "struge:MeshLambertMaterial": "c4810d62",
     "brook:MeshLambertMaterial": "bdbbbbc6",
     "crowd:MeshLambertMaterial": "bd3588f3",
     "rob:MeshLambertMaterial": "ca5df95c",
     "flags:MeshLambertMaterial": "7caae2ec",
-    "ao:MeshBasicMaterial": "29d6e1fb",
+    "ao:MeshBasicMaterial": "d26f868c",
     "tyremarks:MeshBasicMaterial": "9f2976b6",
     "roadwear:MeshLambertMaterial": "bef93fab",
     "zivice2:MeshLambertMaterial": "38d54f7e",
@@ -182,7 +182,9 @@
     "people:MeshLambertMaterial": "420c38e9",
     "umbrellas:MeshLambertMaterial": "80253bfd",
     "vrsta-palma:MeshLambertMaterial": "80a5f3a7",
-    "vrsta-grm:MeshLambertMaterial": "a9a953e5"
+    "vrsta-grm:MeshLambertMaterial": "a9a953e5",
+    "parkirani-blizu:MeshPhongMaterial": "1647d419",
+    "parkirani-dalec:MeshPhongMaterial": "be7ca6c"
    }
   }
  }

@@ -43,7 +43,7 @@
    }
   },
   "livorno/crash/cs": {
-   "digest": "6b1882768f6c30fe47bbbb7c",
+   "digest": "492288d992238503bbb06c18",
    "lead": 2170.8,
    "car0": [
     1077.06,
@@ -57,7 +57,7 @@
    }
   },
   "livorno/formula/cs": {
-   "digest": "70bb59538d529786766244dc",
+   "digest": "c8c60e325787ba446752f97e",
    "lead": 2631.7,
    "car0": [
     1388.37,
@@ -71,7 +71,7 @@
    }
   },
   "livorno/lm/cs": {
-   "digest": "5baecf8153e063ccde7446d0",
+   "digest": "4180a0c301ad352a18674b44",
    "lead": 2581,
    "car0": [
     1322.4,
@@ -85,7 +85,7 @@
    }
   },
   "livorno/car/cs": {
-   "digest": "4668769ce80895a5975f7b02",
+   "digest": "6cf440e59ba542254378b02c",
    "lead": 2171.6,
    "car0": [
     927.21,
@@ -108,7 +108,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "7ce95fee2541a2d413257ebd"
+   "digest": "a81af23cac8dd480a81da866"
   },
   "livorno/cs/rain": {
    "finished": 21,

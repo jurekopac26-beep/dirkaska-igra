@@ -405,6 +405,8 @@
        One reading of the picture, its place worked out at the vertices (seen from above) and no anisotropy: the crowns lie many deep in the shadow map, and two readings with
        the crowns' own lay cost more than the whole rest of the picture (28. 12. 2026) */
     let shade = null;
+    // Another track is being built: the leafy shade goes, and with it the lists of copies below. Both reach the whole of this world: kept, they held it all the while the next tracks were driven
+    API.sync.push((other) => { if (other && shade) { shade.dispose(); shade = null; } });
     function crownShade(P) {
       if (shade) shade.dispose(); const m = shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), mean = P.mean[0].toFixed(3);
       m.onBeforeCompile = (sh) => {
@@ -422,6 +424,7 @@
        lies on them, read once and with no gaps cut (nothing discarded: a phone's chip then still skips what is hidden), and the shade is lifted as on the higher tiers. The beeches'
        shadows beside the road: the low tier's shadow is an eight-sided body, its outline fell on the asphalt as great pointed teeth; the picture of the leaves opens it towards its waist */
     let senceN = null; const KOPIJE = [], LISTNE = [];
+    API.sync.push((other) => { if (other) KOPIJE.length = LISTNE.length = 0; });
     // (a tree taken away later, or felled, is gone from its group's own places alone: its shadow follows)
     // Under the rain's overcast the sun's shade is so faint that no gap between the leaves is seen in it: there the plain copies again (the cheaper ones)
     let mokro = false;
@@ -909,6 +912,7 @@
   const CESTA = { configurable: true, enumerable: true, get() { return CM.get(this) || null; }, set(m) { CM.set(this, m); cesta(m); cesta(this.asphaltMat); } };
   const SENCE = { configurable: true, enumerable: true, get() { return SM.get(this) || null; }, set(x) { SM.set(this, x); if (x) VIDEZ.sence(this); } };
   let PP = null, st = null;   // (the build's terrain (its noise) and what it planted and built: the tests)
+  API.sync.push((other) => { if (other) PP = null; });
   LOOK.pre = ({ P, exclPush }) => {
     PP = P; st = { beech: 0, edge: 0, conifer: 0, towers: 0, parks: 0, walls: [] };
     st.cannons = 0; st.flag = 0; st.steps = 0; st.memorials = 0; st.spring = 0;

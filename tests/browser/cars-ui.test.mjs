@@ -216,8 +216,8 @@ try {
     T.check('the career\'s championship strip: a price on the cars to buy (TIGER GT 550.000 🪙), a tick on the one in the garage',
       car.chips.some(t => /^TIGER GTFR550\.000/.test(t)) && car.chips.every(t => /🪙|✓/.test(t)), JSON.stringify(car.chips));
     T.check('the career on, Single race\'s strip: every car free, no price', car.prosti.length > 3 && car.prosti.some(t => /^TIGER GT/.test(t)) && !car.prosti.some(t => /🪙/.test(t)), JSON.stringify(car.prosti));
-    T.check('the career\'s upgrade prices the garage\'s (B488), dearer on a dear car (B665): the engine\'s first and third level 580 and 3.070 coins on the LEV S and the MRAVLJA, 1.220 and 6.350 on the TITAN, 1.740 and 9.210 on the ŠKORPIJON H',
-      [[car.levs, '580', '3.070'], [car.mravlja, '580', '3.070'], [car.titan, '1.220', '6.350'], [car.skorpijon, '1.740', '9.210']].every(([c, a, b]) => c[1].startsWith('Stopnja 1' + a + '\u00a0') && c[3].startsWith('Dirkalni' + b + '\u00a0')),
+    T.check('the career\'s upgrade prices the garage\'s (B488), dearer on a dear car (B665): the engine\'s first and third level 660 and 3.450 coins on the LEV S and the MRAVLJA, 1.380 and 7.200 on the TITAN, 1.980 and 10.350 on the ŠKORPIJON H',
+      [[car.levs, '660', '3.450'], [car.mravlja, '660', '3.450'], [car.titan, '1.380', '7.200'], [car.skorpijon, '1.980', '10.350']].every(([c, a, b]) => c[1].startsWith('Stopnja 1' + a + '\u00a0') && c[3].startsWith('Dirkalni' + b + '\u00a0')),
       JSON.stringify({ levs: car.levs, titan: car.titan, mravlja: car.mravlja, skorpijon: car.skorpijon }));
     T.check('no page errors (390×844)', !errors.length, errors.slice(0, 5).join(' | '));
     await ctx.close();

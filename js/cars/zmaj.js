@@ -52,7 +52,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // rows, within 300 triangles), in its part; the indicators (stock: none) on the bumpers' faces by the grille and over the plate, on
       // the front flares, on the mirrors; the rally lamps in place of the fog lamps (the first four), in front of the nose's band, in the
       // lower intake's black strip, on the roof ahead of the vent, a pod over the nose
-      aero: { xf: 2.08, xr: -2.09, w: 0.8, yf: 0.15, yr: 0.19, sill: [-0.56, 0.7], ws: 0.9, ys: 0.22, exh: [-0.52, 0.05] },
+      aero: { xf: 2.08, xr: -2.09, w: 0.8, yf: 0.15, yr: 0.19, sill: [-0.56, 0.7], ws: 0.9, ys: 0.22, exh: [-0.52, 0.05], lipK: 1 },
       hauba: { x0: 0.56, x1: 1.92, w: 0.7 },
       maska: { x: 2.09, y0: 0.335, lean: 0, yc: 0.335, w: 0.86, h: 0.17, part: 'grille' },
       zmigavci: { front: { x: 2.083, y: 0.42, z: 0.49, w: 0.07, h: 0.045, part: 'bumperF' }, side: { x: 0.8, y: 0.66, z: 0.903, hosts: ['fenderL', 'fenderR'] },
@@ -179,8 +179,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         const ring = (x, y0, y1, zw, c) => [[x, y0, -zw + c], [x, y0, zw - c], [x, y0 + c, zw], [x, y1 - c, zw], [x, y1, zw - c], [x, y1, -zw + c], [x, y1 - c, -zw], [x, y0 + c, -zw]];
         K.part('bumperF', () => {
           K.skin([ring(1.7, 0.17, 0.47, 0.87, 0.04), ring(2.02, 0.15, 0.52, 0.87, 0.05), ring(2.08, 0.17, 0.5, 0.8, 0.05)], P, B, P);
-          // (the garage's kit in place of the splitter, its end plates and dive planes: mounts.aero; the second and the fourth keep them)
-          const ae = K.deli('aero', () => {}), keepA = !ae || ae === 2 || ae === 4;
+          // (the garage's kit in place of the splitter, its end plates and dive planes: mounts.aero; a kit without a front spoiler keeps them)
+          K.deli('aero', () => {}); const keepA = !(K.fitted && K.fitted.spojler_spredaj);
           if (keepA) K.wingPlank(2.16, 0.12, 1.84, 0.13, 0.024, -0.86, 0.86, B);
           K.rect(2.081, 0.19, 0, 1.5, 0.04, B);
           K.rect(2.083, 0.335, 0, 0.88, 0.25, B);   // (the opening the radiator fills: black once the grille is gone)
@@ -227,7 +227,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
           K.skin([ring(-2.12, 0.21, 0.47, 0.8, 0.04), ring(-2.07, 0.19, 0.5, 0.87, 0.05), ring(-1.84, 0.21, 0.48, 0.87, 0.04)], P, P, B);
           // the tow eye (the garage's tow points in its place: mounts.vlecne_kljuke; over the garage's diffuser with its kit)
           const vk = K.deli('vlecne_kljuke', () => {});
-          if (!vk) K.box(-2.12, K.fitted && K.fitted.aero ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
+          if (!vk) K.box(-2.12, K.fitted && K.fitted.spojler_zadaj ? 0.25 : 0.16, 0.3, 0.06, 0.05, 0.08, 0, K.rgb(0xd8261c));
         }, { hinge: [[-2.0, 0.48, -0.75], [-2.0, 0.48, 0.75]] });
         K.deli('auspuh', () => K.exhaust(-2.15, 0.2, -0.52, 0.05, 0.3, { part: 'body', n: 6 }));   // (the garage's in its place: mounts.auspuh, mirrored)
         K.part('trunk', () => K.deli('prtljaznik', () => {}));   // (stock: none; the garage's on the boot lid: mounts.prtljaznik)

@@ -14,7 +14,6 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   // the garage's places the train's tractor has not: the splitter under the bumper and the skirts under the doors, the stacks' tips and heat
   // shields, the lockers behind the cab over the tanks. No louvres: the cab's rear wall is closed, there is no window for them
   const MORE = () => ({
-    aero: { truck: { lip: [2.99, 0.865, 1.15], face: 3.11, side: 1.18, fin: 0.9, skirt: [0.4, 1.4, 1.32, 1.42, 1.139, 0.06] }, partF: 'bumperF' },
     auspuh: { stacks: { x: -0.56, zs: 0.98, r: 0.075, top: 3.23, shield: [1.93, 0.94, 0.03] }, part: 'body' },
     krilo: Object.assign({}, BASE().mounts.krilo, { w: 0.68 }),   // (a little narrower than the train's: its ends clear of the stacks' widest tips)
     streha: Object.assign({}, BASE().mounts.streha, { wr: 0.52 }),   // (the panes a little narrower than the train's: between that wing's feet)

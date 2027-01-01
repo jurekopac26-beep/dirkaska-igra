@@ -103,12 +103,16 @@ const Render = (function () {
     const pil = (o && o.pil) || FR.pil, sea = (o && o.seal) || FR.seal, max = o && o.max != null ? o.max : FR.max, blue = 0.025, gl = (o && o.gl) || null, T = [], ids = new Map();
     const near = (a, b) => Math.abs(a - b) < 0.02, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
     const isG = (C, i) => C[i + 2] - C[i] > blue && ((gl && near(C[i], gl[0]) && near(C[i + 1], gl[1]) && near(C[i + 2], gl[2])) || (near(C[i], 0.1) && near(C[i + 1], 0.13) && near(C[i + 2], 0.19)) || (near(C[i], 0.04) && near(C[i + 1], 0.05) && near(C[i + 2], 0.08)));
+    // (o.lak: the colours of a body of no kit painted as its owner chose, and their shades: a pane that ends at the paint gets its seal whatever
+    // the paint, a dark one too: the same car has as many triangles in every colour)
+    const isL = (C, i) => !!(o && o.lak) && o.lak.some(L => { const m = Math.max(L[0], L[1], L[2]), f = m > 0 ? Math.max(C[i], C[i + 1], C[i + 2]) / m : 1; return f > 0.5 && f < 1.01 && Math.abs(C[i] - f * L[0]) < 1e-3 && Math.abs(C[i + 1] - f * L[1]) < 1e-3 && Math.abs(C[i + 2] - f * L[2]) < 1e-3; });
     const vid = (p) => { const k = Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000) + ',' + Math.round(p[2] * 1000); let i = ids.get(k); if (i == null) ids.set(k, i = ids.size); return i; };
     bufs.forEach((B, b) => { const P = B.g.P, C = B.g.C;
       for (let q = 0; q < P.length; q += 9) {
         const v = [[P[q], P[q + 1], P[q + 2]], [P[q + 3], P[q + 4], P[q + 5]], [P[q + 6], P[q + 7], P[q + 8]]], u = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], w = [v[2][0] - v[0][0], v[2][1] - v[0][1], v[2][2] - v[0][2]];
         const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = len(n); if (l < 1e-7) continue;
-        T.push({ b, q, v, n: [n[0] / l, n[1] / l, n[2] / l], area: l / 2, g: isG(C, q) && isG(C, q + 3) && isG(C, q + 6), id: null, p: -1 });
+        const lo = [0, 0, 0], hi = [0, 0, 0]; for (let c = 0; c < 3; c++) { const x = P[q + c], y = P[q + 3 + c], z = P[q + 6 + c]; lo[c] = x < y ? (x < z ? x : z) : (y < z ? y : z); hi[c] = x > y ? (x > z ? x : z) : (y > z ? y : z); }
+        T.push({ b, q, v, lo, hi, n: [n[0] / l, n[1] / l, n[2] / l], area: l / 2, g: isG(C, q) && isG(C, q + 3) && isG(C, q + 6), id: null, p: -1 });
       } });
     const G = T.filter(t => t.g); if (!G.length) return [];
     for (const t of G) t.id = t.v.map(vid);
@@ -138,14 +142,15 @@ const Render = (function () {
       const e = [0, 1, 2].find(c => ek(t.id[c], t.id[(c + 1) % 3]) === k), A = t.v[e], B = t.v[(e + 1) % 3], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = len(u); if (l < 1e-4) continue;
       const d = [(t.n[1] * u[2] - t.n[2] * u[1]) / l, (t.n[2] * u[0] - t.n[0] * u[2]) / l, (t.n[0] * u[1] - t.n[1] * u[0]) / l];
       const m = L.map(j => G[j]).find(q => q.p !== t.p && pane.get(q.p).ok && dot(q.n, t.n) > -0.5), F = { t, a: t.id[e], b: t.id[(e + 1) % 3], A, B, u: [u[0] / l, u[1] / l, u[2] / l], l, d, kind: m ? 2 : 1, m: m || null, w: 0, w0: 0 };
-      const close = (S) => S.filter(q => { for (let c = 0; c < 3; c++) { const lo = Math.min(q.v[0][c], q.v[1][c], q.v[2][c]), hi = Math.max(q.v[0][c], q.v[1][c], q.v[2][c]); if (lo > Math.max(A[c], B[c]) + 0.1 || hi < Math.min(A[c], B[c]) - 0.1) return false; } return true; });
+      const x0 = Math.min(A[0], B[0]) - 0.1, x1 = Math.max(A[0], B[0]) + 0.1, y0 = Math.min(A[1], B[1]) - 0.1, y1 = Math.max(A[1], B[1]) + 0.1, z0 = Math.min(A[2], B[2]) - 0.1, z1 = Math.max(A[2], B[2]) + 0.1;
+      const close = (S) => S.filter(({ lo, hi }) => !(lo[0] > x1 || hi[0] < x0 || lo[1] > y1 || hi[1] < y0 || lo[2] > z1 || hi[2] < z0));   // (the triangles near the edge, by their boxes: a body has thousands, and the garage builds it between two frames)
       const nS = close(solid); let cov = 0, dark = 0, glass = 0;
       for (const f of [0.2, 0.5, 0.8]) {
         const x = (w) => [A[0] + u[0] * f + d[0] * w, A[1] + u[1] * f + d[1] * w, A[2] + u[2] * f + d[2] * w];
         if (over(x(Math.min(m ? 0.02 : 0.01, p.thin * 0.2)), t.n, 0.002, 0.09, nS)) { cov++; continue; }
         if (m) continue;
         const y = over(x(-0.012), t.n, -0.03, 0.06, nS);   // (what the pane ends at)
-        if (y) { const C = bufs[y.b].g.C, q = y.q, paint = bufs[y.b].tag && ((C[q + 1] === 0 && C[q] === C[q + 2] && C[q] > 0) || (C[q] === 0 && C[q + 2] === 0 && C[q + 1] > 0)); if (!paint && C[q] * 0.3 + C[q + 1] * 0.59 + C[q + 2] * 0.11 < 0.24) dark++; }
+        if (y) { const C = bufs[y.b].g.C, q = y.q, paint = isL(C, q) || bufs[y.b].tag && ((C[q + 1] === 0 && C[q] === C[q + 2] && C[q] > 0) || (C[q] === 0 && C[q + 2] === 0 && C[q + 1] > 0)); if (!paint && C[q] * 0.3 + C[q + 1] * 0.59 + C[q + 2] * 0.11 < 0.24) dark++; }
         else if (over(x(-0.012), t.n, -0.012, 0.012, close(G.filter(z => z !== t && pane.get(z.p).ok && dot(z.n, t.n) > 0.9)))) glass++;   // (the same pane, its edge cut elsewhere there)
       }
       if (cov > 1 || dark > 1 || glass > 1) F.kind = 0; else p.bare += l;
@@ -162,7 +167,7 @@ const Render = (function () {
     // the pillars' paint: of the body at their ends (the roof's, the scuttle's), never a dark one; none there: the paint
     const tint = (F) => {
       const n = new Map(); let best = null;
-      for (const H of P2) if ((H.t.p === F.t.p && H.m.p === F.m.p) || (H.t.p === F.m.p && H.m.p === F.t.p)) for (const V of [H.A, H.B]) for (const t of solid) for (let e = 0; e < 3; e++) if (Math.abs(t.v[e][0] - V[0]) + Math.abs(t.v[e][1] - V[1]) + Math.abs(t.v[e][2] - V[2]) < 0.002) {
+      for (const H of P2) if ((H.t.p === F.t.p && H.m.p === F.m.p) || (H.t.p === F.m.p && H.m.p === F.t.p)) for (const V of [H.A, H.B]) for (const t of solid) if (!(t.lo[0] > V[0] + 0.002 || t.hi[0] < V[0] - 0.002 || t.lo[1] > V[1] + 0.002 || t.hi[1] < V[1] - 0.002 || t.lo[2] > V[2] + 0.002 || t.hi[2] < V[2] - 0.002)) for (let e = 0; e < 3; e++) if (Math.abs(t.v[e][0] - V[0]) + Math.abs(t.v[e][1] - V[1]) + Math.abs(t.v[e][2] - V[2]) < 0.002) {
         const B = bufs[t.b], C = B.g.C, q = t.q + e * 3, c = [C[q], C[q + 1], C[q + 2]], pk = B.tag && c[1] === 0 && c[0] === c[2] && c[0] > 0, sk = B.tag && c[0] === 0 && c[2] === 0 && c[1] > 0;
         if (pk ? c[0] < 0.8 : sk ? c[1] < 0.8 : c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 0.25) continue;
         const k = c.join(), r = n.get(k) || { c, tag: pk ? [0, c[0]] : sk ? [1, c[1]] : null, s: 0 }; r.s += pk ? 3 : 1; n.set(k, r); if (!best || r.s > best.s) best = r; }
@@ -367,7 +372,7 @@ const Render = (function () {
       const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.26, k: 0.68 }, () => wheelInto(g, rx, r, z, r, 0.26, [0.07, 0.07, 0.08], [0.93, 0.93, 0.9], band));
       for (const wxp of [fx, rx]) World.box(g, wxp - 0.44, 0.17, sd * (M.wid * 0.5 - 0.08), 0.03, 0.26, 0.2, 0, K);
     }
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [B] }); return withWr(g);
   }
   /* ---------------- formula car: open wheels, wings, halo ----------------
      x forward from the centre of mass, y up, z right; the axles at M.a / -M.b. The body mesh is the tub (chassis, cockpit, airbox), the
@@ -642,7 +647,7 @@ const Render = (function () {
     exIn(g, () => { for (const sd of [-1, 1]) for (const z of [0.5, 0.62]) tubeX(g, rear.x + 0.25, rear.x - 0.07, 0.31, sd * z, 0.042, 8, CH, [0.04, 0.04, 0.045]); });
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.68 }, () => muscleWheelInto(g, rx, r, z, r, 0.3, band)); }   // (the rear wheels in the body; the fronts are meshes of their own)
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P, S] }); return withWr(g);
   }
   function muscleWheelInto(g, cx, cy, cz, r, wd, band) { wheelInto(g, cx, cy, cz, r, wd, [0.07, 0.07, 0.08], [0.8, 0.81, 0.84], band); }
 
@@ -676,7 +681,7 @@ const Render = (function () {
     for (let i = -2; i <= 2; i++) World.box(g, rear.x + 0.12, 0.13, i * 0.3, 0.3, 0.2, 0.025, 0, K);
     const r = M.rw, rx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.13); rearWheel(g, { sd, x: rx, y: r, z, r, wd: 0.3, k: 0.8 }, () => aeroWheelInto(g, rx, r, z, r, 0.3, band)); }
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P] }); return withWr(g);
   }
   // the electric car's wheel: a low tyre, a silver rim lip, a dark aero disc with five swept cyan blades (the spin shows), a centre lock
   function aeroWheelInto(g, cx, cy, cz, r, wd, band) {
@@ -745,7 +750,7 @@ const Render = (function () {
     for (let i = 0; i < 6; i++) World.box(g, 0.325, 1.815, (i - 2.5) * 0.25, 0.012, 0.08, 0.19, 0, [1, 0.96, 0.82]);
     for (const sd of [-1, 1]) fRod(g, [0.24, 1.77, sd * 0.6], [0.24, 1.8, sd * 0.6], 0.05, K);
     fRod(g, [1.0, 1.22, M.wid * 0.5 - 0.1], [0.62, 1.8, M.wid * 0.5 - 0.2], 0.1, K); World.box(g, 0.6, 1.76, M.wid * 0.5 - 0.2, 0.14, 0.12, 0.12, 0, K);
-    oldFrames(g); return withWr(g);
+    oldFrames(g, { lak: [P, S] }); return withWr(g);
   }
   // a wheel-arch flare: a thick arc over the wheel (centre cx, cy) from radius r0 to r1, from z0 (in) to z1 (out)
   function flareInto(g, cx, cy, r0, r1, z0, z1, col) {
@@ -1413,6 +1418,7 @@ const Render = (function () {
     // (glassFrames) fit the same budget)
     const un = look && look.frames && look.frames.unseen, skip = un ? new Set(un.split(' ')) : null; kx.skipped = 0;
     kx.emit = (a, b, c, ca, cb, cc, nn) => {
+      if (kx.cut && kx.cut((a[0] + b[0] + c[0]) / 3)) return;   // (only one end of the factory kit round the car's foot: K.deli('aero'))
       const A = [a[0] * sx, a[1], a[2] * sz], Bv = [b[0] * sx, b[1], b[2] * sz], C = [c[0] * sx, c[1], c[2] * sz];
       if (![...A, ...Bv, ...C].every(Number.isFinite)) kitFail('a point is not a number (NaN)');
       const t = kx.target(); if (skip && !t.inner && !t.dl && !t.sub && skip.has(kitMid(A, Bv, C))) { kx.skipped++; return; }
@@ -1947,10 +1953,21 @@ const Render = (function () {
     // option car.deli[id] of element id where the def's mounts[id] says (DELI.build), else stock() (the stock part, drawn as ever)
     K.topY = (x, z) => { const S = kx.mainS; if (!S) kitFail('topY: before the main loft'); const wt = kitProp(S, x, 'wt'); return kitProp(S, x, 'yt') + kitProp(S, x, 'cr') * clamp((wt - Math.abs(z)) / (wt * 0.62), 0, 1); };
     K.mainDecal = () => { if (!kx.mainS) kitFail('mainDecal: before the main loft'); return kx.mainD || (kx.mainD = kitDecal(kx, kx.mainS, kx.mainR)); };   // (the main loft's decals, as its own L.decal: the garage's stripes and decals, js/deli/barve.js)
+    // K.stock(id, fn): a factory part fn draws in element id's place (js/deli/spojlerji.js: a stock lip, skirts, diffuser), nothing with an option of it fitted.
+    // The factory kit round the car's foot, K.deli('aero', stock): three elements, each end its own (DELI.spojlerji): an end with a spoiler fitted
+    // draws it, the others keep the car's own triangles there
+    const own = (id, fn) => { const n0 = kx.order.map(t => t.g.P.length); fn();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
+      kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); };
+    const spoilerOn = (id) => !!(kx.deli && kx.deli[id] && M.def && M.def.mounts && M.def.mounts[id]);
+    K.stock = (id, fn) => { if (!spoilerOn(id)) own(id, fn); };
     K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
+      (kx.drawn || (kx.drawn = {}))[id] = 1;
+      if (id === 'aero' && typeof DELI !== 'undefined' && DELI.SPOJLERJI) { const T = DELI.SPOJLERJI.slice(0, 3), at = (x) => T[x > 0.55 * M.a ? 0 : x < -0.55 * M.b ? 2 : 1];
+        for (const t of T) kx.scope('cut', (x) => at(x) !== t, () => K.stock(t, stock));
+        for (const t of T) if (spoilerOn(t)) K.deli(t, () => {});
+        return 0; }
       if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
-      if (!ok) { const n0 = kx.order.map(t => t.g.P.length); stock();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
-        kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); }
+      if (!ok) own(id, stock);
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')
       return ok ? n : 0; };
     K.hinge = (part, a, b) => { kx.partOk(part); if (![a, b].every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) kitFail('hinge: two points [x, y, z]'); kx.hinges[part] = [[a[0] * sx, a[1], a[2] * sz], [b[0] * sx, b[1], b[2] * sz]]; };
@@ -2248,7 +2265,7 @@ const Render = (function () {
   }
 
   // ---- the cache: one colour-neutral geometry (and tail, wheels) per kit model, built on first use; Render.kitStatus(id) ----
-  const kitCache = new Map(), kitCacheHi = new Map(), kitDeliCache = new Map(), kitWheelCache = new Map(), kitShowLRU = []; let kitDeliMax = 8;
+  const kitCache = new Map(), kitCacheHi = new Map(), kitDeliCache = new Map(), kitShowLRU = []; let kitDeliMax = 8;
   const KIT_WHEEL_DELI = ['zavore', 'matice'];   // (the garage's parts drawn on the wheels, not in build(K): the brakes, the wheel nuts; the rims are the wheels' look)   // (kitCacheHi: the Visoki bodies, Nastavitve · Detajli avtov)
   const kitBuild = (M, look, fb, hi, deli) => kitRun(kitBuildG(M, look, fb, hi, deli));
   function* kitBuildG(M, look, fb, hi, deli) {
@@ -2265,6 +2282,7 @@ const Render = (function () {
     if (!kx.std) kitStdRegions(kx);   // (the bumper heights and the like, for the loft's ends)
     if (typeof look.build !== 'function') kitFail('look.build(K) missing');
     yield; look.build(K); yield;
+    if (typeof DELI !== 'undefined' && DELI.rest) DELI.rest(K, M, kx.drawn || {});   // (the spoilers a vehicle's own build(K) does not ask for, js/deli/spojlerji.js)
     if ((kx.mainHoles || []).some(h => h[2] === 'r')) {   // (an open top: the main loft's roof, kind 'r', with a top panel null: the defaults assume a roof over the driver)
       const b = look.body || {};
       if (!(b.eye && Number.isFinite(b.eye.y) && KIT_EYES.indexOf(b.eye.style) >= 0)) kitFail('an open top (the main loft\'s roof has a top panel null): give body.eye { x, y, style } (the default eye, roofY - 0.22, is under a roof)');
@@ -2328,7 +2346,8 @@ const Render = (function () {
       catch (e) { if (typeof console !== 'undefined') console.warn('vehicle ' + M.id + ': its parts ' + dk + ' failed, drawn without them: ' + (e && e.message ? e.message : String(e))); return E0; }
       if (kitDeliCache.has(key)) { res.geo.dispose(); return kitDeliCache.get(key); }
       E = { M, key, status: 'ok', hi: !!E0.hi, deli: dk, geo: res.geo, tail: res.tail, W: res.wheels, body: res.body, tris: res.tris, regions: res.regions, std: res.std, tubs: res.tubs, openings: res.openings, wheels: {} };
-      kitDeliCache.set(key, E); while (kitDeliCache.size > kitDeliMax) kitDeliCache.delete(kitDeliCache.keys().next().value);
+      kitDeliCache.set(key, E);
+      while (kitDeliCache.size > kitDeliMax) { const [k0, o] = kitDeliCache.entries().next().value; kitDeliCache.delete(k0); for (const w of Object.values(o.wheels)) { oldFree(w.f); oldFree(w.r); } }   // (its wheels off the GPU; a car still on them has them sent up again and frees them with itself)
       return E;
     }
     if (hi && M.def && M.def.look && M.def.look.hi) {   // (Nastavitve · Detajli avtov: Visoki: a look with small details (look.hi) built again with K.hi, a cache of its own)
@@ -2351,12 +2370,14 @@ const Render = (function () {
     kitCache.set(M.id, E); return E;
   }
   // the four wheels' geometry (hi: the player's / the showroom's detail, else a rival's), front and rear (the rear may be twins)
+  // kept with their body (E.wheels), so a body that drops out of its cache takes them along
   function kitWheels(E, hi, band) {   // (band: the compound's band, tyreBand)
-    const key = E.key + (hi ? '|hi' : '|lo') + (band != null ? '|' + band : ''); let w = kitWheelCache.get(key); if (w) return w;
+    const key = (hi ? 'hi' : 'lo') + (band != null ? '|' + band : ''); let w = E.wheels[key]; if (w) return w;
     const W = E.W, r = E.M.rw;
     w = { f: kitWheelGeo(W, r, W.w, hi, false, false, band), r: kitWheelGeo(W, r, W.wR, hi, !!W.dual, true, band) };
-    kitWheelCache.set(key, w); return w;
+    return (E.wheels[key] = w);
   }
+  const kitSets = () => [...new Set([...kitCache.values(), ...kitCacheHi.values(), ...kitDeliCache.values()])].flatMap(E => Object.values(E.wheels));   // (every { f, r } the kits' bodies hold)
   // a kit wheel's mesh: its geometry's still part (the garage's brakes' calipers, geo.userData.still) a mesh on it that keeps only the
   // wheel's steering (its spin about z undone every frame: the wheels' rotation is (0, steer, -spin), Euler XYZ)
   function kitWheelMesh(geo, mat) {
@@ -2684,7 +2705,7 @@ const Render = (function () {
   // freed under it, but with the last of those cars (freeOwn); one no car shows, at once (a rim's still copy with it)
   const oldUsers = new WeakMap(), oldOf = new WeakMap();
   function oldUse(m, g) { let u = oldUsers.get(g); if (!u) oldUsers.set(g, u = new Set()); u.add(m); oldOf.set(m, g); }
-  function oldFree(g) { if (g.userData.still) g.userData.still.dispose(); g.dispose(); }
+  function oldFree(g) { const U = g.userData; if (U.still) U.still.dispose(); if (U.mid) U.mid.dispose(); g.dispose(); }   // (a wheel's calipers and its pair, kitMidGeo, with it)
   function oldGone(g) { const u = oldUsers.get(g); if (u) for (const m of [...u]) if (m.geometry !== g && m.geometry !== g.userData.still) u.delete(m); if (!u || !u.size) oldFree(g); }
   // (a freed car's mesh: true: its geometry stays, others show it)
   function oldLeave(m, shared) { const g = oldOf.get(m); if (!g) return false; const u = oldUsers.get(g), on = m.geometry === g || m.geometry === g.userData.still; oldOf.delete(m); u.delete(m); if (!on) return false; if (u.size) return true; if (!shared.has(g)) oldFree(g); return false; }
@@ -2851,7 +2872,7 @@ const Render = (function () {
     return rs;
   }
   function kitInfo(id, deli) {   // (deli: the body with the garage's parts on it, car.deli)
-    if (id == null) return { models: kitCache.size, hi: kitCacheHi.size, deli: kitDeliCache.size, wheels: kitWheelCache.size, show: kitShowLRU.length, legacy: geoCache.size, pieces: tierNow === 0 ? KIT_PIECES : null };   // (the caches: one body per model built, its wheels, the showroom's two; the 11's per-colour bodies; pieces: how many the tier draws, null: all)
+    if (id == null) return { models: kitCache.size, hi: kitCacheHi.size, deli: kitDeliCache.size, wheels: kitSets().length, show: kitShowLRU.length, legacy: geoCache.size, pieces: tierNow === 0 ? KIT_PIECES : null };   // (the caches: one body per model built, its wheels, the showroom's two; the 11's per-colour bodies; pieces: how many the tier draws, null: all)
     const M = Core.MODELS.find(m => m.id === id); if (!M || !M.kit) return null;
     const E = kitEntry(M, false, deli), U = E.geo.userData, wh = kitWheels(E, true), wl = kitWheels(E, false), rg = {};
     const pa = E.geo.attributes.position.array;
@@ -2940,7 +2961,7 @@ const Render = (function () {
     // rear wheels
     const r = M.rw, wx = -M.b * (M.len / 4.4) * 0.98;
     for (const sd of [-1, 1]) { const z = sd * (M.wid * 0.5 - 0.1); rearWheel(g, { sd, x: wx, y: r, z, r, wd: 0.24, k: 0.68 }, () => wheelInto(g, wx, r, z, r, 0.24, [0.08, 0.08, 0.09], [0.62, 0.64, 0.68], band)); }
-    oldFrames(g); return done(smoothNormals(withWr(g), 38));
+    oldFrames(g, { lak: [body, strp] }); return done(smoothNormals(withWr(g), 38));
   }
   let wheelGeo = null, tailGeoCache = new Map();
   let wheelGeoW = null;
@@ -6020,7 +6041,7 @@ const Render = (function () {
   // and back to the day before anything is drawn: the floodlights', the pits' lights', the headlight beams', the lit windows' and the glow's
   // (bloomPass) programs compiled now, not in the one frame of the race they come on in (setTodK, 64-133 ms on a phone); the beams stay
   // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
-  let pcDum = null, pcNight = null;
+  let pcDum = null, pcNight = null, pcGlass = null;
   function nightRehearsal() {
     const k0 = todK; setTodK(1);
     return () => { const keep = [];   // (after the compile)
@@ -6042,15 +6063,19 @@ const Render = (function () {
         { const g3 = g.clone(); g3.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); const o = new THREE.Mesh(g3, new THREE.MeshLambertMaterial({ vertexColors: true })); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (a car's underside, xUnder, and its engine under the open bonnet: made in the hit that shows them; on Killar nothing else is drawn with this shader, so it was compiled in that frame. Its colours are of three numbers, not four: three.js makes another program for four)
         if (matTailOn) { const o = new THREE.Mesh(g, matTailOn); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the lit tail lamps: on only once a car brakes, docs/telefon-start-dirke.md krog 5)
         if (matBlob) { const o = new THREE.InstancedMesh(g, matBlob, 1); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); }   // (the shadow blobs instanced, blobBatch: only once two cars but the player's are seen, on a track with one rival that was the first hit traffic car's frame)
+        ownRnd(() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const o = pcGlass = new THREE.Mesh(g, xtGlassMat(new THREE.CanvasTexture(cv))); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a car's broken glass, xtInit: on a track without traffic it was compiled in the frame of the hit that broke the first pane)
         ownRnd(() => { const o = new THREE.Mesh(g, boltMat()); o.matrixAutoUpdate = false; o.name = 'precompile'; pcDum.push(o); });   // (a thunderstorm's lightning)
       }
       if (curRace) ownRnd(bowMesh);   // (the rainbow after the rain, hidden till then)
+      pcGlass.material.envMap = envTex;
       for (const o of pcDum) scene.add(o);
       if (curRace && curRace.fl && !flagInst) flagInst = flagMeshes();   // (the marshals' flags as updateFlags makes them in the race's first frame (count 0, nothing drawn): their shaders now)
       if (curRace && !pud && pudOk(curRace.track)) pud = ownRnd(() => buildPuddles(curRace.track));   // (the rain's puddles, hidden till the road is wet: made only then, their shader was compiled in the middle of the race)
       if (curTrack && world && sandy(curTrack)) rutSet();   // (the wheels' ruts, hidden till a wheel is in the sand: made only then, theirs was compiled in the frame a car first went into a gravel trap)
     }
+    const pj = tex && scene && curRace && EXT.pljusk ? EXT.pljusk.warm(curRace.track) : null; if (pj) scene.add(pj);   // (the splash from a puddle, js/pljusk.js: in the scene only for the compile)
     try { renderer.compile(scene, camera); } catch (_) { }
+    if (pj) scene.remove(pj);
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
     if (back) { const keep = back(); if (pcNight) for (const m of pcNight) m.dispose(); pcNight = keep; }   // (the old ones let go once the new ones hold the programs)
@@ -6109,13 +6134,20 @@ const Render = (function () {
   function sharedCarRes() {
     const g = new Set([wheelGeo, wheelGeoW, ...geoCache.values(), ...tailGeoCache.values(), ...fWheelCache.values(), ...newWheelCache.values(), ...lmWheelCache.values(), ...bandWheelCache.values()]);
     for (const E of [...kitCache.values(), ...kitCacheHi.values()]) { g.add(E.geo); g.add(E.tail); if (E.hub) g.add(E.hub); if (E.hull) g.add(E.hull); }   // (the kit: each model's colour-neutral body and tail, its bare hub, its wheels, the showroom's two kept bodies)
-    for (const w of kitWheelCache.values()) { g.add(w.f); g.add(w.r); if (w.r.userData.mid) g.add(w.r.userData.mid); }
     for (const C of [oldRearCache, oldBodyCache, oldTailCache]) for (const q of C.values()) g.add(q);   // (the old bodies' with the garage's parts, oldBody)
-    for (const w of oldRimsCache.values()) for (const q of [w.f, w.r]) { g.add(q); if (q.userData.still) g.add(q.userData.still); }
+    for (const q of wheelGeos()) { const U = q.userData; g.add(q); if (U.still) g.add(U.still); if (U.mid) g.add(U.mid); }
     for (const q of kitShowLRU) g.add(q.geo);
     const m = new Set([matCar, matWheel, matTailOff, matTailOn, matBlob, matBlobS, matMarker, matUnder, matEngine, matLens, matLensBroken, matCrack, matRim, matHull, matXEng, matXUnd, matFpM]); if (farMat) m.add(farMat);   // (matFpM: the formula's rivals' parts, remerge; farMat: the far rivals' one material)
     for (const R of tlLooks.values()) if (R) { g.add(R.geo); g.add(R.lgeo); g.add(R.lo); g.add(R.sh); g.add(R.blob); m.add(R.mat); if (R.cut) for (const q of R.cut) if (q) { g.add(q.no); if (q.sp) g.add(q.sp); } }   // (a semi-trailer's look: the model's, a preview's trailer in its tractor's group, tlShow)
     return { g, m };
+  }
+  const wheelGeos = () => [...kitSets(), ...oldRimsCache.values()].flatMap(w => [w.f, w.r]);   // (the kits' wheels and the old bodies')
+  // the wheels no car of the new race is on leave the GPU; their arrays stay in the caches, so drawn again they are only sent up again. The others
+  // stay up: a restart sends nothing. (Each rival's parts, detail and tyre band (Core.dressField) are wheels of their own: some 20 a race were left
+  // there for good, tests/browser/memory3.test.mjs)
+  function wheelsDown() {
+    const on = new Set(); for (const v of views) v.grp.traverse(o => { if (o.geometry) on.add(o.geometry); });
+    for (const g of wheelGeos()) if (!on.has(g)) oldFree(g);
   }
   // frees what a group built for itself (geometry and materials), except the shared pieces and anything in `keep`
   function freeOwn(root, keep) {
@@ -6835,6 +6867,7 @@ const Render = (function () {
     kitDeliMax = Math.max(kitDeliMax, Math.min(28, 8 + race.cars.reduce((n, c) => n + (c.deli ? 1 : 0), 0)));   // (a field with parts of its own, Core.dressField: its bodies kept for the next start, not built again)
     for (const c of race.cars) { const v = makeView(c); if (c.police && c.pol && c.pol.kind === 'car') polGear(v); views.push(v); }   // (a race car in the police's look)
     for (const v of old) disposeView(v);   // (after the new cars exist: their shaders are reused, not compiled again)
+    wheelsDown();
     setupRoad(race);   // (the open road: its traffic and people)
     setupCrew(race);
     { const D = world && world.dyn; if (D && D.vrFin) D.vrFin.visible = true; if (D && D.vrHide) D.vrHide.grp.visible = false; }   // (Vršič: the race's finish; the building at the top is not shown in a race)

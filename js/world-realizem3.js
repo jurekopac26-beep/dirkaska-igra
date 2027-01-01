@@ -137,7 +137,7 @@
     return { D, mean: mean.map(x => x / N) };
   };
   let k3TT = null;
-  // the five as textures; big: twice as fine (the high quality only). One set at a time; render.js frees them with the world (out.ownTex), a second visit sends the same ones again
+  // the five as textures; big: twice as fine (the high quality only). One set at a time; render.js frees them with the world (out.ownTex); the same track again sends the same ones again, another track drops their pixels
   const k3Maps = (big) => {
     if (k3TT && k3TT.big === big) return k3TT.t;
     const t = [0, 1, 2, 3, 4].map((kind) => {
@@ -145,6 +145,7 @@
       t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = big ? 4 : 2; t.name = 'k3Tex' + kind; t.needsUpdate = true; return t; });
     k3TT = { big, t }; return t;
   };
+  if (World.api && World.api.sync) World.api.sync.push((other) => { if (other) k3TT = null; });
   /* ---- Chapman's Peak in the rain. The road darkens (Render: wetMats), its own ground did not (World.ext.chapman gives Render no dyn.wet): the
      cut face, the verge and the slopes stayed as pale as dry beside the dark asphalt. Wet rough ground and rock are darker than dry (the water in
      the pores and in the film keeps the light in: Lekner & Dorf 1988, Applied Optics 27(7); Twomey, Bohren & Mergenthaler 1986, Applied Optics

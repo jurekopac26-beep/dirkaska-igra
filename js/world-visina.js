@@ -225,7 +225,8 @@
       uL: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(0.7, 0.75, 0.82) }, uN: { value: new THREE.Vector3(0, 1, 0) }
     });
     const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, defines: { STEPS: tier === 1 ? 3 : 4, SHADE: 1 } });
-    const m = new THREE.Mesh(S.geo, mat); m.name = 'visina-oblaki'; m.position.set(S.ox, 0, S.oz); m.updateMatrix(); m.updateMatrixWorld(true); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 5; m.visible = false;
+    const m = new THREE.Mesh(S.geo, mat); m.name = 'visina-oblaki'; m.userData.indeksPoKameri = true;   // (the index is written anew as the car moves: the world test takes the whole one)
+    m.position.set(S.ox, 0, S.oz); m.updateMatrix(); m.updateMatrixWorld(true); m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 5; m.visible = false;
     const C = { m, U, S, at: null, n: 0, dry: 0, rain: 0, last: 0 };
     m.onBeforeRender = (r, scene, cam) => light(C, scene, cam);
     out.root.add(m); return C;

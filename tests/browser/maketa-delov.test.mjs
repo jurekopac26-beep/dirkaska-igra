@@ -1,5 +1,5 @@
 // The parts' viewing page (maketa-delov/index.html; docs/deli.md, sklop 4): KOLIBRI on the turntable, an element and its option picked:
-//  - it loads (every script there, no errors), the list: the 38 elements KOLIBRI has a mount for, each with stock and its 16 options
+//  - it loads (every script there, no errors), the list: the 40 elements KOLIBRI has a mount for, each with stock and its 16 options
 //  - from the address (?el=krilo&n=12): that part on the car; picking another element and option in the panel (the others off unless
 //    kept), several kept at once, the address following them
 //  - a hidden part (turbo): its picture under the see-through body (Render.carShot ghost) beside the options
@@ -23,7 +23,7 @@ try {
     return { els, mounts: Object.keys(MO).filter(id => DELI_DATA.elementi.some(e => e.id === id)).length, btns: document.querySelectorAll('#opts button:not(.cat)').length,
       on: (document.querySelector('#opts button.on') || {}).textContent, deli: window.__maketa.deli, url: location.search };
   });
-  T.check('loads: every script, no errors; the list the 38 elements KOLIBRI has a mount for, stock and 16 options each', !errors.length && A.els.length === 38 && A.els.length === A.mounts && A.btns === 17,
+  T.check('loads: every script, no errors; the list the 40 elements KOLIBRI has a mount for, stock and 16 options each', !errors.length && A.els.length === 40 && A.els.length === A.mounts && A.btns === 17,
     errors.slice(0, 3).join(' | ') || `${A.els.length} elements, ${A.btns} buttons`);
   T.check('from the address: krilo 12 on the car, its button on', A.deli.krilo === 12 && Object.keys(A.deli).length === 1 && A.on === '12' && /deli=krilo%3A12/.test(A.url), JSON.stringify(A));
   // the panel: another element, its option (the wing off: not kept), then kept: the wing back on beside the brakes

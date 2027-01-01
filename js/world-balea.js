@@ -21,7 +21,10 @@
   const API = World.api;
   const { box, gable, cyl, rock, caGround, rng, vary, vrDem, vrDist, vrFar, vrNear } = API;
   let T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ T } = API); });
+  API.sync.push((other) => {
+    ({ T } = API);
+    if (other) { for (const t of [tlaTex, iglTex]) if (t) t.dispose(); tlaTex = iglTex = null; }   // (the ground's picture and the needles': 1.3 MB, not through the other tracks)
+  });
 
   /* ---- the look (as it was in js/world-prelaz.js's PL_LOOK until this file) ---- */
   // Bâlea (the Făgăraș Mountains, Romania): the glacial valley of the Bâlea under the cirque, green alpine pasture on the slopes with mats of

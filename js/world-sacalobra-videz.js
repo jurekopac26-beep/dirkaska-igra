@@ -22,7 +22,7 @@
   'use strict';
   if (typeof World === 'undefined' || !World.api || !World.api.PL_LOOK || !World.api.PL_LOOK.sacalobra) return;
   const API = World.api, LK = API.PL_LOOK.sacalobra, { lerp, sstep, clamp, rng, vary, box, vrNear } = API;
-  let T; API.sync.push(() => { ({ T } = API); });
+  let T; API.sync.push((other) => { ({ T } = API); if (other) { for (const t of [grainT, rubblePic, bedPic]) if (t) t.dispose(); grainT = rubblePic = bedPic = null; } });   // (the three pictures below: let go once another track is built)
 
   const GRIT = [0.585, 0.585, 0.57], EARTH = [0.46, 0.39, 0.31], STRAW = [0.55, 0.52, 0.42], STONE = [0.6, 0.59, 0.55];
   const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];

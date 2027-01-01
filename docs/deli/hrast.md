@@ -6,7 +6,7 @@ HRAST ima mesta in dele vlačilca ZRCALNEGA VLAKA (34) in tri svoja, skupaj **37
 
 | Mesto | Polje | Del |
 |---|---|---|
-| `aero` | `truck` | cepilnik pod jeklenim odbijačem, krilca ob njem (`fin`), letve in plošče pod pragom kabine |
+| `spojler_spredaj`, `spojler_strani`, `spojler_zadaj` | kot ZRCALNI VLAK | v `js/deli/spojlerji.js` (`MESTA`), prej `aero` |
 | `auspuh` | `stacks` | konci pokončnih dimnikov, od 9 naprej ščitniki čez serijske (`shield`); najvišji konec 3,42 m |
 | `prtljaznik` | `boxes` | zaboja za orodje za kabino nad rezervoarjema |
 
