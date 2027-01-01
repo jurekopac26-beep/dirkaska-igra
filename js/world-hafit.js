@@ -285,6 +285,38 @@
         lo ? '#if 0' : '#if NUM_DIR_LIGHTS > 0', 'vec3 hgL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 hgO = vec2( hgL.x, -hgL.z ); float hgN = length( hgO );',
         'hgE = ( hgT.g - texture2D( map, vUv + hgO / max( hgN, 1e-3 ) * 0.008 ).g ) * 1.6 * min( hgN / max( hgL.y, 0.2 ), 2.5 );', '#endif'].join('\n')).replace(SUN_L, SUN_L.replace(';', ' * clamp( 1.0 + hgE, 0.4, 1.7 );')); };
     }
+    return t;
+  }
+  /* ---- what is laid flat on the ground (the car parks, the side road, the median and its lines): the road's own asphalt, bleached by the sun, in places cracked and sealed again, under a film of
+     dust, and the ground's own sand and stones blown over it from its edges. uv: [how much sand lies there, how light the asphalt is]; the corners' colour is the ground's own there. Below 0
+     the first number means clean asphalt without cracks, the second one the median's concrete or paint, in the corners' own colour ---- */
+  function dust() {   // 12 m a side: r where the sand drifts to, g the asphalt's lighter and darker patches, b the fine grain, a the sealed cracks
+    const S = 256, D = new Uint8Array(S * S * 4), C = new Float32Array(S * S).fill(1), R = rng(8141), g = [4, 11, 31, 97, 3, 7].map((n, k) => noiseGrid(8142 + k, n, n)), at = (x, y) => ((Math.floor(y) % S + S) % S) * S + (Math.floor(x) % S + S) % S;
+    const run = (x, y, a, n, sub) => { let b = a; for (let k = 0; k < n; k++) { b += (a - b) * 0.2 + (R() - 0.5) * 0.7; x += Math.cos(b); y += Math.sin(b); C[at(x, y)] = Math.min(C[at(x, y)], 0.62); for (const o of [at(x + 1, y), at(x, y + 1)]) C[o] = Math.min(C[o], 0.84); if (sub && R() < 0.012) run(x, y, a + (R() < 0.5 ? -1 : 1) * (0.9 + R() * 0.7), 15 + R() * 35, false); } };
+    for (let q = 0; q < 4; q++) run(((q >> 1) + R() * 0.6) * S / 2, ((q & 1) + R() * 0.6) * S / 2, (q === 1 || q === 2 ? 1.57 : 0) + (R() - 0.5) * 0.6, 70 + R() * 90, true);
+    for (let j = 0, n = 0; j < S; j++) for (let i = 0; i < S; i++, n++) {
+      const u = (i + 0.5) / S, v = (j + 0.5) / S, f = g[3](u, v) - 0.5;
+      D[n * 4] = clamp(0.5 + (g[0](u, v) * 0.5 + g[1](u, v) * 0.3 + g[2](u, v) * 0.2 - 0.5) * 2.1 + f * 0.25, 0, 1) * 255; D[n * 4 + 1] = clamp(0.84 + 0.15 * (g[4](u, v) - 0.5) + 0.13 * (g[5](v, u) - 0.5), 0, 1) * 255;
+      D[n * 4 + 2] = clamp(0.5 + f * 0.8 + (R() - 0.5) * 0.5, 0, 1) * 255; D[n * 4 + 3] = C[n] * 255;
+    }
+    return picture(D, S, S);
+  }
+  function flatLook(m, tg, tn) {   // (m.map is the road's own asphalt: the rain and the road's shared look take it for road)
+    const mean = API.pkMean().toFixed(3), lo = LOD.tier === 0;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.hfG = { value: tg }; sh.uniforms.hfN = { value: tn };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 hfP; varying vec2 hfU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhfP = position.xz; hfU = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 hfP; varying vec2 hfU; uniform sampler2D hfG; uniform sampler2D hfN;').replace('#include <color_fragment>', '').replace('#include <map_fragment>', [
+        'vec2 hfq = vec2( hfP.x, - hfP.y ) * 0.1; vec4 hfg = texture2D( hfG, hfq ), hfn = texture2D( hfN, hfP / 12.0 ), hfw = texture2D( hfN, hfP.yx / 53.0 + 0.37 ); float hfE = 0.0;',   // (hfw: the same picture much larger, so that nothing seems to repeat)
+        'float hfk = smoothstep( 0.42, 0.6, hfU.x + ( hfn.r - 0.5 ) * 0.7 + ( hfw.r - 0.5 ) * 0.3 );',
+        'vec3 hfs = vColor * hfg.r * mix( 1.0, texture2D( hfG, hfq * 0.173 + vec2( 0.31, 0.57 ) ).r / ' + mean + ', 0.55 );',   // (as pkGroundMat draws the ground)
+        'vec3 hfa = mapTexelToLinear( texture2D( map, hfP * 0.125 ) ).rgb * hfU.y * hfn.g * vec3( 1.23, 1.19, 1.12 ) * ( 1.0 - ( 1.0 - hfn.a ) * step( 0.0, hfU.x ) * smoothstep( 0.8, 0.86, hfw.g ) );',
+        'hfa = mix( hfa, vColor * ' + mean + ', step( 0.0, hfU.x ) * ( 0.16 + 0.8 * hfU.x ) * smoothstep( 0.1, 0.9, hfn.b * 0.4 + hfw.r * 0.6 ) );',
+        'diffuseColor.rgb *= hfU.y < 0.0 ? vColor * ( 0.86 + 0.28 * hfn.b ) * ( 0.6 + 0.5 * hfn.g ) : mix( hfa, hfs, hfk );',
+        lo ? '#if 0' : '#if NUM_DIR_LIGHTS > 0', 'if ( hfU.y > 0.0 ) { vec3 hfL = ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).xyz; vec2 hfO = vec2( hfL.x, - hfL.z ); float hfl = length( hfO );',
+        'hfE = ( hfg.g - texture2D( hfG, hfq + hfO / max( hfl, 1e-3 ) * 0.008 ).g ) * 1.6 * min( hfl / max( hfL.y, 0.2 ), 2.5 ) * hfk; }', '#endif'].join('\n')).replace(SUN_L, 'reflectedLight.directDiffuse *= clamp( 1.0 + hfE, 0.4, 1.7 );\n' + SUN_L);
+    };
+    m.customProgramCacheKey = () => 'hafitFlat' + (lo ? 'n' : '');
   }
   function paleMat(map, both) {   // (both: also the back of a face, in the same light: the dry plants' thin blades)
     // the rock and the concrete: on a face in the shade also the light that the bright ground round it throws back (without it their shaded side came out olive and far too dark)
@@ -418,21 +450,22 @@
     const lime = [0.88, 0.84, 0.76];
     // what lies flat on the ground (the downhill lane, the median, the car parks, the side road): chunks and a material of their own, without the
     // scenery's cut for the camera (it would open a dotted hole in the lane beside the car), wet in the rain as the road is
-    const flat = new Chunks(420), fMat = new THREE.MeshLambertMaterial({ vertexColors: true }); fMat.userData.wet = true;
+    const flat = new Chunks(420, true), fMat = new THREE.MeshLambertMaterial({ map: out.asphaltMat.map, vertexColors: true }); fMat.userData.wet = true;
     const lcAt = (x, z) => { const L = P.L, i = Math.floor((x - L.x0) / L.cell), j = Math.floor((z - L.z0) / L.cell); return i < 0 || j < 0 || i >= L.nx || j >= L.nz ? 0 : LC0[j * L.nx + i]; };
     // the downhill carriageway (OpenStreetMap: way 260571371, highway=tertiary, lanes=1, oneway=yes, on the left of the uphill one all the way):
-    // a flush paved median beside the yellow edge line (over the shoulder), one lane of asphalt, a yellow line by the median and a white one on
+    // a flush median beside the yellow edge line (over the shoulder), one lane of asphalt, a yellow line by the median and a white one on
     // its far edge. Laid in the road's own frame just over the shared builder's verge (its first strip, from the shoulder to the barrier's foot
     // or up onto higher ground there: the higher of the two lines it may take)
     {
-      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.5, 0.487, 0.455], WHT = [0.93, 0.93, 0.9];
+      const N = T.N, w = T.def.halfWidth, sw = 0.45, UP = [0, 1, 0], MED = [0.56, 0.552, 0.54], WHT = [0.93, 0.93, 0.9], ASPH = [-0.2, 0.8], FLAT = [0, -1];
       const o1 = new Float32Array(N), yB = new Float32Array(N);
       for (let i = 0; i < N; i++) { o1[i] = Math.max(w + sw + 0.6, T.bl[i] - 0.7); yB[i] = Math.max(-0.12, G(T.px[i] - T.nx[i] * o1[i], T.pz[i] - T.nz[i] * o1[i]) - T.hy[i] + 0.05); if (yB[i] > 0.3) st.laneUp++; }
       const hAt = (i, o) => o <= w + sw ? lerp(0.012, -0.02, clamp((o - w) / sw, 0, 1)) : Math.max(lerp(-0.02, -0.04, (o - w - sw) / (T.bl[i] + 0.3 - w - sw)), lerp(-0.02, yB[i], Math.min(1, (o - w - sw) / (o1[i] - w - sw))));
       const pt = (i, o, up) => [T.px[i] - T.nx[i] * o, T.hy[i] + hAt(i, o) + up, T.pz[i] - T.nz[i] * o];
       const tri = (g, A, B, C, tone) => { const ar = (B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]); g.triN(A, ar > 0 ? C : B, ar > 0 ? B : C, UP, UP, UP, tone); st.laneTris++; };
-      // [from, to (metres left of the road's edge), tone, metres over the verge]; the median in two strips (the shoulder's fall, then the verge's)
-      const STR = [[0.02, sw, MED, 0.035], [sw, MED_W, MED, 0.035], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052]];
+      // [from, to (metres left of the road's edge), tone, metres over the verge, uv (see flatLook)]; the median, as the photographs show it: a pale strip of concrete, 0.6 m, with the asphalt up to it
+      // on both sides (the concrete in two strips: the shoulder's fall, then the verge's)
+      const STR = [[-0.04, 0.3, LOOK.verge, 0.035, ASPH], [0.3, sw, MED, 0.035, FLAT], [sw, 0.9, MED, 0.035, FLAT], [0.9, MED_W, LOOK.verge, 0.035, ASPH], [MED_W + 0.15, MED_W + 0.3, LOOK.edgeL, 0.052, FLAT], [LANE_O - 0.35, LANE_O - 0.2, WHT, 0.052, FLAT]];
       // the lane's asphalt in the road's own texture (8 m a tile) and tone, a mesh per 420 m; a clone of the road's material, without its wear
       const lMat = out.asphaltMat.clone(), LN = Math.max(1, Math.round(420 / T.ds)); let lg = null, r0 = -1;
       const shade = (i, o) => { const k = 0.8 * (0.96 + 0.08 * P.n2(T.px[i] * 0.5 - o, T.pz[i] * 0.5)); return [k, k, k * 1.02]; };
@@ -441,7 +474,7 @@
         if (i % LN === 0) { layLane(); lg = new API.RB(true); r0 = -1; }
         if (Math.min(T.bl[i], T.bl[i + 1]) < w + LANE_O + 0.8) { r0 = -1; continue; }   // (the lane inside the barrier: everywhere, by def.wide)
         const g = flat.get(T.px[i] - T.nx[i] * (w + 2.5), T.pz[i] - T.nz[i] * (w + 2.5));
-        for (const [a, b, tone, up] of STR) { const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
+        for (const [a, b, tone, up, uv] of STR) { g.dUV = uv; const A = pt(i, w + a, up), B = pt(i, w + b, up), C = pt(i + 1, w + b, up), D = pt(i + 1, w + a, up); tri(g, A, B, C, tone); tri(g, A, C, D, tone); }
         const row = (k) => { const a = w + MED_W, b = w + LANE_O, v = k * T.ds / 8; return lg.row([pt(k, b, 0.035), pt(k, a, 0.035)], [shade(k, b), shade(k, a)], [[0, v], [(b - a) / 8, v]]); };   // (left to right: facing up)
         if (r0 < 0) r0 = row(i); const r1 = row(i + 1); lg.link(r0, r1, 0, 1); r0 = r1; st.laneTris += 2;
       }
@@ -474,28 +507,46 @@
       }
     }
 
+    // the terrain's grid and the distance to a line
+    const VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20;
+    const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
+
     // the car parks: the asphalt laid on the level plots inside the map's outline, the information boards, the bench, the fence and a few parked cars
     {
-      const RP = rng(LOOK.seed + 83), ASPH = [0.37, 0.37, 0.385], steel = [0.6, 0.61, 0.62], Y = (x, z) => G(x, z) + 0.08, VG = API.VR.G, VC = API.VRC, UP = [0, 1, 0];
+      const RP = rng(LOOK.seed + 83), steel = [0.6, 0.61, 0.62], Y = (x, z) => G(x, z) + 0.08, CE = VC / (LOD.tier === 0 ? 2 : 4);
       const cut = (pts, f) => { const o = []; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length], fp = f(p), fq = f(q); if (fp >= 0) o.push(p);
         if ((fp > 0 && fq < 0) || (fp < 0 && fq > 0)) { const t = fp / (fp - fq); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
-      const put = (A, B, C, tone, key) => {
-        const V = [A, B, C].map(v => [VG.x0 + v[0] * VC, VG.z0 + v[1] * VC]), ar = (V[1][0] - V[0][0]) * (V[2][1] - V[0][1]) - (V[1][1] - V[0][1]) * (V[2][0] - V[0][0]);
-        if (Math.abs(ar) < 0.02) return;
-        const W = V.map(v => [v[0], Y(v[0], v[1]), v[1]]);
-        flat.get((V[0][0] + V[1][0] + V[2][0]) / 3, (V[0][1] + V[1][1] + V[2][1]) / 3).triN(W[0], ar > 0 ? W[2] : W[1], ar > 0 ? W[1] : W[2], UP, UP, UP, tone); st[key]++;   // (one normal for the whole plot: an even grey, no facets)
+      // a corner of the paving: on the drawn ground's own triangle, 8 cm over it where the asphalt is bare, almost level with it under sand, and then also in the ground's own light and colour
+      const corner = (p, sand, tone, seen) => {
+        const id = Math.round(p[0] * 64) * 1e7 + Math.round(p[1] * 64), x = VG.x0 + p[0] * CE, z = VG.z0 + p[1] * CE; let q = seen.get(id);
+        if (!q) {
+          const u = p[0] * CE / VC, v = p[1] * CE / VC, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, H = (a, b) => G(VG.x0 + a * VC, VG.z0 + b * VC), hx = H(i + 1, j), hz = H(i, j + 1), far = f + g > 1, h = far ? H(i + 1, j + 1) : H(i, j);
+          const k = clamp(sand(x, z), 0, 1), nx = (G(x - VC, z) - G(x + VC, z)) * k, nz = (G(x, z - VC) - G(x, z + VC)) * k, l = Math.hypot(nx, 2 * VC, nz);
+          seen.set(id, q = { y: h + (hx - h) * (far ? 1 - g : f) + (hz - h) * (far ? 1 - f : g) + 0.08 - 0.045 * k, n: [nx / l, 2 * VC / l, nz / l], c: API.plGCol(x, z).slice(0, 3), u: [k, tone] });
+        }
+        return { p: [x, q.y, z], n: q.n, c: q.c, u: q.u };
       };
-      // a triangle of the outline cut by the terrain's own triangles (two per 5 m cell), so the asphalt lies flat on each and the ground never shows through
-      const lay = (A, B, C, tone, key) => {
-        const Q = [A, B, C].map(v => [(v[0] - VG.x0) / VC, (v[1] - VG.z0) / VC]), us = Q.map(v => v[0]), vs = Q.map(v => v[1]);
-        for (let i = Math.floor(Math.min(...us)); i <= Math.floor(Math.max(...us)); i++) for (let j = Math.floor(Math.min(...vs)); j <= Math.floor(Math.max(...vs)); j++) for (const up of [0, 1]) {
-          let R = cut(cut(Q, p => up ? i + 1 - p[0] : p[0] - i), p => up ? j + 1 - p[1] : p[1] - j); if (R.length < 3) continue;
-          R = cut(R, p => (up ? 1 : -1) * (p[0] - i + p[1] - j - 1)); if (R.length < 3) continue;
-          R = cut(R, p => beyondBar(VG.x0 + p[0] * VC, VG.z0 + p[1] * VC)); for (let k = 1; k + 1 < R.length; k++) put(R[0], R[k], R[k + 1], tone || ASPH, key || 'parkTris');   // (and by the barrier's line)
+      // a triangle of an outline, cut by a net of 1.25 m (the terrain's own triangles are in it, so the ground never shows through) and by the barrier's line
+      const pave = (A, B, C, sand, tone, seen, key) => {
+        const Q = [A, B, C].map(v => [(v[0] - VG.x0) / CE, (v[1] - VG.z0) / CE]), vs = Q.map(v => v[1]);
+        for (let j = Math.floor(Math.min(...vs)); j <= Math.floor(Math.max(...vs)); j++) {
+          const S = cut(cut(Q, p => j + 1 - p[1]), p => p[1] - j), us = S.map(v => v[0]); if (S.length < 3) continue;
+          for (let i = Math.floor(Math.min(...us)); i <= Math.floor(Math.max(...us)); i++) for (const up of [0, 1]) {
+            let R = cut(cut(S, p => up ? i + 1 - p[0] : p[0] - i), p => (up ? 1 : -1) * (p[0] - i + p[1] - j - 1)); if (R.length < 3) continue;
+            if (beyondBar(VG.x0 + (i + 0.5) * CE, VG.z0 + (j + 0.5) * CE) < 2 * CE) R = cut(R, p => beyondBar(VG.x0 + p[0] * CE, VG.z0 + p[1] * CE));
+            for (let k = 1; k + 1 < R.length; k++) {
+              const ar = (R[k][0] - R[0][0]) * (R[k + 1][1] - R[0][1]) - (R[k][1] - R[0][1]) * (R[k + 1][0] - R[0][0]); if (Math.abs(ar) < 0.002) continue;
+              const a = corner(R[0], sand, tone, seen), b = corner(R[ar > 0 ? k + 1 : k], sand, tone, seen), c = corner(R[ar > 0 ? k : k + 1], sand, tone, seen);
+              flat.get((a.p[0] + b.p[0] + c.p[0]) / 3, (a.p[2] + b.p[2] + c.p[2]) / 3).triN(a.p, b.p, c.p, a.n, b.n, c.n, a.c, b.c, c.c, a.u, b.u, c.u); st[key]++;
+            }
+          }
         }
       };
+      // how much sand: a fringe of changing width along the edge (d: how far in from it), a little all over, here and there a drift
+      const sandy = (x, z, d, wide, all) => Math.max((0.55 + 0.75 * nz2(x / 3.7, z / 3.7 + 9)) * (1 - sst(0, wide * (0.25 + nz2(x / 6.3 + 5, z / 6.3)), d)), all + 0.3 * (nz2(x / 9 + 3, z / 9) - 0.5) + 0.3 * sst(0.62, 0.8, nz2(x / 17, z / 17 + 4)));
       for (const K of PARKS) {
-        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(K.o.map(v => new THREE.Vector2(v[0], v[1])), [])) lay(K.o[a], K.o[b], K.o[d]);
+        const seen = new Map(), sand = (x, z) => sandy(x, z, Math.min(API.polyDist(K.o, x, z), Math.max(0, beyondBar(x, z) - 0.5)), 1.9, 0.12);
+        for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(K.o.map(v => new THREE.Vector2(v[0], v[1])), [])) pave(K.o[a], K.o[b], K.o[d], sand, 0.98, seen, 'parkTris');
         const free = (x, z, m) => { const n = vrNear(x, z); return inPoly(K.o, x, z) && API.polyDist(K.o, x, z) > m && !(n.i >= 0 && n.dd < m) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5); };
         for (const [x, z] of K.board || []) {   // (a plain board on two posts, facing the plot's middle; no letters)
           const mx = K.o.reduce((a, v) => a + v[0], 0) / K.o.length, mz = K.o.reduce((a, v) => a + v[1], 0) / K.o.length, a = Math.atan2(mz - z, mx - x) + Math.PI / 2, g = scen.get(x, z), y = G(x, z), c = Math.cos(a), s = Math.sin(a);
@@ -529,14 +580,14 @@
       }
       // the side road: a 4 m strip of older, paler asphalt along the map's line, laid on the ground as it is (no cut, no fill), from the outer edge of the road's verge
       {
-        const N = SERVICE.length, E = [], TONE = [0.42, 0.41, 0.4];
+        const N = SERVICE.length, E = [], seen = new Map(), sand = (x, z) => sandy(x, z, Math.min(SERVICE_HW - segD(SERVICE, x, z), ...[SERVICE[0], SERVICE[N - 1]].map(e => Math.hypot(x - e[0], z - e[1]) * 0.5)), 0.9, 0.18);
         for (let k = 0; k < N; k++) {
           const a = SERVICE[Math.max(0, k - 1)], b = SERVICE[k], c = SERVICE[Math.min(N - 1, k + 1)], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1;
           let mx = -(b[1] - a[1]) / l1 * (k > 0) - (c[1] - b[1]) / l2 * (k < N - 1), mz = (b[0] - a[0]) / l1 * (k > 0) + (c[0] - b[0]) / l2 * (k < N - 1); const ml = Math.hypot(mx, mz) || 1; mx /= ml; mz /= ml;
           const w = SERVICE_HW / Math.max(0.6, k > 0 ? mx * -(b[1] - a[1]) / l1 + mz * (b[0] - a[0]) / l1 : 1);   // (mitred corners)
           E.push([[b[0] + mx * w, b[1] + mz * w], [b[0] - mx * w, b[1] - mz * w]]);
         }
-        for (let k = 1; k < N; k++) { lay(E[k - 1][0], E[k - 1][1], E[k][1], TONE, 'serviceTris'); lay(E[k - 1][0], E[k][1], E[k][0], TONE, 'serviceTris'); }
+        for (let k = 1; k < N; k++) { pave(E[k - 1][0], E[k - 1][1], E[k][1], sand, 1.02, seen, 'serviceTris'); pave(E[k - 1][0], E[k][1], E[k][0], sand, 1.02, seen, 'serviceTris'); }
       }
     }
     flat.addTo(root, fMat, false, true);
@@ -556,8 +607,6 @@
     }
 
     // where a rock or a plant may stand: on the grid, off the road's verge, the car parks, the houses, the towers, the tank and the side road
-    const VG = API.VR.G, VC = API.VRC, x1 = VG.x0 + (VG.nx - 1) * VC - 20, z1 = VG.z0 + (VG.nz - 1) * VC - 20;
-    const segD = (L, x, z) => { let d = 1e9; for (let k = 1; k < L.length; k++) { const ax = L[k - 1][0], az = L[k - 1][1], vx = L[k][0] - ax, vz = L[k][1] - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1), 0, 1); d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t)); } return d; };
     const spots = TOWERS.map(t => towerAt(t)).concat([[TANK[0], TANK[1]]]);
     const clear = (x, z) => x > VG.x0 + 20 && z > VG.z0 + 20 && x < x1 && z < z1 && beyondBar(x, z) >= 1.5 && segD(SERVICE, x, z) > SERVICE_HW + 2
       && !PARKS.some(K => inPoly(K.o, x, z) || API.polyDist(K.o, x, z) < 2.5) && !HOUSES.some(b => Math.hypot(b.x - x, b.z - z) < Math.hypot(b.L, b.W) / 2 + 2.5)
@@ -614,7 +663,8 @@
       tl.addTo(root, true); ta.addTo(root, true);
     }
     API.ownRnd(() => {   // the rock, the loose stones, the barrier, the dry plants and the ground's picture (no number of the race's own stream; nothing of them stays behind in the module)
-      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st); ground(root, out);
+      const skT = limestone(), skM = paleMat(skT); out.ownTex.push(skT); lay(SK, root, skM); looseStones(root, skM, st);
+      const td = dust(); out.ownTex.push(td); flatLook(fMat, ground(root, out), td);
       const C = new Chunks(420, true), tx = beton(); out.ownTex.push(tx); barrier(C, st); dryPlants(C, clear, vergeAt, dens, st); lay(C, root, paleMat(tx, true));
     });
     SK = null; OUT = [];
