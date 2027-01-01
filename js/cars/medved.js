@@ -83,7 +83,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       // from the B-pillar to the A-pillar's foot (the quarter-light under the windscreen's edge: the band's decals off its long triangles), its handle (the rear door's stays), the rubbing strip on its own height (the stock one
       // goes with the garage's doors)
       ogledala: { x: 0.95, y: 1.33, z: 0.97, w: 0.08, h: 0.17, d: 0.12, z0: 0.925 },
-      vrata: { x: [0.01, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true, parts: ['doorL', 'doorR', 'door2L', 'door2R'],
+      vrata: { x: [0.01, 1.05], y: [0.5, 1.2], handle: [0.16, 1.06, 0.937, 0.17, 0.035], win: [[0.05, 0.01], [0.79, 0.01], [0.79, 0.99], [0.05, 0.99]], frame: [0.01, 0.05, 0.95, 1.0], rub: 0.835, crease: [0.7, 0.98], rubSide: true,
         zadaj: { host: ['door2L', 'door2R'], x: [-0.86, 0.01], handle: [-0.72, 1.06, 0.942, 0.17, 0.035], win: [[-0.83, 0.01], [-0.03, 0.01], [-0.03, 0.99], [-0.83, 0.99]], frame: [-0.86, -0.83, 0.95, 1.0] } },
       zavore: { s: 1 },
       matice: { k: 6, r: 0.2 },
