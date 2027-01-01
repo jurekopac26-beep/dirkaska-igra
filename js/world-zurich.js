@@ -2986,7 +2986,7 @@
           const P = [[o0, -0.3], [o0 - 0.03, hh * 0.62]]; for (let q = 0; q <= m; q++) P.push([o0 + 0.17 + (o1 - o0 - 0.34) * q / m, hh]); P.push([o1 + 0.03, hh * 0.62], [o1, -0.3]);
           rows.push({ in: [X + NX * (o0 + o1) / 2, gy + hh * 0.3, Z + NZ * (o0 + o1) / 2], P: P.map(([o, h], q) => { const r = crH(Math.round((X + NX * o) * 5), Math.round((Z + NZ * o) * 5), 102) - 0.5, v = 1 + (crH(Math.round((X + NX * o) * 5), Math.round((Z + NZ * o) * 5), 108) - 0.5) * 0.5, w = h === hh ? o : o + (q < 2 ? 1 : -1) * Math.abs(r) * 0.07;
             return [[X + NX * w, gy + h + (h > 0 ? r * 0.08 : 0), Z + NZ * w], (h === hh ? [0.185, 0.24, 0.14] : [0.15, 0.195, 0.115]).map(c => c * v)]; }) });
-          out.hedges.push([i, o0, o1, hh]);
+          out.hedges.push([i, o0, o1, hh, u * ds]);
         }
         const g = scen.get(rows[n >> 1].in[0], rows[n >> 1].in[2]);
         for (let j = 0; j < n; j++) for (let q = 0; q + 1 < rows[j].P.length; q++) { const A = rows[j].P[q], B = rows[j].P[q + 1], C = rows[j + 1].P[q + 1], D = rows[j + 1].P[q]; g.quadO(A[0], B[0], C[0], D[0], A[1], rows[j].in, null, [A[1], B[1], C[1], D[1]]); }

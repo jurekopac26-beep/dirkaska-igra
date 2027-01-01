@@ -177,6 +177,9 @@ check('track: the centre line does not cross itself', crossings === 0, `${crossi
     const M = out.marks, of = (k) => M.filter(m => m[0] === k), X = of('cross'), A = of('arrow'), at = (s, o) => Math.abs(o) <= W.wAt(W.idx(W.startS + s)) + 0.2;
     const miss = ZD.cross.filter(c => !X.some(m => Math.abs(m[1] - c[0]) < 2.5)), off = M.filter(([, s, o]) => !at(s, o)), wrong = A.filter(a => A.some(b => a[3] > b[3] && Math.abs(a[1] - b[1]) < 12 && a[2] < b[2]));
     { const H = out.hedges || [], close = H.filter(([i, a]) => !(a - W.br[i] >= 0.4)), deep = H.filter(([, a, b]) => b - a >= 1.5).length;   // (the samples' rail on the lake side)
+      // OSM's benches stand in the hedges' niches and behind them, with their backs to the leaves: no seat in the hedge itself
+      const sat = ((ZD.street || {}).bench || []).filter(([x, z]) => H.some(([i, a, b, , on]) => { const dx = x - T.px[i], dz = z - T.pz[i], o = dx * T.nx[i] + dz * T.nz[i]; return Math.abs(dx * T.nz[i] - dz * T.nx[i] - on) <= 0.8 && o > a && o < b; }));
+      check('the world: no bench of the lake promenade stands in a hedge', !sat.length, JSON.stringify(sat.slice(0, 4)));
       check('the world: the clipped hedges between the Utoquai and the lake stand in their measured breadth behind the barrier', ZD.paint.hedges.length >= 6 && H.length > 100 && !close.length && deep > H.length * 0.9,
         `${ZD.paint.hedges.length} hedges, ${H.length} rows, ${Math.min(...H.map(([, a, b]) => b - a)).toFixed(1)}-${Math.max(...H.map(([, a, b]) => b - a)).toFixed(1)} m deep${close.length ? '; too near the barrier: ' + JSON.stringify(close.slice(0, 4)) : ''}`); }
     check('the world: the zebra crossings, arrows, stop lines, words and concrete slabs on the road stand where they were measured, all on the asphalt, no arrow on the left of one against it',
