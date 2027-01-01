@@ -89,10 +89,10 @@
     const canards = (col, k) => { for (const sd of [-1, 1]) for (let i = 0; i < k; i++) { const y = (m.canY != null ? m.canY : 0.3) + i * 0.075;   // (canY: the lower one's height on a high nose, GOZDAR's)
       K.plate([[cX + 0.004, y, sd * (cW - 0.05)], [cX + 0.004, y, sd * (cW + 0.035)], [cX - 0.13, y + 0.045, sd * (cW + 0.01)]], 0.008, col, oF); } };
     // the skirts along the sills between the arches: out past the side, h under the sill's foot
-    const skirts = (col, out, h, line) => { if (!m.sill) return; for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
+    const skirts = (col, out, h, line, at = [0.028]) => { if (!m.sill) return; for (const sd of [-1, 1]) { const pr = (x, k) => [[ws - 0.012, ys + 0.115], [ws + out * k, ys + 0.1], [ws + out * k + 0.004, ys + 0.012], [ws + out * k - 0.012, ys - h * k], [ws - 0.07, ys - h * k + 0.006]].map(([z, y]) => [x, y, sd * z]);
       const xs = K.hi ? [s0, s0 + 0.05, s1 - 0.05, s1] : [s0, s1], ks = K.hi ? [0.4, 1, 1, 0.4] : [1, 1];
       K.skin(xs.map((x, i) => pr(x, ks[i])), col, col, col, oS);
-      if (line) { const z = sd * (ws + out + 0.0045), xa = s0 + 0.05, xb = s1 - 0.05; fc(K, [[xa, ys + 0.028, z], [xb, ys + 0.028, z], [xb, ys + 0.042, z], [xa, ys + 0.042, z]], line, [0, 0, sd], oS); } } };
+      if (line) { const z = sd * (ws + out + 0.0045), xa = s0 + 0.05, xb = s1 - 0.05; for (const h0 of at) fc(K, [[xa, ys + h0, z], [xb, ys + h0, z], [xb, ys + h0 + 0.014, z], [xa, ys + h0 + 0.014, z]], line, [0, 0, sd], oS); } } };   // (at: the heights of its lines)
     // the rear: the lips at its corners (clear of the exhaust), a diffuser in its middle with k fins
     // (the lip on the stock exhaust's side from just in of it (KOLIBRI's: the tip through it); a tip at its end: the lip short of it)
     const WR = m.wr || W;   // (wr: the tail's half width where it is not the nose's: a single-seater's diffuser)
@@ -135,15 +135,15 @@
       case 16: splitter(CF, 0.12, CF2, RED); canards(CF, 2); break;                    // karbonski dirkalni
     } else if (el === 1) switch (n) {
       case 2: skirts(BP, 0.022, 0.012); break;                                         // pragovi
-      case 3: skirts(BP, 0.042, 0.012, AL); break;                                         // ostri pragovi
+      case 3: skirts(BP, 0.042, 0.012, AL, [0.013]); break;                                         // ostri pragovi
       case 4: skirts(BP, 0.03, 0.022, RED); break;                                      // pragovi z robom
       case 5: case 6: skirts(body(GR), 0.05, 0.034); break;
       case 7: case 8: skirts(body(GR), 0.038, 0.03, RED); break;
       case 9: skirts(BP, 0.04, 0.03, P); break;
       case 10: skirts(BP, 0.075, 0.02); flares(BP, 0.075); break;
       case 11: case 12: skirts(body(BP), 0.045, 0.035, n === 12 ? BP : AL); break;
-      case 13: skirts(CF, 0.055, 0.03, P); break;
-      case 14: skirts(CF, 0.065, 0.035, AL); break;
+      case 13: skirts(CF, 0.055, 0.03, P, [0.02, 0.054]); break;
+      case 14: skirts(CF, 0.065, 0.035, AL, [0.02, 0.054]); break;
       case 15: skirts(CF, 0.075, 0.025, AL); flares(CF, 0.075); break;
       case 16: skirts(CF, 0.075, 0.035, RED); flares(CF, 0.075); break;
     } else switch (n) {
