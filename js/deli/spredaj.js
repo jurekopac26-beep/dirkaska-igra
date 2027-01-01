@@ -49,9 +49,10 @@
     fc(K, Array.from({ length: k }, (_, i) => { const a = (i + 0.5) / k * Math.PI * 2, cs = Math.cos(a) * r, sn = Math.sin(a) * r; return [c[0] + e1[0] * cs + e2[0] * sn, c[1] + e1[1] * cs + e2[1] * sn, c[2] + e1[2] * cs + e2[2] * sn]; }), col, ax, o); };
   const add3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
   // a round lamp: its housing back from the front's middle c along -ax, the bezel (rim) and the lens on its front; on Visoki the reflector
-  // and the bulb in it. o: { part, host }; q: { d (the housing's depth), k (segments), cover (a cover's colour over the lens) }
+  // and the bulb in it. o: { part, host }; q: { d (the housing's depth), k (segments), cover (a cover's colour over the lens),
+  // back: false (no cap on the housing's back: it sits on a plate that hides it, the pod's) }
   const lamp = (K, c, ax, r, house, lens, rim, o, q) => { q = q || {}; const k = q.k || seg(K, 12);
-    K.cyl(add3(c, ax, -(q.d || 0.05)), add3(c, ax, -0.002), r, house, Object.assign({ n: k, capA: house, capB: null }, o));
+    K.cyl(add3(c, ax, -(q.d || 0.05)), add3(c, ax, -0.002), r, house, Object.assign({ n: k, capA: q.back === false ? null : house, capB: null }, o));
     disc(K, add3(c, ax, 0.0005), ax, r, k, rim, o);
     if (q.cover) { disc(K, add3(c, ax, 0.004), ax, r * 0.93, k, q.cover, o); return; }
     disc(K, add3(c, ax, 0.002), ax, r * 0.84, k, lens, o);
@@ -359,7 +360,7 @@
     // the pod over the nose: a plate leaning back with the face, k lamps across it (rows: 1 or 2)
     const pod = (col, lamps, r, lens, rim, heat) => { const xa = px + 0.025, xb = px + 0.025 - (py1 - py0) * 0.067;
       K.plate([[xa, py0, -pw], [xa, py0, pw], [xb, py1, pw - 0.04], [xb, py1, -pw + 0.04]], 0.02, col, o);
-      for (const [z, y, rr] of lamps) { const x = xa - (y - py0) * 0.067 + 0.012; lamp(K, [x + 0.03, y, z], fw, rr || r, BP, lens, rim, o, { d: 0.04 });
+      for (const [z, y, rr] of lamps) { const x = xa - (y - py0) * 0.067 + 0.012; lamp(K, [x + 0.03, y, z], fw, rr || r, BP, lens, rim, o, { d: 0.04, back: false });
         if (heat) { const k = K.hi ? 4 : 2; for (let i = 0; i < k; i++) K.rect(x + 0.0335, y - (rr || r) * 0.55 + (rr || r) * 1.1 * (i + 0.5) / k, z, (rr || r) * 1.4, 0.003, [0.95, 0.5, 0.15], o); } }
       if (K.hi) for (const sd of [-1, 1]) K.rect(xb + 0.004, py1 - 0.01, sd * (pw - 0.06), 0.03, 0.02, DK, o); };   // (its straps over the bonnet's edge)
     const row = (k, y, w, r) => Array.from({ length: k }, (_, i) => [-w + 2 * w * i / (k - 1), y, r]);
