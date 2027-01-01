@@ -265,6 +265,7 @@ var Tramvaj = (function () {
     }
     step(dt) {
       this.t += dt; const T = this.T, tf = this.tf, PX = this.px; PX.length = 0;
+      this._out();
       for (const t of this.trams) {
         if (t.bell > 0) t.bell = Math.max(0, t.bell - dt / 3);
         if (!t.on) { t.wait -= dt; if (t.wait <= 0) { t.wait = 2; if (this._free(t, LEN + 1, 30) && this._unseen(t.r.X[0], t.r.Z[0]) && this._unseen(t.r.X[43], t.r.Z[43]) && this._zoneFree(t)) this._put(t, LEN + 1); } if (!t.on) continue; }
@@ -277,6 +278,14 @@ var Tramvaj = (function () {
       for (const t of this.trams) if (t.on) for (const [g, a, b] of this.gi[t.ri]) if (t.u - LEN - 2 < b && (t.u > a - 1 || t.go && t.go.to >= a && t.go.from <= b + 1)) g.w = 1;
       for (const g of this.gates) g.o = clamp(g.o + (g.w ? dt : -dt) / 1.4, 0, 1);
     }
+    // the race cars with a corner past the barrier's line (into a side street along the rails): for these a tram beside the road is there to run into
+    // as well; for all the others its bodies beside the road stay off (nothing to brake or to wait for behind the barrier)
+    _out() {
+      const T = this.T, O = this.out || (this.out = []); O.length = 0;
+      for (const c of this.tf.cl) { const i = c.q ? c.q.i : -1; if (!(i >= 0)) continue; const o = (c.x - T.px[i]) * T.nx[i] + (c.z - T.pz[i]) * T.nz[i], ch = Math.cos(c.h || 0), sh = Math.sin(c.h || 0);
+        if (Math.abs(o) + Math.abs(ch * T.nx[i] + sh * T.nz[i]) * (c.m ? c.m.len : 8) / 2 + Math.abs(-sh * T.nx[i] + ch * T.nz[i]) * (c.m ? c.m.wid : 2.5) / 2 > (o > 0 ? T.br[i] : T.bl[i]) + 0.3) O.push(c); }
+    }
+    _nearOut(s) { for (const c of this.out) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 1600) return true; return false; }
     _zoneFree(t) { for (const z of t.r.zones) if (z.a < LEN + 2) { const o = this.trams[z.o]; if (o.on && o.u > z.c - 25 && o.u - LEN - 12 < z.c + LEN) return false; } return true; }
     // the bodies written for the traffic: along the road in its lanes, across it with one thing in the way for all of the tram (px, Traffic.onRoad)
     _write(t) {
@@ -284,10 +293,10 @@ var Tramvaj = (function () {
       const ext = (x, z, i) => { const o = (x - T.px[i]) * T.nx[i] + (z - T.pz[i]) * T.nz[i], l = (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i], s = i * T.ds + l; s0 = Math.min(s0, s); s1 = Math.max(s1, s); d0 = Math.min(d0, o - HW); d1 = Math.max(d1, o + HW); };
       let back = 0; for (let k = 0; k < NS; k++) {
         const s = t.S[k], v = t.B[k], u = clamp(Math.round(t.u - back - s.len / 2), 0, r.len - 1), h2 = Math.ceil(s.len / 2); back += s.len;
-        const ka = r.K[Math.max(0, u - h2)], kb = r.K[Math.min(r.len - 1, u + h2)], K = r.K[u], i = r.I[u]; v.off = !(ka || kb || K); if (v.off) continue;
+        const ka = r.K[Math.max(0, u - h2)], kb = r.K[Math.min(r.len - 1, u + h2)], K = r.K[u], i = r.I[u], by = !(ka || kb || K); v.off = by && !this._nearOut(s); if (v.off) continue;   // (by: beside the road)
         const cr = ka !== 1 || kb !== 1 || K !== 1; v.tram = cr ? 2 : 1; v.alt = cr ? 1 : 0; v.i = i; v.s = i * T.ds + (s.x - T.px[i]) * T.tx[i] + (s.z - T.pz[i]) * T.tz[i]; v.d = v.dT = r.O[u]; v.dir = r.dir[u]; v.v = v.v0 = t.v; v.st = 0;
         v.x = s.x; v.z = s.z; v.y = T.hy ? T.hy[i] : 0; v.h = s.h; v.vx = Math.cos(s.h) * t.v; v.vz = Math.sin(s.h) * t.v; v.w = 0; v.acc = t.a; v.brake = t.a < -0.3 || t.v < 0.1 ? 1 : 0; v.stopT = 0;
-        if (cr) { any = true; ref = i; const c = Math.cos(s.h) * s.len / 2, q = Math.sin(s.h) * s.len / 2; ext(s.x + c, s.z + q, i); ext(s.x - c, s.z - q, i); }
+        if (cr && !by) { any = true; ref = i; const c = Math.cos(s.h) * s.len / 2, q = Math.sin(s.h) * s.len / 2; ext(s.x + c, s.z + q, i); ext(s.x - c, s.z - q, i); }
       }
       // for the rivals: where it is and where it will be in 3 s; for the traffic (tf: 1): all of the stretch still before it, shut from the moment it goes, or
       // as long as it wants to go and no race car is near, so that the queue on it drains and it does get its turn
