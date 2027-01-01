@@ -115,6 +115,68 @@
     for (let i = nb; i < n; i++) { const t = clamp(((P[i * 3 + 1] - ky) / kh + 1) / 2, 0, 1), k = 0.62 + 0.54 * sstep(0.05, 0.9, t); C[i * st] *= k * (0.97 + 0.07 * t); C[i * st + 1] *= k; C[i * st + 2] *= k * (1.08 - 0.14 * t); }
     geo.setAttribute('hvL', new THREE.BufferAttribute(A, 4)); return geo;
   }
+  /* the plants in winter, without leaves: trunk, limbs, branches and twigs grown out of each kind's own crown (hvTreeGeo, KR), thin flat sticks
+     lit as a part of the whole crown. st 0: SREDNJA and VISOKA, 1: NIZKA, 2: the shape that casts the shadow, without the twigs. The twigs are drawn
+     thicker than they grow (2 to 5 cm), or they would not be seen from a car at all */
+  const GOLO = [[[0.52, 0.5, 0.45], [0.46, 0.43, 0.37], [0.5, 0.45, 0.37]], [[0.4, 0.36, 0.31], [0.43, 0.38, 0.325], [0.47, 0.415, 0.35]], [[0.35, 0.32, 0.285], [0.37, 0.335, 0.295], [0.41, 0.365, 0.315]], [[0.33, 0.24, 0.205], [0.43, 0.3, 0.255], [0.51, 0.38, 0.33]],
+    [[0.33, 0.28, 0.245], [0.38, 0.32, 0.28], [0.48, 0.43, 0.385]], [[0.38, 0.32, 0.26], [0.38, 0.32, 0.26], [0.45, 0.385, 0.31]], [[0.32, 0.27, 0.19], [0.38, 0.32, 0.225], [0.44, 0.375, 0.27]]];   // (by kind: the trunk, the limbs, the twigs)
+  function hvGolo(kind, st) {
+    const p = [], n = [], c = [], ix = [], R = rng(1950 + kind), GA = 2.39996, [cD, cV, cT] = GOLO[kind], rt = kind === 6 ? 0.018 : kind === 3 || kind === 5 ? 0.008 : (st ? 0.005 : 0.0034) * (kind ? 1 : 0.75); let C = [0, 0.5];
+    const nor = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+    const palica = (T, s, c0, c1) => {   // a bent stick through T, [[x, y, z, r], ...], to its tip, the last one; s: its sides (2: flat, drawn from both sides)
+      const m = T.length - 1, up = Math.abs(nor(T[m][0] - T[0][0], T[m][1] - T[0][1], T[m][2] - T[0][2])[1]) > 0.85; let o0 = -1;
+      for (let i = 0; i <= m; i++) {
+        const P = T[i], A = T[Math.max(0, i - 1)], B = T[Math.min(m, i + 1)], u = nor(B[0] - A[0], B[1] - A[1], B[2] - A[2]), o = p.length / 3, N = nor(P[0] - C[0], P[1] - C[1] + 0.25, P[2]), col = c0.map((e, q) => e + (c1[q] - e) * i / m);
+        if (i === m) { p.push(P[0], P[1], P[2]); n.push(...N); c.push(...col); for (let k = 0; k < s; k++) ix.push(o0 + k, o0 + (k + 1) % s, o); break; }
+        const a = up ? nor(-u[1], u[0], 0) : nor(u[2], 0, -u[0]), b = [u[1] * a[2] - u[2] * a[1], u[2] * a[0] - u[0] * a[2], u[0] * a[1] - u[1] * a[0]];
+        for (let k = 0; k < s; k++) { const t = k / s * TAU + 0.4, cs = Math.cos(t), sn = Math.sin(t), q = [a[0] * cs + b[0] * sn, a[1] * cs + b[1] * sn, a[2] * cs + b[2] * sn]; p.push(P[0] + q[0] * P[3], P[1] + q[1] * P[3], P[2] + q[2] * P[3]); n.push(...(s > 2 ? q : N)); c.push(...col); }
+        if (o0 >= 0) for (let k = 0; k < s; k++) { const e = o0 + k, f = o0 + (k + 1) % s; ix.push(e, f, o + k, f, o + (k + 1) % s, o + k); }
+        o0 = o;
+      }
+    };
+    const vejica = (P, D, l) => palica([[...P, rt], [P[0] + D[0] * l, P[1] + D[1] * l, P[2] + D[2] * l, 0]], 2, cV, cT);
+    const krosnja = (cx, cy, kr, kh, r, x0) => {   // a round crown: limbs from a low fork out to its reach, forking on the way
+      C = [cx, cy]; const yf = cy - kh * 0.86, L = st ? 5 : 7, B = st ? 3 : 4, V = st ? 4 : 6;
+      palica([[x0, -0.02, 0, r * 1.2], [x0 * 0.7 + 0.004, yf * 0.55, 0.005, r * 0.88], [cx * 0.5, yf + 0.02, 0, r * 0.72], [cx, yf + 0.1, 0, 0]], st ? 4 : 6, cD, cD);
+      for (let i = 0; i < L; i++) {
+        const th = 0.25 + 1.5 * (i + 0.3) / L, a = i * GA + 0.5 * R(), w = 0.84 + 0.14 * R(), F = [cx * 0.5, yf - 0.03 * R(), 0], E = [cx + Math.sin(th) * Math.cos(a) * kr * w, cy + Math.cos(th) * kh * w, Math.sin(th) * Math.sin(a) * kr * w];
+        const K = [F[0] + (E[0] - F[0]) * 0.4, F[1] + (E[1] - F[1]) * 0.55 + 0.07, F[2] + (E[2] - F[2]) * 0.4], at = (f) => [0, 1, 2].map(e => (1 - f) * (1 - f) * F[e] + 2 * f * (1 - f) * K[e] + f * f * E[e]);
+        palica([[...F, r * 0.52], [...at(0.34), r * 0.33], [...at(0.7), r * 0.18], [...E, 0]], st ? 3 : 4, cD, cV);
+        for (let j = 0; j < B; j++) {
+          const f = 0.3 + 0.62 * (j + 0.6 * R()) / B, P = at(f), s = j % 2 ? 1 : -1, O = nor(P[0] - cx, 0.3 * (P[1] - cy) + 0.12, P[2]), D = nor(O[0] * 0.75 - s * O[2] * 0.8 + 0.3 * (R() - 0.5), O[1] + 0.35 + 0.3 * R(), O[2] * 0.75 + s * O[0] * 0.8 + 0.3 * (R() - 0.5)); let l = kr * (0.62 - 0.26 * f) * (0.85 + 0.3 * R());
+          for (let u = 0; u < 3; u++) if (Math.hypot((P[0] + D[0] * l - cx) / kr, (P[1] + D[1] * l - cy) / kh, (P[2] + D[2] * l) / kr) > 1) l *= 0.8;   // (within the crown)
+          const Q = (g) => [P[0] + D[0] * l * g, P[1] + (D[1] * g + 0.12 * g * g) * l, P[2] + D[2] * l * g];
+          palica(st ? [[...P, r * 0.17], [...Q(1), 0]] : [[...P, r * 0.17], [...Q(0.5), r * 0.1], [...Q(1), 0]], 2, cV, cT);
+          if (st < 2) for (let v = 0; v < V; v++) { const g = 0.22 + 0.78 * (v + 0.5) / V; vejica(Q(g), nor(D[0] + 1.5 * (R() - 0.5), D[1] + 0.25 + 1.2 * (R() - 0.5), D[2] + 1.5 * (R() - 0.5)), kr * (0.4 - 0.14 * g) * (0.7 + 0.6 * R())); }
+        }
+      }
+    };
+    if (kind === 1) krosnja(0, 0.6, 0.42, 0.34, 0.026, 0); else if (kind === 2) krosnja(0, 0.6, 0.44, 0.36, 0.034, 0); else if (kind === 4) krosnja(0.02, 0.6, 0.4, 0.31, 0.025, 0.04);
+    else if (kind === 0) {   // the poplar: one trunk to the top, its branches close along it
+      palica([[0, -0.02, 0, 0.022], [0.003, 0.34, 0, 0.015], [0, 0.68, 0.003, 0.008], [0, 0.97, 0, 0]], st ? 4 : 5, cD, cV);
+      for (let i = 0, L = st ? 14 : 26; i < L; i++) {
+        const f = (i + 0.5) / L, y = 0.1 + 0.74 * f, a = i * GA, cs = Math.cos(a), sn = Math.sin(a), h = (0.27 - 0.15 * f) * (0.85 + 0.3 * R()), q = 0.075 - 0.035 * f, P = (g) => [cs * q * Math.sqrt(g), y + h * g, sn * q * Math.sqrt(g)];
+        palica([[0, y, 0, 0.007 - 0.003 * f], [...P(0.45), 0.0045 - 0.002 * f], [...P(1), 0]], st ? 2 : 3, cV, cT);
+        if (st < 2) for (let v = 0, V = st ? 1 : 3; v < V; v++) { const g = 0.35 + 0.5 * (v + R()) / V, b = a + 2.4 * (R() - 0.5); vejica(P(g), nor(Math.cos(b) * 0.35, 1, Math.sin(b) * 0.35), h * (0.42 + 0.2 * R())); }
+      }
+    } else if (kind === 6) {   // the camel thorn: dry stems fanning out of one root
+      C = [0, 0.1];
+      for (let i = 0, L = st ? 7 : 11; i < L; i++) {
+        const q = Math.sqrt((i + 0.5) / L), a = i * GA, ro = 0.44 * q * (0.85 + 0.3 * R()), h = 0.86 - 0.42 * q * q - 0.15 * R(), E = [Math.cos(a) * ro, h, Math.sin(a) * ro];
+        palica([[0, -0.02, 0, 0.022], [...E, 0]], 2, cD, cV);
+        if (st < 2) for (let v = 0, V = st ? 1 : 2; v < V; v++) { const g = 0.45 + 0.3 * v + 0.1 * R(), b = a + (v ? 1 : -1) * (0.7 + 0.6 * R()); vejica([E[0] * g, E[1] * g, E[2] * g], nor(Math.cos(b) * 0.7, 0.8, Math.sin(b) * 0.7), 0.3 + 0.12 * R()); }
+      }
+    } else {   // the tamarisk (and the hedge): many stems from the ground, the outer ones hanging out
+      C = [0, 0.3];
+      for (let i = 0, L = st ? 8 : 14; i < L; i++) {
+        const q = Math.sqrt((i + 0.4) / L), a = i * GA + 0.6 * R(), cs = Math.cos(a), sn = Math.sin(a), ro = q * (0.34 + 0.12 * R()), h = (1.04 - 0.5 * q * q) * (0.82 + 0.18 * R()), P = (g) => [cs * (0.04 + ro * g * g), h * g * (1.15 - 0.15 * g), sn * (0.04 + ro * g * g)];
+        palica([[...P(0), 0.012], [...P(0.5), 0.008], [...P(1), 0]], 2, cD, cV);
+        if (st < 2) for (let v = 0, V = st ? 1 : 3; v < V; v++) { const g = 0.4 + 0.5 * (v + R()) / V, b = a + 2.6 * (R() - 0.5); vejica(P(g), nor(Math.cos(b) * 0.7, 1, Math.sin(b) * 0.7), 0.22 * (0.7 + 0.5 * R())); }
+      }
+    }
+    const A = { position: new THREE.Float32BufferAttribute(p, 3), normal: new THREE.Float32BufferAttribute(n, 3), color: new THREE.Float32BufferAttribute(c, 3), hvL: new THREE.BufferAttribute(new Uint8Array(p.length / 3 * 4), 4) }; A.color.noSeason = true;   // (hvL 0: bark, no leaf picture)
+    return { A, ix: new THREE.Uint16BufferAttribute(ix, 1) };
+  }
   function hvGrid(C, dx, dz) {   // the plants of an IChunks in chunks on a grid moved by (dx, dz) metres: the same plants, other groups
     const M = new Map();
     for (const L of C.map.values()) for (let q = 0; q < L.length; q += 9) {
@@ -260,13 +322,13 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
   function hvMelMat(map, n) {
     if (LOD.tier === 0) {   // (NIZKA: no texture, the ground's mean colour; the strip and the shades fade out evenly)
       const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); m.color.setRGB(...map.hvMean);
-      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef HV_SNEG\nif ( vColor.a > 1.5 ) vColor.a = ( vColor.a - 2.0 ) * 0.55; else vColor.rgb = vec3( ' + [0.42, 0.42, 0.43].map((c, i) => (c / map.hvMean[i]).toFixed(3)).join(', ') + ' );\n#else\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;\n#endif'); };   // (winter: slush)
+      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef HV_SNEG\nif ( vColor.a > 1.5 ) vColor.a = ( vColor.a - 2.0 ) * 0.34; else vColor.rgb = vec3( ' + [0.42, 0.42, 0.43].map((c, i) => (c / map.hvMean[i]).toFixed(3)).join(', ') + ' );\n#else\nif ( vColor.a > 1.5 ) vColor.a -= 2.0;\n#endif'); };   // (winter: slush)
       m.customProgramCacheKey = () => 'hvMelLo'; return m;
     }
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     m.onBeforeCompile = (sh) => { sh.uniforms.hvN = { value: n };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D hvN;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hvS = texture2D( hvN, vUv * 5.0 ).r - 0.5;\n#ifdef HV_SNEG\nif ( diffuseColor.a > 1.5 ) diffuseColor.a = 2.0 + ( diffuseColor.a - 2.0 ) * 0.55;\nelse diffuseColor.rgb = mix( diffuseColor.rgb * 0.16 + vec3( 0.3, 0.3, 0.305 ), vec3( 0.82, 0.855, 0.91 ), smoothstep( -0.2, 0.22, hvS * 0.5 + texture2D( hvN, vUv * 1.7 + 0.3 ).r - 0.5 ) );\n#endif\ndiffuseColor.a = diffuseColor.a > 1.5 ? ( diffuseColor.a - 2.0 ) * ( 1.0 + hvS * 0.7 ) : smoothstep( 0.33, 0.7, diffuseColor.a + hvS * 0.64 );'); };   // (an opacity of 2 and more: a soft shade on the ground, SENCE below)
+        .replace('#include <color_fragment>', '#include <color_fragment>\nfloat hvS = texture2D( hvN, vUv * 5.0 ).r - 0.5;\n#ifdef HV_SNEG\nif ( diffuseColor.a > 1.5 ) diffuseColor.a = 2.0 + ( diffuseColor.a - 2.0 ) * 0.34;\nelse diffuseColor.rgb = mix( diffuseColor.rgb * 0.16 + vec3( 0.3, 0.3, 0.305 ), vec3( 0.82, 0.855, 0.91 ), smoothstep( -0.2, 0.22, hvS * 0.5 + texture2D( hvN, vUv * 1.7 + 0.3 ).r - 0.5 ) );\n#endif\ndiffuseColor.a = diffuseColor.a > 1.5 ? ( diffuseColor.a - 2.0 ) * ( 1.0 + hvS * 0.7 ) : smoothstep( 0.33, 0.7, diffuseColor.a + hvS * 0.64 );'); };   // (an opacity of 2 and more: a soft shade on the ground, SENCE below)
     m.customProgramCacheKey = () => 'hvMel';
     return m;
   }
@@ -1127,12 +1189,32 @@ ${nizka ? '\t\tvec2 lf = texture2D( hvT, lw.y > max( lw.x, lw.z ) ? lp.xz : lw.x
       if (!m.isMesh) return; if (m.material === gMat && m.renderOrder === 0) m.renderOrder = 0.1;
       if (zimM.includes(m.material) && m.geometry.attributes.color) m.geometry.attributes.color.noSeason = true;   // (the snow on these is the materials' own)
     });
+    // the plants without leaves in winter (z) and in leaf again: the meshes, their places and colours stay, the unit shape in them changes, and with
+    // it their shadow's (a shadow copy has the places of its plants; the holes between the leaves, js/render-senca.js, are not for bare twigs)
+    let GOLE = null;
+    const hvGoli = (z) => {
+      const vse = [...TK, ...(TB || [])];
+      if (!GOLE) {
+        GOLE = []; const V = new Map(), M = new Map(), I = [], shrani = (o, k, s) => GOLE.push({ o, k, s, A: Object.assign({}, o.geometry.attributes), ix: o.geometry.index }); vse.forEach((t, i) => V.set(t.base.attributes.position, i % TK.length));
+        root.traverse(o => { if (o.isInstancedMesh) I.push(o); });
+        for (const o of I) { const k = V.get(o.geometry.attributes.position); if (k !== undefined) { shrani(o, k, false); M.set(o.instanceMatrix, k); } }
+        for (const o of I) if (M.has(o.instanceMatrix) && !V.has(o.geometry.attributes.position)) shrani(o, M.get(o.instanceMatrix), true);
+        GOLE.g = new Map();
+      }
+      const gola = (k, st) => { const q = k * 3 + st; if (!GOLE.g.has(q)) GOLE.g.set(q, hvGolo(k, st)); return GOLE.g.get(q); };
+      for (const t of vse) t.base.userData.open = z ? 1 : 0;
+      for (const e of GOLE) {
+        const g = e.o.geometry, n = z ? gola(e.k, e.s ? 2 : LOD.tier > 0 ? 0 : 1) : e; for (const a in e.A) g.setAttribute(a, n.A[a]); g.setIndex(n.ix);
+        if (z) { e.d = e.o.customDepthMaterial; e.o.customDepthMaterial = undefined; } else if (e.d) e.o.customDepthMaterial = e.d;
+      }
+    };
     // winter on and off (z), w: how hard it snows, 0..1 (hvFoot, every frame)
     out.dyn.hvZima = (z, w) => {
-      ZI.k.value = 0.62 + 0.45 * w; if (z && !ZI.p && out.prehod) World.prehod.zimski(root, ZI.p = { value: 1 }); if (z === ZI.on) return; ZI.on = z; if (ZI.p) ZI.p.value = z ? 1 : 0;
+      ZI.k.value = 0.62 + 0.45 * w; if (z && !ZI.p && out.prehod) World.prehod.zimski(root, ZI.p = { value: 1 }); if (z === ZI.on) return; if (z || ZI.on) hvGoli(z); ZI.on = z; if (ZI.p) ZI.p.value = z ? 1 : 0;
       if (z && !ZI.t.value) ZI.t.value = ownTex(hvSnegTex());
       for (const m of zimM) { const D = Object.assign({}, m.defines); if (z) D.HV_SNEG = 1; else delete D.HV_SNEG; m.defines = D; m.needsUpdate = true; }
     };
+    for (const t of [...TK, ...(TB || [])]) (out.seasonGeos = out.seasonGeos || []).push([t.base, t.mat]);   // (the leaves take the season's colours also while the plants stand bare)
     if (opts && opts.season === 'winter') out.dyn.hvZima(true, 0);   // (before the first programs are compiled)
     out.stats = { tiles: nTiles, trees: nTrees, buildings: nBld, windows: nWin, doors: nDoor, tandirs: TANDIR.length, bank: NAS.length, stone: nStone, fans: nFans, wall: WS.length, stranske: SC ? SC.n : 0, stebricki: nPost, rob, luknje: nLuknje };   // (read by the tests)
     return out;
