@@ -14,3 +14,14 @@ Kamera za avtom, ista mesta, 2560 × 1440; brez oznake je VISOKA. Prej: `zbirna/
 - 6600 m: gumena stena je v rumenih in rdečih trakovih, sledi gum v zavoju so izrazitejše. [prej](spa-m6600-prej.jpg) · [potem](spa-m6600-potem.jpg)
 - 1560 m na NIZKI. [prej](spa-nizka-m1560-prej.jpg) · [potem](spa-nizka-m1560-potem.jpg)
 - 3900 m na NIZKI. [prej](spa-nizka-m3900-prej.jpg) · [potem](spa-nizka-m3900-potem.jpg)
+
+## 2. krog (krog videza 19)
+
+Ista kamera, 2560 × 1440, VISOKA. Prej: 1. krog (`zbirna/krog17`), potem: veja `proge/spa-P18-0101`, commit `e09459d30d14750afe1e0b338c609ed301e8ec32`.
+
+- 1110 m, pred vznožjem vzpona: zadnja stran pobočja desno je suha; rumeno-rdeča pasova imata zaobljen začetek namesto ostrega. [prej](k2-prej-1110.jpg) · [potem](k2-potem-1110.jpg)
+- 1668 m, dolga ravnina: pobočje levo za pokošenim pasom je suha trava (slama, resje, zemlja), prej enotno zeleno. [prej](k2-prej-1668.jpg) · [potem](k2-potem-1668.jpg)
+- 3050 m: pobočje desno je suho, pokošeni pas ob ograji ostane zelen. [prej](k2-prej-3050.jpg) · [potem](k2-potem-3050.jpg)
+- 3900 m, dolgi levi zavoj: široki zeleni pas je ozek, v njem je betonski odtočni žleb z rešetkami. [prej](k2-prej-3900.jpg) · [potem](k2-potem-3900.jpg)
+- 4912 m: pesek levo je svetlejši in siv, ob njem je betonski rob. [prej](k2-prej-4912.jpg) · [potem](k2-potem-4912.jpg)
+- 6060 m: ozki zeleni pas z žlebom in svetlejši pesek desno. [prej](k2-prej-6060.jpg) · [potem](k2-potem-6060.jpg)
