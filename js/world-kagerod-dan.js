@@ -2,8 +2,7 @@
    js/world-rbring.js calls before its crowds and trees, so these places are kept clear of both). What the builder already draws stays
    (the marshal posts, the TV towers, the recovery truck and the medical car, the pit building and its paddock, the grandstands and their
    crowds); this adds what the sources name for a Swedish race meeting (docs/proge/kagerod.md, »Dan dirke«):
-   - at each post the kit of the federation's marshal guide (fire extinguishers, the clean-up agent with its brush) and the two boards
-     the racing rules ask every post to show for the safety car (one white, one yellow; drawn without their letters), two marshals in
+   - at each post the kit of the federation's marshal guide (fire extinguishers, the clean-up agent with its brush), two marshals in
      full-cover overalls;
    - the ambulance as the health board's regulation paints it: yellow, green rectangles along the sides, the red-orange band front and
      rear; the medic in green (the colour of healthcare at a Swedish incident site);
@@ -34,7 +33,7 @@
   function dan(ctx, moz) {
     const { scen, exclPush, excluded, CR, naCesti } = ctx, gy = API.nrGround, nrNear = API.nrNear, slope = API.nrSlope, lc = API.nrLC;
     if (!T || !gy || !nrNear || !CR) return null;
-    const R = rng(9811), N = T.len, sStart = T.startS, PI = Math.PI, st = { moznost: moz, redarji: 0, gasilniki: 0, resevalci: 0, ekipe: 0, clani: 0, gledalci: 0, stozci: 0, table: 0, ponjave: 0, zapore: 0, sotori: 0 };
+    const R = rng(9811), N = T.len, sStart = T.startS, PI = Math.PI, st = { moznost: moz, redarji: 0, gasilniki: 0, resevalci: 0, ekipe: 0, clani: 0, gledalci: 0, stozci: 0, ponjave: 0, zapore: 0, sotori: 0 };
     const sAt = (d) => (((sStart + d) % N) + N) % N;
     const ORANGE = [1, 0.47, 0.1], WHITE = [0.93, 0.93, 0.9], RED = [0.82, 0.1, 0.08], POLE = [0.55, 0.56, 0.58], DARK = [0.22, 0.23, 0.25];
     const AMB = [0.97, 0.84, 0.08], AMG = [0.08, 0.55, 0.26], FLUO = [1, 0.36, 0.12], XR = [0.86, 0.12, 0.1], XY = [0.98, 0.82, 0.1], TARP = [0.3, 0.46, 0.7];
@@ -96,7 +95,6 @@
     };
     const chair = (x, z, rot, col) => { const g = G(x, z), y = gy(x, z); box(g, x, y + 0.36, z, 0.48, 0.05, 0.44, rot, col, null, true);   // a folding chair
       for (const [u, v] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) box(g, x + Math.cos(rot) * u - Math.sin(rot) * v, y, z + Math.sin(rot) * u + Math.cos(rot) * v, 0.03, 0.38, 0.03, rot, POLE, null, true); };
-    const board = (p, col) => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.0, 0.04, p.rot, POLE, null, true); box(g, p.x - p.ox * 0.03, p.y + 0.86, p.z - p.oz * 0.03, 0.5, 0.42, 0.03, p.rot, col, null, true); st.table++; };   // a board on a stake, its face to the road (no letters)
     const screen = (p, ang) => { const g = G(p.x, p.z), c = Math.cos(ang), s = Math.sin(ang), y = lowY(p, 0.8) - 0.03;   // the road screen for a closed way: red and yellow stripes on two legs
       for (const u of [-0.72, 0.72]) box(g, p.x + c * u, y, p.z + s * u, 0.05, 0.75 + p.y - y, 0.05, ang, POLE, null, true);
       for (let k = 0; k < 8; k++) box(g, p.x + c * (-0.7 + k * 0.2), p.y + 0.72, p.z + s * (-0.7 + k * 0.2), 0.2, 0.26, 0.04, ang, k % 2 ? XY : XR, null, true);
@@ -124,7 +122,6 @@
       // (beside the hut, so not asked off the ground the build keeps clear round it: that is the hut's own; where the build leaves the hut out (a side road at 560 m), the post stays an open flag point)
       const near = (p, dd) => { const q = nrNear(p.x, p.z); return !(q.i >= 0 && q.dd < dd) && !(naCesti && naCesti(p.x, p.z, 0.4)) && !taken(p.x, p.z, 0.35) && rough(p.x, p.z, 0.3) <= 0.6; };
       for (const u of [3.5, 4.1]) { const e = at(hut, u, -0.3); if (near(e, 0.8)) { claim(e, 0.2); extinguisher(e); st.gasilniki++; } }   // (extinguishers: in the plural in the guide)
-      [[2.3, WHITE], [2.95, XY]].forEach(([u, col]) => { const q = at(hut, u, 0.3); if (near(q, 0.8)) { claim(q, 0.2); board(q, col); } });   // (the safety car's boards)
       const b = at(hut, 3.8, 0.6); if (near(b, 0.8)) { claim(b, 0.35); absorbent(b); }
       for (const tries of [[[4.6, -1.2], [4.8, -0.4], [5.2, 0.6], [4.4, 1.8], [6.2, 1.0]], [[-3.3, -1.1], [-3.9, -0.6], [-3.4, 0.4], [-4.6, -0.9], [-3.0, 1.6], [-5.5, 1.2], [5.9, -1.3], [6.5, -0.5], [7.1, 0.4]]])   // (two at a post; where the far side is taken, both on the near one)
         for (const [u, v] of tries) { const m = at(hut, u, v); if (man(m.x, m.z, -m.ox, -m.oz, ORANGE, 0)) { st.redarji++; break; } }
