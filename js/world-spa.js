@@ -827,6 +827,7 @@
     // scrub, lawns and car parks by the village, earth and slate on the steep banks, mown grass right behind the barriers
     const SUHO = [[0.45, 0.43, 0.178], [0.31, 0.36, 0.15], [0.33, 0.275, 0.14], [0.375, 0.325, 0.215]];   // straw, olive, heather, earth: after the slopes at 1668, 3016 and 3668 m in September (docs/proge/spa.md, 19. krog)
     const KOSENO = [[4380, -22, 30], [4430, -24, 32], [4480, -24, 32], [4530, -24, 32], [4580, -24, 32], [4630, -22, 30], [6490, 23, 30], [6530, 24, 32], [6570, 24, 32], [6610, 23, 30]].map(([m, o, r]) => { const i = T.idx(T.startS + m); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, r]; });   // lawns mown as far as the wall behind them (the left side before the last corners, the right side before the last one): metres of the lap, off the centre line, radius
+    const VRES = [[2950, 34, 30], [3000, 42, 36], [3050, 40, 32], [3290, 24, 22], [3320, 25, 24], [3350, 25, 24], [3380, 25, 24], [3410, 24, 22]].map(([m, o, r]) => { const i = T.idx(T.startS + m); return [T.px[i] + T.nx[i] * o, T.pz[i] + T.nz[i] * o, r]; });   // the slopes of brown heather with straw, olive patches and bare earth on the right at 3016 and 3350 m (September; how far they run on is an estimate): as above
     P.colFn = (x, z, ny, dd, cov, o) => {
       const m = P.n3(x, z), q = P.n4(x, z), fo = nrLCf(x, z, 1), sc = nrLCf(x, z, 2), se = nrLCf(x, z, 3);
       let r = 0.97 + (m - 0.5) * 0.3 + (q - 0.5) * 0.42, g = 0.99 + (m - 0.5) * 0.18 + (q - 0.5) * 0.24, b = 0.97 + (m - 0.5) * 0.12 + (q - 0.5) * 0.18;
@@ -842,9 +843,9 @@
       r = lerp(r, 0.95, sc * 0.5); g = lerp(g, 0.9, sc * 0.5); b = lerp(b, 0.78, sc * 0.5);   // scrub
       r = lerp(r, 1.02, se * 0.6); g = lerp(g, 0.98, se * 0.6); b = lerp(b, 0.96, se * 0.6);   // lawns and car parks
       const nk = Math.sqrt(Math.max(0, 1 / (ny * ny) - 1)), rz = nrDist(x, z), pro = (1 - clamp(fl * 1.4, 0, 1)) * (1 - se), s0 = sstep(0.09 + 0.09 * q, 0.22 + 0.09 * m, nk) * sstep(105, 55, rz) * pro;   // the slopes beside the track, which nobody mows: dry grass
-      const s1 = 0.86 * sstep(0.43, 0.56, P.n2(x + 311, z - 173) * 0.55 + P.n4(x - 91, z + 37) * 0.45) * sstep(2, 7, dd) * sstep(85, 45, rz) * pro * KOSENO.reduce((v, k) => Math.min(v, sstep(k[2], k[2] + 12, Math.hypot(x - k[0], z - k[1]))), 1), su = Math.max(s0, s1), pol = clamp(s1 - s0, 0, 1);   // and in patches on the flatter ground behind the barriers (rough grass, heather and bracken on both sides at 1200, 2798 and 3350 m, September), green between them; the strip at the barrier is mown
+      const s1 = 0.86 * sstep(0.43, 0.56, P.n2(x + 311, z - 173) * 0.55 + P.n4(x - 91, z + 37) * 0.45) * sstep(2, 7, dd) * sstep(85, 45, rz) * pro * KOSENO.reduce((v, k) => Math.min(v, sstep(k[2], k[2] + 12, Math.hypot(x - k[0], z - k[1]))), 1), vr = (1 - se) * (1 - clamp(fl * 1.4 - 0.4, 0, 1)) * sstep(1.5, 5, dd) * VRES.reduce((v, k) => Math.max(v, 1 - sstep(k[2] - 11, k[2], Math.hypot(x - k[0], z - k[1]))), 0), su = Math.max(s0, s1, vr * 0.95), pol = clamp(s1 - s0, 0, 1) * (1 - vr);   // and in patches on the flatter ground behind the barriers (rough grass, heather and bracken on both sides at 1200, 2798 and 3350 m, September), green between them; the strip at the barrier is mown
       if (su > 0) {   // the colours as they are (the grass picture's green divided out): straw, olive, heather and bracken in patches, earth and slate where it is steep
-        const o1 = Math.max(sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85, pol * 0.6), v1 = sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, e1 = sstep(0.36, 0.66, nk) * sstep(0.35, 0.6, P.n4(x - 29, z + 67)), h1 = 0.9 + 0.2 * P.n7(x, z);
+        const o1 = Math.max(sstep(0.42, 0.7, P.n4(x * 0.6 + 51, z * 0.6)) * 0.85 * (1 - 0.7 * vr), pol * 0.6), v1 = Math.max(sstep(0.62, 0.78, P.n4(x + 113, z - 71)) * 0.75, vr * (0.62 + 0.36 * sstep(0.34, 0.6, P.n4(x + 113, z - 71)))), e1 = Math.max(sstep(0.36, 0.66, nk), vr * 0.75) * sstep(0.35, 0.6, P.n4(x - 29, z + 67) - vr * 0.16), h1 = 0.9 + 0.2 * P.n7(x, z);
         const sb = SUHO[0].map((v, k) => lerp(lerp(lerp(v, SUHO[1][k], o1), SUHO[2][k], v1), SUHO[3][k], e1) * h1 / av[k]); r = lerp(r, sb[0], su); g = lerp(g, sb[1], su); b = lerp(b, sb[2], su);
       }
       const st = sstep(0.82, 0.55, ny) * 0.7 * (1 - su); r = lerp(r, 1.02, st); g = lerp(g, 0.84, st); b = lerp(b, 0.8, st);   // earth and slate on the steep banks
@@ -1913,18 +1914,21 @@
       }
       {   // the cut slope's face and the shelf of straw grass on it, down to the ground behind
         const uMat = World.api.ownRnd(() => new THREE.MeshLambertMaterial({ map: ownTex(spaUsekTex(few)), vertexColors: true, alphaTest: 0.5 })), gu = new RB(true), gp = new RB(true); uMat.userData.vzm = uMat.userData.prehod = true;
-        const E = [1.5, 1.8, 2.5, 2.8, 3.5, 3.8, 4.6], F = [-0.02, 0.33, 0.42, 0.72, 0.79, 1, 1.07], V = [0, 0.2, 0.35, 0.56, 0.7, 0.87, 1], Q = [3.8, 4.6, 6, 7.6, 9.6, 11.6, 12.6];
-        const sl = [0.45, 0.43, 0.178].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k])); let a = -1, b = -1;
+        const E = [1.5, 1.8, 2.5, 2.8, 3.5, 3.8, 4.6], F = [-0.02, 0.33, 0.42, 0.72, 0.79, 1, 1.07], V = [0, 0.2, 0.35, 0.56, 0.7, 0.87, 1], Q = [3.8, 4.6, 6, 7.6, 9.6, 12, 14.5, 16.5, 17.5];
+        const sl = [0.45, 0.43, 0.178].map((v, k) => v / Math.max(0.02, gMat.map.avgCol[k] * gMat.color.toArray()[k])), nn = []; let a = -1, b = -1;   // (nn: the ground's normal under the shelf and how much of it the shelf takes, so that no crease shows where the two meet)
         for (let i = Math.round(1150 / ds); i <= Math.round(1326 / ds); i++) {
-          const o0 = T.bl[i], at = (e) => [T.px[i] - T.nx[i] * (o0 + e), T.pz[i] - T.nz[i] * (o0 + e)], [x0, z0] = at(1.5), y0 = nrGround(x0, z0), H = usekH(i * ds, x0, z0), ni = 0.9 * (P.n7(x0, z0) - 0.5) + 0.34 * (crH(i, 3, 211) - 0.5);   // (ni: the face steps in and out)
+          const o0 = T.bl[i], at = (e) => [T.px[i] - T.nx[i] * (o0 + e), T.pz[i] - T.nz[i] * (o0 + e)], [x0, z0] = at(1.5), y0 = nrGround(x0, z0), H = usekH(i * ds, x0, z0), ni = 0.9 * (P.n7(x0, z0) - 0.5) + 0.34 * (crH(i, 3, 211) - 0.5), lice = H > 0.5 && i * ds < 1314;   // (ni: the face steps in and out; lice: a face only where it is high enough, its ends run out as a grassed bank)
           const f = E.map((e, k) => { const g = e + ni * (k ? 1 : 0.5) + 0.14 * (crH(i, k, 212) - 0.5), p = at(Math.max(1.35, g)), y = Math.max(y0 + H * (F[k] + (k ? 0.07 * (crH(i, k, 213) - 0.5) : 0)), nrGround(p[0], p[1]) + 0.03 - (k ? 0 : 0.08)); return [p[0], y, p[1]]; });
           const cf = f.map((p, k) => { const t = [0.8, 0.9, 0.94, 1, 1.02, 1.05, 1.05][k] * (0.94 + 0.12 * crH(i, k, 214)); return [t, t, t]; });
-          const ra = gu.row(f.slice().reverse(), cf, V.map(v => [i * ds / 12, v]).reverse()); if (a >= 0) gu.link(a, ra, 0, E.length - 1); a = ra;
-          const yp = y0 + H * 1.07, cp = [], g = Q.map((e, k) => { const p = at(e + (k < 2 ? ni : 0)), gr = nrGround(p[0], p[1]), t = sstep(1236, 1256, i * ds); cp.push(mesaj(sl.map(v => v * (0.86 + 0.28 * P.n7(p[0] + 31, p[1]))), nrGCol(p[0], p[1]), sstep(lerp(4.6, 6.5, t), 11.4, e)));
-            const y = k < 2 ? f[k + 5][1] - 0.07 : lerp(yp + 0.05 * (e - 4.6), gr, sstep(5, 11.6, e) * (1 - t)) + 0.24 * (P.n7(p[0], p[1] + 17) - 0.5) * (1 - sstep(8, 11.5, e)) + 0.03; return [p[0], k === Q.length - 1 || y < gr ? gr - (t > 0.5 ? 0.3 : 0.08) : y, p[1]]; });
-          const rb = gp.row(g.reverse(), cp.reverse(), g.map(p => [p[0] / 14, -p[2] / 14])); if (b >= 0) gp.link(b, rb, 0, Q.length - 1); b = rb;
+          if (lice) { const ra = gu.row(f.slice().reverse(), cf, V.map(v => [i * ds / 12, v]).reverse()); if (a >= 0) gu.link(a, ra, 0, E.length - 1); a = ra; } else a = -1;
+          const yp = y0 + H * 1.07, cp = [], no = [], g = Q.map((e, k) => { const p = at(e + (k < 2 ? ni : 0)), gr = nrGround(p[0], p[1]), t = sstep(1236, 1256, i * ds);
+            const y = k < 2 ? (lice ? f[k + 5][1] - 0.07 : gr - 0.08) : lerp(yp + 0.05 * (e - 4.6), gr, sstep(5, 14.8, e) * (1 - t)) + 0.24 * (P.n7(p[0], p[1] + 17) - 0.5) * (1 - sstep(8, 13, e)) + 0.03, w = k < 2 ? 0 : 1 - sstep(0, 0.9, y - gr), nx = nrGround(p[0] - 2, p[1]) - nrGround(p[0] + 2, p[1]), nz = nrGround(p[0], p[1] - 2) - nrGround(p[0], p[1] + 2), nl = Math.hypot(nx, 4, nz);
+            cp.push(mesaj(sl.map(v => v * (0.86 + 0.28 * P.n7(p[0] + 31, p[1]))), nrGCol(p[0], p[1]), Math.max(w, sstep(lerp(4.6, 6.5, t), 11.4, e)))); no.push([w, nx / nl, 4 / nl, nz / nl]);
+            return [p[0], k === Q.length - 1 || y < gr ? gr - (t > 0.5 ? 0.3 : 0.08) : y, p[1]]; });
+          const rb = gp.row(g.reverse(), cp.reverse(), g.map(p => [p[0] / 14, -p[2] / 14])); nn.push(...no.reverse()); if (b >= 0) gp.link(b, rb, 0, Q.length - 1); b = rb;
         }
-        addM(gu, uMat); addM(gp, gMat);
+        addM(gu, uMat); const mp = addM(gp, gMat), na = mp && mp.geometry.attributes.normal;
+        if (na) nn.forEach(([w, x, y, z], k) => { const a = lerp(na.getX(k), x, w), b = lerp(na.getY(k), y, w), c = lerp(na.getZ(k), z, w), l = Math.hypot(a, b, c) || 1; na.setXYZ(k, a / l, b / l, c / l); });
       }
       if (SC) {   // (the access roads' strips and the orange posts across their openings in the barriers)
         const sMat = aMat.clone();
