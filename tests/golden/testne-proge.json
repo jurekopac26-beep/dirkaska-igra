@@ -105,7 +105,7 @@
   "docs/proge/sogeri.md": "28256b5ba8a356af",
   "docs/proge/suzuka.md": "d93c214397c73eb5",
   "docs/proge/toskana.md": "48f9e7e8dd76e500",
-  "docs/proge/vrsic.md": "5b4ab7f5701e2e0a",
+  "docs/proge/vrsic.md": "d2de9dfb7c945d9b",
   "docs/slike/makadam-relief-2412-ouninpohja.webp": "ba4bc0eb13748af8",
   "docs/slike/ouninpohja/hassintie-9500m-po.webp": "74532ef8892ed126",
   "docs/slike/ouninpohja/hassintie-9500m-pred.webp": "cd6797a07026bc48",
@@ -599,6 +599,11 @@
    "datum": "2026-12-31",
    "proga": "sogeri",
    "razlog": "uporabnik 31. 12. 2026: Sogeri »spremeni na 11m« (kartica d19-sogeri9m-main)"
+  },
+  {
+   "datum": "2027-01-01",
+   "proga": "vrsic",
+   "razlog": "uporabnik 30. 12. 2026: vrsic odmrznjena in za urejanje; črte na asfaltu potrjene 31. 12. 2026 (890 A)"
   }
  ]
 }
