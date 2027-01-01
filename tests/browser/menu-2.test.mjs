@@ -269,7 +269,8 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
 
   // 4d2. the same with a finger, upright and lying: a tap on the country's name, one on the place's (Zürich's, not over its pin): the track
   //      step on it, the finger's click after the tap pressing nothing of the screen under the Earth
-  await Promise.all([[412, 915], [892, 412]].map(async ([w, h]) => {
+  // (one page after the other: two menus opening at once share a busy machine, and the wait for the second ran past its minute)
+  for (const [w, h] of [[412, 915], [892, 412]]) {
     const { ctx, page, errors } = await open({ track: 'spa' }, { width: w, height: h }, { touch: true, hasTouch: true });
     await ready(page);
     await click(page, 'single');
@@ -287,7 +288,7 @@ await menuTest('menu 2/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
       JSON.stringify({ sel: f1.R.sel, cty: cty.c, names: f2.names.map(n => n.t || n.c), f3 }));
     T.check(`${w}x${h}, a finger on the Earth: no page errors`, !real(errors).length, real(errors).join(' | '));
     await ctx.close();
-  }));
+  }
 
   // 4d3. the four kinds of tracks at the top right: all on at each opening; one off: its countries neither named nor tapped, the line under
   //      WORLD counts what is shown; the last one stays on; a country of two kinds (Japan) only with its places of the kind shown

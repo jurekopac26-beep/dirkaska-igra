@@ -71,9 +71,10 @@ try {
   });
   await load(null, { v: 2, on: true, money: 5000, cars: ['levs', 'rally'], pot: { stopnja: 4, pokali } });
   const s = await page.evaluate(() => { const v = window.__game.kariera(), c = window.__game.career, r = JSON.parse(localStorage.getItem('tdgp-records') || '{}');
-    return { z: v && v.atlas && v.atlas.zvezdice, money: c && c.money, cars: c && c.cars.join(), stopnja: c && c.pot && c.pot.stopnja, pokali: c && c.pot && c.pot.pokali, champ: r.champ }; });
-  T.check('the old career\'s 17 stars of the replaced events (3 + 2 + 3 + 3 + 1 + 2 + 3) counted; the money, the cars, the open stage and the old places as they were',
-    s.z === 17 && s.money === 5000 && s.cars === 'levs,rally' && s.stopnja === 4 && Object.keys(pokali).every(k => s.pokali[k] === pokali[k]), JSON.stringify(s));
+    const kd = v ? v.krog.zvezdice.done + v.cesta.zvezdice.done : 0;
+    return { z: v && v.atlas && v.atlas.zvezdice, kd, money: c && c.money, cars: c && c.cars.join(), stopnja: c && c.pot && c.pot.stopnja, pokali: c && c.pot && c.pot.pokali, champ: r.champ }; });
+  T.check('the old career\'s 17 stars of the replaced events (3 + 2 + 3 + 3 + 1 + 2 + 3) counted, and those of the CIRCUIT and OPEN ROADS cards on top (the common counter, 1. 1. 2027); the money, the cars, the open stage and the old places as they were',
+    s.kd > 0 && s.z === 17 + s.kd && s.money === 5000 && s.cars === 'levs,rally' && s.stopnja === 4 && Object.keys(pokali).every(k => s.pokali[k] === pokali[k]), JSON.stringify(s));
   T.check('the titles of the replaced cups kept', s.champ && s.champ.domaci && s.champ.domaci.best === 1 && s.champ.superstars && s.champ.superstars.best === 2, JSON.stringify(s.champ));
 
   // 4. the missions

@@ -17,6 +17,7 @@ const srv = await serve(); const browser = await launch();
 try {
   const base = { quality: 'normal', detail: 'low', shadows: 1, camera: 'chase', zoom: 1.1, damage: 1, weather: 'dry', carId: 'rally', carV: 3, dmgDet: 1 };
   const { page, errors } = await openGame(browser, srv.base + '/index.html', base, { width: 844, height: 390 }, { seed: 12345 });
+  await page.evaluate(() => { Core.classField = () => null; });   // (the car's own field, older bodies: a Single race's rivals are of its class, Core.classField)
   await startTrack(page, 'spa');
   const r = await page.evaluate(() => { const g = window.__game; g.onAction('restart'); g.pause(); const R = g.race, P = R.player, o = {};
     for (const c of R.cars) { c.locked = true; c.vx = 0; c.vz = 0; c.inThr = 0; }

@@ -199,7 +199,8 @@ try {
   await startTrack(low.page, 'spa');
   const spaL = await look(low.page);
   await low.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  T.check('NIZKA: the same houses (a phone\'s tier: the level is the track\'s, not the tier\'s), no errors', JSON.stringify(spaL.st) === JSON.stringify(spa.st) && spaL.hisaV + spaL.ograjaV === s.vertices && spaL.bad === 0 && low.errors.length === 0,
+  // (from SREDNJA up js/world-spa.js spaKonec leaves out the faces nobody can see: the houses the same, a few vertices fewer than here)
+  T.check('NIZKA: the same houses (a phone\'s tier: the level is the track\'s, not the tier\'s), no errors', JSON.stringify({ ...spaL.st, vertices: 0 }) === JSON.stringify({ ...spa.st, vertices: 0 }) && spaL.hisaV + spaL.ograjaV === spaL.st.vertices && spaL.st.vertices >= s.vertices && spaL.st.vertices - s.vertices < 0.1 * s.vertices && spaL.bad === 0 && low.errors.length === 0,
     JSON.stringify(spaL.st) + ' ' + low.errors.slice(0, 3).join(' | '));
 } catch (e) {
   T.check('the test ran', false, String(e && e.stack || e).slice(0, 600));

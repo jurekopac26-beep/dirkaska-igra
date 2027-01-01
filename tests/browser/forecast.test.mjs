@@ -36,7 +36,6 @@ try {
     card.click(); await wait(150);
     g.onAction('start'); g.pause();
     if (!g.race || g.race === r0 || g.race.track.def.id !== 'rbring') throw new Error('the race did not start at once');
-    const F = g.race.fl; if (F) F.scUsed = true;   // (no safety car: two AI cars stopped together early on would bring one out, and the timed laps and stops here would not hold)
     return { phase: g.phase, t: g.race.time, repro: g.repro };
   });
   T.check('the race repeatable (the test mode still on, the same seed), paused on the grid (its intro, not started)', st0.phase === 'intro' && st0.t === 0 && !!st0.repro && st0.repro.on && st0.repro.seed === SEME, JSON.stringify(st0));
