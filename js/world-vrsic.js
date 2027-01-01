@@ -12,7 +12,7 @@
     inPoly, lerp, nrChamfer, polyDist, propFloorTable, rng, roadsideProps, rock, rpHash, sstep, starCone, valueNoise2, vary
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); });
+  API.sync.push((other) => { ({ LOD, T } = API); if (other && stA3Tex) { stA3Tex.dispose(); stA3Tex = null; } });   // (stA3Tex: the last track's side-road boards, 4 MB)
 
   /* ================= VRŠIČ (theme 'vrsic') =================
      The road over the Vršič pass (Slovenia), its north side: from the junction in Kranjska Gora (~800 m) past the lakes at Jasna, through the

@@ -100,7 +100,7 @@
   const LP = { krA: [0, 0, 512, 512], krB: [512, 0, 512, 512], prap: [0, 512, 512, 256], list: [512, 512, 256, 256], trava: [768, 512, 256, 256], roza: [0, 768, 256, 256], vis: [256, 768, 256, 256], zel: [512, 768, 256, 256], lub: [768, 768, 128, 132], skr: [768, 900, 128, 92], gol: [768, 992, 128, 32], ban: [896, 768, 128, 256] };
   const luv = (k, u, v) => { const q = LP[k]; return [(q[0] + q[2] * u) / 1024, (q[1] + q[3] * v) / 1024]; };
   const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-  /* The drawn textures are kept for the next race on this track, one set for each detail tier's size; the graphics card's copies are freed when the track is left (out.ownTex: js/render.js), a disposed one is sent up again when it is next used. */
+  /* The drawn textures are kept for the next race on this track, one set for each detail tier's size; the graphics card's copies are freed when the track is left (out.ownTex: js/render.js), a disposed one is sent up again when it is next used. Another track's build lets them go (API.sync below: 10 MB that stayed through every other race). */
   const listT = {};
   /* The leaves' picture is read once per point, from the nearest of its smaller copies (28. 12. 2026: before that from two copies, twice each: a tenth of the whole frame at 280 m).
      Read so it would come out a little softer, so the copies are made here and their colours sharpened by OSTRI: the picture is then as crisp as before (NIZKA read it once per point already: no sharpening there). The cut-out (alpha) is a plain mean, as the card makes it. */
@@ -951,7 +951,8 @@
   }
 
   let onSlopeT = () => false;   // (the half-overgrown slope at 472-560 m keeps its young growth only: set by rob())
-  API.sync.push(() => { onSlopeT = () => false; delete tlaT[0]; delete tlaT[1]; kroT = null; });   // (the last build's holds that whole world; the soil and the crowns, 3 MB, are quickly painted again)
+  API.sync.push((other) => { onSlopeT = () => false; delete tlaT[0]; delete tlaT[1]; kroT = null;   // (the last build's holds that whole world; the soil and the crowns, 3 MB, are quickly painted again)
+    if (other) { for (const k of [0, 1]) { delete listT[k]; delete glinaT[k]; } pegeT = oblT = null; } });   // (the leaves, the clay, the flecks and the cloud: half a second to paint, so only when the track is left)
 
   World.ext.tapini = (scene, tex, opts) => World.gore.build(scene, tex, opts, {
     seed: 505, snow: 'none',
