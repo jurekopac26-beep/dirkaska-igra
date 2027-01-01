@@ -423,7 +423,7 @@
         leaf1(g, [bx + ux * r0, y1, bz + uz * r0], [bx + ux * (r0 + 0.16) + px, y1 + 0.1, bz + uz * (r0 + 0.16) + pz], [bx + ux * (r0 + 0.34), y1 + 0.04, bz + uz * (r0 + 0.34)], [bx + ux * (r0 + 0.16) - px, y1 + 0.1, bz + uz * (r0 + 0.16) - pz], CROTR[k % 2]); } }
     st.croton++;
   }
-  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.41, 0.47, 0.23], SWORD = [0.2, 0.32, 0.13], BUSH = [0.16, 0.25, 0.1], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.46, 0.44, 0.25], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
+  const GRASS = [0.38, 0.45, 0.2], GRASS2 = [0.41, 0.47, 0.23], SWORD = [0.225, 0.32, 0.145], BUSH = [0.175, 0.255, 0.11], BUSH2 = [0.24, 0.35, 0.15], TUFT = [0.3, 0.38, 0.17], TUFT2 = [0.39, 0.44, 0.21], STRAW = [0.46, 0.44, 0.25], LOW = [0.28, 0.36, 0.155], LOW2 = [0.33, 0.4, 0.18];
   // the band's low plants: their leaves one-sided (the face up; the chase camera looks down on them), half the vertices of leaf()
   function leaf1(g, A, B, C, D, col, e) { const n0 = g.P.length / 3; g.quadO(A, B, C, D, col, [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2 - 1, (A[2] + C[2]) / 2]); if (e) quadRim(g, n0, B, C, D, e); }
   function crown1(g, x, y, z, n, L, lift, drop, wd, c1, c2, a0, e = 0.95) {
@@ -443,8 +443,8 @@
   }
   function tuft(g, x, y, z, h, q, far) {   // the verge's grass left to grow: a tuft of narrow blades leaning out, each one triangle (its face up); far: a low one, of the lawn's greens
     const n = far ? 4 : 6;
-    for (let k = 0; k < n; k++) { const a = q * 17 + k * 2.4, ux = Math.cos(a), uz = Math.sin(a), r0 = 0.1 + 0.16 * (k % 3), r = r0 + (0.3 + 0.16 * (k * 5 % 4)) * h, px = -uz * 0.17, pz = ux * 0.17, hh_ = h * (0.62 + 0.13 * (k * 3 % 4)), bx = x + ux * r0, bz = z + uz * r0;
-      g.triO([bx - px, y, bz - pz], [bx + px, y, bz + pz], [x + ux * r, y + hh_, z + uz * r], far ? (k % 2 ? LOW : LOW2) : k % 4 === 3 ? STRAW : k % 2 ? TUFT : TUFT2, [x + ux * r * 0.5, y - 2, z + uz * r * 0.5]); }
+    for (let k = 0; k < n; k++) { const a = q * 17 + k * 2.4, ux = Math.cos(a), uz = Math.sin(a), r0 = 0.1 + 0.16 * (k % 3), r = r0 + (0.3 + 0.16 * (k * 5 % 4)) * h, px = -uz * 0.12, pz = ux * 0.12, hh_ = h * (0.62 + 0.13 * (k * 3 % 4)), bx = x + ux * r0, bz = z + uz * r0, N = [ux * 0.4, 0.92, uz * 0.4], c = far ? (k % 2 ? LOW : LOW2) : k % 4 === 3 ? STRAW : k % 2 ? TUFT : TUFT2, c0 = [c[0] * 0.66, c[1] * 0.7, c[2] * 0.66];
+      g.triON([bx - px, y, bz - pz], [bx + px, y, bz + pz], [x + ux * r, y + hh_, z + uz * r], N, N, N, [x + ux * r * 0.5, y - 2, z + uz * r * 0.5], c0, c0, c); }
     st.tufts++;
   }
   function fernClump(g, x, y, z, q) {
@@ -502,11 +502,11 @@
   const farOff = (m, d) => { if (m) { m.geometry.computeBoundingSphere(); FARS.push([m, m.geometry.boundingSphere, d]); } };
   // (P18, round 1) the growth past the fringe: how high it stands o metres off the asphalt at s (fr: where it begins, front()), 0 at the fringe, at most 0.8 m
   const coverH = (s, side, o, fr) => { const a = Math.min(1, Math.max(0, (o - fr) / 1.4)); return a * (2 - a) * (0.14 + 0.34 * vn(s / 8, o / 3.1 + side * 37, 41) + 0.24 * vn(s / 2.2, o / 1.6 + side * 37, 42)) * (0.75 + 0.1 * Math.min(4, Math.max(0, o - fr))); };
-  const COVER = [[0.285, 0.345, 0.17], [0.19, 0.28, 0.125], [0.14, 0.22, 0.1], [0.235, 0.305, 0.14]];   // (guinea grass, ferns, the bush's broad leaves, its vines)
+  const COVER = [[0.335, 0.37, 0.2], [0.235, 0.285, 0.145], [0.165, 0.22, 0.115], [0.275, 0.315, 0.165]], FADE = [0.255, 0.265, 0.145];   // (guinea grass, ferns, the bush's broad leaves, its vines; FADE: what its edges pass into, the trodden grass)
   // it is one cover of leaves from the fringe to past the barrier (the wood's undergrowth reaches the road, OpenStreetMap: natural=wood), not a lawn: a bumpy strip, a row to a
   // metre and seven points across, its kinds in patches of a few metres, its edges and gaps cut leaf by leaf (aCa, closeUp); in the low growth's meshes (no draw call of its own)
   function cover(low, verge, bare, G, s0, sF, village) {
-    const X = [0, 0.1, 0.34, 0.66, 1], smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const X = [0, 0.17, 0.38, 0.68, 1], smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
     for (const side of [-1, 1]) { const B = side > 0 ? T.br : T.bl, rows = [];
       for (let s = s0 + 25; s < sF - 25; s += 1) {
         const i = Math.floor(s / T.ds), t = s / T.ds - i, j = Math.min(i + 1, T.px.length - 1), L = (A) => A[i] + (A[j] - A[i]) * t, ed = T.wa ? L(T.wa) : T.w, w = L(B) - ed, fr = frontW(s, side, w);
@@ -520,13 +520,13 @@
           const g1 = vn(s / 6.5, o / 2.6 + side * 37, 43), g2 = vn(s / 2.4, o / 1.5 + side * 37, 44), tx = nz * -side, tz = nx * side;
           let c = mix(COVER[0], COVER[1], smooth(0.3, 0.46, g1 + 0.03 * k)); c = mix(c, COVER[2], smooth(0.5, 0.68, g1 + 0.03 * k)); c = mix(c, COVER[3], smooth(0.55, 0.8, g2) * 0.8);
           const f = (0.8 + 0.34 * g2) * (0.62 + 0.66 * Math.min(0.8, h)), l = Math.hypot(hs, 1, ho) || 1, hole = vn(s / 1.9, o / 1.2 + side * 37, 45);
-          row.push({ h, p: [x, y + h + 0.02, z], n: [(-hs * tx - ho * nx) / l, 1 / l, (-hs * tz - ho * nz) / l], c: [c[0] * f, c[1] * f, c[2] * f], e: k === 0 || k === 6 ? 1 : 0.3 + 0.55 * smooth(0.62, 0.85, hole) }); }
+          row.push({ h, p: [x, y + h + 0.02, z], n: [(-hs * tx - ho * nx) / l, 1 / l, (-hs * tz - ho * nz) / l], c: mix([c[0] * f, c[1] * f, c[2] * f], FADE, [0.85, 0.5, 0.12, 0, 0, 0.1, 0.5][k]), e: k === 0 || k === 6 ? 1 : k === 1 ? 0.7 : 0.3 + 0.55 * smooth(0.62, 0.85, hole) }); }
         const e = row[row.length - 1]; if (row.length > 1 && row.length < 7) { e.p[1] -= 0.6 * e.h; e.e = 1; }
         rows.push(row.length > 1 ? row : null);
       }
       rows.forEach((P, r) => { if (P) P[Math.min(P.length, (rows[r - 1] || P).length, (rows[r + 1] || P).length) - 1].e = 1; });
       for (let r = 0; r + 1 < rows.length; r++) { const P = rows[r], Q = rows[r + 1]; if (!P || !Q) continue; const g = low(s0 + 25 + r), last = !rows[r - 1] ? P : !rows[r + 2] ? Q : null; kinds(g);
-        if (last) for (const v of last) v.e = 1;
+        if (last) for (const v of last) { v.e = 1; v.c = mix(v.c, FADE, 0.6); }
         for (let k = 0; k + 1 < Math.min(P.length, Q.length); k++) for (let [a, b, c] of (r + k) & 1 ? [[P[k], Q[k], Q[k + 1]], [P[k], Q[k + 1], P[k + 1]]] : [[P[k], Q[k], P[k + 1]], [Q[k], Q[k + 1], P[k + 1]]]) {
           if ((b.p[2] - a.p[2]) * (c.p[0] - a.p[0]) - (b.p[0] - a.p[0]) * (c.p[2] - a.p[2]) < 0) [b, c] = [c, b];
           const n0 = g.P.length / 3; g.triN(a.p, b.p, c.p, a.n, b.n, c.n, a.c, b.c, c.c); g.caE.push(n0, -2 - a.e, n0 + 1, -2 - b.e, n0 + 2, -2 - c.e); }
@@ -829,7 +829,7 @@ ${o.kinds ? `    float caH = caA.x > caA.z ? vCaP.z : vCaP.x, caU = 0.0, caV = 0
     if ( vCaK < - 1.5 ) {   // (P18) the cover: the picture bent a little so that its repeats do not stand in rows, and clumps with darker gaps between them
       vec2 p = vCaP.xz; caE0 -= 2.0; caG = 1.0;
       caO = p * 0.7 + 0.08 * vec2( sin( p.y * 1.33 + 1.6 * sin( p.x * 0.47 ) ), sin( p.x * 1.17 + 1.8 * sin( p.y * 0.53 ) ) );
-      caCl = sin( p.x * 2.9 + 2.1 * sin( p.y * 1.7 ) ) * sin( p.y * 3.3 + 2.1 * sin( p.x * 1.9 ) );
+      caCl = sin( p.x * 2.9 + 2.1 * sin( p.y * 1.7 ) ) * sin( p.y * 3.3 + 2.1 * sin( p.x * 1.9 ) ) * ( 1.0 - 0.7 * smoothstep( 0.2, 0.9, length( fwidth( p ) ) ) );
     }
 ` : ''}    vec4 caX = texture2D( caT, caO );
 ${o.kinds ? `    if ( vCaK > 0.5 ) {
@@ -856,7 +856,7 @@ ${o.kinds ? `    if ( vCaK > 0.5 ) {
 ${aca ? `      if ( caX.r * 0.6 + caX.a * 0.4 < 0.78 * smoothstep( 0.3, 1.0, ${o.cover ? 'caE0' : '- vCaK'} ) ) discard;   // (round 8: the rim leaf by leaf)
 ` : ''}      float caK = ( caX.r - 0.5 ) * ${o.gain.toFixed(2)} + ( caX.a - 0.5 ) * ${(o.gain * 0.35).toFixed(2)}, caM = clamp( caK, -1.0, 1.0 );
       vec3 caD = caC * max( 0.2, 1.0 + caK ) * ( caM > 0.0 ? vec3( 1.0 + 0.1 * caM, 1.0 + 0.04 * caM, 1.0 - 0.1 * caM ) : vec3( 1.0 + 0.2 * caM, 1.0 + 0.04 * caM, 1.0 - 0.08 * caM ) );
-      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG );${o.cover ? ' if ( vCaK < - 1.5 ) caC *= ( 0.86 + 0.3 * caCl ) * ( 0.66 + 0.7 * caX.r );' : ''} caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
+      caC = mix( caC, caD * ( 1.0 - 0.16 * caWet ), caG );${o.cover ? ' if ( vCaK < - 1.5 ) caC *= ( 0.9 + 0.2 * caCl ) * ( 0.7 + 0.66 * caX.r ) * ( 1.0 - 0.45 * smoothstep( 0.1, 0.75, 0.8 * ( 0.5 - caX.r ) - caCl ) );' : ''} caGloss = caWet * caG * smoothstep( 0.45, 0.95, caX.r ) * ( 0.25 + 0.6 * caUp );
     } else {   // rock, earth, bark
       caC *= ( 1.0 + ( ( caUp > 0.35 ? caX.g : caX.b ) - 0.5 ) * 1.1 + ( caX.a - 0.5 ) * 0.4 ) * ( 1.0 - 0.28 * caWet ); caGloss = caWet * 0.4 * caUp;
     }
