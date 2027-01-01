@@ -193,8 +193,10 @@
     if (tikT || tikI) return;
     if (ms || !window.requestIdleCallback) tikT = setTimeout(tik, ms || 40); else tikI = requestIdleCallback(tik, { timeout: 300 });
   }
-  // the open map's still picture stands whole on the screen, its fade done (no picture: nothing to wait for; two seconds at most)
-  const stoji = () => !R || !R.still || (R.odprt > 0 && (+getComputedStyle(el).opacity > .99 || performance.now() - R.odprt > 2000));
+  // the open map's still picture stands whole on the screen, its fade done and a frame of it drawn: by the frames (R.cela, glej), not by the
+  // clock alone, which on a slow machine ends the fade before its last frame (no picture: nothing to wait for; five seconds at most)
+  const stoji = () => !R || !R.still || R.cela || (R.odprt > 0 && performance.now() - R.odprt > 5000);
+  function glej(e, r) { if (el !== e || R !== r || r.cela) return; if (+getComputedStyle(e).opacity > .99) requestAnimationFrame(() => requestAnimationFrame(() => { r.cela = true; })); else requestAnimationFrame(() => glej(e, r)); }
   // the open map gets its world: under the still picture, which goes when the first frame is drawn
   function pritrdi(s) {
     R.s = s; R.r = s.r; R.cv = s.cv; R.scene = s.scene; R.verts = s.verts; R.geo = s.geo; R.bounds = s.bounds;
@@ -249,7 +251,7 @@
     document.addEventListener('keydown', R.onKey, true);
     void getComputedStyle(e).opacity; e.classList.add('on'); R.odprt = performance.now();   // (the fade begins with the first frame, not the second: on a slow machine a frame is a third of a second)
     requestAnimationFrame(() => {
-      if (el !== e) return;
+      if (el !== e) return; glej(e, R);
       const pripni = () => { if (el !== e || !R || R.s || S !== s) return; if (stoji()) pritrdi(s); else setTimeout(pripni, 40); };
       if (s.done && !R.s) setTimeout(pripni, 260);   // (the world made ahead joins once the picture stands: its graphics context can hold a slow machine for a second)
     });
