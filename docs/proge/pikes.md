@@ -813,3 +813,17 @@ Barva tal levo ob cesti na sliki (rdeča/zelena/modra, deljeno s svetlostjo; zel
 **Kaj je kje.** `js/world-pikes.js`: zadnja plast senčnika tal (`pkZel`, ključ `pkGround19`), odtenki rastja v `plMat` (`pkListje7`) in v polju drobnih rastlin (`pkVegL7`). Jakost je ena številka, `PK_ZEL`: 0 je stanje prej, 1 zdaj, 1,3 še gostejša trava. Barve oglišč so nespremenjene, zato ostanejo `def.hills` in ovire enaki. Na makadamski progi je jakost 0.
 
 **Meje risanja** (telefon, `perf.test.mjs`): klicev 135, največ 176; oglišč 456 tisoč, največ 530 tisoč, v mejah natančnosti meritve enako kot po 2. krogu (`pikesg`: 126, največ 154; 486 tisoč, največ 608 tisoč). Golden vrednosti, ki jih bo treba osvežiti, so iste kot po 1. krogu.
+
+## Podrast in drevesa v gozdu (P18, 4. krog; 1. 1. 2027, ista veja)
+
+**V delu, koda še ni naložena.** Primerjava na 16 mestih po celi progi: tla, cesta in skale nad 4000 m ustrezajo, največje razlike so v gozdu in na njegovem zgornjem robu (skoraj polovica proge).
+
+| Kaj | Zdaj | V resnici |
+|---|---|---|
+| šopi trave | gladke svetle krpe brez bilk | šopaste trave (arizonska bilnica): kupčki dolgih bilk z vrzelmi |
+| grmi | gladke »cvetače« | drobni listi, pokončni poganjki, raztrgan rob (grmasti petoprstnik, ribez, vrba) |
+| vednozeleni gornik | črni listi, raztreseni po tleh | nizka preproga usnjatih temno zelenih listov, do 15 cm visoka |
+| navadni brin | temno sivi listi | nizek razprostrt grm modrikasto zelenih iglic |
+| borovci ob drevesni meji (*Pinus flexilis*) | krogle na palicah | neenakomerna krošnja od tal, pogosto več vrhov |
+
+Viri: FEIS in Silvics (Forest Service, ZDA) za *Pinus flexilis*, *Arctostaphylos uva-ursi* in *Juniperus communis*, NPS (Bryce Canyon) za krošnjo bora; samo besedilo, brez fotografij.
