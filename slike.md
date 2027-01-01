@@ -6,3 +6,9 @@
 - `P2n-jastreb-vetrobransko-prej.png` / `-potem.png`: JASTREB, dotik vetrobranskega stekla; prej se je odprla hauba, potem šipe.
 - `P2o-vrata-prej.png` / `-potem.png`: odprta vrata od zadaj; prej šip ni bilo, potem so vidne z obeh strani.
 - `P2f-guma-prej.png` / `-potem.png`: dotik roba gume; prej platišča, potem gume (oznaka na gumi).
+- `P2i-perun-zadnja-luc-prej.png` / `-potem.png`: PERUN, dotik zadnje luči; oznaka se zdaj ujema z narisano lučjo.
+- `P2i-meniji-luci-prej.png` / `-potem.png`: PERUN, izbire za žaromete, zadnje luči, smernike in osvetlitev podvozja; prej 4, potem 16.
+- `P2c-rac-gume-prej.png` / `-potem.png`: računalnik, dotik gum na steni; prej nič, potem meni Gume, označene gume na avtu in v ozadju.
+- `P2c-rac-motor-prej.png` / `-potem.png`: računalnik, dotik motorja na stojalu; prej nič, potem meni Filter zraka, označena hauba in motor.
+- `P2c-rac-krilo-prej.png` / `-potem.png`: računalnik, dotik krila na steni; prej nič, potem meni Zadnje krilo, označeni obe krili.
+- `P2c-tel-gume-prej.png` / `-potem.png`: telefon, dotik gum v ozadju nad havbo; prej hauba, potem gume.
