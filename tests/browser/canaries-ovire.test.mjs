@@ -1,5 +1,5 @@
 // Canaries without its invisible fence (def.unfenced): the line that still stops a car (def.rock in js/tracks/canaries.js) is where the drawn world has
-// its guardrails, its houses and the steep slope beside the road (tools/canaries-ovire.mjs), within 0.3 m.
+// its houses, its stone wall at the hairpin and the steep slope beside the road (tools/canaries-ovire.mjs), within 0.3 m.
 //   node tests/browser/canaries-ovire.test.mjs
 // @run 30 s
 // @run with ^js/(world(-canaries|-prelaz)?|tracks/canaries|data/ograje)\.js$|^tools/canaries-ovire\.mjs$
