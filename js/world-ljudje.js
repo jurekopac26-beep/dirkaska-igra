@@ -2508,6 +2508,7 @@
   // can spread it over frames (docs/telefon-start-dirke.md krog 5); the same calls in the same order, the world the same bit for bit)
   World.people = function (o) { const it = World.peopleSteps(o); let r; while (!(r = it.next()).done); return r.value; };
   World.peopleSteps = function* (o) {
+    OUT = null;   // (the last track's world goes, also when this track has no people of its own to take its place)
     const A = World.api, T = A.T, def = T && T.def;
     if (!def || def.test || !o || !o.root || typeof o.groundH !== 'function') return null;
     const list = (SITES[def.id] || []).slice(), extra = [];
