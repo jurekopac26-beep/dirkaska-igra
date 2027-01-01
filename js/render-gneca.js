@@ -112,10 +112,25 @@
     s.c = c; s.x = x; s.y = y; s.z = z; G.fills++; return true;
   }
 
+  // the cars parked near by (js/render-parkirani.js), each group in its own draw as before, but only the triangles turned away from the sun: the
+  // others never come into the shadow map. They stand still, so a group's list is made once and again only for another sun or a car taken out
+  const stL = new WeakMap(), stOn = [], _s = new THREE.Vector3(), _v = new THREE.Vector3();
+  function stoji(m) {
+    const g = m.geometry, p = g.attributes.position, I = g.index; if (!m.castShadow || m.customDepthMaterial || Array.isArray(m.material) || face(m) !== THREE.BackSide) return;
+    let q = stL.get(g); if (!q) stL.set(g, q = { ver: -1, x: 0, y: 0, z: 0, n: 0, ix: new THREE.BufferAttribute(I.array.slice(), 1) });
+    const nov = q.ver !== I.version; if (nov) { q.ver = I.version; planes(q, p, I, 0, I.count); }
+    if (nov || _s.x * q.x + _s.y * q.y + _s.z * q.z < 1 - KEEP * KEEP * 0.4) { const P = q.pl, O = q.at, A = I.array, X = q.ix.array; let c = 0;
+      for (let k = 0, i = 0; k < q.k; k++, i += 4) { if (P[i] * _s.x + P[i + 1] * _s.y + P[i + 2] * _s.z > KEEP) continue; const o = O[k]; X[c] = A[o]; X[c + 1] = A[o + 1]; X[c + 2] = A[o + 2]; c += 3; }
+      q.n = c; q.x = _s.x; q.y = _s.y; q.z = _s.z; q.ix.needsUpdate = true; G.fills++; }
+    stOn.push(g, I, g.drawRange.start, g.drawRange.count); g.index = q.ix; g.drawRange.start = 0; g.drawRange.count = q.n;
+  }
+  function stojiOff() { for (let i = 0; i < stOn.length; i += 4) { const g = stOn[i]; g.index = stOn[i + 1]; g.drawRange.start = stOn[i + 2]; g.drawRange.count = stOn[i + 3]; } stOn.length = 0; }
+
   function senca(on, sm, views, sun, cam, seen, few) {
-    if (!on) { for (const m of out) m.castShadow = true; out.length = 0; for (const b of B.values()) b.mesh.visible = false; return; }
+    if (!on) { stojiOff(); for (const m of out) m.castShadow = true; out.length = 0; for (const b of B.values()) b.mesh.visible = false; return; }
     G.n = G.cars = 0;
     if (G.hold || views.length < 3 || !sun.castShadow || !sm.enabled || (!sm.autoUpdate && !sm.needsUpdate)) return;
+    if (!few && Render.ext.parkirani) { _s.setFromMatrixPosition(sun.matrixWorld).sub(_v.setFromMatrixPosition(sun.target.matrixWorld)).normalize(); Render.ext.parkirani.blizu(stoji); }
     sun.shadow.updateMatrices(sun); const fr = sun.shadow.getFrustum(), V = sun.shadow.camera.matrixWorldInverse;
     let root = null, n = 0, stale = false; const L = [];
     for (const v of views) {

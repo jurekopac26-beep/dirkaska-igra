@@ -7,7 +7,7 @@
      - avto, ki ga je kdo zadel (race.parked.hit), se v svoji skupini skrije (njegovi trikotniki v indeksih na nič) in se riše sam:
        najbližja eden ali dva cela kot avto dirke s škodo (Render.garageCar, garageQuiet), drugi kot ena mreža z vtisnjenimi udarci;
      - odpadli deli so kosi dirke (race.debris, id avta od 2000): preprosta plošča v barvi avta ali kolo.
-   Render.ext.parkirani: { hoce(track), clear(), dirka(race, world, tier), frame(camera, tier), info(), debug } (kliče js/render.js)
+   Render.ext.parkirani: { hoce(track), clear(), dirka(race, world, tier), frame(camera, tier), info(), blizu(f), debug } (kliče js/render.js)
    ========================================================================= */
 (function () {
   'use strict';
@@ -69,7 +69,7 @@
     for (const K of groups) {
       K.fine = merge(K, false); K.far = merge(K, true); K.fine.visible = false;
       const s = K.far.geometry.boundingSphere; K.c = s.center; K.r = s.radius;
-      root.add(K.fine); root.add(K.far);
+      root.add(K.fine); root.add(K.far); K.fine.userData.sred = K.fine.geometry.boundingSphere.center;
     }
   }
   // a car in or out of its group's meshes
@@ -213,5 +213,7 @@
     for (const K of groups) { if (K.fine.visible) fine++; if (K.far.visible) coarse++; }
     return { on: !!root, cars: park ? park.list.length : 0, groups: groups.length, fine, coarse, hit: st.size, whole, one, bits: bits.length };
   }
-  Render.ext.parkirani = { hoce, clear, dirka, frame, info, debug };
+  // the groups near by, one after another (SREDNJA, VISOKA: only their triangles that count are drawn, js/render-tekmeci.js and js/render-gneca.js)
+  const blizu = (f) => { for (const K of groups) if (K.fine.visible) f(K.fine); };
+  Render.ext.parkirani = { hoce, clear, dirka, frame, info, blizu, debug };
 })();

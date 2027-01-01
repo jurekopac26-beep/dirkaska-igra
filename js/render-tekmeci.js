@@ -27,11 +27,13 @@
       scene.onBeforeRender = function (r, s, c) { if (views && c === cam) wheelsOn(r, s); return b.apply(this, arguments); };
       scene.onAfterRender = function (r, s, c) { if (c === cam) wheelsOff(); return a.apply(this, arguments); }; }
     for (const v of vs) { const b = v.body; if (b && !v.car.isPlayer && b.onBeforeRender === plain) { b.onBeforeRender = before; b.onAfterRender = after; } }
+    if (!exact && Render.ext.parkirani) Render.ext.parkirani.blizu(tie);   // (the cars parked near by the same way; NIZKA draws them whole)
   }
+  const tie = (m) => { if (m.onBeforeRender === plain) { m.onBeforeRender = before; m.onAfterRender = after; } };
 
   // ---- the bodies: the triangles turned to the camera ----
   function before(r, s, c, g, m) {
-    if (!views || c !== cam || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
+    if (!views || c !== cam || (exact && this.userData.sred) || m.side !== THREE.FrontSide || m.wireframe || Array.isArray(this.material)) return;
     px = exact ? r.getCurrentViewport(_v).w / 2 * cam.projectionMatrix.elements[5] / FLIP : 0;
     const q = list(this, g); if (!q) return;
     q.i0 = g.index; q.s0 = g.drawRange.start; q.c0 = g.drawRange.count; q.on = true;
@@ -44,7 +46,7 @@
   function list(b, g) {
     const p = g.attributes.position, I = g.index; if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || g.morphAttributes.position) return null;
     const a = g.drawRange.start, z = Math.min(I ? I.count : p.count, a + g.drawRange.count), ver = p.version + (I ? I.version : 0);
-    let q = lists.get(b); if (!q) lists.set(b, q = { on: false, d: -1 });
+    let q = lists.get(b); if (!q) { const o = b.userData.sred; lists.set(b, q = { on: false, d: -1, mx: o ? o.x : 0, my: o ? o.y : 0, mz: o ? o.z : 0 }); }   // (mx: its middle, the parked cars' points are the world's)
     if (q.g !== g || q.p !== p || q.src !== I || q.ver !== ver || q.a !== a || q.z !== z) { const n = Render.ext.gneca.planes(q, p, I, a, z) * 3, big = p.count > 65535;   // (each triangle's plane in the car's own frame)
       if (!q.ix || q.ix.count < n || (q.ix.array instanceof Uint32Array) !== big) { q.ix = new THREE.BufferAttribute(big ? new Uint32Array(n) : new Uint16Array(n), 1); q.ix.setUsage(THREE.DynamicDrawUsage); q.up = false; }
       q.g = g; q.p = p; q.src = I; q.ver = ver; q.a = a; q.z = z; q.d = -1; q.thin = null; }
@@ -66,7 +68,7 @@
   }
   function fill(q, x, y, z) {
     const P = q.pl, O = q.at, X = q.ix.array, I = q.src && q.src.array, A = q.p.array, H = px ? q.thin || thin(q) : null; let n = 0;
-    q.cx = x; q.cy = y; q.cz = z; q.d = Math.max(0.1, GAP * Math.sqrt(x * x + y * y + z * z)); q.px = px * 0.9;
+    q.cx = x; q.cy = y; q.cz = z; q.d = Math.max(0.1, GAP * Math.hypot(x - q.mx, y - q.my, z - q.mz)); q.px = px * 0.9;
     for (let k = 0, i = 0, e = -q.d; k < q.k; k++, i += 4) { const s = P[i] * x + P[i + 1] * y + P[i + 2] * z - P[i + 3], o = O[k];
       if (s <= e) { if (!H) continue;
         const j = (I ? I[o] : o) * 3, u = A[j] - x, v = A[j + 1] - y, w = A[j + 2] - z, far = Math.sqrt(u * u + v * v + w * w) + H[k * 2 + 1] + q.d; if (s <= e - far * far * H[k * 2] / q.px) continue; }
