@@ -260,6 +260,15 @@ await menuTest('menu 1/3', async ({ T, srv, browser, PAGE, open, ready, SH, ev, 
     T.check('the place for the country\'s extreme weather (def.extreme): after Storm, shown, not to be chosen', JSON.stringify(nw) === '["dry","rain","change","storm*","extreme!"]', JSON.stringify(nw));
     await nwSet({}); await click(page, 'weather:storm'); nw = await nwWx();
     T.check('without the flag: Snow back', JSON.stringify(nw) === '["dry","rain","change","storm*","snow"]', JSON.stringify(nw));
+    // Changing on a road over 10 km (the Nordschleife, js/vreme-urnik.js): the day's strip over the picture's foot, its pieces filling it, the
+    // night's last 10 % with the moon, above the counter; another weather: no strip (js/menu.js vPotek, the user's A of 15. 12. 2026)
+    const vp = () => ev(page, `const v = root.querySelector('#track-stage > .vpotek'); if (!v) return null; const r = v.getBoundingClientRect(), c = root.querySelector('#track-stage > .tcount').getBoundingClientRect(), b = v.querySelector('.vp-bar').getBoundingClientRect();
+      const w = [...v.querySelectorAll('.vp-bar span:not(.vp-noc)')].reduce((a, e) => a + e.getBoundingClientRect().width, 0), n = v.querySelector('.vp-noc').getBoundingClientRect();
+      return { fill: +(w / b.width).toFixed(3), night: +(n.width / b.width).toFixed(3), moon: !!v.querySelector('.vp-luna svg'), icons: v.querySelectorAll('.vp-ic i').length, above: r.bottom <= c.top + 0.5, label: v.getAttribute('aria-label') };`);
+    await click(page, 'weather:change'); let vpS = await vp();
+    T.check('Changing on the Nordschleife: the day\'s strip over the picture\'s foot, its pieces filling it, the night\'s last 10 % with the moon, above the counter', !!vpS && Math.abs(vpS.fill - 1) < 0.01 && Math.abs(vpS.night - 0.1) < 0.01 && vpS.moon && vpS.icons >= 2 && vpS.above && /night from 90 %/.test(vpS.label), JSON.stringify(vpS));
+    await click(page, 'weather:storm'); vpS = await vp();
+    T.check('another weather (Storm): no strip of the day', vpS === null, JSON.stringify(vpS));
     await click(page, 'more-options'); await click(page, 'opt:season:autumn'); await click(page, 'opt:tod:dusk');
     s = await page.evaluate(() => ({ season: __game.S.season, tod: __game.S.tod }));
     T.check('the race options sheet: Autumn and Dusk are the game\'s settings', s.season === 'autumn' && s.tod === 'dusk', JSON.stringify(s));

@@ -768,6 +768,11 @@ Zapisano iz komentarjev, ki jih izrecno navajajo kot odločitev ali odgovor upor
 - Vprašanje: »Robniki so zdaj narisani samo tam, kjer so v resnici, gume pa jih še čutijo na starih mestih. Pri 8. in 9. ovinku je v resnici ob cesti asfalt, v igri pa večinoma trava.« Uporabnik je izbral: »Da, gume čutijo robnike samo na pravih mestih, ob 8. in 9. ovinku je asfalt z več oprijema.«
 - To je potrjena izjema od pravila »fizika vožnje se ne spreminja«, **samo za Montréal in samo v teh dveh točkah**: robniki se čutijo tam, kjer so narisani (16 poti iz OpenStreetMap), pas ob progi 2192–2296 m je asfalt. Potek, širina, zidovi in vse druge proge ostanejo enaki do bita. Meritve prej in potem, časi kroga in spremembe goldna: `docs/proge/montreal.md`, »Robniki in asfalt ob 8. in 9. ovinku«.
 
+## Odločitve 21. 12. 2026 (uporabnik, stran Odločitve)
+
+- **Vreme med dirko, proge** (`vreme_seznam_spor_2112`): »B · naj ostane tako kot je: samo 6 prog«: ploha med dirko (#949) samo na progah Hakone, Nordschleife, Livorno, Caracoles, Tatev in Pikes Peak (odločitev 16. 12., tabla #382). Nadomešča »ok« istega dne na seznam iz `docs/vreme-med-dirko.md`, razdelek 8 (`vreme_seznam_2112`). #1769 (cel dan vremena po urniku) ostane zaprt, veja `vreme/nad-10km` ostane.
+- **»Zaščite« pri #949** (`vreme_zascite_2112`): squash-merge s čistim sporočilom kljub rdečemu poslu »Zaščite« (podpisi v petih starih commitih). Velja samo za ta PR in ta posel.
+
 ## Odločitve 1. 1. 2027, kariera (po odločitvi uporabnika)
 
 - **Videz kariere (P3c do P3h)** je potrjen: kartice CIRCUIT in drugih prizorišč, slike avtov, okno za izbiro avtov in kapsula *Career*.

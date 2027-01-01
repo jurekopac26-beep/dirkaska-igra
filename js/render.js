@@ -4120,6 +4120,10 @@ const Render = (function () {
   let mud = null;   // (the earth the cars carry back onto the road: mudTrail)
   let particles, skids, sandRuts = null, views = [];   // (sandRuts: the wheels' ruts in loose sand, class Ruts; made when first needed, rutSet)
   let rain = null, wet = -1, wetW = -1, dryLn = null, themeId = 'lake', birds = null, streaks = null, splash = null, pud = null;   // rain streaks; the weather drawn now (race.rain, the rain, and race.water, the water on the road; -1: not applied yet), the dry racing line, the world's theme
+  let ovc = 0, ovcT = -1e9, ovcV = 0, ovcR = null, ovcP = null;   // the overcast ahead of a shower and its clearing after (ovcOf: a race with a weather plan only); the sky and the light follow the greater of it and the rain (skyW)
+  const skyW = () => Math.max(0, wet, ovc);
+  // a number by the time of day (d the day's and the dawn's, k the dusk's, n the night's), going over softly as the day moves on
+  const todMix = (d, k, n) => dawn ? d : todK <= 0.5 ? d + (k - d) * todK / 0.5 : k + (n - k) * (todK - 0.5) / 0.5;
   let basePR = 1, dynScale = 1, saverK = 1, tierNow = 2;   // (saverK: the battery saver's lower resolution, setSaver; tierNow: the graphics detail tier the world was built at, buildWorld)
   let settings = { quality: 'high', shadows: true, shadowLite: false, camera: 'chase', carDetail: 'normal' }, carHi = false;   // (carHi: Nastavitve · Detajli avtov: Visoki)
   const cam = { x: 0, z: 0, zoom: 1, hs: 0, shake: 0, init: false, userZoom: 1, userBack: 0, userTilt: 0.3, shOn: { hit: 0, land: 0, kerb: 0 } };   // shOn: which shakes of the view are on (Nastavitve · Tresenje kamere: ob trku, ob pristanku, na robnikih; all off by default; shake); userBack: how many metres the car sits further back/lower in the frame (Nastavitve · Položaj avta; behind the car, scaled into the screen's room: updateCamera)
@@ -4241,7 +4245,7 @@ const Render = (function () {
     if (!world.farClip && camera.far !== 700) { camera.far = 700; camera.updateProjectionMatrix(); }
     { const d = track.def; if (d && d.look && d.theme && !THEMES[d.theme]) { THEMES[d.theme] = d.look; if (d.look.split) SPLIT[d.theme] = d.look.split; } }   // (a track with its own look in its file: the short roads of docs/gorske-proge.md)
     lookDef = track.def || null;   // (the light by the latitude of a real track with measurements: js/world-rastje.js, in applyTheme)
-    applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1;   // (the weather again on the new world's road)
+    applyTheme((track.def && track.def.theme) || 'lake'); wet = wetW = -1; ovcR = null;   // (the weather again on the new world's road)
     curTrack = track; seasonWorld(); farShow(); floodlights(); pitLights(); litWindows(); asphaltWorld();   // (the season and the time of day on the new world; the asphalt's sheen)
     if (EXT.vzmetenje) yield* EXT.vzmetenje.ground(world, track, atmos.season === 'winter');   // (the uneven ground beside the road, its look and what the wheels stand on: js/vzmetenje.js)
     if (dryLn) { scene.remove(dryLn); dryLn.geometry.dispose(); dryLn.material.dispose(); dryLn = null; }
@@ -4715,8 +4719,8 @@ const Render = (function () {
   const SONCE = (() => { try { const v = +(new URLSearchParams(location.search).get('sonce') || 0); return v === 1 || v === 2 ? v : 0; } catch (_) { return 0; } })();
   let lookDef = null;
   function applyTheme(id) {
-    const t0 = THEMES[id] || THEMES.lake, t = (World.rastje && World.rastje.look(t0, lookDef)) || t0, r = Math.max(0, wet); themeId = id;
-    // rain: an overcast sky (grey haze, a weak sun, more light from the whole sky), a cooler, paler grade
+    const t0 = THEMES[id] || THEMES.lake, t = (World.rastje && World.rastje.look(t0, lookDef)) || t0, r = skyW(); themeId = id;
+    // rain (and the overcast ahead of a shower, skyW): an overcast sky (grey haze, a weak sun, more light from the whole sky), a cooler, paler grade
     const mix = (hex, to, k) => _c1.setHex(hex).lerp(_c2.setHex(to), k * r), [D, K, N] = TD, s0 = (SONCE && t.sunJ && t.sunJ[SONCE - 1]) || t.sunOff || [-80, 96, 70];   // (low evening sun where the theme asks for it: long shadows)
     D.fog.copy(mix(t.fog, 0x949ea7, 0.75)); D.sky.copy(mix(t.sky, 0xaab4bd, 0.7)); D.gnd.copy(mix(t.gnd, 0x3a4032, 0.5)); D.sunC.copy(mix(t.sun, 0xe8eef4, 0.8));
     D.hemiI = t.hemiI * (1 + 0.3 * r); D.sunI = t.sunI * (1 - 0.62 * r); D.off = s0.slice(); D.tint = [t.tint[0] - 0.03 * r, t.tint[1], t.tint[2] + 0.03 * r]; D.sat = t.sat * (1 - 0.2 * r);
@@ -4737,6 +4741,11 @@ const Render = (function () {
       K.off = [s0[0] * 1.6, 30, s0[2] * 1.6]; K.tint = [1.1, 0.97, 0.86]; K.uHaze = 0.34 * (1 - r); K.hazeCol = [1, 0.6, 0.32];
       K.shT = [0.97, 0.96, 1.04]; K.hiT = [1.07, 0.99, 0.88]; K.bloom = 0.5; K.lit = [0.97, 0.85, 0.74];
       if (EXT.vecer && curTrack) EXT.vecer.dusk(K, curTrack.def, r);   // (a real track's evening: a little later, js/render-vecer.js)
+      const cl = curRace && vreme.w && vreme.w.cl || 0;   // (a schedule's snow with its own clouds: VremeUrnik.VIDEZ.mrak; the evening round it grey, not pink)
+      if (cl) {
+        to(K.fog, 0x848b99, 0.8 * cl); to(K.sky, 0x7c8798, 0.7 * cl); to(K.gnd, 0x4a4c52, 0.5 * cl); to(K.sunC, 0xc4c8d2, 0.75 * cl);
+        const near = (a, b) => a.map((v, i) => v + (b[i] - v) * 0.8 * cl); K.tint = near(K.tint, [0.97, 0.99, 1.03]); K.hiT = near(K.hiT, [1, 1, 1]); K.lit = near(K.lit, [0.84, 0.87, 0.92]); K.uHaze *= 1 - 0.8 * cl;
+      }
     }
     if (EXT.sonce && curTrack && atmos.season !== 'winter') EXT.sonce.apply(D, K, dawn, curTrack.def, id);   // (a real track's sun from its place, date and hour: js/render-sonce.js)
     if (EXT.nebo && curTrack && atmos.season !== 'winter') EXT.nebo.light(D, curTrack.def, id, r);   // (the shade under the hour's sky: js/render-nebo.js)
@@ -4750,6 +4759,11 @@ const Render = (function () {
     if (atmos.season === 'winter' && t.sunW) { D.off = t.sunW.off.slice(); D.sunC.copy(mix(t.sunW.c, 0xe8eef4, 0.8)); D.sunI = t.sunW.I * (1 - 0.62 * r); }   // (theme.sunW: its winter day's low sun; the dusk, the dawn and the night as they are)
     if (EXT.svet && curTrack) EXT.svet.light(D, K, dawn, curTrack.def, { r, snow: snowy(), gnd: t.gnd });   // (the light back from the ground, the exposure: js/render-svetloba.js)
     const B = todK <= 0.5 ? blendSt(D, K, todK / 0.5, _bl) : blendSt(K, N, (todK - 0.5) / 0.5, _bl);
+    // (a schedule's day: in the long dawn the sun goes over the top of the sky to the day's place, at nightfall up to the moon's; the light it throws on level ground goes evenly from the one to the other, without a flare on the way)
+    if (curRace && vreme.w && todK > 0 && todK < 1) {
+      const h = S => S.off[1] / (Math.hypot(S.off[0], S.off[1], S.off[2]) || 1), P = todK <= 0.5 ? D : K, Q = todK <= 0.5 ? K : N, u = todK <= 0.5 ? todK / 0.5 : (todK - 0.5) / 0.5, p = P.sunI * h(P);
+      B.sunI = Math.min(B.sunI, (p + (Q.sunI * h(Q) - p) * u) / Math.max(0.05, h(B)));
+    }
     scene.fog.color.copy(B.fog); hemi.color.copy(B.sky); hemi.groundColor.copy(B.gnd); hemi.intensity = B.hemiI; sun.color.copy(B.sunC); sun.intensity = B.sunI; sunOff = B.off.slice();
     let sat = B.sat, tint = B.tint.slice();
     // the season on top: winter a paler, colder light (by day and at dusk), an autumn day a warmer sun
@@ -4763,12 +4777,25 @@ const Render = (function () {
     storm.base = { fog: scene.fog.color.clone(), hemiI: hemi.intensity }; storm.f = 0;   // (a lightning flash lights up from this)
   }
   // the weather of the race on screen (race.rain 0..1): the sky and the streaks
-  function applyWeather(r) {
-    wet = r; applyTheme(themeId); rain.mesh.visible = r > 0 && !snowy(); rain.mat.uniforms.uA.value = 0.5 * Math.min(1, r * 1.5);
+  function applyWeather(r, o = 0) {
+    wet = r; ovc = o; applyTheme(themeId); rain.mesh.visible = r > 0 && !snowy(); rain.mat.uniforms.uA.value = 0.5 * Math.min(1, r * 1.5);
     snow.mesh.visible = r > 0 && snowy();
     birds.mesh.visible = !(r > 0) && !(curTrack && curTrack.def && (curTrack.def.noBirds || World.noAnimals && World.noAnimals(curTrack.def))); if (r > 0) birds.reset(birds.gull);   // (no birds in the rain, none where the track has none: def.noBirds, a circuit)
     if (!world || !world.root) return;
-    if (world.dyn.clouds) world.dyn.clouds.K.value = world.dyn.clouds.k0 * (1 - r);   // (no cloud shadows under the rain's overcast)
+    if (world.dyn.clouds) world.dyn.clouds.K.value = world.dyn.clouds.k0 * (1 - skyW());   // (no cloud shadows under the rain's overcast, fading as it comes)
+  }
+  // the overcast of a changing day (race.wst.plan, Race._weather): the sky greys 60-90 s before the first drops (the rain due within the next
+  // minute counts in full, the one due in 1-2 minutes less and less) and clears in about a minute after the last (the rain of the last minute,
+  // fading). At the time t: the race's own, a replay's (opt.rp.t); worked out at most every half second. Not a changing day (wst.med): none; a
+  // schedule's day (wst.day): its own sky, VremeUrnik.at's (js/game.js vremeShow)
+  function planRain(P, t) { let r = P[0].r0; for (const p of P) { if (t < p.at) break; r = p.r0 + (p.r1 - p.r0) * clamp((t - p.at) / p.dur, 0, 1); } return r; }
+  function ovcOf(R, t) {
+    if (R && R === curRace && vreme.w) return vreme.w.sky || 0;
+    const P = R && R.wst && R.wst.med && !R.wst.day && R.wst.plan; if (!P || !P.length || !(t > -1e8)) return 0;
+    if (R === ovcR && P === ovcP && Math.abs(t - ovcT) < 0.5) return ovcV;
+    let o = 0;
+    for (let d = -60; d <= 120; d += 4) { const K = d < 0 ? 1 - sstep(0, 60, -d) : d <= 60 ? 1 : 1 - sstep(0, 60, d - 60); if (K > 0.001) o = Math.max(o, planRain(P, t + d) * K); }
+    ovcR = R; ovcP = P; ovcT = t; ovcV = o; return o;
   }
   // the water on the road (race.water 0..1: with the rain, or still wet after it, see Race._weather): a darker road (asphalt, paving, kerbs,
   // makadam: every material of the world with one of those textures, back to its own colour when dry)
@@ -4782,15 +4809,16 @@ const Render = (function () {
         if (!m.userData.dry) m.userData.dry = m.color.clone();
         L.push(m); } });
     }
-    for (const m of world.wetMats) m.color.copy(m.userData.dry).multiplyScalar(1 - (m.map === tex.curb ? 0.22 : 0.36) * w);
+    for (const m of world.wetMats) m.color.copy(m.userData.dry).multiplyScalar(m.userData.asLook && !m.userData.asDry ? 1 : 1 - (m.map === tex.curb ? 0.22 : 0.36) * w);   // (the asphalt: in its shader, in patches, asStep)
     const W = world.dyn.wet;   // (a gravel stage with a road of its own, Ouninpohja: its puddles show, the gravel darkens and glistens, the verges darken)
     if (W) { W.puddles.visible = w > 0; W.road.color.setScalar((1 - 0.36 * w) * (snowy() ? 0.86 : 1)); W.road.shininess = w > 0 ? 28 : W.base.sh; W.road.specular.setHex(w > 0 ? 0x3c3e40 : W.base.sp); W.ground.color.setScalar(1 - 0.2 * w); }
   }
   // the dry line (a changing weather, Race opts weather: after the rain the racing line dries first): a band of dry road along it, as light as
-  // the line is drier than the rest of the road. One mesh along the whole lap, built the first time it shows
-  function dryLine(R) {
-    const W = R && R.wst, T = R && R.track, k = W && W.wx && T && !T.open && T.rl ? clamp((W.water - W.line) * 2.4, 0, 1) : 0;
-    if (k > 0.01 && !dryLn && world) {
+  // the line is drier than the rest of the road. One mesh along the whole lap, built the first time it shows (pre: a changing day's start,
+  // attachRace: built now, hidden, its shader compiled with the world's)
+  function dryLine(R, pre) {
+    const W = R && R.wst, T = R && R.track, can = !!T && !T.open && !!T.rl, k = W && W.wx && can ? clamp((W.water - W.line) * 2.4, 0, 1) : 0;
+    if ((k > 0.01 || (pre && can)) && !dryLn && world) {
       const N = T.N, st = N > 6000 ? 2 : 1, n = Math.ceil(N / st) + 1, O = [-1.7, -0.95, 0.95, 1.7], A = [0, 1, 1, 0];
       const pos = new Float32Array(n * 12), col = new Float32Array(n * 16), uv = new Float32Array(n * 8), idx = [], bk = { dy: 0, sl: 0 };
       for (let j = 0; j < n; j++) {
@@ -4808,7 +4836,7 @@ const Render = (function () {
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
       g.computeVertexNormals();
       const base = world.asphaltMat, m = new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m, true);
+      if (base) m.color.copy(base.userData.dry || base.color); asphaltLook(m, true);   // (dry: no wet patches on it)
       dryLn = new THREE.Mesh(g, m); dryLn.name = 'dryline'; dryLn.receiveShadow = true; dryLn.renderOrder = 0.25; dryLn.matrixAutoUpdate = false; scene.add(dryLn);
     }
     if (dryLn) { dryLn.visible = k > 0.01; dryLn.material.opacity = k; }
@@ -4981,7 +5009,7 @@ const Render = (function () {
     const T = curTrack, on = rain.mesh.visible && !!T && !!target;
     splash.mesh.visible = on; if (!on) return;
     const U = splash.mat.uniforms, R = lastMode === 'chase' ? 22 : 30, cx = cam.vcx || 0, cz = cam.vcz || 0;
-    U.uT.value = time; U.uScale.value = particles.mat.uniforms.uScale.value; U.uA.value = 0.62 * Math.min(1, wet * 1.5) * (atmos.tod === 'night' ? 0.55 : atmos.tod === 'dusk' ? 0.8 : 1);
+    U.uT.value = time; U.uScale.value = particles.mat.uniforms.uScale.value; U.uA.value = 0.62 * Math.min(1, wet * 1.5) * todMix(1, 0.8, 0.55);
     splash.acc = Math.min(40, splash.acc + dt * 300 * Math.min(1, wet * 1.3) * (R / 22) ** 2);
     const hint = target.q && target.q.a >= 0 ? target.q.a : -1;
     for (; splash.acc >= 1; splash.acc -= 1) {
@@ -5080,9 +5108,9 @@ const Render = (function () {
     const w = q.d * p.sd; return Math.abs(w - p.o) < 3.4 || (p.t > 0.999 && w > p.lout && w < p.lout + pitAp.ap - 1.2 && apronAt(T, q.s));
   }
   const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world;
-  function puddles(R) {
-    const T = R && R.track, on = pudOk(T) && wetW > 0.15;
-    if (on && !pud) pud = ownRnd(() => buildPuddles(T));
+  function puddles(R, pre) {   // (pre: as dryLine's)
+    const T = R && R.track, can = pudOk(T), on = can && wetW > 0.15;
+    if ((on || (pre && can)) && !pud) pud = ownRnd(() => buildPuddles(T));
     if (!pud) return;
     const k = on ? clamp((wetW - 0.15) / 0.45, 0, 1) : 0, night = atmos.tod === 'night';
     pud.visible = k > 0.01; if (!pud.visible) return;
@@ -5108,7 +5136,10 @@ const Render = (function () {
     if (pkL.T !== T) { pkL.T = T; pkL.y0 = T.hy[T.idx(T.startS)]; pkL.y1 = Math.max(pkL.y0 + 1, T.hy[T.idx(T.finishS)]); }
     if (!pkL.b || scene.fog.color.getHex() !== W[0] || sun.color.getHex() !== W[1] || hemi.color.getHex() !== W[2] || hemi.groundColor.getHex() !== W[3] || sun.intensity !== W[4])   // (applyTheme has run since)
       pkL.b = { fog: scene.fog.color.clone(), sun: sun.color.clone(), sunI: sun.intensity, sky: hemi.color.clone(), gnd: hemi.groundColor.clone(), hemiI: hemi.intensity, haze: post ? post.haze : 0, tint: U ? U.uTint.value.clone() : null, sat: U ? U.uSat.value : 1 };
-    const b = pkL.b, A = atmos, tw = A.tod === 'night' ? 0 : A.tod === 'dusk' ? 0.45 : 1, gy = cam.gy || 0, u = clamp((gy - pkL.y0) / (pkL.y1 - pkL.y0), 0, 1), r = Math.max(0, wet);
+    const b = pkL.b, A = atmos, dn = A.tod === 'dawn';
+    // the shares of the day, the dusk and the night (1 and 0 at todK 0, 0.5 and 1; in between, on a race from the morning to the night, the
+    // glow on the summits fades in and out instead of switching; the dawn none of the three, going over into the day)
+    const nK = dn ? 0 : Core.sstep(0.5, 0.75, todK), dK = 1 - (dn ? Core.sstep(0, 0.5, todK) : Core.sstep(0.1, 0.4, todK)), eK = dn ? 0 : 1 - nK - dK, tw = dn ? 1 : dK + 0.45 * eK, gy = cam.gy || 0, u = clamp((gy - pkL.y0) / (pkL.y1 - pkL.y0), 0, 1), r = skyW();
     const k = u * (0.6 + 0.4 * u) * tw * (1 - 0.6 * r), sn = (world.dyn.pkWx ? world.dyn.pkWx.sU.uD.value : 0) * tw;   // k: the altitude's share (a little more towards the top); sn: the summit's snow flurries
     // (round 7) the run's weather on the way up (World's pkWeatherUpdate, from the race's seed, the season and the rain handed over here): mi the band of mist
     // the car is in (a greyer, closer haze, a veiled sun), fl the flurries up high (also at night: a closer haze)
@@ -5116,14 +5147,14 @@ const Render = (function () {
     if (wx) { const e = wx.env || (wx.env = {}); e.seed = curRace && curRace.opts ? curRace.opts.seed | 0 : 0; e.win = A.season === 'winter'; e.r = r; }
     // (round 6, by day only, fading out as the rain sets in) a warmer, softer, hazier valley morning and a colder, clearer, crisper summit:
     // lo the valley's share, hi the summit's
-    const dW = A.tod === 'day' ? 1 - clamp(r * 4, 0, 1) : 0, lo = (1 - u) * (1 - u) * dW, hi = u * Math.sqrt(u) * dW * (1 - 0.7 * sn);
+    const dW = dK * (1 - clamp(r * 4, 0, 1)), lo = (1 - u) * (1 - u) * dW, hi = u * Math.sqrt(u) * dW * (1 - 0.7 * sn);
     // (dusk) the alpenglow: high up the setting sun turns pink-orange on the rocks and the snow (the faces towards it the most: the sun's own
     // light), the shade and the far valleys below a cool violet
-    const ag = A.tod === 'dusk' ? Core.sstep(250, 325, gy) * (1 - clamp(r * 2, 0, 1)) : 0;
+    const ag = eK * Core.sstep(250, 325, gy) * (1 - clamp(r * 2, 0, 1));
     scene.fog.color.copy(b.fog).lerp(_c2.setHex(A.season === 'winter' ? 0xd2def0 : 0xc6d8f0), 0.7 * k).lerp(_c2.setHex(0xd8dee6), 0.3 * sn);
     if (lo > 0) scene.fog.color.lerp(_c2.setHex(0xe8cdb4), 0.3 * lo); if (hi > 0) scene.fog.color.lerp(_c2.setHex(A.season === 'winter' ? 0xc4d6f2 : 0xb4cff4), 0.35 * hi);
     if (ag > 0) scene.fog.color.lerp(_c2.setHex(0xb49ab8), 0.4 * ag);
-    if (mi > 0) scene.fog.color.lerp(_c2.setHex(A.tod === 'night' ? 0x1b2333 : A.tod === 'dusk' ? 0xbdb6ba : A.season === 'winter' ? 0xe4e8ec : 0xd8dde1), 0.75 * mi);
+    if (mi > 0) scene.fog.color.lerp(_c2.setHex(A.season === 'winter' ? 0xe4e8ec : 0xd8dde1).lerp(_c1.setHex(0xbdb6ba), dn ? 0 : 1 - dK).lerp(_c1.setHex(0x1b2333), nK), 0.75 * mi);
     renderer.setClearColor(scene.fog.color, 1);
     sun.color.copy(b.sun).lerp(_c2.setHex(0xfff7ee), 0.6 * k); sun.intensity = b.sunI * (1 + 0.06 * k) * (1 - 0.2 * sn);
     if (lo > 0) sun.color.lerp(_c2.setHex(0xffb466), 0.4 * lo); if (hi > 0) { sun.color.lerp(_c2.setHex(0xf2f6ff), 0.45 * hi); sun.intensity *= 1 + 0.1 * hi; }
@@ -5305,7 +5336,7 @@ const Render = (function () {
   let sunT = 0, sunHint = -1;
   function sunFx(target) {
     if (themeId === 'pikes' || !world) return;
-    const dt = clamp(time - sunT, 0, 0.25), r = Math.max(0, wet); sunT = time; sunHint = target && target.q && target.q.a >= 0 ? target.q.a : -1;
+    const dt = clamp(time - sunT, 0, 0.25), r = skyW(); sunT = time; sunHint = target && target.q && target.q.a >= 0 ? target.q.a : -1;
     let rays = settings.quality === 'high' && r <= 0 && !['city', 'monaco'].includes(themeId) ? (0.75 + 0.45 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.7, todK)) : 0;   // (by todK: the low sun's the strongest)
     if (rays > 0 && world.pkWood === undefined) world.pkWood = sunWood();
     if (!world.pkWood) rays = 0;
@@ -5327,9 +5358,10 @@ const Render = (function () {
     applyTheme(themeId); seasonWorld(); todLights(true); valleyFog();
   }
   // an endurance race's time of day (0 day .. 0.5 dusk .. 1 night), moved on with its clock: the light blended, the lamps coming on
-  function setTodK(k) {
-    k = clamp(k, 0, 1); if (Math.abs(k - todK) < 0.002 && !dawn && !(k === 1 && todK < 1)) return;   // (the full night always, not one small step short)
-    const was = atmos.tod; todK = k; dawn = false; atmos = { season: atmos.season, tod: k >= 0.75 ? 'night' : k >= 0.25 ? 'dusk' : 'day' };
+  // (dn: a schedule's morning, js/game.js vremeShow: the dawn's light goes over into the day's as k goes from 0.5 to 0)
+  function setTodK(k, dn = false) {
+    k = clamp(k, 0, 1); if (Math.abs(k - todK) < 0.002 && dawn === dn && !(k === 1 && todK < 1)) return;   // (the full night always, not one small step short)
+    const was = atmos.tod; todK = k; dawn = dn; atmos = { season: atmos.season, tod: dn ? 'dawn' : k >= 0.75 ? 'night' : k >= 0.25 ? 'dusk' : 'day' };
     applyTheme(themeId); todLights(atmos.tod !== was);
   }
   // the lights of the time of day: the floodlights (from late dusk; a real track's from sunset: lampK), the pits' (from dusk), the windows, the headlight beams and the cars' glow (by todK); build: the floodlights and the pits' again
@@ -5348,7 +5380,9 @@ const Render = (function () {
     const g = v.grp.position; _pv.set(1, 0, 0).applyQuaternion(v.grp.quaternion);
     farL.position.copy(g).addScaledVector(_pv, -4); farL.position.y += 7; farL.target.position.copy(g).addScaledVector(_pv, 34);
   }
-  function todLights(build) { farShow(); if (build || (lampK() > 0) !== !!flood) floodlights(); floodLook(); rsGlowAll();
+  // (a race on a schedule goes from the morning into the night, js/vreme-urnik.js: its floodlights built at the start (attachRace) and kept, hidden till they shine; not built in the one frame of the race they come on in)
+  const dayL = () => !!(curRace && curRace.vreme);
+  function todLights(build) { farShow(); if (build && !(dayL() && flood && flood.world === world) || (lampK() > 0 || dayL()) !== !!flood) floodlights(); floodLook(); rsGlowAll();
     if (build || (todK > 0.2) !== !!pitL) pitLights(); if (pitL) pitL.mesh.material.opacity = pitK(); litWindows(); for (const v of views) { beams(v); carGlow(v); } pieceGlow(); }
   function carGlow(v) { const e = 0.16 * sstep(0.5, 1, todK), m = v.body && v.body.material; if (m && m.emissive) m.emissive.setScalar(e); if (v.far) farMat.emissive.setScalar(e); if (v.tlB) v.tlB.material.emissive.setScalar(e); }   // (at night the cars stay in sight under the floodlights; the far rivals too)
   // the pieces off a car (pieceMat: their own copies of its body's material, the glow of the moment they came off): the night's glow as the
@@ -5387,24 +5421,54 @@ const Render = (function () {
   let seaW = 'summer';   // (the season the world is painted in: seasonWorld)
   /* ---------------- the asphalt's sheen: a dry road catches a little of the sun towards it (a broad lobe about the sun's mirror
      direction: brightest where the camera looks into the sun, warm and stronger in the low evening sun; none in the shade, at night or
-     under the rain's cloud). Every material with the shared asphalt texture and the road's wear decals; own programs ---------------- */
-  const asU = { uAsS: { value: new THREE.Vector3(0, 1, 0) }, uAsC: { value: new THREE.Color(0, 0, 0) } };
+     under the rain's cloud). Every material with the shared asphalt texture and the road's wear decals; own programs.
+     The wet patches (a changing day, docs/vreme-med-dirko.md): the road wets in patches, where a small tiling noise (asNoise, 0.25 m a texel: patches about 2-4 m, the user's choice b of 23. 11.;
+     two rotated layers by the world's x, z) is under the road's water (uAsW), as dark as wet asphalt (uAsD; from 0.5 as dark as the whole
+     road was before) and catching the sky at a low angle (uAsR, while there are patches); the patches grow and merge as the water rises and
+     shrink as it dries. A dry road, the rain all the race: as before. The dry line's own band (dry): no patches ---------------- */
+  const asU = { uAsS: { value: new THREE.Vector3(0, 1, 0) }, uAsC: { value: new THREE.Color(0, 0, 0) },
+    uAsN: { value: null }, uAsW: { value: -1 }, uAsD: { value: 0 }, uAsR: { value: 0 }, uAsK: { value: new THREE.Color(0.6, 0.62, 0.65) } };
+  const AS_WET = 'float asWm = 0.0;\nif ( uAsD > 0.0 ) { vec2 asP = vAsW.xz; float asN = 0.6 * texture2D( uAsN, mat2( 0.82, 0.57, -0.57, 0.82 ) * asP * 0.03125 ).r + 0.4 * texture2D( uAsN, mat2( 0.31, -0.95, 0.95, 0.31 ) * asP * 0.0488 + 0.37 ).r;\n' +
+    '  asWm = smoothstep( asN - 0.035, asN + 0.035, uAsW ); diffuseColor.rgb *= 1.0 - uAsD * asWm; }';
+  function asNoise() {   // (128 px, tiling: value noise in 4 octaves of 16, 8, 4 and 2 px, its values spread evenly over 0..1 by their rank)
+    const N = 128, f = new Float32Array(N * N), H = (x, y, s) => { const h = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h); };
+    for (const [P, wt] of [[8, 1], [16, 0.6], [32, 0.35], [64, 0.2]]) {
+      const c = N / P;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const gx = x / c, gy = y / c, x0 = Math.floor(gx), y0 = Math.floor(gy), tx = gx - x0, ty = gy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+        const a = H(x0, y0, P), b = H((x0 + 1) % P, y0, P), e = H(x0, (y0 + 1) % P, P), d = H((x0 + 1) % P, (y0 + 1) % P, P);
+        f[y * N + x] += wt * (a + (b - a) * sx + (e - a) * sy + (a - b - e + d) * sx * sy);
+      }
+    }
+    const ord = Array.from(f.keys()).sort((i, j) => f[i] - f[j]), D = new Uint8Array(N * N * 4);
+    ord.forEach((i, k) => { const v = Math.round(k / (N * N - 1) * 255); D[i * 4] = D[i * 4 + 1] = D[i * 4 + 2] = v; D[i * 4 + 3] = 255; });
+    const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return t;
+  }
   function asphaltLook(m, dry) {   // (dry: the drying line, never wet)
     if (!m || m.userData.asLook || !m.isMeshLambertMaterial) return;
-    m.userData.asLook = true;
+    m.userData.asLook = true; if (dry) m.userData.asDry = true;
     m.defines = Object.assign(m.defines || {}, { FAR_FULL: '' });   // (the far beam on the road whole: farBeam's soft limit is for walls, fences and boards)
     const X = EXT.cesta ? EXT.cesta.look(m, curTrack && curTrack.def, dry, !!curTrack && curTrack.open, tex.asphalt) : null;   // (the grain and the film of water: js/render-cesta.js)
-    const prev = m.onBeforeCompile, key = 'asph|' + (X ? X.key : '') + m.customProgramCacheKey();
+    if (!asU.uAsN.value) asU.uAsN.value = asNoise();
+    const prev = m.onBeforeCompile, key = (dry ? 'asphd|' : 'asph|') + (X ? X.key : '') + m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
-      sh.uniforms.uAsS = asU.uAsS; sh.uniforms.uAsC = asU.uAsC;
+      for (const k in asU) sh.uniforms[k] = asU[k];
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAsW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvAsW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAsS; uniform vec3 uAsC; varying vec3 vAsW;')
-        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'float asSm = getShadowMask();\nreflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;')
-        .replace('#include <envmap_fragment>', '{ vec3 asV = normalize( cameraPosition - vAsW ); float asL = max( dot( vec3( -asV.x, asV.y, -asV.z ), uAsS ), 0.0 ), asQ = asL * asL;\n' +
-          '  outgoingLight += uAsC * ( asQ * asQ * asL * asSm ); }\n#include <envmap_fragment>');
+      let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAsS; uniform vec3 uAsC; varying vec3 vAsW;' + (dry ? '' : '\nuniform sampler2D uAsN; uniform float uAsW; uniform float uAsD; uniform float uAsR; uniform vec3 uAsK;'))
+        .replace('reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();', 'float asSm = getShadowMask();\nreflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * asSm;');
+      // (the patches after the colour; a material whose own hook took <color_fragment> away (a world's grass, the grandstands' people): just
+      // before <emissivemap_fragment>; neither there: no patches, and asWm is not used)
+      const CF = '#include <color_fragment>', EF = '#include <emissivemap_fragment>', wet = !dry && (f.includes(CF) || f.includes(EF));
+      if (wet) f = f.includes(CF) ? f.replace(CF, CF + '\n' + AS_WET) : f.replace(EF, AS_WET + '\n' + EF);
+      sh.fragmentShader = f.replace('#include <envmap_fragment>', '{ vec3 asV = normalize( cameraPosition - vAsW ); float asL = max( dot( vec3( -asV.x, asV.y, -asV.z ), uAsS ), 0.0 ), asQ = asL * asL;\n' +
+        '  outgoingLight += uAsC * ( asQ * asQ * asL * asSm );' + (!wet ? '' : '\n  vec3 asE = -( viewMatrix[ 3 ].xyz * mat3( viewMatrix[ 0 ].xyz, viewMatrix[ 1 ].xyz, viewMatrix[ 2 ].xyz ) );   // (the eye: r128 gives cameraPosition to a Lambert material only with an envMap)\n' +
+        '  outgoingLight = mix( outgoingLight, uAsK, asWm * uAsR * pow( 1.0 - clamp( normalize( asE - vAsW ).y, 0.0, 1.0 ), 5.0 ) );') + ' }\n#include <envmap_fragment>');
       if (X) X.patch(sh);
+      if (X && wet) sh.fragmentShader = sh.fragmentShader.split('smoothstep( 0.0, 0.5, uCqP.x )').join('smoothstep( 0.0, 0.5, uCqP.x ) * asWm');   // (its film of water only on the wet patches)
     };
     m.customProgramCacheKey = () => key; m.needsUpdate = true;
   }
@@ -5414,9 +5478,14 @@ const Render = (function () {
     if (EXT.cesta) EXT.cesta.world(world, tex, curTrack && curTrack.def, !!curTrack && curTrack.open);   // (the gravel, the paving, the tyre marks)
   }
   function asStep() {   // (every frame: the sun, the time of day, the rain)
-    const r = Math.max(0, wet), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
+    const r = skyW(), k = (0.065 + 0.085 * sstep(0, 0.5, todK)) * (1 - sstep(0.5, 0.8, todK)) * (1 - r);   // (by todK: stronger in the low sun, gone into the night)
     asU.uAsS.value.set(sunOff[0], sunOff[1], sunOff[2]).normalize(); asU.uAsC.value.copy(sun.color).multiplyScalar(k);
-    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, atmos.tod === 'night' ? 0.8 : 1, skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
+    if (EXT.cesta) EXT.cesta.step(Math.max(0, wetW), snowy() ? 0 : r, time, scene.fog.color, todMix(1, 1, 0.8), skyTop, asU.uAsS.value, !!world && world.seasonKey === 'winter');   // (falling snow draws no drops' rings)
+    // the wet patches by the road's water as it is (Race water, smooth; wetW: in steps): the whole road wet at 0.3, as dark as before from 0.5; not a changing day (wst.med): the whole road at once, as dark as it is wet
+    const R = curRace, w = wetW > 0 ? clamp(R && R.water != null ? R.water : wetW, 0, 1) : 0;
+    if (!(R && R.wst && R.wst.med)) { asU.uAsW.value = 1.06; asU.uAsD.value = 0.36 * clamp(wetW, 0, 1); asU.uAsR.value = 0; return; }
+    asU.uAsW.value = -0.06 + 1.12 * sstep(0, 0.3, w); asU.uAsD.value = w > 0 ? 0.36 * (0.6 + 0.4 * sstep(0, 0.5, w)) : 0; asU.uAsR.value = 0.3 * (1 - sstep(0.3, 0.6, w));
+    if (w > 0 && scene.fog) asU.uAsK.value.copy(scene.fog.color).multiplyScalar(0.9);
   }
   function seasonCol(c, seed, out, ground, lawn) {   // (lawn: a tint over a grass picture that is now snow)
     out.copy(c); if (seaW === 'summer') return out;
@@ -5561,7 +5630,7 @@ const Render = (function () {
   function floodlights() {
     if (flood) { for (const o of flood.pools.children) o.geometry.dispose(); for (const o of [flood.pools, flood.poles, flood.heads, flood.halo]) { scene.remove(o); o.geometry.dispose(); } flood = null; }
     rsGlowAll();
-    const T = curTrack; if (lampK() <= 0 || !T || !world) return;
+    const T = curTrack; if (lampK() <= 0 && !dayL() || !T || !world) return;
     if (!lampTex) lampTex = radialTex([[0, 1], [0.18, 0.86], [0.42, 0.46], [0.68, 0.16], [1, 0]]);
     const Z = world.lampZones, inZ = (s) => Z.some(z => s - T.startS > z[0] && s - T.startS < z[1]), own = [], spots = [];
     const SL = EXT.vecer ? EXT.vecer.stands(world, T) : { glow: [], pool: [], mast: [] }, BD = (world.floodLook && world.floodLook.band) || null; if (BD) SL.pool = [];
@@ -5610,7 +5679,7 @@ const Render = (function () {
     const halo = new THREE.Points(hg, glows.mat); halo.renderOrder = 7;   // (the car lights' glow material: no program of its own)
     pools.renderOrder = 1; pools.frustumCulled = !!laid; poles.frustumCulled = false; heads.frustumCulled = false; halo.frustumCulled = false;
     pools.name = 'floodPools'; poles.name = 'floodPoles'; heads.name = 'floodHeads'; halo.name = 'floodGlows';   // (tests: browser/vecer.test.mjs)
-    scene.add(pools); scene.add(poles); scene.add(heads); scene.add(halo); flood = { pools, poles, heads, halo, fp, ha: hc.filter((_, j) => j % 4 === 3) }; floodLook();
+    scene.add(pools); scene.add(poles); scene.add(heads); scene.add(halo); flood = { pools, poles, heads, halo, fp, world, ha: hc.filter((_, j) => j % 4 === 3) }; floodLook();
   }
   // the floodlights' strength (lampK: the night's from late dusk; a real track's from sunset) and look (floodLook: the pools', the glows'; a
   // real track's evening on NIZKA only the pools, no poles, lamps nor glows): js/render-vecer.js, look
@@ -5619,7 +5688,7 @@ const Render = (function () {
   function floodLook() {
     if (!flood) return;
     const L = lit() ? EXT.vecer.look(todK, curTrack.def, tierNow) : { k: lampK(), bare: false, glow: 1, refl: 1 }, C = flood.halo.geometry.attributes.pcolor;
-    flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.poles.visible = flood.heads.visible = flood.halo.visible = !L.bare; flood.refl = L.bare ? 0 : L.refl;   // (refl: the wet road's reflections of the lamps, updateCars)
+    flood.pools.material.opacity = Math.min(0.9, 0.56 * L.k * ((world && world.floodLook && world.floodLook.k) || 1)); flood.pools.visible = L.k > 0; flood.poles.visible = flood.heads.visible = flood.halo.visible = L.k > 0 && !L.bare; flood.refl = L.k > 0 && !L.bare ? L.refl : 0;   // (refl: the wet road's reflections of the lamps, updateCars)
     if (flood.hk !== L.glow) { flood.hk = L.glow; for (let j = 0; j < flood.ha.length; j++) C.array[j * 4 + 3] = flood.ha[j] * L.glow; C.needsUpdate = true; }   // (the glows: a real track's a little fainter in the evening)
   }
   // the open roads' signs at dusk and at night: their faces shine in the headlights (World's roadside: the static mesh, Render's knockable ones)
@@ -5628,7 +5697,7 @@ const Render = (function () {
   // points: no draw call of their own), the brightest near, none past 120 m nor off to the side; on the post as it stands (a knocked one not)
   const RS_REFL = { post: 0.22, dpost: 0.22, gpost: 0.3 }, _glQ = new THREE.Quaternion(), _glP = new THREE.Vector3();
   function rsGlints(target) {
-    if (!flood || !world || !world.lampZones || !curRace || !curRace.props || !target) return;
+    if (!flood || !flood.pools.visible || !world || !world.lampZones || !curRace || !curRace.props || !target) return;
     const k0 = sstep(0.6, 0.9, todK), tx = Math.cos(target.h), tz = Math.sin(target.h); let n = 0;
     for (const b of curRace.props) {
       const y0 = RS_REFL[b.kind]; if (y0 == null || b.hidden) continue;
@@ -6112,10 +6181,10 @@ const Render = (function () {
   // built (hidden by day), the pits' material kept (pcNight: its program in the cache; the floodlights' materials are never disposed))
   let pcDum = null, pcNight = null, pcGlass = null;
   function nightRehearsal() {
-    const k0 = todK; setTodK(1);
+    const k0 = todK, d0 = dawn; setTodK(1);
     return () => { const keep = [];   // (after the compile)
       if (pitL) { const m = pitL.mesh.material; keep.push(m); pitL.mesh.material = m.clone(); }   // (pitLights disposes the clone, not the compiled one)
-      setTodK(k0); return keep; };
+      setTodK(k0, d0); return keep; };
   }
   function precompile(tex, night) {
     const back = night && scene && world ? nightRehearsal() : null;
@@ -6144,6 +6213,7 @@ const Render = (function () {
     }
     const pj = tex && scene && curRace && EXT.pljusk ? EXT.pljusk.warm(curRace.track) : null; if (pj) scene.add(pj);   // (the splash from a puddle, js/pljusk.js: in the scene only for the compile)
     try { renderer.compile(scene, camera); } catch (_) { }
+    if (curRace && curRace.vreme && curTrack && curTrack.open && !frozenT()) { farL.visible = !farL.visible; try { renderer.compile(scene, camera); } catch (_) { } farShow(); }   // (a day on a schedule goes from dawn to day and on to the night: every lit shader with the head lamps' far light and without it, both now; without this 25 of them came in the one frame of the race in which the dawn ends)
     if (pj) scene.remove(pj);
     if (pcDum) for (const o of pcDum) scene.remove(o);
     if (post && tex) { const q = post.quad; try { for (const m of [post.bl.bright, post.bl.blur[0]]) { q.material = m; renderer.compile(post.sc, post.cam); } } catch (_) { } q.material = post.mat; }   // (the glow's two programs: the four blur passes share one)
@@ -6925,9 +6995,11 @@ const Render = (function () {
   }
   const _fp = new THREE.Vector3(), _flq = new THREE.Quaternion(), _fe = new THREE.Euler(), _fm = new THREE.Matrix4(), _fs = new THREE.Vector3(1, 1, 1), _f0 = new THREE.Vector3(0, 0, 0), flagMan = [{}, {}, {}, {}];
   function attachRace(race) {
+    if (race !== curRace) vreme.dark = 0;   // (the last race's thunderstorm not over the new one; the light itself comes back in darkUndo)
     const old = views;
     views = []; curTrack = race.track; curRace = race; clearDebris(); xShardsReset(); xGroundReset(); rRng.s = 90217; dust = race.track.def.dust ? Object.assign({}, DUST0, race.track.def.dust) : null;
     if (race.debris) for (const d of race.debris) if (d.mesh) { d.mesh = null; remesh.add(d); }   // (a race under way drawn afresh: its pieces on the road made again from the new views: syncDebris)
+    setVreme(null); rainbow(false);   // (the last race's hail, snow and rainbow gone: a new one shows its own, game.js vremeShow)
     birds.reset(birds.gull);   // (a new race, a fresh sky: nothing left over from the frames before it, so a race stepped from a seeded start draws the same)
     if (world && world.props && world.props.length && race.setProps && !race.props) race.setProps(world.props, world.propFloor);
     if (world && world.parked && !race.parked && typeof TRKI_PARKIRANI !== 'undefined') race.parked = TRKI_PARKIRANI.nova(race, world.parked);   // (P12: the parked cars beside the road are the race's own, moved and damaged when hit: js/trki/parkirani.js)
@@ -6943,6 +7015,7 @@ const Render = (function () {
     particles.clear(); sparkP.clear(); skids.clear(); mud.clear(); mudAsk(); skids.log = null; setOldMarks(null); if (sandRuts) sandRuts.clear(); cam.init = false;   // (a time trial's old runs: the game puts them back, setOldMarks)
     if (crackWarm) { crackWarm.userData.drawn = false; scene.add(crackWarm); }   // (drawn once, then taken out: frame)
     if (!xSh) ownRnd(() => xShardsMake()); if (xSh.parent !== scene) scene.add(xSh);   // (the pieces that stay on the road: there from the start, none laid, so no draw call; made and its shader compiled here, not in a crash's frame)
+    if (race.wst && race.wst.med) { dryLine(race, true); puddles(race, true); ownRnd(() => { if (window.VremeUcinki) VremeUcinki.prep(race); if (EXT.vreme) EXT.vreme.prep({ THREE, scene, T: curTrack, race }); precompile(false, dayL()); }); }   // (a changing day: the dry line, the puddles and the schedule's snow and hail made now, hidden, their shaders compiled at the start, not as the rain comes; a schedule's night rehearsed too: the floodlights, the lit windows)
   }
 
   /* ---------------- Pikes Peak: the car gathers dust on the climb, the low morning sun glints on the paint ----------------
@@ -7166,7 +7239,7 @@ const Render = (function () {
     const W = v.axW, me = v.grp.matrixWorld.elements, spd = c.speed, gy = c.roadY != null ? c.roadY : c.y || 0;
     const fx = me[0], fz = me[2], lx = me[8], lz = me[10], X = me[12], Z = me[14];   // forward, right (local z) and the car's origin
     const at = (ax, ay, az) => _pkE.set(ax, ay, az).applyMatrix4(v.grp.matrixWorld);
-    const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1, night = atmos.tod === 'night' ? 1 : atmos.tod === 'dusk' ? 0.85 : 0.65;
+    const wz = v.wf.length ? Math.abs(v.wf[0].position.z) : M.wid * 0.5 - 0.1, night = todMix(0.65, 0.85, 1);
     // the front brake discs: heat from hard braking at speed, cooling off over ~4 s; drawn as glows on the front wheels' outer faces (the rear
     // wheels never glow: from behind the car and from above they read as yellow, burning wheels)
     const bk = c.inBrk > 0.3 && c.vl > 6 && !c.air ? c.inBrk * (c.vl - 6) * dt * 0.04 : 0;
@@ -8896,7 +8969,7 @@ const Render = (function () {
   function updateCars(dt, alpha, opt) {
     const markerOn = opt && opt.marker, now = curRace && Number.isFinite(curRace.time) ? curRace.time : time, wk = wetW > 0.05 ? Math.min(1, wetW * 1.4) : 0;   // wk: how much the wet road mirrors the lights
     _sunN.set(sunOff[0], sunOff[1], sunOff[2]).normalize();
-    const sk = (atmos.tod === 'night' ? 0 : atmos.tod === 'dusk' ? 0.8 : 1) * (1 - Math.min(1, Math.max(0, wet) * 1.6)) * Math.min(1, sun.intensity);   // sk: the sun's glint on the paint
+    const sk = todMix(1, 0.8, 0) * (1 - Math.min(1, skyW() * 1.6)) * Math.min(1, sun.intensity);   // sk: the sun's glint on the paint
     glows.begin(); streaks.begin(); fireScan(now); xShardsRun(now); particles.mute = sparkP.mute = glows.mute = false;
     crowdCut();   // (a big field: which rivals are drawn in full, farStep)
     xLtCut();   // (a pile-up: which knocked rivals keep their own panels, xLight)
@@ -8967,7 +9040,7 @@ const Render = (function () {
       if (v.blob && vis) {   // without shadow maps: a shadow of the car's shape, cast a little away from the sun (with them: the soft contact shadow only)
         const off = !settings.shadows; if (v.blobOff !== off) { v.blobOff = off; v.blob.material = off ? matBlobS : matBlob; }
         if (EXT.stik) EXT.stik.fit(v.blob, !off && curTrack && curTrack.def, 1.25, 1.45);   // (its size for the contact shade's picture: js/render-stik.js)
-        let bx = 0, bz = 0; if (off && atmos.tod !== 'night') { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = l > 1.3 ? 1.3 / l : 1; bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
+        let bx = 0, bz = 0; if (off && todK < 0.75) { const f = 0.55 / Math.max(0.25, _sunN.y), sx = -_sunN.x * f, sz = -_sunN.z * f, l = Math.hypot(sx, sz), q = (l > 1.3 ? 1.3 / l : 1) * (1 - sstep(0.5, 0.75, todK)); bx = (sx * e[0] + sz * e[2]) * q; bz = (sx * e[8] + sz * e[10]) * q; }
         v.blob.position.x = bx; v.blob.position.z = bz;
       }
       // dirt builds up while driving on grass/gravel/makadam, faster in the rain (mud; washed off only in the pits: repairStep): low on the body,
@@ -13310,7 +13383,7 @@ const Render = (function () {
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); cam.vcx = tx; cam.vcz = tz; cam.vd = Math.hypot(px - tx, py - ty, pz - tz);   // (cam.vd: how far off what it looks at is, for what is drawn in detail: the props round the view, the rivals near the camera)
     { let dC = shot ? shot.fogD : Math.hypot(px - tx, py - ty, pz - tz); if (!shot && pw > 0 && dC < 30) dC += (30 - dC) * pw; dC *= shot ? 1 : ((THEMES[themeId] || {}).fogK || 1) * (world && world.fogAt ? world.fogAt(px, pz) : 1); const r = Math.max(0, wet); scene.fog.near = dC * (1.35 - 0.4 * r); scene.fog.far = dC * (5.5 - 1.6 * r); }   // (rain: a closer haze; theme.fogK: a clear day's longer view; world.fogAt: a longer view at a place of its own, the sea at Canaries' start; pw: the pit stop's side view, a 30 m view's haze)
-    if (EXT.vzmetenje) EXT.vzmetenje.light(sunOff, atmos.tod === 'night' || wetW > 0.1 ? 0.8 : 1);   // (the light on the uneven ground beside the road)
+    if (EXT.vzmetenje) EXT.vzmetenje.light(vzSun(), Math.min(todMix(1, 1, 0.8), 1 - 0.2 * clamp(wetW / 0.1, 0, 1)));   // (the light on the uneven ground beside the road)
     if (EXT.megla) EXT.megla.frame(curTrack, sunOff, sun.color, scene.fog, atmos.season === 'winter', Math.max(0, wet), world && world.root);   // (a real track's height fog, on top of this one, and the air's blue: js/render-megla.js)
     if (world && world.farClip) { const f = Math.min(700, scene.fog.far + 40); if (Math.abs(camera.far - f) > 6) { camera.far = f; camera.updateProjectionMatrix(); } }   // long corridor worlds: nothing past the fog is drawn
     else if (world && camera.far !== 700 && !shot) { camera.far = 700; camera.updateProjectionMatrix(); }   // (the world's own far plane again)
@@ -13356,6 +13429,14 @@ const Render = (function () {
     if (EXT.senca) EXT.senca.box(sc, curTrack && curTrack.def, tierNow, !!settings.shadowLite);   // (H6: the box's soft edge; the soft filter, the crowns' holes: js/render-senca.js)
   }
   let sunOff = [-80, 96, 70], lastMode = 'chase';
+  // the way to the sun for the light on the uneven ground (js/vzmetenje.js bakes its texture again, some 16 ms, each time the sun has gone on by 3.6°): on a
+  // schedule's day it goes on all through the dawn and the dusk, so there only every 20°, and right at the end of each
+  let vzOff = sunOff;
+  const vzSun = () => {
+    const a = sunOff, b = vzOff, on = curRace && vreme.w && todK > 0 && todK < 1;
+    if (!on || a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.94 * Math.hypot(a[0], a[1], a[2]) * Math.hypot(b[0], b[1], b[2])) vzOff = a;
+    return vzOff;
+  };
   // TV camera posts (the replay): every 170 m, 40 m past the start of its stretch, on the outside of the bend there (else alternating
   // sides), 14 m beyond the road's edge and 9 m above it (over the fences; higher where the ground beside the road is)
   function tvCams(T) {
@@ -13485,14 +13566,14 @@ const Render = (function () {
   // the sky overhead: the fog's colour (the horizon's) deepened towards the time of day's blue (less under the rain's overcast)
   const _skA = new THREE.Color(), _skB = new THREE.Color();
   function skyTop(out) {   // (day blue .. dusk blue .. night: by todK; a theme's own zenith by day: theme.skyTop, skyK)
-    const r = Math.max(0, wet), T = THEMES[themeId] || {}, own = T.skyTop != null && atmos.season !== 'winter';
+    const r = skyW(), T = THEMES[themeId] || {}, own = T.skyTop != null && atmos.season !== 'winter';
     _skA.setHex(own ? T.skyTop : atmos.season === 'winter' ? 0x86a6d0 : 0x3f7cd0);
     if (EXT.nebo && curTrack && !own && atmos.season !== 'winter') EXT.nebo.zenith(_skA, curTrack.def);   // (a real track's hour: js/render-nebo.js)
     if (todK > 0) { if (todK <= 0.5) _skA.lerp(_skB.setHex(0x34497f), todK / 0.5); else _skA.setHex(0x34497f).lerp(_skB.setHex(0x010207), (todK - 0.5) / 0.5); }
     const k = own ? T.skyK + (0.55 - T.skyK) * Math.min(1, todK / 0.5) : 0.55;   // (the theme's own share by day, the usual one from dusk on)
     return out.copy(scene.fog.color).lerp(_skA, (k + 0.25 * sstep(0.5, 1, todK)) * (1 - 0.8 * r));
   }
-  function skyStep(on) {
+  function skyStep(on, k = 1) {   // (k: how far the dome has come in out of the haze behind it)
     if (!sky) {
       if (!on) return;
       const u = { uBot: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color() }, uSunA: { value: 0 }, uStar: { value: 0 }, uWarm: { value: new THREE.Color() }, uWarmK: { value: 0 },
@@ -13531,7 +13612,7 @@ const Render = (function () {
     }
     sky.mesh.visible = !!on;
     if (!on) { sky.u.uStar.value = 0; return; }   // (no stars seen)
-    const r = Math.max(0, wet), U = sky.u;
+    const r = skyW(), U = sky.u;   // (the overcast ahead of a shower greys it too)
     U.uBot.value.copy(scene.fog.color); skyTop(U.uTop.value);
     const T = THEMES[themeId] || {}, own = T.skyTop != null && atmos.season !== 'winter';   // (theme.skyWarm, skyWarmK: the glow towards the sun by day, gone by dusk as the theme's own zenith)
     U.uWarmK.value = own && T.skyWarm != null ? T.skyWarmK * (1 - r) * (1 - Math.min(1, todK / 0.5)) : 0; if (U.uWarmK.value > 0) U.uWarm.value.setHex(T.skyWarm);
@@ -13541,12 +13622,13 @@ const Render = (function () {
     // the clouds (quality 'high'): white by day (a touch of the sun's colour), pink and orange at dusk and at dawn, dark at night, grey and
     // closed under the rain; by todK, as the time of day moves on in an endurance race
     const cw = world && world.dyn.clouds; if (cw) U.uCO.value.copy(cw.O.value);
-    U.uCl.value = settings.quality === 'high' ? 1 : 0; U.uOv.value = clamp(r * 1.3, 0, 1);
+    U.uCl.value = settings.quality === 'high' ? 1 : 0; U.uOv.value = clamp(Math.max(r * 1.3, vreme.dark * 0.9), 0, 1);   // (and the clouds closing before a thunderstorm)
     const kD = todK <= 0.5 ? todK / 0.5 : 1, kN = todK > 0.5 ? (todK - 0.5) / 0.5 : 0, nk = 1 - 0.7 * sstep(0.5, 1, todK);
     U.uCL.value.setRGB(1, 1, 1).lerp(sun.color, 0.22).lerp(_c1.setRGB(1.0, 0.7, 0.56).lerp(sun.color, 0.35), kD).lerp(_c1.setRGB(0.19, 0.21, 0.27), kN);
     U.uCD.value.copy(U.uTop.value).lerp(_c2.setRGB(0.66, 0.68, 0.72), 0.7).lerp(_c1.setRGB(0.44, 0.37, 0.5), kD).lerp(_c1.setRGB(0.05, 0.06, 0.09), kN);
     if (r > 0) { U.uCL.value.lerp(_c2.setRGB(0.7, 0.72, 0.75).multiplyScalar(nk), r); U.uCD.value.lerp(_c2.setRGB(0.42, 0.44, 0.47).multiplyScalar(nk), r); }
     if (EXT.nebo) EXT.nebo.kupola(sky.mesh.material, curTrack && curTrack.def, { todK, r, low: settings.quality === 'retro' });   // (a live track's sky and clouds: js/render-nebo.js)
+    if (k < 1) { U.uTop.value.lerp(U.uBot.value, 1 - k); U.uWarmK.value *= k; U.uSunA.value *= k; U.uCl.value *= k; if (U.uCK) { U.uCK.value *= k; U.uGlow.value *= k; } }
     sky.mesh.position.copy(camera.position); sky.mesh.scale.setScalar(camera.far * 0.8);
   }
 
@@ -13579,7 +13661,7 @@ const Render = (function () {
       nsky.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTex([[0, 1], [0.08, 0.3], [1, 0]]), color: 0x6f7fa8, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
       nsky.halo.frustumCulled = false; nsky.halo.renderOrder = -98; scene.add(nsky.halo);
     }
-    const a = on ? sstep(0.55, 0.95, todK) * (1 - 0.9 * clamp(wet * 1.5, 0, 1)) : 0;   // (the rain's overcast hides it)
+    const a = on ? sstep(0.55, 0.95, todK) * (1 - 0.9 * clamp(skyW() * 1.5, 0, 1)) : 0;   // (the rain's overcast hides it)
     nsky.moon.visible = nsky.halo.visible = a > 0.01; if (a <= 0.01) return;
     const D = camera.far * 0.72, p = camera.position, sl = Math.hypot(-40, 60), md = _v3a.set(-40 / sl * Math.cos(0.42), Math.sin(0.42), 60 / sl * Math.cos(0.42));   // (the moon 24 degrees up, in the moonlight's direction)
     nsky.moon.position.copy(p).addScaledVector(md, D * 0.99); nsky.moon.quaternion.copy(camera.quaternion); nsky.moon.scale.setScalar(D * 0.05); nsky.moon.material.opacity = a;
@@ -13590,8 +13672,10 @@ const Render = (function () {
   function horizonSeen() { camera.getWorldDirection(_v3a); return Math.asin(clamp(_v3a.y, -1, 1)) + camera.fov * Math.PI / 360 > -0.02; }
 
 
-  // a rainbow after the rain (a race of changing weather, when it stops by day): an arc 42 degrees round the point opposite the sun (never
-  // under the horizon here: the sun's height taken at most 20 degrees), far out in front of the land, fading in and after a minute away
+  // a rainbow in light rain with the sun out (a race of changing weather, by day): a circle 42 degrees round the point opposite the sun (the
+  // sun's height taken at most 20 degrees), fading in and after a minute away. The whole circle, drawn over the land too (the drops between
+  // the eye and the hillside make it, as seen from a mountain road): the camera behind the car looks down at the road and seldom sees the
+  // sky, where the upper half alone stood. Only heavy rain's overcast hides it
   const bow = { mesh: null, a: 0, want: 0, t: 0 };
   function rainbow(on) { bow.want = on && todK < 0.6 ? 1 : 0; bow.t = 0; if (!on) bow.a = 0; }
   function bowMesh() {   // (made with the race, precompile: its shader was compiled in the middle of it, when the rain stopped)
@@ -13599,29 +13683,52 @@ const Render = (function () {
       const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: 'uniform float uA; varying vec2 vU; vec3 hue(float h){ return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }' +
-          ' void main(){ float r = vU.y; vec3 c = hue(0.78 * (1.0 - r)); float e = smoothstep(0.0, 0.18, r) * smoothstep(1.0, 0.82, r); float f = smoothstep(0.0, 0.25, vU.x) * smoothstep(1.0, 0.75, vU.x);' +
-          ' gl_FragColor = vec4(c * uA * e * f * 0.55, 1.0); }' });
-      bow.mesh = new THREE.Mesh(new THREE.RingGeometry(1, 1.075, 96, 1, 0, Math.PI), m); bow.mesh.frustumCulled = false; bow.mesh.renderOrder = 5; scene.add(bow.mesh);
-      const uv = bow.mesh.geometry.attributes.uv, pos = bow.mesh.geometry.attributes.position;   // (uv: x along the arc, y across its band: 0 inside .. 1 outside)
-      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); uv.setXY(i, 1 - Math.atan2(y, x) / Math.PI, (Math.hypot(x, y) - 1) / 0.075); }
-      uv.needsUpdate = true; bow.mesh.visible = false;
+          ' void main(){ float r = vU.y; vec3 c = hue(0.78 * (1.0 - r)); float e = smoothstep(0.0, 0.35, r) * smoothstep(1.0, 0.65, r);' +
+          ' gl_FragColor = vec4(c * uA * e * 0.42, 1.0); }' });
+      m.depthTest = false;   // (over the land: see above)
+      bow.mesh = new THREE.Mesh(new THREE.RingGeometry(1, 1.1, 128, 1), m); bow.mesh.frustumCulled = false; bow.mesh.renderOrder = 2.6; scene.add(bow.mesh);
+      const uv = bow.mesh.geometry.attributes.uv, pos = bow.mesh.geometry.attributes.position;   // (uv: x along the circle, y across its band: 0 inside .. 1 outside)
+      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); uv.setXY(i, Math.atan2(y, x) / (2 * Math.PI) + 0.5, (Math.hypot(x, y) - 1) / 0.1); }
+      uv.needsUpdate = true;
     }
   }
   function bowStep(dt) {
     if (!bow.want && bow.a <= 0) { if (bow.mesh) bow.mesh.visible = false; return; }
     bowMesh();
-    bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
-    bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
+    if (curRace && vreme.w) bow.a = bow.want ? vreme.w.bow || 0 : 0;   // (a schedule's day: its own share, js/vreme-urnik.js)
+    else {
+      bow.t += dt; if (bow.want && bow.t > 70) bow.want = 0;
+      bow.a += ((bow.want ? 1 : 0) - bow.a) * Math.min(1, dt * (bow.want ? 0.35 : 0.12)); if (!bow.want && bow.a < 0.01) bow.a = 0;
+    }
     const m = bow.mesh, D = camera.far * 0.7, sl = Math.hypot(sunOff[0], sunOff[2]), el = Math.min(Math.atan2(sunOff[1], sl), 0.35);
     const ax = -sunOff[0] / sl * Math.cos(el), ay = -Math.sin(el), az = -sunOff[2] / sl * Math.cos(el);   // (the point opposite the sun)
-    m.visible = bow.a > 0.01; m.material.uniforms.uA.value = bow.a * (1 - clamp(wet * 2, 0, 1)) * (1 - sstep(0.4, 0.6, todK));
+    m.visible = bow.a > 0.01; m.material.uniforms.uA.value = bow.a * (1 - clamp((wet - 0.35) * 2.5, 0, 1)) * (1 - sstep(0.4, 0.6, todK));   // (light rain, 0.3, leaves it whole)
     m.position.set(camera.position.x + ax * D, camera.position.y + ay * D, camera.position.z + az * D);
-    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));   // (the arc's flat side is down: RingGeometry's half from 0 to pi is the upper half)
+    m.lookAt(camera.position); m.scale.setScalar(D * Math.tan(42 * Math.PI / 180));
   }
 
   // a thunderstorm (the weather Nevihta): now and then lightning, a flash over the world (two or three flickers) and, when it strikes within
   // sight, its bolt far out over the land; the thunder after it, later the farther it struck (onThunder: the game plays it)
   const storm = { on: false, t: 0, next: 6, f: 0, pulses: [], bolt: null, boltT: 0, base: null, n: 0, onThunder: null };
+  // the weather of a road over 10 km (js/vreme-urnik.js, game.js vremeStep): the piece under way (its snow, hail, a storm's build-up) for
+  // the effects (js/render-vreme.js: EXT.vreme) and, here, the sky darkening before and during a dry thunderstorm (its lightning far away)
+  const vreme = { w: null, dark: 0, L: { on: false, sun: 0, sun0: 0, hemi: 0, hemi0: 0, fog: null, fog0: null } };
+  function setVreme(w) { vreme.w = w || null; storm.far = !!(w && w.k === 'nevihta'); }
+  function darkUndo() {   // (first in a frame: the light as it was before the darkening and the flash, unless something has set it anew (a theme), so that
+    const L = vreme.L, F = storm.u;   // Pikes Peak's own light, which watches for the theme's change, sees its own values: no tint piling up with every flash)
+    if (L.on) { if (sun.intensity === L.sun) sun.intensity = L.sun0; if (hemi.intensity === L.hemi) hemi.intensity = L.hemi0; if (scene.fog.color.equals(L.fog)) scene.fog.color.copy(L.fog0); }
+    if (F && F.on) { F.on = false; if (hemi.intensity === F.hemi) hemi.intensity = F.hemi0; if (scene.fog.color.equals(F.fog)) scene.fog.color.copy(F.fog0); }
+  }
+  function darkStep(dt) {
+    const W = curRace ? vreme.w : null, want = W ? W.dark || 0 : 0, L = vreme.L;
+    vreme.dark += (want - vreme.dark) * Math.min(1, dt * 0.6); if (!want && vreme.dark < 0.004) vreme.dark = 0;
+    if (!L.fog) { L.fog = new THREE.Color(); L.fog0 = new THREE.Color(); }
+    if (L.on && !(vreme.dark > 0)) renderer.setClearColor(scene.fog.color, 1);
+    const d = vreme.dark; L.on = d > 0; if (!L.on) return;
+    L.sun0 = sun.intensity; L.hemi0 = hemi.intensity; L.fog0.copy(scene.fog.color);
+    sun.intensity = L.sun = L.sun0 * (1 - 0.62 * d); hemi.intensity = L.hemi = L.hemi0 * (1 - 0.3 * d);
+    scene.fog.color.lerp(_c2.setHex(0x2c3138), 0.55 * d); L.fog.copy(scene.fog.color); renderer.setClearColor(scene.fog.color, 1);
+  }
   function setStorm(on) { storm.on = !!on; storm.t = 0; storm.next = 3 + Math.random() * 6; storm.pulses = []; storm.f = 0; if (storm.bolt) storm.bolt.visible = false; }
   function boltGeo(len) {   // a jagged line with a branch or two, as thin quads (in the bolt's own plane: x across, y down)
     const P = [], seg = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * w, ny = dx / l * w; P.push(a[0] - nx, a[1] - ny, 0, a[0] + nx, a[1] + ny, 0, b[0] + nx, b[1] + ny, 0, a[0] - nx, a[1] - ny, 0, b[0] + nx, b[1] + ny, 0, b[0] - nx, b[1] - ny, 0); };
@@ -13633,7 +13740,7 @@ const Render = (function () {
   function strike() {
     storm.n++; storm.t = 0; storm.next = 6 + Math.random() * 16;
     const k = 2 + (Math.random() * 2 | 0); storm.pulses = []; for (let i = 0; i < k; i++) storm.pulses.push(i * (0.07 + Math.random() * 0.1));
-    camera.getWorldDirection(_v3a); const a = Math.atan2(_v3a.z, _v3a.x) + (Math.random() - 0.5) * 1.6, far = camera.far * 0.8, dist = 250 + Math.random() * 1800;
+    camera.getWorldDirection(_v3a); const a = Math.atan2(_v3a.z, _v3a.x) + (Math.random() - 0.5) * 1.6, far = camera.far * 0.8, dist = storm.far ? Math.max(900, Math.min(far * 0.96, 1300 + Math.random() * 1100)) : 250 + Math.random() * 1800;   // (a dry thunderstorm: only far away)
     if (dist < far) {   // within sight: its bolt out there over the land
       if (storm.bolt) { scene.remove(storm.bolt); storm.bolt.geometry.dispose(); } else boltMat();
       const H = 260 + Math.random() * 160; storm.bolt = new THREE.Mesh(boltGeo(H), storm.boltMat); storm.bolt.frustumCulled = false;
@@ -13646,11 +13753,12 @@ const Render = (function () {
   function stormStep(dt) {
     if (!storm.base) return;
     let f = 0;
-    if (storm.on && curRace) { storm.t += dt; if (storm.t >= storm.next) strike(); for (const p of storm.pulses) { const q = storm.t - p; if (q >= 0) f = Math.max(f, Math.exp(-q * 16) * (p === 0 ? 1 : 0.75)); } }
+    if (storm.on && curRace) { storm.t += dt; if (storm.t >= storm.next) strike(); for (const p of storm.pulses) { const q = storm.t - p; if (q >= 0) f = Math.max(f, Math.exp(-q * 16) * (p === 0 ? 1 : 0.75)); } if (storm.far) f *= 0.5; }   // (far lightning: a faint flash)
     if (storm.bolt && storm.bolt.visible) { storm.boltT -= dt; storm.boltMat.opacity = clamp(f * 1.4, 0, 1); if (storm.boltT <= 0) storm.bolt.visible = false; }
     if (f < 0.002 && storm.f < 0.002) return;
-    storm.f = f; storm.fMax = Math.max(storm.fMax || 0, f); const B = storm.base;   // the flash over the theme's light
-    scene.fog.color.copy(B.fog).lerp(_c2.setHex(0xaab4d0), f * 0.45); renderer.setClearColor(scene.fog.color, 1); hemi.intensity = B.hemiI + f * 1.6;
+    storm.f = f; storm.fMax = Math.max(storm.fMax || 0, f); const u = storm.u || (storm.u = { on: false, hemi: 0, hemi0: 0, fog: new THREE.Color(), fog0: new THREE.Color() });
+    u.hemi0 = hemi.intensity; u.fog0.copy(scene.fog.color);   // the flash over the light of the moment (the next frame takes it off again: darkUndo)
+    scene.fog.color.lerp(_c2.setHex(0xaab4d0), f * 0.45); renderer.setClearColor(scene.fog.color, 1); hemi.intensity = u.hemi = u.hemi0 + f * 1.6; u.fog.copy(scene.fog.color); u.on = true;
   }
 
   // the morning mist (the time of day Jutro): where the ground lies low round the track, three soft layers of mist over the valleys (none on
@@ -13738,13 +13846,13 @@ const Render = (function () {
     let lo = 1e9, hi = -1e9;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { let h = world.groundH(ax + i * sx, az + j * sz); if (!Number.isFinite(h)) h = NaN; H[j * (n + 1) + i] = h; if (h === h) { lo = Math.min(lo, h); hi = Math.max(hi, h); } }
     if (!(hi - lo >= 30)) return;   // (a flat world: no valleys to fill)
-    const top = lo + (hi - lo) * 0.3 + 5, U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe2dde6) } };
+    const top = lo + (hi - lo) * 0.3 + 5, U = { uT: { value: 0 }, uC: { value: new THREE.Color(0xe2dde6) }, uD: { value: 1 } };
     const mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]), transparent: true, depthWrite: false, fog: true,
-      vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; void main(){ vA = aA; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
-      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform vec3 uC; varying float vA; varying vec2 vW;' +
+      vertexShader: '#include <fog_pars_vertex>\nattribute float aA; varying float vA; varying vec2 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vA = aA * smoothstep(4.0, 10.0, abs(cameraPosition.y - wp.y)); vW = wp.xz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',   // (a sheet the camera climbs through fades out before the near plane, 4 m, cuts it along a level line across the picture)
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float uT; uniform float uD; uniform vec3 uC; varying float vA; varying vec2 vW;' +
         ' float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }' +
-        ' void main(){ vec2 p = vW / 90.0 + vec2(uT * 0.012, uT * 0.004); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0); gl_FragColor = vec4(uC, vA * smoothstep(0.25, 0.75, m));\n#include <fog_fragment>\n}' });
-    mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT;
+        ' void main(){ vec2 p = vW / 90.0 + vec2(uT * 0.012, uT * 0.004); float m = 0.55 * n2(p) + 0.3 * n2(p * 2.3 + 7.0) + 0.15 * n2(p * 5.1 - 3.0); gl_FragColor = vec4(uC, vA * smoothstep(0.25, 0.75, m) * uD);\n#include <fog_fragment>\n}' });
+    mat.uniforms.uC = U.uC; mat.uniforms.uT = U.uT; mat.uniforms.uD = U.uD;
     const meshes = [];
     for (const [dy, amax] of [[0, 0.22], [-4, 0.26], [-8, 0.3]]) {
       const y = top + dy, P = [], A = [], I = [];
@@ -13839,7 +13947,7 @@ const Render = (function () {
         _mf.set(x, y + 0.6, z).project(camera); U.uMC.value.set(_mf.x * 0.5 + 0.5, _mf.y * 0.5 + 0.5); }
     }
     U.uMB.value = mb;
-    const heat = atmos.season === 'summer' && todK < 0.2 && !dawn && wet <= 0 && themeId !== 'pikes' ? 1 : 0;   // (a summer's day: not in the morning)
+    const hS = !!(curRace && vreme.w), heat = atmos.season !== 'summer' || themeId === 'pikes' ? 0 : hS ? (1 - (dawn ? sstep(0, 0.1, todK) : sstep(0.05, 0.2, todK))) * (1 - clamp(5 * skyW(), 0, 1)) : todK < 0.2 && !dawn && skyW() <= 0 ? 1 : 0;   // (a summer's day: not in the morning; hS: a schedule's day, softly)
     U.uHeat.value = 0; if (heat) { camera.getWorldDirection(_mf); const h = Math.hypot(_mf.x, _mf.z) || 1; _mf.set(camera.position.x + _mf.x / h * 900, camera.position.y, camera.position.z + _mf.z / h * 900).project(camera);
       const hy = _mf.y * 0.5 + 0.5; if (hy > 0.05 && hy < 1.1) { U.uHeat.value = heat; U.uHorY.value = hy; U.uTm.value = time % 600; } }
   }
@@ -13940,17 +14048,23 @@ const Render = (function () {
     carCull();   // (whole cars out of the view: out of the scene)
     kitPieceCull();   // (the lowest tier: the kit's pieces on the road, the nearest)
     World.view(world, camera, cam.shot && cam.shot.noCut ? null : target, alpha);   // (Ouninpohja: the forest between the camera and the car fades out; not for a shot that looks at a building as it is)
-    { const R = curRace, q = (v) => v > 0 ? Math.max(0.05, Math.round(v * 20) / 20) : 0;   // (a changing weather: in steps of 5 %)
-      const r = R ? q(R.rain || 0) : 0, w = R ? q(R.water != null ? R.water : R.rain || 0) : 0;
-      if (r !== wet) applyWeather(r); if (w !== wetW) applyRoad(w); dryLine(R); puddles(R); marbles(R); rubberLine(R); }
+    { const R = curRace, q = (v) => R && vreme.w ? Math.round(v * 50) / 50 : v > 0 ? Math.max(0.05, Math.round(v * 20) / 20) : 0;   // (a changing weather: in steps of 5 %, a schedule's day of 2 %)
+      const r = R ? q(R.rain || 0) : 0, w = R ? q(R.water != null ? R.water : R.rain || 0) : 0, o = R ? q(ovcOf(R, opt && opt.rp ? opt.rp.t : R.time)) : 0;   // (o: the overcast ahead of a shower, ovcOf)
+      if (r !== wet || o !== ovc) applyWeather(r, o); if (w !== wetW) applyRoad(w); dryLine(R); puddles(R); marbles(R); rubberLine(R); }
+    darkUndo();
     pkLight(target);   // (Pikes Peak: its shadows and the light of the altitude, on top of the theme's)
     saLight(target);   // (Santo Antão: the trade wind's cloud on the ridge, the clear air lower down, on top of the theme's)
     sunFx(target);   // (every other world: the sun's rays in the woods, its lens flare)
-    stormStep(dt); bowStep(dt); winU.value = sstep(0.3, 0.85, todK);
-    if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1.25 : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
-    else if (vfog) { vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
+    stormStep(dt); darkStep(dt); bowStep(dt);
+    const vW = curRace ? vreme.w : null, vSn = vW ? clamp(vW.snow, 0, 1) : 0;   // (a road over 10 km: its snow falls without the rain, js/vreme-urnik.js)
+    if (vSn > 0 || vreme.sn) { vreme.sn = vSn; snow.mesh.visible = (wet > 0 && snowy()) || vSn > 0; }
+    if (EXT.vreme) EXT.vreme.step({ THREE, scene, camera, world, T: curTrack, race: curRace, W: vW, dt, time, dark: vreme.dark, todK, cx: cam.vcx || 0, cy: cam.gy || 0, cz: cam.vcz || 0, scale: particles.mat.uniforms.uScale.value });
+    winU.value = sstep(0.3, 0.85, todK);
+    if (vfog && vfog.cloud) { vfog.U.uT.value = time; vfog.U.uK.value = (1 + 0.8 * Math.max(0, wet)) * (dawn ? 1 + 0.25 * Math.min(1, todK / 0.5) : 1); vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(0.95, 0.96, 0.95), 0.4 * (1 - todK)); }   // (the cloud forest: thicker in the rain and at dawn, grey with the fog at night)
+    else if (vfog) { const a = dawn ? Math.min(1, todK / 0.5) : curRace && curRace.vreme ? 0 : 1; vfog.U.uD.value = a; for (const m of vfog.meshes) m.visible = a > 0.004;   // (a schedule's morning: the mist thins out as the day comes)
+      vfog.U.uT.value = time; vfog.U.uC.value.copy(scene.fog.color).lerp(_c2.setRGB(1, 0.97, 0.96), 0.55); }
     if (birds.mesh.visible && !birds.off && target && world) birds.update(Math.min(dt, 0.1), cam.vcx || 0, cam.vcz || 0, world.groundH || (() => 0));
-    if (snow.mesh.visible) { const U = snow.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [80, 36, 80]; U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600; U.uA.value = 0.9 * Math.min(1, wet * 1.5); U.uScale.value = particles.mat.uniforms.uScale.value; }
+    if (snow.mesh.visible) { const U = snow.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [80, 36, 80]; U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600; U.uA.value = 0.9 * Math.max(Math.min(1, wet * 1.5), vreme.sn || 0); U.uScale.value = particles.mat.uniforms.uScale.value; }
     if (rain.mesh.visible) {   // the box of streaks around the view centre (the TV cameras see more ground than the camera behind the car)
       const U = rain.mat.uniforms, B = lastMode === 'chase' ? [62, 30, 62] : [86, 38, 86];
       U.uBox.value.set(B[0], B[1], B[2]); U.uC.value.set(cam.vcx || 0, (cam.gy || 0) + B[1] * 0.42, cam.vcz || 0); U.uT.value = time % 600;
@@ -13966,8 +14080,8 @@ const Render = (function () {
       if (tn.mesh) tn.mesh.visible = tn.mat.opacity > 0.02;   // (Monaco: min 0, gone altogether; its shadow is cast by a mesh of its own)
       if (tn.mats) for (const m of tn.mats) if (m !== tn.mat) { m.opacity = tn.mat.opacity; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.depthWrite = !tr; }   // (Suzuka: everything on the bridge)
     }
-    { const on = !!((lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky) || ((todK >= 0.3 || dawn) && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon)
-      skyStep(on); nightSky(on); } cgSet(false);
+    { const tv = (lastMode === 'tv' && !cam.shot) || (cam.shot && cam.shot.sky), sk = tv ? 1 : dawn ? sstep(0, 0.3, todK) : sstep(0.3, 0.45, todK), on = !!(tv || (sk > 0 && !cam.shot && horizonSeen()));   // (dusk, night, the morning: the sky over the horizon, sk: coming in)
+      skyStep(on, sk); nightSky(on); } cgSet(false);
     { const W = World.waterSky; W.hor.value.copy(scene.fog.color); skyTop(W.top.value); }   // (the sky the water mirrors)
     asStep(); xShardsSee(); sideNumSee(); farBeam(target);
     if (EXT.svet) EXT.svet.frame(curTrack && curTrack.def, hemi, sun, sunOff, todK);
@@ -14382,7 +14496,7 @@ const Render = (function () {
   function winCount() { let n = 0; if (world && world.root) world.root.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.userData && m.userData.win) n++; }); return n; }   // (tests: the materials with the lit windows)
   function lookInfo() {   // (tests) the look of the moment: the night's lights, the post pass's glow, the stars, the crowd's excitement
     let win = 0; if (world && world.root) world.root.traverse(o => { const m = o.material; if (m && !Array.isArray(m) && m.userData && m.userData.win) win++; });
-    return { tod: atmos.tod, bloom: post ? post.bloom : 0, bloomOn: postOn() && post.bloom > 0, halos: flood ? flood.halo.geometry.attributes.position.count : 0, windows: win, winK: winU.value, stars: sky ? sky.u.uStar.value : 0, hype: +hype.v.toFixed(3) };
+    return { tod: atmos.tod, bloom: post ? post.bloom : 0, bloomOn: postOn() && post.bloom > 0, halos: flood && flood.pools.visible ? flood.halo.geometry.attributes.position.count : 0, windows: win, winK: winU.value, stars: sky ? sky.u.uStar.value : 0, hype: +hype.v.toFixed(3) };
   }
   function look2Info() {   // (tests) round two: the asphalt's sheen, the sky's clouds, the contact shading, the worn grass, the grass's tone, the sun's rays and flare, the rain on the glass, the speed's streaks
     let ao = 0, worn = 0, nat = 0, asph = 0; if (world && world.root) world.root.traverse(o => { if (o.name === 'ao') ao += o.geometry.attributes.position.count; if (o.name === 'worn') worn += o.geometry.attributes.position.count;
@@ -14392,12 +14506,13 @@ const Render = (function () {
       ao, worn, natGrass: nat, rays: !!(pkR.mesh && pkR.mesh.visible), flare: +pkF.vis.toFixed(3),
       speedBlur: U && postOn() ? +U.uMB.value.toFixed(3) : 0, heat: U && postOn() ? U.uHeat.value : 0, puddleK: pud && pud.visible ? +pud.material.uniforms.uK.value.toFixed(3) : 0 };
   }
-  function wetFx() { return { streaks: streaks.n, splashes: splash.mesh.visible ? splash.T.filter(t => time - t < 0.45).length : 0, puddles: pud && pud.visible ? +pud.material.uniforms.uK.value.toFixed(3) : 0, water: wetW, pitDrops: pitSp }; }   // (tests)
+  function wetFx() { return { streaks: streaks.n, splashes: splash.mesh.visible ? splash.T.filter(t => time - t < 0.45).length : 0, puddles: pud && pud.visible ? +pud.material.uniforms.uK.value.toFixed(3) : 0, water: wetW, pitDrops: pitSp,
+    patches: +asU.uAsW.value.toFixed(3), patchDark: +asU.uAsD.value.toFixed(3), sky: +Math.max(0, skyW()).toFixed(2) }; }   // (tests; sky: the rain's and the overcast's grey)
   function pitWet() { const T = curTrack; if (!T || !T.def.pit || !world || !world.pitBoxes || !world.pitBoxes.length) return null; const pos = [], uv = [], pw = [], idx = []; pitPuddles(T, pos, uv, pw, idx); return { pos, pw, idx, ap: pitLook(T).ap, asph: !!pitLook(T).asph }; }   // (tests: the pits' wet parts of this world)
   function casInfo(o) { if (o) Object.assign(CAS, o); return { k: postOn() ? casK() : 0, drawn: casDrawn, r: +casR().toFixed(3), post: postOn(), base: CAS.k, full: CAS.full }; }   // (tests; o: CAS's own weight for a picture, tools/ostrenje-slike.mjs)
   function flagInfo() { return { flags: flagInst ? flagInst.men.count : 0 }; }   // (tests)
   // the dirt on a race car's body now (0..1; null: none drawn), for the career's garage (game.js careerAfter)
   const dirtOf = (c) => { const v = views && views.find(w => w.car === c); return v && v.dirtU ? v.dirtU.value : null; };
-  return { ext: EXT, kitMir, stillMovs: (s) => movs(s.m.material), birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, map: mudMap, ms: mudMs, at: mudAt, pos: mud && mud.pos, col: mud && mud.col }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garageK, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, hitMat, setStartLights, shake, resetCam, crewSnap, setShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, mudStep, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
+  return { ext: EXT, get bow() { const m = bow.mesh, v = m && m.visible ? _v3b.copy(m.position).sub(camera.position).normalize() : null; return { a: +bow.a.toFixed(3), k: m && m.visible ? +m.material.uniforms.uA.value.toFixed(3) : 0, cos: v ? +v.dot(camera.getWorldDirection(_v3a)).toFixed(3) : 0, fov: camera.fov }; }, setVreme, get vreme() { return Object.assign({ dark: +vreme.dark.toFixed(3), far: !!storm.far, k: vreme.w ? vreme.w.k : '' }, EXT.vreme ? EXT.vreme.info() : null); }, kitMir, stillMovs: (s) => movs(s.m.material), birdsInfo: () => ({ kind: birds.kind ? birds.kind.form : null, old: !!birds.old, off: !!birds.off, shown: birds.mesh.visible, flocks: birds.flocks.map(f => ({ on: f.on, x: f.x, z: f.z, h: f.h, dur: f.dur, m: f.m.map(m => Object.assign({}, m)) })), drawn: birds.mesh.geometry.drawRange.count, step: (dt, x, z) => birds.update(dt, x, z, () => 0), col: (i) => Array.from(birds.col.subarray(i, i + 3)) }), dirtOf, poseFit, mudInfo: () => ({ n: mud ? mud.n : 0, map: mudMap, ms: mudMs, at: mudAt, pos: mud && mud.pos, col: mud && mud.col }), prometBodies, stanjeOf, garageState, garageQuiet, garageCar, garageK, oldDeli, oldHood, fEngineGeo, garagePrep, garageWreck, garageTrailer: tlShow, garageLight, garageFree: disposeCarMesh, garageShared: sharedCarRes, setCrash, crashInfo, HM, xShOn, setDebug, fxStats, setFxLevel, getFxLevel, wetFx, pitWet, lookInfo, look2Info, flagInfo, casInfo, roadInfo, setAtmos, snapshot, clearSparks, get skyOn() { return !!sky && sky.mesh.visible; }, get atmos() { return atmos; }, get worldStale() { return !!(world && world.paintFor && world.paintFor(atmos.season) !== world.season); }, setGhost, setGhostF, get ghostF() { return GV[1] ? { visible: GV[1].grp.visible, tag: GV[1].tagTxt, x: GV[1].grp.position.x, z: GV[1].grp.position.z } : null; }, init, buildWorld, buildWorldSteps, applySettings, resize, attachRace, frame, burning, hitMat, setStartLights, shake, resetCam, crewSnap, setShot, setShowCar, renderShowroom, setShowView, showBox, showRect, viewOf, scrFrame, debugShot, carShot, kitStatus, deliMesh, kitInfo, kitTry, kitGlassNear, setDynScale, getDynScale, setDetailDist, getDetailDist, setSaver, precompile, mudStep, setTodK, rainbow, setStorm, setLine, setMarks, set onThunder(f) { storm.onThunder = f; }, get show() { return { todK, dawn, stars: !!sky && sky.mesh.visible && sky.u.uStar.value > 0, moon: !!nsky.moon && nsky.moon.visible, sky: !!sky && sky.mesh.visible, warm: sky ? sky.u.uWarmK.value : 0, win: winU.value, winMats: winCount(), bow: bow.a, storm: storm.on, strikes: storm.n, flash: storm.f, flashMax: storm.fMax || 0, flood: !!flood && flood.pools.visible, pits: pitL ? { boxes: pitL.n, quads: pitL.q, lamps: pitL.lamps.length, k: +pitL.mesh.material.opacity.toFixed(3), kind: pitL.kind } : null, lamps: flood ? Array.from({ length: flood.pools.count }, (_, k) => [flood.fp[k * 3], flood.fp[k * 3 + 1], flood.fp[k * 3 + 2]]) : [], bolt: !!storm.bolt && storm.bolt.visible, streaks: streaks ? streaks.n : 0, mist: vfog ? vfog.meshes.length : 0, mistTop: vfog ? vfog.top : null, cloudMist: vfog && vfog.cloud ? { verts: vfog.meshes[0].geometry.attributes.position.count, tris: vfog.meshes[0].geometry.index.count / 3, k: +vfog.U.uK.value.toFixed(2) } : null, tags: views.filter(v => v.tag).map(v => v.car.name), line: rline.mesh && rline.mesh.visible ? { red: rline.red, green: rline.green, yellow: rline.yellow, brakes: rline.brakes } : null, marks: marks ? marks.children.length : 0 }; }, get pixelRatio() { return renderer.getPixelRatio(); }, info, cam, get scene() { return scene; }, get camera() { return camera; }, get world() { return world; }, get skidCount() { return skids ? skids.cur : 0; }, rutsInfo: adv => sandRuts && { used: sandRuts.n, alive: sandRuts.alive(adv), fade: sandRuts.fade }, setOldMarks, marksRec, marksTake, marksPack, get oldMarks() { return oldMk ? oldMk.geometry.index.count / 6 : 0; }, get crew() { return crew; }, get pitCam() { return pcam.w; }, get pitCamInfo() { return pcam.dbg && Object.assign({}, pcam.dbg); }, get raining() { return !!rain && rain.mesh.visible; }, get birds() { return birds; } };
 })();
 

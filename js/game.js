@@ -905,7 +905,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const rainPOf = (id) => { const s = RAIN_S[id], sea = s && seaHere(Core.TRACKS.find(x => x.id === id)); return s && s[sea] != null ? s[sea] : (RAIN_P[id] || 0.35); };
   const rainOf = () => S.weather === 'rain' || S.weather === 'storm' ? 1 : (S.weather === 'random' || S.weather === 'change') && grand() < rainPOf(track && track.def.id) ? 1 : 0;
   // 'change': the weather changes during a race (on a circuit, or up the Vršič; Race opts weather): it starts dry and rains later on, or it starts wet,
-  // the rain stops and the road dries (the racing line first). Somewhere between a fifth and a half of the race (by its usual length); a time trial: as 'random'
+  // the rain stops and the road dries (the racing line first). Somewhere between a fifth and a half of the race (by its usual length); a time trial: as 'random'.
+  // The roads with a changing day of their own (js/vreme-urnik.js, def.vremeUrnik): their schedule instead, the same on every run (weatherOf)
   let wxNext = null;   // (tests: the weather of the next race)
   // the test mode (repeatable races, sklop 16): opened with the quick entry, every race of the visit the same race when started the same way.
   // The race's seed is the address's (?seme=<n>, else 1) and Race opts.repro draws its random events from it (Core: rand); here the weather
@@ -915,6 +916,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function weatherOf(d) {
     if (wxNext) { const W = wxNext; wxNext = null; return W; }
     if (S.weather === 'storm') return { rain: 1, wx: null, storm: true };   // (a thunderstorm: rain all the race, lightning and thunder)
+    // the roads with a changing day (js/vreme-urnik.js): »Changing« is their schedule, by the race's distance, the time trial too; its rain is a
+    // plan in shares of the race (Race opts.weather, Core wxPlan), the rest (the day, the storm, the hail, the snow) vremeStep's
+    if (S.weather === 'change' && typeof VremeUrnik !== 'undefined' && VremeUrnik.has(d)) { const U = VremeUrnik.urnik(d); return { rain: 0, wx: VremeUrnik.dez(U), urnik: U }; }
     if (S.weather !== 'change' || isTT(d)) return { rain: rainOf(), wx: null };
     const wet = grand() < 0.5, est = (d.open ? track.raceLen : track.len * lapsOf(d)) / 38;   // (an open road: its one run)
     return { rain: wet ? 1 : 0, wx: { at: +(est * (0.2 + grand() * 0.3)).toFixed(1), dur: wet ? 25 : Math.round(30 + grand() * 30), to: wet ? 0 : 1 } };
@@ -1318,7 +1322,16 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     f[o + 3] = s * x; f[o + 4] = s * y; f[o + 5] = s * z;
     f[o + 6] = (f[o + 6] % 8 | 2) + REC_FB * (1 + (B.nc ? 2 : 0) + 4 * (B.hn & 7) + (B.hr ? 32 : 0) + 64 * Core.clamp(Math.floor((B.hv - 3) / REC_FV), 0, 3));
   }
+  // a changing day's weather in the recording (Race wst.plan): every second [t, rain, water, line] (two decimals) in R.wxr, the header's wxr
+  // (rrpOf); a steady weather: none. The replay shows the weather at its own time (rpWx). A day on a schedule (race.vreme): also the player's
+  // share of the race (R.wxf, the header's wxf; its schedule: wxu), the replay shows the day by it
+  function recWx() {
+    const R = recd, W = race.wst; if (!R || !W || !W.plan && !race.vreme || R.file || race.state !== 'racing' && race.state !== 'done' || race.time < (R.wxT || 0) || R.out != null && race.time > R.out + 3) return;
+    const q = (x) => Math.round(x * 100) / 100; R.wxT = Math.floor(race.time) + 1; (R.wxr || (R.wxr = [])).push(Math.round(race.time * 10) / 10, q(race.rain), q(W.water), q(W.line));
+    if (race.vreme) (R.wxf || (R.wxf = [])).push(Math.round(vremeF() * 1e4) / 1e4);
+  }
   function recStep() {
+    recWx();
     const R = recd; if (!R || race.state !== 'racing' && race.state !== 'done' || race.time < R.next || R.frames.length >= REC_MAX || R.bytes >= REC_BYTES) return;
     if (R.out == null && R.cars.every(c => race.isOut(c))) R.out = race.time; if (R.out != null && race.time > R.out + 3) return;   // (every car finished or retired 3 s ago: the recording is over)
     R.next = race.time + (R.n > REC_BIG ? 2 * REC_DT : REC_DT);
@@ -1476,7 +1489,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (replay.here) { rpRace(); return; }   // (the race so far: back into the race, never the results)
     if (recd && recd.file) { Napake.close(); hlOff(); replay = null; $('replay-ui').classList.add('off'); Napake.konec(); toTitle(); return; }   // (an opened file: the moments kept to share, then the title)
     const kept = replay.rpK; rpTfBack(replay);
-    Napake.close(); hlOff(); replay = null; $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
+    Napake.close(); hlOff(); rpWxBack(); replay = null; $('replay-ui').classList.add('off'); $('replay-ui').classList.remove('auto');
     if (recd) for (const c of recd.cars) { if (c.rl) c.rl = undefined; if (c.rpPit) c.rpPit = undefined; if (c.fall && c.fall.rp) { c.fall = null; c.air = 0; } }   // (a roll the replay posed, its pit stop, a fall of its own (rpFall: no body the race could step): over with it)
     if (kept) for (const [c, K] of kept) rpBack1(c, K);   // (a car that was falling behind the results when the replay began, rpOwn: as the race left it, its body with it; the race steps its fall on)
     Render.crewSnap();   // (the player's crew as the race has it again)
@@ -1518,9 +1531,20 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     recd.cars.forEach((c, j) => rpBack1(c, K.cars[j]));
     if (race.fl) race.fl.red = K.red;
   }
+  // the weather at the replay's time t (recd.wxr, recWx: between two samples in line): the race's rain, water and line for the picture, the
+  // race's own kept in recd.wxK; rpWxBack gives them back (the replay's end, the race so far)
+  function rpWx(t) {
+    const R = recd, A = R && R.wxr; if (!A || A.length < 4 || !race.wst) return;
+    if (!R.wxK) R.wxK = { rain: race.rain, water: race.wst.water, line: race.wst.line };
+    let lo = 0, hi = A.length / 4 - 1; if (t <= A[0]) hi = 0; else if (t >= A[hi * 4]) lo = hi; else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (A[m * 4] <= t) lo = m; else hi = m; }
+    const a = lo * 4, b = hi * 4, u = hi > lo ? Core.clamp((t - A[a]) / (A[b] - A[a]), 0, 1) : 0, at = (j) => A[a + j] + (A[b + j] - A[a + j]) * u;
+    race.rain = at(1); race.wst.water = at(2); race.wst.line = at(3);
+    if (race.vreme && R.wxf && R.wxf.length > hi) vremeShow(race.vreme, R.wxf[lo] + (R.wxf[hi] - R.wxf[lo]) * u);   // (a day on a schedule: its light, storm, hail and snow at that share)
+  }
+  function rpWxBack() { const R = recd, K = R && R.wxK; if (!K || !race.wst) return; race.rain = K.rain; race.wst.water = K.water; race.wst.line = K.line; R.wxK = null; if (race.vreme && R.wxf) vremeShow(race.vreme, Math.max(0, race.vreme.f)); }
   function rpRace() {   // Nazaj v dirko: the cars back, the HUD and the controls back, then the count
     const P = replay; if (!P || !P.here) return;
-    BoksiPogled.off(); Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); replay = null;
+    BoksiPogled.off(); Napake.close(); hlOff(); rpBack(P.here.keep); rpTfBack(P); rpWxBack(); replay = null;
     $('replay-ui').classList.add('off'); showScreen('none'); Render.resetCam(); Comm.stop();
     rpCd = { t: 3 }; cdShow();
   }
@@ -1539,7 +1563,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function rpSeek(t) {   // the replay to time t (the timeline, 5 s back or on, a frame): the camera there at once after a jump
     const P = replay, F = recd.frames; t = Core.clamp(t, F[0][0], P.t1);
     if (Math.abs(t - P.t) > 1.5) Render.resetCam();
-    P.t = t; P.i = rpIdx(F, t);
+    P.t = t; P.i = rpIdx(F, t); rpWx(t);   // (the weather at t at once: a picture right after the jump, tools/posnetek.mjs --t)
   }
   const rpClock = (t) => { const d = Math.max(0, Math.round(t * 10)), m = Math.floor(d / 600); return String(m).padStart(2, '0') + ':' + ((d % 600) / 10).toFixed(1).padStart(4, '0'); };   // (00:41.3)
   function replayUI() {
@@ -1582,7 +1606,12 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (recd && recd.file) { const H = recd.file; return { ver: H.ver, track: H.track, name: H.name, mode: H.mode, wx: H.wx, laps: H.laps, dev: H.dev, file: H.ime || '' }; }   // (an opened file: the race as it was driven, its device)
     const e = document.querySelector('script[src^="js/game.js"]'), m = e && /[?&]v=(\w+)/.exec(e.getAttribute('src')), d = track.def;
     const how = [modeOf(d)].concat(race.quali ? ['kvalifikacije'] : [], race.champ ? ['prvenstvo'] : [], vKar() ? ['kariera'] : [], race.chal ? ['izziv'] : [], school ? ['sola'] : []);
-    return { ver: m ? m[1] : 'lokalno', track: d.id, name: d.name, mode: how.join('+'), wx: (race.rain ? 'dez' : 'suho') + (S.tod && S.tod !== 'day' ? ',' + S.tod : ''), laps: track.open ? 1 : race.laps || 1 };
+    const P = race.wst && race.wst.plan, r0 = rpRain0();   // (a changing day: the weather at the start, ',ploha' after it; the end's is in wxr)
+    return { ver: m ? m[1] : 'lokalno', track: d.id, name: d.name, mode: how.join('+'), wx: (r0 ? 'dez' : 'suho') + (P && P.length ? ',ploha' : '') + (S.tod && S.tod !== 'day' ? ',' + S.tod : ''), laps: track.open ? 1 : race.laps || 1 };
+  }
+  // the rain at the race's start: a changing day's (Race wst.plan) first point's r0, else the race's own
+  function rpRain0() {
+    const P = race.wst && race.wst.plan; return P && P.length ? P[0].r0 || 0 : race.rain || 0;
   }
   function rpMap() {   // the track's line for the picture's map (at most about 600 points), its start
     const T = track, st = Math.max(1, Math.floor(T.N / 600)), pts = [];
@@ -1641,17 +1670,19 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
      own is set up on the track with those cars (never stepped: the replay poses them) and the replay plays it; Končaj: the title */
   // (for tools/voznja.mjs, AI po tvoji liniji: the player's car as the race built it, pf: its upgrades, set-up, garage parts, the field's car and the
   // assist (as: Core.ASSISTS index at the end of the race);
-  // ty: the race with tyres; wxs: a changing weather, the rain from r0 to r1 over dur s from race time at; tez: how hard it was raced, tezOf; a file opened: as
-  // the file had them, an older one has no tez)
+  // ty: the race with tyres; wxs: a changing weather of one change, the rain from r0 to r1 over dur s from race time at; wxp: a changing day's plan (wst.med),
+  // each as wxs; wxr: the weather every second, recWx; wxu, wxf: a day on a schedule, its pieces and the share of the race every second; tez: how hard it was raced, tezOf; a file opened: as the file had them, an older one has no tez)
   const lkOf = (c) => { const w = Core.lookWire({ deli: c.deli, stripe: c.stripe !== false, sc: c.stripeCol }); return w ? { lk: w } : {}; };   // (a car's look in the file: lk, Core.lookWire; an older file's: none)
   function rrpOf() {
     const R = recd; if (!R || !race || R.frames.length < 40) return null;
-    const A = R.file || Render.atmos || {}, ci = (c) => R.cars.indexOf(c), F = R.file, O = race.opts || {}, X = race.wst && race.wst.wx;
+    const A = R.file || Render.atmos || {}, ci = (c) => R.cars.indexOf(c), F = R.file, O = race.opts || {}, X = race.wst && race.wst.wx, P = (race.wst && race.wst.plan) || [], med = !!(race.wst && race.wst.med);
     const pf = (k) => F ? (F.cars[k] && F.cars[k].pf ? { pf: F.cars[k].pf } : {}) : { pf: Object.assign({ upg: O.playerUpg || null, setup: O.playerSetup || null, deli: O.playerDeli || null, fm: O.fieldModel && !O.fieldModel.razred ? O.fieldModel.id : null, rz: O.fieldModel && O.fieldModel.razred ? 1 : undefined, as: race.player ? Core.ASSISTS.indexOf(race.player.assist) : O.assist }, race.abUsed ? { ab: 1 } : {}) };   // (ab: Samodejno zaviranje touched the pedals in this race (abStep), not just switched on at the end
     const H = Object.assign(rpMeta(), { w: R.w, n: R.n, tt: !!race.timeTrial, rain: race.rain || 0, season: A.season || S.season, tod: A.tod || S.tod, tf: (F ? F.tf : race.tf) ? 1 : undefined,   // (tf: driven in traffic, which the file leaves out: rrpOpen)
       cars: R.cars.map((c, k) => Object.assign({ m: c.m.id, name: c.name, color: c.color, num: c.num, grid: c.grid, pl: c.isPlayer ? 1 : 0, lap: c.lap || 1, lapStart: c.lapStart || 0, lapTimes: (c.lapTimes || []).slice() }, lkOf(c), c.finished ? Object.assign({ fin: 1, ft: c.finishTime }, c.busted ? { bust: 1 } : {}) : {}, c.isPlayer ? pf(k) : {})),   // (bust: arrested by the police: over the run's end, not at its finish)
       fin: race.finishOrder.map(ci).filter(k => k >= 0), ev: R.ev.map(e => Object.assign({}, e)), flags: R.flags.map(f => ({ t: f.t }))  },
-      F ? { ty: F.ty, wxs: F.wxs, vnos: F.vnos, tez: F.tez } : { tez: R.tez, ty: race.wst && race.wst.tyres ? 1 : 0, wxs: X ? { at: X.at, dur: X.dur, r0: X.r0, r1: X.r1 } : undefined, vnos: typeof Vnos !== 'undefined' ? Vnos.out(race) : undefined });
+      F ? { ty: F.ty, wxs: F.wxs, wxp: F.wxp, wxr: F.wxr, wxu: F.wxu, wxf: F.wxf, vnos: F.vnos, tez: F.tez } : { tez: R.tez, ty: race.wst && race.wst.tyres ? 1 : 0, wxs: X && !med ? { at: X.at, dur: X.dur, r0: X.r0, r1: X.r1 } : undefined,
+        wxp: med ? P.map(p => ({ at: p.at, dur: p.dur, r0: p.r0, r1: p.r1 })) : undefined, wxr: R.wxr && R.wxr.length ? R.wxr.slice() : undefined,
+        wxu: race.vreme ? race.vreme.U : undefined, wxf: race.vreme && R.wxf ? R.wxf.slice() : undefined, vnos: typeof Vnos !== 'undefined' ? Vnos.out(race) : undefined });
     delete H.file; delete H.dev; return { H, frames: R.frames };
   }
   // a file's recording opened (H its header, frames the samples, js/napake.js has checked them): '' or why not
@@ -1672,7 +1703,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       race.fl = !track.open && cars.length > 1 ? { yel: [], ev: 0, evK: '', pev: 0, pevK: '' } : null;   // (the red flag, where it was out)
       Render.setStorm(false); Render.setLine(false); Render.setMarks(null); Render.attachRace(race); Render.resetCam();
       bg = 'race'; phase = 'done'; phaseT = 0; paused = false; school = null; qual = null; champRun = false;
-      recd = { cars, n: cars.length, w: W, frames, next: Infinity, prev: -1, ev: H.ev || [], pos: null, last: new Map(), bytes: 0, out: race.time, flags: H.flags || [], file: H };
+      recd = { cars, n: cars.length, w: W, frames, next: Infinity, prev: -1, ev: H.ev || [], pos: null, last: new Map(), bytes: 0, out: race.time, flags: H.flags || [], file: H, wxr: Array.isArray(H.wxr) && H.wxr.length >= 4 ? H.wxr : null };
+      if (recd.wxr) race.wst.wx = { at: 0, dur: 1, r0: 0, r1: 0 }; race.wst.med = Array.isArray(H.wxp);   // (a changing day's file: the dry line shows, Render dryLine)
+      if (window.VremeUcinki) VremeUcinki.reset();
+      if (Array.isArray(H.wxu) && Array.isArray(H.wxf) && recd.wxr && H.wxf.length * 4 === H.wxr.length) { race.vreme = vremeNew(VremeUrnik.urnik({ vremeUrnik: H.wxu })); recd.wxf = H.wxf.map(f => Core.clamp(+f || 0, 0, 1)); }   // (a day on a schedule)
       replayStart();
     });
     return '';
@@ -1923,6 +1957,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const W = P.rpw || (P.rpw = { t: 0, k: 0, t0: F[0][0], at: (t, o) => rpAt(P.rpw.k, t, o), cars: R.cars, atK: rpAt });   // (the spectators on the timeline: js/world-ljudje.js resim)
     W.t = P.t; W.k = P.k;
     BoksiPogled.posnetek(race, c, Math.max(0, P.t - t0), P.tl !== t0 || P.t < t0, P.cam === 'tv');
+    rpWx(P.t);
     P.tl = P.t; Render.frame(dt, 1, c, P.cam, { noFx: true, rdt: Math.max(0, P.t - t0), rp: W });   // (rdt: the recording's own step, dt × the speed, 0 while it stands: the pit crew and the film camera on its clock)
     if (hlRec) { hlvDraw(dt); if (C && P.t >= C.t1 && ++hlRec.tail >= HLV_TAIL) hlvStop(); }   // (the video ends with the moment's last picture, held a few frames: the encoder's last ones are lost at its stop)
   }
@@ -3399,11 +3434,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     const FM = cr >= 0 ? champField() : on || ch || karV || school || tt || (prvi && prvi.race) ? null : Core.classField(M);   // (a championship round: the rivals in the field of the car it was started with; a Single race: cars of the player's class, as quick as it)
     const quali = mode === 'quali' && qualiOn(track.def), nAI = tt ? 0 : duel ? 1 : cr >= 0 ? (cd.pot ? Math.min(champN(), track.def.raceRivals || track.def.rivals || CH_AI, rivMax(track.def)) : champN()) : pick >= 0 ? pick : track.def.raceRivals || track.def.rivals || NUM_AI;   // (a championship round: its own 19 in every round; the Nordschleife's race its 99)
     const kWxR = cr >= 0 && cd.krog && !wxNext && Array.isArray(champ.wx) && champ.wx[cr] ? { rain: champ.wx[cr] === 'dez' ? 1 : 0, wx: null, storm: false } : null;   // (CIRCUIT: the round's weather fixed at the cup's start, Kariera.vreme)
-    if (quali && !(qual && qual.id === track.def.id && qual.cr === cr && !qual.res)) { const W = kWxR || weatherOf(track.def); qual = { id: track.def.id, cr, seed: repro ? repro.seed : (Math.random() * 1e6) | 0, rain: W.rain, wx: W.wx, storm: !!W.storm, nAI: Core.fieldSize(fieldFor(M, FM), nAI), pm: M, fm: FM, back: track.qualiBack(), diff: cr >= 0 ? chDiff() : S.difficulty, phys: physOf(), sims: null, lap: 0, res: null }; }   // (as many rivals as the race will have: a big vehicle's field is smaller)
+    if (quali && !(qual && qual.id === track.def.id && qual.cr === cr && !qual.res)) { const W = kWxR || weatherOf(track.def); qual = { id: track.def.id, cr, seed: repro ? repro.seed : (Math.random() * 1e6) | 0, rain: W.rain, wx: W.wx, storm: !!W.storm, urnik: W.urnik, nAI: Core.fieldSize(fieldFor(M, FM), nAI), pm: M, fm: FM, back: track.qualiBack(), diff: cr >= 0 ? chDiff() : S.difficulty, phys: physOf(), sims: null, lap: 0, res: null }; }   // (as many rivals as the race will have: a big vehicle's field is smaller)
     const Q = !quali && !on && !tt && qual && qual.res && qual.id === track.def.id && qual.cr === cr ? qual : null;   // the race after qualifying
     if (!quali && !Q) qual = null;
     if (quali) { qual.lapShown = false; qual.wait = false; }
-    const W = ch ? { rain: ch.cond.rain, wx: null, storm: false } : quali || Q ? { rain: qual.rain, wx: qual.wx, storm: qual.storm } : kWxR || weatherOf(track.def);   // (qualifying: the weather at the start of the race to come, no change during the lap)
+    const W = ch ? { rain: ch.cond.rain, wx: null, storm: false } : quali || Q ? { rain: qual.rain, wx: qual.wx, storm: qual.storm, urnik: qual.urnik } : kWxR || weatherOf(track.def);   // (qualifying: the weather at the start of the race to come, no change during the lap)
     const solo = tt || quali || !!ch, lapRun = !!ch && !tt;   // (alone: a time trial, qualifying, a challenge: its time trial or a circuit's flying lap)
     const vnosOk = typeof Vnos !== 'undefined' && solo && !on && !school && !(prvi && prvi.race);   // (Svetovna lestvica: a run alone is repeatable and its input recorded, js/vnos.js)
     const mine = { playerModel: M, fieldModel: (!(quali && cr < 0) && FM) || undefined, videzLow: detailTier() === 0 || undefined, playerUpg: Object.assign({}, ch ? ch.cond.upg : upgOf(M.id)), playerSetup: Object.assign({}, ch ? ch.cond.setup : setupOf(track.def.id)), playerColor: ch ? ch.color : PLAYER_COLORS[colNow()], playerDeli: ch ? undefined : ucinkiOf(M.id), playerLook: lookOf(M.id) || undefined, playerVidez: videzOf(M.id), playerNum: carNum(), playerSlide: physOf() === 'nova' && S.slide === 1, teza: on || ch ? 0 : S.teza, seed: quali || Q ? qual.seed : repro ? repro.seed : (Math.random() * 1e6) | 0, difficulty: cr >= 0 ? chDiff() : depoNow() ? kDepo.diff : S.difficulty, assist: S.assist, repro: (!!repro || vnosOk) && !on };
@@ -3452,6 +3487,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     Input.setOptions({ autoGas: !!S.autoGas && !(school && school.L.id === 'k') });   // (a SCHOOL task: the throttle is the player's own)
     $('hud').classList.toggle('school', !!school); $('res-replay').classList.remove('off');
     Render.setAtmos({ season: ch ? ch.cond.season : S.season, tod: ch ? ch.cond.tod : S.tod }, true);   // (a challenge: its season and time of day)
+    race.vreme = W.urnik && race.wst && race.wst.med ? vremeNew(W.urnik) : null;   // a road on »Changing« with its own schedule: its day (vremeStep), from the early sunny morning (not online, in qualifying or at SCHOOL: their race has no plan)
+    if (window.VremeUcinki) VremeUcinki.reset();
+    if (race.vreme) vremeShow(race.vreme, 0);
     fuelTold = { low: false, out: false }; boxW = { lap: -1, due: false, key: '' }; $('h-box').className = ''; aip = { was: new Set(), q: null, last: -Infinity, log: [] }; psw = { n: 0, q: null, log: [] }; pfg = { hb: -1, out: -1, c: null, t0: 0, g: 0, lead: false, e: null, key: '', log: [] }; pout = { c: null, t0: 0, g: 0, e: null, seen: new Set(), log: [] }; pxs = { hb: -1, log: [] }; $('h-fight').className = ''; $('hud').classList.remove('fight'); fltKey = ''; $('h-flt').className = ''; $('h-flt').innerHTML = ''; teamRadioReset();
     Render.attachRace(race);
     BoksiPogled.off(); Render.resetCam();
@@ -4506,8 +4544,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   function wxEvent(k, P) {
     if (phase !== 'racing' || P.finished) return;
     const W = race.wst, box = W.tyres && P.ty && track.def.pit;
-    if (k === 'rain') { showMsg(tr('DEŽ'), 'gold', 2.2); Comm.say('rainStart', null, 2); if (box && P.ty.k === 'dry') toast(tr('Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).'), 4800); }
-    else if (k === 'dry') { showMsg(tr('DEŽ JE PONEHAL'), 'gold', 2.2); Comm.say('rainStop', null, 2); Render.rainbow(true); if (box && P.ty.k === 'wet') toast(tr('Dež je ponehal: proga se suši, najprej na idealni liniji.'), 3800); }   // (the rain stopped: a rainbow over the land, by day)
+    const toca = !!(race.vreme && VremeUrnik.at(race.vreme.U, race.wst.f + race.vreme.R.w / 2 + 0.001, race.vreme.R).k === 'toca');   // (hail under way: its own notice, vremeStep; not »DEŽ« over it)
+    if (k === 'rain') { if (!toca) { showMsg(tr('DEŽ'), 'gold', 2.2); Comm.say('rainStart', null, 2); } if (box && P.ty.k === 'dry') toast(tr('Začelo je deževati: proga bo kmalu mokra. Zapelji v bokse po dežne gume (desno takoj za zadnjim ovinkom pred ciljno ravnino).'), 4800); }
+    else if (k === 'heavy') { Comm.say('rainHeavy', null, 2); teamRadioSay(tr('Dež se krepi: proga bo zelo mokra.'), 2, 'radioRainHeavy'); }   // (a wet point of the plan: the shower gets heavier, or eases)
+    else if (k === 'ease') { Comm.say('rainEase', null, 2); teamRadioSay(tr('Dež pojenja: kmalu bo samo še rosilo.'), 2, 'radioRainEase'); }
+    else if (k === 'dry') { showMsg(tr('DEŽ JE PONEHAL'), 'gold', 2.2); Comm.say('rainStop', null, 2); if (!race.vreme) Render.rainbow(true); if (box && P.ty.k === 'wet') toast(tr('Dež je ponehal: proga se suši, najprej na idealni liniji.'), 3800); }   // (the rain stopped: a rainbow over the land, by day)
   }
   const tyreName = (ty) => ty.k === 'wet' ? 'DEŽNE' : ({ S: 'MEHKE', M: 'SREDNJE', H: 'TRDE' })[ty.c] || 'SUHE';   // (the slicks by their compound, if the race has them)
   // the tyres on the HUD (the second row, at the left; a race with tyres: pits on the track): four dots as the wheels sit (front left, front
@@ -4706,10 +4747,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (!trd || !race.mk || !S.radio) return;
     teamRadioShow(dt);
     if (phase !== 'racing' || P.finished) return;
-    const pl = race.plan(P), W = race.wst, wx = W && W.wx;
-    // the weather on the radar: the rain a minute before it comes, or its end
-    if (wx && !trd.rain && Math.abs(wx.r1 - wx.r0) > 0.2 && race.time > wx.at - 60 && race.time < wx.at) {
-      trd.rain = true; const wet = wx.r1 > wx.r0;
+    const pl = race.plan(P), N = race.wxNext();
+    // the weather on the radar: the rain a minute before it comes, or its end (each turn of the plan once: trd.rain its time)
+    if (N && trd.rain !== N.t && race.time > N.t - 60 && race.time < N.t) {
+      trd.rain = N.t; const wet = N.wet;
       teamRadioSay(tr(wet ? 'Na radarju je dež: začel bo čez približno minuto.' : 'Na radarju se dež umika: kmalu bo ponehal.'), 2, wet ? 'radioRain' : 'radioRainStop');
     }
     const red = !!(race.fl && race.fl.red);   // (the red flag: no calls to the pits, the queue drives through them)
@@ -4869,6 +4910,43 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (w) pwFit();
   }
   let piInfo = null;
+  // a road over 10 km on »Changing« (race.vreme, js/vreme-urnik.js): the player's share of the race picks the weather and the time of day from
+  // the road's schedule (the same on every run): the storm's lightning, the rainbow, the hail and the snow; the early morning, the day, the
+  // evening and the night in the last 10 %. Every change long and soft (V.R, Core wxWide), in small steps (the light: Render.setTodK). The
+  // rain is the race's own plan (Core _wxShare)
+  function vremeStep() {
+    const V = race.vreme, P = race.player; if (!V || !P || race.state !== 'racing') return;
+    const f = vremeF(), k0 = V.todK; if (Math.abs(f - V.f) < 0.0002 && V.world === Render.world) return; V.f = f;
+    const w = vremeShow(V, f);
+    if (k0 < 0.3 && V.todK >= 0.3) { showMsg(tr('VEČER'), 'gold', 2); Comm.say('dusk', null, 1); }
+    if (k0 < 0.75 && V.todK >= 0.75) { showMsg(tr('PADA NOČ'), 'gold', 2.2); Comm.say('nightFall', null, 2); }
+    if (w.k === 'toca' && V.k !== 'toca' && phase === 'racing' && !P.finished) showMsg(tr('TOČA'), 'gold', 2.2);
+    V.k = w.k; V.w = w;   // (the piece under way, its rain, sky, storm, hail, snow: for the effects and the tests)
+    if (race.cold) { if (V.gk0 == null) V.gk0 = race.cold.gk; race.cold.gk = V.gk0 * VremeUrnik.grip(w); }   // (snow and hail on the road: its grip, Core _weather)
+  }
+  // (R: how wide this race's changes are; todK, dawn and its share dK, storm, bow: what the picture shows now, vremeShow)
+  const vremeNew = (U) => ({ U, R: Core.wxWide(vremeLen(), race.track.open, Core.wxPace(race.track)), f: -1, k: '', todK: -1, dawn: false, dK: -1, storm: null, bow: null, world: null });
+  const vremeLen = () => { const T = race.track; return T.open ? T.raceLen || T.len : race.laps * T.len; };
+  // the player's share of the race, 0..1 (a day with rain: Core's own, wst.f)
+  function vremeF() {
+    return race.wst.day ? race.wst.f : Core.clamp(Math.max(0, race.player.dist) / vremeLen(), 0, 1);
+  }
+  // the picture of the day V (race.vreme) at share f: the light, the storm, the rainbow, the falling hail and snow, the snow on the road; the
+  // race: vremeStep, a replay: rpWx at the share it was recorded at. The weather at f back
+  function vremeShow(V, f) {
+    const D = VremeUrnik.day(f, V.R), w = VremeUrnik.at(V.U, f, V.R);
+    if (V.world !== Render.world) { V.world = Render.world; V.storm = V.bow = null; }   // (another world or the same built again: the storm and the rainbow set anew)
+    if (D.dawn) {   // (the morning's light goes over into the day's by its share)
+      if (!V.dawn) { V.dawn = true; V.todK = -1; V.dK = 1; Render.setAtmos({ season: (Render.atmos || S).season, tod: 'dawn' }, true); }
+      if (Math.abs(D.dawnK - V.dK) >= 0.008 || D.dawnK === 1 && V.dK < 1) { V.dK = D.dawnK; Render.setTodK(0.5 * D.dawnK, true); }
+    }
+    else if (V.dawn || Math.abs(D.todK - V.todK) >= 0.004 || D.todK === 1 && V.todK < 1) { V.dawn = false; V.todK = D.todK; Render.setTodK(D.todK); }
+    const st = w.storm > 0.5; if (st !== V.storm) { V.storm = st; race.storm = st; Render.setStorm(st); }
+    const bw = w.bow > 0; if (bw !== V.bow) { V.bow = bw; Render.rainbow(bw); }
+    Render.setVreme(w);   // (the storm coming up, its far lightning, the leaves in the wind, the falling hail: render-vreme.js)
+    if (window.VremeUcinki) VremeUcinki.step(race, w);   // (the snow on the road and its tyre tracks, the hail's crack)
+    return w;
+  }
   // sector times on the HUD (Race._sectors: a circuit's TV sectors; Race._thirds elsewhere): the cells of the lap under way; purple: the
   // fastest of anyone (in qualifying: faster than every rival's lap so far), green: the player's best of this race, yellow: slower. The time
   // of sectors 1 and 2 also under the clock. The player's best sectors go to the track's records at the end (records.tracks[id].bestSec)
@@ -5857,7 +5935,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const best = P.lapTimes.length ? Math.min(...P.lapTimes) : NaN;
       setBest(best);
     }
-    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); engHUD(P); teamRadioHUD(dt, P); reactHUD(dt, P); if (school) schoolHUD();
+    wreckHUD(P); tyreHUD(P); fcHUD(P); flagHUD(P); twHUD(dt); fuelHUD(P); boxHUD(P); pitFightHUD(); fltHUD(P); engHUD(P); teamRadioHUD(dt, P); vremeStep(); reactHUD(dt, P); if (school) schoolHUD();
     if (!race.timeTrial) secHUD(P);
     if (race.drsLast) { const st = P.drs ? 'open' : P.drsA ? 'arm' : ''; if ($('h-drs').className !== st) $('h-drs').className = st; }
     // (the slipstream: no word on the screen any more, the user's; it works as ever, Core _tow)
@@ -7924,8 +8002,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, get chal() { return chal && Object.assign({}, chal); }, chalPack: (o) => packStr(JSON.stringify(o)),
         lp: { get on() { return !!LPX; }, get store() { return LPX ? lpS() : null; }, key: (id) => recKey(id), open: (z) => lpOpen(z), send: () => lpSend(), mine: () => LPX ? lpMine() : null, bound: (k) => LPX ? lpBound(k, true) : 0, friends: (id) => lpFriends(Core.TRACKS.find(d => d.id === id)) },   // (tests: Lestvica prijateljev)
         svet: { get on() { return svOk(); }, key: (id) => svKey(id), res: () => { svRes(); const e = $('res-svt'); return e && !e.classList.contains('off') ? e.textContent : ''; }, get race() { return race && race.sv ? Object.assign({}, race.sv) : null; }, world: (id, n) => svWorld(Core.TRACKS.find(d => d.id === id), n), join: () => svJoin(), erase: () => svErase(), report: (id, nm) => svReport(id, nm), nick: (n) => svNick(n), set: () => { svSet(); return $('svet-body').innerHTML; } },   // (tests: Svetovna lestvica)
-        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get champ() { return champ; }, kariera: () => MenuBridge.kariera(), karieraStanje: () => MenuBridge.karieraStanje(), karieraZacni: (d) => MenuBridge.karieraZacni(d), karieraStart: (id, d, c) => MenuBridge.karieraStart(id, d, c), karieraTece: (id) => !!(champ && champ.id === id && !champDone()), karieraTest: () => MenuBridge.karieraTest(), get karieraTestna() { return MenuBridge.karieraTestna; }, karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
-        now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get champ() { return champ; }, get replay() { return replay && { t: replay.t, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
+        get teamRadio() { return trd && { log: trd.log.slice(), cur: trd.cur && trd.cur.text }; }, get aiPit() { return aip.log.map(e => Object.assign({}, e)); }, get pitSwing() { return psw.log.map(e => Object.assign({}, e)); }, get pitOut() { return { on: !!pout.c, log: pout.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, get pitFight() { return { on: !!pfg.c, hb: pfg.hb, out: pfg.out, log: pfg.log.map(e => Object.assign({}, e, { txt: e.txt.slice() })) }; }, pitFightOpen, get pitExit() { return { hb: pxs.hb, log: pxs.log.map(e => Object.assign({}, e)) }; }, pitExitOpen, get pitTips() { return { seen: Object.assign({}, tipSeen), cur: tip.cur && tip.cur.id, log: tip.log.map(e => Object.assign({}, e)) }; }, set pitTipsSeen(o) { tipSeen = {}; for (const k in o) if (o[k] === 1) tipSeen[k] = 1; tipSave(); }, get hlv() { return { rec: hlRec && { mime: hlRec.mime, dur: hlRec.dur, w: hlRec.cv.width, h: hlRec.cv.height, lbl: hlRec.C.lbl, cap: hlRec.C.cap, t0: hlRec.C.t0, t1: hlRec.C.t1 }, vid: hlVid && { type: hlVid.type, name: hlVid.name, bytes: hlVid.blob.size, dur: hlVid.dur, wall: +hlVid.wall.toFixed(2), w: hlVid.w, h: hlVid.h, cap: hlVid.cap } }; }, set wxNext(v) { wxNext = v; }, weatherOf: (d) => weatherOf(d), get career() { return career; }, get champ() { return champ; }, kariera: () => MenuBridge.kariera(), karieraStanje: () => MenuBridge.karieraStanje(), karieraZacni: (d) => MenuBridge.karieraZacni(d), karieraStart: (id, d, c) => MenuBridge.karieraStart(id, d, c), karieraTece: (id) => !!(champ && champ.id === id && !champDone()), karieraTest: () => MenuBridge.karieraTest(), get karieraTestna() { return MenuBridge.karieraTestna; }, karieraAvti: () => MenuBridge.karieraAvti(), karieraBarve: () => MenuBridge.karieraBarve(), karieraAvto: (id, k) => MenuBridge.karieraAvto(id, k), karieraVreme: (id) => MenuBridge.karieraVreme(id), karieraIzid: (c) => MenuBridge.karieraIzid(c), get demoModel() { return demoM && demoM.id; }, get carOrder() { return ORDER.map(i => Core.MODELS[i].id); }, get ghost() { return ghPlay && { car: ghPlay.M.id, name: ghPlay.M.name, t: ghPlay.t, lap: ghPlay.lap }; },
+        now: () => Net.now(), set autoDrive(v) { autoDrive = !!v; }, set wxNext(v) { wxNext = v; }, get career() { return career; }, get champ() { return champ; }, get replay() { return replay && { t: replay.t, tl: replay.tl, t0: recd.frames[0][0], t1: replay.t1, i: replay.i, clk: replay.clk || 0, speed: replay.speed, play: replay.play, k: replay.k, cam: replay.cam, here: !!replay.here, mode: replay.mode, hl: replay.hl && { i: replay.hl.i, clips: replay.hl.clips.map(c => ({ t0: c.t0, t1: c.t1, k: c.k, lbl: c.lbl })) } }; }, get rpCount() { return rpCd ? rpCd.t : 0; }, get paused() { return paused; },
         get rpPit() { return recd && { log: (recd.pit || []).map(e => Object.assign({}, e)), cur: race.player.rpPit ? Object.assign({}, race.player.rpPit) : null }; }, get recMem() { return recd && { n: recd.n, frames: recd.frames.length, bytes: recd.bytes, extra: recd.xb, xs: recd.xs, ext: recd.ext && recd.ext.length, veh: recd.tf && recd.tf.length ? recd.tf[recd.tf.length - 1] && recd.tf[recd.tf.length - 1].nv : 0 }; },   // (the recording's size: tests/browser/posnetek-promet.test.mjs)
         set recCap(v) { REC_XB = v; },
         rpSeek(t) { if (replay) { replay.t = Core.clamp(t, recd.frames[0][0], replay.t1); Render.resetCam(); } },   // (tests: the player's pit stops as recorded and as the replay has them now; the replay at t s of the race)
