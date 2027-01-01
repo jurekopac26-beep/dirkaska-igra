@@ -43,10 +43,12 @@ const RUN = ([back]) => {
   }
   Render.scene.visible = true; return { end: { phase: g.phase, finished: P.finished, lap: P.lap, s: P.q.s, d: P.q.d, sp: P.speed, inPit: P.inPit, want: P.pitWant, time: g.race.time, tA }, hid, L, tags, menu, bad: bad.slice(0, 6), nbad: bad.length };
 };
+// (the fifth value: a race of its own. Aguascalientes: in race 7 a rival runs into the player's car as it brakes for the way in and spins it
+// round (1. 1. 2027, a field of other cars), so there is no stop to look at; the view is what this test measures, not the racing)
 const jobs = [];
-for (const j of [['sakhir', 844, 390], ['sakhir', 1600, 900], ['sakhir', 390, 844], ['spa', 844, 390], ['bathurst', 844, 390], ['buriram', 844, 390], ['rbring', 844, 390], ['riohondo', 844, 390], ['riohondo', 390, 844], ['aguascalientes', 844, 390], ['montreal', 390, 844], ['sakhir', 844, 390, 'cisterna']]) if (!ONLY || ONLY.includes(j[0])) jobs.push(j);
-const one = async ([track, w, h, car]) => {
-  const nm = `${track} ${w}x${h}${car ? ' ' + car : ''}`, { page, errors, ctx } = await openGame(browser, `${srv.base}/index.html?proga=${track}&t=1&seme=${SEME}${car ? '&avto=' + car : ''}`, { rivals: 21, quality: 'low', fuel: 1, tyres: 1 }, { width: w, height: h }, { touch: w < 1000, seed: SEME });
+for (const j of [['sakhir', 844, 390], ['sakhir', 1600, 900], ['sakhir', 390, 844], ['spa', 844, 390], ['bathurst', 844, 390], ['buriram', 844, 390], ['rbring', 844, 390], ['riohondo', 844, 390], ['riohondo', 390, 844], ['aguascalientes', 844, 390, null, 5], ['montreal', 390, 844], ['sakhir', 844, 390, 'cisterna']]) if (!ONLY || ONLY.includes(j[0])) jobs.push(j);
+const one = async ([track, w, h, car, own]) => {
+  const SD = +process.env.BOKSI_SEME || own || SEME, nm = `${track} ${w}x${h}${car ? ' ' + car : ''}`, { page, errors, ctx } = await openGame(browser, `${srv.base}/index.html?proga=${track}&t=1&seme=${SD}${car ? '&avto=' + car : ''}`, { rivals: 21, quality: 'low', fuel: 1, tyres: 1 }, { width: w, height: h }, { touch: w < 1000, seed: SD });
   try {
     await page.waitForFunction(() => window.__game.quick && window.__game.quick.done && (window.__game.pause(), true), null, { timeout: 240000 });
     if (car) ok(await page.evaluate(() => window.__game.race.player.m.id) === car, `${nm}: the car asked for`);

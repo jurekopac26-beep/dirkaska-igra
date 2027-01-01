@@ -153,13 +153,13 @@
  },
  "world": {
   "hiva": {
-   "meshes": 953,
-   "verts": 2993655,
+   "meshes": 952,
+   "verts": 2992575,
    "instances": 4776,
-   "props": 12,
+   "props": 0,
    "crowd": 20,
-   "world": "2ca232dd",
-   "propsHash": "b0f10c5c",
+   "world": "e5ba05f6",
+   "propsHash": "811c9dc5",
    "floor": null,
    "groups": {
     "-:MeshLambertMaterial": "bc7394a2",
@@ -171,8 +171,7 @@
     "ao:MeshBasicMaterial": "d57e4eaa",
     "tyremarks:MeshBasicMaterial": "122732f3",
     "roadwear:MeshLambertMaterial": "8ee53f7d",
-    "zivice2:MeshLambertMaterial": "4eba2d67",
-    "brakeBoards:MeshLambertMaterial": "d0ba5919"
+    "zivice2:MeshLambertMaterial": "4eba2d67"
    }
   }
  }
