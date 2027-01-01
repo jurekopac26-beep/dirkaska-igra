@@ -7162,6 +7162,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- events ---------------- */
   function onAction(act, el) {
     Sfx.resume(); Sfx.click();
+    const newRace = raceAgain;   // (every race started from here is on the track just driven: »Ponovi« and the qualifying's two buttons)
     switch (act) {
       case 'to-car': carFrom = 'title'; bg = 'show'; buildCarScreen(); showScreen('car'); break;
       case 'to-title': solaKar = false; if (mp) { Net.close(true); mp = null; } toTitle(); break;
@@ -7282,13 +7283,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       case 'comm-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test(); break;
       case 'eng-test': Comm.setSpeech(!!+S.sound); Comm.unlock(); Comm.test('eng'); break;   // (Glas inženirja: the engineer's voice)
       case 'start': if (zaklj(S.track)) break; if (S.control === 'tilt') enableTilt(true); Comm.unlock(); champRun = false; school = null; ensureTrack(S.track, startRace); break;
-      case 'quali-go': raceAgain(); break;   // (the grid qualifying gave)
-      case 'quali-skip': qual = null; raceAgain(); break;
+      case 'quali-go': newRace(); break;   // (the grid qualifying gave)
+      case 'quali-skip': qual = null; newRace(); break;
       case 'resume': resume(); break;
-      case 'over-again': if (race && race.chal) chalGo(); else raceAgain(race && race.quali ? 'quali' : undefined); break;   // (KONEC IGRE: the same race again, a championship's round too)
+      case 'over-again': if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else newRace(); break;   // (KONEC IGRE: the same race again, a championship's round too)
       case 'over-res': finishRace(); break;
       case 'restart': depoPosodi();   // (the depot's truck lent again)
-        if (race && race.chal) chalGo(); else if (race && race.quali) raceAgain('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else raceAgain(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
+        if (race && race.chal) chalGo(); else if (race && race.quali) newRace('quali'); else if (race && race.champ && (race.player.finished || race.isOut(race.player))) openChamp(); else newRace(); break;   // (qualifying: its lap again; a championship round already driven (or retired from) counts: on to the standings)
       case 'calibrate': Input.calibrate(); toast(tr('Sredina nagiba je nastavljena.')); break;
       case 'tilt-invert': S.tiltInvert = S.tiltInvert ? 0 : 1; save(); applySettings(); break;
       case 'fullscreen': goFullscreen(); break;
