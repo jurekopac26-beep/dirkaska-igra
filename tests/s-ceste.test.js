@@ -91,6 +91,10 @@ if (want('chapman')) {
   // the last sample of a drawn wall or rail holds where the line opens outwards (702, 1092, 1512, 1600, 2302 m right, 1600 m left)
   let ends = 0, drawn = 0; for (let si = 0; si < 2; si++) { const og = si ? T.ogr : T.ogl; if (og) for (let j = 0; j < T.N; j++) { const r0 = T0.rock[si][j]; if (og[j] >= 0 && r0 > 0 && r0 - (si ? T0.br[j] : T0.bl[j]) < 2.5) { drawn++; if (T.rock[si][j] !== r0) ends++; } } }
   check('chapman: every sample of a drawn wall or rail keeps its stopping line, the ends too', drawn > 500 && ends === 0, `${drawn} samples, ${ends} without`);
+  // the parked coach on the lay-by at 4268 to 4280 m on the right (a measured wall, js/data/s-ceste.js): def.behindWall goes by the track's own lines
+  const ib = T.idx(T.startS + 4274), eb = ride(T, G, { m: 4264, side: 1, turn: 1.25, v: 14, sec: 1.6 }), ec = ride(T, G, { m: 4270, side: 1, turn: 1.3, v: 12, sec: 2.5 });
+  check('chapman: the coach on the lay-by at 4274 m has a line; a car driven past its end is not put back for being behind it', T.rock[1][ib] - T.w > 10 && T.rock[1][ib] - T.w < 12.5 && !!T.rockB && !(T.rockB[1][ib] > 0) && eb.max > 13 && !(eb.put && eb.pPut < 14.5), `line ${f1(T.rock[1][ib] - T.w)} m; ` + txt(eb));
+  check('chapman: a car driven at the coach is stopped by it', !!ec.wall && ec.wall.past > 8 && ec.max < 12 && !ec.put, txt(ec));
   // setGround(null): all as before
   T.setGround(null);
   check('chapman: with the ground taken away the stopping lines are the track\'s own again', !T.offG && !T.rock0 && !T.offH && g1 >= 0 && T.rock[gs][g1] === T0.rock[gs][g1] && T.rock[gs][g1] > 0);

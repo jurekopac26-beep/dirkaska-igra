@@ -1487,7 +1487,7 @@ const Core = (function () {
     // own lines do not know (js/data/s-ceste.js, made by tools/s-ceste-ovire.js: houses and walls farther out than those lines were measured,
     // up to where the car may now go; own: without them, for that tool's measuring)
     setGround(G, own) {
-      if (this.rock0) { this.rock = this.rock0; this.rock0 = null; }
+      if (this.rock0) { this.rock = this.rock0; this.rock0 = null; } this.rockB = null;
       this.offG = G && this.unf && this.unf[0] >= 10 && this.hasElev && !this.free ? G : null;
       const N = this.N, H = this.hill, K = this.offK = this.offG && OFF_OLD[this.def.id] ? new Uint8Array(N) : null;
       if (K && OFF_OLD[this.def.id]) for (const o of OFF_OLD[this.def.id]) for (let i = this.idx(this.startS + o[0]), e = this.idx(this.startS + o[1]); i <= e; i++) K[i] |= o[2] > 0 ? 2 : 1;
@@ -1502,6 +1502,7 @@ const Core = (function () {
         for (let i = 0; i < N; i++) { const a = A[i]; if (a > 0 && (a - b[i] < 0.45 || K && K[i] & (si ? 2 : 1) || on && (on[i] || on[i ? i - 1 : this.open ? 0 : N - 1] || on[i < N - 1 ? i + 1 : this.open ? i : 0]) || og && og[i] >= 0 && a - b[i] < 2.5 || G(this.px[i] + this.nx[i] * sg * a, this.pz[i] + this.nz[i] * sg * a) - this.hy[i] < OFF_CUT)) B[i] = a; }
         return B; });
       const D = !own && typeof S_CESTE_DATA !== 'undefined' && S_CESTE_DATA.proge[this.def.id];
+      if (D && D.n === N && this.def.behindWall) this.rockB = this.rock.map(B => B.slice());   // (def.behindWall goes by the lines before these: a car may drive round a house's end)
       if (D && D.n === N) for (const [sd, i0, v] of D.c) { const B = this.rock[sd > 0 ? 1 : 0]; for (let u = 0; u < v.length; u++) { const i = i0 + u, a = v[u] / 10; if (i < N && !(B[i] > 0 && B[i] < a)) B[i] = a; } }
     }
     // The solid round things beside the road that the world draws and no barrier line knows (js/data/ovire.js, made by tools/trki/ovire.js): the
@@ -10652,7 +10653,7 @@ const Core = (function () {
       const leg = ex > 0 && (T.unf[3] ? otherLeg(T, c, q, T.unf[3]) : nw && far > 10 && otherLeg(T, c, q, OFF_LEG));   // (inside a hairpin, about to be nearer to its other leg: back at once, no short cut up or down the slope between the legs)
       let back = false; const e = T.ledge ? T.ledge[sd > 0 ? 1 : 0][q.i] : 0, a = e > 0 ? c.h - T.hd[q.i] : 0;   // (e: the top of a sheer wall, Track.ledge; its outermost wheel is about 0.3 of the car's length and 0.45 of its width from its middle)
       if (leg || past || c.offE || (nw ? far > OFF_FAR : far > T.unf[0]) || (e > 0 && Math.abs(q.d) + 0.3 * c.m.len * Math.abs(Math.sin(a)) + 0.45 * c.m.wid * Math.abs(Math.cos(a)) > e)
-        || (T.def.behindWall && T.rock && T.rock[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - T.rock[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
+        || (T.def.behindWall && T.rock && (T.rockB || T.rock)[sd > 0 ? 1 : 0][q.i] > 0 && Math.abs(q.d) - (T.rockB || T.rock)[sd > 0 ? 1 : 0][q.i] > T.def.behindWall)) {   // (def.behindWall: or whose middle is more than that behind what is drawn, Track.rock: the ground falls away behind Santo Antão's walls)
         c.offT = (c.offT || 0) + dt; if (leg || (nw && far > OFF_FAR) || c.offT >= T.unf[1]) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); back = true; } }
       else if (c.offT) c.offT = 0;
       if (nw && far > OFF_WARN && !back) { c.offC = (c.offC || 0) + dt; if (c.offC >= OFF_CNT) { c.offT = 0; if (c.offC) c.offC = 0; c.offN = (c.offN || 0) + 1; this.rescue(c); } }   // (P22: the countdown runs; back within OFF_WARN it stops)
