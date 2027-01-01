@@ -35,6 +35,12 @@
    da ograja drseči avto zavira tako kot prej. Beton, gume in bale: kot prej (ob betonu bi avto s 7° nato obstal ob njem, gume bi
    manj zavirale). V oknu po udarcu (spodaj) velja ves zasuk ob vsaki snovi in v obeh fizikah.
 
+   Plazenje (K1862, 31. 12. 2026): avto, ki z nosom 20–30° v betonu ali gumah (v novi fiziki ob vsaki ograji) skoraj stoji, s polnim
+   plinom in ravnim volanom ni speljal ali je speljal šele po 7 s: 0,3 zasuka nosu ni obrnilo, zato se je videl zataknjen v ograjo. Sila
+   ograje nos od nje obrne, dokler kot ni strm (do okoli 50° pri trenju plazenja 0,25). Zato po T_POLNO s dotika, ko dotikališče drsi
+   pod V_NIC m/s, velja ves zasuk (PL.zas) ob vsaki snovi in v obeh fizikah, do V_POLNO zvezno manj. Prvi dotik, udarec in drsenje pri
+   hitrosti so do zadnje števke taki kot prej; pri 60–90° avto še vedno obstane, voznik zapelje vzvratno (samodejnega sproščanja ni).
+
    Odhod po udarcu (nadgradnja trkov 25. 12. 2026): avto, ki je brez volana s 5–30° zadel ograjo, je ob njej ostal (klasična fizika pri
    60 km/h ob vsaki snovi in kotu, nova skoraj vedno) ali jo je zapustil komaj 1–2° od nje (jeklo pri 100 km/h). Izpis po korakih:
    udarec nosu da avtu zasuk in hitrost od ograje, vožnja pa oboje v 60–150 ms izniči. Klasična: krmilni zakon zasuka ustavlja vrtenje
@@ -92,8 +98,15 @@ var TRKI_DRSENJE = (function () {
   function mu(c, sn, mu0, v) { var u = delez(c); if (u > 0 && v != null) u *= hitrost(v); return u > 0 ? mu0 + (TABELA[vrsta(sn)].mu - mu0) * u : mu0; }
   // -> množitelj praga udarca (KC.wall.v0) za avto, ki že drsi ob ograji: 1 ob prvem dotiku, do K_PRAG pri polnem drsenju
   function prag(c) { return 1 + (K_PRAG - 1) * delez(c); }
-  // -> delež zasuka iz ročice, ki ga naslonjeni vogal da avtu: w (jedro, CSK.wallYaw), ob jeklu zas; v ustaljenem drsenju pri hitrosti spet w
-  function zasuk(c, sn, v, w) { if (c.ogd && c.ogd.t > 0) return w + (OD.zas - w) * okno(c); if (c.phys === 'nova') return w; var z = TABELA[vrsta(sn)].zas; return z > w ? z - (z - w) * delez(c) * hitrost(v) : w; }
+  // -> delež zasuka iz ročice, ki ga naslonjeni vogal da avtu: w (jedro, CSK.wallYaw), ob jeklu zas, pri plazenju PL.zas; v ustaljenem drsenju pri
+  // hitrosti spet w
+  var PL = { zas: 1 };
+  function zasuk(c, sn, v, w) {
+    if (c.ogd && c.ogd.t > 0) return w + (OD.zas - w) * okno(c);
+    var u = delez(c), z = c.phys === 'nova' ? 0 : TABELA[vrsta(sn)].zas;
+    if (z > w) return z - (z - w) * u * hitrost(v);
+    return PL.zas > w ? w + (PL.zas - w) * u * (1 - hitrost(v)) : w;
+  }
   // en korak stanja: stik = avto se je v tem koraku naslonil na ograjo (jedro kliče samo, če se je, ali če stanje že obstaja)
   function korak(c, stik, dt) {
     var h = dt > 0 ? dt : DT0, t = c.ogrT > 0 ? c.ogrT : 0;
@@ -145,5 +158,5 @@ var TRKI_DRSENJE = (function () {
     var Ff = -M.mass * A * (1 - OD.st) * (b / L) * sat((vt + a * c.w - OD.vol * s * vl) / vr), Fr = -M.mass * A * (1 + OD.st) * (a / L) * sat((vt - b * c.w) / vr);
     o.F = Ff + Fr; o.w = (a * Ff - b * Fr) / c.I * dt;
   }
-  return { odhod: OD, udarec: udarec, stik: stik, rep: rep, tek: tek, okno: okno, vozi: vozi, gume: gume, tabela: TABELA, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, zasuk: zasuk, korak: korak };
+  return { odhod: OD, udarec: udarec, stik: stik, rep: rep, tek: tek, okno: okno, vozi: vozi, gume: gume, tabela: TABELA, plaz: PL, kot: KOT, T_POLNO: T_POLNO, T_PUSTI: T_PUSTI, K_PRAG: K_PRAG, V_NIC: V_NIC, V_POLNO: V_POLNO, vrsta: vrsta, delez: delez, hitrost: hitrost, mu: mu, prag: prag, zasuk: zasuk, korak: korak };
 })();
