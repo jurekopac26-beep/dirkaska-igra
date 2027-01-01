@@ -780,15 +780,17 @@ ${rim ? `		float bB = smoothstep( 0.3, 1.4, bgF.x ) * bgF.y * smoothstep( 0.32, 
 		G = normalize( cross( dFdx( P ), dFdy( P ) ) );
 	#endif
 		q = mix( q, ${rim ? 'bY < 0.85 ? q + bC.xz * 0.25 * bY : ' : ''}vec2( abs( G.x ) > abs( G.z ) ? P.z : P.x, P.y * 1.15 ) * 0.25 + ( lo.a - 0.5 ) * 0.2, step( abs( G.y ) + ( md.a - 0.5 ) * 0.22, 0.77 ) );   // (a steep bank's turf laid on its face, not drawn out down it from above)
-${few || mid ? '' : `		vec4 a = texture2D( bgT, q );
+${few ? '' : `		float bz = 1.0 - smoothstep( 0.006, 0.014, gl_FragCoord.w );   // (from 70 to 170 m the broad patches of the turf's 4 m picture go and its grain stays, on SREDNJA it only grows fainter, without another read: in the longer view they stood in a grid)
+`}${few || mid ? '' : `		vec4 a = texture2D( bgT, q );
 `}		vec2 rk = mix( vec2( mix( P.x, P.z + 1.9, kx ), P.y + P.x * 0.2 + P.z * 0.11 ), P.xz, step( 0.5, tp ) );   // (the layers: planes that dip one way, so that they run on round a corner, in broad folds)
 		rk.y += 0.6 * sin( P.x * 0.19 + P.z * 0.13 + P.y * 0.23 ) + 0.17 * sin( P.z * 0.61 - P.x * 0.43 + P.y * 0.3 );
 ${few ? `		float up = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );
 		vec4 a = texture2D( bgT, mix( q, rk * 0.2, up ) ), s = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
 ` : `		float uq = step( 0.5, max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp ) );   // (one read: the face's large beds, or the turf again a little towards the sun)
-${mid ? `		vec4 a = texture2D( bgT, mix( q, rk * 0.2, uq ) ), s = a, b = a, S = vec4( 0.35, 0.29, 0.54, 0.5 );
+		bz *= 1.0 - uq;
+${mid ? `		vec4 S = vec4( 0.35, 0.29, 0.54, 0.5 ), a = mix( texture2D( bgT, mix( q, rk * 0.2, uq ) ), S, 0.55 * bz ), s = a, b = a;
 ` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
-		vec4 s = texture2D( bgT, rk * 0.2 ), b = texture2D( bgT, mix( q + sl, rb, uq ) ), S = mix( vec4( 0.35, 0.29, 0.54, 0.5 ), b, uq );
+		vec4 s = texture2D( bgT, rk * 0.2 ), b = texture2D( bgT, mix( q + sl, rb, uq ), 2.4 * bz ), S = mix( vec4( 0.35, 0.29, 0.54, 0.5 ), b, uq ); a += ( S - b ) * bz;
 `}`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.4, 0.62, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.4, 0.38, 0.325 ), 0.85 * bgW * g ); }
 		float dry = clamp( ( md.a - 0.5 ) * 0.8 + ( lo.a - 0.5 ) * 1.0 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
 		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.86, fc ), kg = mix( 1.54, 0.12, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) ) * ( 1.0 - bgW )${own ? ' * step( 0.5, bgD )' : ''}`};
@@ -805,7 +807,7 @@ ${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 
 		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ${own ? 'mix( vec3( 0.98, 1.0, 1.02 ), vec3( 1.0 ), by ) * mix( 1.0, ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb ), 0.56 + 0.44 * by )' : '( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb )'};
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
-		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
+		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, max( uq, bz ) );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
 		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) * ( 0.5 + 0.5 * by ) );' : ''} `}bgR *= 1.0 - sn;
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = bgC = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
