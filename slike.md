@@ -53,3 +53,14 @@ Zgoraj prej (potrjena lasnica in zima), spodaj zdaj.
 - `k2-obala-2240m.jpg`: ulica in podporni zid z oboki ob pristanišču, prej travnato pobočje.
 - `k2-obala-2300m.jpg`: isti zid in stavbe ob ulici.
 - `k2-obala-2300m-noc-dez.jpg`: isto mesto ponoči v dežju.
+
+## Grafika, 3. krog
+
+Zgoraj prej (2. krog), spodaj zdaj.
+
+- `k3-portier-1330m.jpg`: notranja stran ovinka; med krakoma proge stoji stavba, prej prazen tlak.
+- `k3-portier-1380m.jpg`: Portier; stavba, mostna ploščad in klančina, prej šotori na ravnem tlaku.
+- `k3-portier-1440m-noc-dez.jpg`: mostna ploščad ob izhodu iz ovinka ponoči v dežju.
+- `k3-nabrezje-2900m.jpg`: dolga stavba ob morju in zid z oboki, prej travnat klanec.
+- `k3-nabrezje-2940m.jpg`: ulica nad progo na opornem zidu, prej na klancu.
+- `k3-krizisce-2995m.jpg`: križišče pod Skalo; ulice so na pravi višini, ena gre v predor, prej koničast kamnit klin.
