@@ -250,7 +250,11 @@
     return seen.size - K3W.zid;
   };
   /* the bushes and the pines' crowns (js/world-chapman.js: pMat, 'chPlant'): smooth lumps of a few faces. The painted fynbos laid over them where the colour is a
-     plant's (not the boulders, the stones, the trunks and the flowers), and the lump's outline eaten away between its clumps. No vertices, one read. */
+     plant's (not the boulders, the stones, the trunks and the flowers), and the lump's outline eaten away between its clumps. No vertices, two reads:
+     farther off the leaves run together into one plain green, there the painting stands for the boughs, at nearly three times its size.
+     js/render-svetloba.js lifts whatever is darker than its FLOOR to it, point by point: a dark bush's leaves and gaps all lay under it and came out as
+     one smooth green ball (1. 1. 2027). So the bush is lifted as a whole, by its colour times LF, and the painting over LF goes on after that
+     (on NIZKA, which has no floor, the two make the same as before). LF: the painting's mean, set by eye so that a bush is as bright as it was. */
   const leaves = (out, K3W) => {
     const seen = new Set();
     out.root.traverse((o) => {
@@ -261,10 +265,11 @@
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvK3n.xyz = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;')
           .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_COLOR\nvK3n.w = smoothstep( 1.1, 1.24, vColor.g / max( vColor.b, 0.01 ) ) * smoothstep( 0.86, 0.96, vColor.g / max( vColor.r, 0.01 ) );\n#else\nvK3n.w = 0.0;\n#endif');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vK3n; uniform sampler2D k3Fy;')
-          .replace('#include <color_fragment>', ['#include <color_fragment>', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 a = texture2D( k3Fy, q / 5.2 ).rgb * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
-            '  vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; float h = dot( a, vec3( 0.3, 0.5, 0.2 ) ), u = 1.0 / ( 1.0 + 0.7 * max( h - 0.8, 0.0 ) ); a *= u; h *= u;',   // (the painting's brightest leaves held back: times the sun and the bush's own green they came out lime yellow)
+          .replace('#include <color_fragment>', ['#include <color_fragment>\nvec3 k3Lf = vec3( 1.0 );', '{ vec3 m = abs( vK3n.xyz ); vec2 q = m.y > max( m.x, m.z ) * 0.8 ? vOuW.xz : m.x > m.z ? vOuW.zy : vOuW.xy; vec3 v = ( vec4( - viewMatrix[ 3 ].xyz, 0.0 ) * viewMatrix ).xyz - vOuW; vec3 a = mix( texture2D( k3Fy, q / 5.2 ).rgb, texture2D( k3Fy, q / 14.3 ).rgb, 0.8 * smoothstep( 14.0, 42.0, length( v ) ) ) * 2.0; if ( vK3n.w > 0.01 ) {',   // (read before the condition: inside it the card's choice of the picture's size is undefined at its edge, the same frame could come out two ways)
+            '  float h = dot( a, vec3( 0.3, 0.5, 0.2 ) ), u = 1.0 / ( 1.0 + 0.7 * max( h - 0.8, 0.0 ) ); a *= u; h *= u;',   // (the painting's brightest leaves held back: times the sun and the bush's own green they came out lime yellow)
             '  if ( dot( normalize( vK3n.xyz ), normalize( v ) ) < 0.6 * vK3n.w * ( 1.0 - smoothstep( 0.35, 0.95, h ) ) ) discard;',
-            '  diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( 0.45 + 0.62 * h ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ), vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ); } }'].join('\n'));
+            '  k3Lf = mix( vec3( 1.0 ), mix( vec3( h ), a, 0.6 ) * ( 0.45 + 0.62 * h ) * ( 0.72 + 0.5 * clamp( vK3n.y, 0.0, 1.0 ) ) / LF, vK3n.w ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.55, 0.15 ) ) ), 0.18 * vK3n.w ) * mix( 1.0, LF, vK3n.w ); } }'].join('\n').replace( /LF/g, '0.62' ) )
+          .replace('#include <lightmap_fragment>', 'diffuseColor.rgb *= k3Lf;\n#include <lightmap_fragment>');
       };
       mat.customProgramCacheKey = () => 'ouCutK3'; mat.needsUpdate = true;
     });
