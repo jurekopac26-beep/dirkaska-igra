@@ -43,7 +43,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     medals: { cs: [159, 166, 179], wet: { cs: [191, 201, 216] }, winter: { cs: [185, 195, 209], wet: { cs: [230, 241, 259] } } },
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; a
     // summer tourist road: cars and campers, very many motorbikes, a few coaches, hardly any trucks
-    traffic: { mix: [0.5, 0.17, 0.04, 0.27, 0.02], bike: 2200 },
+    traffic: { mix: [0.77, 0.17, 0.04, 0, 0.02], bike: 2200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICE', band: '#1d3f7a', text: '#f4f6f0' }, escTo: 'Do jezera',   // (and the results of an escape: 'Do jezera v ...')
     // the course flyover before a fresh start (Render.pkFly, as on Pikes Peak): its captions, [metres after the start line (-1: the finish), name]

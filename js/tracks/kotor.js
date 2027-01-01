@@ -43,7 +43,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     // the traffic of the open road (the duel, the run from the police): [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; the
     // summer road up from the bay: cars (many hired), the vans and the tourists' minibuses and coaches up to Lovćen and back, motorbikes, no
     // lorries on the narrow hairpins, and a few cyclists on the climb
-    traffic: { mix: [0.6, 0.14, 0.06, 0.2, 0], bike: 1200 },
+    traffic: { mix: [0.8, 0.14, 0.06, 0, 0], bike: 1200 },
     // the police of the run (their patrol cars: the label on the band along both sides, its colour, the text's): generic, no agency's name or badge
     police: { label: 'POLICIJA', band: '#1d3f8a', text: '#f4f6f0' }, escTo: 'Na vrh serpentin',   // (and the results of an escape: 'Na vrh serpentin v ...')
     // the course flyover before a fresh time trial (Render.pkFly; [metres after the start line (-1: the finish), caption]): the two viewpoints over the bay

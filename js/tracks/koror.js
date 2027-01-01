@@ -42,7 +42,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
     maxRivals: 90,   // the most rivals the menu's Opponents gives a race here (game.js rivSet; tests/rivals-n.test.js): the ~190 m of road past the line
     // the traffic of the open road: [car, van, bus, motorbike, truck] and a cyclist every so many metres each way; Palau: cars and pick-ups
     // above all, minibuses, lorries from the docks, few motorbikes and buses
-    traffic: { mix: [0.58, 0.2, 0.06, 0.04, 0.12], bike: 4000 },
+    traffic: { mix: [0.62, 0.2, 0.06, 0, 0.12], bike: 4000 },
     police: { label: 'POLICE', band: '#1d3f8a', text: '#ffffff' }, escTo: 'Do Kororja',
     // the course flyover before a fresh time trial (Render.pkFly, as on Pikes Peak and Katu-Jaryk): its captions, [metres after the start line
     // (-1: the finish), name]: the bridge, the causeways over the lagoon, the mangroves in the shallows and the wooded hill above the town

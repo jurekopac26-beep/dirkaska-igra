@@ -96,7 +96,8 @@ for (const phys of ['nova', 'cs']) {
   // za avto pred njim ali za njim; tu je izklopljeno. Tik pred tramvajem, ki vozi, pa ostane vklopljeno
   if (TRAM) {
     const o = { opts: { numAI: 1, playerGrid: 2, traffic: true } };
-    const tram = (r, ok) => { const N = r.tf.trams; for (let k = 0; k < 120 * 240; k++) { N.step(1 / 120); for (const t of N.trams) if (t.on && t.v > 6) for (const v of t.B) if (!v.off && ok(v, t, mesto(r.track, v.s))) return v; } throw new Error('v 240 s ni tramvaja na cesti'); };
+    const tram = (r, ok) => { const N = r.tf.trams; for (const v of r.tf.veh) if (!v.tram) v.off = true;   // (tu vozijo samo tramvaji: promet, ki med iskanjem stoji, bi jih ustavil)
+      for (let k = 0; k < 120 * 240; k++) { N.step(1 / 120); for (const t of N.trams) if (t.on && t.v > 6) for (const v of t.B) if (!v.off && ok(v, t, mesto(r.track, v.s))) return v; } throw new Error('v 240 s ni tramvaja na cesti'); };
     zaseden('na mestu je tramvaj', 'zurich', o, (r, P) => { const v = tram(r, (v, t, m) => v === t.B[v.dir > 0 ? 6 : 0] && Math.abs(v.d - m) < 0.8); r.tf.trams.aside = () => null; postavi(r, P, v.s, 0); });
     const p = par(prizor('zurich', o, (r, P) => {   // (čelo tramvaja, ki pelje naravnost proti običajnemu mestu 4 m pred njim)
       const T = r.track, s = (v) => v.s + v.dir * (v.len / 2 + P.m.len / 2 + 4), v = tram(r, (v, t) => { const i = T.idx(s(v)), m = T.rl[i] * 0.5, x = T.px[i] + T.nx[i] * m - v.x, z = T.pz[i] + T.nz[i] * m - v.z; return v === t.B[0] && !r.tf.trams.px.some(p => !p.tf) && Math.abs(x * Math.sin(v.h) - z * Math.cos(v.h)) < 1.2; });

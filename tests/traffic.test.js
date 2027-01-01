@@ -55,8 +55,8 @@ const orig = Math.random;
     d.tf && d.cars.length === 2 && d.cars.filter(c => c.isPlayer).length === 1 && !race.tf && !tt.tf && !demo.tf && !circ.tf, `${d.cars.length} cars, ${d.tf ? d.tf.veh.length : 0} vehicles, ${d.tf ? d.tf.ped.length : 0} people`);
   const tf = d.tf, up = tf.veh.filter(v => v.dir > 0), dn = tf.veh.filter(v => v.dir < 0), kinds = [0, 1, 2, 3, 4].map(k => tf.veh.filter(v => v.kind === k).length);
   const sides = tf.veh.every(v => v.kind === 4 ? Math.abs(v.d - v.dir * (T.w - 0.7)) < 0.01 : v.d * v.dir > 1.5 && Math.abs(v.d) < T.w - 0.8);
-  check('the traffic: vehicles both ways (uphill on the right half, downhill on the left), cars, vans, buses, motorbikes, cyclists at the edge of their side',
-    up.length >= 25 && dn.length >= 25 && kinds.every(k => k > 0) && sides, `${up.length} up, ${dn.length} down; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, bicycles ${kinds[4]}`);
+  check('the traffic: vehicles both ways (uphill on the right half, downhill on the left), cars, vans, buses, no motorbikes (P24), cyclists at the edge of their side',
+    up.length >= 25 && dn.length >= 25 && kinds.every((k, i) => i === 3 ? k === 0 : k > 0) && sides, `${up.length} up, ${dn.length} down; cars ${kinds[0]}, vans ${kinds[1]}, buses ${kinds[2]}, motorbikes ${kinds[3]}, bicycles ${kinds[4]}`);
   const walkers = tf.ped.filter(p => p.st === 'walk' && !p.hike), onWalk = walkers.every(p => Math.abs(p.d) > T.w + 0.3), stops = tf.ped.filter(p => p.st === 'stop').length, hikers = tf.ped.filter(p => p.hike).length;
   check('the people: walkers on the sidewalks (off the asphalt), people at the bus stops, hikers by the huts; the zebra crossings',
     walkers.length >= 60 && onWalk && stops >= 12 && hikers >= 20 && tf.zeb.length === 5, `${walkers.length} on the sidewalks, ${stops} at the bus stops, ${hikers} hikers, ${tf.zeb.length} zebras`);
@@ -152,9 +152,9 @@ const orig = Math.random;
   const r2 = duel({}), tf2 = r2.tf, P2 = r2.player, q = tf2.ped.find(x => x.st === 'walk' && !x.hike && !x.grp && x.s - T.startS > 300 && x.s - T.startS < 900);
   q.st = 'cross'; q.t = 0; q.d = 1.2; q.dT = -T.w - 1; q.a0 = q.a1 = q.s; tf2._pedPose(q);
   put(r2, q.s - T.startS - 55, 0.2, 20);
-  let hit = false, side = 0;
-  for (let k = 0; k < 120 * 3; k++) { P2.inThr = 0.3; P2.inBrk = 0; P2.inSteer = 0; P2.steer = 0; r2.step(DT); if (q.st === 'hit' || q.st === 'dead') hit = true; if (q.st === 'flee' && !side) side = q.fsd; }
-  check('someone crossing the road with a car coming at them runs out of its path, to their side of its line, and is not hit', side === 1 && !hit && q.d > 0.2 + 1.3,
+  let hit = false, side = 0, own = 0;   // (own: the side of the car's line they were on when they began to run)
+  for (let k = 0; k < 120 * 3; k++) { P2.inThr = 0.3; P2.inBrk = 0; P2.inSteer = 0; P2.steer = 0; r2.step(DT); if (q.st === 'hit' || q.st === 'dead') hit = true; if (q.st === 'flee' && !side) { side = q.fsd; own = Math.sign(q.d - P2.q.d); } }
+  check('someone crossing the road with a car coming at them runs out of its path, to their side of its line, and is not hit', side !== 0 && side === own && !hit && (q.d - 0.2) * side > 1.3,
     `ran to ${q.d.toFixed(1)} m (the car at 0.2 m), way ${side}, ${hit ? 'hit' : 'not hit'}`);
 }
 

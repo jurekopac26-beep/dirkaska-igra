@@ -300,7 +300,9 @@ var Tramvaj = (function () {
         if (Z.s1 > Z.s0) { s0 = Math.min(Math.max(s0, Z.s0), Z.s1); s1 = Math.max(Math.min(s1, Z.s1), s0); } }
       if (t.go) sweep(t.go, nx); if (any) put('pa', 0);
       const h = t.go || (t.shut > 0 ? r.hold.find(q => q.u > t.u - 1) : null); if (!h) return;
-      if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (any) put('pt', 1);
+      if (any) { s0 += 2.5; s1 -= 2.5; } sweep(h, 1e9); if (!any) return;
+      // where it ends up in a lane, all of that lane is its own till its tail is in: nobody squeezes past along the edge beside it
+      const ie = Math.min(r.len - 1, h.to + 3); if (r.K[ie] === 1) { const w = T.wS(r.I[ie] * T.ds); if (r.O[ie] < 0) d0 = Math.min(d0, -w); else d1 = Math.max(d1, w); } put('pt', 1);
     }
   }
   // ---- the tram's shape, the same for the ones that drive (js/render.js) and the ones that stand at their stops (js/world-zurich.js) ----
