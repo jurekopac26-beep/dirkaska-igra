@@ -59,3 +59,16 @@ Pari:
 Za odločitev: v notranjosti ovala manjkata dva odseka notranje proge iz OpenStreetMap (417 m čez prostor ob boksih in približno 100 m na sredini).
 - A (na slikah, priporočeno): ostane, kot je.
 - B: odseka se narišeta; pri prvem je treba spremeniti tudi tla ob boksih.
+
+# Tla po odločitvi uporabnika (1. 1.): toplejša rjava zemlja in malo več suhe trave
+
+Datoteke `tla-…`. »Prej« je stanje pred popravkom tal (commit 2e767990), »potem« je popravek (commit 40895f87); ista mesta, ista kamera, suh dan, 1280 × 720. Mreža, sence, asfalt in rob ceste so potrjeni in niso spremenjeni.
+
+Kaj je drugače povsod: zemlja je toplo rjava brez sivo vijoličnega tona (tudi na NIZKI in v senci), v lisah je malo več suhe trave, notranje ceste so malo temnejše in se od tal bolj ločijo.
+
+Pari:
+- 290 m: `tla-0290-prej.jpg`, `tla-0290-potem.jpg`: rjava zemlja z lisami suhe trave, notranja cesta se loči od tal.
+- 640 m: `tla-0640-prej.jpg`, `tla-0640-potem.jpg`: ista zemlja ob ravnini in za ogrado.
+- 880 m: `tla-0880-prej.jpg`, `tla-0880-potem.jpg`: zemlja z lisami suhe trave na obeh straneh, tudi v senci dreves ostane rjava.
+- 1200 m: `tla-1200-prej.jpg`, `tla-1200-potem.jpg`: dvorišče za boksi in tla ob tribuni; beton za zidom je brez rožnatega tona.
+- 290 m, NIZKA: `tla-nizka-0290-prej.jpg`, `tla-nizka-0290-potem.jpg`: tudi na NIZKI brez sivo vijoličnega tona.
