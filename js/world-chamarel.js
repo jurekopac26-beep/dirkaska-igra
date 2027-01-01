@@ -400,6 +400,7 @@
     const f = API.vrLCf(x, z, 1) + 0.6 * API.vrLCf(x, z, 2), e = clamp((dd - 0.6) / 2.6, 0, 1), a = PP.n2(x * 0.16 + 5, z * 0.16 - 9), b = PP.n2(x * 0.035 - 3, z * 0.035 + 14), k = clamp(f * 1.15, 0, 1) * e;
     if (k > 0) { const g = clamp(a * 1.3 - 0.2, 0, 1), F = [0.25 - 0.08 * g, 0.21 + 0.03 * g, 0.13 - 0.03 * g], q = 0.82 * k; for (let j = 0; j < 3; j++) C[j] += (F[j] * (0.86 + b * 0.3) - C[j]) * q; }
     const o = (1 - k) * clamp(a * 0.7 + b * 0.8 - 0.4, 0, 1) * 0.75; if (o > 0) { const l = (C[0] + C[1]) * 0.5; C[0] += (l * 1.12 - C[0]) * o; C[1] += (l * 1.02 - C[1]) * o; C[2] += (l * 0.6 - C[2]) * o * 0.5; }
+    const t = dd < 80 ? clamp((caSlope(x, z) - 0.62) / 0.5, 0, 1) * e * 0.85 : 0; if (t > 0) { const m = ramp(0.5, 0.68, PP.n2(x * 0.11 + 31, z * 0.11 - 17)), G = [0.2 + 0.11 * m, 0.225 + 0.025 * m, 0.115 + 0.065 * m]; for (let j = 0; j < 3; j++) C[j] += (G[j] * (0.88 + b * 0.24) - C[j]) * t; }
   };
 
   /* ---- the verges (def's barrier stands wide of the road): mown by the asphalt over three quarters of the way to the barrier (the user's choice, 23. 12. 2026: a wider strip; half before), tall grass over the outer quarter up to the barrier and past it,
@@ -409,19 +410,30 @@
      its colour near grey: the greens stay in the ground's own colours, and on the whole it does not change them (it is laid on divided by its mean); in its alpha wide soft
      patches. No file: drawn here ---- */
   const TURF = 4;
+  // the channels ch of the picture D (S x S points) divided by their mean round each point (E x E cells, smooth between them): what is lighter or darker over more than a cell
+  // would show again and again, TURF metres apart, as bands across the verge
+  const even = (D, S, E, ch) => {
+    const q = S / E, W = new Float64Array(E * E); let all = 0;
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) { let v = 0; for (const c of ch) v += D[k + c]; W[(j / q | 0) * E + (i / q | 0)] += v; all += v / E / E; }
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) {
+      const x = (i + 0.5) / q - 0.5 + E, y = (j + 0.5) / q - 0.5 + E, a = x % 1, b = y % 1, i0 = (x | 0) % E, i1 = (i0 + 1) % E, j0 = (y | 0) % E * E, j1 = (j0 + E) % (E * E);
+      const m = all / ((W[j0 + i0] * (1 - a) + W[j0 + i1] * a) * (1 - b) + (W[j1 + i0] * (1 - a) + W[j1 + i1] * a) * b); for (const c of ch) D[k + c] = Math.min(255, D[k + c] * m + 0.5);
+    }
+  };
   let turfT = null, turfM = null;
   function turfTex() {
     const S = LOD.tier === 0 ? 256 : 512; if (turfT && turfT.image.width === S) return turfT;
-    const D = new Uint8Array(S * S * 4), R = rng(8301), put = pen(D, S, S / 512, 0.42, 0.72), B = [0, 0, 512, 512], wide = lattice(8302, 3, 3), fine = lattice(8303, 9, 9), hg = lattice(8304, 5, 5), n = 1500, sum = [0, 0, 0];
-    for (let k = 0; k < D.length; k += 4) { D[k] = 82; D[k + 1] = 78; D[k + 2] = 56; D[k + 3] = 255; }
+    const D = new Uint8Array(S * S * 4), R = rng(8301), put = pen(D, S, S / 512, 0.42, 0.72), B = [0, 0, 512, 512], wide = lattice(8302, 7, 6), fine = lattice(8303, 13, 11), hg = lattice(8304, 9, 9), n = 1600, sum = [0, 0, 0];
+    for (let k = 0; k < D.length; k += 4) { D[k] = 80; D[k + 1] = 79; D[k + 2] = 56; D[k + 3] = 255; }
     for (let i = 0; i < n; i++) {   // (a later tuft stands over the earlier ones and is lighter; m blades round its middle)
-      const x = R() * 512, y = R() * 512, r = (13 + 15 * R()) * (0.7 + 0.65 * hg(x / 512, y / 512)), dry = R() < 0.12 ? 0.07 + R() * 0.12 : R() * 0.05, c = (0.46 + 0.48 * i / n) * (0.78 + R() * 0.44), m = 7 + Math.floor(R() * 6), a0 = R() * TAU;
+      const x = (i * 0.7548776662 + R() * 0.03) % 1 * 512, y = (i * 0.5698402910 + R() * 0.03) % 1 * 512, r = (13 + 15 * R()) * (0.82 + 0.4 * hg(x / 512, y / 512)), dry = R() < 0.12 ? 0.07 + R() * 0.12 : R() * 0.05, c = (0.46 + 0.48 * i / n) * (0.78 + R() * 0.44), m = 7 + Math.floor(R() * 6), a0 = R() * TAU;
       for (let j = 0; j < m; j++) {
         const a = a0 + TAU * (j + R() * 0.8) / m, l = r * (0.65 + R() * 0.55), wd = 1.15 + R() * 0.75, be = (R() - 0.5) * r * 0.5, lt = c * (0.86 + R() * 0.28), ye = dry + (R() < 0.06 ? 0.08 : 0);
         for (const X of x < 40 ? [x, x + 512] : x > 472 ? [x, x - 512] : [x]) for (const Y of y < 40 ? [y, y + 512] : y > 472 ? [y, y - 512] : [y]) put(B, X, Y, a, l, wd, lt, ye, be);
       }
     }
-    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) { D[k + 3] = 255 * (0.6 * wide(i / S, j / S) + 0.4 * fine(i / S, j / S)); for (let c = 0; c < 3; c++) sum[c] += D[k + c]; }
+    for (let j = 0, k = 0; j < S; j++) for (let i = 0; i < S; i++, k += 4) D[k + 3] = 255 * (0.55 * wide(i / S, j / S) + 0.45 * fine(i / S, j / S));
+    for (const E of [8, 8]) even(D, S, E, [0, 1, 2]); even(D, S, 4, [3]); for (let k = 0; k < D.length; k += 4) for (let c = 0; c < 3; c++) sum[c] += D[k + c];
     turfM = sum.map(v => v / (S * S * 255));
     return API.ownRnd(() => { const t = turfT = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = LOD.tier ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; t.anisotropy = LOD.tier ? 4 : 1; t.needsUpdate = true; return t; });
   }
@@ -430,8 +442,9 @@
   const LITE = ['#include <project_vertex>', '{ vec2 caP = uv * 10.0; float caA = caP.x * 0.31 + 1.7 * sin( caP.y * 0.17 ), caB = caP.y * 0.37 + 1.3 * sin( caP.x * 0.21 ); vCaT = vec2( 0.5 + 0.21 * ( sin( caA ) + sin( caB ) ), 0.6 * smoothstep( 70.0, 210.0, - mvPosition.z ) ); }'].join('\n');
   function turf(root, out, tMat, st) {
     const tex = turfTex(), grit = API.vrGritTex(), U = { value: tex }, d = grit.image.getContext('2d').getImageData(0, 0, grit.image.width, grit.image.height).data, k = 10 / TURF, f = (v) => v.toFixed(4); let g = 0; for (let i = 0; i < d.length; i += 4) g += d[i]; g /= d.length / 4 * 255; out.ownTex.push(tex);
-    const part = [(LOD.tier > 1 ? 'vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y ); ' : '') + 'vec4 caG4 = texture2D( caTurf, vUv * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
+    const part = (uv) => [(LOD.tier > 1 ? 'vec2 caQ = vec2( 0.83 * vUv.x - 0.56 * vUv.y, 0.56 * vUv.x + 0.83 * vUv.y ); ' : '') + 'vec4 caG4 = texture2D( caTurf, ' + uv + ' * ' + f(k) + ', -0.3 ); float caM = vCaT.x, caF = 0.45 * caG4.a + 0.55 * caM, caW = smoothstep( -0.03, 0.05, vColor.g - vColor.r );',   // (one read for four; the wide patches and how far off it is, where its repeat fades, by the vertices: LITE)
       'vec3 caG = mix( caG4.rgb * vec3( ' + turfM.map(v => f(g / v)).join(', ') + ' ), vec3( ' + f(g) + ' ), vCaT.y );'].concat('caG *= ( 0.8 + 0.4 * caF ) * mix( vec3( 1.04, 1.0, 0.86 ), vec3( 0.93, 1.0, 0.99 ), caM );').join('\n');
+    const side = 'vec2 caTv = vUv;\n#if __VERSION__ >= 300\nvec3 caTp = vec3( vUv.x, vPkY * 0.1, vUv.y ), caTn = abs( cross( dFdx( caTp ), dFdy( caTp ) ) );\ncaTv = mix( vUv, vec2( mix( vUv.x, vUv.y, step( caTn.z, caTn.x ) ), caTp.y ), step( 1.4 * caTn.y, max( caTn.x, caTn.z ) ) * step( vCaL.y, 0.05 ) * ( 1.0 - pkSc ) );\n#endif\n';   // (a slope steeper than about 54 degrees: from the side its triangle looks to; from above the grass would be drawn out into streaks down it)
     const lay = (m, name, fn) => { const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.uniforms.caTurf = U; if (LOD.tier) sixTaps(sh); sh.fragmentShader = fn(sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caTurf;\nvarying vec2 vCaT;')); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCaT;').replace('#include <project_vertex>', LITE); }; const mid = 'T' + LOD.tier + '|'; m.customProgramCacheKey = () => mid + name + key; m.needsUpdate = true; };
     const seen = new Set(); root.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshLambertMaterial && m.map === grit) seen.add(m); }); st.turf = seen.size;
     const cliff = new Map();   // where the verge breaks off steeply it is the cut's own rock, not grass: those triangles are drawn with the ground's material, a mesh for every 150 m
@@ -446,11 +459,11 @@
       if (hit) C.needsUpdate = true; if (off) (ix || P).needsUpdate = true;
     });
     for (const L of cliff.values()) API.ownRnd(() => {
-      const b = new THREE.BufferGeometry(), put = (k, n, f) => b.setAttribute(k, new THREE.Float32BufferAttribute(L.flatMap(f), n)); put('position', 3, v => v.slice(0, 3)); put('normal', 3, v => v.slice(3)); put('color', 3, () => [0.45, 0.4, 0.33]); put('uv', 2, v => [v[0] / 10, -v[2] / 10]); put('steep', 1, () => 0.99);
+      const b = new THREE.BufferGeometry(), put = (k, n, f) => b.setAttribute(k, new THREE.Float32BufferAttribute(L.flatMap(f), n)); put('position', 3, v => v.slice(0, 3)); put('normal', 3, v => v.slice(3)); put('color', 3, v => { const e = ramp(0.42, 0.62, PP.n2(v[0] * 0.21 + 3, v[2] * 0.21 - 8)); return [0.2 + 0.11 * e, 0.225 + 0.025 * e, 0.115 + 0.065 * e]; }); put('uv', 2, v => [v[0] / 10, -v[2] / 10]); put('steep', 1, () => 0.99);
       const o = new THREE.Mesh(b, tMat); o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); st.cliff = (st.cliff || 0) + L.length;
     });
-    seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part + '\ndiffuseColor.rgb *= ' + 'caW > 0.99 ? caG : mix( texture2D( map, vUv ).rgb, caG, caW );')));
-    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + part + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\ndiffuseColor.rgb *= mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW );'));
+    seen.forEach((m) => lay(m, 'caTurf|', (s) => s.replace('#include <map_fragment>', part('vUv') + '\ndiffuseColor.rgb *= ' + 'caW > 0.99 ? caG : mix( texture2D( map, vUv ).rgb, caG, caW );')));
+    lay(tMat, 'caTurfGround|', (s) => s.replace('#include <color_fragment>', '#include <color_fragment>\n' + side + part('caTv') + '\ncaW *= ( 1.0 - pkSc ) * ( 1.0 - smoothstep( 0.08, 0.45, pkSt ) );\nfloat caLe = smoothstep( 0.38, 0.62, caG4.a + ( caM - 0.5 ) * 0.5 + ( caG4.g * ' + f(1 / turfM[1]) + ' - 1.0 ) * 0.5 );\ndiffuseColor.rgb *= mix( mix( vec3( ' + f(g) + ' ), caG, 0.45 + 0.55 * caW ), caG * mix( vec3( 1.12, 0.97, 0.76 ), vec3( 0.92, 1.1, 0.76 ), caLe ), 0.85 * ( 1.0 - caW ) * ( 1.0 - pkSc ) );'));
     root.traverse((o) => { if (o.isMesh && (o.material === tMat || seen.has(o.material)) && !o.renderOrder) o.renderOrder = 1; });   // (the ground after the trees, the houses and the cars on it: what they hide is not coloured first)
   }
 
@@ -827,7 +840,7 @@
     return (matT = picture(S, S, (u, v, c) => {
       const [x, y] = way(u, v), on = (x, y) => 1 - ramp(0.86, 1.06, Math.abs(x) / 0.3 + Math.abs(y) / 0.2), plate = on(x, y), dark = Math.max(on(x - 0.03, y + 0.07), 1 - ramp(0.1, 0.4, Math.hypot(x, y * 1.3))) * 0.45, nut = 1 - ramp(0.03, 0.05, Math.hypot(x, y));
       const w = wide(u, v), l = (0.42 + 0.58 * Math.min(1.5, L[n])) * (1 - 0.6 * O[n]) * (0.76 + 0.32 * a(u, v) + 0.16 * b(u, v)) * (0.88 + 0.24 * w) * (1 - dark) + 0.05 * wire(u, v), s = 1 - 0.65 * nut + (y - x) * 0.4; n++;
-      const q = [0.56 + (w - 0.5) * 0.06, 0.475 + (w - 0.5) * 0.02, 0.265 - (w - 0.5) * 0.05]; for (let k = 0; k < 3; k++) c[k] = l * q[k] + (s * [1, 0.99, 0.96][k] - l * q[k]) * plate;
+      const q = [0.51 + (w - 0.5) * 0.06, 0.435 + (w - 0.5) * 0.03, 0.315 - (w - 0.5) * 0.03]; for (let k = 0; k < 3; k++) c[k] = l * q[k] + (s * [1, 0.99, 0.96][k] - l * q[k]) * plate;
     }));
   }
   function gabionTex() {   // 4 x 2 m of baskets, each 2 x 1 m, set like bricks: broken basalt of 12 to 25 cm behind the wire, dark between the stones
@@ -851,7 +864,7 @@
   // SREDNJA's have it (`aniso`), and there textureGrad alone would keep the look, for up to 15 % more of the frame's time: its look-ups stay plain)
   const GRAD = '\n#if __VERSION__ >= 300\nfloat caLv( vec2 s, vec2 x, vec2 y ) { x *= s; y *= s; return 0.5 * log2( max( max( dot( x, x ), dot( y, y ) ), 1e-12 ) ); }\n#define caTg( s, p, x, y ) textureLod( s, p, caLv( vec2( textureSize( s, 0 ) ), x, y ) - 0.6 )\n#define caDx( v ) dFdx( v )\n#define caDy( v ) dFdy( v )\n#else\n#define caTg( s, p, x, y ) texture2D( s, p, -0.6 )\n#define caDx( v ) ( v )\n#define caDy( v ) ( v )\n#endif';
   const rockLite = (k, y, aniso) => ['#include <color_fragment>',
-    'float caK = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt );',
+    'float caSt = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt ), caK = vCaL.y < 0.05 ? caSt * smoothstep( 0.78, 1.0, pkSt + ( 0.5 - caF ) * 0.6 ) : caSt;',
     // (how fast the places in the pictures change from one pixel to the next: taken before the conditions, as at their edges the neighbouring pixels have none, and the picture's level would be undefined there)
     ...(aniso ? [] : ['vec4 caP = vec4( vUv, vPkY, vCaL.x ), caPx = caDx( caP ), caPy = caDy( caP );']),
     'if ( caK > 0.0 ) {',
@@ -860,7 +873,7 @@
     aniso ? '  vec3 caP = vec3( vUv.x * 10.0, vPkY, vUv.y * -10.0 ); caN = normalize( caN + 3.0 * normalize( cross( dFdx( caP ), dFdy( caP ) ) ) );'
       : '  caN = normalize( caN + 3.0 * normalize( cross( caPx.xzy * vec3( 10.0, 1.0, -10.0 ), caPy.xzy * vec3( 10.0, 1.0, -10.0 ) ) ) );',
     '  #endif',
-    '  float caT = step( 0.25, vCaL.y ) * step( 1.01, vSteep ) * step( vSteep, 1.11 ), caV = 0.6 * caF + 0.4 * caM; vec3 caC;',
+    '  float caT = step( 0.4, vCaL.y ) * step( 1.01, vSteep ) * step( vSteep, 1.11 ), caV = 0.6 * caF + 0.4 * caM; vec3 caC;',
     aniso ? '  vec2 caA = mix( mix( vec2( vUv.x * ' + k + ', vPkY * ' + y + ' ), vec2( vUv.y * ' + k + ' + 0.37, vPkY * ' + y + ' ), step( abs( caN.z ), abs( caN.x ) ) ), vUv * ' + k + ' + 0.61, step( 0.58, caN.y ) );'   // (the side it is laid on from: mixed, not chosen, or the points along the conditions' edges take their mip from a neighbour that never chose)
       : '  float caS = step( abs( caN.z ), abs( caN.x ) ), caU = step( 0.58, caN.y ); vec4 caQ = vec4( ' + k + ', ' + k + ', ' + y + ', 1.0 ), caQx = caPx * caQ, caQy = caPy * caQ; caQ *= caP;' + '\n' +   // (the side it is laid on from, or from above)
       '  #define caSide( q, o ) mix( vec2( mix( q.x, q.y + 0.37 * o, caS ), q.z ), q.xy + 0.61 * o, caU )',
@@ -871,10 +884,10 @@
       : '    if ( caT > 0.0 ) { vec2 caE = vec2( 1.0 / ' + COLS.toFixed(1) + ', 1.0 ); caC = caTg( caCols, caQ.wz * caE, caQx.wz * caE, caQy.wz * caE ).rgb * 0.97; caK = smoothstep( 0.2, 0.75, caK ); }',
     aniso ? '    else { caC = texture2D( caRock, caA, -0.6 ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }'
       : '    else { caC = caTg( caRock, caSide( caQ, 1.0 ), caSide( caQx, 0.0 ), caSide( caQy, 0.0 ) ).rgb; caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) ); caC *= 0.76 + 0.46 * caM; }',
-    '    float caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 );',
-    '    caC = mix( caC, vec3( 0.5, 0.4, 0.27 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
-    '    vec3 caO = mix( vec3( 0.46, 0.37, 0.24 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.58, 0.74, 0.45 * caM + 0.55 * caF ) );',
-    '    caC = mix( caC, caO, 0.9 * step( 1.0, vSteep ) * smoothstep( 0.5, 0.74, caN.y + ( caV - 0.5 ) * 0.7 ) );',
+    '    float caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 ), caWe = step( 0.2, vCaL.y ) * step( vCaL.y, 0.4 ), caOv = vCaL.y < 0.2 ? 0.25 : 0.14 * caWe;',   // (caWe: the weathered layer over a cut's columns; caOv: more grass there and on the lumps)
+    '    caC = mix( caC, vec3( 0.43, 0.35, 0.245 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
+    '    vec3 caO = mix( vec3( 0.4, 0.32, 0.22 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.58, 0.74, 0.45 * caM + 0.55 * caF + caOv ) );',
+    '    caC = mix( caC, caO, 0.9 * max( step( 1.0, vSteep ), caWe ) * smoothstep( 0.5, 0.74, caN.y + ( caV - 0.5 ) * 0.7 + 0.2 * caWe ) );',
     '  }',
     '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.82, caK );',
     '}'];
@@ -886,7 +899,7 @@
       base.call(tMat, sh, r); sh.fragmentShader = gritLite(sh.fragmentShader); sh.uniforms.caRock = U; sh.uniforms.caCols = cols; sh.uniforms.caMat = mat;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 caL;\nvarying vec2 vCaL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCaL = caL;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D caRock, caCols, caMat;\nvarying vec2 vCaL;' + (lite && !LOD.tier ? GRAD : '')).replace('#include <color_fragment>', (lite ? rockLite(k, y, LOD.tier > 0) : ['#include <color_fragment>',
-        'float caK = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt );',
+        'float caSt = ( 1.0 - pkSc ) * smoothstep( 0.02, 0.5, pkSt ), caK = vCaL.y < 0.05 ? caSt * smoothstep( 0.78, 1.0, pkSt + ( 0.5 - caF ) * 0.6 ) : caSt;',
         'if ( caK > 0.0 ) {',
         '  vec3 caN = ( vec4( vPkN, 0.0 ) * viewMatrix ).xyz;',
         '  #if __VERSION__ >= 300',   // (the side it is laid on from is the triangle's own, not the smoothed light's: no streaks where a steep triangle has a flat neighbour)
@@ -894,8 +907,9 @@
         '  #endif',
         '  float caX = step( abs( caN.z ), abs( caN.x ) ), caUp = step( 0.58, caN.y );',   // (one read from the side the ground faces most, not a blend of three: a condition round a read does not spare it on every computer)
         '  vec2 caA = mix( vec2( mix( vUv.x * ' + k + ', vUv.y * ' + k + ' + 0.37, caX ), vPkY * ' + y + ' ), vUv * ' + k + ' + 0.61, caUp );',
-        '  float caT = step( 0.25, vCaL.y ) * smoothstep( 1.005, 1.015, vSteep ) * ( 1.0 - smoothstep( 1.06, 1.16, vSteep ) );',   // (the columns of a cut, below)
+        '  float caT = step( 0.4, vCaL.y ) * smoothstep( 1.005, 1.015, vSteep ) * ( 1.0 - smoothstep( 1.06, 1.16, vSteep ) );',   // (the columns of a cut, below)
         '  float caD = 1.0 - smoothstep( 45.0, 70.0, 1.0 / gl_FragCoord.w ), caV = texture2D( caRock, caQ * 2.7 + 0.2 ).a, caZ = clamp( vSteep * 2.2 - 2.2, 0.0, 1.0 ); vec3 caC = vec3( 0.0 );',   // caD: how near (the relief further off is smaller than a pixel); caZ: 1 at the foot of a flow, on the ledge of the one below (faces())
+        '  float caWe = step( 0.2, vCaL.y ) * step( vCaL.y, 0.4 ), caOv = vCaL.y < 0.2 ? 0.25 : 0.06 * caWe;',   // caWe: the weathered layer over a cut's columns; caOv: more grass there and on the lumps
         '  if ( caT >= 1.0 || vCaL.y > 0.75 ) caK = smoothstep( 0.2, 0.75, caK ); else {',   // (the plain rock not where the columns or the mat hide it)
         '  vec4 caC4 = texture2D( caRock, caA, -0.6 ); caC = caC4.rgb;',
         '  caK = smoothstep( 0.2, 0.75, caK + ( caC.r - 0.42 ) * 0.7 * ( 1.0 - caK ) );',
@@ -914,12 +928,12 @@
         '    #endif',
         '    caC = mix( caC, caJ.rgb * caH * ( 0.72 + 0.5 * caV ), caT );',
         '  }',
-        '  caC = mix( caC, vec3( 0.5, 0.4, 0.27 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
-        '  vec3 caO = mix( vec3( 0.46, 0.37, 0.24 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.42, 0.54, 0.45 * caM + 0.55 * caF + ( caV - 0.5 ) * 0.35 ) );',   // (what lies on a ledge: washed-down earth, and grass where it has taken hold)
-        '  caC = mix( caC, caO, 0.9 * step( 1.0, vSteep ) * smoothstep( 0.5, 0.74, caN.y + ( caV - 0.5 ) * 0.7 ) );',
+        '  caC = mix( caC, vec3( 0.43, 0.35, 0.245 ) * ( 0.35 + 1.15 * caV ), 0.85 * smoothstep( 0.42, 0.7, caZ + ( caV - 0.5 ) * 0.9 ) * smoothstep( 0.4, 0.55, caM ) );',
+        '  vec3 caO = mix( vec3( 0.4, 0.32, 0.22 ) * ( 0.3 + 1.3 * caV ), vec3( 0.29, 0.325, 0.165 ) * 1.08 * caG, smoothstep( 0.42, 0.54, 0.45 * caM + 0.55 * caF + ( caV - 0.5 ) * 0.35 + caOv ) );',   // (what lies on a ledge: washed-down earth, and grass where it has taken hold)
+        '  caC = mix( caC, caO, 0.9 * max( step( 1.0, vSteep ), caWe ) * smoothstep( 0.5, 0.74, caN.y + ( caV - 0.5 ) * 0.7 + 0.2 * caWe ) );',
         '  if ( vCaL.y > 0.75 ) caC = texture2D( caMat, vec2( vCaL.x, vPkY * 1.15 ) / ' + MESH.toFixed(1) + ', -0.6 ).rgb * 1.7;',
         '  diffuseColor.rgb = mix( diffuseColor.rgb, caC * 0.82, caK );',
-        '}']).join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + 'if ( caK > 0.0 ) {\nfloat caS = smoothstep( 0.0, 1.0, reflectedLight.directDiffuse.g / max( reflectedLight.indirectDiffuse.g, 0.001 ) ); reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * max( 0.0, ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).y ) * vec3( 0.47, 0.43, 0.41 ) * ( 1.0 - 0.5 * caS ) * caK * diffuseColor.rgb;\n}');   // (a face in the shade still has the sunlit ground before it, which throws light back; less of it under rain clouds, hardly any from the low evening sun)
+        '}']).join('\n')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + 'float caBo = vCaL.y < 0.05 ? caSt : caK;\nif ( caBo > 0.0 ) {\nfloat caS = smoothstep( 0.0, 1.0, reflectedLight.directDiffuse.g / max( reflectedLight.indirectDiffuse.g, 0.001 ) ); reflectedLight.indirectDiffuse += directionalLights[ 0 ].color * max( 0.0, ( vec4( directionalLights[ 0 ].direction, 0.0 ) * viewMatrix ).y ) * vec3( 0.47, 0.43, 0.41 ) * ( 1.0 - 0.5 * caS ) * caBo * diffuseColor.rgb;\n}');   // (a face in the shade still has the sunlit ground before it, which throws light back; less of it under rain clouds, hardly any from the low evening sun)
     };
     tMat.customProgramCacheKey = () => lite ? 'pkGroundRockLo' + LOD.tier : 'pkGroundRock'; return n;
   }
@@ -1231,9 +1245,9 @@
       for (let c = 0; c <= total; c++) {
         const a = Math.floor(c / m), t = c / m - a, a1 = Math.min(n - 1, a + 1), on = (L) => L[a] + (L[a1] - L[a]) * t, of = (L) => L[i0 + a] + (L[i0 + a1] - L[i0 + a]) * t;
         const px = of(T.px), pz = of(T.pz), nx = of(T.nx) * sd, nz = of(T.nz) * sd, hy = of(T.hy), f = on(foot), e = on(end), u = (s0 + c / m * ds) / 200, col = [], g = (o) => caGround(px + nx * o, pz + nz * o) - hy;
-        const H = on(high) * (0.84 + 0.32 * A(u, 0.1)), lift = ramp(0, 14, Math.min(c, total - c) / m * ds), y0 = g(f) - 0.5, up = Math.max(0.3, H - y0), gE = g(e), s = s0 + c / m * ds, under = sd === MAT[0] && s > MAT[1] && s < MAT[2] ? 1 : 0.5, X = px + nx * f, Z = pz + nz * f; let top = f - 0.9;
+        const H = on(high) * (0.84 + 0.32 * A(u, 0.1)), lift = ramp(0, 14, Math.min(c, total - c) / m * ds), y0 = g(f) - 0.5, up = Math.max(0.3, H - y0), gE = g(e), s = s0 + c / m * ds, under = sd === MAT[0] && s > MAT[1] && s < MAT[2] ? 1 : 0.5, X = px + nx * f, Z = pz + nz * f; let top = f - 0.9, over = 0;
         if (last) al -= sd * Math.hypot(X - last[0], Z - last[1]); last = [X, Z];
-        const put = (o, y, k, cl) => { const q = g(o) - 0.4; col.push({ p: [px + nx * o, hy + q + (y - q) * lift, pz + nz * o], c: cl, k, a: al, w: under }); };   // (at a cut's ends it sinks under the ground)
+        const put = (o, y, k, cl) => { const q = g(o) - 0.4; col.push({ p: [px + nx * o, hy + q + (y - q) * lift, pz + nz * o], c: cl, k, a: al, w: over && under < 1 ? 0.3 : under }); };   // (at a cut's ends it sinks under the ground)
         // a wall of columns, a ledge on it and the weathered rock above leaning back, earth washed down to the foot: as in the photo of ~850 to 930 m (see columnTex(); that the other cuts of this road look the same is assumed)
         const big = Math.min(1, H / 3), l = clamp(0.4 + 0.5 * ramp(0.2, 0.8, A(u, 0.31)) + (J[(Math.floor(s / 2.3) + 517) & 1023] - 0.5) * 0.34, 0.28, 0.95), d1 = (0.12 + 1.3 * Math.max(0, A(u * 3 % 1, 0.13) - 0.3)) * big, d2 = up * (1 - l) * (0.5 + 0.4 * A(u, 0.77)), flat = sd === MAT[0] ? ramp(MAT[1] - 3, MAT[1], s) * (1 - ramp(MAT[2], MAT[2] + 3, s)) : 0;
         const pile = 0.3 + (0.25 + 0.85 * A(u * 2 % 1, 0.9)) * big, foot0 = (out(0, s) * 0.75 + (B(u, 0.3) - 0.5) * 0.5) * big, at = (v, back, b) => {   // [how far back the face lies the share v of its height up, how high that is]
@@ -1243,7 +1257,7 @@
         const v0 = Math.min(0.3, (0.5 + pile) / up), base = at(v0, 0, 0), spread = f - 0.2 - 0.7 * A(u * 2 % 1, 0.9) * (1 - flat * 0.6), ledge = 0.05 + d1 + foot0 * 0.5;
         put(top = Math.max(f - 0.9, spread), g(top) - 0.15, 1.3, EARTH); if (!lo) row(base, 1.3); row(base, 1.02);
         if (!lo) for (const q of [1, 2]) row(at(v0 + (l - 0.01 - v0) * q / 3, 0, 0), 1.02);
-        row(at(l - 0.01, 0, 0), 1.02); row(at(l + 0.015, ledge, 1), 1.47); if (!lo) row(at((1 + l) / 2, ledge + d2 / 2, 1), 1.25); row(at(1, ledge + d2, 1), 0.75, half);
+        row(at(l - 0.01, 0, 0), 1.02); over = 1; row(at(l + 0.015, ledge, 1), 1.47); if (!lo) row(at((1 + l) / 2, ledge + d2 / 2, 1), 1.25); row(at(1, ledge + d2, 1), 0.75, half);
         for (const q of [0.1, 0.34, 0.66, 1]) { const o = top + (e - top) * q; put(o, q === 1 ? gE - 0.4 : Math.max(g(o) + 0.12, H + (gE - 0.35 - H) * q + (A(u, 0.5 + q * 0.3) - 0.5) * 0.7 * (1 - q)), q < 0.2 ? 0.2 : 0, SOD); }
         M.push(col); D.push([-nx, 1, -nz]);
         if (lift > 0.4 && H > 0.9 && c % m === 0) above.push([i0 + a, sd, s, col[V].p, col[V + 3].p, e]);
@@ -1260,7 +1274,7 @@
       const turn = R() * TAU, wide = 1 + R() * 0.5, h = r * (0.45 + R() * 0.4), first = [], M = [];
       for (let c = 0; c <= nc; c++) M.push(c === nc ? M[0] : up.map((a, q) => {
         const b = turn + c / nc * TAU, k = (q ? 1 : 1.12) * cut(Math.cos(b) * Math.cos(a), Math.sin(a), Math.sin(b) * Math.cos(a)) * (1 + R() * 0.12), u = Math.cos(b) * Math.cos(a) * r * wide * k, v = Math.sin(b) * Math.cos(a) * r * k, cs = Math.cos(turn), sn = Math.sin(turn), X = x + u * cs - v * sn, Z = z + u * sn + v * cs, Y = y + Math.sin(a) * h * (0.35 + k * 0.72);
-        return { p: [X, q ? Y : sits ? y - 0.3 : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 && r > 1 ? MOSS : BOULD, k: r > 1 && !sits ? 1.001 : 0.99 };   // (over 1: earth and grass on what lies flat)
+        return { p: [X, q ? Y : sits ? y - 0.3 : Math.min(Y, caGround(X, Z) - 0.4), Z], c: q > up.length - 3 && r > 1 ? MOSS : BOULD, k: r > 1 && !sits ? 1.001 : 0.99, w: 0.1 };   // (over 1: earth and grass on what lies flat)
       }));
       net(M, (c, p) => [p[0] - x, p[1] - y + r, p[2] - z], () => 'c' + (near < 0 ? Math.floor(x / 120) + ',' + Math.floor(z / 120) : Math.floor((near * ds - T.startS) / 80)), true); st.crags++;
     };
