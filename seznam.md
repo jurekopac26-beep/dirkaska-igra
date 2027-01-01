@@ -145,4 +145,18 @@ Vir: `nedokoncane.md` na veji `koordinacija/nedokoncane-0101`.
 3. N3: telefon, polne sence in zapomnjena nižja raven, PR #1877 `telefon/sence-svet` (najprej primerjaj z #2063 in main)
 4. N4: optimizacije 16 prog, PR #2063 `zbirna/svezenj-p2-skupna-koda` (prenos po delih)
 
-Čaka na uporabnika: ostanki grafike za avtom (PR #1585), hot lap (PR #1191).
+
+## Dodano ob 3.55 (usmeritve na tabli)
+
+| naloga | veja | vsebina |
+|---|---|---|
+| P3i | `kariera/vsebina-P3c-0101` | dela seja P3c do P3h: brezplačna 1. stopnja s 7 dogodki, števec zvezdic šteje vse |
+| P28 | `sola/trki-P28-0101` | avtošola, `js/sola/`; čaka na mesto, uskladi s P12 |
+| P29 | `meni/temne-ceste-P29-0101` | peti gumb samo za temne ceste, `js/menu.js`; čaka na mesto |
+| kotor | veja proge | od 20 m pred ciljem levo in za ciljem nizek zidec na isti črti namesto nevidne meje |
+| chamarel | veja proge | gledalci pri CP4 za ograjo |
+| portomoniz | veja proge | majhni predmeti se zbijejo in razbijejo po tabeli P11, jeklene ograje ostanejo trdne |
+| monaco | veja proge | 1265 m: ograja 8,8 m, cesta po OSM (možnost C) |
+
+Tianmen, črno-beli bloki: že narejeno v krog16 (K1877). Starejše delo (#1191, #1585): danes ne.
+Vrstni red ob prostem mestu: P17, P20, P21, P25, P28, P29, P6, P7, P8, P10, N1 do N4, nato proge in motorji.
