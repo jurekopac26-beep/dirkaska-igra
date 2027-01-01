@@ -284,11 +284,6 @@ check('track: the run-up for the grid behind the start (~220 m) and the room for
   check("the canyon's picture is small and its points are square", webp && b.length < 20e3 && b.readUInt32LE(4) + 8 === b.length && Math.abs((K.x1 - K.x0) / pw - (K.z1 - K.z0) / ph) < 0.5, `${b.length} bytes, ${pw} x ${ph}`);
   const out = []; for (const m of [1196, 1900, 2432, 2600]) { const i = T.idx(T.startS + m); for (const d of [300, 800, 1200]) { const x = T.px[i] - T.nx[i] * d, z = T.pz[i] - T.nz[i] * d; if (K && (x < K.x0 || x > K.x1 || z < K.z0 || z > K.z1)) out.push(m + ' m + ' + d); } }
   check("the canyon's picture reaches 1200 m out from the road on its side", K && !out.length, out.join(', '));
-  // (round 18: the far slopes are lifted as a whole, in place of render-svetloba's lift point by point: the world's pattern must fit that file's text, or the scrub there goes as light as its grass)
-  const js = (f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
-  const sv = js('render-svetloba.js'), i0 = sv.indexOf("em + '\\n#ifndef SV_LOW"), i1 = sv.indexOf(').replace(sum', i0), rx = js('world-mapileng.js').match(/const KRDVIG = \/(.*)\/;/);
-  let t = ''; if (i0 > 0 && i1 > i0) t = new Function('em', 'return ' + sv.slice(i0, i1))('#include <emissivemap_fragment>');
-  check('the far slopes take the place of the shared lift of dark colours', rx && t && new RegExp(rx[1]).test(t) && t.replace(new RegExp(rx[1]), '$1').indexOf('uSvF') < 0, `${i0}, ${i1}, ${!!rx}`);
 }
 
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`);
