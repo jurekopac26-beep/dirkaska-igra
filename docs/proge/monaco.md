@@ -317,7 +317,7 @@ Primerjava z OpenStreetMap je pokazala tri kraje, kjer je igra ob progi kazala g
 
 Palme, svetilke in grmi ne stojijo več v novih zidovih in stavbah; drugod po progi so na istih mestih kot prej.
 
-Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 218 klicev in 673 tisoč oglišč, VISOKA (`--h0`) 300 klicev in 803 tisoč oglišč (1. krog: 222 in 677, 322 in 791). Na VISOKI se svet zdaj deli na malo večje kose (`KLIC`), zato je klicev manj in oglišč nekaj več.
+Izris suho, 22 avtov, najbolj obremenjeno mesto: NIZKA (`perf.test.mjs`) 218 klicev in 684 tisoč oglišč, VISOKA (`--h0`) 300 klicev in 815 tisoč oglišč (1. krog: 222 in 677, 322 in 791). Na VISOKI se svet zdaj deli na malo večje kose (`KLIC`), zato je klicev manj in oglišč nekaj več.
 
 Od predlogov 1. kroga je odprt še **Portier (1394–1430 m)**: v OpenStreetMap teče proga pod viaduktom 92627405 in ploščadjo 1470365896, v igri je tam odprto. Most bi moral za kamero zbledeti; viden bi bil približno sekundo na krog.
 
