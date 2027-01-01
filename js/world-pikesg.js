@@ -430,18 +430,22 @@ ${full ? '    reflectedLight.indirectDiffuse *= mix( 1.0, sqrt( clamp( pgTo / ma
   #endif`;
   // The gravel itself: crushed granite, sharp fingernail to fist sized pieces packed in grit, the same stuff as the road's (the built ground stones are cobbles and slabs, right for the slopes further out, wrong for a shoulder graded every week).
   // Two scales of the same stones, turned against each other: the fine ones everywhere, the coarse ones in patches; near the camera they stand out of the grit (light from the sun's side). On NIZKA one scale, no relief.
-  // Rain runs down the bare slopes in rills, hand's width to half a metre, a few steps apart. They are the contour lines of the stones' soft blotches, drawn out down the slope (pgX: across it, in two sets of eight
-  // directions; each turns where the other is seen, so no seam shows). Darker at the bottom, and near the camera their sides take the sun. On NIZKA only the tone.
+  // Rain runs down the bare slopes in rills: side by side straight down the slope, a hand to half a metre wide, two or three in every two metres with finer ones between them, each of its own width and depth, fading out and in again. They are drawn
+  // in metres across the slope (pgX), in two sets of eight directions; each turns where the other is seen, so no seam shows. A rill is a shallow trough of the same gravel: near the camera its sides take the sun, its bed is a little darker. On NIZKA only the tone.
   const RILLS = (low) => `
-      vec3 pgW = ( vec4( normalize( vPkN ), 0.0 ) * viewMatrix ).xyz; pgR = smoothstep( 0.4, 0.9, pgG ) * smoothstep( 0.35, 0.6, length( pgW.xz ) / max( pgW.y, 0.05 ) )${low ? ' * pgF' : ''};
+      vec3 pgW = ( vec4( normalize( vPkN ), 0.0 ) * viewMatrix ).xyz; pgR = smoothstep( 0.4, 0.9, pgG ) * smoothstep( 0.35, 0.6, length( pgW.xz ) / max( pgW.y, 0.05 ) )${low ? ' * pgF' : ' * ( 1.0 - smoothstep( 60.0, 120.0, length( vPkV ) ) )'};
       if ( pgR > 0.0 ) {
-        float pgQ = atan( pgW.z, pgW.x ) * 2.5464791; vec2 pgK2 = vec2( 2.0 * floor( pgQ * 0.5 + 0.5 ), 2.0 * floor( pgQ * 0.5 ) + 1.0 ), pgP = vec2( vUv.x, - vUv.y ) * 1.1111, pgY = vec2( 0.0, vPkY / 30.0 );
-        float pgH = smoothstep( 0.3, 0.7, abs( pgQ - pgK2.x ) ); pgK2 *= 0.39269908; vec2 pgSi = sin( pgK2 ), pgCo = cos( pgK2 ), pgX = pgP.y * pgCo - pgP.x * pgSi;
-        #define PGRILB( u ) abs( texture2D( pkRub, vec2( u, pgY.y ) ).b - 0.5 )
-        #define PGRILD( b ) smoothstep( 0.0, 0.05, min( b, abs( b - 0.1 ) * 2.0 ) )
-        float pgI = mix( PGRILB( pgX.x ), PGRILB( pgX.y ), pgH ), pgJ = PGRILD( pgI ); pgT *= mix( 1.0, 0.82 + 0.24 * pgJ, pgR ); pgH2 = pgR * ( 1.0 - 0.8 * pgJ );${low ? '' : `
+        float pgQ = atan( pgW.z, pgW.x ) * 2.5464791; vec2 pgK2 = vec2( 2.0 * floor( pgQ * 0.5 + 0.5 ), 2.0 * floor( pgQ * 0.5 ) + 1.0 );
+        float pgH = smoothstep( 0.3, 0.7, abs( pgQ - pgK2.x ) ), pgWi = 0.95, pgWa = ( texture2D( pkRub, vec2( vUv.x + vUv.y, vPkY * 0.1 ) * 0.27 ).b - 0.5 ) * 2.4; pgK2 *= 0.39269908;
+        vec2 pgSi = sin( pgK2 ), pgCo = cos( pgK2 ), pgX = ( - vUv.y * pgCo - vUv.x * pgSi ) * 10.0 + pgWa, pgDe = vec2( 0.0 ), pgDs = vec2( 0.0 );
+        for ( int i = 0; i < ${low ? 1 : 2}; i ++ ) {
+          vec2 q = pgX / pgWi, r = fract( sin( floor( q ) * 12.9898 + pgWi ) * 43758.5453 ), e = fract( r * 61.7 ), d = ( fract( q ) - 0.5 - 0.2 * sin( vPkY * ( 0.5 + e ) + r * 40.0 ) ) / mix( vec2( 0.1 ), vec2( 0.27 ), e ), b = max( 1.0 - d * d, 0.0 ),
+            s = smoothstep( 0.3, 0.75, 0.5 + 0.5 * sin( vPkY * ( 0.35 + 0.5 * r ) + e * 40.0 ) ) * min( pgWi * 1.4, 1.0 );
+          pgDe += b * b * s; pgDs += d * b * s; pgWi = 0.37;
+        }
+        float pgJ = mix( pgDe.x, pgDe.y, pgH ); pgT *= 1.0 + pgR * ( 0.03 - 0.11 * pgJ ); pgH2 = pgR * 0.35 * pgJ * ( 1.0 - 0.6 * pgWet );${low ? '' : `
         #if NUM_DIR_LIGHTS > 0
-        if ( pgZ > 0.0 ) { vec2 pgO2 = pgX + ( pkL.z * pgCo - pkL.x * pgSi ) * 0.014; pgI = mix( PGRILB( pgO2.x ), PGRILB( pgO2.y ), pgH ); pkE += ( pgJ - PGRILD( pgI ) ) * 0.8 * pgR * pgZ; }
+        if ( pgZ > 0.0 ) { vec2 pgO2 = pgDs * ( pkL.z * pgCo - pkL.x * pgSi ); pkE -= 1.4 * mix( pgO2.x, pgO2.y, pgH ) / max( pkL.y, 0.35 ) * pgR * pgZ; }
         #endif`}
       }`;
   const GROUND = (low) => ['attribute vec2 aGr;\nvarying vec2 vGr;\nvoid main() {\n  vGr = aGr;', `  float pgFl = 0.0, pgMs = 1.0, pgHi = 0.0;
