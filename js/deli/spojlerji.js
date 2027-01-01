@@ -221,6 +221,8 @@
     if (q.x < K.wrx - 0.8 * K.wr) return f < 0.42 && on !== 'door' ? 'spojler_zadaj' : null;
     return f < (on === 'door' ? 0.13 : X.fs || 0.2) && on !== 'hood' ? 'spojler_strani' : null;
   };
+  // (where an upper rear spoiler comes on a car without one: [x, y] of the middle of its place, what a tap on it outlines)
+  DELI.wingPlace = (M, K) => { const m = (M.def && M.def.mounts || {}).krilo; if (!m) return null; if (m.v === 'tovornjak') return [m.xb, K.top]; const b = wingBox(M); return b ? [(b[0] + b[1]) / 2, b[2]] : [K.deckX, K.deckY]; };
   // (a small open racer, FORMULA: the lamps, springs and stickers lie so close that a finger would never reach these two: places of their own,
   // el -> [x, y, z of one side], among the other small ones in js/garage3d.js spotsOf)
   DELI.spoilerSpots = (M, K) => {

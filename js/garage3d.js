@@ -4654,29 +4654,32 @@ const Garage3D = (function () {
     if (key) { const sd = q.part === 'doorL' ? -1 : q.part === 'doorR' ? 1 : 0; all((i) => { if (K && isGl(K, i)) return false; const z = partZone(b, G, b.localToWorld(w.copy(c))); return !!z && z[0] === key && (!sd || c.z * sd > 0); }); return ix.slice(); }
     if (q.el === 'zatemnitev') { if (K) all((i) => isGl(K, i)); return ix.slice(); }   // (an open racer has no door's window: its screen)
     { const m = ((cv.M.def || {}).mounts || {})[q.el]; if (m && m.drop && all((i) => inDrop(cv, q.el, i / 3))) return ix.slice(); }   // (an old body's own piece, all of it and nothing else)
-    if (q.el === 'krilo') { const W = ownWing(G); if (W) all((i) => !!W.tri[i / 9]); return ix.slice(); }   // (the car's own wing on a body whose parts have no names)
+    if (q.el === 'krilo') { const W = ownWing(G); if (W && all((i) => !!W.tri[i / 9])) return ix.slice();   // (the car's own wing on a body whose parts have no names; no wing: the strip it comes to)
+      const c = cv.kit && typeof DELI !== 'undefined' && DELI.wingPlace ? DELI.wingPlace(cv.M, cv.kit) : null; if (!c) return []; const p = b.worldToLocal(v.grp.localToWorld(new V3(c[0], c[1], 0))), hz = cv.kit.hw * 0.75;
+      for (const r of [0.12, 0.2, 0.35, 0.6]) { const d = litDisc(G, n, [p], 1, 0.4, [r, hz]); if (d[2] > r * hz * 1.6 || r === 0.6) return { disc: d }; } }
     if (q.el === 'streha' || q.el === 'stresna_zajemalka') { const W = ownWing(G); if (!GAD || !GAD.roofEl || !cv.M) return [];   // (the roof: every face of its skin a tap finds as the roof's (GarageAnimDeli.roofEl), the whole of it for either of its two parts)
       all((i) => { if (K && isGl(K, i) || W && W.tri[i / 9] || partAt(cv, i / 3)) return false; const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         const up = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1); return up > 0.6 && !!roofAt(cv, v.grp.worldToLocal(b.localToWorld(w.copy(c))), up); }); return ix.slice(); }
     const kd = SPOJ[q.el]; if (kd) { all((i) => { const fx = (c.x - bb.min.x) / L, fy = (Math.max(P[i + 1], P[i + 4], P[i + 7]) - bb.min.y) / H; if (kd === 'skirt' ? !(fx > 0.27 && fx < 0.73 && fy < 0.28 && Math.abs(c.z) > 0.36 * (bb.max.z - bb.min.z)) : !((kd === 'lip' ? fx > 0.93 : fx < 0.07) && fy < 0.45)) return false;
-      const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; return Math.abs(ny) < 0.7 * Math.hypot(nx, ny, nz); }); return ix.slice(); }
+      const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; return Math.abs(ny) < 0.7 * Math.hypot(nx, ny, nz); }); if (ix.length) return ix.slice(); }
     const spot = (sd) => { try { return partSpot(cv, q.el, sd).p.clone(); } catch (_) { return null; } }, S = spotsOf(cv);
     const lampy = q.el === 'zarometi' && !v.noHead && v.lights, at = (lampy ? [v.lights[0], v.lights[1]].map(p => v.bodyG.localToWorld(p.clone())) : [1, -1].map(sd => S[sd][q.el] ? v.grp.localToWorld(S[sd][q.el].clone()) : PLACE_EL[q.el] ? spot(sd) : null)).filter(Boolean).map(p => b.worldToLocal(p)); if (!at.length) return [];
     const near = (r) => at.some(p => c.distanceToSquared(p) < r * r);
     const zam = q.el === 'zamasek' && cv.M && cv.M.def && cv.M.def.mounts && cv.M.def.mounts.zamasek; if (zam) { const d = litDisc(G, n, [new V3(zam.x, zam.y, zam.z)], zam.top ? 1 : 2, 0.13); if (d[2] > 0.017) return { disc: d }; }   // (the fuel cap: where the car has its own)
     if (lampy && K && all((i) => K[i] > 0.9 && K[i + 1] > 0.85 && K[i + 2] > 0.6 && K[i] - K[i + 2] > 0.1 && near(0.4))) return ix.slice();   // (the lamp's own glass, warm white, no white paint)
-    const ax = q.el === 'nalepke' || !/^(zarometi|maska|zmigavci|zadnje_luci|auspuh)$/.test(q.el) ? 2 : 0;
+    const ax = q.el === 'nalepke' || !/^(zarometi|maska|zmigavci|zadnje_luci|auspuh|spojler_spredaj|spojler_zadaj)$/.test(q.el) ? 2 : 0;
     for (const r of [0.2, 0.32, 0.5, 0.8]) { const d = litDisc(G, n, at, ax, r); if (d[2] > (r < 0.5 ? at.length * r * r : 0) || r === 0.8) return { disc: d }; }   // (a third of the round at least, no scrap of an edge)
   }
   // (a part that is only a place on the body (the decals, a lamp with no glass of its own): the body's surface within r of it, cut to a round
   // patch seen along ax (0 the car's length, 1 from above, 2 its side), so the outline is a clean ring and not the triangles' own jags)
-  function litDisc(G, n, at, ax, r) {
+  function litDisc(G, n, at, ax, r, box) {   // (box: [half its length, half its width], from above in place of the round)
     let area = 0; const A = G.attributes, P = A.position.array, N = A.normal.array, K = A.color && A.color.array, u = ax ? 0 : 2, w = ax === 1 ? 2 : 1, op = [], on = [], SEG = 24;
     for (const c of at) { const o = [c.x, c.y, c.z];
-      for (let t = 0; t < n; t++) { const i = t * 9; if (K && isGl(K, i)) continue; let far = false; for (let k = 0; k < 3 && !far; k++) far = Math.min(P[i + k], P[i + 3 + k], P[i + 6 + k]) > o[k] + r || Math.max(P[i + k], P[i + 3 + k], P[i + 6 + k]) < o[k] - r; if (far) continue;
+      for (let t = 0; t < n; t++) { const i = t * 9; if (K && isGl(K, i)) continue; let far = false; for (let k = 0; k < 3 && !far; k++) { const R = box && k !== 1 ? box[k >> 1] : r; far = Math.min(P[i + k], P[i + 3 + k], P[i + 6 + k]) > o[k] + R || Math.max(P[i + k], P[i + 3 + k], P[i + 6 + k]) < o[k] - R; } if (far) continue;
         let F = [0, 3, 6].map(j => [P[i + j], P[i + j + 1], P[i + j + 2], N[i + j], N[i + j + 1], N[i + j + 2]]);
         const cut = (f) => { const O = []; for (let j = 0; j < F.length; j++) { const a = F[j], b = F[(j + 1) % F.length], da = f(a), db = f(b); if (da >= 0) O.push(a); if ((da >= 0) !== (db >= 0)) { const w = da / (da - db); O.push(a.map((x, k) => x + (b[k] - x) * w)); } } F = O; };
-        for (let k = 0; k < SEG && F.length > 2; k++) { const cs = Math.cos(k / SEG * 2 * Math.PI), sn = Math.sin(k / SEG * 2 * Math.PI); cut(p => r - (p[u] - o[u]) * cs - (p[w] - o[w]) * sn); }
+        if (box) for (const g of [1, -1]) { if (F.length > 2) cut(p => box[0] - (p[0] - o[0]) * g); if (F.length > 2) cut(p => box[1] - (p[2] - o[2]) * g); }
+        else for (let k = 0; k < SEG && F.length > 2; k++) { const cs = Math.cos(k / SEG * 2 * Math.PI), sn = Math.sin(k / SEG * 2 * Math.PI); cut(p => r - (p[u] - o[u]) * cs - (p[w] - o[w]) * sn); }
         if (F.length > 2) cut(p => r - (p[ax] - o[ax])); if (F.length > 2) cut(p => r + (p[ax] - o[ax]));
         for (let j = 2; j < F.length; j++) area += Math.abs((F[j - 1][u] - F[0][u]) * (F[j][w] - F[0][w]) - (F[j][u] - F[0][u]) * (F[j - 1][w] - F[0][w])) / 2;
         for (let j = 2; j < F.length; j++) for (const p of [F[0], F[j - 1], F[j]]) { op.push(p[0], p[1], p[2]); on.push(p[3], p[4], p[5]); } } }
