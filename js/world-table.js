@@ -184,6 +184,9 @@
   // of every part of the road; none (-): the pole stands on its weights alone. STAY: where a building by the pole leaves room for that one only (tests/table.test.js looks for it)
   const STAY = { balea: { '5R': 'a' }, chamarel: { '2L': 'a', '4R': 't' }, izoard: { '2L': 'a-' }, katu: { '3R': 't' }, sacalobra: { '2R': 'a' }, savusavu: { '5R': 'a' }, vaoala: { '2R': 'a', '3R': 'a' } };
   const NEAR = { balea: '5R', canaries: '0L', hakone: '0R', kanaba: '1L 2L 4R', savusavu: '5R', sosnova: '0R', tianmen: '3L 4L', vaoala: '3R' };   // the pole close behind the barrier, before the eaves of a building, the foot of a cut bank or another part of the track
+  // where the line itself is no place for the legs: l0 = metres on from the line, r = the tube's radius, aL = the left leg at least so far out
+  // (Zürich: the traffic lights of a crossing stand there; the Canaries: between two flags; Trebević: the line is in a bend, its inside is within a car's reach)
+  const SPOT = { zurich: { 0: { l0: -1.5 } }, canaries: { 1: { l0: -0.85, r: 0.8 } }, trebevic: { 1: { l0: 1.5, aL: -16, aR: 17.6 } } };
   const near = (T, f, sd) => (NEAR[T.def.id] || '').split(' ').includes(f.k + (sd < 0 ? 'L' : 'R'));
   const peg = (E, a, sd, z, b) => {
     if (E.edge[sd]) return [a + sd * 0.9, z * 2.1, E.edge[sd].y];
@@ -303,13 +306,13 @@
   const finish = (o, T) => {
     const tb = o.table; if (!tb || !tb.fr.length) return;
     const { O } = tb, lo = O.tier === 0, ring = !!O.ring, LOOK = { portal, arch, cloth, bridge }, cells = [];
-    for (const f of tb.fr) { let p = place(T, f.i); f.look = ring ? 'bridge' : ['portal', 'arch'][f.k] || 'cloth';
+    for (const f of tb.fr) { const own = (SPOT[T.def.id] || {})[f.k] || {}; if (own.l0) f.l0 = own.l0; let p = place(T, f.i, f.l0); f.look = ring ? 'bridge' : ['portal', 'arch'][f.k] || 'cloth';
       if (ring) { const pit = T.pitAt ? T.pitAt(f.i * T.ds) : null;   // each leg of the bridge right behind its own barrier and the fence on it where the world has it farther out; not in the pit lane, and on the pit wall where the world puts it there
         for (const [q, sd] of [['aL', -1], ['aR', 1]]) { const sl = near(T, f, sd), a = p.out(0, 0, sl ? 0.42 : 1.2, sd, 0.9); if (f.wall !== sd && Math.abs(a) < Math.abs(f[q]) && p.clear(O, a, 0, sl ? 0.4 : 0.7) && !(pit && pit.sd === sd && Math.abs(Math.abs(a) - pit.o) < 4.3)) f[q] = a; } }
-      else if (f.look === 'arch') { const most = near(T, f, -1) || near(T, f, 1) ? 0.5 : f.r || 0.95;   // its tube as thick as there is room for on both sides (the caller's r: at most so much)
+      else if (f.look === 'arch') { const most = near(T, f, -1) || near(T, f, 1) ? 0.5 : own.r || f.r || 0.95;   // its tube as thick as there is room for on both sides (the caller's r: at most so much)
         let ok = false;
-        for (const [r, e] of [[0.95, 0.7], [0.95, 0.1], [0.8, 0.1], [0.6, 0.1], [0.5, 0.1]]) { if (ok || r > most) continue; f.r = r; f.l0 = -r - 0.2; p = place(T, f.i, f.l0); ok = true;
-          for (const [q, sd] of [['aL', -1], ['aR', 1]]) { f[q] = p.out(0, 0, r + e, sd, r + 0.4); if (!p.clear(O, f[q], 0, r) || (e > 0.5 && Math.abs(p.gr(O, f[q] + sd * r, 0)) > 0.7)) ok = false; } } }   // right before the line: on it stand the worlds' flag poles
+        for (const [r, e] of [[0.95, 0.7], [0.95, 0.1], [0.8, 0.7], [0.8, 0.1], [0.6, 0.1], [0.5, 0.1]]) { if (ok || r > most) continue; f.r = r; f.l0 = own.l0 || -r - 0.2; p = place(T, f.i, f.l0); ok = true;
+          for (const [q, sd] of [['aL', -1], ['aR', 1]]) { f[q] = p.out(own[q] || 0, 0, r + e, sd, r + 0.4); if (!p.clear(O, f[q], 0, r) || (e > 0.5 && Math.abs(p.gr(O, f[q] + sd * r, 0)) > 0.7)) ok = false; } } }   // right before the line: on it stand the worlds' flag poles
       else for (const [q, sd] of [['aL', -1], ['aR', 1]]) { if (f[q] !== undefined) continue; for (const r of near(T, f, sd) ? [0.5] : [0.95, 0.7, 0.5]) { f[q] = p.out(0, 0, r, sd, Math.min(1.7, r * r * 2)); if (p.clear(O, f[q], 0, 0.35)) break; } }
       f.p = p;   // (once: a world may hang its own supports on it)
       cells.push(...LOOK[f.look].cells(f)); } cells.sort((p, q) => q.H * q.q - p.H * p.q);
