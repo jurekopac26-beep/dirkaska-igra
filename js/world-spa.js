@@ -308,6 +308,26 @@
     };
     m.customProgramCacheKey = () => 'spaPesek'; return m;
   }
+  function spaZlebTex() {   // the green strip with the drain channel beside the white line, 1.05 m across by 2.8 m along (photographs of September 2026, the outside of Pouhon and of Blanchimont): painted asphalt, rough and worn; the channel's covers, two rows of slots between green bars; a smooth concrete edge. Joints across it
+    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), r = rng(6011), im = x.createImageData(W, H), d = im.data, z = new Float32Array(W * H), at = (i, j) => ((j + H) % H) * W + ((i + W) % W);
+    for (let k = 0; k < z.length; k++) z[k] = r();
+    const big = (i, j, n) => { const a = i / n, b = j / n, p = Math.floor(a), q = Math.floor(b), f = a - p, g = b - q, m = H / n, Z = (u, v) => z[((v + m) % m) * 31 * W % z.length + (u * 7) % W]; return (Z(p, q) * (1 - f) + Z(p + 1, q) * f) * (1 - g) + (Z(p, q + 1) * (1 - f) + Z(p + 1, q + 1) * f) * g; };   // (broad patches, closed along the strip)
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const u = (i + 0.5) / W * 1.05, v = (j + 0.5) / H * 2.8, g = z[at(i, j)] * 0.5 + (z[at(i - 1, j)] + z[at(i + 1, j)] + z[at(i, j - 1)] + z[at(i, j + 1)]) * 0.125 - 0.5; let q;
+      if (u < 0.5) {   // (the grain shows through the paint; rubber and dirt along the white line)
+        const n = big(i, j, 32), o = clamp(clamp(1 - u / 0.24, 0, 1) * 0.6 + clamp((n - 0.55) * 2.6, 0, 1) * 0.5 + (g > 0.14 ? 0.3 : 0), 0, 1), k = 1 + g * 0.95;
+        q = [lerp(54, 84, o) * k, lerp(139, 97, o) * k, lerp(90, 80, o) * k];
+      } else if (u < 0.745) {
+        const s = (v / 0.14) % 1, e = u - 0.5, y = e < 0.122 ? e - 0.0725 : e - 0.1725, k = 1 + g * 0.16;
+        if (e < 0.011 || e > 0.234 || (v % 1.4) < 0.012) q = [14, 52, 34];
+        else if (Math.abs(y) < 0.042 && s > 0.2 && s < 0.82) q = s < 0.3 || y < -0.034 ? [13, 44, 29] : [7, 17, 13];   // (a slot; its near walls catch a little light)
+        else q = [52 * k, 128 * k, 86 * k];
+      } else { const n = big(i, j, 64), k = 0.97 + g * 0.12 + n * 0.08; q = [70 * k, 152 * k, 104 * k]; }
+      if (Math.abs(v - 0.93) < 0.008 && (u < 0.5 || u > 0.745)) q = q.map(t => t * 0.55);
+      const k = at(i, j) * 4; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255;
+    }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  }
   /* The road close up (round 18, after the photographs of September 2026): three small pictures for the shader in the road builder.
      L, once round the lap: r = where the racing line runs across the road, g = how strong the tyre lines are there (braking, turning);
      G, 6.4 m across by 128 m along: the tyre lines, narrow pairs side by side that start, wander and end;
@@ -753,7 +773,7 @@
       addM(gr, aMat); addM(gl, lMat); addM(gk, cMat);
     }
     /* ---- drains along the edge line (round 18, where the photographs show them): concrete, a dark slot with cross bars, concrete ---- */
-    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]], [4150, 4262, 1, 0.34, 0.07, 0.15, 0.07, [0.5, 0.5, 0.49]]]) {
+    for (const [a, b, side, o0, b1, g, b2, ton] of [[1176, 1232, -1, 0.1, 0.24, 0.17, 0.3, [0.66, 0.62, 0.55]], [3316, 3392, -1, 0.12, 0.1, 0.13, 0.12, [0.62, 0.6, 0.56]]]) {
       const go = new RB(), si = side2(side), rob = [0, b1, b1, b1 + g, b1 + g, b1 + g + b2], red = side > 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0]; let pr = -1;
       for (let i = Math.round(a / ds); i <= Math.round(b / ds); i++) {
         if (kerb[si][i % N]) { pr = -1; continue; }
@@ -815,6 +835,7 @@
         const a = G0 ? G0[si][i] : 0, b = GS[si][i], f = fE(on, i, dE(b - a, 9, 26), 1); if (f >= 1) continue; const c = lerp(a, (a + b) / 2, sstep(1.5, 6, a));   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
         GS[si][i] = Math.max(0.01, c + (b - c) * f); if (G0) G0[si][i] = c - (c - a) * f; } }
       const roC = (p) => { const k = 0.9 + P.n3(p[0], p[2]) * 0.1 + P.n3(p[0] * 0.21 + 5, p[2] * 0.21) * 0.08; return [k * 1.03, k * 1.02, k * 0.985]; };   // (the road's own asphalt, a little bleached, in broad patches)
+      const ZLEB = [[3636, 4262], [5850, 6138]], ZLW = 1.05;   // (right of the road, metres from the start line: the green strip with the drain channel, its width)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
         const KE = new Float32Array(N), nE = Math.ceil(12 / ds);   // the kerb's width beside each sample, eased over 12 m past a kerb's end: the green band's outer edge runs on without a step
@@ -829,12 +850,13 @@
         const ZE = Z.map((v, i) => { for (let q = 1; q <= nZ; q++) v = Math.min(v, Z[(i + q) % N] + 0.25 * q * ds, Z[(i - q + N) % N] + 0.25 * q * ds); return Math.max(v, aZ(i)); });
         for (let i = 0; i < N; i++) if (ZE[i] - aZ(i) > 0.1 && !(ZE[(i + N - 1) % N] - aZ((i + N - 1) % N) > 0.1)) { let n = 1; while (n < N && ZE[(i + n) % N] - aZ((i + n) % N) > 0.1) n++; const u = K[(i + N - 1) % N] || K[(i + n) % N]; if (n * ds < (u ? 8 : 24)) for (let q = 0; q < n; q++) ZE[(i + q) % N] = aZ((i + q) % N); }
         for (let c = 0; c < 2; c++) { const V = ZE.slice(); for (let i = 0; i < N; i++) { let s = 0; for (let q = -3; q <= 3; q++) s += V[(i + q + N) % N]; ZE[i] = Math.max(aZ(i), Math.min(V[i] + 0.4, s / 7)); } }   // (and its corners rounded over some 12 m: painted in one sweep)
+        if (side > 0) for (const [a, b] of ZLEB) for (let i = Math.ceil(a / ds); i * ds <= b; i++) ZE[i % N] = Math.min(ZE[i % N], aZ(i % N) + ZLW - 0.24);
         // the green paint, on the asphalt's own grain: worn in patches, greyed by rubber and dust toward the road
         const grC = (p, o) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), m = P.n3(p[0] * 0.45, p[2] * 0.45), t = clamp(0.1 + 0.5 * n * n + (o ? 0 : 0.14), 0, 0.75), k = 0.94 + m * 0.16; return [lerp(0.3, 0.84, t) * k, lerp(1.06, 0.88, t) * k, lerp(0.62, 0.82, t) * k]; };
         // the run-offs painted in Belgium's three colours (the circuit's own notice of August 2022: left and right of the Raidillon and at the exit of the
         // Bus Stop chicane), instead of the green band: three bands side by side, PASW metres each at the most; the black one is drawn a mid grey (no dark faces)
         const PAS = side < 0 ? [[962, 1126]] : [[1108, 1220], [6618, 6750]], PASW = 2.6, PC = [[0.72, 0.71, 0.66], [2.05, 1.52, 0.42], [1.62, 0.42, 0.34]];
-        const pasT = (i) => { const m = i * ds; for (const [a, b] of PAS) if (m > a && m < b) return sstep(0, 16, Math.min(m - a, b - m)); return -1; };   // (-1: none; 0-1: how wide, easing in and out)
+        const pasT = (i) => { const m = i * ds; for (const [a, b] of PAS) if (m > a && m < b) { const t = 1 - clamp(Math.min(m - a, b - m) / 5, 0, 1); return Math.sqrt(1 - t * t); } return -1; };   // (-1: none; 0-1: how wide: the ends are round)
         const trC = (k) => (p) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), t = 0.06 + 0.26 * n * n, m = 0.96 + P.n3(p[0] * 0.45, p[2] * 0.45) * 0.12; return PC[k].map(v => lerp(v, 0.92, t) * m); };   // (worn like the green)
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N; if (!flag[i] && !flag[j]) continue;
@@ -884,6 +906,19 @@
         }
       }
       rc.addTo(root, mirno(new THREE.MeshLambertMaterial({ map: tex.asphalt, vertexColors: true })), false, true);
+      {   // the green strip with the drain channel: one long run beside the white line, cut off at a slant at its ends; lighter and darker pieces along it
+        const zlM = mirno(new THREE.MeshLambertMaterial({ map: ownTex(spaZlebTex()), vertexColors: true })), si = side2(1); zlM.userData.vzm = zlM.userData.prehod = true;   // (paving: no relief and no soil drawn on it)
+        for (const [a, b] of ZLEB) {
+          const g = new RB(true); let pr = -1;
+          for (let i = Math.ceil(a / ds); i * ds <= b; i++) {
+            if (kerb[si][i % N]) { pr = -1; continue; }
+            const wd = ZLW * clamp(Math.min(i * ds - a, b - i * ds) / 5, 0.05, 1), O = [0, 0.48, 1].map(u => Math.min(u * ZLW, wd)), p = O.map(o => Pt(i % N, w - 0.19 + o, 0.05 + UP[si][i % N]));   // (from the white line's outer edge)
+            const r = g.row(p, p.map((q, c) => { const k = 0.98 + P.n3(q[0] * 0.22, q[2] * 0.22) * 0.22 + P.n3(q[0] * 1.1, q[2] * 1.1) * 0.12 - (c ? 0 : 0.06); return [k * 1.02, k, k * 0.99]; }), O.map(o => [o / ZLW, i * ds / 2.8]));
+            if (pr >= 0) g.link(pr, r, 0, 2); pr = r;
+          }
+          addM(g, zlM);
+        }
+      }
       if (GS) {
         const gs = new Chunks(128, true), gcA = (p, o) => { const k = 1 + P.n3(p[0] * 0.8, p[2] * 0.8) * 0.24 - (o ? 0.12 : 0), v = P.n3(p[0] * 0.3 + 9, p[2] * 0.3) * 0.08; return [0.995 * k, (0.962 + v * 0.3) * k, (0.938 + v * 0.7) * k]; },   // (raked up and driven through: lighter and darker, dusty by the barrier)
           pcA = (i, si) => { const k = 0.55 + 0.05 * hs(Math.floor(i * ds / 6), si + 21); return [k, k * 0.985, k * 0.94]; }, gp = new GB();
