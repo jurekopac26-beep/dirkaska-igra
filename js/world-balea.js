@@ -392,10 +392,16 @@
   function plants(root, T, excluded, inLake, onSide, top) {
     let wM = null; const stones = new Set(), bus = tuftGeo(API.LOD.tier === 0 ? 9 : 13, 61), cus = API.ownRnd(() => API.btPlantGeo(1, true));
     const put = (o, g) => { const G = o.geometry; for (const a in G.attributes) if (!g.attributes[a]) G.deleteAttribute(a); for (const a in g.attributes) G.setAttribute(a, g.attributes[a]); G.setIndex(g.index); };
-    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.7; A[k + 1] = l * 0.7; A[k + 2] = l * 0.69; } };   // (the stones: schist, not limestone)
-    root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12], M[k * 16 + 14]); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) { grey(o.instanceColor.array); stones.add(o.geometry); } });
-    const BG = new Map();   // (three shapes of each size, shared by the cells)
-    for (const G of stones) { G.computeBoundingBox(); const q = G.boundingBox, two = G.attributes.position.count > 99, key = [two, st.stones++ % 3, ...[q.min, q.max].flatMap(v => [v.x, v.y, v.z].map(e => e.toFixed(3)))].join(); if (!BG.has(key)) BG.set(key, blockGeo(q, LOOK.seed + 501 + BG.size, two)); put({ geometry: G }, BG.get(key)); G.computeBoundingSphere(); }
+    // (each stone lies along the slope under it, not level with its lower edge in the air, and is longer one way or the other)
+    const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), NV = new THREE.Vector3(), M4 = new THREE.Matrix4(), TM = new THREE.Matrix4();
+    const lay = (o) => { const A = o.instanceMatrix.array, h = (v) => { const w = Math.sin(v) * 43758.5453; return w - Math.floor(w); };
+      for (let k = 0; k < o.count; k++) { const x = A[k * 16 + 12], y = A[k * 16 + 13], z = A[k * 16 + 14], a = x + o.position.x, b = z + o.position.z, s = Math.hypot(A[k * 16], A[k * 16 + 1], A[k * 16 + 2]), [gx, gz] = slopeAt(a, b, Math.max(0.5, 0.5 * s)), u = h(a * 12.9898 + b * 78.233), v = h(a * 39.346 + b * 11.135), w = 0.72 + 0.28 * u;
+        M4.fromArray(A, k * 16).setPosition(0, 0, 0).scale(NV.set(v < 0.5 ? 1 : w, 0.75 + 0.4 * h(a * 7.13 + b * 3.37), v < 0.5 ? w : 1)); TM.makeRotationFromQuaternion(Q.setFromUnitVectors(UP, NV.set(-gx * 0.92, 1, -gz * 0.92).normalize())).multiply(M4).setPosition(x, y, z).toArray(A, k * 16); }
+      o.instanceMatrix.needsUpdate = true; o.geometry.boundingSphere.radius += 0.6; for (const b of o.userData.vb || []) { b.min.y -= 1; b.max.y += 1; } o.userData.kamen = true; };
+    const grey = (A) => { for (let k = 0; k < A.length; k += 3) { const l = (A[k] + A[k + 1] + A[k + 2]) / 3; A[k] = l * 0.6; A[k + 1] = l * 0.615; A[k + 2] = l * 0.62; } };   // (the stones: schist, not limestone)
+    root.traverse(o => { if (!o.isInstancedMesh) return; if (o.material.customProgramCacheKey() === 'tuftWindCut') { wM = o.material; put(o, bus); st.tufts += o.count; const M = o.instanceMatrix.array; for (let k = 0; k < o.count; k++) { const q = vrNear(M[k * 16 + 12] + o.position.x, M[k * 16 + 14] + o.position.z); if (onDeck(q)) for (let j = 0; j < 11; j++) M[k * 16 + j] = 0; } } else if (o.geometry.attributes.position.count === 600) put(o, cus); else if (o.instanceColor && [99, 207, 297].includes(o.geometry.attributes.position.count)) { grey(o.instanceColor.array); stones.add(o.geometry); lay(o); } });
+    const BG = new Map();   // (six shapes of each size, shared by the cells)
+    for (const G of stones) { G.computeBoundingBox(); const q = G.boundingBox, two = G.attributes.position.count > 99, key = [two, st.stones++ % 6, ...[q.min, q.max].flatMap(v => [v.x, v.y, v.z].map(e => e.toFixed(3)))].join(); if (!BG.has(key)) { q.min.y -= 0.6 * (q.max.y - q.min.y); BG.set(key, blockGeo(q, LOOK.seed + 501 + BG.size, two)); } put({ geometry: G }, BG.get(key)); }   // (the foot under the turf; G keeps its ball round the whole cell: one round a single stone had three.js leave nearly all of them out)
     st.stoneShapes = BG.size;
     if (!wM) return; wM.side = THREE.DoubleSide;
     const P2 = PP.n2, R = rng(LOOK.seed + 433), few = API.LOD.tier === 0, ic = new API.IChunks(tuftGeo(few ? 9 : 13, 67), wM, 64), grp = new THREE.Group(), pads = (PP && PP.pads) || [];
@@ -791,11 +797,11 @@ ${own ? `		// (gr: the asphalt's gravel; where it runs out over the meadow's she
 		vec3 cG = cm * mix( vec3( 0.79, 0.86, 0.7 ), vec3( 1.01, 0.95, 0.78 ), dry ) * ( 0.38 + 1.46 * ar ) * ( 0.84 + 0.32 * md.a ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.16, 1.03, 0.95 ), smoothstep( 0.4, 0.75, ar ) );
 ${own && !rim ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.a - 0.5 ) * 0.3 ) * g${rim ? ' * smoothstep( 0.0, 0.8, bgL )' : ''}; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.5 + 0.95 * md.a ) * ( 0.5 + 1.4 * ar ), hp * 0.7 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
-		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb );
+		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ${own ? 'mix( vec3( 0.98, 1.0, 1.02 ), vec3( 1.0 ), by ) * mix( 1.0, ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb ), 0.56 + 0.44 * by )' : '( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb )'};
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
-		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) );' : ''} `}bgR *= 1.0 - sn;
+		bgE = mix( ( a.g - b.g ) * 1.1, ( ar - b.r + max( b.r - 0.44, 0.0 ) * sw ) * 0.9, wG ) * min( length( bL.xz ) / max( bL.y, 0.3 ), 1.6 ) * ( 1.0 - st ); bgE = mix( bgE * ( 1.0 - up ), ( hf - 0.5 ) * 0.5 * up, bgR ) * ( 1.0 - sn );${own ? ' bgK = mix( 1.0, 0.36 + 0.8 * smoothstep( 0.06, 0.52, hf ), bgR * ( 1.0 - sn ) * ( 0.5 + 0.5 * by ) );' : ''} `}bgR *= 1.0 - sn;
 		${own ? (few ? 'if ( con > 0.0 ) ' : '') + '{ float jF = bgS.x / 5.0, jN = floor( jF ), jD = abs( fract( jF ) - 0.5 ); col = mix( col, vec3( 0.405, 0.41, 0.395 ) * ( 0.95 + 0.1 * fract( sin( jN * 12.9898 ) * 43758.5453 ) ) * ( 0.89 + 0.22 * md.a ) * ( 0.92 + 0.16 * a.a ) * ( 0.86 + 0.28 * a.g ) * ( 1.0 - 0.36 * smoothstep( 0.482, 0.492, jD ) ), con ); bgE *= 1.0 - con; bgR *= 1.0 - con; bgK = mix( bgK, 1.0, con ); } diffuseColor.rgb = diffuse * mix( col, c, sn );' : 'diffuseColor.rgb = mix( diffuse * mix( col, c, sn ), diffuseColor.rgb, pkSc ); bgR *= 1.0 - pkSc; pkE = mix( bgE, pkE, max( pkSc, sn ) );'}
 	}`;
   /* ---- no shadow through the hill: the terrain casts none in the game's one shadow map (js/render.js), so whatever stands on a crest, or sticks out of
@@ -1034,7 +1040,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     if (near) for (let k = 0, e = 1 + Math.floor(r() * 2); k < e; k++) bed((r() - 0.5) * 1.6 * len, -up * wid * (0.6 + r() * 0.5), len * (0.14 + r() * 0.16), wid * (0.22 + r() * 0.2), hgt * (0.18 + r() * 0.2), (r() - 0.5) * 0.9, 0.9 + r() * 0.25);
     // what broke off it: a few slabs lying on the turf below
     if (near) for (let k = 0, q = 2 + Math.floor(R() * 4); k < q; k++) { const u = (R() - 0.5) * 2 * len, v = -up * (wid * (1 + R() * 0.8) + R() * 2.5), px = x + c * u + vx * v, pz = z + s * u + vz * v; if (vrNear(px, pz).dd < 7.6 + 1) continue;
-      slab(g, px, G(px, pz), pz, 0.2 + R() * R() * 0.7, 0.12 + R() * 0.3, 0.15 + R() * 0.4, R() * 3.14, (R() - 0.5) * 0.7, vary(col, R, 0.06), R); }
+      slab(g, px, G(px, pz), pz, 0.2 + R() * R() * 0.7, 0.12 + R() * 0.3, 0.15 + R() * 0.4, R() * 3.14, (R() - 0.5) * 0.7, vary(col, R, 0.06), R, 1); }
   }
   // what of a body (its faces: flat polygons) lies behind the plane n [x, y, z, distance], closed with a face of its own (kind t)
   const clip = (F, n, t) => {
@@ -1048,17 +1054,19 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
     const S = E.map(p => [Math.atan2(W(p, V) * k, W(p, U)), p]).sort((i, j) => i[0] - j[0]).map(e => e[1]), N = S.filter((p, i) => { const q = S[(i + 1) % S.length]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 1e-4; });
     if (N.length > 2) { N.t = t; O.push(N); } return O;
   };
+  // (how the ground falls under a stone r metres long, no steeper than the stone would still lie on)
+  const slopeAt = (x, z, r) => { const e = Math.max(r, 0.3), gx = (caGround(x + e, z) - caGround(x - e, z)) / (2 * e), gz = (caGround(x, z + e) - caGround(x, z - e)) / (2 * e), k = Math.min(1, 1.1 / (Math.hypot(gx, gz) || 1)); return [gx * k, gz * k]; };
   // a loose slab of the schist: half length and width, thickness, turned, tilted: cut out by planes (the layer's, five broken sides, a split corner
   // or two), so that every face is flat (with a height for each corner its top was a sheet folded over); no underside
-  function slab(g, x, y, z, lx, h, lz, rot, tilt, col, R) {
-    const q = Array.from({ length: 21 }, R), c = Math.cos(rot), s = Math.sin(rot), a0 = q[0] * 6.2832, n = 5, low = -0.2 / h;
+  function slab(g, x, y, z, lx, h, lz, rot, tilt, col, R, lie) {
+    const q = Array.from({ length: 21 }, R), c = Math.cos(rot), s = Math.sin(rot), a0 = q[0] * 6.2832, n = 5, low = -(lie ? 0.2 + 0.15 * lx : 0.2) / h, [gx, gz] = lie ? slopeAt(x, z, lx) : [0, 0];
     // (in units of the slab: along, up, across)
     let F = [[[-4, low, -4], [4, low, -4], [4, 4, -4], [-4, 4, -4]], [[-4, low, 4], [4, low, 4], [4, 4, 4], [-4, 4, 4]], [[-4, low, -4], [-4, low, 4], [-4, 4, 4], [-4, 4, -4]], [[4, low, -4], [4, low, 4], [4, 4, 4], [4, 4, -4]], [[-4, 4, -4], [4, 4, -4], [4, 4, 4], [-4, 4, 4]]];
     for (let k = 0; k < n; k++) { const a = a0 + (k + (q[1 + k] - 0.5) * 0.7) / n * 6.2832; F = clip(F, [Math.cos(a), 0.02 + 0.3 * q[6 + k] * q[6 + k], Math.sin(a), 0.74 + q[11 + k] * 0.26], k); }
     let tu = tilt * lx / h, tv = tilt * 0.4 * lz / h; const tl = Math.hypot(tu, tv), m = Math.min(1, 0.85 / (tl || 1)); tu *= m; tv *= m;
     F = clip(F, [-tu, 1, -tv, 1], 7);
     for (let k = 0; k < (lx < 0.5 ? 0 : lx < 1 ? 1 : 2); k++) { const a = q[16 + k] * 6.2832, d = [Math.cos(a), 0.35 + 0.6 * q[18 + k], Math.sin(a)]; let M = -9; for (const f of F) for (const p of f) M = Math.max(M, p[0] * d[0] + p[1] * d[1] + p[2] * d[2]); F = clip(F, [...d, M - 0.14 - 0.24 * q[19 + k]], 8 + k); }
-    const cen = [x, y + h * 0.3, z], at = (p) => { const u = p[0] * lx, v = p[2] * lz; return [x + c * u - s * v, y + p[1] * h, z + s * u + c * v]; };
+    const cen = [x, y + h * 0.3, z], at = (p) => { const u = p[0] * lx, v = p[2] * lz, X = c * u - s * v, Z = s * u + c * v; return [x + X, y + p[1] * h + gx * X + gz * Z, z + Z]; };
     for (const f of F) { const f0 = f.t < 7 ? 0.62 + q[16 + f.t] * 0.24 : 0.8 + 0.12 * q[11 + f.t - 7];
       // (the top: lichen and wet make every corner another grey, now and then one is mossy; the sides darker, to the foot)
       const C = f.map((p, k) => { if (f.t === 7) { const w = Math.sin((a0 + k * 1.7) * 127.1) * 43758.5, u = w - Math.floor(w), e = 0.66 + 0.34 * u, o = u > 0.84 ? 0.6 : 0; return [0.74, 0.78, 0.56].map((v, i) => col[i] * e * (1 - o + o * v)); }
@@ -1076,7 +1084,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
       if (k < 0.5) { const len = 1.8 + R() * 2.2; crag(g, x, z, len, len * (0.35 + R() * 0.2), 0.35 + R() * 0.45, ang, col, R); return; }
       const c = Math.cos(ang), s = Math.sin(ang), n = 2 + Math.floor(R() * 2), tl = (R() < 0.5 ? -1 : 1) * (0.2 + R() * 0.3); let u = -n * 0.8;
       for (let q = 0; q < n; q++) { const l = 0.45 + R() * R() * 1.1, v = (R() - 0.5) * 1.1, px = x + c * (u + l) - s * v, pz = z + s * (u + l) + c * v; u += l * 2 + 0.1 + R() * 0.7;
-        slab(g, px, G(px, pz) - 0.12, pz, l, 0.22 + l * (0.2 + R() * 0.3), l * (0.45 + R() * 0.3), ang + (R() - 0.5) * 0.5, tl, vary(col, R, 0.04), R); }
+        slab(g, px, G(px, pz) - 0.12, pz, l, 0.22 + l * (0.2 + R() * 0.3), l * (0.45 + R() * 0.3), ang + (R() - 0.5) * 0.5, tl, vary(col, R, 0.04), R, 1); }
     };
   }
   // the shared builder's blocks at the foot of the cuts (js/world-prelaz.js; since the decision of 25. 12. 2026 they stand on the ground, none in
@@ -1158,7 +1166,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
       const [gx, gz] = grad(x, z), sl = Math.hypot(gx, gz) / 6, c = API.vrLC(x, z); if (sl < 0.3 && c !== 4 && c !== 7) continue;
       for (let q = 0, n = 2 + Math.floor(R() * 5), sz = 0.25 + R() * R() * 0.9; q < n; q++, sz = 0.14 + R() * R() * 0.6) { const a = R() * 6.2832, d = q ? 0.5 + R() * 2.6 : 0, qx = x + Math.cos(a) * d, qz = z + Math.sin(a) * d;
         if (vrNear(qx, qz).dd < sz + 0.7 || excluded(qx, qz, 1) || inLake(qx, qz) || pathNear(qx, qz) < sz + 0.8) continue;
-        slab(at(qx, qz), qx, G(qx, qz) - 0.03, qz, sz * 1.2, sz * (0.4 + R() * 0.5), sz * (0.7 + R() * 0.3), R() * 3.14, (R() - 0.5) * 0.8, tone(), R); if (!glade(qx, qz)) st.blocks++; }
+        slab(at(qx, qz), qx, G(qx, qz) - 0.03, qz, sz * 1.2, sz * (0.4 + R() * 0.5), sz * (0.7 + R() * 0.3), R() * 3.14, (R() - 0.5) * 0.8, tone(), R, 1); if (!glade(qx, qz)) st.blocks++; }
     }
     // the terrain's tiles over OpenStreetMap's rock and scree
     const Gt = P.G, Lt = API.VRC * API.VRT;
@@ -1300,7 +1308,7 @@ ${few ? '' : `			c = mix( c, vec3( 0.44, 0.29, 0.19 ), 0.5 * smoothstep( 0.6, 0.
         // the blocks in the bed and along it, where the camera comes near: schist slabs, larger where it falls steeply
         if (near) for (let k = 0, m = (few ? 1 : 2) + Math.floor(R() * 2.4); k < m; k++) { const q = R(), o = (q < 0.2 ? q * 3.5 : 0.75 + 1.5 * R()) * (R() < 0.5 ? -1 : 1), l = (R() - 0.5) * STEP, bx = x + nx * o + nz * l, bz = z + nz * o - nx * l, w = (0.2 + 0.5 * R() * R()) * (1 + 0.45 * f);
           const wet = Math.abs(o) < 1.1 ? 0.62 : 0.86, g = (0.33 + 0.1 * R()) * wet; if (vrNear(bx, bz).dd < 0.8) continue;
-          slab(rks.get(bx, bz), bx, caGround(bx, bz), bz, w, w * (0.45 + 0.6 * R()), w * (0.55 + 0.4 * R()), R() * 6.2832, (R() - 0.5) * 0.5, [g, g * 1.01, g * 0.98], R); st.bedRocks++; }
+          slab(rks.get(bx, bz), bx, caGround(bx, bz), bz, w, w * (0.45 + 0.6 * R()), w * (0.55 + 0.4 * R()), R() * 6.2832, (R() - 0.5) * 0.5, [g, g * 1.01, g * 0.98], R, 1); st.bedRocks++; }
       }
     }
     const cells = new Map(), U = { uT: { value: 0 } }; for (const r of runs) { if (!r.i.length) continue; const k = Math.floor(r.x / 320) + ',' + Math.floor(r.z / 320); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(r); }
@@ -1607,16 +1615,29 @@ vec3 bgBarva( vec3 a, vec3 c, vec3 o, vec3 d ) { return prBarva( ${rob ? 'bgHue(
 	bgL = vBgS * mix( mix( 0.42, 1.2, smoothstep( 0.02, 0.62, q ) ) * ( 1.1 - 0.35 * d ), 0.8 + 0.5 * q, sn ); }`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
     m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaIgl'; return m;
   }
+  // (the pasture's stones: the picture of the schist on their faces too, its layers along the sides; every face is flat, so its place in the picture is a vertex's)
+  function slate(m0) {
+    const m = m0.clone(), t = tlaMap(); m.userData = {};
+    m.onBeforeCompile = (sh, r) => { m0.onBeforeCompile.call(m, sh, r); sh.uniforms.bgT = { value: t };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vBgQ;').replace('#include <project_vertex>', `#include <project_vertex>
+	#ifdef USE_INSTANCING
+	{ vec3 k = vec3( length( instanceMatrix[ 0 ].xyz ), length( instanceMatrix[ 1 ].xyz ), length( instanceMatrix[ 2 ].xyz ) ), p = position * k, n = abs( normal / k );
+	vBgQ = ( n.y > max( n.x, n.z ) ? p.xz * 0.24 : vec2( n.x > n.z ? p.z : p.x, p.y + 0.15 * p.x ) * 0.36 ) + fract( instanceMatrix[ 3 ].xz * 0.371 ); }
+	#endif`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nvarying vec2 vBgQ;').replace('#include <color_fragment>', `#include <color_fragment>
+	float bgL = texture2D( bgT, vBgQ ).b; diffuseColor.rgb *= 0.56 + 0.82 * bgL; bgL = 0.72 + 0.28 * smoothstep( 0.18, 0.5, bgL );`).replace('#include <envmap_fragment>', '\toutgoingLight *= bgL;\n#include <envmap_fragment>'); };
+    m.customProgramCacheKey = () => m0.customProgramCacheKey() + '|baleaKam'; return m;
+  }
   const twin = (m) => { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = {}; return c; };   // (the same material apart, its shader kept)
   function winterAndShade(out) {
-    const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), SC = new Map(), CU = new Map();
+    const w = { get value() { return out.seasonKey === 'winter' ? 1 : 0; } }, SM = new Map(), SC = new Map(), SK = new Map(), CU = new Map();
     out.root.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const G = o.geometry, m = o.material, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
       if (o.isInstancedMesh && o.castShadow && G.attributes.position.count === 6) { if (!G.boundingBox) G.computeBoundingBox(); const q = G.boundingBox, h = q.max.y, k = [h, q.min.x, q.max.x].map(v => v.toFixed(3)).join(); if (h < 1.6) { let cu = CU.get(k); if (!cu) CU.set(k, cu = cushion(q)); st.blazine = (st.blazine || 0) + 1; G.setAttribute('position', cu[0]); G.setIndex(cu[1]); for (const a in G.attributes) if (a !== 'position') G.deleteAttribute(a); } return; }
       if (o.isInstancedMesh && /ouCut/.test(key) && G.attributes.color) { if (!G.boundingBox) G.computeBoundingBox(); if (G.boundingBox.max.y > 1.6) return;
         G.attributes.color.noSeason = true; if (o.instanceColor) o.instanceColor.noSeason = true;
-        const K = G.attributes.bgU ? SM : SC;   // (the pasture's stones share the shrubs' material but have no needles: without the shrubs' own numbers they came out black)
+        const K = G.attributes.bgU ? SM : o.userData.kamen ? SK : SC;   // (the pasture's stones share the shrubs' material but have no needles: without the shrubs' own numbers they came out black)
         // (a flower's colour is the whole cushion's, js/world-prelaz.js: blue ones had teal leaves, yellow ones brown; a leaf keeps its own green)
-        if (!K.has(m)) K.set(m, winterize(K === SM ? needles(m) : twin(m), w, 'baleaGrm', (K === SM ? '' : `
+        if (!K.has(m)) K.set(m, winterize(K === SM ? needles(m) : K === SK ? slate(m) : twin(m), w, 'baleaGrm', (K === SM ? '' : `
 	#if defined( USE_COLOR ) && defined( USE_INSTANCING_COLOR )
 	if ( color.g > 1.25 * color.r ) vColor = color * vec3( 0.98, 0.9, 0.82 );
 	#endif`) + `
