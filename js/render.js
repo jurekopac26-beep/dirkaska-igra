@@ -1829,8 +1829,10 @@ const Render = (function () {
     // option car.deli[id] of element id where the def's mounts[id] says (DELI.build), else stock() (the stock part, drawn as ever)
     K.topY = (x, z) => { const S = kx.mainS; if (!S) kitFail('topY: before the main loft'); const wt = kitProp(S, x, 'wt'); return kitProp(S, x, 'yt') + kitProp(S, x, 'cr') * clamp((wt - Math.abs(z)) / (wt * 0.62), 0, 1); };
     K.mainDecal = () => { if (!kx.mainS) kitFail('mainDecal: before the main loft'); return kx.mainD || (kx.mainD = kitDecal(kx, kx.mainS, kx.mainR)); };   // (the main loft's decals, as its own L.decal: the garage's stripes and decals, js/deli/barve.js)
-    K.deli = (id, stock, around) => { const n = kx.deli && kx.deli[id], m = M.def && M.def.mounts && M.def.mounts[id]; let ok = false;
-      if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
+    // ('vrata2', the rear doors: the front ones' option unless deli.vrata2 says its own (0: stock), on mounts.vrata.zadaj; K.deliN: the option an element shows)
+    K.deliN = (id) => { const d = kx.deli || {}; return (id === 'vrata2' && d.vrata2 == null ? d.vrata : d[id]) || 0; };
+    K.deli = (id, stock, around) => { const n = K.deliN(id), mo = M.def && M.def.mounts, r2 = id === 'vrata2', fm = mo && mo.vrata, m = r2 ? fm && fm.zadaj && Object.assign({}, fm, { split: null, frame: null, lexOut: 0 }, fm.zadaj) : mo && mo[id]; let ok = false;
+      if (n && m && typeof DELI !== 'undefined') kx.scope('dl', id, () => { ok = DELI.build(K, r2 ? 'vrata' : id, n, m, M); });   // (its triangles tagged: Render.deliMesh)
       if (!ok) { const n0 = kx.order.map(t => t.g.P.length); stock();   // (a factory part keeps its own triangles' places too, userData.stock: the garage outlines and taps the car's own exhaust)
         kx.order.forEach((t, i) => { const a = n0[i] || 0, e = t.g.P.length; if (e > a) (t.st || (t.st = [])).push([id, a / 3, e / 3]); }); }
       if (around) kx.scope('dl', ok ? id + '+' : kx.dl || '', () => around(ok ? n : 0));   // (the car's own housing round it, drawn after the option fitted (0: stock); with an option, part of it: id + '+')

@@ -132,8 +132,13 @@
     // (win null: an open car's doors, their tops at the belt, the windows down: no frame, net or light glass; LEV KABRIO's)
     const u0 = W ? Math.min(...W.map(q => q[0])) : 0, u1 = W ? Math.max(...W.map(q => q[0])) : 0, t0 = W ? Math.min(...W.map(q => q[1])) : 0, t1 = W ? Math.max(...W.map(q => q[1])) : 0;
     const pt = (px, t, l, sd) => [px, LD.prop(px, 'ybelt') + (LD.prop(px, 'yt') - LD.prop(px, 'ybelt')) * t, sd * (LD.prop(px, 'w') + (LD.prop(px, 'wt') - LD.prop(px, 'w')) * t + l)];   // (a point of the window band)
+    // (a rear door's panel: cut round the wheel arch at its foot (lok: how far from the axle it starts, a car's flares), in columns)
+    let cells = null;
+    if (m.host) { const A = K.arches.find(a => a.x < xa + 0.2 && a.x + (m.lok || a.r + 0.015) > xa); if (A) { const R = m.lok || A.r + 0.015, xe = Math.min(xb, A.x + R), yA = (x) => { const d = x - A.x; return Math.max(ya, Math.abs(d) < R ? A.y + Math.sqrt(R * R - d * d) : ya); };
+      cells = []; for (let i = 0; i < 6; i++) { const a = xa + (xe - xa) * i / 6, b = xa + (xe - xa) * (i + 1) / 6; if (Math.min(yA(a), yA(b)) < yb) cells.push([[a, yA(a)], [b, yA(b)], [b, yb], [a, yb]]); }
+      if (xe < xb) cells.push([[xe, ya], [xb, ya], [xb, yb], [xe, yb]]); } }
     for (const sd of [-1, 1]) {
-      const host = sd < 0 ? 'doorL' : 'doorR', o = { host }, dir = sd < 0 ? '-z' : 'z', S = [sd];
+      const host = (m.host || ['doorL', 'doorR'])[sd < 0 ? 0 : 1], o = { host }, dir = sd < 0 ? '-z' : 'z', S = [sd], rear = !!m.host;   // (host: the rear doors' panels, mounts.vrata.zadaj)
       // (split: the skin over both doors of a side cut at the rear door's front edge; what is behind it is the rear door's, door2L / door2R,
       // and goes with that one: each panel in two, the bolts, the pins and the handle by their place)
       const sp = m.split, o2 = sp != null ? { host: sd < 0 ? 'door2L' : 'door2R' } : o, oAt = (px) => sp != null && px < sp ? o2 : o;
@@ -141,12 +146,12 @@
         let ar = 0; for (let i = 0; i < c.length; i++) { const p = c[i], q = c[(i + 1) % c.length]; ar += p[0] * q[1] - q[0] * p[1]; } return c.length >= 3 && Math.abs(ar) > 1e-8 ? c : null; };
       const two = (emit) => sp == null ? (pts, col, l) => emit(pts, col, l, o) : (pts, col, l) => { const f = half(pts, [[sp, -9], [9, -9], [9, 9], [sp, 9]]), r = half(pts, [[-9, -9], [sp, -9], [sp, 9], [-9, 9]]);
         if (f) emit(f, col, l, o); if (r) emit(r, col, l, o2); };
-      const side = two((pts, col, l, oo) => LD.side(pts, col, S, l, oo)), band = two((pts, col, l, oo) => LD.band(pts, col, S, l, oo)), win0 = (pts, col, l) => { const c = clip(pts, W); if (c.length >= 3) band(c, col, l); }, win = win0, nwin = (pts, col, l) => win(pts, col, l - ni);
+      const side = two((pts, col, l, oo) => { for (const c of cells ? cells.map(A => half(pts, A)) : [pts]) if (c) LD.side(c, col, S, l, oo); }), band = two((pts, col, l, oo) => LD.band(pts, col, S, l, oo)), win0 = (pts, col, l) => { const c = clip(pts, W); if (c.length >= 3) band(c, col, l); }, win = win0, nwin = (pts, col, l) => win(pts, col, l - ni);
       if (O.skin) side([[xa, ya], [xb, ya], [xb, yb], [xa, yb]], O.skin, 0.0035);
       // the frame: its rear upright and its top in the door's colour, the rear shut line on up to the roof
       if (F) { const fc = O.frame || O.skin || P;
         band([[F[0], 0], [F[1], 0], [F[1], F[3]], [F[0], F[3]]], fc, 0.011); band([[F[0], F[2]], [W[W.length - 2][0] + 0.01, F[2]], [W[W.length - 2][0] - 0.02, F[3]], [F[0], F[3]]], fc, 0.011);
-        band([[xa - 0.006, 0], [xa + 0.006, 0], [xa + 0.006, 1], [xa - 0.006, 1]], D, 0.013); }
+        if (!rear) band([[xa - 0.006, 0], [xa + 0.006, 0], [xa + 0.006, 1], [xa - 0.006, 1]], D, 0.013); }
       if (O.sheen && K.hi) for (let i = 0; i < 3; i++) { const u = xa + 0.16 + i * 0.36;   // (the weave catching the light: three bands across, slanting)
         side([[u, ya], [u + 0.07, ya], [u + 0.21, yb], [u + 0.14, yb]].map(([px, py]) => [Math.max(xa, Math.min(xb, px)), py]), O.sheen, 0.004); }
       if (O.brush && K.hi) for (let i = 0; i < 6; i++) { const y = ya + 0.06 + i * (yb - ya - 0.1) / 5; side([[xa, y], [xb, y], [xb, y + 0.004], [xa, y + 0.004]], AL2, 0.004); }
@@ -164,7 +169,7 @@
       if (hc) { K.rect(hx, hy, sd * hz, hw, hh, hc, Object.assign({ dir }, oAt(hx)));
         if (O.handle === 'alu' || O.handle === 'flush') K.rect(hx, hy - hh * 0.25, sd * (hz + 0.001), hw * 0.8, hh * 0.3, BLK, Object.assign({ dir }, oAt(hx))); }
       else K.rect(hx + 0.02, hy - 0.01, sd * (hz + 0.002), 0.09, 0.022, RED, Object.assign({ dir }, oAt(hx)));   // (a strap pull, red)
-      if (O.pins) for (const py of [ya + 0.14, yb - 0.1]) K.discX(xa + 0.035, py, sd * (hz - 0.012), 0.014, 6, CHR, 1, oAt(xa + 0.035));   // (the quick-release pins at its rear edge)
+      if (O.pins) for (const py of [ya + 0.14, yb - 0.1]) K.discX(xa + 0.035, py, sd * (rear ? LD.prop(xa + 0.035, 'w') + 0.006 : hz - 0.012), 0.014, 6, CHR, 1, oAt(xa + 0.035));   // (the quick-release pins at its rear edge)
       // a window net: black webbing in squares (8 up, 5 across) inside its border, hung on a rod along the belt, its latch at the top front (red)
       if (O.net && W) { const a = u0 + 0.025, b = u1, c = t0 + 0.03, e = t1 - 0.04, s = 0.009, k = 0.022;
         nwin([[a, c], [b, c], [b, c + k], [a, c + k]], BLK, 0.014); nwin([[a, e - k], [b, e - k], [b, e], [a, e]], BLK, 0.014); nwin([[a, c], [a + k, c], [a + k, e], [a, e]], BLK, 0.014);

@@ -62,7 +62,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zaluzije: { x0: -1.9, y0: 1.037, x1: -1.25, y1: 1.3376, w: 0.58, part: 'body' },
       // (js/deli/bok.js) the mirrors, the front doors (up to the black B-pillar), the brakes, the nuts
       ogledala: { x: 0.82, y: 1.0, z: 1.0, w: 0.11, h: 0.085, d: 0.15 },
-      vrata: { x: [-0.12, 0.96], y: [0.5, 0.86], handle: [0.42, 0.84, 0.985, 0.13, 0.025], win: [[0.02, 0.07], [0.6, 0.07], [0.12, 0.9], [0.02, 0.9]], lexOut: -0.001 },
+      vrata: { x: [-0.12, 0.96], y: [0.5, 0.86], handle: [0.42, 0.84, 0.985, 0.13, 0.025], win: [[0.02, 0.07], [0.6, 0.07], [0.12, 0.9], [0.02, 0.9]], lexOut: -0.001,
+        zadaj: { host: ['quarterL', 'quarterR'], x: [-1.185, -0.16], handle: [-1.02, 0.84, 0.99, 0.13, 0.025], win: [[-1.05, 0.07], [-0.13, 0.07], [-0.13, 0.9], [-1.05, 0.9]], rubSide: true } },
       zavore: { s: 1 }, matice: { k: 5, r: 0.2 },
       // (js/deli/barve.js) the paint, the stripes outboard of the bonnet's vents, the stickers clear of the start number on the rear
       // doors, the sun strip, the filler, the calipers
@@ -115,6 +116,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         DC.band([[-1.2, 0], [-1.06, 0], [-1.06, 1], [-1.2, 1]], B, null, 0.01);
         DC.side([[XA + 0.03, 0.3], [XB - 0.03, 0.3], [XB - 0.03, 0.48], [XA + 0.03, 0.48]], DK, null, 0.006);
         for (const sd of [-1, 1]) K.number(-0.62, 0.66, sd * 0.99, 0.3, { dir: sd < 0 ? '-z' : 'z' });
+        K.deli('vrata2', () => {});   // (the rear doors: stock none of their own; mounts.vrata.zadaj)
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.42, 0.84, sd * 0.985, 0.13, 0.025, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // the handles (the garage's doors with their own: mounts.vrata)
         for (const id of ['crte', 'nalepke', 'soncni_pas', 'zamasek', 'celjusti']) K.deli(id, () => {});   // (stock: none)
         // the dark bolted-on overfenders on all four arches

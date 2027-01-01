@@ -4587,7 +4587,8 @@ const Garage3D = (function () {
     const b = cv && cv.v && cv.v.body, G = b && b.geometry, U = G && G.userData; if (!U || G.index) return null;
     const out = [], R = U.ranges || {}, PT = typeof Core !== 'undefined' && Core.partsOf ? Core.partsOf(cv.M) : {};
     const cover = lidName(U, cv) === 'cover', cut = litCuts(cv), KEY_EL = { hauba: 'car:hood', vrata: 'car:door', prtljaznik: 'car:trunk' }, key = q.key && /^car:(hood|door|trunk)$/.test(q.key) ? q.key : KEY_EL[q.el];
-    const wantN = (n) => q.part ? n === q.part : (key && OPEN_KEY[n] === key) || (q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
+    const par = (n) => !q.par || /^door2/.test(n) === (q.par === 'vrata2');   // (P2l: one pair of the side doors alone, the front or the rear one)
+    const wantN = (n) => q.part ? n === q.part : par(n) && (key && OPEN_KEY[n] === key || q.el && rangeEl(n) === q.el), want = (n) => wantN(cover && n === 'cover' ? 'hood' : n);   // (a bonnet that is the kit's 'cover': lidName)
     const inBay = q.part === 'hood' && q.el && q.el !== 'hauba';   // (a part in the bay: it alone, the bonnet over it dark)
     if (q.win) { const W = winOf(cv), S = W && W.s[q.part]; if (S && S.v.length) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]); g.setIndex(S.v); g.boundingSphere = G.boundingSphere;   // (a door's window: its glass alone, not the door (maketa: »klik_sipa«, 18. 12.); the same buffers, a lowered glass goes with it)
       const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = 'win:' + q.part; b.add(m); DIM.own.push(m); return [m]; }
@@ -4596,7 +4597,7 @@ const Garage3D = (function () {
     if (BAY.g && inBay) for (const c of BAY.g.children) if (c.userData.bayEl === q.el) out.push(c);   // (the bonnet itself: the lid alone outlined (25. 12.), the bay under it bright with the car)
     for (const n of names) for (const r of [R[n].o, R[n].i]) if (r && r[1] > r[0]) { const g = new THREE.BufferGeometry(); for (const a in G.attributes) g.setAttribute(a, G.attributes[a]);
       g.setDrawRange(r[0], r[1] - r[0]); g.boundingSphere = G.boundingSphere; const m = new THREE.Mesh(g, DIM.mat || b.material); m.frustumCulled = false; m.layers.set(DIM_L); m.userData.lit = n; b.add(m); DIM.own.push(m); out.push(m); }
-    const D = U.deli && q.el && (U.deli[q.el] || []).concat(U.deli[q.el + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
+    const dl = q.par || q.el, D = U.deli && dl && (U.deli[dl] || []).concat(U.deli[dl + '+'] || []); if (D) for (const [a, e] of D) { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]);
       g.setDrawRange(a, e - a); const m = new THREE.Mesh(g, b.material); m.frustumCulled = false; m.layers.set(DIM_L); b.add(m); DIM.own.push(m); out.push(m); }
     if (!inBay) for (const n in cut) if (want(n)) out.push(...litCut(cv, n));
     if ((q.el === 'krilo' || q.el === 'aero') && cv.parts && cv.parts.aero) for (const t of cv.parts.aero.userData.items) if (kitEl(cv, t) === q.el) out.push(t.o);   // (the wing alone, or the kit alone: not both (29. 12.))
@@ -7422,7 +7423,7 @@ const Garage3D = (function () {
   // (Render's oPiece: the mirrors and a bonnet, with no raycast here either; an open racer's wing: its mount's loose): its triangles in the
   // mesh over the body are points there. inDrop: is the body's triangle from vertex i one of the stock piece el takes the place of (its
   // mount's drop: boxes [x0, x1, |z|0, |z|1, y0, y1], old bodies only): stock mirrors, a wing, louvres, a roof scoop)
-  const LIES = { hauba: 1, vrata: 1, prtljaznik: 1, crte: 1, nalepke: 1, zarometi: 1, celjusti: 1 }, ownEl = (el) => LIES[el] ? null : { key: 'car:el', kind: 'car', el, own: 1 };
+  const LIES = { hauba: 1, vrata: 1, vrata2: 1, prtljaznik: 1, crte: 1, nalepke: 1, zarometi: 1, celjusti: 1 }, ownEl = (el) => LIES[el] ? null : { key: 'car:el', kind: 'car', el, own: 1 };
   function oldR(cv, el) {
     const X = cv.v.oldDeli, out = []; if (!X || !X.body) return null;
     let n = 0; for (const id in X.tris) { const e = n + X.tris[id] * 3; if ((id === el || id === el + '+') && e > n) out.push([n, e]); n = e; }

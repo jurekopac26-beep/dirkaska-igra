@@ -121,9 +121,9 @@
   const S = globalThis.GarageShop, EL = S.EL, isO = (o) => !!o && typeof o === 'object' && !Array.isArray(o), num = (v) => v[0] * 4 + v[1] + 1, at = (n) => [n - 1 >> 2, n - 1 & 3];
   const known = (el, n) => Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16 && !!(EL[el].c[n - 1 >> 2] && EL[el].c[n - 1 >> 2][1][n - 1 & 3]);
   const has = (car, el, v) => !!(car.have[el] && car.have[el].includes(num(v)));
-  const add = (car, parts) => { for (const el in parts) if (!has(car, el, parts[el])) (car.have[el] || (car.have[el] = [])).push(num(parts[el])); };
+  const add = (car, parts) => { for (const e in parts) { const el = e === 'vrata2' ? 'vrata' : e; if (num(parts[e]) > 0 && !has(car, el, parts[e])) (car.have[el] || (car.have[el] = [])).push(num(parts[e])); } };
   // the parts of the upgrade k on the car
-  const partsOf = (car, k) => { const o = {}; for (const el in car.parts) if (EL[el].k === k) o[el] = car.parts[el]; return o; };
+  const partsOf = (car, k) => { const o = {}; for (const el in car.parts) if (EL[el] && EL[el].k === k) o[el] = car.parts[el]; return o; };
   const levelOf = (car, k) => { const P = partsOf(car, k); if (k === 'gume') return P.gume ? P.gume[0] : 0; let s = 0; for (const el in P) s += EL[el].c[P[el][0]][1][P[el][1]][3]; return S.LV[k].filter(v => s >= v).length; };
   // the car's own parts that give exactly level n (1 .. 3) of the upgrade k, the fewest on it changed; null: it has none
   function ownSet(car, k, n) {
@@ -143,7 +143,7 @@
   // the car as the garage would open it (js/garage.js fromCareer): g what the career keeps of it (or none), U its four levels
   function ownCar(g, U, id) {
     const car = { parts: {}, have: {} }, D = isO(g) && isO(g.deli) ? g.deli : {}, H = isO(g) && isO(g.have) ? g.have : {};
-    for (const el in D) if (known(el, D[el])) car.parts[el] = at(D[el]);
+    for (const el in D) if (known(el, D[el]) || (el === 'vrata2' && (D[el] === 0 || known('vrata', D[el])))) car.parts[el] = at(D[el]);   // (vrata2: the rear pair of doors on its own, 0 the stock one; bought as vrata)
     for (const el in H) if (Array.isArray(H[el])) for (const n of H[el]) if (known(el, n)) add(car, { [el]: at(n) });
     add(car, car.parts);
     for (const k in U) { const lv = levelOf(car, k); if (lv === U[k]) continue;

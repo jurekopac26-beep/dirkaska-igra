@@ -140,7 +140,11 @@
   const PKLJUC = 'tdgp-prosto', zastonj = () => PROSTO && !!S && S.mode === 'game';
   const haveIt = (k, el, v) => zastonj() ? !!v : imaDel(k, el, v);
   const imaDel = (k, el, v) => !!v && (isStock(el, v) || !!(k.have[el] && k.have[el].includes(optN(v))));
-  const haveFitted = (k) => { for (const el in k.parts) haveAdd(k, el, k.parts[el]); };
+  const haveFitted = (k) => { for (const el in k.parts) if (k.parts[el][0] >= 0) haveAdd(k, el === 'vrata2' ? 'vrata' : el, k.parts[el]); };
+  // (P2l: the front and the rear pair of doors each its own option: parts.vrata2 the rear pair's, kept only when it is not the front's ([-1, 3]:
+  // the stock rear doors, option 0), both bought as vrata. par: the pair changed to v, 'vrata' or 'vrata2'; the other stays as it looks now)
+  const parVrat = (parts, par, v) => { const f = par === 'vrata2' ? parts.vrata : v, r = par === 'vrata2' ? v : parts.vrata2 || parts.vrata, n = (q) => q ? optN(q) : 0;
+    if (n(f)) parts.vrata = f; else delete parts.vrata; if (n(f) === n(r)) delete parts.vrata2; else parts.vrata2 = r || [-1, 3]; return parts; };
   // (a car's parts, colour and wear as saved: { deli, color, stripe, cond }; izb: the colour the player's own pick, kept on a car not bought in its factory colour too, B860)
   const carFrom = (o, c) => { o.parts = fromDeli(c.deli); if (c.wreck && typeof c.wreck === 'object') o.wreck = c.wreck; else delete o.wreck;   // (point 16 A: the race's damage, kept till the service)
     o.color = Number.isInteger(c.color) && c.color >= 0 && c.color < COLORS.length ? c.color : o.color; if (c.izb === true) o.izb = true; else delete o.izb; o.stripe = c.stripe !== false; o.sc = Number.isInteger(c.sc) && c.sc >= 0 && c.sc < COLORS.length ? c.sc : -1; o.num = Number.isInteger(c.num) && c.num >= 1 && c.num <= 99 ? c.num : 0;
@@ -213,7 +217,7 @@
   // (a car's parts as the game's contract has them (docs/deli.md): { element: its option 1 .. 16 }; here [tab, place] each)
   const toDeli = (parts) => { const o = {}; for (const el in parts) o[el] = parts[el][0] * 4 + parts[el][1] + 1; return o; };
   // (EL's own keys only: a broken save's '__proto__' would become the parts' prototype and stop the garage, B432)
-  const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el]; if (Object.prototype.hasOwnProperty.call(EL, el) && Number.isInteger(n) && n >= 1 && n <= 16) o[el] = [Math.floor((n - 1) / 4), (n - 1) % 4]; } return o; };
+  const fromDeli = (deli) => { const o = {}; for (const el in deli || {}) { const n = deli[el], zad = el === 'vrata2'; if ((zad || Object.prototype.hasOwnProperty.call(EL, el)) && Number.isInteger(n) && n >= (zad ? 0 : 1) && n <= 16) o[el] = [Math.floor((n - 1) / 4), (n + 3) % 4]; } return o; };
   // the page's own (the language, the guide seen, the track's flag, the mockup's row shown) from what was saved
   const pageOwn = (d, s) => { d.lang = s.lang === 'en' ? 'en' : 'sl'; d.demo = s.demo !== false; d.guide = s.guide ? 1 : 0; d.flag = typeof s.flag === 'string' ? s.flag : ''; d.last = lastOf(s.last); return d; };
   function load() {
@@ -657,11 +661,11 @@
     if (el === 'servis') { const ids = m.sel[1] === 3 ? ['clean', 'body', 'engine'] : [SRV[m.sel[1]].id], p = svcCost(c, ids).p; if (denarZa(c) < p) { premalo(p, denarZa(c)); return; } closeMenu(); doService(ids); return; }   // (too little money: the menu stays, as a part's)
     const [t, j] = m.sel; if (el === 'aero' && t >= 2 && raceLocked(c)) return;
     const mine = haveIt(c, el, [t, j]), p = mine ? 0 : price(el, t, j); if (!pay(p)) { drawMenu(); return; }   // (a part the car has: fitted again free)
-    const nov = !imaDel(c, el, [t, j]), from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, nov && GarageShop.zrak(el, t, j));   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
+    const nov = !imaDel(c, el, [t, j]), from = m.key; haveAdd(c, el, [t, j]); closeMenu(); lastCost = p; fit(el, [t, j], from, nov && GarageShop.zrak(el, t, j), m.par);   // (a part in the air bought now, not one fitted again: the wind tunnel after its show)
   }
-  function fit(el, v, from, wind) {
+  function fit(el, v, from, wind, par) {
     ppArm();   // (PREJ/POTEM: the car as it was, before this part)
-    const c = C(), L0 = levels(c.parts), was = c.parts[el]; if (v && !isStock(el, v)) c.parts[el] = v; else delete c.parts[el]; const L1 = levels(c.parts), k = EL[el].k; save(); render();
+    const c = C(), L0 = levels(c.parts), was = c.parts[el]; if (el === 'vrata') { if (!par) delete c.parts.vrata2; parVrat(c.parts, par || 'vrata', v); if (!par) delete c.parts.vrata2; } else if (v && !isStock(el, v)) c.parts[el] = v; else delete c.parts[el]; const L1 = levels(c.parts), k = EL[el].k; save(); render();
     if (el === 'zarometi') lampsOut = c.parts[el] ? null : S.car;   // (K223, 24. 12.: back to the stock lamps: out when the show ends, lampsStock)
     const name = L2(EL[el].n) + ' · ' + (v ? L2(opt(el, v[0], v[1])[0]) : tr('serijsko'));
     lastFit = name;
@@ -1159,7 +1163,7 @@
       run = false; if (G.warmRest) G.warmRest(true); G.frame(0.016);
       setTimeout(() => { $('g-load').classList.add('done'); try { parent.__garageReady(); } catch (_) { } warm(12); }, 0);
     } else { looping = true; requestAnimationFrame((t) => { last = t; loop(t); setTimeout(() => { $('g-load').classList.add('done'); if (!S.guide && !hold) guide(0); }, 400); }); }
-    window.__garage = { COLORS, D4, offer, doStripe, doNum, numOf, raceLocked, imam, denarZa, zastonj, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
+    window.__garage = { COLORS, D4, parVrat, offer, doStripe, doNum, numOf, raceLocked, imam, denarZa, zastonj, ikona: (el, k) => ICON[el] ? ICON[el](k ? (k - 1) >> 2 : 0, k ? (k - 1) & 3 : 0, COLORS[C().color] && COLORS[C().color][0]) : '', zaprt, pokrov, shows, REL, REL_GUME, relOf, get partPics() { return { n: Object.keys(pthumbs).length, real: Object.values(pthumbs).filter(Boolean).length, q: pthQ.length }; }, partStep, get longFit() { return LONG_FIT.on; }, set longFit(b) { LONG_FIT.on = !!b; }, get chip() { return lastChip; }, get S() { return S; }, get gameCar() { return GAME_CAR; }, ORDER, ROWS, row: () => row(S.car), pics, G, vetMoney, onAct, onTap, pickCar, doService, doPaint, paintNow, buy, rent, rentOf, paintPrice, cabinet, fit, levels, price, findOpt, openMenu, closeMenu, tile, buyMenu, D4, guide, get menu() { return menu; }, thumbs: () => thumbs, thumbArg, render, REGAL, DRAWER,
       get hold() { return hold; }, set hold(v) { hold = !!v; }, advance(sec) { for (let t = 0; t < sec; t += 1 / 30) G.frame(1 / 30, true); G.frame(0.0001); bayRoom(); if (klik()) GarageKlik.step(); } };
     if (window.GarageKlik) { GarageKlik.start(window.__garage); GarageKlik.draw(); }
   }

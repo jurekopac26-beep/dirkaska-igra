@@ -53,7 +53,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       lovilci_blata: { x: [0.74, -1.79], z: [0.62, 0.86], y: [0.36, 0.10], sill: [-0.88, 0.75, 0.24, 0.865], part: 'body', parts: ['body', 'body', 'flapL', 'flapR'] },
       streha: { x0: -1.05, x1: 0.20, xf: 0.16, xr: -0.95 }, stresna_zajemalka: { x: 0.12, z: 0, back: -1.0, part: 'scoop' },
       ogledala: { x: 0.69, y: 1.0, z: 0.93, w: 0.11, h: 0.085, d: 0.14, fwd: 0.08, up: 0.02, sail: [[0.82, 0], [0.55, 0], [0.6, 0.22], [0.78, 0.12]] },
-      vrata: { x: [-0.28, 0.765], y: [0.36, 0.935], handle: [-0.17, 0.87, 0.868, 0.13, 0.026], win: [[-0.22, 0.07], [0.62, 0.07], [0.20, 0.9], [-0.22, 0.9]], frame: [-0.28, -0.22, 0.9, 0.975], netIn: -0.009 },
+      vrata: { x: [-0.28, 0.765], y: [0.36, 0.935], handle: [-0.17, 0.87, 0.868, 0.13, 0.026], win: [[-0.22, 0.07], [0.62, 0.07], [0.20, 0.9], [-0.22, 0.9]], frame: [-0.28, -0.22, 0.9, 0.975], netIn: -0.009,
+        zadaj: { host: ['door2L', 'door2R'], x: [-1.05, -0.28], handle: [-0.95, 0.87, 0.868, 0.12, 0.026], win: [[-0.81, 0.07], [-0.34, 0.07], [-0.34, 0.9], [-0.81, 0.9]], rubSide: true } },
       zavore: { s: 1.2 }, matice: { k: 5, r: 0.2 },
       barva: {}, zatemnitev: {}, luc_pod_avtom: {}, gume: {},
       crte: { z: [0.42, 0.58] },
@@ -136,7 +137,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         if (K.hi) LD.side([[1.555, 0.579], [2.15, 0.579], [2.15, 0.591], [1.555, 0.591]], D, null, 0.0075);
         LD.side([[-2.2, 0.589], [-1.725, 0.589], [-1.725, 0.601], [-2.2, 0.601]], D, null, 0.0075);
         const vrata = K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(-0.17, 0.87, sd * 0.868, 0.13, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'doorL' : 'doorR' }); });
-        for (const sd of [-1, 1]) K.rect(-0.95, 0.87, sd * 0.868, 0.12, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'door2L' : 'door2R' });
+        const vrata2 = K.deli('vrata2', () => { for (const sd of [-1, 1]) K.rect(-0.95, 0.87, sd * 0.868, 0.12, 0.026, B, { dir: fz(sd), host: sd < 0 ? 'door2L' : 'door2R' }); });
         K.deli('zamasek', () => K.face([0, 1, 2, 3, 4, 5].map(i => [-1.5 + Math.cos(i * Math.PI / 3) * 0.045, 0.86 + Math.sin(i * Math.PI / 3) * 0.045, 0.863]), D, { host: 'body' }));
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, 0.375, 0.44, sd * 0.862, sd * 0.884, A === K.arches[0] ? S : P, { part: 'body', y: A.y, n: K.hi ? 9 : 5, a1: A === K.arches[0] ? 2.77 : Math.PI - 0.16 });
         K.deli('zarometi', () => { for (const sd of [-1, 1]) { const hz = sd < 0 ? 'headL' : 'headR';
@@ -268,7 +269,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         for (const sd of [-1, 1]) K.hinge(sd < 0 ? 'doorL' : 'doorR', [0.755, 0.4, sd * 0.86], [0.755, 0.85, sd * 0.86]);
         if (K.hi) {
           if (!vrata) for (const sd of [-1, 1]) K.box(-0.17, 0.861, sd * 0.875, 0.11, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'doorL' : 'doorR' });
-          for (const sd of [-1, 1]) K.box(-0.95, 0.861, sd * 0.875, 0.10, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'door2L' : 'door2R' });
+          if (!vrata2) for (const sd of [-1, 1]) K.box(-0.95, 0.861, sd * 0.875, 0.10, 0.016, 0.012, 0, [0.12, 0.12, 0.13], null, false, { host: sd < 0 ? 'door2L' : 'door2R' });
           for (const sd of [-1, 1]) LD.top([[0.93, sd * 0.665], [2.0, sd * 0.645], [2.0, sd * 0.652], [0.93, sd * 0.672]], D, 0.0075);
           LD.side([[-1.05, 0.36], [0.765, 0.36], [0.765, 0.366], [-1.05, 0.366]], D, null, 0.0075);
           K.rect(-2.1475, 0.618, 0, 0.57, 0.006, D, { dir: '-x', host: 'trunk' });

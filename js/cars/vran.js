@@ -71,7 +71,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       antena: { x: -1.85, z: 0.6, fin: [-1.95, 0], finW: -1.8, front: [0.24, 0.62], whip: -0.6, part: 'body' },   // (finW: with the garage's wing over the hardtop's rear edge the rear aerials ahead of its blade, between its feet)
       // the sides: the mirrors, the doors (both of a side one part; the front one's window frame), the filler's cap on the right quarter
       ogledala: { x: 0.72, y: 1.33, z: 0.98, w: 0.07, h: 0.14, d: 0.1, z0: 0.918 },
-      vrata: { x: [-0.95, 0.75], y: [0.66, 1.2], handle: [0.5, 1.1, 0.937, 0.12, 0.03], win: [[-0.07, 0.01], [0.49, 0.01], [0.49, 0.99], [-0.07, 0.99]], frame: [-0.08, -0.04, 0.95, 1.0], rub: 0.84, crease: [0.74, 0.98], rubSide: true },
+      vrata: { x: [-0.12, 0.75], y: [0.66, 1.2], handle: [0.5, 1.1, 0.937, 0.12, 0.03], win: [[-0.07, 0.01], [0.49, 0.01], [0.49, 0.99], [-0.07, 0.99]], frame: [-0.08, -0.04, 0.95, 1.0], rub: 0.84, crease: [0.74, 0.98], rubSide: true,
+        zadaj: { host: ['doorL', 'doorR'], x: [-0.96, -0.12], handle: [-0.38, 1.1, 0.94, 0.12, 0.03], win: [[-0.91, 0.01], [-0.16, 0.01], [-0.16, 0.99], [-0.91, 0.99]], frame: [-0.96, -0.91, 0.95, 1.0] } },
       zamasek: { x: -1.78, y: 1.13, z: 0.93, r: 0.05 },
       zavore: { s: 1 }, matice: { k: 6, r: 0.2 }, celjusti: { r: [0.11, 0.19], a: [70, 125] },
       // the paint and the stickers
@@ -139,7 +140,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         // the doors' shut lines, their handles
         for (const x of [0.76, -0.12, -0.96]) DC.side([[x - 0.008, 0.66], [x + 0.008, 0.66], [x + 0.008, 1.2], [x - 0.008, 1.2]], DK, null, 0.008);
         const handles = (X) => { for (const sd of [-1, 1]) for (const x of X) K.rect(x, 1.1, sd * 0.932, 0.12, 0.03, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); };
-        K.deli('vrata', () => handles([0.5, -0.38]), (n) => { if (n) handles([-0.38]); });   // (the garage's doors bring the front handle: mounts.vrata)
+        K.deli('vrata', () => handles([0.5])); K.deli('vrata2', () => handles([-0.38]));   // (the garage's doors bring the front handle: mounts.vrata)
         // ---- the wide black flares over the big tyres (with the fenders and the quarters) ----
         for (const A of K.arches) for (const sd of [-1, 1]) K.flare(A.x, A.r + 0.01, A.r + 0.1, sd * 0.9, sd * 1.1, DK, { n: 4 });
         // ---- the nose: the narrow grille between the slim lamps (each a part of its own; the garage's in their place: K.deli, mounts.zarometi),

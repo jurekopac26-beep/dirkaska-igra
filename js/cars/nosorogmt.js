@@ -46,7 +46,8 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       relijske_luci: { bumper: [2.514, 1.43, 0.85], nose: [2.53, 2.15], foot: 2.0, feet: 0.5, intake: [2.52, 1.335, 1.2, 0.05], roof: [0.8, 0.6], pod: [2.635, 1.62, 2.08, 0.62], part: 'bumperF' },
       hauba: { x0: 1.66, x1: 2.44, w: 0.9, bulge: 0.6, rel: true, cells: 2 },
       // the sides: the doors, the mirrors on the sills of their windows, the fuel cap behind
-      vrata: { x: [0.22, 0.86], y: [1.39, 2.24], handle: [0.4, 2.2, 1.15, 0.18, 0.04], win: [[0.24, 0.06], [0.83, 0.06], [0.83, 0.88], [0.24, 0.88]], rub: 1.55, crease: [1.5, 1.6], netIn: 0.007, rubSide: true },
+      vrata: { x: [0.22, 0.86], y: [1.39, 2.24], handle: [0.4, 2.2, 1.15, 0.18, 0.04], win: [[0.24, 0.06], [0.83, 0.06], [0.83, 0.88], [0.24, 0.88]], rub: 1.55, crease: [1.5, 1.6], netIn: 0.007, rubSide: true,
+        zadaj: { host: ['body', 'body'], x: [-1, 0.2], handle: [-0.85, 2.14, 1.16, 0.16, 0.04], win: null } },
       ogledala: { x: 1.04, y: 2.45, z: 1.32, w: 0.12, h: 0.22, d: 0.16, z0: 1.1 },
       zamasek: { x: -2.3, y: 1.83, z: 1.133, r: 0.045 },
       // the roof: the hatch and the scoop under the rack's cross bars, the aerials beside them, the wing at the tail
@@ -106,13 +107,15 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
         DC.side([[-2.44, 2.62], [0.2, 2.62], [0.2, 2.66], [-2.44, 2.66]], S);
         const wC = (x) => L.prop(x, 'w');
         const face = (sd, poly, col, lift, o) => { const pts = poly.map(p => [p[0], p[1], sd * (wC(p[0]) + lift)]); K.face(sd > 0 ? pts : pts.reverse(), col, o); };
+        let vr2 = 0;
         for (const sd of [-1, 1]) {
           const dr = sd < 0 ? 'doorL' : 'doorR', f = sd < 0 ? '-z' : 'z';
           face(sd, [[1.6, 1.81], [1.62, 1.81], [1.62, 2.24], [1.6, 2.24]], LINE, 0.014, { host: dr });   // (from the wheel arch's rim up)
           face(sd, [[0.2, 1.39], [0.22, 1.39], [0.22, 2.95], [0.2, 2.95]], LINE, 0.014, { host: dr });
           face(sd, [[-1.0, 1.39], [-0.98, 1.39], [-0.98, 2.95], [-1.0, 2.95]], LINE, 0.014, { part: 'body' });   // (the sliding door's shut lines, its rail)
           face(sd, [[-1.0, 2.93], [0.2, 2.93], [0.2, 2.95], [-1.0, 2.95]], LINE, 0.014, { part: 'body' });
-          K.rect(-0.85, 2.14, sd * 1.157, 0.16, 0.04, B, { dir: f, part: 'body' });
+          const rh = () => K.rect(-0.85, 2.14, sd * 1.157, 0.16, 0.04, B, { dir: f, part: 'body' });
+          if (sd < 0) vr2 = K.deli('vrata2', rh); else if (!vr2) rh();   // (the sliding door's: mounts.vrata.zadaj)
           K.hinge(dr, [1.6, 1.42, sd * 1.15], [1.6, 2.24, sd * 1.15]);
         }
         K.deli('vrata', () => { for (const sd of [-1, 1]) K.rect(0.4, 2.2, sd * 1.157, 0.18, 0.04, B, { dir: sd < 0 ? '-z' : 'z', host: sd < 0 ? 'doorL' : 'doorR' }); });   // (the front doors' handles)
