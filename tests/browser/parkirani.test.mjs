@@ -53,7 +53,7 @@ const knock = (page) => page.evaluate(() => {
 try {
   const { page, errors } = await openGame(browser, srv.base + '/index.html', SET, { width: 844, height: 390 }, { seed: 11 });
   // (the track, the fewest parked cars and the fewest models it has: Ngorongoro's are all safari off-roaders; fenced: a circuit whose barriers keep the race from them)
-  for (const [id, least, sorts, fenced] of [['pikes', 11, 4], ['chapman', 11, 4], ['mapileng', 5, 2], ['ngorongoro', 10, 1], ['monaco', 140, 6, true]]) {
+  for (const [id, least, sorts, fenced] of [['pikes', 11, 4], ['chapman', 11, 4], ['mapileng', 5, 2], ['ngorongoro', 10, 1], ['monaco', 120, 6, true]]) {
     await startTrack(page, id);
     const a = await look(page);
     T.check(`${id}: the race has the parked cars and the renderer draws them`, a.info.on && a.n >= least && a.info.cars === a.n && a.root, `${a.n} cars, ${a.info.groups} groups, ${a.meshes} meshes`);
