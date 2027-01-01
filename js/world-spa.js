@@ -941,7 +941,7 @@
     }
 
     /* ---- run-offs: asphalt from the kerb (or the edge) to just before the barrier where the barrier stands far out (Core: T.gravL / gravR; with
-       def.runoffTarmac the cars drive on asphalt there), tapering in and out: a paler, coarser asphalt than the road's, a green painted band
+       def.runoffTarmac the cars drive on asphalt there), tapering in and out: an asphalt of the road's own tone, a green painted band
        along the kerb; gravel where the map has it, from the kerb or from further out (def.gravelStrips: Core's gravel there; def.wide moves the
        barrier back for it at Blanchimont), a pale strip of painted concrete along its inner edge ---- */
     {
@@ -961,7 +961,10 @@
       if (GS) for (let si = 0; si < 2; si++) { const on = T.gstrip[si]; for (let i = 0; i < N; i++) { if (!(GS[si][i] > 0)) continue;
         const a = G0 ? G0[si][i] : 0, b = GS[si][i], f = fE(on, i, dE(b - a, 9, 26), 1); if (f >= 1) continue; const c = lerp(a, (a + b) / 2, sstep(1.5, 6, a));   // (from the kerb out: its outer edge comes in; a strip further out closes to its middle)
         GS[si][i] = Math.max(0.01, c + (b - c) * f); if (G0) G0[si][i] = c - (c - a) * f; } }
-      const roC = (p) => { const k = 0.9 + P.n3(p[0], p[2]) * 0.1 + P.n3(p[0] * 0.21 + 5, p[2] * 0.21) * 0.08; return [k * 1.03, k * 1.02, k * 0.985]; };   // (the road's own asphalt, a little bleached, in broad patches)
+      // (as dark as the road beside it, the same mixture, with no broad patches: photographs of 2026 at 332, 4130, 5927 and 6730 m. The one at the
+      // end of the long straight is younger, darker than the road, with a slot drain along it: photograph at about 2370 m)
+      const roT = (i, side) => (side < 0 ? 1 - 0.2 * sstep(2232, 2246, i * ds) * (1 - sstep(2364, 2374, i * ds)) : 1);
+      const roC = (p, f) => { const k = 0.77 * f * (0.95 + P.n3(p[0], p[2]) * 0.06 + P.n3(p[0] * 0.21 + 5, p[2] * 0.21) * 0.04); return [k * 1.03, k * 1.02, k * 0.985]; };
       const ZLEB = [[3636, 4262], [5850, 6138]], ZLW = 1.05;   // (right of the road, metres from the start line: the green strip with the drain channel, its width)
       for (const side of [-1, 1]) {
         const flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[side2(side)], S2 = GS ? GS[side2(side)] : null, S0 = G0 && G0[side2(side)], U = UP[side2(side)];
@@ -982,7 +985,7 @@
         const grC = (p, o) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), m = P.n3(p[0] * 0.45, p[2] * 0.45), t = clamp(0.1 + 0.5 * n * n + (o ? 0 : 0.14), 0, 0.75), k = 0.94 + m * 0.16; return [lerp(0.3, 0.84, t) * k, lerp(1.06, 0.88, t) * k, lerp(0.62, 0.82, t) * k]; };
         // the run-offs painted in Belgium's three colours (the circuit's own notice of August 2022: left and right of the Raidillon and at the exit of the
         // Bus Stop chicane), instead of the green band: three bands side by side, PASW metres each at the most; the black one is drawn a mid grey (no dark faces)
-        const PAS = side < 0 ? [[962, 1126]] : [[1108, 1220], [6618, 6750]], PASW = 2.6, PC = [[0.72, 0.71, 0.66], [2.05, 1.52, 0.42], [1.62, 0.42, 0.34]];
+        const PAS = side < 0 ? [[962, 1126]] : [[1108, 1220], [6618, 6750]], PASW = 2.6, PC = [[0.55, 0.54, 0.51], [2.05, 1.52, 0.42], [1.62, 0.42, 0.34]];
         const pasT = (i) => { const m = i * ds; for (const [a, b] of PAS) if (m > a && m < b) { const t = 1 - clamp(Math.min(m - a, b - m) / 5, 0, 1); return Math.sqrt(1 - t * t); } return -1; };   // (-1: none; 0-1: how wide: the ends are round)
         const trC = (k) => (p) => { const n = clamp(P.n3(p[0] * 2.1, p[2] * 2.1) + 0.5, 0, 1), t = 0.06 + 0.26 * n * n, m = 0.96 + P.n3(p[0] * 0.45, p[2] * 0.45) * 0.12; return PC[k].map(v => lerp(v, 0.92, t) * m); };   // (worn like the green)
         for (let i = 0; i < N; i++) {
@@ -990,10 +993,10 @@
           const fi = FE[i], fj = FE[j], inI = w + (K[i] && K[j] ? T.curbW : 0.05), inJ = inI, yI = 0.028 + U[i], yJ = 0.028 + U[j];
           const outI = lerp(inI + 0.1, bar[i] - 0.7, fi), outJ = lerp(inJ + 0.1, bar[j] - 0.7, fj);
           const grv = S2 && S2[i] > 0 && S2[j] > 0, rim = (k, v) => Math.min(w + T.curbW + v, bar[k] - 0.7), gI = grv && S0 ? S0[i] : 0, gJ = grv && S0 ? S0[j] : 0;
-          const tar = (sI, sJ, eI, eJ) => { if (sI > eI - 0.05 && sJ > eJ - 0.05) return;   // pale asphalt between two edges
+          const tar = (sI, sJ, eI, eJ) => { if (sI > eI - 0.05 && sJ > eJ - 0.05) return;   // asphalt between two edges
             const a = Pt(i, side * sI, yI), b = Pt(i, side * Math.max(sI, eI), yI), c = Pt(j, side * Math.max(sJ, eJ), yJ), d = Pt(j, side * sJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
-            rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a), roC(b), roC(c), roC(d)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
-          let sI = inI, sJ = inJ;   // where the pale asphalt starts: past the green band (side by side, not overlapping)
+            rc.get(a[0], a[2]).quadUp(a, b, c, d, [roC(a, roT(i, side)), roC(b, roT(i, side)), roC(c, roT(j, side)), roC(d, roT(j, side))], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
+          let sI = inI, sJ = inJ;   // where the asphalt starts: past the green band (side by side, not overlapping)
           const mI = grv ? lerp(inI, rim(i, gI), fi) : outI, mJ = grv ? lerp(inJ, rim(j, gJ), fj) : outJ;   // (and where it ends: at the gravel, or near the barrier)
           if (flag[i] && flag[j] && mI > inI + 0.2 && mJ > inJ + 0.2) { sI = clamp(ZE[i], inI, mI); sJ = clamp(ZE[j], inJ, mJ); const a = Pt(i, side * inI, yI), b = Pt(i, side * sI, yI), c = Pt(j, side * sJ, yJ), d = Pt(j, side * inJ, yJ), uvp = (p) => [p[0] / 8, -p[2] / 8];
             
@@ -1010,16 +1013,17 @@
       // the paved run-offs as laid and used: the joints between the paver's lanes along them, and here and there a pair of tyre marks leaving the
       // road, running out toward the barrier and fading (thin strips over the asphalt, in its own meshes)
       {
-        const uvp = (p) => [p[0] / 8, -p[2] / 8], tone = (p, k) => roC(p).map(v => v * k);
+        const uvp = (p) => [p[0] / 8, -p[2] / 8], tone = (p, k, f) => roC(p, f).map(v => v * k);
         const strip = (side, i, j, a0, a1, b0, b1, ki, kj, h) => { const U = UP[side2(side)], a = Pt(i, side * a0, h + U[i]), b = Pt(i, side * a1, h + U[i]), c = Pt(j, side * b1, h + U[j]), d = Pt(j, side * b0, h + U[j]);
-          rc.get(a[0], a[2]).quadUp(a, b, c, d, [tone(a, ki), tone(b, ki), tone(c, kj), tone(d, kj)], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
+          rc.get(a[0], a[2]).quadUp(a, b, c, d, [tone(a, ki, roT(i, side)), tone(b, ki, roT(i, side)), tone(c, kj, roT(j, side)), tone(d, kj, roT(j, side))], [uvp(a), uvp(b), uvp(c), uvp(d)]); };
         for (const side of [-1, 1]) {
           const si = side2(side), flag = side > 0 ? T.gravR : T.gravL, bar = side > 0 ? T.br : T.bl, K = kerb[si];
           // how far out the asphalt reaches from the green band at sample i (0: none): to the gravel, or near the barrier
           const out1 = (i) => { if (!flag[i]) return 0; const e = lerp(w, GS && GS[si][i] > 0 ? w + T.curbW + (G0 ? G0[si][i] : 0) : bar[i] - 0.7, fR(flag, i, dF(bar, i))); return Math.min(e, bar[i] - 0.7); };
           const E = new Float32Array(N); for (let i = 0; i < N; i++) E[i] = out1(i);
           const in0 = w + 2.6 + T.curbW;
-          for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (let o = in0 + 3.4; o < Math.min(E[i], E[j]) - 1; o += 4.2) strip(side, i, j, o, o + 0.09, o, o + 0.09, 0.72, 0.72, 0.034); }
+          for (let i = 0; i < N; i++) { const j = (i + 1) % N; for (let o = in0 + 3.4; o < Math.min(E[i], E[j]) - 1; o += 4.2) strip(side, i, j, o, o + 0.09, o, o + 0.09, 0.72, 0.72, 0.034);
+            if (side < 0 && i * ds > 2256 && i * ds < 2352 && in0 + 1.5 < Math.min(E[i], E[j])) strip(side, i, j, in0 + 1.2, in0 + 1.38, in0 + 1.2, in0 + 1.38, 0.38, 0.38, 0.036); }
           const len = Math.round(34 / ds); let next = 0;
           for (let i = 0; i < N; i++) { if (i < next || !(E[i] > in0 + 3)) continue;
             const h0 = hs(i, side), n = Math.round(len * (0.6 + 0.7 * hs(i, side + 5))), ang = 0.1 + 0.16 * hs(i, side + 9); next = i + Math.round((9 + 34 * h0) / ds);
