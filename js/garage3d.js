@@ -7501,8 +7501,13 @@ const Garage3D = (function () {
   // elements' (which of them the shop offers for it: js/garage-klik.js partAt), its top the skin's, not the aerial's or the wing's
   const OLD_ROOF = { streha: 1, stresna_zajemalka: 1 };
   function roofAt(cv, q, ny) {
-    const K = cv.kit, mt = cv.M && cv.M.def && cv.M.def.mounts; if (mt || !K) return GAD.roofEl(K, q, ny, mt);
+    const K = cv.kit, mt = cv.M && cv.M.def && cv.M.def.mounts; if (!K) return GAD.roofEl(K, q, ny, mt);
     const b = cv.v.body, G = b.geometry, U = G.userData;
+    if (mt) {   // (1. 1. 2027: a bought wing may stand higher than the roof: the car's top then is the body's without it, or a tap on the roof lit nothing)
+      const D = U.deli && U.deli.krilo; if (!D || G.index) return GAD.roofEl(K, q, ny, mt);
+      if (!U.__roof) { const A = G.attributes.position, p = new V3(); let top = -1e9; b.updateWorldMatrix(true, false); for (let i = 0; i < A.count; i++) if (!D.some(r => i >= r[0] && i < r[1])) { const y = cv.v.grp.worldToLocal(b.localToWorld(p.fromBufferAttribute(A, i))).y; if (y > top) top = y; } U.__roof = Object.assign({}, K, { top: Math.min(K.top, top) }); }
+      return GAD.roofEl(U.__roof, q, ny, mt);
+    }
     if (!U.__roof) {
       const A = G.attributes.position, W = ownWing(G), n = G.index ? 0 : Math.floor(A.count / 3), t = [0, 1, 2].map(() => new V3()), l = [], u = new V3(); let sum = 0, top = K.top; b.updateWorldMatrix(true, false);
       for (let i = 0; i < n; i++) { if (W && W.tri[i]) continue; t.forEach((v, k) => cv.v.grp.worldToLocal(b.localToWorld(v.fromBufferAttribute(A, i * 3 + k)))); u.copy(t[1]).sub(t[0]).cross(t[2].clone().sub(t[0])); const a = u.length() / 2; if (a > 1e-5 && Math.abs(u.y) > 1.2 * a) l.push([(t[0].y + t[1].y + t[2].y) / 3, a]); }
