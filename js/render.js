@@ -6181,7 +6181,7 @@ const Render = (function () {
       for (const e of E) {
         const qx = x - e.x, qz = z - e.z; if (qx > e.rx || qx < -e.rx || qz > e.rz || qz < -e.rz) continue; const al = qx * e.nx + qz * e.nz, t = (qz * e.nx - qx * e.nz) / 1.2, h = Y < 1.9 ? (1.9 - Y) * 0.62 : (Y - 1.9) * 0.9, r2 = (t * t + h * h) / (e.R * e.R);
         if (r2 >= 1 || al > 1.15 || al < -0.9) continue;
-        const u = 1 - r2, dp = al < 0.35 ? 1 : 1 - sstep(0.35, 1.15, al), fo = 1 + 0.55 * (Math.abs(Math.sin(4.4 * t + 2.6 * h + e.sd)) - 0.6) + 0.16 * Math.sin(8.2 * t - 5.4 * h + e.sd * 1.3);
+        const u = 1 - r2, dp = al < 0.35 ? 1 : 1 - sstep(0.35, 1.15, al), sn = Math.sin(4.4 * t + 2.6 * h + e.sd), fo = 1 + 0.85 * (Math.sqrt(sn * sn + 0.25) - 0.84) + 0.16 * Math.sin(8.2 * t - 5.4 * h + e.sd * 1.3);
         const w = u * u * (1 + 0.6 * r2) * dp; mx += e.nx * e.d * w * fo; mz += e.nz * e.d * w * fo; if (w > w1) w1 = w;
       }
       if (w1 > 0) {
@@ -6198,18 +6198,19 @@ const Render = (function () {
     return { E, at, near, box, g0 };
   }
   function tlBent(geo, D, L, lv, spans, K) {   // (lv: 0 the look, 1 a rival's light look, 2 the shadow; K: kept for the next time, what no new dent touches is not worked out again)
-    const F = tlField(D, L), A = geo.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, U = A.uv.array, n = A.position.count, W = 11, H = [], h2 = [0.17, 0.26, 0.36][lv] ** 2, tol = [0.026, 0.05, 0.07][lv]; let V = H, hit = [];
+    const F = tlField(D, L), A = geo.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, U = A.uv.array, n = A.position.count, W = 11, H = [], h2 = [0.24, 0.26, 0.36][lv] ** 2, tol = [0.05, 0.05, 0.07][lv]; let V = H, hit = [];
     const rd = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], C[i * 3], C[i * 3 + 1], C[i * 3 + 2], U[i * 2], U[i * 2 + 1]];
     const len2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2, first = (a, b) => a[0] !== b[0] ? a[0] < b[0] : a[1] !== b[1] ? a[1] < b[1] : a[2] < b[2];
-    // (a corner's own way, kept on it: q[11], q[12]; an edge is halved when it strays from the straight line by more than tol, a long one while it passes a dent)
+    // (a corner's own way, kept on it: q[11], q[12]; an edge is halved when it strays from the straight line by more than tol, a long one while it passes a dent; the look's one all over the dent down to 0.3 m, or the shade goes in squares)
     const way = (q) => { const o = F.at(q[0], q[1], q[2]); q[11] = o[0]; q[12] = o[1]; return q; };
-    const off = (a, b) => { for (let k = 1; k < 4; k++) { const t = k / 4, o = F.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); if (Math.abs(o[0] - a[11] - (b[11] - a[11]) * t) + Math.abs(o[1] - a[12] - (b[12] - a[12]) * t) > tol) return true; } return false; };
+    const off = (a, b) => { for (let k = 1; k < 4; k++) { const t = k / 4, o = F.at(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); if (Math.abs(o[0] - a[11] - (b[11] - a[11]) * t) + Math.abs(o[1] - a[12] - (b[12] - a[12]) * t) > tol || !lv && o[2] > 0.04 && len2(a, b) > 0.09) return true; } return false; };
     const long = (a, b) => { const l = len2(a, b); if (l <= h2) return 0; const f = first(a, b), p = f ? a : b, q = f ? b : a; return (l > 0.36 ? F.near(p, q) : off(p, q)) ? l : 0; };
     const mid = (a, b) => { const m = new Array(13); for (let k = 0; k < W; k++) m[k] = (a[k] + b[k]) / 2; const l = Math.hypot(m[3], m[4], m[5]) || 1; m[3] /= l; m[4] /= l; m[5] /= l; return way(m); };
-    const EP = 0.03, bend = (q) => {
+    const EP = [0.09, 0.12, 0.16][lv], bend = (q) => {
       const x = q[0], y = q[1], z = q[2], o = F.at(x, y, z), mx = o[0], mz = o[1], w = o[2]; if (!(w > 0)) { for (let k = 0; k < W; k++) V.push(q[k]); return 0; }
-      // (the normal by the field's own slope: n' = the cofactors of I + its slope, times n)
-      let a = F.at(x + EP, y, z); const xx = 1 + (a[0] - mx) / EP, zx = (a[1] - mz) / EP; a = F.at(x, y + EP, z); const xy = (a[0] - mx) / EP, zy = (a[1] - mz) / EP; a = F.at(x, y, z + EP); const xz = (a[0] - mx) / EP, zz = 1 + (a[1] - mz) / EP;
+      // (the normal by the field's own slope, taken over about one triangle's width, or the shade would go in steps: n' = the cofactors of I + its slope, times n)
+      const k2 = 0.5 / EP, sl = (dx, dy, dz) => { let a = F.at(x + dx, y + dy, z + dz); const ax = a[0], az = a[1]; a = F.at(x - dx, y - dy, z - dz); return [(ax - a[0]) * k2, (az - a[1]) * k2]; };
+      const sx = sl(EP, 0, 0), sy = sl(0, EP, 0), sz = sl(0, 0, EP), xx = 1 + sx[0], zx = sx[1], xy = sy[0], zy = sy[1], xz = sz[0], zz = 1 + sz[1];
       const X = q[3], Y = q[4], Z = q[5], nx = zz * X - zx * Z, ny = (xz * zy - xy * zz) * X + (xx * zz - xz * zx) * Y + (xy * zx - xx * zy) * Z, nz = -xz * X + xx * Z, l = Math.hypot(nx, ny, nz) || 1;
       const g = l > 1e-4 ? 1 / l : 0, m = Math.min(1, Math.hypot(mx, mz) * 4), kd = 1 - 0.36 * m;
       V.push(x + mx, y, z + mz, g ? nx * g : X, g ? ny * g : Y, g ? nz * g : Z, q[6] * kd + 0.05 * (1 - kd), q[7] * kd + 0.05 * (1 - kd), q[8] * kd + 0.05 * (1 - kd), q[9], q[10]); return w;

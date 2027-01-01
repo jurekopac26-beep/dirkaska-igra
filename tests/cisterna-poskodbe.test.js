@@ -5,6 +5,7 @@
 //  - the dents are no part of the race: a race struck and one struck with its dents taken off after each knock go exactly the same
 //   node tests/cisterna-poskodbe.test.js
 // @run 20 s
+// @run with ^js\/core\.js$|^js\/cars\/(cisterna|zrcalni)\.js$
 'use strict';
 const { loadCore } = require('./lib/core.js');
 const S = require('./lib/sim.js');
@@ -29,5 +30,19 @@ for (const id of ['cisterna', 'zrcalni']) {
     C.tlDentSet(T, []); C.applyDamage(T, 0.003, 0, w); check(`${id} ${i}: the lightest touch: none`, !C.tlDents(T));
     const m = c.dmgMode; c.dmgMode = 0; C.applyDamage(T, 0.3, 0, w); c.dmgMode = m; check(`${id} ${i}: the damage off: none`, !C.tlDents(T));
   }
+}
+// a race of six, the player's tanks knocked on the way: kept and taken off after each step the same race bit by bit; then the pits
+for (const id of ['cisterna', 'zrcalni']) {
+  const race = (off) => {
+    const d = C.TRACKS.find(t => t.id === 'trebevic'), T0 = new C.Track(d), o = { numAI: 5, playerGrid: 99, playerModel: C.MODELS.find(m => m.id === id), laps: 99, assist: 2, phys: 'cs', seed: 3, difficulty: 1, damage: 1 };
+    if (d.open) o.flying = 15;
+    const orig = Math.random; Math.random = S.seeded(7);
+    try { const r = new C.Race(T0, o), TT = []; r.start(); for (let T = r.player.tl; T; T = T.next) TT.push(T); let h = '';
+      for (let k = 1; k <= 12 / S.DT; k++) { S.stepRace(C, r, k); if (k % 120 === 0) for (const [i, T] of TT.entries()) C.applyDamage(T, 0.15, i - k / 400, T.m.wid / 2); if (off) for (const T of TT) C.tlDentSet(T, []); if (k % 60 === 0) h += S.raceState(r) + TT.map(nums).join(); }
+      return { r, TT, h }; } finally { Math.random = orig; } };
+  const a = race(false), b = race(true), N = (q) => q.TT.map(T => C.tlDents(T) || []);
+  check(`${id}: a race with the dents and one without: the same bit by bit`, a.h === b.h && N(a).every(l => l.length) && N(b).every(l => !l.length), N(a).map(l => l.length).join());
+  a.r._mend(a.r.player, true); check(`${id}: Nujno: shallow dents left, no lamp out under them`, N(a).every(l => l.length && l.every(d => d.amt <= 0.045)), JSON.stringify(N(a).map(l => l.map(d => +d.amt.toFixed(3)))));
+  a.r.repairCar(a.r.player); check(`${id}: Popravi: none left`, N(a).every(l => !l.length));
 }
 console.log(bad ? `FAIL: ${bad} of ${n} checks` : `OK: all ${n} checks`); process.exit(bad ? 1 : 0);
