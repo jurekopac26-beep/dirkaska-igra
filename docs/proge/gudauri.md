@@ -344,3 +344,23 @@ Nasip ima svoj material z varčnim senčilom tal (različica za NIZKO) in se nar
 | NIZKA, cenejše sence | 2 / 2 / 1 | 2 / 1 / 0 | 1 / 2 / 1 | 2 / 0 / −1 | 0 / 0 / 0 | 4 / 7* / 3* |
 
 \* 41 parov (s 15 pari 8,5 in 8,3 %). Vrednosti za 350–4600 m so izmerjene pred pocenitvijo nasipa, ki se tam ne vidi. Raztros na SREDNJI in pri 5050 m je večji (četrtini tudi −17 in +32 %).
+
+## Hitrost na VISOKI (P6) in podlaga po fotografijah (P18, 1. krog) – 1. 1. 2027, NEDOKONČANO
+
+Veja `proge/gudauri-P18-0101` (izhodišče `zbirna/krog16`, 2664cb22). Samo `js/world-gudauri.js`, `js/world-gudauri-obcestje.js`, videz v `js/tracks/gudauri.js` in test `tests/gudauri-vid.test.js`; potek, širina ceste in fizika so isti. Delo je ustavljeno pred zadnjimi pregledi (seznam spodaj).
+
+**Viri.** Fotografije z Wikimedia Commons samo kot zgled za videz, v igri ni nobene: »Gudauri August 2013 01« in »04« (17. 8. 2013), »Gudauri Blick auf die Heerstraße 26« in »32« ter »Gudauri Landschaft 37« (2. 6. 2018), »Gudauri, summer - panoramio« (19. 7. 2010), vse CC BY-SA 3.0. Ceste in obris bencinske postaje: OSM (1. 1. 2027, ODbL). Barve so izmerjene glede na asfalt iste fotografije: zelen travnik 0,35/0,47/0,13, rjast 0,53/0,53/0,21, pas zemlje ob asfaltu 0,58–0,70 (nevtralno siv), skale okrog 0,5, približno četrtina rdečkastih.
+
+**P6, narejeno.** Tisoč oglišč na VISOKI, prej → po P6 (pred P18): z nasprotniki 2286 m 1032 → 615, 1135 m 829 → 520; vožnja 900 m 1320 → 541, 4400 m 1256 → 572; največ 607 (4530 m), klicev največ 210. SREDNJA največ 872 → 661. **Po P18 to še ni izmerjeno.**
+
+**P18, narejeno.** Travnik in rob ceste, šopi trave (6 namesto 18 indeksov; deleži K1155 so isti, na golih krpah šopov ni), kamni (okrog 4290 namesto 7555, tri oblike), grmi, gola tla v dveh vrstah, 16 stranskih cest in tla bencinske postaje. Podlago v OSM imata samo cesti 2022 D (asfalt) in 3493 D (neutrjena), pri drugih je ocenjena po razredu. Lastna ocena brez vira: obrabljeni robovi, kolesnice, razpoke, uhojen sneg, madeži in goli pasovi na postaji.
+
+**Znani napaki, še v kodi.**
+- Dež: mokri film (`js/world-dez.js`) in mokra barva asfalta (0,64) prekrijeta tudi peščene stranske ceste in travo na njihovem robu. Popravek v `groundShader` samo za `cesta`: delež asfalta `gdMo = cA * ( 1.0 - 0.7 * cP )`, pred `#include <fog_fragment>` vrstica `#define dzW ( dzW * gdMo )` (preizkušeno v živo, pesek je spet pesek) in `mix( vec3( 1.0 ), diffuse, gdMo )` namesto `diffuse` (še ni preizkušeno).
+- 500 m, NIZKA: dva drobca trave gledata skozi tla postaje. Verjeten vzrok: `lift` v `js/world-gudauri-obcestje.js` preveri samo sredino stranice; naj preveri še četrtini (ni preizkušeno).
+
+**Manjka.** Pregled ponoči, jeseni, pokončno, v dežju po popravku in na NIZKI (1300 in 2286 m); oglišča in klici na vseh stopnjah; čas slike glede na izhodišče (trava K1155 ne sme biti počasnejša); število šopov; `npm run test:related` in `tests/shards.test.js`; slike prej in potem.
+
+**Golden.** Posnetki niso osveženi in niso pognani. P6 jih po pričakovanju ne spremeni, P18 spremeni odtis proge: širina prehoda, število šopov in kamnov, barve, barvni podatek stranskih cest, tla postaje kot svoja mreža.
+
+**Za skupno kodo** (ni spremenjeno): film dežja prekrije vse s sliko asfalta; `js/vzmetenje.js` na golih tleh blizu kamere riše temne lise (tu oslabljene samo za to progo). Popravka nevidne ograje (`popravek/gudauri-K1732-3112`, `proge/gudauri-ograja-K1715-3112`) v `zbirna/krog16` nista vključena.
